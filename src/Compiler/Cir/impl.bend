@@ -443,20 +443,21 @@ type Cir.Stmt is Data:
 type Cir.Func is Data:
   Cir.Func{params: Nat, regs: Nat, body: Cir.Stmt, ret: List<&2, Cir.Expr>, oom: List<&2, U32>}
 
-# the state of a run: the registers; the cells, the first never used (next),
-# the first of the machine's own (first) and the last of the book's (image);
-# the memory's size and the limit of its growth, in pages; the input; and the
-# output, the last byte first, with its length
+# the state of a run: the registers; the cells, the free list head (free),
+# the first never used (next), the first of the machine's own (first) and the
+# last of the book's (image); the memory's size and the limit of its growth,
+# in pages; the input; and the output, the last byte first, with its length
 type Cir.State is Data:
   Cir.State{
-    regs: List<&2, U32>, cells: Cir.Cells, next: U32, first: U32, image: U32,
+    regs: List<&2, U32>, cells: Cir.Cells, free: U32, next: U32, first: U32, image: U32,
     pages: U32, limit: U32, input: List<&2, Word(8n)>, out: List<&2, Word(8n)>, outn: U32}
 
-# how a statement ends: after it, with the state; halted, with a status; out
-# of memory; with an access that the module could not make in the same way;
-# or out of fuel
+# how a statement ends: after it, with the state; branching out of d + 1
+# enclosing switch blocks; halted, with a status; out of memory; with an
+# access that the module could not make in the same way; or out of fuel
 type Cir.Out is Data:
   Cir.Out.next{st: Cir.State}
+  Cir.Out.br{d: Nat, st: Cir.State}
   Cir.Out.halt{s: U32, st: Cir.State}
   Cir.Out.out_of_memory{}
   Cir.Out.trap{}
@@ -517,7 +518,7 @@ def Cir.eval.field.if(ok: Bool, k: Nat, cells: Cir.Cells, i: U32) -> Maybe<&2, U
 
 def Cir.eval.field(k: Nat, c: Maybe<&2, U32>, st: Cir.State) -> Maybe<&2, U32>:
   match c st:
-    case Some{+i} Cir.State{_, cells, next, first, image, _, _, _, _, _}:
+    case Some{+i} Cir.State{_, cells, _, next, first, image, _, _, _, _, _}:
       Cir.eval.field.if(Cir.is_cell(i, image, first, next), k, cells, i)
     case None{} _:
       None{}
@@ -539,36 +540,62 @@ def Cir.eval.byte(i: Maybe<&2, U32>, input: List<&2, Word(8n)>) -> Maybe<&2, U32
 
 def Cir.eval.size(st: Cir.State) -> Maybe<&2, U32>:
   match st:
-    case Cir.State{_, _, _, _, _, _, _, input, _, _}:
+    case Cir.State{_, _, _, _, _, _, _, _, input, _, _}:
       Some{Wasm.encode.len(Word(8n), input)}
 
 def Cir.eval.get(r: Nat, st: Cir.State) -> Maybe<&2, U32>:
   match st:
-    case Cir.State{regs, _, _, _, _, _, _, _, _, _}:
+    case Cir.State{regs, _, _, _, _, _, _, _, _, _, _}:
       List.get(&2, U32, regs, r)
 
 def Cir.eval.input(st: Cir.State) -> List<&2, Word(8n)>:
   match st:
-    case Cir.State{_, _, _, _, _, _, _, input, _, _}:
+    case Cir.State{_, _, _, _, _, _, _, _, input, _, _}:
       input
 
-# the value of an expression; nothing for an access that traps
-def Cir.eval(e: Cir.Expr, +st: Cir.State) -> Maybe<&2, U32>:
+def Cir.eval.in.if(in_func: Bool, more: Unit -> Maybe<&2, U32>) -> Maybe<&2, U32>:
+  match in_func:
+    case True{}:
+      None{}
+    case False{}:
+      more(Unit{})
+
+# the value of an expression; inside a helper function (in_func = True), byte
+# and size are unavailable; nothing for an access that traps
+def Cir.eval.in(+in_func: Bool, e: Cir.Expr, +st: Cir.State) -> Maybe<&2, U32>:
   match e:
     case Cir.Expr.const{n}:
       Some{n}
     case Cir.Expr.get{r}:
       Cir.eval.get(r, st)
     case Cir.Expr.op{o, a, b}:
-      Cir.eval.op(o, Cir.eval(a, st), Cir.eval(b, st))
+      Cir.eval.op(o, Cir.eval.in(in_func, a, st), Cir.eval.in(in_func, b, st))
     case Cir.Expr.eqz{a}:
-      Cir.eval.eqz(Cir.eval(a, st))
+      Cir.eval.eqz(Cir.eval.in(in_func, a, st))
     case Cir.Expr.field{k, c}:
-      Cir.eval.field(k, Cir.eval(c, st), st)
+      Cir.eval.field(k, Cir.eval.in(in_func, c, st), st)
     case Cir.Expr.byte{i}:
-      Cir.eval.byte(Cir.eval(i, st), Cir.eval.input(st))
+      Cir.eval.in.if(in_func, u => Cir.eval.byte(Cir.eval.in(in_func, i, st), Cir.eval.input(st)))
     case Cir.Expr.size{}:
-      Cir.eval.size(st)
+      Cir.eval.in.if(in_func, u => Cir.eval.size(st))
+
+# the value of an expression; nothing for an access that traps
+def Cir.eval(e: Cir.Expr, +st: Cir.State) -> Maybe<&2, U32>:
+  Cir.eval.in(False{}, e, st)
+
+def Cir.eval.many.cons(a: Maybe<&2, U32>, b: Maybe<&2, List<&2, U32>>) -> Maybe<&2, List<&2, U32>>:
+  match a b:
+    case Some{x} Some{xs}:
+      Some{Con{x, xs}}
+    case _ _:
+      None{}
+
+def Cir.eval.many(+in_func: Bool, es: List<&2, Cir.Expr>, +st: Cir.State) -> Maybe<&2, List<&2, U32>>:
+  match es:
+    case Nil{}:
+      Some{Nil{}}
+    case Con{e, rest}:
+      Cir.eval.many.cons(Cir.eval.in(in_func, e, st), Cir.eval.many(in_func, rest, st))
 
 def Cir.regs.set.if(ok: Bool, regs: List<&2, U32>, r: Nat, v: U32) -> Maybe<&2, List<&2, U32>>:
   match ok:
@@ -581,40 +608,84 @@ def Cir.regs.set.if(ok: Bool, regs: List<&2, U32>, r: Nat, v: U32) -> Maybe<&2, 
 def Cir.regs.set(+regs: List<&2, U32>, +r: Nat, v: U32) -> Maybe<&2, List<&2, U32>>:
   Cir.regs.set.if(Nat.is_lt(r, List.length(&2, U32, regs)), regs, r, v)
 
+def Cir.regs.set_many.then(m: Maybe<&2, List<&2, U32>>, r: Nat, v: U32) -> Maybe<&2, List<&2, U32>>:
+  match m:
+    case None{}:
+      None{}
+    case Some{rs}:
+      Cir.regs.set(rs, r, v)
+
+# write vals into dsts right-to-left, matching Cir.code.pops
+def Cir.regs.set_many(regs: List<&2, U32>, dsts: List<&2, Nat>, vals: List<&2, U32>) -> Maybe<&2, List<&2, U32>>:
+  match dsts vals:
+    case Nil{} Nil{}:
+      Some{regs}
+    case Con{r, dr} Con{v, vr}:
+      Cir.regs.set_many.then(Cir.regs.set_many(regs, dr, vr), r, v)
+    case _ _:
+      None{}
+
+def Cir.regs.all_in(+n: Nat, dsts: List<&2, Nat>) -> Bool:
+  match dsts:
+    case Nil{}:
+      True{}
+    case Con{r, rest}:
+      Nat.is_lt(r, n) && Cir.regs.all_in(n, rest)
+
 def Cir.exec.set.of(regs: Maybe<&2, List<&2, U32>>, st: Cir.State) -> Cir.Out:
   match regs st:
-    case Some{rs} Cir.State{_, cells, next, first, image, pages, limit, input, out, outn}:
-      Cir.Out.next{Cir.State{rs, cells, next, first, image, pages, limit, input, out, outn}}
+    case Some{rs} Cir.State{_, cells, free, next, first, image, pages, limit, input, out, outn}:
+      Cir.Out.next{Cir.State{rs, cells, free, next, first, image, pages, limit, input, out, outn}}
     case None{} _:
       Cir.Out.trap{}
 
 def Cir.exec.set(r: Nat, v: Maybe<&2, U32>, +st: Cir.State) -> Cir.Out:
   match v st:
-    case Some{x} Cir.State{regs, _, _, _, _, _, _, _, _, _}:
+    case Some{x} Cir.State{regs, _, _, _, _, _, _, _, _, _, _}:
       Cir.exec.set.of(Cir.regs.set(regs, r, x), st)
     case None{} _:
       Cir.Out.trap{}
 
 def Cir.exec.store.if(ok: Bool, k: Nat, +i: U32, v: U32, st: Cir.State) -> Cir.Out:
   match ok st:
-    case True{} Cir.State{regs, +cells, next, first, image, pages, limit, input, out, outn}:
-      Cir.Out.next{Cir.State{regs, Cir.Cells.set(cells, i, Cir.Cell.set(k, Cir.Cells.get(cells, i), v)), next, first, image, pages, limit, input, out, outn}}
+    case True{} Cir.State{regs, +cells, free, next, first, image, pages, limit, input, out, outn}:
+      Cir.Out.next{Cir.State{regs, Cir.Cells.set(cells, i, Cir.Cell.set(k, Cir.Cells.get(cells, i), v)), free, next, first, image, pages, limit, input, out, outn}}
     case False{} _:
       Cir.Out.trap{}
 
 def Cir.exec.store(k: Nat, c: Maybe<&2, U32>, v: Maybe<&2, U32>, +st: Cir.State) -> Cir.Out:
   match c v st:
-    case Some{+i} Some{x} Cir.State{_, _, +next, +first, +image, _, _, _, _, _}:
+    case Some{+i} Some{x} Cir.State{_, _, _, +next, +first, +image, _, _, _, _, _}:
       Cir.exec.store.if(Cir.is_cell(i, image, first, next), k, i, x, st)
     case _ _ _:
       Cir.Out.trap{}
 
-# a register holds the cell i, made all zeros
-def Cir.exec.took(r: Nat, +i: U32, st: Cir.State, next: U32, pages: U32) -> Cir.Out:
-  match st:
-    case Cir.State{regs, cells, _, first, image, _, limit, input, out, outn}:
+def Cir.exec.release.if(ok: Bool, +i: U32, st: Cir.State) -> Cir.Out:
+  match ok st:
+    case True{} Cir.State{regs, +cells, free, next, first, image, pages, limit, input, out, outn}:
+      +c = Cir.Cells.get(cells, i)
+      +c2 = Cir.Cell.set(1n, Cir.Cell.set(0n, c, 46), free)
+      Cir.Out.next{Cir.State{regs, Cir.Cells.set(cells, i, c2), i, next, first, image, pages, limit, input, out, outn}}
+    case False{} _:
+      Cir.Out.trap{}
+
+# push cell c onto the free list (mem[8]), setting its f0 = 46 and f1 = old free
+def Cir.exec.release(c: Maybe<&2, U32>, +st: Cir.State) -> Cir.Out:
+  match c st:
+    case Some{+i} Cir.State{_, _, _, +next, +first, +image, _, _, _, _, _}:
+      Cir.exec.release.if(Bool.not(U32.is_zero(i)) && Cir.is_cell(i, image, first, next), i, st)
+    case None{} _:
+      Cir.Out.trap{}
+
+# a register holds the cell i, initialized by init (or unchanged when None on free-list reuse)
+def Cir.exec.took(r: Nat, +i: U32, init: Maybe<&2, Cir.Cell>, st: Cir.State, free: U32, next: U32, pages: U32) -> Cir.Out:
+  match init st:
+    case Some{val} Cir.State{regs, cells, _, _, first, image, _, limit, input, out, outn}:
       Cir.exec.set(r, Some{i},
-        Cir.State{regs, Cir.Cells.set(cells, i, Cir.Cell.zero()), next, first, image, pages, limit, input, out, outn})
+        Cir.State{regs, Cir.Cells.set(cells, i, val), free, next, first, image, pages, limit, input, out, outn})
+    case None{} Cir.State{regs, cells, _, _, first, image, _, limit, input, out, outn}:
+      Cir.exec.set(r, Some{i},
+        Cir.State{regs, cells, free, next, first, image, pages, limit, input, out, outn})
 
 def Cir.room.if(inside: Bool, can_grow: Bool, p: U32, need: U32) -> Maybe<&2, U32>:
   match inside can_grow:
@@ -636,55 +707,79 @@ def Cir.room(b: U32, +p: U32, +lim: U32) -> Maybe<&2, U32>:
 def Cir.at(+c: U32) -> U32:
   U32.shln(c, 4n)
 
-def Cir.exec.bump.of(r: Nat, +next: U32, st: Cir.State, pages: Maybe<&2, U32>) -> Cir.Out:
+def Cir.exec.bump.of(r: Nat, init: Cir.Cell, +next: U32, st: Cir.State, pages: Maybe<&2, U32>) -> Cir.Out:
   match pages:
     case Some{p}:
-      Cir.exec.took(r, next, st, U32.inc(next), p)
+      Cir.exec.took(r, next, Some{init}, st, 0, U32.inc(next), p)
     case None{}:
       Cir.Out.out_of_memory{}
 
-def Cir.exec.bump.if(fits: Bool, r: Nat, +next: U32, +pages: U32, lim: U32, st: Cir.State) -> Cir.Out:
+def Cir.exec.bump.if(fits: Bool, r: Nat, init: Cir.Cell, +next: U32, +pages: U32, lim: U32, st: Cir.State) -> Cir.Out:
   match fits:
     case True{}:
-      Cir.exec.bump.of(r, next, st, Cir.room(U32.add(Cir.at(next), 15), pages, lim))
+      Cir.exec.bump.of(r, init, next, st, Cir.room(U32.add(Cir.at(next), 15), pages, lim))
     case False{}:
       Cir.Out.out_of_memory{}
 
-def Cir.exec.alloc.if(no_out: Bool, r: Nat, +st: Cir.State) -> Cir.Out:
-  match no_out st:
-    case True{} Cir.State{_, _, +next, _, _, +pages, lim, _, _, _}:
-      Cir.exec.bump.if(U32.is_lt(next, 268435456), r, next, pages, lim, st)
+def Cir.exec.bump(ok: Bool, r: Nat, init: Cir.Cell, +st: Cir.State) -> Cir.Out:
+  match ok st:
+    case True{} Cir.State{_, _, _, +next, _, _, +pages, lim, _, _, _}:
+      Cir.exec.bump.if(U32.is_lt(next, 268435456), r, init, next, pages, lim, st)
     case False{} _:
       Cir.Out.trap{}
 
-# a register gets a new cell, all zeros, which may grow the memory; out of
-# memory when the memory cannot grow. Once
-# the output has begun, no cell may be taken: they would overlap
+def Cir.exec.pop.if(ok: Bool, r: Nat, init: Maybe<&2, Cir.Cell>, +free: U32, +st: Cir.State) -> Cir.Out:
+  match ok st:
+    case True{} Cir.State{_, cells, _, next, _, _, pages, _, _, _, _}:
+      +next_free = Cir.Cell.get(1n, Cir.Cells.get(cells, free))
+      Cir.exec.took(r, free, init, st, next_free, next, pages)
+    case False{} _:
+      Cir.Out.trap{}
+
+def Cir.exec.take(is_empty: Bool, r: Nat, bump_init: Cir.Cell, reuse_init: Maybe<&2, Cir.Cell>, +st: Cir.State) -> Cir.Out:
+  match is_empty st:
+    case True{} Cir.State{_, _, _, +next, _, _, _, _, _, _, outn}:
+      Cir.exec.bump(U32.is_zero(outn) && Bool.not(U32.is_zero(next)), r, bump_init, st)
+    case False{} Cir.State{_, _, +free, +next, +first, +image, _, _, _, _, _}:
+      Cir.exec.pop.if(Cir.is_cell(free, image, first, next), r, reuse_init, free, st)
+
+# a register gets a cell from the free list or a new bump-allocated cell (all
+# zeros); out of memory when the memory cannot grow. Once the output has begun,
+# no bump cell may be taken: they would overlap
 def Cir.exec.alloc(r: Nat, +st: Cir.State) -> Cir.Out:
   match st:
-    case Cir.State{_, _, _, _, _, _, _, _, _, outn}:
-      Cir.exec.alloc.if(U32.is_zero(outn), r, st)
+    case Cir.State{_, _, free, _, _, _, _, _, _, _, _}:
+      Cir.exec.take(U32.is_zero(free), r, Cir.Cell.zero(), None{}, st)
+
+# evaluate the 4 fields, acquire a cell (free list or bump), write its 4 fields
+def Cir.exec.make(r: Nat, f0: Maybe<&2, U32>, f1: Maybe<&2, U32>, f2: Maybe<&2, U32>, f3: Maybe<&2, U32>, +st: Cir.State) -> Cir.Out:
+  match f0 f1 f2 f3 st:
+    case Some{v0} Some{v1} Some{v2} Some{v3} Cir.State{_, _, free, _, _, _, _, _, _, _, _}:
+      +cell : Cir.Cell = Cir.Cell{v0, v1, v2, v3}
+      Cir.exec.take(U32.is_zero(free), r, cell, Some{cell}, st)
+    case _ _ _ _ _:
+      Cir.Out.trap{}
 
 def Cir.exec.emit.of(pages: Maybe<&2, U32>, v: U32, st: Cir.State) -> Cir.Out:
   match pages st:
-    case Some{p} Cir.State{regs, cells, next, first, image, _, limit, input, out, outn}:
-      Cir.Out.next{Cir.State{regs, cells, next, first, image, p, limit, input, Con{Sd.Byte.from_u32(v), out}, U32.inc(outn)}}
+    case Some{p} Cir.State{regs, cells, free, next, first, image, _, limit, input, out, outn}:
+      Cir.Out.next{Cir.State{regs, cells, free, next, first, image, p, limit, input, Con{Sd.Byte.from_u32(v), out}, U32.inc(outn)}}
     case None{} _:
       Cir.Out.out_of_memory{}
 
 def Cir.exec.emit.if(ok: Bool, +b: U32, v: U32, +st: Cir.State) -> Cir.Out:
   match ok st:
-    case True{} Cir.State{_, _, _, _, _, +pages, lim, _, _, _}:
+    case True{} Cir.State{_, _, _, _, _, _, +pages, lim, _, _, _}:
       Cir.exec.emit.of(Cir.room(b, pages, lim), v, st)
     case False{} _:
       Cir.Out.out_of_memory{}
 
 # the low byte of v goes at the end of the output, which lies after
-# the cells, at byte 20 × next; out of memory when the memory cannot grow to
+# the cells, at byte 16 × next; out of memory when the memory cannot grow to
 # hold it
 def Cir.exec.emit(v: Maybe<&2, U32>, +st: Cir.State) -> Cir.Out:
   match v st:
-    case Some{x} Cir.State{_, _, +next, _, _, _, _, _, _, +outn}:
+    case Some{x} Cir.State{_, _, _, +next, _, _, _, _, _, _, +outn}:
       +b = U32.add(Cir.at(next), outn)
       Cir.exec.emit.if(U32.is_lt(next, 268435456) && U32.is_ge(b, outn), b, x, st)
     case None{} _:
@@ -694,6 +789,42 @@ def Cir.exec.then(r: Cir.Out, more: Cir.State -> Cir.Out) -> Cir.Out:
   match r:
     case Cir.Out.next{st}:
       more(st)
+    case Cir.Out.br{d, st}:
+      Cir.Out.br{d, st}
+    case Cir.Out.halt{s, st}:
+      Cir.Out.halt{s, st}
+    case Cir.Out.out_of_memory{}:
+      Cir.Out.out_of_memory{}
+    case Cir.Out.trap{}:
+      Cir.Out.trap{}
+    case Cir.Out.not_done{}:
+      Cir.Out.not_done{}
+
+# exit one enclosing switch block: br 0 becomes normal completion, br (1+k) becomes br k
+def Cir.exec.exit_block(r: Cir.Out) -> Cir.Out:
+  match r:
+    case Cir.Out.next{st}:
+      Cir.Out.next{st}
+    case Cir.Out.br{0n, st}:
+      Cir.Out.next{st}
+    case Cir.Out.br{1n+k, st}:
+      Cir.Out.br{k, st}
+    case Cir.Out.halt{s, st}:
+      Cir.Out.halt{s, st}
+    case Cir.Out.out_of_memory{}:
+      Cir.Out.out_of_memory{}
+    case Cir.Out.trap{}:
+      Cir.Out.trap{}
+    case Cir.Out.not_done{}:
+      Cir.Out.not_done{}
+
+# an uncaptured br escaping if / while traps
+def Cir.exec.no_br(r: Cir.Out) -> Cir.Out:
+  match r:
+    case Cir.Out.next{st}:
+      Cir.Out.next{st}
+    case Cir.Out.br{_, _}:
+      Cir.Out.trap{}
     case Cir.Out.halt{s, st}:
       Cir.Out.halt{s, st}
     case Cir.Out.out_of_memory{}:
@@ -717,44 +848,226 @@ def Cir.exec.if(c: Maybe<&2, U32>, yes: Unit -> Cir.Out, no: Unit -> Cir.Out) ->
     case None{}:
       Cir.Out.trap{}
 
-# a run of the statement s from the state st; each round of a while takes a
-# unit of fuel
-def Cir.exec(+fuel: Nat, s: Cir.Stmt, +st: Cir.State) -> Cir.Out:
+# min(v, n) + acc, matching Wasm.br_table.target(Cir.code.iota(n, acc), v, acc + n)
+def Cir.br_table.target(n: Nat, +v: U32, +acc: Nat) -> Nat:
+  match n:
+    case 0n:
+      acc
+    case 1n+p:
+      Bool.pick(Nat, U32.is_zero(v), acc, Cir.br_table.target(p, U32.sub(v, 1), 1n+acc))
+
+def Cir.exec.br_depth(d: Nat, st: Cir.State) -> Cir.Out:
+  match d:
+    case 0n:
+      Cir.Out.next{st}
+    case 1n+k:
+      Cir.Out.br{k, st}
+
+def Cir.exec.br_table(v: Maybe<&2, U32>, n: Nat, st: Cir.State) -> Cir.Out:
+  match v:
+    case Some{x}:
+      Cir.exec.br_depth(Cir.br_table.target(n, x, 0n), st)
+    case None{}:
+      Cir.Out.trap{}
+
+def Cir.exec.arm.after(r: Cir.Out, rem: Nat) -> Cir.Out:
+  match r:
+    case Cir.Out.next{st}:
+      Cir.exec.br_depth(rem, st)
+    case Cir.Out.br{0n, st}:
+      Cir.Out.next{st}
+    case Cir.Out.br{1n+k, st}:
+      Cir.Out.br{k, st}
+    case Cir.Out.halt{s, st}:
+      Cir.Out.halt{s, st}
+    case Cir.Out.out_of_memory{}:
+      Cir.Out.out_of_memory{}
+    case Cir.Out.trap{}:
+      Cir.Out.trap{}
+    case Cir.Out.not_done{}:
+      Cir.Out.not_done{}
+
+def Cir.exec.arm(r: Cir.Out, rem: Nat, run_body: Cir.State -> Cir.Out) -> Cir.Out:
+  match r:
+    case Cir.Out.next{st}:
+      Cir.exec.arm.after(run_body(st), rem)
+    case Cir.Out.br{0n, st}:
+      Cir.Out.next{st}
+    case Cir.Out.br{1n+k, st}:
+      Cir.Out.br{k, st}
+    case Cir.Out.halt{s, st}:
+      Cir.Out.halt{s, st}
+    case Cir.Out.out_of_memory{}:
+      Cir.Out.out_of_memory{}
+    case Cir.Out.trap{}:
+      Cir.Out.trap{}
+    case Cir.Out.not_done{}:
+      Cir.Out.not_done{}
+
+def Cir.exec.switch_end(r: Cir.Out, run_other: Cir.State -> Cir.Out) -> Cir.Out:
+  match r:
+    case Cir.Out.next{st}:
+      Cir.exec.exit_block(run_other(st))
+    case Cir.Out.br{0n, st}:
+      Cir.Out.next{st}
+    case Cir.Out.br{1n+k, st}:
+      Cir.Out.br{k, st}
+    case Cir.Out.halt{s, st}:
+      Cir.Out.halt{s, st}
+    case Cir.Out.out_of_memory{}:
+      Cir.Out.out_of_memory{}
+    case Cir.Out.trap{}:
+      Cir.Out.trap{}
+    case Cir.Out.not_done{}:
+      Cir.Out.not_done{}
+
+def Cir.call.is_oom_vals(oom_zero: Bool, vals: List<&2, U32>) -> Bool:
+  match oom_zero vals:
+    case True{} Con{v0, _}:
+      U32.is_zero(v0)
+    case _ _:
+      False{}
+
+def Cir.exec.call.oom_check(is_oom: Bool, st: Cir.State) -> Cir.Out:
+  match is_oom:
+    case True{}:
+      Cir.Out.out_of_memory{}
+    case False{}:
+      Cir.Out.next{st}
+
+def Cir.exec.call.store(rs: Maybe<&2, List<&2, U32>>, oom_zero: Bool, rvals: List<&2, U32>, st2: Cir.State) -> Cir.Out:
+  match rs st2:
+    case Some{regs2} Cir.State{_, cells2, free2, next2, first2, image2, pages2, limit2, input2, out2, outn2}:
+      Cir.exec.call.oom_check(Cir.call.is_oom_vals(oom_zero, rvals),
+        Cir.State{regs2, cells2, free2, next2, first2, image2, pages2, limit2, input2, out2, outn2})
+    case None{} _:
+      Cir.Out.trap{}
+
+def Cir.exec.call.ret(rvals: Maybe<&2, List<&2, U32>>, caller_regs: List<&2, U32>, dsts: List<&2, Nat>, oom_zero: Bool, st2: Cir.State) -> Cir.Out:
+  match rvals:
+    case Some{+vs}:
+      Cir.exec.call.store(Cir.regs.set_many(caller_regs, dsts, vs), oom_zero, vs, st2)
+    case None{}:
+      Cir.Out.trap{}
+
+def Cir.exec.call.oom_ok(ok: Bool) -> Cir.Out:
+  match ok:
+    case True{}:
+      Cir.Out.out_of_memory{}
+    case False{}:
+      Cir.Out.trap{}
+
+def Cir.exec.call.done(
+  r: Cir.Out, ret: List<&2, Cir.Expr>, +oom: List<&2, U32>, +caller_regs: List<&2, U32>,
+  +dsts: List<&2, Nat>, oom_zero: Bool
+) -> Cir.Out:
+  match r:
+    case Cir.Out.next{+st2}:
+      Cir.exec.call.ret(Cir.eval.many(True{}, ret, st2), caller_regs, dsts, oom_zero, st2)
+    case Cir.Out.out_of_memory{}:
+      Cir.exec.call.oom_ok(
+        oom_zero && Nat.is_eq(List.length(&2, U32, oom), List.length(&2, Nat, dsts)) &&
+        Cir.call.is_oom_vals(True{}, oom) && Cir.regs.all_in(List.length(&2, U32, caller_regs), dsts))
+    case Cir.Out.not_done{}:
+      Cir.Out.not_done{}
+    case Cir.Out.halt{_, _}:
+      Cir.Out.trap{}
+    case Cir.Out.br{_, _}:
+      Cir.Out.trap{}
+    case Cir.Out.trap{}:
+      Cir.Out.trap{}
+
+def Cir.exec.call.run(
+  ok: Bool, +p: Nat, +regs: Nat, body: Cir.Stmt, ret: List<&2, Cir.Expr>, oom: List<&2, U32>,
+  vals: List<&2, U32>, dsts: List<&2, Nat>, oom_zero: Bool, st: Cir.State,
+  run_body: Cir.Stmt -> Cir.State -> Cir.Out
+) -> Cir.Out:
+  match ok st:
+    case True{} Cir.State{caller_regs, cells, free, next, first, image, pages, limit, input, out, outn}:
+      +callee_regs = List.append(&2, U32, vals, List.replicate(U32, Nat.sub(regs, p), 0))
+      +callee_st : Cir.State = Cir.State{callee_regs, cells, free, next, first, image, pages, limit, input, out, outn}
+      Cir.exec.call.done(run_body(body, callee_st), ret, oom, caller_regs, dsts, oom_zero)
+    case False{} _:
+      Cir.Out.trap{}
+
+def Cir.exec.call.of(
+  mf: Maybe<&2, Cir.Func>, mvals: Maybe<&2, List<&2, U32>>, +dsts: List<&2, Nat>, oom_zero: Bool,
+  st: Cir.State, run_body: Cir.Stmt -> Cir.State -> Cir.Out
+) -> Cir.Out:
+  match mf mvals:
+    case Some{Cir.Func{+p, +regs, body, +ret, oom}} Some{+vals}:
+      +ok = Nat.is_eq(List.length(&2, U32, vals), p) && Nat.is_le(p, regs) &&
+            Nat.is_eq(List.length(&2, Cir.Expr, ret), List.length(&2, Nat, dsts))
+      Cir.exec.call.run(ok, p, regs, body, ret, oom, vals, dsts, oom_zero, st, run_body)
+    case _ _:
+      Cir.Out.trap{}
+
+def Cir.exec.emit.in(in_func: Bool, v: Cir.Expr, +st: Cir.State) -> Cir.Out:
+  match in_func:
+    case True{}:
+      Cir.Out.trap{}
+    case False{}:
+      Cir.exec.emit(Cir.eval.in(False{}, v, st), st)
+
+def Cir.exec.halt.in(in_func: Bool, s: U32, st: Cir.State) -> Cir.Out:
+  match in_func:
+    case True{}:
+      Cir.Out.trap{}
+    case False{}:
+      Cir.Out.halt{s, st}
+
+# a run of the statement s from the state st, with helper functions funcs;
+# each round of a while and each call takes a unit of fuel
+def Cir.exec.go(+fuel: Nat, +funcs: List<&2, Cir.Func>, +in_func: Bool, s: Cir.Stmt, +st: Cir.State) -> Cir.Out:
   match fuel s:
     case _ Cir.Stmt.nop{}:
       Cir.Out.next{st}
     case _ Cir.Stmt.set{r, e}:
-      Cir.exec.set(r, Cir.eval(e, st), st)
+      Cir.exec.set(r, Cir.eval.in(in_func, e, st), st)
     case _ Cir.Stmt.store{k, c, v}:
-      Cir.exec.store(k, Cir.eval(c, st), Cir.eval(v, st), st)
+      Cir.exec.store(k, Cir.eval.in(in_func, c, st), Cir.eval.in(in_func, v, st), st)
     case _ Cir.Stmt.alloc{r}:
       Cir.exec.alloc(r, st)
-    case _ Cir.Stmt.make{_, _, _, _, _}:
-      Cir.Out.trap{}
-    case _ Cir.Stmt.release{_}:
-      Cir.Out.trap{}
+    case _ Cir.Stmt.make{r, f0, f1, f2, f3}:
+      Cir.exec.make(r, Cir.eval.in(in_func, f0, st), Cir.eval.in(in_func, f1, st),
+        Cir.eval.in(in_func, f2, st), Cir.eval.in(in_func, f3, st), st)
+    case _ Cir.Stmt.release{c}:
+      Cir.exec.release(Cir.eval.in(in_func, c, st), st)
     case _ Cir.Stmt.emit{v}:
-      Cir.exec.emit(Cir.eval(v, st), st)
+      Cir.exec.emit.in(in_func, v, st)
     case _ Cir.Stmt.seq{a, b}:
-      Cir.exec.then(Cir.exec(fuel, a, st), t => Cir.exec(fuel, b, t))
+      Cir.exec.then(Cir.exec.go(fuel, funcs, in_func, a, st), t => Cir.exec.go(fuel, funcs, in_func, b, t))
     case _ Cir.Stmt.if{c, t, e}:
-      Cir.exec.if(Cir.eval(c, st), u => Cir.exec(fuel, t, st), u => Cir.exec(fuel, e, st))
-    case _ Cir.Stmt.br_table{_, _}:
-      Cir.Out.trap{}
-    case _ Cir.Stmt.arm{_, _, _}:
-      Cir.Out.trap{}
-    case _ Cir.Stmt.switch_end{_, _}:
-      Cir.Out.trap{}
+      Cir.exec.no_br(Cir.exec.if(Cir.eval.in(in_func, c, st),
+        u => Cir.exec.go(fuel, funcs, in_func, t, st),
+        u => Cir.exec.go(fuel, funcs, in_func, e, st)))
+    case _ Cir.Stmt.br_table{e, n}:
+      Cir.exec.br_table(Cir.eval.in(in_func, e, st), n, st)
+    case _ Cir.Stmt.arm{inner, body, rem}:
+      Cir.exec.arm(Cir.exec.go(fuel, funcs, in_func, inner, st), rem, t => Cir.exec.go(fuel, funcs, in_func, body, t))
+    case _ Cir.Stmt.switch_end{inner, other}:
+      Cir.exec.switch_end(Cir.exec.go(fuel, funcs, in_func, inner, st), t => Cir.exec.go(fuel, funcs, in_func, other, t))
     case 0n Cir.Stmt.while{_, _}:
       Cir.Out.not_done{}
     case 1n+f Cir.Stmt.while{+c, +body}:
-      Cir.exec.if(Cir.eval(c, st),
-        u => Cir.exec.then(Cir.exec(f, body, st), t => Cir.exec(f, Cir.Stmt.while{c, body}, t)),
+      Cir.exec.if(Cir.eval.in(in_func, c, st),
+        u => Cir.exec.then(Cir.exec.no_br(Cir.exec.go(f, funcs, in_func, body, st)),
+          t => Cir.exec.go(f, funcs, in_func, Cir.Stmt.while{c, body}, t)),
         u => Cir.Out.next{st})
-    case _ Cir.Stmt.call{_, _, _, _}:
-      Cir.Out.trap{}
+    case 0n Cir.Stmt.call{_, _, _, _}:
+      Cir.Out.not_done{}
+    case 1n+f Cir.Stmt.call{fn, args, dsts, oom_zero}:
+      Cir.exec.call.of(List.get(&2, Cir.Func, funcs, U32.to_nat(fn)), Cir.eval.many(in_func, args, st),
+        dsts, oom_zero, st, b => cst => Cir.exec.go(f, funcs, True{}, b, cst))
     case _ Cir.Stmt.halt{s}:
-      Cir.Out.halt{s, st}
+      Cir.exec.halt.in(in_func, s, st)
+
+def Cir.exec.with(+fuel: Nat, +funcs: List<&2, Cir.Func>, s: Cir.Stmt, +st: Cir.State) -> Cir.Out:
+  Cir.exec.go(fuel, funcs, False{}, s, st)
+
+# a run of the statement s from the state st with no helper functions
+def Cir.exec(+fuel: Nat, s: Cir.Stmt, +st: Cir.State) -> Cir.Out:
+  Cir.exec.go(fuel, [], False{}, s, st)
 
 # Translation
 # -----------
@@ -1204,12 +1517,14 @@ def Cir.ended.halt(zero: Bool, one: Bool, two: Bool, fits: Bool, out: List<&2, W
 
 # how a run ends, by how its program ended; past its end, run gives the
 # status 2. At halt 0, the host checks that the output, its outn bytes at
-# byte 20 × next, fits in the memory's pages (Wasm.run.output.n)
+# byte 16 × next, fits in the memory's pages (Wasm.run.output.n)
 def Cir.ended(r: Cir.Out) -> Wa.Wasm.Outcome:
   match r:
     case Cir.Out.next{_}:
       Wa.Wasm.Outcome.no_result{}
-    case Cir.Out.halt{+s, Cir.State{_, _, next, _, _, pages, _, _, out, outn}}:
+    case Cir.Out.br{_, _}:
+      Wa.Wasm.Outcome.trap{}
+    case Cir.Out.halt{+s, Cir.State{_, _, _, next, _, _, pages, _, _, out, outn}}:
       Cir.ended.halt(U32.is_eq(s, 0), U32.is_eq(s, 1), U32.is_eq(s, 2), Wa.Wasm.fits(pages, Cir.at(next), outn), out)
     case Cir.Out.out_of_memory{}:
       Wa.Wasm.Outcome.out_of_memory{}
@@ -1247,37 +1562,43 @@ def Cir.alloc.pages(+k: U32, +n: U32, +p: U32, +lim: U32) -> Maybe<&2, U32>:
   +end = U32.add(a, n)
   Cir.alloc.end(U32.is_lt(end, a) || U32.is_gt(end, 4294967280), end, p, lim)
 
-def Cir.result.alloced(r: Maybe<&2, U32>, fuel: Nat, prog: Cir.Stmt, +regs: Nat, cells: List<&2, Cir.Cell>,
+def Cir.result.alloced(r: Maybe<&2, U32>, fuel: Nat, prog: Cir.Stmt, +regs: Nat, funcs: List<&2, Cir.Func>, cells: List<&2, Cir.Cell>,
   +k: U32, +end: U32, +lim: U32, i: List<&2, Word(8n)>) -> Wa.Wasm.Outcome:
   match r:
     case None{}:
       Wa.Wasm.Outcome.out_of_memory{}
     case Some{p}:
       +first = Cir.first(k, end)
-      Cir.ended(Cir.exec(fuel, prog, Cir.State{
-        List.replicate(U32, regs, 0), Cir.load(cells, 1, Cir.Cells.none{}), first, first, k, p, lim, i, Nil{}, 0}))
+      Cir.ended(Cir.exec.with(fuel, funcs, prog, Cir.State{
+        List.replicate(U32, regs, 0), Cir.load(cells, 1, Cir.Cells.none{}), 0, first, first, k, p, lim, i, Nil{}, 0}))
 
-def Cir.result.sized(n: Maybe<&2, U32>, fuel: Nat, prog: Cir.Stmt, +regs: Nat, cells: List<&2, Cir.Cell>,
+def Cir.result.sized(n: Maybe<&2, U32>, fuel: Nat, prog: Cir.Stmt, +regs: Nat, funcs: List<&2, Cir.Func>, cells: List<&2, Cir.Cell>,
   +k: U32, +p: U32, +lim: U32, +i: List<&2, Word(8n)>) -> Wa.Wasm.Outcome:
   match n:
     case None{}:
       Wa.Wasm.Outcome.out_of_memory{}
     case Some{+len}:
-      Cir.result.alloced(Cir.alloc.pages(k, len, p, lim), fuel, prog, regs, cells, k,
+      Cir.result.alloced(Cir.alloc.pages(k, len, p, lim), fuel, prog, regs, funcs, cells, k,
         U32.add(Cir.input.at(k), len), lim, i)
 
-def Cir.result.memory(ok: Bool, fuel: Nat, prog: Cir.Stmt, +regs: Nat, cells: List<&2, Cir.Cell>, +k: U32,
+def Cir.result.memory(ok: Bool, fuel: Nat, prog: Cir.Stmt, +regs: Nat, funcs: List<&2, Cir.Func>, cells: List<&2, Cir.Cell>, +k: U32,
   +p: U32, +lim: U32, +i: List<&2, Word(8n)>) -> Wa.Wasm.Outcome:
   match ok:
     case False{}:
       Wa.Wasm.Outcome.out_of_memory{}
     case True{}:
-      Cir.result.sized(Wa.Wasm.length32(i), fuel, prog, regs, cells, k, p, lim, i)
+      Cir.result.sized(Wa.Wasm.length32(i), fuel, prog, regs, funcs, cells, k, p, lim, i)
+
+# what a run of the module of Cir.module.with(prog, regs, funcs, cells) on the
+# input i with at most m pages gives, by Cir.exec.with with the fuel
+def Cir.result.with(fuel: Nat, prog: Cir.Stmt, +regs: Nat, funcs: List<&2, Cir.Func>, +cells: List<&2, Cir.Cell>,
+  +i: List<&2, Word(8n)>, +m: U32) -> Wa.Wasm.Outcome:
+  +k = Wasm.encode.len(Cir.Cell, cells)
+  +p = Cir.pages(Cir.input.at(k))
+  Cir.result.memory(U32.is_le(p, m), fuel, prog, regs, funcs, cells, k, p, Wa.Wasm.min(m, 65536), i)
 
 # what a run of the module of Cir.module(prog, regs, cells) on the input i
 # with at most m pages gives, by Cir.exec with the fuel
 def Cir.result(fuel: Nat, prog: Cir.Stmt, +regs: Nat, +cells: List<&2, Cir.Cell>, +i: List<&2, Word(8n)>, +m: U32) ->
   Wa.Wasm.Outcome:
-  +k = Wasm.encode.len(Cir.Cell, cells)
-  +p = Cir.pages(Cir.input.at(k))
-  Cir.result.memory(U32.is_le(p, m), fuel, prog, regs, cells, k, p, Wa.Wasm.min(m, 65536), i)
+  Cir.result.with(fuel, prog, regs, [], cells, i, m)

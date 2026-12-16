@@ -4625,3 +4625,69 @@ def A.am.ok(ds, vb, s, ok):
               +hfs = am.and.l(A.AFs.ok(ds, fs), El.Eval.vals(ds, t, False{}), h0)
               +hv = am.and.r(A.AFs.ok(ds, fs), El.Eval.vals(ds, t, False{}), h0)
               am.back.ok(ds, t, fs, hfs, hcan, hv))
+
+# Law 3: am.ok_val
+# ----------------
+
+def am.ok_val.lt_succ_r(a: Nat, +b: Nat, h: {Nat.is_lt(a, b) == True{} : Bool}) ->
+  {Nat.is_lt(a, 1n+b) == True{} : Bool}:
+  match a b:
+    case 0n _:
+      {==}
+    case 1n+ap 0n:
+      am.ff({Nat.is_lt(1n+ap, 1n) == True{} : Bool}, h)
+    case 1n+ap 1n+bp:
+      am.ok_val.lt_succ_r(ap, bp, h)
+
+def am.ok_val.lt_add_l(a: Nat, +b: Nat, +c: Nat, h: {Nat.is_lt(Nat.add(a, b), c) == True{} : Bool}) ->
+  {Nat.is_lt(b, c) == True{} : Bool}:
+  match a:
+    case 0n:
+      h
+    case 1n+ap:
+      match c:
+        case 0n:
+          am.ff({Nat.is_lt(b, 0n) == True{} : Bool}, h)
+        case 1n+cp:
+          am.ok_val.lt_succ_r(b, cp, am.ok_val.lt_add_l(ap, b, cp, h))
+
+def am.ok_val.mv(adm: Bool, +ds: List<&2, Bk.Def>, +s: A.AS, +v: Bk.Term, +fs: List<&2, A.AF>,
+  ea: {A.AO.adm(s, A.AS{False{}, v, fs}) == adm : Bool},
+  hmv: {Bool.or(adm, C.Tm.is(C.CStep(ds, A.AS.term(s)), A.AF.plugs(fs, v))) == True{} : Bool}) ->
+  {Bool.or(A.AO.adm(s, A.AS{True{}, v, fs}), C.Tm.is(C.CStep(ds, A.AS.term(s)), A.AF.plugs(fs, v))) == True{} : Bool}:
+  match adm:
+    case True{}:
+      am.split2(C.Term.is_eq(A.AF.plugs(fs, v), A.AS.term(s)),
+        Nat.is_lt(Nat.add(A.AS.w3(v), A.AFs.w(fs)), A.AS.w(s)),
+        {Bool.or(A.AO.adm(s, A.AS{True{}, v, fs}), C.Tm.is(C.CStep(ds, A.AS.term(s)), A.AF.plugs(fs, v))) == True{} : Bool},
+        ea,
+        heq => hlt =>
+          +hlt1 = am.ok_val.lt_add_l(A.AS.w3(v), A.AFs.w(fs), A.AS.w(s), hlt)
+          +hadm1 = am.and.i(C.Term.is_eq(A.AF.plugs(fs, v), A.AS.term(s)), Nat.is_lt(A.AFs.w(fs), A.AS.w(s)), heq, hlt1)
+          am.or.l(A.AO.adm(s, A.AS{True{}, v, fs}), C.Tm.is(C.CStep(ds, A.AS.term(s)), A.AF.plugs(fs, v)), hadm1))
+    case False{}:
+      am.or.r(A.AO.adm(s, A.AS{True{}, v, fs}), C.Tm.is(C.CStep(ds, A.AS.term(s)), A.AF.plugs(fs, v)), hmv)
+
+def A.am.ok_val(ds, s, v, fs, ok, hv):
+  am.split2(A.AS.ok0(ds, A.AS{False{}, v, fs}),
+    A.AO.adm(s, A.AS{False{}, v, fs}) || C.Tm.is(C.CStep(ds, A.AS.term(s)), A.AF.plugs(fs, v)),
+    {A.AO.ok(ds, s, A.AO.next{A.AS{True{}, v, fs}}) == True{} : Bool}, ok,
+    hok0 => hmv =>
+      +h0 = am.and.l(A.AFs.ok(ds, fs) && True{}, C.Canon.is(A.AF.plugs(fs, v)), hok0)
+      +hcan = am.and.r(A.AFs.ok(ds, fs) && True{}, C.Canon.is(A.AF.plugs(fs, v)), hok0)
+      +hfs = am.and.l(A.AFs.ok(ds, fs), True{}, h0)
+      +hok1 = am.and.i(A.AFs.ok(ds, fs) && El.Eval.vals(ds, v, False{}), C.Canon.is(A.AF.plugs(fs, v)),
+        am.and.i(A.AFs.ok(ds, fs), El.Eval.vals(ds, v, False{}), hfs, hv), hcan)
+      +hmv1 = am.ok_val.mv(A.AO.adm(s, A.AS{False{}, v, fs}), ds, s, v, fs, {==}, hmv)
+      am.and.i(A.AS.ok0(ds, A.AS{True{}, v, fs}),
+        A.AO.adm(s, A.AS{True{}, v, fs}) || C.Tm.is(C.CStep(ds, A.AS.term(s)), A.AF.plugs(fs, v)), hok1, hmv1))
+
+# Law 4: am.ok_to_multi
+# ---------------------
+
+def A.am.ok_to_multi(ds, s, o, ok):
+  match o:
+    case A.AO.next{+s2}:
+      (0n, ok)
+    case A.AO.halt{+k, +out}:
+      (0n, ok)

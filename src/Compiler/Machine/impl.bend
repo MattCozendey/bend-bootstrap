@@ -1499,20 +1499,19 @@ def M.prim2() -> Cr.Cir.Stmt:
       M.set(R.t1(), M.g(R.z())),
       M.set(R.t2(), M.g(R.y())),
       M.set(R.t3(), M.c(1)),
-      M.while(M.eq(M.g(R.t3()), M.c(1)),
+      M.while(M.or(M.eq(M.g(R.t3()), M.c(1)), M.eq(M.g(R.t3()), M.c(4))),
         M.if(M.and(M.eq(M.tag(M.g(R.t1())), M.c(T.con())), M.eq(M.tag(M.g(R.t2())), M.c(T.con()))), M.do([
           M.set(R.k(), M.f(2n, M.g(R.t1()))),
           M.set(R.t4(), M.f(2n, M.g(R.t2()))),
           M.if(M.and(M.and(M.eq(M.tag(M.g(R.k())), M.c(T.word())), M.eq(M.f(2n, M.g(R.k())), M.c(8))),
-            M.and(M.eq(M.tag(M.g(R.t4())), M.c(T.word())), M.eq(M.f(2n, M.g(R.t4())), M.c(8)))),
-            M.if(M.ne(M.f(3n, M.g(R.k())), M.f(3n, M.g(R.t4()))),
-              M.set(R.t3(), M.c(2)),
-              M.do([
-                M.set(R.t1(), M.f(3n, M.g(R.t1()))),
-                M.set(R.t2(), M.f(3n, M.g(R.t2())))])),
+            M.and(M.eq(M.tag(M.g(R.t4())), M.c(T.word())), M.eq(M.f(2n, M.g(R.t4())), M.c(8)))), M.do([
+            M.when(M.ne(M.f(3n, M.g(R.k())), M.f(3n, M.g(R.t4()))),
+              M.set(R.t3(), M.c(4))),
+            M.set(R.t1(), M.f(3n, M.g(R.t1()))),
+            M.set(R.t2(), M.f(3n, M.g(R.t2())))]),
             M.set(R.t3(), M.c(0)))]),
         M.if(M.and(M.eq(M.g(R.t1()), M.c(I.nil())), M.eq(M.g(R.t2()), M.c(I.nil()))),
-          M.set(R.t3(), M.c(3)),
+          M.set(R.t3(), M.pick(M.eq(M.g(R.t3()), M.c(1)), M.c(3), M.c(2))),
         M.if(M.or(M.and(M.eq(M.g(R.t1()), M.c(I.nil())), M.eq(M.tag(M.g(R.t2())), M.c(T.con()))),
           M.and(M.eq(M.tag(M.g(R.t1())), M.c(T.con())), M.eq(M.g(R.t2()), M.c(I.nil())))),
           M.set(R.t3(), M.c(2)),
@@ -2758,17 +2757,271 @@ def Img.trie.if(ok: Bool, then: Unit -> Img.Trie, other: Unit -> Img.Trie) -> Im
     case False{}:
       other(Unit{})
 
-def Img.prim.add(+t: Img.Trie, +refs: Img.Trie, +k: List<&2, Word(8n)>, +id: U32) -> Img.Trie:
-  Img.trie.if(U32.is_zero(Img.trie.find(refs, k)), _ => t, _ => Img.trie.add(t, k, id))
-
-def Img.starts_with(xs: List<&2, Word(8n)>, pre: List<&2, Word(8n)>) -> Bool:
-  match xs pre:
-    case _ Nil{}:
+def Img.quan_eq(a: Bk.Quan, b: Bk.Quan) -> Bool:
+  match a b:
+    case Bk.Quan.Q0{} Bk.Quan.Q0{}:
       True{}
-    case Con{x, rs} Con{p, ps}:
-      Sd.Byte.is_eq(p, x) && Img.starts_with(rs, ps)
+    case Bk.Quan.Q1{} Bk.Quan.Q1{}:
+      True{}
+    case Bk.Quan.Q2{} Bk.Quan.Q2{}:
+      True{}
     case _ _:
       False{}
+
+def Img.names_eq(xs: List<&2, List<&2, Word(8n)>>, ys: List<&2, List<&2, Word(8n)>>) -> Bool:
+  match xs ys:
+    case Nil{} Nil{}:
+      True{}
+    case Con{x, xr} Con{y, yr}:
+      Sd.Name.is_eq(x, y) && Img.names_eq(xr, yr)
+    case _ _:
+      False{}
+
+def Img.term_eq(a: Bk.Term, b: Bk.Term) -> Bool:
+  match a b:
+    case Bk.Term.Var{i} Bk.Term.Var{j}:
+      Nat.is_eq(i, j)
+    case Bk.Term.Ref{k} Bk.Term.Ref{l}:
+      Sd.Name.is_eq(k, l)
+    case Bk.Term.Ann{x, T} Bk.Term.Ann{y, U}:
+      Img.term_eq(x, y) && Img.term_eq(T, U)
+    case Bk.Term.Let{p, v, f} Bk.Term.Let{q, w, g}:
+      Img.quan_eq(p, q) && Img.term_eq(v, w) && Img.term_eq(f, g)
+    case Bk.Term.Typ{x} Bk.Term.Typ{y}:
+      Img.term_eq(x, y)
+    case Bk.Term.Min{x, y} Bk.Term.Min{u, v}:
+      Img.term_eq(x, u) && Img.term_eq(y, v)
+    case Bk.Term.All{p, A, B} Bk.Term.All{q, C, D}:
+      Img.quan_eq(p, q) && Img.term_eq(A, C) && Img.term_eq(B, D)
+    case Bk.Term.Lam{p, f} Bk.Term.Lam{q, g}:
+      Img.quan_eq(p, q) && Img.term_eq(f, g)
+    case Bk.Term.App{p, f, x} Bk.Term.App{q, g, y}:
+      Img.quan_eq(p, q) && Img.term_eq(f, g) && Img.term_eq(x, y)
+    case Bk.Term.Sig{p, A, B} Bk.Term.Sig{q, C, D}:
+      Img.quan_eq(p, q) && Img.term_eq(A, C) && Img.term_eq(B, D)
+    case Bk.Term.Tup{p, x, y} Bk.Term.Tup{q, u, v}:
+      Img.quan_eq(p, q) && Img.term_eq(x, u) && Img.term_eq(y, v)
+    case Bk.Term.Prj{h} Bk.Term.Prj{g}:
+      Img.term_eq(h, g)
+    case Bk.Term.Enu{xs} Bk.Term.Enu{ys}:
+      Img.names_eq(xs, ys)
+    case Bk.Term.Lab{k} Bk.Term.Lab{l}:
+      Sd.Name.is_eq(k, l)
+    case Bk.Term.Mat{k, h, m} Bk.Term.Mat{l, g, n}:
+      Sd.Name.is_eq(k, l) && Img.term_eq(h, g) && Img.term_eq(m, n)
+    case Bk.Term.Efq{} Bk.Term.Efq{}:
+      True{}
+    case Bk.Term.Eql{x, y, T} Bk.Term.Eql{u, v, U}:
+      Img.term_eq(x, u) && Img.term_eq(y, v) && Img.term_eq(T, U)
+    case Bk.Term.Rfl{} Bk.Term.Rfl{}:
+      True{}
+    case Bk.Term.Rwt{e, P, f} Bk.Term.Rwt{d, Q, g}:
+      Img.term_eq(e, d) && Img.term_eq(P, Q) && Img.term_eq(f, g)
+    case _ _:
+      False{}
+
+def Img.bool_if(ok: Bool, then: Unit -> Bool) -> Bool:
+  match ok:
+    case True{}:
+      then(Unit{})
+    case False{}:
+      False{}
+
+def Img.has_body.of(m: Maybe<Bk.Def>, exp: Unit -> Bk.Term) -> Bool:
+  match m:
+    case Some{Bk.Def{_, _, v, _}}:
+      Img.term_eq(v, exp(Unit{}))
+    case None{}:
+      False{}
+
+# checks that the first def named k in ds (El.Book.get) has exact body exp
+def Img.has_body(ds: List<&2, Bk.Def>, refs: Img.Trie, +k: List<&2, Word(8n)>, exp: Unit -> Bk.Term) -> Bool:
+  Img.bool_if(U32.is_ne(Img.trie.find(refs, k), 0), _ => Img.has_body.of(El.Book.get(ds, k), exp))
+
+def Img.prim.add_if(ok: Bool, +t: Img.Trie, +k: List<&2, Word(8n)>, +id: U32) -> Img.Trie:
+  Img.trie.if(ok, _ => Img.trie.add(t, k, id), _ => t)
+
+def Img.strip_prefix(xs: List<&2, Word(8n)>, pre: List<&2, Word(8n)>) -> Maybe<&2, List<&2, Word(8n)>>:
+  match xs pre:
+    case rest Nil{}:
+      Some{rest}
+    case Con{x, rs} Con{p, ps}:
+      Img.maybe_if(List<&2, Word(8n)>, Sd.Byte.is_eq(p, x), _ => Img.strip_prefix(rs, ps), _ => None{})
+    case _ _:
+      None{}
+
+# Expected BendTT ASTs for Base and Shared native primitives
+# ----------------------------------------------------------
+
+def Pt.v(i: Nat) -> Bk.Term:
+  Bk.Term.Var{i}
+
+def Pt.r(k: List<&2, Word(8n)>) -> Bk.Term:
+  Bk.Term.Ref{k}
+
+def Pt.l(k: List<&2, Word(8n)>) -> Bk.Term:
+  Bk.Term.Lab{k}
+
+def Pt.u() -> Bk.Term:
+  Bk.Term.Lab{Pg.Program.name.unit()}
+
+def Pt.lam(f: Bk.Term) -> Bk.Term:
+  Bk.Term.Lam{Bk.Quan.Q1{}, f}
+
+def Pt.lam0(f: Bk.Term) -> Bk.Term:
+  Bk.Term.Lam{Bk.Quan.Q0{}, f}
+
+def Pt.lam2(f: Bk.Term) -> Bk.Term:
+  Bk.Term.Lam{Bk.Quan.Q2{}, f}
+
+def Pt.app(f: Bk.Term, x: Bk.Term) -> Bk.Term:
+  Bk.Term.App{Bk.Quan.Q1{}, f, x}
+
+def Pt.app0(f: Bk.Term, x: Bk.Term) -> Bk.Term:
+  Bk.Term.App{Bk.Quan.Q0{}, f, x}
+
+def Pt.app2(f: Bk.Term, x: Bk.Term) -> Bk.Term:
+  Bk.Term.App{Bk.Quan.Q2{}, f, x}
+
+def Pt.app_2(f: Bk.Term, a: Bk.Term, b: Bk.Term) -> Bk.Term:
+  Pt.app(Pt.app(f, a), b)
+
+def Pt.app_3(f: Bk.Term, a: Bk.Term, b: Bk.Term, c: Bk.Term) -> Bk.Term:
+  Pt.app(Pt.app(Pt.app(f, a), b), c)
+
+def Pt.tup(a: Bk.Term, b: Bk.Term) -> Bk.Term:
+  Bk.Term.Tup{Bk.Quan.Q1{}, a, b}
+
+def Pt.c0(k: List<&2, Word(8n)>) -> Bk.Term:
+  Pt.tup(Pt.l(k), Pt.u())
+
+def Pt.c1(k: List<&2, Word(8n)>, a: Bk.Term) -> Bk.Term:
+  Pt.tup(Pt.l(k), Pt.tup(a, Pt.u()))
+
+def Pt.c2(k: List<&2, Word(8n)>, a: Bk.Term, b: Bk.Term) -> Bk.Term:
+  Pt.tup(Pt.l(k), Pt.tup(a, Pt.tup(b, Pt.u())))
+
+def Pt.mu(h: Bk.Term) -> Bk.Term:
+  Bk.Term.Mat{Pg.Program.name.unit(), h, Bk.Term.Efq{}}
+
+def Pt.m1(k: List<&2, Word(8n)>, h: Bk.Term) -> Bk.Term:
+  Bk.Term.Prj{Bk.Term.Mat{k, h, Bk.Term.Efq{}}}
+
+def Pt.m2(k1: List<&2, Word(8n)>, h1: Bk.Term, k2: List<&2, Word(8n)>, h2: Bk.Term) -> Bk.Term:
+  Bk.Term.Prj{Bk.Term.Mat{k1, h1, Bk.Term.Mat{k2, h2, Bk.Term.Efq{}}}}
+
+def Pt.m_bool(hf: Bk.Term, ht: Bk.Term) -> Bk.Term:
+  Pt.m2(Pg.Program.name.false(), Pt.mu(hf), Pg.Program.name.true(), Pt.mu(ht))
+
+def Pt.m_nat(hz: Bk.Term, hs: Bk.Term) -> Bk.Term:
+  Pt.m2(Img.name.zero(), Pt.mu(hz), Img.name.succ(), Bk.Term.Prj{Pt.lam(Pt.mu(hs))})
+
+def Pt.m_nat2(hz: Bk.Term, hs: Bk.Term) -> Bk.Term:
+  Pt.m2(Img.name.zero(), Pt.mu(hz), Img.name.succ(), Bk.Term.Prj{Pt.lam2(Pt.mu(hs))})
+
+def Pt.m_wcon(h: Bk.Term) -> Bk.Term:
+  Pt.m1(Pg.Program.name.wcon(), Bk.Term.Prj{Pt.lam(Bk.Term.Prj{Pt.lam(Pt.mu(h))})})
+
+def Pt.m_wcon2(h: Bk.Term) -> Bk.Term:
+  Pt.m1(Pg.Program.name.wcon(), Bk.Term.Prj{Pt.lam2(Bk.Term.Prj{Pt.lam2(Pt.mu(h))})})
+
+def Pt.m_u32(h: Bk.Term) -> Bk.Term:
+  Pt.m1(Img.name.u32(), Bk.Term.Prj{Pt.lam(Pt.mu(h))})
+
+def Pt.m_u32_2(h: Bk.Term) -> Bk.Term:
+  Pt.m1(Img.name.u32(), Bk.Term.Prj{Pt.lam2(Pt.mu(h))})
+
+def Pt.nat(n: Nat) -> Bk.Term:
+  match n:
+    case 0n:
+      Pt.c0(Img.name.zero())
+    case 1n+p:
+      Pt.c1(Img.name.succ(), Pt.nat(p))
+
+def Pt.wzero(n: Nat) -> Bk.Term:
+  match n:
+    case 0n:
+      Pt.c0(Pg.Program.name.wnil())
+    case 1n+p:
+      Pt.c2(Pg.Program.name.wcon(), Pt.c0(Pg.Program.name.false()), Pt.wzero(p))
+
+def Pt.cmp_is(k: List<&2, Word(8n)>, hit: List<&2, Word(8n)>, miss: List<&2, Word(8n)>) -> Bk.Term:
+  Bk.Term.Prj{Bk.Term.Mat{k, Pt.mu(Pt.c0(hit)), Pt.lam(Pt.lam(Pt.c0(miss)))}}
+
+def Pt.u32_un(op: List<&2, Word(8n)>) -> Bk.Term:
+  Pt.m_u32(Pt.c1(Img.name.u32(), Pt.app_2(Pt.r(op), Pt.nat(32n), Pt.v(0n))))
+
+def Pt.u32_bin(op: List<&2, Word(8n)>) -> Bk.Term:
+  Pt.m_u32(Pt.m_u32(Pt.c1(Img.name.u32(), Pt.app_3(Pt.r(op), Pt.nat(32n), Pt.v(1n), Pt.v(0n)))))
+
+def Pt.word_bin(self_k: List<&2, Word(8n)>, bop: List<&2, Word(8n)>) -> Bk.Term:
+  Pt.m_nat(Pt.lam(Pt.lam(Pt.c0(Pg.Program.name.wnil()))),
+    Pt.m_wcon(Pt.m_wcon(Pt.c2(Pg.Program.name.wcon(),
+      Pt.app_2(Pt.r(bop), Pt.v(3n), Pt.v(1n)),
+      Pt.app_3(Pt.r(self_k), Pt.v(4n), Pt.v(2n), Pt.v(0n))))))
+
+def Pt.rel(cmp_k: List<&2, Word(8n)>, ck: List<&2, Word(8n)>) -> Bk.Term:
+  Pt.lam(Pt.lam(Pt.app(Pt.r(ck), Pt.app_2(Pt.r(cmp_k), Pt.v(1n), Pt.v(0n)))))
+
+def Pt.u32_shn(step: List<&2, Word(8n)>, self_k: List<&2, Word(8n)>) -> Bk.Term:
+  Pt.lam2(Pt.m_nat(Pt.v(0n), Pt.app(Pt.r(step), Pt.app_2(Pt.r(self_k), Pt.v(1n), Pt.v(0n)))))
+
+def Pt.word_addsub(flag: List<&2, Word(8n)>, carry: List<&2, Word(8n)>, k_adc: List<&2, Word(8n)>,
+  k_wadc: List<&2, Word(8n)>, k_word: List<&2, Word(8n)>) -> Bk.Term:
+  Pt.lam(Pt.lam(Pt.lam(Bk.Term.Ann{
+    Pt.app_3(Pt.app_3(Pt.r(k_adc), Pt.v(2n), Pt.v(1n), Pt.v(0n)), Pt.c0(flag), Pt.c0(k_wadc), Pt.c0(carry)),
+    Pt.app(Pt.r(k_word), Pt.v(2n))})))
+
+def Pt.adc_arm(flag: List<&2, Word(8n)>, b_arg: Bk.Term, k_adc: List<&2, Word(8n)>,
+  k_wadc: List<&2, Word(8n)>, k_wcon: List<&2, Word(8n)>, k_fa: List<&2, Word(8n)>, k_word: List<&2, Word(8n)>) -> Bk.Term:
+  Pt.mu(Pt.lam(Bk.Term.Ann{
+    Pt.app_3(Pt.app_3(Pt.r(k_adc), Pt.v(5n), Pt.v(3n), Pt.v(1n)), Pt.c0(flag),
+      Pt.c1(k_wcon, Pt.c0(k_wadc)),
+      Pt.app2(Pt.app2(Pt.app(Pt.r(k_fa), Pt.v(4n)), b_arg), Pt.v(0n))),
+    Pt.app(Pt.r(k_word), Pt.c1(Img.name.succ(), Pt.v(5n)))}))
+
+def Pt.word_adc_group(+k_adc: List<&2, Word(8n)>, +k_wadc: List<&2, Word(8n)>, +k_wcon: List<&2, Word(8n)>,
+  +k_fa: List<&2, Word(8n)>, +k_bnot: List<&2, Word(8n)>, +k_word: List<&2, Word(8n)>, k_tup: List<&2, Word(8n)>) -> Bk.Term:
+  +arm_f = Pt.adc_arm(Pg.Program.name.false(), Pt.v(2n), k_adc, k_wadc, k_wcon, k_fa, k_word)
+  +arm_t = Pt.adc_arm(Pg.Program.name.true(), Pt.app(Pt.r(k_bnot), Pt.v(2n)), k_adc, k_wadc, k_wcon, k_fa, k_word)
+  +br_adc = Pt.mu(Pt.lam(Pt.lam(Pt.lam(Pt.lam(Pt.lam(
+    Pt.app_2(Pt.app_3(
+      Pt.m_nat2(Pt.lam(Pt.lam(Pt.lam(Pt.lam(Pt.c0(Pg.Program.name.wnil()))))),
+        Pt.m_wcon2(Pt.m_wcon2(Pt.m2(Pg.Program.name.false(), arm_f, Pg.Program.name.true(), arm_t)))),
+      Pt.v(4n), Pt.v(3n), Pt.v(2n)), Pt.v(1n), Pt.v(0n))))))))
+  +br_con : Bk.Term = Bk.Term.Prj{Pt.m1(k_wadc, Pt.mu(Pt.mu(Pt.lam(Pt.lam(Pt.lam(Pt.lam(Pt.lam(
+    Pt.app(Pt.m1(k_tup, Bk.Term.Prj{Pt.lam(Bk.Term.Prj{Pt.lam(Pt.mu(
+      Pt.c2(Pg.Program.name.wcon(), Pt.v(1n), Bk.Term.Ann{
+        Pt.app_3(Pt.app_3(Pt.r(k_adc), Pt.v(6n), Pt.v(5n), Pt.v(4n)), Pt.v(3n), Pt.c0(k_wadc), Pt.v(0n)),
+        Pt.app(Pt.r(k_word), Pt.v(6n))})))})}), Pt.v(0n))))))))))}
+  Pt.lam(Pt.lam(Pt.lam(Pt.lam(Pt.lam(
+    Pt.app_2(Pt.app_3(Pt.m2(k_wadc, br_adc, k_wcon, br_con), Pt.v(0n), Pt.v(4n), Pt.v(3n)), Pt.v(2n), Pt.v(1n)))))))
+
+def Pt.word_low(k_self: List<&2, Word(8n)>) -> Bk.Term:
+  Pt.m_nat(Pt.lam(Pt.lam(Pt.c0(Pg.Program.name.wnil()))),
+    Pt.lam(Pt.m_wcon(Pt.c2(Pg.Program.name.wcon(), Pt.v(1n), Pt.app_3(Pt.r(k_self), Pt.v(3n), Pt.v(2n), Pt.v(0n))))))
+
+def Pt.word_pad(k_self: List<&2, Word(8n)>, k_wzero: List<&2, Word(8n)>) -> Bk.Term:
+  Pt.m_nat(Pt.lam(Pt.lam(Pt.app(Pt.r(k_wzero), Pt.v(1n)))),
+    Pt.lam(Pt.m_wcon(Pt.c2(Pg.Program.name.wcon(), Pt.v(1n), Pt.app_3(Pt.r(k_self), Pt.v(3n), Pt.v(2n), Pt.v(0n))))))
+
+def Pt.byte_from_u32(k_wlow: List<&2, Word(8n)>) -> Bk.Term:
+  Pt.m_u32(Pt.app_3(Pt.r(k_wlow), Pt.nat(8n), Pt.nat(24n), Pt.v(0n)))
+
+def Pt.byte_to_u32(k_wpad: List<&2, Word(8n)>) -> Bk.Term:
+  Pt.lam(Pt.c1(Img.name.u32(), Pt.app_3(Pt.r(k_wpad), Pt.nat(8n), Pt.nat(24n), Pt.v(0n))))
+
+def Pt.byte_is_eq(k_ceq: List<&2, Word(8n)>, k_wcmp: List<&2, Word(8n)>) -> Bk.Term:
+  Pt.lam(Pt.lam(Pt.app(Pt.r(k_ceq), Pt.app_3(Pt.r(k_wcmp), Pt.nat(8n), Pt.v(1n), Pt.v(0n)))))
+
+def Pt.name_is_eq(k_band: List<&2, Word(8n)>, k_beq: List<&2, Word(8n)>, k_self: List<&2, Word(8n)>) -> Bk.Term:
+  Pt.m2(
+    Pg.Program.name.nil(), Pt.mu(Bk.Term.Prj{Bk.Term.Mat{Pg.Program.name.nil(), Pt.mu(Pt.c0(Pg.Program.name.true())),
+      Pt.lam(Pt.lam(Pt.c0(Pg.Program.name.false())))}}),
+    Pg.Program.name.con(), Bk.Term.Prj{Pt.lam(Bk.Term.Prj{Pt.lam(Pt.mu(
+      Bk.Term.Prj{Bk.Term.Mat{Pg.Program.name.con(), Bk.Term.Prj{Pt.lam(Bk.Term.Prj{Pt.lam(Pt.mu(
+        Pt.app_2(Pt.r(k_band), Pt.app_2(Pt.r(k_beq), Pt.v(3n), Pt.v(1n)), Pt.app_2(Pt.r(k_self), Pt.v(2n), Pt.v(0n)))))})},
+        Pt.lam(Pt.lam(Pt.c0(Pg.Program.name.false())))}}))})})
 
 def Img.pre.u32() -> List<&2, U32>:
   [85, 51, 50, 46]
@@ -2779,63 +3032,312 @@ def Img.pre.nat() -> List<&2, U32>:
 def Img.pre.bool() -> List<&2, U32>:
   [66, 111, 111, 108, 46]
 
-def Img.prims.shared(
-  es: List<&2, Img.Def>, +t: Img.Trie,
-  +s_from: List<&2, Word(8n)>, +s_to: List<&2, Word(8n)>, +s_beq: List<&2, Word(8n)>, +s_neq: List<&2, Word(8n)>
+def Img.pre.word() -> List<&2, U32>:
+  [87, 111, 114, 100, 46]
+
+def Img.pre.cmp() -> List<&2, U32>:
+  [67, 109, 112, 46, 105, 115, 95, 95]
+
+def Img.pref(pre: List<&2, U32>, suf: List<&2, U32>) -> List<&2, Word(8n)>:
+  Img.str(List.append(&2, U32, pre, suf))
+
+def Img.prims.shared.on_from(
+  m: Maybe<&2, List<&2, Word(8n)>>, +ds: List<&2, Bk.Def>, +refs: Img.Trie, +t: Img.Trie,
+  +k: List<&2, Word(8n)>, s_wlow: List<&2, Word(8n)>, more: Unit -> Img.Trie
 ) -> Img.Trie:
-  match es:
+  match m:
+    case Some{rp}:
+      +kwlow = List.append(&2, Word(8n), List.reverse(&2, Word(8n), rp), s_wlow)
+      +ok = Img.bool_if(Img.has_body(ds, refs, kwlow, _ => Pt.word_low(kwlow)),
+        _ => Img.has_body(ds, refs, k, _ => Pt.byte_from_u32(kwlow)))
+      Img.prim.add_if(ok, t, k, P.byte_from_u32())
+    case None{}:
+      more(Unit{})
+
+def Img.prims.shared.on_to(
+  m: Maybe<&2, List<&2, Word(8n)>>, +ds: List<&2, Bk.Def>, +refs: Img.Trie, +t: Img.Trie,
+  +k: List<&2, Word(8n)>, ok_wzero: Bool, k_wzero: List<&2, Word(8n)>, s_wpad: List<&2, Word(8n)>, more: Unit -> Img.Trie
+) -> Img.Trie:
+  match m:
+    case Some{rp}:
+      +kwpad = List.append(&2, Word(8n), List.reverse(&2, Word(8n), rp), s_wpad)
+      +ok = Img.bool_if(ok_wzero, _ => Img.bool_if(Img.has_body(ds, refs, kwpad, _ => Pt.word_pad(kwpad, k_wzero)),
+        _ => Img.has_body(ds, refs, k, _ => Pt.byte_to_u32(kwpad))))
+      Img.prim.add_if(ok, t, k, P.byte_to_u32())
+    case None{}:
+      more(Unit{})
+
+def Img.prims.shared.on_beq(
+  m: Maybe<&2, List<&2, Word(8n)>>, +ds: List<&2, Bk.Def>, +refs: Img.Trie, +t: Img.Trie,
+  +k: List<&2, Word(8n)>, ok_beq_deps: Bool, k_ceq: List<&2, Word(8n)>, k_wcmp: List<&2, Word(8n)>, more: Unit -> Img.Trie
+) -> Img.Trie:
+  match m:
+    case Some{_}:
+      +ok = Img.bool_if(ok_beq_deps, _ => Img.has_body(ds, refs, k, _ => Pt.byte_is_eq(k_ceq, k_wcmp)))
+      Img.prim.add_if(ok, t, k, P.byte_is_eq())
+    case None{}:
+      more(Unit{})
+
+def Img.prims.shared.on_neq(
+  m: Maybe<&2, List<&2, Word(8n)>>, +ds: List<&2, Bk.Def>, +refs: Img.Trie, +t: Img.Trie,
+  +k: List<&2, Word(8n)>, ok_neq_deps: Bool, k_band: List<&2, Word(8n)>, k_ceq: List<&2, Word(8n)>,
+  k_wcmp: List<&2, Word(8n)>, s_beq: List<&2, Word(8n)>
+) -> Img.Trie:
+  match m:
+    case Some{rp}:
+      +kbeq = List.append(&2, Word(8n), List.reverse(&2, Word(8n), rp), s_beq)
+      +ok = Img.bool_if(ok_neq_deps, _ => Img.bool_if(Img.has_body(ds, refs, kbeq, _ => Pt.byte_is_eq(k_ceq, k_wcmp)),
+        _ => Img.has_body(ds, refs, k, _ => Pt.name_is_eq(k_band, kbeq, k))))
+      Img.prim.add_if(ok, t, k, P.name_is_eq())
+    case None{}:
+      t
+
+def Img.prims.shared(
+  cur: List<&2, Bk.Def>, +ds: List<&2, Bk.Def>, +refs: Img.Trie, +t: Img.Trie,
+  +ok_wzero: Bool, +ok_beq_deps: Bool, +ok_neq_deps: Bool,
+  +k_wzero: List<&2, Word(8n)>, +k_band: List<&2, Word(8n)>, +k_ceq: List<&2, Word(8n)>, +k_wcmp: List<&2, Word(8n)>,
+  +s_wlow: List<&2, Word(8n)>, +s_wpad: List<&2, Word(8n)>, +s_beq: List<&2, Word(8n)>,
+  +r_from: List<&2, Word(8n)>, +r_to: List<&2, Word(8n)>, +r_beq: List<&2, Word(8n)>, +r_neq: List<&2, Word(8n)>
+) -> Img.Trie:
+  match cur:
     case Nil{}:
       t
-    case Con{Img.Def{+k, _, _}, rest}:
+    case Con{Bk.Def{+k, _, _, _}, rest}:
       +rk = List.reverse(&2, Word(8n), k)
-      +t1 = Img.trie.if(Img.starts_with(rk, s_from), _ => Img.trie.add(t, k, P.byte_from_u32()),
-        _ => Img.trie.if(Img.starts_with(rk, s_to), _ => Img.trie.add(t, k, P.byte_to_u32()),
-        _ => Img.trie.if(Img.starts_with(rk, s_beq), _ => Img.trie.add(t, k, P.byte_is_eq()),
-        _ => Img.trie.if(Img.starts_with(rk, s_neq), _ => Img.trie.add(t, k, P.name_is_eq()), _ => t))))
-      Img.prims.shared(rest, t1, s_from, s_to, s_beq, s_neq)
+      +t1 = Img.prims.shared.on_from(Img.strip_prefix(rk, r_from), ds, refs, t, k, s_wlow, _ =>
+        Img.prims.shared.on_to(Img.strip_prefix(rk, r_to), ds, refs, t, k, ok_wzero, k_wzero, s_wpad, _ =>
+        Img.prims.shared.on_beq(Img.strip_prefix(rk, r_beq), ds, refs, t, k, ok_beq_deps, k_ceq, k_wcmp, _ =>
+        Img.prims.shared.on_neq(Img.strip_prefix(rk, r_neq), ds, refs, t, k, ok_neq_deps, k_band, k_ceq, k_wcmp, s_beq))))
+      Img.prims.shared(rest, ds, refs, t1, ok_wzero, ok_beq_deps, ok_neq_deps,
+        k_wzero, k_band, k_ceq, k_wcmp, s_wlow, s_wpad, s_beq, r_from, r_to, r_beq, r_neq)
 
-# build the trie of recognized native primitives present in the book
-def Img.prims(es: List<&2, Img.Def>, +refs: Img.Trie) -> Img.Trie:
+# build the trie of verified native primitives present in the book (exact body + transitive helpers)
+def Img.prims(+ds: List<&2, Bk.Def>, +refs: Img.Trie) -> Img.Trie:
   +u = Img.pre.u32()
   +n = Img.pre.nat()
   +bl = Img.pre.bool()
-  +t1 = Img.prim.add(Img.Trie.none{}, refs, Img.str(List.append(&2, U32, u, [105, 110, 99])), P.u32_inc())
-  +t2 = Img.prim.add(t1, refs, Img.str(List.append(&2, U32, u, [115, 104, 108])), P.u32_shl())
-  +t3 = Img.prim.add(t2, refs, Img.str(List.append(&2, U32, u, [115, 104, 114])), P.u32_shr())
-  +t4 = Img.prim.add(t3, refs, Img.str(List.append(&2, U32, u, [110, 111, 116])), P.u32_not())
-  +t5 = Img.prim.add(t4, refs, Img.str(List.append(&2, U32, u, [105, 115, 95, 95, 122, 101, 114, 111])), P.u32_is_zero())
-  +t6 = Img.prim.add(t5, refs, Img.str(List.append(&2, U32, u, [102, 114, 111, 109, 95, 95, 110, 97, 116])), P.u32_from_nat())
-  +t7 = Img.prim.add(t6, refs, Img.str(List.append(&2, U32, u, [116, 111, 95, 95, 110, 97, 116])), P.u32_to_nat())
-  +t8 = Img.prim.add(t7, refs, Img.str(List.append(&2, U32, u, [97, 100, 100])), P.u32_add())
-  +t9 = Img.prim.add(t8, refs, Img.str(List.append(&2, U32, u, [115, 117, 98])), P.u32_sub())
-  +t10 = Img.prim.add(t9, refs, Img.str(List.append(&2, U32, u, [97, 110, 100])), P.u32_and())
-  +t11 = Img.prim.add(t10, refs, Img.str(List.append(&2, U32, u, [111, 114])), P.u32_or())
-  +t12 = Img.prim.add(t11, refs, Img.str(List.append(&2, U32, u, [109, 97, 120])), P.u32_max())
-  +t13 = Img.prim.add(t12, refs, Img.str(List.append(&2, U32, u, [115, 104, 108, 110])), P.u32_shln())
-  +t14 = Img.prim.add(t13, refs, Img.str(List.append(&2, U32, u, [115, 104, 114, 110])), P.u32_shrn())
-  +t15 = Img.prim.add(t14, refs, Img.str(List.append(&2, U32, u, [99, 109, 112])), P.u32_cmp())
-  +t16 = Img.prim.add(t15, refs, Img.str(List.append(&2, U32, u, [105, 115, 95, 95, 101, 113])), P.u32_is_eq())
-  +t17 = Img.prim.add(t16, refs, Img.str(List.append(&2, U32, u, [105, 115, 95, 95, 110, 101])), P.u32_is_ne())
-  +t18 = Img.prim.add(t17, refs, Img.str(List.append(&2, U32, u, [105, 115, 95, 95, 108, 116])), P.u32_is_lt())
-  +t19 = Img.prim.add(t18, refs, Img.str(List.append(&2, U32, u, [105, 115, 95, 95, 108, 101])), P.u32_is_le())
-  +t20 = Img.prim.add(t19, refs, Img.str(List.append(&2, U32, u, [105, 115, 95, 95, 103, 116])), P.u32_is_gt())
-  +t21 = Img.prim.add(t20, refs, Img.str(List.append(&2, U32, u, [105, 115, 95, 95, 103, 101])), P.u32_is_ge())
-  +t22 = Img.prim.add(t21, refs, Img.str(List.append(&2, U32, n, [97, 100, 100])), P.nat_add())
-  +t23 = Img.prim.add(t22, refs, Img.str(List.append(&2, U32, n, [115, 117, 98])), P.nat_sub())
-  +t24 = Img.prim.add(t23, refs, Img.str(List.append(&2, U32, n, [105, 115, 95, 95, 101, 113])), P.nat_is_eq())
-  +t25 = Img.prim.add(t24, refs, Img.str(List.append(&2, U32, n, [105, 115, 95, 95, 108, 116])), P.nat_is_lt())
-  +t26 = Img.prim.add(t25, refs, Img.str(List.append(&2, U32, n, [105, 115, 95, 95, 103, 101])), P.nat_is_ge())
-  +t27 = Img.prim.add(t26, refs, Img.str(List.append(&2, U32, n, [109, 97, 120])), P.nat_max())
-  +t28 = Img.prim.add(t27, refs, Img.str(List.append(&2, U32, n, [100, 111, 117, 98, 108, 101])), P.nat_double())
-  +t29 = Img.prim.add(t28, refs, Img.str([87, 111, 114, 100, 46, 116, 111, 95, 95, 110, 97, 116]), P.word_to_nat())
-  +t30 = Img.prim.add(t29, refs, Img.str(List.append(&2, U32, bl, [110, 111, 116])), P.bool_not())
-  +t31 = Img.prim.add(t30, refs, Img.str(List.append(&2, U32, bl, [97, 110, 100])), P.bool_and())
-  +t32 = Img.prim.add(t31, refs, Img.str(List.append(&2, U32, bl, [111, 114])), P.bool_or())
-  +s_from = List.reverse(&2, Word(8n), Img.str([95, 51, 97, 95, 66, 121, 116, 101, 46, 102, 114, 111, 109, 95, 95, 117, 51, 50]))
-  +s_to = List.reverse(&2, Word(8n), Img.str([95, 51, 97, 95, 66, 121, 116, 101, 46, 116, 111, 95, 95, 117, 51, 50]))
-  +s_beq = List.reverse(&2, Word(8n), Img.str([95, 51, 97, 95, 66, 121, 116, 101, 46, 105, 115, 95, 95, 101, 113]))
-  +s_neq = List.reverse(&2, Word(8n), Img.str([95, 51, 97, 95, 78, 97, 109, 101, 46, 105, 115, 95, 95, 101, 113]))
-  Img.prims.shared(es, t32, s_from, s_to, s_beq, s_neq)
+  +wd = Img.pre.word()
+  +cp = Img.pre.cmp()
+
+  # Bool primitives & helpers
+  +k_bnot = Img.pref(bl, [110, 111, 116])
+  +k_band = Img.pref(bl, [97, 110, 100])
+  +k_bor = Img.pref(bl, [111, 114])
+  +k_bxor = Img.pref(bl, [120, 111, 114])
+  +k_bcmp = Img.pref(bl, [99, 109, 112])
+  +k_bfa = Img.pref(bl, [102, 117, 108, 108, 95, 95, 97, 100, 100])
+  +k_bpick = Img.pref(bl, [112, 105, 99, 107])
+  +ok_bnot = Img.has_body(ds, refs, k_bnot, _ => Pt.m_bool(Pt.c0(Pg.Program.name.true()), Pt.c0(Pg.Program.name.false())))
+  +ok_band = Img.has_body(ds, refs, k_band, _ => Pt.m_bool(Pt.lam(Pt.c0(Pg.Program.name.false())), Pt.lam(Pt.v(0n))))
+  +ok_bor = Img.has_body(ds, refs, k_bor, _ => Pt.m_bool(Pt.lam(Pt.v(0n)), Pt.lam(Pt.c0(Pg.Program.name.true()))))
+  +ok_bxor = Img.bool_if(ok_bnot, _ => Img.has_body(ds, refs, k_bxor, _ => Pt.m_bool(Pt.lam(Pt.v(0n)), Pt.lam(Pt.app(Pt.r(k_bnot), Pt.v(0n))))))
+  +ok_bcmp = Img.has_body(ds, refs, k_bcmp, _ => Pt.m_bool(
+    Pt.m_bool(Pt.c0(Img.name.eq()), Pt.c0(Img.name.lt())),
+    Pt.m_bool(Pt.c0(Img.name.gt()), Pt.c0(Img.name.eq()))))
+  +ok_bfa = Img.bool_if(ok_bxor && ok_band && ok_bor, _ => Img.has_body(ds, refs, k_bfa, _ =>
+    +ktup = Img.str([84, 117, 112, 108, 101])
+    Pt.m_bool(
+      Pt.lam2(Pt.lam2(Pt.c2(ktup, Pt.app_2(Pt.r(k_bxor), Pt.v(1n), Pt.v(0n)), Pt.app_2(Pt.r(k_band), Pt.v(1n), Pt.v(0n))))),
+      Pt.lam2(Pt.lam2(Pt.c2(ktup, Pt.app(Pt.r(k_bnot), Pt.app_2(Pt.r(k_bxor), Pt.v(1n), Pt.v(0n))), Pt.app_2(Pt.r(k_bor), Pt.v(1n), Pt.v(0n))))))))
+  +ok_bpick = Img.has_body(ds, refs, k_bpick, _ => Pt.lam0(Pt.m_bool(Pt.lam(Pt.lam(Pt.v(0n))), Pt.lam(Pt.lam(Pt.v(1n))))))
+
+  # Cmp helpers
+  +k_ceq = Img.pref(cp, [101, 113])
+  +k_clt = Img.pref(cp, [108, 116])
+  +k_cle = Img.pref(cp, [108, 101])
+  +k_cgt = Img.pref(cp, [103, 116])
+  +k_cge = Img.pref(cp, [103, 101])
+  +ok_ceq = Img.has_body(ds, refs, k_ceq, _ => Pt.cmp_is(Img.name.eq(), Pg.Program.name.true(), Pg.Program.name.false()))
+  +ok_clt = Img.has_body(ds, refs, k_clt, _ => Pt.cmp_is(Img.name.lt(), Pg.Program.name.true(), Pg.Program.name.false()))
+  +ok_cle = Img.has_body(ds, refs, k_cle, _ => Pt.cmp_is(Img.name.gt(), Pg.Program.name.false(), Pg.Program.name.true()))
+  +ok_cgt = Img.has_body(ds, refs, k_cgt, _ => Pt.cmp_is(Img.name.gt(), Pg.Program.name.true(), Pg.Program.name.false()))
+  +ok_cge = Img.has_body(ds, refs, k_cge, _ => Pt.cmp_is(Img.name.lt(), Pg.Program.name.false(), Pg.Program.name.true()))
+
+  # Nat primitives & helpers
+  +k_ndbl = Img.pref(n, [100, 111, 117, 98, 108, 101])
+  +k_nadd = Img.pref(n, [97, 100, 100])
+  +k_nsub = Img.pref(n, [115, 117, 98])
+  +k_ncmp = Img.pref(n, [99, 109, 112])
+  +k_neq = Img.pref(n, [105, 115, 95, 95, 101, 113])
+  +k_nlt = Img.pref(n, [105, 115, 95, 95, 108, 116])
+  +k_nge = Img.pref(n, [105, 115, 95, 95, 103, 101])
+  +k_nmax = Img.pref(n, [109, 97, 120])
+  +ok_ndbl = Img.has_body(ds, refs, k_ndbl, _ =>
+    Pt.m_nat(Pt.c0(Img.name.zero()), Pt.c1(Img.name.succ(), Pt.c1(Img.name.succ(), Pt.app(Pt.r(k_ndbl), Pt.v(0n))))))
+  +ok_nadd = Img.has_body(ds, refs, k_nadd, _ =>
+    Pt.m_nat(Pt.lam(Pt.v(0n)), Pt.lam(Pt.c1(Img.name.succ(), Pt.app_2(Pt.r(k_nadd), Pt.v(1n), Pt.v(0n))))))
+  +ok_nsub = Img.has_body(ds, refs, k_nsub, _ =>
+    Pt.m_nat2(Pt.lam(Pt.c0(Img.name.zero())), Pt.m_nat(Pt.c1(Img.name.succ(), Pt.v(0n)), Pt.app_2(Pt.r(k_nsub), Pt.v(1n), Pt.v(0n)))))
+  +ok_ncmp = Img.has_body(ds, refs, k_ncmp, _ => Pt.m_nat(
+    Pt.m_nat(Pt.c0(Img.name.eq()), Pt.c0(Img.name.lt())),
+    Pt.m_nat(Pt.c0(Img.name.gt()), Pt.app_2(Pt.r(k_ncmp), Pt.v(1n), Pt.v(0n)))))
+  +ok_neq = Img.bool_if(ok_ncmp && ok_ceq, _ => Img.has_body(ds, refs, k_neq, _ => Pt.rel(k_ncmp, k_ceq)))
+  +ok_nlt = Img.bool_if(ok_ncmp && ok_clt, _ => Img.has_body(ds, refs, k_nlt, _ => Pt.rel(k_ncmp, k_clt)))
+  +ok_nge = Img.bool_if(ok_ncmp && ok_cge, _ => Img.has_body(ds, refs, k_nge, _ => Pt.rel(k_ncmp, k_cge)))
+  +ok_nmax = Img.has_body(ds, refs, k_nmax, _ =>
+    Pt.m_nat2(Pt.lam2(Pt.v(0n)), Pt.m_nat2(Pt.c1(Img.name.succ(), Pt.v(0n)), Pt.c1(Img.name.succ(), Pt.app2(Pt.app2(Pt.r(k_nmax), Pt.v(1n)), Pt.v(0n))))))
+
+  # Word helpers & Word.to_nat
+  +k_wzero = Img.pref(wd, [122, 101, 114, 111])
+  +k_wnot = Img.pref(wd, [110, 111, 116])
+  +k_wand = Img.pref(wd, [97, 110, 100])
+  +k_wor = Img.pref(wd, [111, 114])
+  +k_wshlp = Img.pref(wd, [115, 104, 108, 46, 112, 117, 116])
+  +k_wshl = Img.pref(wd, [115, 104, 108])
+  +k_wshrp = Img.pref(wd, [115, 104, 114, 46, 112, 97, 100])
+  +k_wshr = Img.pref(wd, [115, 104, 114])
+  +k_wcmpf = Img.pref(wd, [99, 109, 112, 46, 102, 105, 110])
+  +k_wcmp = Img.pref(wd, [99, 109, 112])
+  +k_winc = Img.pref(wd, [105, 110, 99])
+  +k_wadcg = Img.pref(wd, [97, 100, 99, 46, 103, 114, 111, 117, 112])
+  +k_wadd = Img.pref(wd, [97, 100, 100])
+  +k_wsub = Img.pref(wd, [115, 117, 98])
+  +k_wtnat = Img.pref(wd, [116, 111, 95, 95, 110, 97, 116])
+  +k_word = Img.str([87, 111, 114, 100])
+  +k_wadc = Img.pref(wd, [97, 100, 99])
+  +k_wadcc = Img.pref(wd, [97, 100, 99, 46, 99, 111, 110])
+
+  +ok_wzero = Img.has_body(ds, refs, k_wzero, _ =>
+    Pt.m_nat(Pt.c0(Pg.Program.name.wnil()), Pt.c2(Pg.Program.name.wcon(), Pt.c0(Pg.Program.name.false()), Pt.app(Pt.r(k_wzero), Pt.v(0n)))))
+  +ok_wnot = Img.bool_if(ok_bnot, _ => Img.has_body(ds, refs, k_wnot, _ =>
+    Pt.m_nat(Pt.lam(Pt.c0(Pg.Program.name.wnil())),
+      Pt.m_wcon(Pt.c2(Pg.Program.name.wcon(), Pt.app(Pt.r(k_bnot), Pt.v(1n)), Pt.app_2(Pt.r(k_wnot), Pt.v(2n), Pt.v(0n)))))))
+  +ok_wand = Img.bool_if(ok_band, _ => Img.has_body(ds, refs, k_wand, _ => Pt.word_bin(k_wand, k_band)))
+  +ok_wor = Img.bool_if(ok_bor, _ => Img.has_body(ds, refs, k_wor, _ => Pt.word_bin(k_wor, k_bor)))
+  +ok_wshlp = Img.has_body(ds, refs, k_wshlp, _ =>
+    Pt.m_nat(Pt.lam(Pt.lam(Pt.c0(Pg.Program.name.wnil()))),
+      Pt.lam(Pt.m_wcon(Pt.c2(Pg.Program.name.wcon(), Pt.v(2n), Pt.app_3(Pt.r(k_wshlp), Pt.v(3n), Pt.v(1n), Pt.v(0n)))))))
+  +ok_wshl = Img.bool_if(ok_wshlp, _ => Img.has_body(ds, refs, k_wshl, _ =>
+    Pt.m_nat(Pt.lam(Pt.c0(Pg.Program.name.wnil())),
+      Pt.m_wcon(Pt.c2(Pg.Program.name.wcon(), Pt.c0(Pg.Program.name.false()), Pt.app_3(Pt.r(k_wshlp), Pt.v(2n), Pt.v(1n), Pt.v(0n)))))))
+  +ok_wshrp = Img.has_body(ds, refs, k_wshrp, _ =>
+    Pt.m_nat(Pt.lam(Pt.c2(Pg.Program.name.wcon(), Pt.c0(Pg.Program.name.false()), Pt.v(0n))),
+      Pt.m_wcon(Pt.c2(Pg.Program.name.wcon(), Pt.v(1n), Pt.app_2(Pt.r(k_wshrp), Pt.v(2n), Pt.v(0n))))))
+  +ok_wshr = Img.bool_if(ok_wshrp, _ => Img.has_body(ds, refs, k_wshr, _ =>
+    Pt.m_nat(Pt.lam(Pt.c0(Pg.Program.name.wnil())),
+      Pt.m_wcon(Pt.app_2(Pt.r(k_wshrp), Pt.v(2n), Pt.v(0n))))))
+  +ok_wcmpf = Img.bool_if(ok_bcmp, _ => Img.has_body(ds, refs, k_wcmpf, _ =>
+    Pt.lam(Pt.lam(Bk.Term.Prj{Bk.Term.Mat{Img.name.lt(), Pt.mu(Pt.c0(Img.name.lt())),
+      Bk.Term.Mat{Img.name.eq(), Pt.mu(Pt.app_2(Pt.r(k_bcmp), Pt.v(1n), Pt.v(0n))),
+        Bk.Term.Mat{Img.name.gt(), Pt.mu(Pt.c0(Img.name.gt())), Bk.Term.Efq{}}}}}))))
+  +ok_wcmp = Img.bool_if(ok_wcmpf, _ => Img.has_body(ds, refs, k_wcmp, _ =>
+    Pt.m_nat(Pt.lam(Pt.lam(Pt.c0(Img.name.eq()))),
+      Pt.m_wcon(Pt.m_wcon(Pt.app_3(Pt.r(k_wcmpf), Pt.v(3n), Pt.v(1n), Pt.app_3(Pt.r(k_wcmp), Pt.v(4n), Pt.v(2n), Pt.v(0n))))))))
+  +ok_winc = Img.has_body(ds, refs, k_winc, _ =>
+    Pt.m_nat(Pt.lam(Pt.c0(Pg.Program.name.wnil())),
+      Pt.m1(Pg.Program.name.wcon(), Bk.Term.Prj{Pt.m_bool(
+        Bk.Term.Prj{Pt.lam(Pt.mu(Pt.c2(Pg.Program.name.wcon(), Pt.c0(Pg.Program.name.true()), Pt.v(0n))))},
+        Bk.Term.Prj{Pt.lam(Pt.mu(Pt.c2(Pg.Program.name.wcon(), Pt.c0(Pg.Program.name.false()), Pt.app_2(Pt.r(k_winc), Pt.v(1n), Pt.v(0n)))))})})))
+  +ok_wadcg = Img.bool_if(ok_bfa, _ => Img.has_body(ds, refs, k_wadcg, _ =>
+    Pt.word_adc_group(k_wadcg, k_wadc, k_wadcc, k_bfa, k_bnot, k_word, Img.str([84, 117, 112, 108, 101]))))
+  +ok_wadd = Img.bool_if(ok_wadcg, _ => Img.has_body(ds, refs, k_wadd, _ =>
+    Pt.word_addsub(Pg.Program.name.false(), Pg.Program.name.false(), k_wadcg, k_wadc, k_word)))
+  +ok_wsub = Img.bool_if(ok_wadcg, _ => Img.has_body(ds, refs, k_wsub, _ =>
+    Pt.word_addsub(Pg.Program.name.true(), Pg.Program.name.true(), k_wadcg, k_wadc, k_word)))
+  +ok_wtnat = Img.bool_if(ok_ndbl, _ => Img.has_body(ds, refs, k_wtnat, _ =>
+    Pt.m_nat2(Pt.lam(Pt.c0(Img.name.zero())),
+      Pt.m1(Pg.Program.name.wcon(), Bk.Term.Prj{Pt.m_bool(
+        Bk.Term.Prj{Pt.lam(Pt.mu(Pt.app(Pt.r(k_ndbl), Pt.app_2(Pt.r(k_wtnat), Pt.v(1n), Pt.v(0n)))))},
+        Bk.Term.Prj{Pt.lam(Pt.mu(Pt.c1(Img.name.succ(), Pt.app(Pt.r(k_ndbl), Pt.app_2(Pt.r(k_wtnat), Pt.v(1n), Pt.v(0n))))))})}))))
+
+  # U32 primitives & helpers
+  +k_ulit0 = Img.pref(u, [108, 105, 116, 48])
+  +k_uinc = Img.pref(u, [105, 110, 99])
+  +k_ushl = Img.pref(u, [115, 104, 108])
+  +k_ushr = Img.pref(u, [115, 104, 114])
+  +k_unot = Img.pref(u, [110, 111, 116])
+  +k_uzero = Img.pref(u, [105, 115, 95, 95, 122, 101, 114, 111])
+  +k_ufnat = Img.pref(u, [102, 114, 111, 109, 95, 95, 110, 97, 116])
+  +k_utnat = Img.pref(u, [116, 111, 95, 95, 110, 97, 116])
+  +k_uadd = Img.pref(u, [97, 100, 100])
+  +k_usub = Img.pref(u, [115, 117, 98])
+  +k_uand = Img.pref(u, [97, 110, 100])
+  +k_uor = Img.pref(u, [111, 114])
+  +k_umax = Img.pref(u, [109, 97, 120])
+  +k_ushln = Img.pref(u, [115, 104, 108, 110])
+  +k_ushrn = Img.pref(u, [115, 104, 114, 110])
+  +k_ucmp = Img.pref(u, [99, 109, 112])
+  +k_ueq = Img.pref(u, [105, 115, 95, 95, 101, 113])
+  +k_une = Img.pref(u, [105, 115, 95, 95, 110, 101])
+  +k_ult = Img.pref(u, [105, 115, 95, 95, 108, 116])
+  +k_ule = Img.pref(u, [105, 115, 95, 95, 108, 101])
+  +k_ugt = Img.pref(u, [105, 115, 95, 95, 103, 116])
+  +k_uge = Img.pref(u, [105, 115, 95, 95, 103, 101])
+
+  +ok_ulit0 = Img.has_body(ds, refs, k_ulit0, _ => Pt.c1(Img.name.u32(), Pt.wzero(32n)))
+  +ok_uinc = Img.bool_if(ok_winc, _ => Img.has_body(ds, refs, k_uinc, _ => Pt.u32_un(k_winc)))
+  +ok_ushl = Img.bool_if(ok_wshl, _ => Img.has_body(ds, refs, k_ushl, _ => Pt.u32_un(k_wshl)))
+  +ok_ushr = Img.bool_if(ok_wshr, _ => Img.has_body(ds, refs, k_ushr, _ => Pt.u32_un(k_wshr)))
+  +ok_unot = Img.bool_if(ok_wnot, _ => Img.has_body(ds, refs, k_unot, _ => Pt.u32_un(k_wnot)))
+  +ok_ufnat = Img.bool_if(ok_uinc && ok_ulit0, _ => Img.has_body(ds, refs, k_ufnat, _ =>
+    Pt.m_nat(Pt.r(k_ulit0), Pt.app(Pt.r(k_uinc), Pt.app(Pt.r(k_ufnat), Pt.v(0n))))))
+  +ok_utnat = Img.bool_if(ok_wtnat, _ => Img.has_body(ds, refs, k_utnat, _ =>
+    Pt.m_u32(Pt.app_2(Pt.r(k_wtnat), Pt.nat(32n), Pt.v(0n)))))
+  +ok_uadd = Img.bool_if(ok_wadd, _ => Img.has_body(ds, refs, k_uadd, _ => Pt.u32_bin(k_wadd)))
+  +ok_usub = Img.bool_if(ok_wsub, _ => Img.has_body(ds, refs, k_usub, _ => Pt.u32_bin(k_wsub)))
+  +ok_uand = Img.bool_if(ok_wand, _ => Img.has_body(ds, refs, k_uand, _ => Pt.u32_bin(k_wand)))
+  +ok_uor = Img.bool_if(ok_wor, _ => Img.has_body(ds, refs, k_uor, _ => Pt.u32_bin(k_wor)))
+  +ok_ushln = Img.bool_if(ok_ushl, _ => Img.has_body(ds, refs, k_ushln, _ => Pt.u32_shn(k_ushl, k_ushln)))
+  +ok_ushrn = Img.bool_if(ok_ushr, _ => Img.has_body(ds, refs, k_ushrn, _ => Pt.u32_shn(k_ushr, k_ushrn)))
+  +ok_ucmp = Img.bool_if(ok_wcmp, _ => Img.has_body(ds, refs, k_ucmp, _ =>
+    Pt.m_u32(Pt.m_u32(Pt.app_3(Pt.r(k_wcmp), Pt.nat(32n), Pt.v(1n), Pt.v(0n))))))
+  +ok_ueq = Img.bool_if(ok_ucmp && ok_ceq, _ => Img.has_body(ds, refs, k_ueq, _ => Pt.rel(k_ucmp, k_ceq)))
+  +ok_une = Img.bool_if(ok_ucmp && ok_ceq && ok_bnot, _ => Img.has_body(ds, refs, k_une, _ =>
+    Pt.lam(Pt.lam(Pt.app(Pt.r(k_bnot), Pt.app(Pt.r(k_ceq), Pt.app_2(Pt.r(k_ucmp), Pt.v(1n), Pt.v(0n))))))))
+  +ok_ult = Img.bool_if(ok_ucmp && ok_clt, _ => Img.has_body(ds, refs, k_ult, _ => Pt.rel(k_ucmp, k_clt)))
+  +ok_ule = Img.bool_if(ok_ucmp && ok_cle, _ => Img.has_body(ds, refs, k_ule, _ => Pt.rel(k_ucmp, k_cle)))
+  +ok_ugt = Img.bool_if(ok_ucmp && ok_cgt, _ => Img.has_body(ds, refs, k_ugt, _ => Pt.rel(k_ucmp, k_cgt)))
+  +ok_uge = Img.bool_if(ok_ucmp && ok_cge, _ => Img.has_body(ds, refs, k_uge, _ => Pt.rel(k_ucmp, k_cge)))
+  +ok_uzero = Img.bool_if(ok_ueq && ok_ulit0, _ => Img.has_body(ds, refs, k_uzero, _ =>
+    Pt.lam(Pt.app_2(Pt.r(k_ueq), Pt.v(0n), Pt.r(k_ulit0)))))
+  +ok_umax = Img.bool_if(ok_ult && ok_bpick, _ => Img.has_body(ds, refs, k_umax, _ =>
+    Pt.m_u32_2(Pt.m_u32_2(Pt.app_3(Pt.app0(Pt.r(k_bpick), Pt.r(Img.name.u32())),
+      Pt.app_2(Pt.r(k_ult), Pt.c1(Img.name.u32(), Pt.v(1n)), Pt.c1(Img.name.u32(), Pt.v(0n))),
+      Pt.c1(Img.name.u32(), Pt.v(0n)), Pt.c1(Img.name.u32(), Pt.v(1n)))))))
+
+  +t1 = Img.prim.add_if(ok_uinc, Img.Trie.none{}, k_uinc, P.u32_inc())
+  +t2 = Img.prim.add_if(ok_ushl, t1, k_ushl, P.u32_shl())
+  +t3 = Img.prim.add_if(ok_ushr, t2, k_ushr, P.u32_shr())
+  +t4 = Img.prim.add_if(ok_unot, t3, k_unot, P.u32_not())
+  +t5 = Img.prim.add_if(ok_uzero, t4, k_uzero, P.u32_is_zero())
+  +t6 = Img.prim.add_if(ok_ufnat, t5, k_ufnat, P.u32_from_nat())
+  +t7 = Img.prim.add_if(ok_utnat, t6, k_utnat, P.u32_to_nat())
+  +t8 = Img.prim.add_if(ok_uadd, t7, k_uadd, P.u32_add())
+  +t9 = Img.prim.add_if(ok_usub, t8, k_usub, P.u32_sub())
+  +t10 = Img.prim.add_if(ok_uand, t9, k_uand, P.u32_and())
+  +t11 = Img.prim.add_if(ok_uor, t10, k_uor, P.u32_or())
+  +t12 = Img.prim.add_if(ok_umax, t11, k_umax, P.u32_max())
+  +t13 = Img.prim.add_if(ok_ushln, t12, k_ushln, P.u32_shln())
+  +t14 = Img.prim.add_if(ok_ushrn, t13, k_ushrn, P.u32_shrn())
+  +t15 = Img.prim.add_if(ok_ucmp, t14, k_ucmp, P.u32_cmp())
+  +t16 = Img.prim.add_if(ok_ueq, t15, k_ueq, P.u32_is_eq())
+  +t17 = Img.prim.add_if(ok_une, t16, k_une, P.u32_is_ne())
+  +t18 = Img.prim.add_if(ok_ult, t17, k_ult, P.u32_is_lt())
+  +t19 = Img.prim.add_if(ok_ule, t18, k_ule, P.u32_is_le())
+  +t20 = Img.prim.add_if(ok_ugt, t19, k_ugt, P.u32_is_gt())
+  +t21 = Img.prim.add_if(ok_uge, t20, k_uge, P.u32_is_ge())
+  +t22 = Img.prim.add_if(ok_nadd, t21, k_nadd, P.nat_add())
+  +t23 = Img.prim.add_if(ok_nsub, t22, k_nsub, P.nat_sub())
+  +t24 = Img.prim.add_if(ok_neq, t23, k_neq, P.nat_is_eq())
+  +t25 = Img.prim.add_if(ok_nlt, t24, k_nlt, P.nat_is_lt())
+  +t26 = Img.prim.add_if(ok_nge, t25, k_nge, P.nat_is_ge())
+  +t27 = Img.prim.add_if(ok_nmax, t26, k_nmax, P.nat_max())
+  +t28 = Img.prim.add_if(ok_ndbl, t27, k_ndbl, P.nat_double())
+  +t29 = Img.prim.add_if(ok_wtnat, t28, k_wtnat, P.word_to_nat())
+  +t30 = Img.prim.add_if(ok_bnot, t29, k_bnot, P.bool_not())
+  +t31 = Img.prim.add_if(ok_band, t30, k_band, P.bool_and())
+  +t32 = Img.prim.add_if(ok_bor, t31, k_bor, P.bool_or())
+  +s_wlow = Img.str([95, 51, 97, 95, 87, 111, 114, 100, 46, 108, 111, 119])
+  +s_wpad = Img.str([95, 51, 97, 95, 87, 111, 114, 100, 46, 112, 97, 100])
+  +s_beq = Img.str([95, 51, 97, 95, 66, 121, 116, 101, 46, 105, 115, 95, 95, 101, 113])
+  +r_from = List.reverse(&2, Word(8n), Img.str([95, 51, 97, 95, 66, 121, 116, 101, 46, 102, 114, 111, 109, 95, 95, 117, 51, 50]))
+  +r_to = List.reverse(&2, Word(8n), Img.str([95, 51, 97, 95, 66, 121, 116, 101, 46, 116, 111, 95, 95, 117, 51, 50]))
+  +r_beq = List.reverse(&2, Word(8n), s_beq)
+  +r_neq = List.reverse(&2, Word(8n), Img.str([95, 51, 97, 95, 78, 97, 109, 101, 46, 105, 115, 95, 95, 101, 113]))
+  +ok_beq_deps = ok_wcmp && ok_ceq
+  +ok_neq_deps = ok_band && ok_beq_deps
+  Img.prims.shared(ds, ds, refs, t32, ok_wzero, ok_beq_deps, ok_neq_deps,
+    k_wzero, k_band, k_ceq, k_wcmp, s_wlow, s_wpad, s_beq, r_from, r_to, r_beq, r_neq)
 
 # tail-recursive emission of def bodies in reverse order, reusing upto from Img.defs
 def Img.bodies.go(
@@ -2899,7 +3401,7 @@ def Img.cells(+ds: List<&2, Bk.Def>) -> List<&2, Cr.Cir.Cell>:
   +es = Img.defs(ds, I.book())
   +ids = Img.ids(Img.known(Img.names.defs(ds)), 0, Img.Trie.none{})
   +refs = Img.refs(es, Img.Trie.none{})
-  +prims = Img.prims(es, refs)
+  +prims = Img.prims(ds, refs)
   Img.prefix(Img.trie.find(refs, Pg.Program.name.main()), Img.bodies(ds, es, ids, refs, prims))
 
 def Img.small.go(xs: List<&2, Word(8n)>, ok: Bool, +n: U32) -> Bool:

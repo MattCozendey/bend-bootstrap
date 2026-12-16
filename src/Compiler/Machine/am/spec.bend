@@ -534,6 +534,29 @@ def AO.ok(+ds: List<&2, Bk.Def>, +s: AS, o: AO) -> Bool:
     case AO.halt{k, out}:
       C.Tm.none(C.CStep(ds, AS.term(s))) && AO.res(k, Pg.Program.result(ds, Some{AS.term(s)}), out)
 
+# a halt after n canonical steps: the reached term u has no step and matches k, out
+def AO.halt_at(+ds: List<&2, Bk.Def>, +k: U32, out: List<&2, Word(8n)>, r: Maybe<Bk.Term>) -> Bool:
+  match r:
+    case Some{+u}:
+      C.Tm.none(C.CStep(ds, u)) && AO.res(k, Pg.Program.result(ds, Some{u}), out)
+    case None{}:
+      False{}
+
+# a multi-step move at step count n:
+# - AO.next{s2}: AS.ok0(s2), and either an admin move or (1 + n) canonical steps
+# - AO.halt{k, out}: n canonical steps reach a stuck term whose result matches k, out
+# At n = 0n this reduces definitionally to AO.ok(ds, s, o).
+def AO.ok_at(n: Nat, +ds: List<&2, Bk.Def>, +s: AS, o: AO) -> Bool:
+  match o:
+    case AO.next{+s2}:
+      AS.ok0(ds, s2) && (AO.adm(s, s2) || C.Tm.is(C.CSteps(1n+n, ds, Some{AS.term(s)}), AS.term(s2)))
+    case AO.halt{k, out}:
+      AO.halt_at(ds, k, out, C.CSteps(n, ds, Some{AS.term(s)}))
+
+# a multi-step move is right: AO.ok_at holds for some step count n
+def AO.ok_multi(+ds: List<&2, Bk.Def>, +s: AS, +o: AO) -> Type:
+  &n:Nat -> {AO.ok_at(n, ds, s, o) == True{} : Bool}
+
 # the term of a walk (Eval.walk's), made canonical: the leaf's copy, in its
 # arguments left
 def AW.eval(w: AW) -> Maybe<Maybe<Bk.Term>>:
@@ -563,3 +586,22 @@ law am.walk_eval:
   for +e: List<&2, Ag>
   for +xs: List<&2, Ag>
   {AW.eval(AM.walk(ds, t, e, xs)) == C.Canon.walk(El.Eval.walk(t, Ag.terms(e), Ag.args(xs))) : Maybe<Maybe<Bk.Term>>}
+
+# LAW: a valid move to a value in mode 0 is also valid directly in mode 1
+# (for M.ev.ref's closed-value fast path)
+law am.ok_val:
+  for +ds: List<&2, Bk.Def>
+  for +s: AS
+  for +v: Bk.Term
+  for +fs: List<&2, AF>
+  for ok: {AO.ok(ds, s, AO.next{AS{False{}, v, fs}}) == True{} : Bool}
+  for hv: {El.Eval.vals(ds, v, False{}) == True{} : Bool}
+  {AO.ok(ds, s, AO.next{AS{True{}, v, fs}}) == True{} : Bool}
+
+# LAW: every 1-step right move (AO.ok) is a multi-step right move (AO.ok_multi)
+law am.ok_to_multi:
+  for +ds: List<&2, Bk.Def>
+  for +s: AS
+  for +o: AO
+  for ok: {AO.ok(ds, s, o) == True{} : Bool}
+  AO.ok_multi(ds, s, o)

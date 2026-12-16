@@ -45,7 +45,7 @@ def St.reg(st: Cr.Cir.State, +r: Nat) -> U32:
 
 def St.regs(st: Cr.Cir.State) -> List<&2, U32>:
   match st:
-    case Cr.Cir.State{regs, _, _, _, _, _, _, _, _, _}:
+    case Cr.Cir.State{regs, _, _, _, _, _, _, _, _, _, _}:
       regs
 
 # the number of registers
@@ -54,47 +54,52 @@ def St.nregs(st: Cr.Cir.State) -> Nat:
 
 def St.cells(st: Cr.Cir.State) -> Cr.Cir.Cells:
   match st:
-    case Cr.Cir.State{_, cells, _, _, _, _, _, _, _, _}:
+    case Cr.Cir.State{_, cells, _, _, _, _, _, _, _, _, _}:
       cells
+
+def St.free(st: Cr.Cir.State) -> U32:
+  match st:
+    case Cr.Cir.State{_, _, free, _, _, _, _, _, _, _, _}:
+      free
 
 def St.next(st: Cr.Cir.State) -> U32:
   match st:
-    case Cr.Cir.State{_, _, next, _, _, _, _, _, _, _}:
+    case Cr.Cir.State{_, _, _, next, _, _, _, _, _, _, _}:
       next
 
 def St.first(st: Cr.Cir.State) -> U32:
   match st:
-    case Cr.Cir.State{_, _, _, first, _, _, _, _, _, _}:
+    case Cr.Cir.State{_, _, _, _, first, _, _, _, _, _, _}:
       first
 
 def St.image(st: Cr.Cir.State) -> U32:
   match st:
-    case Cr.Cir.State{_, _, _, _, image, _, _, _, _, _}:
+    case Cr.Cir.State{_, _, _, _, _, image, _, _, _, _, _}:
       image
 
 def St.pages(st: Cr.Cir.State) -> U32:
   match st:
-    case Cr.Cir.State{_, _, _, _, _, pages, _, _, _, _}:
+    case Cr.Cir.State{_, _, _, _, _, _, pages, _, _, _, _}:
       pages
 
 def St.limit(st: Cr.Cir.State) -> U32:
   match st:
-    case Cr.Cir.State{_, _, _, _, _, _, limit, _, _, _}:
+    case Cr.Cir.State{_, _, _, _, _, _, _, limit, _, _, _}:
       limit
 
 def St.input(st: Cr.Cir.State) -> List<&2, Word(8n)>:
   match st:
-    case Cr.Cir.State{_, _, _, _, _, _, _, input, _, _}:
+    case Cr.Cir.State{_, _, _, _, _, _, _, _, input, _, _}:
       input
 
 def St.out(st: Cr.Cir.State) -> List<&2, Word(8n)>:
   match st:
-    case Cr.Cir.State{_, _, _, _, _, _, _, _, out, _}:
+    case Cr.Cir.State{_, _, _, _, _, _, _, _, _, out, _}:
       out
 
 def St.outn(st: Cr.Cir.State) -> U32:
   match st:
-    case Cr.Cir.State{_, _, _, _, _, _, _, _, _, outn}:
+    case Cr.Cir.State{_, _, _, _, _, _, _, _, _, _, outn}:
       outn
 
 # field k of the cell c
@@ -117,35 +122,55 @@ type St.Fixed is Data:
 
 def St.fixed(st: Cr.Cir.State) -> St.Fixed:
   match st:
-    case Cr.Cir.State{_, _, _, first, image, _, limit, input, _, _}:
+    case Cr.Cir.State{_, _, _, _, first, image, _, limit, input, _, _}:
       St.Fixed{limit, input, first, image}
 
 # st with the register r set to v
 def St.set(st: Cr.Cir.State, +r: Nat, v: U32) -> Cr.Cir.State:
   match st:
-    case Cr.Cir.State{regs, cells, next, first, image, pages, limit, input, out, outn}:
-      Cr.Cir.State{List.set(&2, U32, regs, r, v), cells, next, first, image, pages, limit, input, out, outn}
+    case Cr.Cir.State{regs, cells, free, next, first, image, pages, limit, input, out, outn}:
+      Cr.Cir.State{List.set(&2, U32, regs, r, v), cells, free, next, first, image, pages, limit, input, out, outn}
 
 # st with the field k of the cell c set to v
 def St.store(st: Cr.Cir.State, +k: Nat, +c: U32, v: U32) -> Cr.Cir.State:
   match st:
-    case Cr.Cir.State{regs, +cells, next, first, image, pages, limit, input, out, outn}:
-      Cr.Cir.State{regs, Cr.Cir.Cells.set(cells, c, Cr.Cir.Cell.set(k, Cr.Cir.Cells.get(cells, c), v)), next, first, image,
+    case Cr.Cir.State{regs, +cells, free, next, first, image, pages, limit, input, out, outn}:
+      Cr.Cir.State{regs, Cr.Cir.Cells.set(cells, c, Cr.Cir.Cell.set(k, Cr.Cir.Cells.get(cells, c), v)), free, next, first, image,
         pages, limit, input, out, outn}
+
+# st after a new cell (bump alloc): the register r holds the cell next, initialized
+# to cell; free stays 0; next moves on; the memory has p pages
+def St.make.bump(st: Cr.Cir.State, +r: Nat, cell: Cr.Cir.Cell, p: U32) -> Cr.Cir.State:
+  match st:
+    case Cr.Cir.State{regs, cells, _, +next, first, image, _, limit, input, out, outn}:
+      Cr.Cir.State{List.set(&2, U32, regs, r, next), Cr.Cir.Cells.set(cells, next, cell), 0, U32.inc(next),
+        first, image, p, limit, input, out, outn}
+
+# st after popping a cell from the free list and initializing it to cell
+def St.make.pop(st: Cr.Cir.State, +r: Nat, cell: Cr.Cir.Cell) -> Cr.Cir.State:
+  match st:
+    case Cr.Cir.State{regs, +cells, +free, next, first, image, pages, limit, input, out, outn}:
+      +next_free = Cr.Cir.Cell.get(1n, Cr.Cir.Cells.get(cells, free))
+      Cr.Cir.State{List.set(&2, U32, regs, r, free), Cr.Cir.Cells.set(cells, free, cell), next_free, next,
+        first, image, pages, limit, input, out, outn}
 
 # st after a new cell (alloc): the register r holds the cell next, all zeros;
 # next moves on; the memory has p pages
 def St.alloc(st: Cr.Cir.State, +r: Nat, p: U32) -> Cr.Cir.State:
+  St.make.bump(st, r, Cr.Cir.Cell.zero(), p)
+
+# st after releasing cell c onto the free list (f0 = 46, f1 = old free, free = c)
+def St.release(st: Cr.Cir.State, +c: U32) -> Cr.Cir.State:
   match st:
-    case Cr.Cir.State{regs, cells, +next, first, image, _, limit, input, out, outn}:
-      Cr.Cir.State{List.set(&2, U32, regs, r, next), Cr.Cir.Cells.set(cells, next, Cr.Cir.Cell.zero()), U32.inc(next),
-        first, image, p, limit, input, out, outn}
+    case Cr.Cir.State{regs, +cells, free, next, first, image, pages, limit, input, out, outn}:
+      +c2 = Cr.Cir.Cell.set(1n, Cr.Cir.Cell.set(0n, Cr.Cir.Cells.get(cells, c), 46), free)
+      Cr.Cir.State{regs, Cr.Cir.Cells.set(cells, c, c2), c, next, first, image, pages, limit, input, out, outn}
 
 # st after an emit of the low byte of v, the memory then of p pages
 def St.emit(st: Cr.Cir.State, v: U32, p: U32) -> Cr.Cir.State:
   match st:
-    case Cr.Cir.State{regs, cells, next, first, image, _, limit, input, out, outn}:
-      Cr.Cir.State{regs, cells, next, first, image, p, limit, input, Con{Sd.Byte.from_u32(v), out}, U32.inc(outn)}
+    case Cr.Cir.State{regs, cells, free, next, first, image, _, limit, input, out, outn}:
+      Cr.Cir.State{regs, cells, free, next, first, image, p, limit, input, Con{Sd.Byte.from_u32(v), out}, U32.inc(outn)}
 
 # The judgment
 # ------------
@@ -164,6 +189,8 @@ def Ok(o: Cr.Cir.Out, +lim: Nat, +b: Nat, Q: Cr.Cir.State -> Type, H: U32 -> Cr.
   match o:
     case Cr.Cir.Out.next{st}:
       Q(st)
+    case Cr.Cir.Out.br{_, _}:
+      Empty
     case Cr.Cir.Out.halt{s, st}:
       H(s, st)
     case Cr.Cir.Out.out_of_memory{}:
@@ -173,9 +200,18 @@ def Ok(o: Cr.Cir.Out, +lim: Nat, +b: Nat, Q: Cr.Cir.State -> Type, H: U32 -> Cr.
     case Cr.Cir.Out.not_done{}:
       Empty
 
+# Tot.go: with some fuel, s runs from st under helper functions funcs (and in_func) to a good outcome
+def Tot.go(+funcs: List<&2, Cr.Cir.Func>, +in_func: Bool, s: Cr.Cir.Stmt, +st: Cr.Cir.State, +b: Nat,
+  -Q: Cr.Cir.State -> Type, -H: U32 -> Cr.Cir.State -> Type) -> Type:
+  &f:Nat -> Ok(Cr.Cir.exec.go(f, funcs, in_func, s, st), Lim(st), b, Q, H)
+
+def Tot.with(+funcs: List<&2, Cr.Cir.Func>, s: Cr.Cir.Stmt, +st: Cr.Cir.State, +b: Nat,
+  -Q: Cr.Cir.State -> Type, -H: U32 -> Cr.Cir.State -> Type) -> Type:
+  Tot.go(funcs, False{}, s, st, b, Q, H)
+
 # Tot: with some fuel, s runs from st to a good outcome
 def Tot(s: Cr.Cir.Stmt, +st: Cr.Cir.State, +b: Nat, -Q: Cr.Cir.State -> Type, -H: U32 -> Cr.Cir.State -> Type) -> Type:
-  &f:Nat -> Ok(Cr.Cir.exec(f, s, st), Lim(st), b, Q, H)
+  Tot.go([], False{}, s, st, b, Q, H)
 
 # no halt
 def No(s: U32, st: Cr.Cir.State) -> Type:
@@ -190,6 +226,8 @@ def WP.ok(o: Cr.Cir.Out, +lim: Nat, +b: Nat, K: (U32 -> Cr.Cir.State -> Type) ->
   match o:
     case Cr.Cir.Out.next{st}:
       K(H, st)
+    case Cr.Cir.Out.br{_, _}:
+      Empty
     case Cr.Cir.Out.halt{s, st}:
       H(s, st)
     case Cr.Cir.Out.out_of_memory{}:
@@ -221,30 +259,52 @@ def WP.if(v: Maybe<&2, U32>,
     case None{}:
       Empty
 
-# the weakest precondition of s from st, within the budget b: K of the state
-# after it (given H), or H of a halt; out of memory only below b bytes
-def WP(s: Cr.Cir.Stmt, +b: Nat, K: (U32 -> Cr.Cir.State -> Type) -> Cr.Cir.State -> Type,
-  H: U32 -> Cr.Cir.State -> Type, +st: Cr.Cir.State) -> Type:
+# the weakest precondition of s from st under funcs/in_func, within the budget b
+def WP.go(+funcs: List<&2, Cr.Cir.Func>, +in_func: Bool, s: Cr.Cir.Stmt, +b: Nat,
+  K: (U32 -> Cr.Cir.State -> Type) -> Cr.Cir.State -> Type, H: U32 -> Cr.Cir.State -> Type, +st: Cr.Cir.State) -> Type:
   match s:
     case Cr.Cir.Stmt.nop{}:
       K(H, st)
     case Cr.Cir.Stmt.set{r, e}:
-      WP.ok(Cr.Cir.exec(0n, Cr.Cir.Stmt.set{r, e}, st), Lim(st), b, K, H)
+      WP.ok(Cr.Cir.exec.go(0n, funcs, in_func, Cr.Cir.Stmt.set{r, e}, st), Lim(st), b, K, H)
     case Cr.Cir.Stmt.store{k, c, v}:
-      WP.ok(Cr.Cir.exec(0n, Cr.Cir.Stmt.store{k, c, v}, st), Lim(st), b, K, H)
+      WP.ok(Cr.Cir.exec.go(0n, funcs, in_func, Cr.Cir.Stmt.store{k, c, v}, st), Lim(st), b, K, H)
     case Cr.Cir.Stmt.alloc{r}:
-      WP.ok(Cr.Cir.exec(0n, Cr.Cir.Stmt.alloc{r}, st), Lim(st), b, K, H)
+      WP.ok(Cr.Cir.exec.go(0n, funcs, in_func, Cr.Cir.Stmt.alloc{r}, st), Lim(st), b, K, H)
+    case Cr.Cir.Stmt.make{r, f0, f1, f2, f3}:
+      WP.ok(Cr.Cir.exec.go(0n, funcs, in_func, Cr.Cir.Stmt.make{r, f0, f1, f2, f3}, st), Lim(st), b, K, H)
+    case Cr.Cir.Stmt.release{c}:
+      WP.ok(Cr.Cir.exec.go(0n, funcs, in_func, Cr.Cir.Stmt.release{c}, st), Lim(st), b, K, H)
     case Cr.Cir.Stmt.emit{v}:
-      WP.ok(Cr.Cir.exec(0n, Cr.Cir.Stmt.emit{v}, st), Lim(st), b, K, H)
+      WP.ok(Cr.Cir.exec.go(0n, funcs, in_func, Cr.Cir.Stmt.emit{v}, st), Lim(st), b, K, H)
     case Cr.Cir.Stmt.seq{a, c}:
-      WP(a, b, h => t => WP(c, b, k => x => K(k, x), j => y => h(j, y), t), j => y => H(j, y), st)
+      WP.go(funcs, in_func, a, b, h => t => WP.go(funcs, in_func, c, b, k => x => K(k, x), j => y => h(j, y), t), j => y => H(j, y), st)
     case Cr.Cir.Stmt.if{c, t, e}:
-      WP.if(Cr.Cir.eval(c, st), k => h => WP(t, b, q => x => k(q, x), j => y => h(j, y), st),
-        k => h => WP(e, b, q => x => k(q, x), j => y => h(j, y), st), K, H)
+      WP.if(Cr.Cir.eval.in(in_func, c, st),
+        k => h => WP.go(funcs, in_func, t, b, q => x => k(q, x), j => y => h(j, y), st),
+        k => h => WP.go(funcs, in_func, e, b, q => x => k(q, x), j => y => h(j, y), st), K, H)
+    case Cr.Cir.Stmt.br_table{e, n}:
+      Tot.go(funcs, in_func, Cr.Cir.Stmt.br_table{e, n}, st, b, x => K(H, x), H)
+    case Cr.Cir.Stmt.arm{inner, body, rem}:
+      Tot.go(funcs, in_func, Cr.Cir.Stmt.arm{inner, body, rem}, st, b, x => K(H, x), H)
+    case Cr.Cir.Stmt.switch_end{inner, other}:
+      Tot.go(funcs, in_func, Cr.Cir.Stmt.switch_end{inner, other}, st, b, x => K(H, x), H)
     case Cr.Cir.Stmt.while{c, body}:
-      Tot(Cr.Cir.Stmt.while{c, body}, st, b, x => K(H, x), H)
+      Tot.go(funcs, in_func, Cr.Cir.Stmt.while{c, body}, st, b, x => K(H, x), H)
+    case Cr.Cir.Stmt.call{fn, args, dsts, oom_zero}:
+      Tot.go(funcs, in_func, Cr.Cir.Stmt.call{fn, args, dsts, oom_zero}, st, b, x => K(H, x), H)
     case Cr.Cir.Stmt.halt{k}:
-      H(k, st)
+      WP.ok(Cr.Cir.exec.go(0n, funcs, in_func, Cr.Cir.Stmt.halt{k}, st), Lim(st), b, K, H)
+
+def WP.with(+funcs: List<&2, Cr.Cir.Func>, s: Cr.Cir.Stmt, +b: Nat, K: (U32 -> Cr.Cir.State -> Type) -> Cr.Cir.State -> Type,
+  H: U32 -> Cr.Cir.State -> Type, +st: Cr.Cir.State) -> Type:
+  WP.go(funcs, False{}, s, b, K, H, st)
+
+# the weakest precondition of s from st, within the budget b: K of the state
+# after it (given H), or H of a halt; out of memory only below b bytes
+def WP(s: Cr.Cir.Stmt, +b: Nat, K: (U32 -> Cr.Cir.State -> Type) -> Cr.Cir.State -> Type,
+  H: U32 -> Cr.Cir.State -> Type, +st: Cr.Cir.State) -> Type:
+  WP.go([], False{}, s, b, K, H, st)
 
 # The while rule
 # --------------
@@ -276,19 +336,27 @@ def Loop(c: Cr.Cir.Expr, body: Cr.Cir.Stmt, +st: Cr.Cir.State, +b: Nat, +n: Nat,
 # The syntactic frame
 # -------------------
 
-# the registers that s may write: the targets of its sets and allocs
+# the registers that s may write: the targets of its sets, allocs, makes and calls
 def Cir.writes(s: Cr.Cir.Stmt) -> List<&2, Nat>:
   match s:
     case Cr.Cir.Stmt.set{r, _}:
       [r]
     case Cr.Cir.Stmt.alloc{r}:
       [r]
+    case Cr.Cir.Stmt.make{r, _, _, _, _}:
+      [r]
     case Cr.Cir.Stmt.seq{a, c}:
       List.append(&2, Nat, Cir.writes(a), Cir.writes(c))
     case Cr.Cir.Stmt.if{_, t, e}:
       List.append(&2, Nat, Cir.writes(t), Cir.writes(e))
+    case Cr.Cir.Stmt.arm{inner, body, _}:
+      List.append(&2, Nat, Cir.writes(inner), Cir.writes(body))
+    case Cr.Cir.Stmt.switch_end{inner, other}:
+      List.append(&2, Nat, Cir.writes(inner), Cir.writes(other))
     case Cr.Cir.Stmt.while{_, body}:
       Cir.writes(body)
+    case Cr.Cir.Stmt.call{_, _, dsts, _}:
+      dsts
     case _:
       []
 
@@ -301,6 +369,10 @@ def Cir.emits(s: Cr.Cir.Stmt) -> Bool:
       Cir.emits(a) || Cir.emits(c)
     case Cr.Cir.Stmt.if{_, t, e}:
       Cir.emits(t) || Cir.emits(e)
+    case Cr.Cir.Stmt.arm{inner, body, _}:
+      Cir.emits(inner) || Cir.emits(body)
+    case Cr.Cir.Stmt.switch_end{inner, other}:
+      Cir.emits(inner) || Cir.emits(other)
     case Cr.Cir.Stmt.while{_, body}:
       Cir.emits(body)
     case _:
@@ -458,8 +530,8 @@ law wp.wk:
 # A primitive's step, as WP asks it: wp.set, wp.store, wp.alloc, wp.emit
 # (apply rules: the WP of the primitive from the post of its next state);
 # exec.set, exec.store, exec.alloc (its run). An alloc and an emit run out of
-# memory only below the bytes that they need: 20 (next + 1) for a new cell,
-# 20 next + outn + 1 for an output byte.
+# memory only below the bytes that they need: 16 (next + 1) for a new cell,
+# 16 next + outn + 1 for an output byte.
 
 # LAW: a set, as an equation of the run
 law exec.set:
@@ -486,17 +558,19 @@ law exec.store:
   for +hi: {St.is_cell(st, i) == True{} : Bool}
   {Cr.Cir.exec(f, Cr.Cir.Stmt.store{k, c, e}, st) == Cr.Cir.Out.next{St.store(st, k, i, v)} : Cr.Cir.Out}
 
-# LAW: an alloc with no output yet: a new cell (the memory then of p pages),
-# or out of memory below 20 (next + 1) bytes
+# LAW: an alloc with empty free list, nonzero next and no output yet:
+# a new cell (the memory then of p pages), or out of memory below 16 (next + 1) bytes
 law exec.alloc:
   for +f: Nat
   for +r: Nat
   for +st: Cr.Cir.State
   for +hr: {Nat.is_lt(r, St.nregs(st)) == True{} : Bool}
+  for +hf: {St.free(st) == 0 : U32}
+  for +hn: {U32.is_zero(St.next(st)) == False{} : Bool}
   for +ho: {St.outn(st) == 0 : U32}
   Or(&p:U32 -> {Cr.Cir.exec(f, Cr.Cir.Stmt.alloc{r}, st) == Cr.Cir.Out.next{St.alloc(st, r, p)} : Cr.Cir.Out},
     {Cr.Cir.exec(f, Cr.Cir.Stmt.alloc{r}, st) == Cr.Cir.Out.out_of_memory{} : Cr.Cir.Out} &
-    {Nat.is_lt(Lim(st), Nat.mul(20n, Nat.add(U32.to_nat(St.next(st)), 1n))) == True{} : Bool})
+    {Nat.is_lt(Lim(st), Nat.mul(16n, Nat.add(U32.to_nat(St.next(st)), 1n))) == True{} : Bool})
 
 # LAW: the WP of a set: its post at the state with r set
 law wp.set:
@@ -529,9 +603,8 @@ law wp.store:
   for q: K(H, St.store(st, k, i, v))
   WP(Cr.Cir.Stmt.store{k, c, e}, b, K, H, st)
 
-# LAW: the WP of an alloc, with no output yet and a budget of 20 (next + 1)
-# bytes: its post at the state with the new cell, for the pages p that the
-# memory then has
+# LAW: the WP of an alloc, with empty free list, nonzero next, no output yet and
+# a budget of 16 (next + 1) bytes: its post at the state with the new cell
 law wp.alloc:
   for +r: Nat
   for +st: Cr.Cir.State
@@ -539,12 +612,14 @@ law wp.alloc:
   for -K: (U32 -> Cr.Cir.State -> Type) -> Cr.Cir.State -> Type
   for -H: U32 -> Cr.Cir.State -> Type
   for +hr: {Nat.is_lt(r, St.nregs(st)) == True{} : Bool}
+  for +hf: {St.free(st) == 0 : U32}
+  for +hn: {U32.is_zero(St.next(st)) == False{} : Bool}
   for +ho: {St.outn(st) == 0 : U32}
-  for +hb: {Nat.is_le(Nat.mul(20n, Nat.add(U32.to_nat(St.next(st)), 1n)), b) == True{} : Bool}
+  for +hb: {Nat.is_le(Nat.mul(16n, Nat.add(U32.to_nat(St.next(st)), 1n)), b) == True{} : Bool}
   for q: @+p: U32 -> K(H, St.alloc(st, r, p))
   WP(Cr.Cir.Stmt.alloc{r}, b, K, H, st)
 
-# LAW: the WP of an emit, with a budget of 20 next + outn + 1 bytes: its post
+# LAW: the WP of an emit, with a budget of 16 next + outn + 1 bytes: its post
 # at the state with the byte out, for the pages p that the memory then has
 law wp.emit:
   for +e: Cr.Cir.Expr
@@ -554,7 +629,7 @@ law wp.emit:
   for -H: U32 -> Cr.Cir.State -> Type
   for +v: U32
   for +he: {Cr.Cir.eval(e, st) == Some{v} : Maybe<&2, U32>}
-  for +hb: {Nat.is_le(Nat.add(Nat.mul(20n, U32.to_nat(St.next(st))), Nat.add(U32.to_nat(St.outn(st)), 1n)), b) == True{} : Bool}
+  for +hb: {Nat.is_le(Nat.add(Nat.mul(16n, U32.to_nat(St.next(st))), Nat.add(U32.to_nat(St.outn(st)), 1n)), b) == True{} : Bool}
   for q: @+p: U32 -> K(H, St.emit(st, v, p))
   WP(Cr.Cir.Stmt.emit{e}, b, K, H, st)
 
@@ -677,14 +752,14 @@ law cells.get_set:
   for +j: U32
   {Cr.Cir.Cells.get(Cr.Cir.Cells.set(m, i, x), j) == Bool.pick(Cr.Cir.Cell, U32.is_eq(i, j), x, Cr.Cir.Cells.get(m, j)) : Cr.Cir.Cell}
 
-# LAW: a field after Cell.set, for fields 0 to 4
+# LAW: a field after Cell.set, for fields 0 to 3
 law cell.get_set:
   for +k: Nat
   for +x: Cr.Cir.Cell
   for +v: U32
   for +j: Nat
-  for +hk: {Nat.is_le(k, 4n) == True{} : Bool}
-  for +hj: {Nat.is_le(j, 4n) == True{} : Bool}
+  for +hk: {Nat.is_le(k, 3n) == True{} : Bool}
+  for +hj: {Nat.is_le(j, 3n) == True{} : Bool}
   {Cr.Cir.Cell.get(j, Cr.Cir.Cell.set(k, x, v)) == Bool.pick(U32, Nat.is_eq(k, j), v, Cr.Cir.Cell.get(j, x)) : U32}
 
 # LAW: next after a set, a store and an emit (the same), and an alloc (one
@@ -837,3 +912,283 @@ law tot.frame_out:
   for +ne: {Cir.emits(s) == False{} : Bool}
   for t: Tot(s, st, b, Q, H)
   Tot(s, st, b, x => Q(x) & ({St.out(x) == St.out(st) : List<&2, Word(8n)>} & {St.outn(x) == St.outn(st) : U32}), H)
+
+# Laws: free list and generalized execution (with helper functions)
+# ----------------------------------------------------------------
+
+law free.set:
+  for +st: Cr.Cir.State
+  for +r: Nat
+  for +v: U32
+  {St.free(St.set(st, r, v)) == St.free(st) : U32}
+
+law free.store:
+  for +st: Cr.Cir.State
+  for +k: Nat
+  for +c: U32
+  for +v: U32
+  {St.free(St.store(st, k, c, v)) == St.free(st) : U32}
+
+law free.alloc:
+  for +st: Cr.Cir.State
+  for +r: Nat
+  for +p: U32
+  {St.free(St.alloc(st, r, p)) == 0 : U32}
+
+law free.emit:
+  for +st: Cr.Cir.State
+  for +v: U32
+  for +p: U32
+  {St.free(St.emit(st, v, p)) == St.free(st) : U32}
+
+law exec.more.go:
+  for +f: Nat
+  for +g: Nat
+  for +funcs: List<&2, Cr.Cir.Func>
+  for +in_func: Bool
+  for +s: Cr.Cir.Stmt
+  for +st: Cr.Cir.State
+  for +d: {Out.done(Cr.Cir.exec.go(f, funcs, in_func, s, st)) == True{} : Bool}
+  {Cr.Cir.exec.go(Nat.add(f, g), funcs, in_func, s, st) == Cr.Cir.exec.go(f, funcs, in_func, s, st) : Cr.Cir.Out}
+
+law tot.any.go:
+  for +funcs: List<&2, Cr.Cir.Func>
+  for +in_func: Bool
+  for +s: Cr.Cir.Stmt
+  for +st: Cr.Cir.State
+  for +b: Nat
+  for -Q: Cr.Cir.State -> Type
+  for -H: U32 -> Cr.Cir.State -> Type
+  for t: Tot.go(funcs, in_func, s, st, b, Q, H)
+  for +g: Nat
+  Or({Cr.Cir.exec.go(g, funcs, in_func, s, st) == Cr.Cir.Out.not_done{} : Cr.Cir.Out},
+    Ok(Cr.Cir.exec.go(g, funcs, in_func, s, st), Lim(st), b, Q, H))
+
+law tot.seq.go:
+  for +funcs: List<&2, Cr.Cir.Func>
+  for +in_func: Bool
+  for +a: Cr.Cir.Stmt
+  for +c: Cr.Cir.Stmt
+  for +st: Cr.Cir.State
+  for +b: Nat
+  for -Q: Cr.Cir.State -> Type
+  for -H: U32 -> Cr.Cir.State -> Type
+  for t: Tot.go(funcs, in_func, a, st, b, x => Tot.go(funcs, in_func, c, x, b, Q, H), H)
+  Tot.go(funcs, in_func, Cr.Cir.Stmt.seq{a, c}, st, b, Q, H)
+
+law tot.if.go:
+  for +funcs: List<&2, Cr.Cir.Func>
+  for +in_func: Bool
+  for +c: Cr.Cir.Expr
+  for +y: Cr.Cir.Stmt
+  for +n: Cr.Cir.Stmt
+  for +st: Cr.Cir.State
+  for +b: Nat
+  for -Q: Cr.Cir.State -> Type
+  for -H: U32 -> Cr.Cir.State -> Type
+  for +v: U32
+  for +e: {Cr.Cir.eval.in(in_func, c, st) == Some{v} : Maybe<&2, U32>}
+  for t: Tot.go(funcs, in_func, Bool.pick(Cr.Cir.Stmt, U32.is_zero(v), n, y), st, b, Q, H)
+  Tot.go(funcs, in_func, Cr.Cir.Stmt.if{c, y, n}, st, b, Q, H)
+
+law tot.while.done.go:
+  for +funcs: List<&2, Cr.Cir.Func>
+  for +in_func: Bool
+  for +c: Cr.Cir.Expr
+  for +body: Cr.Cir.Stmt
+  for +st: Cr.Cir.State
+  for +b: Nat
+  for -Q: Cr.Cir.State -> Type
+  for -H: U32 -> Cr.Cir.State -> Type
+  for +v: U32
+  for +he: {Cr.Cir.eval.in(in_func, c, st) == Some{v} : Maybe<&2, U32>}
+  for +hz: {U32.is_zero(v) == True{} : Bool}
+  for q: Q(st)
+  Tot.go(funcs, in_func, Cr.Cir.Stmt.while{c, body}, st, b, Q, H)
+
+law tot.while.step.go:
+  for +funcs: List<&2, Cr.Cir.Func>
+  for +in_func: Bool
+  for +c: Cr.Cir.Expr
+  for +body: Cr.Cir.Stmt
+  for +st: Cr.Cir.State
+  for +b: Nat
+  for -Q: Cr.Cir.State -> Type
+  for -H: U32 -> Cr.Cir.State -> Type
+  for +v: U32
+  for +he: {Cr.Cir.eval.in(in_func, c, st) == Some{v} : Maybe<&2, U32>}
+  for +hz: {U32.is_zero(v) == False{} : Bool}
+  for t: Tot.go(funcs, in_func, body, st, b, x => Tot.go(funcs, in_func, Cr.Cir.Stmt.while{c, body}, x, b, Q, H), H)
+  Tot.go(funcs, in_func, Cr.Cir.Stmt.while{c, body}, st, b, Q, H)
+
+law tot.wk.go:
+  for +funcs: List<&2, Cr.Cir.Func>
+  for +in_func: Bool
+  for +s: Cr.Cir.Stmt
+  for +st: Cr.Cir.State
+  for +b: Nat
+  for +b2: Nat
+  for -Q: Cr.Cir.State -> Type
+  for -Q2: Cr.Cir.State -> Type
+  for -H: U32 -> Cr.Cir.State -> Type
+  for -H2: U32 -> Cr.Cir.State -> Type
+  for +hb: {Nat.is_le(b, b2) == True{} : Bool}
+  for hq: @x: Cr.Cir.State -> Q(x) -> Q2(x)
+  for hh: @k: U32 -> @x: Cr.Cir.State -> H(k, x) -> H2(k, x)
+  for t: Tot.go(funcs, in_func, s, st, b, Q, H)
+  Tot.go(funcs, in_func, s, st, b2, Q2, H2)
+
+law tot.of_wp.go:
+  for +funcs: List<&2, Cr.Cir.Func>
+  for +in_func: Bool
+  for +s: Cr.Cir.Stmt
+  for +st: Cr.Cir.State
+  for +b: Nat
+  for -K: (U32 -> Cr.Cir.State -> Type) -> Cr.Cir.State -> Type
+  for -H: U32 -> Cr.Cir.State -> Type
+  for w: WP.go(funcs, in_func, s, b, K, H, st)
+  Tot.go(funcs, in_func, s, st, b, x => K(H, x), H)
+
+law wp.of_tot.go:
+  for +funcs: List<&2, Cr.Cir.Func>
+  for +in_func: Bool
+  for +s: Cr.Cir.Stmt
+  for +st: Cr.Cir.State
+  for +b: Nat
+  for -K: (U32 -> Cr.Cir.State -> Type) -> Cr.Cir.State -> Type
+  for -H: U32 -> Cr.Cir.State -> Type
+  for t: Tot.go(funcs, in_func, s, st, b, x => K(H, x), H)
+  WP.go(funcs, in_func, s, b, K, H, st)
+
+law wp.wk.go:
+  for +funcs: List<&2, Cr.Cir.Func>
+  for +in_func: Bool
+  for +s: Cr.Cir.Stmt
+  for +st: Cr.Cir.State
+  for +b: Nat
+  for +b2: Nat
+  for -K: (U32 -> Cr.Cir.State -> Type) -> Cr.Cir.State -> Type
+  for -K2: (U32 -> Cr.Cir.State -> Type) -> Cr.Cir.State -> Type
+  for -H: U32 -> Cr.Cir.State -> Type
+  for -H2: U32 -> Cr.Cir.State -> Type
+  for +hb: {Nat.is_le(b, b2) == True{} : Bool}
+  for hk: @x: Cr.Cir.State -> K(H, x) -> K2(H2, x)
+  for hh: @k: U32 -> @x: Cr.Cir.State -> H(k, x) -> H2(k, x)
+  for w: WP.go(funcs, in_func, s, b, K, H, st)
+  WP.go(funcs, in_func, s, b2, K2, H2, st)
+
+law frame.regs.go:
+  for +f: Nat
+  for +funcs: List<&2, Cr.Cir.Func>
+  for +in_func: Bool
+  for +s: Cr.Cir.Stmt
+  for +st: Cr.Cir.State
+  for +st2: Cr.Cir.State
+  for +r: Nat
+  for +e: {Cr.Cir.exec.go(f, funcs, in_func, s, st) == Cr.Cir.Out.next{st2} : Cr.Cir.Out}
+  for +w: {K.Has(Cir.writes(s), r) == False{} : Bool}
+  {Reg(st2, r) == Reg(st, r) : Maybe<&2, U32>}
+
+law frame.fixed.go:
+  for +f: Nat
+  for +funcs: List<&2, Cr.Cir.Func>
+  for +in_func: Bool
+  for +s: Cr.Cir.Stmt
+  for +st: Cr.Cir.State
+  for +st2: Cr.Cir.State
+  for +e: {Cr.Cir.exec.go(f, funcs, in_func, s, st) == Cr.Cir.Out.next{st2} : Cr.Cir.Out}
+  {St.fixed(st2) == St.fixed(st) : St.Fixed}
+
+law tot.frame.go:
+  for +funcs: List<&2, Cr.Cir.Func>
+  for +in_func: Bool
+  for +s: Cr.Cir.Stmt
+  for +st: Cr.Cir.State
+  for +b: Nat
+  for -Q: Cr.Cir.State -> Type
+  for -H: U32 -> Cr.Cir.State -> Type
+  for t: Tot.go(funcs, in_func, s, st, b, Q, H)
+  Tot.go(funcs, in_func, s, st, b,
+    x => Q(x) & ({St.kept(st, x, Cir.writes(s)) == True{} : Bool} & {St.fixed(x) == St.fixed(st) : St.Fixed}), H)
+
+law tot.frame_out.go:
+  for +funcs: List<&2, Cr.Cir.Func>
+  for +in_func: Bool
+  for +s: Cr.Cir.Stmt
+  for +st: Cr.Cir.State
+  for +b: Nat
+  for -Q: Cr.Cir.State -> Type
+  for -H: U32 -> Cr.Cir.State -> Type
+  for +ne: {Cir.emits(s) == False{} : Bool}
+  for t: Tot.go(funcs, in_func, s, st, b, Q, H)
+  Tot.go(funcs, in_func, s, st, b,
+    x => Q(x) & ({St.out(x) == St.out(st) : List<&2, Word(8n)>} & {St.outn(x) == St.outn(st) : U32}), H)
+
+law wp.make.bump:
+  for +funcs: List<&2, Cr.Cir.Func>
+  for +in_func: Bool
+  for +r: Nat
+  for +f0: Cr.Cir.Expr
+  for +f1: Cr.Cir.Expr
+  for +f2: Cr.Cir.Expr
+  for +f3: Cr.Cir.Expr
+  for +st: Cr.Cir.State
+  for +b: Nat
+  for -K: (U32 -> Cr.Cir.State -> Type) -> Cr.Cir.State -> Type
+  for -H: U32 -> Cr.Cir.State -> Type
+  for +v0: U32
+  for +v1: U32
+  for +v2: U32
+  for +v3: U32
+  for +h0: {Cr.Cir.eval.in(in_func, f0, st) == Some{v0} : Maybe<&2, U32>}
+  for +h1: {Cr.Cir.eval.in(in_func, f1, st) == Some{v1} : Maybe<&2, U32>}
+  for +h2: {Cr.Cir.eval.in(in_func, f2, st) == Some{v2} : Maybe<&2, U32>}
+  for +h3: {Cr.Cir.eval.in(in_func, f3, st) == Some{v3} : Maybe<&2, U32>}
+  for +hr: {Nat.is_lt(r, St.nregs(st)) == True{} : Bool}
+  for +hf: {St.free(st) == 0 : U32}
+  for +hn: {U32.is_zero(St.next(st)) == False{} : Bool}
+  for +ho: {St.outn(st) == 0 : U32}
+  for +hb: {Nat.is_le(Nat.mul(16n, Nat.add(U32.to_nat(St.next(st)), 1n)), b) == True{} : Bool}
+  for q: @+p: U32 -> K(H, St.make.bump(st, r, Cr.Cir.Cell{v0, v1, v2, v3}, p))
+  WP.go(funcs, in_func, Cr.Cir.Stmt.make{r, f0, f1, f2, f3}, b, K, H, st)
+
+law wp.make.pop:
+  for +funcs: List<&2, Cr.Cir.Func>
+  for +in_func: Bool
+  for +r: Nat
+  for +f0: Cr.Cir.Expr
+  for +f1: Cr.Cir.Expr
+  for +f2: Cr.Cir.Expr
+  for +f3: Cr.Cir.Expr
+  for +st: Cr.Cir.State
+  for +b: Nat
+  for -K: (U32 -> Cr.Cir.State -> Type) -> Cr.Cir.State -> Type
+  for -H: U32 -> Cr.Cir.State -> Type
+  for +v0: U32
+  for +v1: U32
+  for +v2: U32
+  for +v3: U32
+  for +h0: {Cr.Cir.eval.in(in_func, f0, st) == Some{v0} : Maybe<&2, U32>}
+  for +h1: {Cr.Cir.eval.in(in_func, f1, st) == Some{v1} : Maybe<&2, U32>}
+  for +h2: {Cr.Cir.eval.in(in_func, f2, st) == Some{v2} : Maybe<&2, U32>}
+  for +h3: {Cr.Cir.eval.in(in_func, f3, st) == Some{v3} : Maybe<&2, U32>}
+  for +hr: {Nat.is_lt(r, St.nregs(st)) == True{} : Bool}
+  for +hf: {U32.is_zero(St.free(st)) == False{} : Bool}
+  for +hi: {St.is_cell(st, St.free(st)) == True{} : Bool}
+  for q: K(H, St.make.pop(st, r, Cr.Cir.Cell{v0, v1, v2, v3}))
+  WP.go(funcs, in_func, Cr.Cir.Stmt.make{r, f0, f1, f2, f3}, b, K, H, st)
+
+law wp.release:
+  for +funcs: List<&2, Cr.Cir.Func>
+  for +in_func: Bool
+  for +c: Cr.Cir.Expr
+  for +st: Cr.Cir.State
+  for +b: Nat
+  for -K: (U32 -> Cr.Cir.State -> Type) -> Cr.Cir.State -> Type
+  for -H: U32 -> Cr.Cir.State -> Type
+  for +i: U32
+  for +hc: {Cr.Cir.eval.in(in_func, c, st) == Some{i} : Maybe<&2, U32>}
+  for +hnz: {U32.is_zero(i) == False{} : Bool}
+  for +hi: {St.is_cell(st, i) == True{} : Bool}
+  for q: K(H, St.release(st, i))
+  WP.go(funcs, in_func, Cr.Cir.Stmt.release{c}, b, K, H, st)

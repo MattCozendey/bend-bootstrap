@@ -23,8 +23,8 @@ import { COMMIT, getExe, getSpec } from "./spec.ts";
 const TESTS = [
   "binary", "binary-leb128", "int_literals", "i32", "int_exprs", "address", "align", "endianness",
   "load", "store", "memory", "memory_grow", "memory_size", "memory_trap", "data", "block", "loop",
-  "br", "br_if", "br_table", "labels", "local_get", "local_set", "local_tee", "func", "func_ptrs",
-  "exports", "names", "unreached-invalid",
+  "br", "br_if", "br_table", "call", "labels", "local_get", "local_set", "local_tee", "func",
+  "func_ptrs", "exports", "names", "unreached-invalid",
 ];
 const OWN = ["stores", "loads", "branches", "invalid", "results", "encodings"];
 const HOST = ["cases", "init", "nomemory"];

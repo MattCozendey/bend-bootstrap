@@ -1,5 +1,5 @@
-(cut 0 "\73\74\6f\72\65" "instruction call")
-(cut 0 "\6c\6f\61\64" "instruction call")
+(cut 0 "\73\74\6f\72\65" "instruction i32.mul")
+(cut 0 "\6c\6f\61\64" "instruction i32.mul")
 (pure 0 "\6c\6f\61\64")
 (outside 15 "more than one data segment")
 (cut 15 "\69\36\34\2e\6c\6f\61\64" "non-i32 values" "instruction i64.load")

@@ -39,7 +39,9 @@ type Instr =
     }
   | { readonly op: "memory.size" | "memory.grow" }
   | { readonly op: "block" | "loop"; readonly type: BlockType; readonly body: readonly Instr[] }
-  | { readonly op: "br" | "br_if"; readonly depth: number };
+  | { readonly op: "br" | "br_if"; readonly depth: number }
+  | { readonly op: "br_table"; readonly targets: readonly number[]; readonly fallback: number }
+  | { readonly op: "call"; readonly func: number };
 
 type Func = {
   readonly params: number;
@@ -63,14 +65,18 @@ type Module = {
 // is a loop's (only its own count goes back to it, so that each loop ends)
 type Label = { readonly arity: number; readonly loop: boolean };
 
+// a function's signature: its numbers of i32 parameters and results
+type Sig = { readonly params: number; readonly results: number };
+
 // what code is generated in: the locals (all of them, those that it may set, and the counters of
-// loops, the innermost loop's first), the labels (innermost first), whether there is a memory, and
-// how much code is left to make
+// loops, the innermost loop's first), the labels (innermost first), the earlier functions it may
+// call (so calls cannot cycle), whether there is a memory, and how much code is left to make
 type Ctx = {
   readonly locals: number;
   readonly free: readonly number[];
   readonly counters: readonly number[];
   readonly labels: readonly Label[];
+  readonly callees: readonly Sig[];
   readonly memory: boolean;
   readonly size: number;
 };
@@ -119,6 +125,8 @@ const OPCODES = {
   loop: 0x03,
   br: 0x0c,
   br_if: 0x0d,
+  br_table: 0x0e,
+  call: 0x10,
 } as const;
 const HEADER = [0x00, 0x61, 0x73, 0x6d, 0x01, 0x00, 0x00, 0x00];
 // how long the reference interpreter may take for all the modules
@@ -183,11 +191,24 @@ const getBlockType = (key: string, params: number, results: number): BlockType =
   index: params > 0 || results > 1 || getPick(key, 3) === 0,
 });
 
-// the code that ends a block of n results: its values, or a branch with the values of its label
+// the code that ends a block of n results: its values, a branch, or a br_table with the values of
+// its label(s)
 const getEnd = (key: string, ctx: Ctx, n: number): readonly Instr[] => {
-  if (getPick(`${key}b`, 4) !== 0) return getValues(`${key}v`, ctx, n);
+  const kind = getPick(`${key}b`, 6);
+  if (kind >= 2) return getValues(`${key}v`, ctx, n);
   const [depth, arity] = getTarget(`${key}d`, ctx);
-  return [...getValues(`${key}r`, ctx, arity), { op: "br", depth }];
+  if (kind === 0) return [...getValues(`${key}r`, ctx, arity), { op: "br", depth }];
+  const same = getRange(ctx.labels.length).filter(
+    (d) => !ctx.labels[d]?.loop && ctx.labels[d]?.arity === arity,
+  );
+  const count = getPick(`${key}tn`, 5);
+  const targets = getRange(count).map((i) => getOne(`${key}t${i}`, same));
+  const fallback = getOne(`${key}tf`, same);
+  const index =
+    getPick(`${key}ik`, 3) === 0
+      ? getValue(`${key}iv`, ctx)
+      : [{ op: "const" as const, value: getPick(`${key}ic`, count + 2) }];
+  return [...getValues(`${key}r`, ctx, arity), ...index, { op: "br_table", targets, fallback }];
 };
 
 // a block's body, which leaves n values: some code of no values, then its end
@@ -249,6 +270,7 @@ const getValue = (key: string, ctx: Ctx): readonly Instr[] => {
     "const",
     "get",
     ...(ctx.size < 1 ? [] : ["binary", "binary", "eqz", "tee", "block", "loop"]),
+    ...(ctx.size < 1 || ctx.callees.length === 0 ? [] : ["call", "call"]),
     ...(ctx.size < 1 || !ctx.memory ? [] : ["load", "load", "size", "grow"]),
   ];
   switch (getOne(`${key}:`, kinds)) {
@@ -283,6 +305,15 @@ const getValue = (key: string, ctx: Ctx): readonly Instr[] => {
       const [p, r] = [getPick(`${key}p`, 3), getPick(`${key}r`, 3)];
       return [...getLoop(`${key}k`, sub, p, r), ...getJoined(`${key}j`, sub, r)];
     }
+    case "call": {
+      const func = getPick(`${key}f`, ctx.callees.length);
+      const { params, results } = ctx.callees[func] as Sig;
+      return [
+        ...getValues(`${key}a`, { ...sub, size: sub.size / Math.max(params, 1) }, params),
+        { op: "call", func },
+        ...getJoined(`${key}j`, sub, results),
+      ];
+    }
     default:
       return [{ op: "const", value: getOne(`${key}c`, VALUES) }];
   }
@@ -295,6 +326,7 @@ const getEffect = (key: string, ctx: Ctx): readonly Instr[] => {
     "set",
     "set",
     ...(ctx.size < 1 ? [] : ["br_if", "br_if", "block", "loop"]),
+    ...(ctx.size < 1 || ctx.callees.length === 0 ? [] : ["call"]),
     ...(ctx.memory ? ["store", "store", "grow"] : []),
   ];
   switch (getOne(`${key}:`, kinds)) {
@@ -311,6 +343,15 @@ const getEffect = (key: string, ctx: Ctx): readonly Instr[] => {
       return getBlock(`${key}k`, sub, getPick(`${key}p`, 3), 0);
     case "loop":
       return getLoop(`${key}k`, sub, getPick(`${key}p`, 3), 0);
+    case "call": {
+      const func = getPick(`${key}f`, ctx.callees.length);
+      const { params, results } = ctx.callees[func] as Sig;
+      return [
+        ...getValues(`${key}a`, { ...sub, size: sub.size / Math.max(params, 1) }, params),
+        { op: "call", func },
+        ...getTaken(`${key}k`, ctx, results),
+      ];
+    }
     case "store": {
       const wide = getPick(`${key}w`, 2) === 0;
       return [
@@ -331,7 +372,7 @@ const getEffect = (key: string, ctx: Ctx): readonly Instr[] => {
 };
 
 // a function: its parameters, its results, its locals (some for code, then 2 counters of loops)
-const getFunc = (key: string, memory: boolean): Func => {
+const getFunc = (key: string, memory: boolean, callees: readonly Sig[]): Func => {
   const params = getPick(`${key}p`, 4);
   const results = getPick(`${key}r`, 5);
   const free = params + 1 + getPick(`${key}l`, 2);
@@ -340,6 +381,7 @@ const getFunc = (key: string, memory: boolean): Func => {
     free: getRange(free),
     counters: [free, free + 1],
     labels: [{ arity: results, loop: false }],
+    callees,
     memory,
     size: 6 + getPick(`${key}s`, 20),
   };
@@ -388,7 +430,15 @@ const getInvalid = (key: string, m: Module): Module => {
     case 2:
       return withBody((i) => ["index" in i ? { ...i, index: 64 } : i]);
     case 3:
-      return withBody((i) => ["depth" in i ? { ...i, depth: 64 } : i]);
+      return withBody((i) => [
+        "depth" in i
+          ? { ...i, depth: 64 }
+          : i.op === "br_table"
+            ? { ...i, fallback: 64 }
+            : i.op === "call"
+              ? { ...i, func: 64 }
+              : i,
+      ]);
     case 4:
       return { ...m, extraTypes: 1 };
     case 5:
@@ -410,8 +460,9 @@ const getInvalid = (key: string, m: Module): Module => {
 const getModule = (seed: number): [Module, boolean] => {
   const key = `${seed}`;
   const memory = getPick(`${key}m`, 5) === 0 ? undefined : getPick(`${key}min`, 3);
-  const funcs = getRange(1 + getPick(`${key}n`, 3)).map((i) =>
-    getFunc(`${key}f${i}`, memory !== undefined),
+  const funcs = getRange(1 + getPick(`${key}n`, 3)).reduce<readonly Func[]>(
+    (acc, i) => [...acc, getFunc(`${key}f${i}`, memory !== undefined, acc)],
+    [],
   );
   const bytes = getRange(getPick(`${key}dl`, 9))
     .map((i) => String.fromCharCode(32 + getPick(`${key}d${i}`, 90)))
@@ -493,6 +544,17 @@ const getCode = (
       case "br":
       case "br_if":
         return [OPCODES[x.op], ...getLeb(k, x.depth)];
+      case "br_table":
+        return [
+          OPCODES.br_table,
+          ...getVec(
+            `${k}t`,
+            x.targets.map((d, j) => getLeb(`${k}t.${j}`, d)),
+          ),
+          ...getLeb(`${k}d`, x.fallback),
+        ];
+      case "call":
+        return [OPCODES.call, ...getLeb(k, x.func)];
       default: {
         const t = x.type;
         const bt = t.index ? getLeb(k, types(t), true) : t.results === 0 ? [0x40] : [0x7f];

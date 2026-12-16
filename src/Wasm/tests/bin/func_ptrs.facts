@@ -1,4 +1,4 @@
-(outside 0 "imports" "instruction call")
+(outside 0 "imports")
 (pure 0)
 (cut 13 "\63\61\6c\6c\74" "instruction call_indirect")
 (cut 13 "\63\61\6c\6c\75" "instruction call_indirect")
