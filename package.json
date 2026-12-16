@@ -5,6 +5,8 @@
   "packageManager": "bun@1.4.5",
   "scripts": {
     "bend": "bun bend/bend2/main.ts",
+    "synth": "bun tools/bend-synth/synth.ts",
+    "preflight": "bun tools/bend-synth/preflight.ts",
     "typecheck": "bun check"
   },
   "devDependencies": {

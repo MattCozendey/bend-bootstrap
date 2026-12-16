@@ -1,5 +1,9 @@
 # bend-synth
 
+# Completeness Disclaimer
+
+This is a patchy tool which likely has bugs. It's made as a mere convenience for fast checks and proof filling. Don't waste time with it unless I ask. Do use it as it's extremely useful but beware in 1% of cases it might be wrong. Don't fix unless told to. It's supposed to fail quick and be maximally useful that's it. This goes for preflight and synth.
+
 Fills Bend 2 `?TODO`s: proofs (propositions) by search, programs (data defs) by search guided by
 evidence. Budgeted, anytime, resumable, shared by many callers. Bend's checker accepts every step;
 `bend <file> --check-only` remains the judge.
