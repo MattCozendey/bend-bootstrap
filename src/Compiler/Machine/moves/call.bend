@@ -5,7 +5,7 @@
 # M.call: the walk, the copy of its leaf, the frames of the arguments left)
 # and for M.ev's Ref. M.call has no routine law (its loops move the arguments
 # left into frames and release wenv): its run is proven here, once, as a
-# helper that the call moves share. A body that is ?TODO is open.
+# helper that the call moves share.
 
 import Base
 import ../../../Shared/shared.bend as Sd

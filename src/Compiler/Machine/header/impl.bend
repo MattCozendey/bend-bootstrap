@@ -1,9 +1,9 @@
 # compiler: layer B2, the proofs of header/spec.bend
 # ==================================================
 #
-# One def per law of header/spec.bend. A def whose body is ?TODO is still
-# open. The route: each mask law by its 32 bits (Word facts by induction on
-# the width, then the U32 ones); hd.*_of from the mask laws and Hd.fits.
+# One def per law of header/spec.bend. The route: each mask law by its 32 bits
+# (Word facts by induction on the width, then the U32 ones); hd.*_of from the
+# mask laws and Hd.fits.
 
 import Base
 import ../shared.bend as K

@@ -3,7 +3,7 @@
 #
 # One def per law (the image at the start (port img_ok, image_*,
 # first_cell_past_table and read_var_bound from 4ebef88), its frame, table and
-# Refs). A body that is ?TODO is open.
+# Refs).
 
 import Base
 import ../../../Shared/shared.bend as Sd

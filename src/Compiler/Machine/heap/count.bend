@@ -2,7 +2,7 @@
 # ===========================================================================
 #
 # One def per law (H under a register write (h.set) and its live cells
-# (h.live)). A body that is ?TODO is open.
+# (h.live)).
 
 import Base
 import ../../../Shared/shared.bend as Sd

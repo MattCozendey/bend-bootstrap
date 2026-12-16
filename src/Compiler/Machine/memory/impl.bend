@@ -1,7 +1,7 @@
 # compiler: layer B8, the proofs of memory/spec.bend
 # =================================================
 #
-# One def per law of memory/spec.bend. A body that is ?TODO is open. The
+# One def per law of memory/spec.bend. The
 # routes: eval.stops ports ev.stops (eval_facts.bend at 4ebef88); need.peak,
 # budget.need, input.need and need.lim port memory_bound.bend's arithmetic
 # (largest.*, start.size, first.le, k.le, big.le, w.le, room.need,

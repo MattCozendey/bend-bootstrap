@@ -3,8 +3,7 @@
 #
 # What every layer of the machine's proofs shares: Bool facts, membership in
 # lists of registers (Nat) and of cells (U32), and List.get after List.set.
-# Self-contained: it imports Base only, and proves its own lemmas. A lemma
-# whose body is ?TODO is still open.
+# Self-contained: it imports Base only, and proves its own lemmas.
 #
 # A fact is a Bool equation {f(..) == True{} : Bool}; facts join with the
 # product A & B, a witness with &x:T -> P. A list of registers or cells is a

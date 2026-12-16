@@ -1,8 +1,7 @@
 # compiler: layer B4, the proof of nth.spec
 # =========================================
 #
-# One def per law (M.nth: one tot.while, the measure t1). A body that is ?TODO
-# is open.
+# One def per law (M.nth: one tot.while, the measure t1).
 
 import Base
 import ../../../Shared/shared.bend as Sd

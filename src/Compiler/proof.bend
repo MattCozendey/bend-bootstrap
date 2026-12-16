@@ -14,9 +14,6 @@
 #   B (machine): from the image of a book, Mach.code never traps, and it
 #     gives what Eval gives, or runs out of memory; with the memory of
 #     AGENTS.md 3.9.1.4, it gives it.
-#
-# A lemma whose body is ?TODO is still open: the laws hold once each is
-# proven. The proofs of the laws themselves, at the end, are complete.
 
 import Base
 import ../Book/impl.bend as Bk

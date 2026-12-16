@@ -2,7 +2,7 @@
 # =================================================================
 #
 # One def per law (the view (V.tm), its footprint (V.cells) and agreement
-# (Agree)). A body that is ?TODO is open.
+# (Agree)).
 
 import Base
 import ../../../Shared/shared.bend as Sd

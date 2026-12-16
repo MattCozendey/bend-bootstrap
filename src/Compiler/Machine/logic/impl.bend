@@ -1,8 +1,8 @@
 # compiler: layer B1, the proofs of logic/spec.bend
 # =================================================
 #
-# One def per law of logic/spec.bend. A def whose body is ?TODO is still
-# open. The route: exec.more by induction on the fuel, then on the statement
+# One def per law of logic/spec.bend.
+# The route: exec.more by induction on the fuel, then on the statement
 # (as definitions.bend's mono at 4ebef88); tot.of_wp and wp.of_tot by
 # induction on the statement, with exec.more to join the fuels of a
 # sequence's parts; tot.while by induction on the measure; the accessor laws

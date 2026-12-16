@@ -2,8 +2,7 @@
 # ==========================================================================
 #
 # One def per law (alloc, make, release, inc, push, pop, swap, one (tot.wp and
-# the rewrite kit), and the heap lemmas h.node and h.arg). A body that is
-# ?TODO is open.
+# the rewrite kit), and the heap lemmas h.node and h.arg).
 
 import Base
 import ../../../Shared/shared.bend as Sd
