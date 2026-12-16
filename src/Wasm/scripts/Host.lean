@@ -12,7 +12,7 @@ import Shared.Script
 --
 --   BOOK=<main.bendtt> JOBS=<file> lake lean src/Wasm/scripts/Host.lean
 --
--- BOOK is the book of src/main.bend (src/Shared/lower.ts), which holds the
+-- BOOK is the book of src/main.bend, which holds the
 -- model and the compiler. A job is a line of three files, separated by tabs: a
 -- module, an input and an output. A module that ends in .book holds a
 -- program's book (src/Book/scripts/Write.lean): Compiler.compile makes the

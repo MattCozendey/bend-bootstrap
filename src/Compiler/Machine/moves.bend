@@ -19,7 +19,7 @@
 # cells (at most C) and next - first (at most Peak). Each round's facts are
 # Asm.J: MInv and AS.ok0 (what am.ok asks, with inv.vb).
 #
-# Only laws are used (proven or not): no ?TODO is in this file.
+# Only laws are used.
 
 import Base
 import ../../Shared/shared.bend as Sd

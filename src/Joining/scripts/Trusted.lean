@@ -10,10 +10,6 @@ import Joining.Trusted
 --
 --   bend src/main.bend -o main.bendtt
 --   BOOK=main.bendtt lake lean src/Joining/scripts/Trusted.lean
---
--- (While Compiler/proof.bend has open TODOs, `bend -o` refuses main.bend;
--- src/Shared/lower.ts writes the same lowering with each hole read as its own
--- def, which changes no def or type that Trusted names.)
 
 def check : IO Unit := do
   let bad := Trusted.missing (← Script.book)

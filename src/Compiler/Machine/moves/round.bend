@@ -4,7 +4,7 @@
 # round.sim, proven: Mach.round tests the mode (MInv's mode register), then a
 # move law per case of AM.move: by the focus' VALUE flag and term in mode 0,
 # by the top frame and, at a redex, the function in mode 1. Each case's law
-# states its outcome as AM.move computes it there. inv.vb is open (?TODO).
+# states its outcome as AM.move computes it there.
 
 import Base
 import ../../../Shared/shared.bend as Sd

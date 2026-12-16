@@ -1,0 +1,49 @@
+# The checks of src/milestones.ts (AGENTS.md 3.11), and the type check, on each push to main and
+# each pull request, with the tools that the repo pins: Lean by lean-toolchain, bun by
+# package.json, and OCaml, dune and menhir by src/Wasm/tests/spec.ts.
+
+name: milestones
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  milestones:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: true
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.5
+
+      - name: Install elan
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh \
+            | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - uses: ocaml/setup-ocaml@v3
+        with:
+          ocaml-compiler: 5.4.1
+
+      - name: Install dune and menhir
+        run: opam install --yes dune.3.24.2 menhir.20260209
+
+      - name: Restore the Lean build
+        uses: actions/cache@v4
+        with:
+          path: .lake
+          key: lake-${{ hashFiles('lean-toolchain', 'lakefile.lean', 'lake-manifest.json') }}-${{ github.sha }}
+          restore-keys: lake-${{ hashFiles('lean-toolchain', 'lakefile.lean', 'lake-manifest.json') }}-
+
+      - name: Type check
+        run: bun install --frozen-lockfile && bun run typecheck
+
+      - name: Milestones
+        run: opam exec -- bun src/milestones.ts "$RUNNER_TEMP/work"

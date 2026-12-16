@@ -331,7 +331,7 @@ The entries:
 
 ### 3.10 Notes
 
-- **3.10.1** Effects later: model them as pure data (`main` gives requests, a host answers), so
+- **3.10.1** Effects later: (TENTATIVE)model them as pure data (`main` gives requests, a host answers), so
   that `Eval` still gives them a meaning.
 - **3.10.2** TODO: `run.ts` caches the answers of the Lean interpreter (`.cache/interp/`), by a
   hash of the interpreter's code, the book, the input and the fuel. The cache is for development
@@ -352,3 +352,4 @@ The entries:
 2. **WE HAVE EVAL WRITTEN IN BEND. PROVEN TO MATCH THE KERNEL'S EVAL, STEP FOR STEP.**
 3. **WE HAVE A BOOK READER WRITTEN IN BEND. PROVEN TO GET BACK EXACTLY THE BOOK THAT LEAN WROTE.**
 4. **WE HAVE A WASM INTERPRETER FOR THE SUBSET, WRITTEN IN BEND. NOT PROVEN: REVIEWED AND TESTED AS 3.9.1.3 ASKS.**
+5. **WE HAVE A BEND COMPILER TO WASM, WRITTEN IN BEND, THAT COMPILED ITSELF: `src/main.wasm`. PROVEN, ON THE WASM INTERPRETER OF 4: WHAT IT COMPILES GIVES WHAT THE KERNEL'S EVAL GIVES, OR RUNS OUT OF MEMORY.**

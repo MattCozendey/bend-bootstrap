@@ -4,7 +4,7 @@
 //
 //   1. `lake build`: each theorem of the Lean library checks, with no axiom but Lean's own
 //      (src/Bootstrap.lean's guard). Milestones 1 to 3.
-//   2. src/Joining/scripts/Trusted.lean on the book of src/main.bend (src/Shared/lower.ts): the
+//   2. src/Joining/scripts/Trusted.lean on the book of src/main.bend: the
 //      book holds the Bend versions that the theorems are about, exactly. Milestones 2 and 3.
 //   3. src/Wasm/scripts/WasmTests.lean on src/Wasm/tests/bin: no assertion fails or runs out of
 //      fuel, each unsupported one has a cause outside the subset, and passing assertions run each
@@ -22,7 +22,7 @@
 
 import { mkdirSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
-import { getArgs, getBend, getLake, getLower, REPO, run } from "./Shared/shared.ts";
+import { getArgs, getBend, getLake, REPO, run } from "./Shared/shared.ts";
 
 // constants
 
@@ -54,7 +54,7 @@ mkdirSync(work, { recursive: true });
 run(getLake(["build"]));
 console.log("1. ok: the Lean library checks, with no axiom but Lean's own");
 
-run(getLower(at("main.bendtt")));
+run(getBend(join(REPO, "src/main.bend"), at("main.bendtt")));
 run(getLake(["lean", "src/Joining/scripts/Trusted.lean"], { BOOK: at("main.bendtt") }));
 console.log("2. ok: main.bend's book holds the proven Bend versions exactly");
 

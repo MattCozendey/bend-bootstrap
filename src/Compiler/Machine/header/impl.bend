@@ -1,9 +1,9 @@
 # compiler: layer B2, the proofs of header/spec.bend
 # ==================================================
 #
-# One def per law of header/spec.bend. A def whose body is ?TODO is still
-# open. The route: each mask law by its 32 bits (Word facts by induction on
-# the width, then the U32 ones); hd.*_of from the mask laws and Hd.fits.
+# One def per law of header/spec.bend. The route: each mask law by its 32 bits
+# (Word facts by induction on the width, then the U32 ones); hd.*_of from the
+# mask laws and Hd.fits.
 
 import Base
 import ../shared.bend as K
@@ -103,7 +103,6 @@ def mask.shln_shl(+a: U32, +n: Nat) ->
       Equal.cong(U32, U32, x => U32.shl(x),
         U32.shln(U32.shl(a), p), U32.shl(U32.shln(a, p)), mask.shln_shl(a, p))
 
-# gen2 --ind: a helper lemma (proven)
 def mask.and_or.i1(+n: Nat, +aw: Word(n), +bw: Word(n), +mw: Word(n)) ->
   {Word.and(n, Word.or(n, aw, bw), mw) == Word.or(n, Word.and(n, aw, mw), Word.and(n, bw, mw)) : Word(n)}:
   match n:
@@ -135,7 +134,6 @@ def Hd.mask.and_or(a, b, m):
     case U32{aw} U32{bw} U32{mw}:
       Equal.cong(Word(32n), U32, w => U32{w}, Word.and(32n, Word.or(32n, aw, bw), mw), Word.or(32n, Word.and(32n, aw, mw), Word.and(32n, bw, mw)), mask.and_or.i1(32n, aw, bw, mw))
 
-# gen2 --ind: a helper lemma (proven)
 def mask.and_and.i1(+n: Nat, +aw: Word(n), +bw: Word(n), +cw: Word(n)) ->
   {Word.and(n, Word.and(n, aw, bw), cw) == Word.and(n, aw, Word.and(n, bw, cw)) : Word(n)}:
   match n:
@@ -190,7 +188,6 @@ def Hd.mask.and_shl(a, n, m):
           U32.shl(U32.shln(U32.and(a, U32.shr(U32.shrn(m, p))), p)),
           e2, e3))
 
-# gen2 --ind: a helper lemma (proven)
 def mask.shr_or.i4(+p: Nat, +gwt: Word(p), +g1wt: Word(p)) ->
   {Word.shr.pad(p, Word.or(p, gwt, g1wt)) == Word.or(1n+p, Word.shr.pad(p, gwt), Word.shr.pad(p, g1wt)) : Word(1n+p)}:
   match p:
@@ -205,7 +202,6 @@ def mask.shr_or.i4(+p: Nat, +gwt: Word(p), +g1wt: Word(p)) ->
                 {WCon{Bool.or(head, head1), _} == WCon{Bool.or(head, head1), Word.or(1n+pp, Word.shr.pad(pp, tail), Word.shr.pad(pp, tail1))} : Word(2n+pp)}
               {==}
 
-# gen2 --ind: a helper lemma (proven)
 def mask.shr_or.i3(+n: Nat, +gw: Word(n), +g1w: Word(n)) ->
   {Word.shr(n, Word.or(n, gw, g1w)) == Word.or(n, Word.shr(n, gw), Word.shr(n, g1w)) : Word(n)}:
   match n:
@@ -224,7 +220,6 @@ def mask.shr_or.i3(+n: Nat, +gw: Word(n), +g1w: Word(n)) ->
         case WCon{True{}, gwt} WCon{True{}, g1wt}:
           mask.shr_or.i4(p, gwt, g1wt)
 
-# gen2 --ind: a helper lemma (proven)
 def mask.shr_or.i2(+g: U32, +g1: U32) ->
   {U32.shr(U32.or(g, g1)) == U32.or(U32.shr(g), U32.shr(g1)) : U32}:
   match g g1:
@@ -238,7 +233,6 @@ def Hd.mask.shr_or(a, b, n):
     case 1n+np:
       (%Equal.sym(U32, U32.shrn(U32.or(a, b), np), U32.or(U32.shrn(a, np), U32.shrn(b, np)), Hd.mask.shr_or(a, b, np)) : {U32.shr(_) == U32.or(U32.shr(U32.shrn(a, np)), U32.shr(U32.shrn(b, np))) : U32}; mask.shr_or.i2(U32.shrn(a, np), U32.shrn(b, np)))
 
-# gen2 --ind: a helper lemma (proven)
 def mask.shr_and.i4(+p: Nat, +gwt: Word(p), +g1wt: Word(p)) ->
   {Word.shr.pad(p, Word.and(p, gwt, g1wt)) == Word.and(1n+p, Word.shr.pad(p, gwt), Word.shr.pad(p, g1wt)) : Word(1n+p)}:
   match p:
@@ -253,7 +247,6 @@ def mask.shr_and.i4(+p: Nat, +gwt: Word(p), +g1wt: Word(p)) ->
                 {WCon{Bool.and(head, head1), _} == WCon{Bool.and(head, head1), Word.and(1n+pp, Word.shr.pad(pp, tail), Word.shr.pad(pp, tail1))} : Word(2n+pp)}
               {==}
 
-# gen2 --ind: a helper lemma (proven)
 def mask.shr_and.i3(+n: Nat, +gw: Word(n), +g1w: Word(n)) ->
   {Word.shr(n, Word.and(n, gw, g1w)) == Word.and(n, Word.shr(n, gw), Word.shr(n, g1w)) : Word(n)}:
   match n:
@@ -272,7 +265,6 @@ def mask.shr_and.i3(+n: Nat, +gw: Word(n), +g1w: Word(n)) ->
         case WCon{True{}, gwt} WCon{True{}, g1wt}:
           mask.shr_and.i4(p, gwt, g1wt)
 
-# gen2 --ind: a helper lemma (proven)
 def mask.shr_and.i2(+g: U32, +g1: U32) ->
   {U32.shr(U32.and(g, g1)) == U32.and(U32.shr(g), U32.shr(g1)) : U32}:
   match g g1:
@@ -403,7 +395,6 @@ def Hd.mask.shr_shl(a, n):
         U32.shrn(U32.shr(U32.shl(ap)), p),
         U32.and(a, U32.shr(U32.shrn(4294967295, p))), e0, t16)
 
-# gen2 --ind: a helper lemma (proven)
 def mask.or_zero.i1(+n: Nat, +aw: Word(n)) ->
   {Word.or(n, aw, Word.zero(n)) == aw : Word(n)}:
   match n:
@@ -423,7 +414,6 @@ def Hd.mask.or_zero(a):
     case U32{aw}:
       Equal.cong(Word(32n), U32, w => U32{w}, Word.or(32n, aw, Word.zero(32n)), aw, mask.or_zero.i1(32n, aw))
 
-# gen2 --ind: a helper lemma (proven)
 def mask.zero_or.i1(+n: Nat, +aw: Word(n)) ->
   {Word.or(n, Word.zero(n), aw) == aw : Word(n)}:
   match n:
@@ -443,7 +433,6 @@ def Hd.mask.zero_or(a):
     case U32{aw}:
       Equal.cong(Word(32n), U32, w => U32{w}, Word.or(32n, Word.zero(32n), aw), aw, mask.zero_or.i1(32n, aw))
 
-# gen2 --ind: a helper lemma (proven)
 def mask.and_zero.i1(+n: Nat, +aw: Word(n)) ->
   {Word.and(n, aw, Word.zero(n)) == Word.zero(n) : Word(n)}:
   match n:
@@ -467,7 +456,6 @@ def Hd.mask.and_zero(a):
     case U32{aw}:
       Equal.cong(Word(32n), U32, w => U32{w}, Word.and(32n, aw, Word.zero(32n)), Word.zero(32n), mask.and_zero.i1(32n, aw))
 
-# gen2 --ind: a helper lemma (proven)
 def mask.zero_and.i1(+n: Nat, +aw: Word(n)) ->
   {Word.and(n, Word.zero(n), aw) == Word.zero(n) : Word(n)}:
   match n:

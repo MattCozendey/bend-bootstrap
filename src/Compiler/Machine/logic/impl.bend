@@ -1,8 +1,8 @@
 # compiler: layer B1, the proofs of logic/spec.bend
 # =================================================
 #
-# One def per law of logic/spec.bend. A def whose body is ?TODO is still
-# open. The route: exec.more by induction on the fuel, then on the statement
+# One def per law of logic/spec.bend.
+# The route: exec.more by induction on the fuel, then on the statement
 # (as definitions.bend's mono at 4ebef88); tot.of_wp and wp.of_tot by
 # induction on the statement, with exec.more to join the fuels of a
 # sequence's parts; tot.while by induction on the measure; the accessor laws
@@ -374,7 +374,6 @@ def Lg.cells.emit(st, v, p):
     case Cr.Cir.State{regs, cells, next, first, image, pages, limit, input, out, outn}:
       {==}
 
-# gen2 --ind: a helper lemma (proven)
 def cells.get_set.i12(+x: Cr.Cir.Cell, +g: Cmp, +g1: Cr.Cir.Cell) ->
   {Bool.pick(Cr.Cir.Cell, Cmp.is_eq(g), x, g1) == Bool.pick(Cr.Cir.Cell, Cmp.is_eq(Word.cmp.fin(True{}, True{}, g)), x, g1) : Cr.Cir.Cell}:
   match g:
@@ -385,7 +384,6 @@ def cells.get_set.i12(+x: Cr.Cir.Cell, +g: Cmp, +g1: Cr.Cir.Cell) ->
     case GT{}:
       {==}
 
-# gen2 --ind: a helper lemma (proven)
 def cells.get_set.i11(+p: Nat, +iwt: Word(p), +x: Cr.Cir.Cell, +jwt: Word(p), +g: Cr.Cir.Cell, +g1: Cmp, +hg: {g1 == Word.cmp(p, iwt, jwt) : Cmp}) ->
   {g == Bool.pick(Cr.Cir.Cell, Cmp.is_eq(Word.cmp.fin(False{}, True{}, g1)), x, g) : Cr.Cir.Cell}:
   match g1:
@@ -396,14 +394,12 @@ def cells.get_set.i11(+p: Nat, +iwt: Word(p), +x: Cr.Cir.Cell, +jwt: Word(p), +g
     case GT{}:
       {==}
 
-# gen2 --ind: a helper lemma (proven)
 def cells.get_set.i10(+x: Cr.Cir.Cell, +g: Cmp, +g1: Cr.Cir.Cell) ->
   {Bool.pick(Cr.Cir.Cell, Cmp.is_eq(g), x, g1) == Bool.pick(Cr.Cir.Cell, Cmp.is_eq(Word.cmp.fin(False{}, False{}, g)), x, g1) : Cr.Cir.Cell}:
   %K.cmp.fin_ff(g) :
     {Bool.pick(Cr.Cir.Cell, _, x, g1) == Bool.pick(Cr.Cir.Cell, Cmp.is_eq(Word.cmp.fin(False{}, False{}, g)), x, g1) : Cr.Cir.Cell}
   {==}
 
-# gen2 --ind: a helper lemma (proven)
 def cells.get_set.i5(+p: Nat, +x: Cr.Cir.Cell, +jwt: Word(p), +g: Cmp) ->
   {Bool.pick(Cr.Cir.Cell, Cmp.is_eq(g), x, Cr.Cir.Cells.get.at(p, jwt, Cr.Cir.Cells.none{})) == Bool.pick(Cr.Cir.Cell, Cmp.is_eq(Word.cmp.fin(True{}, True{}, g)), x, Cr.Cir.Cell{0, 0, 0, 0, 0}) : Cr.Cir.Cell}:
   match p:
@@ -430,7 +426,6 @@ def cells.get_set.i5(+p: Nat, +x: Cr.Cir.Cell, +jwt: Word(p), +g: Cmp) ->
         case WCon{True{}, jwtt} GT{}:
           {==}
 
-# gen2 --ind: a helper lemma (proven)
 def cells.get_set.i4(+p: Nat, +iwt: Word(p), +x: Cr.Cir.Cell, +jwt: Word(p), +g: Cmp, +hg: {g == Word.cmp(p, iwt, jwt) : Cmp}) ->
   {Cr.Cir.Cells.get.at(p, jwt, Cr.Cir.Cells.none{}) == Bool.pick(Cr.Cir.Cell, Cmp.is_eq(Word.cmp.fin(True{}, False{}, g)), x, Cr.Cir.Cell{0, 0, 0, 0, 0}) : Cr.Cir.Cell}:
   match p:
@@ -449,7 +444,6 @@ def cells.get_set.i4(+p: Nat, +iwt: Word(p), +x: Cr.Cir.Cell, +jwt: Word(p), +g:
         case WCon{True{}, iwtt} WCon{True{}, jwtt}:
           (%Equal.sym(Bool, Cmp.is_eq(Word.cmp.fin(True{}, False{}, g)), False{}, K.cmp.fin_tf(g)) : {Cr.Cir.Cell{0, 0, 0, 0, 0} == Bool.pick(Cr.Cir.Cell, _, x, Cr.Cir.Cell{0, 0, 0, 0, 0}) : Cr.Cir.Cell}; {==})
 
-# gen2 --ind: a helper lemma (proven)
 def cells.get_set.i3(+p: Nat, +iwt: Word(p), +x: Cr.Cir.Cell, +jwt: Word(p), +g: Cmp, +hg: {g == Word.cmp(p, iwt, jwt) : Cmp}) ->
   {Cr.Cir.Cells.get.at(p, jwt, Cr.Cir.Cells.none{}) == Bool.pick(Cr.Cir.Cell, Cmp.is_eq(Word.cmp.fin(False{}, True{}, g)), x, Cr.Cir.Cell{0, 0, 0, 0, 0}) : Cr.Cir.Cell}:
   match p:
@@ -488,7 +482,6 @@ def cells.get_set.i3(+p: Nat, +iwt: Word(p), +x: Cr.Cir.Cell, +jwt: Word(p), +g:
         case WCon{True{}, iwtt} WCon{True{}, jwtt} GT{}:
           {==}
 
-# gen2 --ind: a helper lemma (proven)
 def cells.get_set.i2(+p: Nat, +x: Cr.Cir.Cell, +jwt: Word(p), +g: Cmp) ->
   {Bool.pick(Cr.Cir.Cell, Cmp.is_eq(g), x, Cr.Cir.Cells.get.at(p, jwt, Cr.Cir.Cells.none{})) == Bool.pick(Cr.Cir.Cell, Cmp.is_eq(Word.cmp.fin(False{}, False{}, g)), x, Cr.Cir.Cell{0, 0, 0, 0, 0}) : Cr.Cir.Cell}:
   match p:
@@ -503,7 +496,6 @@ def cells.get_set.i2(+p: Nat, +x: Cr.Cir.Cell, +jwt: Word(p), +g: Cmp) ->
         case WCon{True{}, jwtt}:
           (%K.cmp.fin_ff(g) : {Bool.pick(Cr.Cir.Cell, _, x, Cr.Cir.Cell{0, 0, 0, 0, 0}) == Bool.pick(Cr.Cir.Cell, Cmp.is_eq(Word.cmp.fin(False{}, False{}, g)), x, Cr.Cir.Cell{0, 0, 0, 0, 0}) : Cr.Cir.Cell}; {==})
 
-# gen2 --ind: a helper lemma (proven)
 def cells.get_set.i1(+n: Nat, +m: Cr.Cir.Cells, +iw: Word(n), +x: Cr.Cir.Cell, +jw: Word(n)) ->
   {Cr.Cir.Cells.get.at(n, jw, Cr.Cir.Cells.set.at(n, iw, m, x)) == Bool.pick(Cr.Cir.Cell, Cmp.is_eq(Word.cmp(n, iw, jw)), x, Cr.Cir.Cells.get.at(n, jw, m)) : Cr.Cir.Cell}:
   match n:
@@ -1341,7 +1333,6 @@ def Lg.frame.regs(f, s, st, st2, r, e, w):
         U32.is_le(n1, n2), lg.frame.kept(f, s, s1, s2, e))
       lg.regs.kept_get(regs1, regs2, Lg.Cir.writes(s), 0n, r, hk, w)
 
-# gen2 --ind: a helper (a constructor test)
 def frame.fixed.is_next_1(z: Cr.Cir.Out) -> Type:
   match z:
     case Cr.Cir.Out.next{f0}:
@@ -1349,7 +1340,6 @@ def frame.fixed.is_next_1(z: Cr.Cir.Out) -> Type:
     case _:
       Empty
 
-# gen2 --ind: a helper (an inversion)
 def frame.fixed.inv69(+st2: Cr.Cir.State, +Sta0: List<&2, U32>, +Sta1: Cr.Cir.Cells, +Sta2: U32, +Sta3: U32, +Sta4: U32, +Sta6: U32, +Sta7: List<&2, Word(8n)>, +Sta8: List<&2, Word(8n)>, +Sta9: U32, +h2: {Cmp.is_eq(U32.cmp(Sta9, 0)) == True{} : Bool}, +h4: {Cmp.is_lt(U32.cmp(Sta2, 214748364)) == True{} : Bool}, +Som0: U32, +r: Maybe<&2, List<&2, U32>>, +h: {Cr.Cir.exec.set.of(r, Cr.Cir.State{Sta0, Cr.Cir.Cells.set(Sta1, Sta2, Cr.Cir.Cell{0, 0, 0, 0, 0}), U32.inc(Sta2), Sta3, Sta4, Som0, Sta6, Sta7, Sta8, Sta9}) == Cr.Cir.Out.next{st2} : Cr.Cir.Out}, -G: Type, k: @+x_0: List<&2, U32> -> @+h1: {r == Some{x_0} : Maybe<&2, List<&2, U32>>} -> @+h2: {Cr.Cir.exec.set.of(Some{x_0}, Cr.Cir.State{Sta0, Cr.Cir.Cells.set(Sta1, Sta2, Cr.Cir.Cell{0, 0, 0, 0, 0}), U32.inc(Sta2), Sta3, Sta4, Som0, Sta6, Sta7, Sta8, Sta9}) == Cr.Cir.Out.next{st2} : Cr.Cir.Out} -> G) -> G:
   match r:
     case None{}:
@@ -1357,7 +1347,6 @@ def frame.fixed.inv69(+st2: Cr.Cir.State, +Sta0: List<&2, U32>, +Sta1: Cr.Cir.Ce
     case Some{x_0}:
       k(x_0, {==}, h)
 
-# gen2 --ind: a helper (an inversion)
 def frame.fixed.inv61(+st2: Cr.Cir.State, +Som0: U32, +Sta0: List<&2, U32>, +Sta1: Cr.Cir.Cells, +Sta2: U32, +Sta3: U32, +Sta4: U32, +Sta5: U32, +Sta6: U32, +Sta7: List<&2, Word(8n)>, +Sta8: List<&2, Word(8n)>, +Sta9: U32, +h3: {Cr.Cir.exec.emit(Some{Som0}, Cr.Cir.State{Sta0, Sta1, Sta2, Sta3, Sta4, Sta5, Sta6, Sta7, Sta8, Sta9}) == Cr.Cir.Out.next{st2} : Cr.Cir.Out}, +h4: {Bool.and(Cmp.is_lt(U32.cmp(Sta2, 214748365)), Cmp.is_ge(U32.cmp(U32.add(U32.add(U32.shl(U32.shl(U32.shl(U32.shl(Sta2)))), U32.shl(U32.shl(Sta2))), Sta9), Sta9))) == True{} : Bool}, +h5: {Cr.Cir.exec.emit.if(True{}, U32.add(U32.add(U32.shl(U32.shl(U32.shl(U32.shl(Sta2)))), U32.shl(U32.shl(Sta2))), Sta9), Som0, Cr.Cir.State{Sta0, Sta1, Sta2, Sta3, Sta4, Sta5, Sta6, Sta7, Sta8, Sta9}) == Cr.Cir.Out.next{st2} : Cr.Cir.Out}, +r: Maybe<&2, U32>, +h: {Cr.Cir.exec.emit.of(r, Som0, Cr.Cir.State{Sta0, Sta1, Sta2, Sta3, Sta4, Sta5, Sta6, Sta7, Sta8, Sta9}) == Cr.Cir.Out.next{st2} : Cr.Cir.Out}, -G: Type, k: @+x_0: U32 -> @+h1: {r == Some{x_0} : Maybe<&2, U32>} -> @+h2: {Cr.Cir.exec.emit.of(Some{x_0}, Som0, Cr.Cir.State{Sta0, Sta1, Sta2, Sta3, Sta4, Sta5, Sta6, Sta7, Sta8, Sta9}) == Cr.Cir.Out.next{st2} : Cr.Cir.Out} -> G) -> G:
   match r:
     case None{}:
@@ -1365,7 +1354,6 @@ def frame.fixed.inv61(+st2: Cr.Cir.State, +Som0: U32, +Sta0: List<&2, U32>, +Sta
     case Some{x_0}:
       k(x_0, {==}, h)
 
-# gen2 --ind: a helper (an inversion)
 def frame.fixed.inv59(+s02: Nat, +st2: Cr.Cir.State, +Sta0: List<&2, U32>, +Sta1: Cr.Cir.Cells, +Sta2: U32, +Sta3: U32, +Sta4: U32, +Sta5: U32, +Sta6: U32, +Sta7: List<&2, Word(8n)>, +Sta8: List<&2, Word(8n)>, +Sta9: U32, +h1: {Cr.Cir.exec.alloc(s02, Cr.Cir.State{Sta0, Sta1, Sta2, Sta3, Sta4, Sta5, Sta6, Sta7, Sta8, Sta9}) == Cr.Cir.Out.next{st2} : Cr.Cir.Out}, +h2: {Cmp.is_eq(U32.cmp(Sta9, 0)) == True{} : Bool}, +h3: {Cr.Cir.exec.alloc.if(True{}, s02, Cr.Cir.State{Sta0, Sta1, Sta2, Sta3, Sta4, Sta5, Sta6, Sta7, Sta8, Sta9}) == Cr.Cir.Out.next{st2} : Cr.Cir.Out}, +h4: {Cmp.is_lt(U32.cmp(Sta2, 214748364)) == True{} : Bool}, +h5: {Cr.Cir.exec.bump.if(True{}, s02, Sta2, Sta5, Sta6, Cr.Cir.State{Sta0, Sta1, Sta2, Sta3, Sta4, Sta5, Sta6, Sta7, Sta8, Sta9}) == Cr.Cir.Out.next{st2} : Cr.Cir.Out}, +r: Maybe<&2, U32>, +h: {Cr.Cir.exec.bump.of(s02, Sta2, Cr.Cir.State{Sta0, Sta1, Sta2, Sta3, Sta4, Sta5, Sta6, Sta7, Sta8, Sta9}, r) == Cr.Cir.Out.next{st2} : Cr.Cir.Out}, -G: Type, k: @+x_0: U32 -> @+h1: {r == Some{x_0} : Maybe<&2, U32>} -> @+h2: {Cr.Cir.exec.bump.of(s02, Sta2, Cr.Cir.State{Sta0, Sta1, Sta2, Sta3, Sta4, Sta5, Sta6, Sta7, Sta8, Sta9}, Some{x_0}) == Cr.Cir.Out.next{st2} : Cr.Cir.Out} -> G) -> G:
   match r:
     case None{}:
@@ -1373,7 +1361,6 @@ def frame.fixed.inv59(+s02: Nat, +st2: Cr.Cir.State, +Sta0: List<&2, U32>, +Sta1
     case Some{x_0}:
       k(x_0, {==}, h)
 
-# gen2 --ind: a helper (an inversion)
 def frame.fixed.inv57(+s01: Nat, +st2: Cr.Cir.State, +Som0: U32, +Som01: U32, +Sta0: List<&2, U32>, +Sta1: Cr.Cir.Cells, +Sta2: U32, +Sta3: U32, +Sta4: U32, +Sta5: U32, +Sta6: U32, +Sta7: List<&2, Word(8n)>, +Sta8: List<&2, Word(8n)>, +Sta9: U32, +h5: {Cr.Cir.exec.store(s01, Some{Som0}, Some{Som01}, Cr.Cir.State{Sta0, Sta1, Sta2, Sta3, Sta4, Sta5, Sta6, Sta7, Sta8, Sta9}) == Cr.Cir.Out.next{st2} : Cr.Cir.Out}, +r: Bool, +h: {Cr.Cir.exec.store.if(r, s01, Som0, Som01, Cr.Cir.State{Sta0, Sta1, Sta2, Sta3, Sta4, Sta5, Sta6, Sta7, Sta8, Sta9}) == Cr.Cir.Out.next{st2} : Cr.Cir.Out}, -G: Type, k: @+h1: {r == True{} : Bool} -> @+h2: {Cr.Cir.exec.store.if(True{}, s01, Som0, Som01, Cr.Cir.State{Sta0, Sta1, Sta2, Sta3, Sta4, Sta5, Sta6, Sta7, Sta8, Sta9}) == Cr.Cir.Out.next{st2} : Cr.Cir.Out} -> G) -> G:
   match r:
     case False{}:
@@ -1381,7 +1368,6 @@ def frame.fixed.inv57(+s01: Nat, +st2: Cr.Cir.State, +Som0: U32, +Som01: U32, +S
     case True{}:
       k({==}, h)
 
-# gen2 --ind: a helper (an inversion)
 def frame.fixed.inv55(+fp: Nat, +s06: Cr.Cir.Expr, +s14: Cr.Cir.Stmt, +st2: Cr.Cir.State, +r: Cr.Cir.Out, +h: {Cr.Cir.exec.then(r, t => Cr.Cir.exec(fp, Cr.Cir.Stmt.while{s06, s14}, t)) == Cr.Cir.Out.next{st2} : Cr.Cir.Out}, -G: Type, k: @+x_0: Cr.Cir.State -> @+h1: {r == Cr.Cir.Out.next{x_0} : Cr.Cir.Out} -> @+h2: {Cr.Cir.exec.then(Cr.Cir.Out.next{x_0}, t => Cr.Cir.exec(fp, Cr.Cir.Stmt.while{s06, s14}, t)) == Cr.Cir.Out.next{st2} : Cr.Cir.Out} -> G) -> G:
   match r:
     case Cr.Cir.Out.next{x_0}:
@@ -1395,7 +1381,6 @@ def frame.fixed.inv55(+fp: Nat, +s06: Cr.Cir.Expr, +s14: Cr.Cir.Stmt, +st2: Cr.C
     case Cr.Cir.Out.not_done{}:
       Empty.absurd(G, (%Equal.sym(Cr.Cir.Out, Cr.Cir.exec.then(Cr.Cir.Out.not_done{}, t => Cr.Cir.exec(fp, Cr.Cir.Stmt.while{s06, s14}, t)), Cr.Cir.Out.next{st2}, h) : frame.fixed.is_next_1(_); Unit{}))
 
-# gen2 --ind: a helper (an inversion)
 def frame.fixed.inv47(+st2: Cr.Cir.State, +Som0: U32, +Sta0: List<&2, U32>, +Sta1: Cr.Cir.Cells, +Sta2: U32, +Sta3: U32, +Sta4: U32, +Sta5: U32, +Sta6: U32, +Sta7: List<&2, Word(8n)>, +Sta8: List<&2, Word(8n)>, +Sta9: U32, +h3: {Cr.Cir.exec.emit(Some{Som0}, Cr.Cir.State{Sta0, Sta1, Sta2, Sta3, Sta4, Sta5, Sta6, Sta7, Sta8, Sta9}) == Cr.Cir.Out.next{st2} : Cr.Cir.Out}, +r: Bool, +h: {Cr.Cir.exec.emit.if(r, U32.add(U32.add(U32.shl(U32.shl(U32.shl(U32.shl(Sta2)))), U32.shl(U32.shl(Sta2))), Sta9), Som0, Cr.Cir.State{Sta0, Sta1, Sta2, Sta3, Sta4, Sta5, Sta6, Sta7, Sta8, Sta9}) == Cr.Cir.Out.next{st2} : Cr.Cir.Out}, -G: Type, k: @+h1: {r == True{} : Bool} -> @+h2: {Cr.Cir.exec.emit.if(True{}, U32.add(U32.add(U32.shl(U32.shl(U32.shl(U32.shl(Sta2)))), U32.shl(U32.shl(Sta2))), Sta9), Som0, Cr.Cir.State{Sta0, Sta1, Sta2, Sta3, Sta4, Sta5, Sta6, Sta7, Sta8, Sta9}) == Cr.Cir.Out.next{st2} : Cr.Cir.Out} -> G) -> G:
   match r:
     case False{}:
@@ -1403,7 +1388,6 @@ def frame.fixed.inv47(+st2: Cr.Cir.State, +Som0: U32, +Sta0: List<&2, U32>, +Sta
     case True{}:
       k({==}, h)
 
-# gen2 --ind: a helper (an inversion)
 def frame.fixed.inv45(+s02: Nat, +st2: Cr.Cir.State, +Sta0: List<&2, U32>, +Sta1: Cr.Cir.Cells, +Sta2: U32, +Sta3: U32, +Sta4: U32, +Sta5: U32, +Sta6: U32, +Sta7: List<&2, Word(8n)>, +Sta8: List<&2, Word(8n)>, +Sta9: U32, +h1: {Cr.Cir.exec.alloc(s02, Cr.Cir.State{Sta0, Sta1, Sta2, Sta3, Sta4, Sta5, Sta6, Sta7, Sta8, Sta9}) == Cr.Cir.Out.next{st2} : Cr.Cir.Out}, +h2: {Cmp.is_eq(U32.cmp(Sta9, 0)) == True{} : Bool}, +h3: {Cr.Cir.exec.alloc.if(True{}, s02, Cr.Cir.State{Sta0, Sta1, Sta2, Sta3, Sta4, Sta5, Sta6, Sta7, Sta8, Sta9}) == Cr.Cir.Out.next{st2} : Cr.Cir.Out}, +r: Bool, +h: {Cr.Cir.exec.bump.if(r, s02, Sta2, Sta5, Sta6, Cr.Cir.State{Sta0, Sta1, Sta2, Sta3, Sta4, Sta5, Sta6, Sta7, Sta8, Sta9}) == Cr.Cir.Out.next{st2} : Cr.Cir.Out}, -G: Type, k: @+h1: {r == True{} : Bool} -> @+h2: {Cr.Cir.exec.bump.if(True{}, s02, Sta2, Sta5, Sta6, Cr.Cir.State{Sta0, Sta1, Sta2, Sta3, Sta4, Sta5, Sta6, Sta7, Sta8, Sta9}) == Cr.Cir.Out.next{st2} : Cr.Cir.Out} -> G) -> G:
   match r:
     case False{}:
@@ -1411,13 +1395,11 @@ def frame.fixed.inv45(+s02: Nat, +st2: Cr.Cir.State, +Sta0: List<&2, U32>, +Sta1
     case True{}:
       k({==}, h)
 
-# gen2 --ind: a helper (an inversion)
 def frame.fixed.inv43(+s01: Nat, +st2: Cr.Cir.State, +Som0: U32, +Som01: U32, +r: Cr.Cir.State, +h: {Cr.Cir.exec.store(s01, Some{Som0}, Some{Som01}, r) == Cr.Cir.Out.next{st2} : Cr.Cir.Out}, -G: Type, k: @+x_0: List<&2, U32> -> @+x_1: Cr.Cir.Cells -> @+x_2: U32 -> @+x_3: U32 -> @+x_4: U32 -> @+x_5: U32 -> @+x_6: U32 -> @+x_7: List<&2, Word(8n)> -> @+x_8: List<&2, Word(8n)> -> @+x_9: U32 -> @+h1: {r == Cr.Cir.State{x_0, x_1, x_2, x_3, x_4, x_5, x_6, x_7, x_8, x_9} : Cr.Cir.State} -> @+h2: {Cr.Cir.exec.store(s01, Some{Som0}, Some{Som01}, Cr.Cir.State{x_0, x_1, x_2, x_3, x_4, x_5, x_6, x_7, x_8, x_9}) == Cr.Cir.Out.next{st2} : Cr.Cir.Out} -> G) -> G:
   match r:
     case Cr.Cir.State{x_0, x_1, x_2, x_3, x_4, x_5, x_6, x_7, x_8, x_9}:
       k(x_0, x_1, x_2, x_3, x_4, x_5, x_6, x_7, x_8, x_9, {==}, h)
 
-# gen2 --ind: a helper (an inversion)
 def frame.fixed.inv42(+st2: Cr.Cir.State, +Sta0: List<&2, U32>, +Sta1: Cr.Cir.Cells, +Sta2: U32, +Sta3: U32, +Sta4: U32, +Sta5: U32, +Sta6: U32, +Sta7: List<&2, Word(8n)>, +Sta8: List<&2, Word(8n)>, +Sta9: U32, +r: Maybe<&2, List<&2, U32>>, +h: {Cr.Cir.exec.set.of(r, Cr.Cir.State{Sta0, Sta1, Sta2, Sta3, Sta4, Sta5, Sta6, Sta7, Sta8, Sta9}) == Cr.Cir.Out.next{st2} : Cr.Cir.Out}, -G: Type, k: @+x_0: List<&2, U32> -> @+h1: {r == Some{x_0} : Maybe<&2, List<&2, U32>>} -> @+h2: {Cr.Cir.exec.set.of(Some{x_0}, Cr.Cir.State{Sta0, Sta1, Sta2, Sta3, Sta4, Sta5, Sta6, Sta7, Sta8, Sta9}) == Cr.Cir.Out.next{st2} : Cr.Cir.Out} -> G) -> G:
   match r:
     case None{}:
@@ -1425,7 +1407,6 @@ def frame.fixed.inv42(+st2: Cr.Cir.State, +Sta0: List<&2, U32>, +Sta1: Cr.Cir.Ce
     case Some{x_0}:
       k(x_0, {==}, h)
 
-# gen2 --ind: a helper (a case split)
 def frame.fixed.case3(+fp: Nat, +s06: Cr.Cir.Expr, +s14: Cr.Cir.Stmt, +st: Cr.Cir.State, +st2: Cr.Cir.State, +e: {Cr.Cir.exec(1n+fp, Cr.Cir.Stmt.while{s06, s14}, st) == Cr.Cir.Out.next{st2} : Cr.Cir.Out}, +r: Bool, +h: {Cr.Cir.exec.if.of(r, u => Cr.Cir.exec.then(Cr.Cir.exec(fp, s14, st), t => Cr.Cir.exec(fp, Cr.Cir.Stmt.while{s06, s14}, t)), u => Cr.Cir.Out.next{st}) == Cr.Cir.Out.next{st2} : Cr.Cir.Out}, -G: Type, k0: @+h1: {r == False{} : Bool} -> @+h2: {Cr.Cir.exec.if.of(False{}, u => Cr.Cir.exec.then(Cr.Cir.exec(fp, s14, st), t => Cr.Cir.exec(fp, Cr.Cir.Stmt.while{s06, s14}, t)), u => Cr.Cir.Out.next{st}) == Cr.Cir.Out.next{st2} : Cr.Cir.Out} -> G, k1: @+h1: {r == True{} : Bool} -> @+h2: {Cr.Cir.exec.if.of(True{}, u => Cr.Cir.exec.then(Cr.Cir.exec(fp, s14, st), t => Cr.Cir.exec(fp, Cr.Cir.Stmt.while{s06, s14}, t)), u => Cr.Cir.Out.next{st}) == Cr.Cir.Out.next{st2} : Cr.Cir.Out} -> G) -> G:
   match r:
     case False{}:
@@ -1433,7 +1414,6 @@ def frame.fixed.case3(+fp: Nat, +s06: Cr.Cir.Expr, +s14: Cr.Cir.Stmt, +st: Cr.Ci
     case True{}:
       k1({==}, h)
 
-# gen2 --ind: a helper (a case split)
 def frame.fixed.case2(+fp: Nat, +s13: Cr.Cir.Stmt, +s21: Cr.Cir.Stmt, +st: Cr.Cir.State, +st2: Cr.Cir.State, +r: Bool, +h: {Cr.Cir.exec.if.of(r, u => Cr.Cir.exec(1n+fp, s13, st), u => Cr.Cir.exec(1n+fp, s21, st)) == Cr.Cir.Out.next{st2} : Cr.Cir.Out}, -G: Type, k0: @+h1: {r == False{} : Bool} -> @+h2: {Cr.Cir.exec.if.of(False{}, u => Cr.Cir.exec(1n+fp, s13, st), u => Cr.Cir.exec(1n+fp, s21, st)) == Cr.Cir.Out.next{st2} : Cr.Cir.Out} -> G, k1: @+h1: {r == True{} : Bool} -> @+h2: {Cr.Cir.exec.if.of(True{}, u => Cr.Cir.exec(1n+fp, s13, st), u => Cr.Cir.exec(1n+fp, s21, st)) == Cr.Cir.Out.next{st2} : Cr.Cir.Out} -> G) -> G:
   match r:
     case False{}:
@@ -1441,7 +1421,6 @@ def frame.fixed.case2(+fp: Nat, +s13: Cr.Cir.Stmt, +s21: Cr.Cir.Stmt, +st: Cr.Ci
     case True{}:
       k1({==}, h)
 
-# gen2 --ind: a helper (a case split)
 def frame.fixed.case1(+s13: Cr.Cir.Stmt, +s21: Cr.Cir.Stmt, +st: Cr.Cir.State, +st2: Cr.Cir.State, +r: Bool, +h: {Cr.Cir.exec.if.of(r, u => Cr.Cir.exec(0n, s13, st), u => Cr.Cir.exec(0n, s21, st)) == Cr.Cir.Out.next{st2} : Cr.Cir.Out}, -G: Type, k0: @+h1: {r == False{} : Bool} -> @+h2: {Cr.Cir.exec.if.of(False{}, u => Cr.Cir.exec(0n, s13, st), u => Cr.Cir.exec(0n, s21, st)) == Cr.Cir.Out.next{st2} : Cr.Cir.Out} -> G, k1: @+h1: {r == True{} : Bool} -> @+h2: {Cr.Cir.exec.if.of(True{}, u => Cr.Cir.exec(0n, s13, st), u => Cr.Cir.exec(0n, s21, st)) == Cr.Cir.Out.next{st2} : Cr.Cir.Out} -> G) -> G:
   match r:
     case False{}:
@@ -1449,13 +1428,11 @@ def frame.fixed.case1(+s13: Cr.Cir.Stmt, +s21: Cr.Cir.Stmt, +st: Cr.Cir.State, +
     case True{}:
       k1({==}, h)
 
-# gen2 --ind: a helper (an inversion)
 def frame.fixed.inv28(+st2: Cr.Cir.State, +Som0: U32, +r: Cr.Cir.State, +h: {Cr.Cir.exec.emit(Some{Som0}, r) == Cr.Cir.Out.next{st2} : Cr.Cir.Out}, -G: Type, k: @+x_0: List<&2, U32> -> @+x_1: Cr.Cir.Cells -> @+x_2: U32 -> @+x_3: U32 -> @+x_4: U32 -> @+x_5: U32 -> @+x_6: U32 -> @+x_7: List<&2, Word(8n)> -> @+x_8: List<&2, Word(8n)> -> @+x_9: U32 -> @+h1: {r == Cr.Cir.State{x_0, x_1, x_2, x_3, x_4, x_5, x_6, x_7, x_8, x_9} : Cr.Cir.State} -> @+h2: {Cr.Cir.exec.emit(Some{Som0}, Cr.Cir.State{x_0, x_1, x_2, x_3, x_4, x_5, x_6, x_7, x_8, x_9}) == Cr.Cir.Out.next{st2} : Cr.Cir.Out} -> G) -> G:
   match r:
     case Cr.Cir.State{x_0, x_1, x_2, x_3, x_4, x_5, x_6, x_7, x_8, x_9}:
       k(x_0, x_1, x_2, x_3, x_4, x_5, x_6, x_7, x_8, x_9, {==}, h)
 
-# gen2 --ind: a helper (an inversion)
 def frame.fixed.inv27(+s02: Nat, +st2: Cr.Cir.State, +Sta0: List<&2, U32>, +Sta1: Cr.Cir.Cells, +Sta2: U32, +Sta3: U32, +Sta4: U32, +Sta5: U32, +Sta6: U32, +Sta7: List<&2, Word(8n)>, +Sta8: List<&2, Word(8n)>, +Sta9: U32, +h1: {Cr.Cir.exec.alloc(s02, Cr.Cir.State{Sta0, Sta1, Sta2, Sta3, Sta4, Sta5, Sta6, Sta7, Sta8, Sta9}) == Cr.Cir.Out.next{st2} : Cr.Cir.Out}, +r: Bool, +h: {Cr.Cir.exec.alloc.if(r, s02, Cr.Cir.State{Sta0, Sta1, Sta2, Sta3, Sta4, Sta5, Sta6, Sta7, Sta8, Sta9}) == Cr.Cir.Out.next{st2} : Cr.Cir.Out}, -G: Type, k: @+h1: {r == True{} : Bool} -> @+h2: {Cr.Cir.exec.alloc.if(True{}, s02, Cr.Cir.State{Sta0, Sta1, Sta2, Sta3, Sta4, Sta5, Sta6, Sta7, Sta8, Sta9}) == Cr.Cir.Out.next{st2} : Cr.Cir.Out} -> G) -> G:
   match r:
     case False{}:
@@ -1463,7 +1440,6 @@ def frame.fixed.inv27(+s02: Nat, +st2: Cr.Cir.State, +Sta0: List<&2, U32>, +Sta1
     case True{}:
       k({==}, h)
 
-# gen2 --ind: a helper (an inversion)
 def frame.fixed.inv25(+s01: Nat, +st: Cr.Cir.State, +st2: Cr.Cir.State, +Som0: U32, +r: Maybe<&2, U32>, +h: {Cr.Cir.exec.store(s01, Some{Som0}, r, st) == Cr.Cir.Out.next{st2} : Cr.Cir.Out}, -G: Type, k: @+x_0: U32 -> @+h1: {r == Some{x_0} : Maybe<&2, U32>} -> @+h2: {Cr.Cir.exec.store(s01, Some{Som0}, Some{x_0}, st) == Cr.Cir.Out.next{st2} : Cr.Cir.Out} -> G) -> G:
   match r:
     case None{}:
@@ -1471,13 +1447,11 @@ def frame.fixed.inv25(+s01: Nat, +st: Cr.Cir.State, +st2: Cr.Cir.State, +Som0: U
     case Some{x_0}:
       k(x_0, {==}, h)
 
-# gen2 --ind: a helper (an inversion)
 def frame.fixed.inv23(+s0: Nat, +st2: Cr.Cir.State, +Som0: U32, +r: Cr.Cir.State, +h: {Cr.Cir.exec.set(s0, Some{Som0}, r) == Cr.Cir.Out.next{st2} : Cr.Cir.Out}, -G: Type, k: @+x_0: List<&2, U32> -> @+x_1: Cr.Cir.Cells -> @+x_2: U32 -> @+x_3: U32 -> @+x_4: U32 -> @+x_5: U32 -> @+x_6: U32 -> @+x_7: List<&2, Word(8n)> -> @+x_8: List<&2, Word(8n)> -> @+x_9: U32 -> @+h1: {r == Cr.Cir.State{x_0, x_1, x_2, x_3, x_4, x_5, x_6, x_7, x_8, x_9} : Cr.Cir.State} -> @+h2: {Cr.Cir.exec.set(s0, Some{Som0}, Cr.Cir.State{x_0, x_1, x_2, x_3, x_4, x_5, x_6, x_7, x_8, x_9}) == Cr.Cir.Out.next{st2} : Cr.Cir.Out} -> G) -> G:
   match r:
     case Cr.Cir.State{x_0, x_1, x_2, x_3, x_4, x_5, x_6, x_7, x_8, x_9}:
       k(x_0, x_1, x_2, x_3, x_4, x_5, x_6, x_7, x_8, x_9, {==}, h)
 
-# gen2 --ind: a helper (an inversion)
 def frame.fixed.inv22(+fp: Nat, +s06: Cr.Cir.Expr, +s14: Cr.Cir.Stmt, +st: Cr.Cir.State, +st2: Cr.Cir.State, +e: {Cr.Cir.exec(1n+fp, Cr.Cir.Stmt.while{s06, s14}, st) == Cr.Cir.Out.next{st2} : Cr.Cir.Out}, +r: Maybe<&2, U32>, +h: {Cr.Cir.exec.if(r, u => Cr.Cir.exec.then(Cr.Cir.exec(fp, s14, st), t => Cr.Cir.exec(fp, Cr.Cir.Stmt.while{s06, s14}, t)), u => Cr.Cir.Out.next{st}) == Cr.Cir.Out.next{st2} : Cr.Cir.Out}, -G: Type, k: @+x_0: U32 -> @+h1: {r == Some{x_0} : Maybe<&2, U32>} -> @+h2: {Cr.Cir.exec.if(Some{x_0}, u => Cr.Cir.exec.then(Cr.Cir.exec(fp, s14, st), t => Cr.Cir.exec(fp, Cr.Cir.Stmt.while{s06, s14}, t)), u => Cr.Cir.Out.next{st}) == Cr.Cir.Out.next{st2} : Cr.Cir.Out} -> G) -> G:
   match r:
     case None{}:
@@ -1485,7 +1459,6 @@ def frame.fixed.inv22(+fp: Nat, +s06: Cr.Cir.Expr, +s14: Cr.Cir.Stmt, +st: Cr.Ci
     case Some{x_0}:
       k(x_0, {==}, h)
 
-# gen2 --ind: a helper (an inversion)
 def frame.fixed.inv20(+fp: Nat, +s13: Cr.Cir.Stmt, +s21: Cr.Cir.Stmt, +st: Cr.Cir.State, +st2: Cr.Cir.State, +r: Maybe<&2, U32>, +h: {Cr.Cir.exec.if(r, u => Cr.Cir.exec(1n+fp, s13, st), u => Cr.Cir.exec(1n+fp, s21, st)) == Cr.Cir.Out.next{st2} : Cr.Cir.Out}, -G: Type, k: @+x_0: U32 -> @+h1: {r == Some{x_0} : Maybe<&2, U32>} -> @+h2: {Cr.Cir.exec.if(Some{x_0}, u => Cr.Cir.exec(1n+fp, s13, st), u => Cr.Cir.exec(1n+fp, s21, st)) == Cr.Cir.Out.next{st2} : Cr.Cir.Out} -> G) -> G:
   match r:
     case None{}:
@@ -1493,7 +1466,6 @@ def frame.fixed.inv20(+fp: Nat, +s13: Cr.Cir.Stmt, +s21: Cr.Cir.Stmt, +st: Cr.Ci
     case Some{x_0}:
       k(x_0, {==}, h)
 
-# gen2 --ind: a helper (an inversion)
 def frame.fixed.inv18(+fp: Nat, +s12: Cr.Cir.Stmt, +st2: Cr.Cir.State, +r: Cr.Cir.Out, +h: {Cr.Cir.exec.then(r, t => Cr.Cir.exec(1n+fp, s12, t)) == Cr.Cir.Out.next{st2} : Cr.Cir.Out}, -G: Type, k: @+x_0: Cr.Cir.State -> @+h1: {r == Cr.Cir.Out.next{x_0} : Cr.Cir.Out} -> @+h2: {Cr.Cir.exec.then(Cr.Cir.Out.next{x_0}, t => Cr.Cir.exec(1n+fp, s12, t)) == Cr.Cir.Out.next{st2} : Cr.Cir.Out} -> G) -> G:
   match r:
     case Cr.Cir.Out.next{x_0}:
@@ -1507,7 +1479,6 @@ def frame.fixed.inv18(+fp: Nat, +s12: Cr.Cir.Stmt, +st2: Cr.Cir.State, +r: Cr.Ci
     case Cr.Cir.Out.not_done{}:
       Empty.absurd(G, (%Equal.sym(Cr.Cir.Out, Cr.Cir.exec.then(Cr.Cir.Out.not_done{}, t => Cr.Cir.exec(1n+fp, s12, t)), Cr.Cir.Out.next{st2}, h) : frame.fixed.is_next_1(_); Unit{}))
 
-# gen2 --ind: a helper (an inversion)
 def frame.fixed.inv10(+s13: Cr.Cir.Stmt, +s21: Cr.Cir.Stmt, +st: Cr.Cir.State, +st2: Cr.Cir.State, +r: Maybe<&2, U32>, +h: {Cr.Cir.exec.if(r, u => Cr.Cir.exec(0n, s13, st), u => Cr.Cir.exec(0n, s21, st)) == Cr.Cir.Out.next{st2} : Cr.Cir.Out}, -G: Type, k: @+x_0: U32 -> @+h1: {r == Some{x_0} : Maybe<&2, U32>} -> @+h2: {Cr.Cir.exec.if(Some{x_0}, u => Cr.Cir.exec(0n, s13, st), u => Cr.Cir.exec(0n, s21, st)) == Cr.Cir.Out.next{st2} : Cr.Cir.Out} -> G) -> G:
   match r:
     case None{}:
@@ -1515,7 +1486,6 @@ def frame.fixed.inv10(+s13: Cr.Cir.Stmt, +s21: Cr.Cir.Stmt, +st: Cr.Cir.State, +
     case Some{x_0}:
       k(x_0, {==}, h)
 
-# gen2 --ind: a helper (an inversion)
 def frame.fixed.inv8(+s12: Cr.Cir.Stmt, +st2: Cr.Cir.State, +r: Cr.Cir.Out, +h: {Cr.Cir.exec.then(r, t => Cr.Cir.exec(0n, s12, t)) == Cr.Cir.Out.next{st2} : Cr.Cir.Out}, -G: Type, k: @+x_0: Cr.Cir.State -> @+h1: {r == Cr.Cir.Out.next{x_0} : Cr.Cir.Out} -> @+h2: {Cr.Cir.exec.then(Cr.Cir.Out.next{x_0}, t => Cr.Cir.exec(0n, s12, t)) == Cr.Cir.Out.next{st2} : Cr.Cir.Out} -> G) -> G:
   match r:
     case Cr.Cir.Out.next{x_0}:
@@ -1529,7 +1499,6 @@ def frame.fixed.inv8(+s12: Cr.Cir.Stmt, +st2: Cr.Cir.State, +r: Cr.Cir.Out, +h: 
     case Cr.Cir.Out.not_done{}:
       Empty.absurd(G, (%Equal.sym(Cr.Cir.Out, Cr.Cir.exec.then(Cr.Cir.Out.not_done{}, t => Cr.Cir.exec(0n, s12, t)), Cr.Cir.Out.next{st2}, h) : frame.fixed.is_next_1(_); Unit{}))
 
-# gen2 --ind: a helper (an inversion)
 def frame.fixed.inv7(+st: Cr.Cir.State, +st2: Cr.Cir.State, +r: Maybe<&2, U32>, +h: {Cr.Cir.exec.emit(r, st) == Cr.Cir.Out.next{st2} : Cr.Cir.Out}, -G: Type, k: @+x_0: U32 -> @+h1: {r == Some{x_0} : Maybe<&2, U32>} -> @+h2: {Cr.Cir.exec.emit(Some{x_0}, st) == Cr.Cir.Out.next{st2} : Cr.Cir.Out} -> G) -> G:
   match r:
     case None{}:
@@ -1537,13 +1506,11 @@ def frame.fixed.inv7(+st: Cr.Cir.State, +st2: Cr.Cir.State, +r: Maybe<&2, U32>, 
     case Some{x_0}:
       k(x_0, {==}, h)
 
-# gen2 --ind: a helper (an inversion)
 def frame.fixed.inv5(+s02: Nat, +st2: Cr.Cir.State, +r: Cr.Cir.State, +h: {Cr.Cir.exec.alloc(s02, r) == Cr.Cir.Out.next{st2} : Cr.Cir.Out}, -G: Type, k: @+x_0: List<&2, U32> -> @+x_1: Cr.Cir.Cells -> @+x_2: U32 -> @+x_3: U32 -> @+x_4: U32 -> @+x_5: U32 -> @+x_6: U32 -> @+x_7: List<&2, Word(8n)> -> @+x_8: List<&2, Word(8n)> -> @+x_9: U32 -> @+h1: {r == Cr.Cir.State{x_0, x_1, x_2, x_3, x_4, x_5, x_6, x_7, x_8, x_9} : Cr.Cir.State} -> @+h2: {Cr.Cir.exec.alloc(s02, Cr.Cir.State{x_0, x_1, x_2, x_3, x_4, x_5, x_6, x_7, x_8, x_9}) == Cr.Cir.Out.next{st2} : Cr.Cir.Out} -> G) -> G:
   match r:
     case Cr.Cir.State{x_0, x_1, x_2, x_3, x_4, x_5, x_6, x_7, x_8, x_9}:
       k(x_0, x_1, x_2, x_3, x_4, x_5, x_6, x_7, x_8, x_9, {==}, h)
 
-# gen2 --ind: a helper (an inversion)
 def frame.fixed.inv4(+s01: Nat, +s2: Cr.Cir.Expr, +st: Cr.Cir.State, +st2: Cr.Cir.State, +r: Maybe<&2, U32>, +h: {Cr.Cir.exec.store(s01, r, Cr.Cir.eval(s2, st), st) == Cr.Cir.Out.next{st2} : Cr.Cir.Out}, -G: Type, k: @+x_0: U32 -> @+h1: {r == Some{x_0} : Maybe<&2, U32>} -> @+h2: {Cr.Cir.exec.store(s01, Some{x_0}, Cr.Cir.eval(s2, st), st) == Cr.Cir.Out.next{st2} : Cr.Cir.Out} -> G) -> G:
   match r:
     case None{}:
@@ -1551,7 +1518,6 @@ def frame.fixed.inv4(+s01: Nat, +s2: Cr.Cir.Expr, +st: Cr.Cir.State, +st2: Cr.Ci
     case Some{x_0}:
       k(x_0, {==}, h)
 
-# gen2 --ind: a helper (an inversion)
 def frame.fixed.inv2(+s0: Nat, +st: Cr.Cir.State, +st2: Cr.Cir.State, +r: Maybe<&2, U32>, +h: {Cr.Cir.exec.set(s0, r, st) == Cr.Cir.Out.next{st2} : Cr.Cir.Out}, -G: Type, k: @+x_0: U32 -> @+h1: {r == Some{x_0} : Maybe<&2, U32>} -> @+h2: {Cr.Cir.exec.set(s0, Some{x_0}, st) == Cr.Cir.Out.next{st2} : Cr.Cir.Out} -> G) -> G:
   match r:
     case None{}:
@@ -1559,7 +1525,6 @@ def frame.fixed.inv2(+s0: Nat, +st: Cr.Cir.State, +st2: Cr.Cir.State, +r: Maybe<
     case Some{x_0}:
       k(x_0, {==}, h)
 
-# gen2 --ind: a helper (a projection)
 def frame.fixed.next_0_1(z: Cr.Cir.Out, d: Cr.Cir.State) -> Cr.Cir.State:
   match z:
     case Cr.Cir.Out.next{f0}:
