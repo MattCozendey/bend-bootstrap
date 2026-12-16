@@ -40,8 +40,8 @@ structure Trusted (B : Book) : Prop where
   declares : ∀ l ∈ laws, Declares B l
 
 -- the names of the defs that Trusted asks of bk and that bk lacks, or holds
--- otherwise: none, when bk holds what Trusted asks. The scripts run it; it
--- proves nothing, as the theorems take Trusted B as a premise
+-- otherwise: none, when bk holds what Trusted asks (Trusted.of_missing). The
+-- scripts run it
 def Trusted.missing (bk : Book) : List String :=
   let same (a b : Def) : Bool := a.k == b.k && a.T == b.T && a.v == b.v && a.o == b.o
   let bad := (trustedDefs ++ existsVersion).filter fun d => match bk.get d.k with
@@ -51,6 +51,30 @@ def Trusted.missing (bk : Book) : List String :=
     | some d => d.T != Rename.term impl T
     | none => true
   bad.map (·.k) ++ badLaws.map (·.1)
+
+theorem Trusted.of_missing (h : Trusted.missing B = []) : Trusted B := by
+  simp only [Trusted.missing, List.append_eq_nil_iff, List.map_eq_nil_iff, List.filter_eq_nil_iff] at h
+  obtain ⟨hd, hl⟩ := h
+  have get (d : Def) (m : d ∈ trustedDefs ++ existsVersion) : Book.get B d.k = some d := by
+    have := hd d m
+    revert this
+    cases hg : Book.get B d.k with
+    | none => simp
+    | some d' =>
+      obtain ⟨k, T, v, o⟩ := d
+      obtain ⟨k', T', v', o'⟩ := d'
+      simp only [Bool.not_eq_false, Bool.and_eq_true, beq_iff_eq, Bool.not_eq_eq_eq_not, Bool.not_true,
+        Option.some.injEq]
+      intro ⟨⟨⟨hk, hT⟩, hv⟩, ho⟩
+      subst hk hT hv ho
+      rfl
+  refine ⟨fun d m => get d (List.mem_append_left _ m), fun d m => get d (List.mem_append_right _ m), ?_⟩
+  rintro ⟨k, T⟩ m
+  have := hl _ m
+  revert this
+  cases hg : Book.get B k with
+  | none => simp
+  | some d => simp [Declares, hg]
 
 -- The terms of the theorems
 -- -------------------------
