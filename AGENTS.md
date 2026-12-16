@@ -44,6 +44,7 @@ These rules hold for every language.
 - **2.1.4** A file over 1000 lines can be fine. Ask me before you split one.
 - **2.1.5** Our own folder structure should be basically the same `experimental-bend-spec` skill
   states.
+- **2.1.6** While proving Bend, always use preflight.ts and bend-synth (`bun run synth prove <file.bend> <def>`) as the first step of every proof.
 
 ### 2.2 Documentation
 
