@@ -116,6 +116,7 @@ law round.sim:
   for +st: Cr.Cir.State
   for +s: A.AS
   for +iv: {R.MInv(x, st, s) == True{} : Bool}
+  for +ok: {A.AS.ok0(Hp.Cx.ds(x), s) == True{} : Bool}
   Lg.Tot(Mc.Mach.round(), st, Me.Budget(x, st, s), Next(x, st, s, A.AM.move(Hp.Cx.ds(x), Vb(st), s)),
     Halt(A.AM.move(Hp.Cx.ds(x), Vb(st), s)))
 
@@ -176,6 +177,7 @@ law mv.ev.ref:
   for +k: List<&2, Word(8n)>
   for +fs: List<&2, A.AF>
   for +iv: {R.MInv(x, st, A.AS{False{}, Bk.Term.Ref{k}, fs}) == True{} : Bool}
+  for +ok: {A.AS.ok0(Hp.Cx.ds(x), A.AS{False{}, Bk.Term.Ref{k}, fs}) == True{} : Bool}
   for +hv: {Vb(st) == False{} : Bool}
   Lg.Tot(Mc.M.ev(), st, Me.Budget(x, st, A.AS{False{}, Bk.Term.Ref{k}, fs}),
     Next(x, st, A.AS{False{}, Bk.Term.Ref{k}, fs}, A.AM.body(Hp.Cx.ds(x), El.Book.get(Hp.Cx.ds(x), k), [], A.AS{True{}, Bk.Term.Ref{k}, fs}, fs)),
@@ -388,6 +390,7 @@ law mv.ret.app.call:
   for +b: Bk.Term
   for +fs: List<&2, A.AF>
   for +iv: {R.MInv(x, st, A.AS{True{}, v, Con{A.AF{kind, q, k, a, b}, fs}}) == True{} : Bool}
+  for +ok: {A.AS.ok0(Hp.Cx.ds(x), A.AS{True{}, v, Con{A.AF{kind, q, k, a, b}, fs}}) == True{} : Bool}
   for +hk: {Kind.is_app(kind) == True{} : Bool}
   for +hs: {El.Quan.live(q) && Bool.not(k) == False{} : Bool}
   for +hc: {Head.calls(v) == True{} : Bool}
@@ -454,6 +457,7 @@ law mv.ret.fun.call:
   for +b: Bk.Term
   for +fs: List<&2, A.AF>
   for +iv: {R.MInv(x, st, A.AS{True{}, v, Con{A.AF{A.FK.fun{}, q, k, g, b}, fs}}) == True{} : Bool}
+  for +ok: {A.AS.ok0(Hp.Cx.ds(x), A.AS{True{}, v, Con{A.AF{A.FK.fun{}, q, k, g, b}, fs}}) == True{} : Bool}
   for +hc: {Head.calls(g) == True{} : Bool}
   Lg.Tot(Mc.M.ret(), st, Me.Budget(x, st, A.AS{True{}, v, Con{A.AF{A.FK.fun{}, q, k, g, b}, fs}}),
     Next(x, st, A.AS{True{}, v, Con{A.AF{A.FK.fun{}, q, k, g, b}, fs}}, A.AM.redex(Hp.Cx.ds(x), q, g, v, fs)), Halt(A.AM.redex(Hp.Cx.ds(x), q, g, v, fs)))
@@ -501,6 +505,7 @@ law mv.ret.tupa:
   for +b: Bk.Term
   for +fs: List<&2, A.AF>
   for +iv: {R.MInv(x, st, A.AS{True{}, v, Con{A.AF{A.FK.tupa{}, q, k, a, b}, fs}}) == True{} : Bool}
+  for +ok: {A.AS.ok0(Hp.Cx.ds(x), A.AS{True{}, v, Con{A.AF{A.FK.tupa{}, q, k, a, b}, fs}}) == True{} : Bool}
   Lg.Tot(Mc.M.ret(), st, Me.Budget(x, st, A.AS{True{}, v, Con{A.AF{A.FK.tupa{}, q, k, a, b}, fs}}),
     Next(x, st, A.AS{True{}, v, Con{A.AF{A.FK.tupa{}, q, k, a, b}, fs}}, A.AO.next{A.AS{True{}, Bk.Term.Tup{q, a, v}, fs}}), Halt(A.AO.next{A.AS{True{}, Bk.Term.Tup{q, a, v}, fs}}))
 

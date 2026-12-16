@@ -490,7 +490,7 @@ def asm.rnd(+x: Hp.Cx, +st: Cr.Cir.State, +s: A.AS, +j: {Asm.J(x, st, s) == True
   Lg.tot.wk(Mc.Mach.round(), st, Me.Budget(x, st, s), Me.Budget(x, st, s), Mv.Next(x, st, s, o), u => Asm.Rnd(x, A.AS.term(s), A.AS.w(s), u),
     Mv.Halt(o), k => st2 => Asm.HR(ds, A.AS.term(s), k, st2), LgP.lg.le_refl(Me.Budget(x, st, s)),
     +u => h => asm.rnd.next(x, s, o, u, ok, K.bool.and_l(Mv.Next.is(x, o, u), Mv.Next.mem(x, st, s, u), h)),
-    k => st2 => h => asm.rnd.halt(ds, s, o, k, st2, ok, h), Mv.round.sim(x, st, s, iv))
+    k => st2 => h => asm.rnd.halt(ds, s, o, k, st2, ok, h), Mv.round.sim(x, st, s, iv, ok0))
 
 # The loop gives what Eval gives
 # ------------------------------
@@ -825,10 +825,11 @@ def asm.round.mem.go(+x: Hp.Cx, +st: Cr.Cir.State, +s: A.AS, +u: Cr.Cir.State, +
       K.bool.and_r(Mv.Next.is(x, o, u), Mv.Next.mem(x, st, s, u), h)
 
 def asm.round.mem(+x: Hp.Cx, +st: Cr.Cir.State, +s: A.AS, +iv: {R.MInv(x, st, s) == True{} : Bool},
+  +ok0: {A.AS.ok0(Hp.Cx.ds(x), s) == True{} : Bool},
   +f0: Nat, +u: Cr.Cir.State, +er: {Cr.Cir.exec(f0, Mc.Mach.round(), st) == Cr.Cir.Out.next{u} : Cr.Cir.Out}) ->
   {Mv.Next.mem(x, st, s, u) == True{} : Bool}:
   +o = A.AM.move(Hp.Cx.ds(x), Mv.Vb(st), s)
-  a = Lg.tot.any(Mc.Mach.round(), st, Me.Budget(x, st, s), Mv.Next(x, st, s, o), Mv.Halt(o), Mv.round.sim(x, st, s, iv), f0)
+  a = Lg.tot.any(Mc.Mach.round(), st, Me.Budget(x, st, s), Mv.Next(x, st, s, o), Mv.Halt(o), Mv.round.sim(x, st, s, iv, ok0), f0)
   asm.round.mem.go(x, st, s, u, o,
     (%er : Or({_ == Cr.Cir.Out.not_done{} : Cr.Cir.Out}, Lg.Ok(_, Lg.Lim(st), Me.Budget(x, st, s), Mv.Next(x, st, s, o), Mv.Halt(o))); a))
 
@@ -843,6 +844,7 @@ def asm.mem.next(+p: List<&2, Word(8n)>, +ds: List<&2, Bk.Def>, +i: List<&2, Wor
   +hjk: {Nat.add(jj, kk) == n : Nat},
   +hs: {Asm.Ms(p, ds, i, k, pg, lim, first, n, c, jj, st, s) == True{} : Bool},
   +iv: {R.MInv(Asm.x0(ds, k, first), st, s) == True{} : Bool},
+  +ok0: {A.AS.ok0(ds, s) == True{} : Bool},
   +er: {Cr.Cir.exec(f0, Mc.Mach.round(), st) == Cr.Cir.Out.next{u} : Cr.Cir.Out},
   +ht2: {C.Tm.is(C.CSteps(jn, ds, Some{Pg.Program.start(i)}), A.AS.term(s2)) == True{} : Bool}) ->
   {Asm.Ms(p, ds, i, k, pg, lim, first, n, c, jn, u, s2) == True{} : Bool}:
@@ -856,7 +858,7 @@ def asm.mem.next(+p: List<&2, Word(8n)>, +ds: List<&2, Bk.Def>, +i: List<&2, Wor
   +hm = K.bool.and_r(Bool.and(Bool.and(ht, Nat.is_eq(Lg.Lim(st), L0)), Nat.is_le(Me.Stat(st), c)),
     Nat.is_le(Me.Mem.cells(st), Me.Peak(ds, c, S)), hs)
   +hj = {(%hjk : {Nat.is_le(jj, _) == True{} : Bool}; asm.le.add(jj, kk)) : {Nat.is_le(jj, n) == True{} : Bool}}
-  +rm = asm.round.mem(Asm.x0(ds, k, first), st, s, iv, f0, u, er)
+  +rm = asm.round.mem(Asm.x0(ds, k, first), st, s, iv, ok0, f0, u, er)
   +nm = Nat.max(Me.Mem.cells(st), Me.Need(ds, st, s))
   +np = Me.need.peak(p, ds, i, n, jj, o, c, st, s, rd, he, hj, K.bool.and_l(ht, Nat.is_eq(Lg.Lim(st), L0), hs2), hst)
   +el = K.nat.is_eq_ok(Lg.Lim(st), L0, K.bool.and_r(ht, Nat.is_eq(Lg.Lim(st), L0), hs2))
@@ -922,6 +924,7 @@ def asm.mem(kk: Nat, b: Nat, +p: List<&2, Word(8n)>, +ds: List<&2, Bk.Def>, +i: 
           +x = Asm.x0(ds, k, first)
           +B = Me.Budget(x, st, s)
           +iv = K.bool.and_l(R.MInv(x, st, s), A.AS.ok0(ds, s), j)
+          +ok = K.bool.and_r(R.MInv(x, st, s), A.AS.ok0(ds, s), j)
           +ht = asm.ms.ht(p, ds, i, k, pg, lim, first, n, c, jj, st, s, hs)
           +f0 = asm.tot.f(Mc.Mach.round(), st, B, u => Asm.Rnd(x, A.AS.term(s), A.AS.w(s), u),
             q => st2 => Asm.HR(ds, A.AS.term(s), q, st2), asm.rnd(x, st, s, j))
@@ -934,7 +937,7 @@ def asm.mem(kk: Nat, b: Nat, +p: List<&2, Word(8n)>, +ds: List<&2, Bk.Def>, +i: 
                 asm.lt.step(A.AS.w(s2), A.AS.w(s), c2, lt, hw),
                 (%Equal.sym(Bk.Term, A.AS.term(s2), A.AS.term(s), eq) :
                   {Pg.Program.result(ds, C.CSteps(0n, ds, Some{_})) == Some{o} : Maybe<&2, List<&2, Word(8n)>>}; e), hjk,
-                asm.mem.next(p, ds, i, k, pg, lim, first, n, o, c, jj, 0n, f0, st, s, u, jj, s2, rd, he, hjk, hs, iv, er,
+                asm.mem.next(p, ds, i, k, pg, lim, first, n, o, c, jj, 0n, f0, st, s, u, jj, s2, rd, he, hjk, hs, iv, ok, er,
                   asm.mem.adm(ds, i, jj, s, s2, eq, ht)), j2),
             +u => +s2 => er => +j2 => +es => Empty.absurd(&r:Nat -> Asm.Good(True{}, o, Cr.Cir.exec(r, Asm.loop(), u)),
               asm.step0(ds, A.AS.term(s), A.AS.term(s2), o, e, es)))
@@ -946,6 +949,7 @@ def asm.mem(kk: Nat, b: Nat, +p: List<&2, Word(8n)>, +ds: List<&2, Bk.Def>, +i: 
           +x = Asm.x0(ds, k, first)
           +B = Me.Budget(x, st, s)
           +iv = K.bool.and_l(R.MInv(x, st, s), A.AS.ok0(ds, s), j)
+          +ok = K.bool.and_r(R.MInv(x, st, s), A.AS.ok0(ds, s), j)
           +ht = asm.ms.ht(p, ds, i, k, pg, lim, first, n, c, jj, st, s, hs)
           +f0 = asm.tot.f(Mc.Mach.round(), st, B, u => Asm.Rnd(x, A.AS.term(s), A.AS.w(s), u),
             q2 => st2 => Asm.HR(ds, A.AS.term(s), q2, st2), asm.rnd(x, st, s, j))
@@ -960,12 +964,12 @@ def asm.mem(kk: Nat, b: Nat, +p: List<&2, Word(8n)>, +ds: List<&2, Bk.Def>, +i: 
                 asm.lt.step(A.AS.w(s2), A.AS.w(s), c2, lt, hw),
                 (%Equal.sym(Bk.Term, A.AS.term(s2), A.AS.term(s), eq) :
                   {Pg.Program.result(ds, C.CSteps(1n+q, ds, Some{_})) == Some{o} : Maybe<&2, List<&2, Word(8n)>>}; e), hjk,
-                asm.mem.next(p, ds, i, k, pg, lim, first, n, o, c, jj, 1n+q, f0, st, s, u, jj, s2, rd, he, hjk, hs, iv, er,
+                asm.mem.next(p, ds, i, k, pg, lim, first, n, o, c, jj, 1n+q, f0, st, s, u, jj, s2, rd, he, hjk, hs, iv, ok, er,
                   asm.mem.adm(ds, i, jj, s, s2, eq, ht)), j2),
             +u => +s2 => +er => +j2 => +es =>
               asm.mem(q, 1n+A.AS.w(s2), p, ds, i, m, k, len, pg, lim, first, n, o, c, 1n+jj, u, s2, rd, he, hf, asm.lt.succ(A.AS.w(s2)),
                 (%es : {Pg.Program.result(ds, C.CSteps(q, ds, _)) == Some{o} : Maybe<&2, List<&2, Word(8n)>>}; e), hjk2,
-                asm.mem.next(p, ds, i, k, pg, lim, first, n, o, c, jj, 1n+q, f0, st, s, u, 1n+jj, s2, rd, he, hjk, hs, iv, er,
+                asm.mem.next(p, ds, i, k, pg, lim, first, n, o, c, jj, 1n+q, f0, st, s, u, 1n+jj, s2, rd, he, hjk, hs, iv, ok, er,
                   asm.mem.stp(ds, i, jj, s, s2, es, ht)), j2))
 
 # Cir.result's start

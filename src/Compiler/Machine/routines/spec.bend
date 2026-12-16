@@ -459,7 +459,8 @@ law inc.spec:
   for +hb: {Nat.is_le(List.length(&2, Hp.Rt, rs), 64n) == True{} : Bool}
   Lg.Tot(Mc.M.inc(r), st, 0n,
     st2 => {Hp.H(x, st2, L, Con{Hp.Rt{c, d, t}, rs}, fs, chs) && Kept(st, st2, L, []) &&
-      U32.is_eq(Lg.St.next(st2), Lg.St.next(st)) && Nat.is_le(Stat(st2), Stat(st)) == True{} : Bool},
+      U32.is_eq(Lg.St.next(st2), Lg.St.next(st)) && Nat.is_le(Stat(st2), Stat(st)) &&
+      I.ImgOK.agree(x, Lg.St.cells(st), Lg.St.cells(st2)) == True{} : Bool},
     Lg.No)
 
 # LAW: M.dec(r): the root of r loses its pointer; each cell that then has
@@ -480,7 +481,8 @@ law dec.spec:
   for +hw: {K.Has(Mc.M.dec.scr(), r) == False{} : Bool}
   Lg.Tot(Mc.M.dec(r), st, 0n,
     st2 => &L2:List<&2, U32> -> {Hp.H(x, st2, L2, rs, fs, chs) && Kept(st, st2, L2, Mc.M.dec.scr()) && Shrunk(L2, L) &&
-      U32.is_eq(Lg.St.next(st2), Lg.St.next(st)) && Nat.is_le(Stat(st2), Stat(st)) == True{} : Bool},
+      U32.is_eq(Lg.St.next(st2), Lg.St.next(st)) && Nat.is_le(Stat(st2), Stat(st)) &&
+      I.ImgOK.agree(x, Lg.St.cells(st), Lg.St.cells(st2)) == True{} : Bool},
     Lg.No)
 
 # LAW: M.push(h, a, b), with h the header of the frame fr and a (b, Rwt's
@@ -589,7 +591,8 @@ law release_arg.spec:
   Lg.Tot(Mc.M.release.arg(a), st, 0n,
     st2 => &L2:List<&2, U32> -> {Hp.H(x, st2, L2, rs, fs, Con{Hp.Ch{Hp.Fd(1n, Lg.St.cells(st), c), as}, chs}) &&
       Kept(st, st2, L2, Mc.M.release.arg.scr()) && Shrunk(L2, L) &&
-      U32.is_eq(Lg.St.next(st2), Lg.St.next(st)) && Nat.is_le(Stat(st2), Stat(st)) == True{} : Bool},
+      U32.is_eq(Lg.St.next(st2), Lg.St.next(st)) && Nat.is_le(Stat(st2), Stat(st)) &&
+      I.ImgOK.agree(x, Lg.St.cells(st), Lg.St.cells(st2)) == True{} : Bool},
     Lg.No)
 
 # LAW: M.release.all(l), of a whole chain from c: each of its cells is
