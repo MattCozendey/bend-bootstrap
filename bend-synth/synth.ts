@@ -1161,6 +1161,8 @@ async function main(argv: string[]): Promise<number> {
     return 0;
   }
   let r: Record<string, unknown>;
+  const given = opt.get("bend-path") || process.env.BEND_PATH;
+  const bendPath = given && path.resolve(given);
   if (cmd === "prove" || cmd === "goals") {
     if (!pos[0] || !pos[1]) throw new Error(HELP);
     r = await call({
@@ -1173,7 +1175,7 @@ async function main(argv: string[]): Promise<number> {
         ? JSON.parse(fs.readFileSync(opt.get("spec")!, "utf8"))
         : undefined,
       helpers: opt.has("helpers"),
-      bendPath: opt.get("bend-path"),
+      bendPath,
     });
   } else if (cmd === "bench") {
     if (!pos[0]) throw new Error("bench FILE [REGEX]");
@@ -1185,7 +1187,7 @@ async function main(argv: string[]): Promise<number> {
       budget: Number(opt.get("budget") ?? 2),
       verbose: opt.has("verbose"),
       proofs: opt.has("proofs"),
-      bendPath: opt.get("bend-path"),
+      bendPath,
     });
   } else if (
     ["show", "watch", "resume", "cancel", "export", "submit"].includes(cmd)

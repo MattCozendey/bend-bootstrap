@@ -1012,8 +1012,9 @@ export const runContained = async (
   }
 };
 
-// ---- which Bend: --bend-path override, or the single pinned `bendRelease` (`<owner>/<repo>/<sha>`)
-// from package.json, shallow-fetched once into the user cache directory. ----
+// ---- which Bend: --bend-path ($BEND_PATH), the nearest bend2 above the file, then above this tool,
+// or the single pinned `bendRelease` (`<owner>/<repo>/<sha>`) from package.json, shallow-fetched once
+// into the user cache directory. ----
 
 const bendAt = (p: string): string | null => {
   for (const d of [p, path.join(p, "bend2")])
@@ -1035,8 +1036,7 @@ const getBendCacheBase = (): string =>
 const getBendReleaseFromPackageJson = (
   from?: string,
 ): { owner: string; repo: string; sha: string } => {
-  const start = path.resolve(from ?? path.resolve(import.meta.dir, "..", ".."));
-  for (let d = start; ; d = path.dirname(d)) {
+  for (let d = path.resolve(from ?? import.meta.dir); ; d = path.dirname(d)) {
     const pkgPath = path.join(d, "package.json");
     if (fs.existsSync(pkgPath)) {
       const pkg = JSON.parse(fs.readFileSync(pkgPath, "utf8")) as {
@@ -1101,6 +1101,13 @@ const ensureCachedBend = (owner: string, repo: string, sha: string): string => {
   return resolved;
 };
 
+const getBendAbove = (from: string): string | null => {
+  for (let d = path.resolve(from); ; d = path.dirname(d)) {
+    const r = bendAt(d) ?? bendAt(path.join(d, "bend"));
+    if (r || path.dirname(d) === d) return r;
+  }
+};
+
 // the bend2 directory of the Bend to run
 export const bendDir = async (
   given?: string,
@@ -1113,6 +1120,9 @@ export const bendDir = async (
       "no Bend at " + given + " (a repository root or its bend2 directory)",
     );
   }
+  const near =
+    getBendAbove(from ?? import.meta.dir) ?? getBendAbove(import.meta.dir);
+  if (near) return near;
   const { owner, repo, sha } = getBendReleaseFromPackageJson(from);
   return ensureCachedBend(owner, repo, sha);
 };
