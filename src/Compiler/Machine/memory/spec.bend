@@ -47,19 +47,15 @@ import ../routines/spec.bend as R
 
 # the machine's own cells of a state: from first, before next
 def Mem.cells(+st: Cr.Cir.State) -> Nat:
-  Nat.sub(U32.to_nat(Lg.St.next(st)), U32.to_nat(Lg.St.first(st)))
+  R.Mem.cells(st)
 
 # how many of the n cells from c are STATIC
 def Stat.go(n: Nat, +m: Cr.Cir.Cells, +c: U32) -> Nat:
-  match n:
-    case 0n:
-      0n
-    case 1n+k:
-      Nat.add(Bool.pick(Nat, Hp.Fl(m, c, Mc.F.static()), 1n, 0n), Stat.go(k, m, U32.inc(c)))
+  R.Stat.go(n, m, c)
 
 # the STATIC own cells of a state (the input's cache)
 def Stat(+st: Cr.Cir.State) -> Nat:
-  Stat.go(Mem.cells(st), Lg.St.cells(st), Lg.St.first(st))
+  R.Stat(st)
 
 # the nodes of the largest def body
 def Defs.big(ds: List<&2, Bk.Def>) -> Nat:
@@ -138,17 +134,14 @@ law eval.stops:
   for +h: {El.Eval.vals(ds, t, False{}) == True{} : Bool}
   {El.Eval.step(ds, t) == None{} : Maybe<Bk.Term>}
 
-# LAW: a round that goes on keeps the own cells within the larger of those
-# before it and its Need, and makes no STATIC cell
-law round.mem:
+# LAW: the live cells of a state that MInv finds are at most its STATIC own
+# cells and one cell a node of its whole term
+law live.le:
   for +x: Hp.Cx
   for +st: Cr.Cir.State
   for +s: A.AS
   for +iv: {R.MInv(x, st, s) == True{} : Bool}
-  for +f: Nat
-  for +st2: Cr.Cir.State
-  for +e: {Cr.Cir.exec(f, Mc.Mach.round(), st) == Cr.Cir.Out.next{st2} : Cr.Cir.Out}
-  {Nat.is_le(Stat(st2), Stat(st)) && Nat.is_le(Mem.cells(st2), Nat.max(Mem.cells(st), Need(Hp.Cx.ds(x), st, s))) == True{} : Bool}
+  {Nat.is_le(List.length(&2, U32, Hp.V.Live(st)), Nat.add(Stat(st), Pg.Term.size(A.AS.term(s)))) == True{} : Bool}
 
 # LAW: after M.input, from Cir.result's start, the cache has at most 6144
 # cells, and the own cells are at most Peak, for every run of the program on

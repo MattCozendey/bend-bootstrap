@@ -128,9 +128,10 @@ def ImgOK.agree.go(n: Nat, +c: U32, +m: Cr.Cir.Cells, +m2: Cr.Cir.Cells) -> Bool
       Hp.V.same(m, m2, c) && ImgOK.agree.go(j, U32.inc(c), m, m2)
 
 # m and m2 agree on what ImgOK reads: the fields 0, 2, 3 and 4 of the cells 1
-# to 15 and 272 to im
+# to 15 and 272 to im (vacuous when im < 15, since ImgOK requires 290 <= im)
 def ImgOK.agree(+x: Hp.Cx, +m: Cr.Cir.Cells, +m2: Cr.Cir.Cells) -> Bool:
-  ImgOK.agree.go(15n, 1, m, m2) && ImgOK.agree.go(Nat.sub(U32.to_nat(Hp.Cx.im(x)), 271n), Mc.I.table(), m, m2)
+  U32.is_lt(Hp.Cx.im(x), 15) ||
+    (ImgOK.agree.go(15n, 1, m, m2) && ImgOK.agree.go(Nat.sub(U32.to_nat(Hp.Cx.im(x)), 271n), Mc.I.table(), m, m2))
 
 # a store to the field k of the cell o is outside what ImgOK reads: a count
 # (field 1), a cell past the image, or a cell of the input's cache

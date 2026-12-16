@@ -523,7 +523,7 @@ def ImgOK.at(+g: Nat, +x: Cx, +m: Cr.Cir.Cells, +c: U32, +t: Bk.Term) -> Bool:
   Fl(m, c, Mc.F.static()) && V.is(V.tm(g, x, m, c, 0n), t) && ImgOK.within(V.cells(g, m, c), x)
 
 def ImgOK.lab(+g: Nat, +x: Cx, +m: Cr.Cir.Cells, +i: U32, +k: List<&2, Word(8n)>) -> Bool:
-  ImgOK.at(g, x, m, Mc.I.lab(i), Bk.Term.Lab{k})
+  U32.is_eq(Fd(2n, m, Mc.I.lab(i)), i) && ImgOK.at(g, x, m, Mc.I.lab(i), Bk.Term.Lab{k})
 
 # the cells 1 to 15 (Img.prefix): the labels of the machine's names 0 to 9,
 # the constants Nil, True, False and WNil, and the Ref of main
@@ -750,8 +750,16 @@ def V.frame(+x: Cx, +st: Cr.Cir.State, +c: U32, fr: A.AF) -> Bool:
   match fr:
     case A.AF{+kind, q, k, a, b}:
       +m = Lg.St.cells(st)
-      U32.is_eq(Tg(m, c), A.FK.tag(kind)) && U32.is_eq(Qn(m, c), Mc.Img.quan(q)) && V.beq(Fl(m, c, Mc.F.known()), k) &&
-        V.held.at(x, st, Fd(2n, m, c), V.FK.depth(kind), a) && V.frame.b(kind, x, st, Fd(3n, m, c), b)
+      Bool.not(Fl(m, c, Mc.F.static())) && U32.is_eq(Tg(m, c), A.FK.tag(kind)) && U32.is_eq(Qn(m, c), Mc.Img.quan(q)) &&
+        V.beq(Fl(m, c, Mc.F.known()), k) && V.held.at(x, st, Fd(2n, m, c), V.FK.depth(kind), a) &&
+        V.frame.b(kind, x, st, Fd(3n, m, c), b)
+
+def Frs.nodes(fs: List<&2, A.AF>, +m: Cr.Cir.Cells, +c: U32) -> List<&2, U32>:
+  match fs:
+    case Nil{}:
+      []
+    case Con{_, rest}:
+      Con{c, Frs.nodes(rest, m, Fd(1n, m, c))}
 
 def Frs.go(fs: List<&2, A.AF>, +x: Cx, +st: Cr.Cir.State, +c: U32) -> Bool:
   match fs:
@@ -762,8 +770,8 @@ def Frs.go(fs: List<&2, A.AF>, +x: Cx, +st: Cr.Cir.State, +c: U32) -> Bool:
         Frs.go(rest, x, st, Fd(1n, Lg.St.cells(st), c))
 
 # the frames from the register sp hold fs, the innermost first, and end there
-def Frs(fs: List<&2, A.AF>, +x: Cx, +st: Cr.Cir.State) -> Bool:
-  Frs.go(fs, x, st, Lg.St.reg(st, Mc.R.sp()))
+def Frs(+fs: List<&2, A.AF>, +x: Cx, +st: Cr.Cir.State) -> Bool:
+  Frs.go(fs, x, st, Lg.St.reg(st, Mc.R.sp())) && V.nodup(Frs.nodes(fs, Lg.St.cells(st), Lg.St.reg(st, Mc.R.sp())))
 
 def V.ag.q(ag: A.Ag) -> Bk.Quan:
   match ag:
@@ -786,18 +794,37 @@ def Chs.go(as: List<&2, A.Ag>, +x: Cx, +st: Cr.Cir.State, +c: U32) -> Bool:
       U32.is_zero(c)
     case Con{+ag, rest}:
       +m = Lg.St.cells(st)
-      V.own(x, st, c) && Cr.Cir.is_cell(c, Lg.St.image(st), Lg.St.first(st), Lg.St.next(st)) && U32.is_eq(Tg(m, c), Mc.K.arg()) &&
-        U32.is_eq(Qn(m, c), Mc.Img.quan(V.ag.q(ag))) && V.beq(Fl(m, c, Mc.F.known()), V.ag.k(ag)) &&
-        V.held.at(x, st, Fd(2n, m, c), 0n, V.ag.t(ag)) && Chs.go(rest, x, st, Fd(1n, m, c))
+      V.own(x, st, c) && Cr.Cir.is_cell(c, Lg.St.image(st), Lg.St.first(st), Lg.St.next(st)) && Bool.not(Fl(m, c, Mc.F.static())) &&
+        U32.is_eq(Tg(m, c), Mc.K.arg()) && U32.is_eq(Qn(m, c), Mc.Img.quan(V.ag.q(ag))) &&
+        V.beq(Fl(m, c, Mc.F.known()), V.ag.k(ag)) && V.held.at(x, st, Fd(2n, m, c), 0n, V.ag.t(ag)) &&
+        Chs.go(rest, x, st, Fd(1n, m, c))
 
-# each chain's cells hold its arguments (a cell of K.arg: their quantity,
-# KNOWN, and the term of field 2 at the depth 0), and end there
-def Chs(chs: List<&2, Ch>, +x: Cx, +st: Cr.Cir.State) -> Bool:
+def Chs.nodes.go(as: List<&2, A.Ag>, +m: Cr.Cir.Cells, +c: U32) -> List<&2, U32>:
+  match as:
+    case Nil{}:
+      []
+    case Con{_, rest}:
+      Con{c, Chs.nodes.go(rest, m, Fd(1n, m, c))}
+
+def Chs.nodes(chs: List<&2, Ch>, +m: Cr.Cir.Cells) -> List<&2, U32>:
+  match chs:
+    case Nil{}:
+      []
+    case Con{Ch{c, as}, rest}:
+      List.append(&2, U32, Chs.nodes.go(as, m, c), Chs.nodes(rest, m))
+
+def Chs.all(chs: List<&2, Ch>, +x: Cx, +st: Cr.Cir.State) -> Bool:
   match chs:
     case Nil{}:
       True{}
     case Con{Ch{c, as}, rest}:
-      Chs.go(as, x, st, c) && Chs(rest, x, st)
+      Chs.go(as, x, st, c) && Chs.all(rest, x, st)
+
+# each chain's cells hold its arguments (a cell of K.arg: their quantity,
+# KNOWN, and the term of field 2 at the depth 0), and end there, with distinct
+# cells across all chains
+def Chs(+chs: List<&2, Ch>, +x: Cx, +st: Cr.Cir.State) -> Bool:
+  Chs.all(chs, x, st) && V.nodup(Chs.nodes(chs, Lg.St.cells(st)))
 
 def V.cells.ptrs(ps: List<&2, U32>, +st: Cr.Cir.State) -> List<&2, U32>:
   match ps:
@@ -844,7 +871,7 @@ def Cov.go(cs: List<&2, U32>, +m: Cr.Cir.Cells, +hs: List<&2, U32>) -> Bool:
     case Nil{}:
       True{}
     case Con{+c, rest}:
-      Bool.not(Fl(m, c, Mc.F.build())) && (Fl(m, c, Mc.F.static()) || K.Mem(hs, c)) && Cov.go(rest, m, hs)
+      Bool.not(Fl(m, c, Mc.F.build())) && (Fl(m, c, Mc.F.static()) || K.Mem(hs, c)) && V.st.ok(m, c) && Cov.go(rest, m, hs)
 
 # the live cells flagged STATIC (the input's byte cache)
 def V.stat(L: List<&2, U32>, +m: Cr.Cir.Cells) -> Nat:
@@ -854,16 +881,18 @@ def V.stat(L: List<&2, U32>, +m: Cr.Cir.Cells) -> Nat:
     case Con{c, rest}:
       Nat.add(Bool.pick(Nat, Fl(m, c, Mc.F.static()), 1n, 0n), V.stat(rest, m))
 
-# no live cell is BUILD, and each is STATIC or held (V.held): no cell that no
-# pointer can reach is live; and at most 6144 are STATIC (the input's cache:
+# no live cell is BUILD, and each is STATIC (with STATIC parts) or held
+# (V.held): no cell that no pointer can reach is live; every held cell is
+# live or a STATIC image cell; and at most 6144 are STATIC (the input's cache:
 # 256 bytes of 24 cells, AGENTS.md 3.9.1.4)
-def Cov(+st: Cr.Cir.State, +L: List<&2, U32>, rs: List<&2, Rt>, fs: List<&2, A.AF>, chs: List<&2, Ch>) -> Bool:
-  Cov.go(L, Lg.St.cells(st), V.held(st, rs, fs, chs)) && Nat.is_le(V.stat(L, Lg.St.cells(st)), 6144n)
+def Cov(+x: Cx, +st: Cr.Cir.State, +L: List<&2, U32>, +rs: List<&2, Rt>, +fs: List<&2, A.AF>, +chs: List<&2, Ch>) -> Bool:
+  Cov.go(L, Lg.St.cells(st), V.held(st, rs, fs, chs)) && V.all.in(V.held(st, rs, fs, chs), x, st, L) &&
+    Nat.is_le(V.stat(L, Lg.St.cells(st)), 6144n)
 
 # the heap invariant
 def H(+x: Cx, +st: Cr.Cir.State, +L: List<&2, U32>, +rs: List<&2, Rt>, +fs: List<&2, A.AF>, +chs: List<&2, Ch>) -> Bool:
   Room(x, st, L) && Cnt(Lg.St.cells(st), L, rs) && Clo(x, st, L) && Rts(rs, x, st) && Frs(fs, x, st) && Chs(chs, x, st) &&
-    Cov(st, L, rs, fs, chs)
+    Cov(x, st, L, rs, fs, chs)
 
 def V.live.if(free: Bool, +c: U32, rest: List<&2, U32>) -> List<&2, U32>:
   match free:
@@ -1171,7 +1200,8 @@ law h.static_root:
   for +d: Nat
   for +t: Bk.Term
   for +h: {H(x, st, L, rs, fs, chs) == True{} : Bool}
-  for +hc: {V.img(x, Lg.St.cells(st), c) && V.held.at(x, st, c, d, t) == True{} : Bool}
+  for +hc: {V.img(x, Lg.St.cells(st), c) && V.held.at(x, st, c, d, t) &&
+    V.all.in(V.cells(U32.to_nat(Lg.St.next(st)), Lg.St.cells(st), c), x, st, L) == True{} : Bool}
   {H(x, st, L, Con{Rt{c, d, t}, rs}, fs, chs) == True{} : Bool}
 
 # LAW: with at most 64 roots, a live counted cell's count is below 2^31 (its

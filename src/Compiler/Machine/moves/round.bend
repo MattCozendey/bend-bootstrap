@@ -72,7 +72,7 @@ def rd.c1(+st: Cr.Cir.State, +e: {Lg.Reg(st, Mc.R.mode()) == Some{1} : Maybe<&2,
 # M.ev past the VALUE flag (False), by the focus' term
 def rd.ev.t(t: Bk.Term, +x: Hp.Cx, +st: Cr.Cir.State, +fs: List<&2, A.AF>, +iv: {R.MInv(x, st, A.AS{False{}, t, fs}) == True{} : Bool},
   +hv: {Mv.Vb(st) == False{} : Bool}) ->
-  Lg.Tot(Mc.M.ev(), st, Me.Budget(x, st, A.AS{False{}, t, fs}), Mv.Next(x, A.AM.move(Hp.Cx.ds(x), False{}, A.AS{False{}, t, fs})), Mv.Halt(A.AM.move(Hp.Cx.ds(x), False{}, A.AS{False{}, t, fs}))):
+  Lg.Tot(Mc.M.ev(), st, Me.Budget(x, st, A.AS{False{}, t, fs}), Mv.Next(x, st, A.AS{False{}, t, fs}, A.AM.move(Hp.Cx.ds(x), False{}, A.AS{False{}, t, fs})), Mv.Halt(A.AM.move(Hp.Cx.ds(x), False{}, A.AS{False{}, t, fs}))):
   match t:
     case Bk.Term.Var{+i}:
       Mv.mv.ev.var(x, st, i, fs, iv, hv)
@@ -128,7 +128,7 @@ def rd.ev.t(t: Bk.Term, +x: Hp.Cx, +st: Cr.Cir.State, +fs: List<&2, A.AF>, +iv: 
 # M.ev, by the focus' VALUE flag b
 def rd.ev(b: Bool, +x: Hp.Cx, +st: Cr.Cir.State, +t: Bk.Term, +fs: List<&2, A.AF>, +iv: {R.MInv(x, st, A.AS{False{}, t, fs}) == True{} : Bool},
   +eb: {Mv.Vb(st) == b : Bool}) ->
-  Lg.Tot(Mc.M.ev(), st, Me.Budget(x, st, A.AS{False{}, t, fs}), Mv.Next(x, A.AM.move(Hp.Cx.ds(x), b, A.AS{False{}, t, fs})), Mv.Halt(A.AM.move(Hp.Cx.ds(x), b, A.AS{False{}, t, fs}))):
+  Lg.Tot(Mc.M.ev(), st, Me.Budget(x, st, A.AS{False{}, t, fs}), Mv.Next(x, st, A.AS{False{}, t, fs}, A.AM.move(Hp.Cx.ds(x), b, A.AS{False{}, t, fs})), Mv.Halt(A.AM.move(Hp.Cx.ds(x), b, A.AS{False{}, t, fs}))):
   match b:
     case True{}:
       Mv.mv.ev.val(x, st, t, fs, iv, K.bool.or_l(Mv.Vb(st), A.AM.former(t), eb))
@@ -141,7 +141,7 @@ def rd.ev(b: Bool, +x: Hp.Cx, +st: Cr.Cir.State, +t: Bk.Term, +fs: List<&2, A.AF
 # App q □ a, not swapped: the redex, by the value v
 def rd.redex(v: Bk.Term, +x: Hp.Cx, +st: Cr.Cir.State, +kind: A.FK, +q: Bk.Quan, +k: Bool, +a: Bk.Term, +b: Bk.Term, +fs: List<&2, A.AF>, +iv: {R.MInv(x, st, A.AS{True{}, v, Con{A.AF{kind, q, k, a, b}, fs}}) == True{} : Bool},
   +hk: {Mv.Kind.is_app(kind) == True{} : Bool}, +hs: {El.Quan.live(q) && Bool.not(k) == False{} : Bool}) ->
-  Lg.Tot(Mc.M.ret(), st, Me.Budget(x, st, A.AS{True{}, v, Con{A.AF{kind, q, k, a, b}, fs}}), Mv.Next(x, A.AM.redex(Hp.Cx.ds(x), q, v, a, fs)), Mv.Halt(A.AM.redex(Hp.Cx.ds(x), q, v, a, fs))):
+  Lg.Tot(Mc.M.ret(), st, Me.Budget(x, st, A.AS{True{}, v, Con{A.AF{kind, q, k, a, b}, fs}}), Mv.Next(x, st, A.AS{True{}, v, Con{A.AF{kind, q, k, a, b}, fs}}, A.AM.redex(Hp.Cx.ds(x), q, v, a, fs)), Mv.Halt(A.AM.redex(Hp.Cx.ds(x), q, v, a, fs))):
   match v:
     case Bk.Term.Var{+i}:
       Mv.mv.ret.app.call(x, st, Bk.Term.Var{i}, kind, q, k, a, b, fs, iv, hk, hs, {==})
@@ -185,7 +185,7 @@ def rd.redex(v: Bk.Term, +x: Hp.Cx, +st: Cr.Cir.State, +kind: A.FK, +q: Bk.Quan,
 # App q □ a: swap when q is live and a not KNOWN (sw); else the redex
 def rd.app(sw: Bool, +x: Hp.Cx, +st: Cr.Cir.State, +v: Bk.Term, +kind: A.FK, +q: Bk.Quan, +k: Bool, +a: Bk.Term, +b: Bk.Term, +fs: List<&2, A.AF>, +iv: {R.MInv(x, st, A.AS{True{}, v, Con{A.AF{kind, q, k, a, b}, fs}}) == True{} : Bool},
   +hk: {Mv.Kind.is_app(kind) == True{} : Bool}, +hs: {El.Quan.live(q) && Bool.not(k) == sw : Bool}) ->
-  Lg.Tot(Mc.M.ret(), st, Me.Budget(x, st, A.AS{True{}, v, Con{A.AF{kind, q, k, a, b}, fs}}), Mv.Next(x, A.AM.arg(Hp.Cx.ds(x), sw, q, v, a, fs)), Mv.Halt(A.AM.arg(Hp.Cx.ds(x), sw, q, v, a, fs))):
+  Lg.Tot(Mc.M.ret(), st, Me.Budget(x, st, A.AS{True{}, v, Con{A.AF{kind, q, k, a, b}, fs}}), Mv.Next(x, st, A.AS{True{}, v, Con{A.AF{kind, q, k, a, b}, fs}}, A.AM.arg(Hp.Cx.ds(x), sw, q, v, a, fs)), Mv.Halt(A.AM.arg(Hp.Cx.ds(x), sw, q, v, a, fs))):
   match sw:
     case True{}:
       Mv.mv.ret.swap(x, st, v, kind, q, k, a, b, fs, iv, hk, hs)
@@ -194,7 +194,7 @@ def rd.app(sw: Bool, +x: Hp.Cx, +st: Cr.Cir.State, +v: Bk.Term, +kind: A.FK, +q:
 
 # App q g □: the redex, by the function g
 def rd.fun(g: Bk.Term, +x: Hp.Cx, +st: Cr.Cir.State, +v: Bk.Term, +q: Bk.Quan, +k: Bool, +b: Bk.Term, +fs: List<&2, A.AF>, +iv: {R.MInv(x, st, A.AS{True{}, v, Con{A.AF{A.FK.fun{}, q, k, g, b}, fs}}) == True{} : Bool}) ->
-  Lg.Tot(Mc.M.ret(), st, Me.Budget(x, st, A.AS{True{}, v, Con{A.AF{A.FK.fun{}, q, k, g, b}, fs}}), Mv.Next(x, A.AM.redex(Hp.Cx.ds(x), q, g, v, fs)), Mv.Halt(A.AM.redex(Hp.Cx.ds(x), q, g, v, fs))):
+  Lg.Tot(Mc.M.ret(), st, Me.Budget(x, st, A.AS{True{}, v, Con{A.AF{A.FK.fun{}, q, k, g, b}, fs}}), Mv.Next(x, st, A.AS{True{}, v, Con{A.AF{A.FK.fun{}, q, k, g, b}, fs}}, A.AM.redex(Hp.Cx.ds(x), q, g, v, fs)), Mv.Halt(A.AM.redex(Hp.Cx.ds(x), q, g, v, fs))):
   match g:
     case Bk.Term.Var{+i}:
       Mv.mv.ret.fun.call(x, st, v, q, k, Bk.Term.Var{i}, b, fs, iv, {==})
@@ -237,7 +237,7 @@ def rd.fun(g: Bk.Term, +x: Hp.Cx, +st: Cr.Cir.State, +v: Bk.Term, +q: Bk.Quan, +
 
 # M.ret (past the mode's test), by the top frame
 def rd.ret(fs: List<&2, A.AF>, +x: Hp.Cx, +st: Cr.Cir.State, +v: Bk.Term, +iv: {R.MInv(x, st, A.AS{True{}, v, fs}) == True{} : Bool}) ->
-  Lg.Tot(Mc.M.ret(), st, Me.Budget(x, st, A.AS{True{}, v, fs}), Mv.Next(x, A.AM.move(Hp.Cx.ds(x), Mv.Vb(st), A.AS{True{}, v, fs})), Mv.Halt(A.AM.move(Hp.Cx.ds(x), Mv.Vb(st), A.AS{True{}, v, fs}))):
+  Lg.Tot(Mc.M.ret(), st, Me.Budget(x, st, A.AS{True{}, v, fs}), Mv.Next(x, st, A.AS{True{}, v, fs}, A.AM.move(Hp.Cx.ds(x), Mv.Vb(st), A.AS{True{}, v, fs})), Mv.Halt(A.AM.move(Hp.Cx.ds(x), Mv.Vb(st), A.AS{True{}, v, fs}))):
   match fs:
     case Nil{}:
       Mv.mv.out(x, st, v, iv)
@@ -267,17 +267,17 @@ def rd.ret(fs: List<&2, A.AF>, +x: Hp.Cx, +st: Cr.Cir.State, +v: Bk.Term, +iv: {
 
 # the round, by the mode r
 def rd.go(r: Bool, +x: Hp.Cx, +st: Cr.Cir.State, +t: Bk.Term, +fs: List<&2, A.AF>, +iv: {R.MInv(x, st, A.AS{r, t, fs}) == True{} : Bool}) ->
-  Lg.Tot(Mc.Mach.round(), st, Me.Budget(x, st, A.AS{r, t, fs}), Mv.Next(x, A.AM.move(Hp.Cx.ds(x), Mv.Vb(st), A.AS{r, t, fs})), Mv.Halt(A.AM.move(Hp.Cx.ds(x), Mv.Vb(st), A.AS{r, t, fs}))):
+  Lg.Tot(Mc.Mach.round(), st, Me.Budget(x, st, A.AS{r, t, fs}), Mv.Next(x, st, A.AS{r, t, fs}, A.AM.move(Hp.Cx.ds(x), Mv.Vb(st), A.AS{r, t, fs})), Mv.Halt(A.AM.move(Hp.Cx.ds(x), Mv.Vb(st), A.AS{r, t, fs}))):
   match r:
     case False{}:
       +em = rd.mb(Lg.Reg(st, Mc.R.mode()), 0, K.bool.and_l(R.MInv.mode(st, False{}), Hp.H(x, st, Hp.V.Live(st), [Hp.Rt{Lg.St.reg(st, Mc.R.focus()), 0n, t}], fs, []), iv))
       Lg.tot.if(Mc.M.eq(Mc.M.g(Mc.R.mode()), Mc.M.c(0)), Mc.M.ev(), Mc.M.ret(), st, Me.Budget(x, st, A.AS{False{}, t, fs}),
-        Mv.Next(x, A.AM.move(Hp.Cx.ds(x), Mv.Vb(st), A.AS{False{}, t, fs})), Mv.Halt(A.AM.move(Hp.Cx.ds(x), Mv.Vb(st), A.AS{False{}, t, fs})), 1, rd.c0(st, em),
+        Mv.Next(x, st, A.AS{False{}, t, fs}, A.AM.move(Hp.Cx.ds(x), Mv.Vb(st), A.AS{False{}, t, fs})), Mv.Halt(A.AM.move(Hp.Cx.ds(x), Mv.Vb(st), A.AS{False{}, t, fs})), 1, rd.c0(st, em),
         rd.ev(Mv.Vb(st), x, st, t, fs, iv, {==}))
     case True{}:
       +em = rd.mb(Lg.Reg(st, Mc.R.mode()), 1, K.bool.and_l(R.MInv.mode(st, True{}), Hp.H(x, st, Hp.V.Live(st), [Hp.Rt{Lg.St.reg(st, Mc.R.focus()), 0n, t}], fs, []), iv))
       Lg.tot.if(Mc.M.eq(Mc.M.g(Mc.R.mode()), Mc.M.c(0)), Mc.M.ev(), Mc.M.ret(), st, Me.Budget(x, st, A.AS{True{}, t, fs}),
-        Mv.Next(x, A.AM.move(Hp.Cx.ds(x), Mv.Vb(st), A.AS{True{}, t, fs})), Mv.Halt(A.AM.move(Hp.Cx.ds(x), Mv.Vb(st), A.AS{True{}, t, fs})), 0, rd.c1(st, em),
+        Mv.Next(x, st, A.AS{True{}, t, fs}, A.AM.move(Hp.Cx.ds(x), Mv.Vb(st), A.AS{True{}, t, fs})), Mv.Halt(A.AM.move(Hp.Cx.ds(x), Mv.Vb(st), A.AS{True{}, t, fs})), 0, rd.c1(st, em),
         rd.ret(fs, x, st, t, iv))
 
 # Laws
@@ -288,5 +288,53 @@ def Mv.round.sim(x, st, s, iv):
     case A.AS{+r, +t, +fs}:
       rd.go(r, x, st, t, fs, iv)
 
+def rd.v_is(r: Maybe<&2, Bk.Term>, +t: Bk.Term, +h: {Hp.V.is(r, t) == True{} : Bool}) ->
+  {r == Some{t} : Maybe<&2, Bk.Term>}:
+  match r:
+    case Some{+u}:
+      Equal.cong(Bk.Term, Maybe<&2, Bk.Term>, z => Some{z}, u, t, C.term.is_eq_ok(u, t, h))
+    case None{}:
+      K.bool.ff({None{} == Some{t} : Maybe<&2, Bk.Term>}, h)
+
 def Mv.inv.vb(x, st, s, iv):
-  ?TODO
+  match s:
+    case A.AS{+ret, +t, +fs}:
+      +L = Hp.V.Live(st)
+      +c = Lg.St.reg(st, Mc.R.focus())
+      +rs = {[Hp.Rt{c, 0n, t}] : List<&2, Hp.Rt>}
+      +hh = K.bool.and_r(R.MInv.mode(st, ret), Hp.H(x, st, L, rs, fs, []), iv)
+      +h6 = K.bool.and_l(Hp.Room(x, st, L) && Hp.Cnt(Lg.St.cells(st), L, rs) && Hp.Clo(x, st, L) && Hp.Rts(rs, x, st) && Hp.Frs(fs, x, st) && Hp.Chs([], x, st),
+        Hp.Cov(x, st, L, rs, fs, []), hh)
+      +h5 = K.bool.and_l(Hp.Room(x, st, L) && Hp.Cnt(Lg.St.cells(st), L, rs) && Hp.Clo(x, st, L) && Hp.Rts(rs, x, st) && Hp.Frs(fs, x, st),
+        Hp.Chs([], x, st), h6)
+      +h4 = K.bool.and_l(Hp.Room(x, st, L) && Hp.Cnt(Lg.St.cells(st), L, rs) && Hp.Clo(x, st, L) && Hp.Rts(rs, x, st),
+        Hp.Frs(fs, x, st), h5)
+      +hrts = K.bool.and_r(Hp.Room(x, st, L) && Hp.Cnt(Lg.St.cells(st), L, rs) && Hp.Clo(x, st, L),
+        Hp.Rts(rs, x, st), h4)
+      +hr1 = K.bool.and_l((Hp.V.own(x, st, c) || Hp.V.img(x, Lg.St.cells(st), c)) &&
+        Cr.Cir.is_cell(c, Lg.St.image(st), Lg.St.first(st), Lg.St.next(st)) && Hp.V.held.at(x, st, c, 0n, t),
+        Hp.Rts([], x, st), hrts)
+      +hheld = K.bool.and_r((Hp.V.own(x, st, c) || Hp.V.img(x, Lg.St.cells(st), c)) &&
+        Cr.Cir.is_cell(c, Lg.St.image(st), Lg.St.first(st), Lg.St.next(st)),
+        Hp.V.held.at(x, st, c, 0n, t), hr1)
+      +hvis = K.bool.and_l(Hp.V.is(Hp.V.at(x, st, c, 0n), t),
+        Hp.V.rc(U32.to_nat(Lg.St.next(st)), Lg.St.cells(st), c, 0n), hheld)
+      +ev = rd.v_is(Hp.V.at(x, st, c, 0n), t, hvis)
+      +m = Lg.St.cells(st)
+      +hchk = Hp.view.chk(U32.to_nat(Lg.St.next(st)), x, m, c, 0n, t, ev)
+      +c6 = K.bool.and_l(Bool.not(Hp.Fl(m, c, Mc.F.build())) && Hp.V.beq(Hp.Fl(m, c, Mc.F.data()), El.Term.is_data(t)) &&
+        (Bool.not(Hp.Fl(m, c, Mc.F.value())) || El.Eval.vals(Hp.Cx.ds(x), t, False{})) && Hp.V.q.ok(Hp.Qn(m, c), t) &&
+        Hp.V.leaf.ok(x, U32.is_zero(Hp.Fv(m, c)), Hp.Fd(2n, m, c), 0n, t) && Hp.V.fv.ok(m, c),
+        Hp.V.st.ok(m, c), hchk)
+      +c5 = K.bool.and_l(Bool.not(Hp.Fl(m, c, Mc.F.build())) && Hp.V.beq(Hp.Fl(m, c, Mc.F.data()), El.Term.is_data(t)) &&
+        (Bool.not(Hp.Fl(m, c, Mc.F.value())) || El.Eval.vals(Hp.Cx.ds(x), t, False{})) && Hp.V.q.ok(Hp.Qn(m, c), t) &&
+        Hp.V.leaf.ok(x, U32.is_zero(Hp.Fv(m, c)), Hp.Fd(2n, m, c), 0n, t),
+        Hp.V.fv.ok(m, c), c6)
+      +c4 = K.bool.and_l(Bool.not(Hp.Fl(m, c, Mc.F.build())) && Hp.V.beq(Hp.Fl(m, c, Mc.F.data()), El.Term.is_data(t)) &&
+        (Bool.not(Hp.Fl(m, c, Mc.F.value())) || El.Eval.vals(Hp.Cx.ds(x), t, False{})) && Hp.V.q.ok(Hp.Qn(m, c), t),
+        Hp.V.leaf.ok(x, U32.is_zero(Hp.Fv(m, c)), Hp.Fd(2n, m, c), 0n, t), c5)
+      +c3 = K.bool.and_l(Bool.not(Hp.Fl(m, c, Mc.F.build())) && Hp.V.beq(Hp.Fl(m, c, Mc.F.data()), El.Term.is_data(t)) &&
+        (Bool.not(Hp.Fl(m, c, Mc.F.value())) || El.Eval.vals(Hp.Cx.ds(x), t, False{})),
+        Hp.V.q.ok(Hp.Qn(m, c), t), c4)
+      K.bool.and_r(Bool.not(Hp.Fl(m, c, Mc.F.build())) && Hp.V.beq(Hp.Fl(m, c, Mc.F.data()), El.Term.is_data(t)),
+        Bool.not(Hp.Fl(m, c, Mc.F.value())) || El.Eval.vals(Hp.Cx.ds(x), t, False{}), c3)

@@ -41,6 +41,26 @@ def Same(+st: Cr.Cir.State, +st2: Cr.Cir.State, +ws: List<&2, Nat>) -> Bool:
     U32.is_eq(Lg.St.image(st2), Lg.St.image(st)) && U32.is_eq(Lg.St.outn(st2), Lg.St.outn(st)) &&
     Sd.Name.is_eq(Lg.St.out(st2), Lg.St.out(st))
 
+# the machine's own cells of a state: from first, before next
+def Mem.cells(+st: Cr.Cir.State) -> Nat:
+  Nat.sub(U32.to_nat(Lg.St.next(st)), U32.to_nat(Lg.St.first(st)))
+
+# how many of the n cells from c are STATIC
+def Stat.go(n: Nat, +m: Cr.Cir.Cells, +c: U32) -> Nat:
+  match n:
+    case 0n:
+      0n
+    case 1n+k:
+      Nat.add(Bool.pick(Nat, Hp.Fl(m, c, Mc.F.static()), 1n, 0n), Stat.go(k, m, U32.inc(c)))
+
+# the STATIC own cells of a state (the input's cache)
+def Stat(+st: Cr.Cir.State) -> Nat:
+  Stat.go(Mem.cells(st), Lg.St.cells(st), Lg.St.first(st))
+
+# next stays within max(old next, fi + n)
+def Hw(+st: Cr.Cir.State, +st2: Cr.Cir.State, +fi: U32, n: Nat) -> Bool:
+  Nat.is_le(U32.to_nat(Lg.St.next(st2)), Nat.max(U32.to_nat(Lg.St.next(st)), Nat.add(U32.to_nat(fi), n)))
+
 # Same, and the cells of L keep their fields 0, 2, 3 and 4
 def Kept(+st: Cr.Cir.State, +st2: Cr.Cir.State, +L: List<&2, U32>, +ws: List<&2, Nat>) -> Bool:
   Hp.Agree(L, Lg.St.cells(st), Lg.St.cells(st2)) && Same(st, st2, ws)
@@ -275,9 +295,9 @@ def Copy.depth(wt: Bool) -> Nat:
       1n
 
 # the bytes of a copy of t with the locals es: the cells up to first, the live
-# ones, its root and one per node of its result
+# ones, its root and one per node of t (locals are shared via M.inc)
 def Copy.budget(+x: Hp.Cx, +L: List<&2, U32>, +t: Bk.Term, +es: List<&2, A.Ag>) -> Nat:
-  I.Cells.bytes(Hp.Cx.fi(x), Nat.add(List.length(&2, U32, L), Nat.add(1n, Pg.Term.size(A.AM.copy(t, es)))))
+  I.Cells.bytes(Hp.Cx.fi(x), Nat.add(List.length(&2, U32, L), Nat.add(1n, Pg.Term.size(t))))
 
 # the bytes of a walk of the case tree tt: two cells a node at most (an
 # argument and a poison)
@@ -306,6 +326,8 @@ def Walk.post(+x: Hp.Cx, +st: Cr.Cir.State, +st2: Cr.Cir.State, +L: List<&2, U32
   Hp.H(x, st2, L2, rs, fs, Con{Hp.Ch{Lg.St.reg(st2, Mc.R.wenv()), e2}, Con{Hp.Ch{Lg.St.reg(st2, Mc.R.wargs()), ys2}, chs}}) &&
     Same(st, st2, Mc.M.walk.scr()) &&
     Nat.is_le(List.length(&2, U32, L2), Nat.add(List.length(&2, U32, L), Nat.mul(2n, Pg.Term.size(tt)))) &&
+    Hw(st, st2, Hp.Cx.fi(x), Nat.add(List.length(&2, U32, L), Nat.mul(2n, Pg.Term.size(tt)))) &&
+    Nat.is_le(Stat(st2), Stat(st)) &&
     I.Mb.is(Lg.Reg(st2, Mc.R.wn()), U32.from_nat(List.length(&2, A.Ag, e2))) && Walk.res(x, st2, e2, ys2, w)
 
 # The output and the input
@@ -433,7 +455,9 @@ law inc.spec:
   for +hr: {Lg.Reg(st, r) == Some{c} : Maybe<&2, U32>}
   for +hn: {Hp.V.Held(x, st, L, c, d, t) && Hp.V.rc(U32.to_nat(Lg.St.next(st)), Lg.St.cells(st), c, d) == True{} : Bool}
   for +hb: {Nat.is_le(List.length(&2, Hp.Rt, rs), 64n) == True{} : Bool}
-  Lg.Tot(Mc.M.inc(r), st, 0n, st2 => {Hp.H(x, st2, L, Con{Hp.Rt{c, d, t}, rs}, fs, chs) && Kept(st, st2, L, []) == True{} : Bool},
+  Lg.Tot(Mc.M.inc(r), st, 0n,
+    st2 => {Hp.H(x, st2, L, Con{Hp.Rt{c, d, t}, rs}, fs, chs) && Kept(st, st2, L, []) &&
+      U32.is_eq(Lg.St.next(st2), Lg.St.next(st)) && Nat.is_le(Stat(st2), Stat(st)) == True{} : Bool},
     Lg.No)
 
 # LAW: M.dec(r): the root of r loses its pointer; each cell that then has
@@ -453,7 +477,8 @@ law dec.spec:
   for +hr: {Lg.Reg(st, r) == Some{c} : Maybe<&2, U32>}
   for +hw: {K.Has(Mc.M.dec.scr(), r) == False{} : Bool}
   Lg.Tot(Mc.M.dec(r), st, 0n,
-    st2 => &L2:List<&2, U32> -> {Hp.H(x, st2, L2, rs, fs, chs) && Kept(st, st2, L2, Mc.M.dec.scr()) && Shrunk(L2, L) == True{} : Bool},
+    st2 => &L2:List<&2, U32> -> {Hp.H(x, st2, L2, rs, fs, chs) && Kept(st, st2, L2, Mc.M.dec.scr()) && Shrunk(L2, L) &&
+      U32.is_eq(Lg.St.next(st2), Lg.St.next(st)) && Nat.is_le(Stat(st2), Stat(st)) == True{} : Bool},
     Lg.No)
 
 # LAW: M.push(h, a, b), with h the header of the frame fr and a (b, Rwt's
@@ -475,7 +500,8 @@ law push.spec:
   for +he: {Evs([h, a, b], x, st, L, [Mc.R.fr(), Mc.R.free()]) == Some{[Fr.header(fr), ca, cb]} : Maybe<&2, List<&2, U32>>}
   Lg.Tot(Mc.M.push(h, a, b), st, I.Cells.bytes(Hp.Cx.fi(x), 1n+List.length(&2, U32, L)),
     st2 => &L2:List<&2, U32> -> {Hp.H(x, st2, L2, rs, Con{fr, fs}, chs) && Kept(st, st2, L, Mc.M.push.scr()) &&
-      Nat.is_le(List.length(&2, U32, L2), 1n+List.length(&2, U32, L)) == True{} : Bool},
+      Nat.is_le(List.length(&2, U32, L2), 1n+List.length(&2, U32, L)) &&
+      Hw(st, st2, Hp.Cx.fi(x), 1n+List.length(&2, U32, L)) && Nat.is_le(Stat(st2), Stat(st)) == True{} : Bool},
     Lg.No)
 
 # LAW: M.pop(): the top frame fr leaves the stack and is free; its terms'
@@ -492,7 +518,8 @@ law pop.spec:
   Lg.Tot(Mc.M.pop(), st, 0n,
     st2 => &L2:List<&2, U32> -> {Hp.H(x, st2, L2,
       Push.rts(fr, Hp.Fd(2n, Lg.St.cells(st), Lg.St.reg(st, Mc.R.sp())), Hp.Fd(3n, Lg.St.cells(st), Lg.St.reg(st, Mc.R.sp())), rs),
-      fs, chs) && Kept(st, st2, L2, Mc.M.pop.scr()) && Shrunk(L2, L) == True{} : Bool},
+      fs, chs) && Kept(st, st2, L2, Mc.M.pop.scr()) && Shrunk(L2, L) &&
+      U32.is_eq(Lg.St.next(st2), Lg.St.next(st)) && Nat.is_le(Stat(st2), Stat(st)) == True{} : Bool},
     Lg.No)
 
 # LAW: M.swap(h), with the top frame fr in h and h's value the header of
@@ -516,7 +543,7 @@ law swap.spec:
   Lg.Tot(Mc.M.swap(h), st, 0n,
     st2 => {Hp.H(x, st2, L, Con{Hp.Rt{Hp.Fd(2n, Lg.St.cells(st), Lg.St.reg(st, Mc.R.sp())), 0n, Fr.a(fr)}, rs}, Con{fr2, fs}, chs) &&
       I.Mb.is(Lg.Reg(st2, Mc.R.focus()), Hp.Fd(2n, Lg.St.cells(st), Lg.St.reg(st, Mc.R.sp()))) && I.Mb.is(Lg.Reg(st2, Mc.R.mode()), 0) &&
-      Same(st, st2, Mc.M.swap.scr()) == True{} : Bool},
+      Same(st, st2, Mc.M.swap.scr()) && U32.is_eq(Lg.St.next(st2), Lg.St.next(st)) && Nat.is_le(Stat(st2), Stat(st)) == True{} : Bool},
     Lg.No)
 
 # LAW: M.one(r), of an owned root c of t: a new chain of one local (Q0, not
@@ -537,7 +564,8 @@ law one.spec:
   Lg.Tot(Mc.M.one(r), st, I.Cells.bytes(Hp.Cx.fi(x), 1n+List.length(&2, U32, L)),
     st2 => &n:U32 -> &L2:List<&2, U32> -> {I.Mb.is(Lg.Reg(st2, Mc.R.wa()), n) && I.Mb.is(Lg.Reg(st2, Mc.R.cenv()), n) &&
       I.Mb.is(Lg.Reg(st2, Mc.R.clen()), 1) && Hp.H(x, st2, L2, rs, fs, Con{Hp.Ch{n, [A.Ag{Bk.Quan.Q0{}, False{}, t}]}, chs}) &&
-      Kept(st, st2, L, Mc.M.one.scr()) && Nat.is_le(List.length(&2, U32, L2), 1n+List.length(&2, U32, L)) == True{} : Bool},
+      Kept(st, st2, L, Mc.M.one.scr()) && Nat.is_le(List.length(&2, U32, L2), 1n+List.length(&2, U32, L)) &&
+      Hw(st, st2, Hp.Cx.fi(x), 1n+List.length(&2, U32, L)) && Nat.is_le(Stat(st2), Stat(st)) == True{} : Bool},
     Lg.No)
 
 # LAW: M.release.arg(a), of the head c of a chain: c is free and its term
@@ -558,7 +586,8 @@ law release_arg.spec:
   for +hw: {Nat.is_lt(a, Mc.Mach.regs()) && Bool.not(K.Has(Mc.M.release.arg.scr(), a)) == True{} : Bool}
   Lg.Tot(Mc.M.release.arg(a), st, 0n,
     st2 => &L2:List<&2, U32> -> {Hp.H(x, st2, L2, rs, fs, Con{Hp.Ch{Hp.Fd(1n, Lg.St.cells(st), c), as}, chs}) &&
-      Kept(st, st2, L2, Mc.M.release.arg.scr()) && Shrunk(L2, L) == True{} : Bool},
+      Kept(st, st2, L2, Mc.M.release.arg.scr()) && Shrunk(L2, L) &&
+      U32.is_eq(Lg.St.next(st2), Lg.St.next(st)) && Nat.is_le(Stat(st2), Stat(st)) == True{} : Bool},
     Lg.No)
 
 # LAW: M.release.all(l), of a whole chain from c: each of its cells is
@@ -578,7 +607,8 @@ law release_all.spec:
   for +hw: {Nat.is_lt(l, Mc.Mach.regs()) && Bool.not(K.Has(Mc.M.release.all.scr(), l)) == True{} : Bool}
   Lg.Tot(Mc.M.release.all(l), st, 0n,
     st2 => &L2:List<&2, U32> -> {Hp.H(x, st2, L2, rs, fs, chs) && I.Mb.is(Lg.Reg(st2, l), 0) &&
-      Kept(st, st2, L2, Con{l, Mc.M.release.all.scr()}) && Shrunk(L2, L) == True{} : Bool},
+      Kept(st, st2, L2, Con{l, Mc.M.release.all.scr()}) && Shrunk(L2, L) &&
+      U32.is_eq(Lg.St.next(st2), Lg.St.next(st)) && Nat.is_le(Stat(st2), Stat(st)) == True{} : Bool},
     Lg.No)
 
 # LAW: M.copy(n, src), src wt (a call's leaf, read at the depth 0) or z (a
@@ -610,7 +640,9 @@ law copy.spec:
     st2 => &n:U32 -> &L2:List<&2, U32> -> {I.Mb.is(Lg.Reg(st2, Mc.R.n()), n) &&
       Hp.H(x, st2, L2, Con{Hp.Rt{n, 0n, A.AM.copy(t, es)}, rs}, fs, Con{Hp.Ch{ce, es}, chs}) &&
       Kept(st, st2, L, Con{Mc.R.n(), Mc.M.copy.scr()}) &&
-      Nat.is_le(List.length(&2, U32, L2), Nat.add(List.length(&2, U32, L), Pg.Term.size(A.AM.copy(t, es)))) == True{} : Bool},
+      Nat.is_le(List.length(&2, U32, L2), Nat.add(List.length(&2, U32, L), Pg.Term.size(t))) &&
+      Hw(st, st2, Hp.Cx.fi(x), Nat.add(List.length(&2, U32, L), Nat.add(1n, Pg.Term.size(t)))) &&
+      Nat.is_le(Stat(st2), Stat(st)) == True{} : Bool},
     Lg.No)
 
 # LAW: M.walk(): the case tree at wt (a STATIC cell of the image, of the term
@@ -665,7 +697,8 @@ law input.spec:
   for +small: {Mc.Img.small(p, 0) == True{} : Bool}
   for +s: {I.Start(Mc.Img.cells(ds), i, m, k, len, pg, lim, first) == True{} : Bool}
   Lg.Tot(Mc.M.input(), I.St0(Mc.Mach.regs(), Mc.Img.cells(ds), first, k, pg, lim, i), Input.budget(first, i),
-    st => {MInv(I.Cx.of(ds, k, first), Mode0(st), A.AS{False{}, Pg.Program.start(i), []}) == True{} : Bool},
+    st => {MInv(I.Cx.of(ds, k, first), Mode0(st), A.AS{False{}, Pg.Program.start(i), []}) &&
+      Nat.is_le(Stat(Mode0(st)), 6144n) && U32.is_zero(Lg.St.reg(st, Mc.R.free())) == True{} : Bool},
     Lg.No)
 
 # LAW: a new term node over owned roots: M.make(r, ..) of a cell v whose

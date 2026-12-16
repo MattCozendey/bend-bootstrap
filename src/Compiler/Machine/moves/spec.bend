@@ -40,9 +40,16 @@ def Next.is(+x: Hp.Cx, o: A.AO, +st2: Cr.Cir.State) -> Bool:
     case A.AO.halt{_, _}:
       False{}
 
-# a round goes on to a state that MInv finds for the move's next state
-def Next(+x: Hp.Cx, o: A.AO) -> Cr.Cir.State -> Type:
-  st2 => {Next.is(x, o, st2) == True{} : Bool}
+# a round that goes on keeps the own cells within the larger of those before
+# it and its Need, and makes no STATIC cell
+def Next.mem(+x: Hp.Cx, +st: Cr.Cir.State, +s: A.AS, +st2: Cr.Cir.State) -> Bool:
+  Nat.is_le(Me.Stat(st2), Me.Stat(st)) &&
+    Nat.is_le(Me.Mem.cells(st2), Nat.max(Me.Mem.cells(st), Me.Need(Hp.Cx.ds(x), st, s)))
+
+# a round goes on to a state that MInv finds for the move's next state, with
+# the memory bounds of Next.mem
+def Next(+x: Hp.Cx, +st: Cr.Cir.State, +s: A.AS, o: A.AO) -> Cr.Cir.State -> Type:
+  st2 => {Next.is(x, o, st2) && Next.mem(x, st, s, st2) == True{} : Bool}
 
 def Halt.is(o: A.AO, +k: U32, +st2: Cr.Cir.State) -> Bool:
   match o:
@@ -109,7 +116,7 @@ law round.sim:
   for +st: Cr.Cir.State
   for +s: A.AS
   for +iv: {R.MInv(x, st, s) == True{} : Bool}
-  Lg.Tot(Mc.Mach.round(), st, Me.Budget(x, st, s), Next(x, A.AM.move(Hp.Cx.ds(x), Vb(st), s)),
+  Lg.Tot(Mc.Mach.round(), st, Me.Budget(x, st, s), Next(x, st, s, A.AM.move(Hp.Cx.ds(x), Vb(st), s)),
     Halt(A.AM.move(Hp.Cx.ds(x), Vb(st), s)))
 
 # LAW: the focus' VALUE flag is only on a value
@@ -132,7 +139,7 @@ law mv.ev.val:
   for +fs: List<&2, A.AF>
   for +iv: {R.MInv(x, st, A.AS{False{}, t, fs}) == True{} : Bool}
   for +hv: {Vb(st) || A.AM.former(t) == True{} : Bool}
-  Lg.Tot(Mc.M.ev(), st, Me.Budget(x, st, A.AS{False{}, t, fs}), Next(x, A.AO.next{A.AS{True{}, t, fs}}),
+  Lg.Tot(Mc.M.ev(), st, Me.Budget(x, st, A.AS{False{}, t, fs}), Next(x, st, A.AS{False{}, t, fs}, A.AO.next{A.AS{True{}, t, fs}}),
     Halt(A.AO.next{A.AS{True{}, t, fs}}))
 
 # LAW: mode 0, the focus Var i, not flagged VALUE: no step, halt 2
@@ -143,7 +150,7 @@ law mv.ev.var:
   for +fs: List<&2, A.AF>
   for +iv: {R.MInv(x, st, A.AS{False{}, Bk.Term.Var{i}, fs}) == True{} : Bool}
   for +hv: {Vb(st) == False{} : Bool}
-  Lg.Tot(Mc.M.ev(), st, Me.Budget(x, st, A.AS{False{}, Bk.Term.Var{i}, fs}), Next(x, A.AO.halt{2, []}), Halt(A.AO.halt{2, []}))
+  Lg.Tot(Mc.M.ev(), st, Me.Budget(x, st, A.AS{False{}, Bk.Term.Var{i}, fs}), Next(x, st, A.AS{False{}, Bk.Term.Var{i}, fs}, A.AO.halt{2, []}), Halt(A.AO.halt{2, []}))
 
 # LAW: mode 0, the focus App q f a, not flagged VALUE: f, in the frame
 # App q □ a
@@ -157,7 +164,7 @@ law mv.ev.app:
   for +iv: {R.MInv(x, st, A.AS{False{}, Bk.Term.App{q, f, a}, fs}) == True{} : Bool}
   for +hv: {Vb(st) == False{} : Bool}
   Lg.Tot(Mc.M.ev(), st, Me.Budget(x, st, A.AS{False{}, Bk.Term.App{q, f, a}, fs}),
-    Next(x, A.AO.next{A.AS{False{}, f, Con{A.AF{A.FK.arg{}, q, False{}, a, a}, fs}}}),
+    Next(x, st, A.AS{False{}, Bk.Term.App{q, f, a}, fs}, A.AO.next{A.AS{False{}, f, Con{A.AF{A.FK.arg{}, q, False{}, a, a}, fs}}}),
     Halt(A.AO.next{A.AS{False{}, f, Con{A.AF{A.FK.arg{}, q, False{}, a, a}, fs}}}))
 
 # LAW: mode 0, the focus Ref k, not flagged VALUE: the call of k's body on no
@@ -171,7 +178,7 @@ law mv.ev.ref:
   for +iv: {R.MInv(x, st, A.AS{False{}, Bk.Term.Ref{k}, fs}) == True{} : Bool}
   for +hv: {Vb(st) == False{} : Bool}
   Lg.Tot(Mc.M.ev(), st, Me.Budget(x, st, A.AS{False{}, Bk.Term.Ref{k}, fs}),
-    Next(x, A.AM.body(Hp.Cx.ds(x), El.Book.get(Hp.Cx.ds(x), k), [], A.AS{True{}, Bk.Term.Ref{k}, fs}, fs)),
+    Next(x, st, A.AS{False{}, Bk.Term.Ref{k}, fs}, A.AM.body(Hp.Cx.ds(x), El.Book.get(Hp.Cx.ds(x), k), [], A.AS{True{}, Bk.Term.Ref{k}, fs}, fs)),
     Halt(A.AM.body(Hp.Cx.ds(x), El.Book.get(Hp.Cx.ds(x), k), [], A.AS{True{}, Bk.Term.Ref{k}, fs}, fs)))
 
 # LAW: mode 0, the focus Ann a b, not flagged VALUE: a, a step
@@ -183,7 +190,7 @@ law mv.ev.ann:
   for +fs: List<&2, A.AF>
   for +iv: {R.MInv(x, st, A.AS{False{}, Bk.Term.Ann{a, b}, fs}) == True{} : Bool}
   for +hv: {Vb(st) == False{} : Bool}
-  Lg.Tot(Mc.M.ev(), st, Me.Budget(x, st, A.AS{False{}, Bk.Term.Ann{a, b}, fs}), Next(x, A.AO.next{A.AS{False{}, a, fs}}),
+  Lg.Tot(Mc.M.ev(), st, Me.Budget(x, st, A.AS{False{}, Bk.Term.Ann{a, b}, fs}), Next(x, st, A.AS{False{}, Bk.Term.Ann{a, b}, fs}, A.AO.next{A.AS{False{}, a, fs}}),
     Halt(A.AO.next{A.AS{False{}, a, fs}}))
 
 # LAW: mode 0, the focus Let q v f with q live, not flagged VALUE: v, in the
@@ -199,7 +206,7 @@ law mv.ev.let:
   for +hv: {Vb(st) == False{} : Bool}
   for +hq: {El.Quan.live(q) == True{} : Bool}
   Lg.Tot(Mc.M.ev(), st, Me.Budget(x, st, A.AS{False{}, Bk.Term.Let{q, v, f}, fs}),
-    Next(x, A.AO.next{A.AS{False{}, v, Con{A.AF{A.FK.let{}, q, False{}, f, f}, fs}}}),
+    Next(x, st, A.AS{False{}, Bk.Term.Let{q, v, f}, fs}, A.AO.next{A.AS{False{}, v, Con{A.AF{A.FK.let{}, q, False{}, f, f}, fs}}}),
     Halt(A.AO.next{A.AS{False{}, v, Con{A.AF{A.FK.let{}, q, False{}, f, f}, fs}}}))
 
 # LAW: mode 0, the focus Let q v f with q not live, not flagged VALUE: f with
@@ -215,7 +222,7 @@ law mv.ev.unlet:
   for +hv: {Vb(st) == False{} : Bool}
   for +hq: {El.Quan.live(q) == False{} : Bool}
   Lg.Tot(Mc.M.ev(), st, Me.Budget(x, st, A.AS{False{}, Bk.Term.Let{q, v, f}, fs}),
-    Next(x, A.AO.next{A.AS{False{}, A.AM.copy(f, [A.Ag{Bk.Quan.Q0{}, False{}, v}]), fs}}),
+    Next(x, st, A.AS{False{}, Bk.Term.Let{q, v, f}, fs}, A.AO.next{A.AS{False{}, A.AM.copy(f, [A.Ag{Bk.Quan.Q0{}, False{}, v}]), fs}}),
     Halt(A.AO.next{A.AS{False{}, A.AM.copy(f, [A.Ag{Bk.Quan.Q0{}, False{}, v}]), fs}}))
 
 # LAW: mode 0, the focus Tup q a b with q live, not flagged VALUE: a, in the
@@ -231,7 +238,7 @@ law mv.ev.tup:
   for +hv: {Vb(st) == False{} : Bool}
   for +hq: {El.Quan.live(q) == True{} : Bool}
   Lg.Tot(Mc.M.ev(), st, Me.Budget(x, st, A.AS{False{}, Bk.Term.Tup{q, a, b}, fs}),
-    Next(x, A.AO.next{A.AS{False{}, a, Con{A.AF{A.FK.tupb{}, q, False{}, b, b}, fs}}}),
+    Next(x, st, A.AS{False{}, Bk.Term.Tup{q, a, b}, fs}, A.AO.next{A.AS{False{}, a, Con{A.AF{A.FK.tupb{}, q, False{}, b, b}, fs}}}),
     Halt(A.AO.next{A.AS{False{}, a, Con{A.AF{A.FK.tupb{}, q, False{}, b, b}, fs}}}))
 
 # LAW: mode 0, the focus Tup q a b with q not live, not flagged VALUE: b, in
@@ -247,7 +254,7 @@ law mv.ev.tup0:
   for +hv: {Vb(st) == False{} : Bool}
   for +hq: {El.Quan.live(q) == False{} : Bool}
   Lg.Tot(Mc.M.ev(), st, Me.Budget(x, st, A.AS{False{}, Bk.Term.Tup{q, a, b}, fs}),
-    Next(x, A.AO.next{A.AS{False{}, b, Con{A.AF{A.FK.tupa{}, q, False{}, a, a}, fs}}}),
+    Next(x, st, A.AS{False{}, Bk.Term.Tup{q, a, b}, fs}, A.AO.next{A.AS{False{}, b, Con{A.AF{A.FK.tupa{}, q, False{}, a, a}, fs}}}),
     Halt(A.AO.next{A.AS{False{}, b, Con{A.AF{A.FK.tupa{}, q, False{}, a, a}, fs}}}))
 
 # LAW: mode 0, the focus Rwt e P f, not flagged VALUE: e, in the frame
@@ -262,7 +269,7 @@ law mv.ev.rwt:
   for +iv: {R.MInv(x, st, A.AS{False{}, Bk.Term.Rwt{e, P, f}, fs}) == True{} : Bool}
   for +hv: {Vb(st) == False{} : Bool}
   Lg.Tot(Mc.M.ev(), st, Me.Budget(x, st, A.AS{False{}, Bk.Term.Rwt{e, P, f}, fs}),
-    Next(x, A.AO.next{A.AS{False{}, e, Con{A.AF{A.FK.rwt{}, Bk.Quan.Q0{}, False{}, P, f}, fs}}}),
+    Next(x, st, A.AS{False{}, Bk.Term.Rwt{e, P, f}, fs}, A.AO.next{A.AS{False{}, e, Con{A.AF{A.FK.rwt{}, Bk.Quan.Q0{}, False{}, P, f}, fs}}}),
     Halt(A.AO.next{A.AS{False{}, e, Con{A.AF{A.FK.rwt{}, Bk.Quan.Q0{}, False{}, P, f}, fs}}}))
 
 # LAW: mode 0, the focus Min a b, not flagged VALUE: a, in the frame Min □ b
@@ -275,7 +282,7 @@ law mv.ev.min:
   for +iv: {R.MInv(x, st, A.AS{False{}, Bk.Term.Min{a, b}, fs}) == True{} : Bool}
   for +hv: {Vb(st) == False{} : Bool}
   Lg.Tot(Mc.M.ev(), st, Me.Budget(x, st, A.AS{False{}, Bk.Term.Min{a, b}, fs}),
-    Next(x, A.AO.next{A.AS{False{}, a, Con{A.AF{A.FK.minb{}, Bk.Quan.Q0{}, False{}, b, b}, fs}}}),
+    Next(x, st, A.AS{False{}, Bk.Term.Min{a, b}, fs}, A.AO.next{A.AS{False{}, a, Con{A.AF{A.FK.minb{}, Bk.Quan.Q0{}, False{}, b, b}, fs}}}),
     Halt(A.AO.next{A.AS{False{}, a, Con{A.AF{A.FK.minb{}, Bk.Quan.Q0{}, False{}, b, b}, fs}}}))
 
 # Laws: mode 1 (M.ret)
@@ -287,7 +294,7 @@ law mv.out:
   for +st: Cr.Cir.State
   for +v: Bk.Term
   for +iv: {R.MInv(x, st, A.AS{True{}, v, []}) == True{} : Bool}
-  Lg.Tot(Mc.M.ret(), st, Me.Budget(x, st, A.AS{True{}, v, []}), Next(x, A.AM.out(Pg.Program.unbytes(v))),
+  Lg.Tot(Mc.M.ret(), st, Me.Budget(x, st, A.AS{True{}, v, []}), Next(x, st, A.AS{True{}, v, []}, A.AM.out(Pg.Program.unbytes(v))),
     Halt(A.AM.out(Pg.Program.unbytes(v))))
 
 # LAW: mode 1, the value v into App q □ a (KNOWN k), q live and a not KNOWN:
@@ -306,7 +313,7 @@ law mv.ret.swap:
   for +hk: {Kind.is_app(kind) == True{} : Bool}
   for +hs: {El.Quan.live(q) && Bool.not(k) == True{} : Bool}
   Lg.Tot(Mc.M.ret(), st, Me.Budget(x, st, A.AS{True{}, v, Con{A.AF{kind, q, k, a, b}, fs}}),
-    Next(x, A.AO.next{A.AS{False{}, a, Con{A.AF{A.FK.fun{}, q, False{}, v, v}, fs}}}),
+    Next(x, st, A.AS{True{}, v, Con{A.AF{kind, q, k, a, b}, fs}}, A.AO.next{A.AS{False{}, a, Con{A.AF{A.FK.fun{}, q, False{}, v, v}, fs}}}),
     Halt(A.AO.next{A.AS{False{}, a, Con{A.AF{A.FK.fun{}, q, False{}, v, v}, fs}}}))
 
 # LAW: mode 1, the value Lam p f into App q □ a, not swapped: f with a put in
@@ -326,7 +333,7 @@ law mv.ret.app.lam:
   for +hk: {Kind.is_app(kind) == True{} : Bool}
   for +hs: {El.Quan.live(q) && Bool.not(k) == False{} : Bool}
   Lg.Tot(Mc.M.ret(), st, Me.Budget(x, st, A.AS{True{}, Bk.Term.Lam{p, f}, Con{A.AF{kind, q, k, a, b}, fs}}),
-    Next(x, A.AM.need(El.Quan.binds(p, q, a), A.AS{False{}, A.AM.copy(f, [A.Ag{Bk.Quan.Q0{}, False{}, a}]), fs})),
+    Next(x, st, A.AS{True{}, Bk.Term.Lam{p, f}, Con{A.AF{kind, q, k, a, b}, fs}}, A.AM.need(El.Quan.binds(p, q, a), A.AS{False{}, A.AM.copy(f, [A.Ag{Bk.Quan.Q0{}, False{}, a}]), fs})),
     Halt(A.AM.need(El.Quan.binds(p, q, a), A.AS{False{}, A.AM.copy(f, [A.Ag{Bk.Quan.Q0{}, False{}, a}]), fs})))
 
 # LAW: mode 1, the value Prj h into App q □ a, not swapped: the redex
@@ -345,7 +352,7 @@ law mv.ret.app.prj:
   for +hk: {Kind.is_app(kind) == True{} : Bool}
   for +hs: {El.Quan.live(q) && Bool.not(k) == False{} : Bool}
   Lg.Tot(Mc.M.ret(), st, Me.Budget(x, st, A.AS{True{}, Bk.Term.Prj{h}, Con{A.AF{kind, q, k, a, b}, fs}}),
-    Next(x, A.AM.redex(Hp.Cx.ds(x), q, Bk.Term.Prj{h}, a, fs)), Halt(A.AM.redex(Hp.Cx.ds(x), q, Bk.Term.Prj{h}, a, fs)))
+    Next(x, st, A.AS{True{}, Bk.Term.Prj{h}, Con{A.AF{kind, q, k, a, b}, fs}}, A.AM.redex(Hp.Cx.ds(x), q, Bk.Term.Prj{h}, a, fs)), Halt(A.AM.redex(Hp.Cx.ds(x), q, Bk.Term.Prj{h}, a, fs)))
 
 # LAW: mode 1, the value Mat j h m into App q □ a, not swapped: the redex
 # (AM.redex: on a label, h when it is j's, else m on it; else halt 2)
@@ -365,7 +372,7 @@ law mv.ret.app.mat:
   for +hk: {Kind.is_app(kind) == True{} : Bool}
   for +hs: {El.Quan.live(q) && Bool.not(k) == False{} : Bool}
   Lg.Tot(Mc.M.ret(), st, Me.Budget(x, st, A.AS{True{}, Bk.Term.Mat{j, h, m}, Con{A.AF{kind, q, k, a, b}, fs}}),
-    Next(x, A.AM.redex(Hp.Cx.ds(x), q, Bk.Term.Mat{j, h, m}, a, fs)),
+    Next(x, st, A.AS{True{}, Bk.Term.Mat{j, h, m}, Con{A.AF{kind, q, k, a, b}, fs}}, A.AM.redex(Hp.Cx.ds(x), q, Bk.Term.Mat{j, h, m}, a, fs)),
     Halt(A.AM.redex(Hp.Cx.ds(x), q, Bk.Term.Mat{j, h, m}, a, fs)))
 
 # LAW: mode 1, any other value v into App q □ a, not swapped: the call of the
@@ -385,7 +392,7 @@ law mv.ret.app.call:
   for +hs: {El.Quan.live(q) && Bool.not(k) == False{} : Bool}
   for +hc: {Head.calls(v) == True{} : Bool}
   Lg.Tot(Mc.M.ret(), st, Me.Budget(x, st, A.AS{True{}, v, Con{A.AF{kind, q, k, a, b}, fs}}),
-    Next(x, A.AM.redex(Hp.Cx.ds(x), q, v, a, fs)), Halt(A.AM.redex(Hp.Cx.ds(x), q, v, a, fs)))
+    Next(x, st, A.AS{True{}, v, Con{A.AF{kind, q, k, a, b}, fs}}, A.AM.redex(Hp.Cx.ds(x), q, v, a, fs)), Halt(A.AM.redex(Hp.Cx.ds(x), q, v, a, fs)))
 
 # LAW: mode 1, the value v into App q (Lam p f) □: f with v put in (its
 # copy), a step, when p binds v at q; else halt 2
@@ -401,7 +408,7 @@ law mv.ret.fun.lam:
   for +fs: List<&2, A.AF>
   for +iv: {R.MInv(x, st, A.AS{True{}, v, Con{A.AF{A.FK.fun{}, q, k, Bk.Term.Lam{p, f}, b}, fs}}) == True{} : Bool}
   Lg.Tot(Mc.M.ret(), st, Me.Budget(x, st, A.AS{True{}, v, Con{A.AF{A.FK.fun{}, q, k, Bk.Term.Lam{p, f}, b}, fs}}),
-    Next(x, A.AM.need(El.Quan.binds(p, q, v), A.AS{False{}, A.AM.copy(f, [A.Ag{Bk.Quan.Q0{}, False{}, v}]), fs})),
+    Next(x, st, A.AS{True{}, v, Con{A.AF{A.FK.fun{}, q, k, Bk.Term.Lam{p, f}, b}, fs}}, A.AM.need(El.Quan.binds(p, q, v), A.AS{False{}, A.AM.copy(f, [A.Ag{Bk.Quan.Q0{}, False{}, v}]), fs})),
     Halt(A.AM.need(El.Quan.binds(p, q, v), A.AS{False{}, A.AM.copy(f, [A.Ag{Bk.Quan.Q0{}, False{}, v}]), fs})))
 
 # LAW: mode 1, the value v into App q (Prj h) □: the redex
@@ -416,7 +423,7 @@ law mv.ret.fun.prj:
   for +fs: List<&2, A.AF>
   for +iv: {R.MInv(x, st, A.AS{True{}, v, Con{A.AF{A.FK.fun{}, q, k, Bk.Term.Prj{h}, b}, fs}}) == True{} : Bool}
   Lg.Tot(Mc.M.ret(), st, Me.Budget(x, st, A.AS{True{}, v, Con{A.AF{A.FK.fun{}, q, k, Bk.Term.Prj{h}, b}, fs}}),
-    Next(x, A.AM.redex(Hp.Cx.ds(x), q, Bk.Term.Prj{h}, v, fs)), Halt(A.AM.redex(Hp.Cx.ds(x), q, Bk.Term.Prj{h}, v, fs)))
+    Next(x, st, A.AS{True{}, v, Con{A.AF{A.FK.fun{}, q, k, Bk.Term.Prj{h}, b}, fs}}, A.AM.redex(Hp.Cx.ds(x), q, Bk.Term.Prj{h}, v, fs)), Halt(A.AM.redex(Hp.Cx.ds(x), q, Bk.Term.Prj{h}, v, fs)))
 
 # LAW: mode 1, the value v into App q (Mat j h m) □: the redex
 law mv.ret.fun.mat:
@@ -432,7 +439,7 @@ law mv.ret.fun.mat:
   for +fs: List<&2, A.AF>
   for +iv: {R.MInv(x, st, A.AS{True{}, v, Con{A.AF{A.FK.fun{}, q, k, Bk.Term.Mat{j, h, m}, b}, fs}}) == True{} : Bool}
   Lg.Tot(Mc.M.ret(), st, Me.Budget(x, st, A.AS{True{}, v, Con{A.AF{A.FK.fun{}, q, k, Bk.Term.Mat{j, h, m}, b}, fs}}),
-    Next(x, A.AM.redex(Hp.Cx.ds(x), q, Bk.Term.Mat{j, h, m}, v, fs)),
+    Next(x, st, A.AS{True{}, v, Con{A.AF{A.FK.fun{}, q, k, Bk.Term.Mat{j, h, m}, b}, fs}}, A.AM.redex(Hp.Cx.ds(x), q, Bk.Term.Mat{j, h, m}, v, fs)),
     Halt(A.AM.redex(Hp.Cx.ds(x), q, Bk.Term.Mat{j, h, m}, v, fs)))
 
 # LAW: mode 1, the value v into App q g □, any other g: the call of the head
@@ -449,7 +456,7 @@ law mv.ret.fun.call:
   for +iv: {R.MInv(x, st, A.AS{True{}, v, Con{A.AF{A.FK.fun{}, q, k, g, b}, fs}}) == True{} : Bool}
   for +hc: {Head.calls(g) == True{} : Bool}
   Lg.Tot(Mc.M.ret(), st, Me.Budget(x, st, A.AS{True{}, v, Con{A.AF{A.FK.fun{}, q, k, g, b}, fs}}),
-    Next(x, A.AM.redex(Hp.Cx.ds(x), q, g, v, fs)), Halt(A.AM.redex(Hp.Cx.ds(x), q, g, v, fs)))
+    Next(x, st, A.AS{True{}, v, Con{A.AF{A.FK.fun{}, q, k, g, b}, fs}}, A.AM.redex(Hp.Cx.ds(x), q, g, v, fs)), Halt(A.AM.redex(Hp.Cx.ds(x), q, g, v, fs)))
 
 # LAW: mode 1, the value v into Let q □ f: f with v put in (its copy), a step,
 # when q may hold v; else halt 2
@@ -464,7 +471,7 @@ law mv.ret.let:
   for +fs: List<&2, A.AF>
   for +iv: {R.MInv(x, st, A.AS{True{}, v, Con{A.AF{A.FK.let{}, q, k, f, b}, fs}}) == True{} : Bool}
   Lg.Tot(Mc.M.ret(), st, Me.Budget(x, st, A.AS{True{}, v, Con{A.AF{A.FK.let{}, q, k, f, b}, fs}}),
-    Next(x, A.AM.need(El.Quan.fits(q, v), A.AS{False{}, A.AM.copy(f, [A.Ag{Bk.Quan.Q0{}, False{}, v}]), fs})),
+    Next(x, st, A.AS{True{}, v, Con{A.AF{A.FK.let{}, q, k, f, b}, fs}}, A.AM.need(El.Quan.fits(q, v), A.AS{False{}, A.AM.copy(f, [A.Ag{Bk.Quan.Q0{}, False{}, v}]), fs})),
     Halt(A.AM.need(El.Quan.fits(q, v), A.AS{False{}, A.AM.copy(f, [A.Ag{Bk.Quan.Q0{}, False{}, v}]), fs})))
 
 # LAW: mode 1, the value v into Tup q □ b: b, to evaluate, in the frame
@@ -480,7 +487,7 @@ law mv.ret.tupb:
   for +fs: List<&2, A.AF>
   for +iv: {R.MInv(x, st, A.AS{True{}, v, Con{A.AF{A.FK.tupb{}, q, k, a, b}, fs}}) == True{} : Bool}
   Lg.Tot(Mc.M.ret(), st, Me.Budget(x, st, A.AS{True{}, v, Con{A.AF{A.FK.tupb{}, q, k, a, b}, fs}}),
-    Next(x, A.AO.next{A.AS{False{}, a, Con{A.AF{A.FK.tupa{}, q, False{}, v, v}, fs}}}),
+    Next(x, st, A.AS{True{}, v, Con{A.AF{A.FK.tupb{}, q, k, a, b}, fs}}, A.AO.next{A.AS{False{}, a, Con{A.AF{A.FK.tupa{}, q, False{}, v, v}, fs}}}),
     Halt(A.AO.next{A.AS{False{}, a, Con{A.AF{A.FK.tupa{}, q, False{}, v, v}, fs}}}))
 
 # LAW: mode 1, the value v into Tup q a □: the value Tup q a v
@@ -495,7 +502,7 @@ law mv.ret.tupa:
   for +fs: List<&2, A.AF>
   for +iv: {R.MInv(x, st, A.AS{True{}, v, Con{A.AF{A.FK.tupa{}, q, k, a, b}, fs}}) == True{} : Bool}
   Lg.Tot(Mc.M.ret(), st, Me.Budget(x, st, A.AS{True{}, v, Con{A.AF{A.FK.tupa{}, q, k, a, b}, fs}}),
-    Next(x, A.AO.next{A.AS{True{}, Bk.Term.Tup{q, a, v}, fs}}), Halt(A.AO.next{A.AS{True{}, Bk.Term.Tup{q, a, v}, fs}}))
+    Next(x, st, A.AS{True{}, v, Con{A.AF{A.FK.tupa{}, q, k, a, b}, fs}}, A.AO.next{A.AS{True{}, Bk.Term.Tup{q, a, v}, fs}}), Halt(A.AO.next{A.AS{True{}, Bk.Term.Tup{q, a, v}, fs}}))
 
 # LAW: mode 1, the value v into Rwt □ P f: f, a step, when v is Rfl; else
 # halt 2
@@ -510,7 +517,7 @@ law mv.ret.rwt:
   for +fs: List<&2, A.AF>
   for +iv: {R.MInv(x, st, A.AS{True{}, v, Con{A.AF{A.FK.rwt{}, q, k, P, f}, fs}}) == True{} : Bool}
   Lg.Tot(Mc.M.ret(), st, Me.Budget(x, st, A.AS{True{}, v, Con{A.AF{A.FK.rwt{}, q, k, P, f}, fs}}),
-    Next(x, A.AM.need(A.AM.is_rfl(v), A.AS{False{}, f, fs})), Halt(A.AM.need(A.AM.is_rfl(v), A.AS{False{}, f, fs})))
+    Next(x, st, A.AS{True{}, v, Con{A.AF{A.FK.rwt{}, q, k, P, f}, fs}}, A.AM.need(A.AM.is_rfl(v), A.AS{False{}, f, fs})), Halt(A.AM.need(A.AM.is_rfl(v), A.AS{False{}, f, fs})))
 
 # LAW: mode 1, the value v into Min □ b: b, to evaluate, in the frame Min v □
 # (M.swap)
@@ -525,7 +532,7 @@ law mv.ret.minb:
   for +fs: List<&2, A.AF>
   for +iv: {R.MInv(x, st, A.AS{True{}, v, Con{A.AF{A.FK.minb{}, q, k, a, b}, fs}}) == True{} : Bool}
   Lg.Tot(Mc.M.ret(), st, Me.Budget(x, st, A.AS{True{}, v, Con{A.AF{A.FK.minb{}, q, k, a, b}, fs}}),
-    Next(x, A.AO.next{A.AS{False{}, a, Con{A.AF{A.FK.mina{}, Bk.Quan.Q0{}, False{}, v, v}, fs}}}),
+    Next(x, st, A.AS{True{}, v, Con{A.AF{A.FK.minb{}, q, k, a, b}, fs}}, A.AO.next{A.AS{False{}, a, Con{A.AF{A.FK.mina{}, Bk.Quan.Q0{}, False{}, v, v}, fs}}}),
     Halt(A.AO.next{A.AS{False{}, a, Con{A.AF{A.FK.mina{}, Bk.Quan.Q0{}, False{}, v, v}, fs}}}))
 
 # LAW: mode 1, the value v into Min a □: their meet, a step; halt 2 when there
@@ -541,7 +548,7 @@ law mv.ret.mina:
   for +fs: List<&2, A.AF>
   for +iv: {R.MInv(x, st, A.AS{True{}, v, Con{A.AF{A.FK.mina{}, q, k, a, b}, fs}}) == True{} : Bool}
   Lg.Tot(Mc.M.ret(), st, Me.Budget(x, st, A.AS{True{}, v, Con{A.AF{A.FK.mina{}, q, k, a, b}, fs}}),
-    Next(x, A.AM.meet(El.Eval.meet(a, v), fs)), Halt(A.AM.meet(El.Eval.meet(a, v), fs)))
+    Next(x, st, A.AS{True{}, v, Con{A.AF{A.FK.mina{}, q, k, a, b}, fs}}, A.AM.meet(El.Eval.meet(a, v), fs)), Halt(A.AM.meet(El.Eval.meet(a, v), fs)))
 
 # Laws: M.call's loop to frames
 # -----------------------------
@@ -564,5 +571,6 @@ law call.frames:
   for +hw: {Lg.Reg(st, Mc.R.wh()) == Some{c} : Maybe<&2, U32>}
   Lg.Tot(Call.frames(), st, I.Cells.bytes(Hp.Cx.fi(x), 1n+List.length(&2, U32, L)),
     st2 => &L2:List<&2, U32> -> {Hp.H(x, st2, L2, rs, Call.fs(ys, fs), chs) && I.Mb.is(Lg.Reg(st2, Mc.R.wh()), 0) &&
-      R.Same(st, st2, Call.frames.scr()) && Nat.is_le(List.length(&2, U32, L2), List.length(&2, U32, L)) == True{} : Bool},
+      R.Same(st, st2, Call.frames.scr()) && Nat.is_le(List.length(&2, U32, L2), List.length(&2, U32, L)) &&
+      R.Hw(st, st2, Hp.Cx.fi(x), 1n+List.length(&2, U32, L)) && Nat.is_le(Me.Stat(st2), Me.Stat(st)) == True{} : Bool},
     Lg.No)

@@ -487,9 +487,10 @@ def asm.rnd(+x: Hp.Cx, +st: Cr.Cir.State, +s: A.AS, +j: {Asm.J(x, st, s) == True
   +ok0 = K.bool.and_r(R.MInv(x, st, s), A.AS.ok0(ds, s), j)
   +ok = A.am.ok(ds, Mv.Vb(st), s, K.bool.and_i(A.AS.ok0(ds, s), Bool.or(Bool.not(Mv.Vb(st)), El.Eval.vals(ds, A.AS.focus(s), False{})), ok0,
     Mv.inv.vb(x, st, s, iv)))
-  Lg.tot.wk(Mc.Mach.round(), st, Me.Budget(x, st, s), Me.Budget(x, st, s), Mv.Next(x, o), u => Asm.Rnd(x, A.AS.term(s), A.AS.w(s), u),
+  Lg.tot.wk(Mc.Mach.round(), st, Me.Budget(x, st, s), Me.Budget(x, st, s), Mv.Next(x, st, s, o), u => Asm.Rnd(x, A.AS.term(s), A.AS.w(s), u),
     Mv.Halt(o), k => st2 => Asm.HR(ds, A.AS.term(s), k, st2), LgP.lg.le_refl(Me.Budget(x, st, s)),
-    u => h => asm.rnd.next(x, s, o, u, ok, h), k => st2 => h => asm.rnd.halt(ds, s, o, k, st2, ok, h), Mv.round.sim(x, st, s, iv))
+    +u => h => asm.rnd.next(x, s, o, u, ok, K.bool.and_l(Mv.Next.is(x, o, u), Mv.Next.mem(x, st, s, u), h)),
+    k => st2 => h => asm.rnd.halt(ds, s, o, k, st2, ok, h), Mv.round.sim(x, st, s, iv))
 
 # The loop gives what Eval gives
 # ------------------------------
@@ -813,9 +814,27 @@ def asm.mem.oom(+p: List<&2, Word(8n)>, +ds: List<&2, Bk.Def>, +i: List<&2, Word
   asm.lt.abs(Lg.Lim(st), Me.Budget(Asm.x0(ds, k, first), st, s), z,
     asm.le.trans(Me.Budget(Asm.x0(ds, k, first), st, s), nd, Lg.Lim(st), hb, hl))
 
+def asm.round.mem.go(+x: Hp.Cx, +st: Cr.Cir.State, +s: A.AS, +u: Cr.Cir.State, +o: A.AO,
+  a: Or({Cr.Cir.Out.next{u} == Cr.Cir.Out.not_done{} : Cr.Cir.Out},
+    Lg.Ok(Cr.Cir.Out.next{u}, Lg.Lim(st), Me.Budget(x, st, s), Mv.Next(x, st, s, o), Mv.Halt(o)))) ->
+  {Mv.Next.mem(x, st, s, u) == True{} : Bool}:
+  match a:
+    case Inl{e}:
+      Empty.absurd({Mv.Next.mem(x, st, s, u) == True{} : Bool}, asm.nd(Cr.Cir.Out.next{u}, e, Unit{}))
+    case Inr{h}:
+      K.bool.and_r(Mv.Next.is(x, o, u), Mv.Next.mem(x, st, s, u), h)
+
+def asm.round.mem(+x: Hp.Cx, +st: Cr.Cir.State, +s: A.AS, +iv: {R.MInv(x, st, s) == True{} : Bool},
+  +f0: Nat, +u: Cr.Cir.State, +er: {Cr.Cir.exec(f0, Mc.Mach.round(), st) == Cr.Cir.Out.next{u} : Cr.Cir.Out}) ->
+  {Mv.Next.mem(x, st, s, u) == True{} : Bool}:
+  +o = A.AM.move(Hp.Cx.ds(x), Mv.Vb(st), s)
+  a = Lg.tot.any(Mc.Mach.round(), st, Me.Budget(x, st, s), Mv.Next(x, st, s, o), Mv.Halt(o), Mv.round.sim(x, st, s, iv), f0)
+  asm.round.mem.go(x, st, s, u, o,
+    (%er : Or({_ == Cr.Cir.Out.not_done{} : Cr.Cir.Out}, Lg.Ok(_, Lg.Lim(st), Me.Budget(x, st, s), Mv.Next(x, st, s, o), Mv.Halt(o))); a))
+
 # the memory facts after a round that goes on from st to u: the limit is the
 # same (frame.fixed), no new cache cell and next - first within Peak
-# (round.mem, need.peak)
+# (round.sim's Next.mem, need.peak)
 def asm.mem.next(+p: List<&2, Word(8n)>, +ds: List<&2, Bk.Def>, +i: List<&2, Word(8n)>, +k: U32, +pg: U32, +lim: U32, +first: U32,
   +n: Nat, +o: List<&2, Word(8n)>, +c: Nat, +jj: Nat, +kk: Nat, +f0: Nat, +st: Cr.Cir.State, +s: A.AS, +u: Cr.Cir.State,
   +jn: Nat, +s2: A.AS,
@@ -837,7 +856,7 @@ def asm.mem.next(+p: List<&2, Word(8n)>, +ds: List<&2, Bk.Def>, +i: List<&2, Wor
   +hm = K.bool.and_r(Bool.and(Bool.and(ht, Nat.is_eq(Lg.Lim(st), L0)), Nat.is_le(Me.Stat(st), c)),
     Nat.is_le(Me.Mem.cells(st), Me.Peak(ds, c, S)), hs)
   +hj = {(%hjk : {Nat.is_le(jj, _) == True{} : Bool}; asm.le.add(jj, kk)) : {Nat.is_le(jj, n) == True{} : Bool}}
-  +rm = Me.round.mem(Asm.x0(ds, k, first), st, s, iv, f0, u, er)
+  +rm = asm.round.mem(Asm.x0(ds, k, first), st, s, iv, f0, u, er)
   +nm = Nat.max(Me.Mem.cells(st), Me.Need(ds, st, s))
   +np = Me.need.peak(p, ds, i, n, jj, o, c, st, s, rd, he, hj, K.bool.and_l(ht, Nat.is_eq(Lg.Lim(st), L0), hs2), hst)
   +el = K.nat.is_eq_ok(Lg.Lim(st), L0, K.bool.and_r(ht, Nat.is_eq(Lg.Lim(st), L0), hs2))
@@ -1162,14 +1181,22 @@ def Asm.tail() -> Cr.Cir.Stmt:
 def Asm.s0(+i: List<&2, Word(8n)>) -> A.AS:
   A.AS{False{}, Pg.Program.start(i), []}
 
-# M.input's post: MInv of the start term once the mode is 0
+# M.input's post: MInv of the start term once the mode is 0, cache <= 6144, free == 0
 def Asm.In(+ds: List<&2, Bk.Def>, +i: List<&2, Word(8n)>, +k: U32, +first: U32, +st: Cr.Cir.State) -> Bool:
-  R.MInv(Asm.x0(ds, k, first), R.Mode0(st), Asm.s0(i))
+  R.MInv(Asm.x0(ds, k, first), R.Mode0(st), Asm.s0(i)) &&
+    Nat.is_le(R.Stat(R.Mode0(st)), 6144n) && U32.is_zero(Lg.St.reg(st, Mc.R.free()))
+
+def asm.in.iv(+ds: List<&2, Bk.Def>, +i: List<&2, Word(8n)>, +k: U32, +first: U32, +st: Cr.Cir.State,
+  +h: {Asm.In(ds, i, k, first, st) == True{} : Bool}) -> {R.MInv(Asm.x0(ds, k, first), R.Mode0(st), Asm.s0(i)) == True{} : Bool}:
+  K.bool.and_l(R.MInv(Asm.x0(ds, k, first), R.Mode0(st), Asm.s0(i)), Nat.is_le(R.Stat(R.Mode0(st)), 6144n),
+    K.bool.and_l(Bool.and(R.MInv(Asm.x0(ds, k, first), R.Mode0(st), Asm.s0(i)), Nat.is_le(R.Stat(R.Mode0(st)), 6144n)),
+      U32.is_zero(Lg.St.reg(st, Mc.R.free())), h))
 
 # J at the loop's start: MInv, and the start term is canonical
 def asm.j0(+ds: List<&2, Bk.Def>, +i: List<&2, Word(8n)>, +k: U32, +first: U32, +st: Cr.Cir.State,
   +iv: {Asm.In(ds, i, k, first, st) == True{} : Bool}) -> {Asm.J(Asm.x0(ds, k, first), R.Mode0(st), Asm.s0(i)) == True{} : Bool}:
-  K.bool.and_i(R.MInv(Asm.x0(ds, k, first), R.Mode0(st), Asm.s0(i)), A.AS.ok0(ds, Asm.s0(i)), iv, C.canon.start(i))
+  K.bool.and_i(R.MInv(Asm.x0(ds, k, first), R.Mode0(st), Asm.s0(i)), A.AS.ok0(ds, Asm.s0(i)),
+    asm.in.iv(ds, i, k, first, st, iv), C.canon.start(i))
 
 # the mode is a register of the state after M.input
 def asm.hr0(+ds: List<&2, Bk.Def>, +i: List<&2, Word(8n)>, +k: U32, +first: U32, +st: Cr.Cir.State,
@@ -1177,7 +1204,8 @@ def asm.hr0(+ds: List<&2, Bk.Def>, +i: List<&2, Word(8n)>, +k: U32, +first: U32,
   +x = Asm.x0(ds, k, first)
   +st1 = R.Mode0(st)
   +em = MvP.rd.mb(Lg.Reg(st1, Mc.R.mode()), 0, K.bool.and_l(R.MInv.mode(st1, False{}),
-    Hp.H(x, st1, Hp.V.Live(st1), [Hp.Rt{Lg.St.reg(st1, Mc.R.focus()), 0n, Pg.Program.start(i)}], [], []), iv))
+    Hp.H(x, st1, Hp.V.Live(st1), [Hp.Rt{Lg.St.reg(st1, Mc.R.focus()), 0n, Pg.Program.start(i)}], [], []),
+    asm.in.iv(ds, i, k, first, st, iv)))
   (%Lg.nregs.set(st, Mc.R.mode(), 0) : {Nat.is_lt(Mc.R.mode(), _) == True{} : Bool}; Lg.reg.lt(st1, Mc.R.mode(), 0, em))
 
 # the rest of Mach.code after M.input, at any fuel: the loop's HE
