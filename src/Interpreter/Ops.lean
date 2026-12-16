@@ -78,19 +78,19 @@ def Op.name : Op → String
   | shl => "U32.shl"
   | shln => "U32.shln"
   | cmp => "U32.cmp"
-  | is_eq => "U32.is_eq"
-  | is_ne => "U32.is_ne"
-  | is_lt => "U32.is_lt"
-  | is_le => "U32.is_le"
-  | is_gt => "U32.is_gt"
-  | is_ge => "U32.is_ge"
-  | is_zero => "U32.is_zero"
+  | is_eq => "U32.is__eq"
+  | is_ne => "U32.is__ne"
+  | is_lt => "U32.is__lt"
+  | is_le => "U32.is__le"
+  | is_gt => "U32.is__gt"
+  | is_ge => "U32.is__ge"
+  | is_zero => "U32.is__zero"
   | and => "U32.and"
   | or => "U32.or"
   | inc => "U32.inc"
-  | to_nat => "U32.to_nat"
-  | word_to_nat => "Word.to_nat"
-  | from_nat => "U32.from_nat"
+  | to_nat => "U32.to__nat"
+  | word_to_nat => "Word.to__nat"
+  | from_nat => "U32.from__nat"
   | add => "U32.add"
   | sub => "U32.sub"
   | lit _ _ => ""
@@ -109,7 +109,7 @@ def cmpDefs : List (String × Term) :=
    ("Word.cmp.fin", «opsDefs.Word.cmp.fin».v), ("Bool.cmp", «opsDefs.Bool.cmp».v)]
 
 def adcDefs : List (String × Term) :=
-  [("Word.adc.group", «opsDefs.Word.adc.group».v), ("Bool.full_add", «opsDefs.Bool.full_add».v),
+  [("Word.adc.group", «opsDefs.Word.adc.group».v), ("Bool.full__add", «opsDefs.Bool.full__add».v),
    ("Bool.xor", «opsDefs.Bool.xor».v), ("Bool.not", «opsDefs.Bool.not».v),
    ("Bool.and", «opsDefs.Bool.and».v), ("Bool.or", «opsDefs.Bool.or».v)]
 
@@ -119,24 +119,24 @@ def Op.defs : Op → List (String × Term)
   | shl => shlDefs
   | shln => ("U32.shln", «opsDefs.U32.shln».v) :: shlDefs
   | cmp => cmpDefs
-  | is_eq => ("U32.is_eq", «opsDefs.U32.is_eq».v) :: ("Cmp.is_eq", «opsDefs.Cmp.is_eq».v) :: cmpDefs
-  | is_ne => ("U32.is_ne", «opsDefs.U32.is_ne».v) :: ("Cmp.is_eq", «opsDefs.Cmp.is_eq».v) ::
+  | is_eq => ("U32.is__eq", «opsDefs.U32.is__eq».v) :: ("Cmp.is__eq", «opsDefs.Cmp.is__eq».v) :: cmpDefs
+  | is_ne => ("U32.is__ne", «opsDefs.U32.is__ne».v) :: ("Cmp.is__eq", «opsDefs.Cmp.is__eq».v) ::
       ("Bool.not", «opsDefs.Bool.not».v) :: cmpDefs
-  | is_lt => ("U32.is_lt", «opsDefs.U32.is_lt».v) :: ("Cmp.is_lt", «opsDefs.Cmp.is_lt».v) :: cmpDefs
-  | is_le => ("U32.is_le", «opsDefs.U32.is_le».v) :: ("Cmp.is_le", «opsDefs.Cmp.is_le».v) :: cmpDefs
-  | is_gt => ("U32.is_gt", «opsDefs.U32.is_gt».v) :: ("Cmp.is_gt", «opsDefs.Cmp.is_gt».v) :: cmpDefs
-  | is_ge => ("U32.is_ge", «opsDefs.U32.is_ge».v) :: ("Cmp.is_ge", «opsDefs.Cmp.is_ge».v) :: cmpDefs
-  | is_zero => ("U32.is_zero", «opsDefs.U32.is_zero».v) :: ("U32.is_eq", «opsDefs.U32.is_eq».v) ::
-      ("Cmp.is_eq", «opsDefs.Cmp.is_eq».v) :: ("U32.lit0", «opsDefs.U32.lit0».v) :: cmpDefs
+  | is_lt => ("U32.is__lt", «opsDefs.U32.is__lt».v) :: ("Cmp.is__lt", «opsDefs.Cmp.is__lt».v) :: cmpDefs
+  | is_le => ("U32.is__le", «opsDefs.U32.is__le».v) :: ("Cmp.is__le", «opsDefs.Cmp.is__le».v) :: cmpDefs
+  | is_gt => ("U32.is__gt", «opsDefs.U32.is__gt».v) :: ("Cmp.is__gt", «opsDefs.Cmp.is__gt».v) :: cmpDefs
+  | is_ge => ("U32.is__ge", «opsDefs.U32.is__ge».v) :: ("Cmp.is__ge", «opsDefs.Cmp.is__ge».v) :: cmpDefs
+  | is_zero => ("U32.is__zero", «opsDefs.U32.is__zero».v) :: ("U32.is__eq", «opsDefs.U32.is__eq».v) ::
+      ("Cmp.is__eq", «opsDefs.Cmp.is__eq».v) :: ("U32.lit0", «opsDefs.U32.lit0».v) :: cmpDefs
   | and => [("U32.and", «opsDefs.U32.and».v), ("Word.and", «opsDefs.Word.and».v),
       ("Bool.and", «opsDefs.Bool.and».v)]
   | or => [("U32.or", «opsDefs.U32.or».v), ("Word.or", «opsDefs.Word.or».v),
       ("Bool.or", «opsDefs.Bool.or».v)]
   | inc => [("U32.inc", «opsDefs.U32.inc».v), ("Word.inc", «opsDefs.Word.inc».v)]
-  | to_nat => [("U32.to_nat", «opsDefs.U32.to_nat».v), ("Word.to_nat", «opsDefs.Word.to_nat».v),
+  | to_nat => [("U32.to__nat", «opsDefs.U32.to__nat».v), ("Word.to__nat", «opsDefs.Word.to__nat».v),
       ("Nat.double", «opsDefs.Nat.double».v)]
-  | word_to_nat => [("Word.to_nat", «opsDefs.Word.to_nat».v), ("Nat.double", «opsDefs.Nat.double».v)]
-  | from_nat => [("U32.from_nat", «opsDefs.U32.from_nat».v), ("U32.lit0", «opsDefs.U32.lit0».v),
+  | word_to_nat => [("Word.to__nat", «opsDefs.Word.to__nat».v), ("Nat.double", «opsDefs.Nat.double».v)]
+  | from_nat => [("U32.from__nat", «opsDefs.U32.from__nat».v), ("U32.lit0", «opsDefs.U32.lit0».v),
       ("U32.inc", «opsDefs.U32.inc».v), ("Word.inc", «opsDefs.Word.inc».v)]
   | add => ("U32.add", «opsDefs.U32.add».v) :: ("Word.add", «opsDefs.Word.add».v) :: adcDefs
   | sub => ("U32.sub", «opsDefs.U32.sub».v) :: ("Word.sub", «opsDefs.Word.sub».v) :: adcDefs

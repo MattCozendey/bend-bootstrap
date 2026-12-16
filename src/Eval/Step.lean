@@ -149,13 +149,13 @@ private theorem unlet_run (h : Contains B evalVersion)
 -- Eval.step.tup_b puts the step of b back in the pair
 private theorem tup_b_run (h : Contains B evalVersion)
     (rs : RunsArgs B es [(Q1, Form.quan q), (Q1, Form.term a), (Q1, Form.maybe Form.term sb)]) :
-    Runs B (spine (Ref "Eval.step.tup_b") es) (Form.maybe Form.term (sb.map (Tup q a ·))) := by
-  have hk := h «evalVersion.Eval.step.tup_b» (by simp [evalVersion])
+    Runs B (spine (Ref "Eval.step.tup__b") es) (Form.maybe Form.term (sb.map (Tup q a ·))) := by
+  have hk := h «evalVersion.Eval.step.tup__b» (by simp [evalVersion])
   refine runs_call hk rs ?_ ?_ (.refl (value_maybe fun _ => value_term))
   all_goals cases sb
   all_goals first
-    | (intro m hm; simp at hm; rcases m with _ | _ | _ | m <;> first | omega | simp [«evalVersion.Eval.step.tup_b», walk, Form.maybe, Form.some, ctor, takes, bindsAt, Quan.live])
-    | simp [«evalVersion.Eval.step.tup_b», walk, Form.maybe, Form.some, Form.term, ctor, takes, bindsAt, Quan.live, Quan.fld, Term.sub, Env.sub, Term.spine]
+    | (intro m hm; simp at hm; rcases m with _ | _ | _ | m <;> first | omega | simp [«evalVersion.Eval.step.tup__b», walk, Form.maybe, Form.some, ctor, takes, bindsAt, Quan.live])
+    | simp [«evalVersion.Eval.step.tup__b», walk, Form.maybe, Form.some, Form.term, ctor, takes, bindsAt, Quan.live, Quan.fld, Term.sub, Env.sub, Term.spine]
 
 -- Eval.step.cast gives f, when e is Rfl
 private theorem cast_run (h : Contains B evalVersion)
@@ -246,7 +246,7 @@ theorem step_version (h : Contains B evalVersion) :
       | (refine runs_call hl rs ?_ ?_ (.refl (value_maybe fun _ => value_term))
          · (intro m hm; simp at hm; rcases m with _ | _ | _ | _ | _ | _ | _ | _ | _ | m <;> first | omega | simp [«evalVersion.Eval.step.tup», hq, hs, hv, walk, Form.maybe, Form.some, Form.bool, ctor, takes, bindsAt, live1, live2, Quan.fld, dquan, dterm])
          · simp [«evalVersion.Eval.step.tup», step, part, hq, hs, hv, walk, Form.maybe, Form.some, Form.bool, Form.term, ctor, takes, bindsAt, live1, live2, Quan.fld, dquan, dterm, Term.sub, Env.sub, Term.spine])
-      | (refine runs_call hl rs (u := spine (Ref "Eval.step.tup_b") [(Q1, Form.quan q), (Q1, Form.term a), (Q1, Form.maybe Form.term (step bk b))]) ?_ ?_ (runs_eq (tup_b_run h (.v1 value_quan (.v1 value_term (.v1 (value_maybe fun _ => value_term) .nil)))) ?_)
+      | (refine runs_call hl rs (u := spine (Ref "Eval.step.tup__b") [(Q1, Form.quan q), (Q1, Form.term a), (Q1, Form.maybe Form.term (step bk b))]) ?_ ?_ (runs_eq (tup_b_run h (.v1 value_quan (.v1 value_term (.v1 (value_maybe fun _ => value_term) .nil)))) ?_)
          · (intro m hm; simp at hm; rcases m with _ | _ | _ | _ | _ | _ | _ | _ | _ | m <;> first | omega | simp [«evalVersion.Eval.step.tup», hq, hs, hv, walk, Form.maybe, Form.some, Form.bool, ctor, takes, bindsAt, live1, live2, Quan.fld, dquan, dterm])
          · simp [«evalVersion.Eval.step.tup», hq, hs, hv, walk, Form.maybe, Form.some, Form.bool, ctor, takes, bindsAt, live1, live2, Quan.fld, dquan, dterm, Term.sub, Env.sub, Term.spine]
          · simp [step, part, hq, hs, hv])

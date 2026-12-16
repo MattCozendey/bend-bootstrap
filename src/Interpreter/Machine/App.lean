@@ -80,7 +80,7 @@ private theorem app_call (hf : Value bk f) (hx : q.live = true → Value bk x)
   obtain ⟨e1, rfl⟩ := e'
   have ef : f = spine (Ref k) (unspine f []).2 :=
     spine_unspine (t := f) (ys := []) (by rw [← e1])
-  have ⟨k', d, ys, e2, _, vs, _⟩ := value_inv hf (by rw [ef]; exact (spine_ft ⟨rfl, rfl⟩).1)
+  have ⟨k', d, ys, e2, _, vs, _⟩ := value_inv hf (by rw [ef]; exact spine_ft.1)
   have h3 := spine_head e2
   rw [h3] at ef ⊢
   exact ⟨by rw [spine_snoc, ← ef], values_snoc.2 ⟨vs, hx⟩⟩

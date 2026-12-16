@@ -52,7 +52,7 @@ def kB (x y z : Bool) : Bool := if x then y || z else y && z
 
 -- the defs that Bool.full_add reaches
 structure FullAddDefs (bk : Book) : Prop where
-  fa : Has bk "Bool.full_add" «opsDefs.Bool.full_add».v
+  fa : Has bk "Bool.full__add" «opsDefs.Bool.full__add».v
   xor : Has bk "Bool.xor" «opsDefs.Bool.xor».v
   not : Has bk "Bool.not" «opsDefs.Bool.not».v
   and : Has bk "Bool.and" «opsDefs.Bool.and».v
@@ -62,28 +62,28 @@ def faC (x y : Bool) : Nat := 3 + (if x then 1 else 0) + (if y then 1 else 0)
 
 -- Bool.full_add, with a second argument that runs first
 theorem full_add_steps (h : FullAddDefs bk) (hy : Steps bk m Y (Form.bool y)) :
-    Steps bk (m + faC x y) (App Q2 (App Q2 (App Q1 (Ref "Bool.full_add") (Form.bool x)) Y) (Form.bool z))
+    Steps bk (m + faC x y) (App Q2 (App Q2 (App Q1 (Ref "Bool.full__add") (Form.bool x)) Y) (Form.bool z))
       (ctor "Tuple" [Form.bool (sB x y z), Form.bool (kB x y z)]) := by
-  have v1 : Value bk (App Q1 (Ref "Bool.full_add") (Form.bool x)) :=
+  have v1 : Value bk (App Q1 (Ref "Bool.full__add") (Form.bool x)) :=
     part (xs := [(Q1, _)]) h.fa (.cons (fun _ => value_bool) .nil)
-      (by cases x <;> simp [walk, «opsDefs.Bool.full_add», Form.bool, ctor, takes, Quan.live, Quan.fld])
+      (by cases x <;> simp [walk, «opsDefs.Bool.full__add», Form.bool, ctor, takes, Quan.live, Quan.fld])
   have vs : Values bk [(Q1, Form.bool x), (Q2, Form.bool y), (Q2, Form.bool z)] :=
     .cons (fun _ => value_bool) (.cons (fun _ => value_bool) (.cons (fun _ => value_bool) .nil))
   have hc : Steps bk (faC x y)
-      (App Q2 (App Q2 (App Q1 (Ref "Bool.full_add") (Form.bool x)) (Form.bool y)) (Form.bool z))
+      (App Q2 (App Q2 (App Q1 (Ref "Bool.full__add") (Form.bool x)) (Form.bool y)) (Form.bool z))
       (ctor "Tuple" [Form.bool (sB x y z), Form.bool (kB x y z)]) := by
     cases x
     · refine steps_eq (step_call (xs := [(Q1, _), (Q2, _), (Q2, _)]) h.fa vs
         (u := ctor "Tuple" [App Q1 (App Q1 (Ref "Bool.xor") (Form.bool y)) (Form.bool z),
           App Q1 (App Q1 (Ref "Bool.and") (Form.bool y)) (Form.bool z)])
-        (by simp [walk, «opsDefs.Bool.full_add», Form.bool, ctor, takes, bindsAt, Quan.live, Quan.fld,
+        (by simp [walk, «opsDefs.Bool.full__add», Form.bool, ctor, takes, bindsAt, Quan.live, Quan.fld,
           Term.sub, spine, Env.sub, data])
         (ctor2 (xor_steps h.xor h.not) value_bool (and_steps h.and))) ?_ rfl
       cases y <;> simp [faC]
     · refine steps_eq (step_call (xs := [(Q1, _), (Q2, _), (Q2, _)]) h.fa vs
         (u := ctor "Tuple" [App Q1 (Ref "Bool.not") (App Q1 (App Q1 (Ref "Bool.xor") (Form.bool y)) (Form.bool z)),
           App Q1 (App Q1 (Ref "Bool.or") (Form.bool y)) (Form.bool z)])
-        (by simp [walk, «opsDefs.Bool.full_add», Form.bool, ctor, takes, bindsAt, Quan.live, Quan.fld,
+        (by simp [walk, «opsDefs.Bool.full__add», Form.bool, ctor, takes, bindsAt, Quan.live, Quan.fld,
           Term.sub, spine, Env.sub, data])
         (ctor2 (arg (value_ref h.not rfl) rfl (xor_steps h.xor h.not) (not_steps h.not)) value_bool
           (or_steps h.or))) ?_ rfl
@@ -168,7 +168,7 @@ theorem adc_steps (h : AdcDefs bk) :
     · -- Word.adc on f = False: the full add of the bits as they are
       refine steps_eq (step_call (xs := [(Q1, _), (Q1, _), (Q1, _), (Q1, _), (Q1, _), (Q1, _)]) h.group vs
         (u := Ann (grp n (bits n (a / 2)) (bits n (b / 2)) false conT
-          (App Q2 (App Q2 (App Q1 (Ref "Bool.full_add") (Form.bool (a % 2 = 1))) (Form.bool (b % 2 = 1)))
+          (App Q2 (App Q2 (App Q1 (Ref "Bool.full__add") (Form.bool (a % 2 = 1))) (Form.bool (b % 2 = 1)))
             (Form.bool c))) (App Q1 (Ref "Word") (Form.nat (n + 1))))
         (by simp [walk, «opsDefs.Word.adc.group», adcT, conT, nat_succ, bits_succ, ctor, takes, Quan.live,
           Quan.fld, bindsAt, Env.sub, Term.unspine, node, Term.sub, spine, sub_nat, sub_bits, Form.bool,
@@ -178,7 +178,7 @@ theorem adc_steps (h : AdcDefs bk) :
     · -- Word.adc on f = True: the full add with b's bit flipped by Bool.not
       refine steps_eq (step_call (xs := [(Q1, _), (Q1, _), (Q1, _), (Q1, _), (Q1, _), (Q1, _)]) h.group vs
         (u := Ann (grp n (bits n (a / 2)) (bits n (b / 2)) true conT
-          (App Q2 (App Q2 (App Q1 (Ref "Bool.full_add") (Form.bool (a % 2 = 1)))
+          (App Q2 (App Q2 (App Q1 (Ref "Bool.full__add") (Form.bool (a % 2 = 1)))
             (App Q1 (Ref "Bool.not") (Form.bool (b % 2 = 1)))) (Form.bool c)))
           (App Q1 (Ref "Word") (Form.nat (n + 1))))
         (by simp [walk, «opsDefs.Word.adc.group», adcT, conT, nat_succ, bits_succ, ctor, takes, Quan.live,

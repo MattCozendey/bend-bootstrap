@@ -74,13 +74,13 @@ theorem body_run (hk : Book.get B k = some d) (hv : Value B d.v) (ht : takes d.v
     (hn : ∀ q f x, d.v ≠ App q f (Var x)) : Runs B (Ref k) d.v := by
   refine Kit.call (xs := []) hk .nil ?_ (.refl hv)
   rw [walk_done (by rw [node_of (fun q f x e => hn q f x e)]; exact ht)]
-  simp [Term.spine, env_nil, sub_var]
+  simp [Term.spine, env_nil]
 
 theorem body_run' (hk : Book.get B k = some d) (r : Runs B d.v v) (ht : takes d.v = false)
     (hn : ∀ q f x, d.v ≠ App q f (Var x)) : Runs B (Ref k) v := by
   refine Kit.call (xs := []) hk .nil ?_ r
   rw [walk_done (by rw [node_of (fun q f x e => hn q f x e)]; exact ht)]
-  simp [Term.spine, env_nil, sub_var]
+  simp [Term.spine, env_nil]
 
 theorem lit_run (h : Holds B) (hk : Book.get B d.k = some d) (hv : d.v = ctor "U32" [bits 32 b.toNat]) :
     Runs B (fromLit d.k) (byte b) := by

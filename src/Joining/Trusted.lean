@@ -27,8 +27,8 @@ def trustedDefs : List Def := (evalVersion ++ reader ++ programVersion ++ needVe
 -- the laws of Compiler/spec.bend, by name and type (with our code's names as in
 -- Generated/)
 def laws : List (String × Term) :=
-  [«trustedVersion.Compiler_2f_spec.no_wrong_result», «trustedVersion.Compiler_2f_spec.no_other_failure»,
-    «trustedVersion.Compiler_2f_spec.enough_memory», «trustedVersion.Compiler_2f_spec.in_subset»]
+  [«trustedVersion.Compiler_2f_spec_3a_no__wrong__result», «trustedVersion.Compiler_2f_spec_3a_no__other__failure»,
+    «trustedVersion.Compiler_2f_spec_3a_enough__memory», «trustedVersion.Compiler_2f_spec_3a_in__subset»]
 
 -- B has a def named l.1, of the type l.2 under the names of main.bend's book
 def Declares (B : Book) (l : String × Term) : Prop :=
@@ -69,7 +69,7 @@ def wasmRun (f : Nat) (w i : List UInt8) (m : UInt32) (gs : List Bool) : Term :=
 def resultOf (o : List UInt8) : Term := ctor (impl "Wasm.Outcome.result") [bytes o]
 
 -- Wasm.Outcome.out_of_memory{}
-def outOfMemory : Term := ctor (impl "Wasm.Outcome.out_of_memory") []
+def outOfMemory : Term := ctor (impl "Wasm.Outcome.out__of__memory") []
 
 -- Wasm.Outcome.unsupported{}: the module is outside the subset (AGENTS.md 3.9.1.2)
 def unsupported : Term := ctor (impl "Wasm.Outcome.unsupported") []

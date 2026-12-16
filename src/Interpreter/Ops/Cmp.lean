@@ -117,34 +117,34 @@ theorem is_steps {f : Ordering → Term} (h : Has bk c t)
     Steps bk 1 (App Q1 (Ref c) (cmpT o)) (f o) :=
   step_call (xs := [(Q1, _)]) h (.cons (fun _ => value_cmpT) .nil) (w o) .refl
 
-theorem is_eq_steps (h : Has bk "Cmp.is_eq" «opsDefs.Cmp.is_eq».v) :
-    Steps bk 1 (App Q1 (Ref "Cmp.is_eq") (cmpT o)) (Form.bool (o == .eq)) :=
+theorem is_eq_steps (h : Has bk "Cmp.is__eq" «opsDefs.Cmp.is__eq».v) :
+    Steps bk 1 (App Q1 (Ref "Cmp.is__eq") (cmpT o)) (Form.bool (o == .eq)) :=
   is_steps (f := fun o => Form.bool (o == .eq)) h fun o => by
-    cases o <;> simp [walk, «opsDefs.Cmp.is_eq», cmpT, cmpK, ctor, Form.bool, takes, bindsAt, Quan.live,
+    cases o <;> simp [walk, «opsDefs.Cmp.is__eq», cmpT, cmpK, ctor, Form.bool, takes, bindsAt, Quan.live,
       Quan.fld, Term.sub, spine, data]
 
-theorem is_lt_steps (h : Has bk "Cmp.is_lt" «opsDefs.Cmp.is_lt».v) :
-    Steps bk 1 (App Q1 (Ref "Cmp.is_lt") (cmpT o)) (Form.bool (o == .lt)) :=
+theorem is_lt_steps (h : Has bk "Cmp.is__lt" «opsDefs.Cmp.is__lt».v) :
+    Steps bk 1 (App Q1 (Ref "Cmp.is__lt") (cmpT o)) (Form.bool (o == .lt)) :=
   is_steps (f := fun o => Form.bool (o == .lt)) h fun o => by
-    cases o <;> simp [walk, «opsDefs.Cmp.is_lt», cmpT, cmpK, ctor, Form.bool, takes, bindsAt, Quan.live,
+    cases o <;> simp [walk, «opsDefs.Cmp.is__lt», cmpT, cmpK, ctor, Form.bool, takes, bindsAt, Quan.live,
       Quan.fld, Term.sub, spine, data]
 
-theorem is_le_steps (h : Has bk "Cmp.is_le" «opsDefs.Cmp.is_le».v) :
-    Steps bk 1 (App Q1 (Ref "Cmp.is_le") (cmpT o)) (Form.bool (o != .gt)) :=
+theorem is_le_steps (h : Has bk "Cmp.is__le" «opsDefs.Cmp.is__le».v) :
+    Steps bk 1 (App Q1 (Ref "Cmp.is__le") (cmpT o)) (Form.bool (o != .gt)) :=
   is_steps (f := fun o => Form.bool (o != .gt)) h fun o => by
-    cases o <;> simp [walk, «opsDefs.Cmp.is_le», cmpT, cmpK, ctor, Form.bool, takes, bindsAt, Quan.live,
+    cases o <;> simp [walk, «opsDefs.Cmp.is__le», cmpT, cmpK, ctor, Form.bool, takes, bindsAt, Quan.live,
       Quan.fld, Term.sub, spine, data]
 
-theorem is_gt_steps (h : Has bk "Cmp.is_gt" «opsDefs.Cmp.is_gt».v) :
-    Steps bk 1 (App Q1 (Ref "Cmp.is_gt") (cmpT o)) (Form.bool (o == .gt)) :=
+theorem is_gt_steps (h : Has bk "Cmp.is__gt" «opsDefs.Cmp.is__gt».v) :
+    Steps bk 1 (App Q1 (Ref "Cmp.is__gt") (cmpT o)) (Form.bool (o == .gt)) :=
   is_steps (f := fun o => Form.bool (o == .gt)) h fun o => by
-    cases o <;> simp [walk, «opsDefs.Cmp.is_gt», cmpT, cmpK, ctor, Form.bool, takes, bindsAt, Quan.live,
+    cases o <;> simp [walk, «opsDefs.Cmp.is__gt», cmpT, cmpK, ctor, Form.bool, takes, bindsAt, Quan.live,
       Quan.fld, Term.sub, spine, data]
 
-theorem is_ge_steps (h : Has bk "Cmp.is_ge" «opsDefs.Cmp.is_ge».v) :
-    Steps bk 1 (App Q1 (Ref "Cmp.is_ge") (cmpT o)) (Form.bool (o != .lt)) :=
+theorem is_ge_steps (h : Has bk "Cmp.is__ge" «opsDefs.Cmp.is__ge».v) :
+    Steps bk 1 (App Q1 (Ref "Cmp.is__ge") (cmpT o)) (Form.bool (o != .lt)) :=
   is_steps (f := fun o => Form.bool (o != .lt)) h fun o => by
-    cases o <;> simp [walk, «opsDefs.Cmp.is_ge», cmpT, cmpK, ctor, Form.bool, takes, bindsAt, Quan.live,
+    cases o <;> simp [walk, «opsDefs.Cmp.is__ge», cmpT, cmpK, ctor, Form.bool, takes, bindsAt, Quan.live,
       Quan.fld, Term.sub, spine, data]
 
 -- a def whose case tree takes an argument is a value
@@ -172,15 +172,15 @@ theorem not_steps (h : Has bk "Bool.not" «opsDefs.Bool.not».v) :
 
 -- the U32 test of is_ne
 abbrev u32IsNe : Term :=
-  Lam Q1 (Lam Q1 (App Q1 (Ref "Bool.not") (App Q1 (Ref "Cmp.is_eq")
+  Lam Q1 (Lam Q1 (App Q1 (Ref "Bool.not") (App Q1 (Ref "Cmp.is__eq")
     (App Q1 (App Q1 (Ref "U32.cmp") (Var 1)) (Var 0)))))
 
-theorem u32_is_ne_steps (h : Has bk "U32.is_ne" u32IsNe) (hc : Has bk "Cmp.is_eq" «opsDefs.Cmp.is_eq».v)
+theorem u32_is_ne_steps (h : Has bk "U32.is__ne" u32IsNe) (hc : Has bk "Cmp.is__eq" «opsDefs.Cmp.is__eq».v)
     (hn : Has bk "Bool.not" «opsDefs.Bool.not».v) (hp : CmpDefs bk) :
-    Steps bk (cmpC 32 v w + 4) (App Q1 (App Q1 (Ref "U32.is_ne") (u32 v)) (u32 w))
+    Steps bk (cmpC 32 v w + 4) (App Q1 (App Q1 (Ref "U32.is__ne") (u32 v)) (u32 w))
       (Form.bool (cmpV 32 v w != .eq)) :=
   steps_eq (step_call (xs := [(Q1, _), (Q1, _)]) h (.cons (fun _ => value_u32) (.cons (fun _ => value_u32) .nil))
-    (u := App Q1 (Ref "Bool.not") (App Q1 (Ref "Cmp.is_eq") (App Q1 (App Q1 (Ref "U32.cmp") (u32 v)) (u32 w))))
+    (u := App Q1 (Ref "Bool.not") (App Q1 (Ref "Cmp.is__eq") (App Q1 (App Q1 (Ref "U32.cmp") (u32 v)) (u32 w))))
     (by simp [walk, takes, bindsAt, Quan.live, Term.sub, spine, Env.sub, data_u32])
     (arg (value_ref hn rfl) rfl (arg (value_ref hc rfl) rfl (u32_cmp_steps hp) (is_eq_steps hc))
       (not_steps (b := cmpV 32 v w == .eq) hn))) (by omega) rfl
@@ -193,17 +193,17 @@ theorem lit_steps (h : Has bk k (u32 v)) : Steps bk 1 (Ref k) (u32 v) := by
 
 theorem lit0_eq : «opsDefs.U32.lit0».v = u32 0 := rfl
 
-theorem u32_is_zero_steps (h : Has bk "U32.is_zero" «opsDefs.U32.is_zero».v)
-    (he : Has bk "U32.is_eq" (u32Is "Cmp.is_eq")) (hc : Has bk "Cmp.is_eq" «opsDefs.Cmp.is_eq».v)
+theorem u32_is_zero_steps (h : Has bk "U32.is__zero" «opsDefs.U32.is__zero».v)
+    (he : Has bk "U32.is__eq" (u32Is "Cmp.is__eq")) (hc : Has bk "Cmp.is__eq" «opsDefs.Cmp.is__eq».v)
     (hl : Has bk "U32.lit0" «opsDefs.U32.lit0».v) (hp : CmpDefs bk) :
-    Steps bk (cmpC 32 v 0 + 5) (App Q1 (Ref "U32.is_zero") (u32 v)) (Form.bool (cmpV 32 v 0 == .eq)) := by
+    Steps bk (cmpC 32 v 0 + 5) (App Q1 (Ref "U32.is__zero") (u32 v)) (Form.bool (cmpV 32 v 0 == .eq)) := by
   rw [lit0_eq] at hl
-  have vf : Value bk (App Q1 (Ref "U32.is_eq") (u32 v)) :=
+  have vf : Value bk (App Q1 (Ref "U32.is__eq") (u32 v)) :=
     part (xs := [(Q1, _)]) he (.cons (fun _ => value_u32) .nil)
       (by simp [walk, takes, bindsAt, Quan.live, data_u32])
   exact steps_eq (step_call (xs := [(Q1, _)]) h (.cons (fun _ => value_u32) .nil)
-    (u := App Q1 (App Q1 (Ref "U32.is_eq") (u32 v)) (Ref "U32.lit0"))
-    (by simp [walk, «opsDefs.U32.is_zero», takes, bindsAt, Quan.live, Term.sub, spine, Env.sub, data_u32])
+    (u := App Q1 (App Q1 (Ref "U32.is__eq") (u32 v)) (Ref "U32.lit0"))
+    (by simp [walk, «opsDefs.U32.is__zero», takes, bindsAt, Quan.live, Term.sub, spine, Env.sub, data_u32])
     (arg vf rfl (lit_steps hl) (u32_is_steps he (value_ref hc rfl) (fun _ => is_eq_steps hc) hp)))
     (by omega) rfl
 

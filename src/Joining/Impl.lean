@@ -7,7 +7,7 @@ import Joining.Generated.Trusted
 -- The names that `bend -o` gives our code's defs and labels in the book of
 -- main.bend, which imports the files of src/: p ++ k for each name k of the
 -- file whose prefix is p (its path, as trustedVersion.prefixes lists them:
--- Compiler/impl.bend's is Compiler_2f_impl.), and Base's names as they are.
+-- Compiler/impl.bend's is Compiler_2f_impl_3a_), and Base's names as they are.
 -- The Lean versions of our code (each feature's Generated/) name them k, as one book
 -- would. impl is the renaming of Rename that swaps k and p ++ k for each such
 -- k (trustedVersion.names, as the book of main.bend names them), and keeps

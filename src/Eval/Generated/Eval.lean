@@ -548,8 +548,8 @@ def «evalVersion.Word.low» : Def :=
           (Term.Efq))),
     false⟩
 
-def «evalVersion.Byte.from_u32» : Def :=
-  ⟨"Byte.from_u32",
+def «evalVersion.Byte.from__u32» : Def :=
+  ⟨"Byte.from__u32",
     Term.All
       (Quan.Q1)
       (Term.Ref "U32")
@@ -843,8 +843,8 @@ def «evalVersion.Byte.from_u32» : Def :=
         (Term.Efq)),
     false⟩
 
-def «evalVersion.Cmp.is_eq» : Def :=
-  ⟨"Cmp.is_eq",
+def «evalVersion.Cmp.is__eq» : Def :=
+  ⟨"Cmp.is__eq",
     Term.All (Quan.Q1) (Term.Ref "Cmp") (Term.Ref "Bool"),
     Term.Prj
       (Term.Mat
@@ -991,8 +991,8 @@ def «evalVersion.Word.cmp» : Def :=
           (Term.Efq))),
     false⟩
 
-def «evalVersion.Byte.is_eq» : Def :=
-  ⟨"Byte.is_eq",
+def «evalVersion.Byte.is__eq» : Def :=
+  ⟨"Byte.is__eq",
     Term.All
       (Quan.Q1)
       (Term.App
@@ -1108,7 +1108,7 @@ def «evalVersion.Byte.is_eq» : Def :=
         (Quan.Q1)
         (Term.App
           (Quan.Q1)
-          (Term.Ref "Cmp.is_eq")
+          (Term.Ref "Cmp.is__eq")
           (Term.App
             (Quan.Q1)
             (Term.App
@@ -1185,8 +1185,8 @@ def «evalVersion.Bool.and» : Def :=
         (Term.Mat "True" (Term.Mat "()" (Term.Lam (Quan.Q1) (Term.Var 0)) (Term.Efq)) (Term.Efq))),
     false⟩
 
-def «evalVersion.Name.is_eq» : Def :=
-  ⟨"Name.is_eq",
+def «evalVersion.Name.is__eq» : Def :=
+  ⟨"Name.is__eq",
     Term.All
       (Quan.Q1)
       (Term.App
@@ -1343,11 +1343,11 @@ def «evalVersion.Name.is_eq» : Def :=
                                       (Term.Ref "Bool.and")
                                       (Term.App
                                         (Quan.Q1)
-                                        (Term.App (Quan.Q1) (Term.Ref "Byte.is_eq") (Term.Var 3))
+                                        (Term.App (Quan.Q1) (Term.Ref "Byte.is__eq") (Term.Var 3))
                                         (Term.Var 1)))
                                     (Term.App
                                       (Quan.Q1)
-                                      (Term.App (Quan.Q1) (Term.Ref "Name.is_eq") (Term.Var 2))
+                                      (Term.App (Quan.Q1) (Term.Ref "Name.is__eq") (Term.Var 2))
                                       (Term.Var 0)))
                                   (Term.Efq))))))
                         (Term.Lam
@@ -1375,8 +1375,8 @@ def «evalVersion.Bool.or» : Def :=
           (Term.Efq))),
     false⟩
 
-def «evalVersion.Cmp.is_lt» : Def :=
-  ⟨"Cmp.is_lt",
+def «evalVersion.Cmp.is__lt» : Def :=
+  ⟨"Cmp.is__lt",
     Term.All (Quan.Q1) (Term.Ref "Cmp") (Term.Ref "Bool"),
     Term.Prj
       (Term.Mat
@@ -1525,8 +1525,8 @@ def «evalVersion.Nat.add» : Def :=
           (Term.Efq))),
     false⟩
 
-def «evalVersion.Nat.is_lt» : Def :=
-  ⟨"Nat.is_lt",
+def «evalVersion.Nat.is__lt» : Def :=
+  ⟨"Nat.is__lt",
     Term.All (Quan.Q1) (Term.Ref "Nat") (Term.All (Quan.Q1) (Term.Ref "Nat") (Term.Ref "Bool")),
     Term.Lam
       (Quan.Q1)
@@ -1534,7 +1534,7 @@ def «evalVersion.Nat.is_lt» : Def :=
         (Quan.Q1)
         (Term.App
           (Quan.Q1)
-          (Term.Ref "Cmp.is_lt")
+          (Term.Ref "Cmp.is__lt")
           (Term.App (Quan.Q1) (Term.App (Quan.Q1) (Term.Ref "Nat.cmp") (Term.Var 1)) (Term.Var 0)))),
     false⟩
 
@@ -1572,8 +1572,8 @@ def «evalVersion.Quan.live» : Def :=
             (Term.Efq)))),
     false⟩
 
-def «evalVersion.Quan.lives_as» : Def :=
-  ⟨"Quan.lives_as",
+def «evalVersion.Quan.lives__as» : Def :=
+  ⟨"Quan.lives__as",
     Term.All (Quan.Q1) (Term.Ref "Quan") (Term.All (Quan.Q1) (Term.Ref "Quan") (Term.Ref "Bool")),
     Term.Prj
       (Term.Mat
@@ -1623,8 +1623,8 @@ def «evalVersion.Quan.fld» : Def :=
             (Term.Efq)))),
     false⟩
 
-def «evalVersion.Term.is_data» : Def :=
-  ⟨"Term.is_data",
+def «evalVersion.Term.is__data» : Def :=
+  ⟨"Term.is__data",
     Term.All (Quan.Q1) (Term.Ref "Term") (Term.Ref "Bool"),
     Term.Prj
       (Term.Mat
@@ -1663,8 +1663,8 @@ def «evalVersion.Term.is_data» : Def :=
                                     (Quan.Q1)
                                     (Term.Ref "Bool.not")
                                     (Term.App (Quan.Q1) (Term.Ref "Quan.live") (Term.Var 2))))
-                                (Term.App (Quan.Q1) (Term.Ref "Term.is_data") (Term.Var 1))))
-                            (Term.App (Quan.Q1) (Term.Ref "Term.is_data") (Term.Var 0)))
+                                (Term.App (Quan.Q1) (Term.Ref "Term.is__data") (Term.Var 1))))
+                            (Term.App (Quan.Q1) (Term.Ref "Term.is__data") (Term.Var 0)))
                           (Term.Efq))))))))
             (Term.Lam
               (Quan.Q1)
@@ -1679,7 +1679,7 @@ def «evalVersion.Quan.fits» : Def :=
         "Quan.Q2"
         (Term.Mat
           "()"
-          (Term.Lam (Quan.Q1) (Term.App (Quan.Q1) (Term.Ref "Term.is_data") (Term.Var 0)))
+          (Term.Lam (Quan.Q1) (Term.App (Quan.Q1) (Term.Ref "Term.is__data") (Term.Var 0)))
           (Term.Efq))
         (Term.Lam
           (Quan.Q1)
@@ -1710,7 +1710,7 @@ def «evalVersion.Quan.binds» : Def :=
               (Term.Ref "Bool.and")
               (Term.App
                 (Quan.Q1)
-                (Term.App (Quan.Q1) (Term.Ref "Quan.lives_as") (Term.Var 2))
+                (Term.App (Quan.Q1) (Term.Ref "Quan.lives__as") (Term.Var 2))
                 (Term.Var 1)))
             (Term.App
               (Quan.Q1)
@@ -1718,8 +1718,8 @@ def «evalVersion.Quan.binds» : Def :=
               (Term.Var 0))))),
     false⟩
 
-def «evalVersion.Term.is_former» : Def :=
-  ⟨"Term.is_former",
+def «evalVersion.Term.is__former» : Def :=
+  ⟨"Term.is__former",
     Term.All (Quan.Q1) (Term.Ref "Term") (Term.Ref "Bool"),
     Term.Prj
       (Term.Mat
@@ -2136,7 +2136,7 @@ def «evalVersion.Term.shift» : Def :=
                             (Term.Ref "Term.shift.at")
                             (Term.App
                               (Quan.Q1)
-                              (Term.App (Quan.Q1) (Term.Ref "Nat.is_lt") (Term.Var 2))
+                              (Term.App (Quan.Q1) (Term.Ref "Nat.is__lt") (Term.Var 2))
                               (Term.Var 0)))
                           (Term.Var 2))
                         (Term.Var 1))
@@ -2881,7 +2881,7 @@ def «evalVersion.Term.lift» : Def :=
                           (Term.Ref "Term.lift.at")
                           (Term.App
                             (Quan.Q1)
-                            (Term.App (Quan.Q1) (Term.Ref "Nat.is_lt") (Term.Var 0))
+                            (Term.App (Quan.Q1) (Term.Ref "Nat.is__lt") (Term.Var 0))
                             (Term.Tup
                               (Quan.Q1)
                               (Term.Lab "Succ")
@@ -3794,7 +3794,7 @@ def «evalVersion.Book.get» : Def :=
                                                   (Quan.Q1)
                                                   (Term.App
                                                     (Quan.Q1)
-                                                    (Term.Ref "Name.is_eq")
+                                                    (Term.Ref "Name.is__eq")
                                                     (Term.Var 5))
                                                   (Term.Var 0)))
                                               (Term.Tup
@@ -4459,7 +4459,7 @@ def «evalVersion.Eval.walk» : Def :=
                                                                         (Quan.Q1)
                                                                         (Term.App
                                                                           (Quan.Q1)
-                                                                          (Term.Ref "Name.is_eq")
+                                                                          (Term.Ref "Name.is__eq")
                                                                           (Term.Var 1))
                                                                         (Term.Var 6)))
                                                                     (Term.App
@@ -5311,7 +5311,7 @@ def «evalVersion.Eval.vals» : Def :=
                       (Term.App (Quan.Q1) (Term.Ref "Eval.vals.other") (Term.Var 0))
                       (Term.App
                         (Quan.Q1)
-                        (Term.Ref "Term.is_former")
+                        (Term.Ref "Term.is__former")
                         (Term.Tup (Quan.Q1) (Term.Var 2) (Term.Var 1))))))))))),
     false⟩
 
@@ -5636,7 +5636,7 @@ def «evalVersion.Eval.redex» : Def :=
                                                   (Quan.Q1)
                                                   (Term.App
                                                     (Quan.Q1)
-                                                    (Term.Ref "Name.is_eq")
+                                                    (Term.Ref "Name.is__eq")
                                                     (Term.Var 0))
                                                   (Term.Var 3)))
                                               (Term.Var 2))
@@ -7670,7 +7670,7 @@ def «evalVersion.Quan.name» : Def :=
             (Term.Lab "Con")
             (Term.Tup
               (Quan.Q1)
-              (Term.App (Quan.Q1) (Term.Ref "Byte.from_u32") (Term.Ref "U32.lit81"))
+              (Term.App (Quan.Q1) (Term.Ref "Byte.from__u32") (Term.Ref "U32.lit81"))
               (Term.Tup
                 (Quan.Q1)
                 (Term.Tup
@@ -7678,7 +7678,7 @@ def «evalVersion.Quan.name» : Def :=
                   (Term.Lab "Con")
                   (Term.Tup
                     (Quan.Q1)
-                    (Term.App (Quan.Q1) (Term.Ref "Byte.from_u32") (Term.Ref "U32.lit48"))
+                    (Term.App (Quan.Q1) (Term.Ref "Byte.from__u32") (Term.Ref "U32.lit48"))
                     (Term.Tup
                       (Quan.Q1)
                       (Term.Tup (Quan.Q1) (Term.Lab "Nil") (Term.Lab "()"))
@@ -7694,7 +7694,7 @@ def «evalVersion.Quan.name» : Def :=
               (Term.Lab "Con")
               (Term.Tup
                 (Quan.Q1)
-                (Term.App (Quan.Q1) (Term.Ref "Byte.from_u32") (Term.Ref "U32.lit81"))
+                (Term.App (Quan.Q1) (Term.Ref "Byte.from__u32") (Term.Ref "U32.lit81"))
                 (Term.Tup
                   (Quan.Q1)
                   (Term.Tup
@@ -7702,7 +7702,7 @@ def «evalVersion.Quan.name» : Def :=
                     (Term.Lab "Con")
                     (Term.Tup
                       (Quan.Q1)
-                      (Term.App (Quan.Q1) (Term.Ref "Byte.from_u32") (Term.Ref "U32.lit49"))
+                      (Term.App (Quan.Q1) (Term.Ref "Byte.from__u32") (Term.Ref "U32.lit49"))
                       (Term.Tup
                         (Quan.Q1)
                         (Term.Tup (Quan.Q1) (Term.Lab "Nil") (Term.Lab "()"))
@@ -7718,7 +7718,7 @@ def «evalVersion.Quan.name» : Def :=
                 (Term.Lab "Con")
                 (Term.Tup
                   (Quan.Q1)
-                  (Term.App (Quan.Q1) (Term.Ref "Byte.from_u32") (Term.Ref "U32.lit81"))
+                  (Term.App (Quan.Q1) (Term.Ref "Byte.from__u32") (Term.Ref "U32.lit81"))
                   (Term.Tup
                     (Quan.Q1)
                     (Term.Tup
@@ -7726,7 +7726,7 @@ def «evalVersion.Quan.name» : Def :=
                       (Term.Lab "Con")
                       (Term.Tup
                         (Quan.Q1)
-                        (Term.App (Quan.Q1) (Term.Ref "Byte.from_u32") (Term.Ref "U32.lit50"))
+                        (Term.App (Quan.Q1) (Term.Ref "Byte.from__u32") (Term.Ref "U32.lit50"))
                         (Term.Tup
                           (Quan.Q1)
                           (Term.Tup (Quan.Q1) (Term.Lab "Nil") (Term.Lab "()"))
@@ -7807,7 +7807,7 @@ def «evalVersion.Quan.read» : Def :=
             (Term.Ref "Quan.read.if")
             (Term.App
               (Quan.Q1)
-              (Term.App (Quan.Q1) (Term.Ref "Name.is_eq") (Term.Var 0))
+              (Term.App (Quan.Q1) (Term.Ref "Name.is__eq") (Term.Var 0))
               (Term.App
                 (Quan.Q1)
                 (Term.Ref "Quan.name")
@@ -7822,7 +7822,7 @@ def «evalVersion.Quan.read» : Def :=
               (Term.Ref "Quan.read.if")
               (Term.App
                 (Quan.Q1)
-                (Term.App (Quan.Q1) (Term.Ref "Name.is_eq") (Term.Var 0))
+                (Term.App (Quan.Q1) (Term.Ref "Name.is__eq") (Term.Var 0))
                 (Term.App
                   (Quan.Q1)
                   (Term.Ref "Quan.name")
@@ -7837,7 +7837,7 @@ def «evalVersion.Quan.read» : Def :=
                 (Term.Ref "Quan.read.if")
                 (Term.App
                   (Quan.Q1)
-                  (Term.App (Quan.Q1) (Term.Ref "Name.is_eq") (Term.Var 0))
+                  (Term.App (Quan.Q1) (Term.Ref "Name.is__eq") (Term.Var 0))
                   (Term.App
                     (Quan.Q1)
                     (Term.Ref "Quan.name")
@@ -8367,8 +8367,8 @@ def «evalVersion.Eval.step.let» : Def :=
                 (Term.Efq)))))),
     false⟩
 
-def «evalVersion.Eval.step.tup_b» : Def :=
-  ⟨"Eval.step.tup_b",
+def «evalVersion.Eval.step.tup__b» : Def :=
+  ⟨"Eval.step.tup__b",
     Term.All
       (Quan.Q1)
       (Term.Ref "Quan")
@@ -8474,7 +8474,7 @@ def «evalVersion.Eval.step.tup» : Def :=
                         (Quan.Q1)
                         (Term.App
                           (Quan.Q1)
-                          (Term.App (Quan.Q1) (Term.Ref "Eval.step.tup_b") (Term.Var 5))
+                          (Term.App (Quan.Q1) (Term.Ref "Eval.step.tup__b") (Term.Var 5))
                           (Term.Var 4))
                         (Term.Var 0)))))
                 (Term.Efq))
@@ -8526,7 +8526,10 @@ def «evalVersion.Eval.step.tup» : Def :=
                                     (Quan.Q1)
                                     (Term.App
                                       (Quan.Q1)
-                                      (Term.App (Quan.Q1) (Term.Ref "Eval.step.tup_b") (Term.Var 3))
+                                      (Term.App
+                                        (Quan.Q1)
+                                        (Term.Ref "Eval.step.tup__b")
+                                        (Term.Var 3))
                                       (Term.Var 2))
                                     (Term.Var 0)))
                                 (Term.Efq))
@@ -9204,6 +9207,40 @@ def «evalVersion.Eval.steps» : Def :=
               (Term.Tup (Quan.Q1) (Term.Var 0) (Term.Lab "()")))))),
     false⟩
 
+def «evalVersion.Word.Con.arms» : Def :=
+  ⟨"Word.Con.arms",
+    Term.All
+      (Quan.Q0)
+      (Term.Ref "Nat")
+      (Term.All (Quan.Q1) (Term.Enu ["WCon"]) (Term.Typ (Term.Lab "Q2"))),
+    Term.Lam
+      (Quan.Q0)
+      (Term.Mat
+        "WCon"
+        (Term.Sig
+          (Quan.Q1)
+          (Term.Ref "Bool")
+          (Term.Sig
+            (Quan.Q1)
+            (Term.App (Quan.Q1) (Term.Ref "Word") (Term.Var 1))
+            (Term.Enu ["()"])))
+        (Term.Efq)),
+    false⟩
+
+def «evalVersion.Word.Con» : Def :=
+  ⟨"Word.Con",
+    Term.All (Quan.Q0) (Term.Ref "Nat") (Term.Typ (Term.Lab "Q2")),
+    Term.Lam
+      (Quan.Q0)
+      (Term.Sig
+        (Quan.Q1)
+        (Term.Enu ["WCon"])
+        (Term.App
+          (Quan.Q1)
+          (Term.App (Quan.Q0) (Term.Ref "Word.Con.arms") (Term.Var 1))
+          (Term.Var 0))),
+    false⟩
+
 def «evalVersion.U32.arms» : Def :=
   ⟨"U32.arms",
     Term.All (Quan.Q1) (Term.Enu ["U32"]) (Term.Typ (Term.Lab "Q2")),
@@ -9554,40 +9591,6 @@ def «evalVersion.Word.Nil» : Def :=
     Term.Sig (Quan.Q1) (Term.Enu ["WNil"]) (Term.App (Quan.Q1) (Term.Ref "Word.Nil.arms") (Term.Var 0)),
     false⟩
 
-def «evalVersion.Word.Con.arms» : Def :=
-  ⟨"Word.Con.arms",
-    Term.All
-      (Quan.Q0)
-      (Term.Ref "Nat")
-      (Term.All (Quan.Q1) (Term.Enu ["WCon"]) (Term.Typ (Term.Lab "Q2"))),
-    Term.Lam
-      (Quan.Q0)
-      (Term.Mat
-        "WCon"
-        (Term.Sig
-          (Quan.Q1)
-          (Term.Ref "Bool")
-          (Term.Sig
-            (Quan.Q1)
-            (Term.App (Quan.Q1) (Term.Ref "Word") (Term.Var 1))
-            (Term.Enu ["()"])))
-        (Term.Efq)),
-    false⟩
-
-def «evalVersion.Word.Con» : Def :=
-  ⟨"Word.Con",
-    Term.All (Quan.Q0) (Term.Ref "Nat") (Term.Typ (Term.Lab "Q2")),
-    Term.Lam
-      (Quan.Q0)
-      (Term.Sig
-        (Quan.Q1)
-        (Term.Enu ["WCon"])
-        (Term.App
-          (Quan.Q1)
-          (Term.App (Quan.Q0) (Term.Ref "Word.Con.arms") (Term.Var 1))
-          (Term.Var 0))),
-    false⟩
-
 def «evalVersion.Word» : Def :=
   ⟨"Word",
     Term.All (Quan.Q1) (Term.Ref "Nat") (Term.Typ (Term.Lab "Q2")),
@@ -9665,30 +9668,30 @@ def evalVersion : List Def :=
    «evalVersion.Def.arms»,
    «evalVersion.Def»,
    «evalVersion.Word.low»,
-   «evalVersion.Byte.from_u32»,
-   «evalVersion.Cmp.is_eq»,
+   «evalVersion.Byte.from__u32»,
+   «evalVersion.Cmp.is__eq»,
    «evalVersion.Bool.cmp»,
    «evalVersion.Word.cmp.fin»,
    «evalVersion.Word.cmp»,
-   «evalVersion.Byte.is_eq»,
+   «evalVersion.Byte.is__eq»,
    «evalVersion.Bool.and»,
-   «evalVersion.Name.is_eq»,
+   «evalVersion.Name.is__eq»,
    «evalVersion.Bool.or»,
-   «evalVersion.Cmp.is_lt»,
+   «evalVersion.Cmp.is__lt»,
    «evalVersion.Nat.sub»,
    «evalVersion.Bool.not»,
    «evalVersion.Nat.cmp»,
    «evalVersion.Nat.add»,
-   «evalVersion.Nat.is_lt»,
+   «evalVersion.Nat.is__lt»,
    «evalVersion.Arg.arms»,
    «evalVersion.Arg»,
    «evalVersion.Quan.live»,
-   «evalVersion.Quan.lives_as»,
+   «evalVersion.Quan.lives__as»,
    «evalVersion.Quan.fld»,
-   «evalVersion.Term.is_data»,
+   «evalVersion.Term.is__data»,
    «evalVersion.Quan.fits»,
    «evalVersion.Quan.binds»,
-   «evalVersion.Term.is_former»,
+   «evalVersion.Term.is__former»,
    «evalVersion.Term.takes»,
    «evalVersion.Term.head»,
    «evalVersion.Term.args»,
@@ -9733,7 +9736,7 @@ def evalVersion : List Def :=
    «evalVersion.Eval.step.app»,
    «evalVersion.Eval.step.unlet»,
    «evalVersion.Eval.step.let»,
-   «evalVersion.Eval.step.tup_b»,
+   «evalVersion.Eval.step.tup__b»,
    «evalVersion.Eval.step.tup»,
    «evalVersion.Eval.step.cast»,
    «evalVersion.Eval.step.rwt»,
@@ -9741,6 +9744,8 @@ def evalVersion : List Def :=
    «evalVersion.Eval.step»,
    «evalVersion.Eval.run»,
    «evalVersion.Eval.steps»,
+   «evalVersion.Word.Con.arms»,
+   «evalVersion.Word.Con»,
    «evalVersion.U32.arms»,
    «evalVersion.U32»,
    «evalVersion.Cmp.arms»,
@@ -9753,8 +9758,6 @@ def evalVersion : List Def :=
    «evalVersion.Nat»,
    «evalVersion.Word.Nil.arms»,
    «evalVersion.Word.Nil»,
-   «evalVersion.Word.Con.arms»,
-   «evalVersion.Word.Con»,
    «evalVersion.Word»,
    «evalVersion.List.arms»,
    «evalVersion.List»]

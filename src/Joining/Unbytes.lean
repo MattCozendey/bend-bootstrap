@@ -19,16 +19,16 @@ macro "walks'" d:term : tactic =>
     Term.sub, Env.sub, Term.spine, Form.nat, Form.term, Form.quan, Form.bool, Form.some, Form.maybe, data,
     dbits, dnat, dbytes, dname, dterm])
 
-theorem value_is_eq (h : Holds B) : Value B (App Q1 (Ref "Name.is_eq") (Form.name a)) := by
-  have hk : Book.get B "Name.is_eq" = some «evalVersion.Name.is_eq» :=
-    h.eval «evalVersion.Name.is_eq» (by simp [evalVersion])
+theorem value_is_eq (h : Holds B) : Value B (App Q1 (Ref "Name.is__eq") (Form.name a)) := by
+  have hk : Book.get B "Name.is__eq" = some «evalVersion.Name.is__eq» :=
+    h.eval «evalVersion.Name.is__eq» (by simp [evalVersion])
   unfold Form.name
   cases a.toUTF8.toList <;>
   exact Kit.part (xs := [(Q1, _)]) hk (.cons (fun _ => value_bytes) .nil)
-    (by simp [walk, «evalVersion.Name.is_eq», bytes, list, ctor, takes, bindsAt, Quan.live, Quan.fld])
+    (by simp [walk, «evalVersion.Name.is__eq», bytes, list, ctor, takes, bindsAt, Quan.live, Quan.fld])
 
 theorem is_eq_run (h : Holds B) (r : Runs B y (Form.name b)) :
-    Runs B (App Q1 (App Q1 (Ref "Name.is_eq") (Form.name a)) y) (Form.bool (a == b)) :=
+    Runs B (App Q1 (App Q1 (Ref "Name.is__eq") (Form.name a)) y) (Form.bool (a == b)) :=
   Kit.run_x (value_is_eq h) rfl r (EvalVersion.name_is_eq_version h.eval)
 
 theorem value_and (h : Holds B) : Value B (App Q1 (Ref "Bool.and") (Form.bool b)) := by
@@ -54,8 +54,8 @@ theorem unbit_run (h : Holds B) :
   have hk := h.get (d := «programVersion.Program.unbit»)
   have hi := h.get (d := «programVersion.Program.unbit.if»)
   refine Kit.call (xs := [(Q2, Form.name k)]) hk (.cons (fun _ => value_bytes) .nil)
-    (u := App Q1 (App Q1 (Ref "Program.unbit.if") (App Q1 (App Q1 (Ref "Name.is_eq") (Form.name k))
-      (Ref "Program.name.true"))) (App Q1 (App Q1 (Ref "Name.is_eq") (Form.name k)) (Ref "Program.name.false")))
+    (u := App Q1 (App Q1 (Ref "Program.unbit.if") (App Q1 (App Q1 (Ref "Name.is__eq") (Form.name k))
+      (Ref "Program.name.true"))) (App Q1 (App Q1 (Ref "Name.is__eq") (Form.name k)) (Ref "Program.name.false")))
     (by walks' «programVersion.Program.unbit») ?_
   show Runs B (spine (Ref _) [(Q1, _), (Q1, _)]) _
   refine Kit.runs_call hi (.r rfl (is_eq_run h (names_run h).2.2.2.2.2.1)
@@ -151,8 +151,8 @@ theorem unword_run (h : Holds B) :
     cases b <;> nc
     rename_i u
     refine Kit.call hk vs (u := App Q1 (Ref "Program.unword.nil") (App Q1 (App Q1 (Ref "Bool.and")
-      (App Q1 (App Q1 (Ref "Name.is_eq") (Form.name k)) (Ref "Program.name.wnil")))
-      (App Q1 (App Q1 (Ref "Name.is_eq") (Form.name u)) (Ref "Program.name.unit"))))
+      (App Q1 (App Q1 (Ref "Name.is__eq") (Form.name k)) (Ref "Program.name.wnil")))
+      (App Q1 (App Q1 (Ref "Name.is__eq") (Form.name u)) (Ref "Program.name.unit"))))
       (by walks' «programVersion.Program.unword») ?_
     refine Kit.run_x (Kit.part (xs := []) hn .nil (by walks' «programVersion.Program.unword.nil»)) rfl
       (and_run h (is_eq_run h (names_run h).2.2.2.1) (is_eq_run h (names_run h).1)) ?_
@@ -185,9 +185,9 @@ theorem unword_run (h : Holds B) :
     rename_i u2
     refine Kit.call hk vs (u := App Q1 (App Q1 (App Q1 (App Q0 (Ref "Program.unword.con") (Form.nat n))
       (App Q1 (App Q1 (Ref "Bool.and") (App Q1 (App Q1 (Ref "Bool.and")
-        (App Q1 (App Q1 (Ref "Name.is_eq") (Form.name k)) (Ref "Program.name.wcon")))
-        (App Q1 (App Q1 (Ref "Name.is_eq") (Form.name u1)) (Ref "Program.name.unit"))))
-        (App Q1 (App Q1 (Ref "Name.is_eq") (Form.name u2)) (Ref "Program.name.unit"))))
+        (App Q1 (App Q1 (Ref "Name.is__eq") (Form.name k)) (Ref "Program.name.wcon")))
+        (App Q1 (App Q1 (Ref "Name.is__eq") (Form.name u1)) (Ref "Program.name.unit"))))
+        (App Q1 (App Q1 (Ref "Name.is__eq") (Form.name u2)) (Ref "Program.name.unit"))))
       (App Q2 (Ref "Program.unbit") (Form.name bt))) (App Q1 (App Q1 (Ref "Program.unword") (Form.nat n)) (Form.term w')))
       (by walks' «programVersion.Program.unword») ?_
     show Runs B (spine (Ref "Program.unword.con") [(Q0, _), (Q1, _), (Q1, _), (Q1, _)]) _
@@ -288,8 +288,8 @@ private theorem unbytes_lt (h : Holds B) : ∀ s v, sizeOf v < s →
     rename_i u
     refine Kit.call hk (.cons (fun _ => value_term) .nil) (u := App Q1 (App Q1 (App Q1 (Ref "Program.unbytes.con")
       (App Q1 (App Q1 (Ref "Bool.and")
-        (App Q1 (App Q1 (Ref "Name.is_eq") (Form.name k)) (Ref "Program.name.con")))
-        (App Q1 (App Q1 (Ref "Name.is_eq") (Form.name u)) (Ref "Program.name.unit"))))
+        (App Q1 (App Q1 (Ref "Name.is__eq") (Form.name k)) (Ref "Program.name.con")))
+        (App Q1 (App Q1 (Ref "Name.is__eq") (Form.name u)) (Ref "Program.name.unit"))))
       (App Q1 (App Q1 (Ref "Program.unword") (Form.nat 8)) (Form.term w)))
       (App Q1 (Ref "Program.unbytes") (Form.term t)))
       (by walks' «programVersion.Program.unbytes») ?_
@@ -302,8 +302,8 @@ private theorem unbytes_lt (h : Holds B) : ∀ s v, sizeOf v < s →
   · -- the nil shape
     rename_i u
     refine Kit.call hk (.cons (fun _ => value_term) .nil) (u := App Q1 (Ref "Program.unbytes.nil")
-      (App Q1 (App Q1 (Ref "Bool.and") (App Q1 (App Q1 (Ref "Name.is_eq") (Form.name k)) (Ref "Program.name.nil")))
-      (App Q1 (App Q1 (Ref "Name.is_eq") (Form.name u)) (Ref "Program.name.unit"))))
+      (App Q1 (App Q1 (Ref "Bool.and") (App Q1 (App Q1 (Ref "Name.is__eq") (Form.name k)) (Ref "Program.name.nil")))
+      (App Q1 (App Q1 (Ref "Name.is__eq") (Form.name u)) (Ref "Program.name.unit"))))
       (by walks' «programVersion.Program.unbytes») ?_
     refine Kit.run_x (Kit.part (xs := []) hn .nil (by walks' «programVersion.Program.unbytes.nil»)) rfl
       (and_run h (is_eq_run h (names_run h).2.1) (is_eq_run h (names_run h).1)) ?_

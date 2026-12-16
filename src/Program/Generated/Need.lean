@@ -13,10 +13,10 @@ def «needVersion.U32.cmp» : Def :=
     (Term.Prj (Term.Mat "U32" (Term.Prj (Term.Lam Quan.Q1 (Term.Mat "()" (Term.Prj (Term.Mat "U32" (Term.Prj (Term.Lam Quan.Q1 (Term.Mat "()" (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.Ref "Word.cmp") (Form.nat 32)) (Term.Var 1)) (Term.Var 0)) Term.Efq))) Term.Efq)) Term.Efq))) Term.Efq)),
     false⟩
 
-def «needVersion.U32.to_nat» : Def :=
-  ⟨"U32.to_nat",
+def «needVersion.U32.to__nat» : Def :=
+  ⟨"U32.to__nat",
     (Term.All Quan.Q1 (Term.Ref "U32") (Term.Ref "Nat")),
-    (Term.Prj (Term.Mat "U32" (Term.Prj (Term.Lam Quan.Q1 (Term.Mat "()" (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.Ref "Word.to_nat") (Form.nat 32)) (Term.Var 0)) Term.Efq))) Term.Efq)),
+    (Term.Prj (Term.Mat "U32" (Term.Prj (Term.Lam Quan.Q1 (Term.Mat "()" (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.Ref "Word.to__nat") (Form.nat 32)) (Term.Var 0)) Term.Efq))) Term.Efq)),
     false⟩
 
 def «needVersion.List.length» : Def :=
@@ -25,16 +25,16 @@ def «needVersion.List.length» : Def :=
     (Term.Lam Quan.Q0 (Term.Lam Quan.Q0 (Term.Prj (Term.Mat "Nil" (Term.Mat "()" (Term.Tup Quan.Q1 (Term.Lab "Zero") (Term.Lab "()")) Term.Efq) (Term.Mat "Con" (Term.Prj (Term.Lam Quan.Q1 (Term.Prj (Term.Lam Quan.Q1 (Term.Mat "()" (Term.Tup Quan.Q1 (Term.Lab "Succ") (Term.Tup Quan.Q1 (Term.App Quan.Q1 (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "List.length") (Term.Var 3)) (Term.Var 2)) (Term.Var 0)) (Term.Lab "()"))) Term.Efq))))) Term.Efq))))),
     false⟩
 
-def «needVersion.Cmp.is_le» : Def :=
-  ⟨"Cmp.is_le",
+def «needVersion.Cmp.is__le» : Def :=
+  ⟨"Cmp.is__le",
     (Term.All Quan.Q1 (Term.Ref "Cmp") (Term.Ref "Bool")),
     (Term.Prj (Term.Mat "GT" (Term.Mat "()" (Term.Tup Quan.Q1 (Term.Lab "False") (Term.Lab "()")) Term.Efq) (Term.Lam Quan.Q1 (Term.Lam Quan.Q1 (Term.Tup Quan.Q1 (Term.Lab "True") (Term.Lab "()")))))),
     false⟩
 
-def «needVersion.U32.is_le» : Def :=
-  ⟨"U32.is_le",
+def «needVersion.U32.is__le» : Def :=
+  ⟨"U32.is__le",
     (Term.All Quan.Q1 (Term.Ref "U32") (Term.All Quan.Q1 (Term.Ref "U32") (Term.Ref "Bool"))),
-    (Term.Lam Quan.Q1 (Term.Lam Quan.Q1 (Term.App Quan.Q1 (Term.Ref "Cmp.is_le") (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.Ref "U32.cmp") (Term.Var 1)) (Term.Var 0))))),
+    (Term.Lam Quan.Q1 (Term.Lam Quan.Q1 (Term.App Quan.Q1 (Term.Ref "Cmp.is__le") (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.Ref "U32.cmp") (Term.Var 1)) (Term.Var 0))))),
     false⟩
 
 def «needVersion.U32.lit65536» : Def :=
@@ -52,7 +52,7 @@ def «needVersion.Wasm.min.if» : Def :=
 def «needVersion.Wasm.min» : Def :=
   ⟨"Wasm.min",
     (Term.All Quan.Q2 (Term.Ref "U32") (Term.All Quan.Q2 (Term.Ref "U32") (Term.Ref "U32"))),
-    (Term.Lam Quan.Q2 (Term.Lam Quan.Q2 (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.Ref "Wasm.min.if") (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.Ref "U32.is_le") (Term.Var 1)) (Term.Var 0))) (Term.Var 1)) (Term.Var 0)))),
+    (Term.Lam Quan.Q2 (Term.Lam Quan.Q2 (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.Ref "Wasm.min.if") (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.Ref "U32.is__le") (Term.Var 1)) (Term.Var 0))) (Term.Var 1)) (Term.Var 0)))),
     false⟩
 
 def «needVersion.Term.size» : Def :=
@@ -154,15 +154,15 @@ def «needVersion.Program.need» : Def :=
 def «needVersion.Program.memory» : Def :=
   ⟨"Program.memory",
     (Term.All Quan.Q1 (Term.Ref "U32") (Term.Ref "Nat")),
-    (Term.Lam Quan.Q1 (Term.App Quan.Q2 (Term.App Quan.Q1 (Term.Ref "Nat.mul") (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.Ref "Nat.add") (Term.App Quan.Q2 (Term.App Quan.Q1 (Term.Ref "Nat.mul") (Form.nat 16)) (Form.nat 4096))) (Term.Tup Quan.Q1 (Term.Lab "Zero") (Term.Lab "()")))) (Term.App Quan.Q1 (Term.Ref "U32.to_nat") (Term.App Quan.Q2 (Term.App Quan.Q2 (Term.Ref "Wasm.min") (Term.Var 0)) (Term.Ref "U32.lit65536"))))),
+    (Term.Lam Quan.Q1 (Term.App Quan.Q2 (Term.App Quan.Q1 (Term.Ref "Nat.mul") (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.Ref "Nat.add") (Term.App Quan.Q2 (Term.App Quan.Q1 (Term.Ref "Nat.mul") (Form.nat 16)) (Form.nat 4096))) (Term.Tup Quan.Q1 (Term.Lab "Zero") (Term.Lab "()")))) (Term.App Quan.Q1 (Term.Ref "U32.to__nat") (Term.App Quan.Q2 (Term.App Quan.Q2 (Term.Ref "Wasm.min") (Term.Var 0)) (Term.Ref "U32.lit65536"))))),
     false⟩
 
 def needVersion : List Def :=
   [«needVersion.U32.cmp»,
-   «needVersion.U32.to_nat»,
+   «needVersion.U32.to__nat»,
    «needVersion.List.length»,
-   «needVersion.Cmp.is_le»,
-   «needVersion.U32.is_le»,
+   «needVersion.Cmp.is__le»,
+   «needVersion.U32.is__le»,
    «needVersion.U32.lit65536»,
    «needVersion.Wasm.min.if»,
    «needVersion.Wasm.min»,

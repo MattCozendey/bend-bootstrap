@@ -36,43 +36,43 @@ def tnC : Nat → Nat → Nat
 theorem value_double (h : Has bk "Nat.double" «opsDefs.Nat.double».v) : Value bk (Ref "Nat.double") :=
   value_ref h rfl
 
-theorem word_to_nat_steps (h : Has bk "Word.to_nat" «opsDefs.Word.to_nat».v)
+theorem word_to_nat_steps (h : Has bk "Word.to__nat" «opsDefs.Word.to__nat».v)
     (hd : Has bk "Nat.double" «opsDefs.Nat.double».v) :
-    Steps bk (tnC n v) (App Q1 (App Q1 (Ref "Word.to_nat") (Form.nat n)) (bits n v)) (Form.nat (padV n v)) := by
+    Steps bk (tnC n v) (App Q1 (App Q1 (Ref "Word.to__nat") (Form.nat n)) (bits n v)) (Form.nat (padV n v)) := by
   have vs : ∀ n v, Values bk [(Q1, Form.nat n), (Q1, bits n v)] := fun _ _ =>
     .cons (fun _ => value_nat) (.cons (fun _ => value_bits) .nil)
   induction n generalizing v with
   | zero =>
     exact step_call (xs := [(Q1, _), (Q1, _)]) h (vs _ _)
-      (by simp [walk, «opsDefs.Word.to_nat», Form.nat, bits, padV, ctor, takes, Quan.live, Quan.fld,
+      (by simp [walk, «opsDefs.Word.to__nat», Form.nat, bits, padV, ctor, takes, Quan.live, Quan.fld,
         Term.sub, spine, bindsAt]) .refl
   | succ n ih =>
     have r := arg (value_double hd) rfl (ih (v := v / 2)) (double_steps hd)
     rw [padV_eq] at r
     rcases Nat.mod_two_eq_zero_or_one v with hv | hv
     · refine steps_eq (step_call (xs := [(Q1, _), (Q1, _)]) h (vs _ _)
-        (u := App Q1 (Ref "Nat.double") (App Q1 (App Q1 (Ref "Word.to_nat") (Form.nat n)) (bits n (v / 2))))
-        (by simp [walk, «opsDefs.Word.to_nat», nat_succ, bits_succ, ctor, takes, Quan.live, Quan.fld,
+        (u := App Q1 (Ref "Nat.double") (App Q1 (App Q1 (Ref "Word.to__nat") (Form.nat n)) (bits n (v / 2))))
+        (by simp [walk, «opsDefs.Word.to__nat», nat_succ, bits_succ, ctor, takes, Quan.live, Quan.fld,
           Term.sub, spine, bindsAt, Env.sub, sub_nat, sub_bits, hv, data_nat']) r) (by simp [tnC]) ?_
       rw [padV, ← padV_eq, hv, Nat.zero_add]
     · refine steps_eq (step_call (xs := [(Q1, _), (Q1, _)]) h (vs _ _)
         (u := ctor "Succ" [App Q1 (Ref "Nat.double")
-          (App Q1 (App Q1 (Ref "Word.to_nat") (Form.nat n)) (bits n (v / 2)))])
-        (by simp [walk, «opsDefs.Word.to_nat», nat_succ, bits_succ, ctor, takes, Quan.live, Quan.fld,
+          (App Q1 (App Q1 (Ref "Word.to__nat") (Form.nat n)) (bits n (v / 2)))])
+        (by simp [walk, «opsDefs.Word.to__nat», nat_succ, bits_succ, ctor, takes, Quan.live, Quan.fld,
           Term.sub, spine, bindsAt, Env.sub, sub_nat, sub_bits, hv, data_nat']) (ctor1 r)) (by simp [tnC]) ?_
       rw [padV, ← padV_eq, hv, Nat.add_comm, nat_succ]
 
 -- the defs that U32.to_nat reaches
 structure ToNatDefs (bk : Book) : Prop where
-  u32 : Has bk "U32.to_nat" «opsDefs.U32.to_nat».v
-  word : Has bk "Word.to_nat" «opsDefs.Word.to_nat».v
+  u32 : Has bk "U32.to__nat" «opsDefs.U32.to__nat».v
+  word : Has bk "Word.to__nat" «opsDefs.Word.to__nat».v
   double : Has bk "Nat.double" «opsDefs.Nat.double».v
 
 theorem u32_to_nat_steps (h : ToNatDefs bk) :
-    Steps bk (tnC 32 v + 1) (App Q1 (Ref "U32.to_nat") (u32 v)) (Form.nat (padV 32 v)) :=
+    Steps bk (tnC 32 v + 1) (App Q1 (Ref "U32.to__nat") (u32 v)) (Form.nat (padV 32 v)) :=
   step_call (xs := [(Q1, _)]) h.u32 (.cons (fun _ => value_u32) .nil)
-    (u := App Q1 (App Q1 (Ref "Word.to_nat") (Form.nat 32)) (bits 32 v))
-    (by simp [walk, «opsDefs.U32.to_nat», u32, ctor, takes, bindsAt, Quan.live, Quan.fld, Term.sub,
+    (u := App Q1 (App Q1 (Ref "Word.to__nat") (Form.nat 32)) (bits 32 v))
+    (by simp [walk, «opsDefs.U32.to__nat», u32, ctor, takes, bindsAt, Quan.live, Quan.fld, Term.sub,
       spine, Env.sub, sub_nat, Term.unspine])
     (word_to_nat_steps h.word h.double)
 
@@ -117,24 +117,24 @@ def fnC : Nat → Nat
 
 -- the defs that U32.from_nat reaches
 structure FromNatDefs (bk : Book) : Prop where
-  from_nat : Has bk "U32.from_nat" «opsDefs.U32.from_nat».v
+  from_nat : Has bk "U32.from__nat" «opsDefs.U32.from__nat».v
   lit0 : Has bk "U32.lit0" «opsDefs.U32.lit0».v
   inc : IncDefs bk
 
 theorem u32_from_nat_steps (h : FromNatDefs bk) :
-    Steps bk (fnC m) (App Q1 (Ref "U32.from_nat") (Form.nat m)) (u32 (fnV m)) := by
+    Steps bk (fnC m) (App Q1 (Ref "U32.from__nat") (Form.nat m)) (u32 (fnV m)) := by
   induction m with
   | zero =>
     have hl := h.lit0
     rw [lit0_eq] at hl
     exact step_call (xs := [(Q1, _)]) h.from_nat (.cons (fun _ => value_nat) .nil)
       (u := Ref "U32.lit0")
-      (by simp [walk, «opsDefs.U32.from_nat», Form.nat, ctor, takes, Quan.live, Quan.fld, Term.sub,
+      (by simp [walk, «opsDefs.U32.from__nat», Form.nat, ctor, takes, Quan.live, Quan.fld, Term.sub,
         spine, node]) (lit_steps hl)
   | succ m ih =>
     exact step_call (xs := [(Q1, _)]) h.from_nat (.cons (fun _ => value_nat) .nil)
-      (u := App Q1 (Ref "U32.inc") (App Q1 (Ref "U32.from_nat") (Form.nat m)))
-      (by simp [walk, «opsDefs.U32.from_nat», nat_succ, ctor, takes, Quan.live, Quan.fld, Term.sub,
+      (u := App Q1 (Ref "U32.inc") (App Q1 (Ref "U32.from__nat") (Form.nat m)))
+      (by simp [walk, «opsDefs.U32.from__nat», nat_succ, ctor, takes, Quan.live, Quan.fld, Term.sub,
         spine, bindsAt, Env.sub, sub_nat])
       (arg (value_ref h.inc.u32 rfl) rfl ih (u32_inc_steps h.inc))
 

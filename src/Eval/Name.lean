@@ -178,14 +178,14 @@ theorem word_cmp (h : Contains B evalVersion) :
 
 -- Byte.is_eq says whether two bytes are equal
 private theorem byte_is_eq (h : Contains B evalVersion) :
-    Runs B (App Q1 (App Q1 (Ref "Byte.is_eq") (byte x)) (byte y)) (Form.bool (x == y)) := by
-  have hk : Book.get B "Byte.is_eq" = some «evalVersion.Byte.is_eq» := h «evalVersion.Byte.is_eq» (by simp [evalVersion])
-  have he : Book.get B "Cmp.is_eq" = some «evalVersion.Cmp.is_eq» := h «evalVersion.Cmp.is_eq» (by simp [evalVersion])
+    Runs B (App Q1 (App Q1 (Ref "Byte.is__eq") (byte x)) (byte y)) (Form.bool (x == y)) := by
+  have hk : Book.get B "Byte.is__eq" = some «evalVersion.Byte.is__eq» := h «evalVersion.Byte.is__eq» (by simp [evalVersion])
+  have he : Book.get B "Cmp.is__eq" = some «evalVersion.Cmp.is__eq» := h «evalVersion.Cmp.is__eq» (by simp [evalVersion])
   have vs : Values B [(Q1, byte x), (Q1, byte y)] :=
     .cons (fun _ => value_byte) (.cons (fun _ => value_byte) .nil)
   refine run_call (xs := [(Q1, _), (Q1, _)]) hk vs
-    (u := App Q1 (Ref "Cmp.is_eq") (App Q1 (App Q1 (App Q1 (Ref "Word.cmp") (Form.nat 8)) (byte x)) (byte y)))
-    (by simp [walk, «evalVersion.Byte.is_eq», takes, bindsAt, data_iff.2 data_byte, Quan.live, sub, spine, Env.sub,
+    (u := App Q1 (Ref "Cmp.is__eq") (App Q1 (App Q1 (App Q1 (Ref "Word.cmp") (Form.nat 8)) (byte x)) (byte y)))
+    (by simp [walk, «evalVersion.Byte.is__eq», takes, bindsAt, data_iff.2 data_byte, Quan.live, sub, spine, Env.sub,
       Form.nat, ctor]) ?_
   have rc : Runs B (App Q1 (App Q1 (App Q1 (Ref "Word.cmp") (Form.nat 8)) (byte x)) (byte y))
       (cmpForm (wc 8 x.toNat y.toNat)) := word_cmp h
@@ -194,10 +194,10 @@ private theorem byte_is_eq (h : Contains B evalVersion) :
     rw [Nat.mod_eq_of_lt x.toNat_lt, Nat.mod_eq_of_lt y.toNat_lt] at this
     rw [Bool.eq_iff_iff, beq_iff_eq, beq_iff_eq, this, UInt8.toNat_inj]
   rw [hxy]
-  refine run_x (value_part (xs := []) he .nil (by simp [walk, «evalVersion.Cmp.is_eq», takes])) rfl rc ?_
+  refine run_x (value_part (xs := []) he .nil (by simp [walk, «evalVersion.Cmp.is__eq», takes])) rfl rc ?_
   cases wc 8 x.toNat y.toNat <;>
   exact run_call (xs := [(Q1, _)]) he (.cons (fun _ => value_cmp) .nil)
-    (by simp [walk, «evalVersion.Cmp.is_eq», cmpForm, ctor, takes, bindsAt, Quan.live, Quan.fld, sub, spine, Form.bool])
+    (by simp [walk, «evalVersion.Cmp.is__eq», cmpForm, ctor, takes, bindsAt, Quan.live, Quan.fld, sub, spine, Form.bool])
     (.refl value_bool)
 
 -- Bool.and on its first Bool waits for the second
@@ -209,8 +209,8 @@ private theorem value_and (h : Contains B evalVersion) :
 
 -- Name.is_eq says whether two lists of bytes are equal
 private theorem name_is_eq_bytes (h : Contains B evalVersion) :
-    Runs B (App Q1 (App Q1 (Ref "Name.is_eq") (bytes xs)) (bytes ys)) (Form.bool (xs == ys)) := by
-  have hk : Book.get B "Name.is_eq" = some «evalVersion.Name.is_eq» := h «evalVersion.Name.is_eq» (by simp [evalVersion])
+    Runs B (App Q1 (App Q1 (Ref "Name.is__eq") (bytes xs)) (bytes ys)) (Form.bool (xs == ys)) := by
+  have hk : Book.get B "Name.is__eq" = some «evalVersion.Name.is__eq» := h «evalVersion.Name.is__eq» (by simp [evalVersion])
   have ha : Book.get B "Bool.and" = some «evalVersion.Bool.and» := h «evalVersion.Bool.and» (by simp [evalVersion])
   have vs : Values B [(Q1, bytes xs), (Q1, bytes ys)] :=
     .cons (fun _ => value_bytes) (.cons (fun _ => value_bytes) .nil)
@@ -218,19 +218,19 @@ private theorem name_is_eq_bytes (h : Contains B evalVersion) :
   | nil =>
     cases ys <;>
     exact run_call (xs := [(Q1, _), (Q1, _)]) hk vs
-      (by simp [walk, «evalVersion.Name.is_eq», bytes, list, ctor, takes, bindsAt, Quan.live, Quan.fld, sub, spine, Form.bool])
+      (by simp [walk, «evalVersion.Name.is__eq», bytes, list, ctor, takes, bindsAt, Quan.live, Quan.fld, sub, spine, Form.bool])
       (.refl value_bool)
   | cons x xs ih =>
     cases ys with
     | nil =>
       exact run_call (xs := [(Q1, _), (Q1, _)]) hk vs
-        (by simp [walk, «evalVersion.Name.is_eq», bytes, list, ctor, takes, bindsAt, Quan.live, Quan.fld, sub, spine, Form.bool])
+        (by simp [walk, «evalVersion.Name.is__eq», bytes, list, ctor, takes, bindsAt, Quan.live, Quan.fld, sub, spine, Form.bool])
         (.refl value_bool)
     | cons y ys =>
       refine run_call (xs := [(Q1, _), (Q1, _)]) hk vs
-        (u := App Q1 (App Q1 (Ref "Bool.and") (App Q1 (App Q1 (Ref "Byte.is_eq") (byte x)) (byte y)))
-          (App Q1 (App Q1 (Ref "Name.is_eq") (bytes xs)) (bytes ys)))
-        (by simp [walk, «evalVersion.Name.is_eq», bytes, list, ctor, takes, bindsAt, Quan.live, Quan.fld, sub, spine, Env.sub]) ?_
+        (u := App Q1 (App Q1 (Ref "Bool.and") (App Q1 (App Q1 (Ref "Byte.is__eq") (byte x)) (byte y)))
+          (App Q1 (App Q1 (Ref "Name.is__eq") (bytes xs)) (bytes ys)))
+        (by simp [walk, «evalVersion.Name.is__eq», bytes, list, ctor, takes, bindsAt, Quan.live, Quan.fld, sub, spine, Env.sub]) ?_
       rw [List.cons_beq_cons]
       refine run_f (run_x (value_part (xs := []) ha .nil (by simp [walk, «evalVersion.Bool.and», takes]))
         rfl (byte_is_eq h) (.refl (value_and h))) ?_
@@ -238,7 +238,7 @@ private theorem name_is_eq_bytes (h : Contains B evalVersion) :
         (ih (.cons (fun _ => value_bytes) (.cons (fun _ => value_bytes) .nil))) (and_version h)
 
 theorem name_is_eq_version (h : Contains B evalVersion) :
-    Runs B (spine (Ref "Name.is_eq") [(Q1, Form.name a), (Q1, Form.name b)]) (Form.bool (a == b)) := by
+    Runs B (spine (Ref "Name.is__eq") [(Q1, Form.name a), (Q1, Form.name b)]) (Form.bool (a == b)) := by
   have e : (a == b) = (a.toUTF8.toList == b.toUTF8.toList) := by
     rw [Bool.eq_iff_iff, beq_iff_eq, beq_iff_eq]
     exact ⟨fun e => e ▸ rfl, fun e => name_inj (by simp only [Form.name, e])⟩
@@ -265,7 +265,7 @@ theorem get_version (h : Contains B evalVersion) :
   | cons d ds ih =>
     refine run_call (xs := [(Q1, _), (Q2, _)]) hk vs
       (u := App Q1 (App Q1 (App Q1 (Ref "Book.get.if")
-          (App Q1 (App Q1 (Ref "Name.is_eq") (Form.name d.k)) (Form.name k))) (Form.defn d))
+          (App Q1 (App Q1 (Ref "Name.is__eq") (Form.name d.k)) (Form.name k))) (Form.defn d))
         (App Q2 (App Q1 (Ref "Book.get") (Form.defs ds)) (Form.name k)))
       (by simp [walk, «evalVersion.Book.get», Form.defs, Form.defn, list, ctor, takes, bindsAt, dn, Quan.live, Quan.fld, sub, spine, Env.sub]) ?_
     have r1 := name_is_eq_version (a := d.k) (b := k) h
@@ -369,19 +369,19 @@ private theorem word_low (h : Contains B evalVersion) :
 
 -- Byte.from_u32 gives the low byte of a U32
 theorem from_u32_run (h : Contains B evalVersion) (r : Runs B x (ctor "U32" [bits 32 v])) :
-    Runs B (App Q1 (Ref "Byte.from_u32") x) (bits 8 v) := by
-  have hk : Book.get B "Byte.from_u32" = some «evalVersion.Byte.from_u32» :=
-    h «evalVersion.Byte.from_u32» (by simp [evalVersion])
+    Runs B (App Q1 (Ref "Byte.from__u32") x) (bits 8 v) := by
+  have hk : Book.get B "Byte.from__u32" = some «evalVersion.Byte.from__u32» :=
+    h «evalVersion.Byte.from__u32» (by simp [evalVersion])
   have vu : Value B (ctor "U32" [bits 32 v]) := value_ctor (by simpa using value_bits)
-  refine run_x (value_part (xs := []) hk .nil (by simp [walk, «evalVersion.Byte.from_u32», takes])) rfl r ?_
+  refine run_x (value_part (xs := []) hk .nil (by simp [walk, «evalVersion.Byte.from__u32», takes])) rfl r ?_
   exact run_call (xs := [(Q1, _)]) hk (.cons (fun _ => vu) .nil)
     (u := App Q1 (App Q1 (App Q1 (Ref "Word.low") (Form.nat 8)) (Form.nat 24)) (bits (8 + 24) v))
-    (by simp [walk, «evalVersion.Byte.from_u32», Form.nat, ctor, takes, Quan.live, Quan.fld, sub, spine, bindsAt,
+    (by simp [walk, «evalVersion.Byte.from__u32», Form.nat, ctor, takes, Quan.live, Quan.fld, sub, spine, bindsAt,
       Env.sub, data_iff.2 data_bits])
     (word_low h)
 
 -- Byte.from_u32 on the def k
-abbrev fromLit (k : String) : Term := App Q1 (Ref "Byte.from_u32") (Ref k)
+abbrev fromLit (k : String) : Term := App Q1 (Ref "Byte.from__u32") (Ref k)
 
 -- the byte of a def of the version whose term is the U32 c
 private theorem lit_byte (h : Contains B evalVersion) (hd : d ∈ evalVersion)
@@ -418,12 +418,12 @@ private theorem lits (h : Contains B evalVersion) :
 
 -- Name.is_eq on a name waits for the second
 private theorem value_is_eq (h : Contains B evalVersion) :
-    Value B (App Q1 (Ref "Name.is_eq") (Form.name a)) := by
-  have hk : Book.get B "Name.is_eq" = some «evalVersion.Name.is_eq» := h «evalVersion.Name.is_eq» (by simp [evalVersion])
+    Value B (App Q1 (Ref "Name.is__eq") (Form.name a)) := by
+  have hk : Book.get B "Name.is__eq" = some «evalVersion.Name.is__eq» := h «evalVersion.Name.is__eq» (by simp [evalVersion])
   unfold Form.name
   cases a.toUTF8.toList <;>
   exact value_part (xs := [(Q1, _)]) hk (.cons (fun _ => value_bytes) .nil)
-    (by simp [walk, «evalVersion.Name.is_eq», bytes, list, ctor, takes, bindsAt, Quan.live, Quan.fld])
+    (by simp [walk, «evalVersion.Name.is__eq», bytes, list, ctor, takes, bindsAt, Quan.live, Quan.fld])
 
 -- Quan.read.if picks its quantity when its Bool is True
 private theorem read_if (h : Contains B evalVersion) (r1 : Runs B x (Form.bool b))

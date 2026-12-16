@@ -183,7 +183,7 @@ def instantiate (c : Cfg) (w : List UInt8) : Made :=
   match (evalTerm c (App Q1 (App Q1 (App Q1 (Ref "Wasm.instantiate") (bytes w)) c.limit) (ctor "Nil" []))).bind unctor with
   | some ("Wasm.Made.instance", [i]) => .inst i
   | some ("Wasm.Made.unsupported", []) => .unsupported
-  | some ("Wasm.Made.out_of_memory", []) => .out_of_memory
+  | some ("Wasm.Made.out__of__memory", []) => .out_of_memory
   | some ("Wasm.Made.trap", []) => .trap
   | _ => .stuck
 
@@ -201,7 +201,7 @@ def invoke (c : Cfg) (i : Term) (name : List UInt8) (args : List Nat) : Invoked 
     | some ns => .values ns i'
     | none => .stuck
   | some ("Wasm.Invoked.trap", [i']) => .trap i'
-  | some ("Wasm.Invoked.not_done", []) => .not_done
+  | some ("Wasm.Invoked.not__done", []) => .not_done
   | some ("Wasm.Invoked.unsupported", []) => .unsupported
   | _ => .stuck
 
@@ -733,11 +733,11 @@ def runFile (c : Cfg) (h : IO.FS.Handle) (path : String) : IO St := do
 -- machine's code is the same for every program: the first two differ only
 -- where the program's image decides
 def compilerModules (M : Book) : List (List UInt8) :=
-  let cells (k : Nat) := list (List.replicate k (Ref "Compiler_2f_Cir_2f_impl.Cir.Cell.zero"))
-  [App Q1 (Ref "Compiler_2f_impl.Compiler.module") (cells 0),
-   App Q1 (Ref "Compiler_2f_impl.Compiler.module") (cells (2 ^ 16 / 20)),
-   App Q1 (Ref "Compiler_2f_impl.Compiler.halt") (u32 1),
-   App Q1 (Ref "Compiler_2f_impl.Compiler.halt") (u32 2)].map fun t =>
+  let cells (k : Nat) := list (List.replicate k (Ref "Compiler_2f_Cir_2f_impl_3a_Cir.Cell.zero"))
+  [App Q1 (Ref "Compiler_2f_impl_3a_Compiler.module") (cells 0),
+   App Q1 (Ref "Compiler_2f_impl_3a_Compiler.module") (cells (2 ^ 16 / 20)),
+   App Q1 (Ref "Compiler_2f_impl_3a_Compiler.halt") (u32 1),
+   App Q1 (Ref "Compiler_2f_impl_3a_Compiler.halt") (u32 2)].map fun t =>
     let (w, _) := steps M 4000000000 t 0
     (unbytes w).getD []
 

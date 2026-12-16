@@ -47,7 +47,7 @@ def memory (m : UInt32) : Nat := 65536 * min m.toNat 65536
 structure NeedHolds (B : Book) : Prop where
   holds : Holds B
   need : Contains B needVersion
-  is_le : Book.get B "Nat.is_le" = some «trustedVersion.Nat.is_le»
+  is_le : Book.get B "Nat.is__le" = some «trustedVersion.Nat.is__le»
 
 namespace Gives
 
@@ -459,22 +459,22 @@ theorem cmp_run (h : Holds B) :
       · rw [Nat.compare_eq_gt.2 hab, Nat.compare_eq_gt.2 (by omega)]
 
 theorem cmp_le_run (h : NeedHolds B) :
-    Runs B (App Q1 (Ref "Cmp.is_le") (cmpForm o)) (Form.bool (o != .gt)) := by
-  have hk := h.get (d := «needVersion.Cmp.is_le»)
+    Runs B (App Q1 (Ref "Cmp.is__le") (cmpForm o)) (Form.bool (o != .gt)) := by
+  have hk := h.get (d := «needVersion.Cmp.is__le»)
   cases o <;> exact Kit.call (xs := [(Q1, _)]) hk (.cons (fun _ => value_cmp) .nil)
-    (by simp [cmpForm]; nwalks «needVersion.Cmp.is_le») (.refl value_bool)
+    (by simp [cmpForm]; nwalks «needVersion.Cmp.is__le») (.refl value_bool)
 
 theorem is_le_run (h : NeedHolds B) (rx : Runs B x (Form.nat a)) (ry : Runs B y (Form.nat b)) :
-    Runs B (App Q1 (App Q1 (Ref "Nat.is_le") x) y) (Form.bool (decide (a ≤ b))) := by
-  have hc := h.get (d := «needVersion.Cmp.is_le»)
+    Runs B (App Q1 (App Q1 (Ref "Nat.is__le") x) y) (Form.bool (decide (a ≤ b))) := by
+  have hc := h.get (d := «needVersion.Cmp.is__le»)
   show Runs B (spine (Ref _) [(Q1, _), (Q1, _)]) _
   refine Kit.runs_args h.is_le (.r rfl rx (.r rfl ry .nil)) ?_ ?_
   · intro m hm; simp at hm
-    rcases m with _ | _ | m <;> first | omega | simp [«trustedVersion.Nat.is_le», walk, takes, bindsAt, Quan.live]
+    rcases m with _ | _ | m <;> first | omega | simp [«trustedVersion.Nat.is__le», walk, takes, bindsAt, Quan.live]
   refine Kit.call h.is_le (.cons (fun _ => value_nat) (.cons (fun _ => value_nat) .nil))
-    (u := App Q1 (Ref "Cmp.is_le") (spine (Ref "Nat.cmp") [(Q1, Form.nat a), (Q1, Form.nat b)]))
-    (by simp [«trustedVersion.Nat.is_le», walk, takes, bindsAt, Quan.live, Term.sub, Env.sub, Term.spine]) ?_
-  refine Kit.run_x (Kit.part (xs := []) hc .nil (by nwalks «needVersion.Cmp.is_le»)) rfl (cmp_run h.holds)
+    (u := App Q1 (Ref "Cmp.is__le") (spine (Ref "Nat.cmp") [(Q1, Form.nat a), (Q1, Form.nat b)]))
+    (by simp [«trustedVersion.Nat.is__le», walk, takes, bindsAt, Quan.live, Term.sub, Env.sub, Term.spine]) ?_
+  refine Kit.run_x (Kit.part (xs := []) hc .nil (by nwalks «needVersion.Cmp.is__le»)) rfl (cmp_run h.holds)
     (Kit.runs_eq (cmp_le_run h) ?_)
   congr 1
   cases ho : compare a b
@@ -483,15 +483,15 @@ theorem is_le_run (h : NeedHolds B) (rx : Runs B x (Form.nat a)) (ry : Runs B y 
   · rw [decide_eq_false (by have := Nat.compare_eq_gt.1 ho; omega)]; rfl
 
 theorem u32_is_le (h : NeedHolds B) :
-    Runs B (App Q1 (App Q1 (Ref "U32.is_le") (ctor "U32" [bits 32 v])) (ctor "U32" [bits 32 w]))
+    Runs B (App Q1 (App Q1 (Ref "U32.is__le") (ctor "U32" [bits 32 v])) (ctor "U32" [bits 32 w]))
       (Form.bool (compare (v % 2 ^ 32) (w % 2 ^ 32) != .gt)) := by
-  have hk := h.get (d := «needVersion.U32.is_le»)
-  have hl := h.get (d := «needVersion.Cmp.is_le»)
+  have hk := h.get (d := «needVersion.U32.is__le»)
+  have hl := h.get (d := «needVersion.Cmp.is__le»)
   have hc : Book.get B "U32.cmp" = some «needVersion.U32.cmp» := h.get (d := «needVersion.U32.cmp»)
   have vu : ∀ v, Value B (ctor "U32" [bits 32 v]) := fun _ => value_ctor (by simp [value_bits])
   refine Kit.call (xs := [(Q1, _), (Q1, _)]) hk (.cons (fun _ => vu v) (.cons (fun _ => vu w) .nil))
-    (u := App Q1 (Ref "Cmp.is_le") (App Q1 (App Q1 (Ref "U32.cmp") (ctor "U32" [bits 32 v])) (ctor "U32" [bits 32 w])))
-    (by nwalks «needVersion.U32.is_le») ?_
+    (u := App Q1 (Ref "Cmp.is__le") (App Q1 (App Q1 (Ref "U32.cmp") (ctor "U32" [bits 32 v])) (ctor "U32" [bits 32 w])))
+    (by nwalks «needVersion.U32.is__le») ?_
   have rc : Runs B (App Q1 (App Q1 (Ref "U32.cmp") (ctor "U32" [bits 32 v])) (ctor "U32" [bits 32 w]))
       (cmpForm (wc 32 v w)) :=
     Kit.call (xs := [(Q1, _), (Q1, _)]) hc (.cons (fun _ => vu v) (.cons (fun _ => vu w) .nil))
@@ -500,14 +500,14 @@ theorem u32_is_le (h : NeedHolds B) :
         data, dbits])
       (word_cmp h.holds.eval)
   rw [wc_compare] at rc
-  exact Kit.run_x (Kit.part (xs := []) hl .nil (by nwalks «needVersion.Cmp.is_le»)) rfl rc (cmp_le_run h)
+  exact Kit.run_x (Kit.part (xs := []) hl .nil (by nwalks «needVersion.Cmp.is__le»)) rfl rc (cmp_le_run h)
 
 theorem memory_run (h : NeedHolds B) :
     Runs B (App Q1 (Ref "Program.memory") (Form.u32 m)) (Form.nat (memory m)) := by
   have hk := h.get (d := «needVersion.Program.memory»)
   have hm := h.get (d := «needVersion.Wasm.min»)
   have hi := h.get (d := «needVersion.Wasm.min.if»)
-  have ht := h.get (d := «needVersion.U32.to_nat»)
+  have ht := h.get (d := «needVersion.U32.to__nat»)
   have vu : ∀ v, Value B (ctor "U32" [bits 32 v]) := fun _ => value_ctor (by simp [value_bits])
   have l : Runs B (Ref "U32.lit65536") (ctor "U32" [bits 32 65536]) := by
     have e : «needVersion.U32.lit65536».v = ctor "U32" [bits 32 65536] := by decide
@@ -523,7 +523,7 @@ theorem memory_run (h : NeedHolds B) :
       rcases k with _ | _ | k <;> first | omega | simp [«needVersion.Wasm.min», walk, takes, bindsAt, Quan.live,
         Form.u32, ctor, data, dbits]
     refine Kit.call hm (.cons (fun _ => vu _) (.cons (fun _ => vu _) .nil))
-      (u := App Q1 (App Q1 (App Q1 (Ref "Wasm.min.if") (App Q1 (App Q1 (Ref "U32.is_le") (ctor "U32" [bits 32 m.toNat]))
+      (u := App Q1 (App Q1 (App Q1 (Ref "Wasm.min.if") (App Q1 (App Q1 (Ref "U32.is__le") (ctor "U32" [bits 32 m.toNat]))
         (ctor "U32" [bits 32 65536]))) (ctor "U32" [bits 32 m.toNat])) (ctor "U32" [bits 32 65536]))
       (by simp [«needVersion.Wasm.min», walk, takes, bindsAt, Quan.live, Term.sub, Env.sub, Term.spine, Form.u32,
         data, ctor, dbits]) ?_
@@ -549,18 +549,18 @@ theorem memory_run (h : NeedHolds B) :
       exact Kit.call hi (.cons (fun _ => value_bool) (.cons (fun _ => vu _) (.cons (fun _ => vu _) .nil)))
         (by nwalks «needVersion.Wasm.min.if») (.refl (vu _))
   -- U32.to_nat
-  have rt : Runs B (App Q1 (Ref "U32.to_nat") (App Q2 (App Q2 (Ref "Wasm.min") (Form.u32 m)) (Ref "U32.lit65536")))
+  have rt : Runs B (App Q1 (Ref "U32.to__nat") (App Q2 (App Q2 (Ref "Wasm.min") (Form.u32 m)) (Ref "U32.lit65536")))
       (Form.nat (min m.toNat 65536)) := by
-    refine Kit.run_x (Kit.part (xs := []) ht .nil (by simp [walk, «needVersion.U32.to_nat», takes])) rfl rmin ?_
+    refine Kit.run_x (Kit.part (xs := []) ht .nil (by simp [walk, «needVersion.U32.to__nat», takes])) rfl rmin ?_
     refine Kit.call (xs := [(Q1, _)]) ht (.cons (fun _ => vu _) .nil)
-      (u := App Q1 (App Q1 (Ref "Word.to_nat") (Form.nat 32)) (bits 32 (min m.toNat 65536)))
-      (by simp [walk, «needVersion.U32.to_nat», ctor, takes, Quan.live, Quan.fld, sub, spine, bindsAt, Env.sub, Form.nat])
+      (u := App Q1 (App Q1 (Ref "Word.to__nat") (Form.nat 32)) (bits 32 (min m.toNat 65536)))
+      (by simp [walk, «needVersion.U32.to__nat», ctor, takes, Quan.live, Quan.fld, sub, spine, bindsAt, Env.sub, Form.nat])
       ?_
     have r := word_nat h.holds.reader (n := 32) (v := min m.toNat 65536)
     rwa [Nat.mod_eq_of_lt (by omega)] at r
   refine Kit.call (xs := [(Q1, _)]) hk (.cons (fun _ => vu _) .nil)
     (u := App Q2 (App Q1 (Ref "Nat.mul") (App Q1 (App Q1 (Ref "Nat.add") (App Q2 (App Q1 (Ref "Nat.mul") (Form.nat 16))
-      (Form.nat 4096))) (ctor "Zero" []))) (App Q1 (Ref "U32.to_nat") (App Q2 (App Q2 (Ref "Wasm.min") (Form.u32 m))
+      (Form.nat 4096))) (ctor "Zero" []))) (App Q1 (Ref "U32.to__nat") (App Q2 (App Q2 (Ref "Wasm.min") (Form.u32 m))
         (Ref "U32.lit65536"))))
     (by simp [«needVersion.Program.memory», walk, takes, bindsAt, Quan.live, Term.sub, Env.sub, Term.spine, Form.u32,
       data, ctor, dbits, plain_nat.sub]) ?_
@@ -574,7 +574,7 @@ namespace Gives
 -- Nat.is_le(Program.need(p, i, n), Program.memory(m)) says whether F fits in
 -- the memory of m pages
 theorem big_run (h : NeedHolds B) :
-    Runs B (App Q1 (App Q1 (Ref "Nat.is_le") (spine (Ref "Program.need") [(Q2, bytes (write bk)), (Q1, bytes i),
+    Runs B (App Q1 (App Q1 (Ref "Nat.is__le") (spine (Ref "Program.need") [(Q2, bytes (write bk)), (Q1, bytes i),
       (Q1, Form.nat n)])) (App Q1 (Ref "Program.memory") (Form.u32 m)))
       (Form.bool (decide (need bk i n ≤ memory m))) :=
   is_le_run h (need_run h) (memory_run h)

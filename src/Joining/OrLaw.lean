@@ -165,7 +165,7 @@ theorem exists_all_or_conv (hc : Book.check B = .ok ()) (hk : Contains B existsV
   -- the pair of the label and the rest
   obtain ⟨a, b, rfl, ha, hb⟩ := canon_sig wt vv hv ⟨_, exists_pars lv.1 hE hS, .refl⟩
   have ⟨va, vb⟩ := value_tup vv
-  obtain ⟨k, hk', rfl⟩ := canon_enu wt (va rfl) ha crefl
+  obtain ⟨k, hk', rfl⟩ := canon_enu wt (va rfl) ha
   simp only [List.mem_singleton] at hk'; subst hk'
   simp only [Term.inst, Term.sub, Subst.one, one_ren] at hb
   -- the pair of the witness and the rest
@@ -196,17 +196,17 @@ theorem exists_all_or_conv (hc : Book.check B = .ok ()) (hk : Contains B existsV
   simp only [Term.inst, Term.sub] at hv2
   obtain ⟨l, r, rfl, hl', hr⟩ := canon_sig wt vv2 hv2 ⟨_, or_pars lv.1 ho, .refl⟩
   obtain ⟨vl, vr⟩ := value_tup vv2
-  obtain ⟨j, hj, rfl⟩ := canon_enu wt (vl rfl) hl' crefl
+  obtain ⟨j, hj, rfl⟩ := canon_enu wt (vl rfl) hl'
   simp only [Term.inst, Term.sub, Subst.one, one_ren] at hr
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hj
   rcases hj with rfl | rfl
   · obtain ⟨q, u', e, hq, -⟩ := canon_sig wt vr hr ⟨_, (either_pars lv.1 ho).1, .refl⟩
     rw [e] at vr
-    obtain ⟨-, c⟩ := canon_eql wt ((value_tup vr).1 rfl) hq crefl
+    obtain ⟨-, c⟩ := canon_eql wt ((value_tup vr).1 rfl) hq
     exact .inl c
   · obtain ⟨q, u', e, hq, -⟩ := canon_sig wt vr hr ⟨_, (either_pars lv.1 ho).2, .refl⟩
     rw [e] at vr
-    obtain ⟨-, c⟩ := canon_eql wt ((value_tup vr).1 rfl) hq crefl
+    obtain ⟨-, c⟩ := canon_eql wt ((value_tup vr).1 rfl) hq
     exact .inr c
 
 theorem Trusted.ors (hB : Trusted B) : Contains B orVersion := by
@@ -251,8 +251,8 @@ theorem law_no_other_failure (hc : Book.check B = .ok ()) (hB : Trusted B)
   have hT := hB.types
   have ⟨wt, lv⟩ := book_check B hc
   have cl := lv.1
-  have h0 := hB.law (l := «trustedVersion.Compiler_2f_spec.no_other_failure») (by simp [laws])
-  simp [Rename.term, «trustedVersion.Compiler_2f_spec.no_other_failure»] at h0
+  have h0 := hB.law (l := «trustedVersion.Compiler_2f_spec_3a_no__other__failure») (by simp [laws])
+  simp [Rename.term, «trustedVersion.Compiler_2f_spec_3a_no__other__failure»] at h0
   have h1 := Typed.app (Typed.app (Typed.app (Typed.app (Typed.app h0 (typed_bytes hT cl (bs := p)))
     (typed_bytes hT cl (bs := i))) (typed_nat hT cl (n := n))) (typed_bytes hT cl (bs := o)))
     (typed_u32' hT cl (m := m))
@@ -262,7 +262,7 @@ theorem law_no_other_failure (hc : Book.check B = .ok ()) (hB : Trusted B)
   have h2 := Typed.app h1 (runs_rfl hc hg' (T := maybeList))
   simp only [Term.inst, Term.sub, Subst.one, Subst.up, Term.ren, sub_bytes, ren_bytes, sub_nat, ren_nat,
     sub_u32, ren_u32] at h2
-  obtain ⟨d, hd, -⟩ := hB.declares «trustedVersion.Compiler_2f_spec.no_other_failure» (by simp [laws])
+  obtain ⟨d, hd, -⟩ := hB.declares «trustedVersion.Compiler_2f_spec_3a_no__other__failure» (by simp [laws])
   have hN : Typed B [] (Ref "Nat") T2 := by
     have := Typed.ref (Γ := []) (σ := Var) (hT «evalVersion.Nat» (by simp [baseTypes]))
     simpa [sub_var, «evalVersion.Nat»] using this
@@ -303,7 +303,7 @@ theorem not_empty (hc : Book.check B = .ok ()) (hB : Trusted B) (hcl : Term.Clos
   obtain ⟨v, ⟨_, _, vv⟩, pv⟩ := runs_acc' wt lv (halts B t lv hcl hl) ht
   have hv := pars_sr wt ht pv
   obtain ⟨a, b, rfl, ha, -⟩ := canon_sig wt vv hv ⟨_, .step (.delta hE (lv.1 _ _ hE)) .refl, .refl⟩
-  obtain ⟨k, hk, -⟩ := canon_enu wt ((value_tup vv).1 rfl) ha crefl
+  obtain ⟨k, hk, -⟩ := canon_enu wt ((value_tup vv).1 rfl) ha
   simp at hk
 
 -- the law in_subset: no run of the compiled program is unsupported
@@ -312,8 +312,8 @@ theorem law_in_subset (hc : Book.check B = .ok ()) (hB : Trusted B)
   have hT := hB.types
   have ⟨wt, lv⟩ := book_check B hc
   have cl := lv.1
-  have h0 := hB.law (l := «trustedVersion.Compiler_2f_spec.in_subset») (by simp [laws])
-  simp [Rename.term, «trustedVersion.Compiler_2f_spec.in_subset»] at h0
+  have h0 := hB.law (l := «trustedVersion.Compiler_2f_spec_3a_in__subset») (by simp [laws])
+  simp [Rename.term, «trustedVersion.Compiler_2f_spec_3a_in__subset»] at h0
   have h1 := Typed.app (Typed.app (Typed.app (Typed.app h0 (typed_nat hT cl (n := f)))
     (typed_bytes hT cl (bs := p))) (typed_bytes hT cl (bs := i))) (typed_engine hB cl (m := m) (gs := gs))
   simp [Term.inst, Term.sub, Subst.one, Subst.up, Term.ren] at h1
@@ -323,14 +323,14 @@ theorem law_in_subset (hc : Book.check B = .ok ()) (hB : Trusted B)
   have h2 := Typed.app h1 (runs_rfl hc hr' (T := Ref (impl "Wasm.Outcome")))
   simp only [Term.inst, Term.sub, Subst.one, Subst.up, Term.ren, sub_bytes, ren_bytes, sub_nat, ren_nat,
     sub_engine, ren_engine] at h2
-  obtain ⟨d, hd, -⟩ := hB.declares «trustedVersion.Compiler_2f_spec.in_subset» (by simp [laws])
+  obtain ⟨d, hd, -⟩ := hB.declares «trustedVersion.Compiler_2f_spec_3a_in__subset» (by simp [laws])
   have pa : ∀ a ∈ [(Q2, Form.nat f), (Q2, bytes p), (Q2, bytes i), (Q2, engineOf m gs), (Q1, Rfl)], Plain a.2 := by
     simp [plain_nat, plain_bytes, plain_engine, Plain.rfl]
   exact not_empty hc hB (closed_call pa) (live_call' hd pa) h2
 
 -- Nat.is_le(Program.need(p, i, n), Program.memory(m))
 def bigOf (p i : List UInt8) (n : Nat) (m : UInt32) : Term :=
-  App Q1 (App Q1 (Ref (impl "Nat.is_le")) (spine (Ref (impl "Program.need")) [(Q2, bytes p), (Q1, bytes i),
+  App Q1 (App Q1 (Ref (impl "Nat.is__le")) (spine (Ref (impl "Program.need")) [(Q2, bytes p), (Q1, bytes i),
     (Q1, Form.nat n)])) (App Q1 (Ref (impl "Program.memory")) (Form.u32 m))
 
 theorem law_enough_memory (hc : Book.check B = .ok ()) (hB : Trusted B)
@@ -339,8 +339,8 @@ theorem law_enough_memory (hc : Book.check B = .ok ()) (hB : Trusted B)
   have hT := hB.types
   have ⟨wt, lv⟩ := book_check B hc
   have cl := lv.1
-  have h0 := hB.law (l := «trustedVersion.Compiler_2f_spec.enough_memory») (by simp [laws])
-  simp [Rename.term, «trustedVersion.Compiler_2f_spec.enough_memory»] at h0
+  have h0 := hB.law (l := «trustedVersion.Compiler_2f_spec_3a_enough__memory») (by simp [laws])
+  simp [Rename.term, «trustedVersion.Compiler_2f_spec_3a_enough__memory»] at h0
   have h1 := Typed.app (Typed.app (Typed.app (Typed.app (Typed.app h0 (typed_bytes hT cl (bs := p)))
     (typed_bytes hT cl (bs := i))) (typed_nat hT cl (n := n))) (typed_bytes hT cl (bs := o)))
     (typed_u32' hT cl (m := m))
@@ -350,13 +350,13 @@ theorem law_enough_memory (hc : Book.check B = .ok ()) (hB : Trusted B)
   have h2 := Typed.app h1 (runs_rfl hc hg' (T := maybeList))
   simp only [Term.inst, Term.sub, Subst.one, Subst.up, Term.ren, sub_bytes, ren_bytes, sub_nat, ren_nat,
     sub_u32, ren_u32] at h2
-  have hb' : Runs B (App Q1 (App Q1 (Ref (impl "Nat.is_le")) (App Q1 (App Q1 (App Q2 (Ref (impl "Program.need"))
+  have hb' : Runs B (App Q1 (App Q1 (Ref (impl "Nat.is__le")) (App Q1 (App Q1 (App Q2 (Ref (impl "Program.need"))
       (bytes p)) (bytes i)) (Form.nat n))) (App Q1 (Ref (impl "Program.memory")) (Form.u32 m)))
       (Tup Q1 (Lab "True") (Lab "()")) := hb
   have h3 := Typed.app h2 (runs_rfl hc hb' (T := Ref "Bool"))
   simp only [Term.inst, Term.sub, Subst.one, Subst.up, Term.ren, sub_bytes, ren_bytes, sub_nat, ren_nat,
     sub_u32, ren_u32] at h3
-  obtain ⟨d, hd, -⟩ := hB.declares «trustedVersion.Compiler_2f_spec.enough_memory» (by simp [laws])
+  obtain ⟨d, hd, -⟩ := hB.declares «trustedVersion.Compiler_2f_spec_3a_enough__memory» (by simp [laws])
   have hN : Typed B [] (Ref "Nat") T2 := by
     have := Typed.ref (Γ := []) (σ := Var) (hT «evalVersion.Nat» (by simp [baseTypes]))
     simpa [sub_var, «evalVersion.Nat»] using this

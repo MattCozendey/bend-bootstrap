@@ -366,7 +366,7 @@ theorem call_some (hk : Book.get bk k = some d) (vs : Values bk xs)
       · have vf : Value bk (spine (Ref k) ys) := .call hk vys wn
         have hc := call_spine hk vs w
         rw [spine_snoc] at hc ⊢
-        exact ⟨u, (step_app vf vx).trans ((redex_call (spine_ft ⟨rfl, rfl⟩).1).trans hc)⟩
+        exact ⟨u, (step_app vf vx).trans ((redex_call spine_ft.1).trans hc)⟩
       · have ⟨u', hu'⟩ := ih vys wr hn
         exact ⟨App q u' x, by rw [spine_snoc]; simp [step, part, hu']⟩
 

@@ -41,9 +41,9 @@ theorem value_double (h : Contains B reader) : Value B (Ref "Nat.double") :=
 
 -- Word.to_nat reads a Word(n) as its value modulo 2 ^ n
 theorem word_nat (h : Contains B reader) :
-    Runs B (App Q1 (App Q1 (Ref "Word.to_nat") (Form.nat n)) (bits n v))
+    Runs B (App Q1 (App Q1 (Ref "Word.to__nat") (Form.nat n)) (bits n v))
       (Form.nat (v % 2 ^ n)) := by
-  have hk := h «reader.Word.to_nat» (by simp [reader])
+  have hk := h «reader.Word.to__nat» (by simp [reader])
   have vs : Values B [(Q1, Form.nat n), (Q1, bits n v)] :=
     .cons (fun _ => value_nat) (.cons (fun _ => value_bits) .nil)
   induction n generalizing v with
@@ -51,7 +51,7 @@ theorem word_nat (h : Contains B reader) :
     rw [Nat.pow_zero, Nat.mod_one]
     refine .step (Eval.walk (xs := [(Q1, _), (Q1, _)]) (u := Form.nat 0) hk vs ?_)
       (.refl value_nat)
-    simp [walk, «reader.Word.to_nat», Form.nat, bits, ctor, takes, Quan.live, Quan.fld, sub,
+    simp [walk, «reader.Word.to__nat», Form.nat, bits, ctor, takes, Quan.live, Quan.fld, sub,
       spine, bindsAt]
   | succ n ih =>
     have e : v % 2 ^ (n + 1) = v % 2 + 2 * (v / 2 % 2 ^ n) := by
@@ -63,23 +63,23 @@ theorem word_nat (h : Contains B reader) :
     rcases Nat.mod_two_eq_zero_or_one v with hv | hv
     · refine .step (Eval.walk (xs := [(Q1, _), (Q1, _)])
         (u := App Q1 (Ref "Nat.double")
-          (App Q1 (App Q1 (Ref "Word.to_nat") (Form.nat n)) (bits n (v / 2))))
+          (App Q1 (App Q1 (Ref "Word.to__nat") (Form.nat n)) (bits n (v / 2))))
         hk vs ?_) ?_
-      · simp [walk, «reader.Word.to_nat», Form.nat, bits, ctor, takes, Quan.live, Quan.fld, sub,
+      · simp [walk, «reader.Word.to__nat», Form.nat, bits, ctor, takes, Quan.live, Quan.fld, sub,
           spine, bindsAt, Env.sub, data_iff.2 data_nat, hv]
       · rw [e, hv, Nat.zero_add]; exact r
     · refine .step (Eval.walk (xs := [(Q1, _), (Q1, _)])
         (u := ctor "Succ" [App Q1 (Ref "Nat.double")
-          (App Q1 (App Q1 (Ref "Word.to_nat") (Form.nat n)) (bits n (v / 2)))])
+          (App Q1 (App Q1 (Ref "Word.to__nat") (Form.nat n)) (bits n (v / 2)))])
         hk vs ?_) ?_
-      · simp [walk, «reader.Word.to_nat», Form.nat, bits, ctor, takes, Quan.live, Quan.fld, sub,
+      · simp [walk, «reader.Word.to__nat», Form.nat, bits, ctor, takes, Quan.live, Quan.fld, sub,
           spine, bindsAt, Env.sub, data_iff.2 data_nat, hv]
       · obtain ⟨i, u, -⟩ := r
         rw [e, hv, Nat.add_comm]
         exact ⟨i, u.succ, value_nat⟩
 
 theorem to_nat_byte : Contains B reader →
-    Runs B (App Q1 (App Q1 (Ref "Word.to_nat") (Form.nat 8)) (byte b)) (Form.nat b.toNat) := by
+    Runs B (App Q1 (App Q1 (Ref "Word.to__nat") (Form.nat 8)) (byte b)) (Form.nat b.toNat) := by
   intro h
   have r := word_nat h (n := 8) (v := b.toNat)
   rwa [Nat.mod_eq_of_lt b.toNat_lt] at r

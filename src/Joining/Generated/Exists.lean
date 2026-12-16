@@ -1,6 +1,6 @@
 import bendtt
 
--- Made by src/Shared/scripts/Version.lean from the `bend -o` output of a file that uses Base's Exists (impl.bend uses none yet),
+-- Made by src/Shared/scripts/Version.lean from the `bend -o` output of src/main.bend (src/Shared/lower.ts),
 -- for the roots Exists, and the defs that they need. Do not edit it.
 
 open Quan Term

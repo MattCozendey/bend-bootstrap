@@ -13,8 +13,7 @@ theorem walk_det (w : Walk bk t e xs o) (w' : Walk bk t e xs o') : o = o' := by
   induction w generalizing o' <;> cases w' <;> first
     | rfl
     | (apply_assumption; assumption)
-    | exact nomatch ‹node _ = false›.symm.trans (node_takes ‹_›)
-    | simp_all [node, takes]
+    | ((try cases ‹Term›) <;> simp_all [node, takes])
 
 -- a walk with one more argument either needed more arguments before it, or
 -- applies its result before it to that argument

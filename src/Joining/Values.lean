@@ -373,10 +373,10 @@ end typing
 theorem canon_sig (wt : Book.WellTyped B) (v : Value B t) (h : Typed B [] t T)
     (c : Conv B T (Sig q X Y)) :
     ∃ a b, t = Tup q a b ∧ Typed B [] a X ∧ Typed B [] b (Term.inst Y a) := by
-  have hf := value_form wt v h c (by simp [former])
-  cases v <;> simp [tform, former, ↓tform_call] at hf
+  have hf := value_form wt v (.conv h (.conv c)) (by simp [former])
+  cases v <;> simp [↓spine_ft.2, tform, former] at hf
   obtain ⟨U, ⟨A', B', rfl, h1, h2⟩, f, -⟩ := gen h
-  obtain ⟨rfl, hA, hB⟩ := conv_sig (fits_conv f c (by simp [former]))
+  obtain ⟨rfl, hA, hB⟩ := conv_bin (.inr rfl) (fits_conv f c (by simp [former]))
   exact ⟨_, _, rfl, .conv h1 (.conv hA), .conv h2 (.conv (conv_sub hB))⟩
 
 -- a closed value of type Nat is the form of a Nat
@@ -390,12 +390,12 @@ private theorem canon_nat_lt (wt : Book.WellTyped B) (hT : Contains B baseTypes)
   obtain ⟨a, b, rfl, ha, hb⟩ := canon_sig wt v h
     ⟨_, .step (delta hT cl «evalVersion.Nat») .refl, .refl⟩
   have ⟨va, vb⟩ := value_tup v
-  obtain ⟨k, hk, rfl⟩ := canon_enu wt (va rfl) ha crefl
+  obtain ⟨k, hk, rfl⟩ := canon_enu wt (va rfl) ha
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hk
   simp only [Term.inst, Term.sub, Subst.one] at hb
   rcases hk with rfl | rfl
-  · obtain ⟨u, hu, rfl⟩ := canon_enu wt vb hb
-      ⟨_, .step (.app (delta hT cl «evalVersion.Nat.arms») par_refl) (.step (.hit par_refl) .refl), .refl⟩
+  · obtain ⟨u, hu, rfl⟩ := canon_enu wt vb (.conv hb (.conv
+      ⟨_, .step (.app (delta hT cl «evalVersion.Nat.arms») par_refl) (.step (.hit par_refl) .refl), .refl⟩))
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hu
     subst hu; exact ⟨0, rfl⟩
   · obtain ⟨c, u, rfl, hc, hu⟩ := canon_sig wt vb hb
@@ -403,7 +403,7 @@ private theorem canon_nat_lt (wt : Book.WellTyped B) (hT : Contains B baseTypes)
         (.step (.miss (by decide) par_refl) (.step (.hit par_refl) .refl)), .refl⟩
     have ⟨vc, vu⟩ := value_tup vb
     simp only [Term.inst, Term.sub] at hu
-    obtain ⟨u', hu', rfl⟩ := canon_enu wt vu hu crefl
+    obtain ⟨u', hu', rfl⟩ := canon_enu wt vu hu
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hu'
     subst hu'
     obtain ⟨n, rfl⟩ := ih c (by simp at hs; omega) (vc rfl) hc

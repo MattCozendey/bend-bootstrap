@@ -154,7 +154,7 @@ theorem Trusted.needHolds (hB : Trusted B) : NeedHolds (Rename.book impl B) := b
       obtain ⟨d', hd', rfl⟩ := List.mem_map.1 hd
       exact hB.defs _ (List.mem_map_of_mem (hs d' hd'))
   exact ⟨hB.holds, sub _ (by simp +contextual),
-    sub [«trustedVersion.Nat.is_le»] (by simp [trustedVersion]) «trustedVersion.Nat.is_le» (by simp)⟩
+    sub [«trustedVersion.Nat.is__le»] (by simp [trustedVersion]) «trustedVersion.Nat.is__le» (by simp)⟩
 
 -- F fits in the memory of m pages exactly when Nat.is_le(Program.need(p, i, n),
 -- Program.memory(m)) runs to True in main.bend's book

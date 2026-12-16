@@ -5,7 +5,7 @@ import Shared.Code
 --
 -- A book runs as itself after a renaming of its names (its defs' names, refs
 -- and labels) by an involution σ that keeps the labels of quantities. `bend -o`
--- names the defs and labels of an imported file with a prefix (Book_2f_impl.Term.Var
+-- names the defs and labels of an imported file with a prefix (Book_2f_impl_3a_Term.Var
 -- for src/Book/impl.bend's Term.Var), so a book that imports our code holds its defs
 -- renamed: the laws about our code's own book still hold there, through
 -- Rename.book.

@@ -35,8 +35,8 @@ private theorem pars_tup : Pars B (Tup q x y) c →
 -- a plain term reduces only to itself
 private theorem plain_fix (hb : Plain b) : Pars B b c → c = b := by
   induction hb generalizing c with
-  | lab => exact lab_fix
-  | rfl => exact pars_fix fun _ s => by cases s; rfl
+  | lab => exact fun h => pars_fix h
+  | rfl => exact fun h => pars_fix h
   | tup _ _ _ iha ihb =>
     intro h
     obtain ⟨x', y', rfl, p1, p2⟩ := pars_tup h
@@ -47,18 +47,18 @@ private theorem data_pars (hb : Plain b) : Data v → Pars B v b → v = b := by
   induction hb generalizing v with
   | lab =>
     intro hv h; cases hv with
-    | lab => exact (lab_fix h).symm
-    | rfl => cases (pars_fix (fun _ s => by cases s; rfl) h)
+    | lab => exact (pars_fix h).symm
+    | rfl => cases pars_fix h
     | tup => obtain ⟨_, _, e, _⟩ := pars_tup h; cases e
   | rfl =>
     intro hv h; cases hv with
-    | lab => cases lab_fix h
+    | lab => cases pars_fix h
     | rfl => rfl
     | tup => obtain ⟨_, _, e, _⟩ := pars_tup h; cases e
   | tup hq _ _ iha ihb =>
     intro hv h; cases hv with
-    | lab => cases lab_fix h
-    | rfl => cases (pars_fix (fun _ s => by cases s; rfl) h)
+    | lab => cases pars_fix h
+    | rfl => cases pars_fix h
     | tup da db =>
       obtain ⟨_, _, e, p1, p2⟩ := pars_tup h
       cases e
@@ -113,10 +113,10 @@ private theorem one_ren : sub (Subst.one v) (ren Nat.succ t) = t := by
 private theorem canon_sig (wt : Book.WellTyped B) (v : Value B t) (h : Typed B [] t T)
     (c : Conv B T (Sig q X Y)) :
     ∃ a b, t = Tup q a b ∧ Typed B [] a X ∧ Typed B [] b (Term.inst Y a) := by
-  have hf := value_form wt v h c (by simp [former])
-  cases v <;> simp [tform, former, ↓tform_call] at hf
+  have hf := value_form wt v (.conv h (.conv c)) (by simp [former])
+  cases v <;> simp [↓spine_ft.2, tform, former] at hf
   obtain ⟨U, ⟨A', B', rfl, h1, h2⟩, f, -⟩ := gen h
-  obtain ⟨rfl, hA, hB⟩ := conv_sig (fits_conv f c (by simp [former]))
+  obtain ⟨rfl, hA, hB⟩ := conv_bin (.inr rfl) (fits_conv f c (by simp [former]))
   exact ⟨_, _, rfl, .conv h1 (.conv hA), .conv h2 (.conv (conv_sub hB))⟩
 
 -- Base's Exists A P unfolds to a Σ over the one label "Tuple"
@@ -185,7 +185,7 @@ theorem exists_conv : Book.check B = .ok () → Contains B existsVersion →
   -- the pair of the label and the rest
   obtain ⟨a, b, rfl, ha, hb⟩ := canon_sig wt vv hv ⟨_, exists_pars lv.1 hE hS, .refl⟩
   have ⟨va, vb⟩ := value_tup vv
-  obtain ⟨k, hk', rfl⟩ := canon_enu wt (va rfl) ha crefl
+  obtain ⟨k, hk', rfl⟩ := canon_enu wt (va rfl) ha
   simp only [List.mem_singleton] at hk'; subst hk'
   simp only [Term.inst, Term.sub, Subst.one, one_ren] at hb
   -- the pair of the witness and the rest
@@ -200,5 +200,5 @@ theorem exists_conv : Book.check B = .ok () → Contains B existsVersion →
     simp only [Term.inst, Term.sub, Subst.one, one_ren]
     refine .step (.beta par_refl par_refl) ?_
     exact .refl
-  obtain ⟨-, c⟩ := canon_eql wt ((value_tup vb').1 rfl) hp ⟨_, hxz, .refl⟩
+  obtain ⟨-, c⟩ := canon_eql wt ((value_tup vb').1 rfl) (.conv hp (.conv ⟨_, hxz, .refl⟩))
   exact ⟨w, canon_data wt (vw rfl) hw hA, hw, c⟩

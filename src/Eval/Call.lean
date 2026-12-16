@@ -452,7 +452,7 @@ theorem redex_version (h : Contains B evalVersion) :
       refine .step (Eval.walk hk vs (u := App Q1 (App Q1 (Ref "Eval.redex.if")
           (App Q1 (Ref "Quan.live") (Form.quan q)))
           (App Q1 (App Q1 (App Q1 (Ref "Eval.redex.pick")
-            (App Q1 (App Q1 (Ref "Name.is_eq") (Form.name j)) (Form.name k)))
+            (App Q1 (App Q1 (Ref "Name.is__eq") (Form.name j)) (Form.name k)))
             (Form.term g)) (Form.term (App q m (Lab j)))))
         (by simp [«evalVersion.Eval.redex», walk, bindsAt, Quan.live, Quan.fld, takes, data_term',
           data_defs', data_quan', data_name', Form.term, ctor, Term.sub, Env.sub, Term.spine])) ?_

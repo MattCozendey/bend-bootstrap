@@ -46,7 +46,7 @@ theorem step_run : Contains B reader → (∀ x ∈ s, Value B x) → Read.token
   have ev : Eval B (spine (Ref "Book.read.step")
       [(Q1, Form.some (list s)), (Q1, byte t), (Q1, byte b)])
       (App Q1 (App Q1 (App Q1 (Ref "Book.read.token")
-        (App Q1 (App Q1 (Ref "Word.to_nat") (Form.nat 8)) (byte t)))
+        (App Q1 (App Q1 (Ref "Word.to__nat") (Form.nat 8)) (byte t)))
         (list s)) (byte b)) := by
     refine Eval.walk hk (.cons (fun _ => ?_) (.cons (fun _ => value_byte) (.cons (fun _ => value_byte) .nil))) ?_
     · exact value_ctor (by simpa using value_list hs)

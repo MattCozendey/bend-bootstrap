@@ -53,13 +53,13 @@ theorem live_version (h : Contains B evalVersion) :
     Quan.fld, Term.sub, spine]
 
 theorem lives_as_version (h : Contains B evalVersion) :
-    Runs B (spine (Ref "Quan.lives_as") [(Q1, Form.quan p), (Q1, Form.quan q)])
+    Runs B (spine (Ref "Quan.lives__as") [(Q1, Form.quan p), (Q1, Form.quan q)])
       (Form.bool (p.live == q.live)) := by
-  have hk : Book.get B "Quan.lives_as" = some «evalVersion.Quan.lives_as» :=
-    h «evalVersion.Quan.lives_as» (by simp [evalVersion])
+  have hk : Book.get B "Quan.lives__as" = some «evalVersion.Quan.lives__as» :=
+    h «evalVersion.Quan.lives__as» (by simp [evalVersion])
   refine call hk (.cons (fun _ => value_quan) (.cons (fun _ => value_quan) .nil)) ?_
     (.refl value_bool)
-  cases p <;> cases q <;> simp [«evalVersion.Quan.lives_as», walk, Form.bool, Form.quan, ctor,
+  cases p <;> cases q <;> simp [«evalVersion.Quan.lives__as», walk, Form.bool, Form.quan, ctor,
     bindsAt, Quan.live, takes, Quan.fld, Term.sub, spine, data]
 
 theorem fld_version (h : Contains B evalVersion) :
@@ -120,18 +120,18 @@ private theorem or_runs (h : Contains B evalVersion) (rx : Runs B x (Form.bool a
     (runs_arg v1 ry (or_version h))
 
 theorem is_data_version (h : Contains B evalVersion) :
-    Runs B (spine (Ref "Term.is_data") [(Q1, Form.term t)]) (Form.bool (data t)) := by
-  have hk : Book.get B "Term.is_data" = some «evalVersion.Term.is_data» :=
-    h «evalVersion.Term.is_data» (by simp [evalVersion])
+    Runs B (spine (Ref "Term.is__data") [(Q1, Form.term t)]) (Form.bool (data t)) := by
+  have hk : Book.get B "Term.is__data" = some «evalVersion.Term.is__data» :=
+    h «evalVersion.Term.is__data» (by simp [evalVersion])
   induction t
   case Tup q a b iha ihb =>
     refine call hk (.cons (fun _ => value_term) .nil) ?_ (and_runs h (or_runs h
       (not_runs h (live_runs h (.refl value_quan))) iha) ihb)
-    simp [«evalVersion.Term.is_data», walk, Form.term, ctor, Quan.live, takes, Quan.fld,
+    simp [«evalVersion.Term.is__data», walk, Form.term, ctor, Quan.live, takes, Quan.fld,
       Term.sub, Env.sub, spine, bindsAt, data_iff.2 data_quan, data_iff.2 data_term]
   all_goals
     refine call hk (.cons (fun _ => value_term) .nil) ?_ (.refl value_bool)
-    simp [«evalVersion.Term.is_data», walk, Form.term, Form.bool, ctor, Quan.live, takes, Quan.fld,
+    simp [«evalVersion.Term.is__data», walk, Form.term, Form.bool, ctor, Quan.live, takes, Quan.fld,
       Term.sub, spine, bindsAt, data]
 
 theorem fits_version (h : Contains B evalVersion) :
@@ -143,7 +143,7 @@ theorem fits_version (h : Contains B evalVersion) :
     .cons (fun _ => value_quan) (.cons (fun _ => value_term) .nil)
   cases q
   case Q2 =>
-    refine call hk vs (u := App Q1 (Ref "Term.is_data") (Form.term v)) ?_ ?_
+    refine call hk vs (u := App Q1 (Ref "Term.is__data") (Form.term v)) ?_ ?_
     · simp [«evalVersion.Quan.fits», walk, Form.quan, ctor, Quan.live, takes, Quan.fld,
         Term.sub, Env.sub, spine, bindsAt]
     · simpa [spine] using is_data_version h
@@ -163,11 +163,11 @@ theorem binds_version (h : Contains B evalVersion) :
     data_iff.2 data_quan]
 
 theorem is_former_version (h : Contains B evalVersion) :
-    Runs B (spine (Ref "Term.is_former") [(Q1, Form.term t)]) (Form.bool (t.former != 0)) := by
-  have hk : Book.get B "Term.is_former" = some «evalVersion.Term.is_former» :=
-    h «evalVersion.Term.is_former» (by simp [evalVersion])
+    Runs B (spine (Ref "Term.is__former") [(Q1, Form.term t)]) (Form.bool (t.former != 0)) := by
+  have hk : Book.get B "Term.is__former" = some «evalVersion.Term.is__former» :=
+    h «evalVersion.Term.is__former» (by simp [evalVersion])
   refine call hk (.cons (fun _ => value_term) .nil) ?_ (.refl value_bool)
-  cases t <;> simp [«evalVersion.Term.is_former», walk, Form.term, Form.bool, ctor, Quan.live,
+  cases t <;> simp [«evalVersion.Term.is__former», walk, Form.term, Form.bool, ctor, Quan.live,
     takes, Quan.fld, Term.sub, spine, bindsAt, data, former]
 
 theorem takes_version (h : Contains B evalVersion) :

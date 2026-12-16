@@ -4903,8 +4903,8 @@ def «reader.Nat.double» : Def :=
           (Term.Efq))),
     false⟩
 
-def «reader.Word.to_nat» : Def :=
-  ⟨"Word.to_nat",
+def «reader.Word.to__nat» : Def :=
+  ⟨"Word.to__nat",
     Term.All
       (Quan.Q1)
       (Term.Ref "Nat")
@@ -4942,7 +4942,7 @@ def «reader.Word.to_nat» : Def :=
                                     (Term.Ref "Nat.double")
                                     (Term.App
                                       (Quan.Q1)
-                                      (Term.App (Quan.Q1) (Term.Ref "Word.to_nat") (Term.Var 1))
+                                      (Term.App (Quan.Q1) (Term.Ref "Word.to__nat") (Term.Var 1))
                                       (Term.Var 0)))
                                   (Term.Efq))))
                             (Term.Efq))
@@ -4967,7 +4967,7 @@ def «reader.Word.to_nat» : Def :=
                                             (Quan.Q1)
                                             (Term.App
                                               (Quan.Q1)
-                                              (Term.Ref "Word.to_nat")
+                                              (Term.Ref "Word.to__nat")
                                               (Term.Var 1))
                                             (Term.Var 0)))
                                         (Term.Lab "()")))
@@ -5136,7 +5136,7 @@ def «reader.Book.read.step» : Def :=
                             (Quan.Q1)
                             (Term.App
                               (Quan.Q1)
-                              (Term.Ref "Word.to_nat")
+                              (Term.Ref "Word.to__nat")
                               (Term.Tup
                                 (Quan.Q1)
                                 (Term.Lab "Succ")
@@ -5497,6 +5497,40 @@ def «reader.Book.read» : Def :=
             (Term.Lab "()")))),
     false⟩
 
+def «reader.Word.Con.arms» : Def :=
+  ⟨"Word.Con.arms",
+    Term.All
+      (Quan.Q0)
+      (Term.Ref "Nat")
+      (Term.All (Quan.Q1) (Term.Enu ["WCon"]) (Term.Typ (Term.Lab "Q2"))),
+    Term.Lam
+      (Quan.Q0)
+      (Term.Mat
+        "WCon"
+        (Term.Sig
+          (Quan.Q1)
+          (Term.Ref "Bool")
+          (Term.Sig
+            (Quan.Q1)
+            (Term.App (Quan.Q1) (Term.Ref "Word") (Term.Var 1))
+            (Term.Enu ["()"])))
+        (Term.Efq)),
+    false⟩
+
+def «reader.Word.Con» : Def :=
+  ⟨"Word.Con",
+    Term.All (Quan.Q0) (Term.Ref "Nat") (Term.Typ (Term.Lab "Q2")),
+    Term.Lam
+      (Quan.Q0)
+      (Term.Sig
+        (Quan.Q1)
+        (Term.Enu ["WCon"])
+        (Term.App
+          (Quan.Q1)
+          (Term.App (Quan.Q0) (Term.Ref "Word.Con.arms") (Term.Var 1))
+          (Term.Var 0))),
+    false⟩
+
 def «reader.Maybe.arms» : Def :=
   ⟨"Maybe.arms",
     Term.All
@@ -5581,40 +5615,6 @@ def «reader.Word.Nil» : Def :=
   ⟨"Word.Nil",
     Term.Typ (Term.Lab "Q2"),
     Term.Sig (Quan.Q1) (Term.Enu ["WNil"]) (Term.App (Quan.Q1) (Term.Ref "Word.Nil.arms") (Term.Var 0)),
-    false⟩
-
-def «reader.Word.Con.arms» : Def :=
-  ⟨"Word.Con.arms",
-    Term.All
-      (Quan.Q0)
-      (Term.Ref "Nat")
-      (Term.All (Quan.Q1) (Term.Enu ["WCon"]) (Term.Typ (Term.Lab "Q2"))),
-    Term.Lam
-      (Quan.Q0)
-      (Term.Mat
-        "WCon"
-        (Term.Sig
-          (Quan.Q1)
-          (Term.Ref "Bool")
-          (Term.Sig
-            (Quan.Q1)
-            (Term.App (Quan.Q1) (Term.Ref "Word") (Term.Var 1))
-            (Term.Enu ["()"])))
-        (Term.Efq)),
-    false⟩
-
-def «reader.Word.Con» : Def :=
-  ⟨"Word.Con",
-    Term.All (Quan.Q0) (Term.Ref "Nat") (Term.Typ (Term.Lab "Q2")),
-    Term.Lam
-      (Quan.Q0)
-      (Term.Sig
-        (Quan.Q1)
-        (Term.Enu ["WCon"])
-        (Term.App
-          (Quan.Q1)
-          (Term.App (Quan.Q0) (Term.Ref "Word.Con.arms") (Term.Var 1))
-          (Term.Var 0))),
     false⟩
 
 def «reader.Word» : Def :=
@@ -5723,11 +5723,13 @@ def reader : List Def :=
    «reader.Book.read.token8»,
    «reader.Book.read.token»,
    «reader.Nat.double»,
-   «reader.Word.to_nat»,
+   «reader.Word.to__nat»,
    «reader.Book.read.step»,
    «reader.Book.read.done»,
    «reader.Book.read.go»,
    «reader.Book.read»,
+   «reader.Word.Con.arms»,
+   «reader.Word.Con»,
    «reader.Maybe.arms»,
    «reader.Maybe»,
    «reader.Bool.arms»,
@@ -5736,8 +5738,6 @@ def reader : List Def :=
    «reader.Nat»,
    «reader.Word.Nil.arms»,
    «reader.Word.Nil»,
-   «reader.Word.Con.arms»,
-   «reader.Word.Con»,
    «reader.Word»,
    «reader.List.arms»,
    «reader.List»]

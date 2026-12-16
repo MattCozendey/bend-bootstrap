@@ -46,8 +46,8 @@ theorem law_no_wrong_result (hc : Book.check B = .ok ()) (hB : Trusted B)
   have hT := hB.types
   have ⟨wt, lv⟩ := book_check B hc
   have cl := lv.1
-  have h0 := hB.law (l := «trustedVersion.Compiler_2f_spec.no_wrong_result») (by simp [laws])
-  simp [Rename.term, «trustedVersion.Compiler_2f_spec.no_wrong_result»] at h0
+  have h0 := hB.law (l := «trustedVersion.Compiler_2f_spec_3a_no__wrong__result») (by simp [laws])
+  simp [Rename.term, «trustedVersion.Compiler_2f_spec_3a_no__wrong__result»] at h0
   have h1 := Typed.app (Typed.app (Typed.app (Typed.app (Typed.app h0 (typed_nat hT cl (n := f)))
     (typed_bytes hT cl (bs := p))) (typed_bytes hT cl (bs := i))) (typed_engine hB cl (m := m) (gs := gs)))
     (typed_bytes hT cl (bs := o))
@@ -57,7 +57,7 @@ theorem law_no_wrong_result (hc : Book.check B = .ok ()) (hB : Trusted B)
       (Tup Q1 (Lab (impl "Wasm.Outcome.result")) (Tup Q1 (bytes o) (Lab "()"))) := hr
   have h2 := Typed.app h1 (runs_rfl hc hr' (T := Ref (impl "Wasm.Outcome")))
   simp only [Term.inst, Term.sub, Subst.one, Subst.up, Term.ren, sub_bytes, ren_bytes] at h2
-  obtain ⟨d, hd, -⟩ := hB.declares «trustedVersion.Compiler_2f_spec.no_wrong_result» (by simp [laws])
+  obtain ⟨d, hd, -⟩ := hB.declares «trustedVersion.Compiler_2f_spec_3a_no__wrong__result» (by simp [laws])
   have hN : Typed B [] (Ref "Nat") T2 := by
     have := Typed.ref (Γ := []) (σ := Var) (hT «evalVersion.Nat» (by simp [baseTypes]))
     simpa [sub_var, «evalVersion.Nat»] using this

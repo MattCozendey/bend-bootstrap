@@ -117,33 +117,33 @@ private theorem cmp_version (h : Contains B evalVersion) :
 
 -- Nat.is_lt tells whether a < b
 private theorem is_lt_version (h : Contains B evalVersion) :
-    Runs B (spine (Ref "Nat.is_lt") [(Q1, Form.nat a), (Q1, Form.nat b)])
+    Runs B (spine (Ref "Nat.is__lt") [(Q1, Form.nat a), (Q1, Form.nat b)])
       (Form.bool (decide (a < b))) := by
-  have hk : Book.get B "Nat.is_lt" = some «evalVersion.Nat.is_lt» :=
-    h «evalVersion.Nat.is_lt» (by simp [evalVersion])
-  have hc : Book.get B "Cmp.is_lt" = some «evalVersion.Cmp.is_lt» :=
-    h «evalVersion.Cmp.is_lt» (by simp [evalVersion])
+  have hk : Book.get B "Nat.is__lt" = some «evalVersion.Nat.is__lt» :=
+    h «evalVersion.Nat.is__lt» (by simp [evalVersion])
+  have hc : Book.get B "Cmp.is__lt" = some «evalVersion.Cmp.is__lt» :=
+    h «evalVersion.Cmp.is__lt» (by simp [evalVersion])
   refine call hk (.cons (fun _ => value_nat) (.cons (fun _ => value_nat) .nil)) (by
-    simp [«evalVersion.Nat.is_lt», walk, takes, Quan.live, sub, spine, bindsAt, Env.sub,
+    simp [«evalVersion.Nat.is__lt», walk, takes, Quan.live, sub, spine, bindsAt, Env.sub,
       data_iff.2 data_nat] <;> rfl) ?_
   have hr := cmp_version h (a := a) (b := b)
-  have vc := value_ref hc (by simp [«evalVersion.Cmp.is_lt», walk, takes] <;> rfl)
+  have vc := value_ref hc (by simp [«evalVersion.Cmp.is__lt», walk, takes] <;> rfl)
   rcases Nat.lt_trichotomy a b with hab | hab | hab
   · simp only [hab, ↓reduceIte] at hr
     refine runs_app_x vc hr (call (xs := [(Q1, _)]) hc
       (.cons (fun _ => value_ctor (fs := []) nofun) .nil) (by
-        simp [«evalVersion.Cmp.is_lt», walk, ctor, takes, Quan.live, Quan.fld, sub, spine] <;> rfl) ?_)
+        simp [«evalVersion.Cmp.is__lt», walk, ctor, takes, Quan.live, Quan.fld, sub, spine] <;> rfl) ?_)
     simp only [hab, decide_true]; exact .refl (value_bool (b := true))
   · subst hab; simp only [Nat.lt_irrefl, ↓reduceIte] at hr
     refine runs_app_x vc hr (call (xs := [(Q1, _)]) hc
       (.cons (fun _ => value_ctor (fs := []) nofun) .nil) (by
-        simp [«evalVersion.Cmp.is_lt», walk, ctor, takes, Quan.live, Quan.fld, sub, spine,
+        simp [«evalVersion.Cmp.is__lt», walk, ctor, takes, Quan.live, Quan.fld, sub, spine,
           bindsAt] <;> rfl) ?_)
     simp only [Nat.lt_irrefl, decide_false]; exact .refl (value_bool (b := false))
   · simp only [show ¬ a < b by omega, show a ≠ b by omega, ↓reduceIte] at hr
     refine runs_app_x vc hr (call (xs := [(Q1, _)]) hc
       (.cons (fun _ => value_ctor (fs := []) nofun) .nil) (by
-        simp [«evalVersion.Cmp.is_lt», walk, ctor, takes, Quan.live, Quan.fld, sub, spine,
+        simp [«evalVersion.Cmp.is__lt», walk, ctor, takes, Quan.live, Quan.fld, sub, spine,
           bindsAt] <;> rfl) ?_)
     simp only [show ¬ a < b by omega, decide_false]; exact .refl (value_bool (b := false))
 
