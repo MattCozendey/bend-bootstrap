@@ -1,6 +1,6 @@
 import bendtt
 
--- Made by src/Shared/scripts/Version.lean from the `bend -o` output of src/main.bend (src/Shared/lower.ts),
+-- Made by src/Shared/scripts/Version.lean from the `bend -o` output of src/main.bend,
 -- for the roots Exists, and the defs that they need. Do not edit it.
 
 open Quan Term
