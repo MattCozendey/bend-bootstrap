@@ -21,12 +21,12 @@ import ../heap/spec.bend as Hp
 import ../image/spec.bend as I
 import ./spec.bend as R
 import ../logic/impl.bend as LgP
-# import ../header/impl.bend as HsP
-# import ../canon/impl.bend as CP
-# import ../am/impl.bend as AP
-# import ../heap/view.bend as HpV
-# import ../heap/count.bend as HpC
-# import ../image/impl.bend as IP
+import ../header/impl.bend as HsP
+import ../canon/impl.bend as CP
+import ../am/impl.bend as AP
+import ../heap/view.bend as HpV
+import ../heap/count.bend as HpC
+import ../image/impl.bend as IP
 
 # Helpers: Nat and Bool
 # ---------------------

@@ -45,18 +45,9 @@ import ../../Cir/simulation_alloc_emit.bend as AE
 import ../../Cir/simulation_first_cell_division.bend as DIV
 import ../header/spec.bend as Hs
 import ../header/impl.bend as HsP
-# TEMP: disabled while heap/view.bend is mid-edit
-# import ../heap/view.bend as HpV
+import ../heap/view.bend as HpV
+# TEMP: disabled while routines/input.bend is mid-edit
 # import ../routines/input.bend as RI
-
-def Hp.view.chk(g, x, m, c, d, t, e):
-  ?TODO
-
-def Hp.view.tag(g, x, m, c, d, t, e):
-  ?TODO
-
-def Hp.view.kid(g, x, m, c, d, k, t, e, hk):
-  ?TODO
 
 def R.input.spec(p, ds, i, m, k, len, pg, lim, first, rd, small, s):
   ?TODO
@@ -4036,9 +4027,6 @@ def so.grow.pg(en: Bool, +p0: U32, +nd: U32) -> {Me.Start.pg(Cr.Cir.alloc.grow(e
     case False{}:
       {==}
 
-def zzz.probe() -> Empty:
-  Unit{}
-
 def so.start.of(+k: U32, +i: List<&2, Word(8n)>, +m: U32,
   +hlim: N.Le(Nat.add(20n+PH.H.t20(1n+U32.to_nat(k)), List.length(&2, Word(8n), i)), N.D(16n, U32.to_nat(Wa.Wasm.min(m, 65536)))),
   +W: Nat, +hW: {W == PH.H.W(32n) : Nat}, +G: Nat, +eG: {U32.to_nat(65536) == G : Nat}, +hG: {N.D(16n, G) == W : Nat},
@@ -4125,7 +4113,7 @@ def so.start.go(+k: U32, +i: List<&2, Word(8n)>, +m: U32,
   +hIW = N.le_trans(1n+Nat.add(U32.to_nat(0), I0), Nat.add(20n+PH.H.t20(1n+K0), I0), W,
     N.le_rw_l(1n+I0, 1n+Nat.add(U32.to_nat(0), I0), Nat.add(20n+PH.H.t20(1n+K0), I0),
       Equal.cong(Nat, Nat, z => 1n+z, I0, Nat.add(U32.to_nat(0), I0), Equal.sym(Nat, Nat.add(U32.to_nat(0), I0), I0, N.zero_add(I0))),
-      N.le_add_l(19n+PH.H.t20(1n+K0), 1n+I0)),
+      N.le_add_l(19n+PH.H.t20(1n+K0), I0)),
     N.le_trans(Nat.add(20n+PH.H.t20(1n+K0), I0), L, W, hlim, hLW))
   so.start.of(k, i, m, hlim, W, hW, G, eG, hG, P, hP, so.length32.go(i, 0, W, hW, hIW))
 
@@ -4158,7 +4146,7 @@ def me.need.peak.of(+ds: List<&2, Bk.Def>, +st: Cr.Cir.State, +s: A.AS, +C: Nat,
 def me.budget.need.of(+p: List<&2, Word(8n)>, +ds: List<&2, Bk.Def>, +i: List<&2, Word(8n)>, +m: U32, +k: U32,
   +len: U32, +pg: U32, +lim: U32, +first: U32, +n: Nat, +C: Nat, +st: Cr.Cir.State, +s: A.AS,
   rd: {Bk.Book.read(p) == Some{ds} : Maybe<List<&2, Bk.Def>>},
-  hs: {I.Start(Mc.Img.cells(ds), i, m, k, len, pg, lim, first) == True{} : Bool},
+  +hs: {I.Start(Mc.Img.cells(ds), i, m, k, len, pg, lim, first) == True{} : Bool},
   iv: {R.MInv(I.Cx.of(ds, k, first), st, s) == True{} : Bool},
   hC: {Nat.is_le(C, 6144n) == True{} : Bool},
   hst: {Nat.is_le(Me.Stat(st), C) == True{} : Bool},
