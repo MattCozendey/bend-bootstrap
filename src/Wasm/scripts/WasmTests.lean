@@ -29,7 +29,7 @@ import Shared.Script
 -- that it names, whether the compiler emits it), or why the model or this
 -- harness does not run it.
 --
--- With MAIN=<file.bendtt>, the book of src/main.bend (src/Shared/lower.ts), it
+-- With MAIN=<file.bendtt>, the book of src/main.bend, it
 -- also writes a line FORMS: the forms that the compiler emits and that no
 -- passing assertion runs (AGENTS.md 3.9.1.3.2), which must be none. They are
 -- the forms of the instructions, of the module's parts and of their encodings

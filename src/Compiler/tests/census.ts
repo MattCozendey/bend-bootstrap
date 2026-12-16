@@ -18,7 +18,7 @@
 
 import { mkdirSync, readFileSync, statSync } from "node:fs";
 import { join, resolve } from "node:path";
-import { getBend, getCompile, getLake, getLower, run } from "../../Shared/shared.ts";
+import { getBend, getCompile, getLake, REPO, run } from "../../Shared/shared.ts";
 
 // types
 
@@ -190,7 +190,7 @@ const work = resolve(workArg);
 const at = (file: string) => join(work, file);
 mkdirSync(work, { recursive: true });
 run(getBend(join(HERE, "compile.bend"), at("compile.mjs")));
-run(getLower(at("main.bendtt")));
+run(getBend(join(REPO, "src/main.bend"), at("main.bendtt")));
 run({
   ...getLake(["lean", "src/Book/scripts/Write.lean"], {
     BOOK: at("main.bendtt"),

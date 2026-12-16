@@ -25,8 +25,18 @@ const LAKE_ENV = {
   [PATH_KEY]: [join(homedir(), ".elan", "bin"), process.env[PATH_KEY]].join(delimiter),
 };
 
+// Bend's checker on the book of src/main.bend, and the JS that `bend -o` writes, recurse deeper
+// than bun's default stack allows, so Bend and compile.ts run in a bun whose JavaScriptCore may use
+// STACK_BYTES of stack. In a POSIX shell, the stack limit must allow as much too.
+const STACK_BYTES = 2_000_000_000;
+const STACK_VAR = "BUN_JSC_maxPerThreadStackUsage";
+const STACK_LIMIT = `ulimit -s ${STACK_BYTES / 1024}`;
+const STACK_ENV = { ...process.env, [STACK_VAR]: String(STACK_BYTES) };
+const BIG_STACK =
+  process.platform === "win32" ? [] : ["sh", "-c", `${STACK_LIMIT} && exec "$0" "$@"`];
+
 // the bun that runs Bend: on Windows, WSL's (AGENTS.md 2.4.1), whose shell first turns each
-// Windows path (C:\…) into its WSL path
+// Windows path (C:\…) into its WSL path, and sets the stack that the Windows env cannot give it
 const BEND_BUN =
   process.platform === "win32"
     ? [
@@ -34,33 +44,18 @@ const BEND_BUN =
         "-e",
         "bash",
         "-lc",
-        'for a; do case $a in [A-Za-z]:[\\\\/]*) a=$(wslpath -a "$a");; esac; set -- "$@" "$a"; shift; done; exec bun "$@"',
+        `${STACK_LIMIT} && export ${STACK_VAR}=${STACK_BYTES} && ` +
+          'for a; do case $a in [A-Za-z]:[\\\\/]*) a=$(wslpath -a "$a");; esac; set -- "$@" "$a"; shift; done; exec bun "$@"',
         "bun",
       ]
-    : [process.execPath];
-
-// The JS that `bend -o` writes recurses deeper than bun's default stack allows, so compile.ts runs
-// in a bun whose JavaScriptCore may use STACK_BYTES of stack. On POSIX, the stack limit must allow
-// as much too.
-const STACK_BYTES = 2_000_000_000;
-const BIG_STACK =
-  process.platform === "win32"
-    ? []
-    : ["sh", "-c", `ulimit -s ${STACK_BYTES / 1024} && exec "$0" "$@"`];
+    : [...BIG_STACK, process.execPath];
 
 // functions
 
 // `bend file -o out`, with the Bend of the bend submodule
 export const getBend = (file: string, out: string) => ({
   cmd: [...BEND_BUN, join(REPO, "bend/bend2/main.ts"), file, "-o", out],
-  stdout: "ignore" as const,
-});
-
-// the BendTT lowering of src/main.bend into out, as `bend -o` writes it but for the holes
-// (src/Shared/lower.ts)
-export const getLower = (out: string) => ({
-  cmd: [...BEND_BUN, "Shared/lower.ts", "main.bend", out],
-  cwd: join(REPO, "src"),
+  env: STACK_ENV,
   stdout: "ignore" as const,
 });
 
@@ -68,7 +63,7 @@ export const getLower = (out: string) => ({
 // (js), on the bytes of a book, into a module
 export const getCompile = (js: string, book: string, out: string) => ({
   cmd: [...BIG_STACK, process.execPath, join(REPO, "src/Compiler/tests/compile.ts"), js, book, out],
-  env: { ...process.env, BUN_JSC_maxPerThreadStackUsage: String(STACK_BYTES) },
+  env: STACK_ENV,
 });
 
 // `lake <args>` at the root of the Lean project (the repo), with these variables

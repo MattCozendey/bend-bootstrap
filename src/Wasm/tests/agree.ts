@@ -16,7 +16,7 @@
 
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
-import { getArgs, getBend, getLake, getLower, REPO, run } from "../../Shared/shared.ts";
+import { getArgs, getBend, getLake, REPO, run } from "../../Shared/shared.ts";
 
 // types
 
@@ -136,7 +136,7 @@ const work = resolve(workArg);
 const at = (file: string) => join(work, file);
 mkdirSync(work, { recursive: true });
 
-run(getLower(at("main.bendtt")));
+run(getBend(join(REPO, "src/main.bend"), at("main.bendtt")));
 const cases = [...HOSTED, ...COMPILED, ...ENGINES];
 const programs = [
   ...new Set(cases.flatMap((c) => ("program" in c.module ? [c.module.program] : []))),
