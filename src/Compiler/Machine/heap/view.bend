@@ -118,21 +118,27 @@ def agree.u32.cmp.eq(+a: U32, +b: U32, h: {U32.is_eq(a, b) == True{} : Bool}) ->
     case U32{+aw} U32{+bw}:
       Equal.cong(Word(32n), U32, w => U32{w}, aw, bw, agree.word.cmp.eq(32n, aw, bw, h))
 
-def agree.mem.head.false(+c: U32, +rest: List<&2, U32>, +o: U32,
-  h: {K.Mem(Con{c, rest}, o) == False{} : Bool}) -> {U32.is_eq(c, o) == False{} : Bool}:
-  match U32.is_eq(c, o):
+def agree.or.head.false(a: Bool, -b: Bool, h: {Bool.or(a, b) == False{} : Bool}) -> {a == False{} : Bool}:
+  match a:
     case False{}:
       {==}
     case True{}:
       K.bool.tf({True{} == False{} : Bool}, h)
 
-def agree.mem.tail.false(+c: U32, +rest: List<&2, U32>, +o: U32,
-  h: {K.Mem(Con{c, rest}, o) == False{} : Bool}) -> {K.Mem(rest, o) == False{} : Bool}:
-  match U32.is_eq(c, o):
+def agree.or.tail.false(a: Bool, -b: Bool, h: {Bool.or(a, b) == False{} : Bool}) -> {b == False{} : Bool}:
+  match a:
     case False{}:
       h
     case True{}:
-      K.bool.tf({K.Mem(rest, o) == False{} : Bool}, h)
+      K.bool.tf({b == False{} : Bool}, h)
+
+def agree.mem.head.false(+c: U32, +rest: List<&2, U32>, +o: U32,
+  h: {K.Mem(Con{c, rest}, o) == False{} : Bool}) -> {U32.is_eq(c, o) == False{} : Bool}:
+  agree.or.head.false(U32.is_eq(c, o), K.Mem(rest, o), h)
+
+def agree.mem.tail.false(+c: U32, +rest: List<&2, U32>, +o: U32,
+  h: {K.Mem(Con{c, rest}, o) == False{} : Bool}) -> {K.Mem(rest, o) == False{} : Bool}:
+  agree.or.tail.false(U32.is_eq(c, o), K.Mem(rest, o), h)
 
 def agree.u32.eq.refl(+a: U32) -> {U32.is_eq(a, a) == True{} : Bool}:
   match a:

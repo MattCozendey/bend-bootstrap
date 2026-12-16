@@ -41,6 +41,20 @@ def canon.and.r(a: Bool, -b: Bool, h: {Bool.and(a, b) == True{} : Bool}) -> {b =
     case False{}:
       canon.ff({b == True{} : Bool}, h)
 
+def canon.split2(a: Bool, -b: Bool, -R: Type, h: {Bool.and(a, b) == True{} : Bool},
+  k: {a == True{} : Bool} -> {b == True{} : Bool} -> R) -> R:
+  match a:
+    case True{}:
+      k({==}, h)
+    case False{}:
+      canon.ff(R, h)
+
+def canon.split3(+a: Bool, +b: Bool, -c: Bool, -R: Type,
+  h: {Bool.and(Bool.and(a, b), c) == True{} : Bool},
+  k: {a == True{} : Bool} -> {b == True{} : Bool} -> {c == True{} : Bool} -> R) -> R:
+  canon.split2(Bool.and(a, b), c, R, h,
+    hab => hc => canon.split2(a, b, R, hab, ha => hb => k(ha, hb, hc)))
+
 def canon.nat.is_eq.ok(a: Nat, b: Nat, e: {Nat.is_eq(a, b) == True{} : Bool}) -> {a == b : Nat}:
   match a b:
     case 0n 0n:
@@ -186,125 +200,103 @@ def canon.names.is_eq.ok(+a: List<&2, List<&2, Word(8n)>>, +b: List<&2, List<&2,
     case Con{x, xs} Nil{}:
       canon.ff({Con{x, xs} == Nil{} : List<&2, List<&2, Word(8n)>>}, e)
 
-def C.term.is_eq_ok(a: Bk.Term, b: Bk.Term, +e: {C.Term.is_eq(a, b) == True{} : Bool}):
+def C.term.is_eq_ok(a, b, e):
   match a b:
     case Bk.Term.Var{i} Bk.Term.Var{j}:
       Equal.cong(Nat, Bk.Term, z => Bk.Term.Var{z}, i, j, canon.nat.is_eq.ok(i, j, e))
     case Bk.Term.Ref{k} Bk.Term.Ref{j}:
       Equal.cong(List<&2, Word(8n)>, Bk.Term, z => Bk.Term.Ref{z}, k, j, canon.name.is_eq.ok(k, j, e))
     case Bk.Term.Ann{x, T} Bk.Term.Ann{y, U}:
-      hx = canon.and.l(C.Term.is_eq(x, y), C.Term.is_eq(T, U), e)
-      hT = canon.and.r(C.Term.is_eq(x, y), C.Term.is_eq(T, U), e)
-      Equal.trans(Bk.Term, Bk.Term.Ann{x, T}, Bk.Term.Ann{y, T}, Bk.Term.Ann{y, U},
-        Equal.cong(Bk.Term, Bk.Term, z => Bk.Term.Ann{z, T}, x, y, C.term.is_eq_ok(x, y, hx)),
-        Equal.cong(Bk.Term, Bk.Term, z => Bk.Term.Ann{y, z}, T, U, C.term.is_eq_ok(T, U, hT)))
+      canon.split2(C.Term.is_eq(x, y), C.Term.is_eq(T, U), {Bk.Term.Ann{x, T} == Bk.Term.Ann{y, U} : Bk.Term}, e,
+        hx => hT => Equal.trans(Bk.Term, Bk.Term.Ann{x, T}, Bk.Term.Ann{y, T}, Bk.Term.Ann{y, U},
+          Equal.cong(Bk.Term, Bk.Term, z => Bk.Term.Ann{z, T}, x, y, C.term.is_eq_ok(x, y, hx)),
+          Equal.cong(Bk.Term, Bk.Term, z => Bk.Term.Ann{y, z}, T, U, C.term.is_eq_ok(T, U, hT))))
     case Bk.Term.Let{q, v, f} Bk.Term.Let{p, w, g}:
-      hq = canon.and.l(C.Quan.is_eq(q, p), Bool.and(C.Term.is_eq(v, w), C.Term.is_eq(f, g)), e)
-      hrest = canon.and.r(C.Quan.is_eq(q, p), Bool.and(C.Term.is_eq(v, w), C.Term.is_eq(f, g)), e)
-      hv = canon.and.l(C.Term.is_eq(v, w), C.Term.is_eq(f, g), hrest)
-      hf = canon.and.r(C.Term.is_eq(v, w), C.Term.is_eq(f, g), hrest)
-      +eqQ = canon.quan.is_eq.ok(q, p, hq)
-      +eqV = C.term.is_eq_ok(v, w, hv)
-      +eqF = C.term.is_eq_ok(f, g, hf)
-      Equal.trans(Bk.Term, Bk.Term.Let{q, v, f}, Bk.Term.Let{p, v, f}, Bk.Term.Let{p, w, f},
-        Equal.trans(Bk.Term, Bk.Term.Let{p, v, f}, Bk.Term.Let{p, w, f}, Bk.Term.Let{p, w, g},
-          Equal.cong(Bk.Term, Bk.Term, z => Bk.Term.Let{z, v, f}, q, p, eqQ),
-          Equal.cong(Bk.Term, Bk.Term, z => Bk.Term.Let{p, z, f}, v, w, eqV)),
-        Equal.cong(Bk.Term, Bk.Term, z => Bk.Term.Let{p, w, z}, f, g, eqF))
+      canon.split3(C.Quan.is_eq(q, p), C.Term.is_eq(v, w), C.Term.is_eq(f, g),
+        {Bk.Term.Let{q, v, f} == Bk.Term.Let{p, w, g} : Bk.Term}, e,
+        hq => hv => hf => Equal.trans(Bk.Term, Bk.Term.Let{q, v, f}, Bk.Term.Let{p, w, f}, Bk.Term.Let{p, w, g},
+          Equal.trans(Bk.Term, Bk.Term.Let{q, v, f}, Bk.Term.Let{p, v, f}, Bk.Term.Let{p, w, f},
+            Equal.cong(Bk.Quan, Bk.Term, z => Bk.Term.Let{z, v, f}, q, p, canon.quan.is_eq.ok(q, p, hq)),
+            Equal.cong(Bk.Term, Bk.Term, z => Bk.Term.Let{p, z, f}, v, w, C.term.is_eq_ok(v, w, hv))),
+          Equal.cong(Bk.Term, Bk.Term, z => Bk.Term.Let{p, w, z}, f, g, C.term.is_eq_ok(f, g, hf))))
     case Bk.Term.Typ{q} Bk.Term.Typ{p}:
       Equal.cong(Bk.Term, Bk.Term, z => Bk.Term.Typ{z}, q, p, C.term.is_eq_ok(q, p, e))
     case Bk.Term.Min{a1, b1} Bk.Term.Min{a2, b2}:
-      ha = canon.and.l(C.Term.is_eq(a1, a2), C.Term.is_eq(b1, b2), e)
-      hb = canon.and.r(C.Term.is_eq(a1, a2), C.Term.is_eq(b1, b2), e)
-      Equal.trans(Bk.Term, Bk.Term.Min{a1, b1}, Bk.Term.Min{a2, b1}, Bk.Term.Min{a2, b2},
-        Equal.cong(Bk.Term, Bk.Term, z => Bk.Term.Min{z, b1}, a1, a2, C.term.is_eq_ok(a1, a2, ha)),
-        Equal.cong(Bk.Term, Bk.Term, z => Bk.Term.Min{a2, z}, b1, b2, C.term.is_eq_ok(b1, b2, hb)))
+      canon.split2(C.Term.is_eq(a1, a2), C.Term.is_eq(b1, b2), {Bk.Term.Min{a1, b1} == Bk.Term.Min{a2, b2} : Bk.Term}, e,
+        ha => hb => Equal.trans(Bk.Term, Bk.Term.Min{a1, b1}, Bk.Term.Min{a2, b1}, Bk.Term.Min{a2, b2},
+          Equal.cong(Bk.Term, Bk.Term, z => Bk.Term.Min{z, b1}, a1, a2, C.term.is_eq_ok(a1, a2, ha)),
+          Equal.cong(Bk.Term, Bk.Term, z => Bk.Term.Min{a2, z}, b1, b2, C.term.is_eq_ok(b1, b2, hb))))
     case Bk.Term.All{q, A1, B1} Bk.Term.All{p, A2, B2}:
-      hq = canon.and.l(C.Quan.is_eq(q, p), Bool.and(C.Term.is_eq(A1, A2), C.Term.is_eq(B1, B2)), e)
-      hrest = canon.and.r(C.Quan.is_eq(q, p), Bool.and(C.Term.is_eq(A1, A2), C.Term.is_eq(B1, B2)), e)
-      hA = canon.and.l(C.Term.is_eq(A1, A2), C.Term.is_eq(B1, B2), hrest)
-      hB = canon.and.r(C.Term.is_eq(A1, A2), C.Term.is_eq(B1, B2), hrest)
-      Equal.trans(Bk.Term, Bk.Term.All{q, A1, B1}, Bk.Term.All{p, A1, B1}, Bk.Term.All{p, A2, B1},
-        Equal.trans(Bk.Term, Bk.Term.All{p, A1, B1}, Bk.Term.All{p, A2, B1}, Bk.Term.All{p, A2, B2},
-          Equal.cong(Bk.Term, Bk.Term, z => Bk.Term.All{z, A1, B1}, q, p, canon.quan.is_eq.ok(q, p, hq)),
-          Equal.cong(Bk.Term, Bk.Term, z => Bk.Term.All{p, z, B1}, A1, A2, C.term.is_eq_ok(A1, A2, hA))),
-        Equal.cong(Bk.Term, Bk.Term, z => Bk.Term.All{p, A2, z}, B1, B2, C.term.is_eq_ok(B1, B2, hB)))
+      canon.split3(C.Quan.is_eq(q, p), C.Term.is_eq(A1, A2), C.Term.is_eq(B1, B2),
+        {Bk.Term.All{q, A1, B1} == Bk.Term.All{p, A2, B2} : Bk.Term}, e,
+        hq => hA => hB => Equal.trans(Bk.Term, Bk.Term.All{q, A1, B1}, Bk.Term.All{p, A2, B1}, Bk.Term.All{p, A2, B2},
+          Equal.trans(Bk.Term, Bk.Term.All{q, A1, B1}, Bk.Term.All{p, A1, B1}, Bk.Term.All{p, A2, B1},
+            Equal.cong(Bk.Quan, Bk.Term, z => Bk.Term.All{z, A1, B1}, q, p, canon.quan.is_eq.ok(q, p, hq)),
+            Equal.cong(Bk.Term, Bk.Term, z => Bk.Term.All{p, z, B1}, A1, A2, C.term.is_eq_ok(A1, A2, hA))),
+          Equal.cong(Bk.Term, Bk.Term, z => Bk.Term.All{p, A2, z}, B1, B2, C.term.is_eq_ok(B1, B2, hB))))
     case Bk.Term.Lam{q, f} Bk.Term.Lam{p, g}:
-      hq = canon.and.l(C.Quan.is_eq(q, p), C.Term.is_eq(f, g), e)
-      hf = canon.and.r(C.Quan.is_eq(q, p), C.Term.is_eq(f, g), e)
-      Equal.trans(Bk.Term, Bk.Term.Lam{q, f}, Bk.Term.Lam{p, f}, Bk.Term.Lam{p, g},
-        Equal.cong(Bk.Term, Bk.Term, z => Bk.Term.Lam{z, f}, q, p, canon.quan.is_eq.ok(q, p, hq)),
-        Equal.cong(Bk.Term, Bk.Term, z => Bk.Term.Lam{p, z}, f, g, C.term.is_eq_ok(f, g, hf)))
+      canon.split2(C.Quan.is_eq(q, p), C.Term.is_eq(f, g), {Bk.Term.Lam{q, f} == Bk.Term.Lam{p, g} : Bk.Term}, e,
+        hq => hf => Equal.trans(Bk.Term, Bk.Term.Lam{q, f}, Bk.Term.Lam{p, f}, Bk.Term.Lam{p, g},
+          Equal.cong(Bk.Quan, Bk.Term, z => Bk.Term.Lam{z, f}, q, p, canon.quan.is_eq.ok(q, p, hq)),
+          Equal.cong(Bk.Term, Bk.Term, z => Bk.Term.Lam{p, z}, f, g, C.term.is_eq_ok(f, g, hf))))
     case Bk.Term.App{q, f, x} Bk.Term.App{p, g, y}:
-      hq = canon.and.l(C.Quan.is_eq(q, p), Bool.and(C.Term.is_eq(f, g), C.Term.is_eq(x, y)), e)
-      hrest = canon.and.r(C.Quan.is_eq(q, p), Bool.and(C.Term.is_eq(f, g), C.Term.is_eq(x, y)), e)
-      hf = canon.and.l(C.Term.is_eq(f, g), C.Term.is_eq(x, y), hrest)
-      hx = canon.and.r(C.Term.is_eq(f, g), C.Term.is_eq(x, y), hrest)
-      Equal.trans(Bk.Term, Bk.Term.App{q, f, x}, Bk.Term.App{p, f, x}, Bk.Term.App{p, g, x},
-        Equal.trans(Bk.Term, Bk.Term.App{p, f, x}, Bk.Term.App{p, g, x}, Bk.Term.App{p, g, y},
-          Equal.cong(Bk.Term, Bk.Term, z => Bk.Term.App{z, f, x}, q, p, canon.quan.is_eq.ok(q, p, hq)),
-          Equal.cong(Bk.Term, Bk.Term, z => Bk.Term.App{p, z, x}, f, g, C.term.is_eq_ok(f, g, hf))),
-        Equal.cong(Bk.Term, Bk.Term, z => Bk.Term.App{p, g, z}, x, y, C.term.is_eq_ok(x, y, hx)))
+      canon.split3(C.Quan.is_eq(q, p), C.Term.is_eq(f, g), C.Term.is_eq(x, y),
+        {Bk.Term.App{q, f, x} == Bk.Term.App{p, g, y} : Bk.Term}, e,
+        hq => hf => hx => Equal.trans(Bk.Term, Bk.Term.App{q, f, x}, Bk.Term.App{p, g, x}, Bk.Term.App{p, g, y},
+          Equal.trans(Bk.Term, Bk.Term.App{q, f, x}, Bk.Term.App{p, f, x}, Bk.Term.App{p, g, x},
+            Equal.cong(Bk.Quan, Bk.Term, z => Bk.Term.App{z, f, x}, q, p, canon.quan.is_eq.ok(q, p, hq)),
+            Equal.cong(Bk.Term, Bk.Term, z => Bk.Term.App{p, z, x}, f, g, C.term.is_eq_ok(f, g, hf))),
+          Equal.cong(Bk.Term, Bk.Term, z => Bk.Term.App{p, g, z}, x, y, C.term.is_eq_ok(x, y, hx))))
     case Bk.Term.Sig{q, A1, B1} Bk.Term.Sig{p, A2, B2}:
-      hq = canon.and.l(C.Quan.is_eq(q, p), Bool.and(C.Term.is_eq(A1, A2), C.Term.is_eq(B1, B2)), e)
-      hrest = canon.and.r(C.Quan.is_eq(q, p), Bool.and(C.Term.is_eq(A1, A2), C.Term.is_eq(B1, B2)), e)
-      hA = canon.and.l(C.Term.is_eq(A1, A2), C.Term.is_eq(B1, B2), hrest)
-      hB = canon.and.r(C.Term.is_eq(A1, A2), C.Term.is_eq(B1, B2), hrest)
-      Equal.trans(Bk.Term, Bk.Term.Sig{q, A1, B1}, Bk.Term.Sig{p, A1, B1}, Bk.Term.Sig{p, A2, B1},
-        Equal.trans(Bk.Term, Bk.Term.Sig{p, A1, B1}, Bk.Term.Sig{p, A2, B1}, Bk.Term.Sig{p, A2, B2},
-          Equal.cong(Bk.Term, Bk.Term, z => Bk.Term.Sig{z, A1, B1}, q, p, canon.quan.is_eq.ok(q, p, hq)),
-          Equal.cong(Bk.Term, Bk.Term, z => Bk.Term.Sig{p, z, B1}, A1, A2, C.term.is_eq_ok(A1, A2, hA))),
-        Equal.cong(Bk.Term, Bk.Term, z => Bk.Term.Sig{p, A2, z}, B1, B2, C.term.is_eq_ok(B1, B2, hB)))
+      canon.split3(C.Quan.is_eq(q, p), C.Term.is_eq(A1, A2), C.Term.is_eq(B1, B2),
+        {Bk.Term.Sig{q, A1, B1} == Bk.Term.Sig{p, A2, B2} : Bk.Term}, e,
+        hq => hA => hB => Equal.trans(Bk.Term, Bk.Term.Sig{q, A1, B1}, Bk.Term.Sig{p, A2, B1}, Bk.Term.Sig{p, A2, B2},
+          Equal.trans(Bk.Term, Bk.Term.Sig{q, A1, B1}, Bk.Term.Sig{p, A1, B1}, Bk.Term.Sig{p, A2, B1},
+            Equal.cong(Bk.Quan, Bk.Term, z => Bk.Term.Sig{z, A1, B1}, q, p, canon.quan.is_eq.ok(q, p, hq)),
+            Equal.cong(Bk.Term, Bk.Term, z => Bk.Term.Sig{p, z, B1}, A1, A2, C.term.is_eq_ok(A1, A2, hA))),
+          Equal.cong(Bk.Term, Bk.Term, z => Bk.Term.Sig{p, A2, z}, B1, B2, C.term.is_eq_ok(B1, B2, hB))))
     case Bk.Term.Tup{q, a1, b1} Bk.Term.Tup{p, a2, b2}:
-      hq = canon.and.l(C.Quan.is_eq(q, p), Bool.and(C.Term.is_eq(a1, a2), C.Term.is_eq(b1, b2)), e)
-      hrest = canon.and.r(C.Quan.is_eq(q, p), Bool.and(C.Term.is_eq(a1, a2), C.Term.is_eq(b1, b2)), e)
-      ha = canon.and.l(C.Term.is_eq(a1, a2), C.Term.is_eq(b1, b2), hrest)
-      hb = canon.and.r(C.Term.is_eq(a1, a2), C.Term.is_eq(b1, b2), hrest)
-      Equal.trans(Bk.Term, Bk.Term.Tup{q, a1, b1}, Bk.Term.Tup{p, a1, b1}, Bk.Term.Tup{p, a2, b1},
-        Equal.trans(Bk.Term, Bk.Term.Tup{p, a1, b1}, Bk.Term.Tup{p, a2, b1}, Bk.Term.Tup{p, a2, b2},
-          Equal.cong(Bk.Term, Bk.Term, z => Bk.Term.Tup{z, a1, b1}, q, p, canon.quan.is_eq.ok(q, p, hq)),
-          Equal.cong(Bk.Term, Bk.Term, z => Bk.Term.Tup{p, z, b1}, a1, a2, C.term.is_eq_ok(a1, a2, ha))),
-        Equal.cong(Bk.Term, Bk.Term, z => Bk.Term.Tup{p, a2, z}, b1, b2, C.term.is_eq_ok(b1, b2, hb)))
+      canon.split3(C.Quan.is_eq(q, p), C.Term.is_eq(a1, a2), C.Term.is_eq(b1, b2),
+        {Bk.Term.Tup{q, a1, b1} == Bk.Term.Tup{p, a2, b2} : Bk.Term}, e,
+        hq => ha => hb => Equal.trans(Bk.Term, Bk.Term.Tup{q, a1, b1}, Bk.Term.Tup{p, a2, b1}, Bk.Term.Tup{p, a2, b2},
+          Equal.trans(Bk.Term, Bk.Term.Tup{q, a1, b1}, Bk.Term.Tup{p, a1, b1}, Bk.Term.Tup{p, a2, b1},
+            Equal.cong(Bk.Quan, Bk.Term, z => Bk.Term.Tup{z, a1, b1}, q, p, canon.quan.is_eq.ok(q, p, hq)),
+            Equal.cong(Bk.Term, Bk.Term, z => Bk.Term.Tup{p, z, b1}, a1, a2, C.term.is_eq_ok(a1, a2, ha))),
+          Equal.cong(Bk.Term, Bk.Term, z => Bk.Term.Tup{p, a2, z}, b1, b2, C.term.is_eq_ok(b1, b2, hb))))
     case Bk.Term.Prj{h} Bk.Term.Prj{g}:
       Equal.cong(Bk.Term, Bk.Term, z => Bk.Term.Prj{z}, h, g, C.term.is_eq_ok(h, g, e))
     case Bk.Term.Enu{ks} Bk.Term.Enu{js}:
-      canon.names.is_eq.ok(ks, js, e)
+      Equal.cong(List<&2, List<&2, Word(8n)>>, Bk.Term, z => Bk.Term.Enu{z}, ks, js, canon.names.is_eq.ok(ks, js, e))
     case Bk.Term.Lab{k} Bk.Term.Lab{j}:
-      canon.name.is_eq.ok(k, j, e)
+      Equal.cong(List<&2, Word(8n)>, Bk.Term, z => Bk.Term.Lab{z}, k, j, canon.name.is_eq.ok(k, j, e))
     case Bk.Term.Mat{k, h1, m1} Bk.Term.Mat{j, h2, m2}:
-      hk = canon.and.l(Sd.Name.is_eq(k, j), Bool.and(C.Term.is_eq(h1, h2), C.Term.is_eq(m1, m2)), e)
-      hrest = canon.and.r(Sd.Name.is_eq(k, j), Bool.and(C.Term.is_eq(h1, h2), C.Term.is_eq(m1, m2)), e)
-      hh = canon.and.l(C.Term.is_eq(h1, h2), C.Term.is_eq(m1, m2), hrest)
-      hm = canon.and.r(C.Term.is_eq(h1, h2), C.Term.is_eq(m1, m2), hrest)
-      Equal.trans(Bk.Term, Bk.Term.Mat{k, h1, m1}, Bk.Term.Mat{j, h1, m1}, Bk.Term.Mat{j, h2, m1},
-        Equal.trans(Bk.Term, Bk.Term.Mat{j, h1, m1}, Bk.Term.Mat{j, h2, m1}, Bk.Term.Mat{j, h2, m2},
-          Equal.cong(Bk.Term, Bk.Term, z => Bk.Term.Mat{z, h1, m1}, k, j, canon.name.is_eq.ok(k, j, hk)),
-          Equal.cong(Bk.Term, Bk.Term, z => Bk.Term.Mat{j, z, m1}, h1, h2, C.term.is_eq_ok(h1, h2, hh))),
-        Equal.cong(Bk.Term, Bk.Term, z => Bk.Term.Mat{j, h2, z}, m1, m2, C.term.is_eq_ok(m1, m2, hm)))
+      canon.split3(Sd.Name.is_eq(k, j), C.Term.is_eq(h1, h2), C.Term.is_eq(m1, m2),
+        {Bk.Term.Mat{k, h1, m1} == Bk.Term.Mat{j, h2, m2} : Bk.Term}, e,
+        hk => hh => hm => Equal.trans(Bk.Term, Bk.Term.Mat{k, h1, m1}, Bk.Term.Mat{j, h2, m1}, Bk.Term.Mat{j, h2, m2},
+          Equal.trans(Bk.Term, Bk.Term.Mat{k, h1, m1}, Bk.Term.Mat{j, h1, m1}, Bk.Term.Mat{j, h2, m1},
+            Equal.cong(List<&2, Word(8n)>, Bk.Term, z => Bk.Term.Mat{z, h1, m1}, k, j, canon.name.is_eq.ok(k, j, hk)),
+            Equal.cong(Bk.Term, Bk.Term, z => Bk.Term.Mat{j, z, m1}, h1, h2, C.term.is_eq_ok(h1, h2, hh))),
+          Equal.cong(Bk.Term, Bk.Term, z => Bk.Term.Mat{j, h2, z}, m1, m2, C.term.is_eq_ok(m1, m2, hm))))
     case Bk.Term.Efq{} Bk.Term.Efq{}:
       {==}
     case Bk.Term.Eql{a1, b1, T1} Bk.Term.Eql{a2, b2, T2}:
-      hab = canon.and.l(C.Term.is_eq(a1, a2), Bool.and(C.Term.is_eq(b1, b2), C.Term.is_eq(T1, T2)), e)
-      hrest = canon.and.r(C.Term.is_eq(a1, a2), Bool.and(C.Term.is_eq(b1, b2), C.Term.is_eq(T1, T2)), e)
-      hb = canon.and.l(C.Term.is_eq(b1, b2), C.Term.is_eq(T1, T2), hrest)
-      hT = canon.and.r(C.Term.is_eq(b1, b2), C.Term.is_eq(T1, T2), hrest)
-      Equal.trans(Bk.Term, Bk.Term.Eql{a1, b1, T1}, Bk.Term.Eql{a2, b1, T1}, Bk.Term.Eql{a2, b2, T1},
-        Equal.trans(Bk.Term, Bk.Term.Eql{a2, b1, T1}, Bk.Term.Eql{a2, b2, T1}, Bk.Term.Eql{a2, b2, T2},
-          Equal.cong(Bk.Term, Bk.Term, z => Bk.Term.Eql{z, b1, T1}, a1, a2, C.term.is_eq_ok(a1, a2, hab)),
-          Equal.cong(Bk.Term, Bk.Term, z => Bk.Term.Eql{a2, z, T1}, b1, b2, C.term.is_eq_ok(b1, b2, hb))),
-        Equal.cong(Bk.Term, Bk.Term, z => Bk.Term.Eql{a2, b2, z}, T1, T2, C.term.is_eq_ok(T1, T2, hT)))
+      canon.split3(C.Term.is_eq(a1, a2), C.Term.is_eq(b1, b2), C.Term.is_eq(T1, T2),
+        {Bk.Term.Eql{a1, b1, T1} == Bk.Term.Eql{a2, b2, T2} : Bk.Term}, e,
+        hab => hb => hT => Equal.trans(Bk.Term, Bk.Term.Eql{a1, b1, T1}, Bk.Term.Eql{a2, b2, T1}, Bk.Term.Eql{a2, b2, T2},
+          Equal.trans(Bk.Term, Bk.Term.Eql{a1, b1, T1}, Bk.Term.Eql{a2, b1, T1}, Bk.Term.Eql{a2, b2, T1},
+            Equal.cong(Bk.Term, Bk.Term, z => Bk.Term.Eql{z, b1, T1}, a1, a2, C.term.is_eq_ok(a1, a2, hab)),
+            Equal.cong(Bk.Term, Bk.Term, z => Bk.Term.Eql{a2, z, T1}, b1, b2, C.term.is_eq_ok(b1, b2, hb))),
+          Equal.cong(Bk.Term, Bk.Term, z => Bk.Term.Eql{a2, b2, z}, T1, T2, C.term.is_eq_ok(T1, T2, hT))))
     case Bk.Term.Rfl{} Bk.Term.Rfl{}:
       {==}
     case Bk.Term.Rwt{e1, P1, f1} Bk.Term.Rwt{e2, P2, f2}:
-      ha = canon.and.l(C.Term.is_eq(e1, e2), Bool.and(C.Term.is_eq(P1, P2), C.Term.is_eq(f1, f2)), e)
-      hrest = canon.and.r(C.Term.is_eq(e1, e2), Bool.and(C.Term.is_eq(P1, P2), C.Term.is_eq(f1, f2)), e)
-      hP = canon.and.l(C.Term.is_eq(P1, P2), C.Term.is_eq(f1, f2), hrest)
-      hf = canon.and.r(C.Term.is_eq(P1, P2), C.Term.is_eq(f1, f2), hrest)
-      Equal.trans(Bk.Term, Bk.Term.Rwt{e1, P1, f1}, Bk.Term.Rwt{e2, P1, f1}, Bk.Term.Rwt{e2, P2, f1},
-        Equal.trans(Bk.Term, Bk.Term.Rwt{e2, P1, f1}, Bk.Term.Rwt{e2, P2, f1}, Bk.Term.Rwt{e2, P2, f2},
-          Equal.cong(Bk.Term, Bk.Term, z => Bk.Term.Rwt{z, P1, f1}, e1, e2, C.term.is_eq_ok(e1, e2, ha)),
-          Equal.cong(Bk.Term, Bk.Term, z => Bk.Term.Rwt{e2, z, f1}, P1, P2, C.term.is_eq_ok(P1, P2, hP))),
-        Equal.cong(Bk.Term, Bk.Term, z => Bk.Term.Rwt{e2, P2, z}, f1, f2, C.term.is_eq_ok(f1, f2, hf)))
+      canon.split3(C.Term.is_eq(e1, e2), C.Term.is_eq(P1, P2), C.Term.is_eq(f1, f2),
+        {Bk.Term.Rwt{e1, P1, f1} == Bk.Term.Rwt{e2, P2, f2} : Bk.Term}, e,
+        ha => hP => hf => Equal.trans(Bk.Term, Bk.Term.Rwt{e1, P1, f1}, Bk.Term.Rwt{e2, P2, f1}, Bk.Term.Rwt{e2, P2, f2},
+          Equal.trans(Bk.Term, Bk.Term.Rwt{e1, P1, f1}, Bk.Term.Rwt{e2, P1, f1}, Bk.Term.Rwt{e2, P2, f1},
+            Equal.cong(Bk.Term, Bk.Term, z => Bk.Term.Rwt{z, P1, f1}, e1, e2, C.term.is_eq_ok(e1, e2, ha)),
+            Equal.cong(Bk.Term, Bk.Term, z => Bk.Term.Rwt{e2, z, f1}, P1, P2, C.term.is_eq_ok(P1, P2, hP))),
+          Equal.cong(Bk.Term, Bk.Term, z => Bk.Term.Rwt{e2, P2, z}, f1, f2, C.term.is_eq_ok(f1, f2, hf))))
     case _ _:
       ?TODO
 

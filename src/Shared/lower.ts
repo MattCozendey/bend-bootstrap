@@ -23,12 +23,13 @@ await Bend.book_load(book, file, "", new Map<string, string | null>());
 Bend.book_valid(book, 0);
 let holes = 0;
 const fill = (x: any, self: string, seen: Set<any>): any => {
-  if (x === null || typeof x !== "object" || seen.has(x)) return x;
-  seen.add(x);
+  if (x === null || typeof x !== "object") return x;
   if (x.$ === "Hol") {
     holes += 1;
     return { $: "Ref", k: self };
   }
+  if (seen.has(x)) return x;
+  seen.add(x);
   for (const k of Object.keys(x)) {
     if (k !== "s") x[k] = fill(x[k], self, seen);
   }
