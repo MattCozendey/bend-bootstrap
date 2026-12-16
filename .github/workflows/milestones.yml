@@ -1,6 +1,7 @@
-# The checks of src/milestones.ts (AGENTS.md 3.11), and the type check, on each push to main and
-# each pull request, with the tools that the repo pins: Lean by lean-toolchain, bun by
-# package.json, and OCaml, dune and menhir by src/Wasm/tests/spec.ts.
+# The checks of src/milestones.ts (AGENTS.md 3.11), the type check, and the promised statements
+# (src/statements.txt), on each push to main and each pull request, with the tools that the repo
+# pins: Lean by lean-toolchain, bun by package.json, and OCaml, dune and menhir by
+# src/Wasm/tests/spec.ts.
 
 name: milestones
 
@@ -17,6 +18,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           submodules: true
+          fetch-depth: 0
 
       - uses: oven-sh/setup-bun@v2
         with:
@@ -44,6 +46,22 @@ jobs:
 
       - name: Type check
         run: bun install --frozen-lockfile && bun run typecheck
+
+      # each line of the base's src/statements.txt must stay as it is: a statement may be added,
+      # not changed or deleted
+      - name: Statements
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          lake lean src/Joining/scripts/Statements.lean
+          if git cat-file -e "$BASE:src/statements.txt" 2>/dev/null; then
+            git show "$BASE:src/statements.txt" | grep -vxFf src/statements.txt > "$RUNNER_TEMP/gone" || true
+            if [ -s "$RUNNER_TEMP/gone" ]; then
+              echo "changed or deleted since $BASE:"
+              cat "$RUNNER_TEMP/gone"
+              exit 1
+            fi
+          fi
 
       - name: Milestones
         run: opam exec -- bun src/milestones.ts "$RUNNER_TEMP/work"

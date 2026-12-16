@@ -1,0 +1,12 @@
+term_inj 6ccb60874e19f01d
+book_inj 496b20c5e2000dec
+version_steps ad08dcf9d71ba10a
+read_write 8538507f911e106f
+interp_iff 21cb403505146c3e
+no_wrong_result 1d311fde52b3e6d4
+no_other_failure 3c5f1fa90709d0ad
+enough_memory c8dd11cc6dc7cf97
+in_subset 6c3c2f2750682955
+steps_det e46693b233739ccb
+prune_gives 05d52d31f4f1f678
+trusted_binary 5c8594fc03dff333
