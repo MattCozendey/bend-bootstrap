@@ -331,7 +331,7 @@ The entries:
 
 ### 3.10 Notes
 
-- **3.10.1** Effects later: model them as pure data (`main` gives requests, a host answers), so
+- **3.10.1** Effects later: (TENTATIVE)model them as pure data (`main` gives requests, a host answers), so
   that `Eval` still gives them a meaning.
 - **3.10.2** TODO: `run.ts` caches the answers of the Lean interpreter (`.cache/interp/`), by a
   hash of the interpreter's code, the book, the input and the fuel. The cache is for development
