@@ -146,6 +146,9 @@ def FN.free_cascade() -> U32:
 def FN.copy_slow() -> U32:
   6
 
+def FN.cg_dispatch() -> U32:
+  7
+
 # the registers
 
 def R.focus() -> Nat:
@@ -1166,8 +1169,15 @@ def Fn.walk() -> Cr.Cir.Func:
           leaf))]),
     [M.g(4n), M.g(0n), M.g(1n), M.g(2n), M.g(3n)], [0, 0, 0, 0, 0]}
 
-def Mach.funcs() -> List<&2, Cr.Cir.Func>:
+# default empty codegen dispatcher (always returns status=4 bailout)
+def Fn.cg_dispatch.empty() -> Cr.Cir.Func:
+  Cr.Cir.Func{5n, 7n, M.set(5n, M.c(4)), [M.g(5n), M.g(6n)], [0, 0]}
+
+def Mach.funcs.core() -> List<&2, Cr.Cir.Func>:
   [Fn.dec(), Fn.release_all(), Fn.copy(), Fn.unpack_pair(), Fn.walk(), Fn.free_cascade(), Fn.copy_slow()]
+
+def Mach.funcs() -> List<&2, Cr.Cir.Func>:
+  List.append(&2, Cr.Cir.Func, Mach.funcs.core(), [Fn.cg_dispatch.empty()])
 
 # register r gets the copy of the term in register src, via WASM helper FN.copy
 def M.copy(+r: Nat, +src: Nat) -> Cr.Cir.Stmt:
@@ -1361,7 +1371,7 @@ def M.read_bool(+r: Nat, +dst: Nat) -> Cr.Cir.Stmt:
 # sets R.wok() = 1 if handled (with focus/mode updated and x/y consumed)
 def M.prim1() -> Cr.Cir.Stmt:
   M.do([
-    M.set(R.p(), M.f(3n, M.g(R.x()))),
+    M.set(R.p(), M.and(M.f(3n, M.g(R.x())), M.c(255))),
     M.if(M.le(M.g(R.p()), M.c(11)), M.do([
       M.if(M.eq(M.tag(M.g(R.y())), M.c(T.u32())), M.do([
         M.set(R.t1(), M.f(2n, M.g(R.y()))),
@@ -1433,7 +1443,7 @@ def M.prim1() -> Cr.Cir.Stmt:
 # sets R.wok() = 1 if handled (with focus/mode updated and x/y consumed)
 def M.prim2() -> Cr.Cir.Stmt:
   M.do([
-    M.set(R.p(), M.f(3n, M.f(2n, M.g(R.x())))),
+    M.set(R.p(), M.and(M.f(3n, M.f(2n, M.g(R.x()))), M.c(255))),
     M.set(R.z(), M.f(3n, M.g(R.x()))),
     M.if(M.and(M.eq(M.tag(M.g(R.z())), M.c(T.u32())), M.eq(M.tag(M.g(R.y())), M.c(T.u32()))), M.do([
       M.set(R.t1(), M.f(2n, M.g(R.z()))),
@@ -1603,35 +1613,99 @@ def M.redex() -> Cr.Cir.Stmt:
   M.do([
     M.set(R.wok(), M.c(0)),
     M.when(M.ne(M.g(R.q()), M.c(0)),
-      M.if(M.and(M.eq(M.tag(M.g(R.x())), M.c(T.ref())), M.ne(M.f(3n, M.g(R.x())), M.c(0))),
+      M.if(M.and(M.eq(M.tag(M.g(R.x())), M.c(T.ref())), M.ne(M.and(M.f(3n, M.g(R.x())), M.c(255)), M.c(0))),
         M.prim1(),
         M.when(M.and(M.eq(M.tag(M.g(R.x())), M.c(T.app())),
           M.and(M.ne(M.q(M.g(R.x())), M.c(0)),
-            M.and(M.eq(M.tag(M.f(2n, M.g(R.x()))), M.c(T.ref())), M.ge(M.f(3n, M.f(2n, M.g(R.x()))), M.c(12))))),
+            M.and(M.eq(M.tag(M.f(2n, M.g(R.x()))), M.c(T.ref())), M.ge(M.and(M.f(3n, M.f(2n, M.g(R.x()))), M.c(255)), M.c(12))))),
           M.prim2()))),
     M.when(M.eq(M.g(R.wok()), M.c(0)), M.do([
-      M.inc(R.y()),
-      Cr.Cir.Stmt.make{R.wa(), M.header(K.arg(), M.g(R.q()), M.and(M.c(F.known()), M.sub(M.c(0), M.ne(M.g(R.q()), M.c(0))))),
-        M.c(0), M.g(R.y()), M.c(0)},
-      M.set(R.wargs(), M.g(R.wa())),
+      # check compiled Cir.Func dispatch (arity 1..4) before allocating K.arg cells
+      M.set(R.cs(), M.g(R.y())),
+      M.set(R.csrc(), M.c(0)),
+      M.set(R.cnew(), M.c(0)),
+      M.set(R.cj(), M.c(0)),
+      M.set(R.cd(), M.c(1)),
+      M.set(R.ck(), M.ne(M.g(R.q()), M.c(0))),
       M.set(R.wh(), M.g(R.x())),
       M.while(M.eq(M.tag(M.g(R.wh())), M.c(T.app())), M.do([
-        M.set(R.t1(), M.f(3n, M.g(R.wh()))),
-        M.inc(R.t1()),
-        Cr.Cir.Stmt.make{R.wa(), M.header(K.arg(), M.q(M.g(R.wh())),
-          M.and(M.c(F.known()), M.sub(M.c(0), M.ne(M.q(M.g(R.wh())), M.c(0))))), M.g(R.wargs()), M.g(R.t1()), M.c(0)},
-        M.set(R.wargs(), M.g(R.wa())),
+        M.set(R.cd(), M.add(M.g(R.cd()), M.c(1))),
+        M.when(M.le(M.g(R.cd()), M.c(4)), M.do([
+          M.set(R.cj(), M.g(R.cnew())),
+          M.set(R.cnew(), M.g(R.csrc())),
+          M.set(R.csrc(), M.g(R.cs())),
+          M.set(R.cs(), M.f(3n, M.g(R.wh()))),
+          M.set(R.ck(), M.or(M.shl(M.g(R.ck()), M.c(1)), M.ne(M.q(M.g(R.wh())), M.c(0))))])),
         M.set(R.wh(), M.f(2n, M.g(R.wh())))])),
-      M.need(M.eq(M.tag(M.g(R.wh())), M.c(T.ref())), M.do([
-        M.set(R.wt(), M.f(2n, M.g(R.wh()))),
-        M.need(M.ne(M.g(R.wt()), M.c(0)),
-          M.call(
+      M.when(M.eq(M.tag(M.g(R.wh())), M.c(T.ref())), M.do([
+        M.set(R.cm(), M.f(3n, M.g(R.wh()))),
+        M.set(R.t1(), M.and(M.shr(M.g(R.cm()), M.c(8)), M.c(8191))),
+        M.when(M.and(M.ne(M.g(R.t1()), M.c(0)),
+          M.and(M.eq(M.g(R.cd()), M.and(M.shr(M.g(R.cm()), M.c(21)), M.c(7))),
+            M.eq(M.g(R.ck()), M.and(M.shr(M.g(R.cm()), M.c(24)), M.c(63))))), M.do([
+          M.inc(R.cs()),
+          M.inc(R.csrc()),
+          M.inc(R.cnew()),
+          M.inc(R.cj()),
+          M.set(R.wt(), M.f(2n, M.g(R.wh()))),
+          M.dec(R.y()),
+          M.dec(R.x()),
+          M.fn_call(FN.cg_dispatch(), [M.g(R.t1()), M.g(R.cs()), M.g(R.csrc()), M.g(R.cnew()), M.g(R.cj())],
+            [R.wok(), R.n()], True{}),
+          M.switch(M.sub(M.g(R.wok()), M.c(1)), [
+            # 1: VALUE
+            M.do([M.set(R.focus(), M.g(R.n())), M.set(R.mode(), M.c(1))]),
+            # 2: EVAL
+            M.do([M.set(R.focus(), M.g(R.n())), M.set(R.mode(), M.c(0))]),
+            # 3: STUCK
+            M.halt(2),
+            # 4: BAILOUT — rebuild wargs from owned cs..cj and run M.call
             M.do([
-              M.make(R.n(), M.or(M.header(T.app(), M.g(R.q()), M.c(F.value())),
-                M.shl(M.max(M.fv(M.g(R.x())), M.fv(M.g(R.y()))), M.c(13))), M.g(R.x()), M.g(R.y())),
-              M.set(R.focus(), M.g(R.n())),
-              M.set(R.mode(), M.c(1))]),
-            M.do([M.dec(R.y()), M.dec(R.x())])))]))]))]))))
+              M.set(R.wargs(), M.c(0)),
+              M.when(M.ge(M.g(R.cd()), M.c(4)), M.do([
+                M.set(R.t2(), M.and(M.shr(M.g(R.ck()), M.c(3)), M.c(1))),
+                Cr.Cir.Stmt.make{R.wa(), M.header(K.arg(), M.g(R.t2()), M.and(M.c(F.known()), M.sub(M.c(0), M.g(R.t2())))),
+                  M.g(R.wargs()), M.g(R.cj()), M.c(0)},
+                M.set(R.wargs(), M.g(R.wa()))])),
+              M.when(M.ge(M.g(R.cd()), M.c(3)), M.do([
+                M.set(R.t2(), M.and(M.shr(M.g(R.ck()), M.c(2)), M.c(1))),
+                Cr.Cir.Stmt.make{R.wa(), M.header(K.arg(), M.g(R.t2()), M.and(M.c(F.known()), M.sub(M.c(0), M.g(R.t2())))),
+                  M.g(R.wargs()), M.g(R.cnew()), M.c(0)},
+                M.set(R.wargs(), M.g(R.wa()))])),
+              M.when(M.ge(M.g(R.cd()), M.c(2)), M.do([
+                M.set(R.t2(), M.and(M.shr(M.g(R.ck()), M.c(1)), M.c(1))),
+                Cr.Cir.Stmt.make{R.wa(), M.header(K.arg(), M.g(R.t2()), M.and(M.c(F.known()), M.sub(M.c(0), M.g(R.t2())))),
+                  M.g(R.wargs()), M.g(R.csrc()), M.c(0)},
+                M.set(R.wargs(), M.g(R.wa()))])),
+              M.set(R.t2(), M.and(M.g(R.ck()), M.c(1))),
+              Cr.Cir.Stmt.make{R.wa(), M.header(K.arg(), M.g(R.t2()), M.and(M.c(F.known()), M.sub(M.c(0), M.g(R.t2())))),
+                M.g(R.wargs()), M.g(R.cs()), M.c(0)},
+              M.set(R.wargs(), M.g(R.wa())),
+              M.need(M.ne(M.g(R.wt()), M.c(0)), M.call(M.halt(2), M.nop()))])],
+            M.halt(2))]))])),
+      M.when(M.eq(M.g(R.wok()), M.c(0)), M.do([
+        M.inc(R.y()),
+        Cr.Cir.Stmt.make{R.wa(), M.header(K.arg(), M.g(R.q()), M.and(M.c(F.known()), M.sub(M.c(0), M.ne(M.g(R.q()), M.c(0))))),
+          M.c(0), M.g(R.y()), M.c(0)},
+        M.set(R.wargs(), M.g(R.wa())),
+        M.set(R.wh(), M.g(R.x())),
+        M.while(M.eq(M.tag(M.g(R.wh())), M.c(T.app())), M.do([
+          M.set(R.t1(), M.f(3n, M.g(R.wh()))),
+          M.inc(R.t1()),
+          Cr.Cir.Stmt.make{R.wa(), M.header(K.arg(), M.q(M.g(R.wh())),
+            M.and(M.c(F.known()), M.sub(M.c(0), M.ne(M.q(M.g(R.wh())), M.c(0))))), M.g(R.wargs()), M.g(R.t1()), M.c(0)},
+          M.set(R.wargs(), M.g(R.wa())),
+          M.set(R.wh(), M.f(2n, M.g(R.wh())))])),
+        M.need(M.eq(M.tag(M.g(R.wh())), M.c(T.ref())), M.do([
+          M.set(R.wt(), M.f(2n, M.g(R.wh()))),
+          M.need(M.ne(M.g(R.wt()), M.c(0)),
+            M.call(
+              M.do([
+                M.make(R.n(), M.or(M.header(T.app(), M.g(R.q()), M.c(F.value())),
+                  M.shl(M.max(M.fv(M.g(R.x())), M.fv(M.g(R.y()))), M.c(13))), M.g(R.x()), M.g(R.y())),
+                M.set(R.focus(), M.g(R.n())),
+                M.set(R.mode(), M.c(1))]),
+              M.do([M.dec(R.y()), M.dec(R.x())])))]))]))]))]))))
 
 # the moves of the machine (the Lean machine's move), by the focus: in mode 0
 # a term to evaluate, in mode 1 a value; a step of Eval, or a move that only
@@ -2339,23 +2413,27 @@ def Img.hash(k: List<&2, Word(8n)>, +h: U32) -> U32:
     case Con{b, rest}:
       Img.hash(rest, U32.add(U32.add(U32.shln(h, 5n), h), Sd.Byte.to_u32(b)))
 
-def Img.bucket.get(es: List<&2, Img.Entry>, +k: List<&2, Word(8n)>) -> Maybe<&2, U32>:
-  match es:
-    case Nil{}:
+def Img.bucket.get.go(es: List<&2, Img.Entry>, +k: List<&2, Word(8n)>, found: Bool, +v: U32) -> Maybe<&2, U32>:
+  match es found:
+    case _ True{}:
+      Some{v}
+    case Nil{} False{}:
       None{}
-    case Con{Img.Entry{ek, +v}, rest}:
-      Img.maybe_if(U32, Sd.Name.is_eq(ek, k), _ => Some{v}, _ => Img.bucket.get(rest, k))
+    case Con{Img.Entry{ek, +nv}, rest} False{}:
+      Img.bucket.get.go(rest, k, Sd.Name.is_eq(ek, k), nv)
 
-def Img.trie.pick(b0: Bool, b1: Bool, c0: Img.Trie, c1: Img.Trie, c2: Img.Trie, c3: Img.Trie) -> Img.Trie:
-  match b0 b1:
-    case False{} False{}:
-      c0
-    case True{} False{}:
-      c1
-    case False{} True{}:
-      c2
-    case True{} True{}:
-      c3
+def Img.bucket.get(es: List<&2, Img.Entry>, +k: List<&2, Word(8n)>) -> Maybe<&2, U32>:
+  Img.bucket.get.go(es, k, False{}, 0)
+
+def Img.trie.pick2(b: Bool, a: Img.Trie, c: Img.Trie) -> Img.Trie:
+  match b:
+    case False{}:
+      a
+    case True{}:
+      c
+
+def Img.trie.pick(+b0: Bool, b1: Bool, c0: Img.Trie, c1: Img.Trie, c2: Img.Trie, c3: Img.Trie) -> Img.Trie:
+  Img.trie.pick2(b1, Img.trie.pick2(b0, c0, c1), Img.trie.pick2(b0, c2, c3))
 
 def Img.trie.set4(b0: Bool, b1: Bool, c0: Img.Trie, c1: Img.Trie, c2: Img.Trie, c3: Img.Trie, c: Img.Trie) -> Img.Trie:
   match b0 b1:
@@ -2377,8 +2455,9 @@ def Img.trie.at(depth: Nat, +h: U32, t: Img.Trie) -> List<&2, Img.Entry>:
     case 0n Img.Trie.node{_, _, _, _}:
       Nil{}
     case 1n+p Img.Trie.node{c0, c1, c2, c3}:
-      Img.trie.at(p, U32.shrn(h, 2n),
-        Img.trie.pick(U32.is_ne(U32.and(h, 1), 0), U32.is_ne(U32.and(h, 2), 0), c0, c1, c2, c3))
+      +b0 = U32.is_ne(U32.and(h, 1), 0)
+      +b1 = U32.is_ne(U32.and(h, 2), 0)
+      Img.trie.at(p, U32.shrn(h, 2n), Img.trie.pick2(b1, Img.trie.pick2(b0, c0, c1), Img.trie.pick2(b0, c2, c3)))
 
 def Img.trie.put_at(depth: Nat, +h: U32, t: Img.Trie, k: List<&2, Word(8n)>, +v: U32) -> Img.Trie:
   match depth t:
