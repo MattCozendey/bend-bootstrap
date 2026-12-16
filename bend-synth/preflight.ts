@@ -124,7 +124,7 @@ const checkForbidden = (
         message: "uses '@unsafe' (forbidden)",
       });
     }
-    if (/(^|[\s(,:{=])\?($|[\s),;:}])/.test(line)) {
+    if (/(^|[\s(,:{=])\?/.test(line)) {
       out.push({
         file,
         line: i + 1,
