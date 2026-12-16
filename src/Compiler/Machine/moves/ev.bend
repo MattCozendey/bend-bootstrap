@@ -35,18 +35,12 @@ import ../heap/count.bend as HpC
 import ../image/impl.bend as IP
 import ../routines/prims.bend as RP
 import ../routines/nth.bend as RN
-# import ../routines/dec.bend as RD
-# import ../routines/copy.bend as RC
-# import ../routines/walk.bend as RW
+import ../routines/dec.bend as RD
+import ../routines/copy.bend as RC
+import ../routines/walk.bend as RW
 import ../routines/out.bend as RO
-# import ../routines/input.bend as RI
+import ../routines/input.bend as RI
 import ../memory/impl.bend as MeP
-
-# TEMP_STUBS_START
-def R.copy.spec(x, st, L, rs, fs, chs, wt, c, t, ce, es, hs, hc, he, hb): ?TODO
-def R.dec.spec(x, st, L, rs, fs, chs, r, c, d, t, hs, hr, hw): ?TODO
-def R.release_arg.spec(x, st, L, rs, fs, chs, a, c, ag, as, hs, hr, hw): ?TODO
-# TEMP_STUBS_END
 
 # Section 1: Basic Bool, Nat, U32, Maybe helpers
 # ----------------------------------------------

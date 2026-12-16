@@ -46,11 +46,7 @@ import ../../Cir/simulation_first_cell_division.bend as DIV
 import ../header/spec.bend as Hs
 import ../header/impl.bend as HsP
 import ../heap/view.bend as HpV
-# TEMP: disabled while routines/input.bend is mid-edit
-# import ../routines/input.bend as RI
-
-def R.input.spec(p, ds, i, m, k, len, pg, lim, first, rd, small, s):
-  ?TODO
+import ../routines/input.bend as RI
 
 # Kit
 # ---
