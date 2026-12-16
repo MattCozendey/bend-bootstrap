@@ -152,7 +152,8 @@ def ImgOK.tbl(+m: Cr.Cir.Cells, +t: U32) -> Bool:
 def ImgOK.ref.of(r: Maybe<Bk.Def>, +x: Hp.Cx, +m: Cr.Cir.Cells, +c: U32) -> Bool:
   match r:
     case Some{Bk.Def{_, _, +v, _}}:
-      Hp.V.img(x, m, c) && Hp.V.is(Hp.V.tm(U32.to_nat(Hp.Cx.im(x)), x, m, c, 0n), v)
+      Hp.V.img(x, m, c) && Hp.V.is(Hp.V.tm(U32.to_nat(Hp.Cx.im(x)), x, m, c, 0n), v) &&
+        Hp.ImgOK.within(Hp.V.cells(U32.to_nat(Hp.Cx.im(x)), m, c), x)
     case None{}:
       U32.is_zero(c)
 

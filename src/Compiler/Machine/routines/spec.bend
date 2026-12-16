@@ -311,7 +311,8 @@ def Walk.res(+x: Hp.Cx, +st2: Cr.Cir.State, +e2: List<&2, A.Ag>, +ys2: List<&2, 
   match w:
     case A.AW.leaf{u, e, ys}:
       I.Mb.is(Lg.Reg(st2, Mc.R.wres()), 1) && Ags.is_eq(e2, e) && Ags.is_eq(ys2, ys) &&
-        Hp.V.img(x, Lg.St.cells(st2), Lg.St.reg(st2, Mc.R.wt())) && Hp.V.is(Hp.V.at(x, st2, Lg.St.reg(st2, Mc.R.wt()), 0n), u)
+        Hp.V.img(x, Lg.St.cells(st2), Lg.St.reg(st2, Mc.R.wt())) && Hp.V.is(Hp.V.at(x, st2, Lg.St.reg(st2, Mc.R.wt()), 0n), u) &&
+        Hp.ImgOK.within(Hp.V.cells(U32.to_nat(Lg.St.next(st2)), Lg.St.cells(st2), Lg.St.reg(st2, Mc.R.wt())), x)
     case A.AW.waits{}:
       I.Mb.is(Lg.Reg(st2, Mc.R.wres()), 2) && U32.is_zero(Lg.St.reg(st2, Mc.R.wargs()))
     case A.AW.none{}:
@@ -453,7 +454,8 @@ law inc.spec:
   for +t: Bk.Term
   for +hs: {Hp.H(x, st, L, rs, fs, chs) == True{} : Bool}
   for +hr: {Lg.Reg(st, r) == Some{c} : Maybe<&2, U32>}
-  for +hn: {Hp.V.Held(x, st, L, c, d, t) && Hp.V.rc(U32.to_nat(Lg.St.next(st)), Lg.St.cells(st), c, d) == True{} : Bool}
+  for +hn: {Hp.V.Held(x, st, L, c, d, t) && Hp.V.rc(U32.to_nat(Lg.St.next(st)), Lg.St.cells(st), c, d) &&
+    Hp.V.all.in(Hp.V.cells(U32.to_nat(Lg.St.next(st)), Lg.St.cells(st), c), x, st, L) == True{} : Bool}
   for +hb: {Nat.is_le(List.length(&2, Hp.Rt, rs), 64n) == True{} : Bool}
   Lg.Tot(Mc.M.inc(r), st, 0n,
     st2 => {Hp.H(x, st2, L, Con{Hp.Rt{c, d, t}, rs}, fs, chs) && Kept(st, st2, L, []) &&
@@ -632,6 +634,7 @@ law copy.spec:
   for +es: List<&2, A.Ag>
   for +hs: {Hp.H(x, st, L, rs, fs, Con{Hp.Ch{ce, es}, chs}) == True{} : Bool}
   for +hc: {I.Mb.is(Lg.Reg(st, Copy.src(wt)), c) && Hp.V.Held(x, st, L, c, Copy.depth(wt), t) &&
+    Hp.V.all.in(Hp.V.cells(U32.to_nat(Lg.St.next(st)), Lg.St.cells(st), c), x, st, L) &&
     (Nat.is_le(List.length(&2, A.Ag, es), Copy.depth(wt)) || Hp.Fl(Lg.St.cells(st), c, Mc.F.static())) == True{} : Bool}
   for +he: {I.Mb.is(Lg.Reg(st, Mc.R.cenv()), ce) && I.Mb.is(Lg.Reg(st, Mc.R.clen()), U32.from_nat(List.length(&2, A.Ag, es))) ==
     True{} : Bool}
@@ -662,7 +665,7 @@ law walk.spec:
   for +xs: List<&2, A.Ag>
   for +hs: {Hp.H(x, st, L, rs, fs, Con{Hp.Ch{ca, xs}, chs}) == True{} : Bool}
   for +hw: {I.Mb.is(Lg.Reg(st, Mc.R.wt()), tc) && I.Mb.is(Lg.Reg(st, Mc.R.wargs()), ca) && Hp.V.img(x, Lg.St.cells(st), tc) &&
-    Hp.V.is(Hp.V.at(x, st, tc, 0n), tt) == True{} : Bool}
+    Hp.V.is(Hp.V.at(x, st, tc, 0n), tt) && Hp.ImgOK.within(Hp.V.cells(U32.to_nat(Lg.St.next(st)), Lg.St.cells(st), tc), x) == True{} : Bool}
   for +hb: {Nat.is_le(List.length(&2, Hp.Rt, rs), 64n) == True{} : Bool}
   Lg.Tot(Mc.M.walk(), st, Walk.budget(x, L, tt),
     st2 => &L2:List<&2, U32> -> &e2:List<&2, A.Ag> -> &ys2:List<&2, A.Ag> ->

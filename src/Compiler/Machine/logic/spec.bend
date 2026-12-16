@@ -371,20 +371,32 @@ law tot.if:
   for t: Tot(Bool.pick(Cr.Cir.Stmt, U32.is_zero(v), n, y), st, b, Q, H)
   Tot(Cr.Cir.Stmt.if{c, y, n}, st, b, Q, H)
 
-# LAW: the while rule: an invariant I, indexed by a measure that each round
-# lowers (Loop: the condition has a value; at 0, Q; else the body's WP to I
-# at a smaller measure)
-law tot.while:
+# LAW: one step of a while: when the condition is 0, Q gives Tot; else body
+# running to Tot(while) gives Tot(while). Callers induct on their own measure.
+law tot.while.done:
   for +c: Cr.Cir.Expr
   for +body: Cr.Cir.Stmt
+  for +st: Cr.Cir.State
   for +b: Nat
-  for -I: Nat -> Cr.Cir.State -> Type
   for -Q: Cr.Cir.State -> Type
   for -H: U32 -> Cr.Cir.State -> Type
-  for r: @n: Nat -> @st: Cr.Cir.State -> I(n, st) -> Loop(c, body, st, b, n, I, Q, H)
-  for +n: Nat
+  for +v: U32
+  for +he: {Cr.Cir.eval(c, st) == Some{v} : Maybe<&2, U32>}
+  for +hz: {U32.is_zero(v) == True{} : Bool}
+  for q: Q(st)
+  Tot(Cr.Cir.Stmt.while{c, body}, st, b, Q, H)
+
+law tot.while.step:
+  for +c: Cr.Cir.Expr
+  for +body: Cr.Cir.Stmt
   for +st: Cr.Cir.State
-  for i: I(n, st)
+  for +b: Nat
+  for -Q: Cr.Cir.State -> Type
+  for -H: U32 -> Cr.Cir.State -> Type
+  for +v: U32
+  for +he: {Cr.Cir.eval(c, st) == Some{v} : Maybe<&2, U32>}
+  for +hz: {U32.is_zero(v) == False{} : Bool}
+  for t: Tot(body, st, b, x => Tot(Cr.Cir.Stmt.while{c, body}, x, b, Q, H), H)
   Tot(Cr.Cir.Stmt.while{c, body}, st, b, Q, H)
 
 # LAW: a weaker conclusion: a larger budget, weaker posts
