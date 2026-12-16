@@ -2,7 +2,6 @@ import Base
 import ../../Shared/shared.bend as Sd
 import ../../Book/impl.bend as Bk
 import ../../Eval/impl.bend as El
-import ../../Wasm/impl.bend as Wa
 import ../../Program/impl.bend as Pg
 import ../Cir/impl.bend as Cr
 
@@ -44,40 +43,40 @@ def M.f(k: Nat, c: Cr.Cir.Expr) -> Cr.Cir.Expr:
   Cr.Cir.Expr.field{k, c}
 
 def M.add(a: Cr.Cir.Expr, b: Cr.Cir.Expr) -> Cr.Cir.Expr:
-  Cr.Cir.Expr.op{Wa.Wasm.Op.add{}, a, b}
+  Cr.Cir.Expr.op{Cr.Cir.Op.add{}, a, b}
 
 def M.sub(a: Cr.Cir.Expr, b: Cr.Cir.Expr) -> Cr.Cir.Expr:
-  Cr.Cir.Expr.op{Wa.Wasm.Op.sub{}, a, b}
+  Cr.Cir.Expr.op{Cr.Cir.Op.sub{}, a, b}
 
 def M.and(a: Cr.Cir.Expr, b: Cr.Cir.Expr) -> Cr.Cir.Expr:
-  Cr.Cir.Expr.op{Wa.Wasm.Op.and{}, a, b}
+  Cr.Cir.Expr.op{Cr.Cir.Op.and{}, a, b}
 
 def M.or(a: Cr.Cir.Expr, b: Cr.Cir.Expr) -> Cr.Cir.Expr:
-  Cr.Cir.Expr.op{Wa.Wasm.Op.or{}, a, b}
+  Cr.Cir.Expr.op{Cr.Cir.Op.or{}, a, b}
 
 def M.shl(a: Cr.Cir.Expr, b: Cr.Cir.Expr) -> Cr.Cir.Expr:
-  Cr.Cir.Expr.op{Wa.Wasm.Op.shl{}, a, b}
+  Cr.Cir.Expr.op{Cr.Cir.Op.shl{}, a, b}
 
 def M.shr(a: Cr.Cir.Expr, b: Cr.Cir.Expr) -> Cr.Cir.Expr:
-  Cr.Cir.Expr.op{Wa.Wasm.Op.shr_u{}, a, b}
+  Cr.Cir.Expr.op{Cr.Cir.Op.shr_u{}, a, b}
 
 def M.eq(a: Cr.Cir.Expr, b: Cr.Cir.Expr) -> Cr.Cir.Expr:
-  Cr.Cir.Expr.op{Wa.Wasm.Op.eq{}, a, b}
+  Cr.Cir.Expr.op{Cr.Cir.Op.eq{}, a, b}
 
 def M.ne(a: Cr.Cir.Expr, b: Cr.Cir.Expr) -> Cr.Cir.Expr:
-  Cr.Cir.Expr.op{Wa.Wasm.Op.ne{}, a, b}
+  Cr.Cir.Expr.op{Cr.Cir.Op.ne{}, a, b}
 
 def M.lt(a: Cr.Cir.Expr, b: Cr.Cir.Expr) -> Cr.Cir.Expr:
-  Cr.Cir.Expr.op{Wa.Wasm.Op.lt_u{}, a, b}
+  Cr.Cir.Expr.op{Cr.Cir.Op.lt_u{}, a, b}
 
 def M.le(a: Cr.Cir.Expr, b: Cr.Cir.Expr) -> Cr.Cir.Expr:
-  Cr.Cir.Expr.op{Wa.Wasm.Op.le_u{}, a, b}
+  Cr.Cir.Expr.op{Cr.Cir.Op.le_u{}, a, b}
 
 def M.gt(a: Cr.Cir.Expr, b: Cr.Cir.Expr) -> Cr.Cir.Expr:
-  Cr.Cir.Expr.op{Wa.Wasm.Op.gt_u{}, a, b}
+  Cr.Cir.Expr.op{Cr.Cir.Op.gt_u{}, a, b}
 
 def M.ge(a: Cr.Cir.Expr, b: Cr.Cir.Expr) -> Cr.Cir.Expr:
-  Cr.Cir.Expr.op{Wa.Wasm.Op.ge_u{}, a, b}
+  Cr.Cir.Expr.op{Cr.Cir.Op.ge_u{}, a, b}
 
 def M.not(a: Cr.Cir.Expr) -> Cr.Cir.Expr:
   Cr.Cir.Expr.eqz{a}

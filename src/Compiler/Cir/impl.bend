@@ -391,12 +391,27 @@ def Cir.Cells.set(m: Cir.Cells, i: U32, c: Cir.Cell) -> Cir.Cells:
     case U32{w}:
       Cir.Cells.set.at(32n, w, m, c)
 
+# binary 32-bit operations of Cir (target-independent)
+type Cir.Op is Data:
+  Cir.Op.add{}
+  Cir.Op.sub{}
+  Cir.Op.and{}
+  Cir.Op.or{}
+  Cir.Op.shl{}
+  Cir.Op.shr_u{}
+  Cir.Op.eq{}
+  Cir.Op.ne{}
+  Cir.Op.lt_u{}
+  Cir.Op.gt_u{}
+  Cir.Op.le_u{}
+  Cir.Op.ge_u{}
+
 # the registers r of a Cir program are Nat; its cells' fields are numbered 0
-# to 4
+# to 3
 type Cir.Expr is Data:
   Cir.Expr.const{n: U32}
   Cir.Expr.get{r: Nat}
-  Cir.Expr.op{op: Wa.Wasm.Op, a: Cir.Expr, b: Cir.Expr}
+  Cir.Expr.op{op: Cir.Op, a: Cir.Expr, b: Cir.Expr}
   Cir.Expr.eqz{a: Cir.Expr}
   Cir.Expr.field{k: Nat, c: Cir.Expr}
   Cir.Expr.byte{i: Cir.Expr}
@@ -452,10 +467,37 @@ type Cir.Out is Data:
 def Cir.is_cell(+i: U32, +image: U32, +first: U32, +next: U32) -> Bool:
   (Bool.not(U32.is_zero(i)) && U32.is_le(i, image)) || (U32.is_le(first, i) && U32.is_lt(i, next))
 
-def Cir.eval.op(o: Wa.Wasm.Op, a: Maybe<&2, U32>, b: Maybe<&2, U32>) -> Maybe<&2, U32>:
+def Cir.op.eval(o: Cir.Op, +a: U32, +b: U32) -> U32:
+  match o:
+    case Cir.Op.add{}:
+      U32.add(a, b)
+    case Cir.Op.sub{}:
+      U32.sub(a, b)
+    case Cir.Op.and{}:
+      U32.and(a, b)
+    case Cir.Op.or{}:
+      U32.or(a, b)
+    case Cir.Op.shl{}:
+      U32.shln(a, U32.to_nat(U32.and(b, 31)))
+    case Cir.Op.shr_u{}:
+      U32.shrn(a, U32.to_nat(U32.and(b, 31)))
+    case Cir.Op.eq{}:
+      Bool.to_u32(U32.is_eq(a, b))
+    case Cir.Op.ne{}:
+      Bool.to_u32(U32.is_ne(a, b))
+    case Cir.Op.lt_u{}:
+      Bool.to_u32(U32.is_lt(a, b))
+    case Cir.Op.gt_u{}:
+      Bool.to_u32(U32.is_gt(a, b))
+    case Cir.Op.le_u{}:
+      Bool.to_u32(U32.is_le(a, b))
+    case Cir.Op.ge_u{}:
+      Bool.to_u32(U32.is_ge(a, b))
+
+def Cir.eval.op(o: Cir.Op, a: Maybe<&2, U32>, b: Maybe<&2, U32>) -> Maybe<&2, U32>:
   match a b:
     case Some{x} Some{y}:
-      Some{Wa.Wasm.op(o, x, y)}
+      Some{Cir.op.eval(o, x, y)}
     case _ _:
       None{}
 
@@ -772,6 +814,33 @@ def Cir.code.at(acc: List<&2, Wa.Wasm.Instr>) -> List<&2, Wa.Wasm.Instr>:
 def Cir.l.of(+base: U32, r: Nat) -> U32:
   U32.add(base, U32.from_nat(r))
 
+def Cir.op.wasm(o: Cir.Op) -> Wa.Wasm.Op:
+  match o:
+    case Cir.Op.add{}:
+      Wa.Wasm.Op.add{}
+    case Cir.Op.sub{}:
+      Wa.Wasm.Op.sub{}
+    case Cir.Op.and{}:
+      Wa.Wasm.Op.and{}
+    case Cir.Op.or{}:
+      Wa.Wasm.Op.or{}
+    case Cir.Op.shl{}:
+      Wa.Wasm.Op.shl{}
+    case Cir.Op.shr_u{}:
+      Wa.Wasm.Op.shr_u{}
+    case Cir.Op.eq{}:
+      Wa.Wasm.Op.eq{}
+    case Cir.Op.ne{}:
+      Wa.Wasm.Op.ne{}
+    case Cir.Op.lt_u{}:
+      Wa.Wasm.Op.lt_u{}
+    case Cir.Op.gt_u{}:
+      Wa.Wasm.Op.gt_u{}
+    case Cir.Op.le_u{}:
+      Wa.Wasm.Op.le_u{}
+    case Cir.Op.ge_u{}:
+      Wa.Wasm.Op.ge_u{}
+
 # an expression, whose value it leaves on the stack; then acc
 def Cir.code.expr(+base: U32, e: Cir.Expr, acc: List<&2, Wa.Wasm.Instr>) -> List<&2, Wa.Wasm.Instr>:
   match e:
@@ -780,7 +849,7 @@ def Cir.code.expr(+base: U32, e: Cir.Expr, acc: List<&2, Wa.Wasm.Instr>) -> List
     case Cir.Expr.get{r}:
       Con{Cir.i.get(Cir.l.of(base, r)), acc}
     case Cir.Expr.op{o, a, b}:
-      Cir.code.expr(base, a, Cir.code.expr(base, b, Con{Cir.i.op(o), acc}))
+      Cir.code.expr(base, a, Cir.code.expr(base, b, Con{Cir.i.op(Cir.op.wasm(o)), acc}))
     case Cir.Expr.eqz{a}:
       Cir.code.expr(base, a, Con{Wa.Wasm.Instr.eqz{}, acc})
     case Cir.Expr.field{k, c}:
