@@ -141,6 +141,12 @@ def FN.unpack_pair() -> U32:
 def FN.walk() -> U32:
   4
 
+def FN.free_cascade() -> U32:
+  5
+
+def FN.copy_slow() -> U32:
+  6
+
 # the registers
 
 def R.focus() -> Nat:
@@ -665,7 +671,7 @@ def M.h.nat() -> U32:
 def M.h.con_data() -> U32:
   854
 
-# Helper WASM function 0: dec(c) -> ()
+# Helper WASM function 5: free_cascade(c) -> () — frees c (whose rc just hit 0) and cascades
 # locals: 0=c, 1=dr, 2=aq, 3=am, 4=fl, 5=dk
 def Fn.dec.part(k: Nat, bit: U32) -> Cr.Cir.Stmt:
   M.when(M.ne(M.and(M.g(3n), M.c(bit)), M.c(0)), M.do([
@@ -677,21 +683,29 @@ def Fn.dec.part(k: Nat, bit: U32) -> Cr.Cir.Stmt:
         M.st(1n, M.g(5n), M.g(4n)),
         M.set(4n, M.g(5n))]))]))]))
 
-def Fn.dec() -> Cr.Cir.Func:
+def Fn.free_cascade() -> Cr.Cir.Func:
   Cr.Cir.Func{1n, 6n,
+    M.do([
+      M.set(4n, M.g(0n)),
+      M.while(M.ne(M.g(4n), M.c(0)), M.do([
+        M.set(2n, M.g(4n)),
+        M.set(4n, M.f(1n, M.g(2n))),
+        M.set(3n, M.entry(1n, M.g(2n))),
+        Fn.dec.part(2n, 1),
+        Fn.dec.part(3n, 2),
+        M.release(2n)]))]),
+    [], []}
+
+# Helper WASM function 0: dec(c) -> () — loop-free fast path (JIT-inlineable!)
+# locals: 0=c, 1=dr
+def Fn.dec() -> Cr.Cir.Func:
+  Cr.Cir.Func{1n, 2n,
     M.when(M.ne(M.g(0n), M.c(0)),
       M.when(M.not(M.flag(M.g(0n), F.static())), M.do([
         M.set(1n, M.sub(M.f(1n, M.g(0n)), M.c(1))),
         M.st(1n, M.g(0n), M.g(1n)),
-        M.when(M.eq(M.g(1n), M.c(0)), M.do([
-          M.set(4n, M.g(0n)),
-          M.while(M.ne(M.g(4n), M.c(0)), M.do([
-            M.set(2n, M.g(4n)),
-            M.set(4n, M.f(1n, M.g(2n))),
-            M.set(3n, M.entry(1n, M.g(2n))),
-            Fn.dec.part(2n, 1),
-            Fn.dec.part(3n, 2),
-            M.release(2n)]))]))]))),
+        M.when(M.eq(M.g(1n), M.c(0)),
+          M.fn_call(FN.free_cascade(), [M.g(0n)], [], False{}))]))),
     [], []}
 
 # Helper WASM function 1: release_all(l) -> ()
@@ -755,11 +769,10 @@ def Fn.copy.part() -> Cr.Cir.Stmt:
         M.set(4n, M.g(13n)),
         M.set(6n, M.g(9n))])))
 
-def Fn.copy() -> Cr.Cir.Func:
+# Helper WASM function 6: copy_slow(src, cenv, clen) -> cell (0 on OOM)
+# locals: 0=src, 1=cenv, 2=clen, 3=res, 4=cs, 5=csrc, 6=cd, 7=ck, 8=cnew, 9=cj, 10=croot, 11=cm, 12=t1, 13=t2
+def Fn.copy_slow() -> Cr.Cir.Func:
   Cr.Cir.Func{3n, 14n,
-    M.if(M.eq(M.fv(M.g(0n)), M.c(0)), M.do([
-      M.inc(0n),
-      M.set(3n, M.g(0n))]),
     M.if(M.eq(M.tag(M.g(0n)), M.c(T.var())), M.do([
       M.set(12n, M.f(2n, M.g(0n))),
       M.if(M.lt(M.g(12n), M.g(2n)), M.do([
@@ -786,7 +799,20 @@ def Fn.copy() -> Cr.Cir.Func:
           M.set(9n, M.add(M.g(6n), M.bump(M.g(8n), M.g(7n)))),
           Fn.copy.part()]))])),
       M.set(3n, M.f(2n, M.g(10n))),
-      M.release(10n)]))),
+      M.release(10n)])),
+    [M.g(3n)], [0]}
+
+# Helper WASM function 2: copy(src, cenv, clen) -> cell (0 on OOM) — loop-free fast path
+# locals: 0=src, 1=cenv, 2=clen, 3=res
+def Fn.copy() -> Cr.Cir.Func:
+  Cr.Cir.Func{3n, 4n,
+    M.if(M.eq(M.fv(M.g(0n)), M.c(0)), M.do([
+      M.inc(0n),
+      M.set(3n, M.g(0n))]),
+    M.if(M.and(M.eq(M.tag(M.g(0n)), M.c(T.var())), M.and(M.eq(M.f(2n, M.g(0n)), M.c(0)), M.ne(M.g(2n), M.c(0)))), M.do([
+      M.set(3n, M.f(2n, M.g(1n))),
+      M.inc(3n)]),
+      M.fn_call(FN.copy_slow(), [M.g(0n), M.g(1n), M.g(2n)], [3n], True{}))),
     [M.g(3n)], [0]}
 
 # Helper WASM function 3: unpack_pair(src) -> (ok, wb, ra, rb)
@@ -888,7 +914,8 @@ def Fn.walk.lam() -> Cr.Cir.Stmt:
       M.set(0n, M.f(2n, M.g(0n)))]),
       M.set(4n, M.c(3)))]))
 
-# fused T.con match: Prj -> Mat* -> Mat .Con -> Prj -> Lam q1 -> Prj -> Lam q2 -> Mat ()
+# fused T.con match: handles simple Con{h, t}, nested Con{h, Con{...}} (Book.read.go),
+# and head-matched Con{Pat, t} (Book.read.byte, Cir.bytes.go) without allocating Tup(h, (t, ()))
 def Fn.walk.prj.con() -> Cr.Cir.Stmt:
   M.do([
     M.set(11n, M.f(2n, M.g(0n))),
@@ -898,29 +925,57 @@ def Fn.walk.prj.con() -> Cr.Cir.Stmt:
       M.set(12n, M.f(2n, M.f(3n, M.g(11n)))),
       M.when(M.eq(M.tag(M.g(12n)), M.c(T.prj())), M.do([
         M.set(13n, M.f(2n, M.g(12n))),
-        M.when(M.and(M.eq(M.tag(M.g(13n)), M.c(T.lam())), M.ne(M.q(M.g(13n)), M.c(0))), M.do([
+        M.set(11n, M.f(2n, M.g(6n))),
+        M.set(12n, M.f(3n, M.g(6n))),
+        M.when(M.and(M.eq(M.tag(M.g(13n)), M.c(T.lam())),
+          M.and(M.ne(M.q(M.g(13n)), M.c(0)),
+            M.or(M.ne(M.q(M.g(13n)), M.c(2)), M.flag(M.g(11n), F.data())))), M.do([
           M.set(14n, M.f(2n, M.g(13n))),
           M.when(M.eq(M.tag(M.g(14n)), M.c(T.prj())), M.do([
             M.set(14n, M.f(2n, M.g(14n))),
-            M.when(M.and(M.eq(M.tag(M.g(14n)), M.c(T.lam())), M.ne(M.q(M.g(14n)), M.c(0))), M.do([
-              M.set(15n, M.f(2n, M.g(14n))),
-              M.when(M.and(M.eq(M.tag(M.g(15n)), M.c(T.mat())), M.eq(M.f(2n, M.g(15n)), M.c(N.unit()))), M.do([
-                M.set(11n, M.f(2n, M.g(6n))),
-                M.set(12n, M.f(3n, M.g(6n))),
-                M.when(M.and(
-                  M.or(M.ne(M.q(M.g(13n)), M.c(2)), M.flag(M.g(11n), F.data())),
-                  M.or(M.ne(M.q(M.g(14n)), M.c(2)), M.flag(M.g(12n), F.data()))), M.do([
-                  M.inc(11n),
-                  M.inc(12n),
-                  M.set(1n, M.f(1n, M.g(5n))),
-                  M.st(1n, M.g(5n), M.g(2n)),
-                  M.st(2n, M.g(5n), M.g(11n)),
-                  Cr.Cir.Stmt.make{10n, M.f(0n, M.g(5n)), M.g(5n), M.g(12n), M.c(0)},
-                  M.set(2n, M.g(10n)),
-                  M.set(3n, M.add(M.g(3n), M.c(2))),
-                  M.set(0n, M.f(2n, M.f(3n, M.g(15n)))),
-                  M.dec(6n),
-                  M.set(16n, M.c(1))]))]))]))]))]))]))]))])
+            M.if(M.and(M.eq(M.tag(M.g(14n)), M.c(T.lam())),
+              M.and(M.ne(M.q(M.g(14n)), M.c(0)),
+                M.and(M.or(M.ne(M.q(M.g(14n)), M.c(2)), M.flag(M.g(12n), F.data())),
+                  M.and(M.eq(M.tag(M.f(2n, M.g(14n))), M.c(T.mat())), M.eq(M.f(2n, M.f(2n, M.g(14n))), M.c(N.unit())))))), M.do([
+              # Case 1: Con{h, t} -> bind both h and t directly
+              M.inc(11n),
+              M.inc(12n),
+              M.set(1n, M.f(1n, M.g(5n))),
+              M.st(1n, M.g(5n), M.g(2n)),
+              M.st(2n, M.g(5n), M.g(11n)),
+              Cr.Cir.Stmt.make{10n, M.f(0n, M.g(5n)), M.g(5n), M.g(12n), M.c(0)},
+              M.set(2n, M.g(10n)),
+              M.set(3n, M.add(M.g(3n), M.c(2))),
+              M.set(0n, M.f(2n, M.f(3n, M.f(2n, M.g(14n))))),
+              M.dec(6n),
+              M.set(16n, M.c(1))]),
+            M.do([
+              # Case 2: Con{h, Pat} (e.g. Book.read.go Con{tag, Con{b, rest}}) -> bind h, push t and ()
+              M.inc(11n),
+              M.inc(12n),
+              M.set(15n, M.f(0n, M.g(5n))),
+              Cr.Cir.Stmt.make{10n, M.g(15n), M.f(1n, M.g(5n)), M.c(I.lab(N.unit())), M.c(0)},
+              Cr.Cir.Stmt.make{10n, M.g(15n), M.g(10n), M.g(12n), M.c(0)},
+              M.set(1n, M.g(10n)),
+              M.st(1n, M.g(5n), M.g(2n)),
+              M.st(2n, M.g(5n), M.g(11n)),
+              M.set(2n, M.g(5n)),
+              M.set(3n, M.add(M.g(3n), M.c(1))),
+              M.set(0n, M.g(14n)),
+              M.dec(6n),
+              M.set(16n, M.c(1))]))]))])),
+        M.when(M.eq(M.g(16n), M.c(0)), M.do([
+          # Case 3: Con{Pat, t} (e.g. Book.read.byte, Cir.bytes.go) -> skip .Con & outer Tup(h, (t, ()))
+          M.inc(11n),
+          M.inc(12n),
+          M.make(14n, M.or(M.or(M.header(T.tup(), M.c(1), M.c(F.value())), M.and(M.f(0n, M.g(12n)), M.c(F.data()))),
+            M.shl(M.fv(M.g(12n)), M.c(13))), M.g(12n), M.c(I.lab(N.unit()))),
+          Cr.Cir.Stmt.make{10n, M.f(0n, M.g(5n)), M.g(5n), M.g(11n), M.c(0)},
+          M.st(2n, M.g(5n), M.g(14n)),
+          M.set(1n, M.g(10n)),
+          M.set(0n, M.g(13n)),
+          M.dec(6n),
+          M.set(16n, M.c(1))]))]))]))])
 
 # fused T.nat match: peels any chain of Succs + optional Zero + trailing Mat ()s
 def Fn.walk.prj.nat() -> Cr.Cir.Stmt:
@@ -1113,7 +1168,7 @@ def Fn.walk() -> Cr.Cir.Func:
     [M.g(4n), M.g(0n), M.g(1n), M.g(2n), M.g(3n)], [0, 0, 0, 0, 0]}
 
 def Mach.funcs() -> List<&2, Cr.Cir.Func>:
-  [Fn.dec(), Fn.release_all(), Fn.copy(), Fn.unpack_pair(), Fn.walk()]
+  [Fn.dec(), Fn.release_all(), Fn.copy(), Fn.unpack_pair(), Fn.walk(), Fn.free_cascade(), Fn.copy_slow()]
 
 # register r gets the copy of the term in register src, via WASM helper FN.copy
 def M.copy(+r: Nat, +src: Nat) -> Cr.Cir.Stmt:
@@ -2263,116 +2318,105 @@ def Img.id(ks: List<&2, List<&2, Word(8n)>>, +k: List<&2, Word(8n)>, +i: U32) ->
     case Con{+n, rest}:
       Img.ref.if(Sd.Name.is_eq(n, k), i, u => Img.id(rest, k, U32.inc(i)))
 
-# Names, by their bits
-# --------------------
-#
-# A trie of names: a node's value is the name that ends there, its two
-# children the names that go on with a 0 or a 1 bit, a byte's lowest bit
-# first. It finds a name in time of its length, where a list would compare
-# it with each name before it.
+# Names, by hash trie (4-way, depth 5 = 1024 buckets)
+# ---------------------------------------------------
+
+type Img.Entry is Data:
+  Img.Entry{k: List<&2, Word(8n)>, v: U32}
 
 type Img.Trie is Data:
   Img.Trie.none{}
-  Img.Trie.node{v: Maybe<&2, U32>, zero: Img.Trie, one: Img.Trie}
+  Img.Trie.leaf{es: List<&2, Img.Entry>}
+  Img.Trie.node{c0: Img.Trie, c1: Img.Trie, c2: Img.Trie, c3: Img.Trie}
 
-def Img.trie.v(t: Img.Trie) -> Maybe<&2, U32>:
-  match t:
-    case Img.Trie.none{}:
-      None{}
-    case Img.Trie.node{v, _, _}:
-      v
-
-# the child of t for the bit b
-def Img.trie.bit(b: Bool, t: Img.Trie) -> Img.Trie:
-  match t:
-    case Img.Trie.none{}:
-      Img.Trie.none{}
-    case Img.Trie.node{_, z, o}:
-      Bool.pick(Img.Trie, b, o, z)
-
-# t with c as its child for the bit b
-def Img.trie.side(b: Bool, t: Img.Trie, c: Img.Trie) -> Img.Trie:
-  match b t:
-    case False{} Img.Trie.none{}:
-      Img.Trie.node{None{}, c, Img.Trie.none{}}
-    case True{} Img.Trie.none{}:
-      Img.Trie.node{None{}, Img.Trie.none{}, c}
-    case False{} Img.Trie.node{v, _, o}:
-      Img.Trie.node{v, c, o}
-    case True{} Img.Trie.node{v, z, _}:
-      Img.Trie.node{v, z, c}
-
-# the part of t under the n bits of w
-def Img.trie.at(n: Nat, w: Word(n), t: Img.Trie) -> Img.Trie:
-  match n:
-    case 0n:
-      t
-    case 1n+p:
-      match w:
-        case WCon{b, r}:
-          Img.trie.at(p, r, Img.trie.bit(b, t))
-
-# t with s as its part under the n bits of w
-def Img.trie.with(n: Nat, w: Word(n), +t: Img.Trie, s: Img.Trie) -> Img.Trie:
-  match n:
-    case 0n:
-      s
-    case 1n+p:
-      match w:
-        case WCon{+b, r}:
-          Img.trie.side(b, t, Img.trie.with(p, r, Img.trie.bit(b, t), s))
-
-# t with the value v at its root
-def Img.trie.set(t: Img.Trie, +v: U32) -> Img.Trie:
-  match t:
-    case Img.Trie.none{}:
-      Img.Trie.node{Some{v}, Img.Trie.none{}, Img.Trie.none{}}
-    case Img.Trie.node{_, z, o}:
-      Img.Trie.node{Some{v}, z, o}
-
-def Img.trie.bit_u(b: U32, t: Img.Trie) -> Img.Trie:
-  Img.trie.bit(U32.is_ne(b, 0), t)
-
-# step 8 bits of byte b through trie t without Nat/Word recursion
-def Img.trie.byte_at(b: Word(8n), t: Img.Trie) -> Img.Trie:
-  +v = Sd.Byte.to_u32(b)
-  +t1 = Img.trie.bit_u(U32.and(v, 1), t)
-  +t2 = Img.trie.bit_u(U32.and(v, 2), t1)
-  +t3 = Img.trie.bit_u(U32.and(v, 4), t2)
-  +t4 = Img.trie.bit_u(U32.and(v, 8), t3)
-  +t5 = Img.trie.bit_u(U32.and(v, 16), t4)
-  +t6 = Img.trie.bit_u(U32.and(v, 32), t5)
-  +t7 = Img.trie.bit_u(U32.and(v, 64), t6)
-  Img.trie.bit_u(U32.and(v, 128), t7)
-
-# the value of the name k (short-circuits immediately on none)
-def Img.trie.get(k: List<&2, Word(8n)>, t: Img.Trie) -> Maybe<&2, U32>:
-  match k t:
-    case _ Img.Trie.none{}:
-      None{}
-    case Nil{} Img.Trie.node{v, _, _}:
-      v
-    case Con{b, rest} Img.Trie.node{v, z, o}:
-      Img.trie.get(rest, Img.trie.byte_at(b, Img.Trie.node{v, z, o}))
-
-# t with the value v for the name k
-def Img.trie.put(k: List<&2, Word(8n)>, +t: Img.Trie, +v: U32) -> Img.Trie:
+def Img.hash(k: List<&2, Word(8n)>, +h: U32) -> U32:
   match k:
     case Nil{}:
-      Img.trie.set(t, v)
-    case Con{+b, rest}:
-      Img.trie.with(8n, b, t, Img.trie.put(rest, Img.trie.byte_at(b, t), v))
+      h
+    case Con{b0, Con{b1, Con{b2, Con{b3, rest}}}}:
+      +w = U32.or(Sd.Byte.to_u32(b0), U32.or(U32.shln(Sd.Byte.to_u32(b1), 8n),
+        U32.or(U32.shln(Sd.Byte.to_u32(b2), 16n), U32.shln(Sd.Byte.to_u32(b3), 24n))))
+      Img.hash(rest, U32.add(U32.add(U32.shln(h, 5n), h), w))
+    case Con{b, rest}:
+      Img.hash(rest, U32.add(U32.add(U32.shln(h, 5n), h), Sd.Byte.to_u32(b)))
 
-def Img.trie.add.if(r: Maybe<&2, U32>, +t: Img.Trie, +k: List<&2, Word(8n)>, +v: U32) -> Img.Trie:
+def Img.bucket.get(es: List<&2, Img.Entry>, +k: List<&2, Word(8n)>) -> Maybe<&2, U32>:
+  match es:
+    case Nil{}:
+      None{}
+    case Con{Img.Entry{ek, +v}, rest}:
+      Img.maybe_if(U32, Sd.Name.is_eq(ek, k), _ => Some{v}, _ => Img.bucket.get(rest, k))
+
+def Img.trie.pick(b0: Bool, b1: Bool, c0: Img.Trie, c1: Img.Trie, c2: Img.Trie, c3: Img.Trie) -> Img.Trie:
+  match b0 b1:
+    case False{} False{}:
+      c0
+    case True{} False{}:
+      c1
+    case False{} True{}:
+      c2
+    case True{} True{}:
+      c3
+
+def Img.trie.set4(b0: Bool, b1: Bool, c0: Img.Trie, c1: Img.Trie, c2: Img.Trie, c3: Img.Trie, c: Img.Trie) -> Img.Trie:
+  match b0 b1:
+    case False{} False{}:
+      Img.Trie.node{c, c1, c2, c3}
+    case True{} False{}:
+      Img.Trie.node{c0, c, c2, c3}
+    case False{} True{}:
+      Img.Trie.node{c0, c1, c, c3}
+    case True{} True{}:
+      Img.Trie.node{c0, c1, c2, c}
+
+def Img.trie.at(depth: Nat, +h: U32, t: Img.Trie) -> List<&2, Img.Entry>:
+  match depth t:
+    case _ Img.Trie.none{}:
+      Nil{}
+    case _ Img.Trie.leaf{es}:
+      es
+    case 0n Img.Trie.node{_, _, _, _}:
+      Nil{}
+    case 1n+p Img.Trie.node{c0, c1, c2, c3}:
+      Img.trie.at(p, U32.shrn(h, 2n),
+        Img.trie.pick(U32.is_ne(U32.and(h, 1), 0), U32.is_ne(U32.and(h, 2), 0), c0, c1, c2, c3))
+
+def Img.trie.put_at(depth: Nat, +h: U32, t: Img.Trie, k: List<&2, Word(8n)>, +v: U32) -> Img.Trie:
+  match depth t:
+    case 0n Img.Trie.none{}:
+      Img.Trie.leaf{[Img.Entry{k, v}]}
+    case 0n Img.Trie.leaf{es}:
+      Img.Trie.leaf{Con{Img.Entry{k, v}, es}}
+    case 0n Img.Trie.node{_, _, _, _}:
+      Img.Trie.leaf{[Img.Entry{k, v}]}
+    case 1n+p Img.Trie.none{}:
+      +b0 = U32.is_ne(U32.and(h, 1), 0)
+      +b1 = U32.is_ne(U32.and(h, 2), 0)
+      Img.trie.set4(b0, b1, Img.Trie.none{}, Img.Trie.none{}, Img.Trie.none{}, Img.Trie.none{},
+        Img.trie.put_at(p, U32.shrn(h, 2n), Img.Trie.none{}, k, v))
+    case 1n+p Img.Trie.leaf{es}:
+      Img.Trie.leaf{Con{Img.Entry{k, v}, es}}
+    case 1n+p Img.Trie.node{+c0, +c1, +c2, +c3}:
+      +b0 = U32.is_ne(U32.and(h, 1), 0)
+      +b1 = U32.is_ne(U32.and(h, 2), 0)
+      Img.trie.set4(b0, b1, c0, c1, c2, c3,
+        Img.trie.put_at(p, U32.shrn(h, 2n), Img.trie.pick(b0, b1, c0, c1, c2, c3), k, v))
+
+# the value of the name k
+def Img.trie.get(+k: List<&2, Word(8n)>, t: Img.Trie) -> Maybe<&2, U32>:
+  Img.bucket.get(Img.trie.at(5n, Img.hash(k, 5381), t), k)
+
+def Img.trie.add.if(r: Maybe<&2, U32>, +t: Img.Trie, +h: U32, +k: List<&2, Word(8n)>, +v: U32) -> Img.Trie:
   match r:
     case None{}:
-      Img.trie.put(k, t, v)
+      Img.trie.put_at(5n, h, t, k, v)
     case Some{_}:
       t
 
 # t with the value v for the name k, unless k has one: the first stays
 def Img.trie.add(+t: Img.Trie, +k: List<&2, Word(8n)>, +v: U32) -> Img.Trie:
-  Img.trie.add.if(Img.trie.get(k, t), t, k, v)
+  +h = Img.hash(k, 5381)
+  Img.trie.add.if(Img.bucket.get(Img.trie.at(5n, h, t), k), t, h, k, v)
 
 def Img.trie.find.of(r: Maybe<&2, U32>) -> U32:
   match r:
@@ -2546,8 +2590,18 @@ def Img.go(+t: Bk.Term, +ids: Img.Trie, +refs: Img.Trie, +prims: Img.Trie, +upto
       Img.node(U32.sub(Img.Out.at(oe), 1), T.rwt(), 0, 1024, U32.max(Img.Out.fv(oe), pfv),
         Img.Out.at(oe), pat, False{}, False{}, Img.Out.cells(oe))
 
-# the names of the labels and λ-matches of t, then acc
-def Img.names(t: Bk.Term, acc: List<&2, List<&2, Word(8n)>>) -> List<&2, List<&2, Word(8n)>>:
+def Img.names.tup(
+  m: Maybe<&2, Cr.Cir.Cell>, acc: List<&2, List<&2, Word(8n)>>,
+  more: List<&2, List<&2, Word(8n)>> -> List<&2, List<&2, Word(8n)>>
+) -> List<&2, List<&2, Word(8n)>>:
+  match m:
+    case Some{_}:
+      acc
+    case None{}:
+      more(acc)
+
+# the names of the labels and λ-matches of t (skipping folded literals), then acc
+def Img.names(+t: Bk.Term, acc: List<&2, List<&2, Word(8n)>>) -> List<&2, List<&2, Word(8n)>>:
   match t:
     case Bk.Term.Var{_}:
       acc
@@ -2570,7 +2624,7 @@ def Img.names(t: Bk.Term, acc: List<&2, List<&2, Word(8n)>>) -> List<&2, List<&2
     case Bk.Term.Sig{_, A, B}:
       Img.names(A, Img.names(B, acc))
     case Bk.Term.Tup{_, a, b}:
-      Img.names(a, Img.names(b, acc))
+      Img.names.tup(Img.fold(t), acc, ac => Img.names(a, Img.names(b, ac)))
     case Bk.Term.Prj{h}:
       Img.names(h, acc)
     case Bk.Term.Enu{_}:
@@ -2770,20 +2824,17 @@ def Img.cells(+ds: List<&2, Bk.Def>) -> List<&2, Cr.Cir.Cell>:
   +prims = Img.prims(es, refs)
   Img.prefix(Img.trie.find(refs, Pg.Program.name.main()), Img.bodies(ds, es, ids, refs, prims))
 
-def Img.small.if(full: Bool, more: Unit -> Bool) -> Bool:
-  match full:
-    case True{}:
+def Img.small.go(xs: List<&2, Word(8n)>, ok: Bool, +n: U32) -> Bool:
+  match xs ok:
+    case _ False{}:
       False{}
-    case False{}:
-      more(Unit{})
-
-# the book's bytes are fewer than 2^26 from the n-th: enough for its numbers
-# (cells, names, variables) to fit in a U32. Each token of 2 bytes adds 3 nodes
-# or more to the book's data form, so a book of more bytes has a size above
-# 2^26, and F above 2^32 bytes: more than a module can have
-def Img.small(xs: List<&2, Word(8n)>, +n: U32) -> Bool:
-  match xs:
-    case Nil{}:
+    case Nil{} True{}:
       True{}
-    case Con{_, rest}:
-      Img.small.if(U32.is_eq(n, 67108863), u => Img.small(rest, U32.inc(n)))
+    case Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, rest}}}}}}}} True{}:
+      Img.small.go(rest, U32.is_lt(n, 67108856), U32.add(n, 8))
+    case Con{_, rest} True{}:
+      Img.small.go(rest, U32.is_lt(n, 67108863), U32.inc(n))
+
+# the book's bytes are fewer than 2^26 from the n-th
+def Img.small(xs: List<&2, Word(8n)>, +n: U32) -> Bool:
+  Img.small.go(xs, True{}, n)

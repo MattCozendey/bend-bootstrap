@@ -74,6 +74,8 @@ def Wasm.encode.len.go(-A: Data, xs: List<&2, A>, +n: U32) -> U32:
   match xs:
     case Nil{}:
       n
+    case Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, rest}}}}}}}}:
+      Wasm.encode.len.go(A, rest, U32.add(n, 8))
     case Con{_, rest}:
       Wasm.encode.len.go(A, rest, U32.inc(n))
 
