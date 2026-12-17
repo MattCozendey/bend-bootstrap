@@ -235,19 +235,32 @@ def tg1b.HKb(+t: Bk.Term) -> Type:
 def tg1b.HKc(+t: Bk.Term) -> Type:
   {SG.tg5.Ef(t, 0n) == True{} : Bool} -> {SG.tg5.Ef(t, 1n) == True{} : Bool}
 
+def tg1b.w2_push_l(+ds: List<&2, Bk.Def>, +t: Bk.Term, +es: List<&2, SS.EnvItem>, +q: Bk.Quan, +v: Bk.Term, +next_p: Nat,
+  +p_args: List<&2, El.Arg>, +sbody: Bk.Term, +sk: List<&2, Word(8n)>,
+  +e2: {SS.ArgsDrop(next_p, p_args) == Con{El.Arg{q, v}, SS.ArgsDrop(1n+next_p, p_args)} : List<&2, El.Arg>},
+  w0: Or(STM.stm.W(ds, t, es, Nil{}, next_p, p_args, sbody), STM.stm.Fwd(ds, t, es, Nil{}, next_p, p_args, sk))) ->
+  Or(STM.stm.W(ds, t, es, Con{STM.STM.Sc{Cg.Cg.Scrut.cell{next_p}, q, v}, Nil{}}, 1n+next_p, p_args, sbody),
+    STM.stm.Fwd(ds, t, es, Con{STM.STM.Sc{Cg.Cg.Scrut.cell{next_p}, q, v}, Nil{}}, 1n+next_p, p_args, sk)):
+  match w0:
+    case Inl{w}:
+      Inl{(%e2 : STM.stm.Rch(ds, El.Eval.walk(sbody, Nil{}, p_args), El.Eval.walk(t, SS.EnvItems.terms(es), _)); w)}
+    case Inr{f}:
+      Inr{(%e2 : Pr.Steps(ds, SS.CallTerm(sk, p_args), El.Term.spine(_, El.Term.subst(t, SS.EnvItems.terms(es), 0n))); f)}
+
 def tg1b.w2_push(+ds: List<&2, Bk.Def>, +t: Bk.Term, +es: List<&2, SS.EnvItem>, +q: Bk.Quan, +v: Bk.Term, +next_p: Nat,
   +p_args: List<&2, El.Arg>, +sbody: Bk.Term, +sk: List<&2, Word(8n)>,
   +e2: {SS.ArgsDrop(next_p, p_args) == Con{El.Arg{q, v}, SS.ArgsDrop(1n+next_p, p_args)} : List<&2, El.Arg>},
+  +hvv: {Bool.not(El.Quan.live(q)) || El.Eval.vals(ds, v, False{}) == True{} : Bool},
   hc: tg1b.HKc(t),
   hw: STM.stm.W2(ds, t, es, Nil{}, next_p, p_args, sbody, sk)) ->
   STM.stm.W2(ds, t, es, Con{STM.STM.Sc{Cg.Cg.Scrut.cell{next_p}, q, v}, Nil{}}, 1n+next_p, p_args, sbody, sk):
   match hw:
-    case Inl{w0}:
-      match w0:
-        case Inl{w}:
-          Inl{Inl{(%e2 : STM.stm.Rch(ds, El.Eval.walk(sbody, Nil{}, p_args), El.Eval.walk(t, SS.EnvItems.terms(es), _)); w)}}
-        case Inr{f}:
-          Inl{Inr{(%e2 : Pr.Steps(ds, SS.CallTerm(sk, p_args), El.Term.spine(_, El.Term.subst(t, SS.EnvItems.terms(es), 0n))); f)}}
+    case Inl{p}:
+      (w0, hl) = p
+      +LV = SS.LiveVarsOk(es, t, 0n)
+      +VV = Bool.not(El.Quan.live(q)) || El.Eval.vals(ds, v, False{})
+      Inl{(tg1b.w2_push_l(ds, t, es, q, v, next_p, p_args, sbody, sk, e2, w0),
+        K.bool.and_i(LV, VV && True{}, K.bool.and_l(LV, True{}, hl), K.bool.and_i(VV, True{}, hvv, {==})))}
     case Inr{p}:
       (a, b) = p
       Inr{(a, hc(b))}
@@ -351,7 +364,7 @@ def tg1b.push.fin(+x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, 
   +k6 : {b6 == True{} : Bool} = K.bool.or_l(SG.tg5.Sg(t, 1n, A1), Nat.is_le(ar, 1n+next_p), hkb(q, v, A1, hsg1))
   +hpre2 = K.bool.and_i(b1 && b2 && b3 && b4 && b5 && b6, b7, K.bool.and_i(b1 && b2 && b3 && b4 && b5, b6,
     K.bool.and_i(b1 && b2 && b3 && b4, b5, K.bool.and_i(b1 && b2 && b3, b4, K.bool.and_i(b1 && b2, b3, K.bool.and_i(b1, b2, hsx, k2), k3), k4), hnm), k6), k7)
-  hw2 = tg1b.w2_push(Hp.Cx.ds(x), t, es, q, v, next_p, p_args, sbody, sk, e2, hkc, hw)
+  hw2 = tg1b.w2_push(Hp.Cx.ds(x), t, es, q, v, next_p, p_args, sbody, sk, e2, hvv, hkc, hw)
   +hhd2 = hka(q, v, A1, hsg1)
   hs(st, L, es, ss2, os, p_args, rs_caller, sp, fs, bd, loop_in, eenv, {==}, eown, hpre2, hhd2, hw2, er, tb, hfr, her)
 
@@ -604,6 +617,19 @@ def tg1b.efq_fwd(+ds: List<&2, Bk.Def>, +sk: List<&2, Word(8n)>, +ar: Nat, +qm: 
   SS.Eval.stuck(ds, SS.CallTerm(sk, p_args)):
   ?TODO
 
+def tg1b.efq_w2_l(+ds: List<&2, Bk.Def>, +sk: List<&2, Word(8n)>, +n: List<&2, Word(8n)>, +T: Bk.Term, +sbody: Bk.Term, +o: Bool,
+  +ar: Nat, +qm: U32, +next_p: Nat, +es: List<&2, SS.EnvItem>, +ss: List<&2, STM.STM.Sc>, +st: Cr.Cir.State, +p_args: List<&2, El.Arg>,
+  +hg: {El.Book.get(ds, sk) == Some{Bk.Def{n, T, sbody, o}} : Maybe<Bk.Def>},
+  +hpo: {SS.ParamsOk(ds, ar, qm, p_args) == True{} : Bool},
+  +hc: {Bool.not(List.is_empty(&2, Cg.Cg.Scrut, STM.stm.scs(ss))) || Nat.is_lt(next_p, ar) == True{} : Bool},
+  w0: Or(STM.stm.W(ds, Bk.Term.Efq{}, es, ss, next_p, p_args, sbody), STM.stm.Fwd(ds, Bk.Term.Efq{}, es, ss, next_p, p_args, sk))) ->
+  SS.Eval.stuck(ds, SS.CallTerm(sk, p_args)):
+  match w0:
+    case Inl{w}:
+      tg1b.efq_stk(ds, sk, n, T, sbody, o, ar, qm, next_p, SS.EnvItems.terms(es), ss, st, p_args, hg, hpo, hc, w)
+    case Inr{f}:
+      tg1b.efq_fwd(ds, sk, ar, qm, next_p, es, ss, p_args, hpo, hc, f)
+
 def tg1b.efq_w2(+ds: List<&2, Bk.Def>, +sk: List<&2, Word(8n)>, +n: List<&2, Word(8n)>, +T: Bk.Term, +sbody: Bk.Term, +o: Bool,
   +ar: Nat, +qm: U32, +next_p: Nat, +es: List<&2, SS.EnvItem>, +ss: List<&2, STM.STM.Sc>, +st: Cr.Cir.State, +p_args: List<&2, El.Arg>,
   +hg: {El.Book.get(ds, sk) == Some{Bk.Def{n, T, sbody, o}} : Maybe<Bk.Def>},
@@ -612,12 +638,9 @@ def tg1b.efq_w2(+ds: List<&2, Bk.Def>, +sk: List<&2, Word(8n)>, +n: List<&2, Wor
   hw: STM.stm.W2(ds, Bk.Term.Efq{}, es, ss, next_p, p_args, sbody, sk)) ->
   SS.Eval.stuck(ds, SS.CallTerm(sk, p_args)):
   match hw:
-    case Inl{w0}:
-      match w0:
-        case Inl{w}:
-          tg1b.efq_stk(ds, sk, n, T, sbody, o, ar, qm, next_p, SS.EnvItems.terms(es), ss, st, p_args, hg, hpo, hc, w)
-        case Inr{f}:
-          tg1b.efq_fwd(ds, sk, ar, qm, next_p, es, ss, p_args, hpo, hc, f)
+    case Inl{p}:
+      (w0, _) = p
+      tg1b.efq_w2_l(ds, sk, n, T, sbody, o, ar, qm, next_p, es, ss, st, p_args, hg, hpo, hc, w0)
     case Inr{r}:
       (a, _) = r
       a
@@ -899,20 +922,42 @@ def tg1b.fwd_prj(+ds: List<&2, Bk.Def>, +body: Bk.Term, +es: List<&2, SS.EnvItem
   STM.stm.Fwd(ds, body, es, Con{STM.STM.Sc{S1, q, v1}, Con{STM.STM.Sc{S2, q, v2}, rest}}, next_p, p_args, sk):
   ?TODO
 
+def tg1b.w2_prj_l(+ds: List<&2, Bk.Def>, +body: Bk.Term, +es: List<&2, SS.EnvItem>, +S0: Cg.Cg.Scrut, +S1: Cg.Cg.Scrut, +S2: Cg.Cg.Scrut,
+  +q: Bk.Quan, +v1: Bk.Term, +v2: Bk.Term, +rest: List<&2, STM.STM.Sc>, +next_p: Nat, +p_args: List<&2, El.Arg>, +sbody: Bk.Term,
+  +sk: List<&2, Word(8n)>, +hq: {El.Quan.live(q) == True{} : Bool},
+  w0: Or(STM.stm.W(ds, Bk.Term.Prj{body}, es, Con{STM.STM.Sc{S0, q, Bk.Term.Tup{Bk.Quan.Q1{}, v1, v2}}, rest}, next_p, p_args, sbody),
+    STM.stm.Fwd(ds, Bk.Term.Prj{body}, es, Con{STM.STM.Sc{S0, q, Bk.Term.Tup{Bk.Quan.Q1{}, v1, v2}}, rest}, next_p, p_args, sk))) ->
+  Or(STM.stm.W(ds, body, es, Con{STM.STM.Sc{S1, q, v1}, Con{STM.STM.Sc{S2, q, v2}, rest}}, next_p, p_args, sbody), STM.stm.Fwd(ds, body, es, Con{STM.STM.Sc{S1, q, v1}, Con{STM.STM.Sc{S2, q, v2}, rest}}, next_p, p_args, sk)):
+  match w0:
+    case Inl{w}:
+      +ys = List.append(&2, El.Arg, STM.stm.args(rest), SS.ArgsDrop(next_p, p_args))
+      Inl{(%hq : STM.stm.Rch(ds, El.Eval.walk(sbody, Nil{}, p_args),
+        El.Eval.walk.if(_, El.Eval.walk(body, SS.EnvItems.terms(es), Con{El.Arg{q, v1}, Con{El.Arg{q, v2}, ys}}))); w)}
+    case Inr{f}:
+      Inr{tg1b.fwd_prj(ds, body, es, S0, S1, S2, q, v1, v2, rest, next_p, p_args, sk, hq, f)}
+
 def tg1b.w2_prj(+ds: List<&2, Bk.Def>, +body: Bk.Term, +es: List<&2, SS.EnvItem>, +S0: Cg.Cg.Scrut, +S1: Cg.Cg.Scrut, +S2: Cg.Cg.Scrut,
   +q: Bk.Quan, +v1: Bk.Term, +v2: Bk.Term, +rest: List<&2, STM.STM.Sc>, +next_p: Nat, +p_args: List<&2, El.Arg>, +sbody: Bk.Term,
   +sk: List<&2, Word(8n)>, +hq: {El.Quan.live(q) == True{} : Bool},
+  +hv1: {STM.stm.ScVal1(ds, S1, q, v1) == True{} : Bool},
+  +hv2: {STM.stm.ScVal1(ds, S2, q, v2) == True{} : Bool},
   hw: STM.stm.W2(ds, Bk.Term.Prj{body}, es, Con{STM.STM.Sc{S0, q, Bk.Term.Tup{Bk.Quan.Q1{}, v1, v2}}, rest}, next_p, p_args, sbody, sk)) ->
   STM.stm.W2(ds, body, es, Con{STM.STM.Sc{S1, q, v1}, Con{STM.STM.Sc{S2, q, v2}, rest}}, next_p, p_args, sbody, sk):
   match hw:
-    case Inl{w0}:
-      match w0:
-        case Inl{w}:
-          +ys = List.append(&2, El.Arg, STM.stm.args(rest), SS.ArgsDrop(next_p, p_args))
-          Inl{Inl{(%hq : STM.stm.Rch(ds, El.Eval.walk(sbody, Nil{}, p_args),
-            El.Eval.walk.if(_, El.Eval.walk(body, SS.EnvItems.terms(es), Con{El.Arg{q, v1}, Con{El.Arg{q, v2}, ys}}))); w)}}
-        case Inr{f}:
-          Inl{Inr{tg1b.fwd_prj(ds, body, es, S0, S1, S2, q, v1, v2, rest, next_p, p_args, sk, hq, f)}}
+    case Inl{p}:
+      (w0, hl0) = p
+      +LP = SS.LiveVarsOk(es, Bk.Term.Prj{body}, 0n)
+      +LB = SS.LiveVarsOk(es, body, 0n)
+      +SVr = STM.stm.ScVals(ds, rest)
+      +SV0 = STM.stm.ScVal1(ds, S0, q, Bk.Term.Tup{Bk.Quan.Q1{}, v1, v2})
+      +SV1 = STM.stm.ScVal1(ds, S1, q, v1)
+      +SV2 = STM.stm.ScVal1(ds, S2, q, v2)
+      +hl : {LP && (SV0 && SVr) == True{} : Bool} = hl0
+      +hr = K.bool.and_r(LP, SV0 && SVr, hl)
+      Inl{(tg1b.w2_prj_l(ds, body, es, S0, S1, S2, q, v1, v2, rest, next_p, p_args, sbody, sk, hq, w0),
+        K.bool.and_i(LB, SV1 && (SV2 && SVr),
+          (%tg1b.lvo_prj(es, body, 0n) : {_ == True{} : Bool}; K.bool.and_l(LP, SV0 && SVr, hl)),
+          K.bool.and_i(SV1, SV2 && SVr, hv1, K.bool.and_i(SV2, SVr, hv2, K.bool.and_r(SV0, SVr, hr)))))}
     case Inr{p}:
       Inr{p}
 
@@ -988,7 +1033,7 @@ def tg1b.prj_core(+x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, 
     tg1b.or_map(El.Quan.live(q) && STM.stm.AllLive(rest), SG.tg5.Ef(body, 2n+List.length(&2, STM.STM.Sc, rest)),
       STM.stm.AllLive(ss2), SG.tg5.Ef(body, List.length(&2, STM.STM.Sc, ss2)), hhd,
       h => K.bool.and_i(El.Quan.live(q), El.Quan.live(q) && STM.stm.AllLive(rest), hq, h), e => e)
-  hw2 = tg1b.w2_prj(Hp.Cx.ds(x), body, es, S0, S1, S2, q, v1, v2, rest, next_p, p_args, sbody, SE.se.ctx.self_k(ctx), hq, hw)
+  hw2 = tg1b.w2_prj(Hp.Cx.ds(x), body, es, S0, S1, S2, q, v1, v2, rest, next_p, p_args, sbody, SE.se.ctx.self_k(ctx), hq, hv1, hv2, hw)
   +escr2 = Equal.cong(List<&2, Cg.Cg.Scrut>, List<&2, Cg.Cg.Scrut>, z => Con{S1, Con{S2, z}}, STM.stm.scs(rest), scruts, erest)
   hs(st, L, es, ss2, os, p_args, rs_caller, sp, fs, bd, loop_in, eenv, escr2, eown, hpre2, hhd2, hw2, er, tb, hfr,
     tg1b.eroom_prj(L, body, bd, her))
