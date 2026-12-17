@@ -7129,6 +7129,13 @@ def si.input.rinv_next(+fuel: Nat, +funcs: List<&2, Cr.Cir.Func>, +st: Cr.Cir.St
     h1, z => hz => si.safe.rm(I.Cx.of(ds, k, first), SI.meta(ds), z, hz))
   VM.vm.out_inv_to_next(o, z => VM.RefMetaOk(I.Cx.of(ds, k, first), SI.meta(ds), Lg.St.cells(z)), h2)
 
+def si.firstbounds.lt(+k: U32, +first: U32,
+  fb: {U32.is_lt(k, first) == True{} : Bool} & {U32.is_le(first, 268435456) == True{} : Bool}) ->
+  {U32.is_lt(k, first) == True{} : Bool}:
+  match fb:
+    case (+hkf, +hf28):
+      hkf
+
 def si.input.safe_start(
   +p: List<&2, Word(8n)>, +ds: List<&2, Bk.Def>, +i: List<&2, Word(8n)>,
   +m: U32, +k: U32, +len: U32, +pg: U32, +lim: U32, +first: U32,
@@ -7147,10 +7154,9 @@ def si.input.safe_start(
     (%SI.start.equiv(ds, SI.meta(ds), i, m, k, len, pg, lim, first) :
       {I.Start(Mc.Img.cells(ds), i, m, k, len, pg, lim, first) == True{} : Bool}; s1)
   +fb = RI.in.start_first_bounds(p, ds, i, m, k, len, pg, lim, first, rd, small, s0)
-  match fb:
-    case (+hkf, +hf28):
-      +hfree : {U32.is_zero(0) == True{} : Bool} = {==}
-      si.safe.of(x, SI.meta(ds), st0, rm, hkf, hfree)
+  +hkf = si.firstbounds.lt(k, first, fb)
+  +hfree : {U32.is_zero(0) == True{} : Bool} = {==}
+  si.safe.of(x, SI.meta(ds), st0, rm, hkf, hfree)
 
 # --- Input post -> CgIn and the two Codegen input obligations ---
 
