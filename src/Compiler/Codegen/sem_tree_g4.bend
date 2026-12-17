@@ -27,6 +27,7 @@ import ./sem_spec.bend as SS
 import ./sem_tree.bend as ST
 import ./sem_expr.bend as SE
 import ./sem_expr_main.bend as SX
+import ./sem_expr_top.bend as SXT
 import ./sem_expr_mr.bend as MR
 import ./sem_tree_eval.bend as STE
 import ./sem_tree_exit.bend as STX
@@ -469,7 +470,7 @@ def tg4.tail.run(
   eok : SX.sx.MOk(x, meta, extra, nregs, m0, ctx, env, owned, 1n+nr, True{}, t, nr, Some{Cg.Cg.Out{s, mr, dp, cf, ue, ul, hnt}}) =
     (%Equal.sym(Maybe<&2, Cg.Cg.Out>, Some{Cg.Cg.Out{s, mr, dp, cf, ue, ul, hnt}}, Cg.Cg.eres.out(Cg.Cg.expr(128n, ctx, env, owned, 1n+nr, Cg.Cg.ETask.expr{True{}, t, nr})), heq) :
       SX.sx.MOk(x, meta, extra, nregs, m0, ctx, env, owned, 1n+nr, True{}, t, nr, _);
-      SX.sx.main(128n, x, meta, extra, nregs, m0, ctx, env, owned, 1n+nr, Cg.Cg.ETask.expr{True{}, t, nr},
+      SXT.sxt.main(128n, x, meta, extra, nregs, m0, ctx, env, owned, 1n+nr, Cg.Cg.ETask.expr{True{}, t, nr},
         tg4.res(128n, x, meta, extra, ctx, kb, st, nregs, L, SX.sx.Roots(st, os, p_args, rs_caller), sp, fs, hcgh)))
   SE.se.termbound.with_dup(ds, SS.CallTerm(sk, p_args), bd, tb, SS.Exec(x, bd, R.Funcs(extra), s, st,
     st2 => ST.TreePost(x, meta, nregs, SE.se.ctx.self_k(ctx), Cg.Cg.ctx.arity(ctx), SE.se.ctx.qmask(ctx), ul, loop_in, st, p_args, rs_caller, sp, fs, bd, st2)), tbA => tbR =>
