@@ -5297,11 +5297,17 @@ def vm.strip_state_hw(st: Cr.Cir.State, st2: Cr.Cir.State, +fi: U32, +n: Nat) ->
     case Cr.Cir.State{_, _, _, _, _, _, _, _, _, _, _} Cr.Cir.State{_, _, _, _, _, _, _, _, _, _, _}:
       {==}
 
+def vm.strip_state_out_end_of(r: Maybe<&2, List<&2, Word(8n)>>, +k: U32, st2: Cr.Cir.State) ->
+  {R.Out.end.of(r, k, StripState(st2)) == R.Out.end.of(r, k, st2) : Bool}:
+  match r st2:
+    case Some{_} Cr.Cir.State{_, _, _, _, _, _, _, _, _, _, _}:
+      {==}
+    case None{} Cr.Cir.State{_, _, _, _, _, _, _, _, _, _, _}:
+      {==}
+
 def vm.strip_state_out_end(+v: Bk.Term, +k: U32, st2: Cr.Cir.State) ->
   {R.Out.end(v, k, StripState(st2)) == R.Out.end(v, k, st2) : Bool}:
-  match st2:
-    case Cr.Cir.State{_, _, _, _, _, _, _, _, _, _, _}:
-      {==}
+  vm.strip_state_out_end_of(Pg.Program.unbytes(v), k, st2)
 
 def vm.strip_state_out_budget(st: Cr.Cir.State, +v: Bk.Term) ->
   {R.Out.budget(StripState(st), v) == R.Out.budget(st, v) : Nat}:
@@ -5335,27 +5341,24 @@ def vm.strip_state_val(st: Cr.Cir.State) -> {Mv.Val(StripState(st)) == Mv.Val(st
 
 def vm.strip_state_need(+ds: List<&2, Bk.Def>, st: Cr.Cir.State, +s: A.AS) ->
   {Me.Need(ds, StripState(st), s) == Me.Need(ds, st, s) : Nat}:
-  +e = vm.strip_state_stat(st)
-  Equal.cong(Nat, Nat, z => Me.Need.of(ds, z, s), R.Stat(StripState(st)), R.Stat(st), e)
+  +M = Nat.max(Pg.Term.size(A.AS.term(s)), Me.StepSize(ds, A.AS.term(s)))
+  Equal.cong(Nat, Nat, z => Nat.add(z, Nat.add(16n, Nat.add(Nat.add(Nat.mul(3n, M), Me.Half(M)), Nat.mul(4n, Me.Defs.big(ds))))),
+    R.Stat(StripState(st)), R.Stat(st), vm.strip_state_stat(st))
 
-def vm.strip_state_budget(+x: Hp.Cx, st: Cr.Cir.State, +s: A.AS) ->
+def vm.strip_state_budget(+x: Hp.Cx, +st: Cr.Cir.State, +s: A.AS) ->
   {Me.Budget(x, StripState(st), s) == Me.Budget(x, st, s) : Nat}:
+  +n = Pg.Term.size(A.AS.term(s))
   +e1 = vm.strip_state_need(Hp.Cx.ds(x), st, s)
   +e2 = vm.strip_state_next(st)
-  +e3 = vm.strip_state_first(st)
-  +e4 = vm.strip_state_mem_cells(st)
   %Equal.sym(Nat, Me.Need(Hp.Cx.ds(x), StripState(st), s), Me.Need(Hp.Cx.ds(x), st, s), e1) :
-    {Nat.max(I.Cells.bytes(Hp.Cx.fi(x), Nat.max(R.Mem.cells(StripState(st)), _)), R.Out.budget(StripState(st), A.AS.focus(s))) ==
+    {Nat.max(Nat.add(I.Cells.bytes(Hp.Cx.fi(x), _), n), Nat.add(Nat.mul(16n, U32.to_nat(Lg.St.next(StripState(st)))), n)) ==
       Me.Budget(x, st, s) : Nat}
-  %Equal.sym(Nat, R.Mem.cells(StripState(st)), R.Mem.cells(st), e4) :
-    {Nat.max(I.Cells.bytes(Hp.Cx.fi(x), Nat.max(_, Me.Need(Hp.Cx.ds(x), st, s))), R.Out.budget(StripState(st), A.AS.focus(s))) ==
-      Me.Budget(x, st, s) : Nat}
-  %Equal.sym(Nat, R.Out.budget(StripState(st), A.AS.focus(s)), R.Out.budget(st, A.AS.focus(s)), vm.strip_state_out_budget(st, A.AS.focus(s))) :
-    {Nat.max(I.Cells.bytes(Hp.Cx.fi(x), Nat.max(R.Mem.cells(st), Me.Need(Hp.Cx.ds(x), st, s))), _) ==
+  %Equal.sym(U32, Lg.St.next(StripState(st)), Lg.St.next(st), e2) :
+    {Nat.max(Nat.add(I.Cells.bytes(Hp.Cx.fi(x), Me.Need(Hp.Cx.ds(x), st, s)), n), Nat.add(Nat.mul(16n, U32.to_nat(_)), n)) ==
       Me.Budget(x, st, s) : Nat}
   {==}
 
-def vm.strip_state_next_mem(+x: Hp.Cx, st: Cr.Cir.State, +s: A.AS, st2: Cr.Cir.State) ->
+def vm.strip_state_next_mem(+x: Hp.Cx, +st: Cr.Cir.State, +s: A.AS, +st2: Cr.Cir.State) ->
   {Mv.Next.mem(x, StripState(st), s, StripState(st2)) == Mv.Next.mem(x, st, s, st2) : Bool}:
   +es1 = vm.strip_state_stat(st)
   +es2 = vm.strip_state_stat(st2)
@@ -5412,8 +5415,9 @@ def vm.tot_lift_strip(+funcs: List<&2, Cr.Cir.Func>, +in_func: Bool, +s: Cr.Cir.
   Lg.Tot.go(funcs, in_func, s, st, b, st2 => P(StripState(st2)) & Q(st2), k => st2 => H(k, StripState(st2))):
   match ht:
     case (+f, ho):
-      +ho1 : Lg.Ok(StripOut(Cr.Cir.exec.go(f, funcs, in_func, s, st)), Lg.Lim(st), b, P, H) =
-        %hcomm(f) : Lg.Ok(_, Lg.Lim(st), b, P, H)
+      ho1 : Lg.Ok(StripOut(Cr.Cir.exec.go(f, funcs, in_func, s, st)), Lg.Lim(st), b, P, H) =
+        %Equal.sym(Cr.Cir.Out, StripOut(Cr.Cir.exec.go(f, funcs, in_func, s, st)), Cr.Cir.exec.go(f, funcs, in_func, s, StripState(st)), hcomm(f)) :
+          Lg.Ok(_, Lg.Lim(st), b, P, H)
         %vm.strip_state_lim(st) : Lg.Ok(Cr.Cir.exec.go(f, funcs, in_func, s, StripState(st)), _, b, P, H)
         ho
       (f, vm.ok_lift_strip(Cr.Cir.exec.go(f, funcs, in_func, s, st), Lg.Lim(st), b, P, Q, H, ho1, hinv(f)))
@@ -5964,7 +5968,9 @@ def vm.strip_exec_store1(c: Maybe<&2, U32>, v: Maybe<&2, U32>, st: Cr.Cir.State)
       vm.strip_exec_store_if(Cr.Cir.is_cell(i, im, fi, nx), 1n, i, x,
         Cr.Cir.State{rg, cl, fr, nx, fi, im, pg, lm, in0, ou, on},
         vm.strip_cell_set1(Cr.Cir.Cells.get(cl, i), x))
-    case _ _ _:
+    case Some{_} None{} Cr.Cir.State{_, _, _, _, _, _, _, _, _, _, _}:
+      {==}
+    case None{} _ Cr.Cir.State{_, _, _, _, _, _, _, _, _, _, _}:
       {==}
 
 def vm.strip_exec_store2(c: Maybe<&2, U32>, v: Maybe<&2, U32>, st: Cr.Cir.State) ->
@@ -5974,7 +5980,9 @@ def vm.strip_exec_store2(c: Maybe<&2, U32>, v: Maybe<&2, U32>, st: Cr.Cir.State)
       vm.strip_exec_store_if(Cr.Cir.is_cell(i, im, fi, nx), 2n, i, x,
         Cr.Cir.State{rg, cl, fr, nx, fi, im, pg, lm, in0, ou, on},
         vm.strip_cell_set2(Cr.Cir.Cells.get(cl, i), x))
-    case _ _ _:
+    case Some{_} None{} Cr.Cir.State{_, _, _, _, _, _, _, _, _, _, _}:
+      {==}
+    case None{} _ Cr.Cir.State{_, _, _, _, _, _, _, _, _, _, _}:
       {==}
 
 def vm.out_next_unit(o: Cr.Cir.Out) -> OutNext(o, _ => Unit):
@@ -6001,7 +6009,9 @@ def vm.strip_exec_store0(c: Maybe<&2, U32>, v: Maybe<&2, U32>, st: Cr.Cir.State,
       vm.strip_exec_store_if(Cr.Cir.is_cell(i, im, fi, nx), 0n, i, x,
         Cr.Cir.State{rg, cl, fr, nx, fi, im, pg, lm, in0, ou, on},
         vm.strip_cell_set0_non_ref(Cr.Cir.Cells.get(cl, i), x, hnc(i, {==}), hnv(x, {==})))
-    case _ _ _:
+    case Some{_} None{} Cr.Cir.State{_, _, _, _, _, _, _, _, _, _, _}:
+      {==}
+    case None{} _ Cr.Cir.State{_, _, _, _, _, _, _, _, _, _, _}:
       {==}
 
 def vm.strip_exec_store3(c: Maybe<&2, U32>, v: Maybe<&2, U32>, st: Cr.Cir.State,
@@ -6012,7 +6022,9 @@ def vm.strip_exec_store3(c: Maybe<&2, U32>, v: Maybe<&2, U32>, st: Cr.Cir.State,
       vm.strip_exec_store_if(Cr.Cir.is_cell(i, im, fi, nx), 3n, i, x,
         Cr.Cir.State{rg, cl, fr, nx, fi, im, pg, lm, in0, ou, on},
         vm.strip_cell_set3_non_ref(Cr.Cir.Cells.get(cl, i), x, hn(i, {==})))
-    case _ _ _:
+    case Some{_} None{} Cr.Cir.State{_, _, _, _, _, _, _, _, _, _, _}:
+      {==}
+    case None{} _ Cr.Cir.State{_, _, _, _, _, _, _, _, _, _, _}:
       {==}
 
 def vm.strip_exec_release_if(ok: Bool, +i: U32, st: Cr.Cir.State,
@@ -6090,19 +6102,20 @@ def vm.strip_exec_took(+r: Nat, +i: U32, init: Maybe<&2, Cr.Cir.Cell>, st: Cr.Ci
     case None{} Cr.Cir.State{+rg, +cl, _, _, +fi, +im, _, +lm, +in0, +ou, +on}:
       vm.strip_exec_set(r, Some{i}, Cr.Cir.State{rg, cl, fr, nx, fi, im, pg, lm, in0, ou, on})
 
+def vm.strip_cell_some_fix(+init: Cr.Cir.Cell, +hi: {StripCell(init) == init : Cr.Cir.Cell}, +v: Cr.Cir.Cell,
+  +eq: {Some{init} == Some{v} : Maybe<&2, Cr.Cir.Cell>}) -> {StripCell(v) == v : Cr.Cir.Cell}:
+  +ev : {init == v : Cr.Cir.Cell} =
+    Equal.cong(Maybe<&2, Cr.Cir.Cell>, Cr.Cir.Cell, mb => Maybe.default(&2, Cr.Cir.Cell, mb, init), Some{init}, Some{v}, eq)
+  %ev : {StripCell(_) == _ : Cr.Cir.Cell}
+  hi
+
 def vm.strip_exec_bump_of(+r: Nat, +init: Cr.Cir.Cell, +nx: U32, st: Cr.Cir.State, pages: Maybe<&2, U32>,
   +hi: {StripCell(init) == init : Cr.Cir.Cell}) ->
   {StripOut(Cr.Cir.exec.bump.of(r, init, nx, st, pages)) == Cr.Cir.exec.bump.of(r, init, nx, StripState(st), pages) : Cr.Cir.Out}:
   match pages:
     case Some{+p}:
       vm.strip_exec_took(r, nx, Some{init}, st, 0, U32.inc(nx), p,
-        v => eq =>
-          Equal.trans(Cr.Cir.Cell, StripCell(v), StripCell(init), v,
-            Equal.cong(Maybe<&2, Cr.Cir.Cell>, Cr.Cir.Cell, mb => StripCell(Maybe.default(&2, Cr.Cir.Cell, mb, init)),
-              Some{v}, Some{init}, Equal.sym(Maybe<&2, Cr.Cir.Cell>, Some{init}, Some{v}, eq)),
-            Equal.trans(Cr.Cir.Cell, StripCell(init), init, v, hi,
-              Equal.cong(Maybe<&2, Cr.Cir.Cell>, Cr.Cir.Cell, mb => Maybe.default(&2, Cr.Cir.Cell, mb, init),
-                Some{init}, Some{v}, eq))))
+        v => eq => vm.strip_cell_some_fix(init, hi, v, eq))
     case None{}:
       {==}
 
@@ -6173,22 +6186,17 @@ def vm.strip_exec_make(+r: Nat, f0: Maybe<&2, U32>, f1: Maybe<&2, U32>, f2: Mayb
       +hs : {StripCell(cell) == cell : Cr.Cir.Cell} = vm.strip_cell_non_ref(cell, hn(v0, {==}))
       vm.strip_exec_take(U32.is_zero(fr), r, cell, Some{cell},
         Cr.Cir.State{rg, cl, fr, nx, fi, im, pg, lm, in0, ou, on}, hs,
-        v => eq =>
-          Equal.trans(Cr.Cir.Cell, StripCell(v), StripCell(cell), v,
-            Equal.cong(Maybe<&2, Cr.Cir.Cell>, Cr.Cir.Cell, mb => StripCell(Maybe.default(&2, Cr.Cir.Cell, mb, cell)),
-              Some{v}, Some{cell}, Equal.sym(Maybe<&2, Cr.Cir.Cell>, Some{cell}, Some{v}, eq)),
-            Equal.trans(Cr.Cir.Cell, StripCell(cell), cell, v, hs,
-              Equal.cong(Maybe<&2, Cr.Cir.Cell>, Cr.Cir.Cell, mb => Maybe.default(&2, Cr.Cir.Cell, mb, cell),
-                Some{cell}, Some{v}, eq))))
-    case _ _ _ _ _:
+        v => eq => vm.strip_cell_some_fix(cell, hs, v, eq))
+    case None{} _ _ _ Cr.Cir.State{_, _, _, _, _, _, _, _, _, _, _}:
+      {==}
+    case Some{_} None{} _ _ Cr.Cir.State{_, _, _, _, _, _, _, _, _, _, _}:
+      {==}
+    case Some{_} Some{_} None{} _ Cr.Cir.State{_, _, _, _, _, _, _, _, _, _, _}:
+      {==}
+    case Some{_} Some{_} Some{_} None{} Cr.Cir.State{_, _, _, _, _, _, _, _, _, _, _}:
       {==}
 
 # RefMetaOk preservation under Cir cell writes
-def vm.ref_meta.put(+x: Hp.Cx, +meta: Mc.Img.Trie, +m: Cr.Cir.Cells, +o: U32, +v: Cr.Cir.Cell,
-  +rm: RefMetaOk(x, meta, m), +ho: {U32.is_lt(Hp.Cx.im(x), o) == True{} : Bool}) ->
-  RefMetaOk(x, meta, Cr.Cir.Cells.set(m, o, v)):
-  vm.ref_meta.agree(x, meta, m, Cr.Cir.Cells.set(m, o, v), rm, I.img.put(x, m, o, v, ho))
-
 # Modifying field 1 or field 2 of ANY cell preserves RefMetaOk unconditionally (RefMetaOk only reads f0 and f3)
 def vm.cell_get0_set12(k: Nat, c: Cr.Cir.Cell, +v: U32,
   +hk: {Nat.is_eq(k, 1n) || Nat.is_eq(k, 2n) == True{} : Bool}) ->
@@ -6200,8 +6208,8 @@ def vm.cell_get0_set12(k: Nat, c: Cr.Cir.Cell, +v: U32,
       {==}
     case 2n Cr.Cir.Cell{_, _, _, _}:
       {==}
-    case 3n+_ _:
-      K.bool.ff({Cr.Cir.Cell.get(0n, Cr.Cir.Cell.set(3n+_, c, v)) == Cr.Cir.Cell.get(0n, c) : U32}, hk)
+    case 3n+j _:
+      K.bool.ff({Cr.Cir.Cell.get(0n, Cr.Cir.Cell.set(3n+j, c, v)) == Cr.Cir.Cell.get(0n, c) : U32}, hk)
 
 def vm.cell_get3_set12(k: Nat, c: Cr.Cir.Cell, +v: U32,
   +hk: {Nat.is_eq(k, 1n) || Nat.is_eq(k, 2n) == True{} : Bool}) ->
@@ -6213,26 +6221,42 @@ def vm.cell_get3_set12(k: Nat, c: Cr.Cir.Cell, +v: U32,
       {==}
     case 2n Cr.Cir.Cell{_, _, _, _}:
       {==}
-    case 3n+_ _:
-      K.bool.ff({Cr.Cir.Cell.get(3n, Cr.Cir.Cell.set(3n+_, c, v)) == Cr.Cir.Cell.get(3n, c) : U32}, hk)
+    case 3n+j _:
+      K.bool.ff({Cr.Cir.Cell.get(3n, Cr.Cir.Cell.set(3n+j, c, v)) == Cr.Cir.Cell.get(3n, c) : U32}, hk)
+
+def vm.cells_set_same(+m: Cr.Cir.Cells, +o: U32, +v: Cr.Cir.Cell) ->
+  {Cr.Cir.Cells.get(Cr.Cir.Cells.set(m, o, v), o) == v : Cr.Cir.Cell}:
+  Equal.trans(Cr.Cir.Cell, Cr.Cir.Cells.get(Cr.Cir.Cells.set(m, o, v), o),
+    Bool.pick(Cr.Cir.Cell, U32.is_eq(o, o), v, Cr.Cir.Cells.get(m, o)), v,
+    Lg.cells.get_set(m, o, v, o),
+    Equal.cong(Bool, Cr.Cir.Cell, b => Bool.pick(Cr.Cir.Cell, b, v, Cr.Cir.Cells.get(m, o)),
+      U32.is_eq(o, o), True{}, vm.u32_eq_refl(o)))
+
+def vm.cells_set_other(+m: Cr.Cir.Cells, +o: U32, +v: Cr.Cir.Cell, +q: U32, +hne: {U32.is_eq(o, q) == False{} : Bool}) ->
+  {Cr.Cir.Cells.get(Cr.Cir.Cells.set(m, o, v), q) == Cr.Cir.Cells.get(m, q) : Cr.Cir.Cell}:
+  Equal.trans(Cr.Cir.Cell, Cr.Cir.Cells.get(Cr.Cir.Cells.set(m, o, v), q),
+    Bool.pick(Cr.Cir.Cell, U32.is_eq(o, q), v, Cr.Cir.Cells.get(m, q)), Cr.Cir.Cells.get(m, q),
+    Lg.cells.get_set(m, o, v, q),
+    Equal.cong(Bool, Cr.Cir.Cell, b => Bool.pick(Cr.Cir.Cell, b, v, Cr.Cir.Cells.get(m, q)),
+      U32.is_eq(o, q), False{}, hne))
 
 def vm.cells_get_set_f0(+m: Cr.Cir.Cells, +o: U32, +k: Nat, +v: U32, +c: U32,
   +hk: {Nat.is_eq(k, 1n) || Nat.is_eq(k, 2n) == True{} : Bool}) ->
   {Hp.Fd(0n, Cr.Cir.Cells.set(m, o, Cr.Cir.Cell.set(k, Cr.Cir.Cells.get(m, o), v)), c) == Hp.Fd(0n, m, c) : U32}:
   +vcell = Cr.Cir.Cell.set(k, Cr.Cir.Cells.get(m, o), v)
-  K.bool.case(U32.is_eq(c, o),
+  K.bool.case(U32.is_eq(o, c),
     {Hp.Fd(0n, Cr.Cir.Cells.set(m, o, vcell), c) == Hp.Fd(0n, m, c) : U32},
     +heq =>
-      +ec = vm.u32_eq_ok(c, o, heq)
-      +eg = Lg.cells.set.same(m, o, vcell)
-      %Equal.sym(U32, c, o, ec) : {Hp.Fd(0n, Cr.Cir.Cells.set(m, o, vcell), _) == Hp.Fd(0n, m, _) : U32}
+      +ec = vm.u32_eq_ok(o, c, heq)
+      +eg = vm.cells_set_same(m, o, vcell)
+      %ec : {Hp.Fd(0n, Cr.Cir.Cells.set(m, o, vcell), _) == Hp.Fd(0n, m, _) : U32}
       Equal.trans(U32, Cr.Cir.Cell.get(0n, Cr.Cir.Cells.get(Cr.Cir.Cells.set(m, o, vcell), o)),
         Cr.Cir.Cell.get(0n, vcell), Cr.Cir.Cell.get(0n, Cr.Cir.Cells.get(m, o)),
         Equal.cong(Cr.Cir.Cell, U32, z => Cr.Cir.Cell.get(0n, z),
           Cr.Cir.Cells.get(Cr.Cir.Cells.set(m, o, vcell), o), vcell, eg),
         vm.cell_get0_set12(k, Cr.Cir.Cells.get(m, o), v, hk)),
     +hne =>
-      +eg = Lg.cells.set.other(m, o, c, vcell, hne)
+      +eg = vm.cells_set_other(m, o, vcell, c, hne)
       Equal.cong(Cr.Cir.Cell, U32, z => Cr.Cir.Cell.get(0n, z),
         Cr.Cir.Cells.get(Cr.Cir.Cells.set(m, o, vcell), c), Cr.Cir.Cells.get(m, c), eg))
 
@@ -6240,19 +6264,19 @@ def vm.cells_get_set_f3(+m: Cr.Cir.Cells, +o: U32, +k: Nat, +v: U32, +c: U32,
   +hk: {Nat.is_eq(k, 1n) || Nat.is_eq(k, 2n) == True{} : Bool}) ->
   {Hp.Fd(3n, Cr.Cir.Cells.set(m, o, Cr.Cir.Cell.set(k, Cr.Cir.Cells.get(m, o), v)), c) == Hp.Fd(3n, m, c) : U32}:
   +vcell = Cr.Cir.Cell.set(k, Cr.Cir.Cells.get(m, o), v)
-  K.bool.case(U32.is_eq(c, o),
+  K.bool.case(U32.is_eq(o, c),
     {Hp.Fd(3n, Cr.Cir.Cells.set(m, o, vcell), c) == Hp.Fd(3n, m, c) : U32},
     +heq =>
-      +ec = vm.u32_eq_ok(c, o, heq)
-      +eg = Lg.cells.set.same(m, o, vcell)
-      %Equal.sym(U32, c, o, ec) : {Hp.Fd(3n, Cr.Cir.Cells.set(m, o, vcell), _) == Hp.Fd(3n, m, _) : U32}
+      +ec = vm.u32_eq_ok(o, c, heq)
+      +eg = vm.cells_set_same(m, o, vcell)
+      %ec : {Hp.Fd(3n, Cr.Cir.Cells.set(m, o, vcell), _) == Hp.Fd(3n, m, _) : U32}
       Equal.trans(U32, Cr.Cir.Cell.get(3n, Cr.Cir.Cells.get(Cr.Cir.Cells.set(m, o, vcell), o)),
         Cr.Cir.Cell.get(3n, vcell), Cr.Cir.Cell.get(3n, Cr.Cir.Cells.get(m, o)),
         Equal.cong(Cr.Cir.Cell, U32, z => Cr.Cir.Cell.get(3n, z),
           Cr.Cir.Cells.get(Cr.Cir.Cells.set(m, o, vcell), o), vcell, eg),
         vm.cell_get3_set12(k, Cr.Cir.Cells.get(m, o), v, hk)),
     +hne =>
-      +eg = Lg.cells.set.other(m, o, c, vcell, hne)
+      +eg = vm.cells_set_other(m, o, vcell, c, hne)
       Equal.cong(Cr.Cir.Cell, U32, z => Cr.Cir.Cell.get(3n, z),
         Cr.Cir.Cells.get(Cr.Cir.Cells.set(m, o, vcell), c), Cr.Cir.Cells.get(m, c), eg))
 
@@ -6293,7 +6317,41 @@ def vm.ref_meta_entry_set12(+x: Hp.Cx, +meta: Mc.Img.Trie, +m: Cr.Cir.Cells, +o:
            (Bool.not(U32.is_eq(Hp.Tg(m, c), Mc.T.ref())) || SS.V.ref.meta(meta, _, nm))) ==
           RefMetaOk.entry(x, meta, m, c, Bk.Term.Ref{nm}) : Bool}
       {==}
-    case _:
+    case Bk.Term.Var{_}:
+      {==}
+    case Bk.Term.Ann{_, _}:
+      {==}
+    case Bk.Term.Let{_, _, _}:
+      {==}
+    case Bk.Term.Typ{_}:
+      {==}
+    case Bk.Term.Min{_, _}:
+      {==}
+    case Bk.Term.All{_, _, _}:
+      {==}
+    case Bk.Term.Lam{_, _}:
+      {==}
+    case Bk.Term.App{_, _, _}:
+      {==}
+    case Bk.Term.Sig{_, _, _}:
+      {==}
+    case Bk.Term.Tup{_, _, _}:
+      {==}
+    case Bk.Term.Prj{_}:
+      {==}
+    case Bk.Term.Enu{_}:
+      {==}
+    case Bk.Term.Lab{_}:
+      {==}
+    case Bk.Term.Mat{_, _, _}:
+      {==}
+    case Bk.Term.Efq{}:
+      {==}
+    case Bk.Term.Eql{_, _, _}:
+      {==}
+    case Bk.Term.Rfl{}:
+      {==}
+    case Bk.Term.Rwt{_, _, _}:
       {==}
 
 def vm.ref_meta_go_set12(ts: List<&2, Bk.Term>, +x: Hp.Cx, +meta: Mc.Img.Trie, +m: Cr.Cir.Cells,
@@ -6339,10 +6397,10 @@ def SafeExpr(e: Cr.Cir.Expr) -> Bool:
       SafeExpr(i)
     case Cr.Cir.Expr.eqz{a}:
       SafeExpr(a)
-    case Cr.Cir.Expr.op{Cr.Cir.Op.and{}, Cr.Cir.Expr.field{3n, c}, Cr.Cir.Expr.const{255}}:
-      SafeExpr(c)
-    case Cr.Cir.Expr.op{Cr.Cir.Op.and{}, Cr.Cir.Expr.const{255}, Cr.Cir.Expr.field{3n, c}}:
-      SafeExpr(c)
+    case Cr.Cir.Expr.op{Cr.Cir.Op.and{}, Cr.Cir.Expr.field{3n, c}, Cr.Cir.Expr.const{w}}:
+      U32.is_eq(w, 255) && SafeExpr(c)
+    case Cr.Cir.Expr.op{Cr.Cir.Op.and{}, Cr.Cir.Expr.const{w}, Cr.Cir.Expr.field{3n, c}}:
+      U32.is_eq(w, 255) && SafeExpr(c)
     case Cr.Cir.Expr.op{_, a, b}:
       SafeExpr(a) && SafeExpr(b)
     case Cr.Cir.Expr.field{0n, c}:
@@ -6351,10 +6409,8 @@ def SafeExpr(e: Cr.Cir.Expr) -> Bool:
       SafeExpr(c)
     case Cr.Cir.Expr.field{2n, c}:
       SafeExpr(c)
-    case Cr.Cir.Expr.field{3n, _}:
+    case Cr.Cir.Expr.field{3n+_, _}:
       False{}
-    case Cr.Cir.Expr.field{4n+_, c}:
-      SafeExpr(c)
 
 def SafeExprs(es: List<&2, Cr.Cir.Expr>) -> Bool:
   match es:
@@ -6362,30 +6418,6 @@ def SafeExprs(es: List<&2, Cr.Cir.Expr>) -> Bool:
       True{}
     case Con{e, rest}:
       SafeExpr(e) && SafeExprs(rest)
-
-def vm.strip_cell_get_ge4(k: Nat, c: Cr.Cir.Cell) ->
-  {Cr.Cir.Cell.get(4n+k, StripCell(c)) == Cr.Cir.Cell.get(4n+k, c) : U32}:
-  match c:
-    case Cr.Cir.Cell{+f0, +f1, +f2, +f3}:
-      K.bool.case(U32.is_eq(U32.and(f0, 63), Mc.T.ref()),
-        {Cr.Cir.Cell.get(4n+k, StripCell(Cr.Cir.Cell{f0, f1, f2, f3})) == Cr.Cir.Cell.get(4n+k, Cr.Cir.Cell{f0, f1, f2, f3}) : U32},
-        +ht =>
-          %Equal.sym(Bool, U32.is_eq(U32.and(f0, 63), Mc.T.ref()), True{}, ht) :
-            {Cr.Cir.Cell.get(4n+k, Bool.pick(Cr.Cir.Cell, _, Cr.Cir.Cell{f0, f1, f2, U32.and(f3, 255)}, Cr.Cir.Cell{f0, f1, f2, f3})) == 0 : U32}
-          {==},
-        +hf =>
-          %Equal.sym(Bool, U32.is_eq(U32.and(f0, 63), Mc.T.ref()), False{}, hf) :
-            {Cr.Cir.Cell.get(4n+k, Bool.pick(Cr.Cir.Cell, _, Cr.Cir.Cell{f0, f1, f2, U32.and(f3, 255)}, Cr.Cir.Cell{f0, f1, f2, f3})) == 0 : U32}
-          {==})
-
-def vm.strip_fd_ge4(k: Nat, +m: Cr.Cir.Cells, +c: U32) -> {Hp.Fd(4n+k, StripCells(m), c) == Hp.Fd(4n+k, m, c) : U32}:
-  Equal.trans(U32,
-    Cr.Cir.Cell.get(4n+k, Cr.Cir.Cells.get(StripCells(m), c)),
-    Cr.Cir.Cell.get(4n+k, StripCell(Cr.Cir.Cells.get(m, c))),
-    Cr.Cir.Cell.get(4n+k, Cr.Cir.Cells.get(m, c)),
-    Equal.cong(Cr.Cir.Cell, U32, z => Cr.Cir.Cell.get(4n+k, z),
-      Cr.Cir.Cells.get(StripCells(m), c), StripCell(Cr.Cir.Cells.get(m, c)), vm.strip_cells_get(m, c)),
-    vm.strip_cell_get_ge4(k, Cr.Cir.Cells.get(m, c)))
 
 def vm.strip_eval_field_if(ok: Bool, +k: Nat, +m: Cr.Cir.Cells, +i: U32,
   +hf: {Hp.Fd(k, StripCells(m), i) == Hp.Fd(k, m, i) : U32}) ->
@@ -6433,17 +6465,14 @@ def vm.word_and_comm(n: Nat, a: Word(n), b: Word(n)) -> {Word.and(n, a, b) == Wo
           {==}
     case 1n+p:
       match a b:
-        case WCon{+ab, +at} WCon{+bb, +bt}:
-          +et = vm.word_and_comm(p, at, bt)
-          match ab bb:
-            case False{} False{}:
-              Equal.cong(Word(p), Word(1n+p), z => WCon{False{}, z}, Word.and(p, at, bt), Word.and(p, bt, at), et)
-            case False{} True{}:
-              Equal.cong(Word(p), Word(1n+p), z => WCon{False{}, z}, Word.and(p, at, bt), Word.and(p, bt, at), et)
-            case True{} False{}:
-              Equal.cong(Word(p), Word(1n+p), z => WCon{False{}, z}, Word.and(p, at, bt), Word.and(p, bt, at), et)
-            case True{} True{}:
-              Equal.cong(Word(p), Word(1n+p), z => WCon{True{}, z}, Word.and(p, at, bt), Word.and(p, bt, at), et)
+        case WCon{False{}, +at} WCon{False{}, +bt}:
+          Equal.cong(Word(p), Word(1n+p), z => WCon{False{}, z}, Word.and(p, at, bt), Word.and(p, bt, at), vm.word_and_comm(p, at, bt))
+        case WCon{False{}, +at} WCon{True{}, +bt}:
+          Equal.cong(Word(p), Word(1n+p), z => WCon{False{}, z}, Word.and(p, at, bt), Word.and(p, bt, at), vm.word_and_comm(p, at, bt))
+        case WCon{True{}, +at} WCon{False{}, +bt}:
+          Equal.cong(Word(p), Word(1n+p), z => WCon{False{}, z}, Word.and(p, at, bt), Word.and(p, bt, at), vm.word_and_comm(p, at, bt))
+        case WCon{True{}, +at} WCon{True{}, +bt}:
+          Equal.cong(Word(p), Word(1n+p), z => WCon{True{}, z}, Word.and(p, at, bt), Word.and(p, bt, at), vm.word_and_comm(p, at, bt))
 
 def vm.u32_and_comm(a: U32, b: U32) -> {U32.and(a, b) == U32.and(b, a) : U32}:
   match a b:
@@ -6511,6 +6540,46 @@ def vm.eval_safe_byte(in_func: Bool, +i: Cr.Cir.Expr, +st: Cr.Cir.State,
       Equal.cong(List<&2, Word(8n)>, Maybe<&2, U32>, z => Cr.Cir.eval.byte(Cr.Cir.eval.in(False{}, i, StripState(st)), z),
         Cr.Cir.eval.input(st), Cr.Cir.eval.input(StripState(st)), vm.strip_eval_input(st))
 
+def vm.eval_safe_op_gen(+in_func: Bool, +o: Cr.Cir.Op, +a: Cr.Cir.Expr, +b: Cr.Cir.Expr, +st: Cr.Cir.State,
+  +ea: {Cr.Cir.eval.in(in_func, a, st) == Cr.Cir.eval.in(in_func, a, StripState(st)) : Maybe<&2, U32>},
+  +eb: {Cr.Cir.eval.in(in_func, b, st) == Cr.Cir.eval.in(in_func, b, StripState(st)) : Maybe<&2, U32>}) ->
+  {Cr.Cir.eval.in(in_func, Cr.Cir.Expr.op{o, a, b}, st) == Cr.Cir.eval.in(in_func, Cr.Cir.Expr.op{o, a, b}, StripState(st)) : Maybe<&2, U32>}:
+  %Equal.sym(Maybe<&2, U32>, Cr.Cir.eval.in(in_func, a, st), Cr.Cir.eval.in(in_func, a, StripState(st)), ea) :
+    {Cr.Cir.eval.op(o, _, Cr.Cir.eval.in(in_func, b, st)) ==
+      Cr.Cir.eval.op(o, Cr.Cir.eval.in(in_func, a, StripState(st)), Cr.Cir.eval.in(in_func, b, StripState(st))) : Maybe<&2, U32>}
+  Equal.cong(Maybe<&2, U32>, Maybe<&2, U32>, z => Cr.Cir.eval.op(o, Cr.Cir.eval.in(in_func, a, StripState(st)), z),
+    Cr.Cir.eval.in(in_func, b, st), Cr.Cir.eval.in(in_func, b, StripState(st)), eb)
+
+def vm.eval_safe_mask_l(+in_func: Bool, +c: Cr.Cir.Expr, +w: U32, +st: Cr.Cir.State, +hw: {w == 255 : U32},
+  +ec: {Cr.Cir.eval.in(in_func, c, st) == Cr.Cir.eval.in(in_func, c, StripState(st)) : Maybe<&2, U32>}) ->
+  {Cr.Cir.eval.in(in_func, Cr.Cir.Expr.op{Cr.Cir.Op.and{}, Cr.Cir.Expr.field{3n, c}, Cr.Cir.Expr.const{w}}, st) ==
+    Cr.Cir.eval.in(in_func, Cr.Cir.Expr.op{Cr.Cir.Op.and{}, Cr.Cir.Expr.field{3n, c}, Cr.Cir.Expr.const{w}}, StripState(st)) : Maybe<&2, U32>}:
+  %Equal.sym(U32, w, 255, hw) :
+    {Cr.Cir.eval.in(in_func, Cr.Cir.Expr.op{Cr.Cir.Op.and{}, Cr.Cir.Expr.field{3n, c}, Cr.Cir.Expr.const{_}}, st) ==
+      Cr.Cir.eval.in(in_func, Cr.Cir.Expr.op{Cr.Cir.Op.and{}, Cr.Cir.Expr.field{3n, c}, Cr.Cir.Expr.const{_}}, StripState(st)) : Maybe<&2, U32>}
+  Equal.trans(Maybe<&2, U32>,
+    Cr.Cir.eval.op(Cr.Cir.Op.and{}, Cr.Cir.eval.field(3n, Cr.Cir.eval.in(in_func, c, st), st), Some{255}),
+    Cr.Cir.eval.op(Cr.Cir.Op.and{}, Cr.Cir.eval.field(3n, Cr.Cir.eval.in(in_func, c, st), StripState(st)), Some{255}),
+    Cr.Cir.eval.op(Cr.Cir.Op.and{}, Cr.Cir.eval.field(3n, Cr.Cir.eval.in(in_func, c, StripState(st)), StripState(st)), Some{255}),
+    vm.strip_eval_field3_and255(Cr.Cir.eval.in(in_func, c, st), st),
+    Equal.cong(Maybe<&2, U32>, Maybe<&2, U32>, z => Cr.Cir.eval.op(Cr.Cir.Op.and{}, Cr.Cir.eval.field(3n, z, StripState(st)), Some{255}),
+      Cr.Cir.eval.in(in_func, c, st), Cr.Cir.eval.in(in_func, c, StripState(st)), ec))
+
+def vm.eval_safe_mask_r(+in_func: Bool, +c: Cr.Cir.Expr, +w: U32, +st: Cr.Cir.State, +hw: {w == 255 : U32},
+  +ec: {Cr.Cir.eval.in(in_func, c, st) == Cr.Cir.eval.in(in_func, c, StripState(st)) : Maybe<&2, U32>}) ->
+  {Cr.Cir.eval.in(in_func, Cr.Cir.Expr.op{Cr.Cir.Op.and{}, Cr.Cir.Expr.const{w}, Cr.Cir.Expr.field{3n, c}}, st) ==
+    Cr.Cir.eval.in(in_func, Cr.Cir.Expr.op{Cr.Cir.Op.and{}, Cr.Cir.Expr.const{w}, Cr.Cir.Expr.field{3n, c}}, StripState(st)) : Maybe<&2, U32>}:
+  %Equal.sym(U32, w, 255, hw) :
+    {Cr.Cir.eval.in(in_func, Cr.Cir.Expr.op{Cr.Cir.Op.and{}, Cr.Cir.Expr.const{_}, Cr.Cir.Expr.field{3n, c}}, st) ==
+      Cr.Cir.eval.in(in_func, Cr.Cir.Expr.op{Cr.Cir.Op.and{}, Cr.Cir.Expr.const{_}, Cr.Cir.Expr.field{3n, c}}, StripState(st)) : Maybe<&2, U32>}
+  Equal.trans(Maybe<&2, U32>,
+    Cr.Cir.eval.op(Cr.Cir.Op.and{}, Some{255}, Cr.Cir.eval.field(3n, Cr.Cir.eval.in(in_func, c, st), st)),
+    Cr.Cir.eval.op(Cr.Cir.Op.and{}, Some{255}, Cr.Cir.eval.field(3n, Cr.Cir.eval.in(in_func, c, st), StripState(st))),
+    Cr.Cir.eval.op(Cr.Cir.Op.and{}, Some{255}, Cr.Cir.eval.field(3n, Cr.Cir.eval.in(in_func, c, StripState(st)), StripState(st))),
+    vm.strip_eval_255_and_field3(Cr.Cir.eval.in(in_func, c, st), st),
+    Equal.cong(Maybe<&2, U32>, Maybe<&2, U32>, z => Cr.Cir.eval.op(Cr.Cir.Op.and{}, Some{255}, Cr.Cir.eval.field(3n, z, StripState(st))),
+      Cr.Cir.eval.in(in_func, c, st), Cr.Cir.eval.in(in_func, c, StripState(st)), ec))
+
 def vm.eval_safe(+in_func: Bool, e: Cr.Cir.Expr, +st: Cr.Cir.State,
   +hs: {SafeExpr(e) == True{} : Bool}) ->
   {Cr.Cir.eval.in(in_func, e, st) == Cr.Cir.eval.in(in_func, e, StripState(st)) : Maybe<&2, U32>}:
@@ -6528,33 +6597,167 @@ def vm.eval_safe(+in_func: Bool, e: Cr.Cir.Expr, +st: Cr.Cir.State,
         Cr.Cir.eval.in(in_func, a, st), Cr.Cir.eval.in(in_func, a, StripState(st)),
         vm.eval_safe(in_func, a, st, hs))
     case Cr.Cir.Expr.op{+o, +a, +b}:
-      match o a b:
-        case Cr.Cir.Op.and{} Cr.Cir.Expr.field{3n, +c} Cr.Cir.Expr.const{255}:
-          +ec = vm.eval_safe(in_func, c, st, hs)
-          Equal.trans(Maybe<&2, U32>,
-            Cr.Cir.eval.op(Cr.Cir.Op.and{}, Cr.Cir.eval.field(3n, Cr.Cir.eval.in(in_func, c, st), st), Some{255}),
-            Cr.Cir.eval.op(Cr.Cir.Op.and{}, Cr.Cir.eval.field(3n, Cr.Cir.eval.in(in_func, c, st), StripState(st)), Some{255}),
-            Cr.Cir.eval.op(Cr.Cir.Op.and{}, Cr.Cir.eval.field(3n, Cr.Cir.eval.in(in_func, c, StripState(st)), StripState(st)), Some{255}),
-            vm.strip_eval_field3_and255(Cr.Cir.eval.in(in_func, c, st), st),
-            Equal.cong(Maybe<&2, U32>, Maybe<&2, U32>, z => Cr.Cir.eval.op(Cr.Cir.Op.and{}, Cr.Cir.eval.field(3n, z, StripState(st)), Some{255}),
-              Cr.Cir.eval.in(in_func, c, st), Cr.Cir.eval.in(in_func, c, StripState(st)), ec))
-        case Cr.Cir.Op.and{} Cr.Cir.Expr.const{255} Cr.Cir.Expr.field{3n, +c}:
-          +ec = vm.eval_safe(in_func, c, st, hs)
-          Equal.trans(Maybe<&2, U32>,
-            Cr.Cir.eval.op(Cr.Cir.Op.and{}, Some{255}, Cr.Cir.eval.field(3n, Cr.Cir.eval.in(in_func, c, st), st)),
-            Cr.Cir.eval.op(Cr.Cir.Op.and{}, Some{255}, Cr.Cir.eval.field(3n, Cr.Cir.eval.in(in_func, c, st), StripState(st))),
-            Cr.Cir.eval.op(Cr.Cir.Op.and{}, Some{255}, Cr.Cir.eval.field(3n, Cr.Cir.eval.in(in_func, c, StripState(st)), StripState(st))),
-            vm.strip_eval_255_and_field3(Cr.Cir.eval.in(in_func, c, st), st),
-            Equal.cong(Maybe<&2, U32>, Maybe<&2, U32>, z => Cr.Cir.eval.op(Cr.Cir.Op.and{}, Some{255}, Cr.Cir.eval.field(3n, z, StripState(st))),
-              Cr.Cir.eval.in(in_func, c, st), Cr.Cir.eval.in(in_func, c, StripState(st)), ec))
-        case o1 a1 b1:
-          +ea = vm.eval_safe(in_func, a1, st, vm.and_l(SafeExpr(a1), SafeExpr(b1), hs))
-          +eb = vm.eval_safe(in_func, b1, st, vm.and_r(SafeExpr(a1), SafeExpr(b1), hs))
-          %Equal.sym(Maybe<&2, U32>, Cr.Cir.eval.in(in_func, a1, st), Cr.Cir.eval.in(in_func, a1, StripState(st)), ea) :
-            {Cr.Cir.eval.op(o1, _, Cr.Cir.eval.in(in_func, b1, st)) ==
-              Cr.Cir.eval.op(o1, Cr.Cir.eval.in(in_func, a1, StripState(st)), Cr.Cir.eval.in(in_func, b1, StripState(st))) : Maybe<&2, U32>}
-          Equal.cong(Maybe<&2, U32>, Maybe<&2, U32>, z => Cr.Cir.eval.op(o1, Cr.Cir.eval.in(in_func, a1, StripState(st)), z),
-            Cr.Cir.eval.in(in_func, b1, st), Cr.Cir.eval.in(in_func, b1, StripState(st)), eb)
+      match o:
+        case Cr.Cir.Op.add{}:
+          vm.eval_safe_op_gen(in_func, Cr.Cir.Op.add{}, a, b, st,
+            vm.eval_safe(in_func, a, st, vm.and_l(SafeExpr(a), SafeExpr(b), hs)),
+            vm.eval_safe(in_func, b, st, vm.and_r(SafeExpr(a), SafeExpr(b), hs)))
+        case Cr.Cir.Op.sub{}:
+          vm.eval_safe_op_gen(in_func, Cr.Cir.Op.sub{}, a, b, st,
+            vm.eval_safe(in_func, a, st, vm.and_l(SafeExpr(a), SafeExpr(b), hs)),
+            vm.eval_safe(in_func, b, st, vm.and_r(SafeExpr(a), SafeExpr(b), hs)))
+        case Cr.Cir.Op.and{}:
+          match a:
+            case Cr.Cir.Expr.const{+n1}:
+              match b:
+                case Cr.Cir.Expr.const{+n2}:
+                  vm.eval_safe_op_gen(in_func, Cr.Cir.Op.and{}, Cr.Cir.Expr.const{n1}, Cr.Cir.Expr.const{n2}, st,
+                    vm.eval_safe(in_func, Cr.Cir.Expr.const{n1}, st, vm.and_l(SafeExpr(Cr.Cir.Expr.const{n1}), SafeExpr(Cr.Cir.Expr.const{n2}), hs)),
+                    vm.eval_safe(in_func, Cr.Cir.Expr.const{n2}, st, vm.and_r(SafeExpr(Cr.Cir.Expr.const{n1}), SafeExpr(Cr.Cir.Expr.const{n2}), hs)))
+                case Cr.Cir.Expr.get{+r2}:
+                  vm.eval_safe_op_gen(in_func, Cr.Cir.Op.and{}, Cr.Cir.Expr.const{n1}, Cr.Cir.Expr.get{r2}, st,
+                    vm.eval_safe(in_func, Cr.Cir.Expr.const{n1}, st, vm.and_l(SafeExpr(Cr.Cir.Expr.const{n1}), SafeExpr(Cr.Cir.Expr.get{r2}), hs)),
+                    vm.eval_safe(in_func, Cr.Cir.Expr.get{r2}, st, vm.and_r(SafeExpr(Cr.Cir.Expr.const{n1}), SafeExpr(Cr.Cir.Expr.get{r2}), hs)))
+                case Cr.Cir.Expr.op{+o2, +a2, +b2}:
+                  vm.eval_safe_op_gen(in_func, Cr.Cir.Op.and{}, Cr.Cir.Expr.const{n1}, Cr.Cir.Expr.op{o2, a2, b2}, st,
+                    vm.eval_safe(in_func, Cr.Cir.Expr.const{n1}, st, vm.and_l(SafeExpr(Cr.Cir.Expr.const{n1}), SafeExpr(Cr.Cir.Expr.op{o2, a2, b2}), hs)),
+                    vm.eval_safe(in_func, Cr.Cir.Expr.op{o2, a2, b2}, st, vm.and_r(SafeExpr(Cr.Cir.Expr.const{n1}), SafeExpr(Cr.Cir.Expr.op{o2, a2, b2}), hs)))
+                case Cr.Cir.Expr.eqz{+x2}:
+                  vm.eval_safe_op_gen(in_func, Cr.Cir.Op.and{}, Cr.Cir.Expr.const{n1}, Cr.Cir.Expr.eqz{x2}, st,
+                    vm.eval_safe(in_func, Cr.Cir.Expr.const{n1}, st, vm.and_l(SafeExpr(Cr.Cir.Expr.const{n1}), SafeExpr(Cr.Cir.Expr.eqz{x2}), hs)),
+                    vm.eval_safe(in_func, Cr.Cir.Expr.eqz{x2}, st, vm.and_r(SafeExpr(Cr.Cir.Expr.const{n1}), SafeExpr(Cr.Cir.Expr.eqz{x2}), hs)))
+                case Cr.Cir.Expr.field{+k2, +c2}:
+                  match k2:
+                    case 0n:
+                      vm.eval_safe_op_gen(in_func, Cr.Cir.Op.and{}, Cr.Cir.Expr.const{n1}, Cr.Cir.Expr.field{0n, c2}, st,
+                        vm.eval_safe(in_func, Cr.Cir.Expr.const{n1}, st, vm.and_l(SafeExpr(Cr.Cir.Expr.const{n1}), SafeExpr(Cr.Cir.Expr.field{0n, c2}), hs)),
+                        vm.eval_safe(in_func, Cr.Cir.Expr.field{0n, c2}, st, vm.and_r(SafeExpr(Cr.Cir.Expr.const{n1}), SafeExpr(Cr.Cir.Expr.field{0n, c2}), hs)))
+                    case 1n:
+                      vm.eval_safe_op_gen(in_func, Cr.Cir.Op.and{}, Cr.Cir.Expr.const{n1}, Cr.Cir.Expr.field{1n, c2}, st,
+                        vm.eval_safe(in_func, Cr.Cir.Expr.const{n1}, st, vm.and_l(SafeExpr(Cr.Cir.Expr.const{n1}), SafeExpr(Cr.Cir.Expr.field{1n, c2}), hs)),
+                        vm.eval_safe(in_func, Cr.Cir.Expr.field{1n, c2}, st, vm.and_r(SafeExpr(Cr.Cir.Expr.const{n1}), SafeExpr(Cr.Cir.Expr.field{1n, c2}), hs)))
+                    case 2n:
+                      vm.eval_safe_op_gen(in_func, Cr.Cir.Op.and{}, Cr.Cir.Expr.const{n1}, Cr.Cir.Expr.field{2n, c2}, st,
+                        vm.eval_safe(in_func, Cr.Cir.Expr.const{n1}, st, vm.and_l(SafeExpr(Cr.Cir.Expr.const{n1}), SafeExpr(Cr.Cir.Expr.field{2n, c2}), hs)),
+                        vm.eval_safe(in_func, Cr.Cir.Expr.field{2n, c2}, st, vm.and_r(SafeExpr(Cr.Cir.Expr.const{n1}), SafeExpr(Cr.Cir.Expr.field{2n, c2}), hs)))
+                    case 3n:
+                      +hw = vm.u32_eq_ok(n1, 255, vm.and_l(U32.is_eq(n1, 255), SafeExpr(c2), hs))
+                      vm.eval_safe_mask_r(in_func, c2, n1, st, hw, vm.eval_safe(in_func, c2, st, vm.and_r(U32.is_eq(n1, 255), SafeExpr(c2), hs)))
+                    case 4n+j:
+                      vm.eval_safe_op_gen(in_func, Cr.Cir.Op.and{}, Cr.Cir.Expr.const{n1}, Cr.Cir.Expr.field{4n+j, c2}, st,
+                        vm.eval_safe(in_func, Cr.Cir.Expr.const{n1}, st, vm.and_l(SafeExpr(Cr.Cir.Expr.const{n1}), SafeExpr(Cr.Cir.Expr.field{4n+j, c2}), hs)),
+                        vm.eval_safe(in_func, Cr.Cir.Expr.field{4n+j, c2}, st, vm.and_r(SafeExpr(Cr.Cir.Expr.const{n1}), SafeExpr(Cr.Cir.Expr.field{4n+j, c2}), hs)))
+                case Cr.Cir.Expr.byte{+i2}:
+                  vm.eval_safe_op_gen(in_func, Cr.Cir.Op.and{}, Cr.Cir.Expr.const{n1}, Cr.Cir.Expr.byte{i2}, st,
+                    vm.eval_safe(in_func, Cr.Cir.Expr.const{n1}, st, vm.and_l(SafeExpr(Cr.Cir.Expr.const{n1}), SafeExpr(Cr.Cir.Expr.byte{i2}), hs)),
+                    vm.eval_safe(in_func, Cr.Cir.Expr.byte{i2}, st, vm.and_r(SafeExpr(Cr.Cir.Expr.const{n1}), SafeExpr(Cr.Cir.Expr.byte{i2}), hs)))
+                case Cr.Cir.Expr.size{}:
+                  vm.eval_safe_op_gen(in_func, Cr.Cir.Op.and{}, Cr.Cir.Expr.const{n1}, Cr.Cir.Expr.size{}, st,
+                    vm.eval_safe(in_func, Cr.Cir.Expr.const{n1}, st, vm.and_l(SafeExpr(Cr.Cir.Expr.const{n1}), SafeExpr(Cr.Cir.Expr.size{}), hs)),
+                    vm.eval_safe(in_func, Cr.Cir.Expr.size{}, st, vm.and_r(SafeExpr(Cr.Cir.Expr.const{n1}), SafeExpr(Cr.Cir.Expr.size{}), hs)))
+            case Cr.Cir.Expr.get{+r1}:
+              vm.eval_safe_op_gen(in_func, Cr.Cir.Op.and{}, Cr.Cir.Expr.get{r1}, b, st,
+                vm.eval_safe(in_func, Cr.Cir.Expr.get{r1}, st, vm.and_l(SafeExpr(Cr.Cir.Expr.get{r1}), SafeExpr(b), hs)),
+                vm.eval_safe(in_func, b, st, vm.and_r(SafeExpr(Cr.Cir.Expr.get{r1}), SafeExpr(b), hs)))
+            case Cr.Cir.Expr.op{+o1, +a1, +b1}:
+              vm.eval_safe_op_gen(in_func, Cr.Cir.Op.and{}, Cr.Cir.Expr.op{o1, a1, b1}, b, st,
+                vm.eval_safe(in_func, Cr.Cir.Expr.op{o1, a1, b1}, st, vm.and_l(SafeExpr(Cr.Cir.Expr.op{o1, a1, b1}), SafeExpr(b), hs)),
+                vm.eval_safe(in_func, b, st, vm.and_r(SafeExpr(Cr.Cir.Expr.op{o1, a1, b1}), SafeExpr(b), hs)))
+            case Cr.Cir.Expr.eqz{+x1}:
+              vm.eval_safe_op_gen(in_func, Cr.Cir.Op.and{}, Cr.Cir.Expr.eqz{x1}, b, st,
+                vm.eval_safe(in_func, Cr.Cir.Expr.eqz{x1}, st, vm.and_l(SafeExpr(Cr.Cir.Expr.eqz{x1}), SafeExpr(b), hs)),
+                vm.eval_safe(in_func, b, st, vm.and_r(SafeExpr(Cr.Cir.Expr.eqz{x1}), SafeExpr(b), hs)))
+            case Cr.Cir.Expr.field{+k1, +c1}:
+              match k1:
+                case 0n:
+                  vm.eval_safe_op_gen(in_func, Cr.Cir.Op.and{}, Cr.Cir.Expr.field{0n, c1}, b, st,
+                    vm.eval_safe(in_func, Cr.Cir.Expr.field{0n, c1}, st, vm.and_l(SafeExpr(Cr.Cir.Expr.field{0n, c1}), SafeExpr(b), hs)),
+                    vm.eval_safe(in_func, b, st, vm.and_r(SafeExpr(Cr.Cir.Expr.field{0n, c1}), SafeExpr(b), hs)))
+                case 1n:
+                  vm.eval_safe_op_gen(in_func, Cr.Cir.Op.and{}, Cr.Cir.Expr.field{1n, c1}, b, st,
+                    vm.eval_safe(in_func, Cr.Cir.Expr.field{1n, c1}, st, vm.and_l(SafeExpr(Cr.Cir.Expr.field{1n, c1}), SafeExpr(b), hs)),
+                    vm.eval_safe(in_func, b, st, vm.and_r(SafeExpr(Cr.Cir.Expr.field{1n, c1}), SafeExpr(b), hs)))
+                case 2n:
+                  vm.eval_safe_op_gen(in_func, Cr.Cir.Op.and{}, Cr.Cir.Expr.field{2n, c1}, b, st,
+                    vm.eval_safe(in_func, Cr.Cir.Expr.field{2n, c1}, st, vm.and_l(SafeExpr(Cr.Cir.Expr.field{2n, c1}), SafeExpr(b), hs)),
+                    vm.eval_safe(in_func, b, st, vm.and_r(SafeExpr(Cr.Cir.Expr.field{2n, c1}), SafeExpr(b), hs)))
+                case 3n:
+                  match b:
+                    case Cr.Cir.Expr.const{+n2}:
+                      +hw = vm.u32_eq_ok(n2, 255, vm.and_l(U32.is_eq(n2, 255), SafeExpr(c1), hs))
+                      vm.eval_safe_mask_l(in_func, c1, n2, st, hw, vm.eval_safe(in_func, c1, st, vm.and_r(U32.is_eq(n2, 255), SafeExpr(c1), hs)))
+                    case Cr.Cir.Expr.get{+r2}:
+                      vm.eval_safe_op_gen(in_func, Cr.Cir.Op.and{}, Cr.Cir.Expr.field{3n, c1}, Cr.Cir.Expr.get{r2}, st,
+                        vm.eval_safe(in_func, Cr.Cir.Expr.field{3n, c1}, st, vm.and_l(SafeExpr(Cr.Cir.Expr.field{3n, c1}), SafeExpr(Cr.Cir.Expr.get{r2}), hs)),
+                        vm.eval_safe(in_func, Cr.Cir.Expr.get{r2}, st, vm.and_r(SafeExpr(Cr.Cir.Expr.field{3n, c1}), SafeExpr(Cr.Cir.Expr.get{r2}), hs)))
+                    case Cr.Cir.Expr.op{+o2, +a2, +b2}:
+                      vm.eval_safe_op_gen(in_func, Cr.Cir.Op.and{}, Cr.Cir.Expr.field{3n, c1}, Cr.Cir.Expr.op{o2, a2, b2}, st,
+                        vm.eval_safe(in_func, Cr.Cir.Expr.field{3n, c1}, st, vm.and_l(SafeExpr(Cr.Cir.Expr.field{3n, c1}), SafeExpr(Cr.Cir.Expr.op{o2, a2, b2}), hs)),
+                        vm.eval_safe(in_func, Cr.Cir.Expr.op{o2, a2, b2}, st, vm.and_r(SafeExpr(Cr.Cir.Expr.field{3n, c1}), SafeExpr(Cr.Cir.Expr.op{o2, a2, b2}), hs)))
+                    case Cr.Cir.Expr.eqz{+x2}:
+                      vm.eval_safe_op_gen(in_func, Cr.Cir.Op.and{}, Cr.Cir.Expr.field{3n, c1}, Cr.Cir.Expr.eqz{x2}, st,
+                        vm.eval_safe(in_func, Cr.Cir.Expr.field{3n, c1}, st, vm.and_l(SafeExpr(Cr.Cir.Expr.field{3n, c1}), SafeExpr(Cr.Cir.Expr.eqz{x2}), hs)),
+                        vm.eval_safe(in_func, Cr.Cir.Expr.eqz{x2}, st, vm.and_r(SafeExpr(Cr.Cir.Expr.field{3n, c1}), SafeExpr(Cr.Cir.Expr.eqz{x2}), hs)))
+                    case Cr.Cir.Expr.field{+k2, +c2}:
+                      vm.eval_safe_op_gen(in_func, Cr.Cir.Op.and{}, Cr.Cir.Expr.field{3n, c1}, Cr.Cir.Expr.field{k2, c2}, st,
+                        vm.eval_safe(in_func, Cr.Cir.Expr.field{3n, c1}, st, vm.and_l(SafeExpr(Cr.Cir.Expr.field{3n, c1}), SafeExpr(Cr.Cir.Expr.field{k2, c2}), hs)),
+                        vm.eval_safe(in_func, Cr.Cir.Expr.field{k2, c2}, st, vm.and_r(SafeExpr(Cr.Cir.Expr.field{3n, c1}), SafeExpr(Cr.Cir.Expr.field{k2, c2}), hs)))
+                    case Cr.Cir.Expr.byte{+i2}:
+                      vm.eval_safe_op_gen(in_func, Cr.Cir.Op.and{}, Cr.Cir.Expr.field{3n, c1}, Cr.Cir.Expr.byte{i2}, st,
+                        vm.eval_safe(in_func, Cr.Cir.Expr.field{3n, c1}, st, vm.and_l(SafeExpr(Cr.Cir.Expr.field{3n, c1}), SafeExpr(Cr.Cir.Expr.byte{i2}), hs)),
+                        vm.eval_safe(in_func, Cr.Cir.Expr.byte{i2}, st, vm.and_r(SafeExpr(Cr.Cir.Expr.field{3n, c1}), SafeExpr(Cr.Cir.Expr.byte{i2}), hs)))
+                    case Cr.Cir.Expr.size{}:
+                      vm.eval_safe_op_gen(in_func, Cr.Cir.Op.and{}, Cr.Cir.Expr.field{3n, c1}, Cr.Cir.Expr.size{}, st,
+                        vm.eval_safe(in_func, Cr.Cir.Expr.field{3n, c1}, st, vm.and_l(SafeExpr(Cr.Cir.Expr.field{3n, c1}), SafeExpr(Cr.Cir.Expr.size{}), hs)),
+                        vm.eval_safe(in_func, Cr.Cir.Expr.size{}, st, vm.and_r(SafeExpr(Cr.Cir.Expr.field{3n, c1}), SafeExpr(Cr.Cir.Expr.size{}), hs)))
+                case 4n+j:
+                  vm.eval_safe_op_gen(in_func, Cr.Cir.Op.and{}, Cr.Cir.Expr.field{4n+j, c1}, b, st,
+                    vm.eval_safe(in_func, Cr.Cir.Expr.field{4n+j, c1}, st, vm.and_l(SafeExpr(Cr.Cir.Expr.field{4n+j, c1}), SafeExpr(b), hs)),
+                    vm.eval_safe(in_func, b, st, vm.and_r(SafeExpr(Cr.Cir.Expr.field{4n+j, c1}), SafeExpr(b), hs)))
+            case Cr.Cir.Expr.byte{+i1}:
+              vm.eval_safe_op_gen(in_func, Cr.Cir.Op.and{}, Cr.Cir.Expr.byte{i1}, b, st,
+                vm.eval_safe(in_func, Cr.Cir.Expr.byte{i1}, st, vm.and_l(SafeExpr(Cr.Cir.Expr.byte{i1}), SafeExpr(b), hs)),
+                vm.eval_safe(in_func, b, st, vm.and_r(SafeExpr(Cr.Cir.Expr.byte{i1}), SafeExpr(b), hs)))
+            case Cr.Cir.Expr.size{}:
+              vm.eval_safe_op_gen(in_func, Cr.Cir.Op.and{}, Cr.Cir.Expr.size{}, b, st,
+                vm.eval_safe(in_func, Cr.Cir.Expr.size{}, st, vm.and_l(SafeExpr(Cr.Cir.Expr.size{}), SafeExpr(b), hs)),
+                vm.eval_safe(in_func, b, st, vm.and_r(SafeExpr(Cr.Cir.Expr.size{}), SafeExpr(b), hs)))
+        case Cr.Cir.Op.or{}:
+          vm.eval_safe_op_gen(in_func, Cr.Cir.Op.or{}, a, b, st,
+            vm.eval_safe(in_func, a, st, vm.and_l(SafeExpr(a), SafeExpr(b), hs)),
+            vm.eval_safe(in_func, b, st, vm.and_r(SafeExpr(a), SafeExpr(b), hs)))
+        case Cr.Cir.Op.shl{}:
+          vm.eval_safe_op_gen(in_func, Cr.Cir.Op.shl{}, a, b, st,
+            vm.eval_safe(in_func, a, st, vm.and_l(SafeExpr(a), SafeExpr(b), hs)),
+            vm.eval_safe(in_func, b, st, vm.and_r(SafeExpr(a), SafeExpr(b), hs)))
+        case Cr.Cir.Op.shr_u{}:
+          vm.eval_safe_op_gen(in_func, Cr.Cir.Op.shr_u{}, a, b, st,
+            vm.eval_safe(in_func, a, st, vm.and_l(SafeExpr(a), SafeExpr(b), hs)),
+            vm.eval_safe(in_func, b, st, vm.and_r(SafeExpr(a), SafeExpr(b), hs)))
+        case Cr.Cir.Op.eq{}:
+          vm.eval_safe_op_gen(in_func, Cr.Cir.Op.eq{}, a, b, st,
+            vm.eval_safe(in_func, a, st, vm.and_l(SafeExpr(a), SafeExpr(b), hs)),
+            vm.eval_safe(in_func, b, st, vm.and_r(SafeExpr(a), SafeExpr(b), hs)))
+        case Cr.Cir.Op.ne{}:
+          vm.eval_safe_op_gen(in_func, Cr.Cir.Op.ne{}, a, b, st,
+            vm.eval_safe(in_func, a, st, vm.and_l(SafeExpr(a), SafeExpr(b), hs)),
+            vm.eval_safe(in_func, b, st, vm.and_r(SafeExpr(a), SafeExpr(b), hs)))
+        case Cr.Cir.Op.lt_u{}:
+          vm.eval_safe_op_gen(in_func, Cr.Cir.Op.lt_u{}, a, b, st,
+            vm.eval_safe(in_func, a, st, vm.and_l(SafeExpr(a), SafeExpr(b), hs)),
+            vm.eval_safe(in_func, b, st, vm.and_r(SafeExpr(a), SafeExpr(b), hs)))
+        case Cr.Cir.Op.gt_u{}:
+          vm.eval_safe_op_gen(in_func, Cr.Cir.Op.gt_u{}, a, b, st,
+            vm.eval_safe(in_func, a, st, vm.and_l(SafeExpr(a), SafeExpr(b), hs)),
+            vm.eval_safe(in_func, b, st, vm.and_r(SafeExpr(a), SafeExpr(b), hs)))
+        case Cr.Cir.Op.le_u{}:
+          vm.eval_safe_op_gen(in_func, Cr.Cir.Op.le_u{}, a, b, st,
+            vm.eval_safe(in_func, a, st, vm.and_l(SafeExpr(a), SafeExpr(b), hs)),
+            vm.eval_safe(in_func, b, st, vm.and_r(SafeExpr(a), SafeExpr(b), hs)))
+        case Cr.Cir.Op.ge_u{}:
+          vm.eval_safe_op_gen(in_func, Cr.Cir.Op.ge_u{}, a, b, st,
+            vm.eval_safe(in_func, a, st, vm.and_l(SafeExpr(a), SafeExpr(b), hs)),
+            vm.eval_safe(in_func, b, st, vm.and_r(SafeExpr(a), SafeExpr(b), hs)))
     case Cr.Cir.Expr.field{+k, +c}:
       match k:
         case 0n:
@@ -6588,14 +6791,8 @@ def vm.eval_safe(+in_func: Bool, e: Cr.Cir.Expr, +st: Cr.Cir.State,
           K.bool.ff({Cr.Cir.eval.field(3n, Cr.Cir.eval.in(in_func, c, st), st) ==
             Cr.Cir.eval.field(3n, Cr.Cir.eval.in(in_func, c, StripState(st)), StripState(st)) : Maybe<&2, U32>}, hs)
         case 4n+kp:
-          +ec = vm.eval_safe(in_func, c, st, hs)
-          Equal.trans(Maybe<&2, U32>,
-            Cr.Cir.eval.field(4n+kp, Cr.Cir.eval.in(in_func, c, st), st),
-            Cr.Cir.eval.field(4n+kp, Cr.Cir.eval.in(in_func, c, st), StripState(st)),
-            Cr.Cir.eval.field(4n+kp, Cr.Cir.eval.in(in_func, c, StripState(st)), StripState(st)),
-            vm.strip_eval_field(4n+kp, Cr.Cir.eval.in(in_func, c, st), st, i => _ => vm.strip_fd_ge4(kp, Lg.St.cells(st), i)),
-            Equal.cong(Maybe<&2, U32>, Maybe<&2, U32>, z => Cr.Cir.eval.field(4n+kp, z, StripState(st)),
-              Cr.Cir.eval.in(in_func, c, st), Cr.Cir.eval.in(in_func, c, StripState(st)), ec))
+          K.bool.ff({Cr.Cir.eval.field(4n+kp, Cr.Cir.eval.in(in_func, c, st), st) ==
+            Cr.Cir.eval.field(4n+kp, Cr.Cir.eval.in(in_func, c, StripState(st)), StripState(st)) : Maybe<&2, U32>}, hs)
 
 def vm.eval_many_safe(+in_func: Bool, es: List<&2, Cr.Cir.Expr>, +st: Cr.Cir.State,
   +hs: {SafeExprs(es) == True{} : Bool}) ->
@@ -6699,7 +6896,7 @@ def vm.out_inv_emit(v: Maybe<&2, U32>, st: Cr.Cir.State, +x: Hp.Cx, +meta: Mc.Im
     case None{} _:
       Unit{}
 
-def vm.out_inv_emit_in(in_func: Bool, +e: Cr.Cir.Expr, st: Cr.Cir.State, +x: Hp.Cx, +meta: Mc.Img.Trie,
+def vm.out_inv_emit_in(in_func: Bool, +e: Cr.Cir.Expr, +st: Cr.Cir.State, +x: Hp.Cx, +meta: Mc.Img.Trie,
   +rm: RefMetaOk(x, meta, Lg.St.cells(st))) ->
   OutInv(Cr.Cir.exec.emit.in(in_func, e, st), st2 => RefMetaOk(x, meta, Lg.St.cells(st2))):
   match in_func:
@@ -6733,17 +6930,19 @@ def vm.out_inv_store12(+k: Nat, c: Maybe<&2, U32>, v: Maybe<&2, U32>, st: Cr.Cir
     case Some{+i} Some{+w} Cr.Cir.State{+rg, +cl, +fr, +nx, +fi, +im, +pg, +lm, +in0, +ou, +on}:
       vm.out_inv_store12_if(Cr.Cir.is_cell(i, im, fi, nx), k, i, w,
         Cr.Cir.State{rg, cl, fr, nx, fi, im, pg, lm, in0, ou, on}, x, meta, hk, rm)
-    case _ _ _:
+    case Some{_} None{} Cr.Cir.State{_, _, _, _, _, _, _, _, _, _, _}:
+      Unit{}
+    case None{} _ Cr.Cir.State{_, _, _, _, _, _, _, _, _, _, _}:
       Unit{}
 
 # PureSafeStmt lockstep commutation (unconditional!)
-def vm.exec_pure_safe(s: Cr.Cir.Stmt, +fuel: Nat, +funcs: List<&2, Cr.Cir.Func>, +in_func: Bool, +st: Cr.Cir.State,
+def vm.exec_pure_safe(+fuel: Nat, s: Cr.Cir.Stmt, +funcs: List<&2, Cr.Cir.Func>, +in_func: Bool, +st: Cr.Cir.State,
   +hs: {PureSafeStmt(s) == True{} : Bool}) ->
   {StripOut(Cr.Cir.exec.go(fuel, funcs, in_func, s, st)) == Cr.Cir.exec.go(fuel, funcs, in_func, s, StripState(st)) : Cr.Cir.Out}:
-  match s:
-    case Cr.Cir.Stmt.nop{}:
+  match fuel s:
+    case 0n Cr.Cir.Stmt.nop{}:
       {==}
-    case Cr.Cir.Stmt.set{+r, +e}:
+    case 0n Cr.Cir.Stmt.set{+r, +e}:
       +ee = vm.eval_safe(in_func, e, st, hs)
       Equal.trans(Cr.Cir.Out,
         StripOut(Cr.Cir.exec.set(r, Cr.Cir.eval.in(in_func, e, st), st)),
@@ -6752,7 +6951,7 @@ def vm.exec_pure_safe(s: Cr.Cir.Stmt, +fuel: Nat, +funcs: List<&2, Cr.Cir.Func>,
         vm.strip_exec_set(r, Cr.Cir.eval.in(in_func, e, st), st),
         Equal.cong(Maybe<&2, U32>, Cr.Cir.Out, z => Cr.Cir.exec.set(r, z, StripState(st)),
           Cr.Cir.eval.in(in_func, e, st), Cr.Cir.eval.in(in_func, e, StripState(st)), ee))
-    case Cr.Cir.Stmt.store{+k, +c, +v}:
+    case 0n Cr.Cir.Stmt.store{+k, +c, +v}:
       match k:
         case 1n:
           +ec = vm.eval_safe(in_func, c, st, vm.and_l(SafeExpr(c), SafeExpr(v), hs))
@@ -6787,70 +6986,70 @@ def vm.exec_pure_safe(s: Cr.Cir.Stmt, +fuel: Nat, +funcs: List<&2, Cr.Cir.Func>,
               Equal.cong(Maybe<&2, U32>, Cr.Cir.Out, z => Cr.Cir.exec.store(2n, Cr.Cir.eval.in(in_func, c, StripState(st)), z, StripState(st)),
                 Cr.Cir.eval.in(in_func, v, st), Cr.Cir.eval.in(in_func, v, StripState(st)), ev)))
         case 0n:
-          K.bool.ff({StripOut(Cr.Cir.exec.go(fuel, funcs, in_func, Cr.Cir.Stmt.store{0n, c, v}, st)) ==
-            Cr.Cir.exec.go(fuel, funcs, in_func, Cr.Cir.Stmt.store{0n, c, v}, StripState(st)) : Cr.Cir.Out}, hs)
+          K.bool.ff({StripOut(Cr.Cir.exec.go(0n, funcs, in_func, Cr.Cir.Stmt.store{0n, c, v}, st)) ==
+            Cr.Cir.exec.go(0n, funcs, in_func, Cr.Cir.Stmt.store{0n, c, v}, StripState(st)) : Cr.Cir.Out}, hs)
         case 3n+kp:
-          K.bool.ff({StripOut(Cr.Cir.exec.go(fuel, funcs, in_func, Cr.Cir.Stmt.store{3n+kp, c, v}, st)) ==
-            Cr.Cir.exec.go(fuel, funcs, in_func, Cr.Cir.Stmt.store{3n+kp, c, v}, StripState(st)) : Cr.Cir.Out}, hs)
-    case Cr.Cir.Stmt.alloc{+r}:
+          K.bool.ff({StripOut(Cr.Cir.exec.go(0n, funcs, in_func, Cr.Cir.Stmt.store{3n+kp, c, v}, st)) ==
+            Cr.Cir.exec.go(0n, funcs, in_func, Cr.Cir.Stmt.store{3n+kp, c, v}, StripState(st)) : Cr.Cir.Out}, hs)
+    case 0n Cr.Cir.Stmt.alloc{+r}:
       vm.strip_exec_alloc(r, st)
-    case Cr.Cir.Stmt.make{r, f0, f1, f2, f3}:
-      K.bool.ff({StripOut(Cr.Cir.exec.go(fuel, funcs, in_func, Cr.Cir.Stmt.make{r, f0, f1, f2, f3}, st)) ==
-        Cr.Cir.exec.go(fuel, funcs, in_func, Cr.Cir.Stmt.make{r, f0, f1, f2, f3}, StripState(st)) : Cr.Cir.Out}, hs)
-    case Cr.Cir.Stmt.release{c}:
-      K.bool.ff({StripOut(Cr.Cir.exec.go(fuel, funcs, in_func, Cr.Cir.Stmt.release{c}, st)) ==
-        Cr.Cir.exec.go(fuel, funcs, in_func, Cr.Cir.Stmt.release{c}, StripState(st)) : Cr.Cir.Out}, hs)
-    case Cr.Cir.Stmt.emit{+v}:
+    case 0n Cr.Cir.Stmt.make{r, f0, f1, f2, f3}:
+      K.bool.ff({StripOut(Cr.Cir.exec.go(0n, funcs, in_func, Cr.Cir.Stmt.make{r, f0, f1, f2, f3}, st)) ==
+        Cr.Cir.exec.go(0n, funcs, in_func, Cr.Cir.Stmt.make{r, f0, f1, f2, f3}, StripState(st)) : Cr.Cir.Out}, hs)
+    case 0n Cr.Cir.Stmt.release{c}:
+      K.bool.ff({StripOut(Cr.Cir.exec.go(0n, funcs, in_func, Cr.Cir.Stmt.release{c}, st)) ==
+        Cr.Cir.exec.go(0n, funcs, in_func, Cr.Cir.Stmt.release{c}, StripState(st)) : Cr.Cir.Out}, hs)
+    case 0n Cr.Cir.Stmt.emit{+v}:
       vm.strip_exec_emit_in(in_func, v, st, vm.eval_safe(False{}, v, st, hs))
-    case Cr.Cir.Stmt.seq{+a, +b}:
+    case 0n Cr.Cir.Stmt.seq{+a, +b}:
       +ha = vm.and_l(PureSafeStmt(a), PureSafeStmt(b), hs)
       +hb = vm.and_r(PureSafeStmt(a), PureSafeStmt(b), hs)
-      +ea = vm.exec_pure_safe(a, fuel, funcs, in_func, st, ha)
+      +ea = vm.exec_pure_safe(0n, a, funcs, in_func, st, ha)
       Equal.trans(Cr.Cir.Out,
-        StripOut(Cr.Cir.exec.then(Cr.Cir.exec.go(fuel, funcs, in_func, a, st), t => Cr.Cir.exec.go(fuel, funcs, in_func, b, t))),
-        Cr.Cir.exec.then(StripOut(Cr.Cir.exec.go(fuel, funcs, in_func, a, st)), t => Cr.Cir.exec.go(fuel, funcs, in_func, b, t)),
-        Cr.Cir.exec.then(Cr.Cir.exec.go(fuel, funcs, in_func, a, StripState(st)), t => Cr.Cir.exec.go(fuel, funcs, in_func, b, t)),
-        vm.strip_out_then(Cr.Cir.exec.go(fuel, funcs, in_func, a, st), _ => Unit,
-          t => Cr.Cir.exec.go(fuel, funcs, in_func, b, t), t => Cr.Cir.exec.go(fuel, funcs, in_func, b, t),
-          vm.out_next_unit(Cr.Cir.exec.go(fuel, funcs, in_func, a, st)),
-          t => _ => vm.exec_pure_safe(b, fuel, funcs, in_func, t, hb)),
-        Equal.cong(Cr.Cir.Out, Cr.Cir.Out, z => Cr.Cir.exec.then(z, t => Cr.Cir.exec.go(fuel, funcs, in_func, b, t)),
-          StripOut(Cr.Cir.exec.go(fuel, funcs, in_func, a, st)), Cr.Cir.exec.go(fuel, funcs, in_func, a, StripState(st)), ea))
-    case Cr.Cir.Stmt.if{+c, +t, +e}:
+        StripOut(Cr.Cir.exec.then(Cr.Cir.exec.go(0n, funcs, in_func, a, st), t => Cr.Cir.exec.go(0n, funcs, in_func, b, t))),
+        Cr.Cir.exec.then(StripOut(Cr.Cir.exec.go(0n, funcs, in_func, a, st)), t => Cr.Cir.exec.go(0n, funcs, in_func, b, t)),
+        Cr.Cir.exec.then(Cr.Cir.exec.go(0n, funcs, in_func, a, StripState(st)), t => Cr.Cir.exec.go(0n, funcs, in_func, b, t)),
+        vm.strip_out_then(Cr.Cir.exec.go(0n, funcs, in_func, a, st), _ => Unit,
+          t => Cr.Cir.exec.go(0n, funcs, in_func, b, t), t => Cr.Cir.exec.go(0n, funcs, in_func, b, t),
+          vm.out_next_unit(Cr.Cir.exec.go(0n, funcs, in_func, a, st)),
+          t => _ => vm.exec_pure_safe(0n, b, funcs, in_func, t, hb)),
+        Equal.cong(Cr.Cir.Out, Cr.Cir.Out, z => Cr.Cir.exec.then(z, t => Cr.Cir.exec.go(0n, funcs, in_func, b, t)),
+          StripOut(Cr.Cir.exec.go(0n, funcs, in_func, a, st)), Cr.Cir.exec.go(0n, funcs, in_func, a, StripState(st)), ea))
+    case 0n Cr.Cir.Stmt.if{+c, +t, +e}:
       +hc = vm.and_l(SafeExpr(c), PureSafeStmt(t), vm.and_l(SafeExpr(c) && PureSafeStmt(t), PureSafeStmt(e), hs))
       +ht = vm.and_r(SafeExpr(c), PureSafeStmt(t), vm.and_l(SafeExpr(c) && PureSafeStmt(t), PureSafeStmt(e), hs))
       +he = vm.and_r(SafeExpr(c) && PureSafeStmt(t), PureSafeStmt(e), hs)
       +ec = vm.eval_safe(in_func, c, st, hc)
       Equal.trans(Cr.Cir.Out,
         StripOut(Cr.Cir.exec.no_br(Cr.Cir.exec.if(Cr.Cir.eval.in(in_func, c, st),
-          u => Cr.Cir.exec.go(fuel, funcs, in_func, t, st), u => Cr.Cir.exec.go(fuel, funcs, in_func, e, st)))),
+          u => Cr.Cir.exec.go(0n, funcs, in_func, t, st), u => Cr.Cir.exec.go(0n, funcs, in_func, e, st)))),
         Cr.Cir.exec.no_br(StripOut(Cr.Cir.exec.if(Cr.Cir.eval.in(in_func, c, st),
-          u => Cr.Cir.exec.go(fuel, funcs, in_func, t, st), u => Cr.Cir.exec.go(fuel, funcs, in_func, e, st)))),
+          u => Cr.Cir.exec.go(0n, funcs, in_func, t, st), u => Cr.Cir.exec.go(0n, funcs, in_func, e, st)))),
         Cr.Cir.exec.no_br(Cr.Cir.exec.if(Cr.Cir.eval.in(in_func, c, StripState(st)),
-          u => Cr.Cir.exec.go(fuel, funcs, in_func, t, StripState(st)), u => Cr.Cir.exec.go(fuel, funcs, in_func, e, StripState(st)))),
+          u => Cr.Cir.exec.go(0n, funcs, in_func, t, StripState(st)), u => Cr.Cir.exec.go(0n, funcs, in_func, e, StripState(st)))),
         vm.strip_out_no_br(Cr.Cir.exec.if(Cr.Cir.eval.in(in_func, c, st),
-          u => Cr.Cir.exec.go(fuel, funcs, in_func, t, st), u => Cr.Cir.exec.go(fuel, funcs, in_func, e, st))),
+          u => Cr.Cir.exec.go(0n, funcs, in_func, t, st), u => Cr.Cir.exec.go(0n, funcs, in_func, e, st))),
         Equal.cong(Cr.Cir.Out, Cr.Cir.Out, z => Cr.Cir.exec.no_br(z),
           StripOut(Cr.Cir.exec.if(Cr.Cir.eval.in(in_func, c, st),
-            u => Cr.Cir.exec.go(fuel, funcs, in_func, t, st), u => Cr.Cir.exec.go(fuel, funcs, in_func, e, st))),
+            u => Cr.Cir.exec.go(0n, funcs, in_func, t, st), u => Cr.Cir.exec.go(0n, funcs, in_func, e, st))),
           Cr.Cir.exec.if(Cr.Cir.eval.in(in_func, c, StripState(st)),
-            u => Cr.Cir.exec.go(fuel, funcs, in_func, t, StripState(st)), u => Cr.Cir.exec.go(fuel, funcs, in_func, e, StripState(st))),
+            u => Cr.Cir.exec.go(0n, funcs, in_func, t, StripState(st)), u => Cr.Cir.exec.go(0n, funcs, in_func, e, StripState(st))),
           Equal.trans(Cr.Cir.Out,
             StripOut(Cr.Cir.exec.if(Cr.Cir.eval.in(in_func, c, st),
-              u => Cr.Cir.exec.go(fuel, funcs, in_func, t, st), u => Cr.Cir.exec.go(fuel, funcs, in_func, e, st))),
+              u => Cr.Cir.exec.go(0n, funcs, in_func, t, st), u => Cr.Cir.exec.go(0n, funcs, in_func, e, st))),
             Cr.Cir.exec.if(Cr.Cir.eval.in(in_func, c, st),
-              u => Cr.Cir.exec.go(fuel, funcs, in_func, t, StripState(st)), u => Cr.Cir.exec.go(fuel, funcs, in_func, e, StripState(st))),
+              u => Cr.Cir.exec.go(0n, funcs, in_func, t, StripState(st)), u => Cr.Cir.exec.go(0n, funcs, in_func, e, StripState(st))),
             Cr.Cir.exec.if(Cr.Cir.eval.in(in_func, c, StripState(st)),
-              u => Cr.Cir.exec.go(fuel, funcs, in_func, t, StripState(st)), u => Cr.Cir.exec.go(fuel, funcs, in_func, e, StripState(st))),
+              u => Cr.Cir.exec.go(0n, funcs, in_func, t, StripState(st)), u => Cr.Cir.exec.go(0n, funcs, in_func, e, StripState(st))),
             vm.strip_out_if(Cr.Cir.eval.in(in_func, c, st),
-              u => Cr.Cir.exec.go(fuel, funcs, in_func, t, st), u => Cr.Cir.exec.go(fuel, funcs, in_func, t, StripState(st)),
-              u => Cr.Cir.exec.go(fuel, funcs, in_func, e, st), u => Cr.Cir.exec.go(fuel, funcs, in_func, e, StripState(st)),
-              _ => _ => _ => vm.exec_pure_safe(t, fuel, funcs, in_func, st, ht),
-              _ => _ => _ => vm.exec_pure_safe(e, fuel, funcs, in_func, st, he)),
+              u => Cr.Cir.exec.go(0n, funcs, in_func, t, st), u => Cr.Cir.exec.go(0n, funcs, in_func, t, StripState(st)),
+              u => Cr.Cir.exec.go(0n, funcs, in_func, e, st), u => Cr.Cir.exec.go(0n, funcs, in_func, e, StripState(st)),
+              _ => _ => _ => vm.exec_pure_safe(0n, t, funcs, in_func, st, ht),
+              _ => _ => _ => vm.exec_pure_safe(0n, e, funcs, in_func, st, he)),
             Equal.cong(Maybe<&2, U32>, Cr.Cir.Out,
-              z => Cr.Cir.exec.if(z, u => Cr.Cir.exec.go(fuel, funcs, in_func, t, StripState(st)), u => Cr.Cir.exec.go(fuel, funcs, in_func, e, StripState(st))),
+              z => Cr.Cir.exec.if(z, u => Cr.Cir.exec.go(0n, funcs, in_func, t, StripState(st)), u => Cr.Cir.exec.go(0n, funcs, in_func, e, StripState(st))),
               Cr.Cir.eval.in(in_func, c, st), Cr.Cir.eval.in(in_func, c, StripState(st)), ec))))
-    case Cr.Cir.Stmt.br_table{+e, +n}:
+    case 0n Cr.Cir.Stmt.br_table{+e, +n}:
       +ee = vm.eval_safe(in_func, e, st, hs)
       Equal.trans(Cr.Cir.Out,
         StripOut(Cr.Cir.exec.br_table(Cr.Cir.eval.in(in_func, e, st), n, st)),
@@ -6859,90 +7058,239 @@ def vm.exec_pure_safe(s: Cr.Cir.Stmt, +fuel: Nat, +funcs: List<&2, Cr.Cir.Func>,
         vm.strip_out_br_table(Cr.Cir.eval.in(in_func, e, st), n, st),
         Equal.cong(Maybe<&2, U32>, Cr.Cir.Out, z => Cr.Cir.exec.br_table(z, n, StripState(st)),
           Cr.Cir.eval.in(in_func, e, st), Cr.Cir.eval.in(in_func, e, StripState(st)), ee))
-    case Cr.Cir.Stmt.arm{+inner, +body, +rem}:
+    case 0n Cr.Cir.Stmt.arm{+inner, +body, +rem}:
       +hi = vm.and_l(PureSafeStmt(inner), PureSafeStmt(body), hs)
       +hb = vm.and_r(PureSafeStmt(inner), PureSafeStmt(body), hs)
-      +ei = vm.exec_pure_safe(inner, fuel, funcs, in_func, st, hi)
+      +ei = vm.exec_pure_safe(0n, inner, funcs, in_func, st, hi)
       Equal.trans(Cr.Cir.Out,
-        StripOut(Cr.Cir.exec.arm(Cr.Cir.exec.go(fuel, funcs, in_func, inner, st), rem, t => Cr.Cir.exec.go(fuel, funcs, in_func, body, t))),
-        Cr.Cir.exec.arm(StripOut(Cr.Cir.exec.go(fuel, funcs, in_func, inner, st)), rem, t => Cr.Cir.exec.go(fuel, funcs, in_func, body, t)),
-        Cr.Cir.exec.arm(Cr.Cir.exec.go(fuel, funcs, in_func, inner, StripState(st)), rem, t => Cr.Cir.exec.go(fuel, funcs, in_func, body, t)),
-        vm.strip_out_arm(Cr.Cir.exec.go(fuel, funcs, in_func, inner, st), rem, _ => Unit,
-          t => Cr.Cir.exec.go(fuel, funcs, in_func, body, t), t => Cr.Cir.exec.go(fuel, funcs, in_func, body, t),
-          vm.out_next_unit(Cr.Cir.exec.go(fuel, funcs, in_func, inner, st)),
-          t => _ => vm.exec_pure_safe(body, fuel, funcs, in_func, t, hb)),
-        Equal.cong(Cr.Cir.Out, Cr.Cir.Out, z => Cr.Cir.exec.arm(z, rem, t => Cr.Cir.exec.go(fuel, funcs, in_func, body, t)),
-          StripOut(Cr.Cir.exec.go(fuel, funcs, in_func, inner, st)), Cr.Cir.exec.go(fuel, funcs, in_func, inner, StripState(st)), ei))
-    case Cr.Cir.Stmt.switch_end{+inner, +other}:
+        StripOut(Cr.Cir.exec.arm(Cr.Cir.exec.go(0n, funcs, in_func, inner, st), rem, t => Cr.Cir.exec.go(0n, funcs, in_func, body, t))),
+        Cr.Cir.exec.arm(StripOut(Cr.Cir.exec.go(0n, funcs, in_func, inner, st)), rem, t => Cr.Cir.exec.go(0n, funcs, in_func, body, t)),
+        Cr.Cir.exec.arm(Cr.Cir.exec.go(0n, funcs, in_func, inner, StripState(st)), rem, t => Cr.Cir.exec.go(0n, funcs, in_func, body, t)),
+        vm.strip_out_arm(Cr.Cir.exec.go(0n, funcs, in_func, inner, st), rem, _ => Unit,
+          t => Cr.Cir.exec.go(0n, funcs, in_func, body, t), t => Cr.Cir.exec.go(0n, funcs, in_func, body, t),
+          vm.out_next_unit(Cr.Cir.exec.go(0n, funcs, in_func, inner, st)),
+          t => _ => vm.exec_pure_safe(0n, body, funcs, in_func, t, hb)),
+        Equal.cong(Cr.Cir.Out, Cr.Cir.Out, z => Cr.Cir.exec.arm(z, rem, t => Cr.Cir.exec.go(0n, funcs, in_func, body, t)),
+          StripOut(Cr.Cir.exec.go(0n, funcs, in_func, inner, st)), Cr.Cir.exec.go(0n, funcs, in_func, inner, StripState(st)), ei))
+    case 0n Cr.Cir.Stmt.switch_end{+inner, +other}:
       +hi = vm.and_l(PureSafeStmt(inner), PureSafeStmt(other), hs)
       +ho = vm.and_r(PureSafeStmt(inner), PureSafeStmt(other), hs)
-      +ei = vm.exec_pure_safe(inner, fuel, funcs, in_func, st, hi)
+      +ei = vm.exec_pure_safe(0n, inner, funcs, in_func, st, hi)
       Equal.trans(Cr.Cir.Out,
-        StripOut(Cr.Cir.exec.switch_end(Cr.Cir.exec.go(fuel, funcs, in_func, inner, st), t => Cr.Cir.exec.go(fuel, funcs, in_func, other, t))),
-        Cr.Cir.exec.switch_end(StripOut(Cr.Cir.exec.go(fuel, funcs, in_func, inner, st)), t => Cr.Cir.exec.go(fuel, funcs, in_func, other, t)),
-        Cr.Cir.exec.switch_end(Cr.Cir.exec.go(fuel, funcs, in_func, inner, StripState(st)), t => Cr.Cir.exec.go(fuel, funcs, in_func, other, t)),
-        vm.strip_out_switch_end(Cr.Cir.exec.go(fuel, funcs, in_func, inner, st), _ => Unit,
-          t => Cr.Cir.exec.go(fuel, funcs, in_func, other, t), t => Cr.Cir.exec.go(fuel, funcs, in_func, other, t),
-          vm.out_next_unit(Cr.Cir.exec.go(fuel, funcs, in_func, inner, st)),
-          t => _ => vm.exec_pure_safe(other, fuel, funcs, in_func, t, ho)),
-        Equal.cong(Cr.Cir.Out, Cr.Cir.Out, z => Cr.Cir.exec.switch_end(z, t => Cr.Cir.exec.go(fuel, funcs, in_func, other, t)),
-          StripOut(Cr.Cir.exec.go(fuel, funcs, in_func, inner, st)), Cr.Cir.exec.go(fuel, funcs, in_func, inner, StripState(st)), ei))
-    case Cr.Cir.Stmt.while{+c, +body}:
-      match fuel:
+        StripOut(Cr.Cir.exec.switch_end(Cr.Cir.exec.go(0n, funcs, in_func, inner, st), t => Cr.Cir.exec.go(0n, funcs, in_func, other, t))),
+        Cr.Cir.exec.switch_end(StripOut(Cr.Cir.exec.go(0n, funcs, in_func, inner, st)), t => Cr.Cir.exec.go(0n, funcs, in_func, other, t)),
+        Cr.Cir.exec.switch_end(Cr.Cir.exec.go(0n, funcs, in_func, inner, StripState(st)), t => Cr.Cir.exec.go(0n, funcs, in_func, other, t)),
+        vm.strip_out_switch_end(Cr.Cir.exec.go(0n, funcs, in_func, inner, st), _ => Unit,
+          t => Cr.Cir.exec.go(0n, funcs, in_func, other, t), t => Cr.Cir.exec.go(0n, funcs, in_func, other, t),
+          vm.out_next_unit(Cr.Cir.exec.go(0n, funcs, in_func, inner, st)),
+          t => _ => vm.exec_pure_safe(0n, other, funcs, in_func, t, ho)),
+        Equal.cong(Cr.Cir.Out, Cr.Cir.Out, z => Cr.Cir.exec.switch_end(z, t => Cr.Cir.exec.go(0n, funcs, in_func, other, t)),
+          StripOut(Cr.Cir.exec.go(0n, funcs, in_func, inner, st)), Cr.Cir.exec.go(0n, funcs, in_func, inner, StripState(st)), ei))
+    case 0n Cr.Cir.Stmt.while{+c, +body}:
+      {==}
+    case 0n Cr.Cir.Stmt.call{fn, args, dsts, oz}:
+      K.bool.ff({StripOut(Cr.Cir.exec.go(0n, funcs, in_func, Cr.Cir.Stmt.call{fn, args, dsts, oz}, st)) ==
+        Cr.Cir.exec.go(0n, funcs, in_func, Cr.Cir.Stmt.call{fn, args, dsts, oz}, StripState(st)) : Cr.Cir.Out}, hs)
+    case 0n Cr.Cir.Stmt.halt{+k}:
+      vm.strip_exec_halt_in(in_func, k, st)
+    case 1n+f Cr.Cir.Stmt.nop{}:
+      {==}
+    case 1n+f Cr.Cir.Stmt.set{+r, +e}:
+      +ee = vm.eval_safe(in_func, e, st, hs)
+      Equal.trans(Cr.Cir.Out,
+        StripOut(Cr.Cir.exec.set(r, Cr.Cir.eval.in(in_func, e, st), st)),
+        Cr.Cir.exec.set(r, Cr.Cir.eval.in(in_func, e, st), StripState(st)),
+        Cr.Cir.exec.set(r, Cr.Cir.eval.in(in_func, e, StripState(st)), StripState(st)),
+        vm.strip_exec_set(r, Cr.Cir.eval.in(in_func, e, st), st),
+        Equal.cong(Maybe<&2, U32>, Cr.Cir.Out, z => Cr.Cir.exec.set(r, z, StripState(st)),
+          Cr.Cir.eval.in(in_func, e, st), Cr.Cir.eval.in(in_func, e, StripState(st)), ee))
+    case 1n+f Cr.Cir.Stmt.store{+k, +c, +v}:
+      match k:
+        case 1n:
+          +ec = vm.eval_safe(in_func, c, st, vm.and_l(SafeExpr(c), SafeExpr(v), hs))
+          +ev = vm.eval_safe(in_func, v, st, vm.and_r(SafeExpr(c), SafeExpr(v), hs))
+          Equal.trans(Cr.Cir.Out,
+            StripOut(Cr.Cir.exec.store(1n, Cr.Cir.eval.in(in_func, c, st), Cr.Cir.eval.in(in_func, v, st), st)),
+            Cr.Cir.exec.store(1n, Cr.Cir.eval.in(in_func, c, st), Cr.Cir.eval.in(in_func, v, st), StripState(st)),
+            Cr.Cir.exec.store(1n, Cr.Cir.eval.in(in_func, c, StripState(st)), Cr.Cir.eval.in(in_func, v, StripState(st)), StripState(st)),
+            vm.strip_exec_store1(Cr.Cir.eval.in(in_func, c, st), Cr.Cir.eval.in(in_func, v, st), st),
+            Equal.trans(Cr.Cir.Out,
+              Cr.Cir.exec.store(1n, Cr.Cir.eval.in(in_func, c, st), Cr.Cir.eval.in(in_func, v, st), StripState(st)),
+              Cr.Cir.exec.store(1n, Cr.Cir.eval.in(in_func, c, StripState(st)), Cr.Cir.eval.in(in_func, v, st), StripState(st)),
+              Cr.Cir.exec.store(1n, Cr.Cir.eval.in(in_func, c, StripState(st)), Cr.Cir.eval.in(in_func, v, StripState(st)), StripState(st)),
+              Equal.cong(Maybe<&2, U32>, Cr.Cir.Out, z => Cr.Cir.exec.store(1n, z, Cr.Cir.eval.in(in_func, v, st), StripState(st)),
+                Cr.Cir.eval.in(in_func, c, st), Cr.Cir.eval.in(in_func, c, StripState(st)), ec),
+              Equal.cong(Maybe<&2, U32>, Cr.Cir.Out, z => Cr.Cir.exec.store(1n, Cr.Cir.eval.in(in_func, c, StripState(st)), z, StripState(st)),
+                Cr.Cir.eval.in(in_func, v, st), Cr.Cir.eval.in(in_func, v, StripState(st)), ev)))
+        case 2n:
+          +ec = vm.eval_safe(in_func, c, st, vm.and_l(SafeExpr(c), SafeExpr(v), hs))
+          +ev = vm.eval_safe(in_func, v, st, vm.and_r(SafeExpr(c), SafeExpr(v), hs))
+          Equal.trans(Cr.Cir.Out,
+            StripOut(Cr.Cir.exec.store(2n, Cr.Cir.eval.in(in_func, c, st), Cr.Cir.eval.in(in_func, v, st), st)),
+            Cr.Cir.exec.store(2n, Cr.Cir.eval.in(in_func, c, st), Cr.Cir.eval.in(in_func, v, st), StripState(st)),
+            Cr.Cir.exec.store(2n, Cr.Cir.eval.in(in_func, c, StripState(st)), Cr.Cir.eval.in(in_func, v, StripState(st)), StripState(st)),
+            vm.strip_exec_store2(Cr.Cir.eval.in(in_func, c, st), Cr.Cir.eval.in(in_func, v, st), st),
+            Equal.trans(Cr.Cir.Out,
+              Cr.Cir.exec.store(2n, Cr.Cir.eval.in(in_func, c, st), Cr.Cir.eval.in(in_func, v, st), StripState(st)),
+              Cr.Cir.exec.store(2n, Cr.Cir.eval.in(in_func, c, StripState(st)), Cr.Cir.eval.in(in_func, v, st), StripState(st)),
+              Cr.Cir.exec.store(2n, Cr.Cir.eval.in(in_func, c, StripState(st)), Cr.Cir.eval.in(in_func, v, StripState(st)), StripState(st)),
+              Equal.cong(Maybe<&2, U32>, Cr.Cir.Out, z => Cr.Cir.exec.store(2n, z, Cr.Cir.eval.in(in_func, v, st), StripState(st)),
+                Cr.Cir.eval.in(in_func, c, st), Cr.Cir.eval.in(in_func, c, StripState(st)), ec),
+              Equal.cong(Maybe<&2, U32>, Cr.Cir.Out, z => Cr.Cir.exec.store(2n, Cr.Cir.eval.in(in_func, c, StripState(st)), z, StripState(st)),
+                Cr.Cir.eval.in(in_func, v, st), Cr.Cir.eval.in(in_func, v, StripState(st)), ev)))
         case 0n:
-          {==}
-        case 1n+f:
-          +hc = vm.and_l(SafeExpr(c), PureSafeStmt(body), hs)
-          +hb = vm.and_r(SafeExpr(c), PureSafeStmt(body), hs)
-          +ec = vm.eval_safe(in_func, c, st, hc)
-          +eb = vm.exec_pure_safe(body, f, funcs, in_func, st, hb)
-          +rbody = Cr.Cir.exec.no_br(Cr.Cir.exec.go(f, funcs, in_func, body, st))
-          +ebn = Equal.trans(Cr.Cir.Out, StripOut(rbody),
-            Cr.Cir.exec.no_br(StripOut(Cr.Cir.exec.go(f, funcs, in_func, body, st))),
-            Cr.Cir.exec.no_br(Cr.Cir.exec.go(f, funcs, in_func, body, StripState(st))),
-            vm.strip_out_no_br(Cr.Cir.exec.go(f, funcs, in_func, body, st)),
-            Equal.cong(Cr.Cir.Out, Cr.Cir.Out, z => Cr.Cir.exec.no_br(z),
-              StripOut(Cr.Cir.exec.go(f, funcs, in_func, body, st)), Cr.Cir.exec.go(f, funcs, in_func, body, StripState(st)), eb))
+          K.bool.ff({StripOut(Cr.Cir.exec.go(1n+f, funcs, in_func, Cr.Cir.Stmt.store{0n, c, v}, st)) ==
+            Cr.Cir.exec.go(1n+f, funcs, in_func, Cr.Cir.Stmt.store{0n, c, v}, StripState(st)) : Cr.Cir.Out}, hs)
+        case 3n+kp:
+          K.bool.ff({StripOut(Cr.Cir.exec.go(1n+f, funcs, in_func, Cr.Cir.Stmt.store{3n+kp, c, v}, st)) ==
+            Cr.Cir.exec.go(1n+f, funcs, in_func, Cr.Cir.Stmt.store{3n+kp, c, v}, StripState(st)) : Cr.Cir.Out}, hs)
+    case 1n+f Cr.Cir.Stmt.alloc{+r}:
+      vm.strip_exec_alloc(r, st)
+    case 1n+f Cr.Cir.Stmt.make{r, f0, f1, f2, f3}:
+      K.bool.ff({StripOut(Cr.Cir.exec.go(1n+f, funcs, in_func, Cr.Cir.Stmt.make{r, f0, f1, f2, f3}, st)) ==
+        Cr.Cir.exec.go(1n+f, funcs, in_func, Cr.Cir.Stmt.make{r, f0, f1, f2, f3}, StripState(st)) : Cr.Cir.Out}, hs)
+    case 1n+f Cr.Cir.Stmt.release{c}:
+      K.bool.ff({StripOut(Cr.Cir.exec.go(1n+f, funcs, in_func, Cr.Cir.Stmt.release{c}, st)) ==
+        Cr.Cir.exec.go(1n+f, funcs, in_func, Cr.Cir.Stmt.release{c}, StripState(st)) : Cr.Cir.Out}, hs)
+    case 1n+f Cr.Cir.Stmt.emit{+v}:
+      vm.strip_exec_emit_in(in_func, v, st, vm.eval_safe(False{}, v, st, hs))
+    case 1n+f Cr.Cir.Stmt.seq{+a, +b}:
+      +ha = vm.and_l(PureSafeStmt(a), PureSafeStmt(b), hs)
+      +hb = vm.and_r(PureSafeStmt(a), PureSafeStmt(b), hs)
+      +ea = vm.exec_pure_safe(1n+f, a, funcs, in_func, st, ha)
+      Equal.trans(Cr.Cir.Out,
+        StripOut(Cr.Cir.exec.then(Cr.Cir.exec.go(1n+f, funcs, in_func, a, st), t => Cr.Cir.exec.go(1n+f, funcs, in_func, b, t))),
+        Cr.Cir.exec.then(StripOut(Cr.Cir.exec.go(1n+f, funcs, in_func, a, st)), t => Cr.Cir.exec.go(1n+f, funcs, in_func, b, t)),
+        Cr.Cir.exec.then(Cr.Cir.exec.go(1n+f, funcs, in_func, a, StripState(st)), t => Cr.Cir.exec.go(1n+f, funcs, in_func, b, t)),
+        vm.strip_out_then(Cr.Cir.exec.go(1n+f, funcs, in_func, a, st), _ => Unit,
+          t => Cr.Cir.exec.go(1n+f, funcs, in_func, b, t), t => Cr.Cir.exec.go(1n+f, funcs, in_func, b, t),
+          vm.out_next_unit(Cr.Cir.exec.go(1n+f, funcs, in_func, a, st)),
+          t => _ => vm.exec_pure_safe(1n+f, b, funcs, in_func, t, hb)),
+        Equal.cong(Cr.Cir.Out, Cr.Cir.Out, z => Cr.Cir.exec.then(z, t => Cr.Cir.exec.go(1n+f, funcs, in_func, b, t)),
+          StripOut(Cr.Cir.exec.go(1n+f, funcs, in_func, a, st)), Cr.Cir.exec.go(1n+f, funcs, in_func, a, StripState(st)), ea))
+    case 1n+f Cr.Cir.Stmt.if{+c, +t, +e}:
+      +hc = vm.and_l(SafeExpr(c), PureSafeStmt(t), vm.and_l(SafeExpr(c) && PureSafeStmt(t), PureSafeStmt(e), hs))
+      +ht = vm.and_r(SafeExpr(c), PureSafeStmt(t), vm.and_l(SafeExpr(c) && PureSafeStmt(t), PureSafeStmt(e), hs))
+      +he = vm.and_r(SafeExpr(c) && PureSafeStmt(t), PureSafeStmt(e), hs)
+      +ec = vm.eval_safe(in_func, c, st, hc)
+      Equal.trans(Cr.Cir.Out,
+        StripOut(Cr.Cir.exec.no_br(Cr.Cir.exec.if(Cr.Cir.eval.in(in_func, c, st),
+          u => Cr.Cir.exec.go(1n+f, funcs, in_func, t, st), u => Cr.Cir.exec.go(1n+f, funcs, in_func, e, st)))),
+        Cr.Cir.exec.no_br(StripOut(Cr.Cir.exec.if(Cr.Cir.eval.in(in_func, c, st),
+          u => Cr.Cir.exec.go(1n+f, funcs, in_func, t, st), u => Cr.Cir.exec.go(1n+f, funcs, in_func, e, st)))),
+        Cr.Cir.exec.no_br(Cr.Cir.exec.if(Cr.Cir.eval.in(in_func, c, StripState(st)),
+          u => Cr.Cir.exec.go(1n+f, funcs, in_func, t, StripState(st)), u => Cr.Cir.exec.go(1n+f, funcs, in_func, e, StripState(st)))),
+        vm.strip_out_no_br(Cr.Cir.exec.if(Cr.Cir.eval.in(in_func, c, st),
+          u => Cr.Cir.exec.go(1n+f, funcs, in_func, t, st), u => Cr.Cir.exec.go(1n+f, funcs, in_func, e, st))),
+        Equal.cong(Cr.Cir.Out, Cr.Cir.Out, z => Cr.Cir.exec.no_br(z),
+          StripOut(Cr.Cir.exec.if(Cr.Cir.eval.in(in_func, c, st),
+            u => Cr.Cir.exec.go(1n+f, funcs, in_func, t, st), u => Cr.Cir.exec.go(1n+f, funcs, in_func, e, st))),
+          Cr.Cir.exec.if(Cr.Cir.eval.in(in_func, c, StripState(st)),
+            u => Cr.Cir.exec.go(1n+f, funcs, in_func, t, StripState(st)), u => Cr.Cir.exec.go(1n+f, funcs, in_func, e, StripState(st))),
           Equal.trans(Cr.Cir.Out,
             StripOut(Cr.Cir.exec.if(Cr.Cir.eval.in(in_func, c, st),
-              u => Cr.Cir.exec.then(rbody, t => Cr.Cir.exec.go(f, funcs, in_func, Cr.Cir.Stmt.while{c, body}, t)),
-              u => Cr.Cir.Out.next{st})),
+              u => Cr.Cir.exec.go(1n+f, funcs, in_func, t, st), u => Cr.Cir.exec.go(1n+f, funcs, in_func, e, st))),
             Cr.Cir.exec.if(Cr.Cir.eval.in(in_func, c, st),
-              u => Cr.Cir.exec.then(Cr.Cir.exec.no_br(Cr.Cir.exec.go(f, funcs, in_func, body, StripState(st))),
-                t => Cr.Cir.exec.go(f, funcs, in_func, Cr.Cir.Stmt.while{c, body}, t)),
-              u => Cr.Cir.Out.next{StripState(st)}),
+              u => Cr.Cir.exec.go(1n+f, funcs, in_func, t, StripState(st)), u => Cr.Cir.exec.go(1n+f, funcs, in_func, e, StripState(st))),
             Cr.Cir.exec.if(Cr.Cir.eval.in(in_func, c, StripState(st)),
-              u => Cr.Cir.exec.then(Cr.Cir.exec.no_br(Cr.Cir.exec.go(f, funcs, in_func, body, StripState(st))),
-                t => Cr.Cir.exec.go(f, funcs, in_func, Cr.Cir.Stmt.while{c, body}, t)),
-              u => Cr.Cir.Out.next{StripState(st)}),
+              u => Cr.Cir.exec.go(1n+f, funcs, in_func, t, StripState(st)), u => Cr.Cir.exec.go(1n+f, funcs, in_func, e, StripState(st))),
             vm.strip_out_if(Cr.Cir.eval.in(in_func, c, st),
-              u => Cr.Cir.exec.then(rbody, t => Cr.Cir.exec.go(f, funcs, in_func, Cr.Cir.Stmt.while{c, body}, t)),
-              u => Cr.Cir.exec.then(Cr.Cir.exec.no_br(Cr.Cir.exec.go(f, funcs, in_func, body, StripState(st))),
-                t => Cr.Cir.exec.go(f, funcs, in_func, Cr.Cir.Stmt.while{c, body}, t)),
-              u => Cr.Cir.Out.next{st}, u => Cr.Cir.Out.next{StripState(st)},
-              _ => _ => _ => Equal.trans(Cr.Cir.Out,
-                StripOut(Cr.Cir.exec.then(rbody, t => Cr.Cir.exec.go(f, funcs, in_func, Cr.Cir.Stmt.while{c, body}, t))),
-                Cr.Cir.exec.then(StripOut(rbody), t => Cr.Cir.exec.go(f, funcs, in_func, Cr.Cir.Stmt.while{c, body}, t)),
-                Cr.Cir.exec.then(Cr.Cir.exec.no_br(Cr.Cir.exec.go(f, funcs, in_func, body, StripState(st))),
-                  t => Cr.Cir.exec.go(f, funcs, in_func, Cr.Cir.Stmt.while{c, body}, t)),
-                vm.strip_out_then(rbody, _ => Unit,
-                  t => Cr.Cir.exec.go(f, funcs, in_func, Cr.Cir.Stmt.while{c, body}, t),
-                  t => Cr.Cir.exec.go(f, funcs, in_func, Cr.Cir.Stmt.while{c, body}, t),
-                  vm.out_next_unit(rbody),
-                  t => _ => vm.exec_pure_safe(Cr.Cir.Stmt.while{c, body}, f, funcs, in_func, t, hs)),
-                Equal.cong(Cr.Cir.Out, Cr.Cir.Out, z => Cr.Cir.exec.then(z, t => Cr.Cir.exec.go(f, funcs, in_func, Cr.Cir.Stmt.while{c, body}, t)),
-                  StripOut(rbody), Cr.Cir.exec.no_br(Cr.Cir.exec.go(f, funcs, in_func, body, StripState(st))), ebn)),
-              _ => _ => _ => {==}),
+              u => Cr.Cir.exec.go(1n+f, funcs, in_func, t, st), u => Cr.Cir.exec.go(1n+f, funcs, in_func, t, StripState(st)),
+              u => Cr.Cir.exec.go(1n+f, funcs, in_func, e, st), u => Cr.Cir.exec.go(1n+f, funcs, in_func, e, StripState(st)),
+              _ => _ => _ => vm.exec_pure_safe(1n+f, t, funcs, in_func, st, ht),
+              _ => _ => _ => vm.exec_pure_safe(1n+f, e, funcs, in_func, st, he)),
             Equal.cong(Maybe<&2, U32>, Cr.Cir.Out,
-              z => Cr.Cir.exec.if(z,
-                u => Cr.Cir.exec.then(Cr.Cir.exec.no_br(Cr.Cir.exec.go(f, funcs, in_func, body, StripState(st))),
-                  t => Cr.Cir.exec.go(f, funcs, in_func, Cr.Cir.Stmt.while{c, body}, t)),
-                u => Cr.Cir.Out.next{StripState(st)}),
-              Cr.Cir.eval.in(in_func, c, st), Cr.Cir.eval.in(in_func, c, StripState(st)), ec))
-    case Cr.Cir.Stmt.call{fn, args, dsts, oz}:
-      K.bool.ff({StripOut(Cr.Cir.exec.go(fuel, funcs, in_func, Cr.Cir.Stmt.call{fn, args, dsts, oz}, st)) ==
-        Cr.Cir.exec.go(fuel, funcs, in_func, Cr.Cir.Stmt.call{fn, args, dsts, oz}, StripState(st)) : Cr.Cir.Out}, hs)
-    case Cr.Cir.Stmt.halt{+k}:
+              z => Cr.Cir.exec.if(z, u => Cr.Cir.exec.go(1n+f, funcs, in_func, t, StripState(st)), u => Cr.Cir.exec.go(1n+f, funcs, in_func, e, StripState(st))),
+              Cr.Cir.eval.in(in_func, c, st), Cr.Cir.eval.in(in_func, c, StripState(st)), ec))))
+    case 1n+f Cr.Cir.Stmt.br_table{+e, +n}:
+      +ee = vm.eval_safe(in_func, e, st, hs)
+      Equal.trans(Cr.Cir.Out,
+        StripOut(Cr.Cir.exec.br_table(Cr.Cir.eval.in(in_func, e, st), n, st)),
+        Cr.Cir.exec.br_table(Cr.Cir.eval.in(in_func, e, st), n, StripState(st)),
+        Cr.Cir.exec.br_table(Cr.Cir.eval.in(in_func, e, StripState(st)), n, StripState(st)),
+        vm.strip_out_br_table(Cr.Cir.eval.in(in_func, e, st), n, st),
+        Equal.cong(Maybe<&2, U32>, Cr.Cir.Out, z => Cr.Cir.exec.br_table(z, n, StripState(st)),
+          Cr.Cir.eval.in(in_func, e, st), Cr.Cir.eval.in(in_func, e, StripState(st)), ee))
+    case 1n+f Cr.Cir.Stmt.arm{+inner, +body, +rem}:
+      +hi = vm.and_l(PureSafeStmt(inner), PureSafeStmt(body), hs)
+      +hb = vm.and_r(PureSafeStmt(inner), PureSafeStmt(body), hs)
+      +ei = vm.exec_pure_safe(1n+f, inner, funcs, in_func, st, hi)
+      Equal.trans(Cr.Cir.Out,
+        StripOut(Cr.Cir.exec.arm(Cr.Cir.exec.go(1n+f, funcs, in_func, inner, st), rem, t => Cr.Cir.exec.go(1n+f, funcs, in_func, body, t))),
+        Cr.Cir.exec.arm(StripOut(Cr.Cir.exec.go(1n+f, funcs, in_func, inner, st)), rem, t => Cr.Cir.exec.go(1n+f, funcs, in_func, body, t)),
+        Cr.Cir.exec.arm(Cr.Cir.exec.go(1n+f, funcs, in_func, inner, StripState(st)), rem, t => Cr.Cir.exec.go(1n+f, funcs, in_func, body, t)),
+        vm.strip_out_arm(Cr.Cir.exec.go(1n+f, funcs, in_func, inner, st), rem, _ => Unit,
+          t => Cr.Cir.exec.go(1n+f, funcs, in_func, body, t), t => Cr.Cir.exec.go(1n+f, funcs, in_func, body, t),
+          vm.out_next_unit(Cr.Cir.exec.go(1n+f, funcs, in_func, inner, st)),
+          t => _ => vm.exec_pure_safe(1n+f, body, funcs, in_func, t, hb)),
+        Equal.cong(Cr.Cir.Out, Cr.Cir.Out, z => Cr.Cir.exec.arm(z, rem, t => Cr.Cir.exec.go(1n+f, funcs, in_func, body, t)),
+          StripOut(Cr.Cir.exec.go(1n+f, funcs, in_func, inner, st)), Cr.Cir.exec.go(1n+f, funcs, in_func, inner, StripState(st)), ei))
+    case 1n+f Cr.Cir.Stmt.switch_end{+inner, +other}:
+      +hi = vm.and_l(PureSafeStmt(inner), PureSafeStmt(other), hs)
+      +ho = vm.and_r(PureSafeStmt(inner), PureSafeStmt(other), hs)
+      +ei = vm.exec_pure_safe(1n+f, inner, funcs, in_func, st, hi)
+      Equal.trans(Cr.Cir.Out,
+        StripOut(Cr.Cir.exec.switch_end(Cr.Cir.exec.go(1n+f, funcs, in_func, inner, st), t => Cr.Cir.exec.go(1n+f, funcs, in_func, other, t))),
+        Cr.Cir.exec.switch_end(StripOut(Cr.Cir.exec.go(1n+f, funcs, in_func, inner, st)), t => Cr.Cir.exec.go(1n+f, funcs, in_func, other, t)),
+        Cr.Cir.exec.switch_end(Cr.Cir.exec.go(1n+f, funcs, in_func, inner, StripState(st)), t => Cr.Cir.exec.go(1n+f, funcs, in_func, other, t)),
+        vm.strip_out_switch_end(Cr.Cir.exec.go(1n+f, funcs, in_func, inner, st), _ => Unit,
+          t => Cr.Cir.exec.go(1n+f, funcs, in_func, other, t), t => Cr.Cir.exec.go(1n+f, funcs, in_func, other, t),
+          vm.out_next_unit(Cr.Cir.exec.go(1n+f, funcs, in_func, inner, st)),
+          t => _ => vm.exec_pure_safe(1n+f, other, funcs, in_func, t, ho)),
+        Equal.cong(Cr.Cir.Out, Cr.Cir.Out, z => Cr.Cir.exec.switch_end(z, t => Cr.Cir.exec.go(1n+f, funcs, in_func, other, t)),
+          StripOut(Cr.Cir.exec.go(1n+f, funcs, in_func, inner, st)), Cr.Cir.exec.go(1n+f, funcs, in_func, inner, StripState(st)), ei))
+    case 1n+f Cr.Cir.Stmt.while{+c, +body}:
+      +hc = vm.and_l(SafeExpr(c), PureSafeStmt(body), hs)
+      +hb = vm.and_r(SafeExpr(c), PureSafeStmt(body), hs)
+      +ec = vm.eval_safe(in_func, c, st, hc)
+      +eb = vm.exec_pure_safe(f, body, funcs, in_func, st, hb)
+      +rbody = Cr.Cir.exec.no_br(Cr.Cir.exec.go(f, funcs, in_func, body, st))
+      +ebn = Equal.trans(Cr.Cir.Out, StripOut(rbody),
+        Cr.Cir.exec.no_br(StripOut(Cr.Cir.exec.go(f, funcs, in_func, body, st))),
+        Cr.Cir.exec.no_br(Cr.Cir.exec.go(f, funcs, in_func, body, StripState(st))),
+        vm.strip_out_no_br(Cr.Cir.exec.go(f, funcs, in_func, body, st)),
+        Equal.cong(Cr.Cir.Out, Cr.Cir.Out, z => Cr.Cir.exec.no_br(z),
+          StripOut(Cr.Cir.exec.go(f, funcs, in_func, body, st)), Cr.Cir.exec.go(f, funcs, in_func, body, StripState(st)), eb))
+      Equal.trans(Cr.Cir.Out,
+        StripOut(Cr.Cir.exec.if(Cr.Cir.eval.in(in_func, c, st),
+          u => Cr.Cir.exec.then(rbody, t => Cr.Cir.exec.go(f, funcs, in_func, Cr.Cir.Stmt.while{c, body}, t)),
+          u => Cr.Cir.Out.next{st})),
+        Cr.Cir.exec.if(Cr.Cir.eval.in(in_func, c, st),
+          u => Cr.Cir.exec.then(Cr.Cir.exec.no_br(Cr.Cir.exec.go(f, funcs, in_func, body, StripState(st))),
+            t => Cr.Cir.exec.go(f, funcs, in_func, Cr.Cir.Stmt.while{c, body}, t)),
+          u => Cr.Cir.Out.next{StripState(st)}),
+        Cr.Cir.exec.if(Cr.Cir.eval.in(in_func, c, StripState(st)),
+          u => Cr.Cir.exec.then(Cr.Cir.exec.no_br(Cr.Cir.exec.go(f, funcs, in_func, body, StripState(st))),
+            t => Cr.Cir.exec.go(f, funcs, in_func, Cr.Cir.Stmt.while{c, body}, t)),
+          u => Cr.Cir.Out.next{StripState(st)}),
+        vm.strip_out_if(Cr.Cir.eval.in(in_func, c, st),
+          u => Cr.Cir.exec.then(rbody, t => Cr.Cir.exec.go(f, funcs, in_func, Cr.Cir.Stmt.while{c, body}, t)),
+          u => Cr.Cir.exec.then(Cr.Cir.exec.no_br(Cr.Cir.exec.go(f, funcs, in_func, body, StripState(st))),
+            t => Cr.Cir.exec.go(f, funcs, in_func, Cr.Cir.Stmt.while{c, body}, t)),
+          u => Cr.Cir.Out.next{st}, u => Cr.Cir.Out.next{StripState(st)},
+          _ => _ => _ => Equal.trans(Cr.Cir.Out,
+            StripOut(Cr.Cir.exec.then(rbody, t => Cr.Cir.exec.go(f, funcs, in_func, Cr.Cir.Stmt.while{c, body}, t))),
+            Cr.Cir.exec.then(StripOut(rbody), t => Cr.Cir.exec.go(f, funcs, in_func, Cr.Cir.Stmt.while{c, body}, t)),
+            Cr.Cir.exec.then(Cr.Cir.exec.no_br(Cr.Cir.exec.go(f, funcs, in_func, body, StripState(st))),
+              t => Cr.Cir.exec.go(f, funcs, in_func, Cr.Cir.Stmt.while{c, body}, t)),
+            vm.strip_out_then(rbody, _ => Unit,
+              t => Cr.Cir.exec.go(f, funcs, in_func, Cr.Cir.Stmt.while{c, body}, t),
+              t => Cr.Cir.exec.go(f, funcs, in_func, Cr.Cir.Stmt.while{c, body}, t),
+              vm.out_next_unit(rbody),
+              t => _ => vm.exec_pure_safe(f, Cr.Cir.Stmt.while{c, body}, funcs, in_func, t, hs)),
+            Equal.cong(Cr.Cir.Out, Cr.Cir.Out, z => Cr.Cir.exec.then(z, t => Cr.Cir.exec.go(f, funcs, in_func, Cr.Cir.Stmt.while{c, body}, t)),
+              StripOut(rbody), Cr.Cir.exec.no_br(Cr.Cir.exec.go(f, funcs, in_func, body, StripState(st))), ebn)),
+          _ => _ => _ => {==}),
+        Equal.cong(Maybe<&2, U32>, Cr.Cir.Out,
+          z => Cr.Cir.exec.if(z,
+            u => Cr.Cir.exec.then(Cr.Cir.exec.no_br(Cr.Cir.exec.go(f, funcs, in_func, body, StripState(st))),
+              t => Cr.Cir.exec.go(f, funcs, in_func, Cr.Cir.Stmt.while{c, body}, t)),
+            u => Cr.Cir.Out.next{StripState(st)}),
+          Cr.Cir.eval.in(in_func, c, st), Cr.Cir.eval.in(in_func, c, StripState(st)), ec))
+    case 1n+f Cr.Cir.Stmt.call{fn, args, dsts, oz}:
+      K.bool.ff({StripOut(Cr.Cir.exec.go(1n+f, funcs, in_func, Cr.Cir.Stmt.call{fn, args, dsts, oz}, st)) ==
+        Cr.Cir.exec.go(1n+f, funcs, in_func, Cr.Cir.Stmt.call{fn, args, dsts, oz}, StripState(st)) : Cr.Cir.Out}, hs)
+    case 1n+f Cr.Cir.Stmt.halt{+k}:
       vm.strip_exec_halt_in(in_func, k, st)
 
 # NoAllocSafeStmt (PureSafeStmt without alloc): preserves RefMetaOk unconditionally!
@@ -6983,84 +7331,1101 @@ def NoAllocSafeStmt(s: Cr.Cir.Stmt) -> Bool:
     case Cr.Cir.Stmt.halt{_}:
       True{}
 
-def vm.exec_noalloc_ref_meta(s: Cr.Cir.Stmt, +fuel: Nat, +funcs: List<&2, Cr.Cir.Func>, +in_func: Bool,
+def vm.exec_noalloc_ref_meta(+fuel: Nat, s: Cr.Cir.Stmt, +funcs: List<&2, Cr.Cir.Func>, +in_func: Bool,
   +st: Cr.Cir.State, +x: Hp.Cx, +meta: Mc.Img.Trie,
   +hs: {NoAllocSafeStmt(s) == True{} : Bool}, +rm: RefMetaOk(x, meta, Lg.St.cells(st))) ->
   OutInv(Cr.Cir.exec.go(fuel, funcs, in_func, s, st), st2 => RefMetaOk(x, meta, Lg.St.cells(st2))):
-  match s:
-    case Cr.Cir.Stmt.nop{}:
+  match fuel s:
+    case 0n Cr.Cir.Stmt.nop{}:
       rm
-    case Cr.Cir.Stmt.set{+r, +e}:
+    case 0n Cr.Cir.Stmt.set{+r, +e}:
       vm.out_inv_set(r, Cr.Cir.eval.in(in_func, e, st), st, x, meta, rm)
-    case Cr.Cir.Stmt.store{+k, +c, +v}:
+    case 0n Cr.Cir.Stmt.store{+k, +c, +v}:
       match k:
         case 1n:
           vm.out_inv_store12(1n, Cr.Cir.eval.in(in_func, c, st), Cr.Cir.eval.in(in_func, v, st), st, x, meta, {==}, rm)
         case 2n:
           vm.out_inv_store12(2n, Cr.Cir.eval.in(in_func, c, st), Cr.Cir.eval.in(in_func, v, st), st, x, meta, {==}, rm)
         case 0n:
-          K.bool.ff(OutInv(Cr.Cir.exec.go(fuel, funcs, in_func, Cr.Cir.Stmt.store{0n, c, v}, st), st2 => RefMetaOk(x, meta, Lg.St.cells(st2))), hs)
+          K.bool.ff(OutInv(Cr.Cir.exec.go(0n, funcs, in_func, Cr.Cir.Stmt.store{0n, c, v}, st), st2 => RefMetaOk(x, meta, Lg.St.cells(st2))), hs)
         case 3n+kp:
-          K.bool.ff(OutInv(Cr.Cir.exec.go(fuel, funcs, in_func, Cr.Cir.Stmt.store{3n+kp, c, v}, st), st2 => RefMetaOk(x, meta, Lg.St.cells(st2))), hs)
-    case Cr.Cir.Stmt.alloc{r}:
-      K.bool.ff(OutInv(Cr.Cir.exec.go(fuel, funcs, in_func, Cr.Cir.Stmt.alloc{r}, st), st2 => RefMetaOk(x, meta, Lg.St.cells(st2))), hs)
-    case Cr.Cir.Stmt.make{r, f0, f1, f2, f3}:
-      K.bool.ff(OutInv(Cr.Cir.exec.go(fuel, funcs, in_func, Cr.Cir.Stmt.make{r, f0, f1, f2, f3}, st), st2 => RefMetaOk(x, meta, Lg.St.cells(st2))), hs)
-    case Cr.Cir.Stmt.release{c}:
-      K.bool.ff(OutInv(Cr.Cir.exec.go(fuel, funcs, in_func, Cr.Cir.Stmt.release{c}, st), st2 => RefMetaOk(x, meta, Lg.St.cells(st2))), hs)
-    case Cr.Cir.Stmt.emit{+v}:
+          K.bool.ff(OutInv(Cr.Cir.exec.go(0n, funcs, in_func, Cr.Cir.Stmt.store{3n+kp, c, v}, st), st2 => RefMetaOk(x, meta, Lg.St.cells(st2))), hs)
+    case 0n Cr.Cir.Stmt.alloc{r}:
+      K.bool.ff(OutInv(Cr.Cir.exec.go(0n, funcs, in_func, Cr.Cir.Stmt.alloc{r}, st), st2 => RefMetaOk(x, meta, Lg.St.cells(st2))), hs)
+    case 0n Cr.Cir.Stmt.make{r, f0, f1, f2, f3}:
+      K.bool.ff(OutInv(Cr.Cir.exec.go(0n, funcs, in_func, Cr.Cir.Stmt.make{r, f0, f1, f2, f3}, st), st2 => RefMetaOk(x, meta, Lg.St.cells(st2))), hs)
+    case 0n Cr.Cir.Stmt.release{c}:
+      K.bool.ff(OutInv(Cr.Cir.exec.go(0n, funcs, in_func, Cr.Cir.Stmt.release{c}, st), st2 => RefMetaOk(x, meta, Lg.St.cells(st2))), hs)
+    case 0n Cr.Cir.Stmt.emit{+v}:
       vm.out_inv_emit_in(in_func, v, st, x, meta, rm)
-    case Cr.Cir.Stmt.seq{+a, +b}:
+    case 0n Cr.Cir.Stmt.seq{+a, +b}:
       +ha = vm.and_l(NoAllocSafeStmt(a), NoAllocSafeStmt(b), hs)
       +hb = vm.and_r(NoAllocSafeStmt(a), NoAllocSafeStmt(b), hs)
-      vm.out_inv_then(Cr.Cir.exec.go(fuel, funcs, in_func, a, st), st2 => RefMetaOk(x, meta, Lg.St.cells(st2)),
-        t => Cr.Cir.exec.go(fuel, funcs, in_func, b, t),
-        vm.exec_noalloc_ref_meta(a, fuel, funcs, in_func, st, x, meta, ha, rm),
-        t => rmt => vm.exec_noalloc_ref_meta(b, fuel, funcs, in_func, t, x, meta, hb, rmt))
-    case Cr.Cir.Stmt.if{+c, +t, +e}:
+      vm.out_inv_then(Cr.Cir.exec.go(0n, funcs, in_func, a, st), st2 => RefMetaOk(x, meta, Lg.St.cells(st2)),
+        t => Cr.Cir.exec.go(0n, funcs, in_func, b, t),
+        vm.exec_noalloc_ref_meta(0n, a, funcs, in_func, st, x, meta, ha, rm),
+        t => rmt => vm.exec_noalloc_ref_meta(0n, b, funcs, in_func, t, x, meta, hb, rmt))
+    case 0n Cr.Cir.Stmt.if{+c, +t, +e}:
       +ht = vm.and_r(SafeExpr(c), NoAllocSafeStmt(t), vm.and_l(SafeExpr(c) && NoAllocSafeStmt(t), NoAllocSafeStmt(e), hs))
       +he = vm.and_r(SafeExpr(c) && NoAllocSafeStmt(t), NoAllocSafeStmt(e), hs)
       vm.out_inv_no_br(Cr.Cir.exec.if(Cr.Cir.eval.in(in_func, c, st),
-        u => Cr.Cir.exec.go(fuel, funcs, in_func, t, st), u => Cr.Cir.exec.go(fuel, funcs, in_func, e, st)),
+        u => Cr.Cir.exec.go(0n, funcs, in_func, t, st), u => Cr.Cir.exec.go(0n, funcs, in_func, e, st)),
         st2 => RefMetaOk(x, meta, Lg.St.cells(st2)),
         vm.out_inv_if(Cr.Cir.eval.in(in_func, c, st), st2 => RefMetaOk(x, meta, Lg.St.cells(st2)),
-          u => Cr.Cir.exec.go(fuel, funcs, in_func, t, st), u => Cr.Cir.exec.go(fuel, funcs, in_func, e, st),
-          _ => _ => _ => vm.exec_noalloc_ref_meta(t, fuel, funcs, in_func, st, x, meta, ht, rm),
-          _ => _ => _ => vm.exec_noalloc_ref_meta(e, fuel, funcs, in_func, st, x, meta, he, rm)))
-    case Cr.Cir.Stmt.br_table{+e, +n}:
+          u => Cr.Cir.exec.go(0n, funcs, in_func, t, st), u => Cr.Cir.exec.go(0n, funcs, in_func, e, st),
+          _ => _ => _ => vm.exec_noalloc_ref_meta(0n, t, funcs, in_func, st, x, meta, ht, rm),
+          _ => _ => _ => vm.exec_noalloc_ref_meta(0n, e, funcs, in_func, st, x, meta, he, rm)))
+    case 0n Cr.Cir.Stmt.br_table{+e, +n}:
       vm.out_inv_br_table(Cr.Cir.eval.in(in_func, e, st), n, st, st2 => RefMetaOk(x, meta, Lg.St.cells(st2)), rm)
-    case Cr.Cir.Stmt.arm{+inner, +body, +rem}:
+    case 0n Cr.Cir.Stmt.arm{+inner, +body, +rem}:
       +hi = vm.and_l(NoAllocSafeStmt(inner), NoAllocSafeStmt(body), hs)
       +hb = vm.and_r(NoAllocSafeStmt(inner), NoAllocSafeStmt(body), hs)
-      vm.out_inv_arm(Cr.Cir.exec.go(fuel, funcs, in_func, inner, st), rem, st2 => RefMetaOk(x, meta, Lg.St.cells(st2)),
-        t => Cr.Cir.exec.go(fuel, funcs, in_func, body, t),
-        vm.exec_noalloc_ref_meta(inner, fuel, funcs, in_func, st, x, meta, hi, rm),
-        t => rmt => vm.exec_noalloc_ref_meta(body, fuel, funcs, in_func, t, x, meta, hb, rmt))
-    case Cr.Cir.Stmt.switch_end{+inner, +other}:
+      vm.out_inv_arm(Cr.Cir.exec.go(0n, funcs, in_func, inner, st), rem, st2 => RefMetaOk(x, meta, Lg.St.cells(st2)),
+        t => Cr.Cir.exec.go(0n, funcs, in_func, body, t),
+        vm.exec_noalloc_ref_meta(0n, inner, funcs, in_func, st, x, meta, hi, rm),
+        t => rmt => vm.exec_noalloc_ref_meta(0n, body, funcs, in_func, t, x, meta, hb, rmt))
+    case 0n Cr.Cir.Stmt.switch_end{+inner, +other}:
       +hi = vm.and_l(NoAllocSafeStmt(inner), NoAllocSafeStmt(other), hs)
       +ho = vm.and_r(NoAllocSafeStmt(inner), NoAllocSafeStmt(other), hs)
-      vm.out_inv_switch_end(Cr.Cir.exec.go(fuel, funcs, in_func, inner, st), st2 => RefMetaOk(x, meta, Lg.St.cells(st2)),
-        t => Cr.Cir.exec.go(fuel, funcs, in_func, other, t),
-        vm.exec_noalloc_ref_meta(inner, fuel, funcs, in_func, st, x, meta, hi, rm),
-        t => rmt => vm.exec_noalloc_ref_meta(other, fuel, funcs, in_func, t, x, meta, ho, rmt))
-    case Cr.Cir.Stmt.while{+c, +body}:
-      match fuel:
-        case 0n:
-          Unit{}
-        case 1n+f:
-          +hb = vm.and_r(SafeExpr(c), NoAllocSafeStmt(body), hs)
-          vm.out_inv_if(Cr.Cir.eval.in(in_func, c, st), st2 => RefMetaOk(x, meta, Lg.St.cells(st2)),
-            u => Cr.Cir.exec.then(Cr.Cir.exec.no_br(Cr.Cir.exec.go(f, funcs, in_func, body, st)),
-              t => Cr.Cir.exec.go(f, funcs, in_func, Cr.Cir.Stmt.while{c, body}, t)),
-            u => Cr.Cir.Out.next{st},
-            _ => _ => _ => vm.out_inv_then(Cr.Cir.exec.no_br(Cr.Cir.exec.go(f, funcs, in_func, body, st)),
-              st2 => RefMetaOk(x, meta, Lg.St.cells(st2)),
-              t => Cr.Cir.exec.go(f, funcs, in_func, Cr.Cir.Stmt.while{c, body}, t),
-              vm.out_inv_no_br(Cr.Cir.exec.go(f, funcs, in_func, body, st), st2 => RefMetaOk(x, meta, Lg.St.cells(st2)),
-                vm.exec_noalloc_ref_meta(body, f, funcs, in_func, st, x, meta, hb, rm)),
-              t => rmt => vm.exec_noalloc_ref_meta(Cr.Cir.Stmt.while{c, body}, f, funcs, in_func, t, x, meta, hs, rmt)),
-            _ => _ => _ => rm)
-    case Cr.Cir.Stmt.call{fn, args, dsts, oz}:
-      K.bool.ff(OutInv(Cr.Cir.exec.go(fuel, funcs, in_func, Cr.Cir.Stmt.call{fn, args, dsts, oz}, st), st2 => RefMetaOk(x, meta, Lg.St.cells(st2))), hs)
-    case Cr.Cir.Stmt.halt{+k}:
+      vm.out_inv_switch_end(Cr.Cir.exec.go(0n, funcs, in_func, inner, st), st2 => RefMetaOk(x, meta, Lg.St.cells(st2)),
+        t => Cr.Cir.exec.go(0n, funcs, in_func, other, t),
+        vm.exec_noalloc_ref_meta(0n, inner, funcs, in_func, st, x, meta, hi, rm),
+        t => rmt => vm.exec_noalloc_ref_meta(0n, other, funcs, in_func, t, x, meta, ho, rmt))
+    case 0n Cr.Cir.Stmt.while{+c, +body}:
+      Unit{}
+    case 0n Cr.Cir.Stmt.call{fn, args, dsts, oz}:
+      K.bool.ff(OutInv(Cr.Cir.exec.go(0n, funcs, in_func, Cr.Cir.Stmt.call{fn, args, dsts, oz}, st), st2 => RefMetaOk(x, meta, Lg.St.cells(st2))), hs)
+    case 0n Cr.Cir.Stmt.halt{+k}:
       vm.out_inv_halt_in(in_func, k, st, x, meta, rm)
+    case 1n+f Cr.Cir.Stmt.nop{}:
+      rm
+    case 1n+f Cr.Cir.Stmt.set{+r, +e}:
+      vm.out_inv_set(r, Cr.Cir.eval.in(in_func, e, st), st, x, meta, rm)
+    case 1n+f Cr.Cir.Stmt.store{+k, +c, +v}:
+      match k:
+        case 1n:
+          vm.out_inv_store12(1n, Cr.Cir.eval.in(in_func, c, st), Cr.Cir.eval.in(in_func, v, st), st, x, meta, {==}, rm)
+        case 2n:
+          vm.out_inv_store12(2n, Cr.Cir.eval.in(in_func, c, st), Cr.Cir.eval.in(in_func, v, st), st, x, meta, {==}, rm)
+        case 0n:
+          K.bool.ff(OutInv(Cr.Cir.exec.go(1n+f, funcs, in_func, Cr.Cir.Stmt.store{0n, c, v}, st), st2 => RefMetaOk(x, meta, Lg.St.cells(st2))), hs)
+        case 3n+kp:
+          K.bool.ff(OutInv(Cr.Cir.exec.go(1n+f, funcs, in_func, Cr.Cir.Stmt.store{3n+kp, c, v}, st), st2 => RefMetaOk(x, meta, Lg.St.cells(st2))), hs)
+    case 1n+f Cr.Cir.Stmt.alloc{r}:
+      K.bool.ff(OutInv(Cr.Cir.exec.go(1n+f, funcs, in_func, Cr.Cir.Stmt.alloc{r}, st), st2 => RefMetaOk(x, meta, Lg.St.cells(st2))), hs)
+    case 1n+f Cr.Cir.Stmt.make{r, f0, f1, f2, f3}:
+      K.bool.ff(OutInv(Cr.Cir.exec.go(1n+f, funcs, in_func, Cr.Cir.Stmt.make{r, f0, f1, f2, f3}, st), st2 => RefMetaOk(x, meta, Lg.St.cells(st2))), hs)
+    case 1n+f Cr.Cir.Stmt.release{c}:
+      K.bool.ff(OutInv(Cr.Cir.exec.go(1n+f, funcs, in_func, Cr.Cir.Stmt.release{c}, st), st2 => RefMetaOk(x, meta, Lg.St.cells(st2))), hs)
+    case 1n+f Cr.Cir.Stmt.emit{+v}:
+      vm.out_inv_emit_in(in_func, v, st, x, meta, rm)
+    case 1n+f Cr.Cir.Stmt.seq{+a, +b}:
+      +ha = vm.and_l(NoAllocSafeStmt(a), NoAllocSafeStmt(b), hs)
+      +hb = vm.and_r(NoAllocSafeStmt(a), NoAllocSafeStmt(b), hs)
+      vm.out_inv_then(Cr.Cir.exec.go(1n+f, funcs, in_func, a, st), st2 => RefMetaOk(x, meta, Lg.St.cells(st2)),
+        t => Cr.Cir.exec.go(1n+f, funcs, in_func, b, t),
+        vm.exec_noalloc_ref_meta(1n+f, a, funcs, in_func, st, x, meta, ha, rm),
+        t => rmt => vm.exec_noalloc_ref_meta(1n+f, b, funcs, in_func, t, x, meta, hb, rmt))
+    case 1n+f Cr.Cir.Stmt.if{+c, +t, +e}:
+      +ht = vm.and_r(SafeExpr(c), NoAllocSafeStmt(t), vm.and_l(SafeExpr(c) && NoAllocSafeStmt(t), NoAllocSafeStmt(e), hs))
+      +he = vm.and_r(SafeExpr(c) && NoAllocSafeStmt(t), NoAllocSafeStmt(e), hs)
+      vm.out_inv_no_br(Cr.Cir.exec.if(Cr.Cir.eval.in(in_func, c, st),
+        u => Cr.Cir.exec.go(1n+f, funcs, in_func, t, st), u => Cr.Cir.exec.go(1n+f, funcs, in_func, e, st)),
+        st2 => RefMetaOk(x, meta, Lg.St.cells(st2)),
+        vm.out_inv_if(Cr.Cir.eval.in(in_func, c, st), st2 => RefMetaOk(x, meta, Lg.St.cells(st2)),
+          u => Cr.Cir.exec.go(1n+f, funcs, in_func, t, st), u => Cr.Cir.exec.go(1n+f, funcs, in_func, e, st),
+          _ => _ => _ => vm.exec_noalloc_ref_meta(1n+f, t, funcs, in_func, st, x, meta, ht, rm),
+          _ => _ => _ => vm.exec_noalloc_ref_meta(1n+f, e, funcs, in_func, st, x, meta, he, rm)))
+    case 1n+f Cr.Cir.Stmt.br_table{+e, +n}:
+      vm.out_inv_br_table(Cr.Cir.eval.in(in_func, e, st), n, st, st2 => RefMetaOk(x, meta, Lg.St.cells(st2)), rm)
+    case 1n+f Cr.Cir.Stmt.arm{+inner, +body, +rem}:
+      +hi = vm.and_l(NoAllocSafeStmt(inner), NoAllocSafeStmt(body), hs)
+      +hb = vm.and_r(NoAllocSafeStmt(inner), NoAllocSafeStmt(body), hs)
+      vm.out_inv_arm(Cr.Cir.exec.go(1n+f, funcs, in_func, inner, st), rem, st2 => RefMetaOk(x, meta, Lg.St.cells(st2)),
+        t => Cr.Cir.exec.go(1n+f, funcs, in_func, body, t),
+        vm.exec_noalloc_ref_meta(1n+f, inner, funcs, in_func, st, x, meta, hi, rm),
+        t => rmt => vm.exec_noalloc_ref_meta(1n+f, body, funcs, in_func, t, x, meta, hb, rmt))
+    case 1n+f Cr.Cir.Stmt.switch_end{+inner, +other}:
+      +hi = vm.and_l(NoAllocSafeStmt(inner), NoAllocSafeStmt(other), hs)
+      +ho = vm.and_r(NoAllocSafeStmt(inner), NoAllocSafeStmt(other), hs)
+      vm.out_inv_switch_end(Cr.Cir.exec.go(1n+f, funcs, in_func, inner, st), st2 => RefMetaOk(x, meta, Lg.St.cells(st2)),
+        t => Cr.Cir.exec.go(1n+f, funcs, in_func, other, t),
+        vm.exec_noalloc_ref_meta(1n+f, inner, funcs, in_func, st, x, meta, hi, rm),
+        t => rmt => vm.exec_noalloc_ref_meta(1n+f, other, funcs, in_func, t, x, meta, ho, rmt))
+    case 1n+f Cr.Cir.Stmt.while{+c, +body}:
+      +hb = vm.and_r(SafeExpr(c), NoAllocSafeStmt(body), hs)
+      vm.out_inv_if(Cr.Cir.eval.in(in_func, c, st), st2 => RefMetaOk(x, meta, Lg.St.cells(st2)),
+        u => Cr.Cir.exec.then(Cr.Cir.exec.no_br(Cr.Cir.exec.go(f, funcs, in_func, body, st)),
+          t => Cr.Cir.exec.go(f, funcs, in_func, Cr.Cir.Stmt.while{c, body}, t)),
+        u => Cr.Cir.Out.next{st},
+        _ => _ => _ => vm.out_inv_then(Cr.Cir.exec.no_br(Cr.Cir.exec.go(f, funcs, in_func, body, st)),
+          st2 => RefMetaOk(x, meta, Lg.St.cells(st2)),
+          t => Cr.Cir.exec.go(f, funcs, in_func, Cr.Cir.Stmt.while{c, body}, t),
+          vm.out_inv_no_br(Cr.Cir.exec.go(f, funcs, in_func, body, st), st2 => RefMetaOk(x, meta, Lg.St.cells(st2)),
+            vm.exec_noalloc_ref_meta(f, body, funcs, in_func, st, x, meta, hb, rm)),
+          t => rmt => vm.exec_noalloc_ref_meta(f, Cr.Cir.Stmt.while{c, body}, funcs, in_func, t, x, meta, hs, rmt)),
+        _ => _ => _ => rm)
+    case 1n+f Cr.Cir.Stmt.call{fn, args, dsts, oz}:
+      K.bool.ff(OutInv(Cr.Cir.exec.go(1n+f, funcs, in_func, Cr.Cir.Stmt.call{fn, args, dsts, oz}, st), st2 => RefMetaOk(x, meta, Lg.St.cells(st2))), hs)
+    case 1n+f Cr.Cir.Stmt.halt{+k}:
+      vm.out_inv_halt_in(in_func, k, st, x, meta, rm)
+
+# =============================================================================
+# Section 4: CgH-level VM routine specs (Part A)
+# =============================================================================
+#
+# A VM routine law (Machine/routines/spec.bend) speaks of a run at in_func =
+# False, on a state with the machine's register file (Mach.regs registers, sp
+# in R.sp) and stripped cells (Hp.H). Compiled code runs the same routine at
+# in_func = True, on its own register file, with meta in Ref cells (SS.CgH).
+# Three steps join them: a register transfer (a run of s on st gives what the
+# renamed run of s gives on st with another register file, at any in_func),
+# the strip commutation (Section 3), and the CgH <-> Hp.H bridge (Section 2).
+
+# 4.1 Register renaming and transfer
+# ----------------------------------
+
+# a register renaming: the pair (a, b) sends a to b; a register in no pair is itself
+type RnPair is Data:
+  RnPair{a: Nat, b: Nat}
+
+def Rn(sg: List<&2, RnPair>, +r: Nat) -> Nat:
+  match sg:
+    case Nil{}:
+      r
+    case Con{RnPair{+a, +b}, rest}:
+      Bool.pick(Nat, Nat.is_eq(a, r), b, Rn(rest, r))
+
+def RnE(+sg: List<&2, RnPair>, e: Cr.Cir.Expr) -> Cr.Cir.Expr:
+  match e:
+    case Cr.Cir.Expr.const{n}:
+      Cr.Cir.Expr.const{n}
+    case Cr.Cir.Expr.get{+r}:
+      Cr.Cir.Expr.get{Rn(sg, r)}
+    case Cr.Cir.Expr.op{o, a, b}:
+      Cr.Cir.Expr.op{o, RnE(sg, a), RnE(sg, b)}
+    case Cr.Cir.Expr.eqz{a}:
+      Cr.Cir.Expr.eqz{RnE(sg, a)}
+    case Cr.Cir.Expr.field{k, c}:
+      Cr.Cir.Expr.field{k, RnE(sg, c)}
+    case Cr.Cir.Expr.byte{i}:
+      Cr.Cir.Expr.byte{RnE(sg, i)}
+    case Cr.Cir.Expr.size{}:
+      Cr.Cir.Expr.size{}
+
+def RnS(+sg: List<&2, RnPair>, s: Cr.Cir.Stmt) -> Cr.Cir.Stmt:
+  match s:
+    case Cr.Cir.Stmt.nop{}:
+      Cr.Cir.Stmt.nop{}
+    case Cr.Cir.Stmt.set{+r, e}:
+      Cr.Cir.Stmt.set{Rn(sg, r), RnE(sg, e)}
+    case Cr.Cir.Stmt.store{k, c, v}:
+      Cr.Cir.Stmt.store{k, RnE(sg, c), RnE(sg, v)}
+    case Cr.Cir.Stmt.alloc{+r}:
+      Cr.Cir.Stmt.alloc{Rn(sg, r)}
+    case Cr.Cir.Stmt.make{+r, f0, f1, f2, f3}:
+      Cr.Cir.Stmt.make{Rn(sg, r), RnE(sg, f0), RnE(sg, f1), RnE(sg, f2), RnE(sg, f3)}
+    case Cr.Cir.Stmt.release{c}:
+      Cr.Cir.Stmt.release{RnE(sg, c)}
+    case Cr.Cir.Stmt.emit{v}:
+      Cr.Cir.Stmt.emit{RnE(sg, v)}
+    case Cr.Cir.Stmt.seq{a, b}:
+      Cr.Cir.Stmt.seq{RnS(sg, a), RnS(sg, b)}
+    case Cr.Cir.Stmt.if{c, t, e}:
+      Cr.Cir.Stmt.if{RnE(sg, c), RnS(sg, t), RnS(sg, e)}
+    case Cr.Cir.Stmt.br_table{e, n}:
+      Cr.Cir.Stmt.br_table{RnE(sg, e), n}
+    case Cr.Cir.Stmt.arm{i, b, n}:
+      Cr.Cir.Stmt.arm{RnS(sg, i), RnS(sg, b), n}
+    case Cr.Cir.Stmt.switch_end{i, o}:
+      Cr.Cir.Stmt.switch_end{RnS(sg, i), RnS(sg, o)}
+    case Cr.Cir.Stmt.while{c, b}:
+      Cr.Cir.Stmt.while{RnE(sg, c), RnS(sg, b)}
+    case Cr.Cir.Stmt.call{fn, args, dsts, oz}:
+      Cr.Cir.Stmt.call{fn, args, dsts, oz}
+    case Cr.Cir.Stmt.halt{k}:
+      Cr.Cir.Stmt.halt{k}
+
+# e reads only registers of U, and neither the input nor its size
+def UsesE(e: Cr.Cir.Expr, +U: List<&2, Nat>) -> Bool:
+  match e:
+    case Cr.Cir.Expr.const{_}:
+      True{}
+    case Cr.Cir.Expr.get{+r}:
+      K.Has(U, r)
+    case Cr.Cir.Expr.op{_, a, b}:
+      UsesE(a, U) && UsesE(b, U)
+    case Cr.Cir.Expr.eqz{a}:
+      UsesE(a, U)
+    case Cr.Cir.Expr.field{_, c}:
+      UsesE(c, U)
+    case Cr.Cir.Expr.byte{_}:
+      False{}
+    case Cr.Cir.Expr.size{}:
+      False{}
+
+# s reads and writes only registers of U, and makes no emit, halt, br_table,
+# arm, switch_end or call
+def UsesS(s: Cr.Cir.Stmt, +U: List<&2, Nat>) -> Bool:
+  match s:
+    case Cr.Cir.Stmt.nop{}:
+      True{}
+    case Cr.Cir.Stmt.set{+r, e}:
+      K.Has(U, r) && UsesE(e, U)
+    case Cr.Cir.Stmt.store{_, c, v}:
+      UsesE(c, U) && UsesE(v, U)
+    case Cr.Cir.Stmt.alloc{+r}:
+      K.Has(U, r)
+    case Cr.Cir.Stmt.make{+r, f0, f1, f2, f3}:
+      K.Has(U, r) && UsesE(f0, U) && UsesE(f1, U) && UsesE(f2, U) && UsesE(f3, U)
+    case Cr.Cir.Stmt.release{c}:
+      UsesE(c, U)
+    case Cr.Cir.Stmt.emit{_}:
+      False{}
+    case Cr.Cir.Stmt.seq{a, b}:
+      UsesS(a, U) && UsesS(b, U)
+    case Cr.Cir.Stmt.if{c, t, e}:
+      UsesE(c, U) && UsesS(t, U) && UsesS(e, U)
+    case Cr.Cir.Stmt.br_table{_, _}:
+      False{}
+    case Cr.Cir.Stmt.arm{_, _, _}:
+      False{}
+    case Cr.Cir.Stmt.switch_end{_, _}:
+      False{}
+    case Cr.Cir.Stmt.while{c, b}:
+      UsesE(c, U) && UsesS(b, U)
+    case Cr.Cir.Stmt.call{_, _, _, _}:
+      False{}
+    case Cr.Cir.Stmt.halt{_}:
+      False{}
+
+def MEq(a: Maybe<&2, U32>, b: Maybe<&2, U32>) -> Bool:
+  match a b:
+    case Some{+x} Some{+y}:
+      U32.is_eq(x, y)
+    case None{} None{}:
+      True{}
+    case Some{_} None{}:
+      False{}
+    case None{} Some{_}:
+      False{}
+
+# the register r of ra is the register Rn(sg, r) of rb, for each r of U
+def AgB(+sg: List<&2, RnPair>, U: List<&2, Nat>, +ra: List<&2, U32>, +rb: List<&2, U32>) -> Bool:
+  match U:
+    case Nil{}:
+      True{}
+    case Con{+r, rest}:
+      MEq(List.get(&2, U32, ra, r), List.get(&2, U32, rb, Rn(sg, r))) && AgB(sg, rest, ra, rb)
+
+def BEq(a: Bool, b: Bool) -> Bool:
+  match a b:
+    case True{} True{}:
+      True{}
+    case False{} False{}:
+      True{}
+    case True{} False{}:
+      False{}
+    case False{} True{}:
+      False{}
+
+def InjB1(+sg: List<&2, RnPair>, +a: Nat, V: List<&2, Nat>) -> Bool:
+  match V:
+    case Nil{}:
+      True{}
+    case Con{+b, rest}:
+      BEq(Nat.is_eq(Rn(sg, a), Rn(sg, b)), Nat.is_eq(a, b)) && InjB1(sg, a, rest)
+
+# sg is one-to-one on U: Rn(sg, a) and Rn(sg, b) are equal just when a and b are
+def InjB(+sg: List<&2, RnPair>, U: List<&2, Nat>, +V: List<&2, Nat>) -> Bool:
+  match U:
+    case Nil{}:
+      True{}
+    case Con{+a, rest}:
+      InjB1(sg, a, V) && InjB(sg, rest, V)
+
+# the state st with the registers rg
+def WR(+rg: List<&2, U32>, st: Cr.Cir.State) -> Cr.Cir.State:
+  match st:
+    case Cr.Cir.State{_, cells, free, next, first, image, pages, limit, input, out, outn}:
+      Cr.Cir.State{rg, cells, free, next, first, image, pages, limit, input, out, outn}
+
+# s2 is s1 with other registers, that agree on U
+def StR(+sg: List<&2, RnPair>, +U: List<&2, Nat>, s1: Cr.Cir.State, s2: Cr.Cir.State) -> Type:
+  {s2 == WR(Lg.St.regs(s2), s1) : Cr.Cir.State} & {AgB(sg, U, Lg.St.regs(s1), Lg.St.regs(s2)) == True{} : Bool}
+
+# two outcomes of the same kind, with related states
+def OutR(+sg: List<&2, RnPair>, +U: List<&2, Nat>, o1: Cr.Cir.Out, o2: Cr.Cir.Out) -> Type:
+  match o1 o2:
+    case Cr.Cir.Out.next{s1} Cr.Cir.Out.next{s2}:
+      StR(sg, U, s1, s2)
+    case Cr.Cir.Out.br{d1, s1} Cr.Cir.Out.br{d2, s2}:
+      {d1 == d2 : Nat} & StR(sg, U, s1, s2)
+    case Cr.Cir.Out.out_of_memory{} Cr.Cir.Out.out_of_memory{}:
+      Unit
+    case Cr.Cir.Out.trap{} Cr.Cir.Out.trap{}:
+      Unit
+    case Cr.Cir.Out.not_done{} Cr.Cir.Out.not_done{}:
+      Unit
+    case _ _:
+      Empty
+
+def vm.meq_ok(a: Maybe<&2, U32>, b: Maybe<&2, U32>, +h: {MEq(a, b) == True{} : Bool}) -> {a == b : Maybe<&2, U32>}:
+  match a b:
+    case Some{+x} Some{+y}:
+      Equal.cong(U32, Maybe<&2, U32>, z => Some{z}, x, y, vm.u32_eq_ok(x, y, h))
+    case None{} None{}:
+      {==}
+    case Some{x} None{}:
+      K.bool.ff({Some{x} == None{} : Maybe<&2, U32>}, h)
+    case None{} Some{y}:
+      K.bool.ff({None{} == Some{y} : Maybe<&2, U32>}, h)
+
+def vm.meq_refl(a: Maybe<&2, U32>) -> {MEq(a, a) == True{} : Bool}:
+  match a:
+    case Some{x}:
+      vm.u32_eq_refl(x)
+    case None{}:
+      {==}
+
+def vm.ag_get(+sg: List<&2, RnPair>, U: List<&2, Nat>, +ra: List<&2, U32>, +rb: List<&2, U32>, +r: Nat,
+  +hag: {AgB(sg, U, ra, rb) == True{} : Bool}, +hu: {K.Has(U, r) == True{} : Bool}) ->
+  {List.get(&2, U32, ra, r) == List.get(&2, U32, rb, Rn(sg, r)) : Maybe<&2, U32>}:
+  match U:
+    case Nil{}:
+      K.bool.ff({List.get(&2, U32, ra, r) == List.get(&2, U32, rb, Rn(sg, r)) : Maybe<&2, U32>}, hu)
+    case Con{+x, +rest}:
+      +h1 = vm.and_l(MEq(List.get(&2, U32, ra, x), List.get(&2, U32, rb, Rn(sg, x))), AgB(sg, rest, ra, rb), hag)
+      +h2 = vm.and_r(MEq(List.get(&2, U32, ra, x), List.get(&2, U32, rb, Rn(sg, x))), AgB(sg, rest, ra, rb), hag)
+      K.bool.case(Nat.is_eq(x, r),
+        {List.get(&2, U32, ra, r) == List.get(&2, U32, rb, Rn(sg, r)) : Maybe<&2, U32>},
+        +ht =>
+          +ex = K.nat.is_eq_ok(x, r, ht)
+          %ex : {List.get(&2, U32, ra, _) == List.get(&2, U32, rb, Rn(sg, _)) : Maybe<&2, U32>}
+          vm.meq_ok(List.get(&2, U32, ra, x), List.get(&2, U32, rb, Rn(sg, x)), h1),
+        +hf =>
+          vm.ag_get(sg, rest, ra, rb, r, h2,
+            (%hf : {Bool.or(_, K.Has(rest, r)) == True{} : Bool}; hu)))
+
+def vm.rr_field(+k: Nat, v: Maybe<&2, U32>, st: Cr.Cir.State, +rb: List<&2, U32>) ->
+  {Cr.Cir.eval.field(k, v, st) == Cr.Cir.eval.field(k, v, WR(rb, st)) : Maybe<&2, U32>}:
+  match v st:
+    case Some{_} Cr.Cir.State{_, _, _, _, _, _, _, _, _, _, _}:
+      {==}
+    case None{} Cr.Cir.State{_, _, _, _, _, _, _, _, _, _, _}:
+      {==}
+
+def vm.rr_get(+r: Nat, +sg: List<&2, RnPair>, +U: List<&2, Nat>, st: Cr.Cir.State, +rb: List<&2, U32>,
+  +hu: {K.Has(U, r) == True{} : Bool},
+  +hag: {AgB(sg, U, Lg.St.regs(st), rb) == True{} : Bool}) ->
+  {Cr.Cir.eval.get(r, st) == Cr.Cir.eval.get(Rn(sg, r), WR(rb, st)) : Maybe<&2, U32>}:
+  match st:
+    case Cr.Cir.State{+rg, _, _, _, _, _, _, _, _, _, _}:
+      vm.ag_get(sg, U, rg, rb, r, hag, hu)
+
+def vm.rr_eval(+ia: Bool, +ib: Bool, e: Cr.Cir.Expr, +sg: List<&2, RnPair>, +U: List<&2, Nat>, +sa: Cr.Cir.State,
+  +rb: List<&2, U32>,
+  +hu: {UsesE(e, U) == True{} : Bool},
+  +hag: {AgB(sg, U, Lg.St.regs(sa), rb) == True{} : Bool}) ->
+  {Cr.Cir.eval.in(ia, e, sa) == Cr.Cir.eval.in(ib, RnE(sg, e), WR(rb, sa)) : Maybe<&2, U32>}:
+  match e:
+    case Cr.Cir.Expr.const{_}:
+      {==}
+    case Cr.Cir.Expr.get{+r}:
+      vm.rr_get(r, sg, U, sa, rb, hu, hag)
+    case Cr.Cir.Expr.op{+o, +a, +b}:
+      +ea = vm.rr_eval(ia, ib, a, sg, U, sa, rb, vm.and_l(UsesE(a, U), UsesE(b, U), hu), hag)
+      +eb = vm.rr_eval(ia, ib, b, sg, U, sa, rb, vm.and_r(UsesE(a, U), UsesE(b, U), hu), hag)
+      %Equal.sym(Maybe<&2, U32>, Cr.Cir.eval.in(ia, a, sa), Cr.Cir.eval.in(ib, RnE(sg, a), WR(rb, sa)), ea) :
+        {Cr.Cir.eval.op(o, _, Cr.Cir.eval.in(ia, b, sa)) ==
+          Cr.Cir.eval.op(o, Cr.Cir.eval.in(ib, RnE(sg, a), WR(rb, sa)), Cr.Cir.eval.in(ib, RnE(sg, b), WR(rb, sa))) : Maybe<&2, U32>}
+      Equal.cong(Maybe<&2, U32>, Maybe<&2, U32>, z => Cr.Cir.eval.op(o, Cr.Cir.eval.in(ib, RnE(sg, a), WR(rb, sa)), z),
+        Cr.Cir.eval.in(ia, b, sa), Cr.Cir.eval.in(ib, RnE(sg, b), WR(rb, sa)), eb)
+    case Cr.Cir.Expr.eqz{+a}:
+      Equal.cong(Maybe<&2, U32>, Maybe<&2, U32>, z => Cr.Cir.eval.eqz(z),
+        Cr.Cir.eval.in(ia, a, sa), Cr.Cir.eval.in(ib, RnE(sg, a), WR(rb, sa)),
+        vm.rr_eval(ia, ib, a, sg, U, sa, rb, hu, hag))
+    case Cr.Cir.Expr.field{+k, +c}:
+      +ec = vm.rr_eval(ia, ib, c, sg, U, sa, rb, hu, hag)
+      Equal.trans(Maybe<&2, U32>,
+        Cr.Cir.eval.field(k, Cr.Cir.eval.in(ia, c, sa), sa),
+        Cr.Cir.eval.field(k, Cr.Cir.eval.in(ia, c, sa), WR(rb, sa)),
+        Cr.Cir.eval.field(k, Cr.Cir.eval.in(ib, RnE(sg, c), WR(rb, sa)), WR(rb, sa)),
+        vm.rr_field(k, Cr.Cir.eval.in(ia, c, sa), sa, rb),
+        Equal.cong(Maybe<&2, U32>, Maybe<&2, U32>, z => Cr.Cir.eval.field(k, z, WR(rb, sa)),
+          Cr.Cir.eval.in(ia, c, sa), Cr.Cir.eval.in(ib, RnE(sg, c), WR(rb, sa)), ec))
+    case Cr.Cir.Expr.byte{i}:
+      K.bool.ff({Cr.Cir.eval.in(ia, Cr.Cir.Expr.byte{i}, sa) == Cr.Cir.eval.in(ib, RnE(sg, Cr.Cir.Expr.byte{i}), WR(rb, sa)) : Maybe<&2, U32>}, hu)
+    case Cr.Cir.Expr.size{}:
+      K.bool.ff({Cr.Cir.eval.in(ia, Cr.Cir.Expr.size{}, sa) == Cr.Cir.eval.in(ib, RnE(sg, Cr.Cir.Expr.size{}), WR(rb, sa)) : Maybe<&2, U32>}, hu)
+
+def vm.get_is_some(xs: List<&2, U32>, n: Nat) ->
+  {Maybe.is_some(&2, U32, List.get(&2, U32, xs, n)) == Nat.is_lt(n, List.length(&2, U32, xs)) : Bool}:
+  match xs n:
+    case Nil{} 0n:
+      {==}
+    case Nil{} 1n+_:
+      {==}
+    case Con{_, _} 0n:
+      {==}
+    case Con{_, t} 1n+m:
+      vm.get_is_some(t, m)
+
+def vm.lt_eq_of_get_eq(+xs: List<&2, U32>, +n: Nat, +ys: List<&2, U32>, +m: Nat,
+  +e: {List.get(&2, U32, xs, n) == List.get(&2, U32, ys, m) : Maybe<&2, U32>}) ->
+  {Nat.is_lt(n, List.length(&2, U32, xs)) == Nat.is_lt(m, List.length(&2, U32, ys)) : Bool}:
+  Equal.trans(Bool, Nat.is_lt(n, List.length(&2, U32, xs)), Maybe.is_some(&2, U32, List.get(&2, U32, ys, m)),
+    Nat.is_lt(m, List.length(&2, U32, ys)),
+    Equal.trans(Bool, Nat.is_lt(n, List.length(&2, U32, xs)), Maybe.is_some(&2, U32, List.get(&2, U32, xs, n)),
+      Maybe.is_some(&2, U32, List.get(&2, U32, ys, m)),
+      Equal.sym(Bool, Maybe.is_some(&2, U32, List.get(&2, U32, xs, n)), Nat.is_lt(n, List.length(&2, U32, xs)), vm.get_is_some(xs, n)),
+      Equal.cong(Maybe<&2, U32>, Bool, z => Maybe.is_some(&2, U32, z), List.get(&2, U32, xs, n), List.get(&2, U32, ys, m), e)),
+    vm.get_is_some(ys, m))
+
+def vm.beq_ok(a: Bool, b: Bool, +h: {BEq(a, b) == True{} : Bool}) -> {a == b : Bool}:
+  match a b:
+    case True{} True{}:
+      {==}
+    case False{} False{}:
+      {==}
+    case True{} False{}:
+      K.bool.ff({True{} == False{} : Bool}, h)
+    case False{} True{}:
+      K.bool.ff({False{} == True{} : Bool}, h)
+
+def vm.injb_get(+sg: List<&2, RnPair>, U: List<&2, Nat>, +V: List<&2, Nat>, +r: Nat,
+  +hinj: {InjB(sg, U, V) == True{} : Bool}, +hu: {K.Has(U, r) == True{} : Bool}) ->
+  {InjB1(sg, r, V) == True{} : Bool}:
+  match U:
+    case Nil{}:
+      K.bool.ff({InjB1(sg, r, V) == True{} : Bool}, hu)
+    case Con{+x, +rest}:
+      +h1 = vm.and_l(InjB1(sg, x, V), InjB(sg, rest, V), hinj)
+      +h2 = vm.and_r(InjB1(sg, x, V), InjB(sg, rest, V), hinj)
+      K.bool.case(Nat.is_eq(x, r), {InjB1(sg, r, V) == True{} : Bool},
+        +ht =>
+          +ex = K.nat.is_eq_ok(x, r, ht)
+          %ex : {InjB1(sg, _, V) == True{} : Bool}
+          h1,
+        +hf =>
+          vm.injb_get(sg, rest, V, r, h2, (%hf : {Bool.or(_, K.Has(rest, r)) == True{} : Bool}; hu)))
+
+def vm.meq_pick(+c: Bool, +w: U32, +a: Maybe<&2, U32>, +b: Maybe<&2, U32>, +h: {MEq(a, b) == True{} : Bool}) ->
+  {MEq(Bool.pick(Maybe<&2, U32>, c, Some{w}, a), Bool.pick(Maybe<&2, U32>, c, Some{w}, b)) == True{} : Bool}:
+  match c:
+    case True{}:
+      vm.u32_eq_refl(w)
+    case False{}:
+      h
+
+# setting r in ra and Rn(sg, r) in rb keeps the agreement on U2, when sg sends
+# no other register of U2 to Rn(sg, r)
+def vm.ag_set(+sg: List<&2, RnPair>, U2: List<&2, Nat>, +ra: List<&2, U32>, +rb: List<&2, U32>, +r: Nat, +w: U32,
+  +hla: {Nat.is_lt(r, List.length(&2, U32, ra)) == True{} : Bool},
+  +hlb: {Nat.is_lt(Rn(sg, r), List.length(&2, U32, rb)) == True{} : Bool},
+  +hinj: {InjB1(sg, r, U2) == True{} : Bool},
+  +hag: {AgB(sg, U2, ra, rb) == True{} : Bool}) ->
+  {AgB(sg, U2, List.set(&2, U32, ra, r, w), List.set(&2, U32, rb, Rn(sg, r), w)) == True{} : Bool}:
+  match U2:
+    case Nil{}:
+      {==}
+    case Con{+x, +rest}:
+      +ga = List.get(&2, U32, ra, x)
+      +gb = List.get(&2, U32, rb, Rn(sg, x))
+      +h1 = vm.and_l(MEq(ga, gb), AgB(sg, rest, ra, rb), hag)
+      +h2 = vm.and_r(MEq(ga, gb), AgB(sg, rest, ra, rb), hag)
+      +i1 = vm.and_l(BEq(Nat.is_eq(Rn(sg, r), Rn(sg, x)), Nat.is_eq(r, x)), InjB1(sg, r, rest), hinj)
+      +i2 = vm.and_r(BEq(Nat.is_eq(Rn(sg, r), Rn(sg, x)), Nat.is_eq(r, x)), InjB1(sg, r, rest), hinj)
+      +eq = vm.beq_ok(Nat.is_eq(Rn(sg, r), Rn(sg, x)), Nat.is_eq(r, x), i1)
+      +esa = K.list.get_set(U32, ra, r, w, x, hla)
+      +esb = K.list.get_set(U32, rb, Rn(sg, r), w, Rn(sg, x), hlb)
+      +hx : {MEq(List.get(&2, U32, List.set(&2, U32, ra, r, w), x),
+        List.get(&2, U32, List.set(&2, U32, rb, Rn(sg, r), w), Rn(sg, x))) == True{} : Bool} =
+        %Equal.sym(Maybe<&2, U32>, List.get(&2, U32, List.set(&2, U32, ra, r, w), x),
+          Bool.pick(Maybe<&2, U32>, Nat.is_eq(r, x), Some{w}, ga), esa) :
+          {MEq(_, List.get(&2, U32, List.set(&2, U32, rb, Rn(sg, r), w), Rn(sg, x))) == True{} : Bool}
+        %Equal.sym(Maybe<&2, U32>, List.get(&2, U32, List.set(&2, U32, rb, Rn(sg, r), w), Rn(sg, x)),
+          Bool.pick(Maybe<&2, U32>, Nat.is_eq(Rn(sg, r), Rn(sg, x)), Some{w}, gb), esb) :
+          {MEq(Bool.pick(Maybe<&2, U32>, Nat.is_eq(r, x), Some{w}, ga), _) == True{} : Bool}
+        %Equal.sym(Bool, Nat.is_eq(Rn(sg, r), Rn(sg, x)), Nat.is_eq(r, x), eq) :
+          {MEq(Bool.pick(Maybe<&2, U32>, Nat.is_eq(r, x), Some{w}, ga), Bool.pick(Maybe<&2, U32>, _, Some{w}, gb)) == True{} : Bool}
+        vm.meq_pick(Nat.is_eq(r, x), w, ga, gb, h1)
+      vm.and_i(MEq(List.get(&2, U32, List.set(&2, U32, ra, r, w), x),
+          List.get(&2, U32, List.set(&2, U32, rb, Rn(sg, r), w), Rn(sg, x))),
+        AgB(sg, rest, List.set(&2, U32, ra, r, w), List.set(&2, U32, rb, Rn(sg, r), w)),
+        hx, vm.ag_set(sg, rest, ra, rb, r, w, hla, hlb, i2, h2))
+
+def vm.rr_set(+r: Nat, v: Maybe<&2, U32>, +sg: List<&2, RnPair>, +U: List<&2, Nat>, sa: Cr.Cir.State, +rb: List<&2, U32>,
+  +hu: {K.Has(U, r) == True{} : Bool},
+  +hinj: {InjB(sg, U, U) == True{} : Bool},
+  +hag: {AgB(sg, U, Lg.St.regs(sa), rb) == True{} : Bool}) ->
+  OutR(sg, U, Cr.Cir.exec.set(r, v, sa), Cr.Cir.exec.set(Rn(sg, r), v, WR(rb, sa))):
+  match v sa:
+    case Some{+x} Cr.Cir.State{+rg, +c, +f, +n, +fi, +im, +pg, +lm, +inp, +ou, +on}:
+      +la = Nat.is_lt(r, List.length(&2, U32, rg))
+      +lb = Nat.is_lt(Rn(sg, r), List.length(&2, U32, rb))
+      +el : {la == lb : Bool} = vm.lt_eq_of_get_eq(rg, r, rb, Rn(sg, r), vm.ag_get(sg, U, rg, rb, r, hag, hu))
+      K.bool.case(la,
+        OutR(sg, U, Cr.Cir.exec.set.of(Cr.Cir.regs.set.if(la, rg, r, x), Cr.Cir.State{rg, c, f, n, fi, im, pg, lm, inp, ou, on}),
+          Cr.Cir.exec.set.of(Cr.Cir.regs.set.if(lb, rb, Rn(sg, r), x), Cr.Cir.State{rb, c, f, n, fi, im, pg, lm, inp, ou, on})),
+        +ht =>
+          +hb : {lb == True{} : Bool} = Equal.trans(Bool, lb, la, True{}, Equal.sym(Bool, la, lb, el), ht)
+          %Equal.sym(Bool, la, True{}, ht) :
+            OutR(sg, U, Cr.Cir.exec.set.of(Cr.Cir.regs.set.if(_, rg, r, x), Cr.Cir.State{rg, c, f, n, fi, im, pg, lm, inp, ou, on}),
+              Cr.Cir.exec.set.of(Cr.Cir.regs.set.if(lb, rb, Rn(sg, r), x), Cr.Cir.State{rb, c, f, n, fi, im, pg, lm, inp, ou, on}))
+          %Equal.sym(Bool, lb, True{}, hb) :
+            OutR(sg, U, Cr.Cir.exec.set.of(Cr.Cir.regs.set.if(True{}, rg, r, x), Cr.Cir.State{rg, c, f, n, fi, im, pg, lm, inp, ou, on}),
+              Cr.Cir.exec.set.of(Cr.Cir.regs.set.if(_, rb, Rn(sg, r), x), Cr.Cir.State{rb, c, f, n, fi, im, pg, lm, inp, ou, on}))
+          ({==}, vm.ag_set(sg, U, rg, rb, r, x, ht, hb, vm.injb_get(sg, U, U, r, hinj, hu), hag)),
+        +hf =>
+          +hb : {lb == False{} : Bool} = Equal.trans(Bool, lb, la, False{}, Equal.sym(Bool, la, lb, el), hf)
+          %Equal.sym(Bool, la, False{}, hf) :
+            OutR(sg, U, Cr.Cir.exec.set.of(Cr.Cir.regs.set.if(_, rg, r, x), Cr.Cir.State{rg, c, f, n, fi, im, pg, lm, inp, ou, on}),
+              Cr.Cir.exec.set.of(Cr.Cir.regs.set.if(lb, rb, Rn(sg, r), x), Cr.Cir.State{rb, c, f, n, fi, im, pg, lm, inp, ou, on}))
+          %Equal.sym(Bool, lb, False{}, hb) :
+            OutR(sg, U, Cr.Cir.exec.set.of(Cr.Cir.regs.set.if(False{}, rg, r, x), Cr.Cir.State{rg, c, f, n, fi, im, pg, lm, inp, ou, on}),
+              Cr.Cir.exec.set.of(Cr.Cir.regs.set.if(_, rb, Rn(sg, r), x), Cr.Cir.State{rb, c, f, n, fi, im, pg, lm, inp, ou, on}))
+          Unit{})
+    case None{} Cr.Cir.State{_, _, _, _, _, _, _, _, _, _, _}:
+      Unit{}
+
+def vm.rr_store_if(ok: Bool, +k: Nat, +i: U32, +x: U32, sa: Cr.Cir.State, +sg: List<&2, RnPair>, +U: List<&2, Nat>, +rb: List<&2, U32>, +hag: {AgB(sg, U, Lg.St.regs(sa), rb) == True{} : Bool}) ->
+  OutR(sg, U, Cr.Cir.exec.store.if(ok, k, i, x, sa), Cr.Cir.exec.store.if(ok, k, i, x, WR(rb, sa))):
+  match ok sa:
+    case True{} Cr.Cir.State{_, _, _, _, _, _, _, _, _, _, _}:
+      ({==}, hag)
+    case False{} Cr.Cir.State{_, _, _, _, _, _, _, _, _, _, _}:
+      Unit{}
+
+def vm.rr_store(+k: Nat, c: Maybe<&2, U32>, v: Maybe<&2, U32>, sa: Cr.Cir.State, +sg: List<&2, RnPair>, +U: List<&2, Nat>, +rb: List<&2, U32>, +hag: {AgB(sg, U, Lg.St.regs(sa), rb) == True{} : Bool}) ->
+  OutR(sg, U, Cr.Cir.exec.store(k, c, v, sa), Cr.Cir.exec.store(k, c, v, WR(rb, sa))):
+  match c v sa:
+    case Some{+i} Some{+x} Cr.Cir.State{+rg, +cl, +fr, +nx, +fi, +im, +pg, +lm, +inp, +ou, +on}:
+      vm.rr_store_if(Cr.Cir.is_cell(i, im, fi, nx), k, i, x, Cr.Cir.State{rg, cl, fr, nx, fi, im, pg, lm, inp, ou, on}, sg, U, rb, hag)
+    case Some{_} None{} Cr.Cir.State{_, _, _, _, _, _, _, _, _, _, _}:
+      Unit{}
+    case None{} _ Cr.Cir.State{_, _, _, _, _, _, _, _, _, _, _}:
+      Unit{}
+
+def vm.rr_release_if(ok: Bool, +i: U32, sa: Cr.Cir.State, +sg: List<&2, RnPair>, +U: List<&2, Nat>, +rb: List<&2, U32>, +hag: {AgB(sg, U, Lg.St.regs(sa), rb) == True{} : Bool}) ->
+  OutR(sg, U, Cr.Cir.exec.release.if(ok, i, sa), Cr.Cir.exec.release.if(ok, i, WR(rb, sa))):
+  match ok sa:
+    case True{} Cr.Cir.State{_, _, _, _, _, _, _, _, _, _, _}:
+      ({==}, hag)
+    case False{} Cr.Cir.State{_, _, _, _, _, _, _, _, _, _, _}:
+      Unit{}
+
+def vm.rr_release(c: Maybe<&2, U32>, sa: Cr.Cir.State, +sg: List<&2, RnPair>, +U: List<&2, Nat>, +rb: List<&2, U32>, +hag: {AgB(sg, U, Lg.St.regs(sa), rb) == True{} : Bool}) ->
+  OutR(sg, U, Cr.Cir.exec.release(c, sa), Cr.Cir.exec.release(c, WR(rb, sa))):
+  match c sa:
+    case Some{+i} Cr.Cir.State{+rg, +cl, +fr, +nx, +fi, +im, +pg, +lm, +inp, +ou, +on}:
+      vm.rr_release_if(Bool.not(U32.is_zero(i)) && Cr.Cir.is_cell(i, im, fi, nx), i, Cr.Cir.State{rg, cl, fr, nx, fi, im, pg, lm, inp, ou, on}, sg, U, rb, hag)
+    case None{} Cr.Cir.State{_, _, _, _, _, _, _, _, _, _, _}:
+      Unit{}
+
+def vm.rr_took(+r: Nat, +i: U32, init: Maybe<&2, Cr.Cir.Cell>, sa: Cr.Cir.State, +fr2: U32, +nx2: U32, +pg2: U32,
+  +sg: List<&2, RnPair>, +U: List<&2, Nat>, +rb: List<&2, U32>, +hu: {K.Has(U, r) == True{} : Bool}, +hinj: {InjB(sg, U, U) == True{} : Bool}, +hag: {AgB(sg, U, Lg.St.regs(sa), rb) == True{} : Bool}) ->
+  OutR(sg, U, Cr.Cir.exec.took(r, i, init, sa, fr2, nx2, pg2), Cr.Cir.exec.took(Rn(sg, r), i, init, WR(rb, sa), fr2, nx2, pg2)):
+  match init sa:
+    case Some{+val} Cr.Cir.State{+rg, +cl, +fr, +nx, +fi, +im, +pg, +lm, +inp, +ou, +on}:
+      vm.rr_set(r, Some{i}, sg, U, Cr.Cir.State{rg, Cr.Cir.Cells.set(cl, i, val), fr2, nx2, fi, im, pg2, lm, inp, ou, on}, rb, hu, hinj, hag)
+    case None{} Cr.Cir.State{+rg, +cl, +fr, +nx, +fi, +im, +pg, +lm, +inp, +ou, +on}:
+      vm.rr_set(r, Some{i}, sg, U, Cr.Cir.State{rg, cl, fr2, nx2, fi, im, pg2, lm, inp, ou, on}, rb, hu, hinj, hag)
+
+def vm.rr_bump_of(+r: Nat, +init: Cr.Cir.Cell, +nx2: U32, +sa: Cr.Cir.State, pages: Maybe<&2, U32>, +sg: List<&2, RnPair>, +U: List<&2, Nat>, +rb: List<&2, U32>, +hu: {K.Has(U, r) == True{} : Bool}, +hinj: {InjB(sg, U, U) == True{} : Bool}, +hag: {AgB(sg, U, Lg.St.regs(sa), rb) == True{} : Bool}) ->
+  OutR(sg, U, Cr.Cir.exec.bump.of(r, init, nx2, sa, pages), Cr.Cir.exec.bump.of(Rn(sg, r), init, nx2, WR(rb, sa), pages)):
+  match pages:
+    case Some{+p}:
+      vm.rr_took(r, nx2, Some{init}, sa, 0, U32.inc(nx2), p, sg, U, rb, hu, hinj, hag)
+    case None{}:
+      Unit{}
+
+def vm.rr_bump_if(fits: Bool, +r: Nat, +init: Cr.Cir.Cell, +nx2: U32, +pg2: U32, +lm2: U32, +sa: Cr.Cir.State, +sg: List<&2, RnPair>, +U: List<&2, Nat>, +rb: List<&2, U32>, +hu: {K.Has(U, r) == True{} : Bool}, +hinj: {InjB(sg, U, U) == True{} : Bool}, +hag: {AgB(sg, U, Lg.St.regs(sa), rb) == True{} : Bool}) ->
+  OutR(sg, U, Cr.Cir.exec.bump.if(fits, r, init, nx2, pg2, lm2, sa), Cr.Cir.exec.bump.if(fits, Rn(sg, r), init, nx2, pg2, lm2, WR(rb, sa))):
+  match fits:
+    case True{}:
+      vm.rr_bump_of(r, init, nx2, sa, Cr.Cir.room(U32.add(Cr.Cir.at(nx2), 15), pg2, lm2), sg, U, rb, hu, hinj, hag)
+    case False{}:
+      Unit{}
+
+def vm.rr_bump(ok: Bool, +r: Nat, +init: Cr.Cir.Cell, sa: Cr.Cir.State, +sg: List<&2, RnPair>, +U: List<&2, Nat>, +rb: List<&2, U32>, +hu: {K.Has(U, r) == True{} : Bool}, +hinj: {InjB(sg, U, U) == True{} : Bool}, +hag: {AgB(sg, U, Lg.St.regs(sa), rb) == True{} : Bool}) ->
+  OutR(sg, U, Cr.Cir.exec.bump(ok, r, init, sa), Cr.Cir.exec.bump(ok, Rn(sg, r), init, WR(rb, sa))):
+  match ok sa:
+    case True{} Cr.Cir.State{+rg, +cl, +fr, +nx, +fi, +im, +pg, +lm, +inp, +ou, +on}:
+      vm.rr_bump_if(U32.is_lt(nx, 268435456), r, init, nx, pg, lm, Cr.Cir.State{rg, cl, fr, nx, fi, im, pg, lm, inp, ou, on}, sg, U, rb, hu, hinj, hag)
+    case False{} Cr.Cir.State{_, _, _, _, _, _, _, _, _, _, _}:
+      Unit{}
+
+def vm.rr_pop_if(ok: Bool, +r: Nat, init: Maybe<&2, Cr.Cir.Cell>, +f0: U32, sa: Cr.Cir.State, +sg: List<&2, RnPair>, +U: List<&2, Nat>, +rb: List<&2, U32>, +hu: {K.Has(U, r) == True{} : Bool}, +hinj: {InjB(sg, U, U) == True{} : Bool}, +hag: {AgB(sg, U, Lg.St.regs(sa), rb) == True{} : Bool}) ->
+  OutR(sg, U, Cr.Cir.exec.pop.if(ok, r, init, f0, sa), Cr.Cir.exec.pop.if(ok, Rn(sg, r), init, f0, WR(rb, sa))):
+  match ok sa:
+    case True{} Cr.Cir.State{+rg, +cl, +fr, +nx, +fi, +im, +pg, +lm, +inp, +ou, +on}:
+      vm.rr_took(r, f0, init, Cr.Cir.State{rg, cl, fr, nx, fi, im, pg, lm, inp, ou, on}, Cr.Cir.Cell.get(1n, Cr.Cir.Cells.get(cl, f0)), nx, pg, sg, U, rb, hu, hinj, hag)
+    case False{} Cr.Cir.State{_, _, _, _, _, _, _, _, _, _, _}:
+      Unit{}
+
+def vm.rr_take(e: Bool, +r: Nat, +bi: Cr.Cir.Cell, ri: Maybe<&2, Cr.Cir.Cell>, sa: Cr.Cir.State, +sg: List<&2, RnPair>, +U: List<&2, Nat>, +rb: List<&2, U32>, +hu: {K.Has(U, r) == True{} : Bool}, +hinj: {InjB(sg, U, U) == True{} : Bool}, +hag: {AgB(sg, U, Lg.St.regs(sa), rb) == True{} : Bool}) ->
+  OutR(sg, U, Cr.Cir.exec.take(e, r, bi, ri, sa), Cr.Cir.exec.take(e, Rn(sg, r), bi, ri, WR(rb, sa))):
+  match e sa:
+    case True{} Cr.Cir.State{+rg, +cl, +fr, +nx, +fi, +im, +pg, +lm, +inp, +ou, +on}:
+      vm.rr_bump(U32.is_zero(on) && Bool.not(U32.is_zero(nx)), r, bi, Cr.Cir.State{rg, cl, fr, nx, fi, im, pg, lm, inp, ou, on}, sg, U, rb, hu, hinj, hag)
+    case False{} Cr.Cir.State{+rg, +cl, +fr, +nx, +fi, +im, +pg, +lm, +inp, +ou, +on}:
+      vm.rr_pop_if(Cr.Cir.is_cell(fr, im, fi, nx), r, ri, fr, Cr.Cir.State{rg, cl, fr, nx, fi, im, pg, lm, inp, ou, on}, sg, U, rb, hu, hinj, hag)
+
+def vm.rr_alloc(+r: Nat, sa: Cr.Cir.State, +sg: List<&2, RnPair>, +U: List<&2, Nat>, +rb: List<&2, U32>, +hu: {K.Has(U, r) == True{} : Bool}, +hinj: {InjB(sg, U, U) == True{} : Bool}, +hag: {AgB(sg, U, Lg.St.regs(sa), rb) == True{} : Bool}) ->
+  OutR(sg, U, Cr.Cir.exec.alloc(r, sa), Cr.Cir.exec.alloc(Rn(sg, r), WR(rb, sa))):
+  match sa:
+    case Cr.Cir.State{+rg, +cl, +fr, +nx, +fi, +im, +pg, +lm, +inp, +ou, +on}:
+      vm.rr_take(U32.is_zero(fr), r, Cr.Cir.Cell.zero(), None{}, Cr.Cir.State{rg, cl, fr, nx, fi, im, pg, lm, inp, ou, on}, sg, U, rb, hu, hinj, hag)
+
+def vm.rr_make(+r: Nat, f0: Maybe<&2, U32>, f1: Maybe<&2, U32>, f2: Maybe<&2, U32>, f3: Maybe<&2, U32>, sa: Cr.Cir.State,
+  +sg: List<&2, RnPair>, +U: List<&2, Nat>, +rb: List<&2, U32>, +hu: {K.Has(U, r) == True{} : Bool}, +hinj: {InjB(sg, U, U) == True{} : Bool}, +hag: {AgB(sg, U, Lg.St.regs(sa), rb) == True{} : Bool}) ->
+  OutR(sg, U, Cr.Cir.exec.make(r, f0, f1, f2, f3, sa), Cr.Cir.exec.make(Rn(sg, r), f0, f1, f2, f3, WR(rb, sa))):
+  match f0 f1 f2 f3 sa:
+    case Some{+v0} Some{+v1} Some{+v2} Some{+v3} Cr.Cir.State{+rg, +cl, +fr, +nx, +fi, +im, +pg, +lm, +inp, +ou, +on}:
+      +cell : Cr.Cir.Cell = Cr.Cir.Cell{v0, v1, v2, v3}
+      vm.rr_take(U32.is_zero(fr), r, cell, Some{cell}, Cr.Cir.State{rg, cl, fr, nx, fi, im, pg, lm, inp, ou, on}, sg, U, rb, hu, hinj, hag)
+    case None{} _ _ _ Cr.Cir.State{_, _, _, _, _, _, _, _, _, _, _}:
+      Unit{}
+    case Some{_} None{} _ _ Cr.Cir.State{_, _, _, _, _, _, _, _, _, _, _}:
+      Unit{}
+    case Some{_} Some{_} None{} _ Cr.Cir.State{_, _, _, _, _, _, _, _, _, _, _}:
+      Unit{}
+    case Some{_} Some{_} Some{_} None{} Cr.Cir.State{_, _, _, _, _, _, _, _, _, _, _}:
+      Unit{}
+
+def vm.rr_nop(+sg: List<&2, RnPair>, +U: List<&2, Nat>, sa: Cr.Cir.State, +rb: List<&2, U32>,
+  +hag: {AgB(sg, U, Lg.St.regs(sa), rb) == True{} : Bool}) -> StR(sg, U, sa, WR(rb, sa)):
+  match sa:
+    case Cr.Cir.State{_, _, _, _, _, _, _, _, _, _, _}:
+      ({==}, hag)
+
+def vm.rr_k(+sg: List<&2, RnPair>, +U: List<&2, Nat>, -K1: Cr.Cir.State -> Cr.Cir.Out, -K2: Cr.Cir.State -> Cr.Cir.Out, +s1: Cr.Cir.State, +s2: Cr.Cir.State,
+  h: StR(sg, U, s1, s2),
+  ih: @+rb2:List<&2, U32> -> @+hag2:{AgB(sg, U, Lg.St.regs(s1), rb2) == True{} : Bool} -> OutR(sg, U, K1(s1), K2(WR(rb2, s1)))) ->
+  OutR(sg, U, K1(s1), K2(s2)):
+  match h:
+    case (+e, +ag):
+      %Equal.sym(Cr.Cir.State, s2, WR(Lg.St.regs(s2), s1), e) : OutR(sg, U, K1(s1), K2(_))
+      ih(Lg.St.regs(s2), ag)
+
+def vm.rr_then(+sg: List<&2, RnPair>, +U: List<&2, Nat>, o1: Cr.Cir.Out, o2: Cr.Cir.Out, k1: Cr.Cir.State -> Cr.Cir.Out, k2: Cr.Cir.State -> Cr.Cir.Out,
+  hr: OutR(sg, U, o1, o2),
+  hk: @+s1:Cr.Cir.State -> @+s2:Cr.Cir.State -> StR(sg, U, s1, s2) -> OutR(sg, U, k1(s1), k2(s2))) ->
+  OutR(sg, U, Cr.Cir.exec.then(o1, k1), Cr.Cir.exec.then(o2, k2)):
+  match o1 o2:
+    case Cr.Cir.Out.next{s1} Cr.Cir.Out.next{s2}:
+      hk(s1, s2, hr)
+    case Cr.Cir.Out.next{s1} Cr.Cir.Out.br{d2, s2}:
+      Empty.absurd(OutR(sg, U, Cr.Cir.exec.then(Cr.Cir.Out.next{s1}, k1), Cr.Cir.exec.then(Cr.Cir.Out.br{d2, s2}, k2)), hr)
+    case Cr.Cir.Out.next{s1} Cr.Cir.Out.halt{h2, s2}:
+      Empty.absurd(OutR(sg, U, Cr.Cir.exec.then(Cr.Cir.Out.next{s1}, k1), Cr.Cir.exec.then(Cr.Cir.Out.halt{h2, s2}, k2)), hr)
+    case Cr.Cir.Out.next{s1} Cr.Cir.Out.out_of_memory{}:
+      Empty.absurd(OutR(sg, U, Cr.Cir.exec.then(Cr.Cir.Out.next{s1}, k1), Cr.Cir.exec.then(Cr.Cir.Out.out_of_memory{}, k2)), hr)
+    case Cr.Cir.Out.next{s1} Cr.Cir.Out.trap{}:
+      Empty.absurd(OutR(sg, U, Cr.Cir.exec.then(Cr.Cir.Out.next{s1}, k1), Cr.Cir.exec.then(Cr.Cir.Out.trap{}, k2)), hr)
+    case Cr.Cir.Out.next{s1} Cr.Cir.Out.not_done{}:
+      Empty.absurd(OutR(sg, U, Cr.Cir.exec.then(Cr.Cir.Out.next{s1}, k1), Cr.Cir.exec.then(Cr.Cir.Out.not_done{}, k2)), hr)
+    case Cr.Cir.Out.br{d1, s1} Cr.Cir.Out.next{s2}:
+      Empty.absurd(OutR(sg, U, Cr.Cir.exec.then(Cr.Cir.Out.br{d1, s1}, k1), Cr.Cir.exec.then(Cr.Cir.Out.next{s2}, k2)), hr)
+    case Cr.Cir.Out.br{d1, s1} Cr.Cir.Out.br{d2, s2}:
+      hr
+    case Cr.Cir.Out.br{d1, s1} Cr.Cir.Out.halt{h2, s2}:
+      Empty.absurd(OutR(sg, U, Cr.Cir.exec.then(Cr.Cir.Out.br{d1, s1}, k1), Cr.Cir.exec.then(Cr.Cir.Out.halt{h2, s2}, k2)), hr)
+    case Cr.Cir.Out.br{d1, s1} Cr.Cir.Out.out_of_memory{}:
+      Empty.absurd(OutR(sg, U, Cr.Cir.exec.then(Cr.Cir.Out.br{d1, s1}, k1), Cr.Cir.exec.then(Cr.Cir.Out.out_of_memory{}, k2)), hr)
+    case Cr.Cir.Out.br{d1, s1} Cr.Cir.Out.trap{}:
+      Empty.absurd(OutR(sg, U, Cr.Cir.exec.then(Cr.Cir.Out.br{d1, s1}, k1), Cr.Cir.exec.then(Cr.Cir.Out.trap{}, k2)), hr)
+    case Cr.Cir.Out.br{d1, s1} Cr.Cir.Out.not_done{}:
+      Empty.absurd(OutR(sg, U, Cr.Cir.exec.then(Cr.Cir.Out.br{d1, s1}, k1), Cr.Cir.exec.then(Cr.Cir.Out.not_done{}, k2)), hr)
+    case Cr.Cir.Out.halt{h1, s1} Cr.Cir.Out.next{s2}:
+      Empty.absurd(OutR(sg, U, Cr.Cir.exec.then(Cr.Cir.Out.halt{h1, s1}, k1), Cr.Cir.exec.then(Cr.Cir.Out.next{s2}, k2)), hr)
+    case Cr.Cir.Out.halt{h1, s1} Cr.Cir.Out.br{d2, s2}:
+      Empty.absurd(OutR(sg, U, Cr.Cir.exec.then(Cr.Cir.Out.halt{h1, s1}, k1), Cr.Cir.exec.then(Cr.Cir.Out.br{d2, s2}, k2)), hr)
+    case Cr.Cir.Out.halt{h1, s1} Cr.Cir.Out.halt{h2, s2}:
+      hr
+    case Cr.Cir.Out.halt{h1, s1} Cr.Cir.Out.out_of_memory{}:
+      Empty.absurd(OutR(sg, U, Cr.Cir.exec.then(Cr.Cir.Out.halt{h1, s1}, k1), Cr.Cir.exec.then(Cr.Cir.Out.out_of_memory{}, k2)), hr)
+    case Cr.Cir.Out.halt{h1, s1} Cr.Cir.Out.trap{}:
+      Empty.absurd(OutR(sg, U, Cr.Cir.exec.then(Cr.Cir.Out.halt{h1, s1}, k1), Cr.Cir.exec.then(Cr.Cir.Out.trap{}, k2)), hr)
+    case Cr.Cir.Out.halt{h1, s1} Cr.Cir.Out.not_done{}:
+      Empty.absurd(OutR(sg, U, Cr.Cir.exec.then(Cr.Cir.Out.halt{h1, s1}, k1), Cr.Cir.exec.then(Cr.Cir.Out.not_done{}, k2)), hr)
+    case Cr.Cir.Out.out_of_memory{} Cr.Cir.Out.next{s2}:
+      Empty.absurd(OutR(sg, U, Cr.Cir.exec.then(Cr.Cir.Out.out_of_memory{}, k1), Cr.Cir.exec.then(Cr.Cir.Out.next{s2}, k2)), hr)
+    case Cr.Cir.Out.out_of_memory{} Cr.Cir.Out.br{d2, s2}:
+      Empty.absurd(OutR(sg, U, Cr.Cir.exec.then(Cr.Cir.Out.out_of_memory{}, k1), Cr.Cir.exec.then(Cr.Cir.Out.br{d2, s2}, k2)), hr)
+    case Cr.Cir.Out.out_of_memory{} Cr.Cir.Out.halt{h2, s2}:
+      Empty.absurd(OutR(sg, U, Cr.Cir.exec.then(Cr.Cir.Out.out_of_memory{}, k1), Cr.Cir.exec.then(Cr.Cir.Out.halt{h2, s2}, k2)), hr)
+    case Cr.Cir.Out.out_of_memory{} Cr.Cir.Out.out_of_memory{}:
+      Unit{}
+    case Cr.Cir.Out.out_of_memory{} Cr.Cir.Out.trap{}:
+      Empty.absurd(OutR(sg, U, Cr.Cir.exec.then(Cr.Cir.Out.out_of_memory{}, k1), Cr.Cir.exec.then(Cr.Cir.Out.trap{}, k2)), hr)
+    case Cr.Cir.Out.out_of_memory{} Cr.Cir.Out.not_done{}:
+      Empty.absurd(OutR(sg, U, Cr.Cir.exec.then(Cr.Cir.Out.out_of_memory{}, k1), Cr.Cir.exec.then(Cr.Cir.Out.not_done{}, k2)), hr)
+    case Cr.Cir.Out.trap{} Cr.Cir.Out.next{s2}:
+      Empty.absurd(OutR(sg, U, Cr.Cir.exec.then(Cr.Cir.Out.trap{}, k1), Cr.Cir.exec.then(Cr.Cir.Out.next{s2}, k2)), hr)
+    case Cr.Cir.Out.trap{} Cr.Cir.Out.br{d2, s2}:
+      Empty.absurd(OutR(sg, U, Cr.Cir.exec.then(Cr.Cir.Out.trap{}, k1), Cr.Cir.exec.then(Cr.Cir.Out.br{d2, s2}, k2)), hr)
+    case Cr.Cir.Out.trap{} Cr.Cir.Out.halt{h2, s2}:
+      Empty.absurd(OutR(sg, U, Cr.Cir.exec.then(Cr.Cir.Out.trap{}, k1), Cr.Cir.exec.then(Cr.Cir.Out.halt{h2, s2}, k2)), hr)
+    case Cr.Cir.Out.trap{} Cr.Cir.Out.out_of_memory{}:
+      Empty.absurd(OutR(sg, U, Cr.Cir.exec.then(Cr.Cir.Out.trap{}, k1), Cr.Cir.exec.then(Cr.Cir.Out.out_of_memory{}, k2)), hr)
+    case Cr.Cir.Out.trap{} Cr.Cir.Out.trap{}:
+      Unit{}
+    case Cr.Cir.Out.trap{} Cr.Cir.Out.not_done{}:
+      Empty.absurd(OutR(sg, U, Cr.Cir.exec.then(Cr.Cir.Out.trap{}, k1), Cr.Cir.exec.then(Cr.Cir.Out.not_done{}, k2)), hr)
+    case Cr.Cir.Out.not_done{} Cr.Cir.Out.next{s2}:
+      Empty.absurd(OutR(sg, U, Cr.Cir.exec.then(Cr.Cir.Out.not_done{}, k1), Cr.Cir.exec.then(Cr.Cir.Out.next{s2}, k2)), hr)
+    case Cr.Cir.Out.not_done{} Cr.Cir.Out.br{d2, s2}:
+      Empty.absurd(OutR(sg, U, Cr.Cir.exec.then(Cr.Cir.Out.not_done{}, k1), Cr.Cir.exec.then(Cr.Cir.Out.br{d2, s2}, k2)), hr)
+    case Cr.Cir.Out.not_done{} Cr.Cir.Out.halt{h2, s2}:
+      Empty.absurd(OutR(sg, U, Cr.Cir.exec.then(Cr.Cir.Out.not_done{}, k1), Cr.Cir.exec.then(Cr.Cir.Out.halt{h2, s2}, k2)), hr)
+    case Cr.Cir.Out.not_done{} Cr.Cir.Out.out_of_memory{}:
+      Empty.absurd(OutR(sg, U, Cr.Cir.exec.then(Cr.Cir.Out.not_done{}, k1), Cr.Cir.exec.then(Cr.Cir.Out.out_of_memory{}, k2)), hr)
+    case Cr.Cir.Out.not_done{} Cr.Cir.Out.trap{}:
+      Empty.absurd(OutR(sg, U, Cr.Cir.exec.then(Cr.Cir.Out.not_done{}, k1), Cr.Cir.exec.then(Cr.Cir.Out.trap{}, k2)), hr)
+    case Cr.Cir.Out.not_done{} Cr.Cir.Out.not_done{}:
+      Unit{}
+
+def vm.rr_no_br(+sg: List<&2, RnPair>, +U: List<&2, Nat>, o1: Cr.Cir.Out, o2: Cr.Cir.Out, hr: OutR(sg, U, o1, o2)) ->
+  OutR(sg, U, Cr.Cir.exec.no_br(o1), Cr.Cir.exec.no_br(o2)):
+  match o1 o2:
+    case Cr.Cir.Out.next{s1} Cr.Cir.Out.next{s2}:
+      hr
+    case Cr.Cir.Out.next{s1} Cr.Cir.Out.br{d2, s2}:
+      Empty.absurd(OutR(sg, U, Cr.Cir.exec.no_br(Cr.Cir.Out.next{s1}), Cr.Cir.exec.no_br(Cr.Cir.Out.br{d2, s2})), hr)
+    case Cr.Cir.Out.next{s1} Cr.Cir.Out.halt{k2, s2}:
+      Empty.absurd(OutR(sg, U, Cr.Cir.exec.no_br(Cr.Cir.Out.next{s1}), Cr.Cir.exec.no_br(Cr.Cir.Out.halt{k2, s2})), hr)
+    case Cr.Cir.Out.next{s1} Cr.Cir.Out.out_of_memory{}:
+      Empty.absurd(OutR(sg, U, Cr.Cir.exec.no_br(Cr.Cir.Out.next{s1}), Cr.Cir.exec.no_br(Cr.Cir.Out.out_of_memory{})), hr)
+    case Cr.Cir.Out.next{s1} Cr.Cir.Out.trap{}:
+      Empty.absurd(OutR(sg, U, Cr.Cir.exec.no_br(Cr.Cir.Out.next{s1}), Cr.Cir.exec.no_br(Cr.Cir.Out.trap{})), hr)
+    case Cr.Cir.Out.next{s1} Cr.Cir.Out.not_done{}:
+      Empty.absurd(OutR(sg, U, Cr.Cir.exec.no_br(Cr.Cir.Out.next{s1}), Cr.Cir.exec.no_br(Cr.Cir.Out.not_done{})), hr)
+    case Cr.Cir.Out.br{d1, s1} Cr.Cir.Out.next{s2}:
+      Empty.absurd(OutR(sg, U, Cr.Cir.exec.no_br(Cr.Cir.Out.br{d1, s1}), Cr.Cir.exec.no_br(Cr.Cir.Out.next{s2})), hr)
+    case Cr.Cir.Out.br{d1, s1} Cr.Cir.Out.br{d2, s2}:
+      Unit{}
+    case Cr.Cir.Out.br{d1, s1} Cr.Cir.Out.halt{k2, s2}:
+      Empty.absurd(OutR(sg, U, Cr.Cir.exec.no_br(Cr.Cir.Out.br{d1, s1}), Cr.Cir.exec.no_br(Cr.Cir.Out.halt{k2, s2})), hr)
+    case Cr.Cir.Out.br{d1, s1} Cr.Cir.Out.out_of_memory{}:
+      Empty.absurd(OutR(sg, U, Cr.Cir.exec.no_br(Cr.Cir.Out.br{d1, s1}), Cr.Cir.exec.no_br(Cr.Cir.Out.out_of_memory{})), hr)
+    case Cr.Cir.Out.br{d1, s1} Cr.Cir.Out.trap{}:
+      Empty.absurd(OutR(sg, U, Cr.Cir.exec.no_br(Cr.Cir.Out.br{d1, s1}), Cr.Cir.exec.no_br(Cr.Cir.Out.trap{})), hr)
+    case Cr.Cir.Out.br{d1, s1} Cr.Cir.Out.not_done{}:
+      Empty.absurd(OutR(sg, U, Cr.Cir.exec.no_br(Cr.Cir.Out.br{d1, s1}), Cr.Cir.exec.no_br(Cr.Cir.Out.not_done{})), hr)
+    case Cr.Cir.Out.halt{k1, s1} Cr.Cir.Out.next{s2}:
+      Empty.absurd(OutR(sg, U, Cr.Cir.exec.no_br(Cr.Cir.Out.halt{k1, s1}), Cr.Cir.exec.no_br(Cr.Cir.Out.next{s2})), hr)
+    case Cr.Cir.Out.halt{k1, s1} Cr.Cir.Out.br{d2, s2}:
+      Empty.absurd(OutR(sg, U, Cr.Cir.exec.no_br(Cr.Cir.Out.halt{k1, s1}), Cr.Cir.exec.no_br(Cr.Cir.Out.br{d2, s2})), hr)
+    case Cr.Cir.Out.halt{k1, s1} Cr.Cir.Out.halt{k2, s2}:
+      hr
+    case Cr.Cir.Out.halt{k1, s1} Cr.Cir.Out.out_of_memory{}:
+      Empty.absurd(OutR(sg, U, Cr.Cir.exec.no_br(Cr.Cir.Out.halt{k1, s1}), Cr.Cir.exec.no_br(Cr.Cir.Out.out_of_memory{})), hr)
+    case Cr.Cir.Out.halt{k1, s1} Cr.Cir.Out.trap{}:
+      Empty.absurd(OutR(sg, U, Cr.Cir.exec.no_br(Cr.Cir.Out.halt{k1, s1}), Cr.Cir.exec.no_br(Cr.Cir.Out.trap{})), hr)
+    case Cr.Cir.Out.halt{k1, s1} Cr.Cir.Out.not_done{}:
+      Empty.absurd(OutR(sg, U, Cr.Cir.exec.no_br(Cr.Cir.Out.halt{k1, s1}), Cr.Cir.exec.no_br(Cr.Cir.Out.not_done{})), hr)
+    case Cr.Cir.Out.out_of_memory{} Cr.Cir.Out.next{s2}:
+      Empty.absurd(OutR(sg, U, Cr.Cir.exec.no_br(Cr.Cir.Out.out_of_memory{}), Cr.Cir.exec.no_br(Cr.Cir.Out.next{s2})), hr)
+    case Cr.Cir.Out.out_of_memory{} Cr.Cir.Out.br{d2, s2}:
+      Empty.absurd(OutR(sg, U, Cr.Cir.exec.no_br(Cr.Cir.Out.out_of_memory{}), Cr.Cir.exec.no_br(Cr.Cir.Out.br{d2, s2})), hr)
+    case Cr.Cir.Out.out_of_memory{} Cr.Cir.Out.halt{k2, s2}:
+      Empty.absurd(OutR(sg, U, Cr.Cir.exec.no_br(Cr.Cir.Out.out_of_memory{}), Cr.Cir.exec.no_br(Cr.Cir.Out.halt{k2, s2})), hr)
+    case Cr.Cir.Out.out_of_memory{} Cr.Cir.Out.out_of_memory{}:
+      Unit{}
+    case Cr.Cir.Out.out_of_memory{} Cr.Cir.Out.trap{}:
+      Empty.absurd(OutR(sg, U, Cr.Cir.exec.no_br(Cr.Cir.Out.out_of_memory{}), Cr.Cir.exec.no_br(Cr.Cir.Out.trap{})), hr)
+    case Cr.Cir.Out.out_of_memory{} Cr.Cir.Out.not_done{}:
+      Empty.absurd(OutR(sg, U, Cr.Cir.exec.no_br(Cr.Cir.Out.out_of_memory{}), Cr.Cir.exec.no_br(Cr.Cir.Out.not_done{})), hr)
+    case Cr.Cir.Out.trap{} Cr.Cir.Out.next{s2}:
+      Empty.absurd(OutR(sg, U, Cr.Cir.exec.no_br(Cr.Cir.Out.trap{}), Cr.Cir.exec.no_br(Cr.Cir.Out.next{s2})), hr)
+    case Cr.Cir.Out.trap{} Cr.Cir.Out.br{d2, s2}:
+      Empty.absurd(OutR(sg, U, Cr.Cir.exec.no_br(Cr.Cir.Out.trap{}), Cr.Cir.exec.no_br(Cr.Cir.Out.br{d2, s2})), hr)
+    case Cr.Cir.Out.trap{} Cr.Cir.Out.halt{k2, s2}:
+      Empty.absurd(OutR(sg, U, Cr.Cir.exec.no_br(Cr.Cir.Out.trap{}), Cr.Cir.exec.no_br(Cr.Cir.Out.halt{k2, s2})), hr)
+    case Cr.Cir.Out.trap{} Cr.Cir.Out.out_of_memory{}:
+      Empty.absurd(OutR(sg, U, Cr.Cir.exec.no_br(Cr.Cir.Out.trap{}), Cr.Cir.exec.no_br(Cr.Cir.Out.out_of_memory{})), hr)
+    case Cr.Cir.Out.trap{} Cr.Cir.Out.trap{}:
+      Unit{}
+    case Cr.Cir.Out.trap{} Cr.Cir.Out.not_done{}:
+      Empty.absurd(OutR(sg, U, Cr.Cir.exec.no_br(Cr.Cir.Out.trap{}), Cr.Cir.exec.no_br(Cr.Cir.Out.not_done{})), hr)
+    case Cr.Cir.Out.not_done{} Cr.Cir.Out.next{s2}:
+      Empty.absurd(OutR(sg, U, Cr.Cir.exec.no_br(Cr.Cir.Out.not_done{}), Cr.Cir.exec.no_br(Cr.Cir.Out.next{s2})), hr)
+    case Cr.Cir.Out.not_done{} Cr.Cir.Out.br{d2, s2}:
+      Empty.absurd(OutR(sg, U, Cr.Cir.exec.no_br(Cr.Cir.Out.not_done{}), Cr.Cir.exec.no_br(Cr.Cir.Out.br{d2, s2})), hr)
+    case Cr.Cir.Out.not_done{} Cr.Cir.Out.halt{k2, s2}:
+      Empty.absurd(OutR(sg, U, Cr.Cir.exec.no_br(Cr.Cir.Out.not_done{}), Cr.Cir.exec.no_br(Cr.Cir.Out.halt{k2, s2})), hr)
+    case Cr.Cir.Out.not_done{} Cr.Cir.Out.out_of_memory{}:
+      Empty.absurd(OutR(sg, U, Cr.Cir.exec.no_br(Cr.Cir.Out.not_done{}), Cr.Cir.exec.no_br(Cr.Cir.Out.out_of_memory{})), hr)
+    case Cr.Cir.Out.not_done{} Cr.Cir.Out.trap{}:
+      Empty.absurd(OutR(sg, U, Cr.Cir.exec.no_br(Cr.Cir.Out.not_done{}), Cr.Cir.exec.no_br(Cr.Cir.Out.trap{})), hr)
+    case Cr.Cir.Out.not_done{} Cr.Cir.Out.not_done{}:
+      Unit{}
+
+def vm.rr_if_of(+sg: List<&2, RnPair>, +U: List<&2, Nat>, z: Bool, y1: Unit -> Cr.Cir.Out, y2: Unit -> Cr.Cir.Out, n1: Unit -> Cr.Cir.Out, n2: Unit -> Cr.Cir.Out,
+  hy: OutR(sg, U, y1(Unit{}), y2(Unit{})), hn: OutR(sg, U, n1(Unit{}), n2(Unit{}))) ->
+  OutR(sg, U, Cr.Cir.exec.if.of(z, y1, n1), Cr.Cir.exec.if.of(z, y2, n2)):
+  match z:
+    case False{}:
+      hy
+    case True{}:
+      hn
+
+def vm.rr_if(+sg: List<&2, RnPair>, +U: List<&2, Nat>, c: Maybe<&2, U32>, y1: Unit -> Cr.Cir.Out, y2: Unit -> Cr.Cir.Out, n1: Unit -> Cr.Cir.Out, n2: Unit -> Cr.Cir.Out,
+  hy: OutR(sg, U, y1(Unit{}), y2(Unit{})), hn: OutR(sg, U, n1(Unit{}), n2(Unit{}))) ->
+  OutR(sg, U, Cr.Cir.exec.if(c, y1, n1), Cr.Cir.exec.if(c, y2, n2)):
+  match c:
+    case Some{x}:
+      vm.rr_if_of(sg, U, U32.is_zero(x), y1, y2, n1, n2, hy, hn)
+    case None{}:
+      Unit{}
+
+
+# the register transfer: a run of s from sa, and the run of s renamed by sg
+# from sa with the registers rb (agreeing on U), end alike, at any in_func
+def vm.rr_exec(+f: Nat, s: Cr.Cir.Stmt, +funcs: List<&2, Cr.Cir.Func>, +ia: Bool, +ib: Bool, +sg: List<&2, RnPair>,
+  +U: List<&2, Nat>, +sa: Cr.Cir.State, +rb: List<&2, U32>,
+  +hu: {UsesS(s, U) == True{} : Bool},
+  +hinj: {InjB(sg, U, U) == True{} : Bool},
+  +hag: {AgB(sg, U, Lg.St.regs(sa), rb) == True{} : Bool}) ->
+  OutR(sg, U, Cr.Cir.exec.go(f, funcs, ia, s, sa), Cr.Cir.exec.go(f, funcs, ib, RnS(sg, s), WR(rb, sa))):
+  match f s:
+    case 0n Cr.Cir.Stmt.nop{}:
+      vm.rr_nop(sg, U, sa, rb, hag)
+    case 0n Cr.Cir.Stmt.set{+r, +e}:
+      +hr = vm.and_l(K.Has(U, r), UsesE(e, U), hu)
+      +he = vm.and_r(K.Has(U, r), UsesE(e, U), hu)
+      %vm.rr_eval(ia, ib, e, sg, U, sa, rb, he, hag) :
+        OutR(sg, U, Cr.Cir.exec.set(r, Cr.Cir.eval.in(ia, e, sa), sa), Cr.Cir.exec.set(Rn(sg, r), _, WR(rb, sa)))
+      vm.rr_set(r, Cr.Cir.eval.in(ia, e, sa), sg, U, sa, rb, hr, hinj, hag)
+    case 0n Cr.Cir.Stmt.store{+k, +c, +v}:
+      +hc = vm.and_l(UsesE(c, U), UsesE(v, U), hu)
+      +hv = vm.and_r(UsesE(c, U), UsesE(v, U), hu)
+      %vm.rr_eval(ia, ib, c, sg, U, sa, rb, hc, hag) :
+        OutR(sg, U, Cr.Cir.exec.store(k, Cr.Cir.eval.in(ia, c, sa), Cr.Cir.eval.in(ia, v, sa), sa), Cr.Cir.exec.store(k, _, Cr.Cir.eval.in(ib, RnE(sg, v), WR(rb, sa)), WR(rb, sa)))
+      %vm.rr_eval(ia, ib, v, sg, U, sa, rb, hv, hag) :
+        OutR(sg, U, Cr.Cir.exec.store(k, Cr.Cir.eval.in(ia, c, sa), Cr.Cir.eval.in(ia, v, sa), sa), Cr.Cir.exec.store(k, Cr.Cir.eval.in(ia, c, sa), _, WR(rb, sa)))
+      vm.rr_store(k, Cr.Cir.eval.in(ia, c, sa), Cr.Cir.eval.in(ia, v, sa), sa, sg, U, rb, hag)
+    case 0n Cr.Cir.Stmt.alloc{+r}:
+      vm.rr_alloc(r, sa, sg, U, rb, hu, hinj, hag)
+    case 0n Cr.Cir.Stmt.make{+r, +f0, +f1, +f2, +f3}:
+      +h4 = vm.and_l(K.Has(U, r) && UsesE(f0, U) && UsesE(f1, U) && UsesE(f2, U), UsesE(f3, U), hu)
+      +u3 = vm.and_r(K.Has(U, r) && UsesE(f0, U) && UsesE(f1, U) && UsesE(f2, U), UsesE(f3, U), hu)
+      +h3 = vm.and_l(K.Has(U, r) && UsesE(f0, U) && UsesE(f1, U), UsesE(f2, U), h4)
+      +u2 = vm.and_r(K.Has(U, r) && UsesE(f0, U) && UsesE(f1, U), UsesE(f2, U), h4)
+      +h2 = vm.and_l(K.Has(U, r) && UsesE(f0, U), UsesE(f1, U), h3)
+      +u1 = vm.and_r(K.Has(U, r) && UsesE(f0, U), UsesE(f1, U), h3)
+      +hr = vm.and_l(K.Has(U, r), UsesE(f0, U), h2)
+      +u0 = vm.and_r(K.Has(U, r), UsesE(f0, U), h2)
+      %vm.rr_eval(ia, ib, f0, sg, U, sa, rb, u0, hag) :
+        OutR(sg, U, Cr.Cir.exec.make(r, Cr.Cir.eval.in(ia, f0, sa), Cr.Cir.eval.in(ia, f1, sa), Cr.Cir.eval.in(ia, f2, sa), Cr.Cir.eval.in(ia, f3, sa), sa), Cr.Cir.exec.make(Rn(sg, r), _, Cr.Cir.eval.in(ib, RnE(sg, f1), WR(rb, sa)), Cr.Cir.eval.in(ib, RnE(sg, f2), WR(rb, sa)), Cr.Cir.eval.in(ib, RnE(sg, f3), WR(rb, sa)), WR(rb, sa)))
+      %vm.rr_eval(ia, ib, f1, sg, U, sa, rb, u1, hag) :
+        OutR(sg, U, Cr.Cir.exec.make(r, Cr.Cir.eval.in(ia, f0, sa), Cr.Cir.eval.in(ia, f1, sa), Cr.Cir.eval.in(ia, f2, sa), Cr.Cir.eval.in(ia, f3, sa), sa), Cr.Cir.exec.make(Rn(sg, r), Cr.Cir.eval.in(ia, f0, sa), _, Cr.Cir.eval.in(ib, RnE(sg, f2), WR(rb, sa)), Cr.Cir.eval.in(ib, RnE(sg, f3), WR(rb, sa)), WR(rb, sa)))
+      %vm.rr_eval(ia, ib, f2, sg, U, sa, rb, u2, hag) :
+        OutR(sg, U, Cr.Cir.exec.make(r, Cr.Cir.eval.in(ia, f0, sa), Cr.Cir.eval.in(ia, f1, sa), Cr.Cir.eval.in(ia, f2, sa), Cr.Cir.eval.in(ia, f3, sa), sa), Cr.Cir.exec.make(Rn(sg, r), Cr.Cir.eval.in(ia, f0, sa), Cr.Cir.eval.in(ia, f1, sa), _, Cr.Cir.eval.in(ib, RnE(sg, f3), WR(rb, sa)), WR(rb, sa)))
+      %vm.rr_eval(ia, ib, f3, sg, U, sa, rb, u3, hag) :
+        OutR(sg, U, Cr.Cir.exec.make(r, Cr.Cir.eval.in(ia, f0, sa), Cr.Cir.eval.in(ia, f1, sa), Cr.Cir.eval.in(ia, f2, sa), Cr.Cir.eval.in(ia, f3, sa), sa), Cr.Cir.exec.make(Rn(sg, r), Cr.Cir.eval.in(ia, f0, sa), Cr.Cir.eval.in(ia, f1, sa), Cr.Cir.eval.in(ia, f2, sa), _, WR(rb, sa)))
+      vm.rr_make(r, Cr.Cir.eval.in(ia, f0, sa), Cr.Cir.eval.in(ia, f1, sa), Cr.Cir.eval.in(ia, f2, sa), Cr.Cir.eval.in(ia, f3, sa), sa, sg, U, rb, hr, hinj, hag)
+    case 0n Cr.Cir.Stmt.release{+c}:
+      %vm.rr_eval(ia, ib, c, sg, U, sa, rb, hu, hag) :
+        OutR(sg, U, Cr.Cir.exec.release(Cr.Cir.eval.in(ia, c, sa), sa), Cr.Cir.exec.release(_, WR(rb, sa)))
+      vm.rr_release(Cr.Cir.eval.in(ia, c, sa), sa, sg, U, rb, hag)
+    case 0n Cr.Cir.Stmt.emit{v}:
+      K.bool.ff(OutR(sg, U, Cr.Cir.exec.go(0n, funcs, ia, Cr.Cir.Stmt.emit{v}, sa), Cr.Cir.exec.go(0n, funcs, ib, RnS(sg, Cr.Cir.Stmt.emit{v}), WR(rb, sa))), hu)
+    case 0n Cr.Cir.Stmt.br_table{x, n}:
+      K.bool.ff(OutR(sg, U, Cr.Cir.exec.go(0n, funcs, ia, Cr.Cir.Stmt.br_table{x, n}, sa), Cr.Cir.exec.go(0n, funcs, ib, RnS(sg, Cr.Cir.Stmt.br_table{x, n}), WR(rb, sa))), hu)
+    case 0n Cr.Cir.Stmt.arm{i, b, n}:
+      K.bool.ff(OutR(sg, U, Cr.Cir.exec.go(0n, funcs, ia, Cr.Cir.Stmt.arm{i, b, n}, sa), Cr.Cir.exec.go(0n, funcs, ib, RnS(sg, Cr.Cir.Stmt.arm{i, b, n}), WR(rb, sa))), hu)
+    case 0n Cr.Cir.Stmt.switch_end{i, o}:
+      K.bool.ff(OutR(sg, U, Cr.Cir.exec.go(0n, funcs, ia, Cr.Cir.Stmt.switch_end{i, o}, sa), Cr.Cir.exec.go(0n, funcs, ib, RnS(sg, Cr.Cir.Stmt.switch_end{i, o}), WR(rb, sa))), hu)
+    case 0n Cr.Cir.Stmt.call{fn, args, dsts, oz}:
+      K.bool.ff(OutR(sg, U, Cr.Cir.exec.go(0n, funcs, ia, Cr.Cir.Stmt.call{fn, args, dsts, oz}, sa), Cr.Cir.exec.go(0n, funcs, ib, RnS(sg, Cr.Cir.Stmt.call{fn, args, dsts, oz}), WR(rb, sa))), hu)
+    case 0n Cr.Cir.Stmt.halt{k}:
+      K.bool.ff(OutR(sg, U, Cr.Cir.exec.go(0n, funcs, ia, Cr.Cir.Stmt.halt{k}, sa), Cr.Cir.exec.go(0n, funcs, ib, RnS(sg, Cr.Cir.Stmt.halt{k}), WR(rb, sa))), hu)
+    case 0n Cr.Cir.Stmt.seq{+a, +b}:
+      +ha = vm.and_l(UsesS(a, U), UsesS(b, U), hu)
+      +hb = vm.and_r(UsesS(a, U), UsesS(b, U), hu)
+      vm.rr_then(sg, U, Cr.Cir.exec.go(0n, funcs, ia, a, sa), Cr.Cir.exec.go(0n, funcs, ib, RnS(sg, a), WR(rb, sa)),
+        t => Cr.Cir.exec.go(0n, funcs, ia, b, t), t => Cr.Cir.exec.go(0n, funcs, ib, RnS(sg, b), t),
+        vm.rr_exec(0n, a, funcs, ia, ib, sg, U, sa, rb, ha, hinj, hag),
+        s1 => s2 => h => vm.rr_k(sg, U, t => Cr.Cir.exec.go(0n, funcs, ia, b, t), t => Cr.Cir.exec.go(0n, funcs, ib, RnS(sg, b), t), s1, s2, h,
+          rb2 => hag2 => vm.rr_exec(0n, b, funcs, ia, ib, sg, U, s1, rb2, hb, hinj, hag2)))
+    case 0n Cr.Cir.Stmt.if{+c, +t, +el}:
+      +h12 = vm.and_l(UsesE(c, U) && UsesS(t, U), UsesS(el, U), hu)
+      +hel = vm.and_r(UsesE(c, U) && UsesS(t, U), UsesS(el, U), hu)
+      +hc = vm.and_l(UsesE(c, U), UsesS(t, U), h12)
+      +ht = vm.and_r(UsesE(c, U), UsesS(t, U), h12)
+      %vm.rr_eval(ia, ib, c, sg, U, sa, rb, hc, hag) :
+        OutR(sg, U, Cr.Cir.exec.no_br(Cr.Cir.exec.if(Cr.Cir.eval.in(ia, c, sa), u => Cr.Cir.exec.go(0n, funcs, ia, t, sa), u => Cr.Cir.exec.go(0n, funcs, ia, el, sa))), Cr.Cir.exec.no_br(Cr.Cir.exec.if(_, u => Cr.Cir.exec.go(0n, funcs, ib, RnS(sg, t), WR(rb, sa)), u => Cr.Cir.exec.go(0n, funcs, ib, RnS(sg, el), WR(rb, sa)))))
+      vm.rr_no_br(sg, U, Cr.Cir.exec.if(Cr.Cir.eval.in(ia, c, sa), u => Cr.Cir.exec.go(0n, funcs, ia, t, sa), u => Cr.Cir.exec.go(0n, funcs, ia, el, sa)), Cr.Cir.exec.if(Cr.Cir.eval.in(ia, c, sa), u => Cr.Cir.exec.go(0n, funcs, ib, RnS(sg, t), WR(rb, sa)), u => Cr.Cir.exec.go(0n, funcs, ib, RnS(sg, el), WR(rb, sa))),
+        vm.rr_if(sg, U, Cr.Cir.eval.in(ia, c, sa), u => Cr.Cir.exec.go(0n, funcs, ia, t, sa), u => Cr.Cir.exec.go(0n, funcs, ib, RnS(sg, t), WR(rb, sa)), u => Cr.Cir.exec.go(0n, funcs, ia, el, sa), u => Cr.Cir.exec.go(0n, funcs, ib, RnS(sg, el), WR(rb, sa)),
+          vm.rr_exec(0n, t, funcs, ia, ib, sg, U, sa, rb, ht, hinj, hag),
+          vm.rr_exec(0n, el, funcs, ia, ib, sg, U, sa, rb, hel, hinj, hag)))
+    case 0n Cr.Cir.Stmt.while{c, body}:
+      Unit{}
+    case 1n+g Cr.Cir.Stmt.nop{}:
+      vm.rr_nop(sg, U, sa, rb, hag)
+    case 1n+g Cr.Cir.Stmt.set{+r, +e}:
+      +hr = vm.and_l(K.Has(U, r), UsesE(e, U), hu)
+      +he = vm.and_r(K.Has(U, r), UsesE(e, U), hu)
+      %vm.rr_eval(ia, ib, e, sg, U, sa, rb, he, hag) :
+        OutR(sg, U, Cr.Cir.exec.set(r, Cr.Cir.eval.in(ia, e, sa), sa), Cr.Cir.exec.set(Rn(sg, r), _, WR(rb, sa)))
+      vm.rr_set(r, Cr.Cir.eval.in(ia, e, sa), sg, U, sa, rb, hr, hinj, hag)
+    case 1n+g Cr.Cir.Stmt.store{+k, +c, +v}:
+      +hc = vm.and_l(UsesE(c, U), UsesE(v, U), hu)
+      +hv = vm.and_r(UsesE(c, U), UsesE(v, U), hu)
+      %vm.rr_eval(ia, ib, c, sg, U, sa, rb, hc, hag) :
+        OutR(sg, U, Cr.Cir.exec.store(k, Cr.Cir.eval.in(ia, c, sa), Cr.Cir.eval.in(ia, v, sa), sa), Cr.Cir.exec.store(k, _, Cr.Cir.eval.in(ib, RnE(sg, v), WR(rb, sa)), WR(rb, sa)))
+      %vm.rr_eval(ia, ib, v, sg, U, sa, rb, hv, hag) :
+        OutR(sg, U, Cr.Cir.exec.store(k, Cr.Cir.eval.in(ia, c, sa), Cr.Cir.eval.in(ia, v, sa), sa), Cr.Cir.exec.store(k, Cr.Cir.eval.in(ia, c, sa), _, WR(rb, sa)))
+      vm.rr_store(k, Cr.Cir.eval.in(ia, c, sa), Cr.Cir.eval.in(ia, v, sa), sa, sg, U, rb, hag)
+    case 1n+g Cr.Cir.Stmt.alloc{+r}:
+      vm.rr_alloc(r, sa, sg, U, rb, hu, hinj, hag)
+    case 1n+g Cr.Cir.Stmt.make{+r, +f0, +f1, +f2, +f3}:
+      +h4 = vm.and_l(K.Has(U, r) && UsesE(f0, U) && UsesE(f1, U) && UsesE(f2, U), UsesE(f3, U), hu)
+      +u3 = vm.and_r(K.Has(U, r) && UsesE(f0, U) && UsesE(f1, U) && UsesE(f2, U), UsesE(f3, U), hu)
+      +h3 = vm.and_l(K.Has(U, r) && UsesE(f0, U) && UsesE(f1, U), UsesE(f2, U), h4)
+      +u2 = vm.and_r(K.Has(U, r) && UsesE(f0, U) && UsesE(f1, U), UsesE(f2, U), h4)
+      +h2 = vm.and_l(K.Has(U, r) && UsesE(f0, U), UsesE(f1, U), h3)
+      +u1 = vm.and_r(K.Has(U, r) && UsesE(f0, U), UsesE(f1, U), h3)
+      +hr = vm.and_l(K.Has(U, r), UsesE(f0, U), h2)
+      +u0 = vm.and_r(K.Has(U, r), UsesE(f0, U), h2)
+      %vm.rr_eval(ia, ib, f0, sg, U, sa, rb, u0, hag) :
+        OutR(sg, U, Cr.Cir.exec.make(r, Cr.Cir.eval.in(ia, f0, sa), Cr.Cir.eval.in(ia, f1, sa), Cr.Cir.eval.in(ia, f2, sa), Cr.Cir.eval.in(ia, f3, sa), sa), Cr.Cir.exec.make(Rn(sg, r), _, Cr.Cir.eval.in(ib, RnE(sg, f1), WR(rb, sa)), Cr.Cir.eval.in(ib, RnE(sg, f2), WR(rb, sa)), Cr.Cir.eval.in(ib, RnE(sg, f3), WR(rb, sa)), WR(rb, sa)))
+      %vm.rr_eval(ia, ib, f1, sg, U, sa, rb, u1, hag) :
+        OutR(sg, U, Cr.Cir.exec.make(r, Cr.Cir.eval.in(ia, f0, sa), Cr.Cir.eval.in(ia, f1, sa), Cr.Cir.eval.in(ia, f2, sa), Cr.Cir.eval.in(ia, f3, sa), sa), Cr.Cir.exec.make(Rn(sg, r), Cr.Cir.eval.in(ia, f0, sa), _, Cr.Cir.eval.in(ib, RnE(sg, f2), WR(rb, sa)), Cr.Cir.eval.in(ib, RnE(sg, f3), WR(rb, sa)), WR(rb, sa)))
+      %vm.rr_eval(ia, ib, f2, sg, U, sa, rb, u2, hag) :
+        OutR(sg, U, Cr.Cir.exec.make(r, Cr.Cir.eval.in(ia, f0, sa), Cr.Cir.eval.in(ia, f1, sa), Cr.Cir.eval.in(ia, f2, sa), Cr.Cir.eval.in(ia, f3, sa), sa), Cr.Cir.exec.make(Rn(sg, r), Cr.Cir.eval.in(ia, f0, sa), Cr.Cir.eval.in(ia, f1, sa), _, Cr.Cir.eval.in(ib, RnE(sg, f3), WR(rb, sa)), WR(rb, sa)))
+      %vm.rr_eval(ia, ib, f3, sg, U, sa, rb, u3, hag) :
+        OutR(sg, U, Cr.Cir.exec.make(r, Cr.Cir.eval.in(ia, f0, sa), Cr.Cir.eval.in(ia, f1, sa), Cr.Cir.eval.in(ia, f2, sa), Cr.Cir.eval.in(ia, f3, sa), sa), Cr.Cir.exec.make(Rn(sg, r), Cr.Cir.eval.in(ia, f0, sa), Cr.Cir.eval.in(ia, f1, sa), Cr.Cir.eval.in(ia, f2, sa), _, WR(rb, sa)))
+      vm.rr_make(r, Cr.Cir.eval.in(ia, f0, sa), Cr.Cir.eval.in(ia, f1, sa), Cr.Cir.eval.in(ia, f2, sa), Cr.Cir.eval.in(ia, f3, sa), sa, sg, U, rb, hr, hinj, hag)
+    case 1n+g Cr.Cir.Stmt.release{+c}:
+      %vm.rr_eval(ia, ib, c, sg, U, sa, rb, hu, hag) :
+        OutR(sg, U, Cr.Cir.exec.release(Cr.Cir.eval.in(ia, c, sa), sa), Cr.Cir.exec.release(_, WR(rb, sa)))
+      vm.rr_release(Cr.Cir.eval.in(ia, c, sa), sa, sg, U, rb, hag)
+    case 1n+g Cr.Cir.Stmt.emit{v}:
+      K.bool.ff(OutR(sg, U, Cr.Cir.exec.go(1n+g, funcs, ia, Cr.Cir.Stmt.emit{v}, sa), Cr.Cir.exec.go(1n+g, funcs, ib, RnS(sg, Cr.Cir.Stmt.emit{v}), WR(rb, sa))), hu)
+    case 1n+g Cr.Cir.Stmt.br_table{x, n}:
+      K.bool.ff(OutR(sg, U, Cr.Cir.exec.go(1n+g, funcs, ia, Cr.Cir.Stmt.br_table{x, n}, sa), Cr.Cir.exec.go(1n+g, funcs, ib, RnS(sg, Cr.Cir.Stmt.br_table{x, n}), WR(rb, sa))), hu)
+    case 1n+g Cr.Cir.Stmt.arm{i, b, n}:
+      K.bool.ff(OutR(sg, U, Cr.Cir.exec.go(1n+g, funcs, ia, Cr.Cir.Stmt.arm{i, b, n}, sa), Cr.Cir.exec.go(1n+g, funcs, ib, RnS(sg, Cr.Cir.Stmt.arm{i, b, n}), WR(rb, sa))), hu)
+    case 1n+g Cr.Cir.Stmt.switch_end{i, o}:
+      K.bool.ff(OutR(sg, U, Cr.Cir.exec.go(1n+g, funcs, ia, Cr.Cir.Stmt.switch_end{i, o}, sa), Cr.Cir.exec.go(1n+g, funcs, ib, RnS(sg, Cr.Cir.Stmt.switch_end{i, o}), WR(rb, sa))), hu)
+    case 1n+g Cr.Cir.Stmt.call{fn, args, dsts, oz}:
+      K.bool.ff(OutR(sg, U, Cr.Cir.exec.go(1n+g, funcs, ia, Cr.Cir.Stmt.call{fn, args, dsts, oz}, sa), Cr.Cir.exec.go(1n+g, funcs, ib, RnS(sg, Cr.Cir.Stmt.call{fn, args, dsts, oz}), WR(rb, sa))), hu)
+    case 1n+g Cr.Cir.Stmt.halt{k}:
+      K.bool.ff(OutR(sg, U, Cr.Cir.exec.go(1n+g, funcs, ia, Cr.Cir.Stmt.halt{k}, sa), Cr.Cir.exec.go(1n+g, funcs, ib, RnS(sg, Cr.Cir.Stmt.halt{k}), WR(rb, sa))), hu)
+    case 1n+g Cr.Cir.Stmt.seq{+a, +b}:
+      +ha = vm.and_l(UsesS(a, U), UsesS(b, U), hu)
+      +hb = vm.and_r(UsesS(a, U), UsesS(b, U), hu)
+      vm.rr_then(sg, U, Cr.Cir.exec.go(1n+g, funcs, ia, a, sa), Cr.Cir.exec.go(1n+g, funcs, ib, RnS(sg, a), WR(rb, sa)),
+        t => Cr.Cir.exec.go(1n+g, funcs, ia, b, t), t => Cr.Cir.exec.go(1n+g, funcs, ib, RnS(sg, b), t),
+        vm.rr_exec(1n+g, a, funcs, ia, ib, sg, U, sa, rb, ha, hinj, hag),
+        s1 => s2 => h => vm.rr_k(sg, U, t => Cr.Cir.exec.go(1n+g, funcs, ia, b, t), t => Cr.Cir.exec.go(1n+g, funcs, ib, RnS(sg, b), t), s1, s2, h,
+          rb2 => hag2 => vm.rr_exec(1n+g, b, funcs, ia, ib, sg, U, s1, rb2, hb, hinj, hag2)))
+    case 1n+g Cr.Cir.Stmt.if{+c, +t, +el}:
+      +h12 = vm.and_l(UsesE(c, U) && UsesS(t, U), UsesS(el, U), hu)
+      +hel = vm.and_r(UsesE(c, U) && UsesS(t, U), UsesS(el, U), hu)
+      +hc = vm.and_l(UsesE(c, U), UsesS(t, U), h12)
+      +ht = vm.and_r(UsesE(c, U), UsesS(t, U), h12)
+      %vm.rr_eval(ia, ib, c, sg, U, sa, rb, hc, hag) :
+        OutR(sg, U, Cr.Cir.exec.no_br(Cr.Cir.exec.if(Cr.Cir.eval.in(ia, c, sa), u => Cr.Cir.exec.go(1n+g, funcs, ia, t, sa), u => Cr.Cir.exec.go(1n+g, funcs, ia, el, sa))), Cr.Cir.exec.no_br(Cr.Cir.exec.if(_, u => Cr.Cir.exec.go(1n+g, funcs, ib, RnS(sg, t), WR(rb, sa)), u => Cr.Cir.exec.go(1n+g, funcs, ib, RnS(sg, el), WR(rb, sa)))))
+      vm.rr_no_br(sg, U, Cr.Cir.exec.if(Cr.Cir.eval.in(ia, c, sa), u => Cr.Cir.exec.go(1n+g, funcs, ia, t, sa), u => Cr.Cir.exec.go(1n+g, funcs, ia, el, sa)), Cr.Cir.exec.if(Cr.Cir.eval.in(ia, c, sa), u => Cr.Cir.exec.go(1n+g, funcs, ib, RnS(sg, t), WR(rb, sa)), u => Cr.Cir.exec.go(1n+g, funcs, ib, RnS(sg, el), WR(rb, sa))),
+        vm.rr_if(sg, U, Cr.Cir.eval.in(ia, c, sa), u => Cr.Cir.exec.go(1n+g, funcs, ia, t, sa), u => Cr.Cir.exec.go(1n+g, funcs, ib, RnS(sg, t), WR(rb, sa)), u => Cr.Cir.exec.go(1n+g, funcs, ia, el, sa), u => Cr.Cir.exec.go(1n+g, funcs, ib, RnS(sg, el), WR(rb, sa)),
+          vm.rr_exec(1n+g, t, funcs, ia, ib, sg, U, sa, rb, ht, hinj, hag),
+          vm.rr_exec(1n+g, el, funcs, ia, ib, sg, U, sa, rb, hel, hinj, hag)))
+    case 1n+g Cr.Cir.Stmt.while{+c, +body}:
+      +hc = vm.and_l(UsesE(c, U), UsesS(body, U), hu)
+      +hb = vm.and_r(UsesE(c, U), UsesS(body, U), hu)
+      %vm.rr_eval(ia, ib, c, sg, U, sa, rb, hc, hag) :
+        OutR(sg, U, Cr.Cir.exec.if(Cr.Cir.eval.in(ia, c, sa), u => Cr.Cir.exec.then(Cr.Cir.exec.no_br(Cr.Cir.exec.go(g, funcs, ia, body, sa)), t => Cr.Cir.exec.go(g, funcs, ia, Cr.Cir.Stmt.while{c, body}, t)), u => Cr.Cir.Out.next{sa}), Cr.Cir.exec.if(_, u => Cr.Cir.exec.then(Cr.Cir.exec.no_br(Cr.Cir.exec.go(g, funcs, ib, RnS(sg, body), WR(rb, sa))), t => Cr.Cir.exec.go(g, funcs, ib, RnS(sg, Cr.Cir.Stmt.while{c, body}), t)), u => Cr.Cir.Out.next{WR(rb, sa)}))
+      vm.rr_if(sg, U, Cr.Cir.eval.in(ia, c, sa), u => Cr.Cir.exec.then(Cr.Cir.exec.no_br(Cr.Cir.exec.go(g, funcs, ia, body, sa)), t => Cr.Cir.exec.go(g, funcs, ia, Cr.Cir.Stmt.while{c, body}, t)), u => Cr.Cir.exec.then(Cr.Cir.exec.no_br(Cr.Cir.exec.go(g, funcs, ib, RnS(sg, body), WR(rb, sa))), t => Cr.Cir.exec.go(g, funcs, ib, RnS(sg, Cr.Cir.Stmt.while{c, body}), t)), u => Cr.Cir.Out.next{sa}, u => Cr.Cir.Out.next{WR(rb, sa)},
+        vm.rr_then(sg, U, Cr.Cir.exec.no_br(Cr.Cir.exec.go(g, funcs, ia, body, sa)), Cr.Cir.exec.no_br(Cr.Cir.exec.go(g, funcs, ib, RnS(sg, body), WR(rb, sa))),
+          t => Cr.Cir.exec.go(g, funcs, ia, Cr.Cir.Stmt.while{c, body}, t), t => Cr.Cir.exec.go(g, funcs, ib, RnS(sg, Cr.Cir.Stmt.while{c, body}), t),
+          vm.rr_no_br(sg, U, Cr.Cir.exec.go(g, funcs, ia, body, sa), Cr.Cir.exec.go(g, funcs, ib, RnS(sg, body), WR(rb, sa)),
+            vm.rr_exec(g, body, funcs, ia, ib, sg, U, sa, rb, hb, hinj, hag)),
+          s1 => s2 => h => vm.rr_k(sg, U, t => Cr.Cir.exec.go(g, funcs, ia, Cr.Cir.Stmt.while{c, body}, t), t => Cr.Cir.exec.go(g, funcs, ib, RnS(sg, Cr.Cir.Stmt.while{c, body}), t), s1, s2, h,
+            rb2 => hag2 => vm.rr_exec(g, Cr.Cir.Stmt.while{c, body}, funcs, ia, ib, sg, U, s1, rb2, hu, hinj, hag2))),
+        vm.rr_nop(sg, U, sa, rb, hag))
+
+# a related run on the right: the left run ends as Ok, with a related state
+def RnPost(+sg: List<&2, RnPair>, +U: List<&2, Nat>, -Q: Cr.Cir.State -> Type, s1: Cr.Cir.State) -> Type:
+  &s2:Cr.Cir.State -> StR(sg, U, s1, s2) & Q(s2)
+
+def vm.ok_of_outr(+sg: List<&2, RnPair>, +U: List<&2, Nat>, o1: Cr.Cir.Out, o2: Cr.Cir.Out, +lim: Nat, +b: Nat,
+  -Q: Cr.Cir.State -> Type, hr: OutR(sg, U, o1, o2), ho: Lg.Ok(o2, lim, b, Q, Lg.No)) ->
+  Lg.Ok(o1, lim, b, s1 => RnPost(sg, U, Q, s1), Lg.No):
+  match o1 o2:
+    case Cr.Cir.Out.next{s1} Cr.Cir.Out.next{s2}:
+      (s2, (hr, ho))
+    case Cr.Cir.Out.next{s1} Cr.Cir.Out.br{d2, s2}:
+      Empty.absurd(Lg.Ok(Cr.Cir.Out.next{s1}, lim, b, s1 => RnPost(sg, U, Q, s1), Lg.No), hr)
+    case Cr.Cir.Out.next{s1} Cr.Cir.Out.halt{h2, s2}:
+      Empty.absurd(Lg.Ok(Cr.Cir.Out.next{s1}, lim, b, s1 => RnPost(sg, U, Q, s1), Lg.No), hr)
+    case Cr.Cir.Out.next{s1} Cr.Cir.Out.out_of_memory{}:
+      Empty.absurd(Lg.Ok(Cr.Cir.Out.next{s1}, lim, b, s1 => RnPost(sg, U, Q, s1), Lg.No), hr)
+    case Cr.Cir.Out.next{s1} Cr.Cir.Out.trap{}:
+      Empty.absurd(Lg.Ok(Cr.Cir.Out.next{s1}, lim, b, s1 => RnPost(sg, U, Q, s1), Lg.No), hr)
+    case Cr.Cir.Out.next{s1} Cr.Cir.Out.not_done{}:
+      Empty.absurd(Lg.Ok(Cr.Cir.Out.next{s1}, lim, b, s1 => RnPost(sg, U, Q, s1), Lg.No), hr)
+    case Cr.Cir.Out.br{d1, s1} Cr.Cir.Out.next{s2}:
+      Empty.absurd(Lg.Ok(Cr.Cir.Out.br{d1, s1}, lim, b, s1 => RnPost(sg, U, Q, s1), Lg.No), hr)
+    case Cr.Cir.Out.br{d1, s1} Cr.Cir.Out.br{d2, s2}:
+      Empty.absurd(Lg.Ok(Cr.Cir.Out.br{d1, s1}, lim, b, s1 => RnPost(sg, U, Q, s1), Lg.No), ho)
+    case Cr.Cir.Out.br{d1, s1} Cr.Cir.Out.halt{h2, s2}:
+      Empty.absurd(Lg.Ok(Cr.Cir.Out.br{d1, s1}, lim, b, s1 => RnPost(sg, U, Q, s1), Lg.No), hr)
+    case Cr.Cir.Out.br{d1, s1} Cr.Cir.Out.out_of_memory{}:
+      Empty.absurd(Lg.Ok(Cr.Cir.Out.br{d1, s1}, lim, b, s1 => RnPost(sg, U, Q, s1), Lg.No), hr)
+    case Cr.Cir.Out.br{d1, s1} Cr.Cir.Out.trap{}:
+      Empty.absurd(Lg.Ok(Cr.Cir.Out.br{d1, s1}, lim, b, s1 => RnPost(sg, U, Q, s1), Lg.No), hr)
+    case Cr.Cir.Out.br{d1, s1} Cr.Cir.Out.not_done{}:
+      Empty.absurd(Lg.Ok(Cr.Cir.Out.br{d1, s1}, lim, b, s1 => RnPost(sg, U, Q, s1), Lg.No), hr)
+    case Cr.Cir.Out.halt{h1, s1} Cr.Cir.Out.next{s2}:
+      Empty.absurd(Lg.Ok(Cr.Cir.Out.halt{h1, s1}, lim, b, s1 => RnPost(sg, U, Q, s1), Lg.No), hr)
+    case Cr.Cir.Out.halt{h1, s1} Cr.Cir.Out.br{d2, s2}:
+      Empty.absurd(Lg.Ok(Cr.Cir.Out.halt{h1, s1}, lim, b, s1 => RnPost(sg, U, Q, s1), Lg.No), hr)
+    case Cr.Cir.Out.halt{h1, s1} Cr.Cir.Out.halt{h2, s2}:
+      Empty.absurd(Lg.Ok(Cr.Cir.Out.halt{h1, s1}, lim, b, s1 => RnPost(sg, U, Q, s1), Lg.No), hr)
+    case Cr.Cir.Out.halt{h1, s1} Cr.Cir.Out.out_of_memory{}:
+      Empty.absurd(Lg.Ok(Cr.Cir.Out.halt{h1, s1}, lim, b, s1 => RnPost(sg, U, Q, s1), Lg.No), hr)
+    case Cr.Cir.Out.halt{h1, s1} Cr.Cir.Out.trap{}:
+      Empty.absurd(Lg.Ok(Cr.Cir.Out.halt{h1, s1}, lim, b, s1 => RnPost(sg, U, Q, s1), Lg.No), hr)
+    case Cr.Cir.Out.halt{h1, s1} Cr.Cir.Out.not_done{}:
+      Empty.absurd(Lg.Ok(Cr.Cir.Out.halt{h1, s1}, lim, b, s1 => RnPost(sg, U, Q, s1), Lg.No), hr)
+    case Cr.Cir.Out.out_of_memory{} Cr.Cir.Out.next{s2}:
+      Empty.absurd(Lg.Ok(Cr.Cir.Out.out_of_memory{}, lim, b, s1 => RnPost(sg, U, Q, s1), Lg.No), hr)
+    case Cr.Cir.Out.out_of_memory{} Cr.Cir.Out.br{d2, s2}:
+      Empty.absurd(Lg.Ok(Cr.Cir.Out.out_of_memory{}, lim, b, s1 => RnPost(sg, U, Q, s1), Lg.No), hr)
+    case Cr.Cir.Out.out_of_memory{} Cr.Cir.Out.halt{h2, s2}:
+      Empty.absurd(Lg.Ok(Cr.Cir.Out.out_of_memory{}, lim, b, s1 => RnPost(sg, U, Q, s1), Lg.No), hr)
+    case Cr.Cir.Out.out_of_memory{} Cr.Cir.Out.out_of_memory{}:
+      ho
+    case Cr.Cir.Out.out_of_memory{} Cr.Cir.Out.trap{}:
+      Empty.absurd(Lg.Ok(Cr.Cir.Out.out_of_memory{}, lim, b, s1 => RnPost(sg, U, Q, s1), Lg.No), hr)
+    case Cr.Cir.Out.out_of_memory{} Cr.Cir.Out.not_done{}:
+      Empty.absurd(Lg.Ok(Cr.Cir.Out.out_of_memory{}, lim, b, s1 => RnPost(sg, U, Q, s1), Lg.No), hr)
+    case Cr.Cir.Out.trap{} Cr.Cir.Out.next{s2}:
+      Empty.absurd(Lg.Ok(Cr.Cir.Out.trap{}, lim, b, s1 => RnPost(sg, U, Q, s1), Lg.No), hr)
+    case Cr.Cir.Out.trap{} Cr.Cir.Out.br{d2, s2}:
+      Empty.absurd(Lg.Ok(Cr.Cir.Out.trap{}, lim, b, s1 => RnPost(sg, U, Q, s1), Lg.No), hr)
+    case Cr.Cir.Out.trap{} Cr.Cir.Out.halt{h2, s2}:
+      Empty.absurd(Lg.Ok(Cr.Cir.Out.trap{}, lim, b, s1 => RnPost(sg, U, Q, s1), Lg.No), hr)
+    case Cr.Cir.Out.trap{} Cr.Cir.Out.out_of_memory{}:
+      Empty.absurd(Lg.Ok(Cr.Cir.Out.trap{}, lim, b, s1 => RnPost(sg, U, Q, s1), Lg.No), hr)
+    case Cr.Cir.Out.trap{} Cr.Cir.Out.trap{}:
+      Empty.absurd(Lg.Ok(Cr.Cir.Out.trap{}, lim, b, s1 => RnPost(sg, U, Q, s1), Lg.No), ho)
+    case Cr.Cir.Out.trap{} Cr.Cir.Out.not_done{}:
+      Empty.absurd(Lg.Ok(Cr.Cir.Out.trap{}, lim, b, s1 => RnPost(sg, U, Q, s1), Lg.No), hr)
+    case Cr.Cir.Out.not_done{} Cr.Cir.Out.next{s2}:
+      Empty.absurd(Lg.Ok(Cr.Cir.Out.not_done{}, lim, b, s1 => RnPost(sg, U, Q, s1), Lg.No), hr)
+    case Cr.Cir.Out.not_done{} Cr.Cir.Out.br{d2, s2}:
+      Empty.absurd(Lg.Ok(Cr.Cir.Out.not_done{}, lim, b, s1 => RnPost(sg, U, Q, s1), Lg.No), hr)
+    case Cr.Cir.Out.not_done{} Cr.Cir.Out.halt{h2, s2}:
+      Empty.absurd(Lg.Ok(Cr.Cir.Out.not_done{}, lim, b, s1 => RnPost(sg, U, Q, s1), Lg.No), hr)
+    case Cr.Cir.Out.not_done{} Cr.Cir.Out.out_of_memory{}:
+      Empty.absurd(Lg.Ok(Cr.Cir.Out.not_done{}, lim, b, s1 => RnPost(sg, U, Q, s1), Lg.No), hr)
+    case Cr.Cir.Out.not_done{} Cr.Cir.Out.trap{}:
+      Empty.absurd(Lg.Ok(Cr.Cir.Out.not_done{}, lim, b, s1 => RnPost(sg, U, Q, s1), Lg.No), hr)
+    case Cr.Cir.Out.not_done{} Cr.Cir.Out.not_done{}:
+      Empty.absurd(Lg.Ok(Cr.Cir.Out.not_done{}, lim, b, s1 => RnPost(sg, U, Q, s1), Lg.No), ho)

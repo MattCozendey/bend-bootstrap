@@ -72,11 +72,6 @@ def sp.fn_body(fn: Cr.Cir.Func) -> Cr.Cir.Stmt:
     case Cr.Cir.Func{_, _, b, _, _}:
       b
 
-def sp.hst_regs(+crg: List<&2, U32>, st: Cr.Cir.State) -> {Lg.St.regs(HSt(crg, st)) == crg : List<&2, U32>}:
-  match st:
-    case Cr.Cir.State{_, _, _, _, _, _, _, _, _, _, _}:
-      {==}
-
 def sp.all_in_set(cs: List<&2, U32>, +x: Hp.Cx, st: Cr.Cir.State, +r: Nat, +v: U32, +L: List<&2, U32>) ->
   {Hp.V.all.in(cs, x, Lg.St.set(st, r, v), L) == Hp.V.all.in(cs, x, st, L) : Bool}:
   match cs:
@@ -921,6 +916,12 @@ def sp.h_rts(+x: Hp.Cx, +st: Cr.Cir.State, +L: List<&2, U32>, +rs: List<&2, Hp.R
     Hp.Rts(rs, x, st), Hp.Frs(fs, x, st), a4)
   sp.and_r(Hp.Room(x, st, L) && Hp.Cnt(Lg.St.cells(st), L, rs) && Hp.Clo(x, st, L), Hp.Rts(rs, x, st), a3)
 
+def sp.h_cov(+x: Hp.Cx, +st: Cr.Cir.State, +L: List<&2, U32>, +rs: List<&2, Hp.Rt>,
+  +fs: List<&2, A.AF>, +chs: List<&2, Hp.Ch>,
+  +hh: {Hp.H(x, st, L, rs, fs, chs) == True{} : Bool}) -> {Hp.Cov(x, st, L, rs, fs, chs) == True{} : Bool}:
+  sp.and_r(Hp.Room(x, st, L) && Hp.Cnt(Lg.St.cells(st), L, rs) && Hp.Clo(x, st, L) &&
+    Hp.Rts(rs, x, st) && Hp.Frs(fs, x, st) && Hp.Chs(chs, x, st), Hp.Cov(x, st, L, rs, fs, chs), hh)
+
 def sp.room_fix(+x: Hp.Cx, +st: Cr.Cir.State, +L: List<&2, U32>,
   +hr: {Hp.Room(x, st, L) == True{} : Bool}) -> {Hp.Fix(x, st) == True{} : Bool}:
   sp.and_r(Hp.Part(x, st, L), Hp.Fix(x, st), hr)
@@ -975,6 +976,11 @@ def HSt(+crg: List<&2, U32>, st: Cr.Cir.State) -> Cr.Cir.State:
   match st:
     case Cr.Cir.State{_, cells, free, next, first, image, pages, limit, input, out, outn}:
       Cr.Cir.State{crg, cells, free, next, first, image, pages, limit, input, out, outn}
+
+def sp.hst_regs(+crg: List<&2, U32>, st: Cr.Cir.State) -> {Lg.St.regs(HSt(crg, st)) == crg : List<&2, U32>}:
+  match st:
+    case Cr.Cir.State{_, _, _, _, _, _, _, _, _, _, _}:
+      {==}
 
 # Heap invariant on a helper frame's state st, viewed with VM caller regs crg
 def FHeap(+x: Hp.Cx, +crg: List<&2, U32>, +st: Cr.Cir.State, +L: List<&2, U32>,
@@ -3683,7 +3689,9 @@ def sp.alloc_post_elim(+x: Hp.Cx, +crg: List<&2, U32>, +st: Cr.Cir.State, +st2: 
 
 def sp.nat_le_max_l(a: Nat, b: Nat) -> {Nat.is_le(a, Nat.max(a, b)) == True{} : Bool}:
   match a b:
-    case 0n _:
+    case 0n 0n:
+      {==}
+    case 0n 1n+_:
       {==}
     case 1n+ap 0n:
       sp.nat_le_refl(ap)
@@ -3879,7 +3887,9 @@ def sp.img_agree_tbl_put_gt(n: Nat, +c: U32, +m: Cr.Cir.Cells, +o: U32, +v: Cr.C
 def sp.nat_add_sub_eq(a: Nat, b: Nat, +h: {Nat.is_le(a, b) == True{} : Bool}) ->
   {Nat.add(a, Nat.sub(b, a)) == b : Nat}:
   match a b h:
-    case 0n bp _:
+    case 0n 0n _:
+      {==}
+    case 0n 1n+_ _:
       {==}
     case 1n+ap 0n h:
       K.bool.ff({1n+Nat.add(ap, 0n) == 0n : Nat}, h)
@@ -3897,7 +3907,7 @@ def sp.img_agree_put_gt(+x: Hp.Cx, +m: Cr.Cir.Cells, +o: U32, +v: Cr.Cir.Cell,
       I.ImgOK.agree.go(Nat.sub(U32.to_nat(im), 307n), Mc.I.book(), m, m2), hlt),
     +hnlt =>
       +h307 : {Nat.is_le(307n, U32.to_nat(im)) == True{} : Bool} =
-        RP.pr.nat_le_from_T(307n, U32.to_nat(im), RP.pr.u32_le_nat(307, im, sp.u32_not_lt_le(im, 307, hnlt)))
+        RP.pr.nat_le_from_T(307n, U32.to_nat(im), HpV.view.u32.not_lt_le(im, 307, hnlt))
       +him_o : {Nat.is_le(1n+U32.to_nat(im), U32.to_nat(o)) == True{} : Bool} =
         RP.pr.nat_le_from_T(1n+U32.to_nat(im), U32.to_nat(o), RP.pr.u32_lt_nat(im, o, hgt))
       +h308 : {Nat.is_le(308n, U32.to_nat(o)) == True{} : Bool} =
@@ -6586,28 +6596,28 @@ def sp.eval_max(+st: Cr.Cir.State, +e1: Cr.Cir.Expr, +e2: Cr.Cir.Expr, +v1: U32,
   +h1: {Cr.Cir.eval.in(True{}, e1, st) == Some{v1} : Maybe<&2, U32>},
   +h2: {Cr.Cir.eval.in(True{}, e2, st) == Some{v2} : Maybe<&2, U32>}) ->
   {Cr.Cir.eval.in(True{}, Mc.M.max(e1, e2), st) == Some{U32.max(v1, v2)} : Maybe<&2, U32>}:
-  +hg1 : {Cr.Cir.eval.in(True{}, Mc.M.gt(e1, e2), st) == Some{Bool.pick(U32, U32.is_gt(v1, v2), 1, 0)} : Maybe<&2, U32>} =
+  +hg1 : {Cr.Cir.eval.in(True{}, Mc.M.gt(e1, e2), st) == Some{Bool.to_u32(U32.is_gt(v1, v2))} : Maybe<&2, U32>} =
     %Equal.sym(Maybe<&2, U32>, Cr.Cir.eval.in(True{}, e1, st), Some{v1}, h1) :
-      {Cr.Cir.eval.op(Cr.Cir.Op.gt_u{}, _, Cr.Cir.eval.in(True{}, e2, st)) == Some{Bool.pick(U32, U32.is_gt(v1, v2), 1, 0)} : Maybe<&2, U32>}
+      {Cr.Cir.eval.op(Cr.Cir.Op.gt_u{}, _, Cr.Cir.eval.in(True{}, e2, st)) == Some{Bool.to_u32(U32.is_gt(v1, v2))} : Maybe<&2, U32>}
     %Equal.sym(Maybe<&2, U32>, Cr.Cir.eval.in(True{}, e2, st), Some{v2}, h2) :
-      {Cr.Cir.eval.op(Cr.Cir.Op.gt_u{}, Some{v1}, _) == Some{Bool.pick(U32, U32.is_gt(v1, v2), 1, 0)} : Maybe<&2, U32>}
+      {Cr.Cir.eval.op(Cr.Cir.Op.gt_u{}, Some{v1}, _) == Some{Bool.to_u32(U32.is_gt(v1, v2))} : Maybe<&2, U32>}
     {==}
-  %Equal.sym(Maybe<&2, U32>, Cr.Cir.eval.in(True{}, Mc.M.gt(e1, e2), st), Some{Bool.pick(U32, U32.is_gt(v1, v2), 1, 0)}, hg1) :
+  %Equal.sym(Maybe<&2, U32>, Cr.Cir.eval.in(True{}, Mc.M.gt(e1, e2), st), Some{Bool.to_u32(U32.is_gt(v1, v2))}, hg1) :
     {Cr.Cir.eval.pick(_, Cr.Cir.eval.in(True{}, e1, st), Cr.Cir.eval.in(True{}, e2, st)) == Some{U32.max(v1, v2)} : Maybe<&2, U32>}
   %Equal.sym(Maybe<&2, U32>, Cr.Cir.eval.in(True{}, e1, st), Some{v1}, h1) :
-    {Cr.Cir.eval.pick(Some{Bool.pick(U32, U32.is_gt(v1, v2), 1, 0)}, _, Cr.Cir.eval.in(True{}, e2, st)) == Some{U32.max(v1, v2)} : Maybe<&2, U32>}
+    {Cr.Cir.eval.pick(Some{Bool.to_u32(U32.is_gt(v1, v2))}, _, Cr.Cir.eval.in(True{}, e2, st)) == Some{U32.max(v1, v2)} : Maybe<&2, U32>}
   %Equal.sym(Maybe<&2, U32>, Cr.Cir.eval.in(True{}, e2, st), Some{v2}, h2) :
-    {Cr.Cir.eval.pick(Some{Bool.pick(U32, U32.is_gt(v1, v2), 1, 0)}, Some{v1}, _) == Some{U32.max(v1, v2)} : Maybe<&2, U32>}
+    {Cr.Cir.eval.pick(Some{Bool.to_u32(U32.is_gt(v1, v2))}, Some{v1}, _) == Some{U32.max(v1, v2)} : Maybe<&2, U32>}
   K.bool.case(U32.is_gt(v1, v2),
-    {Some{Bool.pick(U32, U32.is_zero(Bool.pick(U32, U32.is_gt(v1, v2), 1, 0)), v2, v1)} == Some{U32.max(v1, v2)} : Maybe<&2, U32>},
+    {Some{Bool.pick(U32, U32.is_zero(Bool.to_u32(U32.is_gt(v1, v2))), v2, v1)} == Some{U32.max(v1, v2)} : Maybe<&2, U32>},
     +ht =>
-      %Equal.sym(Bool, U32.is_gt(v1, v2), True{}, ht) : {Some{Bool.pick(U32, U32.is_zero(Bool.pick(U32, _, 1, 0)), v2, v1)} == Some{U32.max(v1, v2)} : Maybe<&2, U32>}
+      %Equal.sym(Bool, U32.is_gt(v1, v2), True{}, ht) : {Some{Bool.pick(U32, U32.is_zero(Bool.to_u32(_)), v2, v1)} == Some{U32.max(v1, v2)} : Maybe<&2, U32>}
       Equal.cong(U32, Maybe<&2, U32>, z => Some{z}, v1, U32.max(v1, v2),
         Equal.trans(U32, v1, Bool.pick(U32, U32.is_gt(v1, v2), v1, v2), U32.max(v1, v2),
           (%Equal.sym(Bool, U32.is_gt(v1, v2), True{}, ht) : {v1 == Bool.pick(U32, _, v1, v2) : U32}; {==}),
           sp.u32_pick_gt_max(v1, v2))),
     +hf =>
-      %Equal.sym(Bool, U32.is_gt(v1, v2), False{}, hf) : {Some{Bool.pick(U32, U32.is_zero(Bool.pick(U32, _, 1, 0)), v2, v1)} == Some{U32.max(v1, v2)} : Maybe<&2, U32>}
+      %Equal.sym(Bool, U32.is_gt(v1, v2), False{}, hf) : {Some{Bool.pick(U32, U32.is_zero(Bool.to_u32(_)), v2, v1)} == Some{U32.max(v1, v2)} : Maybe<&2, U32>}
       Equal.cong(U32, Maybe<&2, U32>, z => Some{z}, v2, U32.max(v1, v2),
         Equal.trans(U32, v2, Bool.pick(U32, U32.is_gt(v1, v2), v1, v2), U32.max(v1, v2),
           (%Equal.sym(Bool, U32.is_gt(v1, v2), False{}, hf) : {v2 == Bool.pick(U32, _, v1, v2) : U32}; {==}),
@@ -6690,8 +6700,11 @@ def sp.h_rts_head_in(+x: Hp.Cx, +st: Cr.Cir.State, +L: List<&2, U32>, +c: U32, +
   +hcov = sp.h_cov(x, st, L, Con{Hp.Rt{c, 0n, t}, rs}, fs, chs, hH)
   +hall = RP.pr.all_in_app_l(Hp.Rts.cells(Con{Hp.Rt{c, 0n, t}, rs}, st),
     List.append(&2, U32, Hp.Frs.cells(fs, st, Lg.St.reg(st, Mc.R.sp())), Hp.Chs.cells(chs, st)), x, st, L,
-    sp.and_l(Hp.V.all.in(Hp.V.held(st, Con{Hp.Rt{c, 0n, t}, rs}, fs, chs), x, st, L),
-      Hp.Cov.go(L, Lg.St.cells(st), Hp.V.held(st, Con{Hp.Rt{c, 0n, t}, rs}, fs, chs)), hcov))
+    sp.and_r(Hp.Cov.go(L, Lg.St.cells(st), Hp.V.held(st, Con{Hp.Rt{c, 0n, t}, rs}, fs, chs)),
+      Hp.V.all.in(Hp.V.held(st, Con{Hp.Rt{c, 0n, t}, rs}, fs, chs), x, st, L),
+      sp.and_l(Hp.Cov.go(L, Lg.St.cells(st), Hp.V.held(st, Con{Hp.Rt{c, 0n, t}, rs}, fs, chs)) &&
+        Hp.V.all.in(Hp.V.held(st, Con{Hp.Rt{c, 0n, t}, rs}, fs, chs), x, st, L),
+        Nat.is_le(Hp.V.stat(L, Lg.St.cells(st)), 6144n), hcov)))
   +hcin = RP.pr.all_in_app_l(Hp.V.cells(U32.to_nat(Lg.St.next(st)), Lg.St.cells(st), c), Hp.Rts.cells(rs, st), x, st, L, hall)
   Tuple{hc, hcin}
 

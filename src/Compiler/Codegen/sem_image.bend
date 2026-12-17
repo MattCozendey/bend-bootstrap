@@ -596,9 +596,23 @@ def si.some.ne(-A: Data, +a: A, +e: {None{} == Some{a} : Maybe<&2, A>}) -> Empty
   %e : Maybe.elim<&2, A, _, _ => Type>(Unit, _ => Empty)
   Unit{}
 
+def si.ref.name(t: Bk.Term, -d: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
+  match t:
+    case Bk.Term.Ref{k}:
+      k
+    case _:
+      d
+
+def si.is_ref(t: Bk.Term) -> Bool:
+  match t:
+    case Bk.Term.Ref{_}:
+      True{}
+    case _:
+      False{}
+
 def si.ref.inj(+k1: List<&2, Word(8n)>, +k2: List<&2, Word(8n)>, +e: {Bk.Term.Ref{k1} == Bk.Term.Ref{k2} : Bk.Term}) ->
   {k1 == k2 : List<&2, Word(8n)>}:
-  Equal.cong(Bk.Term, List<&2, Word(8n)>, t => match t: case Bk.Term.Ref{k}: k case _: k1, Bk.Term.Ref{k1}, Bk.Term.Ref{k2}, e)
+  Equal.cong(Bk.Term, List<&2, Word(8n)>, t => si.ref.name(t, k1), Bk.Term.Ref{k1}, Bk.Term.Ref{k2}, e)
 
 # V.keep unpacking: if V.keep(z, r, ...) == Some{t}, then z == False, r == Some{t}, and chk == True
 def si.vkeep_vm.inv(z: Bool, r: Maybe<&2, Bk.Term>, +x: Hp.Cx, +m: Cr.Cir.Cells, +c: U32, +d: Nat, +t: Bk.Term,
@@ -1076,7 +1090,7 @@ def SI.vtm.lift(g: Nat, +x: Hp.Cx, +meta: Mc.Img.Trie, +m0: Cr.Cir.Cells, +m1: C
             hr, hv, hv,
             +e => +u => h => h,
             +_ => +e => +u => h => h,
-            +_ => +tg => +_ => +d1 => +d2 => -k => +u => h => h)
+            +_ => +tg => +_ => +d1 => +d2 => k => +u => h => h)
         case 1n+(+f2):
           +hsnr = si.crel.snr(x, meta, m0, m1, hr)
           +p0 = Hp.Fd(3n, m0, c)
@@ -1097,7 +1111,7 @@ def SI.vtm.lift(g: Nat, +x: Hp.Cx, +meta: Mc.Img.Trie, +m0: Cr.Cir.Cells, +m1: C
               %Equal.sym(U32, p1, p0, si.snr.f3(m0, m1, c, hsnr, hnt)) :
                 {SS.V.tm(1n+f2, x, meta, m1, _, e) == Some{u} : Maybe<&2, Bk.Term>}
               SI.vtm.lift(1n+f2, x, meta, m0, m1, p0, e, u, hr, h3),
-            +hnt => +tg => +htg => +d1 => +d2 => -k => +u => h3p =>
+            +hnt => +tg => +htg => +d1 => +d2 => k => +u => h3p =>
               %Equal.sym(U32, p1, p0, si.snr.f3(m0, m1, c, hsnr, hnt)) :
                 {Hp.V.aux(m1, _, tg, SS.V.tm(f2, x, meta, m1, Hp.Fd(2n, m1, _), d1), SS.V.tm(f2, x, meta, m1, Hp.Fd(3n, m1, _), d2), k) == Some{u} : Maybe<&2, Bk.Term>}
               si.vaux.lift(m0, m1, p0, tg,
@@ -4321,16 +4335,15 @@ def si.terms.tbl_not_ref(+ds: List<&2, Bk.Def>, +c: U32, +nm: List<&2, Word(8n)>
   +e26 : {Nat.add(26n, Nat.sub(d, 26n)) == d : Nat} =
     si.add_sub(26n, d, N.le_trans(26n, 282n, d, Unit{}, hd_lo))
   +j = Nat.sub(d, 26n)
-  +hj_lt : N.Le(1n+j, 281n) =
-    +hsub : N.Le(Nat.add(26n, j), 306n) = (%Equal.sym(Nat, Nat.add(26n, j), d, e26) : N.Le(_, 306n); hd_hi)
-    hsub
+  +hsub : N.Le(Nat.add(26n, j), 306n) = (%Equal.sym(Nat, Nat.add(26n, j), d, e26) : N.Le(_, 306n); hd_hi)
+  +hj_lt : N.Le(1n+j, 281n) = hsub
   +eefq : {List.get(&2, Bk.Term, I.Cx.terms(ds), d) == Some{Bk.Term.Efq{}} : Maybe<&2, Bk.Term>} =
     %e26 : {List.get(&2, Bk.Term, I.Cx.terms(ds), _) == Some{Bk.Term.Efq{}} : Maybe<&2, Bk.Term>}
     si.list_get.rep(281n, j, Bk.Term, Bk.Term.Efq{}, I.Cx.bodies(ds), hj_lt)
   +ebad = Equal.trans(Maybe<&2, Bk.Term>, Some{Bk.Term.Efq{}}, Hp.V.img.at(I.Cx.terms(ds), c), Some{Bk.Term.Ref{nm}},
     Equal.sym(Maybe<&2, Bk.Term>, List.get(&2, Bk.Term, I.Cx.terms(ds), d), Some{Bk.Term.Efq{}}, eefq), hat)
   +eer = si.some.inj(Bk.Term, Bk.Term.Efq{}, Bk.Term.Ref{nm}, ebad)
-  K.bool.ff(Empty, Equal.cong(Bk.Term, Bool, t => match t: case Bk.Term.Ref{_}: True{} case _: False{}, Bk.Term.Efq{}, Bk.Term.Ref{nm}, eer))
+  K.bool.ff(Empty, Equal.cong(Bk.Term, Bool, t => si.is_ref(t), Bk.Term.Efq{}, Bk.Term.Ref{nm}, eer))
 
 def si.strip.tbl_agree.go(n: Nat, +c: U32, +m: Cr.Cir.Cells,
   +hlo: N.Le(283n, U32.to_nat(c)),
@@ -4555,11 +4568,6 @@ def si.vleaf.to_vm_nonref(
     case Bk.Term.Rwt{_, _, _}: {==}
 
 # Tiny helpers for si.build.ref_absurd (not Ref)
-def si.is_ref(t: Bk.Term) -> Bool:
-  match t:
-    case Bk.Term.Ref{_}: True{}
-    case _: False{}
-
 def si.not_ref_term(+u: Bk.Term, +k: List<&2, Word(8n)>,
   +he: {u == Bk.Term.Ref{k} : Bk.Term}, +h: {si.is_ref(u) == False{} : Bool}) -> Empty:
   K.bool.ff(Empty, (%he : {si.is_ref(_) == False{} : Bool}; h))
@@ -4849,7 +4857,7 @@ def SI.vtm.to_vm(g: Nat, +ds: List<&2, Bk.Def>, +k: U32, +first: U32, +meta: Mc.
             hv,
             +e => +u => h => h,
             +_ => +e => +u => h => h,
-            +_ => +tg => +_ => +d1 => +d2 => -fn => +u => h => h,
+            +_ => +tg => +_ => +d1 => +d2 => fn => +u => h => h,
             +hne1 => +nm => +et =>
               si.vkeep_cg.inv(U32.is_zero(c), Hp.V.build(U32.to_nat(Hp.Tg(m0, c)), x, m0, c, d, Hp.V.quan(Hp.Qn(m0, c)),
                 e => None{}, e => None{}, tg => d1 => d2 => fn => None{}), x, meta, m0, c, d, t, hv, Empty,
@@ -4877,7 +4885,7 @@ def SI.vtm.to_vm(g: Nat, +ds: List<&2, Bk.Def>, +k: U32, +first: U32, +meta: Mc.
               %Equal.sym(U32, p1, p0, si.snr.f3(m0, m1, c, hsnr, hnt)) :
                 {Hp.V.tm(1n+f2, x, m1, _, e) == Some{u} : Maybe<&2, Bk.Term>}
               SI.vtm.to_vm(1n+f2, ds, k, first, meta, m0, p0, e, u, h3),
-            +hnt => +tg => +htg => +d1 => +d2 => -fn => +u => h3p =>
+            +hnt => +tg => +htg => +d1 => +d2 => fn => +u => h3p =>
               %Equal.sym(U32, p1, p0, si.snr.f3(m0, m1, c, hsnr, hnt)) :
                 {Hp.V.aux(m1, _, tg, Hp.V.tm(f2, x, m1, Hp.Fd(2n, m1, _), d1), Hp.V.tm(f2, x, m1, Hp.Fd(3n, m1, _), d2), fn) == Some{u} : Maybe<&2, Bk.Term>}
               si.vaux.lift(m0, m1, p0, tg,
@@ -5388,9 +5396,9 @@ def si.shape.vheld(+st0: Cr.Cir.State, +st1: Cr.Cir.State, +rs: List<&2, Hp.Rt>,
 def si.shape.cov(+x: Hp.Cx, +st0: Cr.Cir.State, +st1: Cr.Cir.State, +L: List<&2, U32>, +rs: List<&2, Hp.Rt>,
   +fs: List<&2, A.AF>, +chs: List<&2, Hp.Ch>, +sh: SI.ShapeRel<st0, st1>) ->
   {Hp.Cov(x, st1, L, rs, fs, chs) == Hp.Cov(x, st0, L, rs, fs, chs) : Bool}:
-  +eh = si.shape.vheld(st0, st1, rs, fs, chs, sh)
   match sh:
-    case SI.ShapeRel{+_, +_, +_, +_, +_, +_, +_, +_, +_, +_, +hsnr}:
+    case SI.ShapeRel{+erg, +a1, +enx, +a3, +a4, +a5, +a6, +a7, +a8, +a9, +hsnr}:
+      +eh = si.shape.vheld(st0, st1, rs, fs, chs, SI.ShapeRel{erg, a1, enx, a3, a4, a5, a6, a7, a8, a9, hsnr})
       %Equal.sym(List<&2, U32>, Hp.V.held(st1, rs, fs, chs), Hp.V.held(st0, rs, fs, chs), eh) :
         {Hp.Cov.go(L, Lg.St.cells(st1), _) && Hp.V.all.in(_, x, st1, L) && Nat.is_le(Hp.V.stat(L, Lg.St.cells(st1)), 6144n) ==
          Hp.Cov(x, st0, L, rs, fs, chs) : Bool}
@@ -5496,10 +5504,10 @@ def SI.peak.bytes_le_need(
   +hfi = MeP.mb.first.le(i, k, len, first, elen, efirst)
   +X = 1n+Nat.add(U32.to_nat(k), List.length(&2, Word(8n), i))
   +S0 = Pg.Program.largest(p, i, n)
-  +hsum = N.add_mono(U32.to_nat(first), X, cap, Me.Peak(ds, C, S0), hfi, N.le_of(cap, Me.Peak(ds, C, S0), hcap))
+  +hsum = N.add_mono(U32.to_nat(first), X, cap, Me.Peak(ds, C, S0), hfi, N.toLe(cap, Me.Peak(ds, C, S0), hcap))
   +hroom = MeP.mb.cells.room(ds, X, C, S0, first, cap, hsum)
-  +hneed = MeP.mb.room.need(p, ds, i, n, k, C, rd, ek, N.le_of(C, 6144n, hC))
-  N.le_to(I.Cells.bytes(first, cap), Pg.Program.need(p, i, n), N.le_trans(I.Cells.bytes(first, cap), MeP.mb.Room(ds, X, C, S0), Pg.Program.need(p, i, n), hroom, hneed))
+  +hneed = MeP.mb.room.need(p, ds, i, n, k, C, rd, ek, MeP.mb.le_6144(C, hC))
+  MeP.me.fromT(Nat.is_le(I.Cells.bytes(first, cap), Pg.Program.need(p, i, n)), N.le_trans(I.Cells.bytes(first, cap), MeP.mb.Room(ds, X, C, S0), Pg.Program.need(p, i, n), hroom, hneed))
 
 # Theorem 5e: code.fits for Cg.compile(ds)
 def SI.code.fits(+n: Nat, +ds: List<&2, Bk.Def>, +first: U32, +k: U32, +pg: U32, +lim: U32, +i: List<&2, Word(8n)>) ->

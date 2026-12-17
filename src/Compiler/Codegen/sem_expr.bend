@@ -2891,42 +2891,42 @@ def se.subst.inst(body: Bk.Term, +env_ts: List<&2, Bk.Term>, +v: Bk.Term) ->
 # --- Spine argument-evaluation lifting (HeadOk + PrefixNoStep -> se.spine.eval_args) ---
 
 def se.termbound.with_dup(+ds: List<&2, Bk.Def>, +t: Bk.Term, bd: SS.Bound,
-  tb: SS.TermBound(ds, t, bd), +R: Type,
+  tb: SS.TermBound(ds, t, bd), -R: Type,
   k: SS.TermBound(ds, t, bd) -> SS.TermBound(ds, t, bd) -> R) -> R:
   match bd tb:
     case SS.Bound.any{} _:
       k(Unit{}, Unit{})
-    case SS.Bound.fin{_, +s, _} h:
-      (+n, p1) = h
+    case SS.Bound.fin{+n, +s, _} h:
+      (+kn, p1) = h
       (+v, hp_raw) = p1
-      +hp : {SS.Eval.peak(n, ds, t, v, s) && El.Eval.vals(ds, v, False{}) == True{} : Bool} = hp_raw
-      k((n, (v, hp)), (n, (v, hp)))
+      +hp : {Nat.is_le(kn, n) && SS.Eval.peak(ds, kn, t, v, s) && El.Eval.vals(ds, v, False{}) == True{} : Bool} = hp_raw
+      k((kn, (v, hp)), (kn, (v, hp)))
 
 def se.steps0.with_dup(+ds: List<&2, Bk.Def>, +t: Bk.Term, +u: Bk.Term, bd: SS.Bound,
-  hs: SS.Steps0B(ds, t, u, bd), +R: Type,
+  hs: SS.Steps0B(ds, t, u, bd), -R: Type,
   k: SS.Steps0B(ds, t, u, bd) -> SS.Steps0B(ds, t, u, bd) -> R) -> R:
   match bd hs:
     case SS.Bound.any{} h:
       (+n, hp_raw) = h
       +hp : {El.Eval.steps(n, ds, t) == Some{u} : Maybe<Bk.Term>} = hp_raw
       k((n, hp), (n, hp))
-    case SS.Bound.fin{_, +s, _} h:
-      (+n, hp_raw) = h
-      +hp : {SS.Eval.peak(n, ds, t, u, s) == True{} : Bool} = hp_raw
-      k((n, hp), (n, hp))
+    case SS.Bound.fin{+n, +s, _} h:
+      (+kn, hp_raw) = h
+      +hp : {Nat.is_le(kn, n) && SS.Eval.peak(ds, kn, t, u, s) == True{} : Bool} = hp_raw
+      k((kn, hp), (kn, hp))
 
 def se.steps0.with_steps(+ds: List<&2, Bk.Def>, +t: Bk.Term, +u: Bk.Term, bd: SS.Bound,
-  hs: SS.Steps0B(ds, t, u, bd), +R: Type,
+  hs: SS.Steps0B(ds, t, u, bd), -R: Type,
   k: @+kt:Nat -> {El.Eval.steps(kt, ds, t) == Some{u} : Maybe<Bk.Term>} -> R) -> R:
   match bd hs:
     case SS.Bound.any{} h:
       (+kt, hkt_raw) = h
       +hkt : {El.Eval.steps(kt, ds, t) == Some{u} : Maybe<Bk.Term>} = hkt_raw
       k(kt, hkt)
-    case SS.Bound.fin{_, +s, _} h:
+    case SS.Bound.fin{+n, +s, _} h:
       (+kt, hpt_raw) = h
-      +hpt : {SS.Eval.peak(kt, ds, t, u, s) == True{} : Bool} = hpt_raw
-      k(kt, se.eval_peak.steps(kt, ds, t, u, s, hpt))
+      +hpt : {Nat.is_le(kt, n) && SS.Eval.peak(ds, kt, t, u, s) == True{} : Bool} = hpt_raw
+      k(kt, se.eval_peak.steps(kt, ds, t, u, s, K.bool.and_r(Nat.is_le(kt, n), SS.Eval.peak(ds, kt, t, u, s), hpt)))
 
 def se.is_nf_none(m: Maybe<Bk.Term>, +h: {SS.Eval.is_nf.of(m) == True{} : Bool}) ->
   {m == None{} : Maybe<Bk.Term>}:
@@ -2941,7 +2941,7 @@ def HeadOk(+ds: List<&2, Bk.Def>, +head_t: Bk.Term) -> Type:
   Or({El.Eval.vals(ds, head_t, False{}) == True{} : Bool}, SS.Eval.stuck(ds, head_t))
 
 # Every non-empty strict prefix of applying vargs to head_t cannot step (is_nf)
-def PrefixNoStep(+ds: List<&2, Bk.Def>, +head_t: Bk.Term, vargs: List<&2, El.Arg>) -> Bool:
+def PrefixNoStep(+ds: List<&2, Bk.Def>, vargs: List<&2, El.Arg>, +head_t: Bk.Term) -> Bool:
   match vargs:
     case Nil{}:
       True{}
@@ -2949,7 +2949,7 @@ def PrefixNoStep(+ds: List<&2, Bk.Def>, +head_t: Bk.Term, vargs: List<&2, El.Arg
       True{}
     case Con{El.Arg{+q, +v}, Con{+a2, +r}}:
       +h1 : Bk.Term = Bk.Term.App{q, head_t, v}
-      SS.Eval.is_nf(ds, h1) && PrefixNoStep(ds, h1, Con{a2, r})
+      SS.Eval.is_nf(ds, h1) && PrefixNoStep(ds, Con{a2, r}, h1)
 
 def se.spine.head_ok_next(+ds: List<&2, Bk.Def>, +h1: Bk.Term,
   +hns: {SS.Eval.is_nf(ds, h1) == True{} : Bool}) -> HeadOk(ds, h1):
@@ -2992,10 +2992,20 @@ def se.spine.combine_live(
       (hst1, hst2) = hpair
       Inr{(se.eval_stuck.of_steps0(ds, t0, t1, se.steps0.to_steps(ds, t0, t1, bd, hs01), hst1), hst2)}
 
+def se.args_steps.cons_nil(a: Cg.Cg.Arg, -r: List<&2, Cg.Cg.Arg>, +ds: List<&2, Bk.Def>, +env_ts: List<&2, Bk.Term>,
+  +bd: SS.Bound, -G: Type, h: SS.ArgsSteps(ds, env_ts, Con{a, r}, Nil{}, bd)) -> G:
+  match a:
+    case Cg.Cg.Arg{Bk.Quan.Q0{}, _}:
+      Empty.absurd(G, h)
+    case Cg.Cg.Arg{Bk.Quan.Q1{}, _}:
+      Empty.absurd(G, h)
+    case Cg.Cg.Arg{Bk.Quan.Q2{}, _}:
+      Empty.absurd(G, h)
+
 def se.spine.eval_args(
   +ds: List<&2, Bk.Def>, +env_ts: List<&2, Bk.Term>, args: List<&2, Cg.Cg.Arg>,
   vargs: List<&2, El.Arg>, +head_t: Bk.Term, +bd: SS.Bound,
-  +hpre: {PrefixNoStep(ds, head_t, vargs) == True{} : Bool},
+  +hpre: {PrefixNoStep(ds, vargs, head_t) == True{} : Bool},
   hh: HeadOk(ds, head_t),
   hsteps: SS.ArgsSteps(ds, env_ts, args, vargs, bd),
   tb: SS.TermBound(ds, El.Term.spine(SS.ArgsToEl(args, env_ts), head_t), bd)
@@ -3012,8 +3022,7 @@ def se.spine.eval_args(
               Bk.Term.App{Bk.Quan.Q0{}, head_t, v} : Bk.Term} =
         Equal.cong(Bk.Term, Bk.Term, z => Bk.Term.App{Bk.Quan.Q0{}, head_t, z},
           El.Term.subst(t, env_ts, 0n), v, Equal.sym(Bk.Term, v, El.Term.subst(t, env_ts, 0n), ev))
-      %Equal.sym(Bk.Term, Bk.Term.App{Bk.Quan.Q0{}, head_t, El.Term.subst(t, env_ts, 0n)},
-        Bk.Term.App{Bk.Quan.Q0{}, head_t, v}, es1) :
+      %es1 :
         Or(SS.Steps0B(ds, Bk.Term.App{Bk.Quan.Q0{}, head_t, El.Term.subst(t, env_ts, 0n)}, _, bd),
            SS.Eval.stuck(ds, Bk.Term.App{Bk.Quan.Q0{}, head_t, El.Term.subst(t, env_ts, 0n)}) & SS.Eval.stuck(ds, _))
       Inl{se.steps0.refl(ds, Bk.Term.App{Bk.Quan.Q0{}, head_t, El.Term.subst(t, env_ts, 0n)}, bd, tb)}
@@ -3026,12 +3035,13 @@ def se.spine.eval_args(
         Equal.cong(Bk.Term, Bk.Term, z => El.Term.spine(SS.ArgsToEl(Con{a1, rr1}, env_ts), Bk.Term.App{Bk.Quan.Q0{}, head_t, z}),
           El.Term.subst(t, env_ts, 0n), v, Equal.sym(Bk.Term, v, El.Term.subst(t, env_ts, 0n), ev))
       tb1 : SS.TermBound(ds, El.Term.spine(SS.ArgsToEl(Con{a1, rr1}, env_ts), h1), bd) =
-        %Equal.sym(Bk.Term, El.Term.spine(SS.ArgsToEl(Con{a1, rr1}, env_ts), Bk.Term.App{Bk.Quan.Q0{}, head_t, El.Term.subst(t, env_ts, 0n)}),
-          El.Term.spine(SS.ArgsToEl(Con{a1, rr1}, env_ts), h1), es1) : SS.TermBound(ds, _, bd)
+        %es1 : SS.TermBound(ds, _, bd)
         tb
-      +hns = K.bool.and_l(SS.Eval.is_nf(ds, h1), PrefixNoStep(ds, h1, Con{v1, rr2}), hpre)
-      +hpre1 = K.bool.and_r(SS.Eval.is_nf(ds, h1), PrefixNoStep(ds, h1, Con{v1, rr2}), hpre)
-      %es1 : Or(SS.Steps0B(ds, _, El.Term.spine(Con{v1, rr2}, h1), bd), SS.Eval.stuck(ds, _) & SS.Eval.stuck(ds, El.Term.spine(Con{v1, rr2}, h1)))
+      +hns = K.bool.and_l(SS.Eval.is_nf(ds, h1), PrefixNoStep(ds, Con{v1, rr2}, h1), hpre)
+      +hpre1 = K.bool.and_r(SS.Eval.is_nf(ds, h1), PrefixNoStep(ds, Con{v1, rr2}, h1), hpre)
+      %Equal.sym(Bk.Term, El.Term.spine(SS.ArgsToEl(Con{a1, rr1}, env_ts), Bk.Term.App{Bk.Quan.Q0{}, head_t, El.Term.subst(t, env_ts, 0n)}),
+          El.Term.spine(SS.ArgsToEl(Con{a1, rr1}, env_ts), h1), es1) :
+        Or(SS.Steps0B(ds, _, El.Term.spine(Con{v1, rr2}, h1), bd), SS.Eval.stuck(ds, _) & SS.Eval.stuck(ds, El.Term.spine(Con{v1, rr2}, h1)))
       se.spine.eval_args(ds, env_ts, Con{a1, rr1}, Con{v1, rr2}, h1, bd,
         hpre1, se.spine.head_ok_next(ds, h1, hns), hrest, tb1)
     case Con{Cg.Cg.Arg{Bk.Quan.Q0{}, +t}, Nil{}} Con{El.Arg{Bk.Quan.Q0{}, +v}, Con{+a2, +rr2}} _ hpair:
@@ -3042,67 +3052,97 @@ def se.spine.eval_args(
         SS.Eval.stuck(ds, El.Term.spine(Con{a2, rr2}, Bk.Term.App{Bk.Quan.Q0{}, head_t, v}))), hr)
     case Con{Cg.Cg.Arg{Bk.Quan.Q0{}, +t}, Con{+a1, +rr1}} Con{El.Arg{Bk.Quan.Q0{}, +v}, Nil{}} _ hpair:
       (_, hr) = hpair
-      Empty.absurd(Or(SS.Steps0B(ds, El.Term.spine(SS.ArgsToEl(Con{a1, rr1}, env_ts), Bk.Term.App{Bk.Quan.Q0{}, head_t, El.Term.subst(t, env_ts, 0n)}),
+      se.args_steps.cons_nil(a1, rr1, ds, env_ts, bd, Or(SS.Steps0B(ds, El.Term.spine(SS.ArgsToEl(Con{a1, rr1}, env_ts), Bk.Term.App{Bk.Quan.Q0{}, head_t, El.Term.subst(t, env_ts, 0n)}),
           Bk.Term.App{Bk.Quan.Q0{}, head_t, v}, bd),
         SS.Eval.stuck(ds, El.Term.spine(SS.ArgsToEl(Con{a1, rr1}, env_ts), Bk.Term.App{Bk.Quan.Q0{}, head_t, El.Term.subst(t, env_ts, 0n)})) &
         SS.Eval.stuck(ds, Bk.Term.App{Bk.Quan.Q0{}, head_t, v})), hr)
+    case Con{Cg.Cg.Arg{Bk.Quan.Q0{}, +t}, +rr1} Con{El.Arg{Bk.Quan.Q1{}, +v}, +rr2} _ hst_all:
+      (+hq, _) = hst_all
+      K.bool.ff(Or(SS.Steps0B(ds, El.Term.spine(SS.ArgsToEl(Con{Cg.Cg.Arg{Bk.Quan.Q0{}, t}, rr1}, env_ts), head_t),
+          El.Term.spine(Con{El.Arg{Bk.Quan.Q1{}, v}, rr2}, head_t), bd),
+        SS.Eval.stuck(ds, El.Term.spine(SS.ArgsToEl(Con{Cg.Cg.Arg{Bk.Quan.Q0{}, t}, rr1}, env_ts), head_t)) &
+        SS.Eval.stuck(ds, El.Term.spine(Con{El.Arg{Bk.Quan.Q1{}, v}, rr2}, head_t))), hq)
+    case Con{Cg.Cg.Arg{Bk.Quan.Q0{}, +t}, +rr1} Con{El.Arg{Bk.Quan.Q2{}, +v}, +rr2} _ hst_all:
+      (+hq, _) = hst_all
+      K.bool.ff(Or(SS.Steps0B(ds, El.Term.spine(SS.ArgsToEl(Con{Cg.Cg.Arg{Bk.Quan.Q0{}, t}, rr1}, env_ts), head_t),
+          El.Term.spine(Con{El.Arg{Bk.Quan.Q2{}, v}, rr2}, head_t), bd),
+        SS.Eval.stuck(ds, El.Term.spine(SS.ArgsToEl(Con{Cg.Cg.Arg{Bk.Quan.Q0{}, t}, rr1}, env_ts), head_t)) &
+        SS.Eval.stuck(ds, El.Term.spine(Con{El.Arg{Bk.Quan.Q2{}, v}, rr2}, head_t))), hq)
     case Con{Cg.Cg.Arg{+q1, +t}, Nil{}} Con{El.Arg{+q2, +v}, Nil{}} Inr{hst_h} _:
       (+ks, q_1) = hst_h
       (+us, q_2) = q_1
       (+hk_s, q_3) = q_2
-      (+hnv_s, +hns_s) = q_3
-      Inr{(se.stuck.spine_head(Con{El.Arg{q1, El.Term.subst(t, env_ts, 0n)}, Nil{}}, ds, head_t, (ks, (us, (hk_s, (hnv_s, hns_s))))),
-           se.stuck.spine_head(Con{El.Arg{q2, v}, Nil{}}, ds, head_t, (ks, (us, (hk_s, (hnv_s, hns_s))))))}
-    case Con{Cg.Cg.Arg{+q1, +t}, Nil{}} Con{El.Arg{+q2, +v}, Nil{}} Inl{+hvh} hst_all:
+      (+hnv_s, hns_raw) = q_3
+      +hns_s : {El.Eval.step(ds, us) == None{} : Maybe<Bk.Term>} = hns_raw
+      Inr{(se.stuck.spine_head(Con{El.Arg{q1, El.Term.subst(t, env_ts, 0n)}, Nil{}}, ds, head_t, {(ks, (us, (hk_s, (hnv_s, hns_s)))) : SS.Eval.stuck(ds, head_t)}),
+           se.stuck.spine_head(Con{El.Arg{q2, v}, Nil{}}, ds, head_t, {(ks, (us, (hk_s, (hnv_s, hns_s)))) : SS.Eval.stuck(ds, head_t)}))}
+    case Con{Cg.Cg.Arg{Bk.Quan.Q1{}, +t}, Nil{}} Con{El.Arg{+q2, +v}, Nil{}} Inl{+hvh} hst_all:
       (+hqv, p1) = hst_all
       (hst_t, _) = p1
-      +h12 = K.bool.and_l(C.Quan.is_eq(q1, q2) && El.Quan.live(q1), El.Eval.vals(ds, v, False{}), hqv)
-      +hq12 = K.bool.and_l(C.Quan.is_eq(q1, q2), El.Quan.live(q1), h12)
-      +hl1 = K.bool.and_r(C.Quan.is_eq(q1, q2), El.Quan.live(q1), h12)
-      +eq12 = se.quan_is_eq_ok(q1, q2, hq12)
-      %Equal.sym(Bk.Quan, q1, q2, eq12) :
-        Or(SS.Steps0B(ds, Bk.Term.App{q1, head_t, El.Term.subst(t, env_ts, 0n)}, Bk.Term.App{_, head_t, v}, bd),
-           SS.Eval.stuck(ds, Bk.Term.App{q1, head_t, El.Term.subst(t, env_ts, 0n)}) & SS.Eval.stuck(ds, Bk.Term.App{_, head_t, v}))
+      +h12 = K.bool.and_l(C.Quan.is_eq(Bk.Quan.Q1{}, q2) && El.Quan.live(Bk.Quan.Q1{}), El.Eval.vals(ds, v, False{}), hqv)
+      +hq12 = K.bool.and_l(C.Quan.is_eq(Bk.Quan.Q1{}, q2), El.Quan.live(Bk.Quan.Q1{}), h12)
+      +hl1 = K.bool.and_r(C.Quan.is_eq(Bk.Quan.Q1{}, q2), El.Quan.live(Bk.Quan.Q1{}), h12)
+      +eq12 = se.quan_is_eq_ok(Bk.Quan.Q1{}, q2, hq12)
+      %eq12 :
+        Or(SS.Steps0B(ds, Bk.Term.App{Bk.Quan.Q1{}, head_t, El.Term.subst(t, env_ts, 0n)}, Bk.Term.App{_, head_t, v}, bd),
+           SS.Eval.stuck(ds, Bk.Term.App{Bk.Quan.Q1{}, head_t, El.Term.subst(t, env_ts, 0n)}) & SS.Eval.stuck(ds, Bk.Term.App{_, head_t, v}))
       se.steps0.with_steps(ds, El.Term.subst(t, env_ts, 0n), v, bd, hst_t,
-        Or(SS.Steps0B(ds, Bk.Term.App{q1, head_t, El.Term.subst(t, env_ts, 0n)}, Bk.Term.App{q1, head_t, v}, bd),
-           SS.Eval.stuck(ds, Bk.Term.App{q1, head_t, El.Term.subst(t, env_ts, 0n)}) & SS.Eval.stuck(ds, Bk.Term.App{q1, head_t, v})),
+        Or(SS.Steps0B(ds, Bk.Term.App{Bk.Quan.Q1{}, head_t, El.Term.subst(t, env_ts, 0n)}, Bk.Term.App{Bk.Quan.Q1{}, head_t, v}, bd),
+           SS.Eval.stuck(ds, Bk.Term.App{Bk.Quan.Q1{}, head_t, El.Term.subst(t, env_ts, 0n)}) & SS.Eval.stuck(ds, Bk.Term.App{Bk.Quan.Q1{}, head_t, v})),
         +kt => +hkt =>
-          +es01 = se.steps.app_x(kt, ds, q1, head_t, El.Term.subst(t, env_ts, 0n), v, hvh, hl1, hkt)
-          Inl{se.steps0.of_steps(ds, Bk.Term.App{q1, head_t, El.Term.subst(t, env_ts, 0n)}, Bk.Term.App{q1, head_t, v}, bd, (kt, es01), tb)})
+          +es01 = se.steps.app_x(kt, ds, Bk.Quan.Q1{}, head_t, El.Term.subst(t, env_ts, 0n), v, hvh, hl1, hkt)
+          Inl{se.steps0.of_steps(ds, Bk.Term.App{Bk.Quan.Q1{}, head_t, El.Term.subst(t, env_ts, 0n)}, Bk.Term.App{Bk.Quan.Q1{}, head_t, v}, bd, (kt, es01), tb)})
+    case Con{Cg.Cg.Arg{Bk.Quan.Q2{}, +t}, Nil{}} Con{El.Arg{+q2, +v}, Nil{}} Inl{+hvh} hst_all:
+      (+hqv, p1) = hst_all
+      (hst_t, _) = p1
+      +h12 = K.bool.and_l(C.Quan.is_eq(Bk.Quan.Q2{}, q2) && El.Quan.live(Bk.Quan.Q2{}), El.Eval.vals(ds, v, False{}), hqv)
+      +hq12 = K.bool.and_l(C.Quan.is_eq(Bk.Quan.Q2{}, q2), El.Quan.live(Bk.Quan.Q2{}), h12)
+      +hl1 = K.bool.and_r(C.Quan.is_eq(Bk.Quan.Q2{}, q2), El.Quan.live(Bk.Quan.Q2{}), h12)
+      +eq12 = se.quan_is_eq_ok(Bk.Quan.Q2{}, q2, hq12)
+      %eq12 :
+        Or(SS.Steps0B(ds, Bk.Term.App{Bk.Quan.Q2{}, head_t, El.Term.subst(t, env_ts, 0n)}, Bk.Term.App{_, head_t, v}, bd),
+           SS.Eval.stuck(ds, Bk.Term.App{Bk.Quan.Q2{}, head_t, El.Term.subst(t, env_ts, 0n)}) & SS.Eval.stuck(ds, Bk.Term.App{_, head_t, v}))
+      se.steps0.with_steps(ds, El.Term.subst(t, env_ts, 0n), v, bd, hst_t,
+        Or(SS.Steps0B(ds, Bk.Term.App{Bk.Quan.Q2{}, head_t, El.Term.subst(t, env_ts, 0n)}, Bk.Term.App{Bk.Quan.Q2{}, head_t, v}, bd),
+           SS.Eval.stuck(ds, Bk.Term.App{Bk.Quan.Q2{}, head_t, El.Term.subst(t, env_ts, 0n)}) & SS.Eval.stuck(ds, Bk.Term.App{Bk.Quan.Q2{}, head_t, v})),
+        +kt => +hkt =>
+          +es01 = se.steps.app_x(kt, ds, Bk.Quan.Q2{}, head_t, El.Term.subst(t, env_ts, 0n), v, hvh, hl1, hkt)
+          Inl{se.steps0.of_steps(ds, Bk.Term.App{Bk.Quan.Q2{}, head_t, El.Term.subst(t, env_ts, 0n)}, Bk.Term.App{Bk.Quan.Q2{}, head_t, v}, bd, (kt, es01), tb)})
     case Con{Cg.Cg.Arg{+q1, +t}, Con{+a1, +rr1}} Con{El.Arg{+q2, +v}, Con{+v1, +rr2}} Inr{hst_h} _:
       (+ks, q_1) = hst_h
       (+us, q_2) = q_1
       (+hk_s, q_3) = q_2
-      (+hnv_s, +hns_s) = q_3
-      Inr{(se.stuck.spine_head(Con{El.Arg{q1, El.Term.subst(t, env_ts, 0n)}, SS.ArgsToEl(Con{a1, rr1}, env_ts)}, ds, head_t, (ks, (us, (hk_s, (hnv_s, hns_s))))),
-           se.stuck.spine_head(Con{El.Arg{q2, v}, Con{v1, rr2}}, ds, head_t, (ks, (us, (hk_s, (hnv_s, hns_s))))))}
-    case Con{Cg.Cg.Arg{+q1, +t}, Con{+a1, +rr1}} Con{El.Arg{+q2, +v}, Con{+v1, +rr2}} Inl{+hvh} hst_all:
+      (+hnv_s, hns_raw) = q_3
+      +hns_s : {El.Eval.step(ds, us) == None{} : Maybe<Bk.Term>} = hns_raw
+      Inr{(se.stuck.spine_head(Con{El.Arg{q1, El.Term.subst(t, env_ts, 0n)}, SS.ArgsToEl(Con{a1, rr1}, env_ts)}, ds, head_t, {(ks, (us, (hk_s, (hnv_s, hns_s)))) : SS.Eval.stuck(ds, head_t)}),
+           se.stuck.spine_head(Con{El.Arg{q2, v}, Con{v1, rr2}}, ds, head_t, {(ks, (us, (hk_s, (hnv_s, hns_s)))) : SS.Eval.stuck(ds, head_t)}))}
+    case Con{Cg.Cg.Arg{Bk.Quan.Q1{}, +t}, Con{+a1, +rr1}} Con{El.Arg{+q2, +v}, Con{+v1, +rr2}} Inl{+hvh} hst_all:
       (+hqv, p1) = hst_all
       (hst_t, hrest) = p1
-      +h12 = K.bool.and_l(C.Quan.is_eq(q1, q2) && El.Quan.live(q1), El.Eval.vals(ds, v, False{}), hqv)
-      +hq12 = K.bool.and_l(C.Quan.is_eq(q1, q2), El.Quan.live(q1), h12)
-      +hl1 = K.bool.and_r(C.Quan.is_eq(q1, q2), El.Quan.live(q1), h12)
-      +eq12 = se.quan_is_eq_ok(q1, q2, hq12)
-      %Equal.sym(Bk.Quan, q1, q2, eq12) :
-        Or(SS.Steps0B(ds, El.Term.spine(SS.ArgsToEl(Con{a1, rr1}, env_ts), Bk.Term.App{q1, head_t, El.Term.subst(t, env_ts, 0n)}),
+      +h12 = K.bool.and_l(C.Quan.is_eq(Bk.Quan.Q1{}, q2) && El.Quan.live(Bk.Quan.Q1{}), El.Eval.vals(ds, v, False{}), hqv)
+      +hq12 = K.bool.and_l(C.Quan.is_eq(Bk.Quan.Q1{}, q2), El.Quan.live(Bk.Quan.Q1{}), h12)
+      +hl1 = K.bool.and_r(C.Quan.is_eq(Bk.Quan.Q1{}, q2), El.Quan.live(Bk.Quan.Q1{}), h12)
+      +eq12 = se.quan_is_eq_ok(Bk.Quan.Q1{}, q2, hq12)
+      %eq12 :
+        Or(SS.Steps0B(ds, El.Term.spine(SS.ArgsToEl(Con{a1, rr1}, env_ts), Bk.Term.App{Bk.Quan.Q1{}, head_t, El.Term.subst(t, env_ts, 0n)}),
           El.Term.spine(Con{v1, rr2}, Bk.Term.App{_, head_t, v}), bd),
-          SS.Eval.stuck(ds, El.Term.spine(SS.ArgsToEl(Con{a1, rr1}, env_ts), Bk.Term.App{q1, head_t, El.Term.subst(t, env_ts, 0n)})) &
+          SS.Eval.stuck(ds, El.Term.spine(SS.ArgsToEl(Con{a1, rr1}, env_ts), Bk.Term.App{Bk.Quan.Q1{}, head_t, El.Term.subst(t, env_ts, 0n)})) &
           SS.Eval.stuck(ds, El.Term.spine(Con{v1, rr2}, Bk.Term.App{_, head_t, v})))
-      +h1 : Bk.Term = Bk.Term.App{q1, head_t, v}
-      +t0 : Bk.Term = El.Term.spine(SS.ArgsToEl(Con{a1, rr1}, env_ts), Bk.Term.App{q1, head_t, El.Term.subst(t, env_ts, 0n)})
+      +h1 : Bk.Term = Bk.Term.App{Bk.Quan.Q1{}, head_t, v}
+      +t0 : Bk.Term = El.Term.spine(SS.ArgsToEl(Con{a1, rr1}, env_ts), Bk.Term.App{Bk.Quan.Q1{}, head_t, El.Term.subst(t, env_ts, 0n)})
       +t1 : Bk.Term = El.Term.spine(SS.ArgsToEl(Con{a1, rr1}, env_ts), h1)
       +t2 : Bk.Term = El.Term.spine(Con{v1, rr2}, h1)
-      +hpre_q : {PrefixNoStep(ds, head_t, Con{El.Arg{q1, v}, Con{v1, rr2}}) == True{} : Bool} =
-        %eq12 : {PrefixNoStep(ds, head_t, Con{El.Arg{_, v}, Con{v1, rr2}}) == True{} : Bool}
+      +hpre_q : {PrefixNoStep(ds, Con{El.Arg{Bk.Quan.Q1{}, v}, Con{v1, rr2}}, head_t) == True{} : Bool} =
+        %Equal.sym(Bk.Quan, Bk.Quan.Q1{}, q2, eq12) : {PrefixNoStep(ds, Con{El.Arg{_, v}, Con{v1, rr2}}, head_t) == True{} : Bool}
         hpre
-      +hns = K.bool.and_l(SS.Eval.is_nf(ds, h1), PrefixNoStep(ds, h1, Con{v1, rr2}), hpre_q)
-      +hpre1 = K.bool.and_r(SS.Eval.is_nf(ds, h1), PrefixNoStep(ds, h1, Con{v1, rr2}), hpre_q)
+      +hns = K.bool.and_l(SS.Eval.is_nf(ds, h1), PrefixNoStep(ds, Con{v1, rr2}, h1), hpre_q)
+      +hpre1 = K.bool.and_r(SS.Eval.is_nf(ds, h1), PrefixNoStep(ds, Con{v1, rr2}, h1), hpre_q)
       se.steps0.with_steps(ds, El.Term.subst(t, env_ts, 0n), v, bd, hst_t,
         Or(SS.Steps0B(ds, t0, t2, bd), SS.Eval.stuck(ds, t0) & SS.Eval.stuck(ds, t2)),
         +kt => +hkt =>
           +es01 = se.steps.spine_head(kt, SS.ArgsToEl(Con{a1, rr1}, env_ts), ds,
-            Bk.Term.App{q1, head_t, El.Term.subst(t, env_ts, 0n)}, h1,
-            se.steps.app_x(kt, ds, q1, head_t, El.Term.subst(t, env_ts, 0n), v, hvh, hl1, hkt))
+            Bk.Term.App{Bk.Quan.Q1{}, head_t, El.Term.subst(t, env_ts, 0n)}, h1,
+            se.steps.app_x(kt, ds, Bk.Quan.Q1{}, head_t, El.Term.subst(t, env_ts, 0n), v, hvh, hl1, hkt))
           se.termbound.with_dup(ds, t0, bd, tb,
             Or(SS.Steps0B(ds, t0, t2, bd), SS.Eval.stuck(ds, t0) & SS.Eval.stuck(ds, t2)),
             tb_a => tb_bc =>
@@ -3116,19 +3156,73 @@ def se.spine.eval_args(
                         se.spine.eval_args(ds, env_ts, Con{a1, rr1}, Con{v1, rr2}, h1, bd,
                           hpre1, se.spine.head_ok_next(ds, h1, hns), hrest,
                           se.termbound.step0(ds, t0, t1, bd, tb_b, hs01_a)))))))
-    case Con{Cg.Cg.Arg{+q1, +t}, Nil{}} Con{El.Arg{+q2, +v}, Con{+a2, +rr2}} _ hst_all:
+    case Con{Cg.Cg.Arg{Bk.Quan.Q1{}, +t}, Nil{}} Con{El.Arg{+q2, +v}, Con{+a2, +rr2}} _ hst_all:
       (_, p1) = hst_all
       (_, hr) = p1
-      Empty.absurd(Or(SS.Steps0B(ds, Bk.Term.App{q1, head_t, El.Term.subst(t, env_ts, 0n)},
+      Empty.absurd(Or(SS.Steps0B(ds, Bk.Term.App{Bk.Quan.Q1{}, head_t, El.Term.subst(t, env_ts, 0n)},
           El.Term.spine(Con{a2, rr2}, Bk.Term.App{q2, head_t, v}), bd),
-        SS.Eval.stuck(ds, Bk.Term.App{q1, head_t, El.Term.subst(t, env_ts, 0n)}) &
+        SS.Eval.stuck(ds, Bk.Term.App{Bk.Quan.Q1{}, head_t, El.Term.subst(t, env_ts, 0n)}) &
         SS.Eval.stuck(ds, El.Term.spine(Con{a2, rr2}, Bk.Term.App{q2, head_t, v}))), hr)
-    case Con{Cg.Cg.Arg{+q1, +t}, Con{+a1, +rr1}} Con{El.Arg{+q2, +v}, Nil{}} _ hst_all:
+    case Con{Cg.Cg.Arg{Bk.Quan.Q1{}, +t}, Con{+a1, +rr1}} Con{El.Arg{+q2, +v}, Nil{}} _ hst_all:
       (_, p1) = hst_all
       (_, hr) = p1
-      Empty.absurd(Or(SS.Steps0B(ds, El.Term.spine(SS.ArgsToEl(Con{a1, rr1}, env_ts), Bk.Term.App{q1, head_t, El.Term.subst(t, env_ts, 0n)}),
+      se.args_steps.cons_nil(a1, rr1, ds, env_ts, bd, Or(SS.Steps0B(ds, El.Term.spine(SS.ArgsToEl(Con{a1, rr1}, env_ts), Bk.Term.App{Bk.Quan.Q1{}, head_t, El.Term.subst(t, env_ts, 0n)}),
           Bk.Term.App{q2, head_t, v}, bd),
-        SS.Eval.stuck(ds, El.Term.spine(SS.ArgsToEl(Con{a1, rr1}, env_ts), Bk.Term.App{q1, head_t, El.Term.subst(t, env_ts, 0n)})) &
+        SS.Eval.stuck(ds, El.Term.spine(SS.ArgsToEl(Con{a1, rr1}, env_ts), Bk.Term.App{Bk.Quan.Q1{}, head_t, El.Term.subst(t, env_ts, 0n)})) &
+        SS.Eval.stuck(ds, Bk.Term.App{q2, head_t, v})), hr)
+    case Con{Cg.Cg.Arg{Bk.Quan.Q2{}, +t}, Con{+a1, +rr1}} Con{El.Arg{+q2, +v}, Con{+v1, +rr2}} Inl{+hvh} hst_all:
+      (+hqv, p1) = hst_all
+      (hst_t, hrest) = p1
+      +h12 = K.bool.and_l(C.Quan.is_eq(Bk.Quan.Q2{}, q2) && El.Quan.live(Bk.Quan.Q2{}), El.Eval.vals(ds, v, False{}), hqv)
+      +hq12 = K.bool.and_l(C.Quan.is_eq(Bk.Quan.Q2{}, q2), El.Quan.live(Bk.Quan.Q2{}), h12)
+      +hl1 = K.bool.and_r(C.Quan.is_eq(Bk.Quan.Q2{}, q2), El.Quan.live(Bk.Quan.Q2{}), h12)
+      +eq12 = se.quan_is_eq_ok(Bk.Quan.Q2{}, q2, hq12)
+      %eq12 :
+        Or(SS.Steps0B(ds, El.Term.spine(SS.ArgsToEl(Con{a1, rr1}, env_ts), Bk.Term.App{Bk.Quan.Q2{}, head_t, El.Term.subst(t, env_ts, 0n)}),
+          El.Term.spine(Con{v1, rr2}, Bk.Term.App{_, head_t, v}), bd),
+          SS.Eval.stuck(ds, El.Term.spine(SS.ArgsToEl(Con{a1, rr1}, env_ts), Bk.Term.App{Bk.Quan.Q2{}, head_t, El.Term.subst(t, env_ts, 0n)})) &
+          SS.Eval.stuck(ds, El.Term.spine(Con{v1, rr2}, Bk.Term.App{_, head_t, v})))
+      +h1 : Bk.Term = Bk.Term.App{Bk.Quan.Q2{}, head_t, v}
+      +t0 : Bk.Term = El.Term.spine(SS.ArgsToEl(Con{a1, rr1}, env_ts), Bk.Term.App{Bk.Quan.Q2{}, head_t, El.Term.subst(t, env_ts, 0n)})
+      +t1 : Bk.Term = El.Term.spine(SS.ArgsToEl(Con{a1, rr1}, env_ts), h1)
+      +t2 : Bk.Term = El.Term.spine(Con{v1, rr2}, h1)
+      +hpre_q : {PrefixNoStep(ds, Con{El.Arg{Bk.Quan.Q2{}, v}, Con{v1, rr2}}, head_t) == True{} : Bool} =
+        %Equal.sym(Bk.Quan, Bk.Quan.Q2{}, q2, eq12) : {PrefixNoStep(ds, Con{El.Arg{_, v}, Con{v1, rr2}}, head_t) == True{} : Bool}
+        hpre
+      +hns = K.bool.and_l(SS.Eval.is_nf(ds, h1), PrefixNoStep(ds, Con{v1, rr2}, h1), hpre_q)
+      +hpre1 = K.bool.and_r(SS.Eval.is_nf(ds, h1), PrefixNoStep(ds, Con{v1, rr2}, h1), hpre_q)
+      se.steps0.with_steps(ds, El.Term.subst(t, env_ts, 0n), v, bd, hst_t,
+        Or(SS.Steps0B(ds, t0, t2, bd), SS.Eval.stuck(ds, t0) & SS.Eval.stuck(ds, t2)),
+        +kt => +hkt =>
+          +es01 = se.steps.spine_head(kt, SS.ArgsToEl(Con{a1, rr1}, env_ts), ds,
+            Bk.Term.App{Bk.Quan.Q2{}, head_t, El.Term.subst(t, env_ts, 0n)}, h1,
+            se.steps.app_x(kt, ds, Bk.Quan.Q2{}, head_t, El.Term.subst(t, env_ts, 0n), v, hvh, hl1, hkt))
+          se.termbound.with_dup(ds, t0, bd, tb,
+            Or(SS.Steps0B(ds, t0, t2, bd), SS.Eval.stuck(ds, t0) & SS.Eval.stuck(ds, t2)),
+            tb_a => tb_bc =>
+              se.termbound.with_dup(ds, t0, bd, tb_bc,
+                Or(SS.Steps0B(ds, t0, t2, bd), SS.Eval.stuck(ds, t0) & SS.Eval.stuck(ds, t2)),
+                tb_b => tb_c =>
+                  se.steps0.with_dup(ds, t0, t1, bd, se.steps0.of_steps(ds, t0, t1, bd, (kt, es01), tb_a),
+                    Or(SS.Steps0B(ds, t0, t2, bd), SS.Eval.stuck(ds, t0) & SS.Eval.stuck(ds, t2)),
+                    hs01_a => hs01_b =>
+                      se.spine.combine_live(ds, t0, t1, t2, bd, hs01_b, tb_c,
+                        se.spine.eval_args(ds, env_ts, Con{a1, rr1}, Con{v1, rr2}, h1, bd,
+                          hpre1, se.spine.head_ok_next(ds, h1, hns), hrest,
+                          se.termbound.step0(ds, t0, t1, bd, tb_b, hs01_a)))))))
+    case Con{Cg.Cg.Arg{Bk.Quan.Q2{}, +t}, Nil{}} Con{El.Arg{+q2, +v}, Con{+a2, +rr2}} _ hst_all:
+      (_, p1) = hst_all
+      (_, hr) = p1
+      Empty.absurd(Or(SS.Steps0B(ds, Bk.Term.App{Bk.Quan.Q2{}, head_t, El.Term.subst(t, env_ts, 0n)},
+          El.Term.spine(Con{a2, rr2}, Bk.Term.App{q2, head_t, v}), bd),
+        SS.Eval.stuck(ds, Bk.Term.App{Bk.Quan.Q2{}, head_t, El.Term.subst(t, env_ts, 0n)}) &
+        SS.Eval.stuck(ds, El.Term.spine(Con{a2, rr2}, Bk.Term.App{q2, head_t, v}))), hr)
+    case Con{Cg.Cg.Arg{Bk.Quan.Q2{}, +t}, Con{+a1, +rr1}} Con{El.Arg{+q2, +v}, Nil{}} _ hst_all:
+      (_, p1) = hst_all
+      (_, hr) = p1
+      se.args_steps.cons_nil(a1, rr1, ds, env_ts, bd, Or(SS.Steps0B(ds, El.Term.spine(SS.ArgsToEl(Con{a1, rr1}, env_ts), Bk.Term.App{Bk.Quan.Q2{}, head_t, El.Term.subst(t, env_ts, 0n)}),
+          Bk.Term.App{q2, head_t, v}, bd),
+        SS.Eval.stuck(ds, El.Term.spine(SS.ArgsToEl(Con{a1, rr1}, env_ts), Bk.Term.App{Bk.Quan.Q2{}, head_t, El.Term.subst(t, env_ts, 0n)})) &
         SS.Eval.stuck(ds, Bk.Term.App{q2, head_t, v})), hr)
     case Nil{} Con{+a2, +rr2} _ h:
       Empty.absurd(Or(SS.Steps0B(ds, head_t, El.Term.spine(Con{a2, rr2}, head_t), bd),
@@ -3372,6 +3466,17 @@ def se.frame_below.refl(+st: Cr.Cir.State, +nr: Nat, +ws: List<&2, Nat>) ->
     se.regs_kept.refl(Lg.St.regs(st), nr, ws, 0n), se.same_fixed.refl(st))
 
 # Helper: Nat.is_lt(i, nr) && Nat.is_ge(i, nr) -> False
+def se.nat_ge_is_le(a: Nat, b: Nat) -> {Nat.is_ge(a, b) == Nat.is_le(b, a) : Bool}:
+  match a b:
+    case 0n 0n:
+      {==}
+    case 0n 1n+_:
+      {==}
+    case 1n+_ 0n:
+      {==}
+    case 1n+ap 1n+bp:
+      se.nat_ge_is_le(ap, bp)
+
 def se.nat_lt_irrefl_of(a: Nat, b: Nat, +h1: {Nat.is_lt(a, b) == True{} : Bool}, +h2: {Nat.is_le(b, a) == True{} : Bool}) ->
   {False{} == True{} : Bool}:
   match a b:
@@ -3402,11 +3507,11 @@ def se.regs_kept.get(r1: List<&2, U32>, r2: List<&2, U32>, +nr: Nat, +ws: List<&
       +hnh0 : {K.Has(ws, i) == False{} : Bool} = %se.nat_add_zero(i) : {K.Has(ws, _) == False{} : Bool}; hnh
       +hnge : {Nat.is_ge(i, nr) == False{} : Bool} =
         K.bool.case(Nat.is_ge(i, nr), {Nat.is_ge(i, nr) == False{} : Bool},
-          +ht => K.bool.ff({Nat.is_ge(i, nr) == False{} : Bool}, se.nat_lt_irrefl_of(i, nr, hlt0, ht)),
+          +ht => K.bool.ff({Nat.is_ge(i, nr) == False{} : Bool}, se.nat_lt_irrefl_of(i, nr, hlt0, Equal.trans(Bool, Nat.is_le(nr, i), Nat.is_ge(i, nr), True{}, Equal.sym(Bool, Nat.is_ge(i, nr), Nat.is_le(nr, i), se.nat_ge_is_le(i, nr)), ht))),
           +hf => hf)
       +heq : {U32.is_eq(a, b) == True{} : Bool} =
-        (%hnge : {Bool.or(Bool.or(_, K.Has(ws, i)), U32.is_eq(a, b)) == True{} : Bool};
-         %hnh0 : {Bool.or(_, U32.is_eq(a, b)) == True{} : Bool}; h0)
+        (%hnh0 : {Bool.or(Bool.or(False{}, _), U32.is_eq(a, b)) == True{} : Bool};
+         %hnge : {Bool.or(Bool.or(_, K.Has(ws, i)), U32.is_eq(a, b)) == True{} : Bool}; h0)
       se.u32_eq_ok(a, b, heq)
     case Con{+a, +ar} Con{+b, +br} 1n++jp:
       +hr = K.bool.and_r(Nat.is_ge(i, nr) || K.Has(ws, i) || U32.is_eq(a, b), SS.RegsKeptBelow(ar, br, nr, ws, 1n+i), hk)
@@ -3416,20 +3521,32 @@ def se.regs_kept.get(r1: List<&2, U32>, r2: List<&2, U32>, +nr: Nat, +ws: List<&
         %N.add_succ_r(i, jp) : {K.Has(ws, _) == False{} : Bool}; hnh
       se.regs_kept.get(ar, br, nr, ws, 1n+i, jp, hr, hlt1, hnh1)
 
+def se.st_reg.regs(st: Cr.Cir.State, +r: Nat) ->
+  {Maybe.default(&2, U32, List.get(&2, U32, Lg.St.regs(st), r), 0) == Lg.St.reg(st, r) : U32}:
+  match st:
+    case Cr.Cir.State{_, _, _, _, _, _, _, _, _, _, _}:
+      {==}
+
 def se.frame_below.reg(+st1: Cr.Cir.State, +st2: Cr.Cir.State, +nr: Nat, +ws: List<&2, Nat>, +r: Nat,
   +hf: {SS.FrameBelow(st1, st2, nr, ws) == True{} : Bool},
   +hlt: {Nat.is_lt(r, nr) == True{} : Bool},
   +hnh: {K.Has(ws, r) == False{} : Bool}) ->
   {Lg.St.reg(st2, r) == Lg.St.reg(st1, r) : U32}:
   +hk = K.bool.and_l(SS.RegsKeptBelow(Lg.St.regs(st1), Lg.St.regs(st2), nr, ws, 0n), SS.SameFixed(st1, st2), hf)
-  Equal.sym(U32, Lg.St.reg(st1, r), Lg.St.reg(st2, r), se.regs_kept.get(Lg.St.regs(st1), Lg.St.regs(st2), nr, ws, 0n, r, hk, hlt, hnh))
+  +D1 : U32 = Maybe.default(&2, U32, List.get(&2, U32, Lg.St.regs(st1), r), 0)
+  +D2 : U32 = Maybe.default(&2, U32, List.get(&2, U32, Lg.St.regs(st2), r), 0)
+  Equal.trans(U32, Lg.St.reg(st2, r), D2, Lg.St.reg(st1, r),
+    Equal.sym(U32, D2, Lg.St.reg(st2, r), se.st_reg.regs(st2, r)),
+    Equal.trans(U32, D2, D1, Lg.St.reg(st1, r),
+      Equal.sym(U32, D1, D2, se.regs_kept.get(Lg.St.regs(st1), Lg.St.regs(st2), nr, ws, 0n, r, hk, hlt, hnh)),
+      se.st_reg.regs(st1, r)))
 
-def se.disj_range(+i: Nat, n: Nat, +ws: List<&2, Nat>) -> Bool:
+def se.disj_range(n: Nat, +i: Nat, +ws: List<&2, Nat>) -> Bool:
   match n:
     case 0n:
       True{}
     case 1n+p:
-      Bool.not(K.Has(ws, i)) && se.disj_range(1n+i, p, ws)
+      Bool.not(K.Has(ws, i)) && se.disj_range(p, 1n+i, ws)
 
 def se.disj_list(rs: List<&2, Nat>, +ws: List<&2, Nat>) -> Bool:
   match rs:
@@ -4274,6 +4391,431 @@ law se.op.ref_call_direct_nontail:
       st, os, p_args, rs_caller, sp, fs, target, bd, st2))
 
 
+def se.dc.or_elim(a: Bool, b: Bool, -G: Type, +h: {Bool.or(a, b) == True{} : Bool},
+  fa: @+ha: {a == True{} : Bool} -> G, fb: @+hb: {b == True{} : Bool} -> G) -> G:
+  match a:
+    case True{}:
+      fa({==})
+    case False{}:
+      fb(h)
+
+def se.dc.v_same_refl(+m: Cr.Cir.Cells, +c: U32) -> {Hp.V.same(m, m, c) == True{} : Bool}:
+  +e0 = se.u32_eq_refl(Hp.Fd(0n, m, c))
+  +e2 = se.u32_eq_refl(Hp.Fd(2n, m, c))
+  +e3 = se.u32_eq_refl(Hp.Fd(3n, m, c))
+  +h2 = K.bool.and_i(U32.is_eq(Hp.Fd(0n, m, c), Hp.Fd(0n, m, c)), U32.is_eq(Hp.Fd(2n, m, c), Hp.Fd(2n, m, c)), e0, e2)
+  K.bool.and_i(U32.is_eq(Hp.Fd(0n, m, c), Hp.Fd(0n, m, c)) && U32.is_eq(Hp.Fd(2n, m, c), Hp.Fd(2n, m, c)),
+    U32.is_eq(Hp.Fd(3n, m, c), Hp.Fd(3n, m, c)), h2, e3)
+
+def se.dc.v_same_fd0(+m: Cr.Cir.Cells, +m2: Cr.Cir.Cells, +c: U32, +h: {Hp.V.same(m, m2, c) == True{} : Bool}) ->
+  {Hp.Fd(0n, m2, c) == Hp.Fd(0n, m, c) : U32}:
+  +h2 = K.bool.and_l(U32.is_eq(Hp.Fd(0n, m2, c), Hp.Fd(0n, m, c)) && U32.is_eq(Hp.Fd(2n, m2, c), Hp.Fd(2n, m, c)),
+    U32.is_eq(Hp.Fd(3n, m2, c), Hp.Fd(3n, m, c)), h)
+  se.u32_eq_ok(Hp.Fd(0n, m2, c), Hp.Fd(0n, m, c),
+    K.bool.and_l(U32.is_eq(Hp.Fd(0n, m2, c), Hp.Fd(0n, m, c)), U32.is_eq(Hp.Fd(2n, m2, c), Hp.Fd(2n, m, c)), h2))
+
+def se.dc.v_same_fd2(+m: Cr.Cir.Cells, +m2: Cr.Cir.Cells, +c: U32, +h: {Hp.V.same(m, m2, c) == True{} : Bool}) ->
+  {Hp.Fd(2n, m2, c) == Hp.Fd(2n, m, c) : U32}:
+  +h2 = K.bool.and_l(U32.is_eq(Hp.Fd(0n, m2, c), Hp.Fd(0n, m, c)) && U32.is_eq(Hp.Fd(2n, m2, c), Hp.Fd(2n, m, c)),
+    U32.is_eq(Hp.Fd(3n, m2, c), Hp.Fd(3n, m, c)), h)
+  se.u32_eq_ok(Hp.Fd(2n, m2, c), Hp.Fd(2n, m, c),
+    K.bool.and_r(U32.is_eq(Hp.Fd(0n, m2, c), Hp.Fd(0n, m, c)), U32.is_eq(Hp.Fd(2n, m2, c), Hp.Fd(2n, m, c)), h2))
+
+def se.dc.v_same_fd3(+m: Cr.Cir.Cells, +m2: Cr.Cir.Cells, +c: U32, +h: {Hp.V.same(m, m2, c) == True{} : Bool}) ->
+  {Hp.Fd(3n, m2, c) == Hp.Fd(3n, m, c) : U32}:
+  se.u32_eq_ok(Hp.Fd(3n, m2, c), Hp.Fd(3n, m, c),
+    K.bool.and_r(U32.is_eq(Hp.Fd(0n, m2, c), Hp.Fd(0n, m, c)) && U32.is_eq(Hp.Fd(2n, m2, c), Hp.Fd(2n, m, c)),
+      U32.is_eq(Hp.Fd(3n, m2, c), Hp.Fd(3n, m, c)), h))
+
+def se.dc.v_same_trans(+m1: Cr.Cir.Cells, +m2: Cr.Cir.Cells, +m3: Cr.Cir.Cells, +c: U32,
+  +h1: {Hp.V.same(m1, m2, c) == True{} : Bool}, +h2: {Hp.V.same(m2, m3, c) == True{} : Bool}) ->
+  {Hp.V.same(m1, m3, c) == True{} : Bool}:
+  +e0 = Equal.trans(U32, Hp.Fd(0n, m3, c), Hp.Fd(0n, m2, c), Hp.Fd(0n, m1, c), se.dc.v_same_fd0(m2, m3, c, h2), se.dc.v_same_fd0(m1, m2, c, h1))
+  +e2 = Equal.trans(U32, Hp.Fd(2n, m3, c), Hp.Fd(2n, m2, c), Hp.Fd(2n, m1, c), se.dc.v_same_fd2(m2, m3, c, h2), se.dc.v_same_fd2(m1, m2, c, h1))
+  +e3 = Equal.trans(U32, Hp.Fd(3n, m3, c), Hp.Fd(3n, m2, c), Hp.Fd(3n, m1, c), se.dc.v_same_fd3(m2, m3, c, h2), se.dc.v_same_fd3(m1, m2, c, h1))
+  +q0 = Equal.trans(Bool, U32.is_eq(Hp.Fd(0n, m3, c), Hp.Fd(0n, m1, c)), U32.is_eq(Hp.Fd(0n, m1, c), Hp.Fd(0n, m1, c)), True{},
+    Equal.cong(U32, Bool, z => U32.is_eq(z, Hp.Fd(0n, m1, c)), Hp.Fd(0n, m3, c), Hp.Fd(0n, m1, c), e0), se.u32_eq_refl(Hp.Fd(0n, m1, c)))
+  +q2 = Equal.trans(Bool, U32.is_eq(Hp.Fd(2n, m3, c), Hp.Fd(2n, m1, c)), U32.is_eq(Hp.Fd(2n, m1, c), Hp.Fd(2n, m1, c)), True{},
+    Equal.cong(U32, Bool, z => U32.is_eq(z, Hp.Fd(2n, m1, c)), Hp.Fd(2n, m3, c), Hp.Fd(2n, m1, c), e2), se.u32_eq_refl(Hp.Fd(2n, m1, c)))
+  +q3 = Equal.trans(Bool, U32.is_eq(Hp.Fd(3n, m3, c), Hp.Fd(3n, m1, c)), U32.is_eq(Hp.Fd(3n, m1, c), Hp.Fd(3n, m1, c)), True{},
+    Equal.cong(U32, Bool, z => U32.is_eq(z, Hp.Fd(3n, m1, c)), Hp.Fd(3n, m3, c), Hp.Fd(3n, m1, c), e3), se.u32_eq_refl(Hp.Fd(3n, m1, c)))
+  +c2 = K.bool.and_i(U32.is_eq(Hp.Fd(0n, m3, c), Hp.Fd(0n, m1, c)), U32.is_eq(Hp.Fd(2n, m3, c), Hp.Fd(2n, m1, c)), q0, q2)
+  K.bool.and_i(U32.is_eq(Hp.Fd(0n, m3, c), Hp.Fd(0n, m1, c)) && U32.is_eq(Hp.Fd(2n, m3, c), Hp.Fd(2n, m1, c)),
+    U32.is_eq(Hp.Fd(3n, m3, c), Hp.Fd(3n, m1, c)), c2, q3)
+def se.dc.img_agree_go_refl(n: Nat, +c: U32, +m: Cr.Cir.Cells) ->
+  {I.ImgOK.agree.go(n, c, m, m) == True{} : Bool}:
+  match n:
+    case 0n:
+      {==}
+    case 1n+j:
+      K.bool.and_i(Hp.V.same(m, m, c), I.ImgOK.agree.go(j, U32.inc(c), m, m),
+        se.dc.v_same_refl(m, c), se.dc.img_agree_go_refl(j, U32.inc(c), m))
+
+def se.dc.img_agree_tbl_refl(n: Nat, +c: U32, +m: Cr.Cir.Cells) ->
+  {I.ImgOK.agree.tbl(n, c, m, m) == True{} : Bool}:
+  match n:
+    case 0n:
+      {==}
+    case 1n+j:
+      +e1 = se.u32_eq_refl(Hp.Fd(1n, m, c))
+      +e2 = se.u32_eq_refl(Hp.Fd(2n, m, c))
+      +e3 = se.u32_eq_refl(Hp.Fd(3n, m, c))
+      +h2 = K.bool.and_i(U32.is_eq(Hp.Fd(1n, m, c), Hp.Fd(1n, m, c)), U32.is_eq(Hp.Fd(2n, m, c), Hp.Fd(2n, m, c)), e1, e2)
+      +h3 = K.bool.and_i(U32.is_eq(Hp.Fd(1n, m, c), Hp.Fd(1n, m, c)) && U32.is_eq(Hp.Fd(2n, m, c), Hp.Fd(2n, m, c)),
+        U32.is_eq(Hp.Fd(3n, m, c), Hp.Fd(3n, m, c)), h2, e3)
+      K.bool.and_i(U32.is_eq(Hp.Fd(1n, m, c), Hp.Fd(1n, m, c)) && U32.is_eq(Hp.Fd(2n, m, c), Hp.Fd(2n, m, c)) &&
+        U32.is_eq(Hp.Fd(3n, m, c), Hp.Fd(3n, m, c)), I.ImgOK.agree.tbl(j, U32.inc(c), m, m),
+        h3, se.dc.img_agree_tbl_refl(j, U32.inc(c), m))
+
+def se.op.img_agree_refl(x, m):
+  +g1 = I.ImgOK.agree.go(282n, 1, m, m)
+  +gt = I.ImgOK.agree.tbl(25n, Mc.I.table(), m, m)
+  +g2 = I.ImgOK.agree.go(Nat.sub(U32.to_nat(Hp.Cx.im(x)), 307n), Mc.I.book(), m, m)
+  K.bool.or_r(U32.is_lt(Hp.Cx.im(x), 307), g1 && gt && g2,
+    K.bool.and_i(g1 && gt, g2,
+      K.bool.and_i(g1, gt, se.dc.img_agree_go_refl(282n, 1, m), se.dc.img_agree_tbl_refl(25n, Mc.I.table(), m)),
+      se.dc.img_agree_go_refl(Nat.sub(U32.to_nat(Hp.Cx.im(x)), 307n), Mc.I.book(), m)))
+
+def se.dc.img_agree_go_trans(n: Nat, +c: U32, +m1: Cr.Cir.Cells, +m2: Cr.Cir.Cells, +m3: Cr.Cir.Cells,
+  +h1: {I.ImgOK.agree.go(n, c, m1, m2) == True{} : Bool},
+  +h2: {I.ImgOK.agree.go(n, c, m2, m3) == True{} : Bool}) ->
+  {I.ImgOK.agree.go(n, c, m1, m3) == True{} : Bool}:
+  match n:
+    case 0n:
+      {==}
+    case 1n+j:
+      K.bool.and_i(Hp.V.same(m1, m3, c), I.ImgOK.agree.go(j, U32.inc(c), m1, m3),
+        se.dc.v_same_trans(m1, m2, m3, c,
+          K.bool.and_l(Hp.V.same(m1, m2, c), I.ImgOK.agree.go(j, U32.inc(c), m1, m2), h1),
+          K.bool.and_l(Hp.V.same(m2, m3, c), I.ImgOK.agree.go(j, U32.inc(c), m2, m3), h2)),
+        se.dc.img_agree_go_trans(j, U32.inc(c), m1, m2, m3,
+          K.bool.and_r(Hp.V.same(m1, m2, c), I.ImgOK.agree.go(j, U32.inc(c), m1, m2), h1),
+          K.bool.and_r(Hp.V.same(m2, m3, c), I.ImgOK.agree.go(j, U32.inc(c), m2, m3), h2)))
+
+def se.dc.img_agree_tbl_trans(n: Nat, +c: U32, +m1: Cr.Cir.Cells, +m2: Cr.Cir.Cells, +m3: Cr.Cir.Cells,
+  +h1: {I.ImgOK.agree.tbl(n, c, m1, m2) == True{} : Bool},
+  +h2: {I.ImgOK.agree.tbl(n, c, m2, m3) == True{} : Bool}) ->
+  {I.ImgOK.agree.tbl(n, c, m1, m3) == True{} : Bool}:
+  match n:
+    case 0n:
+      {==}
+    case 1n+j:
+      +a1 = K.bool.and_l(U32.is_eq(Hp.Fd(1n, m2, c), Hp.Fd(1n, m1, c)) && U32.is_eq(Hp.Fd(2n, m2, c), Hp.Fd(2n, m1, c)) &&
+        U32.is_eq(Hp.Fd(3n, m2, c), Hp.Fd(3n, m1, c)), I.ImgOK.agree.tbl(j, U32.inc(c), m1, m2), h1)
+      +r1 = K.bool.and_r(U32.is_eq(Hp.Fd(1n, m2, c), Hp.Fd(1n, m1, c)) && U32.is_eq(Hp.Fd(2n, m2, c), Hp.Fd(2n, m1, c)) &&
+        U32.is_eq(Hp.Fd(3n, m2, c), Hp.Fd(3n, m1, c)), I.ImgOK.agree.tbl(j, U32.inc(c), m1, m2), h1)
+      +a2 = K.bool.and_l(U32.is_eq(Hp.Fd(1n, m3, c), Hp.Fd(1n, m2, c)) && U32.is_eq(Hp.Fd(2n, m3, c), Hp.Fd(2n, m2, c)) &&
+        U32.is_eq(Hp.Fd(3n, m3, c), Hp.Fd(3n, m2, c)), I.ImgOK.agree.tbl(j, U32.inc(c), m2, m3), h2)
+      +r2 = K.bool.and_r(U32.is_eq(Hp.Fd(1n, m3, c), Hp.Fd(1n, m2, c)) && U32.is_eq(Hp.Fd(2n, m3, c), Hp.Fd(2n, m2, c)) &&
+        U32.is_eq(Hp.Fd(3n, m3, c), Hp.Fd(3n, m2, c)), I.ImgOK.agree.tbl(j, U32.inc(c), m2, m3), h2)
+      +a1_12 = K.bool.and_l(U32.is_eq(Hp.Fd(1n, m2, c), Hp.Fd(1n, m1, c)) && U32.is_eq(Hp.Fd(2n, m2, c), Hp.Fd(2n, m1, c)),
+        U32.is_eq(Hp.Fd(3n, m2, c), Hp.Fd(3n, m1, c)), a1)
+      +a2_12 = K.bool.and_l(U32.is_eq(Hp.Fd(1n, m3, c), Hp.Fd(1n, m2, c)) && U32.is_eq(Hp.Fd(2n, m3, c), Hp.Fd(2n, m2, c)),
+        U32.is_eq(Hp.Fd(3n, m3, c), Hp.Fd(3n, m2, c)), a2)
+      +e1 = Equal.trans(U32, Hp.Fd(1n, m3, c), Hp.Fd(1n, m2, c), Hp.Fd(1n, m1, c),
+        se.u32_eq_ok(Hp.Fd(1n, m3, c), Hp.Fd(1n, m2, c), K.bool.and_l(U32.is_eq(Hp.Fd(1n, m3, c), Hp.Fd(1n, m2, c)), U32.is_eq(Hp.Fd(2n, m3, c), Hp.Fd(2n, m2, c)), a2_12)),
+        se.u32_eq_ok(Hp.Fd(1n, m2, c), Hp.Fd(1n, m1, c), K.bool.and_l(U32.is_eq(Hp.Fd(1n, m2, c), Hp.Fd(1n, m1, c)), U32.is_eq(Hp.Fd(2n, m2, c), Hp.Fd(2n, m1, c)), a1_12)))
+      +e2 = Equal.trans(U32, Hp.Fd(2n, m3, c), Hp.Fd(2n, m2, c), Hp.Fd(2n, m1, c),
+        se.u32_eq_ok(Hp.Fd(2n, m3, c), Hp.Fd(2n, m2, c), K.bool.and_r(U32.is_eq(Hp.Fd(1n, m3, c), Hp.Fd(1n, m2, c)), U32.is_eq(Hp.Fd(2n, m3, c), Hp.Fd(2n, m2, c)), a2_12)),
+        se.u32_eq_ok(Hp.Fd(2n, m2, c), Hp.Fd(2n, m1, c), K.bool.and_r(U32.is_eq(Hp.Fd(1n, m2, c), Hp.Fd(1n, m1, c)), U32.is_eq(Hp.Fd(2n, m2, c), Hp.Fd(2n, m1, c)), a1_12)))
+      +e3 = Equal.trans(U32, Hp.Fd(3n, m3, c), Hp.Fd(3n, m2, c), Hp.Fd(3n, m1, c),
+        se.u32_eq_ok(Hp.Fd(3n, m3, c), Hp.Fd(3n, m2, c), K.bool.and_r(U32.is_eq(Hp.Fd(1n, m3, c), Hp.Fd(1n, m2, c)) && U32.is_eq(Hp.Fd(2n, m3, c), Hp.Fd(2n, m2, c)),
+          U32.is_eq(Hp.Fd(3n, m3, c), Hp.Fd(3n, m2, c)), a2)),
+        se.u32_eq_ok(Hp.Fd(3n, m2, c), Hp.Fd(3n, m1, c), K.bool.and_r(U32.is_eq(Hp.Fd(1n, m2, c), Hp.Fd(1n, m1, c)) && U32.is_eq(Hp.Fd(2n, m2, c), Hp.Fd(2n, m1, c)),
+          U32.is_eq(Hp.Fd(3n, m2, c), Hp.Fd(3n, m1, c)), a1)))
+      +q1 = Equal.trans(Bool, U32.is_eq(Hp.Fd(1n, m3, c), Hp.Fd(1n, m1, c)), U32.is_eq(Hp.Fd(1n, m1, c), Hp.Fd(1n, m1, c)), True{},
+        Equal.cong(U32, Bool, z => U32.is_eq(z, Hp.Fd(1n, m1, c)), Hp.Fd(1n, m3, c), Hp.Fd(1n, m1, c), e1), se.u32_eq_refl(Hp.Fd(1n, m1, c)))
+      +q2 = Equal.trans(Bool, U32.is_eq(Hp.Fd(2n, m3, c), Hp.Fd(2n, m1, c)), U32.is_eq(Hp.Fd(2n, m1, c), Hp.Fd(2n, m1, c)), True{},
+        Equal.cong(U32, Bool, z => U32.is_eq(z, Hp.Fd(2n, m1, c)), Hp.Fd(2n, m3, c), Hp.Fd(2n, m1, c), e2), se.u32_eq_refl(Hp.Fd(2n, m1, c)))
+      +q3 = Equal.trans(Bool, U32.is_eq(Hp.Fd(3n, m3, c), Hp.Fd(3n, m1, c)), U32.is_eq(Hp.Fd(3n, m1, c), Hp.Fd(3n, m1, c)), True{},
+        Equal.cong(U32, Bool, z => U32.is_eq(z, Hp.Fd(3n, m1, c)), Hp.Fd(3n, m3, c), Hp.Fd(3n, m1, c), e3), se.u32_eq_refl(Hp.Fd(3n, m1, c)))
+      +c2 = K.bool.and_i(U32.is_eq(Hp.Fd(1n, m3, c), Hp.Fd(1n, m1, c)), U32.is_eq(Hp.Fd(2n, m3, c), Hp.Fd(2n, m1, c)), q1, q2)
+      +c3 = K.bool.and_i(U32.is_eq(Hp.Fd(1n, m3, c), Hp.Fd(1n, m1, c)) && U32.is_eq(Hp.Fd(2n, m3, c), Hp.Fd(2n, m1, c)),
+        U32.is_eq(Hp.Fd(3n, m3, c), Hp.Fd(3n, m1, c)), c2, q3)
+      K.bool.and_i(U32.is_eq(Hp.Fd(1n, m3, c), Hp.Fd(1n, m1, c)) && U32.is_eq(Hp.Fd(2n, m3, c), Hp.Fd(2n, m1, c)) &&
+        U32.is_eq(Hp.Fd(3n, m3, c), Hp.Fd(3n, m1, c)), I.ImgOK.agree.tbl(j, U32.inc(c), m1, m3),
+        c3, se.dc.img_agree_tbl_trans(j, U32.inc(c), m1, m2, m3, r1, r2))
+
+def se.op.img_agree_trans(x, m1, m2, m3, h1, h2):
+  +n2 = Nat.sub(U32.to_nat(Hp.Cx.im(x)), 307n)
+  +p12 = I.ImgOK.agree.go(282n, 1, m1, m2) && I.ImgOK.agree.tbl(25n, Mc.I.table(), m1, m2) && I.ImgOK.agree.go(n2, Mc.I.book(), m1, m2)
+  +p23 = I.ImgOK.agree.go(282n, 1, m2, m3) && I.ImgOK.agree.tbl(25n, Mc.I.table(), m2, m3) && I.ImgOK.agree.go(n2, Mc.I.book(), m2, m3)
+  +p13 = I.ImgOK.agree.go(282n, 1, m1, m3) && I.ImgOK.agree.tbl(25n, Mc.I.table(), m1, m3) && I.ImgOK.agree.go(n2, Mc.I.book(), m1, m3)
+  se.dc.or_elim(U32.is_lt(Hp.Cx.im(x), 307), p12, {I.ImgOK.agree(x, m1, m3) == True{} : Bool}, h1,
+    hlt => K.bool.or_l(U32.is_lt(Hp.Cx.im(x), 307), p13, hlt),
+    ha1 => se.dc.or_elim(U32.is_lt(Hp.Cx.im(x), 307), p23, {I.ImgOK.agree(x, m1, m3) == True{} : Bool}, h2,
+      hlt => K.bool.or_l(U32.is_lt(Hp.Cx.im(x), 307), p13, hlt),
+      ha2 => (
+        +ha1_12 = K.bool.and_l(I.ImgOK.agree.go(282n, 1, m1, m2) && I.ImgOK.agree.tbl(25n, Mc.I.table(), m1, m2), I.ImgOK.agree.go(n2, Mc.I.book(), m1, m2), ha1)
+        +ha2_12 = K.bool.and_l(I.ImgOK.agree.go(282n, 1, m2, m3) && I.ImgOK.agree.tbl(25n, Mc.I.table(), m2, m3), I.ImgOK.agree.go(n2, Mc.I.book(), m2, m3), ha2)
+        K.bool.or_r(U32.is_lt(Hp.Cx.im(x), 307), p13,
+          K.bool.and_i(I.ImgOK.agree.go(282n, 1, m1, m3) && I.ImgOK.agree.tbl(25n, Mc.I.table(), m1, m3), I.ImgOK.agree.go(n2, Mc.I.book(), m1, m3),
+            K.bool.and_i(I.ImgOK.agree.go(282n, 1, m1, m3), I.ImgOK.agree.tbl(25n, Mc.I.table(), m1, m3),
+              se.dc.img_agree_go_trans(282n, 1, m1, m2, m3,
+                K.bool.and_l(I.ImgOK.agree.go(282n, 1, m1, m2), I.ImgOK.agree.tbl(25n, Mc.I.table(), m1, m2), ha1_12),
+                K.bool.and_l(I.ImgOK.agree.go(282n, 1, m2, m3), I.ImgOK.agree.tbl(25n, Mc.I.table(), m2, m3), ha2_12)),
+              se.dc.img_agree_tbl_trans(25n, Mc.I.table(), m1, m2, m3,
+                K.bool.and_r(I.ImgOK.agree.go(282n, 1, m1, m2), I.ImgOK.agree.tbl(25n, Mc.I.table(), m1, m2), ha1_12),
+                K.bool.and_r(I.ImgOK.agree.go(282n, 1, m2, m3), I.ImgOK.agree.tbl(25n, Mc.I.table(), m2, m3), ha2_12))),
+            se.dc.img_agree_go_trans(n2, Mc.I.book(), m1, m2, m3,
+              K.bool.and_r(I.ImgOK.agree.go(282n, 1, m1, m2) && I.ImgOK.agree.tbl(25n, Mc.I.table(), m1, m2), I.ImgOK.agree.go(n2, Mc.I.book(), m1, m2), ha1),
+              K.bool.and_r(I.ImgOK.agree.go(282n, 1, m2, m3) && I.ImgOK.agree.tbl(25n, Mc.I.table(), m2, m3), I.ImgOK.agree.go(n2, Mc.I.book(), m2, m3), ha2)))))))
+
+def se.le_max_r(+a: Nat, +b: Nat) -> {Nat.is_le(b, Nat.max(a, b)) == True{} : Bool}:
+  match a b:
+    case 0n _:
+      se.nat_le_refl(b)
+    case 1n+p 0n:
+      se.nat_le_zero(1n+p)
+    case 1n+p 1n+q:
+      se.le_max_r(p, q)
+
+def se.max_le(a: Nat, b: Nat, c: Nat, +ha: {Nat.is_le(a, c) == True{} : Bool}, +hb: {Nat.is_le(b, c) == True{} : Bool}) ->
+  {Nat.is_le(Nat.max(a, b), c) == True{} : Bool}:
+  match a b:
+    case 0n _:
+      hb
+    case 1n+p 0n:
+      ha
+    case 1n+p 1n+q:
+      match c:
+        case 0n:
+          K.bool.ff({Nat.is_le(1n+Nat.max(p, q), 0n) == True{} : Bool}, ha)
+        case 1n+r:
+          se.max_le(p, q, r, ha, hb)
+
+def se.hw_trans(+s1: Cr.Cir.State, +s2: Cr.Cir.State, +s3: Cr.Cir.State, +fi: U32, +n: Nat,
+  +h1: {R.Hw(s1, s2, fi, n) == True{} : Bool}, +h2: {R.Hw(s2, s3, fi, n) == True{} : Bool}) ->
+  {R.Hw(s1, s3, fi, n) == True{} : Bool}:
+  +f = Nat.add(U32.to_nat(fi), n)
+  +a1 = U32.to_nat(Lg.St.next(s1))
+  +a2 = U32.to_nat(Lg.St.next(s2))
+  +a3 = U32.to_nat(Lg.St.next(s3))
+  se.nat_le_trans(a3, Nat.max(a2, f), Nat.max(a1, f), h2, se.max_le(a2, f, Nat.max(a1, f), h1, se.le_max_r(a1, f)))
+
+def se.op.mem_ok_trans(x, s1, s2, s3, L2, L3, bd, h12, h23):
+  match bd:
+    case SS.Bound.any{}:
+      se.nat_le_trans(R.Stat(s3), R.Stat(s2), R.Stat(s1), h23, h12)
+    case SS.Bound.fin{_, _, +cap}:
+      +p12 = K.bool.and_l(Nat.is_le(List.length(&2, U32, L2), cap) && R.Hw(s1, s2, Hp.Cx.fi(x), cap),
+        Nat.is_le(R.Stat(s2), R.Stat(s1)), h12)
+      +st12 = K.bool.and_r(Nat.is_le(List.length(&2, U32, L2), cap) && R.Hw(s1, s2, Hp.Cx.fi(x), cap),
+        Nat.is_le(R.Stat(s2), R.Stat(s1)), h12)
+      +hw12 = K.bool.and_r(Nat.is_le(List.length(&2, U32, L2), cap), R.Hw(s1, s2, Hp.Cx.fi(x), cap), p12)
+      +p23 = K.bool.and_l(Nat.is_le(List.length(&2, U32, L3), cap) && R.Hw(s2, s3, Hp.Cx.fi(x), cap),
+        Nat.is_le(R.Stat(s3), R.Stat(s2)), h23)
+      +st23 = K.bool.and_r(Nat.is_le(List.length(&2, U32, L3), cap) && R.Hw(s2, s3, Hp.Cx.fi(x), cap),
+        Nat.is_le(R.Stat(s3), R.Stat(s2)), h23)
+      +len3 = K.bool.and_l(Nat.is_le(List.length(&2, U32, L3), cap), R.Hw(s2, s3, Hp.Cx.fi(x), cap), p23)
+      +hw23 = K.bool.and_r(Nat.is_le(List.length(&2, U32, L3), cap), R.Hw(s2, s3, Hp.Cx.fi(x), cap), p23)
+      K.bool.and_i(Nat.is_le(List.length(&2, U32, L3), cap) && R.Hw(s1, s3, Hp.Cx.fi(x), cap),
+        Nat.is_le(R.Stat(s3), R.Stat(s1)),
+        K.bool.and_i(Nat.is_le(List.length(&2, U32, L3), cap), R.Hw(s1, s3, Hp.Cx.fi(x), cap),
+          len3, se.hw_trans(s1, s2, s3, Hp.Cx.fi(x), cap, hw12, hw23)),
+        se.nat_le_trans(R.Stat(s3), R.Stat(s2), R.Stat(s1), st23, st12))
+
+def se.subset_below.has(ws: List<&2, Nat>, +nr: Nat, +ws3: List<&2, Nat>, +r: Nat,
+  +hs: {se.subset_below(ws, nr, ws3) == True{} : Bool},
+  +hh: {K.Has(ws, r) == True{} : Bool}) -> {Nat.is_ge(r, nr) || K.Has(ws3, r) == True{} : Bool}:
+  match ws:
+    case Nil{}:
+      K.bool.ff({Nat.is_ge(r, nr) || K.Has(ws3, r) == True{} : Bool}, hh)
+    case Con{+x, +rest}:
+      +h1 = K.bool.and_l(Nat.is_ge(x, nr) || K.Has(ws3, x), se.subset_below(rest, nr, ws3), hs)
+      +h2 = K.bool.and_r(Nat.is_ge(x, nr) || K.Has(ws3, x), se.subset_below(rest, nr, ws3), hs)
+      K.bool.case(Nat.is_eq(x, r), {Nat.is_ge(r, nr) || K.Has(ws3, r) == True{} : Bool},
+        +eq => (%K.nat.is_eq_ok(x, r, eq) : {Nat.is_ge(_, nr) || K.Has(ws3, _) == True{} : Bool}; h1),
+        +ne => se.subset_below.has(rest, nr, ws3, r, h2, (%ne : {Bool.or(_, K.Has(rest, r)) == True{} : Bool}; hh)))
+
+def se.regs_kept.head(+i: Nat, +nr1: Nat, +nr2: Nat, +ws1: List<&2, Nat>, +ws2: List<&2, Nat>, +ws3: List<&2, Nat>,
+  +x: U32, +y: U32, +z: U32,
+  +hnr: {Nat.is_le(nr1, nr2) == True{} : Bool},
+  +hs1: {se.subset_below(ws1, nr1, ws3) == True{} : Bool},
+  +hs2: {se.subset_below(ws2, nr1, ws3) == True{} : Bool},
+  +h1a: {Nat.is_ge(i, nr1) || K.Has(ws1, i) || U32.is_eq(x, y) == True{} : Bool},
+  +h2a: {Nat.is_ge(i, nr2) || K.Has(ws2, i) || U32.is_eq(y, z) == True{} : Bool}) ->
+  {Nat.is_ge(i, nr1) || K.Has(ws3, i) || U32.is_eq(x, z) == True{} : Bool}:
+  K.bool.case(Nat.is_ge(i, nr1), {Nat.is_ge(i, nr1) || K.Has(ws3, i) || U32.is_eq(x, z) == True{} : Bool},
+    +hg => K.bool.or_l(Nat.is_ge(i, nr1) || K.Has(ws3, i), U32.is_eq(x, z), K.bool.or_l(Nat.is_ge(i, nr1), K.Has(ws3, i), hg)),
+    +hng =>
+      K.bool.case(K.Has(ws1, i), {Nat.is_ge(i, nr1) || K.Has(ws3, i) || U32.is_eq(x, z) == True{} : Bool},
+        +hw1 => K.bool.or_l(Nat.is_ge(i, nr1) || K.Has(ws3, i), U32.is_eq(x, z), se.subset_below.has(ws1, nr1, ws3, i, hs1, hw1)),
+        +hnw1 =>
+          +exy : {U32.is_eq(x, y) == True{} : Bool} =
+            (%hnw1 : {Bool.or(Bool.or(False{}, _), U32.is_eq(x, y)) == True{} : Bool};
+             %hng : {Bool.or(Bool.or(_, K.Has(ws1, i)), U32.is_eq(x, y)) == True{} : Bool}; h1a)
+          K.bool.case(Nat.is_ge(i, nr2), {Nat.is_ge(i, nr1) || K.Has(ws3, i) || U32.is_eq(x, z) == True{} : Bool},
+            +hg2 =>
+              +le2 : {Nat.is_le(nr2, i) == True{} : Bool} =
+                Equal.trans(Bool, Nat.is_le(nr2, i), Nat.is_ge(i, nr2), True{},
+                  Equal.sym(Bool, Nat.is_ge(i, nr2), Nat.is_le(nr2, i), se.nat_ge_is_le(i, nr2)), hg2)
+              +g1 : {Nat.is_ge(i, nr1) == True{} : Bool} =
+                Equal.trans(Bool, Nat.is_ge(i, nr1), Nat.is_le(nr1, i), True{},
+                  se.nat_ge_is_le(i, nr1), se.nat_le_trans(nr1, nr2, i, hnr, le2))
+              K.bool.ff({Nat.is_ge(i, nr1) || K.Has(ws3, i) || U32.is_eq(x, z) == True{} : Bool},
+                Equal.trans(Bool, False{}, Nat.is_ge(i, nr1), True{}, Equal.sym(Bool, Nat.is_ge(i, nr1), False{}, hng), g1)),
+            +hng2 =>
+              K.bool.case(K.Has(ws2, i), {Nat.is_ge(i, nr1) || K.Has(ws3, i) || U32.is_eq(x, z) == True{} : Bool},
+                +hw2 => K.bool.or_l(Nat.is_ge(i, nr1) || K.Has(ws3, i), U32.is_eq(x, z), se.subset_below.has(ws2, nr1, ws3, i, hs2, hw2)),
+                +hnw2 =>
+                  +eyz : {U32.is_eq(y, z) == True{} : Bool} =
+                    (%hnw2 : {Bool.or(Bool.or(False{}, _), U32.is_eq(y, z)) == True{} : Bool};
+                     %hng2 : {Bool.or(Bool.or(_, K.Has(ws2, i)), U32.is_eq(y, z)) == True{} : Bool}; h2a)
+                  K.bool.or_r(Nat.is_ge(i, nr1) || K.Has(ws3, i), U32.is_eq(x, z), se.u32_eq_trans(x, y, z, exy, eyz))))))
+
+def se.regs_kept.trans(r1: List<&2, U32>, r2: List<&2, U32>, r3: List<&2, U32>,
+  +nr1: Nat, +nr2: Nat, +ws1: List<&2, Nat>, +ws2: List<&2, Nat>, +ws3: List<&2, Nat>, +i: Nat,
+  +hnr: {Nat.is_le(nr1, nr2) == True{} : Bool},
+  +hs1: {se.subset_below(ws1, nr1, ws3) == True{} : Bool},
+  +hs2: {se.subset_below(ws2, nr1, ws3) == True{} : Bool},
+  +hk1: {SS.RegsKeptBelow(r1, r2, nr1, ws1, i) == True{} : Bool},
+  +hk2: {SS.RegsKeptBelow(r2, r3, nr2, ws2, i) == True{} : Bool}) ->
+  {SS.RegsKeptBelow(r1, r3, nr1, ws3, i) == True{} : Bool}:
+  match r1 r2 r3:
+    case Nil{} Nil{} Nil{}:
+      {==}
+    case Con{+x, +xr} Con{+y, +yr} Con{+z, +zr}:
+      +h1a = K.bool.and_l(Nat.is_ge(i, nr1) || K.Has(ws1, i) || U32.is_eq(x, y), SS.RegsKeptBelow(xr, yr, nr1, ws1, 1n+i), hk1)
+      +h1r = K.bool.and_r(Nat.is_ge(i, nr1) || K.Has(ws1, i) || U32.is_eq(x, y), SS.RegsKeptBelow(xr, yr, nr1, ws1, 1n+i), hk1)
+      +h2a = K.bool.and_l(Nat.is_ge(i, nr2) || K.Has(ws2, i) || U32.is_eq(y, z), SS.RegsKeptBelow(yr, zr, nr2, ws2, 1n+i), hk2)
+      +h2r = K.bool.and_r(Nat.is_ge(i, nr2) || K.Has(ws2, i) || U32.is_eq(y, z), SS.RegsKeptBelow(yr, zr, nr2, ws2, 1n+i), hk2)
+      K.bool.and_i(Nat.is_ge(i, nr1) || K.Has(ws3, i) || U32.is_eq(x, z), SS.RegsKeptBelow(xr, zr, nr1, ws3, 1n+i),
+        se.regs_kept.head(i, nr1, nr2, ws1, ws2, ws3, x, y, z, hnr, hs1, hs2, h1a, h2a),
+        se.regs_kept.trans(xr, yr, zr, nr1, nr2, ws1, ws2, ws3, 1n+i, hnr, hs1, hs2, h1r, h2r))
+    case Nil{} Con{_, _} _:
+      K.bool.ff({SS.RegsKeptBelow(Nil{}, r3, nr1, ws3, i) == True{} : Bool}, hk1)
+    case Con{_, _} Nil{} _:
+      K.bool.ff({SS.RegsKeptBelow(r1, r3, nr1, ws3, i) == True{} : Bool}, hk1)
+    case Nil{} Nil{} Con{_, _}:
+      K.bool.ff({SS.RegsKeptBelow(Nil{}, r3, nr1, ws3, i) == True{} : Bool}, hk2)
+    case Con{_, _} Con{_, _} Nil{}:
+      K.bool.ff({SS.RegsKeptBelow(r1, Nil{}, nr1, ws3, i) == True{} : Bool}, hk2)
+
+def se.op.frame_below_trans(s1, s2, s3, nr1, nr2, ws1, ws2, ws3, hnr, hsub, h12, h23):
+  +hs1 = K.bool.and_l(se.subset_below(ws1, nr1, ws3), se.subset_below(ws2, nr1, ws3), hsub)
+  +hs2 = K.bool.and_r(se.subset_below(ws1, nr1, ws3), se.subset_below(ws2, nr1, ws3), hsub)
+  +k12 = K.bool.and_l(SS.RegsKeptBelow(Lg.St.regs(s1), Lg.St.regs(s2), nr1, ws1, 0n), SS.SameFixed(s1, s2), h12)
+  +f12 = K.bool.and_r(SS.RegsKeptBelow(Lg.St.regs(s1), Lg.St.regs(s2), nr1, ws1, 0n), SS.SameFixed(s1, s2), h12)
+  +k23 = K.bool.and_l(SS.RegsKeptBelow(Lg.St.regs(s2), Lg.St.regs(s3), nr2, ws2, 0n), SS.SameFixed(s2, s3), h23)
+  +f23 = K.bool.and_r(SS.RegsKeptBelow(Lg.St.regs(s2), Lg.St.regs(s3), nr2, ws2, 0n), SS.SameFixed(s2, s3), h23)
+  K.bool.and_i(SS.RegsKeptBelow(Lg.St.regs(s1), Lg.St.regs(s3), nr1, ws3, 0n), SS.SameFixed(s1, s3),
+    se.regs_kept.trans(Lg.St.regs(s1), Lg.St.regs(s2), Lg.St.regs(s3), nr1, nr2, ws1, ws2, ws3, 0n, hnr, hs1, hs2, k12, k23),
+    se.same_fixed.trans(s1, s2, s3, f12, f23))
+
+def se.op.cgh_nregs(x, meta, nregs, st, L, rs, sp, fs, hh):
+  +room = SS.Room(x, meta, nregs, st, L)
+  +cnt = Hp.Cnt(Lg.St.cells(st), L, rs)
+  +clo = Hp.Clo(x, st, L)
+  +rts = SS.Rts(rs, x, meta, st)
+  +frs = SS.Frs(fs, x, meta, st, sp)
+  +chs = SS.Chs([], x, meta, st)
+  +cov = SS.Cov(x, st, L, rs, sp, fs, [])
+  +h1 = K.bool.and_l(room && cnt && clo && rts && frs && chs, cov, hh)
+  +h2 = K.bool.and_l(room && cnt && clo && rts && frs, chs, h1)
+  +h3 = K.bool.and_l(room && cnt && clo && rts, frs, h2)
+  +h4 = K.bool.and_l(room && cnt && clo, rts, h3)
+  +h5 = K.bool.and_l(room && cnt, clo, h4)
+  +h6 = K.bool.and_l(room, cnt, h5)
+  +hfix = K.bool.and_r(Hp.Part(x, st, L), SS.Fix(x, meta, nregs, st), h6)
+  +fa = SS.ImgOK(x, meta, Lg.St.cells(st))
+  +fb = U32.is_eq(Hp.Cx.im(x), Lg.St.image(st))
+  +fc = U32.is_eq(Hp.Cx.fi(x), Lg.St.first(st))
+  +fd = U32.is_lt(Hp.Cx.im(x), Hp.Cx.fi(x))
+  +fe = U32.is_le(Hp.Cx.fi(x), Lg.St.next(st))
+  +ff = U32.is_le(Lg.St.next(st), 268435456)
+  +fg = Nat.is_le(nregs, Lg.St.nregs(st))
+  +fh = U32.is_zero(Lg.St.outn(st))
+  +fi = Hp.V.no_out(Lg.St.out(st))
+  +fj = U32.is_zero(Lg.St.free(st)) ||
+    Cr.Cir.is_cell(Lg.St.free(st), Lg.St.image(st), Lg.St.first(st), Lg.St.next(st))
+  +g1 = K.bool.and_l(fa && fb && fc && fd && fe && ff && fg && fh && fi, fj, hfix)
+  +g2 = K.bool.and_l(fa && fb && fc && fd && fe && ff && fg && fh, fi, g1)
+  +g3 = K.bool.and_l(fa && fb && fc && fd && fe && ff && fg, fh, g2)
+  K.bool.and_r(fa && fb && fc && fd && fe && ff, fg, g3)
+
+def se.all_in_app_l(xs: List<&2, U32>, +ys: List<&2, U32>, +x: Hp.Cx, +st: Cr.Cir.State, +L: List<&2, U32>,
+  +h: {Hp.V.all.in(List.append(&2, U32, xs, ys), x, st, L) == True{} : Bool}) ->
+  {Hp.V.all.in(xs, x, st, L) == True{} : Bool}:
+  match xs:
+    case Nil{}:
+      {==}
+    case Con{+c, +rest}:
+      K.bool.and_i(Hp.V.in(x, st, L, c), Hp.V.all.in(rest, x, st, L),
+        K.bool.and_l(Hp.V.in(x, st, L, c), Hp.V.all.in(List.append(&2, U32, rest, ys), x, st, L), h),
+        se.all_in_app_l(rest, ys, x, st, L,
+          K.bool.and_r(Hp.V.in(x, st, L, c), Hp.V.all.in(List.append(&2, U32, rest, ys), x, st, L), h)))
+
+def se.cmp_lt_ge(c: Cmp, +h: {Cmp.is_lt(c) == True{} : Bool}) -> {Cmp.is_ge(c) == False{} : Bool}:
+  match c:
+    case LT{}:
+      {==}
+    case EQ{}:
+      K.bool.ff({Cmp.is_ge(EQ{}) == False{} : Bool}, h)
+    case GT{}:
+      K.bool.ff({Cmp.is_ge(GT{}) == False{} : Bool}, h)
+
+def se.vin_of_cells(g: Nat, +a: Nat, +x: Hp.Cx, +st: Cr.Cir.State, +L: List<&2, U32>, +c: U32,
+  hle: N.Le(1n+a, g),
+  +hall: {Hp.V.all.in(Hp.V.cells(g, Lg.St.cells(st), c), x, st, L) == True{} : Bool}) ->
+  {Hp.V.in(x, st, L, c) == True{} : Bool}:
+  match g:
+    case 0n:
+      Empty.absurd({Hp.V.in(x, st, L, c) == True{} : Bool}, hle)
+    case 1n+f:
+      K.bool.and_l(Hp.V.in(x, st, L, c),
+        Hp.V.all.in(Hp.V.app(U32.and(Hp.V.mask(Lg.St.cells(st), c), 1), Hp.V.cells(f, Lg.St.cells(st), Hp.Fd(2n, Lg.St.cells(st), c)),
+          Hp.V.app(U32.and(Hp.V.mask(Lg.St.cells(st), c), 2), Hp.V.cells(f, Lg.St.cells(st), Hp.Fd(3n, Lg.St.cells(st), c)), [])), x, st, L),
+        hall)
+
+def se.op.env_ok_cons(x, meta, nregs, ar, nr, r, live, t, st, L, es, rs, sp, fs, hr, hv, he, hh):
+  +c = Lg.St.reg(st, r)
+  +rs0 : List<&2, Hp.Rt> = Con{Hp.Rt{c, 0n, t}, rs}
+  +room = SS.Room(x, meta, nregs, st, L)
+  +cnt = Hp.Cnt(Lg.St.cells(st), L, rs0)
+  +clo = Hp.Clo(x, st, L)
+  +rts = SS.Rts(rs0, x, meta, st)
+  +frs = SS.Frs(fs, x, meta, st, sp)
+  +chs = SS.Chs([], x, meta, st)
+  +cov = SS.Cov(x, st, L, rs0, sp, fs, [])
+  +h1 = K.bool.and_l(room && cnt && clo && rts && frs && chs, cov, hh)
+  +hcov = K.bool.and_r(room && cnt && clo && rts && frs && chs, cov, hh)
+  +h2 = K.bool.and_l(room && cnt && clo && rts && frs, chs, h1)
+  +h3 = K.bool.and_l(room && cnt && clo && rts, frs, h2)
+  +hrts = K.bool.and_r(room && cnt && clo, rts, h3)
+  +oi = Hp.V.own(x, st, c) || Hp.V.img(x, Lg.St.cells(st), c)
+  +isc = Cr.Cir.is_cell(c, Lg.St.image(st), Lg.St.first(st), Lg.St.next(st))
+  +held = SS.V.held.at(x, meta, st, c, 0n, t)
+  +ra = K.bool.and_l(oi && isc && held, SS.Rts(rs, x, meta, st), hrts)
+  +hheld = K.bool.and_r(oi && isc, held, ra)
+  +hoi = K.bool.and_l(oi, isc, K.bool.and_l(oi && isc, held, ra))
+  +hs = SS.V.held(st, rs0, sp, fs, [])
+  +hallh = K.bool.and_r(Hp.Cov.go(L, Lg.St.cells(st), hs), Hp.V.all.in(hs, x, st, L),
+    K.bool.and_l(Hp.Cov.go(L, Lg.St.cells(st), hs) && Hp.V.all.in(hs, x, st, L),
+      Nat.is_le(Hp.V.stat(L, Lg.St.cells(st)), 6144n), hcov))
+  +cs = Hp.V.cells(U32.to_nat(Lg.St.next(st)), Lg.St.cells(st), c)
+  +hrc = se.all_in_app_l(Hp.Rts.cells(rs0, st),
+    List.append(&2, U32, Hp.Frs.cells(fs, st, sp), Hp.Chs.cells([], st)), x, st, L, hallh)
+  +hall = se.all_in_app_l(cs, Hp.Rts.cells(rs, st), x, st, L, hrc)
+  +hin : {Hp.V.in(x, st, L, c) == True{} : Bool} =
+    se.dc.or_elim(Hp.V.own(x, st, c), Hp.V.img(x, Lg.St.cells(st), c), {Hp.V.in(x, st, L, c) == True{} : Bool}, hoi,
+      hown =>
+        +hlt = K.bool.and_r(U32.is_le(Hp.Cx.fi(x), c), U32.is_lt(c, Lg.St.next(st)), hown)
+        se.vin_of_cells(U32.to_nat(Lg.St.next(st)), U32.to_nat(c), x, st, L, c,
+          LgP.lg.u32.rel_lt(c, Lg.St.next(st), se.cmp_lt_ge(U32.cmp(c, Lg.St.next(st)), hlt)), hall),
+      himg => K.bool.or_r(K.Mem(L, c), Hp.V.img(x, Lg.St.cells(st), c), himg))
+  +ea = SS.EnvRegValid(ar, nr, r)
+  +eb = Hp.V.in(x, st, L, c)
+  +ed = Hp.V.all.in(cs, x, st, L)
+  +ee = Bool.not(live) || El.Eval.vals(Hp.Cx.ds(x), t, False{})
+  K.bool.and_i(ea && eb && held && ed && ee, SS.EnvOk(x, meta, ar, nr, st, L, es),
+    K.bool.and_i(ea && eb && held && ed, ee,
+      K.bool.and_i(ea && eb && held, ed,
+        K.bool.and_i(ea && eb, held, K.bool.and_i(ea, eb, hr, hin), hheld),
+        hall),
+      hv),
+    he)
+
 # =============================================================================
 # Section 4: Cg.expr Combinators (finish_val, join_let, join_con/succ/tup, calls)
 # =============================================================================
@@ -4337,7 +4879,7 @@ def se.nat_max_le_l(+a: Nat, +b: Nat, +c: Nat, +h: {Nat.is_le(Cg.Cg.nat_max(a, b
           K.bool.case(Nat.is_lt(b, a), {Nat.is_lt(b, a) == False{} : Bool},
             +ht2 => K.bool.tf({Nat.is_lt(b, a) == False{} : Bool},
               Equal.trans(Bool, True{}, Nat.is_le(b, a), False{},
-                Equal.sym(Bool, Nat.is_le(b, a), True{}, se.nat_le_trans(b, 1n+b, a, se.nat_le_succ_r(b, b, se.nat_le_refl(b)), se.nat_succ_le_of_lt(b, a, ht2))), hf)),
+                Equal.sym(Bool, Nat.is_le(b, a), True{}, se.nat_le_trans(b, 1n+b, a, se.nat_le_succ_r(b, b, se.nat_le_refl(b)), se.nat_succ_le_of_lt(b, a, ht2))), Equal.trans(Bool, Nat.is_le(b, a), Nat.is_ge(a, b), False{}, Equal.sym(Bool, Nat.is_ge(a, b), Nat.is_le(b, a), se.nat_ge_is_le(a, b)), hf))),
             +hf2 => hf2))
       se.nat_le_trans(a, b, c, hab, hbc))
 
@@ -4347,7 +4889,7 @@ def se.nat_max_le_r(+a: Nat, +b: Nat, +c: Nat, +h: {Nat.is_le(Cg.Cg.nat_max(a, b
     +ht =>
       +hac : {Nat.is_le(a, c) == True{} : Bool} =
         (%ht : {Nat.is_le(Bool.pick(Nat, _, a, b), c) == True{} : Bool}; h)
-      se.nat_le_trans(b, a, c, ht, hac),
+      se.nat_le_trans(b, a, c, Equal.trans(Bool, Nat.is_le(b, a), Nat.is_ge(a, b), True{}, Equal.sym(Bool, Nat.is_ge(a, b), Nat.is_le(b, a), se.nat_ge_is_le(a, b)), ht), hac),
     +hf =>
       %hf : {Nat.is_le(Bool.pick(Nat, _, a, b), c) == True{} : Bool}
       h)
@@ -4652,7 +5194,7 @@ def se.param_rts.frame.go(args: List<&2, El.Arg>, +i: Nat, +st1: Cr.Cir.State, +
   +nr: Nat, +ws: List<&2, Nat>,
   +hf: {SS.FrameBelow(st1, st2, nr, ws) == True{} : Bool},
   +hle: {Nat.is_le(Nat.add(i, List.length(&2, El.Arg, args)), nr) == True{} : Bool},
-  +hdisj: {se.disj_range(i, List.length(&2, El.Arg, args), ws) == True{} : Bool}) ->
+  +hdisj: {se.disj_range(List.length(&2, El.Arg, args), i, ws) == True{} : Bool}) ->
   {SS.ParamRts.go(st2, args, i) == SS.ParamRts.go(st1, args, i) : List<&2, Hp.Rt>}:
   match args:
     case Nil{}:
@@ -4665,9 +5207,9 @@ def se.param_rts.frame.go(args: List<&2, El.Arg>, +i: Nat, +st1: Cr.Cir.State, +
           se.nat_le_add_r(i, List.length(&2, El.Arg, rest)), hle))
       +hnh_i : {K.Has(ws, i) == False{} : Bool} =
         se.bool_not_t(K.Has(ws, i),
-          K.bool.and_l(Bool.not(K.Has(ws, i)), se.disj_range(1n+i, List.length(&2, El.Arg, rest), ws), hdisj))
-      +hdisj_r : {se.disj_range(1n+i, List.length(&2, El.Arg, rest), ws) == True{} : Bool} =
-        K.bool.and_r(Bool.not(K.Has(ws, i)), se.disj_range(1n+i, List.length(&2, El.Arg, rest), ws), hdisj)
+          K.bool.and_l(Bool.not(K.Has(ws, i)), se.disj_range(List.length(&2, El.Arg, rest), 1n+i, ws), hdisj))
+      +hdisj_r : {se.disj_range(List.length(&2, El.Arg, rest), 1n+i, ws) == True{} : Bool} =
+        K.bool.and_r(Bool.not(K.Has(ws, i)), se.disj_range(List.length(&2, El.Arg, rest), 1n+i, ws), hdisj)
       +ei = se.frame_below.reg(st1, st2, nr, ws, i, hf, hlt_i, hnh_i)
       +hle_r : {Nat.is_le(Nat.add(1n+i, List.length(&2, El.Arg, rest)), nr) == True{} : Bool} =
         %N.add_succ_r(i, List.length(&2, El.Arg, rest)) : {Nat.is_le(_, nr) == True{} : Bool}
@@ -4767,7 +5309,7 @@ def se.regs_in_range_ge(rs: List<&2, Nat>, +lo: Nat, +hi: Nat, +r: Nat,
       +h2 = K.bool.and_r(Nat.is_le(lo, x) && Nat.is_lt(x, hi), SS.RegsInRange(rest, lo, hi), hin)
       K.bool.case(Nat.is_eq(x, r), {Nat.is_le(lo, r) == True{} : Bool},
         +eq =>
-          %Equal.sym(Nat, x, r, K.nat.is_eq_ok(x, r, eq)) : {Nat.is_le(lo, _) == True{} : Bool}
+          %K.nat.is_eq_ok(x, r, eq) : {Nat.is_le(lo, _) == True{} : Bool}
           K.bool.and_l(Nat.is_le(lo, x), Nat.is_lt(x, hi), h1),
         +ne =>
           se.regs_in_range_ge(rest, lo, hi, r, h2,
@@ -4796,10 +5338,10 @@ def se.owned_ok.weaken(+ar: Nat, +nr1: Nat, +nr2: Nat, +os: List<&2, SS.OwnItem>
   K.bool.and_i(SS.RegsNodup(SS.OwnItems.regs(os)), SS.RegsInRange(SS.OwnItems.regs(os), Cg.Cg.r.first(ar), nr2),
     hnd, se.regs_in_range_weaken(SS.OwnItems.regs(os), Cg.Cg.r.first(ar), nr1, nr2, hle, hir))
 
-def se.disj_range_of_dst(+ar: Nat, +dst: Nat, +i: Nat, n: Nat,
+def se.disj_range_of_dst(+ar: Nat, +dst: Nat, n: Nat, +i: Nat,
   +hle: {Nat.is_le(Nat.add(i, n), ar) == True{} : Bool},
   +hdst_ne: {Nat.is_le(Cg.Cg.r.first(ar), dst) == True{} : Bool}) ->
-  {se.disj_range(i, n, Con{dst, SS.Scratch(ar)}) == True{} : Bool}:
+  {se.disj_range(n, i, Con{dst, SS.Scratch(ar)}) == True{} : Bool}:
   match n:
     case 0n:
       {==}
@@ -4823,8 +5365,8 @@ def se.disj_range_of_dst(+ar: Nat, +dst: Nat, +i: Nat, n: Nat,
       +hle_r : {Nat.is_le(Nat.add(1n+i, p), ar) == True{} : Bool} =
         %N.add_succ_r(i, p) : {Nat.is_le(_, ar) == True{} : Bool}
         hle
-      K.bool.and_i(Bool.not(K.Has(Con{dst, SS.Scratch(ar)}, i)), se.disj_range(1n+i, p, Con{dst, SS.Scratch(ar)}),
-        hnot, se.disj_range_of_dst(ar, dst, 1n+i, p, hle_r, hdst_ne))
+      K.bool.and_i(Bool.not(K.Has(Con{dst, SS.Scratch(ar)}, i)), se.disj_range(p, 1n+i, Con{dst, SS.Scratch(ar)}),
+        hnot, se.disj_range_of_dst(ar, dst, p, 1n+i, hle_r, hdst_ne))
 
 def se.disj_list_of_dst(rs: List<&2, Nat>, +ar: Nat, +nr: Nat, +dst: Nat,
   +hin: {SS.RegsInRange(rs, Cg.Cg.r.first(ar), nr) == True{} : Bool},
@@ -4945,7 +5487,7 @@ def se.finish_val.tail_zero(
   +ep01 : {SS.ParamRts(st1, p_args) == SS.ParamRts(st, p_args) : List<&2, Hp.Rt>} =
     se.param_rts.frame.go(p_args, 0n, st, st1, nr, Con{dst, SS.Scratch(ar)}, hfb1,
       (%Equal.sym(Nat, List.length(&2, El.Arg, p_args), ar, epar_eq) : {Nat.is_le(_, nr) == True{} : Bool}; har_le_nr),
-      se.disj_range_of_dst(ar, dst, 0n, List.length(&2, El.Arg, p_args),
+      se.disj_range_of_dst(ar, dst, List.length(&2, El.Arg, p_args), 0n,
         (%Equal.sym(Nat, List.length(&2, El.Arg, p_args), ar, epar_eq) : {Nat.is_le(_, ar) == True{} : Bool}; se.nat_le_refl(ar)),
         hdst_ne))
   +hin_os = K.bool.and_r(SS.RegsNodup(SS.OwnItems.regs(os)), SS.RegsInRange(SS.OwnItems.regs(os), Cg.Cg.r.first(ar), nr), hos)
