@@ -34,6 +34,7 @@ import ../Machine/routines/spec.bend as R
 import ./impl.bend as Cg
 import ./spec.bend as CS
 import ./sem_spec.bend as SS
+import ./sem_image.bend as Img
 
 # =============================================================================
 # Section 0: Small Bool & Nat Utilities
@@ -5227,6 +5228,53 @@ def se.vin_of_cells(g: Nat, +a: Nat, +x: Hp.Cx, +st: Cr.Cir.State, +L: List<&2, 
         Hp.V.all.in(Hp.V.app(U32.and(Hp.V.mask(Lg.St.cells(st), c), 1), Hp.V.cells(f, Lg.St.cells(st), Hp.Fd(2n, Lg.St.cells(st), c)),
           Hp.V.app(U32.and(Hp.V.mask(Lg.St.cells(st), c), 2), Hp.V.cells(f, Lg.St.cells(st), Hp.Fd(3n, Lg.St.cells(st), c)), [])), x, st, L),
         hall)
+
+def se.const_frame(is_c: Bool, is_t: Bool, +x: Hp.Cx, +meta: Mc.Img.Trie,
+  +m1: Cr.Cir.Cells, +m2: Cr.Cir.Cells, +k: List<&2, Word(8n)>, +cat: U32,
+  +h307: {U32.is_le(307, Hp.Cx.im(x)) == True{} : Bool},
+  +hag: {I.ImgOK.agree(x, m1, m2) == True{} : Bool},
+  h: SS.ConstsOk.of(is_c, is_t, x, meta, m1, k, cat)) ->
+  SS.ConstsOk.of(is_c, is_t, x, meta, m2, k, cat):
+  match is_c is_t:
+    case True{} _:
+      (+v, rest) = h
+      (hd, +hv) = rest
+      +cl = Cg.Cg.is_closed_val(v)
+      +at1 = SS.ImgOK.at(U32.to_nat(Hp.Cx.im(x)), x, meta, m1, cat, v)
+      +at2 = SS.ImgOK.at(U32.to_nat(Hp.Cx.im(x)), x, meta, m2, cat, v)
+      +val = El.Eval.vals(Hp.Cx.ds(x), v, False{})
+      +ha = K.bool.and_l(cl && at1, val, hv)
+      +hb = Img.SI.img_ok.at.frame(x, meta, m1, m2, cat, v, h307, hag, K.bool.and_r(cl, at1, ha))
+      (v, (hd, K.bool.and_i(cl && at2, val,
+        K.bool.and_i(cl, at2, K.bool.and_l(cl, at1, ha), hb), K.bool.and_r(cl && at1, val, hv))))
+    case False{} True{}:
+      h
+    case False{} False{}:
+      h
+
+def se.op.ctx_ok_frame(x, meta, extra, m1, m2, ctx, h307, hag, hctx):
+  match ctx:
+    case Cg.Cg.Ctx{+sk, +sat, _, +ar, +qm, _, _, +rc, _, +consts, _}:
+      (+body, p1) = hctx
+      (hd, p2) = p1
+      (+hb, p3) = p2
+      (hsig, p4) = p3
+      (hids, p5) = p4
+      (hrefs, p6) = p5
+      (hrc, p7) = p6
+      (hc, rest) = p7
+      +ok = Nat.is_ge(ar, 1n) && Nat.is_le(ar, 4n) && U32.is_lt(qm, 16) &&
+        Cg.Cg.takes_term(body) && U32.is_eq(sat, Mc.Img.ref(Mc.Img.defs(Hp.Cx.ds(x), Mc.I.book()), sk))
+      +at1 = SS.ImgOK.at(U32.to_nat(Hp.Cx.im(x)), x, meta, m1, sat, body)
+      +at2 = SS.ImgOK.at(U32.to_nat(Hp.Cx.im(x)), x, meta, m2, sat, body)
+      +ha = Img.SI.img_ok.at.frame(x, meta, m1, m2, sat, body, h307, hag, K.bool.and_r(ok, at1, hb))
+      +hb2 = K.bool.and_i(ok, at2, K.bool.and_l(ok, at1, hb), ha)
+      hrc2 = Img.SI.ref_cells.frame(x, meta, m1, m2, rc, h307, hag, hrc)
+      hc2 : SS.ConstsOk(x, meta, m2, consts) =
+        +k =>
+          +cat = Mc.Img.trie.find(consts, k)
+          se.const_frame(U32.is_ge(cat, 2), U32.is_eq(cat, 1), x, meta, m1, m2, k, cat, h307, hag, hc(k))
+      (body, (hd, (hb2, (hsig, (hids, (hrefs, (hrc2, (hc2, rest))))))))
 
 def se.op.env_ok_cons(x, meta, nregs, ar, nr, r, live, t, st, L, es, rs, sp, fs, hr, hv, he, hh):
   +c = Lg.St.reg(st, r)
