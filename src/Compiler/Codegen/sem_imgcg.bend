@@ -374,14 +374,10 @@ def SIC.Inv(+prims: Mc.Img.Trie, acc: Cg.Cg.LoopAcc) -> Data:
       SIC.InvT<prims, seen, meta, cg>
 
 def SIC.acc.meta(acc: Cg.Cg.LoopAcc) -> Mc.Img.Trie:
-  match acc:
-    case Cg.Cg.LoopAcc{_, _, _, _, meta, _}:
-      meta
+  Hp.CgMeta.acc(acc)
 
 def SIC.acc.cg(acc: Cg.Cg.LoopAcc) -> Mc.Img.Trie:
-  match acc:
-    case Cg.Cg.LoopAcc{_, _, _, cg, _, _}:
-      cg
+  SL.sl.acc.cg(acc)
 
 # a name added to seen
 def SIC.j.seen(+prims: Mc.Img.Trie, +seen: Mc.Img.Trie, +k: List<&2, Word(8n)>, +n: List<&2, Word(8n)>,
@@ -723,18 +719,34 @@ def SIC.inv.pl(+prims: Mc.Img.Trie, acc: Cg.Cg.LoopAcc, inv: SIC.Inv(prims, acc)
     case Cg.Cg.LoopAcc{_, _, +seen, +cg, +meta, _}:
       SIC.pl.of(prims, seen, meta, cg, inv, k)
 
+def SIC.inv.mc2(+prims: Mc.Img.Trie, +acc: Cg.Cg.LoopAcc, inv: SIC.Inv(prims, acc), +meta: Mc.Img.Trie, +cg: Mc.Img.Trie,
+  +em: {SIC.acc.meta(acc) == meta : Mc.Img.Trie}, +ec: {SIC.acc.cg(acc) == cg : Mc.Img.Trie}) -> SIC.MetaCg(meta, cg):
+  %em : SIC.MetaCg(_, cg)
+  %ec : SIC.MetaCg(SIC.acc.meta(acc), _)
+  SIC.inv.mc(prims, acc, inv)
+
+def SIC.inv.pl2(+prims: Mc.Img.Trie, +acc: Cg.Cg.LoopAcc, inv: SIC.Inv(prims, acc), +meta: Mc.Img.Trie,
+  +em: {SIC.acc.meta(acc) == meta : Mc.Img.Trie}, +k: List<&2, Word(8n)>) ->
+  {U32.is_zero(Mc.Img.trie.find(prims, k)) || U32.is_eq(Mc.Img.trie.find(meta, k), Mc.Img.trie.find(prims, k)) == True{} : Bool}:
+  %em : {U32.is_zero(Mc.Img.trie.find(prims, k)) || U32.is_eq(Mc.Img.trie.find(_, k), Mc.Img.trie.find(prims, k)) == True{} : Bool}
+  SIC.inv.pl(prims, acc, inv, k)
+
+def SIC.eq.meta(+ds: List<&2, Bk.Def>) -> {SIC.acc.meta(Hp.CgMeta.accum(ds)) == Img.SI.meta(ds) : Mc.Img.Trie}:
+  {==}
+
+def SIC.eq.cg(+ds: List<&2, Bk.Def>) -> {SIC.acc.cg(Hp.CgMeta.accum(ds)) == SL.sl.cg(ds) : Mc.Img.Trie}:
+  {==}
+
+def SIC.inv.ok_si(+ds: List<&2, Bk.Def>) -> SIC.Inv(Img.SI.prims(ds), Hp.CgMeta.accum(ds)):
+  SIC.inv.ok(ds)
+
 # THEOREM (disp's rdp.st.mc): the meta's dispatch fields are the cg trie's
 def SIC.mc(+ds: List<&2, Bk.Def>) -> SIC.MetaCg(Img.SI.meta(ds), SL.sl.cg(ds)):
-  SIC.inv.mc(Hp.CgMeta.prims(ds), Hp.CgMeta.accum(ds), SIC.inv.ok(ds))
+  SIC.inv.mc2(Hp.CgMeta.prims(ds), Hp.CgMeta.accum(ds), SIC.inv.ok(ds), Img.SI.meta(ds), SL.sl.cg(ds),
+    SIC.eq.meta(ds), SIC.eq.cg(ds))
 
 # L': a prim's meta is its prim id
 def SIC.pl(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>) ->
   {U32.is_zero(Mc.Img.trie.find(Img.SI.prims(ds), k)) ||
     U32.is_eq(Mc.Img.trie.find(Img.SI.meta(ds), k), Mc.Img.trie.find(Img.SI.prims(ds), k)) == True{} : Bool}:
-  SIC.inv.pl(Hp.CgMeta.prims(ds), Hp.CgMeta.accum(ds), SIC.inv.ok(ds), k)
-
-def SIC.eq.es(+ds: List<&2, Bk.Def>) -> {SL.sl.es(ds) == Hp.CgMeta.es(ds) : List<&2, Mc.Img.Def>}:
-  {==}
-
-def SIC.eq.acc(+ds: List<&2, Bk.Def>) -> {SL.sl.acc(ds) == Hp.CgMeta.accum(ds) : Cg.Cg.LoopAcc}:
-  {==}
+  SIC.inv.pl2(Img.SI.prims(ds), Hp.CgMeta.accum(ds), SIC.inv.ok_si(ds), Img.SI.meta(ds), SIC.eq.meta(ds), k)

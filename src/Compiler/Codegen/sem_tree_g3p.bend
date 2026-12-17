@@ -36,6 +36,9 @@ import ./sem_expr_main.bend as SX
 import ./sem_vm.bend as VM
 import ./sem_tree_main.bend as STM
 import ./sem_tree_g3.bend as G3
+import ./sem_tree_g5s.bend as SG
+import ./sem_tree_eval.bend as STE
+import ../Machine/routines/prims.bend as RP
 
 # =============================================================================
 # 1. The fields of a held tuple cell
@@ -666,7 +669,8 @@ def tg3p.pre_mk(+x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +ctx: Cg.Cg.Ctx, +nr
   +hss: {STM.stm.ScsOk(x, meta, Cg.Cg.ctx.arity(ctx), nr, st, L, ss) == True{} : Bool},
   +hnp: {Nat.is_le(next_p, Cg.Cg.ctx.arity(ctx)) == True{} : Bool},
   +hlv: {SS.LiveVarsOk(es, t, 0n) == True{} : Bool},
-  +hnm: {STM.stm.NamesOk(Hp.Cx.ks(x), t) == True{} : Bool}
+  +hnm: {STM.stm.NamesOk(Hp.Cx.ks(x), t) == True{} : Bool},
+  +hsg: {SG.tg5.Sg(t, List.length(&2, STM.STM.Sc, ss), SS.ArgsDrop(next_p, p_args)) == True{} : Bool}
 ) -> {STM.stm.Pre(x, meta, nregs, ctx, nr, mr, next_p, loop_in, st, L, es, ss, os, p_args, rs_caller, sp, fs, bd, t) == True{} : Bool}:
   +ar = Cg.Cg.ctx.arity(ctx)
   +e = SE.ExprPre(x, meta, nregs, ctx, nr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs)
@@ -687,9 +691,10 @@ def tg3p.pre_mk(+x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +ctx: Cg.Cg.Ctx, +nr
         K.bool.and_i(e && q2 && q3 && q4, q5,
           K.bool.and_i(e && q2 && q3, q4,
             K.bool.and_i(e && q2, q3, K.bool.and_i(e, q2, he, hmr), hag), him), hrm), hmem), hvm)
-  K.bool.and_i(p1 && p2 && p3 && p4, p5,
+  +p6 = SG.tg5.Sg(t, List.length(&2, STM.STM.Sc, ss), SS.ArgsDrop(next_p, p_args))
+  K.bool.and_i(p1 && p2 && p3 && p4 && p5, p6, K.bool.and_i(p1 && p2 && p3 && p4, p5,
     K.bool.and_i(p1 && p2 && p3, p4,
-      K.bool.and_i(p1 && p2, p3, K.bool.and_i(p1, p2, h1, hss), hnp), hlv), hnm)
+      K.bool.and_i(p1 && p2, p3, K.bool.and_i(p1, p2, h1, hss), hnp), hlv), hnm), hsg)
 
 
 # the rest of a node's Pre across the set
@@ -764,7 +769,7 @@ def tg3p.pre_set.go(st: Cr.Cir.State, +x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat
   match st:
     case Cr.Cir.State{+regs, +cells, +free, +next, +first, +image, +pages, +limit, +input, +out, +outn}:
       match np:
-        case STM.STM.NP{pp, +hss, +hnp, +hlv, +hnm}:
+        case STM.STM.NP{pp, +hss, +hnp, +hlv, +hnm, +hsg}:
           match pp:
             case STM.STM.PP{ep, +hmr, +hag, +him, +hrm, +hmem, +hvm}:
               match ep:
@@ -816,7 +821,7 @@ def tg3p.pre_set.go(st: Cr.Cir.State, +x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat
                   +hss2 = tg3p.scs_set(ss, x, meta, ar, nr, 1n+k, S, L, k, w, har, hk, hnr2, hss)
                   tg3p.pre_mk(x, meta, nregs, ctx, 1n+k, mr2, next_p, loop_in, S1, L, es, ss, os, p_args, rs_caller, sp, fs, bd, t,
                     he1, hmr2, tg3p.agree_set(x, S, k, w, hag), him, hrm2, tg3p.mem_set(x, S, k, w, L, bd, hmem), tg3p.vm_set(x, meta, S, k, w, hvm),
-                    hss2, hnp, hlv, hnm)
+                    hss2, hnp, hlv, hnm, hsg)
 
 # a node's Pre across a set of a fresh register k (nr <= k < nregs): nr goes to 1 + k, mr to any mr2 <= nregs;
 # the scrutinees, env, owned items, params and t stay
@@ -831,3 +836,113 @@ def tg3p.pre_set(+x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +ctx: Cg.Cg.Ctx, +n
   {STM.stm.Pre(x, meta, nregs, ctx, 1n+k, mr2, next_p, loop_in, Lg.St.set(st, k, w), L, es, ss, os, p_args, rs_caller, sp, fs, bd, t) == True{} : Bool}:
   tg3p.pre_set.go(st, x, meta, nregs, ctx, nr, mr, mr2, next_p, loop_in, L, es, ss, os, p_args, rs_caller, sp, fs, bd, t, k, w, hk, hkn, hmr2,
     STM.stm.np(x, meta, nregs, ctx, nr, mr, next_p, loop_in, st, L, es, ss, os, p_args, rs_caller, sp, fs, bd, t, h))
+
+# EnvRooted across the set
+def tg3p.rtin_set(s: Cr.Cir.State, rs: List<&2, Hp.Rt>, +c: U32, +k: Nat, +w: U32,
+  h: SE.se.RtIn(rs, s, c)) -> SE.se.RtIn(rs, Lg.St.set(s, k, w), c):
+  match s:
+    case Cr.Cir.State{+regs, +cells, +free, +next, +first, +image, +pages, +limit, +input, +out, +outn}:
+      match rs:
+        case Nil{}:
+          h
+        case Con{Hp.Rt{+c0, +d0, +t0}, +rest}:
+          match h:
+            case Inl{+e}:
+              Inl{e}
+            case Inr{r}:
+              Inr{tg3p.rtin_set(Cr.Cir.State{regs, cells, free, next, first, image, pages, limit, input, out, outn}, rest, c, k, w, r)}
+
+def tg3p.er_set(es: List<&2, SS.EnvItem>, +x: Hp.Cx, +meta: Mc.Img.Trie, +ar: Nat, +nr: Nat,
+  st: Cr.Cir.State, +L: List<&2, U32>, +rs: List<&2, Hp.Rt>, +k: Nat, +w: U32,
+  +ha: {Nat.is_le(Cg.Cg.r.first(ar), nr) == True{} : Bool},
+  +hk: {Nat.is_le(nr, k) == True{} : Bool},
+  +he: {SS.EnvOk(x, meta, ar, nr, st, L, es) == True{} : Bool},
+  h: SE.se.EnvRooted(es, st, rs, x, meta)) -> SE.se.EnvRooted(es, Lg.St.set(st, k, w), rs, x, meta):
+  match es:
+    case Nil{}:
+      Unit{}
+    case Con{SS.EnvItem{+r, +live, +t}, +rest}:
+      match st:
+        case Cr.Cir.State{+regs, +cells, +free, +next, +first, +image, +pages, +limit, +input, +out, +outn}:
+          (hin, hp) = h
+          (+hh, hr) = hp
+          +S : Cr.Cir.State = Cr.Cir.State{regs, cells, free, next, first, image, pages, limit, input, out, outn}
+          +g = U32.to_nat(next)
+          +c = Lg.St.reg(S, r)
+          +c1 = Lg.St.reg(Lg.St.set(S, k, w), r)
+          +A = SS.EnvRegValid(ar, nr, r)
+          +B = Hp.V.in(x, S, L, c)
+          +C = SS.V.held.at(x, meta, S, c, 0n, t)
+          +D = Hp.V.all.in(Hp.V.cells(g, cells, c), x, S, L)
+          +E = Bool.not(live) || El.Eval.vals(Hp.Cx.ds(x), t, False{})
+          +F = SS.EnvOk(x, meta, ar, nr, S, L, rest)
+          +hA = K.bool.and_l(A, B, K.bool.and_l(A && B, C, K.bool.and_l(A && B && C, D, K.bool.and_l(A && B && C && D, E, K.bool.and_l(A && B && C && D && E, F, he)))))
+          +hF = K.bool.and_r(A && B && C && D && E, F, he)
+          +hne = tg3p.erv_ne(ar, nr, k, r, ha, hk, hA)
+          +ec : {c1 == c : U32} = SE.se.tr.st_set_reg_miss(S, k, r, w, hne)
+          +in1 = tg3p.rtin_set(S, rs, c, k, w, hin)
+          in2 : SE.se.RtIn(rs, Lg.St.set(S, k, w), c1) = (%Equal.sym(U32, c1, c, ec) : SE.se.RtIn(rs, Lg.St.set(S, k, w), _); in1)
+          +hh2 : {SS.V.held.at(x, meta, Lg.St.set(S, k, w), c1, 0n, t) == True{} : Bool} =
+            (%Equal.sym(U32, c1, c, ec) : {SS.V.held.at(x, meta, Lg.St.set(S, k, w), _, 0n, t) == True{} : Bool}; hh)
+          (in2, (hh2, tg3p.er_set(rest, x, meta, ar, nr, S, L, rs, k, w, ha, hk, hF, hr)))
+
+# the roots of a node across the set (owned regs < nr <= k, params < ar)
+def tg3p.roots_set(+st: Cr.Cir.State, +k: Nat, +w: U32, +ar: Nat, +nr: Nat, +os: List<&2, SS.OwnItem>,
+  +p_args: List<&2, El.Arg>, +rs: List<&2, Hp.Rt>,
+  +ha: {Nat.is_le(Cg.Cg.r.first(ar), nr) == True{} : Bool},
+  +hk: {Nat.is_le(nr, k) == True{} : Bool},
+  +hos: {SS.OwnedOk(ar, nr, os) == True{} : Bool},
+  +hpl: {Nat.is_eq(List.length(&2, El.Arg, p_args), ar) == True{} : Bool}) ->
+  {SX.sx.Roots(Lg.St.set(st, k, w), os, p_args, rs) == SX.sx.Roots(st, os, p_args, rs) : List<&2, Hp.Rt>}:
+  +S1 = Lg.St.set(st, k, w)
+  +hin : {SS.RegsInRange(SS.OwnItems.regs(os), Cg.Cg.r.first(ar), nr) == True{} : Bool} =
+    K.bool.and_r(SS.RegsNodup(SS.OwnItems.regs(os)), SS.RegsInRange(SS.OwnItems.regs(os), Cg.Cg.r.first(ar), nr), hos)
+  +e_rts = tg3p.rts_set(os, st, k, w, Cg.Cg.r.first(ar), nr, hk, hin)
+  +len = List.length(&2, El.Arg, p_args)
+  +el = K.nat.is_eq_ok(len, ar, hpl)
+  +hfk : {Nat.is_le(Cg.Cg.r.first(ar), k) == True{} : Bool} = SE.se.nat_le_trans(Cg.Cg.r.first(ar), nr, k, ha, hk)
+  +hlen : {Nat.is_le(len, k) == True{} : Bool} =
+    (%Equal.sym(Nat, len, ar, el) : {Nat.is_le(_, k) == True{} : Bool};
+      SE.se.nat_le_trans(ar, Cg.Cg.r.first(ar), k, SE.se.nat_le_add_l(7n, ar), hfk))
+  +e_prts = SE.se.prts.set_miss(p_args, 0n, k, w, st, hlen)
+  Equal.trans(List<&2, Hp.Rt>, SX.sx.Roots(S1, os, p_args, rs),
+    List.append(&2, Hp.Rt, SS.OwnItems.rts(st, os), List.append(&2, Hp.Rt, SS.ParamRts(S1, p_args), rs)),
+    SX.sx.Roots(st, os, p_args, rs),
+    Equal.cong(List<&2, Hp.Rt>, List<&2, Hp.Rt>, z => List.append(&2, Hp.Rt, z, List.append(&2, Hp.Rt, SS.ParamRts(S1, p_args), rs)),
+      SS.OwnItems.rts(S1, os), SS.OwnItems.rts(st, os), e_rts),
+    Equal.cong(List<&2, Hp.Rt>, List<&2, Hp.Rt>, z => List.append(&2, Hp.Rt, SS.OwnItems.rts(st, os), List.append(&2, Hp.Rt, z, rs)),
+      SS.ParamRts.go(S1, p_args, 0n), SS.ParamRts.go(st, p_args, 0n), e_prts))
+
+def tg3p.er_pre.go(+x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +ctx: Cg.Cg.Ctx, +nr: Nat, +mr: Nat,
+  +next_p: Nat, +loop_in: Bool, +st: Cr.Cir.State, +L: List<&2, U32>, +es: List<&2, SS.EnvItem>, +ss: List<&2, STM.STM.Sc>,
+  +os: List<&2, SS.OwnItem>, +p_args: List<&2, El.Arg>, +rs_caller: List<&2, Hp.Rt>, +sp: U32, +fs: List<&2, A.AF>,
+  +bd: SS.Bound, +t: Bk.Term, +k: Nat, +w: U32,
+  +hk: {Nat.is_le(nr, k) == True{} : Bool},
+  np: STM.STM.NP<x, meta, nregs, ctx, nr, mr, next_p, loop_in, st, L, es, ss, os, p_args, rs_caller, sp, fs, bd, t>,
+  h: SX.sx.ER(es, st, SX.sx.Roots(st, os, p_args, rs_caller), x, meta)) ->
+  SX.sx.ER(es, Lg.St.set(st, k, w), SX.sx.Roots(Lg.St.set(st, k, w), os, p_args, rs_caller), x, meta):
+  match np:
+    case STM.STM.NP{pp, _, _, _, _, _}:
+      match pp:
+        case STM.STM.PP{ep, _, _, _, _, _, _}:
+          match ep:
+            case STM.STM.EP{+har, _, _, _, _, +hpo, +hos, +henv, _}:
+              +ar = Cg.Cg.ctx.arity(ctx)
+              +R0 = SX.sx.Roots(st, os, p_args, rs_caller)
+              +hpl = K.bool.and_l(Nat.is_eq(List.length(&2, El.Arg, p_args), ar), SS.ArgsMatchMask(Hp.Cx.ds(x), p_args, SE.se.ctx.qmask(ctx), 0n), hpo)
+              +er = tg3p.roots_set(st, k, w, ar, nr, os, p_args, rs_caller, har, hk, hos, hpl)
+              h1 = tg3p.er_set(es, x, meta, ar, nr, st, L, R0, k, w, har, hk, henv, h)
+              (%Equal.sym(List<&2, Hp.Rt>, SX.sx.Roots(Lg.St.set(st, k, w), os, p_args, rs_caller), R0, er) :
+                SE.se.EnvRooted(es, Lg.St.set(st, k, w), _, x, meta); h1)
+
+# EnvRooted of a node across a set of a fresh register k >= nr (same es, os, params)
+def tg3p.er_pre(+x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +ctx: Cg.Cg.Ctx, +nr: Nat, +mr: Nat,
+  +next_p: Nat, +loop_in: Bool, +st: Cr.Cir.State, +L: List<&2, U32>, +es: List<&2, SS.EnvItem>, +ss: List<&2, STM.STM.Sc>,
+  +os: List<&2, SS.OwnItem>, +p_args: List<&2, El.Arg>, +rs_caller: List<&2, Hp.Rt>, +sp: U32, +fs: List<&2, A.AF>,
+  +bd: SS.Bound, +t: Bk.Term, +k: Nat, +w: U32,
+  +hk: {Nat.is_le(nr, k) == True{} : Bool},
+  +hpre: {STM.stm.Pre(x, meta, nregs, ctx, nr, mr, next_p, loop_in, st, L, es, ss, os, p_args, rs_caller, sp, fs, bd, t) == True{} : Bool},
+  h: SX.sx.ER(es, st, SX.sx.Roots(st, os, p_args, rs_caller), x, meta)) ->
+  SX.sx.ER(es, Lg.St.set(st, k, w), SX.sx.Roots(Lg.St.set(st, k, w), os, p_args, rs_caller), x, meta):
+  tg3p.er_pre.go(x, meta, nregs, ctx, nr, mr, next_p, loop_in, st, L, es, ss, os, p_args, rs_caller, sp, fs, bd, t, k, w, hk,
+    STM.stm.np(x, meta, nregs, ctx, nr, mr, next_p, loop_in, st, L, es, ss, os, p_args, rs_caller, sp, fs, bd, t, hpre), h)

@@ -40,6 +40,7 @@ import ./sem_image.bend as Img
 import ./sem_loop.bend as SL
 import ./sem_mem_room.bend as MR
 import ./spec.bend as CgS
+import ./sem_imgcg.bend as SIC
 import ../Machine/moves/round_any.bend as RA
 
 # =============================================================================
@@ -2177,7 +2178,7 @@ def rdp.st.mp(+p: List<&2, Word(8n)>, +ds: List<&2, Bk.Def>, +k: U32, +first: U3
 def rdp.st.mc(+p: List<&2, Word(8n)>, +ds: List<&2, Bk.Def>,
   +rd: {Bk.Book.read(p) == Some{ds} : Maybe<List<&2, Bk.Def>>},
   +small: {Mc.Img.small(p, 0) == True{} : Bool}) -> rdp.MetaCg(Img.SI.meta(ds), SL.sl.cg(ds)):
-  ?TODO
+  SIC.SIC.mc(ds)
 
 def rdp.st.imf(+p: List<&2, Word(8n)>, +ds: List<&2, Bk.Def>, +i: List<&2, Word(8n)>,
   +m: U32, +k: U32, +len: U32, +pg: U32, +lim: U32, +first: U32,
@@ -2616,7 +2617,7 @@ def rdp.run.at_any(+extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +meta: Mc.Img.Trie,
         (%Equal.sym(List<&2, Hp.Rt>, prts, Mv.Disp.rts(s, ys, 0n), erts) : {SS.CgH(x, meta, nregs, callee, L, _, sp0, fs, []) == True{} : Bool}; hto)
       # the call term's bound
       +ect = rdp.ect(q, g, a, k, eh)
-      exec = F(callee, L, k, cid, ar, qmk, args, [], sp0, fs, bd, hpre, hcgh, Unit{}, Unit{})
+      exec = F(callee, L, k, cid, ar, qmk, args, [], sp0, fs, bd, hpre, hcgh, Unit{}, {==})
       rdp.call_any(funcs, s,
         sd2 => RA.ra.post.of(U32.to_nat(Lg.St.reg(sd2, Mc.R.wok())), x, s0, s, L, fs, q, g, a, k, sd2),
         nregs, body,

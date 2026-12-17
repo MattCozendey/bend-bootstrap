@@ -668,8 +668,17 @@ def pp2.umax(+funcs: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +st: Cr.Cir.State, +s0: A
       pp2.rev_max(Mc.M.g(Mc.R.t1()), Mc.M.g(Mc.R.t2()), x, u2, Lr, w1, w2,
         MvC.cl.ev_get(Mc.R.t1(), x, u2, Lr, [], w1, {==}, hrt1), MvC.cl.ev_get(Mc.R.t2(), x, u2, Lr, [], w2, {==}, hrt2)), hst))
 
+def pp2.sb_hc(+o: Cr.Cir.Op, +u2: Cr.Cir.State, +w1: U32, +w2: U32, +cb: Bool,
+  +hrt1: {Lg.Reg(u2, Mc.R.t1()) == Some{w1} : Maybe<&2, U32>},
+  +hrt2: {Lg.Reg(u2, Mc.R.t2()) == Some{w2} : Maybe<&2, U32>},
+  +he: {Cr.Cir.op.eval(o, w1, w2) == Bool.to_u32(cb) : U32}) ->
+  {Cr.Cir.eval(Cr.Cir.Expr.op{o, Mc.M.g(Mc.R.t1()), Mc.M.g(Mc.R.t2())}, u2) == Some{Bool.to_u32(cb)} : Maybe<&2, U32>}:
+  Equal.trans(Maybe<&2, U32>, Cr.Cir.eval(Cr.Cir.Expr.op{o, Mc.M.g(Mc.R.t1()), Mc.M.g(Mc.R.t2())}, u2), Some{Cr.Cir.op.eval(o, w1, w2)}, Some{Bool.to_u32(cb)},
+    MvC.cl.eval_op(o, Mc.M.g(Mc.R.t1()), Mc.M.g(Mc.R.t2()), u2, w1, w2, hrt1, hrt2),
+    Equal.cong(U32, Maybe<&2, U32>, z => Some{z}, Cr.Cir.op.eval(o, w1, w2), Bool.to_u32(cb), he))
+
 # bool arm: n = True or False by op o
-def pp2.sb(+funcs: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +st: Cr.Cir.State, +s0: A.AS, +q: Bk.Quan, +g: Bk.Term, +a: Bk.Term, +fs: List<&2, A.AF>, +Lr: List<&2, U32>, +cx: U32, +cy: U32, +cases: List<&2, Cr.Cir.Stmt>, +base: U32, +u2: Cr.Cir.State, +w1: U32, +w2: U32, +o: Cr.Cir.Op, +C: U32, +d: Nat, cb: Bool, +iv: {R.MInv(x, st, s0) == True{} : Bool}, +hlr: {Nat.is_le(List.length(&2, U32, Lr), List.length(&2, U32, Hp.V.Live(st))) == True{} : Bool}, +et: {A.AS.term(s0) == A.AF.plugs(fs, Bk.Term.App{q, g, a}) : Bk.Term}, +ok: {A.AS.ok0(Hp.Cx.ds(x), s0) == True{} : Bool}, +hfs: {A.AFs.ok(Hp.Cx.ds(x), fs) == True{} : Bool},
+def pp2.sb(+funcs: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +st: Cr.Cir.State, +s0: A.AS, +q: Bk.Quan, +g: Bk.Term, +a: Bk.Term, +fs: List<&2, A.AF>, +Lr: List<&2, U32>, +cx: U32, +cy: U32, +cases: List<&2, Cr.Cir.Stmt>, +base: U32, +u2: Cr.Cir.State, +w1: U32, +w2: U32, +o: Cr.Cir.Op, +C: U32, +d: Nat, +cb: Bool, +iv: {R.MInv(x, st, s0) == True{} : Bool}, +hlr: {Nat.is_le(List.length(&2, U32, Lr), List.length(&2, U32, Hp.V.Live(st))) == True{} : Bool}, +et: {A.AS.term(s0) == A.AF.plugs(fs, Bk.Term.App{q, g, a}) : Bk.Term}, +ok: {A.AS.ok0(Hp.Cx.ds(x), s0) == True{} : Bool}, +hfs: {A.AFs.ok(Hp.Cx.ds(x), fs) == True{} : Bool},
   f2: PP.pp.Fail(x, st, q, g, a, fs, Lr, cx, cy)(u2),
   +hrp2: {Lg.Reg(u2, Mc.R.p()) == Some{C} : Maybe<&2, U32>},
   +hrt1: {Lg.Reg(u2, Mc.R.t1()) == Some{w1} : Maybe<&2, U32>},
@@ -680,12 +689,9 @@ def pp2.sb(+funcs: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +st: Cr.Cir.State, +s0: A.A
   hst: Pr.Steps(Hp.Cx.ds(x), Bk.Term.App{q, g, a}, Pr.T.bool(cb))) ->
   Lg.Tot.with(funcs, Mc.M.do([Mc.M.switch(Mc.M.sub(Mc.M.g(Mc.R.p()), Mc.M.c(base)), cases, Mc.M.nop())]), u2, Me.Budget(x, st, s0), PP.pp.FM(x, st, s0, q, g, a, fs, Lr, cx, cy), Lg.No):
   +E : Cr.Cir.Expr = Cr.Cir.Expr.op{o, Mc.M.g(Mc.R.t1()), Mc.M.g(Mc.R.t2())}
-  +hc = Equal.trans(Maybe<&2, U32>, Cr.Cir.eval(E, u2), Some{Cr.Cir.op.eval(o, w1, w2)}, Some{Bool.to_u32(cb)},
-    MvC.cl.eval_op(o, Mc.M.g(Mc.R.t1()), Mc.M.g(Mc.R.t2()), u2, w1, w2, hrt1, hrt2),
-    Equal.cong(U32, Maybe<&2, U32>, z => Some{z}, Cr.Cir.op.eval(o, w1, w2), Bool.to_u32(cb), he))
   pp2.sw_arm(funcs, x, st, s0, q, g, a, fs, Lr, cx, cy, cases, base, u2, C, d, pp2.setb(E), hrp2, htgt, hg,
     PP.pp.case_bool(funcs, x, st, s0, q, g, a, fs, Lr, cx, cy, u2, Mc.M.pick(E, Mc.M.c(Mc.I.true()), Mc.M.c(Mc.I.false())), cb, iv, et, ok, hfs, f2,
-      PP.pp.ev_pick(E, Mc.M.c(Mc.I.true()), Mc.M.c(Mc.I.false()), u2, cb, Mc.I.true(), Mc.I.false(), hc, {==}, {==}), hst))
+      PP.pp.ev_pick(E, Mc.M.c(Mc.I.true()), Mc.M.c(Mc.I.false()), u2, cb, Mc.I.true(), Mc.I.false(), pp2.sb_hc(o, u2, w1, w2, cb, hrt1, hrt2, he), {==}, {==}), hst))
 
 def pp2.cmp_e() -> Cr.Cir.Expr:
   Mc.M.pick(Mc.M.lt(Mc.M.g(Mc.R.t1()), Mc.M.g(Mc.R.t2())), Mc.M.c(Mc.I.lt()),

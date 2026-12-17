@@ -2216,9 +2216,38 @@ def ops3.dec1(+x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +nre
     +s1 => q1 => ops3.dec1.k(x, meta, extra, nregs, st0, st, s1, L, rs, sp, fs, bd, n, hsa0, hmem0, hreg, hroom, q1, Q(s1),
       +L2 => +hcg => hacc2 => +hreg2 => hroom2 => k(s1, L2, hcg, hacc2, hreg2, hroom2)))
 
-# code 2 (loop_in): Cg.bail rebuilds CallTerm(sk, MaskArgs(p_args, qm, 0)); NonTailPost asks for
-# CallTerm(sk, p_args). They differ when a param is Q2 (MaskArgs gives it Q1): the same gap as
-# sem_tree_main's stm.bail_post.of code 2.
+# code 2 (loop_in): Cg.bail rebuilds CallTerm(sk, p_args) (loopq's Q2 loop register)
+def ops3.bail_post.code2.k(+x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +sk: List<&2, Word(8n)>, +ar: Nat, +qm: U32,
+  +nr: Nat, +dst: Nat, +loop_in: Bool, +st: Cr.Cir.State, +s: Cr.Cir.State, +L1: List<&2, U32>,
+  +os: List<&2, SS.OwnItem>, +p_args: List<&2, El.Arg>, +rs_caller: List<&2, Hp.Rt>, +sp: U32, +fs: List<&2, A.AF>,
+  +target: Bk.Term, +bd: SS.Bound, +st2: Cr.Cir.State,
+  +hreg: {Lg.St.regs(s) == Lg.St.regs(st) : List<&2, U32>},
+  +hm1: {SS.MemOk(x, st, s, L1, bd) == True{} : Bool},
+  +L2: List<&2, U32>, +u: Bk.Term,
+  hab: {U32.is_zero(Lg.St.reg(st2, Cg.Cg.r.cont(ar))) &&
+      SS.CgH(x, meta, nregs, st2, L2, Con{Hp.Rt{Lg.St.reg(st2, Cg.Cg.r.res(ar)), 0n, u}, rs_caller}, sp, fs, []) &&
+      SS.MemOk(x, s, st2, L2, bd) == True{} : Bool} & {loop_in && C.Term.is_eq(u, SS.CallTerm(sk, p_args)) == True{} : Bool}) ->
+  SS.NonTailPost.of(2n, x, meta, nregs, sk, ar, nr, dst, True{}, loop_in, st, os, p_args, rs_caller, sp, fs, target, bd, st2):
+  (+ha, +hb) = hab
+  +cz = U32.is_zero(Lg.St.reg(st2, Cg.Cg.r.cont(ar)))
+  +ct = SS.CallTerm(sk, p_args)
+  +cgu = SS.CgH(x, meta, nregs, st2, L2, Con{Hp.Rt{Lg.St.reg(st2, Cg.Cg.r.res(ar)), 0n, u}, rs_caller}, sp, fs, [])
+  +cgt = SS.CgH(x, meta, nregs, st2, L2, Con{Hp.Rt{Lg.St.reg(st2, Cg.Cg.r.res(ar)), 0n, ct}, rs_caller}, sp, fs, [])
+  +mm = SS.MemOk(x, s, st2, L2, bd)
+  +p1 = K.bool.and_l(cz && cgu, mm, ha)
+  +hmm = K.bool.and_r(cz && cgu, mm, ha)
+  +hcz = K.bool.and_l(cz, cgu, p1)
+  +hcg = K.bool.and_r(cz, cgu, p1)
+  +hli = K.bool.and_l(loop_in, C.Term.is_eq(u, ct), hb)
+  +heq = C.term.is_eq_ok(u, ct, K.bool.and_r(loop_in, C.Term.is_eq(u, ct), hb))
+  +hcg2 : {cgt == True{} : Bool} =
+    (%heq : {SS.CgH(x, meta, nregs, st2, L2, Con{Hp.Rt{Lg.St.reg(st2, Cg.Cg.r.res(ar)), 0n, _}, rs_caller}, sp, fs, []) == True{} : Bool}; hcg)
+  +hm2 = SE.se.op.mem_ok_trans(x, st, s, st2, L1, L2, bd, hm1, hmm)
+  res : SS.NonTailPost.of(2n, x, meta, nregs, sk, ar, nr, dst, True{}, loop_in, st, os, p_args, rs_caller, sp, fs, target, bd, st2) =
+    (L2, K.bool.and_i(True{} && loop_in && cz && cgt, SS.MemOk(x, st, st2, L2, bd),
+      K.bool.and_i(True{} && loop_in && cz, cgt, K.bool.and_i(True{} && loop_in, cz, K.bool.and_i(True{}, loop_in, {==}, hli), hcz), hcg2), hm2))
+  res
+
 def ops3.bail_post.code2(+x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +sk: List<&2, Word(8n)>, +ar: Nat, +qm: U32,
   +nr: Nat, +dst: Nat, +loop_in: Bool, +st: Cr.Cir.State, +s: Cr.Cir.State, +L1: List<&2, U32>,
   +os: List<&2, SS.OwnItem>, +p_args: List<&2, El.Arg>, +rs_caller: List<&2, Hp.Rt>, +sp: U32, +fs: List<&2, A.AF>,
@@ -2609,7 +2638,14 @@ def ops3.pbail2(+x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +n
 
 def SE.se.op.emit_prim1(x, meta, extra, nregs, ctx, nr, dst, r0, hk, pid, v0, target, loop_in, s_prim, st, L, os, p_args, rs_caller, sp, fs, bd,
   h0, hep, hp, hv0, hh, hst, tb, hmem, hctx, hpar, hregs, hmk, hdo, hroom, hroom1, mp, rm, hic):
-  ?TODO
+  ops3.sig_elim(List<&2, U32>, L2 => &u:Bk.Term -> {U32.is_zero(Lg.St.reg(st2, Cg.Cg.r.cont(ar))) &&
+      SS.CgH(x, meta, nregs, st2, L2, Con{Hp.Rt{Lg.St.reg(st2, Cg.Cg.r.res(ar)), 0n, u}, rs_caller}, sp, fs, []) &&
+      SS.MemOk(x, s, st2, L2, bd) == True{} : Bool} & {loop_in && C.Term.is_eq(u, SS.CallTerm(sk, p_args)) == True{} : Bool}, SS.NonTailPost.of(2n, x, meta, nregs, sk, ar, nr, dst, True{}, loop_in, st, os, p_args, rs_caller, sp, fs, target, bd, st2), h,
+    +L2 => hu => ops3.sig_elim(Bk.Term, u => {U32.is_zero(Lg.St.reg(st2, Cg.Cg.r.cont(ar))) &&
+      SS.CgH(x, meta, nregs, st2, L2, Con{Hp.Rt{Lg.St.reg(st2, Cg.Cg.r.res(ar)), 0n, u}, rs_caller}, sp, fs, []) &&
+      SS.MemOk(x, s, st2, L2, bd) == True{} : Bool} & {loop_in && C.Term.is_eq(u, SS.CallTerm(sk, p_args)) == True{} : Bool}, SS.NonTailPost.of(2n, x, meta, nregs, sk, ar, nr, dst, True{}, loop_in, st, os, p_args, rs_caller, sp, fs, target, bd, st2), hu,
+      +u => hab => ops3.bail_post.code2.k(x, meta, nregs, sk, ar, qm, nr, dst, loop_in, st, s, L1, os, p_args, rs_caller,
+        sp, fs, target, bd, st2, hreg, hm1, L2, u, hab)))
 
 def SE.se.op.emit_prim2(x, meta, extra, nregs, ctx, nr, dst, r0, r1, hk, pid, v0, v1, target, loop_in, s_prim, st, L, os, p_args, rs_caller, sp, fs, bd,
   h0, hep, hp, hv, hh, hst, tb, hmem, hctx, hpar, hregs, hmk, hdo, hroom, hroom1, mp, rm, hic):

@@ -36,6 +36,7 @@ import ./sem_vm.bend as VM
 import ./sem_expr_main3.bend as SX3
 import ./sem_tree_main.bend as STM
 import ./sem_mem_room.bend as MR
+import ./sem_tree_g5s.bend as SG
 
 # =============================================================================
 # 1. Small lemmas
@@ -98,7 +99,8 @@ def tg5.top.pre(
   +hroom: {SX.sx.Room(Nil{}, Cg.Cg.ctx.arity(ctx), rs_caller, Cg.Cg.nat_max(mr, Cg.Cg.r.first(Cg.Cg.ctx.arity(ctx))),
      Cg.Cg.r.first(Cg.Cg.ctx.arity(ctx))) == True{} : Bool},
   +hcap: ST.st.CapOk(L, bd),
-  +hvm: {SX.sx.VmF(x, meta, st) == True{} : Bool}
+  +hvm: {SX.sx.VmF(x, meta, st) == True{} : Bool},
+  +hsig: {Cg.Cg.sig.go(sbody, 0n, 0n, 0) == Cg.Cg.SigRes.ok{Cg.Cg.ctx.arity(ctx), SE.se.ctx.qmask(ctx)} : Cg.Cg.SigRes}
 ) -> {STM.stm.Pre(x, meta, Cg.Cg.nat_max(mr, Cg.Cg.r.first(Cg.Cg.ctx.arity(ctx))), ctx, Cg.Cg.r.first(Cg.Cg.ctx.arity(ctx)), mr, 0n,
        U32.is_ne(Lg.St.reg(st, Cg.Cg.r.loop(Cg.Cg.ctx.arity(ctx))), 0), st, L, Nil{}, Nil{}, Nil{}, p_args, rs_caller, sp, fs, bd,
        sbody) == True{} : Bool}:
@@ -138,13 +140,16 @@ def tg5.top.pre(
       +f3 = Nat.is_le(0n, ar)
       +f4 = SS.LiveVarsOk(Nil{}, sbody, 0n)
       +f5 = STM.stm.NamesOk(Hp.Cx.ks(x), sbody)
-      K.bool.and_i(f1 && f2 && f3 && f4, f5,
-        K.bool.and_i(f1 && f2 && f3, f4,
-          K.bool.and_i(f1 && f2, f3,
-            K.bool.and_i(f1, f2, hsx, {==}),
-            ST.st.nat_le_0(ar)),
-          {==}),
-        hnm)
+      +f6 = SG.tg5.Sg(sbody, 0n, p_args)
+      K.bool.and_i(f1 && f2 && f3 && f4 && f5, f6,
+        K.bool.and_i(f1 && f2 && f3 && f4, f5,
+          K.bool.and_i(f1 && f2 && f3, f4,
+            K.bool.and_i(f1 && f2, f3,
+              K.bool.and_i(f1, f2, hsx, {==}),
+              ST.st.nat_le_0(ar)),
+            {==}),
+          hnm),
+        SG.tg5.sg_root(Hp.Cx.ds(x), sbody, ar, SE.se.ctx.qmask(ctx), p_args, hsig, hpar))
 
 # =============================================================================
 # 3. The root
@@ -169,10 +174,11 @@ def tg5.entry_room(
 def tg5.dup_froom(+x: Hp.Cx, +rs_caller: List<&2, Hp.Rt>, +fs: List<&2, A.AF>, bd: SS.Bound, h: SS.FRoom(x, rs_caller, fs, bd)) ->
   SS.FRoom(x, rs_caller, fs, bd) & SS.FRoom(x, rs_caller, fs, bd):
   match bd h:
-    case SS.Bound.any{} _:
-      (Unit{}, Unit{})
+    case SS.Bound.any{} h1:
+      +e : {List.is_empty(&2, Hp.Rt, rs_caller) == True{} : Bool} = h1
+      (e, e)
     case SS.Bound.fin{_, +s, +cap} h1:
-      +e : {Nat.is_le(Nat.add(Nat.mul(2n, Nat.add(6144n, SS.CgNeed(Hp.Cx.ds(x)))),
+      +e : {List.is_empty(&2, Hp.Rt, rs_caller) && Nat.is_le(Nat.add(Nat.mul(2n, Nat.add(6144n, SS.CgNeed(Hp.Cx.ds(x)))),
         Nat.mul(3n, Nat.add(Nat.add(SS.RtsSize(rs_caller), SS.FrsSize(fs)), s))), Nat.mul(2n, cap)) == True{} : Bool} = h1
       (e, e)
 
@@ -223,6 +229,7 @@ def tg5.top(
   +htree: {Cg.Cg.tres.out(Cg.Cg.tree(128n, ctx, Nil{}, Nil{}, Nil{}, 0n, Cg.Cg.r.first(Cg.Cg.ctx.arity(ctx)), Cg.Cg.TTask.tree{sbody})) ==
     Some{Cg.Cg.Out{body, mr, dp, cf, ue, ul, hnt}} : Maybe<&2, Cg.Cg.Out>},
   +hul: {Bool.not(ul) || SS.LoopRefOk(True{}, ctx) == True{} : Bool},
+  +hsig: {Cg.Cg.sig.go(sbody, 0n, 0n, 0) == Cg.Cg.SigRes.ok{Cg.Cg.ctx.arity(ctx), SE.se.ctx.qmask(ctx)} : Cg.Cg.SigRes},
   go: STM.stm.TaskOk(x, meta, extra, Cg.Cg.nat_max(mr, Cg.Cg.r.first(Cg.Cg.ctx.arity(ctx))), ctx, sbody,
     Nil{}, Nil{}, Nil{}, 0n, Cg.Cg.r.first(Cg.Cg.ctx.arity(ctx)), Cg.Cg.TTask.tree{sbody},
     Cg.Cg.tree(128n, ctx, Nil{}, Nil{}, Nil{}, 0n, Cg.Cg.r.first(Cg.Cg.ctx.arity(ctx)), Cg.Cg.TTask.tree{sbody}))
@@ -254,6 +261,6 @@ def tg5.top(
                   her1 => her2 =>
                     sok(st, L, Nil{}, Nil{}, Nil{}, p_args, rs_caller, sp, fs, bd, lp, {==}, {==}, {==},
                       tg5.top.pre(x, meta, extra, ctx, sbody, fx2, mr, ul, st, L, p_args, rs_caller, sp, fs, bd,
-                        hpar, hh, hst, hloop, hl01, hul, hroom, tg5.cap_of_eroom(L, sbody, bd, her1), hvm),
-                      {==}, Inl{{==}}, tb2, hfr2, her2))))
+                        hpar, hh, hst, hloop, hl01, hul, hroom, tg5.cap_of_eroom(L, sbody, bd, her1), hvm, hsig),
+                      {==}, Inl{Inl{{==}}}, Unit{}, tb2, hfr2, her2))))
 

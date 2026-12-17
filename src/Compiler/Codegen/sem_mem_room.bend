@@ -330,7 +330,7 @@ def mr.entry(+x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +st: Cr.Cir.State, +L: 
       +c2 = N.le_rw_r(Nat.double(Nat.add(l, Nd)), Nat.add(Nat.add(d6, M3), dN), Nat.add(Nat.add(d6, dN), M3), e3, c1)
       +c3 = N.le_trans(Nat.double(Nat.add(l, Nd)), Nat.add(Nat.add(d6, dN), M3), Nat.add(Y2, M3b), c2, h4)
       +c4 = N.le_trans(Nat.double(Nat.add(l, Nd)), Nat.add(Y2, M3b), Nat.mul(2n, cap), c3,
-        N.toLe(Nat.add(Y2, M3b), Nat.mul(2n, cap), hfr))
+        N.toLe(Nat.add(Y2, M3b), Nat.mul(2n, cap), SS.FRoom.fin(x, rs_caller, fs, n, s, cap, hfr)))
       +c5 = N.le_rw_r(Nat.double(Nat.add(l, Nd)), Nat.mul(2n, cap), Nat.double(cap), mr.mul2(cap), c4)
       MeI.me.fromT(Nat.is_le(Nat.add(l, Nd), cap), mr.half(Nat.add(l, Nd), cap, c5))
 

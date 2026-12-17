@@ -573,6 +573,247 @@ def tg3n.strip_sub(n: Nat, +h: Bk.Term, +a: Bk.Term,
           tg3n.ns(tg3n.Sub<a, Bk.Term.Rwt{z0, z1, z2}>, a, hs)
 
 # =============================================================================
+# 4. peel_nat
+# =============================================================================
+
+def tg3n.Push(acc: List<&2, Bk.Term>, a2: List<&2, Bk.Term>) -> List<&2, Bk.Term>:
+  match a2:
+    case Nil{}:
+      acc
+    case Con{a, rest}:
+      tg3n.Push(Con{a, acc}, rest)
+
+# what peel_nat(lim, t, depth, acc) == Some{NatMatch{A, R, c}} says: the arms a2 found at t,
+# their walks, and their subterm facts
+type tg3n.PO<+t: Bk.Term, +depth: Nat, +acc: List<&2, Bk.Term>, +A: List<&2, Bk.Term>, +R: Bk.Term, +c: U32> is Data:
+  tg3n.PO{a2: List<&2, Bk.Term>,
+    ha: {A == List.reverse(&2, Bk.Term, tg3n.Push(acc, a2)) : List<&2, Bk.Term>},
+    hc: {c == U32.from_nat(Nat.add(List.length(&2, Bk.Term, a2), depth)) : U32},
+    hs: tg3n.AllSub(a2, t),
+    hr: tg3n.Sub<R, t>,
+    hw: @+e:List<&2, Bk.Term> -> @+q:Bk.Quan -> @+n:Nat -> @+ys:List<&2, El.Arg> -> @+hl:{El.Quan.live(q) == True{} : Bool} ->
+      {El.Eval.walk(t, e, Con{El.Arg{q, Hp.V.nat(n)}, tg3n.U(q, depth, ys)}) == tg3n.NW(a2, n, R, e, q, depth, ys) : Maybe<Maybe<Bk.Term>>}}
+
+def tg3n.nm_some(m: Maybe<&2, Cg.Cg.NatMatch>) -> Bool:
+  match m:
+    case None{}:
+      False{}
+    case Some{_}:
+      True{}
+
+def tg3n.nm_a(m: Maybe<&2, Cg.Cg.NatMatch>) -> List<&2, Bk.Term>:
+  match m:
+    case None{}:
+      Nil{}
+    case Some{Cg.Cg.NatMatch{a, _, _}}:
+      a
+
+def tg3n.nm_r(m: Maybe<&2, Cg.Cg.NatMatch>) -> Bk.Term:
+  match m:
+    case None{}:
+      Bk.Term.Efq{}
+    case Some{Cg.Cg.NatMatch{_, r, _}}:
+      r
+
+def tg3n.nm_c(m: Maybe<&2, Cg.Cg.NatMatch>) -> U32:
+  match m:
+    case None{}:
+      0
+    case Some{Cg.Cg.NatMatch{_, _, c}}:
+      c
+
+def tg3n.nsm(-G: Type, +nm: Cg.Cg.NatMatch, +e: {None{} == Some{nm} : Maybe<&2, Cg.Cg.NatMatch>}) -> G:
+  K.bool.ff(G, Equal.cong(Maybe<&2, Cg.Cg.NatMatch>, Bool, z => tg3n.nm_some(z), None{}, Some{nm}, e))
+
+def tg3n.po_mk0(+t: Bk.Term, +depth: Nat, +acc: List<&2, Bk.Term>, +A: List<&2, Bk.Term>, +R: Bk.Term, +c: U32,
+  +hp: {Some{Cg.Cg.NatMatch{List.reverse(&2, Bk.Term, acc), t, U32.from_nat(depth)}} == Some{Cg.Cg.NatMatch{A, R, c}} : Maybe<&2, Cg.Cg.NatMatch>}) -> tg3n.PO<t, depth, acc, A, R, c>:
+  +ea = Equal.sym(List<&2, Bk.Term>, List.reverse(&2, Bk.Term, acc), A,
+    Equal.cong(Maybe<&2, Cg.Cg.NatMatch>, List<&2, Bk.Term>, z => tg3n.nm_a(z), Some{Cg.Cg.NatMatch{List.reverse(&2, Bk.Term, acc), t, U32.from_nat(depth)}}, Some{Cg.Cg.NatMatch{A, R, c}}, hp))
+  +er : {t == R : Bk.Term} =
+    Equal.cong(Maybe<&2, Cg.Cg.NatMatch>, Bk.Term, z => tg3n.nm_r(z), Some{Cg.Cg.NatMatch{List.reverse(&2, Bk.Term, acc), t, U32.from_nat(depth)}}, Some{Cg.Cg.NatMatch{A, R, c}}, hp)
+  +ec = Equal.sym(U32, U32.from_nat(depth), c,
+    Equal.cong(Maybe<&2, Cg.Cg.NatMatch>, U32, z => tg3n.nm_c(z), Some{Cg.Cg.NatMatch{List.reverse(&2, Bk.Term, acc), t, U32.from_nat(depth)}}, Some{Cg.Cg.NatMatch{A, R, c}}, hp))
+  tg3n.PO{Nil{}, ea, ec, Unit{}, (%er : tg3n.Sub<_, t>; tg3n.sub_refl(t)),
+    +e => +q => +n => +ys => +hl =>
+      Equal.cong(Bk.Term, Maybe<Maybe<Bk.Term>>, z => El.Eval.walk(z, e, Con{El.Arg{q, Hp.V.nat(n)}, tg3n.U(q, depth, ys)}), t, R, er)}
+
+def tg3n.po_done(depth: Nat, +t: Bk.Term, +acc: List<&2, Bk.Term>, +A: List<&2, Bk.Term>, +R: Bk.Term, +c: U32,
+  +hp: {Cg.Cg.peel_nat.done(depth, acc, t) == Some{Cg.Cg.NatMatch{A, R, c}} : Maybe<&2, Cg.Cg.NatMatch>}) -> tg3n.PO<t, depth, acc, A, R, c>:
+  match depth:
+    case 0n:
+      tg3n.nsm(tg3n.PO<t, 0n, acc, A, R, c>, Cg.Cg.NatMatch{A, R, c}, hp)
+    case 1n++d:
+      tg3n.po_mk0(t, 1n+d, acc, A, R, c, hp)
+
+
+def tg3n.po_w(n: Nat, +hz: Bk.Term, +body: Bk.Term, +next: Bk.Term, +arm: Bk.Term, +a2: List<&2, Bk.Term>, +R: Bk.Term,
+  +depth: Nat, +e: List<&2, Bk.Term>, +q: Bk.Quan, +ys: List<&2, El.Arg>,
+  +hl: {El.Quan.live(q) == True{} : Bool},
+  +ez: {Cg.Cg.nat_find_mat(body, Mc.Img.name.zero()) == Some{hz} : Maybe<&2, Bk.Term>},
+  +es: {Cg.Cg.nat_find_mat(body, Mc.Img.name.succ()) == Some{Bk.Term.Prj{next}} : Maybe<&2, Bk.Term>},
+  +eS: {Cg.Cg.strip_units(1n+depth, hz) == Some{arm} : Maybe<&2, Bk.Term>},
+  hw: @+m:Nat -> {El.Eval.walk(next, e, Con{El.Arg{q, Hp.V.nat(m)}, tg3n.U(q, 1n+depth, ys)}) == tg3n.NW(a2, m, R, e, q, 1n+depth, ys) : Maybe<Maybe<Bk.Term>>}
+) -> {El.Eval.walk(Bk.Term.Prj{body}, e, Con{El.Arg{q, Hp.V.nat(n)}, tg3n.U(q, depth, ys)}) == tg3n.NW(Con{arm, a2}, n, R, e, q, depth, ys) : Maybe<Maybe<Bk.Term>>}:
+  +UN = Bk.Term.Lab{Pg.Program.name.unit()}
+  +Y = tg3n.U(q, depth, ys)
+  match n:
+    case 0n:
+      +ZE = Bk.Term.Lab{Mc.Img.name.zero()}
+      Equal.trans(Maybe<Maybe<Bk.Term>>, El.Eval.walk(Bk.Term.Prj{body}, e, Con{El.Arg{q, Bk.Term.Tup{Bk.Quan.Q1{}, ZE, UN}}, Y}),
+        El.Eval.walk(hz, e, Con{El.Arg{q, UN}, Y}), El.Eval.walk(arm, e, ys),
+        Equal.trans(Maybe<Maybe<Bk.Term>>, El.Eval.walk(Bk.Term.Prj{body}, e, Con{El.Arg{q, Bk.Term.Tup{Bk.Quan.Q1{}, ZE, UN}}, Y}),
+          El.Eval.walk(body, e, Con{El.Arg{q, ZE}, Con{El.Arg{q, UN}, Y}}), El.Eval.walk(hz, e, Con{El.Arg{q, UN}, Y}),
+          tg3n.prj_tup(body, q, Bk.Quan.Q1{}, ZE, UN, e, Y, hl),
+          tg3n.find_walk(body, Mc.Img.name.zero(), hz, e, q, Con{El.Arg{q, UN}, Y}, hl, ez)),
+        tg3n.strip_walk(1n+depth, hz, arm, e, q, ys, hl, eS))
+    case 1n++m:
+      +SU = Bk.Term.Lab{Mc.Img.name.succ()}
+      +P = Bk.Term.Tup{Bk.Quan.Q1{}, Hp.V.nat(m), UN}
+      Equal.trans(Maybe<Maybe<Bk.Term>>, El.Eval.walk(Bk.Term.Prj{body}, e, Con{El.Arg{q, Bk.Term.Tup{Bk.Quan.Q1{}, SU, P}}, Y}),
+        El.Eval.walk(next, e, Con{El.Arg{q, Hp.V.nat(m)}, Con{El.Arg{q, UN}, Y}}), tg3n.NW(a2, m, R, e, q, 1n+depth, ys),
+        Equal.trans(Maybe<Maybe<Bk.Term>>, El.Eval.walk(Bk.Term.Prj{body}, e, Con{El.Arg{q, Bk.Term.Tup{Bk.Quan.Q1{}, SU, P}}, Y}),
+          El.Eval.walk(Bk.Term.Prj{next}, e, Con{El.Arg{q, P}, Y}), El.Eval.walk(next, e, Con{El.Arg{q, Hp.V.nat(m)}, Con{El.Arg{q, UN}, Y}}),
+          Equal.trans(Maybe<Maybe<Bk.Term>>, El.Eval.walk(Bk.Term.Prj{body}, e, Con{El.Arg{q, Bk.Term.Tup{Bk.Quan.Q1{}, SU, P}}, Y}),
+            El.Eval.walk(body, e, Con{El.Arg{q, SU}, Con{El.Arg{q, P}, Y}}), El.Eval.walk(Bk.Term.Prj{next}, e, Con{El.Arg{q, P}, Y}),
+            tg3n.prj_tup(body, q, Bk.Quan.Q1{}, SU, P, e, Y, hl),
+            tg3n.find_walk(body, Mc.Img.name.succ(), Bk.Term.Prj{next}, e, q, Con{El.Arg{q, P}, Y}, hl, es)),
+          tg3n.prj_tup(next, q, Bk.Quan.Q1{}, Hp.V.nat(m), UN, e, Y, hl)),
+        hw(m))
+
+
+def tg3n.po_step2(ms2: Maybe<&2, Bk.Term>, +hz: Bk.Term, +body: Bk.Term, +next: Bk.Term, +p: Nat, +depth: Nat, +acc: List<&2, Bk.Term>,
+  +A: List<&2, Bk.Term>, +R: Bk.Term, +c: U32,
+  +ez: {Cg.Cg.nat_find_mat(body, Mc.Img.name.zero()) == Some{hz} : Maybe<&2, Bk.Term>},
+  +es: {Cg.Cg.nat_find_mat(body, Mc.Img.name.succ()) == Some{Bk.Term.Prj{next}} : Maybe<&2, Bk.Term>},
+  +eS: {Cg.Cg.strip_units(1n+depth, hz) == ms2 : Maybe<&2, Bk.Term>},
+  +hp: {Maybe.bind(&2, Bk.Term, Cg.Cg.NatMatch, ms2, arm => Cg.Cg.peel_nat(p, next, 1n+depth, Con{arm, acc})) == Some{Cg.Cg.NatMatch{A, R, c}} : Maybe<&2, Cg.Cg.NatMatch>},
+  rec: @+nx:Bk.Term -> @+dp:Nat -> @+ac:List<&2, Bk.Term> -> {Cg.Cg.peel_nat(p, nx, dp, ac) == Some{Cg.Cg.NatMatch{A, R, c}} : Maybe<&2, Cg.Cg.NatMatch>} -> tg3n.PO<nx, dp, ac, A, R, c>
+) -> tg3n.PO<Bk.Term.Prj{body}, depth, acc, A, R, c>:
+  match ms2:
+    case None{}:
+      tg3n.nsm(tg3n.PO<Bk.Term.Prj{body}, depth, acc, A, R, c>, Cg.Cg.NatMatch{A, R, c}, hp)
+    case Some{+arm}:
+      +T = Bk.Term.Prj{body}
+      +sn : tg3n.Sub<next, Bk.Term.Prj{body}> = tg3n.sub_trans(next, Bk.Term.Prj{next}, T, tg3n.sub_prj(next),
+        tg3n.sub_trans(Bk.Term.Prj{next}, body, T, tg3n.find_sub(body, Mc.Img.name.succ(), Bk.Term.Prj{next}, es), tg3n.sub_prj(body)))
+      +sa : tg3n.Sub<arm, Bk.Term.Prj{body}> = tg3n.sub_trans(arm, hz, T, tg3n.strip_sub(1n+depth, hz, arm, eS),
+        tg3n.sub_trans(hz, body, T, tg3n.find_sub(body, Mc.Img.name.zero(), hz, ez), tg3n.sub_prj(body)))
+      match rec(next, 1n+depth, Con{arm, acc}, hp):
+        case tg3n.PO{+a2, +ha, +hc, hs, +hr, hw}:
+          +hc2 : {c == U32.from_nat(1n+Nat.add(List.length(&2, Bk.Term, a2), depth)) : U32} =
+            (%N.add_succ_r(List.length(&2, Bk.Term, a2), depth) : {c == U32.from_nat(_) : U32}; hc)
+          tg3n.PO{Con{arm, a2}, ha, hc2, (sa, tg3n.allsub_trans(a2, next, T, hs, sn)), tg3n.sub_trans(R, next, T, hr, sn),
+            +e => +q => +n => +ys => +hl =>
+              tg3n.po_w(n, hz, body, next, arm, a2, R, depth, e, q, ys, hl, ez, es, eS, +m => hw(e, q, m, ys, hl))}
+
+
+def tg3n.po_step(ok: Bool, mz: Maybe<&2, Bk.Term>, ms: Maybe<&2, Bk.Term>, +body: Bk.Term, +p: Nat, +depth: Nat, +acc: List<&2, Bk.Term>,
+  +A: List<&2, Bk.Term>, +R: Bk.Term, +c: U32,
+  +ez: {Cg.Cg.nat_find_mat(body, Mc.Img.name.zero()) == mz : Maybe<&2, Bk.Term>},
+  +es: {Cg.Cg.nat_find_mat(body, Mc.Img.name.succ()) == ms : Maybe<&2, Bk.Term>},
+  +hp: {Cg.Cg.peel_nat.step(ok, body, depth, acc, mz, ms, nx => dp => ac => Cg.Cg.peel_nat(p, nx, dp, ac)) == Some{Cg.Cg.NatMatch{A, R, c}} : Maybe<&2, Cg.Cg.NatMatch>},
+  rec: @+nx:Bk.Term -> @+dp:Nat -> @+ac:List<&2, Bk.Term> -> {Cg.Cg.peel_nat(p, nx, dp, ac) == Some{Cg.Cg.NatMatch{A, R, c}} : Maybe<&2, Cg.Cg.NatMatch>} -> tg3n.PO<nx, dp, ac, A, R, c>
+) -> tg3n.PO<Bk.Term.Prj{body}, depth, acc, A, R, c>:
+  match ok:
+    case False{}:
+      tg3n.po_done(depth, Bk.Term.Prj{body}, acc, A, R, c, hp)
+    case True{}:
+      match mz:
+        case None{}:
+          tg3n.nsm(tg3n.PO<Bk.Term.Prj{body}, depth, acc, A, R, c>, Cg.Cg.NatMatch{A, R, c}, hp)
+        case Some{+hz}:
+          match ms:
+            case None{}:
+              tg3n.nsm(tg3n.PO<Bk.Term.Prj{body}, depth, acc, A, R, c>, Cg.Cg.NatMatch{A, R, c}, hp)
+            case Some{Bk.Term.Prj{+next}}:
+              tg3n.po_step2(Cg.Cg.strip_units(1n+depth, hz), hz, body, next, p, depth, acc, A, R, c, ez, es, {==}, hp, rec)
+            case Some{Bk.Term.Var{+w0}}:
+              tg3n.nsm(tg3n.PO<Bk.Term.Prj{body}, depth, acc, A, R, c>, Cg.Cg.NatMatch{A, R, c}, hp)
+            case Some{Bk.Term.Ref{+w0}}:
+              tg3n.nsm(tg3n.PO<Bk.Term.Prj{body}, depth, acc, A, R, c>, Cg.Cg.NatMatch{A, R, c}, hp)
+            case Some{Bk.Term.Ann{+w0, +w1}}:
+              tg3n.nsm(tg3n.PO<Bk.Term.Prj{body}, depth, acc, A, R, c>, Cg.Cg.NatMatch{A, R, c}, hp)
+            case Some{Bk.Term.Let{+w0, +w1, +w2}}:
+              tg3n.nsm(tg3n.PO<Bk.Term.Prj{body}, depth, acc, A, R, c>, Cg.Cg.NatMatch{A, R, c}, hp)
+            case Some{Bk.Term.Typ{+w0}}:
+              tg3n.nsm(tg3n.PO<Bk.Term.Prj{body}, depth, acc, A, R, c>, Cg.Cg.NatMatch{A, R, c}, hp)
+            case Some{Bk.Term.Min{+w0, +w1}}:
+              tg3n.nsm(tg3n.PO<Bk.Term.Prj{body}, depth, acc, A, R, c>, Cg.Cg.NatMatch{A, R, c}, hp)
+            case Some{Bk.Term.All{+w0, +w1, +w2}}:
+              tg3n.nsm(tg3n.PO<Bk.Term.Prj{body}, depth, acc, A, R, c>, Cg.Cg.NatMatch{A, R, c}, hp)
+            case Some{Bk.Term.Lam{+w0, +w1}}:
+              tg3n.nsm(tg3n.PO<Bk.Term.Prj{body}, depth, acc, A, R, c>, Cg.Cg.NatMatch{A, R, c}, hp)
+            case Some{Bk.Term.App{+w0, +w1, +w2}}:
+              tg3n.nsm(tg3n.PO<Bk.Term.Prj{body}, depth, acc, A, R, c>, Cg.Cg.NatMatch{A, R, c}, hp)
+            case Some{Bk.Term.Sig{+w0, +w1, +w2}}:
+              tg3n.nsm(tg3n.PO<Bk.Term.Prj{body}, depth, acc, A, R, c>, Cg.Cg.NatMatch{A, R, c}, hp)
+            case Some{Bk.Term.Tup{+w0, +w1, +w2}}:
+              tg3n.nsm(tg3n.PO<Bk.Term.Prj{body}, depth, acc, A, R, c>, Cg.Cg.NatMatch{A, R, c}, hp)
+            case Some{Bk.Term.Enu{+w0}}:
+              tg3n.nsm(tg3n.PO<Bk.Term.Prj{body}, depth, acc, A, R, c>, Cg.Cg.NatMatch{A, R, c}, hp)
+            case Some{Bk.Term.Lab{+w0}}:
+              tg3n.nsm(tg3n.PO<Bk.Term.Prj{body}, depth, acc, A, R, c>, Cg.Cg.NatMatch{A, R, c}, hp)
+            case Some{Bk.Term.Mat{+w0, +w1, +w2}}:
+              tg3n.nsm(tg3n.PO<Bk.Term.Prj{body}, depth, acc, A, R, c>, Cg.Cg.NatMatch{A, R, c}, hp)
+            case Some{Bk.Term.Efq{}}:
+              tg3n.nsm(tg3n.PO<Bk.Term.Prj{body}, depth, acc, A, R, c>, Cg.Cg.NatMatch{A, R, c}, hp)
+            case Some{Bk.Term.Eql{+w0, +w1, +w2}}:
+              tg3n.nsm(tg3n.PO<Bk.Term.Prj{body}, depth, acc, A, R, c>, Cg.Cg.NatMatch{A, R, c}, hp)
+            case Some{Bk.Term.Rfl{}}:
+              tg3n.nsm(tg3n.PO<Bk.Term.Prj{body}, depth, acc, A, R, c>, Cg.Cg.NatMatch{A, R, c}, hp)
+            case Some{Bk.Term.Rwt{+w0, +w1, +w2}}:
+              tg3n.nsm(tg3n.PO<Bk.Term.Prj{body}, depth, acc, A, R, c>, Cg.Cg.NatMatch{A, R, c}, hp)
+
+
+def tg3n.peel(lim: Nat, t: Bk.Term, +depth: Nat, +acc: List<&2, Bk.Term>, +A: List<&2, Bk.Term>, +R: Bk.Term, +c: U32,
+  +hp: {Cg.Cg.peel_nat(lim, t, depth, acc) == Some{Cg.Cg.NatMatch{A, R, c}} : Maybe<&2, Cg.Cg.NatMatch>}) -> tg3n.PO<t, depth, acc, A, R, c>:
+  match lim:
+    case 0n:
+      tg3n.po_mk0(t, depth, acc, A, R, c, hp)
+    case 1n++p:
+      match t:
+        case Bk.Term.Prj{+body}:
+          tg3n.po_step(Cg.Cg.nat_is_only(body), Cg.Cg.nat_find_mat(body, Mc.Img.name.zero()), Cg.Cg.nat_find_mat(body, Mc.Img.name.succ()),
+            body, p, depth, acc, A, R, c, {==}, {==}, hp,
+            +nx => +dp => +ac => +h => tg3n.peel(p, nx, dp, ac, A, R, c, h))
+        case Bk.Term.Var{+z0}:
+          tg3n.po_done(depth, Bk.Term.Var{z0}, acc, A, R, c, hp)
+        case Bk.Term.Ref{+z0}:
+          tg3n.po_done(depth, Bk.Term.Ref{z0}, acc, A, R, c, hp)
+        case Bk.Term.Ann{+z0, +z1}:
+          tg3n.po_done(depth, Bk.Term.Ann{z0, z1}, acc, A, R, c, hp)
+        case Bk.Term.Let{+z0, +z1, +z2}:
+          tg3n.po_done(depth, Bk.Term.Let{z0, z1, z2}, acc, A, R, c, hp)
+        case Bk.Term.Typ{+z0}:
+          tg3n.po_done(depth, Bk.Term.Typ{z0}, acc, A, R, c, hp)
+        case Bk.Term.Min{+z0, +z1}:
+          tg3n.po_done(depth, Bk.Term.Min{z0, z1}, acc, A, R, c, hp)
+        case Bk.Term.All{+z0, +z1, +z2}:
+          tg3n.po_done(depth, Bk.Term.All{z0, z1, z2}, acc, A, R, c, hp)
+        case Bk.Term.Lam{+z0, +z1}:
+          tg3n.po_done(depth, Bk.Term.Lam{z0, z1}, acc, A, R, c, hp)
+        case Bk.Term.App{+z0, +z1, +z2}:
+          tg3n.po_done(depth, Bk.Term.App{z0, z1, z2}, acc, A, R, c, hp)
+        case Bk.Term.Sig{+z0, +z1, +z2}:
+          tg3n.po_done(depth, Bk.Term.Sig{z0, z1, z2}, acc, A, R, c, hp)
+        case Bk.Term.Tup{+z0, +z1, +z2}:
+          tg3n.po_done(depth, Bk.Term.Tup{z0, z1, z2}, acc, A, R, c, hp)
+        case Bk.Term.Enu{+z0}:
+          tg3n.po_done(depth, Bk.Term.Enu{z0}, acc, A, R, c, hp)
+        case Bk.Term.Lab{+z0}:
+          tg3n.po_done(depth, Bk.Term.Lab{z0}, acc, A, R, c, hp)
+        case Bk.Term.Mat{+z0, +z1, +z2}:
+          tg3n.po_done(depth, Bk.Term.Mat{z0, z1, z2}, acc, A, R, c, hp)
+        case Bk.Term.Efq{}:
+          tg3n.po_done(depth, Bk.Term.Efq{}, acc, A, R, c, hp)
+        case Bk.Term.Eql{+z0, +z1, +z2}:
+          tg3n.po_done(depth, Bk.Term.Eql{z0, z1, z2}, acc, A, R, c, hp)
+        case Bk.Term.Rfl{}:
+          tg3n.po_done(depth, Bk.Term.Rfl{}, acc, A, R, c, hp)
+        case Bk.Term.Rwt{+z0, +z1, +z2}:
+          tg3n.po_done(depth, Bk.Term.Rwt{z0, z1, z2}, acc, A, R, c, hp)
+
+# =============================================================================
 # 9. The nat switch
 # =============================================================================
 

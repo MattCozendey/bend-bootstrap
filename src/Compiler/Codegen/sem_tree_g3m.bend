@@ -30,6 +30,7 @@ import ./sem_expr_main.bend as SX
 import ./sem_tree_main.bend as STM
 import ./sem_tree_g2.bend as G2
 import ./sem_tree_g3.bend as G3
+import ./sem_tree_g5s.bend as SG
 import ./sem_prims.bend as SP
 import ../Machine/routines/copy.bend as CPY
 
@@ -50,8 +51,9 @@ def tg3m.CSOk(
   {STM.stm.scs(ss) == scruts : List<&2, Cg.Cg.Scrut>} ->
   {SS.OwnItems.regs(os) == owned : List<&2, Nat>} ->
   {STM.stm.Pre(x, meta, nregs, ctx, nr, mr, next_p, loop_in, st, L, es, ss, os, p_args, rs_caller, sp, fs, bd, t) == True{} : Bool} ->
-  {Bool.pick(Bool, False{}, STM.stm.BindOk(t, ss), STM.stm.HeadOk(t, ss)) == True{} : Bool} ->
-  STM.stm.W(Hp.Cx.ds(x), t, es, ss, next_p, p_args, sbody) ->
+  {Bool.pick(Bool, False{}, STM.stm.BindOk(t, ss), STM.stm.HeadOk(t, ss)) || SG.tg5.Ef(t, List.length(&2, STM.STM.Sc, ss)) == True{} : Bool} ->
+  STM.stm.W2(Hp.Cx.ds(x), t, es, ss, next_p, p_args, sbody, SE.se.ctx.self_k(ctx)) ->
+  SX.sx.ER(es, st, SX.sx.Roots(st, os, p_args, rs_caller), x, meta) ->
   SS.TermBound(Hp.Cx.ds(x), SS.CallTerm(SE.se.ctx.self_k(ctx), p_args), bd) ->
   SS.FRoom(x, rs_caller, fs, bd) ->
   SS.ERoom(L, t, bd) ->
@@ -79,21 +81,21 @@ def tg3m.cs_of_sok(
   h: STM.stm.SOk(x, meta, extra, nregs, ctx, sbody, env, scruts, owned, next_p, nr, t, s, mr, ul, False{})
 ) -> tg3m.CSOk(x, meta, extra, nregs, ctx, sbody, env, scruts, owned, next_p, nr, t, c, b, s, mr, ul):
   +st => +L => +es => +ss => +os => +p_args => +rs_caller => +sp => +fs => +bd => +loop_in =>
-  +e1 => +e2 => +e3 => +hp => +hhd => hw => htb => hfr => her => +v => +hv => +hz =>
-    h(st, L, es, ss, os, p_args, rs_caller, sp, fs, bd, loop_in, e1, e2, e3, hp, hhd, hw, htb, hfr, her)
+  +e1 => +e2 => +e3 => +hp => +hhd => hw => hrt => htb => hfr => her => +v => +hv => +hz =>
+    h(st, L, es, ss, os, p_args, rs_caller, sp, fs, bd, loop_in, e1, e2, e3, hp, hhd, hw, hrt, htb, hfr, her)
 
 # pick the branch of an if by the value of its condition; the linear facts go to the branch taken
 def tg3m.if_pick(z: Bool, +x: Hp.Cx, bd: SS.Bound, +funcs: List<&2, Cr.Cir.Func>, +s1: Cr.Cir.Stmt, +s2: Cr.Cir.Stmt,
-  +st: Cr.Cir.State, -Q: Cr.Cir.State -> Type, -T1: Type, -T2: Type, -T3: Type, -T4: Type,
-  a1: T1, a2: T2, a3: T3, a4: T4,
-  h1: T1 -> T2 -> T3 -> T4 -> {z == False{} : Bool} -> SS.Exec(x, bd, funcs, s1, st, Q),
-  h2: T1 -> T2 -> T3 -> T4 -> {z == True{} : Bool} -> SS.Exec(x, bd, funcs, s2, st, Q)) ->
+  +st: Cr.Cir.State, -Q: Cr.Cir.State -> Type, -T1: Type, -T2: Type, -T3: Type, -T4: Type, -T5: Type,
+  a1: T1, a2: T2, a3: T3, a4: T4, a5: T5,
+  h1: T1 -> T2 -> T3 -> T4 -> T5 -> {z == False{} : Bool} -> SS.Exec(x, bd, funcs, s1, st, Q),
+  h2: T1 -> T2 -> T3 -> T4 -> T5 -> {z == True{} : Bool} -> SS.Exec(x, bd, funcs, s2, st, Q)) ->
   SS.Exec(x, bd, funcs, Bool.pick(Cr.Cir.Stmt, z, s2, s1), st, Q):
   match z:
     case True{}:
-      h2(a1, a2, a3, a4, {==})
+      h2(a1, a2, a3, a4, a5, {==})
     case False{}:
-      h1(a1, a2, a3, a4, {==})
+      h1(a1, a2, a3, a4, a5, {==})
 
 # an if node: each branch under its condition value; mr is the max, ul the or
 def tg3m.if_sok(
@@ -106,7 +108,7 @@ def tg3m.if_sok(
 ) -> STM.stm.SOk(x, meta, extra, nregs, ctx, sbody, env, scruts, owned, next_p, nr, t, Cr.Cir.Stmt.if{c, s1, s2},
     Cg.Cg.nat_max(mr1, mr2), ul1 || ul2, False{}):
   +st => +L => +es => +ss => +os => +p_args => +rs_caller => +sp => +fs => +bd => +loop_in =>
-  +e1 => +e2 => +e3 => +hp => +hhd => hw => htb => hfr => her =>
+  +e1 => +e2 => +e3 => +hp => +hhd => hw => hrt => htb => hfr => her =>
     +ar = Cg.Cg.ctx.arity(ctx)
     +A0 = SE.ExprPre(x, meta, nregs, ctx, nr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs)
     +r1 = I.ImgOK.agree(x, Lg.St.cells(st), Lg.St.cells(st))
@@ -118,10 +120,11 @@ def tg3m.if_sok(
     +r7 = Nat.is_le(next_p, ar)
     +r8 = SS.LiveVarsOk(es, t, 0n)
     +r9 = STM.stm.NamesOk(Hp.Cx.ks(x), t)
+    +r10 = SG.tg5.Sg(t, List.length(&2, STM.STM.Sc, ss), SS.ArgsDrop(next_p, p_args))
     +M = Cg.Cg.nat_max(mr1, mr2)
-    +hp1 = G2.tg2.sw_pre(A0, Nat.is_le(M, nregs), Nat.is_le(mr1, nregs), r1, r2, r3, r4, r5, r6, r7, r8, r9, hp,
+    +hp1 = G2.tg2.sw_pre(A0, Nat.is_le(M, nregs), Nat.is_le(mr1, nregs), r1, r2, r3, r4, r5, r6, r7, r8, r9, r10, hp,
       G2.tg2.imp_max_l(mr1, mr2, nregs))
-    +hp2 = G2.tg2.sw_pre(A0, Nat.is_le(M, nregs), Nat.is_le(mr2, nregs), r1, r2, r3, r4, r5, r6, r7, r8, r9, hp,
+    +hp2 = G2.tg2.sw_pre(A0, Nat.is_le(M, nregs), Nat.is_le(mr2, nregs), r1, r2, r3, r4, r5, r6, r7, r8, r9, r10, hp,
       G2.tg2.imp_max_r(mr1, mr2, nregs))
     +sk = SE.se.ctx.self_k(ctx)
     +qm = SE.se.ctx.qmask(ctx)
@@ -134,21 +137,22 @@ def tg3m.if_sok(
         st2 => ST.TreePost(x, meta, nregs, sk, ar, qm, U, loop_in, st, p_args, rs_caller, sp, fs, bd, st2), hv,
         tg3m.if_pick(U32.is_zero(v), x, bd, R.Funcs(extra), s1, s2, st,
           st2 => ST.TreePost(x, meta, nregs, sk, ar, qm, U, loop_in, st, p_args, rs_caller, sp, fs, bd, st2),
-          STM.stm.W(Hp.Cx.ds(x), t, es, ss, next_p, p_args, sbody),
+          STM.stm.W2(Hp.Cx.ds(x), t, es, ss, next_p, p_args, sbody, sk),
+          SX.sx.ER(es, st, SX.sx.Roots(st, os, p_args, rs_caller), x, meta),
           SS.TermBound(Hp.Cx.ds(x), SS.CallTerm(sk, p_args), bd), SS.FRoom(x, rs_caller, fs, bd), SS.ERoom(L, t, bd),
-          hw, htb, hfr, her,
-          hw => htb => hfr => her => +hz => ST.st.exec.wk(x, bd, R.Funcs(extra), s1, st,
+          hw, hrt, htb, hfr, her,
+          hw => hrt => htb => hfr => her => +hz => ST.st.exec.wk(x, bd, R.Funcs(extra), s1, st,
             st2 => ST.TreePost(x, meta, nregs, sk, ar, qm, ul1, loop_in, st, p_args, rs_caller, sp, fs, bd, st2),
             st2 => ST.TreePost(x, meta, nregs, sk, ar, qm, U, loop_in, st, p_args, rs_caller, sp, fs, bd, st2),
             st2 => q => G2.tg2.post_ul(x, meta, nregs, sk, ar, qm, ul1, U, loop_in, st, p_args, rs_caller, sp, fs, bd, st2,
               G2.tg2.imp_or_l(ul1, ul2), q),
-            h1(st, L, es, ss, os, p_args, rs_caller, sp, fs, bd, loop_in, e1, e2, e3, hp1, hhd, hw, htb, hfr, her, v, hv, hz)),
-          hw => htb => hfr => her => +hz => ST.st.exec.wk(x, bd, R.Funcs(extra), s2, st,
+            h1(st, L, es, ss, os, p_args, rs_caller, sp, fs, bd, loop_in, e1, e2, e3, hp1, hhd, hw, hrt, htb, hfr, her, v, hv, hz)),
+          hw => hrt => htb => hfr => her => +hz => ST.st.exec.wk(x, bd, R.Funcs(extra), s2, st,
             st2 => ST.TreePost(x, meta, nregs, sk, ar, qm, ul2, loop_in, st, p_args, rs_caller, sp, fs, bd, st2),
             st2 => ST.TreePost(x, meta, nregs, sk, ar, qm, U, loop_in, st, p_args, rs_caller, sp, fs, bd, st2),
             st2 => q => G2.tg2.post_ul(x, meta, nregs, sk, ar, qm, ul2, U, loop_in, st, p_args, rs_caller, sp, fs, bd, st2,
               G2.tg2.imp_or_r(ul1, ul2), q),
-            h2(st, L, es, ss, os, p_args, rs_caller, sp, fs, bd, loop_in, e1, e2, e3, hp2, hhd, hw, htb, hfr, her, v, hv, hz)))))
+            h2(st, L, es, ss, os, p_args, rs_caller, sp, fs, bd, loop_in, e1, e2, e3, hp2, hhd, hw, hrt, htb, hfr, her, v, hv, hz)))))
 
 # =============================================================================
 # 2. The runtime pieces of the Mat branch

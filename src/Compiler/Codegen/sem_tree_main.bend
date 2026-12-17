@@ -75,6 +75,11 @@ def stm.ScOk(+x: Hp.Cx, +meta: Mc.Img.Trie, +k: Nat, +nr: Nat, +st: Cr.Cir.State
         SS.V.held.at(x, meta, st, c, 0n, v) &&
         Hp.V.all.in(Hp.V.cells(U32.to_nat(Lg.St.next(st)), Lg.St.cells(st), c), x, st, L) &&
         (Bool.not(El.Quan.live(q)) || El.Eval.vals(Hp.Cx.ds(x), v, False{}))
+    case Cg.Cg.Scrut.nat_rem{+r, +sub}:
+      +c = Lg.St.reg(st, r)
+      SS.ScrutValOk(x, meta, k, nr, st, L, Cg.Cg.Scrut.nat_rem{r, sub}, v) && El.Quan.live(q) &&
+        SS.V.held.at(x, meta, st, c, 0n, Hp.V.nat(U32.to_nat(Hp.Fd(2n, Lg.St.cells(st), c)))) &&
+        Hp.V.all.in(Hp.V.cells(U32.to_nat(Lg.St.next(st)), Lg.St.cells(st), c), x, st, L)
     case other:
       SS.ScrutValOk(x, meta, k, nr, st, L, other, v) && El.Quan.live(q)
 
@@ -85,6 +90,46 @@ def stm.ScsOk(+x: Hp.Cx, +meta: Mc.Img.Trie, +k: Nat, +nr: Nat, +st: Cr.Cir.Stat
       True{}
     case Con{STM.Sc{s, +q, +v}, rest}:
       stm.ScOk(x, meta, k, nr, st, L, s, q, v) && stm.ScsOk(x, meta, k, nr, st, L, rest)
+
+# c is in the cells of a root (the Bool form of se.RtIn)
+def stm.RtInB(rs: List<&2, Hp.Rt>, +st: Cr.Cir.State, +c: U32) -> Bool:
+  match rs:
+    case Nil{}:
+      False{}
+    case Con{Hp.Rt{+c0, _, _}, rest}:
+      SE.se.Sub(Hp.V.cells(U32.to_nat(Lg.St.next(st)), Lg.St.cells(st), c),
+        Hp.V.cells(U32.to_nat(Lg.St.next(st)), Lg.St.cells(st), c0)) || stm.RtInB(rest, st, c)
+
+def stm.rtin_of_b(rs: List<&2, Hp.Rt>, +st: Cr.Cir.State, +c: U32,
+  +h: {stm.RtInB(rs, st, c) == True{} : Bool}) -> SE.se.RtIn(rs, st, c):
+  match rs:
+    case Nil{}:
+      K.bool.ff(SE.se.RtIn(Nil{}, st, c), h)
+    case Con{Hp.Rt{+c0, +d0, +t0}, +rest}:
+      +a = SE.se.Sub(Hp.V.cells(U32.to_nat(Lg.St.next(st)), Lg.St.cells(st), c),
+        Hp.V.cells(U32.to_nat(Lg.St.next(st)), Lg.St.cells(st), c0))
+      match a:
+        case True{}:
+          Inl{{==}}
+        case False{}:
+          Inr{stm.rtin_of_b(rest, st, c, h)}
+
+# the registers that a bind node puts in the env (cell and nat_rem heads) hold rooted cells
+def stm.ScRt(ss: List<&2, STM.Sc>, +st: Cr.Cir.State, +rs: List<&2, Hp.Rt>) -> Bool:
+  match ss:
+    case Nil{}:
+      True{}
+    case Con{STM.Sc{s, _, _}, rest}:
+      stm.ScRt1(s, st, rs) && stm.ScRt(rest, st, rs)
+
+def stm.ScRt1(s: Cg.Cg.Scrut, +st: Cr.Cir.State, +rs: List<&2, Hp.Rt>) -> Bool:
+  match s:
+    case Cg.Cg.Scrut.cell{+r}:
+      stm.RtInB(rs, st, Lg.St.reg(st, r))
+    case Cg.Cg.Scrut.nat_rem{+r, _}:
+      stm.RtInB(rs, st, Lg.St.reg(st, r))
+    case _:
+      True{}
 
 # the names of a case tree (ExprNamesOk at the leaves, and the labels of the Mat keys)
 def stm.NamesOk(+ks: List<&2, List<&2, Word(8n)>>, t: Bk.Term) -> Bool:
@@ -116,7 +161,8 @@ def stm.Pre(
     stm.ScsOk(x, meta, Cg.Cg.ctx.arity(ctx), nr, st, L, ss) &&
     Nat.is_le(next_p, Cg.Cg.ctx.arity(ctx)) &&
     SS.LiveVarsOk(es, t, 0n) && stm.NamesOk(Hp.Cx.ks(x), t) &&
-    SG.tg5.Sg(t, List.length(&2, STM.Sc, ss), SS.ArgsDrop(next_p, p_args))
+    (SG.tg5.Sg(t, List.length(&2, STM.Sc, ss), SS.ArgsDrop(next_p, p_args)) || Nat.is_le(Cg.Cg.ctx.arity(ctx), next_p)) &&
+    stm.ScRt(ss, st, SX.sx.Roots(st, os, p_args, rs_caller))
 
 # r2 (a node's walk) is r1 (the body's walk), or r1's leaf runs on (>= 1 Eval step) to r2's
 # leaf, or gets stuck where r2 has no walk (the leaf Ann/Let of a walk is a node of Cg.tree)

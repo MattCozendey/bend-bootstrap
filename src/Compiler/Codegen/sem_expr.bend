@@ -5938,18 +5938,6 @@ def se.env_rooted.frame(es: List<&2, SS.EnvItem>, +st1: Cr.Cir.State, +st2: Cr.C
           K.bool.and_r(Nat.is_lt(r, nr), se.regs_lt(SS.EnvItems.regs(rest), nr), hlt), hc, hn, hr)))
 
 # kept (AGENT kept): the env stays rooted across a child, whose post gives SS.Kept on the roots
-def se.env_rooted.kept(es: List<&2, SS.EnvItem>, +x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat,
-  +st1: Cr.Cir.State, +st2: Cr.Cir.State, +L1: List<&2, U32>, +nr: Nat, +ws: List<&2, Nat>,
-  +rs: List<&2, Hp.Rt>, +sp: U32, +fs: List<&2, A.AF>,
-  +mp: VM.MetaPrimOk(x, meta), +rm2: VM.RefMetaOk(x, meta, Lg.St.cells(st2)),
-  +hh1: {SS.CgH(x, meta, nregs, st1, L1, rs, sp, fs, []) == True{} : Bool},
-  +hfb: {SS.FrameBelow(st1, st2, nr, ws) == True{} : Bool},
-  +hdisj: {se.disj_list(SS.EnvItems.regs(es), ws) == True{} : Bool},
-  +hlt: {se.regs_lt(SS.EnvItems.regs(es), nr) == True{} : Bool},
-  +hk: {SS.Kept(st1, st2, rs) == True{} : Bool},
-  h: se.EnvRooted(es, st1, rs, x, meta)) -> se.EnvRooted(es, st2, rs, x, meta):
-  ?TODO
-
 def se.kept.refl(+st: Cr.Cir.State, +rs: List<&2, Hp.Rt>) -> {SS.Kept(st, st, rs) == True{} : Bool}:
   K.bool.and_i(Hp.Agree(Hp.Rts.cells(rs, st), SS.KCells(Lg.St.cells(st)), SS.KCells(Lg.St.cells(st))),
     U32.is_le(Lg.St.next(st), Lg.St.next(st)),
@@ -6029,12 +6017,363 @@ def se.kept.tail(+st1: Cr.Cir.State, +st2: Cr.Cir.State, +rt: Hp.Rt, +rs: List<&
   +h: {SS.Kept(st1, st2, Con{rt, rs}) == True{} : Bool}) -> {SS.Kept(st1, st2, rs) == True{} : Bool}:
   se.kept.app_r(st1, st2, [rt], rs, h)
 
+
+# kept (AGENT kept): heap facts behind SS.Kept
+def se.ofT(b: Bool, h: N.T(b)) -> {b == True{} : Bool}:
+  match b:
+    case True{}:
+      {==}
+    case False{}:
+      Empty.absurd({False{} == True{} : Bool}, h)
+
+def se.kcells_eq(m: Cr.Cir.Cells) -> {SS.KCells(m) == VM.StripCells(m) : Cr.Cir.Cells}:
+  match m:
+    case Cr.Cir.Cells.none{}:
+      {==}
+    case Cr.Cir.Cells.one{c}:
+      match c:
+        case Cr.Cir.Cell{_, _, _, _}:
+          {==}
+    case Cr.Cir.Cells.node{lo, hi}:
+      %Equal.sym(Cr.Cir.Cells, SS.KCells(lo), VM.StripCells(lo), se.kcells_eq(lo)) :
+        {Cr.Cir.Cells.node{_, SS.KCells(hi)} == Cr.Cir.Cells.node{VM.StripCells(lo), VM.StripCells(hi)} : Cr.Cir.Cells}
+      %Equal.sym(Cr.Cir.Cells, SS.KCells(hi), VM.StripCells(hi), se.kcells_eq(hi)) :
+        {Cr.Cir.Cells.node{VM.StripCells(lo), _} == Cr.Cir.Cells.node{VM.StripCells(lo), VM.StripCells(hi)} : Cr.Cir.Cells}
+      {==}
+
+def se.kv_cells(+g: Nat, +m: Cr.Cir.Cells, +c: U32) ->
+  {Hp.V.cells(g, SS.KCells(m), c) == Hp.V.cells(g, m, c) : List<&2, U32>}:
+  %Equal.sym(Cr.Cir.Cells, SS.KCells(m), VM.StripCells(m), se.kcells_eq(m)) :
+    {Hp.V.cells(g, _, c) == Hp.V.cells(g, m, c) : List<&2, U32>}
+  VM.vm.strip_v_cells(g, m, c)
+
+def se.kv_rc(+g: Nat, +m: Cr.Cir.Cells, +c: U32, +d: Nat) ->
+  {Hp.V.rc(g, SS.KCells(m), c, d) == Hp.V.rc(g, m, c, d) : Bool}:
+  %Equal.sym(Cr.Cir.Cells, SS.KCells(m), VM.StripCells(m), se.kcells_eq(m)) :
+    {Hp.V.rc(g, _, c, d) == Hp.V.rc(g, m, c, d) : Bool}
+  VM.vm.strip_v_rc(g, m, c, d)
+
+def se.cells_more(h: Nat, +g: Nat, +m: Cr.Cir.Cells, +c: U32, +d: Nat,
+  +hrc: {Hp.V.rc(g, m, c, d) == True{} : Bool}) ->
+  {Hp.V.cells(Nat.add(g, h), m, c) == Hp.V.cells(g, m, c) : List<&2, U32>}:
+  match h:
+    case 0n:
+      %Equal.sym(Nat, Nat.add(g, 0n), g, N.add_zero(g)) : {Hp.V.cells(_, m, c) == Hp.V.cells(g, m, c) : List<&2, U32>}
+      {==}
+    case 1n+(+p):
+      %Equal.sym(Nat, Nat.add(g, 1n+p), 1n+Nat.add(g, p), N.add_succ_r(g, p)) :
+        {Hp.V.cells(_, m, c) == Hp.V.cells(g, m, c) : List<&2, U32>}
+      Equal.trans(List<&2, U32>, Hp.V.cells(1n+Nat.add(g, p), m, c), Hp.V.cells(Nat.add(g, p), m, c), Hp.V.cells(g, m, c),
+        se.cells_sat(Nat.add(g, p), m, c, d, Hp.view.rc_more(g, p, m, c, d, hrc)),
+        se.cells_more(p, g, m, c, d, hrc))
+
+def se.cells_le(+g: Nat, +g2: Nat, +m: Cr.Cir.Cells, +c: U32, +d: Nat,
+  +hle: {Nat.is_le(g, g2) == True{} : Bool},
+  +hrc: {Hp.V.rc(g, m, c, d) == True{} : Bool}) ->
+  {Hp.V.cells(g2, m, c) == Hp.V.cells(g, m, c) : List<&2, U32>}:
+  %se.nat_sub_add(g, g2, hle) : {Hp.V.cells(_, m, c) == Hp.V.cells(g, m, c) : List<&2, U32>}
+  se.cells_more(Nat.sub(g2, g), g, m, c, d, hrc)
+
+def se.rc_le(+g: Nat, +g2: Nat, +m: Cr.Cir.Cells, +c: U32, +d: Nat,
+  +hle: {Nat.is_le(g, g2) == True{} : Bool},
+  +hrc: {Hp.V.rc(g, m, c, d) == True{} : Bool}) ->
+  {Hp.V.rc(g2, m, c, d) == True{} : Bool}:
+  %se.nat_sub_add(g, g2, hle) : {Hp.V.rc(_, m, c, d) == True{} : Bool}
+  Hp.view.rc_more(g, Nat.sub(g2, g), m, c, d, hrc)
+
+def se.vis_le(+g: Nat, +g2: Nat, +x: Hp.Cx, +m: Cr.Cir.Cells, +c: U32, +d: Nat, +t: Bk.Term,
+  +hle: {Nat.is_le(g, g2) == True{} : Bool},
+  r: Maybe<&2, Bk.Term>, +e: {Hp.V.tm(g, x, m, c, d) == r : Maybe<&2, Bk.Term>},
+  +hv: {Hp.V.is(r, t) == True{} : Bool}) ->
+  {Hp.V.is(Hp.V.tm(g2, x, m, c, d), t) == True{} : Bool}:
+  match r:
+    case Some{u}:
+      %se.nat_sub_add(g, g2, hle) : {Hp.V.is(Hp.V.tm(_, x, m, c, d), t) == True{} : Bool}
+      %Equal.sym(Maybe<&2, Bk.Term>, Hp.V.tm(Nat.add(g, Nat.sub(g2, g)), x, m, c, d), Some{u},
+        Hp.view.more(g, Nat.sub(g2, g), x, m, c, d, u, e)) : {Hp.V.is(_, t) == True{} : Bool}
+      hv
+    case None{}:
+      K.bool.ff({Hp.V.is(Hp.V.tm(g2, x, m, c, d), t) == True{} : Bool}, hv)
+
+def se.agree.mem(ys: List<&2, U32>, +p: U32, +m: Cr.Cir.Cells, +m2: Cr.Cir.Cells,
+  +hm: {K.Mem(ys, p) == True{} : Bool},
+  +ha: {Hp.Agree(ys, m, m2) == True{} : Bool}) -> {Hp.V.same(m, m2, p) == True{} : Bool}:
+  match ys:
+    case Nil{}:
+      K.bool.ff({Hp.V.same(m, m2, p) == True{} : Bool}, hm)
+    case Con{+y, +rest}:
+      se.dc.or_elim(U32.is_eq(y, p), K.Mem(rest, p), {Hp.V.same(m, m2, p) == True{} : Bool}, hm,
+        he => (%se.u32_eq_ok(y, p, he) : {Hp.V.same(m, m2, _) == True{} : Bool};
+          K.bool.and_l(Hp.V.same(m, m2, y), Hp.Agree(rest, m, m2), ha)),
+        hr => se.agree.mem(rest, p, m, m2, hr, K.bool.and_r(Hp.V.same(m, m2, y), Hp.Agree(rest, m, m2), ha)))
+
+def se.agree.sub(xs: List<&2, U32>, +ys: List<&2, U32>, +m: Cr.Cir.Cells, +m2: Cr.Cir.Cells,
+  +hs: {se.Sub(xs, ys) == True{} : Bool},
+  +ha: {Hp.Agree(ys, m, m2) == True{} : Bool}) -> {Hp.Agree(xs, m, m2) == True{} : Bool}:
+  match xs:
+    case Nil{}:
+      {==}
+    case Con{+c, +rest}:
+      K.bool.and_i(Hp.V.same(m, m2, c), Hp.Agree(rest, m, m2),
+        se.agree.mem(ys, c, m, m2, K.bool.and_l(K.Mem(ys, c), se.Sub(rest, ys), hs), ha),
+        se.agree.sub(rest, ys, m, m2, K.bool.and_r(K.Mem(ys, c), se.Sub(rest, ys), hs), ha))
+
+# the Agree on c's cells, moved to the KCells view
+def se.kept.agk(+g: Nat, +m1: Cr.Cir.Cells, +m2: Cr.Cir.Cells, +c: U32,
+  +ha: {Hp.Agree(Hp.V.cells(g, m1, c), SS.KCells(m1), SS.KCells(m2)) == True{} : Bool}) ->
+  {Hp.Agree(Hp.V.cells(g, SS.KCells(m1), c), SS.KCells(m1), SS.KCells(m2)) == True{} : Bool}:
+  %Equal.sym(List<&2, U32>, Hp.V.cells(g, SS.KCells(m1), c), Hp.V.cells(g, m1, c), se.kv_cells(g, m1, c)) :
+    {Hp.Agree(_, SS.KCells(m1), SS.KCells(m2)) == True{} : Bool}
+  ha
+
+def se.kept.rc2(+g: Nat, +m1: Cr.Cir.Cells, +m2: Cr.Cir.Cells, +c: U32, +d: Nat,
+  +ha: {Hp.Agree(Hp.V.cells(g, m1, c), SS.KCells(m1), SS.KCells(m2)) == True{} : Bool},
+  +hrc: {Hp.V.rc(g, m1, c, d) == True{} : Bool}) -> {Hp.V.rc(g, m2, c, d) == True{} : Bool}:
+  +k1 = SS.KCells(m1)
+  +k2 = SS.KCells(m2)
+  %se.kv_rc(g, m2, c, d) : {_ == True{} : Bool}
+  %Equal.sym(Bool, Hp.V.rc(g, k2, c, d), Hp.V.rc(g, k1, c, d), Hp.view.rc_frame(g, k1, k2, c, d, se.kept.agk(g, m1, m2, c, ha))) : {_ == True{} : Bool}
+  %Equal.sym(Bool, Hp.V.rc(g, k1, c, d), Hp.V.rc(g, m1, c, d), se.kv_rc(g, m1, c, d)) : {_ == True{} : Bool}
+  hrc
+
+def se.kept.cells1(+g: Nat, +m1: Cr.Cir.Cells, +m2: Cr.Cir.Cells, +c: U32,
+  +ha: {Hp.Agree(Hp.V.cells(g, m1, c), SS.KCells(m1), SS.KCells(m2)) == True{} : Bool}) ->
+  {Hp.V.cells(g, m2, c) == Hp.V.cells(g, m1, c) : List<&2, U32>}:
+  +k1 = SS.KCells(m1)
+  +k2 = SS.KCells(m2)
+  Equal.trans(List<&2, U32>, Hp.V.cells(g, m2, c), Hp.V.cells(g, k2, c), Hp.V.cells(g, m1, c),
+    Equal.sym(List<&2, U32>, Hp.V.cells(g, k2, c), Hp.V.cells(g, m2, c), se.kv_cells(g, m2, c)),
+    Equal.trans(List<&2, U32>, Hp.V.cells(g, k2, c), Hp.V.cells(g, k1, c), Hp.V.cells(g, m1, c),
+      RP.pr.vcells_frame(g, k1, k2, c, se.kept.agk(g, m1, m2, c, ha)),
+      se.kv_cells(g, m1, c)))
+
+def se.kept.cells(+g: Nat, +g2: Nat, +m1: Cr.Cir.Cells, +m2: Cr.Cir.Cells, +c: U32, +d: Nat,
+  +hle: {Nat.is_le(g, g2) == True{} : Bool},
+  +ha: {Hp.Agree(Hp.V.cells(g, m1, c), SS.KCells(m1), SS.KCells(m2)) == True{} : Bool},
+  +hrc: {Hp.V.rc(g, m1, c, d) == True{} : Bool}) ->
+  {Hp.V.cells(g2, m2, c) == Hp.V.cells(g, m1, c) : List<&2, U32>}:
+  Equal.trans(List<&2, U32>, Hp.V.cells(g2, m2, c), Hp.V.cells(g, m2, c), Hp.V.cells(g, m1, c),
+    se.cells_le(g, g2, m2, c, d, hle, se.kept.rc2(g, m1, m2, c, d, ha, hrc)),
+    se.kept.cells1(g, m1, m2, c, ha))
+
+# c read at st1 (meta form) reads the same at st2
+def se.kept.held(+x: Hp.Cx, +meta: Mc.Img.Trie, +st1: Cr.Cir.State, +st2: Cr.Cir.State, +c: U32, +d: Nat, +t: Bk.Term,
+  +mp: VM.MetaPrimOk(x, meta), +rm2: VM.RefMetaOk(x, meta, Lg.St.cells(st2)),
+  +hle: {Nat.is_le(U32.to_nat(Lg.St.next(st1)), U32.to_nat(Lg.St.next(st2))) == True{} : Bool},
+  +ha: {Hp.Agree(Hp.V.cells(U32.to_nat(Lg.St.next(st1)), Lg.St.cells(st1), c), SS.KCells(Lg.St.cells(st1)), SS.KCells(Lg.St.cells(st2))) == True{} : Bool},
+  +hh: {SS.V.held.at(x, meta, st1, c, d, t) == True{} : Bool}) ->
+  {SS.V.held.at(x, meta, st2, c, d, t) == True{} : Bool}:
+  +g = U32.to_nat(Lg.St.next(st1))
+  +g2 = U32.to_nat(Lg.St.next(st2))
+  +m1 = Lg.St.cells(st1)
+  +m2 = Lg.St.cells(st2)
+  +k1 = SS.KCells(m1)
+  +k2 = SS.KCells(m2)
+  +hv1 = K.bool.and_l(Hp.V.is(SS.V.tm(g, x, meta, m1, c, d), t), Hp.V.rc(g, m1, c, d), hh)
+  +hrc = K.bool.and_r(Hp.V.is(SS.V.tm(g, x, meta, m1, c, d), t), Hp.V.rc(g, m1, c, d), hh)
+  +hs1 = VM.vm.v_tm.to_strip_is(g, x, meta, m1, c, d, t, mp, hv1)
+  +hk1 : {Hp.V.is(Hp.V.tm(g, x, k1, c, d), t) == True{} : Bool} =
+    (%Equal.sym(Cr.Cir.Cells, k1, VM.StripCells(m1), se.kcells_eq(m1)) : {Hp.V.is(Hp.V.tm(g, x, _, c, d), t) == True{} : Bool}; hs1)
+  +hk2 : {Hp.V.is(Hp.V.tm(g, x, k2, c, d), t) == True{} : Bool} =
+    (%Equal.sym(Maybe<&2, Bk.Term>, Hp.V.tm(g, x, k2, c, d), Hp.V.tm(g, x, k1, c, d),
+      Hp.view.frame(g, x, k1, k2, c, d, se.kept.agk(g, m1, m2, c, ha))) : {Hp.V.is(_, t) == True{} : Bool}; hk1)
+  +hk3 = se.vis_le(g, g2, x, k2, c, d, t, hle, Hp.V.tm(g, x, k2, c, d), {==}, hk2)
+  +hs3 : {Hp.V.is(Hp.V.tm(g2, x, VM.StripCells(m2), c, d), t) == True{} : Bool} =
+    (%se.kcells_eq(m2) : {Hp.V.is(Hp.V.tm(g2, x, _, c, d), t) == True{} : Bool}; hk3)
+  K.bool.and_i(Hp.V.is(SS.V.tm(g2, x, meta, m2, c, d), t), Hp.V.rc(g2, m2, c, d),
+    VM.vm.v_tm.from_strip_is(g2, x, meta, m2, c, d, t, rm2, hs3),
+    se.rc_le(g, g2, m2, c, d, hle, se.kept.rc2(g, m1, m2, c, d, ha, hrc)))
+
+def se.rtin.kept.inr(+rt: Hp.Rt, +rest: List<&2, Hp.Rt>, +st: Cr.Cir.State, +c: U32, -A: Type,
+  p: se.RtIn(rest, st, c) & A) -> se.RtIn(Con{rt, rest}, st, c) & A:
+  match rt:
+    case Hp.Rt{_, _, _}:
+      (a, b) = p
+      (Inr{a}, b)
+
+def se.rtin.kept.inl(+rest: List<&2, Hp.Rt>, +x: Hp.Cx, +meta: Mc.Img.Trie, +st1: Cr.Cir.State, +st2: Cr.Cir.State, +c: U32, +d: Nat,
+  +c0: U32, +d0: Nat, +t0: Bk.Term,
+  +hle: {Nat.is_le(U32.to_nat(Lg.St.next(st1)), U32.to_nat(Lg.St.next(st2))) == True{} : Bool},
+  +hrc: {Hp.V.rc(U32.to_nat(Lg.St.next(st1)), Lg.St.cells(st1), c, d) == True{} : Bool},
+  +hk: {Hp.Agree(Hp.Rts.cells(Con{Hp.Rt{c0, d0, t0}, rest}, st1), SS.KCells(Lg.St.cells(st1)), SS.KCells(Lg.St.cells(st2))) == True{} : Bool},
+  +hrts: {SS.Rts(Con{Hp.Rt{c0, d0, t0}, rest}, x, meta, st1) == True{} : Bool},
+  +hs: {se.Sub(Hp.V.cells(U32.to_nat(Lg.St.next(st1)), Lg.St.cells(st1), c), Hp.V.cells(U32.to_nat(Lg.St.next(st1)), Lg.St.cells(st1), c0)) == True{} : Bool}) ->
+  se.RtIn(Con{Hp.Rt{c0, d0, t0}, rest}, st2, c) & {Hp.Agree(Hp.V.cells(U32.to_nat(Lg.St.next(st1)), Lg.St.cells(st1), c), SS.KCells(Lg.St.cells(st1)), SS.KCells(Lg.St.cells(st2))) == True{} : Bool}:
+  +g = U32.to_nat(Lg.St.next(st1))
+  +g2 = U32.to_nat(Lg.St.next(st2))
+  +m1 = Lg.St.cells(st1)
+  +m2 = Lg.St.cells(st2)
+  +k1 = SS.KCells(m1)
+  +k2 = SS.KCells(m2)
+  +A0 = Hp.V.cells(g, m1, c0)
+  +hk0 = se.agree.app_l(A0, Hp.Rts.cells(rest, st1), k1, k2, hk)
+  +P1 = Hp.V.own(x, st1, c0) || Hp.V.img(x, m1, c0)
+  +P2 = Cr.Cir.is_cell(c0, Lg.St.image(st1), Lg.St.first(st1), Lg.St.next(st1))
+  +P3 = SS.V.held.at(x, meta, st1, c0, d0, t0)
+  +P4 = SS.Rts(rest, x, meta, st1)
+  +hh0 = K.bool.and_r(P1 && P2, P3, K.bool.and_l(P1 && P2 && P3, P4, hrts))
+  +hrc0 = K.bool.and_r(Hp.V.is(SS.V.at(x, meta, st1, c0, d0), t0), Hp.V.rc(g, m1, c0, d0), hh0)
+  +hagc = se.agree.sub(Hp.V.cells(g, m1, c), A0, k1, k2, hs, hk0)
+  +Ec = se.kept.cells(g, g2, m1, m2, c, d, hle, hagc, hrc)
+  +Ec0 = se.kept.cells(g, g2, m1, m2, c0, d0, hle, hk0, hrc0)
+  +hs2 : {se.Sub(Hp.V.cells(g2, m2, c), Hp.V.cells(g2, m2, c0)) == True{} : Bool} =
+    (%Equal.sym(List<&2, U32>, Hp.V.cells(g2, m2, c), Hp.V.cells(g, m1, c), Ec) :
+      {se.Sub(_, Hp.V.cells(g2, m2, c0)) == True{} : Bool};
+     %Equal.sym(List<&2, U32>, Hp.V.cells(g2, m2, c0), Hp.V.cells(g, m1, c0), Ec0) :
+      {se.Sub(Hp.V.cells(g, m1, c), _) == True{} : Bool};
+     hs)
+  (Inl{hs2}, hagc)
+
+
+# an item inside a root of rs at st1 is inside it at st2, and its cells agree
+def se.rtin.kept(rs: List<&2, Hp.Rt>, +x: Hp.Cx, +meta: Mc.Img.Trie, +st1: Cr.Cir.State, +st2: Cr.Cir.State, +c: U32, +d: Nat,
+  +hle: {Nat.is_le(U32.to_nat(Lg.St.next(st1)), U32.to_nat(Lg.St.next(st2))) == True{} : Bool},
+  +hrc: {Hp.V.rc(U32.to_nat(Lg.St.next(st1)), Lg.St.cells(st1), c, d) == True{} : Bool},
+  +hk: {Hp.Agree(Hp.Rts.cells(rs, st1), SS.KCells(Lg.St.cells(st1)), SS.KCells(Lg.St.cells(st2))) == True{} : Bool},
+  +hrts: {SS.Rts(rs, x, meta, st1) == True{} : Bool},
+  h: se.RtIn(rs, st1, c)) ->
+  se.RtIn(rs, st2, c) & {Hp.Agree(Hp.V.cells(U32.to_nat(Lg.St.next(st1)), Lg.St.cells(st1), c), SS.KCells(Lg.St.cells(st1)), SS.KCells(Lg.St.cells(st2))) == True{} : Bool}:
+  match rs:
+    case Nil{}:
+      Empty.absurd(se.RtIn(Nil{}, st2, c) & {Hp.Agree(Hp.V.cells(U32.to_nat(Lg.St.next(st1)), Lg.St.cells(st1), c), SS.KCells(Lg.St.cells(st1)), SS.KCells(Lg.St.cells(st2))) == True{} : Bool}, h)
+    case Con{Hp.Rt{+c0, +d0, +t0}, +rest}:
+      match h:
+        case Inl{+hs}:
+          se.rtin.kept.inl(rest, x, meta, st1, st2, c, d, c0, d0, t0, hle, hrc, hk, hrts, hs)
+        case Inr{hr}:
+          +A0 = Hp.V.cells(U32.to_nat(Lg.St.next(st1)), Lg.St.cells(st1), c0)
+          +k1 = SS.KCells(Lg.St.cells(st1))
+          +k2 = SS.KCells(Lg.St.cells(st2))
+          +P1 = Hp.V.own(x, st1, c0) || Hp.V.img(x, Lg.St.cells(st1), c0)
+          +P2 = Cr.Cir.is_cell(c0, Lg.St.image(st1), Lg.St.first(st1), Lg.St.next(st1))
+          +P3 = SS.V.held.at(x, meta, st1, c0, d0, t0)
+          +P4 = SS.Rts(rest, x, meta, st1)
+          se.rtin.kept.inr(Hp.Rt{c0, d0, t0}, rest, st2, c,
+            {Hp.Agree(Hp.V.cells(U32.to_nat(Lg.St.next(st1)), Lg.St.cells(st1), c), k1, k2) == True{} : Bool},
+            se.rtin.kept(rest, x, meta, st1, st2, c, d, hle, hrc,
+              se.agree.app_r(A0, Hp.Rts.cells(rest, st1), k1, k2, hk), K.bool.and_r(P1 && P2 && P3, P4, hrts), hr))
+
+# the roots' cells are the same at st2
+def se.rts_cells.kept(rs: List<&2, Hp.Rt>, +x: Hp.Cx, +meta: Mc.Img.Trie, +st1: Cr.Cir.State, +st2: Cr.Cir.State,
+  +hle: {Nat.is_le(U32.to_nat(Lg.St.next(st1)), U32.to_nat(Lg.St.next(st2))) == True{} : Bool},
+  +hk: {Hp.Agree(Hp.Rts.cells(rs, st1), SS.KCells(Lg.St.cells(st1)), SS.KCells(Lg.St.cells(st2))) == True{} : Bool},
+  +hrts: {SS.Rts(rs, x, meta, st1) == True{} : Bool}) ->
+  {Hp.Rts.cells(rs, st2) == Hp.Rts.cells(rs, st1) : List<&2, U32>}:
+  match rs:
+    case Nil{}:
+      {==}
+    case Con{Hp.Rt{+c0, +d0, +t0}, +rest}:
+      +g = U32.to_nat(Lg.St.next(st1))
+      +g2 = U32.to_nat(Lg.St.next(st2))
+      +m1 = Lg.St.cells(st1)
+      +m2 = Lg.St.cells(st2)
+      +k1 = SS.KCells(m1)
+      +k2 = SS.KCells(m2)
+      +A0 = Hp.V.cells(g, m1, c0)
+      +hk0 = se.agree.app_l(A0, Hp.Rts.cells(rest, st1), k1, k2, hk)
+      +hkr = se.agree.app_r(A0, Hp.Rts.cells(rest, st1), k1, k2, hk)
+      +P1 = Hp.V.own(x, st1, c0) || Hp.V.img(x, m1, c0)
+      +P2 = Cr.Cir.is_cell(c0, Lg.St.image(st1), Lg.St.first(st1), Lg.St.next(st1))
+      +P3 = SS.V.held.at(x, meta, st1, c0, d0, t0)
+      +P4 = SS.Rts(rest, x, meta, st1)
+      +hrest = K.bool.and_r(P1 && P2 && P3, P4, hrts)
+      +hh0 = K.bool.and_r(P1 && P2, P3, K.bool.and_l(P1 && P2 && P3, P4, hrts))
+      +hrc0 = K.bool.and_r(Hp.V.is(SS.V.at(x, meta, st1, c0, d0), t0), Hp.V.rc(g, m1, c0, d0), hh0)
+      +Ec0 = se.kept.cells(g, g2, m1, m2, c0, d0, hle, hk0, hrc0)
+      +Er = se.rts_cells.kept(rest, x, meta, st1, st2, hle, hkr, hrest)
+      %Equal.sym(List<&2, U32>, Hp.V.cells(g2, m2, c0), A0, Ec0) :
+        {List.append(&2, U32, _, Hp.Rts.cells(rest, st2)) == List.append(&2, U32, A0, Hp.Rts.cells(rest, st1)) : List<&2, U32>}
+      %Equal.sym(List<&2, U32>, Hp.Rts.cells(rest, st2), Hp.Rts.cells(rest, st1), Er) :
+        {List.append(&2, U32, A0, _) == List.append(&2, U32, A0, Hp.Rts.cells(rest, st1)) : List<&2, U32>}
+      {==}
+
+def se.cgh.rts(+x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +st: Cr.Cir.State, +L: List<&2, U32>, +rs: List<&2, Hp.Rt>,
+  +sp: U32, +fs: List<&2, A.AF>, +chs: List<&2, Hp.Ch>,
+  +h: {SS.CgH(x, meta, nregs, st, L, rs, sp, fs, chs) == True{} : Bool}) -> {SS.Rts(rs, x, meta, st) == True{} : Bool}:
+  +Q1 = SS.Room(x, meta, nregs, st, L) && Hp.Cnt(Lg.St.cells(st), L, rs) && Hp.Clo(x, st, L)
+  +Q2 = SS.Rts(rs, x, meta, st)
+  +Q3 = SS.Frs(fs, x, meta, st, sp)
+  +Q4 = SS.Chs(chs, x, meta, st)
+  +Q5 = SS.Cov(x, st, L, rs, sp, fs, chs)
+  K.bool.and_r(Q1, Q2, K.bool.and_l(Q1 && Q2, Q3, K.bool.and_l(Q1 && Q2 && Q3, Q4, K.bool.and_l(Q1 && Q2 && Q3 && Q4, Q5, h))))
+
+def se.kept.hle(+st1: Cr.Cir.State, +st2: Cr.Cir.State, +rs: List<&2, Hp.Rt>,
+  +hk: {SS.Kept(st1, st2, rs) == True{} : Bool}) ->
+  {Nat.is_le(U32.to_nat(Lg.St.next(st1)), U32.to_nat(Lg.St.next(st2))) == True{} : Bool}:
+  se.ofT(Nat.is_le(U32.to_nat(Lg.St.next(st1)), U32.to_nat(Lg.St.next(st2))),
+    LgP.lg.u32.le_to_nat(Lg.St.next(st1), Lg.St.next(st2),
+      K.bool.and_r(Hp.Agree(Hp.Rts.cells(rs, st1), SS.KCells(Lg.St.cells(st1)), SS.KCells(Lg.St.cells(st2))),
+        U32.is_le(Lg.St.next(st1), Lg.St.next(st2)), hk)))
+
+def se.env_rooted.kept.item(+x: Hp.Cx, +meta: Mc.Img.Trie, +st1: Cr.Cir.State, +st2: Cr.Cir.State, +r: Nat, +t: Bk.Term,
+  +rs: List<&2, Hp.Rt>, +mp: VM.MetaPrimOk(x, meta), +rm2: VM.RefMetaOk(x, meta, Lg.St.cells(st2)),
+  +hle: {Nat.is_le(U32.to_nat(Lg.St.next(st1)), U32.to_nat(Lg.St.next(st2))) == True{} : Bool},
+  +E1: {Lg.St.reg(st1, r) == Lg.St.reg(st2, r) : U32},
+  +hh: {SS.V.held.at(x, meta, st1, Lg.St.reg(st1, r), 0n, t) == True{} : Bool},
+  p: se.RtIn(rs, st2, Lg.St.reg(st1, r)) &
+    {Hp.Agree(Hp.V.cells(U32.to_nat(Lg.St.next(st1)), Lg.St.cells(st1), Lg.St.reg(st1, r)), SS.KCells(Lg.St.cells(st1)), SS.KCells(Lg.St.cells(st2))) == True{} : Bool},
+  -B: Type, q: B) ->
+  se.RtIn(rs, st2, Lg.St.reg(st2, r)) & ({SS.V.held.at(x, meta, st2, Lg.St.reg(st2, r), 0n, t) == True{} : Bool} & B):
+  (hin2, hagc) = p
+  ((%E1 : se.RtIn(rs, st2, _); hin2),
+    ((%E1 : {SS.V.held.at(x, meta, st2, _, 0n, t) == True{} : Bool};
+      se.kept.held(x, meta, st1, st2, Lg.St.reg(st1, r), 0n, t, mp, rm2, hle, hagc, hh)), q))
+
+def se.env_rooted.kept(es: List<&2, SS.EnvItem>, +x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat,
+  +st1: Cr.Cir.State, +st2: Cr.Cir.State, +L1: List<&2, U32>, +nr: Nat, +ws: List<&2, Nat>,
+  +rs: List<&2, Hp.Rt>, +sp: U32, +fs: List<&2, A.AF>,
+  +mp: VM.MetaPrimOk(x, meta), +rm2: VM.RefMetaOk(x, meta, Lg.St.cells(st2)),
+  +hh1: {SS.CgH(x, meta, nregs, st1, L1, rs, sp, fs, []) == True{} : Bool},
+  +hfb: {SS.FrameBelow(st1, st2, nr, ws) == True{} : Bool},
+  +hdisj: {se.disj_list(SS.EnvItems.regs(es), ws) == True{} : Bool},
+  +hlt: {se.regs_lt(SS.EnvItems.regs(es), nr) == True{} : Bool},
+  +hk: {SS.Kept(st1, st2, rs) == True{} : Bool},
+  h: se.EnvRooted(es, st1, rs, x, meta)) -> se.EnvRooted(es, st2, rs, x, meta):
+  match es:
+    case Nil{}:
+      Unit{}
+    case Con{SS.EnvItem{+r, _, +t}, +rest}:
+      (hin, hp) = h
+      (+hh, hr) = hp
+      +hrts = se.cgh.rts(x, meta, nregs, st1, L1, rs, sp, fs, [], hh1)
+      +hle = se.kept.hle(st1, st2, rs, hk)
+      +hka = K.bool.and_l(Hp.Agree(Hp.Rts.cells(rs, st1), SS.KCells(Lg.St.cells(st1)), SS.KCells(Lg.St.cells(st2))),
+        U32.is_le(Lg.St.next(st1), Lg.St.next(st2)), hk)
+      +E = se.frame_below.reg(st1, st2, nr, ws, r, hfb,
+        K.bool.and_l(Nat.is_lt(r, nr), se.regs_lt(SS.EnvItems.regs(rest), nr), hlt),
+        K.bool.not_t(K.Has(ws, r), K.bool.and_l(Bool.not(K.Has(ws, r)), se.disj_list(SS.EnvItems.regs(rest), ws), hdisj)))
+      +E1 = Equal.sym(U32, Lg.St.reg(st2, r), Lg.St.reg(st1, r), E)
+      +c = Lg.St.reg(st1, r)
+      +hrc = K.bool.and_r(Hp.V.is(SS.V.at(x, meta, st1, c, 0n), t), Hp.V.rc(U32.to_nat(Lg.St.next(st1)), Lg.St.cells(st1), c, 0n), hh)
+      se.env_rooted.kept.item(x, meta, st1, st2, r, t, rs, mp, rm2, hle, E1, hh,
+        se.rtin.kept(rs, x, meta, st1, st2, c, 0n, hle, hrc, hka, hrts, hin),
+        se.EnvRooted(rest, st2, rs, x, meta),
+        se.env_rooted.kept(rest, x, meta, nregs, st1, st2, L1, nr, ws, rs, sp, fs, mp, rm2, hh1, hfb,
+          K.bool.and_r(Bool.not(K.Has(ws, r)), se.disj_list(SS.EnvItems.regs(rest), ws), hdisj),
+          K.bool.and_r(Nat.is_lt(r, nr), se.regs_lt(SS.EnvItems.regs(rest), nr), hlt), hk, hr))
+
 def se.kept.trans(+x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +st1: Cr.Cir.State, +st2: Cr.Cir.State, +st3: Cr.Cir.State,
   +L1: List<&2, U32>, +rs: List<&2, Hp.Rt>, +sp: U32, +fs: List<&2, A.AF>,
   +hh1: {SS.CgH(x, meta, nregs, st1, L1, rs, sp, fs, []) == True{} : Bool},
   +h12: {SS.Kept(st1, st2, rs) == True{} : Bool},
   +h23: {SS.Kept(st2, st3, rs) == True{} : Bool}) -> {SS.Kept(st1, st3, rs) == True{} : Bool}:
-  ?TODO
+  +hrts = se.cgh.rts(x, meta, nregs, st1, L1, rs, sp, fs, [], hh1)
+  +hle = se.kept.hle(st1, st2, rs, h12)
+  +k1 = SS.KCells(Lg.St.cells(st1))
+  +k2 = SS.KCells(Lg.St.cells(st2))
+  +k3 = SS.KCells(Lg.St.cells(st3))
+  +n1 = Lg.St.next(st1)
+  +n2 = Lg.St.next(st2)
+  +n3 = Lg.St.next(st3)
+  +a12 = K.bool.and_l(Hp.Agree(Hp.Rts.cells(rs, st1), k1, k2), U32.is_le(n1, n2), h12)
+  +l12 = K.bool.and_r(Hp.Agree(Hp.Rts.cells(rs, st1), k1, k2), U32.is_le(n1, n2), h12)
+  +a23 = K.bool.and_l(Hp.Agree(Hp.Rts.cells(rs, st2), k2, k3), U32.is_le(n2, n3), h23)
+  +l23 = K.bool.and_r(Hp.Agree(Hp.Rts.cells(rs, st2), k2, k3), U32.is_le(n2, n3), h23)
+  +Er = se.rts_cells.kept(rs, x, meta, st1, st2, hle, a12, hrts)
+  +a23b : {Hp.Agree(Hp.Rts.cells(rs, st1), k2, k3) == True{} : Bool} =
+    (%Er : {Hp.Agree(_, k2, k3) == True{} : Bool}; a23)
+  K.bool.and_i(Hp.Agree(Hp.Rts.cells(rs, st1), k1, k3), U32.is_le(n1, n3),
+    Hp.agree.trans(Hp.Rts.cells(rs, st1), k1, k2, k3, a12, a23b), LgP.lg.u32.le_trans(n1, n2, n3, l12, l23))
 
 def se.tr.regs_set_len(+rs: List<&2, U32>, +i: Nat, +v: U32) ->
   {List.length(&2, U32, List.set(&2, U32, rs, i, v)) == List.length(&2, U32, rs) : Nat}:

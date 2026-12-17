@@ -339,15 +339,47 @@ def RtsSize(rs: List<&2, Hp.Rt>) -> Nat:
 def FrsSize(+fs: List<&2, A.AF>) -> Nat:
   Pg.Term.size(A.AF.plugs(fs, Bk.Term.Rfl{}))
 
-# the caller's roots and frames, the static cells (at most 6144) and CgNeed fit
-# in cap, next to a run of peak term size s
+# a compiled function is entered with no caller roots (FN.cg_dispatch passes
+# none, and a direct call is a tail call, which passes on its own); and the
+# caller's frames, the static cells (at most 6144) and CgNeed fit in cap, next
+# to a run of peak term size s
 def FRoom(+x: Hp.Cx, +rs_caller: List<&2, Hp.Rt>, +fs: List<&2, A.AF>, bd: Bound) -> Type:
   match bd:
     case Bound.any{}:
-      Unit
+      {List.is_empty(&2, Hp.Rt, rs_caller) == True{} : Bool}
     case Bound.fin{_, +s, +cap}:
-      {Nat.is_le(Nat.add(Nat.mul(2n, Nat.add(6144n, CgNeed(Hp.Cx.ds(x)))),
-        Nat.mul(3n, Nat.add(Nat.add(RtsSize(rs_caller), FrsSize(fs)), s))), Nat.mul(2n, cap)) == True{} : Bool}
+      {List.is_empty(&2, Hp.Rt, rs_caller) &&
+        Nat.is_le(Nat.add(Nat.mul(2n, Nat.add(6144n, CgNeed(Hp.Cx.ds(x)))),
+          Nat.mul(3n, Nat.add(Nat.add(RtsSize(rs_caller), FrsSize(fs)), s))), Nat.mul(2n, cap)) == True{} : Bool}
+
+# FRoom's parts
+def FRoom.empty(+x: Hp.Cx, +rs_caller: List<&2, Hp.Rt>, +fs: List<&2, A.AF>, bd: Bound, h: FRoom(x, rs_caller, fs, bd)) ->
+  {List.is_empty(&2, Hp.Rt, rs_caller) == True{} : Bool}:
+  match bd h:
+    case Bound.any{} h0:
+      h0
+    case Bound.fin{_, +s, +cap} h0:
+      K.bool.and_l(List.is_empty(&2, Hp.Rt, rs_caller),
+        Nat.is_le(Nat.add(Nat.mul(2n, Nat.add(6144n, CgNeed(Hp.Cx.ds(x)))),
+          Nat.mul(3n, Nat.add(Nat.add(RtsSize(rs_caller), FrsSize(fs)), s))), Nat.mul(2n, cap)), h0)
+
+def FRoom.fin(+x: Hp.Cx, +rs_caller: List<&2, Hp.Rt>, +fs: List<&2, A.AF>, +n: Nat, +s: Nat, +cap: Nat,
+  h: FRoom(x, rs_caller, fs, Bound.fin{n, s, cap})) ->
+  {Nat.is_le(Nat.add(Nat.mul(2n, Nat.add(6144n, CgNeed(Hp.Cx.ds(x)))),
+    Nat.mul(3n, Nat.add(Nat.add(RtsSize(rs_caller), FrsSize(fs)), s))), Nat.mul(2n, cap)) == True{} : Bool}:
+  K.bool.and_r(List.is_empty(&2, Hp.Rt, rs_caller),
+    Nat.is_le(Nat.add(Nat.mul(2n, Nat.add(6144n, CgNeed(Hp.Cx.ds(x)))),
+      Nat.mul(3n, Nat.add(Nat.add(RtsSize(rs_caller), FrsSize(fs)), s))), Nat.mul(2n, cap)), h)
+
+# FRoom again from its parts
+def FRoom.mk(+x: Hp.Cx, +rs_caller: List<&2, Hp.Rt>, +fs: List<&2, A.AF>, +n: Nat, +s: Nat, +cap: Nat,
+  +he: {List.is_empty(&2, Hp.Rt, rs_caller) == True{} : Bool},
+  +h: {Nat.is_le(Nat.add(Nat.mul(2n, Nat.add(6144n, CgNeed(Hp.Cx.ds(x)))),
+    Nat.mul(3n, Nat.add(Nat.add(RtsSize(rs_caller), FrsSize(fs)), s))), Nat.mul(2n, cap)) == True{} : Bool}) ->
+  FRoom(x, rs_caller, fs, Bound.fin{n, s, cap}):
+  K.bool.and_i(List.is_empty(&2, Hp.Rt, rs_caller),
+    Nat.is_le(Nat.add(Nat.mul(2n, Nat.add(6144n, CgNeed(Hp.Cx.ds(x)))),
+      Nat.mul(3n, Nat.add(Nat.add(RtsSize(rs_caller), FrsSize(fs)), s))), Nat.mul(2n, cap)), he, h)
 
 # room for the live cells L and 4 cells per node of the source term e
 def ERoom(+L: List<&2, U32>, +e: Bk.Term, bd: Bound) -> Type:

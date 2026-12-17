@@ -912,10 +912,550 @@ def lp.kidds(+e: lp.E, +P: lp.Pc, +f: Nat, +s: U32, +cj: Nat, +k: Nat, +hsrc: lp
   {Nat.is_le(List.length(&2, A.Ag, lp.es(e)), lp.d0(e)) || Hp.Fl(lp.m0(e), Hp.Fd(k, lp.m0(e), s), Mc.F.static()) == True{} : Bool}:
   ?TODO
 
+def lp.dk_add(+b: Nat, +d: Nat) -> {lp.dk(b, d) == Nat.add(b, d) : Nat}:
+  match b:
+    case 0n:
+      {==}
+    case 1n+c:
+      Equal.cong(Nat, Nat, v => 1n+v, lp.dk(c, d), Nat.add(c, d), lp.dk_add(c, d))
+
+def lp.bk_le(+tag: Nat, +k: Nat) -> N.Le(lp.bk(tag, k), 2n):
+  match tag:
+    case 0n:
+      match k:
+        case 0n:
+          Unit{}
+        case 1n+k0:
+          match k0:
+            case 0n:
+              Unit{}
+            case 1n+k1:
+              match k1:
+                case 0n:
+                  Unit{}
+                case 1n+k2:
+                  match k2:
+                    case 0n:
+                      Unit{}
+                    case 1n+k3:
+                      Unit{}
+    case 1n+t0:
+      match t0:
+        case 0n:
+          match k:
+            case 0n:
+              Unit{}
+            case 1n+k0:
+              match k0:
+                case 0n:
+                  Unit{}
+                case 1n+k1:
+                  match k1:
+                    case 0n:
+                      Unit{}
+                    case 1n+k2:
+                      match k2:
+                        case 0n:
+                          Unit{}
+                        case 1n+k3:
+                          Unit{}
+        case 1n+t1:
+          match t1:
+            case 0n:
+              match k:
+                case 0n:
+                  Unit{}
+                case 1n+k0:
+                  match k0:
+                    case 0n:
+                      Unit{}
+                    case 1n+k1:
+                      match k1:
+                        case 0n:
+                          Unit{}
+                        case 1n+k2:
+                          match k2:
+                            case 0n:
+                              Unit{}
+                            case 1n+k3:
+                              Unit{}
+            case 1n+t2:
+              match t2:
+                case 0n:
+                  match k:
+                    case 0n:
+                      Unit{}
+                    case 1n+k0:
+                      match k0:
+                        case 0n:
+                          Unit{}
+                        case 1n+k1:
+                          match k1:
+                            case 0n:
+                              Unit{}
+                            case 1n+k2:
+                              match k2:
+                                case 0n:
+                                  Unit{}
+                                case 1n+k3:
+                                  Unit{}
+                case 1n+t3:
+                  match t3:
+                    case 0n:
+                      match k:
+                        case 0n:
+                          Unit{}
+                        case 1n+k0:
+                          match k0:
+                            case 0n:
+                              Unit{}
+                            case 1n+k1:
+                              match k1:
+                                case 0n:
+                                  Unit{}
+                                case 1n+k2:
+                                  match k2:
+                                    case 0n:
+                                      Unit{}
+                                    case 1n+k3:
+                                      Unit{}
+                    case 1n+t4:
+                      match t4:
+                        case 0n:
+                          match k:
+                            case 0n:
+                              Unit{}
+                            case 1n+k0:
+                              match k0:
+                                case 0n:
+                                  Unit{}
+                                case 1n+k1:
+                                  match k1:
+                                    case 0n:
+                                      Unit{}
+                                    case 1n+k2:
+                                      match k2:
+                                        case 0n:
+                                          Unit{}
+                                        case 1n+k3:
+                                          Unit{}
+                        case 1n+t5:
+                          match t5:
+                            case 0n:
+                              match k:
+                                case 0n:
+                                  Unit{}
+                                case 1n+k0:
+                                  match k0:
+                                    case 0n:
+                                      Unit{}
+                                    case 1n+k1:
+                                      match k1:
+                                        case 0n:
+                                          Unit{}
+                                        case 1n+k2:
+                                          match k2:
+                                            case 0n:
+                                              Unit{}
+                                            case 1n+k3:
+                                              Unit{}
+                            case 1n+t6:
+                              match t6:
+                                case 0n:
+                                  match k:
+                                    case 0n:
+                                      Unit{}
+                                    case 1n+k0:
+                                      match k0:
+                                        case 0n:
+                                          Unit{}
+                                        case 1n+k1:
+                                          match k1:
+                                            case 0n:
+                                              Unit{}
+                                            case 1n+k2:
+                                              match k2:
+                                                case 0n:
+                                                  Unit{}
+                                                case 1n+k3:
+                                                  Unit{}
+                                case 1n+t7:
+                                  match t7:
+                                    case 0n:
+                                      match k:
+                                        case 0n:
+                                          Unit{}
+                                        case 1n+k0:
+                                          match k0:
+                                            case 0n:
+                                              Unit{}
+                                            case 1n+k1:
+                                              match k1:
+                                                case 0n:
+                                                  Unit{}
+                                                case 1n+k2:
+                                                  match k2:
+                                                    case 0n:
+                                                      Unit{}
+                                                    case 1n+k3:
+                                                      Unit{}
+                                    case 1n+t8:
+                                      match t8:
+                                        case 0n:
+                                          match k:
+                                            case 0n:
+                                              Unit{}
+                                            case 1n+k0:
+                                              match k0:
+                                                case 0n:
+                                                  Unit{}
+                                                case 1n+k1:
+                                                  match k1:
+                                                    case 0n:
+                                                      Unit{}
+                                                    case 1n+k2:
+                                                      match k2:
+                                                        case 0n:
+                                                          Unit{}
+                                                        case 1n+k3:
+                                                          Unit{}
+                                        case 1n+t9:
+                                          match t9:
+                                            case 0n:
+                                              match k:
+                                                case 0n:
+                                                  Unit{}
+                                                case 1n+k0:
+                                                  match k0:
+                                                    case 0n:
+                                                      Unit{}
+                                                    case 1n+k1:
+                                                      match k1:
+                                                        case 0n:
+                                                          Unit{}
+                                                        case 1n+k2:
+                                                          match k2:
+                                                            case 0n:
+                                                              Unit{}
+                                                            case 1n+k3:
+                                                              Unit{}
+                                            case 1n+t10:
+                                              match t10:
+                                                case 0n:
+                                                  match k:
+                                                    case 0n:
+                                                      Unit{}
+                                                    case 1n+k0:
+                                                      match k0:
+                                                        case 0n:
+                                                          Unit{}
+                                                        case 1n+k1:
+                                                          match k1:
+                                                            case 0n:
+                                                              Unit{}
+                                                            case 1n+k2:
+                                                              match k2:
+                                                                case 0n:
+                                                                  Unit{}
+                                                                case 1n+k3:
+                                                                  Unit{}
+                                                case 1n+t11:
+                                                  match t11:
+                                                    case 0n:
+                                                      match k:
+                                                        case 0n:
+                                                          Unit{}
+                                                        case 1n+k0:
+                                                          match k0:
+                                                            case 0n:
+                                                              Unit{}
+                                                            case 1n+k1:
+                                                              match k1:
+                                                                case 0n:
+                                                                  Unit{}
+                                                                case 1n+k2:
+                                                                  match k2:
+                                                                    case 0n:
+                                                                      Unit{}
+                                                                    case 1n+k3:
+                                                                      Unit{}
+                                                    case 1n+t12:
+                                                      match t12:
+                                                        case 0n:
+                                                          match k:
+                                                            case 0n:
+                                                              Unit{}
+                                                            case 1n+k0:
+                                                              match k0:
+                                                                case 0n:
+                                                                  Unit{}
+                                                                case 1n+k1:
+                                                                  match k1:
+                                                                    case 0n:
+                                                                      Unit{}
+                                                                    case 1n+k2:
+                                                                      match k2:
+                                                                        case 0n:
+                                                                          Unit{}
+                                                                        case 1n+k3:
+                                                                          Unit{}
+                                                        case 1n+t13:
+                                                          match t13:
+                                                            case 0n:
+                                                              match k:
+                                                                case 0n:
+                                                                  Unit{}
+                                                                case 1n+k0:
+                                                                  match k0:
+                                                                    case 0n:
+                                                                      Unit{}
+                                                                    case 1n+k1:
+                                                                      match k1:
+                                                                        case 0n:
+                                                                          Unit{}
+                                                                        case 1n+k2:
+                                                                          match k2:
+                                                                            case 0n:
+                                                                              Unit{}
+                                                                            case 1n+k3:
+                                                                              Unit{}
+                                                            case 1n+t14:
+                                                              match t14:
+                                                                case 0n:
+                                                                  match k:
+                                                                    case 0n:
+                                                                      Unit{}
+                                                                    case 1n+k0:
+                                                                      match k0:
+                                                                        case 0n:
+                                                                          Unit{}
+                                                                        case 1n+k1:
+                                                                          match k1:
+                                                                            case 0n:
+                                                                              Unit{}
+                                                                            case 1n+k2:
+                                                                              match k2:
+                                                                                case 0n:
+                                                                                  Unit{}
+                                                                                case 1n+k3:
+                                                                                  Unit{}
+                                                                case 1n+t15:
+                                                                  match t15:
+                                                                    case 0n:
+                                                                      match k:
+                                                                        case 0n:
+                                                                          Unit{}
+                                                                        case 1n+k0:
+                                                                          match k0:
+                                                                            case 0n:
+                                                                              Unit{}
+                                                                            case 1n+k1:
+                                                                              match k1:
+                                                                                case 0n:
+                                                                                  Unit{}
+                                                                                case 1n+k2:
+                                                                                  match k2:
+                                                                                    case 0n:
+                                                                                      Unit{}
+                                                                                    case 1n+k3:
+                                                                                      Unit{}
+                                                                    case 1n+t16:
+                                                                      match t16:
+                                                                        case 0n:
+                                                                          match k:
+                                                                            case 0n:
+                                                                              Unit{}
+                                                                            case 1n+k0:
+                                                                              match k0:
+                                                                                case 0n:
+                                                                                  Unit{}
+                                                                                case 1n+k1:
+                                                                                  match k1:
+                                                                                    case 0n:
+                                                                                      Unit{}
+                                                                                    case 1n+k2:
+                                                                                      match k2:
+                                                                                        case 0n:
+                                                                                          Unit{}
+                                                                                        case 1n+k3:
+                                                                                          Unit{}
+                                                                        case 1n+t17:
+                                                                          match t17:
+                                                                            case 0n:
+                                                                              match k:
+                                                                                case 0n:
+                                                                                  Unit{}
+                                                                                case 1n+k0:
+                                                                                  match k0:
+                                                                                    case 0n:
+                                                                                      Unit{}
+                                                                                    case 1n+k1:
+                                                                                      match k1:
+                                                                                        case 0n:
+                                                                                          Unit{}
+                                                                                        case 1n+k2:
+                                                                                          match k2:
+                                                                                            case 0n:
+                                                                                              Unit{}
+                                                                                            case 1n+k3:
+                                                                                              Unit{}
+                                                                            case 1n+t18:
+                                                                              match t18:
+                                                                                case 0n:
+                                                                                  match k:
+                                                                                    case 0n:
+                                                                                      Unit{}
+                                                                                    case 1n+k0:
+                                                                                      match k0:
+                                                                                        case 0n:
+                                                                                          Unit{}
+                                                                                        case 1n+k1:
+                                                                                          match k1:
+                                                                                            case 0n:
+                                                                                              Unit{}
+                                                                                            case 1n+k2:
+                                                                                              match k2:
+                                                                                                case 0n:
+                                                                                                  Unit{}
+                                                                                                case 1n+k3:
+                                                                                                  Unit{}
+                                                                                case 1n+t19:
+                                                                                  match t19:
+                                                                                    case 0n:
+                                                                                      match k:
+                                                                                        case 0n:
+                                                                                          Unit{}
+                                                                                        case 1n+k0:
+                                                                                          match k0:
+                                                                                            case 0n:
+                                                                                              Unit{}
+                                                                                            case 1n+k1:
+                                                                                              match k1:
+                                                                                                case 0n:
+                                                                                                  Unit{}
+                                                                                                case 1n+k2:
+                                                                                                  match k2:
+                                                                                                    case 0n:
+                                                                                                      Unit{}
+                                                                                                    case 1n+k3:
+                                                                                                      Unit{}
+                                                                                    case 1n+t20:
+                                                                                      match t20:
+                                                                                        case 0n:
+                                                                                          match k:
+                                                                                            case 0n:
+                                                                                              Unit{}
+                                                                                            case 1n+k0:
+                                                                                              match k0:
+                                                                                                case 0n:
+                                                                                                  Unit{}
+                                                                                                case 1n+k1:
+                                                                                                  match k1:
+                                                                                                    case 0n:
+                                                                                                      Unit{}
+                                                                                                    case 1n+k2:
+                                                                                                      match k2:
+                                                                                                        case 0n:
+                                                                                                          Unit{}
+                                                                                                        case 1n+k3:
+                                                                                                          Unit{}
+                                                                                        case 1n+t21:
+                                                                                          match t21:
+                                                                                            case 0n:
+                                                                                              match k:
+                                                                                                case 0n:
+                                                                                                  Unit{}
+                                                                                                case 1n+k0:
+                                                                                                  match k0:
+                                                                                                    case 0n:
+                                                                                                      Unit{}
+                                                                                                    case 1n+k1:
+                                                                                                      match k1:
+                                                                                                        case 0n:
+                                                                                                          Unit{}
+                                                                                                        case 1n+k2:
+                                                                                                          match k2:
+                                                                                                            case 0n:
+                                                                                                              Unit{}
+                                                                                                            case 1n+k3:
+                                                                                                              Unit{}
+                                                                                            case 1n+t22:
+                                                                                              match t22:
+                                                                                                case 0n:
+                                                                                                  match k:
+                                                                                                    case 0n:
+                                                                                                      Unit{}
+                                                                                                    case 1n+k0:
+                                                                                                      match k0:
+                                                                                                        case 0n:
+                                                                                                          Unit{}
+                                                                                                        case 1n+k1:
+                                                                                                          match k1:
+                                                                                                            case 0n:
+                                                                                                              Unit{}
+                                                                                                            case 1n+k2:
+                                                                                                              match k2:
+                                                                                                                case 0n:
+                                                                                                                  Unit{}
+                                                                                                                case 1n+k3:
+                                                                                                                  Unit{}
+                                                                                                case 1n+t23:
+                                                                                                  match t23:
+                                                                                                    case 0n:
+                                                                                                      match k:
+                                                                                                        case 0n:
+                                                                                                          Unit{}
+                                                                                                        case 1n+k0:
+                                                                                                          match k0:
+                                                                                                            case 0n:
+                                                                                                              Unit{}
+                                                                                                            case 1n+k1:
+                                                                                                              match k1:
+                                                                                                                case 0n:
+                                                                                                                  Unit{}
+                                                                                                                case 1n+k2:
+                                                                                                                  match k2:
+                                                                                                                    case 0n:
+                                                                                                                      Unit{}
+                                                                                                                    case 1n+k3:
+                                                                                                                      Unit{}
+                                                                                                    case 1n+t24:
+                                                                                                      match k:
+                                                                                                        case 0n:
+                                                                                                          Unit{}
+                                                                                                        case 1n+k0:
+                                                                                                          match k0:
+                                                                                                            case 0n:
+                                                                                                              Unit{}
+                                                                                                            case 1n+k1:
+                                                                                                              match k1:
+                                                                                                                case 0n:
+                                                                                                                  Unit{}
+                                                                                                                case 1n+k2:
+                                                                                                                  match k2:
+                                                                                                                    case 0n:
+                                                                                                                      Unit{}
+                                                                                                                    case 1n+k3:
+                                                                                                                      Unit{}
+
 def lp.kidcj(+cj: Nat, +f: Nat, +tag: Nat, +k: Nat,
   +hcj: {Nat.is_le(Nat.add(cj, Nat.add(1n+f, 1n+f)), 1073741824n) == True{} : Bool}) ->
   {Nat.is_le(Nat.add(lp.dk(lp.bk(tag, k), cj), Nat.add(f, f)), 1073741824n) == True{} : Bool}:
-  ?TODO
+  +b = lp.bk(tag, k)
+  +ff = Nat.add(f, f)
+  +L1 = N.add_mono(b, 2n, cj, cj, lp.bk_le(tag, k), N.le_refl(cj))
+  +L2 = N.add_mono(Nat.add(b, cj), 2n+cj, ff, ff, L1, N.le_refl(ff))
+  +L3 = N.le_rw_l(Nat.add(Nat.add(b, cj), ff), Nat.add(lp.dk(b, cj), ff), 2n+Nat.add(cj, ff),
+    Equal.cong(Nat, Nat, v => Nat.add(v, ff), Nat.add(b, cj), lp.dk(b, cj), Equal.sym(Nat, lp.dk(b, cj), Nat.add(b, cj), lp.dk_add(b, cj))), L2)
+  +e1 : {Nat.add(cj, Nat.add(1n+f, 1n+f)) == 2n+Nat.add(cj, ff) : Nat} =
+    Equal.trans(Nat, Nat.add(cj, Nat.add(1n+f, 1n+f)), Nat.add(cj, 2n+ff), 2n+Nat.add(cj, ff),
+      Equal.cong(Nat, Nat, v => Nat.add(cj, 1n+v), Nat.add(f, 1n+f), 1n+ff, N.add_succ_r(f, f)),
+      Equal.trans(Nat, Nat.add(cj, 2n+ff), 1n+Nat.add(cj, 1n+ff), 2n+Nat.add(cj, ff),
+        N.add_succ_r(cj, 1n+ff),
+        Equal.cong(Nat, Nat, v => 1n+v, Nat.add(cj, 1n+ff), 1n+Nat.add(cj, ff), N.add_succ_r(cj, ff))))
+  +L4 = N.le_rw_l(Nat.add(cj, Nat.add(1n+f, 1n+f)), 2n+Nat.add(cj, ff), 1073741824n, e1, N.toLe(Nat.add(cj, Nat.add(1n+f, 1n+f)), 1073741824n, hcj))
+  HpV.view.nat.le_from_T(Nat.add(lp.dk(b, cj), ff), 1073741824n,
+    N.le_trans(Nat.add(lp.dk(b, cj), ff), 2n+Nat.add(cj, ff), 1073741824n, L3, L4))
 
 def lp.kidtc(+e: lp.E, +P: lp.Pc, +f: Nat, +s: U32, +cj: Nat, +hsrc: lp.Src(e, P, 1n+f, s, cj),
   +hmk: {U32.is_zero(Hs.Tbl.mask(Hp.Tg(lp.m0(e), s))) == False{} : Bool}) ->
@@ -927,45 +1467,348 @@ def lp.bud(+a: Nat, +tp: Nat, +r: Nat, +T: Nat, +x: Nat, +y: Nat,
   +h1: {Nat.is_le(Nat.add(a, Nat.add(tp, r)), T) == True{} : Bool},
   +h2: {Nat.is_le(1n+Nat.add(x, y), tp) == True{} : Bool}) ->
   {Nat.is_le(Nat.add(1n+a, Nat.add(x, Nat.add(y, r))), T) == True{} : Bool}:
-  ?TODO
+  +L1 = N.toLe(1n+Nat.add(x, y), tp, h2)
+  +L2 = N.add_mono(1n+Nat.add(x, y), tp, r, r, L1, N.le_refl(r))
+  +L3 = N.le_rw_l(1n+Nat.add(Nat.add(x, y), r), 1n+Nat.add(x, Nat.add(y, r)), Nat.add(tp, r),
+    Equal.cong(Nat, Nat, v => 1n+v, Nat.add(Nat.add(x, y), r), Nat.add(x, Nat.add(y, r)), N.add_assoc(x, y, r)), L2)
+  +L4 = N.add_mono(a, a, 1n+Nat.add(x, Nat.add(y, r)), Nat.add(tp, r), N.le_refl(a), L3)
+  +L5 = N.le_rw_l(Nat.add(a, 1n+Nat.add(x, Nat.add(y, r))), 1n+Nat.add(a, Nat.add(x, Nat.add(y, r))), Nat.add(a, Nat.add(tp, r)),
+    N.add_succ_r(a, Nat.add(x, Nat.add(y, r))), L4)
+  HpV.view.nat.le_from_T(Nat.add(1n+a, Nat.add(x, Nat.add(y, r))), T,
+    N.le_trans(1n+Nat.add(a, Nat.add(x, Nat.add(y, r))), Nat.add(a, Nat.add(tp, r)), T, L5, N.toLe(Nat.add(a, Nat.add(tp, r)), T, h1)))
+
+# the masks of the table: below 4, and one without field 2 is field 3's alone
+def lp.Pm(+v: U32) -> Bool:
+  Bool.and(U32.is_lt(v, 4), Bool.or(Bool.not(U32.is_zero(U32.and(v, 1))), U32.is_eq(v, U32.and(v, 2))))
+
+def lp.tbl_pm(+n: Nat) -> {lp.Pm(Cr.Cir.Cell.get(1n, Maybe.default(&2, Cr.Cir.Cell, List.get(&2, Cr.Cir.Cell, Mc.Img.table([]), n), Cr.Cir.Cell.zero()))) == True{} : Bool}:
+  match n:
+    case 0n:
+      {==}
+    case 1n+n0:
+      match n0:
+        case 0n:
+          {==}
+        case 1n+n1:
+          match n1:
+            case 0n:
+              {==}
+            case 1n+n2:
+              match n2:
+                case 0n:
+                  {==}
+                case 1n+n3:
+                  match n3:
+                    case 0n:
+                      {==}
+                    case 1n+n4:
+                      match n4:
+                        case 0n:
+                          {==}
+                        case 1n+n5:
+                          match n5:
+                            case 0n:
+                              {==}
+                            case 1n+n6:
+                              match n6:
+                                case 0n:
+                                  {==}
+                                case 1n+n7:
+                                  match n7:
+                                    case 0n:
+                                      {==}
+                                    case 1n+n8:
+                                      match n8:
+                                        case 0n:
+                                          {==}
+                                        case 1n+n9:
+                                          match n9:
+                                            case 0n:
+                                              {==}
+                                            case 1n+n10:
+                                              match n10:
+                                                case 0n:
+                                                  {==}
+                                                case 1n+n11:
+                                                  match n11:
+                                                    case 0n:
+                                                      {==}
+                                                    case 1n+n12:
+                                                      match n12:
+                                                        case 0n:
+                                                          {==}
+                                                        case 1n+n13:
+                                                          match n13:
+                                                            case 0n:
+                                                              {==}
+                                                            case 1n+n14:
+                                                              match n14:
+                                                                case 0n:
+                                                                  {==}
+                                                                case 1n+n15:
+                                                                  match n15:
+                                                                    case 0n:
+                                                                      {==}
+                                                                    case 1n+n16:
+                                                                      match n16:
+                                                                        case 0n:
+                                                                          {==}
+                                                                        case 1n+n17:
+                                                                          match n17:
+                                                                            case 0n:
+                                                                              {==}
+                                                                            case 1n+n18:
+                                                                              match n18:
+                                                                                case 0n:
+                                                                                  {==}
+                                                                                case 1n+n19:
+                                                                                  match n19:
+                                                                                    case 0n:
+                                                                                      {==}
+                                                                                    case 1n+n20:
+                                                                                      match n20:
+                                                                                        case 0n:
+                                                                                          {==}
+                                                                                        case 1n+n21:
+                                                                                          match n21:
+                                                                                            case 0n:
+                                                                                              {==}
+                                                                                            case 1n+n22:
+                                                                                              match n22:
+                                                                                                case 0n:
+                                                                                                  {==}
+                                                                                                case 1n+n23:
+                                                                                                  match n23:
+                                                                                                    case 0n:
+                                                                                                      {==}
+                                                                                                    case 1n+n24:
+                                                                                                      {==}
+
+def lp.cell_pm(b: Bool, +n: Nat) ->
+  {lp.Pm(Cr.Cir.Cell.get(1n, Bool.pick(Cr.Cir.Cell, b, Maybe.default(&2, Cr.Cir.Cell, List.get(&2, Cr.Cir.Cell, Mc.Img.table([]), n), Cr.Cir.Cell.zero()), Cr.Cir.Cell.zero()))) == True{} : Bool}:
+  match b:
+    case True{}:
+      lp.tbl_pm(n)
+    case False{}:
+      {==}
+
+def lp.ppm(b: Bool, +x: U32, +y: U32, +hx: {lp.Pm(x) == True{} : Bool}, +hy: {lp.Pm(y) == True{} : Bool}) ->
+  {lp.Pm(Bool.pick(U32, b, x, y)) == True{} : Bool}:
+  match b:
+    case True{}:
+      hx
+    case False{}:
+      hy
+
+def lp.mask_pm(+t: U32) -> {lp.Pm(Hs.Tbl.mask(t)) == True{} : Bool}:
+  lp.ppm(U32.is_lt(t, 25), Cr.Cir.Cell.get(1n, Hs.Tbl.cell(t)),
+    Bool.pick(U32, U32.is_eq(t, Mc.K.rwt()), 3,
+      Bool.pick(U32, U32.is_le(Mc.K.app_arg(), t) && U32.is_le(t, Mc.K.arg()), 1, 0)),
+    lp.cell_pm(U32.is_lt(t, 25), U32.to_nat(t)),
+    lp.ppm(U32.is_eq(t, Mc.K.rwt()), 3, Bool.pick(U32, U32.is_le(Mc.K.app_arg(), t) && U32.is_le(t, Mc.K.arg()), 1, 0), {==},
+      lp.ppm(U32.is_le(Mc.K.app_arg(), t) && U32.is_le(t, Mc.K.arg()), 1, 0, {==}, {==})))
+
+def lp.and_t(+b: Bool) -> {Bool.and(b, True{}) == b : Bool}:
+  match b:
+    case True{}:
+      {==}
+    case False{}:
+      {==}
+
+def lp.and2_w(+b0: Bool, +b1: Bool, +rest: Word(30n)) ->
+  {U32.and(U32{WCon{b0, WCon{b1, rest}}}, 2) == U32{WCon{False{}, WCon{b1, K.word.zero(30n)}}} : U32}:
+  %Equal.sym(Bool, Bool.and(b0, False{}), False{}, P.cp.and_r_false(b0)) :
+    {U32{WCon{_, WCon{Bool.and(b1, True{}), Word.and(30n, rest, K.word.zero(30n))}}} == U32{WCon{False{}, WCon{b1, K.word.zero(30n)}}} : U32}
+  %Equal.sym(Word(30n), Word.and(30n, rest, K.word.zero(30n)), K.word.zero(30n), P.cp.word_and_zero(30n, rest)) :
+    {U32{WCon{False{}, WCon{Bool.and(b1, True{}), _}}} == U32{WCon{False{}, WCon{b1, K.word.zero(30n)}}} : U32}
+  %Equal.sym(Bool, Bool.and(b1, True{}), b1, lp.and_t(b1)) :
+    {U32{WCon{False{}, WCon{_, K.word.zero(30n)}}} == U32{WCon{False{}, WCon{b1, K.word.zero(30n)}}} : U32}
+  {==}
+
+def lp.and2_b(+b1: Bool, +h: {U32.is_zero(U32{WCon{False{}, WCon{b1, K.word.zero(30n)}}}) == False{} : Bool}) ->
+  {U32{WCon{False{}, WCon{b1, K.word.zero(30n)}}} == 2 : U32}:
+  match b1:
+    case True{}:
+      {==}
+    case False{}:
+      Empty.absurd({U32{WCon{False{}, WCon{False{}, K.word.zero(30n)}}} == 2 : U32}, N.true_ne_false(h))
+
+def lp.and2_l(+b1: Bool) -> {U32.is_lt(U32{WCon{False{}, WCon{b1, K.word.zero(30n)}}}, 4) == True{} : Bool}:
+  match b1:
+    case True{}:
+      {==}
+    case False{}:
+      {==}
 
 # the masks of the table are below 4
 def lp.mask_lt4(+t: U32) -> {U32.is_lt(Hs.Tbl.mask(t), 4) == True{} : Bool}:
-  ?TODO
+  K.bool.and_l(U32.is_lt(Hs.Tbl.mask(t), 4),
+    Bool.or(Bool.not(U32.is_zero(U32.and(Hs.Tbl.mask(t), 1))), U32.is_eq(Hs.Tbl.mask(t), U32.and(Hs.Tbl.mask(t), 2))), lp.mask_pm(t))
 
 def lp.and2_lt4(+x: U32) -> {U32.is_lt(U32.and(x, 2), 4) == True{} : Bool}:
-  ?TODO
+  match x:
+    case U32{WCon{+b0, WCon{+b1, +rest}}}:
+      %Equal.sym(U32, U32.and(U32{WCon{b0, WCon{b1, rest}}}, 2), U32{WCon{False{}, WCon{b1, K.word.zero(30n)}}}, lp.and2_w(b0, b1, rest)) :
+        {U32.is_lt(_, 4) == True{} : Bool}
+      lp.and2_l(b1)
 
 def lp.and2_eq(+x: U32, +h: {U32.is_zero(U32.and(x, 2)) == False{} : Bool}) -> {U32.and(x, 2) == 2 : U32}:
-  ?TODO
+  match x:
+    case U32{WCon{+b0, WCon{+b1, +rest}}}:
+      +E = lp.and2_w(b0, b1, rest)
+      +h2 : {U32.is_zero(U32{WCon{False{}, WCon{b1, K.word.zero(30n)}}}) == False{} : Bool} =
+        (%E : {U32.is_zero(_) == False{} : Bool}; h)
+      %Equal.sym(U32, U32.and(U32{WCon{b0, WCon{b1, rest}}}, 2), U32{WCon{False{}, WCon{b1, K.word.zero(30n)}}}, E) :
+        {_ == 2 : U32}
+      lp.and2_b(b1, h2)
+
+def lp.and63(+x: U32) -> {U32.is_lt(U32.and(x, 63), 64) == True{} : Bool}:
+  match x:
+    case U32{WCon{+b0, WCon{+b1, WCon{+b2, WCon{+b3, WCon{+b4, WCon{+b5, +rest}}}}}}}:
+      %Equal.sym(Bool, Bool.and(b0, True{}), b0, lp.and_t(b0)) :
+        {U32.is_lt(U32{WCon{_, WCon{Bool.and(b1, True{}), WCon{Bool.and(b2, True{}), WCon{Bool.and(b3, True{}), WCon{Bool.and(b4, True{}), WCon{Bool.and(b5, True{}), Word.and(26n, rest, K.word.zero(26n))}}}}}}}, 64) == True{} : Bool}
+      %Equal.sym(Bool, Bool.and(b1, True{}), b1, lp.and_t(b1)) :
+        {U32.is_lt(U32{WCon{b0, WCon{_, WCon{Bool.and(b2, True{}), WCon{Bool.and(b3, True{}), WCon{Bool.and(b4, True{}), WCon{Bool.and(b5, True{}), Word.and(26n, rest, K.word.zero(26n))}}}}}}}, 64) == True{} : Bool}
+      %Equal.sym(Bool, Bool.and(b2, True{}), b2, lp.and_t(b2)) :
+        {U32.is_lt(U32{WCon{b0, WCon{b1, WCon{_, WCon{Bool.and(b3, True{}), WCon{Bool.and(b4, True{}), WCon{Bool.and(b5, True{}), Word.and(26n, rest, K.word.zero(26n))}}}}}}}, 64) == True{} : Bool}
+      %Equal.sym(Bool, Bool.and(b3, True{}), b3, lp.and_t(b3)) :
+        {U32.is_lt(U32{WCon{b0, WCon{b1, WCon{b2, WCon{_, WCon{Bool.and(b4, True{}), WCon{Bool.and(b5, True{}), Word.and(26n, rest, K.word.zero(26n))}}}}}}}, 64) == True{} : Bool}
+      %Equal.sym(Bool, Bool.and(b4, True{}), b4, lp.and_t(b4)) :
+        {U32.is_lt(U32{WCon{b0, WCon{b1, WCon{b2, WCon{b3, WCon{_, WCon{Bool.and(b5, True{}), Word.and(26n, rest, K.word.zero(26n))}}}}}}}, 64) == True{} : Bool}
+      %Equal.sym(Bool, Bool.and(b5, True{}), b5, lp.and_t(b5)) :
+        {U32.is_lt(U32{WCon{b0, WCon{b1, WCon{b2, WCon{b3, WCon{b4, WCon{_, Word.and(26n, rest, K.word.zero(26n))}}}}}}}, 64) == True{} : Bool}
+      %Equal.sym(Word(26n), Word.and(26n, rest, K.word.zero(26n)), K.word.zero(26n), P.cp.word_and_zero(26n, rest)) :
+        {U32.is_lt(U32{WCon{b0, WCon{b1, WCon{b2, WCon{b3, WCon{b4, WCon{b5, _}}}}}}}, 64) == True{} : Bool}
+      {==}
+
+def lp.and3(+x: U32) -> {U32.is_lt(U32.and(x, 3), 4) == True{} : Bool}:
+  match x:
+    case U32{WCon{+b0, WCon{+b1, +rest}}}:
+      %Equal.sym(Bool, Bool.and(b0, True{}), b0, lp.and_t(b0)) :
+        {U32.is_lt(U32{WCon{_, WCon{Bool.and(b1, True{}), Word.and(30n, rest, K.word.zero(30n))}}}, 4) == True{} : Bool}
+      %Equal.sym(Bool, Bool.and(b1, True{}), b1, lp.and_t(b1)) :
+        {U32.is_lt(U32{WCon{b0, WCon{_, Word.and(30n, rest, K.word.zero(30n))}}}, 4) == True{} : Bool}
+      %Equal.sym(Word(30n), Word.and(30n, rest, K.word.zero(30n)), K.word.zero(30n), P.cp.word_and_zero(30n, rest)) :
+        {U32.is_lt(U32{WCon{b0, WCon{b1, _}}}, 4) == True{} : Bool}
+      {==}
+
+def lp.lt4n(+td: U32, +hl: {U32.is_lt(td, 4) == True{} : Bool}) -> N.Le(1n+U32.to_nat(td), 4n):
+  N.rel_lt(U32.cmp(td, 4), U32.to_nat(td), U32.to_nat(4), N.U32.rel(td, 4), hl)
+
+def lp.td4.go(n: Nat, +td: U32, -G: U32 -> Type, +e: {U32.to_nat(td) == n : Nat}, h: N.Le(1n+n, 4n),
+  g0: G(0), g1: G(1), g2: G(2), g3: G(3)) -> G(td):
+  match n:
+    case 0n:
+      %Equal.sym(U32, td, 0, P.cp.u32_to_nat_inj(td, 0, e)) : G(_)
+      g0
+    case 1n+n1:
+      match n1:
+        case 0n:
+          %Equal.sym(U32, td, 1, P.cp.u32_to_nat_inj(td, 1, e)) : G(_)
+          g1
+        case 1n+n2:
+          match n2:
+            case 0n:
+              %Equal.sym(U32, td, 2, P.cp.u32_to_nat_inj(td, 2, e)) : G(_)
+              g2
+            case 1n+n3:
+              match n3:
+                case 0n:
+                  %Equal.sym(U32, td, 3, P.cp.u32_to_nat_inj(td, 3, e)) : G(_)
+                  g3
+                case 1n+n4:
+                  Empty.absurd(G(td), h)
+
+def lp.td4(+td: U32, +hl: {U32.is_lt(td, 4) == True{} : Bool}, -G: U32 -> Type,
+  g0: G(0), g1: G(1), g2: G(2), g3: G(3)) -> G(td):
+  lp.td4.go(U32.to_nat(td), td, G, {==}, lp.lt4n(td, hl), g0, g1, g2, g3)
+
+# a BUILD header of a cell's tag and quantity, and todo bits below 4, fits
+def lp.fits(+m0: Cr.Cir.Cells, +s: U32, +td: U32, +hl: {U32.is_lt(td, 4) == True{} : Bool}) ->
+  {Hs.Hd.fits(Hp.Tg(m0, s), Hp.Qn(m0, s), Mc.F.build(), td) == True{} : Bool}:
+  +h2 = K.bool.and_i(U32.is_lt(Hp.Tg(m0, s), 64), U32.is_lt(Hp.Qn(m0, s), 4),
+    lp.and63(Hp.Fd(0n, m0, s)), lp.and3(U32.shrn(Hp.Fd(0n, m0, s), 6n)))
+  +h3 = K.bool.and_i(U32.is_lt(Hp.Tg(m0, s), 64) && U32.is_lt(Hp.Qn(m0, s), 4), U32.is_eq(U32.and(Mc.F.build(), 4294959359), 0), h2, {==})
+  K.bool.and_i(U32.is_lt(Hp.Tg(m0, s), 64) && U32.is_lt(Hp.Qn(m0, s), 4) && U32.is_eq(U32.and(Mc.F.build(), 4294959359), 0),
+    U32.is_lt(td, 524288), h3, lp.td4(td, hl, v => {U32.is_lt(v, 524288) == True{} : Bool}, {==}, {==}, {==}, {==}))
+
+def lp.hd_and(+m0: Cr.Cir.Cells, +s: U32, +td: U32, +hl: {U32.is_lt(td, 4) == True{} : Bool}, +bit: U32,
+  +hsub: {U32.and(24576, bit) == bit : U32}) ->
+  {U32.and(lp.Hd(m0, s, td), bit) == U32.and(U32.shln(U32.and(td, 3), 13n), bit) : U32}:
+  +h = lp.Hd(m0, s, td)
+  Equal.trans(U32, U32.and(h, bit), U32.and(U32.and(h, 24576), bit), U32.and(U32.shln(U32.and(td, 3), 13n), bit),
+    Equal.trans(U32, U32.and(h, bit), U32.and(h, U32.and(24576, bit)), U32.and(U32.and(h, 24576), bit),
+      Equal.cong(U32, U32, z => U32.and(h, z), bit, U32.and(24576, bit), Equal.sym(U32, U32.and(24576, bit), bit, hsub)),
+      Equal.sym(U32, U32.and(U32.and(h, 24576), bit), U32.and(h, U32.and(24576, bit)), Hs.mask.and_and(h, 24576, bit))),
+    Equal.cong(U32, U32, z => U32.and(z, bit), U32.and(h, 24576), U32.shln(U32.and(td, 3), 13n),
+      Hs.hd.todo_of(Hp.Tg(m0, s), Hp.Qn(m0, s), Mc.F.build(), td, lp.fits(m0, s, td, hl))))
+
+def lp.tf3b(+b1: Bool) ->
+  {Bool.pick(U32, U32.is_ne(U32.and(U32.shln(U32.and(U32{WCon{False{}, WCon{b1, K.word.zero(30n)}}}, 3), 13n), 8192), 0), 2, 3) == U32.from_nat(3n) : U32}:
+  match b1:
+    case True{}:
+      {==}
+    case False{}:
+      {==}
+
+def lp.tf3w(+mk: U32) ->
+  {Bool.pick(U32, U32.is_ne(U32.and(U32.shln(U32.and(U32.and(mk, 2), 3), 13n), 8192), 0), 2, 3) == U32.from_nat(3n) : U32}:
+  match mk:
+    case U32{WCon{+b0, WCon{+b1, +rest}}}:
+      %Equal.sym(U32, U32.and(U32{WCon{b0, WCon{b1, rest}}}, 2), U32{WCon{False{}, WCon{b1, K.word.zero(30n)}}}, lp.and2_w(b0, b1, rest)) :
+        {Bool.pick(U32, U32.is_ne(U32.and(U32.shln(U32.and(_, 3), 13n), 8192), 0), 2, 3) == U32.from_nat(3n) : U32}
+      lp.tf3b(b1)
 
 # the header of a BUILD copy
 def lp.hd_bld(+m0: Cr.Cir.Cells, +s: U32, +td: U32, +hl: {U32.is_lt(td, 4) == True{} : Bool}) ->
   {U32.is_ne(U32.and(lp.Hd(m0, s, td), Mc.F.build()), 0) == True{} : Bool}:
-  ?TODO
+  Hs.hd.has_of(Hp.Tg(m0, s), Hp.Qn(m0, s), Mc.F.build(), td, Mc.F.build(), lp.fits(m0, s, td, hl), {==})
 
 def lp.hd_td(+m0: Cr.Cir.Cells, +s: U32, +td: U32, +hl: {U32.is_lt(td, 4) == True{} : Bool},
   +hz: {U32.is_zero(td) == False{} : Bool}) ->
   {U32.is_zero(U32.and(lp.Hd(m0, s, td), 24576)) == False{} : Bool}:
-  ?TODO
+  %Equal.sym(U32, U32.and(lp.Hd(m0, s, td), 24576), U32.shln(U32.and(td, 3), 13n),
+    Hs.hd.todo_of(Hp.Tg(m0, s), Hp.Qn(m0, s), Mc.F.build(), td, lp.fits(m0, s, td, hl))) : {U32.is_zero(_) == False{} : Bool}
+  lp.td4(td, hl, v => {U32.is_zero(v) == False{} : Bool} -> {U32.is_zero(U32.shln(U32.and(v, 3), 13n)) == False{} : Bool},
+    h => h, h => {==}, h => {==}, h => {==})(hz)
 
 def lp.hd_tf2(+m0: Cr.Cir.Cells, +s: U32, +td: U32, +hl: {U32.is_lt(td, 4) == True{} : Bool},
   +hb: {U32.is_zero(U32.and(td, 1)) == False{} : Bool}) ->
   {lp.tf(lp.Hd(m0, s, td)) == U32.from_nat(2n) : U32}:
-  ?TODO
+  %Equal.sym(U32, U32.and(lp.Hd(m0, s, td), 8192), U32.and(U32.shln(U32.and(td, 3), 13n), 8192),
+    lp.hd_and(m0, s, td, hl, 8192, {==})) : {Bool.pick(U32, U32.is_ne(_, 0), 2, 3) == U32.from_nat(2n) : U32}
+  lp.td4(td, hl, v => {U32.is_zero(U32.and(v, 1)) == False{} : Bool} ->
+      {Bool.pick(U32, U32.is_ne(U32.and(U32.shln(U32.and(v, 3), 13n), 8192), 0), 2, 3) == U32.from_nat(2n) : U32},
+    h => K.bool.tf({Bool.pick(U32, U32.is_ne(U32.and(U32.shln(U32.and(0, 3), 13n), 8192), 0), 2, 3) == U32.from_nat(2n) : U32}, h),
+    h => {==},
+    h => K.bool.tf({Bool.pick(U32, U32.is_ne(U32.and(U32.shln(U32.and(2, 3), 13n), 8192), 0), 2, 3) == U32.from_nat(2n) : U32}, h),
+    h => {==})(hb)
 
 def lp.hd_tf3(+m0: Cr.Cir.Cells, +s: U32, +mk: U32) ->
   {lp.tf(lp.Hd(m0, s, U32.and(mk, 2))) == U32.from_nat(3n) : U32}:
-  ?TODO
+  %Equal.sym(U32, U32.and(lp.Hd(m0, s, U32.and(mk, 2)), 8192), U32.and(U32.shln(U32.and(U32.and(mk, 2), 3), 13n), 8192),
+    lp.hd_and(m0, s, U32.and(mk, 2), lp.and2_lt4(mk), 8192, {==})) : {Bool.pick(U32, U32.is_ne(_, 0), 2, 3) == U32.from_nat(3n) : U32}
+  lp.tf3w(mk)
 
 def lp.hd_sub2(+m0: Cr.Cir.Cells, +s: U32, +td: U32, +hl: {U32.is_lt(td, 4) == True{} : Bool},
   +hb: {U32.is_zero(U32.and(td, 1)) == False{} : Bool}) ->
   {U32.sub(lp.Hd(m0, s, td), lp.tb(2n)) == lp.Hd(m0, s, U32.and(td, 2)) : U32}:
-  ?TODO
+  +tg = Hp.Tg(m0, s)
+  +qn = Hp.Qn(m0, s)
+  +ht = lp.and63(Hp.Fd(0n, m0, s))
+  +hq = lp.and3(U32.shrn(Hp.Fd(0n, m0, s), 6n))
+  lp.td4(td, hl, v => {U32.is_zero(U32.and(v, 1)) == False{} : Bool} ->
+      {U32.sub(Mc.Img.header(tg, qn, Mc.F.build(), v), 8192) == Mc.Img.header(tg, qn, Mc.F.build(), U32.and(v, 2)) : U32},
+    h => K.bool.tf({U32.sub(Mc.Img.header(tg, qn, Mc.F.build(), 0), 8192) == Mc.Img.header(tg, qn, Mc.F.build(), U32.and(0, 2)) : U32}, h),
+    h => P.cp.sub_todo_bit(tg, qn, 1, 1, ht, hq, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}),
+    h => K.bool.tf({U32.sub(Mc.Img.header(tg, qn, Mc.F.build(), 2), 8192) == Mc.Img.header(tg, qn, Mc.F.build(), U32.and(2, 2)) : U32}, h),
+    h => P.cp.sub_todo_bit(tg, qn, 3, 1, ht, hq, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}))(hb)
 
 def lp.hd_sub3(+m0: Cr.Cir.Cells, +s: U32, +mk: U32, +hz: {U32.is_zero(U32.and(mk, 2)) == False{} : Bool}) ->
   {U32.sub(lp.Hd(m0, s, U32.and(mk, 2)), lp.tb(3n)) == lp.Hd(m0, s, 0) : U32}:
-  ?TODO
+  %Equal.sym(U32, U32.and(mk, 2), 2, lp.and2_eq(mk, hz)) : {U32.sub(lp.Hd(m0, s, _), lp.tb(3n)) == lp.Hd(m0, s, 0) : U32}
+  P.cp.sub_todo_bit(Hp.Tg(m0, s), Hp.Qn(m0, s), 2, 2, lp.and63(Hp.Fd(0n, m0, s)), lp.and3(U32.shrn(Hp.Fd(0n, m0, s), 6n)),
+    {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==})
 
 # the binders above the field k, by the table, from the new cell's header
 def lp.bu(+e: lp.E, +m: Cr.Cir.Cells, +n: U32, +s: U32, +td: U32, +k: Nat, +cj: Nat,
@@ -1061,7 +1904,7 @@ def lp.kid_fr(z: Bool, +e: lp.E, +Pk: lp.Pc, +k: Nat, +f: Nat, +s: U32, +n: U32,
 # the tag of a header
 def lp.hd_tg(+m0: Cr.Cir.Cells, +s: U32, +td: U32, +hl: {U32.is_lt(td, 4) == True{} : Bool}) ->
   {U32.and(lp.Hd(m0, s, td), 63) == Hp.Tg(m0, s) : U32}:
-  ?TODO
+  Hs.hd.tag_of(Hp.Tg(m0, s), Hp.Qn(m0, s), Mc.F.build(), td, lp.fits(m0, s, td, hl))
 
 # a node's source is a term cell (or an auxiliary one)
 def lp.src_tg(+e: lp.E, +P: lp.Pc, +f: Nat, +s: U32, +cj: Nat, +hsrc: lp.Src(e, P, 1n+f, s, cj)) ->
@@ -1086,7 +1929,9 @@ def lp.hbl3(+e: lp.E, +m: Cr.Cir.Cells, +n: U32, +s: U32, +cj: Nat,
 
 def lp.cj_le(+cj: Nat, +g: Nat, +hcj: {Nat.is_le(Nat.add(cj, Nat.add(g, g)), 1073741824n) == True{} : Bool}) ->
   {Nat.is_le(cj, 1073741824n) == True{} : Bool}:
-  ?TODO
+  HpV.view.nat.le_from_T(cj, 1073741824n,
+    N.le_trans(cj, Nat.add(cj, Nat.add(g, g)), 1073741824n, N.le_add_r(cj, Nat.add(g, g)),
+      N.toLe(Nat.add(cj, Nat.add(g, g)), 1073741824n, hcj)))
 
 # ImgOK of the heap, from the loop's invariant
 def lp.gi_io(+e: lp.E, +m: Cr.Cir.Cells, +fr: U32, +nx: U32, +pg: U32, +nw: List<&2, U32>,
@@ -1298,9 +2143,12 @@ def lp.nf3(+funcs: List<&2, Cr.Cir.Func>, +e: lp.E, +f: Nat, ih: lp.NT(funcs, e,
                 lp.sf1_ln(e, N2, n, nw0, m, m3, hf1s))),
             k))), hpb, hk2, k, ih)
 
-def lp.and1z(+mk: U32, +hz: {U32.is_zero(U32.and(mk, 1)) == True{} : Bool}, +hl: {U32.is_lt(mk, 4) == True{} : Bool}) ->
+def lp.and1z(+mk: U32, +hz: {U32.is_zero(U32.and(mk, 1)) == True{} : Bool}, +hl: {lp.Pm(mk) == True{} : Bool}) ->
   {mk == U32.and(mk, 2) : U32}:
-  ?TODO
+  +hp2 = K.bool.and_r(U32.is_lt(mk, 4), Bool.or(Bool.not(U32.is_zero(U32.and(mk, 1))), U32.is_eq(mk, U32.and(mk, 2))), hl)
+  +he : {U32.is_eq(mk, U32.and(mk, 2)) == True{} : Bool} =
+    (%hz : {Bool.or(Bool.not(_), U32.is_eq(mk, U32.and(mk, 2))) == True{} : Bool}; hp2)
+  P.cp.u32_is_eq_ok(mk, U32.and(mk, 2), he)
 
 # a node whose field 2 is to copy
 def lp.nf2(+funcs: List<&2, Cr.Cir.Func>, +e: lp.E, +f: Nat, ih: lp.NT(funcs, e, f), ih3: lp.NT(funcs, e, f), +P: lp.Pc, +s: U32, +n: U32, +p: U32,
@@ -1400,7 +2248,7 @@ def lp.node1(+funcs: List<&2, Cr.Cir.Func>, +e: lp.E, +f: Nat, ih: lp.NT(funcs, 
   K.bool.case(z2, G2,
     hz2 => hpb => k => ih => ih3 => lp.nf3(funcs, e, f, ih, P, s, n, p, cj, cjp, m, m, fr, nx, pg, nw0, Nil{}, rsv, a5, a7, a8, a9, a11, a12, a13,
       hgi, hgd, hsrc, hmk, hin, hds,
-      (%lp.and1z(mk, hz2, lp.mask_lt4(tg)) : {Hp.Fd(0n, m, n) == lp.Hd(lp.m0(e), s, _) : U32}; hhd),
+      (%lp.and1z(mk, hz2, lp.mask_pm(tg)) : {Hp.Fd(0n, m, n) == lp.Hd(lp.m0(e), s, _) : U32}; hhd),
       hf1, hf3, hpm, hpb, hcj,
       (%Equal.sym(Bool, z2, True{}, hz2) : lp.Kid(_, e, P2, 2n, f, s, n, cj, m, Nil{});
         Equal.cong(U32, lp.KP, v => lp.KP{v, Nil{}}, Hp.Fd(2n, m, n), Hp.Fd(2n, lp.m0(e), s), hf2)),

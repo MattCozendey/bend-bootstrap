@@ -35,6 +35,7 @@ import ./sem_tree_makeapp.bend as SMA
 import ./sem_img_root.bend as SIR
 import ../Machine/routines/prims.bend as RP
 import ../Cir/simulation_numbers.bend as Z
+import ./sem_inline_prims.bend as IPr
 
 def ep2.file() -> Unit:
   Unit{}
@@ -267,3 +268,143 @@ def ep2.fin(+x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +nregs
                   ep2.kept.trans(s1, s2, s3, RR, SE.se.kept.app_r(s1, s2, [a1, ad], RR, hk2),
                     SE.se.kept.tail(s2, s3, ad, RR, hk3))))))))
   SE.se.exec.seq(x, bd, F, Mc.M.dec(r0), Mc.M.do([Mc.M.dec(r1)]), s1, Qn, ex)
+
+# =============================================================================
+# Section 3: the eval steps of a call that a prim law covers
+# =============================================================================
+
+def ep2.v_is_some(r: Maybe<&2, Bk.Term>, +t: Bk.Term, +h: {Hp.V.is(r, t) == True{} : Bool}) -> {r == Some{t} : Maybe<&2, Bk.Term>}:
+  match r:
+    case Some{+u}:
+      Equal.cong(Bk.Term, Maybe<&2, Bk.Term>, z => Some{z}, u, t, C.term.is_eq_ok(u, t, h))
+    case None{}:
+      K.bool.ff({None{} == Some{t} : Maybe<&2, Bk.Term>}, h)
+
+# a stuck term does not step to a value
+def ep2.stuck_val(+ds: List<&2, Bk.Def>, +t: Bk.Term, +v: Bk.Term, -G: Type,
+  hs: SS.Eval.stuck(ds, t), hp: Pr.Steps(ds, t, v),
+  +hv: {El.Eval.vals(ds, v, False{}) == True{} : Bool}) -> G:
+  (+k1, p1) = hs
+  (+u1, p2) = p1
+  (+hk1, p3) = p2
+  (hnv1, hns1) = p3
+  (+k2, +hk2) = hp
+  +hns2 = AP.am.ev.stops(ds, v, hv)
+  +eu = SE.se.eval_nf.unique(k1, 1n+k2, ds, t, u1, v, hk1, hk2, hns1, hns2)
+  +hv1 : {El.Eval.vals(ds, u1, False{}) == True{} : Bool} =
+    %Equal.sym(Bk.Term, u1, v, eu) : {El.Eval.vals(ds, _, False{}) == True{} : Bool}
+    hv
+  K.bool.tf(G, Equal.trans(Bool, True{}, El.Eval.vals(ds, u1, False{}), False{},
+    Equal.sym(Bool, El.Eval.vals(ds, u1, False{}), True{}, hv1), hnv1))
+
+# the target steps to the call (or both are stuck), the call steps to v: the target steps to v
+def ep2.steps(+ds: List<&2, Bk.Def>, +target: Bk.Term, +ct: Bk.Term, +v: Bk.Term, bd: SS.Bound,
+  hst: Or(SS.Steps0B(ds, target, ct, bd), SS.Eval.stuck(ds, target) & SS.Eval.stuck(ds, ct)),
+  hp: Pr.Steps(ds, ct, v),
+  +hv: {El.Eval.vals(ds, v, False{}) == True{} : Bool},
+  tb: SS.TermBound(ds, target, bd)) -> SS.Steps0B(ds, target, v, bd):
+  match hst:
+    case Inl{h}:
+      (+k, +hk) = hp
+      SE.se.steps0.trans.go(ds, target, ct, v, bd, SE.se.steps0.to_steps(ds, target, ct, bd, h), (1n+k, hk), tb)
+    case Inr{hp2}:
+      (hs1, hs2) = hp2
+      ep2.stuck_val(ds, ct, v, SS.Steps0B(ds, target, v, bd), hs2, hp, hv)
+
+# =============================================================================
+# Section 4: the value of an argument cell from its tag
+# =============================================================================
+
+def ep2.keep_ok(zero: Bool, r: Maybe<&2, Bk.Term>, +x: Hp.Cx, +meta: Mc.Img.Trie, +m: Cr.Cir.Cells, +c: U32, +d: Nat, +t: Bk.Term,
+  +e: {SS.V.keep(zero, r, x, meta, m, c, d) == Some{t} : Maybe<&2, Bk.Term>}) -> {r == Some{t} : Maybe<&2, Bk.Term>}:
+  match zero r:
+    case False{} Some{+u}:
+      K.bool.case(SS.V.chk(x, meta, m, c, d, u), {Some{u} == Some{t} : Maybe<&2, Bk.Term>},
+        ht => (%ht : {Bool.pick(Maybe<&2, Bk.Term>, _, Some{u}, None{}) == Some{t} : Maybe<&2, Bk.Term>}; e),
+        hf => HpV.view.maybe.absurd(Bk.Term, {Some{u} == Some{t} : Maybe<&2, Bk.Term>}, t,
+          (%hf : {Bool.pick(Maybe<&2, Bk.Term>, _, Some{u}, None{}) == Some{t} : Maybe<&2, Bk.Term>}; e)))
+    case False{} None{}:
+      HpV.view.maybe.absurd(Bk.Term, {None{} == Some{t} : Maybe<&2, Bk.Term>}, t, e)
+    case True{} _:
+      HpV.view.maybe.absurd(Bk.Term, {r == Some{t} : Maybe<&2, Bk.Term>}, t, e)
+
+# a cell of tag T whose build ignores its parts (u32 20, nat 21, word 19) reads as that build
+def ep2.view(g: Nat, +x: Hp.Cx, +meta: Mc.Img.Trie, +m: Cr.Cir.Cells, +c: U32, +d: Nat, +t: Bk.Term, +T: U32,
+  +e: {SS.V.tm(g, x, meta, m, c, d) == Some{t} : Maybe<&2, Bk.Term>},
+  +et: {Hp.Tg(m, c) == T : U32},
+  hb: @f: Nat -> {Hp.V.build(U32.to_nat(T), x, m, c, d, Hp.V.quan(Hp.Qn(m, c)),
+      e2 => SS.V.tm(1n+f, x, meta, m, Hp.Fd(2n, m, c), e2), e3 => SS.V.tm(1n+f, x, meta, m, Hp.Fd(3n, m, c), e3),
+      tg => d1 => d2 => k => Hp.V.aux(m, Hp.Fd(3n, m, c), tg, SS.V.tm(f, x, meta, m, Hp.Fd(2n, m, Hp.Fd(3n, m, c)), d1),
+        SS.V.tm(f, x, meta, m, Hp.Fd(3n, m, Hp.Fd(3n, m, c)), d2), k)) ==
+    Hp.V.build(U32.to_nat(T), x, m, c, d, Hp.V.quan(Hp.Qn(m, c)), e => None{}, e => None{}, tg => d1 => d2 => k => None{}) :
+    Maybe<&2, Bk.Term>}) ->
+  {Hp.V.build(U32.to_nat(T), x, m, c, d, Hp.V.quan(Hp.Qn(m, c)), e => None{}, e => None{}, tg => d1 => d2 => k => None{}) == Some{t} :
+    Maybe<&2, Bk.Term>}:
+  match g:
+    case 0n:
+      HpV.view.maybe.absurd(Bk.Term, {Hp.V.build(U32.to_nat(T), x, m, c, d, Hp.V.quan(Hp.Qn(m, c)), e => None{}, e => None{}, tg => d1 => d2 => k => None{}) == Some{t} :
+        Maybe<&2, Bk.Term>}, t, e)
+    case 1n:
+      +eb = ep2.keep_ok(U32.is_zero(c), Hp.V.build(U32.to_nat(Hp.Tg(m, c)), x, m, c, d, Hp.V.quan(Hp.Qn(m, c)),
+        e2 => None{}, e3 => None{}, tg => d1 => d2 => k => None{}), x, meta, m, c, d, t, e)
+      (%et : {Hp.V.build(U32.to_nat(_), x, m, c, d, Hp.V.quan(Hp.Qn(m, c)), e2 => None{}, e3 => None{}, tg => d1 => d2 => k => None{}) == Some{t} :
+        Maybe<&2, Bk.Term>}; eb)
+    case 2n+f:
+      +p = Hp.Fd(3n, m, c)
+      +eb = ep2.keep_ok(U32.is_zero(c), Hp.V.build(U32.to_nat(Hp.Tg(m, c)), x, m, c, d, Hp.V.quan(Hp.Qn(m, c)),
+        e2 => SS.V.tm(1n+f, x, meta, m, Hp.Fd(2n, m, c), e2), e3 => SS.V.tm(1n+f, x, meta, m, p, e3),
+        tg => d1 => d2 => k => Hp.V.aux(m, p, tg, SS.V.tm(f, x, meta, m, Hp.Fd(2n, m, p), d1), SS.V.tm(f, x, meta, m, Hp.Fd(3n, m, p), d2), k)),
+        x, meta, m, c, d, t, e)
+      +eb2 = (%et : {Hp.V.build(U32.to_nat(_), x, m, c, d, Hp.V.quan(Hp.Qn(m, c)),
+        e2 => SS.V.tm(1n+f, x, meta, m, Hp.Fd(2n, m, c), e2), e3 => SS.V.tm(1n+f, x, meta, m, p, e3),
+        tg => d1 => d2 => k => Hp.V.aux(m, p, tg, SS.V.tm(f, x, meta, m, Hp.Fd(2n, m, p), d1), SS.V.tm(f, x, meta, m, Hp.Fd(3n, m, p), d2), k)) == Some{t} :
+        Maybe<&2, Bk.Term>}; eb)
+      Equal.trans(Maybe<&2, Bk.Term>,
+        Hp.V.build(U32.to_nat(T), x, m, c, d, Hp.V.quan(Hp.Qn(m, c)), e => None{}, e => None{}, tg => d1 => d2 => k => None{}),
+        Hp.V.build(U32.to_nat(T), x, m, c, d, Hp.V.quan(Hp.Qn(m, c)),
+          e2 => SS.V.tm(1n+f, x, meta, m, Hp.Fd(2n, m, c), e2), e3 => SS.V.tm(1n+f, x, meta, m, p, e3),
+          tg => d1 => d2 => k => Hp.V.aux(m, p, tg, SS.V.tm(f, x, meta, m, Hp.Fd(2n, m, p), d1), SS.V.tm(f, x, meta, m, Hp.Fd(3n, m, p), d2), k)),
+        Some{t}, Equal.sym(Maybe<&2, Bk.Term>, _, _, hb(f)), eb2)
+
+def ep2.view_u32(g: Nat, +x: Hp.Cx, +meta: Mc.Img.Trie, +m: Cr.Cir.Cells, +c: U32, +t: Bk.Term,
+  +e: {SS.V.tm(g, x, meta, m, c, 0n) == Some{t} : Maybe<&2, Bk.Term>},
+  +et: {Hp.Tg(m, c) == 20 : U32}) -> {t == Pr.T.u32(Hp.Fd(2n, m, c)) : Bk.Term}:
+  +eb = ep2.view(g, x, meta, m, c, 0n, t, 20, e, et, f => {==})
+  Equal.trans(Bk.Term, t, Hp.V.u32(Hp.Fd(2n, m, c)), Pr.T.u32(Hp.Fd(2n, m, c)),
+    Equal.sym(Bk.Term, Hp.V.u32(Hp.Fd(2n, m, c)), t, IPr.ip.some_inj(Bk.Term, Hp.V.u32(Hp.Fd(2n, m, c)), t, eb)),
+    IPr.ip.v_u32_eq(Hp.Fd(2n, m, c)))
+
+def ep2.view_nat(g: Nat, +x: Hp.Cx, +meta: Mc.Img.Trie, +m: Cr.Cir.Cells, +c: U32, +t: Bk.Term,
+  +e: {SS.V.tm(g, x, meta, m, c, 0n) == Some{t} : Maybe<&2, Bk.Term>},
+  +et: {Hp.Tg(m, c) == 21 : U32}) -> {t == Pr.T.nat(U32.to_nat(Hp.Fd(2n, m, c))) : Bk.Term}:
+  +eb = ep2.view(g, x, meta, m, c, 0n, t, 21, e, et, f => {==})
+  Equal.trans(Bk.Term, t, Hp.V.nat(U32.to_nat(Hp.Fd(2n, m, c))), Pr.T.nat(U32.to_nat(Hp.Fd(2n, m, c))),
+    Equal.sym(Bk.Term, Hp.V.nat(U32.to_nat(Hp.Fd(2n, m, c))), t, IPr.ip.some_inj(Bk.Term, Hp.V.nat(U32.to_nat(Hp.Fd(2n, m, c))), t, eb)),
+    IPr.ip.v_nat_eq(U32.to_nat(Hp.Fd(2n, m, c))))
+
+# the head root of a CgH: its cell is a cell and holds its term
+def ep2.root(+x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +st: Cr.Cir.State, +L: List<&2, U32>,
+  +c: U32, +t: Bk.Term, +rs: List<&2, Hp.Rt>, +sp: U32, +fs: List<&2, A.AF>,
+  +hh: {SS.CgH(x, meta, nregs, st, L, Con{Hp.Rt{c, 0n, t}, rs}, sp, fs, []) == True{} : Bool}) ->
+  {SS.V.at(x, meta, st, c, 0n) == Some{t} : Maybe<&2, Bk.Term>} & {Lg.St.is_cell(st, c) == True{} : Bool}:
+  +r0 = {Con{Hp.Rt{c, 0n, t}, rs} : List<&2, Hp.Rt>}
+  +m = Lg.St.cells(st)
+  +c1 = SS.Room(x, meta, nregs, st, L)
+  +c2 = Hp.Cnt(m, L, r0)
+  +c3 = Hp.Clo(x, st, L)
+  +c4 = SS.Rts(r0, x, meta, st)
+  +c5 = SS.Frs(fs, x, meta, st, sp)
+  +c6 = SS.Chs([], x, meta, st)
+  +c7 = SS.Cov(x, st, L, r0, sp, fs, [])
+  +g6 = K.bool.and_l(c1 && c2 && c3 && c4 && c5 && c6, c7, hh)
+  +g5 = K.bool.and_l(c1 && c2 && c3 && c4 && c5, c6, g6)
+  +g4 = K.bool.and_l(c1 && c2 && c3 && c4, c5, g5)
+  +hrts = K.bool.and_r(c1 && c2 && c3, c4, g4)
+  +o1 = Hp.V.own(x, st, c) || Hp.V.img(x, m, c)
+  +o2 = Cr.Cir.is_cell(c, Lg.St.image(st), Lg.St.first(st), Lg.St.next(st))
+  +o3 = SS.V.held.at(x, meta, st, c, 0n, t)
+  +h1 = K.bool.and_l(o1 && o2 && o3, SS.Rts(rs, x, meta, st), hrts)
+  +hheld = K.bool.and_r(o1 && o2, o3, h1)
+  +hcell = K.bool.and_r(o1, o2, K.bool.and_l(o1 && o2, o3, h1))
+  +his = K.bool.and_l(Hp.V.is(SS.V.at(x, meta, st, c, 0n), t), Hp.V.rc(U32.to_nat(Lg.St.next(st)), m, c, 0n), hheld)
+  (ep2.v_is_some(SS.V.at(x, meta, st, c, 0n), t, his), hcell)

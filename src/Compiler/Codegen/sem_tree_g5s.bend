@@ -22,8 +22,8 @@ def tg5.Ef(t: Bk.Term, +n: Nat) -> Bool:
   match t n:
     case Bk.Term.Lam{+q, +b} 0n:
       (El.Quan.live(q) || Bool.not(Cg.Cg.free_in(b, 0n))) && tg5.Ef(b, 0n)
-    case Bk.Term.Lam{+q, b} 1n+s:
-      El.Quan.live(q) && tg5.Ef(b, s)
+    case Bk.Term.Lam{+q, +b} 1n+s:
+      (El.Quan.live(q) || Bool.not(Cg.Cg.free_in(b, 0n))) && tg5.Ef(b, s)
     case Bk.Term.Prj{b} 0n:
       tg5.Ef(b, 2n)
     case Bk.Term.Prj{b} 1n+s:
@@ -59,7 +59,7 @@ def tg5.Sg1(t: Bk.Term, +n: Nat, +ps: List<&2, El.Arg>) -> Bool:
           El.Quan.lives_as(q, q2) && (El.Quan.live(q) || Bool.not(Cg.Cg.free_in(b, 0n))) &&
             (tg5.Ef(b, 0n) || tg5.Sg1(b, 0n, rest))
     case Bk.Term.Lam{+q, +b} 1n+s:
-      El.Quan.live(q) && (tg5.Ef(b, s) || tg5.Sg1(b, s, ps))
+      (El.Quan.live(q) || Bool.not(Cg.Cg.free_in(b, 0n))) && (tg5.Ef(b, s) || tg5.Sg1(b, s, ps))
     case Bk.Term.Prj{+b} 0n:
       match ps:
         case Nil{}:
@@ -544,7 +544,8 @@ def tg5.ef_of(t: Bk.Term, +n: Nat, +np: Nat, +qp: U32, +h: {tg5.isany(Cg.Cg.sig.
         case 1n+s:
           tg5.pk(El.Quan.live(q), Cg.Cg.sig.go(b, s, np, qp), Cg.Cg.SigRes.bad{},
             r => tg5.isany(r), {tg5.Ef(Bk.Term.Lam{q, b}, 1n+s) == True{} : Bool}, h,
-            +e => +hx => K.bool.and_i(El.Quan.live(q), tg5.Ef(b, s), e, tg5.ef_of(b, s, np, qp, hx)),
+            +e => +hx => K.bool.and_i(El.Quan.live(q) || Bool.not(Cg.Cg.free_in(b, 0n)), tg5.Ef(b, s),
+              K.bool.or_l(El.Quan.live(q), Bool.not(Cg.Cg.free_in(b, 0n)), e), tg5.ef_of(b, s, np, qp, hx)),
             +e => +hy => K.bool.ff({tg5.Ef(Bk.Term.Lam{q, b}, 1n+s) == True{} : Bool}, hy))
     case Bk.Term.Prj{+b}:
       match n:
@@ -1019,7 +1020,8 @@ def tg5.sg1_of(t: Bk.Term, +n: Nat, +np: Nat, +qp: U32, +ps: List<&2, El.Arg>, +
         case 1n+s:
           tg5.pk(El.Quan.live(q), Cg.Cg.sig.go(b, s, np, qp), Cg.Cg.SigRes.bad{},
             r => tg5.isok(r, ar, qm), {tg5.Sg1(t, n, ps) == True{} : Bool}, h,
-            +e => +hx => K.bool.and_i(El.Quan.live(q), tg5.Ef(b, s) || tg5.Sg1(b, s, ps), e, K.bool.or_r(tg5.Ef(b, s), tg5.Sg1(b, s, ps), tg5.sg1_of(b, s, np, qp, ps, ds, ar, qm, hx, hm, hlen, hq, har))),
+            +e => +hx => K.bool.and_i(El.Quan.live(q) || Bool.not(Cg.Cg.free_in(b, 0n)), tg5.Ef(b, s) || tg5.Sg1(b, s, ps),
+              K.bool.or_l(El.Quan.live(q), Bool.not(Cg.Cg.free_in(b, 0n)), e), K.bool.or_r(tg5.Ef(b, s), tg5.Sg1(b, s, ps), tg5.sg1_of(b, s, np, qp, ps, ds, ar, qm, hx, hm, hlen, hq, har))),
             +e => +hy => K.bool.ff({tg5.Sg1(t, n, ps) == True{} : Bool}, hy))
     case Bk.Term.Prj{+b}:
       match n:
@@ -1176,3 +1178,7 @@ def tg5.drop_succ(np: Nat, xs: List<&2, El.Arg>, +a: El.Arg, +rest: List<&2, El.
         Equal.cong(List<&2, El.Arg>, Bool, tg5.isnil, Nil{}, Con{a, rest}, h))
     case 1n+p Con{_, r2}:
       tg5.drop_succ(p, r2, a, rest, h)
+
+def tg5.argsdrop_next(+np: Nat, xs: List<&2, El.Arg>, +a: El.Arg, +rest: List<&2, El.Arg>,
+  +h: {SS.ArgsDrop(np, xs) == Con{a, rest} : List<&2, El.Arg>}) -> {SS.ArgsDrop(1n+np, xs) == rest : List<&2, El.Arg>}:
+  tg5.drop_succ(np, xs, a, rest, h)
