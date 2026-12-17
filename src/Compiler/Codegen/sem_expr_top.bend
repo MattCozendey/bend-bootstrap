@@ -30,6 +30,7 @@ import ./sem_expr_ops2.bend as OPS2
 import ./sem_img_root.bend as SIR
 import ./sem_expr_main2.bend as S2
 import ./sem_expr_main3.bend as S3
+import ./sem_expr_args.bend as SXA
 
 def sxt.main(
   fuel: Nat, +x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +nregs: Nat, +m0: Cr.Cir.Cells,
@@ -46,19 +47,19 @@ def sxt.main(
     case 1n++f Cg.Cg.ETask.args{Con{Cg.Cg.Arg{Bk.Quan.Q0{}, +t}, +rest}}:
       (kit, p1) = hres
       (r1, r2) = p1
-      SX.sx.case.args_q0(x, meta, extra, nregs, m0, ctx, env, owned, nr, t, rest, f,
+      SXA.sxa.case.args_q0(x, meta, extra, nregs, m0, ctx, env, owned, nr, t, rest, f,
         +e2 => +o2 => +n2 => +tk => sxt.main(f, x, meta, extra, nregs, m0, ctx, e2, o2, n2, tk, r1),
         +e2 => +o2 => +n2 => +tk => sxt.main(f, x, meta, extra, nregs, m0, ctx, e2, o2, n2, tk, r2), kit)
     case 1n++f Cg.Cg.ETask.args{Con{Cg.Cg.Arg{Bk.Quan.Q1{}, +t}, +rest}}:
       (kit, p1) = hres
       (r1, r2) = p1
-      SX.sx.case.args_live(x, meta, extra, nregs, m0, ctx, env, owned, nr, Bk.Quan.Q1{}, {==}, t, rest, f,
+      SXA.sxa.case.args_live(x, meta, extra, nregs, m0, ctx, env, owned, nr, Bk.Quan.Q1{}, {==}, t, rest, f,
         +e2 => +o2 => +n2 => +tk => sxt.main(f, x, meta, extra, nregs, m0, ctx, e2, o2, n2, tk, r1),
         +e2 => +o2 => +n2 => +tk => sxt.main(f, x, meta, extra, nregs, m0, ctx, e2, o2, n2, tk, r2), kit)
     case 1n++f Cg.Cg.ETask.args{Con{Cg.Cg.Arg{Bk.Quan.Q2{}, +t}, +rest}}:
       (kit, p1) = hres
       (r1, r2) = p1
-      SX.sx.case.args_live(x, meta, extra, nregs, m0, ctx, env, owned, nr, Bk.Quan.Q2{}, {==}, t, rest, f,
+      SXA.sxa.case.args_live(x, meta, extra, nregs, m0, ctx, env, owned, nr, Bk.Quan.Q2{}, {==}, t, rest, f,
         +e2 => +o2 => +n2 => +tk => sxt.main(f, x, meta, extra, nregs, m0, ctx, e2, o2, n2, tk, r1),
         +e2 => +o2 => +n2 => +tk => sxt.main(f, x, meta, extra, nregs, m0, ctx, e2, o2, n2, tk, r2), kit)
     case 1n++f Cg.Cg.ETask.expr{+tail, Bk.Term.Var{+i}, +dst}:
