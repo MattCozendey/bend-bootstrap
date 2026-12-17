@@ -18,6 +18,7 @@ import ./sem_spec.bend as SS
 import ./sem_expr.bend as SE
 import ./sem_mem_room.bend as MM
 import ./sem_post_mono.bend as PM
+import ./sem_prims.bend as SP
 
 # S2 plumbing for Cg.expr (prefix xr.): a child runs under a smaller Bound (SS.BdShrink).
 # This file does not import sem_expr_main, so sem_expr_main can import it.
@@ -377,3 +378,51 @@ def xr.sz.succ(+n: Bk.Term, +ls: Bk.Term, +lu: Bk.Term) ->
 
 def xr.sz.n2(+q: Nat, +m: Nat, +h: N.Le(Nat.add(2n, q), m)) -> N.Le(2n, m):
   N.le_trans(2n, Nat.add(2n, q), m, N.le_add_r(2n, q), h)
+
+# room for ar <= 4 new cells from a node's ERoom (each node has 4 cells of room)
+def xr.bdroom.ar(+x: Hp.Cx, +ar: Nat, +L: List<&2, U32>, +e: Bk.Term, bd: SS.Bound,
+  +h4: {Nat.is_le(ar, 4n) == True{} : Bool}, her: SS.ERoom(L, e, bd)) -> SE.BdRoom(x, ar, L, bd):
+  match bd:
+    case SS.Bound.any{}:
+      Unit{}
+    case SS.Bound.fin{_, _, +cap}:
+      +l = List.length(&2, U32, L)
+      +m4 = Nat.mul(4n, Pg.Term.size(e))
+      +h1 : N.Le(ar, m4) = N.le_trans(ar, 4n, m4, N.toLe(ar, 4n, h4), N.mul_mono_r(4n, 1n, Pg.Term.size(e), SP.sp.tm_size_pos(e)))
+      +h2 : N.Le(Nat.add(ar, l), Nat.add(m4, l)) = N.add_mono(ar, m4, l, l, h1, N.le_refl(l))
+      +h3 : N.Le(Nat.add(m4, l), cap) = (%SE.se.nat_add_comm(l, m4) : N.Le(_, cap); N.toLe(Nat.add(l, m4), cap, her))
+      MeI.me.fromT(Nat.is_le(Nat.add(ar, l), cap), N.le_trans(Nat.add(ar, l), Nat.add(m4, l), cap, h2, h3))
+
+# the arity bound ar <= 4 of the context (SS.CtxOk), with the context fact given back
+def xr.ctx.ar4(+x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +m: Cr.Cir.Cells, +ctx: Cg.Cg.Ctx,
+  hctx: SS.CtxOk(x, meta, extra, m, ctx)) ->
+  {Nat.is_le(Cg.Cg.ctx.arity(ctx), 4n) == True{} : Bool} & SS.CtxOk(x, meta, extra, m, ctx):
+  match ctx:
+    case Cg.Cg.Ctx{+sk, +sat, +smeta, +ar, +qm, +ids, +refs, +rc, +cmeta, +consts, +cg}:
+      (+body, p1) = hctx
+      (hd, p2) = p1
+      (+hb, p3) = p2
+      +a1 = Nat.is_ge(ar, 1n)
+      +a2 = Nat.is_le(ar, 4n)
+      +a3 = U32.is_lt(qm, 16)
+      +a4 = Cg.Cg.takes_term(body)
+      +a5 = U32.is_eq(sat, Mc.Img.ref(Mc.Img.defs(Hp.Cx.ds(x), Mc.I.book()), sk))
+      +hok = K.bool.and_l(Nat.is_ge(ar, 1n) && Nat.is_le(ar, 4n) && U32.is_lt(qm, 16) && Cg.Cg.takes_term(body) && U32.is_eq(sat, Mc.Img.ref(Mc.Img.defs(Hp.Cx.ds(x), Mc.I.book()), sk)), SS.ImgOK.at(U32.to_nat(Hp.Cx.im(x)), x, meta, m, sat, body), hb)
+      +h4 = K.bool.and_r(a1, a2, K.bool.and_l(a1 && a2, a3, K.bool.and_l(a1 && a2 && a3, a4, K.bool.and_l(a1 && a2 && a3 && a4, a5, hok))))
+      (h4, (body, (hd, (hb, p3))))
+
+def xr.op.ar4.k(+x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +m: Cr.Cir.Cells, +ctx: Cg.Cg.Ctx,
+  hi: SE.IncSS(extra), hd: SE.DecSS(extra), hm: SE.MakeSS(extra),
+  p: {Nat.is_le(Cg.Cg.ctx.arity(ctx), 4n) == True{} : Bool} & SS.CtxOk(x, meta, extra, m, ctx)) ->
+  {Nat.is_le(Cg.Cg.ctx.arity(ctx), 4n) == True{} : Bool} & (SE.IncSS(extra) & SE.DecSS(extra) & SE.MakeSS(extra) & SS.CtxOk(x, meta, extra, m, ctx)):
+  (+h4, hc2) = p
+  (h4, (hi, (hd, (hm, hc2))))
+
+# the arity bound from sx.Op (written out, since this file does not import sem_expr_main)
+def xr.op.ar4(+x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +m: Cr.Cir.Cells, +ctx: Cg.Cg.Ctx,
+  hop: SE.IncSS(extra) & SE.DecSS(extra) & SE.MakeSS(extra) & SS.CtxOk(x, meta, extra, m, ctx)) ->
+  {Nat.is_le(Cg.Cg.ctx.arity(ctx), 4n) == True{} : Bool} & (SE.IncSS(extra) & SE.DecSS(extra) & SE.MakeSS(extra) & SS.CtxOk(x, meta, extra, m, ctx)):
+  (hi, q1) = hop
+  (hd, q2) = q1
+  (hm, hc) = q2
+  xr.op.ar4.k(x, meta, extra, m, ctx, hi, hd, hm, xr.ctx.ar4(x, meta, extra, m, ctx, hc))
