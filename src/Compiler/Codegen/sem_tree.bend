@@ -1958,6 +1958,24 @@ def st.fst_unit(-A: Type, p: A & Unit) -> A:
 def st.rep_one(-A: Type, r: st.Rep(A, 1n)) -> A:
   st.fst_unit(st.Drop(A), r(True{}))(True{})
 
+# a value of A or of B, by z (additive: only one side is ever built)
+def st.with_of(+z: Bool, -A: Type, -B: Type, -R: Type, r: R,
+  fa: R -> @+h:{z == True{} : Bool} -> A, fb: R -> @+h:{z == False{} : Bool} -> B) -> st.With(z, A, B):
+  match z:
+    case True{}:
+      fa(r, {==})
+    case False{}:
+      fb(r, {==})
+
+# a case on z that passes the resource r to the branch taken
+def st.bool_case_r(+z: Bool, -R: Type, r: R, -G: Type,
+  ft: R -> @+h:{z == True{} : Bool} -> G, ff: R -> @+h:{z == False{} : Bool} -> G) -> G:
+  match z:
+    case True{}:
+      ft(r, {==})
+    case False{}:
+      ff(r, {==})
+
 def st.lt_zero_absurd(k: Nat, +k2: Nat, +hle: {Nat.is_le(k, 0n) == True{} : Bool}, +hlt: {Nat.is_lt(k2, k) == True{} : Bool}) ->
   Empty:
   match k:
@@ -2102,9 +2120,7 @@ def st.call_ret_step(
   +hc0: {Nat.is_lt(dst0, List.length(&2, U32, caller_regs)) == True{} : Bool},
   +hc1: {Nat.is_lt(dst1, List.length(&2, U32, caller_regs)) == True{} : Bool},
   +hn2: {Nat.is_le(Cg.Cg.r.first(ar), Lg.St.nregs(st2)) == True{} : Bool},
-  h0: {U32.is_zero(Lg.St.reg(st2, Cg.Cg.r.st(ar))) == True{} : Bool} -> SS.OomOk(x, s_cal, bd),
-  h_nz: {U32.is_zero(Lg.St.reg(st2, Cg.Cg.r.st(ar))) == False{} : Bool} ->
-    Q(st.with_regs(st2, List.set(&2, U32, List.set(&2, U32, caller_regs, dst1, Lg.St.reg(st2, Cg.Cg.r.res(ar))), dst0, Lg.St.reg(st2, Cg.Cg.r.st(ar)))))
+  hw: st.With(U32.is_zero(Lg.St.reg(st2, Cg.Cg.r.st(ar))), SS.OomOk(x, s_cal, bd), Q(st.with_regs(st2, List.set(&2, U32, List.set(&2, U32, caller_regs, dst1, Lg.St.reg(st2, Cg.Cg.r.res(ar))), dst0, Lg.St.reg(st2, Cg.Cg.r.st(ar))))))
 ) -> st.OutOk(x, bd, s_cal, Cr.Cir.exec.call.ret(
        Cr.Cir.eval.many(True{}, [Mc.M.g(Cg.Cg.r.st(ar)), Mc.M.g(Cg.Cg.r.res(ar))], st2),
        caller_regs, [dst0, dst1], True{}, st2), Q):
@@ -2123,8 +2139,8 @@ def st.call_ret_step(
           Unit{},
         +hnz =>
           %Equal.sym(Bool, U32.is_zero(v0), False{}, hnz) : SS.Safe.ok(Cr.Cir.exec.call.oom_check(_, st.with_regs(st2, r2)), Q)
-          h_nz(hnz))
-    case SS.Bound.fin{_, _, +cap}:
+          (%hnz : st.With(_, SS.OomOk(x, s_cal, SS.Bound.any{}), Q(st.with_regs(st2, List.set(&2, U32, List.set(&2, U32, caller_regs, dst1, Lg.St.reg(st2, Cg.Cg.r.res(ar))), dst0, Lg.St.reg(st2, Cg.Cg.r.st(ar)))))); hw))
+    case SS.Bound.fin{+n0, +s0, +cap}:
       +v0 = Lg.St.reg(st2, Cg.Cg.r.st(ar))
       +v1 = Lg.St.reg(st2, Cg.Cg.r.res(ar))
       +r2 = List.set(&2, U32, List.set(&2, U32, caller_regs, dst1, v1), dst0, v0)
@@ -2133,16 +2149,16 @@ def st.call_ret_step(
         Cr.Cir.exec.call.ret(Cr.Cir.eval.many(True{}, [Mc.M.g(Cg.Cg.r.st(ar)), Mc.M.g(Cg.Cg.r.res(ar))], st2), caller_regs, [dst0, dst1], True{}, st2),
         Cr.Cir.exec.call.oom_check(U32.is_zero(v0), st.with_regs(st2, r2)), ecall) :
         Lg.Ok(_, Lg.Lim(s_cal), I.Cells.bytes(Hp.Cx.fi(x), cap), Q, Lg.No)
-      K.bool.case(U32.is_zero(v0),
+      st.bool_case_r(U32.is_zero(v0), st.With(U32.is_zero(Lg.St.reg(st2, Cg.Cg.r.st(ar))), SS.OomOk(x, s_cal, SS.Bound.fin{n0, s0, cap}), Q(st.with_regs(st2, List.set(&2, U32, List.set(&2, U32, caller_regs, dst1, Lg.St.reg(st2, Cg.Cg.r.res(ar))), dst0, Lg.St.reg(st2, Cg.Cg.r.st(ar)))))), hw,
         Lg.Ok(Cr.Cir.exec.call.oom_check(U32.is_zero(v0), st.with_regs(st2, r2)), Lg.Lim(s_cal), I.Cells.bytes(Hp.Cx.fi(x), cap), Q, Lg.No),
-        +hz =>
+        hw => hz =>
           %Equal.sym(Bool, U32.is_zero(v0), True{}, hz) :
             Lg.Ok(Cr.Cir.exec.call.oom_check(_, st.with_regs(st2, r2)), Lg.Lim(s_cal), I.Cells.bytes(Hp.Cx.fi(x), cap), Q, Lg.No)
-          h0(hz),
-        +hnz =>
+          (%hz : st.With(_, SS.OomOk(x, s_cal, SS.Bound.fin{n0, s0, cap}), Q(st.with_regs(st2, List.set(&2, U32, List.set(&2, U32, caller_regs, dst1, Lg.St.reg(st2, Cg.Cg.r.res(ar))), dst0, Lg.St.reg(st2, Cg.Cg.r.st(ar)))))); hw),
+        hw => hnz =>
           %Equal.sym(Bool, U32.is_zero(v0), False{}, hnz) :
             Lg.Ok(Cr.Cir.exec.call.oom_check(_, st.with_regs(st2, r2)), Lg.Lim(s_cal), I.Cells.bytes(Hp.Cx.fi(x), cap), Q, Lg.No)
-          h_nz(hnz))
+          (%hnz : st.With(_, SS.OomOk(x, s_cal, SS.Bound.fin{n0, s0, cap}), Q(st.with_regs(st2, List.set(&2, U32, List.set(&2, U32, caller_regs, dst1, Lg.St.reg(st2, Cg.Cg.r.res(ar))), dst0, Lg.St.reg(st2, Cg.Cg.r.st(ar)))))); hw))
 
 def st.call_done_safe(
   o: Cr.Cir.Out, +x: Hp.Cx, +ar: Nat, +dst0: Nat, +dst1: Nat,
@@ -2163,7 +2179,9 @@ def st.call_done_safe(
         %Equal.sym(Nat, Lg.St.nregs(st2), Lg.St.nregs(s_cal), st.frame_nregs(s_cal, st2, ws, no_em, hfr)) :
           {Nat.is_le(Cg.Cg.r.first(ar), _) == True{} : Bool}
         hn_cal
-      st.call_ret_step(x, SS.Bound.any{}, ar, dst0, dst1, caller_regs, s_cal, st2, Q, hc0, hc1, hn2, _ => Unit{}, hpost(st2, ho))
+      st.call_ret_step(x, SS.Bound.any{}, ar, dst0, dst1, caller_regs, s_cal, st2, Q, hc0, hc1, hn2,
+        st.with_of(U32.is_zero(Lg.St.reg(st2, Cg.Cg.r.st(ar))), SS.OomOk(x, s_cal, SS.Bound.any{}), Q(st.with_regs(st2, List.set(&2, U32, List.set(&2, U32, caller_regs, dst1, Lg.St.reg(st2, Cg.Cg.r.res(ar))), dst0, Lg.St.reg(st2, Cg.Cg.r.st(ar))))),
+          {U32.is_zero(Lg.St.reg(st2, Cg.Cg.r.st(ar))) == False{} : Bool} -> Q(st.with_regs(st2, List.set(&2, U32, List.set(&2, U32, caller_regs, dst1, Lg.St.reg(st2, Cg.Cg.r.res(ar))), dst0, Lg.St.reg(st2, Cg.Cg.r.st(ar))))), hpost(st2, ho), _ => _ => Unit{}, r => h => r(h)))
     case Cr.Cir.Out.out_of_memory{}:
       %Equal.sym(Bool, Nat.is_lt(dst0, List.length(&2, U32, caller_regs)), True{}, hc0) :
         SS.Safe.ok(Cr.Cir.exec.call.oom_ok(_ && (Nat.is_lt(dst1, List.length(&2, U32, caller_regs)) && True{})), Q)
@@ -2186,16 +2204,12 @@ def st.call_done_ok_pair(
   +hc0: {Nat.is_lt(dst0, List.length(&2, U32, caller_regs)) == True{} : Bool},
   +hc1: {Nat.is_lt(dst1, List.length(&2, U32, caller_regs)) == True{} : Bool},
   +hn2: {Nat.is_le(Cg.Cg.r.first(ar), Lg.St.nregs(st2)) == True{} : Bool},
-  p: ({U32.is_zero(Lg.St.reg(st2, Cg.Cg.r.st(ar))) == True{} : Bool} -> SS.OomOk(x, s_cal, SS.Bound.fin{n, sz, cap})) &
-     ({U32.is_zero(Lg.St.reg(st2, Cg.Cg.r.st(ar))) == False{} : Bool} ->
-       Q(st.with_regs(st2, List.set(&2, U32, List.set(&2, U32, caller_regs, dst1, Lg.St.reg(st2, Cg.Cg.r.res(ar))), dst0, Lg.St.reg(st2, Cg.Cg.r.st(ar))))))
+  p: st.With(U32.is_zero(Lg.St.reg(st2, Cg.Cg.r.st(ar))), SS.OomOk(x, s_cal, SS.Bound.fin{n, sz, cap}), Q(st.with_regs(st2, List.set(&2, U32, List.set(&2, U32, caller_regs, dst1, Lg.St.reg(st2, Cg.Cg.r.res(ar))), dst0, Lg.St.reg(st2, Cg.Cg.r.st(ar))))))
 ) -> Lg.Ok(Cr.Cir.exec.call.ret(
        Cr.Cir.eval.many(True{}, [Mc.M.g(Cg.Cg.r.st(ar)), Mc.M.g(Cg.Cg.r.res(ar))], st2),
        caller_regs, [dst0, dst1], True{}, st2),
        Lg.Lim(s_cal), I.Cells.bytes(Hp.Cx.fi(x), cap), Q, Lg.No):
-  match p:
-    case Tuple{h0, hnz}:
-      st.call_ret_step(x, SS.Bound.fin{n, sz, cap}, ar, dst0, dst1, caller_regs, s_cal, st2, Q, hc0, hc1, hn2, h0, hnz)
+  st.call_ret_step(x, SS.Bound.fin{n, sz, cap}, ar, dst0, dst1, caller_regs, s_cal, st2, Q, hc0, hc1, hn2, p)
 
 def st.call_done_ok(
   o: Cr.Cir.Out, +x: Hp.Cx, +n: Nat, +sz: Nat, +cap: Nat, +ar: Nat, +dst0: Nat, +dst1: Nat,
@@ -2207,9 +2221,7 @@ def st.call_done_ok(
   hfr: LgP.lg.out.st(o, st2 => LgP.lg.Frame(s_cal, st2, ws, no_em)),
   ho: Lg.Ok(o, Lg.Lim(s_cal), I.Cells.bytes(Hp.Cx.fi(x), cap), Qcal, Lg.No),
   hpost: @+st2:Cr.Cir.State -> Qcal(st2) ->
-    (({U32.is_zero(Lg.St.reg(st2, Cg.Cg.r.st(ar))) == True{} : Bool} -> SS.OomOk(x, s_cal, SS.Bound.fin{n, sz, cap})) &
-     ({U32.is_zero(Lg.St.reg(st2, Cg.Cg.r.st(ar))) == False{} : Bool} ->
-       Q(st.with_regs(st2, List.set(&2, U32, List.set(&2, U32, caller_regs, dst1, Lg.St.reg(st2, Cg.Cg.r.res(ar))), dst0, Lg.St.reg(st2, Cg.Cg.r.st(ar)))))))
+    st.With(U32.is_zero(Lg.St.reg(st2, Cg.Cg.r.st(ar))), SS.OomOk(x, s_cal, SS.Bound.fin{n, sz, cap}), Q(st.with_regs(st2, List.set(&2, U32, List.set(&2, U32, caller_regs, dst1, Lg.St.reg(st2, Cg.Cg.r.res(ar))), dst0, Lg.St.reg(st2, Cg.Cg.r.st(ar))))))
 ) -> Lg.Ok(Cr.Cir.exec.call.done(o, [Mc.M.g(Cg.Cg.r.st(ar)), Mc.M.g(Cg.Cg.r.res(ar))], [0, 0], caller_regs, [dst0, dst1], True{}),
        Lg.Lim(s_cal), I.Cells.bytes(Hp.Cx.fi(x), cap), Q, Lg.No):
   match o:
@@ -2313,23 +2325,17 @@ def st.exec.call(
   hbody: SS.Exec(x, bd, funcs, body,
     st.with_regs(st, List.append(&2, U32, vals, List.replicate(U32, Nat.sub(nregs, ar), 0))), Qcal),
   hpost: @+st2:Cr.Cir.State -> Qcal(st2) ->
-    (({U32.is_zero(Lg.St.reg(st2, Cg.Cg.r.st(ar))) == True{} : Bool} ->
-        SS.OomOk(x, st.with_regs(st, List.append(&2, U32, vals, List.replicate(U32, Nat.sub(nregs, ar), 0))), bd)) &
-     ({U32.is_zero(Lg.St.reg(st2, Cg.Cg.r.st(ar))) == False{} : Bool} ->
-        Q(st.with_regs(st2, List.set(&2, U32, List.set(&2, U32, Lg.St.regs(st), dst1, Lg.St.reg(st2, Cg.Cg.r.res(ar))), dst0, Lg.St.reg(st2, Cg.Cg.r.st(ar)))))))
+    st.With(U32.is_zero(Lg.St.reg(st2, Cg.Cg.r.st(ar))), SS.OomOk(x, st.with_regs(st, List.append(&2, U32, vals, List.replicate(U32, Nat.sub(nregs, ar), 0))), bd),
+      Q(st.with_regs(st2, List.set(&2, U32, List.set(&2, U32, Lg.St.regs(st), dst1, Lg.St.reg(st2, Cg.Cg.r.res(ar))), dst0, Lg.St.reg(st2, Cg.Cg.r.st(ar))))))
 ) -> SS.Exec(x, bd, funcs, Cr.Cir.Stmt.call{fn_idx, args, [dst0, dst1], True{}}, st, Q):
   match bd st:
     case SS.Bound.any{} _:
       fuel =>
         st.exec_call_safe_fuel(fuel, st, x, funcs, fn_idx, args, dst0, dst1, ar, nregs, body, vals, Qcal, Q,
           hget, heval, hlen, hreg, hc0, hc1, hbody,
-          st2 => q =>
-            st.snd(
-              {U32.is_zero(Lg.St.reg(st2, Cg.Cg.r.st(ar))) == True{} : Bool} ->
-                SS.OomOk(x, st.with_regs(st, List.append(&2, U32, vals, List.replicate(U32, Nat.sub(nregs, ar), 0))), SS.Bound.any{}),
-              {U32.is_zero(Lg.St.reg(st2, Cg.Cg.r.st(ar))) == False{} : Bool} ->
-                Q(st.with_regs(st2, List.set(&2, U32, List.set(&2, U32, Lg.St.regs(st), dst1, Lg.St.reg(st2, Cg.Cg.r.res(ar))), dst0, Lg.St.reg(st2, Cg.Cg.r.st(ar))))),
-              hpost(st2, q)))
+          st2 => q => hzf =>
+            (%hzf : st.With(_, SS.OomOk(x, st.with_regs(st, List.append(&2, U32, vals, List.replicate(U32, Nat.sub(nregs, ar), 0))), SS.Bound.any{}),
+              Q(st.with_regs(st2, List.set(&2, U32, List.set(&2, U32, Lg.St.regs(st), dst1, Lg.St.reg(st2, Cg.Cg.r.res(ar))), dst0, Lg.St.reg(st2, Cg.Cg.r.st(ar)))))); hpost(st2, q)))
     case SS.Bound.fin{+n, +sz, +cap} Cr.Cir.State{+regs, +cells, +free, +next, +first, +image, +pages, +limit, +input, +out, +outn}:
       (+fp, hfp) = hbody
       +s0 : Cr.Cir.State = Cr.Cir.State{regs, cells, free, next, first, image, pages, limit, input, out, outn}
@@ -5011,7 +5017,7 @@ def st.dispatch_cases_pick_step(
       (fidx, (Equal.trans(Nat, U32.to_nat(fidx), Nat.add(U32.to_nat(U32.inc(base)), ip), Nat.add(U32.to_nat(base), 1n+ip), ef, eadd), ep))
 
 def st.dispatch_cases_pick(
-  cfs: List<&2, Cg.Cg.Compiled>, idx: Nat, +base: U32, +other: Cr.Cir.Stmt, +fn: Cr.Cir.Func, +ar: Nat,
+  +cfs: List<&2, Cg.Cg.Compiled>, +idx: Nat, +base: U32, +other: Cr.Cir.Stmt, +fn: Cr.Cir.Func, +ar: Nat,
   +hget: {List.get(&2, Cg.Cg.Compiled, cfs, idx) == Some{Cg.Cg.Compiled{fn, ar}} : Maybe<&2, Cg.Cg.Compiled>},
   +hlt: {Nat.is_lt(Nat.add(U32.to_nat(base), idx), N.D(32n, 1n)) == True{} : Bool}
 ) -> &fidx:U32 ->
@@ -5041,7 +5047,8 @@ def st.dispatch_cases_pick(
         st.nat_lt_le(1n+U32.to_nat(base), 1n+Nat.add(U32.to_nat(base), 1n+ip), N.D(32n, 1n),
           %Equal.sym(Nat, Nat.add(U32.to_nat(base), 1n+ip), 1n+Nat.add(U32.to_nat(base), ip), N.add_succ_r(U32.to_nat(base), ip)) :
             {Nat.is_le(2n+U32.to_nat(base), 1n+_) == True{} : Bool}
-          st.nat_le_add_r(U32.to_nat(base), ip), hlt)
+          st.nat_le_add_r(U32.to_nat(base), ip),
+          st.nat_lt_to_succ_le(Nat.add(U32.to_nat(base), 1n+ip), N.D(32n, 1n), hlt))
       +einc = st.u32_inc_exact(base, hlt_b)
       +eadd : {Nat.add(U32.to_nat(U32.inc(base)), ip) == Nat.add(U32.to_nat(base), 1n+ip) : Nat} =
         Equal.trans(Nat, Nat.add(U32.to_nat(U32.inc(base)), ip), 1n+Nat.add(U32.to_nat(base), ip), Nat.add(U32.to_nat(base), 1n+ip),
@@ -5343,6 +5350,12 @@ def st.memok_with_regs(+x: Hp.Cx, st: Cr.Cir.State, st2: Cr.Cir.State, +r1: List
     case Cr.Cir.State{_, _, _, _, _, _, _, _, _, _, _} Cr.Cir.State{_, _, _, _, _, _, _, _, _, _, _} SS.Bound.fin{_, _, _}:
       h
 
+def st.reg_with_regs(st2: Cr.Cir.State, +r: List<&2, U32>, +i: Nat) ->
+  {Lg.St.reg(st.with_regs(st2, r), i) == Maybe.default(&2, U32, List.get(&2, U32, r, i), 0) : U32}:
+  match st2:
+    case Cr.Cir.State{_, _, _, _, _, _, _, _, _, _, _}:
+      {==}
+
 def st.dispatch_call_fn_go(
   +x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +k: List<&2, Word(8n)>, +ar: Nat, +qm: U32,
   +fidx: U32, +st: Cr.Cir.State, +L: List<&2, U32>, +p_args: List<&2, El.Arg>, +rs_caller: List<&2, Hp.Rt>,
@@ -5369,7 +5382,13 @@ def st.dispatch_call_fn_go(
 ) -> SS.Exec(x, bd, R.Funcs(extra), Mc.M.fn_call(fidx, Cg.Cg.dispatch_args(ar), [5n, 6n], True{}), st,
        st2 => {SS.SameFixed(st, st2) && I.ImgOK.agree(x, Lg.St.cells(st), Lg.St.cells(st2)) == True{} : Bool} &
          SS.DispatchPost.of(U32.to_nat(Lg.St.reg(st2, 5n)), x, meta, 7n, k, Lg.St.reg(st2, 6n), st, p_args, rs_caller, sp, fs, bd, st2)):
-  (+vals, (+heval, (+hlen_v, +epr_cal))) = da
+  (+vals, d1) = da
+  (heval0, d2) = d1
+  (hlen_v0, epr_cal0) = d2
+  +heval : {Cr.Cir.eval.many(True{}, Cg.Cg.dispatch_args(ar), st) == Some{vals} : Maybe<&2, List<&2, U32>>} = heval0
+  +hlen_v : {Nat.is_eq(List.length(&2, U32, vals), ar) == True{} : Bool} = hlen_v0
+  +epr_cal : {SS.ParamRts(st.with_regs(st, List.append(&2, U32, vals, List.replicate(U32, Nat.sub(fnregs, ar), 0))), p_args) ==
+    SS.ParamRts.go(st, p_args, 1n) : List<&2, Hp.Rt>} = epr_cal0
   +cal_regs = List.append(&2, U32, vals, List.replicate(U32, Nat.sub(fnregs, ar), 0))
   +s_cal = st.with_regs(st, cal_regs)
   +hcal_len : {Nat.is_le(fnregs, List.length(&2, U32, cal_regs)) == True{} : Bool} =
@@ -5382,7 +5401,7 @@ def st.dispatch_call_fn_go(
     st.cgh_with_regs(x, meta, 7n, fnregs, st, cal_regs, L, List.append(&2, Hp.Rt, SS.ParamRts.go(st, p_args, 1n), rs_caller), sp, fs, [], hcal_len, hh0)
   +hc5 : {Nat.is_lt(5n, Lg.St.nregs(st)) == True{} : Bool} = st.nat_lt_le(5n, 7n, Lg.St.nregs(st), {==}, hn7)
   +hc6 : {Nat.is_lt(6n, Lg.St.nregs(st)) == True{} : Bool} = st.nat_lt_le(6n, 7n, Lg.St.nregs(st), {==}, hn7)
-  +Q_disp = st2 =>
+  Q_disp : Cr.Cir.State -> Type = st2 =>
     {SS.SameFixed(st, st2) && I.ImgOK.agree(x, Lg.St.cells(st), Lg.St.cells(st2)) == True{} : Bool} &
     SS.DispatchPost.of(U32.to_nat(Lg.St.reg(st2, 5n)), x, meta, 7n, k, Lg.St.reg(st2, 6n), st, p_args, rs_caller, sp, fs, bd, st2)
   st.exec.call(x, bd, st, R.Funcs(extra), fidx, Cg.Cg.dispatch_args(ar), 5n, 6n, ar, fnregs, fbody, vals,
@@ -5390,18 +5409,21 @@ def st.dispatch_call_fn_go(
     hget_f3, heval, hlen_v, hfnr, hc5, hc6,
     fexec(s_cal, L, p_args, rs_caller, sp, fs, bd, hpar, hh_cal, tb0),
     st2 => fp2 =>
-      +hfa2 = st.fst({SS.SameFixed(s_cal, st2) && I.ImgOK.agree(x, Lg.St.cells(s_cal), Lg.St.cells(st2)) == True{} : Bool},
-        SS.FuncPost.of(U32.to_nat(Lg.St.reg(st2, Cg.Cg.r.st(ar))), x, meta, fnregs, k, Lg.St.reg(st2, Cg.Cg.r.res(ar)), s_cal, p_args, rs_caller, sp, fs, bd, st2), fp2)
-      +hfpo = st.snd({SS.SameFixed(s_cal, st2) && I.ImgOK.agree(x, Lg.St.cells(s_cal), Lg.St.cells(st2)) == True{} : Bool},
-        SS.FuncPost.of(U32.to_nat(Lg.St.reg(st2, Cg.Cg.r.st(ar))), x, meta, fnregs, k, Lg.St.reg(st2, Cg.Cg.r.res(ar)), s_cal, p_args, rs_caller, sp, fs, bd, st2), fp2)
-      (hz =>
+      st.pair_elim({SS.SameFixed(s_cal, st2) && I.ImgOK.agree(x, Lg.St.cells(s_cal), Lg.St.cells(st2)) == True{} : Bool},
+        SS.FuncPost.of(U32.to_nat(Lg.St.reg(st2, Cg.Cg.r.st(ar))), x, meta, fnregs, k, Lg.St.reg(st2, Cg.Cg.r.res(ar)), s_cal, p_args, rs_caller, sp, fs, bd, st2),
+        st.With(U32.is_zero(Lg.St.reg(st2, Cg.Cg.r.st(ar))), SS.OomOk(x, st.with_regs(st, List.append(&2, U32, vals, List.replicate(U32, Nat.sub(fnregs, ar), 0))), bd),
+          Q_disp(st.with_regs(st2, List.set(&2, U32, List.set(&2, U32, Lg.St.regs(st), 6n, Lg.St.reg(st2, Cg.Cg.r.res(ar))), 5n, Lg.St.reg(st2, Cg.Cg.r.st(ar)))))), fp2,
+      hfa2 => hfpo0 =>
+      st.with_of(U32.is_zero(Lg.St.reg(st2, Cg.Cg.r.st(ar))), SS.OomOk(x, st.with_regs(st, List.append(&2, U32, vals, List.replicate(U32, Nat.sub(fnregs, ar), 0))), bd),
+        Q_disp(st.with_regs(st2, List.set(&2, U32, List.set(&2, U32, Lg.St.regs(st), 6n, Lg.St.reg(st2, Cg.Cg.r.res(ar))), 5n, Lg.St.reg(st2, Cg.Cg.r.st(ar))))), SS.FuncPost.of(U32.to_nat(Lg.St.reg(st2, Cg.Cg.r.st(ar))), x, meta, fnregs, k, Lg.St.reg(st2, Cg.Cg.r.res(ar)), s_cal, p_args, rs_caller, sp, fs, bd, st2), hfpo0,
+      hfpo => hz =>
         +ez0 : {U32.to_nat(Lg.St.reg(st2, Cg.Cg.r.st(ar))) == 0n : Nat} =
           %Equal.sym(U32, Lg.St.reg(st2, Cg.Cg.r.st(ar)), 0, K.u32.is_zero_t(Lg.St.reg(st2, Cg.Cg.r.st(ar)), hz)) :
             {U32.to_nat(_) == 0n : Nat}
           {==}
         %ez0 : SS.FuncPost.of(_, x, meta, fnregs, k, Lg.St.reg(st2, Cg.Cg.r.res(ar)), s_cal, p_args, rs_caller, sp, fs, bd, st2)
         hfpo,
-       hnz =>
+      hfpo => hnz =>
         +v0 = Lg.St.reg(st2, Cg.Cg.r.st(ar))
         +v1 = Lg.St.reg(st2, Cg.Cg.r.res(ar))
         +r1 = List.set(&2, U32, Lg.St.regs(st), 6n, v1)
@@ -5418,15 +5440,19 @@ def st.dispatch_call_fn_go(
           hc5
         +st_out = st.with_regs(st2, r2)
         +ereg5 : {Lg.St.reg(st_out, 5n) == v0 : U32} =
-          Equal.cong(Maybe<&2, U32>, U32, m => Maybe.default(&2, U32, m, 0),
-            List.get(&2, U32, r2, 5n), Some{v0}, st.regs_set_hit(r1, 5n, v0, h5_r1))
+          Equal.trans(U32, Lg.St.reg(st_out, 5n), Maybe.default(&2, U32, List.get(&2, U32, r2, 5n), 0), v0,
+            st.reg_with_regs(st2, r2, 5n),
+            Equal.cong(Maybe<&2, U32>, U32, m => Maybe.default(&2, U32, m, 0),
+              List.get(&2, U32, r2, 5n), Some{v0}, st.regs_set_hit(r1, 5n, v0, h5_r1)))
         +em6 : {List.get(&2, U32, r2, 6n) == Some{v1} : Maybe<&2, U32>} =
           Equal.trans(Maybe<&2, U32>, List.get(&2, U32, r2, 6n), List.get(&2, U32, r1, 6n), Some{v1},
             st.regs_set_miss(r1, 5n, 6n, v0, {==}), st.regs_set_hit(Lg.St.regs(st), 6n, v1, hc6))
         +ereg6 : {Lg.St.reg(st_out, 6n) == v1 : U32} =
-          Equal.cong(Maybe<&2, U32>, U32, m => Maybe.default(&2, U32, m, 0), List.get(&2, U32, r2, 6n), Some{v1}, em6)
+          Equal.trans(U32, Lg.St.reg(st_out, 6n), Maybe.default(&2, U32, List.get(&2, U32, r2, 6n), 0), v1,
+            st.reg_with_regs(st2, r2, 6n),
+            Equal.cong(Maybe<&2, U32>, U32, m => Maybe.default(&2, U32, m, 0), List.get(&2, U32, r2, 6n), Some{v1}, em6))
         +hfa_out = st.same_fixed_with_regs(x, st, st2, cal_regs, r2, hfa2)
-        +emem : @+L2:List<&2, U32> -> {SS.MemOk(x, s_cal, st2, L2, bd) == True{} : Bool} ->
+        emem : @+L2:List<&2, U32> -> {SS.MemOk(x, s_cal, st2, L2, bd) == True{} : Bool} ->
           {SS.MemOk(x, st, st_out, L2, bd) == True{} : Bool} =
           L2 => hm => st.memok_with_regs(x, st, st2, cal_regs, r2, L2, bd, hm)
         (hfa_out,
@@ -5435,7 +5461,7 @@ def st.dispatch_call_fn_go(
           %Equal.sym(U32, Lg.St.reg(st_out, 6n), v1, ereg6) :
             SS.DispatchPost.of(U32.to_nat(v0), x, meta, 7n, k, _, st, p_args, rs_caller, sp, fs, bd, st_out)
           st.func_to_dispatch_post(U32.to_nat(v0), x, meta, fnregs, k, ar, st, s_cal, p_args, rs_caller, sp, fs, bd, st2, r2,
-            hn_out, epr_cal, emem, hnz, {==}, hfpo))))
+            hn_out, epr_cal, emem, hnz, {==}, hfpo)))))
 
 def st.dispatch_call_fn(
   +x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +k: List<&2, Word(8n)>, +ar: Nat, +qm: U32,
@@ -5529,10 +5555,10 @@ def st.make_dispatch_con_pick(
     %Equal.sym(Nat, U32.to_nat(fidx), U32.to_nat(U32.add(7, cid)), efidx_eq) :
       {List.get(&2, Cr.Cir.Func, R.Funcs(extra), _) == Some{fn} : Maybe<&2, Cr.Cir.Func>}
     hget_f
-  +Q_disp = st2 =>
+  Q_disp : Cr.Cir.State -> Type = st2 =>
     {SS.SameFixed(st, st2) && I.ImgOK.agree(x, Lg.St.cells(st), Lg.St.cells(st2)) == True{} : Bool} &
     SS.DispatchPost.of(U32.to_nat(Lg.St.reg(st2, 5n)), x, meta, 7n, k, Lg.St.reg(st2, 6n), st, p_args, rs_caller, sp, fs, bd, st2)
-  +hcall = st.dispatch_call_fn(x, meta, extra, k, ar, qm, fidx, st, L, p_args, rs_caller, sp, fs, bd, fn,
+  hcall = st.dispatch_call_fn(x, meta, extra, k, ar, qm, fidx, st, L, p_args, rs_caller, sp, fs, bd, fn,
     har_lo, har_hi, hpar, hh0, hn7, hget_f2, hfok, tb0)
   st.exec.switch(x, bd, R.Funcs(extra), Mc.M.sub(Mc.M.g(0n), Mc.M.c(1)), sw_cases, Mc.M.set(5n, Mc.M.c(4)),
     st, U32.sub(cid, 1), Q_disp, st.eval_sub1(st, cid, hn7, hr0),
@@ -5561,7 +5587,15 @@ def st.make_dispatch_con_body(
 ) -> SS.Exec(x, bd, R.Funcs(extra), Mc.M.switch(Mc.M.sub(Mc.M.g(0n), Mc.M.c(1)), Cg.Cg.dispatch_cases(cfs1, 8), Mc.M.set(5n, Mc.M.c(4))), st,
        st2 => {SS.SameFixed(st, st2) && I.ImgOK.agree(x, Lg.St.cells(st), Lg.St.cells(st2)) == True{} : Bool} &
          SS.DispatchPost.of(U32.to_nat(Lg.St.reg(st2, 5n)), x, meta, 7n, k, Lg.St.reg(st2, 6n), st, p_args, rs_caller, sp, fs, bd, st2)):
-  (+fn, (+har, (+hget_c, (+hget_f, (+eidx_add, hfok))))) = mres
+  (+fn, m1) = mres
+  (har0, m2) = m1
+  (hget_c0, m3) = m2
+  (hget_f0, m4) = m3
+  (eidx_add0, hfok) = m4
+  +har : {Nat.is_ge(ar, 1n) && Nat.is_le(ar, 4n) == True{} : Bool} = har0
+  +hget_c : {List.get(&2, Cg.Cg.Compiled, cfs1, U32.to_nat(U32.sub(cid, 1))) == Some{Cg.Cg.Compiled{fn, ar}} : Maybe<&2, Cg.Cg.Compiled>} = hget_c0
+  +hget_f : {List.get(&2, Cr.Cir.Func, R.Funcs(extra), U32.to_nat(U32.add(7, cid))) == Some{fn} : Maybe<&2, Cr.Cir.Func>} = hget_f0
+  +eidx_add : {U32.to_nat(U32.add(7, cid)) == 8n+U32.to_nat(U32.sub(cid, 1)) : Nat} = eidx_add0
   +sw_cases = Cg.Cg.dispatch_cases(cfs1, 8)
   +har_lo = K.bool.and_l(Nat.is_ge(ar, 1n), Nat.is_le(ar, 4n), har)
   +har_hi = K.bool.and_r(Nat.is_ge(ar, 1n), Nat.is_le(ar, 4n), har)

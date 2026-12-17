@@ -5092,10 +5092,6 @@ def rt.kid_some_lt_2(t: Bk.Term, +hk: {U32.is_zero(U32.and(Hs.Tbl.mask(Hp.V.tag(
     case Bk.Term.Rfl{}: K.bool.tf(&u:Bk.Term -> ({Hp.V.kid(Bk.Term.Rfl{}, 2n) == Some{u} : Maybe<&2, Bk.Term>} & N.Le(1n+Pg.Term.size(u), 1n)), hk)
     case Bk.Term.Rwt{+a, +b, +u}: Tuple{a, Tuple{{==}, N.le_add_r(Pg.Term.size(a), Nat.add(Pg.Term.size(b), Pg.Term.size(u)))}}
 
-def rt.kid_some_lt(+t: Bk.Term, +k: Nat, +hk: {U32.is_zero(U32.and(Hs.Tbl.mask(Hp.V.tag(t)), Hp.V.bit(k))) == False{} : Bool}) ->
-  &u:Bk.Term -> ({Hp.V.kid(t, k) == Some{u} : Maybe<&2, Bk.Term>} & N.Le(1n+Pg.Term.size(u), Pg.Term.size(t))):
-  rt.kid_some_lt_k(k, t, hk)
-
 def rt.or_map_l(-A: Type, -A2: Type, -B: Type, e: Or(A, B), f: A -> A2) -> Or(A2, B):
   match e:
     case Inl{a}:
@@ -5324,25 +5320,6 @@ def rt.snd_rc(+kp: Nat, +f: Nat, +x: Hp.Cx, +m: Cr.Cir.Cells, +p: U32, +dj: Nat,
     case Tuple{_, b}:
       b
 
-def rt.v_shrink_cycle_absurd(+f: Nat, +x: Hp.Cx, +m: Cr.Cir.Cells, +c: U32, +d: Nat, +t: Bk.Term, +pj: U32, +dj: Nat, +u: Bk.Term,
-  +et: {Hp.V.tm(1n+f, x, m, c, d) == Some{t} : Maybe<&2, Bk.Term>},
-  +eu: {Hp.V.tm(f, x, m, pj, dj) == Some{u} : Maybe<&2, Bk.Term>},
-  hlt: N.Le(1n+Pg.Term.size(u), Pg.Term.size(t)),
-  r: &g2:Nat -> &dc:Nat -> &tc:Bk.Term -> ({Hp.V.tm(g2, x, m, c, dc) == Some{tc} : Maybe<&2, Bk.Term>} & N.Le(Pg.Term.size(tc), Pg.Term.size(u)))) ->
-  Empty:
-  match r:
-    case Tuple{+g2, r1}:
-      match r1:
-        case Tuple{+dc, r2}:
-          match r2:
-            case Tuple{+tc, r3}:
-              match r3:
-                case Tuple{+etc, hle}:
-                  +eqsz = rt.v_tm_eq_size(g2, 1n+f, x, m, c, dc, d, tc, t, etc, et)
-                  +hlt2 = N.le_trans(1n+Pg.Term.size(tc), 1n+Pg.Term.size(u), Pg.Term.size(t), hle, hlt)
-                  +hlt3 = {(%eqsz : N.Le(1n+_, Pg.Term.size(t)); hlt2) : N.Le(1n+Pg.Term.size(t), Pg.Term.size(t))}
-                  rt.nat.not_lt_self(Pg.Term.size(t), hlt3)
-
 def rt.v_shrink_kid_k2(+kp: Nat, +f: Nat, +x: Hp.Cx, +m: Cr.Cir.Cells, +pj: U32, +dj: Nat, +u: Bk.Term,
   +eu: {Hp.V.tm(f, x, m, pj, dj) == Some{u} : Maybe<&2, Bk.Term>},
   r: ({Hp.V.tm(kp, x, m, pj, dj) == Some{u} : Maybe<&2, Bk.Term>} & {Hp.V.rc(kp, m, pj, dj) == True{} : Bool})) ->
@@ -5351,34 +5328,6 @@ def rt.v_shrink_kid_k2(+kp: Nat, +f: Nat, +x: Hp.Cx, +m: Cr.Cir.Cells, +pj: U32,
     case Tuple{+ekp, hrc_kp}:
       Tuple{Equal.trans(Maybe<&2, Bk.Term>, Hp.V.tm(kp, x, m, pj, dj), Some{u}, Hp.V.tm(f, x, m, pj, dj),
         ekp, Equal.sym(Maybe<&2, Bk.Term>, Hp.V.tm(f, x, m, pj, dj), Some{u}, eu)), hrc_kp}
-
-def rt.v_shrink_kid_k(+kp: Nat, +S: List<&2, U32>, +f: Nat, +x: Hp.Cx, +m: Cr.Cir.Cells, +c: U32, +d: Nat, +t: Bk.Term, +j: Nat, +u: Bk.Term,
-  hlenp: N.Le(List.length(&2, U32, rt.remove(S, c)), kp),
-  +et: {Hp.V.tm(1n+f, x, m, c, d) == Some{t} : Maybe<&2, Bk.Term>},
-  +ekid: {Hp.V.tm(f, x, m, Hp.Fd(j, m, c), Nat.add(d, Hs.Tbl.bind(Hp.Tg(m, c), j))) == Hp.V.kid(t, j) : Maybe<&2, Bk.Term>},
-  +hrcj: {Hp.V.rc(f, m, Hp.Fd(j, m, c), Nat.add(d, Hs.Tbl.bind(Hp.Tg(m, c), j))) == True{} : Bool},
-  +hall_j: {rt.all_mem(Hp.V.cells(f, m, Hp.Fd(j, m, c)), S) == True{} : Bool},
-  rec: N.Le(List.length(&2, U32, rt.remove(S, c)), kp) ->
-    @+eu: {Hp.V.tm(f, x, m, Hp.Fd(j, m, c), Nat.add(d, Hs.Tbl.bind(Hp.Tg(m, c), j))) == Some{u} : Maybe<&2, Bk.Term>} ->
-    @+hrcu: {Hp.V.rc(f, m, Hp.Fd(j, m, c), Nat.add(d, Hs.Tbl.bind(Hp.Tg(m, c), j))) == True{} : Bool} ->
-    @+hallu: {rt.all_mem(Hp.V.cells(f, m, Hp.Fd(j, m, c)), rt.remove(S, c)) == True{} : Bool} ->
-    ({Hp.V.tm(kp, x, m, Hp.Fd(j, m, c), Nat.add(d, Hs.Tbl.bind(Hp.Tg(m, c), j))) == Some{u} : Maybe<&2, Bk.Term>} &
-     {Hp.V.rc(kp, m, Hp.Fd(j, m, c), Nat.add(d, Hs.Tbl.bind(Hp.Tg(m, c), j))) == True{} : Bool}),
-  p: {Hp.V.kid(t, j) == Some{u} : Maybe<&2, Bk.Term>} & N.Le(1n+Pg.Term.size(u), Pg.Term.size(t))) ->
-  ({Hp.V.tm(kp, x, m, Hp.Fd(j, m, c), Nat.add(d, Hs.Tbl.bind(Hp.Tg(m, c), j))) ==
-    Hp.V.tm(f, x, m, Hp.Fd(j, m, c), Nat.add(d, Hs.Tbl.bind(Hp.Tg(m, c), j))) : Maybe<&2, Bk.Term>} &
-   {Hp.V.rc(kp, m, Hp.Fd(j, m, c), Nat.add(d, Hs.Tbl.bind(Hp.Tg(m, c), j))) == True{} : Bool}):
-  match p:
-    case Tuple{+eku, hlt}:
-      +pj = Hp.Fd(j, m, c)
-      +dj = Nat.add(d, Hs.Tbl.bind(Hp.Tg(m, c), j))
-      +eu = Equal.trans(Maybe<&2, Bk.Term>, Hp.V.tm(f, x, m, pj, dj), Hp.V.kid(t, j), Some{u}, ekid, eku)
-      +hnotc = K.bool.case(K.Mem(Hp.V.cells(f, m, pj), c), {K.Mem(Hp.V.cells(f, m, pj), c) == False{} : Bool},
-        hc_in => Empty.absurd({K.Mem(Hp.V.cells(f, m, pj), c) == False{} : Bool},
-          rt.v_shrink_cycle_absurd(f, x, m, c, d, t, pj, dj, u, et, eu, hlt, rt.v_tm_in_cells(f, x, m, pj, dj, u, c, eu, hc_in))),
-        hf => hf)
-      +hall_j2 = rt.all_mem_remove(Hp.V.cells(f, m, pj), S, c, hall_j, hnotc)
-      rt.v_shrink_kid_k2(kp, f, x, m, pj, dj, u, eu, rec(hlenp, eu, hrcj, hall_j2))
 
 # Range helper & Part/Make.st helpers for Mv.mv.ret.tupa
 # ------------------------------------------------------
@@ -5588,45 +5537,6 @@ def rt.all_own_mem(cs: List<&2, U32>, +x: Hp.Cx, +st: Cr.Cir.State, +u: U32,
         heq => (%SB.U32.eq(c, u, heq) : {Hp.V.own(x, st, _) == True{} : Bool}; hc),
         hne => rt.all_own_mem(rest, x, st, u, hr, (%hne : {Bool.or(_, K.Mem(rest, u)) == True{} : Bool}; hm)))
 
-def rt.alloc_cell_ne_in(+x: Hp.Cx, +st: Cr.Cir.State, +L: List<&2, U32>, +u: U32,
-  +hroom: {Hp.Room(x, st, L) == True{} : Bool}, +hu: {Hp.V.in(x, st, L, u) == True{} : Bool}) ->
-  {U32.is_eq(u, R.Alloc.cell(st)) == False{} : Bool}:
-  +hpart = K.bool.and_l(Hp.Part(x, st, L), Hp.Fix(x, st), hroom)
-  +hfix = K.bool.and_r(Hp.Part(x, st, L), Hp.Fix(x, st), hroom)
-  +him_fi = rt.fix.im_lt_fi(x, st, hfix)
-  +hfi_nx = rt.fix.fi_le_nx(x, st, hfix)
-  rt.ex_elim(List<&2, U32>,
-    F => ({Hp.V.free(st) == Some{F} : Maybe<&2, List<&2, U32>>} &
-      {Hp.V.nodup(List.append(&2, U32, L, F)) && Hp.V.all.own(List.append(&2, U32, L, F), x, st) &&
-        Nat.is_eq(List.length(&2, U32, List.append(&2, U32, L, F)), Nat.sub(U32.to_nat(Lg.St.next(st)), U32.to_nat(Hp.Cx.fi(x)))) == True{} : Bool}),
-    {U32.is_eq(u, R.Alloc.cell(st)) == False{} : Bool},
-    rt.part_extract(Hp.V.free(st), x, st, L, hpart),
-    F => p => rt.alloc_cell_ne_in_k(x, st, L, u, F, him_fi, hfi_nx, hu, p))
-
-def rt.not_mem_alloc_cell(cs: List<&2, U32>, +x: Hp.Cx, +st: Cr.Cir.State, +L: List<&2, U32>,
-  +hroom: {Hp.Room(x, st, L) == True{} : Bool}, +ha: {Hp.V.all.in(cs, x, st, L) == True{} : Bool}) ->
-  {K.Mem(cs, R.Alloc.cell(st)) == False{} : Bool}:
-  match cs:
-    case Nil{}:
-      {==}
-    case Con{+u, +rest}:
-      +hu = K.bool.and_l(Hp.V.in(x, st, L, u), Hp.V.all.in(rest, x, st, L), ha)
-      +hr = K.bool.and_r(Hp.V.in(x, st, L, u), Hp.V.all.in(rest, x, st, L), ha)
-      +hune = rt.alloc_cell_ne_in(x, st, L, u, hroom, hu)
-      %Equal.sym(Bool, U32.is_eq(u, R.Alloc.cell(st)), False{}, hune) : {Bool.or(_, K.Mem(rest, R.Alloc.cell(st))) == False{} : Bool}
-      rt.not_mem_alloc_cell(rest, x, st, L, hroom, hr)
-
-def rt.make_st_agree(+cs: List<&2, U32>, +st: Cr.Cir.State, +r: Nat, +v: Cr.Cir.Cell,
-  +hn: {K.Mem(cs, R.Alloc.cell(st)) == False{} : Bool}) ->
-  {Hp.Agree(cs, Lg.St.cells(st), Lg.St.cells(R.Make.st(st, r, v))) == True{} : Bool}:
-  +n = R.Alloc.cell(st)
-  +m = Lg.St.cells(st)
-  +m1 = Cr.Cir.Cells.set(m, n, Cr.Cir.Cell.zero())
-  +m2 = Cr.Cir.Cells.set(m1, n, v)
-  +ha = Hp.agree.trans(cs, m, m1, m2, Hp.agree.put(cs, m, n, Cr.Cir.Cell.zero(), hn), Hp.agree.put(cs, m1, n, v, hn))
-  %Equal.sym(Cr.Cir.Cells, Lg.St.cells(R.Make.st(st, r, v)), m2, rt.make_st_cells(st, r, v)) : {Hp.Agree(cs, m, _) == True{} : Bool}
-  ha
-
 def rt.alloc_first(st: Cr.Cir.State, +r: Nat, +p: U32) -> {Lg.St.first(Lg.St.alloc(st, r, p)) == Lg.St.first(st) : U32}:
   match st:
     case Cr.Cir.State{_, _, _, _, _, _, _, _, _, _, _}:
@@ -5766,22 +5676,6 @@ def rt.tupa.vals_ok(+ds: List<&2, Bk.Def>, +q: Bk.Quan, +k: Bool, +a: Bk.Term, +
   +ha = K.bool.and_l(Bool.not(El.Quan.live(q)) || El.Eval.vals(ds, a, False{}), A.AFs.ok(ds, fs), hfrs)
   K.bool.and_i(Bool.not(El.Quan.live(q)) || El.Eval.vals(ds, a, False{}), El.Eval.vals(ds, v, False{}), ha, hv)
 
-def rt.tupa.free_nz_S_le(+x: Hp.Cx, +st: Cr.Cir.State, +L: List<&2, U32>,
-  +hroom: {Hp.Room(x, st, L) == True{} : Bool},
-  +hnz: {U32.is_zero(Lg.St.reg(st, Mc.R.free())) == False{} : Bool}) ->
-  N.Le(1n+List.length(&2, U32, List.append(&2, U32, rt.u32_range(U32.to_nat(Hp.Cx.im(x)), 1), L)), U32.to_nat(Lg.St.next(st))):
-  +hpart = K.bool.and_l(Hp.Part(x, st, L), Hp.Fix(x, st), hroom)
-  +hfix = K.bool.and_r(Hp.Part(x, st, L), Hp.Fix(x, st), hroom)
-  +him_fi = rt.u32.lt_nat_le(Hp.Cx.im(x), Hp.Cx.fi(x), rt.fix.im_lt_fi(x, st, hfix))
-  +hfi_nx = rt.u32.le_nat_le(Hp.Cx.fi(x), Lg.St.next(st), rt.fix.fi_le_nx(x, st, hfix))
-  rt.ex_elim(List<&2, U32>,
-    F => ({Hp.V.free(st) == Some{F} : Maybe<&2, List<&2, U32>>} &
-      {Hp.V.nodup(List.append(&2, U32, L, F)) && Hp.V.all.own(List.append(&2, U32, L, F), x, st) &&
-        Nat.is_eq(List.length(&2, U32, List.append(&2, U32, L, F)), Nat.sub(U32.to_nat(Lg.St.next(st)), U32.to_nat(Hp.Cx.fi(x)))) == True{} : Bool}),
-    N.Le(1n+List.length(&2, U32, List.append(&2, U32, rt.u32_range(U32.to_nat(Hp.Cx.im(x)), 1), L)), U32.to_nat(Lg.St.next(st))),
-    rt.part_extract(Hp.V.free(st), x, st, L, hpart),
-    F => p => rt.tupa.free_nz_S_le_k(x, st, L, F, him_fi, hfi_nx, hnz, p))
-
 def rt.agree_app_l(xs: List<&2, U32>, +ys: List<&2, U32>, +m: Cr.Cir.Cells, +m2: Cr.Cir.Cells,
   +h: {Hp.Agree(List.append(&2, U32, xs, ys), m, m2) == True{} : Bool}) -> {Hp.Agree(xs, m, m2) == True{} : Bool}:
   match xs:
@@ -5839,88 +5733,6 @@ def rt.tupa.kids_in_s6_nz_k(+gp: Nat, +x: Hp.Cx, +s6: Cr.Cir.State, +ca: U32, +a
   match ra rv:
     case Tuple{+ea_gp, hrca_gp} Tuple{+ev_gp, hrcv_gp}:
       Tuple{gp, Tuple{eg, Tuple{ea_gp, Tuple{hrca_gp, Tuple{ev_gp, hrcv_gp}}}}}
-
-def rt.tupa.kids_in_s6_nz(g5: Nat, +x: Hp.Cx, +s5: Cr.Cir.State, +s6: Cr.Cir.State, +S: List<&2, U32>,
-  +ca: U32, +a: Bk.Term, +foc: U32, +v: Bk.Term,
-  +eg5: {U32.to_nat(Lg.St.next(s5)) == g5 : Nat},
-  +enx: {Lg.St.next(s6) == Lg.St.next(s5) : U32},
-  +hSle: N.Le(1n+List.length(&2, U32, S), g5),
-  +eta6: {Hp.V.tm(g5, x, Lg.St.cells(s6), ca, 0n) == Some{a} : Maybe<&2, Bk.Term>},
-  +hrca6: {Hp.V.rc(g5, Lg.St.cells(s6), ca, 0n) == True{} : Bool},
-  +ham_a6: {rt.all_mem(Hp.V.cells(g5, Lg.St.cells(s6), ca), S) == True{} : Bool},
-  +etv6: {Hp.V.tm(g5, x, Lg.St.cells(s6), foc, 0n) == Some{v} : Maybe<&2, Bk.Term>},
-  +hrcv6: {Hp.V.rc(g5, Lg.St.cells(s6), foc, 0n) == True{} : Bool},
-  +ham_v6: {rt.all_mem(Hp.V.cells(g5, Lg.St.cells(s6), foc), S) == True{} : Bool}) ->
-  &g:Nat -> ({U32.to_nat(Lg.St.next(s6)) == 1n+g : Nat} &
-    ({Hp.V.tm(g, x, Lg.St.cells(s6), ca, 0n) == Some{a} : Maybe<&2, Bk.Term>} &
-     ({Hp.V.rc(g, Lg.St.cells(s6), ca, 0n) == True{} : Bool} &
-      ({Hp.V.tm(g, x, Lg.St.cells(s6), foc, 0n) == Some{v} : Maybe<&2, Bk.Term>} &
-       {Hp.V.rc(g, Lg.St.cells(s6), foc, 0n) == True{} : Bool})))):
-  match g5:
-    case 0n:
-      Empty.absurd(&g:Nat -> ({U32.to_nat(Lg.St.next(s6)) == 1n+g : Nat} &
-        ({Hp.V.tm(g, x, Lg.St.cells(s6), ca, 0n) == Some{a} : Maybe<&2, Bk.Term>} &
-         ({Hp.V.rc(g, Lg.St.cells(s6), ca, 0n) == True{} : Bool} &
-          ({Hp.V.tm(g, x, Lg.St.cells(s6), foc, 0n) == Some{v} : Maybe<&2, Bk.Term>} &
-           {Hp.V.rc(g, Lg.St.cells(s6), foc, 0n) == True{} : Bool})))), hSle)
-    case 1n++gp:
-      +eg = Equal.trans(Nat, U32.to_nat(Lg.St.next(s6)), U32.to_nat(Lg.St.next(s5)), 1n+gp,
-        Equal.cong(U32, Nat, z => U32.to_nat(z), Lg.St.next(s6), Lg.St.next(s5), enx), eg5)
-      rt.tupa.kids_in_s6_nz_k(gp, x, s6, ca, a, foc, v, eg,
-        rt.v_tm_shrink(gp, S, 1n+gp, x, Lg.St.cells(s6), ca, 0n, a, hSle, eta6, hrca6, ham_a6),
-        rt.v_tm_shrink(gp, S, 1n+gp, x, Lg.St.cells(s6), foc, 0n, v, hSle, etv6, hrcv6, ham_v6))
-
-def rt.tupa.kids_in_s6(+x: Hp.Cx, +s5: Cr.Cir.State, +L5: List<&2, U32>, +vcell: Cr.Cir.Cell,
-  +ca: U32, +a: Bk.Term, +foc: U32, +v: Bk.Term,
-  +hroom5: {Hp.Room(x, s5, L5) == True{} : Bool},
-  +eta: {Hp.V.at(x, s5, ca, 0n) == Some{a} : Maybe<&2, Bk.Term>},
-  +hrca: {Hp.V.rc(U32.to_nat(Lg.St.next(s5)), Lg.St.cells(s5), ca, 0n) == True{} : Bool},
-  +hain_a: {Hp.V.all.in(Hp.V.cells(U32.to_nat(Lg.St.next(s5)), Lg.St.cells(s5), ca), x, s5, L5) == True{} : Bool},
-  +etv: {Hp.V.at(x, s5, foc, 0n) == Some{v} : Maybe<&2, Bk.Term>},
-  +hrcv: {Hp.V.rc(U32.to_nat(Lg.St.next(s5)), Lg.St.cells(s5), foc, 0n) == True{} : Bool},
-  +hain_v: {Hp.V.all.in(Hp.V.cells(U32.to_nat(Lg.St.next(s5)), Lg.St.cells(s5), foc), x, s5, L5) == True{} : Bool}) ->
-  &g:Nat -> ({U32.to_nat(Lg.St.next(R.Make.st(s5, Mc.R.n(), vcell))) == 1n+g : Nat} &
-    ({Hp.V.tm(g, x, Lg.St.cells(R.Make.st(s5, Mc.R.n(), vcell)), ca, 0n) == Some{a} : Maybe<&2, Bk.Term>} &
-     ({Hp.V.rc(g, Lg.St.cells(R.Make.st(s5, Mc.R.n(), vcell)), ca, 0n) == True{} : Bool} &
-      ({Hp.V.tm(g, x, Lg.St.cells(R.Make.st(s5, Mc.R.n(), vcell)), foc, 0n) == Some{v} : Maybe<&2, Bk.Term>} &
-       {Hp.V.rc(g, Lg.St.cells(R.Make.st(s5, Mc.R.n(), vcell)), foc, 0n) == True{} : Bool})))) :
-  +s6 = R.Make.st(s5, Mc.R.n(), vcell)
-  +m5 = Lg.St.cells(s5)
-  +m6 = Lg.St.cells(s6)
-  +g5 = U32.to_nat(Lg.St.next(s5))
-  +hfix5 = K.bool.and_r(Hp.Part(x, s5, L5), Hp.Fix(x, s5), hroom5)
-  +hnx_max = rt.fix.nx_le_max(x, s5, hfix5)
-  +him_max = rt.fix.im_le_max(x, s5, hfix5)
-  +hagree_a = rt.make_st_agree(Hp.V.cells(g5, m5, ca), s5, Mc.R.n(), vcell, rt.not_mem_alloc_cell(Hp.V.cells(g5, m5, ca), x, s5, L5, hroom5, hain_a))
-  +hagree_v = rt.make_st_agree(Hp.V.cells(g5, m5, foc), s5, Mc.R.n(), vcell, rt.not_mem_alloc_cell(Hp.V.cells(g5, m5, foc), x, s5, L5, hroom5, hain_v))
-  +eta6 = Equal.trans(Maybe<&2, Bk.Term>, Hp.V.tm(g5, x, m6, ca, 0n), Hp.V.tm(g5, x, m5, ca, 0n), Some{a}, Hp.view.frame(g5, x, m5, m6, ca, 0n, hagree_a), eta)
-  +hrca6 = Equal.trans(Bool, Hp.V.rc(g5, m6, ca, 0n), Hp.V.rc(g5, m5, ca, 0n), True{}, Hp.view.rc_frame(g5, m5, m6, ca, 0n, hagree_a), hrca)
-  +etv6 = Equal.trans(Maybe<&2, Bk.Term>, Hp.V.tm(g5, x, m6, foc, 0n), Hp.V.tm(g5, x, m5, foc, 0n), Some{v}, Hp.view.frame(g5, x, m5, m6, foc, 0n, hagree_v), etv)
-  +hrcv6 = Equal.trans(Bool, Hp.V.rc(g5, m6, foc, 0n), Hp.V.rc(g5, m5, foc, 0n), True{}, Hp.view.rc_frame(g5, m5, m6, foc, 0n, hagree_v), hrcv)
-  K.bool.case(U32.is_zero(Lg.St.reg(s5, Mc.R.free())),
-    &g:Nat -> ({U32.to_nat(Lg.St.next(s6)) == 1n+g : Nat} &
-      ({Hp.V.tm(g, x, m6, ca, 0n) == Some{a} : Maybe<&2, Bk.Term>} &
-       ({Hp.V.rc(g, m6, ca, 0n) == True{} : Bool} &
-        ({Hp.V.tm(g, x, m6, foc, 0n) == Some{v} : Maybe<&2, Bk.Term>} &
-         {Hp.V.rc(g, m6, foc, 0n) == True{} : Bool})))),
-    hz => (
-      +eg = Equal.trans(Nat, U32.to_nat(Lg.St.next(s6)), U32.to_nat(U32.inc(Lg.St.next(s5))), 1n+g5,
-        Equal.cong(U32, Nat, z => U32.to_nat(z), Lg.St.next(s6), U32.inc(Lg.St.next(s5)), rt.make_st_next_zero(s5, Mc.R.n(), vcell, hz)),
-        rt.u32.to_nat_inc(Lg.St.next(s5), hnx_max))
-      Tuple{g5, Tuple{eg, Tuple{eta6, Tuple{hrca6, Tuple{etv6, hrcv6}}}}}),
-    hnz => (
-      +enx = rt.make_st_next_nz(s5, Mc.R.n(), vcell, hnz)
-      +S = List.append(&2, U32, rt.u32_range(U32.to_nat(Hp.Cx.im(x)), 1), L5)
-      +hSle = rt.tupa.free_nz_S_le(x, s5, L5, hroom5, hnz)
-      +ham_a = rt.all_in_to_all_mem(Hp.V.cells(g5, m5, ca), x, s5, L5, him_max, hain_a)
-      +ham_v = rt.all_in_to_all_mem(Hp.V.cells(g5, m5, foc), x, s5, L5, him_max, hain_v)
-      +ecells_a = rt.v_cells_frame(g5, m5, m6, ca, hagree_a)
-      +ecells_v = rt.v_cells_frame(g5, m5, m6, foc, hagree_v)
-      +ham_a6 = {(%Equal.sym(List<&2, U32>, Hp.V.cells(g5, m6, ca), Hp.V.cells(g5, m5, ca), ecells_a) : {rt.all_mem(_, S) == True{} : Bool}; ham_a) :
-        {rt.all_mem(Hp.V.cells(g5, m6, ca), S) == True{} : Bool}}
-      +ham_v6 = {(%Equal.sym(List<&2, U32>, Hp.V.cells(g5, m6, foc), Hp.V.cells(g5, m5, foc), ecells_v) : {rt.all_mem(_, S) == True{} : Bool}; ham_v) :
-        {rt.all_mem(Hp.V.cells(g5, m6, foc), S) == True{} : Bool}}
-      rt.tupa.kids_in_s6_nz(g5, x, s5, s6, S, ca, a, foc, v, {==}, enx, hSle, eta6, hrca6, ham_a6, etv6, hrcv6, ham_v6)))
 
 def rt.v_beq_refl(b: Bool) -> {Hp.V.beq(b, b) == True{} : Bool}:
   match b:

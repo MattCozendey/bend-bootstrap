@@ -8354,7 +8354,7 @@ def RnPost(+sg: List<&2, RnPair>, +U: List<&2, Nat>, -Q: Cr.Cir.State -> Type, s
   &s2:Cr.Cir.State -> StR(sg, U, s1, s2) & Q(s2)
 
 def vm.ok_of_outr(+sg: List<&2, RnPair>, +U: List<&2, Nat>, o1: Cr.Cir.Out, o2: Cr.Cir.Out, +lim: Nat, +b: Nat,
-  -Q: Cr.Cir.State -> Type, hr: OutR(sg, U, o1, o2), ho: Lg.Ok(o2, lim, b, Q, Lg.No)) ->
+  -Q: Cr.Cir.State -> Type, -H2: U32 -> Cr.Cir.State -> Type, hr: OutR(sg, U, o1, o2), ho: Lg.Ok(o2, lim, b, Q, H2)) ->
   Lg.Ok(o1, lim, b, s1 => RnPost(sg, U, Q, s1), Lg.No):
   match o1 o2:
     case Cr.Cir.Out.next{s1} Cr.Cir.Out.next{s2}:
@@ -8429,3 +8429,198 @@ def vm.ok_of_outr(+sg: List<&2, RnPair>, +U: List<&2, Nat>, o1: Cr.Cir.Out, o2: 
       Empty.absurd(Lg.Ok(Cr.Cir.Out.not_done{}, lim, b, s1 => RnPost(sg, U, Q, s1), Lg.No), hr)
     case Cr.Cir.Out.not_done{} Cr.Cir.Out.not_done{}:
       Empty.absurd(Lg.Ok(Cr.Cir.Out.not_done{}, lim, b, s1 => RnPost(sg, U, Q, s1), Lg.No), ho)
+
+def vm.lim_wr(+crg: List<&2, U32>, st: Cr.Cir.State) -> {Lg.Lim(WR(crg, st)) == Lg.Lim(st) : Nat}:
+  match st:
+    case Cr.Cir.State{_, _, _, _, _, _, _, _, _, _, _}:
+      {==}
+
+def vm.strip_wr(+crg: List<&2, U32>, st: Cr.Cir.State) -> {StripState(WR(crg, st)) == StripStateRegs(crg, st) : Cr.Cir.State}:
+  match st:
+    case Cr.Cir.State{_, _, _, _, _, _, _, _, _, _, _}:
+      {==}
+
+# the frame of a VM run from WR(crg, st), on its next state s2
+def VmFrame(+crg: List<&2, U32>, +st: Cr.Cir.State, s: Cr.Cir.Stmt, s2: Cr.Cir.State) -> Type:
+  {Lg.St.kept(WR(crg, st), s2, Lg.Cir.writes(s)) == True{} : Bool} & {Lg.St.fixed(s2) == Lg.St.fixed(WR(crg, st)) : Lg.St.Fixed}
+
+def vm.cg_lift.fin(+funcs: List<&2, Cr.Cir.Func>, +s: Cr.Cir.Stmt, +sg: List<&2, RnPair>, +U: List<&2, Nat>,
+  +st: Cr.Cir.State, +crg: List<&2, U32>, +b: Nat, -Q: Cr.Cir.State -> Type, -H2: U32 -> Cr.Cir.State -> Type,
+  +hu: {UsesS(s, U) == True{} : Bool},
+  +hinj: {InjB(sg, U, U) == True{} : Bool},
+  +hag: {AgB(sg, U, Lg.St.regs(st), crg) == True{} : Bool},
+  t2: Lg.Tot.go(funcs, False{}, RnS(sg, s), WR(crg, st), b, Q, H2)) ->
+  Lg.Tot.go(funcs, True{}, s, st, b, s1 => RnPost(sg, U, Q, s1), Lg.No):
+  match t2:
+    case (+f, ho):
+      ho1 : Lg.Ok(Cr.Cir.exec.go(f, funcs, False{}, RnS(sg, s), WR(crg, st)), Lg.Lim(st), b, Q, H2) =
+        %vm.lim_wr(crg, st) :
+          Lg.Ok(Cr.Cir.exec.go(f, funcs, False{}, RnS(sg, s), WR(crg, st)), _, b, Q, H2)
+        ho
+      (f, vm.ok_of_outr(sg, U, Cr.Cir.exec.go(f, funcs, True{}, s, st), Cr.Cir.exec.go(f, funcs, False{}, RnS(sg, s), WR(crg, st)),
+        Lg.Lim(st), b, Q, H2, vm.rr_exec(f, s, funcs, True{}, False{}, sg, U, st, crg, hu, hinj, hag), ho1))
+
+# the lift of a VM fact to a function's run: s runs in a function (in_func) from
+# st; RnS(sg, s) runs in the VM from the stripped state with the registers crg,
+# that agree with those of st on U, to P; its strip commutes (hcomm) and keeps
+# Qm (hinv): then s ends at a state s1 whose VM twin s2 (s1 with other
+# registers) has P stripped, Qm and the frame
+def vm.cg_lift(+funcs: List<&2, Cr.Cir.Func>, +s: Cr.Cir.Stmt, +sg: List<&2, RnPair>, +U: List<&2, Nat>,
+  +st: Cr.Cir.State, +crg: List<&2, U32>, +b: Nat, -P: Cr.Cir.State -> Type, -Qm: Cr.Cir.State -> Type,
+  +hu: {UsesS(s, U) == True{} : Bool},
+  +hinj: {InjB(sg, U, U) == True{} : Bool},
+  +hag: {AgB(sg, U, Lg.St.regs(st), crg) == True{} : Bool},
+  ht: Lg.Tot.go(funcs, False{}, RnS(sg, s), StripStateRegs(crg, st), b, P, Lg.No),
+  hcomm: @+f:Nat -> {StripOut(Cr.Cir.exec.go(f, funcs, False{}, RnS(sg, s), WR(crg, st))) ==
+    Cr.Cir.exec.go(f, funcs, False{}, RnS(sg, s), StripState(WR(crg, st))) : Cr.Cir.Out},
+  hinv: @+f:Nat -> OutNext(Cr.Cir.exec.go(f, funcs, False{}, RnS(sg, s), WR(crg, st)), Qm)) ->
+  Lg.Tot.go(funcs, True{}, s, st, b,
+    s1 => RnPost(sg, U, s2 => (P(StripState(s2)) & Qm(s2)) & VmFrame(crg, st, RnS(sg, s), s2), s1), Lg.No):
+  ht1 : Lg.Tot.go(funcs, False{}, RnS(sg, s), StripState(WR(crg, st)), b, P, Lg.No) =
+    %Equal.sym(Cr.Cir.State, StripState(WR(crg, st)), StripStateRegs(crg, st), vm.strip_wr(crg, st)) :
+      Lg.Tot.go(funcs, False{}, RnS(sg, s), _, b, P, Lg.No)
+    ht
+  vm.cg_lift.fin(funcs, s, sg, U, st, crg, b, s2 => (P(StripState(s2)) & Qm(s2)) & VmFrame(crg, st, RnS(sg, s), s2),
+    k => s2 => Lg.No(k, StripState(s2)), hu, hinj, hag,
+    Lg.tot.frame.go(funcs, False{}, RnS(sg, s), WR(crg, st), b, s2 => P(StripState(s2)) & Qm(s2),
+      k => s2 => Lg.No(k, StripState(s2)),
+      vm.tot_lift_strip(funcs, False{}, RnS(sg, s), WR(crg, st), b, P, Qm, Lg.No, ht1, hcomm, hinv)))
+
+# 4.2 Small facts for the lifts
+# -----------------------------
+
+def vm.rn1(+a: Nat, +b: Nat) -> {Rn([RnPair{a, b}], a) == b : Nat}:
+  %Equal.sym(Bool, Nat.is_eq(a, a), True{}, K.nat.is_eq_refl(a)) : {Bool.pick(Nat, _, b, a) == b : Nat}
+  {==}
+
+def vm.has1(+a: Nat) -> {K.Has([a], a) == True{} : Bool}:
+  %Equal.sym(Bool, Nat.is_eq(a, a), True{}, K.nat.is_eq_refl(a)) : {Bool.or(_, False{}) == True{} : Bool}
+  {==}
+
+def vm.beq_refl_eq(+a: Nat, +b: Nat) -> {BEq(Nat.is_eq(a, a), Nat.is_eq(b, b)) == True{} : Bool}:
+  %Equal.sym(Bool, Nat.is_eq(a, a), True{}, K.nat.is_eq_refl(a)) : {BEq(_, Nat.is_eq(b, b)) == True{} : Bool}
+  %Equal.sym(Bool, Nat.is_eq(b, b), True{}, K.nat.is_eq_refl(b)) : {BEq(True{}, _) == True{} : Bool}
+  {==}
+
+def vm.injb1(+a: Nat, +b: Nat) -> {InjB([RnPair{a, b}], [a], [a]) == True{} : Bool}:
+  vm.and_i(InjB1([RnPair{a, b}], a, [a]), True{},
+    vm.and_i(BEq(Nat.is_eq(Rn([RnPair{a, b}], a), Rn([RnPair{a, b}], a)), Nat.is_eq(a, a)), True{},
+      vm.beq_refl_eq(Rn([RnPair{a, b}], a), a), {==}),
+    {==})
+
+def vm.reg_regs(st: Cr.Cir.State, +r: Nat) -> {Lg.Reg(st, r) == List.get(&2, U32, Lg.St.regs(st), r) : Maybe<&2, U32>}:
+  match st:
+    case Cr.Cir.State{_, _, _, _, _, _, _, _, _, _, _}:
+      {==}
+
+def vm.reg_ssr(+crg: List<&2, U32>, st: Cr.Cir.State, +r: Nat) ->
+  {Lg.Reg(StripStateRegs(crg, st), r) == List.get(&2, U32, crg, r) : Maybe<&2, U32>}:
+  match st:
+    case Cr.Cir.State{_, _, _, _, _, _, _, _, _, _, _}:
+      {==}
+
+def vm.sp_ssr(+crg: List<&2, U32>, +st: Cr.Cir.State, +sp: U32,
+  +h: {List.get(&2, U32, crg, Mc.R.sp()) == Some{sp} : Maybe<&2, U32>}) ->
+  {Lg.St.reg(StripStateRegs(crg, st), Mc.R.sp()) == sp : U32}:
+  Equal.cong(Maybe<&2, U32>, U32, m => Maybe.default(&2, U32, m, 0), Lg.Reg(StripStateRegs(crg, st), Mc.R.sp()), Some{sp},
+    Equal.trans(Maybe<&2, U32>, Lg.Reg(StripStateRegs(crg, st), Mc.R.sp()), List.get(&2, U32, crg, Mc.R.sp()), Some{sp},
+      vm.reg_ssr(crg, st, Mc.R.sp()), h))
+
+def vm.cells_wr(+rg: List<&2, U32>, st: Cr.Cir.State) -> {Lg.St.cells(WR(rg, st)) == Lg.St.cells(st) : Cr.Cir.Cells}:
+  match st:
+    case Cr.Cir.State{_, _, _, _, _, _, _, _, _, _, _}:
+      {==}
+
+def vm.regs_wr(+rg: List<&2, U32>, st: Cr.Cir.State) -> {Lg.St.regs(WR(rg, st)) == rg : List<&2, U32>}:
+  match st:
+    case Cr.Cir.State{_, _, _, _, _, _, _, _, _, _, _}:
+      {==}
+
+def vm.regs_kept_len(a: List<&2, U32>, b: List<&2, U32>, +ws: List<&2, Nat>, +i: Nat,
+  +h: {Lg.Regs.kept(a, b, ws, i) == True{} : Bool}) ->
+  {List.length(&2, U32, a) == List.length(&2, U32, b) : Nat}:
+  match a b:
+    case Nil{} Nil{}:
+      {==}
+    case Con{+x, +xr} Con{+y, +yr}:
+      Equal.cong(Nat, Nat, n => 1n+n, List.length(&2, U32, xr), List.length(&2, U32, yr),
+        vm.regs_kept_len(xr, yr, ws, 1n+i, vm.and_r(K.Has(ws, i) || U32.is_eq(x, y), Lg.Regs.kept(xr, yr, ws, 1n+i), h)))
+    case Nil{} Con{y, yr}:
+      K.bool.ff({List.length(&2, U32, Nil{}) == List.length(&2, U32, Con{y, yr}) : Nat}, h)
+    case Con{x, xr} Nil{}:
+      K.bool.ff({List.length(&2, U32, Con{x, xr}) == List.length(&2, U32, Nil{}) : Nat}, h)
+
+def vm.regs_kept_nil_eq(a: List<&2, U32>, b: List<&2, U32>, +i: Nat,
+  +h: {Lg.Regs.kept(a, b, [], i) == True{} : Bool}) -> {a == b : List<&2, U32>}:
+  match a b:
+    case Nil{} Nil{}:
+      {==}
+    case Con{+x, +xr} Con{+y, +yr}:
+      +ex = vm.u32_eq_ok(x, y, vm.and_l(U32.is_eq(x, y), Lg.Regs.kept(xr, yr, [], 1n+i), h))
+      +er = vm.regs_kept_nil_eq(xr, yr, 1n+i, vm.and_r(U32.is_eq(x, y), Lg.Regs.kept(xr, yr, [], 1n+i), h))
+      %ex : {Con{x, xr} == Con{_, yr} : List<&2, U32>}
+      %er : {Con{x, xr} == Con{x, _} : List<&2, U32>}
+      {==}
+    case Nil{} Con{y, yr}:
+      K.bool.ff({Nil{} == Con{y, yr} : List<&2, U32>}, h)
+    case Con{x, xr} Nil{}:
+      K.bool.ff({Con{x, xr} == Nil{} : List<&2, U32>}, h)
+
+def vm.ok_mono(o: Cr.Cir.Out, +lim: Nat, +b: Nat, -Q1: Cr.Cir.State -> Type, -Q2: Cr.Cir.State -> Type,
+  -H: U32 -> Cr.Cir.State -> Type, h: Lg.Ok(o, lim, b, Q1, H), f: @+s:Cr.Cir.State -> Q1(s) -> Q2(s)) ->
+  Lg.Ok(o, lim, b, Q2, H):
+  match o:
+    case Cr.Cir.Out.next{+s}:
+      f(s, h)
+    case Cr.Cir.Out.br{_, _}:
+      h
+    case Cr.Cir.Out.halt{_, _}:
+      h
+    case Cr.Cir.Out.out_of_memory{}:
+      h
+    case Cr.Cir.Out.trap{}:
+      h
+    case Cr.Cir.Out.not_done{}:
+      h
+
+def vm.tot_mono(+funcs: List<&2, Cr.Cir.Func>, +in_func: Bool, +s: Cr.Cir.Stmt, +st: Cr.Cir.State, +b: Nat,
+  -Q1: Cr.Cir.State -> Type, -Q2: Cr.Cir.State -> Type, -H: U32 -> Cr.Cir.State -> Type,
+  t: Lg.Tot.go(funcs, in_func, s, st, b, Q1, H), f: @+s:Cr.Cir.State -> Q1(s) -> Q2(s)) ->
+  Lg.Tot.go(funcs, in_func, s, st, b, Q2, H):
+  match t:
+    case (+g, h):
+      (g, vm.ok_mono(Cr.Cir.exec.go(g, funcs, in_func, s, st), Lg.Lim(st), b, Q1, Q2, H, h, f))
+
+# the post of a lift, back on the function's state s1: s2 is s1 with the VM
+# registers crg (sp at R.sp); a VM post B of the stripped s2 that gives H turns
+# into CgH of s1, B of s1 stripped with crg, and RefMetaOk of s1
+def vm.cg_post0(+x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +crg: List<&2, U32>, +s1: Cr.Cir.State, +s2: Cr.Cir.State,
+  +L: List<&2, U32>, +rs2: List<&2, Hp.Rt>, +sp: U32, +fs: List<&2, A.AF>, +chs: List<&2, Hp.Ch>,
+  -B: Cr.Cir.State -> Bool,
+  +heq: {s2 == WR(Lg.St.regs(s2), s1) : Cr.Cir.State},
+  +hreg: {Lg.St.regs(s2) == crg : List<&2, U32>},
+  +rm2: RefMetaOk(x, meta, Lg.St.cells(s2)),
+  +hnr1: {Nat.is_le(nregs, Lg.St.nregs(s1)) == True{} : Bool},
+  +hsp: {List.get(&2, U32, crg, Mc.R.sp()) == Some{sp} : Maybe<&2, U32>},
+  hH: @+z:Cr.Cir.State -> {B(z) == True{} : Bool} -> {Hp.H(x, z, L, rs2, fs, chs) == True{} : Bool},
+  +pp: {B(StripState(s2)) == True{} : Bool}) ->
+  {SS.CgH(x, meta, nregs, s1, L, rs2, sp, fs, chs) == True{} : Bool} &
+    ({B(StripStateRegs(crg, s1)) == True{} : Bool} & RefMetaOk(x, meta, Lg.St.cells(s1))):
+  +e1 : {StripState(s2) == StripStateRegs(crg, s1) : Cr.Cir.State} =
+    Equal.trans(Cr.Cir.State, StripState(s2), StripState(WR(Lg.St.regs(s2), s1)), StripStateRegs(crg, s1),
+      Equal.cong(Cr.Cir.State, Cr.Cir.State, z => StripState(z), s2, WR(Lg.St.regs(s2), s1), heq),
+      Equal.trans(Cr.Cir.State, StripState(WR(Lg.St.regs(s2), s1)), StripStateRegs(Lg.St.regs(s2), s1), StripStateRegs(crg, s1),
+        vm.strip_wr(Lg.St.regs(s2), s1),
+        Equal.cong(List<&2, U32>, Cr.Cir.State, z => StripStateRegs(z, s1), Lg.St.regs(s2), crg, hreg)))
+  +pp1 : {B(StripStateRegs(crg, s1)) == True{} : Bool} =
+    %e1 : {B(_) == True{} : Bool}
+    pp
+  +ec : {Lg.St.cells(s2) == Lg.St.cells(s1) : Cr.Cir.Cells} =
+    Equal.trans(Cr.Cir.Cells, Lg.St.cells(s2), Lg.St.cells(WR(Lg.St.regs(s2), s1)), Lg.St.cells(s1),
+      Equal.cong(Cr.Cir.State, Cr.Cir.Cells, z => Lg.St.cells(z), s2, WR(Lg.St.regs(s2), s1), heq),
+      vm.cells_wr(Lg.St.regs(s2), s1))
+  +rm1 : RefMetaOk(x, meta, Lg.St.cells(s1)) =
+    %ec : RefMetaOk(x, meta, _)
+    rm2
+  (vm.cgh.from_hp_regs(x, meta, nregs, crg, s1, L, rs2, sp, fs, chs, rm1, hnr1, vm.sp_ssr(crg, s1, sp, hsp),
+    hH(StripStateRegs(crg, s1), pp1)), (pp1, rm1))

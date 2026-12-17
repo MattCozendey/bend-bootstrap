@@ -4270,7 +4270,7 @@ law se.op.build_apps_ret:
   for +sp: U32
   for +fs: List<&2, A.AF>
   for +bd: SS.Bound
-  for +hhead: &hc:U32 -> {Cr.Cir.eval.in(True{}, head_e, st) == Some{hc} : Maybe<&2, U32>} &
+  for hhead: &hc:U32 -> {Cr.Cir.eval.in(True{}, head_e, st) == Some{hc} : Maybe<&2, U32>} &
     {SS.CgH(x, meta, nregs, st, L,
       Con{Hp.Rt{hc, 0n, head_t},
         List.append(&2, Hp.Rt, SS.ArgsRts(st, rs, vargs),

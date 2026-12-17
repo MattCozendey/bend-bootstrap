@@ -232,40 +232,565 @@ def SI.img.small(
 # Section 1: SameNonRef, CellRel, ImgOK(x, meta, m), ImgOK.frame, ImgOK.ref
 # =============================================================================
 
-# Two heaps agree on fields 0, 1, 2 everywhere, and on field 3 at every non-Ref cell
-type SI.SameNonRef<+m0: Cr.Cir.Cells, +m1: Cr.Cir.Cells> is Type:
-  SI.SameNonRef{
-    +f0: @+c:U32 -> {Hp.Fd(0n, m1, c) == Hp.Fd(0n, m0, c) : U32},
-    +f1: @+c:U32 -> {Hp.Fd(1n, m1, c) == Hp.Fd(1n, m0, c) : U32},
-    +f2: @+c:U32 -> {Hp.Fd(2n, m1, c) == Hp.Fd(2n, m0, c) : U32},
-    +f3: @+c:U32 -> @+hnt:{U32.is_eq(Hp.Tg(m0, c), Mc.T.ref()) == False{} : Bool} ->
-      {Hp.Fd(3n, m1, c) == Hp.Fd(3n, m0, c) : U32}
+def si.le_succ_self(a: Nat, h: N.Le(1n+a, a)) -> Empty:
+  match a:
+    case 0n:
+      h
+    case 1n+p:
+      si.le_succ_self(p, h)
+
+def SI.strip.cell(c: Cr.Cir.Cell) -> Cr.Cir.Cell:
+  match c:
+    case Cr.Cir.Cell{+f0, +f1, +f2, +f3}:
+      Cr.Cir.Cell{f0, f1, f2, Bool.pick(U32, U32.is_eq(U32.and(f0, 63), Mc.T.ref()), 0, f3)}
+
+def si.strip.raw(m: Cr.Cir.Cells) -> Cr.Cir.Cells:
+  match m:
+    case Cr.Cir.Cells.none{}:
+      Cr.Cir.Cells.none{}
+    case Cr.Cir.Cells.one{c}:
+      Cr.Cir.Cells.one{SI.strip.cell(c)}
+    case Cr.Cir.Cells.node{lo, hi}:
+      Cr.Cir.Cells.node{si.strip.raw(lo), si.strip.raw(hi)}
+
+def si.restore_tbl(n: Nat, +c: U32, +src: Cr.Cir.Cells, +dst: Cr.Cir.Cells) -> Cr.Cir.Cells:
+  match n:
+    case 0n:
+      dst
+    case 1n+p:
+      si.restore_tbl(p, U32.inc(c), src, Cr.Cir.Cells.set(dst, c, Cr.Cir.Cells.get(src, c)))
+
+def SI.strip.cells(+m: Cr.Cir.Cells) -> Cr.Cir.Cells:
+  si.restore_tbl(25n, Mc.I.table(), m, si.strip.raw(m))
+
+def SI.strip.st(st: Cr.Cir.State) -> Cr.Cir.State:
+  match st:
+    case Cr.Cir.State{rg, cl, fr, nx, fi, im, pg, lm, inp, ou, on}:
+      Cr.Cir.State{rg, SI.strip.cells(cl), fr, nx, fi, im, pg, lm, inp, ou, on}
+
+def si.strip.raw.get.at(n: Nat, w: Word(n), m: Cr.Cir.Cells) ->
+  {Cr.Cir.Cells.get.at(n, w, si.strip.raw(m)) == SI.strip.cell(Cr.Cir.Cells.get.at(n, w, m)) : Cr.Cir.Cell}:
+  match n:
+    case 0n:
+      match m:
+        case Cr.Cir.Cells.none{}: {==}
+        case Cr.Cir.Cells.one{_}: {==}
+        case Cr.Cir.Cells.node{_, _}: {==}
+    case 1n+p:
+      match w:
+        case WCon{bit, t}:
+          match bit m:
+            case False{} Cr.Cir.Cells.node{lo, _}:
+              si.strip.raw.get.at(p, t, lo)
+            case True{} Cr.Cir.Cells.node{_, hi}:
+              si.strip.raw.get.at(p, t, hi)
+            case False{} Cr.Cir.Cells.none{}: {==}
+            case False{} Cr.Cir.Cells.one{_}: {==}
+            case True{} Cr.Cir.Cells.none{}: {==}
+            case True{} Cr.Cir.Cells.one{_}: {==}
+
+def si.strip.raw.get(+m: Cr.Cir.Cells, i: U32) ->
+  {Cr.Cir.Cells.get(si.strip.raw(m), i) == SI.strip.cell(Cr.Cir.Cells.get(m, i)) : Cr.Cir.Cell}:
+  match i:
+    case U32{w}:
+      si.strip.raw.get.at(32n, w, m)
+
+def si.restore_tbl.get_out(n: Nat, +c: U32, +src: Cr.Cir.Cells, +dst: Cr.Cir.Cells, +q: U32,
+  hout: Or(N.Le(1n+U32.to_nat(q), U32.to_nat(c)), N.Le(Nat.add(U32.to_nat(c), n), U32.to_nat(q))),
+  +hM: N.Le(Nat.add(U32.to_nat(c), n), U32.to_nat(67108864))) ->
+  {Cr.Cir.Cells.get(si.restore_tbl(n, c, src, dst), q) == Cr.Cir.Cells.get(dst, q) : Cr.Cir.Cell}:
+  match n hout:
+    case 0n _:
+      {==}
+    case 1n+(+p) Inl{+hq_lt}:
+      +a = U32.to_nat(c)
+      +hM1 = N.le_rw_l(Nat.add(a, 1n+p), 1n+Nat.add(a, p), U32.to_nat(67108864), N.add_succ_r(a, p), hM)
+      +haM = N.le_trans(1n+a, 1n+Nat.add(a, p), U32.to_nat(67108864), N.le_add_r(a, p), hM1)
+      +ei = IP.img.u32.inc_nat(c, 67108864, haM)
+      +ia = U32.to_nat(U32.inc(c))
+      +hMp = N.le_rw_l(1n+Nat.add(a, p), Nat.add(ia, p), U32.to_nat(67108864),
+        Equal.cong(Nat, Nat, z => Nat.add(z, p), 1n+a, ia, Equal.sym(Nat, ia, 1n+a, ei)), hM1)
+      +dst1 = Cr.Cir.Cells.set(dst, c, Cr.Cir.Cells.get(src, c))
+      +hne = IP.img.u32.ne_gt(c, q, hq_lt)
+      +hq_lt2 : N.Le(1n+U32.to_nat(q), ia) =
+        %Equal.sym(Nat, ia, 1n+a, ei) : N.Le(1n+U32.to_nat(q), _)
+        N.le_succ(1n+U32.to_nat(q), a, hq_lt)
+      Equal.trans(Cr.Cir.Cell, Cr.Cir.Cells.get(si.restore_tbl(p, U32.inc(c), src, dst1), q),
+        Cr.Cir.Cells.get(dst1, q), Cr.Cir.Cells.get(dst, q),
+        si.restore_tbl.get_out(p, U32.inc(c), src, dst1, q, Inl{hq_lt2}, hMp),
+        Equal.trans(Cr.Cir.Cell, Cr.Cir.Cells.get(dst1, q),
+          Bool.pick(Cr.Cir.Cell, U32.is_eq(c, q), Cr.Cir.Cells.get(src, c), Cr.Cir.Cells.get(dst, q)),
+          Cr.Cir.Cells.get(dst, q),
+          Lg.cells.get_set(dst, c, Cr.Cir.Cells.get(src, c), q),
+          %Equal.sym(Bool, U32.is_eq(c, q), False{}, hne) :
+            {Bool.pick(Cr.Cir.Cell, _, Cr.Cir.Cells.get(src, c), Cr.Cir.Cells.get(dst, q)) == Cr.Cir.Cells.get(dst, q) : Cr.Cir.Cell}
+          {==}))
+    case 1n+(+p) Inr{+hc_le}:
+      +a = U32.to_nat(c)
+      +hM1 = N.le_rw_l(Nat.add(a, 1n+p), 1n+Nat.add(a, p), U32.to_nat(67108864), N.add_succ_r(a, p), hM)
+      +haM = N.le_trans(1n+a, 1n+Nat.add(a, p), U32.to_nat(67108864), N.le_add_r(a, p), hM1)
+      +ei = IP.img.u32.inc_nat(c, 67108864, haM)
+      +ia = U32.to_nat(U32.inc(c))
+      +hMp = N.le_rw_l(1n+Nat.add(a, p), Nat.add(ia, p), U32.to_nat(67108864),
+        Equal.cong(Nat, Nat, z => Nat.add(z, p), 1n+a, ia, Equal.sym(Nat, ia, 1n+a, ei)), hM1)
+      +dst1 = Cr.Cir.Cells.set(dst, c, Cr.Cir.Cells.get(src, c))
+      +hc_le1 = N.le_rw_l(Nat.add(a, 1n+p), 1n+Nat.add(a, p), U32.to_nat(q), N.add_succ_r(a, p), hc_le)
+      +h1 = N.le_trans(1n+a, 1n+Nat.add(a, p), U32.to_nat(q), N.le_add_r(a, p), hc_le1)
+      +hne = IP.img.u32.ne_lt(c, q, h1)
+      +hc_le2 = N.le_rw_l(1n+Nat.add(a, p), Nat.add(ia, p), U32.to_nat(q),
+        Equal.cong(Nat, Nat, z => Nat.add(z, p), 1n+a, ia, Equal.sym(Nat, ia, 1n+a, ei)), hc_le1)
+      Equal.trans(Cr.Cir.Cell, Cr.Cir.Cells.get(si.restore_tbl(p, U32.inc(c), src, dst1), q),
+        Cr.Cir.Cells.get(dst1, q), Cr.Cir.Cells.get(dst, q),
+        si.restore_tbl.get_out(p, U32.inc(c), src, dst1, q, Inr{hc_le2}, hMp),
+        Equal.trans(Cr.Cir.Cell, Cr.Cir.Cells.get(dst1, q),
+          Bool.pick(Cr.Cir.Cell, U32.is_eq(c, q), Cr.Cir.Cells.get(src, c), Cr.Cir.Cells.get(dst, q)),
+          Cr.Cir.Cells.get(dst, q),
+          Lg.cells.get_set(dst, c, Cr.Cir.Cells.get(src, c), q),
+          %Equal.sym(Bool, U32.is_eq(c, q), False{}, hne) :
+            {Bool.pick(Cr.Cir.Cell, _, Cr.Cir.Cells.get(src, c), Cr.Cir.Cells.get(dst, q)) == Cr.Cir.Cells.get(dst, q) : Cr.Cir.Cell}
+          {==}))
+
+def si.restore_tbl.get_in(n: Nat, +c: U32, +src: Cr.Cir.Cells, +dst: Cr.Cir.Cells, +q: U32,
+  +hlo: N.Le(U32.to_nat(c), U32.to_nat(q)),
+  +hhi: N.Le(1n+U32.to_nat(q), Nat.add(U32.to_nat(c), n)),
+  +hM: N.Le(Nat.add(U32.to_nat(c), n), U32.to_nat(67108864))) ->
+  {Cr.Cir.Cells.get(si.restore_tbl(n, c, src, dst), q) == Cr.Cir.Cells.get(src, q) : Cr.Cir.Cell}:
+  match n:
+    case 0n:
+      +h1 = N.le_rw_r(1n+U32.to_nat(q), Nat.add(U32.to_nat(c), 0n), U32.to_nat(c), N.add_zero(U32.to_nat(c)), hhi)
+      Empty.absurd({Cr.Cir.Cells.get(dst, q) == Cr.Cir.Cells.get(src, q) : Cr.Cir.Cell},
+        si.le_succ_self(U32.to_nat(q), N.le_trans(1n+U32.to_nat(q), U32.to_nat(c), U32.to_nat(q), h1, hlo)))
+    case 1n+(+p):
+      +a = U32.to_nat(c)
+      +hM1 = N.le_rw_l(Nat.add(a, 1n+p), 1n+Nat.add(a, p), U32.to_nat(67108864), N.add_succ_r(a, p), hM)
+      +haM = N.le_trans(1n+a, 1n+Nat.add(a, p), U32.to_nat(67108864), N.le_add_r(a, p), hM1)
+      +ei = IP.img.u32.inc_nat(c, 67108864, haM)
+      +ia = U32.to_nat(U32.inc(c))
+      +hMp = N.le_rw_l(1n+Nat.add(a, p), Nat.add(ia, p), U32.to_nat(67108864),
+        Equal.cong(Nat, Nat, z => Nat.add(z, p), 1n+a, ia, Equal.sym(Nat, ia, 1n+a, ei)), hM1)
+      +dst1 = Cr.Cir.Cells.set(dst, c, Cr.Cir.Cells.get(src, c))
+      K.bool.case(U32.is_eq(c, q), {Cr.Cir.Cells.get(si.restore_tbl(p, U32.inc(c), src, dst1), q) == Cr.Cir.Cells.get(src, q) : Cr.Cir.Cell},
+        +heq =>
+          +ecq = SB.U32.eq(c, q, heq)
+          +hq_lt : N.Le(1n+U32.to_nat(q), ia) =
+            %Equal.sym(Nat, ia, 1n+a, ei) : N.Le(1n+U32.to_nat(q), _)
+            %Equal.sym(U32, c, q, ecq) : N.Le(1n+U32.to_nat(q), 1n+U32.to_nat(_))
+            N.le_refl(1n+U32.to_nat(q))
+          +efr = si.restore_tbl.get_out(p, U32.inc(c), src, dst1, q, Inl{hq_lt}, hMp)
+          +egs = Equal.trans(Cr.Cir.Cell, Cr.Cir.Cells.get(dst1, q),
+            Bool.pick(Cr.Cir.Cell, U32.is_eq(c, q), Cr.Cir.Cells.get(src, c), Cr.Cir.Cells.get(dst, q)),
+            Cr.Cir.Cells.get(src, q),
+            Lg.cells.get_set(dst, c, Cr.Cir.Cells.get(src, c), q),
+            %Equal.sym(Bool, U32.is_eq(c, q), True{}, heq) :
+              {Bool.pick(Cr.Cir.Cell, _, Cr.Cir.Cells.get(src, c), Cr.Cir.Cells.get(dst, q)) == Cr.Cir.Cells.get(src, q) : Cr.Cir.Cell}
+            Equal.cong(U32, Cr.Cir.Cell, z => Cr.Cir.Cells.get(src, z), c, q, ecq))
+          Equal.trans(Cr.Cir.Cell, Cr.Cir.Cells.get(si.restore_tbl(p, U32.inc(c), src, dst1), q),
+            Cr.Cir.Cells.get(dst1, q), Cr.Cir.Cells.get(src, q), efr, egs),
+        +hne =>
+          +hlt = IP.img.u32.le_ne_lt(c, q, hlo, hne)
+          +hlo2 : N.Le(ia, U32.to_nat(q)) = (%Equal.sym(Nat, ia, 1n+a, ei) : N.Le(_, U32.to_nat(q)); hlt)
+          +hhi2 = N.le_rw_r(1n+U32.to_nat(q), 1n+Nat.add(a, p), Nat.add(ia, p),
+            Equal.cong(Nat, Nat, z => Nat.add(z, p), 1n+a, ia, Equal.sym(Nat, ia, 1n+a, ei)),
+            N.le_rw_r(1n+U32.to_nat(q), Nat.add(a, 1n+p), 1n+Nat.add(a, p), N.add_succ_r(a, p), hhi))
+          si.restore_tbl.get_in(p, U32.inc(c), src, dst1, q, hlo2, hhi2, hMp))
+
+def si.strip.cell.f0(c: Cr.Cir.Cell) -> {Cr.Cir.Cell.get(0n, SI.strip.cell(c)) == Cr.Cir.Cell.get(0n, c) : U32}:
+  match c:
+    case Cr.Cir.Cell{_, _, _, _}: {==}
+
+def si.strip.cell.f1(c: Cr.Cir.Cell) -> {Cr.Cir.Cell.get(1n, SI.strip.cell(c)) == Cr.Cir.Cell.get(1n, c) : U32}:
+  match c:
+    case Cr.Cir.Cell{_, _, _, _}: {==}
+
+def si.strip.cell.f2(c: Cr.Cir.Cell) -> {Cr.Cir.Cell.get(2n, SI.strip.cell(c)) == Cr.Cir.Cell.get(2n, c) : U32}:
+  match c:
+    case Cr.Cir.Cell{_, _, _, _}: {==}
+
+def si.strip.cell.f3_nr(c: Cr.Cir.Cell, +hnt: {U32.is_eq(U32.and(Cr.Cir.Cell.get(0n, c), 63), Mc.T.ref()) == False{} : Bool}) ->
+  {Cr.Cir.Cell.get(3n, SI.strip.cell(c)) == Cr.Cir.Cell.get(3n, c) : U32}:
+  match c:
+    case Cr.Cir.Cell{+f0, _, _, +f3}:
+      %Equal.sym(Bool, U32.is_eq(U32.and(f0, 63), Mc.T.ref()), False{}, hnt) : {Bool.pick(U32, _, 0, f3) == f3 : U32}
+      {==}
+
+def si.strip.cell.f3_ref(c: Cr.Cir.Cell, +ht: {U32.is_eq(U32.and(Cr.Cir.Cell.get(0n, c), 63), Mc.T.ref()) == True{} : Bool}) ->
+  {Cr.Cir.Cell.get(3n, SI.strip.cell(c)) == 0 : U32}:
+  match c:
+    case Cr.Cir.Cell{+f0, _, _, +f3}:
+      %Equal.sym(Bool, U32.is_eq(U32.and(f0, 63), Mc.T.ref()), True{}, ht) : {Bool.pick(U32, _, 0, f3) == 0 : U32}
+      {==}
+
+def si.u32.in_283_307.hi(+q: U32, -G: Type, b: Bool, +e: {U32.is_lt(307, q) == b : Bool},
+  +hge: N.Le(283n, U32.to_nat(q)),
+  kin: N.Le(283n, U32.to_nat(q)) -> N.Le(U32.to_nat(q), 307n) -> G,
+  kout: Or(N.Le(1n+U32.to_nat(q), 283n), N.Le(308n, U32.to_nat(q))) -> G) -> G:
+  match b:
+    case True{}:
+      kout(Inr{IP.img.u32.lt_le(307, q, e)})
+    case False{}:
+      kin(hge, HpV.view.u32.not_lt_le(307, q, e))
+
+def si.u32.in_283_307.lo(+q: U32, -G: Type, b: Bool, +e: {U32.is_lt(q, 283) == b : Bool},
+  kin: N.Le(283n, U32.to_nat(q)) -> N.Le(U32.to_nat(q), 307n) -> G,
+  kout: Or(N.Le(1n+U32.to_nat(q), 283n), N.Le(308n, U32.to_nat(q))) -> G) -> G:
+  match b:
+    case True{}:
+      kout(Inl{IP.img.u32.lt_le(q, 283, e)})
+    case False{}:
+      si.u32.in_283_307.hi(q, G, U32.is_lt(307, q), {==}, HpV.view.u32.not_lt_le(q, 283, e), kin, kout)
+
+def si.u32.in_283_307(+q: U32, -G: Type,
+  kin: N.Le(283n, U32.to_nat(q)) -> N.Le(U32.to_nat(q), 307n) -> G,
+  kout: Or(N.Le(1n+U32.to_nat(q), 283n), N.Le(308n, U32.to_nat(q))) -> G) -> G:
+  si.u32.in_283_307.lo(q, G, U32.is_lt(q, 283), {==}, kin, kout)
+
+# Cell-level view: a VM cell c0 and a Codegen cell c1 agree on fields 0, 1, 2, and on field 3 unless
+# c0 is a Ref cell; a Ref cell's field 3 in c1 carries the def's meta
+def SI.cell.isref(c: Cr.Cir.Cell) -> Bool:
+  U32.is_eq(U32.and(Cr.Cir.Cell.get(0n, c), 63), Mc.T.ref())
+
+def SI.term.refmeta(+meta: Mc.Img.Trie, +v: U32, t: Bk.Term) -> Bool:
+  match t:
+    case Bk.Term.Ref{k}:
+      SS.V.ref.meta(meta, v, k)
+    case _:
+      True{}
+
+def SI.mb.refmeta(+meta: Mc.Img.Trie, +v: U32, mt: Maybe<&2, Bk.Term>) -> Bool:
+  match mt:
+    case None{}:
+      True{}
+    case Some{t}:
+      SI.term.refmeta(meta, v, t)
+
+def SI.cell.refok(+meta: Mc.Img.Trie, c0: Cr.Cir.Cell, c1: Cr.Cir.Cell, mt: Maybe<&2, Bk.Term>) -> Bool:
+  Bool.or(Bool.not(SI.cell.isref(c0)), SI.mb.refmeta(meta, Cr.Cir.Cell.get(3n, c1), mt))
+
+# Pairwise cell relation for loading VM cells vs Codegen cells
+type SI.CellPair<+c0: Cr.Cir.Cell, +c1: Cr.Cir.Cell, +ts: List<&2, Bk.Term>, +meta: Mc.Img.Trie> is Data:
+  SI.CellPair{
+    f0: {Cr.Cir.Cell.get(0n, c1) == Cr.Cir.Cell.get(0n, c0) : U32},
+    f1: {Cr.Cir.Cell.get(1n, c1) == Cr.Cir.Cell.get(1n, c0) : U32},
+    f2: {Cr.Cir.Cell.get(2n, c1) == Cr.Cir.Cell.get(2n, c0) : U32},
+    f3: {Bool.pick(U32, SI.cell.isref(c0), Cr.Cir.Cell.get(3n, c0), Cr.Cir.Cell.get(3n, c1)) == Cr.Cir.Cell.get(3n, c0) : U32},
+    ref: {SI.cell.refok(meta, c0, c1, List.head(&2, Bk.Term, ts)) == True{} : Bool}
   }
+
+# Product of two Data relations
+type SI.And<+A: Data, +B: Data> is Data:
+  SI.And{fst: A, snd: B}
+
+def SI.ListRel(cs0: List<&2, Cr.Cir.Cell>, cs1: List<&2, Cr.Cir.Cell>, +ts: List<&2, Bk.Term>, +meta: Mc.Img.Trie) -> Data:
+  match cs0 cs1:
+    case Nil{} Nil{}:
+      Unit
+    case Con{c0, r0} Con{c1, r1}:
+      SI.And<SI.CellPair<c0, c1, ts, meta>, SI.ListRel(r0, r1, List.tail(&2, Bk.Term, ts), meta)>
+    case _ _:
+      Empty
+
+# The relation at one cell q, where a0 / a1 are the cells q of the VM / Codegen heap
+type SI.AtC<+x: Hp.Cx, +meta: Mc.Img.Trie, +q: U32, +a0: Cr.Cir.Cell, +a1: Cr.Cir.Cell> is Data:
+  SI.AtC{
+    f0: {Cr.Cir.Cell.get(0n, a1) == Cr.Cir.Cell.get(0n, a0) : U32},
+    f1: {Cr.Cir.Cell.get(1n, a1) == Cr.Cir.Cell.get(1n, a0) : U32},
+    f2: {Cr.Cir.Cell.get(2n, a1) == Cr.Cir.Cell.get(2n, a0) : U32},
+    f3: {Bool.pick(U32, SI.cell.isref(a0), Cr.Cir.Cell.get(3n, a0), Cr.Cir.Cell.get(3n, a1)) == Cr.Cir.Cell.get(3n, a0) : U32},
+    ref: {Bool.or(Bool.not(U32.is_le(q, Hp.Cx.im(x))), SI.cell.refok(meta, a0, a1, Hp.V.img.at(Hp.Cx.img(x), q))) == True{} : Bool},
+    own: {Bool.pick(Cr.Cir.Cell, U32.is_lt(Hp.Cx.im(x), q), a1, a0) == a0 : Cr.Cir.Cell}
+  }
+
+def SI.At(+x: Hp.Cx, +meta: Mc.Img.Trie, m0: Cr.Cir.Cells, m1: Cr.Cir.Cells, +q: U32) -> Data:
+  SI.AtC<x, meta, q, Cr.Cir.Cells.get(m0, q), Cr.Cir.Cells.get(m1, q)>
+
+# Full relation between the loaded VM image heap m0 and the loaded Codegen image heap m1
+type SI.CellRel<+x: Hp.Cx, +meta: Mc.Img.Trie, +m0: Cr.Cir.Cells, +m1: Cr.Cir.Cells> is Data:
+  SI.CellRel{
+    cs0: List<&2, Cr.Cir.Cell>,
+    cs1: List<&2, Cr.Cir.Cell>,
+    ts: List<&2, Bk.Term>,
+    M: U32,
+    e0: {m0 == Cr.Cir.load(cs0, 1, Cr.Cir.Cells.none{}) : Cr.Cir.Cells},
+    e1: {m1 == Cr.Cir.load(cs1, 1, Cr.Cir.Cells.none{}) : Cr.Cir.Cells},
+    hlr: SI.ListRel(cs0, cs1, ts, meta),
+    hd: {List.drop(&2, Bk.Term, Hp.Cx.img(x), 0n) == ts : List<&2, Bk.Term>},
+    hb: N.Le(Nat.add(U32.to_nat(1), List.length(&2, Cr.Cir.Cell, cs0)), 1n+U32.to_nat(Hp.Cx.im(x))),
+    hM: N.Le(1n+U32.to_nat(Hp.Cx.im(x)), U32.to_nat(M))
+  }
+
+# Two heaps agree on fields 0, 1, 2 everywhere, and on field 3 at every non-Ref cell: the loaded
+# images, or a heap and its strip
+type SI.SameNonRef<+m0: Cr.Cir.Cells, +m1: Cr.Cir.Cells> is Data:
+  SI.SameNonRef.img{x: Hp.Cx, meta: Mc.Img.Trie, hr: SI.CellRel<x, meta, m0, m1>}
+  SI.SameNonRef.strip{e: {m1 == SI.strip.cells(m0) : Cr.Cir.Cells}}
+
+def si.atc.f0(+x: Hp.Cx, +meta: Mc.Img.Trie, +q: U32, +a0: Cr.Cir.Cell, +a1: Cr.Cir.Cell, a: SI.AtC<x, meta, q, a0, a1>) ->
+  {Cr.Cir.Cell.get(0n, a1) == Cr.Cir.Cell.get(0n, a0) : U32}:
+  match a:
+    case SI.AtC{+e, _, _, _, _, _}:
+      e
+
+def si.atc.f1(+x: Hp.Cx, +meta: Mc.Img.Trie, +q: U32, +a0: Cr.Cir.Cell, +a1: Cr.Cir.Cell, a: SI.AtC<x, meta, q, a0, a1>) ->
+  {Cr.Cir.Cell.get(1n, a1) == Cr.Cir.Cell.get(1n, a0) : U32}:
+  match a:
+    case SI.AtC{_, +e, _, _, _, _}:
+      e
+
+def si.atc.f2(+x: Hp.Cx, +meta: Mc.Img.Trie, +q: U32, +a0: Cr.Cir.Cell, +a1: Cr.Cir.Cell, a: SI.AtC<x, meta, q, a0, a1>) ->
+  {Cr.Cir.Cell.get(2n, a1) == Cr.Cir.Cell.get(2n, a0) : U32}:
+  match a:
+    case SI.AtC{_, _, +e, _, _, _}:
+      e
+
+def si.atc.f3(+x: Hp.Cx, +meta: Mc.Img.Trie, +q: U32, +a0: Cr.Cir.Cell, +a1: Cr.Cir.Cell, a: SI.AtC<x, meta, q, a0, a1>,
+  +hnt: {SI.cell.isref(a0) == False{} : Bool}) ->
+  {Cr.Cir.Cell.get(3n, a1) == Cr.Cir.Cell.get(3n, a0) : U32}:
+  match a:
+    case SI.AtC{_, _, _, +e, _, _}:
+      %hnt : {Bool.pick(U32, _, Cr.Cir.Cell.get(3n, a0), Cr.Cir.Cell.get(3n, a1)) == Cr.Cir.Cell.get(3n, a0) : U32}
+      e
+
+def si.atc.ref(+x: Hp.Cx, +meta: Mc.Img.Trie, +q: U32, +a0: Cr.Cir.Cell, +a1: Cr.Cir.Cell, a: SI.AtC<x, meta, q, a0, a1>) ->
+  {Bool.or(Bool.not(U32.is_le(q, Hp.Cx.im(x))), SI.cell.refok(meta, a0, a1, Hp.V.img.at(Hp.Cx.img(x), q))) == True{} : Bool}:
+  match a:
+    case SI.AtC{_, _, _, _, +e, _}:
+      e
+
+def si.atc.own(+x: Hp.Cx, +meta: Mc.Img.Trie, +q: U32, +a0: Cr.Cir.Cell, +a1: Cr.Cir.Cell, a: SI.AtC<x, meta, q, a0, a1>) ->
+  {Bool.pick(Cr.Cir.Cell, U32.is_lt(Hp.Cx.im(x), q), a1, a0) == a0 : Cr.Cir.Cell}:
+  match a:
+    case SI.AtC{_, _, _, _, _, +e}:
+      e
+
+def si.pick_same(-A: Data, b: Bool, +a: A) -> {Bool.pick(A, b, a, a) == a : A}:
+  match b:
+    case True{}:
+      {==}
+    case False{}:
+      {==}
+
+def si.get_at_none(n: Nat, w: Word(n)) -> {Cr.Cir.Cells.get.at(n, w, Cr.Cir.Cells.none{}) == Cr.Cir.Cell.zero() : Cr.Cir.Cell}:
+  match n:
+    case 0n:
+      {==}
+    case 1n+p:
+      match w:
+        case WCon{bit, _}:
+          match bit:
+            case False{}:
+              {==}
+            case True{}:
+              {==}
+
+def si.get_none(q: U32) -> {Cr.Cir.Cells.get(Cr.Cir.Cells.none{}, q) == Cr.Cir.Cell.zero() : Cr.Cir.Cell}:
+  match q:
+    case U32{w}:
+      si.get_at_none(32n, w)
+
+def si.at.none(+x: Hp.Cx, +meta: Mc.Img.Trie, +q: U32) -> SI.At(x, meta, Cr.Cir.Cells.none{}, Cr.Cir.Cells.none{}, q):
+  +z = Cr.Cir.Cells.get(Cr.Cir.Cells.none{}, q)
+  +mt = Hp.V.img.at(Hp.Cx.img(x), q)
+  +rf : {SI.cell.refok(meta, z, z, mt) == True{} : Bool} =
+    (%Equal.sym(Cr.Cir.Cell, z, Cr.Cir.Cell.zero(), si.get_none(q)) : {SI.cell.refok(meta, _, z, mt) == True{} : Bool}; {==})
+  SI.AtC{{==}, {==}, {==}, si.pick_same(U32, SI.cell.isref(z), Cr.Cir.Cell.get(3n, z)),
+    K.bool.or_r(Bool.not(U32.is_le(q, Hp.Cx.im(x))), SI.cell.refok(meta, z, z, mt), rf),
+    si.pick_same(Cr.Cir.Cell, U32.is_lt(Hp.Cx.im(x), q), z)}
+
+def si.at.of_pair(+x: Hp.Cx, +meta: Mc.Img.Trie, +at: U32, +q: U32, +c0: Cr.Cir.Cell, +c1: Cr.Cir.Cell,
+  +ts: List<&2, Bk.Term>, hp: SI.CellPair<c0, c1, ts, meta>, +eaq: {at == q : U32},
+  +hle_im: N.Le(U32.to_nat(at), U32.to_nat(Hp.Cx.im(x))),
+  +himg_hd: {Hp.V.img.at(Hp.Cx.img(x), at) == List.head(&2, Bk.Term, ts) : Maybe<&2, Bk.Term>}) ->
+  SI.AtC<x, meta, q, c0, c1>:
+  match hp:
+    case SI.CellPair{+p0, +p1, +p2, +p3, +pref}:
+      +hle_q : N.Le(U32.to_nat(q), U32.to_nat(Hp.Cx.im(x))) =
+        (%eaq : N.Le(U32.to_nat(_), U32.to_nat(Hp.Cx.im(x))); hle_im)
+      +hnlt = IP.img.u32.nlt_of_le(Hp.Cx.im(x), q, hle_q)
+      +hhd_q : {Hp.V.img.at(Hp.Cx.img(x), q) == List.head(&2, Bk.Term, ts) : Maybe<&2, Bk.Term>} =
+        (%eaq : {Hp.V.img.at(Hp.Cx.img(x), _) == List.head(&2, Bk.Term, ts) : Maybe<&2, Bk.Term>}; himg_hd)
+      +own : {Bool.pick(Cr.Cir.Cell, U32.is_lt(Hp.Cx.im(x), q), c1, c0) == c0 : Cr.Cir.Cell} =
+        (%Equal.sym(Bool, U32.is_lt(Hp.Cx.im(x), q), False{}, hnlt) : {Bool.pick(Cr.Cir.Cell, _, c1, c0) == c0 : Cr.Cir.Cell}; {==})
+      +rf : {SI.cell.refok(meta, c0, c1, Hp.V.img.at(Hp.Cx.img(x), q)) == True{} : Bool} =
+        (%Equal.sym(Maybe<&2, Bk.Term>, Hp.V.img.at(Hp.Cx.img(x), q), List.head(&2, Bk.Term, ts), hhd_q) :
+          {SI.cell.refok(meta, c0, c1, _) == True{} : Bool}; pref)
+      SI.AtC{p0, p1, p2, p3,
+        K.bool.or_r(Bool.not(U32.is_le(q, Hp.Cx.im(x))), SI.cell.refok(meta, c0, c1, Hp.V.img.at(Hp.Cx.img(x), q)), rf),
+        own}
+
+def si.at.set(
+  +x: Hp.Cx, +meta: Mc.Img.Trie, +m0: Cr.Cir.Cells, +m1: Cr.Cir.Cells, +at: U32,
+  +c0: Cr.Cir.Cell, +c1: Cr.Cir.Cell, +ts: List<&2, Bk.Term>, +q: U32,
+  +hq: SI.At(x, meta, m0, m1, q),
+  +hp: SI.CellPair<c0, c1, ts, meta>,
+  +hle_im: N.Le(U32.to_nat(at), U32.to_nat(Hp.Cx.im(x))),
+  +himg_hd: {Hp.V.img.at(Hp.Cx.img(x), at) == List.head(&2, Bk.Term, ts) : Maybe<&2, Bk.Term>}
+) -> SI.At(x, meta, Cr.Cir.Cells.set(m0, at, c0), Cr.Cir.Cells.set(m1, at, c1), q):
+  +g0 = Cr.Cir.Cells.get(m0, q)
+  +g1 = Cr.Cir.Cells.get(m1, q)
+  +p0 = Bool.pick(Cr.Cir.Cell, U32.is_eq(at, q), c0, g0)
+  +p1 = Bool.pick(Cr.Cir.Cell, U32.is_eq(at, q), c1, g1)
+  %Equal.sym(Cr.Cir.Cell, Cr.Cir.Cells.get(Cr.Cir.Cells.set(m0, at, c0), q), p0, Lg.cells.get_set(m0, at, c0, q)) :
+    SI.AtC<x, meta, q, _, Cr.Cir.Cells.get(Cr.Cir.Cells.set(m1, at, c1), q)>
+  %Equal.sym(Cr.Cir.Cell, Cr.Cir.Cells.get(Cr.Cir.Cells.set(m1, at, c1), q), p1, Lg.cells.get_set(m1, at, c1, q)) :
+    SI.AtC<x, meta, q, p0, _>
+  K.bool.case(U32.is_eq(at, q), SI.AtC<x, meta, q, p0, p1>,
+    +heq =>
+      %Equal.sym(Bool, U32.is_eq(at, q), True{}, heq) :
+        SI.AtC<x, meta, q, Bool.pick(Cr.Cir.Cell, _, c0, g0), Bool.pick(Cr.Cir.Cell, _, c1, g1)>
+      si.at.of_pair(x, meta, at, q, c0, c1, ts, hp, SB.U32.eq(at, q, heq), hle_im, himg_hd),
+    +hne =>
+      %Equal.sym(Bool, U32.is_eq(at, q), False{}, hne) :
+        SI.AtC<x, meta, q, Bool.pick(Cr.Cir.Cell, _, c0, g0), Bool.pick(Cr.Cir.Cell, _, c1, g1)>
+      hq)
+
+def si.img_at.of_drop(+img: List<&2, Bk.Term>, +ts: List<&2, Bk.Term>, +at: U32, +j: Nat,
+  +hd: {List.drop(&2, Bk.Term, img, j) == ts : List<&2, Bk.Term>},
+  +hj: {U32.to_nat(at) == 1n+j : Nat}) ->
+  {Hp.V.img.at(img, at) == List.head(&2, Bk.Term, ts) : Maybe<&2, Bk.Term>}:
+  +h1 : N.Le(1n, U32.to_nat(at)) = (%Equal.sym(Nat, U32.to_nat(at), 1n+j, hj) : N.Le(1n, _); N.le_zero(j))
+  +ej = IP.st.succ.inj(U32.to_nat(U32.sub(at, 1)), j,
+    Equal.trans(Nat, 1n+U32.to_nat(U32.sub(at, 1)), U32.to_nat(at), 1n+j, IP.st.dec.nat(at, h1), hj))
+  %Equal.sym(Nat, U32.to_nat(U32.sub(at, 1)), j, ej) :
+    {List.get(&2, Bk.Term, img, _) == List.head(&2, Bk.Term, ts) : Maybe<&2, Bk.Term>}
+  Equal.trans(Maybe<&2, Bk.Term>, List.get(&2, Bk.Term, img, j), List.head(&2, Bk.Term, List.drop(&2, Bk.Term, img, j)),
+    List.head(&2, Bk.Term, ts), IP.st.get.hd(img, j),
+    Equal.cong(List<&2, Bk.Term>, Maybe<&2, Bk.Term>, z => List.head(&2, Bk.Term, z), List.drop(&2, Bk.Term, img, j), ts, hd))
+
+def si.load.at(
+  cs0: List<&2, Cr.Cir.Cell>, cs1: List<&2, Cr.Cir.Cell>, +ts: List<&2, Bk.Term>,
+  +x: Hp.Cx, +meta: Mc.Img.Trie, +at: U32, +m0: Cr.Cir.Cells, +m1: Cr.Cir.Cells, +M: U32, +j: Nat, +q: U32,
+  +hq: SI.At(x, meta, m0, m1, q),
+  +hlr: SI.ListRel(cs0, cs1, ts, meta),
+  +hd: {List.drop(&2, Bk.Term, Hp.Cx.img(x), j) == ts : List<&2, Bk.Term>},
+  +hj: {U32.to_nat(at) == 1n+j : Nat},
+  +hb: N.Le(Nat.add(U32.to_nat(at), List.length(&2, Cr.Cir.Cell, cs0)), 1n+U32.to_nat(Hp.Cx.im(x))),
+  +hM: N.Le(1n+U32.to_nat(Hp.Cx.im(x)), U32.to_nat(M))
+) -> SI.At(x, meta, Cr.Cir.load(cs0, at, m0), Cr.Cir.load(cs1, at, m1), q):
+  match cs0 cs1:
+    case Nil{} Nil{}:
+      hq
+    case Con{+c0, +r0} Con{+c1, +r1}:
+      match hlr:
+        case SI.And{+hp, +hlr_r}:
+          +a = U32.to_nat(at)
+          +l = List.length(&2, Cr.Cir.Cell, r0)
+          +hb1 = N.le_rw_l(Nat.add(a, 1n+l), 1n+Nat.add(a, l), 1n+U32.to_nat(Hp.Cx.im(x)), N.add_succ_r(a, l), hb)
+          +hai = N.le_trans(a, Nat.add(a, l), U32.to_nat(Hp.Cx.im(x)), N.le_add_r(a, l), hb1)
+          +haM = N.le_trans(1n+a, 1n+U32.to_nat(Hp.Cx.im(x)), U32.to_nat(M), hai, hM)
+          +ei = IP.img.u32.inc_nat(at, M, haM)
+          +ia = U32.to_nat(U32.inc(at))
+          +hb2 = N.le_rw_l(1n+Nat.add(a, l), Nat.add(ia, l), 1n+U32.to_nat(Hp.Cx.im(x)),
+            Equal.cong(Nat, Nat, z => Nat.add(z, l), 1n+a, ia, Equal.sym(Nat, ia, 1n+a, ei)), hb1)
+          +hd2 = Equal.trans(List<&2, Bk.Term>, List.drop(&2, Bk.Term, Hp.Cx.img(x), 1n+j),
+            List.tail(&2, Bk.Term, List.drop(&2, Bk.Term, Hp.Cx.img(x), j)), List.tail(&2, Bk.Term, ts),
+            IP.st.drop.tl(Hp.Cx.img(x), j),
+            Equal.cong(List<&2, Bk.Term>, List<&2, Bk.Term>, z => List.tail(&2, Bk.Term, z),
+              List.drop(&2, Bk.Term, Hp.Cx.img(x), j), ts, hd))
+          +hj2 = Equal.trans(Nat, ia, 1n+a, 2n+j, ei, Equal.cong(Nat, Nat, z => 1n+z, a, 1n+j, hj))
+          +hq1 = si.at.set(x, meta, m0, m1, at, c0, c1, ts, q, hq, hp, hai, si.img_at.of_drop(Hp.Cx.img(x), ts, at, j, hd, hj))
+          si.load.at(r0, r1, List.tail(&2, Bk.Term, ts), x, meta, U32.inc(at),
+            Cr.Cir.Cells.set(m0, at, c0), Cr.Cir.Cells.set(m1, at, c1), M, 1n+j, q, hq1, hlr_r, hd2, hj2, hb2, hM)
+    case Nil{} Con{_, _}:
+      Empty.absurd(SI.At(x, meta, Cr.Cir.load(cs0, at, m0), Cr.Cir.load(cs1, at, m1), q), hlr)
+    case Con{_, _} Nil{}:
+      Empty.absurd(SI.At(x, meta, Cr.Cir.load(cs0, at, m0), Cr.Cir.load(cs1, at, m1), q), hlr)
+
+def si.crel.at(+x: Hp.Cx, +meta: Mc.Img.Trie, +m0: Cr.Cir.Cells, +m1: Cr.Cir.Cells, +q: U32,
+  +hr: SI.CellRel<x, meta, m0, m1>) -> SI.At(x, meta, m0, m1, q):
+  match hr:
+    case SI.CellRel{+cs0, +cs1, +ts, +M, +e0, +e1, +hlr, +hd, +hb, +hM}:
+      +l0 = Cr.Cir.load(cs0, 1, Cr.Cir.Cells.none{})
+      +l1 = Cr.Cir.load(cs1, 1, Cr.Cir.Cells.none{})
+      %Equal.sym(Cr.Cir.Cells, m0, l0, e0) : SI.At(x, meta, _, m1, q)
+      %Equal.sym(Cr.Cir.Cells, m1, l1, e1) : SI.At(x, meta, l0, _, q)
+      si.load.at(cs0, cs1, ts, x, meta, 1, Cr.Cir.Cells.none{}, Cr.Cir.Cells.none{}, M, 0n, q,
+        si.at.none(x, meta, q), hlr, hd, {==}, hb, hM)
+
+# Per-cell facts of a heap m and its strip
+def si.strip.snr.f0(+m: Cr.Cir.Cells, +c: U32) ->
+  {Hp.Fd(0n, SI.strip.cells(m), c) == Hp.Fd(0n, m, c) : U32}:
+  +m1 = SI.strip.cells(m)
+  si.u32.in_283_307(c, {Hp.Fd(0n, m1, c) == Hp.Fd(0n, m, c) : U32},
+    hlo => hhi => Equal.cong(Cr.Cir.Cell, U32, z => Cr.Cir.Cell.get(0n, z), Cr.Cir.Cells.get(m1, c), Cr.Cir.Cells.get(m, c),
+      si.restore_tbl.get_in(25n, Mc.I.table(), m, si.strip.raw(m), c, hlo, hhi, Unit{})),
+    hout => Equal.trans(U32, Hp.Fd(0n, m1, c), Cr.Cir.Cell.get(0n, SI.strip.cell(Cr.Cir.Cells.get(m, c))), Hp.Fd(0n, m, c),
+      Equal.cong(Cr.Cir.Cell, U32, z => Cr.Cir.Cell.get(0n, z), Cr.Cir.Cells.get(m1, c), SI.strip.cell(Cr.Cir.Cells.get(m, c)),
+        Equal.trans(Cr.Cir.Cell, Cr.Cir.Cells.get(m1, c), Cr.Cir.Cells.get(si.strip.raw(m), c), SI.strip.cell(Cr.Cir.Cells.get(m, c)),
+          si.restore_tbl.get_out(25n, Mc.I.table(), m, si.strip.raw(m), c, hout, Unit{}), si.strip.raw.get(m, c))),
+      si.strip.cell.f0(Cr.Cir.Cells.get(m, c))))
+
+def si.strip.snr.f1(+m: Cr.Cir.Cells, +c: U32) ->
+  {Hp.Fd(1n, SI.strip.cells(m), c) == Hp.Fd(1n, m, c) : U32}:
+  +m1 = SI.strip.cells(m)
+  si.u32.in_283_307(c, {Hp.Fd(1n, m1, c) == Hp.Fd(1n, m, c) : U32},
+    hlo => hhi => Equal.cong(Cr.Cir.Cell, U32, z => Cr.Cir.Cell.get(1n, z), Cr.Cir.Cells.get(m1, c), Cr.Cir.Cells.get(m, c),
+      si.restore_tbl.get_in(25n, Mc.I.table(), m, si.strip.raw(m), c, hlo, hhi, Unit{})),
+    hout => Equal.trans(U32, Hp.Fd(1n, m1, c), Cr.Cir.Cell.get(1n, SI.strip.cell(Cr.Cir.Cells.get(m, c))), Hp.Fd(1n, m, c),
+      Equal.cong(Cr.Cir.Cell, U32, z => Cr.Cir.Cell.get(1n, z), Cr.Cir.Cells.get(m1, c), SI.strip.cell(Cr.Cir.Cells.get(m, c)),
+        Equal.trans(Cr.Cir.Cell, Cr.Cir.Cells.get(m1, c), Cr.Cir.Cells.get(si.strip.raw(m), c), SI.strip.cell(Cr.Cir.Cells.get(m, c)),
+          si.restore_tbl.get_out(25n, Mc.I.table(), m, si.strip.raw(m), c, hout, Unit{}), si.strip.raw.get(m, c))),
+      si.strip.cell.f1(Cr.Cir.Cells.get(m, c))))
+
+def si.strip.snr.f2(+m: Cr.Cir.Cells, +c: U32) ->
+  {Hp.Fd(2n, SI.strip.cells(m), c) == Hp.Fd(2n, m, c) : U32}:
+  +m1 = SI.strip.cells(m)
+  si.u32.in_283_307(c, {Hp.Fd(2n, m1, c) == Hp.Fd(2n, m, c) : U32},
+    hlo => hhi => Equal.cong(Cr.Cir.Cell, U32, z => Cr.Cir.Cell.get(2n, z), Cr.Cir.Cells.get(m1, c), Cr.Cir.Cells.get(m, c),
+      si.restore_tbl.get_in(25n, Mc.I.table(), m, si.strip.raw(m), c, hlo, hhi, Unit{})),
+    hout => Equal.trans(U32, Hp.Fd(2n, m1, c), Cr.Cir.Cell.get(2n, SI.strip.cell(Cr.Cir.Cells.get(m, c))), Hp.Fd(2n, m, c),
+      Equal.cong(Cr.Cir.Cell, U32, z => Cr.Cir.Cell.get(2n, z), Cr.Cir.Cells.get(m1, c), SI.strip.cell(Cr.Cir.Cells.get(m, c)),
+        Equal.trans(Cr.Cir.Cell, Cr.Cir.Cells.get(m1, c), Cr.Cir.Cells.get(si.strip.raw(m), c), SI.strip.cell(Cr.Cir.Cells.get(m, c)),
+          si.restore_tbl.get_out(25n, Mc.I.table(), m, si.strip.raw(m), c, hout, Unit{}), si.strip.raw.get(m, c))),
+      si.strip.cell.f2(Cr.Cir.Cells.get(m, c))))
+
+def si.strip.snr.f3(+m: Cr.Cir.Cells, +c: U32, +hnt: {U32.is_eq(Hp.Tg(m, c), Mc.T.ref()) == False{} : Bool}) ->
+  {Hp.Fd(3n, SI.strip.cells(m), c) == Hp.Fd(3n, m, c) : U32}:
+  +m1 = SI.strip.cells(m)
+  si.u32.in_283_307(c, {Hp.Fd(3n, m1, c) == Hp.Fd(3n, m, c) : U32},
+    hlo => hhi => Equal.cong(Cr.Cir.Cell, U32, z => Cr.Cir.Cell.get(3n, z), Cr.Cir.Cells.get(m1, c), Cr.Cir.Cells.get(m, c),
+      si.restore_tbl.get_in(25n, Mc.I.table(), m, si.strip.raw(m), c, hlo, hhi, Unit{})),
+    hout => Equal.trans(U32, Hp.Fd(3n, m1, c), Cr.Cir.Cell.get(3n, SI.strip.cell(Cr.Cir.Cells.get(m, c))), Hp.Fd(3n, m, c),
+      Equal.cong(Cr.Cir.Cell, U32, z => Cr.Cir.Cell.get(3n, z), Cr.Cir.Cells.get(m1, c), SI.strip.cell(Cr.Cir.Cells.get(m, c)),
+        Equal.trans(Cr.Cir.Cell, Cr.Cir.Cells.get(m1, c), Cr.Cir.Cells.get(si.strip.raw(m), c), SI.strip.cell(Cr.Cir.Cells.get(m, c)),
+          si.restore_tbl.get_out(25n, Mc.I.table(), m, si.strip.raw(m), c, hout, Unit{}), si.strip.raw.get(m, c))),
+      si.strip.cell.f3_nr(Cr.Cir.Cells.get(m, c), hnt)))
 
 def si.snr.f0(+m0: Cr.Cir.Cells, +m1: Cr.Cir.Cells, +c: U32, +h: SI.SameNonRef<m0, m1>) ->
   {Hp.Fd(0n, m1, c) == Hp.Fd(0n, m0, c) : U32}:
   match h:
-    case SI.SameNonRef{+f0, +_, +_, +_}:
-      f0(c)
+    case SI.SameNonRef.img{+x, +meta, +hr}:
+      si.atc.f0(x, meta, c, Cr.Cir.Cells.get(m0, c), Cr.Cir.Cells.get(m1, c), si.crel.at(x, meta, m0, m1, c, hr))
+    case SI.SameNonRef.strip{+e}:
+      %Equal.sym(Cr.Cir.Cells, m1, SI.strip.cells(m0), e) : {Hp.Fd(0n, _, c) == Hp.Fd(0n, m0, c) : U32}
+      si.strip.snr.f0(m0, c)
 
 def si.snr.f1(+m0: Cr.Cir.Cells, +m1: Cr.Cir.Cells, +c: U32, +h: SI.SameNonRef<m0, m1>) ->
   {Hp.Fd(1n, m1, c) == Hp.Fd(1n, m0, c) : U32}:
   match h:
-    case SI.SameNonRef{+_, +f1, +_, +_}:
-      f1(c)
+    case SI.SameNonRef.img{+x, +meta, +hr}:
+      si.atc.f1(x, meta, c, Cr.Cir.Cells.get(m0, c), Cr.Cir.Cells.get(m1, c), si.crel.at(x, meta, m0, m1, c, hr))
+    case SI.SameNonRef.strip{+e}:
+      %Equal.sym(Cr.Cir.Cells, m1, SI.strip.cells(m0), e) : {Hp.Fd(1n, _, c) == Hp.Fd(1n, m0, c) : U32}
+      si.strip.snr.f1(m0, c)
 
 def si.snr.f2(+m0: Cr.Cir.Cells, +m1: Cr.Cir.Cells, +c: U32, +h: SI.SameNonRef<m0, m1>) ->
   {Hp.Fd(2n, m1, c) == Hp.Fd(2n, m0, c) : U32}:
   match h:
-    case SI.SameNonRef{+_, +_, +f2, +_}:
-      f2(c)
+    case SI.SameNonRef.img{+x, +meta, +hr}:
+      si.atc.f2(x, meta, c, Cr.Cir.Cells.get(m0, c), Cr.Cir.Cells.get(m1, c), si.crel.at(x, meta, m0, m1, c, hr))
+    case SI.SameNonRef.strip{+e}:
+      %Equal.sym(Cr.Cir.Cells, m1, SI.strip.cells(m0), e) : {Hp.Fd(2n, _, c) == Hp.Fd(2n, m0, c) : U32}
+      si.strip.snr.f2(m0, c)
 
 def si.snr.f3(+m0: Cr.Cir.Cells, +m1: Cr.Cir.Cells, +c: U32, +h: SI.SameNonRef<m0, m1>,
   +hnt: {U32.is_eq(Hp.Tg(m0, c), Mc.T.ref()) == False{} : Bool}) ->
   {Hp.Fd(3n, m1, c) == Hp.Fd(3n, m0, c) : U32}:
   match h:
-    case SI.SameNonRef{+_, +_, +_, +f3}:
-      f3(c, hnt)
+    case SI.SameNonRef.img{+x, +meta, +hr}:
+      si.atc.f3(x, meta, c, Cr.Cir.Cells.get(m0, c), Cr.Cir.Cells.get(m1, c), si.crel.at(x, meta, m0, m1, c, hr), hnt)
+    case SI.SameNonRef.strip{+e}:
+      %Equal.sym(Cr.Cir.Cells, m1, SI.strip.cells(m0), e) : {Hp.Fd(3n, _, c) == Hp.Fd(3n, m0, c) : U32}
+      si.strip.snr.f3(m0, c, hnt)
 
 def si.snr.tg(+m0: Cr.Cir.Cells, +m1: Cr.Cir.Cells, +c: U32, +h: SI.SameNonRef<m0, m1>) ->
   {Hp.Tg(m1, c) == Hp.Tg(m0, c) : U32}:
@@ -550,24 +1075,9 @@ def si.table.agree(xs: List<&2, Cr.Cir.Cell>, +m0: Cr.Cir.Cells, +m1: Cr.Cir.Cel
         U32.is_eq(Hp.Fd(3n, m1, at), d), Hp.ImgOK.table(rest, m1, U32.inc(at)),
         g1, g2, g3, si.table.agree(rest, m0, m1, U32.inc(at), ar, hr))
 
-# Full relation between VM image heap m0 and Codegen image heap m1
-type SI.CellRel<+x: Hp.Cx, +meta: Mc.Img.Trie, +m0: Cr.Cir.Cells, +m1: Cr.Cir.Cells> is Type:
-  SI.CellRel{
-    +snr: SI.SameNonRef<m0, m1>,
-    +ref: @+c:U32 -> @+ht:{U32.is_eq(Hp.Tg(m0, c), Mc.T.ref()) == True{} : Bool} ->
-      @+hle:{U32.is_le(c, Hp.Cx.im(x)) == True{} : Bool} ->
-      @+k:List<&2, Word(8n)> ->
-      @+hat:{Hp.V.img.at(Hp.Cx.img(x), c) == Some{Bk.Term.Ref{k}} : Maybe<&2, Bk.Term>} ->
-      {SS.V.ref.meta(meta, Hp.Fd(3n, m1, c), k) == True{} : Bool},
-    +own: @+c:U32 -> @+hgt:{U32.is_lt(Hp.Cx.im(x), c) == True{} : Bool} ->
-      {Cr.Cir.Cells.get(m1, c) == Cr.Cir.Cells.get(m0, c) : Cr.Cir.Cell}
-  }
-
 def si.crel.snr(+x: Hp.Cx, +meta: Mc.Img.Trie, +m0: Cr.Cir.Cells, +m1: Cr.Cir.Cells, +hr: SI.CellRel<x, meta, m0, m1>) ->
   SI.SameNonRef<m0, m1>:
-  match hr:
-    case SI.CellRel{+snr, +_, +_}:
-      snr
+  SI.SameNonRef.img{x, meta, hr}
 
 def si.crel.ref(+x: Hp.Cx, +meta: Mc.Img.Trie, +m0: Cr.Cir.Cells, +m1: Cr.Cir.Cells, +c: U32,
   +hr: SI.CellRel<x, meta, m0, m1>,
@@ -576,27 +1086,34 @@ def si.crel.ref(+x: Hp.Cx, +meta: Mc.Img.Trie, +m0: Cr.Cir.Cells, +m1: Cr.Cir.Ce
   +k: List<&2, Word(8n)>,
   +hat: {Hp.V.img.at(Hp.Cx.img(x), c) == Some{Bk.Term.Ref{k}} : Maybe<&2, Bk.Term>}) ->
   {SS.V.ref.meta(meta, Hp.Fd(3n, m1, c), k) == True{} : Bool}:
-  match hr:
-    case SI.CellRel{+_, +ref, +_}:
-      ref(c, ht, hle, k, hat)
+  +g0 = Cr.Cir.Cells.get(m0, c)
+  +g1 = Cr.Cir.Cells.get(m1, c)
+  +mt = Hp.V.img.at(Hp.Cx.img(x), c)
+  +rf = si.atc.ref(x, meta, c, g0, g1, si.crel.at(x, meta, m0, m1, c, hr))
+  +r1 : {SI.cell.refok(meta, g0, g1, mt) == True{} : Bool} =
+    (%hle : {Bool.or(Bool.not(_), SI.cell.refok(meta, g0, g1, mt)) == True{} : Bool}; rf)
+  +r2 : {SI.mb.refmeta(meta, Hp.Fd(3n, m1, c), mt) == True{} : Bool} =
+    (%ht : {Bool.or(Bool.not(_), SI.mb.refmeta(meta, Hp.Fd(3n, m1, c), mt)) == True{} : Bool}; r1)
+  %hat : {SI.mb.refmeta(meta, Hp.Fd(3n, m1, c), _) == True{} : Bool}
+  r2
 
 def si.crel.own(+x: Hp.Cx, +meta: Mc.Img.Trie, +m0: Cr.Cir.Cells, +m1: Cr.Cir.Cells, +c: U32,
   +hr: SI.CellRel<x, meta, m0, m1>,
   +hgt: {U32.is_lt(Hp.Cx.im(x), c) == True{} : Bool}) ->
   {Cr.Cir.Cells.get(m1, c) == Cr.Cir.Cells.get(m0, c) : Cr.Cir.Cell}:
-  match hr:
-    case SI.CellRel{+_, +_, +own}:
-      own(c, hgt)
+  +g0 = Cr.Cir.Cells.get(m0, c)
+  +g1 = Cr.Cir.Cells.get(m1, c)
+  %hgt : {Bool.pick(Cr.Cir.Cell, _, g1, g0) == g0 : Cr.Cir.Cell}
+  si.atc.own(x, meta, c, g0, g1, si.crel.at(x, meta, m0, m1, c, hr))
 
 # Helper: extract t == u from Some{t} == Some{u} and Ref{k1} == Ref{k2}
 def si.some.inj(-A: Data, +a: A, +b: A, +e: {Some{a} == Some{b} : Maybe<&2, A>}) -> {a == b : A}:
   Equal.cong(Maybe<&2, A>, A, m => Maybe.default(&2, A, m, a), Some{a}, Some{b}, e)
 
 def si.some.ne(-A: Data, +a: A, +e: {None{} == Some{a} : Maybe<&2, A>}) -> Empty:
-  %e : Maybe.elim<&2, A, _, _ => Type>(Unit, _ => Empty)
-  Unit{}
+  K.bool.ff(Empty, Equal.cong(Maybe<&2, A>, Bool, m => Maybe.is_some(&2, A, m), None{}, Some{a}, e))
 
-def si.ref.name(t: Bk.Term, -d: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
+def si.ref.name(t: Bk.Term, d: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
   match t:
     case Bk.Term.Ref{k}:
       k
@@ -1003,8 +1520,8 @@ def si.nat.eq1(n: Nat, +h: {Nat.is_eq(n, 1n) == True{} : Bool}) -> {n == 1n : Na
       match p:
         case 0n:
           {==}
-        case 1n+_:
-          K.bool.ff({2n+_ == 1n : Nat}, h)
+        case 1n+r:
+          K.bool.ff({2n+r == 1n : Nat}, h)
 
 # Core V.tm lift from Hp.V.tm (VM heap m0) to SS.V.tm (Codegen heap m1) via SI.CellRel
 def si.vtm.lift.step(
@@ -1338,32 +1855,42 @@ def SI.img_ok.lift(+x: Hp.Cx, +meta: Mc.Img.Trie, +m0: Cr.Cir.Cells, +m1: Cr.Cir
     si.snr.bytes(256n, 0, m0, m1, hsnr, h3), htbl,
     si.img_ok.bodies.lift(Hp.Cx.ds(x), g, x, meta, m0, m1, Mc.I.book(), hr, h5))
 
-# Clonable product in Type for structural relations
-type SI.And<+A: Type, +B: Type> is Type:
-  SI.And{+fst: A, +snd: B}
+def si.term.refmeta.zero(+meta: Mc.Img.Trie, +v: U32, t: Bk.Term, +hz: {U32.is_zero(v) == True{} : Bool}) ->
+  {SI.term.refmeta(meta, v, t) == True{} : Bool}:
+  match t:
+    case Bk.Term.Ref{+k}:
+      K.bool.or_l(U32.is_zero(v), U32.is_eq(v, Mc.Img.trie.find(meta, k)), hz)
+    case _:
+      {==}
 
-# Pairwise cell relation for loading VM cells vs Codegen cells
-type SI.CellPair<+c0: Cr.Cir.Cell, +c1: Cr.Cir.Cell, +ts: List<&2, Bk.Term>, +meta: Mc.Img.Trie> is Type:
-  SI.CellPair{
-    +f0: {Cr.Cir.Cell.get(0n, c1) == Cr.Cir.Cell.get(0n, c0) : U32},
-    +f1: {Cr.Cir.Cell.get(1n, c1) == Cr.Cir.Cell.get(1n, c0) : U32},
-    +f2: {Cr.Cir.Cell.get(2n, c1) == Cr.Cir.Cell.get(2n, c0) : U32},
-    +f3: @+hnt:{U32.is_eq(U32.and(Cr.Cir.Cell.get(0n, c0), 63), Mc.T.ref()) == False{} : Bool} ->
-      {Cr.Cir.Cell.get(3n, c1) == Cr.Cir.Cell.get(3n, c0) : U32},
-    +ref: @+ht:{U32.is_eq(U32.and(Cr.Cir.Cell.get(0n, c0), 63), Mc.T.ref()) == True{} : Bool} ->
-      @+k:List<&2, Word(8n)> ->
-      @+hhd:{List.head(&2, Bk.Term, ts) == Some{Bk.Term.Ref{k}} : Maybe<&2, Bk.Term>} ->
-      {SS.V.ref.meta(meta, Cr.Cir.Cell.get(3n, c1), k) == True{} : Bool}
-  }
+def si.mb.refmeta.zero(+meta: Mc.Img.Trie, +v: U32, mt: Maybe<&2, Bk.Term>, +hz: {U32.is_zero(v) == True{} : Bool}) ->
+  {SI.mb.refmeta(meta, v, mt) == True{} : Bool}:
+  match mt:
+    case None{}:
+      {==}
+    case Some{t}:
+      si.term.refmeta.zero(meta, v, t, hz)
+
+def si.cell.refok.same(+meta: Mc.Img.Trie, +c: Cr.Cir.Cell, mt: Maybe<&2, Bk.Term>,
+  +h: {Bool.not(SI.cell.isref(c)) || U32.is_zero(Cr.Cir.Cell.get(3n, c)) == True{} : Bool}) ->
+  {SI.cell.refok(meta, c, c, mt) == True{} : Bool}:
+  K.bool.case(SI.cell.isref(c), {SI.cell.refok(meta, c, c, mt) == True{} : Bool},
+    +ht =>
+      +hz : {U32.is_zero(Cr.Cir.Cell.get(3n, c)) == True{} : Bool} =
+        (%ht : {Bool.not(_) || U32.is_zero(Cr.Cir.Cell.get(3n, c)) == True{} : Bool}; h)
+      %Equal.sym(Bool, SI.cell.isref(c), True{}, ht) :
+        {Bool.or(Bool.not(_), SI.mb.refmeta(meta, Cr.Cir.Cell.get(3n, c), mt)) == True{} : Bool}
+      si.mb.refmeta.zero(meta, Cr.Cir.Cell.get(3n, c), mt, hz),
+    +hn =>
+      %Equal.sym(Bool, SI.cell.isref(c), False{}, hn) :
+        {Bool.or(Bool.not(_), SI.mb.refmeta(meta, Cr.Cir.Cell.get(3n, c), mt)) == True{} : Bool}
+      {==})
 
 def si.cell_pair.same(+c: Cr.Cir.Cell, +ts: List<&2, Bk.Term>, +meta: Mc.Img.Trie,
   +h: {Bool.not(U32.is_eq(U32.and(Cr.Cir.Cell.get(0n, c), 63), Mc.T.ref())) || U32.is_zero(Cr.Cir.Cell.get(3n, c)) == True{} : Bool}) ->
   SI.CellPair<c, c, ts, meta>:
-  SI.CellPair{{==}, {==}, {==}, +_ => {==},
-    +ht => +k => +_ =>
-      +hz : {U32.is_zero(Cr.Cir.Cell.get(3n, c)) == True{} : Bool} =
-        (%ht : {Bool.not(_) || U32.is_zero(Cr.Cir.Cell.get(3n, c)) == True{} : Bool}; h)
-      K.bool.or_l(U32.is_zero(Cr.Cir.Cell.get(3n, c)), U32.is_eq(Cr.Cir.Cell.get(3n, c), Mc.Img.trie.find(meta, k)), hz)}
+  SI.CellPair{{==}, {==}, {==}, si.pick_same(U32, SI.cell.isref(c), Cr.Cir.Cell.get(3n, c)),
+    si.cell.refok.same(meta, c, List.head(&2, Bk.Term, ts), h)}
 
 def si.cell_pair.same_nr(+c: Cr.Cir.Cell, +ts: List<&2, Bk.Term>, +meta: Mc.Img.Trie,
   +hnt: {U32.is_eq(U32.and(Cr.Cir.Cell.get(0n, c), 63), Mc.T.ref()) == False{} : Bool}) ->
@@ -1374,191 +1901,9 @@ def si.cell_pair.same_nr(+c: Cr.Cir.Cell, +ts: List<&2, Bk.Term>, +meta: Mc.Img.
 
 def si.cell_pair.ref(+f2: U32, +p0: U32, +k: List<&2, Word(8n)>, +tail: List<&2, Bk.Term>, +meta: Mc.Img.Trie) ->
   SI.CellPair<Cr.Cir.Cell{1025, 0, f2, p0}, Cr.Cir.Cell{1025, 0, f2, Mc.Img.trie.find(meta, k)}, Con{Bk.Term.Ref{k}, tail}, meta>:
-  SI.CellPair{{==}, {==}, {==},
-    +hnt => K.bool.tf({Mc.Img.trie.find(meta, k) == p0 : U32}, hnt),
-    +_ => +k2 => +hhd =>
-      +ek = si.ref.inj(k, k2, si.some.inj(Bk.Term, Bk.Term.Ref{k}, Bk.Term.Ref{k2}, hhd))
-      %Equal.sym(List<&2, Word(8n)>, k, k2, ek) : {SS.V.ref.meta(meta, Mc.Img.trie.find(meta, k), _) == True{} : Bool}
-      K.bool.or_r(U32.is_zero(Mc.Img.trie.find(meta, k)), U32.is_eq(Mc.Img.trie.find(meta, k), Mc.Img.trie.find(meta, k)),
-        IP.img.u32.eq_refl(Mc.Img.trie.find(meta, k)))}
-
-def SI.ListRel(cs0: List<&2, Cr.Cir.Cell>, cs1: List<&2, Cr.Cir.Cell>, +ts: List<&2, Bk.Term>, +meta: Mc.Img.Trie) -> Type:
-  match cs0 cs1:
-    case Nil{} Nil{}:
-      Unit
-    case Con{c0, r0} Con{c1, r1}:
-      SI.And<SI.CellPair<c0, c1, ts, meta>, SI.ListRel(r0, r1, List.tail(&2, Bk.Term, ts), meta)>
-    case _ _:
-      Empty
-
-def si.cell_rel.none(+x: Hp.Cx, +meta: Mc.Img.Trie) ->
-  SI.CellRel<x, meta, Cr.Cir.Cells.none{}, Cr.Cir.Cells.none{}>:
-  SI.CellRel{
-    SI.SameNonRef{+c => {==}, +c => {==}, +c => {==}, +c => +_ => {==}},
-    +c => +ht => +_ => +k => +_ =>
-      K.bool.ff({SS.V.ref.meta(meta, 0, k) == True{} : Bool}, ht),
-    +c => +_ => {==}
-  }
-
-def si.cell_rel.set(
-  +x: Hp.Cx, +meta: Mc.Img.Trie, +m0: Cr.Cir.Cells, +m1: Cr.Cir.Cells, +at: U32,
-  +c0: Cr.Cir.Cell, +c1: Cr.Cir.Cell, +ts: List<&2, Bk.Term>,
-  +hr: SI.CellRel<x, meta, m0, m1>,
-  hp: SI.CellPair<c0, c1, ts, meta>,
-  +hle_im: N.Le(U32.to_nat(at), U32.to_nat(Hp.Cx.im(x))),
-  +himg_hd: {Hp.V.img.at(Hp.Cx.img(x), at) == List.head(&2, Bk.Term, ts) : Maybe<&2, Bk.Term>}
-) -> SI.CellRel<x, meta, Cr.Cir.Cells.set(m0, at, c0), Cr.Cir.Cells.set(m1, at, c1)>:
-  match hp:
-    case SI.CellPair{+pf0, +pf1, +pf2, +pf3, +pref}:
-      +m0p = Cr.Cir.Cells.set(m0, at, c0)
-      +m1p = Cr.Cir.Cells.set(m1, at, c1)
-      +hsnr = si.crel.snr(x, meta, m0, m1, hr)
-      +get0 = +q => Lg.cells.get_set(m0, at, c0, q)
-      +get1 = +q => Lg.cells.get_set(m1, at, c1, q)
-      +gf = +fld => +ep => +eh => +q =>
-        K.bool.case(U32.is_eq(at, q), {Hp.Fd(fld, m1p, q) == Hp.Fd(fld, m0p, q) : U32},
-          +heq =>
-            +e1 = Equal.trans(Cr.Cir.Cell, Cr.Cir.Cells.get(m1p, q), Bool.pick(Cr.Cir.Cell, U32.is_eq(at, q), c1, Cr.Cir.Cells.get(m1, q)), c1,
-              get1(q), (%Equal.sym(Bool, U32.is_eq(at, q), True{}, heq) : {Bool.pick(Cr.Cir.Cell, _, c1, Cr.Cir.Cells.get(m1, q)) == c1 : Cr.Cir.Cell}; {==}))
-            +e0 = Equal.trans(Cr.Cir.Cell, Cr.Cir.Cells.get(m0p, q), Bool.pick(Cr.Cir.Cell, U32.is_eq(at, q), c0, Cr.Cir.Cells.get(m0, q)), c0,
-              get0(q), (%Equal.sym(Bool, U32.is_eq(at, q), True{}, heq) : {Bool.pick(Cr.Cir.Cell, _, c0, Cr.Cir.Cells.get(m0, q)) == c0 : Cr.Cir.Cell}; {==}))
-            Equal.trans(U32, Hp.Fd(fld, m1p, q), Cr.Cir.Cell.get(fld, c1), Hp.Fd(fld, m0p, q),
-              Equal.cong(Cr.Cir.Cell, U32, z => Cr.Cir.Cell.get(fld, z), Cr.Cir.Cells.get(m1p, q), c1, e1),
-              Equal.trans(U32, Cr.Cir.Cell.get(fld, c1), Cr.Cir.Cell.get(fld, c0), Hp.Fd(fld, m0p, q), ep,
-                Equal.sym(U32, Hp.Fd(fld, m0p, q), Cr.Cir.Cell.get(fld, c0),
-                  Equal.cong(Cr.Cir.Cell, U32, z => Cr.Cir.Cell.get(fld, z), Cr.Cir.Cells.get(m0p, q), c0, e0)))),
-          +hne =>
-            +e1 = Equal.trans(Cr.Cir.Cell, Cr.Cir.Cells.get(m1p, q), Bool.pick(Cr.Cir.Cell, U32.is_eq(at, q), c1, Cr.Cir.Cells.get(m1, q)), Cr.Cir.Cells.get(m1, q),
-              get1(q), (%Equal.sym(Bool, U32.is_eq(at, q), False{}, hne) : {Bool.pick(Cr.Cir.Cell, _, c1, Cr.Cir.Cells.get(m1, q)) == Cr.Cir.Cells.get(m1, q) : Cr.Cir.Cell}; {==}))
-            +e0 = Equal.trans(Cr.Cir.Cell, Cr.Cir.Cells.get(m0p, q), Bool.pick(Cr.Cir.Cell, U32.is_eq(at, q), c0, Cr.Cir.Cells.get(m0, q)), Cr.Cir.Cells.get(m0, q),
-              get0(q), (%Equal.sym(Bool, U32.is_eq(at, q), False{}, hne) : {Bool.pick(Cr.Cir.Cell, _, c0, Cr.Cir.Cells.get(m0, q)) == Cr.Cir.Cells.get(m0, q) : Cr.Cir.Cell}; {==}))
-            Equal.trans(U32, Hp.Fd(fld, m1p, q), Hp.Fd(fld, m1, q), Hp.Fd(fld, m0p, q),
-              Equal.cong(Cr.Cir.Cell, U32, z => Cr.Cir.Cell.get(fld, z), Cr.Cir.Cells.get(m1p, q), Cr.Cir.Cells.get(m1, q), e1),
-              Equal.trans(U32, Hp.Fd(fld, m1, q), Hp.Fd(fld, m0, q), Hp.Fd(fld, m0p, q), eh(q),
-                Equal.sym(U32, Hp.Fd(fld, m0p, q), Hp.Fd(fld, m0, q),
-                  Equal.cong(Cr.Cir.Cell, U32, z => Cr.Cir.Cell.get(fld, z), Cr.Cir.Cells.get(m0p, q), Cr.Cir.Cells.get(m0, q), e0)))))
-      SI.CellRel{
-        SI.SameNonRef{
-          gf(0n, pf0, +q => si.snr.f0(m0, m1, q, hsnr)),
-          gf(1n, pf1, +q => si.snr.f1(m0, m1, q, hsnr)),
-          gf(2n, pf2, +q => si.snr.f2(m0, m1, q, hsnr)),
-          +q => +hnt =>
-            K.bool.case(U32.is_eq(at, q), {Hp.Fd(3n, m1p, q) == Hp.Fd(3n, m0p, q) : U32},
-              +heq =>
-                +e1 = Equal.trans(Cr.Cir.Cell, Cr.Cir.Cells.get(m1p, q), Bool.pick(Cr.Cir.Cell, U32.is_eq(at, q), c1, Cr.Cir.Cells.get(m1, q)), c1,
-                  get1(q), (%Equal.sym(Bool, U32.is_eq(at, q), True{}, heq) : {Bool.pick(Cr.Cir.Cell, _, c1, Cr.Cir.Cells.get(m1, q)) == c1 : Cr.Cir.Cell}; {==}))
-                +e0 = Equal.trans(Cr.Cir.Cell, Cr.Cir.Cells.get(m0p, q), Bool.pick(Cr.Cir.Cell, U32.is_eq(at, q), c0, Cr.Cir.Cells.get(m0, q)), c0,
-                  get0(q), (%Equal.sym(Bool, U32.is_eq(at, q), True{}, heq) : {Bool.pick(Cr.Cir.Cell, _, c0, Cr.Cir.Cells.get(m0, q)) == c0 : Cr.Cir.Cell}; {==}))
-                +hnt0 : {U32.is_eq(U32.and(Cr.Cir.Cell.get(0n, c0), 63), Mc.T.ref()) == False{} : Bool} =
-                  (%e0 : {U32.is_eq(U32.and(Cr.Cir.Cell.get(0n, _), 63), Mc.T.ref()) == False{} : Bool}; hnt)
-                Equal.trans(U32, Hp.Fd(3n, m1p, q), Cr.Cir.Cell.get(3n, c1), Hp.Fd(3n, m0p, q),
-                  Equal.cong(Cr.Cir.Cell, U32, z => Cr.Cir.Cell.get(3n, z), Cr.Cir.Cells.get(m1p, q), c1, e1),
-                  Equal.trans(U32, Cr.Cir.Cell.get(3n, c1), Cr.Cir.Cell.get(3n, c0), Hp.Fd(3n, m0p, q), pf3(hnt0),
-                    Equal.sym(U32, Hp.Fd(3n, m0p, q), Cr.Cir.Cell.get(3n, c0),
-                      Equal.cong(Cr.Cir.Cell, U32, z => Cr.Cir.Cell.get(3n, z), Cr.Cir.Cells.get(m0p, q), c0, e0)))),
-              +hne =>
-                +e1 = Equal.trans(Cr.Cir.Cell, Cr.Cir.Cells.get(m1p, q), Bool.pick(Cr.Cir.Cell, U32.is_eq(at, q), c1, Cr.Cir.Cells.get(m1, q)), Cr.Cir.Cells.get(m1, q),
-                  get1(q), (%Equal.sym(Bool, U32.is_eq(at, q), False{}, hne) : {Bool.pick(Cr.Cir.Cell, _, c1, Cr.Cir.Cells.get(m1, q)) == Cr.Cir.Cells.get(m1, q) : Cr.Cir.Cell}; {==}))
-                +e0 = Equal.trans(Cr.Cir.Cell, Cr.Cir.Cells.get(m0p, q), Bool.pick(Cr.Cir.Cell, U32.is_eq(at, q), c0, Cr.Cir.Cells.get(m0, q)), Cr.Cir.Cells.get(m0, q),
-                  get0(q), (%Equal.sym(Bool, U32.is_eq(at, q), False{}, hne) : {Bool.pick(Cr.Cir.Cell, _, c0, Cr.Cir.Cells.get(m0, q)) == Cr.Cir.Cells.get(m0, q) : Cr.Cir.Cell}; {==}))
-                +hnt0 : {U32.is_eq(Hp.Tg(m0, q), Mc.T.ref()) == False{} : Bool} =
-                  (%e0 : {U32.is_eq(U32.and(Cr.Cir.Cell.get(0n, _), 63), Mc.T.ref()) == False{} : Bool}; hnt)
-                Equal.trans(U32, Hp.Fd(3n, m1p, q), Hp.Fd(3n, m1, q), Hp.Fd(3n, m0p, q),
-                  Equal.cong(Cr.Cir.Cell, U32, z => Cr.Cir.Cell.get(3n, z), Cr.Cir.Cells.get(m1p, q), Cr.Cir.Cells.get(m1, q), e1),
-                  Equal.trans(U32, Hp.Fd(3n, m1, q), Hp.Fd(3n, m0, q), Hp.Fd(3n, m0p, q), si.snr.f3(m0, m1, q, hsnr, hnt0),
-                    Equal.sym(U32, Hp.Fd(3n, m0p, q), Hp.Fd(3n, m0, q),
-                      Equal.cong(Cr.Cir.Cell, U32, z => Cr.Cir.Cell.get(3n, z), Cr.Cir.Cells.get(m0p, q), Cr.Cir.Cells.get(m0, q), e0)))))
-        },
-        +q => +ht => +hle => +k => +hat =>
-          K.bool.case(U32.is_eq(at, q), {SS.V.ref.meta(meta, Hp.Fd(3n, m1p, q), k) == True{} : Bool},
-            +heq =>
-              +eaq = SB.U32.eq(at, q, heq)
-              +e1 = Equal.trans(Cr.Cir.Cell, Cr.Cir.Cells.get(m1p, q), Bool.pick(Cr.Cir.Cell, U32.is_eq(at, q), c1, Cr.Cir.Cells.get(m1, q)), c1,
-                get1(q), (%Equal.sym(Bool, U32.is_eq(at, q), True{}, heq) : {Bool.pick(Cr.Cir.Cell, _, c1, Cr.Cir.Cells.get(m1, q)) == c1 : Cr.Cir.Cell}; {==}))
-              +e0 = Equal.trans(Cr.Cir.Cell, Cr.Cir.Cells.get(m0p, q), Bool.pick(Cr.Cir.Cell, U32.is_eq(at, q), c0, Cr.Cir.Cells.get(m0, q)), c0,
-                get0(q), (%Equal.sym(Bool, U32.is_eq(at, q), True{}, heq) : {Bool.pick(Cr.Cir.Cell, _, c0, Cr.Cir.Cells.get(m0, q)) == c0 : Cr.Cir.Cell}; {==}))
-              +ht0 : {U32.is_eq(U32.and(Cr.Cir.Cell.get(0n, c0), 63), Mc.T.ref()) == True{} : Bool} =
-                (%e0 : {U32.is_eq(U32.and(Cr.Cir.Cell.get(0n, _), 63), Mc.T.ref()) == True{} : Bool}; ht)
-              +hhd : {List.head(&2, Bk.Term, ts) == Some{Bk.Term.Ref{k}} : Maybe<&2, Bk.Term>} =
-                Equal.trans(Maybe<&2, Bk.Term>, List.head(&2, Bk.Term, ts), Hp.V.img.at(Hp.Cx.img(x), at), Some{Bk.Term.Ref{k}},
-                  Equal.sym(Maybe<&2, Bk.Term>, Hp.V.img.at(Hp.Cx.img(x), at), List.head(&2, Bk.Term, ts), himg_hd),
-                  Equal.trans(Maybe<&2, Bk.Term>, Hp.V.img.at(Hp.Cx.img(x), at), Hp.V.img.at(Hp.Cx.img(x), q), Some{Bk.Term.Ref{k}},
-                    Equal.cong(U32, Maybe<&2, Bk.Term>, z => Hp.V.img.at(Hp.Cx.img(x), z), at, q, eaq), hat))
-              %Equal.sym(Cr.Cir.Cell, Cr.Cir.Cells.get(m1p, q), c1, e1) : {SS.V.ref.meta(meta, Cr.Cir.Cell.get(3n, _), k) == True{} : Bool}
-              pref(ht0, k, hhd),
-            +hne =>
-              +e1 = Equal.trans(Cr.Cir.Cell, Cr.Cir.Cells.get(m1p, q), Bool.pick(Cr.Cir.Cell, U32.is_eq(at, q), c1, Cr.Cir.Cells.get(m1, q)), Cr.Cir.Cells.get(m1, q),
-                get1(q), (%Equal.sym(Bool, U32.is_eq(at, q), False{}, hne) : {Bool.pick(Cr.Cir.Cell, _, c1, Cr.Cir.Cells.get(m1, q)) == Cr.Cir.Cells.get(m1, q) : Cr.Cir.Cell}; {==}))
-              +e0 = Equal.trans(Cr.Cir.Cell, Cr.Cir.Cells.get(m0p, q), Bool.pick(Cr.Cir.Cell, U32.is_eq(at, q), c0, Cr.Cir.Cells.get(m0, q)), Cr.Cir.Cells.get(m0, q),
-                get0(q), (%Equal.sym(Bool, U32.is_eq(at, q), False{}, hne) : {Bool.pick(Cr.Cir.Cell, _, c0, Cr.Cir.Cells.get(m0, q)) == Cr.Cir.Cells.get(m0, q) : Cr.Cir.Cell}; {==}))
-              +ht0 : {U32.is_eq(Hp.Tg(m0, q), Mc.T.ref()) == True{} : Bool} =
-                (%e0 : {U32.is_eq(U32.and(Cr.Cir.Cell.get(0n, _), 63), Mc.T.ref()) == True{} : Bool}; ht)
-              %Equal.sym(Cr.Cir.Cell, Cr.Cir.Cells.get(m1p, q), Cr.Cir.Cells.get(m1, q), e1) :
-                {SS.V.ref.meta(meta, Cr.Cir.Cell.get(3n, _), k) == True{} : Bool}
-              si.crel.ref(x, meta, m0, m1, q, hr, ht0, hle, k, hat)),
-        +q => +hgt =>
-          +h1 = IP.img.u32.lt_le(Hp.Cx.im(x), q, hgt)
-          +hne = IP.img.u32.ne_lt(at, q, N.le_trans(1n+U32.to_nat(at), 1n+U32.to_nat(Hp.Cx.im(x)), U32.to_nat(q), hle_im, h1))
-          +e1 = Equal.trans(Cr.Cir.Cell, Cr.Cir.Cells.get(m1p, q), Bool.pick(Cr.Cir.Cell, U32.is_eq(at, q), c1, Cr.Cir.Cells.get(m1, q)), Cr.Cir.Cells.get(m1, q),
-            get1(q), (%Equal.sym(Bool, U32.is_eq(at, q), False{}, hne) : {Bool.pick(Cr.Cir.Cell, _, c1, Cr.Cir.Cells.get(m1, q)) == Cr.Cir.Cells.get(m1, q) : Cr.Cir.Cell}; {==}))
-          +e0 = Equal.trans(Cr.Cir.Cell, Cr.Cir.Cells.get(m0p, q), Bool.pick(Cr.Cir.Cell, U32.is_eq(at, q), c0, Cr.Cir.Cells.get(m0, q)), Cr.Cir.Cells.get(m0, q),
-            get0(q), (%Equal.sym(Bool, U32.is_eq(at, q), False{}, hne) : {Bool.pick(Cr.Cir.Cell, _, c0, Cr.Cir.Cells.get(m0, q)) == Cr.Cir.Cells.get(m0, q) : Cr.Cir.Cell}; {==}))
-          Equal.trans(Cr.Cir.Cell, Cr.Cir.Cells.get(m1p, q), Cr.Cir.Cells.get(m1, q), Cr.Cir.Cells.get(m0p, q),
-            e1, Equal.trans(Cr.Cir.Cell, Cr.Cir.Cells.get(m1, q), Cr.Cir.Cells.get(m0, q), Cr.Cir.Cells.get(m0p, q),
-              si.crel.own(x, meta, m0, m1, q, hr, hgt), Equal.sym(Cr.Cir.Cell, Cr.Cir.Cells.get(m0p, q), Cr.Cir.Cells.get(m0, q), e0)))
-      }
-
-def si.img_at.of_drop(+img: List<&2, Bk.Term>, +ts: List<&2, Bk.Term>, +at: U32, +j: Nat,
-  +hd: {List.drop(&2, Bk.Term, img, j) == ts : List<&2, Bk.Term>},
-  +hj: {U32.to_nat(at) == 1n+j : Nat}) ->
-  {Hp.V.img.at(img, at) == List.head(&2, Bk.Term, ts) : Maybe<&2, Bk.Term>}:
-  +h1 : N.Le(1n, U32.to_nat(at)) = (%Equal.sym(Nat, U32.to_nat(at), 1n+j, hj) : N.Le(1n, _); N.le_zero(j))
-  +ej = IP.st.succ.inj(U32.to_nat(U32.sub(at, 1)), j,
-    Equal.trans(Nat, 1n+U32.to_nat(U32.sub(at, 1)), U32.to_nat(at), 1n+j, IP.st.dec.nat(at, h1), hj))
-  %Equal.sym(Nat, U32.to_nat(U32.sub(at, 1)), j, ej) :
-    {List.get(&2, Bk.Term, img, _) == List.head(&2, Bk.Term, ts) : Maybe<&2, Bk.Term>}
-  Equal.trans(Maybe<&2, Bk.Term>, List.get(&2, Bk.Term, img, j), List.head(&2, Bk.Term, List.drop(&2, Bk.Term, img, j)),
-    List.head(&2, Bk.Term, ts), IP.st.get.hd(img, j),
-    Equal.cong(List<&2, Bk.Term>, Maybe<&2, Bk.Term>, z => List.head(&2, Bk.Term, z), List.drop(&2, Bk.Term, img, j), ts, hd))
-
-def si.load.cell_rel(
-  cs0: List<&2, Cr.Cir.Cell>, cs1: List<&2, Cr.Cir.Cell>, +ts: List<&2, Bk.Term>,
-  +x: Hp.Cx, +meta: Mc.Img.Trie, +at: U32, +m0: Cr.Cir.Cells, +m1: Cr.Cir.Cells, +M: U32, +j: Nat,
-  +hr: SI.CellRel<x, meta, m0, m1>,
-  +hlr: SI.ListRel(cs0, cs1, ts, meta),
-  +hd: {List.drop(&2, Bk.Term, Hp.Cx.img(x), j) == ts : List<&2, Bk.Term>},
-  +hj: {U32.to_nat(at) == 1n+j : Nat},
-  +hb: N.Le(Nat.add(U32.to_nat(at), List.length(&2, Cr.Cir.Cell, cs0)), 1n+U32.to_nat(Hp.Cx.im(x))),
-  +hM: N.Le(1n+U32.to_nat(Hp.Cx.im(x)), U32.to_nat(M))
-) -> SI.CellRel<x, meta, Cr.Cir.load(cs0, at, m0), Cr.Cir.load(cs1, at, m1)>:
-  match cs0 cs1:
-    case Nil{} Nil{}:
-      hr
-    case Con{+c0, +r0} Con{+c1, +r1}:
-      match hlr:
-        case SI.And{+hp, +hlr_r}:
-          +a = U32.to_nat(at)
-          +l = List.length(&2, Cr.Cir.Cell, r0)
-          +hb1 = N.le_rw_l(Nat.add(a, 1n+l), 1n+Nat.add(a, l), 1n+U32.to_nat(Hp.Cx.im(x)), N.add_succ_r(a, l), hb)
-          +hai = N.le_trans(a, Nat.add(a, l), U32.to_nat(Hp.Cx.im(x)), N.le_add_r(a, l), hb1)
-          +haM = N.le_trans(1n+a, 1n+U32.to_nat(Hp.Cx.im(x)), U32.to_nat(M), hai, hM)
-          +ei = IP.img.u32.inc_nat(at, M, haM)
-          +ia = U32.to_nat(U32.inc(at))
-          +hb2 = N.le_rw_l(1n+Nat.add(a, l), Nat.add(ia, l), 1n+U32.to_nat(Hp.Cx.im(x)),
-            Equal.cong(Nat, Nat, z => Nat.add(z, l), 1n+a, ia, Equal.sym(Nat, ia, 1n+a, ei)), hb1)
-          +hd2 = Equal.trans(List<&2, Bk.Term>, List.drop(&2, Bk.Term, Hp.Cx.img(x), 1n+j),
-            List.tail(&2, Bk.Term, List.drop(&2, Bk.Term, Hp.Cx.img(x), j)), List.tail(&2, Bk.Term, ts),
-            IP.st.drop.tl(Hp.Cx.img(x), j),
-            Equal.cong(List<&2, Bk.Term>, List<&2, Bk.Term>, z => List.tail(&2, Bk.Term, z),
-              List.drop(&2, Bk.Term, Hp.Cx.img(x), j), ts, hd))
-          +hj2 = Equal.trans(Nat, ia, 1n+a, 2n+j, ei, Equal.cong(Nat, Nat, z => 1n+z, a, 1n+j, hj))
-          +hr1 = si.cell_rel.set(x, meta, m0, m1, at, c0, c1, ts, hr, hp, hai, si.img_at.of_drop(Hp.Cx.img(x), ts, at, j, hd, hj))
-          si.load.cell_rel(r0, r1, List.tail(&2, Bk.Term, ts), x, meta, U32.inc(at),
-            Cr.Cir.Cells.set(m0, at, c0), Cr.Cir.Cells.set(m1, at, c1), M, 1n+j, hr1, hlr_r, hd2, hj2, hb2, hM)
-    case Nil{} Con{_, _}:
-      Empty.absurd(SI.CellRel<x, meta, Cr.Cir.load(cs0, at, m0), Cr.Cir.load(cs1, at, m1)>, hlr)
-    case Con{_, _} Nil{}:
-      Empty.absurd(SI.CellRel<x, meta, Cr.Cir.load(cs0, at, m0), Cr.Cir.load(cs1, at, m1)>, hlr)
+  SI.CellPair{{==}, {==}, {==}, {==},
+    K.bool.or_r(U32.is_zero(Mc.Img.trie.find(meta, k)), U32.is_eq(Mc.Img.trie.find(meta, k), Mc.Img.trie.find(meta, k)),
+      IP.img.u32.eq_refl(Mc.Img.trie.find(meta, k)))}
 
 # Prefix ListRel (all 307 prefix cells are identical and have Tg != 1 or f3 == 0)
 def si.labels.list_rel(n: Nat, +i: U32, +r0: List<&2, Cr.Cir.Cell>, +r1: List<&2, Cr.Cir.Cell>,
@@ -1714,7 +2059,7 @@ def si.header.not_ref(+tg: U32, +q: U32, +fl: U32, +fv: U32,
     {U32.is_eq(_, Mc.T.ref()) == False{} : Bool}
   htg
 
-def si.and.elim(-A: Type, -B: Type, -G: Type, p: SI.And<A, B>, k: @+a:A -> @+b:B -> G) -> G:
+def si.and.elim(-A: Data, -B: Data, -G: Type, p: SI.And<A, B>, k: @+a:A -> @+b:B -> G) -> G:
   match p:
     case SI.And{+a, +b}:
       k(a, b)
@@ -1740,7 +2085,7 @@ def si.fold.not_ref(+t: Bk.Term, +cell: Cr.Cir.Cell, +hf: {Mc.Img.fold(t) == Som
   si.fold.not_ref.go(t, cell, IP.st.fold.ok(t, cell, hf))
 
 # Structural relation between Mc.Img.go(..., prims, ...) and Mc.Img.go(..., meta, ...)
-type SI.OutEq<+o0: Mc.Img.Out, +o1: Mc.Img.Out> is Type:
+type SI.OutEq<+o0: Mc.Img.Out, +o1: Mc.Img.Out> is Data:
   SI.OutEq{
     +at: {Mc.Img.Out.at(o1) == Mc.Img.Out.at(o0) : U32},
     +fv: {Mc.Img.Out.fv(o1) == Mc.Img.Out.fv(o0) : U32},
@@ -2230,9 +2575,8 @@ def SI.cells_of.cell_rel(
   +hb : N.Le(Nat.add(U32.to_nat(1), l), 1n+U32.to_nat(k)) =
     N.le_rw_r(1n+l, 1n+l, 1n+U32.to_nat(k),
       Equal.cong(Nat, Nat, z => 1n+z, l, U32.to_nat(k), Equal.sym(Nat, U32.to_nat(k), l, ekn)), N.le_refl(1n+l))
-  si.load.cell_rel(Mc.Img.cells(ds), SI.cells_of(ds, meta), I.Cx.terms(ds), x, meta, 1,
-    Cr.Cir.Cells.none{}, Cr.Cir.Cells.none{}, 67108864, 0n,
-    si.cell_rel.none(x, meta), SI.cells_of.list_rel(ds, meta), IP.st.drop0(I.Cx.terms(ds)), {==}, hb, hkM)
+  SI.CellRel{Mc.Img.cells(ds), SI.cells_of(ds, meta), I.Cx.terms(ds), 67108864, {==}, {==},
+    SI.cells_of.list_rel(ds, meta), IP.st.drop0(I.Cx.terms(ds)), hb, hkM}
 
 # Layout of SI.cells_of(ds, meta) and its table / bodies projections
 def si.drop.bytes(n: Nat, +i: U32, +acc: List<&2, Cr.Cir.Cell>) ->
@@ -2456,7 +2800,7 @@ def si.vframe.aux_finish(f2: Nat, +x: Hp.Cx, +meta: Mc.Img.Trie, +m: Cr.Cir.Cell
   match f2:
     case 0n:
       {==}
-    case 1n+f3:
+    case 1n+(+f3):
       HpV.view.frame.aux_pick(m, m2, p, tg, SS.V.tm(1n+f3, x, meta, m, Hp.Fd(2n, m, p), d1), SS.V.tm(1n+f3, x, meta, m, Hp.Fd(3n, m, p), d2), fn,
         HpV.view.frame.aux_chk_eq(m, m2, p, tg, e0, e2, e3, hbf,
           HpV.view.frame.cells_head_f0(f3, m, m2, Hp.Fd(2n, m, p), ap2),
@@ -2586,7 +2930,7 @@ def SI.vtm.frame(g: Nat, +x: Hp.Cx, +meta: Mc.Img.Trie, +m: Cr.Cir.Cells, +m2: C
           %Equal.sym(Maybe<&2, Bk.Term>, rb2b, rb1, erbb) :
             {SS.V.keep(U32.is_zero(c), _, x, meta, m2, c, d) == SS.V.keep(U32.is_zero(c), rb1, x, meta, m, c, d) : Maybe<&2, Bk.Term>}
           si.vframe.keep1(U32.is_zero(c), rb1, x, meta, m, m2, c, d, e0, e2, e3, hbf, {==}))
-    case 2n+f2:
+    case 2n+(+f2):
       +mk = Hp.V.mask(m, c)
       +p = Hp.Fd(3n, m, c)
       +p2 = Hp.Fd(3n, m2, c)
@@ -2703,12 +3047,6 @@ def si.img_ok.at.frame.go(+g: Nat, +x: Hp.Cx, +meta: Mc.Img.Trie, +m: Cr.Cir.Cel
   IP.img.bool.and3_i(Hp.Fl(m2, c, Mc.F.static()), Hp.V.is(SS.V.tm(g, x, meta, m2, c, 0n), t),
     Hp.ImgOK.within(Hp.V.cells(g, m2, c), x), hst2, hvi2, hwi2)
 
-def si.le_succ_self(a: Nat, h: N.Le(1n+a, a)) -> Empty:
-  match a:
-    case 0n:
-      h
-    case 1n+p:
-      si.le_succ_self(p, h)
 
 def si.agree.split(+x: Hp.Cx, +m: Cr.Cir.Cells, +m2: Cr.Cir.Cells,
   +h307: {U32.is_le(307, Hp.Cx.im(x)) == True{} : Bool},
@@ -3007,7 +3345,7 @@ def si.ref_cell.ok.g(g: Nat, +x: Hp.Cx, +meta: Mc.Img.Trie, +m: Cr.Cir.Cells, +c
       Empty.absurd({SS.ImgOK.at(0n, x, meta, m, c, Bk.Term.Ref{nm}) == True{} : Bool}, h2)
     case 1n:
       Empty.absurd({SS.ImgOK.at(1n, x, meta, m, c, Bk.Term.Ref{nm}) == True{} : Bool}, h2)
-    case 2n+f2:
+    case 2n+(+f2):
       +ev : {SS.V.tm(2n+f2, x, meta, m, c, 0n) == Some{Bk.Term.Ref{nm}} : Maybe<&2, Bk.Term>} =
         %Equal.sym(U32, Hp.Tg(m, c), 1, etg) :
           {SS.V.keep(U32.is_zero(c), Hp.V.build(U32.to_nat(_), x, m, c, 0n, Hp.V.quan(Hp.Qn(m, c)),
@@ -4074,234 +4412,8 @@ def SI.prims_meta.ok(+ds: List<&2, Bk.Def>) -> SS.PrimsMetaOk(ds, SI.meta(ds)):
 
 # --- 5A. StripMeta: strip field 3 of T.ref() cells outside the table (283..307) ---
 
-def SI.strip.cell(c: Cr.Cir.Cell) -> Cr.Cir.Cell:
-  match c:
-    case Cr.Cir.Cell{+f0, +f1, +f2, +f3}:
-      Cr.Cir.Cell{f0, f1, f2, Bool.pick(U32, U32.is_eq(U32.and(f0, 63), Mc.T.ref()), 0, f3)}
-
-def si.strip.raw(m: Cr.Cir.Cells) -> Cr.Cir.Cells:
-  match m:
-    case Cr.Cir.Cells.none{}:
-      Cr.Cir.Cells.none{}
-    case Cr.Cir.Cells.one{c}:
-      Cr.Cir.Cells.one{SI.strip.cell(c)}
-    case Cr.Cir.Cells.node{lo, hi}:
-      Cr.Cir.Cells.node{si.strip.raw(lo), si.strip.raw(hi)}
-
-def si.restore_tbl(n: Nat, +c: U32, +src: Cr.Cir.Cells, +dst: Cr.Cir.Cells) -> Cr.Cir.Cells:
-  match n:
-    case 0n:
-      dst
-    case 1n+p:
-      si.restore_tbl(p, U32.inc(c), src, Cr.Cir.Cells.set(dst, c, Cr.Cir.Cells.get(src, c)))
-
-def SI.strip.cells(+m: Cr.Cir.Cells) -> Cr.Cir.Cells:
-  si.restore_tbl(25n, Mc.I.table(), m, si.strip.raw(m))
-
-def SI.strip.st(st: Cr.Cir.State) -> Cr.Cir.State:
-  match st:
-    case Cr.Cir.State{rg, cl, fr, nx, fi, im, pg, lm, inp, ou, on}:
-      Cr.Cir.State{rg, SI.strip.cells(cl), fr, nx, fi, im, pg, lm, inp, ou, on}
-
-def si.strip.raw.get.at(n: Nat, w: Word(n), m: Cr.Cir.Cells) ->
-  {Cr.Cir.Cells.get.at(n, w, si.strip.raw(m)) == SI.strip.cell(Cr.Cir.Cells.get.at(n, w, m)) : Cr.Cir.Cell}:
-  match n:
-    case 0n:
-      match m:
-        case Cr.Cir.Cells.none{}: {==}
-        case Cr.Cir.Cells.one{_}: {==}
-        case Cr.Cir.Cells.node{_, _}: {==}
-    case 1n+p:
-      match w:
-        case WCon{bit, t}:
-          match bit m:
-            case False{} Cr.Cir.Cells.node{lo, _}:
-              si.strip.raw.get.at(p, t, lo)
-            case True{} Cr.Cir.Cells.node{_, hi}:
-              si.strip.raw.get.at(p, t, hi)
-            case False{} Cr.Cir.Cells.none{}: {==}
-            case False{} Cr.Cir.Cells.one{_}: {==}
-            case True{} Cr.Cir.Cells.none{}: {==}
-            case True{} Cr.Cir.Cells.one{_}: {==}
-
-def si.strip.raw.get(+m: Cr.Cir.Cells, i: U32) ->
-  {Cr.Cir.Cells.get(si.strip.raw(m), i) == SI.strip.cell(Cr.Cir.Cells.get(m, i)) : Cr.Cir.Cell}:
-  match i:
-    case U32{w}:
-      si.strip.raw.get.at(32n, w, m)
-
-def si.restore_tbl.get_out(n: Nat, +c: U32, +src: Cr.Cir.Cells, +dst: Cr.Cir.Cells, +q: U32,
-  hout: Or(N.Le(1n+U32.to_nat(q), U32.to_nat(c)), N.Le(Nat.add(U32.to_nat(c), n), U32.to_nat(q))),
-  +hM: N.Le(Nat.add(U32.to_nat(c), n), U32.to_nat(67108864))) ->
-  {Cr.Cir.Cells.get(si.restore_tbl(n, c, src, dst), q) == Cr.Cir.Cells.get(dst, q) : Cr.Cir.Cell}:
-  match n hout:
-    case 0n _:
-      {==}
-    case 1n+p Inl{+hq_lt}:
-      +a = U32.to_nat(c)
-      +hM1 = N.le_rw_l(Nat.add(a, 1n+p), 1n+Nat.add(a, p), U32.to_nat(67108864), N.add_succ_r(a, p), hM)
-      +haM = N.le_trans(1n+a, 1n+Nat.add(a, p), U32.to_nat(67108864), N.le_add_r(a, p), hM1)
-      +ei = IP.img.u32.inc_nat(c, 67108864, haM)
-      +ia = U32.to_nat(U32.inc(c))
-      +hMp = N.le_rw_l(1n+Nat.add(a, p), Nat.add(ia, p), U32.to_nat(67108864),
-        Equal.cong(Nat, Nat, z => Nat.add(z, p), 1n+a, ia, Equal.sym(Nat, ia, 1n+a, ei)), hM1)
-      +dst1 = Cr.Cir.Cells.set(dst, c, Cr.Cir.Cells.get(src, c))
-      +hne = IP.img.u32.ne_gt(c, q, hq_lt)
-      +hq_lt2 : N.Le(1n+U32.to_nat(q), ia) =
-        %Equal.sym(Nat, ia, 1n+a, ei) : N.Le(1n+U32.to_nat(q), _)
-        N.le_succ(1n+U32.to_nat(q), a, hq_lt)
-      Equal.trans(Cr.Cir.Cell, Cr.Cir.Cells.get(si.restore_tbl(p, U32.inc(c), src, dst1), q),
-        Cr.Cir.Cells.get(dst1, q), Cr.Cir.Cells.get(dst, q),
-        si.restore_tbl.get_out(p, U32.inc(c), src, dst1, q, Inl{hq_lt2}, hMp),
-        Equal.trans(Cr.Cir.Cell, Cr.Cir.Cells.get(dst1, q),
-          Bool.pick(Cr.Cir.Cell, U32.is_eq(c, q), Cr.Cir.Cells.get(src, c), Cr.Cir.Cells.get(dst, q)),
-          Cr.Cir.Cells.get(dst, q),
-          Lg.cells.get_set(dst, c, Cr.Cir.Cells.get(src, c), q),
-          %Equal.sym(Bool, U32.is_eq(c, q), False{}, hne) :
-            {Bool.pick(Cr.Cir.Cell, _, Cr.Cir.Cells.get(src, c), Cr.Cir.Cells.get(dst, q)) == Cr.Cir.Cells.get(dst, q) : Cr.Cir.Cell}
-          {==}))
-    case 1n+p Inr{+hc_le}:
-      +a = U32.to_nat(c)
-      +hM1 = N.le_rw_l(Nat.add(a, 1n+p), 1n+Nat.add(a, p), U32.to_nat(67108864), N.add_succ_r(a, p), hM)
-      +haM = N.le_trans(1n+a, 1n+Nat.add(a, p), U32.to_nat(67108864), N.le_add_r(a, p), hM1)
-      +ei = IP.img.u32.inc_nat(c, 67108864, haM)
-      +ia = U32.to_nat(U32.inc(c))
-      +hMp = N.le_rw_l(1n+Nat.add(a, p), Nat.add(ia, p), U32.to_nat(67108864),
-        Equal.cong(Nat, Nat, z => Nat.add(z, p), 1n+a, ia, Equal.sym(Nat, ia, 1n+a, ei)), hM1)
-      +dst1 = Cr.Cir.Cells.set(dst, c, Cr.Cir.Cells.get(src, c))
-      +hc_le1 = N.le_rw_l(Nat.add(a, 1n+p), 1n+Nat.add(a, p), U32.to_nat(q), N.add_succ_r(a, p), hc_le)
-      +h1 = N.le_trans(1n+a, 1n+Nat.add(a, p), U32.to_nat(q), N.le_add_r(a, p), hc_le1)
-      +hne = IP.img.u32.ne_lt(c, q, h1)
-      +hc_le2 = N.le_rw_l(1n+Nat.add(a, p), Nat.add(ia, p), U32.to_nat(q),
-        Equal.cong(Nat, Nat, z => Nat.add(z, p), 1n+a, ia, Equal.sym(Nat, ia, 1n+a, ei)), hc_le1)
-      Equal.trans(Cr.Cir.Cell, Cr.Cir.Cells.get(si.restore_tbl(p, U32.inc(c), src, dst1), q),
-        Cr.Cir.Cells.get(dst1, q), Cr.Cir.Cells.get(dst, q),
-        si.restore_tbl.get_out(p, U32.inc(c), src, dst1, q, Inr{hc_le2}, hMp),
-        Equal.trans(Cr.Cir.Cell, Cr.Cir.Cells.get(dst1, q),
-          Bool.pick(Cr.Cir.Cell, U32.is_eq(c, q), Cr.Cir.Cells.get(src, c), Cr.Cir.Cells.get(dst, q)),
-          Cr.Cir.Cells.get(dst, q),
-          Lg.cells.get_set(dst, c, Cr.Cir.Cells.get(src, c), q),
-          %Equal.sym(Bool, U32.is_eq(c, q), False{}, hne) :
-            {Bool.pick(Cr.Cir.Cell, _, Cr.Cir.Cells.get(src, c), Cr.Cir.Cells.get(dst, q)) == Cr.Cir.Cells.get(dst, q) : Cr.Cir.Cell}
-          {==}))
-
-def si.restore_tbl.get_in(n: Nat, +c: U32, +src: Cr.Cir.Cells, +dst: Cr.Cir.Cells, +q: U32,
-  +hlo: N.Le(U32.to_nat(c), U32.to_nat(q)),
-  +hhi: N.Le(1n+U32.to_nat(q), Nat.add(U32.to_nat(c), n)),
-  +hM: N.Le(Nat.add(U32.to_nat(c), n), U32.to_nat(67108864))) ->
-  {Cr.Cir.Cells.get(si.restore_tbl(n, c, src, dst), q) == Cr.Cir.Cells.get(src, q) : Cr.Cir.Cell}:
-  match n:
-    case 0n:
-      +h1 = N.le_rw_r(1n+U32.to_nat(q), Nat.add(U32.to_nat(c), 0n), U32.to_nat(c), N.add_zero(U32.to_nat(c)), hhi)
-      Empty.absurd({Cr.Cir.Cells.get(dst, q) == Cr.Cir.Cells.get(src, q) : Cr.Cir.Cell},
-        si.le_succ_self(U32.to_nat(q), N.le_trans(1n+U32.to_nat(q), U32.to_nat(c), U32.to_nat(q), h1, hlo)))
-    case 1n+p:
-      +a = U32.to_nat(c)
-      +hM1 = N.le_rw_l(Nat.add(a, 1n+p), 1n+Nat.add(a, p), U32.to_nat(67108864), N.add_succ_r(a, p), hM)
-      +haM = N.le_trans(1n+a, 1n+Nat.add(a, p), U32.to_nat(67108864), N.le_add_r(a, p), hM1)
-      +ei = IP.img.u32.inc_nat(c, 67108864, haM)
-      +ia = U32.to_nat(U32.inc(c))
-      +hMp = N.le_rw_l(1n+Nat.add(a, p), Nat.add(ia, p), U32.to_nat(67108864),
-        Equal.cong(Nat, Nat, z => Nat.add(z, p), 1n+a, ia, Equal.sym(Nat, ia, 1n+a, ei)), hM1)
-      +dst1 = Cr.Cir.Cells.set(dst, c, Cr.Cir.Cells.get(src, c))
-      K.bool.case(U32.is_eq(c, q), {Cr.Cir.Cells.get(si.restore_tbl(p, U32.inc(c), src, dst1), q) == Cr.Cir.Cells.get(src, q) : Cr.Cir.Cell},
-        +heq =>
-          +ecq = SB.U32.eq(c, q, heq)
-          +hq_lt : N.Le(1n+U32.to_nat(q), ia) =
-            %Equal.sym(Nat, ia, 1n+a, ei) : N.Le(1n+U32.to_nat(q), _)
-            %Equal.sym(U32, c, q, ecq) : N.Le(1n+U32.to_nat(q), 1n+U32.to_nat(_))
-            N.le_refl(1n+U32.to_nat(q))
-          +efr = si.restore_tbl.get_out(p, U32.inc(c), src, dst1, q, Inl{hq_lt}, hMp)
-          +egs = Equal.trans(Cr.Cir.Cell, Cr.Cir.Cells.get(dst1, q),
-            Bool.pick(Cr.Cir.Cell, U32.is_eq(c, q), Cr.Cir.Cells.get(src, c), Cr.Cir.Cells.get(dst, q)),
-            Cr.Cir.Cells.get(src, q),
-            Lg.cells.get_set(dst, c, Cr.Cir.Cells.get(src, c), q),
-            %Equal.sym(Bool, U32.is_eq(c, q), True{}, heq) :
-              {Bool.pick(Cr.Cir.Cell, _, Cr.Cir.Cells.get(src, c), Cr.Cir.Cells.get(dst, q)) == Cr.Cir.Cells.get(src, q) : Cr.Cir.Cell}
-            Equal.cong(U32, Cr.Cir.Cell, z => Cr.Cir.Cells.get(src, z), c, q, ecq))
-          Equal.trans(Cr.Cir.Cell, Cr.Cir.Cells.get(si.restore_tbl(p, U32.inc(c), src, dst1), q),
-            Cr.Cir.Cells.get(dst1, q), Cr.Cir.Cells.get(src, q), efr, egs),
-        +hne =>
-          +hlt = IP.img.u32.le_ne_lt(c, q, hlo, hne)
-          +hlo2 : N.Le(ia, U32.to_nat(q)) = (%Equal.sym(Nat, ia, 1n+a, ei) : N.Le(_, U32.to_nat(q)); hlt)
-          +hhi2 = N.le_rw_r(1n+U32.to_nat(q), 1n+Nat.add(a, p), Nat.add(ia, p),
-            Equal.cong(Nat, Nat, z => Nat.add(z, p), 1n+a, ia, Equal.sym(Nat, ia, 1n+a, ei)),
-            N.le_rw_r(1n+U32.to_nat(q), Nat.add(a, 1n+p), 1n+Nat.add(a, p), N.add_succ_r(a, p), hhi))
-          si.restore_tbl.get_in(p, U32.inc(c), src, dst1, q, hlo2, hhi2, hMp))
-
-def si.strip.cell.f0(c: Cr.Cir.Cell) -> {Cr.Cir.Cell.get(0n, SI.strip.cell(c)) == Cr.Cir.Cell.get(0n, c) : U32}:
-  match c:
-    case Cr.Cir.Cell{_, _, _, _}: {==}
-
-def si.strip.cell.f1(c: Cr.Cir.Cell) -> {Cr.Cir.Cell.get(1n, SI.strip.cell(c)) == Cr.Cir.Cell.get(1n, c) : U32}:
-  match c:
-    case Cr.Cir.Cell{_, _, _, _}: {==}
-
-def si.strip.cell.f2(c: Cr.Cir.Cell) -> {Cr.Cir.Cell.get(2n, SI.strip.cell(c)) == Cr.Cir.Cell.get(2n, c) : U32}:
-  match c:
-    case Cr.Cir.Cell{_, _, _, _}: {==}
-
-def si.strip.cell.f3_nr(c: Cr.Cir.Cell, +hnt: {U32.is_eq(U32.and(Cr.Cir.Cell.get(0n, c), 63), Mc.T.ref()) == False{} : Bool}) ->
-  {Cr.Cir.Cell.get(3n, SI.strip.cell(c)) == Cr.Cir.Cell.get(3n, c) : U32}:
-  match c:
-    case Cr.Cir.Cell{+f0, _, _, +f3}:
-      %Equal.sym(Bool, U32.is_eq(U32.and(f0, 63), Mc.T.ref()), False{}, hnt) : {Bool.pick(U32, _, 0, f3) == f3 : U32}
-      {==}
-
-def si.strip.cell.f3_ref(c: Cr.Cir.Cell, +ht: {U32.is_eq(U32.and(Cr.Cir.Cell.get(0n, c), 63), Mc.T.ref()) == True{} : Bool}) ->
-  {Cr.Cir.Cell.get(3n, SI.strip.cell(c)) == 0 : U32}:
-  match c:
-    case Cr.Cir.Cell{+f0, _, _, +f3}:
-      %Equal.sym(Bool, U32.is_eq(U32.and(f0, 63), Mc.T.ref()), True{}, ht) : {Bool.pick(U32, _, 0, f3) == 0 : U32}
-      {==}
-
-def si.u32.in_283_307(+q: U32, -G: Type,
-  kin: N.Le(283n, U32.to_nat(q)) -> N.Le(U32.to_nat(q), 307n) -> G,
-  kout: Or(N.Le(1n+U32.to_nat(q), 283n), N.Le(308n, U32.to_nat(q))) -> G) -> G:
-  K.bool.case(U32.is_lt(q, 283), G,
-    +hlt => kout(Inl{IP.img.u32.lt_le(q, 283, hlt)}),
-    +hnlt =>
-      +hge = HpV.view.u32.not_lt_le(q, 283, hnlt)
-      K.bool.case(U32.is_lt(307, q), G,
-        +hgt => kout(Inr{IP.img.u32.lt_le(307, q, hgt)}),
-        +hngt => kin(hge, HpV.view.u32.not_lt_le(307, q, hngt))))
-
 def SI.strip.snr(+m: Cr.Cir.Cells) -> SI.SameNonRef<m, SI.strip.cells(m)>:
-  +m1 = SI.strip.cells(m)
-  SI.SameNonRef{
-    +c => si.u32.in_283_307(c, {Hp.Fd(0n, m1, c) == Hp.Fd(0n, m, c) : U32},
-      hlo => hhi => Equal.cong(Cr.Cir.Cell, U32, z => Cr.Cir.Cell.get(0n, z), Cr.Cir.Cells.get(m1, c), Cr.Cir.Cells.get(m, c),
-        si.restore_tbl.get_in(25n, Mc.I.table(), m, si.strip.raw(m), c, hlo, hhi, Unit{})),
-      hout => Equal.trans(U32, Hp.Fd(0n, m1, c), Cr.Cir.Cell.get(0n, SI.strip.cell(Cr.Cir.Cells.get(m, c))), Hp.Fd(0n, m, c),
-        Equal.cong(Cr.Cir.Cell, U32, z => Cr.Cir.Cell.get(0n, z), Cr.Cir.Cells.get(m1, c), SI.strip.cell(Cr.Cir.Cells.get(m, c)),
-          Equal.trans(Cr.Cir.Cell, Cr.Cir.Cells.get(m1, c), Cr.Cir.Cells.get(si.strip.raw(m), c), SI.strip.cell(Cr.Cir.Cells.get(m, c)),
-            si.restore_tbl.get_out(25n, Mc.I.table(), m, si.strip.raw(m), c, hout, Unit{}), si.strip.raw.get(m, c))),
-        si.strip.cell.f0(Cr.Cir.Cells.get(m, c)))),
-    +c => si.u32.in_283_307(c, {Hp.Fd(1n, m1, c) == Hp.Fd(1n, m, c) : U32},
-      hlo => hhi => Equal.cong(Cr.Cir.Cell, U32, z => Cr.Cir.Cell.get(1n, z), Cr.Cir.Cells.get(m1, c), Cr.Cir.Cells.get(m, c),
-        si.restore_tbl.get_in(25n, Mc.I.table(), m, si.strip.raw(m), c, hlo, hhi, Unit{})),
-      hout => Equal.trans(U32, Hp.Fd(1n, m1, c), Cr.Cir.Cell.get(1n, SI.strip.cell(Cr.Cir.Cells.get(m, c))), Hp.Fd(1n, m, c),
-        Equal.cong(Cr.Cir.Cell, U32, z => Cr.Cir.Cell.get(1n, z), Cr.Cir.Cells.get(m1, c), SI.strip.cell(Cr.Cir.Cells.get(m, c)),
-          Equal.trans(Cr.Cir.Cell, Cr.Cir.Cells.get(m1, c), Cr.Cir.Cells.get(si.strip.raw(m), c), SI.strip.cell(Cr.Cir.Cells.get(m, c)),
-            si.restore_tbl.get_out(25n, Mc.I.table(), m, si.strip.raw(m), c, hout, Unit{}), si.strip.raw.get(m, c))),
-        si.strip.cell.f1(Cr.Cir.Cells.get(m, c)))),
-    +c => si.u32.in_283_307(c, {Hp.Fd(2n, m1, c) == Hp.Fd(2n, m, c) : U32},
-      hlo => hhi => Equal.cong(Cr.Cir.Cell, U32, z => Cr.Cir.Cell.get(2n, z), Cr.Cir.Cells.get(m1, c), Cr.Cir.Cells.get(m, c),
-        si.restore_tbl.get_in(25n, Mc.I.table(), m, si.strip.raw(m), c, hlo, hhi, Unit{})),
-      hout => Equal.trans(U32, Hp.Fd(2n, m1, c), Cr.Cir.Cell.get(2n, SI.strip.cell(Cr.Cir.Cells.get(m, c))), Hp.Fd(2n, m, c),
-        Equal.cong(Cr.Cir.Cell, U32, z => Cr.Cir.Cell.get(2n, z), Cr.Cir.Cells.get(m1, c), SI.strip.cell(Cr.Cir.Cells.get(m, c)),
-          Equal.trans(Cr.Cir.Cell, Cr.Cir.Cells.get(m1, c), Cr.Cir.Cells.get(si.strip.raw(m), c), SI.strip.cell(Cr.Cir.Cells.get(m, c)),
-            si.restore_tbl.get_out(25n, Mc.I.table(), m, si.strip.raw(m), c, hout, Unit{}), si.strip.raw.get(m, c))),
-        si.strip.cell.f2(Cr.Cir.Cells.get(m, c)))),
-    +c => +hnt => si.u32.in_283_307(c, {Hp.Fd(3n, m1, c) == Hp.Fd(3n, m, c) : U32},
-      hlo => hhi => Equal.cong(Cr.Cir.Cell, U32, z => Cr.Cir.Cell.get(3n, z), Cr.Cir.Cells.get(m1, c), Cr.Cir.Cells.get(m, c),
-        si.restore_tbl.get_in(25n, Mc.I.table(), m, si.strip.raw(m), c, hlo, hhi, Unit{})),
-      hout => Equal.trans(U32, Hp.Fd(3n, m1, c), Cr.Cir.Cell.get(3n, SI.strip.cell(Cr.Cir.Cells.get(m, c))), Hp.Fd(3n, m, c),
-        Equal.cong(Cr.Cir.Cell, U32, z => Cr.Cir.Cell.get(3n, z), Cr.Cir.Cells.get(m1, c), SI.strip.cell(Cr.Cir.Cells.get(m, c)),
-          Equal.trans(Cr.Cir.Cell, Cr.Cir.Cells.get(m1, c), Cr.Cir.Cells.get(si.strip.raw(m), c), SI.strip.cell(Cr.Cir.Cells.get(m, c)),
-            si.restore_tbl.get_out(25n, Mc.I.table(), m, si.strip.raw(m), c, hout, Unit{}), si.strip.raw.get(m, c))),
-        si.strip.cell.f3_nr(Cr.Cir.Cells.get(m, c), hnt)))
-  }
+  SI.SameNonRef.strip{{==}}
 
 def si.add_sub(a: Nat, b: Nat, h: N.Le(a, b)) -> {Nat.add(a, Nat.sub(b, a)) == b : Nat}:
   match a b:
@@ -4353,7 +4465,7 @@ def si.strip.tbl_agree.go(n: Nat, +c: U32, +m: Cr.Cir.Cells,
   match n:
     case 0n:
       {==}
-    case 1n+p:
+    case 1n+(+p):
       +a = U32.to_nat(c)
       +hhi1 = N.le_rw_l(Nat.add(a, 1n+p), 1n+Nat.add(a, p), 308n, N.add_succ_r(a, p), hhi)
       +ha307 = N.le_trans(a, Nat.add(a, p), 307n, N.le_add_r(a, p), hhi1)
@@ -4998,7 +5110,7 @@ def si.snr.rc(g: Nat, +m0: Cr.Cir.Cells, +m1: Cr.Cir.Cells, +c: U32, +d: Nat, +h
           {==})
 
 # Same-shape state relation (all 10 non-cell fields identical, cells related by SI.SameNonRef)
-type SI.ShapeRel<+st0: Cr.Cir.State, +st1: Cr.Cir.State> is Type:
+type SI.ShapeRel<+st0: Cr.Cir.State, +st1: Cr.Cir.State> is Data:
   SI.ShapeRel{
     +rg: {Lg.St.regs(st1) == Lg.St.regs(st0) : List<&2, U32>},
     +fr: {Lg.St.free(st1) == Lg.St.free(st0) : U32},
