@@ -358,12 +358,11 @@ def V.q.ok(+q: U32, t: Bk.Term) -> Bool:
     case _:
       True{}
 
-# field 3 of a Ref{k} cell: low 8 bits are 0 or Img.prims' id for k, and bits
-# 8..20 (cg_id) are 0 in the base VM image
+# field 3 of a Ref{k} cell: low 8 bits are 0 or Img.prims' id for k; the bits
+# above them (codegen meta) are free
 def V.ref.prim(+x: Cx, +n3: U32, k: List<&2, Word(8n)>) -> Bool:
   +p = U32.and(n3, 255)
-  U32.is_zero(U32.and(U32.shrn(n3, 8n), 8191)) &&
-    (U32.is_zero(p) || U32.is_eq(p, Mc.Img.trie.find(Mc.Img.prims(Cx.ds(x), Mc.Img.refs(Mc.Img.defs(Cx.ds(x), Mc.I.book()), Mc.Img.Trie.none{})), k)))
+  U32.is_zero(p) || U32.is_eq(p, Mc.Img.trie.find(Mc.Img.prims(Cx.ds(x), Mc.Img.refs(Mc.Img.defs(Cx.ds(x), Mc.I.book()), Mc.Img.Trie.none{})), k))
 
 # fields 2 (n) and 3 (n3) of a cell of the term t at the depth d: a real Var's
 # index (a poison's term is Var{d}); a Ref's body and prim id; the number of a

@@ -1880,7 +1880,6 @@ def vm.ref_meta_to_prim(+x: Hp.Cx, +meta: Mc.Img.Trie, +c: U32, +n3: U32, +k: Li
   +hat: {Hp.V.img.at(Hp.Cx.img(x), c) == Some{Bk.Term.Ref{k}} : Maybe<&2, Bk.Term>},
   +hm: {SS.V.ref.meta(meta, n3, k) == True{} : Bool}) ->
   {Hp.V.ref.prim(x, U32.and(n3, 255), k) == True{} : Bool}:
-  +sh0 = vm.u32_eq_of(U32.and(U32.shrn(U32.and(n3, 255), 8n), 8191), 0, vm.shrn8_and255(n3))
   +p = U32.and(U32.and(n3, 255), 255)
   +ep = vm.u32_and_idemp(n3, 255)
   +pr = Mc.Img.trie.find(Mc.Img.prims(Hp.Cx.ds(x), Mc.Img.refs(Mc.Img.defs(Hp.Cx.ds(x), Mc.I.book()), Mc.Img.Trie.none{})), k)
@@ -1899,8 +1898,7 @@ def vm.ref_meta_to_prim(+x: Hp.Cx, +meta: Mc.Img.Trie, +c: U32, +n3: U32, +k: Li
         %Equal.sym(U32, n3, Mc.Img.trie.find(meta, k), en) :
           {U32.is_zero(U32.and(_, 255)) || U32.is_eq(U32.and(_, 255), pr) == True{} : Bool}
         vm.meta_prim_at(x, meta, c, k, mp, hat))
-  vm.and_i(U32.is_zero(U32.and(U32.shrn(U32.and(n3, 255), 8n), 8191)),
-    U32.is_zero(p) || U32.is_eq(p, pr), sh0, hlow)
+  hlow
 
 def vm.is_ref_mb(mb: Maybe<&2, Bk.Term>) -> Bool:
   match mb:

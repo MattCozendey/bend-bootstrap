@@ -8726,11 +8726,13 @@ def st.ref.prim.ok(+ds: List<&2, Bk.Def>, +k: U32, +first: U32, +prims: Mc.Img.T
   +e_prims: {prims == Mc.Img.prims(ds, Mc.Img.refs(Mc.Img.defs(ds, Mc.I.book()), Mc.Img.Trie.none{})) : Mc.Img.Trie},
   +n3: U32, +nm: List<&2, Word(8n)>, +e3: {n3 == Mc.Img.trie.find(prims, nm) : U32}) ->
   {Hp.V.ref.prim(I.Cx.of(ds, k, first), n3, nm) == True{} : Bool}:
-  %e_prims : {U32.is_zero(U32.and(U32.shrn(n3, 8n), 8191)) && (U32.is_zero(U32.and(n3, 255)) || U32.is_eq(U32.and(n3, 255), Mc.Img.trie.find(_, nm))) == True{} : Bool}
+  %e_prims : {U32.is_zero(U32.and(n3, 255)) || U32.is_eq(U32.and(n3, 255), Mc.Img.trie.find(_, nm)) == True{} : Bool}
   +ep = {(%Equal.sym(Mc.Img.Trie, prims, Mc.Img.prims(ds, Mc.Img.refs(Mc.Img.defs(ds, Mc.I.book()), Mc.Img.Trie.none{})), e_prims) :
     {U32.and(Mc.Img.trie.find(_, nm), 255) == Mc.Img.trie.find(_, nm) : U32};
     st.prims.byte(ds, st.refs(ds), nm)) : {U32.and(Mc.Img.trie.find(prims, nm), 255) == Mc.Img.trie.find(prims, nm) : U32}}
-  st.ref.prim.of(n3, Mc.Img.trie.find(prims, nm), e3, ep)
+  K.bool.and_r(U32.is_zero(U32.and(U32.shrn(n3, 8n), 8191)),
+    U32.is_zero(U32.and(n3, 255)) || U32.is_eq(U32.and(n3, 255), Mc.Img.trie.find(prims, nm)),
+    st.ref.prim.of(n3, Mc.Img.trie.find(prims, nm), e3, ep))
 
 def st.tr.id.ev(+ds: List<&2, Bk.Def>, +ids: Mc.Img.Trie, +e_ids: {ids == st.ids(ds) : Mc.Img.Trie},
   +nm: List<&2, Word(8n)>, +M: U32, +hkn: N.Le(List.length(&2, List<&2, Word(8n)>, Mc.Img.known(Mc.Img.names.defs(ds))), U32.to_nat(M)),
