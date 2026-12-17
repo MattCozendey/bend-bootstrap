@@ -5944,7 +5944,7 @@ def SI.peak.bytes_le_need(
   +elen = MeP.mb.start.len(Mc.Img.cells(ds), i, m, k, len, pg, lim, first, hs0)
   +efirst = MeP.mb.start.first(Mc.Img.cells(ds), i, m, k, len, pg, lim, first, hs0)
   +hfi = MeP.mb.first.le(i, k, len, first, elen, efirst)
-  +X = 1n+Nat.add(U32.to_nat(k), List.length(&2, Word(8n), i))
+  +X : Nat = 1n+Nat.add(U32.to_nat(k), List.length(&2, Word(8n), i))
   +S0 = Pg.Program.largest(p, i, n)
   +hsum = N.add_mono(U32.to_nat(first), X, cap, Me.Peak(ds, C, S0), hfi, N.toLe(cap, Me.Peak(ds, C, S0), hcap))
   +hroom = MeP.mb.cells.room(ds, X, C, S0, first, cap, hsum)
@@ -6058,7 +6058,7 @@ def SI.strip_state.start(
 def SI.ConstNR(e: Cr.Cir.Expr) -> Bool:
   match e:
     case Cr.Cir.Expr.const{+v}:
-      Bool.not(U32.is_eq(U32.and(v, 63), Mc.T.ref()))
+      SI.plain_tag(U32.and(v, 63))
     case _:
       False{}
 
@@ -6102,13 +6102,17 @@ def si.good.make(+fuel: Nat, +funcs: List<&2, Cr.Cir.Func>, +r: Nat,
       +hs3 = K.bool.and_l(VM.SafeExpr(f2), VM.SafeExpr(f3), hsr2)
       +hs4 = K.bool.and_r(VM.SafeExpr(f2), VM.SafeExpr(f3), hsr2)
       +hnref : {U32.is_eq(U32.and(v0, 63), Mc.T.ref()) == False{} : Bool} =
-        K.bool.not_t(U32.is_eq(U32.and(v0, 63), Mc.T.ref()), hs1)
+        K.bool.not_t(U32.is_eq(U32.and(v0, 63), Mc.T.ref()),
+          K.bool.and_l(Bool.not(U32.is_eq(U32.and(v0, 63), Mc.T.ref())), Bool.not(U32.is_eq(U32.and(v0, 63), Mc.K.free())), hs1))
+      +hnfree = K.bool.not_t(U32.is_eq(U32.and(v0, 63), Mc.K.free()),
+        K.bool.and_r(Bool.not(U32.is_eq(U32.and(v0, 63), Mc.T.ref())), Bool.not(U32.is_eq(U32.and(v0, 63), Mc.K.free())), hs1))
       +e1 = VM.vm.eval_safe(False{}, f1, st, hs2)
       +e2 = VM.vm.eval_safe(False{}, f2, st, hs3)
       +e3 = VM.vm.eval_safe(False{}, f3, st, hs4)
       +em = VM.vm.strip_exec_make(r, Some{v0}, Cr.Cir.eval.in(False{}, f1, st), Cr.Cir.eval.in(False{}, f2, st),
         Cr.Cir.eval.in(False{}, f3, st), st,
-        w => e => (%VM.vm.some_inj(v0, w, e) : {U32.is_eq(U32.and(_, 63), Mc.T.ref()) == False{} : Bool}; hnref))
+        w => e => (%VM.vm.some_inj(v0, w, e) : {U32.is_eq(U32.and(_, 63), Mc.T.ref()) == False{} : Bool}; hnref),
+        w => e => (%VM.vm.some_inj(v0, w, e) : {U32.is_eq(U32.and(_, 63), Mc.K.free()) == False{} : Bool}; hnfree))
       +estrip2 : {Cr.Cir.exec.make(r, Some{v0}, Cr.Cir.eval.in(False{}, f1, st), Cr.Cir.eval.in(False{}, f2, st),
           Cr.Cir.eval.in(False{}, f3, st), VM.StripState(st)) ==
         Cr.Cir.exec.make(r, Some{v0}, Cr.Cir.eval.in(False{}, f1, VM.StripState(st)),
@@ -6525,7 +6529,7 @@ def si.pre.len(t: Bk.Term, +acc: List<&2, Bk.Term>) ->
         IP.st.Fsz(b, List.length(&2, Bk.Term, I.Cx.pre(c, acc))), IP.st.Fsz(b, IP.st.Fsz(c, List.length(&2, Bk.Term, acc))),
         ib, Equal.cong(Nat, Nat, z => IP.st.Fsz(b, z), List.length(&2, Bk.Term, I.Cx.pre(c, acc)),
           IP.st.Fsz(c, List.length(&2, Bk.Term, acc)), ic))
-      +xacc = Con{Bk.Term.Efq{}, I.Cx.pre(b, I.Cx.pre(c, acc))}
+      +xacc : List<&2, Bk.Term> = Con{Bk.Term.Efq{}, I.Cx.pre(b, I.Cx.pre(c, acc))}
       +exw = Equal.cong(Nat, Nat, z => 1n+z, List.length(&2, Bk.Term, I.Cx.pre(b, I.Cx.pre(c, acc))),
         IP.st.Fsz(b, IP.st.Fsz(c, List.length(&2, Bk.Term, acc))), ibc)
       +ia = si.pre.len(a, xacc)
@@ -6553,7 +6557,7 @@ def si.pre.len(t: Bk.Term, +acc: List<&2, Bk.Term>) ->
         IP.st.Fsz(b, List.length(&2, Bk.Term, I.Cx.pre(c, acc))), IP.st.Fsz(b, IP.st.Fsz(c, List.length(&2, Bk.Term, acc))),
         ib, Equal.cong(Nat, Nat, z => IP.st.Fsz(b, z), List.length(&2, Bk.Term, I.Cx.pre(c, acc)),
           IP.st.Fsz(c, List.length(&2, Bk.Term, acc)), ic))
-      +xacc = Con{Bk.Term.Efq{}, I.Cx.pre(b, I.Cx.pre(c, acc))}
+      +xacc : List<&2, Bk.Term> = Con{Bk.Term.Efq{}, I.Cx.pre(b, I.Cx.pre(c, acc))}
       +exw = Equal.cong(Nat, Nat, z => 1n+z, List.length(&2, Bk.Term, I.Cx.pre(b, I.Cx.pre(c, acc))),
         IP.st.Fsz(b, IP.st.Fsz(c, List.length(&2, Bk.Term, acc))), ibc)
       +ia = si.pre.len(a, xacc)
@@ -6607,7 +6611,7 @@ def si.terms.len(+ds: List<&2, Bk.Def>) ->
   +rep25 = List.replicate(Bk.Term, 25n, Bk.Term.Efq{})
   +rep281 = List.replicate(Bk.Term, 281n, Bk.Term.Efq{})
   +tail = List.append(&2, Bk.Term, rep281, I.Cx.bodies(ds))
-  +rest = Con{Bk.Term.Ref{Pg.Program.name.main()}, tail}
+  +rest : List<&2, Bk.Term> = Con{Bk.Term.Ref{Pg.Program.name.main()}, tail}
   +e25 = si.len.rep(Bk.Term, 25n, Bk.Term.Efq{})
   +e281 = si.len.rep(Bk.Term, 281n, Bk.Term.Efq{})
   +et = si.len.append(Bk.Term, rep281, I.Cx.bodies(ds))
@@ -6632,7 +6636,8 @@ def si.terms.len(+ds: List<&2, Bk.Def>) ->
     Equal.cong(Nat, Nat, z => Nat.add(25n, 1n+Nat.add(281n, z)),
       List.length(&2, Bk.Term, I.Cx.bodies(ds)), IP.st.Fl(ds, 0n), eb))
   Equal.trans(Nat, List.length(&2, Bk.Term, I.Cx.terms(ds)),
-    Nat.add(25n, 1n+Nat.add(281n, IP.st.Fl(ds, 0n))), Nat.add(307n, IP.st.Fl(ds, 0n)), s3, {==})
+    Nat.add(307n, IP.st.Fl(ds, 0n)), List.length(&2, Cr.Cir.Cell, Mc.Img.cells(ds)), s3,
+    Equal.sym(Nat, List.length(&2, Cr.Cir.Cell, Mc.Img.cells(ds)), Nat.add(307n, IP.st.Fl(ds, 0n)), IP.st.cells.len(ds)))
 
 def si.terms.cells.len(+ds: List<&2, Bk.Def>, +meta: Mc.Img.Trie) ->
   {List.length(&2, Bk.Term, I.Cx.terms(ds)) == List.length(&2, Cr.Cir.Cell, SI.cells_of(ds, meta)) : Nat}:
@@ -6669,7 +6674,7 @@ def si.refmeta.tagcond(+x: Hp.Cx, +meta: Mc.Img.Trie, +m1: Cr.Cir.Cells, +c: U32
             %etg : {U32.is_eq(_, Mc.T.ref()) == True{} : Bool}
             ht
           +hbm : {SI.mb.refmeta(meta, Cr.Cir.Cell.get(3n, c1), Some{Bk.Term.Ref{k}}) == True{} : Bool} =
-            %Equal.sym(Bool, SI.cell.isref(c0), True{}, ht0) :
+            %ht0 :
               {Bool.or(Bool.not(_), SI.mb.refmeta(meta, Cr.Cir.Cell.get(3n, c1), Some{Bk.Term.Ref{k}})) == True{} : Bool}
             rf
           +hv : {SS.V.ref.meta(meta, Hp.Fd(3n, m1, c), k) == True{} : Bool} =
@@ -6764,7 +6769,7 @@ def si.listrel.refmeta.go(
   match ts:
     case Nil{}:
       {==}
-    case Con{t, +tr}:
+    case Con{+t, +tr}:
       match cs0 cs1:
         case Nil{} Nil{}:
           Empty.absurd({VM.RefMetaOk.go(Con{t, tr}, I.Cx.of(ds, k, first), meta, m1, i) == True{} : Bool},
@@ -6830,9 +6835,11 @@ def si.refmeta.meta.start(
   +p: List<&2, Word(8n)>, +ds: List<&2, Bk.Def>, +k: U32, +first: U32,
   +rd: {Bk.Book.read(p) == Some{ds} : Maybe<List<&2, Bk.Def>>},
   +small: {Mc.Img.small(p, 0) == True{} : Bool},
-  +ek: {k == Cr.Wasm.encode.len(Cr.Cir.Cell, SI.cells_of(ds, SI.meta(ds))) : U32}
+  +ek1: {k == Cr.Wasm.encode.len(Cr.Cir.Cell, SI.cells_of(ds, SI.meta(ds))) : U32}
 ) -> VM.RefMetaOk(I.Cx.of(ds, k, first), SI.meta(ds),
   Cr.Cir.load(SI.cells_of(ds, SI.meta(ds)), 1, Cr.Cir.Cells.none{})):
+  +ek = Equal.trans(U32, k, Cr.Wasm.encode.len(Cr.Cir.Cell, SI.cells_of(ds, SI.meta(ds))),
+    Cr.Wasm.encode.len(Cr.Cir.Cell, Mc.Img.cells(ds)), ek1, SI.cells_of.encode_len(ds, SI.meta(ds)))
   +m1 = Cr.Cir.load(SI.cells_of(ds, SI.meta(ds)), 1, Cr.Cir.Cells.none{})
   +hlr = SI.cells_of.list_rel(ds, SI.meta(ds), SI.meta_low.ok(ds))
   +lay = si.lay.cells_of(p, ds, SI.meta(ds), k, rd, small, ek)
@@ -6909,10 +6916,10 @@ def si.out_inv_mono(o: Cr.Cir.Out, -Q1: Cr.Cir.State -> Type, -Q2: Cr.Cir.State 
   match o:
     case Cr.Cir.Out.next{+st}:
       f(st, h)
-    case Cr.Cir.Out.br{_, _}:
-      Unit{}
-    case Cr.Cir.Out.halt{_, _}:
-      Unit{}
+    case Cr.Cir.Out.br{_, +st}:
+      f(st, h)
+    case Cr.Cir.Out.halt{_, +st}:
+      f(st, h)
     case Cr.Cir.Out.out_of_memory{}:
       Unit{}
     case Cr.Cir.Out.trap{}:
@@ -6967,7 +6974,7 @@ def si.bump_of_safe(pages: Maybe<&2, U32>, st: Cr.Cir.State, +r: Nat, +cell: Cr.
             Equal.sym(Nat, U32.to_nat(U32.inc(next)), 1n+U32.to_nat(next), einc), hle1)
           +hnext = HpV.view.u32.of_nat_lt(Hp.Cx.im(x), U32.inc(next), hle2)
           +hfree : {U32.is_zero(0) == True{} : Bool} = {==}
-          +st2 = Cr.Cir.State{rg0, Cr.Cir.Cells.set(cl0, next, cell), 0, U32.inc(next), fi, im, p, lm0, in0, ou, on}
+          +st2 : Cr.Cir.State = Cr.Cir.State{rg0, Cr.Cir.Cells.set(cl0, next, cell), 0, U32.inc(next), fi, im, p, lm0, in0, ou, on}
           +h2 = si.safe.of(x, meta, st2, rm2, hnext, hfree)
           si.set.safe(st2, r, next, x, meta, h2)
     case None{}:
@@ -6985,13 +6992,13 @@ def si.bump_safe(ok: Bool, st: Cr.Cir.State, +r: Nat, +cell: Cr.Cir.Cell, +x: Hp
           Cr.Cir.State{rg, cl, fr, nx, fi, im, pg, lm, in0, ou, on}), z => {SI.SafeRefB(x, meta, z) == True{} : Bool}),
         +hb =>
           %Equal.sym(Bool, U32.is_lt(nx, 268435456), True{}, hb) :
-            VM.OutInv(Cr.Cir.exec.bump.if(U32.is_lt(nx, 268435456), r, cell, nx, pg, lm,
+            VM.OutInv(Cr.Cir.exec.bump.if(_, r, cell, nx, pg, lm,
               Cr.Cir.State{rg, cl, fr, nx, fi, im, pg, lm, in0, ou, on}), z => {SI.SafeRefB(x, meta, z) == True{} : Bool})
           si.bump_of_safe(Cr.Cir.room(U32.add(Cr.Cir.at(nx), 15), pg, lm),
             Cr.Cir.State{rg, cl, fr, nx, fi, im, pg, lm, in0, ou, on}, r, cell, nx, x, meta, rm, himn, hb),
         +hf =>
           %Equal.sym(Bool, U32.is_lt(nx, 268435456), False{}, hf) :
-            VM.OutInv(Cr.Cir.exec.bump.if(U32.is_lt(nx, 268435456), r, cell, nx, pg, lm,
+            VM.OutInv(Cr.Cir.exec.bump.if(_, r, cell, nx, pg, lm,
               Cr.Cir.State{rg, cl, fr, nx, fi, im, pg, lm, in0, ou, on}), z => {SI.SafeRefB(x, meta, z) == True{} : Bool})
           Unit{})
     case False{} _:
@@ -7004,13 +7011,13 @@ def si.make_safe(m0: Maybe<&2, U32>, m1: Maybe<&2, U32>, m2: Maybe<&2, U32>, m3:
   match m0 m1 m2 m3 st:
     case Some{+v0} Some{+v1} Some{+v2} Some{+v3}
       Cr.Cir.State{+rg, +cl, +fr, +nx, +fi, +im, +pg, +lm, +in0, +ou, +on}:
-      +cell = Cr.Cir.Cell{v0, v1, v2, v3}
+      +cell : Cr.Cir.Cell = Cr.Cir.Cell{v0, v1, v2, v3}
       K.bool.case(U32.is_zero(fr),
         VM.OutInv(Cr.Cir.exec.take(U32.is_zero(fr), r, cell, Some{cell},
           Cr.Cir.State{rg, cl, fr, nx, fi, im, pg, lm, in0, ou, on}), z => {SI.SafeRefB(x, meta, z) == True{} : Bool}),
         +hz =>
           %Equal.sym(Bool, U32.is_zero(fr), True{}, hz) :
-            VM.OutInv(Cr.Cir.exec.take(U32.is_zero(fr), r, cell, Some{cell},
+            VM.OutInv(Cr.Cir.exec.take(_, r, cell, Some{cell},
               Cr.Cir.State{rg, cl, fr, nx, fi, im, pg, lm, in0, ou, on}), z => {SI.SafeRefB(x, meta, z) == True{} : Bool})
           si.bump_safe(U32.is_zero(on) && Bool.not(U32.is_zero(nx)),
             Cr.Cir.State{rg, cl, fr, nx, fi, im, pg, lm, in0, ou, on}, r, cell, x, meta, h),
@@ -7138,8 +7145,8 @@ def si.input.rinv_next(+fuel: Nat, +funcs: List<&2, Cr.Cir.Func>, +st: Cr.Cir.St
   VM.OutNext(Cr.Cir.exec.go(fuel, funcs, False{}, Mc.M.input(), st),
     z => VM.RefMetaOk(I.Cx.of(ds, k, first), SI.meta(ds), Lg.St.cells(z))):
   +o = Cr.Cir.exec.go(fuel, funcs, False{}, Mc.M.input(), st)
-  +h1 = si.input.rinv(fuel, funcs, st, ds, k, first, h)
-  +h2 = si.out_inv_mono(o,
+  h1 = si.input.rinv(fuel, funcs, st, ds, k, first, h)
+  h2 = si.out_inv_mono(o,
     z => {SI.SafeRefB(I.Cx.of(ds, k, first), SI.meta(ds), z) == True{} : Bool},
     z => VM.RefMetaOk(I.Cx.of(ds, k, first), SI.meta(ds), Lg.St.cells(z)),
     h1, z => hz => si.safe.rm(I.Cx.of(ds, k, first), SI.meta(ds), z, hz))
