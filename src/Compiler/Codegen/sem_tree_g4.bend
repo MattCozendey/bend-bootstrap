@@ -144,22 +144,13 @@ def tg4.walk_leaf(t: Bk.Term, +e: List<&2, Bk.Term>, +hlf: {STM.stm.is_leaf(t) =
 # 2. Resources for sx.main from the body's kit
 # =============================================================================
 
-def tg4.KFn(+x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +ctx: Cg.Cg.Ctx) -> Type:
-  @+st0:Cr.Cir.State -> @+nregs:Nat -> @+L:List<&2, U32> -> @+rs:List<&2, Hp.Rt> -> @+sp:U32 ->
-    @+fs:List<&2, A.AF> -> @+hh:{SS.CgH(x, meta, nregs, st0, L, rs, sp, fs, []) == True{} : Bool} ->
-    SX.sx.Op(x, meta, extra, Lg.St.cells(st0), ctx)
-
-def tg4.kfn(+x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +ctx: Cg.Cg.Ctx,
-  +kb: STM.STM.Kit<x, meta, extra, ctx>) -> tg4.KFn(x, meta, extra, ctx):
-  match kb:
-    case STM.STM.Kit{fn}:
-      fn
-
 def tg4.op(+x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +ctx: Cg.Cg.Ctx,
   +kb: STM.STM.Kit<x, meta, extra, ctx>, +st0: Cr.Cir.State, +nregs: Nat, +L: List<&2, U32>, +rs: List<&2, Hp.Rt>,
   +sp: U32, +fs: List<&2, A.AF>, +hh: {SS.CgH(x, meta, nregs, st0, L, rs, sp, fs, []) == True{} : Bool}) ->
   SX.sx.Op(x, meta, extra, Lg.St.cells(st0), ctx):
-  tg4.kfn(x, meta, extra, ctx, kb)(st0, nregs, L, rs, sp, fs, hh)
+  match kb:
+    case STM.STM.Kit{fn}:
+      fn(st0, nregs, L, rs, sp, fs, hh)
 
 def tg4.kit(n: Nat, +x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +ctx: Cg.Cg.Ctx,
   +kb: STM.STM.Kit<x, meta, extra, ctx>, +st0: Cr.Cir.State, +nregs: Nat, +L: List<&2, U32>, +rs: List<&2, Hp.Rt>,
@@ -178,7 +169,7 @@ def tg4.res(fuel: Nat, +x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Fu
   match fuel:
     case 0n:
       Unit{}
-    case 1n++g:
+    case 1n+g:
       (+n => tg4.kit(n, x, meta, extra, ctx, kb, st0, nregs, L, rs, sp, fs, hh),
         (tg4.res(g, x, meta, extra, ctx, kb, st0, nregs, L, rs, sp, fs, hh),
          tg4.res(g, x, meta, extra, ctx, kb, st0, nregs, L, rs, sp, fs, hh)))
@@ -267,17 +258,6 @@ def tg4.rch1(+ds: List<&2, Bk.Def>, r1: Maybe<Maybe<Bk.Term>>, +tgt: Bk.Term,
     case None{} h1:
       Empty.absurd(tg4.Rch1Leaf(ds, None{}, tgt), h1)
 
-def tg4.leaf_steps_r(+ds: List<&2, Bk.Def>, +sk: List<&2, Word(8n)>, +n: List<&2, Word(8n)>, +T: Bk.Term, +sbody: Bk.Term,
-  +o: Bool, +p_args: List<&2, El.Arg>, +tgt: Bk.Term, bd: SS.Bound,
-  +hg: {El.Book.get(ds, sk) == Some{Bk.Def{n, T, sbody, o}} : Maybe<Bk.Def>},
-  +hv: {El.Eval.vals(ds, SS.CallTerm(sk, p_args), True{}) == True{} : Bool},
-  pr: tg4.Rch1Leaf(ds, El.Eval.walk(sbody, Nil{}, p_args), tgt),
-  tb: SS.TermBound(ds, SS.CallTerm(sk, p_args), bd)) -> SS.Steps1B(ds, SS.CallTerm(sk, p_args), tgt, bd):
-  (+u1, p) = pr
-  (+e1, hs) = p
-  SE.se.steps1.of_steps(ds, SS.CallTerm(sk, p_args), tgt, bd,
-    tg4.steps_cons(ds, SS.CallTerm(sk, p_args), u1, tgt, STE.ste.call_step(ds, sk, n, T, sbody, o, p_args, u1, hg, hv, e1), hs), tb)
-
 def tg4.leaf_steps(+ds: List<&2, Bk.Def>, +sk: List<&2, Word(8n)>, +n: List<&2, Word(8n)>, +T: Bk.Term, +sbody: Bk.Term,
   +o: Bool, +p_args: List<&2, El.Arg>, +tgt: Bk.Term, bd: SS.Bound,
   +hg: {El.Book.get(ds, sk) == Some{Bk.Def{n, T, sbody, o}} : Maybe<Bk.Def>},
@@ -289,4 +269,8 @@ def tg4.leaf_steps(+ds: List<&2, Bk.Def>, +sk: List<&2, Word(8n)>, +n: List<&2, 
       STE.ste.call_leaf(ds, sk, n, T, sbody, o, p_args, tgt, bd, hg, hv,
         Equal.sym(Maybe<Maybe<Bk.Term>>, Some{Some{tgt}}, El.Eval.walk(sbody, Nil{}, p_args), e), tb)
     case Inr{r}:
-      tg4.leaf_steps_r(ds, sk, n, T, sbody, o, p_args, tgt, bd, hg, hv, tg4.rch1(ds, El.Eval.walk(sbody, Nil{}, p_args), tgt, r), tb)
+      pr = tg4.rch1(ds, El.Eval.walk(sbody, Nil{}, p_args), tgt, r)
+      (+u1, p) = pr
+      (+e1, hs) = p
+      SE.se.steps1.of_steps(ds, SS.CallTerm(sk, p_args), tgt, bd,
+        tg4.steps_cons(ds, SS.CallTerm(sk, p_args), u1, tgt, STE.ste.call_step(ds, sk, n, T, sbody, o, p_args, u1, hg, hv, e1), hs), tb)

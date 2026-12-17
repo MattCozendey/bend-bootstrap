@@ -1884,8 +1884,8 @@ def rdp.ImgRm(+x: Hp.Cx, +meta: Mc.Img.Trie) -> Type:
 # room for the codegen's frames at each redex of s0 (the bound tb passes through)
 def rdp.FR(+x: Hp.Cx, +s0: A.AS, +kk: Nat, +S: Nat, +cap: Nat) -> Type:
   @+fs:List<&2, A.AF> -> @+t:Bk.Term -> @+et:{A.AS.term(s0) == A.AF.plugs(fs, t) : Bk.Term} ->
-  SS.TermBound(Hp.Cx.ds(x), A.AS.term(s0), SS.Bound.fin{kk, S, cap}) ->
-  SS.FRoom(x, [], fs, SS.Bound.fin{kk, S, cap}) & SS.TermBound(Hp.Cx.ds(x), A.AS.term(s0), SS.Bound.fin{kk, S, cap})
+  @-G:Type -> SS.TermBound(Hp.Cx.ds(x), A.AS.term(s0), SS.Bound.fin{kk, S, cap}) ->
+  (SS.FRoom(x, [], fs, SS.Bound.fin{kk, S, cap}) -> SS.TermBound(Hp.Cx.ds(x), A.AS.term(s0), SS.Bound.fin{kk, S, cap}) -> G) -> G
 
 def rdp.le_refl(a: Nat) -> {Nat.is_le(a, a) == True{} : Bool}:
   match a:
@@ -2086,34 +2086,34 @@ def rdp.run.at(+extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +meta: Mc.Img.Trie, +cg
             (%Equal.sym(List<&2, Hp.Rt>, prts, Mv.Disp.rts(s, ys, 0n), erts) : {SS.CgH(x, meta, nregs, callee, L, _, sp0, fs, []) == True{} : Bool}; hto)
           # the call term's bound
           +ect = rdp.ect(q, g, a, k, eh)
-          (hfrm, tb0) = hfr(fs, app, et, tb)
-          +tb1 = (%et : SS.TermBound(ds, _, bd); tb0)
-          +tb2 = SR.sr.tb.plugs(ds, fs, app, kk, S, cap, hfs, tb1)
-          +tb3 = (%Equal.sym(Bk.Term, SS.CallTerm(k, args), app, ect) : SS.TermBound(ds, _, bd); tb2)
-          +exec = F(callee, L, k, cid, ar, qmk, args, [], sp0, fs, bd, hpre, hcgh, tb3, hfrm)
-          rdp.call(funcs, s, B,
-            sd2 => Mv.Disp.post.of(U32.to_nat(Lg.St.reg(sd2, Mc.R.wok())), x, s0, cap, s, L, fs, q, g, a, k, sd2),
-            nregs, body,
-            st2 => {SS.SameFixed(callee, st2) && I.ImgOK.agree(x, Lg.St.cells(callee), Lg.St.cells(st2)) == True{} : Bool} &
-              SS.DispatchPost.of(U32.to_nat(Lg.St.reg(st2, 5n)), x, meta, nregs, k, Lg.St.reg(st2, 6n), callee, args, [], sp0, fs, bd, st2),
-            hfn, hn7, hsd, exec,
-            +st2 => hq =>
-              (+hsf, hpo) = hq
-              +v0 = Lg.St.reg(st2, 5n)
-              +A2 = rdp.after(rg, st2)
-              +Gq = Mv.Disp.post.of(U32.to_nat(Lg.St.reg(A2, Mc.R.wok())), x, s0, cap, s, L, fs, q, g, a, k, A2)
-              ST.st.bool_case_r(U32.is_zero(v0),
-                SS.DispatchPost.of(U32.to_nat(v0), x, meta, nregs, k, Lg.St.reg(st2, 6n), callee, args, [], sp0, fs, bd, st2), hpo,
-                ST.st.With(U32.is_zero(v0), {Nat.is_lt(Lg.Lim(s), B) == True{} : Bool}, Gq),
-                hpo0 => hz =>
-                  %Equal.sym(Bool, U32.is_zero(v0), True{}, hz) : ST.st.With(_, {Nat.is_lt(Lg.Lim(s), B) == True{} : Bool}, Gq)
-                  (%K.u32.is_zero_t(v0, hz) : SS.DispatchPost.of(U32.to_nat(_), x, meta, nregs, k, Lg.St.reg(st2, 6n), callee, args, [], sp0, fs, bd, st2); hpo0),
-                hpo1 => hnz =>
-                  %Equal.sym(Bool, U32.is_zero(v0), False{}, hnz) : ST.st.With(_, {Nat.is_lt(Lg.Lim(s), B) == True{} : Bool}, Gq)
-                  %Equal.sym(U32, Lg.St.reg(A2, Mc.R.wok()), v0, rdp.reg_after_wok(rg, st2, hsd)) :
-                    Mv.Disp.post.of(U32.to_nat(_), x, s0, cap, s, L, fs, q, g, a, k, A2)
-                  rdp.post.map(U32.to_nat(v0), x, meta, nregs, s0, kk, S, cap, s, L, fs, q, g, a, k, st2, mp, rm, hic, hsd,
-                    ok, et, hfs, ect, hsf, rdp.nz_code(v0, hnz), hpo1)))
+          hfr(fs, app, et, Lg.Tot.with(funcs, Mv.Disp.call(), s, B, sd2 => Mv.Disp.post.of(U32.to_nat(Lg.St.reg(sd2, Mc.R.wok())), x, s0, cap, s, L, fs, q, g, a, k, sd2), Lg.No), tb, hfrm => tb0 =>
+            +tb1 = (%et : SS.TermBound(ds, _, bd); tb0)
+            +tb2 = SR.sr.tb.plugs(ds, fs, app, kk, S, cap, hfs, tb1)
+            +tb3 = (%Equal.sym(Bk.Term, SS.CallTerm(k, args), app, ect) : SS.TermBound(ds, _, bd); tb2)
+            +exec = F(callee, L, k, cid, ar, qmk, args, [], sp0, fs, bd, hpre, hcgh, tb3, hfrm)
+            rdp.call(funcs, s, B,
+              sd2 => Mv.Disp.post.of(U32.to_nat(Lg.St.reg(sd2, Mc.R.wok())), x, s0, cap, s, L, fs, q, g, a, k, sd2),
+              nregs, body,
+              st2 => {SS.SameFixed(callee, st2) && I.ImgOK.agree(x, Lg.St.cells(callee), Lg.St.cells(st2)) == True{} : Bool} &
+                SS.DispatchPost.of(U32.to_nat(Lg.St.reg(st2, 5n)), x, meta, nregs, k, Lg.St.reg(st2, 6n), callee, args, [], sp0, fs, bd, st2),
+              hfn, hn7, hsd, exec,
+              +st2 => hq =>
+                (+hsf, hpo) = hq
+                +v0 = Lg.St.reg(st2, 5n)
+                +A2 = rdp.after(rg, st2)
+                +Gq = Mv.Disp.post.of(U32.to_nat(Lg.St.reg(A2, Mc.R.wok())), x, s0, cap, s, L, fs, q, g, a, k, A2)
+                ST.st.bool_case_r(U32.is_zero(v0),
+                  SS.DispatchPost.of(U32.to_nat(v0), x, meta, nregs, k, Lg.St.reg(st2, 6n), callee, args, [], sp0, fs, bd, st2), hpo,
+                  ST.st.With(U32.is_zero(v0), {Nat.is_lt(Lg.Lim(s), B) == True{} : Bool}, Gq),
+                  hpo0 => hz =>
+                    %Equal.sym(Bool, U32.is_zero(v0), True{}, hz) : ST.st.With(_, {Nat.is_lt(Lg.Lim(s), B) == True{} : Bool}, Gq)
+                    (%K.u32.is_zero_t(v0, hz) : SS.DispatchPost.of(U32.to_nat(_), x, meta, nregs, k, Lg.St.reg(st2, 6n), callee, args, [], sp0, fs, bd, st2); hpo0),
+                  hpo1 => hnz =>
+                    %Equal.sym(Bool, U32.is_zero(v0), False{}, hnz) : ST.st.With(_, {Nat.is_lt(Lg.Lim(s), B) == True{} : Bool}, Gq)
+                    %Equal.sym(U32, Lg.St.reg(A2, Mc.R.wok()), v0, rdp.reg_after_wok(rg, st2, hsd)) :
+                      Mv.Disp.post.of(U32.to_nat(_), x, s0, cap, s, L, fs, q, g, a, k, A2)
+                    rdp.post.map(U32.to_nat(v0), x, meta, nregs, s0, kk, S, cap, s, L, fs, q, g, a, k, st2, mp, rm, hic, hsd,
+                      ok, et, hfs, ect, hsf, rdp.nz_code(v0, hnz), hpo1))))
 
 def rdp.run(+extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +meta: Mc.Img.Trie, +cg: Mc.Img.Trie, +s0: A.AS,
   +kk: Nat, +S: Nat, +cap: Nat,

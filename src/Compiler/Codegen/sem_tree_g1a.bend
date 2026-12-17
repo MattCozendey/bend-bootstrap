@@ -199,6 +199,3 @@ def tg1a.sh(ss: List<&2, STM.STM.Sc>, +s: Cg.Cg.Scrut, +scruts: List<&2, Cg.Cg.S
         Equal.cong(List<&2, Cg.Cg.Scrut>, List<&2, Cg.Cg.Scrut>, z => tg1a.tl(z), Con{s1, STM.stm.scs(ss2)}, Con{s, scruts}, e)
       +e3 = Equal.cong(Cg.Cg.Scrut, List<&2, STM.STM.Sc>, z => Con{STM.STM.Sc{z, q2, v}, ss2}, s1, s, e1)
       (q2, (v, (ss2, (e3, e2))))
-
-def tg1a.bogus(+a: Nat) -> {a == 1n+a : Nat}:
-  {==}
