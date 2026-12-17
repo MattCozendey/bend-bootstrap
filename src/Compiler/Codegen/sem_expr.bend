@@ -27,6 +27,7 @@ import ../Machine/canon/impl.bend as CP
 import ../Machine/am/spec.bend as A
 import ../Machine/am/impl.bend as AP
 import ../Machine/heap/spec.bend as Hp
+import ../Machine/heap/count.bend as HpC
 import ../Machine/image/spec.bend as I
 import ../Machine/prims/spec.bend as Pr
 import ../Machine/routines/spec.bend as R
@@ -4658,6 +4659,155 @@ def se.mem_ok_self(+x: Hp.Cx, +st: Cr.Cir.State, +st1: Cr.Cir.State, +L1: List<&
         K.bool.and_i(Nat.is_le(List.length(&2, U32, L1), cap), R.Hw(st1, st1, Hp.Cx.fi(x), cap), hl,
           se.le_max_l(U32.to_nat(Lg.St.next(st1)), Nat.add(U32.to_nat(Hp.Cx.fi(x)), cap))),
         se.nat_le_refl(R.Stat(st1)))
+
+def se.list_app_assoc(-A: Data, xs: List<&2, A>, +ys: List<&2, A>, +zs: List<&2, A>) ->
+  {List.append(&2, A, List.append(&2, A, xs, ys), zs) == List.append(&2, A, xs, List.append(&2, A, ys, zs)) : List<&2, A>}:
+  match xs:
+    case Nil{}:
+      {==}
+    case Con{+x, +rest}:
+      Equal.cong(List<&2, A>, List<&2, A>, z => Con{x, z},
+        List.append(&2, A, List.append(&2, A, rest, ys), zs),
+        List.append(&2, A, rest, List.append(&2, A, ys, zs)),
+        se.list_app_assoc(A, rest, ys, zs))
+
+# CgH: swapping two adjacent roots
+# --------------------------------
+
+def se.cov_go.rts_swap(cs: List<&2, U32>, +m: Cr.Cir.Cells, +st: Cr.Cir.State, +pre: List<&2, Hp.Rt>, +a: Hp.Rt, +b: Hp.Rt,
+  +rs: List<&2, Hp.Rt>, +tl: List<&2, U32>,
+  +hg: {Hp.Cov.go(cs, m, List.append(&2, U32, Hp.Rts.cells(List.append(&2, Hp.Rt, pre, Con{a, Con{b, rs}}), st), tl)) == True{} : Bool}) ->
+  {Hp.Cov.go(cs, m, List.append(&2, U32, Hp.Rts.cells(List.append(&2, Hp.Rt, pre, Con{b, Con{a, rs}}), st), tl)) == True{} : Bool}:
+  match cs:
+    case Nil{}:
+      {==}
+    case Con{+c, rest}:
+      +rs1 = List.append(&2, Hp.Rt, pre, Con{a, Con{b, rs}})
+      +rs2 = List.append(&2, Hp.Rt, pre, Con{b, Con{a, rs}})
+      +h1 = List.append(&2, U32, Hp.Rts.cells(rs1, st), tl)
+      +h2 = List.append(&2, U32, Hp.Rts.cells(rs2, st), tl)
+      +h123 = K.bool.and_l(
+        Bool.not(Hp.Fl(m, c, Mc.F.build())) && (Hp.Fl(m, c, Mc.F.static()) || K.Mem(h1, c)) && Hp.V.st.ok(m, c),
+        Hp.Cov.go(rest, m, h1), hg)
+      +hr = K.bool.and_r(
+        Bool.not(Hp.Fl(m, c, Mc.F.build())) && (Hp.Fl(m, c, Mc.F.static()) || K.Mem(h1, c)) && Hp.V.st.ok(m, c),
+        Hp.Cov.go(rest, m, h1), hg)
+      K.bool.and_i(
+        Bool.not(Hp.Fl(m, c, Mc.F.build())) && (Hp.Fl(m, c, Mc.F.static()) || K.Mem(h2, c)) && Hp.V.st.ok(m, c),
+        Hp.Cov.go(rest, m, h2),
+        HpC.cnt.cov_go.step(m, h1, h2, c, h123, +hm =>
+          +e1 = HpC.cnt.mem.append(Hp.Rts.cells(rs1, st), tl, c)
+          +e2 = HpC.cnt.mem.append(Hp.Rts.cells(rs2, st), tl, c)
+          +hm1 = {(%e1 : {_ == True{} : Bool}; hm) : {Bool.or(K.Mem(Hp.Rts.cells(rs1, st), c), K.Mem(tl, c)) == True{} : Bool}}
+          +hm2 = {(%Equal.sym(Bool, K.Mem(Hp.Rts.cells(rs2, st), c), K.Mem(Hp.Rts.cells(rs1, st), c),
+            HpC.cnt.rts_cells.mem_swap(pre, a, b, rs, st, c)) : {Bool.or(_, K.Mem(tl, c)) == True{} : Bool}; hm1) :
+            {Bool.or(K.Mem(Hp.Rts.cells(rs2, st), c), K.Mem(tl, c)) == True{} : Bool}}
+          (%Equal.sym(Bool, K.Mem(h2, c), Bool.or(K.Mem(Hp.Rts.cells(rs2, st), c), K.Mem(tl, c)), e2) : {_ == True{} : Bool}; hm2)),
+        se.cov_go.rts_swap(rest, m, st, pre, a, b, rs, tl, hr))
+
+def se.ss_rts_swap(pre: List<&2, Hp.Rt>, +a: Hp.Rt, +b: Hp.Rt, +rs: List<&2, Hp.Rt>,
+  +x: Hp.Cx, +meta: Mc.Img.Trie, +st: Cr.Cir.State) ->
+  {SS.Rts(List.append(&2, Hp.Rt, pre, Con{b, Con{a, rs}}), x, meta, st) ==
+    SS.Rts(List.append(&2, Hp.Rt, pre, Con{a, Con{b, rs}}), x, meta, st) : Bool}:
+  match pre:
+    case Nil{}:
+      match a b:
+        case Hp.Rt{+ca, +da, +ta} Hp.Rt{+cb, +db, +tb}:
+          HpC.cnt.bool.and_swap3(
+            (Hp.V.own(x, st, cb) || Hp.V.img(x, Lg.St.cells(st), cb)) &&
+              Cr.Cir.is_cell(cb, Lg.St.image(st), Lg.St.first(st), Lg.St.next(st)) && SS.V.held.at(x, meta, st, cb, db, tb),
+            (Hp.V.own(x, st, ca) || Hp.V.img(x, Lg.St.cells(st), ca)) &&
+              Cr.Cir.is_cell(ca, Lg.St.image(st), Lg.St.first(st), Lg.St.next(st)) && SS.V.held.at(x, meta, st, ca, da, ta),
+            SS.Rts(rs, x, meta, st))
+    case Con{Hp.Rt{+c, +d, +t}, rest}:
+      Equal.cong(Bool, Bool,
+        z => (Hp.V.own(x, st, c) || Hp.V.img(x, Lg.St.cells(st), c)) &&
+          Cr.Cir.is_cell(c, Lg.St.image(st), Lg.St.first(st), Lg.St.next(st)) && SS.V.held.at(x, meta, st, c, d, t) && z,
+        SS.Rts(List.append(&2, Hp.Rt, rest, Con{b, Con{a, rs}}), x, meta, st),
+        SS.Rts(List.append(&2, Hp.Rt, rest, Con{a, Con{b, rs}}), x, meta, st),
+        se.ss_rts_swap(rest, a, b, rs, x, meta, st))
+
+def se.cgh_rts_swap(+x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +st: Cr.Cir.State, +L: List<&2, U32>,
+  +pre: List<&2, Hp.Rt>, +a: Hp.Rt, +b: Hp.Rt, +rs: List<&2, Hp.Rt>, +sp: U32, +fs: List<&2, A.AF>, +chs: List<&2, Hp.Ch>,
+  +h: {SS.CgH(x, meta, nregs, st, L, List.append(&2, Hp.Rt, pre, Con{a, Con{b, rs}}), sp, fs, chs) == True{} : Bool}) ->
+  {SS.CgH(x, meta, nregs, st, L, List.append(&2, Hp.Rt, pre, Con{b, Con{a, rs}}), sp, fs, chs) == True{} : Bool}:
+  +rs1 = List.append(&2, Hp.Rt, pre, Con{a, Con{b, rs}})
+  +rs2 = List.append(&2, Hp.Rt, pre, Con{b, Con{a, rs}})
+  +m = Lg.St.cells(st)
+  +p1 = SS.Room(x, meta, nregs, st, L)
+  +p2 = Hp.Cnt(m, L, rs1)
+  +p3 = Hp.Clo(x, st, L)
+  +p4 = SS.Rts(rs1, x, meta, st)
+  +p5 = SS.Frs(fs, x, meta, st, sp)
+  +p6 = SS.Chs(chs, x, meta, st)
+  +p7 = SS.Cov(x, st, L, rs1, sp, fs, chs)
+  +q2 = Hp.Cnt(m, L, rs2)
+  +q4 = SS.Rts(rs2, x, meta, st)
+  +q7 = SS.Cov(x, st, L, rs2, sp, fs, chs)
+  +h6 = K.bool.and_l(p1 && p2 && p3 && p4 && p5 && p6, p7, h)
+  +g7 = K.bool.and_r(p1 && p2 && p3 && p4 && p5 && p6, p7, h)
+  +h5 = K.bool.and_l(p1 && p2 && p3 && p4 && p5, p6, h6)
+  +g6 = K.bool.and_r(p1 && p2 && p3 && p4 && p5, p6, h6)
+  +h4 = K.bool.and_l(p1 && p2 && p3 && p4, p5, h5)
+  +g5 = K.bool.and_r(p1 && p2 && p3 && p4, p5, h5)
+  +h3 = K.bool.and_l(p1 && p2 && p3, p4, h4)
+  +g4 = K.bool.and_r(p1 && p2 && p3, p4, h4)
+  +h2 = K.bool.and_l(p1 && p2, p3, h3)
+  +g3 = K.bool.and_r(p1 && p2, p3, h3)
+  +g1 = K.bool.and_l(p1, p2, h2)
+  +g2 = K.bool.and_r(p1, p2, h2)
+  +k2 : {q2 == True{} : Bool} =
+    (%Equal.sym(Bool, q2, p2, HpC.cnt.cnt_go.rts_swap(L, m, L, pre, a, b, rs)) : {_ == True{} : Bool}; g2)
+  +k4 : {q4 == True{} : Bool} =
+    (%Equal.sym(Bool, q4, p4, se.ss_rts_swap(pre, a, b, rs, x, meta, st)) : {_ == True{} : Bool}; g4)
+  +tl = List.append(&2, U32, Hp.Frs.cells(fs, st, sp), Hp.Chs.cells(chs, st))
+  +c1 = Hp.Cov.go(L, m, SS.V.held(st, rs1, sp, fs, chs))
+  +i1 = Hp.V.all.in(SS.V.held(st, rs1, sp, fs, chs), x, st, L)
+  +c2 = Hp.Cov.go(L, m, SS.V.held(st, rs2, sp, fs, chs))
+  +i2 = Hp.V.all.in(SS.V.held(st, rs2, sp, fs, chs), x, st, L)
+  +ss = Nat.is_le(Hp.V.stat(L, m), 6144n)
+  +g7a = K.bool.and_l(c1 && i1, ss, g7)
+  +g7s = K.bool.and_r(c1 && i1, ss, g7)
+  +g7c = K.bool.and_l(c1, i1, g7a)
+  +g7i = K.bool.and_r(c1, i1, g7a)
+  +k7c = se.cov_go.rts_swap(L, m, st, pre, a, b, rs, tl, g7c)
+  +e1 = HpC.cnt.all_in.append(Hp.Rts.cells(rs1, st), tl, x, st, L)
+  +e2 = HpC.cnt.all_in.append(Hp.Rts.cells(rs2, st), tl, x, st, L)
+  +in1 = {(%e1 : {_ == True{} : Bool}; g7i) :
+    {Bool.and(Hp.V.all.in(Hp.Rts.cells(rs1, st), x, st, L), Hp.V.all.in(tl, x, st, L)) == True{} : Bool}}
+  +in2 = {(%Equal.sym(Bool, Hp.V.all.in(Hp.Rts.cells(rs2, st), x, st, L), Hp.V.all.in(Hp.Rts.cells(rs1, st), x, st, L),
+    HpC.cnt.rts_cells.all_in_swap(pre, a, b, rs, x, st, L)) :
+    {Bool.and(_, Hp.V.all.in(tl, x, st, L)) == True{} : Bool}; in1) :
+    {Bool.and(Hp.V.all.in(Hp.Rts.cells(rs2, st), x, st, L), Hp.V.all.in(tl, x, st, L)) == True{} : Bool}}
+  +k7i : {i2 == True{} : Bool} =
+    (%Equal.sym(Bool, i2, Bool.and(Hp.V.all.in(Hp.Rts.cells(rs2, st), x, st, L), Hp.V.all.in(tl, x, st, L)), e2) : {_ == True{} : Bool}; in2)
+  +k7 = K.bool.and_i(c2 && i2, ss, K.bool.and_i(c2, i2, k7c, k7i), g7s)
+  +r2 = K.bool.and_i(p1, q2, g1, k2)
+  +r3 = K.bool.and_i(p1 && q2, p3, r2, g3)
+  +r4 = K.bool.and_i(p1 && q2 && p3, q4, r3, k4)
+  +r5 = K.bool.and_i(p1 && q2 && p3 && q4, p5, r4, g5)
+  +r6 = K.bool.and_i(p1 && q2 && p3 && q4 && p5, p6, r5, g6)
+  K.bool.and_i(p1 && q2 && p3 && q4 && p5 && p6, q7, r6, k7)
+
+# the root a, after the roots xs, moves to the front of them
+def se.cgh_pull_mid(+x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +st: Cr.Cir.State, +L: List<&2, U32>,
+  xs: List<&2, Hp.Rt>, +pre: List<&2, Hp.Rt>, +a: Hp.Rt, +rs: List<&2, Hp.Rt>, +sp: U32, +fs: List<&2, A.AF>, +chs: List<&2, Hp.Ch>,
+  +h: {SS.CgH(x, meta, nregs, st, L, List.append(&2, Hp.Rt, pre, List.append(&2, Hp.Rt, xs, Con{a, rs})), sp, fs, chs) == True{} : Bool}) ->
+  {SS.CgH(x, meta, nregs, st, L, List.append(&2, Hp.Rt, pre, Con{a, List.append(&2, Hp.Rt, xs, rs)}), sp, fs, chs) == True{} : Bool}:
+  match xs:
+    case Nil{}:
+      h
+    case Con{+b, +xr}:
+      +e1 = se.list_app_assoc(Hp.Rt, pre, [b], List.append(&2, Hp.Rt, xr, Con{a, rs}))
+      +h1 : {SS.CgH(x, meta, nregs, st, L, List.append(&2, Hp.Rt, List.append(&2, Hp.Rt, pre, [b]), List.append(&2, Hp.Rt, xr, Con{a, rs})), sp, fs, chs) == True{} : Bool} =
+        (%Equal.sym(List<&2, Hp.Rt>, List.append(&2, Hp.Rt, List.append(&2, Hp.Rt, pre, [b]), List.append(&2, Hp.Rt, xr, Con{a, rs})),
+          List.append(&2, Hp.Rt, pre, Con{b, List.append(&2, Hp.Rt, xr, Con{a, rs})}), e1) :
+          {SS.CgH(x, meta, nregs, st, L, _, sp, fs, chs) == True{} : Bool}; h)
+      +h2 = se.cgh_pull_mid(x, meta, nregs, st, L, xr, List.append(&2, Hp.Rt, pre, [b]), a, rs, sp, fs, chs, h1)
+      +e2 = se.list_app_assoc(Hp.Rt, pre, [b], Con{a, List.append(&2, Hp.Rt, xr, rs)})
+      +h3 : {SS.CgH(x, meta, nregs, st, L, List.append(&2, Hp.Rt, pre, Con{b, Con{a, List.append(&2, Hp.Rt, xr, rs)}}), sp, fs, chs) == True{} : Bool} =
+        (%e2 : {SS.CgH(x, meta, nregs, st, L, _, sp, fs, chs) == True{} : Bool}; h2)
+      se.cgh_rts_swap(x, meta, nregs, st, L, pre, b, a, List.append(&2, Hp.Rt, xr, rs), sp, fs, chs, h3)
 
 def se.subset_below.has(ws: List<&2, Nat>, +nr: Nat, +ws3: List<&2, Nat>, +r: Nat,
   +hs: {se.subset_below(ws, nr, ws3) == True{} : Bool},

@@ -9513,6 +9513,245 @@ def wk.Rec(+extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +cregs: List<&2, U32>, +rs:
     I.Cells.bytes(Hp.Cx.fi(x), N),
     s2 => wk.Q(x, cregs, rs, fs, chs, st0, N, A.AM.walk(Hp.Cx.ds(x), sub, e, ys), s2), Lg.No)
 
+def wk.set_wr(+funcs: List<&2, Cr.Cir.Func>, +in_func: Bool, +r: Nat, +e: Cr.Cir.Expr, +rest: Cr.Cir.Stmt,
+  M: Cr.Cir.State, +RS: List<&2, U32>, +b: Nat, -Q: Cr.Cir.State -> Type, +v: U32,
+  +he: {Cr.Cir.eval.in(in_func, e, wk.with_regs(M, RS)) == Some{v} : Maybe<&2, U32>},
+  +hr: {Nat.is_lt(r, List.length(&2, U32, RS)) == True{} : Bool},
+  t: Lg.Tot.go(funcs, in_func, rest, wk.with_regs(M, List.set(&2, U32, RS, r, v)), b, Q, Lg.No)) ->
+  Lg.Tot.go(funcs, in_func, Cr.Cir.Stmt.seq{Cr.Cir.Stmt.set{r, e}, rest}, wk.with_regs(M, RS), b, Q, Lg.No):
+  match M:
+    case Cr.Cir.State{_, +cells, +free, +next, +first, +image, +pages, +limit, +input, +out, +outn}:
+      wk.tot_set_seq(funcs, in_func, r, e, rest, Cr.Cir.State{RS, cells, free, next, first, image, pages, limit, input, out, outn},
+        b, Q, Lg.No, v, he, hr, t)
+
+def wk.pick_le2(b: Bool, +x: Nat, +y: Nat, +hx: {Nat.is_le(x, 2n) == True{} : Bool}, +hy: {Nat.is_le(y, 2n) == True{} : Bool}) ->
+  {Nat.is_le(Bool.pick(Nat, b, x, y), 2n) == True{} : Bool}:
+  match b:
+    case True{}:
+      hx
+    case False{}:
+      hy
+
+def wk.pot_le2(+m: Cr.Cir.Cells, +ca: U32) -> {Nat.is_le(wk.pot(m, ca), 2n) == True{} : Bool}:
+  +t = Hp.Fd(2n, m, ca)
+  +g = Hp.Tg(m, t)
+  wk.pick_le2(U32.is_zero(ca), 0n, wk.pot1(m, t), {==},
+    wk.pick_le2(U32.is_eq(g, 19), 2n, Bool.pick(Nat, U32.is_le(20, g) && U32.is_le(g, 22), 1n,
+      Bool.pick(Nat, U32.is_eq(g, 10) && U32.is_eq(Hp.Tg(m, Hp.Fd(2n, m, t)), 19), 1n, 0n)), {==},
+      wk.pick_le2(U32.is_le(20, g) && U32.is_le(g, 22), 1n,
+        Bool.pick(Nat, U32.is_eq(g, 10) && U32.is_eq(Hp.Tg(m, Hp.Fd(2n, m, t)), 19), 1n, 0n), {==},
+        wk.pick_le2(U32.is_eq(g, 10) && U32.is_eq(Hp.Tg(m, Hp.Fd(2n, m, t)), 19), 1n, 0n, {==}, {==}))))
+
+# the start's bound: |L| + (2 size(tt) + pot) <= 2 + (|L| + 2 size(tt))
+def wk.hn_init(+a: Nat, +b: Nat, +p: Nat, +hp: {Nat.is_le(p, 2n) == True{} : Bool}) ->
+  {Nat.is_le(Nat.add(a, Nat.add(b, p)), 2n+Nat.add(a, b)) == True{} : Bool}:
+  +h1 = N.add_mono(Nat.add(a, b), Nat.add(a, b), p, 2n, N.le_refl(Nat.add(a, b)), N.toT(Nat.is_le(p, 2n), hp))
+  +h2 = N.le_rw_l(Nat.add(Nat.add(a, b), p), Nat.add(a, Nat.add(b, p)), Nat.add(Nat.add(a, b), 2n), N.add_assoc(a, b, p), h1)
+  +h3 = N.le_rw_r(Nat.add(a, Nat.add(b, p)), Nat.add(Nat.add(a, b), 2n), 2n+Nat.add(a, b), wk.nat_add_2(Nat.add(a, b)), h2)
+  wk.fromT(Nat.is_le(Nat.add(a, Nat.add(b, p)), 2n+Nat.add(a, b)), h3)
+
+# the walk's return: eval of the returns, set_many into the caller's registers
+def wk.many_cons(+in_func: Bool, +e: Cr.Cir.Expr, +rest: List<&2, Cr.Cir.Expr>, +st: Cr.Cir.State, +v: U32, +vs: List<&2, U32>,
+  +he: {Cr.Cir.eval.in(in_func, e, st) == Some{v} : Maybe<&2, U32>},
+  +hr: {Cr.Cir.eval.many(in_func, rest, st) == Some{vs} : Maybe<&2, List<&2, U32>>}) ->
+  {Cr.Cir.eval.many(in_func, Con{e, rest}, st) == Some{Con{v, vs}} : Maybe<&2, List<&2, U32>>}:
+  %Equal.sym(Maybe<&2, U32>, Cr.Cir.eval.in(in_func, e, st), Some{v}, he) :
+    {Cr.Cir.eval.many.cons(_, Cr.Cir.eval.many(in_func, rest, st)) == Some{Con{v, vs}} : Maybe<&2, List<&2, U32>>}
+  %Equal.sym(Maybe<&2, List<&2, U32>>, Cr.Cir.eval.many(in_func, rest, st), Some{vs}, hr) :
+    {Cr.Cir.eval.many.cons(Some{v}, _) == Some{Con{v, vs}} : Maybe<&2, List<&2, U32>>}
+  {==}
+
+def wk.reg17(+st: Cr.Cir.State, +k: Nat, +hn: {Nat.is_eq(Lg.St.nregs(st), 17n) == True{} : Bool},
+  +hk: {Nat.is_lt(k, 17n) == True{} : Bool}) -> {Lg.Reg(st, k) == Some{Lg.St.reg(st, k)} : Maybe<&2, U32>}:
+  +e = K.nat.is_eq_ok(Lg.St.nregs(st), 17n, hn)
+  Lg.reg.some(st, k, (%Equal.sym(Nat, Lg.St.nregs(st), 17n, e) : {Nat.is_lt(k, _) == True{} : Bool}; hk))
+
+def wk.many5(+st: Cr.Cir.State, +hn: {Nat.is_eq(Lg.St.nregs(st), 17n) == True{} : Bool}) ->
+  {Cr.Cir.eval.many(True{}, wk.fret(), st) ==
+    Some{[Lg.St.reg(st, 4n), Lg.St.reg(st, 0n), Lg.St.reg(st, 1n), Lg.St.reg(st, 2n), Lg.St.reg(st, 3n)]} : Maybe<&2, List<&2, U32>>}:
+  +r0 = Lg.St.reg(st, 0n)
+  +r1 = Lg.St.reg(st, 1n)
+  +r2 = Lg.St.reg(st, 2n)
+  +r3 = Lg.St.reg(st, 3n)
+  +r4 = Lg.St.reg(st, 4n)
+  +m3 = wk.many_cons(True{}, Mc.M.g(3n), [], st, r3, [], wk.reg17(st, 3n, hn, {==}), {==})
+  +m2 = wk.many_cons(True{}, Mc.M.g(2n), [Mc.M.g(3n)], st, r2, [r3], wk.reg17(st, 2n, hn, {==}), m3)
+  +m1 = wk.many_cons(True{}, Mc.M.g(1n), [Mc.M.g(2n), Mc.M.g(3n)], st, r1, [r2, r3], wk.reg17(st, 1n, hn, {==}), m2)
+  +m0 = wk.many_cons(True{}, Mc.M.g(0n), [Mc.M.g(1n), Mc.M.g(2n), Mc.M.g(3n)], st, r0, [r1, r2, r3], wk.reg17(st, 0n, hn, {==}), m1)
+  wk.many_cons(True{}, Mc.M.g(4n), [Mc.M.g(0n), Mc.M.g(1n), Mc.M.g(2n), Mc.M.g(3n)], st, r4, [r0, r1, r2, r3], wk.reg17(st, 4n, hn, {==}), m0)
+
+def wk.rset_step(m: Maybe<&2, List<&2, U32>>, +X: List<&2, U32>, +r: Nat, +v: U32, +hm: {m == Some{X} : Maybe<&2, List<&2, U32>>},
+  +hl: {List.length(&2, U32, X) == 55n : Nat}, +hr: {Nat.is_lt(r, 55n) == True{} : Bool}) ->
+  {Cr.Cir.regs.set_many.then(m, r, v) == Some{List.set(&2, U32, X, r, v)} : Maybe<&2, List<&2, U32>>}:
+  %Equal.sym(Maybe<&2, List<&2, U32>>, m, Some{X}, hm) :
+    {Cr.Cir.regs.set_many.then(_, r, v) == Some{List.set(&2, U32, X, r, v)} : Maybe<&2, List<&2, U32>>}
+  %Equal.sym(Nat, List.length(&2, U32, X), 55n, hl) :
+    {Cr.Cir.regs.set.if(Nat.is_lt(r, _), X, r, v) == Some{List.set(&2, U32, X, r, v)} : Maybe<&2, List<&2, U32>>}
+  %Equal.sym(Bool, Nat.is_lt(r, 55n), True{}, hr) :
+    {Cr.Cir.regs.set.if(_, X, r, v) == Some{List.set(&2, U32, X, r, v)} : Maybe<&2, List<&2, U32>>}
+  {==}
+
+def wk.len55(+X: List<&2, U32>, +r: Nat, +v: U32, +hl: {List.length(&2, U32, X) == 55n : Nat}) ->
+  {List.length(&2, U32, List.set(&2, U32, X, r, v)) == 55n : Nat}:
+  Equal.trans(Nat, List.length(&2, U32, List.set(&2, U32, X, r, v)), List.length(&2, U32, X), 55n, wk.list_len_set(U32, X, r, v), hl)
+
+def wk.S5(+R: List<&2, U32>, +v0: U32, +v1: U32, +v2: U32, +v3: U32, +v4: U32) -> List<&2, U32>:
+  List.set(&2, U32, List.set(&2, U32, List.set(&2, U32, List.set(&2, U32, List.set(&2, U32, R, 27n, v4), 22n, v3), 23n, v2), 21n, v1), 28n, v0)
+
+def wk.sm5(+R: List<&2, U32>, +v0: U32, +v1: U32, +v2: U32, +v3: U32, +v4: U32, +hl: {List.length(&2, U32, R) == 55n : Nat}) ->
+  {Cr.Cir.regs.set_many(R, R.Walk.scr(), [v0, v1, v2, v3, v4]) == Some{wk.S5(R, v0, v1, v2, v3, v4)} : Maybe<&2, List<&2, U32>>}:
+  +S1 = List.set(&2, U32, R, 27n, v4)
+  +S2 = List.set(&2, U32, S1, 22n, v3)
+  +S3 = List.set(&2, U32, S2, 23n, v2)
+  +S4 = List.set(&2, U32, S3, 21n, v1)
+  +l1 = wk.len55(R, 27n, v4, hl)
+  +l2 = wk.len55(S1, 22n, v3, l1)
+  +l3 = wk.len55(S2, 23n, v2, l2)
+  +l4 = wk.len55(S3, 21n, v1, l3)
+  +e1 = wk.rset_step(Some{R}, R, 27n, v4, {==}, hl, {==})
+  +e2 = wk.rset_step(Cr.Cir.regs.set_many(R, [27n], [v4]), S1, 22n, v3, e1, l1, {==})
+  +e3 = wk.rset_step(Cr.Cir.regs.set_many(R, [22n, 27n], [v3, v4]), S2, 23n, v2, e2, l2, {==})
+  +e4 = wk.rset_step(Cr.Cir.regs.set_many(R, [23n, 22n, 27n], [v2, v3, v4]), S3, 21n, v1, e3, l3, {==})
+  wk.rset_step(Cr.Cir.regs.set_many(R, [21n, 23n, 22n, 27n], [v1, v2, v3, v4]), S4, 28n, v0, e4, l4, {==})
+
+def wk.c7(+a: Bool, +b: Bool, +c: Bool, +d: Bool, +e: Bool, +f: Bool, +g: Bool,
+  +h: {a && b && c && d && e && f && g == True{} : Bool}) ->
+  {a == True{} : Bool} & ({b == True{} : Bool} & ({c == True{} : Bool} & ({d == True{} : Bool} &
+    ({e == True{} : Bool} & ({f == True{} : Bool} & {g == True{} : Bool})))))
+  :
+  +h6 = K.bool.and_l(a && b && c && d && e && f, g, h)
+  +h5 = K.bool.and_l(a && b && c && d && e, f, h6)
+  +h4 = K.bool.and_l(a && b && c && d, e, h5)
+  +h3 = K.bool.and_l(a && b && c, d, h4)
+  +h2 = K.bool.and_l(a && b, c, h3)
+  (K.bool.and_l(a, b, h2), (K.bool.and_r(a, b, h2), (K.bool.and_r(a && b, c, h3), (K.bool.and_r(a && b && c, d, h4),
+    (K.bool.and_r(a && b && c && d, e, h5), (K.bool.and_r(a && b && c && d && e, f, h6), K.bool.and_r(a && b && c && d && e && f, g, h)))))))
+
+def wk.h_wset(+x: Hp.Cx, +s2: Cr.Cir.State, +X: List<&2, U32>, +L: List<&2, U32>, +rs: List<&2, Hp.Rt>, +fs: List<&2, A.AF>,
+  +chs: List<&2, Hp.Ch>, +r: Nat, +v: U32,
+  +h: {Hp.H(x, wk.with_regs(s2, X), L, rs, fs, chs) == True{} : Bool},
+  +hr: {Nat.is_lt(r, Mc.Mach.regs()) && Bool.not(Nat.is_eq(r, Mc.R.sp())) == True{} : Bool}) ->
+  {Hp.H(x, wk.with_regs(s2, List.set(&2, U32, X, r, v)), L, rs, fs, chs) == True{} : Bool}:
+  %wk.wr_set(s2, X, r, v) : {Hp.H(x, _, L, rs, fs, chs) == True{} : Bool}
+  Hp.h.set(x, wk.with_regs(s2, X), L, rs, fs, chs, r, v, h, hr)
+
+def wk.h5(+x: Hp.Cx, +s2: Cr.Cir.State, +R: List<&2, U32>, +L: List<&2, U32>, +rs: List<&2, Hp.Rt>, +fs: List<&2, A.AF>,
+  +chs: List<&2, Hp.Ch>, +v0: U32, +v1: U32, +v2: U32, +v3: U32, +v4: U32,
+  +h: {Hp.H(x, wk.with_regs(s2, R), L, rs, fs, chs) == True{} : Bool}) ->
+  {Hp.H(x, wk.with_regs(s2, wk.S5(R, v0, v1, v2, v3, v4)), L, rs, fs, chs) == True{} : Bool}:
+  +S1 = List.set(&2, U32, R, 27n, v4)
+  +S2 = List.set(&2, U32, S1, 22n, v3)
+  +S3 = List.set(&2, U32, S2, 23n, v2)
+  +S4 = List.set(&2, U32, S3, 21n, v1)
+  +h1 = wk.h_wset(x, s2, R, L, rs, fs, chs, 27n, v4, h, {==})
+  +h2 = wk.h_wset(x, s2, S1, L, rs, fs, chs, 22n, v3, h1, {==})
+  +h3 = wk.h_wset(x, s2, S2, L, rs, fs, chs, 23n, v2, h2, {==})
+  +h4 = wk.h_wset(x, s2, S3, L, rs, fs, chs, 21n, v1, h3, {==})
+  wk.h_wset(x, s2, S4, L, rs, fs, chs, 28n, v0, h4, {==})
+
+def wk.gss(+X: List<&2, U32>, +r: Nat, +v: U32, +hl: {List.length(&2, U32, X) == 55n : Nat}, +hr: {Nat.is_lt(r, 55n) == True{} : Bool}) ->
+  {List.get(&2, U32, List.set(&2, U32, X, r, v), r) == Some{v} : Maybe<&2, U32>}:
+  wk.list_get_set_same(U32, X, r, v,
+    (%Equal.sym(Nat, List.length(&2, U32, X), 55n, hl) : {Nat.is_lt(r, _) == True{} : Bool}; hr))
+
+def wk.gso(+X: List<&2, U32>, +r: Nat, +q: Nat, +v: U32, +y: Maybe<&2, U32>, +hn: {Nat.is_eq(r, q) == False{} : Bool},
+  +h: {List.get(&2, U32, X, q) == y : Maybe<&2, U32>}) ->
+  {List.get(&2, U32, List.set(&2, U32, X, r, v), q) == y : Maybe<&2, U32>}:
+  Equal.trans(Maybe<&2, U32>, List.get(&2, U32, List.set(&2, U32, X, r, v), q), List.get(&2, U32, X, q), y,
+    wk.list_get_set_other(U32, X, r, q, v, hn), h)
+
+# the registers of the caller after the return: wres 28, wt 21, wargs 23, wenv 22, wn 27
+def wk.g5(+R: List<&2, U32>, +v0: U32, +v1: U32, +v2: U32, +v3: U32, +v4: U32, +hl: {List.length(&2, U32, R) == 55n : Nat}) ->
+  {List.get(&2, U32, wk.S5(R, v0, v1, v2, v3, v4), 28n) == Some{v0} : Maybe<&2, U32>} &
+  ({List.get(&2, U32, wk.S5(R, v0, v1, v2, v3, v4), 21n) == Some{v1} : Maybe<&2, U32>} &
+  ({List.get(&2, U32, wk.S5(R, v0, v1, v2, v3, v4), 23n) == Some{v2} : Maybe<&2, U32>} &
+  ({List.get(&2, U32, wk.S5(R, v0, v1, v2, v3, v4), 22n) == Some{v3} : Maybe<&2, U32>} &
+   {List.get(&2, U32, wk.S5(R, v0, v1, v2, v3, v4), 27n) == Some{v4} : Maybe<&2, U32>}))):
+  +S1 = List.set(&2, U32, R, 27n, v4)
+  +S2 = List.set(&2, U32, S1, 22n, v3)
+  +S3 = List.set(&2, U32, S2, 23n, v2)
+  +S4 = List.set(&2, U32, S3, 21n, v1)
+  +l1 = wk.len55(R, 27n, v4, hl)
+  +l2 = wk.len55(S1, 22n, v3, l1)
+  +l3 = wk.len55(S2, 23n, v2, l2)
+  +l4 = wk.len55(S3, 21n, v1, l3)
+  +a0 = wk.gss(S4, 28n, v0, l4, {==})
+  +a1 = wk.gso(S4, 28n, 21n, v0, Some{v1}, {==}, wk.gss(S3, 21n, v1, l3, {==}))
+  +a2 = wk.gso(S4, 28n, 23n, v0, Some{v2}, {==}, wk.gso(S3, 21n, 23n, v1, Some{v2}, {==}, wk.gss(S2, 23n, v2, l2, {==})))
+  +a3 = wk.gso(S4, 28n, 22n, v0, Some{v3}, {==}, wk.gso(S3, 21n, 22n, v1, Some{v3}, {==},
+    wk.gso(S2, 23n, 22n, v2, Some{v3}, {==}, wk.gss(S1, 22n, v3, l1, {==}))))
+  +a4 = wk.gso(S4, 28n, 27n, v0, Some{v4}, {==}, wk.gso(S3, 21n, 27n, v1, Some{v4}, {==},
+    wk.gso(S2, 23n, 27n, v2, Some{v4}, {==}, wk.gso(S1, 22n, 27n, v3, Some{v4}, {==}, wk.gss(R, 27n, v4, hl, {==})))))
+  (a0, (a1, (a2, (a3, a4))))
+
+def wk.res_tr(+x: Hp.Cx, +s2: Cr.Cir.State, +F: Cr.Cir.State, +e2: List<&2, A.Ag>, +ys2: List<&2, A.Ag>, w: A.AW,
+  +e4: {Lg.Reg(F, 28n) == Lg.Reg(s2, 4n) : Maybe<&2, U32>},
+  +e0: {Lg.St.reg(F, 21n) == Lg.St.reg(s2, 0n) : U32},
+  +e1: {Lg.St.reg(F, 23n) == Lg.St.reg(s2, 1n) : U32},
+  +ec: {Lg.St.cells(F) == Lg.St.cells(s2) : Cr.Cir.Cells},
+  +en: {Lg.St.next(F) == Lg.St.next(s2) : U32},
+  +h: {wk.Res(x, s2, e2, ys2, w) == True{} : Bool}) ->
+  {R.Walk.res(x, F, e2, ys2, w) == True{} : Bool}:
+  match w:
+    case A.AW.leaf{+u, +e, +ys}:
+      %Equal.sym(Maybe<&2, U32>, Lg.Reg(F, 28n), Lg.Reg(s2, 4n), e4) :
+        {I.Mb.is(_, 1) && R.Ags.is_eq(e2, e) && R.Ags.is_eq(ys2, ys) &&
+          Hp.V.img(x, Lg.St.cells(F), Lg.St.reg(F, 21n)) && Hp.V.is(Hp.V.tm(U32.to_nat(Lg.St.next(F)), x, Lg.St.cells(F), Lg.St.reg(F, 21n), 0n), u) &&
+          Hp.ImgOK.within(Hp.V.cells(U32.to_nat(Lg.St.next(F)), Lg.St.cells(F), Lg.St.reg(F, 21n)), x) == True{} : Bool}
+      %Equal.sym(U32, Lg.St.reg(F, 21n), Lg.St.reg(s2, 0n), e0) :
+        {I.Mb.is(Lg.Reg(s2, 4n), 1) && R.Ags.is_eq(e2, e) && R.Ags.is_eq(ys2, ys) &&
+          Hp.V.img(x, Lg.St.cells(F), _) && Hp.V.is(Hp.V.tm(U32.to_nat(Lg.St.next(F)), x, Lg.St.cells(F), _, 0n), u) &&
+          Hp.ImgOK.within(Hp.V.cells(U32.to_nat(Lg.St.next(F)), Lg.St.cells(F), _), x) == True{} : Bool}
+      %Equal.sym(Cr.Cir.Cells, Lg.St.cells(F), Lg.St.cells(s2), ec) :
+        {I.Mb.is(Lg.Reg(s2, 4n), 1) && R.Ags.is_eq(e2, e) && R.Ags.is_eq(ys2, ys) &&
+          Hp.V.img(x, _, Lg.St.reg(s2, 0n)) && Hp.V.is(Hp.V.tm(U32.to_nat(Lg.St.next(F)), x, _, Lg.St.reg(s2, 0n), 0n), u) &&
+          Hp.ImgOK.within(Hp.V.cells(U32.to_nat(Lg.St.next(F)), _, Lg.St.reg(s2, 0n)), x) == True{} : Bool}
+      %Equal.sym(U32, Lg.St.next(F), Lg.St.next(s2), en) :
+        {I.Mb.is(Lg.Reg(s2, 4n), 1) && R.Ags.is_eq(e2, e) && R.Ags.is_eq(ys2, ys) &&
+          Hp.V.img(x, Lg.St.cells(s2), Lg.St.reg(s2, 0n)) && Hp.V.is(Hp.V.tm(U32.to_nat(_), x, Lg.St.cells(s2), Lg.St.reg(s2, 0n), 0n), u) &&
+          Hp.ImgOK.within(Hp.V.cells(U32.to_nat(_), Lg.St.cells(s2), Lg.St.reg(s2, 0n)), x) == True{} : Bool}
+      h
+    case A.AW.waits{}:
+      %Equal.sym(Maybe<&2, U32>, Lg.Reg(F, 28n), Lg.Reg(s2, 4n), e4) :
+        {I.Mb.is(_, 2) && U32.is_zero(Lg.St.reg(F, 23n)) == True{} : Bool}
+      %Equal.sym(U32, Lg.St.reg(F, 23n), Lg.St.reg(s2, 1n), e1) :
+        {I.Mb.is(Lg.Reg(s2, 4n), 2) && U32.is_zero(_) == True{} : Bool}
+      h
+    case A.AW.none{}:
+      %Equal.sym(Maybe<&2, U32>, Lg.Reg(F, 28n), Lg.Reg(s2, 4n), e4) : {I.Mb.is(_, 3) == True{} : Bool}
+      h
+
+def wk.res_nz(+x: Hp.Cx, +s2: Cr.Cir.State, +e2: List<&2, A.Ag>, +ys2: List<&2, A.Ag>, w: A.AW, +a: U32,
+  +hR: {Lg.Reg(s2, 4n) == Some{a} : Maybe<&2, U32>}, +h: {wk.Res(x, s2, e2, ys2, w) == True{} : Bool}) ->
+  {U32.is_zero(a) == False{} : Bool}:
+  match w:
+    case A.AW.leaf{+u, +e, +ys}:
+      +m = Lg.St.cells(s2)
+      +c = Lg.St.reg(s2, 0n)
+      +b1 = I.Mb.is(Lg.Reg(s2, 4n), 1)
+      +b2 = R.Ags.is_eq(e2, e)
+      +b3 = R.Ags.is_eq(ys2, ys)
+      +b4 = Hp.V.img(x, m, c)
+      +b5 = Hp.V.is(Hp.V.at(x, s2, c, 0n), u)
+      +b6 = Hp.ImgOK.within(Hp.V.cells(U32.to_nat(Lg.St.next(s2)), m, c), x)
+      +h5 = K.bool.and_l(b1 && b2 && b3 && b4 && b5, b6, h)
+      +h4 = K.bool.and_l(b1 && b2 && b3 && b4, b5, h5)
+      +h3 = K.bool.and_l(b1 && b2 && b3, b4, h4)
+      +h2 = K.bool.and_l(b1 && b2, b3, h3)
+      +h1 = K.bool.and_l(b1, b2, h2)
+      +hm = {(%hR : {I.Mb.is(_, 1) == True{} : Bool}; h1) : {U32.is_eq(a, 1) == True{} : Bool}}
+      %Equal.sym(U32, a, 1, wk.u32_eq_ok(a, 1, hm)) : {U32.is_zero(_) == False{} : Bool}
+      {==}
+    case A.AW.waits{}:
+      +h1 = K.bool.and_l(I.Mb.is(Lg.Reg(s2, 4n), 2), U32.is_zero(Lg.St.reg(s2, 1n)), h)
+      +hm = {(%hR : {I.Mb.is(_, 2) == True{} : Bool}; h1) : {U32.is_eq(a, 2) == True{} : Bool}}
+      %Equal.sym(U32, a, 2, wk.u32_eq_ok(a, 2, hm)) : {U32.is_zero(_) == False{} : Bool}
+      {==}
+    case A.AW.none{}:
+      +hm = {(%hR : {I.Mb.is(_, 3) == True{} : Bool}; h) : {U32.is_eq(a, 3) == True{} : Bool}}
+      %Equal.sym(U32, a, 3, wk.u32_eq_ok(a, 3, hm)) : {U32.is_zero(_) == False{} : Bool}
+      {==}
+
 # Placeholder for incremental verification
 def R.walk.spec(extra, x, st, L, rs, fs, chs, tc, tt, ca, xs, hs, hw, hb):
   TODO

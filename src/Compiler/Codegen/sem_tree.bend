@@ -3652,7 +3652,7 @@ def st.hist_bail_any(+sk: List<&2, Word(8n)>, +ar: Nat, +s1: Cr.Cir.State, +pa1:
     case Inr{Tuple{_, h01}}:
       +eu = C.term.is_eq_ok(u, SS.CallTerm(sk, pa1),
         K.bool.and_r(U32.is_ne(Lg.St.reg(s1, Cg.Cg.r.loop(ar)), 0), C.Term.is_eq(u, SS.CallTerm(sk, pa1)), hbail))
-      %eu : Rel1(ds, SS.CallTerm(sk, p_args0), _, SS.Bound.any{})
+      %Equal.sym(Bk.Term, u, SS.CallTerm(sk, pa1), eu) : Rel1(ds, SS.CallTerm(sk, p_args0), _, SS.Bound.any{})
       h01
 
 def st.hist_prts_any(+sk: List<&2, Word(8n)>, +ar: Nat, +s1: Cr.Cir.State, +pa1: List<&2, El.Arg>,
@@ -3667,9 +3667,12 @@ def st.hist_prts_any(+sk: List<&2, Word(8n)>, +ar: Nat, +s1: Cr.Cir.State, +pa1:
              Rel1(Hp.Cx.ds(x), SS.CallTerm(sk, p_args0), SS.CallTerm(sk, pa1), SS.Bound.any{}))) ->
   {SS.CgH(x, meta, nregs, st2, L2, List.append(&2, Hp.Rt, SS.ParamRts(st0, p_args0), rs_caller), sp, fs, []) == True{} : Bool}:
   match hist:
-    case Inl{Tuple{_, Tuple{_, +epr}}}:
-      %epr : {SS.CgH(x, meta, nregs, st2, L2, List.append(&2, Hp.Rt, _, rs_caller), sp, fs, []) == True{} : Bool}
-      hh2
+    case Inl{Tuple{_, q}}:
+      st.pair_elim({pa1 == p_args0 : List<&2, El.Arg>}, {SS.ParamRts(s1, pa1) == SS.ParamRts(st0, p_args0) : List<&2, Hp.Rt>},
+        {SS.CgH(x, meta, nregs, st2, L2, List.append(&2, Hp.Rt, SS.ParamRts(st0, p_args0), rs_caller), sp, fs, []) == True{} : Bool}, q,
+        _ => epr =>
+          %epr : {SS.CgH(x, meta, nregs, st2, L2, List.append(&2, Hp.Rt, _, rs_caller), sp, fs, []) == True{} : Bool}
+          hh2)
     case Inr{Tuple{+hlnz, _}}:
       K.bool.tf2({SS.CgH(x, meta, nregs, st2, L2, List.append(&2, Hp.Rt, SS.ParamRts(st0, p_args0), rs_caller), sp, fs, []) == True{} : Bool},
         U32.is_ne(Lg.St.reg(s1, Cg.Cg.r.loop(ar)), 0), hlnz, K.bool.not_t(U32.is_ne(Lg.St.reg(s1, Cg.Cg.r.loop(ar)), 0), hnl))
@@ -3926,11 +3929,12 @@ def st.wrap_body_noloop(
   +hlp2ok : {Bool.not(U32.is_ne(Lg.St.reg(s2, Cg.Cg.r.loop(ar)), 0)) || False{} == True{} : Bool} =
     %Equal.sym(Bool, U32.is_ne(Lg.St.reg(s2, Cg.Cg.r.loop(ar)), 0), False{}, hlp2f) : {Bool.not(_) || False{} == True{} : Bool}; {==}
   hrun = hbok(s2, L, p_args, rs_caller, sp, fs, bd, hpar, hh2, hst2z, hlp2ok, tb0)
-  +hrun2 = st.exec.wk(x, bd, R.Funcs(extra), body, s2,
+  hrun2 = st.exec.wk(x, bd, R.Funcs(extra), body, s2,
     st3 => TreePost(x, meta, nregs, sk, ar, qm, False{}, U32.is_ne(Lg.St.reg(s2, Cg.Cg.r.loop(ar)), 0),
       s2, p_args, rs_caller, sp, fs, bd, st3),
     st3 => SS.FuncPost(x, meta, nregs, sk, ar, st, p_args, rs_caller, sp, fs, bd, st3),
-    st3 => p =>
+    st3_ => p =>
+      +st3 : Cr.Cir.State = st3_
       st.pair_elim({SS.SameFixed(s2, st3) && I.ImgOK.agree(x, Lg.St.cells(s2), Lg.St.cells(st3)) == True{} : Bool},
         TreePost.of(U32.to_nat(Lg.St.reg(st3, Cg.Cg.r.st(ar))), x, meta, nregs, sk, ar, qm, False{},
           U32.is_ne(Lg.St.reg(s2, Cg.Cg.r.loop(ar)), 0), s2, p_args, rs_caller, sp, fs, bd, st3),
@@ -4235,7 +4239,7 @@ def st.loop_body_step_fin(
             SS.Steps1B(Hp.Cx.ds(x), SS.CallTerm(sk, p_args), SS.CallTerm(sk, pa1), SS.Bound.fin{n0, sz, cap}),
           G4, hist,
           pl =>
-            +M_F = @+s3:Cr.Cir.State -> @+L3:List<&2, U32> ->
+            -M_F = @+s3:Cr.Cir.State -> @+L3:List<&2, U32> ->
               {SS.MemOk(x, s, s3, L3, SS.Bound.fin{n0, sz, cap}) == True{} : Bool} ->
               {SS.MemOk(x, st, s3, L3, SS.Bound.fin{n0, sz, cap}) == True{} : Bool}
             +epr = st.fst({SS.ParamRts(s, pa1) == SS.ParamRts(st, p_args) : List<&2, Hp.Rt>}, M_F,
@@ -4263,6 +4267,36 @@ def st.loop_body_step_fin(
     case 5n+_:
       Empty.absurd(&k2:Nat -> {Nat.is_lt(k2, 1n+j) == True{} : Bool} & LoopInvF(x, meta, nregs, sk, ar, qm, st, p_args, rs_caller, sp, fs, n0, sz, cap, k2, st3), ht)
 
+def st.hist_z_any(+sk: List<&2, Word(8n)>, +ar: Nat, +s: Cr.Cir.State, +s_z: Cr.Cir.State,
+  +st0: Cr.Cir.State, +pa1: List<&2, El.Arg>, +p_args0: List<&2, El.Arg>, +ds: List<&2, Bk.Def>,
+  +elp_z: {Lg.St.reg(s_z, Cg.Cg.r.loop(ar)) == Lg.St.reg(s, Cg.Cg.r.loop(ar)) : U32},
+  +epr_z: {SS.ParamRts(s_z, pa1) == SS.ParamRts(s, pa1) : List<&2, Hp.Rt>},
+  hist: Or({U32.is_zero(Lg.St.reg(s, Cg.Cg.r.loop(ar))) == True{} : Bool} &
+             {pa1 == p_args0 : List<&2, El.Arg>} &
+             {SS.ParamRts(s, pa1) == SS.ParamRts(st0, p_args0) : List<&2, Hp.Rt>},
+           {U32.is_ne(Lg.St.reg(s, Cg.Cg.r.loop(ar)), 0) == True{} : Bool} &
+             Rel1(ds, SS.CallTerm(sk, p_args0), SS.CallTerm(sk, pa1), SS.Bound.any{}))) ->
+  Or({U32.is_zero(Lg.St.reg(s_z, Cg.Cg.r.loop(ar))) == True{} : Bool} &
+       {pa1 == p_args0 : List<&2, El.Arg>} &
+       {SS.ParamRts(s_z, pa1) == SS.ParamRts(st0, p_args0) : List<&2, Hp.Rt>},
+     {U32.is_ne(Lg.St.reg(s_z, Cg.Cg.r.loop(ar)), 0) == True{} : Bool} &
+       Rel1(ds, SS.CallTerm(sk, p_args0), SS.CallTerm(sk, pa1), SS.Bound.any{})):
+  match hist:
+    case Inl{Tuple{+hlz, q}}:
+      st.pair_elim({pa1 == p_args0 : List<&2, El.Arg>}, {SS.ParamRts(s, pa1) == SS.ParamRts(st0, p_args0) : List<&2, Hp.Rt>},
+        Or({U32.is_zero(Lg.St.reg(s_z, Cg.Cg.r.loop(ar))) == True{} : Bool} &
+             {pa1 == p_args0 : List<&2, El.Arg>} &
+             {SS.ParamRts(s_z, pa1) == SS.ParamRts(st0, p_args0) : List<&2, Hp.Rt>},
+           {U32.is_ne(Lg.St.reg(s_z, Cg.Cg.r.loop(ar)), 0) == True{} : Bool} &
+             Rel1(ds, SS.CallTerm(sk, p_args0), SS.CallTerm(sk, pa1), SS.Bound.any{})), q,
+        epa => epr =>
+          Inl{(%Equal.sym(U32, Lg.St.reg(s_z, Cg.Cg.r.loop(ar)), Lg.St.reg(s, Cg.Cg.r.loop(ar)), elp_z) :
+                 {U32.is_zero(_) == True{} : Bool}; hlz,
+               (epa, Equal.trans(List<&2, Hp.Rt>, SS.ParamRts(s_z, pa1), SS.ParamRts(s, pa1), SS.ParamRts(st0, p_args0), epr_z, epr)))})
+    case Inr{Tuple{+hlnz, h01}}:
+      Inr{(%Equal.sym(U32, Lg.St.reg(s_z, Cg.Cg.r.loop(ar)), Lg.St.reg(s, Cg.Cg.r.loop(ar)), elp_z) :
+             {U32.is_ne(_, 0) == True{} : Bool}; hlnz, h01)}
+
 def st.wrap_while_step_any(
   +x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>,
   +nregs: Nat, +sk: List<&2, Word(8n)>, +ar: Nat, +qm: U32, +body: Cr.Cir.Stmt,
@@ -4288,7 +4322,7 @@ def st.wrap_while_step_any(
         (_ => hfp,
          hnz => f => K.bool.tf(SS.Safe.ok(Cr.Cir.exec.go(f, R.Funcs(extra), True{}, wbody, s),
            s3 => LoopInv(x, meta, nregs, sk, ar, qm, st, p_args, rs_caller, sp, fs, SS.Bound.any{}, SS.Bound.any{}, s3)),
-           (%Equal.sym(Bool, U32.is_ne(Lg.St.reg(s, Cg.Cg.r.cont(ar)), 0), False{}, hcf) :
+           (%hcf :
              {U32.is_zero(Bool.pick(U32, _, 1, 0)) == False{} : Bool}; hnz)))))
     case Tuple{+hns, Inr{Tuple{+hcnz, Tuple{+L1, Tuple{+pa1, Tuple{+hb1, Tuple{tb1, hist}}}}}}}:
       +hclt : {Nat.is_lt(Cg.Cg.r.cont(ar), Lg.St.nregs(s)) == True{} : Bool} =
@@ -4331,44 +4365,18 @@ def st.wrap_while_step_any(
       +hne_ls : {Nat.is_eq(Cg.Cg.r.st(ar), Cg.Cg.r.loop(ar)) == False{} : Bool} = st.nat_eq_add3_r(ar)
       +elp_z : {Lg.St.reg(s_z, Cg.Cg.r.loop(ar)) == Lg.St.reg(s, Cg.Cg.r.loop(ar)) : U32} =
         st.st_set_reg_miss(s, Cg.Cg.r.st(ar), Cg.Cg.r.loop(ar), 0, hne_ls)
-      +HZ_T = Or({U32.is_zero(Lg.St.reg(s_z, Cg.Cg.r.loop(ar))) == True{} : Bool} &
-                   {pa1 == p_args : List<&2, El.Arg>} &
-                   {SS.ParamRts(s_z, pa1) == SS.ParamRts(st, p_args) : List<&2, Hp.Rt>},
-                 {U32.is_ne(Lg.St.reg(s_z, Cg.Cg.r.loop(ar)), 0) == True{} : Bool} &
-                   Rel1(Hp.Cx.ds(x), SS.CallTerm(sk, p_args), SS.CallTerm(sk, pa1), SS.Bound.any{}))
-      +hist_z : HZ_T =
-        st.or_elim({U32.is_zero(Lg.St.reg(s, Cg.Cg.r.loop(ar))) == True{} : Bool} &
-            {pa1 == p_args : List<&2, El.Arg>} &
-            {SS.ParamRts(s, pa1) == SS.ParamRts(st, p_args) : List<&2, Hp.Rt>},
-          {U32.is_ne(Lg.St.reg(s, Cg.Cg.r.loop(ar)), 0) == True{} : Bool} &
-            Rel1(Hp.Cx.ds(x), SS.CallTerm(sk, p_args), SS.CallTerm(sk, pa1), SS.Bound.any{}),
-          HZ_T, hist,
-          pl2 =>
-            +P1 = {pa1 == p_args : List<&2, El.Arg>} & {SS.ParamRts(s, pa1) == SS.ParamRts(st, p_args) : List<&2, Hp.Rt>}
-            +hlz = st.fst({U32.is_zero(Lg.St.reg(s, Cg.Cg.r.loop(ar))) == True{} : Bool}, P1, pl2)
-            +q1 = st.snd({U32.is_zero(Lg.St.reg(s, Cg.Cg.r.loop(ar))) == True{} : Bool}, P1, pl2)
-            +epa = st.fst({pa1 == p_args : List<&2, El.Arg>}, {SS.ParamRts(s, pa1) == SS.ParamRts(st, p_args) : List<&2, Hp.Rt>}, q1)
-            +epr = st.snd({pa1 == p_args : List<&2, El.Arg>}, {SS.ParamRts(s, pa1) == SS.ParamRts(st, p_args) : List<&2, Hp.Rt>}, q1)
-            Inl{(%Equal.sym(U32, Lg.St.reg(s_z, Cg.Cg.r.loop(ar)), Lg.St.reg(s, Cg.Cg.r.loop(ar)), elp_z) :
-                   {U32.is_zero(_) == True{} : Bool}; hlz,
-                 (epa, Equal.trans(List<&2, Hp.Rt>, SS.ParamRts(s_z, pa1), SS.ParamRts(s, pa1), SS.ParamRts(st, p_args), epr_z, epr)))},
-          pr2 =>
-            +hlnz = st.fst({U32.is_ne(Lg.St.reg(s, Cg.Cg.r.loop(ar)), 0) == True{} : Bool},
-              Rel1(Hp.Cx.ds(x), SS.CallTerm(sk, p_args), SS.CallTerm(sk, pa1), SS.Bound.any{}), pr2)
-            +h01 = st.snd({U32.is_ne(Lg.St.reg(s, Cg.Cg.r.loop(ar)), 0) == True{} : Bool},
-              Rel1(Hp.Cx.ds(x), SS.CallTerm(sk, p_args), SS.CallTerm(sk, pa1), SS.Bound.any{}), pr2)
-            Inr{(%Equal.sym(U32, Lg.St.reg(s_z, Cg.Cg.r.loop(ar)), Lg.St.reg(s, Cg.Cg.r.loop(ar)), elp_z) :
-                   {U32.is_ne(_, 0) == True{} : Bool}; hlnz, h01)})
+      hist_z = st.hist_z_any(sk, ar, s, s_z, st, pa1, p_args, Hp.Cx.ds(x), elp_z, epr_z, hist)
       +hf01_z = st.same_fixed_set_r(st, s, Cg.Cg.r.st(ar), 0, hf01)
       +ha01_z = st.img_agree_set_r(x, Lg.St.cells(st), s, Cg.Cg.r.st(ar), 0, ha01)
       +hm01_z = st.memok_set_r(x, st, s, Cg.Cg.r.st(ar), 0, L1, SS.Bound.any{}, hm01)
-      +hrun = hbok(s_z, L1, pa1, rs_caller, sp, fs, SS.Bound.any{}, hpa1, hh_z, hst_z,
+      hrun = hbok(s_z, L1, pa1, rs_caller, sp, fs, SS.Bound.any{}, hpa1, hh_z, hst_z,
         K.bool.or_r(Bool.not(U32.is_ne(Lg.St.reg(s_z, Cg.Cg.r.loop(ar)), 0)), True{}, {==}), tb1)
-      +hrun2 = st.exec.wk(x, SS.Bound.any{}, R.Funcs(extra), body, s_z,
+      hrun2 = st.exec.wk(x, SS.Bound.any{}, R.Funcs(extra), body, s_z,
         st3 => TreePost(x, meta, nregs, sk, ar, qm, True{}, U32.is_ne(Lg.St.reg(s_z, Cg.Cg.r.loop(ar)), 0),
           s_z, pa1, rs_caller, sp, fs, SS.Bound.any{}, st3),
         st3 => LoopInv(x, meta, nregs, sk, ar, qm, st, p_args, rs_caller, sp, fs, SS.Bound.any{}, SS.Bound.any{}, st3),
-        st3 => p =>
+        st3_ => p =>
+          +st3 : Cr.Cir.State = st3_
           st.pair_elim({SS.SameFixed(s_z, st3) && I.ImgOK.agree(x, Lg.St.cells(s_z), Lg.St.cells(st3)) == True{} : Bool},
             TreePost.of(U32.to_nat(Lg.St.reg(st3, Cg.Cg.r.st(ar))), x, meta, nregs, sk, ar, qm, True{},
               U32.is_ne(Lg.St.reg(s_z, Cg.Cg.r.loop(ar)), 0), s_z, pa1, rs_caller, sp, fs, SS.Bound.any{}, st3),
@@ -4381,7 +4389,7 @@ def st.wrap_while_step_any(
       (v, (st.eval_ne0(s, Cg.Cg.r.cont(ar), hclt),
         (hz =>
           K.bool.ff(SS.FuncPost(x, meta, nregs, sk, ar, st, p_args, rs_caller, sp, fs, SS.Bound.any{}, s),
-            (%Equal.sym(Bool, U32.is_ne(Lg.St.reg(s, Cg.Cg.r.cont(ar)), 0), True{}, hcnz) :
+            (%hcnz :
               {U32.is_zero(Bool.pick(U32, _, 1, 0)) == True{} : Bool}; hz)),
          _ =>
           st.exec.seq(x, SS.Bound.any{}, R.Funcs(extra), Mc.M.set(Cg.Cg.r.st(ar), Mc.M.c(0)),
@@ -4432,7 +4440,7 @@ def st.wrap_while_step_fin(
          hnz => K.bool.tf(Lg.Tot.go(R.Funcs(extra), True{}, wbody, s, bcap,
            t => &k2:Nat -> {Nat.is_lt(k2, m) == True{} : Bool} &
              LoopInvF(x, meta, nregs, sk, ar, qm, st, p_args, rs_caller, sp, fs, n0, sz, cap, k2, t), Lg.No),
-           (%Equal.sym(Bool, U32.is_ne(Lg.St.reg(s, Cg.Cg.r.cont(ar)), 0), False{}, hcf) :
+           (%hcf :
              {U32.is_zero(Bool.pick(U32, _, 1, 0)) == False{} : Bool}; hnz)))))
     case Tuple{+hns, Inr{Tuple{+hcnz, Tuple{+hm1, Tuple{+L1, Tuple{+pa1, Tuple{+hb1, Tuple{tb1, hist}}}}}}}}:
       +hclt : {Nat.is_lt(Cg.Cg.r.cont(ar), Lg.St.nregs(s)) == True{} : Bool} =
@@ -4472,13 +4480,13 @@ def st.wrap_while_step_fin(
         st.st_set_reg_miss(s, Cg.Cg.r.st(ar), Cg.Cg.r.loop(ar), 0, hne_ls)
       +hf01_z = st.same_fixed_set_r(st, s, Cg.Cg.r.st(ar), 0, hf01)
       +ha01_z = st.img_agree_set_r(x, Lg.St.cells(st), s, Cg.Cg.r.st(ar), 0, ha01)
-      +M_F = @+s3:Cr.Cir.State -> @+L3:List<&2, U32> ->
+      -M_F = @+s3:Cr.Cir.State -> @+L3:List<&2, U32> ->
         {SS.MemOk(x, s, s3, L3, SS.Bound.fin{n0, sz, cap}) == True{} : Bool} ->
         {SS.MemOk(x, st, s3, L3, SS.Bound.fin{n0, sz, cap}) == True{} : Bool}
-      +HL_F = {U32.is_zero(Lg.St.reg(s, Cg.Cg.r.loop(ar))) == True{} : Bool} &
+      -HL_F = {U32.is_zero(Lg.St.reg(s, Cg.Cg.r.loop(ar))) == True{} : Bool} &
         {pa1 == p_args : List<&2, El.Arg>} &
         {SS.ParamRts(s, pa1) == SS.ParamRts(st, p_args) : List<&2, Hp.Rt>} & M_F
-      +HR_F = {U32.is_ne(Lg.St.reg(s, Cg.Cg.r.loop(ar)), 0) == True{} : Bool} &
+      -HR_F = {U32.is_ne(Lg.St.reg(s, Cg.Cg.r.loop(ar)), 0) == True{} : Bool} &
         {SS.MemOk(x, st, s, L1, SS.Bound.fin{n0, sz, cap}) == True{} : Bool} &
         SS.Steps1B(Hp.Cx.ds(x), SS.CallTerm(sk, p_args), SS.CallTerm(sk, pa1), SS.Bound.fin{n0, sz, cap})
       +emem_z : @+s3:Cr.Cir.State -> @+L3:List<&2, U32> ->
@@ -4518,15 +4526,16 @@ def st.wrap_while_step_fin(
             +h01 = st.snd({SS.MemOk(x, st, s, L1, SS.Bound.fin{n0, sz, cap}) == True{} : Bool},
               SS.Steps1B(Hp.Cx.ds(x), SS.CallTerm(sk, p_args), SS.CallTerm(sk, pa1), SS.Bound.fin{n0, sz, cap}), q1)
             Inr{h01})
-      +hrun = hbok(s_z, L1, pa1, rs_caller, sp, fs, SS.Bound.fin{j, sz, cap}, hpa1, hh_z, hst_z,
+      hrun = hbok(s_z, L1, pa1, rs_caller, sp, fs, SS.Bound.fin{j, sz, cap}, hpa1, hh_z, hst_z,
         K.bool.or_r(Bool.not(U32.is_ne(Lg.St.reg(s_z, Cg.Cg.r.loop(ar)), 0)), True{}, {==}), tb1)
-      +hrun2 = Lg.tot.wk.go(R.Funcs(extra), True{}, body, s_z, bcap, bcap,
+      hrun2 = Lg.tot.wk.go(R.Funcs(extra), True{}, body, s_z, bcap, bcap,
         st3 => TreePost(x, meta, nregs, sk, ar, qm, True{}, U32.is_ne(Lg.St.reg(s_z, Cg.Cg.r.loop(ar)), 0),
           s_z, pa1, rs_caller, sp, fs, SS.Bound.fin{j, sz, cap}, st3),
         st3 => &k2:Nat -> {Nat.is_lt(k2, m) == True{} : Bool} &
           LoopInvF(x, meta, nregs, sk, ar, qm, st, p_args, rs_caller, sp, fs, n0, sz, cap, k2, st3),
         Lg.No, Lg.No, st.nat_le_refl(bcap),
-        st3 => p =>
+        st3_ => p =>
+          +st3 : Cr.Cir.State = st3_
           st.pair_elim({SS.SameFixed(s_z, st3) && I.ImgOK.agree(x, Lg.St.cells(s_z), Lg.St.cells(st3)) == True{} : Bool},
             TreePost.of(U32.to_nat(Lg.St.reg(st3, Cg.Cg.r.st(ar))), x, meta, nregs, sk, ar, qm, True{},
               U32.is_ne(Lg.St.reg(s_z, Cg.Cg.r.loop(ar)), 0), s_z, pa1, rs_caller, sp, fs, SS.Bound.fin{j, sz, cap}, st3),
@@ -4555,7 +4564,7 @@ def st.wrap_while_step_fin(
       (v, (st.eval_ne0(s, Cg.Cg.r.cont(ar), hclt),
         (hz =>
           K.bool.ff(SS.FuncPost(x, meta, nregs, sk, ar, st, p_args, rs_caller, sp, fs, SS.Bound.fin{n0, sz, cap}, s),
-            (%Equal.sym(Bool, U32.is_ne(Lg.St.reg(s, Cg.Cg.r.cont(ar)), 0), True{}, hcnz) :
+            (%hcnz :
               {U32.is_zero(Bool.pick(U32, _, 1, 0)) == True{} : Bool}; hz)),
          _ =>
           Lg.tot.seq.go(R.Funcs(extra), True{}, Mc.M.set(Cg.Cg.r.st(ar), Mc.M.c(0)),

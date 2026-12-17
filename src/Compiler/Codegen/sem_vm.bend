@@ -7532,6 +7532,36 @@ def CgIncOk(+funcs: List<&2, Cr.Cir.Func>) -> Type:
   @+hb:{Nat.is_le(List.length(&2, Hp.Rt, rs), 64n) == True{} : Bool} ->
   Lg.Tot.go(funcs, True{}, Mc.M.inc(dst), st, 0n, s1 => IncPost(x, meta, nregs, st, crg, L, rs, sp, fs, chs, c, d, t, s1), Lg.No)
 
+# I.img.put, as a premise (Machine/image/impl.bend proves it)
+def ImgPutLaw() -> Type:
+  @+x:Hp.Cx -> @+m:Cr.Cir.Cells -> @+o:U32 -> @+v:Cr.Cir.Cell ->
+  @+n:{U32.is_lt(Hp.Cx.im(x), o) == True{} : Bool} ->
+  {I.ImgOK.agree(x, m, Cr.Cir.Cells.set(m, o, v)) == True{} : Bool}
+
+# R.release.spec, as a premise
+def VmReleaseLaw(+funcs: List<&2, Cr.Cir.Func>) -> Type:
+  @+st:Cr.Cir.State -> @+r:Nat -> @+c:U32 ->
+  @+hr:{Lg.Reg(st, r) == Some{c} : Maybe<&2, U32>} ->
+  @+hc:{Bool.not(U32.is_zero(c)) && Cr.Cir.is_cell(c, Lg.St.image(st), Lg.St.first(st), Lg.St.next(st)) == True{} : Bool} ->
+  Lg.Tot.with(funcs, Mc.M.release(r), st, 0n, st2 => {st2 == R.Release.st(st, c) : Cr.Cir.State}, Lg.No)
+
+# the post of the lift of M.release
+def ReleasePost(+x: Hp.Cx, +meta: Mc.Img.Trie, +st: Cr.Cir.State, +crg: List<&2, U32>, +c: U32, s1: Cr.Cir.State) -> Type:
+  ({StripStateRegs(crg, s1) == R.Release.st(StripStateRegs(crg, st), c) : Cr.Cir.State} &
+    RefMetaOk(x, meta, Lg.St.cells(s1))) &
+  {Lg.St.regs(s1) == Lg.St.regs(st) : List<&2, U32>}
+
+# the lift of R.release.spec: M.release(dst) of a cell c past the image, not Ref-tagged
+def CgReleaseOk(+funcs: List<&2, Cr.Cir.Func>) -> Type:
+  @+x:Hp.Cx -> @+meta:Mc.Img.Trie -> @+st:Cr.Cir.State -> @+crg:List<&2, U32> -> @+dst:Nat -> @+c:U32 ->
+  @+rm:RefMetaOk(x, meta, Lg.St.cells(st)) ->
+  @+hc0:{List.get(&2, U32, crg, 0n) == Some{c} : Maybe<&2, U32>} ->
+  @+hr:{Lg.Reg(st, dst) == Some{c} : Maybe<&2, U32>} ->
+  @+hc:{Bool.not(U32.is_zero(c)) && Cr.Cir.is_cell(c, Lg.St.image(st), Lg.St.first(st), Lg.St.next(st)) == True{} : Bool} ->
+  @+him:{U32.is_lt(Hp.Cx.im(x), c) == True{} : Bool} ->
+  @+hn:{U32.is_eq(Hp.Tg(Lg.St.cells(st), c), Mc.T.ref()) == False{} : Bool} ->
+  Lg.Tot.go(funcs, True{}, Mc.M.release(dst), st, 0n, s1 => ReleasePost(x, meta, st, crg, c, s1), Lg.No)
+
 # 4.1 Register renaming and transfer
 # ----------------------------------
 
@@ -8816,3 +8846,264 @@ def vm.inc.cg_ok(+funcs: List<&2, Cr.Cir.Func>, hlaw: VmIncLaw(funcs)) -> CgIncO
   x => meta => nregs => st => crg => L => rs => sp => fs => chs => dst => c => d => t =>
   mp => rm => hnr => hcg => hlen => hsp => hc0 => hr => hn => hb =>
   vm.inc.cg(funcs, x, meta, nregs, st, crg, L, rs, sp, fs, chs, dst, c, d, t, mp, rm, hnr, hcg, hlen, hsp, hc0, hr, hn, hb, hlaw)
+
+# 4.4 M.release
+# -------------
+
+def vm.twin_strip(+crg: List<&2, U32>, +s1: Cr.Cir.State, +s2: Cr.Cir.State,
+  +heq: {s2 == WR(Lg.St.regs(s2), s1) : Cr.Cir.State},
+  +hreg: {Lg.St.regs(s2) == crg : List<&2, U32>}) ->
+  {StripState(s2) == StripStateRegs(crg, s1) : Cr.Cir.State}:
+  Equal.trans(Cr.Cir.State, StripState(s2), StripState(WR(Lg.St.regs(s2), s1)), StripStateRegs(crg, s1),
+    Equal.cong(Cr.Cir.State, Cr.Cir.State, z => StripState(z), s2, WR(Lg.St.regs(s2), s1), heq),
+    Equal.trans(Cr.Cir.State, StripState(WR(Lg.St.regs(s2), s1)), StripStateRegs(Lg.St.regs(s2), s1), StripStateRegs(crg, s1),
+      vm.strip_wr(Lg.St.regs(s2), s1),
+      Equal.cong(List<&2, U32>, Cr.Cir.State, z => StripStateRegs(z, s1), Lg.St.regs(s2), crg, hreg)))
+
+def vm.twin_cells(+s1: Cr.Cir.State, +s2: Cr.Cir.State,
+  +heq: {s2 == WR(Lg.St.regs(s2), s1) : Cr.Cir.State}) -> {Lg.St.cells(s2) == Lg.St.cells(s1) : Cr.Cir.Cells}:
+  Equal.trans(Cr.Cir.Cells, Lg.St.cells(s2), Lg.St.cells(WR(Lg.St.regs(s2), s1)), Lg.St.cells(s1),
+    Equal.cong(Cr.Cir.State, Cr.Cir.Cells, z => Lg.St.cells(z), s2, WR(Lg.St.regs(s2), s1), heq),
+    vm.cells_wr(Lg.St.regs(s2), s1))
+
+# a VM run that writes no register keeps crg
+def vm.twin_regs(+crg: List<&2, U32>, +st: Cr.Cir.State, +s2: Cr.Cir.State,
+  +hk: {Lg.St.kept(WR(crg, st), s2, []) == True{} : Bool}) -> {Lg.St.regs(s2) == crg : List<&2, U32>}:
+  +ew = vm.regs_kept_nil_eq(Lg.St.regs(WR(crg, st)), Lg.St.regs(s2), 0n,
+    vm.and_l(Lg.Regs.kept(Lg.St.regs(WR(crg, st)), Lg.St.regs(s2), [], 0n),
+      U32.is_le(Lg.St.next(WR(crg, st)), Lg.St.next(s2)), hk))
+  Equal.trans(List<&2, U32>, Lg.St.regs(s2), Lg.St.regs(WR(crg, st)), crg,
+    Equal.sym(List<&2, U32>, Lg.St.regs(WR(crg, st)), Lg.St.regs(s2), ew), vm.regs_wr(crg, st))
+
+# a function run that writes no register keeps the registers
+def vm.fn_regs(+st: Cr.Cir.State, +s1: Cr.Cir.State,
+  +hk: {Lg.St.kept(st, s1, []) == True{} : Bool}) -> {Lg.St.regs(s1) == Lg.St.regs(st) : List<&2, U32>}:
+  Equal.sym(List<&2, U32>, Lg.St.regs(st), Lg.St.regs(s1),
+    vm.regs_kept_nil_eq(Lg.St.regs(st), Lg.St.regs(s1), 0n,
+      vm.and_l(Lg.Regs.kept(Lg.St.regs(st), Lg.St.regs(s1), [], 0n), U32.is_le(Lg.St.next(st), Lg.St.next(s1)), hk)))
+
+def vm.release.rn(+r: Nat, +b: Nat) -> {RnS([RnPair{r, b}], Mc.M.release(r)) == Mc.M.release(b) : Cr.Cir.Stmt}:
+  Equal.cong(Nat, Cr.Cir.Stmt, z => Mc.M.release(z), Rn([RnPair{r, b}], r), b, vm.rn1(r, b))
+
+def vm.some_inj(+a: U32, +b: U32, +e: {Some{a} == Some{b} : Maybe<&2, U32>}) -> {a == b : U32}:
+  Equal.cong(Maybe<&2, U32>, U32, m => Maybe.default(&2, U32, m, 0), Some{a}, Some{b}, e)
+
+def vm.release.comm(+f: Nat, +funcs: List<&2, Cr.Cir.Func>, +crg: List<&2, U32>, st: Cr.Cir.State, +c: U32,
+  +hc0: {List.get(&2, U32, crg, 0n) == Some{c} : Maybe<&2, U32>},
+  +hn: {U32.is_eq(Hp.Tg(Lg.St.cells(st), c), Mc.T.ref()) == False{} : Bool}) ->
+  {StripOut(Cr.Cir.exec.go(f, funcs, False{}, Mc.M.release(0n), WR(crg, st))) ==
+    Cr.Cir.exec.go(f, funcs, False{}, Mc.M.release(0n), StripState(WR(crg, st))) : Cr.Cir.Out}:
+  match f st:
+    case 0n Cr.Cir.State{+rg, +cl, +fr, +nx, +fi, +im, +pg, +lm, +in0, +ou, +on}:
+      %Equal.sym(Maybe<&2, U32>, List.get(&2, U32, crg, 0n), Some{c}, hc0) :
+        {StripOut(Cr.Cir.exec.release(_, Cr.Cir.State{crg, cl, fr, nx, fi, im, pg, lm, in0, ou, on})) ==
+          Cr.Cir.exec.release(_, StripState(Cr.Cir.State{crg, cl, fr, nx, fi, im, pg, lm, in0, ou, on})) : Cr.Cir.Out}
+      vm.strip_exec_release(Some{c}, Cr.Cir.State{crg, cl, fr, nx, fi, im, pg, lm, in0, ou, on},
+        i => e => (%vm.some_inj(c, i, e) : {U32.is_eq(Hp.Tg(cl, _), Mc.T.ref()) == False{} : Bool}; hn))
+    case 1n+g Cr.Cir.State{+rg, +cl, +fr, +nx, +fi, +im, +pg, +lm, +in0, +ou, +on}:
+      %Equal.sym(Maybe<&2, U32>, List.get(&2, U32, crg, 0n), Some{c}, hc0) :
+        {StripOut(Cr.Cir.exec.release(_, Cr.Cir.State{crg, cl, fr, nx, fi, im, pg, lm, in0, ou, on})) ==
+          Cr.Cir.exec.release(_, StripState(Cr.Cir.State{crg, cl, fr, nx, fi, im, pg, lm, in0, ou, on})) : Cr.Cir.Out}
+      vm.strip_exec_release(Some{c}, Cr.Cir.State{crg, cl, fr, nx, fi, im, pg, lm, in0, ou, on},
+        i => e => (%vm.some_inj(c, i, e) : {U32.is_eq(Hp.Tg(cl, _), Mc.T.ref()) == False{} : Bool}; hn))
+
+def vm.release.inv_if(ok: Bool, +x: Hp.Cx, +meta: Mc.Img.Trie, +c: U32, st: Cr.Cir.State,
+  +him: {U32.is_lt(Hp.Cx.im(x), c) == True{} : Bool},
+  +rm: RefMetaOk(x, meta, Lg.St.cells(st)), hput: ImgPutLaw()) ->
+  OutNext(Cr.Cir.exec.release.if(ok, c, st), z => RefMetaOk(x, meta, Lg.St.cells(z))):
+  match ok st:
+    case True{} Cr.Cir.State{+rg, +cl, +fr, +nx, +fi, +im, +pg, +lm, +in0, +ou, +on}:
+      +c2 = Cr.Cir.Cell.set(1n, Cr.Cir.Cell.set(0n, Cr.Cir.Cells.get(cl, c), 46), fr)
+      vm.ref_meta.agree(x, meta, cl, Cr.Cir.Cells.set(cl, c, c2), rm, hput(x, cl, c, c2, him))
+    case False{} Cr.Cir.State{_, _, _, _, _, _, _, _, _, _, _}:
+      Unit{}
+
+def vm.release.inv(+f: Nat, +funcs: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +meta: Mc.Img.Trie, +crg: List<&2, U32>,
+  st: Cr.Cir.State, +c: U32,
+  +hc0: {List.get(&2, U32, crg, 0n) == Some{c} : Maybe<&2, U32>},
+  +him: {U32.is_lt(Hp.Cx.im(x), c) == True{} : Bool},
+  +rm: RefMetaOk(x, meta, Lg.St.cells(st)), hput: ImgPutLaw()) ->
+  OutNext(Cr.Cir.exec.go(f, funcs, False{}, Mc.M.release(0n), WR(crg, st)), z => RefMetaOk(x, meta, Lg.St.cells(z))):
+  match f st:
+    case 0n Cr.Cir.State{+rg, +cl, +fr, +nx, +fi, +im, +pg, +lm, +in0, +ou, +on}:
+      %Equal.sym(Maybe<&2, U32>, List.get(&2, U32, crg, 0n), Some{c}, hc0) :
+        OutNext(Cr.Cir.exec.release(_, Cr.Cir.State{crg, cl, fr, nx, fi, im, pg, lm, in0, ou, on}), z => RefMetaOk(x, meta, Lg.St.cells(z)))
+      vm.release.inv_if(Bool.not(U32.is_zero(c)) && Cr.Cir.is_cell(c, im, fi, nx), x, meta, c,
+        Cr.Cir.State{crg, cl, fr, nx, fi, im, pg, lm, in0, ou, on}, him, rm, hput)
+    case 1n+g Cr.Cir.State{+rg, +cl, +fr, +nx, +fi, +im, +pg, +lm, +in0, +ou, +on}:
+      %Equal.sym(Maybe<&2, U32>, List.get(&2, U32, crg, 0n), Some{c}, hc0) :
+        OutNext(Cr.Cir.exec.release(_, Cr.Cir.State{crg, cl, fr, nx, fi, im, pg, lm, in0, ou, on}), z => RefMetaOk(x, meta, Lg.St.cells(z)))
+      vm.release.inv_if(Bool.not(U32.is_zero(c)) && Cr.Cir.is_cell(c, im, fi, nx), x, meta, c,
+        Cr.Cir.State{crg, cl, fr, nx, fi, im, pg, lm, in0, ou, on}, him, rm, hput)
+
+def vm.release.cg.post2(+x: Hp.Cx, +meta: Mc.Img.Trie, +st: Cr.Cir.State, +crg: List<&2, U32>, +c: U32, +dst: Nat,
+  +s1: Cr.Cir.State, +s2: Cr.Cir.State,
+  +heq: {s2 == WR(Lg.St.regs(s2), s1) : Cr.Cir.State},
+  +pp: {StripState(s2) == R.Release.st(StripStateRegs(crg, st), c) : Cr.Cir.State},
+  +rm2: RefMetaOk(x, meta, Lg.St.cells(s2)),
+  +hk: {Lg.St.kept(WR(crg, st), s2, Lg.Cir.writes(RnS([RnPair{dst, 0n}], Mc.M.release(dst)))) == True{} : Bool},
+  +hk1: {Lg.St.kept(st, s1, Lg.Cir.writes(Mc.M.release(dst))) == True{} : Bool}) ->
+  ReleasePost(x, meta, st, crg, c, s1):
+  +hreg = vm.twin_regs(crg, st, s2, hk)
+  +e1 = vm.twin_strip(crg, s1, s2, heq, hreg)
+  +rm1 : RefMetaOk(x, meta, Lg.St.cells(s1)) =
+    %vm.twin_cells(s1, s2, heq) : RefMetaOk(x, meta, _)
+    rm2
+  ((Equal.trans(Cr.Cir.State, StripStateRegs(crg, s1), StripState(s2), R.Release.st(StripStateRegs(crg, st), c),
+      Equal.sym(Cr.Cir.State, StripState(s2), StripStateRegs(crg, s1), e1), pp), rm1),
+    vm.fn_regs(st, s1, hk1))
+
+def vm.release.cg.post(+x: Hp.Cx, +meta: Mc.Img.Trie, +st: Cr.Cir.State, +crg: List<&2, U32>, +c: U32, +dst: Nat,
+  +s1: Cr.Cir.State,
+  h: RnPost([RnPair{dst, 0n}], [dst],
+      s2 => ({StripState(s2) == R.Release.st(StripStateRegs(crg, st), c) : Cr.Cir.State} &
+        RefMetaOk(x, meta, Lg.St.cells(s2))) & VmFrame(crg, st, RnS([RnPair{dst, 0n}], Mc.M.release(dst)), s2), s1) &
+    ({Lg.St.kept(st, s1, Lg.Cir.writes(Mc.M.release(dst))) == True{} : Bool} & {Lg.St.fixed(s1) == Lg.St.fixed(st) : Lg.St.Fixed})) ->
+  ReleasePost(x, meta, st, crg, c, s1):
+  match h:
+    case ((s2, ((heq, hag2), ((pp, rm2), (hk, hfx)))), (hk1, hfx1)):
+      vm.release.cg.post2(x, meta, st, crg, c, dst, s1, s2, heq, pp, rm2, hk, hk1)
+
+def vm.release.hc_wr(+crg: List<&2, U32>, st: Cr.Cir.State, +c: U32,
+  +hc: {Bool.not(U32.is_zero(c)) && Cr.Cir.is_cell(c, Lg.St.image(st), Lg.St.first(st), Lg.St.next(st)) == True{} : Bool}) ->
+  {Bool.not(U32.is_zero(c)) && Cr.Cir.is_cell(c, Lg.St.image(StripState(WR(crg, st))), Lg.St.first(StripState(WR(crg, st))),
+    Lg.St.next(StripState(WR(crg, st)))) == True{} : Bool}:
+  match st:
+    case Cr.Cir.State{_, _, _, _, _, _, _, _, _, _, _}:
+      hc
+def vm.release.cg(+funcs: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +meta: Mc.Img.Trie, +st: Cr.Cir.State,
+  +crg: List<&2, U32>, +dst: Nat, +c: U32,
+  +rm: RefMetaOk(x, meta, Lg.St.cells(st)),
+  +hc0: {List.get(&2, U32, crg, 0n) == Some{c} : Maybe<&2, U32>},
+  +hr: {Lg.Reg(st, dst) == Some{c} : Maybe<&2, U32>},
+  +hc: {Bool.not(U32.is_zero(c)) && Cr.Cir.is_cell(c, Lg.St.image(st), Lg.St.first(st), Lg.St.next(st)) == True{} : Bool},
+  +him: {U32.is_lt(Hp.Cx.im(x), c) == True{} : Bool},
+  +hn: {U32.is_eq(Hp.Tg(Lg.St.cells(st), c), Mc.T.ref()) == False{} : Bool},
+  hlaw: VmReleaseLaw(funcs), hput: ImgPutLaw()) ->
+  Lg.Tot.go(funcs, True{}, Mc.M.release(dst), st, 0n, s1 => ReleasePost(x, meta, st, crg, c, s1), Lg.No):
+  +sg : List<&2, RnPair> = [RnPair{dst, 0n}]
+  +S : Cr.Cir.State = StripStateRegs(crg, st)
+  +hrn = vm.release.rn(dst, 0n)
+  +hrv : {Lg.Reg(S, 0n) == Some{c} : Maybe<&2, U32>} =
+    Equal.trans(Maybe<&2, U32>, Lg.Reg(S, 0n), List.get(&2, U32, crg, 0n), Some{c}, vm.reg_ssr(crg, st, 0n), hc0)
+  +hcs : {Bool.not(U32.is_zero(c)) && Cr.Cir.is_cell(c, Lg.St.image(S), Lg.St.first(S), Lg.St.next(S)) == True{} : Bool} =
+    %vm.strip_wr(crg, st) :
+      {Bool.not(U32.is_zero(c)) && Cr.Cir.is_cell(c, Lg.St.image(_), Lg.St.first(_), Lg.St.next(_)) == True{} : Bool}
+    vm.release.hc_wr(crg, st, c, hc)
+  ht0 = hlaw(S, 0n, c, hrv, hcs)
+  ht : Lg.Tot.go(funcs, False{}, RnS(sg, Mc.M.release(dst)), S, 0n, z => {z == R.Release.st(S, c) : Cr.Cir.State}, Lg.No) =
+    %Equal.sym(Cr.Cir.Stmt, RnS(sg, Mc.M.release(dst)), Mc.M.release(0n), hrn) :
+      Lg.Tot.go(funcs, False{}, _, S, 0n, z => {z == R.Release.st(S, c) : Cr.Cir.State}, Lg.No)
+    ht0
+  +rmw : RefMetaOk(x, meta, Lg.St.cells(WR(crg, st))) =
+    %Equal.sym(Cr.Cir.Cells, Lg.St.cells(WR(crg, st)), Lg.St.cells(st), vm.cells_wr(crg, st)) : RefMetaOk(x, meta, _)
+    rm
+  +hnw : {U32.is_eq(Hp.Tg(Lg.St.cells(WR(crg, st)), c), Mc.T.ref()) == False{} : Bool} =
+    %Equal.sym(Cr.Cir.Cells, Lg.St.cells(WR(crg, st)), Lg.St.cells(st), vm.cells_wr(crg, st)) :
+      {U32.is_eq(Hp.Tg(_, c), Mc.T.ref()) == False{} : Bool}
+    hn
+  lift = vm.cg_lift(funcs, Mc.M.release(dst), sg, [dst], st, crg, 0n, z => {z == R.Release.st(S, c) : Cr.Cir.State}, z => RefMetaOk(x, meta, Lg.St.cells(z)),
+    vm.has1(dst), vm.injb1(dst, 0n), vm.ag1(dst, 0n, st, crg, c, hr, hc0), ht,
+    f => (%Equal.sym(Cr.Cir.Stmt, RnS(sg, Mc.M.release(dst)), Mc.M.release(0n), hrn) :
+        {StripOut(Cr.Cir.exec.go(f, funcs, False{}, _, WR(crg, st))) == Cr.Cir.exec.go(f, funcs, False{}, _, StripState(WR(crg, st))) : Cr.Cir.Out}
+      vm.release.comm(f, funcs, crg, st, c, hc0, hn)),
+    f => (%Equal.sym(Cr.Cir.Stmt, RnS(sg, Mc.M.release(dst)), Mc.M.release(0n), hrn) :
+        OutNext(Cr.Cir.exec.go(f, funcs, False{}, _, WR(crg, st)), z => RefMetaOk(x, meta, Lg.St.cells(z)))
+      vm.release.inv(f, funcs, x, meta, crg, st, c, hc0, him, rm, hput)))
+  vm.tot_mono(funcs, True{}, Mc.M.release(dst), st, 0n,
+    s1 => RnPost(sg, [dst], s2 => ({StripState(s2) == R.Release.st(S, c) : Cr.Cir.State} & RefMetaOk(x, meta, Lg.St.cells(s2))) & VmFrame(crg, st, RnS(sg, Mc.M.release(dst)), s2), s1) & ({Lg.St.kept(st, s1, Lg.Cir.writes(Mc.M.release(dst))) == True{} : Bool} & {Lg.St.fixed(s1) == Lg.St.fixed(st) : Lg.St.Fixed}),
+    s1 => ReleasePost(x, meta, st, crg, c, s1), Lg.No,
+    Lg.tot.frame.go(funcs, True{}, Mc.M.release(dst), st, 0n, s1 => RnPost(sg, [dst], s2 => ({StripState(s2) == R.Release.st(S, c) : Cr.Cir.State} & RefMetaOk(x, meta, Lg.St.cells(s2))) & VmFrame(crg, st, RnS(sg, Mc.M.release(dst)), s2), s1), Lg.No, lift),
+    s1 => h => vm.release.cg.post(x, meta, st, crg, c, dst, s1, h))
+
+def vm.release.cg_ok(+funcs: List<&2, Cr.Cir.Func>, hlaw: VmReleaseLaw(funcs), hput: ImgPutLaw()) -> CgReleaseOk(funcs):
+  x => meta => st => crg => dst => c => rm => hc0 => hr => hc => him => hn =>
+  vm.release.cg(funcs, x, meta, st, crg, dst, c, rm, hc0, hr, hc, him, hn, hlaw, hput)
+
+# 4.5 M.make
+# ----------
+
+def vm.or_f(a: Bool, +h: {Bool.or(a, False{}) == True{} : Bool}) -> {a == True{} : Bool}:
+  match a:
+    case True{}:
+      {==}
+    case False{}:
+      h
+
+def vm.make_inv_put(+r: Nat, +i: U32, +cell: Cr.Cir.Cell, +rg: List<&2, U32>, +cl: Cr.Cir.Cells, +fr: U32, +nx: U32,
+  +fi: U32, +im: U32, +pg: U32, +lm: U32, +in0: List<&2, Word(8n)>, +ou: List<&2, Word(8n)>, +on: U32,
+  +x: Hp.Cx, +meta: Mc.Img.Trie, +rm: RefMetaOk(x, meta, cl), hput: ImgPutLaw(), +him: {U32.is_lt(Hp.Cx.im(x), i) == True{} : Bool}) ->
+  OutNext(Cr.Cir.exec.set(r, Some{i}, Cr.Cir.State{rg, Cr.Cir.Cells.set(cl, i, cell), fr, nx, fi, im, pg, lm, in0, ou, on}), z => RefMetaOk(x, meta, Lg.St.cells(z))):
+  +st2 : Cr.Cir.State = Cr.Cir.State{rg, Cr.Cir.Cells.set(cl, i, cell), fr, nx, fi, im, pg, lm, in0, ou, on}
+  vm.out_inv_to_next(Cr.Cir.exec.set(r, Some{i}, st2), z => RefMetaOk(x, meta, Lg.St.cells(z)),
+    vm.out_inv_set(r, Some{i}, st2, x, meta,
+      vm.ref_meta.agree(x, meta, cl, Cr.Cir.Cells.set(cl, i, cell), rm, hput(x, cl, i, cell, him))))
+
+def vm.make_inv_bump_of(pages: Maybe<&2, U32>, +r: Nat, +cell: Cr.Cir.Cell, +rg: List<&2, U32>, +cl: Cr.Cir.Cells, +fr: U32, +nx: U32, +fi: U32, +im: U32, +pg: U32, +lm: U32, +in0: List<&2, Word(8n)>, +ou: List<&2, Word(8n)>, +on: U32, +x: Hp.Cx, +meta: Mc.Img.Trie, +rm: RefMetaOk(x, meta, cl), hput: ImgPutLaw(),
+  +him: {U32.is_lt(Hp.Cx.im(x), nx) == True{} : Bool}) ->
+  OutNext(Cr.Cir.exec.bump.of(r, cell, nx, Cr.Cir.State{rg, cl, fr, nx, fi, im, pg, lm, in0, ou, on}, pages), z => RefMetaOk(x, meta, Lg.St.cells(z))):
+  match pages:
+    case Some{+p}:
+      vm.make_inv_put(r, nx, cell, rg, cl, 0, U32.inc(nx), fi, im, p, lm, in0, ou, on, x, meta, rm, hput, him)
+    case None{}:
+      Unit{}
+
+def vm.make_inv_bump_if(fits: Bool, +r: Nat, +cell: Cr.Cir.Cell, +rg: List<&2, U32>, +cl: Cr.Cir.Cells, +fr: U32, +nx: U32, +fi: U32, +im: U32, +pg: U32, +lm: U32, +in0: List<&2, Word(8n)>, +ou: List<&2, Word(8n)>, +on: U32, +x: Hp.Cx, +meta: Mc.Img.Trie, +rm: RefMetaOk(x, meta, cl), hput: ImgPutLaw(),
+  +him: {U32.is_lt(Hp.Cx.im(x), nx) == True{} : Bool}) ->
+  OutNext(Cr.Cir.exec.bump.if(fits, r, cell, nx, pg, lm, Cr.Cir.State{rg, cl, fr, nx, fi, im, pg, lm, in0, ou, on}), z => RefMetaOk(x, meta, Lg.St.cells(z))):
+  match fits:
+    case True{}:
+      vm.make_inv_bump_of(Cr.Cir.room(U32.add(Cr.Cir.at(nx), 15), pg, lm), r, cell, rg, cl, fr, nx, fi, im, pg, lm, in0, ou, on, x, meta, rm, hput, him)
+    case False{}:
+      Unit{}
+
+def vm.make_inv_bump(ok: Bool, +r: Nat, +cell: Cr.Cir.Cell, +rg: List<&2, U32>, +cl: Cr.Cir.Cells, +fr: U32, +nx: U32, +fi: U32, +im: U32, +pg: U32, +lm: U32, +in0: List<&2, Word(8n)>, +ou: List<&2, Word(8n)>, +on: U32, +x: Hp.Cx, +meta: Mc.Img.Trie, +rm: RefMetaOk(x, meta, cl), hput: ImgPutLaw(),
+  +him: {U32.is_lt(Hp.Cx.im(x), nx) == True{} : Bool}) ->
+  OutNext(Cr.Cir.exec.bump(ok, r, cell, Cr.Cir.State{rg, cl, fr, nx, fi, im, pg, lm, in0, ou, on}), z => RefMetaOk(x, meta, Lg.St.cells(z))):
+  match ok:
+    case True{}:
+      vm.make_inv_bump_if(U32.is_lt(nx, 268435456), r, cell, rg, cl, fr, nx, fi, im, pg, lm, in0, ou, on, x, meta, rm, hput, him)
+    case False{}:
+      Unit{}
+
+def vm.make_inv_pop(ok: Bool, +r: Nat, +cell: Cr.Cir.Cell, +rg: List<&2, U32>, +cl: Cr.Cir.Cells, +fr: U32, +nx: U32, +fi: U32, +im: U32, +pg: U32, +lm: U32, +in0: List<&2, Word(8n)>, +ou: List<&2, Word(8n)>, +on: U32, +x: Hp.Cx, +meta: Mc.Img.Trie, +rm: RefMetaOk(x, meta, cl), hput: ImgPutLaw(),
+  +him: {U32.is_lt(Hp.Cx.im(x), fr) == True{} : Bool}) ->
+  OutNext(Cr.Cir.exec.pop.if(ok, r, Some{cell}, fr, Cr.Cir.State{rg, cl, fr, nx, fi, im, pg, lm, in0, ou, on}), z => RefMetaOk(x, meta, Lg.St.cells(z))):
+  match ok:
+    case True{}:
+      vm.make_inv_put(r, fr, cell, rg, cl, Cr.Cir.Cell.get(1n, Cr.Cir.Cells.get(cl, fr)), nx, fi, im, pg, lm, in0, ou, on,
+        x, meta, rm, hput, him)
+    case False{}:
+      Unit{}
+
+def vm.make_inv_take(z: Bool, +r: Nat, +cell: Cr.Cir.Cell, +rg: List<&2, U32>, +cl: Cr.Cir.Cells, +fr: U32, +nx: U32, +fi: U32, +im: U32, +pg: U32, +lm: U32, +in0: List<&2, Word(8n)>, +ou: List<&2, Word(8n)>, +on: U32, +x: Hp.Cx, +meta: Mc.Img.Trie, +rm: RefMetaOk(x, meta, cl), hput: ImgPutLaw(),
+  +hz: {U32.is_zero(fr) == z : Bool},
+  +himn: {U32.is_lt(Hp.Cx.im(x), nx) == True{} : Bool},
+  +himf: {U32.is_lt(Hp.Cx.im(x), fr) || U32.is_zero(fr) == True{} : Bool}) ->
+  OutNext(Cr.Cir.exec.take(z, r, cell, Some{cell}, Cr.Cir.State{rg, cl, fr, nx, fi, im, pg, lm, in0, ou, on}), z => RefMetaOk(x, meta, Lg.St.cells(z))):
+  match z:
+    case True{}:
+      vm.make_inv_bump(U32.is_zero(on) && Bool.not(U32.is_zero(nx)), r, cell, rg, cl, fr, nx, fi, im, pg, lm, in0, ou, on, x, meta, rm, hput, himn)
+    case False{}:
+      +h2 : {U32.is_lt(Hp.Cx.im(x), fr) || False{} == True{} : Bool} =
+        %hz : {U32.is_lt(Hp.Cx.im(x), fr) || _ == True{} : Bool}
+        himf
+      vm.make_inv_pop(Cr.Cir.is_cell(fr, im, fi, nx), r, cell, rg, cl, fr, nx, fi, im, pg, lm, in0, ou, on, x, meta, rm, hput,
+        vm.or_f(U32.is_lt(Hp.Cx.im(x), fr), h2))
+
+def vm.make_inv_exec(+r: Nat, m0: Maybe<&2, U32>, m1: Maybe<&2, U32>, m2: Maybe<&2, U32>, m3: Maybe<&2, U32>,
+  st: Cr.Cir.State, +x: Hp.Cx, +meta: Mc.Img.Trie, +rm: RefMetaOk(x, meta, Lg.St.cells(st)), hput: ImgPutLaw(),
+  +himn: {U32.is_lt(Hp.Cx.im(x), Lg.St.next(st)) == True{} : Bool},
+  +himf: {U32.is_lt(Hp.Cx.im(x), Lg.St.free(st)) || U32.is_zero(Lg.St.free(st)) == True{} : Bool}) ->
+  OutNext(Cr.Cir.exec.make(r, m0, m1, m2, m3, st), z => RefMetaOk(x, meta, Lg.St.cells(z))):
+  match m0 m1 m2 m3 st:
+    case Some{+v0} Some{+v1} Some{+v2} Some{+v3} Cr.Cir.State{+rg, +cl, +fr, +nx, +fi, +im, +pg, +lm, +in0, +ou, +on}:
+      vm.make_inv_take(U32.is_zero(fr), r, Cr.Cir.Cell{v0, v1, v2, v3}, rg, cl, fr, nx, fi, im, pg, lm, in0, ou, on, x, meta, rm, hput, {==}, himn, himf)
+    case None{} _ _ _ Cr.Cir.State{_, _, _, _, _, _, _, _, _, _, _}:
+      Unit{}
+    case Some{_} None{} _ _ Cr.Cir.State{_, _, _, _, _, _, _, _, _, _, _}:
+      Unit{}
+    case Some{_} Some{_} None{} _ Cr.Cir.State{_, _, _, _, _, _, _, _, _, _, _}:
+      Unit{}
+    case Some{_} Some{_} Some{_} None{} Cr.Cir.State{_, _, _, _, _, _, _, _, _, _, _}:
+      Unit{}
