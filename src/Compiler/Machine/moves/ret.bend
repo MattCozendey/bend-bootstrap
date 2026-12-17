@@ -37,6 +37,7 @@ import ../routines/nth.bend as RN
 # TEMP: sibling workers updating dec/copy/walk
 import ../routines/dec.bend as RD
 import ../routines/copy.bend as RC
+import ../routines/copy_slow.bend as RCS
 # import ../routines/walk.bend as RW
 import ../routines/out.bend as RO
 import ../routines/input.bend as RI
@@ -5743,66 +5744,78 @@ def rt.v_beq_refl(b: Bool) -> {Hp.V.beq(b, b) == True{} : Bool}:
 # The two `when`s of M.ret.tup (Machine/impl.bend), named so the proof can split it
 # ---------------------------------------------------------------------------------
 
-def rt.tp.arms() -> List<&2, Cr.Cir.Stmt>:
-  [
-      Mc.M.when(Mc.M.pair(Mc.R.focus()), Mc.M.do([
-        Mc.M.set(Mc.R.t1(), Mc.M.f(2n, Mc.M.g(Mc.R.focus()))),
-        Mc.M.set(Mc.R.t2(), Mc.M.f(3n, Mc.M.g(Mc.R.focus()))),
-        Mc.M.when(Mc.M.pair(Mc.R.t2()), Mc.M.when(Mc.M.last(Mc.R.t2()), Mc.M.do([
-          Mc.M.set(Mc.R.t2(), Mc.M.f(2n, Mc.M.g(Mc.R.t2()))),
-          Mc.M.inc(Mc.R.t1()),
-          Mc.M.inc(Mc.R.t2()),
+def rt.tp.pack_con() -> Cr.Cir.Stmt:
+  Mc.M.do([
+    Mc.M.set(Mc.R.t1(), Mc.M.f(2n, Mc.M.g(Mc.R.focus()))),
+    Mc.M.set(Mc.R.t2(), Mc.M.f(3n, Mc.M.g(Mc.R.focus()))),
+    Mc.M.when(Mc.M.pair(Mc.R.t2()), Mc.M.when(Mc.M.last(Mc.R.t2()), Mc.M.do([
+      Mc.M.set(Mc.R.t2(), Mc.M.f(2n, Mc.M.g(Mc.R.t2()))),
+      Mc.M.inc(Mc.R.t1()),
+      Mc.M.inc(Mc.R.t2()),
+      Mc.M.dec(Mc.R.x()),
+      Mc.M.dec(Mc.R.focus()),
+      Mc.M.make(Mc.R.focus(), Mc.M.or(Mc.M.or(Mc.M.header(Mc.T.con(), Mc.M.c(1), Mc.M.c(Mc.F.value())), Mc.M.data.of(Mc.M.g(Mc.R.t1()), Mc.M.g(Mc.R.t2()), Mc.M.c(1))),
+        Mc.M.shl(Mc.M.max(Mc.M.fv(Mc.M.g(Mc.R.t1())), Mc.M.fv(Mc.M.g(Mc.R.t2()))), Mc.M.c(13))), Mc.M.g(Mc.R.t1()), Mc.M.g(Mc.R.t2())),
+      Mc.M.set(Mc.R.t4(), Mc.M.c(1))
+    ])))])
+
+def rt.tp.pack_wcon() -> Cr.Cir.Stmt:
+  Mc.M.do([
+    Mc.M.set(Mc.R.t1(), Mc.M.f(2n, Mc.M.g(Mc.R.focus()))),
+    Mc.M.set(Mc.R.t2(), Mc.M.f(3n, Mc.M.g(Mc.R.focus()))),
+    Mc.M.when(Mc.M.and(Mc.M.pair(Mc.R.t1()), Mc.M.pair(Mc.R.t2())), Mc.M.when(Mc.M.and(Mc.M.last(Mc.R.t1()), Mc.M.last(Mc.R.t2())), Mc.M.do([
+      Mc.M.set(Mc.R.p(), Mc.M.f(2n, Mc.M.g(Mc.R.t1()))),
+      Mc.M.set(Mc.R.k(), Mc.M.f(2n, Mc.M.g(Mc.R.t2()))),
+      Mc.M.when(Mc.M.and(Mc.M.eq(Mc.M.tag(Mc.M.g(Mc.R.p())), Mc.M.c(Mc.T.lab())), Mc.M.eq(Mc.M.tag(Mc.M.g(Mc.R.k())), Mc.M.c(Mc.T.word()))), Mc.M.do([
+        Mc.M.set(Mc.R.t1(), Mc.M.f(2n, Mc.M.g(Mc.R.p()))),
+        Mc.M.set(Mc.R.t2(), Mc.M.f(2n, Mc.M.g(Mc.R.k()))),
+        Mc.M.when(Mc.M.and(Mc.M.or(Mc.M.eq(Mc.M.g(Mc.R.t1()), Mc.M.c(Mc.N.true())), Mc.M.eq(Mc.M.g(Mc.R.t1()), Mc.M.c(Mc.N.false()))), Mc.M.lt(Mc.M.g(Mc.R.t2()), Mc.M.c(32))), Mc.M.do([
+          Mc.M.set(Mc.R.p(), Mc.M.add(Mc.M.g(Mc.R.t2()), Mc.M.c(1))),
+          Mc.M.set(Mc.R.k(), Mc.M.or(Mc.M.shl(Mc.M.f(3n, Mc.M.g(Mc.R.k())), Mc.M.c(1)), Mc.M.eq(Mc.M.g(Mc.R.t1()), Mc.M.c(Mc.N.true())))),
           Mc.M.dec(Mc.R.x()),
           Mc.M.dec(Mc.R.focus()),
-          Mc.M.make(Mc.R.focus(), Mc.M.or(Mc.M.or(Mc.M.header(Mc.T.con(), Mc.M.c(1), Mc.M.c(Mc.F.value())), Mc.M.data.of(Mc.M.g(Mc.R.t1()), Mc.M.g(Mc.R.t2()), Mc.M.c(1))),
-            Mc.M.shl(Mc.M.max(Mc.M.fv(Mc.M.g(Mc.R.t1())), Mc.M.fv(Mc.M.g(Mc.R.t2()))), Mc.M.c(13))), Mc.M.g(Mc.R.t1()), Mc.M.g(Mc.R.t2())),
-          Mc.M.set(Mc.R.t4(), Mc.M.c(1))
-        ])))])),
+          Mc.M.if(Mc.M.eq(Mc.M.g(Mc.R.p()), Mc.M.c(8)),
+            Mc.M.set(Mc.R.focus(), Mc.M.add(Mc.M.c(Mc.I.cache()), Mc.M.g(Mc.R.k()))),
+            Mc.M.make(Mc.R.focus(), Mc.M.c(Mc.M.h.word()), Mc.M.g(Mc.R.p()), Mc.M.g(Mc.R.k()))),
+          Mc.M.set(Mc.R.t4(), Mc.M.c(1))]))]))])))])
+
+def rt.tp.pack_u32() -> Cr.Cir.Stmt:
+  Mc.M.when(Mc.M.last(Mc.R.focus()), Mc.M.do([
+    Mc.M.set(Mc.R.t1(), Mc.M.f(2n, Mc.M.g(Mc.R.focus()))),
+    Mc.M.when(Mc.M.and(Mc.M.eq(Mc.M.tag(Mc.M.g(Mc.R.t1())), Mc.M.c(Mc.T.word())), Mc.M.eq(Mc.M.f(2n, Mc.M.g(Mc.R.t1())), Mc.M.c(32))), Mc.M.do([
+      Mc.M.set(Mc.R.p(), Mc.M.f(3n, Mc.M.g(Mc.R.t1()))),
+      Mc.M.dec(Mc.R.x()),
+      Mc.M.dec(Mc.R.focus()),
+      Mc.M.make(Mc.R.focus(), Mc.M.c(Mc.M.h.u32()), Mc.M.g(Mc.R.p()), Mc.M.c(0)),
+      Mc.M.set(Mc.R.t4(), Mc.M.c(1))]))]))
+
+def rt.tp.pack_succ() -> Cr.Cir.Stmt:
+  Mc.M.when(Mc.M.last(Mc.R.focus()), Mc.M.do([
+    Mc.M.set(Mc.R.t1(), Mc.M.f(2n, Mc.M.g(Mc.R.focus()))),
+    Mc.M.when(Mc.M.and(Mc.M.eq(Mc.M.tag(Mc.M.g(Mc.R.t1())), Mc.M.c(Mc.T.nat())), Mc.M.lt(Mc.M.f(2n, Mc.M.g(Mc.R.t1())), Mc.M.c(4294967295))), Mc.M.do([
+      Mc.M.set(Mc.R.p(), Mc.M.add(Mc.M.f(2n, Mc.M.g(Mc.R.t1())), Mc.M.c(1))),
+      Mc.M.dec(Mc.R.x()),
+      Mc.M.dec(Mc.R.focus()),
+      Mc.M.make(Mc.R.focus(), Mc.M.c(Mc.M.h.nat()), Mc.M.g(Mc.R.p()), Mc.M.c(0)),
+      Mc.M.set(Mc.R.t4(), Mc.M.c(1))]))]))
+
+def rt.tp.arms() -> List<&2, Cr.Cir.Stmt>:
+  [
+      Mc.M.when(Mc.M.pair(Mc.R.focus()), rt.tp.pack_con()),
       Mc.M.when(Mc.M.is_lab(Mc.M.g(Mc.R.focus()), Mc.N.unit()), Mc.M.do([
         Mc.M.dec(Mc.R.x()),
         Mc.M.dec(Mc.R.focus()),
         Mc.M.set(Mc.R.focus(), Mc.M.c(Mc.I.wnil())),
         Mc.M.set(Mc.R.t4(), Mc.M.c(1))])),
-      Mc.M.when(Mc.M.pair(Mc.R.focus()), Mc.M.do([
-        Mc.M.set(Mc.R.t1(), Mc.M.f(2n, Mc.M.g(Mc.R.focus()))),
-        Mc.M.set(Mc.R.t2(), Mc.M.f(3n, Mc.M.g(Mc.R.focus()))),
-        Mc.M.when(Mc.M.and(Mc.M.pair(Mc.R.t1()), Mc.M.pair(Mc.R.t2())), Mc.M.when(Mc.M.and(Mc.M.last(Mc.R.t1()), Mc.M.last(Mc.R.t2())), Mc.M.do([
-          Mc.M.set(Mc.R.p(), Mc.M.f(2n, Mc.M.g(Mc.R.t1()))),
-          Mc.M.set(Mc.R.k(), Mc.M.f(2n, Mc.M.g(Mc.R.t2()))),
-          Mc.M.when(Mc.M.and(Mc.M.eq(Mc.M.tag(Mc.M.g(Mc.R.p())), Mc.M.c(Mc.T.lab())), Mc.M.eq(Mc.M.tag(Mc.M.g(Mc.R.k())), Mc.M.c(Mc.T.word()))), Mc.M.do([
-            Mc.M.set(Mc.R.t1(), Mc.M.f(2n, Mc.M.g(Mc.R.p()))),
-            Mc.M.set(Mc.R.t2(), Mc.M.f(2n, Mc.M.g(Mc.R.k()))),
-            Mc.M.when(Mc.M.and(Mc.M.or(Mc.M.eq(Mc.M.g(Mc.R.t1()), Mc.M.c(Mc.N.true())), Mc.M.eq(Mc.M.g(Mc.R.t1()), Mc.M.c(Mc.N.false()))), Mc.M.lt(Mc.M.g(Mc.R.t2()), Mc.M.c(32))), Mc.M.do([
-              Mc.M.set(Mc.R.p(), Mc.M.add(Mc.M.g(Mc.R.t2()), Mc.M.c(1))),
-              Mc.M.set(Mc.R.k(), Mc.M.or(Mc.M.shl(Mc.M.f(3n, Mc.M.g(Mc.R.k())), Mc.M.c(1)), Mc.M.eq(Mc.M.g(Mc.R.t1()), Mc.M.c(Mc.N.true())))),
-              Mc.M.dec(Mc.R.x()),
-              Mc.M.dec(Mc.R.focus()),
-              Mc.M.if(Mc.M.eq(Mc.M.g(Mc.R.p()), Mc.M.c(8)),
-                Mc.M.set(Mc.R.focus(), Mc.M.add(Mc.M.c(Mc.I.cache()), Mc.M.g(Mc.R.k()))),
-                Mc.M.make(Mc.R.focus(), Mc.M.c(Mc.M.h.word()), Mc.M.g(Mc.R.p()), Mc.M.g(Mc.R.k()))),
-              Mc.M.set(Mc.R.t4(), Mc.M.c(1))]))]))])))])),
+      Mc.M.when(Mc.M.pair(Mc.R.focus()), rt.tp.pack_wcon()),
       Mc.M.nop(), Mc.M.nop(), Mc.M.nop(), Mc.M.nop(), Mc.M.nop(), Mc.M.nop(),
-      Mc.M.when(Mc.M.pair(Mc.R.focus()), Mc.M.when(Mc.M.last(Mc.R.focus()), Mc.M.do([
-        Mc.M.set(Mc.R.t1(), Mc.M.f(2n, Mc.M.g(Mc.R.focus()))),
-        Mc.M.when(Mc.M.and(Mc.M.eq(Mc.M.tag(Mc.M.g(Mc.R.t1())), Mc.M.c(Mc.T.word())), Mc.M.eq(Mc.M.f(2n, Mc.M.g(Mc.R.t1())), Mc.M.c(32))), Mc.M.do([
-          Mc.M.set(Mc.R.p(), Mc.M.f(3n, Mc.M.g(Mc.R.t1()))),
-          Mc.M.dec(Mc.R.x()),
-          Mc.M.dec(Mc.R.focus()),
-          Mc.M.make(Mc.R.focus(), Mc.M.c(Mc.M.h.u32()), Mc.M.g(Mc.R.p()), Mc.M.c(0)),
-          Mc.M.set(Mc.R.t4(), Mc.M.c(1))]))]))),
+      Mc.M.when(Mc.M.pair(Mc.R.focus()), rt.tp.pack_u32()),
       Mc.M.when(Mc.M.is_lab(Mc.M.g(Mc.R.focus()), Mc.N.unit()), Mc.M.do([
         Mc.M.dec(Mc.R.x()),
         Mc.M.dec(Mc.R.focus()),
         Mc.M.set(Mc.R.focus(), Mc.M.c(Mc.I.zero())),
         Mc.M.set(Mc.R.t4(), Mc.M.c(1))])),
-      Mc.M.when(Mc.M.pair(Mc.R.focus()), Mc.M.when(Mc.M.last(Mc.R.focus()), Mc.M.do([
-        Mc.M.set(Mc.R.t1(), Mc.M.f(2n, Mc.M.g(Mc.R.focus()))),
-        Mc.M.when(Mc.M.and(Mc.M.eq(Mc.M.tag(Mc.M.g(Mc.R.t1())), Mc.M.c(Mc.T.nat())), Mc.M.lt(Mc.M.f(2n, Mc.M.g(Mc.R.t1())), Mc.M.c(4294967295))), Mc.M.do([
-          Mc.M.set(Mc.R.p(), Mc.M.add(Mc.M.f(2n, Mc.M.g(Mc.R.t1())), Mc.M.c(1))),
-          Mc.M.dec(Mc.R.x()),
-          Mc.M.dec(Mc.R.focus()),
-          Mc.M.make(Mc.R.focus(), Mc.M.c(Mc.M.h.nat()), Mc.M.g(Mc.R.p()), Mc.M.c(0)),
-          Mc.M.set(Mc.R.t4(), Mc.M.c(1))]))])))]
+      Mc.M.when(Mc.M.pair(Mc.R.focus()), rt.tp.pack_succ())]
 
 def rt.tp.w1() -> Cr.Cir.Stmt:
   Mc.M.when(Mc.M.and(Mc.M.eq(Mc.M.g(Mc.R.q()), Mc.M.c(1)), Mc.M.eq(Mc.M.tag(Mc.M.g(Mc.R.x())), Mc.M.c(Mc.T.lab()))), Mc.M.do([
@@ -12538,6 +12551,43 @@ def rt.tp.nop_arm(+funcs: List<&2, Cr.Cir.Func>, +s: Cr.Cir.State, +b: Nat, -Q: 
   -H: U32 -> Cr.Cir.State -> Type, q: Q(s)) -> Lg.Tot.with(funcs, Cr.Cir.Stmt.nop{}, s, b, Q, H):
   Lg.tot.of_wp.go(funcs, False{}, Cr.Cir.Stmt.nop{}, s, b, _ => z => Q(z), H, q)
 
+def rt.tp.dispatch_pair(+extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +st: Cr.Cir.State, +v: Bk.Term, +q: Bk.Quan,
+  +k: Bool, +a: Bk.Term, +b: Bk.Term, +fs: List<&2, A.AF>,
+  +iv: {R.MInv(x, st, A.AS{True{}, v, Con{A.AF{A.FK.tupa{}, q, k, a, b}, fs}}) == True{} : Bool},
+  +ok: {A.AS.ok0(Hp.Cx.ds(x), A.AS{True{}, v, Con{A.AF{A.FK.tupa{}, q, k, a, b}, fs}}) == True{} : Bool},
+  +ca: U32, +foc: U32, +s: Cr.Cir.State, +L: List<&2, U32>,
+  +hp: {rt.tp.Pre(x, st, ca, foc, a, v, q, fs, s, L) == True{} : Bool},
+  +body: Cr.Cir.Stmt,
+  run: @+htag: {Hp.Tg(Lg.St.cells(s), foc) == 10 : U32} ->
+    @+hq1: {RO.out.is_q1_tup(v) == True{} : Bool} ->
+    Lg.Tot.with(R.Funcs(extra), body, s,
+      Me.Budget(x, st, A.AS{True{}, v, Con{A.AF{A.FK.tupa{}, q, k, a, b}, fs}}),
+      rt.tp.armQ(R.Funcs(extra), x, st, v, q, k, a, b, fs), Lg.No)) ->
+  Lg.Tot.with(R.Funcs(extra), Mc.M.when(Mc.M.pair(Mc.R.focus()), body), s,
+    Me.Budget(x, st, A.AS{True{}, v, Con{A.AF{A.FK.tupa{}, q, k, a, b}, fs}}),
+    rt.tp.armQ(R.Funcs(extra), x, st, v, q, k, a, b, fs), Lg.No):
+  +funcs = R.Funcs(extra)
+  +bud = Me.Budget(x, st, A.AS{True{}, v, Con{A.AF{A.FK.tupa{}, q, k, a, b}, fs}})
+  -Q = rt.tp.armQ(funcs, x, st, v, q, k, a, b, fs)
+  +m = Lg.St.cells(s)
+  +nx = Lg.St.next(s)
+  +fi = Lg.St.first(s)
+  +im = Lg.St.image(s)
+  rt.tp.pre_elim(x, st, ca, foc, a, v, q, fs, s, L, hp,
+    Lg.Tot.with(funcs, Mc.M.when(Mc.M.pair(Mc.R.focus()), body), s, bud, Q, Lg.No),
+    +hH => +hrx => +hrfoc => +hrq => +hrmod => +hrt4 => +hnx => +hfi => +hstat => +hl => (
+      +hks = rt.tp.out_st(x, s, L, [Hp.Rt{ca, 0n, a}, Hp.Rt{foc, 0n, v}], fs, [], hH)
+      +hsw = Hp.h.rts_swap(x, s, L, [], Hp.Rt{ca, 0n, a}, Hp.Rt{foc, 0n, v}, [], fs, [], hH)
+      +ho = rt.tp.out_ok(x, s, L, [Hp.Rt{ca, 0n, a}], fs, [], foc, v, hsw)
+      +he = RO.out.eval_pair_reg(x, m, nx, fi, im, s, Mc.R.focus(), U32.to_nat(nx), foc, v, hks, hrfoc, ho)
+      rt.tot_when(funcs, Mc.M.pair(Mc.R.focus()), body, s, bud, Q, Lg.No,
+        Bool.to_u32(RO.out.is_tup_cell(m, foc)), he,
+        hnz => RO.out.pair_true(x, m, U32.to_nat(nx), foc, v,
+          RO.out.ok_tm(x, m, nx, fi, im, U32.to_nat(nx), foc, v, ho),
+          rt.tp.bool_true_of_nz(RO.out.is_tup_cell(m, foc), hnz),
+          Lg.Tot.with(funcs, body, s, bud, Q, Lg.No), run),
+        _ => rt.tp.fb(funcs, x, st, v, q, k, a, b, fs, ca, foc, s, L, iv, ok, hp))))
+
 def rt.tp.dispatch_nop(+extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +st: Cr.Cir.State, +v: Bk.Term, +q: Bk.Quan,
   +k: Bool, +a: Bk.Term, +b: Bk.Term, +fs: List<&2, A.AF>,
   +iv: {R.MInv(x, st, A.AS{True{}, v, Con{A.AF{A.FK.tupa{}, q, k, a, b}, fs}}) == True{} : Bool},
@@ -12571,24 +12621,32 @@ def rt.tp.dispatch_j(+extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +st: Cr.Cir.State
     Me.Budget(x, st, A.AS{True{}, v, Con{A.AF{A.FK.tupa{}, q, k, a, b}, fs}}),
     rt.tp.armQ(R.Funcs(extra), x, st, v, q, k, a, b, fs), Lg.No):
   match j:
-    case 0n: ?TODO
+    case 0n:
+      rt.tp.dispatch_pair(extra, x, st, v, q, k, a, b, fs, iv, ok, ca, foc, s, L, hp,
+        rt.tp.pack_con(), +htag => +hq1 => ?TODO)
     case 1n:
       +hsub : {U32.to_nat(U32.sub(Mc.N.wnil(), 2)) == 1n : Nat} = {==}
       +ei = rt.tp.idx_of_hit(Hp.Fd(2n, Lg.St.cells(s), ca), Mc.N.wnil(), 1n, hsub, ej)
       rt.tp.arm_wnil(extra, x, st, v, q, k, a, b, fs, iv, ok, ca, foc, s, L, hp, htag_x, hqt, ei)
-    case 2n: ?TODO
+    case 2n:
+      rt.tp.dispatch_pair(extra, x, st, v, q, k, a, b, fs, iv, ok, ca, foc, s, L, hp,
+        rt.tp.pack_wcon(), +htag => +hq1 => ?TODO)
     case 3n: rt.tp.dispatch_nop(extra, x, st, v, q, k, a, b, fs, iv, ok, ca, foc, s, L, hp)
     case 4n: rt.tp.dispatch_nop(extra, x, st, v, q, k, a, b, fs, iv, ok, ca, foc, s, L, hp)
     case 5n: rt.tp.dispatch_nop(extra, x, st, v, q, k, a, b, fs, iv, ok, ca, foc, s, L, hp)
     case 6n: rt.tp.dispatch_nop(extra, x, st, v, q, k, a, b, fs, iv, ok, ca, foc, s, L, hp)
     case 7n: rt.tp.dispatch_nop(extra, x, st, v, q, k, a, b, fs, iv, ok, ca, foc, s, L, hp)
     case 8n: rt.tp.dispatch_nop(extra, x, st, v, q, k, a, b, fs, iv, ok, ca, foc, s, L, hp)
-    case 9n: ?TODO
+    case 9n:
+      rt.tp.dispatch_pair(extra, x, st, v, q, k, a, b, fs, iv, ok, ca, foc, s, L, hp,
+        rt.tp.pack_u32(), +htag => +hq1 => ?TODO)
     case 10n:
       +hsub : {U32.to_nat(U32.sub(Mc.N.zero(), 2)) == 10n : Nat} = {==}
       +ei = rt.tp.idx_of_hit(Hp.Fd(2n, Lg.St.cells(s), ca), Mc.N.zero(), 10n, hsub, ej)
       rt.tp.arm_zero(extra, x, st, v, q, k, a, b, fs, iv, ok, ca, foc, s, L, hp, htag_x, hqt, ei)
-    case 11n: ?TODO
+    case 11n:
+      rt.tp.dispatch_pair(extra, x, st, v, q, k, a, b, fs, iv, ok, ca, foc, s, L, hp,
+        rt.tp.pack_succ(), +htag => +hq1 => ?TODO)
     case 12n: K.bool.ff(Lg.Tot.with(R.Funcs(extra), rt.switch.pick(rt.tp.arms(), Mc.M.nop(), 12n), s,
       Me.Budget(x, st, A.AS{True{}, v, Con{A.AF{A.FK.tupa{}, q, k, a, b}, fs}}),
       rt.tp.armQ(R.Funcs(extra), x, st, v, q, k, a, b, fs), Lg.No), hj)
