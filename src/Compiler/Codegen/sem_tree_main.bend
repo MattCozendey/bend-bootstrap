@@ -40,6 +40,7 @@ import ./sem_prims.bend as SP
 import ./sem_tree_bail.bend as STB
 import ./sem_tree_makeapp.bend as SMA
 import ./sem_img_root.bend as SIR
+import ./sem_tree_g5s.bend as SG
 
 # =============================================================================
 # 1. Scrutinee items, names, the node precondition
@@ -114,7 +115,8 @@ def stm.Pre(
   SX.sx.Pre(x, meta, nregs, Lg.St.cells(st), ctx, nr, mr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, bd) &&
     stm.ScsOk(x, meta, Cg.Cg.ctx.arity(ctx), nr, st, L, ss) &&
     Nat.is_le(next_p, Cg.Cg.ctx.arity(ctx)) &&
-    SS.LiveVarsOk(es, t, 0n) && stm.NamesOk(Hp.Cx.ks(x), t)
+    SS.LiveVarsOk(es, t, 0n) && stm.NamesOk(Hp.Cx.ks(x), t) &&
+    SG.tg5.Sg(t, List.length(&2, STM.Sc, ss), SS.ArgsDrop(next_p, p_args))
 
 # r2 (a node's walk) is r1 (the body's walk), or r1's leaf runs on (>= 1 Eval step) to r2's
 # leaf, or gets stuck where r2 has no walk (the leaf Ann/Let of a walk is a node of Cg.tree)
@@ -135,6 +137,12 @@ def stm.W(+ds: List<&2, Bk.Def>, +t: Bk.Term, +es: List<&2, SS.EnvItem>, +ss: Li
   +p_args: List<&2, El.Arg>, +sbody: Bk.Term) -> Type:
   stm.Rch(ds, El.Eval.walk(sbody, Nil{}, p_args),
     El.Eval.walk(t, SS.EnvItems.terms(es), List.append(&2, El.Arg, stm.args(ss), SS.ArgsDrop(next_p, p_args))))
+
+# a node's walk premise: W, or (in a sub-tree that sig.go reads as `any`) the call is stuck
+def stm.W2(+ds: List<&2, Bk.Def>, +t: Bk.Term, +es: List<&2, SS.EnvItem>, +ss: List<&2, STM.Sc>, +next_p: Nat,
+  +p_args: List<&2, El.Arg>, +sbody: Bk.Term, +sk: List<&2, Word(8n)>) -> Type:
+  Or(stm.W(ds, t, es, ss, next_p, p_args, sbody),
+    SS.Eval.stuck(ds, SS.CallTerm(sk, p_args)) & {SG.tg5.Ef(t, List.length(&2, STM.Sc, ss)) == True{} : Bool})
 
 # =============================================================================
 # 2. What a node promises
@@ -173,8 +181,9 @@ def stm.SOk(
   {stm.scs(ss) == scruts : List<&2, Cg.Cg.Scrut>} ->
   {SS.OwnItems.regs(os) == owned : List<&2, Nat>} ->
   {stm.Pre(x, meta, nregs, ctx, nr, mr, next_p, loop_in, st, L, es, ss, os, p_args, rs_caller, sp, fs, bd, t) == True{} : Bool} ->
-  {Bool.pick(Bool, hb, stm.BindOk(t, ss), stm.HeadOk(t, ss)) == True{} : Bool} ->
-  stm.W(Hp.Cx.ds(x), t, es, ss, next_p, p_args, sbody) ->
+  {Bool.pick(Bool, hb, stm.BindOk(t, ss), stm.HeadOk(t, ss)) || SG.tg5.Ef(t, List.length(&2, STM.Sc, ss)) == True{} : Bool} ->
+  stm.W2(Hp.Cx.ds(x), t, es, ss, next_p, p_args, sbody, SE.se.ctx.self_k(ctx)) ->
+  SX.sx.ER(es, st, SX.sx.Roots(st, os, p_args, rs_caller), x, meta) ->
   SS.TermBound(Hp.Cx.ds(x), SS.CallTerm(SE.se.ctx.self_k(ctx), p_args), bd) ->
   SS.FRoom(x, rs_caller, fs, bd) ->
   SS.ERoom(L, t, bd) ->
@@ -236,12 +245,14 @@ def stm.ChainOk(
   {Lg.St.reg(st, rlid) == Mc.Img.id(Hp.Cx.ks(x), j, 0) : U32} ->
   {Nat.is_lt(rlid, nr) == True{} : Bool} ->
   {Hp.V.name(Hp.Cx.ks(x), Mc.Img.id(Hp.Cx.ks(x), j, 0)) == Some{j} : Maybe<&2, List<&2, Word(8n)>>} ->
-  {stm.AllLive(Con{STM.Sc{Cg.Cg.Scrut.cell{rlab}, q1, Bk.Term.Lab{j}}, Con{STM.Sc{Cg.Cg.Scrut.cell{rpay}, q2, pay}, ss}}) == True{} : Bool} ->
+  {stm.AllLive(Con{STM.Sc{Cg.Cg.Scrut.cell{rlab}, q1, Bk.Term.Lab{j}}, Con{STM.Sc{Cg.Cg.Scrut.cell{rpay}, q2, pay}, ss}}) ||
+    SG.tg5.Ef(t, 2n+List.length(&2, STM.Sc, ss)) == True{} : Bool} ->
   {stm.Pre(x, meta, nregs, ctx, nr, mr, next_p, loop_in, st, L, es,
      Con{STM.Sc{Cg.Cg.Scrut.cell{rlab}, q1, Bk.Term.Lab{j}}, Con{STM.Sc{Cg.Cg.Scrut.cell{rpay}, q2, pay}, ss}},
      os, p_args, rs_caller, sp, fs, bd, t) == True{} : Bool} ->
-  stm.W(Hp.Cx.ds(x), t, es, Con{STM.Sc{Cg.Cg.Scrut.cell{rlab}, q1, Bk.Term.Lab{j}}, Con{STM.Sc{Cg.Cg.Scrut.cell{rpay}, q2, pay}, ss}},
-    next_p, p_args, sbody) ->
+  stm.W2(Hp.Cx.ds(x), t, es, Con{STM.Sc{Cg.Cg.Scrut.cell{rlab}, q1, Bk.Term.Lab{j}}, Con{STM.Sc{Cg.Cg.Scrut.cell{rpay}, q2, pay}, ss}},
+    next_p, p_args, sbody, SE.se.ctx.self_k(ctx)) ->
+  SX.sx.ER(es, st, SX.sx.Roots(st, os, p_args, rs_caller), x, meta) ->
   SS.TermBound(Hp.Cx.ds(x), SS.CallTerm(SE.se.ctx.self_k(ctx), p_args), bd) ->
   SS.FRoom(x, rs_caller, fs, bd) ->
   SS.ERoom(L, t, bd) ->
@@ -417,7 +428,8 @@ type STM.NP<+x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +ctx: Cg.Cg.Ctx, +nr: Na
     hss: {stm.ScsOk(x, meta, Cg.Cg.ctx.arity(ctx), nr, st, L, ss) == True{} : Bool},
     hnp: {Nat.is_le(next_p, Cg.Cg.ctx.arity(ctx)) == True{} : Bool},
     hlv: {SS.LiveVarsOk(es, t, 0n) == True{} : Bool},
-    hnm: {stm.NamesOk(Hp.Cx.ks(x), t) == True{} : Bool}}
+    hnm: {stm.NamesOk(Hp.Cx.ks(x), t) == True{} : Bool},
+    hsg: {SG.tg5.Sg(t, List.length(&2, STM.Sc, ss), SS.ArgsDrop(next_p, p_args)) == True{} : Bool}}
 
 def stm.np(
   +x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +ctx: Cg.Cg.Ctx, +nr: Nat, +mr: Nat, +next_p: Nat,
@@ -439,7 +451,9 @@ def stm.np(
   +p3 = Nat.is_le(next_p, ar)
   +p4 = SS.LiveVarsOk(es, t, 0n)
   +p5 = stm.NamesOk(Hp.Cx.ks(x), t)
-  +g4 = K.bool.and_l(p1 && p2 && p3 && p4, p5, h)
+  +p6 = SG.tg5.Sg(t, List.length(&2, STM.Sc, ss), SS.ArgsDrop(next_p, p_args))
+  +g5 = K.bool.and_l(p1 && p2 && p3 && p4 && p5, p6, h)
+  +g4 = K.bool.and_l(p1 && p2 && p3 && p4, p5, g5)
   +g3 = K.bool.and_l(p1 && p2 && p3, p4, g4)
   +g2 = K.bool.and_l(p1 && p2, p3, g3)
   +h1 = K.bool.and_l(p1, p2, g2)
@@ -454,7 +468,7 @@ def stm.np(
       K.bool.and_r(e && q2 && q3, q4, f4), K.bool.and_r(e && q2 && q3 && q4, q5, f5),
       K.bool.and_r(e && q2 && q3 && q4 && q5, q6, f6), K.bool.and_r(e && q2 && q3 && q4 && q5 && q6, q7, h1)},
     K.bool.and_r(p1, p2, g2), K.bool.and_r(p1 && p2, p3, g3), K.bool.and_r(p1 && p2 && p3, p4, g4),
-    K.bool.and_r(p1 && p2 && p3 && p4, p5, h)}
+    K.bool.and_r(p1 && p2 && p3 && p4, p5, g5), K.bool.and_r(p1 && p2 && p3 && p4 && p5, p6, h)}
 
 # room for the bail's apps (ar <= 4 cells) from the node's room
 def stm.bdroom(+x: Hp.Cx, +ar: Nat, +L: List<&2, U32>, +t: Bk.Term, bd: SS.Bound,
@@ -523,7 +537,7 @@ def stm.node_bail.go(
           match kb:
             case STM.Kit{+kf}:
               match np:
-                case STM.NP{+pp, _, _, _, _}:
+                case STM.NP{+pp, _, _, _, _, _}:
                   match pp:
                     case STM.PP{+ep, _, _, _, _, +hmem, +hvm}:
                       match ep:

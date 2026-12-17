@@ -274,16 +274,19 @@ def tg3p.post_set.of(st: Cr.Cir.State, code_n: Nat, +x: Hp.Cx, +meta: Mc.Img.Tri
             ST.st.memok_set_l(x, S, r, v, st2, L2, bd, K.bool.and_r(P, M1, hb)))
           (L2, (hb2, rel))
         case 4n:
-          (+L2, +hb0) = h
+          (+L2, hb0) = h
           +S : Cr.Cir.State = Cr.Cir.State{regs, cells, free, next, first, image, pages, limit, input, out, outn}
           +ep = SE.se.prts.set_miss(p_args, 0n, r, v, S, hlen)
-          +P = Bool.not(loop_in) && U32.is_zero(Lg.St.reg(st2, Cg.Cg.r.cont(ar))) && SS.CgH(x, meta, nregs, st2, L2, List.append(&2, Hp.Rt, SS.ParamRts(S, p_args), rs_caller), sp, fs, [])
+          +A = Bool.not(loop_in) && U32.is_zero(Lg.St.reg(st2, Cg.Cg.r.cont(ar)))
+          +C1 = SS.CgH(x, meta, nregs, st2, L2, List.append(&2, Hp.Rt, SS.ParamRts(Lg.St.set(S, r, v), p_args), rs_caller), sp, fs, [])
+          +C0 = SS.CgH(x, meta, nregs, st2, L2, List.append(&2, Hp.Rt, SS.ParamRts(S, p_args), rs_caller), sp, fs, [])
           +M1 = SS.MemOk(x, Lg.St.set(S, r, v), st2, L2, bd)
-          +hb : {P && M1 == True{} : Bool} = (%ep : {Bool.not(loop_in) && U32.is_zero(Lg.St.reg(st2, Cg.Cg.r.cont(ar))) &&
-              SS.CgH(x, meta, nregs, st2, L2, List.append(&2, Hp.Rt, _, rs_caller), sp, fs, []) && M1 == True{} : Bool}; hb0)
-          +hb2 : {P && SS.MemOk(x, S, st2, L2, bd) == True{} : Bool} = K.bool.and_i(P, SS.MemOk(x, S, st2, L2, bd), K.bool.and_l(P, M1, hb),
-            ST.st.memok_set_l(x, S, r, v, st2, L2, bd, K.bool.and_r(P, M1, hb)))
-          (L2, hb2)
+          +M0 = SS.MemOk(x, S, st2, L2, bd)
+          +hA = K.bool.and_l(A, C1, K.bool.and_l(A && C1, M1, hb0))
+          +hC1 = K.bool.and_r(A, C1, K.bool.and_l(A && C1, M1, hb0))
+          +hM1 = K.bool.and_r(A && C1, M1, hb0)
+          +hC0 : {C0 == True{} : Bool} = (%ep : {SS.CgH(x, meta, nregs, st2, L2, List.append(&2, Hp.Rt, _, rs_caller), sp, fs, []) == True{} : Bool}; hC1)
+          (L2, K.bool.and_i(A && C0, M0, K.bool.and_i(A, C0, hA, hC0), ST.st.memok_set_l(x, S, r, v, st2, L2, bd, hM1)))
         case 5n+_:
           h
 
@@ -312,6 +315,47 @@ def tg3p.erv_ne(+ar: Nat, +nr: Nat, +k: Nat, +r: Nat,
   SE.se.nat_ne_gt(k, r, SE.se.nat_lt_of_succ_le(r, k,
     SE.se.nat_le_trans(1n+r, nr, k, SE.se.nat_succ_le_of_lt(r, nr, SE.se.env_reg_lt(ar, nr, r, h, ha)), hk)))
 
+# all.in, con_tail, con_pair across a register set
+def tg3p.allin_set(s: Cr.Cir.State, ps: List<&2, U32>, +x: Hp.Cx, +k: Nat, +w: U32, +L: List<&2, U32>,
+  +h: {Hp.V.all.in(ps, x, s, L) == True{} : Bool}) -> {Hp.V.all.in(ps, x, Lg.St.set(s, k, w), L) == True{} : Bool}:
+  match s:
+    case Cr.Cir.State{+regs, +cells, +free, +next, +first, +image, +pages, +limit, +input, +out, +outn}:
+      match ps:
+        case Nil{}:
+          {==}
+        case Con{+p, +rest}:
+          +S : Cr.Cir.State = Cr.Cir.State{regs, cells, free, next, first, image, pages, limit, input, out, outn}
+          K.bool.and_i(Hp.V.in(x, Lg.St.set(S, k, w), L, p), Hp.V.all.in(rest, x, Lg.St.set(S, k, w), L),
+            K.bool.and_l(Hp.V.in(x, S, L, p), Hp.V.all.in(rest, x, S, L), h),
+            tg3p.allin_set(S, rest, x, k, w, L, K.bool.and_r(Hp.V.in(x, S, L, p), Hp.V.all.in(rest, x, S, L), h)))
+
+def tg3p.ctail_set(s: Cr.Cir.State, m: Maybe<&2, Bk.Term>, +ds: List<&2, Bk.Def>, +c: U32, +v: Bk.Term, +k: Nat, +w: U32,
+  +h: {SS.ScrutValOk.con_tail(m, ds, s, c, v) == True{} : Bool}) ->
+  {SS.ScrutValOk.con_tail(m, ds, Lg.St.set(s, k, w), c, v) == True{} : Bool}:
+  match s:
+    case Cr.Cir.State{_, _, _, _, _, _, _, _, _, _, _}:
+      match m:
+        case Some{_}:
+          h
+        case None{}:
+          h
+
+def tg3p.cpair_set(s: Cr.Cir.State, mh: Maybe<&2, Bk.Term>, mt: Maybe<&2, Bk.Term>, +ds: List<&2, Bk.Def>, +ch: U32, +ct: U32,
+  +v: Bk.Term, +k: Nat, +w: U32,
+  +h: {SS.ScrutValOk.con_pair(mh, mt, ds, s, ch, ct, v) == True{} : Bool}) ->
+  {SS.ScrutValOk.con_pair(mh, mt, ds, Lg.St.set(s, k, w), ch, ct, v) == True{} : Bool}:
+  match s:
+    case Cr.Cir.State{_, _, _, _, _, _, _, _, _, _, _}:
+      match mh mt:
+        case Some{_} Some{_}:
+          h
+        case Some{_} None{}:
+          h
+        case None{} Some{_}:
+          h
+        case None{} None{}:
+          h
+
 # EnvOk across the set, nr up to nr2
 def tg3p.env_set(es: List<&2, SS.EnvItem>, +x: Hp.Cx, +meta: Mc.Img.Trie, +ar: Nat, +nr: Nat, +nr2: Nat,
   st: Cr.Cir.State, +L: List<&2, U32>, +k: Nat, +w: U32,
@@ -323,57 +367,467 @@ def tg3p.env_set(es: List<&2, SS.EnvItem>, +x: Hp.Cx, +meta: Mc.Img.Trie, +ar: N
   match es:
     case Nil{}:
       {==}
-    case Con{SS.EnvItem{+r, live, +t}, +rest}:
+    case Con{SS.EnvItem{+r, +live, +t}, +rest}:
       match st:
         case Cr.Cir.State{+regs, +cells, +free, +next, +first, +image, +pages, +limit, +input, +out, +outn}:
           +S : Cr.Cir.State = Cr.Cir.State{regs, cells, free, next, first, image, pages, limit, input, out, outn}
-          +S1 : Cr.Cir.State = Cr.Cir.State{List.set(&2, U32, regs, k, w), cells, free, next, first, image, pages, limit, input, out, outn}
           +g = U32.to_nat(next)
           +c = Lg.St.reg(S, r)
-          +c1 = Lg.St.reg(S1, r)
-          +A = SS.EnvRegValid(ar, nr, r)
-          +A2 = SS.EnvRegValid(ar, nr2, r)
-          +B = Hp.V.in(x, S, L, c)
-          +C = SS.V.held.at(x, meta, S, c, 0n, t)
-          +D = Hp.V.all.in(Hp.V.cells(g, cells, c), x, S, L)
-          +E = Bool.not(live) || El.Eval.vals(Hp.Cx.ds(x), t, False{})
-          +F = SS.EnvOk(x, meta, ar, nr, S, L, rest)
-          +hA = K.bool.and_l(A, B, K.bool.and_l(A && B, C, K.bool.and_l(A && B && C, D, K.bool.and_l(A && B && C && D, E, K.bool.and_l(A && B && C && D && E, F, he)))))
-          +hF = K.bool.and_r(A && B && C && D && E, F, he)
-          +h5 = K.bool.and_l(A && B && C && D && E, F, he)
-          +hne = tg3p.erv_ne(ar, nr, k, r, ha, hk, hA)
-          +ereg : {c1 == c : U32} = SE.se.tr.st_set_reg_miss(S, k, r, w, hne)
-          +h51 : {A && Hp.V.in(x, S1, L, c1) && SS.V.held.at(x, meta, S1, c1, 0n, t) &&
-              Hp.V.all.in(Hp.V.cells(g, cells, c1), x, S1, L) && E == True{} : Bool} =
-            (%Equal.sym(U32, c1, c, ereg) : {A && Hp.V.in(x, S1, L, _) && SS.V.held.at(x, meta, S1, _, 0n, t) &&
-              Hp.V.all.in(Hp.V.cells(g, cells, _), x, S1, L) && E == True{} : Bool}; h5)
-          +h52 : {True{} && Hp.V.in(x, S1, L, c1) && SS.V.held.at(x, meta, S1, c1, 0n, t) &&
-              Hp.V.all.in(Hp.V.cells(g, cells, c1), x, S1, L) && E == True{} : Bool} =
-            (%hA : {_ && Hp.V.in(x, S1, L, c1) && SS.V.held.at(x, meta, S1, c1, 0n, t) &&
-              Hp.V.all.in(Hp.V.cells(g, cells, c1), x, S1, L) && E == True{} : Bool}; h51)
-          +hA2 : {A2 == True{} : Bool} = SE.se.erv.weaken(ar, nr, nr2, r, hle, hA)
-          +h53 : {A2 && Hp.V.in(x, S1, L, c1) && SS.V.held.at(x, meta, S1, c1, 0n, t) &&
-              Hp.V.all.in(Hp.V.cells(g, cells, c1), x, S1, L) && E == True{} : Bool} =
-            (%Equal.sym(Bool, A2, True{}, hA2) : {_ && Hp.V.in(x, S1, L, c1) && SS.V.held.at(x, meta, S1, c1, 0n, t) &&
-              Hp.V.all.in(Hp.V.cells(g, cells, c1), x, S1, L) && E == True{} : Bool}; h52)
-          K.bool.and_i(A2 && Hp.V.in(x, S1, L, c1) && SS.V.held.at(x, meta, S1, c1, 0n, t) &&
-              Hp.V.all.in(Hp.V.cells(g, cells, c1), x, S1, L) && E, SS.EnvOk(x, meta, ar, nr2, S1, L, rest),
-            h53, tg3p.env_set(rest, x, meta, ar, nr, nr2, S, L, k, w, ha, hk, hle, hF))
+          +c1 = Lg.St.reg(Lg.St.set(S, k, w), r)
+          +hF = K.bool.and_r(SS.EnvRegValid(ar, nr, r) && Hp.V.in(x, S, L, c) && SS.V.held.at(x, meta, S, c, 0n, t) && Hp.V.all.in(Hp.V.cells(g, cells, c), x, S, L) && (Bool.not(live) || El.Eval.vals(Hp.Cx.ds(x), t, False{})), SS.EnvOk(x, meta, ar, nr, S, L, rest), he)
+          +h : {SS.EnvRegValid(ar, nr, r) && Hp.V.in(x, S, L, c) && SS.V.held.at(x, meta, S, c, 0n, t) && Hp.V.all.in(Hp.V.cells(g, cells, c), x, S, L) && (Bool.not(live) || El.Eval.vals(Hp.Cx.ds(x), t, False{})) == True{} : Bool} = K.bool.and_l(SS.EnvRegValid(ar, nr, r) && Hp.V.in(x, S, L, c) && SS.V.held.at(x, meta, S, c, 0n, t) && Hp.V.all.in(Hp.V.cells(g, cells, c), x, S, L) && (Bool.not(live) || El.Eval.vals(Hp.Cx.ds(x), t, False{})), SS.EnvOk(x, meta, ar, nr, S, L, rest), he)
+          +hA0 : {SS.EnvRegValid(ar, nr, r) == True{} : Bool} = K.bool.and_l(SS.EnvRegValid(ar, nr, r), Hp.V.in(x, S, L, c), K.bool.and_l(SS.EnvRegValid(ar, nr, r) && Hp.V.in(x, S, L, c), SS.V.held.at(x, meta, S, c, 0n, t), K.bool.and_l(SS.EnvRegValid(ar, nr, r) && Hp.V.in(x, S, L, c) && SS.V.held.at(x, meta, S, c, 0n, t), Hp.V.all.in(Hp.V.cells(g, cells, c), x, S, L), K.bool.and_l(SS.EnvRegValid(ar, nr, r) && Hp.V.in(x, S, L, c) && SS.V.held.at(x, meta, S, c, 0n, t) && Hp.V.all.in(Hp.V.cells(g, cells, c), x, S, L), (Bool.not(live) || El.Eval.vals(Hp.Cx.ds(x), t, False{})), h))))
+          +hn0 = tg3p.erv_ne(ar, nr, k, r, ha, hk, hA0)
+          +ec : {c1 == c : U32} = SE.se.tr.st_set_reg_miss(S, k, r, w, hn0)
+          +q0 : {SS.EnvRegValid(ar, nr2, r) == True{} : Bool} = SE.se.erv.weaken(ar, nr, nr2, r, hle, hA0)
+          +p1 : {Hp.V.in(x, S, L, c) == True{} : Bool} = K.bool.and_r(SS.EnvRegValid(ar, nr, r), Hp.V.in(x, S, L, c), K.bool.and_l(SS.EnvRegValid(ar, nr, r) && Hp.V.in(x, S, L, c), SS.V.held.at(x, meta, S, c, 0n, t), K.bool.and_l(SS.EnvRegValid(ar, nr, r) && Hp.V.in(x, S, L, c) && SS.V.held.at(x, meta, S, c, 0n, t), Hp.V.all.in(Hp.V.cells(g, cells, c), x, S, L), K.bool.and_l(SS.EnvRegValid(ar, nr, r) && Hp.V.in(x, S, L, c) && SS.V.held.at(x, meta, S, c, 0n, t) && Hp.V.all.in(Hp.V.cells(g, cells, c), x, S, L), (Bool.not(live) || El.Eval.vals(Hp.Cx.ds(x), t, False{})), h))))
+          +q1_0 : {Hp.V.in(x, Lg.St.set(S, k, w), L, c1) == True{} : Bool} =
+            (%Equal.sym(U32, c1, c, ec) : {Hp.V.in(x, Lg.St.set(S, k, w), L, _) == True{} : Bool}; p1)
+          +q1 = q1_0
+          +p2 : {SS.V.held.at(x, meta, S, c, 0n, t) == True{} : Bool} = K.bool.and_r(SS.EnvRegValid(ar, nr, r) && Hp.V.in(x, S, L, c), SS.V.held.at(x, meta, S, c, 0n, t), K.bool.and_l(SS.EnvRegValid(ar, nr, r) && Hp.V.in(x, S, L, c) && SS.V.held.at(x, meta, S, c, 0n, t), Hp.V.all.in(Hp.V.cells(g, cells, c), x, S, L), K.bool.and_l(SS.EnvRegValid(ar, nr, r) && Hp.V.in(x, S, L, c) && SS.V.held.at(x, meta, S, c, 0n, t) && Hp.V.all.in(Hp.V.cells(g, cells, c), x, S, L), (Bool.not(live) || El.Eval.vals(Hp.Cx.ds(x), t, False{})), h)))
+          +q2_0 : {SS.V.held.at(x, meta, Lg.St.set(S, k, w), c1, 0n, t) == True{} : Bool} =
+            (%Equal.sym(U32, c1, c, ec) : {SS.V.held.at(x, meta, Lg.St.set(S, k, w), _, 0n, t) == True{} : Bool}; p2)
+          +q2 = q2_0
+          +p3 : {Hp.V.all.in(Hp.V.cells(g, cells, c), x, S, L) == True{} : Bool} = K.bool.and_r(SS.EnvRegValid(ar, nr, r) && Hp.V.in(x, S, L, c) && SS.V.held.at(x, meta, S, c, 0n, t), Hp.V.all.in(Hp.V.cells(g, cells, c), x, S, L), K.bool.and_l(SS.EnvRegValid(ar, nr, r) && Hp.V.in(x, S, L, c) && SS.V.held.at(x, meta, S, c, 0n, t) && Hp.V.all.in(Hp.V.cells(g, cells, c), x, S, L), (Bool.not(live) || El.Eval.vals(Hp.Cx.ds(x), t, False{})), h))
+          +a3 = tg3p.allin_set(S, Hp.V.cells(g, cells, c), x, k, w, L, p3)
+          +q3_0 : {Hp.V.all.in(Hp.V.cells(g, cells, c1), x, Lg.St.set(S, k, w), L) == True{} : Bool} =
+            (%Equal.sym(U32, c1, c, ec) : {Hp.V.all.in(Hp.V.cells(g, cells, _), x, Lg.St.set(S, k, w), L) == True{} : Bool}; a3)
+          +q3 = q3_0
+          +p4 : {(Bool.not(live) || El.Eval.vals(Hp.Cx.ds(x), t, False{})) == True{} : Bool} = K.bool.and_r(SS.EnvRegValid(ar, nr, r) && Hp.V.in(x, S, L, c) && SS.V.held.at(x, meta, S, c, 0n, t) && Hp.V.all.in(Hp.V.cells(g, cells, c), x, S, L), (Bool.not(live) || El.Eval.vals(Hp.Cx.ds(x), t, False{})), h)
+          +q4_x : {(Bool.not(live) || El.Eval.vals(Hp.Cx.ds(x), t, False{})) == True{} : Bool} = p4
+          +q4 = q4_x
+          K.bool.and_i(SS.EnvRegValid(ar, nr2, r) && Hp.V.in(x, Lg.St.set(S, k, w), L, c1) && SS.V.held.at(x, meta, Lg.St.set(S, k, w), c1, 0n, t) && Hp.V.all.in(Hp.V.cells(g, cells, c1), x, Lg.St.set(S, k, w), L) && (Bool.not(live) || El.Eval.vals(Hp.Cx.ds(x), t, False{})), SS.EnvOk(x, meta, ar, nr2, Lg.St.set(S, k, w), L, rest), K.bool.and_i(SS.EnvRegValid(ar, nr2, r) && Hp.V.in(x, Lg.St.set(S, k, w), L, c1) && SS.V.held.at(x, meta, Lg.St.set(S, k, w), c1, 0n, t) && Hp.V.all.in(Hp.V.cells(g, cells, c1), x, Lg.St.set(S, k, w), L), (Bool.not(live) || El.Eval.vals(Hp.Cx.ds(x), t, False{})), K.bool.and_i(SS.EnvRegValid(ar, nr2, r) && Hp.V.in(x, Lg.St.set(S, k, w), L, c1) && SS.V.held.at(x, meta, Lg.St.set(S, k, w), c1, 0n, t), Hp.V.all.in(Hp.V.cells(g, cells, c1), x, Lg.St.set(S, k, w), L), K.bool.and_i(SS.EnvRegValid(ar, nr2, r) && Hp.V.in(x, Lg.St.set(S, k, w), L, c1), SS.V.held.at(x, meta, Lg.St.set(S, k, w), c1, 0n, t), K.bool.and_i(SS.EnvRegValid(ar, nr2, r), Hp.V.in(x, Lg.St.set(S, k, w), L, c1), q0, q1), q2), q3), q4), tg3p.env_set(rest, x, meta, ar, nr, nr2, S, L, k, w, ha, hk, hle, hF))
 
-def tg3p.zz_vin(+x: Hp.Cx, s: Cr.Cir.State, +k: Nat, +w: U32, +L: List<&2, U32>, +c: U32,
-  +h: {Hp.V.in(x, s, L, c) == True{} : Bool}) -> {Hp.V.in(x, Lg.St.set(s, k, w), L, c) == True{} : Bool}:
+# one scrutinee's ScOk across the set, nr up to nr2
+def tg3p.sc_set(s: Cg.Cg.Scrut, +q: Bk.Quan, +v: Bk.Term, +x: Hp.Cx, +meta: Mc.Img.Trie, +ar: Nat, +nr: Nat, +nr2: Nat,
+  st: Cr.Cir.State, +L: List<&2, U32>, +k: Nat, +w: U32,
+  +ha: {Nat.is_le(Cg.Cg.r.first(ar), nr) == True{} : Bool},
+  +hk: {Nat.is_le(nr, k) == True{} : Bool},
+  +hle: {Nat.is_le(nr, nr2) == True{} : Bool},
+  +h: {STM.stm.ScOk(x, meta, ar, nr, st, L, s, q, v) == True{} : Bool}) ->
+  {STM.stm.ScOk(x, meta, ar, nr2, Lg.St.set(st, k, w), L, s, q, v) == True{} : Bool}:
+  match s:
+    case Cg.Cg.Scrut.cell{+r}:
+      match st:
+        case Cr.Cir.State{+regs, +cells, +free, +next, +first, +image, +pages, +limit, +input, +out, +outn}:
+          +S : Cr.Cir.State = Cr.Cir.State{regs, cells, free, next, first, image, pages, limit, input, out, outn}
+          +g = U32.to_nat(next)
+          +c = Lg.St.reg(S, r)
+          +c1 = Lg.St.reg(Lg.St.set(S, k, w), r)
+          +hA0 : {SS.EnvRegValid(ar, nr, r) == True{} : Bool} = K.bool.and_l(SS.EnvRegValid(ar, nr, r), Hp.V.in(x, S, L, c), K.bool.and_l(SS.EnvRegValid(ar, nr, r) && Hp.V.in(x, S, L, c), SS.V.held.at(x, meta, S, c, 0n, v), K.bool.and_l(SS.EnvRegValid(ar, nr, r) && Hp.V.in(x, S, L, c) && SS.V.held.at(x, meta, S, c, 0n, v), Hp.V.all.in(Hp.V.cells(g, cells, c), x, S, L), K.bool.and_l(SS.EnvRegValid(ar, nr, r) && Hp.V.in(x, S, L, c) && SS.V.held.at(x, meta, S, c, 0n, v) && Hp.V.all.in(Hp.V.cells(g, cells, c), x, S, L), (Bool.not(El.Quan.live(q)) || El.Eval.vals(Hp.Cx.ds(x), v, False{})), h))))
+          +hn0 = tg3p.erv_ne(ar, nr, k, r, ha, hk, hA0)
+          +ec : {c1 == c : U32} = SE.se.tr.st_set_reg_miss(S, k, r, w, hn0)
+          +q0 : {SS.EnvRegValid(ar, nr2, r) == True{} : Bool} = SE.se.erv.weaken(ar, nr, nr2, r, hle, hA0)
+          +p1 : {Hp.V.in(x, S, L, c) == True{} : Bool} = K.bool.and_r(SS.EnvRegValid(ar, nr, r), Hp.V.in(x, S, L, c), K.bool.and_l(SS.EnvRegValid(ar, nr, r) && Hp.V.in(x, S, L, c), SS.V.held.at(x, meta, S, c, 0n, v), K.bool.and_l(SS.EnvRegValid(ar, nr, r) && Hp.V.in(x, S, L, c) && SS.V.held.at(x, meta, S, c, 0n, v), Hp.V.all.in(Hp.V.cells(g, cells, c), x, S, L), K.bool.and_l(SS.EnvRegValid(ar, nr, r) && Hp.V.in(x, S, L, c) && SS.V.held.at(x, meta, S, c, 0n, v) && Hp.V.all.in(Hp.V.cells(g, cells, c), x, S, L), (Bool.not(El.Quan.live(q)) || El.Eval.vals(Hp.Cx.ds(x), v, False{})), h))))
+          +q1_0 : {Hp.V.in(x, Lg.St.set(S, k, w), L, c1) == True{} : Bool} =
+            (%Equal.sym(U32, c1, c, ec) : {Hp.V.in(x, Lg.St.set(S, k, w), L, _) == True{} : Bool}; p1)
+          +q1 = q1_0
+          +p2 : {SS.V.held.at(x, meta, S, c, 0n, v) == True{} : Bool} = K.bool.and_r(SS.EnvRegValid(ar, nr, r) && Hp.V.in(x, S, L, c), SS.V.held.at(x, meta, S, c, 0n, v), K.bool.and_l(SS.EnvRegValid(ar, nr, r) && Hp.V.in(x, S, L, c) && SS.V.held.at(x, meta, S, c, 0n, v), Hp.V.all.in(Hp.V.cells(g, cells, c), x, S, L), K.bool.and_l(SS.EnvRegValid(ar, nr, r) && Hp.V.in(x, S, L, c) && SS.V.held.at(x, meta, S, c, 0n, v) && Hp.V.all.in(Hp.V.cells(g, cells, c), x, S, L), (Bool.not(El.Quan.live(q)) || El.Eval.vals(Hp.Cx.ds(x), v, False{})), h)))
+          +q2_0 : {SS.V.held.at(x, meta, Lg.St.set(S, k, w), c1, 0n, v) == True{} : Bool} =
+            (%Equal.sym(U32, c1, c, ec) : {SS.V.held.at(x, meta, Lg.St.set(S, k, w), _, 0n, v) == True{} : Bool}; p2)
+          +q2 = q2_0
+          +p3 : {Hp.V.all.in(Hp.V.cells(g, cells, c), x, S, L) == True{} : Bool} = K.bool.and_r(SS.EnvRegValid(ar, nr, r) && Hp.V.in(x, S, L, c) && SS.V.held.at(x, meta, S, c, 0n, v), Hp.V.all.in(Hp.V.cells(g, cells, c), x, S, L), K.bool.and_l(SS.EnvRegValid(ar, nr, r) && Hp.V.in(x, S, L, c) && SS.V.held.at(x, meta, S, c, 0n, v) && Hp.V.all.in(Hp.V.cells(g, cells, c), x, S, L), (Bool.not(El.Quan.live(q)) || El.Eval.vals(Hp.Cx.ds(x), v, False{})), h))
+          +a3 = tg3p.allin_set(S, Hp.V.cells(g, cells, c), x, k, w, L, p3)
+          +q3_0 : {Hp.V.all.in(Hp.V.cells(g, cells, c1), x, Lg.St.set(S, k, w), L) == True{} : Bool} =
+            (%Equal.sym(U32, c1, c, ec) : {Hp.V.all.in(Hp.V.cells(g, cells, _), x, Lg.St.set(S, k, w), L) == True{} : Bool}; a3)
+          +q3 = q3_0
+          +p4 : {(Bool.not(El.Quan.live(q)) || El.Eval.vals(Hp.Cx.ds(x), v, False{})) == True{} : Bool} = K.bool.and_r(SS.EnvRegValid(ar, nr, r) && Hp.V.in(x, S, L, c) && SS.V.held.at(x, meta, S, c, 0n, v) && Hp.V.all.in(Hp.V.cells(g, cells, c), x, S, L), (Bool.not(El.Quan.live(q)) || El.Eval.vals(Hp.Cx.ds(x), v, False{})), h)
+          +q4_x : {(Bool.not(El.Quan.live(q)) || El.Eval.vals(Hp.Cx.ds(x), v, False{})) == True{} : Bool} = p4
+          +q4 = q4_x
+          K.bool.and_i(SS.EnvRegValid(ar, nr2, r) && Hp.V.in(x, Lg.St.set(S, k, w), L, c1) && SS.V.held.at(x, meta, Lg.St.set(S, k, w), c1, 0n, v) && Hp.V.all.in(Hp.V.cells(g, cells, c1), x, Lg.St.set(S, k, w), L), (Bool.not(El.Quan.live(q)) || El.Eval.vals(Hp.Cx.ds(x), v, False{})), K.bool.and_i(SS.EnvRegValid(ar, nr2, r) && Hp.V.in(x, Lg.St.set(S, k, w), L, c1) && SS.V.held.at(x, meta, Lg.St.set(S, k, w), c1, 0n, v), Hp.V.all.in(Hp.V.cells(g, cells, c1), x, Lg.St.set(S, k, w), L), K.bool.and_i(SS.EnvRegValid(ar, nr2, r) && Hp.V.in(x, Lg.St.set(S, k, w), L, c1), SS.V.held.at(x, meta, Lg.St.set(S, k, w), c1, 0n, v), K.bool.and_i(SS.EnvRegValid(ar, nr2, r), Hp.V.in(x, Lg.St.set(S, k, w), L, c1), q0, q1), q2), q3), q4)
+    case Cg.Cg.Scrut.unit{}:
+      h
+    case Cg.Cg.Scrut.nat_rem{+r, +sub}:
+      match st:
+        case Cr.Cir.State{+regs, +cells, +free, +next, +first, +image, +pages, +limit, +input, +out, +outn}:
+          +S : Cr.Cir.State = Cr.Cir.State{regs, cells, free, next, first, image, pages, limit, input, out, outn}
+          +g = U32.to_nat(next)
+          +c = Lg.St.reg(S, r)
+          +c1 = Lg.St.reg(Lg.St.set(S, k, w), r)
+          +hA0 : {SS.EnvRegValid(ar, nr, r) == True{} : Bool} = K.bool.and_l(SS.EnvRegValid(ar, nr, r), Hp.V.in(x, S, L, c), K.bool.and_l(SS.EnvRegValid(ar, nr, r) && Hp.V.in(x, S, L, c), U32.is_eq(Hp.Tg(cells, c), Mc.T.nat()), K.bool.and_l(SS.EnvRegValid(ar, nr, r) && Hp.V.in(x, S, L, c) && U32.is_eq(Hp.Tg(cells, c), Mc.T.nat()), U32.is_le(sub, Hp.Fd(2n, cells, c)), K.bool.and_l(SS.EnvRegValid(ar, nr, r) && Hp.V.in(x, S, L, c) && U32.is_eq(Hp.Tg(cells, c), Mc.T.nat()) && U32.is_le(sub, Hp.Fd(2n, cells, c)), C.Term.is_eq(v, Hp.V.nat(U32.to_nat(U32.sub(Hp.Fd(2n, cells, c), sub)))), K.bool.and_l(SS.EnvRegValid(ar, nr, r) && Hp.V.in(x, S, L, c) && U32.is_eq(Hp.Tg(cells, c), Mc.T.nat()) && U32.is_le(sub, Hp.Fd(2n, cells, c)) && C.Term.is_eq(v, Hp.V.nat(U32.to_nat(U32.sub(Hp.Fd(2n, cells, c), sub)))), El.Quan.live(q), h)))))
+          +hn0 = tg3p.erv_ne(ar, nr, k, r, ha, hk, hA0)
+          +ec : {c1 == c : U32} = SE.se.tr.st_set_reg_miss(S, k, r, w, hn0)
+          +q0 : {SS.EnvRegValid(ar, nr2, r) == True{} : Bool} = SE.se.erv.weaken(ar, nr, nr2, r, hle, hA0)
+          +p1 : {Hp.V.in(x, S, L, c) == True{} : Bool} = K.bool.and_r(SS.EnvRegValid(ar, nr, r), Hp.V.in(x, S, L, c), K.bool.and_l(SS.EnvRegValid(ar, nr, r) && Hp.V.in(x, S, L, c), U32.is_eq(Hp.Tg(cells, c), Mc.T.nat()), K.bool.and_l(SS.EnvRegValid(ar, nr, r) && Hp.V.in(x, S, L, c) && U32.is_eq(Hp.Tg(cells, c), Mc.T.nat()), U32.is_le(sub, Hp.Fd(2n, cells, c)), K.bool.and_l(SS.EnvRegValid(ar, nr, r) && Hp.V.in(x, S, L, c) && U32.is_eq(Hp.Tg(cells, c), Mc.T.nat()) && U32.is_le(sub, Hp.Fd(2n, cells, c)), C.Term.is_eq(v, Hp.V.nat(U32.to_nat(U32.sub(Hp.Fd(2n, cells, c), sub)))), K.bool.and_l(SS.EnvRegValid(ar, nr, r) && Hp.V.in(x, S, L, c) && U32.is_eq(Hp.Tg(cells, c), Mc.T.nat()) && U32.is_le(sub, Hp.Fd(2n, cells, c)) && C.Term.is_eq(v, Hp.V.nat(U32.to_nat(U32.sub(Hp.Fd(2n, cells, c), sub)))), El.Quan.live(q), h)))))
+          +q1_0 : {Hp.V.in(x, Lg.St.set(S, k, w), L, c1) == True{} : Bool} =
+            (%Equal.sym(U32, c1, c, ec) : {Hp.V.in(x, Lg.St.set(S, k, w), L, _) == True{} : Bool}; p1)
+          +q1 = q1_0
+          +p2 : {U32.is_eq(Hp.Tg(cells, c), Mc.T.nat()) == True{} : Bool} = K.bool.and_r(SS.EnvRegValid(ar, nr, r) && Hp.V.in(x, S, L, c), U32.is_eq(Hp.Tg(cells, c), Mc.T.nat()), K.bool.and_l(SS.EnvRegValid(ar, nr, r) && Hp.V.in(x, S, L, c) && U32.is_eq(Hp.Tg(cells, c), Mc.T.nat()), U32.is_le(sub, Hp.Fd(2n, cells, c)), K.bool.and_l(SS.EnvRegValid(ar, nr, r) && Hp.V.in(x, S, L, c) && U32.is_eq(Hp.Tg(cells, c), Mc.T.nat()) && U32.is_le(sub, Hp.Fd(2n, cells, c)), C.Term.is_eq(v, Hp.V.nat(U32.to_nat(U32.sub(Hp.Fd(2n, cells, c), sub)))), K.bool.and_l(SS.EnvRegValid(ar, nr, r) && Hp.V.in(x, S, L, c) && U32.is_eq(Hp.Tg(cells, c), Mc.T.nat()) && U32.is_le(sub, Hp.Fd(2n, cells, c)) && C.Term.is_eq(v, Hp.V.nat(U32.to_nat(U32.sub(Hp.Fd(2n, cells, c), sub)))), El.Quan.live(q), h))))
+          +q2_0 : {U32.is_eq(Hp.Tg(cells, c1), Mc.T.nat()) == True{} : Bool} =
+            (%Equal.sym(U32, c1, c, ec) : {U32.is_eq(Hp.Tg(cells, _), Mc.T.nat()) == True{} : Bool}; p2)
+          +q2 = q2_0
+          +p3 : {U32.is_le(sub, Hp.Fd(2n, cells, c)) == True{} : Bool} = K.bool.and_r(SS.EnvRegValid(ar, nr, r) && Hp.V.in(x, S, L, c) && U32.is_eq(Hp.Tg(cells, c), Mc.T.nat()), U32.is_le(sub, Hp.Fd(2n, cells, c)), K.bool.and_l(SS.EnvRegValid(ar, nr, r) && Hp.V.in(x, S, L, c) && U32.is_eq(Hp.Tg(cells, c), Mc.T.nat()) && U32.is_le(sub, Hp.Fd(2n, cells, c)), C.Term.is_eq(v, Hp.V.nat(U32.to_nat(U32.sub(Hp.Fd(2n, cells, c), sub)))), K.bool.and_l(SS.EnvRegValid(ar, nr, r) && Hp.V.in(x, S, L, c) && U32.is_eq(Hp.Tg(cells, c), Mc.T.nat()) && U32.is_le(sub, Hp.Fd(2n, cells, c)) && C.Term.is_eq(v, Hp.V.nat(U32.to_nat(U32.sub(Hp.Fd(2n, cells, c), sub)))), El.Quan.live(q), h)))
+          +q3_0 : {U32.is_le(sub, Hp.Fd(2n, cells, c1)) == True{} : Bool} =
+            (%Equal.sym(U32, c1, c, ec) : {U32.is_le(sub, Hp.Fd(2n, cells, _)) == True{} : Bool}; p3)
+          +q3 = q3_0
+          +p4 : {C.Term.is_eq(v, Hp.V.nat(U32.to_nat(U32.sub(Hp.Fd(2n, cells, c), sub)))) == True{} : Bool} = K.bool.and_r(SS.EnvRegValid(ar, nr, r) && Hp.V.in(x, S, L, c) && U32.is_eq(Hp.Tg(cells, c), Mc.T.nat()) && U32.is_le(sub, Hp.Fd(2n, cells, c)), C.Term.is_eq(v, Hp.V.nat(U32.to_nat(U32.sub(Hp.Fd(2n, cells, c), sub)))), K.bool.and_l(SS.EnvRegValid(ar, nr, r) && Hp.V.in(x, S, L, c) && U32.is_eq(Hp.Tg(cells, c), Mc.T.nat()) && U32.is_le(sub, Hp.Fd(2n, cells, c)) && C.Term.is_eq(v, Hp.V.nat(U32.to_nat(U32.sub(Hp.Fd(2n, cells, c), sub)))), El.Quan.live(q), h))
+          +q4_0 : {C.Term.is_eq(v, Hp.V.nat(U32.to_nat(U32.sub(Hp.Fd(2n, cells, c1), sub)))) == True{} : Bool} =
+            (%Equal.sym(U32, c1, c, ec) : {C.Term.is_eq(v, Hp.V.nat(U32.to_nat(U32.sub(Hp.Fd(2n, cells, _), sub)))) == True{} : Bool}; p4)
+          +q4 = q4_0
+          +p5 : {El.Quan.live(q) == True{} : Bool} = K.bool.and_r(SS.EnvRegValid(ar, nr, r) && Hp.V.in(x, S, L, c) && U32.is_eq(Hp.Tg(cells, c), Mc.T.nat()) && U32.is_le(sub, Hp.Fd(2n, cells, c)) && C.Term.is_eq(v, Hp.V.nat(U32.to_nat(U32.sub(Hp.Fd(2n, cells, c), sub)))), El.Quan.live(q), h)
+          +q5_x : {El.Quan.live(q) == True{} : Bool} = p5
+          +q5 = q5_x
+          K.bool.and_i(SS.EnvRegValid(ar, nr2, r) && Hp.V.in(x, Lg.St.set(S, k, w), L, c1) && U32.is_eq(Hp.Tg(cells, c1), Mc.T.nat()) && U32.is_le(sub, Hp.Fd(2n, cells, c1)) && C.Term.is_eq(v, Hp.V.nat(U32.to_nat(U32.sub(Hp.Fd(2n, cells, c1), sub)))), El.Quan.live(q), K.bool.and_i(SS.EnvRegValid(ar, nr2, r) && Hp.V.in(x, Lg.St.set(S, k, w), L, c1) && U32.is_eq(Hp.Tg(cells, c1), Mc.T.nat()) && U32.is_le(sub, Hp.Fd(2n, cells, c1)), C.Term.is_eq(v, Hp.V.nat(U32.to_nat(U32.sub(Hp.Fd(2n, cells, c1), sub)))), K.bool.and_i(SS.EnvRegValid(ar, nr2, r) && Hp.V.in(x, Lg.St.set(S, k, w), L, c1) && U32.is_eq(Hp.Tg(cells, c1), Mc.T.nat()), U32.is_le(sub, Hp.Fd(2n, cells, c1)), K.bool.and_i(SS.EnvRegValid(ar, nr2, r) && Hp.V.in(x, Lg.St.set(S, k, w), L, c1), U32.is_eq(Hp.Tg(cells, c1), Mc.T.nat()), K.bool.and_i(SS.EnvRegValid(ar, nr2, r), Hp.V.in(x, Lg.St.set(S, k, w), L, c1), q0, q1), q2), q3), q4), q5)
+    case Cg.Cg.Scrut.con_tail{+rt}:
+      match st:
+        case Cr.Cir.State{+regs, +cells, +free, +next, +first, +image, +pages, +limit, +input, +out, +outn}:
+          +S : Cr.Cir.State = Cr.Cir.State{regs, cells, free, next, first, image, pages, limit, input, out, outn}
+          +g = U32.to_nat(next)
+          +c = Lg.St.reg(S, rt)
+          +c1 = Lg.St.reg(Lg.St.set(S, k, w), rt)
+          +hA0 : {SS.EnvRegValid(ar, nr, rt) == True{} : Bool} = K.bool.and_l(SS.EnvRegValid(ar, nr, rt), Hp.V.in(x, S, L, c), K.bool.and_l(SS.EnvRegValid(ar, nr, rt) && Hp.V.in(x, S, L, c), Hp.V.all.in(Hp.V.cells(g, cells, c), x, S, L), K.bool.and_l(SS.EnvRegValid(ar, nr, rt) && Hp.V.in(x, S, L, c) && Hp.V.all.in(Hp.V.cells(g, cells, c), x, S, L), SS.ScrutValOk.con_tail(SS.V.at(x, meta, S, c, 0n), Hp.Cx.ds(x), S, c, v), K.bool.and_l(SS.EnvRegValid(ar, nr, rt) && Hp.V.in(x, S, L, c) && Hp.V.all.in(Hp.V.cells(g, cells, c), x, S, L) && SS.ScrutValOk.con_tail(SS.V.at(x, meta, S, c, 0n), Hp.Cx.ds(x), S, c, v), El.Quan.live(q), h))))
+          +hn0 = tg3p.erv_ne(ar, nr, k, rt, ha, hk, hA0)
+          +ec : {c1 == c : U32} = SE.se.tr.st_set_reg_miss(S, k, rt, w, hn0)
+          +q0 : {SS.EnvRegValid(ar, nr2, rt) == True{} : Bool} = SE.se.erv.weaken(ar, nr, nr2, rt, hle, hA0)
+          +p1 : {Hp.V.in(x, S, L, c) == True{} : Bool} = K.bool.and_r(SS.EnvRegValid(ar, nr, rt), Hp.V.in(x, S, L, c), K.bool.and_l(SS.EnvRegValid(ar, nr, rt) && Hp.V.in(x, S, L, c), Hp.V.all.in(Hp.V.cells(g, cells, c), x, S, L), K.bool.and_l(SS.EnvRegValid(ar, nr, rt) && Hp.V.in(x, S, L, c) && Hp.V.all.in(Hp.V.cells(g, cells, c), x, S, L), SS.ScrutValOk.con_tail(SS.V.at(x, meta, S, c, 0n), Hp.Cx.ds(x), S, c, v), K.bool.and_l(SS.EnvRegValid(ar, nr, rt) && Hp.V.in(x, S, L, c) && Hp.V.all.in(Hp.V.cells(g, cells, c), x, S, L) && SS.ScrutValOk.con_tail(SS.V.at(x, meta, S, c, 0n), Hp.Cx.ds(x), S, c, v), El.Quan.live(q), h))))
+          +q1_0 : {Hp.V.in(x, Lg.St.set(S, k, w), L, c1) == True{} : Bool} =
+            (%Equal.sym(U32, c1, c, ec) : {Hp.V.in(x, Lg.St.set(S, k, w), L, _) == True{} : Bool}; p1)
+          +q1 = q1_0
+          +p2 : {Hp.V.all.in(Hp.V.cells(g, cells, c), x, S, L) == True{} : Bool} = K.bool.and_r(SS.EnvRegValid(ar, nr, rt) && Hp.V.in(x, S, L, c), Hp.V.all.in(Hp.V.cells(g, cells, c), x, S, L), K.bool.and_l(SS.EnvRegValid(ar, nr, rt) && Hp.V.in(x, S, L, c) && Hp.V.all.in(Hp.V.cells(g, cells, c), x, S, L), SS.ScrutValOk.con_tail(SS.V.at(x, meta, S, c, 0n), Hp.Cx.ds(x), S, c, v), K.bool.and_l(SS.EnvRegValid(ar, nr, rt) && Hp.V.in(x, S, L, c) && Hp.V.all.in(Hp.V.cells(g, cells, c), x, S, L) && SS.ScrutValOk.con_tail(SS.V.at(x, meta, S, c, 0n), Hp.Cx.ds(x), S, c, v), El.Quan.live(q), h)))
+          +a2 = tg3p.allin_set(S, Hp.V.cells(g, cells, c), x, k, w, L, p2)
+          +q2_0 : {Hp.V.all.in(Hp.V.cells(g, cells, c1), x, Lg.St.set(S, k, w), L) == True{} : Bool} =
+            (%Equal.sym(U32, c1, c, ec) : {Hp.V.all.in(Hp.V.cells(g, cells, _), x, Lg.St.set(S, k, w), L) == True{} : Bool}; a2)
+          +q2 = q2_0
+          +p3 : {SS.ScrutValOk.con_tail(SS.V.at(x, meta, S, c, 0n), Hp.Cx.ds(x), S, c, v) == True{} : Bool} = K.bool.and_r(SS.EnvRegValid(ar, nr, rt) && Hp.V.in(x, S, L, c) && Hp.V.all.in(Hp.V.cells(g, cells, c), x, S, L), SS.ScrutValOk.con_tail(SS.V.at(x, meta, S, c, 0n), Hp.Cx.ds(x), S, c, v), K.bool.and_l(SS.EnvRegValid(ar, nr, rt) && Hp.V.in(x, S, L, c) && Hp.V.all.in(Hp.V.cells(g, cells, c), x, S, L) && SS.ScrutValOk.con_tail(SS.V.at(x, meta, S, c, 0n), Hp.Cx.ds(x), S, c, v), El.Quan.live(q), h))
+          +a3 = tg3p.ctail_set(S, SS.V.at(x, meta, S, c, 0n), Hp.Cx.ds(x), c, v, k, w, p3)
+          +q3_0 : {SS.ScrutValOk.con_tail(SS.V.at(x, meta, Lg.St.set(S, k, w), c1, 0n), Hp.Cx.ds(x), Lg.St.set(S, k, w), c1, v) == True{} : Bool} =
+            (%Equal.sym(U32, c1, c, ec) : {SS.ScrutValOk.con_tail(SS.V.at(x, meta, Lg.St.set(S, k, w), _, 0n), Hp.Cx.ds(x), Lg.St.set(S, k, w), _, v) == True{} : Bool}; a3)
+          +q3 = q3_0
+          +p4 : {El.Quan.live(q) == True{} : Bool} = K.bool.and_r(SS.EnvRegValid(ar, nr, rt) && Hp.V.in(x, S, L, c) && Hp.V.all.in(Hp.V.cells(g, cells, c), x, S, L) && SS.ScrutValOk.con_tail(SS.V.at(x, meta, S, c, 0n), Hp.Cx.ds(x), S, c, v), El.Quan.live(q), h)
+          +q4_x : {El.Quan.live(q) == True{} : Bool} = p4
+          +q4 = q4_x
+          K.bool.and_i(SS.EnvRegValid(ar, nr2, rt) && Hp.V.in(x, Lg.St.set(S, k, w), L, c1) && Hp.V.all.in(Hp.V.cells(g, cells, c1), x, Lg.St.set(S, k, w), L) && SS.ScrutValOk.con_tail(SS.V.at(x, meta, Lg.St.set(S, k, w), c1, 0n), Hp.Cx.ds(x), Lg.St.set(S, k, w), c1, v), El.Quan.live(q), K.bool.and_i(SS.EnvRegValid(ar, nr2, rt) && Hp.V.in(x, Lg.St.set(S, k, w), L, c1) && Hp.V.all.in(Hp.V.cells(g, cells, c1), x, Lg.St.set(S, k, w), L), SS.ScrutValOk.con_tail(SS.V.at(x, meta, Lg.St.set(S, k, w), c1, 0n), Hp.Cx.ds(x), Lg.St.set(S, k, w), c1, v), K.bool.and_i(SS.EnvRegValid(ar, nr2, rt) && Hp.V.in(x, Lg.St.set(S, k, w), L, c1), Hp.V.all.in(Hp.V.cells(g, cells, c1), x, Lg.St.set(S, k, w), L), K.bool.and_i(SS.EnvRegValid(ar, nr2, rt), Hp.V.in(x, Lg.St.set(S, k, w), L, c1), q0, q1), q2), q3), q4)
+    case Cg.Cg.Scrut.con_pair{+rh, +rt}:
+      match st:
+        case Cr.Cir.State{+regs, +cells, +free, +next, +first, +image, +pages, +limit, +input, +out, +outn}:
+          +S : Cr.Cir.State = Cr.Cir.State{regs, cells, free, next, first, image, pages, limit, input, out, outn}
+          +g = U32.to_nat(next)
+          +ch = Lg.St.reg(S, rh)
+          +ch1 = Lg.St.reg(Lg.St.set(S, k, w), rh)
+          +ct = Lg.St.reg(S, rt)
+          +ct1 = Lg.St.reg(Lg.St.set(S, k, w), rt)
+          +hA0 : {SS.EnvRegValid(ar, nr, rh) == True{} : Bool} = K.bool.and_l(SS.EnvRegValid(ar, nr, rh), SS.EnvRegValid(ar, nr, rt), K.bool.and_l(SS.EnvRegValid(ar, nr, rh) && SS.EnvRegValid(ar, nr, rt), Hp.V.in(x, S, L, ch), K.bool.and_l(SS.EnvRegValid(ar, nr, rh) && SS.EnvRegValid(ar, nr, rt) && Hp.V.in(x, S, L, ch), Hp.V.in(x, S, L, ct), K.bool.and_l(SS.EnvRegValid(ar, nr, rh) && SS.EnvRegValid(ar, nr, rt) && Hp.V.in(x, S, L, ch) && Hp.V.in(x, S, L, ct), Hp.V.all.in(Hp.V.cells(g, cells, ch), x, S, L), K.bool.and_l(SS.EnvRegValid(ar, nr, rh) && SS.EnvRegValid(ar, nr, rt) && Hp.V.in(x, S, L, ch) && Hp.V.in(x, S, L, ct) && Hp.V.all.in(Hp.V.cells(g, cells, ch), x, S, L), Hp.V.all.in(Hp.V.cells(g, cells, ct), x, S, L), K.bool.and_l(SS.EnvRegValid(ar, nr, rh) && SS.EnvRegValid(ar, nr, rt) && Hp.V.in(x, S, L, ch) && Hp.V.in(x, S, L, ct) && Hp.V.all.in(Hp.V.cells(g, cells, ch), x, S, L) && Hp.V.all.in(Hp.V.cells(g, cells, ct), x, S, L), SS.ScrutValOk.con_pair(SS.V.at(x, meta, S, ch, 0n), SS.V.at(x, meta, S, ct, 0n), Hp.Cx.ds(x), S, ch, ct, v), K.bool.and_l(SS.EnvRegValid(ar, nr, rh) && SS.EnvRegValid(ar, nr, rt) && Hp.V.in(x, S, L, ch) && Hp.V.in(x, S, L, ct) && Hp.V.all.in(Hp.V.cells(g, cells, ch), x, S, L) && Hp.V.all.in(Hp.V.cells(g, cells, ct), x, S, L) && SS.ScrutValOk.con_pair(SS.V.at(x, meta, S, ch, 0n), SS.V.at(x, meta, S, ct, 0n), Hp.Cx.ds(x), S, ch, ct, v), El.Quan.live(q), h)))))))
+          +hn0 = tg3p.erv_ne(ar, nr, k, rh, ha, hk, hA0)
+          +ech : {ch1 == ch : U32} = SE.se.tr.st_set_reg_miss(S, k, rh, w, hn0)
+          +hA1 : {SS.EnvRegValid(ar, nr, rt) == True{} : Bool} = K.bool.and_r(SS.EnvRegValid(ar, nr, rh), SS.EnvRegValid(ar, nr, rt), K.bool.and_l(SS.EnvRegValid(ar, nr, rh) && SS.EnvRegValid(ar, nr, rt), Hp.V.in(x, S, L, ch), K.bool.and_l(SS.EnvRegValid(ar, nr, rh) && SS.EnvRegValid(ar, nr, rt) && Hp.V.in(x, S, L, ch), Hp.V.in(x, S, L, ct), K.bool.and_l(SS.EnvRegValid(ar, nr, rh) && SS.EnvRegValid(ar, nr, rt) && Hp.V.in(x, S, L, ch) && Hp.V.in(x, S, L, ct), Hp.V.all.in(Hp.V.cells(g, cells, ch), x, S, L), K.bool.and_l(SS.EnvRegValid(ar, nr, rh) && SS.EnvRegValid(ar, nr, rt) && Hp.V.in(x, S, L, ch) && Hp.V.in(x, S, L, ct) && Hp.V.all.in(Hp.V.cells(g, cells, ch), x, S, L), Hp.V.all.in(Hp.V.cells(g, cells, ct), x, S, L), K.bool.and_l(SS.EnvRegValid(ar, nr, rh) && SS.EnvRegValid(ar, nr, rt) && Hp.V.in(x, S, L, ch) && Hp.V.in(x, S, L, ct) && Hp.V.all.in(Hp.V.cells(g, cells, ch), x, S, L) && Hp.V.all.in(Hp.V.cells(g, cells, ct), x, S, L), SS.ScrutValOk.con_pair(SS.V.at(x, meta, S, ch, 0n), SS.V.at(x, meta, S, ct, 0n), Hp.Cx.ds(x), S, ch, ct, v), K.bool.and_l(SS.EnvRegValid(ar, nr, rh) && SS.EnvRegValid(ar, nr, rt) && Hp.V.in(x, S, L, ch) && Hp.V.in(x, S, L, ct) && Hp.V.all.in(Hp.V.cells(g, cells, ch), x, S, L) && Hp.V.all.in(Hp.V.cells(g, cells, ct), x, S, L) && SS.ScrutValOk.con_pair(SS.V.at(x, meta, S, ch, 0n), SS.V.at(x, meta, S, ct, 0n), Hp.Cx.ds(x), S, ch, ct, v), El.Quan.live(q), h)))))))
+          +hn1 = tg3p.erv_ne(ar, nr, k, rt, ha, hk, hA1)
+          +ect : {ct1 == ct : U32} = SE.se.tr.st_set_reg_miss(S, k, rt, w, hn1)
+          +q0 : {SS.EnvRegValid(ar, nr2, rh) == True{} : Bool} = SE.se.erv.weaken(ar, nr, nr2, rh, hle, hA0)
+          +q1 : {SS.EnvRegValid(ar, nr2, rt) == True{} : Bool} = SE.se.erv.weaken(ar, nr, nr2, rt, hle, hA1)
+          +p2 : {Hp.V.in(x, S, L, ch) == True{} : Bool} = K.bool.and_r(SS.EnvRegValid(ar, nr, rh) && SS.EnvRegValid(ar, nr, rt), Hp.V.in(x, S, L, ch), K.bool.and_l(SS.EnvRegValid(ar, nr, rh) && SS.EnvRegValid(ar, nr, rt) && Hp.V.in(x, S, L, ch), Hp.V.in(x, S, L, ct), K.bool.and_l(SS.EnvRegValid(ar, nr, rh) && SS.EnvRegValid(ar, nr, rt) && Hp.V.in(x, S, L, ch) && Hp.V.in(x, S, L, ct), Hp.V.all.in(Hp.V.cells(g, cells, ch), x, S, L), K.bool.and_l(SS.EnvRegValid(ar, nr, rh) && SS.EnvRegValid(ar, nr, rt) && Hp.V.in(x, S, L, ch) && Hp.V.in(x, S, L, ct) && Hp.V.all.in(Hp.V.cells(g, cells, ch), x, S, L), Hp.V.all.in(Hp.V.cells(g, cells, ct), x, S, L), K.bool.and_l(SS.EnvRegValid(ar, nr, rh) && SS.EnvRegValid(ar, nr, rt) && Hp.V.in(x, S, L, ch) && Hp.V.in(x, S, L, ct) && Hp.V.all.in(Hp.V.cells(g, cells, ch), x, S, L) && Hp.V.all.in(Hp.V.cells(g, cells, ct), x, S, L), SS.ScrutValOk.con_pair(SS.V.at(x, meta, S, ch, 0n), SS.V.at(x, meta, S, ct, 0n), Hp.Cx.ds(x), S, ch, ct, v), K.bool.and_l(SS.EnvRegValid(ar, nr, rh) && SS.EnvRegValid(ar, nr, rt) && Hp.V.in(x, S, L, ch) && Hp.V.in(x, S, L, ct) && Hp.V.all.in(Hp.V.cells(g, cells, ch), x, S, L) && Hp.V.all.in(Hp.V.cells(g, cells, ct), x, S, L) && SS.ScrutValOk.con_pair(SS.V.at(x, meta, S, ch, 0n), SS.V.at(x, meta, S, ct, 0n), Hp.Cx.ds(x), S, ch, ct, v), El.Quan.live(q), h))))))
+          +q2_0 : {Hp.V.in(x, Lg.St.set(S, k, w), L, ch1) == True{} : Bool} =
+            (%Equal.sym(U32, ch1, ch, ech) : {Hp.V.in(x, Lg.St.set(S, k, w), L, _) == True{} : Bool}; p2)
+          +q2 = q2_0
+          +p3 : {Hp.V.in(x, S, L, ct) == True{} : Bool} = K.bool.and_r(SS.EnvRegValid(ar, nr, rh) && SS.EnvRegValid(ar, nr, rt) && Hp.V.in(x, S, L, ch), Hp.V.in(x, S, L, ct), K.bool.and_l(SS.EnvRegValid(ar, nr, rh) && SS.EnvRegValid(ar, nr, rt) && Hp.V.in(x, S, L, ch) && Hp.V.in(x, S, L, ct), Hp.V.all.in(Hp.V.cells(g, cells, ch), x, S, L), K.bool.and_l(SS.EnvRegValid(ar, nr, rh) && SS.EnvRegValid(ar, nr, rt) && Hp.V.in(x, S, L, ch) && Hp.V.in(x, S, L, ct) && Hp.V.all.in(Hp.V.cells(g, cells, ch), x, S, L), Hp.V.all.in(Hp.V.cells(g, cells, ct), x, S, L), K.bool.and_l(SS.EnvRegValid(ar, nr, rh) && SS.EnvRegValid(ar, nr, rt) && Hp.V.in(x, S, L, ch) && Hp.V.in(x, S, L, ct) && Hp.V.all.in(Hp.V.cells(g, cells, ch), x, S, L) && Hp.V.all.in(Hp.V.cells(g, cells, ct), x, S, L), SS.ScrutValOk.con_pair(SS.V.at(x, meta, S, ch, 0n), SS.V.at(x, meta, S, ct, 0n), Hp.Cx.ds(x), S, ch, ct, v), K.bool.and_l(SS.EnvRegValid(ar, nr, rh) && SS.EnvRegValid(ar, nr, rt) && Hp.V.in(x, S, L, ch) && Hp.V.in(x, S, L, ct) && Hp.V.all.in(Hp.V.cells(g, cells, ch), x, S, L) && Hp.V.all.in(Hp.V.cells(g, cells, ct), x, S, L) && SS.ScrutValOk.con_pair(SS.V.at(x, meta, S, ch, 0n), SS.V.at(x, meta, S, ct, 0n), Hp.Cx.ds(x), S, ch, ct, v), El.Quan.live(q), h)))))
+          +q3_0 : {Hp.V.in(x, Lg.St.set(S, k, w), L, ct1) == True{} : Bool} =
+            (%Equal.sym(U32, ct1, ct, ect) : {Hp.V.in(x, Lg.St.set(S, k, w), L, _) == True{} : Bool}; p3)
+          +q3 = q3_0
+          +p4 : {Hp.V.all.in(Hp.V.cells(g, cells, ch), x, S, L) == True{} : Bool} = K.bool.and_r(SS.EnvRegValid(ar, nr, rh) && SS.EnvRegValid(ar, nr, rt) && Hp.V.in(x, S, L, ch) && Hp.V.in(x, S, L, ct), Hp.V.all.in(Hp.V.cells(g, cells, ch), x, S, L), K.bool.and_l(SS.EnvRegValid(ar, nr, rh) && SS.EnvRegValid(ar, nr, rt) && Hp.V.in(x, S, L, ch) && Hp.V.in(x, S, L, ct) && Hp.V.all.in(Hp.V.cells(g, cells, ch), x, S, L), Hp.V.all.in(Hp.V.cells(g, cells, ct), x, S, L), K.bool.and_l(SS.EnvRegValid(ar, nr, rh) && SS.EnvRegValid(ar, nr, rt) && Hp.V.in(x, S, L, ch) && Hp.V.in(x, S, L, ct) && Hp.V.all.in(Hp.V.cells(g, cells, ch), x, S, L) && Hp.V.all.in(Hp.V.cells(g, cells, ct), x, S, L), SS.ScrutValOk.con_pair(SS.V.at(x, meta, S, ch, 0n), SS.V.at(x, meta, S, ct, 0n), Hp.Cx.ds(x), S, ch, ct, v), K.bool.and_l(SS.EnvRegValid(ar, nr, rh) && SS.EnvRegValid(ar, nr, rt) && Hp.V.in(x, S, L, ch) && Hp.V.in(x, S, L, ct) && Hp.V.all.in(Hp.V.cells(g, cells, ch), x, S, L) && Hp.V.all.in(Hp.V.cells(g, cells, ct), x, S, L) && SS.ScrutValOk.con_pair(SS.V.at(x, meta, S, ch, 0n), SS.V.at(x, meta, S, ct, 0n), Hp.Cx.ds(x), S, ch, ct, v), El.Quan.live(q), h))))
+          +a4 = tg3p.allin_set(S, Hp.V.cells(g, cells, ch), x, k, w, L, p4)
+          +q4_0 : {Hp.V.all.in(Hp.V.cells(g, cells, ch1), x, Lg.St.set(S, k, w), L) == True{} : Bool} =
+            (%Equal.sym(U32, ch1, ch, ech) : {Hp.V.all.in(Hp.V.cells(g, cells, _), x, Lg.St.set(S, k, w), L) == True{} : Bool}; a4)
+          +q4 = q4_0
+          +p5 : {Hp.V.all.in(Hp.V.cells(g, cells, ct), x, S, L) == True{} : Bool} = K.bool.and_r(SS.EnvRegValid(ar, nr, rh) && SS.EnvRegValid(ar, nr, rt) && Hp.V.in(x, S, L, ch) && Hp.V.in(x, S, L, ct) && Hp.V.all.in(Hp.V.cells(g, cells, ch), x, S, L), Hp.V.all.in(Hp.V.cells(g, cells, ct), x, S, L), K.bool.and_l(SS.EnvRegValid(ar, nr, rh) && SS.EnvRegValid(ar, nr, rt) && Hp.V.in(x, S, L, ch) && Hp.V.in(x, S, L, ct) && Hp.V.all.in(Hp.V.cells(g, cells, ch), x, S, L) && Hp.V.all.in(Hp.V.cells(g, cells, ct), x, S, L), SS.ScrutValOk.con_pair(SS.V.at(x, meta, S, ch, 0n), SS.V.at(x, meta, S, ct, 0n), Hp.Cx.ds(x), S, ch, ct, v), K.bool.and_l(SS.EnvRegValid(ar, nr, rh) && SS.EnvRegValid(ar, nr, rt) && Hp.V.in(x, S, L, ch) && Hp.V.in(x, S, L, ct) && Hp.V.all.in(Hp.V.cells(g, cells, ch), x, S, L) && Hp.V.all.in(Hp.V.cells(g, cells, ct), x, S, L) && SS.ScrutValOk.con_pair(SS.V.at(x, meta, S, ch, 0n), SS.V.at(x, meta, S, ct, 0n), Hp.Cx.ds(x), S, ch, ct, v), El.Quan.live(q), h)))
+          +a5 = tg3p.allin_set(S, Hp.V.cells(g, cells, ct), x, k, w, L, p5)
+          +q5_0 : {Hp.V.all.in(Hp.V.cells(g, cells, ct1), x, Lg.St.set(S, k, w), L) == True{} : Bool} =
+            (%Equal.sym(U32, ct1, ct, ect) : {Hp.V.all.in(Hp.V.cells(g, cells, _), x, Lg.St.set(S, k, w), L) == True{} : Bool}; a5)
+          +q5 = q5_0
+          +p6 : {SS.ScrutValOk.con_pair(SS.V.at(x, meta, S, ch, 0n), SS.V.at(x, meta, S, ct, 0n), Hp.Cx.ds(x), S, ch, ct, v) == True{} : Bool} = K.bool.and_r(SS.EnvRegValid(ar, nr, rh) && SS.EnvRegValid(ar, nr, rt) && Hp.V.in(x, S, L, ch) && Hp.V.in(x, S, L, ct) && Hp.V.all.in(Hp.V.cells(g, cells, ch), x, S, L) && Hp.V.all.in(Hp.V.cells(g, cells, ct), x, S, L), SS.ScrutValOk.con_pair(SS.V.at(x, meta, S, ch, 0n), SS.V.at(x, meta, S, ct, 0n), Hp.Cx.ds(x), S, ch, ct, v), K.bool.and_l(SS.EnvRegValid(ar, nr, rh) && SS.EnvRegValid(ar, nr, rt) && Hp.V.in(x, S, L, ch) && Hp.V.in(x, S, L, ct) && Hp.V.all.in(Hp.V.cells(g, cells, ch), x, S, L) && Hp.V.all.in(Hp.V.cells(g, cells, ct), x, S, L) && SS.ScrutValOk.con_pair(SS.V.at(x, meta, S, ch, 0n), SS.V.at(x, meta, S, ct, 0n), Hp.Cx.ds(x), S, ch, ct, v), El.Quan.live(q), h))
+          +a6 = tg3p.cpair_set(S, SS.V.at(x, meta, S, ch, 0n), SS.V.at(x, meta, S, ct, 0n), Hp.Cx.ds(x), ch, ct, v, k, w, p6)
+          +q6_0 : {SS.ScrutValOk.con_pair(SS.V.at(x, meta, Lg.St.set(S, k, w), ch1, 0n), SS.V.at(x, meta, Lg.St.set(S, k, w), ct, 0n), Hp.Cx.ds(x), Lg.St.set(S, k, w), ch1, ct, v) == True{} : Bool} =
+            (%Equal.sym(U32, ch1, ch, ech) : {SS.ScrutValOk.con_pair(SS.V.at(x, meta, Lg.St.set(S, k, w), _, 0n), SS.V.at(x, meta, Lg.St.set(S, k, w), ct, 0n), Hp.Cx.ds(x), Lg.St.set(S, k, w), _, ct, v) == True{} : Bool}; a6)
+          +q6_1 : {SS.ScrutValOk.con_pair(SS.V.at(x, meta, Lg.St.set(S, k, w), ch1, 0n), SS.V.at(x, meta, Lg.St.set(S, k, w), ct1, 0n), Hp.Cx.ds(x), Lg.St.set(S, k, w), ch1, ct1, v) == True{} : Bool} =
+            (%Equal.sym(U32, ct1, ct, ect) : {SS.ScrutValOk.con_pair(SS.V.at(x, meta, Lg.St.set(S, k, w), ch1, 0n), SS.V.at(x, meta, Lg.St.set(S, k, w), _, 0n), Hp.Cx.ds(x), Lg.St.set(S, k, w), ch1, _, v) == True{} : Bool}; q6_0)
+          +q6 = q6_1
+          +p7 : {El.Quan.live(q) == True{} : Bool} = K.bool.and_r(SS.EnvRegValid(ar, nr, rh) && SS.EnvRegValid(ar, nr, rt) && Hp.V.in(x, S, L, ch) && Hp.V.in(x, S, L, ct) && Hp.V.all.in(Hp.V.cells(g, cells, ch), x, S, L) && Hp.V.all.in(Hp.V.cells(g, cells, ct), x, S, L) && SS.ScrutValOk.con_pair(SS.V.at(x, meta, S, ch, 0n), SS.V.at(x, meta, S, ct, 0n), Hp.Cx.ds(x), S, ch, ct, v), El.Quan.live(q), h)
+          +q7_x : {El.Quan.live(q) == True{} : Bool} = p7
+          +q7 = q7_x
+          K.bool.and_i(SS.EnvRegValid(ar, nr2, rh) && SS.EnvRegValid(ar, nr2, rt) && Hp.V.in(x, Lg.St.set(S, k, w), L, ch1) && Hp.V.in(x, Lg.St.set(S, k, w), L, ct1) && Hp.V.all.in(Hp.V.cells(g, cells, ch1), x, Lg.St.set(S, k, w), L) && Hp.V.all.in(Hp.V.cells(g, cells, ct1), x, Lg.St.set(S, k, w), L) && SS.ScrutValOk.con_pair(SS.V.at(x, meta, Lg.St.set(S, k, w), ch1, 0n), SS.V.at(x, meta, Lg.St.set(S, k, w), ct1, 0n), Hp.Cx.ds(x), Lg.St.set(S, k, w), ch1, ct1, v), El.Quan.live(q), K.bool.and_i(SS.EnvRegValid(ar, nr2, rh) && SS.EnvRegValid(ar, nr2, rt) && Hp.V.in(x, Lg.St.set(S, k, w), L, ch1) && Hp.V.in(x, Lg.St.set(S, k, w), L, ct1) && Hp.V.all.in(Hp.V.cells(g, cells, ch1), x, Lg.St.set(S, k, w), L) && Hp.V.all.in(Hp.V.cells(g, cells, ct1), x, Lg.St.set(S, k, w), L), SS.ScrutValOk.con_pair(SS.V.at(x, meta, Lg.St.set(S, k, w), ch1, 0n), SS.V.at(x, meta, Lg.St.set(S, k, w), ct1, 0n), Hp.Cx.ds(x), Lg.St.set(S, k, w), ch1, ct1, v), K.bool.and_i(SS.EnvRegValid(ar, nr2, rh) && SS.EnvRegValid(ar, nr2, rt) && Hp.V.in(x, Lg.St.set(S, k, w), L, ch1) && Hp.V.in(x, Lg.St.set(S, k, w), L, ct1) && Hp.V.all.in(Hp.V.cells(g, cells, ch1), x, Lg.St.set(S, k, w), L), Hp.V.all.in(Hp.V.cells(g, cells, ct1), x, Lg.St.set(S, k, w), L), K.bool.and_i(SS.EnvRegValid(ar, nr2, rh) && SS.EnvRegValid(ar, nr2, rt) && Hp.V.in(x, Lg.St.set(S, k, w), L, ch1) && Hp.V.in(x, Lg.St.set(S, k, w), L, ct1), Hp.V.all.in(Hp.V.cells(g, cells, ch1), x, Lg.St.set(S, k, w), L), K.bool.and_i(SS.EnvRegValid(ar, nr2, rh) && SS.EnvRegValid(ar, nr2, rt) && Hp.V.in(x, Lg.St.set(S, k, w), L, ch1), Hp.V.in(x, Lg.St.set(S, k, w), L, ct1), K.bool.and_i(SS.EnvRegValid(ar, nr2, rh) && SS.EnvRegValid(ar, nr2, rt), Hp.V.in(x, Lg.St.set(S, k, w), L, ch1), K.bool.and_i(SS.EnvRegValid(ar, nr2, rh), SS.EnvRegValid(ar, nr2, rt), q0, q1), q2), q3), q4), q5), q6), q7)
+    case Cg.Cg.Scrut.word_tail{+r, +sh}:
+      match st:
+        case Cr.Cir.State{+regs, +cells, +free, +next, +first, +image, +pages, +limit, +input, +out, +outn}:
+          +S : Cr.Cir.State = Cr.Cir.State{regs, cells, free, next, first, image, pages, limit, input, out, outn}
+          +g = U32.to_nat(next)
+          +c = Lg.St.reg(S, r)
+          +c1 = Lg.St.reg(Lg.St.set(S, k, w), r)
+          +hA0 : {SS.EnvRegValid(ar, nr, r) == True{} : Bool} = K.bool.and_l(SS.EnvRegValid(ar, nr, r), Hp.V.in(x, S, L, c), K.bool.and_l(SS.EnvRegValid(ar, nr, r) && Hp.V.in(x, S, L, c), U32.is_eq(Hp.Tg(cells, c), Mc.T.word()), K.bool.and_l(SS.EnvRegValid(ar, nr, r) && Hp.V.in(x, S, L, c) && U32.is_eq(Hp.Tg(cells, c), Mc.T.word()), Hp.V.word.ok(Hp.Fd(2n, cells, c), Hp.Fd(3n, cells, c)), K.bool.and_l(SS.EnvRegValid(ar, nr, r) && Hp.V.in(x, S, L, c) && U32.is_eq(Hp.Tg(cells, c), Mc.T.word()) && Hp.V.word.ok(Hp.Fd(2n, cells, c), Hp.Fd(3n, cells, c)), U32.is_le(sh, Hp.Fd(2n, cells, c)), K.bool.and_l(SS.EnvRegValid(ar, nr, r) && Hp.V.in(x, S, L, c) && U32.is_eq(Hp.Tg(cells, c), Mc.T.word()) && Hp.V.word.ok(Hp.Fd(2n, cells, c), Hp.Fd(3n, cells, c)) && U32.is_le(sh, Hp.Fd(2n, cells, c)), C.Term.is_eq(v, Bk.Term.Tup{Bk.Quan.Q1{}, Hp.V.word(U32.to_nat(U32.sub(Hp.Fd(2n, cells, c), sh)), U32.shrn(Hp.Fd(3n, cells, c), U32.to_nat(sh))), Bk.Term.Lab{Pg.Program.name.unit()}}), K.bool.and_l(SS.EnvRegValid(ar, nr, r) && Hp.V.in(x, S, L, c) && U32.is_eq(Hp.Tg(cells, c), Mc.T.word()) && Hp.V.word.ok(Hp.Fd(2n, cells, c), Hp.Fd(3n, cells, c)) && U32.is_le(sh, Hp.Fd(2n, cells, c)) && C.Term.is_eq(v, Bk.Term.Tup{Bk.Quan.Q1{}, Hp.V.word(U32.to_nat(U32.sub(Hp.Fd(2n, cells, c), sh)), U32.shrn(Hp.Fd(3n, cells, c), U32.to_nat(sh))), Bk.Term.Lab{Pg.Program.name.unit()}}), El.Quan.live(q), h))))))
+          +hn0 = tg3p.erv_ne(ar, nr, k, r, ha, hk, hA0)
+          +ec : {c1 == c : U32} = SE.se.tr.st_set_reg_miss(S, k, r, w, hn0)
+          +q0 : {SS.EnvRegValid(ar, nr2, r) == True{} : Bool} = SE.se.erv.weaken(ar, nr, nr2, r, hle, hA0)
+          +p1 : {Hp.V.in(x, S, L, c) == True{} : Bool} = K.bool.and_r(SS.EnvRegValid(ar, nr, r), Hp.V.in(x, S, L, c), K.bool.and_l(SS.EnvRegValid(ar, nr, r) && Hp.V.in(x, S, L, c), U32.is_eq(Hp.Tg(cells, c), Mc.T.word()), K.bool.and_l(SS.EnvRegValid(ar, nr, r) && Hp.V.in(x, S, L, c) && U32.is_eq(Hp.Tg(cells, c), Mc.T.word()), Hp.V.word.ok(Hp.Fd(2n, cells, c), Hp.Fd(3n, cells, c)), K.bool.and_l(SS.EnvRegValid(ar, nr, r) && Hp.V.in(x, S, L, c) && U32.is_eq(Hp.Tg(cells, c), Mc.T.word()) && Hp.V.word.ok(Hp.Fd(2n, cells, c), Hp.Fd(3n, cells, c)), U32.is_le(sh, Hp.Fd(2n, cells, c)), K.bool.and_l(SS.EnvRegValid(ar, nr, r) && Hp.V.in(x, S, L, c) && U32.is_eq(Hp.Tg(cells, c), Mc.T.word()) && Hp.V.word.ok(Hp.Fd(2n, cells, c), Hp.Fd(3n, cells, c)) && U32.is_le(sh, Hp.Fd(2n, cells, c)), C.Term.is_eq(v, Bk.Term.Tup{Bk.Quan.Q1{}, Hp.V.word(U32.to_nat(U32.sub(Hp.Fd(2n, cells, c), sh)), U32.shrn(Hp.Fd(3n, cells, c), U32.to_nat(sh))), Bk.Term.Lab{Pg.Program.name.unit()}}), K.bool.and_l(SS.EnvRegValid(ar, nr, r) && Hp.V.in(x, S, L, c) && U32.is_eq(Hp.Tg(cells, c), Mc.T.word()) && Hp.V.word.ok(Hp.Fd(2n, cells, c), Hp.Fd(3n, cells, c)) && U32.is_le(sh, Hp.Fd(2n, cells, c)) && C.Term.is_eq(v, Bk.Term.Tup{Bk.Quan.Q1{}, Hp.V.word(U32.to_nat(U32.sub(Hp.Fd(2n, cells, c), sh)), U32.shrn(Hp.Fd(3n, cells, c), U32.to_nat(sh))), Bk.Term.Lab{Pg.Program.name.unit()}}), El.Quan.live(q), h))))))
+          +q1_0 : {Hp.V.in(x, Lg.St.set(S, k, w), L, c1) == True{} : Bool} =
+            (%Equal.sym(U32, c1, c, ec) : {Hp.V.in(x, Lg.St.set(S, k, w), L, _) == True{} : Bool}; p1)
+          +q1 = q1_0
+          +p2 : {U32.is_eq(Hp.Tg(cells, c), Mc.T.word()) == True{} : Bool} = K.bool.and_r(SS.EnvRegValid(ar, nr, r) && Hp.V.in(x, S, L, c), U32.is_eq(Hp.Tg(cells, c), Mc.T.word()), K.bool.and_l(SS.EnvRegValid(ar, nr, r) && Hp.V.in(x, S, L, c) && U32.is_eq(Hp.Tg(cells, c), Mc.T.word()), Hp.V.word.ok(Hp.Fd(2n, cells, c), Hp.Fd(3n, cells, c)), K.bool.and_l(SS.EnvRegValid(ar, nr, r) && Hp.V.in(x, S, L, c) && U32.is_eq(Hp.Tg(cells, c), Mc.T.word()) && Hp.V.word.ok(Hp.Fd(2n, cells, c), Hp.Fd(3n, cells, c)), U32.is_le(sh, Hp.Fd(2n, cells, c)), K.bool.and_l(SS.EnvRegValid(ar, nr, r) && Hp.V.in(x, S, L, c) && U32.is_eq(Hp.Tg(cells, c), Mc.T.word()) && Hp.V.word.ok(Hp.Fd(2n, cells, c), Hp.Fd(3n, cells, c)) && U32.is_le(sh, Hp.Fd(2n, cells, c)), C.Term.is_eq(v, Bk.Term.Tup{Bk.Quan.Q1{}, Hp.V.word(U32.to_nat(U32.sub(Hp.Fd(2n, cells, c), sh)), U32.shrn(Hp.Fd(3n, cells, c), U32.to_nat(sh))), Bk.Term.Lab{Pg.Program.name.unit()}}), K.bool.and_l(SS.EnvRegValid(ar, nr, r) && Hp.V.in(x, S, L, c) && U32.is_eq(Hp.Tg(cells, c), Mc.T.word()) && Hp.V.word.ok(Hp.Fd(2n, cells, c), Hp.Fd(3n, cells, c)) && U32.is_le(sh, Hp.Fd(2n, cells, c)) && C.Term.is_eq(v, Bk.Term.Tup{Bk.Quan.Q1{}, Hp.V.word(U32.to_nat(U32.sub(Hp.Fd(2n, cells, c), sh)), U32.shrn(Hp.Fd(3n, cells, c), U32.to_nat(sh))), Bk.Term.Lab{Pg.Program.name.unit()}}), El.Quan.live(q), h)))))
+          +q2_0 : {U32.is_eq(Hp.Tg(cells, c1), Mc.T.word()) == True{} : Bool} =
+            (%Equal.sym(U32, c1, c, ec) : {U32.is_eq(Hp.Tg(cells, _), Mc.T.word()) == True{} : Bool}; p2)
+          +q2 = q2_0
+          +p3 : {Hp.V.word.ok(Hp.Fd(2n, cells, c), Hp.Fd(3n, cells, c)) == True{} : Bool} = K.bool.and_r(SS.EnvRegValid(ar, nr, r) && Hp.V.in(x, S, L, c) && U32.is_eq(Hp.Tg(cells, c), Mc.T.word()), Hp.V.word.ok(Hp.Fd(2n, cells, c), Hp.Fd(3n, cells, c)), K.bool.and_l(SS.EnvRegValid(ar, nr, r) && Hp.V.in(x, S, L, c) && U32.is_eq(Hp.Tg(cells, c), Mc.T.word()) && Hp.V.word.ok(Hp.Fd(2n, cells, c), Hp.Fd(3n, cells, c)), U32.is_le(sh, Hp.Fd(2n, cells, c)), K.bool.and_l(SS.EnvRegValid(ar, nr, r) && Hp.V.in(x, S, L, c) && U32.is_eq(Hp.Tg(cells, c), Mc.T.word()) && Hp.V.word.ok(Hp.Fd(2n, cells, c), Hp.Fd(3n, cells, c)) && U32.is_le(sh, Hp.Fd(2n, cells, c)), C.Term.is_eq(v, Bk.Term.Tup{Bk.Quan.Q1{}, Hp.V.word(U32.to_nat(U32.sub(Hp.Fd(2n, cells, c), sh)), U32.shrn(Hp.Fd(3n, cells, c), U32.to_nat(sh))), Bk.Term.Lab{Pg.Program.name.unit()}}), K.bool.and_l(SS.EnvRegValid(ar, nr, r) && Hp.V.in(x, S, L, c) && U32.is_eq(Hp.Tg(cells, c), Mc.T.word()) && Hp.V.word.ok(Hp.Fd(2n, cells, c), Hp.Fd(3n, cells, c)) && U32.is_le(sh, Hp.Fd(2n, cells, c)) && C.Term.is_eq(v, Bk.Term.Tup{Bk.Quan.Q1{}, Hp.V.word(U32.to_nat(U32.sub(Hp.Fd(2n, cells, c), sh)), U32.shrn(Hp.Fd(3n, cells, c), U32.to_nat(sh))), Bk.Term.Lab{Pg.Program.name.unit()}}), El.Quan.live(q), h))))
+          +q3_0 : {Hp.V.word.ok(Hp.Fd(2n, cells, c1), Hp.Fd(3n, cells, c1)) == True{} : Bool} =
+            (%Equal.sym(U32, c1, c, ec) : {Hp.V.word.ok(Hp.Fd(2n, cells, _), Hp.Fd(3n, cells, _)) == True{} : Bool}; p3)
+          +q3 = q3_0
+          +p4 : {U32.is_le(sh, Hp.Fd(2n, cells, c)) == True{} : Bool} = K.bool.and_r(SS.EnvRegValid(ar, nr, r) && Hp.V.in(x, S, L, c) && U32.is_eq(Hp.Tg(cells, c), Mc.T.word()) && Hp.V.word.ok(Hp.Fd(2n, cells, c), Hp.Fd(3n, cells, c)), U32.is_le(sh, Hp.Fd(2n, cells, c)), K.bool.and_l(SS.EnvRegValid(ar, nr, r) && Hp.V.in(x, S, L, c) && U32.is_eq(Hp.Tg(cells, c), Mc.T.word()) && Hp.V.word.ok(Hp.Fd(2n, cells, c), Hp.Fd(3n, cells, c)) && U32.is_le(sh, Hp.Fd(2n, cells, c)), C.Term.is_eq(v, Bk.Term.Tup{Bk.Quan.Q1{}, Hp.V.word(U32.to_nat(U32.sub(Hp.Fd(2n, cells, c), sh)), U32.shrn(Hp.Fd(3n, cells, c), U32.to_nat(sh))), Bk.Term.Lab{Pg.Program.name.unit()}}), K.bool.and_l(SS.EnvRegValid(ar, nr, r) && Hp.V.in(x, S, L, c) && U32.is_eq(Hp.Tg(cells, c), Mc.T.word()) && Hp.V.word.ok(Hp.Fd(2n, cells, c), Hp.Fd(3n, cells, c)) && U32.is_le(sh, Hp.Fd(2n, cells, c)) && C.Term.is_eq(v, Bk.Term.Tup{Bk.Quan.Q1{}, Hp.V.word(U32.to_nat(U32.sub(Hp.Fd(2n, cells, c), sh)), U32.shrn(Hp.Fd(3n, cells, c), U32.to_nat(sh))), Bk.Term.Lab{Pg.Program.name.unit()}}), El.Quan.live(q), h)))
+          +q4_0 : {U32.is_le(sh, Hp.Fd(2n, cells, c1)) == True{} : Bool} =
+            (%Equal.sym(U32, c1, c, ec) : {U32.is_le(sh, Hp.Fd(2n, cells, _)) == True{} : Bool}; p4)
+          +q4 = q4_0
+          +p5 : {C.Term.is_eq(v, Bk.Term.Tup{Bk.Quan.Q1{}, Hp.V.word(U32.to_nat(U32.sub(Hp.Fd(2n, cells, c), sh)), U32.shrn(Hp.Fd(3n, cells, c), U32.to_nat(sh))), Bk.Term.Lab{Pg.Program.name.unit()}}) == True{} : Bool} = K.bool.and_r(SS.EnvRegValid(ar, nr, r) && Hp.V.in(x, S, L, c) && U32.is_eq(Hp.Tg(cells, c), Mc.T.word()) && Hp.V.word.ok(Hp.Fd(2n, cells, c), Hp.Fd(3n, cells, c)) && U32.is_le(sh, Hp.Fd(2n, cells, c)), C.Term.is_eq(v, Bk.Term.Tup{Bk.Quan.Q1{}, Hp.V.word(U32.to_nat(U32.sub(Hp.Fd(2n, cells, c), sh)), U32.shrn(Hp.Fd(3n, cells, c), U32.to_nat(sh))), Bk.Term.Lab{Pg.Program.name.unit()}}), K.bool.and_l(SS.EnvRegValid(ar, nr, r) && Hp.V.in(x, S, L, c) && U32.is_eq(Hp.Tg(cells, c), Mc.T.word()) && Hp.V.word.ok(Hp.Fd(2n, cells, c), Hp.Fd(3n, cells, c)) && U32.is_le(sh, Hp.Fd(2n, cells, c)) && C.Term.is_eq(v, Bk.Term.Tup{Bk.Quan.Q1{}, Hp.V.word(U32.to_nat(U32.sub(Hp.Fd(2n, cells, c), sh)), U32.shrn(Hp.Fd(3n, cells, c), U32.to_nat(sh))), Bk.Term.Lab{Pg.Program.name.unit()}}), El.Quan.live(q), h))
+          +q5_0 : {C.Term.is_eq(v, Bk.Term.Tup{Bk.Quan.Q1{}, Hp.V.word(U32.to_nat(U32.sub(Hp.Fd(2n, cells, c1), sh)), U32.shrn(Hp.Fd(3n, cells, c1), U32.to_nat(sh))), Bk.Term.Lab{Pg.Program.name.unit()}}) == True{} : Bool} =
+            (%Equal.sym(U32, c1, c, ec) : {C.Term.is_eq(v, Bk.Term.Tup{Bk.Quan.Q1{}, Hp.V.word(U32.to_nat(U32.sub(Hp.Fd(2n, cells, _), sh)), U32.shrn(Hp.Fd(3n, cells, _), U32.to_nat(sh))), Bk.Term.Lab{Pg.Program.name.unit()}}) == True{} : Bool}; p5)
+          +q5 = q5_0
+          +p6 : {El.Quan.live(q) == True{} : Bool} = K.bool.and_r(SS.EnvRegValid(ar, nr, r) && Hp.V.in(x, S, L, c) && U32.is_eq(Hp.Tg(cells, c), Mc.T.word()) && Hp.V.word.ok(Hp.Fd(2n, cells, c), Hp.Fd(3n, cells, c)) && U32.is_le(sh, Hp.Fd(2n, cells, c)) && C.Term.is_eq(v, Bk.Term.Tup{Bk.Quan.Q1{}, Hp.V.word(U32.to_nat(U32.sub(Hp.Fd(2n, cells, c), sh)), U32.shrn(Hp.Fd(3n, cells, c), U32.to_nat(sh))), Bk.Term.Lab{Pg.Program.name.unit()}}), El.Quan.live(q), h)
+          +q6_x : {El.Quan.live(q) == True{} : Bool} = p6
+          +q6 = q6_x
+          K.bool.and_i(SS.EnvRegValid(ar, nr2, r) && Hp.V.in(x, Lg.St.set(S, k, w), L, c1) && U32.is_eq(Hp.Tg(cells, c1), Mc.T.word()) && Hp.V.word.ok(Hp.Fd(2n, cells, c1), Hp.Fd(3n, cells, c1)) && U32.is_le(sh, Hp.Fd(2n, cells, c1)) && C.Term.is_eq(v, Bk.Term.Tup{Bk.Quan.Q1{}, Hp.V.word(U32.to_nat(U32.sub(Hp.Fd(2n, cells, c1), sh)), U32.shrn(Hp.Fd(3n, cells, c1), U32.to_nat(sh))), Bk.Term.Lab{Pg.Program.name.unit()}}), El.Quan.live(q), K.bool.and_i(SS.EnvRegValid(ar, nr2, r) && Hp.V.in(x, Lg.St.set(S, k, w), L, c1) && U32.is_eq(Hp.Tg(cells, c1), Mc.T.word()) && Hp.V.word.ok(Hp.Fd(2n, cells, c1), Hp.Fd(3n, cells, c1)) && U32.is_le(sh, Hp.Fd(2n, cells, c1)), C.Term.is_eq(v, Bk.Term.Tup{Bk.Quan.Q1{}, Hp.V.word(U32.to_nat(U32.sub(Hp.Fd(2n, cells, c1), sh)), U32.shrn(Hp.Fd(3n, cells, c1), U32.to_nat(sh))), Bk.Term.Lab{Pg.Program.name.unit()}}), K.bool.and_i(SS.EnvRegValid(ar, nr2, r) && Hp.V.in(x, Lg.St.set(S, k, w), L, c1) && U32.is_eq(Hp.Tg(cells, c1), Mc.T.word()) && Hp.V.word.ok(Hp.Fd(2n, cells, c1), Hp.Fd(3n, cells, c1)), U32.is_le(sh, Hp.Fd(2n, cells, c1)), K.bool.and_i(SS.EnvRegValid(ar, nr2, r) && Hp.V.in(x, Lg.St.set(S, k, w), L, c1) && U32.is_eq(Hp.Tg(cells, c1), Mc.T.word()), Hp.V.word.ok(Hp.Fd(2n, cells, c1), Hp.Fd(3n, cells, c1)), K.bool.and_i(SS.EnvRegValid(ar, nr2, r) && Hp.V.in(x, Lg.St.set(S, k, w), L, c1), U32.is_eq(Hp.Tg(cells, c1), Mc.T.word()), K.bool.and_i(SS.EnvRegValid(ar, nr2, r), Hp.V.in(x, Lg.St.set(S, k, w), L, c1), q0, q1), q2), q3), q4), q5), q6)
+    case Cg.Cg.Scrut.word_val{+r, +sh}:
+      match st:
+        case Cr.Cir.State{+regs, +cells, +free, +next, +first, +image, +pages, +limit, +input, +out, +outn}:
+          +S : Cr.Cir.State = Cr.Cir.State{regs, cells, free, next, first, image, pages, limit, input, out, outn}
+          +g = U32.to_nat(next)
+          +c = Lg.St.reg(S, r)
+          +c1 = Lg.St.reg(Lg.St.set(S, k, w), r)
+          +hA0 : {SS.EnvRegValid(ar, nr, r) == True{} : Bool} = K.bool.and_l(SS.EnvRegValid(ar, nr, r), Hp.V.in(x, S, L, c), K.bool.and_l(SS.EnvRegValid(ar, nr, r) && Hp.V.in(x, S, L, c), U32.is_eq(Hp.Tg(cells, c), Mc.T.word()), K.bool.and_l(SS.EnvRegValid(ar, nr, r) && Hp.V.in(x, S, L, c) && U32.is_eq(Hp.Tg(cells, c), Mc.T.word()), Hp.V.word.ok(Hp.Fd(2n, cells, c), Hp.Fd(3n, cells, c)), K.bool.and_l(SS.EnvRegValid(ar, nr, r) && Hp.V.in(x, S, L, c) && U32.is_eq(Hp.Tg(cells, c), Mc.T.word()) && Hp.V.word.ok(Hp.Fd(2n, cells, c), Hp.Fd(3n, cells, c)), U32.is_le(sh, Hp.Fd(2n, cells, c)), K.bool.and_l(SS.EnvRegValid(ar, nr, r) && Hp.V.in(x, S, L, c) && U32.is_eq(Hp.Tg(cells, c), Mc.T.word()) && Hp.V.word.ok(Hp.Fd(2n, cells, c), Hp.Fd(3n, cells, c)) && U32.is_le(sh, Hp.Fd(2n, cells, c)), C.Term.is_eq(v, Hp.V.word(U32.to_nat(U32.sub(Hp.Fd(2n, cells, c), sh)), U32.shrn(Hp.Fd(3n, cells, c), U32.to_nat(sh)))), K.bool.and_l(SS.EnvRegValid(ar, nr, r) && Hp.V.in(x, S, L, c) && U32.is_eq(Hp.Tg(cells, c), Mc.T.word()) && Hp.V.word.ok(Hp.Fd(2n, cells, c), Hp.Fd(3n, cells, c)) && U32.is_le(sh, Hp.Fd(2n, cells, c)) && C.Term.is_eq(v, Hp.V.word(U32.to_nat(U32.sub(Hp.Fd(2n, cells, c), sh)), U32.shrn(Hp.Fd(3n, cells, c), U32.to_nat(sh)))), El.Quan.live(q), h))))))
+          +hn0 = tg3p.erv_ne(ar, nr, k, r, ha, hk, hA0)
+          +ec : {c1 == c : U32} = SE.se.tr.st_set_reg_miss(S, k, r, w, hn0)
+          +q0 : {SS.EnvRegValid(ar, nr2, r) == True{} : Bool} = SE.se.erv.weaken(ar, nr, nr2, r, hle, hA0)
+          +p1 : {Hp.V.in(x, S, L, c) == True{} : Bool} = K.bool.and_r(SS.EnvRegValid(ar, nr, r), Hp.V.in(x, S, L, c), K.bool.and_l(SS.EnvRegValid(ar, nr, r) && Hp.V.in(x, S, L, c), U32.is_eq(Hp.Tg(cells, c), Mc.T.word()), K.bool.and_l(SS.EnvRegValid(ar, nr, r) && Hp.V.in(x, S, L, c) && U32.is_eq(Hp.Tg(cells, c), Mc.T.word()), Hp.V.word.ok(Hp.Fd(2n, cells, c), Hp.Fd(3n, cells, c)), K.bool.and_l(SS.EnvRegValid(ar, nr, r) && Hp.V.in(x, S, L, c) && U32.is_eq(Hp.Tg(cells, c), Mc.T.word()) && Hp.V.word.ok(Hp.Fd(2n, cells, c), Hp.Fd(3n, cells, c)), U32.is_le(sh, Hp.Fd(2n, cells, c)), K.bool.and_l(SS.EnvRegValid(ar, nr, r) && Hp.V.in(x, S, L, c) && U32.is_eq(Hp.Tg(cells, c), Mc.T.word()) && Hp.V.word.ok(Hp.Fd(2n, cells, c), Hp.Fd(3n, cells, c)) && U32.is_le(sh, Hp.Fd(2n, cells, c)), C.Term.is_eq(v, Hp.V.word(U32.to_nat(U32.sub(Hp.Fd(2n, cells, c), sh)), U32.shrn(Hp.Fd(3n, cells, c), U32.to_nat(sh)))), K.bool.and_l(SS.EnvRegValid(ar, nr, r) && Hp.V.in(x, S, L, c) && U32.is_eq(Hp.Tg(cells, c), Mc.T.word()) && Hp.V.word.ok(Hp.Fd(2n, cells, c), Hp.Fd(3n, cells, c)) && U32.is_le(sh, Hp.Fd(2n, cells, c)) && C.Term.is_eq(v, Hp.V.word(U32.to_nat(U32.sub(Hp.Fd(2n, cells, c), sh)), U32.shrn(Hp.Fd(3n, cells, c), U32.to_nat(sh)))), El.Quan.live(q), h))))))
+          +q1_0 : {Hp.V.in(x, Lg.St.set(S, k, w), L, c1) == True{} : Bool} =
+            (%Equal.sym(U32, c1, c, ec) : {Hp.V.in(x, Lg.St.set(S, k, w), L, _) == True{} : Bool}; p1)
+          +q1 = q1_0
+          +p2 : {U32.is_eq(Hp.Tg(cells, c), Mc.T.word()) == True{} : Bool} = K.bool.and_r(SS.EnvRegValid(ar, nr, r) && Hp.V.in(x, S, L, c), U32.is_eq(Hp.Tg(cells, c), Mc.T.word()), K.bool.and_l(SS.EnvRegValid(ar, nr, r) && Hp.V.in(x, S, L, c) && U32.is_eq(Hp.Tg(cells, c), Mc.T.word()), Hp.V.word.ok(Hp.Fd(2n, cells, c), Hp.Fd(3n, cells, c)), K.bool.and_l(SS.EnvRegValid(ar, nr, r) && Hp.V.in(x, S, L, c) && U32.is_eq(Hp.Tg(cells, c), Mc.T.word()) && Hp.V.word.ok(Hp.Fd(2n, cells, c), Hp.Fd(3n, cells, c)), U32.is_le(sh, Hp.Fd(2n, cells, c)), K.bool.and_l(SS.EnvRegValid(ar, nr, r) && Hp.V.in(x, S, L, c) && U32.is_eq(Hp.Tg(cells, c), Mc.T.word()) && Hp.V.word.ok(Hp.Fd(2n, cells, c), Hp.Fd(3n, cells, c)) && U32.is_le(sh, Hp.Fd(2n, cells, c)), C.Term.is_eq(v, Hp.V.word(U32.to_nat(U32.sub(Hp.Fd(2n, cells, c), sh)), U32.shrn(Hp.Fd(3n, cells, c), U32.to_nat(sh)))), K.bool.and_l(SS.EnvRegValid(ar, nr, r) && Hp.V.in(x, S, L, c) && U32.is_eq(Hp.Tg(cells, c), Mc.T.word()) && Hp.V.word.ok(Hp.Fd(2n, cells, c), Hp.Fd(3n, cells, c)) && U32.is_le(sh, Hp.Fd(2n, cells, c)) && C.Term.is_eq(v, Hp.V.word(U32.to_nat(U32.sub(Hp.Fd(2n, cells, c), sh)), U32.shrn(Hp.Fd(3n, cells, c), U32.to_nat(sh)))), El.Quan.live(q), h)))))
+          +q2_0 : {U32.is_eq(Hp.Tg(cells, c1), Mc.T.word()) == True{} : Bool} =
+            (%Equal.sym(U32, c1, c, ec) : {U32.is_eq(Hp.Tg(cells, _), Mc.T.word()) == True{} : Bool}; p2)
+          +q2 = q2_0
+          +p3 : {Hp.V.word.ok(Hp.Fd(2n, cells, c), Hp.Fd(3n, cells, c)) == True{} : Bool} = K.bool.and_r(SS.EnvRegValid(ar, nr, r) && Hp.V.in(x, S, L, c) && U32.is_eq(Hp.Tg(cells, c), Mc.T.word()), Hp.V.word.ok(Hp.Fd(2n, cells, c), Hp.Fd(3n, cells, c)), K.bool.and_l(SS.EnvRegValid(ar, nr, r) && Hp.V.in(x, S, L, c) && U32.is_eq(Hp.Tg(cells, c), Mc.T.word()) && Hp.V.word.ok(Hp.Fd(2n, cells, c), Hp.Fd(3n, cells, c)), U32.is_le(sh, Hp.Fd(2n, cells, c)), K.bool.and_l(SS.EnvRegValid(ar, nr, r) && Hp.V.in(x, S, L, c) && U32.is_eq(Hp.Tg(cells, c), Mc.T.word()) && Hp.V.word.ok(Hp.Fd(2n, cells, c), Hp.Fd(3n, cells, c)) && U32.is_le(sh, Hp.Fd(2n, cells, c)), C.Term.is_eq(v, Hp.V.word(U32.to_nat(U32.sub(Hp.Fd(2n, cells, c), sh)), U32.shrn(Hp.Fd(3n, cells, c), U32.to_nat(sh)))), K.bool.and_l(SS.EnvRegValid(ar, nr, r) && Hp.V.in(x, S, L, c) && U32.is_eq(Hp.Tg(cells, c), Mc.T.word()) && Hp.V.word.ok(Hp.Fd(2n, cells, c), Hp.Fd(3n, cells, c)) && U32.is_le(sh, Hp.Fd(2n, cells, c)) && C.Term.is_eq(v, Hp.V.word(U32.to_nat(U32.sub(Hp.Fd(2n, cells, c), sh)), U32.shrn(Hp.Fd(3n, cells, c), U32.to_nat(sh)))), El.Quan.live(q), h))))
+          +q3_0 : {Hp.V.word.ok(Hp.Fd(2n, cells, c1), Hp.Fd(3n, cells, c1)) == True{} : Bool} =
+            (%Equal.sym(U32, c1, c, ec) : {Hp.V.word.ok(Hp.Fd(2n, cells, _), Hp.Fd(3n, cells, _)) == True{} : Bool}; p3)
+          +q3 = q3_0
+          +p4 : {U32.is_le(sh, Hp.Fd(2n, cells, c)) == True{} : Bool} = K.bool.and_r(SS.EnvRegValid(ar, nr, r) && Hp.V.in(x, S, L, c) && U32.is_eq(Hp.Tg(cells, c), Mc.T.word()) && Hp.V.word.ok(Hp.Fd(2n, cells, c), Hp.Fd(3n, cells, c)), U32.is_le(sh, Hp.Fd(2n, cells, c)), K.bool.and_l(SS.EnvRegValid(ar, nr, r) && Hp.V.in(x, S, L, c) && U32.is_eq(Hp.Tg(cells, c), Mc.T.word()) && Hp.V.word.ok(Hp.Fd(2n, cells, c), Hp.Fd(3n, cells, c)) && U32.is_le(sh, Hp.Fd(2n, cells, c)), C.Term.is_eq(v, Hp.V.word(U32.to_nat(U32.sub(Hp.Fd(2n, cells, c), sh)), U32.shrn(Hp.Fd(3n, cells, c), U32.to_nat(sh)))), K.bool.and_l(SS.EnvRegValid(ar, nr, r) && Hp.V.in(x, S, L, c) && U32.is_eq(Hp.Tg(cells, c), Mc.T.word()) && Hp.V.word.ok(Hp.Fd(2n, cells, c), Hp.Fd(3n, cells, c)) && U32.is_le(sh, Hp.Fd(2n, cells, c)) && C.Term.is_eq(v, Hp.V.word(U32.to_nat(U32.sub(Hp.Fd(2n, cells, c), sh)), U32.shrn(Hp.Fd(3n, cells, c), U32.to_nat(sh)))), El.Quan.live(q), h)))
+          +q4_0 : {U32.is_le(sh, Hp.Fd(2n, cells, c1)) == True{} : Bool} =
+            (%Equal.sym(U32, c1, c, ec) : {U32.is_le(sh, Hp.Fd(2n, cells, _)) == True{} : Bool}; p4)
+          +q4 = q4_0
+          +p5 : {C.Term.is_eq(v, Hp.V.word(U32.to_nat(U32.sub(Hp.Fd(2n, cells, c), sh)), U32.shrn(Hp.Fd(3n, cells, c), U32.to_nat(sh)))) == True{} : Bool} = K.bool.and_r(SS.EnvRegValid(ar, nr, r) && Hp.V.in(x, S, L, c) && U32.is_eq(Hp.Tg(cells, c), Mc.T.word()) && Hp.V.word.ok(Hp.Fd(2n, cells, c), Hp.Fd(3n, cells, c)) && U32.is_le(sh, Hp.Fd(2n, cells, c)), C.Term.is_eq(v, Hp.V.word(U32.to_nat(U32.sub(Hp.Fd(2n, cells, c), sh)), U32.shrn(Hp.Fd(3n, cells, c), U32.to_nat(sh)))), K.bool.and_l(SS.EnvRegValid(ar, nr, r) && Hp.V.in(x, S, L, c) && U32.is_eq(Hp.Tg(cells, c), Mc.T.word()) && Hp.V.word.ok(Hp.Fd(2n, cells, c), Hp.Fd(3n, cells, c)) && U32.is_le(sh, Hp.Fd(2n, cells, c)) && C.Term.is_eq(v, Hp.V.word(U32.to_nat(U32.sub(Hp.Fd(2n, cells, c), sh)), U32.shrn(Hp.Fd(3n, cells, c), U32.to_nat(sh)))), El.Quan.live(q), h))
+          +q5_0 : {C.Term.is_eq(v, Hp.V.word(U32.to_nat(U32.sub(Hp.Fd(2n, cells, c1), sh)), U32.shrn(Hp.Fd(3n, cells, c1), U32.to_nat(sh)))) == True{} : Bool} =
+            (%Equal.sym(U32, c1, c, ec) : {C.Term.is_eq(v, Hp.V.word(U32.to_nat(U32.sub(Hp.Fd(2n, cells, _), sh)), U32.shrn(Hp.Fd(3n, cells, _), U32.to_nat(sh)))) == True{} : Bool}; p5)
+          +q5 = q5_0
+          +p6 : {El.Quan.live(q) == True{} : Bool} = K.bool.and_r(SS.EnvRegValid(ar, nr, r) && Hp.V.in(x, S, L, c) && U32.is_eq(Hp.Tg(cells, c), Mc.T.word()) && Hp.V.word.ok(Hp.Fd(2n, cells, c), Hp.Fd(3n, cells, c)) && U32.is_le(sh, Hp.Fd(2n, cells, c)) && C.Term.is_eq(v, Hp.V.word(U32.to_nat(U32.sub(Hp.Fd(2n, cells, c), sh)), U32.shrn(Hp.Fd(3n, cells, c), U32.to_nat(sh)))), El.Quan.live(q), h)
+          +q6_x : {El.Quan.live(q) == True{} : Bool} = p6
+          +q6 = q6_x
+          K.bool.and_i(SS.EnvRegValid(ar, nr2, r) && Hp.V.in(x, Lg.St.set(S, k, w), L, c1) && U32.is_eq(Hp.Tg(cells, c1), Mc.T.word()) && Hp.V.word.ok(Hp.Fd(2n, cells, c1), Hp.Fd(3n, cells, c1)) && U32.is_le(sh, Hp.Fd(2n, cells, c1)) && C.Term.is_eq(v, Hp.V.word(U32.to_nat(U32.sub(Hp.Fd(2n, cells, c1), sh)), U32.shrn(Hp.Fd(3n, cells, c1), U32.to_nat(sh)))), El.Quan.live(q), K.bool.and_i(SS.EnvRegValid(ar, nr2, r) && Hp.V.in(x, Lg.St.set(S, k, w), L, c1) && U32.is_eq(Hp.Tg(cells, c1), Mc.T.word()) && Hp.V.word.ok(Hp.Fd(2n, cells, c1), Hp.Fd(3n, cells, c1)) && U32.is_le(sh, Hp.Fd(2n, cells, c1)), C.Term.is_eq(v, Hp.V.word(U32.to_nat(U32.sub(Hp.Fd(2n, cells, c1), sh)), U32.shrn(Hp.Fd(3n, cells, c1), U32.to_nat(sh)))), K.bool.and_i(SS.EnvRegValid(ar, nr2, r) && Hp.V.in(x, Lg.St.set(S, k, w), L, c1) && U32.is_eq(Hp.Tg(cells, c1), Mc.T.word()) && Hp.V.word.ok(Hp.Fd(2n, cells, c1), Hp.Fd(3n, cells, c1)), U32.is_le(sh, Hp.Fd(2n, cells, c1)), K.bool.and_i(SS.EnvRegValid(ar, nr2, r) && Hp.V.in(x, Lg.St.set(S, k, w), L, c1) && U32.is_eq(Hp.Tg(cells, c1), Mc.T.word()), Hp.V.word.ok(Hp.Fd(2n, cells, c1), Hp.Fd(3n, cells, c1)), K.bool.and_i(SS.EnvRegValid(ar, nr2, r) && Hp.V.in(x, Lg.St.set(S, k, w), L, c1), U32.is_eq(Hp.Tg(cells, c1), Mc.T.word()), K.bool.and_i(SS.EnvRegValid(ar, nr2, r), Hp.V.in(x, Lg.St.set(S, k, w), L, c1), q0, q1), q2), q3), q4), q5), q6)
+
+# rebuild ExprPre / a node's Pre from parts (copies of tg1a.ep_mk / tg1a.pre_mk)
+def tg3p.ep_mk(+x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +ctx: Cg.Cg.Ctx, +nr: Nat,
+  +loop_in: Bool, +st: Cr.Cir.State, +L: List<&2, U32>, +es: List<&2, SS.EnvItem>, +os: List<&2, SS.OwnItem>,
+  +p_args: List<&2, El.Arg>, +rs_caller: List<&2, Hp.Rt>, +sp: U32, +fs: List<&2, A.AF>,
+  +g1: {Nat.is_le(Cg.Cg.r.first(Cg.Cg.ctx.arity(ctx)), nr) == True{} : Bool},
+  +g2: {Nat.is_le(nr, nregs) == True{} : Bool},
+  +g3: {U32.is_zero(Lg.St.reg(st, Cg.Cg.r.st(Cg.Cg.ctx.arity(ctx)))) == True{} : Bool},
+  +g4: {SS.LoopOk(loop_in, Lg.St.reg(st, Cg.Cg.r.loop(Cg.Cg.ctx.arity(ctx))), p_args) == True{} : Bool},
+  +g5: {SS.LoopRefOk(loop_in, ctx) == True{} : Bool},
+  +g6: {SS.ParamsOk(Hp.Cx.ds(x), Cg.Cg.ctx.arity(ctx), SE.se.ctx.qmask(ctx), p_args) == True{} : Bool},
+  +g7: {SS.OwnedOk(Cg.Cg.ctx.arity(ctx), nr, os) == True{} : Bool},
+  +g8: {SS.EnvOk(x, meta, Cg.Cg.ctx.arity(ctx), nr, st, L, es) == True{} : Bool},
+  +g9: {SS.CgH(x, meta, nregs, st, L,
+      List.append(&2, Hp.Rt, SS.OwnItems.rts(st, os), List.append(&2, Hp.Rt, SS.ParamRts(st, p_args), rs_caller)),
+      sp, fs, []) == True{} : Bool}
+) -> {SE.ExprPre(x, meta, nregs, ctx, nr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs) == True{} : Bool}:
+  match ctx:
+    case Cg.Cg.Ctx{+sk, +sat, +smeta, +ar, +qm, +ids, +refs, +rc, +cmeta, +consts, +cg}:
+      +c1 = Nat.is_le(Cg.Cg.r.first(ar), nr)
+      +c2 = Nat.is_le(nr, nregs)
+      +c3 = U32.is_zero(Lg.St.reg(st, Cg.Cg.r.st(ar)))
+      +c4 = SS.LoopOk(loop_in, Lg.St.reg(st, Cg.Cg.r.loop(ar)), p_args)
+      +c5 = SS.LoopRefOk(loop_in, Cg.Cg.Ctx{sk, sat, smeta, ar, qm, ids, refs, rc, cmeta, consts, cg})
+      +c6 = SS.ParamsOk(Hp.Cx.ds(x), ar, qm, p_args)
+      +c7 = SS.OwnedOk(ar, nr, os)
+      +c8 = SS.EnvOk(x, meta, ar, nr, st, L, es)
+      +c9 = SS.CgH(x, meta, nregs, st, L,
+        List.append(&2, Hp.Rt, SS.OwnItems.rts(st, os), List.append(&2, Hp.Rt, SS.ParamRts(st, p_args), rs_caller)),
+        sp, fs, [])
+      K.bool.and_i(c1 && c2 && c3 && c4 && c5 && c6 && c7 && c8, c9,
+        K.bool.and_i(c1 && c2 && c3 && c4 && c5 && c6 && c7, c8,
+          K.bool.and_i(c1 && c2 && c3 && c4 && c5 && c6, c7,
+            K.bool.and_i(c1 && c2 && c3 && c4 && c5, c6,
+              K.bool.and_i(c1 && c2 && c3 && c4, c5,
+                K.bool.and_i(c1 && c2 && c3, c4,
+                  K.bool.and_i(c1 && c2, c3, K.bool.and_i(c1, c2, g1, g2), g3), g4), g5), g6), g7), g8), g9)
+
+# rebuild a node's Pre from its parts
+def tg3p.pre_mk(+x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +ctx: Cg.Cg.Ctx, +nr: Nat, +mr: Nat, +next_p: Nat,
+  +loop_in: Bool, +st: Cr.Cir.State, +L: List<&2, U32>, +es: List<&2, SS.EnvItem>, +ss: List<&2, STM.STM.Sc>,
+  +os: List<&2, SS.OwnItem>, +p_args: List<&2, El.Arg>, +rs_caller: List<&2, Hp.Rt>, +sp: U32, +fs: List<&2, A.AF>,
+  +bd: SS.Bound, +t: Bk.Term,
+  +he: {SE.ExprPre(x, meta, nregs, ctx, nr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs) == True{} : Bool},
+  +hmr: {Nat.is_le(mr, nregs) == True{} : Bool},
+  +hag: {I.ImgOK.agree(x, Lg.St.cells(st), Lg.St.cells(st)) == True{} : Bool},
+  +him: {U32.is_le(307, Hp.Cx.im(x)) == True{} : Bool},
+  +hrm: {SX.sx.Room(os, Cg.Cg.ctx.arity(ctx), rs_caller, nregs, nr) == True{} : Bool},
+  +hmem: {SS.MemOk(x, st, st, L, bd) == True{} : Bool},
+  +hvm: {SX.sx.VmF(x, meta, st) == True{} : Bool},
+  +hss: {STM.stm.ScsOk(x, meta, Cg.Cg.ctx.arity(ctx), nr, st, L, ss) == True{} : Bool},
+  +hnp: {Nat.is_le(next_p, Cg.Cg.ctx.arity(ctx)) == True{} : Bool},
+  +hlv: {SS.LiveVarsOk(es, t, 0n) == True{} : Bool},
+  +hnm: {STM.stm.NamesOk(Hp.Cx.ks(x), t) == True{} : Bool}
+) -> {STM.stm.Pre(x, meta, nregs, ctx, nr, mr, next_p, loop_in, st, L, es, ss, os, p_args, rs_caller, sp, fs, bd, t) == True{} : Bool}:
+  +ar = Cg.Cg.ctx.arity(ctx)
+  +e = SE.ExprPre(x, meta, nregs, ctx, nr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs)
+  +q2 = Nat.is_le(mr, nregs)
+  +q3 = I.ImgOK.agree(x, Lg.St.cells(st), Lg.St.cells(st))
+  +q4 = U32.is_le(307, Hp.Cx.im(x))
+  +q5 = SX.sx.Room(os, ar, rs_caller, nregs, nr)
+  +q6 = SS.MemOk(x, st, st, L, bd)
+  +q7 = SX.sx.VmF(x, meta, st)
+  +p1 = SX.sx.Pre(x, meta, nregs, Lg.St.cells(st), ctx, nr, mr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, bd)
+  +p2 = STM.stm.ScsOk(x, meta, ar, nr, st, L, ss)
+  +p3 = Nat.is_le(next_p, ar)
+  +p4 = SS.LiveVarsOk(es, t, 0n)
+  +p5 = STM.stm.NamesOk(Hp.Cx.ks(x), t)
+  +h1 : {p1 == True{} : Bool} =
+    K.bool.and_i(e && q2 && q3 && q4 && q5 && q6, q7,
+      K.bool.and_i(e && q2 && q3 && q4 && q5, q6,
+        K.bool.and_i(e && q2 && q3 && q4, q5,
+          K.bool.and_i(e && q2 && q3, q4,
+            K.bool.and_i(e && q2, q3, K.bool.and_i(e, q2, he, hmr), hag), him), hrm), hmem), hvm)
+  K.bool.and_i(p1 && p2 && p3 && p4, p5,
+    K.bool.and_i(p1 && p2 && p3, p4,
+      K.bool.and_i(p1 && p2, p3, K.bool.and_i(p1, p2, h1, hss), hnp), hlv), hnm)
+
+
+# the rest of a node's Pre across the set
+def tg3p.agree_set(+x: Hp.Cx, s: Cr.Cir.State, +k: Nat, +w: U32,
+  +h: {I.ImgOK.agree(x, Lg.St.cells(s), Lg.St.cells(s)) == True{} : Bool}) ->
+  {I.ImgOK.agree(x, Lg.St.cells(Lg.St.set(s, k, w)), Lg.St.cells(Lg.St.set(s, k, w))) == True{} : Bool}:
   match s:
     case Cr.Cir.State{_, _, _, _, _, _, _, _, _, _, _}:
       h
 
-def tg3p.zz_held(+x: Hp.Cx, +meta: Mc.Img.Trie, s: Cr.Cir.State, +k: Nat, +w: U32, +c: U32, +t: Bk.Term,
-  +h: {SS.V.held.at(x, meta, s, c, 0n, t) == True{} : Bool}) -> {SS.V.held.at(x, meta, Lg.St.set(s, k, w), c, 0n, t) == True{} : Bool}:
+def tg3p.mem_set(+x: Hp.Cx, s: Cr.Cir.State, +k: Nat, +w: U32, +L: List<&2, U32>, bd: SS.Bound,
+  +h: {SS.MemOk(x, s, s, L, bd) == True{} : Bool}) ->
+  {SS.MemOk(x, Lg.St.set(s, k, w), Lg.St.set(s, k, w), L, bd) == True{} : Bool}:
+  match s bd:
+    case Cr.Cir.State{_, _, _, _, _, _, _, _, _, _, _} SS.Bound.any{}:
+      h
+    case Cr.Cir.State{_, _, _, _, _, _, _, _, _, _, _} SS.Bound.fin{_, _, _}:
+      h
+
+def tg3p.vm_set(+x: Hp.Cx, +meta: Mc.Img.Trie, s: Cr.Cir.State, +k: Nat, +w: U32,
+  +h: {SX.sx.VmF(x, meta, s) == True{} : Bool}) -> {SX.sx.VmF(x, meta, Lg.St.set(s, k, w)) == True{} : Bool}:
   match s:
     case Cr.Cir.State{_, _, _, _, _, _, _, _, _, _, _}:
       h
 
-def tg3p.zz_mem(+x: Hp.Cx, s: Cr.Cir.State, +k: Nat, +w: U32, +st2: Cr.Cir.State, +L: List<&2, U32>, +bd: SS.Bound,
-  +h: {SS.MemOk(x, s, st2, L, bd) == True{} : Bool}) -> {SS.MemOk(x, Lg.St.set(s, k, w), st2, L, bd) == True{} : Bool}:
-  match s:
-    case Cr.Cir.State{_, _, _, _, _, _, _, _, _, _, _}:
-      h
+def tg3p.scs_set(ss: List<&2, STM.STM.Sc>, +x: Hp.Cx, +meta: Mc.Img.Trie, +ar: Nat, +nr: Nat, +nr2: Nat,
+  +st: Cr.Cir.State, +L: List<&2, U32>, +k: Nat, +w: U32,
+  +ha: {Nat.is_le(Cg.Cg.r.first(ar), nr) == True{} : Bool},
+  +hk: {Nat.is_le(nr, k) == True{} : Bool},
+  +hle: {Nat.is_le(nr, nr2) == True{} : Bool},
+  +h: {STM.stm.ScsOk(x, meta, ar, nr, st, L, ss) == True{} : Bool}) ->
+  {STM.stm.ScsOk(x, meta, ar, nr2, Lg.St.set(st, k, w), L, ss) == True{} : Bool}:
+  match ss:
+    case Nil{}:
+      {==}
+    case Con{STM.STM.Sc{+s, +q, +v}, +rest}:
+      +A = STM.stm.ScOk(x, meta, ar, nr, st, L, s, q, v)
+      +B = STM.stm.ScsOk(x, meta, ar, nr, st, L, rest)
+      K.bool.and_i(STM.stm.ScOk(x, meta, ar, nr2, Lg.St.set(st, k, w), L, s, q, v), STM.stm.ScsOk(x, meta, ar, nr2, Lg.St.set(st, k, w), L, rest),
+        tg3p.sc_set(s, q, v, x, meta, ar, nr, nr2, st, L, k, w, ha, hk, hle, K.bool.and_l(A, B, h)),
+        tg3p.scs_set(rest, x, meta, ar, nr, nr2, st, L, k, w, ha, hk, hle, K.bool.and_r(A, B, h)))
+
+def tg3p.rts_set(os: List<&2, SS.OwnItem>, +st: Cr.Cir.State, +k: Nat, +w: U32, +lo: Nat, +hi: Nat,
+  +hk: {Nat.is_le(hi, k) == True{} : Bool},
+  +hin: {SS.RegsInRange(SS.OwnItems.regs(os), lo, hi) == True{} : Bool}) ->
+  {SS.OwnItems.rts(Lg.St.set(st, k, w), os) == SS.OwnItems.rts(st, os) : List<&2, Hp.Rt>}:
+  match os:
+    case Nil{}:
+      {==}
+    case Con{SS.OwnItem{+r, +t}, +rest}:
+      +R = SS.RegsInRange(SS.OwnItems.regs(rest), lo, hi)
+      +hr = K.bool.and_l(Nat.is_le(lo, r) && Nat.is_lt(r, hi), R, hin)
+      +hlt = K.bool.and_r(Nat.is_le(lo, r), Nat.is_lt(r, hi), hr)
+      +hne = SE.se.nat_ne_gt(k, r, SE.se.nat_lt_of_succ_le(r, k, SE.se.nat_le_trans(1n+r, hi, k, SE.se.nat_succ_le_of_lt(r, hi, hlt), hk)))
+      +er = SE.se.tr.st_set_reg_miss(st, k, r, w, hne)
+      +rec = tg3p.rts_set(rest, st, k, w, lo, hi, hk, K.bool.and_r(Nat.is_le(lo, r) && Nat.is_lt(r, hi), R, hin))
+      +S1 = Lg.St.set(st, k, w)
+      Equal.trans(List<&2, Hp.Rt>, Con{Hp.Rt{Lg.St.reg(S1, r), 0n, t}, SS.OwnItems.rts(S1, rest)},
+        Con{Hp.Rt{Lg.St.reg(st, r), 0n, t}, SS.OwnItems.rts(S1, rest)}, Con{Hp.Rt{Lg.St.reg(st, r), 0n, t}, SS.OwnItems.rts(st, rest)},
+        Equal.cong(U32, List<&2, Hp.Rt>, z => Con{Hp.Rt{z, 0n, t}, SS.OwnItems.rts(S1, rest)}, Lg.St.reg(S1, r), Lg.St.reg(st, r), er),
+        Equal.cong(List<&2, Hp.Rt>, List<&2, Hp.Rt>, z => Con{Hp.Rt{Lg.St.reg(st, r), 0n, t}, z}, SS.OwnItems.rts(S1, rest), SS.OwnItems.rts(st, rest), rec))
+
+def tg3p.pre_set.go(st: Cr.Cir.State, +x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +ctx: Cg.Cg.Ctx, +nr: Nat, +mr: Nat, +mr2: Nat,
+  +next_p: Nat, +loop_in: Bool, +L: List<&2, U32>, +es: List<&2, SS.EnvItem>, +ss: List<&2, STM.STM.Sc>,
+  +os: List<&2, SS.OwnItem>, +p_args: List<&2, El.Arg>, +rs_caller: List<&2, Hp.Rt>, +sp: U32, +fs: List<&2, A.AF>,
+  +bd: SS.Bound, +t: Bk.Term, +k: Nat, +w: U32,
+  +hk: {Nat.is_le(nr, k) == True{} : Bool},
+  +hkn: {Nat.is_lt(k, nregs) == True{} : Bool},
+  +hmr2: {Nat.is_le(mr2, nregs) == True{} : Bool},
+  np: STM.STM.NP<x, meta, nregs, ctx, nr, mr, next_p, loop_in, st, L, es, ss, os, p_args, rs_caller, sp, fs, bd, t>) ->
+  {STM.stm.Pre(x, meta, nregs, ctx, 1n+k, mr2, next_p, loop_in, Lg.St.set(st, k, w), L, es, ss, os, p_args, rs_caller, sp, fs, bd, t) == True{} : Bool}:
+  match st:
+    case Cr.Cir.State{+regs, +cells, +free, +next, +first, +image, +pages, +limit, +input, +out, +outn}:
+      match np:
+        case STM.STM.NP{pp, +hss, +hnp, +hlv, +hnm}:
+          match pp:
+            case STM.STM.PP{ep, +hmr, +hag, +him, +hrm, +hmem, +hvm}:
+              match ep:
+                case STM.STM.EP{+har, +hnr, +hst, +hloop, +hlr, +hpo, +hos, +henv, +hh}:
+                  +S : Cr.Cir.State = Cr.Cir.State{regs, cells, free, next, first, image, pages, limit, input, out, outn}
+                  +S1 = Lg.St.set(S, k, w)
+                  +ar = Cg.Cg.ctx.arity(ctx)
+                  +hnr2 : {Nat.is_le(nr, 1n+k) == True{} : Bool} = SE.se.nat_le_succ_r(nr, k, hk)
+                  +hfk : {Nat.is_le(Cg.Cg.r.first(ar), k) == True{} : Bool} = SE.se.nat_le_trans(Cg.Cg.r.first(ar), nr, k, har, hk)
+                  +g1 : {Nat.is_le(Cg.Cg.r.first(ar), 1n+k) == True{} : Bool} = SE.se.nat_le_trans(Cg.Cg.r.first(ar), nr, 1n+k, har, hnr2)
+                  +g2 : {Nat.is_le(1n+k, nregs) == True{} : Bool} = SE.se.nat_succ_le_of_lt(k, nregs, hkn)
+                  +hne_st : {Nat.is_eq(k, ar) == False{} : Bool} = SE.se.nat_ne_gt(k, ar, SE.se.nat_lt_of_succ_le(ar, k,
+                    SE.se.nat_le_trans(1n+ar, Cg.Cg.r.first(ar), k, SE.se.nat_le_add_l(6n, ar), hfk)))
+                  +hne_lp : {Nat.is_eq(k, 3n+ar) == False{} : Bool} = SE.se.nat_ne_gt(k, 3n+ar, SE.se.nat_lt_of_succ_le(3n+ar, k,
+                    SE.se.nat_le_trans(4n+ar, Cg.Cg.r.first(ar), k, SE.se.nat_le_add_l(3n, ar), hfk)))
+                  +e_st = SE.se.tr.st_set_reg_miss(S, k, ar, w, hne_st)
+                  +e_lp = SE.se.tr.st_set_reg_miss(S, k, 3n+ar, w, hne_lp)
+                  +g3 : {U32.is_zero(Lg.St.reg(S1, Cg.Cg.r.st(ar))) == True{} : Bool} =
+                    (%Equal.sym(U32, Lg.St.reg(S1, ar), Lg.St.reg(S, ar), e_st) : {U32.is_zero(_) == True{} : Bool}; hst)
+                  +g4 : {SS.LoopOk(loop_in, Lg.St.reg(S1, Cg.Cg.r.loop(ar)), p_args) == True{} : Bool} =
+                    (%Equal.sym(U32, Lg.St.reg(S1, 3n+ar), Lg.St.reg(S, 3n+ar), e_lp) : {SS.LoopOk(loop_in, _, p_args) == True{} : Bool}; hloop)
+                  +g7 = SE.se.owned_ok.weaken(ar, nr, 1n+k, os, hnr2, hos)
+                  +g8 = tg3p.env_set(es, x, meta, ar, nr, 1n+k, S, L, k, w, har, hk, hnr2, henv)
+                  +hin : {SS.RegsInRange(SS.OwnItems.regs(os), Cg.Cg.r.first(ar), nr) == True{} : Bool} =
+                    K.bool.and_r(SS.RegsNodup(SS.OwnItems.regs(os)), SS.RegsInRange(SS.OwnItems.regs(os), Cg.Cg.r.first(ar), nr), hos)
+                  +e_rts = tg3p.rts_set(os, S, k, w, Cg.Cg.r.first(ar), nr, hk, hin)
+                  +len = List.length(&2, El.Arg, p_args)
+                  +hpl = K.bool.and_l(Nat.is_eq(len, ar), SS.ArgsMatchMask(Hp.Cx.ds(x), p_args, SE.se.ctx.qmask(ctx), 0n), hpo)
+                  +el = K.nat.is_eq_ok(len, ar, hpl)
+                  +hlen : {Nat.is_le(len, k) == True{} : Bool} =
+                    (%Equal.sym(Nat, len, ar, el) : {Nat.is_le(_, k) == True{} : Bool};
+                      SE.se.nat_le_trans(ar, Cg.Cg.r.first(ar), k, SE.se.nat_le_add_l(7n, ar), hfk))
+                  +e_prts = SE.se.prts.set_miss(p_args, 0n, k, w, S, hlen)
+                  +hh1 = ST.st.cgh_set(x, meta, nregs, S, k, w, L,
+                    List.append(&2, Hp.Rt, SS.OwnItems.rts(S, os), List.append(&2, Hp.Rt, SS.ParamRts(S, p_args), rs_caller)), sp, fs, [], hh)
+                  +hh2 : {SS.CgH(x, meta, nregs, S1, L,
+                      List.append(&2, Hp.Rt, SS.OwnItems.rts(S1, os), List.append(&2, Hp.Rt, SS.ParamRts(S, p_args), rs_caller)), sp, fs, []) == True{} : Bool} =
+                    (%Equal.sym(List<&2, Hp.Rt>, SS.OwnItems.rts(S1, os), SS.OwnItems.rts(S, os), e_rts) :
+                      {SS.CgH(x, meta, nregs, S1, L, List.append(&2, Hp.Rt, _, List.append(&2, Hp.Rt, SS.ParamRts(S, p_args), rs_caller)), sp, fs, []) == True{} : Bool}; hh1)
+                  +g9 : {SS.CgH(x, meta, nregs, S1, L,
+                      List.append(&2, Hp.Rt, SS.OwnItems.rts(S1, os), List.append(&2, Hp.Rt, SS.ParamRts(S1, p_args), rs_caller)), sp, fs, []) == True{} : Bool} =
+                    (%Equal.sym(List<&2, Hp.Rt>, SS.ParamRts.go(S1, p_args, 0n), SS.ParamRts.go(S, p_args, 0n), e_prts) :
+                      {SS.CgH(x, meta, nregs, S1, L, List.append(&2, Hp.Rt, SS.OwnItems.rts(S1, os), List.append(&2, Hp.Rt, _, rs_caller)), sp, fs, []) == True{} : Bool}; hh2)
+                  +he1 = tg3p.ep_mk(x, meta, nregs, ctx, 1n+k, loop_in, S1, L, es, os, p_args, rs_caller, sp, fs,
+                    g1, g2, g3, g4, hlr, hpo, g7, g8, g9)
+                  +X = Nat.add(Nat.add(Nat.add(List.length(&2, SS.OwnItem, os), ar), List.length(&2, Hp.Rt, rs_caller)), nregs)
+                  +hrm2 : {SX.sx.Room(os, ar, rs_caller, nregs, 1n+k) == True{} : Bool} =
+                    SE.se.nat_le_trans(X, Nat.add(64n, nr), Nat.add(64n, 1n+k), hrm, hnr2)
+                  +hss2 = tg3p.scs_set(ss, x, meta, ar, nr, 1n+k, S, L, k, w, har, hk, hnr2, hss)
+                  tg3p.pre_mk(x, meta, nregs, ctx, 1n+k, mr2, next_p, loop_in, S1, L, es, ss, os, p_args, rs_caller, sp, fs, bd, t,
+                    he1, hmr2, tg3p.agree_set(x, S, k, w, hag), him, hrm2, tg3p.mem_set(x, S, k, w, L, bd, hmem), tg3p.vm_set(x, meta, S, k, w, hvm),
+                    hss2, hnp, hlv, hnm)
+
+# a node's Pre across a set of a fresh register k (nr <= k < nregs): nr goes to 1 + k, mr to any mr2 <= nregs;
+# the scrutinees, env, owned items, params and t stay
+def tg3p.pre_set(+x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +ctx: Cg.Cg.Ctx, +nr: Nat, +mr: Nat, +mr2: Nat,
+  +next_p: Nat, +loop_in: Bool, +st: Cr.Cir.State, +L: List<&2, U32>, +es: List<&2, SS.EnvItem>, +ss: List<&2, STM.STM.Sc>,
+  +os: List<&2, SS.OwnItem>, +p_args: List<&2, El.Arg>, +rs_caller: List<&2, Hp.Rt>, +sp: U32, +fs: List<&2, A.AF>,
+  +bd: SS.Bound, +t: Bk.Term, +k: Nat, +w: U32,
+  +hk: {Nat.is_le(nr, k) == True{} : Bool},
+  +hkn: {Nat.is_lt(k, nregs) == True{} : Bool},
+  +hmr2: {Nat.is_le(mr2, nregs) == True{} : Bool},
+  +h: {STM.stm.Pre(x, meta, nregs, ctx, nr, mr, next_p, loop_in, st, L, es, ss, os, p_args, rs_caller, sp, fs, bd, t) == True{} : Bool}) ->
+  {STM.stm.Pre(x, meta, nregs, ctx, 1n+k, mr2, next_p, loop_in, Lg.St.set(st, k, w), L, es, ss, os, p_args, rs_caller, sp, fs, bd, t) == True{} : Bool}:
+  tg3p.pre_set.go(st, x, meta, nregs, ctx, nr, mr, mr2, next_p, loop_in, L, es, ss, os, p_args, rs_caller, sp, fs, bd, t, k, w, hk, hkn, hmr2,
+    STM.stm.np(x, meta, nregs, ctx, nr, mr, next_p, loop_in, st, L, es, ss, os, p_args, rs_caller, sp, fs, bd, t, h))

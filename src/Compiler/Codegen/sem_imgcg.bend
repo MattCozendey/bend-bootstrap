@@ -732,3 +732,9 @@ def SIC.pl(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>) ->
   {U32.is_zero(Mc.Img.trie.find(Img.SI.prims(ds), k)) ||
     U32.is_eq(Mc.Img.trie.find(Img.SI.meta(ds), k), Mc.Img.trie.find(Img.SI.prims(ds), k)) == True{} : Bool}:
   SIC.inv.pl(Hp.CgMeta.prims(ds), Hp.CgMeta.accum(ds), SIC.inv.ok(ds), k)
+
+def SIC.eq.es(+ds: List<&2, Bk.Def>) -> {SL.sl.es(ds) == Hp.CgMeta.es(ds) : List<&2, Mc.Img.Def>}:
+  {==}
+
+def SIC.eq.acc(+ds: List<&2, Bk.Def>) -> {SL.sl.acc(ds) == Hp.CgMeta.accum(ds) : Cg.Cg.LoopAcc}:
+  {==}

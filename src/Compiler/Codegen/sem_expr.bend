@@ -4371,6 +4371,7 @@ law se.op.emit_prim1:
   for hmk: MakeSS(extra)
   for hdo: DecSSs(1n+List.length(&2, SS.OwnItem, os), extra)
   for hroom: BdRoom(x, Cg.Cg.ctx.arity(ctx), L, bd)
+  for hroom1: BdRoom(x, 1n, L, bd)
   for +mp: VM.MetaPrimOk(x, meta)
   for +rm: VM.RefMetaOk(x, meta, Lg.St.cells(st))
   for +hic: {Hp.ImgOK.cg(x, Lg.St.cells(st)) == True{} : Bool}
@@ -4423,6 +4424,7 @@ law se.op.emit_prim2:
   for hmk: MakeSS(extra)
   for hdo: DecSSs(2n+List.length(&2, SS.OwnItem, os), extra)
   for hroom: BdRoom(x, Cg.Cg.ctx.arity(ctx), L, bd)
+  for hroom1: BdRoom(x, 1n, L, bd)
   for +mp: VM.MetaPrimOk(x, meta)
   for +rm: VM.RefMetaOk(x, meta, Lg.St.cells(st))
   for +hic: {Hp.ImgOK.cg(x, Lg.St.cells(st)) == True{} : Bool}

@@ -306,7 +306,7 @@ def tg3m.ev_tag.go(
   np: STM.STM.NP<x, meta, nregs, ctx, nr, mr, next_p, loop_in, st, L, es, ss, os, p_args, rs_caller, sp, fs, bd, t>
 ) -> &v:U32 -> {Cr.Cir.eval.in(True{}, tg3m.tag_c(r, tg), st) == Some{v} : Maybe<&2, U32>}:
   match np:
-    case STM.STM.NP{STM.STM.PP{STM.STM.EP{+har, +hnr, +hst, +hloop, +hlr, +hpo, +hos, +henv, +hh}, +hmr, +hag, +him, +hrm, +hmem, +hvm}, +hss, +hnp, +hlv, +hnm}:
+    case STM.STM.NP{STM.STM.PP{STM.STM.EP{+har, +hnr, +hst, +hloop, +hlr, +hpo, +hos, +henv, +hh}, +hmr, +hag, +him, +hrm, +hmem, +hvm}, +hss, +hnp, +hlv, +hnm, +hsg}:
       +ar = Cg.Cg.ctx.arity(ctx)
       +RS = List.append(&2, Hp.Rt, SS.OwnItems.rts(st, os), List.append(&2, Hp.Rt, SS.ParamRts(st, p_args), rs_caller))
       +c = Lg.St.reg(st, r)

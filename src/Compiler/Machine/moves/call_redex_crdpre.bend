@@ -2451,8 +2451,7 @@ def cr.dpre(+extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +st: Cr.Cir.State, +q: Bk.
   +c: Cr.Cir.Stmt, +b: Nat, -Q: Cr.Cir.State -> Type, -H: U32 -> Cr.Cir.State -> Type,
   kc: @+sd: Cr.Cir.State -> cr.AtCall(x, st, q, g, a, fs, Lr)(sd) -> Lg.Tot.with(R.Funcs(extra), c, sd, b, Q, H)) ->
   Lg.Tot.with(R.Funcs(extra), cr.dpre_stmt(c), s, b, Q, H):
-  (+fail, +hrwh, +eh, +hrcd, +hrck, +hrt1, +hpb) = pre
-  (+hwok, +ef, +enx, +hstat, +hrx, +hry, +hrq, +hH) = fail
+  ((+hwok, +ef, +enx, +hstat, +hrx, +hry, +hrq, +hH), +hrwh, +eh, +hrcd, +hrck, +hrt1, +hpb) = pre
   +funcs = R.Funcs(extra)
   +ys = cr.ys(q, g, a)
   +R0 = Mv.Disp.rts(s, ys, 0n)
@@ -2533,8 +2532,8 @@ def cr.dpre(+extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +st: Cr.Cir.State, +q: Bk.
         CD.cd.dp(x, u5, Lr, Con{rx, R0}, fs), CD.cd.dp(x, u5, Lr, Con{rw, Con{rx, R0}}, fs), Q, H, MvC.cl.le_zero(b),
         MvC.cl.tot_both(funcs, Mc.M.dec(Mc.R.y()), u5, CD.cd.dp(x, u5, Lr, Con{rx, R0}, fs), CD.cd.dp(x, u5, Lr, Con{rw, Con{rx, R0}}, fs), dA, dB),
         +u6 => pa => pb =>
-          (+L6a, +qa) = pa
-          (+L6b, +qb) = pb
+          MvC.cl.ex_l(L => {CD.cd.DP(x, u5, u6, Lr, L, Con{rx, R0}, fs) == True{} : Bool}, Lg.Tot.with(funcs, rest6, u6, b, Q, H), pa, +L6a => qa =>
+          MvC.cl.ex_l(L => {CD.cd.DP(x, u5, u6, Lr, L, Con{rw, Con{rx, R0}}, fs) == True{} : Bool}, Lg.Tot.with(funcs, rest6, u6, b, Q, H), pb, +L6b => qb =>
           +hA6 = CD.cd.dp_H(x, u5, u6, Lr, L6a, Con{rx, R0}, fs, qa)
           +hs6 = CD.cd.dp_same(x, u5, u6, Lr, L6a, Con{rx, R0}, fs, qa)
           +hB6 = CD.cd.dp_H(x, u5, u6, Lr, L6b, Con{rw, Con{rx, R0}}, fs, qb)
@@ -2547,8 +2546,8 @@ def cr.dpre(+extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +st: Cr.Cir.State, +q: Bk.
             CD.cd.dp(x, u6, L6a, R0, fs), CD.cd.dp(x, u6, L6b, Con{rw, R0}, fs), Q, H, MvC.cl.le_zero(b),
             MvC.cl.tot_both(funcs, Mc.M.dec(Mc.R.x()), u6, CD.cd.dp(x, u6, L6a, R0, fs), CD.cd.dp(x, u6, L6b, Con{rw, R0}, fs), eA, eB),
             +u7 => pa2 => pb2 =>
-              (+L7a, +qa7) = pa2
-              (+L7b, +qb7) = pb2
+              MvC.cl.ex_l(L => {CD.cd.DP(x, u6, u7, L6a, L, R0, fs) == True{} : Bool}, Lg.Tot.with(funcs, c, u7, b, Q, H), pa2, +L7a => qa7 =>
+              MvC.cl.ex_l(L => {CD.cd.DP(x, u6, u7, L6b, L, Con{rw, R0}, fs) == True{} : Bool}, Lg.Tot.with(funcs, c, u7, b, Q, H), pb2, +L7b => qb7 =>
               +hA7 = CD.cd.dp_H(x, u6, u7, L6a, L7a, R0, fs, qa7)
               +hs7 = CD.cd.dp_same(x, u6, u7, L6a, L7a, R0, fs, qa7)
               +hB7 = CD.cd.dp_H(x, u6, u7, L6b, L7b, Con{rw, R0}, fs, qb7)
@@ -2601,7 +2600,7 @@ def cr.dpre(+extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +st: Cr.Cir.State, +q: Bk.
                   K.bool.and_i(B1 && B2, B3,
                     K.bool.and_i(B1, B2, hat, CD.cd.u32_eq_of(Lg.St.first(u7), Lg.St.first(st), ef7)),
                     CD.cd.u32_eq_of(Lg.St.next(u7), Lg.St.next(st), en7)), hst7), hl7)
-              kc(u7, (L7a, (k, (cw, (eh, (hat7, (hrwt7, (hrcd7, (hrck7, hall)))))))))))))
+              kc(u7, (L7a, (k, (cw, (eh, (hat7, (hrwt7, (hrcd7, (hrck7, hall)))))))))))))))))
 
 # Section: the switch after FN.cg_dispatch
 # ----------------------------------------
@@ -2946,12 +2945,12 @@ def cr.nextmc_wk(+x: Hp.Cx, +st: Cr.Cir.State, +s0: A.AS, +c1: Nat, +c2: Nat, +y
   +hle: {Nat.is_le(Nat.max(Nat.max(Me.Mem.cells(st), Me.Need(Hp.Cx.ds(x), st, s0)), c1),
     Nat.max(Nat.max(Me.Mem.cells(st), Me.Need(Hp.Cx.ds(x), st, s0)), c2)) == True{} : Bool},
   nx: Mv.NextMC(x, st, s0, c1)(y)) -> Mv.NextMC(x, st, s0, c2)(y):
-  +C0 = Nat.max(Me.Mem.cells(st), Me.Need(Hp.Cx.ds(x), st, s0))
   match nx:
     case Inl{p}:
       (+s2, p1) = p
       (om, hb0) = p1
       +hb : {R.MInv(x, y, s2) && Mv.Next.memc(x, st, s0, c1, y) == True{} : Bool} = hb0
+      +C0 = Nat.max(Me.Mem.cells(st), Me.Need(Hp.Cx.ds(x), st, s0))
       +hm = K.bool.and_r(R.MInv(x, y, s2), Mv.Next.memc(x, st, s0, c1, y), hb)
       +hs = K.bool.and_l(Nat.is_le(Me.Stat(y), Me.Stat(st)), Nat.is_le(Me.Mem.cells(y), Nat.max(C0, c1)), hm)
       +hc = K.bool.and_r(Nat.is_le(Me.Stat(y), Me.Stat(st)), Nat.is_le(Me.Mem.cells(y), Nat.max(C0, c1)), hm)
@@ -2962,6 +2961,7 @@ def cr.nextmc_wk(+x: Hp.Cx, +st: Cr.Cir.State, +s0: A.AS, +c1: Nat, +c2: Nat, +y
     case Inr{p}:
       (+s2, p1) = p
       (+hb, p2) = p1
+      +C0 = Nat.max(Me.Mem.cells(st), Me.Need(Hp.Cx.ds(x), st, s0))
       +A1 = R.MInv(x, y, s2) && A.AS.ok0(Hp.Cx.ds(x), s2)
       +hm = K.bool.and_r(A1, Mv.Next.memc(x, st, s0, c1, y), hb)
       +hs = K.bool.and_l(Nat.is_le(Me.Stat(y), Me.Stat(st)), Nat.is_le(Me.Mem.cells(y), Nat.max(C0, c1)), hm)

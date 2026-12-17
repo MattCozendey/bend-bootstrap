@@ -27,9 +27,9 @@ import ./sem_tree.bend as ST
 import ./sem_expr.bend as SE
 import ./sem_expr_main.bend as SX
 import ./sem_tree_main.bend as STM
+import ./sem_tree_g5s.bend as SG
 import ./sem_tree_exit.bend as STX
 import ./sem_tree_eval.bend as STE
-import ./sem_tree_g1b.bend as G1B
 import ../Machine/routines/prims.bend as RP
 
 
@@ -148,6 +148,15 @@ def tg1a.ep_mk(+x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +ctx: Cg.Cg.Ctx, +nr:
                 K.bool.and_i(c1 && c2 && c3, c4,
                   K.bool.and_i(c1 && c2, c3, K.bool.and_i(c1, c2, g1, g2), g3), g4), g5), g6), g7), g8), g9)
 
+# the Sg of a bind node's body
+def tg1a.sg_lam(q: Bk.Quan, +b: Bk.Term, +s: Nat, +ps: List<&2, El.Arg>,
+  +h: {SG.tg5.Sg(Bk.Term.Lam{q, b}, 1n+s, ps) == True{} : Bool}) -> {SG.tg5.Sg(b, s, ps) == True{} : Bool}:
+  +ef = SG.tg5.Ef(b, s)
+  +sg1 = SG.tg5.Sg1(b, s, ps)
+  RP.pr.or_elim(El.Quan.live(q) && ef, El.Quan.live(q) && (ef || sg1), {ef || sg1 == True{} : Bool}, h,
+    h1 => K.bool.or_l(ef, sg1, K.bool.and_r(El.Quan.live(q), ef, h1)),
+    h2 => K.bool.and_r(El.Quan.live(q), ef || sg1, h2))
+
 # rebuild a node's Pre from its parts
 def tg1a.pre_mk(+x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +ctx: Cg.Cg.Ctx, +nr: Nat, +mr: Nat, +next_p: Nat,
   +loop_in: Bool, +st: Cr.Cir.State, +L: List<&2, U32>, +es: List<&2, SS.EnvItem>, +ss: List<&2, STM.STM.Sc>,
@@ -163,7 +172,8 @@ def tg1a.pre_mk(+x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +ctx: Cg.Cg.Ctx, +nr
   +hss: {STM.stm.ScsOk(x, meta, Cg.Cg.ctx.arity(ctx), nr, st, L, ss) == True{} : Bool},
   +hnp: {Nat.is_le(next_p, Cg.Cg.ctx.arity(ctx)) == True{} : Bool},
   +hlv: {SS.LiveVarsOk(es, t, 0n) == True{} : Bool},
-  +hnm: {STM.stm.NamesOk(Hp.Cx.ks(x), t) == True{} : Bool}
+  +hnm: {STM.stm.NamesOk(Hp.Cx.ks(x), t) == True{} : Bool},
+  +hsg: {SG.tg5.Sg(t, List.length(&2, STM.STM.Sc, ss), SS.ArgsDrop(next_p, p_args)) == True{} : Bool}
 ) -> {STM.stm.Pre(x, meta, nregs, ctx, nr, mr, next_p, loop_in, st, L, es, ss, os, p_args, rs_caller, sp, fs, bd, t) == True{} : Bool}:
   +ar = Cg.Cg.ctx.arity(ctx)
   +e = SE.ExprPre(x, meta, nregs, ctx, nr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs)
@@ -184,9 +194,10 @@ def tg1a.pre_mk(+x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +ctx: Cg.Cg.Ctx, +nr
         K.bool.and_i(e && q2 && q3 && q4, q5,
           K.bool.and_i(e && q2 && q3, q4,
             K.bool.and_i(e && q2, q3, K.bool.and_i(e, q2, he, hmr), hag), him), hrm), hmem), hvm)
-  K.bool.and_i(p1 && p2 && p3 && p4, p5,
+  +p6 = SG.tg5.Sg(t, List.length(&2, STM.STM.Sc, ss), SS.ArgsDrop(next_p, p_args))
+  K.bool.and_i(p1 && p2 && p3 && p4 && p5, p6, K.bool.and_i(p1 && p2 && p3 && p4, p5,
     K.bool.and_i(p1 && p2 && p3, p4,
-      K.bool.and_i(p1 && p2, p3, K.bool.and_i(p1, p2, h1, hss), hnp), hlv), hnm)
+      K.bool.and_i(p1 && p2, p3, K.bool.and_i(p1, p2, h1, hss), hnp), hlv), hnm), hsg)
 
 def tg1a.lv_head(q: Bk.Quan, q2: Bk.Quan, +X: Bool,
   +h: {El.Quan.lives_as(q, q2) && (El.Quan.live(q) || X) == True{} : Bool}) ->
@@ -246,7 +257,7 @@ def tg1a.bc.fin(+x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +n
     st2 => ST.TreePost(x, meta, nregs, SE.se.ctx.self_k(ctx), Cg.Cg.ctx.arity(ctx), SE.se.ctx.qmask(ctx), ul, loop_in,
       st, p_args, rs_caller, sp, fs, bd, st2)):
   match np:
-    case STM.STM.NP{+pp, +hss, +hnp, +hlv, +hnm}:
+    case STM.STM.NP{+pp, +hss, +hnp, +hlv, +hnm, +hsg}:
       match pp:
         case STM.STM.PP{+ep, +hmr, +hag, +him, +hrm, +hmem, +hvm}:
           match ep:
@@ -274,7 +285,8 @@ def tg1a.bc.fin(+x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +n
               +hlv2 : {SS.LiveVarsOk(es2, body, 0n) == True{} : Bool} =
                 K.bool.and_i(El.Quan.live(q2) || X, SS.LiveVarsOk(es, body, 1n), tg1a.lv_head(q, q2, X, hhd1), hlv0)
               +hpre2 = tg1a.pre_mk(x, meta, nregs, ctx, nr, mr, next_p, loop_in, st, L, es2, ss2, os, p_args, rs_caller, sp, fs,
-                bd, body, he2, hmr, hag, him, hrm, hmem, hvm, hss2, hnp, hlv2, hnm)
+                bd, body, he2, hmr, hag, him, hrm, hmem, hvm, hss2, hnp, hlv2, hnm,
+                tg1a.sg_lam(q, body, List.length(&2, STM.STM.Sc, ss2), SS.ArgsDrop(next_p, p_args), hsg))
               +eenv2 : {SS.EnvItems.regs(es2) == Con{r, env} : List<&2, Nat>} =
                 Equal.cong(List<&2, Nat>, List<&2, Nat>, z => Con{r, z}, SS.EnvItems.regs(es), env, eenv)
               hs(st, L, es2, ss2, os, p_args, rs_caller, sp, fs, bd, loop_in, eenv2, escr2, eown, hpre2, hall, hw2, tb, hfr,
@@ -425,6 +437,27 @@ def tg1a.stuck_post(+x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +sk: List<&2, Wo
     ST.TreePost.of(U32.to_nat(_), x, meta, nregs, sk, ar, qm, ul, loop_in, st, p_args, rs_caller, sp, fs, bd, st2);
     (L2, (hb, stk))))
 
+def tg1a.stuck_step(+ds: List<&2, Bk.Def>, +t: Bk.Term, +u: Bk.Term,
+  +e: {El.Eval.step(ds, t) == Some{u} : Maybe<Bk.Term>}, h: SS.Eval.stuck(ds, u)) -> SS.Eval.stuck(ds, t):
+  (+k, r1) = h
+  (+v, r2) = r1
+  (+es, r3) = r2
+  (1n+k, (v, ((%Equal.sym(Maybe<Bk.Term>, El.Eval.step(ds, t), Some{u}, e) : {El.Eval.run(k, ds, _) == Some{v} : Maybe<Bk.Term>}; es), r3)))
+
+def tg1a.stuck_of(+ds: List<&2, Bk.Def>, +sk: List<&2, Word(8n)>, +n: List<&2, Word(8n)>, +T: Bk.Term, +sbody: Bk.Term, +o: Bool,
+  +p_args: List<&2, El.Arg>,
+  +hg: {El.Book.get(ds, sk) == Some{Bk.Def{n, T, sbody, o}} : Maybe<Bk.Def>},
+  +hv: {El.Eval.vals(ds, SS.CallTerm(sk, p_args), True{}) == True{} : Bool},
+  r1: Maybe<Maybe<Bk.Term>>, +e: {El.Eval.walk(sbody, Nil{}, p_args) == r1 : Maybe<Maybe<Bk.Term>>},
+  h: STM.stm.Rch1(ds, r1, None{})) -> SS.Eval.stuck(ds, SS.CallTerm(sk, p_args)):
+  match r1:
+    case None{}:
+      Empty.absurd(SS.Eval.stuck(ds, SS.CallTerm(sk, p_args)), h)
+    case Some{None{}}:
+      Empty.absurd(SS.Eval.stuck(ds, SS.CallTerm(sk, p_args)), h)
+    case Some{Some{+u1}}:
+      tg1a.stuck_step(ds, SS.CallTerm(sk, p_args), u1, STE.ste.call_step(ds, sk, n, T, sbody, o, p_args, u1, hg, hv, e), h)
+
 # the def body's walk reaches no walk: the call is stuck
 def tg1a.stk_none(+ds: List<&2, Bk.Def>, +sk: List<&2, Word(8n)>, +n: List<&2, Word(8n)>, +T: Bk.Term, +sbody: Bk.Term, +o: Bool,
   +ar: Nat, +qm: U32, +p_args: List<&2, El.Arg>,
@@ -440,7 +473,7 @@ def tg1a.stk_none(+ds: List<&2, Bk.Def>, +sk: List<&2, Word(8n)>, +n: List<&2, W
     case Inr{r}:
       +hamm = K.bool.and_r(Nat.is_eq(List.length(&2, El.Arg, p_args), ar), SS.ArgsMatchMask(ds, p_args, qm, 0n), hpo)
       +hv = STE.ste.ct_vals(ds, sk, p_args, qm, hamm)
-      G1B.tg1b.stuck_of(ds, sk, n, T, sbody, o, p_args, hg, hv, El.Eval.walk(sbody, Nil{}, p_args), {==}, r)
+      tg1a.stuck_of(ds, sk, n, T, sbody, o, p_args, hg, hv, El.Eval.walk(sbody, Nil{}, p_args), {==}, r)
 
 # Cg.stuck at a node whose walk is None
 def tg1a.stuck_go(
@@ -461,7 +494,7 @@ def tg1a.stuck_go(
           match kb:
             case STM.STM.Kit{+kf}:
               match np:
-                case STM.STM.NP{+pp, _, _, _, _}:
+                case STM.STM.NP{+pp, _, _, _, _, _}:
                   match pp:
                     case STM.STM.PP{+ep, _, _, _, _, +hmem, _}:
                       match ep:
@@ -555,7 +588,7 @@ def tg1a.q2.fin(+x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +n
     st2 => ST.TreePost(x, meta, nregs, SE.se.ctx.self_k(ctx), Cg.Cg.ctx.arity(ctx), SE.se.ctx.qmask(ctx), ul, loop_in,
       st, p_args, rs_caller, sp, fs, bd, st2)):
   match np:
-    case STM.STM.NP{+pp, +hss, +hnp, +hlv, +hnm}:
+    case STM.STM.NP{+pp, +hss, +hnp, +hlv, +hnm, +hsg}:
       match pp:
         case STM.STM.PP{+ep, +hmr, +hag, +him, +hrm, +hmem, +hvm}:
           match ep:
@@ -563,7 +596,7 @@ def tg1a.q2.fin(+x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +n
               +ar = Cg.Cg.ctx.arity(ctx)
               +np0 : STM.STM.NP<x, meta, nregs, ctx, nr, mr, next_p, loop_in, st, L, es, Con{STM.STM.Sc{Cg.Cg.Scrut.cell{r}, q2, v}, ss2}, os, p_args, rs_caller, sp, fs,
                 bd, Bk.Term.Lam{Bk.Quan.Q2{}, body}> =
-                STM.STM.NP{STM.STM.PP{STM.STM.EP{g1, g2, g3, g4, g5, g6, g7, g8, g9}, hmr, hag, him, hrm, hmem, hvm}, hss, hnp, hlv, hnm}
+                STM.STM.NP{STM.STM.PP{STM.STM.EP{g1, g2, g3, g4, g5, g6, g7, g8, g9}, hmr, hag, him, hrm, hmem, hvm}, hss, hnp, hlv, hnm, hsg}
               +rs0 : List<&2, Hp.Rt> =
                 List.append(&2, Hp.Rt, SS.OwnItems.rts(st, os), List.append(&2, Hp.Rt, SS.ParamRts(st, p_args), rs_caller))
               +c = Lg.St.reg(st, r)

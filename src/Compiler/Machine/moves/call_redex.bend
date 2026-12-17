@@ -2572,12 +2572,12 @@ def cr.nextmc_wk(+x: Hp.Cx, +st: Cr.Cir.State, +s0: A.AS, +c1: Nat, +c2: Nat, +y
   +hle: {Nat.is_le(Nat.max(Nat.max(Me.Mem.cells(st), Me.Need(Hp.Cx.ds(x), st, s0)), c1),
     Nat.max(Nat.max(Me.Mem.cells(st), Me.Need(Hp.Cx.ds(x), st, s0)), c2)) == True{} : Bool},
   nx: Mv.NextMC(x, st, s0, c1)(y)) -> Mv.NextMC(x, st, s0, c2)(y):
-  +C0 = Nat.max(Me.Mem.cells(st), Me.Need(Hp.Cx.ds(x), st, s0))
   match nx:
     case Inl{p}:
       (+s2, p1) = p
       (om, hb0) = p1
       +hb : {R.MInv(x, y, s2) && Mv.Next.memc(x, st, s0, c1, y) == True{} : Bool} = hb0
+      +C0 = Nat.max(Me.Mem.cells(st), Me.Need(Hp.Cx.ds(x), st, s0))
       +hm = K.bool.and_r(R.MInv(x, y, s2), Mv.Next.memc(x, st, s0, c1, y), hb)
       +hs = K.bool.and_l(Nat.is_le(Me.Stat(y), Me.Stat(st)), Nat.is_le(Me.Mem.cells(y), Nat.max(C0, c1)), hm)
       +hc = K.bool.and_r(Nat.is_le(Me.Stat(y), Me.Stat(st)), Nat.is_le(Me.Mem.cells(y), Nat.max(C0, c1)), hm)
@@ -2588,6 +2588,7 @@ def cr.nextmc_wk(+x: Hp.Cx, +st: Cr.Cir.State, +s0: A.AS, +c1: Nat, +c2: Nat, +y
     case Inr{p}:
       (+s2, p1) = p
       (+hb, p2) = p1
+      +C0 = Nat.max(Me.Mem.cells(st), Me.Need(Hp.Cx.ds(x), st, s0))
       +A1 = R.MInv(x, y, s2) && A.AS.ok0(Hp.Cx.ds(x), s2)
       +hm = K.bool.and_r(A1, Mv.Next.memc(x, st, s0, c1, y), hb)
       +hs = K.bool.and_l(Nat.is_le(Me.Stat(y), Me.Stat(st)), Nat.is_le(Me.Mem.cells(y), Nat.max(C0, c1)), hm)
