@@ -40,6 +40,8 @@ import ./sem_tree_main.bend as STM
 import ./sem_tree_go.bend as SGO
 import ./sem_body_names.bend as SBN
 import ./sem_wire_vm.bend as WR
+import ./sem_body_hul.bend as SBH
+import ./sem_body_rc.bend as SBR
 
 # =============================================================================
 # 1. Premises not proven here (one ?TODO each)
@@ -58,11 +60,15 @@ def sb.make_ss(+extra: List<&2, Cr.Cir.Func>) -> SE.MakeSS(extra):
 # the Ref cells of the rc trie on the cells of a codegen state (coordinator decision:
 # from Hp.ImgOK's snap facts, through the image agent's transfer lemma)
 def sb.ref_cells(
-  +ds: List<&2, Bk.Def>, +im: U32, +first: U32, +meta: Mc.Img.Trie,
-  +st0: Cr.Cir.State, +nregs: Nat, +L: List<&2, U32>, +rs: List<&2, Hp.Rt>, +sp: U32, +fs: List<&2, A.AF>,
-  +hh: {SS.CgH(I.Cx.of(ds, im, first), meta, nregs, st0, L, rs, sp, fs, []) == True{} : Bool}
+  +p: List<&2, Word(8n)>, +ds: List<&2, Bk.Def>, +im: U32, +first: U32, +meta: Mc.Img.Trie,
+  +rd: {Bk.Book.read(p) == Some{ds} : Maybe<List<&2, Bk.Def>>},
+  +small: {Mc.Img.small(p, 0) == True{} : Bool},
+  +ek: {im == Cr.Wasm.encode.len(Cr.Cir.Cell, Mc.Img.cells(ds)) : U32},
+  +st0: Cr.Cir.State,
+  +hvm: {SX.sx.VmF(I.Cx.of(ds, im, first), meta, st0) == True{} : Bool}
 ) -> SS.RefCellsOk(I.Cx.of(ds, im, first), meta, Lg.St.cells(st0), SL.sl.rc(ds)):
-  ?TODO
+  SBR.sbr.ref_cells(p, ds, im, first, meta, Lg.St.cells(st0), rd, small, ek,
+    SX.sx.vm.rm(I.Cx.of(ds, im, first), meta, st0, hvm), SX.sx.vm.ic(I.Cx.of(ds, im, first), meta, st0, hvm))
 
 # =============================================================================
 # 2. Small helpers
@@ -915,7 +921,8 @@ def sb.ctxok(
   +hml: Img.SI.MetaLow(SL.sl.prims(ds), cmeta),
   +cb: SBT.Cb<ds, im, first, meta, i>,
   +st0: Cr.Cir.State, +nregs: Nat, +L: List<&2, U32>, +rs: List<&2, Hp.Rt>, +sp: U32, +fs: List<&2, A.AF>,
-  +hh: {SS.CgH(I.Cx.of(ds, im, first), meta, nregs, st0, L, rs, sp, fs, []) == True{} : Bool}
+  +hh: {SS.CgH(I.Cx.of(ds, im, first), meta, nregs, st0, L, rs, sp, fs, []) == True{} : Bool},
+  +hvm: {SX.sx.VmF(I.Cx.of(ds, im, first), meta, st0) == True{} : Bool}
 ) -> SS.CtxOk(I.Cx.of(ds, im, first), meta, SL.sl.extra(ds), Lg.St.cells(st0),
       Cg.Cg.Ctx{k, at, Cg.Cg.pack_meta(cid, ar, qm), ar, qm, SL.sl.ids(ds), SL.sl.refs(ds), SL.sl.rc(ds), cmeta, SL.sl.consts(ds), cg}):
   +x = I.Cx.of(ds, im, first)
@@ -949,7 +956,7 @@ def sb.ctxok(
     K.bool.and_i(bB, U32.is_eq(at, Mc.Img.ref(Mc.Img.defs(ds, Mc.I.book()), k)),
       K.bool.and_i(bA, Cg.Cg.takes_term(v), habc, htk), hat), himg_at)
   (v, ((k, (T, (o, hdef))), (hbig, (hsig, ({==}, ({==},
-    (sb.ref_cells(ds, im, first, meta, st0, nregs, L, rs, sp, fs, hh),
+    (sb.ref_cells(p, ds, im, first, meta, rd, small, ek, st0, hvm),
     (Img.SI.consts.ok(p, ds, meta, im, first, m, rd, small, ek, him),
     (sb.prims_meta(ds, cmeta, hml),
      sb.cgtrie(ds, im, first, meta, i, r, reqs, cg, elen, hp, hcg, cb))))))))))
@@ -976,7 +983,10 @@ def sb.hul(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +at: U32, +smeta: U32,
       Nil{}, Nil{}, Nil{}, 0n, Cg.Cg.r.first(ar), Cg.Cg.TTask.tree{v})) ==
       Some{Cg.Cg.Out{body, mr, dp, cf, ue, ul, hnt}} : Maybe<&2, Cg.Cg.Out>}
 ) -> {Bool.not(ul) || SS.LoopRefOk(True{}, Cg.Cg.Ctx{k, at, smeta, ar, qm, ids, refs, rc, cmeta, consts, cg}) == True{} : Bool}:
-  ?TODO
+  +ctx : Cg.Cg.Ctx = Cg.Cg.Ctx{k, at, smeta, ar, qm, ids, refs, rc, cmeta, consts, cg}
+  %htree :
+    SBH.sbh.OM(SBH.sbh.B(ctx), _)
+  SBH.sbh.tree(128n, ctx, Nil{}, Nil{}, Nil{}, 0n, Cg.Cg.r.first(ar), Cg.Cg.TTask.tree{v})
 
 def sb.tree.top(
   +x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>,
@@ -1036,10 +1046,10 @@ def sb.req.bodyok(
         Prf.pack_info.qmask(cid, ar, qm, dp, Bool.not(ue), hnt, SL.sl.cid_lt8192(cid, hlt), h4, hqm)
       +ctx : Cg.Cg.Ctx = Cg.Cg.Ctx{k, at, Cg.Cg.pack_meta(cid, ar, qm), ar, qm, SL.sl.ids(ds), SL.sl.refs(ds), SL.sl.rc(ds),
         cmeta, SL.sl.consts(ds), cg}
-      +kb : STM.STM.Kit<x, meta, extra, ctx> = STM.STM.Kit{st0 => nregs => L => rs => sp => fs => +hh =>
+      +kb : STM.STM.Kit<x, meta, extra, ctx> = STM.STM.Kit{st0 => nregs => L => rs => sp => fs => +hh => +hvm =>
         (sb.inc_ss(extra), (sb.dec_ss(extra), (sb.make_ss(extra),
           sb.ctxok(p, ds, im, first, meta, rd, small, ek, i, r, k, T, oo, v, at, cid, cg, cmeta, reqs, ar, qm,
-            elen, hp, hcg, hsig, htk, hdef, href, hml, cb, st0, nregs, L, rs, sp, fs, hh))))}
+            elen, hp, hcg, hsig, htk, hdef, href, hml, cb, st0, nregs, L, rs, sp, fs, hh, hvm))))}
       +bb : SBT.BB<x, meta, extra, Cg.Cg.nat_max(mr, Cg.Cg.r.first(ar)), k, ar, qm, ul, body> =
         SBT.BB{sb.tree.top(x, meta, extra, k, at, Cg.Cg.pack_meta(cid, ar, qm), ar, qm, SL.sl.ids(ds), SL.sl.refs(ds), SL.sl.rc(ds),
           cmeta, SL.sl.consts(ds), cg, v, body, mr, dp, cf, ue, ul, hnt, htree, STM.STM.Fx{k, T, oo, hdef, h4, sb.names(p, ds, im, first, k, T, v, oo, rd, small, hdef), kb},
