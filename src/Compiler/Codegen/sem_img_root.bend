@@ -330,21 +330,42 @@ def sir.con(+m: Cr.Cir.Cells, +c: U32, +q0: Bk.Quan, +a: Bk.Term, +b: Bk.Term, r
     case Tuple{+h, p1}:
       match p1:
         case Tuple{+tl, p2}:
-          match p2:
-            case Tuple{+ec, p3}:
-              match p3:
-                case Tuple{+eh, +etl}:
+          WK.wk.pair_t_elim({Bk.Term.Tup{q0, a, b} == Hp.V.con(h, tl) : Bk.Term},
+            Pair({ra == Some{h} : Maybe<&2, Bk.Term>}, {rb == Some{tl} : Maybe<&2, Bk.Term>}), G, p2,
+            ec => p3 => WK.wk.pair_elim({ra == Some{h} : Maybe<&2, Bk.Term>}, {rb == Some{tl} : Maybe<&2, Bk.Term>}, G, p3,
+              eh => etl => (
                   +hc2 = {(%ec : {sir.Closed(_) == True{} : Bool}; hcl) :
                     {Cg.Cg.is_closed_val(h) && (Cg.Cg.is_closed_val(tl) && True{}) == True{} : Bool}}
                   +hh = K.bool.and_l(Cg.Cg.is_closed_val(h), Cg.Cg.is_closed_val(tl) && True{}, hc2)
                   +htl = K.bool.and_l(Cg.Cg.is_closed_val(tl), True{},
                     K.bool.and_r(Cg.Cg.is_closed_val(h), Cg.Cg.is_closed_val(tl) && True{}, hc2))
                   sir.kk(m, c, 22, e22, emask, hso, {==}, {==}, {==}, {==}, {==}, ra, rb, h, tl, eh, etl,
-                    sir.closed.of_cv(h, hh), sir.closed.of_cv(tl, htl), G, kK)
+                    sir.closed.of_cv(h, hh), sir.closed.of_cv(tl, htl), G, kK))))
+
+# the continuations of the node analysis
+def sir.KL(+m: Cr.Cir.Cells, +c: U32, -G: Type) -> Type:
+  @+hnz: {U32.is_zero(Hp.Tg(m, c)) == False{} : Bool} ->
+    @+hz1: {U32.is_zero(U32.and(Hp.V.mask(m, c), 1)) == True{} : Bool} ->
+    @+hz2: {U32.is_zero(U32.and(Hp.V.mask(m, c), 2)) == True{} : Bool} ->
+    @+hso: {Hp.V.st.ok(m, c) == True{} : Bool} -> G
+
+def sir.KK(+m: Cr.Cir.Cells, +c: U32, +ra: Maybe<&2, Bk.Term>, +rb: Maybe<&2, Bk.Term>, -G: Type) -> Type:
+  @+hnz: {U32.is_zero(Hp.Tg(m, c)) == False{} : Bool} ->
+    @+hk1: {U32.is_zero(U32.and(Hp.V.mask(m, c), 1)) == False{} : Bool} ->
+    @+hk2: {U32.is_zero(U32.and(Hp.V.mask(m, c), 2)) == False{} : Bool} ->
+    @+hb2: {Hs.Tbl.bind(Hp.Tg(m, c), 2n) == 0n : Nat} ->
+    @+hb3: {Hs.Tbl.bind(Hp.Tg(m, c), 3n) == 0n : Nat} ->
+    @+a: Bk.Term -> @+b: Bk.Term ->
+    @+ea: {ra == Some{a} : Maybe<&2, Bk.Term>} ->
+    @+eb: {rb == Some{b} : Maybe<&2, Bk.Term>} ->
+    @+hca: {sir.Closed(a) == True{} : Bool} -> @+hcb: {sir.Closed(b) == True{} : Bool} ->
+    @+hso: {Hp.V.st.ok(m, c) == True{} : Bool} -> G
 
 def sir.nb.t(t: Bk.Term, +x: Hp.Cx, +m: Cr.Cir.Cells, +c: U32,
-  +r2: Nat -> Maybe<&2, Bk.Term>, +r3: Nat -> Maybe<&2, Bk.Term>,
-  +r3p: U32 -> Nat -> Nat -> (Bk.Term -> Bk.Term -> Maybe<&2, Bk.Term>) -> Maybe<&2, Bk.Term>,
+  -r2: Nat -> Maybe<&2, Bk.Term>, -r3: Nat -> Maybe<&2, Bk.Term>,
+  -r3p: U32 -> Nat -> Nat -> (Bk.Term -> Bk.Term -> Maybe<&2, Bk.Term>) -> Maybe<&2, Bk.Term>,
+  +r20: Maybe<&2, Bk.Term>, +r30: Maybe<&2, Bk.Term>,
+  +e20: {r2(0n) == r20 : Maybe<&2, Bk.Term>}, +e30: {r3(0n) == r30 : Maybe<&2, Bk.Term>},
   +eb: {Hp.V.build(U32.to_nat(Hp.Tg(m, c)), x, m, c, 0n, Hp.V.quan(Hp.Qn(m, c)), r2, r3, r3p) == Some{t} : Maybe<&2, Bk.Term>},
   +hcl: {sir.Closed(t) == True{} : Bool},
   +etag: {Hp.V.tag.of(Hp.Tg(m, c)) == Hp.V.tag(t) : U32},
@@ -361,8 +382,8 @@ def sir.nb.t(t: Bk.Term, +x: Hp.Cx, +m: Cr.Cir.Cells, +c: U32,
       @+hb2: {Hs.Tbl.bind(Hp.Tg(m, c), 2n) == 0n : Nat} ->
       @+hb3: {Hs.Tbl.bind(Hp.Tg(m, c), 3n) == 0n : Nat} ->
       @+a: Bk.Term -> @+b: Bk.Term ->
-      @+ea: {r2(0n) == Some{a} : Maybe<&2, Bk.Term>} ->
-      @+eb: {r3(0n) == Some{b} : Maybe<&2, Bk.Term>} ->
+      @+ea: {r20 == Some{a} : Maybe<&2, Bk.Term>} ->
+      @+eb: {r30 == Some{b} : Maybe<&2, Bk.Term>} ->
       @+hca: {sir.Closed(a) == True{} : Bool} -> @+hcb: {sir.Closed(b) == True{} : Bool} ->
       @+hso: {Hp.V.st.ok(m, c) == True{} : Bool} -> G) -> G:
   match t:
@@ -377,37 +398,41 @@ def sir.nb.t(t: Bk.Term, +x: Hp.Cx, +m: Cr.Cir.Cells, +c: U32,
     case Bk.Term.Tup{+q0, +a, +b}:
       +tg = Hp.Tg(m, c)
       +q = Hp.V.quan(Hp.Qn(m, c))
-      K.bool.case(U32.is_le(19, tg) && U32.is_le(tg, 22), G,
-        hin => K.bool.case(U32.is_eq(tg, 22), G,
-          h22 => (
+      K.bool.case(U32.is_le(19, tg) && U32.is_le(tg, 22), sir.KL(m, c, G) -> sir.KK(m, c, r20, r30, G) -> G,
+        hin => kl => kk => K.bool.case(U32.is_eq(tg, 22), sir.KL(m, c, G) -> sir.KK(m, c, r20, r30, G) -> G,
+          h22 => kl2 => kk2 => (
             +e22 = WK.wk.u32_eq_ok(tg, 22, h22)
-            +eb22 = {(%e22 : {Hp.V.build(U32.to_nat(_), x, m, c, 0n, q, r2, r3, r3p) == Some{Bk.Term.Tup{q0, a, b}} : Maybe<&2, Bk.Term>}; eb) :
-              {Hp.V.mk2(h => tl => Hp.V.con(h, tl), r2(0n), r3(0n)) == Some{Bk.Term.Tup{q0, a, b}} : Maybe<&2, Bk.Term>}}
-            sir.con(m, c, q0, a, b, r2(0n), r3(0n), HpV.view.con.mk2(r2(0n), r3(0n), Bk.Term.Tup{q0, a, b}, eb22),
-              hcl, e22, emask, hso, G, kK)),
-          hn22 => K.bool.case(U32.is_eq(tg, 19), G,
-            h19 => sir.leaf(m, c, 19, WK.wk.u32_eq_ok(tg, 19, h19), emask, hso, {==}, {==}, {==}, G, kL),
-            hn19 => K.bool.case(U32.is_eq(tg, 20), G,
-              h20 => sir.leaf(m, c, 20, WK.wk.u32_eq_ok(tg, 20, h20), emask, hso, {==}, {==}, {==}, G, kL),
-              hn20 => K.bool.case(U32.is_eq(tg, 21), G,
-                h21 => sir.leaf(m, c, 21, WK.wk.u32_eq_ok(tg, 21, h21), emask, hso, {==}, {==}, {==}, G, kL),
-                hn21 => Empty.absurd(G, WK.wk.u32_not_19_22(tg, hin, hn19, hn20, hn21, hn22)))))),
-        hout => (
+            +eb22 = {(%e30 : {Hp.V.mk2(h => tl => Hp.V.con(h, tl), r20, _) == Some{Bk.Term.Tup{q0, a, b}} : Maybe<&2, Bk.Term>};
+                %e20 : {Hp.V.mk2(h => tl => Hp.V.con(h, tl), _, r3(0n)) == Some{Bk.Term.Tup{q0, a, b}} : Maybe<&2, Bk.Term>};
+                %e22 : {Hp.V.build(U32.to_nat(_), x, m, c, 0n, q, r2, r3, r3p) == Some{Bk.Term.Tup{q0, a, b}} : Maybe<&2, Bk.Term>}; eb) :
+              {Hp.V.mk2(h => tl => Hp.V.con(h, tl), r20, r30) == Some{Bk.Term.Tup{q0, a, b}} : Maybe<&2, Bk.Term>}}
+            sir.con(m, c, q0, a, b, r20, r30, HpV.view.con.mk2(r20, r30, Bk.Term.Tup{q0, a, b}, eb22),
+              hcl, e22, emask, hso, G, kk2)),
+          hn22 => kl2 => kk2 => K.bool.case(U32.is_eq(tg, 19), sir.KL(m, c, G) -> G,
+            h19 => kl3 => sir.leaf(m, c, 19, WK.wk.u32_eq_ok(tg, 19, h19), emask, hso, {==}, {==}, {==}, G, kl3),
+            hn19 => kl3 => K.bool.case(U32.is_eq(tg, 20), sir.KL(m, c, G) -> G,
+              h20 => kl4 => sir.leaf(m, c, 20, WK.wk.u32_eq_ok(tg, 20, h20), emask, hso, {==}, {==}, {==}, G, kl4),
+              hn20 => kl4 => K.bool.case(U32.is_eq(tg, 21), sir.KL(m, c, G) -> G,
+                h21 => kl5 => sir.leaf(m, c, 21, WK.wk.u32_eq_ok(tg, 21, h21), emask, hso, {==}, {==}, {==}, G, kl5),
+                hn21 => kl5 => Empty.absurd(G, WK.wk.u32_not_19_22(tg, hin, hn19, hn20, hn21, hn22)))(kl4))(kl3))(kl2))(kl, kk),
+        hout => kl => kk => (
           +e10 = {(%hout : {Bool.pick(U32, _, 10, tg) == 10 : U32}; etag) : {tg == 10 : U32}}
-          +eb10 = {(%e10 : {Hp.V.build(U32.to_nat(_), x, m, c, 0n, q, r2, r3, r3p) == Some{Bk.Term.Tup{q0, a, b}} : Maybe<&2, Bk.Term>}; eb) :
-            {Hp.V.mk2(u => w => Bk.Term.Tup{q, u, w}, r2(0n), r3(0n)) == Some{Bk.Term.Tup{q0, a, b}} : Maybe<&2, Bk.Term>}}
-          sir.tup.kids(r2(0n), r3(0n), q, q0, a, b, eb10, G, ea => eb3 =>
+          +eb10 = {(%e30 : {Hp.V.mk2(u => w => Bk.Term.Tup{q, u, w}, r20, _) == Some{Bk.Term.Tup{q0, a, b}} : Maybe<&2, Bk.Term>};
+              %e20 : {Hp.V.mk2(u => w => Bk.Term.Tup{q, u, w}, _, r3(0n)) == Some{Bk.Term.Tup{q0, a, b}} : Maybe<&2, Bk.Term>};
+              %e10 : {Hp.V.build(U32.to_nat(_), x, m, c, 0n, q, r2, r3, r3p) == Some{Bk.Term.Tup{q0, a, b}} : Maybe<&2, Bk.Term>}; eb) :
+            {Hp.V.mk2(u => w => Bk.Term.Tup{q, u, w}, r20, r30) == Some{Bk.Term.Tup{q0, a, b}} : Maybe<&2, Bk.Term>}}
+          sir.tup.kids(r20, r30, q, q0, a, b, eb10, G, ea => eb3 =>
             sir.tup.cl(q0, a, b, hcl, G, hca => hcb =>
-              sir.kk(m, c, 10, e10, emask, hso, {==}, {==}, {==}, {==}, {==}, r2(0n), r3(0n), a, b, ea, eb3, hca, hcb, G, kK))))
+              sir.kk(m, c, 10, e10, emask, hso, {==}, {==}, {==}, {==}, {==}, r20, r30, a, b, ea, eb3, hca, hcb, G, kk)))))(kL, kK)
     case _:
       K.bool.ff(G, hcl)
 
 def sir.nb(+x: Hp.Cx, +meta: Mc.Img.Trie, +m: Cr.Cir.Cells, +c: U32, +t: Bk.Term,
-  +r2: Nat -> Maybe<&2, Bk.Term>, +r3: Nat -> Maybe<&2, Bk.Term>,
-  +r3p: U32 -> Nat -> Nat -> (Bk.Term -> Bk.Term -> Maybe<&2, Bk.Term>) -> Maybe<&2, Bk.Term>,
-  +hr3p: @tg: U32 -> @d1: Nat -> @d2: Nat -> @fn: (Bk.Term -> Bk.Term -> Maybe<&2, Bk.Term>) -> @res: Bk.Term ->
-    {r3p(tg, d1, d2, fn) == Some{res} : Maybe<&2, Bk.Term>} ->
-    (&a:Bk.Term -> &b:Bk.Term -> {fn(a, b) == Some{res} : Maybe<&2, Bk.Term>}),
+  -r2: Nat -> Maybe<&2, Bk.Term>, -r3: Nat -> Maybe<&2, Bk.Term>,
+  -r3p: U32 -> Nat -> Nat -> (Bk.Term -> Bk.Term -> Maybe<&2, Bk.Term>) -> Maybe<&2, Bk.Term>,
+  +r20: Maybe<&2, Bk.Term>, +r30: Maybe<&2, Bk.Term>,
+  +e20: {r2(0n) == r20 : Maybe<&2, Bk.Term>}, +e30: {r3(0n) == r30 : Maybe<&2, Bk.Term>},
+  +etag: {Hp.V.tag.of(Hp.Tg(m, c)) == Hp.V.tag(t) : U32},
   +eb: {Hp.V.build(U32.to_nat(Hp.Tg(m, c)), x, m, c, 0n, Hp.V.quan(Hp.Qn(m, c)), r2, r3, r3p) == Some{t} : Maybe<&2, Bk.Term>},
   +hc: {SS.V.chk(x, meta, m, c, 0n, t) == True{} : Bool},
   +hcl: {sir.Closed(t) == True{} : Bool},
@@ -422,8 +447,8 @@ def sir.nb(+x: Hp.Cx, +meta: Mc.Img.Trie, +m: Cr.Cir.Cells, +c: U32, +t: Bk.Term
       @+hb2: {Hs.Tbl.bind(Hp.Tg(m, c), 2n) == 0n : Nat} ->
       @+hb3: {Hs.Tbl.bind(Hp.Tg(m, c), 3n) == 0n : Nat} ->
       @+a: Bk.Term -> @+b: Bk.Term ->
-      @+ea: {r2(0n) == Some{a} : Maybe<&2, Bk.Term>} ->
-      @+eb: {r3(0n) == Some{b} : Maybe<&2, Bk.Term>} ->
+      @+ea: {r20 == Some{a} : Maybe<&2, Bk.Term>} ->
+      @+eb: {r30 == Some{b} : Maybe<&2, Bk.Term>} ->
       @+hca: {sir.Closed(a) == True{} : Bool} -> @+hcb: {sir.Closed(b) == True{} : Bool} ->
       @+hso: {Hp.V.st.ok(m, c) == True{} : Bool} -> G) -> G:
   +c1 = Bool.not(Hp.Fl(m, c, Mc.F.build()))
@@ -444,8 +469,7 @@ def sir.nb(+x: Hp.Cx, +meta: Mc.Img.Trie, +m: Cr.Cir.Cells, +c: U32, +t: Bk.Term
   +h1 = K.bool.and_l(c1, c2, h2)
   +hnb = sir.not_t(Hp.Fl(m, c, Mc.F.build()), h1)
   +emask = HpV.view.mask.no_build(m, c, hnb)
-  +etag = HpV.view.build.tag(U32.to_nat(Hp.Tg(m, c)), x, m, c, 0n, Hp.V.quan(Hp.Qn(m, c)), r2, r3, r3p, hr3p, t, {==}, eb)
-  sir.nb.t(t, x, m, c, r2, r3, r3p, eb, hcl, etag, emask, hso, G, kL, kK)
+  sir.nb.t(t, x, m, c, r2, r3, r3p, r20, r30, e20, e30, eb, hcl, etag, emask, hso, G, kL, kK)
 
 def sir.node(+f: Nat, +x: Hp.Cx, +meta: Mc.Img.Trie, +m: Cr.Cir.Cells, +c: U32, +t: Bk.Term,
   +e: {SS.V.tm(1n+f, x, meta, m, c, 0n) == Some{t} : Maybe<&2, Bk.Term>},
@@ -471,9 +495,12 @@ def sir.node(+f: Nat, +x: Hp.Cx, +meta: Mc.Img.Trie, +m: Cr.Cir.Cells, +c: U32, 
         e2 => None{}, e3 => None{}, tg => d1 => d2 => fn => None{})
       +eb = sir.keep.build(U32.is_zero(c), rb, x, meta, m, c, 0n, t, e)
       +hc = sir.keep.chk(U32.is_zero(c), rb, x, meta, m, c, 0n, t, e)
-      sir.nb(x, meta, m, c, t, e2 => None{}, e3 => None{}, tg => d1 => d2 => fn => None{},
+      +etag = HpV.view.build.tag(U32.to_nat(Hp.Tg(m, c)), x, m, c, 0n, Hp.V.quan(Hp.Qn(m, c)),
+        e2 => None{}, e3 => None{}, tg => d1 => d2 => fn => None{},
         tg => d1 => d2 => fn => res => er =>
           HpV.view.maybe.absurd(Bk.Term, (&a:Bk.Term -> &b:Bk.Term -> {fn(a, b) == Some{res} : Maybe<&2, Bk.Term>}), res, er),
+        t, {==}, eb)
+      sir.nb(x, meta, m, c, t, e2 => None{}, e3 => None{}, tg => d1 => d2 => fn => None{}, None{}, None{}, {==}, {==}, etag,
         eb, hc, hcl, G, kL, kK)
     case 1n+(+f2):
       +p = Hp.Fd(3n, m, c)
@@ -483,12 +510,18 @@ def sir.node(+f: Nat, +x: Hp.Cx, +meta: Mc.Img.Trie, +m: Cr.Cir.Cells, +c: U32, 
         tg => d1 => d2 => fn => Hp.V.aux(m, p, tg, SS.V.tm(f2, x, meta, m, Hp.Fd(2n, m, p), d1), SS.V.tm(f2, x, meta, m, Hp.Fd(3n, m, p), d2), fn))
       +eb = sir.keep.build(U32.is_zero(c), rb, x, meta, m, c, 0n, t, e)
       +hc = sir.keep.chk(U32.is_zero(c), rb, x, meta, m, c, 0n, t, e)
-      sir.nb(x, meta, m, c, t,
+      +etag = HpV.view.build.tag(U32.to_nat(Hp.Tg(m, c)), x, m, c, 0n, Hp.V.quan(Hp.Qn(m, c)),
         e2 => SS.V.tm(1n+f2, x, meta, m, Hp.Fd(2n, m, c), e2),
         e3 => SS.V.tm(1n+f2, x, meta, m, p, e3),
         tg => d1 => d2 => fn => Hp.V.aux(m, p, tg, SS.V.tm(f2, x, meta, m, Hp.Fd(2n, m, p), d1), SS.V.tm(f2, x, meta, m, Hp.Fd(3n, m, p), d2), fn),
         tg => d1 => d2 => fn => res => er =>
           HpV.view.aux.pair(m, p, tg, SS.V.tm(f2, x, meta, m, Hp.Fd(2n, m, p), d1), SS.V.tm(f2, x, meta, m, Hp.Fd(3n, m, p), d2), fn, res, er),
+        t, {==}, eb)
+      sir.nb(x, meta, m, c, t,
+        e2 => SS.V.tm(1n+f2, x, meta, m, Hp.Fd(2n, m, c), e2),
+        e3 => SS.V.tm(1n+f2, x, meta, m, p, e3),
+        tg => d1 => d2 => fn => Hp.V.aux(m, p, tg, SS.V.tm(f2, x, meta, m, Hp.Fd(2n, m, p), d1), SS.V.tm(f2, x, meta, m, Hp.Fd(3n, m, p), d2), fn),
+        SS.V.tm(1n+f2, x, meta, m, Hp.Fd(2n, m, c), 0n), SS.V.tm(1n+f2, x, meta, m, p, 0n), {==}, {==}, etag,
         eb, hc, hcl, G, kL, kK)
 
 # rc, cells and STATIC of a closed value's read

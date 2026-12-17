@@ -1112,8 +1112,17 @@ def ra.atf.parts(+x: Hp.Cx, +st: Cr.Cir.State, +q: Bk.Quan, +g: Bk.Term, +a: Bk.
   (+hr, h2) = h1
   (+hwt, h3) = h2
   (+hcd, h4) = h3
-  (+hck, +hb) = h4
-  kk(eh, hr, ?TODO, ?TODO)
+  (+hck, hb0) = h4
+  +hb : {Mv.Disp.at(x, sd, L, fs, q, g, a, Hp.Fd(3n, Lg.St.cells(sd), crc)) &&
+      U32.is_eq(Lg.St.first(sd), Lg.St.first(st)) && U32.is_eq(Lg.St.next(sd), Lg.St.next(st)) &&
+      Nat.is_le(Me.Stat(sd), Me.Stat(st)) && Nat.is_le(List.length(&2, U32, L), List.length(&2, U32, Lr)) == True{} : Bool} = hb0
+  +da = Mv.Disp.at(x, sd, L, fs, q, g, a, Hp.Fd(3n, Lg.St.cells(sd), crc))
+  +b1 = U32.is_eq(Lg.St.first(sd), Lg.St.first(st))
+  +b2 = U32.is_eq(Lg.St.next(sd), Lg.St.next(st))
+  +b3 = Nat.is_le(Me.Stat(sd), Me.Stat(st))
+  +b4 = Nat.is_le(List.length(&2, U32, L), List.length(&2, U32, Lr))
+  +hda = K.bool.and_l(da, b1, K.bool.and_l(da && b1, b2, K.bool.and_l(da && b1 && b2, b3, K.bool.and_l(da && b1 && b2 && b3, b4, hb))))
+  kk(eh, hr, hda, {(eh, (hr, (hwt, (hcd, (hck, hb))))) : CR.cr.AtF(x, st, q, g, a, fs, Lr, L, k, crc)(sd)})
 
 # the switch after the call, from the call's outcome at one fuel
 def ra.sw(+f: Nat, +extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +st: Cr.Cir.State, +s0: A.AS, +q: Bk.Quan, +g: Bk.Term, +a: Bk.Term, +fs: List<&2, A.AF>,
@@ -1167,6 +1176,60 @@ def ra.callsw(+f: Nat, +extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +st: Cr.Cir.Sta
         +sd2 => hp => ra.sw(f, extra, x, st, s0, q, g, a, fs, Lr, cx, cy, iv, ok, eterm, emove0, ef1, hlr, hfs, sd, L, k, crc, haf2, sd2, hp)))
 
 # the ref block of the dispatch block, after the spine loop (it holds the call)
+def ra.refb.go(+f: Nat, +extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +st: Cr.Cir.State, +s0: A.AS, +q: Bk.Quan, +g: Bk.Term, +a: Bk.Term, +fs: List<&2, A.AF>,
+  +Lr: List<&2, U32>, +cx: U32, +cy: U32, +u: Cr.Cir.State,
+  r: Or(Lg.Tot.with(R.Funcs(extra), CR.cr.ref_blk(), u, 0n, PP.pp.Fail(x, st, q, g, a, fs, Lr, cx, cy), Mv.HaltM(x, s0)),
+    CR.cr.RefGo(x, st, q, g, a, fs, Lr, cx, cy)(u)),
+  +iv: {R.MInv(x, st, s0) == True{} : Bool},
+  +ok: {A.AS.ok0(Hp.Cx.ds(x), s0) == True{} : Bool},
+  +eterm: {A.AS.term(s0) == A.AF.plugs(fs, Bk.Term.App{q, g, a}) : Bk.Term},
+  +emove0: {A.AM.move(Hp.Cx.ds(x), False{}, s0) == A.AM.redex(Hp.Cx.ds(x), q, g, a, fs) : A.AO},
+  +ef1: {Hp.Cx.fi(x) == Lg.St.first(st) : U32},
+  +hlr: {Nat.is_le(List.length(&2, U32, Lr), List.length(&2, U32, Hp.V.Live(st))) == True{} : Bool},
+  +hfs: {A.AFs.ok(Hp.Cx.ds(x), fs) == True{} : Bool},
+  +hv: {El.Eval.vals(Hp.Cx.ds(x), g, False{}) == True{} : Bool},
+  +ha: {Bool.not(El.Quan.live(q)) || El.Eval.vals(Hp.Cx.ds(x), a, False{}) == True{} : Bool},
+  run: ra.Run(extra, x, s0)) ->
+  ra.At(f, R.Funcs(extra), False{}, CR.cr.ref_blk(), u, ra.P2A(x, st, s0, q, g, a, fs, Lr, cx, cy), Mv.HaltM(x, s0)):
+  match r:
+    case Inl{t}:
+      ra.safe.wk(Cr.Cir.exec.go(f, R.Funcs(extra), False{}, CR.cr.ref_blk(), u),
+        PP.pp.Fail(x, st, q, g, a, fs, Lr, cx, cy), ra.P2A(x, st, s0, q, g, a, fs, Lr, cx, cy), Mv.HaltM(x, s0), Mv.HaltM(x, s0),
+        v => h => Inl{h}, kk => v => h => h,
+        ra.at.of_tot(f, R.Funcs(extra), False{}, CR.cr.ref_blk(), u, 0n, PP.pp.Fail(x, st, q, g, a, fs, Lr, cx, cy), Mv.HaltM(x, s0), t))
+    case Inr{go}:
+      (+cw, g1) = go
+      (+k, g2) = g1
+      (+v1, g3) = g2
+      (+v2, g4) = g3
+      (+he_tag1, g5) = g4
+      (+he_f3, g6) = g5
+      (+lt_cm, g7) = g6
+      (+he_t1, g8) = g7
+      (+lt_t1, g9) = g8
+      (+he_g1, pre) = g9
+      +funcs = R.Funcs(extra)
+      +s1 = Lg.St.set(u, Mc.R.cm(), v1)
+      +s2 = Lg.St.set(s1, Mc.R.t1(), v2)
+      +cc = {Cr.Cir.Stmt.seq{Mv.Disp.call(), Cr.Cir.Stmt.seq{CR.cr.switch(), Cr.Cir.Stmt.nop{}}} : Cr.Cir.Stmt}
+      +wg = Mc.M.when(CR.cr.guard(), CR.cr.dpre_stmt(cc))
+      +et1 = Mc.M.and(Mc.M.shr(Mc.M.g(Mc.R.cm()), Mc.M.c(8)), Mc.M.c(8191))
+      ra.tif_t(f, funcs, Mc.M.eq(Mc.M.tag(Mc.M.g(Mc.R.wh())), Mc.M.c(Mc.T.ref())),
+        Mc.M.do([Mc.M.set(Mc.R.cm(), Mc.M.f(3n, Mc.M.g(Mc.R.wh()))), Mc.M.set(Mc.R.t1(), et1), wg]), Cr.Cir.Stmt.nop{},
+        u, 0n, ra.P2A(x, st, s0, q, g, a, fs, Lr, cx, cy), Mv.HaltM(x, s0), 1, he_tag1, {==},
+        ra.tseq_set(f, funcs, Mc.R.cm(), Mc.M.f(3n, Mc.M.g(Mc.R.wh())), Mc.M.do([Mc.M.set(Mc.R.t1(), et1), wg]),
+          u, 0n, ra.P2A(x, st, s0, q, g, a, fs, Lr, cx, cy), Mv.HaltM(x, s0), v1, he_f3, lt_cm,
+          ra.tseq_set(f, funcs, Mc.R.t1(), et1, Mc.M.do([wg]),
+            s1, 0n, ra.P2A(x, st, s0, q, g, a, fs, Lr, cx, cy), Mv.HaltM(x, s0), v2, he_t1, lt_t1,
+            ra.tseq_nop(f, funcs, wg, s2, 0n, ra.P2A(x, st, s0, q, g, a, fs, Lr, cx, cy), Mv.HaltM(x, s0),
+              ra.tif_t(f, funcs, CR.cr.guard(), CR.cr.dpre_stmt(cc), Cr.Cir.Stmt.nop{}, s2, 0n,
+                ra.P2A(x, st, s0, q, g, a, fs, Lr, cx, cy), Mv.HaltM(x, s0), 1, he_g1, {==},
+                ra.dpre(f, extra, x, st, s0, q, g, a, fs, Lr, cx, cy, s2, cw, k, pre, cc,
+                  ra.P2A(x, st, s0, q, g, a, fs, Lr, cx, cy), Mv.HaltM(x, s0),
+                  +sd => at => ra.callsw(f, extra, x, st, s0, q, g, a, fs, Lr, cx, cy, iv, ok, eterm, emove0, ef1, hlr, hfs, hv, ha,
+                    run, sd, at)))))))
+
+# the ref block of the dispatch block, after the spine loop (it holds the call)
 def ra.refb(+f: Nat, +extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +st: Cr.Cir.State, +s0: A.AS, +q: Bk.Quan, +g: Bk.Term, +a: Bk.Term, +fs: List<&2, A.AF>,
   +Lr: List<&2, U32>, +cx: U32, +cy: U32,
   +iv: {R.MInv(x, st, s0) == True{} : Bool},
@@ -1183,7 +1246,10 @@ def ra.refb(+f: Nat, +extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +st: Cr.Cir.State
   +hv: {El.Eval.vals(Hp.Cx.ds(x), g, False{}) == True{} : Bool},
   +ha: {Bool.not(El.Quan.live(q)) || El.Eval.vals(Hp.Cx.ds(x), a, False{}) == True{} : Bool}) ->
   ra.At(f, R.Funcs(extra), False{}, CR.cr.ref_blk(), u, ra.P2A(x, st, s0, q, g, a, fs, Lr, cx, cy), Mv.HaltM(x, s0)):
-  ?TODO
+  (sm, run) = hd
+  ra.refb.go(f, extra, x, st, s0, q, g, a, fs, Lr, cx, cy, u,
+    CR.cr.ref_go(extra, x, st, q, g, a, fs, Lr, cx, cy, sm, u, p, 0n, Mv.HaltM(x, s0)),
+    iv, ok, eterm, emove0, ef1, hlr, hfs, hv, ha, run)
 
 # after the ref block: the generic path when wok = 0
 

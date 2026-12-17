@@ -395,6 +395,15 @@ def Cg.args_qmask(args: List<&2, Cg.Arg>, +i: Nat, +acc: U32) -> U32:
       +bit = Bool.pick(U32, El.Quan.live(q), U32.shln(1, i), 0)
       Cg.args_qmask(rest, 1n+i, U32.or(acc, bit))
 
+# bit i is set iff arg i's quantity is Q2
+def Cg.args_q2mask(args: List<&2, Cg.Arg>, +i: Nat, +acc: U32) -> U32:
+  match args:
+    case Nil{}:
+      acc
+    case Con{Cg.Arg{q, _}, rest}:
+      +bit = Bool.pick(U32, U32.is_eq(Mc.Img.quan(q), 2), U32.shln(1, i), 0)
+      Cg.args_q2mask(rest, 1n+i, U32.or(acc, bit))
+
 def Cg.nat_max(+a: Nat, +b: Nat) -> Nat:
   Bool.pick(Nat, Nat.is_ge(a, b), a, b)
 
@@ -491,10 +500,16 @@ def Cg.build_self_apps(+k: Nat, +qmask: U32, i: Nat, +ta: Nat) -> Cr.Cir.Stmt:
     case 1n+p:
       +ip = p
       +qi = U32.and(U32.shrn(qmask, ip), 1)
+      +lp = Cg.r.loop(k)
       Cr.Cir.Stmt.seq{
         Cg.build_self_apps(k, qmask, ip, ta),
-        Mc.M.make(ta, Mc.M.or(Mc.M.c(U32.or(Mc.T.app(), U32.shln(qi, 6n))),
-          Mc.M.shl(Mc.M.max(Mc.M.fv(Mc.M.g(ta)), Mc.M.fv(Mc.M.g(ip))), Mc.M.c(13))), Mc.M.g(ta), Mc.M.g(ip))}
+        Cr.Cir.Stmt.seq{
+          Mc.M.set(lp, Mc.M.shr(Mc.M.g(lp), Mc.M.c(1))),
+          Mc.M.if(Mc.M.and(Mc.M.g(lp), Mc.M.c(1)),
+            Mc.M.make(ta, Mc.M.or(Mc.M.c(U32.or(Mc.T.app(), U32.shln(2, 6n))),
+              Mc.M.shl(Mc.M.max(Mc.M.fv(Mc.M.g(ta)), Mc.M.fv(Mc.M.g(ip))), Mc.M.c(13))), Mc.M.g(ta), Mc.M.g(ip)),
+            Mc.M.make(ta, Mc.M.or(Mc.M.c(U32.or(Mc.T.app(), U32.shln(qi, 6n))),
+              Mc.M.shl(Mc.M.max(Mc.M.fv(Mc.M.g(ta)), Mc.M.fv(Mc.M.g(ip))), Mc.M.c(13))), Mc.M.g(ta), Mc.M.g(ip)))}}
 
 def Cg.bail(ctx: Cg.Ctx, owned: List<&2, Nat>) -> Cr.Cir.Stmt:
   match ctx:
@@ -950,7 +965,7 @@ def Cg.ref_call.self(
         Cg.dec_list(owned),
         Cg.dec_params(k),
         Cg.assign_params(rs, 0n),
-        Mc.M.set(Cg.r.loop(k), Mc.M.c(1)),
+        Mc.M.set(Cg.r.loop(k), Mc.M.c(U32.or(1, U32.shln(Cg.args_q2mask(args, 0n, 0), 1n)))),
         Mc.M.set(Cg.r.cont(k), Mc.M.c(1))])
       Some{Cg.Out{s, nr, 0, False{}, False{}, True{}, False{}}}
     case False{}:

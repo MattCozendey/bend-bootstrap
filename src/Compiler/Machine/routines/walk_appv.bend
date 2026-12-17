@@ -942,3 +942,52 @@ def wv.app_var(+extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +cregs: List<&2, U32>, 
           S0, B, KL, Lg.No)}
       Wk.wk.loop_step(funcs, Mrec, RS0, B, s2 => Qgoal(s2), tc, 8,
         {==}, {==}, hcell_tc, htg_M, t_sw)))
+
+# the App case: a variable argument (wv.app_var), or any other (Wa.walk_app_leaf)
+def wv.walk_app(+extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +cregs: List<&2, U32>, +rs: List<&2, Hp.Rt>, +fs: List<&2, A.AF>,
+  +chs: List<&2, Hp.Ch>, +st0: Cr.Cir.State, +N: Nat, +q: Bk.Quan, +f: Bk.Term, ax: Bk.Term,
+  +hb64: {Nat.is_le(List.length(&2, Hp.Rt, rs), 64n) == True{} : Bool},
+  ih: Wk.wk.IH(extra, x, cregs, rs, fs, chs, st0, N, Bk.Term.App{q, f, ax})) ->
+  Wk.wk.Rec(extra, x, cregs, rs, fs, chs, st0, N, Bk.Term.App{q, f, ax}):
+  match ax:
+    case Bk.Term.Var{+v}:
+      wv.app_var(extra, x, cregs, rs, fs, chs, st0, N, q, f, v,
+        ih(f, Wk.wk.nat_lt_of_le_succ(Pg.Term.size(f), 1n+Nat.add(Pg.Term.size(f), Pg.Term.size(Bk.Term.Var{v})),
+          N.add_mono(1n, 1n, Pg.Term.size(f), Nat.add(Pg.Term.size(f), Pg.Term.size(Bk.Term.Var{v})),
+            N.le_refl(1n), N.le_add_r(Pg.Term.size(f), Pg.Term.size(Bk.Term.Var{v}))))), hb64)
+    case Bk.Term.Ref{+a0}:
+      WA.wa.walk_app_leaf(extra, x, cregs, rs, fs, chs, st0, N, q, f, Bk.Term.Ref{a0}, {==}, e => ys => {==}, ih)
+    case Bk.Term.Ann{+a0, +a1}:
+      WA.wa.walk_app_leaf(extra, x, cregs, rs, fs, chs, st0, N, q, f, Bk.Term.Ann{a0, a1}, {==}, e => ys => {==}, ih)
+    case Bk.Term.Let{+a0, +a1, +a2}:
+      WA.wa.walk_app_leaf(extra, x, cregs, rs, fs, chs, st0, N, q, f, Bk.Term.Let{a0, a1, a2}, {==}, e => ys => {==}, ih)
+    case Bk.Term.Typ{+a0}:
+      WA.wa.walk_app_leaf(extra, x, cregs, rs, fs, chs, st0, N, q, f, Bk.Term.Typ{a0}, {==}, e => ys => {==}, ih)
+    case Bk.Term.Min{+a0, +a1}:
+      WA.wa.walk_app_leaf(extra, x, cregs, rs, fs, chs, st0, N, q, f, Bk.Term.Min{a0, a1}, {==}, e => ys => {==}, ih)
+    case Bk.Term.All{+a0, +a1, +a2}:
+      WA.wa.walk_app_leaf(extra, x, cregs, rs, fs, chs, st0, N, q, f, Bk.Term.All{a0, a1, a2}, {==}, e => ys => {==}, ih)
+    case Bk.Term.Lam{+a0, +a1}:
+      WA.wa.walk_app_leaf(extra, x, cregs, rs, fs, chs, st0, N, q, f, Bk.Term.Lam{a0, a1}, {==}, e => ys => {==}, ih)
+    case Bk.Term.App{+a0, +a1, +a2}:
+      WA.wa.walk_app_leaf(extra, x, cregs, rs, fs, chs, st0, N, q, f, Bk.Term.App{a0, a1, a2}, {==}, e => ys => {==}, ih)
+    case Bk.Term.Sig{+a0, +a1, +a2}:
+      WA.wa.walk_app_leaf(extra, x, cregs, rs, fs, chs, st0, N, q, f, Bk.Term.Sig{a0, a1, a2}, {==}, e => ys => {==}, ih)
+    case Bk.Term.Tup{+a0, +a1, +a2}:
+      WA.wa.walk_app_leaf(extra, x, cregs, rs, fs, chs, st0, N, q, f, Bk.Term.Tup{a0, a1, a2}, {==}, e => ys => {==}, ih)
+    case Bk.Term.Prj{+a0}:
+      WA.wa.walk_app_leaf(extra, x, cregs, rs, fs, chs, st0, N, q, f, Bk.Term.Prj{a0}, {==}, e => ys => {==}, ih)
+    case Bk.Term.Enu{+a0}:
+      WA.wa.walk_app_leaf(extra, x, cregs, rs, fs, chs, st0, N, q, f, Bk.Term.Enu{a0}, {==}, e => ys => {==}, ih)
+    case Bk.Term.Lab{+a0}:
+      WA.wa.walk_app_leaf(extra, x, cregs, rs, fs, chs, st0, N, q, f, Bk.Term.Lab{a0}, {==}, e => ys => {==}, ih)
+    case Bk.Term.Mat{+a0, +a1, +a2}:
+      WA.wa.walk_app_leaf(extra, x, cregs, rs, fs, chs, st0, N, q, f, Bk.Term.Mat{a0, a1, a2}, {==}, e => ys => {==}, ih)
+    case Bk.Term.Efq{}:
+      WA.wa.walk_app_leaf(extra, x, cregs, rs, fs, chs, st0, N, q, f, Bk.Term.Efq{}, {==}, e => ys => {==}, ih)
+    case Bk.Term.Eql{+a0, +a1, +a2}:
+      WA.wa.walk_app_leaf(extra, x, cregs, rs, fs, chs, st0, N, q, f, Bk.Term.Eql{a0, a1, a2}, {==}, e => ys => {==}, ih)
+    case Bk.Term.Rfl{}:
+      WA.wa.walk_app_leaf(extra, x, cregs, rs, fs, chs, st0, N, q, f, Bk.Term.Rfl{}, {==}, e => ys => {==}, ih)
+    case Bk.Term.Rwt{+a0, +a1, +a2}:
+      WA.wa.walk_app_leaf(extra, x, cregs, rs, fs, chs, st0, N, q, f, Bk.Term.Rwt{a0, a1, a2}, {==}, e => ys => {==}, ih)

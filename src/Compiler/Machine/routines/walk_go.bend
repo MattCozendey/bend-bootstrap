@@ -26,6 +26,10 @@ import ./walk.bend as Wk
 import ./walk_cases.bend as Wc
 import ./walk_app.bend as Wa
 import ./walk_prj.bend as Wp
+import ./walk_appv.bend as Wv
+import ./walk_prj_con.bend as Wfc
+import ./walk_prj_nat.bend as Wfn
+import ./walk_prj_word.bend as Wfw
 
 # The premises of the cases
 # -------------------------
@@ -60,6 +64,18 @@ def wg.unpack_fn() -> Wp.wp.UnpackSpec():
   extra => in_func => x => st => sv => L => rs => fs => chs => s => o1 => o2 => o3 => o4 => c => t =>
     hs => hr => hn => ho => hb =>
       R.unpack.spec(extra, in_func, x, st, sv, L, rs, fs, chs, s, o1, o2, o3, o4, c, t, hs, hr, hn, ho, hb)
+
+def wg.fast_con() -> Wp.wp.FastCon():
+  unpack_fn => dec_fn => rel_fn => extra => x => cregs => rs => fs => chs => st0 => N => h => ih => hb => q => k => ax => rest => ca => M => L => tc => ce => e => b8 => b9 => b10 => b11 => b12 => b13 => b14 => hs => himg => hat => hwin => hn => hhw => hst => hfx => hout => houtn => hzF => htg =>
+    Wfc.wfc.fast_con(unpack_fn, dec_fn, rel_fn, extra, x, cregs, rs, fs, chs, st0, N, h, ih, hb, q, k, ax, rest, ca, M, L, tc, ce, e, b8, b9, b10, b11, b12, b13, b14, hs, himg, hat, hwin, hn, hhw, hst, hfx, hout, houtn, hzF, htg)
+
+def wg.fast_nat() -> Wp.wp.FastNat():
+  unpack_fn => dec_fn => rel_fn => extra => x => cregs => rs => fs => chs => st0 => N => h => ih => hb => q => k => ax => rest => ca => M => L => tc => ce => e => b8 => b9 => b10 => b11 => b12 => b13 => b14 => hs => himg => hat => hwin => hn => hhw => hst => hfx => hout => houtn => hzF => htg =>
+    Wfn.wfn.fast_nat(unpack_fn, dec_fn, rel_fn, extra, x, cregs, rs, fs, chs, st0, N, h, ih, hb, q, k, ax, rest, ca, M, L, tc, ce, e, b8, b9, b10, b11, b12, b13, b14, hs, himg, hat, hwin, hn, hhw, hst, hfx, hout, houtn, hzF, htg)
+
+def wg.fast_word() -> Wp.wp.FastWord():
+  unpack_fn => dec_fn => rel_fn => extra => x => cregs => rs => fs => chs => st0 => N => h => ih => hb => q => k => ax => rest => ca => M => L => tc => ce => e => b8 => b9 => b10 => b11 => b12 => b13 => b14 => hs => himg => hat => hwin => hn => hhw => hst => hfx => hout => houtn => hzF => htg =>
+    Wfw.wfw.fast_word(unpack_fn, dec_fn, rel_fn, extra, x, cregs, rs, fs, chs, st0, N, h, ih, hb, q, k, ax, rest, ca, M, L, tc, ce, e, b8, b9, b10, b11, b12, b13, b14, hs, himg, hat, hwin, hn, hhw, hst, hfx, hout, houtn, hzF, htg)
 
 # The dispatcher
 # --------------
@@ -103,13 +119,14 @@ def wg.go(+extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +cregs: List<&2, U32>, +rs: 
           Wc.wc.walk_lam(extra, x, cregs, rs, fs, chs, st0, N, p, f,
             s => hs0 => wg.go(extra, x, cregs, rs, fs, chs, st0, N, hb, k, s, wg.lt_step(Pg.Term.size(s), Pg.Term.size(Bk.Term.Lam{p, f}), k, hs0, hlt)))
         case Bk.Term.App{+q, +f, +b}:
-          ?TODO
+          Wv.wv.walk_app(extra, x, cregs, rs, fs, chs, st0, N, q, f, b, hb,
+            s => hs0 => wg.go(extra, x, cregs, rs, fs, chs, st0, N, hb, k, s, wg.lt_step(Pg.Term.size(s), Pg.Term.size(Bk.Term.App{q, f, b}), k, hs0, hlt)))
         case Bk.Term.Sig{+p, +a, +b}:
           Wk.wk.walk_tag(extra, x, cregs, rs, fs, chs, st0, N, Bk.Term.Sig{p, a, b}, 9, {==}, {==}, {==})
         case Bk.Term.Tup{+q, +a, +b}:
           Wk.wk.walk_tup(extra, x, cregs, rs, fs, chs, st0, N, q, a, b)
         case Bk.Term.Prj{+h}:
-          Wp.wp.walk_prj(wg.unpack_fn(), wg.dec_fn(), wg.rel_fn(), extra, x, cregs, rs, fs, chs, st0, N, h,
+          Wp.wp.walk_prj(wg.unpack_fn(), wg.dec_fn(), wg.rel_fn(), wg.fast_con(), wg.fast_nat(), wg.fast_word(), extra, x, cregs, rs, fs, chs, st0, N, h,
             s => hs0 => wg.go(extra, x, cregs, rs, fs, chs, st0, N, hb, k, s, wg.lt_step(Pg.Term.size(s), Pg.Term.size(Bk.Term.Prj{h}), k, hs0, hlt)), hb)
         case Bk.Term.Enu{+a}:
           Wk.wk.walk_tag(extra, x, cregs, rs, fs, chs, st0, N, Bk.Term.Enu{a}, 12, {==}, {==}, {==})

@@ -2205,7 +2205,7 @@ def sx.let.dec.fin(+x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +sk: List<&2, Wor
         SS.FrameBelow(st2, st3, nr, []) && SS.MemOk(x, st2, st3, L3, bd) == True{} : Bool})
 ) -> SS.NonTailPost(x, meta, nregs, sk, ar, nr, dst, cf, loop_in, st, os, p_args, rs_caller, sp, fs, T, bd, st3):
   (+hfa23, p2) = p
-  (+L3, h3) = p2
+  (+L3, +h3) = p2
   +R = sx.Roots(st, os, p_args, rs_caller)
   +A3 = SS.CgH(x, meta, nregs, st3, L3, Con{Hp.Rt{Lg.St.reg(st2, dst), 0n, vb}, R}, sp, fs, [])
   +B3 = SS.FrameBelow(st2, st3, nr, [])

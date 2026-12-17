@@ -8,6 +8,7 @@
 # See the memroom entries of INTERFACES.txt.
 
 import Base
+import ../../Shared/shared.bend as Sd
 import ../../Book/impl.bend as Bk
 import ../../Eval/impl.bend as El
 import ../../Program/impl.bend as Pg
@@ -569,3 +570,67 @@ def mr.mem.wk(+x: Hp.Cx, +st: Cr.Cir.State, +st2: Cr.Cir.State, +L2: List<&2, U3
         N.le_trans(nx2, Nat.max(nx, Nat.add(f0, c2)), Nat.max(nx, Nat.add(f0, cap)), N.toLe(nx2, Nat.max(nx, Nat.add(f0, c2)), h2),
           mr.max_mono_r(nx, Nat.add(f0, c2), Nat.add(f0, cap), N.add_mono(f0, f0, c2, cap, N.le_refl(f0), hc))))
       K.bool.and_i(Nat.is_le(l2, cap) && R.Hw(st, st2, fi, cap), b3, K.bool.and_i(Nat.is_le(l2, cap), R.Hw(st, st2, fi, cap), n1, n2), h3)
+
+# Body room
+# ---------
+
+def mr.def.body(m: Maybe<Bk.Def>) -> Bk.Term:
+  match m:
+    case Some{Bk.Def{_, _, v, _}}:
+      v
+    case None{}:
+      Bk.Term.Rfl{}
+
+def mr.is_some(m: Maybe<Bk.Def>) -> Bool:
+  match m:
+    case Some{_}:
+      True{}
+    case None{}:
+      False{}
+
+def mr.body.if(b: Bool, +n0: List<&2, Word(8n)>, +T0: Bk.Term, +v0: Bk.Term, +o0: Bool,
+  -r: Maybe<Bk.Def>, +n: List<&2, Word(8n)>, +T: Bk.Term, +v: Bk.Term, +o: Bool, +B: Nat,
+  +h: {El.Book.get.if(b, Bk.Def{n0, T0, v0, o0}, r) == Some{Bk.Def{n, T, v, o}} : Maybe<Bk.Def>},
+  ih: @+h2:{r == Some{Bk.Def{n, T, v, o}} : Maybe<Bk.Def>} -> N.Le(Pg.Term.size(v), B)) ->
+  N.Le(Pg.Term.size(v), Nat.max(Pg.Term.size(v0), B)):
+  match b:
+    case True{}:
+      +e = Equal.cong(Maybe<Bk.Def>, Bk.Term, mr.def.body, Some{Bk.Def{n0, T0, v0, o0}}, Some{Bk.Def{n, T, v, o}}, h)
+      %e : N.Le(Pg.Term.size(_), Nat.max(Pg.Term.size(v0), B))
+      mr.max_l(Pg.Term.size(v0), B)
+    case False{}:
+      N.le_trans(Pg.Term.size(v), B, Nat.max(Pg.Term.size(v0), B), ih(h), mr.max_r(Pg.Term.size(v0), B))
+
+# a def's body is within Defs.big
+def mr.body.le(ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +n: List<&2, Word(8n)>, +T: Bk.Term, +v: Bk.Term, +o: Bool,
+  +h: {El.Book.get(ds, k) == Some{Bk.Def{n, T, v, o}} : Maybe<Bk.Def>}) -> N.Le(Pg.Term.size(v), Me.Defs.big(ds)):
+  match ds:
+    case Nil{}:
+      K.bool.ff(N.Le(Pg.Term.size(v), 0n),
+        Equal.cong(Maybe<Bk.Def>, Bool, mr.is_some, None{}, Some{Bk.Def{n, T, v, o}}, h))
+    case Con{Bk.Def{+n0, +T0, +v0, +o0}, +rest}:
+      mr.body.if(Sd.Name.is_eq(n0, k), n0, T0, v0, o0, El.Book.get(rest, k), n, T, v, o, Me.Defs.big(rest), h,
+        +h2 => mr.body.le(rest, k, n, T, v, o, h2))
+
+# at a def's entry (and each loop iteration): room for its body
+def mr.eroom.entry(+x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +st: Cr.Cir.State, +L: List<&2, U32>,
+  +p_args: List<&2, El.Arg>, +rs_caller: List<&2, Hp.Rt>, +sp: U32, +fs: List<&2, A.AF>, bd: SS.Bound,
+  +sk: List<&2, Word(8n)>, +sbody: Bk.Term, +n: List<&2, Word(8n)>, +T: Bk.Term, +o: Bool,
+  +hdef: {El.Book.get(Hp.Cx.ds(x), sk) == Some{Bk.Def{n, T, sbody, o}} : Maybe<Bk.Def>},
+  +mp: VM.MetaPrimOk(x, meta), +hic: {Hp.ImgOK.cg(x, Lg.St.cells(st)) == True{} : Bool},
+  +hh: {SS.CgH(x, meta, nregs, st, L, List.append(&2, Hp.Rt, SS.ParamRts(st, p_args), rs_caller), sp, fs, []) == True{} : Bool},
+  tb: SS.TermBound(Hp.Cx.ds(x), SS.CallTerm(sk, p_args), bd),
+  hfr: SS.FRoom(x, rs_caller, fs, bd)) -> SS.ERoom(L, sbody, bd):
+  match bd:
+    case SS.Bound.any{}:
+      Unit{}
+    case SS.Bound.fin{+n0, +s0, +cap}:
+      hr = mr.entry(x, meta, nregs, st, L, sk, p_args, rs_caller, sp, fs, SS.Bound.fin{n0, s0, cap}, mp, hic, hh, tb, hfr)
+      +l = List.length(&2, U32, L)
+      +B4 = Nat.mul(4n, Me.Defs.big(Hp.Cx.ds(x)))
+      +h4 = N.mul_mono_r(4n, Pg.Term.size(sbody), Me.Defs.big(Hp.Cx.ds(x)), mr.body.le(Hp.Cx.ds(x), sk, n, T, sbody, o, hdef))
+      +h5 = N.add_mono(l, l, Nat.mul(4n, Pg.Term.size(sbody)), SS.CgNeed(Hp.Cx.ds(x)), N.le_refl(l),
+        N.le_trans(Nat.mul(4n, Pg.Term.size(sbody)), B4, Nat.add(B4, 16n), h4, N.le_add_r(B4, 16n)))
+      MeI.me.fromT(Nat.is_le(Nat.add(l, Nat.mul(4n, Pg.Term.size(sbody))), cap),
+        N.le_trans(Nat.add(l, Nat.mul(4n, Pg.Term.size(sbody))), Nat.add(l, SS.CgNeed(Hp.Cx.ds(x))), cap, h5,
+          N.toLe(Nat.add(l, SS.CgNeed(Hp.Cx.ds(x))), cap, hr)))

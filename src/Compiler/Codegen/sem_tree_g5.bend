@@ -35,6 +35,7 @@ import ./sem_expr_main.bend as SX
 import ./sem_vm.bend as VM
 import ./sem_expr_main3.bend as SX3
 import ./sem_tree_main.bend as STM
+import ./sem_mem_room.bend as MR
 
 # =============================================================================
 # 1. Small lemmas
@@ -158,36 +159,41 @@ def tg5.entry_room(
   +hdef: {El.Book.get(Hp.Cx.ds(x), sk) == Some{Bk.Def{n, T, sbody, o}} : Maybe<Bk.Def>},
   +hh: {SS.CgH(x, meta, nregs, st, L, List.append(&2, Hp.Rt, SS.ParamRts(st, p_args), rs_caller), sp, fs, []) == True{} : Bool},
   tb: SS.TermBound(Hp.Cx.ds(x), SS.CallTerm(sk, p_args), bd),
-  hfr: SS.FRoom(x, rs_caller, fs, bd)
+  hfr: SS.FRoom(x, rs_caller, fs, bd),
+  +hvm: {SX.sx.VmF(x, meta, st) == True{} : Bool}
 ) -> SS.ERoom(L, sbody, bd):
-  ?TODO
+  MR.mr.eroom.entry(x, meta, nregs, st, L, p_args, rs_caller, sp, fs, bd, sk, sbody, n, T, o, hdef,
+    SX.sx.vm.mp(x, meta, st, hvm), SX.sx.vm.ic(x, meta, st, hvm), hh, tb, hfr)
 
 # copies of the Type-valued room premises (each is Data in each Bound case)
 def tg5.dup_froom(+x: Hp.Cx, +rs_caller: List<&2, Hp.Rt>, +fs: List<&2, A.AF>, bd: SS.Bound, h: SS.FRoom(x, rs_caller, fs, bd)) ->
   SS.FRoom(x, rs_caller, fs, bd) & SS.FRoom(x, rs_caller, fs, bd):
-  match bd:
-    case SS.Bound.any{}:
+  match bd h:
+    case SS.Bound.any{} _:
       (Unit{}, Unit{})
-    case SS.Bound.fin{_, _, _}:
-      +e = h
+    case SS.Bound.fin{_, +s, +cap} h1:
+      +e : {Nat.is_le(Nat.add(Nat.mul(2n, Nat.add(6144n, SS.CgNeed(Hp.Cx.ds(x)))),
+        Nat.mul(3n, Nat.add(Nat.add(SS.RtsSize(rs_caller), SS.FrsSize(fs)), s))), Nat.mul(2n, cap)) == True{} : Bool} = h1
       (e, e)
 
 def tg5.dup_eroom(+L: List<&2, U32>, +t: Bk.Term, bd: SS.Bound, h: SS.ERoom(L, t, bd)) ->
   SS.ERoom(L, t, bd) & SS.ERoom(L, t, bd):
-  match bd:
-    case SS.Bound.any{}:
+  match bd h:
+    case SS.Bound.any{} _:
       (Unit{}, Unit{})
-    case SS.Bound.fin{_, _, _}:
-      +e = h
+    case SS.Bound.fin{_, _, +cap} h1:
+      +e : {Nat.is_le(Nat.add(List.length(&2, U32, L), Nat.mul(4n, Pg.Term.size(t))), cap) == True{} : Bool} = h1
       (e, e)
 
 def tg5.dup_tb(+ds: List<&2, Bk.Def>, +t: Bk.Term, bd: SS.Bound, h: SS.TermBound(ds, t, bd)) ->
   SS.TermBound(ds, t, bd) & SS.TermBound(ds, t, bd):
-  match bd:
-    case SS.Bound.any{}:
+  match bd h:
+    case SS.Bound.any{} _:
       (Unit{}, Unit{})
-    case SS.Bound.fin{_, _, _}:
-      (+k, (+u, +e)) = h
+    case SS.Bound.fin{+n, +s, _} h1:
+      (+k, p1) = h1
+      (+u, hp) = p1
+      +e : {Nat.is_le(k, n) && SS.Eval.peak(ds, k, t, u, s) && El.Eval.vals(ds, u, False{}) == True{} : Bool} = hp
       ((k, (u, e)), (k, (u, e)))
 
 # ST.BodyOk with the premises the root needs
@@ -228,9 +234,9 @@ def tg5.top(
       go = STM.stm.go(128n, x, meta, extra, N, ctx, sbody, fx2, Nil{}, Nil{}, Nil{}, 0n, F, Cg.Cg.TTask.tree{sbody})
       sok : STM.stm.MOk(x, meta, extra, N, ctx, sbody, Nil{}, Nil{}, Nil{}, 0n, F, sbody, False{}, Some{Cg.Cg.Out{body, mr, dp, cf, ue, ul, hnt}}) =
         (%htree : STM.stm.MOk(x, meta, extra, N, ctx, sbody, Nil{}, Nil{}, Nil{}, 0n, F, sbody, False{}, _); go)
-      st => L => p_args => rs_caller => sp => fs => bd => hpar => hh => hst => hloop => hl01 => tb => hfr => hroom => hvm =>
+      +st => +L => +p_args => +rs_caller => +sp => +fs => +bd => +hpar => +hh => +hst => +hloop => +hl01 => tb => hfr => +hroom => +hvm =>
         +lp = U32.is_ne(Lg.St.reg(st, Cg.Cg.r.loop(ar)), 0)
-        +GOAL = SS.Exec(x, bd, R.Funcs(extra), body, st,
+        GOAL = SS.Exec(x, bd, R.Funcs(extra), body, st,
           st2 => ST.TreePost(x, meta, N, SE.se.ctx.self_k(ctx), ar, SE.se.ctx.qmask(ctx), ul, lp,
             st, p_args, rs_caller, sp, fs, bd, st2))
         ST.st.pair_elim(SS.TermBound(Hp.Cx.ds(x), SS.CallTerm(SE.se.ctx.self_k(ctx), p_args), bd),
@@ -242,7 +248,7 @@ def tg5.top(
               hfr1 => hfr2 =>
                 ST.st.pair_elim(SS.ERoom(L, sbody, bd), SS.ERoom(L, sbody, bd), GOAL,
                   tg5.dup_eroom(L, sbody, bd,
-                    tg5.entry_room(x, meta, N, st, L, p_args, rs_caller, sp, fs, bd, SE.se.ctx.self_k(ctx), sbody, n, T, o, hdef, hh, tb1, hfr1)),
+                    tg5.entry_room(x, meta, N, st, L, p_args, rs_caller, sp, fs, bd, SE.se.ctx.self_k(ctx), sbody, n, T, o, hdef, hh, tb1, hfr1, hvm)),
                   her1 => her2 =>
                     sok(st, L, Nil{}, Nil{}, Nil{}, p_args, rs_caller, sp, fs, bd, lp, {==}, {==}, {==},
                       tg5.top.pre(x, meta, extra, ctx, sbody, fx2, mr, ul, st, L, p_args, rs_caller, sp, fs, bd,

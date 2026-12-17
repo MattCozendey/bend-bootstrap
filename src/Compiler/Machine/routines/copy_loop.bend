@@ -234,6 +234,10 @@ def lp.GI(+e: lp.E, +m: Cr.Cir.Cells, +fr: U32, +nx: U32, +pg: U32, +nw: List<&2
     R.Hw(lp.st0(e), lp.Sv(e, m, fr, nx, pg), Hp.Cx.fi(lp.x(e)), lp.Bmax(e)) &&
     lp.NS(nw, m)
 
+# the copy's cells and the root (those whose field 1 only the loop writes)
+def lp.LN(+e: lp.E, +nw: List<&2, U32>) -> List<&2, U32>:
+  List.append(&2, U32, nw, Con{lp.croot(e), Nil{}})
+
 # the cells at the call and the image keep their fields 0, 2, 3; the frame and
 # chain cells their field 1
 def lp.GD(+e: lp.E, +m: Cr.Cir.Cells) -> Type:
@@ -382,7 +386,8 @@ def lp.KT(+funcs: List<&2, Cr.Cir.Func>, +e: lp.E, +g: Nat, P: lp.Pc, +n: U32, +
   @hgd2: lp.GD(e, m2) ->
   @+hfr: {Hp.Agree(lp.LA(e, nw0), m, m2) == True{} : Bool} ->
   @hout: lp.Out(e, P, Nat.add(g, lp.N0(e)), n, cj, m2) ->
-  @+hw: {lp.AllW(Hp.V.cells(Nat.add(g, lp.N0(e)), m2, n), e, List.append(&2, U32, Ns, Con{n, nw0})) == True{} : Bool} ->
+  @+hf1s: P.cp.SameF1(lp.LN(e, nw0), m, m2) ->
+  @+hw: {lp.AllW(Hp.V.cells(Nat.add(g, lp.N0(e)), m2, n), e, Con{n, Ns}) == True{} : Bool} ->
   @+hcv: {HpC.cnt.sub(Con{n, Ns}, Hp.V.cells(Nat.add(g, lp.N0(e)), m2, n)) == True{} : Bool} ->
   @+hbud2: {Nat.is_le(Nat.add(List.length(&2, U32, List.append(&2, U32, Ns, Con{n, nw0})), rsv), P.cp.tcells(lp.t(e))) == True{} : Bool} ->
   lp.TW(funcs, e, lp.St(e, p, cjp, b5, b7, b8, b9, b11, b12, b13, m2, fr2, nx2, pg2))
@@ -654,3 +659,172 @@ def lp.vb0(tag: Nat, +E0: lp.E, +f: Nat, +F: Nat, +s: U32, +mo: Cr.Cir.Cells, +n
         a => b => {==}, a => ev => ih2(a, ev), b => ev => ih3(b, ev), eb)
     case 23n+_:
       P.cp.none_ne_some(Bk.Term, {Hp.V.build(tag, lp.x(E0), mo, n, cj, q, e => Hp.V.tm(1n+F, lp.x(E0), mo, Hp.Fd(2n, mo, n), e), e => Hp.V.tm(1n+F, lp.x(E0), mo, Hp.Fd(3n, mo, n), e), tg => e1 => e2 => k => Hp.V.aux(mo, Hp.Fd(3n, mo, n), tg, Hp.V.tm(F, lp.x(E0), mo, Hp.Fd(2n, mo, Hp.Fd(3n, mo, n)), e1), Hp.V.tm(F, lp.x(E0), mo, Hp.Fd(3n, mo, Hp.Fd(3n, mo, n)), e2), k)) == Some{lp.out(E0, u, cj)} : Maybe<&2, Bk.Term>}, u, eb)
+
+# =============================================================================
+# Section 5: the laws of one field, of a finish, of a node; the whole loop
+# =============================================================================
+
+# the other field
+def lp.ko(k: Nat) -> Nat:
+  match k:
+    case 2n:
+      3n
+    case _:
+      2n
+
+# the todo bit of the field k (M.todo.bit)
+def lp.tb(k: Nat) -> U32:
+  match k:
+    case 2n:
+      8192
+    case _:
+      16384
+
+# what M.todo.first gives for the header h
+def lp.tf(+h: U32) -> U32:
+  Bool.pick(U32, U32.is_ne(U32.and(h, 8192), 0), 2, 3)
+
+# what the loop gives once the field k of the cell n holds the copy o of the
+# piece P (its new cells Ns): the loop runs on from n
+def lp.KF(+funcs: List<&2, Cr.Cir.Func>, +e: lp.E, +g: Nat, P: lp.Pc, +n: U32, +k: Nat, +cj: Nat, +cjk: Nat,
+  +m: Cr.Cir.Cells, +A: List<&2, U32>, +B: List<&2, U32>, +nw: List<&2, U32>, +rsv: Nat) -> Type:
+  @+m2: Cr.Cir.Cells -> @+fr2: U32 -> @+nx2: U32 -> @+pg2: U32 -> @+Ns: List<&2, U32> -> @+o: U32 ->
+  @+b5: U32 -> @+b7: U32 -> @+b8: U32 -> @+b9: U32 -> @+b11: U32 -> @+b12: U32 -> @+b13: U32 ->
+  @+hgi2: {lp.GI(e, m2, fr2, nx2, pg2, List.append(&2, U32, Ns, nw)) == True{} : Bool} ->
+  @hgd2: lp.GD(e, m2) ->
+  @+hA: {Hp.Agree(A, m, m2) == True{} : Bool} ->
+  @+hB: {Hp.Agree(B, m, m2) == True{} : Bool} ->
+  @+hf1s: P.cp.SameF1(lp.LN(e, nw), m, m2) ->
+  @+h0: {Hp.Fd(0n, m2, n) == U32.sub(Hp.Fd(0n, m, n), lp.tb(k)) : U32} ->
+  @+hk2: {Hp.Fd(k, m2, n) == o : U32} ->
+  @+hko: {Hp.Fd(lp.ko(k), m2, n) == Hp.Fd(lp.ko(k), m, n) : U32} ->
+  @hout: lp.Out(e, P, Nat.add(g, lp.N0(e)), o, cjk, m2) ->
+  @+hw: {lp.AllW(Hp.V.cells(Nat.add(g, lp.N0(e)), m2, o), e, Ns) == True{} : Bool} ->
+  @+hcv: {HpC.cnt.sub(Ns, Hp.V.cells(Nat.add(g, lp.N0(e)), m2, o)) == True{} : Bool} ->
+  @+hbud2: {Nat.is_le(Nat.add(List.length(&2, U32, List.append(&2, U32, Ns, nw)), rsv), P.cp.tcells(lp.t(e))) == True{} : Bool} ->
+  lp.TW(funcs, e, lp.St(e, n, cj, b5, b7, b8, b9, b11, b12, b13, m2, fr2, nx2, pg2))
+
+# the field law: from the state at the BUILD cell n (register 4), whose first
+# field still to copy is k, which holds the source s of the piece P, the loop
+# copies P into field k and runs on from n
+def lp.FT(+funcs: List<&2, Cr.Cir.Func>, +e: lp.E, g: Nat) -> Type:
+  @P: lp.Pc -> @+s: U32 -> @+n: U32 -> @+k: Nat -> @+cj: Nat -> @+cjk: Nat ->
+  @+m: Cr.Cir.Cells -> @+fr: U32 -> @+nx: U32 -> @+pg: U32 -> @+A: List<&2, U32> -> @+B: List<&2, U32> ->
+  @+nw: List<&2, U32> -> @+rsv: Nat ->
+  @+a5: U32 -> @+a7: U32 -> @+a8: U32 -> @+a9: U32 -> @+a11: U32 -> @+a12: U32 -> @+a13: U32 ->
+  @+hgi: {lp.GI(e, m, fr, nx, pg, nw) == True{} : Bool} ->
+  @hgd: lp.GD(e, m) ->
+  @+hla: {lp.LA(e, nw) == List.append(&2, U32, A, Con{n, B}) : List<&2, U32>} ->
+  @+hnl: {K.Mem(lp.LN(e, nw), n) == True{} : Bool} ->
+  @+hnb: {Hp.Fl(m, n, Mc.F.build()) == True{} : Bool} ->
+  @+htd: {U32.is_zero(U32.and(Hp.Fd(0n, m, n), 24576)) == False{} : Bool} ->
+  @+hkf: {lp.tf(Hp.Fd(0n, m, n)) == U32.from_nat(k) : U32} ->
+  @+hfk: {Hp.Fd(k, m, n) == s : U32} ->
+  @+hbk: {U32.add(U32.from_nat(cj), lp.BU(m, n, U32.from_nat(k))) == U32.from_nat(cjk) : U32} ->
+  @hsrc: lp.Src(e, P, g, s, cjk) ->
+  @+hin: {Hp.V.all.in(Hp.V.cells(g, lp.m0(e), s), lp.x(e), lp.st0(e), lp.L0(e)) == True{} : Bool} ->
+  @+hds: {Nat.is_le(List.length(&2, A.Ag, lp.es(e)), lp.d0(e)) || Hp.Fl(lp.m0(e), s, Mc.F.static()) == True{} : Bool} ->
+  @+hcj: {Nat.is_le(Nat.add(cjk, Nat.add(g, g)), 1073741824n) == True{} : Bool} ->
+  @+hbud: {Nat.is_le(Nat.add(List.length(&2, U32, nw), Nat.add(lp.tc(P), rsv)), P.cp.tcells(lp.t(e))) == True{} : Bool} ->
+  @k: lp.KF(funcs, e, g, P, n, k, cj, cjk, m, A, B, nw, rsv) ->
+  lp.TW(funcs, e, lp.St(e, n, cj, a5, a7, a8, a9, a11, a12, a13, m, fr, nx, pg))
+
+# the piece of the field k of a node of the tag, whose term is u
+def lp.kpa(u: Bk.Term) -> lp.Pc:
+  match u:
+    case Bk.Term.Mat{_, h, ml}:
+      lp.Pc.a{Mc.T.pair(), h, ml}
+    case Bk.Term.Eql{_, b, w}:
+      lp.Pc.a{Mc.T.pair(), b, w}
+    case Bk.Term.Rwt{_, b, w}:
+      lp.Pc.a{Mc.T.rwt_pf(), b, w}
+    case w:
+      lp.Pc.t{w}
+
+def lp.kpk(r: Maybe<&2, Bk.Term>) -> lp.Pc:
+  match r:
+    case Some{a}:
+      lp.Pc.t{a}
+    case None{}:
+      lp.Pc.t{Bk.Term.Efq{}}
+
+def lp.kpc(u: Bk.Term, k: Nat) -> lp.Pc:
+  match u k:
+    case Bk.Term.Tup{_, _, Bk.Term.Tup{_, h, _}} 2n:
+      lp.Pc.t{h}
+    case Bk.Term.Tup{_, _, Bk.Term.Tup{_, _, Bk.Term.Tup{_, tl, _}}} 3n:
+      lp.Pc.t{tl}
+    case _ _:
+      lp.Pc.t{Bk.Term.Efq{}}
+
+def lp.kp(tag: Nat, u: Bk.Term, k: Nat) -> lp.Pc:
+  match tag k:
+    case 14n 3n:
+      lp.kpa(u)
+    case 16n 3n:
+      lp.kpa(u)
+    case 18n 3n:
+      lp.kpa(u)
+    case 22n _:
+      lp.kpc(u, k)
+    case _ _:
+      lp.kpk(Hp.V.kid(u, k))
+
+def lp.kpP(P: lp.Pc, tag: Nat, k: Nat) -> lp.Pc:
+  match P:
+    case lp.Pc.t{u}:
+      lp.kp(tag, u, k)
+    case lp.Pc.a{_, a, b}:
+      match k:
+        case 2n:
+          lp.Pc.t{a}
+        case _:
+          lp.Pc.t{b}
+
+# the field k of the cell n (of the source s) after the loop copied it: the
+# source's, when the tag has no such pointer; else the copy of the piece Pk
+def lp.Kid(z: Bool, +e: lp.E, Pk: lp.Pc, +k: Nat, +f: Nat, +s: U32, +n: U32, +cj: Nat, +m: Cr.Cir.Cells,
+  +Ns: List<&2, U32>) -> Type:
+  match z:
+    case True{}:
+      {Hp.Fd(k, m, n) == Hp.Fd(k, lp.m0(e), s) : U32}
+    case False{}:
+      (lp.Src(e, Pk, f, Hp.Fd(k, lp.m0(e), s), lp.dk(lp.bk(U32.to_nat(Hp.Tg(lp.m0(e), s)), k), cj)) &
+        (lp.Out(e, Pk, Nat.add(f, lp.N0(e)), Hp.Fd(k, m, n), lp.dk(lp.bk(U32.to_nat(Hp.Tg(lp.m0(e), s)), k), cj), m) &
+          {lp.AllW(Hp.V.cells(Nat.add(f, lp.N0(e)), m, Hp.Fd(k, m, n)), e, Ns) == True{} : Bool}))
+
+def lp.Kids(+e: lp.E, P: lp.Pc, +f: Nat, +s: U32, +n: U32, +cj: Nat, +m: Cr.Cir.Cells, +Ns: List<&2, U32>) -> Type:
+  (lp.Kid(U32.is_zero(U32.and(Hs.Tbl.mask(Hp.Tg(lp.m0(e), s)), 1)), e, lp.kpP(P, U32.to_nat(Hp.Tg(lp.m0(e), s)), 2n), 2n, f, s, n, cj, m, Ns) &
+    lp.Kid(U32.is_zero(U32.and(Hs.Tbl.mask(Hp.Tg(lp.m0(e), s)), 2)), e, lp.kpP(P, U32.to_nat(Hp.Tg(lp.m0(e), s)), 3n), 3n, f, s, n, cj, m, Ns))
+
+# the finish law: from the state at the BUILD cell n of the source s, with no
+# field left to copy, the loop makes n the copy of the piece P and returns to
+# n's parent p
+def lp.FinT(+funcs: List<&2, Cr.Cir.Func>, +e: lp.E, f: Nat) -> Type:
+  @P: lp.Pc -> @+s: U32 -> @+n: U32 -> @+p: U32 -> @+cj: Nat -> @+cjp: Nat ->
+  @+m: Cr.Cir.Cells -> @+fr: U32 -> @+nx: U32 -> @+pg: U32 -> @+nw0: List<&2, U32> -> @+Ns: List<&2, U32> -> @+rsv: Nat ->
+  @+a5: U32 -> @+a7: U32 -> @+a8: U32 -> @+a9: U32 -> @+a11: U32 -> @+a12: U32 -> @+a13: U32 ->
+  @+hgi: {lp.GI(e, m, fr, nx, pg, List.append(&2, U32, Ns, Con{n, nw0})) == True{} : Bool} ->
+  @hgd: lp.GD(e, m) ->
+  @hsrc: lp.Src(e, P, 1n+f, s, cj) ->
+  @+hmk: {U32.is_zero(Hs.Tbl.mask(Hp.Tg(lp.m0(e), s))) == False{} : Bool} ->
+  @+hin: {Hp.V.all.in(Hp.V.cells(1n+f, lp.m0(e), s), lp.x(e), lp.st0(e), lp.L0(e)) == True{} : Bool} ->
+  @+hds: {Nat.is_le(List.length(&2, A.Ag, lp.es(e)), lp.d0(e)) || Hp.Fl(lp.m0(e), s, Mc.F.static()) == True{} : Bool} ->
+  @+hhd: {Hp.Fd(0n, m, n) == lp.Hd(lp.m0(e), s, 0) : U32} ->
+  @+hf1: {Hp.Fd(1n, m, n) == p : U32} ->
+  @+hpm: {K.Mem(lp.LA(e, nw0), p) == True{} : Bool} ->
+  @+hpb: {U32.sub(U32.from_nat(cj), lp.BL(m, p)) == U32.from_nat(cjp) : U32} ->
+  @hkids: lp.Kids(e, P, f, s, n, cj, m, Ns) ->
+  @+hcv: {HpC.cnt.sub(Ns, Hp.V.cells(Nat.add(1n+f, lp.N0(e)), m, n)) == True{} : Bool} ->
+  @+hbud: {Nat.is_le(Nat.add(List.length(&2, U32, List.append(&2, U32, Ns, Con{n, nw0})), rsv), P.cp.tcells(lp.t(e))) == True{} : Bool} ->
+  @k: lp.KT(funcs, e, 1n+f, P, n, p, cj, cjp, m, nw0, rsv) ->
+  lp.TW(funcs, e, lp.St(e, n, cj, a5, a7, a8, a9, a11, a12, a13, m, fr, nx, pg))
+
+def lp.fld(+funcs: List<&2, Cr.Cir.Func>, +e: lp.E, +g: Nat, ih: lp.NT(funcs, e, g)) -> lp.FT(funcs, e, g):
+  ?TODO
+
+def lp.fin(+funcs: List<&2, Cr.Cir.Func>, +e: lp.E, +f: Nat) -> lp.FinT(funcs, e, f):
+  ?TODO
+
+def lp.node(+funcs: List<&2, Cr.Cir.Func>, +e: lp.E, g: Nat) -> lp.NT(funcs, e, g):
+  ?TODO

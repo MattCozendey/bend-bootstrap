@@ -4462,6 +4462,20 @@ law se.op.build_apps_ret:
   for hs: Or(SS.Steps0B(Hp.Cx.ds(x), target, El.Term.spine(vargs, head_t), bd),
     SS.Eval.stuck(Hp.Cx.ds(x), target) & SS.Eval.stuck(Hp.Cx.ds(x), El.Term.spine(vargs, head_t)))
   for +hmem: {SS.MemOk(x, st, st, L, bd) == True{} : Bool}
+  for +hone: {Nat.is_eq(List.length(&2, Cg.Cg.Arg, args), 1n) && Nat.is_eq(List.length(&2, Nat, rs), 1n) &&
+    SS.ValArgsOk(Hp.Cx.ds(x), args, vargs) == True{} : Bool}
+  for +hregs: {Nat.is_le(Cg.Cg.r.first(ar), dst) && Nat.is_lt(dst, nregs) &&
+    SS.RegsInRange(rs, Cg.Cg.r.first(ar), nregs) == True{} : Bool}
+  for +hdst_os: {K.Has(SS.OwnItems.regs(os), dst) == False{} : Bool}
+  for +hdst_rs: {K.Has(rs, dst) == False{} : Bool}
+  for +hpar_len: {Nat.is_eq(List.length(&2, El.Arg, p_args), ar) == True{} : Bool}
+  for +hos: {SS.OwnedOk(ar, nregs, os) == True{} : Bool}
+  for hroom: BdRoom(x, 1n, L, bd)
+  for hdo: DecSSs(List.length(&2, SS.OwnItem, os), extra)
+  for hdp: DecSSs(ar, extra)
+  for +mp: VM.MetaPrimOk(x, meta)
+  for +rm: VM.RefMetaOk(x, meta, Lg.St.cells(st))
+  for +hic: {Hp.ImgOK.cg(x, Lg.St.cells(st)) == True{} : Bool}
   SS.Exec(x, bd, R.Funcs(extra),
     Mc.M.do([Mc.M.set(dst, head_e), Cg.Cg.build_apps_regs(args, rs, dst), Cg.Cg.ret_eval(ar, SS.OwnItems.regs(os), dst)]), st,
     st2 => SS.TailPost(x, meta, nregs, self_k, ar, qm, uses_loop, loop_in, st, p_args, rs_caller, sp, fs, target, bd, st2))

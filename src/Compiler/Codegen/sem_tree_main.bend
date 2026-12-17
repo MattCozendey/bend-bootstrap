@@ -139,11 +139,15 @@ def stm.W(+ds: List<&2, Bk.Def>, +t: Bk.Term, +es: List<&2, SS.EnvItem>, +ss: Li
 # 2. What a node promises
 # =============================================================================
 
-# the head scrutinee of a bind node (a Lam) lives as the Lam's binder; a dead binder is unused
+# the head scrutinee of a Lam lives as the Lam's binder (a dead binder is unused); of a Prj or Mat, it is live
 def stm.HeadOk(t: Bk.Term, ss: List<&2, STM.Sc>) -> Bool:
   match t ss:
     case Bk.Term.Lam{+q, b} Con{STM.Sc{_, q2, _}, _}:
       El.Quan.lives_as(q, q2) && (El.Quan.live(q) || Bool.not(Cg.Cg.free_in(b, 0n)))
+    case Bk.Term.Prj{_} Con{STM.Sc{_, q2, _}, _}:
+      El.Quan.live(q2)
+    case Bk.Term.Mat{_, _, _} Con{STM.Sc{_, q2, _}, _}:
+      El.Quan.live(q2)
     case _ _:
       True{}
 
@@ -187,7 +191,7 @@ def stm.AOk(
 ) -> Type:
   match arms stmts:
     case Con{+a, ra} Con{+s, rs}:
-      stm.SOk(x, meta, extra, nregs, ctx, sbody, env, scruts, owned, next_p, nr, a, s, mr, ul, False{}) &
+      stm.SOk(x, meta, extra, nregs, ctx, sbody, env, scruts, owned, next_p, nr, a, s, mr, ul, True{}) &
         stm.AOk(x, meta, extra, nregs, ctx, sbody, env, scruts, owned, next_p, nr, ra, rs, mr, ul)
     case _ _:
       Unit
@@ -254,7 +258,7 @@ def stm.TaskOk(
 ) -> Type:
   match task:
     case Cg.Cg.TTask.tree{+t}:
-      stm.MOk(x, meta, extra, nregs, ctx, sbody, env, scruts, owned, next_p, nr, t, False{}, Cg.Cg.tres.out(r))
+      stm.MOk(x, meta, extra, nregs, ctx, sbody, env, scruts, owned, next_p, nr, t, True{}, Cg.Cg.tres.out(r))
     case Cg.Cg.TTask.nat_arms{+arms}:
       stm.AMOk(x, meta, extra, nregs, ctx, sbody, env, scruts, owned, next_p, nr, arms, Cg.Cg.tres.arms(r))
     case Cg.Cg.TTask.mat_chain{+rlab, +rpay, +rlid, _, +arms, +miss}:
@@ -262,7 +266,7 @@ def stm.TaskOk(
     case Cg.Cg.TTask.bind{+q, +s, +body}:
       stm.MOk(x, meta, extra, nregs, ctx, sbody, env, Con{s, scruts}, owned, next_p, nr, Bk.Term.Lam{q, body}, True{}, Cg.Cg.tres.out(r))
     case Cg.Cg.TTask.prj{+s, +body}:
-      stm.MOk(x, meta, extra, nregs, ctx, sbody, env, Con{s, scruts}, owned, next_p, nr, Bk.Term.Prj{body}, False{}, Cg.Cg.tres.out(r))
+      stm.MOk(x, meta, extra, nregs, ctx, sbody, env, Con{s, scruts}, owned, next_p, nr, Bk.Term.Prj{body}, True{}, Cg.Cg.tres.out(r))
 
 # =============================================================================
 # 3. Fixed data of a body, and the induction hypothesis

@@ -371,3 +371,176 @@ def tg1b.case.prj_word_val(
 ) -> STM.stm.TaskOk(x, meta, extra, nregs, ctx, sbody, env, scruts, owned, next_p, nr, Cg.Cg.TTask.prj{Cg.Cg.Scrut.word_val{r, sh}, body},
     Cg.Cg.tree(1n+f, ctx, env, scruts, owned, next_p, nr, Cg.Cg.TTask.prj{Cg.Cg.Scrut.word_val{r, sh}, body})):
   tg1b.bail_sok(x, meta, extra, nregs, ctx, sbody, fx, env, Con{Cg.Cg.Scrut.word_val{r, sh}, scruts}, owned, next_p, nr, Bk.Term.Prj{body}, False{})
+
+# =============================================================================
+# 4. Efq: the node is stuck
+# =============================================================================
+
+def tg1b.stuck_step(+ds: List<&2, Bk.Def>, +t: Bk.Term, +u: Bk.Term,
+  +e: {El.Eval.step(ds, t) == Some{u} : Maybe<Bk.Term>}, h: SS.Eval.stuck(ds, u)) -> SS.Eval.stuck(ds, t):
+  (+k, r1) = h
+  (+v, r2) = r1
+  (+es, r3) = r2
+  (1n+k, (v, ((%Equal.sym(Maybe<Bk.Term>, El.Eval.step(ds, t), Some{u}, e) : {El.Eval.run(k, ds, _) == Some{v} : Maybe<Bk.Term>}; es), r3)))
+
+def tg1b.stuck_of(+ds: List<&2, Bk.Def>, +sk: List<&2, Word(8n)>, +n: List<&2, Word(8n)>, +T: Bk.Term, +sbody: Bk.Term, +o: Bool,
+  +p_args: List<&2, El.Arg>,
+  +hg: {El.Book.get(ds, sk) == Some{Bk.Def{n, T, sbody, o}} : Maybe<Bk.Def>},
+  +hv: {El.Eval.vals(ds, SS.CallTerm(sk, p_args), True{}) == True{} : Bool},
+  r1: Maybe<Maybe<Bk.Term>>, +e: {El.Eval.walk(sbody, Nil{}, p_args) == r1 : Maybe<Maybe<Bk.Term>>},
+  h: STM.stm.Rch1(ds, r1, None{})) -> SS.Eval.stuck(ds, SS.CallTerm(sk, p_args)):
+  match r1:
+    case None{}:
+      Empty.absurd(SS.Eval.stuck(ds, SS.CallTerm(sk, p_args)), h)
+    case Some{None{}}:
+      Empty.absurd(SS.Eval.stuck(ds, SS.CallTerm(sk, p_args)), h)
+    case Some{Some{+u1}}:
+      tg1b.stuck_step(ds, SS.CallTerm(sk, p_args), u1, STE.ste.call_step(ds, sk, n, T, sbody, o, p_args, u1, hg, hv, e), h)
+
+def tg1b.efq_fin(+ds: List<&2, Bk.Def>, +sk: List<&2, Word(8n)>, +n: List<&2, Word(8n)>, +T: Bk.Term, +sbody: Bk.Term, +o: Bool,
+  +p_args: List<&2, El.Arg>, +E: List<&2, Bk.Term>, +y: El.Arg, +ys: List<&2, El.Arg>,
+  +hg: {El.Book.get(ds, sk) == Some{Bk.Def{n, T, sbody, o}} : Maybe<Bk.Def>},
+  +hv: {El.Eval.vals(ds, SS.CallTerm(sk, p_args), True{}) == True{} : Bool},
+  hw: STM.stm.Rch(ds, El.Eval.walk(sbody, Nil{}, p_args), El.Eval.walk(Bk.Term.Efq{}, E, Con{y, ys}))) ->
+  SS.Eval.stuck(ds, SS.CallTerm(sk, p_args)):
+  match hw:
+    case Inl{+e}:
+      STE.ste.call_stuck(ds, sk, n, T, sbody, o, p_args, hg, hv,
+        Equal.sym(Maybe<Maybe<Bk.Term>>, None{}, El.Eval.walk(sbody, Nil{}, p_args), e))
+    case Inr{r}:
+      tg1b.stuck_of(ds, sk, n, T, sbody, o, p_args, hg, hv, El.Eval.walk(sbody, Nil{}, p_args), {==}, r)
+
+def tg1b.efq_nil(+ds: List<&2, Bk.Def>, +sk: List<&2, Word(8n)>, +n: List<&2, Word(8n)>, +T: Bk.Term, +sbody: Bk.Term, +o: Bool,
+  +next_p: Nat, +E: List<&2, Bk.Term>, +st: Cr.Cir.State, +p_args: List<&2, El.Arg>,
+  +hg: {El.Book.get(ds, sk) == Some{Bk.Def{n, T, sbody, o}} : Maybe<Bk.Def>},
+  +hv: {El.Eval.vals(ds, SS.CallTerm(sk, p_args), True{}) == True{} : Bool},
+  hw: STM.stm.Rch(ds, El.Eval.walk(sbody, Nil{}, p_args), El.Eval.walk(Bk.Term.Efq{}, E, SS.ArgsDrop(next_p, p_args))),
+  spl: tg1b.Split(ds, st, p_args, 0n, next_p)) -> SS.Eval.stuck(ds, SS.CallTerm(sk, p_args)):
+  (+pre, r1) = spl
+  (+q, r2) = r1
+  (+v, r3) = r2
+  (+suf, r4) = r3
+  (+e1, r5) = r4
+  (+e2, e3) = r5
+  tg1b.efq_fin(ds, sk, n, T, sbody, o, p_args, E, El.Arg{q, v}, SS.ArgsDrop(1n+next_p, p_args), hg, hv,
+    (%e2 : STM.stm.Rch(ds, El.Eval.walk(sbody, Nil{}, p_args), El.Eval.walk(Bk.Term.Efq{}, E, _)); hw))
+
+def tg1b.efq_stk(+ds: List<&2, Bk.Def>, +sk: List<&2, Word(8n)>, +n: List<&2, Word(8n)>, +T: Bk.Term, +sbody: Bk.Term, +o: Bool,
+  +ar: Nat, +qm: U32, +next_p: Nat, +E: List<&2, Bk.Term>, ss: List<&2, STM.STM.Sc>, +st: Cr.Cir.State, +p_args: List<&2, El.Arg>,
+  +hg: {El.Book.get(ds, sk) == Some{Bk.Def{n, T, sbody, o}} : Maybe<Bk.Def>},
+  +hpo: {SS.ParamsOk(ds, ar, qm, p_args) == True{} : Bool},
+  +hc: {Bool.not(List.is_empty(&2, Cg.Cg.Scrut, STM.stm.scs(ss))) || Nat.is_lt(next_p, ar) == True{} : Bool},
+  hw: STM.stm.Rch(ds, El.Eval.walk(sbody, Nil{}, p_args),
+    El.Eval.walk(Bk.Term.Efq{}, E, List.append(&2, El.Arg, STM.stm.args(ss), SS.ArgsDrop(next_p, p_args))))) ->
+  SS.Eval.stuck(ds, SS.CallTerm(sk, p_args)):
+  match ss:
+    case Con{STM.STM.Sc{+s, +q, +v}, +rest}:
+      +hamm = K.bool.and_r(Nat.is_eq(List.length(&2, El.Arg, p_args), ar), SS.ArgsMatchMask(ds, p_args, qm, 0n), hpo)
+      +hv = STE.ste.ct_vals(ds, sk, p_args, qm, hamm)
+      tg1b.efq_fin(ds, sk, n, T, sbody, o, p_args, E, El.Arg{q, v},
+        List.append(&2, El.Arg, STM.stm.args(rest), SS.ArgsDrop(next_p, p_args)), hg, hv, hw)
+    case Nil{}:
+      +hamm = K.bool.and_r(Nat.is_eq(List.length(&2, El.Arg, p_args), ar), SS.ArgsMatchMask(ds, p_args, qm, 0n), hpo)
+      +hv = STE.ste.ct_vals(ds, sk, p_args, qm, hamm)
+      +hlen = K.nat.is_eq_ok(List.length(&2, El.Arg, p_args), ar,
+        K.bool.and_l(Nat.is_eq(List.length(&2, El.Arg, p_args), ar), SS.ArgsMatchMask(ds, p_args, qm, 0n), hpo))
+      +hl : {Nat.is_lt(next_p, List.length(&2, El.Arg, p_args)) == True{} : Bool} =
+        (%Equal.sym(Nat, List.length(&2, El.Arg, p_args), ar, hlen) : {Nat.is_lt(next_p, _) == True{} : Bool}; hc)
+      tg1b.efq_nil(ds, sk, n, T, sbody, o, next_p, E, st, p_args, hg, hv, hw, tg1b.split(ds, st, p_args, qm, 0n, next_p, hl, hamm))
+
+def tg1b.stuck_post(+x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +sk: List<&2, Word(8n)>, +ar: Nat, +qm: U32,
+  +loop_in: Bool, +st: Cr.Cir.State, +p_args: List<&2, El.Arg>,
+  +rs_caller: List<&2, Hp.Rt>, +sp: U32, +fs: List<&2, A.AF>, +bd: SS.Bound, +st2: Cr.Cir.State,
+  stk: SS.Eval.stuck(Hp.Cx.ds(x), SS.CallTerm(sk, p_args)),
+  h: STX.stx.Post(x, meta, nregs, ar, st, rs_caller, sp, fs, bd, st2)) ->
+  ST.TreePost(x, meta, nregs, sk, ar, qm, False{}, loop_in, st, p_args, rs_caller, sp, fs, bd, st2):
+  (+hf, r1) = h
+  (+e3, hl) = r1
+  (+L2, hb) = hl
+  (hf, (%Equal.sym(U32, Lg.St.reg(st2, Cg.Cg.r.st(ar)), 3, e3) :
+    ST.TreePost.of(U32.to_nat(_), x, meta, nregs, sk, ar, qm, False{}, loop_in, st, p_args, rs_caller, sp, fs, bd, st2);
+    (L2, (hb, stk))))
+
+def tg1b.efq_go(
+  +x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +nregs: Nat, +ctx: Cg.Cg.Ctx, +sbody: Bk.Term,
+  +fx: STM.STM.Fx<x, meta, extra, ctx, sbody>, +nr: Nat, +next_p: Nat, +owned: List<&2, Nat>, +loop_in: Bool,
+  +st: Cr.Cir.State, +L: List<&2, U32>, +es: List<&2, SS.EnvItem>, +ss: List<&2, STM.STM.Sc>, +os: List<&2, SS.OwnItem>,
+  +p_args: List<&2, El.Arg>, +rs_caller: List<&2, Hp.Rt>, +sp: U32, +fs: List<&2, A.AF>, +bd: SS.Bound,
+  +eo: {SS.OwnItems.regs(os) == owned : List<&2, Nat>},
+  +np: STM.STM.NP<x, meta, nregs, ctx, nr, nr, next_p, loop_in, st, L, es, ss, os, p_args, rs_caller, sp, fs, bd, Bk.Term.Efq{}>,
+  +hc: {Bool.not(List.is_empty(&2, Cg.Cg.Scrut, STM.stm.scs(ss))) || Nat.is_lt(next_p, Cg.Cg.ctx.arity(ctx)) == True{} : Bool},
+  hw: STM.stm.W(Hp.Cx.ds(x), Bk.Term.Efq{}, es, ss, next_p, p_args, sbody)
+) -> SS.Exec(x, bd, R.Funcs(extra), Cg.Cg.stuck(Cg.Cg.ctx.arity(ctx), owned), st,
+    st2 => ST.TreePost(x, meta, nregs, SE.se.ctx.self_k(ctx), Cg.Cg.ctx.arity(ctx), SE.se.ctx.qmask(ctx), False{}, loop_in,
+      st, p_args, rs_caller, sp, fs, bd, st2)):
+  match ctx:
+    case Cg.Cg.Ctx{+sk, +sat, +smeta, +ar, +qm, +ids, +refs, +rc, +cmeta, +consts, +cg}:
+      match fx:
+        case STM.STM.Fx{+fn, +fT, +fo, +hdef, _, _, +kb}:
+          match kb:
+            case STM.STM.Kit{+kf}:
+              match np:
+                case STM.STM.NP{+pp, _, _, _, _}:
+                  match pp:
+                    case STM.STM.PP{+ep, _, _, _, _, +hmem, _}:
+                      match ep:
+                        case STM.STM.EP{+har, +hnr, _, _, _, +hpo, +hos, _, +hh}:
+                          +c0 : Cg.Cg.Ctx = Cg.Cg.Ctx{sk, sat, smeta, ar, qm, ids, refs, rc, cmeta, consts, cg}
+                          +rs0 : List<&2, Hp.Rt> = List.append(&2, Hp.Rt, SS.OwnItems.rts(st, os),
+                            List.append(&2, Hp.Rt, SS.ParamRts(st, p_args), rs_caller))
+                          +m = Lg.St.cells(st)
+                          stk = tg1b.efq_stk(Hp.Cx.ds(x), sk, fn, fT, sbody, fo, ar, qm, next_p, SS.EnvItems.terms(es), ss, st, p_args,
+                            hdef, hpo, hc, hw)
+                          ST.st.pair_elim(SE.IncSS(extra), SE.DecSS(extra) & SE.MakeSS(extra) & SS.CtxOk(x, meta, extra, m, c0),
+                            SS.Exec(x, bd, R.Funcs(extra), Cg.Cg.stuck(ar, owned), st,
+                              st2 => ST.TreePost(x, meta, nregs, sk, ar, qm, False{}, loop_in, st, p_args, rs_caller, sp, fs, bd, st2)),
+                            kf(st, nregs, L, rs0, sp, fs, hh), _ => r1 =>
+                            ST.st.pair_elim(SE.DecSS(extra), SE.MakeSS(extra) & SS.CtxOk(x, meta, extra, m, c0),
+                              SS.Exec(x, bd, R.Funcs(extra), Cg.Cg.stuck(ar, owned), st,
+                                st2 => ST.TreePost(x, meta, nregs, sk, ar, qm, False{}, loop_in, st, p_args, rs_caller, sp, fs, bd, st2)),
+                              r1, dec => _ =>
+                              ST.st.exec.wk(x, bd, R.Funcs(extra), Cg.Cg.stuck(ar, owned), st,
+                                st2 => STX.stx.Post(x, meta, nregs, ar, st, rs_caller, sp, fs, bd, st2),
+                                st2 => ST.TreePost(x, meta, nregs, sk, ar, qm, False{}, loop_in, st, p_args, rs_caller, sp, fs, bd, st2),
+                                st2 => h => tg1b.stuck_post(x, meta, nregs, sk, ar, qm, loop_in, st, p_args, rs_caller, sp, fs, bd, st2, stk, h),
+                                STX.stx.stuck(x, meta, extra, nregs, ar, qm, nr, owned, st, L, os, p_args, rs_caller, sp, fs, bd,
+                                  eo, har, hnr, hpo, hos, hh, hmem, STX.stx.DBox{dec}))))
+
+def tg1b.efq_sok(+x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +nregs: Nat, +ctx: Cg.Cg.Ctx, +sbody: Bk.Term,
+  +fx: STM.STM.Fx<x, meta, extra, ctx, sbody>,
+  +env: List<&2, Nat>, +scruts: List<&2, Cg.Cg.Scrut>, +owned: List<&2, Nat>, +next_p: Nat, +nr: Nat,
+  +hc0: {Bool.not(List.is_empty(&2, Cg.Cg.Scrut, scruts)) || Nat.is_lt(next_p, Cg.Cg.ctx.arity(ctx)) == True{} : Bool}) ->
+  STM.stm.SOk(x, meta, extra, nregs, ctx, sbody, env, scruts, owned, next_p, nr, Bk.Term.Efq{},
+    Cg.Cg.stuck(Cg.Cg.ctx.arity(ctx), owned), nr, False{}, False{}):
+  +st => +L => +es => +ss => +os => +p_args => +rs_caller => +sp => +fs => +bd => +loop_in =>
+  +eenv => +escr => +eown => +hpre => +hhd => hw => tb => hfr => her =>
+    +hc : {Bool.not(List.is_empty(&2, Cg.Cg.Scrut, STM.stm.scs(ss))) || Nat.is_lt(next_p, Cg.Cg.ctx.arity(ctx)) == True{} : Bool} =
+      (%Equal.sym(List<&2, Cg.Cg.Scrut>, STM.stm.scs(ss), scruts, escr) :
+        {Bool.not(List.is_empty(&2, Cg.Cg.Scrut, _)) || Nat.is_lt(next_p, Cg.Cg.ctx.arity(ctx)) == True{} : Bool}; hc0)
+    tg1b.efq_go(x, meta, extra, nregs, ctx, sbody, fx, nr, next_p, owned, loop_in, st, L, es, ss, os, p_args, rs_caller, sp, fs, bd,
+      eown, STM.stm.np(x, meta, nregs, ctx, nr, nr, next_p, loop_in, st, L, es, ss, os, p_args, rs_caller, sp, fs, bd, Bk.Term.Efq{}, hpre),
+      hc, hw)
+
+def tg1b.efq_b(+x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +nregs: Nat, +ctx: Cg.Cg.Ctx, +sbody: Bk.Term,
+  +fx: STM.STM.Fx<x, meta, extra, ctx, sbody>,
+  +env: List<&2, Nat>, +scruts: List<&2, Cg.Cg.Scrut>, +owned: List<&2, Nat>, +next_p: Nat, +nr: Nat,
+  b: Bool, +hb: {Bool.not(List.is_empty(&2, Cg.Cg.Scrut, scruts)) || Nat.is_lt(next_p, Cg.Cg.ctx.arity(ctx)) == b : Bool}) ->
+  STM.stm.MOk(x, meta, extra, nregs, ctx, sbody, env, scruts, owned, next_p, nr, Bk.Term.Efq{}, False{},
+    Cg.Cg.tbr.bool(b,
+      _ => Some{Cg.Cg.Out{Cg.Cg.stuck(Cg.Cg.ctx.arity(ctx), owned), nr, 0, True{}, False{}, False{}, False{}}},
+      _ => None{})):
+  match b:
+    case True{}:
+      tg1b.efq_sok(x, meta, extra, nregs, ctx, sbody, fx, env, scruts, owned, next_p, nr, hb)
+    case False{}:
+      Unit{}
+
+def tg1b.case.efq(
+  +x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +nregs: Nat, +ctx: Cg.Cg.Ctx, +sbody: Bk.Term,
+  +fx: STM.STM.Fx<x, meta, extra, ctx, sbody>, +f: Nat,
+  +env: List<&2, Nat>, +scruts: List<&2, Cg.Cg.Scrut>, +owned: List<&2, Nat>, +next_p: Nat, +nr: Nat,
+  +ih: STM.STM.IH<x, meta, extra, nregs, ctx, sbody, f>
+) -> STM.stm.TaskOk(x, meta, extra, nregs, ctx, sbody, env, scruts, owned, next_p, nr, Cg.Cg.TTask.tree{Bk.Term.Efq{}},
+    Cg.Cg.tree(1n+f, ctx, env, scruts, owned, next_p, nr, Cg.Cg.TTask.tree{Bk.Term.Efq{}})):
+  tg1b.efq_b(x, meta, extra, nregs, ctx, sbody, fx, env, scruts, owned, next_p, nr,
+    Bool.not(List.is_empty(&2, Cg.Cg.Scrut, scruts)) || Nat.is_lt(next_p, Cg.Cg.ctx.arity(ctx)), {==})

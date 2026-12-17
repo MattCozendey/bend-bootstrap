@@ -1623,7 +1623,10 @@ def cr.callsw(+extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +st: Cr.Cir.State, +s0: 
   (+hr, a4) = a3
   (+hrwt, a5) = a4
   (+hrcd, a6) = a5
-  (+hrck, +hb) = a6
+  (+hrck, hb0) = a6
+  +hb : {Mv.Disp.at(x, sd, L, fs, q, g, a, Hp.Fd(3n, Lg.St.cells(sd), crc)) &&
+    U32.is_eq(Lg.St.first(sd), Lg.St.first(st)) && U32.is_eq(Lg.St.next(sd), Lg.St.next(st)) &&
+    Nat.is_le(Me.Stat(sd), Me.Stat(st)) && Nat.is_le(List.length(&2, U32, L), List.length(&2, U32, Lr)) == True{} : Bool} = hb0
   +f3 = Hp.Fd(3n, Lg.St.cells(sd), crc)
   +B1 = Mv.Disp.at(x, sd, L, fs, q, g, a, f3)
   +B2 = U32.is_eq(Lg.St.first(sd), Lg.St.first(st))
