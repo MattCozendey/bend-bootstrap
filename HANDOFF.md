@@ -24,7 +24,89 @@ from the checker. No unsafe code, axioms, weakened guarantees or bypassing check
 5. Save frequent focused checkpoints. Record actual checker counts, remaining holes
    and the next useful proof here. No runtime benchmarks.
 
-## Current checkpoint (2026-12-17, session 3)
+## Current checkpoint (2026-12-17, session 4, cloud)
+
+Session 4 runs in a Linux cloud container (no WSL), on branch `claude/confident-pasteur-tso8yl`.
+Last commit: `0fd58c2`. About 20 Opus subagents are running, each on its own files (list
+below). The working tree holds their unchecked WIP. Before you commit it, check that each
+changed file loads.
+
+### Decisions in this session (all approved; the 4 laws in `Compiler/spec.bend` did not change)
+
+- **Runtime 1:** non-tail direct calls are removed (`can_direct` requires tail).
+- **Runtime 2 (loop Q2):** the loop register is `U32.or(1, U32.shln(Cg.args_q2mask(args,0n,0),1n))`,
+  and `build_self_apps` reads the Q2 bits back. `SS.LoopOk` replaces the old pick.
+  `se.op.self_call` needs arity <= 4, which `Cg.sig.go` (impl.bend:436) gives.
+- **Runtime 3 (register guard, in progress, agent RootBound):** `Cg.compile_def.built` commits
+  only if `Nat.is_le(Cg.nat_max(mr, Cg.r.first(ar)), 64n)`. Otherwise the def stays on the VM.
+  Why: `Hp.h.count` needs <= 64 roots.
+- **Kept:** `SS.Kept(st, st2, rs) = Hp.Agree(Rts.cells(rs, st), KCells(cells st), KCells(cells st2)) && U32.is_le(next st, next st2)`.
+  `NonTailPost.of 0n` and `ArgsPost.of 0n` end in `... & {SS.Kept(st, st2, RR)}`, with
+  RR = OwnItems.rts ++ ParamRts ++ rs_caller. The lemmas are `se.kept.*`.
+- **FRoom:** `SS.FRoom` includes `List.is_empty(rs_caller)` (true at every function entry).
+- **Fin-mode memory:** `sx.bd_room` is FALSE as stated. It is being replaced by `pm.bd_room`,
+  with `SS.ERoom` threaded into `sx.Pre` (agent exprB2; uses in sem_expr_main2:147/198, main3).
+- **call_redex bail:** we do NOT change the 5-post contract of `rdp.ll4`. Instead,
+  cap' = cap + 1 + 2*size(term s0) + 4*big. Agent callredex must first check that cap' fits the
+  final bound (need.peak / F). If it does not fit, stop and report.
+- **Tree skeleton V7:** W2 = Or(Or(W, Fwd), stuck & Ef). Fwd means "the call reaches this
+  node's term". Pre's LV/vals facts are `|| Ef`. ScOk's cell vals moved to ScVals.
+- **Open gap:** `ImgOK.agree.tbl` does not record field 0 of image table cells 283..307.
+  Agent kept chooses: add f0 to `Machine/image/spec.bend`, or prove that no root reaches a table cell.
+
+### Holes (`grep -c '?TODO'`, working tree): 111 raw, about 60 real
+
+Not real: 28 in `sem_tree_main.bend` (case placeholders that the tree helpers fill), 5 in
+`sem_expr_main.bend` (dispatch slots, proven in main2/main3), 11 in the scratch file
+`routines/zz_part_tmp_*.bend` (delete it before the close; it is not source).
+
+| Area | Files (holes) |
+|---|---|
+| Expression | sem_expr_main (`sx.case.app`, `args_live`, `args_q0`, `sx.bd_room` to delete), sem_eprim1 7, sem_eprim2 4, sem_expr 2 (`se.gap.dec_kept`, `make_kept`), sem_expr_ops3 1 |
+| Tree | g1a 4, g1b 2, g2m 3, g3 3, g3m 3, g3n 2, g3p 1, g4 2 (`tg4.w2l` fails after V7: port it), `case.ann` |
+| Function entry | sem_body 7 (`sb.hul`, `sb.names`, `sb.inc_ss`, `sb.dec_ss`, `sb.make_ss`, `sb.ref_cells`), sem_round_disp 2 (`rdp.st.bail`, `rdp.ll4`), sem_tree `st.funcok_nregs` (needs Runtime 3), `st.vmf_keep`, `st.funcok_vmf` |
+| Machine | copy_loop 12, walk_prj_con 3, walk_prj_nat 3, walk_prj_word 1 (all three wait on `walk_bind.bend`, `wbd.*`), call_redex 1 (`cr.sw_b`) |
+
+Done (0 holes, checked by regex): sem_expr_main3 152/0, sem_dtail 45/0, prim2 139/0,
+prim_paths, prim_name, cr_dpre 40/0, call_bail 12/0, sem_post_mono 24/0, sem_tree_g5/g5s,
+sem_expr_ops2 56/0, walk_go 11/0, sem_spec (last whole check 111/0).
+
+New files this session: `sem_expr_top.bend` (`sxt.main`, the expression dispatcher; tree_g4
+calls it), `sem_expr_room.bend`, `sem_post_mono_args.bend`, `sem_room_root.bend`,
+`sem_eprim1/2.bend`, `sem_tree_g*.bend`, `sem_tree_go.bend` (`tgo.top`), `cr_dpre.bend`,
+`call_bail.bend`, `walk_prj_{word,con,nat}.bend`, `copy_loop.bend`.
+
+### Close (not started)
+
+1. Wire every new file into `src/main.bend`. A file that USES a law must import the file
+   that FILLS it, directly or transitively.
+2. `bun run bendcheck src/main.bend` until ALL PROOFS CHECK, then `--verdict` once (3.2.5).
+3. WASM tests for `br_table` and `call` (3.9.1.3.4): not started.
+
+### Tools and rules (the scratchpad is lost when the container ends)
+
+- Checker wrapper (scratchpad `chk.sh FILE [REGEX]`): `bun run chkdefs FILE REGEX --quick
+  --keep-going` with 4 slots (one per core) and a 7 GB memory kill. Check by regex, a batch of
+  5 to 15 defs at a time. A whole-file check of a file over 150 KB holds a slot for a long time.
+  `--changed` compares to git HEAD only, so after a WIP commit it checks nothing.
+- Load-only check: a regex that matches nothing, for example `'^NOMATCH$'`.
+- bend-synth: start the server with `BEND_SYNTH_WORKERS=2 BEND_SYNTH_MEM_MB=3072 bun
+  tools/bend-synth/synth.ts serve`. The defaults (1 worker, 1 GB) cannot load our files,
+  and a client that finds no server starts one with the defaults. Run preflight, then
+  `bun run synth prove FILE DEF --budget 60 --wait 90`, before you write a proof by hand (AGENTS 2.1.6).
+- Never leave a shared file in a state that does not load: work in a scratch copy, then
+  splice it in. One load failure blocks every agent downstream.
+
+### Running agents (owner: files, goal)
+
+expr (sem_expr_main), exprB2 (ERoom / bd_room switch), kept (se.gap.*, table f0), eprim1,
+eprim2; tree (V7, case.ann), TreeG1a2, G1b, G2 (top Mat), G3n, G3p (pre_set), G3m, G4 (port
+tg4.w2l), Ann (inst_subst); callredex (cr.sw_b, cap'), wfword (walk_bind, then wfw.con_prj),
+wfcrest (walk_prj_con), wfnat (walk_prj_nat), CopyKid, CopyPart, CopyFin (copy_loop);
+RootBound (Runtime 3). Unowned: sb.names, sb.hul, S3 wrap_body hfr, st.vmf_keep /
+funcok_vmf, rdp.st.bail / ll4, sb.inc_ss/dec_ss/make_ss/ref_cells, and the close.
+
+## Previous checkpoint (2026-12-17, session 3)
 
 User decision: any route that keeps the compiler proven is fine. Small runtime changes are
 allowed when they make a proof possible (no major rewrites). Laws of 3.6 stay fixed.
