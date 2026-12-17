@@ -56,6 +56,17 @@ word.ok and t == V.word(to_nat w, bits)). Case on `U32.is_zero(w)` as in `up.tot
 Con arm: two incs (`up.inc_in`, as in `up.tot_tup_case`) and two makes with computed headers
 (`up.node_tup_val` with dflag/fv; see `rt.tp.mk_node` in ret.bend for the header proof).
 
+Field-3 audit for `cg.round.*` (Machine/impl.bend, 2026-12-17): 58 raw `M.f(3n, ...)` reads; the 4
+masked ones (`& 255`, lines ~1376/1449/1618/1621) are the Ref prim-id reads. By function: M.redex 7,
+M.prim2 7, Fn.walk.prj.word 7, Fn.walk.prj.nat 6, M.ret.tup 4, M.out.byte 4, Fn.walk.prj.con 4,
+Fn.unpack_pair 3, M.prim1 2, M.out.con 2, M.ev.rwt 2, Fn.walk.mat 2, and 1 each in M.ret.rwt, M.out,
+M.last, M.get, M.ev.let, Fn.walk.app, Fn.copy.part, Fn.copy.finish. Most read cells whose tag was
+just tested as non-Ref (tup/mat/word/nat/con/frame), where StripCell commutes. Only ~20 reads can
+see a Ref cell: M.redex, M.prim1/2, Fn.copy.part/finish (raw copies: prove strip commutes with
+copying f3 verbatim), M.get, M.last. So the strip lift needs a per-read "not Ref, or masked, or a
+raw copy" fact at about 20 sites, not a generalization of every move law. Masking those few reads
+in the runtime is the fallback (allowed by the user if small).
+
 Largest remaining work, by size: (1) `cg.round.*` (strip lift of the whole round, see 7 below);
 (2) `cl.redex_call` (NextM/HaltM restatement, 36 prim fast paths); (3) sem_expr main theorem;
 (4) copy build loop. The compact arms are the most common but cheapest.
