@@ -624,6 +624,54 @@ def pack_info.arity(
     pack_info.arity.shr(id, ar, qm, dp, pv, hnt, hid)) : {U32.to_nat(_) == ar : Nat}
   nat.ar_u32_to_nat(ar, h1, h4)
 
+def pack_info.arity_low(ar: Nat, h4: {Nat.is_le(ar, 4n) == True{} : Bool}) ->
+  {U32.shrn(U32.shln(U32.from_nat(ar), 13n), 16n) == 0 : U32}:
+  match ar:
+    case 0n: {==}
+    case 1n: {==}
+    case 2n: {==}
+    case 3n: {==}
+    case 4n: {==}
+    case 5n+p:
+      ft({U32.shrn(U32.shln(U32.from_nat(5n+p), 13n), 16n) == 0 : U32}, h4)
+
+def pack_info.qmask(
+  +id: U32, +ar: Nat, +qm: U32, +dp: U32, +pv: Bool, +hnt: Bool,
+  hid: {U32.is_lt(id, 8192) == True{} : Bool},
+  h4: {Nat.is_le(ar, 4n) == True{} : Bool},
+  hqm: {U32.is_lt(qm, 16) == True{} : Bool}
+) -> {C.Cg.info.qmask(C.Cg.pack_info(id, ar, qm, dp, pv, hnt)) == qm : U32}:
+  +sa = U32.shln(U32.from_nat(ar), 13n)
+  +sq = U32.shln(qm, 16n)
+  +sd = U32.shln(dp, 22n)
+  +p = Bool.pick(U32, pv, 67108864, 0)
+  +nt = Bool.pick(U32, hnt, 134217728, 0)
+  +hi = U32.or(sd, U32.or(p, nt))
+  +qhi = U32.or(sq, hi)
+  +lo = U32.or(sa, qhi)
+  +flags = u32.shr_and_or_zero_both(p, nt, 16n, 63,
+    u32.shr_pick_and_zero(pv, 67108864, 16n, 63, {==}), u32.shr_pick_and_zero(hnt, 134217728, 16n, 63, {==}))
+  +hd = u32.shr_and_or_zero_both(sd, U32.or(p, nt), 16n, 63, u32.shr_shl_hi_zero(dp, 16n, 6n, 63, {==}), flags)
+  +ei = Equal.cong(U32, U32, z => U32.shrn(z, 3n), U32.shrn(id, 13n), 0, Hs.mask.shr_low(id, 13n, hid))
+  +ea = pack_info.arity_low(ar, h4)
+  +eq = Hs.mask.and_low(qm, 4n, hqm)
+  %Equal.sym(U32, U32.shrn(U32.or(id, lo), 16n), U32.or(U32.shrn(id, 16n), U32.shrn(lo, 16n)),
+    Hs.mask.shr_or(id, lo, 16n)) : {U32.and(_, 63) == qm : U32}
+  %Equal.sym(U32, U32.shrn(id, 16n), 0, ei) : {U32.and(U32.or(_, U32.shrn(lo, 16n)), 63) == qm : U32}
+  %Equal.sym(U32, U32.or(0, U32.shrn(lo, 16n)), U32.shrn(lo, 16n), Hs.mask.zero_or(U32.shrn(lo, 16n))) :
+    {U32.and(_, 63) == qm : U32}
+  %Equal.sym(U32, U32.shrn(lo, 16n), U32.or(U32.shrn(sa, 16n), U32.shrn(qhi, 16n)),
+    Hs.mask.shr_or(sa, qhi, 16n)) : {U32.and(_, 63) == qm : U32}
+  %Equal.sym(U32, U32.shrn(sa, 16n), 0, ea) : {U32.and(U32.or(_, U32.shrn(qhi, 16n)), 63) == qm : U32}
+  %Equal.sym(U32, U32.or(0, U32.shrn(qhi, 16n)), U32.shrn(qhi, 16n), Hs.mask.zero_or(U32.shrn(qhi, 16n))) :
+    {U32.and(_, 63) == qm : U32}
+  %Equal.sym(U32, U32.and(U32.shrn(qhi, 16n), 63), U32.and(U32.shrn(sq, 16n), 63),
+    u32.shr_and_or_zero_r(sq, hi, 16n, 63, hd)) : {_ == qm : U32}
+  %Equal.sym(U32, U32.shrn(sq, 16n), U32.and(qm, 65535), Hs.mask.shr_shl(qm, 16n)) : {U32.and(_, 63) == qm : U32}
+  %Equal.sym(U32, U32.and(U32.and(qm, 65535), 63), U32.and(qm, 63), Hs.mask.and_and(qm, 65535, 63)) : {_ == qm : U32}
+  %eq : {U32.and(_, 63) == qm : U32}
+  Equal.trans(U32, U32.and(U32.and(qm, 15), 63), U32.and(qm, 15), qm, Hs.mask.and_and(qm, 15, 63), eq)
+
 def pack_meta.prim(+id: U32, +ar: Nat, +qm: U32) -> {U32.and(C.Cg.pack_meta(id, ar, qm), 255) == 0 : U32}:
   +s_id = U32.shln(id, 8n)
   +s_ar = U32.shln(U32.from_nat(ar), 21n)
