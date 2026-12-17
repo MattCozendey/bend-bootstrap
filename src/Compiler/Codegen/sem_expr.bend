@@ -3707,7 +3707,7 @@ def DecB(+x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +st: Cr.Cir.State, +L: List
   +rs: List<&2, Hp.Rt>, +sp: U32, +fs: List<&2, A.AF>, +s1: Cr.Cir.State, +L2: List<&2, U32>) -> Bool:
   SS.CgH(x, meta, nregs, s1, L2, rs, sp, fs, []) && SS.SameFixed(st, s1) &&
     I.ImgOK.agree(x, Lg.St.cells(st), Lg.St.cells(s1)) && R.Shrunk(L2, L) &&
-    U32.is_eq(Lg.St.next(s1), Lg.St.next(st)) && Nat.is_le(R.Stat(s1), R.Stat(st))
+    U32.is_eq(Lg.St.next(s1), Lg.St.next(st)) && Nat.is_le(R.Stat(s1), R.Stat(st)) && SS.Kept(st, s1, rs)
 
 def se.DecPost(+x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +st: Cr.Cir.State, +L: List<&2, U32>,
   +rs: List<&2, Hp.Rt>, +sp: U32, +fs: List<&2, A.AF>, +s1: Cr.Cir.State) -> Type:
@@ -7226,8 +7226,10 @@ def se.dec.exec(+x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +n
 
 def se.decb.cgh(+x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +st: Cr.Cir.State, +s1: Cr.Cir.State,
   +L: List<&2, U32>, +L2: List<&2, U32>, +rs: List<&2, Hp.Rt>, +sp: U32, +fs: List<&2, A.AF>,
-  +h: {DecB(x, meta, nregs, st, L, rs, sp, fs, s1, L2) == True{} : Bool}) ->
+  +h7: {DecB(x, meta, nregs, st, L, rs, sp, fs, s1, L2) == True{} : Bool}) ->
   {SS.CgH(x, meta, nregs, s1, L2, rs, sp, fs, []) == True{} : Bool}:
+  +h = K.bool.and_l(SS.CgH(x, meta, nregs, s1, L2, rs, sp, fs, []) && SS.SameFixed(st, s1) && I.ImgOK.agree(x, Lg.St.cells(st), Lg.St.cells(s1)) && R.Shrunk(L2, L) && U32.is_eq(Lg.St.next(s1), Lg.St.next(st)) && Nat.is_le(R.Stat(s1), R.Stat(st)),
+    SS.Kept(st, s1, rs), h7)
   +p0 = K.bool.and_l(SS.CgH(x, meta, nregs, s1, L2, rs, sp, fs, []) && SS.SameFixed(st, s1) && I.ImgOK.agree(x, Lg.St.cells(st), Lg.St.cells(s1)) && R.Shrunk(L2, L) && U32.is_eq(Lg.St.next(s1), Lg.St.next(st)),
     Nat.is_le(R.Stat(s1), R.Stat(st)), h)
   +p1 = K.bool.and_l(SS.CgH(x, meta, nregs, s1, L2, rs, sp, fs, []) && SS.SameFixed(st, s1) && I.ImgOK.agree(x, Lg.St.cells(st), Lg.St.cells(s1)) && R.Shrunk(L2, L),
@@ -7240,8 +7242,10 @@ def se.decb.cgh(+x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +st: Cr.Cir.State, +
 
 def se.decb.samefixed(+x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +st: Cr.Cir.State, +s1: Cr.Cir.State,
   +L: List<&2, U32>, +L2: List<&2, U32>, +rs: List<&2, Hp.Rt>, +sp: U32, +fs: List<&2, A.AF>,
-  +h: {DecB(x, meta, nregs, st, L, rs, sp, fs, s1, L2) == True{} : Bool}) ->
+  +h7: {DecB(x, meta, nregs, st, L, rs, sp, fs, s1, L2) == True{} : Bool}) ->
   {SS.SameFixed(st, s1) == True{} : Bool}:
+  +h = K.bool.and_l(SS.CgH(x, meta, nregs, s1, L2, rs, sp, fs, []) && SS.SameFixed(st, s1) && I.ImgOK.agree(x, Lg.St.cells(st), Lg.St.cells(s1)) && R.Shrunk(L2, L) && U32.is_eq(Lg.St.next(s1), Lg.St.next(st)) && Nat.is_le(R.Stat(s1), R.Stat(st)),
+    SS.Kept(st, s1, rs), h7)
   +p0 = K.bool.and_l(SS.CgH(x, meta, nregs, s1, L2, rs, sp, fs, []) && SS.SameFixed(st, s1) && I.ImgOK.agree(x, Lg.St.cells(st), Lg.St.cells(s1)) && R.Shrunk(L2, L) && U32.is_eq(Lg.St.next(s1), Lg.St.next(st)),
     Nat.is_le(R.Stat(s1), R.Stat(st)), h)
   +p1 = K.bool.and_l(SS.CgH(x, meta, nregs, s1, L2, rs, sp, fs, []) && SS.SameFixed(st, s1) && I.ImgOK.agree(x, Lg.St.cells(st), Lg.St.cells(s1)) && R.Shrunk(L2, L),
@@ -7254,8 +7258,10 @@ def se.decb.samefixed(+x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +st: Cr.Cir.St
 
 def se.decb.img(+x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +st: Cr.Cir.State, +s1: Cr.Cir.State,
   +L: List<&2, U32>, +L2: List<&2, U32>, +rs: List<&2, Hp.Rt>, +sp: U32, +fs: List<&2, A.AF>,
-  +h: {DecB(x, meta, nregs, st, L, rs, sp, fs, s1, L2) == True{} : Bool}) ->
+  +h7: {DecB(x, meta, nregs, st, L, rs, sp, fs, s1, L2) == True{} : Bool}) ->
   {I.ImgOK.agree(x, Lg.St.cells(st), Lg.St.cells(s1)) == True{} : Bool}:
+  +h = K.bool.and_l(SS.CgH(x, meta, nregs, s1, L2, rs, sp, fs, []) && SS.SameFixed(st, s1) && I.ImgOK.agree(x, Lg.St.cells(st), Lg.St.cells(s1)) && R.Shrunk(L2, L) && U32.is_eq(Lg.St.next(s1), Lg.St.next(st)) && Nat.is_le(R.Stat(s1), R.Stat(st)),
+    SS.Kept(st, s1, rs), h7)
   +p0 = K.bool.and_l(SS.CgH(x, meta, nregs, s1, L2, rs, sp, fs, []) && SS.SameFixed(st, s1) && I.ImgOK.agree(x, Lg.St.cells(st), Lg.St.cells(s1)) && R.Shrunk(L2, L) && U32.is_eq(Lg.St.next(s1), Lg.St.next(st)),
     Nat.is_le(R.Stat(s1), R.Stat(st)), h)
   +p1 = K.bool.and_l(SS.CgH(x, meta, nregs, s1, L2, rs, sp, fs, []) && SS.SameFixed(st, s1) && I.ImgOK.agree(x, Lg.St.cells(st), Lg.St.cells(s1)) && R.Shrunk(L2, L),
@@ -7266,8 +7272,10 @@ def se.decb.img(+x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +st: Cr.Cir.State, +
 
 def se.decb.shrunk(+x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +st: Cr.Cir.State, +s1: Cr.Cir.State,
   +L: List<&2, U32>, +L2: List<&2, U32>, +rs: List<&2, Hp.Rt>, +sp: U32, +fs: List<&2, A.AF>,
-  +h: {DecB(x, meta, nregs, st, L, rs, sp, fs, s1, L2) == True{} : Bool}) ->
+  +h7: {DecB(x, meta, nregs, st, L, rs, sp, fs, s1, L2) == True{} : Bool}) ->
   {R.Shrunk(L2, L) == True{} : Bool}:
+  +h = K.bool.and_l(SS.CgH(x, meta, nregs, s1, L2, rs, sp, fs, []) && SS.SameFixed(st, s1) && I.ImgOK.agree(x, Lg.St.cells(st), Lg.St.cells(s1)) && R.Shrunk(L2, L) && U32.is_eq(Lg.St.next(s1), Lg.St.next(st)) && Nat.is_le(R.Stat(s1), R.Stat(st)),
+    SS.Kept(st, s1, rs), h7)
   +p0 = K.bool.and_l(SS.CgH(x, meta, nregs, s1, L2, rs, sp, fs, []) && SS.SameFixed(st, s1) && I.ImgOK.agree(x, Lg.St.cells(st), Lg.St.cells(s1)) && R.Shrunk(L2, L) && U32.is_eq(Lg.St.next(s1), Lg.St.next(st)),
     Nat.is_le(R.Stat(s1), R.Stat(st)), h)
   +p1 = K.bool.and_l(SS.CgH(x, meta, nregs, s1, L2, rs, sp, fs, []) && SS.SameFixed(st, s1) && I.ImgOK.agree(x, Lg.St.cells(st), Lg.St.cells(s1)) && R.Shrunk(L2, L),
@@ -7276,16 +7284,20 @@ def se.decb.shrunk(+x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +st: Cr.Cir.State
 
 def se.decb.next(+x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +st: Cr.Cir.State, +s1: Cr.Cir.State,
   +L: List<&2, U32>, +L2: List<&2, U32>, +rs: List<&2, Hp.Rt>, +sp: U32, +fs: List<&2, A.AF>,
-  +h: {DecB(x, meta, nregs, st, L, rs, sp, fs, s1, L2) == True{} : Bool}) ->
+  +h7: {DecB(x, meta, nregs, st, L, rs, sp, fs, s1, L2) == True{} : Bool}) ->
   {U32.is_eq(Lg.St.next(s1), Lg.St.next(st)) == True{} : Bool}:
+  +h = K.bool.and_l(SS.CgH(x, meta, nregs, s1, L2, rs, sp, fs, []) && SS.SameFixed(st, s1) && I.ImgOK.agree(x, Lg.St.cells(st), Lg.St.cells(s1)) && R.Shrunk(L2, L) && U32.is_eq(Lg.St.next(s1), Lg.St.next(st)) && Nat.is_le(R.Stat(s1), R.Stat(st)),
+    SS.Kept(st, s1, rs), h7)
   +p0 = K.bool.and_l(SS.CgH(x, meta, nregs, s1, L2, rs, sp, fs, []) && SS.SameFixed(st, s1) && I.ImgOK.agree(x, Lg.St.cells(st), Lg.St.cells(s1)) && R.Shrunk(L2, L) && U32.is_eq(Lg.St.next(s1), Lg.St.next(st)),
     Nat.is_le(R.Stat(s1), R.Stat(st)), h)
   K.bool.and_r(SS.CgH(x, meta, nregs, s1, L2, rs, sp, fs, []) && SS.SameFixed(st, s1) && I.ImgOK.agree(x, Lg.St.cells(st), Lg.St.cells(s1)) && R.Shrunk(L2, L), U32.is_eq(Lg.St.next(s1), Lg.St.next(st)), p0)
 
 def se.decb.stat(+x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +st: Cr.Cir.State, +s1: Cr.Cir.State,
   +L: List<&2, U32>, +L2: List<&2, U32>, +rs: List<&2, Hp.Rt>, +sp: U32, +fs: List<&2, A.AF>,
-  +h: {DecB(x, meta, nregs, st, L, rs, sp, fs, s1, L2) == True{} : Bool}) ->
+  +h7: {DecB(x, meta, nregs, st, L, rs, sp, fs, s1, L2) == True{} : Bool}) ->
   {Nat.is_le(R.Stat(s1), R.Stat(st)) == True{} : Bool}:
+  +h = K.bool.and_l(SS.CgH(x, meta, nregs, s1, L2, rs, sp, fs, []) && SS.SameFixed(st, s1) && I.ImgOK.agree(x, Lg.St.cells(st), Lg.St.cells(s1)) && R.Shrunk(L2, L) && U32.is_eq(Lg.St.next(s1), Lg.St.next(st)) && Nat.is_le(R.Stat(s1), R.Stat(st)),
+    SS.Kept(st, s1, rs), h7)
 
   K.bool.and_r(SS.CgH(x, meta, nregs, s1, L2, rs, sp, fs, []) && SS.SameFixed(st, s1) && I.ImgOK.agree(x, Lg.St.cells(st), Lg.St.cells(s1)) && R.Shrunk(L2, L) && U32.is_eq(Lg.St.next(s1), Lg.St.next(st)),
     Nat.is_le(R.Stat(s1), R.Stat(st)), h)
@@ -9904,12 +9916,12 @@ def se.dec_acc.refl(+x: Hp.Cx, +meta: Mc.Img.Trie, +st: Cr.Cir.State, +L: List<&
   (K.bool.and_i(SS.SameFixed(st, st), I.ImgOK.agree(x, Lg.St.cells(st), Lg.St.cells(st)),
     se.same_fixed.refl(st), se.op.img_agree_refl(x, Lg.St.cells(st))), hmem)
 
-# KEPT GAP (dec). DecB does not yet say that dec keeps the cells of the other roots, so this is
-# NOT provable from h. It closes when DecB / SBr.DecPostSS (VM.DecCgB) get {SS.Kept(st, s1, rs)}.
+# dec keeps the cells of the other roots (the last part of DecB)
 def se.gap.dec_kept(+x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +st: Cr.Cir.State, +L: List<&2, U32>,
   +L2: List<&2, U32>, +rs: List<&2, Hp.Rt>, +sp: U32, +fs: List<&2, A.AF>, +s1: Cr.Cir.State,
   +h: {DecB(x, meta, nregs, st, L, rs, sp, fs, s1, L2) == True{} : Bool}) -> {SS.Kept(st, s1, rs) == True{} : Bool}:
-  ?TODO
+  K.bool.and_r(SS.CgH(x, meta, nregs, s1, L2, rs, sp, fs, []) && SS.SameFixed(st, s1) && I.ImgOK.agree(x, Lg.St.cells(st), Lg.St.cells(s1)) && R.Shrunk(L2, L) && U32.is_eq(Lg.St.next(s1), Lg.St.next(st)) && Nat.is_le(R.Stat(s1), R.Stat(st)),
+    SS.Kept(st, s1, rs), h)
 
 def se.dec_one.fin(+x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +nr: Nat, +st: Cr.Cir.State, +L: List<&2, U32>,
   +L2: List<&2, U32>, +rs: List<&2, Hp.Rt>, +sp: U32, +fs: List<&2, A.AF>, +bd: SS.Bound, +s1: Cr.Cir.State,
