@@ -34,4 +34,4 @@ def wr.bodies.ok(
   +small: {Mc.Img.small(p, 0) == True{} : Bool},
   +s: {I.Start(CgS.Result.cells(Cg.Cg.compile(ds)), i, m, k, len, pg, lim, first) == True{} : Bool}
 ) -> SL.sl.BodyOks(I.Cx.of(ds, k, first), Img.SI.meta(ds), SL.sl.extra(ds), SL.sl.reqs(ds)):
-  ?TODO
+  SBd.sb.bodies.ok(p, ds, i, m, k, len, pg, lim, first, Img.SI.meta(ds), rd, small, s)
