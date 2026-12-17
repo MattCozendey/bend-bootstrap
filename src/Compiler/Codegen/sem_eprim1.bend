@@ -51,8 +51,8 @@ def ep1.stuck_contra(+ds: List<&2, Bk.Def>, +t: Bk.Term, +r: Bk.Term,
   (+k1, p1) = hsk
   (+u1, p2) = p1
   (+hk1, p3) = p2
-  (+hnv1, +hns1) = p3
-  (+j, +hj) = hs
+  (hnv1, hns1) = p3
+  (+j, hj) = hs
   +hns2 = AP.am.ev.stops(ds, r, hvr)
   +eu = SE.se.eval_nf.unique(k1, 1n+j, ds, t, u1, r, hk1, hj, hns1, hns2)
   +hv1 : {El.Eval.vals(ds, u1, False{}) == True{} : Bool} =
@@ -62,7 +62,7 @@ def ep1.stuck_contra(+ds: List<&2, Bk.Def>, +t: Bk.Term, +r: Bk.Term,
   K.bool.tf(Empty, hff)
 
 # the law's hst, with the call's value r: the target reaches r
-def ep1.sem(+ds: List<&2, Bk.Def>, +target: Bk.Term, +tm: Bk.Term, +r: Bk.Term, bd: SS.Bound,
+def ep1.sem(+ds: List<&2, Bk.Def>, +target: Bk.Term, +tm: Bk.Term, +r: Bk.Term, +bd: SS.Bound,
   hst: Or(SS.Steps0B(ds, target, tm, bd), SS.Eval.stuck(ds, target) & SS.Eval.stuck(ds, tm)),
   tb: SS.TermBound(ds, target, bd),
   hs: Pr.Steps(ds, tm, r),
@@ -137,7 +137,7 @@ def ep1.memok_mk(+x: Hp.Cx, +s0: Cr.Cir.State, +s1: Cr.Cir.State, +L: List<&2, U
     case SS.Bound.any{}:
       hst
     case SS.Bound.fin{_, _, +cap}:
-      +n = 1n+List.length(&2, U32, L)
+      +n : Nat = 1n+List.length(&2, U32, L)
       +hr : {Nat.is_le(n, cap) == True{} : Bool} = hroom
       K.bool.and_i(Nat.is_le(n, cap) && R.Hw(s0, s1, Hp.Cx.fi(x), cap), Nat.is_le(R.Stat(s1), R.Stat(s0)),
         K.bool.and_i(Nat.is_le(n, cap), R.Hw(s0, s1, Hp.Cx.fi(x), cap), hr, SE.se.mk.hw_wk(s0, s1, Hp.Cx.fi(x), n, cap, hw, hr)),
@@ -161,8 +161,8 @@ def ep1.view(+x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +st: Cr.Cir.State, +L: 
   +s1 = SP.HSt(crg, st)
   +hH = VD.vmd.cgh.fwd(x, meta, nregs, crg, st, L, Con{Hp.Rt{c, 0n, t}, rs}, sp, fs, [], mp, hic,
     VM.vm.caller_regs_len(sp), VMK.vmk.hst_reg_sp(sp, st), hh)
-  +G = {Hp.V.tm(U32.to_nat(Lg.St.next(s1)), x, Lg.St.cells(s1), c, 0n) == Some{t} : Maybe<&2, Bk.Term>}
-  +g : G = Ret.rt.sp.p_elim({Hp.V.held.at(x, s1, c, 0n, t) == True{} : Bool},
+  -G : Type = {Hp.V.tm(U32.to_nat(Lg.St.next(s1)), x, Lg.St.cells(s1), c, 0n) == Some{t} : Maybe<&2, Bk.Term>}
+  g : G = Ret.rt.sp.p_elim({Hp.V.held.at(x, s1, c, 0n, t) == True{} : Bool},
     {Hp.V.all.in(Hp.V.cells(U32.to_nat(Lg.St.next(s1)), Lg.St.cells(s1), c), x, s1, L) == True{} : Bool}, G,
     Ret.rt.sp.h_rts_head_in(x, s1, L, c, t, rs, fs, [], hH), +hheld => _ =>
       Ret.rt.sp.p_elim({Hp.V.tm(U32.to_nat(Lg.St.next(s1)), x, Lg.St.cells(s1), c, 0n) == Some{t} : Maybe<&2, Bk.Term>},
@@ -175,7 +175,7 @@ def ep1.kid(+x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +st: Cr.Cir.State, +L: L
   +c: U32, +t: Bk.Term, +rs: List<&2, Hp.Rt>, +sp: U32, +fs: List<&2, A.AF>,
   +hh: {SS.CgH(x, meta, nregs, st, L, Con{Hp.Rt{c, 0n, t}, rs}, sp, fs, []) == True{} : Bool}) ->
   {Lg.St.is_cell(st, c) == True{} : Bool}:
-  +r0 = Con{Hp.Rt{c, 0n, t}, rs}
+  +r0 : List<&2, Hp.Rt> = Con{Hp.Rt{c, 0n, t}, rs}
   +m = Lg.St.cells(st)
   +c1 = SS.Room(x, meta, nregs, st, L)
   +c2 = Hp.Cnt(m, L, r0)

@@ -43,6 +43,7 @@ import ./sem_tree_makeapp.bend as SMA
 import ./sem_tree_main.bend as STM
 import ./sem_tree_g1a.bend as TG1A
 import ./sem_tree_g2.bend as TG2
+import ./sem_tree_g5s.bend as SG
 import ./sem_tree_g3.bend as G3
 
 
@@ -571,6 +572,282 @@ def tg3n.strip_sub(n: Nat, +h: Bk.Term, +a: Bk.Term,
           tg3n.ns(tg3n.Sub<a, Bk.Term.Rfl{}>, a, hs)
         case Bk.Term.Rwt{+z0, +z1, +z2}:
           tg3n.ns(tg3n.Sub<a, Bk.Term.Rwt{z0, z1, z2}>, a, hs)
+def tg3n.b_aac(a: Bool, c: Bool, ) -> {Bool.or(Bool.not(a || (a || c)), a || c) == True{} : Bool}:
+  match a c:
+    case True{} True{}:
+      {==}
+    case True{} False{}:
+      {==}
+    case False{} True{}:
+      {==}
+    case False{} False{}:
+      {==}
+def tg3n.b_andl(a: Bool, c: Bool, ) -> {Bool.or(Bool.not(a && c), a) == True{} : Bool}:
+  match a c:
+    case True{} True{}:
+      {==}
+    case True{} False{}:
+      {==}
+    case False{} True{}:
+      {==}
+    case False{} False{}:
+      {==}
+def tg3n.b_mh(a: Bool, b: Bool, c: Bool, d: Bool, ) -> {Bool.or(Bool.not((a && b) || ((a || c) && (b || d))), a || c) == True{} : Bool}:
+  match a b c d:
+    case True{} True{} True{} True{}:
+      {==}
+    case True{} True{} True{} False{}:
+      {==}
+    case True{} True{} False{} True{}:
+      {==}
+    case True{} True{} False{} False{}:
+      {==}
+    case True{} False{} True{} True{}:
+      {==}
+    case True{} False{} True{} False{}:
+      {==}
+    case True{} False{} False{} True{}:
+      {==}
+    case True{} False{} False{} False{}:
+      {==}
+    case False{} True{} True{} True{}:
+      {==}
+    case False{} True{} True{} False{}:
+      {==}
+    case False{} True{} False{} True{}:
+      {==}
+    case False{} True{} False{} False{}:
+      {==}
+    case False{} False{} True{} True{}:
+      {==}
+    case False{} False{} True{} False{}:
+      {==}
+    case False{} False{} False{} True{}:
+      {==}
+    case False{} False{} False{} False{}:
+      {==}
+def tg3n.b_mm(a: Bool, b: Bool, c: Bool, d: Bool, ) -> {Bool.or(Bool.not((a && b) || ((a || c) && (b || d))), b || d) == True{} : Bool}:
+  match a b c d:
+    case True{} True{} True{} True{}:
+      {==}
+    case True{} True{} True{} False{}:
+      {==}
+    case True{} True{} False{} True{}:
+      {==}
+    case True{} True{} False{} False{}:
+      {==}
+    case True{} False{} True{} True{}:
+      {==}
+    case True{} False{} True{} False{}:
+      {==}
+    case True{} False{} False{} True{}:
+      {==}
+    case True{} False{} False{} False{}:
+      {==}
+    case False{} True{} True{} True{}:
+      {==}
+    case False{} True{} True{} False{}:
+      {==}
+    case False{} True{} False{} True{}:
+      {==}
+    case False{} True{} False{} False{}:
+      {==}
+    case False{} False{} True{} True{}:
+      {==}
+    case False{} False{} True{} False{}:
+      {==}
+    case False{} False{} False{} True{}:
+      {==}
+    case False{} False{} False{} False{}:
+      {==}
+
+# =============================================================================
+# 3b. Ef and Sg along the nat match
+# =============================================================================
+
+def tg3n.P(+b: Bool, +t: Bk.Term, +n: Nat, +ps: List<&2, El.Arg>) -> Bool:
+  Bool.pick(Bool, b, SG.tg5.Ef(t, n), SG.tg5.Sg(t, n, ps))
+
+def tg3n.pp_prj(b: Bool, +body: Bk.Term, +X: Nat, +ps: List<&2, El.Arg>) -> {Bool.or(Bool.not(tg3n.P(b, Bk.Term.Prj{body}, 1n+X, ps)), tg3n.P(b, body, 2n+X, ps)) == True{} : Bool}:
+  match b:
+    case True{}:
+      TG2.tg2.imp_or_self(SG.tg5.Ef(body, 2n+X))
+    case False{}:
+      tg3n.b_aac(SG.tg5.Ef(body, 2n+X), SG.tg5.Sg1(body, 2n+X, ps))
+
+def tg3n.pp_mh(b: Bool, +k: List<&2, Word(8n)>, +h: Bk.Term, +m: Bk.Term, +s: Nat, +ps: List<&2, El.Arg>) ->
+  {Bool.or(Bool.not(tg3n.P(b, Bk.Term.Mat{k, h, m}, 1n+s, ps)), tg3n.P(b, h, s, ps)) == True{} : Bool}:
+  match b:
+    case True{}:
+      tg3n.b_andl(SG.tg5.Ef(h, s), SG.tg5.Ef(m, 1n+s))
+    case False{}:
+      tg3n.b_mh(SG.tg5.Ef(h, s), SG.tg5.Ef(m, 1n+s), SG.tg5.Sg1(h, s, ps), SG.tg5.Sg1(m, 1n+s, ps))
+
+def tg3n.pp_mm(b: Bool, +k: List<&2, Word(8n)>, +h: Bk.Term, +m: Bk.Term, +s: Nat, +ps: List<&2, El.Arg>) ->
+  {Bool.or(Bool.not(tg3n.P(b, Bk.Term.Mat{k, h, m}, 1n+s, ps)), tg3n.P(b, m, 1n+s, ps)) == True{} : Bool}:
+  match b:
+    case True{}:
+      TG2.tg2.imp_and_r(SG.tg5.Ef(h, s), SG.tg5.Ef(m, 1n+s))
+    case False{}:
+      tg3n.b_mm(SG.tg5.Ef(h, s), SG.tg5.Ef(m, 1n+s), SG.tg5.Sg1(h, s, ps), SG.tg5.Sg1(m, 1n+s, ps))
+
+def tg3n.find_p(t: Bk.Term, +name: List<&2, Word(8n)>, +h: Bk.Term,
+  +hf: {Cg.Cg.nat_find_mat(t, name) == Some{h} : Maybe<&2, Bk.Term>}, +b: Bool, +s: Nat, +ps: List<&2, El.Arg>) ->
+  {Bool.or(Bool.not(tg3n.P(b, t, 1n+s, ps)), tg3n.P(b, h, s, ps)) == True{} : Bool}:
+  match t:
+    case Bk.Term.Mat{+k, +h0, +m}:
+      K.bool.case(Sd.Name.is_eq(k, name), {Bool.or(Bool.not(tg3n.P(b, Bk.Term.Mat{k, h0, m}, 1n+s, ps)), tg3n.P(b, h, s, ps)) == True{} : Bool},
+        +ht =>
+          +eh = tg3n.ss(h0, h, (%ht : {Mc.Img.maybe_if(Bk.Term, _, u => Some{h0}, u => Cg.Cg.nat_find_mat(m, name)) == Some{h} : Maybe<&2, Bk.Term>}; hf))
+          (%eh : {Bool.or(Bool.not(tg3n.P(b, Bk.Term.Mat{k, h0, m}, 1n+s, ps)), tg3n.P(b, _, s, ps)) == True{} : Bool}; tg3n.pp_mh(b, k, h0, m, s, ps)),
+        +hf2 =>
+          tg3n.imp_trans(tg3n.P(b, Bk.Term.Mat{k, h0, m}, 1n+s, ps), tg3n.P(b, m, 1n+s, ps), tg3n.P(b, h, s, ps),
+            tg3n.pp_mm(b, k, h0, m, s, ps),
+            tg3n.find_p(m, name, h, (%hf2 : {Mc.Img.maybe_if(Bk.Term, _, u => Some{h0}, u => Cg.Cg.nat_find_mat(m, name)) == Some{h} : Maybe<&2, Bk.Term>}; hf), b, s, ps)))
+    case Bk.Term.Var{+z0}:
+      tg3n.ns({Bool.or(Bool.not(tg3n.P(b, Bk.Term.Var{z0}, 1n+s, ps)), tg3n.P(b, h, s, ps)) == True{} : Bool}, h, hf)
+    case Bk.Term.Ref{+z0}:
+      tg3n.ns({Bool.or(Bool.not(tg3n.P(b, Bk.Term.Ref{z0}, 1n+s, ps)), tg3n.P(b, h, s, ps)) == True{} : Bool}, h, hf)
+    case Bk.Term.Ann{+z0, +z1}:
+      tg3n.ns({Bool.or(Bool.not(tg3n.P(b, Bk.Term.Ann{z0, z1}, 1n+s, ps)), tg3n.P(b, h, s, ps)) == True{} : Bool}, h, hf)
+    case Bk.Term.Let{+z0, +z1, +z2}:
+      tg3n.ns({Bool.or(Bool.not(tg3n.P(b, Bk.Term.Let{z0, z1, z2}, 1n+s, ps)), tg3n.P(b, h, s, ps)) == True{} : Bool}, h, hf)
+    case Bk.Term.Typ{+z0}:
+      tg3n.ns({Bool.or(Bool.not(tg3n.P(b, Bk.Term.Typ{z0}, 1n+s, ps)), tg3n.P(b, h, s, ps)) == True{} : Bool}, h, hf)
+    case Bk.Term.Min{+z0, +z1}:
+      tg3n.ns({Bool.or(Bool.not(tg3n.P(b, Bk.Term.Min{z0, z1}, 1n+s, ps)), tg3n.P(b, h, s, ps)) == True{} : Bool}, h, hf)
+    case Bk.Term.All{+z0, +z1, +z2}:
+      tg3n.ns({Bool.or(Bool.not(tg3n.P(b, Bk.Term.All{z0, z1, z2}, 1n+s, ps)), tg3n.P(b, h, s, ps)) == True{} : Bool}, h, hf)
+    case Bk.Term.Lam{+z0, +z1}:
+      tg3n.ns({Bool.or(Bool.not(tg3n.P(b, Bk.Term.Lam{z0, z1}, 1n+s, ps)), tg3n.P(b, h, s, ps)) == True{} : Bool}, h, hf)
+    case Bk.Term.App{+z0, +z1, +z2}:
+      tg3n.ns({Bool.or(Bool.not(tg3n.P(b, Bk.Term.App{z0, z1, z2}, 1n+s, ps)), tg3n.P(b, h, s, ps)) == True{} : Bool}, h, hf)
+    case Bk.Term.Sig{+z0, +z1, +z2}:
+      tg3n.ns({Bool.or(Bool.not(tg3n.P(b, Bk.Term.Sig{z0, z1, z2}, 1n+s, ps)), tg3n.P(b, h, s, ps)) == True{} : Bool}, h, hf)
+    case Bk.Term.Tup{+z0, +z1, +z2}:
+      tg3n.ns({Bool.or(Bool.not(tg3n.P(b, Bk.Term.Tup{z0, z1, z2}, 1n+s, ps)), tg3n.P(b, h, s, ps)) == True{} : Bool}, h, hf)
+    case Bk.Term.Prj{+z0}:
+      tg3n.ns({Bool.or(Bool.not(tg3n.P(b, Bk.Term.Prj{z0}, 1n+s, ps)), tg3n.P(b, h, s, ps)) == True{} : Bool}, h, hf)
+    case Bk.Term.Enu{+z0}:
+      tg3n.ns({Bool.or(Bool.not(tg3n.P(b, Bk.Term.Enu{z0}, 1n+s, ps)), tg3n.P(b, h, s, ps)) == True{} : Bool}, h, hf)
+    case Bk.Term.Lab{+z0}:
+      tg3n.ns({Bool.or(Bool.not(tg3n.P(b, Bk.Term.Lab{z0}, 1n+s, ps)), tg3n.P(b, h, s, ps)) == True{} : Bool}, h, hf)
+    case Bk.Term.Efq{}:
+      tg3n.ns({Bool.or(Bool.not(tg3n.P(b, Bk.Term.Efq{}, 1n+s, ps)), tg3n.P(b, h, s, ps)) == True{} : Bool}, h, hf)
+    case Bk.Term.Eql{+z0, +z1, +z2}:
+      tg3n.ns({Bool.or(Bool.not(tg3n.P(b, Bk.Term.Eql{z0, z1, z2}, 1n+s, ps)), tg3n.P(b, h, s, ps)) == True{} : Bool}, h, hf)
+    case Bk.Term.Rfl{}:
+      tg3n.ns({Bool.or(Bool.not(tg3n.P(b, Bk.Term.Rfl{}, 1n+s, ps)), tg3n.P(b, h, s, ps)) == True{} : Bool}, h, hf)
+    case Bk.Term.Rwt{+z0, +z1, +z2}:
+      tg3n.ns({Bool.or(Bool.not(tg3n.P(b, Bk.Term.Rwt{z0, z1, z2}, 1n+s, ps)), tg3n.P(b, h, s, ps)) == True{} : Bool}, h, hf)
+
+
+def tg3n.strip_p(n: Nat, +h: Bk.Term, +a: Bk.Term,
+  +hs: {Cg.Cg.strip_units(n, h) == Some{a} : Maybe<&2, Bk.Term>}, +b: Bool, +s: Nat, +ps: List<&2, El.Arg>) ->
+  {Bool.or(Bool.not(tg3n.P(b, h, Nat.add(n, s), ps)), tg3n.P(b, a, s, ps)) == True{} : Bool}:
+  match n:
+    case 0n:
+      (%tg3n.ss(h, a, hs) : {Bool.or(Bool.not(tg3n.P(b, h, s, ps)), tg3n.P(b, _, s, ps)) == True{} : Bool}; TG2.tg2.imp_or_self(tg3n.P(b, h, s, ps)))
+    case 1n++p:
+      match h:
+        case Bk.Term.Mat{+k, +h1, mm}:
+          match mm:
+            case Bk.Term.Efq{}:
+              K.bool.case(Sd.Name.is_eq(k, Pg.Program.name.unit()), {Bool.or(Bool.not(tg3n.P(b, Bk.Term.Mat{k, h1, Bk.Term.Efq{}}, 1n+Nat.add(p, s), ps)), tg3n.P(b, a, s, ps)) == True{} : Bool},
+                +ht =>
+                  tg3n.imp_trans(tg3n.P(b, Bk.Term.Mat{k, h1, Bk.Term.Efq{}}, 1n+Nat.add(p, s), ps), tg3n.P(b, h1, Nat.add(p, s), ps), tg3n.P(b, a, s, ps),
+                    tg3n.pp_mh(b, k, h1, Bk.Term.Efq{}, Nat.add(p, s), ps),
+                    tg3n.strip_p(p, h1, a, (%ht : {Mc.Img.maybe_if(Bk.Term, _, u => Cg.Cg.strip_units(p, h1), u => None{}) == Some{a} : Maybe<&2, Bk.Term>}; hs), b, s, ps)),
+                +hf =>
+                  tg3n.ns({Bool.or(Bool.not(tg3n.P(b, Bk.Term.Mat{k, h1, Bk.Term.Efq{}}, 1n+Nat.add(p, s), ps)), tg3n.P(b, a, s, ps)) == True{} : Bool}, a, (%hf : {Mc.Img.maybe_if(Bk.Term, _, u => Cg.Cg.strip_units(p, h1), u => None{}) == Some{a} : Maybe<&2, Bk.Term>}; hs)))
+            case Bk.Term.Var{+w0}:
+              tg3n.ns({Bool.or(Bool.not(tg3n.P(b, Bk.Term.Mat{k, h1, Bk.Term.Var{w0}}, 1n+Nat.add(p, s), ps)), tg3n.P(b, a, s, ps)) == True{} : Bool}, a, hs)
+            case Bk.Term.Ref{+w0}:
+              tg3n.ns({Bool.or(Bool.not(tg3n.P(b, Bk.Term.Mat{k, h1, Bk.Term.Ref{w0}}, 1n+Nat.add(p, s), ps)), tg3n.P(b, a, s, ps)) == True{} : Bool}, a, hs)
+            case Bk.Term.Ann{+w0, +w1}:
+              tg3n.ns({Bool.or(Bool.not(tg3n.P(b, Bk.Term.Mat{k, h1, Bk.Term.Ann{w0, w1}}, 1n+Nat.add(p, s), ps)), tg3n.P(b, a, s, ps)) == True{} : Bool}, a, hs)
+            case Bk.Term.Let{+w0, +w1, +w2}:
+              tg3n.ns({Bool.or(Bool.not(tg3n.P(b, Bk.Term.Mat{k, h1, Bk.Term.Let{w0, w1, w2}}, 1n+Nat.add(p, s), ps)), tg3n.P(b, a, s, ps)) == True{} : Bool}, a, hs)
+            case Bk.Term.Typ{+w0}:
+              tg3n.ns({Bool.or(Bool.not(tg3n.P(b, Bk.Term.Mat{k, h1, Bk.Term.Typ{w0}}, 1n+Nat.add(p, s), ps)), tg3n.P(b, a, s, ps)) == True{} : Bool}, a, hs)
+            case Bk.Term.Min{+w0, +w1}:
+              tg3n.ns({Bool.or(Bool.not(tg3n.P(b, Bk.Term.Mat{k, h1, Bk.Term.Min{w0, w1}}, 1n+Nat.add(p, s), ps)), tg3n.P(b, a, s, ps)) == True{} : Bool}, a, hs)
+            case Bk.Term.All{+w0, +w1, +w2}:
+              tg3n.ns({Bool.or(Bool.not(tg3n.P(b, Bk.Term.Mat{k, h1, Bk.Term.All{w0, w1, w2}}, 1n+Nat.add(p, s), ps)), tg3n.P(b, a, s, ps)) == True{} : Bool}, a, hs)
+            case Bk.Term.Lam{+w0, +w1}:
+              tg3n.ns({Bool.or(Bool.not(tg3n.P(b, Bk.Term.Mat{k, h1, Bk.Term.Lam{w0, w1}}, 1n+Nat.add(p, s), ps)), tg3n.P(b, a, s, ps)) == True{} : Bool}, a, hs)
+            case Bk.Term.App{+w0, +w1, +w2}:
+              tg3n.ns({Bool.or(Bool.not(tg3n.P(b, Bk.Term.Mat{k, h1, Bk.Term.App{w0, w1, w2}}, 1n+Nat.add(p, s), ps)), tg3n.P(b, a, s, ps)) == True{} : Bool}, a, hs)
+            case Bk.Term.Sig{+w0, +w1, +w2}:
+              tg3n.ns({Bool.or(Bool.not(tg3n.P(b, Bk.Term.Mat{k, h1, Bk.Term.Sig{w0, w1, w2}}, 1n+Nat.add(p, s), ps)), tg3n.P(b, a, s, ps)) == True{} : Bool}, a, hs)
+            case Bk.Term.Tup{+w0, +w1, +w2}:
+              tg3n.ns({Bool.or(Bool.not(tg3n.P(b, Bk.Term.Mat{k, h1, Bk.Term.Tup{w0, w1, w2}}, 1n+Nat.add(p, s), ps)), tg3n.P(b, a, s, ps)) == True{} : Bool}, a, hs)
+            case Bk.Term.Prj{+w0}:
+              tg3n.ns({Bool.or(Bool.not(tg3n.P(b, Bk.Term.Mat{k, h1, Bk.Term.Prj{w0}}, 1n+Nat.add(p, s), ps)), tg3n.P(b, a, s, ps)) == True{} : Bool}, a, hs)
+            case Bk.Term.Enu{+w0}:
+              tg3n.ns({Bool.or(Bool.not(tg3n.P(b, Bk.Term.Mat{k, h1, Bk.Term.Enu{w0}}, 1n+Nat.add(p, s), ps)), tg3n.P(b, a, s, ps)) == True{} : Bool}, a, hs)
+            case Bk.Term.Lab{+w0}:
+              tg3n.ns({Bool.or(Bool.not(tg3n.P(b, Bk.Term.Mat{k, h1, Bk.Term.Lab{w0}}, 1n+Nat.add(p, s), ps)), tg3n.P(b, a, s, ps)) == True{} : Bool}, a, hs)
+            case Bk.Term.Mat{+w0, +w1, +w2}:
+              tg3n.ns({Bool.or(Bool.not(tg3n.P(b, Bk.Term.Mat{k, h1, Bk.Term.Mat{w0, w1, w2}}, 1n+Nat.add(p, s), ps)), tg3n.P(b, a, s, ps)) == True{} : Bool}, a, hs)
+            case Bk.Term.Eql{+w0, +w1, +w2}:
+              tg3n.ns({Bool.or(Bool.not(tg3n.P(b, Bk.Term.Mat{k, h1, Bk.Term.Eql{w0, w1, w2}}, 1n+Nat.add(p, s), ps)), tg3n.P(b, a, s, ps)) == True{} : Bool}, a, hs)
+            case Bk.Term.Rfl{}:
+              tg3n.ns({Bool.or(Bool.not(tg3n.P(b, Bk.Term.Mat{k, h1, Bk.Term.Rfl{}}, 1n+Nat.add(p, s), ps)), tg3n.P(b, a, s, ps)) == True{} : Bool}, a, hs)
+            case Bk.Term.Rwt{+w0, +w1, +w2}:
+              tg3n.ns({Bool.or(Bool.not(tg3n.P(b, Bk.Term.Mat{k, h1, Bk.Term.Rwt{w0, w1, w2}}, 1n+Nat.add(p, s), ps)), tg3n.P(b, a, s, ps)) == True{} : Bool}, a, hs)
+        case Bk.Term.Var{+z0}:
+          tg3n.ns({Bool.or(Bool.not(tg3n.P(b, Bk.Term.Var{z0}, 1n+Nat.add(p, s), ps)), tg3n.P(b, a, s, ps)) == True{} : Bool}, a, hs)
+        case Bk.Term.Ref{+z0}:
+          tg3n.ns({Bool.or(Bool.not(tg3n.P(b, Bk.Term.Ref{z0}, 1n+Nat.add(p, s), ps)), tg3n.P(b, a, s, ps)) == True{} : Bool}, a, hs)
+        case Bk.Term.Ann{+z0, +z1}:
+          tg3n.ns({Bool.or(Bool.not(tg3n.P(b, Bk.Term.Ann{z0, z1}, 1n+Nat.add(p, s), ps)), tg3n.P(b, a, s, ps)) == True{} : Bool}, a, hs)
+        case Bk.Term.Let{+z0, +z1, +z2}:
+          tg3n.ns({Bool.or(Bool.not(tg3n.P(b, Bk.Term.Let{z0, z1, z2}, 1n+Nat.add(p, s), ps)), tg3n.P(b, a, s, ps)) == True{} : Bool}, a, hs)
+        case Bk.Term.Typ{+z0}:
+          tg3n.ns({Bool.or(Bool.not(tg3n.P(b, Bk.Term.Typ{z0}, 1n+Nat.add(p, s), ps)), tg3n.P(b, a, s, ps)) == True{} : Bool}, a, hs)
+        case Bk.Term.Min{+z0, +z1}:
+          tg3n.ns({Bool.or(Bool.not(tg3n.P(b, Bk.Term.Min{z0, z1}, 1n+Nat.add(p, s), ps)), tg3n.P(b, a, s, ps)) == True{} : Bool}, a, hs)
+        case Bk.Term.All{+z0, +z1, +z2}:
+          tg3n.ns({Bool.or(Bool.not(tg3n.P(b, Bk.Term.All{z0, z1, z2}, 1n+Nat.add(p, s), ps)), tg3n.P(b, a, s, ps)) == True{} : Bool}, a, hs)
+        case Bk.Term.Lam{+z0, +z1}:
+          tg3n.ns({Bool.or(Bool.not(tg3n.P(b, Bk.Term.Lam{z0, z1}, 1n+Nat.add(p, s), ps)), tg3n.P(b, a, s, ps)) == True{} : Bool}, a, hs)
+        case Bk.Term.App{+z0, +z1, +z2}:
+          tg3n.ns({Bool.or(Bool.not(tg3n.P(b, Bk.Term.App{z0, z1, z2}, 1n+Nat.add(p, s), ps)), tg3n.P(b, a, s, ps)) == True{} : Bool}, a, hs)
+        case Bk.Term.Sig{+z0, +z1, +z2}:
+          tg3n.ns({Bool.or(Bool.not(tg3n.P(b, Bk.Term.Sig{z0, z1, z2}, 1n+Nat.add(p, s), ps)), tg3n.P(b, a, s, ps)) == True{} : Bool}, a, hs)
+        case Bk.Term.Tup{+z0, +z1, +z2}:
+          tg3n.ns({Bool.or(Bool.not(tg3n.P(b, Bk.Term.Tup{z0, z1, z2}, 1n+Nat.add(p, s), ps)), tg3n.P(b, a, s, ps)) == True{} : Bool}, a, hs)
+        case Bk.Term.Prj{+z0}:
+          tg3n.ns({Bool.or(Bool.not(tg3n.P(b, Bk.Term.Prj{z0}, 1n+Nat.add(p, s), ps)), tg3n.P(b, a, s, ps)) == True{} : Bool}, a, hs)
+        case Bk.Term.Enu{+z0}:
+          tg3n.ns({Bool.or(Bool.not(tg3n.P(b, Bk.Term.Enu{z0}, 1n+Nat.add(p, s), ps)), tg3n.P(b, a, s, ps)) == True{} : Bool}, a, hs)
+        case Bk.Term.Lab{+z0}:
+          tg3n.ns({Bool.or(Bool.not(tg3n.P(b, Bk.Term.Lab{z0}, 1n+Nat.add(p, s), ps)), tg3n.P(b, a, s, ps)) == True{} : Bool}, a, hs)
+        case Bk.Term.Efq{}:
+          tg3n.ns({Bool.or(Bool.not(tg3n.P(b, Bk.Term.Efq{}, 1n+Nat.add(p, s), ps)), tg3n.P(b, a, s, ps)) == True{} : Bool}, a, hs)
+        case Bk.Term.Eql{+z0, +z1, +z2}:
+          tg3n.ns({Bool.or(Bool.not(tg3n.P(b, Bk.Term.Eql{z0, z1, z2}, 1n+Nat.add(p, s), ps)), tg3n.P(b, a, s, ps)) == True{} : Bool}, a, hs)
+        case Bk.Term.Rfl{}:
+          tg3n.ns({Bool.or(Bool.not(tg3n.P(b, Bk.Term.Rfl{}, 1n+Nat.add(p, s), ps)), tg3n.P(b, a, s, ps)) == True{} : Bool}, a, hs)
+        case Bk.Term.Rwt{+z0, +z1, +z2}:
+          tg3n.ns({Bool.or(Bool.not(tg3n.P(b, Bk.Term.Rwt{z0, z1, z2}, 1n+Nat.add(p, s), ps)), tg3n.P(b, a, s, ps)) == True{} : Bool}, a, hs)
+
+def tg3n.AllI(+b: Bool, a2: List<&2, Bk.Term>, +t: Bk.Term, +n: Nat, +s: Nat, +ps: List<&2, El.Arg>) -> Type:
+  match a2:
+    case Nil{}:
+      Unit
+    case Con{+a, rest}:
+      {Bool.or(Bool.not(tg3n.P(b, t, n, ps)), tg3n.P(b, a, s, ps)) == True{} : Bool} & tg3n.AllI(b, rest, t, n, s, ps)
+
+def tg3n.alli_trans(+b: Bool, a2: List<&2, Bk.Term>, +t: Bk.Term, +u: Bk.Term, +n: Nat, +m: Nat, +s: Nat, +ps: List<&2, El.Arg>,
+  +hl: {Bool.or(Bool.not(tg3n.P(b, u, m, ps)), tg3n.P(b, t, n, ps)) == True{} : Bool}, h: tg3n.AllI(b, a2, t, n, s, ps)) -> tg3n.AllI(b, a2, u, m, s, ps):
+  match a2:
+    case Nil{}:
+      Unit{}
+    case Con{+a, rest}:
+      (+h1, h2) = h
+      (tg3n.imp_trans(tg3n.P(b, u, m, ps), tg3n.P(b, t, n, ps), tg3n.P(b, a, s, ps), hl, h1), tg3n.alli_trans(b, rest, t, u, n, m, s, ps, hl, h2))
 
 # =============================================================================
 # 4. peel_nat
@@ -591,6 +868,9 @@ type tg3n.PO<+t: Bk.Term, +depth: Nat, +acc: List<&2, Bk.Term>, +A: List<&2, Bk.
     hc: {c == U32.from_nat(Nat.add(List.length(&2, Bk.Term, a2), depth)) : U32},
     hs: tg3n.AllSub(a2, t),
     hr: tg3n.Sub<R, t>,
+    hP: @+b:Bool -> @+s:Nat -> @+ps:List<&2, El.Arg> ->
+      tg3n.AllI(b, a2, t, 1n+Nat.add(depth, s), s, ps) &
+      {Bool.or(Bool.not(tg3n.P(b, t, 1n+Nat.add(depth, s), ps)), tg3n.P(b, R, 1n+Nat.add(Nat.add(List.length(&2, Bk.Term, a2), depth), s), ps)) == True{} : Bool},
     hw: @+e:List<&2, Bk.Term> -> @+q:Bk.Quan -> @+n:Nat -> @+ys:List<&2, El.Arg> -> @+hl:{El.Quan.live(q) == True{} : Bool} ->
       {El.Eval.walk(t, e, Con{El.Arg{q, Hp.V.nat(n)}, tg3n.U(q, depth, ys)}) == tg3n.NW(a2, n, R, e, q, depth, ys) : Maybe<Maybe<Bk.Term>>}}
 
@@ -634,6 +914,8 @@ def tg3n.po_mk0(+t: Bk.Term, +depth: Nat, +acc: List<&2, Bk.Term>, +A: List<&2, 
   +ec = Equal.sym(U32, U32.from_nat(depth), c,
     Equal.cong(Maybe<&2, Cg.Cg.NatMatch>, U32, z => tg3n.nm_c(z), Some{Cg.Cg.NatMatch{List.reverse(&2, Bk.Term, acc), t, U32.from_nat(depth)}}, Some{Cg.Cg.NatMatch{A, R, c}}, hp))
   tg3n.PO{Nil{}, ea, ec, Unit{}, (%er : tg3n.Sub<_, t>; tg3n.sub_refl(t)),
+    +b => +s => +ps => (Unit{}, (%er : {Bool.or(Bool.not(tg3n.P(b, t, 1n+Nat.add(depth, s), ps)), tg3n.P(b, _, 1n+Nat.add(depth, s), ps)) == True{} : Bool};
+      TG2.tg2.imp_or_self(tg3n.P(b, t, 1n+Nat.add(depth, s), ps)))),
     +e => +q => +n => +ys => +hl =>
       Equal.cong(Bk.Term, Maybe<Maybe<Bk.Term>>, z => El.Eval.walk(z, e, Con{El.Arg{q, Hp.V.nat(n)}, tg3n.U(q, depth, ys)}), t, R, er)}
 
@@ -699,10 +981,28 @@ def tg3n.po_step2(ms2: Maybe<&2, Bk.Term>, +hz: Bk.Term, +body: Bk.Term, +next: 
       +sa : tg3n.Sub<arm, Bk.Term.Prj{body}> = tg3n.sub_trans(arm, hz, T, tg3n.strip_sub(1n+depth, hz, arm, eS),
         tg3n.sub_trans(hz, body, T, tg3n.find_sub(body, Mc.Img.name.zero(), hz, ez), tg3n.sub_prj(body)))
       match rec(next, 1n+depth, Con{arm, acc}, hp):
-        case tg3n.PO{+a2, +ha, +hc, hs, +hr, hw}:
+        case tg3n.PO{+a2, +ha, +hc, hs, +hr, hP, hw}:
           +hc2 : {c == U32.from_nat(1n+Nat.add(List.length(&2, Bk.Term, a2), depth)) : U32} =
             (%N.add_succ_r(List.length(&2, Bk.Term, a2), depth) : {c == U32.from_nat(_) : U32}; hc)
           tg3n.PO{Con{arm, a2}, ha, hc2, (sa, tg3n.allsub_trans(a2, next, T, hs, sn)), tg3n.sub_trans(R, next, T, hr, sn),
+            +b => +s => +ps =>
+              +X = Nat.add(depth, s)
+              +lk : {Bool.or(Bool.not(tg3n.P(b, T, 1n+X, ps)), tg3n.P(b, next, 2n+X, ps)) == True{} : Bool} =
+                tg3n.imp_trans(tg3n.P(b, T, 1n+X, ps), tg3n.P(b, Bk.Term.Prj{next}, 1n+X, ps), tg3n.P(b, next, 2n+X, ps),
+                  tg3n.imp_trans(tg3n.P(b, T, 1n+X, ps), tg3n.P(b, body, 2n+X, ps), tg3n.P(b, Bk.Term.Prj{next}, 1n+X, ps),
+                    tg3n.pp_prj(b, body, X, ps), tg3n.find_p(body, Mc.Img.name.succ(), Bk.Term.Prj{next}, es, b, 1n+X, ps)),
+                  tg3n.pp_prj(b, next, X, ps))
+              +la : {Bool.or(Bool.not(tg3n.P(b, T, 1n+X, ps)), tg3n.P(b, arm, s, ps)) == True{} : Bool} =
+                tg3n.imp_trans(tg3n.P(b, T, 1n+X, ps), tg3n.P(b, hz, 1n+X, ps), tg3n.P(b, arm, s, ps),
+                  tg3n.imp_trans(tg3n.P(b, T, 1n+X, ps), tg3n.P(b, body, 2n+X, ps), tg3n.P(b, hz, 1n+X, ps),
+                    tg3n.pp_prj(b, body, X, ps), tg3n.find_p(body, Mc.Img.name.zero(), hz, ez, b, 1n+X, ps)),
+                  tg3n.strip_p(1n+depth, hz, arm, eS, b, s, ps))
+              (hL, +hRr) = hP(b, s, ps)
+              +L2 = List.length(&2, Bk.Term, a2)
+              +hR2 : {Bool.or(Bool.not(tg3n.P(b, next, 2n+X, ps)), tg3n.P(b, R, 1n+Nat.add(1n+Nat.add(L2, depth), s), ps)) == True{} : Bool} =
+                (%N.add_succ_r(L2, depth) : {Bool.or(Bool.not(tg3n.P(b, next, 2n+X, ps)), tg3n.P(b, R, 1n+Nat.add(_, s), ps)) == True{} : Bool}; hRr)
+              ((la, tg3n.alli_trans(b, a2, next, T, 2n+X, 1n+X, s, ps, lk, hL)),
+               tg3n.imp_trans(tg3n.P(b, T, 1n+X, ps), tg3n.P(b, next, 2n+X, ps), tg3n.P(b, R, 1n+Nat.add(1n+Nat.add(L2, depth), s), ps), lk, hR2)),
             +e => +q => +n => +ys => +hl =>
               tg3n.po_w(n, hz, body, next, arm, a2, R, depth, e, q, ys, hl, ez, es, eS, +m => hw(e, q, m, ys, hl))}
 

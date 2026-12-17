@@ -533,6 +533,20 @@ def tg1b.efq_stk(+ds: List<&2, Bk.Def>, +sk: List<&2, Word(8n)>, +n: List<&2, Wo
         (%Equal.sym(Nat, List.length(&2, El.Arg, p_args), ar, hlen) : {Nat.is_lt(next_p, _) == True{} : Bool}; hc)
       tg1b.efq_nil(ds, sk, n, T, sbody, o, qm, next_p, E, st, p_args, hg, hv, hw, tg1b.split(ds, st, p_args, qm, 0n, next_p, hl, hamm))
 
+def tg1b.efq_w2(+ds: List<&2, Bk.Def>, +sk: List<&2, Word(8n)>, +n: List<&2, Word(8n)>, +T: Bk.Term, +sbody: Bk.Term, +o: Bool,
+  +ar: Nat, +qm: U32, +next_p: Nat, +es: List<&2, SS.EnvItem>, +ss: List<&2, STM.STM.Sc>, +st: Cr.Cir.State, +p_args: List<&2, El.Arg>,
+  +hg: {El.Book.get(ds, sk) == Some{Bk.Def{n, T, sbody, o}} : Maybe<Bk.Def>},
+  +hpo: {SS.ParamsOk(ds, ar, qm, p_args) == True{} : Bool},
+  +hc: {Bool.not(List.is_empty(&2, Cg.Cg.Scrut, STM.stm.scs(ss))) || Nat.is_lt(next_p, ar) == True{} : Bool},
+  hw: STM.stm.W2(ds, Bk.Term.Efq{}, es, ss, next_p, p_args, sbody, sk)) ->
+  SS.Eval.stuck(ds, SS.CallTerm(sk, p_args)):
+  match hw:
+    case Inl{w}:
+      tg1b.efq_stk(ds, sk, n, T, sbody, o, ar, qm, next_p, SS.EnvItems.terms(es), ss, st, p_args, hg, hpo, hc, w)
+    case Inr{r}:
+      (+a, _) = r
+      a
+
 def tg1b.stuck_post(+x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +sk: List<&2, Word(8n)>, +ar: Nat, +qm: U32,
   +loop_in: Bool, +st: Cr.Cir.State, +p_args: List<&2, El.Arg>,
   +rs_caller: List<&2, Hp.Rt>, +sp: U32, +fs: List<&2, A.AF>, +bd: SS.Bound, +st2: Cr.Cir.State,
@@ -554,7 +568,7 @@ def tg1b.efq_go(
   +eo: {SS.OwnItems.regs(os) == owned : List<&2, Nat>},
   +np: STM.STM.NP<x, meta, nregs, ctx, nr, nr, next_p, loop_in, st, L, es, ss, os, p_args, rs_caller, sp, fs, bd, Bk.Term.Efq{}>,
   +hc: {Bool.not(List.is_empty(&2, Cg.Cg.Scrut, STM.stm.scs(ss))) || Nat.is_lt(next_p, Cg.Cg.ctx.arity(ctx)) == True{} : Bool},
-  hw: STM.stm.W(Hp.Cx.ds(x), Bk.Term.Efq{}, es, ss, next_p, p_args, sbody)
+  hw: STM.stm.W2(Hp.Cx.ds(x), Bk.Term.Efq{}, es, ss, next_p, p_args, sbody, SE.se.ctx.self_k(ctx))
 ) -> SS.Exec(x, bd, R.Funcs(extra), Cg.Cg.stuck(Cg.Cg.ctx.arity(ctx), owned), st,
     st2 => ST.TreePost(x, meta, nregs, SE.se.ctx.self_k(ctx), Cg.Cg.ctx.arity(ctx), SE.se.ctx.qmask(ctx), False{}, loop_in,
       st, p_args, rs_caller, sp, fs, bd, st2)):
@@ -565,7 +579,7 @@ def tg1b.efq_go(
           match kb:
             case STM.STM.Kit{+kf}:
               match np:
-                case STM.STM.NP{+pp, _, _, _, _}:
+                case STM.STM.NP{+pp, _, _, _, _, _}:
                   match pp:
                     case STM.STM.PP{+ep, _, _, _, _, +hmem, _}:
                       match ep:
@@ -574,7 +588,7 @@ def tg1b.efq_go(
                           +rs0 : List<&2, Hp.Rt> = List.append(&2, Hp.Rt, SS.OwnItems.rts(st, os),
                             List.append(&2, Hp.Rt, SS.ParamRts(st, p_args), rs_caller))
                           +m = Lg.St.cells(st)
-                          stk = tg1b.efq_stk(Hp.Cx.ds(x), sk, fn, fT, sbody, fo, ar, qm, next_p, SS.EnvItems.terms(es), ss, st, p_args,
+                          stk = tg1b.efq_w2(Hp.Cx.ds(x), sk, fn, fT, sbody, fo, ar, qm, next_p, es, ss, st, p_args,
                             hdef, hpo, hc, hw)
                           ST.st.pair_elim(SE.IncSS(extra), SE.DecSS(extra) & SE.MakeSS(extra) & SS.CtxOk(x, meta, extra, m, c0),
                             SS.Exec(x, bd, R.Funcs(extra), Cg.Cg.stuck(ar, owned), st,
@@ -598,7 +612,7 @@ def tg1b.efq_sok(+x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +
   STM.stm.SOk(x, meta, extra, nregs, ctx, sbody, env, scruts, owned, next_p, nr, Bk.Term.Efq{},
     Cg.Cg.stuck(Cg.Cg.ctx.arity(ctx), owned), nr, False{}, False{}):
   +st => +L => +es => +ss => +os => +p_args => +rs_caller => +sp => +fs => +bd => +loop_in =>
-  +eenv => +escr => +eown => +hpre => +hhd => hw => tb => hfr => her =>
+  +eenv => +escr => +eown => +hpre => +hhd => hw => er => tb => hfr => her =>
     +hc : {Bool.not(List.is_empty(&2, Cg.Cg.Scrut, STM.stm.scs(ss))) || Nat.is_lt(next_p, Cg.Cg.ctx.arity(ctx)) == True{} : Bool} =
       (%Equal.sym(List<&2, Cg.Cg.Scrut>, STM.stm.scs(ss), scruts, escr) :
         {Bool.not(List.is_empty(&2, Cg.Cg.Scrut, _)) || Nat.is_lt(next_p, Cg.Cg.ctx.arity(ctx)) == True{} : Bool}; hc0)

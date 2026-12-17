@@ -288,7 +288,7 @@ def ep2.stuck_val(+ds: List<&2, Bk.Def>, +t: Bk.Term, +v: Bk.Term, -G: Type,
   (+u1, p2) = p1
   (+hk1, p3) = p2
   (hnv1, hns1) = p3
-  (+k2, +hk2) = hp
+  (+k2, hk2) = hp
   +hns2 = AP.am.ev.stops(ds, v, hv)
   +eu = SE.se.eval_nf.unique(k1, 1n+k2, ds, t, u1, v, hk1, hk2, hns1, hns2)
   +hv1 : {El.Eval.vals(ds, u1, False{}) == True{} : Bool} =
@@ -298,14 +298,14 @@ def ep2.stuck_val(+ds: List<&2, Bk.Def>, +t: Bk.Term, +v: Bk.Term, -G: Type,
     Equal.sym(Bool, El.Eval.vals(ds, u1, False{}), True{}, hv1), hnv1))
 
 # the target steps to the call (or both are stuck), the call steps to v: the target steps to v
-def ep2.steps(+ds: List<&2, Bk.Def>, +target: Bk.Term, +ct: Bk.Term, +v: Bk.Term, bd: SS.Bound,
+def ep2.steps(+ds: List<&2, Bk.Def>, +target: Bk.Term, +ct: Bk.Term, +v: Bk.Term, +bd: SS.Bound,
   hst: Or(SS.Steps0B(ds, target, ct, bd), SS.Eval.stuck(ds, target) & SS.Eval.stuck(ds, ct)),
   hp: Pr.Steps(ds, ct, v),
   +hv: {El.Eval.vals(ds, v, False{}) == True{} : Bool},
   tb: SS.TermBound(ds, target, bd)) -> SS.Steps0B(ds, target, v, bd):
   match hst:
     case Inl{h}:
-      (+k, +hk) = hp
+      (+k, hk) = hp
       SE.se.steps0.trans.go(ds, target, ct, v, bd, SE.se.steps0.to_steps(ds, target, ct, bd, h), (1n+k, hk), tb)
     case Inr{hp2}:
       (hs1, hs2) = hp2
@@ -349,13 +349,16 @@ def ep2.view(g: Nat, +x: Hp.Cx, +meta: Mc.Img.Trie, +m: Cr.Cir.Cells, +c: U32, +
         e2 => None{}, e3 => None{}, tg => d1 => d2 => k => None{}), x, meta, m, c, d, t, e)
       (%et : {Hp.V.build(U32.to_nat(_), x, m, c, d, Hp.V.quan(Hp.Qn(m, c)), e2 => None{}, e3 => None{}, tg => d1 => d2 => k => None{}) == Some{t} :
         Maybe<&2, Bk.Term>}; eb)
-    case 2n+f:
+    case 2n++f:
       +p = Hp.Fd(3n, m, c)
       +eb = ep2.keep_ok(U32.is_zero(c), Hp.V.build(U32.to_nat(Hp.Tg(m, c)), x, m, c, d, Hp.V.quan(Hp.Qn(m, c)),
         e2 => SS.V.tm(1n+f, x, meta, m, Hp.Fd(2n, m, c), e2), e3 => SS.V.tm(1n+f, x, meta, m, p, e3),
         tg => d1 => d2 => k => Hp.V.aux(m, p, tg, SS.V.tm(f, x, meta, m, Hp.Fd(2n, m, p), d1), SS.V.tm(f, x, meta, m, Hp.Fd(3n, m, p), d2), k)),
         x, meta, m, c, d, t, e)
-      +eb2 = (%et : {Hp.V.build(U32.to_nat(_), x, m, c, d, Hp.V.quan(Hp.Qn(m, c)),
+      +eb2 : {Hp.V.build(U32.to_nat(T), x, m, c, d, Hp.V.quan(Hp.Qn(m, c)),
+        e2 => SS.V.tm(1n+f, x, meta, m, Hp.Fd(2n, m, c), e2), e3 => SS.V.tm(1n+f, x, meta, m, p, e3),
+        tg => d1 => d2 => k => Hp.V.aux(m, p, tg, SS.V.tm(f, x, meta, m, Hp.Fd(2n, m, p), d1), SS.V.tm(f, x, meta, m, Hp.Fd(3n, m, p), d2), k)) == Some{t} :
+        Maybe<&2, Bk.Term>} = (%et : {Hp.V.build(U32.to_nat(_), x, m, c, d, Hp.V.quan(Hp.Qn(m, c)),
         e2 => SS.V.tm(1n+f, x, meta, m, Hp.Fd(2n, m, c), e2), e3 => SS.V.tm(1n+f, x, meta, m, p, e3),
         tg => d1 => d2 => k => Hp.V.aux(m, p, tg, SS.V.tm(f, x, meta, m, Hp.Fd(2n, m, p), d1), SS.V.tm(f, x, meta, m, Hp.Fd(3n, m, p), d2), k)) == Some{t} :
         Maybe<&2, Bk.Term>}; eb)
@@ -364,7 +367,11 @@ def ep2.view(g: Nat, +x: Hp.Cx, +meta: Mc.Img.Trie, +m: Cr.Cir.Cells, +c: U32, +
         Hp.V.build(U32.to_nat(T), x, m, c, d, Hp.V.quan(Hp.Qn(m, c)),
           e2 => SS.V.tm(1n+f, x, meta, m, Hp.Fd(2n, m, c), e2), e3 => SS.V.tm(1n+f, x, meta, m, p, e3),
           tg => d1 => d2 => k => Hp.V.aux(m, p, tg, SS.V.tm(f, x, meta, m, Hp.Fd(2n, m, p), d1), SS.V.tm(f, x, meta, m, Hp.Fd(3n, m, p), d2), k)),
-        Some{t}, Equal.sym(Maybe<&2, Bk.Term>, _, _, hb(f)), eb2)
+        Some{t}, Equal.sym(Maybe<&2, Bk.Term>,
+          Hp.V.build(U32.to_nat(T), x, m, c, d, Hp.V.quan(Hp.Qn(m, c)),
+            e2 => SS.V.tm(1n+f, x, meta, m, Hp.Fd(2n, m, c), e2), e3 => SS.V.tm(1n+f, x, meta, m, p, e3),
+            tg => d1 => d2 => k => Hp.V.aux(m, p, tg, SS.V.tm(f, x, meta, m, Hp.Fd(2n, m, p), d1), SS.V.tm(f, x, meta, m, Hp.Fd(3n, m, p), d2), k)),
+          Hp.V.build(U32.to_nat(T), x, m, c, d, Hp.V.quan(Hp.Qn(m, c)), e => None{}, e => None{}, tg => d1 => d2 => k => None{}), hb(f)), eb2)
 
 def ep2.view_u32(g: Nat, +x: Hp.Cx, +meta: Mc.Img.Trie, +m: Cr.Cir.Cells, +c: U32, +t: Bk.Term,
   +e: {SS.V.tm(g, x, meta, m, c, 0n) == Some{t} : Maybe<&2, Bk.Term>},

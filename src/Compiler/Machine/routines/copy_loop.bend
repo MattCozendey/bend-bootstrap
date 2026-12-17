@@ -336,7 +336,7 @@ def lp.Src(+e: lp.E, P: lp.Pc, g: Nat, +s: U32, +cj: Nat) -> Data:
         case 0n:
           {True{} == False{} : Bool}
         case 1n+f:
-          {lp.T3{Hp.V.aux.chk(lp.m0(e), s, tg), Hp.V.tm(f, lp.x(e), lp.m0(e), Hp.Fd(2n, lp.m0(e), s), lp.D(e, lp.dk(lp.bk(U32.to_nat(tg), 2n), cj))),
+          {lp.T3{Bool.and(Hp.V.aux.chk(lp.m0(e), s, tg), U32.is_lt(tg, 25)), Hp.V.tm(f, lp.x(e), lp.m0(e), Hp.Fd(2n, lp.m0(e), s), lp.D(e, lp.dk(lp.bk(U32.to_nat(tg), 2n), cj))),
             Hp.V.tm(f, lp.x(e), lp.m0(e), Hp.Fd(3n, lp.m0(e), s), lp.D(e, cj))} == lp.T3{True{}, Some{a}, Some{b}} : lp.T3}
 
 # the cell o of the cells m holds the copy of the piece P, read G levels deep,
@@ -1907,9 +1907,42 @@ def lp.hd_tg(+m0: Cr.Cir.Cells, +s: U32, +td: U32, +hl: {U32.is_lt(td, 4) == Tru
   Hs.hd.tag_of(Hp.Tg(m0, s), Hp.Qn(m0, s), Mc.F.build(), td, lp.fits(m0, s, td, hl))
 
 # a node's source is a term cell (or an auxiliary one)
+def lp.t3a(t: lp.T3) -> Bool:
+  match t:
+    case lp.T3{a, _, _}:
+      a
+
+def lp.tagof_lt(+tg: U32, +h: {U32.is_lt(Hp.V.tag.of(tg), 25) == True{} : Bool}) -> {U32.is_lt(tg, 25) == True{} : Bool}:
+  K.bool.case(U32.is_le(19, tg) && U32.is_le(tg, 22),
+    {U32.is_lt(Bool.pick(U32, U32.is_le(19, tg) && U32.is_le(tg, 22), 10, tg), 25) == True{} : Bool} -> {U32.is_lt(tg, 25) == True{} : Bool},
+    hc => h2 => P.cp.u32_lt_of_le_lt(tg, 22, 25, K.bool.and_r(U32.is_le(19, tg), U32.is_le(tg, 22), hc), {==}),
+    hc => h2 => (%hc : {U32.is_lt(Bool.pick(U32, _, 10, tg), 25) == True{} : Bool}; h2))(h)
+
 def lp.src_tg(+e: lp.E, +P: lp.Pc, +f: Nat, +s: U32, +cj: Nat, +hsrc: lp.Src(e, P, 1n+f, s, cj)) ->
   {U32.is_lt(Hp.Tg(lp.m0(e), s), 25) == True{} : Bool}:
-  ?TODO
+  match P:
+    case lp.Pc.t{u}:
+      lp.tagof_lt(Hp.Tg(lp.m0(e), s),
+        (%Equal.sym(U32, Hp.V.tag.of(Hp.Tg(lp.m0(e), s)), Hp.V.tag(u), Hp.view.tag(1n+f, lp.x(e), lp.m0(e), s, lp.D(e, cj), u, hsrc)) :
+          {U32.is_lt(_, 25) == True{} : Bool}; PR.pr.vtag_lt25(u)))
+    case lp.Pc.a{tg, a, b}:
+      +m0 = lp.m0(e)
+      +h1 = Equal.cong(lp.T3, Bool, lp.t3a,
+        lp.T3{Bool.and(Hp.V.aux.chk(m0, s, tg), U32.is_lt(tg, 25)), Hp.V.tm(f, lp.x(e), m0, Hp.Fd(2n, m0, s), lp.D(e, lp.dk(lp.bk(U32.to_nat(tg), 2n), cj))),
+          Hp.V.tm(f, lp.x(e), m0, Hp.Fd(3n, m0, s), lp.D(e, cj))}, lp.T3{True{}, Some{a}, Some{b}}, hsrc)
+      +hc = K.bool.and_l(Hp.V.aux.chk(m0, s, tg), U32.is_lt(tg, 25), h1)
+      +hl = K.bool.and_r(Hp.V.aux.chk(m0, s, tg), U32.is_lt(tg, 25), h1)
+      +A = Bool.not(U32.is_zero(s))
+      +B = U32.is_eq(Hp.Tg(m0, s), tg)
+      +C = Bool.not(Hp.Fl(m0, s, Mc.F.build()))
+      +D = Hp.V.fv.ok(m0, s)
+      +E = Hp.V.st.ok(m0, s)
+      +h4 = K.bool.and_l(A && B && C && D, E, hc)
+      +h3 = K.bool.and_l(A && B && C, D, h4)
+      +h2 = K.bool.and_l(A && B, C, h3)
+      +hb = K.bool.and_r(A, B, h2)
+      %Equal.sym(U32, Hp.Tg(m0, s), tg, P.cp.u32_is_eq_ok(Hp.Tg(m0, s), tg, hb)) : {U32.is_lt(_, 25) == True{} : Bool}
+      hl
 
 def lp.hbl2(+e: lp.E, +m: Cr.Cir.Cells, +n: U32, +s: U32, +cj: Nat,
   +hhd: {Hp.Fd(0n, m, n) == lp.Hd(lp.m0(e), s, Hs.Tbl.mask(Hp.Tg(lp.m0(e), s))) : U32},

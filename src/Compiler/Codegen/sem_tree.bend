@@ -4399,7 +4399,8 @@ def st.wrap_while_step_any(
   +sp: U32, +fs: List<&2, A.AF>, +s: Cr.Cir.State,
   inv: LoopInv(x, meta, nregs, sk, ar, qm, st, p_args, rs_caller, sp, fs, SS.Bound.any{}, SS.Bound.any{}, s),
   +hroom: {Nat.is_le(Nat.add(Nat.add(Nat.add(List.length(&2, SS.OwnItem, Nil{}), ar), List.length(&2, Hp.Rt, rs_caller)), nregs), Nat.add(64n, Cg.Cg.r.first(ar))) == True{} : Bool},
-  +hvmf: {VM.MetaPrimOkB(x, meta) && VM.RefMetaOkB(x, meta, Lg.St.cells(st)) && Hp.ImgOK.cg(x, Lg.St.cells(st)) == True{} : Bool}
+  +hvmf: {VM.MetaPrimOkB(x, meta) && VM.RefMetaOkB(x, meta, Lg.St.cells(st)) && Hp.ImgOK.cg(x, Lg.St.cells(st)) == True{} : Bool},
+  +hem: {List.is_empty(&2, Hp.Rt, rs_caller) == True{} : Bool}
 ) -> &v:U32 -> {Cr.Cir.eval.in(True{}, Mc.M.ne(Mc.M.g(Cg.Cg.r.cont(ar)), Mc.M.c(0)), s) == Some{v} : Maybe<&2, U32>} &
        (({U32.is_zero(v) == True{} : Bool} -> SS.FuncPost(x, meta, nregs, sk, ar, st, p_args, rs_caller, sp, fs, SS.Bound.any{}, s)) &
         ({U32.is_zero(v) == False{} : Bool} ->
@@ -4467,7 +4468,7 @@ def st.wrap_while_step_any(
       hrun = hbok(s_z, L1, pa1, rs_caller, sp, fs, SS.Bound.any{}, hpa1, hh_z, hst_z,
         K.bool.or_r(Bool.not(U32.is_ne(Lg.St.reg(s_z, Cg.Cg.r.loop(ar)), 0)), True{}, {==}),
         (%Equal.sym(U32, Lg.St.reg(s_z, Cg.Cg.r.loop(ar)), Lg.St.reg(s, Cg.Cg.r.loop(ar)), elp_z) :
-          {SS.LoopOk(U32.is_ne(_, 0), _, pa1) == True{} : Bool}; hlk), tb1, Unit{},
+          {SS.LoopOk(U32.is_ne(_, 0), _, pa1) == True{} : Bool}; hlk), tb1, hem,
         hroom, st.vmf_keep(x, meta, st, s_z, ha01_z, hvmf))
       hrun2 = st.exec.wk(x, SS.Bound.any{}, R.Funcs(extra), body, s_z,
         st3 => TreePost(x, meta, nregs, sk, ar, qm, True{}, U32.is_ne(Lg.St.reg(s_z, Cg.Cg.r.loop(ar)), 0),
@@ -4519,7 +4520,8 @@ def st.wrap_while_step_fin(
   +m: Nat, +s: Cr.Cir.State,
   inv: LoopInvF(x, meta, nregs, sk, ar, qm, st, p_args, rs_caller, sp, fs, n0, sz, cap, m, s),
   +hroom: {Nat.is_le(Nat.add(Nat.add(Nat.add(List.length(&2, SS.OwnItem, Nil{}), ar), List.length(&2, Hp.Rt, rs_caller)), nregs), Nat.add(64n, Cg.Cg.r.first(ar))) == True{} : Bool},
-  +hvmf: {VM.MetaPrimOkB(x, meta) && VM.RefMetaOkB(x, meta, Lg.St.cells(st)) && Hp.ImgOK.cg(x, Lg.St.cells(st)) == True{} : Bool}
+  +hvmf: {VM.MetaPrimOkB(x, meta) && VM.RefMetaOkB(x, meta, Lg.St.cells(st)) && Hp.ImgOK.cg(x, Lg.St.cells(st)) == True{} : Bool},
+  +hem: {List.is_empty(&2, Hp.Rt, rs_caller) == True{} : Bool}
 ) -> &v:U32 -> {Cr.Cir.eval.in(True{}, Mc.M.ne(Mc.M.g(Cg.Cg.r.cont(ar)), Mc.M.c(0)), s) == Some{v} : Maybe<&2, U32>} &
        (({U32.is_zero(v) == True{} : Bool} -> SS.FuncPost(x, meta, nregs, sk, ar, st, p_args, rs_caller, sp, fs, SS.Bound.fin{n0, sz, cap}, s)) &
         ({U32.is_zero(v) == False{} : Bool} ->
@@ -4594,7 +4596,7 @@ def st.wrap_while_step_fin(
         hrun = hbok(s_z, L1, pa1, rs_caller, sp, fs, SS.Bound.fin{j, sz, cap}, hpa1, hh_z, hst_z,
           K.bool.or_r(Bool.not(U32.is_ne(Lg.St.reg(s_z, Cg.Cg.r.loop(ar)), 0)), True{}, {==}),
         (%Equal.sym(U32, Lg.St.reg(s_z, Cg.Cg.r.loop(ar)), Lg.St.reg(s, Cg.Cg.r.loop(ar)), elp_z) :
-          {SS.LoopOk(U32.is_ne(_, 0), _, pa1) == True{} : Bool}; hlk), tb1, hfr,
+          {SS.LoopOk(U32.is_ne(_, 0), _, pa1) == True{} : Bool}; hlk), tb1, SS.FRoom.mk(x, rs_caller, fs, Nat.sub(m, 1n), sz, cap, hem, hfr),
           hroom, st.vmf_keep(x, meta, st, s_z, ha01_z, hvmf))
         hrun2 = Lg.tot.wk.go(R.Funcs(extra), True{}, body, s_z, bcap, bcap,
           st3 => TreePost(x, meta, nregs, sk, ar, qm, True{}, U32.is_ne(Lg.St.reg(s_z, Cg.Cg.r.loop(ar)), 0),
@@ -4680,7 +4682,8 @@ def st.wrap_while_any_go(
   inv: LoopInv(x, meta, nregs, sk, ar, qm, st, p_args, rs_caller, sp, fs, SS.Bound.any{}, SS.Bound.any{}, s),
   hboks: st.Copies(BodyOk(x, meta, extra, nregs, sk, ar, qm, True{}, body), fuel),
   +hroom: {Nat.is_le(Nat.add(Nat.add(Nat.add(List.length(&2, SS.OwnItem, Nil{}), ar), List.length(&2, Hp.Rt, rs_caller)), nregs), Nat.add(64n, Cg.Cg.r.first(ar))) == True{} : Bool},
-  +hvmf: {VM.MetaPrimOkB(x, meta) && VM.RefMetaOkB(x, meta, Lg.St.cells(st)) && Hp.ImgOK.cg(x, Lg.St.cells(st)) == True{} : Bool}
+  +hvmf: {VM.MetaPrimOkB(x, meta) && VM.RefMetaOkB(x, meta, Lg.St.cells(st)) && Hp.ImgOK.cg(x, Lg.St.cells(st)) == True{} : Bool},
+  +hem: {List.is_empty(&2, Hp.Rt, rs_caller) == True{} : Bool}
 ) -> SS.Safe.ok(Cr.Cir.exec.go(fuel, R.Funcs(extra), True{}, Cr.Cir.Stmt.while{Mc.M.ne(Mc.M.g(Cg.Cg.r.cont(ar)), Mc.M.c(0)), Mc.M.do([Mc.M.set(Cg.Cg.r.st(ar), Mc.M.c(0)), body])}, s),
        st3 => SS.FuncPost(x, meta, nregs, sk, ar, st, p_args, rs_caller, sp, fs, SS.Bound.any{}, st3)):
   match fuel hboks:
@@ -4690,8 +4693,8 @@ def st.wrap_while_any_go(
       st.safe_while_step(fp, R.Funcs(extra), Mc.M.ne(Mc.M.g(Cg.Cg.r.cont(ar)), Mc.M.c(0)), Mc.M.do([Mc.M.set(Cg.Cg.r.st(ar), Mc.M.c(0)), body]),
         s3 => LoopInv(x, meta, nregs, sk, ar, qm, st, p_args, rs_caller, sp, fs, SS.Bound.any{}, SS.Bound.any{}, s3),
         st3 => SS.FuncPost(x, meta, nregs, sk, ar, st, p_args, rs_caller, sp, fs, SS.Bound.any{}, st3), s,
-        st.wrap_while_step_any(x, meta, extra, nregs, sk, ar, qm, body, hnregs, hbok, st, p_args, rs_caller, sp, fs, s, inv, hroom, hvmf),
-        t => it => st.wrap_while_any_go(fp, x, meta, extra, nregs, sk, ar, qm, body, hnregs, st, p_args, rs_caller, sp, fs, t, it, rest, hroom, hvmf))
+        st.wrap_while_step_any(x, meta, extra, nregs, sk, ar, qm, body, hnregs, hbok, st, p_args, rs_caller, sp, fs, s, inv, hroom, hvmf, hem),
+        t => it => st.wrap_while_any_go(fp, x, meta, extra, nregs, sk, ar, qm, body, hnregs, st, p_args, rs_caller, sp, fs, t, it, rest, hroom, hvmf, hem))
 
 # the same under Bound.fin: strong induction on the measure k <= lp, one body proof per iteration
 def st.wrap_while_fin_go(
@@ -4708,7 +4711,8 @@ def st.wrap_while_fin_go(
   inv: LoopInvF(x, meta, nregs, sk, ar, qm, st, p_args, rs_caller, sp, fs, n0, sz, cap, k, s),
   hboks: st.Copies(BodyOk(x, meta, extra, nregs, sk, ar, qm, True{}, body), 1n+lp),
   +hroom: {Nat.is_le(Nat.add(Nat.add(Nat.add(List.length(&2, SS.OwnItem, Nil{}), ar), List.length(&2, Hp.Rt, rs_caller)), nregs), Nat.add(64n, Cg.Cg.r.first(ar))) == True{} : Bool},
-  +hvmf: {VM.MetaPrimOkB(x, meta) && VM.RefMetaOkB(x, meta, Lg.St.cells(st)) && Hp.ImgOK.cg(x, Lg.St.cells(st)) == True{} : Bool}
+  +hvmf: {VM.MetaPrimOkB(x, meta) && VM.RefMetaOkB(x, meta, Lg.St.cells(st)) && Hp.ImgOK.cg(x, Lg.St.cells(st)) == True{} : Bool},
+  +hem: {List.is_empty(&2, Hp.Rt, rs_caller) == True{} : Bool}
 ) -> Lg.Tot.go(R.Funcs(extra), True{}, Cr.Cir.Stmt.while{Mc.M.ne(Mc.M.g(Cg.Cg.r.cont(ar)), Mc.M.c(0)), Mc.M.do([Mc.M.set(Cg.Cg.r.st(ar), Mc.M.c(0)), body])}, s, I.Cells.bytes(Hp.Cx.fi(x), cap),
        st3 => SS.FuncPost(x, meta, nregs, sk, ar, st, p_args, rs_caller, sp, fs, SS.Bound.fin{n0, sz, cap}, st3), Lg.No):
   match lp hboks:
@@ -4717,7 +4721,7 @@ def st.wrap_while_fin_go(
         m => s3 => LoopInvF(x, meta, nregs, sk, ar, qm, st, p_args, rs_caller, sp, fs, n0, sz, cap, m, s3),
         st3 => SS.FuncPost(x, meta, nregs, sk, ar, st, p_args, rs_caller, sp, fs, SS.Bound.fin{n0, sz, cap}, st3), s, hle,
         st.wrap_while_step_fin(x, meta, extra, nregs, sk, ar, qm, body, hnregs, hbok, st, p_args, rs_caller, sp, fs,
-          n0, sz, cap, tb0, hfr, k, s, inv, hroom, hvmf))
+          n0, sz, cap, tb0, hfr, k, s, inv, hroom, hvmf, hem))
     case 1n+lq Tuple{hbok, rest}:
       st.pair_elim(SS.TermBound(Hp.Cx.ds(x), SS.CallTerm(sk, p_args), SS.Bound.fin{n0, sz, cap}), SS.TermBound(Hp.Cx.ds(x), SS.CallTerm(sk, p_args), SS.Bound.fin{n0, sz, cap}),
         Lg.Tot.go(R.Funcs(extra), True{}, Cr.Cir.Stmt.while{Mc.M.ne(Mc.M.g(Cg.Cg.r.cont(ar)), Mc.M.c(0)), Mc.M.do([Mc.M.set(Cg.Cg.r.st(ar), Mc.M.c(0)), body])}, s, I.Cells.bytes(Hp.Cx.fi(x), cap),
@@ -4727,10 +4731,10 @@ def st.wrap_while_fin_go(
             m => s3 => LoopInvF(x, meta, nregs, sk, ar, qm, st, p_args, rs_caller, sp, fs, n0, sz, cap, m, s3),
             st3 => SS.FuncPost(x, meta, nregs, sk, ar, st, p_args, rs_caller, sp, fs, SS.Bound.fin{n0, sz, cap}, st3), s, hle,
             st.wrap_while_step_fin(x, meta, extra, nregs, sk, ar, qm, body, hnregs, hbok, st, p_args, rs_caller, sp, fs,
-              n0, sz, cap, tba, hfr, k, s, inv, hroom, hvmf),
+              n0, sz, cap, tba, hfr, k, s, inv, hroom, hvmf, hem),
             k2 => t => hle2 => inv2 =>
               st.wrap_while_fin_go(lq, x, meta, extra, nregs, sk, ar, qm, body, hnregs, st, p_args, rs_caller, sp, fs,
-                n0, sz, cap, tbb, hfr, k2, t, hle2, inv2, rest, hroom, hvmf)))
+                n0, sz, cap, tbb, hfr, k2, t, hle2, inv2, rest, hroom, hvmf, hem)))
 
 def st.wrap_body_while(
   bd: SS.Bound, +x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>,
@@ -4776,7 +4780,7 @@ def st.wrap_body_while(
           (st.loop_ok_z(Lg.St.reg(s2, Cg.Cg.r.loop(ar)), p_args, hlp2_z),
           (Unit{}, Inl{(hlp2_z, ({==}, epr2))}))))))})
       fuel =>
-        st.wrap_while_any_go(fuel, x, meta, extra, nregs, sk, ar, qm, body, hnregs, st, p_args, rs_caller, sp, fs, s2, inv0, hboks(fuel), hroom, hvmf)
+        st.wrap_while_any_go(fuel, x, meta, extra, nregs, sk, ar, qm, body, hnregs, st, p_args, rs_caller, sp, fs, s2, inv0, hboks(fuel), hroom, hvmf, hfr)
     case SS.Bound.fin{+n0, +sz, +cap}:
       st.pair_elim(SS.TermBound(Hp.Cx.ds(x), SS.CallTerm(sk, p_args), SS.Bound.fin{n0, sz, cap}), SS.TermBound(Hp.Cx.ds(x), SS.CallTerm(sk, p_args), SS.Bound.fin{n0, sz, cap}),
         SS.Exec(x, SS.Bound.fin{n0, sz, cap}, R.Funcs(extra), Cr.Cir.Stmt.while{Mc.M.ne(Mc.M.g(Cg.Cg.r.cont(ar)), Mc.M.c(0)), Mc.M.do([Mc.M.set(Cg.Cg.r.st(ar), Mc.M.c(0)), body])}, Lg.St.set(Lg.St.set(st, Cg.Cg.r.cont(ar), 1), Cg.Cg.r.loop(ar), 0),
@@ -4798,9 +4802,11 @@ def st.wrap_body_while(
                   SS.TermBound(Hp.Cx.ds(x), SS.CallTerm(sk, p_args), SS.Bound.fin{_, sz, cap})
                 tba, Inl{(hlp2_z, ({==}, (epr2, s3 => L3 => hm =>
                 st.memok_set2_id(x, st, Cg.Cg.r.cont(ar), 1, Cg.Cg.r.loop(ar), 0, s3, L3, SS.Bound.fin{n0, sz, cap}, hm))))})))))))})
-          +hfr2 : {Nat.is_le(Nat.add(Nat.mul(2n, Nat.add(6144n, SS.CgNeed(Hp.Cx.ds(x)))), Nat.mul(3n, Nat.add(Nat.add(SS.RtsSize(rs_caller), SS.FrsSize(fs)), sz))), Nat.mul(2n, cap)) == True{} : Bool} = hfr
+          +hfrd : {List.is_empty(&2, Hp.Rt, rs_caller) && Nat.is_le(Nat.add(Nat.mul(2n, Nat.add(6144n, SS.CgNeed(Hp.Cx.ds(x)))), Nat.mul(3n, Nat.add(Nat.add(SS.RtsSize(rs_caller), SS.FrsSize(fs)), sz))), Nat.mul(2n, cap)) == True{} : Bool} = hfr
+          +hfr2 = K.bool.and_r(List.is_empty(&2, Hp.Rt, rs_caller), Nat.is_le(Nat.add(Nat.mul(2n, Nat.add(6144n, SS.CgNeed(Hp.Cx.ds(x)))), Nat.mul(3n, Nat.add(Nat.add(SS.RtsSize(rs_caller), SS.FrsSize(fs)), sz))), Nat.mul(2n, cap)), hfrd)
+          +hem = K.bool.and_l(List.is_empty(&2, Hp.Rt, rs_caller), Nat.is_le(Nat.add(Nat.mul(2n, Nat.add(6144n, SS.CgNeed(Hp.Cx.ds(x)))), Nat.mul(3n, Nat.add(Nat.add(SS.RtsSize(rs_caller), SS.FrsSize(fs)), sz))), Nat.mul(2n, cap)), hfrd)
           st.wrap_while_fin_go(1n+n0, x, meta, extra, nregs, sk, ar, qm, body, hnregs, st, p_args, rs_caller, sp, fs,
-            n0, sz, cap, tbb, hfr2, 1n+n0, s2, st.nat_le_refl(1n+n0), inv0, hboks(2n+n0), hroom, hvmf))
+            n0, sz, cap, tbb, hfr2, 1n+n0, s2, st.nat_le_refl(1n+n0), inv0, hboks(2n+n0), hroom, hvmf, hem))
 
 def st.wrap_body_loop(
   +x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>,

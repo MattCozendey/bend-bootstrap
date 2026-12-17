@@ -946,3 +946,363 @@ def tg3p.er_pre(+x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +ctx: Cg.Cg.Ctx, +nr
   SX.sx.ER(es, Lg.St.set(st, k, w), SX.sx.Roots(Lg.St.set(st, k, w), os, p_args, rs_caller), x, meta):
   tg3p.er_pre.go(x, meta, nregs, ctx, nr, mr, next_p, loop_in, st, L, es, ss, os, p_args, rs_caller, sp, fs, bd, t, k, w, hk,
     STM.stm.np(x, meta, nregs, ctx, nr, mr, next_p, loop_in, st, L, es, ss, os, p_args, rs_caller, sp, fs, bd, t, hpre), h)
+
+# =============================================================================
+# tg3p.plain.sem
+# =============================================================================
+
+def tg3p.mul_le(+n: Nat, +a: Nat, +b: Nat, +h: {Nat.is_le(a, b) == True{} : Bool}) ->
+  {Nat.is_le(Nat.mul(n, a), Nat.mul(n, b)) == True{} : Bool}:
+  match n:
+    case 0n:
+      {==}
+    case 1n+p:
+      SE.se.nat_le_add_both(a, b, Nat.mul(p, a), Nat.mul(p, b), h, tg3p.mul_le(p, a, b, h))
+
+# ERoom for a smaller term
+def tg3p.eroom_le(+L: List<&2, U32>, +t: Bk.Term, +b: Bk.Term, bd: SS.Bound,
+  +hs: {Nat.is_le(Pg.Term.size(b), Pg.Term.size(t)) == True{} : Bool},
+  h: SS.ERoom(L, t, bd)) -> SS.ERoom(L, b, bd):
+  match bd:
+    case SS.Bound.any{}:
+      Unit{}
+    case SS.Bound.fin{_, _, +cap}:
+      +n = List.length(&2, U32, L)
+      SE.se.nat_le_trans(Nat.add(n, Nat.mul(4n, Pg.Term.size(b))), Nat.add(n, Nat.mul(4n, Pg.Term.size(t))), cap,
+        SE.se.nat_le_add_both(n, n, Nat.mul(4n, Pg.Term.size(b)), Nat.mul(4n, Pg.Term.size(t)), SE.se.nat_le_refl(n),
+          tg3p.mul_le(4n, Pg.Term.size(b), Pg.Term.size(t), hs)), h)
+
+def tg3p.hd(xs: List<&2, Cg.Cg.Scrut>) -> Cg.Cg.Scrut:
+  match xs:
+    case Nil{}:
+      Cg.Cg.Scrut.unit{}
+    case Con{h, _}:
+      h
+
+def tg3p.tl(xs: List<&2, Cg.Cg.Scrut>) -> List<&2, Cg.Cg.Scrut>:
+  match xs:
+    case Nil{}:
+      Nil{}
+    case Con{_, t}:
+      t
+
+def tg3p.is_nil(xs: List<&2, Cg.Cg.Scrut>) -> Bool:
+  match xs:
+    case Nil{}:
+      True{}
+    case Con{_, _}:
+      False{}
+
+# the scrutinee items of a node whose scrutinees are Con{s, scruts}
+def tg3p.Sh(+ss: List<&2, STM.STM.Sc>, +s: Cg.Cg.Scrut, +scruts: List<&2, Cg.Cg.Scrut>) -> Type:
+  &q2:Bk.Quan -> &v:Bk.Term -> &ss2:List<&2, STM.STM.Sc> ->
+    {ss == Con{STM.STM.Sc{s, q2, v}, ss2} : List<&2, STM.STM.Sc>} & {STM.stm.scs(ss2) == scruts : List<&2, Cg.Cg.Scrut>}
+
+def tg3p.sh(ss: List<&2, STM.STM.Sc>, +s: Cg.Cg.Scrut, +scruts: List<&2, Cg.Cg.Scrut>,
+  +e: {STM.stm.scs(ss) == Con{s, scruts} : List<&2, Cg.Cg.Scrut>}) -> tg3p.Sh(ss, s, scruts):
+  match ss:
+    case Nil{}:
+      K.bool.tf(tg3p.Sh(Nil{}, s, scruts),
+        Equal.cong(List<&2, Cg.Cg.Scrut>, Bool, z => tg3p.is_nil(z), Nil{}, Con{s, scruts}, e))
+    case Con{STM.STM.Sc{+s1, +q2, +v}, +ss2}:
+      +e1 : {s1 == s : Cg.Cg.Scrut} =
+        Equal.cong(List<&2, Cg.Cg.Scrut>, Cg.Cg.Scrut, z => tg3p.hd(z), Con{s1, STM.stm.scs(ss2)}, Con{s, scruts}, e)
+      +e2 : {STM.stm.scs(ss2) == scruts : List<&2, Cg.Cg.Scrut>} =
+        Equal.cong(List<&2, Cg.Cg.Scrut>, List<&2, Cg.Cg.Scrut>, z => tg3p.tl(z), Con{s1, STM.stm.scs(ss2)}, Con{s, scruts}, e)
+      +e3 = Equal.cong(Cg.Cg.Scrut, List<&2, STM.STM.Sc>, z => Con{STM.STM.Sc{z, q2, v}, ss2}, s1, s, e1)
+      (q2, (v, (ss2, (e3, e2))))
+
+
+# a cell in L or in the image is a cell of the state
+def tg3p.in_is_cell(+x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +st: Cr.Cir.State, +L: List<&2, U32>,
+  +rs: List<&2, Hp.Rt>, +sp: U32, +fs: List<&2, A.AF>, +c: U32,
+  +hh: {SS.CgH(x, meta, nregs, st, L, rs, sp, fs, []) == True{} : Bool},
+  +hin: {Hp.V.in(x, st, L, c) == True{} : Bool}) -> {Lg.St.is_cell(st, c) == True{} : Bool}:
+  +room = SS.Room(x, meta, nregs, st, L)
+  +cnt = Hp.Cnt(Lg.St.cells(st), L, rs)
+  +clo = Hp.Clo(x, st, L)
+  +rts = SS.Rts(rs, x, meta, st)
+  +frs = SS.Frs(fs, x, meta, st, sp)
+  +chs = SS.Chs([], x, meta, st)
+  +cov = SS.Cov(x, st, L, rs, sp, fs, [])
+  +h1 = K.bool.and_l(room && cnt && clo && rts && frs && chs, cov, hh)
+  +h2 = K.bool.and_l(room && cnt && clo && rts && frs, chs, h1)
+  +h3 = K.bool.and_l(room && cnt && clo && rts, frs, h2)
+  +h4 = K.bool.and_l(room && cnt && clo, rts, h3)
+  +h5 = K.bool.and_l(room && cnt, clo, h4)
+  +h6 = K.bool.and_l(room, cnt, h5)
+  +hp = K.bool.and_l(Hp.Part(x, st, L), SS.Fix(x, meta, nregs, st), h6)
+  +hfix = K.bool.and_r(Hp.Part(x, st, L), SS.Fix(x, meta, nregs, st), h6)
+  +f1 = SS.ImgOK(x, meta, Lg.St.cells(st))
+  +f2 = U32.is_eq(Hp.Cx.im(x), Lg.St.image(st))
+  +f3 = U32.is_eq(Hp.Cx.fi(x), Lg.St.first(st))
+  +f4 = U32.is_lt(Hp.Cx.im(x), Hp.Cx.fi(x))
+  +f5 = U32.is_le(Hp.Cx.fi(x), Lg.St.next(st))
+  +f6 = U32.is_le(Lg.St.next(st), 268435456)
+  +f7 = Nat.is_le(nregs, Lg.St.nregs(st))
+  +f8 = U32.is_zero(Lg.St.outn(st))
+  +f9 = Hp.V.no_out(Lg.St.out(st))
+  +f10 = U32.is_zero(Lg.St.free(st)) || Cr.Cir.is_cell(Lg.St.free(st), Lg.St.image(st), Lg.St.first(st), Lg.St.next(st))
+  +g9 = K.bool.and_l(f1 && f2 && f3 && f4 && f5 && f6 && f7 && f8 && f9, f10, hfix)
+  +g8 = K.bool.and_l(f1 && f2 && f3 && f4 && f5 && f6 && f7 && f8, f9, g9)
+  +g7 = K.bool.and_l(f1 && f2 && f3 && f4 && f5 && f6 && f7, f8, g8)
+  +g6 = K.bool.and_l(f1 && f2 && f3 && f4 && f5 && f6, f7, g7)
+  +g5 = K.bool.and_l(f1 && f2 && f3 && f4 && f5, f6, g6)
+  +g4 = K.bool.and_l(f1 && f2 && f3 && f4, f5, g5)
+  +g3 = K.bool.and_l(f1 && f2 && f3, f4, g4)
+  +efi : {Hp.Cx.fi(x) == Lg.St.first(st) : U32} = SE.se.u32_eq_ok(Hp.Cx.fi(x), Lg.St.first(st), K.bool.and_r(f1 && f2, f3, g3))
+  +eim : {Hp.Cx.im(x) == Lg.St.image(st) : U32} = SE.se.fix_im(x, meta, nregs, st, hfix)
+  RP.pr.or_elim(K.Mem(L, c), Hp.V.img(x, Lg.St.cells(st), c), {Lg.St.is_cell(st, c) == True{} : Bool}, hin,
+    hmL =>
+      RP.pr.part_elim(Hp.V.free(st), x, st, L, {Lg.St.is_cell(st, c) == True{} : Bool}, hp,
+        F => efree => hnd => hown => hlen => (
+          +ho = RP.pr.all_own_mem(List.append(&2, U32, L, F), x, st, c, hown, RP.pr.mem_app_l(L, F, c, hmL))
+          +k1 = Equal.trans(Bool, U32.is_le(Lg.St.first(st), c), U32.is_le(Hp.Cx.fi(x), c), True{},
+            Equal.cong(U32, Bool, z => U32.is_le(z, c), Lg.St.first(st), Hp.Cx.fi(x),
+              Equal.sym(U32, Hp.Cx.fi(x), Lg.St.first(st), efi)),
+            K.bool.and_l(U32.is_le(Hp.Cx.fi(x), c), U32.is_lt(c, Lg.St.next(st)), ho))
+          +k2 = K.bool.and_r(U32.is_le(Hp.Cx.fi(x), c), U32.is_lt(c, Lg.St.next(st)), ho)
+          K.bool.or_r(Bool.not(U32.is_zero(c)) && U32.is_le(c, Lg.St.image(st)),
+            U32.is_le(Lg.St.first(st), c) && U32.is_lt(c, Lg.St.next(st)),
+            K.bool.and_i(U32.is_le(Lg.St.first(st), c), U32.is_lt(c, Lg.St.next(st)), k1, k2)))),
+    himg => (
+      +h12 = K.bool.and_l(Bool.not(U32.is_zero(c)) && U32.is_le(c, Hp.Cx.im(x)), Hp.Fl(Lg.St.cells(st), c, Mc.F.static()), himg)
+      +k1 = K.bool.and_l(Bool.not(U32.is_zero(c)), U32.is_le(c, Hp.Cx.im(x)), h12)
+      +k2 = Equal.trans(Bool, U32.is_le(c, Lg.St.image(st)), U32.is_le(c, Hp.Cx.im(x)), True{},
+        Equal.cong(U32, Bool, z => U32.is_le(c, z), Lg.St.image(st), Hp.Cx.im(x),
+          Equal.sym(U32, Hp.Cx.im(x), Lg.St.image(st), eim)),
+        K.bool.and_r(Bool.not(U32.is_zero(c)), U32.is_le(c, Hp.Cx.im(x)), h12))
+      K.bool.or_l(Bool.not(U32.is_zero(c)) && U32.is_le(c, Lg.St.image(st)),
+        U32.is_le(Lg.St.first(st), c) && U32.is_lt(c, Lg.St.next(st)),
+        K.bool.and_i(Bool.not(U32.is_zero(c)), U32.is_le(c, Lg.St.image(st)), k1, k2))))
+
+def tg3p.stuck_step(+ds: List<&2, Bk.Def>, +t: Bk.Term, +u: Bk.Term,
+  +e: {El.Eval.step(ds, t) == Some{u} : Maybe<Bk.Term>}, h: SS.Eval.stuck(ds, u)) -> SS.Eval.stuck(ds, t):
+  (+k, r1) = h
+  (+v, r2) = r1
+  (+es, r3) = r2
+  (1n+k, (v, ((%Equal.sym(Maybe<Bk.Term>, El.Eval.step(ds, t), Some{u}, e) : {El.Eval.run(k, ds, _) == Some{v} : Maybe<Bk.Term>}; es), r3)))
+
+def tg3p.stuck_of(+ds: List<&2, Bk.Def>, +sk: List<&2, Word(8n)>, +n: List<&2, Word(8n)>, +T: Bk.Term, +sbody: Bk.Term, +o: Bool,
+  +p_args: List<&2, El.Arg>,
+  +hg: {El.Book.get(ds, sk) == Some{Bk.Def{n, T, sbody, o}} : Maybe<Bk.Def>},
+  +hv: {El.Eval.vals(ds, SS.CallTerm(sk, p_args), True{}) == True{} : Bool},
+  r1: Maybe<Maybe<Bk.Term>>, +e: {El.Eval.walk(sbody, Nil{}, p_args) == r1 : Maybe<Maybe<Bk.Term>>},
+  h: STM.stm.Rch1(ds, r1, None{})) -> SS.Eval.stuck(ds, SS.CallTerm(sk, p_args)):
+  match r1:
+    case None{}:
+      Empty.absurd(SS.Eval.stuck(ds, SS.CallTerm(sk, p_args)), h)
+    case Some{None{}}:
+      Empty.absurd(SS.Eval.stuck(ds, SS.CallTerm(sk, p_args)), h)
+    case Some{Some{+u1}}:
+      tg3p.stuck_step(ds, SS.CallTerm(sk, p_args), u1, STE.ste.call_step(ds, sk, n, T, sbody, o, p_args, u1, hg, hv, e), h)
+
+# the def body's walk reaches no walk: the call is stuck
+def tg3p.stk_none(+ds: List<&2, Bk.Def>, +sk: List<&2, Word(8n)>, +n: List<&2, Word(8n)>, +T: Bk.Term, +sbody: Bk.Term, +o: Bool,
+  +ar: Nat, +qm: U32, +p_args: List<&2, El.Arg>,
+  +hg: {El.Book.get(ds, sk) == Some{Bk.Def{n, T, sbody, o}} : Maybe<Bk.Def>},
+  +hpo: {SS.ParamsOk(ds, ar, qm, p_args) == True{} : Bool},
+  hw: STM.stm.Rch(ds, El.Eval.walk(sbody, Nil{}, p_args), None{})) -> SS.Eval.stuck(ds, SS.CallTerm(sk, p_args)):
+  match hw:
+    case Inl{+e}:
+      +hamm = K.bool.and_r(Nat.is_eq(List.length(&2, El.Arg, p_args), ar), SS.ArgsMatchMask(ds, p_args, qm, 0n), hpo)
+      +hv = STE.ste.ct_vals(ds, sk, p_args, qm, hamm)
+      STE.ste.call_stuck(ds, sk, n, T, sbody, o, p_args, hg, hv,
+        Equal.sym(Maybe<Maybe<Bk.Term>>, None{}, El.Eval.walk(sbody, Nil{}, p_args), e))
+    case Inr{r}:
+      +hamm = K.bool.and_r(Nat.is_eq(List.length(&2, El.Arg, p_args), ar), SS.ArgsMatchMask(ds, p_args, qm, 0n), hpo)
+      +hv = STE.ste.ct_vals(ds, sk, p_args, qm, hamm)
+      tg3p.stuck_of(ds, sk, n, T, sbody, o, p_args, hg, hv, El.Eval.walk(sbody, Nil{}, p_args), {==}, r)
+
+
+def tg3p.lvo_prj(es: List<&2, SS.EnvItem>, +b: Bk.Term, +d: Nat) ->
+  {SS.LiveVarsOk(es, Bk.Term.Prj{b}, d) == SS.LiveVarsOk(es, b, d) : Bool}:
+  match es:
+    case Nil{}:
+      {==}
+    case Con{SS.EnvItem{_, live, _}, +rest}:
+      Equal.cong(Bool, Bool, z => (live || Bool.not(Cg.Cg.free_in(b, d))) && z,
+        SS.LiveVarsOk(rest, Bk.Term.Prj{b}, 1n+d), SS.LiveVarsOk(rest, b, 1n+d), tg3p.lvo_prj(rest, b, 1n+d))
+
+def tg3p.sg_or(a: Bool, +b: Bool, +h: {a || (a || b) == True{} : Bool}) -> {a || b == True{} : Bool}:
+  match a:
+    case True{}:
+      {==}
+    case False{}:
+      h
+
+def tg3p.qt_live.go(qt: Bk.Quan, +h: {U32.is_ne(Mc.Img.quan(qt), 0) == True{} : Bool}) -> {El.Quan.live(qt) == True{} : Bool}:
+  match qt:
+    case Bk.Quan.Q0{}:
+      K.bool.ff({El.Quan.live(Bk.Quan.Q0{}) == True{} : Bool}, h)
+    case Bk.Quan.Q1{}:
+      {==}
+    case Bk.Quan.Q2{}:
+      {==}
+
+# the tuple's quantity is the cell's, and the cell's is not 0: the tuple is live
+def tg3p.qt_live(+qt: Bk.Quan, +n: U32,
+  +heq: {U32.is_eq(n, Mc.Img.quan(qt)) == True{} : Bool},
+  +hne: {U32.is_ne(n, 0) == True{} : Bool}) -> {El.Quan.live(qt) == True{} : Bool}:
+  +e = UP.up.u32_eq_ok(n, Mc.Img.quan(qt), heq)
+  tg3p.qt_live.go(qt, (%e : {U32.is_ne(_, 0) == True{} : Bool}; hne))
+
+# the quantity of the field scrutinee: the field's own, or Q0 under a dead projection
+def tg3p.fq(qt: Bk.Quan, q2: Bk.Quan) -> Bk.Quan:
+  match q2:
+    case Bk.Quan.Q0{}:
+      Bk.Quan.Q0{}
+    case Bk.Quan.Q1{}:
+      El.Quan.fld(qt, Bk.Quan.Q1{})
+    case Bk.Quan.Q2{}:
+      El.Quan.fld(qt, Bk.Quan.Q2{})
+
+def tg3p.kva(q2: Bk.Quan, qt: Bk.Quan, +ds: List<&2, Bk.Def>, +a: Bk.Term, +b: Bk.Term,
+  +hqt: {El.Quan.live(qt) == True{} : Bool},
+  +hv: {Bool.not(El.Quan.live(q2)) || El.Eval.vals(ds, Bk.Term.Tup{qt, a, b}, False{}) == True{} : Bool}) ->
+  {Bool.not(El.Quan.live(tg3p.fq(qt, q2))) || El.Eval.vals(ds, a, False{}) == True{} : Bool}:
+  match q2 qt:
+    case Bk.Quan.Q0{} _:
+      {==}
+    case Bk.Quan.Q1{} Bk.Quan.Q0{}:
+      K.bool.ff({True{} == True{} : Bool}, hqt)
+    case Bk.Quan.Q1{} Bk.Quan.Q1{}:
+      K.bool.or_r(False{}, El.Eval.vals(ds, a, False{}), K.bool.and_l(El.Eval.vals(ds, a, False{}), El.Eval.vals(ds, b, False{}), hv))
+    case Bk.Quan.Q1{} Bk.Quan.Q2{}:
+      K.bool.and_l(El.Eval.vals(ds, a, False{}), El.Eval.vals(ds, b, False{}), hv)
+    case Bk.Quan.Q2{} Bk.Quan.Q0{}:
+      K.bool.ff({True{} == True{} : Bool}, hqt)
+    case Bk.Quan.Q2{} Bk.Quan.Q1{}:
+      K.bool.and_l(El.Eval.vals(ds, a, False{}), El.Eval.vals(ds, b, False{}), hv)
+    case Bk.Quan.Q2{} Bk.Quan.Q2{}:
+      K.bool.and_l(El.Eval.vals(ds, a, False{}), El.Eval.vals(ds, b, False{}), hv)
+
+def tg3p.kvb(q2: Bk.Quan, +qt: Bk.Quan, +ds: List<&2, Bk.Def>, +a: Bk.Term, +b: Bk.Term,
+  +hv: {Bool.not(El.Quan.live(q2)) || El.Eval.vals(ds, Bk.Term.Tup{qt, a, b}, False{}) == True{} : Bool}) ->
+  {Bool.not(El.Quan.live(q2)) || El.Eval.vals(ds, b, False{}) == True{} : Bool}:
+  match q2:
+    case Bk.Quan.Q0{}:
+      {==}
+    case Bk.Quan.Q1{}:
+      K.bool.and_r(Bool.not(El.Quan.live(qt)) || El.Eval.vals(ds, a, False{}), El.Eval.vals(ds, b, False{}), hv)
+    case Bk.Quan.Q2{}:
+      K.bool.and_r(Bool.not(El.Quan.live(qt)) || El.Eval.vals(ds, a, False{}), El.Eval.vals(ds, b, False{}), hv)
+
+# the child's head facts
+def tg3p.hd2(q2: Bk.Quan, qt: Bk.Quan, +A2: Bool, +E: Bool,
+  +hqt: {El.Quan.live(qt) == True{} : Bool},
+  +h: {(El.Quan.live(q2) && A2) || E == True{} : Bool}) ->
+  {(El.Quan.live(tg3p.fq(qt, q2)) && (El.Quan.live(q2) && A2)) || E == True{} : Bool}:
+  match q2 qt:
+    case Bk.Quan.Q0{} _:
+      h
+    case Bk.Quan.Q1{} Bk.Quan.Q0{}:
+      K.bool.ff({(False{} && (True{} && A2)) || E == True{} : Bool}, hqt)
+    case Bk.Quan.Q1{} Bk.Quan.Q1{}:
+      h
+    case Bk.Quan.Q1{} Bk.Quan.Q2{}:
+      h
+    case Bk.Quan.Q2{} Bk.Quan.Q0{}:
+      K.bool.ff({(False{} && (True{} && A2)) || E == True{} : Bool}, hqt)
+    case Bk.Quan.Q2{} Bk.Quan.Q1{}:
+      h
+    case Bk.Quan.Q2{} Bk.Quan.Q2{}:
+      h
+
+# the guard: both Bools true runs t, else e
+def tg3p.gsel(b1: Bool, b2: Bool, -P: Cr.Cir.Stmt -> Type, +e: Cr.Cir.Stmt, +t: Cr.Cir.Stmt,
+  ht: {b1 == True{} : Bool} -> {b2 == True{} : Bool} -> P(t), he: P(e)) ->
+  P(Bool.pick(Cr.Cir.Stmt, U32.is_zero(U32.and(Bool.to_u32(b1), Bool.to_u32(b2))), e, t)):
+  match b1 b2:
+    case True{} True{}:
+      ht({==}, {==})
+    case True{} False{}:
+      he
+    case False{} True{}:
+      he
+    case False{} False{}:
+      he
+
+# a new cell scrutinee at the state after two sets
+def tg3p.kid_sc(st: Cr.Cir.State, +x: Hp.Cx, +meta: Mc.Img.Trie, +ar: Nat, +nr2: Nat, +L: List<&2, U32>,
+  +n1: Nat, +w1: U32, +n2: Nat, +w2: U32, +j: Nat, +c: U32, +qk: Bk.Quan, +a: Bk.Term,
+  +herv: {SS.EnvRegValid(ar, nr2, j) == True{} : Bool},
+  +hc: {Lg.St.reg(Lg.St.set(Lg.St.set(st, n1, w1), n2, w2), j) == c : U32},
+  +hvl: {Bool.not(El.Quan.live(qk)) || El.Eval.vals(Hp.Cx.ds(x), a, False{}) == True{} : Bool},
+  +h3: {Hp.V.in(x, st, L, c) && SS.V.held.at(x, meta, st, c, 0n, a) &&
+    Hp.V.all.in(Hp.V.cells(U32.to_nat(Lg.St.next(st)), Lg.St.cells(st), c), x, st, L) == True{} : Bool}) ->
+  {STM.stm.ScOk(x, meta, ar, nr2, Lg.St.set(Lg.St.set(st, n1, w1), n2, w2), L, Cg.Cg.Scrut.cell{j}, qk, a) == True{} : Bool}:
+  match st:
+    case Cr.Cir.State{+regs, +cells, +free, +next, +first, +image, +pages, +limit, +input, +out, +outn}:
+      +S : Cr.Cir.State = Cr.Cir.State{regs, cells, free, next, first, image, pages, limit, input, out, outn}
+      +S2 = Lg.St.set(Lg.St.set(S, n1, w1), n2, w2)
+      +g = U32.to_nat(next)
+      +ps = Hp.V.cells(g, cells, c)
+      +P1 = Hp.V.in(x, S, L, c)
+      +P2 = SS.V.held.at(x, meta, S, c, 0n, a)
+      +P3 = Hp.V.all.in(ps, x, S, L)
+      +hp12 = K.bool.and_l(P1 && P2, P3, h3)
+      +t1 : {Hp.V.in(x, S2, L, c) == True{} : Bool} = K.bool.and_l(P1, P2, hp12)
+      +t2 : {SS.V.held.at(x, meta, S2, c, 0n, a) == True{} : Bool} = K.bool.and_r(P1, P2, hp12)
+      +t3 : {Hp.V.all.in(ps, x, S2, L) == True{} : Bool} =
+        tg3p.allin_set(Lg.St.set(S, n1, w1), ps, x, n2, w2, L, tg3p.allin_set(S, ps, x, n1, w1, L, K.bool.and_r(P1 && P2, P3, h3)))
+      +E = Bool.not(El.Quan.live(qk)) || El.Eval.vals(Hp.Cx.ds(x), a, False{})
+      +A = SS.EnvRegValid(ar, nr2, j)
+      +body : {A && Hp.V.in(x, S2, L, c) && SS.V.held.at(x, meta, S2, c, 0n, a) && Hp.V.all.in(Hp.V.cells(g, cells, c), x, S2, L) && E == True{} : Bool} =
+        K.bool.and_i(A && Hp.V.in(x, S2, L, c) && SS.V.held.at(x, meta, S2, c, 0n, a) && Hp.V.all.in(ps, x, S2, L), E,
+          K.bool.and_i(A && Hp.V.in(x, S2, L, c) && SS.V.held.at(x, meta, S2, c, 0n, a), Hp.V.all.in(ps, x, S2, L),
+            K.bool.and_i(A && Hp.V.in(x, S2, L, c), SS.V.held.at(x, meta, S2, c, 0n, a),
+              K.bool.and_i(A, Hp.V.in(x, S2, L, c), herv, t1), t2), t3), hvl)
+      %Equal.sym(U32, Lg.St.reg(S2, j), c, hc) :
+        {A && Hp.V.in(x, S2, L, _) && SS.V.held.at(x, meta, S2, _, 0n, a) && Hp.V.all.in(Hp.V.cells(g, cells, _), x, S2, L) && E == True{} : Bool}
+      body
+
+# the child's Pre: the head cell scrutinee becomes the two field scrutinees, the term the body
+def tg3p.prj_pre.go(+x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +ctx: Cg.Cg.Ctx, +nr: Nat, +mr: Nat, +next_p: Nat,
+  +loop_in: Bool, +st: Cr.Cir.State, +L: List<&2, U32>, +es: List<&2, SS.EnvItem>,
+  +s0: Cg.Cg.Scrut, +q0: Bk.Quan, +v0: Bk.Term, +ss2: List<&2, STM.STM.Sc>,
+  +os: List<&2, SS.OwnItem>, +p_args: List<&2, El.Arg>, +rs_caller: List<&2, Hp.Rt>, +sp: U32, +fs: List<&2, A.AF>,
+  +bd: SS.Bound, +body: Bk.Term,
+  +sA: Cg.Cg.Scrut, +qA: Bk.Quan, +vA: Bk.Term, +sB: Cg.Cg.Scrut, +qB: Bk.Quan, +vB: Bk.Term,
+  +hA: {STM.stm.ScOk(x, meta, Cg.Cg.ctx.arity(ctx), nr, st, L, sA, qA, vA) == True{} : Bool},
+  +hB: {STM.stm.ScOk(x, meta, Cg.Cg.ctx.arity(ctx), nr, st, L, sB, qB, vB) == True{} : Bool},
+  np: STM.STM.NP<x, meta, nregs, ctx, nr, mr, next_p, loop_in, st, L, es, Con{STM.STM.Sc{s0, q0, v0}, ss2}, os, p_args, rs_caller, sp, fs,
+    bd, Bk.Term.Prj{body}>) ->
+  {STM.stm.Pre(x, meta, nregs, ctx, nr, mr, next_p, loop_in, st, L, es,
+    Con{STM.STM.Sc{sA, qA, vA}, Con{STM.STM.Sc{sB, qB, vB}, ss2}}, os, p_args, rs_caller, sp, fs, bd, body) == True{} : Bool}:
+  match np:
+    case STM.STM.NP{pp, +hss, +hnp, +hlv, +hnm, +hsg}:
+      match pp:
+        case STM.STM.PP{ep, +hmr, +hag, +him, +hrm, +hmem, +hvm}:
+          match ep:
+            case STM.STM.EP{+g1, +g2, +g3, +g4, +g5, +g6, +g7, +g8, +g9}:
+              +ar = Cg.Cg.ctx.arity(ctx)
+              +he = tg3p.ep_mk(x, meta, nregs, ctx, nr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, g1, g2, g3, g4, g5, g6, g7, g8, g9)
+              +X0 = STM.stm.ScOk(x, meta, ar, nr, st, L, s0, q0, v0)
+              +X2 = STM.stm.ScsOk(x, meta, ar, nr, st, L, ss2)
+              +XB = STM.stm.ScOk(x, meta, ar, nr, st, L, sB, qB, vB)
+              +hss1 = K.bool.and_i(STM.stm.ScOk(x, meta, ar, nr, st, L, sA, qA, vA), XB && X2, hA, K.bool.and_i(XB, X2, hB, K.bool.and_r(X0, X2, hss)))
+              +hlv1 : {SS.LiveVarsOk(es, body, 0n) == True{} : Bool} = (%tg3p.lvo_prj(es, body, 0n) : {_ == True{} : Bool}; hlv)
+              +n = List.length(&2, STM.STM.Sc, ss2)
+              +AD = SS.ArgsDrop(next_p, p_args)
+              +hsg1 = tg3p.sg_or(SG.tg5.Ef(body, 2n+n), SG.tg5.Sg1(body, 2n+n, AD), hsg)
+              tg3p.pre_mk(x, meta, nregs, ctx, nr, mr, next_p, loop_in, st, L, es,
+                Con{STM.STM.Sc{sA, qA, vA}, Con{STM.STM.Sc{sB, qB, vB}, ss2}}, os, p_args, rs_caller, sp, fs, bd, body,
+                he, hmr, hag, him, hrm, hmem, hvm, hss1, hnp, hlv1, hnm, hsg1)
+
+def tg3p.prj_pre(+x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +ctx: Cg.Cg.Ctx, +nr: Nat, +mr: Nat, +next_p: Nat,
+  +loop_in: Bool, +st: Cr.Cir.State, +L: List<&2, U32>, +es: List<&2, SS.EnvItem>,
+  +s0: Cg.Cg.Scrut, +q0: Bk.Quan, +v0: Bk.Term, +ss2: List<&2, STM.STM.Sc>,
+  +os: List<&2, SS.OwnItem>, +p_args: List<&2, El.Arg>, +rs_caller: List<&2, Hp.Rt>, +sp: U32, +fs: List<&2, A.AF>,
+  +bd: SS.Bound, +body: Bk.Term,
+  +sA: Cg.Cg.Scrut, +qA: Bk.Quan, +vA: Bk.Term, +sB: Cg.Cg.Scrut, +qB: Bk.Quan, +vB: Bk.Term,
+  +hA: {STM.stm.ScOk(x, meta, Cg.Cg.ctx.arity(ctx), nr, st, L, sA, qA, vA) == True{} : Bool},
+  +hB: {STM.stm.ScOk(x, meta, Cg.Cg.ctx.arity(ctx), nr, st, L, sB, qB, vB) == True{} : Bool},
+  +h: {STM.stm.Pre(x, meta, nregs, ctx, nr, mr, next_p, loop_in, st, L, es, Con{STM.STM.Sc{s0, q0, v0}, ss2}, os, p_args, rs_caller, sp, fs,
+    bd, Bk.Term.Prj{body}) == True{} : Bool}) ->
+  {STM.stm.Pre(x, meta, nregs, ctx, nr, mr, next_p, loop_in, st, L, es,
+    Con{STM.STM.Sc{sA, qA, vA}, Con{STM.STM.Sc{sB, qB, vB}, ss2}}, os, p_args, rs_caller, sp, fs, bd, body) == True{} : Bool}:
+  tg3p.prj_pre.go(x, meta, nregs, ctx, nr, mr, next_p, loop_in, st, L, es, s0, q0, v0, ss2, os, p_args, rs_caller, sp, fs, bd, body,
+    sA, qA, vA, sB, qB, vB, hA, hB,
+    STM.stm.np(x, meta, nregs, ctx, nr, mr, next_p, loop_in, st, L, es, Con{STM.STM.Sc{s0, q0, v0}, ss2}, os, p_args, rs_caller, sp, fs,
+      bd, Bk.Term.Prj{body}, h))

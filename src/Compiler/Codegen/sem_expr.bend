@@ -4525,6 +4525,18 @@ law se.op.ref_call_direct_tail:
   for tb: SS.TermBound(Hp.Cx.ds(x), target, bd)
   for hfr: SS.FRoom(x, rs_caller, fs, bd)
   for +hmem: {SS.MemOk(x, st, st, L, bd) == True{} : Bool}
+  for +hregs: {Nat.is_le(Cg.Cg.r.first(Cg.Cg.ctx.arity(ctx)), dst) && Nat.is_lt(dst, nregs) &&
+    SS.RegsInRange(rs, Cg.Cg.r.first(Cg.Cg.ctx.arity(ctx)), nregs) == True{} : Bool}
+  for +hdst_rs: {K.Has(rs, dst) == False{} : Bool}
+  for +hval: {Nat.is_eq(List.length(&2, Nat, rs), List.length(&2, El.Arg, vargs)) &&
+    SS.ValArgsOk(Hp.Cx.ds(x), args, vargs) == True{} : Bool}
+  for +hpar_len: {Nat.is_eq(List.length(&2, El.Arg, p_args), Cg.Cg.ctx.arity(ctx)) == True{} : Bool}
+  for +hos: {SS.OwnedOk(Cg.Cg.ctx.arity(ctx), nregs, os) == True{} : Bool}
+  for hdo: DecSSs(List.length(&2, SS.OwnItem, os), extra)
+  for hdp: DecSSs(Cg.Cg.ctx.arity(ctx), extra)
+  for +mp: VM.MetaPrimOk(x, meta)
+  for +rm: VM.RefMetaOk(x, meta, Lg.St.cells(st))
+  for +hic: {Hp.ImgOK.cg(x, Lg.St.cells(st)) == True{} : Bool}
   SS.Exec(x, bd, R.Funcs(extra),
     Mc.M.do([
       Cg.Cg.dec_list(SS.OwnItems.regs(os)),
