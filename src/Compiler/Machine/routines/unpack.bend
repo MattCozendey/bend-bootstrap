@@ -11088,14 +11088,14 @@ def up.make_next_ge2(+x: Hp.Cx, +cst: Cr.Cir.State, +cregs: List<&2, U32>,
   +sw = R.Regs.with(cst, cregs)
   +hfix = up.h_fix(x, sw, L, rs, fs, chs, hs)
   +h307 = Z.le.of(307, Hp.Cx.im(x), up.imgok_im_ge(x, Lg.St.cells(sw), up.fix_imgok(x, sw, hfix)))
-  +hle1 = N.le_trans(2n, 1n+307n, U32.to_nat(Hp.Cx.im(x)), N.le_refl(2n), h307)
-  +hfi = N.le_trans(U32.to_nat(Hp.Cx.im(x)), U32.to_nat(Hp.Cx.fi(x)), U32.to_nat(Lg.St.next(cst)),
+  +hle1 = N.le_trans(2n, 308n, 1n+U32.to_nat(Hp.Cx.im(x)), Unit{}, h307)
+  +hfi = N.le_trans(1n+U32.to_nat(Hp.Cx.im(x)), U32.to_nat(Hp.Cx.fi(x)), U32.to_nat(Lg.St.next(cst)),
     Z.lt.of(Hp.Cx.im(x), Hp.Cx.fi(x), up.fix_im_lt_fi(x, sw, hfix)),
     N.le_rw_r(U32.to_nat(Hp.Cx.fi(x)), U32.to_nat(Lg.St.next(sw)), U32.to_nat(Lg.St.next(cst)),
       Equal.cong(U32, Nat, z => U32.to_nat(z), Lg.St.next(sw), Lg.St.next(cst), up.with_regs_next(cst, cregs)),
       Z.le.of(Hp.Cx.fi(x), Lg.St.next(sw), up.fix_fi_le_nx(x, sw, hfix))))
   +hle2 = N.le_trans(2n, U32.to_nat(Lg.St.next(cst)), U32.to_nat(Lg.St.next(R.Make.st(cst, r, v))),
-    N.le_trans(2n, U32.to_nat(Hp.Cx.im(x)), U32.to_nat(Lg.St.next(cst)), hle1, hfi),
+    N.le_trans(2n, 1n+U32.to_nat(Hp.Cx.im(x)), U32.to_nat(Lg.St.next(cst)), hle1, hfi),
     Z.le.of(Lg.St.next(cst), Lg.St.next(R.Make.st(cst, r, v)), up.make_st_next_le(x, cst, cregs, r, v, hfix)))
   hle2
 
