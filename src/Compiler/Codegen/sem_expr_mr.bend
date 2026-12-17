@@ -217,7 +217,7 @@ def sxm.rtail(+nr: Nat, tail: Bool, +k: Nat, owned: List<&2, Nat>, +rat: U32, +d
     case False{}:
       Unit{}
 
-def sxm.ref(+nr: Nat, is_c: Bool, is_t: Bool, +cat: U32, tail: Bool, +ctx: Cg.Cg.Ctx, owned: List<&2, Nat>,
+def sxm.ref(+nr: Nat, is_c: Bool, is_t: Bool, +cat: U32, +tail: Bool, +ctx: Cg.Cg.Ctx, +owned: List<&2, Nat>,
   +rk: List<&2, Word(8n)>, +dst: Nat) ->
   sxm.MrE(nr, Cg.Cg.expr.ref.const(is_c, is_t, cat, tail, ctx, owned, rk, dst, nr)):
   match is_c:
@@ -239,12 +239,10 @@ def sxm.jlet(+nr: Nat, +tail: Bool, +k: Nat, +q: Bk.Quan, owned: List<&2, Nat>, 
   hv: sxm.MrE(1n+nr, Some{ov})) ->
   sxm.MrE(nr, Cg.Cg.out.join_let(tail, k, q, nr, owned, ov, ob)):
   match ov ob:
-    case Cg.Cg.Out{sv, +mrv, dpv, cfv, uev, ulv, hntv} Cg.Cg.Out{sb, +mrb, dpb, cfb, ueb, ulb, hntb}:
-      match hntv:
-        case True{}:
-          Unit{}
-        case False{}:
-          sxm.max_l(nr, mrv, mrb, sxm.le_up(nr, mrv, hv))
+    case Cg.Cg.Out{sv, +mrv, dpv, cfv, uev, ulv, True{}} Cg.Cg.Out{sb, +mrb, dpb, cfb, ueb, ulb, hntb}:
+      Unit{}
+    case Cg.Cg.Out{sv, +mrv, dpv, cfv, uev, ulv, False{}} Cg.Cg.Out{sb, +mrb, dpb, cfb, ueb, ulb, hntb}:
+      sxm.max_l(nr, mrv, mrb, sxm.le_up(nr, mrv, hv))
 
 def sxm.let(+nr: Nat, +tail: Bool, +k: Nat, +q: Bk.Quan, owned: List<&2, Nat>,
   mv: Maybe<&2, Cg.Cg.Out>, mb: Maybe<&2, Cg.Cg.Out>, hv: sxm.MrE(1n+nr, mv)) ->
@@ -277,21 +275,28 @@ def sxm.let(+nr: Nat, +tail: Bool, +k: Nat, +q: Bk.Quan, owned: List<&2, Nat>,
 def sxm.jcon(+nr: Nat, +k: Nat, owned: List<&2, Nat>, +dst: Nat,
   m1: Maybe<&2, Cg.Cg.Out>, m2: Maybe<&2, Cg.Cg.Out>, h1: sxm.MrE(2n+nr, m1), tail: Bool) ->
   sxm.MrE(nr, Cg.Cg.bind_out(m1, oh => Cg.Cg.bind_out(m2, ot => Cg.Cg.out.join_con(tail, k, owned, nr, 1n+nr, dst, oh, ot)))):
-  match m1:
-    case None{}:
+  match m1 m2 tail:
+    case None{} _ _:
       Unit{}
-    case Some{oh}:
-      match m2:
-        case None{}:
-          Unit{}
-        case Some{ot}:
-          match oh ot:
-            case Cg.Cg.Out{sh, +mrh, dph, cfh, ueh, ulh, hnth} Cg.Cg.Out{st, +mrt, dpt, cft, uet, ult, hntt}:
-              match tail:
-                case True{}:
-                  sxm.max_l(nr, Cg.Cg.nat_max(mrh, mrt), 1n+dst, sxm.max_l(nr, mrh, mrt, sxm.le_up2(nr, mrh, h1)))
-                case False{}:
-                  sxm.max_l(nr, Cg.Cg.nat_max(mrh, mrt), 1n+dst, sxm.max_l(nr, mrh, mrt, sxm.le_up2(nr, mrh, h1)))
+    case Some{Cg.Cg.Out{sh, +mrh, dph, cfh, ueh, ulh, hnth}} None{} _:
+      Unit{}
+    case Some{Cg.Cg.Out{sh, +mrh, dph, cfh, ueh, ulh, hnth}} Some{Cg.Cg.Out{st, +mrt, dpt, cft, uet, ult, hntt}} True{}:
+      sxm.max_l(nr, Cg.Cg.nat_max(mrh, mrt), 1n+dst, sxm.max_l(nr, mrh, mrt, sxm.le_up2(nr, mrh, h1)))
+    case Some{Cg.Cg.Out{sh, +mrh, dph, cfh, ueh, ulh, hnth}} Some{Cg.Cg.Out{st, +mrt, dpt, cft, uet, ult, hntt}} False{}:
+      sxm.max_l(nr, Cg.Cg.nat_max(mrh, mrt), 1n+dst, sxm.max_l(nr, mrh, mrt, sxm.le_up2(nr, mrh, h1)))
+
+def sxm.jtup.go(+nr: Nat, +k: Nat, +qv: U32, owned: List<&2, Nat>, +dst: Nat,
+  m1: Maybe<&2, Cg.Cg.Out>, m2: Maybe<&2, Cg.Cg.Out>, h1: sxm.MrE(2n+nr, m1), tail: Bool) ->
+  sxm.MrE(nr, Cg.Cg.bind_out(m1, oa => Cg.Cg.bind_out(m2, ob => Cg.Cg.out.join_tup(tail, k, qv, owned, nr, 1n+nr, dst, oa, ob)))):
+  match m1 m2 tail:
+    case None{} _ _:
+      Unit{}
+    case Some{Cg.Cg.Out{sa, +mra, dpa, cfa, uea, ula, hnta}} None{} _:
+      Unit{}
+    case Some{Cg.Cg.Out{sa, +mra, dpa, cfa, uea, ula, hnta}} Some{Cg.Cg.Out{sb, +mrb, dpb, cfb, ueb, ulb, hntb}} True{}:
+      sxm.max_l(nr, Cg.Cg.nat_max(mra, mrb), 1n+dst, sxm.max_l(nr, mra, mrb, sxm.le_up2(nr, mra, h1)))
+    case Some{Cg.Cg.Out{sa, +mra, dpa, cfa, uea, ula, hnta}} Some{Cg.Cg.Out{sb, +mrb, dpb, cfb, ueb, ulb, hntb}} False{}:
+      sxm.max_l(nr, Cg.Cg.nat_max(mra, mrb), 1n+dst, sxm.max_l(nr, mra, mrb, sxm.le_up2(nr, mra, h1)))
 
 def sxm.jtup(+nr: Nat, tail: Bool, +k: Nat, +q: Bk.Quan, owned: List<&2, Nat>, +dst: Nat,
   m1: Maybe<&2, Cg.Cg.Out>, m2: Maybe<&2, Cg.Cg.Out>, h1: sxm.MrE(2n+nr, m1)) ->
@@ -305,56 +310,34 @@ def sxm.jtup(+nr: Nat, tail: Bool, +k: Nat, +q: Bk.Quan, owned: List<&2, Nat>, +
     case Bk.Quan.Q2{}:
       sxm.jtup.go(nr, k, Mc.Img.quan(Bk.Quan.Q2{}), owned, dst, m1, m2, h1, tail)
 
-def sxm.jtup.go(+nr: Nat, +k: Nat, +qv: U32, owned: List<&2, Nat>, +dst: Nat,
-  m1: Maybe<&2, Cg.Cg.Out>, m2: Maybe<&2, Cg.Cg.Out>, h1: sxm.MrE(2n+nr, m1), tail: Bool) ->
-  sxm.MrE(nr, Cg.Cg.bind_out(m1, oa => Cg.Cg.bind_out(m2, ob => Cg.Cg.out.join_tup(tail, k, qv, owned, nr, 1n+nr, dst, oa, ob)))):
-  match m1:
-    case None{}:
-      Unit{}
-    case Some{oa}:
-      match m2:
-        case None{}:
-          Unit{}
-        case Some{ob}:
-          match oa ob:
-            case Cg.Cg.Out{sa, +mra, dpa, cfa, uea, ula, hnta} Cg.Cg.Out{sb, +mrb, dpb, cfb, ueb, ulb, hntb}:
-              match tail:
-                case True{}:
-                  sxm.max_l(nr, Cg.Cg.nat_max(mra, mrb), 1n+dst, sxm.max_l(nr, mra, mrb, sxm.le_up2(nr, mra, h1)))
-                case False{}:
-                  sxm.max_l(nr, Cg.Cg.nat_max(mra, mrb), 1n+dst, sxm.max_l(nr, mra, mrb, sxm.le_up2(nr, mra, h1)))
-
 def sxm.succ(+nr: Nat, +k: Nat, owned: List<&2, Nat>, +dst: Nat,
   m: Maybe<&2, Cg.Cg.Out>, h: sxm.MrE(1n+nr, m), tail: Bool) ->
   sxm.MrE(nr, Cg.Cg.bind_out(m, on => Cg.Cg.out.join_succ(tail, k, owned, nr, dst, on))):
-  match m:
-    case None{}:
+  match m tail:
+    case None{} _:
       Unit{}
-    case Some{on}:
-      match on:
-        case Cg.Cg.Out{ss, +mrn, dpn, cfn, uen, uln, hntn}:
-          match tail:
-            case True{}:
-              sxm.max_l(nr, mrn, 1n+dst, sxm.le_up(nr, mrn, h))
-            case False{}:
-              sxm.max_l(nr, mrn, 1n+dst, sxm.le_up(nr, mrn, h))
+    case Some{Cg.Cg.Out{ss, +mrn, dpn, cfn, uen, uln, hntn}} True{}:
+      sxm.max_l(nr, mrn, 1n+dst, sxm.le_up(nr, mrn, h))
+    case Some{Cg.Cg.Out{ss, +mrn, dpn, cfn, uen, uln, hntn}} False{}:
+      sxm.max_l(nr, mrn, 1n+dst, sxm.le_up(nr, mrn, h))
+
+def sxm.args_one.le(+nr: Nat, +nr2: Nat, +mr1: Nat, +mr2: Nat,
+  +h: {Nat.is_le(1n+nr, nr2) && Nat.is_le(nr2, mr2) == True{} : Bool}) ->
+  {Nat.is_le(nr, nr2) && Nat.is_le(nr2, Cg.Cg.nat_max(mr1, mr2)) == True{} : Bool}:
+  sxm.and_i(Nat.is_le(nr, nr2), Nat.is_le(nr2, Cg.Cg.nat_max(mr1, mr2)),
+    sxm.le_up(nr, nr2, sxm.and_l(Nat.is_le(1n+nr, nr2), Nat.is_le(nr2, mr2), h)),
+    sxm.max_r(nr2, mr1, mr2, sxm.and_r(Nat.is_le(1n+nr, nr2), Nat.is_le(nr2, mr2), h)))
 
 def sxm.args_one(+nr: Nat, m1: Maybe<&2, Cg.Cg.Out>, +k: Nat, mrest: Maybe<&2, Cg.Cg.ArgsOut>,
   hrest: sxm.MrA(1n+nr, mrest)) ->
   sxm.MrA(nr, Cg.Cg.ebr.args_one(m1, o1 => Cg.Cg.args_out.cons(k, nr, o1, mrest))):
-  match m1:
-    case None{}:
+  match m1 mrest:
+    case None{} _:
       Unit{}
-    case Some{o1}:
-      match o1:
-        case Cg.Cg.Out{s1, +mr1, dp1, cf1, ue1, ul1, hnt1}:
-          match mrest:
-            case None{}:
-              Unit{}
-            case Some{Cg.Cg.ArgsOut{s2, rs, +nr2, +mr2, dp2, cf2, hnt2}}:
-              sxm.and_i(Nat.is_le(nr, nr2), Nat.is_le(nr2, Cg.Cg.nat_max(mr1, mr2)),
-                sxm.le_up(nr, nr2, sxm.and_l(Nat.is_le(1n+nr, nr2), Nat.is_le(nr2, mr2), hrest)),
-                sxm.max_r(nr2, mr1, mr2, sxm.and_r(Nat.is_le(1n+nr, nr2), Nat.is_le(nr2, mr2), hrest)))
+    case Some{Cg.Cg.Out{s1, +mr1, dp1, cf1, ue1, ul1, hnt1}} None{}:
+      Unit{}
+    case Some{Cg.Cg.Out{s1, +mr1, dp1, cf1, ue1, ul1, hnt1}} Some{Cg.Cg.ArgsOut{s2, rs, +nr2, +mr2, dp2, cf2, hnt2}}:
+      sxm.args_one.le(nr, nr2, mr1, mr2, hrest)
 
 def sxm.then(+nr: Nat, +k: Nat, sa: Cr.Cir.Stmt, rs: List<&2, Nat>, +nr2: Nat, +mra: Nat, dpa: U32, cfa: Bool, hnta: Bool,
   mo: Maybe<&2, Cg.Cg.Out>, +h: {Nat.is_le(nr, mra) == True{} : Bool}) ->
@@ -367,6 +350,11 @@ def sxm.then(+nr: Nat, +k: Nat, sa: Cr.Cir.Stmt, rs: List<&2, Nat>, +nr2: Nat, +
         case Cg.Cg.Out{sb, +mrb, dpb, cfb, ueb, ulb, hntb}:
           sxm.max_l(nr, mra, mrb, h)
 
+def sxm.refa.le(+nr: Nat, +nr2: Nat, +mra: Nat,
+  +h: {Nat.is_le(nr, nr2) && Nat.is_le(nr2, mra) == True{} : Bool}) -> {Nat.is_le(nr, mra) == True{} : Bool}:
+  sxm.le_trans(nr, nr2, mra, sxm.and_l(Nat.is_le(nr, nr2), Nat.is_le(nr2, mra), h),
+    sxm.and_r(Nat.is_le(nr, nr2), Nat.is_le(nr2, mra), h))
+
 def sxm.refa(+nr: Nat, +tail: Bool, +ctx: Cg.Cg.Ctx, +owned: List<&2, Nat>, +hk: List<&2, Word(8n)>,
   +args: List<&2, Cg.Cg.Arg>, +dst: Nat, ma: Maybe<&2, Cg.Cg.ArgsOut>, h: sxm.MrA(nr, ma)) ->
   sxm.MrE(nr, Cg.Cg.bind_args(ma, ao => Cg.Cg.ebr.ref_args(tail, ctx, owned, hk, args, dst, ao))):
@@ -378,33 +366,184 @@ def sxm.refa(+nr: Nat, +tail: Bool, +ctx: Cg.Cg.Ctx, +owned: List<&2, Nat>, +hk:
         case Cg.Cg.ArgsOut{sa, +rs, +nr2, +mra, dpa, cfa, hnta}:
           sxm.then(nr, Cg.Cg.ctx.arity(ctx), sa, rs, nr2, mra, dpa, cfa, hnta,
             Cg.Cg.expr.ref_call(tail, ctx, owned, hk, args, rs, dst, nr2),
-            sxm.le_trans(nr, nr2, mra, sxm.and_l(Nat.is_le(nr, nr2), Nat.is_le(nr2, mra), h),
-              sxm.and_r(Nat.is_le(nr, nr2), Nat.is_le(nr2, mra), h)))
+            sxm.refa.le(nr, nr2, mra, h))
 
 def sxm.gen(+nr: Nat, +k: Nat, m1: Maybe<&2, Cg.Cg.Out>, m2: Maybe<&2, Cg.Cg.Out>, h1: sxm.MrE(1n+nr, m1)) ->
   sxm.MrE(nr, Cg.Cg.bind_out(m1, oh => Cg.Cg.bind_out(m2, oa => Cg.Cg.out.seq_pair(k, oh, oa)))):
-  match m1:
-    case None{}:
+  match m1 m2:
+    case None{} _:
       Unit{}
-    case Some{oh}:
-      match m2:
-        case None{}:
-          Unit{}
-        case Some{oa}:
-          match oh oa:
-            case Cg.Cg.Out{sh, +mrh, dph, cfh, ueh, ulh, hnth} Cg.Cg.Out{sa, +mra, dpa, cfa, uea, ula, hnta}:
+    case Some{Cg.Cg.Out{sh, +mrh, dph, cfh, ueh, ulh, hnth}} None{}:
+      Unit{}
+    case Some{Cg.Cg.Out{sh, +mrh, dph, cfh, ueh, ulh, hnth}} Some{Cg.Cg.Out{sa, +mra, dpa, cfa, uea, ula, hnta}}:
               sxm.max_l(nr, mrh, mra, sxm.le_up(nr, mrh, h1))
 
-def sxm.spine(+nr: Nat, sp: Cg.Cg.Spine, tail: Bool,
+def sxm.spine(+nr: Nat, tail: Bool, sp: Cg.Cg.Spine,
   on_ref: List<&2, Word(8n)> -> List<&2, Cg.Cg.Arg> -> Maybe<&2, Cg.Cg.Out>,
   on_gen: Bk.Term -> List<&2, Cg.Cg.Arg> -> Maybe<&2, Cg.Cg.Out>,
   hr: @+hk:List<&2, Word(8n)> -> @+args:List<&2, Cg.Cg.Arg> -> sxm.MrE(nr, on_ref(hk, args)),
   hg: @+head:Bk.Term -> @+args:List<&2, Cg.Cg.Arg> -> sxm.MrE(nr, on_gen(head, args))) ->
   sxm.MrE(nr, Cg.Cg.ebr.spine(sp, tail, on_ref, on_gen)):
-  match sp tail:
-    case Cg.Cg.Spine{Bk.Term.Ref{+hk}, +args} _:
+  match tail sp:
+    case _ Cg.Cg.Spine{Bk.Term.Ref{+hk}, +args}:
       hr(hk, args)
-    case Cg.Cg.Spine{+head, +args} True{}:
-      hg(head, args)
-    case _ False{}:
+    case True{} Cg.Cg.Spine{Bk.Term.Var{+i0}, +args}:
+      hg(Bk.Term.Var{i0}, args)
+    case False{} Cg.Cg.Spine{Bk.Term.Var{+i0}, +args}:
+      Unit{}
+    case True{} Cg.Cg.Spine{Bk.Term.Ann{+x0, +x1}, +args}:
+      hg(Bk.Term.Ann{x0, x1}, args)
+    case False{} Cg.Cg.Spine{Bk.Term.Ann{+x0, +x1}, +args}:
+      Unit{}
+    case True{} Cg.Cg.Spine{Bk.Term.Let{+x0, +x1, +x2}, +args}:
+      hg(Bk.Term.Let{x0, x1, x2}, args)
+    case False{} Cg.Cg.Spine{Bk.Term.Let{+x0, +x1, +x2}, +args}:
+      Unit{}
+    case True{} Cg.Cg.Spine{Bk.Term.Typ{+x0}, +args}:
+      hg(Bk.Term.Typ{x0}, args)
+    case False{} Cg.Cg.Spine{Bk.Term.Typ{+x0}, +args}:
+      Unit{}
+    case True{} Cg.Cg.Spine{Bk.Term.Min{+x0, +x1}, +args}:
+      hg(Bk.Term.Min{x0, x1}, args)
+    case False{} Cg.Cg.Spine{Bk.Term.Min{+x0, +x1}, +args}:
+      Unit{}
+    case True{} Cg.Cg.Spine{Bk.Term.All{+x0, +x1, +x2}, +args}:
+      hg(Bk.Term.All{x0, x1, x2}, args)
+    case False{} Cg.Cg.Spine{Bk.Term.All{+x0, +x1, +x2}, +args}:
+      Unit{}
+    case True{} Cg.Cg.Spine{Bk.Term.Lam{+x0, +x1}, +args}:
+      hg(Bk.Term.Lam{x0, x1}, args)
+    case False{} Cg.Cg.Spine{Bk.Term.Lam{+x0, +x1}, +args}:
+      Unit{}
+    case True{} Cg.Cg.Spine{Bk.Term.App{+x0, +x1, +x2}, +args}:
+      hg(Bk.Term.App{x0, x1, x2}, args)
+    case False{} Cg.Cg.Spine{Bk.Term.App{+x0, +x1, +x2}, +args}:
+      Unit{}
+    case True{} Cg.Cg.Spine{Bk.Term.Sig{+x0, +x1, +x2}, +args}:
+      hg(Bk.Term.Sig{x0, x1, x2}, args)
+    case False{} Cg.Cg.Spine{Bk.Term.Sig{+x0, +x1, +x2}, +args}:
+      Unit{}
+    case True{} Cg.Cg.Spine{Bk.Term.Tup{+x0, +x1, +x2}, +args}:
+      hg(Bk.Term.Tup{x0, x1, x2}, args)
+    case False{} Cg.Cg.Spine{Bk.Term.Tup{+x0, +x1, +x2}, +args}:
+      Unit{}
+    case True{} Cg.Cg.Spine{Bk.Term.Prj{+x0}, +args}:
+      hg(Bk.Term.Prj{x0}, args)
+    case False{} Cg.Cg.Spine{Bk.Term.Prj{+x0}, +args}:
+      Unit{}
+    case True{} Cg.Cg.Spine{Bk.Term.Enu{+x0}, +args}:
+      hg(Bk.Term.Enu{x0}, args)
+    case False{} Cg.Cg.Spine{Bk.Term.Enu{+x0}, +args}:
+      Unit{}
+    case True{} Cg.Cg.Spine{Bk.Term.Lab{+x0}, +args}:
+      hg(Bk.Term.Lab{x0}, args)
+    case False{} Cg.Cg.Spine{Bk.Term.Lab{+x0}, +args}:
+      Unit{}
+    case True{} Cg.Cg.Spine{Bk.Term.Mat{+x0, +x1, +x2}, +args}:
+      hg(Bk.Term.Mat{x0, x1, x2}, args)
+    case False{} Cg.Cg.Spine{Bk.Term.Mat{+x0, +x1, +x2}, +args}:
+      Unit{}
+    case True{} Cg.Cg.Spine{Bk.Term.Efq{}, +args}:
+      hg(Bk.Term.Efq{}, args)
+    case False{} Cg.Cg.Spine{Bk.Term.Efq{}, +args}:
+      Unit{}
+    case True{} Cg.Cg.Spine{Bk.Term.Eql{+x0, +x1, +x2}, +args}:
+      hg(Bk.Term.Eql{x0, x1, x2}, args)
+    case False{} Cg.Cg.Spine{Bk.Term.Eql{+x0, +x1, +x2}, +args}:
+      Unit{}
+    case True{} Cg.Cg.Spine{Bk.Term.Rfl{}, +args}:
+      hg(Bk.Term.Rfl{}, args)
+    case False{} Cg.Cg.Spine{Bk.Term.Rfl{}, +args}:
+      Unit{}
+    case True{} Cg.Cg.Spine{Bk.Term.Rwt{+x0, +x1, +x2}, +args}:
+      hg(Bk.Term.Rwt{x0, x1, x2}, args)
+    case False{} Cg.Cg.Spine{Bk.Term.Rwt{+x0, +x1, +x2}, +args}:
+      Unit{}
+
+def sxm.con(+nr: Nat, +f: Nat, +ctx: Cg.Cg.Ctx, +env: List<&2, Nat>, +owned: List<&2, Nat>, +dst: Nat, +tail: Bool, cp: Cg.Cg.ConParts,
+  rec: @+e2:List<&2, Nat> -> @+o2:List<&2, Nat> -> @+n2:Nat -> @+tk:Cg.Cg.ETask -> sxm.MrR(n2, tk, Cg.Cg.expr(f, ctx, e2, o2, n2, tk))) ->
+  sxm.MrE(nr, Cg.Cg.tbr.con_parts(cp, ch => ct => Cg.Cg.bind_out(Cg.Cg.eres.out(Cg.Cg.expr(f, ctx, env, owned, 2n+nr, Cg.Cg.ETask.expr{False{}, ch, nr})), oh => Cg.Cg.bind_out(Cg.Cg.eres.out(Cg.Cg.expr(f, ctx, env, Con{nr, owned}, 2n+nr, Cg.Cg.ETask.expr{False{}, ct, 1n+nr})), ot => Cg.Cg.out.join_con(tail, Cg.Cg.ctx.arity(ctx), owned, nr, 1n+nr, dst, oh, ot))))):
+  match cp:
+    case Cg.Cg.ConParts{+ch, +ct}:
+      sxm.jcon(nr, Cg.Cg.ctx.arity(ctx), owned, dst, Cg.Cg.eres.out(Cg.Cg.expr(f, ctx, env, owned, 2n+nr, Cg.Cg.ETask.expr{False{}, ch, nr})), Cg.Cg.eres.out(Cg.Cg.expr(f, ctx, env, Con{nr, owned}, 2n+nr, Cg.Cg.ETask.expr{False{}, ct, 1n+nr})), rec(env, owned, 2n+nr, Cg.Cg.ETask.expr{False{}, ch, nr}), tail)
+
+# The theorem
+# -----------
+
+def sxm.main(fuel: Nat, +ctx: Cg.Cg.Ctx, +env: List<&2, Nat>, +owned: List<&2, Nat>, +nr: Nat, task: Cg.Cg.ETask) ->
+  sxm.MrR(nr, task, Cg.Cg.expr(fuel, ctx, env, owned, nr, task)):
+  match fuel task:
+    case 0n Cg.Cg.ETask.expr{_, _, _}:
+      Unit{}
+    case 0n Cg.Cg.ETask.args{_}:
+      Unit{}
+    case 1n++f Cg.Cg.ETask.args{Nil{}}:
+      sxm.and_i(Nat.is_le(nr, nr), Nat.is_le(nr, nr), sxm.le_refl(nr), sxm.le_refl(nr))
+    case 1n++f Cg.Cg.ETask.args{Con{Cg.Cg.Arg{Bk.Quan.Q0{}, +t}, +rest}}:
+      sxm.args_one(nr, Cg.Cg.expr.q0_arg(t, Cg.Cg.ctx.arity(ctx), env, owned, nr, 1n+nr), Cg.Cg.ctx.arity(ctx),
+        Cg.Cg.eres.args(Cg.Cg.expr(f, ctx, env, Con{nr, owned}, 1n+nr, Cg.Cg.ETask.args{rest})),
+        sxm.main(f, ctx, env, Con{nr, owned}, 1n+nr, Cg.Cg.ETask.args{rest}))
+    case 1n++f Cg.Cg.ETask.args{Con{Cg.Cg.Arg{Bk.Quan.Q1{}, +t}, +rest}}:
+      sxm.args_one(nr, Cg.Cg.eres.out(Cg.Cg.expr(f, ctx, env, owned, 1n+nr, Cg.Cg.ETask.expr{False{}, t, nr})), Cg.Cg.ctx.arity(ctx),
+        Cg.Cg.eres.args(Cg.Cg.expr(f, ctx, env, Con{nr, owned}, 1n+nr, Cg.Cg.ETask.args{rest})),
+        sxm.main(f, ctx, env, Con{nr, owned}, 1n+nr, Cg.Cg.ETask.args{rest}))
+    case 1n++f Cg.Cg.ETask.args{Con{Cg.Cg.Arg{Bk.Quan.Q2{}, +t}, +rest}}:
+      sxm.args_one(nr, Cg.Cg.eres.out(Cg.Cg.expr(f, ctx, env, owned, 1n+nr, Cg.Cg.ETask.expr{False{}, t, nr})), Cg.Cg.ctx.arity(ctx),
+        Cg.Cg.eres.args(Cg.Cg.expr(f, ctx, env, Con{nr, owned}, 1n+nr, Cg.Cg.ETask.args{rest})),
+        sxm.main(f, ctx, env, Con{nr, owned}, 1n+nr, Cg.Cg.ETask.args{rest}))
+    case 1n++f Cg.Cg.ETask.expr{+tail, Bk.Term.Var{+i}, +dst}:
+      sxm.var(nr, Cg.Cg.env.get(env, i), tail, Cg.Cg.ctx.arity(ctx), owned, dst)
+    case 1n++f Cg.Cg.ETask.expr{+tail, Bk.Term.Lab{+lk}, +dst}:
+      sxm.fin(nr, tail, Cg.Cg.ctx.arity(ctx), owned, dst,
+        Bool.pick(Cr.Cir.Stmt, U32.is_le(Mc.Img.trie.find(Cg.Cg.ctx.ids(ctx), lk), 16),
+          Mc.M.set(dst, Mc.M.c(Mc.I.lab(Mc.Img.trie.find(Cg.Cg.ctx.ids(ctx), lk)))),
+          Mc.M.make(dst, Mc.M.c(525), Mc.M.c(Mc.Img.trie.find(Cg.Cg.ctx.ids(ctx), lk)), Mc.M.c(0))),
+        Cg.Cg.nat_max(nr, 1n+dst), 0, False{}, False{}, False{}, False{}, sxm.mx(nr, dst))
+    case 1n++f Cg.Cg.ETask.expr{+tail, Bk.Term.Ref{+rk}, +dst}:
+      sxm.ref(nr, U32.is_ge(Mc.Img.trie.find(Cg.Cg.ctx.consts(ctx), rk), 2),
+        U32.is_eq(Mc.Img.trie.find(Cg.Cg.ctx.consts(ctx), rk), 1), Mc.Img.trie.find(Cg.Cg.ctx.consts(ctx), rk),
+        tail, ctx, owned, rk, dst)
+    case 1n++f Cg.Cg.ETask.expr{+tail, Bk.Term.Rfl{}, +dst}:
+      sxm.fin(nr, tail, Cg.Cg.ctx.arity(ctx), owned, dst,
+        Mc.M.make(dst, Mc.M.c(U32.or(Mc.T.rfl(), Mc.F.data())), Mc.M.c(0), Mc.M.c(0)),
+        Cg.Cg.nat_max(nr, 1n+dst), 0, False{}, False{}, False{}, False{}, sxm.mx(nr, dst))
+    case 1n++f Cg.Cg.ETask.expr{+tail, Bk.Term.Ann{+a, T}, +dst}:
+      sxm.main(f, ctx, env, owned, nr, Cg.Cg.ETask.expr{tail, a, dst})
+    case 1n++f Cg.Cg.ETask.expr{+tail, Bk.Term.Let{+q, +v, +body}, +dst}:
+      sxm.let(nr, tail, Cg.Cg.ctx.arity(ctx), q, owned, Cg.Cg.eres.out(Cg.Cg.expr(f, ctx, env, owned, 1n+nr, Cg.Cg.ETask.expr{False{}, v, nr})), Cg.Cg.eres.out(Cg.Cg.expr(f, ctx, Con{nr, env}, Con{nr, owned}, 1n+nr, Cg.Cg.ETask.expr{tail, body, dst})), sxm.main(f, ctx, env, owned, 1n+nr, Cg.Cg.ETask.expr{False{}, v, nr}))
+    case 1n++f Cg.Cg.ETask.expr{+tail, Bk.Term.Tup{+q, +a, +b}, +dst}:
+      sxm.mb(Cr.Cir.Cell, nr, Mc.Img.fold(Bk.Term.Tup{q, a, b}), cell => Cg.Cg.expr_fold(tail, Cg.Cg.ctx.arity(ctx), owned, dst, nr, cell), _ => Cg.Cg.ebr.maybe(U32, Cg.Cg.static_singleton(Bk.Term.Tup{q, a, b}), sc => Cg.Cg.finish_val(tail, Cg.Cg.ctx.arity(ctx), owned, dst, Cg.Cg.Out{Mc.M.set(dst, Mc.M.c(sc)), Cg.Cg.nat_max(nr, 1n+dst), 0, False{}, False{}, False{}, False{}}), _ => Cg.Cg.ebr.maybe(Cg.Cg.ConParts, Cg.Cg.as_con(Bk.Term.Tup{q, a, b}), cp => Cg.Cg.tbr.con_parts(cp, ch => ct => Cg.Cg.bind_out(Cg.Cg.eres.out(Cg.Cg.expr(f, ctx, env, owned, 2n+nr, Cg.Cg.ETask.expr{False{}, ch, nr})), oh => Cg.Cg.bind_out(Cg.Cg.eres.out(Cg.Cg.expr(f, ctx, env, Con{nr, owned}, 2n+nr, Cg.Cg.ETask.expr{False{}, ct, 1n+nr})), ot => Cg.Cg.out.join_con(tail, Cg.Cg.ctx.arity(ctx), owned, nr, 1n+nr, dst, oh, ot)))), _ => Cg.Cg.ebr.maybe(Bk.Term, Cg.Cg.as_succ(Bk.Term.Tup{q, a, b}), sn => Cg.Cg.bind_out(Cg.Cg.eres.out(Cg.Cg.expr(f, ctx, env, owned, 1n+nr, Cg.Cg.ETask.expr{False{}, sn, nr})), on => Cg.Cg.out.join_succ(tail, Cg.Cg.ctx.arity(ctx), owned, nr, dst, on)), _ => Cg.Cg.ebr.live(El.Quan.live(q), _ => Cg.Cg.bind_out(Cg.Cg.eres.out(Cg.Cg.expr(f, ctx, env, owned, 2n+nr, Cg.Cg.ETask.expr{False{}, a, nr})), oa => Cg.Cg.bind_out(Cg.Cg.eres.out(Cg.Cg.expr(f, ctx, env, Con{nr, owned}, 2n+nr, Cg.Cg.ETask.expr{False{}, b, 1n+nr})), ob => Cg.Cg.out.join_tup(tail, Cg.Cg.ctx.arity(ctx), Mc.Img.quan(q), owned, nr, 1n+nr, dst, oa, ob))))))),
+        +cell => sxm.fold(nr, Cg.Cg.ctx.arity(ctx), owned, dst, cell, tail),
+        sxm.mb(U32, nr, Cg.Cg.static_singleton(Bk.Term.Tup{q, a, b}), sc => Cg.Cg.finish_val(tail, Cg.Cg.ctx.arity(ctx), owned, dst, Cg.Cg.Out{Mc.M.set(dst, Mc.M.c(sc)), Cg.Cg.nat_max(nr, 1n+dst), 0, False{}, False{}, False{}, False{}}), _ => Cg.Cg.ebr.maybe(Cg.Cg.ConParts, Cg.Cg.as_con(Bk.Term.Tup{q, a, b}), cp => Cg.Cg.tbr.con_parts(cp, ch => ct => Cg.Cg.bind_out(Cg.Cg.eres.out(Cg.Cg.expr(f, ctx, env, owned, 2n+nr, Cg.Cg.ETask.expr{False{}, ch, nr})), oh => Cg.Cg.bind_out(Cg.Cg.eres.out(Cg.Cg.expr(f, ctx, env, Con{nr, owned}, 2n+nr, Cg.Cg.ETask.expr{False{}, ct, 1n+nr})), ot => Cg.Cg.out.join_con(tail, Cg.Cg.ctx.arity(ctx), owned, nr, 1n+nr, dst, oh, ot)))), _ => Cg.Cg.ebr.maybe(Bk.Term, Cg.Cg.as_succ(Bk.Term.Tup{q, a, b}), sn => Cg.Cg.bind_out(Cg.Cg.eres.out(Cg.Cg.expr(f, ctx, env, owned, 1n+nr, Cg.Cg.ETask.expr{False{}, sn, nr})), on => Cg.Cg.out.join_succ(tail, Cg.Cg.ctx.arity(ctx), owned, nr, dst, on)), _ => Cg.Cg.ebr.live(El.Quan.live(q), _ => Cg.Cg.bind_out(Cg.Cg.eres.out(Cg.Cg.expr(f, ctx, env, owned, 2n+nr, Cg.Cg.ETask.expr{False{}, a, nr})), oa => Cg.Cg.bind_out(Cg.Cg.eres.out(Cg.Cg.expr(f, ctx, env, Con{nr, owned}, 2n+nr, Cg.Cg.ETask.expr{False{}, b, 1n+nr})), ob => Cg.Cg.out.join_tup(tail, Cg.Cg.ctx.arity(ctx), Mc.Img.quan(q), owned, nr, 1n+nr, dst, oa, ob)))))),
+        +sc => sxm.fin(nr, tail, Cg.Cg.ctx.arity(ctx), owned, dst, Mc.M.set(dst, Mc.M.c(sc)), Cg.Cg.nat_max(nr, 1n+dst), 0, False{}, False{}, False{}, False{}, sxm.mx(nr, dst)),
+        sxm.mb(Cg.Cg.ConParts, nr, Cg.Cg.as_con(Bk.Term.Tup{q, a, b}), cp => Cg.Cg.tbr.con_parts(cp, ch => ct => Cg.Cg.bind_out(Cg.Cg.eres.out(Cg.Cg.expr(f, ctx, env, owned, 2n+nr, Cg.Cg.ETask.expr{False{}, ch, nr})), oh => Cg.Cg.bind_out(Cg.Cg.eres.out(Cg.Cg.expr(f, ctx, env, Con{nr, owned}, 2n+nr, Cg.Cg.ETask.expr{False{}, ct, 1n+nr})), ot => Cg.Cg.out.join_con(tail, Cg.Cg.ctx.arity(ctx), owned, nr, 1n+nr, dst, oh, ot)))), _ => Cg.Cg.ebr.maybe(Bk.Term, Cg.Cg.as_succ(Bk.Term.Tup{q, a, b}), sn => Cg.Cg.bind_out(Cg.Cg.eres.out(Cg.Cg.expr(f, ctx, env, owned, 1n+nr, Cg.Cg.ETask.expr{False{}, sn, nr})), on => Cg.Cg.out.join_succ(tail, Cg.Cg.ctx.arity(ctx), owned, nr, dst, on)), _ => Cg.Cg.ebr.live(El.Quan.live(q), _ => Cg.Cg.bind_out(Cg.Cg.eres.out(Cg.Cg.expr(f, ctx, env, owned, 2n+nr, Cg.Cg.ETask.expr{False{}, a, nr})), oa => Cg.Cg.bind_out(Cg.Cg.eres.out(Cg.Cg.expr(f, ctx, env, Con{nr, owned}, 2n+nr, Cg.Cg.ETask.expr{False{}, b, 1n+nr})), ob => Cg.Cg.out.join_tup(tail, Cg.Cg.ctx.arity(ctx), Mc.Img.quan(q), owned, nr, 1n+nr, dst, oa, ob))))),
+        +cp => sxm.con(nr, f, ctx, env, owned, dst, tail, cp, +e2 => +o2 => +n2 => +tk => sxm.main(f, ctx, e2, o2, n2, tk)),
+        sxm.mb(Bk.Term, nr, Cg.Cg.as_succ(Bk.Term.Tup{q, a, b}), sn => Cg.Cg.bind_out(Cg.Cg.eres.out(Cg.Cg.expr(f, ctx, env, owned, 1n+nr, Cg.Cg.ETask.expr{False{}, sn, nr})), on => Cg.Cg.out.join_succ(tail, Cg.Cg.ctx.arity(ctx), owned, nr, dst, on)), _ => Cg.Cg.ebr.live(El.Quan.live(q), _ => Cg.Cg.bind_out(Cg.Cg.eres.out(Cg.Cg.expr(f, ctx, env, owned, 2n+nr, Cg.Cg.ETask.expr{False{}, a, nr})), oa => Cg.Cg.bind_out(Cg.Cg.eres.out(Cg.Cg.expr(f, ctx, env, Con{nr, owned}, 2n+nr, Cg.Cg.ETask.expr{False{}, b, 1n+nr})), ob => Cg.Cg.out.join_tup(tail, Cg.Cg.ctx.arity(ctx), Mc.Img.quan(q), owned, nr, 1n+nr, dst, oa, ob)))),
+        +sn => sxm.succ(nr, Cg.Cg.ctx.arity(ctx), owned, dst, Cg.Cg.eres.out(Cg.Cg.expr(f, ctx, env, owned, 1n+nr, Cg.Cg.ETask.expr{False{}, sn, nr})), sxm.main(f, ctx, env, owned, 1n+nr, Cg.Cg.ETask.expr{False{}, sn, nr}), tail),
+        sxm.jtup(nr, tail, Cg.Cg.ctx.arity(ctx), q, owned, dst, Cg.Cg.eres.out(Cg.Cg.expr(f, ctx, env, owned, 2n+nr, Cg.Cg.ETask.expr{False{}, a, nr})), Cg.Cg.eres.out(Cg.Cg.expr(f, ctx, env, Con{nr, owned}, 2n+nr, Cg.Cg.ETask.expr{False{}, b, 1n+nr})), sxm.main(f, ctx, env, owned, 2n+nr, Cg.Cg.ETask.expr{False{}, a, nr}))))))
+    case 1n++f Cg.Cg.ETask.expr{+tail, Bk.Term.App{+aq, +af, +ax}, +dst}:
+      sxm.spine(nr, tail, Cg.Cg.spine(Bk.Term.App{aq, af, ax}), hk => +args => Cg.Cg.bind_args(Cg.Cg.eres.args(Cg.Cg.expr(f, ctx, env, owned, nr, Cg.Cg.ETask.args{args})), ao => Cg.Cg.ebr.ref_args(tail, ctx, owned, hk, args, dst, ao)), head => +args => Cg.Cg.bind_out(Cg.Cg.eres.out(Cg.Cg.expr(f, ctx, env, owned, 1n+nr, Cg.Cg.ETask.expr{False{}, head, nr})), oh => Cg.Cg.bind_out(Cg.Cg.bind_args(Cg.Cg.eres.args(Cg.Cg.expr(f, ctx, env, Con{nr, owned}, 1n+nr, Cg.Cg.ETask.args{args})), ao => Cg.Cg.ebr.gen_args(Cg.Cg.ctx.arity(ctx), owned, nr, args, dst, ao)), oa => Cg.Cg.out.seq_pair(Cg.Cg.ctx.arity(ctx), oh, oa))),
+        +hk => +args => sxm.refa(nr, tail, ctx, owned, hk, args, dst, Cg.Cg.eres.args(Cg.Cg.expr(f, ctx, env, owned, nr, Cg.Cg.ETask.args{args})), sxm.main(f, ctx, env, owned, nr, Cg.Cg.ETask.args{args})),
+        +head => +args => sxm.gen(nr, Cg.Cg.ctx.arity(ctx), Cg.Cg.eres.out(Cg.Cg.expr(f, ctx, env, owned, 1n+nr, Cg.Cg.ETask.expr{False{}, head, nr})), Cg.Cg.bind_args(Cg.Cg.eres.args(Cg.Cg.expr(f, ctx, env, Con{nr, owned}, 1n+nr, Cg.Cg.ETask.args{args})), ao => Cg.Cg.ebr.gen_args(Cg.Cg.ctx.arity(ctx), owned, nr, args, dst, ao)), sxm.main(f, ctx, env, owned, 1n+nr, Cg.Cg.ETask.expr{False{}, head, nr})))
+    case 1n++f Cg.Cg.ETask.expr{_, Bk.Term.Typ{_}, _}:
+      Unit{}
+    case 1n++f Cg.Cg.ETask.expr{_, Bk.Term.Min{_, _}, _}:
+      Unit{}
+    case 1n++f Cg.Cg.ETask.expr{_, Bk.Term.All{_, _, _}, _}:
+      Unit{}
+    case 1n++f Cg.Cg.ETask.expr{_, Bk.Term.Lam{_, _}, _}:
+      Unit{}
+    case 1n++f Cg.Cg.ETask.expr{_, Bk.Term.Sig{_, _, _}, _}:
+      Unit{}
+    case 1n++f Cg.Cg.ETask.expr{_, Bk.Term.Prj{_}, _}:
+      Unit{}
+    case 1n++f Cg.Cg.ETask.expr{_, Bk.Term.Enu{_}, _}:
+      Unit{}
+    case 1n++f Cg.Cg.ETask.expr{_, Bk.Term.Mat{_, _, _}, _}:
+      Unit{}
+    case 1n++f Cg.Cg.ETask.expr{_, Bk.Term.Efq{}, _}:
+      Unit{}
+    case 1n++f Cg.Cg.ETask.expr{_, Bk.Term.Eql{_, _, _}, _}:
+      Unit{}
+    case 1n++f Cg.Cg.ETask.expr{_, Bk.Term.Rwt{_, _, _}, _}:
       Unit{}
