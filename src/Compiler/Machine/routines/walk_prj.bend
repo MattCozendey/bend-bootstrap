@@ -30,25 +30,6 @@ import ./walk.bend as Wk
 def wp.hpick() -> {Wk.wk.switch_pick(Wk.wk.cases(), Wk.wk.leaf(), Cr.Cir.br_table.target(9n, U32.sub(11, 7), 0n)) == Mc.Fn.walk.prj() : Cr.Cir.Stmt}:
   {==}
 
-# the most cells that FN.unpack_pair takes for the term t: 3 for a pair whose
-# first part is a label (the form of a compact word, u32, nat or con: its
-# cell may be compact), else 0 (a T.tup cell, or no pair)
-def wp.ucost_fst(a: Bk.Term) -> Nat:
-  match a:
-    case Bk.Term.Lab{_}:
-      3n
-    case _:
-      0n
-
-def wp.ucost(t: Bk.Term) -> Nat:
-  match t:
-    case Bk.Term.Tup{_, a, _}:
-      wp.ucost_fst(a)
-    case _:
-      0n
-
-# R.unpack.spec, with the budget and the bound of the cells by wp.ucost (the
-# law's statement is to be made this strong; see WALK_MEASURE)
 def wp.UnpackSpec() -> Type:
   @+extra: List<&2, Cr.Cir.Func> -> @+in_func: Bool -> @+x: Hp.Cx -> @+st: Cr.Cir.State -> @+sv: List<&2, U32> ->
   @+L: List<&2, U32> -> @+rs: List<&2, Hp.Rt> -> @+fs: List<&2, A.AF> -> @+chs: List<&2, Hp.Ch> ->
@@ -60,11 +41,11 @@ def wp.UnpackSpec() -> Type:
   @+ho: {R.Unpack.outs(o1, o2, o3, o4, Lg.St.nregs(st)) == True{} : Bool} ->
   @+hb: {Nat.is_le(List.length(&2, Hp.Rt, rs), 64n) == True{} : Bool} ->
   Lg.Tot.go(R.Funcs(extra), in_func, Mc.M.fn_call(Mc.FN.unpack_pair(), [Mc.M.g(s)], [o1, o2, o3, o4], True{}), st,
-    I.Cells.bytes(Hp.Cx.fi(x), Nat.add(wp.ucost(t), List.length(&2, U32, L))),
+    I.Cells.bytes(Hp.Cx.fi(x), Nat.add(R.Unpack.cost(t), List.length(&2, U32, L))),
     st2 => &L2:List<&2, U32> -> {R.Unpack.res(Lg.St.reg(st2, o1), Lg.St.reg(st2, o2), t) &&
       Hp.H(x, R.Regs.with(st2, sv), L2, R.Unpack.rts(t, Lg.St.reg(st2, o3), Lg.St.reg(st2, o4), rs), fs, chs) &&
-      R.Kept(st, st2, L, [o1, o2, o3, o4]) && Nat.is_le(List.length(&2, U32, L2), Nat.add(wp.ucost(t), List.length(&2, U32, L))) &&
-      R.Hw(st, st2, Hp.Cx.fi(x), Nat.add(wp.ucost(t), List.length(&2, U32, L))) && Nat.is_le(R.Stat(st2), R.Stat(st)) &&
+      R.Kept(st, st2, L, [o1, o2, o3, o4]) && Nat.is_le(List.length(&2, U32, L2), Nat.add(R.Unpack.cost(t), List.length(&2, U32, L))) &&
+      R.Hw(st, st2, Hp.Cx.fi(x), Nat.add(R.Unpack.cost(t), List.length(&2, U32, L))) && Nat.is_le(R.Stat(st2), R.Stat(st)) &&
       I.ImgOK.agree(x, Lg.St.cells(st), Lg.St.cells(st2)) == True{} : Bool},
     Lg.No)
 
@@ -461,7 +442,7 @@ def wp.h_chain_at(+x: Hp.Cx, +M: Cr.Cir.State, +RS: List<&2, U32>, +cregs: List<
 
 # the general path: register 16 is 0, so FN.unpack_pair splits the argument
 # the cells of an unpack fit in the Prj's measure: cost(t) <= 2 + pot(t)
-def wp.ucost_fst_le(a: Bk.Term) -> {Nat.is_le(wp.ucost_fst(a), 2n+Wk.wk.pot_fst(a)) == True{} : Bool}:
+def wp.ucost_fst_le(a: Bk.Term) -> {Nat.is_le(R.Unpack.cost_fst(a), 2n+Wk.wk.pot_fst(a)) == True{} : Bool}:
   match a:
     case Bk.Term.Var{_}:
       {==}
@@ -502,7 +483,7 @@ def wp.ucost_fst_le(a: Bk.Term) -> {Nat.is_le(wp.ucost_fst(a), 2n+Wk.wk.pot_fst(
     case Bk.Term.Rwt{_, _, _}:
       {==}
 
-def wp.ucost_le(t: Bk.Term) -> {Nat.is_le(wp.ucost(t), 2n+Wk.wk.pot_tm(t)) == True{} : Bool}:
+def wp.ucost_le(t: Bk.Term) -> {Nat.is_le(R.Unpack.cost(t), 2n+Wk.wk.pot_tm(t)) == True{} : Bool}:
   match t:
     case Bk.Term.Var{_}:
       {==}
@@ -610,8 +591,8 @@ def wp.after_unpack(dec_fn: Wk.wk.DecSpec(), rel_fn: Wk.wk.RelSpec(),
   qu: &L2:List<&2, U32> -> {R.Unpack.res(Lg.St.reg(y, 8n), Lg.St.reg(y, 9n), ax) &&
       Hp.H(x, R.Regs.with(y, cregs), L2, R.Unpack.rts(ax, Lg.St.reg(y, 11n), Lg.St.reg(y, 12n), rs), fs,
         Con{Hp.Ch{ce, e}, Con{Hp.Ch{ca, Con{A.Ag{q, k, ax}, rest}}, chs}}) &&
-      R.Kept(Wk.wk.with_regs(M, [tc, ca, ce, U32.from_nat(List.length(&2, A.Ag, e)), 0, ca, Hp.Fd(2n, Lg.St.cells(M), ca), Hp.Qn(Lg.St.cells(M), ca), r8, r9, r10, r11, r12, r13, r14, r15, 0]), y, L, [8n, 9n, 11n, 12n]) && Nat.is_le(List.length(&2, U32, L2), Nat.add(wp.ucost(ax), List.length(&2, U32, L))) &&
-      R.Hw(Wk.wk.with_regs(M, [tc, ca, ce, U32.from_nat(List.length(&2, A.Ag, e)), 0, ca, Hp.Fd(2n, Lg.St.cells(M), ca), Hp.Qn(Lg.St.cells(M), ca), r8, r9, r10, r11, r12, r13, r14, r15, 0]), y, Hp.Cx.fi(x), Nat.add(wp.ucost(ax), List.length(&2, U32, L))) && Nat.is_le(R.Stat(y), R.Stat(Wk.wk.with_regs(M, [tc, ca, ce, U32.from_nat(List.length(&2, A.Ag, e)), 0, ca, Hp.Fd(2n, Lg.St.cells(M), ca), Hp.Qn(Lg.St.cells(M), ca), r8, r9, r10, r11, r12, r13, r14, r15, 0]))) &&
+      R.Kept(Wk.wk.with_regs(M, [tc, ca, ce, U32.from_nat(List.length(&2, A.Ag, e)), 0, ca, Hp.Fd(2n, Lg.St.cells(M), ca), Hp.Qn(Lg.St.cells(M), ca), r8, r9, r10, r11, r12, r13, r14, r15, 0]), y, L, [8n, 9n, 11n, 12n]) && Nat.is_le(List.length(&2, U32, L2), Nat.add(R.Unpack.cost(ax), List.length(&2, U32, L))) &&
+      R.Hw(Wk.wk.with_regs(M, [tc, ca, ce, U32.from_nat(List.length(&2, A.Ag, e)), 0, ca, Hp.Fd(2n, Lg.St.cells(M), ca), Hp.Qn(Lg.St.cells(M), ca), r8, r9, r10, r11, r12, r13, r14, r15, 0]), y, Hp.Cx.fi(x), Nat.add(R.Unpack.cost(ax), List.length(&2, U32, L))) && Nat.is_le(R.Stat(y), R.Stat(Wk.wk.with_regs(M, [tc, ca, ce, U32.from_nat(List.length(&2, A.Ag, e)), 0, ca, Hp.Fd(2n, Lg.St.cells(M), ca), Hp.Qn(Lg.St.cells(M), ca), r8, r9, r10, r11, r12, r13, r14, r15, 0]))) &&
       I.ImgOK.agree(x, Lg.St.cells(Wk.wk.with_regs(M, [tc, ca, ce, U32.from_nat(List.length(&2, A.Ag, e)), 0, ca, Hp.Fd(2n, Lg.St.cells(M), ca), Hp.Qn(Lg.St.cells(M), ca), r8, r9, r10, r11, r12, r13, r14, r15, 0])), Lg.St.cells(y)) == True{} : Bool}) ->
   Lg.Tot.go(R.Funcs(extra), True{}, Mc.M.do([wp.prj_if_ok()]), y,
     I.Cells.bytes(Hp.Cx.fi(x), N),
@@ -665,16 +646,16 @@ def wp.prj_general(unpack_fn: wp.UnpackSpec(), dec_fn: Wk.wk.DecSpec(), rel_fn: 
       -QU = {st2 => &L2:List<&2, U32> -> {R.Unpack.res(Lg.St.reg(st2, 8n), Lg.St.reg(st2, 9n), ax) &&
       Hp.H(x, R.Regs.with(st2, cregs), L2, R.Unpack.rts(ax, Lg.St.reg(st2, 11n), Lg.St.reg(st2, 12n), rs), fs,
         Con{Hp.Ch{ce, e}, Con{Hp.Ch{ca, Con{A.Ag{q, k, ax}, rest}}, chs}}) &&
-      R.Kept(S, st2, L, [8n, 9n, 11n, 12n]) && Nat.is_le(List.length(&2, U32, L2), Nat.add(wp.ucost(ax), List.length(&2, U32, L))) &&
-      R.Hw(S, st2, Hp.Cx.fi(x), Nat.add(wp.ucost(ax), List.length(&2, U32, L))) && Nat.is_le(R.Stat(st2), R.Stat(S)) &&
+      R.Kept(S, st2, L, [8n, 9n, 11n, 12n]) && Nat.is_le(List.length(&2, U32, L2), Nat.add(R.Unpack.cost(ax), List.length(&2, U32, L))) &&
+      R.Hw(S, st2, Hp.Cx.fi(x), Nat.add(R.Unpack.cost(ax), List.length(&2, U32, L))) && Nat.is_le(R.Stat(st2), R.Stat(S)) &&
       I.ImgOK.agree(x, Lg.St.cells(S), Lg.St.cells(st2)) == True{} : Bool} : Cr.Cir.State -> Type}
       +chs1 = {Con{Hp.Ch{ce, e}, Con{Hp.Ch{ca, Con{A.Ag{q, k, ax}, rest}}, chs}} : List<&2, Hp.Ch>}
       +st_h = {Wk.wk.with_regs(s, cregs) : Cr.Cir.State}
       +hnU = wp.wx_hn_of(x, st_h, L, ca, ax, Wk.wk.chs_con_wx_info(x, st_h, L, rs, fs, chs, ce, e, ca, q, k, ax, rest, hs))
-      +bu = I.Cells.bytes(Hp.Cx.fi(x), Nat.add(wp.ucost(ax), List.length(&2, U32, L)))
-      +hcost = wp.arith_cost(List.length(&2, U32, L), Pg.Term.size(h), Wk.wk.pot(Con{A.Ag{q, k, ax}, rest}), N, wp.ucost(ax),
+      +bu = I.Cells.bytes(Hp.Cx.fi(x), Nat.add(R.Unpack.cost(ax), List.length(&2, U32, L)))
+      +hcost = wp.arith_cost(List.length(&2, U32, L), Pg.Term.size(h), Wk.wk.pot(Con{A.Ag{q, k, ax}, rest}), N, R.Unpack.cost(ax),
         hn, Wk.wk.size_pos(h), wp.ucost_le(ax))
-      +hbu = wp.bytes_le(Hp.Cx.fi(x), Nat.add(wp.ucost(ax), List.length(&2, U32, L)), N, hcost)
+      +hbu = wp.bytes_le(Hp.Cx.fi(x), Nat.add(R.Unpack.cost(ax), List.length(&2, U32, L)), N, hcost)
       tU = unpack_fn(extra, True{}, x, S, cregs, L, rs, fs, chs1, 6n, 8n, 9n, 11n, 12n, wx, ax, hs, {==}, hnU, {==}, hb)
       tw = Lg.tot.wk.go(funcs, True{}, wp.prj_call_u(), S, bu, b, QU, KU, Lg.No, Lg.No, hbu,
         y => qu => wp.after_unpack(dec_fn, rel_fn, extra, x, cregs, rs, fs, chs, st0, N, h, ih, hb, q, k, ax, rest, ca, s, L, tc, ce, e, r8, r9, r10, r11, r12, r13, r14, r15, hs, himg, hat, hwin, hn, hhw, hst, hfx, hout, houtn, hzF, y, qu),

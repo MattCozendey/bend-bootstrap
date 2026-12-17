@@ -21,6 +21,7 @@ import ../heap/spec.bend as Hp
 import ../image/spec.bend as I
 import ./spec.bend as R
 import ./dec.bend as Dc
+import ./unpack.bend as Up
 import ./walk.bend as Wk
 import ./walk_cases.bend as Wc
 import ./walk_app.bend as Wa
@@ -55,9 +56,10 @@ def wg.rel_fn() -> Wk.wk.RelSpec():
     R.release_arg.spec(extra, x, st, L, rs, fs, chs, r, c, ag, as, hs, hr,
       wg.rel_hw(x, st, L, rs, fs, Con{Hp.Ch{c, Con{ag, as}}, chs}, r, c, hs, hr, hns))
 
-# R.unpack.spec, once its statement has the budget wp.ucost (WALK_MEASURE)
 def wg.unpack_fn() -> Wp.wp.UnpackSpec():
-  ?TODO
+  extra => in_func => x => st => sv => L => rs => fs => chs => s => o1 => o2 => o3 => o4 => c => t =>
+    hs => hr => hn => ho => hb =>
+      R.unpack.spec(extra, in_func, x, st, sv, L, rs, fs, chs, s, o1, o2, o3, o4, c, t, hs, hr, hn, ho, hb)
 
 # The dispatcher
 # --------------

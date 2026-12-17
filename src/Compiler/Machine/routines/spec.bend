@@ -376,6 +376,23 @@ def Regs.with(st: Cr.Cir.State, +regs: List<&2, U32>) -> Cr.Cir.State:
     case Cr.Cir.State{_, cells, free, next, first, image, pages, limit, input, out, outn}:
       Cr.Cir.State{regs, cells, free, next, first, image, pages, limit, input, out, outn}
 
+# the most cells that FN.unpack_pair takes for the term t: 3 for a pair whose
+# first part is a label (the form of a compact word, u32, nat or con: its
+# cell may be compact), else 0 (a T.tup cell, or no pair)
+def Unpack.cost_fst(a: Bk.Term) -> Nat:
+  match a:
+    case Bk.Term.Lab{_}:
+      3n
+    case _:
+      0n
+
+def Unpack.cost(t: Bk.Term) -> Nat:
+  match t:
+    case Bk.Term.Tup{_, a, _}:
+      Unpack.cost_fst(a)
+    case _:
+      0n
+
 # the registers that FN.unpack_pair's results go to: below n, apart
 def Unpack.outs(+o1: Nat, +o2: Nat, +o3: Nat, +o4: Nat, +n: Nat) -> Bool:
   Nat.is_lt(o1, n) && Nat.is_lt(o2, n) && Nat.is_lt(o3, n) && Nat.is_lt(o4, n) &&
@@ -771,7 +788,7 @@ law walk.spec:
 # a helper function): when t is a pair Tup{p, a, b} (a T.tup cell, or a
 # compact word, u32, nat or con value) its parts are two new owned roots, in
 # o3 and o4, o1 is 2 and o2 is p's bits; else o1 is 1. c keeps its pointer;
-# at most 3 cells are taken (out of memory only below them)
+# Unpack.cost bounds allocation and the memory needed to avoid failure
 law unpack.spec:
   for +extra: List<&2, Cr.Cir.Func>
   for +in_func: Bool
@@ -796,11 +813,11 @@ law unpack.spec:
   for +ho: {Unpack.outs(o1, o2, o3, o4, Lg.St.nregs(st)) == True{} : Bool}
   for +hb: {Nat.is_le(List.length(&2, Hp.Rt, rs), 64n) == True{} : Bool}
   Lg.Tot.go(Funcs(extra), in_func, Mc.M.fn_call(Mc.FN.unpack_pair(), [Mc.M.g(s)], [o1, o2, o3, o4], True{}), st,
-    I.Cells.bytes(Hp.Cx.fi(x), 3n+List.length(&2, U32, L)),
+    I.Cells.bytes(Hp.Cx.fi(x), Nat.add(Unpack.cost(t), List.length(&2, U32, L))),
     st2 => &L2:List<&2, U32> -> {Unpack.res(Lg.St.reg(st2, o1), Lg.St.reg(st2, o2), t) &&
       Hp.H(x, Regs.with(st2, sv), L2, Unpack.rts(t, Lg.St.reg(st2, o3), Lg.St.reg(st2, o4), rs), fs, chs) &&
-      Kept(st, st2, L, [o1, o2, o3, o4]) && Nat.is_le(List.length(&2, U32, L2), 3n+List.length(&2, U32, L)) &&
-      Hw(st, st2, Hp.Cx.fi(x), 3n+List.length(&2, U32, L)) && Nat.is_le(Stat(st2), Stat(st)) &&
+      Kept(st, st2, L, [o1, o2, o3, o4]) && Nat.is_le(List.length(&2, U32, L2), Nat.add(Unpack.cost(t), List.length(&2, U32, L))) &&
+      Hw(st, st2, Hp.Cx.fi(x), Nat.add(Unpack.cost(t), List.length(&2, U32, L))) && Nat.is_le(Stat(st2), Stat(st)) &&
       I.ImgOK.agree(x, Lg.St.cells(st), Lg.St.cells(st2)) == True{} : Bool},
     Lg.No)
 
