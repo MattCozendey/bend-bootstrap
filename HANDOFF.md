@@ -105,10 +105,11 @@ location in the error.
 
 | File | State | What remains |
 |---|---|---|
-| `Machine/routines/walk.bend` | all helpers check | `R.walk.spec`: the proof must be written again for the new walk (old proof: `wk.walk_spec_go`, about 10k lines in 9b26ed3). Can use the new `R.unpack.spec` |
-| `Machine/routines/copy.bend` | 417/417, the law is `?TODO` | `R.copy.spec`: a new loop invariant for `Fn.copy`/`Fn.copy_slow` (build stack, todo bits, poison, compact cells). Old proof about 25k lines |
+| `Machine/routines/walk.bend` | all defs check; the law fill is a bare `TODO` | Frame done: `wk.walk_top` proves the whole walk call from the loop invariant `wk.Rec`. The cases leaf, tag, tup and efq are done (`wk.walk_*`), with `wk.loop_step`, `wk.fin` and `wk.IH`. Open: the cases Lam/Mat/App (`walk_cases.bend`) and Prj (`walk_prj.bend`), then the dispatcher `wk.walk_go`. Plan in 6 |
+| `Machine/routines/walk_cases.bend`, `walk_prj.bend` (new) | in progress | `wc.walk_lam/mat/app` and `wp.walk_prj`, each proving `wk.Rec(..., term)`, with the induction hypothesis as a parameter |
+| `Machine/routines/copy.bend` | 455/455, the law is `?TODO` | `cp.copy_spec_of` gives the law from ONE obligation, `hslow`: the run of `Fn.copy_slow`'s body in its callee frame. The fast paths (share, local Var 0) are done. Open: the slow body (Var root, then the build-stack loop). It may go in a new `copy_slow.bend`. Plan in 6 |
 | `Machine/routines/unpack.bend` (new) + `routines/spec.bend` | in progress | New internal law `unpack.spec` for `FN.unpack_pair` (used by Prj and walk) |
-| `Machine/moves/ret.bend` | 462/463 | `Mv.mv.ret.tupa`: the skeleton checks, with one `?TODO` (plan in 6). `rt.let.after_one` fails only because the copy/walk imports are commented out (`# TEMP`). Turn them back on when copy and walk check |
+| `Machine/moves/ret.bend` | all but 1 check | `Mv.mv.ret.tupa`: the skeleton checks, with one `?TODO` (plan in 6). `rt.let.after_one` fails only because the copy/walk imports are commented out (`# TEMP`). Turn them back on when copy and walk check |
 | `Machine/moves/call.bend` | loads; first part checks | 3 of 10 laws proven (`call.frames`, `ret.app.lam`, `ret.fun.lam`). Plan in 6 |
 | `Codegen/sem_vm.bend` | all defs check | Section 4: `CgIncOk`, `CgReleaseOk`, `CgMakeOk` and `CgMake4Ok` are done (crg/`StripStateRegs` form). Next: adapters to sem_expr's `IncSS`/`DecSS`/`MakeSS`, then `CgDecOk` and the other routines, then Part B |
 | `Codegen/sem_expr.bend` | 335/336 | 9 of the 27 `se.op.*` laws are proven (`img_agree_refl/trans`, `mem_ok_trans`, `frame_below_trans`, `cgh_nregs`, `env_ok_cons`, `static_root`, `var`, `q0_var`). Next: `ret_val` (it unblocks the last failing def, `tail_zero`), then the laws that use `make`, then the main theorem. Routine behaviour enters as premise types in CgH form (real state, `chs = []`, no crg) defined here: `IncSS` exists; `DecSS` and `MakeSS` are planned. All open `se.op` laws take `hmem: MemOk(x, st, st, L, bd)` |
@@ -130,6 +131,40 @@ Proof chain: sem_vm Section 4 → `se.op.*` → sem_expr's main theorem → (sem
    then `bun run selfhost` to build `src/main.wasm` again (3.8.7).
 
 ## 6. Plans for the large proofs
+
+### `R.walk.spec` (`routines/walk*.bend`)
+
+The fill, once the cases exist: `wk.walk_top(extra, x, st, L, rs, fs, chs, tc, tt, ca, xs, hs, hw,
+<proof of wk.Rec for tt>)`.
+
+1. The cases Lam (about 700 lines), Mat (about 1,200), App (about 1,800) and Prj (4,000 or more).
+   Port 9b26ed3's `walk_lam`/`walk_mat`/`walk_app`/`walk_prj` to the registers inside the
+   function. Use `wk.loop_step`, `wk.fin` and `wk.IH`; `wk.pot` pays for the extra cells. Copy the
+   form of `wk.walk_tup`, `wk.walk_efq` and `wk.walk_set4`.
+   - The general path of Prj uses `R.unpack.spec` with `st = cst`, `sv = cregs`, `s = 6`, outs
+     `[8, 9, 11, 12]` and `in_func = True`.
+   - The fast paths of Prj (con, nat, word) loop over Mat chains, so recurse on size (fuel). They
+     copy the header from field 0, so they may need a more general `R.h.arg`.
+2. The dispatcher `wk.walk_go`: recurse on fuel `n` with `size(sub) ≤ n`. Each case gets
+   `ih = s => h => walk_go(k, s, ...)`. The cases must be defs, because a function premise can be
+   used only once. Put it, and the law fill, in a file that imports both case files.
+3. Budget: check the measure `|L| + 2·size(sub) + pot(cells, ca) ≤ 2 + N` in `wk.Rec` against
+   the fast paths of Prj.
+
+### `R.copy.spec` (`routines/copy.bend`)
+
+The fill: `cp.copy_spec_of(extra, ..., hs, hc, he, hb, hfv => hv => <slow lemma>)`. The slow
+lemma runs `cp.fn_body(Mc.Fn.copy_slow())` on `cp.with_regs(st, [c, ce, cl, 0, …])` (14
+registers), with the budget `R.Copy.budget` and the post `cp.FPost`.
+
+1. Var root (fv ≠ 0): if `F2 < clen`, run `nth_in(12, 13)` inside the frame, then inc (post via
+   `cp.tot_inc_in` + `cp.fpost_local`). Else make a poison cell inside the frame
+   (`cp.wp_make_room`).
+2. Any other root: the build loop. Port the old invariant from 9b26ed3 (`cp.Env`, `cp.Frame`,
+   `cp.FrameOK`, `cp.StackOK`, `cp.Inv`, `step_finish/share/local/poison/push/todo`,
+   `while_loop`, `copy_init`, `copy_exit`, `copy_assemble`) to 4-field cells (todo bits
+   8192/16384 in fields 2 and 3), the callee frame's registers, and make with field 1 = cs
+   directly. Exit: set 3 = f2(g10), release 10, then `cp.FPost`.
 
 ### `Mv.mv.ret.tupa` (`moves/ret.bend`)
 

@@ -1152,7 +1152,7 @@ def si.vkeep_vm.inv(z: Bool, r: Maybe<&2, Bk.Term>, +x: Hp.Cx, +m: Cr.Cir.Cells,
     case False{} None{}:
       Empty.absurd(G, si.some.ne(Bk.Term, t, h))
 
-def si.vkeep_cg.intro(+z: Bool, +r: Maybe<&2, Bk.Term>, +x: Hp.Cx, +meta: Mc.Img.Trie, +m: Cr.Cir.Cells, +c: U32, +d: Nat, +t: Bk.Term,
+def si.vkeep_cg.intro(+z: Bool, -r: Maybe<&2, Bk.Term>, +x: Hp.Cx, +meta: Mc.Img.Trie, +m: Cr.Cir.Cells, +c: U32, +d: Nat, +t: Bk.Term,
   +hz: {z == False{} : Bool}, +hr: {r == Some{t} : Maybe<&2, Bk.Term>}, +hc: {SS.V.chk(x, meta, m, c, d, t) == True{} : Bool}) ->
   {SS.V.keep(z, r, x, meta, m, c, d) == Some{t} : Maybe<&2, Bk.Term>}:
   %Equal.sym(Bool, z, False{}, hz) : {SS.V.keep(_, r, x, meta, m, c, d) == Some{t} : Maybe<&2, Bk.Term>}
@@ -1527,8 +1527,8 @@ def si.nat.eq1(n: Nat, +h: {Nat.is_eq(n, 1n) == True{} : Bool}) -> {n == 1n : Na
 # Core V.tm lift from Hp.V.tm (VM heap m0) to SS.V.tm (Codegen heap m1) via SI.CellRel
 def si.vtm.lift.step(
   +g: Nat, +x: Hp.Cx, +meta: Mc.Img.Trie, +m0: Cr.Cir.Cells, +m1: Cr.Cir.Cells, +c: U32, +d: Nat, +t: Bk.Term,
-  -r20: Nat -> Maybe<&2, Bk.Term>, -r30: Nat -> Maybe<&2, Bk.Term>,
-  -r3p0: U32 -> Nat -> Nat -> (Bk.Term -> Bk.Term -> Maybe<&2, Bk.Term>) -> Maybe<&2, Bk.Term>,
+  r20: Nat -> Maybe<&2, Bk.Term>, r30: Nat -> Maybe<&2, Bk.Term>,
+  r3p0: U32 -> Nat -> Nat -> (Bk.Term -> Bk.Term -> Maybe<&2, Bk.Term>) -> Maybe<&2, Bk.Term>,
   -r21: Nat -> Maybe<&2, Bk.Term>, -r31: Nat -> Maybe<&2, Bk.Term>,
   -r3p1: U32 -> Nat -> Nat -> (Bk.Term -> Bk.Term -> Maybe<&2, Bk.Term>) -> Maybe<&2, Bk.Term>,
   +hr: SI.CellRel<x, meta, m0, m1>,
@@ -4595,7 +4595,7 @@ def si.vkeep_cg.inv(z: Bool, r: Maybe<&2, Bk.Term>, +x: Hp.Cx, +meta: Mc.Img.Tri
     case False{} None{}:
       Empty.absurd(G, si.some.ne(Bk.Term, t, h))
 
-def si.vkeep_vm.intro(+z: Bool, +r: Maybe<&2, Bk.Term>, +x: Hp.Cx, +m: Cr.Cir.Cells, +c: U32, +d: Nat, +t: Bk.Term,
+def si.vkeep_vm.intro(+z: Bool, -r: Maybe<&2, Bk.Term>, +x: Hp.Cx, +m: Cr.Cir.Cells, +c: U32, +d: Nat, +t: Bk.Term,
   +hz: {z == False{} : Bool}, +hr: {r == Some{t} : Maybe<&2, Bk.Term>}, +hc: {Hp.V.chk(x, m, c, d, t) == True{} : Bool}) ->
   {Hp.V.keep(z, r, x, m, c, d) == Some{t} : Maybe<&2, Bk.Term>}:
   %Equal.sym(Bool, z, False{}, hz) : {Hp.V.keep(_, r, x, m, c, d) == Some{t} : Maybe<&2, Bk.Term>}
@@ -4923,8 +4923,8 @@ def si.build.ref_absurd_full(+tag: Nat, +x: Hp.Cx, +m: Cr.Cir.Cells, +p: U32, +c
 
 def si.vtm.to_vm.step(
   +ds: List<&2, Bk.Def>, +k: U32, +first: U32, +meta: Mc.Img.Trie, +m0: Cr.Cir.Cells, +c: U32, +d: Nat, +t: Bk.Term,
-  -r20: Nat -> Maybe<&2, Bk.Term>, -r30: Nat -> Maybe<&2, Bk.Term>,
-  -r3p0: U32 -> Nat -> Nat -> (Bk.Term -> Bk.Term -> Maybe<&2, Bk.Term>) -> Maybe<&2, Bk.Term>,
+  r20: Nat -> Maybe<&2, Bk.Term>, r30: Nat -> Maybe<&2, Bk.Term>,
+  r3p0: U32 -> Nat -> Nat -> (Bk.Term -> Bk.Term -> Maybe<&2, Bk.Term>) -> Maybe<&2, Bk.Term>,
   -r21: Nat -> Maybe<&2, Bk.Term>, -r31: Nat -> Maybe<&2, Bk.Term>,
   -r3p1: U32 -> Nat -> Nat -> (Bk.Term -> Bk.Term -> Maybe<&2, Bk.Term>) -> Maybe<&2, Bk.Term>,
   +hk0: {SS.V.keep(U32.is_zero(c), Hp.V.build(U32.to_nat(Hp.Tg(m0, c)), I.Cx.of(ds, k, first), m0, c, d, Hp.V.quan(Hp.Qn(m0, c)), r20, r30, r3p0), I.Cx.of(ds, k, first), meta, m0, c, d) == Some{t} : Maybe<&2, Bk.Term>},
@@ -5189,9 +5189,11 @@ def si.shape.mode0(st0: Cr.Cir.State, st1: Cr.Cir.State, sh: SI.ShapeRel<st0, st
 
 def si.shape.reg(+st0: Cr.Cir.State, +st1: Cr.Cir.State, +r: Nat, sh: SI.ShapeRel<st0, st1>) ->
   {Lg.Reg(st1, r) == Lg.Reg(st0, r) : Maybe<&2, U32>}:
-  match sh:
-    case SI.ShapeRel{+erg, +_, +_, +_, +_, +_, +_, +_, +_, +_, +_}:
-      Equal.cong(List<&2, U32>, Maybe<&2, U32>, z => List.get(&2, U32, z, r), Lg.St.regs(st1), Lg.St.regs(st0), erg)
+  match st0 st1 sh:
+    case Cr.Cir.State{+rg0, _, _, _, _, _, _, _, _, _, _}
+         Cr.Cir.State{+rg1, _, _, _, _, _, _, _, _, _, _}
+         SI.ShapeRel{+erg, +_, +_, +_, +_, +_, +_, +_, +_, +_, +_}:
+      Equal.cong(List<&2, U32>, Maybe<&2, U32>, z => List.get(&2, U32, z, r), rg1, rg0, erg)
 
 def si.shape.st_reg(+st0: Cr.Cir.State, +st1: Cr.Cir.State, +r: Nat, sh: SI.ShapeRel<st0, st1>) ->
   {Lg.St.reg(st1, r) == Lg.St.reg(st0, r) : U32}:
@@ -5207,7 +5209,7 @@ def si.snr.free_list(n: Nat, +m0: Cr.Cir.Cells, +m1: Cr.Cir.Cells, +c: U32, +h: 
   {Hp.Free.list(n, m1, c) == Hp.Free.list(n, m0, c) : Maybe<&2, List<&2, U32>>}:
   match n:
     case 0n: {==}
-    case 1n+k:
+    case 1n+(+k):
       +et = si.snr.tg(m0, m1, c, h)
       +e1 = si.snr.f1(m0, m1, c, h)
       +er = Equal.trans(Maybe<&2, List<&2, U32>>,
@@ -5323,7 +5325,7 @@ def si.snr.vrefs(L: List<&2, U32>, +m0: Cr.Cir.Cells, +m1: Cr.Cir.Cells, +c: U32
   {Hp.V.refs(L, m1, c) == Hp.V.refs(L, m0, c) : Nat}:
   match L:
     case Nil{}: {==}
-    case Con{+l, rest}:
+    case Con{+l, +rest}:
       si.cong2(List<&2, U32>, Nat, Nat, ps => r => Nat.add(Hp.V.occ(ps, c), r),
         Hp.Ptrs(m1, l), Hp.Ptrs(m0, l), Hp.V.refs(rest, m1, c), Hp.V.refs(rest, m0, c),
         si.snr.ptrs(m0, m1, l, h), si.snr.vrefs(rest, m0, m1, c, h))
@@ -5376,7 +5378,7 @@ def si.snr.clo_go(cs: List<&2, U32>, +x: Hp.Cx, +st0: Cr.Cir.State, +st1: Cr.Cir
   {Hp.Clo.go(cs, x, st1, L) == Hp.Clo.go(cs, x, st0, L) : Bool}:
   match cs:
     case Nil{}: {==}
-    case Con{+c, rest}:
+    case Con{+c, +rest}:
       %Equal.sym(List<&2, U32>, Hp.Ptrs(Lg.St.cells(st1), c), Hp.Ptrs(Lg.St.cells(st0), c), si.snr.ptrs(Lg.St.cells(st0), Lg.St.cells(st1), c, h)) :
         {Hp.V.all.in(_, x, st1, L) && Hp.Clo.go(rest, x, st1, L) == Hp.Clo.go(Con{c, rest}, x, st0, L) : Bool}
       si.cong2(Bool, Bool, Bool, a => b => a && b,
@@ -5395,7 +5397,7 @@ def si.snr.vcells_ptrs(ps: List<&2, U32>, +st0: Cr.Cir.State, +st1: Cr.Cir.State
   {Hp.V.cells.ptrs(ps, st1) == Hp.V.cells.ptrs(ps, st0) : List<&2, U32>}:
   match ps:
     case Nil{}: {==}
-    case Con{+p, rest}:
+    case Con{+p, +rest}:
       +ec = Equal.trans(List<&2, U32>, Hp.V.cells(U32.to_nat(Lg.St.next(st1)), Lg.St.cells(st1), p),
         Hp.V.cells(U32.to_nat(Lg.St.next(st0)), Lg.St.cells(st1), p),
         Hp.V.cells(U32.to_nat(Lg.St.next(st0)), Lg.St.cells(st0), p),
@@ -5410,7 +5412,7 @@ def si.snr.rts_cells(rs: List<&2, Hp.Rt>, +st0: Cr.Cir.State, +st1: Cr.Cir.State
   {Hp.Rts.cells(rs, st1) == Hp.Rts.cells(rs, st0) : List<&2, U32>}:
   match rs:
     case Nil{}: {==}
-    case Con{Hp.Rt{+c, _, _}, rest}:
+    case Con{Hp.Rt{+c, _, _}, +rest}:
       +ec = Equal.trans(List<&2, U32>, Hp.V.cells(U32.to_nat(Lg.St.next(st1)), Lg.St.cells(st1), c),
         Hp.V.cells(U32.to_nat(Lg.St.next(st0)), Lg.St.cells(st1), c),
         Hp.V.cells(U32.to_nat(Lg.St.next(st0)), Lg.St.cells(st0), c),
@@ -5436,7 +5438,7 @@ def si.snr.frs_cells(fs: List<&2, A.AF>, +st0: Cr.Cir.State, +st1: Cr.Cir.State,
   {Hp.Frs.cells(fs, st1, c) == Hp.Frs.cells(fs, st0, c) : List<&2, U32>}:
   match fs:
     case Nil{}: {==}
-    case Con{_, rest}:
+    case Con{_, +rest}:
       +m0 = Lg.St.cells(st0)
       +m1 = Lg.St.cells(st1)
       +ep = Equal.trans(List<&2, U32>, Hp.V.cells.ptrs(Hp.Ptrs(m1, c), st1), Hp.V.cells.ptrs(Hp.Ptrs(m0, c), st1), Hp.V.cells.ptrs(Hp.Ptrs(m0, c), st0),
@@ -5467,7 +5469,7 @@ def si.snr.chs_nodes(chs: List<&2, Hp.Ch>, +m0: Cr.Cir.Cells, +m1: Cr.Cir.Cells,
   {Hp.Chs.nodes(chs, m1) == Hp.Chs.nodes(chs, m0) : List<&2, U32>}:
   match chs:
     case Nil{}: {==}
-    case Con{Hp.Ch{+c, +as}, rest}:
+    case Con{Hp.Ch{+c, +as}, +rest}:
       si.cong2(List<&2, U32>, List<&2, U32>, List<&2, U32>, a => b => List.append(&2, U32, a, b),
         Hp.Chs.nodes.go(as, m1, c), Hp.Chs.nodes.go(as, m0, c),
         Hp.Chs.nodes(rest, m1), Hp.Chs.nodes(rest, m0),
@@ -5478,7 +5480,7 @@ def si.snr.chs_cells_go(as: List<&2, A.Ag>, +st0: Cr.Cir.State, +st1: Cr.Cir.Sta
   {Hp.Chs.cells.go(as, st1, c) == Hp.Chs.cells.go(as, st0, c) : List<&2, U32>}:
   match as:
     case Nil{}: {==}
-    case Con{_, rest}:
+    case Con{_, +rest}:
       +m0 = Lg.St.cells(st0)
       +m1 = Lg.St.cells(st1)
       +ep = Equal.trans(List<&2, U32>, Hp.V.cells.ptrs(Hp.Ptrs(m1, c), st1), Hp.V.cells.ptrs(Hp.Ptrs(m0, c), st1), Hp.V.cells.ptrs(Hp.Ptrs(m0, c), st0),
@@ -5499,7 +5501,7 @@ def si.snr.chs_cells(chs: List<&2, Hp.Ch>, +st0: Cr.Cir.State, +st1: Cr.Cir.Stat
   {Hp.Chs.cells(chs, st1) == Hp.Chs.cells(chs, st0) : List<&2, U32>}:
   match chs:
     case Nil{}: {==}
-    case Con{Hp.Ch{+c, +as}, rest}:
+    case Con{Hp.Ch{+c, +as}, +rest}:
       si.cong2(List<&2, U32>, List<&2, U32>, List<&2, U32>, a => b => List.append(&2, U32, a, b),
         Hp.Chs.cells.go(as, st1, c), Hp.Chs.cells.go(as, st0, c),
         Hp.Chs.cells(rest, st1), Hp.Chs.cells(rest, st0),
@@ -5530,12 +5532,11 @@ def si.snr.vstat(L: List<&2, U32>, +m0: Cr.Cir.Cells, +m1: Cr.Cir.Cells, +h: SI.
         Hp.V.stat(rest, m1), Hp.V.stat(rest, m0), si.snr.vstat(rest, m0, m1, h))
 
 def si.shape.vheld(+st0: Cr.Cir.State, +st1: Cr.Cir.State, +rs: List<&2, Hp.Rt>, +fs: List<&2, A.AF>, +chs: List<&2, Hp.Ch>,
-  sh: SI.ShapeRel<st0, st1>) ->
+  +sh: SI.ShapeRel<st0, st1>) ->
   {Hp.V.held(st1, rs, fs, chs) == Hp.V.held(st0, rs, fs, chs) : List<&2, U32>}:
+  +esp = si.shape.st_reg(st0, st1, Mc.R.sp(), sh)
   match sh:
-    case SI.ShapeRel{+erg, +_, +enx, +_, +_, +_, +_, +_, +_, +_, +hsnr}:
-      +esp = Equal.cong(List<&2, U32>, U32, z => Maybe.default(&2, U32, List.get(&2, U32, z, Mc.R.sp()), 0),
-        Lg.St.regs(st1), Lg.St.regs(st0), erg)
+    case SI.ShapeRel{+_, +_, +enx, +_, +_, +_, +_, +_, +_, +_, +hsnr}:
       +erts = si.snr.rts_cells(rs, st0, st1, enx, hsnr)
       +efrs = Equal.trans(List<&2, U32>, Hp.Frs.cells(fs, st1, Lg.St.reg(st1, Mc.R.sp())),
         Hp.Frs.cells(fs, st1, Lg.St.reg(st0, Mc.R.sp())),
@@ -5554,9 +5555,9 @@ def si.shape.vheld(+st0: Cr.Cir.State, +st1: Cr.Cir.State, +rs: List<&2, Hp.Rt>,
 def si.shape.cov(+x: Hp.Cx, +st0: Cr.Cir.State, +st1: Cr.Cir.State, +L: List<&2, U32>, +rs: List<&2, Hp.Rt>,
   +fs: List<&2, A.AF>, +chs: List<&2, Hp.Ch>, +sh: SI.ShapeRel<st0, st1>) ->
   {Hp.Cov(x, st1, L, rs, fs, chs) == Hp.Cov(x, st0, L, rs, fs, chs) : Bool}:
+  +eh = si.shape.vheld(st0, st1, rs, fs, chs, sh)
   match sh:
-    case SI.ShapeRel{+erg, +a1, +enx, +a3, +a4, +a5, +a6, +a7, +a8, +a9, +hsnr}:
-      +eh = si.shape.vheld(st0, st1, rs, fs, chs, SI.ShapeRel{erg, a1, enx, a3, a4, a5, a6, a7, a8, a9, hsnr})
+    case SI.ShapeRel{+_, +_, +_, +_, +_, +_, +_, +_, +_, +_, +hsnr}:
       %Equal.sym(List<&2, U32>, Hp.V.held(st1, rs, fs, chs), Hp.V.held(st0, rs, fs, chs), eh) :
         {Hp.Cov.go(L, Lg.St.cells(st1), _) && Hp.V.all.in(_, x, st1, L) && Nat.is_le(Hp.V.stat(L, Lg.St.cells(st1)), 6144n) ==
          Hp.Cov(x, st0, L, rs, fs, chs) : Bool}

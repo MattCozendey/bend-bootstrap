@@ -9664,3 +9664,262 @@ def vm.make.cg_ok(+funcs: List<&2, Cr.Cir.Func>, hlaw: VmMake4Law(funcs), hnode:
     dst, h, Mc.M.c(1), a, b, hv, 1, av, bv, c0, mp, rm, hnr, hcg, hlen, hsp, hc0, hr, eh, {==}, ea, eb, hnref,
     z => ez => hn => vm.make.node(x, S, L, rs, ps, fs, chs, Cr.Cir.Cell{hv, 1, av, bv}, t, hs, hc, hnode, z, ez, hn),
     hlaw, hput)
+
+# 4.6 M.inc keeps what ImgOK reads, on the real cells
+# ---------------------------------------------------
+# M.inc stores only field 1 of a cell that is not STATIC; a held cell that is
+# not STATIC is live, so past the image
+
+def vm.imgok_agree_go_refl(n: Nat, +c: U32, +m: Cr.Cir.Cells) ->
+  {I.ImgOK.agree.go(n, c, m, m) == True{} : Bool}:
+  match n:
+    case 0n:
+      {==}
+    case 1n+j:
+      +hsame = vm.and_i(U32.is_eq(Hp.Fd(0n, m, c), Hp.Fd(0n, m, c)) && U32.is_eq(Hp.Fd(2n, m, c), Hp.Fd(2n, m, c)),
+        U32.is_eq(Hp.Fd(3n, m, c), Hp.Fd(3n, m, c)),
+        vm.and_i(U32.is_eq(Hp.Fd(0n, m, c), Hp.Fd(0n, m, c)), U32.is_eq(Hp.Fd(2n, m, c), Hp.Fd(2n, m, c)),
+          vm.u32_eq_refl(Hp.Fd(0n, m, c)), vm.u32_eq_refl(Hp.Fd(2n, m, c))),
+        vm.u32_eq_refl(Hp.Fd(3n, m, c)))
+      vm.and_i(Hp.V.same(m, m, c), I.ImgOK.agree.go(j, U32.inc(c), m, m), hsame, vm.imgok_agree_go_refl(j, U32.inc(c), m))
+
+def vm.imgok_agree_tbl_refl(n: Nat, +c: U32, +m: Cr.Cir.Cells) ->
+  {I.ImgOK.agree.tbl(n, c, m, m) == True{} : Bool}:
+  match n:
+    case 0n:
+      {==}
+    case 1n+j:
+      +hsame = vm.and_i(U32.is_eq(Hp.Fd(1n, m, c), Hp.Fd(1n, m, c)) && U32.is_eq(Hp.Fd(2n, m, c), Hp.Fd(2n, m, c)),
+        U32.is_eq(Hp.Fd(3n, m, c), Hp.Fd(3n, m, c)),
+        vm.and_i(U32.is_eq(Hp.Fd(1n, m, c), Hp.Fd(1n, m, c)), U32.is_eq(Hp.Fd(2n, m, c), Hp.Fd(2n, m, c)),
+          vm.u32_eq_refl(Hp.Fd(1n, m, c)), vm.u32_eq_refl(Hp.Fd(2n, m, c))),
+        vm.u32_eq_refl(Hp.Fd(3n, m, c)))
+      vm.and_i(U32.is_eq(Hp.Fd(1n, m, c), Hp.Fd(1n, m, c)) && U32.is_eq(Hp.Fd(2n, m, c), Hp.Fd(2n, m, c)) && U32.is_eq(Hp.Fd(3n, m, c), Hp.Fd(3n, m, c)),
+        I.ImgOK.agree.tbl(j, U32.inc(c), m, m), hsame, vm.imgok_agree_tbl_refl(j, U32.inc(c), m))
+
+def vm.imgok_agree_refl(+x: Hp.Cx, +m: Cr.Cir.Cells) -> {I.ImgOK.agree(x, m, m) == True{} : Bool}:
+  K.bool.or_r(U32.is_lt(Hp.Cx.im(x), 307),
+    I.ImgOK.agree.go(282n, 1, m, m) && I.ImgOK.agree.tbl(25n, Mc.I.table(), m, m) &&
+      I.ImgOK.agree.go(Nat.sub(U32.to_nat(Hp.Cx.im(x)), 307n), Mc.I.book(), m, m),
+    vm.and_i(I.ImgOK.agree.go(282n, 1, m, m) && I.ImgOK.agree.tbl(25n, Mc.I.table(), m, m),
+      I.ImgOK.agree.go(Nat.sub(U32.to_nat(Hp.Cx.im(x)), 307n), Mc.I.book(), m, m),
+      vm.and_i(I.ImgOK.agree.go(282n, 1, m, m), I.ImgOK.agree.tbl(25n, Mc.I.table(), m, m),
+        vm.imgok_agree_go_refl(282n, 1, m), vm.imgok_agree_tbl_refl(25n, Mc.I.table(), m)),
+      vm.imgok_agree_go_refl(Nat.sub(U32.to_nat(Hp.Cx.im(x)), 307n), Mc.I.book(), m)))
+
+def vm.and_false(a: Bool) -> {Bool.and(a, False{}) == False{} : Bool}:
+  match a:
+    case True{}:
+      {==}
+    case False{}:
+      {==}
+
+def vm.all_own_app_l(xs: List<&2, U32>, +ys: List<&2, U32>, +x: Hp.Cx, +st: Cr.Cir.State,
+  +h: {Hp.V.all.own(List.append(&2, U32, xs, ys), x, st) == True{} : Bool}) ->
+  {Hp.V.all.own(xs, x, st) == True{} : Bool}:
+  match xs:
+    case Nil{}:
+      {==}
+    case Con{+a, +rest}:
+      vm.and_i(Hp.V.own(x, st, a), Hp.V.all.own(rest, x, st),
+        vm.and_l(Hp.V.own(x, st, a), Hp.V.all.own(List.append(&2, U32, rest, ys), x, st), h),
+        vm.all_own_app_l(rest, ys, x, st, vm.and_r(Hp.V.own(x, st, a), Hp.V.all.own(List.append(&2, U32, rest, ys), x, st), h)))
+
+def vm.part_own.go(r: Maybe<&2, List<&2, U32>>, +x: Hp.Cx, +st: Cr.Cir.State, +L: List<&2, U32>,
+  +hp: {Hp.Part.of(r, x, st, L) == True{} : Bool}) -> {Hp.V.all.own(L, x, st) == True{} : Bool}:
+  match r:
+    case None{}:
+      K.bool.ff({Hp.V.all.own(L, x, st) == True{} : Bool}, hp)
+    case Some{+F}:
+      +all = List.append(&2, U32, L, F)
+      +h12 = vm.and_l(Hp.V.nodup(all) && Hp.V.all.own(all, x, st),
+        Nat.is_eq(List.length(&2, U32, all), Nat.sub(U32.to_nat(Lg.St.next(st)), U32.to_nat(Hp.Cx.fi(x)))), hp)
+      vm.all_own_app_l(L, F, x, st, vm.and_r(Hp.V.nodup(all), Hp.V.all.own(all, x, st), h12))
+
+# a held cell that is not STATIC is past the image
+def vm.in_nonstatic_im(+x: Hp.Cx, +st: Cr.Cir.State, +L: List<&2, U32>, +c: U32,
+  +hin: {Hp.V.in(x, st, L, c) == True{} : Bool},
+  +hfl: {Hp.Fl(Lg.St.cells(st), c, Mc.F.static()) == False{} : Bool},
+  +hown: {Hp.V.all.own(L, x, st) == True{} : Bool},
+  +himfi: {U32.is_lt(Hp.Cx.im(x), Hp.Cx.fi(x)) == True{} : Bool}) ->
+  {U32.is_lt(Hp.Cx.im(x), c) == True{} : Bool}:
+  +a = Bool.not(U32.is_zero(c)) && U32.is_le(c, Hp.Cx.im(x))
+  +h1 : {Bool.or(K.Mem(L, c), Bool.and(a, False{})) == True{} : Bool} =
+    %hfl : {Bool.or(K.Mem(L, c), Bool.and(a, _)) == True{} : Bool}
+    hin
+  +h2 : {Bool.or(K.Mem(L, c), False{}) == True{} : Bool} =
+    %vm.and_false(a) : {Bool.or(K.Mem(L, c), _) == True{} : Bool}
+    h1
+  +ho = vm.all_own_mem(L, x, st, c, hown, vm.or_f(K.Mem(L, c), h2))
+  vm.u32_lt_le(Hp.Cx.im(x), Hp.Cx.fi(x), c, himfi, vm.and_l(U32.is_le(Hp.Cx.fi(x), c), U32.is_lt(c, Lg.St.next(st)), ho))
+
+def vm.inc_store_if(ok: Bool, +x: Hp.Cx, +c: U32, +v: U32, +rg: List<&2, U32>, +cl: Cr.Cir.Cells, +fr: U32, +nx: U32,
+  +fi: U32, +im: U32, +pg: U32, +lm: U32, +in0: List<&2, Word(8n)>, +ou: List<&2, Word(8n)>, +on: U32,
+  +him: {U32.is_lt(Hp.Cx.im(x), c) == True{} : Bool}, hput: ImgPutLaw()) ->
+  OutInv(Cr.Cir.exec.store.if(ok, 1n, c, v, Cr.Cir.State{rg, cl, fr, nx, fi, im, pg, lm, in0, ou, on}),
+    z => {I.ImgOK.agree(x, cl, Lg.St.cells(z)) == True{} : Bool}):
+  match ok:
+    case True{}:
+      hput(x, cl, c, Cr.Cir.Cell.set(1n, Cr.Cir.Cells.get(cl, c), v), him)
+    case False{}:
+      Unit{}
+
+def vm.inc_store.v(mv: Maybe<&2, U32>, +x: Hp.Cx, +c: U32, +rg: List<&2, U32>, +cl: Cr.Cir.Cells, +fr: U32, +nx: U32,
+  +fi: U32, +im: U32, +pg: U32, +lm: U32, +in0: List<&2, Word(8n)>, +ou: List<&2, Word(8n)>, +on: U32,
+  +him: {U32.is_lt(Hp.Cx.im(x), c) == True{} : Bool}, hput: ImgPutLaw()) ->
+  OutInv(Cr.Cir.exec.store(1n, Some{c}, mv, Cr.Cir.State{rg, cl, fr, nx, fi, im, pg, lm, in0, ou, on}),
+    z => {I.ImgOK.agree(x, cl, Lg.St.cells(z)) == True{} : Bool}):
+  match mv:
+    case Some{+v}:
+      vm.inc_store_if(Cr.Cir.is_cell(c, im, fi, nx), x, c, v, rg, cl, fr, nx, fi, im, pg, lm, in0, ou, on, him, hput)
+    case None{}:
+      Unit{}
+
+def vm.inc_store.g(g: Maybe<&2, U32>, +x: Hp.Cx, +c: U32, +rg: List<&2, U32>, +cl: Cr.Cir.Cells, +fr: U32, +nx: U32,
+  +fi: U32, +im: U32, +pg: U32, +lm: U32, +in0: List<&2, Word(8n)>, +ou: List<&2, Word(8n)>, +on: U32,
+  +hg: {g == Some{c} : Maybe<&2, U32>},
+  +him: {U32.is_lt(Hp.Cx.im(x), c) == True{} : Bool}, hput: ImgPutLaw()) ->
+  OutInv(Cr.Cir.exec.store(1n, g, Cr.Cir.eval.op(Cr.Cir.Op.add{},
+      Cr.Cir.eval.field(1n, g, Cr.Cir.State{rg, cl, fr, nx, fi, im, pg, lm, in0, ou, on}), Some{1}),
+      Cr.Cir.State{rg, cl, fr, nx, fi, im, pg, lm, in0, ou, on}),
+    z => {I.ImgOK.agree(x, cl, Lg.St.cells(z)) == True{} : Bool}):
+  match g:
+    case Some{+c2}:
+      +him2 : {U32.is_lt(Hp.Cx.im(x), c2) == True{} : Bool} =
+        %Equal.sym(U32, c2, c, vm.some_inj(c2, c, hg)) : {U32.is_lt(Hp.Cx.im(x), _) == True{} : Bool}
+        him
+      vm.inc_store.v(Cr.Cir.eval.op(Cr.Cir.Op.add{}, Cr.Cir.eval.field(1n, Some{c2}, Cr.Cir.State{rg, cl, fr, nx, fi, im, pg, lm, in0, ou, on}), Some{1}),
+        x, c2, rg, cl, fr, nx, fi, im, pg, lm, in0, ou, on, him2, hput)
+    case None{}:
+      Unit{}
+
+def vm.inc_store(+fuel: Nat, +funcs: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +c: U32, +r: Nat,
+  +rg: List<&2, U32>, +cl: Cr.Cir.Cells, +fr: U32, +nx: U32,
+  +fi: U32, +im: U32, +pg: U32, +lm: U32, +in0: List<&2, Word(8n)>, +ou: List<&2, Word(8n)>, +on: U32,
+  +hg: {List.get(&2, U32, rg, r) == Some{c} : Maybe<&2, U32>},
+  +him: {U32.is_lt(Hp.Cx.im(x), c) == True{} : Bool}, hput: ImgPutLaw()) ->
+  OutInv(Cr.Cir.exec.go(fuel, funcs, True{}, Mc.M.st(1n, Mc.M.g(r), Mc.M.add(Mc.M.f(1n, Mc.M.g(r)), Mc.M.c(1))),
+      Cr.Cir.State{rg, cl, fr, nx, fi, im, pg, lm, in0, ou, on}),
+    z => {I.ImgOK.agree(x, cl, Lg.St.cells(z)) == True{} : Bool}):
+  match fuel:
+    case 0n:
+      vm.inc_store.g(List.get(&2, U32, rg, r), x, c, rg, cl, fr, nx, fi, im, pg, lm, in0, ou, on, hg, him, hput)
+    case 1n+_:
+      vm.inc_store.g(List.get(&2, U32, rg, r), x, c, rg, cl, fr, nx, fi, im, pg, lm, in0, ou, on, hg, him, hput)
+
+# the inner when of M.inc, past the field read: fb is the STATIC flag of c
+def vm.inc_flag(fb: Bool, +x: Hp.Cx, +c: U32, +L: List<&2, U32>, +fuel: Nat, +funcs: List<&2, Cr.Cir.Func>, +r: Nat,
+  +rg: List<&2, U32>, +cl: Cr.Cir.Cells, +fr: U32, +nx: U32,
+  +fi: U32, +im: U32, +pg: U32, +lm: U32, +in0: List<&2, Word(8n)>, +ou: List<&2, Word(8n)>, +on: U32,
+  +hfb: {Hp.Fl(cl, c, Mc.F.static()) == fb : Bool},
+  +hg: {List.get(&2, U32, rg, r) == Some{c} : Maybe<&2, U32>},
+  +hin: {Hp.V.in(x, Cr.Cir.State{rg, cl, fr, nx, fi, im, pg, lm, in0, ou, on}, L, c) == True{} : Bool},
+  +hown: {Hp.V.all.own(L, x, Cr.Cir.State{rg, cl, fr, nx, fi, im, pg, lm, in0, ou, on}) == True{} : Bool},
+  +himfi: {U32.is_lt(Hp.Cx.im(x), Hp.Cx.fi(x)) == True{} : Bool}, hput: ImgPutLaw()) ->
+  OutInv(Cr.Cir.exec.no_br(Cr.Cir.exec.if(Some{Bool.to_u32(U32.is_zero(Bool.to_u32(fb)))},
+      u => Cr.Cir.exec.go(fuel, funcs, True{}, Mc.M.st(1n, Mc.M.g(r), Mc.M.add(Mc.M.f(1n, Mc.M.g(r)), Mc.M.c(1))),
+        Cr.Cir.State{rg, cl, fr, nx, fi, im, pg, lm, in0, ou, on}),
+      u => Cr.Cir.Out.next{Cr.Cir.State{rg, cl, fr, nx, fi, im, pg, lm, in0, ou, on}})),
+    z => {I.ImgOK.agree(x, cl, Lg.St.cells(z)) == True{} : Bool}):
+  match fb:
+    case True{}:
+      vm.imgok_agree_refl(x, cl)
+    case False{}:
+      +S : Cr.Cir.State = Cr.Cir.State{rg, cl, fr, nx, fi, im, pg, lm, in0, ou, on}
+      +him = vm.in_nonstatic_im(x, S, L, c, hin, hfb, hown, himfi)
+      vm.out_inv_no_br(Cr.Cir.exec.go(fuel, funcs, True{}, Mc.M.st(1n, Mc.M.g(r), Mc.M.add(Mc.M.f(1n, Mc.M.g(r)), Mc.M.c(1))), S),
+        z => {I.ImgOK.agree(x, cl, Lg.St.cells(z)) == True{} : Bool},
+        vm.inc_store(fuel, funcs, x, c, r, rg, cl, fr, nx, fi, im, pg, lm, in0, ou, on, hg, him, hput))
+
+def vm.inc_mid.b(b: Bool, +x: Hp.Cx, +c: U32, +c3: U32, +L: List<&2, U32>, +fuel: Nat, +funcs: List<&2, Cr.Cir.Func>, +r: Nat,
+  +rg: List<&2, U32>, +cl: Cr.Cir.Cells, +fr: U32, +nx: U32,
+  +fi: U32, +im: U32, +pg: U32, +lm: U32, +in0: List<&2, Word(8n)>, +ou: List<&2, Word(8n)>, +on: U32,
+  +e3: {c == c3 : U32},
+  +hg: {List.get(&2, U32, rg, r) == Some{c} : Maybe<&2, U32>},
+  +hin: {Hp.V.in(x, Cr.Cir.State{rg, cl, fr, nx, fi, im, pg, lm, in0, ou, on}, L, c) == True{} : Bool},
+  +hown: {Hp.V.all.own(L, x, Cr.Cir.State{rg, cl, fr, nx, fi, im, pg, lm, in0, ou, on}) == True{} : Bool},
+  +himfi: {U32.is_lt(Hp.Cx.im(x), Hp.Cx.fi(x)) == True{} : Bool}, hput: ImgPutLaw()) ->
+  OutInv(Cr.Cir.exec.no_br(Cr.Cir.exec.if(
+      Cr.Cir.eval.eqz(Cr.Cir.eval.op(Cr.Cir.Op.ne{}, Cr.Cir.eval.op(Cr.Cir.Op.and{}, Cr.Cir.eval.field.if(b, 0n, cl, c3), Some{Mc.F.static()}), Some{0})),
+      u => Cr.Cir.exec.go(fuel, funcs, True{}, Mc.M.st(1n, Mc.M.g(r), Mc.M.add(Mc.M.f(1n, Mc.M.g(r)), Mc.M.c(1))),
+        Cr.Cir.State{rg, cl, fr, nx, fi, im, pg, lm, in0, ou, on}),
+      u => Cr.Cir.Out.next{Cr.Cir.State{rg, cl, fr, nx, fi, im, pg, lm, in0, ou, on}})),
+    z => {I.ImgOK.agree(x, cl, Lg.St.cells(z)) == True{} : Bool}):
+  match b:
+    case True{}:
+      +S : Cr.Cir.State = Cr.Cir.State{rg, cl, fr, nx, fi, im, pg, lm, in0, ou, on}
+      +hin3 : {Hp.V.in(x, S, L, c3) == True{} : Bool} =
+        %e3 : {Hp.V.in(x, S, L, _) == True{} : Bool}
+        hin
+      +hg3 : {List.get(&2, U32, rg, r) == Some{c3} : Maybe<&2, U32>} =
+        %e3 : {List.get(&2, U32, rg, r) == Some{_} : Maybe<&2, U32>}
+        hg
+      vm.inc_flag(Hp.Fl(cl, c3, Mc.F.static()), x, c3, L, fuel, funcs, r, rg, cl, fr, nx, fi, im, pg, lm, in0, ou, on,
+        {==}, hg3, hin3, hown, himfi, hput)
+    case False{}:
+      Unit{}
+
+def vm.inc_mid.g(g: Maybe<&2, U32>, +x: Hp.Cx, +c: U32, +L: List<&2, U32>, +fuel: Nat, +funcs: List<&2, Cr.Cir.Func>, +r: Nat,
+  +rg: List<&2, U32>, +cl: Cr.Cir.Cells, +fr: U32, +nx: U32,
+  +fi: U32, +im: U32, +pg: U32, +lm: U32, +in0: List<&2, Word(8n)>, +ou: List<&2, Word(8n)>, +on: U32,
+  +hg2: {g == Some{c} : Maybe<&2, U32>},
+  +hg: {List.get(&2, U32, rg, r) == Some{c} : Maybe<&2, U32>},
+  +hin: {Hp.V.in(x, Cr.Cir.State{rg, cl, fr, nx, fi, im, pg, lm, in0, ou, on}, L, c) == True{} : Bool},
+  +hown: {Hp.V.all.own(L, x, Cr.Cir.State{rg, cl, fr, nx, fi, im, pg, lm, in0, ou, on}) == True{} : Bool},
+  +himfi: {U32.is_lt(Hp.Cx.im(x), Hp.Cx.fi(x)) == True{} : Bool}, hput: ImgPutLaw()) ->
+  OutInv(Cr.Cir.exec.no_br(Cr.Cir.exec.if(
+      Cr.Cir.eval.eqz(Cr.Cir.eval.op(Cr.Cir.Op.ne{}, Cr.Cir.eval.op(Cr.Cir.Op.and{},
+        Cr.Cir.eval.field(0n, g, Cr.Cir.State{rg, cl, fr, nx, fi, im, pg, lm, in0, ou, on}), Some{Mc.F.static()}), Some{0})),
+      u => Cr.Cir.exec.go(fuel, funcs, True{}, Mc.M.st(1n, Mc.M.g(r), Mc.M.add(Mc.M.f(1n, Mc.M.g(r)), Mc.M.c(1))),
+        Cr.Cir.State{rg, cl, fr, nx, fi, im, pg, lm, in0, ou, on}),
+      u => Cr.Cir.Out.next{Cr.Cir.State{rg, cl, fr, nx, fi, im, pg, lm, in0, ou, on}})),
+    z => {I.ImgOK.agree(x, cl, Lg.St.cells(z)) == True{} : Bool}):
+  match g:
+    case Some{+c3}:
+      vm.inc_mid.b(Cr.Cir.is_cell(c3, im, fi, nx), x, c, c3, L, fuel, funcs, r, rg, cl, fr, nx, fi, im, pg, lm, in0, ou, on,
+        Equal.sym(U32, c3, c, vm.some_inj(c3, c, hg2)), hg, hin, hown, himfi, hput)
+    case None{}:
+      Unit{}
+
+def vm.inc_outer.g(g: Maybe<&2, U32>, +x: Hp.Cx, +c: U32, +L: List<&2, U32>, +fuel: Nat, +funcs: List<&2, Cr.Cir.Func>, +r: Nat,
+  +rg: List<&2, U32>, +cl: Cr.Cir.Cells, +fr: U32, +nx: U32,
+  +fi: U32, +im: U32, +pg: U32, +lm: U32, +in0: List<&2, Word(8n)>, +ou: List<&2, Word(8n)>, +on: U32,
+  +hg: {List.get(&2, U32, rg, r) == Some{c} : Maybe<&2, U32>},
+  +hin: {Hp.V.in(x, Cr.Cir.State{rg, cl, fr, nx, fi, im, pg, lm, in0, ou, on}, L, c) == True{} : Bool},
+  +hown: {Hp.V.all.own(L, x, Cr.Cir.State{rg, cl, fr, nx, fi, im, pg, lm, in0, ou, on}) == True{} : Bool},
+  +himfi: {U32.is_lt(Hp.Cx.im(x), Hp.Cx.fi(x)) == True{} : Bool}, hput: ImgPutLaw()) ->
+  OutInv(Cr.Cir.exec.no_br(Cr.Cir.exec.if(Cr.Cir.eval.op(Cr.Cir.Op.ne{}, g, Some{0}),
+      u => Cr.Cir.exec.go(fuel, funcs, True{}, Mc.M.when(Mc.M.not(Mc.M.flag(Mc.M.g(r), Mc.F.static())),
+          Mc.M.st(1n, Mc.M.g(r), Mc.M.add(Mc.M.f(1n, Mc.M.g(r)), Mc.M.c(1)))),
+        Cr.Cir.State{rg, cl, fr, nx, fi, im, pg, lm, in0, ou, on}),
+      u => Cr.Cir.Out.next{Cr.Cir.State{rg, cl, fr, nx, fi, im, pg, lm, in0, ou, on}})),
+    z => {I.ImgOK.agree(x, cl, Lg.St.cells(z)) == True{} : Bool}):
+  match g:
+    case Some{+c2}:
+      +S : Cr.Cir.State = Cr.Cir.State{rg, cl, fr, nx, fi, im, pg, lm, in0, ou, on}
+      vm.out_inv_no_br(Cr.Cir.exec.if(Cr.Cir.eval.op(Cr.Cir.Op.ne{}, Some{c2}, Some{0}),
+          u => Cr.Cir.exec.go(fuel, funcs, True{}, Mc.M.when(Mc.M.not(Mc.M.flag(Mc.M.g(r), Mc.F.static())),
+            Mc.M.st(1n, Mc.M.g(r), Mc.M.add(Mc.M.f(1n, Mc.M.g(r)), Mc.M.c(1)))), S),
+          u => Cr.Cir.Out.next{S}), z => {I.ImgOK.agree(x, cl, Lg.St.cells(z)) == True{} : Bool},
+        vm.out_inv_if(Cr.Cir.eval.op(Cr.Cir.Op.ne{}, Some{c2}, Some{0}), z => {I.ImgOK.agree(x, cl, Lg.St.cells(z)) == True{} : Bool},
+          u => Cr.Cir.exec.go(fuel, funcs, True{}, Mc.M.when(Mc.M.not(Mc.M.flag(Mc.M.g(r), Mc.F.static())),
+            Mc.M.st(1n, Mc.M.g(r), Mc.M.add(Mc.M.f(1n, Mc.M.g(r)), Mc.M.c(1)))), S),
+          u => Cr.Cir.Out.next{S},
+          v => _ => _ => vm.inc_mid.g(List.get(&2, U32, rg, r), x, c, L, fuel, funcs, r, rg, cl, fr, nx, fi, im, pg, lm, in0, ou, on,
+            hg, hg, hin, hown, himfi, hput),
+          v => _ => _ => vm.imgok_agree_refl(x, cl)))
+    case None{}:
+      Unit{}
+
+# M.inc, run in a function, keeps what ImgOK reads
+def vm.inc_agree(+f: Nat, +funcs: List<&2, Cr.Cir.Func>, +x: Hp.Cx, st: Cr.Cir.State, +r: Nat, +c: U32, +L: List<&2, U32>,
+  +hr: {Lg.Reg(st, r) == Some{c} : Maybe<&2, U32>},
+  +hin: {Hp.V.in(x, st, L, c) == True{} : Bool},
+  +hown: {Hp.V.all.own(L, x, st) == True{} : Bool},
+  +himfi: {U32.is_lt(Hp.Cx.im(x), Hp.Cx.fi(x)) == True{} : Bool}, hput: ImgPutLaw()) ->
+  OutInv(Cr.Cir.exec.go(f, funcs, True{}, Mc.M.inc(r), st), z => {I.ImgOK.agree(x, Lg.St.cells(st), Lg.St.cells(z)) == True{} : Bool}):
+  match f st:
+    case 0n Cr.Cir.State{+rg, +cl, +fr, +nx, +fi, +im, +pg, +lm, +in0, +ou, +on}:
+      vm.inc_outer.g(List.get(&2, U32, rg, r), x, c, L, 0n, funcs, r, rg, cl, fr, nx, fi, im, pg, lm, in0, ou, on, hr, hin, hown, himfi, hput)
+    case 1n+g Cr.Cir.State{+rg, +cl, +fr, +nx, +fi, +im, +pg, +lm, +in0, +ou, +on}:
+      vm.inc_outer.g(List.get(&2, U32, rg, r), x, c, L, 1n+g, funcs, r, rg, cl, fr, nx, fi, im, pg, lm, in0, ou, on, hr, hin, hown, himfi, hput)
