@@ -50,7 +50,7 @@ def sxa.rm.child(+L: List<&2, U32>, +q: Bk.Quan, +t: Bk.Term, rest: List<&2, Cg.
         XR.xr.sz.two(0n, Pg.Term.size(t), Pg.Term.size(SX.sx.args.tm1(r, t2)), N.le_zero(4n)))
 
 def sxa.rm.next(+x: Hp.Cx, +st: Cr.Cir.State, +st1: Cr.Cir.State, +L: List<&2, U32>, +L1: List<&2, U32>,
-  +q: Bk.Quan, +t: Bk.Term, rest: List<&2, Cg.Cg.Arg>, bd: SS.Bound,
+  +q: Bk.Quan, +t: Bk.Term, rest: List<&2, Cg.Cg.Arg>, +bd: SS.Bound,
   her2: SS.ERoom(L, SX.sx.args.tm(Con{Cg.Cg.Arg{q, t}, rest}), bd),
   +hmS: {SS.MemOk(x, st, st1, L1, SS.BdShrink(bd, SX.sx.args.kr(rest))) == True{} : Bool}
 ) -> SX.sx.args.room(L1, rest, bd):
