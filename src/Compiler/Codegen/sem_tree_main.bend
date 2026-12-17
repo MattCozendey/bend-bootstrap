@@ -480,6 +480,7 @@ def stm.TaskOk(
 type STM.Kit<+x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +ctx: Cg.Cg.Ctx> is Data:
   STM.Kit{fn: @+st0:Cr.Cir.State -> @+nregs:Nat -> @+L:List<&2, U32> -> @+rs:List<&2, Hp.Rt> -> @+sp:U32 ->
     @+fs:List<&2, A.AF> -> @+hh:{SS.CgH(x, meta, nregs, st0, L, rs, sp, fs, []) == True{} : Bool} ->
+    @+hvm:{SX.sx.VmF(x, meta, st0) == True{} : Bool} ->
     SX.sx.Op(x, meta, extra, Lg.St.cells(st0), ctx)}
 
 # the def being compiled, and the kit
@@ -736,7 +737,7 @@ def stm.node_bail.go(
                           ST.st.pair_elim(SE.IncSS(extra), SE.DecSS(extra) & SE.MakeSS(extra) & SS.CtxOk(x, meta, extra, m, c0),
                             SS.Exec(x, bd, R.Funcs(extra), Cg.Cg.bail(c0, owned), st,
                               st2 => ST.TreePost(x, meta, nregs, sk, ar, qm, ul, loop_in, st, p_args, rs_caller, sp, fs, bd, st2)),
-                            kf(st, nregs, L, rs0, sp, fs, hh), _ => r1 =>
+                            kf(st, nregs, L, rs0, sp, fs, hh, hvm), _ => r1 =>
                             ST.st.pair_elim(SE.DecSS(extra), SE.MakeSS(extra) & SS.CtxOk(x, meta, extra, m, c0),
                               SS.Exec(x, bd, R.Funcs(extra), Cg.Cg.bail(c0, owned), st,
                                 st2 => ST.TreePost(x, meta, nregs, sk, ar, qm, ul, loop_in, st, p_args, rs_caller, sp, fs, bd, st2)),
