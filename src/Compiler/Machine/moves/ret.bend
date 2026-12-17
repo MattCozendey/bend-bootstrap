@@ -36,7 +36,7 @@ import ../routines/prims.bend as RP
 import ../routines/nth.bend as RN
 # TEMP: sibling workers updating dec/copy/walk
 import ../routines/dec.bend as RD
-# import ../routines/copy.bend as RC
+import ../routines/copy.bend as RC
 # import ../routines/walk.bend as RW
 import ../routines/out.bend as RO
 import ../routines/input.bend as RI
@@ -11982,8 +11982,11 @@ def rt.tp.node_u32(+x: Hp.Cx, +st2: Cr.Cir.State, +n: U32, +k: U32,
   +p = Nat.sub(U32.to_nat(Lg.St.next(st2)), 1n)
   +h0 = Equal.cong(Cr.Cir.Cell, U32, z => Cr.Cir.Cell.get(0n, z), Cr.Cir.Cells.get(m, n), Cr.Cir.Cell{Mc.M.h.u32(), 1, k, 0}, hc)
   +h2 = Equal.cong(Cr.Cir.Cell, U32, z => Cr.Cir.Cell.get(2n, z), Cr.Cir.Cells.get(m, n), Cr.Cir.Cell{Mc.M.h.u32(), 1, k, 0}, hc)
-  +hd = Equal.cong(Bool, Bool, z => Hp.V.beq(True{}, z), El.Term.is_data(t), True{}, rt.u.word_is_data(32n, k))
-  +hv = rt.u.word_vals(Hp.Cx.ds(x), 32n, k)
+  +hd : {Hp.V.beq(True{}, El.Term.is_data(t)) == True{} : Bool} =
+    Equal.cong(Bool, Bool, z => Hp.V.beq(True{}, z), El.Term.is_data(t), True{},
+      K.bool.and_i(El.Term.is_data(Hp.V.word(32n, k)), True{}, rt.u.word_is_data(32n, k), {==}))
+  +hv : {El.Eval.vals(Hp.Cx.ds(x), t, False{}) == True{} : Bool} =
+    K.bool.and_i(El.Eval.vals(Hp.Cx.ds(x), Hp.V.word(32n, k), False{}), True{}, rt.u.word_vals(Hp.Cx.ds(x), 32n, k), {==})
   +hq : {Hp.V.q.ok(1, t) == True{} : Bool} = {==}
   +hl : {Hp.V.leaf.ok(x, True{}, Hp.Fd(2n, m, n), Hp.Fd(3n, m, n), 0n, t) == True{} : Bool} = {==}
   +hfv = {(%Equal.sym(U32, Hp.Fd(0n, m, n), Mc.M.h.u32(), h0) :
@@ -12550,7 +12553,7 @@ def rt.tp.dispatch_nop(+extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +st: Cr.Cir.Sta
   +o = {A.AO.next{A.AS{True{}, Bk.Term.Tup{q, a, v}, fs}} : A.AO}
   +bud = Me.Budget(x, st, s0)
   -Q1 = rt.tp.armQ(funcs, x, st, v, q, k, a, b, fs)
-  +hnop = rt.tp.fb(funcs, x, st, v, q, k, a, b, fs, ca, foc, s, L, iv, ok, hp)
+  hnop = rt.tp.fb(funcs, x, st, v, q, k, a, b, fs, ca, foc, s, L, iv, ok, hp)
   rt.tp.nop_arm(funcs, s, bud, Q1, Lg.No, hnop)
 
 def rt.tp.dispatch_j(+extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +st: Cr.Cir.State, +v: Bk.Term, +q: Bk.Quan,
@@ -12561,8 +12564,8 @@ def rt.tp.dispatch_j(+extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +st: Cr.Cir.State
   +hp: {rt.tp.Pre(x, st, ca, foc, a, v, q, fs, s, L) == True{} : Bool},
   +htag_x: {U32.is_eq(Hp.Tg(Lg.St.cells(s), ca), Mc.T.lab()) == True{} : Bool},
   +hqt: {U32.is_eq(Mc.Img.quan(q), 1) == True{} : Bool},
-  +t3val: U32, j: Nat,
-  +ej: {U32.to_nat(U32.sub(t3val, 2)) == j : Nat},
+  j: Nat,
+  +ej: {U32.to_nat(U32.sub(Hp.Fd(2n, Lg.St.cells(s), ca), 2)) == j : Nat},
   +hj: {Nat.is_lt(j, 12n) == True{} : Bool}) ->
   Lg.Tot.with(R.Funcs(extra), rt.switch.pick(rt.tp.arms(), Mc.M.nop(), j), s,
     Me.Budget(x, st, A.AS{True{}, v, Con{A.AF{A.FK.tupa{}, q, k, a, b}, fs}}),
@@ -12571,7 +12574,7 @@ def rt.tp.dispatch_j(+extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +st: Cr.Cir.State
     case 0n: ?TODO
     case 1n:
       +hsub : {U32.to_nat(U32.sub(Mc.N.wnil(), 2)) == 1n : Nat} = {==}
-      +ei = rt.tp.idx_of_hit(t3val, Mc.N.wnil(), 1n, hsub, ej)
+      +ei = rt.tp.idx_of_hit(Hp.Fd(2n, Lg.St.cells(s), ca), Mc.N.wnil(), 1n, hsub, ej)
       rt.tp.arm_wnil(extra, x, st, v, q, k, a, b, fs, iv, ok, ca, foc, s, L, hp, htag_x, hqt, ei)
     case 2n: ?TODO
     case 3n: rt.tp.dispatch_nop(extra, x, st, v, q, k, a, b, fs, iv, ok, ca, foc, s, L, hp)
@@ -12583,31 +12586,16 @@ def rt.tp.dispatch_j(+extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +st: Cr.Cir.State
     case 9n: ?TODO
     case 10n:
       +hsub : {U32.to_nat(U32.sub(Mc.N.zero(), 2)) == 10n : Nat} = {==}
-      +ei = rt.tp.idx_of_hit(t3val, Mc.N.zero(), 10n, hsub, ej)
+      +ei = rt.tp.idx_of_hit(Hp.Fd(2n, Lg.St.cells(s), ca), Mc.N.zero(), 10n, hsub, ej)
       rt.tp.arm_zero(extra, x, st, v, q, k, a, b, fs, iv, ok, ca, foc, s, L, hp, htag_x, hqt, ei)
     case 11n: ?TODO
     case 12n: K.bool.ff(Lg.Tot.with(R.Funcs(extra), rt.switch.pick(rt.tp.arms(), Mc.M.nop(), 12n), s,
       Me.Budget(x, st, A.AS{True{}, v, Con{A.AF{A.FK.tupa{}, q, k, a, b}, fs}}),
       rt.tp.armQ(R.Funcs(extra), x, st, v, q, k, a, b, fs), Lg.No), hj)
-    case 13n+_: K.bool.ff(Lg.Tot.with(R.Funcs(extra), rt.switch.pick(rt.tp.arms(), Mc.M.nop(), 13n+_), s,
+    case 13n+p: K.bool.ff(Lg.Tot.with(R.Funcs(extra), rt.switch.pick(rt.tp.arms(), Mc.M.nop(), 13n+p), s,
       Me.Budget(x, st, A.AS{True{}, v, Con{A.AF{A.FK.tupa{}, q, k, a, b}, fs}}),
       rt.tp.armQ(R.Funcs(extra), x, st, v, q, k, a, b, fs), Lg.No), hj)
 
-def rt.tp.dispatch_hit(+extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +st: Cr.Cir.State, +v: Bk.Term, +q: Bk.Quan,
-  +k: Bool, +a: Bk.Term, +b: Bk.Term, +fs: List<&2, A.AF>,
-  +iv: {R.MInv(x, st, A.AS{True{}, v, Con{A.AF{A.FK.tupa{}, q, k, a, b}, fs}}) == True{} : Bool},
-  +ok: {A.AS.ok0(Hp.Cx.ds(x), A.AS{True{}, v, Con{A.AF{A.FK.tupa{}, q, k, a, b}, fs}}) == True{} : Bool},
-  +ca: U32, +foc: U32, +s: Cr.Cir.State, +L: List<&2, U32>,
-  +hp: {rt.tp.Pre(x, st, ca, foc, a, v, q, fs, s, L) == True{} : Bool},
-  +htag_x: {U32.is_eq(Hp.Tg(Lg.St.cells(s), ca), Mc.T.lab()) == True{} : Bool},
-  +hqt: {U32.is_eq(Mc.Img.quan(q), 1) == True{} : Bool},
-  +t3val: U32, j: Nat,
-  +ej: {U32.to_nat(U32.sub(t3val, 2)) == j : Nat},
-  +hj: {Nat.is_lt(j, 12n) == True{} : Bool}) ->
-  Lg.Tot.with(R.Funcs(extra), rt.switch.pick(rt.tp.arms(), Mc.M.nop(), j), s,
-    Me.Budget(x, st, A.AS{True{}, v, Con{A.AF{A.FK.tupa{}, q, k, a, b}, fs}}),
-    rt.tp.armQ(R.Funcs(extra), x, st, v, q, k, a, b, fs), Lg.No):
-  rt.tp.dispatch_j(extra, x, st, v, q, k, a, b, fs, iv, ok, ca, foc, s, L, hp, htag_x, hqt, t3val, j, ej, hj)
 
 def rt.tp.w1_prove(+extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +st: Cr.Cir.State, +v: Bk.Term, +q: Bk.Quan,
   +k: Bool, +a: Bk.Term, +b: Bk.Term, +fs: List<&2, A.AF>,
@@ -12666,7 +12654,10 @@ def rt.tp.w1_prove(+extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +st: Cr.Cir.State, 
         +lt_t3 : {Nat.is_lt(Mc.R.t3(), Lg.St.nregs(s)) == True{} : Bool} = rt.reg_lt(x, s, Mc.R.t3(), hfix, {==})
         +hp3 = rt.tp.pre_set(x, st, ca, foc, a, v, q, fs, s, L, Mc.R.t3(), t3v, {==}, {==}, {==}, {==}, {==}, {==}, hp)
         +s3 = Lg.St.set(s, Mc.R.t3(), t3v)
-        +htag3 : {U32.is_eq(Hp.Tg(Lg.St.cells(s3), ca), Mc.T.lab()) == True{} : Bool} = hbx
+        +ecells = Lg.cells.set(s, Mc.R.t3(), t3v)
+        +htag3 : {U32.is_eq(Hp.Tg(Lg.St.cells(s3), ca), Mc.T.lab()) == True{} : Bool} =
+          %Equal.sym(Cr.Cir.Cells, Lg.St.cells(s3), m, ecells) : {U32.is_eq(Hp.Tg(_, ca), Mc.T.lab()) == True{} : Bool}
+          hbx
         +hp3b : {rt.tp.Pre(x, st, ca, foc, a, v, q, fs, s3, L) == True{} : Bool} = hp3
         +vsw = U32.sub(t3v, 2)
         +he_sw : {Cr.Cir.eval(Mc.M.sub(Mc.M.g(Mc.R.t3()), Mc.M.c(2)), s3) == Some{vsw} : Maybe<&2, U32>} =
@@ -12680,17 +12671,20 @@ def rt.tp.w1_prove(+extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +st: Cr.Cir.State, 
             (j => ej => hj => et => (
               +target = Cr.Cir.br_table.target(12n, vsw, 0n)
               +etj : {target == j : Nat} = Equal.trans(Nat, target, Nat.add(j, 0n), j, et, rt.nat.add_zero_r(j))
-              +tj = rt.tp.dispatch_hit(extra, x, st, v, q, k, a, b, fs, iv, ok, ca, foc, s3, L, hp3b, htag3, hbq, t3v, j, ej, hj)
-              %Equal.sym(Nat, j, target, etj) :
+              +ej3 : {U32.to_nat(U32.sub(Hp.Fd(2n, Lg.St.cells(s3), ca), 2)) == j : Nat} =
+                %Equal.sym(Cr.Cir.Cells, Lg.St.cells(s3), m, ecells) : {U32.to_nat(U32.sub(Hp.Fd(2n, _, ca), 2)) == j : Nat}
+                ej
+              tj = rt.tp.dispatch_j(extra, x, st, v, q, k, a, b, fs, iv, ok, ca, foc, s3, L, hp3b, htag3, hbq, j, ej3, hj)
+              %Equal.sym(Nat, target, j, etj) :
                 Lg.Tot.with(funcs, rt.switch.pick(rt.tp.arms(), Mc.M.nop(), _), s3, bud,
                   rt.tp.armQ(funcs, x, st, v, q, k, a, b, fs), Lg.No)
               tj)),
             et => (
               +target = Cr.Cir.br_table.target(12n, vsw, 0n)
               +et12 : {target == 12n : Nat} = Equal.trans(Nat, target, Nat.add(12n, 0n), 12n, et, rt.nat.add_zero_r(12n))
-              +hnn = rt.tp.fb(funcs, x, st, v, q, k, a, b, fs, ca, foc, s3, L, iv, ok, hp3b)
-              +tno = rt.tp.nop_arm(funcs, s3, bud, Q1, Lg.No, hnn)
-              %Equal.sym(Nat, 12n, target, et12) :
+              hnn = rt.tp.fb(funcs, x, st, v, q, k, a, b, fs, ca, foc, s3, L, iv, ok, hp3b)
+              tno = rt.tp.nop_arm(funcs, s3, bud, Q1, Lg.No, hnn)
+              %Equal.sym(Nat, target, 12n, et12) :
                 Lg.Tot.with(funcs, rt.switch.pick(rt.tp.arms(), Mc.M.nop(), _), s3, bud,
                   rt.tp.armQ(funcs, x, st, v, q, k, a, b, fs), Lg.No)
               tno)))
@@ -12792,7 +12786,24 @@ def Mv.mv.ret.tupa(extra, x, st, v, q, k, a, b, fs, iv, ok):
       +hstat5 = Equal.trans(Bool, Nat.is_le(Me.Stat(s5), Me.Stat(st)), Nat.is_le(Me.Stat(s5), Me.Stat(s4)), True{},
         Equal.cong(Nat, Bool, z => Nat.is_le(Me.Stat(s5), z), Me.Stat(st), Me.Stat(s4), Equal.sym(Nat, Me.Stat(s4), Me.Stat(st), hstat4)),
         K.bool.and_r(Hp.H(x, s5, L5, [Hp.Rt{Hp.Fd(2n, Lg.St.cells(s4), Lg.St.reg(s4, Mc.R.sp())), 0n, a}, Hp.Rt{foc, 0n, v}], fs, []) && R.Kept(s4, s5, L5, R.Pop.scr()) && R.Shrunk(L5, L) && U32.is_eq(Lg.St.next(s5), Lg.St.next(s4)), Nat.is_le(R.Stat(s5), R.Stat(s4)), p))
-      ?TODO)))
+      +r = Mc.R.t4()
+      +s6 = Lg.St.set(s5, r, 0)
+      +hf5 = rt.h.fix(x, s5, L5, [Hp.Rt{ca, 0n, a}, Hp.Rt{foc, 0n, v}], fs, [], hH5)
+      +hlt = rt.reg_lt(x, s5, r, hf5, {==})
+      +hp6 = rt.tp.pre_intro(x, st, ca, foc, a, v, q, fs, s6, L5,
+        Hp.h.set(x, s5, L5, [Hp.Rt{ca, 0n, a}, Hp.Rt{foc, 0n, v}], fs, [], r, 0, hH5, {==}),
+        Equal.trans(Maybe<&2, U32>, Lg.Reg(s6, Mc.R.x()), Lg.Reg(s5, Mc.R.x()), Some{ca}, rt.reg.set_ne(s5, r, 0, Mc.R.x(), hlt, {==}), hrx5),
+        Equal.trans(Maybe<&2, U32>, Lg.Reg(s6, Mc.R.focus()), Lg.Reg(s5, Mc.R.focus()), Some{foc}, rt.reg.set_ne(s5, r, 0, Mc.R.focus(), hlt, {==}), hrfoc5),
+        Equal.trans(Maybe<&2, U32>, Lg.Reg(s6, Mc.R.q()), Lg.Reg(s5, Mc.R.q()), Some{Mc.Img.quan(q)}, rt.reg.set_ne(s5, r, 0, Mc.R.q(), hlt, {==}), hrq5),
+        Equal.trans(Maybe<&2, U32>, Lg.Reg(s6, Mc.R.mode()), Lg.Reg(s5, Mc.R.mode()), Some{1}, rt.reg.set_ne(s5, r, 0, Mc.R.mode(), hlt, {==}), hrmod5),
+        rt.reg.set_eq(s5, r, 0, hlt),
+        Equal.trans(U32, Lg.St.next(s6), Lg.St.next(s5), Lg.St.next(st), Lg.next.set(s5, r, 0), hnx5),
+        Equal.trans(U32, Lg.St.first(s6), Lg.St.first(s5), Lg.St.first(st), rt.first.set(s5, r, 0), hfi5),
+        (%Equal.sym(Nat, Me.Stat(s6), Me.Stat(s5), rt.stat.set(s5, r, 0)) : {Nat.is_le(_, Me.Stat(st)) == True{} : Bool}; hstat5),
+        hl5)
+      rt.tot_set(funcs, r, Mc.M.c(0), Mc.M.do([rt.tp.w1(), rt.tp.w2()]), s5, bud,
+        Mv.Next(x, st, s0, o), Mv.Halt(o), 0, {==}, hlt,
+        rt.tp.w1_prove(extra, x, st, v, q, k, a, b, fs, iv, ok, ca, foc, s6, L5, hp6)))))
   ttup = rt.tot_set(funcs, Mc.R.x(), Mc.M.f(2n, Mc.M.g(Mc.R.h())), Mc.M.do([Mc.M.pop(), Mc.M.set(Mc.R.t4(), Mc.M.c(0)), rt.tp.w1(), rt.tp.w2()]),
     s3, bud, Mv.Next(x, st, s0, o), Mv.Halt(o), ca, he_x, lt_x3, t4)
   rt.enter_noij(funcs, x, st, v, A.FK.tupa{}, q, k, a, b, fs, bud, Mv.Next(x, st, s0, o), Mv.Halt(o), iv, {==}, ttup)
