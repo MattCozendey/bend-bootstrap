@@ -39,6 +39,7 @@ import ../Machine/routines/unpack.bend as UP
 import ../Machine/moves/ret.bend as Ret
 import ./sem_vm.bend as VM
 import ./sem_tree_g3p.bend as TG3P
+import ./sem_tree_g3mc.bend as TG3MC
 
 # =============================================================================
 # 1. A node statement that runs only when a condition has a given value
@@ -592,11 +593,13 @@ def tg3m.tup.kids3(st: Cr.Cir.State,
       +bB = TG3P.tg3p.rtinb_set(S1, R0, c3, 1n+nr, c3, TG3P.tg3p.rtinb_set(S, R0, c3, nr, c2,
         TG3P.tg3p.b_of_rtin(R0, S, c3, SE.se.rtin.field(R0, S, c, 0n, 3n, hrc, hb3, STM.stm.rtin_of_b(R0, S, c, hR)))))
       +hRA : {STM.stm.ScRt1(Cg.Cg.Scrut.cell{nr}, S2, R2) == True{} : Bool} =
-        (%Equal.sym(U32, Lg.St.reg(S2, nr), c2, hcA) : {STM.stm.RtInB(R2, S2, _) == True{} : Bool};
-          (%Equal.sym(List<&2, Hp.Rt>, R2, R0, eR) : {STM.stm.RtInB(_, S2, c2) == True{} : Bool}; bA))
+        K.bool.or_l(STM.stm.RtInB(R2, S2, Lg.St.reg(S2, nr)), U32.is_eq(Lg.St.reg(S2, nr), Mc.I.lab(Mc.N.unit())),
+          (%Equal.sym(U32, Lg.St.reg(S2, nr), c2, hcA) : {STM.stm.RtInB(R2, S2, _) == True{} : Bool};
+            (%Equal.sym(List<&2, Hp.Rt>, R2, R0, eR) : {STM.stm.RtInB(_, S2, c2) == True{} : Bool}; bA)))
       +hRB : {STM.stm.ScRt1(Cg.Cg.Scrut.cell{1n+nr}, S2, R2) == True{} : Bool} =
-        (%Equal.sym(U32, Lg.St.reg(S2, 1n+nr), c3, hcB) : {STM.stm.RtInB(R2, S2, _) == True{} : Bool};
-          (%Equal.sym(List<&2, Hp.Rt>, R2, R0, eR) : {STM.stm.RtInB(_, S2, c3) == True{} : Bool}; bB))
+        K.bool.or_l(STM.stm.RtInB(R2, S2, Lg.St.reg(S2, 1n+nr)), U32.is_eq(Lg.St.reg(S2, 1n+nr), Mc.I.lab(Mc.N.unit())),
+          (%Equal.sym(U32, Lg.St.reg(S2, 1n+nr), c3, hcB) : {STM.stm.RtInB(R2, S2, _) == True{} : Bool};
+            (%Equal.sym(List<&2, Hp.Rt>, R2, R0, eR) : {STM.stm.RtInB(_, S2, c3) == True{} : Bool}; bB)))
       +hpre2 = TG3P.tg3p.prj_pre(x, meta, nregs, ctx, 2n+nr, mr, next_p, loop_in, S2, L, es, Cg.Cg.Scrut.cell{r}, q2, v, ss2, os, p_args,
         rs_caller, sp, fs, bd, body, Cg.Cg.Scrut.cell{nr}, fqa, a, Cg.Cg.Scrut.cell{1n+nr}, q2, b, sc1, sc2, hRA, hRB, hVAB, P2)
       +P3 = TG3P.tg3p.pre_set(x, meta, nregs, ctx, 2n+nr, mr, mrt, next_p, loop_in, S2, L, es, ss1, os, p_args, rs_caller, sp, fs, bd,
@@ -778,7 +781,9 @@ def tg3m.tup.fin(
                             +j => +eal => +hnm2 => +hid =>
                               tg3m.tup.kids3(st, x, meta, extra, nregs, ctx, sbody, fx, env, scruts, owned, next_p, nr, r, mk, mh, mm,
                                 arms, miss, hcm, stup, mrt, ult, hch, L, es, os, p_args, rs_caller, sp, fs, bd, loop_in, eenv, eown,
-                                q2, v, ss2, escr2, hpre1, hhd1, hw1, hER, tb, hfr, hz, c, hreg, hic, hrlt, hn, hmr, g1, g6, g7, hR, hrc, hmk,
+                                q2, v, ss2, escr2, hpre1, hhd1, hw1, hER, tb, hfr, hz, c, hreg, hic, hrlt, hn, hmr, g1, g6, g7,
+                                STM.stm.rtinb_tup(STM.stm.RtInB(R0, st, c), R0, st, c, v, x, meta, nregs, L, rs0, sp, fs, g9, hheld,
+                                  (%Equal.sym(Bk.Term, v, Bk.Term.Tup{qt, a, b}, ev) : {STM.stm.is_tup(_) == True{} : Bool}; {==}), {==}, hR), hrc, hmk,
                                 qt, a, b, ev, hqt, h2, h3, hic2, j, eal, hnm2, hid))
                       TG3P.tg3p.er_dup(L, t, bd, hy, SS.Exec(x, bd, funcs, ist, st, Q),
                         herC => herD => SE.se.exec.if(x, bd, funcs, lcond, kst, bst, st,
@@ -870,7 +875,8 @@ def tg3m.con(
     bcon, sc, mrc, ulc, False{})
 ) -> tg3m.CSOk(x, meta, extra, nregs, ctx, sbody, env, Con{Cg.Cg.Scrut.cell{r}, scruts}, owned, next_p, nr,
     tg3m.node(mk, mh, mm), tg3m.tag_c(r, Mc.T.con()), False{}, tg3m.con_s(r, nr, sc), Cg.Cg.nat_max(mrc, 2n+nr), ulc):
-  ?TODO
+  TG3MC.tg3mc.con(x, meta, extra, nregs, ctx, sbody, fx, env, scruts, owned, next_p, nr, r, mk, mh, mm, arms, miss, hcm, bcon, hfc,
+    sc, mrc, ulc, hc)
 
 # the word path: a Word cell, the WNil arm on (), the WCon arm on (bit, tail)
 def tg3m.word(

@@ -1523,13 +1523,14 @@ def tg2.hids_op(+x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +m
 def tg2.hids(+x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +ctx: Cg.Cg.Ctx, +sbody: Bk.Term,
   +fx: STM.STM.Fx<x, meta, extra, ctx, sbody>, +st: Cr.Cir.State, +nregs: Nat, +L: List<&2, U32>,
   +rs: List<&2, Hp.Rt>, +sp: U32, +fs: List<&2, A.AF>,
-  +hh: {SS.CgH(x, meta, nregs, st, L, rs, sp, fs, []) == True{} : Bool}) ->
+  +hh: {SS.CgH(x, meta, nregs, st, L, rs, sp, fs, []) == True{} : Bool},
+  +hvm: {SX.sx.VmF(x, meta, st) == True{} : Bool}) ->
   {Cg.Cg.ctx.ids(ctx) == Mc.Img.ids(Hp.Cx.ks(x), 0, Mc.Img.Trie.none{}) : Mc.Img.Trie}:
   match fx:
     case STM.STM.Fx{_, _, _, _, _, _, +kb}:
       match kb:
         case STM.STM.Kit{+kf}:
-          tg2.hids_op(x, meta, extra, Lg.St.cells(st), ctx, kf(st, nregs, L, rs, sp, fs, hh))
+          tg2.hids_op(x, meta, extra, Lg.St.cells(st), ctx, kf(st, nregs, L, rs, sp, fs, hh, hvm))
 
 # collect_mats of a Mat
 def tg2.mats_hd_id(m: Cg.Cg.Mats) -> U32:
@@ -1804,7 +1805,7 @@ def tg2.cc_go(
   match np:
     case STM.STM.NP{+pp, _, _, _, +hnm, _, _}:
       match pp:
-        case STM.STM.PP{+ep, _, _, _, _, _, _}:
+        case STM.STM.PP{+ep, _, _, _, _, _, +hvm}:
           match ep:
             case STM.STM.EP{_, +hnr, _, _, _, +hpo, _, _, +hhc}:
               +ids = Cg.Cg.ctx.ids(ctx)
@@ -1812,7 +1813,7 @@ def tg2.cc_go(
               +hns = SE.se.tr.cgh_nregs(x, meta, nregs, st, L, rs0, sp, fs, [], hhc)
               +hrl_lt : {Nat.is_lt(rlid, Lg.St.nregs(st)) == True{} : Bool} =
                 SE.se.nat_lt_via(rlid, nr, Lg.St.nregs(st), hrlt, SE.se.nat_le_trans(nr, nregs, Lg.St.nregs(st), hnr, hns))
-              +hid = tg2.hids(x, meta, extra, ctx, sbody, fx, st, nregs, L, rs0, sp, fs, hhc)
+              +hid = tg2.hids(x, meta, extra, ctx, sbody, fx, st, nregs, L, rs0, sp, fs, hhc, hvm)
               +hlk = K.bool.and_l(SE.LabOk(Hp.Cx.ks(x), k), STM.stm.NamesOk(Hp.Cx.ks(x), body),
                 K.bool.and_l(SE.LabOk(Hp.Cx.ks(x), k) && STM.stm.NamesOk(Hp.Cx.ks(x), body), STM.stm.NamesOk(Hp.Cx.ks(x), m0), hnm))
               +hiff = tg2.name_eq_iff(Hp.Cx.ks(x), Mc.Img.id(Hp.Cx.ks(x), j, 0), Mc.Img.trie.find(ids, k), j, k, hlab, {==},

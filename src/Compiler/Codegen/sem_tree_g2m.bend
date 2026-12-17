@@ -65,6 +65,24 @@ def tg2m.pre_cgh(+x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +ctx: Cg.Cg.Ctx, +n
   +hex = K.bool.and_l(SE.ExprPre(x, meta, nregs, ctx, nr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs), Nat.is_le(mr, nregs), K.bool.and_l(SE.ExprPre(x, meta, nregs, ctx, nr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs) && Nat.is_le(mr, nregs), I.ImgOK.agree(x, Lg.St.cells(st), Lg.St.cells(st)), K.bool.and_l(SE.ExprPre(x, meta, nregs, ctx, nr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs) && Nat.is_le(mr, nregs) && I.ImgOK.agree(x, Lg.St.cells(st), Lg.St.cells(st)), U32.is_le(307, Hp.Cx.im(x)), K.bool.and_l(SE.ExprPre(x, meta, nregs, ctx, nr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs) && Nat.is_le(mr, nregs) && I.ImgOK.agree(x, Lg.St.cells(st), Lg.St.cells(st)) && U32.is_le(307, Hp.Cx.im(x)), SX.sx.Room(os, Cg.Cg.ctx.arity(ctx), rs_caller, nregs, nr), K.bool.and_l(SE.ExprPre(x, meta, nregs, ctx, nr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs) && Nat.is_le(mr, nregs) && I.ImgOK.agree(x, Lg.St.cells(st), Lg.St.cells(st)) && U32.is_le(307, Hp.Cx.im(x)) && SX.sx.Room(os, Cg.Cg.ctx.arity(ctx), rs_caller, nregs, nr), SS.MemOk(x, st, st, L, bd), K.bool.and_l(SE.ExprPre(x, meta, nregs, ctx, nr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs) && Nat.is_le(mr, nregs) && I.ImgOK.agree(x, Lg.St.cells(st), Lg.St.cells(st)) && U32.is_le(307, Hp.Cx.im(x)) && SX.sx.Room(os, Cg.Cg.ctx.arity(ctx), rs_caller, nregs, nr) && SS.MemOk(x, st, st, L, bd), SX.sx.VmF(x, meta, st), hsx))))))
   SX.sx.ep.cgh(x, meta, nregs, ctx, nr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, hex)
 
+def tg2m.pre_vm(+x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +ctx: Cg.Cg.Ctx, +nr: Nat, +mr: Nat, +next_p: Nat,
+  +loop_in: Bool, +st: Cr.Cir.State, +L: List<&2, U32>, +es: List<&2, SS.EnvItem>, +ss: List<&2, STM.STM.Sc>,
+  +os: List<&2, SS.OwnItem>, +p_args: List<&2, El.Arg>, +rs_caller: List<&2, Hp.Rt>, +sp: U32, +fs: List<&2, A.AF>,
+  +bd: SS.Bound, +t: Bk.Term,
+  +hp: {STM.stm.Pre(x, meta, nregs, ctx, nr, mr, next_p, loop_in, st, L, es, ss, os, p_args, rs_caller, sp, fs, bd, t) == True{} : Bool}) ->
+  {SX.sx.VmF(x, meta, st) == True{} : Bool}:
+  +P1 = SX.sx.Pre(x, meta, nregs, Lg.St.cells(st), ctx, nr, mr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, bd)
+  +P2 = STM.stm.ScsOk(x, meta, Cg.Cg.ctx.arity(ctx), nr, st, L, ss)
+  +P3 = Nat.is_le(next_p, Cg.Cg.ctx.arity(ctx))
+  +P4 = (SS.LiveVarsOk(es, t, 0n) && STM.stm.ScVals(Hp.Cx.ds(x), ss)) || SG.tg5.Ef(t, List.length(&2, STM.STM.Sc, ss))
+  +P5 = STM.stm.NamesOk(Hp.Cx.ks(x), t)
+  +P6 = SG.tg5.Sg(t, List.length(&2, STM.STM.Sc, ss), SS.ArgsDrop(next_p, p_args)) || Nat.is_le(Cg.Cg.ctx.arity(ctx), next_p)
+  +P7 = STM.stm.ScRt(ss, st, SX.sx.Roots(st, os, p_args, rs_caller))
+  +hsx = K.bool.and_l(P1, P2, K.bool.and_l(P1 && P2, P3, K.bool.and_l(P1 && P2 && P3, P4,
+    K.bool.and_l(P1 && P2 && P3 && P4, P5, K.bool.and_l(P1 && P2 && P3 && P4 && P5, P6,
+      K.bool.and_l(P1 && P2 && P3 && P4 && P5 && P6, P7, hp))))))
+  SX.sx.pp.vm(x, meta, nregs, Lg.St.cells(st), ctx, nr, mr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, bd, hsx)
+
 def tg2m.ep_po(+x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +ctx: Cg.Cg.Ctx, +nr: Nat,
   +loop_in: Bool, +st: Cr.Cir.State, +L: List<&2, U32>, +es: List<&2, SS.EnvItem>, +os: List<&2, SS.OwnItem>,
   +p_args: List<&2, El.Arg>, +rs_caller: List<&2, Hp.Rt>, +sp: U32, +fs: List<&2, A.AF>,
@@ -196,7 +214,8 @@ def tg2m.unit_eq(+x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +
   +hk = K.bool.and_l(SE.LabOk(Hp.Cx.ks(x), mk), STM.stm.NamesOk(Hp.Cx.ks(x), h),
     K.bool.and_l(SE.LabOk(Hp.Cx.ks(x), mk) && STM.stm.NamesOk(Hp.Cx.ks(x), h), STM.stm.NamesOk(Hp.Cx.ks(x), m), hnm))
   +hfix = SE.se.mk.room(x, meta, nregs, st, L, SX.sx.Roots(st, os, p_args, rs_caller), sp, fs, hh)
-  tg2m.unit_iff(x, Cg.Cg.ctx.ids(ctx), mk, hk, G2.tg2.hids(x, meta, extra, ctx, sbody, fx, st, nregs, L, SX.sx.Roots(st, os, p_args, rs_caller), sp, fs, hh),
+  tg2m.unit_iff(x, Cg.Cg.ctx.ids(ctx), mk, hk, G2.tg2.hids(x, meta, extra, ctx, sbody, fx, st, nregs, L, SX.sx.Roots(st, os, p_args, rs_caller), sp, fs, hh,
+    tg2m.pre_vm(x, meta, nregs, ctx, nr, mr, next_p, loop_in, st, L, es, ss, os, p_args, rs_caller, sp, fs, bd, Bk.Term.Mat{mk, h, m}, hp)),
     tg2m.unit_name(x, meta, nregs, st, hfix))
 
 def tg2m.uh_c(+x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +nregs: Nat, +ctx: Cg.Cg.Ctx, +sbody: Bk.Term,
@@ -627,7 +646,7 @@ def tg2m.cf(+x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +nregs
                       +hk = K.bool.and_l(SE.LabOk(Hp.Cx.ks(x), mk), STM.stm.NamesOk(Hp.Cx.ks(x), h),
                         K.bool.and_l(SE.LabOk(Hp.Cx.ks(x), mk) && STM.stm.NamesOk(Hp.Cx.ks(x), h), STM.stm.NamesOk(Hp.Cx.ks(x), m), hnm))
                       +ids = Cg.Cg.ctx.ids(ctx)
-                      +hids = G2.tg2.hids(x, meta, extra, ctx, sbody, fx, st, nregs, L, rs0, sp, fs, g9)
+                      +hids = G2.tg2.hids(x, meta, extra, ctx, sbody, fx, st, nregs, L, rs0, sp, fs, g9, hvm)
                       +heqv = G2.tg2.name_eq_iff(Hp.Cx.ks(x), Hp.Fd(2n, Lg.St.cells(st), Lg.St.reg(st, r)), Mc.Img.trie.find(Cg.Cg.ctx.ids(ctx), mk), j, mk, hn2, hid,
                         G2.tg2.lab_name(x, ids, mk, hk, hids), G2.tg2.lab_id(x, ids, mk, hk, hids))
                       tg2m.cb(x, meta, extra, nregs, ctx, sbody, env, rest, owned, next_p, nr, fx, mk, h, m, r, j, sh, mrh, ulh, sm, mrm, ulm, hh, hm,

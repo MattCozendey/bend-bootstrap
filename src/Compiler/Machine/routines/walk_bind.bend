@@ -1635,10 +1635,9 @@ def wbd.bindp(dec_fn: Wk.wk.DecSpec(),
             -IMF = {Hp.V.img(x, Lg.St.cells(T), r14) == True{} : Bool}
             -ATF = {Hp.V.is(Hp.V.at(x, T, r14, 0n), hb) == True{} : Bool}
             -WNF = {Hp.ImgOK.within(Hp.V.cells(U32.to_nat(Lg.St.next(T)), Lg.St.cells(T), r14), x) == True{} : Bool}
-            KP = Wk.wk.img_keep(x, Ys, T, r14, hb, h307, himgf, hatf, hwinf, hagT, hnxT)
-            +himgT = WP.wp.p1(IMF, ATF & WNF, KP)
-            +hatT = WP.wp.p1(ATF, WNF, WP.wp.p2(IMF, ATF & WNF, KP))
-            +hwinT = WP.wp.p2(ATF, WNF, WP.wp.p2(IMF, ATF & WNF, KP))
+            +himgT = WP.wp.p1(IMF, ATF & WNF, Wk.wk.img_keep(x, Ys, T, r14, hb, h307, himgf, hatf, hwinf, hagT, hnxT))
+            +hatT = WP.wp.p1(ATF, WNF, WP.wp.p2(IMF, ATF & WNF, Wk.wk.img_keep(x, Ys, T, r14, hb, h307, himgf, hatf, hwinf, hagT, hnxT)))
+            +hwinT = WP.wp.p2(ATF, WNF, WP.wp.p2(IMF, ATF & WNF, Wk.wk.img_keep(x, Ys, T, r14, hb, h307, himgf, hatf, hwinf, hagT, hnxT)))
             -Qm2b = {s1 => Lg.Tot.go(funcs, True{}, RST1, s1, B, K, Lg.No) : Cr.Cir.State -> Type}
             tm2 = Wk.wk.make4_in(funcs, True{}, x, Y1, cregs, L2, 10n, Mc.M.g(15n), Mc.M.g(10n), Mc.M.g(12n), Mc.M.c(0),
               hd, a1, zb, 0, Qm2b, hroom1, hr2, h20, h21, h22, {==},

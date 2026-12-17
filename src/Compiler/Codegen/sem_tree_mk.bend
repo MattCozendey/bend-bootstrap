@@ -26,6 +26,9 @@ import ./sem_expr.bend as SE
 import ./sem_expr_main.bend as SX
 import ./sem_tree_main.bend as STM
 import ./sem_expr_room.bend as XR
+import ./sem_expr_ops3.bend as OP3
+import ./sem_tree.bend as ST
+import ../Machine/routines/prims.bend as RP
 
 # =============================================================================
 # 1. Small facts
@@ -1124,7 +1127,7 @@ def tmk.fin.post(+x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +ar: Nat, +nr: Nat,
       (Con{A, L}, (m1, r3)))
 
 # the make into nr of v's new cell, after a prefix state s with Mid
-def tmk.fin.make(+extra: List<&2, Cr.Cir.Func>, +mk: SE.MakeSS(extra), +x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat,
+def tmk.fin.make(+extra: List<&2, Cr.Cir.Func>, mk: SE.MakeSS(extra), +x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat,
   +ar: Nat, +nr: Nat, +st0: Cr.Cir.State, +s: Cr.Cir.State, +L0: List<&2, U32>, +L: List<&2, U32>, +RS: List<&2, Hp.Rt>,
   +sp: U32, +fs: List<&2, A.AF>, +bd: SS.Bound, +q: Bk.Quan, +body: Bk.Term, +v: Bk.Term,
   +h: Cr.Cir.Expr, +a: Cr.Cir.Expr, +b: Cr.Cir.Expr, +hv: U32, +av: U32, +bv: U32,
@@ -1158,3 +1161,199 @@ def tmk.fin.make(+extra: List<&2, Cr.Cir.Func>, +mk: SE.MakeSS(extra), +x: Hp.Cx
         +s1 => mpo => tmk.fin.post(x, meta, nregs, ar, nr, st0, s, L0, L, RS, sp, fs, bd, body, v, hv, av, bv, hh0, hne, hmid, r2, r3, s1, mpo),
         SE.se.exec.of_tot(x, bd, R.Funcs(extra), Mc.M.make(nr, h, a, b), s,
           I.Cells.bytes(Hp.Cx.fi(x), 1n+List.length(&2, U32, L)), Pm, SE.se.mk.bdle(x, L, bd, r1), t0)))
+
+# a Lam's room gives its body's room
+def tmk.room.body(+L: List<&2, U32>, +q: Bk.Quan, +b: Bk.Term, bd: SS.Bound,
+  h: SS.ERoom(L, Bk.Term.Lam{q, b}, bd)) -> SS.ERoom(L, b, bd):
+  match bd:
+    case SS.Bound.any{}:
+      Unit{}
+    case SS.Bound.fin{_, _, +cap}:
+      +k = Nat.add(List.length(&2, U32, L), Nat.mul(4n, Pg.Term.size(b)))
+      SE.se.nat_le_trans(k, 1n+k, cap, SE.se.nat_le_succ_r(k, k, SE.se.nat_le_refl(k)),
+        tmk.room4(List.length(&2, U32, L), Pg.Term.size(b), cap, h))
+
+# the set of nr to an image cell c that holds v, after a prefix state s with Mid
+def tmk.fin.set(+x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +extra: List<&2, Cr.Cir.Func>,
+  +ar: Nat, +nr: Nat, +st0: Cr.Cir.State, +s: Cr.Cir.State, +L0: List<&2, U32>, +L: List<&2, U32>, +RS: List<&2, Hp.Rt>,
+  +sp: U32, +fs: List<&2, A.AF>, +bd: SS.Bound, +q: Bk.Quan, +body: Bk.Term, +v: Bk.Term, +e: Cr.Cir.Expr, +c: U32,
+  +hh0: {SS.CgH(x, meta, nregs, st0, L0, RS, sp, fs, []) == True{} : Bool},
+  +hne: {Nat.is_eq(nr, Cg.Cg.r.st(ar)) == False{} : Bool},
+  +hlt: {Nat.is_lt(nr, Lg.St.nregs(s)) == True{} : Bool},
+  +hmid: {tmk.Mid(x, meta, nregs, ar, nr, st0, s, L, RS, RS, sp, fs, bd) == True{} : Bool},
+  +he: {Cr.Cir.eval.in(True{}, e, s) == Some{c} : Maybe<&2, U32>},
+  +hc: {Hp.V.img(x, Lg.St.cells(s), c) && SS.V.held.at(x, meta, s, c, 0n, v) &&
+    Hp.V.all.in(Hp.V.cells(U32.to_nat(Lg.St.next(s)), Lg.St.cells(s), c), x, s, L) == True{} : Bool},
+  her: SS.ERoom(L, Bk.Term.Lam{q, body}, bd)) ->
+  SS.Exec(x, bd, R.Funcs(extra), Cr.Cir.Stmt.set{nr, e}, s, st1 => tmk.MkP(x, meta, nregs, ar, nr, st0, RS, sp, fs, bd, v, body, st1)):
+  +W : List<&2, Nat> = Con{nr, SS.Scratch(ar)}
+  +s1 = Lg.St.set(s, nr, c)
+  +hw : {K.Has(W, nr) == True{} : Bool} = K.bool.or_l(Nat.is_eq(nr, nr), K.Has(SS.Scratch(ar), nr), K.nat.is_eq_refl(nr))
+  +ec = SE.se.tr.st_set_reg_hit(s, nr, c, hlt)
+  +ez = SE.se.tr.st_set_reg_miss(s, nr, Cg.Cg.r.st(ar), c, hne)
+  SE.se.exec.set(x, bd, R.Funcs(extra), nr, e, s, c, st1 => tmk.MkP(x, meta, nregs, ar, nr, st0, RS, sp, fs, bd, v, body, st1), he, hlt,
+    tmk.mid.k(x, meta, nregs, ar, nr, st0, s, L, RS, RS, sp, fs, bd, hmid, tmk.MkP(x, meta, nregs, ar, nr, st0, RS, sp, fs, bd, v, body, s1),
+      +h1 => +h2 => +h3 => +h4 => +h5 => +h6 => +h7 =>
+        +hz : {U32.is_zero(Lg.St.reg(s1, Cg.Cg.r.st(ar))) == True{} : Bool} =
+          (%Equal.sym(U32, Lg.St.reg(s1, Cg.Cg.r.st(ar)), Lg.St.reg(s, Cg.Cg.r.st(ar)), ez) : {U32.is_zero(_) == True{} : Bool}; h7)
+        +hr0 = SE.se.cgh_static_root(x, meta, nregs, s, L, RS, sp, fs, [], c, 0n, v, h1, hc)
+        +hr1 = SE.se.tr.cgh_set(x, meta, nregs, s, nr, c, L, Con{Hp.Rt{c, 0n, v}, RS}, sp, fs, [], hr0)
+        +hr2 : {SS.CgH(x, meta, nregs, s1, L, Con{Hp.Rt{Lg.St.reg(s1, nr), 0n, v}, RS}, sp, fs, []) == True{} : Bool} =
+          (%Equal.sym(U32, Lg.St.reg(s1, nr), c, ec) : {SS.CgH(x, meta, nregs, s1, L, Con{Hp.Rt{_, 0n, v}, RS}, sp, fs, []) == True{} : Bool}; hr1)
+        +m1 = tmk.mid.mk(x, meta, nregs, ar, nr, st0, s1, L, Con{Hp.Rt{Lg.St.reg(s1, nr), 0n, v}, RS}, RS, sp, fs, bd,
+          hr2,
+          SE.se.op.frame_below_trans(st0, s, s1, nr, nr, W, W, W, SE.se.nat_le_refl(nr),
+            K.bool.and_i(SE.se.subset_below(W, nr, W), SE.se.subset_below(W, nr, W), SX.sx.sb.refl(W, nr), SX.sx.sb.refl(W, nr)),
+            h2, SE.se.frame_below.set(s, nr, c, nr, W, hw)),
+          SE.se.tr.memok_set_r(x, st0, s, nr, c, L, bd, h3),
+          SE.se.kept.trans(x, meta, nregs, st0, s, s1, L0, RS, sp, fs, hh0, h4, SE.se.kept.set(s, nr, c, RS)),
+          SE.se.tr.same_fixed_set_r(st0, s, nr, c, h5),
+          SE.se.tr.img_agree_set_r(x, Lg.St.cells(st0), s, nr, c, h6),
+          hz)
+        (L, (m1, tmk.room.body(L, q, body, bd, her)))))
+
+# =============================================================================
+# bind_nat's prefix: ta := fd2(r) - sub; nr := zero if ta == 0, else a new nat cell of ta
+# =============================================================================
+
+# the branch of the if; b = (val == 0)
+def tmk.nat.br(b: Bool, +extra: List<&2, Cr.Cir.Func>, mk: SE.MakeSS(extra), +x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat,
+  +ar: Nat, +nr: Nat, +st0: Cr.Cir.State, +s: Cr.Cir.State, +L0: List<&2, U32>, +L: List<&2, U32>, +RS: List<&2, Hp.Rt>,
+  +sp: U32, +fs: List<&2, A.AF>, +bd: SS.Bound, +q: Bk.Quan, +body: Bk.Term, +v: Bk.Term, +ta: Nat, +val: U32,
+  +hvm: {SX.sx.VmF(x, meta, s) == True{} : Bool},
+  +hdst: {Nat.is_lt(nr, Lg.St.nregs(s)) == True{} : Bool},
+  +hh0: {SS.CgH(x, meta, nregs, st0, L0, RS, sp, fs, []) == True{} : Bool},
+  +hne: {Nat.is_eq(nr, Cg.Cg.r.st(ar)) == False{} : Bool},
+  +hmid: {tmk.Mid(x, meta, nregs, ar, nr, st0, s, L, RS, RS, sp, fs, bd) == True{} : Bool},
+  +hr: {Lg.Reg(s, ta) == Some{val} : Maybe<&2, U32>},
+  +ev: {v == Hp.V.nat(U32.to_nat(val)) : Bk.Term},
+  +eb: {U32.is_eq(val, 0) == b : Bool},
+  her: SS.ERoom(L, Bk.Term.Lam{q, body}, bd)) ->
+  SS.Exec(x, bd, R.Funcs(extra),
+    Bool.pick(Cr.Cir.Stmt, U32.is_zero(Bool.to_u32(b)),
+      Mc.M.make(nr, Mc.M.c(Mc.M.h.nat()), Mc.M.g(ta), Mc.M.c(0)),
+      Mc.M.set(nr, Mc.M.c(Mc.I.zero()))),
+    s, st1 => tmk.MkP(x, meta, nregs, ar, nr, st0, RS, sp, fs, bd, v, body, st1)):
+  match b:
+    case True{}:
+      +hcg : {SS.CgH(x, meta, nregs, s, L, RS, sp, fs, []) == True{} : Bool} =
+        tmk.mid.k(x, meta, nregs, ar, nr, st0, s, L, RS, RS, sp, fs, bd, hmid, {SS.CgH(x, meta, nregs, s, L, RS, sp, fs, []) == True{} : Bool},
+          +h1 => +h2 => +h3 => +h4 => +h5 => +h6 => +h7 => h1)
+      +fix = SE.se.mk.room(x, meta, nregs, s, L, RS, sp, fs, hcg)
+      +e0 = SE.se.u32_eq_ok(val, 0, eb)
+      +ev0 : {v == Hp.V.nat(0n) : Bk.Term} = (%e0 : {v == Hp.V.nat(U32.to_nat(_)) : Bk.Term}; ev)
+      +hc0 = OP3.ops3.img.root(x, meta, nregs, s, L, RS, sp, fs, Mc.I.zero(), Hp.V.nat(0n), hcg,
+        OP3.ops3.fx21(U32.to_nat(Hp.Cx.im(x)), x, meta, Lg.St.cells(s),
+          OP3.ops3.imgok_fixed(x, meta, Lg.St.cells(s), OP3.ops3.fix_imgok(x, meta, nregs, s, fix))), {==})
+      +c = Mc.I.zero()
+      +hc : {Hp.V.img(x, Lg.St.cells(s), c) && SS.V.held.at(x, meta, s, c, 0n, v) &&
+          Hp.V.all.in(Hp.V.cells(U32.to_nat(Lg.St.next(s)), Lg.St.cells(s), c), x, s, L) == True{} : Bool} =
+        (%Equal.sym(Bk.Term, v, Hp.V.nat(0n), ev0) : {Hp.V.img(x, Lg.St.cells(s), c) && SS.V.held.at(x, meta, s, c, 0n, _) &&
+          Hp.V.all.in(Hp.V.cells(U32.to_nat(Lg.St.next(s)), Lg.St.cells(s), c), x, s, L) == True{} : Bool}; hc0)
+      tmk.fin.set(x, meta, nregs, extra, ar, nr, st0, s, L0, L, RS, sp, fs, bd, q, body, v, Mc.M.c(c), c,
+        hh0, hne, hdst, hmid, {==}, hc, her)
+    case False{}:
+      +hcg : {SS.CgH(x, meta, nregs, s, L, RS, sp, fs, []) == True{} : Bool} =
+        tmk.mid.k(x, meta, nregs, ar, nr, st0, s, L, RS, RS, sp, fs, bd, hmid, {SS.CgH(x, meta, nregs, s, L, RS, sp, fs, []) == True{} : Bool},
+          +h1 => +h2 => +h3 => +h4 => +h5 => +h6 => +h7 => h1)
+      +fix = SE.se.mk.room(x, meta, nregs, s, L, RS, sp, fs, hcg)
+      +cell : Cr.Cir.Cell = Cr.Cir.Cell{Mc.M.h.nat(), 1, val, 0}
+      +A = R.Alloc.cell(s)
+      +fp = SE.se.mk.fix_parts(x, meta, nregs, s, fix)
+      +hcn = SE.se.mk.counted_of(Cr.Cir.Cells.set(Lg.St.cells(s), A, cell), A, Mc.M.h.nat(), 1, val, 0,
+        RP.pr.cells_get_set_same(Lg.St.cells(s), A, cell), {==})
+      +hnd0 = OP3.ops3.node_nat(x, R.Make.st(s, 0n, cell), A, val, SE.se.mk.alloc_nz(x, s, fp),
+        SE.se.mk.next_make_pos(x, s, 0n, cell, fp), SE.se.mk.cell_at(s, 0n, cell))
+      +hnd : {R.Node.ok(x, R.Make.st(s, 0n, cell), A, [], v) == True{} : Bool} =
+        (%Equal.sym(Bk.Term, v, Hp.V.nat(U32.to_nat(val)), ev) : {R.Node.ok(x, R.Make.st(s, 0n, cell), A, [], _) == True{} : Bool}; hnd0)
+      tmk.fin.make(extra, mk, x, meta, nregs, ar, nr, st0, s, L0, L, RS, sp, fs, bd, q, body, v,
+        Mc.M.c(Mc.M.h.nat()), Mc.M.g(ta), Mc.M.c(0), Mc.M.h.nat(), val, 0,
+        SX.sx.vm.mp(x, meta, s, hvm), SX.sx.vm.rm(x, meta, s, hvm), SX.sx.vm.ic(x, meta, s, hvm), hdst,
+        SE.se.tr.cgh_nregs(x, meta, nregs, s, L, RS, sp, fs, [], hcg), hh0, hne, hmid, {==}, hr, {==}, {==}, {==},
+        K.bool.and_i(Hp.V.counted(Cr.Cir.Cells.set(Lg.St.cells(s), A, cell), A), R.Node.ok(x, R.Make.st(s, 0n, cell), A, [], v), hcn, hnd),
+        her)
+
+# MemOk of a state with itself, from the room of a term
+def tmk.memok.refl(+x: Hp.Cx, +st: Cr.Cir.State, +L: List<&2, U32>, +t: Bk.Term, bd: SS.Bound,
+  h: SS.ERoom(L, t, bd), -G: Type,
+  k: SS.ERoom(L, t, bd) -> @+hm:{SS.MemOk(x, st, st, L, bd) == True{} : Bool} -> G) -> G:
+  match bd:
+    case SS.Bound.any{}:
+      k(Unit{}, SE.se.nat_le_refl(R.Stat(st)))
+    case SS.Bound.fin{_, _, +cap}:
+      +h2 : {Nat.is_le(Nat.add(List.length(&2, U32, L), Nat.mul(4n, Pg.Term.size(t))), cap) == True{} : Bool} = h
+      +hl = SE.se.nat_add_le_l(List.length(&2, U32, L), Nat.mul(4n, Pg.Term.size(t)), cap, h2)
+      k(h2, K.bool.and_i(Nat.is_le(List.length(&2, U32, L), cap) && R.Hw(st, st, Hp.Cx.fi(x), cap),
+        Nat.is_le(R.Stat(st), R.Stat(st)),
+        K.bool.and_i(Nat.is_le(List.length(&2, U32, L), cap), R.Hw(st, st, Hp.Cx.fi(x), cap), hl,
+          SE.se.le_max_l(U32.to_nat(Lg.St.next(st)), Nat.add(U32.to_nat(Hp.Cx.fi(x)), cap))),
+        SE.se.nat_le_refl(R.Stat(st))))
+
+# Mid of the node's state with itself
+def tmk.mid.init(+x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +ar: Nat, +nr: Nat, +st0: Cr.Cir.State,
+  +L0: List<&2, U32>, +RS: List<&2, Hp.Rt>, +sp: U32, +fs: List<&2, A.AF>, +bd: SS.Bound,
+  +hh0: {SS.CgH(x, meta, nregs, st0, L0, RS, sp, fs, []) == True{} : Bool},
+  +hm: {SS.MemOk(x, st0, st0, L0, bd) == True{} : Bool},
+  +hz0: {U32.is_zero(Lg.St.reg(st0, Cg.Cg.r.st(ar))) == True{} : Bool}) ->
+  {tmk.Mid(x, meta, nregs, ar, nr, st0, st0, L0, RS, RS, sp, fs, bd) == True{} : Bool}:
+  tmk.mid.mk(x, meta, nregs, ar, nr, st0, st0, L0, RS, RS, sp, fs, bd, hh0,
+    SE.se.frame_below.refl(st0, nr, Con{nr, SS.Scratch(ar)}), hm, SE.se.kept.refl(st0, RS), SE.se.same_fixed.refl(st0),
+    SE.se.op.img_agree_refl(x, Lg.St.cells(st0)), hz0)
+
+# the whole bind_nat prefix, then rest from the MkP state
+def tmk.nat.pre(+extra: List<&2, Cr.Cir.Func>, mk: SE.MakeSS(extra), +x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat,
+  +ar: Nat, +nr: Nat, +st0: Cr.Cir.State, +L0: List<&2, U32>, +RS: List<&2, Hp.Rt>,
+  +sp: U32, +fs: List<&2, A.AF>, +bd: SS.Bound, +q: Bk.Quan, +body: Bk.Term, +v: Bk.Term, +e1: Cr.Cir.Expr, +val: U32,
+  +rest: Cr.Cir.Stmt, -Q: Cr.Cir.State -> Type,
+  +hvm: {SX.sx.VmF(x, meta, st0) == True{} : Bool},
+  +hdst: {Nat.is_lt(nr, Lg.St.nregs(st0)) == True{} : Bool},
+  +hlt: {Nat.is_lt(Cg.Cg.r.ta(ar), Lg.St.nregs(st0)) == True{} : Bool},
+  +hh0: {SS.CgH(x, meta, nregs, st0, L0, RS, sp, fs, []) == True{} : Bool},
+  +hne: {Nat.is_eq(nr, Cg.Cg.r.st(ar)) == False{} : Bool},
+  +hz0: {U32.is_zero(Lg.St.reg(st0, Cg.Cg.r.st(ar))) == True{} : Bool},
+  +he1: {Cr.Cir.eval.in(True{}, e1, st0) == Some{val} : Maybe<&2, U32>},
+  +ev: {v == Hp.V.nat(U32.to_nat(val)) : Bk.Term},
+  her: SS.ERoom(L0, Bk.Term.Lam{q, body}, bd),
+  k: @s2:Cr.Cir.State -> tmk.MkP(x, meta, nregs, ar, nr, st0, RS, sp, fs, bd, v, body, s2) -> SS.Exec(x, bd, R.Funcs(extra), rest, s2, Q)) ->
+  SS.Exec(x, bd, R.Funcs(extra),
+    Cr.Cir.Stmt.seq{Mc.M.set(Cg.Cg.r.ta(ar), e1), Cr.Cir.Stmt.seq{
+      Mc.M.if(Mc.M.eq(Mc.M.g(Cg.Cg.r.ta(ar)), Mc.M.c(0)),
+        Mc.M.set(nr, Mc.M.c(Mc.I.zero())),
+        Mc.M.make(nr, Mc.M.c(Mc.M.h.nat()), Mc.M.g(Cg.Cg.r.ta(ar)), Mc.M.c(0))), rest}},
+    st0, Q):
+  +F = R.Funcs(extra)
+  +ta = Cg.Cg.r.ta(ar)
+  +s1 = Lg.St.set(st0, ta, val)
+  +sif : Cr.Cir.Stmt = Mc.M.if(Mc.M.eq(Mc.M.g(ta), Mc.M.c(0)), Mc.M.set(nr, Mc.M.c(Mc.I.zero())),
+    Mc.M.make(nr, Mc.M.c(Mc.M.h.nat()), Mc.M.g(ta), Mc.M.c(0)))
+  Pk : Cr.Cir.State -> Type = s2 => tmk.MkP(x, meta, nregs, ar, nr, st0, RS, sp, fs, bd, v, body, s2)
+  +en = SE.se.rv.st_set_nregs(st0, ta, val)
+  +hlt1 : {Nat.is_lt(ta, Lg.St.nregs(s1)) == True{} : Bool} =
+    (%Equal.sym(Nat, Lg.St.nregs(s1), Lg.St.nregs(st0), en) : {Nat.is_lt(ta, _) == True{} : Bool}; hlt)
+  +hdst1 : {Nat.is_lt(nr, Lg.St.nregs(s1)) == True{} : Bool} =
+    (%Equal.sym(Nat, Lg.St.nregs(s1), Lg.St.nregs(st0), en) : {Nat.is_lt(nr, _) == True{} : Bool}; hdst)
+  +ehit = SE.se.tr.st_set_reg_hit(st0, ta, val, hlt)
+  +hr1 : {Lg.Reg(s1, ta) == Some{val} : Maybe<&2, U32>} =
+    (%ehit : {Lg.Reg(s1, ta) == Some{_} : Maybe<&2, U32>}; ST.st.reg_some(s1, ta, hlt1))
+  +hfa1 = K.bool.and_i(SS.SameFixed(st0, s1), I.ImgOK.agree(x, Lg.St.cells(st0), Lg.St.cells(s1)),
+    SE.se.tr.same_fixed_set_r(st0, st0, ta, val, SE.se.same_fixed.refl(st0)),
+    SE.se.tr.img_agree_set_r(x, Lg.St.cells(st0), st0, ta, val, SE.se.op.img_agree_refl(x, Lg.St.cells(st0))))
+  +hvm1 = SX.sx.vm.frame(x, meta, st0, s1, hfa1, hvm)
+  +hlta : {Nat.is_lt(ar, ta) == True{} : Bool} = SE.se.nat_lt_of_succ_le(ar, ta, SE.se.nat_le_add_l(3n, 1n+ar))
+  +hne_ta : {Nat.is_eq(ta, Cg.Cg.r.st(ar)) == False{} : Bool} = SE.se.nat_ne_gt(ta, ar, hlta)
+  +hw_ta : {K.Has(Con{nr, SS.Scratch(ar)}, ta) == True{} : Bool} =
+    K.bool.or_r(Nat.is_eq(nr, ta), K.Has(SS.Scratch(ar), ta),
+      K.bool.or_l(Nat.is_eq(ta, ta), K.Has([Cg.Cg.r.tb(ar), Cg.Cg.r.tc(ar)], ta), K.nat.is_eq_refl(ta)))
+  tmk.memok.refl(x, st0, L0, Bk.Term.Lam{q, body}, bd, her, SS.Exec(x, bd, F, Cr.Cir.Stmt.seq{Mc.M.set(ta, e1), Cr.Cir.Stmt.seq{sif, rest}}, st0, Q),
+    her2 => +hm0 =>
+      +hmid1 = tmk.mid.set(x, meta, nregs, ar, nr, st0, st0, L0, L0, RS, sp, fs, bd, ta, val, hh0, hw_ta, hne_ta,
+        tmk.mid.init(x, meta, nregs, ar, nr, st0, L0, RS, sp, fs, bd, hh0, hm0, hz0))
+      SE.se.exec.seq(x, bd, F, Mc.M.set(ta, e1), Cr.Cir.Stmt.seq{sif, rest}, st0, Q,
+        SE.se.exec.set(x, bd, F, ta, e1, st0, val, s => SS.Exec(x, bd, F, Cr.Cir.Stmt.seq{sif, rest}, s, Q), he1, hlt,
+          SE.se.exec.seq(x, bd, F, sif, rest, s1, Q,
+            SE.se.exec.wk(x, bd, F, sif, s1, Pk, s2 => SS.Exec(x, bd, F, rest, s2, Q), k,
+              SE.se.exec.if(x, bd, F, Mc.M.eq(Mc.M.g(ta), Mc.M.c(0)), Mc.M.set(nr, Mc.M.c(Mc.I.zero())),
+                Mc.M.make(nr, Mc.M.c(Mc.M.h.nat()), Mc.M.g(ta), Mc.M.c(0)), s1, Bool.to_u32(U32.is_eq(val, 0)), Pk,
+                SE.se.eval_eq0(s1, ta, val, hr1),
+                tmk.nat.br(U32.is_eq(val, 0), extra, mk, x, meta, nregs, ar, nr, st0, s1, L0, L0, RS, sp, fs, bd, q, body, v, ta, val,
+                  hvm1, hdst1, hh0, hne, hmid1, hr1, ev, {==}, her2)))))))

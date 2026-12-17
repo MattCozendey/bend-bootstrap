@@ -1176,7 +1176,7 @@ def tg1a.stuck_go(
                           ST.st.pair_elim(SE.IncSS(extra), SE.DecSS(extra) & SE.MakeSS(extra) & SS.CtxOk(x, meta, extra, m, c0),
                             SS.Exec(x, bd, R.Funcs(extra), Cg.Cg.stuck(ar, owned), st,
                               st2 => ST.TreePost(x, meta, nregs, sk, ar, qm, ul, loop_in, st, p_args, rs_caller, sp, fs, bd, st2)),
-                            kf(st, nregs, L, rs0, sp, fs, hh), _ => r1 =>
+                            kf(st, nregs, L, rs0, sp, fs, hh, hvm), _ => r1 =>
                             ST.st.pair_elim(SE.DecSS(extra), SE.MakeSS(extra) & SS.CtxOk(x, meta, extra, m, c0),
                               SS.Exec(x, bd, R.Funcs(extra), Cg.Cg.stuck(ar, owned), st,
                                 st2 => ST.TreePost(x, meta, nregs, sk, ar, qm, ul, loop_in, st, p_args, rs_caller, sp, fs, bd, st2)),
