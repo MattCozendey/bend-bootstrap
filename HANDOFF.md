@@ -1,5 +1,62 @@
 # HANDOFF: re-proving the fast runtime
 
+## Latest checkpoints (2026-12-17, after section 7.1)
+
+This section supersedes the older progress reports below. The compiler still needs
+a full check. No runtime changes, no changes to the four laws, no `--verdict`.
+
+### Current status
+
+- `f833c34`, `31790da`, `4a8c300` close `cg.input.spec` and `cg.input.mem` and wire
+  them into `Codegen/runs_as_eval.bend`. The six targeted input and metadata definitions
+  there check. All 368 local definitions in `Codegen/sem_image.bend` check (83.7 s).
+  `CgMeta` and `CgIn` use the image definitions directly to avoid expanding the trie.
+- `0d3bd7e` proves `wp.arith_cost`. Four holes remain in `walk_prj.bend` for the
+  unpack continuation and the three fast paths.
+- `bun run preflight src` counts 16 explicit holes in 13 definitions. The other
+  twelve holes are in `moves/ret` (5), `walk_go` (2), `copy` (1), `unpack` (1)
+  and `Codegen/runs_as_eval` (3, dispatch and both round proofs).
+- 16 more laws have no matching definition in the source. All are `se.op.*` in
+  `sem_expr.bend`. Its 400 implemented definitions check, including
+  `se.finish_val.tail_zero`. The 11 duplicate declarations reported there by
+  preflight are law fills. Six stale references remain in the two Machine smoke files.
+- The 32 visible gaps exclude failing definitions and missing intermediate lemmas.
+  `unpack.bend` checks 650 with one failure in `up.make_next_ge2`, in addition to its
+  hole. Start there. For `se.op.ctx_ok_frame`, reuse `SI.img_ok.at.frame` and
+  `SI.ref_cells.frame` in `sem_image.bend` and carry `ConstsOk.of` through each case.
+- `bun run chkdefs src/main.bend --open` reports 51 bodyless declarations in the
+  loaded book. Matching definitions exist elsewhere in the source. Bring their
+  proof files into the import chain and check them. Do not add 51 to the gap count.
+  The loader does not count explicit holes in bodies. TypeScript checking passes.
+
+### Repair loop
+
+- `1a31454` and `58b42a5` add compact diagnostics, `--open` and `--keep-going`.
+  Use `bun run chkdefs FILE --quick --keep-going` for a file, or add a name regex
+  to isolate errors. The checker prints each name before starting it. Quick mode
+  avoids normalizing the entire error context. The unmodified Bend checker still
+  decides the final result. Run one heavy check at a time in WSL.
+- If checking stalls, look for a missing rewrite placeholder, a missing constructor
+  annotation, or a comparison of two image expressions. For example, use
+  `IP.st.cells.len` for the VM cell count and `SI.cells_of.encode_len` for the
+  codegen to VM length equality. Both avoided large reductions in the image proofs.
+
+### Earlier checkpoints in this session
+
+- `097259a` fixes the three App helper proofs. All 88 local definitions check.
+  `bendcheck` reports eight imported TODOs. The full App case is still missing.
+- `3641108` fixes projection dispatch and the double use of the unpack premise.
+  `walk_prj.bend` checks 73 definitions with five holes. `walk_go.bend` checks eight
+  definitions with two holes. These counts include definitions with holes.
+- `215568b` proves the image tag condition for stripping FREE cells and repairs both
+  term transfer steps. The 18 edited definitions checked. The whole file is still open.
+- `de6df10` adds `bun run chkdefs FILE --quick --changed`. It prints each name before
+  checking and stops at the first failure. The filter uses the working diff from HEAD
+  for tracked definitions. After committing, use a regex or drop `--changed`.
+  It skips unchanged callers. Use `timeout 30s bun run chkdefs FILE REGEX --quick`
+  to locate expensive definitions without exhausting WSL memory.
+- Proof work only. Skip review sweeps per user request. Keep the runtime and laws fixed.
+
 For provers that continue this work. AGENTS.md is the source of truth. This file only records the
 state, the tools and the pitfalls that we found.
 
