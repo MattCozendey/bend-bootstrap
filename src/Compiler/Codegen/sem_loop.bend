@@ -1564,17 +1564,40 @@ def sl.AllRegs(rs: List<&2, SL.Req>) -> Bool:
 def sl.allregs.snoc(rs: List<&2, SL.Req>, +r: SL.Req,
   +h: {sl.AllRegs(rs) == True{} : Bool}, +hr: {sl.RegsOk(r) == True{} : Bool}) ->
   {sl.AllRegs(List.append(&2, SL.Req, rs, Con{r, Nil{}})) == True{} : Bool}:
-  ?TODO
+  match rs:
+    case Nil{}:
+      K.bool.and_i(sl.RegsOk(r), True{}, hr, {==})
+    case Con{x, rest}:
+      K.bool.and_i(sl.RegsOk(x), sl.AllRegs(List.append(&2, SL.Req, rest, Con{r, Nil{}})),
+        K.bool.and_l(sl.RegsOk(x), sl.AllRegs(rest), h),
+        sl.allregs.snoc(rest, r, K.bool.and_r(sl.RegsOk(x), sl.AllRegs(rest), h), hr))
 
 def sl.allregs.commit(a: Bool, +r: SL.Req, +reqs: List<&2, SL.Req>, +h: {sl.AllRegs(reqs) == True{} : Bool}) ->
   {sl.AllRegs(sl.collect.commit(a && sl.RegsOk(r), r, reqs)) == True{} : Bool}:
-  ?TODO
+  match a:
+    case False{}:
+      h
+    case True{}:
+      K.bool.case(sl.RegsOk(r), {sl.AllRegs(sl.collect.commit(sl.RegsOk(r), r, reqs)) == True{} : Bool},
+        +ht =>
+          %Equal.sym(Bool, sl.RegsOk(r), True{}, ht) : {sl.AllRegs(sl.collect.commit(_, r, reqs)) == True{} : Bool}
+          sl.allregs.snoc(reqs, r, h, ht),
+        +hf =>
+          %Equal.sym(Bool, sl.RegsOk(r), False{}, hf) : {sl.AllRegs(sl.collect.commit(_, r, reqs)) == True{} : Bool}
+          h)
 
 def sl.allregs.built(
   res: Maybe<&2, Cg.Cg.Out>, +k: List<&2, Word(8n)>, +ar: Nat, +qm: U32,
   +cid: U32, +bud: U32, +reqs: List<&2, SL.Req>, +h: {sl.AllRegs(reqs) == True{} : Bool}) ->
   {sl.AllRegs(sl.collect.built(res, k, ar, qm, cid, bud, reqs)) == True{} : Bool}:
-  ?TODO
+  match res:
+    case None{}:
+      h
+    case Some{Cg.Cg.Out{+body, +mr, +dp, _, +ue, +ul, +hnt}}:
+      +wrapped = Cg.Cg.wrap_body(ar, ul, body)
+      +bud1 = Cg.Cg.spend.stmt(wrapped, Cg.Cg.spend.nat(15n, bud))
+      +info = Cg.Cg.pack_info(cid, ar, qm, dp, Bool.not(ue), hnt)
+      sl.allregs.commit(U32.is_ne(bud1, 0), SL.Req{cid, k, ar, Cg.Cg.info.qmask(info), ul, body, mr}, reqs, h)
 
 def sl.allregs.sig(
   sr: Cg.Cg.SigRes, +k: List<&2, Word(8n)>, +v: Bk.Term, +at: U32,
@@ -1582,7 +1605,17 @@ def sl.allregs.sig(
   +cid: U32, +bud: U32, +seen: Mc.Img.Trie, +cg: Mc.Img.Trie, +meta: Mc.Img.Trie,
   +funcs: List<&2, Cg.Cg.Compiled>, +reqs: List<&2, SL.Req>, +h: {sl.AllRegs(reqs) == True{} : Bool}) ->
   {sl.AllRegs(sl.collect.sig(sr, k, v, at, ids, refs, rc, consts, cid, bud, seen, cg, meta, funcs, reqs)) == True{} : Bool}:
-  ?TODO
+  match sr:
+    case Cg.Cg.SigRes.ok{+ar, +qm}:
+      +smeta = Cg.Cg.pack_meta(cid, ar, qm)
+      +ctx : Cg.Cg.Ctx = Cg.Cg.Ctx{k, at, smeta, ar, qm, ids, refs, rc, meta, consts, cg}
+      sl.allregs.built(
+        Cg.Cg.tres.out(Cg.Cg.tree(128n, ctx, Nil{}, Nil{}, Nil{}, 0n, Cg.Cg.r.first(ar), Cg.Cg.TTask.tree{v})),
+        k, ar, qm, cid, bud, reqs, h)
+    case Cg.Cg.SigRes.bad{}:
+      h
+    case Cg.Cg.SigRes.any{}:
+      h
 
 def sl.allregs.if(
   ok: Bool, +k: List<&2, Word(8n)>, +v: Bk.Term, +at: U32,
@@ -1590,28 +1623,57 @@ def sl.allregs.if(
   +cid: U32, +bud: U32, +seen: Mc.Img.Trie, +cg: Mc.Img.Trie, +meta: Mc.Img.Trie,
   +funcs: List<&2, Cg.Cg.Compiled>, +reqs: List<&2, SL.Req>, +h: {sl.AllRegs(reqs) == True{} : Bool}) ->
   {sl.AllRegs(sl.collect.if(ok, k, v, at, ids, refs, rc, consts, cid, bud, seen, cg, meta, funcs, reqs)) == True{} : Bool}:
-  ?TODO
+  match ok:
+    case False{}:
+      h
+    case True{}:
+      sl.allregs.sig(Cg.Cg.sig.go(v, 0n, 0n, 0), k, v, at, ids, refs, rc, consts, cid, bud, seen, cg, meta, funcs, reqs, h)
 
 def sl.allregs.def(
   +k: List<&2, Word(8n)>, +v: Bk.Term, +at: U32, +sz: U32,
   +ids: Mc.Img.Trie, +refs: Mc.Img.Trie, +rc: Mc.Img.Trie, +consts: Mc.Img.Trie,
   acc: Cg.Cg.LoopAcc, +reqs: List<&2, SL.Req>, +h: {sl.AllRegs(reqs) == True{} : Bool}) ->
   {sl.AllRegs(sl.collect.def(k, v, at, sz, ids, refs, rc, consts, acc, reqs)) == True{} : Bool}:
-  ?TODO
+  match acc:
+    case Cg.Cg.LoopAcc{+cid, +bud, +seen, +cg, +meta, funcs}:
+      +is_dup = U32.is_ne(Mc.Img.trie.find(seen, k), 0)
+      +seen1 = Mc.Img.trie.add(seen, k, 1)
+      +is_prim = U32.is_ne(U32.and(Mc.Img.trie.find(meta, k), 255), 0)
+      +b_pre = Bool.not(is_dup) && Bool.not(is_prim) && U32.is_le(sz, 640)
+      +b_lt = U32.is_lt(cid, 8000)
+      +b_post = Cg.Cg.takes_term(v)
+      sl.allregs.if(b_pre && b_lt && b_post,
+        k, v, at, ids, refs, rc, consts, cid, bud, seen1, cg, meta, funcs, reqs, h)
 
 def sl.allregs.fwd(
   dl: List<&2, Bk.Def>, el: List<&2, Mc.Img.Def>,
   +ids: Mc.Img.Trie, +refs: Mc.Img.Trie, +rc: Mc.Img.Trie, +consts: Mc.Img.Trie,
   +acc: Cg.Cg.LoopAcc, +reqs: List<&2, SL.Req>, +h: {sl.AllRegs(reqs) == True{} : Bool}) ->
   {sl.AllRegs(sl.collect.fwd(dl, el, ids, refs, rc, consts, acc, reqs)) == True{} : Bool}:
-  ?TODO
+  match dl el:
+    case Con{Bk.Def{+k, _, +v, _}, rds} Con{Mc.Img.Def{_, +at, +upto}, res}:
+      +acc1 = Cg.Cg.compile_def(k, v, at, U32.sub(upto, at), ids, refs, rc, consts, acc)
+      +reqs1 = sl.collect.def(k, v, at, U32.sub(upto, at), ids, refs, rc, consts, acc, reqs)
+      sl.allregs.fwd(rds, res, ids, refs, rc, consts, acc1, reqs1,
+        sl.allregs.def(k, v, at, U32.sub(upto, at), ids, refs, rc, consts, acc, reqs, h))
+    case Nil{} _:
+      h
+    case Con{_, _} Nil{}:
+      h
 
 def sl.allregs.reqs(+ds: List<&2, Bk.Def>) -> {sl.AllRegs(sl.reqs(ds)) == True{} : Bool}:
   sl.allregs.fwd(ds, sl.es(ds), sl.ids(ds), sl.refs(ds), sl.rc(ds), sl.consts(ds), sl.init(ds), Nil{}, {==})
 
 def sl.allregs.get(rs: List<&2, SL.Req>, +j: Nat, +r: SL.Req, +h: {sl.AllRegs(rs) == True{} : Bool},
   +hget: {List.get(&2, SL.Req, rs, j) == Some{r} : Maybe<&2, SL.Req>}) -> {sl.RegsOk(r) == True{} : Bool}:
-  ?TODO
+  match rs j:
+    case Nil{} _:
+      Empty.absurd({sl.RegsOk(r) == True{} : Bool}, sl.none_ne_some(SL.Req, r, hget))
+    case Con{x, rest} 0n:
+      %sl.some.inj(SL.Req, x, r, hget) : {sl.RegsOk(_) == True{} : Bool}
+      K.bool.and_l(sl.RegsOk(x), sl.AllRegs(rest), h)
+    case Con{x, rest} 1n+p:
+      sl.allregs.get(rest, p, r, K.bool.and_r(sl.RegsOk(x), sl.AllRegs(rest), h), hget)
 
 def sl.reqok.of_body(
   +x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, r: SL.Req,

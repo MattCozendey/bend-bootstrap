@@ -3788,29 +3788,3 @@ def pp.prim1(+extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +st: Cr.Cir.State, +s0: A
           pp.prim1_k(extra, x, st, s0, q, k, a, fs, sr, Lr, cx, cy, H, iv, hlr, etk, ok, hfs, hlq, emk,
             ef1, efr, enxr, hstatr, hrx, hry, hrq, hHk, hwok, hcx, okp)))
 
-# M.prim2: x holds App q1 (Ref k) z with q1 != 0 and prim id of Ref k >= 12, and q != 0
-def pp.prim2(+extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +st: Cr.Cir.State, +s0: A.AS, +q: Bk.Quan, +g: Bk.Term, +a: Bk.Term, +fs: List<&2, A.AF>,
-  +sr: Cr.Cir.State, +Lr: List<&2, U32>, +cx: U32, +cy: U32, -H: U32 -> Cr.Cir.State -> Type,
-  +iv: {R.MInv(x, st, s0) == True{} : Bool},
-  +ok: {A.AS.ok0(Hp.Cx.ds(x), s0) == True{} : Bool},
-  +hc: {Mv.Head.calls(g) == True{} : Bool},
-  +eterm: {A.AS.term(s0) == A.AF.plugs(fs, Bk.Term.App{q, g, a}) : Bk.Term},
-  +emove0: {A.AM.move(Hp.Cx.ds(x), False{}, s0) == A.AM.redex(Hp.Cx.ds(x), q, g, a, fs) : A.AO},
-  +ef1: {Hp.Cx.fi(x) == Lg.St.first(st) : U32},
-  +efr: {Lg.St.first(sr) == Lg.St.first(st) : U32},
-  +enxr: {Lg.St.next(sr) == Lg.St.next(st) : U32},
-  +hlr: {Nat.is_le(List.length(&2, U32, Lr), List.length(&2, U32, Hp.V.Live(st))) == True{} : Bool},
-  +hstatr: {Nat.is_le(Me.Stat(sr), Me.Stat(st)) == True{} : Bool},
-  +hrx: {Lg.Reg(sr, Mc.R.x()) == Some{cx} : Maybe<&2, U32>},
-  +hry: {Lg.Reg(sr, Mc.R.y()) == Some{cy} : Maybe<&2, U32>},
-  +hrq: {Lg.Reg(sr, Mc.R.q()) == Some{Mc.Img.quan(q)} : Maybe<&2, U32>},
-  +hHr: {Hp.H(x, sr, Lr, [Hp.Rt{cx, 0n, g}, Hp.Rt{cy, 0n, a}], fs, []) == True{} : Bool},
-  +hwok: {Lg.Reg(sr, Mc.R.wok()) == Some{0} : Maybe<&2, U32>},
-  +hq: {U32.is_eq(Mc.Img.quan(q), 0) == False{} : Bool},
-  +htag: {U32.is_eq(Hp.Tg(Lg.St.cells(sr), cx), Mc.T.app()) == True{} : Bool},
-  +hqx: {U32.is_eq(Hp.Qn(Lg.St.cells(sr), cx), 0) == False{} : Bool},
-  +htag2: {U32.is_eq(Hp.Tg(Lg.St.cells(sr), Hp.Fd(2n, Lg.St.cells(sr), cx)), Mc.T.ref()) == True{} : Bool},
-  +hp12: {U32.is_le(12, U32.and(Hp.Fd(3n, Lg.St.cells(sr), Hp.Fd(2n, Lg.St.cells(sr), cx)), 255)) == True{} : Bool},
-  +hfs: {A.AFs.ok(Hp.Cx.ds(x), fs) == True{} : Bool}) ->
-  Lg.Tot.with(R.Funcs(extra), Mc.M.prim2(), sr, Me.Budget(x, st, s0), pp.Post(x, st, s0, q, g, a, fs, Lr, cx, cy), H):
-  ?TODO

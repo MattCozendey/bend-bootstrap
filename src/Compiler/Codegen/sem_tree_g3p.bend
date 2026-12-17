@@ -803,6 +803,15 @@ def tg3p.or_r_map(a: Bool, +b: Bool, +b2: Bool, f: {b == True{} : Bool} -> {b2 =
     case False{}:
       f(h)
 
+# a || b carries over to a2 || b when a gives a2
+def tg3p.or_l_map(a: Bool, +b: Bool, +a2: Bool, f: {a == True{} : Bool} -> {a2 == True{} : Bool},
+  +h: {a || b == True{} : Bool}) -> {a2 || b == True{} : Bool}:
+  match a:
+    case True{}:
+      K.bool.or_l(a2, b, f({==}))
+    case False{}:
+      K.bool.or_r(a2, b, h)
+
 # RtInB across a register set (it reads only cells and next)
 def tg3p.rtinb_set(s: Cr.Cir.State, rs: List<&2, Hp.Rt>, +c: U32, +k: Nat, +w: U32,
   +h: {STM.stm.RtInB(rs, s, c) == True{} : Bool}) -> {STM.stm.RtInB(rs, Lg.St.set(s, k, w), c) == True{} : Bool}:
@@ -1456,6 +1465,8 @@ def tg3p.prj_pre.go(+x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +ctx: Cg.Cg.Ctx,
   +hB: {STM.stm.ScOk(x, meta, Cg.Cg.ctx.arity(ctx), nr, st, L, sB, qB, vB) == True{} : Bool},
   +hRA: {STM.stm.ScRt1(sA, st, SX.sx.Roots(st, os, p_args, rs_caller)) == True{} : Bool},
   +hRB: {STM.stm.ScRt1(sB, st, SX.sx.Roots(st, os, p_args, rs_caller)) == True{} : Bool},
+  hVAB: {STM.stm.ScVal1(Hp.Cx.ds(x), s0, q0, v0) == True{} : Bool} ->
+    {STM.stm.ScVal1(Hp.Cx.ds(x), sA, qA, vA) && STM.stm.ScVal1(Hp.Cx.ds(x), sB, qB, vB) == True{} : Bool},
   np: STM.STM.NP<x, meta, nregs, ctx, nr, mr, next_p, loop_in, st, L, es, Con{STM.STM.Sc{s0, q0, v0}, ss2}, os, p_args, rs_caller, sp, fs,
     bd, Bk.Term.Prj{body}>) ->
   {STM.stm.Pre(x, meta, nregs, ctx, nr, mr, next_p, loop_in, st, L, es,
@@ -1472,8 +1483,23 @@ def tg3p.prj_pre.go(+x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +ctx: Cg.Cg.Ctx,
               +X2 = STM.stm.ScsOk(x, meta, ar, nr, st, L, ss2)
               +XB = STM.stm.ScOk(x, meta, ar, nr, st, L, sB, qB, vB)
               +hss1 = K.bool.and_i(STM.stm.ScOk(x, meta, ar, nr, st, L, sA, qA, vA), XB && X2, hA, K.bool.and_i(XB, X2, hB, K.bool.and_r(X0, X2, hss)))
-              +hlv1 : {SS.LiveVarsOk(es, body, 0n) == True{} : Bool} = (%tg3p.lvo_prj(es, body, 0n) : {_ == True{} : Bool}; hlv)
               +n = List.length(&2, STM.STM.Sc, ss2)
+              +ds = Hp.Cx.ds(x)
+              +V0 = STM.stm.ScVal1(ds, s0, q0, v0)
+              +VA = STM.stm.ScVal1(ds, sA, qA, vA)
+              +VB = STM.stm.ScVal1(ds, sB, qB, vB)
+              +V2 = STM.stm.ScVals(ds, ss2)
+              +LP = SS.LiveVarsOk(es, Bk.Term.Prj{body}, 0n)
+              +LB = SS.LiveVarsOk(es, body, 0n)
+              +hlv1 = tg3p.or_l_map(LP && (V0 && V2), SG.tg5.Ef(body, 2n+n), LB && (VA && (VB && V2)),
+                +hx => (
+                  +l0 = K.bool.and_l(LP, V0 && V2, hx)
+                  +lv : {LB == True{} : Bool} = (%tg3p.lvo_prj(es, body, 0n) : {_ == True{} : Bool}; l0)
+                  +vv = K.bool.and_r(LP, V0 && V2, hx)
+                  +vab = hVAB(K.bool.and_l(V0, V2, vv))
+                  K.bool.and_i(LB, VA && (VB && V2), lv, K.bool.and_i(VA, VB && V2, K.bool.and_l(VA, VB, vab),
+                    K.bool.and_i(VB, V2, K.bool.and_r(VA, VB, vab), K.bool.and_r(V0, V2, vv))))),
+                hlv)
               +AD = SS.ArgsDrop(next_p, p_args)
               +hsg1 = tg3p.sg_or2(SG.tg5.Ef(body, 2n+n), SG.tg5.Sg1(body, 2n+n, AD), Nat.is_le(ar, next_p), hsg)
               +R = SX.sx.Roots(st, os, p_args, rs_caller)
@@ -1494,12 +1520,14 @@ def tg3p.prj_pre(+x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +ctx: Cg.Cg.Ctx, +n
   +hB: {STM.stm.ScOk(x, meta, Cg.Cg.ctx.arity(ctx), nr, st, L, sB, qB, vB) == True{} : Bool},
   +hRA: {STM.stm.ScRt1(sA, st, SX.sx.Roots(st, os, p_args, rs_caller)) == True{} : Bool},
   +hRB: {STM.stm.ScRt1(sB, st, SX.sx.Roots(st, os, p_args, rs_caller)) == True{} : Bool},
+  hVAB: {STM.stm.ScVal1(Hp.Cx.ds(x), s0, q0, v0) == True{} : Bool} ->
+    {STM.stm.ScVal1(Hp.Cx.ds(x), sA, qA, vA) && STM.stm.ScVal1(Hp.Cx.ds(x), sB, qB, vB) == True{} : Bool},
   +h: {STM.stm.Pre(x, meta, nregs, ctx, nr, mr, next_p, loop_in, st, L, es, Con{STM.STM.Sc{s0, q0, v0}, ss2}, os, p_args, rs_caller, sp, fs,
     bd, Bk.Term.Prj{body}) == True{} : Bool}) ->
   {STM.stm.Pre(x, meta, nregs, ctx, nr, mr, next_p, loop_in, st, L, es,
     Con{STM.STM.Sc{sA, qA, vA}, Con{STM.STM.Sc{sB, qB, vB}, ss2}}, os, p_args, rs_caller, sp, fs, bd, body) == True{} : Bool}:
   tg3p.prj_pre.go(x, meta, nregs, ctx, nr, mr, next_p, loop_in, st, L, es, s0, q0, v0, ss2, os, p_args, rs_caller, sp, fs, bd, body,
-    sA, qA, vA, sB, qB, vB, hA, hB, hRA, hRB,
+    sA, qA, vA, sB, qB, vB, hA, hB, hRA, hRB, hVAB,
     STM.stm.np(x, meta, nregs, ctx, nr, mr, next_p, loop_in, st, L, es, Con{STM.STM.Sc{s0, q0, v0}, ss2}, os, p_args, rs_caller, sp, fs,
       bd, Bk.Term.Prj{body}, h))
 
@@ -1584,7 +1612,6 @@ def tg3p.then_kids(st: Cr.Cir.State,
   +hR: {STM.stm.RtInB(SX.sx.Roots(st, os, p_args, rs_caller), st, c) == True{} : Bool},
   +hrc: {Hp.V.rc(U32.to_nat(Lg.St.next(st)), Lg.St.cells(st), c, 0n) == True{} : Bool},
   +hmk: {Hp.V.mask(Lg.St.cells(st), c) == Hs.Tbl.mask(10) : U32},
-  +hv0: {Bool.not(El.Quan.live(q2)) || El.Eval.vals(Hp.Cx.ds(x), v, False{}) == True{} : Bool},
   +qt: Bk.Quan, +a: Bk.Term, +b: Bk.Term,
   +ev: {v == Bk.Term.Tup{qt, a, b} : Bk.Term},
   +hqt: {El.Quan.live(qt) == True{} : Bool},
@@ -1641,10 +1668,15 @@ def tg3p.then_kids(st: Cr.Cir.State,
           K.bool.and_i(Nat.is_le(F, 1n+nr), Nat.is_lt(1n+nr, 2n+nr), SE.se.nat_le_succ_r(F, nr, har), SX.sx.nat.lt_succ(1n+nr)))
       +fqa = tg3p.fq(qt, q2)
       +ss1 : List<&2, STM.STM.Sc> = Con{STM.STM.Sc{Cg.Cg.Scrut.cell{nr}, fqa, a}, Con{STM.STM.Sc{Cg.Cg.Scrut.cell{1n+nr}, q2, b}, ss2}}
-      +hv1 : {Bool.not(El.Quan.live(q2)) || El.Eval.vals(ds, Bk.Term.Tup{qt, a, b}, False{}) == True{} : Bool} =
-        (%ev : {Bool.not(El.Quan.live(q2)) || El.Eval.vals(ds, _, False{}) == True{} : Bool}; hv0)
-      +sc1 = tg3p.kid_sc(S, x, meta, ar, 2n+nr, L, nr, c2, 1n+nr, c3, nr, c2, fqa, a, herv1, hcA, tg3p.kva(q2, qt, ds, a, b, hqt, hv1), h2)
-      +sc2 = tg3p.kid_sc(S, x, meta, ar, 2n+nr, L, nr, c2, 1n+nr, c3, 1n+nr, c3, q2, b, herv2, hcB, tg3p.kvb(q2, qt, ds, a, b, hv1), h3)
+      +sc1 = tg3p.kid_sc(S, x, meta, ar, 2n+nr, L, nr, c2, 1n+nr, c3, nr, c2, fqa, a, herv1, hcA, h2)
+      +sc2 = tg3p.kid_sc(S, x, meta, ar, 2n+nr, L, nr, c2, 1n+nr, c3, 1n+nr, c3, q2, b, herv2, hcB, h3)
+      hVAB : {Bool.not(El.Quan.live(q2)) || El.Eval.vals(ds, v, False{}) == True{} : Bool} ->
+          {(Bool.not(El.Quan.live(fqa)) || El.Eval.vals(ds, a, False{})) && (Bool.not(El.Quan.live(q2)) || El.Eval.vals(ds, b, False{})) == True{} : Bool} =
+        +hv0 => (
+          +hv1 : {Bool.not(El.Quan.live(q2)) || El.Eval.vals(ds, Bk.Term.Tup{qt, a, b}, False{}) == True{} : Bool} =
+            (%ev : {Bool.not(El.Quan.live(q2)) || El.Eval.vals(ds, _, False{}) == True{} : Bool}; hv0)
+          K.bool.and_i(Bool.not(El.Quan.live(fqa)) || El.Eval.vals(ds, a, False{}), Bool.not(El.Quan.live(q2)) || El.Eval.vals(ds, b, False{}),
+            tg3p.kva(q2, qt, ds, a, b, hqt, hv1), tg3p.kvb(q2, qt, ds, a, b, hv1)))
       +P1 = tg3p.pre_set(x, meta, nregs, ctx, nr, mr, mr, next_p, loop_in, S, L, es, ss0, os, p_args, rs_caller, sp, fs, bd,
         Bk.Term.Prj{body}, nr, c2, SE.se.nat_le_refl(nr), hk1lt, hmr, hpre1)
       +P2 = tg3p.pre_set(x, meta, nregs, ctx, 1n+nr, mr, mrb, next_p, loop_in, S1, L, es, ss0, os, p_args, rs_caller, sp, fs, bd,
@@ -1672,7 +1704,7 @@ def tg3p.then_kids(st: Cr.Cir.State,
         (%Equal.sym(U32, Lg.St.reg(S2, 1n+nr), c3, hcB) : {STM.stm.RtInB(R2, S2, _) == True{} : Bool};
           (%Equal.sym(List<&2, Hp.Rt>, R2, R0, eR) : {STM.stm.RtInB(_, S2, c3) == True{} : Bool}; bB))
       +hpre2 = tg3p.prj_pre(x, meta, nregs, ctx, 2n+nr, mrb, next_p, loop_in, S2, L, es, Cg.Cg.Scrut.cell{r}, q2, v, ss2, os, p_args,
-        rs_caller, sp, fs, bd, body, Cg.Cg.Scrut.cell{nr}, fqa, a, Cg.Cg.Scrut.cell{1n+nr}, q2, b, sc1, sc2, hRA, hRB, P2)
+        rs_caller, sp, fs, bd, body, Cg.Cg.Scrut.cell{nr}, fqa, a, Cg.Cg.Scrut.cell{1n+nr}, q2, b, sc1, sc2, hRA, hRB, hVAB, P2)
       hER1 = tg3p.er_pre(x, meta, nregs, ctx, nr, mr, next_p, loop_in, S, L, es, ss0, os, p_args, rs_caller, sp, fs, bd,
         Bk.Term.Prj{body}, nr, c2, SE.se.nat_le_refl(nr), hpre1, hER)
       hER2 = tg3p.er_pre(x, meta, nregs, ctx, 1n+nr, mr, next_p, loop_in, S1, L, es, ss0, os, p_args, rs_caller, sp, fs, bd,
@@ -1810,7 +1842,7 @@ def tg3p.fin(
                     +qt => +a => +b => +ev => +eqq => +h2 => +h3 =>
                       tg3p.then_kids(st, x, meta, extra, nregs, ctx, sbody, fx, env, scruts, owned, next_p, nr, r, body, sb, mrb, ulb, hih,
                         L, es, os, p_args, rs_caller, sp, fs, bd, loop_in, eenv, eown, q2, v, ss2, escr2, hpre1, hhd1, hw1, hER, tb, hfr, hy,
-                        c, hreg, hic, hrlt, hn, hmr, g1, g6, g7, hR, hrc, hmk, hv0, qt, a, b, ev,
+                        c, hreg, hic, hrlt, hn, hmr, g1, g6, g7, hR, hrc, hmk, qt, a, b, ev,
                         tg3p.qt_live(qt, Qn, eqq, e_q), h2, h3))
               tg3p.er_dup(L, Bk.Term.Prj{body}, bd, her, SS.Exec(x, bd, funcs, Mc.M.if(cond, tst, bst), st, Q),
                 herA => herB => SE.se.exec.if(x, bd, funcs, cond, tst, bst, st,

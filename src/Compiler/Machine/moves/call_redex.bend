@@ -45,6 +45,7 @@ import ./prim_paths.bend as PP
 import ./cr_dpre.bend as CD
 import ./cr_loop.bend as LP
 import ./prim2.bend as P2
+import ./call_bail.bend as CB
 
 # (a local def, so that chkdefs finds this file's law fills)
 def cr.file() -> Unit:
@@ -3726,6 +3727,170 @@ def cr.rb4(+extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +s: Cr.Cir.State, +L: List<
                                 MvC.cl.fromT(Nat.is_le(1n+List.length(&2, U32, Con{w1, Con{w2, Con{w3, L}}}), Nat.add(4n, List.length(&2, U32, L))), N.le_add_l(0n, List.length(&2, U32, L))))
                               +ST0 = MvC.cl.le_trans(Me.Stat(z0), Me.Stat(z1), Me.Stat(s), hst0, ST1)
                               k(z0, Con{w0, Con{w1, Con{w2, Con{w3, L}}}}, w0, hH0, {MvC.cl.le_refl(List.length(&2, U32, Con{w0, Con{w1, Con{w2, Con{w3, L}}}})) : {Nat.is_le(List.length(&2, U32, Con{w0, Con{w1, Con{w2, Con{w3, L}}}}), Nat.add(4n, List.length(&2, U32, L))) == True{} : Bool}}, hrwa0, HS0, HW0, ST0)))))))))))
+
+# a Maybe that I.Mb.is finds v holds v
+def cr.mb_some(m: Maybe<&2, U32>, +v: U32, +h: {I.Mb.is(m, v) == True{} : Bool}) -> {m == Some{v} : Maybe<&2, U32>}:
+  match m:
+    case Some{+u}:
+      Equal.cong(U32, Maybe<&2, U32>, z => Some{z}, u, v, MvC.cl.u32_eq_ok(u, v, h))
+    case None{}:
+      K.bool.ff({None{} == Some{v} : Maybe<&2, U32>}, h)
+
+# CallBail's post, for a right move o of s0, is DoneC
+def cr.bq_done(+x: Hp.Cx, +st: Cr.Cir.State, +s0: A.AS, +cap2: Nat, o: A.AO,
+  +hok: {A.AO.ok(Hp.Cx.ds(x), s0, o) == True{} : Bool}, +y: Cr.Cir.State,
+  +hq: {Mv.Next.is(x, o, y) && Mv.Next.memc(x, st, s0, cap2, y) && I.Mb.is(Lg.Reg(y, Mc.R.wok()), 4) == True{} : Bool}) ->
+  cr.DoneC(x, st, s0, cap2)(y):
+  match o:
+    case A.AO.next{+s2}:
+      +h12 = K.bool.and_l(R.MInv(x, y, s2) && Mv.Next.memc(x, st, s0, cap2, y), I.Mb.is(Lg.Reg(y, Mc.R.wok()), 4), hq)
+      +hmb = K.bool.and_r(R.MInv(x, y, s2) && Mv.Next.memc(x, st, s0, cap2, y), I.Mb.is(Lg.Reg(y, Mc.R.wok()), 4), hq)
+      +ew = cr.mb_some(Lg.Reg(y, Mc.R.wok()), 4, hmb)
+      (4, (ew, ({==}, Inl{(s2, (A.am.ok_to_multi(Hp.Cx.ds(x), s0, A.AO.next{s2}, hok), h12))})))
+    case A.AO.halt{_, _}:
+      K.bool.ff(cr.DoneC(x, st, s0, cap2)(y), hq)
+
+def cr.bneed_if() -> Cr.Cir.Stmt:
+  Mc.M.need(Mc.M.ne(Mc.M.g(Mc.R.wt()), Mc.M.c(0)), Mc.M.call(Mc.M.halt(2), Mc.M.nop()))
+
+# the def's body exists: M.call by CallBail's lemma
+def cr.bfin.some(+extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +st: Cr.Cir.State, +s0: A.AS, +q: Bk.Quan, +g: Bk.Term, +a: Bk.Term,
+  +fs: List<&2, A.AF>, +k: List<&2, Word(8n)>, +cap: Nat, +N: Nat, +b: Nat, +sc: Cr.Cir.State, +Lc: List<&2, U32>, +wa: U32,
+  +nm: List<&2, Word(8n)>, +ty: Bk.Term, +v: Bk.Term, +ax: Bool,
+  +er: {El.Book.get(Hp.Cx.ds(x), k) == Some{Bk.Def{nm, ty, v, ax}} : Maybe<Bk.Def>},
+  +ok: {A.AS.ok0(Hp.Cx.ds(x), s0) == True{} : Bool},
+  +emove0: {A.AM.move(Hp.Cx.ds(x), False{}, s0) == A.AM.redex(Hp.Cx.ds(x), q, g, a, fs) : A.AO},
+  hbl: Mv.Disp.bail(Hp.Cx.ds(x), Some{Bk.Def{nm, ty, v, ax}}, Mv.Disp.ags(A.AM.args(g, [A.Ag{q, El.Quan.live(q), a}])),
+    A.AS{True{}, Bk.Term.App{q, g, a}, fs}, fs, A.AM.redex(Hp.Cx.ds(x), q, g, a, fs)),
+  +ef1: {Hp.Cx.fi(x) == Lg.St.first(st) : U32},
+  +hHc: {Hp.H(x, sc, Lc, [], fs, [Hp.Ch{wa, Mv.Disp.ags(A.AM.args(g, [A.Ag{q, El.Quan.live(q), a}]))}]) == True{} : Bool},
+  +hlc: N.Le(List.length(&2, U32, Lc), Nat.add(N, Pg.Term.size(Bk.Term.App{q, g, a}))),
+  +hwok: {Lg.Reg(sc, Mc.R.wok()) == Some{4} : Maybe<&2, U32>},
+  +hrwt: {Lg.Reg(sc, Mc.R.wt()) == Some{Mc.Img.ref(Mc.Img.defs(Hp.Cx.ds(x), Mc.I.book()), k)} : Maybe<&2, U32>},
+  +hrwa: {Lg.Reg(sc, Mc.R.wargs()) == Some{wa} : Maybe<&2, U32>},
+  +efc: {Lg.St.first(sc) == Lg.St.first(st) : U32},
+  +hhw: {R.Hw(st, sc, Hp.Cx.fi(x), cr.BailCap(x, st, s0, q, g, a, cap, N)) == True{} : Bool},
+  +hstat: {Nat.is_le(Me.Stat(sc), Me.Stat(st)) == True{} : Bool},
+  +hbud: {Nat.is_le(cr.BailX(x, st, s0, q, g, a, cap, N), b) == True{} : Bool}) ->
+  Lg.Tot.with(R.Funcs(extra), cr.bneed_if(), sc, b, cr.DoneC(x, st, s0, cr.BailCap(x, st, s0, q, g, a, cap, N)), Mv.HaltM(x, s0)):
+  (hnw, ecall) = hbl
+  +funcs = R.Funcs(extra)
+  +ds = Hp.Cx.ds(x)
+  +xs = Mv.Disp.ags(A.AM.args(g, [A.Ag{q, El.Quan.live(q), a}]))
+  +p_as = {A.AS{True{}, Bk.Term.App{q, g, a}, fs} : A.AS}
+  +o = A.AM.call(A.AM.walk(ds, v, [], xs), p_as, fs)
+  +cwt = Mc.Img.ref(Mc.Img.defs(ds, Mc.I.book()), k)
+  +bg = Me.Defs.big(ds)
+  +sz = Pg.Term.size(Bk.Term.App{q, g, a})
+  +KK = cr.BailK(x, q, g, a, N)
+  +cap2 = cr.BailCap(x, st, s0, q, g, a, cap, N)
+  +mc = Lg.St.cells(sc)
+  +hfixc = MvC.cl.h_fix(x, sc, Lc, [], fs, [Hp.Ch{wa, xs}], hHc)
+  +href0 = I.img.ref(x, mc, k, MvC.cl.fix_img(x, sc, hfixc))
+  +href = {(%er : {I.ImgOK.ref.of(_, x, mc, cwt) == True{} : Bool}; href0) : {I.ImgOK.ref.of(Some{Bk.Def{nm, ty, v, ax}}, x, mc, cwt) == True{} : Bool}}
+  +himg_wt = K.bool.and_l(Hp.V.img(x, mc, cwt), Hp.V.is(Hp.V.tm(U32.to_nat(Hp.Cx.im(x)), x, mc, cwt, 0n), v),
+    K.bool.and_l(Hp.V.img(x, mc, cwt) && Hp.V.is(Hp.V.tm(U32.to_nat(Hp.Cx.im(x)), x, mc, cwt, 0n), v),
+      Hp.ImgOK.within(Hp.V.cells(U32.to_nat(Hp.Cx.im(x)), mc, cwt), x), href))
+  +hat_im = K.bool.and_r(Hp.V.img(x, mc, cwt), Hp.V.is(Hp.V.tm(U32.to_nat(Hp.Cx.im(x)), x, mc, cwt, 0n), v),
+    K.bool.and_l(Hp.V.img(x, mc, cwt) && Hp.V.is(Hp.V.tm(U32.to_nat(Hp.Cx.im(x)), x, mc, cwt, 0n), v),
+      Hp.ImgOK.within(Hp.V.cells(U32.to_nat(Hp.Cx.im(x)), mc, cwt), x), href))
+  +hwin_im = K.bool.and_r(Hp.V.img(x, mc, cwt) && Hp.V.is(Hp.V.tm(U32.to_nat(Hp.Cx.im(x)), x, mc, cwt, 0n), v),
+    Hp.ImgOK.within(Hp.V.cells(U32.to_nat(Hp.Cx.im(x)), mc, cwt), x), href)
+  +hnz_wt = K.bool.and_l(Bool.not(U32.is_zero(cwt)), U32.is_le(cwt, Hp.Cx.im(x)),
+    K.bool.and_l(Bool.not(U32.is_zero(cwt)) && U32.is_le(cwt, Hp.Cx.im(x)), Hp.Fl(mc, cwt, Mc.F.static()), himg_wt))
+  +he_ne = Equal.trans(Maybe<&2, U32>, Cr.Cir.eval(Mc.M.ne(Mc.M.g(Mc.R.wt()), Mc.M.c(0)), sc), Some{Bool.to_u32(U32.is_ne(cwt, 0))}, Some{1},
+    MvC.cl.eval_op(Cr.Cir.Op.ne{}, Mc.M.g(Mc.R.wt()), Mc.M.c(0), sc, cwt, 0, hrwt, {==}),
+    Equal.cong(Bool, Maybe<&2, U32>, bb => Some{Bool.to_u32(bb)}, Bool.not(U32.is_zero(cwt)), True{}, hnz_wt))
+  +him_le_nx = MvC.cl.fix_elim(x, sc, hfixc, {Nat.is_le(U32.to_nat(Hp.Cx.im(x)), U32.to_nat(Lg.St.next(sc))) == True{} : Bool},
+    +_ => +_ => +_ => +himfi => +hfinx => +_ => +_ => +_ => +_ => +_ =>
+      MvC.cl.u32_le_nat(Hp.Cx.im(x), Lg.St.next(sc), MvC.cl.u32_le_trans(Hp.Cx.im(x), Hp.Cx.fi(x), Lg.St.next(sc), MvC.cl.u32_le_of_lt(Hp.Cx.im(x), Hp.Cx.fi(x), himfi), hfinx)))
+  +esub = MvC.cl.sub_add(U32.to_nat(Hp.Cx.im(x)), U32.to_nat(Lg.St.next(sc)), him_le_nx)
+  +eat_im_s = MvC.cl.v_is_eq(Hp.V.tm(U32.to_nat(Hp.Cx.im(x)), x, mc, cwt, 0n), v, hat_im)
+  +eat_nx = {(%esub : {Hp.V.tm(_, x, mc, cwt, 0n) == Some{v} : Maybe<&2, Bk.Term>};
+    Hp.view.more(U32.to_nat(Hp.Cx.im(x)), Nat.sub(U32.to_nat(Lg.St.next(sc)), U32.to_nat(Hp.Cx.im(x))), x, mc, cwt, 0n, v, eat_im_s)) :
+    {Hp.V.tm(U32.to_nat(Lg.St.next(sc)), x, mc, cwt, 0n) == Some{v} : Maybe<&2, Bk.Term>}}
+  +ecells_nx = {(%esub : {Hp.V.cells(_, mc, cwt) == Hp.V.cells(U32.to_nat(Hp.Cx.im(x)), mc, cwt) : List<&2, U32>};
+    MvC.cl.vcells_more(U32.to_nat(Hp.Cx.im(x)), Nat.sub(U32.to_nat(Lg.St.next(sc)), U32.to_nat(Hp.Cx.im(x))), x, mc, cwt, 0n, v, eat_im_s)) :
+    {Hp.V.cells(U32.to_nat(Lg.St.next(sc)), mc, cwt) == Hp.V.cells(U32.to_nat(Hp.Cx.im(x)), mc, cwt) : List<&2, U32>}}
+  +hwin_nx = {(%Equal.sym(List<&2, U32>, Hp.V.cells(U32.to_nat(Lg.St.next(sc)), mc, cwt), Hp.V.cells(U32.to_nat(Hp.Cx.im(x)), mc, cwt), ecells_nx) :
+    {Hp.ImgOK.within(_, x) == True{} : Bool}; hwin_im) : {Hp.ImgOK.within(Hp.V.cells(U32.to_nat(Lg.St.next(sc)), mc, cwt), x) == True{} : Bool}}
+  +hwk = K.bool.and_i(I.Mb.is(Lg.Reg(sc, Mc.R.wt()), cwt) && I.Mb.is(Lg.Reg(sc, Mc.R.wargs()), wa) && Hp.V.img(x, mc, cwt) && Hp.V.is(Hp.V.at(x, sc, cwt, 0n), v),
+    Hp.ImgOK.within(Hp.V.cells(U32.to_nat(Lg.St.next(sc)), mc, cwt), x),
+    K.bool.and_i(I.Mb.is(Lg.Reg(sc, Mc.R.wt()), cwt) && I.Mb.is(Lg.Reg(sc, Mc.R.wargs()), wa) && Hp.V.img(x, mc, cwt),
+      Hp.V.is(Hp.V.at(x, sc, cwt, 0n), v),
+      K.bool.and_i(I.Mb.is(Lg.Reg(sc, Mc.R.wt()), cwt) && I.Mb.is(Lg.Reg(sc, Mc.R.wargs()), wa), Hp.V.img(x, mc, cwt),
+        K.bool.and_i(I.Mb.is(Lg.Reg(sc, Mc.R.wt()), cwt), I.Mb.is(Lg.Reg(sc, Mc.R.wargs()), wa),
+          (%Equal.sym(Maybe<&2, U32>, Lg.Reg(sc, Mc.R.wt()), Some{cwt}, hrwt) : {I.Mb.is(_, cwt) == True{} : Bool}; MvC.cl.u32_eq_refl(cwt)),
+          (%Equal.sym(Maybe<&2, U32>, Lg.Reg(sc, Mc.R.wargs()), Some{wa}, hrwa) : {I.Mb.is(_, wa) == True{} : Bool}; MvC.cl.u32_eq_refl(wa))), himg_wt),
+      MvC.cl.v_is_of_some(Hp.V.tm(U32.to_nat(Lg.St.next(sc)), x, mc, cwt, 0n), v, eat_nx)), hwin_nx)
+  +hv_bg = MvC.cl.book_get_size_le(ds, k, nm, ty, v, ax, er)
+  +hK = MvC.cl.le_max_r(cap, KK)
+  +bX = I.Cells.bytes(Hp.Cx.fi(x), KK)
+  +bC = Mv.Budget.c(x, st, s0, cap)
+  +hbudK = MvC.cl.le_trans(bX, Nat.max(bX, bC), b, MvC.cl.le_max_l(bX, bC),
+    MvC.cl.le_trans(Nat.max(bX, bC), cr.BailX(x, st, s0, q, g, a, cap, N), b, MvC.cl.le_max_r(I.Cells.bytes(Hp.Cx.fi(x), cap), Nat.max(bX, bC)), hbud))
+  +hhwc = MvC.cl.hw_refl(sc, Hp.Cx.fi(x), Nat.add(N, Nat.add(1n, Nat.add(sz, Nat.mul(3n, bg)))))
+  +hok_m = {(A.am.ok(ds, False{}, s0, K.bool.and_i(A.AS.ok0(ds, s0), True{}, ok, {==}))) : {A.AO.ok(ds, s0, A.AM.move(ds, False{}, s0)) == True{} : Bool}}
+  +hok_o = {(%Equal.sym(A.AO, o, A.AM.redex(ds, q, g, a, fs), ecall) : {A.AO.ok(ds, s0, _) == True{} : Bool};
+    (%emove0 : {A.AO.ok(ds, s0, _) == True{} : Bool}; hok_m)) : {A.AO.ok(ds, s0, o) == True{} : Bool}}
+  tcall = CB.cb.call_spec(extra, x, st, s0, sc, N, b, cap2, 4, sc, Lc, fs, cwt, v, wa, xs, p_as, sz, Mc.M.halt(2),
+    hv_bg, ef1, hhw, hK, hbudK, hwok, efc, hlc, hhwc, hstat, hHc, hwk, hnw)
+  MvC.cl.tot_if_t(funcs, Mc.M.ne(Mc.M.g(Mc.R.wt()), Mc.M.c(0)), Mc.M.call(Mc.M.halt(2), Mc.M.nop()), Mc.M.halt(2), sc, b,
+    cr.DoneC(x, st, s0, cap2), Mv.HaltM(x, s0), 1, he_ne, {==},
+    Lg.tot.wk.go(funcs, False{}, Mc.M.call(Mc.M.halt(2), Mc.M.nop()), sc, b, b,
+      CB.cb.Q(x, st, s0, cap2, 4, o), cr.DoneC(x, st, s0, cap2), Mv.Halt(o), Mv.HaltM(x, s0), MvC.cl.le_refl(b),
+      y => qy => MvC.cl.dup_st(y, z => CB.cb.Q(x, st, s0, cap2, 4, o)(z) -> cr.DoneC(x, st, s0, cap2)(z),
+        +z => qz => cr.bq_done(x, st, s0, cap2, o, hok_o, z, qz), qy),
+      kk => y => h => MvC.rd.u32.bang(k1 => Mv.Halt(o, k1, y) -> Mv.HaltM(x, s0, k1, y), kk,
+        k1 => h1 => MvC.rd.lift_halt(x, s0, o, hok_o, k1, y, h1))(h), tcall))
+
+# the need and M.call of the BAILOUT, by the def of the head's name
+def cr.bfin.go(r: Maybe<Bk.Def>, +extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +st: Cr.Cir.State, +s0: A.AS, +q: Bk.Quan, +g: Bk.Term, +a: Bk.Term,
+  +fs: List<&2, A.AF>, +k: List<&2, Word(8n)>, +cap: Nat, +N: Nat, +b: Nat, +sc: Cr.Cir.State, +Lc: List<&2, U32>, +wa: U32,
+  +er: {El.Book.get(Hp.Cx.ds(x), k) == r : Maybe<Bk.Def>},
+  +ok: {A.AS.ok0(Hp.Cx.ds(x), s0) == True{} : Bool},
+  +emove0: {A.AM.move(Hp.Cx.ds(x), False{}, s0) == A.AM.redex(Hp.Cx.ds(x), q, g, a, fs) : A.AO},
+  +emr: {A.AM.redex(Hp.Cx.ds(x), q, g, a, fs) == A.AM.body(Hp.Cx.ds(x), El.Book.get(Hp.Cx.ds(x), k), A.AM.args(g, [A.Ag{q, El.Quan.live(q), a}]),
+    A.AS{True{}, Bk.Term.App{q, g, a}, fs}, fs) : A.AO},
+  hbl: Mv.Disp.bail(Hp.Cx.ds(x), El.Book.get(Hp.Cx.ds(x), k), Mv.Disp.ags(A.AM.args(g, [A.Ag{q, El.Quan.live(q), a}])),
+    A.AS{True{}, Bk.Term.App{q, g, a}, fs}, fs, A.AM.redex(Hp.Cx.ds(x), q, g, a, fs)),
+  +ef1: {Hp.Cx.fi(x) == Lg.St.first(st) : U32},
+  +hHc: {Hp.H(x, sc, Lc, [], fs, [Hp.Ch{wa, Mv.Disp.ags(A.AM.args(g, [A.Ag{q, El.Quan.live(q), a}]))}]) == True{} : Bool},
+  +hlc: N.Le(List.length(&2, U32, Lc), Nat.add(N, Pg.Term.size(Bk.Term.App{q, g, a}))),
+  +hwok: {Lg.Reg(sc, Mc.R.wok()) == Some{4} : Maybe<&2, U32>},
+  +hrwt: {Lg.Reg(sc, Mc.R.wt()) == Some{Mc.Img.ref(Mc.Img.defs(Hp.Cx.ds(x), Mc.I.book()), k)} : Maybe<&2, U32>},
+  +hrwa: {Lg.Reg(sc, Mc.R.wargs()) == Some{wa} : Maybe<&2, U32>},
+  +efc: {Lg.St.first(sc) == Lg.St.first(st) : U32},
+  +hhw: {R.Hw(st, sc, Hp.Cx.fi(x), cr.BailCap(x, st, s0, q, g, a, cap, N)) == True{} : Bool},
+  +hstat: {Nat.is_le(Me.Stat(sc), Me.Stat(st)) == True{} : Bool},
+  +hbud: {Nat.is_le(cr.BailX(x, st, s0, q, g, a, cap, N), b) == True{} : Bool}) ->
+  Lg.Tot.with(R.Funcs(extra), cr.bneed_if(), sc, b, cr.DoneC(x, st, s0, cr.BailCap(x, st, s0, q, g, a, cap, N)), Mv.HaltM(x, s0)):
+  match r:
+    case None{}:
+      +funcs = R.Funcs(extra)
+      +ds = Hp.Cx.ds(x)
+      +cwt = Mc.Img.ref(Mc.Img.defs(ds, Mc.I.book()), k)
+      +cap2 = cr.BailCap(x, st, s0, q, g, a, cap, N)
+      +xs = Mv.Disp.ags(A.AM.args(g, [A.Ag{q, El.Quan.live(q), a}]))
+      +hfixc = MvC.cl.h_fix(x, sc, Lc, [], fs, [Hp.Ch{wa, xs}], hHc)
+      +href0 = I.img.ref(x, Lg.St.cells(sc), k, MvC.cl.fix_img(x, sc, hfixc))
+      +href = {(%er : {I.ImgOK.ref.of(_, x, Lg.St.cells(sc), cwt) == True{} : Bool}; href0) : {I.ImgOK.ref.of(None{}, x, Lg.St.cells(sc), cwt) == True{} : Bool}}
+      +ez = MvC.cl.u32_eq_ok(cwt, 0, href)
+      +he_ne = Equal.trans(Maybe<&2, U32>, Cr.Cir.eval(Mc.M.ne(Mc.M.g(Mc.R.wt()), Mc.M.c(0)), sc), Some{Bool.to_u32(U32.is_ne(cwt, 0))}, Some{0},
+        MvC.cl.eval_op(Cr.Cir.Op.ne{}, Mc.M.g(Mc.R.wt()), Mc.M.c(0), sc, cwt, 0, hrwt, {==}),
+        Equal.cong(U32, Maybe<&2, U32>, z => Some{Bool.to_u32(U32.is_ne(z, 0))}, cwt, 0, ez))
+      +hok_m = {(A.am.ok(ds, False{}, s0, K.bool.and_i(A.AS.ok0(ds, s0), True{}, ok, {==}))) : {A.AO.ok(ds, s0, A.AM.move(ds, False{}, s0)) == True{} : Bool}}
+      +hok2 = {(%er : {A.AO.ok(ds, s0, A.AM.body(ds, _, A.AM.args(g, [A.Ag{q, El.Quan.live(q), a}]), A.AS{True{}, Bk.Term.App{q, g, a}, fs}, fs)) == True{} : Bool};
+        (%emr : {A.AO.ok(ds, s0, _) == True{} : Bool}; (%emove0 : {A.AO.ok(ds, s0, _) == True{} : Bool}; hok_m))) :
+        {A.AO.ok(ds, s0, A.AO.halt{2, []}) == True{} : Bool}}
+      MvC.cl.tot_if_f(funcs, Mc.M.ne(Mc.M.g(Mc.R.wt()), Mc.M.c(0)), Mc.M.call(Mc.M.halt(2), Mc.M.nop()), Mc.M.halt(2), sc, b,
+        cr.DoneC(x, st, s0, cap2), Mv.HaltM(x, s0), 0, he_ne, {==},
+        MvC.cl.tot_halt(funcs, 2, sc, b, cr.DoneC(x, st, s0, cap2), Mv.HaltM(x, s0), ([], (A.am.ok_to_multi(ds, s0, A.AO.halt{2, []}, hok2), {==}))))
+    case Some{Bk.Def{+nm, +ty, +v, +ax}}:
+      cr.bfin.some(extra, x, st, s0, q, g, a, fs, k, cap, N, b, sc, Lc, wa, nm, ty, v, ax, er, ok, emove0,
+        (%er : Mv.Disp.bail(Hp.Cx.ds(x), _, Mv.Disp.ags(A.AM.args(g, [A.Ag{q, El.Quan.live(q), a}])),
+          A.AS{True{}, Bk.Term.App{q, g, a}, fs}, fs, A.AM.redex(Hp.Cx.ds(x), q, g, a, fs)); hbl),
+        ef1, hHc, hlc, hwok, hrwt, hrwa, efc, hhw, hstat, hbud)
 
 # arm 4 (BAILOUT): the arguments rebuilt, then M.call
 def cr.sw_b(+extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +st: Cr.Cir.State, +s0: A.AS, +q: Bk.Quan, +g: Bk.Term, +a: Bk.Term, +fs: List<&2, A.AF>,

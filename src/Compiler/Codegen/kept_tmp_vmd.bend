@@ -2555,10 +2555,10 @@ def vmd.inc.ssh(+extra: List<&2, Cr.Cir.Func>) -> SB.IncSSB(extra):
     +hn = vmd.inc_hn(x, meta, crg, st, L, c, d, t, mp, hv0)
     +hnr = SB.sb.inc_hnr(x, meta, nregs, st, L, rs, sp, fs, hcg0)
     t0 = SP.tot.inc.fn(R.Funcs(extra), x, crg, st, L, rs, fs, [], r, c, d, t, hs, hr0, hn, hb0)
-    +Qi : Cr.Cir.State -> Type = s1 => {SP.FHeap(x, crg, s1, L, Con{Hp.Rt{c, d, t}, rs}, fs, []) && R.Kept(st, s1, L, []) &&
+    Qi : Cr.Cir.State -> Type = s1 => {SP.FHeap(x, crg, s1, L, Con{Hp.Rt{c, d, t}, rs}, fs, []) && R.Kept(st, s1, L, []) &&
         U32.is_eq(Lg.St.next(s1), Lg.St.next(st)) && Nat.is_le(R.Stat(s1), R.Stat(st)) &&
         I.ImgOK.agree(x, Lg.St.cells(st), Lg.St.cells(s1)) == True{} : Bool}
-    +Pi : Cr.Cir.State -> Type = s1 => {Hp.Agree(Hp.Rts.cells(rs, st), Lg.St.cells(st), Lg.St.cells(s1)) == True{} : Bool}
+    Pi : Cr.Cir.State -> Type = s1 => {Hp.Agree(Hp.Rts.cells(rs, st), Lg.St.cells(st), Lg.St.cells(s1)) == True{} : Bool}
     t1 = VM.vm.tot_and_inv(R.Funcs(extra), True{}, Mc.M.inc(r), st, 0n, Qi, Pi, Lg.No, t0,
       f => vmd.ia.inc(f, R.Funcs(extra), Hp.Rts.cells(rs, st), st, r))
     VM.vm.tot_mono(R.Funcs(extra), True{}, Mc.M.inc(r), st, 0n,
