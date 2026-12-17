@@ -345,7 +345,8 @@ def tg1b.push.fin(+x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, 
   +A1 = SS.ArgsDrop(1n+next_p, p_args)
   +b6 = SG.tg5.Sg(t, 1n, A1) || Nat.is_le(ar, 1n+next_p)
   +RR = SX.sx.Roots(st, os, p_args, rs_caller)
-  +b7 = STM.stm.RtInB(RR, st, Lg.St.reg(st, next_p)) && True{}
+  +LUe = U32.is_eq(Lg.St.reg(st, next_p), Mc.I.lab(Mc.N.unit()))
+  +b7 = (STM.stm.RtInB(RR, st, Lg.St.reg(st, next_p)) || LUe) && True{}
   +c0 = Lg.St.reg(st, tg1b.idx(next_p, 0n))
   +hr0 : {STM.stm.RtInB(List.append(&2, Hp.Rt, OR, List.append(&2, Hp.Rt, List.append(&2, Hp.Rt, pre, Con{a, suf}), rs_caller)), st, c0)
       == True{} : Bool} =
@@ -357,7 +358,7 @@ def tg1b.push.fin(+x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, 
       {STM.stm.RtInB(List.append(&2, Hp.Rt, OR, List.append(&2, Hp.Rt, _, rs_caller)), st, c0) == True{} : Bool}; hr0)
   +hr2 : {STM.stm.RtInB(RR, st, Lg.St.reg(st, next_p)) == True{} : Bool} =
     (%tg1b.idx_zero(next_p) : {STM.stm.RtInB(RR, st, Lg.St.reg(st, _)) == True{} : Bool}; hr1)
-  +k7 : {b7 == True{} : Bool} = K.bool.and_i(STM.stm.RtInB(RR, st, Lg.St.reg(st, next_p)), True{}, hr2, {==})
+  +k7 : {b7 == True{} : Bool} = K.bool.and_i(STM.stm.RtInB(RR, st, Lg.St.reg(st, next_p)) || LUe, True{}, K.bool.or_l(STM.stm.RtInB(RR, st, Lg.St.reg(st, next_p)), LUe, hr2), {==})
   +k2 : {b2 == True{} : Bool} = K.bool.and_i(STM.stm.ScOk(x, meta, ar, nr, st, L, Cg.Cg.Scrut.cell{next_p}, q, v), True{}, hsc, {==})
   +k3 : {b3 == True{} : Bool} = SE.se.nat_succ_le_of_lt(next_p, ar, hlt)
   +hsg1 : {SG.tg5.Sg(t, 0n, Con{El.Arg{q, v}, A1}) == True{} : Bool} =
@@ -680,7 +681,7 @@ def tg1b.efq_go(
               match np:
                 case STM.STM.NP{+pp, _, _, _, _, _, _}:
                   match pp:
-                    case STM.STM.PP{+ep, _, _, _, _, +hmem, _}:
+                    case STM.STM.PP{+ep, _, _, _, _, +hmem, +hvm}:
                       match ep:
                         case STM.STM.EP{+har, +hnr, _, _, _, +hpo, +hos, _, +hh}:
                           +c0 : Cg.Cg.Ctx = Cg.Cg.Ctx{sk, sat, smeta, ar, qm, ids, refs, rc, cmeta, consts, cg}
@@ -702,7 +703,7 @@ def tg1b.efq_go(
                                 st2 => ST.TreePost(x, meta, nregs, sk, ar, qm, False{}, loop_in, st, p_args, rs_caller, sp, fs, bd, st2),
                                 st2 => h => tg1b.stuck_post(x, meta, nregs, sk, ar, qm, loop_in, st, p_args, rs_caller, sp, fs, bd, st2, stk, h),
                                 STX.stx.stuck(x, meta, extra, nregs, ar, qm, nr, owned, st, L, os, p_args, rs_caller, sp, fs, bd,
-                                  eo, har, hnr, hpo, hos, hh, hmem, STX.stx.DBox{dec}))))
+                                  eo, har, hnr, hpo, hos, hh, hmem, hvm, STX.stx.DBox{dec}))))
 
 def tg1b.efq_sok(+x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +nregs: Nat, +ctx: Cg.Cg.Ctx, +sbody: Bk.Term,
   +fx: STM.STM.Fx<x, meta, extra, ctx, sbody>,

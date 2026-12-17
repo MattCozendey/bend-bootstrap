@@ -432,6 +432,18 @@ def Cg.sig.join(a: Cg.SigRes, b: Cg.SigRes) -> Cg.SigRes:
     case Cg.SigRes.ok{+a1, +q1} Cg.SigRes.ok{+a2, +q2}:
       Bool.pick(Cg.SigRes, Nat.is_eq(a1, a2) && U32.is_eq(q1, q2), Cg.SigRes.ok{a1, q1}, Cg.SigRes.bad{})
 
+# a param taken at stack 0 must lead to an ok leaf: a sub-tree whose every path
+# ends in an Efq (any) may not take one, so the machine's walk on the def's
+# arity of args never waits
+def Cg.sig.nany(r: Cg.SigRes) -> Cg.SigRes:
+  match r:
+    case Cg.SigRes.any{}:
+      Cg.SigRes.bad{}
+    case Cg.SigRes.bad{}:
+      Cg.SigRes.bad{}
+    case Cg.SigRes.ok{+a, +q}:
+      Cg.SigRes.ok{a, q}
+
 def Cg.sig.leaf(+stack: Nat, +next_p: Nat, +qmask: U32) -> Cg.SigRes:
   Bool.pick(Cg.SigRes, Nat.is_eq(stack, 0n) && Nat.is_ge(next_p, 1n) && Nat.is_ge(4n, next_p),
     Cg.SigRes.ok{next_p, qmask}, Cg.SigRes.bad{})
@@ -442,13 +454,13 @@ def Cg.sig.go(t: Bk.Term, +stack: Nat, +next_p: Nat, +qmask: U32) -> Cg.SigRes:
       +live = El.Quan.live(q)
       +bit = Bool.pick(U32, live, U32.shln(1, next_p), 0)
       Bool.pick(Cg.SigRes, Bool.not(live) && Cg.free_in(body, 0n), Cg.SigRes.bad{},
-        Cg.sig.go(body, 0n, 1n+next_p, U32.or(qmask, bit)))
+        Cg.sig.nany(Cg.sig.go(body, 0n, 1n+next_p, U32.or(qmask, bit))))
     case Bk.Term.Lam{+q, +body} 1n+s:
       Bool.pick(Cg.SigRes, El.Quan.live(q),
         Cg.sig.go(body, s, next_p, qmask),
         Cg.SigRes.bad{})
     case Bk.Term.Prj{body} 0n:
-      Cg.sig.go(body, 2n, 1n+next_p, U32.or(qmask, U32.shln(1, next_p)))
+      Cg.sig.nany(Cg.sig.go(body, 2n, 1n+next_p, U32.or(qmask, U32.shln(1, next_p))))
     case Bk.Term.Prj{body} 1n+s:
       Cg.sig.go(body, 2n+s, next_p, qmask)
     case Bk.Term.Mat{_, _, _} 0n:

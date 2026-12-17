@@ -2079,7 +2079,7 @@ def tg3n.rest_fin(
   match hr:
     case tg3n.Sub{_, hn, +hz}:
       match np:
-        case STM.STM.NP{STM.STM.PP{STM.STM.EP{_, _, _, _, _, +hpo, _, _, _}, +hmr, _, _, _, _, _}, +hss, _, +hlv, +hnm, +hsg, +hsr}:
+        case STM.STM.NP{STM.STM.PP{STM.STM.EP{_, _, _, _, _, +hpo, _, _, +g9}, +hmr, _, _, _, _, _}, +hss, _, +hlv, +hnm, +hsg, +hsr}:
           +ps = SS.ArgsDrop(next_p, p_args)
           +ks = Hp.Cx.ks(x)
           +ar = Cg.Cg.ctx.arity(ctx)
@@ -2113,9 +2113,11 @@ def tg3n.rest_fin(
           +RB = STM.stm.RtInB(SX.sx.Roots(st, os, p_args, rs_caller), st, c)
           +hsr2 : {STM.stm.ScRt(SR, st, SX.sx.Roots(st, os, p_args, rs_caller)) == True{} : Bool} =
             K.bool.and_i(RB, STM.stm.ScRt(tg3n.USc(q1, U32.to_nat(cnt), ss2), st, SX.sx.Roots(st, os, p_args, rs_caller)),
-              K.bool.and_l(RB, STM.stm.ScRt(ss2, st, SX.sx.Roots(st, os, p_args, rs_caller)), hsr),
+              STM.stm.rtinb_tup(RB, SX.sx.Roots(st, os, p_args, rs_caller), st, c, Hp.V.nat(N), x, meta, nregs, L,
+                List.append(&2, Hp.Rt, SS.OwnItems.rts(st, os), List.append(&2, Hp.Rt, SS.ParamRts(st, p_args), rs_caller)), sp, fs, g9, hheld0,
+                STM.stm.nat_tup(N), {==}, K.bool.and_l(STM.stm.ScRt1(Cg.Cg.Scrut.cell{r}, st, SX.sx.Roots(st, os, p_args, rs_caller)), STM.stm.ScRt(ss2, st, SX.sx.Roots(st, os, p_args, rs_caller)), hsr)),
               (%Equal.sym(Bool, STM.stm.ScRt(tg3n.USc(q1, U32.to_nat(cnt), ss2), st, SX.sx.Roots(st, os, p_args, rs_caller)), STM.stm.ScRt(ss2, st, SX.sx.Roots(st, os, p_args, rs_caller)), tg3n.usc_rt(q1, U32.to_nat(cnt), ss2, st, SX.sx.Roots(st, os, p_args, rs_caller))) :
-                {_ == True{} : Bool}; K.bool.and_r(RB, STM.stm.ScRt(ss2, st, SX.sx.Roots(st, os, p_args, rs_caller)), hsr)))
+                {_ == True{} : Bool}; K.bool.and_r(STM.stm.ScRt1(Cg.Cg.Scrut.cell{r}, st, SX.sx.Roots(st, os, p_args, rs_caller)), STM.stm.ScRt(ss2, st, SX.sx.Roots(st, os, p_args, rs_caller)), hsr)))
           +ea : {Nat.add(Nat.add(List.length(&2, Bk.Term, A), 0n), List.length(&2, STM.STM.Sc, ss2)) == Nat.add(U32.to_nat(cnt), List.length(&2, STM.STM.Sc, ss2)) : Nat} =
             Equal.trans(Nat, Nat.add(Nat.add(List.length(&2, Bk.Term, A), 0n), List.length(&2, STM.STM.Sc, ss2)), Nat.add(List.length(&2, Bk.Term, A), List.length(&2, STM.STM.Sc, ss2)), Nat.add(U32.to_nat(cnt), List.length(&2, STM.STM.Sc, ss2)),
               Equal.cong(Nat, Nat, z => Nat.add(z, List.length(&2, STM.STM.Sc, ss2)), Nat.add(List.length(&2, Bk.Term, A), 0n), List.length(&2, Bk.Term, A), N.add_zero(List.length(&2, Bk.Term, A))),

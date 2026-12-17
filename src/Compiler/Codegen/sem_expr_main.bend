@@ -168,13 +168,37 @@ def sx.MOk(
     case Some{o}:
       sx.ExprOk(x, meta, extra, nregs, m0, ctx, env, owned, nr, tail, e, dst, o)
 
-# the arguments as one term, for their ERoom
+# the arguments as one term, for their ERoom: a Tup for each argument but the last, so
+# that a call's spine keeps room for the call after its arguments
+def sx.args.tm1(rest: List<&2, Cg.Cg.Arg>, t: Bk.Term) -> Bk.Term:
+  match rest:
+    case Nil{}:
+      t
+    case Con{Cg.Cg.Arg{_, t2}, r}:
+      Bk.Term.Tup{Bk.Quan.Q1{}, t, sx.args.tm1(r, t2)}
+
 def sx.args.tm(args: List<&2, Cg.Cg.Arg>) -> Bk.Term:
   match args:
     case Nil{}:
       Bk.Term.Rfl{}
     case Con{Cg.Cg.Arg{_, t}, rest}:
-      Bk.Term.Tup{Bk.Quan.Q1{}, t, sx.args.tm(rest)}
+      sx.args.tm1(rest, t)
+
+# the room that the arguments before the rest leave to it
+def sx.args.kr(rest: List<&2, Cg.Cg.Arg>) -> Nat:
+  match rest:
+    case Nil{}:
+      0n
+    case Con{Cg.Cg.Arg{_, t}, r}:
+      Nat.mul(4n, Pg.Term.size(sx.args.tm1(r, t)))
+
+# the ERoom of an argument task (no arguments need no room)
+def sx.args.room(+L: List<&2, U32>, args: List<&2, Cg.Cg.Arg>, bd: SS.Bound) -> Type:
+  match args:
+    case Nil{}:
+      Unit
+    case Con{Cg.Cg.Arg{_, t}, rest}:
+      SS.ERoom(L, sx.args.tm1(rest, t), bd)
 
 # arguments: a TermBound for each live argument (the call site gets them from its spine)
 def sx.ArgsTB(+ds: List<&2, Bk.Def>, +env_ts: List<&2, Bk.Term>, args: List<&2, Cg.Cg.Arg>, bd: SS.Bound) -> Type:
@@ -266,7 +290,7 @@ def sx.ArgsOk(
       {sx.Pre(x, meta, nregs, m0, ctx, nr, mr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, bd) &&
         SE.ArgsNamesOk(Hp.Cx.ks(x), args) && SE.ArgsLiveVarsOk(es, args) == True{} : Bool} ->
       sx.ArgsTB(Hp.Cx.ds(x), SS.EnvItems.terms(es), args, bd) ->
-      SS.ERoom(L, sx.args.tm(args), bd) ->
+      sx.args.room(L, args, bd) ->
       sx.ER(es, st, sx.Roots(st, os, p_args, rs_caller), x, meta) ->
       SS.Exec(x, bd, R.Funcs(extra), s, st,
         st2 => sx.ArgsPost(x, meta, nregs, SE.se.ctx.self_k(ctx), Cg.Cg.ctx.arity(ctx), nr, rs, cf, loop_in,

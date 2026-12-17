@@ -38,6 +38,7 @@ import ./sem_expr_main.bend as SX
 import ./sem_image.bend as Img
 import ./sem_tree_main.bend as STM
 import ./sem_tree_go.bend as SGO
+import ./sem_body_names.bend as SBN
 import ./sem_wire_vm.bend as WR
 
 # =============================================================================
@@ -957,11 +958,14 @@ def sb.ctxok(
 # 8. The tree theorem (Cg.tree on a def's case tree follows ST.BodyOk)
 # =============================================================================
 
-# the case-tree names of a def body are known (open)
-def sb.names(+ds: List<&2, Bk.Def>, +im: U32, +first: U32, +k: List<&2, Word(8n)>, +T: Bk.Term, +v: Bk.Term, +o: Bool,
+# the case-tree names of a def body are known (the book is small, so each name's id fits a U32)
+def sb.names(+p: List<&2, Word(8n)>, +ds: List<&2, Bk.Def>, +im: U32, +first: U32, +k: List<&2, Word(8n)>,
+  +T: Bk.Term, +v: Bk.Term, +o: Bool,
+  +rd: {Bk.Book.read(p) == Some{ds} : Maybe<List<&2, Bk.Def>>},
+  +small: {Mc.Img.small(p, 0) == True{} : Bool},
   +hdef: {El.Book.get(ds, k) == Some{Bk.Def{k, T, v, o}} : Maybe<Bk.Def>}) ->
   {STM.stm.NamesOk(Hp.Cx.ks(I.Cx.of(ds, im, first)), v) == True{} : Bool}:
-  ?TODO
+  SBN.sbn.names(p, ds, im, first, k, T, v, o, rd, small, hdef)
 
 # the loop flag of a body asks for its def in the rc trie (open: root gap hul)
 def sb.hul(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +at: U32, +smeta: U32, +ar: Nat, +qm: U32,
@@ -1038,7 +1042,7 @@ def sb.req.bodyok(
             elen, hp, hcg, hsig, htk, hdef, href, hml, cb, st0, nregs, L, rs, sp, fs, hh))))}
       +bb : SBT.BB<x, meta, extra, Cg.Cg.nat_max(mr, Cg.Cg.r.first(ar)), k, ar, qm, ul, body> =
         SBT.BB{sb.tree.top(x, meta, extra, k, at, Cg.Cg.pack_meta(cid, ar, qm), ar, qm, SL.sl.ids(ds), SL.sl.refs(ds), SL.sl.rc(ds),
-          cmeta, SL.sl.consts(ds), cg, v, body, mr, dp, cf, ue, ul, hnt, htree, STM.STM.Fx{k, T, oo, hdef, h4, sb.names(ds, im, first, k, T, v, oo, hdef), kb},
+          cmeta, SL.sl.consts(ds), cg, v, body, mr, dp, cf, ue, ul, hnt, htree, STM.STM.Fx{k, T, oo, hdef, h4, sb.names(p, ds, im, first, k, T, v, oo, rd, small, hdef), kb},
           sb.hul(ds, k, at, Cg.Cg.pack_meta(cid, ar, qm), ar, qm, SL.sl.ids(ds), SL.sl.refs(ds), SL.sl.rc(ds),
             cmeta, SL.sl.consts(ds), cg, v, body, mr, dp, cf, ue, ul, hnt, {==}, htree), hsig)}
       %Equal.sym(SL.SL.Req, r, SL.SL.Req{cid, k, ar, Cg.Cg.info.qmask(info), ul, body, mr}, er) : SL.sl.BodyOk(x, meta, extra, _)

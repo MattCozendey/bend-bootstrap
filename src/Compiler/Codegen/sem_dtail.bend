@@ -724,6 +724,7 @@ def dt.call(+x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +nregs
     {SS.CgH(x, meta, fnregs, st0, L0, List.append(&2, Hp.Rt, SS.ParamRts(st0, pa0), rc0), sp0, fs0, []) == True{} : Bool} ->
     SS.TermBound(Hp.Cx.ds(x), SS.CallTerm(hk, pa0), bd0) ->
     SS.FRoom(x, rc0, fs0, bd0) ->
+    {SS.MetaPrimOkB(x, meta) && SS.RefMetaOkB(x, meta, Lg.St.cells(st0)) && Hp.ImgOK.cg(x, Lg.St.cells(st0)) == True{} : Bool} ->
     SS.Exec(x, bd0, R.Funcs(extra), fbody, st0, st2 => SS.FuncPost(x, meta, fnregs, hk, car, st0, pa0, rc0, sp0, fs0, bd0, st2)),
   +hpar: {SS.ParamsOk(Hp.Cx.ds(x), car, cqm, vargs) == True{} : Bool},
   +hlen: {Nat.is_eq(List.length(&2, Nat, rs), List.length(&2, El.Arg, vargs)) == True{} : Bool},
@@ -737,7 +738,8 @@ def dt.call(+x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +nregs
   +hm3: {SS.MemOk(x, st, s3, L3, bd) == True{} : Bool},
   +hreg3: {Lg.St.regs(s3) == Lg.St.regs(st) : List<&2, U32>},
   tb0: SS.TermBound(Hp.Cx.ds(x), SS.CallTerm(hk, vargs), bd),
-  hfr: SS.FRoom(x, rs_caller, fs, bd)) ->
+  hfr: SS.FRoom(x, rs_caller, fs, bd),
+  +hvm3: {SS.MetaPrimOkB(x, meta) && SS.RefMetaOkB(x, meta, Lg.St.cells(s3)) && Hp.ImgOK.cg(x, Lg.St.cells(s3)) == True{} : Bool}) ->
   SS.Exec(x, bd, R.Funcs(extra), Mc.M.fn_call(U32.add(7, cid), Cg.Cg.expr_list(rs), [Cg.Cg.r.ta(ar), dst], True{}), s3,
     S => dt.CP(x, meta, nregs, hk, ar, dst, st, rs, vargs, rs_caller, sp, fs, bd, S)):
   +ta = Cg.Cg.r.ta(ar)
@@ -791,7 +793,7 @@ def dt.call(+x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +nregs
   ST.st.exec.call(x, bd, s3, R.Funcs(extra), U32.add(7, cid), Cg.Cg.expr_list(rs), ta, dst, car, fnregs, fbody, vals,
     st2 => SS.FuncPost(x, meta, fnregs, hk, car, s_cal, vargs, rs_caller, sp, fs, bd, st2), Q_cp,
     hget, heval, hlen_v, hfnr, hta_lt3, hdl3,
-    fexec(s_cal, L3, vargs, rs_caller, sp, fs, bd, hpar, hh_cal, tb0, hfr),
+    fexec(s_cal, L3, vargs, rs_caller, sp, fs, bd, hpar, hh_cal, tb0, hfr, ST.st.vmf_with_regs(x, meta, s3, cal_regs, hvm3)),
     +st2 => fp2 =>
       ST.st.pair_elim({SS.SameFixed(s_cal, st2) && I.ImgOK.agree(x, Lg.St.cells(s_cal), Lg.St.cells(st2)) == True{} : Bool},
         SS.FuncPost.of(U32.to_nat(Lg.St.reg(st2, Cg.Cg.r.st(car))), x, meta, fnregs, hk, Lg.St.reg(st2, Cg.Cg.r.res(car)), s_cal, vargs, rs_caller, sp, fs, bd, st2),
@@ -1363,6 +1365,7 @@ def dt.callee.go(fn: Cr.Cir.Func, +x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2
     {SS.CgH(x, meta, fnregs, st0, L0, List.append(&2, Hp.Rt, SS.ParamRts(st0, pa0), rc0), sp0, fs0, []) == True{} : Bool} ->
     SS.TermBound(Hp.Cx.ds(x), SS.CallTerm(hk, pa0), bd0) ->
     SS.FRoom(x, rc0, fs0, bd0) ->
+    {SS.MetaPrimOkB(x, meta) && SS.RefMetaOkB(x, meta, Lg.St.cells(st0)) && Hp.ImgOK.cg(x, Lg.St.cells(st0)) == True{} : Bool} ->
     SS.Exec(x, bd0, R.Funcs(extra), fbody, st0, st2 => SS.FuncPost(x, meta, fnregs, hk, car, st0, pa0, rc0, sp0, fs0, bd0, st2))) -> G) -> G:
   match fn:
     case Cr.Cir.Func{+fp, +fnregs, +fbody, +fret, +foom}:
@@ -1399,6 +1402,7 @@ def dt.callee.pk(+x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +
     {SS.CgH(x, meta, fnregs, st0, L0, List.append(&2, Hp.Rt, SS.ParamRts(st0, pa0), rc0), sp0, fs0, []) == True{} : Bool} ->
     SS.TermBound(Hp.Cx.ds(x), SS.CallTerm(hk, pa0), bd0) ->
     SS.FRoom(x, rc0, fs0, bd0) ->
+    {SS.MetaPrimOkB(x, meta) && SS.RefMetaOkB(x, meta, Lg.St.cells(st0)) && Hp.ImgOK.cg(x, Lg.St.cells(st0)) == True{} : Bool} ->
     SS.Exec(x, bd0, R.Funcs(extra), fbody, st0, st2 => SS.FuncPost(x, meta, fnregs, hk, Cg.Cg.info.arity(info), st0, pa0, rc0, sp0, fs0, bd0, st2))) -> G) -> G:
   (+fn, q) = p
   (+hget0, hfok) = q
@@ -1424,6 +1428,7 @@ def dt.callee(+x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +hk:
     {SS.CgH(x, meta, fnregs, st0, L0, List.append(&2, Hp.Rt, SS.ParamRts(st0, pa0), rc0), sp0, fs0, []) == True{} : Bool} ->
     SS.TermBound(Hp.Cx.ds(x), SS.CallTerm(hk, pa0), bd0) ->
     SS.FRoom(x, rc0, fs0, bd0) ->
+    {SS.MetaPrimOkB(x, meta) && SS.RefMetaOkB(x, meta, Lg.St.cells(st0)) && Hp.ImgOK.cg(x, Lg.St.cells(st0)) == True{} : Bool} ->
     SS.Exec(x, bd0, R.Funcs(extra), fbody, st0, st2 => SS.FuncPost(x, meta, fnregs, hk, Cg.Cg.info.arity(Mc.Img.trie.find(cg, hk)), st0, pa0, rc0, sp0, fs0, bd0, st2))) -> G) -> G:
   +info = Mc.Img.trie.find(cg, hk)
   +hnz = K.bool.and_l(U32.is_ne(cid, 0), U32.is_eq(cid, Cg.Cg.info.id(info)), hid)
@@ -1450,6 +1455,7 @@ def dt.after(+x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +nreg
     {SS.CgH(x, meta, fnregs, st0, L0, List.append(&2, Hp.Rt, SS.ParamRts(st0, pa0), rc0), sp0, fs0, []) == True{} : Bool} ->
     SS.TermBound(Hp.Cx.ds(x), SS.CallTerm(hk, pa0), bd0) ->
     SS.FRoom(x, rc0, fs0, bd0) ->
+    {SS.MetaPrimOkB(x, meta) && SS.RefMetaOkB(x, meta, Lg.St.cells(st0)) && Hp.ImgOK.cg(x, Lg.St.cells(st0)) == True{} : Bool} ->
     SS.Exec(x, bd0, R.Funcs(extra), fbody, st0, st2 => SS.FuncPost(x, meta, fnregs, hk, car, st0, pa0, rc0, sp0, fs0, bd0, st2)),
   +hpar: {SS.ParamsOk(Hp.Cx.ds(x), car, cqm, vargs) == True{} : Bool},
   +mp: VM.MetaPrimOk(x, meta),
@@ -1506,7 +1512,10 @@ def dt.after(+x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +nreg
         SS.Exec(x, bd, R.Funcs(extra), Mc.M.do([CALL, SW]), s3, Qt), tbc1 => tbc2 =>
         dt.froom_dup(x, rs_caller, fs, bd, hfr, SS.Exec(x, bd, R.Funcs(extra), Mc.M.do([CALL, SW]), s3, Qt), hfr1 => hfr2 =>
           exCall = dt.call(x, meta, extra, nregs, hk, car, cqm, cid, fnregs, fbody, ar, dst, rs, vargs, rs_caller, sp, fs, bd,
-            st, s3, L3, hget, hfnr, fexec, hpar, hlen, hn, h7, hdge, hdl, hrg, hcg3, hsa3, hm3, hreg3, tbc1, hfr1)
+            st, s3, L3, hget, hfnr, fexec, hpar, hlen, hn, h7, hdge, hdl, hrg, hcg3, hsa3, hm3, hreg3, tbc1, hfr1,
+            K.bool.and_i(VM.MetaPrimOkB(x, meta) && VM.RefMetaOkB(x, meta, Lg.St.cells(s3)), Hp.ImgOK.cg(x, Lg.St.cells(s3)),
+              K.bool.and_i(VM.MetaPrimOkB(x, meta), VM.RefMetaOkB(x, meta, Lg.St.cells(s3)), mp, SE.se.g.rm(x, meta, st, s3, rm, hsa3)),
+              SE.se.g.ic(x, meta, st, s3, rm, hic, hsa3)))
           exW = SE.se.exec.wk(x, bd, R.Funcs(extra), CALL, s3,
             S => dt.CP(x, meta, nregs, hk, ar, dst, st, rs, vargs, rs_caller, sp, fs, bd, S),
             S => SS.Exec(x, bd, R.Funcs(extra), Mc.M.do([SW]), S, Qt),

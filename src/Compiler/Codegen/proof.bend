@@ -966,6 +966,15 @@ def sig.join.ok(a: C.Cg.SigRes, b: C.Cg.SigRes, ha: {S.Sig.ok(a) == True{} : Boo
     case C.Cg.SigRes.ok{+a1, +q1} C.Cg.SigRes.ok{+a2, +q2}:
       sig.go.ok.pick2(Nat.is_eq(a1, a2) && U32.is_eq(q1, q2), C.Cg.SigRes.ok{a1, q1}, ha)
 
+def sig.nany.ok(r: C.Cg.SigRes, hr: {S.Sig.ok(r) == True{} : Bool}) -> {S.Sig.ok(C.Cg.sig.nany(r)) == True{} : Bool}:
+  match r:
+    case C.Cg.SigRes.bad{}:
+      {==}
+    case C.Cg.SigRes.any{}:
+      {==}
+    case C.Cg.SigRes.ok{+a, +q}:
+      hr
+
 def sig.inv(+next_p: Nat, +qmask: U32) -> Bool:
   Nat.is_gt(next_p, 4n) || U32.is_lt(qmask, 16)
 
@@ -1030,15 +1039,17 @@ def sig.go.ok(+t: Bk.Term, +stack: Nat, +next_p: Nat, +qmask: U32, +h: {sig.inv(
       match stack:
         case 0n:
           sig.go.ok.pick(Bool.not(El.Quan.live(q)) && C.Cg.free_in(body, 0n),
-            C.Cg.sig.go(body, 0n, 1n+next_p, U32.or(qmask, Bool.pick(U32, El.Quan.live(q), U32.shln(1, next_p), 0))),
-            sig.go.ok(body, 0n, 1n+next_p, U32.or(qmask, Bool.pick(U32, El.Quan.live(q), U32.shln(1, next_p), 0)),
-              sig.inv.step(next_p, qmask, El.Quan.live(q), h)))
+            C.Cg.sig.nany(C.Cg.sig.go(body, 0n, 1n+next_p, U32.or(qmask, Bool.pick(U32, El.Quan.live(q), U32.shln(1, next_p), 0)))),
+            sig.nany.ok(C.Cg.sig.go(body, 0n, 1n+next_p, U32.or(qmask, Bool.pick(U32, El.Quan.live(q), U32.shln(1, next_p), 0))),
+              sig.go.ok(body, 0n, 1n+next_p, U32.or(qmask, Bool.pick(U32, El.Quan.live(q), U32.shln(1, next_p), 0)),
+                sig.inv.step(next_p, qmask, El.Quan.live(q), h))))
         case 1n+s:
           sig.go.ok.pick2(El.Quan.live(q), C.Cg.sig.go(body, s, next_p, qmask), sig.go.ok(body, s, next_p, qmask, h))
     case Bk.Term.Prj{+body}:
       match stack:
         case 0n:
-          sig.go.ok(body, 2n, 1n+next_p, U32.or(qmask, U32.shln(1, next_p)), sig.inv.step(next_p, qmask, True{}, h))
+          sig.nany.ok(C.Cg.sig.go(body, 2n, 1n+next_p, U32.or(qmask, U32.shln(1, next_p))),
+            sig.go.ok(body, 2n, 1n+next_p, U32.or(qmask, U32.shln(1, next_p)), sig.inv.step(next_p, qmask, True{}, h)))
         case 1n+s:
           sig.go.ok(body, 2n+s, next_p, qmask, h)
     case Bk.Term.Mat{_, +h0, +m0}:

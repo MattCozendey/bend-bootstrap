@@ -25,6 +25,7 @@ import ../Machine/routines/spec.bend as R
 import ./impl.bend as Cg
 import ./sem_spec.bend as SS
 import ./sem_expr.bend as SE
+import ./sem_vm.bend as VM
 
 # Types
 # -----
@@ -136,6 +137,7 @@ def stx.stuck(+x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +nre
     List.append(&2, Hp.Rt, SS.OwnItems.rts(st, os), List.append(&2, Hp.Rt, SS.ParamRts(st, p_args), rs_caller)),
     sp, fs, []) == True{} : Bool},
   +hmem: {SS.MemOk(x, st, st, L, bd) == True{} : Bool},
+  +hvm: {VM.MetaPrimOkB(x, meta) && VM.RefMetaOkB(x, meta, Lg.St.cells(st)) && Hp.ImgOK.cg(x, Lg.St.cells(st)) == True{} : Bool},
   +hd: stx.DBox<extra>) ->
   SS.Exec(x, bd, R.Funcs(extra), Cg.Cg.stuck(ar, owned), st,
     st2 => stx.Post(x, meta, nregs, ar, st, rs_caller, sp, fs, bd, st2)):
@@ -163,10 +165,14 @@ def stx.stuck(+x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +nre
     SE.se.nat_le_of_lt(ar, Lg.St.nregs(st), hst_lt0)
   hdo : SE.DecSSs(List.length(&2, SS.OwnItem, os), extra) = stx.decs(List.length(&2, SS.OwnItem, os), extra, hd)
   hdp2 : SE.DecSSs(List.length(&2, El.Arg, p_args), extra) = stx.decs(List.length(&2, El.Arg, p_args), extra, hd)
-  ownEx = SE.se.da.own(os, x, meta, extra, nregs, st, st, L, tail, sp, fs, bd, hh, hacc0, {==}, hin_os, hdo, rest1, Qp,
+  +hvm12 = K.bool.and_l(VM.MetaPrimOkB(x, meta) && VM.RefMetaOkB(x, meta, Lg.St.cells(st)), Hp.ImgOK.cg(x, Lg.St.cells(st)), hvm)
+  +hic0 = K.bool.and_r(VM.MetaPrimOkB(x, meta) && VM.RefMetaOkB(x, meta, Lg.St.cells(st)), Hp.ImgOK.cg(x, Lg.St.cells(st)), hvm)
+  +mp : VM.MetaPrimOk(x, meta) = K.bool.and_l(VM.MetaPrimOkB(x, meta), VM.RefMetaOkB(x, meta, Lg.St.cells(st)), hvm12)
+  +rm0 : VM.RefMetaOk(x, meta, Lg.St.cells(st)) = K.bool.and_r(VM.MetaPrimOkB(x, meta), VM.RefMetaOkB(x, meta, Lg.St.cells(st)), hvm12)
+  ownEx = SE.se.da.own(os, x, meta, extra, nregs, st, st, L, tail, sp, fs, bd, hh, hacc0, mp, rm0, hic0, {==}, hin_os, hdo, rest1, Qp,
     +s => +L2 => +hcg => hacc2 => +hreg2 =>
       paramsEx = SE.se.da.params(List.length(&2, El.Arg, p_args), x, meta, extra, nregs, st, s, L2, p_args, {==},
-        rs_caller, sp, fs, bd, hcg, hacc2, hreg2, hlen_le, hdp2, rest2, Qp,
+        rs_caller, sp, fs, bd, hcg, hacc2, mp, rm0, hic0, hreg2, hlen_le, hdp2, rest2, Qp,
         +s3 => +L3 => +hcg3 => hacc3 => +hreg3 =>
           stx.sets(x, meta, extra, nregs, ar, st, rs_caller, sp, fs, bd, s3, L3, hcg3, hacc3, hreg3, har_st))
       castEx = SE.se.exec.decparams_cast(x, bd, extra, s, List.length(&2, El.Arg, p_args), ar, hpl,

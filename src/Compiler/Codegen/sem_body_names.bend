@@ -100,7 +100,7 @@ def sbn.word(n: Nat, +v: U32, +xs: List<&2, List<&2, Word(8n)>>, +M: U32,
     case 0n:
       K.bool.and_i(SE.LabOk(Mc.Img.known(xs), Pg.Program.name.wnil()), SE.LabOk(Mc.Img.known(xs), Pg.Program.name.unit()),
         sbn.lab.wnil(xs, M, hlen), sbn.lab.unit(xs, M, hlen))
-    case 1n+p:
+    case 1n++p:
       +b = U32.is_ne(U32.and(v, 1), 0)
       +wt = Hp.V.word(p, U32.shrn(v, 1n))
       K.bool.and_i(SE.LabOk(Mc.Img.known(xs), Pg.Program.name.wcon()),
@@ -128,7 +128,7 @@ def sbn.nat(n: Nat, +xs: List<&2, List<&2, Word(8n)>>, +M: U32,
     case 0n:
       K.bool.and_i(SE.LabOk(Mc.Img.known(xs), Mc.Img.name.zero()), SE.LabOk(Mc.Img.known(xs), Pg.Program.name.unit()),
         sbn.lab.zero(xs, M, hlen), sbn.lab.unit(xs, M, hlen))
-    case 1n+p:
+    case 1n++p:
       +nt = Hp.V.nat(p)
       K.bool.and_i(SE.LabOk(Mc.Img.known(xs), Mc.Img.name.succ()), SE.ExprNamesOk(Mc.Img.known(xs), nt) && SE.LabOk(Mc.Img.known(xs), Pg.Program.name.unit()),
         sbn.lab.succ(xs, M, hlen),

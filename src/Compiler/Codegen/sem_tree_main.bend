@@ -41,6 +41,7 @@ import ./sem_tree_bail.bend as STB
 import ./sem_tree_makeapp.bend as SMA
 import ./sem_img_root.bend as SIR
 import ./sem_tree_g5s.bend as SG
+import ./sem_unit_root.bend as UR
 
 # =============================================================================
 # 1. Scrutinee items, names, the node precondition
@@ -124,7 +125,7 @@ def stm.rtin_of_b(rs: List<&2, Hp.Rt>, +st: Cr.Cir.State, +c: U32,
 def stm.ScRt1(s: Cg.Cg.Scrut, +st: Cr.Cir.State, +rs: List<&2, Hp.Rt>) -> Bool:
   match s:
     case Cg.Cg.Scrut.cell{+r}:
-      stm.RtInB(rs, st, Lg.St.reg(st, r))
+      stm.RtInB(rs, st, Lg.St.reg(st, r)) || U32.is_eq(Lg.St.reg(st, r), Mc.I.lab(Mc.N.unit()))
     case Cg.Cg.Scrut.nat_rem{+r, _}:
       stm.RtInB(rs, st, Lg.St.reg(st, r))
     case Cg.Cg.Scrut.con_pair{+rh, +rt}:
@@ -159,6 +160,85 @@ def stm.rtinb_of(rs: List<&2, Hp.Rt>, +st: Cr.Cir.State, +c: U32, h: SE.se.RtIn(
         case Inr{h2}:
           K.bool.or_r(SE.se.Sub(Hp.V.cells(U32.to_nat(Lg.St.next(st)), Lg.St.cells(st), c),
             Hp.V.cells(U32.to_nat(Lg.St.next(st)), Lg.St.cells(st), c0)), stm.RtInB(rest, st, c), stm.rtinb_of(rest, st, c, h2))
+
+# V7e: a cell scrutinee may be the unit image cell LU (an env var bound to unit); then its term is unit
+def stm.vis_det(r: Maybe<&2, Bk.Term>, +t1: Bk.Term, +t2: Bk.Term,
+  +h1: {Hp.V.is(r, t1) == True{} : Bool}, +h2: {Hp.V.is(r, t2) == True{} : Bool}) -> {t1 == t2 : Bk.Term}:
+  match r:
+    case None{}:
+      K.bool.ff({t1 == t2 : Bk.Term}, h1)
+    case Some{+u}:
+      Equal.trans(Bk.Term, t1, u, t2, Equal.sym(Bk.Term, u, t1, C.term.is_eq_ok(u, t1, h1)), C.term.is_eq_ok(u, t2, h2))
+
+def stm.held_det(+x: Hp.Cx, +meta: Mc.Img.Trie, +st: Cr.Cir.State, +c: U32, +d: Nat, +t1: Bk.Term, +t2: Bk.Term,
+  +h1: {SS.V.held.at(x, meta, st, c, d, t1) == True{} : Bool},
+  +h2: {SS.V.held.at(x, meta, st, c, d, t2) == True{} : Bool}) -> {t1 == t2 : Bk.Term}:
+  +rc = Hp.V.rc(U32.to_nat(Lg.St.next(st)), Lg.St.cells(st), c, d)
+  stm.vis_det(SS.V.at(x, meta, st, c, d), t1, t2,
+    K.bool.and_l(Hp.V.is(SS.V.at(x, meta, st, c, d), t1), rc, h1), K.bool.and_l(Hp.V.is(SS.V.at(x, meta, st, c, d), t2), rc, h2))
+
+def stm.lu_term(+x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +st: Cr.Cir.State, +L: List<&2, U32>,
+  +rs: List<&2, Hp.Rt>, +sp: U32, +fs: List<&2, A.AF>, +c: U32, +v: Bk.Term,
+  +hh: {SS.CgH(x, meta, nregs, st, L, rs, sp, fs, []) == True{} : Bool},
+  +hc: {U32.is_eq(c, Mc.I.lab(Mc.N.unit())) == True{} : Bool},
+  +hv: {SS.V.held.at(x, meta, st, c, 0n, v) == True{} : Bool}) -> {v == Bk.Term.Lab{Pg.Program.name.unit()} : Bk.Term}:
+  +LU = Mc.I.lab(Mc.N.unit())
+  +LTm : Bk.Term = Bk.Term.Lab{Pg.Program.name.unit()}
+  +UI = Hp.V.img(x, Lg.St.cells(st), LU)
+  +UH = SS.V.held.at(x, meta, st, LU, 0n, LTm)
+  +UA = Hp.V.all.in(Hp.V.cells(U32.to_nat(Lg.St.next(st)), Lg.St.cells(st), LU), x, st, L)
+  +hu = K.bool.and_r(UI, UH, K.bool.and_l(UI && UH, UA, UR.ur.unit(x, meta, nregs, st, L, rs, sp, fs, hh)))
+  +e = SG.tg5.u32_eq_ok(c, LU, hc)
+  +hv2 : {SS.V.held.at(x, meta, st, LU, 0n, v) == True{} : Bool} = (%e : {SS.V.held.at(x, meta, st, _, 0n, v) == True{} : Bool}; hv)
+  stm.held_det(x, meta, st, LU, 0n, v, LTm, hv2, hu)
+
+# the Bool of ScRt1(cell r) back to the env item's RtOr (for a node that binds the cell)
+def stm.rtor_of(b: Bool, +rs: List<&2, Hp.Rt>, +st: Cr.Cir.State, +c: U32, +v: Bk.Term,
+  +x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +L: List<&2, U32>, +rsH: List<&2, Hp.Rt>, +sp: U32, +fs: List<&2, A.AF>,
+  +hh: {SS.CgH(x, meta, nregs, st, L, rsH, sp, fs, []) == True{} : Bool},
+  +hv: {SS.V.held.at(x, meta, st, c, 0n, v) == True{} : Bool},
+  +eb: {b == stm.RtInB(rs, st, c) : Bool},
+  +h: {b || U32.is_eq(c, Mc.I.lab(Mc.N.unit())) == True{} : Bool}) -> SE.se.RtOr(rs, st, c, v):
+  match b:
+    case True{}:
+      Inl{stm.rtin_of_b(rs, st, c, Equal.sym(Bool, True{}, stm.RtInB(rs, st, c), eb))}
+    case False{}:
+      u : SE.se.RtU(c, v) = (SG.tg5.u32_eq_ok(c, Mc.I.lab(Mc.N.unit()), h), stm.lu_term(x, meta, nregs, st, L, rsH, sp, fs, c, v, hh, h, hv))
+      Inr{u}
+
+# a Tup is not a Lab (rules out the LU case on a tuple-tagged cell)
+def stm.is_tup(t: Bk.Term) -> Bool:
+  match t:
+    case Bk.Term.Tup{_, _, _}:
+      True{}
+    case _:
+      False{}
+
+def stm.tup_lab(+q: Bk.Quan, +a: Bk.Term, +b: Bk.Term, +k: List<&2, Word(8n)>, -G: Type,
+  e: {Bk.Term.Tup{q, a, b} == Bk.Term.Lab{k} : Bk.Term}) -> G:
+  K.bool.ff(G, Equal.sym(Bool, True{}, False{}, Equal.cong(Bk.Term, Bool, t => stm.is_tup(t), Bk.Term.Tup{q, a, b}, Bk.Term.Lab{k}, e)))
+
+# V7e: a cell that holds a Tup is not LU, so the ScRt1 cell disjunction gives RtInB
+def stm.rtinb_tup(b: Bool, +rs: List<&2, Hp.Rt>, +st: Cr.Cir.State, +c: U32, +v: Bk.Term,
+  +x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +L: List<&2, U32>, +rsH: List<&2, Hp.Rt>, +sp: U32, +fs: List<&2, A.AF>,
+  +hh: {SS.CgH(x, meta, nregs, st, L, rsH, sp, fs, []) == True{} : Bool},
+  +hv: {SS.V.held.at(x, meta, st, c, 0n, v) == True{} : Bool},
+  +ht: {stm.is_tup(v) == True{} : Bool},
+  +eb: {b == stm.RtInB(rs, st, c) : Bool},
+  +h: {b || U32.is_eq(c, Mc.I.lab(Mc.N.unit())) == True{} : Bool}) -> {stm.RtInB(rs, st, c) == True{} : Bool}:
+  match b:
+    case True{}:
+      Equal.sym(Bool, True{}, stm.RtInB(rs, st, c), eb)
+    case False{}:
+      +e2 = stm.lu_term(x, meta, nregs, st, L, rsH, sp, fs, c, v, hh, h, hv)
+      K.bool.ff({stm.RtInB(rs, st, c) == True{} : Bool}, (%e2 : {stm.is_tup(_) == True{} : Bool}; ht))
+
+def stm.nat_tup(n: Nat) -> {stm.is_tup(Hp.V.nat(n)) == True{} : Bool}:
+  match n:
+    case 0n:
+      {==}
+    case 1n+p:
+      {==}
 
 # a live cell scrutinee holds a value (a cell may stand for a dead param)
 def stm.ScVal1(+ds: List<&2, Bk.Def>, s: Cg.Cg.Scrut, +q: Bk.Quan, +v: Bk.Term) -> Bool:

@@ -31,6 +31,7 @@ import ./sem_img_root.bend as SIR
 import ./sem_expr_main2.bend as S2
 import ./sem_expr_main3.bend as S3
 import ./sem_expr_args.bend as SXA
+import ./sem_expr_app.bend as SXP
 
 def sxt.main(
   fuel: Nat, +x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +nregs: Nat, +m0: Cr.Cir.Cells,
@@ -94,7 +95,7 @@ def sxt.main(
     case 1n++f Cg.Cg.ETask.expr{+tail, Bk.Term.App{+aq, +af, +ax}, +dst}:
       (kit, p1) = hres
       (r1, r2) = p1
-      SX.sx.case.app(x, meta, extra, nregs, m0, ctx, env, owned, nr, tail, aq, af, ax, dst, f,
+      SXP.sxp.case.app(x, meta, extra, nregs, m0, ctx, env, owned, nr, tail, aq, af, ax, dst, f,
         +e2 => +o2 => +n2 => +tk => sxt.main(f, x, meta, extra, nregs, m0, ctx, e2, o2, n2, tk, r1),
         +e2 => +o2 => +n2 => +tk => sxt.main(f, x, meta, extra, nregs, m0, ctx, e2, o2, n2, tk, r2), kit)
     case 1n++f Cg.Cg.ETask.expr{_, Bk.Term.Typ{_}, _}:

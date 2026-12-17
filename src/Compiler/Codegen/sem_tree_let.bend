@@ -28,6 +28,8 @@ import ./sem_tree.bend as ST
 import ./sem_expr.bend as SE
 import ./sem_expr_main.bend as SX
 import ./sem_expr_top.bend as SXT
+import ./sem_post_mono.bend as PM
+import ./sem_expr_room.bend as XR
 import ./sem_expr_mr.bend as MR
 import ./sem_tree_eval.bend as STE
 import ./sem_tree_exit.bend as STX
@@ -935,3 +937,150 @@ def tlet.case.let(
   match fx:
     case STM.STM.Fx{+n, +T, +o, +hdef, _, _, +kb}:
       tlet.mok.l(El.Quan.live(q), x, meta, extra, nregs, ctx, sbody, n, T, o, hdef, kb, f, env, scruts, owned, next_p, nr, q, v, body, ih, {==})
+
+# =============================================================================
+# 7. The App seq branch (live arg into a fresh cell nr, then fn's tree on it)
+# =============================================================================
+
+def tapp.walk(+aq: Bk.Quan, +fn: Bk.Term, arg: Bk.Term, +hnv: {STM.stm.is_var(arg) == False{} : Bool},
+  +e: List<&2, Bk.Term>, +ys: List<&2, El.Arg>) ->
+  {El.Eval.walk(Bk.Term.App{aq, fn, arg}, e, ys) == Some{Some{El.Term.spine(ys, El.Term.subst(Bk.Term.App{aq, fn, arg}, e, 0n))}} : Maybe<Maybe<Bk.Term>>}:
+  match arg:
+    case Bk.Term.Var{+i}:
+      K.bool.ff({El.Eval.walk(Bk.Term.App{aq, fn, Bk.Term.Var{i}}, e, ys) == Some{Some{El.Term.spine(ys, El.Term.subst(Bk.Term.App{aq, fn, Bk.Term.Var{i}}, e, 0n))}} : Maybe<Maybe<Bk.Term>>}, Equal.sym(Bool, True{}, False{}, hnv))
+    case Bk.Term.Ref{+k}:
+      {==}
+    case Bk.Term.Ann{+a, +b}:
+      {==}
+    case Bk.Term.Let{+q, +a, +b}:
+      {==}
+    case Bk.Term.Typ{+a}:
+      {==}
+    case Bk.Term.Min{+a, +b}:
+      {==}
+    case Bk.Term.All{+q, +a, +b}:
+      {==}
+    case Bk.Term.Lam{+q, +b}:
+      {==}
+    case Bk.Term.App{+q, +a, +b}:
+      {==}
+    case Bk.Term.Sig{+q, +a, +b}:
+      {==}
+    case Bk.Term.Tup{+q, +a, +b}:
+      {==}
+    case Bk.Term.Prj{+b}:
+      {==}
+    case Bk.Term.Enu{+k}:
+      {==}
+    case Bk.Term.Lab{+k}:
+      {==}
+    case Bk.Term.Mat{+k, +a, +b}:
+      {==}
+    case Bk.Term.Efq{}:
+      {==}
+    case Bk.Term.Eql{+a, +b, +c}:
+      {==}
+    case Bk.Term.Rfl{}:
+      {==}
+    case Bk.Term.Rwt{+a, +b, +c}:
+      {==}
+
+def tapp.fvals(fn: Bk.Term, +E: List<&2, Bk.Term>, +ds: List<&2, Bk.Def>, +ht: {Cg.Cg.takes_term(fn) == True{} : Bool}) ->
+  {El.Eval.vals(ds, El.Term.subst(fn, E, 0n), False{}) == True{} : Bool}:
+  match fn:
+    case Bk.Term.Lam{+q, +b}:
+      {==}
+    case Bk.Term.Prj{+b}:
+      {==}
+    case Bk.Term.Mat{+k, +a, +b}:
+      {==}
+    case Bk.Term.Efq{}:
+      {==}
+    case Bk.Term.Var{+i}:
+      K.bool.ff({El.Eval.vals(ds, El.Term.subst(Bk.Term.Var{i}, E, 0n), False{}) == True{} : Bool}, ht)
+    case Bk.Term.Ref{+k}:
+      K.bool.ff({El.Eval.vals(ds, El.Term.subst(Bk.Term.Ref{k}, E, 0n), False{}) == True{} : Bool}, ht)
+    case Bk.Term.Ann{+a, +b}:
+      K.bool.ff({El.Eval.vals(ds, El.Term.subst(Bk.Term.Ann{a, b}, E, 0n), False{}) == True{} : Bool}, ht)
+    case Bk.Term.Let{+q, +a, +b}:
+      K.bool.ff({El.Eval.vals(ds, El.Term.subst(Bk.Term.Let{q, a, b}, E, 0n), False{}) == True{} : Bool}, ht)
+    case Bk.Term.Typ{+a}:
+      K.bool.ff({El.Eval.vals(ds, El.Term.subst(Bk.Term.Typ{a}, E, 0n), False{}) == True{} : Bool}, ht)
+    case Bk.Term.Min{+a, +b}:
+      K.bool.ff({El.Eval.vals(ds, El.Term.subst(Bk.Term.Min{a, b}, E, 0n), False{}) == True{} : Bool}, ht)
+    case Bk.Term.All{+q, +a, +b}:
+      K.bool.ff({El.Eval.vals(ds, El.Term.subst(Bk.Term.All{q, a, b}, E, 0n), False{}) == True{} : Bool}, ht)
+    case Bk.Term.App{+q, +a, +b}:
+      K.bool.ff({El.Eval.vals(ds, El.Term.subst(Bk.Term.App{q, a, b}, E, 0n), False{}) == True{} : Bool}, ht)
+    case Bk.Term.Sig{+q, +a, +b}:
+      K.bool.ff({El.Eval.vals(ds, El.Term.subst(Bk.Term.Sig{q, a, b}, E, 0n), False{}) == True{} : Bool}, ht)
+    case Bk.Term.Tup{+q, +a, +b}:
+      K.bool.ff({El.Eval.vals(ds, El.Term.subst(Bk.Term.Tup{q, a, b}, E, 0n), False{}) == True{} : Bool}, ht)
+    case Bk.Term.Enu{+k}:
+      K.bool.ff({El.Eval.vals(ds, El.Term.subst(Bk.Term.Enu{k}, E, 0n), False{}) == True{} : Bool}, ht)
+    case Bk.Term.Lab{+k}:
+      K.bool.ff({El.Eval.vals(ds, El.Term.subst(Bk.Term.Lab{k}, E, 0n), False{}) == True{} : Bool}, ht)
+    case Bk.Term.Eql{+a, +b, +c}:
+      K.bool.ff({El.Eval.vals(ds, El.Term.subst(Bk.Term.Eql{a, b, c}, E, 0n), False{}) == True{} : Bool}, ht)
+    case Bk.Term.Rfl{}:
+      K.bool.ff({El.Eval.vals(ds, El.Term.subst(Bk.Term.Rfl{}, E, 0n), False{}) == True{} : Bool}, ht)
+    case Bk.Term.Rwt{+a, +b, +c}:
+      K.bool.ff({El.Eval.vals(ds, El.Term.subst(Bk.Term.Rwt{a, b, c}, E, 0n), False{}) == True{} : Bool}, ht)
+
+def tapp.fwd0(+ds: List<&2, Bk.Def>, +sk: List<&2, Word(8n)>, +n: List<&2, Word(8n)>, +T: Bk.Term, +sbody: Bk.Term,
+  +o: Bool, +aq: Bk.Quan, +fn: Bk.Term, +arg: Bk.Term, +hnv: {STM.stm.is_var(arg) == False{} : Bool},
+  +es: List<&2, SS.EnvItem>, +next_p: Nat, +p_args: List<&2, El.Arg>,
+  +hg: {El.Book.get(ds, sk) == Some{Bk.Def{n, T, sbody, o}} : Maybe<Bk.Def>},
+  +hv: {El.Eval.vals(ds, SS.CallTerm(sk, p_args), True{}) == True{} : Bool},
+  wf: Or(STM.stm.W(ds, Bk.Term.App{aq, fn, arg}, es, Nil{}, next_p, p_args, sbody), STM.stm.Fwd(ds, Bk.Term.App{aq, fn, arg}, es, Nil{}, next_p, p_args, sk))) ->
+  STM.stm.Fwd(ds, Bk.Term.App{aq, fn, arg}, es, Nil{}, next_p, p_args, sk):
+  match wf:
+    case Inl{w}:
+      +D = SS.ArgsDrop(next_p, p_args)
+      +E = SS.EnvItems.terms(es)
+      TANN.tann.call_rch(ds, sk, n, T, sbody, o, p_args, El.Term.spine(D, El.Term.subst(Bk.Term.App{aq, fn, arg}, E, 0n)), hg, hv,
+        (%tapp.walk(aq, fn, arg, hnv, E, D) : STM.stm.Rch(ds, El.Eval.walk(sbody, Nil{}, p_args), _); w))
+    case Inr{f}:
+      f
+
+def tapp.fwd.adv(+ds: List<&2, Bk.Def>, +ct: Bk.Term, +D: List<&2, El.Arg>, +aq: Bk.Quan, +Fs: Bk.Term, +As: Bk.Term, +v1: Bk.Term,
+  +hvf: {El.Eval.vals(ds, Fs, False{}) == True{} : Bool}, +hl: {El.Quan.live(aq) == True{} : Bool},
+  h: Pr.Steps(ds, ct, El.Term.spine(D, Bk.Term.App{aq, Fs, As})), hs: Pr.Steps0(ds, As, v1)) ->
+  Pr.Steps(ds, ct, El.Term.spine(D, Bk.Term.App{aq, Fs, v1})):
+  (+k, hk) = hs
+  +e2 = SE.se.steps.spine_head(k, D, ds, Bk.Term.App{aq, Fs, As}, Bk.Term.App{aq, Fs, v1}, SE.se.steps.app_x(k, ds, aq, Fs, As, v1, hvf, hl, hk))
+  PrI.e.steps.trans0(ds, ct, El.Term.spine(D, Bk.Term.App{aq, Fs, As}), El.Term.spine(D, Bk.Term.App{aq, Fs, v1}), h, (k, e2))
+
+def tapp.er3(+L: List<&2, U32>, +aq: Bk.Quan, +fn: Bk.Term, +arg: Bk.Term, +bd: SS.Bound,
+  c: SS.ERoom(L, arg, SS.BdShrink(bd, Nat.mul(4n, Pg.Term.size(fn)))), b: SS.ERoom(L, Bk.Term.App{aq, fn, arg}, bd)) ->
+  SS.ERoom(L, arg, SS.BdShrink(bd, Nat.mul(4n, Pg.Term.size(fn)))) & (SS.ERoom(L, arg, SS.BdShrink(bd, Nat.mul(4n, Pg.Term.size(fn)))) & SS.ERoom(L, Bk.Term.App{aq, fn, arg}, bd)):
+  XR.xr.eroom.dup(L, arg, SS.BdShrink(bd, Nat.mul(4n, Pg.Term.size(fn))), c, SS.ERoom(L, arg, SS.BdShrink(bd, Nat.mul(4n, Pg.Term.size(fn)))) & (SS.ERoom(L, arg, SS.BdShrink(bd, Nat.mul(4n, Pg.Term.size(fn)))) & SS.ERoom(L, Bk.Term.App{aq, fn, arg}, bd)),
+    a1 => a2 => (a1, (a2, b)))
+
+def tapp.er2(+L: List<&2, U32>, +aq: Bk.Quan, +fn: Bk.Term, +arg: Bk.Term, +bd: SS.Bound,
+  her: SS.ERoom(L, Bk.Term.App{aq, fn, arg}, bd)) ->
+  SS.ERoom(L, arg, SS.BdShrink(bd, Nat.mul(4n, Pg.Term.size(fn)))) & (SS.ERoom(L, arg, SS.BdShrink(bd, Nat.mul(4n, Pg.Term.size(fn)))) & SS.ERoom(L, Bk.Term.App{aq, fn, arg}, bd)):
+  +sf = Pg.Term.size(fn)
+  +sa = Pg.Term.size(arg)
+  +hk0 = XR.xr.sz.two(0n, sf, sa, N.le_zero(4n))
+  +hk = N.le_rw_l(Nat.add(Nat.mul(4n, sa), Nat.mul(4n, sf)), Nat.add(Nat.mul(4n, sf), Nat.mul(4n, sa)), Nat.mul(4n, 1n+Nat.add(sf, sa)),
+    PM.pm.add_comm(Nat.mul(4n, sa), Nat.mul(4n, sf)), hk0)
+  XR.xr.eroom.dup(L, Bk.Term.App{aq, fn, arg}, bd, her, SS.ERoom(L, arg, SS.BdShrink(bd, Nat.mul(4n, sf))) & (SS.ERoom(L, arg, SS.BdShrink(bd, Nat.mul(4n, sf))) & SS.ERoom(L, Bk.Term.App{aq, fn, arg}, bd)),
+    a => b => tapp.er3(L, aq, fn, arg, bd,
+      PM.pm.eroom.child(L, Bk.Term.App{aq, fn, arg}, arg, bd, Nat.mul(4n, sf), a, hk), b))
+
+def tapp.erb(+x: Hp.Cx, +st: Cr.Cir.State, +st1: Cr.Cir.State, +L: List<&2, U32>, +L1: List<&2, U32>,
+  +aq: Bk.Quan, +fn: Bk.Term, +arg: Bk.Term, +bd: SS.Bound,
+  her: SS.ERoom(L, Bk.Term.App{aq, fn, arg}, bd),
+  +hDs: {SS.MemOk(x, st, st1, L1, SS.BdShrink(bd, Nat.mul(4n, Pg.Term.size(fn)))) == True{} : Bool}) -> SS.ERoom(L1, fn, bd):
+  PM.pm.eroom.wk(L1, fn, bd, 0n,
+    PM.pm.eroom.next(x, st, st1, L, L1, Bk.Term.App{aq, fn, arg}, fn, bd, Nat.mul(4n, Pg.Term.size(fn)), 0n, her,
+      XR.xr.q.mono(Pg.Term.size(fn), Pg.Term.size(Bk.Term.App{aq, fn, arg}),
+        N.le_succ(Pg.Term.size(fn), Nat.add(Pg.Term.size(fn), Pg.Term.size(arg)), N.le_add_r(Pg.Term.size(fn), Pg.Term.size(arg)))),
+      hDs, N.le_refl(Nat.mul(4n, Pg.Term.size(fn)))))
+
+def tapp.er.tl(+r: Nat, +l: Bool, +t: Bk.Term, es: List<&2, SS.EnvItem>, +st: Cr.Cir.State, +rs: List<&2, Hp.Rt>, +x: Hp.Cx, +meta: Mc.Img.Trie,
+  h: SX.sx.ER(Con{SS.EnvItem{r, l, t}, es}, st, rs, x, meta)) -> SX.sx.ER(es, st, rs, x, meta):
+  (_, h2) = h
+  (_, h3) = h2
+  h3

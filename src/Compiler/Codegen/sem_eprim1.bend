@@ -40,6 +40,8 @@ import ../Machine/moves/ret.bend as Ret
 import ../Machine/routines/prims.bend as RP
 import ../Machine/routines/out.bend as RO
 import ../Machine/routines/input.bend as RIn
+import ../Machine/moves/prim_paths.bend as PP
+import ./sem_read_bool.bend as RB
 
 def ep1.file() -> Unit:
   Unit{}
@@ -1749,6 +1751,189 @@ def ep1.p10(+x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +nregs
       +hb => d => _ => ok => _ => ep1.p10.then(x, meta, extra, nregs, sk, ar, nr, dst, loop_in, st, os, p_args, rs_caller, sp, fs, target, bd, L, r0, c0, v0, hk, bail, hh, ern, hi, htm, hmem, hz, hta, htr, hdst, hnregs, rm, hic, hst, tb, hrts, hne, hdr, hroom1, hmk, mp, imgZ, ok, d, hb),
       _ => d => k => _ => _ => k(d)))
 
+# the state of a bail: st, or st after read_bool's write of ta
+def ep1.bst(+st: Cr.Cir.State, +ar: Nat, w: Maybe<&2, U32>) -> Cr.Cir.State:
+  match w:
+    case None{}:
+      st
+    case Some{v}:
+      Lg.St.set(st, Cg.Cg.r.ta(ar), v)
+
+# the bails of ep1.go, at the states of ep1.bst
+def ep1.Bail(+x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +nregs: Nat, +sk: List<&2, Word(8n)>,
+  +ar: Nat, +nr: Nat, +dst: Nat,
+  +loop_in: Bool, +st: Cr.Cir.State, +os: List<&2, SS.OwnItem>, +p_args: List<&2, El.Arg>, +rs_caller: List<&2, Hp.Rt>,
+  +sp: U32, +fs: List<&2, A.AF>, +target: Bk.Term, +bd: SS.Bound, +bail: Cr.Cir.Stmt) -> Type:
+  @+w:Maybe<&2, U32> -> SE.DecSS(extra) -> SS.Exec(x, bd, R.Funcs(extra), bail, ep1.bst(st, ar, w), st2 => SS.NonTailPost(x, meta, nregs, sk, ar, nr, dst, True{}, loop_in, st, os, p_args, rs_caller, sp, fs, target, bd, st2))
+
+# the bail of pid 11, at the state where read_bool has written ta
+def ep1.Bail1(+x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +nregs: Nat, +sk: List<&2, Word(8n)>,
+  +ar: Nat, +nr: Nat, +dst: Nat,
+  +loop_in: Bool, +st: Cr.Cir.State, +os: List<&2, SS.OwnItem>, +p_args: List<&2, El.Arg>, +rs_caller: List<&2, Hp.Rt>,
+  +sp: U32, +fs: List<&2, A.AF>, +target: Bk.Term, +bd: SS.Bound, +bail: Cr.Cir.Stmt) -> Type:
+  @+v:U32 -> SE.DecSS(extra) -> SS.Exec(x, bd, R.Funcs(extra), bail, Lg.St.set(st, Cg.Cg.r.ta(ar), v), st2 => SS.NonTailPost(x, meta, nregs, sk, ar, nr, dst, True{}, loop_in, st, os, p_args, rs_caller, sp, fs, target, bd, st2))
+
+# pid 11 after the read: ta is the bool bb
+def ep1.p11.k(bb: Bool, +x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +nregs: Nat, +sk: List<&2, Word(8n)>,
+  +ar: Nat, +nr: Nat, +dst: Nat,
+  +loop_in: Bool, +st: Cr.Cir.State, +os: List<&2, SS.OwnItem>, +p_args: List<&2, El.Arg>, +rs_caller: List<&2, Hp.Rt>,
+  +sp: U32, +fs: List<&2, A.AF>, +target: Bk.Term, +bd: SS.Bound,
+  +L: List<&2, U32>, +r0: Nat, +c0: U32, +v0: Bk.Term, +hk: List<&2, Word(8n)>, +bail: Cr.Cir.Stmt,
+  +hh0: {SS.CgH(x, meta, nregs, Lg.St.set(st, Cg.Cg.r.ta(ar), Bool.to_u32(bb)), L, Con{Hp.Rt{c0, 0n, v0}, List.append(&2, Hp.Rt, SS.OwnItems.rts(st, os), List.append(&2, Hp.Rt, SS.ParamRts(st, p_args), rs_caller))}, sp, fs, []) == True{} : Bool},
+  +hr0: {Lg.Reg(Lg.St.set(st, Cg.Cg.r.ta(ar), Bool.to_u32(bb)), r0) == Some{c0} : Maybe<&2, U32>},
+  hacc0: SE.se.DecAcc(x, meta, st, Lg.St.set(st, Cg.Cg.r.ta(ar), Bool.to_u32(bb)), L, bd),
+  +hfb0: {SS.FrameBelow(st, Lg.St.set(st, Cg.Cg.r.ta(ar), Bool.to_u32(bb)), nr, Con{dst, SS.Scratch(ar)}) == True{} : Bool},
+  +hz0: {U32.is_zero(Lg.St.reg(Lg.St.set(st, Cg.Cg.r.ta(ar), Bool.to_u32(bb)), ar)) == True{} : Bool},
+  +hk0: {SS.Kept(st, Lg.St.set(st, Cg.Cg.r.ta(ar), Bool.to_u32(bb)), List.append(&2, Hp.Rt, SS.OwnItems.rts(st, os), List.append(&2, Hp.Rt, SS.ParamRts(st, p_args), rs_caller))) == True{} : Bool},
+  +hrta: {Lg.Reg(Lg.St.set(st, Cg.Cg.r.ta(ar), Bool.to_u32(bb)), Cg.Cg.r.ta(ar)) == Some{Bool.to_u32(bb)} : Maybe<&2, U32>},
+  +hdst0: {Nat.is_lt(dst, Lg.St.nregs(Lg.St.set(st, Cg.Cg.r.ta(ar), Bool.to_u32(bb)))) == True{} : Bool},
+  +rm0: VM.RefMetaOk(x, meta, Lg.St.cells(Lg.St.set(st, Cg.Cg.r.ta(ar), Bool.to_u32(bb)))),
+  +hic0: {Hp.ImgOK.cg(x, Lg.St.cells(Lg.St.set(st, Cg.Cg.r.ta(ar), Bool.to_u32(bb)))) == True{} : Bool},
+  +ea: {v0 == Pr.T.bool(bb) : Bk.Term},
+  hst: Or(SS.Steps0B(Hp.Cx.ds(x), target, SS.CallTerm(hk, [El.Arg{Bk.Quan.Q1{}, v0}]), bd),
+    SS.Eval.stuck(Hp.Cx.ds(x), target) & SS.Eval.stuck(Hp.Cx.ds(x), SS.CallTerm(hk, [El.Arg{Bk.Quan.Q1{}, v0}]))),
+  tb: SS.TermBound(Hp.Cx.ds(x), target, bd),
+  +hrts: {SS.Rts(List.append(&2, Hp.Rt, SS.OwnItems.rts(st, os), List.append(&2, Hp.Rt, SS.ParamRts(st, p_args), rs_caller)), x, meta, st) == True{} : Bool},
+  +hne: {Nat.is_eq(dst, ar) == False{} : Bool},
+  +hdr: {Nat.is_eq(dst, r0) == False{} : Bool},
+  +mp: VM.MetaPrimOk(x, meta),
+  imgT: ep1.ImgRoot(x, meta, nregs, sp, fs, Mc.I.true(), Pg.Program.bit(True{})),
+  imgF: ep1.ImgRoot(x, meta, nregs, sp, fs, Mc.I.false(), Pg.Program.bit(False{})),
+  okp: Pr.Ok.bool_not(Hp.Cx.ds(x), hk),
+  hdec: SE.DecSS(extra)) ->
+  SS.Exec(x, bd, R.Funcs(extra), Mc.M.do([Mc.M.if(Mc.M.lt(Mc.M.g(Cg.Cg.r.ta(ar)), Mc.M.c(2)), Mc.M.do([Mc.M.set(dst, Mc.M.pick(Mc.M.g(Cg.Cg.r.ta(ar)), Mc.M.c(Mc.I.false()), Mc.M.c(Mc.I.true()))), Mc.M.dec(r0)]), bail)]), Lg.St.set(st, Cg.Cg.r.ta(ar), Bool.to_u32(bb)), st2 => SS.NonTailPost(x, meta, nregs, sk, ar, nr, dst, True{}, loop_in, st, os, p_args, rs_caller, sp, fs, target, bd, st2)):
+  match bb:
+    case True{}:
+      +hvT : {El.Eval.vals(Hp.Cx.ds(x), Pg.Program.bit(False{}), False{}) == True{} : Bool} = {==}
+      +he : {Cr.Cir.eval.in(True{}, Mc.M.pick(Mc.M.g(Cg.Cg.r.ta(ar)), Mc.M.c(Mc.I.false()), Mc.M.c(Mc.I.true())), Lg.St.set(st, Cg.Cg.r.ta(ar), Bool.to_u32(True{}))) == Some{Mc.I.false()} : Maybe<&2, U32>} =
+        SP.sp.eval_pick(Mc.M.g(Cg.Cg.r.ta(ar)), Mc.M.c(Mc.I.false()), Mc.M.c(Mc.I.true()), Lg.St.set(st, Cg.Cg.r.ta(ar), Bool.to_u32(True{})), True{}, Mc.I.false(), Mc.I.true(), hrta, {==}, {==})
+      SE.se.exec.seq(x, bd, R.Funcs(extra), Mc.M.if(Mc.M.lt(Mc.M.g(Cg.Cg.r.ta(ar)), Mc.M.c(2)), Mc.M.do([Mc.M.set(dst, Mc.M.pick(Mc.M.g(Cg.Cg.r.ta(ar)), Mc.M.c(Mc.I.false()), Mc.M.c(Mc.I.true()))), Mc.M.dec(r0)]), bail), Mc.M.nop(), Lg.St.set(st, Cg.Cg.r.ta(ar), Bool.to_u32(True{})), st2 => SS.NonTailPost(x, meta, nregs, sk, ar, nr, dst, True{}, loop_in, st, os, p_args, rs_caller, sp, fs, target, bd, st2),
+        SE.se.exec.if(x, bd, R.Funcs(extra), Mc.M.lt(Mc.M.g(Cg.Cg.r.ta(ar)), Mc.M.c(2)), Mc.M.do([Mc.M.set(dst, Mc.M.pick(Mc.M.g(Cg.Cg.r.ta(ar)), Mc.M.c(Mc.I.false()), Mc.M.c(Mc.I.true()))), Mc.M.dec(r0)]), bail, Lg.St.set(st, Cg.Cg.r.ta(ar), Bool.to_u32(True{})), Cr.Cir.op.eval(Cr.Cir.Op.lt_u{}, Bool.to_u32(True{}), 2), s => SS.Exec(x, bd, R.Funcs(extra), Mc.M.nop(), s, st2 => SS.NonTailPost(x, meta, nregs, sk, ar, nr, dst, True{}, loop_in, st, os, p_args, rs_caller, sp, fs, target, bd, st2)),
+          OP2.ops2.ev_op(Lg.St.set(st, Cg.Cg.r.ta(ar), Bool.to_u32(True{})), Cr.Cir.Op.lt_u{}, Mc.M.g(Cg.Cg.r.ta(ar)), Mc.M.c(2), Bool.to_u32(True{}), 2, hrta, {==}),
+          SE.se.exec.wk(x, bd, R.Funcs(extra), Mc.M.do([Mc.M.set(dst, Mc.M.pick(Mc.M.g(Cg.Cg.r.ta(ar)), Mc.M.c(Mc.I.false()), Mc.M.c(Mc.I.true()))), Mc.M.dec(r0)]), Lg.St.set(st, Cg.Cg.r.ta(ar), Bool.to_u32(True{})), st2 => SS.NonTailPost(x, meta, nregs, sk, ar, nr, dst, True{}, loop_in, st, os, p_args, rs_caller, sp, fs, target, bd, st2), s => SS.Exec(x, bd, R.Funcs(extra), Mc.M.nop(), s, st2 => SS.NonTailPost(x, meta, nregs, sk, ar, nr, dst, True{}, loop_in, st, os, p_args, rs_caller, sp, fs, target, bd, st2)), s => q => SE.se.exec.nop(x, bd, R.Funcs(extra), s, st2 => SS.NonTailPost(x, meta, nregs, sk, ar, nr, dst, True{}, loop_in, st, os, p_args, rs_caller, sp, fs, target, bd, st2), q),
+            SE.se.exec.seq(x, bd, R.Funcs(extra), Mc.M.set(dst, Mc.M.pick(Mc.M.g(Cg.Cg.r.ta(ar)), Mc.M.c(Mc.I.false()), Mc.M.c(Mc.I.true()))), Mc.M.do([Mc.M.dec(r0)]), Lg.St.set(st, Cg.Cg.r.ta(ar), Bool.to_u32(True{})), st2 => SS.NonTailPost(x, meta, nregs, sk, ar, nr, dst, True{}, loop_in, st, os, p_args, rs_caller, sp, fs, target, bd, st2),
+              ep1.st(x, meta, extra, nregs, sk, ar, nr, dst, loop_in, st, os, p_args, rs_caller, sp, fs, target, bd, Lg.St.set(st, Cg.Cg.r.ta(ar), Bool.to_u32(True{})), L, r0, c0, v0, Pg.Program.bit(False{}), Mc.M.pick(Mc.M.g(Cg.Cg.r.ta(ar)), Mc.M.c(Mc.I.false()), Mc.M.c(Mc.I.true())), Mc.I.false(),
+                hh0, hr0, hacc0, hfb0, hz0, hk0, hrts, hne, hdr, hdst0, he,
+                imgF(Lg.St.set(st, Cg.Cg.r.ta(ar), Bool.to_u32(True{})), L, Con{Hp.Rt{c0, 0n, v0}, List.append(&2, Hp.Rt, SS.OwnItems.rts(st, os), List.append(&2, Hp.Rt, SS.ParamRts(st, p_args), rs_caller))}, hh0),
+                hvT, ep1.steps(Hp.Cx.ds(x), target, hk, v0, Pr.T.bool(True{}), Pg.Program.bit(False{}), bd, hst, tb, ea, Pr.eval.bool_not(Hp.Cx.ds(x), hk, Bk.Quan.Q1{}, True{}, {==}, okp), hvT),
+                hdec, mp, rm0, hic0)))))
+    case False{}:
+      +hvT : {El.Eval.vals(Hp.Cx.ds(x), Pg.Program.bit(True{}), False{}) == True{} : Bool} = {==}
+      +he : {Cr.Cir.eval.in(True{}, Mc.M.pick(Mc.M.g(Cg.Cg.r.ta(ar)), Mc.M.c(Mc.I.false()), Mc.M.c(Mc.I.true())), Lg.St.set(st, Cg.Cg.r.ta(ar), Bool.to_u32(False{}))) == Some{Mc.I.true()} : Maybe<&2, U32>} =
+        SP.sp.eval_pick(Mc.M.g(Cg.Cg.r.ta(ar)), Mc.M.c(Mc.I.false()), Mc.M.c(Mc.I.true()), Lg.St.set(st, Cg.Cg.r.ta(ar), Bool.to_u32(False{})), False{}, Mc.I.false(), Mc.I.true(), hrta, {==}, {==})
+      SE.se.exec.seq(x, bd, R.Funcs(extra), Mc.M.if(Mc.M.lt(Mc.M.g(Cg.Cg.r.ta(ar)), Mc.M.c(2)), Mc.M.do([Mc.M.set(dst, Mc.M.pick(Mc.M.g(Cg.Cg.r.ta(ar)), Mc.M.c(Mc.I.false()), Mc.M.c(Mc.I.true()))), Mc.M.dec(r0)]), bail), Mc.M.nop(), Lg.St.set(st, Cg.Cg.r.ta(ar), Bool.to_u32(False{})), st2 => SS.NonTailPost(x, meta, nregs, sk, ar, nr, dst, True{}, loop_in, st, os, p_args, rs_caller, sp, fs, target, bd, st2),
+        SE.se.exec.if(x, bd, R.Funcs(extra), Mc.M.lt(Mc.M.g(Cg.Cg.r.ta(ar)), Mc.M.c(2)), Mc.M.do([Mc.M.set(dst, Mc.M.pick(Mc.M.g(Cg.Cg.r.ta(ar)), Mc.M.c(Mc.I.false()), Mc.M.c(Mc.I.true()))), Mc.M.dec(r0)]), bail, Lg.St.set(st, Cg.Cg.r.ta(ar), Bool.to_u32(False{})), Cr.Cir.op.eval(Cr.Cir.Op.lt_u{}, Bool.to_u32(False{}), 2), s => SS.Exec(x, bd, R.Funcs(extra), Mc.M.nop(), s, st2 => SS.NonTailPost(x, meta, nregs, sk, ar, nr, dst, True{}, loop_in, st, os, p_args, rs_caller, sp, fs, target, bd, st2)),
+          OP2.ops2.ev_op(Lg.St.set(st, Cg.Cg.r.ta(ar), Bool.to_u32(False{})), Cr.Cir.Op.lt_u{}, Mc.M.g(Cg.Cg.r.ta(ar)), Mc.M.c(2), Bool.to_u32(False{}), 2, hrta, {==}),
+          SE.se.exec.wk(x, bd, R.Funcs(extra), Mc.M.do([Mc.M.set(dst, Mc.M.pick(Mc.M.g(Cg.Cg.r.ta(ar)), Mc.M.c(Mc.I.false()), Mc.M.c(Mc.I.true()))), Mc.M.dec(r0)]), Lg.St.set(st, Cg.Cg.r.ta(ar), Bool.to_u32(False{})), st2 => SS.NonTailPost(x, meta, nregs, sk, ar, nr, dst, True{}, loop_in, st, os, p_args, rs_caller, sp, fs, target, bd, st2), s => SS.Exec(x, bd, R.Funcs(extra), Mc.M.nop(), s, st2 => SS.NonTailPost(x, meta, nregs, sk, ar, nr, dst, True{}, loop_in, st, os, p_args, rs_caller, sp, fs, target, bd, st2)), s => q => SE.se.exec.nop(x, bd, R.Funcs(extra), s, st2 => SS.NonTailPost(x, meta, nregs, sk, ar, nr, dst, True{}, loop_in, st, os, p_args, rs_caller, sp, fs, target, bd, st2), q),
+            SE.se.exec.seq(x, bd, R.Funcs(extra), Mc.M.set(dst, Mc.M.pick(Mc.M.g(Cg.Cg.r.ta(ar)), Mc.M.c(Mc.I.false()), Mc.M.c(Mc.I.true()))), Mc.M.do([Mc.M.dec(r0)]), Lg.St.set(st, Cg.Cg.r.ta(ar), Bool.to_u32(False{})), st2 => SS.NonTailPost(x, meta, nregs, sk, ar, nr, dst, True{}, loop_in, st, os, p_args, rs_caller, sp, fs, target, bd, st2),
+              ep1.st(x, meta, extra, nregs, sk, ar, nr, dst, loop_in, st, os, p_args, rs_caller, sp, fs, target, bd, Lg.St.set(st, Cg.Cg.r.ta(ar), Bool.to_u32(False{})), L, r0, c0, v0, Pg.Program.bit(True{}), Mc.M.pick(Mc.M.g(Cg.Cg.r.ta(ar)), Mc.M.c(Mc.I.false()), Mc.M.c(Mc.I.true())), Mc.I.true(),
+                hh0, hr0, hacc0, hfb0, hz0, hk0, hrts, hne, hdr, hdst0, he,
+                imgT(Lg.St.set(st, Cg.Cg.r.ta(ar), Bool.to_u32(False{})), L, Con{Hp.Rt{c0, 0n, v0}, List.append(&2, Hp.Rt, SS.OwnItems.rts(st, os), List.append(&2, Hp.Rt, SS.ParamRts(st, p_args), rs_caller))}, hh0),
+                hvT, ep1.steps(Hp.Cx.ds(x), target, hk, v0, Pr.T.bool(False{}), Pg.Program.bit(True{}), bd, hst, tb, ea, Pr.eval.bool_not(Hp.Cx.ds(x), hk, Bk.Quan.Q1{}, False{}, {==}, okp), hvT),
+                hdec, mp, rm0, hic0)))))
+
+# pid 11 after the read, ta is a bool: the facts at the new state
+def ep1.p11.t(+bb: Bool, +x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +nregs: Nat, +sk: List<&2, Word(8n)>,
+  +ar: Nat, +nr: Nat, +dst: Nat,
+  +loop_in: Bool, +st: Cr.Cir.State, +os: List<&2, SS.OwnItem>, +p_args: List<&2, El.Arg>, +rs_caller: List<&2, Hp.Rt>,
+  +sp: U32, +fs: List<&2, A.AF>, +target: Bk.Term, +bd: SS.Bound,
+  +L: List<&2, U32>, +r0: Nat, +c0: U32, +v0: Bk.Term, +hk: List<&2, Word(8n)>, +bail: Cr.Cir.Stmt,
+  +hh: {SS.CgH(x, meta, nregs, st, L, Con{Hp.Rt{c0, 0n, v0}, List.append(&2, Hp.Rt, SS.OwnItems.rts(st, os), List.append(&2, Hp.Rt, SS.ParamRts(st, p_args), rs_caller))}, sp, fs, []) == True{} : Bool},
+  +ern: {Lg.Reg(st, r0) == Some{c0} : Maybe<&2, U32>},
+  +hmem: {SS.MemOk(x, st, st, L, bd) == True{} : Bool},
+  +hz: {U32.is_zero(Lg.St.reg(st, ar)) == True{} : Bool},
+  +hta: {Nat.is_lt(Cg.Cg.r.ta(ar), Lg.St.nregs(st)) == True{} : Bool},
+  +htr: {Nat.is_eq(Cg.Cg.r.ta(ar), r0) == False{} : Bool},
+  +hdst: {Nat.is_lt(dst, Lg.St.nregs(st)) == True{} : Bool},
+  +rm: VM.RefMetaOk(x, meta, Lg.St.cells(st)),
+  +hic: {Hp.ImgOK.cg(x, Lg.St.cells(st)) == True{} : Bool},
+  +ea: {v0 == Pr.T.bool(bb) : Bk.Term},
+  hst: Or(SS.Steps0B(Hp.Cx.ds(x), target, SS.CallTerm(hk, [El.Arg{Bk.Quan.Q1{}, v0}]), bd),
+    SS.Eval.stuck(Hp.Cx.ds(x), target) & SS.Eval.stuck(Hp.Cx.ds(x), SS.CallTerm(hk, [El.Arg{Bk.Quan.Q1{}, v0}]))),
+  tb: SS.TermBound(Hp.Cx.ds(x), target, bd),
+  +hrts: {SS.Rts(List.append(&2, Hp.Rt, SS.OwnItems.rts(st, os), List.append(&2, Hp.Rt, SS.ParamRts(st, p_args), rs_caller)), x, meta, st) == True{} : Bool},
+  +hne: {Nat.is_eq(dst, ar) == False{} : Bool},
+  +hdr: {Nat.is_eq(dst, r0) == False{} : Bool},
+  +mp: VM.MetaPrimOk(x, meta),
+  imgT: ep1.ImgRoot(x, meta, nregs, sp, fs, Mc.I.true(), Pg.Program.bit(True{})),
+  imgF: ep1.ImgRoot(x, meta, nregs, sp, fs, Mc.I.false(), Pg.Program.bit(False{})),
+  okp: Pr.Ok.bool_not(Hp.Cx.ds(x), hk),
+  hdec: SE.DecSS(extra)) ->
+  SS.Exec(x, bd, R.Funcs(extra), Mc.M.do([Mc.M.if(Mc.M.lt(Mc.M.g(Cg.Cg.r.ta(ar)), Mc.M.c(2)), Mc.M.do([Mc.M.set(dst, Mc.M.pick(Mc.M.g(Cg.Cg.r.ta(ar)), Mc.M.c(Mc.I.false()), Mc.M.c(Mc.I.true()))), Mc.M.dec(r0)]), bail)]), Lg.St.set(st, Cg.Cg.r.ta(ar), Bool.to_u32(bb)), st2 => SS.NonTailPost(x, meta, nregs, sk, ar, nr, dst, True{}, loop_in, st, os, p_args, rs_caller, sp, fs, target, bd, st2)):
+  +RR = List.append(&2, Hp.Rt, SS.OwnItems.rts(st, os), List.append(&2, Hp.Rt, SS.ParamRts(st, p_args), rs_caller))
+  +m = Lg.St.cells(st)
+  +ta = Cg.Cg.r.ta(ar)
+  +w = Bool.to_u32(bb)
+  +W : List<&2, Nat> = Con{dst, SS.Scratch(ar)}
+  +s0 = Lg.St.set(st, ta, w)
+  +hh0 = SE.se.tr.cgh_set(x, meta, nregs, st, ta, w, L, Con{Hp.Rt{c0, 0n, v0}, RR}, sp, fs, [], hh)
+  +hr0 = Equal.trans(Maybe<&2, U32>, Lg.Reg(s0, r0), Lg.Reg(st, r0), Some{c0}, ep1.reg_set(st, ta, w, r0, htr), ern)
+  +hhas : {K.Has(W, ta) == True{} : Bool} = K.bool.or_r(Nat.is_eq(dst, ta), K.Has(SS.Scratch(ar), ta),
+    K.bool.or_l(Nat.is_eq(ta, ta), K.Has([Cg.Cg.r.tb(ar), Cg.Cg.r.tc(ar)], ta), K.nat.is_eq_refl(ta)))
+  +hfb0 = SE.se.frame_below.set(st, ta, w, nr, W, hhas)
+  +ez = ep1.reg_set_u(st, ta, w, ar, ep1.ne4(ar))
+  +hz0 : {U32.is_zero(Lg.St.reg(s0, ar)) == True{} : Bool} =
+    (%Equal.sym(U32, Lg.St.reg(s0, ar), Lg.St.reg(st, ar), ez) : {U32.is_zero(_) == True{} : Bool}; hz)
+  +ens = SE.se.rv.st_set_nregs(st, ta, w)
+  +hta0 : {Nat.is_lt(ta, Lg.St.nregs(s0)) == True{} : Bool} =
+    (%Equal.sym(Nat, Lg.St.nregs(s0), Lg.St.nregs(st), ens) : {Nat.is_lt(ta, _) == True{} : Bool}; hta)
+  +hdst0 : {Nat.is_lt(dst, Lg.St.nregs(s0)) == True{} : Bool} =
+    (%Equal.sym(Nat, Lg.St.nregs(s0), Lg.St.nregs(st), ens) : {Nat.is_lt(dst, _) == True{} : Bool}; hdst)
+  +hrta = Equal.trans(Maybe<&2, U32>, Lg.Reg(s0, ta), Some{Lg.St.reg(s0, ta)}, Some{w}, Lg.reg.some(s0, ta, hta0),
+    Equal.cong(U32, Maybe<&2, U32>, z => Some{z}, Lg.St.reg(s0, ta), w, SE.se.tr.st_set_reg_hit(st, ta, w, hta)))
+  +hsa = K.bool.and_i(SS.SameFixed(st, s0), I.ImgOK.agree(x, m, Lg.St.cells(s0)),
+    SE.se.tr.same_fixed_set_r(st, st, ta, w, SE.se.same_fixed.refl(st)),
+    SE.se.tr.img_agree_set_r(x, m, st, ta, w, SE.se.op.img_agree_refl(x, m)))
+  ep1.p11.k(bb, x, meta, extra, nregs, sk, ar, nr, dst, loop_in, st, os, p_args, rs_caller, sp, fs, target, bd, L, r0, c0, v0, hk, bail, hh0, hr0, SE.se.dec_acc.set(x, meta, st, ta, w, L, bd, hmem), hfb0, hz0, SE.se.kept.set(st, ta, w, RR),
+    hrta, hdst0, SE.se.g.rm(x, meta, st, s0, rm, hsa), SE.se.g.ic(x, meta, st, s0, rm, hic, hsa), ea, hst, tb, hrts, hne, hdr, mp, imgT, imgF, okp, hdec)
+
+# pid 11 after the read: the value w that read_bool wrote to ta
+def ep1.p11.v(+x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +nregs: Nat, +sk: List<&2, Word(8n)>,
+  +ar: Nat, +nr: Nat, +dst: Nat,
+  +loop_in: Bool, +st: Cr.Cir.State, +os: List<&2, SS.OwnItem>, +p_args: List<&2, El.Arg>, +rs_caller: List<&2, Hp.Rt>,
+  +sp: U32, +fs: List<&2, A.AF>, +target: Bk.Term, +bd: SS.Bound,
+  +L: List<&2, U32>, +r0: Nat, +c0: U32, +v0: Bk.Term, +hk: List<&2, Word(8n)>, +bail: Cr.Cir.Stmt,
+  +w: U32, hB: PP.ppb.B(v0, w),
+  +hh: {SS.CgH(x, meta, nregs, st, L, Con{Hp.Rt{c0, 0n, v0}, List.append(&2, Hp.Rt, SS.OwnItems.rts(st, os), List.append(&2, Hp.Rt, SS.ParamRts(st, p_args), rs_caller))}, sp, fs, []) == True{} : Bool},
+  +ern: {Lg.Reg(st, r0) == Some{c0} : Maybe<&2, U32>},
+  +hmem: {SS.MemOk(x, st, st, L, bd) == True{} : Bool},
+  +hz: {U32.is_zero(Lg.St.reg(st, ar)) == True{} : Bool},
+  +hta: {Nat.is_lt(Cg.Cg.r.ta(ar), Lg.St.nregs(st)) == True{} : Bool},
+  +htr: {Nat.is_eq(Cg.Cg.r.ta(ar), r0) == False{} : Bool},
+  +hdst: {Nat.is_lt(dst, Lg.St.nregs(st)) == True{} : Bool},
+  +rm: VM.RefMetaOk(x, meta, Lg.St.cells(st)),
+  +hic: {Hp.ImgOK.cg(x, Lg.St.cells(st)) == True{} : Bool},
+  hst: Or(SS.Steps0B(Hp.Cx.ds(x), target, SS.CallTerm(hk, [El.Arg{Bk.Quan.Q1{}, v0}]), bd),
+    SS.Eval.stuck(Hp.Cx.ds(x), target) & SS.Eval.stuck(Hp.Cx.ds(x), SS.CallTerm(hk, [El.Arg{Bk.Quan.Q1{}, v0}]))),
+  tb: SS.TermBound(Hp.Cx.ds(x), target, bd),
+  +hrts: {SS.Rts(List.append(&2, Hp.Rt, SS.OwnItems.rts(st, os), List.append(&2, Hp.Rt, SS.ParamRts(st, p_args), rs_caller)), x, meta, st) == True{} : Bool},
+  +hne: {Nat.is_eq(dst, ar) == False{} : Bool},
+  +hdr: {Nat.is_eq(dst, r0) == False{} : Bool},
+  +mp: VM.MetaPrimOk(x, meta),
+  imgT: ep1.ImgRoot(x, meta, nregs, sp, fs, Mc.I.true(), Pg.Program.bit(True{})),
+  imgF: ep1.ImgRoot(x, meta, nregs, sp, fs, Mc.I.false(), Pg.Program.bit(False{})),
+  okp: Pr.Ok.bool_not(Hp.Cx.ds(x), hk),
+  hdec: SE.DecSS(extra),
+  kba: ep1.Bail1(x, meta, extra, nregs, sk, ar, nr, dst, loop_in, st, os, p_args, rs_caller, sp, fs, target, bd, bail)) ->
+  SS.Exec(x, bd, R.Funcs(extra), Mc.M.do([Mc.M.if(Mc.M.lt(Mc.M.g(Cg.Cg.r.ta(ar)), Mc.M.c(2)), Mc.M.do([Mc.M.set(dst, Mc.M.pick(Mc.M.g(Cg.Cg.r.ta(ar)), Mc.M.c(Mc.I.false()), Mc.M.c(Mc.I.true()))), Mc.M.dec(r0)]), bail)]), Lg.St.set(st, Cg.Cg.r.ta(ar), w), st2 => SS.NonTailPost(x, meta, nregs, sk, ar, nr, dst, True{}, loop_in, st, os, p_args, rs_caller, sp, fs, target, bd, st2)):
+  match hB:
+    case Inl{hf}:
+      +s0 = Lg.St.set(st, Cg.Cg.r.ta(ar), w)
+      +ens = SE.se.rv.st_set_nregs(st, Cg.Cg.r.ta(ar), w)
+      +hta0 : {Nat.is_lt(Cg.Cg.r.ta(ar), Lg.St.nregs(s0)) == True{} : Bool} =
+        (%Equal.sym(Nat, Lg.St.nregs(s0), Lg.St.nregs(st), ens) : {Nat.is_lt(Cg.Cg.r.ta(ar), _) == True{} : Bool}; hta)
+      +hrta = Equal.trans(Maybe<&2, U32>, Lg.Reg(s0, Cg.Cg.r.ta(ar)), Some{Lg.St.reg(s0, Cg.Cg.r.ta(ar))}, Some{w}, Lg.reg.some(s0, Cg.Cg.r.ta(ar), hta0),
+        Equal.cong(U32, Maybe<&2, U32>, z => Some{z}, Lg.St.reg(s0, Cg.Cg.r.ta(ar)), w, SE.se.tr.st_set_reg_hit(st, Cg.Cg.r.ta(ar), w, hta)))
+      SE.se.exec.seq(x, bd, R.Funcs(extra), Mc.M.if(Mc.M.lt(Mc.M.g(Cg.Cg.r.ta(ar)), Mc.M.c(2)), Mc.M.do([Mc.M.set(dst, Mc.M.pick(Mc.M.g(Cg.Cg.r.ta(ar)), Mc.M.c(Mc.I.false()), Mc.M.c(Mc.I.true()))), Mc.M.dec(r0)]), bail), Mc.M.nop(), s0, st2 => SS.NonTailPost(x, meta, nregs, sk, ar, nr, dst, True{}, loop_in, st, os, p_args, rs_caller, sp, fs, target, bd, st2),
+        SE.se.exec.if(x, bd, R.Funcs(extra), Mc.M.lt(Mc.M.g(Cg.Cg.r.ta(ar)), Mc.M.c(2)), Mc.M.do([Mc.M.set(dst, Mc.M.pick(Mc.M.g(Cg.Cg.r.ta(ar)), Mc.M.c(Mc.I.false()), Mc.M.c(Mc.I.true()))), Mc.M.dec(r0)]), bail, s0, Bool.to_u32(U32.is_lt(w, 2)), s => SS.Exec(x, bd, R.Funcs(extra), Mc.M.nop(), s, st2 => SS.NonTailPost(x, meta, nregs, sk, ar, nr, dst, True{}, loop_in, st, os, p_args, rs_caller, sp, fs, target, bd, st2)),
+          OP2.ops2.ev_op(s0, Cr.Cir.Op.lt_u{}, Mc.M.g(Cg.Cg.r.ta(ar)), Mc.M.c(2), w, 2, hrta, {==}),
+          (%Equal.sym(Bool, U32.is_lt(w, 2), False{}, hf) : SS.Exec(x, bd, R.Funcs(extra), Bool.pick(Cr.Cir.Stmt, U32.is_zero(Bool.to_u32(_)), bail, Mc.M.do([Mc.M.set(dst, Mc.M.pick(Mc.M.g(Cg.Cg.r.ta(ar)), Mc.M.c(Mc.I.false()), Mc.M.c(Mc.I.true()))), Mc.M.dec(r0)])), s0, s => SS.Exec(x, bd, R.Funcs(extra), Mc.M.nop(), s, st2 => SS.NonTailPost(x, meta, nregs, sk, ar, nr, dst, True{}, loop_in, st, os, p_args, rs_caller, sp, fs, target, bd, st2)));
+            SE.se.exec.wk(x, bd, R.Funcs(extra), bail, s0, st2 => SS.NonTailPost(x, meta, nregs, sk, ar, nr, dst, True{}, loop_in, st, os, p_args, rs_caller, sp, fs, target, bd, st2), s => SS.Exec(x, bd, R.Funcs(extra), Mc.M.nop(), s, st2 => SS.NonTailPost(x, meta, nregs, sk, ar, nr, dst, True{}, loop_in, st, os, p_args, rs_caller, sp, fs, target, bd, st2)), s => q => SE.se.exec.nop(x, bd, R.Funcs(extra), s, st2 => SS.NonTailPost(x, meta, nregs, sk, ar, nr, dst, True{}, loop_in, st, os, p_args, rs_caller, sp, fs, target, bd, st2), q), kba(w, hdec)))))
+    case Inr{sb}:
+      (+bb, +ev, +ea) = sb
+      (%Equal.sym(U32, w, Bool.to_u32(bb), ev) : SS.Exec(x, bd, R.Funcs(extra), Mc.M.do([Mc.M.if(Mc.M.lt(Mc.M.g(Cg.Cg.r.ta(ar)), Mc.M.c(2)), Mc.M.do([Mc.M.set(dst, Mc.M.pick(Mc.M.g(Cg.Cg.r.ta(ar)), Mc.M.c(Mc.I.false()), Mc.M.c(Mc.I.true()))), Mc.M.dec(r0)]), bail)]), Lg.St.set(st, Cg.Cg.r.ta(ar), _), st2 => SS.NonTailPost(x, meta, nregs, sk, ar, nr, dst, True{}, loop_in, st, os, p_args, rs_caller, sp, fs, target, bd, st2));
+        ep1.p11.t(bb, x, meta, extra, nregs, sk, ar, nr, dst, loop_in, st, os, p_args, rs_caller, sp, fs, target, bd, L, r0, c0, v0, hk, bail, hh, ern, hmem, hz, hta, htr, hdst, rm, hic, ea, hst, tb, hrts, hne, hdr, mp, imgT, imgF, okp, hdec))
+
 def ep1.p11(+x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +nregs: Nat, +sk: List<&2, Word(8n)>,
   +ar: Nat, +nr: Nat, +dst: Nat,
   +loop_in: Bool, +st: Cr.Cir.State, +os: List<&2, SS.OwnItem>, +p_args: List<&2, El.Arg>, +rs_caller: List<&2, Hp.Rt>,
@@ -1778,9 +1963,13 @@ def ep1.p11(+x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +nregs
   imgF: ep1.ImgRoot(x, meta, nregs, sp, fs, Mc.I.false(), Pg.Program.bit(False{})),
   okp: Pr.Ok.bool_not(Hp.Cx.ds(x), hk),
   hdec: SE.DecSS(extra),
-  kb: SE.DecSS(extra) -> SS.Exec(x, bd, R.Funcs(extra), bail, st, st2 => SS.NonTailPost(x, meta, nregs, sk, ar, nr, dst, True{}, loop_in, st, os, p_args, rs_caller, sp, fs, target, bd, st2))) ->
+  kba: ep1.Bail1(x, meta, extra, nregs, sk, ar, nr, dst, loop_in, st, os, p_args, rs_caller, sp, fs, target, bd, bail)) ->
   SS.Exec(x, bd, R.Funcs(extra), Mc.M.do([Mc.M.read_bool(r0, Cg.Cg.r.ta(ar)), Mc.M.if(Mc.M.lt(Mc.M.g(Cg.Cg.r.ta(ar)), Mc.M.c(2)), Mc.M.do([Mc.M.set(dst, Mc.M.pick(Mc.M.g(Cg.Cg.r.ta(ar)), Mc.M.c(Mc.I.false()), Mc.M.c(Mc.I.true()))), Mc.M.dec(r0)]), bail)]), st, st2 => SS.NonTailPost(x, meta, nregs, sk, ar, nr, dst, True{}, loop_in, st, os, p_args, rs_caller, sp, fs, target, bd, st2)):
-  ?TODO
+  +RR = List.append(&2, Hp.Rt, SS.OwnItems.rts(st, os), List.append(&2, Hp.Rt, SS.ParamRts(st, p_args), rs_caller))
+  SE.se.exec.seq(x, bd, R.Funcs(extra), Mc.M.read_bool(r0, Cg.Cg.r.ta(ar)), Mc.M.do([Mc.M.if(Mc.M.lt(Mc.M.g(Cg.Cg.r.ta(ar)), Mc.M.c(2)), Mc.M.do([Mc.M.set(dst, Mc.M.pick(Mc.M.g(Cg.Cg.r.ta(ar)), Mc.M.c(Mc.I.false()), Mc.M.c(Mc.I.true()))), Mc.M.dec(r0)]), bail)]), st, st2 => SS.NonTailPost(x, meta, nregs, sk, ar, nr, dst, True{}, loop_in, st, os, p_args, rs_caller, sp, fs, target, bd, st2),
+    RB.rb.read_bool(x, meta, nregs, bd, R.Funcs(extra), st, L, r0, Cg.Cg.r.ta(ar), c0, v0, RR, sp, fs, s => SS.Exec(x, bd, R.Funcs(extra), Mc.M.do([Mc.M.if(Mc.M.lt(Mc.M.g(Cg.Cg.r.ta(ar)), Mc.M.c(2)), Mc.M.do([Mc.M.set(dst, Mc.M.pick(Mc.M.g(Cg.Cg.r.ta(ar)), Mc.M.c(Mc.I.false()), Mc.M.c(Mc.I.true()))), Mc.M.dec(r0)]), bail)]), s, st2 => SS.NonTailPost(x, meta, nregs, sk, ar, nr, dst, True{}, loop_in, st, os, p_args, rs_caller, sp, fs, target, bd, st2)),
+      mp, hic, hh, ern, htr, hta, SE.se.bdle0(x, bd),
+      +w => hB => ep1.p11.v(x, meta, extra, nregs, sk, ar, nr, dst, loop_in, st, os, p_args, rs_caller, sp, fs, target, bd, L, r0, c0, v0, hk, bail, w, hB, hh, ern, hmem, hz, hta, htr, hdst, rm, hic, hst, tb, hrts, hne, hdr, mp, imgT, imgF, okp, hdec, kba)))
 
 def ep1.is_none(m: Maybe<&2, Cr.Cir.Stmt>) -> Bool:
   match m:
@@ -1834,43 +2023,43 @@ def ep1.go(n: Nat, +x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>,
   +hep: {Cg.Cg.emit_prim1.go(n, r0, dst, Cg.Cg.r.ta(ar), bail) == Some{s_prim} : Maybe<&2, Cr.Cir.Stmt>},
   hp: Pr.PrimOk.nat(Hp.Cx.ds(x), hk, n),
   hdec: SE.DecSS(extra),
-  kb: SE.DecSS(extra) -> SS.Exec(x, bd, R.Funcs(extra), bail, st, st2 => SS.NonTailPost(x, meta, nregs, sk, ar, nr, dst, True{}, loop_in, st, os, p_args, rs_caller, sp, fs, target, bd, st2))) ->
+  kbb: ep1.Bail(x, meta, extra, nregs, sk, ar, nr, dst, loop_in, st, os, p_args, rs_caller, sp, fs, target, bd, bail)) ->
   SS.Exec(x, bd, R.Funcs(extra), s_prim, st, st2 => SS.NonTailPost(x, meta, nregs, sk, ar, nr, dst, True{}, loop_in, st, os, p_args, rs_caller, sp, fs, target, bd, st2)):
   match n:
     case 0n:
       Empty.absurd(SS.Exec(x, bd, R.Funcs(extra), s_prim, st, st2 => SS.NonTailPost(x, meta, nregs, sk, ar, nr, dst, True{}, loop_in, st, os, p_args, rs_caller, sp, fs, target, bd, st2)), ep1.none_some(s_prim, hep))
     case 1n:
       ep1.go.k(x, bd, R.Funcs(extra), Mc.M.if(Mc.M.eq(Mc.M.tag(Mc.M.g(r0)), Mc.M.c(Mc.T.u32())), Mc.M.do([Mc.M.set(Cg.Cg.r.ta(ar), Mc.M.f(2n, Mc.M.g(r0))), Mc.M.make(dst, Mc.M.c(Mc.M.h.u32()), Mc.M.add(Mc.M.g(Cg.Cg.r.ta(ar)), Mc.M.c(1)), Mc.M.c(0)), Mc.M.dec(r0)]), bail), s_prim, st, st2 => SS.NonTailPost(x, meta, nregs, sk, ar, nr, dst, True{}, loop_in, st, os, p_args, rs_caller, sp, fs, target, bd, st2), hep,
-        ep1.p1(x, meta, extra, nregs, sk, ar, nr, dst, loop_in, st, os, p_args, rs_caller, sp, fs, target, bd, L, r0, c0, v0, hk, bail, hh, ern, hi, htm, hmem, hz, hta, htr, hdst, hnregs, rm, hic, hst, tb, hrts, hne, hdr, hroom1, hmk, mp, hp, hdec, kb))
+        ep1.p1(x, meta, extra, nregs, sk, ar, nr, dst, loop_in, st, os, p_args, rs_caller, sp, fs, target, bd, L, r0, c0, v0, hk, bail, hh, ern, hi, htm, hmem, hz, hta, htr, hdst, hnregs, rm, hic, hst, tb, hrts, hne, hdr, hroom1, hmk, mp, hp, hdec, d => kbb(None{}, d)))
     case 2n:
       ep1.go.k(x, bd, R.Funcs(extra), Mc.M.if(Mc.M.eq(Mc.M.tag(Mc.M.g(r0)), Mc.M.c(Mc.T.u32())), Mc.M.do([Mc.M.set(Cg.Cg.r.ta(ar), Mc.M.f(2n, Mc.M.g(r0))), Mc.M.make(dst, Mc.M.c(Mc.M.h.u32()), Mc.M.shl(Mc.M.g(Cg.Cg.r.ta(ar)), Mc.M.c(1)), Mc.M.c(0)), Mc.M.dec(r0)]), bail), s_prim, st, st2 => SS.NonTailPost(x, meta, nregs, sk, ar, nr, dst, True{}, loop_in, st, os, p_args, rs_caller, sp, fs, target, bd, st2), hep,
-        ep1.p2(x, meta, extra, nregs, sk, ar, nr, dst, loop_in, st, os, p_args, rs_caller, sp, fs, target, bd, L, r0, c0, v0, hk, bail, hh, ern, hi, htm, hmem, hz, hta, htr, hdst, hnregs, rm, hic, hst, tb, hrts, hne, hdr, hroom1, hmk, mp, hp, hdec, kb))
+        ep1.p2(x, meta, extra, nregs, sk, ar, nr, dst, loop_in, st, os, p_args, rs_caller, sp, fs, target, bd, L, r0, c0, v0, hk, bail, hh, ern, hi, htm, hmem, hz, hta, htr, hdst, hnregs, rm, hic, hst, tb, hrts, hne, hdr, hroom1, hmk, mp, hp, hdec, d => kbb(None{}, d)))
     case 3n:
       ep1.go.k(x, bd, R.Funcs(extra), Mc.M.if(Mc.M.eq(Mc.M.tag(Mc.M.g(r0)), Mc.M.c(Mc.T.u32())), Mc.M.do([Mc.M.set(Cg.Cg.r.ta(ar), Mc.M.f(2n, Mc.M.g(r0))), Mc.M.make(dst, Mc.M.c(Mc.M.h.u32()), Mc.M.shr(Mc.M.g(Cg.Cg.r.ta(ar)), Mc.M.c(1)), Mc.M.c(0)), Mc.M.dec(r0)]), bail), s_prim, st, st2 => SS.NonTailPost(x, meta, nregs, sk, ar, nr, dst, True{}, loop_in, st, os, p_args, rs_caller, sp, fs, target, bd, st2), hep,
-        ep1.p3(x, meta, extra, nregs, sk, ar, nr, dst, loop_in, st, os, p_args, rs_caller, sp, fs, target, bd, L, r0, c0, v0, hk, bail, hh, ern, hi, htm, hmem, hz, hta, htr, hdst, hnregs, rm, hic, hst, tb, hrts, hne, hdr, hroom1, hmk, mp, hp, hdec, kb))
+        ep1.p3(x, meta, extra, nregs, sk, ar, nr, dst, loop_in, st, os, p_args, rs_caller, sp, fs, target, bd, L, r0, c0, v0, hk, bail, hh, ern, hi, htm, hmem, hz, hta, htr, hdst, hnregs, rm, hic, hst, tb, hrts, hne, hdr, hroom1, hmk, mp, hp, hdec, d => kbb(None{}, d)))
     case 4n:
       ep1.go.k(x, bd, R.Funcs(extra), Mc.M.if(Mc.M.eq(Mc.M.tag(Mc.M.g(r0)), Mc.M.c(Mc.T.u32())), Mc.M.do([Mc.M.set(Cg.Cg.r.ta(ar), Mc.M.f(2n, Mc.M.g(r0))), Mc.M.make(dst, Mc.M.c(Mc.M.h.u32()), Mc.M.sub(Mc.M.c(4294967295), Mc.M.g(Cg.Cg.r.ta(ar))), Mc.M.c(0)), Mc.M.dec(r0)]), bail), s_prim, st, st2 => SS.NonTailPost(x, meta, nregs, sk, ar, nr, dst, True{}, loop_in, st, os, p_args, rs_caller, sp, fs, target, bd, st2), hep,
-        ep1.p4(x, meta, extra, nregs, sk, ar, nr, dst, loop_in, st, os, p_args, rs_caller, sp, fs, target, bd, L, r0, c0, v0, hk, bail, hh, ern, hi, htm, hmem, hz, hta, htr, hdst, hnregs, rm, hic, hst, tb, hrts, hne, hdr, hroom1, hmk, mp, hp, hdec, kb))
+        ep1.p4(x, meta, extra, nregs, sk, ar, nr, dst, loop_in, st, os, p_args, rs_caller, sp, fs, target, bd, L, r0, c0, v0, hk, bail, hh, ern, hi, htm, hmem, hz, hta, htr, hdst, hnregs, rm, hic, hst, tb, hrts, hne, hdr, hroom1, hmk, mp, hp, hdec, d => kbb(None{}, d)))
     case 5n:
       ep1.go.k(x, bd, R.Funcs(extra), Mc.M.if(Mc.M.eq(Mc.M.tag(Mc.M.g(r0)), Mc.M.c(Mc.T.u32())), Mc.M.do([Mc.M.set(Cg.Cg.r.ta(ar), Mc.M.f(2n, Mc.M.g(r0))), Mc.M.set(dst, Mc.M.pick(Mc.M.eq(Mc.M.g(Cg.Cg.r.ta(ar)), Mc.M.c(0)), Mc.M.c(Mc.I.true()), Mc.M.c(Mc.I.false()))), Mc.M.dec(r0)]), bail), s_prim, st, st2 => SS.NonTailPost(x, meta, nregs, sk, ar, nr, dst, True{}, loop_in, st, os, p_args, rs_caller, sp, fs, target, bd, st2), hep,
-        ep1.p5(x, meta, extra, nregs, sk, ar, nr, dst, loop_in, st, os, p_args, rs_caller, sp, fs, target, bd, L, r0, c0, v0, hk, bail, hh, ern, hi, htm, hmem, hz, hta, htr, hdst, hnregs, rm, hic, hst, tb, hrts, hne, hdr, hroom1, hmk, mp, imgT, imgF, hp, hdec, kb))
+        ep1.p5(x, meta, extra, nregs, sk, ar, nr, dst, loop_in, st, os, p_args, rs_caller, sp, fs, target, bd, L, r0, c0, v0, hk, bail, hh, ern, hi, htm, hmem, hz, hta, htr, hdst, hnregs, rm, hic, hst, tb, hrts, hne, hdr, hroom1, hmk, mp, imgT, imgF, hp, hdec, d => kbb(None{}, d)))
     case 6n:
       ep1.go.k(x, bd, R.Funcs(extra), Mc.M.if(Mc.M.eq(Mc.M.tag(Mc.M.g(r0)), Mc.M.c(Mc.T.nat())), Mc.M.do([Mc.M.make(dst, Mc.M.c(Mc.M.h.u32()), Mc.M.f(2n, Mc.M.g(r0)), Mc.M.c(0)), Mc.M.dec(r0)]), bail), s_prim, st, st2 => SS.NonTailPost(x, meta, nregs, sk, ar, nr, dst, True{}, loop_in, st, os, p_args, rs_caller, sp, fs, target, bd, st2), hep,
-        ep1.p6(x, meta, extra, nregs, sk, ar, nr, dst, loop_in, st, os, p_args, rs_caller, sp, fs, target, bd, L, r0, c0, v0, hk, bail, hh, ern, hi, htm, hmem, hz, hta, htr, hdst, hnregs, rm, hic, hst, tb, hrts, hne, hdr, hroom1, hmk, mp, hp, hdec, kb))
+        ep1.p6(x, meta, extra, nregs, sk, ar, nr, dst, loop_in, st, os, p_args, rs_caller, sp, fs, target, bd, L, r0, c0, v0, hk, bail, hh, ern, hi, htm, hmem, hz, hta, htr, hdst, hnregs, rm, hic, hst, tb, hrts, hne, hdr, hroom1, hmk, mp, hp, hdec, d => kbb(None{}, d)))
     case 7n:
       ep1.go.k(x, bd, R.Funcs(extra), Mc.M.if(Mc.M.eq(Mc.M.tag(Mc.M.g(r0)), Mc.M.c(Mc.T.u32())), Mc.M.do([Mc.M.set(Cg.Cg.r.ta(ar), Mc.M.f(2n, Mc.M.g(r0))), Mc.M.if(Mc.M.eq(Mc.M.g(Cg.Cg.r.ta(ar)), Mc.M.c(0)), Mc.M.set(dst, Mc.M.c(Mc.I.zero())), Mc.M.make(dst, Mc.M.c(Mc.M.h.nat()), Mc.M.g(Cg.Cg.r.ta(ar)), Mc.M.c(0))), Mc.M.dec(r0)]), bail), s_prim, st, st2 => SS.NonTailPost(x, meta, nregs, sk, ar, nr, dst, True{}, loop_in, st, os, p_args, rs_caller, sp, fs, target, bd, st2), hep,
-        ep1.p7(x, meta, extra, nregs, sk, ar, nr, dst, loop_in, st, os, p_args, rs_caller, sp, fs, target, bd, L, r0, c0, v0, hk, bail, hh, ern, hi, htm, hmem, hz, hta, htr, hdst, hnregs, rm, hic, hst, tb, hrts, hne, hdr, hroom1, hmk, mp, imgZ, hp, hdec, kb))
+        ep1.p7(x, meta, extra, nregs, sk, ar, nr, dst, loop_in, st, os, p_args, rs_caller, sp, fs, target, bd, L, r0, c0, v0, hk, bail, hh, ern, hi, htm, hmem, hz, hta, htr, hdst, hnregs, rm, hic, hst, tb, hrts, hne, hdr, hroom1, hmk, mp, imgZ, hp, hdec, d => kbb(None{}, d)))
     case 8n:
       ep1.go.k(x, bd, R.Funcs(extra), Mc.M.if(Mc.M.eq(Mc.M.tag(Mc.M.g(r0)), Mc.M.c(Mc.T.u32())), Mc.M.do([Mc.M.set(Cg.Cg.r.ta(ar), Mc.M.f(2n, Mc.M.g(r0))), Mc.M.set(dst, Mc.M.add(Mc.M.c(Mc.I.cache()), Mc.M.and(Mc.M.g(Cg.Cg.r.ta(ar)), Mc.M.c(255)))), Mc.M.dec(r0)]), bail), s_prim, st, st2 => SS.NonTailPost(x, meta, nregs, sk, ar, nr, dst, True{}, loop_in, st, os, p_args, rs_caller, sp, fs, target, bd, st2), hep,
-        ep1.p8(x, meta, extra, nregs, sk, ar, nr, dst, loop_in, st, os, p_args, rs_caller, sp, fs, target, bd, L, r0, c0, v0, hk, bail, hh, ern, hi, htm, hmem, hz, hta, htr, hdst, hnregs, rm, hic, hst, tb, hrts, hne, hdr, hroom1, hmk, mp, cache, hp, hdec, kb))
+        ep1.p8(x, meta, extra, nregs, sk, ar, nr, dst, loop_in, st, os, p_args, rs_caller, sp, fs, target, bd, L, r0, c0, v0, hk, bail, hh, ern, hi, htm, hmem, hz, hta, htr, hdst, hnregs, rm, hic, hst, tb, hrts, hne, hdr, hroom1, hmk, mp, cache, hp, hdec, d => kbb(None{}, d)))
     case 9n:
       ep1.go.k(x, bd, R.Funcs(extra), Mc.M.if(Mc.M.and(Mc.M.eq(Mc.M.tag(Mc.M.g(r0)), Mc.M.c(Mc.T.word())), Mc.M.eq(Mc.M.f(2n, Mc.M.g(r0)), Mc.M.c(8))), Mc.M.do([Mc.M.make(dst, Mc.M.c(Mc.M.h.u32()), Mc.M.f(3n, Mc.M.g(r0)), Mc.M.c(0)), Mc.M.dec(r0)]), bail), s_prim, st, st2 => SS.NonTailPost(x, meta, nregs, sk, ar, nr, dst, True{}, loop_in, st, os, p_args, rs_caller, sp, fs, target, bd, st2), hep,
-        ep1.p9(x, meta, extra, nregs, sk, ar, nr, dst, loop_in, st, os, p_args, rs_caller, sp, fs, target, bd, L, r0, c0, v0, hk, bail, hh, ern, hi, htm, hmem, hz, hta, htr, hdst, hnregs, rm, hic, hst, tb, hrts, hne, hdr, hroom1, hmk, mp, hp, hdec, kb))
+        ep1.p9(x, meta, extra, nregs, sk, ar, nr, dst, loop_in, st, os, p_args, rs_caller, sp, fs, target, bd, L, r0, c0, v0, hk, bail, hh, ern, hi, htm, hmem, hz, hta, htr, hdst, hnregs, rm, hic, hst, tb, hrts, hne, hdr, hroom1, hmk, mp, hp, hdec, d => kbb(None{}, d)))
     case 10n:
       ep1.go.k(x, bd, R.Funcs(extra), Mc.M.if(Mc.M.and(Mc.M.eq(Mc.M.tag(Mc.M.g(r0)), Mc.M.c(Mc.T.nat())), Mc.M.lt(Mc.M.f(2n, Mc.M.g(r0)), Mc.M.c(2147483648))), Mc.M.do([Mc.M.set(Cg.Cg.r.ta(ar), Mc.M.shl(Mc.M.f(2n, Mc.M.g(r0)), Mc.M.c(1))), Mc.M.if(Mc.M.eq(Mc.M.g(Cg.Cg.r.ta(ar)), Mc.M.c(0)), Mc.M.set(dst, Mc.M.c(Mc.I.zero())), Mc.M.make(dst, Mc.M.c(Mc.M.h.nat()), Mc.M.g(Cg.Cg.r.ta(ar)), Mc.M.c(0))), Mc.M.dec(r0)]), bail), s_prim, st, st2 => SS.NonTailPost(x, meta, nregs, sk, ar, nr, dst, True{}, loop_in, st, os, p_args, rs_caller, sp, fs, target, bd, st2), hep,
-        ep1.p10(x, meta, extra, nregs, sk, ar, nr, dst, loop_in, st, os, p_args, rs_caller, sp, fs, target, bd, L, r0, c0, v0, hk, bail, hh, ern, hi, htm, hmem, hz, hta, htr, hdst, hnregs, rm, hic, hst, tb, hrts, hne, hdr, hroom1, hmk, mp, imgZ, hp, hdec, kb))
+        ep1.p10(x, meta, extra, nregs, sk, ar, nr, dst, loop_in, st, os, p_args, rs_caller, sp, fs, target, bd, L, r0, c0, v0, hk, bail, hh, ern, hi, htm, hmem, hz, hta, htr, hdst, hnregs, rm, hic, hst, tb, hrts, hne, hdr, hroom1, hmk, mp, imgZ, hp, hdec, d => kbb(None{}, d)))
     case 11n:
       ep1.go.k(x, bd, R.Funcs(extra), Mc.M.do([Mc.M.read_bool(r0, Cg.Cg.r.ta(ar)), Mc.M.if(Mc.M.lt(Mc.M.g(Cg.Cg.r.ta(ar)), Mc.M.c(2)), Mc.M.do([Mc.M.set(dst, Mc.M.pick(Mc.M.g(Cg.Cg.r.ta(ar)), Mc.M.c(Mc.I.false()), Mc.M.c(Mc.I.true()))), Mc.M.dec(r0)]), bail)]), s_prim, st, st2 => SS.NonTailPost(x, meta, nregs, sk, ar, nr, dst, True{}, loop_in, st, os, p_args, rs_caller, sp, fs, target, bd, st2), hep,
-        ep1.p11(x, meta, extra, nregs, sk, ar, nr, dst, loop_in, st, os, p_args, rs_caller, sp, fs, target, bd, L, r0, c0, v0, hk, bail, hh, ern, hi, htm, hmem, hz, hta, htr, hdst, hnregs, rm, hic, hst, tb, hrts, hne, hdr, hroom1, hmk, mp, imgT, imgF, hp, hdec, kb))
+        ep1.p11(x, meta, extra, nregs, sk, ar, nr, dst, loop_in, st, os, p_args, rs_caller, sp, fs, target, bd, L, r0, c0, v0, hk, bail, hh, ern, hi, htm, hmem, hz, hta, htr, hdst, hnregs, rm, hic, hst, tb, hrts, hne, hdr, hroom1, hmk, mp, imgT, imgF, hp, hdec, +v => d => kbb(Some{v}, d)))
     case 12n+q:
       Empty.absurd(SS.Exec(x, bd, R.Funcs(extra), s_prim, st, st2 => SS.NonTailPost(x, meta, nregs, sk, ar, nr, dst, True{}, loop_in, st, os, p_args, rs_caller, sp, fs, target, bd, st2)), ep1.none_some(s_prim, hep))

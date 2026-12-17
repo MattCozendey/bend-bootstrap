@@ -4560,57 +4560,6 @@ law se.op.ref_call_direct_tail:
     st2 => SS.TailPost(x, meta, nregs, se.ctx.self_k(ctx), Cg.Cg.ctx.arity(ctx), se.ctx.qmask(ctx),
       False{}, loop_in, st, p_args, rs_caller, sp, fs, target, bd, st2))
 
-law se.op.ref_call_direct_nontail:
-  for +x: Hp.Cx
-  for +meta: Mc.Img.Trie
-  for +extra: List<&2, Cr.Cir.Func>
-  for +nregs: Nat
-  for +ctx: Cg.Cg.Ctx
-  for +nr: Nat
-  for +dst: Nat
-  for +hk: List<&2, Word(8n)>
-  for +cid: U32
-  for +args: List<&2, Cg.Cg.Arg>
-  for +rs: List<&2, Nat>
-  for +vargs: List<&2, El.Arg>
-  for +target: Bk.Term
-  for +loop_in: Bool
-  for +st: Cr.Cir.State
-  for +L: List<&2, U32>
-  for +os: List<&2, SS.OwnItem>
-  for +p_args: List<&2, El.Arg>
-  for +rs_caller: List<&2, Hp.Rt>
-  for +sp: U32
-  for +fs: List<&2, A.AF>
-  for +bd: SS.Bound
-  for +h0: {U32.is_zero(Lg.St.reg(st, Cg.Cg.r.st(Cg.Cg.ctx.arity(ctx)))) &&
-    SS.LoopOk(loop_in, Lg.St.reg(st, Cg.Cg.r.loop(Cg.Cg.ctx.arity(ctx))), p_args) &&
-    SS.LoopRefOk(loop_in, ctx) == True{} : Bool}
-  for +hinfo: {U32.is_ne(cid, 0) && U32.is_eq(cid, Cg.Cg.info.id(Mc.Img.trie.find(se.ctx.cg(ctx), hk))) &&
-    SS.ParamsOk(Hp.Cx.ds(x), Cg.Cg.info.arity(Mc.Img.trie.find(se.ctx.cg(ctx), hk)),
-      Cg.Cg.info.qmask(Mc.Img.trie.find(se.ctx.cg(ctx), hk)), vargs) == True{} : Bool}
-  for hctx: SS.CtxOk(x, meta, extra, Lg.St.cells(st), ctx)
-  for +hh: {SS.CgH(x, meta, nregs, st, L,
-    List.append(&2, Hp.Rt, SS.ArgsRts(st, rs, vargs),
-      List.append(&2, Hp.Rt, SS.OwnItems.rts(st, os), List.append(&2, Hp.Rt, SS.ParamRts(st, p_args), rs_caller))),
-    sp, fs, []) == True{} : Bool}
-  for hst: Or(SS.Steps0B(Hp.Cx.ds(x), target, SS.CallTerm(hk, vargs), bd),
-    SS.Eval.stuck(Hp.Cx.ds(x), target) & SS.Eval.stuck(Hp.Cx.ds(x), SS.CallTerm(hk, vargs)))
-  for tb: SS.TermBound(Hp.Cx.ds(x), target, bd)
-  for +hmem: {SS.MemOk(x, st, st, L, bd) == True{} : Bool}
-  SS.Exec(x, bd, R.Funcs(extra),
-    Mc.M.do([
-      Mc.M.fn_call(U32.add(7, cid), Cg.Cg.expr_list(rs), [Cg.Cg.r.ta(Cg.Cg.ctx.arity(ctx)), dst], True{}),
-      Mc.M.if(Mc.M.eq(Mc.M.g(Cg.Cg.r.ta(Cg.Cg.ctx.arity(ctx))), Mc.M.c(1)), Mc.M.nop(),
-        Mc.M.if(Mc.M.eq(Mc.M.g(Cg.Cg.r.ta(Cg.Cg.ctx.arity(ctx))), Mc.M.c(0)), Mc.M.set(Cg.Cg.r.cont(Cg.Cg.ctx.arity(ctx)), Mc.M.c(0)),
-          Mc.M.if(Mc.M.eq(Mc.M.g(Cg.Cg.r.ta(Cg.Cg.ctx.arity(ctx))), Mc.M.c(3)), Cg.Cg.stuck(Cg.Cg.ctx.arity(ctx), SS.OwnItems.regs(os)),
-            Mc.M.if(Mc.M.eq(Mc.M.g(Cg.Cg.r.ta(Cg.Cg.ctx.arity(ctx))), Mc.M.c(2)), Mc.M.do([Mc.M.dec(dst), Cg.Cg.bail(ctx, SS.OwnItems.regs(os))]),
-              Mc.M.do([Cg.Cg.dec_list(rs), Cg.Cg.bail(ctx, SS.OwnItems.regs(os))])))))]),
-    st,
-    st2 => SS.NonTailPost(x, meta, nregs, se.ctx.self_k(ctx), Cg.Cg.ctx.arity(ctx), nr, dst, True{}, loop_in,
-      st, os, p_args, rs_caller, sp, fs, target, bd, st2))
-
-
 def se.dc.or_elim(a: Bool, b: Bool, -G: Type, +h: {Bool.or(a, b) == True{} : Bool},
   fa: @+ha: {a == True{} : Bool} -> G, fb: @+hb: {b == True{} : Bool} -> G) -> G:
   match a:

@@ -520,6 +520,26 @@ def tg5.hM_step(+M: U32, +np: Nat, +hM: {U32.shrn(M, np) == 0 : U32}) -> {U32.sh
   %Equal.sym(U32, U32.shrn(M, np), 0, hM) : {U32.shr(_) == 0 : U32}
   {==}
 
+# Cg.sig.nany never gives any, and gives back an ok result
+def tg5.nany_any(r: Cg.Cg.SigRes, -G: Type, +h: {tg5.isany(Cg.Cg.sig.nany(r)) == True{} : Bool}) -> G:
+  match r:
+    case Cg.Cg.SigRes.bad{}:
+      K.bool.ff(G, h)
+    case Cg.Cg.SigRes.any{}:
+      K.bool.ff(G, h)
+    case Cg.Cg.SigRes.ok{_, _}:
+      K.bool.ff(G, h)
+
+def tg5.nany_ok(r: Cg.Cg.SigRes, +a: Nat, +q: U32, +h: {tg5.isok(Cg.Cg.sig.nany(r), a, q) == True{} : Bool}) ->
+  {tg5.isok(r, a, q) == True{} : Bool}:
+  match r:
+    case Cg.Cg.SigRes.bad{}:
+      h
+    case Cg.Cg.SigRes.any{}:
+      K.bool.ff({tg5.isok(Cg.Cg.SigRes.any{}, a, q) == True{} : Bool}, h)
+    case Cg.Cg.SigRes.ok{_, _}:
+      h
+
 def tg5.leaf_nany(+n: Nat, +np: Nat, +qp: U32, -G: Type, +h: {tg5.isany(Cg.Cg.sig.leaf(n, np, qp)) == True{} : Bool}) -> G:
   tg5.pk(Nat.is_eq(n, 0n) && Nat.is_ge(np, 1n) && Nat.is_ge(4n, np), Cg.Cg.SigRes.ok{np, qp}, Cg.Cg.SigRes.bad{}, r => tg5.isany(r), G, h,
     +e => +hx => K.bool.ff(G, hx), +e => +hy => K.bool.ff(G, hy))
@@ -535,12 +555,10 @@ def tg5.ef_of(t: Bk.Term, +n: Nat, +np: Nat, +qp: U32, +h: {tg5.isany(Cg.Cg.sig.
     case Bk.Term.Lam{+q, +b}:
       match n:
         case 0n:
-          tg5.pk(Bool.not(El.Quan.live(q)) && Cg.Cg.free_in(b, 0n), Cg.Cg.SigRes.bad{}, Cg.Cg.sig.go(b, 0n, 1n+np, U32.or(qp, Bool.pick(U32, El.Quan.live(q), U32.shln(1, np), 0))),
+          tg5.pk(Bool.not(El.Quan.live(q)) && Cg.Cg.free_in(b, 0n), Cg.Cg.SigRes.bad{}, Cg.Cg.sig.nany(Cg.Cg.sig.go(b, 0n, 1n+np, U32.or(qp, Bool.pick(U32, El.Quan.live(q), U32.shln(1, np), 0)))),
             r => tg5.isany(r), {tg5.Ef(Bk.Term.Lam{q, b}, 0n) == True{} : Bool}, h,
             +e => +hx => K.bool.ff({tg5.Ef(Bk.Term.Lam{q, b}, 0n) == True{} : Bool}, hx),
-            +e => +hy => K.bool.and_i(El.Quan.live(q) || Bool.not(Cg.Cg.free_in(b, 0n)), tg5.Ef(b, 0n),
-              tg5.nand(El.Quan.live(q), Cg.Cg.free_in(b, 0n), e),
-              tg5.ef_of(b, 0n, 1n+np, U32.or(qp, Bool.pick(U32, El.Quan.live(q), U32.shln(1, np), 0)), hy)))
+            +e => +hy => tg5.nany_any(Cg.Cg.sig.go(b, 0n, 1n+np, U32.or(qp, Bool.pick(U32, El.Quan.live(q), U32.shln(1, np), 0))), {tg5.Ef(Bk.Term.Lam{q, b}, 0n) == True{} : Bool}, hy))
         case 1n+s:
           tg5.pk(El.Quan.live(q), Cg.Cg.sig.go(b, s, np, qp), Cg.Cg.SigRes.bad{},
             r => tg5.isany(r), {tg5.Ef(Bk.Term.Lam{q, b}, 1n+s) == True{} : Bool}, h,
@@ -550,7 +568,7 @@ def tg5.ef_of(t: Bk.Term, +n: Nat, +np: Nat, +qp: U32, +h: {tg5.isany(Cg.Cg.sig.
     case Bk.Term.Prj{+b}:
       match n:
         case 0n:
-          tg5.ef_of(b, 2n, 1n+np, U32.or(qp, U32.shln(1, np)), h)
+          tg5.nany_any(Cg.Cg.sig.go(b, 2n, 1n+np, U32.or(qp, U32.shln(1, np))), {tg5.Ef(Bk.Term.Prj{b}, 0n) == True{} : Bool}, h)
         case 1n+s:
           tg5.ef_of(b, 2n+s, np, qp, h)
     case Bk.Term.Mat{+k, +h0, +m0}:
@@ -670,10 +688,10 @@ def tg5.le_of(t: Bk.Term, +n: Nat, +np: Nat, +qp: U32, +a: Nat, +q0: U32,
     case Bk.Term.Lam{+q, +b}:
       match n:
         case 0n:
-          tg5.pk(Bool.not(El.Quan.live(q)) && Cg.Cg.free_in(b, 0n), Cg.Cg.SigRes.bad{}, Cg.Cg.sig.go(b, 0n, 1n+np, U32.or(qp, Bool.pick(U32, El.Quan.live(q), U32.shln(1, np), 0))),
+          tg5.pk(Bool.not(El.Quan.live(q)) && Cg.Cg.free_in(b, 0n), Cg.Cg.SigRes.bad{}, Cg.Cg.sig.nany(Cg.Cg.sig.go(b, 0n, 1n+np, U32.or(qp, Bool.pick(U32, El.Quan.live(q), U32.shln(1, np), 0)))),
             r => tg5.isok(r, a, q0), {Nat.is_le(np, a) == True{} : Bool}, h,
             +e => +hx => K.bool.ff({Nat.is_le(np, a) == True{} : Bool}, hx),
-            +e => +hy => tg5.le_pred(np, a, tg5.le_of(b, 0n, 1n+np, U32.or(qp, Bool.pick(U32, El.Quan.live(q), U32.shln(1, np), 0)), a, q0, hy)))
+            +e => +hy => tg5.le_pred(np, a, tg5.le_of(b, 0n, 1n+np, U32.or(qp, Bool.pick(U32, El.Quan.live(q), U32.shln(1, np), 0)), a, q0, tg5.nany_ok(Cg.Cg.sig.go(b, 0n, 1n+np, U32.or(qp, Bool.pick(U32, El.Quan.live(q), U32.shln(1, np), 0))), a, q0, hy))))
         case 1n+s:
           tg5.pk(El.Quan.live(q), Cg.Cg.sig.go(b, s, np, qp), Cg.Cg.SigRes.bad{},
             r => tg5.isok(r, a, q0), {Nat.is_le(np, a) == True{} : Bool}, h,
@@ -682,7 +700,7 @@ def tg5.le_of(t: Bk.Term, +n: Nat, +np: Nat, +qp: U32, +a: Nat, +q0: U32,
     case Bk.Term.Prj{+b}:
       match n:
         case 0n:
-          tg5.le_pred(np, a, tg5.le_of(b, 2n, 1n+np, U32.or(qp, U32.shln(1, np)), a, q0, h))
+          tg5.le_pred(np, a, tg5.le_of(b, 2n, 1n+np, U32.or(qp, U32.shln(1, np)), a, q0, tg5.nany_ok(Cg.Cg.sig.go(b, 2n, 1n+np, U32.or(qp, U32.shln(1, np))), a, q0, h)))
         case 1n+s:
           tg5.le_of(b, 2n+s, np, qp, a, q0, h)
     case Bk.Term.Mat{+k, +h0, +m0}:
@@ -780,11 +798,11 @@ def tg5.msk_of(t: Bk.Term, +n: Nat, +np: Nat, +qp: U32, +a: Nat, +q0: U32, +M: U
     case Bk.Term.Lam{+q, +b}:
       match n:
         case 0n:
-          tg5.pk(Bool.not(El.Quan.live(q)) && Cg.Cg.free_in(b, 0n), Cg.Cg.SigRes.bad{}, Cg.Cg.sig.go(b, 0n, 1n+np, U32.or(qp, Bool.pick(U32, El.Quan.live(q), U32.shln(1, np), 0))),
+          tg5.pk(Bool.not(El.Quan.live(q)) && Cg.Cg.free_in(b, 0n), Cg.Cg.SigRes.bad{}, Cg.Cg.sig.nany(Cg.Cg.sig.go(b, 0n, 1n+np, U32.or(qp, Bool.pick(U32, El.Quan.live(q), U32.shln(1, np), 0)))),
             r => tg5.isok(r, a, q0), {U32.and(q0, M) == U32.and(qp, M) : U32}, h,
             +e => +hx => K.bool.ff({U32.and(q0, M) == U32.and(qp, M) : U32}, hx),
             +e => +hy => Equal.trans(U32, U32.and(q0, M), U32.and(U32.or(qp, Bool.pick(U32, El.Quan.live(q), U32.shln(1, np), 0)), M), U32.and(qp, M),
-              tg5.msk_of(b, 0n, 1n+np, U32.or(qp, Bool.pick(U32, El.Quan.live(q), U32.shln(1, np), 0)), a, q0, M, tg5.hM_step(M, np, hM), hy),
+              tg5.msk_of(b, 0n, 1n+np, U32.or(qp, Bool.pick(U32, El.Quan.live(q), U32.shln(1, np), 0)), a, q0, M, tg5.hM_step(M, np, hM), tg5.nany_ok(Cg.Cg.sig.go(b, 0n, 1n+np, U32.or(qp, Bool.pick(U32, El.Quan.live(q), U32.shln(1, np), 0))), a, q0, hy)),
               tg5.or_bv(qp, El.Quan.live(q), np, M, hM)))
         case 1n+s:
           tg5.pk(El.Quan.live(q), Cg.Cg.sig.go(b, s, np, qp), Cg.Cg.SigRes.bad{},
@@ -795,7 +813,7 @@ def tg5.msk_of(t: Bk.Term, +n: Nat, +np: Nat, +qp: U32, +a: Nat, +q0: U32, +M: U
       match n:
         case 0n:
           Equal.trans(U32, U32.and(q0, M), U32.and(U32.or(qp, U32.shln(1, np)), M), U32.and(qp, M),
-            tg5.msk_of(b, 2n, 1n+np, U32.or(qp, U32.shln(1, np)), a, q0, M, tg5.hM_step(M, np, hM), h),
+            tg5.msk_of(b, 2n, 1n+np, U32.or(qp, U32.shln(1, np)), a, q0, M, tg5.hM_step(M, np, hM), tg5.nany_ok(Cg.Cg.sig.go(b, 2n, 1n+np, U32.or(qp, U32.shln(1, np))), a, q0, h)),
             tg5.or_bv(qp, True{}, np, M, hM))
         case 1n+s:
           tg5.msk_of(b, 2n+s, np, qp, a, q0, M, hM, h)
@@ -994,10 +1012,10 @@ def tg5.sg1_of(t: Bk.Term, +n: Nat, +np: Nat, +qp: U32, +ps: List<&2, El.Arg>, +
         case 0n:
           match ps:
             case Nil{}:
-              tg5.pk(Bool.not(El.Quan.live(q)) && Cg.Cg.free_in(b, 0n), Cg.Cg.SigRes.bad{}, Cg.Cg.sig.go(b, 0n, 1n+np, U32.or(qp, Bool.pick(U32, El.Quan.live(q), U32.shln(1, np), 0))),
+              tg5.pk(Bool.not(El.Quan.live(q)) && Cg.Cg.free_in(b, 0n), Cg.Cg.SigRes.bad{}, Cg.Cg.sig.nany(Cg.Cg.sig.go(b, 0n, 1n+np, U32.or(qp, Bool.pick(U32, El.Quan.live(q), U32.shln(1, np), 0)))),
                 r => tg5.isok(r, ar, qm), {tg5.Sg1(t, n, ps) == True{} : Bool}, h,
                 +e => +hx => K.bool.ff({tg5.Sg1(t, n, ps) == True{} : Bool}, hx),
-                +e => +hy => tg5.lc2(np, ar, {tg5.Sg1(t, n, ps) == True{} : Bool}, tg5.le_of(b, 0n, 1n+np, U32.or(qp, Bool.pick(U32, El.Quan.live(q), U32.shln(1, np), 0)), ar, qm, hy), hlen))
+                +e => +hy => tg5.lc2(np, ar, {tg5.Sg1(t, n, ps) == True{} : Bool}, tg5.le_of(b, 0n, 1n+np, U32.or(qp, Bool.pick(U32, El.Quan.live(q), U32.shln(1, np), 0)), ar, qm, tg5.nany_ok(Cg.Cg.sig.go(b, 0n, 1n+np, U32.or(qp, Bool.pick(U32, El.Quan.live(q), U32.shln(1, np), 0))), ar, qm, hy)), hlen))
             case Con{El.Arg{+q2, +v}, +rest}:
               +LR = List.length(&2, El.Arg, rest)
               +hlen1 : {Nat.is_eq(1n+Nat.add(np, LR), ar) == True{} : Bool} =
@@ -1008,10 +1026,12 @@ def tg5.sg1_of(t: Bk.Term, +n: Nat, +np: Nat, +qp: U32, +ps: List<&2, El.Arg>, +
               +AMR = SS.ArgsMatchMask(ds, rest, qm, 1n+np)
               +hb = K.bool.and_l(BEQ, VAL, K.bool.and_l(BEQ && VAL, AMR, hm))
               +hr = K.bool.and_r(BEQ && VAL, AMR, hm)
-              tg5.pk(Bool.not(El.Quan.live(q)) && Cg.Cg.free_in(b, 0n), Cg.Cg.SigRes.bad{}, Cg.Cg.sig.go(b, 0n, 1n+np, U32.or(qp, Bool.pick(U32, El.Quan.live(q), U32.shln(1, np), 0))),
+              tg5.pk(Bool.not(El.Quan.live(q)) && Cg.Cg.free_in(b, 0n), Cg.Cg.SigRes.bad{}, Cg.Cg.sig.nany(Cg.Cg.sig.go(b, 0n, 1n+np, U32.or(qp, Bool.pick(U32, El.Quan.live(q), U32.shln(1, np), 0)))),
                 r => tg5.isok(r, ar, qm), {tg5.Sg1(Bk.Term.Lam{q, b}, 0n, Con{El.Arg{q2, v}, rest}) == True{} : Bool}, h,
                 +e => +hx => K.bool.ff({tg5.Sg1(Bk.Term.Lam{q, b}, 0n, Con{El.Arg{q2, v}, rest}) == True{} : Bool}, hx),
-                +e => +hy => K.bool.and_i(El.Quan.lives_as(q, q2) && (El.Quan.live(q) || Bool.not(Cg.Cg.free_in(b, 0n))),
+                +e => +hy0 =>
+                  +hy = tg5.nany_ok(Cg.Cg.sig.go(b, 0n, 1n+np, U32.or(qp, Bool.pick(U32, El.Quan.live(q), U32.shln(1, np), 0))), ar, qm, hy0)
+                  K.bool.and_i(El.Quan.lives_as(q, q2) && (El.Quan.live(q) || Bool.not(Cg.Cg.free_in(b, 0n))),
                   tg5.Ef(b, 0n) || tg5.Sg1(b, 0n, rest),
                   K.bool.and_i(El.Quan.lives_as(q, q2), El.Quan.live(q) || Bool.not(Cg.Cg.free_in(b, 0n)),
                     tg5.lv(q, q2, (%tg5.bit_of(b, El.Quan.live(q), np, qp, ar, qm, 0n, hnp, hq, hy) : {Hp.V.beq(El.Quan.live(q2), U32.is_ne(_, 0)) == True{} : Bool}; hb)),
@@ -1028,7 +1048,7 @@ def tg5.sg1_of(t: Bk.Term, +n: Nat, +np: Nat, +qp: U32, +ps: List<&2, El.Arg>, +
         case 0n:
           match ps:
             case Nil{}:
-              tg5.lc2(np, ar, {tg5.Sg1(t, n, ps) == True{} : Bool}, tg5.le_of(b, 2n, 1n+np, U32.or(qp, U32.shln(1, np)), ar, qm, h), hlen)
+              tg5.lc2(np, ar, {tg5.Sg1(t, n, ps) == True{} : Bool}, tg5.le_of(b, 2n, 1n+np, U32.or(qp, U32.shln(1, np)), ar, qm, tg5.nany_ok(Cg.Cg.sig.go(b, 2n, 1n+np, U32.or(qp, U32.shln(1, np))), ar, qm, h)), hlen)
             case Con{El.Arg{+q2, +v}, +rest}:
               +LR = List.length(&2, El.Arg, rest)
               +hlen1 : {Nat.is_eq(1n+Nat.add(np, LR), ar) == True{} : Bool} =
@@ -1039,9 +1059,10 @@ def tg5.sg1_of(t: Bk.Term, +n: Nat, +np: Nat, +qp: U32, +ps: List<&2, El.Arg>, +
               +AMR = SS.ArgsMatchMask(ds, rest, qm, 1n+np)
               +hb = K.bool.and_l(BEQ, VAL, K.bool.and_l(BEQ && VAL, AMR, hm))
               +hr = K.bool.and_r(BEQ && VAL, AMR, hm)
+              +hP = tg5.nany_ok(Cg.Cg.sig.go(b, 2n, 1n+np, U32.or(qp, U32.shln(1, np))), ar, qm, h)
               K.bool.and_i(El.Quan.live(q2), tg5.Ef(b, 2n) || tg5.Sg1(b, 2n, rest),
-                tg5.lv1(q2, (%tg5.bit_of(b, True{}, np, qp, ar, qm, 2n, hnp, hq, h) : {Hp.V.beq(El.Quan.live(q2), U32.is_ne(_, 0)) == True{} : Bool}; hb)),
-                K.bool.or_r(tg5.Ef(b, 2n), tg5.Sg1(b, 2n, rest), tg5.sg1_of(b, 2n, 1n+np, U32.or(qp, U32.shln(1, np)), rest, ds, ar, qm, h, hr, hlen1, tg5.hq_step(qp, True{}, np, hnp, hq), har)))
+                tg5.lv1(q2, (%tg5.bit_of(b, True{}, np, qp, ar, qm, 2n, hnp, hq, hP) : {Hp.V.beq(El.Quan.live(q2), U32.is_ne(_, 0)) == True{} : Bool}; hb)),
+                K.bool.or_r(tg5.Ef(b, 2n), tg5.Sg1(b, 2n, rest), tg5.sg1_of(b, 2n, 1n+np, U32.or(qp, U32.shln(1, np)), rest, ds, ar, qm, hP, hr, hlen1, tg5.hq_step(qp, True{}, np, hnp, hq), har)))
         case 1n+s:
           K.bool.or_r(tg5.Ef(b, 2n+s), tg5.Sg1(b, 2n+s, ps), tg5.sg1_of(b, 2n+s, np, qp, ps, ds, ar, qm, h, hm, hlen, hq, har))
     case Bk.Term.Mat{+k, +h0, +m0}:
