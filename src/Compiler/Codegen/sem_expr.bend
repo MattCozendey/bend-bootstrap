@@ -3731,7 +3731,8 @@ def MakeB(+x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +st: Cr.Cir.State, +L: Lis
   SS.CgH(x, meta, nregs, s1, Con{A, L}, Con{Hp.Rt{A, 0n, t}, rs}, sp, fs, []) && SS.SameFixed(st, s1) &&
     I.ImgOK.agree(x, Lg.St.cells(st), Lg.St.cells(s1)) &&
     Lg.St.kept(st, s1, [dst]) && U32.is_eq(Lg.St.reg(s1, dst), A) &&
-    Nat.is_le(R.Stat(s1), R.Stat(st)) && R.Hw(st, s1, Hp.Cx.fi(x), 1n+List.length(&2, U32, L))
+    Nat.is_le(R.Stat(s1), R.Stat(st)) && R.Hw(st, s1, Hp.Cx.fi(x), 1n+List.length(&2, U32, L)) &&
+    SS.Kept(st, s1, rs)
 
 def MakePost(+x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +st: Cr.Cir.State, +L: List<&2, U32>,
   +rs: List<&2, Hp.Rt>, +sp: U32, +fs: List<&2, A.AF>, +dst: Nat, +hv: U32, +av: U32, +bv: U32,
@@ -9451,15 +9452,7 @@ def se.inc_b(+x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +L: List<&2, U32>, +R: 
   +fs: List<&2, A.AF>, +c: U32, +t: Bk.Term, +s1: Cr.Cir.State, +s2: Cr.Cir.State) -> Bool:
   SS.CgH(x, meta, nregs, s2, L, Con{Hp.Rt{c, 0n, t}, R}, sp, fs, []) && SS.SameFixed(s1, s2) &&
     I.ImgOK.agree(x, Lg.St.cells(s1), Lg.St.cells(s2)) && U32.is_eq(Lg.St.next(s2), Lg.St.next(s1)) &&
-    Nat.is_le(R.Stat(s2), R.Stat(s1))
-
-# KEPT GAP (inc). se.inc_b (the post of SBr.IncSSB) does not say that inc keeps the cells of the
-# other roots, so this is NOT provable from hb. It closes when SBr.IncPostSS gets the conjunct
-# {SS.Kept(st, s1, rs) == True}: then it is that conjunct. Inc writes only field 1.
-def se.gap.inc_kept(+x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +L: List<&2, U32>, +R: List<&2, Hp.Rt>, +sp: U32,
-  +fs: List<&2, A.AF>, +c: U32, +t: Bk.Term, +s1: Cr.Cir.State, +s2: Cr.Cir.State,
-  +hb: {se.inc_b(x, meta, nregs, L, R, sp, fs, c, t, s1, s2) == True{} : Bool}) -> {SS.Kept(s1, s2, R) == True{} : Bool}:
-  ?TODO
+    Nat.is_le(R.Stat(s2), R.Stat(s1)) && SS.Kept(s1, s2, R)
 
 def se.var.core.k(+x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +nregs: Nat, +dst: Nat, +r: Nat, +t: Bk.Term,
   +st: Cr.Cir.State, +L: List<&2, U32>, +R: List<&2, Hp.Rt>, +sp: U32, +fs: List<&2, A.AF>, +bd: SS.Bound,
@@ -9484,8 +9477,11 @@ def se.var.core.k(+x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, 
   +c3 = I.ImgOK.agree(x, Lg.St.cells(s1), Lg.St.cells(s2))
   +c4 = U32.is_eq(Lg.St.next(s2), Lg.St.next(s1))
   +c5 = Nat.is_le(R.Stat(s2), R.Stat(s1))
-  +q4 = K.bool.and_l(c1 && c2 && c3 && c4, c5, hb2)
-  +hst = K.bool.and_r(c1 && c2 && c3 && c4, c5, hb2)
+  +c6 = SS.Kept(s1, s2, R)
+  +q5 = K.bool.and_l(c1 && c2 && c3 && c4 && c5, c6, hb2)
+  +hk2 = K.bool.and_r(c1 && c2 && c3 && c4 && c5, c6, hb2)
+  +q4 = K.bool.and_l(c1 && c2 && c3 && c4, c5, q5)
+  +hst = K.bool.and_r(c1 && c2 && c3 && c4, c5, q5)
   +q3 = K.bool.and_l(c1 && c2 && c3, c4, q4)
   +hnx = K.bool.and_r(c1 && c2 && c3, c4, q4)
   +q2 = K.bool.and_l(c1 && c2, c3, q3)
@@ -9501,8 +9497,7 @@ def se.var.core.k(+x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, 
   se.exec.nop(x, bd, R.Funcs(extra), s2, Q,
     k(s2, K.bool.and_i(c1 && d2 && d3, SS.MemOk(x, st, s2, L, bd),
       K.bool.and_i(c1 && d2, d3, K.bool.and_i(c1, d2, hcg, hsf0), hag0), hm2), hrg,
-      se.kept.trans(x, meta, nregs, st, s1, s2, L, R, sp, fs, hh, hk1,
-        se.gap.inc_kept(x, meta, nregs, L, R, sp, fs, cr, t, s1, s2, hb2))))
+      se.kept.trans(x, meta, nregs, st, s1, s2, L, R, sp, fs, hh, hk1, hk2)))
 
 def se.var.core(+x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +nregs: Nat, +dst: Nat, +r: Nat, +t: Bk.Term,
   st: Cr.Cir.State, +L: List<&2, U32>, +R: List<&2, Hp.Rt>, +sp: U32, +fs: List<&2, A.AF>, +bd: SS.Bound,
@@ -10308,15 +10303,18 @@ def se.mk.room2_k(+x: Hp.Cx, +n: Nat, +L: List<&2, U32>, bd: SS.Bound, hr: BdRoo
     case SS.Bound.fin{_, _, +cap}:
       se.mk.tt_k(Nat.is_le(Nat.add(n, List.length(&2, U32, L)), cap), hr, G, k)
 
-# KEPT GAP (make). MakeB (the post of VMK.MakeSSB) does not say that make keeps the cells of the
-# roots rs, so this is NOT provable from h. It closes when MakeB and the MakeSSB post get the
-# conjunct {SS.Kept(st, s1, rs) == True}: then it is that conjunct. Make writes only the new cell.
+# the Kept conjunct of MakeB
 def se.gap.make_kept(+x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +st: Cr.Cir.State, +L: List<&2, U32>,
   +rs: List<&2, Hp.Rt>, +sp: U32, +fs: List<&2, A.AF>, +dst: Nat, +hv: U32, +av: U32, +bv: U32,
   +t: Bk.Term, +s1: Cr.Cir.State,
   +h: {MakeB(x, meta, nregs, st, L, rs, sp, fs, dst, hv, av, bv, t, R.Alloc.cell(st), s1) == True{} : Bool}) ->
   {SS.Kept(st, s1, rs) == True{} : Bool}:
-  ?TODO
+  +A = R.Alloc.cell(st)
+  K.bool.and_r(SS.CgH(x, meta, nregs, s1, Con{A, L}, Con{Hp.Rt{A, 0n, t}, rs}, sp, fs, []) && SS.SameFixed(st, s1) &&
+      I.ImgOK.agree(x, Lg.St.cells(st), Lg.St.cells(s1)) &&
+      Lg.St.kept(st, s1, [dst]) && U32.is_eq(Lg.St.reg(s1, dst), A) &&
+      Nat.is_le(R.Stat(s1), R.Stat(st)) && R.Hw(st, s1, Hp.Cx.fi(x), 1n+List.length(&2, U32, L)),
+    SS.Kept(st, s1, rs), h)
 
 # MakeB of a make into dst (roots RR after the new one) gives NonTailPost
 def se.mk.post(+x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +self_k: List<&2, Word(8n)>, +ar: Nat, +nr: Nat,
@@ -10343,8 +10341,10 @@ def se.mk.post(+x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +self_k: List<&2, Wor
   +c5 = U32.is_eq(Lg.St.reg(s1, dst), A)
   +c6 = Nat.is_le(R.Stat(s1), R.Stat(st))
   +c7 = R.Hw(st, s1, Hp.Cx.fi(x), 1n+List.length(&2, U32, L))
-  +g6 = K.bool.and_l(c1 && c2 && c3 && c4 && c5 && c6, c7, mp)
-  +hw = K.bool.and_r(c1 && c2 && c3 && c4 && c5 && c6, c7, mp)
+  +ck8 = SS.Kept(st, s1, RR)
+  +mp_k = K.bool.and_l(c1 && c2 && c3 && c4 && c5 && c6 && c7, ck8, mp)
+  +g6 = K.bool.and_l(c1 && c2 && c3 && c4 && c5 && c6, c7, mp_k)
+  +hw = K.bool.and_r(c1 && c2 && c3 && c4 && c5 && c6, c7, mp_k)
   +g5 = K.bool.and_l(c1 && c2 && c3 && c4 && c5, c6, g6)
   +hst = K.bool.and_r(c1 && c2 && c3 && c4 && c5, c6, g6)
   +g4 = K.bool.and_l(c1 && c2 && c3 && c4, c5, g5)

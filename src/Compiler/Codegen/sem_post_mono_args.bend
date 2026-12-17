@@ -69,7 +69,8 @@ def pm.ap.of(
     case 0n:
       (+L2, h1) = h
       (+vargs, h2) = h1
-      (hb, hs) = h2
+      (hb, hsk) = h2
+      (hs, hk) = hsk
       (L2, (vargs, (PM.pm.last(
         Nat.is_eq(List.length(&2, Nat, rs_out), List.length(&2, El.Arg, vargs)) &&
           SS.CgH(x, meta, nregs, st2, L2,
@@ -77,7 +78,7 @@ def pm.ap.of(
             sp, fs, []) &&
           SS.FrameBelow(st, st2, nr, SS.Scratch(ar)),
         x, st, st2, L2, bd, k, hb),
-        PM.pm.asteps(Hp.Cx.ds(x), env_ts, args, vargs, bd, k, hs))))
+        (PM.pm.asteps(Hp.Cx.ds(x), env_ts, args, vargs, bd, k, hs), hk))))
     case 1n+c1:
       match c1:
         case 0n:

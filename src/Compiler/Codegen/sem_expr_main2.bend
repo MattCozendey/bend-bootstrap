@@ -22,6 +22,7 @@ import ./impl.bend as Cg
 import ./sem_spec.bend as SS
 import ./sem_expr.bend as SE
 import ./sem_expr_main.bend as SX
+import ./sem_post_mono.bend as PM
 import ../Machine/prims/impl.bend as PrI
 import ./sem_vm.bend as VM
 import ./sem_img_root.bend as SIR
@@ -82,14 +83,14 @@ def sx2.args_nil.q(
     %Equal.sym(Nat, U32.to_nat(Lg.St.reg(st, Cg.Cg.r.st(ar))), 0n, hz) :
       SX.sx.ArgsPost.of(_, x, meta, nregs, SE.se.ctx.self_k(ctx), ar, nr, Nil{},
         False{}, loop_in, st, os, p_args, rs_caller, sp, fs, SS.EnvItems.terms(es), Nil{}, bd, st)
-    (L, (Nil{}, (hb, Unit{})))
+    (L, (Nil{}, (hb, (Unit{}, SE.se.kept.refl(st, RR)))))
   (hfa, of)
 
 def sx2.case.args_nil(
   +x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +nregs: Nat, +m0: Cr.Cir.Cells,
   +ctx: Cg.Cg.Ctx, +env: List<&2, Nat>, +owned: List<&2, Nat>, +nr: Nat
 ) -> SX.sx.MArgsOk(x, meta, extra, nregs, m0, ctx, env, owned, nr, Nil{}, Some{Cg.Cg.ArgsOut{Mc.M.nop(), Nil{}, nr, nr, 0, False{}, False{}}}):
-  +st => +L => +es => +os => +p_args => +rs_caller => +sp => +fs => +bd => +loop_in => +he => +ho => +hpre => tb => hroot =>
+  +st => +L => +es => +os => +p_args => +rs_caller => +sp => +fs => +bd => +loop_in => +he => +ho => +hpre => tb => her => hroot =>
     SE.se.exec.nop(x, bd, R.Funcs(extra), st,
       st2 => SX.sx.ArgsPost(x, meta, nregs, SE.se.ctx.self_k(ctx), Cg.Cg.ctx.arity(ctx), nr, Nil{}, False{}, loop_in,
         st, os, p_args, rs_caller, sp, fs, SS.EnvItems.terms(es), Nil{}, bd, st2),
@@ -123,7 +124,8 @@ def sx2.lab.go(
   +hpre: {SX.sx.Pre(x, meta, nregs, m0, ctx, nr, Cg.Cg.nat_max(nr, 1n+dst), loop_in, st, L, es, os, p_args, rs_caller, sp, fs, bd) &&
     SE.DstFresh(Cg.Cg.ctx.arity(ctx), nr, dst, es, os) &&
     SE.ExprNamesOk(Hp.Cx.ks(x), Bk.Term.Lab{lk}) && SS.LiveVarsOk(es, Bk.Term.Lab{lk}, 0n) == True{} : Bool},
-  tb: SS.TermBound(Hp.Cx.ds(x), Bk.Term.Lab{lk}, bd)
+  tb: SS.TermBound(Hp.Cx.ds(x), Bk.Term.Lab{lk}, bd),
+  her: SS.ERoom(L, Bk.Term.Lab{lk}, bd)
 ) -> SS.Exec(x, bd, R.Funcs(extra), sx2.lab.s(ctx, lk, dst), st,
        st2 => SS.NonTailPost(x, meta, nregs, SE.se.ctx.self_k(ctx), Cg.Cg.ctx.arity(ctx), nr, dst, False{}, loop_in,
          st, os, p_args, rs_caller, sp, fs, Bk.Term.Lab{lk}, bd, st2)):
@@ -144,7 +146,7 @@ def sx2.lab.go(
       c),
     tb,
     SX.sx.pp.mem(x, meta, nregs, m0, ctx, nr, mr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, bd, hpe),
-    mk, SX.sx.bd_room(x, 1n, st, L, bd),
+    mk, PM.pm.bd_room(x, 1n, L, Bk.Term.Lab{lk}, bd, {==}, her),
     K.bool.and_l(VM.MetaPrimOkB(x, meta), VM.RefMetaOkB(x, meta, M), hvm1),
     K.bool.and_r(VM.MetaPrimOkB(x, meta), VM.RefMetaOkB(x, meta, M), hvm1),
     K.bool.and_r(VM.MetaPrimOkB(x, meta) && VM.RefMetaOkB(x, meta, M), Hp.ImgOK.cg(x, M), hvm))
@@ -154,9 +156,9 @@ def sx2.lab.nt(
   +ctx: Cg.Cg.Ctx, +env: List<&2, Nat>, +owned: List<&2, Nat>, +nr: Nat, +lk: List<&2, Word(8n)>, +dst: Nat
 ) -> SX.sx.NtOk(x, meta, extra, nregs, m0, ctx, env, owned, nr, Bk.Term.Lab{lk}, dst,
        sx2.lab.s(ctx, lk, dst), Cg.Cg.nat_max(nr, 1n+dst), False{}):
-  +st => +L => +es => +os => +p_args => +rs_caller => +sp => +fs => +bd => +loop_in => +he => +ho => +hpre => tb => op =>
+  +st => +L => +es => +os => +p_args => +rs_caller => +sp => +fs => +bd => +loop_in => +he => +ho => +hpre => tb => her => op =>
     sx2.lab.go(x, meta, extra, nregs, m0, ctx, nr, lk, dst, st, L, es, os, p_args, rs_caller, sp, fs, bd, loop_in,
-      sx2.op.mc(x, meta, extra, m0, ctx, op), hpre, tb)
+      sx2.op.mc(x, meta, extra, m0, ctx, op), hpre, tb, her)
 
 def sx2.case.lab(
   +x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +nregs: Nat, +m0: Cr.Cir.Cells,
@@ -183,7 +185,7 @@ def sx2.rfl.nt(
   +ctx: Cg.Cg.Ctx, +env: List<&2, Nat>, +owned: List<&2, Nat>, +nr: Nat, +dst: Nat
 ) -> SX.sx.NtOk(x, meta, extra, nregs, m0, ctx, env, owned, nr, Bk.Term.Rfl{}, dst,
        sx2.rfl.s(dst), Cg.Cg.nat_max(nr, 1n+dst), False{}):
-  +st => +L => +es => +os => +p_args => +rs_caller => +sp => +fs => +bd => +loop_in => +he => +ho => +hpre => tb => op =>
+  +st => +L => +es => +os => +p_args => +rs_caller => +sp => +fs => +bd => +loop_in => +he => +ho => +hpre => tb => her => op =>
     +mr = Cg.Cg.nat_max(nr, 1n+dst)
     +hpe = SX.sx.pe.pre(x, meta, nregs, m0, ctx, nr, mr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, bd, dst, Bk.Term.Rfl{}, hpre)
     +hep = SX.sx.pp.ep(x, meta, nregs, m0, ctx, nr, mr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, bd, hpe)
@@ -195,7 +197,7 @@ def sx2.rfl.nt(
       SX.sx.pe.dst(x, meta, nregs, m0, ctx, nr, mr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, bd, dst, Bk.Term.Rfl{}, hpre),
       tb,
       SX.sx.pp.mem(x, meta, nregs, m0, ctx, nr, mr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, bd, hpe),
-      sx2.op.make(x, meta, extra, m0, ctx, op), SX.sx.bd_room(x, 1n, st, L, bd),
+      sx2.op.make(x, meta, extra, m0, ctx, op), PM.pm.bd_room(x, 1n, L, Bk.Term.Rfl{}, bd, {==}, her),
       K.bool.and_l(VM.MetaPrimOkB(x, meta), VM.RefMetaOkB(x, meta, M), hvm1),
       K.bool.and_r(VM.MetaPrimOkB(x, meta), VM.RefMetaOkB(x, meta, M), hvm1),
       K.bool.and_r(VM.MetaPrimOkB(x, meta) && VM.RefMetaOkB(x, meta, M), Hp.ImgOK.cg(x, M), hvm))
@@ -556,7 +558,7 @@ def sx2.ref.nt_c(
   +hc: {U32.is_ge(Mc.Img.trie.find(Cg.Cg.ctx.consts(ctx), rk), 2) == True{} : Bool}
 ) -> SX.sx.NtOk(x, meta, extra, nregs, m0, ctx, env, owned, nr, Bk.Term.Ref{rk}, dst,
        Mc.M.set(dst, Mc.M.c(Mc.Img.trie.find(Cg.Cg.ctx.consts(ctx), rk))), Cg.Cg.nat_max(nr, 1n+dst), False{}):
-  +st => +L => +es => +os => +p_args => +rs_caller => +sp => +fs => +bd => +loop_in => +he => +ho => +hpre => tb => op =>
+  +st => +L => +es => +os => +p_args => +rs_caller => +sp => +fs => +bd => +loop_in => +he => +ho => +hpre => tb => her => op =>
     sx2.ref.c.go(x, meta, extra, nregs, m0, ctx, nr, rk, dst, st, L, es, os, p_args, rs_caller, sp, fs, bd, loop_in,
       hc, hpre, tb, sx2.op.ctx(x, meta, extra, m0, ctx, op))
 
@@ -647,7 +649,7 @@ def sx2.ref.nt_t(
   +hne: {U32.is_ne(Mc.Img.trie.find(Cg.Cg.ctx.ref_cells(ctx), rk), 0) == True{} : Bool}
 ) -> SX.sx.NtOk(x, meta, extra, nregs, m0, ctx, env, owned, nr, Bk.Term.Ref{rk}, dst,
        Mc.M.set(dst, Mc.M.c(Mc.Img.trie.find(Cg.Cg.ctx.ref_cells(ctx), rk))), Cg.Cg.nat_max(nr, 1n+dst), False{}):
-  +st => +L => +es => +os => +p_args => +rs_caller => +sp => +fs => +bd => +loop_in => +he => +ho => +hpre => tb => op =>
+  +st => +L => +es => +os => +p_args => +rs_caller => +sp => +fs => +bd => +loop_in => +he => +ho => +hpre => tb => her => op =>
     sx2.ref.t.go3(x, meta, extra, nregs, m0, ctx, nr, rk, dst, st, L, es, os, p_args, rs_caller, sp, fs, bd, loop_in,
       hc, ht, hne, hpre, tb,
       sx2.ctx.both(x, meta, extra, Lg.St.cells(st), ctx,
@@ -873,7 +875,7 @@ def sx2.ref.f(
     case False{}:
       Unit{}
     case True{}:
-      +st => +L => +es => +os => +p_args => +rs_caller => +sp => +fs => +bd => +loop_in => +he => +ho => +hpre => tb => hroot =>
+      +st => +L => +es => +os => +p_args => +rs_caller => +sp => +fs => +bd => +loop_in => +he => +ho => +hpre => tb => her => hroot =>
         sx2.ref.f.go(x, meta, extra, nregs, m0, ctx, owned, nr, rk, dst, st, L, es, os, p_args, rs_caller, sp, fs, bd, loop_in,
           hb, ho, hpre, tb, kit(1n+Nat.add(List.length(&2, SS.OwnItem, os), Cg.Cg.ctx.arity(ctx))))
 

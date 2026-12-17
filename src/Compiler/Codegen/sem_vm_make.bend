@@ -42,7 +42,8 @@ def vmk.MakeB(+x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +st: Cr.Cir.State, +L:
   SS.CgH(x, meta, nregs, s1, Con{A, L}, Con{Hp.Rt{A, 0n, t}, rs}, sp, fs, []) && SS.SameFixed(st, s1) &&
     I.ImgOK.agree(x, Lg.St.cells(st), Lg.St.cells(s1)) &&
     Lg.St.kept(st, s1, [dst]) && U32.is_eq(Lg.St.reg(s1, dst), A) &&
-    Nat.is_le(R.Stat(s1), R.Stat(st)) && R.Hw(st, s1, Hp.Cx.fi(x), 1n+List.length(&2, U32, L))
+    Nat.is_le(R.Stat(s1), R.Stat(st)) && R.Hw(st, s1, Hp.Cx.fi(x), 1n+List.length(&2, U32, L)) &&
+    SS.Kept(st, s1, rs)
 
 def MakeSSB(+extra: List<&2, Cr.Cir.Func>) -> Type:
   @+x:Hp.Cx -> @+meta:Mc.Img.Trie -> @+nregs:Nat -> @+st:Cr.Cir.State -> @+L:List<&2, U32> ->
@@ -66,7 +67,8 @@ def MakeSSB(+extra: List<&2, Cr.Cir.Func>) -> Type:
     s1 => {SS.CgH(x, meta, nregs, s1, Con{R.Alloc.cell(st), L}, Con{Hp.Rt{R.Alloc.cell(st), 0n, t}, rs}, sp, fs, []) &&
       SS.SameFixed(st, s1) && I.ImgOK.agree(x, Lg.St.cells(st), Lg.St.cells(s1)) &&
       Lg.St.kept(st, s1, [dst]) && U32.is_eq(Lg.St.reg(s1, dst), R.Alloc.cell(st)) &&
-      Nat.is_le(R.Stat(s1), R.Stat(st)) && R.Hw(st, s1, Hp.Cx.fi(x), 1n+List.length(&2, U32, L)) == True{} : Bool}, Lg.No)
+      Nat.is_le(R.Stat(s1), R.Stat(st)) && R.Hw(st, s1, Hp.Cx.fi(x), 1n+List.length(&2, U32, L)) &&
+      SS.Kept(st, s1, rs) == True{} : Bool}, Lg.No)
 
 # =============================================================================
 # 2. Small facts
@@ -77,6 +79,66 @@ def vmk.hst_reg_sp(+sp: U32, st: Cr.Cir.State) ->
   match st:
     case Cr.Cir.State{_, _, _, _, _, _, _, _, _, _, _}:
       {==}
+
+# a make writes the same cells on st and on its VM view
+def vmk.make_cells_of(z: Bool, +regs: List<&2, U32>, +crg: List<&2, U32>, +cells: Cr.Cir.Cells, +free: U32, +next: U32,
+  +first: U32, +image: U32, +pages: U32, +limit: U32, +input: List<&2, Word(8n)>, +out: List<&2, Word(8n)>, +outn: U32, +r: Nat, +r2: Nat, +c: Cr.Cir.Cell) ->
+  {Lg.St.cells(R.Make.st.of(z, Cr.Cir.State{regs, cells, free, next, first, image, pages, limit, input, out, outn}, r, c)) ==
+    Lg.St.cells(R.Make.st.of(z, Cr.Cir.State{crg, cells, free, next, first, image, pages, limit, input, out, outn}, r2, c)) : Cr.Cir.Cells}:
+  match z:
+    case False{}:
+      {==}
+    case True{}:
+      {==}
+
+def vmk.make_cells_hst(+crg: List<&2, U32>, st: Cr.Cir.State, +r: Nat, +r2: Nat, +c: Cr.Cir.Cell) ->
+  {Lg.St.cells(R.Make.st(st, r, c)) == Lg.St.cells(R.Make.st(SP.HSt(crg, st), r2, c)) : Cr.Cir.Cells}:
+  match st:
+    case Cr.Cir.State{+regs, +cells, +free, +next, +first, +image, +pages, +limit, +input, +out, +outn}:
+      vmk.make_cells_of(U32.is_zero(free), regs, crg, cells, free, next, first, image, pages, limit, input, out, outn, r, r2, c)
+
+# the cells that the roots rs read are all in (Cov), so the fresh cell is none of them
+def vmk.rts_in(+x: Hp.Cx, +st: Cr.Cir.State, +L: List<&2, U32>, +ps: List<&2, Hp.Rt>, +rs: List<&2, Hp.Rt>,
+  +fs: List<&2, A.AF>,
+  +hH: {Hp.H(x, st, L, List.append(&2, Hp.Rt, ps, rs), fs, []) == True{} : Bool}) ->
+  {Hp.V.all.in(Hp.Rts.cells(rs, st), x, st, L) == True{} : Bool}:
+  +prs = List.append(&2, Hp.Rt, ps, rs)
+  +held = Hp.V.held(st, prs, fs, [])
+  +hcov = VM.vm.and_r(Hp.Room(x, st, L) && Hp.Cnt(Lg.St.cells(st), L, prs) && Hp.Clo(x, st, L) && Hp.Rts(prs, x, st) &&
+      Hp.Frs(fs, x, st) && Hp.Chs([], x, st),
+    Hp.Cov(x, st, L, prs, fs, []), hH)
+  +hc2 = VM.vm.and_l(Hp.Cov.go(L, Lg.St.cells(st), held) && Hp.V.all.in(held, x, st, L),
+    Nat.is_le(Hp.V.stat(L, Lg.St.cells(st)), 6144n), hcov)
+  +hin0 = VM.vm.and_r(Hp.Cov.go(L, Lg.St.cells(st), held), Hp.V.all.in(held, x, st, L), hc2)
+  +hin1 = RP.pr.all_in_app_l(Hp.Rts.cells(prs, st),
+    List.append(&2, U32, Hp.Frs.cells(fs, st, Lg.St.reg(st, Mc.R.sp())), Hp.Chs.cells([], st)), x, st, L, hin0)
+  +hin2 : {Hp.V.all.in(List.append(&2, U32, Hp.Rts.cells(ps, st), Hp.Rts.cells(rs, st)), x, st, L) == True{} : Bool} =
+    %RP.pr.rts_cells_app(ps, rs, st) : {Hp.V.all.in(_, x, st, L) == True{} : Bool}
+    hin1
+  RP.pr.all_in_app_r(Hp.Rts.cells(ps, st), Hp.Rts.cells(rs, st), x, st, L, hin2)
+
+# make keeps the cells of the roots rs
+def vmk.kept(+x: Hp.Cx, +crg: List<&2, U32>, +st: Cr.Cir.State, +L: List<&2, U32>, +ps: List<&2, Hp.Rt>,
+  +rs: List<&2, Hp.Rt>, +fs: List<&2, A.AF>, +dst: Nat, +c: Cr.Cir.Cell,
+  +hH: {Hp.H(x, SP.HSt(crg, st), L, List.append(&2, Hp.Rt, ps, rs), fs, []) == True{} : Bool},
+  +hle: {U32.is_le(Lg.St.next(st), Lg.St.next(R.Make.st(st, dst, c))) == True{} : Bool}) ->
+  {SS.Kept(st, R.Make.st(st, dst, c), rs) == True{} : Bool}:
+  +sv = SP.HSt(crg, st)
+  +prs = List.append(&2, Hp.Rt, ps, rs)
+  +s1 = R.Make.st(st, dst, c)
+  +sv1 = R.Make.st(sv, Mc.R.n(), c)
+  +hroom = SP.sp.h_room(x, sv, L, prs, fs, [], hH)
+  +hin = vmk.rts_in(x, sv, L, ps, rs, fs, hH)
+  +ha0 = RP.pr.fresh_agree(Hp.Rts.cells(rs, sv), x, sv, L, Mc.R.n(), c, hroom, hin)
+  +ha : {Hp.Agree(Hp.Rts.cells(rs, st), Lg.St.cells(st), Lg.St.cells(s1)) == True{} : Bool} =
+    %VD.vmd.strip_rts_cells(rs, crg, st) : {Hp.Agree(_, Lg.St.cells(st), Lg.St.cells(s1)) == True{} : Bool}
+    %SP.sp.hst_cells(crg, st) : {Hp.Agree(Hp.Rts.cells(rs, sv), _, Lg.St.cells(s1)) == True{} : Bool}
+    %Equal.sym(Cr.Cir.Cells, Lg.St.cells(s1), Lg.St.cells(sv1), vmk.make_cells_hst(crg, st, dst, Mc.R.n(), c)) :
+      {Hp.Agree(Hp.Rts.cells(rs, sv), Lg.St.cells(sv), _) == True{} : Bool}
+    ha0
+  VM.vm.and_i(Hp.Agree(Hp.Rts.cells(rs, st), SS.KCells(Lg.St.cells(st)), SS.KCells(Lg.St.cells(s1))),
+    U32.is_le(Lg.St.next(st), Lg.St.next(s1)),
+    VD.vmd.k.agree(Hp.Rts.cells(rs, st), Lg.St.cells(st), Lg.St.cells(s1), ha), hle)
 
 def vmk.node_ok_hst(+x: Hp.Cx, +crg: List<&2, U32>, s: Cr.Cir.State, +n: U32, +ps: List<&2, Hp.Rt>, +t: Bk.Term) ->
   {R.Node.ok(x, SP.HSt(crg, s), n, ps, t) == R.Node.ok(x, s, n, ps, t) : Bool}:
@@ -215,6 +277,10 @@ def vmk.post(+x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +st: Cr.Cir.State, +L: 
         SP.sp.u32_eq_refl(An)
       VM.vm.and_i(SS.CgH(x, meta, nregs, s1, Con{An, L}, Con{Hp.Rt{An, 0n, t}, rs}, sp, fs, []) && SS.SameFixed(st, s1) &&
           I.ImgOK.agree(x, m, Lg.St.cells(s1)) && Lg.St.kept(st, s1, [dst]) && U32.is_eq(Lg.St.reg(s1, dst), An) &&
+          Nat.is_le(R.Stat(s1), R.Stat(st)) && R.Hw(st, s1, Hp.Cx.fi(x), 1n+List.length(&2, U32, L)),
+        SS.Kept(st, s1, rs),
+      VM.vm.and_i(SS.CgH(x, meta, nregs, s1, Con{An, L}, Con{Hp.Rt{An, 0n, t}, rs}, sp, fs, []) && SS.SameFixed(st, s1) &&
+          I.ImgOK.agree(x, m, Lg.St.cells(s1)) && Lg.St.kept(st, s1, [dst]) && U32.is_eq(Lg.St.reg(s1, dst), An) &&
           Nat.is_le(R.Stat(s1), R.Stat(st)),
         R.Hw(st, s1, Hp.Cx.fi(x), 1n+List.length(&2, U32, L)),
       VM.vm.and_i(SS.CgH(x, meta, nregs, s1, Con{An, L}, Con{Hp.Rt{An, 0n, t}, rs}, sp, fs, []) && SS.SameFixed(st, s1) &&
@@ -229,7 +295,8 @@ def vmk.post(+x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +st: Cr.Cir.State, +L: 
       VM.vm.and_i(SS.CgH(x, meta, nregs, s1, Con{An, L}, Con{Hp.Rt{An, 0n, t}, rs}, sp, fs, []) && SS.SameFixed(st, s1),
         I.ImgOK.agree(x, m, Lg.St.cells(s1)),
       VM.vm.and_i(SS.CgH(x, meta, nregs, s1, Con{An, L}, Con{Hp.Rt{An, 0n, t}, rs}, sp, fs, []), SS.SameFixed(st, s1),
-        hcg1, hfx), him), hkept), hreg), hst), hhw))
+        hcg1, hfx), him), hkept), hreg), hst), hhw),
+      vmk.kept(x, crg, st, L, ps, rs, fs, dst, c, hH, hle)))
 
 # the post of tot.make.fn gives the post of MakeSSB
 def vmk.post_of(+x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +st: Cr.Cir.State, +L: List<&2, U32>,
