@@ -9365,6 +9365,186 @@ def rt.tp.fb(+funcs: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +st: Cr.Cir.State, +v: Bk
     +hH => +hrx => +hrfoc => +hrq => +hrmod => +hrt4 => +hnx => +hfi => +hstat => +hl =>
       rt.tp.fallback(funcs, x, st, v, q, k, a, b, fs, ca, foc, s, Ls, iv, ok, hl, hH, hrx, hrfoc, hrq, hrmod, hrt4, hnx, hfi, hstat))
 
+
+# Mv.mv.ret.tupa: the switch on t3 - 2 (copied from Codegen/sem_tree.bend and the Cir sim files)
+# -----------------------------------------------------------------------------------------------
+
+def rt.tp.pred(n: Nat) -> Nat:
+  match n:
+    case 0n:
+      0n
+    case 1n+p:
+      p
+
+def rt.tp.nat_is_pos(z: Nat) -> Bool:
+  match z:
+    case 0n:
+      False{}
+    case 1n+_:
+      True{}
+
+def rt.tp.word_adc_sub_id(n: Nat, w: Word(n)) -> {Word.adc(n, w, N.ones(n, 0n), True{}, True{}) == w : Word(n)}:
+  match n w:
+    case 0n WNil{}:
+      {==}
+    case 1n+p WCon{False{}, +t}:
+      %rt.tp.word_adc_sub_id(p, t) : {WCon{False{}, Word.adc(p, t, N.ones(p, 0n), True{}, True{})} == WCon{False{}, _} : Word(1n+p)}
+      {==}
+    case 1n+p WCon{True{}, +t}:
+      %rt.tp.word_adc_sub_id(p, t) : {WCon{True{}, Word.adc(p, t, N.ones(p, 0n), True{}, True{})} == WCon{True{}, _} : Word(1n+p)}
+      {==}
+
+def rt.tp.word_sub_bit0(n: Nat, w: Word(1n+n)) ->
+  {Word.adc(1n+n, w, N.bit(1n+n, 0n), True{}, True{}) == Word.adc(1n+n, w, N.ones(1n+n, 0n), True{}, False{}) : Word(1n+n)}:
+  match w:
+    case WCon{False{}, +t}:
+      {==}
+    case WCon{True{}, +t}:
+      {==}
+
+def rt.tp.nat_double_succ_inv(a: Nat, +k: Nat, +e: {Nat.double(a) == 1n+k : Nat}) ->
+  &q:Nat -> {a == 1n+q : Nat} & {k == 1n+Nat.double(q) : Nat}:
+  match a:
+    case 0n:
+      K.bool.ff(&q:Nat -> {0n == 1n+q : Nat} & {k == 1n+Nat.double(q) : Nat},
+        Equal.cong(Nat, Bool, rt.tp.nat_is_pos, 0n, 1n+k, e))
+    case 1n+q:
+      +ek : {1n+Nat.double(q) == k : Nat} =
+        Equal.cong(Nat, Nat, z => rt.tp.pred(z), 1n+(1n+Nat.double(q)), 1n+k, e)
+      (q, ({==}, Equal.sym(Nat, 1n+Nat.double(q), k, ek)))
+
+def rt.tp.word_dec_step(+p: Nat, +t: Word(p), +k: Nat,
+  inv: &q:Nat -> {Word.to_nat(p, t) == 1n+q : Nat} & {k == 1n+Nat.double(q) : Nat},
+  rec: @+q:Nat -> {Word.to_nat(p, t) == 1n+q : Nat} -> {Word.to_nat(p, Word.adc(p, t, N.ones(p, 0n), True{}, False{})) == q : Nat}) ->
+  {1n+Nat.double(Word.to_nat(p, Word.adc(p, t, N.ones(p, 0n), True{}, False{}))) == k : Nat}:
+  match inv:
+    case Tuple{+q, Tuple{+et, +ek}}:
+      +ih = rec(q, et)
+      Equal.trans(Nat, 1n+Nat.double(Word.to_nat(p, Word.adc(p, t, N.ones(p, 0n), True{}, False{}))), 1n+Nat.double(q), k,
+        Equal.cong(Nat, Nat, z => 1n+Nat.double(z), Word.to_nat(p, Word.adc(p, t, N.ones(p, 0n), True{}, False{})), q, ih),
+        Equal.sym(Nat, k, 1n+Nat.double(q), ek))
+
+def rt.tp.word_dec_to_nat(+n: Nat, w: Word(n), +k: Nat, +e: {Word.to_nat(n, w) == 1n+k : Nat}) ->
+  {Word.to_nat(n, Word.adc(n, w, N.ones(n, 0n), True{}, False{})) == k : Nat}:
+  match n w:
+    case 0n WNil{}:
+      K.bool.ff({0n == k : Nat},
+        Equal.cong(Nat, Bool, rt.tp.nat_is_pos, 0n, 1n+k, e))
+    case 1n+p WCon{True{}, +t}:
+      +ek : {Nat.double(Word.to_nat(p, t)) == k : Nat} =
+        Equal.cong(Nat, Nat, z => rt.tp.pred(z), 1n+Nat.double(Word.to_nat(p, t)), 1n+k, e)
+      %Equal.sym(Word(p), Word.adc(p, t, N.ones(p, 0n), True{}, True{}), t, rt.tp.word_adc_sub_id(p, t)) :
+        {Nat.double(Word.to_nat(p, _)) == k : Nat}
+      ek
+    case 1n+p WCon{False{}, +t}:
+      rt.tp.word_dec_step(p, t, k, rt.tp.nat_double_succ_inv(Word.to_nat(p, t), k, e),
+        q => et => rt.tp.word_dec_to_nat(p, t, q, et))
+
+def rt.tp.u32_sub1_to_nat(v: U32, +k: Nat, +e: {U32.to_nat(v) == 1n+k : Nat}) ->
+  {U32.to_nat(U32.sub(v, 1)) == k : Nat}:
+  match v:
+    case U32{+w}:
+      %Equal.sym(Word(32n), Word.adc(32n, w, N.bit(32n, 0n), True{}, True{}),
+        Word.adc(32n, w, N.ones(32n, 0n), True{}, False{}), rt.tp.word_sub_bit0(31n, w)) :
+        {Word.to_nat(32n, _) == k : Nat}
+      rt.tp.word_dec_to_nat(32n, w, k, e)
+
+def rt.tp.u32_rel_zero_ok(c: Cmp, +v: U32, r: N.Rel(c, U32.to_nat(v), 0n),
+  +e: {U32.to_nat(v) == 0n : Nat}) -> {Cmp.is_eq(c) == True{} : Bool}:
+  match c:
+    case LT{}:
+      Empty.absurd({False{} == True{} : Bool}, %e : N.Le(1n+_, 0n); r)
+    case EQ{}:
+      {==}
+    case GT{}:
+      Empty.absurd({False{} == True{} : Bool}, %e : N.Le(1n, _); r)
+
+def rt.tp.u32_to_nat_zero_ok(+v: U32, +e: {U32.to_nat(v) == 0n : Nat}) -> {U32.is_zero(v) == True{} : Bool}:
+  rt.tp.u32_rel_zero_ok(U32.cmp(v, 0), v, N.U32.rel(v, 0), e)
+
+def rt.tp.u32_succ_go(nv: Nat, +v: U32, +j: Nat, +env: {U32.to_nat(v) == nv : Nat},
+  +hnz: {U32.is_zero(v) == False{} : Bool}, +ej: {U32.to_nat(U32.sub(v, 1)) == j : Nat}) -> {nv == 1n+j : Nat}:
+  match nv:
+    case 0n:
+      K.bool.tf({0n == 1n+j : Nat},
+        Equal.trans(Bool, True{}, U32.is_zero(v), False{}, Equal.sym(Bool, U32.is_zero(v), True{}, rt.tp.u32_to_nat_zero_ok(v, env)), hnz))
+    case 1n+kk:
+      +ek = rt.tp.u32_sub1_to_nat(v, kk, env)
+      Equal.cong(Nat, Nat, z => 1n+z, kk, j, Equal.trans(Nat, kk, U32.to_nat(U32.sub(v, 1)), j, Equal.sym(Nat, U32.to_nat(U32.sub(v, 1)), kk, ek), ej))
+
+# br_table.target(n, v, acc) is acc + to_nat(v) when to_nat(v) < n, else acc + n
+def rt.tp.bt_split(n: Nat, +v: U32, +acc: Nat, -G: Type,
+  hit: @+j: Nat -> @+ej: {U32.to_nat(v) == j : Nat} -> @+hj: {Nat.is_lt(j, n) == True{} : Bool} ->
+    @+et: {Cr.Cir.br_table.target(n, v, acc) == Nat.add(j, acc) : Nat} -> G,
+  miss: @+et: {Cr.Cir.br_table.target(n, v, acc) == Nat.add(n, acc) : Nat} -> G) -> G:
+  match n:
+    case 0n:
+      miss({==})
+    case 1n+p:
+      K.bool.case(U32.is_zero(v), G,
+        +hz => hit(0n, Equal.cong(U32, Nat, z => U32.to_nat(z), v, 0, K.u32.is_zero_t(v, hz)), {==},
+          (%Equal.sym(Bool, U32.is_zero(v), True{}, hz) :
+            {Bool.pick(Nat, _, acc, Cr.Cir.br_table.target(p, U32.sub(v, 1), 1n+acc)) == acc : Nat}; {==})),
+        +hnz => rt.tp.bt_split(p, U32.sub(v, 1), 1n+acc, G,
+          +j => +ej => +hj => +et => hit(1n+j, rt.tp.u32_succ_go(U32.to_nat(v), v, j, {==}, hnz, ej), hj,
+            (%Equal.sym(Bool, U32.is_zero(v), False{}, hnz) :
+              {Bool.pick(Nat, _, acc, Cr.Cir.br_table.target(p, U32.sub(v, 1), 1n+acc)) == 1n+Nat.add(j, acc) : Nat};
+              Equal.trans(Nat, Cr.Cir.br_table.target(p, U32.sub(v, 1), 1n+acc), Nat.add(j, 1n+acc), 1n+Nat.add(j, acc), et, rt.nat.add_succ_r(j, acc)))),
+          +et => miss(
+            (%Equal.sym(Bool, U32.is_zero(v), False{}, hnz) :
+              {Bool.pick(Nat, _, acc, Cr.Cir.br_table.target(p, U32.sub(v, 1), 1n+acc)) == 1n+Nat.add(p, acc) : Nat};
+              Equal.trans(Nat, Cr.Cir.br_table.target(p, U32.sub(v, 1), 1n+acc), Nat.add(p, 1n+acc), 1n+Nat.add(p, acc), et, rt.nat.add_succ_r(p, acc))))))
+
+def rt.tp.w_subadd(+n: Nat, +x: Word(n), +p: Word(n), c: Bool) ->
+  {Word.adc(n, Word.adc(n, x, p, True{}, c), p, False{}, Bool.not(c)) == x : Word(n)}:
+  match n:
+    case 0n:
+      match x p:
+        case WNil{} WNil{}:
+          {==}
+    case 1n+q:
+      match x p c:
+        case WCon{False{}, +xt} WCon{False{}, +pt} False{}:
+          Equal.cong(Word(q), Word(1n+q), z => WCon{False{}, z}, Word.adc(q, Word.adc(q, xt, pt, True{}, False{}), pt, False{}, True{}), xt, rt.tp.w_subadd(q, xt, pt, False{}))
+        case WCon{False{}, +xt} WCon{False{}, +pt} True{}:
+          Equal.cong(Word(q), Word(1n+q), z => WCon{False{}, z}, Word.adc(q, Word.adc(q, xt, pt, True{}, True{}), pt, False{}, False{}), xt, rt.tp.w_subadd(q, xt, pt, True{}))
+        case WCon{False{}, +xt} WCon{True{}, +pt} False{}:
+          Equal.cong(Word(q), Word(1n+q), z => WCon{False{}, z}, Word.adc(q, Word.adc(q, xt, pt, True{}, False{}), pt, False{}, True{}), xt, rt.tp.w_subadd(q, xt, pt, False{}))
+        case WCon{False{}, +xt} WCon{True{}, +pt} True{}:
+          Equal.cong(Word(q), Word(1n+q), z => WCon{False{}, z}, Word.adc(q, Word.adc(q, xt, pt, True{}, False{}), pt, False{}, True{}), xt, rt.tp.w_subadd(q, xt, pt, False{}))
+        case WCon{True{}, +xt} WCon{False{}, +pt} False{}:
+          Equal.cong(Word(q), Word(1n+q), z => WCon{True{}, z}, Word.adc(q, Word.adc(q, xt, pt, True{}, True{}), pt, False{}, False{}), xt, rt.tp.w_subadd(q, xt, pt, True{}))
+        case WCon{True{}, +xt} WCon{False{}, +pt} True{}:
+          Equal.cong(Word(q), Word(1n+q), z => WCon{True{}, z}, Word.adc(q, Word.adc(q, xt, pt, True{}, True{}), pt, False{}, False{}), xt, rt.tp.w_subadd(q, xt, pt, True{}))
+        case WCon{True{}, +xt} WCon{True{}, +pt} False{}:
+          Equal.cong(Word(q), Word(1n+q), z => WCon{True{}, z}, Word.adc(q, Word.adc(q, xt, pt, True{}, False{}), pt, False{}, True{}), xt, rt.tp.w_subadd(q, xt, pt, False{}))
+        case WCon{True{}, +xt} WCon{True{}, +pt} True{}:
+          Equal.cong(Word(q), Word(1n+q), z => WCon{True{}, z}, Word.adc(q, Word.adc(q, xt, pt, True{}, True{}), pt, False{}, False{}), xt, rt.tp.w_subadd(q, xt, pt, True{}))
+
+def rt.tp.u32_subadd(+x: U32, +p: U32) -> {U32.add(U32.sub(x, p), p) == x : U32}:
+  match x p:
+    case U32{+xw} U32{+pw}:
+      Equal.cong(Word(32n), U32, z => U32{z}, Word.adc(32n, Word.adc(32n, xw, pw, True{}, True{}), pw, False{}, False{}), xw, rt.tp.w_subadd(32n, xw, pw, True{}))
+
+def rt.tp.u32_eq_of_nat_go(c: Cmp, +x: Nat, +y: Nat, r: N.Rel(c, x, y), +e: {x == y : Nat}) -> {Cmp.is_eq(c) == True{} : Bool}:
+  match c:
+    case LT{}:
+      Empty.absurd({False{} == True{} : Bool}, N.not_succ_le(x, N.le_rw_r(1n+x, y, x, Equal.sym(Nat, x, y, e), r)))
+    case EQ{}:
+      {==}
+    case GT{}:
+      Empty.absurd({False{} == True{} : Bool}, N.not_succ_le(y, N.le_rw_r(1n+y, x, y, e, r)))
+
+def rt.tp.u32_eq_of_nat(+a: U32, +b: U32, +e: {U32.to_nat(a) == U32.to_nat(b) : Nat}) -> {U32.is_eq(a, b) == True{} : Bool}:
+  rt.tp.u32_eq_of_nat_go(U32.cmp(a, b), U32.to_nat(a), U32.to_nat(b), N.U32.rel(a, b), e)
+
+# t3 - 2 reads as c - 2: t3 is c
+def rt.tp.t3_of(+t3: U32, +c: U32, +ej: {U32.to_nat(U32.sub(t3, 2)) == U32.to_nat(U32.sub(c, 2)) : Nat}) -> {t3 == c : U32}:
+  +e1 = SB.U32.eq(U32.sub(t3, 2), U32.sub(c, 2), rt.tp.u32_eq_of_nat(U32.sub(t3, 2), U32.sub(c, 2), ej))
+  Equal.trans(U32, t3, U32.add(U32.sub(t3, 2), 2), c, Equal.sym(U32, U32.add(U32.sub(t3, 2), 2), t3, rt.tp.u32_subadd(t3, 2)),
+    Equal.trans(U32, U32.add(U32.sub(t3, 2), 2), U32.add(U32.sub(c, 2), 2), c,
+      Equal.cong(U32, U32, z => U32.add(z, 2), U32.sub(t3, 2), U32.sub(c, 2), e1), rt.tp.u32_subadd(c, 2)))
+
 def Mv.mv.ret.tupa(extra, x, st, v, q, k, a, b, fs, iv, ok):
   +funcs = R.Funcs(extra)
   +L = Hp.V.Live(st)

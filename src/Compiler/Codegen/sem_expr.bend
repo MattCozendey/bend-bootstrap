@@ -3703,6 +3703,31 @@ def IncSS(+extra: List<&2, Cr.Cir.Func>) -> Type:
       I.ImgOK.agree(x, Lg.St.cells(st), Lg.St.cells(s1)) && U32.is_eq(Lg.St.next(s1), Lg.St.next(st)) &&
       Nat.is_le(R.Stat(s1), R.Stat(st)) == True{} : Bool} & {Lg.St.regs(s1) == Lg.St.regs(st) : List<&2, U32>}, Lg.No)
 
+# The CgH-level form of R.dec.spec that sem_expr takes as a premise: the root
+# Rt{c, d, t} at the head of the roots goes; the other roots stay, on some L2
+def DecB(+x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +st: Cr.Cir.State, +L: List<&2, U32>,
+  +rs: List<&2, Hp.Rt>, +sp: U32, +fs: List<&2, A.AF>, +s1: Cr.Cir.State, +L2: List<&2, U32>) -> Bool:
+  SS.CgH(x, meta, nregs, s1, L2, rs, sp, fs, []) && SS.SameFixed(st, s1) &&
+    I.ImgOK.agree(x, Lg.St.cells(st), Lg.St.cells(s1)) && R.Shrunk(L2, L) &&
+    U32.is_eq(Lg.St.next(s1), Lg.St.next(st)) && Nat.is_le(R.Stat(s1), R.Stat(st))
+
+def DecSS(+extra: List<&2, Cr.Cir.Func>) -> Type:
+  @+x:Hp.Cx -> @+meta:Mc.Img.Trie -> @+nregs:Nat -> @+st:Cr.Cir.State -> @+L:List<&2, U32> ->
+  @+rs:List<&2, Hp.Rt> -> @+sp:U32 -> @+fs:List<&2, A.AF> -> @+r:Nat -> @+c:U32 -> @+d:Nat -> @+t:Bk.Term ->
+  {SS.CgH(x, meta, nregs, st, L, Con{Hp.Rt{c, d, t}, rs}, sp, fs, []) == True{} : Bool} ->
+  {Lg.Reg(st, r) == Some{c} : Maybe<&2, U32>} ->
+  Lg.Tot.go(R.Funcs(extra), True{}, Mc.M.dec(r), st, 0n,
+    s1 => (&L2:List<&2, U32> -> {DecB(x, meta, nregs, st, L, rs, sp, fs, s1, L2) == True{} : Bool}) &
+      {Lg.St.regs(s1) == Lg.St.regs(st) : List<&2, U32>}, Lg.No)
+
+# n copies of DecSS (a premise can be used once)
+def DecSSs(n: Nat, +extra: List<&2, Cr.Cir.Func>) -> Type:
+  match n:
+    case 0n:
+      Unit
+    case 1n+p:
+      DecSS(extra) & DecSSs(p, extra)
+
 law se.op.var:
   for +x: Hp.Cx
   for +meta: Mc.Img.Trie
@@ -3931,6 +3956,8 @@ law se.op.ret_val:
   for +fs: List<&2, A.AF>
   for +bd: SS.Bound
   for +hdst: {Nat.is_lt(dst, nregs) == True{} : Bool}
+  for +har: {Nat.is_le(Cg.Cg.r.first(ar), nregs) == True{} : Bool}
+  for +hpar_len: {Nat.is_eq(List.length(&2, El.Arg, p_args), ar) == True{} : Bool}
   for +hos: {SS.OwnedOk(ar, nregs, os) == True{} : Bool}
   for +hv: {El.Eval.vals(Hp.Cx.ds(x), v, False{}) == True{} : Bool}
   for +hh: {SS.CgH(x, meta, nregs, st, L,
@@ -3939,6 +3966,8 @@ law se.op.ret_val:
     sp, fs, []) == True{} : Bool}
   for hs: SS.Steps0B(Hp.Cx.ds(x), target, v, bd)
   for +hmem: {SS.MemOk(x, st, st, L, bd) == True{} : Bool}
+  for hdo: DecSSs(List.length(&2, SS.OwnItem, os), extra)
+  for hdp: DecSSs(ar, extra)
   SS.Exec(x, bd, R.Funcs(extra), Cg.Cg.ret_val(ar, SS.OwnItems.regs(os), dst), st,
     st2 => SS.TailPost(x, meta, nregs, self_k, ar, qm, uses_loop, loop_in, st, p_args, rs_caller, sp, fs, target, bd, st2))
 

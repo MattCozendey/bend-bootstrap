@@ -9881,6 +9881,25 @@ def vm.inc_mid.g(g: Maybe<&2, U32>, +x: Hp.Cx, +c: U32, +L: List<&2, U32>, +fuel
     case None{}:
       Unit{}
 
+def vm.inc_mid.f(+fuel: Nat, +x: Hp.Cx, +c: U32, +L: List<&2, U32>, +funcs: List<&2, Cr.Cir.Func>, +r: Nat,
+  +rg: List<&2, U32>, +cl: Cr.Cir.Cells, +fr: U32, +nx: U32,
+  +fi: U32, +im: U32, +pg: U32, +lm: U32, +in0: List<&2, Word(8n)>, +ou: List<&2, Word(8n)>, +on: U32,
+  +hg: {List.get(&2, U32, rg, r) == Some{c} : Maybe<&2, U32>},
+  +hin: {Hp.V.in(x, Cr.Cir.State{rg, cl, fr, nx, fi, im, pg, lm, in0, ou, on}, L, c) == True{} : Bool},
+  +hown: {Hp.V.all.own(L, x, Cr.Cir.State{rg, cl, fr, nx, fi, im, pg, lm, in0, ou, on}) == True{} : Bool},
+  +himfi: {U32.is_lt(Hp.Cx.im(x), Hp.Cx.fi(x)) == True{} : Bool}, hput: ImgPutLaw()) ->
+  OutInv(Cr.Cir.exec.go(fuel, funcs, True{}, Mc.M.when(Mc.M.not(Mc.M.flag(Mc.M.g(r), Mc.F.static())),
+      Mc.M.st(1n, Mc.M.g(r), Mc.M.add(Mc.M.f(1n, Mc.M.g(r)), Mc.M.c(1)))),
+      Cr.Cir.State{rg, cl, fr, nx, fi, im, pg, lm, in0, ou, on}),
+    z => {I.ImgOK.agree(x, cl, Lg.St.cells(z)) == True{} : Bool}):
+  match fuel:
+    case 0n:
+      vm.inc_mid.g(List.get(&2, U32, rg, r), x, c, L, 0n, funcs, r, rg, cl, fr, nx, fi, im, pg, lm, in0, ou, on,
+        hg, hg, hin, hown, himfi, hput)
+    case 1n+k:
+      vm.inc_mid.g(List.get(&2, U32, rg, r), x, c, L, 1n+k, funcs, r, rg, cl, fr, nx, fi, im, pg, lm, in0, ou, on,
+        hg, hg, hin, hown, himfi, hput)
+
 def vm.inc_outer.g(g: Maybe<&2, U32>, +x: Hp.Cx, +c: U32, +L: List<&2, U32>, +fuel: Nat, +funcs: List<&2, Cr.Cir.Func>, +r: Nat,
   +rg: List<&2, U32>, +cl: Cr.Cir.Cells, +fr: U32, +nx: U32,
   +fi: U32, +im: U32, +pg: U32, +lm: U32, +in0: List<&2, Word(8n)>, +ou: List<&2, Word(8n)>, +on: U32,
@@ -9905,8 +9924,8 @@ def vm.inc_outer.g(g: Maybe<&2, U32>, +x: Hp.Cx, +c: U32, +L: List<&2, U32>, +fu
           u => Cr.Cir.exec.go(fuel, funcs, True{}, Mc.M.when(Mc.M.not(Mc.M.flag(Mc.M.g(r), Mc.F.static())),
             Mc.M.st(1n, Mc.M.g(r), Mc.M.add(Mc.M.f(1n, Mc.M.g(r)), Mc.M.c(1)))), S),
           u => Cr.Cir.Out.next{S},
-          v => _ => _ => vm.inc_mid.g(List.get(&2, U32, rg, r), x, c, L, fuel, funcs, r, rg, cl, fr, nx, fi, im, pg, lm, in0, ou, on,
-            hg, hg, hin, hown, himfi, hput),
+          v => _ => _ => vm.inc_mid.f(fuel, x, c, L, funcs, r, rg, cl, fr, nx, fi, im, pg, lm, in0, ou, on,
+            hg, hin, hown, himfi, hput),
           v => _ => _ => vm.imgok_agree_refl(x, cl)))
     case None{}:
       Unit{}
@@ -9923,3 +9942,100 @@ def vm.inc_agree(+f: Nat, +funcs: List<&2, Cr.Cir.Func>, +x: Hp.Cx, st: Cr.Cir.S
       vm.inc_outer.g(List.get(&2, U32, rg, r), x, c, L, 0n, funcs, r, rg, cl, fr, nx, fi, im, pg, lm, in0, ou, on, hr, hin, hown, himfi, hput)
     case 1n+g Cr.Cir.State{+rg, +cl, +fr, +nx, +fi, +im, +pg, +lm, +in0, +ou, +on}:
       vm.inc_outer.g(List.get(&2, U32, rg, r), x, c, L, 1n+g, funcs, r, rg, cl, fr, nx, fi, im, pg, lm, in0, ou, on, hr, hin, hown, himfi, hput)
+
+# 4.7 Real-state forms for sem_expr
+# ---------------------------------
+# sem_expr states the routine laws on the real state (no crg, chs = []).
+# MetaPrimOk and RefMetaOk do not follow from CgH (CgH reads meta only through
+# the views; RefMetaOk is about each image cell's field 3), so the real-state
+# forms take them as premises and give RefMetaOk back.
+
+# what CgH gives about the room: Part, nregs and the image below first
+def vm.cgh_room(+x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +st: Cr.Cir.State, +L: List<&2, U32>, +rs: List<&2, Hp.Rt>,
+  +sp: U32, +fs: List<&2, A.AF>, +chs: List<&2, Hp.Ch>,
+  +h: {SS.CgH(x, meta, nregs, st, L, rs, sp, fs, chs) == True{} : Bool}, -G: Type,
+  k: @+hp: {Hp.Part(x, st, L) == True{} : Bool} -> @+hnr: {Nat.is_le(nregs, Lg.St.nregs(st)) == True{} : Bool} ->
+    @+himfi: {U32.is_lt(Hp.Cx.im(x), Hp.Cx.fi(x)) == True{} : Bool} -> G) -> G:
+  +p1 = SS.Room(x, meta, nregs, st, L)
+  +p2 = Hp.Cnt(Lg.St.cells(st), L, rs)
+  +p3 = Hp.Clo(x, st, L)
+  +p4 = SS.Rts(rs, x, meta, st)
+  +p5 = SS.Frs(fs, x, meta, st, sp)
+  +p6 = SS.Chs(chs, x, meta, st)
+  +p7 = SS.Cov(x, st, L, rs, sp, fs, chs)
+  +h1 = vm.and_l(p1, p2, vm.and_l(p1 && p2, p3, vm.and_l(p1 && p2 && p3, p4, vm.and_l(p1 && p2 && p3 && p4, p5,
+    vm.and_l(p1 && p2 && p3 && p4 && p5, p6, vm.and_l(p1 && p2 && p3 && p4 && p5 && p6, p7, h))))))
+  +hp = vm.and_l(Hp.Part(x, st, L), SS.Fix(x, meta, nregs, st), h1)
+  +hf = vm.and_r(Hp.Part(x, st, L), SS.Fix(x, meta, nregs, st), h1)
+  +c1 = SS.ImgOK(x, meta, Lg.St.cells(st))
+  +c2 = U32.is_eq(Hp.Cx.im(x), Lg.St.image(st))
+  +c3 = U32.is_eq(Hp.Cx.fi(x), Lg.St.first(st))
+  +c4 = U32.is_lt(Hp.Cx.im(x), Hp.Cx.fi(x))
+  +c5 = U32.is_le(Hp.Cx.fi(x), Lg.St.next(st))
+  +c6 = U32.is_le(Lg.St.next(st), 268435456)
+  +c7 = Nat.is_le(nregs, Lg.St.nregs(st))
+  +c8 = U32.is_zero(Lg.St.outn(st))
+  +c9 = Hp.V.no_out(Lg.St.out(st))
+  +c10 = U32.is_zero(Lg.St.free(st)) || Cr.Cir.is_cell(Lg.St.free(st), Lg.St.image(st), Lg.St.first(st), Lg.St.next(st))
+  +h9 = vm.and_l(c1 && c2 && c3 && c4 && c5 && c6 && c7 && c8 && c9, c10, hf)
+  +h8 = vm.and_l(c1 && c2 && c3 && c4 && c5 && c6 && c7 && c8, c9, h9)
+  +h7 = vm.and_l(c1 && c2 && c3 && c4 && c5 && c6 && c7, c8, h8)
+  +h4 = vm.and_l(c1 && c2 && c3 && c4, c5, vm.and_l(c1 && c2 && c3 && c4 && c5, c6, vm.and_l(c1 && c2 && c3 && c4 && c5 && c6, c7, h7)))
+  k(hp, vm.and_r(c1 && c2 && c3 && c4 && c5 && c6, c7, h7), vm.and_r(c1 && c2 && c3, c4, h4))
+
+def vm.part_own(+x: Hp.Cx, +st: Cr.Cir.State, +L: List<&2, U32>, +hp: {Hp.Part(x, st, L) == True{} : Bool}) ->
+  {Hp.V.all.own(L, x, st) == True{} : Bool}:
+  vm.part_own.go(Hp.V.free(st), x, st, L, hp)
+
+# a Tot run whose every outcome keeps P gives Q and P
+def vm.ok_and_inv(o: Cr.Cir.Out, +lim: Nat, +b: Nat, -Q: Cr.Cir.State -> Type, -P: Cr.Cir.State -> Type,
+  -H: U32 -> Cr.Cir.State -> Type, h: Lg.Ok(o, lim, b, Q, H), i: OutInv(o, P)) -> Lg.Ok(o, lim, b, z => Q(z) & P(z), H):
+  match o:
+    case Cr.Cir.Out.next{_}:
+      (h, i)
+    case Cr.Cir.Out.br{_, _}:
+      h
+    case Cr.Cir.Out.halt{_, _}:
+      h
+    case Cr.Cir.Out.out_of_memory{}:
+      h
+    case Cr.Cir.Out.trap{}:
+      h
+    case Cr.Cir.Out.not_done{}:
+      h
+
+def vm.tot_and_inv(+funcs: List<&2, Cr.Cir.Func>, +in_func: Bool, +s: Cr.Cir.Stmt, +st: Cr.Cir.State, +b: Nat,
+  -Q: Cr.Cir.State -> Type, -P: Cr.Cir.State -> Type, -H: U32 -> Cr.Cir.State -> Type,
+  t: Lg.Tot.go(funcs, in_func, s, st, b, Q, H), inv: @+f:Nat -> OutInv(Cr.Cir.exec.go(f, funcs, in_func, s, st), P)) ->
+  Lg.Tot.go(funcs, in_func, s, st, b, z => Q(z) & P(z), H):
+  match t:
+    case (+g, h):
+      (g, vm.ok_and_inv(Cr.Cir.exec.go(g, funcs, in_func, s, st), Lg.Lim(st), b, Q, P, H, h, inv(g)))
+
+# R.Same on stripped states gives SameFixed on the real ones
+def vm.same_fixed_of(+crg1: List<&2, U32>, +crg2: List<&2, U32>, st: Cr.Cir.State, s1: Cr.Cir.State, +ws: List<&2, Nat>,
+  +h: {R.Same(StripStateRegs(crg1, st), StripStateRegs(crg2, s1), ws) == True{} : Bool}) ->
+  {SS.SameFixed(st, s1) == True{} : Bool}:
+  match st s1:
+    case Cr.Cir.State{_, _, _, _, +fi, +im, _, +lm, +in0, +ou, +on} Cr.Cir.State{_, _, _, _, +fi2, +im2, _, +lm2, +in2, +ou2, +on2}:
+      +k0 = Lg.Regs.kept(crg1, crg2, ws, 0n)
+      +a = U32.is_eq(lm2, lm)
+      +b = Sd.Name.is_eq(in2, in0)
+      +c = U32.is_eq(fi2, fi)
+      +d = U32.is_eq(im2, im)
+      +e = U32.is_eq(on2, on)
+      +f = Sd.Name.is_eq(ou2, ou)
+      +h5 = vm.and_l(k0 && a && b && c && d && e, f, h)
+      +h4 = vm.and_l(k0 && a && b && c && d, e, h5)
+      +h3 = vm.and_l(k0 && a && b && c, d, h4)
+      +h2 = vm.and_l(k0 && a && b, c, h3)
+      +h1 = vm.and_l(k0 && a, b, h2)
+      vm.and_i(a && b && c && d && e, f,
+        vm.and_i(a && b && c && d, e,
+          vm.and_i(a && b && c, d,
+            vm.and_i(a && b, c,
+              vm.and_i(a, b, vm.and_r(k0, a, h1), vm.and_r(k0 && a, b, h2)),
+              vm.and_r(k0 && a && b, c, h3)),
+            vm.and_r(k0 && a && b && c, d, h4)),
+          vm.and_r(k0 && a && b && c && d, e, h5)),
+        vm.and_r(k0 && a && b && c && d && e, f, h))

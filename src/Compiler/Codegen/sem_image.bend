@@ -5176,6 +5176,18 @@ def si.shape.strip(st: Cr.Cir.State) -> SI.ShapeRel<st, SI.strip.st(st)>:
     case Cr.Cir.State{+rg, +cl, +fr, +nx, +fi, +im, +pg, +lm, +inp, +ou, +on}:
       SI.ShapeRel{{==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, SI.strip.snr(cl)}
 
+def si.shape.enx(+st0: Cr.Cir.State, +st1: Cr.Cir.State, sh: SI.ShapeRel<st0, st1>) ->
+  {Lg.St.next(st1) == Lg.St.next(st0) : U32}:
+  match sh:
+    case SI.ShapeRel{+_, +_, +enx, +_, +_, +_, +_, +_, +_, +_, +_}:
+      enx
+
+def si.shape.snr(+st0: Cr.Cir.State, +st1: Cr.Cir.State, sh: SI.ShapeRel<st0, st1>) ->
+  SI.SameNonRef<Lg.St.cells(st0), Lg.St.cells(st1)>:
+  match sh:
+    case SI.ShapeRel{+_, +_, +_, +_, +_, +_, +_, +_, +_, +_, +hsnr}:
+      hsnr
+
 def si.shape.mode0(st0: Cr.Cir.State, st1: Cr.Cir.State, sh: SI.ShapeRel<st0, st1>) ->
   SI.ShapeRel<R.Mode0(st0), R.Mode0(st1)>:
   match st0 st1 sh:
@@ -5535,45 +5547,44 @@ def si.shape.vheld(+st0: Cr.Cir.State, +st1: Cr.Cir.State, +rs: List<&2, Hp.Rt>,
   +sh: SI.ShapeRel<st0, st1>) ->
   {Hp.V.held(st1, rs, fs, chs) == Hp.V.held(st0, rs, fs, chs) : List<&2, U32>}:
   +esp = si.shape.st_reg(st0, st1, Mc.R.sp(), sh)
-  match sh:
-    case SI.ShapeRel{+_, +_, +enx, +_, +_, +_, +_, +_, +_, +_, +hsnr}:
-      +erts = si.snr.rts_cells(rs, st0, st1, enx, hsnr)
-      +efrs = Equal.trans(List<&2, U32>, Hp.Frs.cells(fs, st1, Lg.St.reg(st1, Mc.R.sp())),
-        Hp.Frs.cells(fs, st1, Lg.St.reg(st0, Mc.R.sp())),
-        Hp.Frs.cells(fs, st0, Lg.St.reg(st0, Mc.R.sp())),
-        Equal.cong(U32, List<&2, U32>, z => Hp.Frs.cells(fs, st1, z), Lg.St.reg(st1, Mc.R.sp()), Lg.St.reg(st0, Mc.R.sp()), esp),
-        si.snr.frs_cells(fs, st0, st1, Lg.St.reg(st0, Mc.R.sp()), enx, hsnr))
-      +echs = si.snr.chs_cells(chs, st0, st1, enx, hsnr)
-      si.cong2(List<&2, U32>, List<&2, U32>, List<&2, U32>, a => b => List.append(&2, U32, a, b),
-        Hp.Rts.cells(rs, st1), Hp.Rts.cells(rs, st0),
-        List.append(&2, U32, Hp.Frs.cells(fs, st1, Lg.St.reg(st1, Mc.R.sp())), Hp.Chs.cells(chs, st1)),
-        List.append(&2, U32, Hp.Frs.cells(fs, st0, Lg.St.reg(st0, Mc.R.sp())), Hp.Chs.cells(chs, st0)),
-        erts, si.cong2(List<&2, U32>, List<&2, U32>, List<&2, U32>, a => b => List.append(&2, U32, a, b),
-          Hp.Frs.cells(fs, st1, Lg.St.reg(st1, Mc.R.sp())), Hp.Frs.cells(fs, st0, Lg.St.reg(st0, Mc.R.sp())),
-          Hp.Chs.cells(chs, st1), Hp.Chs.cells(chs, st0), efrs, echs))
+  +enx = si.shape.enx(st0, st1, sh)
+  +hsnr = si.shape.snr(st0, st1, sh)
+  +erts = si.snr.rts_cells(rs, st0, st1, enx, hsnr)
+  +efrs = Equal.trans(List<&2, U32>, Hp.Frs.cells(fs, st1, Lg.St.reg(st1, Mc.R.sp())),
+    Hp.Frs.cells(fs, st1, Lg.St.reg(st0, Mc.R.sp())),
+    Hp.Frs.cells(fs, st0, Lg.St.reg(st0, Mc.R.sp())),
+    Equal.cong(U32, List<&2, U32>, z => Hp.Frs.cells(fs, st1, z), Lg.St.reg(st1, Mc.R.sp()), Lg.St.reg(st0, Mc.R.sp()), esp),
+    si.snr.frs_cells(fs, st0, st1, Lg.St.reg(st0, Mc.R.sp()), enx, hsnr))
+  +echs = si.snr.chs_cells(chs, st0, st1, enx, hsnr)
+  si.cong2(List<&2, U32>, List<&2, U32>, List<&2, U32>, a => b => List.append(&2, U32, a, b),
+    Hp.Rts.cells(rs, st1), Hp.Rts.cells(rs, st0),
+    List.append(&2, U32, Hp.Frs.cells(fs, st1, Lg.St.reg(st1, Mc.R.sp())), Hp.Chs.cells(chs, st1)),
+    List.append(&2, U32, Hp.Frs.cells(fs, st0, Lg.St.reg(st0, Mc.R.sp())), Hp.Chs.cells(chs, st0)),
+    erts, si.cong2(List<&2, U32>, List<&2, U32>, List<&2, U32>, a => b => List.append(&2, U32, a, b),
+      Hp.Frs.cells(fs, st1, Lg.St.reg(st1, Mc.R.sp())), Hp.Frs.cells(fs, st0, Lg.St.reg(st0, Mc.R.sp())),
+      Hp.Chs.cells(chs, st1), Hp.Chs.cells(chs, st0), efrs, echs))
 
 def si.shape.cov(+x: Hp.Cx, +st0: Cr.Cir.State, +st1: Cr.Cir.State, +L: List<&2, U32>, +rs: List<&2, Hp.Rt>,
   +fs: List<&2, A.AF>, +chs: List<&2, Hp.Ch>, +sh: SI.ShapeRel<st0, st1>) ->
   {Hp.Cov(x, st1, L, rs, fs, chs) == Hp.Cov(x, st0, L, rs, fs, chs) : Bool}:
   +eh = si.shape.vheld(st0, st1, rs, fs, chs, sh)
-  match sh:
-    case SI.ShapeRel{+_, +_, +_, +_, +_, +_, +_, +_, +_, +_, +hsnr}:
-      %Equal.sym(List<&2, U32>, Hp.V.held(st1, rs, fs, chs), Hp.V.held(st0, rs, fs, chs), eh) :
-        {Hp.Cov.go(L, Lg.St.cells(st1), _) && Hp.V.all.in(_, x, st1, L) && Nat.is_le(Hp.V.stat(L, Lg.St.cells(st1)), 6144n) ==
-         Hp.Cov(x, st0, L, rs, fs, chs) : Bool}
-      %Equal.sym(Bool, Hp.Cov.go(L, Lg.St.cells(st1), Hp.V.held(st0, rs, fs, chs)), Hp.Cov.go(L, Lg.St.cells(st0), Hp.V.held(st0, rs, fs, chs)),
-        si.snr.cov_go(L, Lg.St.cells(st0), Lg.St.cells(st1), Hp.V.held(st0, rs, fs, chs), hsnr)) :
-        {_ && Hp.V.all.in(Hp.V.held(st0, rs, fs, chs), x, st1, L) && Nat.is_le(Hp.V.stat(L, Lg.St.cells(st1)), 6144n) ==
-         Hp.Cov(x, st0, L, rs, fs, chs) : Bool}
-      %Equal.sym(Bool, Hp.V.all.in(Hp.V.held(st0, rs, fs, chs), x, st1, L), Hp.V.all.in(Hp.V.held(st0, rs, fs, chs), x, st0, L),
-        si.snr.all_in(Hp.V.held(st0, rs, fs, chs), x, st0, st1, L, hsnr)) :
-        {Hp.Cov.go(L, Lg.St.cells(st0), Hp.V.held(st0, rs, fs, chs)) && _ && Nat.is_le(Hp.V.stat(L, Lg.St.cells(st1)), 6144n) ==
-         Hp.Cov(x, st0, L, rs, fs, chs) : Bool}
-      %Equal.sym(Nat, Hp.V.stat(L, Lg.St.cells(st1)), Hp.V.stat(L, Lg.St.cells(st0)),
-        si.snr.vstat(L, Lg.St.cells(st0), Lg.St.cells(st1), hsnr)) :
-        {Hp.Cov.go(L, Lg.St.cells(st0), Hp.V.held(st0, rs, fs, chs)) && Hp.V.all.in(Hp.V.held(st0, rs, fs, chs), x, st0, L) && Nat.is_le(_, 6144n) ==
-         Hp.Cov(x, st0, L, rs, fs, chs) : Bool}
-      {==}
+  +hsnr = si.shape.snr(st0, st1, sh)
+  %Equal.sym(List<&2, U32>, Hp.V.held(st1, rs, fs, chs), Hp.V.held(st0, rs, fs, chs), eh) :
+    {Hp.Cov.go(L, Lg.St.cells(st1), _) && Hp.V.all.in(_, x, st1, L) && Nat.is_le(Hp.V.stat(L, Lg.St.cells(st1)), 6144n) ==
+     Hp.Cov(x, st0, L, rs, fs, chs) : Bool}
+  %Equal.sym(Bool, Hp.Cov.go(L, Lg.St.cells(st1), Hp.V.held(st0, rs, fs, chs)), Hp.Cov.go(L, Lg.St.cells(st0), Hp.V.held(st0, rs, fs, chs)),
+    si.snr.cov_go(L, Lg.St.cells(st0), Lg.St.cells(st1), Hp.V.held(st0, rs, fs, chs), hsnr)) :
+    {_ && Hp.V.all.in(Hp.V.held(st0, rs, fs, chs), x, st1, L) && Nat.is_le(Hp.V.stat(L, Lg.St.cells(st1)), 6144n) ==
+     Hp.Cov(x, st0, L, rs, fs, chs) : Bool}
+  %Equal.sym(Bool, Hp.V.all.in(Hp.V.held(st0, rs, fs, chs), x, st1, L), Hp.V.all.in(Hp.V.held(st0, rs, fs, chs), x, st0, L),
+    si.snr.all_in(Hp.V.held(st0, rs, fs, chs), x, st0, st1, L, hsnr)) :
+    {Hp.Cov.go(L, Lg.St.cells(st0), Hp.V.held(st0, rs, fs, chs)) && _ && Nat.is_le(Hp.V.stat(L, Lg.St.cells(st1)), 6144n) ==
+     Hp.Cov(x, st0, L, rs, fs, chs) : Bool}
+  %Equal.sym(Nat, Hp.V.stat(L, Lg.St.cells(st1)), Hp.V.stat(L, Lg.St.cells(st0)),
+    si.snr.vstat(L, Lg.St.cells(st0), Lg.St.cells(st1), hsnr)) :
+    {Hp.Cov.go(L, Lg.St.cells(st0), Hp.V.held(st0, rs, fs, chs)) && Hp.V.all.in(Hp.V.held(st0, rs, fs, chs), x, st0, L) && Nat.is_le(_, 6144n) ==
+     Hp.Cov(x, st0, L, rs, fs, chs) : Bool}
+  {==}
 
 # --- 5C. Lifting CgH <-> H (and CgMInv <-> MInv) ---
 

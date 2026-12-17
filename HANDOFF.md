@@ -82,6 +82,13 @@ How to read the judge:
   the repo: redirecting checker output to a bad path once left junk files in the repo root.
 - **Do not change** the `bend` submodule, `.md` files or AGENTS.md.
 
+> **Last checkpoint warning.** The final commit saved `sem_vm.bend`, `sem_image.bend`,
+> `moves/ret.bend` and `routines/unpack.bend` while agents were editing them, and they were not
+> checked. If one fails, compare with commit `b4db0b3`, the last state known to check.
+> `sem_expr.bend` was checked: 338/339 (only `se.finish_val.tail_zero` fails, as expected). The
+> planned new files (`walk_cases.bend`, `walk_prj.bend`, `sem_loop.bend`, `copy_slow.bend`) do
+> not exist yet. The old proofs to port are in `git show 9b26ed3:<path>`.
+
 ## 4. State (updated at each checkpoint; see `git log` for the commit)
 
 **These files CHECK.** `chkdefs` gives `fail=0` on every def, law fills included. Do not "fix" them,
