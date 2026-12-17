@@ -70,7 +70,7 @@ def wr.cg.make(+funcs: List<&2, Cr.Cir.Func>) -> VM.CgMakeOk(funcs):
   VM.vm.make.cg_ok(funcs, wr.vm.make4(funcs), wr.vm.node(), wr.img_put())
 
 def wr.inc_ssb(+extra: List<&2, Cr.Cir.Func>) -> SBr.IncSSB(extra):
-  SBr.sb.inc_ss_of_cg(extra, wr.cg.inc(R.Funcs(extra)), wr.img_put())
+  VD.vmd.inc.ssh(extra)
 
 # sem_vm has no proof of CgDecOk yet (agent semvm); its premise form is VmDecLaw
 def wr.cg.dec(+extra: List<&2, Cr.Cir.Func>) -> VM.CgDecOk(extra):
