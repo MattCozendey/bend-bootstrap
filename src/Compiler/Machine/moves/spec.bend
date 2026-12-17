@@ -276,14 +276,18 @@ def Disp.Small(+x: Hp.Cx) -> Type:
   {U32.is_le(Disp.ar(Hp.Fd(3n, Lg.St.cells(sd), cr)), 4) == True{} : Bool}
 
 # FN.cg_dispatch called by M.redex in a round of s0, at the redex
-# App q g a in the frames fs (the move of s0), g's head the Ref k of the cell
-# cr whose field 3 is cm: no trap, out of memory only below cap's bytes
+# App q g a in the frames fs (the move of s0; fs ok, g a value, a a value when
+# live), g's head the Ref k of the cell cr whose field 3 is cm: no trap, out of
+# memory only below cap's bytes
 def Disp.Run(+extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +s0: A.AS, +cap: Nat) -> Type:
   @+sd:Cr.Cir.State -> @+L:List<&2, U32> -> @+fs:List<&2, A.AF> ->
   @+q:Bk.Quan -> @+g:Bk.Term -> @+a:Bk.Term -> @+k:List<&2, Word(8n)> -> @+cr:U32 ->
   @+et:{A.AS.term(s0) == A.AF.plugs(fs, Bk.Term.App{q, g, a}) : Bk.Term} ->
   @+em:{A.AM.move(Hp.Cx.ds(x), False{}, s0) == A.AM.redex(Hp.Cx.ds(x), q, g, a, fs) : A.AO} ->
   @+eh:{El.Term.head(g) == Bk.Term.Ref{k} : Bk.Term} ->
+  @+hfs:{A.AFs.ok(Hp.Cx.ds(x), fs) == True{} : Bool} ->
+  @+hv:{El.Eval.vals(Hp.Cx.ds(x), g, False{}) == True{} : Bool} ->
+  @+ha:{Bool.not(El.Quan.live(q)) || El.Eval.vals(Hp.Cx.ds(x), a, False{}) == True{} : Bool} ->
   @+hr:{Hp.V.at(x, sd, cr, 0n) == Some{Bk.Term.Ref{k}} : Maybe<&2, Bk.Term>} ->
   @+hd:{Disp.at(x, sd, L, fs, q, g, a, Hp.Fd(3n, Lg.St.cells(sd), cr)) == True{} : Bool} ->
   Lg.Tot.with(R.Funcs(extra), Disp.call(), sd, I.Cells.bytes(Hp.Cx.fi(x), cap),
@@ -314,11 +318,11 @@ def Stuck(+ds: List<&2, Bk.Def>, +t: Bk.Term) -> Type:
     {El.Eval.step(ds, u) == None{} : Maybe<Bk.Term>}
 
 # NextM, with Next.memc; or, after a dispatch's EVAL on a stuck call, a state
-# s2 whose term is stuck, from a stuck term
+# s2 (ok0) whose term is stuck, from a stuck term
 def NextMC(+x: Hp.Cx, +st: Cr.Cir.State, +s: A.AS, +cap: Nat) -> Cr.Cir.State -> Type:
   st2 => Or(&s2:A.AS -> A.AO.ok_multi(Hp.Cx.ds(x), s, A.AO.next{s2}) &
       {R.MInv(x, st2, s2) && Next.memc(x, st, s, cap, st2) == True{} : Bool},
-    &s2:A.AS -> {R.MInv(x, st2, s2) && Next.memc(x, st, s, cap, st2) == True{} : Bool} &
+    &s2:A.AS -> {R.MInv(x, st2, s2) && A.AS.ok0(Hp.Cx.ds(x), s2) && Next.memc(x, st, s, cap, st2) == True{} : Bool} &
       Stuck(Hp.Cx.ds(x), A.AS.term(s2)) & Stuck(Hp.Cx.ds(x), A.AS.term(s)))
 
 # Laws

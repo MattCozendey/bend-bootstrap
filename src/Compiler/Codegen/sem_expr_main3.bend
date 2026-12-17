@@ -23,10 +23,19 @@ import ./impl.bend as Cg
 import ./sem_spec.bend as SS
 import ./sem_expr.bend as SE
 import ./sem_expr_main.bend as SX
+import ./sem_expr_ops3.bend as OPS3
 
 # =============================================================================
 # Fold: a constant tuple folded into one cell
 # =============================================================================
+
+def sx3.op.make(+x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +m0: Cr.Cir.Cells, +ctx: Cg.Cg.Ctx,
+  o: SX.sx.Op(x, meta, extra, m0, ctx)) -> SE.MakeSS(extra):
+  (_, o1) = o
+  (_, o2) = o1
+  (m, _) = o2
+  m
+
 def sx3.fold.nt(
   +x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +nregs: Nat, +m0: Cr.Cir.Cells,
   +ctx: Cg.Cg.Ctx, +env: List<&2, Nat>, +owned: List<&2, Nat>, +nr: Nat,
@@ -45,7 +54,7 @@ def sx3.fold.nt(
     +mr = Cg.Cg.nat_max(nr, 1n+dst)
     +hpe = SX.sx.pe.pre(x, meta, nregs, m0, ctx, nr, mr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, bd, dst, e, hpre)
     SE.se.op.expr_fold(x, meta, extra, nregs, ctx, nr, dst, e, SS.EnvItems.terms(es), f0, f1, f2, f3, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, bd,
-      SX.sx.pp.ep(x, meta, nregs, m0, ctx, nr, mr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, bd, hpe), SX.sx.pe.dst(x, meta, nregs, m0, ctx, nr, mr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, bd, dst, e, hpre), hfold, tb, SX.sx.pp.mem(x, meta, nregs, m0, ctx, nr, mr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, bd, hpe))
+      SX.sx.pp.ep(x, meta, nregs, m0, ctx, nr, mr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, bd, hpe), SX.sx.pe.dst(x, meta, nregs, m0, ctx, nr, mr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, bd, dst, e, hpre), hfold, tb, SX.sx.pp.mem(x, meta, nregs, m0, ctx, nr, mr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, bd, hpe), sx3.op.make(x, meta, extra, m0, ctx, op), SX.sx.bd_room(x, 1n, st, L, bd))
 def sx3.fold(
   +x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +nregs: Nat, +m0: Cr.Cir.Cells,
   +ctx: Cg.Cg.Ctx, +env: List<&2, Nat>, +owned: List<&2, Nat>, +nr: Nat,

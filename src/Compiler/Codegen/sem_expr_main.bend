@@ -1202,6 +1202,209 @@ def sx.seq(
     sx.seq.fl(cfc, tail, x, meta, nregs, self_k, ar, qm, nrc, dstc, nr, dst, cf, ul, loop_in, st, os, p_args, rs_caller, sp, fs,
       tc, T, bd, hcf, lift))
 
+# =============================================================================
+# Section 7b: Intermediate posts (a code-0 fact S0, or a failing parent post)
+# =============================================================================
+
+# NonTailPost.of with can_fail False and a nonzero code is impossible
+def sx.ntp.f_absurd(code_n: Nat, -G: Type, +x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +self_k: List<&2, Word(8n)>, +ar: Nat, +nr: Nat, +dst: Nat, +loop_in: Bool, +st: Cr.Cir.State, +os: List<&2, SS.OwnItem>, +p_args: List<&2, El.Arg>, +rs_caller: List<&2, Hp.Rt>, +sp: U32, +fs: List<&2, A.AF>, +T: Bk.Term, +bd: SS.Bound, +st1: Cr.Cir.State,
+  +hne: {Nat.is_eq(code_n, 0n) == False{} : Bool},
+  h: SS.NonTailPost.of(code_n, x, meta, nregs, self_k, ar, nr, dst, False{}, loop_in, st, os, p_args, rs_caller, sp, fs, T, bd, st1)) -> G:
+  match code_n h:
+    case 0n _:
+      K.bool.tf(G, hne)
+    case 1n he:
+      Empty.absurd(G, he)
+    case 2n Tuple{+L1, hb}:
+      K.bool.ff(G, hb)
+    case 3n h3:
+      (+L1, p1) = h3
+      (+hb, _) = p1
+      K.bool.ff(G, hb)
+    case 4n Tuple{+L1, hb}:
+      K.bool.ff(G, hb)
+    case 5n+p he:
+      Empty.absurd(G, he)
+
+def sx.u32.zero_of_nat(+v: U32, +h: {Nat.is_eq(U32.to_nat(v), 0n) == True{} : Bool}) -> {U32.is_zero(v) == True{} : Bool}:
+  %Equal.sym(U32, v, 0, SE.se.u32_to_nat_zero_eq(v, K.nat.is_eq_ok(U32.to_nat(v), 0n, h))) : {U32.is_zero(_) == True{} : Bool}
+  {==}
+
+def sx.MidP.of(code_n: Nat, +c: Bool, +x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +self_k: List<&2, Word(8n)>, +ar: Nat, +nr: Nat, +dst: Nat, +loop_in: Bool, +st: Cr.Cir.State, +os: List<&2, SS.OwnItem>, +p_args: List<&2, El.Arg>, +rs_caller: List<&2, Hp.Rt>, +sp: U32, +fs: List<&2, A.AF>, +T: Bk.Term, +bd: SS.Bound, S0: Cr.Cir.State -> Type, +st1: Cr.Cir.State) -> Type:
+  match code_n:
+    case 0n:
+      S0(st1)
+    case 1n+p:
+      SS.NonTailPost.of(1n+p, x, meta, nregs, self_k, ar, nr, dst, c, loop_in, st, os, p_args, rs_caller, sp, fs, T, bd, st1)
+
+def sx.MidP(+c: Bool, +x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +self_k: List<&2, Word(8n)>, +ar: Nat, +nr: Nat, +dst: Nat, +loop_in: Bool, +st: Cr.Cir.State, +os: List<&2, SS.OwnItem>, +p_args: List<&2, El.Arg>, +rs_caller: List<&2, Hp.Rt>, +sp: U32, +fs: List<&2, A.AF>, +T: Bk.Term, +bd: SS.Bound, S0: Cr.Cir.State -> Type, +st1: Cr.Cir.State) -> Type:
+  {SS.SameFixed(st, st1) && I.ImgOK.agree(x, Lg.St.cells(st), Lg.St.cells(st1)) && Nat.is_le(nregs, Lg.St.nregs(st1)) == True{} : Bool} &
+  sx.MidP.of(U32.to_nat(Lg.St.reg(st1, Cg.Cg.r.st(ar))), c, x, meta, nregs, self_k, ar, nr, dst, loop_in, st, os, p_args, rs_caller, sp, fs, T, bd, S0, st1)
+
+def sx.mid.z(code_n: Nat, +x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +self_k: List<&2, Word(8n)>, +ar: Nat, +nr: Nat, +dst: Nat, +loop_in: Bool, +st: Cr.Cir.State, +os: List<&2, SS.OwnItem>, +p_args: List<&2, El.Arg>, +rs_caller: List<&2, Hp.Rt>, +sp: U32, +fs: List<&2, A.AF>, +T: Bk.Term, +bd: SS.Bound, -S0: Cr.Cir.State -> Type, +st1: Cr.Cir.State,
+  hm: sx.MidP.of(code_n, False{}, x, meta, nregs, self_k, ar, nr, dst, loop_in, st, os, p_args, rs_caller, sp, fs, T, bd, S0, st1)) -> {Nat.is_eq(code_n, 0n) == True{} : Bool} & S0(st1):
+  match code_n hm:
+    case 0n h0:
+      ({==}, h0)
+    case 1n++p h1:
+      sx.ntp.f_absurd(1n+p, {Nat.is_eq(1n+p, 0n) == True{} : Bool} & S0(st1), x, meta, nregs, self_k, ar, nr, dst, loop_in, st, os, p_args, rs_caller, sp, fs, T, bd, st1, {==}, h1)
+
+def sx.mid.f2(+extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +self_k: List<&2, Word(8n)>, +ar: Nat, +nr: Nat, +dst: Nat, +loop_in: Bool, +st: Cr.Cir.State, +os: List<&2, SS.OwnItem>, +p_args: List<&2, El.Arg>, +rs_caller: List<&2, Hp.Rt>, +sp: U32, +fs: List<&2, A.AF>, +T: Bk.Term, +bd: SS.Bound, -S0: Cr.Cir.State -> Type, +s2: Cr.Cir.Stmt, -Q2: Cr.Cir.State -> Type,
+  +st1: Cr.Cir.State, +h3: {SS.SameFixed(st, st1) && I.ImgOK.agree(x, Lg.St.cells(st), Lg.St.cells(st1)) && Nat.is_le(nregs, Lg.St.nregs(st1)) == True{} : Bool},
+  pr: {Nat.is_eq(U32.to_nat(Lg.St.reg(st1, Cg.Cg.r.st(ar))), 0n) == True{} : Bool} & S0(st1),
+  k0: @st1:Cr.Cir.State -> {SS.SameFixed(st, st1) && I.ImgOK.agree(x, Lg.St.cells(st), Lg.St.cells(st1)) == True{} : Bool} -> {U32.is_zero(Lg.St.reg(st1, Cg.Cg.r.st(ar))) == True{} : Bool} -> S0(st1) -> SS.Exec(x, bd, R.Funcs(extra), s2, st1, Q2)) -> SS.Exec(x, bd, R.Funcs(extra), s2, st1, Q2):
+  (+hz0, s0) = pr
+  k0(st1, K.bool.and_l(SS.SameFixed(st, st1) && I.ImgOK.agree(x, Lg.St.cells(st), Lg.St.cells(st1)), Nat.is_le(nregs, Lg.St.nregs(st1)), h3),
+    sx.u32.zero_of_nat(Lg.St.reg(st1, Cg.Cg.r.st(ar)), hz0), s0)
+
+def sx.mid.f(+extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +self_k: List<&2, Word(8n)>, +ar: Nat, +nr: Nat, +dst: Nat, +loop_in: Bool, +st: Cr.Cir.State, +os: List<&2, SS.OwnItem>, +p_args: List<&2, El.Arg>, +rs_caller: List<&2, Hp.Rt>, +sp: U32, +fs: List<&2, A.AF>, +T: Bk.Term, +bd: SS.Bound, -S0: Cr.Cir.State -> Type, +s2: Cr.Cir.Stmt, -Q2: Cr.Cir.State -> Type,
+  +st1: Cr.Cir.State, q1: sx.MidP(False{}, x, meta, nregs, self_k, ar, nr, dst, loop_in, st, os, p_args, rs_caller, sp, fs, T, bd, S0, st1),
+  k0: @st1:Cr.Cir.State -> {SS.SameFixed(st, st1) && I.ImgOK.agree(x, Lg.St.cells(st), Lg.St.cells(st1)) == True{} : Bool} -> {U32.is_zero(Lg.St.reg(st1, Cg.Cg.r.st(ar))) == True{} : Bool} -> S0(st1) -> SS.Exec(x, bd, R.Funcs(extra), s2, st1, Q2)) -> SS.Exec(x, bd, R.Funcs(extra), s2, st1, Q2):
+  (+h3, hm) = q1
+  sx.mid.f2(extra, x, meta, nregs, self_k, ar, nr, dst, loop_in, st, os, p_args, rs_caller, sp, fs, T, bd, S0, s2, Q2, st1, h3, sx.mid.z(U32.to_nat(Lg.St.reg(st1, Cg.Cg.r.st(ar))), x, meta, nregs, self_k, ar, nr, dst, loop_in, st, os, p_args, rs_caller, sp, fs, T, bd, S0, st1, hm), k0)
+
+def sx.mid.fail(code_n: Nat, +x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +self_k: List<&2, Word(8n)>, +ar: Nat, +nr: Nat, +dst: Nat, +loop_in: Bool, +st: Cr.Cir.State, +os: List<&2, SS.OwnItem>, +p_args: List<&2, El.Arg>, +rs_caller: List<&2, Hp.Rt>, +sp: U32, +fs: List<&2, A.AF>, +T: Bk.Term, +bd: SS.Bound, -S0: Cr.Cir.State -> Type, +st1: Cr.Cir.State,
+  +hne0: {Nat.is_eq(code_n, 0n) == False{} : Bool},
+  hm: sx.MidP.of(code_n, True{}, x, meta, nregs, self_k, ar, nr, dst, loop_in, st, os, p_args, rs_caller, sp, fs, T, bd, S0, st1)) -> SS.NonTailPost.of(code_n, x, meta, nregs, self_k, ar, nr, dst, True{}, loop_in, st, os, p_args, rs_caller, sp, fs, T, bd, st1):
+  match code_n hm:
+    case 0n _:
+      K.bool.tf(SS.NonTailPost.of(0n, x, meta, nregs, self_k, ar, nr, dst, True{}, loop_in, st, os, p_args, rs_caller, sp, fs, T, bd, st1), hne0)
+    case 1n+p h1:
+      h1
+
+def sx.mid.pick(b: Bool, +extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +self_k: List<&2, Word(8n)>, +ar: Nat, +nr: Nat, +dst: Nat, +loop_in: Bool, +st: Cr.Cir.State, +os: List<&2, SS.OwnItem>, +p_args: List<&2, El.Arg>, +rs_caller: List<&2, Hp.Rt>, +sp: U32, +fs: List<&2, A.AF>, +T: Bk.Term, +bd: SS.Bound, -S0: Cr.Cir.State -> Type, +s2: Cr.Cir.Stmt, -Q2: Cr.Cir.State -> Type,
+  +st1: Cr.Cir.State, +hfa: {SS.SameFixed(st, st1) && I.ImgOK.agree(x, Lg.St.cells(st), Lg.St.cells(st1)) == True{} : Bool},
+  hm: sx.MidP.of(U32.to_nat(Lg.St.reg(st1, Cg.Cg.r.st(ar))), True{}, x, meta, nregs, self_k, ar, nr, dst, loop_in, st, os, p_args, rs_caller, sp, fs, T, bd, S0, st1),
+  k0: @st1:Cr.Cir.State -> {SS.SameFixed(st, st1) && I.ImgOK.agree(x, Lg.St.cells(st), Lg.St.cells(st1)) == True{} : Bool} -> {U32.is_zero(Lg.St.reg(st1, Cg.Cg.r.st(ar))) == True{} : Bool} -> S0(st1) -> SS.Exec(x, bd, R.Funcs(extra), s2, st1, Q2),
+  fl: @st1:Cr.Cir.State -> {SS.SameFixed(st, st1) && I.ImgOK.agree(x, Lg.St.cells(st), Lg.St.cells(st1)) == True{} : Bool} -> {Nat.is_eq(U32.to_nat(Lg.St.reg(st1, Cg.Cg.r.st(ar))), 0n) == False{} : Bool} -> SS.NonTailPost.of(U32.to_nat(Lg.St.reg(st1, Cg.Cg.r.st(ar))), x, meta, nregs, self_k, ar, nr, dst, True{}, loop_in, st, os, p_args, rs_caller, sp, fs, T, bd, st1) -> Q2(st1)
+) -> {U32.is_zero(Lg.St.reg(st1, Cg.Cg.r.st(ar))) == b : Bool} -> Bool.pick(Type, b, SS.Exec(x, bd, R.Funcs(extra), s2, st1, Q2), Q2(st1)):
+  match b:
+    case True{}:
+      +hz => k0(st1, hfa, hz,
+        (%SE.se.u32_to_nat_zero(Lg.St.reg(st1, Cg.Cg.r.st(ar)), hz) : sx.MidP.of(_, True{}, x, meta, nregs, self_k, ar, nr, dst, loop_in, st, os, p_args, rs_caller, sp, fs, T, bd, S0, st1); hm))
+    case False{}:
+      +hnz =>
+        +ne0 = SE.se.u32_to_nat_ne_zero(Lg.St.reg(st1, Cg.Cg.r.st(ar)), hnz)
+        fl(st1, hfa, ne0, sx.mid.fail(U32.to_nat(Lg.St.reg(st1, Cg.Cg.r.st(ar))), x, meta, nregs, self_k, ar, nr, dst, loop_in, st, os, p_args, rs_caller, sp, fs, T, bd, S0, st1, ne0, hm))
+
+def sx.mid.t(+extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +self_k: List<&2, Word(8n)>, +ar: Nat, +nr: Nat, +dst: Nat, +loop_in: Bool, +st: Cr.Cir.State, +os: List<&2, SS.OwnItem>, +p_args: List<&2, El.Arg>, +rs_caller: List<&2, Hp.Rt>, +sp: U32, +fs: List<&2, A.AF>, +T: Bk.Term, +bd: SS.Bound, -S0: Cr.Cir.State -> Type, +s2: Cr.Cir.Stmt, -Q2: Cr.Cir.State -> Type,
+  +st1: Cr.Cir.State, +harn: {Nat.is_le(Cg.Cg.r.first(ar), nregs) == True{} : Bool},
+  q1: sx.MidP(True{}, x, meta, nregs, self_k, ar, nr, dst, loop_in, st, os, p_args, rs_caller, sp, fs, T, bd, S0, st1),
+  k0: @st1:Cr.Cir.State -> {SS.SameFixed(st, st1) && I.ImgOK.agree(x, Lg.St.cells(st), Lg.St.cells(st1)) == True{} : Bool} -> {U32.is_zero(Lg.St.reg(st1, Cg.Cg.r.st(ar))) == True{} : Bool} -> S0(st1) -> SS.Exec(x, bd, R.Funcs(extra), s2, st1, Q2),
+  fl: @st1:Cr.Cir.State -> {SS.SameFixed(st, st1) && I.ImgOK.agree(x, Lg.St.cells(st), Lg.St.cells(st1)) == True{} : Bool} -> {Nat.is_eq(U32.to_nat(Lg.St.reg(st1, Cg.Cg.r.st(ar))), 0n) == False{} : Bool} -> SS.NonTailPost.of(U32.to_nat(Lg.St.reg(st1, Cg.Cg.r.st(ar))), x, meta, nregs, self_k, ar, nr, dst, True{}, loop_in, st, os, p_args, rs_caller, sp, fs, T, bd, st1) -> Q2(st1)
+) -> &v:U32 -> {Lg.Reg(st1, Cg.Cg.r.st(ar)) == Some{v} : Maybe<&2, U32>} &
+       Bool.pick(Type, U32.is_zero(v), SS.Exec(x, bd, R.Funcs(extra), s2, st1, Q2), Q2(st1)):
+  (+h3, hm) = q1
+  +hn1 = K.bool.and_r(SS.SameFixed(st, st1) && I.ImgOK.agree(x, Lg.St.cells(st), Lg.St.cells(st1)), Nat.is_le(nregs, Lg.St.nregs(st1)), h3)
+  +hfa = K.bool.and_l(SS.SameFixed(st, st1) && I.ImgOK.agree(x, Lg.St.cells(st), Lg.St.cells(st1)), Nat.is_le(nregs, Lg.St.nregs(st1)), h3)
+  +hr_st : {Nat.is_lt(Cg.Cg.r.st(ar), Lg.St.nregs(st1)) == True{} : Bool} =
+    SE.se.nat_lt_of_succ_le(ar, Lg.St.nregs(st1), SE.se.nat_le_trans(1n+ar, nregs, Lg.St.nregs(st1),
+      SE.se.nat_le_trans(1n+ar, Cg.Cg.r.first(ar), nregs, SE.se.nat_le_add_l(6n, 1n+ar), harn), hn1))
+  (Lg.St.reg(st1, Cg.Cg.r.st(ar)),
+    (Lg.reg.some(st1, Cg.Cg.r.st(ar), hr_st),
+      sx.mid.pick(U32.is_zero(Lg.St.reg(st1, Cg.Cg.r.st(ar))), extra, x, meta, nregs, self_k, ar, nr, dst, loop_in, st, os, p_args, rs_caller, sp, fs, T, bd, S0, s2, Q2, st1, hfa, hm, k0, fl, {==})))
+
+# a statement whose post is MidP, then s2
+def sx.mid.seq(c: Bool, +extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +self_k: List<&2, Word(8n)>, +ar: Nat, +nr: Nat, +dst: Nat, +loop_in: Bool, +st: Cr.Cir.State, +os: List<&2, SS.OwnItem>, +p_args: List<&2, El.Arg>, +rs_caller: List<&2, Hp.Rt>, +sp: U32, +fs: List<&2, A.AF>, +T: Bk.Term, +bd: SS.Bound, -S0: Cr.Cir.State -> Type,
+  +s1: Cr.Cir.Stmt, +s2: Cr.Cir.Stmt, -Q2: Cr.Cir.State -> Type,
+  +harn: {Nat.is_le(Cg.Cg.r.first(ar), nregs) == True{} : Bool},
+  h1: SS.Exec(x, bd, R.Funcs(extra), s1, st, st1 => sx.MidP(c, x, meta, nregs, self_k, ar, nr, dst, loop_in, st, os, p_args, rs_caller, sp, fs, T, bd, S0, st1)),
+  k0: @st1:Cr.Cir.State -> {SS.SameFixed(st, st1) && I.ImgOK.agree(x, Lg.St.cells(st), Lg.St.cells(st1)) == True{} : Bool} -> {U32.is_zero(Lg.St.reg(st1, Cg.Cg.r.st(ar))) == True{} : Bool} -> S0(st1) -> SS.Exec(x, bd, R.Funcs(extra), s2, st1, Q2),
+  fl: Bool.pick(Type, c, @st1:Cr.Cir.State -> {SS.SameFixed(st, st1) && I.ImgOK.agree(x, Lg.St.cells(st), Lg.St.cells(st1)) == True{} : Bool} -> {Nat.is_eq(U32.to_nat(Lg.St.reg(st1, Cg.Cg.r.st(ar))), 0n) == False{} : Bool} -> SS.NonTailPost.of(U32.to_nat(Lg.St.reg(st1, Cg.Cg.r.st(ar))), x, meta, nregs, self_k, ar, nr, dst, True{}, loop_in, st, os, p_args, rs_caller, sp, fs, T, bd, st1) -> Q2(st1), Unit)
+) -> SS.Exec(x, bd, R.Funcs(extra), Cg.Cg.seq_if(c, ar, s1, s2), st, Q2):
+  match c:
+    case False{}:
+      SE.se.exec.seq_if(False{}, x, bd, R.Funcs(extra), ar, s1, s2, st, st1 => sx.MidP(False{}, x, meta, nregs, self_k, ar, nr, dst, loop_in, st, os, p_args, rs_caller, sp, fs, T, bd, S0, st1), Q2, h1,
+        +st1 => q1 => sx.mid.f(extra, x, meta, nregs, self_k, ar, nr, dst, loop_in, st, os, p_args, rs_caller, sp, fs, T, bd, S0, s2, Q2, st1, q1, k0))
+    case True{}:
+      SE.se.exec.seq_if(True{}, x, bd, R.Funcs(extra), ar, s1, s2, st, st1 => sx.MidP(True{}, x, meta, nregs, self_k, ar, nr, dst, loop_in, st, os, p_args, rs_caller, sp, fs, T, bd, S0, st1), Q2, h1,
+        +st1 => q1 => sx.mid.t(extra, x, meta, nregs, self_k, ar, nr, dst, loop_in, st, os, p_args, rs_caller, sp, fs, T, bd, S0, s2, Q2, st1, harn, q1, k0, fl))
+
+def sx.mid.cv4(cfc: Bool, +c: Bool, +code_n: Nat, +x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +self_k: List<&2, Word(8n)>, +ar: Nat, +nr: Nat, +dst: Nat, +loop_in: Bool, +st: Cr.Cir.State, +os: List<&2, SS.OwnItem>, +p_args: List<&2, El.Arg>, +rs_caller: List<&2, Hp.Rt>, +sp: U32, +fs: List<&2, A.AF>, +T: Bk.Term, +bd: SS.Bound, +nrc: Nat, +dstc: Nat, +tc: Bk.Term, +st1: Cr.Cir.State,
+  +hc: {Bool.not(cfc) || c == True{} : Bool},
+  +hne0: {Nat.is_eq(code_n, 0n) == False{} : Bool},
+  lift: SS.Eval.stuck(Hp.Cx.ds(x), tc) -> SS.Eval.stuck(Hp.Cx.ds(x), T),
+  h: SS.NonTailPost.of(code_n, x, meta, nregs, self_k, ar, nrc, dstc, cfc, loop_in, st, os, p_args, rs_caller, sp, fs, tc, bd, st1)) -> SS.NonTailPost.of(code_n, x, meta, nregs, self_k, ar, nr, dst, c, loop_in, st, os, p_args, rs_caller, sp, fs, T, bd, st1):
+  match cfc:
+    case False{}:
+      sx.ntp.f_absurd(code_n, SS.NonTailPost.of(code_n, x, meta, nregs, self_k, ar, nr, dst, c, loop_in, st, os, p_args, rs_caller, sp, fs, T, bd, st1), x, meta, nregs, self_k, ar, nrc, dstc, loop_in, st, os, p_args, rs_caller, sp, fs, tc, bd, st1, hne0, h)
+    case True{}:
+      %Equal.sym(Bool, c, True{}, hc) : SS.NonTailPost.of(code_n, x, meta, nregs, self_k, ar, nr, dst, _, loop_in, st, os, p_args, rs_caller, sp, fs, T, bd, st1)
+      sx.fail.nt1(code_n, x, meta, nregs, self_k, ar, nrc, dstc, nr, dst, loop_in, st, os, p_args, rs_caller, sp, fs, tc, T, bd, st1, hne0, lift, h)
+
+def sx.mid.cv3(code_n: Nat, +cfc: Bool, +c: Bool, +x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +self_k: List<&2, Word(8n)>, +ar: Nat, +nr: Nat, +dst: Nat, +loop_in: Bool, +st: Cr.Cir.State, +os: List<&2, SS.OwnItem>, +p_args: List<&2, El.Arg>, +rs_caller: List<&2, Hp.Rt>, +sp: U32, +fs: List<&2, A.AF>, +T: Bk.Term, +bd: SS.Bound, +nrc: Nat, +dstc: Nat, +tc: Bk.Term, -S0: Cr.Cir.State -> Type, +st1: Cr.Cir.State,
+  +hc: {Bool.not(cfc) || c == True{} : Bool},
+  lift: SS.Eval.stuck(Hp.Cx.ds(x), tc) -> SS.Eval.stuck(Hp.Cx.ds(x), T),
+  succ1: SS.NonTailPost.of(0n, x, meta, nregs, self_k, ar, nrc, dstc, cfc, loop_in, st, os, p_args, rs_caller, sp, fs, tc, bd, st1) -> S0(st1),
+  h: SS.NonTailPost.of(code_n, x, meta, nregs, self_k, ar, nrc, dstc, cfc, loop_in, st, os, p_args, rs_caller, sp, fs, tc, bd, st1)) -> sx.MidP.of(code_n, c, x, meta, nregs, self_k, ar, nr, dst, loop_in, st, os, p_args, rs_caller, sp, fs, T, bd, S0, st1):
+  match code_n h:
+    case 0n h0:
+      succ1(h0)
+    case 1n++p h1:
+      sx.mid.cv4(cfc, c, 1n+p, x, meta, nregs, self_k, ar, nr, dst, loop_in, st, os, p_args, rs_caller, sp, fs, T, bd, nrc, dstc, tc, st1, hc, {==}, lift, h1)
+
+def sx.mid.cv2(+cfc: Bool, +c: Bool, +x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +self_k: List<&2, Word(8n)>, +ar: Nat, +nr: Nat, +dst: Nat, +loop_in: Bool, +st: Cr.Cir.State, +os: List<&2, SS.OwnItem>, +p_args: List<&2, El.Arg>, +rs_caller: List<&2, Hp.Rt>, +sp: U32, +fs: List<&2, A.AF>, +T: Bk.Term, +bd: SS.Bound, +nrc: Nat, +dstc: Nat, +tc: Bk.Term, -S0: Cr.Cir.State -> Type, +st1: Cr.Cir.State,
+  +hc: {Bool.not(cfc) || c == True{} : Bool},
+  lift: SS.Eval.stuck(Hp.Cx.ds(x), tc) -> SS.Eval.stuck(Hp.Cx.ds(x), T),
+  succ1: SS.NonTailPost.of(0n, x, meta, nregs, self_k, ar, nrc, dstc, cfc, loop_in, st, os, p_args, rs_caller, sp, fs, tc, bd, st1) -> S0(st1),
+  +hfa: {SS.SameFixed(st, st1) && I.ImgOK.agree(x, Lg.St.cells(st), Lg.St.cells(st1)) == True{} : Bool},
+  pr: {Nat.is_le(nregs, Lg.St.nregs(st1)) == True{} : Bool} & SS.NonTailPost.of(U32.to_nat(Lg.St.reg(st1, Cg.Cg.r.st(ar))), x, meta, nregs, self_k, ar, nrc, dstc, cfc, loop_in, st, os, p_args, rs_caller, sp, fs, tc, bd, st1)) -> sx.MidP(c, x, meta, nregs, self_k, ar, nr, dst, loop_in, st, os, p_args, rs_caller, sp, fs, T, bd, S0, st1):
+  (+hn, h2) = pr
+  (K.bool.and_i(SS.SameFixed(st, st1) && I.ImgOK.agree(x, Lg.St.cells(st), Lg.St.cells(st1)), Nat.is_le(nregs, Lg.St.nregs(st1)), hfa, hn),
+    sx.mid.cv3(U32.to_nat(Lg.St.reg(st1, Cg.Cg.r.st(ar))), cfc, c, x, meta, nregs, self_k, ar, nr, dst, loop_in, st, os, p_args, rs_caller, sp, fs, T, bd, nrc, dstc, tc, S0, st1, hc, lift, succ1, h2))
+
+def sx.mid.cv(+cfc: Bool, +c: Bool, +x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +self_k: List<&2, Word(8n)>, +ar: Nat, +nr: Nat, +dst: Nat, +loop_in: Bool, +st: Cr.Cir.State, +os: List<&2, SS.OwnItem>, +p_args: List<&2, El.Arg>, +rs_caller: List<&2, Hp.Rt>, +sp: U32, +fs: List<&2, A.AF>, +T: Bk.Term, +bd: SS.Bound, +nrc: Nat, +dstc: Nat, +tc: Bk.Term, -S0: Cr.Cir.State -> Type, +st1: Cr.Cir.State,
+  +hc: {Bool.not(cfc) || c == True{} : Bool},
+  lift: SS.Eval.stuck(Hp.Cx.ds(x), tc) -> SS.Eval.stuck(Hp.Cx.ds(x), T),
+  succ1: SS.NonTailPost.of(0n, x, meta, nregs, self_k, ar, nrc, dstc, cfc, loop_in, st, os, p_args, rs_caller, sp, fs, tc, bd, st1) -> S0(st1),
+  q: SS.NonTailPost(x, meta, nregs, self_k, ar, nrc, dstc, cfc, loop_in, st, os, p_args, rs_caller, sp, fs, tc, bd, st1)) -> sx.MidP(c, x, meta, nregs, self_k, ar, nr, dst, loop_in, st, os, p_args, rs_caller, sp, fs, T, bd, S0, st1):
+  (+hfa, hnt) = q
+  sx.mid.cv2(cfc, c, x, meta, nregs, self_k, ar, nr, dst, loop_in, st, os, p_args, rs_caller, sp, fs, T, bd, nrc, dstc, tc, S0, st1, hc, lift, succ1, hfa,
+    SE.se.nontail_with_nregs(U32.to_nat(Lg.St.reg(st1, Cg.Cg.r.st(ar))), x, meta, nregs, self_k, ar, nrc, dstc, cfc, loop_in, st, os, p_args, rs_caller, sp, fs, tc, bd, st1, hnt))
+
+# a child's NonTailPost as a MidP of the parent
+def sx.mid.of_nt(+cfc: Bool, +c: Bool, +extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +self_k: List<&2, Word(8n)>, +ar: Nat, +nr: Nat, +dst: Nat, +loop_in: Bool, +st: Cr.Cir.State, +os: List<&2, SS.OwnItem>, +p_args: List<&2, El.Arg>, +rs_caller: List<&2, Hp.Rt>, +sp: U32, +fs: List<&2, A.AF>, +T: Bk.Term, +bd: SS.Bound, +nrc: Nat, +dstc: Nat, +tc: Bk.Term, -S0: Cr.Cir.State -> Type, +s1: Cr.Cir.Stmt,
+  +hc: {Bool.not(cfc) || c == True{} : Bool},
+  lift: SS.Eval.stuck(Hp.Cx.ds(x), tc) -> SS.Eval.stuck(Hp.Cx.ds(x), T),
+  succ: @st1:Cr.Cir.State -> SS.NonTailPost.of(0n, x, meta, nregs, self_k, ar, nrc, dstc, cfc, loop_in, st, os, p_args, rs_caller, sp, fs, tc, bd, st1) -> S0(st1),
+  h1: SS.Exec(x, bd, R.Funcs(extra), s1, st, st1 => SS.NonTailPost(x, meta, nregs, self_k, ar, nrc, dstc, cfc, loop_in, st, os, p_args, rs_caller, sp, fs, tc, bd, st1))
+) -> SS.Exec(x, bd, R.Funcs(extra), s1, st, st1 => sx.MidP(c, x, meta, nregs, self_k, ar, nr, dst, loop_in, st, os, p_args, rs_caller, sp, fs, T, bd, S0, st1)):
+  SE.se.exec.wk(x, bd, R.Funcs(extra), s1, st,
+    st1 => SS.NonTailPost(x, meta, nregs, self_k, ar, nrc, dstc, cfc, loop_in, st, os, p_args, rs_caller, sp, fs, tc, bd, st1),
+    st1 => sx.MidP(c, x, meta, nregs, self_k, ar, nr, dst, loop_in, st, os, p_args, rs_caller, sp, fs, T, bd, S0, st1),
+    +st1 => q => sx.mid.cv(cfc, c, x, meta, nregs, self_k, ar, nr, dst, loop_in, st, os, p_args, rs_caller, sp, fs, T, bd, nrc, dstc, tc, S0, st1, hc, lift, succ(st1), q), h1)
+
+def sx.mid.of_fail(code_n: Nat, +c2: Bool, +x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +self_k: List<&2, Word(8n)>, +ar: Nat, +nr: Nat, +dst: Nat, +loop_in: Bool, +st: Cr.Cir.State, +os: List<&2, SS.OwnItem>, +p_args: List<&2, El.Arg>, +rs_caller: List<&2, Hp.Rt>, +sp: U32, +fs: List<&2, A.AF>, +T: Bk.Term, +bd: SS.Bound, -S1: Cr.Cir.State -> Type, +st1: Cr.Cir.State,
+  +hc2: {c2 == True{} : Bool},
+  +hne0: {Nat.is_eq(code_n, 0n) == False{} : Bool},
+  h: SS.NonTailPost.of(code_n, x, meta, nregs, self_k, ar, nr, dst, True{}, loop_in, st, os, p_args, rs_caller, sp, fs, T, bd, st1)) -> sx.MidP.of(code_n, c2, x, meta, nregs, self_k, ar, nr, dst, loop_in, st, os, p_args, rs_caller, sp, fs, T, bd, S1, st1):
+  match code_n h:
+    case 0n _:
+      K.bool.tf(sx.MidP.of(0n, c2, x, meta, nregs, self_k, ar, nr, dst, loop_in, st, os, p_args, rs_caller, sp, fs, T, bd, S1, st1), hne0)
+    case 1n+p h1:
+      %Equal.sym(Bool, c2, True{}, hc2) : SS.NonTailPost.of(1n+p, x, meta, nregs, self_k, ar, nr, dst, _, loop_in, st, os, p_args, rs_caller, sp, fs, T, bd, st1)
+      h1
+
+def sx.mid.flm2(+c2: Bool, +x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +self_k: List<&2, Word(8n)>, +ar: Nat, +nr: Nat, +dst: Nat, +loop_in: Bool, +st: Cr.Cir.State, +os: List<&2, SS.OwnItem>, +p_args: List<&2, El.Arg>, +rs_caller: List<&2, Hp.Rt>, +sp: U32, +fs: List<&2, A.AF>, +T: Bk.Term, +bd: SS.Bound, -S1: Cr.Cir.State -> Type, +st1: Cr.Cir.State,
+  +hc2: {c2 == True{} : Bool}, +hfa: {SS.SameFixed(st, st1) && I.ImgOK.agree(x, Lg.St.cells(st), Lg.St.cells(st1)) == True{} : Bool},
+  +hne0: {Nat.is_eq(U32.to_nat(Lg.St.reg(st1, Cg.Cg.r.st(ar))), 0n) == False{} : Bool},
+  pr: {Nat.is_le(nregs, Lg.St.nregs(st1)) == True{} : Bool} & SS.NonTailPost.of(U32.to_nat(Lg.St.reg(st1, Cg.Cg.r.st(ar))), x, meta, nregs, self_k, ar, nr, dst, True{}, loop_in, st, os, p_args, rs_caller, sp, fs, T, bd, st1)) -> sx.MidP(c2, x, meta, nregs, self_k, ar, nr, dst, loop_in, st, os, p_args, rs_caller, sp, fs, T, bd, S1, st1):
+  (+hn, h2) = pr
+  (K.bool.and_i(SS.SameFixed(st, st1) && I.ImgOK.agree(x, Lg.St.cells(st), Lg.St.cells(st1)), Nat.is_le(nregs, Lg.St.nregs(st1)), hfa, hn),
+    sx.mid.of_fail(U32.to_nat(Lg.St.reg(st1, Cg.Cg.r.st(ar))), c2, x, meta, nregs, self_k, ar, nr, dst, loop_in, st, os, p_args, rs_caller, sp, fs, T, bd, S1, st1, hc2, hne0, h2))
+
+# the failure function of sx.mid.seq when the next post is again a MidP
+def sx.mid.flm(c: Bool, +c2: Bool, +x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +self_k: List<&2, Word(8n)>, +ar: Nat, +nr: Nat, +dst: Nat, +loop_in: Bool, +st: Cr.Cir.State, +os: List<&2, SS.OwnItem>, +p_args: List<&2, El.Arg>, +rs_caller: List<&2, Hp.Rt>, +sp: U32, +fs: List<&2, A.AF>, +T: Bk.Term, +bd: SS.Bound, -S1: Cr.Cir.State -> Type,
+  +hc2: {Bool.not(c) || c2 == True{} : Bool}) ->
+  Bool.pick(Type, c, @st1:Cr.Cir.State -> {SS.SameFixed(st, st1) && I.ImgOK.agree(x, Lg.St.cells(st), Lg.St.cells(st1)) == True{} : Bool} -> {Nat.is_eq(U32.to_nat(Lg.St.reg(st1, Cg.Cg.r.st(ar))), 0n) == False{} : Bool} -> SS.NonTailPost.of(U32.to_nat(Lg.St.reg(st1, Cg.Cg.r.st(ar))), x, meta, nregs, self_k, ar, nr, dst, True{}, loop_in, st, os, p_args, rs_caller, sp, fs, T, bd, st1) -> sx.MidP(c2, x, meta, nregs, self_k, ar, nr, dst, loop_in, st, os, p_args, rs_caller, sp, fs, T, bd, S1, st1), Unit):
+  match c:
+    case False{}:
+      Unit{}
+    case True{}:
+      +st1 => +hfa => +hne0 => h =>
+        sx.mid.flm2(c2, x, meta, nregs, self_k, ar, nr, dst, loop_in, st, os, p_args, rs_caller, sp, fs, T, bd, S1, st1, hc2, hfa, hne0,
+          SE.se.nontail_with_nregs(U32.to_nat(Lg.St.reg(st1, Cg.Cg.r.st(ar))), x, meta, nregs, self_k, ar, nr, dst, True{}, loop_in, st, os, p_args, rs_caller, sp, fs, T, bd, st1, h))
+
 # the induction hypothesis: Cg.expr at fuel f keeps its promise on any task
 def sx.Rec(
   +f: Nat, +x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +nregs: Nat, +m0: Cr.Cir.Cells,

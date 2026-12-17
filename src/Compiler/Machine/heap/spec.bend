@@ -725,17 +725,17 @@ def ImgOK.snap.f3(st: Bool, +rt: Bool, +meta: Mc.Img.Trie, +a: U32, +b: U32, +mt
     case False{}:
       U32.is_eq(a, b)
 
-def ImgOK.snap.cell(+x: Cx, +meta: Mc.Img.Trie, +m0: Cr.Cir.Cells, +m: Cr.Cir.Cells, +c: U32) -> Bool:
+def ImgOK.snap.cell(+rq: Bool, +x: Cx, +meta: Mc.Img.Trie, +m0: Cr.Cir.Cells, +m: Cr.Cir.Cells, +c: U32) -> Bool:
   U32.is_eq(Fd(0n, m, c), Fd(0n, m0, c)) && U32.is_eq(Fd(2n, m, c), Fd(2n, m0, c)) &&
-    ImgOK.snap.f3(U32.is_eq(Tg(m0, c), Mc.T.ref()) || U32.is_eq(Tg(m0, c), Mc.K.free()), U32.is_eq(Tg(m0, c), Mc.T.ref()),
+    ImgOK.snap.f3(U32.is_eq(Tg(m0, c), Mc.T.ref()) || U32.is_eq(Tg(m0, c), Mc.K.free()), rq && U32.is_eq(Tg(m0, c), Mc.T.ref()),
       meta, Fd(3n, m, c), Fd(3n, m0, c), V.img.at(Cx.img(x), c))
 
-def ImgOK.snap.go(n: Nat, +c: U32, +x: Cx, +meta: Mc.Img.Trie, +m0: Cr.Cir.Cells, +m: Cr.Cir.Cells) -> Bool:
+def ImgOK.snap.go(n: Nat, +c: U32, +rq: Bool, +x: Cx, +meta: Mc.Img.Trie, +m0: Cr.Cir.Cells, +m: Cr.Cir.Cells) -> Bool:
   match n:
     case 0n:
       True{}
     case 1n+j:
-      ImgOK.snap.cell(x, meta, m0, m, c) && ImgOK.snap.go(j, U32.inc(c), x, meta, m0, m)
+      ImgOK.snap.cell(rq, x, meta, m0, m, c) && ImgOK.snap.go(j, U32.inc(c), rq, x, meta, m0, m)
 
 # the book's image, as Cir.result loads it
 def ImgOK.img0(+x: Cx) -> Cr.Cir.Cells:
@@ -744,8 +744,13 @@ def ImgOK.img0(+x: Cx) -> Cr.Cir.Cells:
 # the image cells of m (1 to 282, 308 to im) hold what the book's image holds
 # (ImgOK.snap.cell), a Ref cell's codegen meta (under meta) aside
 def ImgOK.cgw(+x: Cx, +meta: Mc.Img.Trie, +m: Cr.Cir.Cells) -> Bool:
-  ImgOK.snap.go(282n, 1, x, meta, ImgOK.img0(x), m) &&
-    ImgOK.snap.go(Nat.sub(U32.to_nat(Cx.im(x)), 307n), Mc.I.book(), x, meta, ImgOK.img0(x), m)
+  ImgOK.snap.go(282n, 1, True{}, x, meta, ImgOK.img0(x), m) &&
+    ImgOK.snap.go(Nat.sub(U32.to_nat(Cx.im(x)), 307n), Mc.I.book(), True{}, x, meta, ImgOK.img0(x), m)
+
+# the same, the meta aside: a Ref/free cell's field 3 only by its low 8 bits
+def ImgOK.low(+x: Cx, +m: Cr.Cir.Cells) -> Bool:
+  ImgOK.snap.go(282n, 1, False{}, x, Mc.Img.Trie.none{}, ImgOK.img0(x), m) &&
+    ImgOK.snap.go(Nat.sub(U32.to_nat(Cx.im(x)), 307n), Mc.I.book(), False{}, x, Mc.Img.Trie.none{}, ImgOK.img0(x), m)
 
 def ImgOK.cg(+x: Cx, +m: Cr.Cir.Cells) -> Bool:
   ImgOK.cgw(x, CgMeta(Cx.ds(x)), m)

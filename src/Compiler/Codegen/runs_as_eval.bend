@@ -49,6 +49,8 @@ import ./sem_spec.bend as SS
 import ./sem_image.bend as Img
 import ./sem_loop.bend as SL
 import ./sem_round.bend as SR
+import ./sem_wire.bend as Wr
+import ../Machine/moves/round_any.bend as RA
 
 # =============================================================================
 # 1. Definitions & Invariants
@@ -261,9 +263,14 @@ def CgMs(
 # Obligation 1 (sem_tree + sem_dispatch): Cg.compile(ds) builds a valid DispatchOk
 # The body of every def that the compile loop commits follows ST.BodyOk
 # (sem_expr's main theorem, for the final meta and the final function table)
-def cg.bodies.ok(+ds: List<&2, Bk.Def>, +k: U32, +first: U32) ->
-  SL.sl.BodyOks(I.Cx.of(ds, k, first), CgMeta(ds), CgExtra(ds), SL.sl.reqs(ds)):
-  ?TODO
+def cg.bodies.ok(
+  +p: List<&2, Word(8n)>, +ds: List<&2, Bk.Def>, +i: List<&2, Word(8n)>,
+  +m: U32, +k: U32, +len: U32, +pg: U32, +lim: U32, +first: U32,
+  +rd: {Bk.Book.read(p) == Some{ds} : Maybe<List<&2, Bk.Def>>},
+  +small: {Mc.Img.small(p, 0) == True{} : Bool},
+  +s: {I.Start(CgS.Result.cells(Cg.Cg.compile(ds)), i, m, k, len, pg, lim, first) == True{} : Bool}
+) -> SL.sl.BodyOks(I.Cx.of(ds, k, first), Img.SI.meta(ds), SL.sl.extra(ds), SL.sl.reqs(ds)):
+  Wr.wr.bodies.ok(p, ds, i, m, k, len, pg, lim, first, rd, small, s)
 
 def cg.dispatch.ok(
   +p: List<&2, Word(8n)>, +ds: List<&2, Bk.Def>, +i: List<&2, Word(8n)>,
@@ -272,7 +279,7 @@ def cg.dispatch.ok(
   +small: {Mc.Img.small(p, 0) == True{} : Bool},
   +s: {I.Start(CgCells(ds), i, m, k, len, pg, lim, first) == True{} : Bool}
 ) -> SS.DispatchOk(I.Cx.of(ds, k, first), CgMeta(ds), CgExtra(ds), CgTrie(ds)):
-  SL.sl.dispatch.ok(p, ds, i, m, k, len, pg, lim, first, CgMeta(ds), cg.bodies.ok(ds, k, first), rd, small, s)
+  SL.sl.dispatch.ok(p, ds, i, m, k, len, pg, lim, first, CgMeta(ds), cg.bodies.ok(p, ds, i, m, k, len, pg, lim, first, rd, small, s), rd, small, s)
 
 # Obligation 2 (sem_image + routines/input): M.input establishes CgIn on CgCells/CgFuncs
 def cg.input.spec(
@@ -1255,15 +1262,24 @@ def cg.tb.stuck(+ds: List<&2, Bk.Def>, +t: Bk.Term, +n: Nat, +S: Nat, +cap: Nat,
 # the post of the per-fuel VM round (Bound.any): a move, or a stuck state
 # reached from a stuck term
 def cg.NextA(+x: Hp.Cx, +st: Cr.Cir.State, +s: A.AS) -> Cr.Cir.State -> Type:
-  st2 => Or(&s2:A.AS -> A.AO.ok_multi(Hp.Cx.ds(x), s, A.AO.next{s2}) & {R.MInv(x, st2, s2) == True{} : Bool},
-    &s2:A.AS -> {R.MInv(x, st2, s2) == True{} : Bool} &
-      Mv.Stuck(Hp.Cx.ds(x), A.AS.term(s2)) & Mv.Stuck(Hp.Cx.ds(x), A.AS.term(s)))
+  RA.ra.NextA(x, st, s)
 
-# the state after a stuck round satisfies ok0 (open: to go when the stuck
-# branch of round.sim's post carries ok0, asked from callredex/roundany)
-def cg.rnd.stuck.ok0(+x: Hp.Cx, +u: Cr.Cir.State, +s2: A.AS,
-  +hm: {R.MInv(x, u, s2) == True{} : Bool}) -> {A.AS.ok0(Hp.Cx.ds(x), s2) == True{} : Bool}:
-  ?TODO
+# the per-fuel outcome of round_any is CgRoundOut
+def cg.safe.of(o: Cr.Cir.Out, -Q: Cr.Cir.State -> Type, -H: U32 -> Cr.Cir.State -> Type,
+  h: RA.ra.Safe(o, Q, H)) -> CgRoundOut(o, Q, H):
+  match o:
+    case Cr.Cir.Out.next{+u}:
+      h
+    case Cr.Cir.Out.br{_, _}:
+      h
+    case Cr.Cir.Out.halt{+k, +st2}:
+      h
+    case Cr.Cir.Out.out_of_memory{}:
+      Unit{}
+    case Cr.Cir.Out.trap{}:
+      h
+    case Cr.Cir.Out.not_done{}:
+      Unit{}
 
 def cg.rnd.next.any.go(+x: Hp.Cx, +meta: Mc.Img.Trie, +s: A.AS,
   +u: Cr.Cir.State, +s2: A.AS, +m: Nat,
@@ -1298,19 +1314,21 @@ def cg.rnd.next.any(+x: Hp.Cx, +meta: Mc.Img.Trie, +s: A.AS,
         CgRnd.any(x, meta, s, u), s2_0, s2 => p2 => cg.rnd.next.any.p2(x, meta, s, u, s2, p2))(p1)
 
 def cg.rnd.stuck.any.p2(+x: Hp.Cx, +meta: Mc.Img.Trie, +s: A.AS, +u: Cr.Cir.State, +s2: A.AS,
-  p2: {R.MInv(x, u, s2) == True{} : Bool} & Mv.Stuck(Hp.Cx.ds(x), A.AS.term(s2)) & Mv.Stuck(Hp.Cx.ds(x), A.AS.term(s))) ->
+  p2: {R.MInv(x, u, s2) && A.AS.ok0(Hp.Cx.ds(x), s2) == True{} : Bool} & Mv.Stuck(Hp.Cx.ds(x), A.AS.term(s2)) &
+    Mv.Stuck(Hp.Cx.ds(x), A.AS.term(s))) ->
   CgRnd.any(x, meta, s, u):
   match p2:
-    case Tuple{hm0, Tuple{sk2, _}}:
-      cg.eq.bang(Bool, R.MInv(x, u, s2), True{}, CgRnd.any(x, meta, s, u), hm0)(+hm =>
-        Inr{Inr{(s2, (K.bool.and_i(R.MInv(x, u, s2), A.AS.ok0(Hp.Cx.ds(x), s2), hm, cg.rnd.stuck.ok0(x, u, s2, hm)), sk2))}})
+    case Tuple{hm, Tuple{sk2, _}}:
+      Inr{Inr{(s2, (hm, sk2))}}
 
 def cg.rnd.stuck.any(+x: Hp.Cx, +meta: Mc.Img.Trie, +s: A.AS, +u: Cr.Cir.State,
-  h: &s2:A.AS -> {R.MInv(x, u, s2) == True{} : Bool} & Mv.Stuck(Hp.Cx.ds(x), A.AS.term(s2)) & Mv.Stuck(Hp.Cx.ds(x), A.AS.term(s))) ->
+  h: &s2:A.AS -> {R.MInv(x, u, s2) && A.AS.ok0(Hp.Cx.ds(x), s2) == True{} : Bool} & Mv.Stuck(Hp.Cx.ds(x), A.AS.term(s2)) &
+    Mv.Stuck(Hp.Cx.ds(x), A.AS.term(s))) ->
   CgRnd.any(x, meta, s, u):
   match h:
     case Tuple{s2_0, p1}:
-      cg.as.bang(s2 => ({R.MInv(x, u, s2) == True{} : Bool} & Mv.Stuck(Hp.Cx.ds(x), A.AS.term(s2)) & Mv.Stuck(Hp.Cx.ds(x), A.AS.term(s))) ->
+      cg.as.bang(s2 => ({R.MInv(x, u, s2) && A.AS.ok0(Hp.Cx.ds(x), s2) == True{} : Bool} & Mv.Stuck(Hp.Cx.ds(x), A.AS.term(s2)) &
+        Mv.Stuck(Hp.Cx.ds(x), A.AS.term(s))) ->
         CgRnd.any(x, meta, s, u), s2_0, +s2 => p2 => cg.rnd.stuck.any.p2(x, meta, s, u, s2, p2))(p1)
 
 def cg.rnd.nexta(+x: Hp.Cx, +meta: Mc.Img.Trie, +st: Cr.Cir.State, +s: A.AS, +u: Cr.Cir.State,
@@ -1362,7 +1380,7 @@ def cg.rnd.next.fin(+x: Hp.Cx, +meta: Mc.Img.Trie, +st: Cr.Cir.State, +s: A.AS, 
 
 def cg.rnd.stuck.fin(+x: Hp.Cx, +meta: Mc.Img.Trie, +st: Cr.Cir.State, +s: A.AS, +cap: Nat, +kk: Nat, +S: Nat,
   tb: SS.TermBound(Hp.Cx.ds(x), A.AS.term(s), SS.Bound.fin{kk, S, cap}), +u: Cr.Cir.State,
-  h: &s2:A.AS -> {R.MInv(x, u, s2) && Mv.Next.memc(x, st, s, cap, u) == True{} : Bool} &
+  h: &s2:A.AS -> {R.MInv(x, u, s2) && A.AS.ok0(Hp.Cx.ds(x), s2) && Mv.Next.memc(x, st, s, cap, u) == True{} : Bool} &
     Mv.Stuck(Hp.Cx.ds(x), A.AS.term(s2)) & Mv.Stuck(Hp.Cx.ds(x), A.AS.term(s))) ->
   CgRnd.fin(x, meta, st, s, cap, u):
   match h:
@@ -1583,8 +1601,21 @@ def cg.round.disp(
 ) -> Mv.Dispatch(CgExtra(ds), I.Cx.of(ds, k, first), s, cap):
   ?TODO
 
-# The per-fuel VM round on a codegen state (Bound.any; open: agents roundany
-# (moves/round_any.bend, the law) and disp (its per-fuel dispatch premise))
+# The per-fuel dispatch premise of round_any on a codegen state (open: agent
+# disp, sem_round_disp.bend)
+def cg.round.dispa(
+  +p: List<&2, Word(8n)>, +ds: List<&2, Bk.Def>, +i: List<&2, Word(8n)>,
+  +m: U32, +k: U32, +len: U32, +pg: U32, +lim: U32, +first: U32,
+  +rd: {Bk.Book.read(p) == Some{ds} : Maybe<List<&2, Bk.Def>>},
+  +small: {Mc.Img.small(p, 0) == True{} : Bool},
+  +hs: {I.Start(CgCells(ds), i, m, k, len, pg, lim, first) == True{} : Bool},
+  hd: SS.DispatchOk(I.Cx.of(ds, k, first), CgMeta(ds), CgExtra(ds), CgTrie(ds)),
+  +s: A.AS,
+  +ok: {A.AS.ok0(ds, s) == True{} : Bool}
+) -> RA.ra.DispatchA(CgExtra(ds), I.Cx.of(ds, k, first), s):
+  ?TODO
+
+# The per-fuel VM round on a codegen state (Bound.any)
 def cg.round.any(
   +f: Nat, +p: List<&2, Word(8n)>, +ds: List<&2, Bk.Def>, +i: List<&2, Word(8n)>,
   +m: U32, +k: U32, +len: U32, +pg: U32, +lim: U32, +first: U32,
@@ -1596,7 +1627,13 @@ def cg.round.any(
   +j: {CgJ(I.Cx.of(ds, k, first), CgMeta(ds), st, s) == True{} : Bool}
 ) -> CgRoundOut(Cr.Cir.exec.with(f, R.Funcs(CgExtra(ds)), Mc.Mach.round(), st),
   u => cg.NextA(I.Cx.of(ds, k, first), st, s, u), q => st2 => Mv.HaltM(I.Cx.of(ds, k, first), s, q, st2)):
-  ?TODO
+  +x = I.Cx.of(ds, k, first)
+  +iv = K.bool.and_l(R.MInv(x, st, s), A.AS.ok0(ds, s), j)
+  +ok = K.bool.and_r(R.MInv(x, st, s), A.AS.ok0(ds, s), j)
+  cg.safe.of(Cr.Cir.exec.with(f, R.Funcs(CgExtra(ds)), Mc.Mach.round(), st),
+    u => cg.NextA(x, st, s, u), q => st2 => Mv.HaltM(x, s, q, st2),
+    RA.ra.round.sim.any(CgExtra(ds), x, st, s, iv, ok,
+      cg.round.dispa(p, ds, i, m, k, len, pg, lim, first, rd, small, hs, hd, s, ok), f))
 
 # =============================================================================
 # 4. Image Length, Start, and Memory Budget Bridges (All Proved)

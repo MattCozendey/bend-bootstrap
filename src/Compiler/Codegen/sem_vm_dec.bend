@@ -30,6 +30,7 @@ import ./impl.bend as Cg
 import ./sem_spec.bend as SS
 import ./sem_vm.bend as VM
 import ./sem_prims.bend as SP
+import ./sem_bridge.bend as SB
 
 # =============================================================================
 # 1. V.tm: SS (meta) <-> Hp on the same cells
@@ -2100,6 +2101,39 @@ def vmd.same_regs(st: Cr.Cir.State, s1: Cr.Cir.State,
       +hk = VM.vm.and_l(k0, a, h1)
       Equal.sym(List<&2, U32>, rg, rg2, VM.vm.regs_kept_nil_eq(rg, rg2, 0n, hk))
 
+# the CgH bridge with the registers replaced on one side (for dispatch)
+def vmd.cgh.to_ss(+x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, st: Cr.Cir.State, +regs: List<&2, U32>,
+  +L: List<&2, U32>, +rs: List<&2, Hp.Rt>, +fs: List<&2, A.AF>, +chs: List<&2, Hp.Ch>,
+  +rm: VM.RefMetaOk(x, meta, Lg.St.cells(st)),
+  +hn: {Nat.is_le(nregs, List.length(&2, U32, regs)) == True{} : Bool},
+  +h: {Hp.H(x, st, L, rs, fs, chs) == True{} : Bool}) ->
+  {SS.CgH(x, meta, nregs, SP.HSt(regs, st), L, rs, Lg.St.reg(st, Mc.R.sp()), fs, chs) == True{} : Bool}:
+  match st:
+    case Cr.Cir.State{+rg, +cl, +fr, +nx, +fi, +im, +pg, +lm, +inp, +ou, +on}:
+      +s0 : Cr.Cir.State = Cr.Cir.State{regs, cl, fr, nx, fi, im, pg, lm, inp, ou, on}
+      +s1 : Cr.Cir.State = Cr.Cir.State{rg, cl, fr, nx, fi, im, pg, lm, inp, ou, on}
+      vmd.cgh.bwd(x, meta, nregs, rg, s0, L, rs, Lg.St.reg(s1, Mc.R.sp()), fs, chs, rm, hn, {==}, h)
+
+def vmd.cgh.of_ss(+x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +st: Cr.Cir.State, +regs: List<&2, U32>,
+  +L: List<&2, U32>, +rs: List<&2, Hp.Rt>, +sp: U32, +fs: List<&2, A.AF>, +chs: List<&2, Hp.Ch>,
+  +mp: VM.MetaPrimOk(x, meta), +hic: {Hp.ImgOK.cg(x, Lg.St.cells(st)) == True{} : Bool},
+  +hlen: {List.length(&2, U32, regs) == Mc.Mach.regs() : Nat},
+  +hsp: {List.get(&2, U32, regs, Mc.R.sp()) == Some{sp} : Maybe<&2, U32>},
+  +h: {SS.CgH(x, meta, nregs, st, L, rs, sp, fs, chs) == True{} : Bool}) ->
+  {Hp.H(x, SP.HSt(regs, st), L, rs, fs, chs) == True{} : Bool}:
+  vmd.cgh.fwd(x, meta, nregs, regs, st, L, rs, sp, fs, chs, mp, hic, hlen, vmd.sp_hst(regs, st, sp, hsp), h)
+
+# the post of tot.dec.fn
+def vmd.DecQ(+x: Hp.Cx, +crg: List<&2, U32>, +st: Cr.Cir.State, +L: List<&2, U32>, +rs: List<&2, Hp.Rt>,
+  +fs: List<&2, A.AF>, +chs: List<&2, Hp.Ch>, s1: Cr.Cir.State) -> Type:
+  &L2:List<&2, U32> -> {SP.FHeap(x, crg, s1, L2, rs, fs, chs) && R.Kept(st, s1, L2, []) && R.Shrunk(L2, L) &&
+      U32.is_eq(Lg.St.next(s1), Lg.St.next(st)) && Nat.is_le(R.Stat(s1), R.Stat(st)) &&
+      I.ImgOK.agree(x, Lg.St.cells(st), Lg.St.cells(s1)) == True{} : Bool}
+
+def vmd.dec_ok(+extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, hlaw: VM.VmDecLaw(extra)) -> SP.DecOk(extra, x):
+  +st => +L => +rs => +fs => +chs => +r => +c => +d => +t => +hs => +hr =>
+    hlaw(x, st, L, rs, fs, chs, r, c, d, t, hs, hr)
+
 # the post of tot.dec.fn, read as CgDecPost
 def vmd.dec.post(+x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +st: Cr.Cir.State, +crg: List<&2, U32>,
   +L: List<&2, U32>, +rs: List<&2, Hp.Rt>, +sp: U32, +fs: List<&2, A.AF>, +chs: List<&2, Hp.Ch>,
@@ -2107,12 +2141,13 @@ def vmd.dec.post(+x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +st: Cr.Cir.State, 
   +hnr: {Nat.is_le(nregs, Lg.St.nregs(st)) == True{} : Bool},
   +hsp: {List.get(&2, U32, crg, Mc.R.sp()) == Some{sp} : Maybe<&2, U32>},
   +s1: Cr.Cir.State,
-  p: &L2:List<&2, U32> -> {SP.FHeap(x, crg, s1, L2, rs, fs, chs) && R.Kept(st, s1, L2, []) && R.Shrunk(L2, L) &&
-      U32.is_eq(Lg.St.next(s1), Lg.St.next(st)) && Nat.is_le(R.Stat(s1), R.Stat(st)) &&
-      I.ImgOK.agree(x, Lg.St.cells(st), Lg.St.cells(s1)) == True{} : Bool}) ->
+  p: vmd.DecQ(x, crg, st, L, rs, fs, chs, s1)) ->
   VM.CgDecPost(x, meta, nregs, st, L, rs, sp, fs, chs, s1):
-  match p:
-    case (+L2, +h):
+  SP.sp.elim(List<&2, U32>,
+    L2 => {SP.FHeap(x, crg, s1, L2, rs, fs, chs) && R.Kept(st, s1, L2, []) && R.Shrunk(L2, L) &&
+      U32.is_eq(Lg.St.next(s1), Lg.St.next(st)) && Nat.is_le(R.Stat(s1), R.Stat(st)) &&
+      I.ImgOK.agree(x, Lg.St.cells(st), Lg.St.cells(s1)) == True{} : Bool},
+    VM.CgDecPost(x, meta, nregs, st, L, rs, sp, fs, chs, s1), p, +L2 => +h =>
       +q1 = SP.FHeap(x, crg, s1, L2, rs, fs, chs)
       +q2 = R.Kept(st, s1, L2, [])
       +q3 = R.Shrunk(L2, L)
@@ -2132,7 +2167,7 @@ def vmd.dec.post(+x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +st: Cr.Cir.State, 
       +hsame = VM.vm.and_r(Hp.Agree(L2, Lg.St.cells(st), Lg.St.cells(s1)), R.Same(st, s1, []), g2)
       +eregs = vmd.same_regs(st, s1, hsame)
       +hnr1 : {Nat.is_le(nregs, Lg.St.nregs(s1)) == True{} : Bool} =
-        %eregs : {Nat.is_le(nregs, List.length(&2, U32, _)) == True{} : Bool}
+        %Equal.sym(List<&2, U32>, Lg.St.regs(s1), Lg.St.regs(st), eregs) : {Nat.is_le(nregs, List.length(&2, U32, _)) == True{} : Bool}
         hnr
       +rm1 = VM.vm.ref_meta.agree(x, meta, Lg.St.cells(st), Lg.St.cells(s1), rm, g6)
       +hcg = vmd.cgh.bwd(x, meta, nregs, crg, s1, L2, rs, sp, fs, chs, rm1, hnr1, vmd.sp_hst(crg, s1, sp, hsp), g1)
@@ -2144,17 +2179,120 @@ def vmd.dec.post(+x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +st: Cr.Cir.State, 
       +r4 = VM.vm.and_i(b1 && b2 && q6, q3, r3, g3)
       +r5 = VM.vm.and_i(b1 && b2 && q6 && q3, q4, r4, g4)
       +r6 = VM.vm.and_i(b1 && b2 && q6 && q3 && q4, q5, r5, g5)
-      (L2, ((r6, VM.vm.ref_meta.agree(x, meta, Lg.St.cells(st), Lg.St.cells(s1), rm, g6)), eregs))
+      (L2, ((r6, VM.vm.ref_meta.agree(x, meta, Lg.St.cells(st), Lg.St.cells(s1), rm, g6)), eregs)))
 
 def vmd.dec.cg_ok(+extra: List<&2, Cr.Cir.Func>, hlaw: VM.VmDecLaw(extra)) -> VM.CgDecOk(extra):
   +x => +meta => +nregs => +st => +crg => +L => +rs => +sp => +fs => +chs => +dst => +c => +d => +t =>
   +mp => +rm => +hic => +hnr => +hcg => +hlen => +hsp => +hc0 => +hr =>
     +hs = vmd.cgh.fwd(x, meta, nregs, crg, st, L, Con{Hp.Rt{c, d, t}, rs}, sp, fs, chs, mp, hic, hlen,
       vmd.sp_hst(crg, st, sp, hsp), hcg)
-    t1 = SP.tot.dec.fn(extra, x, hlaw(x), crg, st, L, rs, fs, chs, dst, c, d, t, hs, hr)
+    t1 = SP.tot.dec.fn(extra, x, vmd.dec_ok(extra, x, hlaw), crg, st, L, rs, fs, chs, dst, c, d, t, hs, hr)
     VM.vm.tot_mono(R.Funcs(extra), True{}, Mc.M.dec(dst), st, 0n,
-      s1 => &L2:List<&2, U32> -> {SP.FHeap(x, crg, s1, L2, rs, fs, chs) && R.Kept(st, s1, L2, []) && R.Shrunk(L2, L) &&
-        U32.is_eq(Lg.St.next(s1), Lg.St.next(st)) && Nat.is_le(R.Stat(s1), R.Stat(st)) &&
-        I.ImgOK.agree(x, Lg.St.cells(st), Lg.St.cells(s1)) == True{} : Bool},
+      s1 => vmd.DecQ(x, crg, st, L, rs, fs, chs, s1),
       s1 => VM.CgDecPost(x, meta, nregs, st, L, rs, sp, fs, chs, s1), Lg.No, t1,
       +s1 => p => vmd.dec.post(x, meta, nregs, st, crg, L, rs, sp, fs, chs, rm, hnr, hsp, s1, p))
+
+# =============================================================================
+# 5. M.inc on the real state: sem_bridge's IncSSB with the ImgOK.cg premise
+# =============================================================================
+
+# IncSSB with @+hic after @+rm
+def vmd.IncSSH(+extra: List<&2, Cr.Cir.Func>) -> Type:
+  @+x:Hp.Cx -> @+meta:Mc.Img.Trie -> @+nregs:Nat -> @+st:Cr.Cir.State -> @+L:List<&2, U32> ->
+  @+rs:List<&2, Hp.Rt> -> @+sp:U32 -> @+fs:List<&2, A.AF> -> @+r:Nat -> @+c:U32 -> @+d:Nat -> @+t:Bk.Term ->
+  @+mp:VM.MetaPrimOk(x, meta) ->
+  @+rm:VM.RefMetaOk(x, meta, Lg.St.cells(st)) ->
+  @+hic:{Hp.ImgOK.cg(x, Lg.St.cells(st)) == True{} : Bool} ->
+  @+hcg0:{SS.CgH(x, meta, nregs, st, L, rs, sp, fs, []) == True{} : Bool} ->
+  @+hr0:{Lg.Reg(st, r) == Some{c} : Maybe<&2, U32>} ->
+  @+hv0:{SS.V.held.at(x, meta, st, c, d, t) && Hp.V.in(x, st, L, c) &&
+    Hp.V.all.in(Hp.V.cells(U32.to_nat(Lg.St.next(st)), Lg.St.cells(st), c), x, st, L) == True{} : Bool} ->
+  @+hb0:{Nat.is_le(List.length(&2, Hp.Rt, rs), 64n) == True{} : Bool} ->
+  Lg.Tot.go(R.Funcs(extra), True{}, Mc.M.inc(r), st, 0n,
+    s1 => SB.IncPostSS(x, meta, nregs, st, L, rs, sp, fs, c, d, t, s1), Lg.No)
+
+# the held premise of IncSSB as tot.inc.fn's hn
+def vmd.inc_hn(+x: Hp.Cx, +meta: Mc.Img.Trie, +crg: List<&2, U32>, st: Cr.Cir.State, +L: List<&2, U32>,
+  +c: U32, +d: Nat, +t: Bk.Term,
+  +mp: VM.MetaPrimOk(x, meta),
+  +hv: {SS.V.held.at(x, meta, st, c, d, t) && Hp.V.in(x, st, L, c) &&
+    Hp.V.all.in(Hp.V.cells(U32.to_nat(Lg.St.next(st)), Lg.St.cells(st), c), x, st, L) == True{} : Bool}) ->
+  {Hp.V.Held(x, SP.HSt(crg, st), L, c, d, t) && Hp.V.rc(U32.to_nat(Lg.St.next(st)), Lg.St.cells(st), c, d) &&
+    Hp.V.all.in(Hp.V.cells(U32.to_nat(Lg.St.next(st)), Lg.St.cells(st), c), x, SP.HSt(crg, st), L) == True{} : Bool}:
+  match st:
+    case Cr.Cir.State{+rg, +cl, +fr, +nx, +fi, +im, +pg, +lm, +inp, +ou, +on}:
+      +s0 : Cr.Cir.State = Cr.Cir.State{rg, cl, fr, nx, fi, im, pg, lm, inp, ou, on}
+      +s1 : Cr.Cir.State = Cr.Cir.State{crg, cl, fr, nx, fi, im, pg, lm, inp, ou, on}
+      +a = SS.V.held.at(x, meta, s0, c, d, t)
+      +b = Hp.V.in(x, s0, L, c)
+      +e = Hp.V.all.in(Hp.V.cells(U32.to_nat(nx), cl, c), x, s0, L)
+      +hab = VM.vm.and_l(a && b, e, hv)
+      +he : {Hp.V.all.in(Hp.V.cells(U32.to_nat(nx), cl, c), x, s1, L) == True{} : Bool} = VM.vm.and_r(a && b, e, hv)
+      +ha = VM.vm.and_l(a, b, hab)
+      +hb : {Hp.V.in(x, s1, L, c) == True{} : Bool} = VM.vm.and_r(a, b, hab)
+      +hh = vmd.v_held_at.fwd(x, meta, crg, s0, c, d, t, mp, ha)
+      +pis = Hp.V.is(Hp.V.at(x, s1, c, d), t)
+      +prc = Hp.V.rc(U32.to_nat(nx), cl, c, d)
+      +his = VM.vm.and_l(pis, prc, hh)
+      +hrc = VM.vm.and_r(pis, prc, hh)
+      +hHeld = VM.vm.and_i(Hp.V.in(x, s1, L, c), pis, hb, his)
+      VM.vm.and_i(Hp.V.Held(x, s1, L, c, d, t) && prc, Hp.V.all.in(Hp.V.cells(U32.to_nat(nx), cl, c), x, s1, L),
+        VM.vm.and_i(Hp.V.Held(x, s1, L, c, d, t), prc, hHeld, hrc), he)
+
+# the post of tot.inc.fn, read as IncPostSS
+def vmd.inc.post(+x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +st: Cr.Cir.State, +crg: List<&2, U32>,
+  +L: List<&2, U32>, +rs: List<&2, Hp.Rt>, +sp: U32, +fs: List<&2, A.AF>, +c: U32, +d: Nat, +t: Bk.Term,
+  +rm: VM.RefMetaOk(x, meta, Lg.St.cells(st)),
+  +hnr: {Nat.is_le(nregs, Lg.St.nregs(st)) == True{} : Bool},
+  +hsp: {List.get(&2, U32, crg, Mc.R.sp()) == Some{sp} : Maybe<&2, U32>},
+  +s1: Cr.Cir.State,
+  +h: {SP.FHeap(x, crg, s1, L, Con{Hp.Rt{c, d, t}, rs}, fs, []) && R.Kept(st, s1, L, []) &&
+    U32.is_eq(Lg.St.next(s1), Lg.St.next(st)) && Nat.is_le(R.Stat(s1), R.Stat(st)) &&
+    I.ImgOK.agree(x, Lg.St.cells(st), Lg.St.cells(s1)) == True{} : Bool}) ->
+  SB.IncPostSS(x, meta, nregs, st, L, rs, sp, fs, c, d, t, s1):
+  +q1 = SP.FHeap(x, crg, s1, L, Con{Hp.Rt{c, d, t}, rs}, fs, [])
+  +q2 = R.Kept(st, s1, L, [])
+  +q3 = U32.is_eq(Lg.St.next(s1), Lg.St.next(st))
+  +q4 = Nat.is_le(R.Stat(s1), R.Stat(st))
+  +q5 = I.ImgOK.agree(x, Lg.St.cells(st), Lg.St.cells(s1))
+  +h4 = VM.vm.and_l(q1 && q2 && q3 && q4, q5, h)
+  +g5 = VM.vm.and_r(q1 && q2 && q3 && q4, q5, h)
+  +h3 = VM.vm.and_l(q1 && q2 && q3, q4, h4)
+  +g4 = VM.vm.and_r(q1 && q2 && q3, q4, h4)
+  +h2 = VM.vm.and_l(q1 && q2, q3, h3)
+  +g3 = VM.vm.and_r(q1 && q2, q3, h3)
+  +g1 = VM.vm.and_l(q1, q2, h2)
+  +g2 = VM.vm.and_r(q1, q2, h2)
+  +hsame = VM.vm.and_r(Hp.Agree(L, Lg.St.cells(st), Lg.St.cells(s1)), R.Same(st, s1, []), g2)
+  +eregs = vmd.same_regs(st, s1, hsame)
+  +hnr1 : {Nat.is_le(nregs, Lg.St.nregs(s1)) == True{} : Bool} =
+    %Equal.sym(List<&2, U32>, Lg.St.regs(s1), Lg.St.regs(st), eregs) : {Nat.is_le(nregs, List.length(&2, U32, _)) == True{} : Bool}
+    hnr
+  +rm1 = VM.vm.ref_meta.agree(x, meta, Lg.St.cells(st), Lg.St.cells(s1), rm, g5)
+  +hcg = vmd.cgh.bwd(x, meta, nregs, crg, s1, L, Con{Hp.Rt{c, d, t}, rs}, sp, fs, [], rm1, hnr1,
+    vmd.sp_hst(crg, s1, sp, hsp), g1)
+  +hsf = vmd.same_fixed(st, s1, [], hsame)
+  +b1 = SS.CgH(x, meta, nregs, s1, L, Con{Hp.Rt{c, d, t}, rs}, sp, fs, [])
+  +b2 = SS.SameFixed(st, s1)
+  +r2 = VM.vm.and_i(b1, b2, hcg, hsf)
+  +r3 = VM.vm.and_i(b1 && b2, q5, r2, g5)
+  +r4 = VM.vm.and_i(b1 && b2 && q5, q3, r3, g3)
+  +r5 = VM.vm.and_i(b1 && b2 && q5 && q3, q4, r4, g4)
+  (r5, eregs)
+
+def vmd.inc.ssh(+extra: List<&2, Cr.Cir.Func>) -> vmd.IncSSH(extra):
+  +x => +meta => +nregs => +st => +L => +rs => +sp => +fs => +r => +c => +d => +t =>
+  +mp => +rm => +hic => +hcg0 => +hr0 => +hv0 => +hb0 =>
+    +crg = SB.sb.inc_regs(sp, c)
+    +hsp = SB.sb.inc_regs_sp(sp, c)
+    +hs = vmd.cgh.fwd(x, meta, nregs, crg, st, L, rs, sp, fs, [], mp, hic, SB.sb.inc_regs_len(sp, c),
+      vmd.sp_hst(crg, st, sp, hsp), hcg0)
+    +hn = vmd.inc_hn(x, meta, crg, st, L, c, d, t, mp, hv0)
+    +hnr = SB.sb.inc_hnr(x, meta, nregs, st, L, rs, sp, fs, hcg0)
+    t1 = SP.tot.inc.fn(R.Funcs(extra), x, crg, st, L, rs, fs, [], r, c, d, t, hs, hr0, hn, hb0)
+    VM.vm.tot_mono(R.Funcs(extra), True{}, Mc.M.inc(r), st, 0n,
+      s1 => {SP.FHeap(x, crg, s1, L, Con{Hp.Rt{c, d, t}, rs}, fs, []) && R.Kept(st, s1, L, []) &&
+        U32.is_eq(Lg.St.next(s1), Lg.St.next(st)) && Nat.is_le(R.Stat(s1), R.Stat(st)) &&
+        I.ImgOK.agree(x, Lg.St.cells(st), Lg.St.cells(s1)) == True{} : Bool},
+      s1 => SB.IncPostSS(x, meta, nregs, st, L, rs, sp, fs, c, d, t, s1), Lg.No, t1,
+      +s1 => h => vmd.inc.post(x, meta, nregs, st, crg, L, rs, sp, fs, c, d, t, rm, hnr, hsp, s1, h))

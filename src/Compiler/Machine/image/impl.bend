@@ -837,6 +837,127 @@ def img.cg.img0_eq(+ds: List<&2, Bk.Def>, +k: U32, +first: U32) ->
   {Hp.ImgOK.img0(I.Cx.of(ds, k, first)) == Cr.Cir.load(Mc.Img.cells(ds), 1, Cr.Cir.Cells.none{}) : Cr.Cir.Cells}:
   {==}
 
+def img.cg.bool_and_idemp(a: Bool, b: Bool) -> {Bool.and(Bool.and(a, b), b) == Bool.and(a, b) : Bool}:
+  match a b:
+    case False{} False{}:
+      {==}
+    case False{} True{}:
+      {==}
+    case True{} False{}:
+      {==}
+    case True{} True{}:
+      {==}
+
+def img.cg.word_and_idemp(n: Nat, a: Word(n), b: Word(n)) ->
+  {Word.and(n, Word.and(n, a, b), b) == Word.and(n, a, b) : Word(n)}:
+  match n:
+    case 0n:
+      match a b:
+        case WNil{} WNil{}:
+          {==}
+    case 1n+p:
+      match a b:
+        case WCon{+ab, +at} WCon{+bb, +bt}:
+          +eb = img.cg.bool_and_idemp(ab, bb)
+          +et = img.cg.word_and_idemp(p, at, bt)
+          %Equal.sym(Bool, Bool.and(Bool.and(ab, bb), bb), Bool.and(ab, bb), eb) :
+            {WCon{_, Word.and(p, Word.and(p, at, bt), bt)} == WCon{Bool.and(ab, bb), Word.and(p, at, bt)} : Word(1n+p)}
+          Equal.cong(Word(p), Word(1n+p), t => WCon{Bool.and(ab, bb), t},
+            Word.and(p, Word.and(p, at, bt), bt), Word.and(p, at, bt), et)
+
+def img.cg.and_idemp(a: U32, b: U32) -> {U32.and(U32.and(a, b), b) == U32.and(a, b) : U32}:
+  match a b:
+    case U32{+aw} U32{+bw}:
+      Equal.cong(Word(32n), U32, w => U32{w},
+        Word.and(32n, Word.and(32n, aw, bw), bw), Word.and(32n, aw, bw),
+        img.cg.word_and_idemp(32n, aw, bw))
+
+# on a Ref/free cell, the snap gives the low 8 bits
+def img.cg.low255(+rt: Bool, +meta: Mc.Img.Trie, +a: U32, +b: U32, +mt: Maybe<&2, Bk.Term>,
+  +h: {Hp.ImgOK.snap.f3(True{}, rt, meta, a, b, mt) == True{} : Bool}) ->
+  {U32.and(a, 255) == U32.and(b, 255) : U32}:
+  +A = U32.is_eq(a, b)
+  +B = U32.is_eq(a, U32.and(b, 255))
+  +C = U32.is_eq(U32.and(a, 255), U32.and(b, 255))
+  +D = Bool.not(rt) || Hp.ImgOK.mb.refmeta(meta, a, mt)
+  K.bool.case(A, {U32.and(a, 255) == U32.and(b, 255) : U32},
+    ha => Equal.cong(U32, U32, z => U32.and(z, 255), a, b, img.u32.eq_ok(a, b, ha)),
+    hna => K.bool.case(B, {U32.and(a, 255) == U32.and(b, 255) : U32},
+      hb =>
+        +eb = Equal.sym(U32, a, U32.and(b, 255), img.u32.eq_ok(a, U32.and(b, 255), hb))
+        %eb : {U32.and(_, 255) == U32.and(b, 255) : U32}
+        img.cg.and_idemp(b, 255),
+      hnb =>
+        +h1 = {(%hna : {Bool.or(Bool.or(_, B), Bool.and(C, D)) == True{} : Bool}; h) :
+          {Bool.or(Bool.or(False{}, B), Bool.and(C, D)) == True{} : Bool}}
+        +h2 = {(%hnb : {Bool.or(Bool.or(False{}, _), Bool.and(C, D)) == True{} : Bool}; h1) :
+          {Bool.or(Bool.or(False{}, False{}), Bool.and(C, D)) == True{} : Bool}}
+        img.u32.eq_ok(U32.and(a, 255), U32.and(b, 255), K.bool.and_l(C, D, h2))))
+
+def img.cg.f3_trans(st: Bool, +rt: Bool, +meta: Mc.Img.Trie, +meta2: Mc.Img.Trie, +meta3: Mc.Img.Trie,
+  +a2: U32, +a: U32, +b: U32, +mt: Maybe<&2, Bk.Term>, +mt2: Maybe<&2, Bk.Term>, +mt3: Maybe<&2, Bk.Term>,
+  +h1: {Hp.ImgOK.snap.f3(st, rt, meta, a, b, mt) == True{} : Bool},
+  +h2: {Hp.ImgOK.snap.f3(st, False{}, meta2, a2, a, mt2) == True{} : Bool}) ->
+  {Hp.ImgOK.snap.f3(st, False{}, meta3, a2, b, mt3) == True{} : Bool}:
+  match st:
+    case False{}:
+      img.u32.eq_of(a2, b, Equal.trans(U32, a2, a, b, img.u32.eq_ok(a2, a, h2), img.u32.eq_ok(a, b, h1)))
+    case True{}:
+      +e = Equal.trans(U32, U32.and(a2, 255), U32.and(a, 255), U32.and(b, 255),
+        img.cg.low255(False{}, meta2, a2, a, mt2, h2), img.cg.low255(rt, meta, a, b, mt, h1))
+      K.bool.or_r(U32.is_eq(a2, b) || U32.is_eq(a2, U32.and(b, 255)),
+        U32.is_eq(U32.and(a2, 255), U32.and(b, 255)) && (Bool.not(False{}) || Hp.ImgOK.mb.refmeta(meta3, a2, mt3)),
+        K.bool.and_i(U32.is_eq(U32.and(a2, 255), U32.and(b, 255)), Bool.not(False{}) || Hp.ImgOK.mb.refmeta(meta3, a2, mt3),
+          img.u32.eq_of(U32.and(a2, 255), U32.and(b, 255), e), {==}))
+
+# a cell that snaps to m0 in m, and whose m2 snaps to m (the meta aside), snaps to m0 in m2
+def img.cg.cell_trans(+rq: Bool, +x: Hp.Cx, +meta: Mc.Img.Trie, +meta2: Mc.Img.Trie, +meta3: Mc.Img.Trie,
+  +m0: Cr.Cir.Cells, +m: Cr.Cir.Cells, +m2: Cr.Cir.Cells, +c: U32,
+  +h1: {Hp.ImgOK.snap.cell(rq, x, meta, m0, m, c) == True{} : Bool},
+  +h2: {Hp.ImgOK.snap.cell(False{}, x, meta2, m, m2, c) == True{} : Bool}) ->
+  {Hp.ImgOK.snap.cell(False{}, x, meta3, m0, m2, c) == True{} : Bool}:
+  +mt = Hp.V.img.at(Hp.Cx.img(x), c)
+  +st0 = U32.is_eq(Hp.Tg(m0, c), Mc.T.ref()) || U32.is_eq(Hp.Tg(m0, c), Mc.K.free())
+  +p1 = U32.is_eq(Hp.Fd(0n, m, c), Hp.Fd(0n, m0, c))
+  +p2 = U32.is_eq(Hp.Fd(2n, m, c), Hp.Fd(2n, m0, c))
+  +p3 = Hp.ImgOK.snap.f3(st0, rq && U32.is_eq(Hp.Tg(m0, c), Mc.T.ref()), meta, Hp.Fd(3n, m, c), Hp.Fd(3n, m0, c), mt)
+  +q1 = U32.is_eq(Hp.Fd(0n, m2, c), Hp.Fd(0n, m, c))
+  +q2 = U32.is_eq(Hp.Fd(2n, m2, c), Hp.Fd(2n, m, c))
+  +q3 = Hp.ImgOK.snap.f3(U32.is_eq(Hp.Tg(m, c), Mc.T.ref()) || U32.is_eq(Hp.Tg(m, c), Mc.K.free()), False{},
+    meta2, Hp.Fd(3n, m2, c), Hp.Fd(3n, m, c), mt)
+  +e0a = img.u32.eq_ok(Hp.Fd(0n, m, c), Hp.Fd(0n, m0, c), img.bool.and3_1(p1, p2, p3, h1))
+  +e0b = img.u32.eq_ok(Hp.Fd(0n, m2, c), Hp.Fd(0n, m, c), img.bool.and3_1(q1, q2, q3, h2))
+  +e2a = img.u32.eq_ok(Hp.Fd(2n, m, c), Hp.Fd(2n, m0, c), img.bool.and3_2(p1, p2, p3, h1))
+  +e2b = img.u32.eq_ok(Hp.Fd(2n, m2, c), Hp.Fd(2n, m, c), img.bool.and3_2(q1, q2, q3, h2))
+  +etg = Equal.cong(U32, U32, z => U32.and(z, 63), Hp.Fd(0n, m, c), Hp.Fd(0n, m0, c), e0a)
+  +h3 = img.bool.and3_3(q1, q2, q3, h2)
+  +h3b = {(%etg : {Hp.ImgOK.snap.f3(U32.is_eq(_, Mc.T.ref()) || U32.is_eq(_, Mc.K.free()), False{},
+      meta2, Hp.Fd(3n, m2, c), Hp.Fd(3n, m, c), mt) == True{} : Bool}; h3) :
+    {Hp.ImgOK.snap.f3(st0, False{}, meta2, Hp.Fd(3n, m2, c), Hp.Fd(3n, m, c), mt) == True{} : Bool}}
+  img.bool.and3_i(U32.is_eq(Hp.Fd(0n, m2, c), Hp.Fd(0n, m0, c)), U32.is_eq(Hp.Fd(2n, m2, c), Hp.Fd(2n, m0, c)),
+    Hp.ImgOK.snap.f3(st0, False{}, meta3, Hp.Fd(3n, m2, c), Hp.Fd(3n, m0, c), mt),
+    img.u32.eq_of(Hp.Fd(0n, m2, c), Hp.Fd(0n, m0, c), Equal.trans(U32, Hp.Fd(0n, m2, c), Hp.Fd(0n, m, c), Hp.Fd(0n, m0, c), e0b, e0a)),
+    img.u32.eq_of(Hp.Fd(2n, m2, c), Hp.Fd(2n, m0, c), Equal.trans(U32, Hp.Fd(2n, m2, c), Hp.Fd(2n, m, c), Hp.Fd(2n, m0, c), e2b, e2a)),
+    img.cg.f3_trans(st0, rq && U32.is_eq(Hp.Tg(m0, c), Mc.T.ref()), meta, meta2, meta3,
+      Hp.Fd(3n, m2, c), Hp.Fd(3n, m, c), Hp.Fd(3n, m0, c), mt, mt, mt, img.bool.and3_3(p1, p2, p3, h1), h3b))
+
+def img.cg.go_trans(n: Nat, +c: U32, +rq: Bool, +x: Hp.Cx, +meta: Mc.Img.Trie, +meta2: Mc.Img.Trie, +meta3: Mc.Img.Trie,
+  +m0: Cr.Cir.Cells, +m: Cr.Cir.Cells, +m2: Cr.Cir.Cells,
+  +h1: {Hp.ImgOK.snap.go(n, c, rq, x, meta, m0, m) == True{} : Bool},
+  +h2: {Hp.ImgOK.snap.go(n, c, False{}, x, meta2, m, m2) == True{} : Bool}) ->
+  {Hp.ImgOK.snap.go(n, c, False{}, x, meta3, m0, m2) == True{} : Bool}:
+  match n:
+    case 0n:
+      {==}
+    case 1n+j:
+      K.bool.and_i(Hp.ImgOK.snap.cell(False{}, x, meta3, m0, m2, c), Hp.ImgOK.snap.go(j, U32.inc(c), False{}, x, meta3, m0, m2),
+        img.cg.cell_trans(rq, x, meta, meta2, meta3, m0, m, m2, c,
+          K.bool.and_l(Hp.ImgOK.snap.cell(rq, x, meta, m0, m, c), Hp.ImgOK.snap.go(j, U32.inc(c), rq, x, meta, m0, m), h1),
+          K.bool.and_l(Hp.ImgOK.snap.cell(False{}, x, meta2, m, m2, c), Hp.ImgOK.snap.go(j, U32.inc(c), False{}, x, meta2, m, m2), h2)),
+        img.cg.go_trans(j, U32.inc(c), rq, x, meta, meta2, meta3, m0, m, m2,
+          K.bool.and_r(Hp.ImgOK.snap.cell(rq, x, meta, m0, m, c), Hp.ImgOK.snap.go(j, U32.inc(c), rq, x, meta, m0, m), h1),
+          K.bool.and_r(Hp.ImgOK.snap.cell(False{}, x, meta2, m, m2, c), Hp.ImgOK.snap.go(j, U32.inc(c), False{}, x, meta2, m, m2), h2)))
+
 def img.cg.f3_refl(st: Bool, +rt: Bool, +meta: Mc.Img.Trie, +d: U32, +mt: Maybe<&2, Bk.Term>) ->
   {Hp.ImgOK.snap.f3(st, rt, meta, d, d, mt) == True{} : Bool}:
   match st:
@@ -847,27 +968,27 @@ def img.cg.f3_refl(st: Bool, +rt: Bool, +meta: Mc.Img.Trie, +d: U32, +mt: Maybe<
     case False{}:
       img.u32.eq_refl(d)
 
-def img.cg.go_refl(n: Nat, +c: U32, +x: Hp.Cx, +meta: Mc.Img.Trie, +m0: Cr.Cir.Cells) ->
-  {Hp.ImgOK.snap.go(n, c, x, meta, m0, m0) == True{} : Bool}:
+def img.cg.go_refl(n: Nat, +c: U32, +rq: Bool, +x: Hp.Cx, +meta: Mc.Img.Trie, +m0: Cr.Cir.Cells) ->
+  {Hp.ImgOK.snap.go(n, c, rq, x, meta, m0, m0) == True{} : Bool}:
   match n:
     case 0n:
       {==}
     case 1n+j:
-      K.bool.and_i(Hp.ImgOK.snap.cell(x, meta, m0, m0, c), Hp.ImgOK.snap.go(j, U32.inc(c), x, meta, m0, m0),
+      K.bool.and_i(Hp.ImgOK.snap.cell(rq, x, meta, m0, m0, c), Hp.ImgOK.snap.go(j, U32.inc(c), rq, x, meta, m0, m0),
         img.bool.and3_i(U32.is_eq(Hp.Fd(0n, m0, c), Hp.Fd(0n, m0, c)), U32.is_eq(Hp.Fd(2n, m0, c), Hp.Fd(2n, m0, c)),
-          Hp.ImgOK.snap.f3(U32.is_eq(Hp.Tg(m0, c), Mc.T.ref()) || U32.is_eq(Hp.Tg(m0, c), Mc.K.free()), U32.is_eq(Hp.Tg(m0, c), Mc.T.ref()),
+          Hp.ImgOK.snap.f3(U32.is_eq(Hp.Tg(m0, c), Mc.T.ref()) || U32.is_eq(Hp.Tg(m0, c), Mc.K.free()), rq && U32.is_eq(Hp.Tg(m0, c), Mc.T.ref()),
             meta, Hp.Fd(3n, m0, c), Hp.Fd(3n, m0, c), Hp.V.img.at(Hp.Cx.img(x), c)),
           img.u32.eq_refl(Hp.Fd(0n, m0, c)), img.u32.eq_refl(Hp.Fd(2n, m0, c)),
-          img.cg.f3_refl(U32.is_eq(Hp.Tg(m0, c), Mc.T.ref()) || U32.is_eq(Hp.Tg(m0, c), Mc.K.free()), U32.is_eq(Hp.Tg(m0, c), Mc.T.ref()),
+          img.cg.f3_refl(U32.is_eq(Hp.Tg(m0, c), Mc.T.ref()) || U32.is_eq(Hp.Tg(m0, c), Mc.K.free()), rq && U32.is_eq(Hp.Tg(m0, c), Mc.T.ref()),
             meta, Hp.Fd(3n, m0, c), Hp.V.img.at(Hp.Cx.img(x), c))),
-        img.cg.go_refl(j, U32.inc(c), x, meta, m0))
+        img.cg.go_refl(j, U32.inc(c), rq, x, meta, m0))
 
-def img.cg.cell_frame(+x: Hp.Cx, +meta: Mc.Img.Trie, +m0: Cr.Cir.Cells, +m: Cr.Cir.Cells, +m2: Cr.Cir.Cells, +c: U32,
+def img.cg.cell_frame(+rq: Bool, +x: Hp.Cx, +meta: Mc.Img.Trie, +m0: Cr.Cir.Cells, +m: Cr.Cir.Cells, +m2: Cr.Cir.Cells, +c: U32,
   +hs: {Hp.V.same(m, m2, c) == True{} : Bool},
-  +h: {Hp.ImgOK.snap.cell(x, meta, m0, m, c) == True{} : Bool}) ->
-  {Hp.ImgOK.snap.cell(x, meta, m0, m2, c) == True{} : Bool}:
+  +h: {Hp.ImgOK.snap.cell(rq, x, meta, m0, m, c) == True{} : Bool}) ->
+  {Hp.ImgOK.snap.cell(rq, x, meta, m0, m2, c) == True{} : Bool}:
   +st = U32.is_eq(Hp.Tg(m0, c), Mc.T.ref()) || U32.is_eq(Hp.Tg(m0, c), Mc.K.free())
-  +rt = U32.is_eq(Hp.Tg(m0, c), Mc.T.ref())
+  +rt = rq && U32.is_eq(Hp.Tg(m0, c), Mc.T.ref())
   +mt = Hp.V.img.at(Hp.Cx.img(x), c)
   +e0 = Equal.sym(U32, Hp.Fd(0n, m2, c), Hp.Fd(0n, m, c), img.same.f0(m, m2, c, hs))
   +e2 = Equal.sym(U32, Hp.Fd(2n, m2, c), Hp.Fd(2n, m, c), img.same.f2(m, m2, c, hs))
@@ -880,42 +1001,81 @@ def img.cg.cell_frame(+x: Hp.Cx, +meta: Mc.Img.Trie, +m0: Cr.Cir.Cells, +m: Cr.C
     Hp.ImgOK.snap.f3(st, rt, meta, _, Hp.Fd(3n, m0, c), mt) == True{} : Bool}
   h
 
-def img.cg.go_frame(n: Nat, +c: U32, +x: Hp.Cx, +meta: Mc.Img.Trie, +m0: Cr.Cir.Cells, +m: Cr.Cir.Cells, +m2: Cr.Cir.Cells,
+def img.cg.go_frame(n: Nat, +c: U32, +rq: Bool, +x: Hp.Cx, +meta: Mc.Img.Trie, +m0: Cr.Cir.Cells, +m: Cr.Cir.Cells, +m2: Cr.Cir.Cells,
   +ha: {I.ImgOK.agree.go(n, c, m, m2) == True{} : Bool},
-  +h: {Hp.ImgOK.snap.go(n, c, x, meta, m0, m) == True{} : Bool}) ->
-  {Hp.ImgOK.snap.go(n, c, x, meta, m0, m2) == True{} : Bool}:
+  +h: {Hp.ImgOK.snap.go(n, c, rq, x, meta, m0, m) == True{} : Bool}) ->
+  {Hp.ImgOK.snap.go(n, c, rq, x, meta, m0, m2) == True{} : Bool}:
   match n:
     case 0n:
       {==}
     case 1n+j:
-      K.bool.and_i(Hp.ImgOK.snap.cell(x, meta, m0, m2, c), Hp.ImgOK.snap.go(j, U32.inc(c), x, meta, m0, m2),
-        img.cg.cell_frame(x, meta, m0, m, m2, c,
+      K.bool.and_i(Hp.ImgOK.snap.cell(rq, x, meta, m0, m2, c), Hp.ImgOK.snap.go(j, U32.inc(c), rq, x, meta, m0, m2),
+        img.cg.cell_frame(rq, x, meta, m0, m, m2, c,
           K.bool.and_l(Hp.V.same(m, m2, c), I.ImgOK.agree.go(j, U32.inc(c), m, m2), ha),
-          K.bool.and_l(Hp.ImgOK.snap.cell(x, meta, m0, m, c), Hp.ImgOK.snap.go(j, U32.inc(c), x, meta, m0, m), h)),
-        img.cg.go_frame(j, U32.inc(c), x, meta, m0, m, m2,
+          K.bool.and_l(Hp.ImgOK.snap.cell(rq, x, meta, m0, m, c), Hp.ImgOK.snap.go(j, U32.inc(c), rq, x, meta, m0, m), h)),
+        img.cg.go_frame(j, U32.inc(c), rq, x, meta, m0, m, m2,
           K.bool.and_r(Hp.V.same(m, m2, c), I.ImgOK.agree.go(j, U32.inc(c), m, m2), ha),
-          K.bool.and_r(Hp.ImgOK.snap.cell(x, meta, m0, m, c), Hp.ImgOK.snap.go(j, U32.inc(c), x, meta, m0, m), h)))
+          K.bool.and_r(Hp.ImgOK.snap.cell(rq, x, meta, m0, m, c), Hp.ImgOK.snap.go(j, U32.inc(c), rq, x, meta, m0, m), h)))
 
+# the two ranges of the image (1 to 282, 308 to im) snap to m0 in m
+def img.cg.Pair(+rq: Bool, +x: Hp.Cx, +meta: Mc.Img.Trie, +m0: Cr.Cir.Cells, +m: Cr.Cir.Cells) -> Bool:
+  Hp.ImgOK.snap.go(282n, 1, rq, x, meta, m0, m) &&
+    Hp.ImgOK.snap.go(Nat.sub(U32.to_nat(Hp.Cx.im(x)), 307n), Mc.I.book(), rq, x, meta, m0, m)
+
+def img.cg.pair_frame(+rq: Bool, +x: Hp.Cx, +meta: Mc.Img.Trie, +m0: Cr.Cir.Cells, +m: Cr.Cir.Cells, +m2: Cr.Cir.Cells,
+  +ha1: {I.ImgOK.agree.go(282n, 1, m, m2) == True{} : Bool},
+  +ha2: {I.ImgOK.agree.go(Nat.sub(U32.to_nat(Hp.Cx.im(x)), 307n), Mc.I.book(), m, m2) == True{} : Bool},
+  +h: {img.cg.Pair(rq, x, meta, m0, m) == True{} : Bool}) -> {img.cg.Pair(rq, x, meta, m0, m2) == True{} : Bool}:
+  +n2 = Nat.sub(U32.to_nat(Hp.Cx.im(x)), 307n)
+  K.bool.and_i(Hp.ImgOK.snap.go(282n, 1, rq, x, meta, m0, m2), Hp.ImgOK.snap.go(n2, Mc.I.book(), rq, x, meta, m0, m2),
+    img.cg.go_frame(282n, 1, rq, x, meta, m0, m, m2, ha1,
+      K.bool.and_l(Hp.ImgOK.snap.go(282n, 1, rq, x, meta, m0, m), Hp.ImgOK.snap.go(n2, Mc.I.book(), rq, x, meta, m0, m), h)),
+    img.cg.go_frame(n2, Mc.I.book(), rq, x, meta, m0, m, m2, ha2,
+      K.bool.and_r(Hp.ImgOK.snap.go(282n, 1, rq, x, meta, m0, m), Hp.ImgOK.snap.go(n2, Mc.I.book(), rq, x, meta, m0, m), h)))
+
+def img.cg.pair_refl(+rq: Bool, +x: Hp.Cx, +meta: Mc.Img.Trie, +m0: Cr.Cir.Cells) -> {img.cg.Pair(rq, x, meta, m0, m0) == True{} : Bool}:
+  +n2 = Nat.sub(U32.to_nat(Hp.Cx.im(x)), 307n)
+  K.bool.and_i(Hp.ImgOK.snap.go(282n, 1, rq, x, meta, m0, m0), Hp.ImgOK.snap.go(n2, Mc.I.book(), rq, x, meta, m0, m0),
+    img.cg.go_refl(282n, 1, rq, x, meta, m0), img.cg.go_refl(n2, Mc.I.book(), rq, x, meta, m0))
+
+def img.cg.pair_trans(+rq: Bool, +x: Hp.Cx, +meta: Mc.Img.Trie, +meta2: Mc.Img.Trie, +meta3: Mc.Img.Trie,
+  +m0: Cr.Cir.Cells, +m: Cr.Cir.Cells, +m2: Cr.Cir.Cells,
+  +h1: {img.cg.Pair(rq, x, meta, m0, m) == True{} : Bool},
+  +h2: {img.cg.Pair(False{}, x, meta2, m, m2) == True{} : Bool}) -> {img.cg.Pair(False{}, x, meta3, m0, m2) == True{} : Bool}:
+  +n2 = Nat.sub(U32.to_nat(Hp.Cx.im(x)), 307n)
+  K.bool.and_i(Hp.ImgOK.snap.go(282n, 1, False{}, x, meta3, m0, m2), Hp.ImgOK.snap.go(n2, Mc.I.book(), False{}, x, meta3, m0, m2),
+    img.cg.go_trans(282n, 1, rq, x, meta, meta2, meta3, m0, m, m2,
+      K.bool.and_l(Hp.ImgOK.snap.go(282n, 1, rq, x, meta, m0, m), Hp.ImgOK.snap.go(n2, Mc.I.book(), rq, x, meta, m0, m), h1),
+      K.bool.and_l(Hp.ImgOK.snap.go(282n, 1, False{}, x, meta2, m, m2), Hp.ImgOK.snap.go(n2, Mc.I.book(), False{}, x, meta2, m, m2), h2)),
+    img.cg.go_trans(n2, Mc.I.book(), rq, x, meta, meta2, meta3, m0, m, m2,
+      K.bool.and_r(Hp.ImgOK.snap.go(282n, 1, rq, x, meta, m0, m), Hp.ImgOK.snap.go(n2, Mc.I.book(), rq, x, meta, m0, m), h1),
+      K.bool.and_r(Hp.ImgOK.snap.go(282n, 1, False{}, x, meta2, m, m2), Hp.ImgOK.snap.go(n2, Mc.I.book(), False{}, x, meta2, m, m2), h2)))
+
+# Hp.ImgOK.cgw / Hp.ImgOK.low are Pair at img0
 def img.cg.wframe(+x: Hp.Cx, +meta: Mc.Img.Trie, +m: Cr.Cir.Cells, +m2: Cr.Cir.Cells,
   +ha1: {I.ImgOK.agree.go(282n, 1, m, m2) == True{} : Bool},
   +ha2: {I.ImgOK.agree.go(Nat.sub(U32.to_nat(Hp.Cx.im(x)), 307n), Mc.I.book(), m, m2) == True{} : Bool},
   +h: {Hp.ImgOK.cgw(x, meta, m) == True{} : Bool}) -> {Hp.ImgOK.cgw(x, meta, m2) == True{} : Bool}:
-  +n2 = Nat.sub(U32.to_nat(Hp.Cx.im(x)), 307n)
-  +m0 = Hp.ImgOK.img0(x)
-  K.bool.and_i(Hp.ImgOK.snap.go(282n, 1, x, meta, m0, m2), Hp.ImgOK.snap.go(n2, Mc.I.book(), x, meta, m0, m2),
-    img.cg.go_frame(282n, 1, x, meta, m0, m, m2, ha1,
-      K.bool.and_l(Hp.ImgOK.snap.go(282n, 1, x, meta, m0, m), Hp.ImgOK.snap.go(n2, Mc.I.book(), x, meta, m0, m), h)),
-    img.cg.go_frame(n2, Mc.I.book(), x, meta, m0, m, m2, ha2,
-      K.bool.and_r(Hp.ImgOK.snap.go(282n, 1, x, meta, m0, m), Hp.ImgOK.snap.go(n2, Mc.I.book(), x, meta, m0, m), h)))
+  img.cg.pair_frame(True{}, x, meta, Hp.ImgOK.img0(x), m, m2, ha1, ha2, h)
+
+def img.cg.lframe(+x: Hp.Cx, +m: Cr.Cir.Cells, +m2: Cr.Cir.Cells,
+  +ha1: {I.ImgOK.agree.go(282n, 1, m, m2) == True{} : Bool},
+  +ha2: {I.ImgOK.agree.go(Nat.sub(U32.to_nat(Hp.Cx.im(x)), 307n), Mc.I.book(), m, m2) == True{} : Bool},
+  +h: {Hp.ImgOK.low(x, m) == True{} : Bool}) -> {Hp.ImgOK.low(x, m2) == True{} : Bool}:
+  img.cg.pair_frame(False{}, x, Mc.Img.Trie.none{}, Hp.ImgOK.img0(x), m, m2, ha1, ha2, h)
+
+# cgw (any meta) and a meta-free snap of m2 to m give low of m2
+def img.cg.low_of(+rq: Bool, +x: Hp.Cx, +meta: Mc.Img.Trie, +meta2: Mc.Img.Trie, +m: Cr.Cir.Cells, +m2: Cr.Cir.Cells,
+  +h1: {img.cg.Pair(rq, x, meta, Hp.ImgOK.img0(x), m) == True{} : Bool},
+  +h2: {img.cg.Pair(False{}, x, meta2, m, m2) == True{} : Bool}) -> {Hp.ImgOK.low(x, m2) == True{} : Bool}:
+  img.cg.pair_trans(rq, x, meta, meta2, Mc.Img.Trie.none{}, Hp.ImgOK.img0(x), m, m2, h1, h2)
+
+def img.cg.low_of_cg(+x: Hp.Cx, +m: Cr.Cir.Cells, +h: {Hp.ImgOK.cg(x, m) == True{} : Bool}) -> {Hp.ImgOK.low(x, m) == True{} : Bool}:
+  img.cg.low_of(True{}, x, Hp.CgMeta(Hp.Cx.ds(x)), Mc.Img.Trie.none{}, m, m, h, img.cg.pair_refl(False{}, x, Mc.Img.Trie.none{}, m))
 
 def img.cg.start(+ds: List<&2, Bk.Def>, +k: U32, +first: U32) ->
   {Hp.ImgOK.cg(I.Cx.of(ds, k, first), Cr.Cir.load(Mc.Img.cells(ds), 1, Cr.Cir.Cells.none{})) == True{} : Bool}:
-  +x = I.Cx.of(ds, k, first)
-  +m0 = Cr.Cir.load(Mc.Img.cells(ds), 1, Cr.Cir.Cells.none{})
-  +meta = Hp.CgMeta(ds)
-  +n2 = Nat.sub(U32.to_nat(Hp.Cx.im(x)), 307n)
-  K.bool.and_i(Hp.ImgOK.snap.go(282n, 1, x, meta, m0, m0), Hp.ImgOK.snap.go(n2, Mc.I.book(), x, meta, m0, m0),
-    img.cg.go_refl(282n, 1, x, meta, m0), img.cg.go_refl(n2, Mc.I.book(), x, meta, m0))
+  img.cg.pair_refl(True{}, I.Cx.of(ds, k, first), Hp.CgMeta(ds), Cr.Cir.load(Mc.Img.cells(ds), 1, Cr.Cir.Cells.none{}))
 
 # Proof of img.frame
 # ------------------
