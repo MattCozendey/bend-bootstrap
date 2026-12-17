@@ -2074,7 +2074,7 @@ def ok.ref_call.other(
   +hlen: {List.length(&2, Nat, rs) == nargs : Nat},
   +ecd: {can_direct == (U32.is_ne(C.Cg.info.id(cinfo), 0) && Nat.is_eq(nargs, C.Cg.info.arity(cinfo)) &&
         U32.is_eq(aqm, C.Cg.info.qmask(cinfo)) && U32.is_lt(C.Cg.info.depth(cinfo), 10) &&
-        U32.is_ne(rat, 0) && (tail || (C.Cg.info.pure(cinfo) && Bool.not(C.Cg.info.has_nt(cinfo))))) : Bool}
+        U32.is_ne(rat, 0) && tail) : Bool}
 ) -> MOutOk(fs, nr, hi, C.Cg.ref_call.other(can_direct, tail, ctx, owned, rat, cat, args, rs, dst, nr,
       C.Cg.info.id(cinfo), C.Cg.info.depth(cinfo), C.Cg.info.pure(cinfo), C.Cg.info.has_nt(cinfo))):
   match can_direct:
@@ -2091,7 +2091,7 @@ def ok.ref_call.other(
       +b2 = b1 && U32.is_eq(aqm, cqm)
       +b3 = b2 && U32.is_lt(cdp, 10)
       +b4 = b3 && U32.is_ne(rat, 0)
-      +b5 = tail || (cpure && Bool.not(chnt))
+      +b5 = tail
       +h4 = P.and.l(b4, b5, Equal.sym(Bool, True{}, b4 && b5, ecd))
       +h3 = P.and.l(b3, U32.is_ne(rat, 0), h4)
       +h2 = P.and.l(b2, U32.is_lt(cdp, 10), h3)
@@ -2137,7 +2137,7 @@ def ref_call.prim.body(
       +rat = Mc.Img.trie.find(rc, hk_name)
       +cat = Mc.Img.trie.find(consts, hk_name)
       +can_direct = U32.is_ne(cid, 0) && Nat.is_eq(nargs, car) && U32.is_eq(aqm, cqm) &&
-        U32.is_lt(cdp, 10) && U32.is_ne(rat, 0) && (tail || (cpure && Bool.not(chnt)))
+        U32.is_lt(cdp, 10) && U32.is_ne(rat, 0) && tail
       C.Cg.ref_call.other(can_direct, tail, ctx, owned, rat, cat,
         args, rs, dst, nr, cid, cdp, cpure, chnt)
 
@@ -2159,7 +2159,7 @@ def ok.ref_call.prim.other(
         P.trie.all.find(info => {S.Info.ok(fs, info) == True{} : Bool}, cg, hk_name, {==}, hcg)
       +cd = U32.is_ne(C.Cg.info.id(cinfo), 0) && Nat.is_eq(nargs, C.Cg.info.arity(cinfo)) &&
         U32.is_eq(aqm, C.Cg.info.qmask(cinfo)) && U32.is_lt(C.Cg.info.depth(cinfo), 10) &&
-        U32.is_ne(rat, 0) && (tail || (C.Cg.info.pure(cinfo) && Bool.not(C.Cg.info.has_nt(cinfo))))
+        U32.is_ne(rat, 0) && tail
       ok.ref_call.other(fs, cd, tail, C.Cg.Ctx{sk, sat, sm, kar, sqm, ids, refs, rc, meta, consts, cg},
         owned, rat, cat, args, rs, dst, nr, hi,
         cinfo, nargs, aqm, hd, hk, hown, hrs, hdst, hhi, hinfo, hlen, {==})

@@ -202,9 +202,9 @@ def lp.TW(+funcs: List<&2, Cr.Cir.Func>, +e: lp.E, +st: Cr.Cir.State) -> Type:
 def lp.Lx(+e: lp.E, +nw: List<&2, U32>) -> List<&2, U32>:
   List.append(&2, U32, nw, lp.L0(e))
 
-# all live cells: the root, the copy's, the cells at the call
+# all live cells: the copy's, the root, the cells at the call
 def lp.LA(+e: lp.E, +nw: List<&2, U32>) -> List<&2, U32>:
-  Con{lp.croot(e), lp.Lx(e, nw)}
+  List.append(&2, U32, nw, Con{lp.croot(e), lp.L0(e)})
 
 # Cnt, where a BUILD cell has one pointer
 def lp.CntB(cs: List<&2, U32>, +m: Cr.Cir.Cells, +L: List<&2, U32>, +rs: List<&2, Hp.Rt>) -> Bool:
@@ -238,3 +238,89 @@ def lp.GI(+e: lp.E, +m: Cr.Cir.Cells, +fr: U32, +nx: U32, +pg: U32, +nw: List<&2
 # chain cells their field 1
 def lp.GD(+e: lp.E, +m: Cr.Cir.Cells) -> Type:
   P.cp.SameIn(lp.L0(e), lp.x(e), lp.m0(e), m) & P.cp.SameF1(lp.ns(e), lp.m0(e), m)
+
+# =============================================================================
+# Section 3: pieces, their sources and their copies; the node law's type
+# =============================================================================
+
+# a piece of the source that the loop copies into one new cell: a term, or
+# the auxiliary pair of a Mat/Eql/Rwt (its tag and its two subterms)
+type lp.Pc is Data:
+  lp.Pc.t{u: Bk.Term}
+  lp.Pc.a{tg: U32, a: Bk.Term, b: Bk.Term}
+
+# the most new cells that a piece's copy makes
+def lp.tc(P: lp.Pc) -> Nat:
+  match P:
+    case lp.Pc.t{u}:
+      P.cp.tcells(u)
+    case lp.Pc.a{_, a, b}:
+      1n+Nat.add(P.cp.tcells(a), P.cp.tcells(b))
+
+# the source depth of the output depth cj
+def lp.D(+e: lp.E, +cj: Nat) -> Nat:
+  Nat.add(lp.d0(e), cj)
+
+# the cell s holds the piece P in the cells at the call, read g levels deep,
+# at the output depth cj
+def lp.Src(+e: lp.E, g: Nat, P: lp.Pc, +s: U32, +cj: Nat) -> Type:
+  match P:
+    case lp.Pc.t{u}:
+      {Hp.V.tm(g, lp.x(e), lp.m0(e), s, lp.D(e, cj)) == Some{u} : Maybe<&2, Bk.Term>}
+    case lp.Pc.a{tg, a, b}:
+      match g:
+        case 0n:
+          Empty
+        case 1n+f:
+          {Hp.V.aux.chk(lp.m0(e), s, tg) == True{} : Bool} &
+            ({Hp.V.tm(f, lp.x(e), lp.m0(e), Hp.Fd(2n, lp.m0(e), s), Nat.add(lp.D(e, cj), Hs.Tbl.bind(tg, 2n))) == Some{a} : Maybe<&2, Bk.Term>} &
+              {Hp.V.tm(f, lp.x(e), lp.m0(e), Hp.Fd(3n, lp.m0(e), s), lp.D(e, cj)) == Some{b} : Maybe<&2, Bk.Term>})
+
+# the cell o of the cells m holds the copy of the piece P, read G levels deep,
+# at the depth cj
+def lp.Out(+e: lp.E, G: Nat, P: lp.Pc, +o: U32, +cj: Nat, +m: Cr.Cir.Cells) -> Type:
+  match P:
+    case lp.Pc.t{u}:
+      {Hp.V.tm(G, lp.x(e), m, o, cj) == Some{lp.out(e, u, cj)} : Maybe<&2, Bk.Term>} &
+        {Hp.V.rc(G, m, o, cj) == True{} : Bool}
+    case lp.Pc.a{tg, a, b}:
+      match G:
+        case 0n:
+          Empty
+        case 1n+F:
+          {Hp.V.aux.chk(m, o, tg) == True{} : Bool} &
+            ({Hp.V.tm(F, lp.x(e), m, Hp.Fd(2n, m, o), Nat.add(cj, Hs.Tbl.bind(tg, 2n))) ==
+                Some{lp.out(e, a, Nat.add(cj, Hs.Tbl.bind(tg, 2n)))} : Maybe<&2, Bk.Term>} &
+              ({Hp.V.tm(F, lp.x(e), m, Hp.Fd(3n, m, o), cj) == Some{lp.out(e, b, cj)} : Maybe<&2, Bk.Term>} &
+                {Hp.V.rc(1n+F, m, o, cj) == True{} : Bool}))
+
+# a cell that a copy's read may visit: one of the copy's, one at the call, or
+# a STATIC one of the image
+def lp.InW(+e: lp.E, +nw: List<&2, U32>, +z: U32) -> Bool:
+  K.Mem(lp.Lx(e, nw), z) || Hp.V.img(lp.x(e), lp.m0(e), z)
+
+def lp.AllW(cs: List<&2, U32>, +e: lp.E, +nw: List<&2, U32>) -> Bool:
+  match cs:
+    case Nil{}:
+      True{}
+    case Con{z, rest}:
+      lp.InW(e, nw, z) && lp.AllW(rest, e, nw)
+
+# the header of the new cell of the source s, with the parts td still to copy
+def lp.Hd(+m0: Cr.Cir.Cells, +s: U32, +td: U32) -> U32:
+  Mc.Img.header(Hp.Tg(m0, s), Hp.Qn(m0, s), Mc.F.build(), td)
+
+# what M.todo.last gives for the cell p
+def lp.TL(+m: Cr.Cir.Cells, +p: U32) -> U32:
+  Bool.pick(U32, U32.is_eq(U32.and(U32.sub(Hp.Fd(1n, m, U32.add(Mc.I.table(), Hp.Tg(m, p))),
+    U32.shrn(U32.and(Hp.Fd(0n, m, p), 24576), U32.to_nat(U32.and(13, 31)))), 2), 2), 3, 2)
+
+# the binders above the field k of the cell c by the table (M.bump)
+def lp.BU(+m: Cr.Cir.Cells, +c: U32, +k: U32) -> U32:
+  U32.and(U32.shrn(Hp.Fd(2n, m, U32.add(Mc.I.table(), Hp.Tg(m, c))),
+    U32.to_nat(U32.and(U32.shln(U32.sub(k, 2), U32.to_nat(U32.and(1, 31))), 31))), 3)
+
+# the binders above the field that the BUILD cell p copied last (what the
+# loop subtracts from the depth when it returns to p)
+def lp.BL(+m: Cr.Cir.Cells, +p: U32) -> U32:
+  lp.BU(m, p, lp.TL(m, p))

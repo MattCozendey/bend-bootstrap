@@ -212,3 +212,869 @@ def rdp.call(+funcs: List<&2, Cr.Cir.Func>, sd: Cr.Cir.State, +B: Nat, -Q: Cr.Ci
         rdp.done_ok(Cr.Cir.exec.go(fp, funcs, True{}, body, s_cal), regs, s_cal, B,
           Lg.Cir.writes(body), Bool.not(Lg.Cir.emits(body)) || True{}, Qb, Q, hsd, hn_cal,
           LgP.lg.frame.go(fp, funcs, True{}, body, s_cal), hfp, hpost))
+
+# =============================================================================
+# 2. The redex: its call term, its arguments, their mask and count
+# =============================================================================
+
+# the mask that Disp.ck builds for the arguments ys (the first is bit 0)
+def rdp.mask(ys: List<&2, A.Ag>) -> U32:
+  match ys:
+    case Nil{}:
+      0
+    case Con{A.Ag{q, _, _}, rest}:
+      U32.or(U32.shln(rdp.mask(rest), 1n), Bool.to_u32(U32.is_ne(Mc.Img.quan(q), 0)))
+
+# the count that Disp.cd builds for the arguments ys
+def rdp.cnt(ys: List<&2, A.Ag>) -> U32:
+  match ys:
+    case Nil{}:
+      0
+    case Con{_, rest}:
+      U32.add(rdp.cnt(rest), 1)
+
+def rdp.ck_mask(g: Bk.Term, +xs: List<&2, A.Ag>) ->
+  {Mv.Disp.ck(g, rdp.mask(xs)) == rdp.mask(A.AM.args(g, xs)) : U32}:
+  match g:
+    case Bk.Term.App{+p, f, x}:
+      rdp.ck_mask(f, Con{A.Ag{p, El.Quan.live(p), x}, xs})
+    case _:
+      {==}
+
+def rdp.cd_cnt(g: Bk.Term, +xs: List<&2, A.Ag>) ->
+  {Mv.Disp.cd(g, rdp.cnt(xs)) == rdp.cnt(A.AM.args(g, xs)) : U32}:
+  match g:
+    case Bk.Term.App{+p, f, x}:
+      rdp.cd_cnt(f, Con{A.Ag{p, El.Quan.live(p), x}, xs})
+    case _:
+      {==}
+
+def rdp.mask1(q: Bk.Quan, +a: Bk.Term) ->
+  {rdp.mask([A.Ag{q, El.Quan.live(q), a}]) == Bool.to_u32(U32.is_ne(Mc.Img.quan(q), 0)) : U32}:
+  match q:
+    case Bk.Quan.Q0{}:
+      {==}
+    case Bk.Quan.Q1{}:
+      {==}
+    case Bk.Quan.Q2{}:
+      {==}
+
+def rdp.spine(g: Bk.Term, +xs: List<&2, A.Ag>) ->
+  {El.Term.spine(A.Ag.args(A.AM.args(g, xs)), El.Term.head(g)) == El.Term.spine(A.Ag.args(xs), g) : Bk.Term}:
+  match g:
+    case Bk.Term.App{+p, +f, +x}:
+      rdp.spine(f, Con{A.Ag{p, El.Quan.live(p), x}, xs})
+    case _:
+      {==}
+
+# the live arguments are values
+def rdp.LV(+ds: List<&2, Bk.Def>, args: List<&2, El.Arg>) -> Bool:
+  match args:
+    case Nil{}:
+      True{}
+    case Con{El.Arg{q, t}, rest}:
+      (Bool.not(El.Quan.live(q)) || El.Eval.vals(ds, t, False{})) && rdp.LV(ds, rest)
+
+# the bits of qm, from bit i, are the liveness of the arguments
+def rdp.Bits(args: List<&2, El.Arg>, +qm: U32, +i: Nat) -> Bool:
+  match args:
+    case Nil{}:
+      True{}
+    case Con{El.Arg{q, _}, rest}:
+      Hp.V.beq(El.Quan.live(q), U32.is_ne(U32.and(U32.shrn(qm, i), 1), 0)) && rdp.Bits(rest, qm, 1n+i)
+
+def rdp.amm(+ds: List<&2, Bk.Def>, args: List<&2, El.Arg>, +qm: U32, +i: Nat,
+  +hb: {rdp.Bits(args, qm, i) == True{} : Bool}, +hl: {rdp.LV(ds, args) == True{} : Bool}) ->
+  {SS.ArgsMatchMask(ds, args, qm, i) == True{} : Bool}:
+  match args:
+    case Nil{}:
+      {==}
+    case Con{El.Arg{+q, +t}, rest}:
+      +b = Hp.V.beq(El.Quan.live(q), U32.is_ne(U32.and(U32.shrn(qm, i), 1), 0))
+      +v = Bool.not(El.Quan.live(q)) || El.Eval.vals(ds, t, False{})
+      K.bool.and_i(b && v, SS.ArgsMatchMask(ds, rest, qm, 1n+i),
+        K.bool.and_i(b, v, K.bool.and_l(b, rdp.Bits(rest, qm, 1n+i), hb), K.bool.and_l(v, rdp.LV(ds, rest), hl)),
+        rdp.amm(ds, rest, qm, 1n+i, K.bool.and_r(b, rdp.Bits(rest, qm, 1n+i), hb), K.bool.and_r(v, rdp.LV(ds, rest), hl)))
+
+def rdp.lv_t(+ds: List<&2, Bk.Def>, g: Bk.Term, +xs: List<&2, A.Ag>,
+  +hg: {El.Eval.vals(ds, g, True{}) == True{} : Bool}, +hx: {rdp.LV(ds, A.Ag.args(xs)) == True{} : Bool}) ->
+  {rdp.LV(ds, A.Ag.args(A.AM.args(g, xs))) == True{} : Bool}:
+  match g:
+    case Bk.Term.App{+p, +f, +x}:
+      +v = Bool.not(El.Quan.live(p)) || El.Eval.vals(ds, x, False{})
+      rdp.lv_t(ds, f, Con{A.Ag{p, El.Quan.live(p), x}, xs},
+        K.bool.and_l(El.Eval.vals(ds, f, True{}), v, hg),
+        K.bool.and_i(v, rdp.LV(ds, A.Ag.args(xs)), K.bool.and_r(El.Eval.vals(ds, f, True{}), v, hg), hx))
+    case _:
+      hx
+
+def rdp.lv(+ds: List<&2, Bk.Def>, +q: Bk.Quan, g: Bk.Term, +a: Bk.Term,
+  +hv: {El.Eval.vals(ds, g, False{}) == True{} : Bool},
+  +ha: {Bool.not(El.Quan.live(q)) || El.Eval.vals(ds, a, False{}) == True{} : Bool}) ->
+  {rdp.LV(ds, A.Ag.args(A.AM.args(g, [A.Ag{q, El.Quan.live(q), a}]))) == True{} : Bool}:
+  match g:
+    case Bk.Term.App{+p, +f, +x}:
+      +hx0 = K.bool.and_i(Bool.not(El.Quan.live(q)) || El.Eval.vals(ds, a, False{}), True{}, ha, {==})
+      +ok = El.Eval.vals(ds, f, True{}) && (Bool.not(El.Quan.live(p)) || El.Eval.vals(ds, x, False{}))
+      rdp.lv_t(ds, Bk.Term.App{p, f, x}, [A.Ag{q, El.Quan.live(q), a}],
+        K.bool.and_l(ok, El.Eval.waits(El.Eval.callWalk(ds, Bk.Term.App{p, f, x})), hv), hx0)
+    case _:
+      K.bool.and_i(Bool.not(El.Quan.live(q)) || El.Eval.vals(ds, a, False{}), True{}, ha, {==})
+
+# with at most 4 arguments, the count and the mask are right
+def rdp.bits(ys0: List<&2, A.Ag>) ->
+  @+hl:{Nat.is_le(List.length(&2, A.Ag, ys0), 4n) == True{} : Bool} ->
+  {Nat.is_eq(List.length(&2, El.Arg, A.Ag.args(ys0)), U32.to_nat(rdp.cnt(ys0))) && rdp.Bits(A.Ag.args(ys0), rdp.mask(ys0), 0n) == True{} : Bool}:
+  match ys0:
+    case Nil{}:
+      +_hl => {==}
+    case Con{A.Ag{q0, _, _}, ys1}:
+      match q0:
+        case Bk.Quan.Q0{}:
+          match ys1:
+            case Nil{}:
+              +_hl => {==}
+            case Con{A.Ag{q1, _, _}, ys2}:
+              match q1:
+                case Bk.Quan.Q0{}:
+                  match ys2:
+                    case Nil{}:
+                      +_hl => {==}
+                    case Con{A.Ag{q2, _, _}, ys3}:
+                      match q2:
+                        case Bk.Quan.Q0{}:
+                          match ys3:
+                            case Nil{}:
+                              +_hl => {==}
+                            case Con{A.Ag{q3, _, _}, ys4}:
+                              match q3:
+                                case Bk.Quan.Q0{}:
+                                  match ys4:
+                                    case Nil{}:
+                                      +_hl => {==}
+                                    case Con{A.Ag{q4, _, _}, ys5}:
+                                      +hl => K.bool.ff({Nat.is_eq(List.length(&2, El.Arg, A.Ag.args(ys0)), U32.to_nat(rdp.cnt(ys0))) && rdp.Bits(A.Ag.args(ys0), rdp.mask(ys0), 0n) == True{} : Bool}, hl)
+                                case Bk.Quan.Q1{}:
+                                  match ys4:
+                                    case Nil{}:
+                                      +_hl => {==}
+                                    case Con{A.Ag{q4, _, _}, ys5}:
+                                      +hl => K.bool.ff({Nat.is_eq(List.length(&2, El.Arg, A.Ag.args(ys0)), U32.to_nat(rdp.cnt(ys0))) && rdp.Bits(A.Ag.args(ys0), rdp.mask(ys0), 0n) == True{} : Bool}, hl)
+                                case Bk.Quan.Q2{}:
+                                  match ys4:
+                                    case Nil{}:
+                                      +_hl => {==}
+                                    case Con{A.Ag{q4, _, _}, ys5}:
+                                      +hl => K.bool.ff({Nat.is_eq(List.length(&2, El.Arg, A.Ag.args(ys0)), U32.to_nat(rdp.cnt(ys0))) && rdp.Bits(A.Ag.args(ys0), rdp.mask(ys0), 0n) == True{} : Bool}, hl)
+                        case Bk.Quan.Q1{}:
+                          match ys3:
+                            case Nil{}:
+                              +_hl => {==}
+                            case Con{A.Ag{q3, _, _}, ys4}:
+                              match q3:
+                                case Bk.Quan.Q0{}:
+                                  match ys4:
+                                    case Nil{}:
+                                      +_hl => {==}
+                                    case Con{A.Ag{q4, _, _}, ys5}:
+                                      +hl => K.bool.ff({Nat.is_eq(List.length(&2, El.Arg, A.Ag.args(ys0)), U32.to_nat(rdp.cnt(ys0))) && rdp.Bits(A.Ag.args(ys0), rdp.mask(ys0), 0n) == True{} : Bool}, hl)
+                                case Bk.Quan.Q1{}:
+                                  match ys4:
+                                    case Nil{}:
+                                      +_hl => {==}
+                                    case Con{A.Ag{q4, _, _}, ys5}:
+                                      +hl => K.bool.ff({Nat.is_eq(List.length(&2, El.Arg, A.Ag.args(ys0)), U32.to_nat(rdp.cnt(ys0))) && rdp.Bits(A.Ag.args(ys0), rdp.mask(ys0), 0n) == True{} : Bool}, hl)
+                                case Bk.Quan.Q2{}:
+                                  match ys4:
+                                    case Nil{}:
+                                      +_hl => {==}
+                                    case Con{A.Ag{q4, _, _}, ys5}:
+                                      +hl => K.bool.ff({Nat.is_eq(List.length(&2, El.Arg, A.Ag.args(ys0)), U32.to_nat(rdp.cnt(ys0))) && rdp.Bits(A.Ag.args(ys0), rdp.mask(ys0), 0n) == True{} : Bool}, hl)
+                        case Bk.Quan.Q2{}:
+                          match ys3:
+                            case Nil{}:
+                              +_hl => {==}
+                            case Con{A.Ag{q3, _, _}, ys4}:
+                              match q3:
+                                case Bk.Quan.Q0{}:
+                                  match ys4:
+                                    case Nil{}:
+                                      +_hl => {==}
+                                    case Con{A.Ag{q4, _, _}, ys5}:
+                                      +hl => K.bool.ff({Nat.is_eq(List.length(&2, El.Arg, A.Ag.args(ys0)), U32.to_nat(rdp.cnt(ys0))) && rdp.Bits(A.Ag.args(ys0), rdp.mask(ys0), 0n) == True{} : Bool}, hl)
+                                case Bk.Quan.Q1{}:
+                                  match ys4:
+                                    case Nil{}:
+                                      +_hl => {==}
+                                    case Con{A.Ag{q4, _, _}, ys5}:
+                                      +hl => K.bool.ff({Nat.is_eq(List.length(&2, El.Arg, A.Ag.args(ys0)), U32.to_nat(rdp.cnt(ys0))) && rdp.Bits(A.Ag.args(ys0), rdp.mask(ys0), 0n) == True{} : Bool}, hl)
+                                case Bk.Quan.Q2{}:
+                                  match ys4:
+                                    case Nil{}:
+                                      +_hl => {==}
+                                    case Con{A.Ag{q4, _, _}, ys5}:
+                                      +hl => K.bool.ff({Nat.is_eq(List.length(&2, El.Arg, A.Ag.args(ys0)), U32.to_nat(rdp.cnt(ys0))) && rdp.Bits(A.Ag.args(ys0), rdp.mask(ys0), 0n) == True{} : Bool}, hl)
+                case Bk.Quan.Q1{}:
+                  match ys2:
+                    case Nil{}:
+                      +_hl => {==}
+                    case Con{A.Ag{q2, _, _}, ys3}:
+                      match q2:
+                        case Bk.Quan.Q0{}:
+                          match ys3:
+                            case Nil{}:
+                              +_hl => {==}
+                            case Con{A.Ag{q3, _, _}, ys4}:
+                              match q3:
+                                case Bk.Quan.Q0{}:
+                                  match ys4:
+                                    case Nil{}:
+                                      +_hl => {==}
+                                    case Con{A.Ag{q4, _, _}, ys5}:
+                                      +hl => K.bool.ff({Nat.is_eq(List.length(&2, El.Arg, A.Ag.args(ys0)), U32.to_nat(rdp.cnt(ys0))) && rdp.Bits(A.Ag.args(ys0), rdp.mask(ys0), 0n) == True{} : Bool}, hl)
+                                case Bk.Quan.Q1{}:
+                                  match ys4:
+                                    case Nil{}:
+                                      +_hl => {==}
+                                    case Con{A.Ag{q4, _, _}, ys5}:
+                                      +hl => K.bool.ff({Nat.is_eq(List.length(&2, El.Arg, A.Ag.args(ys0)), U32.to_nat(rdp.cnt(ys0))) && rdp.Bits(A.Ag.args(ys0), rdp.mask(ys0), 0n) == True{} : Bool}, hl)
+                                case Bk.Quan.Q2{}:
+                                  match ys4:
+                                    case Nil{}:
+                                      +_hl => {==}
+                                    case Con{A.Ag{q4, _, _}, ys5}:
+                                      +hl => K.bool.ff({Nat.is_eq(List.length(&2, El.Arg, A.Ag.args(ys0)), U32.to_nat(rdp.cnt(ys0))) && rdp.Bits(A.Ag.args(ys0), rdp.mask(ys0), 0n) == True{} : Bool}, hl)
+                        case Bk.Quan.Q1{}:
+                          match ys3:
+                            case Nil{}:
+                              +_hl => {==}
+                            case Con{A.Ag{q3, _, _}, ys4}:
+                              match q3:
+                                case Bk.Quan.Q0{}:
+                                  match ys4:
+                                    case Nil{}:
+                                      +_hl => {==}
+                                    case Con{A.Ag{q4, _, _}, ys5}:
+                                      +hl => K.bool.ff({Nat.is_eq(List.length(&2, El.Arg, A.Ag.args(ys0)), U32.to_nat(rdp.cnt(ys0))) && rdp.Bits(A.Ag.args(ys0), rdp.mask(ys0), 0n) == True{} : Bool}, hl)
+                                case Bk.Quan.Q1{}:
+                                  match ys4:
+                                    case Nil{}:
+                                      +_hl => {==}
+                                    case Con{A.Ag{q4, _, _}, ys5}:
+                                      +hl => K.bool.ff({Nat.is_eq(List.length(&2, El.Arg, A.Ag.args(ys0)), U32.to_nat(rdp.cnt(ys0))) && rdp.Bits(A.Ag.args(ys0), rdp.mask(ys0), 0n) == True{} : Bool}, hl)
+                                case Bk.Quan.Q2{}:
+                                  match ys4:
+                                    case Nil{}:
+                                      +_hl => {==}
+                                    case Con{A.Ag{q4, _, _}, ys5}:
+                                      +hl => K.bool.ff({Nat.is_eq(List.length(&2, El.Arg, A.Ag.args(ys0)), U32.to_nat(rdp.cnt(ys0))) && rdp.Bits(A.Ag.args(ys0), rdp.mask(ys0), 0n) == True{} : Bool}, hl)
+                        case Bk.Quan.Q2{}:
+                          match ys3:
+                            case Nil{}:
+                              +_hl => {==}
+                            case Con{A.Ag{q3, _, _}, ys4}:
+                              match q3:
+                                case Bk.Quan.Q0{}:
+                                  match ys4:
+                                    case Nil{}:
+                                      +_hl => {==}
+                                    case Con{A.Ag{q4, _, _}, ys5}:
+                                      +hl => K.bool.ff({Nat.is_eq(List.length(&2, El.Arg, A.Ag.args(ys0)), U32.to_nat(rdp.cnt(ys0))) && rdp.Bits(A.Ag.args(ys0), rdp.mask(ys0), 0n) == True{} : Bool}, hl)
+                                case Bk.Quan.Q1{}:
+                                  match ys4:
+                                    case Nil{}:
+                                      +_hl => {==}
+                                    case Con{A.Ag{q4, _, _}, ys5}:
+                                      +hl => K.bool.ff({Nat.is_eq(List.length(&2, El.Arg, A.Ag.args(ys0)), U32.to_nat(rdp.cnt(ys0))) && rdp.Bits(A.Ag.args(ys0), rdp.mask(ys0), 0n) == True{} : Bool}, hl)
+                                case Bk.Quan.Q2{}:
+                                  match ys4:
+                                    case Nil{}:
+                                      +_hl => {==}
+                                    case Con{A.Ag{q4, _, _}, ys5}:
+                                      +hl => K.bool.ff({Nat.is_eq(List.length(&2, El.Arg, A.Ag.args(ys0)), U32.to_nat(rdp.cnt(ys0))) && rdp.Bits(A.Ag.args(ys0), rdp.mask(ys0), 0n) == True{} : Bool}, hl)
+                case Bk.Quan.Q2{}:
+                  match ys2:
+                    case Nil{}:
+                      +_hl => {==}
+                    case Con{A.Ag{q2, _, _}, ys3}:
+                      match q2:
+                        case Bk.Quan.Q0{}:
+                          match ys3:
+                            case Nil{}:
+                              +_hl => {==}
+                            case Con{A.Ag{q3, _, _}, ys4}:
+                              match q3:
+                                case Bk.Quan.Q0{}:
+                                  match ys4:
+                                    case Nil{}:
+                                      +_hl => {==}
+                                    case Con{A.Ag{q4, _, _}, ys5}:
+                                      +hl => K.bool.ff({Nat.is_eq(List.length(&2, El.Arg, A.Ag.args(ys0)), U32.to_nat(rdp.cnt(ys0))) && rdp.Bits(A.Ag.args(ys0), rdp.mask(ys0), 0n) == True{} : Bool}, hl)
+                                case Bk.Quan.Q1{}:
+                                  match ys4:
+                                    case Nil{}:
+                                      +_hl => {==}
+                                    case Con{A.Ag{q4, _, _}, ys5}:
+                                      +hl => K.bool.ff({Nat.is_eq(List.length(&2, El.Arg, A.Ag.args(ys0)), U32.to_nat(rdp.cnt(ys0))) && rdp.Bits(A.Ag.args(ys0), rdp.mask(ys0), 0n) == True{} : Bool}, hl)
+                                case Bk.Quan.Q2{}:
+                                  match ys4:
+                                    case Nil{}:
+                                      +_hl => {==}
+                                    case Con{A.Ag{q4, _, _}, ys5}:
+                                      +hl => K.bool.ff({Nat.is_eq(List.length(&2, El.Arg, A.Ag.args(ys0)), U32.to_nat(rdp.cnt(ys0))) && rdp.Bits(A.Ag.args(ys0), rdp.mask(ys0), 0n) == True{} : Bool}, hl)
+                        case Bk.Quan.Q1{}:
+                          match ys3:
+                            case Nil{}:
+                              +_hl => {==}
+                            case Con{A.Ag{q3, _, _}, ys4}:
+                              match q3:
+                                case Bk.Quan.Q0{}:
+                                  match ys4:
+                                    case Nil{}:
+                                      +_hl => {==}
+                                    case Con{A.Ag{q4, _, _}, ys5}:
+                                      +hl => K.bool.ff({Nat.is_eq(List.length(&2, El.Arg, A.Ag.args(ys0)), U32.to_nat(rdp.cnt(ys0))) && rdp.Bits(A.Ag.args(ys0), rdp.mask(ys0), 0n) == True{} : Bool}, hl)
+                                case Bk.Quan.Q1{}:
+                                  match ys4:
+                                    case Nil{}:
+                                      +_hl => {==}
+                                    case Con{A.Ag{q4, _, _}, ys5}:
+                                      +hl => K.bool.ff({Nat.is_eq(List.length(&2, El.Arg, A.Ag.args(ys0)), U32.to_nat(rdp.cnt(ys0))) && rdp.Bits(A.Ag.args(ys0), rdp.mask(ys0), 0n) == True{} : Bool}, hl)
+                                case Bk.Quan.Q2{}:
+                                  match ys4:
+                                    case Nil{}:
+                                      +_hl => {==}
+                                    case Con{A.Ag{q4, _, _}, ys5}:
+                                      +hl => K.bool.ff({Nat.is_eq(List.length(&2, El.Arg, A.Ag.args(ys0)), U32.to_nat(rdp.cnt(ys0))) && rdp.Bits(A.Ag.args(ys0), rdp.mask(ys0), 0n) == True{} : Bool}, hl)
+                        case Bk.Quan.Q2{}:
+                          match ys3:
+                            case Nil{}:
+                              +_hl => {==}
+                            case Con{A.Ag{q3, _, _}, ys4}:
+                              match q3:
+                                case Bk.Quan.Q0{}:
+                                  match ys4:
+                                    case Nil{}:
+                                      +_hl => {==}
+                                    case Con{A.Ag{q4, _, _}, ys5}:
+                                      +hl => K.bool.ff({Nat.is_eq(List.length(&2, El.Arg, A.Ag.args(ys0)), U32.to_nat(rdp.cnt(ys0))) && rdp.Bits(A.Ag.args(ys0), rdp.mask(ys0), 0n) == True{} : Bool}, hl)
+                                case Bk.Quan.Q1{}:
+                                  match ys4:
+                                    case Nil{}:
+                                      +_hl => {==}
+                                    case Con{A.Ag{q4, _, _}, ys5}:
+                                      +hl => K.bool.ff({Nat.is_eq(List.length(&2, El.Arg, A.Ag.args(ys0)), U32.to_nat(rdp.cnt(ys0))) && rdp.Bits(A.Ag.args(ys0), rdp.mask(ys0), 0n) == True{} : Bool}, hl)
+                                case Bk.Quan.Q2{}:
+                                  match ys4:
+                                    case Nil{}:
+                                      +_hl => {==}
+                                    case Con{A.Ag{q4, _, _}, ys5}:
+                                      +hl => K.bool.ff({Nat.is_eq(List.length(&2, El.Arg, A.Ag.args(ys0)), U32.to_nat(rdp.cnt(ys0))) && rdp.Bits(A.Ag.args(ys0), rdp.mask(ys0), 0n) == True{} : Bool}, hl)
+        case Bk.Quan.Q1{}:
+          match ys1:
+            case Nil{}:
+              +_hl => {==}
+            case Con{A.Ag{q1, _, _}, ys2}:
+              match q1:
+                case Bk.Quan.Q0{}:
+                  match ys2:
+                    case Nil{}:
+                      +_hl => {==}
+                    case Con{A.Ag{q2, _, _}, ys3}:
+                      match q2:
+                        case Bk.Quan.Q0{}:
+                          match ys3:
+                            case Nil{}:
+                              +_hl => {==}
+                            case Con{A.Ag{q3, _, _}, ys4}:
+                              match q3:
+                                case Bk.Quan.Q0{}:
+                                  match ys4:
+                                    case Nil{}:
+                                      +_hl => {==}
+                                    case Con{A.Ag{q4, _, _}, ys5}:
+                                      +hl => K.bool.ff({Nat.is_eq(List.length(&2, El.Arg, A.Ag.args(ys0)), U32.to_nat(rdp.cnt(ys0))) && rdp.Bits(A.Ag.args(ys0), rdp.mask(ys0), 0n) == True{} : Bool}, hl)
+                                case Bk.Quan.Q1{}:
+                                  match ys4:
+                                    case Nil{}:
+                                      +_hl => {==}
+                                    case Con{A.Ag{q4, _, _}, ys5}:
+                                      +hl => K.bool.ff({Nat.is_eq(List.length(&2, El.Arg, A.Ag.args(ys0)), U32.to_nat(rdp.cnt(ys0))) && rdp.Bits(A.Ag.args(ys0), rdp.mask(ys0), 0n) == True{} : Bool}, hl)
+                                case Bk.Quan.Q2{}:
+                                  match ys4:
+                                    case Nil{}:
+                                      +_hl => {==}
+                                    case Con{A.Ag{q4, _, _}, ys5}:
+                                      +hl => K.bool.ff({Nat.is_eq(List.length(&2, El.Arg, A.Ag.args(ys0)), U32.to_nat(rdp.cnt(ys0))) && rdp.Bits(A.Ag.args(ys0), rdp.mask(ys0), 0n) == True{} : Bool}, hl)
+                        case Bk.Quan.Q1{}:
+                          match ys3:
+                            case Nil{}:
+                              +_hl => {==}
+                            case Con{A.Ag{q3, _, _}, ys4}:
+                              match q3:
+                                case Bk.Quan.Q0{}:
+                                  match ys4:
+                                    case Nil{}:
+                                      +_hl => {==}
+                                    case Con{A.Ag{q4, _, _}, ys5}:
+                                      +hl => K.bool.ff({Nat.is_eq(List.length(&2, El.Arg, A.Ag.args(ys0)), U32.to_nat(rdp.cnt(ys0))) && rdp.Bits(A.Ag.args(ys0), rdp.mask(ys0), 0n) == True{} : Bool}, hl)
+                                case Bk.Quan.Q1{}:
+                                  match ys4:
+                                    case Nil{}:
+                                      +_hl => {==}
+                                    case Con{A.Ag{q4, _, _}, ys5}:
+                                      +hl => K.bool.ff({Nat.is_eq(List.length(&2, El.Arg, A.Ag.args(ys0)), U32.to_nat(rdp.cnt(ys0))) && rdp.Bits(A.Ag.args(ys0), rdp.mask(ys0), 0n) == True{} : Bool}, hl)
+                                case Bk.Quan.Q2{}:
+                                  match ys4:
+                                    case Nil{}:
+                                      +_hl => {==}
+                                    case Con{A.Ag{q4, _, _}, ys5}:
+                                      +hl => K.bool.ff({Nat.is_eq(List.length(&2, El.Arg, A.Ag.args(ys0)), U32.to_nat(rdp.cnt(ys0))) && rdp.Bits(A.Ag.args(ys0), rdp.mask(ys0), 0n) == True{} : Bool}, hl)
+                        case Bk.Quan.Q2{}:
+                          match ys3:
+                            case Nil{}:
+                              +_hl => {==}
+                            case Con{A.Ag{q3, _, _}, ys4}:
+                              match q3:
+                                case Bk.Quan.Q0{}:
+                                  match ys4:
+                                    case Nil{}:
+                                      +_hl => {==}
+                                    case Con{A.Ag{q4, _, _}, ys5}:
+                                      +hl => K.bool.ff({Nat.is_eq(List.length(&2, El.Arg, A.Ag.args(ys0)), U32.to_nat(rdp.cnt(ys0))) && rdp.Bits(A.Ag.args(ys0), rdp.mask(ys0), 0n) == True{} : Bool}, hl)
+                                case Bk.Quan.Q1{}:
+                                  match ys4:
+                                    case Nil{}:
+                                      +_hl => {==}
+                                    case Con{A.Ag{q4, _, _}, ys5}:
+                                      +hl => K.bool.ff({Nat.is_eq(List.length(&2, El.Arg, A.Ag.args(ys0)), U32.to_nat(rdp.cnt(ys0))) && rdp.Bits(A.Ag.args(ys0), rdp.mask(ys0), 0n) == True{} : Bool}, hl)
+                                case Bk.Quan.Q2{}:
+                                  match ys4:
+                                    case Nil{}:
+                                      +_hl => {==}
+                                    case Con{A.Ag{q4, _, _}, ys5}:
+                                      +hl => K.bool.ff({Nat.is_eq(List.length(&2, El.Arg, A.Ag.args(ys0)), U32.to_nat(rdp.cnt(ys0))) && rdp.Bits(A.Ag.args(ys0), rdp.mask(ys0), 0n) == True{} : Bool}, hl)
+                case Bk.Quan.Q1{}:
+                  match ys2:
+                    case Nil{}:
+                      +_hl => {==}
+                    case Con{A.Ag{q2, _, _}, ys3}:
+                      match q2:
+                        case Bk.Quan.Q0{}:
+                          match ys3:
+                            case Nil{}:
+                              +_hl => {==}
+                            case Con{A.Ag{q3, _, _}, ys4}:
+                              match q3:
+                                case Bk.Quan.Q0{}:
+                                  match ys4:
+                                    case Nil{}:
+                                      +_hl => {==}
+                                    case Con{A.Ag{q4, _, _}, ys5}:
+                                      +hl => K.bool.ff({Nat.is_eq(List.length(&2, El.Arg, A.Ag.args(ys0)), U32.to_nat(rdp.cnt(ys0))) && rdp.Bits(A.Ag.args(ys0), rdp.mask(ys0), 0n) == True{} : Bool}, hl)
+                                case Bk.Quan.Q1{}:
+                                  match ys4:
+                                    case Nil{}:
+                                      +_hl => {==}
+                                    case Con{A.Ag{q4, _, _}, ys5}:
+                                      +hl => K.bool.ff({Nat.is_eq(List.length(&2, El.Arg, A.Ag.args(ys0)), U32.to_nat(rdp.cnt(ys0))) && rdp.Bits(A.Ag.args(ys0), rdp.mask(ys0), 0n) == True{} : Bool}, hl)
+                                case Bk.Quan.Q2{}:
+                                  match ys4:
+                                    case Nil{}:
+                                      +_hl => {==}
+                                    case Con{A.Ag{q4, _, _}, ys5}:
+                                      +hl => K.bool.ff({Nat.is_eq(List.length(&2, El.Arg, A.Ag.args(ys0)), U32.to_nat(rdp.cnt(ys0))) && rdp.Bits(A.Ag.args(ys0), rdp.mask(ys0), 0n) == True{} : Bool}, hl)
+                        case Bk.Quan.Q1{}:
+                          match ys3:
+                            case Nil{}:
+                              +_hl => {==}
+                            case Con{A.Ag{q3, _, _}, ys4}:
+                              match q3:
+                                case Bk.Quan.Q0{}:
+                                  match ys4:
+                                    case Nil{}:
+                                      +_hl => {==}
+                                    case Con{A.Ag{q4, _, _}, ys5}:
+                                      +hl => K.bool.ff({Nat.is_eq(List.length(&2, El.Arg, A.Ag.args(ys0)), U32.to_nat(rdp.cnt(ys0))) && rdp.Bits(A.Ag.args(ys0), rdp.mask(ys0), 0n) == True{} : Bool}, hl)
+                                case Bk.Quan.Q1{}:
+                                  match ys4:
+                                    case Nil{}:
+                                      +_hl => {==}
+                                    case Con{A.Ag{q4, _, _}, ys5}:
+                                      +hl => K.bool.ff({Nat.is_eq(List.length(&2, El.Arg, A.Ag.args(ys0)), U32.to_nat(rdp.cnt(ys0))) && rdp.Bits(A.Ag.args(ys0), rdp.mask(ys0), 0n) == True{} : Bool}, hl)
+                                case Bk.Quan.Q2{}:
+                                  match ys4:
+                                    case Nil{}:
+                                      +_hl => {==}
+                                    case Con{A.Ag{q4, _, _}, ys5}:
+                                      +hl => K.bool.ff({Nat.is_eq(List.length(&2, El.Arg, A.Ag.args(ys0)), U32.to_nat(rdp.cnt(ys0))) && rdp.Bits(A.Ag.args(ys0), rdp.mask(ys0), 0n) == True{} : Bool}, hl)
+                        case Bk.Quan.Q2{}:
+                          match ys3:
+                            case Nil{}:
+                              +_hl => {==}
+                            case Con{A.Ag{q3, _, _}, ys4}:
+                              match q3:
+                                case Bk.Quan.Q0{}:
+                                  match ys4:
+                                    case Nil{}:
+                                      +_hl => {==}
+                                    case Con{A.Ag{q4, _, _}, ys5}:
+                                      +hl => K.bool.ff({Nat.is_eq(List.length(&2, El.Arg, A.Ag.args(ys0)), U32.to_nat(rdp.cnt(ys0))) && rdp.Bits(A.Ag.args(ys0), rdp.mask(ys0), 0n) == True{} : Bool}, hl)
+                                case Bk.Quan.Q1{}:
+                                  match ys4:
+                                    case Nil{}:
+                                      +_hl => {==}
+                                    case Con{A.Ag{q4, _, _}, ys5}:
+                                      +hl => K.bool.ff({Nat.is_eq(List.length(&2, El.Arg, A.Ag.args(ys0)), U32.to_nat(rdp.cnt(ys0))) && rdp.Bits(A.Ag.args(ys0), rdp.mask(ys0), 0n) == True{} : Bool}, hl)
+                                case Bk.Quan.Q2{}:
+                                  match ys4:
+                                    case Nil{}:
+                                      +_hl => {==}
+                                    case Con{A.Ag{q4, _, _}, ys5}:
+                                      +hl => K.bool.ff({Nat.is_eq(List.length(&2, El.Arg, A.Ag.args(ys0)), U32.to_nat(rdp.cnt(ys0))) && rdp.Bits(A.Ag.args(ys0), rdp.mask(ys0), 0n) == True{} : Bool}, hl)
+                case Bk.Quan.Q2{}:
+                  match ys2:
+                    case Nil{}:
+                      +_hl => {==}
+                    case Con{A.Ag{q2, _, _}, ys3}:
+                      match q2:
+                        case Bk.Quan.Q0{}:
+                          match ys3:
+                            case Nil{}:
+                              +_hl => {==}
+                            case Con{A.Ag{q3, _, _}, ys4}:
+                              match q3:
+                                case Bk.Quan.Q0{}:
+                                  match ys4:
+                                    case Nil{}:
+                                      +_hl => {==}
+                                    case Con{A.Ag{q4, _, _}, ys5}:
+                                      +hl => K.bool.ff({Nat.is_eq(List.length(&2, El.Arg, A.Ag.args(ys0)), U32.to_nat(rdp.cnt(ys0))) && rdp.Bits(A.Ag.args(ys0), rdp.mask(ys0), 0n) == True{} : Bool}, hl)
+                                case Bk.Quan.Q1{}:
+                                  match ys4:
+                                    case Nil{}:
+                                      +_hl => {==}
+                                    case Con{A.Ag{q4, _, _}, ys5}:
+                                      +hl => K.bool.ff({Nat.is_eq(List.length(&2, El.Arg, A.Ag.args(ys0)), U32.to_nat(rdp.cnt(ys0))) && rdp.Bits(A.Ag.args(ys0), rdp.mask(ys0), 0n) == True{} : Bool}, hl)
+                                case Bk.Quan.Q2{}:
+                                  match ys4:
+                                    case Nil{}:
+                                      +_hl => {==}
+                                    case Con{A.Ag{q4, _, _}, ys5}:
+                                      +hl => K.bool.ff({Nat.is_eq(List.length(&2, El.Arg, A.Ag.args(ys0)), U32.to_nat(rdp.cnt(ys0))) && rdp.Bits(A.Ag.args(ys0), rdp.mask(ys0), 0n) == True{} : Bool}, hl)
+                        case Bk.Quan.Q1{}:
+                          match ys3:
+                            case Nil{}:
+                              +_hl => {==}
+                            case Con{A.Ag{q3, _, _}, ys4}:
+                              match q3:
+                                case Bk.Quan.Q0{}:
+                                  match ys4:
+                                    case Nil{}:
+                                      +_hl => {==}
+                                    case Con{A.Ag{q4, _, _}, ys5}:
+                                      +hl => K.bool.ff({Nat.is_eq(List.length(&2, El.Arg, A.Ag.args(ys0)), U32.to_nat(rdp.cnt(ys0))) && rdp.Bits(A.Ag.args(ys0), rdp.mask(ys0), 0n) == True{} : Bool}, hl)
+                                case Bk.Quan.Q1{}:
+                                  match ys4:
+                                    case Nil{}:
+                                      +_hl => {==}
+                                    case Con{A.Ag{q4, _, _}, ys5}:
+                                      +hl => K.bool.ff({Nat.is_eq(List.length(&2, El.Arg, A.Ag.args(ys0)), U32.to_nat(rdp.cnt(ys0))) && rdp.Bits(A.Ag.args(ys0), rdp.mask(ys0), 0n) == True{} : Bool}, hl)
+                                case Bk.Quan.Q2{}:
+                                  match ys4:
+                                    case Nil{}:
+                                      +_hl => {==}
+                                    case Con{A.Ag{q4, _, _}, ys5}:
+                                      +hl => K.bool.ff({Nat.is_eq(List.length(&2, El.Arg, A.Ag.args(ys0)), U32.to_nat(rdp.cnt(ys0))) && rdp.Bits(A.Ag.args(ys0), rdp.mask(ys0), 0n) == True{} : Bool}, hl)
+                        case Bk.Quan.Q2{}:
+                          match ys3:
+                            case Nil{}:
+                              +_hl => {==}
+                            case Con{A.Ag{q3, _, _}, ys4}:
+                              match q3:
+                                case Bk.Quan.Q0{}:
+                                  match ys4:
+                                    case Nil{}:
+                                      +_hl => {==}
+                                    case Con{A.Ag{q4, _, _}, ys5}:
+                                      +hl => K.bool.ff({Nat.is_eq(List.length(&2, El.Arg, A.Ag.args(ys0)), U32.to_nat(rdp.cnt(ys0))) && rdp.Bits(A.Ag.args(ys0), rdp.mask(ys0), 0n) == True{} : Bool}, hl)
+                                case Bk.Quan.Q1{}:
+                                  match ys4:
+                                    case Nil{}:
+                                      +_hl => {==}
+                                    case Con{A.Ag{q4, _, _}, ys5}:
+                                      +hl => K.bool.ff({Nat.is_eq(List.length(&2, El.Arg, A.Ag.args(ys0)), U32.to_nat(rdp.cnt(ys0))) && rdp.Bits(A.Ag.args(ys0), rdp.mask(ys0), 0n) == True{} : Bool}, hl)
+                                case Bk.Quan.Q2{}:
+                                  match ys4:
+                                    case Nil{}:
+                                      +_hl => {==}
+                                    case Con{A.Ag{q4, _, _}, ys5}:
+                                      +hl => K.bool.ff({Nat.is_eq(List.length(&2, El.Arg, A.Ag.args(ys0)), U32.to_nat(rdp.cnt(ys0))) && rdp.Bits(A.Ag.args(ys0), rdp.mask(ys0), 0n) == True{} : Bool}, hl)
+        case Bk.Quan.Q2{}:
+          match ys1:
+            case Nil{}:
+              +_hl => {==}
+            case Con{A.Ag{q1, _, _}, ys2}:
+              match q1:
+                case Bk.Quan.Q0{}:
+                  match ys2:
+                    case Nil{}:
+                      +_hl => {==}
+                    case Con{A.Ag{q2, _, _}, ys3}:
+                      match q2:
+                        case Bk.Quan.Q0{}:
+                          match ys3:
+                            case Nil{}:
+                              +_hl => {==}
+                            case Con{A.Ag{q3, _, _}, ys4}:
+                              match q3:
+                                case Bk.Quan.Q0{}:
+                                  match ys4:
+                                    case Nil{}:
+                                      +_hl => {==}
+                                    case Con{A.Ag{q4, _, _}, ys5}:
+                                      +hl => K.bool.ff({Nat.is_eq(List.length(&2, El.Arg, A.Ag.args(ys0)), U32.to_nat(rdp.cnt(ys0))) && rdp.Bits(A.Ag.args(ys0), rdp.mask(ys0), 0n) == True{} : Bool}, hl)
+                                case Bk.Quan.Q1{}:
+                                  match ys4:
+                                    case Nil{}:
+                                      +_hl => {==}
+                                    case Con{A.Ag{q4, _, _}, ys5}:
+                                      +hl => K.bool.ff({Nat.is_eq(List.length(&2, El.Arg, A.Ag.args(ys0)), U32.to_nat(rdp.cnt(ys0))) && rdp.Bits(A.Ag.args(ys0), rdp.mask(ys0), 0n) == True{} : Bool}, hl)
+                                case Bk.Quan.Q2{}:
+                                  match ys4:
+                                    case Nil{}:
+                                      +_hl => {==}
+                                    case Con{A.Ag{q4, _, _}, ys5}:
+                                      +hl => K.bool.ff({Nat.is_eq(List.length(&2, El.Arg, A.Ag.args(ys0)), U32.to_nat(rdp.cnt(ys0))) && rdp.Bits(A.Ag.args(ys0), rdp.mask(ys0), 0n) == True{} : Bool}, hl)
+                        case Bk.Quan.Q1{}:
+                          match ys3:
+                            case Nil{}:
+                              +_hl => {==}
+                            case Con{A.Ag{q3, _, _}, ys4}:
+                              match q3:
+                                case Bk.Quan.Q0{}:
+                                  match ys4:
+                                    case Nil{}:
+                                      +_hl => {==}
+                                    case Con{A.Ag{q4, _, _}, ys5}:
+                                      +hl => K.bool.ff({Nat.is_eq(List.length(&2, El.Arg, A.Ag.args(ys0)), U32.to_nat(rdp.cnt(ys0))) && rdp.Bits(A.Ag.args(ys0), rdp.mask(ys0), 0n) == True{} : Bool}, hl)
+                                case Bk.Quan.Q1{}:
+                                  match ys4:
+                                    case Nil{}:
+                                      +_hl => {==}
+                                    case Con{A.Ag{q4, _, _}, ys5}:
+                                      +hl => K.bool.ff({Nat.is_eq(List.length(&2, El.Arg, A.Ag.args(ys0)), U32.to_nat(rdp.cnt(ys0))) && rdp.Bits(A.Ag.args(ys0), rdp.mask(ys0), 0n) == True{} : Bool}, hl)
+                                case Bk.Quan.Q2{}:
+                                  match ys4:
+                                    case Nil{}:
+                                      +_hl => {==}
+                                    case Con{A.Ag{q4, _, _}, ys5}:
+                                      +hl => K.bool.ff({Nat.is_eq(List.length(&2, El.Arg, A.Ag.args(ys0)), U32.to_nat(rdp.cnt(ys0))) && rdp.Bits(A.Ag.args(ys0), rdp.mask(ys0), 0n) == True{} : Bool}, hl)
+                        case Bk.Quan.Q2{}:
+                          match ys3:
+                            case Nil{}:
+                              +_hl => {==}
+                            case Con{A.Ag{q3, _, _}, ys4}:
+                              match q3:
+                                case Bk.Quan.Q0{}:
+                                  match ys4:
+                                    case Nil{}:
+                                      +_hl => {==}
+                                    case Con{A.Ag{q4, _, _}, ys5}:
+                                      +hl => K.bool.ff({Nat.is_eq(List.length(&2, El.Arg, A.Ag.args(ys0)), U32.to_nat(rdp.cnt(ys0))) && rdp.Bits(A.Ag.args(ys0), rdp.mask(ys0), 0n) == True{} : Bool}, hl)
+                                case Bk.Quan.Q1{}:
+                                  match ys4:
+                                    case Nil{}:
+                                      +_hl => {==}
+                                    case Con{A.Ag{q4, _, _}, ys5}:
+                                      +hl => K.bool.ff({Nat.is_eq(List.length(&2, El.Arg, A.Ag.args(ys0)), U32.to_nat(rdp.cnt(ys0))) && rdp.Bits(A.Ag.args(ys0), rdp.mask(ys0), 0n) == True{} : Bool}, hl)
+                                case Bk.Quan.Q2{}:
+                                  match ys4:
+                                    case Nil{}:
+                                      +_hl => {==}
+                                    case Con{A.Ag{q4, _, _}, ys5}:
+                                      +hl => K.bool.ff({Nat.is_eq(List.length(&2, El.Arg, A.Ag.args(ys0)), U32.to_nat(rdp.cnt(ys0))) && rdp.Bits(A.Ag.args(ys0), rdp.mask(ys0), 0n) == True{} : Bool}, hl)
+                case Bk.Quan.Q1{}:
+                  match ys2:
+                    case Nil{}:
+                      +_hl => {==}
+                    case Con{A.Ag{q2, _, _}, ys3}:
+                      match q2:
+                        case Bk.Quan.Q0{}:
+                          match ys3:
+                            case Nil{}:
+                              +_hl => {==}
+                            case Con{A.Ag{q3, _, _}, ys4}:
+                              match q3:
+                                case Bk.Quan.Q0{}:
+                                  match ys4:
+                                    case Nil{}:
+                                      +_hl => {==}
+                                    case Con{A.Ag{q4, _, _}, ys5}:
+                                      +hl => K.bool.ff({Nat.is_eq(List.length(&2, El.Arg, A.Ag.args(ys0)), U32.to_nat(rdp.cnt(ys0))) && rdp.Bits(A.Ag.args(ys0), rdp.mask(ys0), 0n) == True{} : Bool}, hl)
+                                case Bk.Quan.Q1{}:
+                                  match ys4:
+                                    case Nil{}:
+                                      +_hl => {==}
+                                    case Con{A.Ag{q4, _, _}, ys5}:
+                                      +hl => K.bool.ff({Nat.is_eq(List.length(&2, El.Arg, A.Ag.args(ys0)), U32.to_nat(rdp.cnt(ys0))) && rdp.Bits(A.Ag.args(ys0), rdp.mask(ys0), 0n) == True{} : Bool}, hl)
+                                case Bk.Quan.Q2{}:
+                                  match ys4:
+                                    case Nil{}:
+                                      +_hl => {==}
+                                    case Con{A.Ag{q4, _, _}, ys5}:
+                                      +hl => K.bool.ff({Nat.is_eq(List.length(&2, El.Arg, A.Ag.args(ys0)), U32.to_nat(rdp.cnt(ys0))) && rdp.Bits(A.Ag.args(ys0), rdp.mask(ys0), 0n) == True{} : Bool}, hl)
+                        case Bk.Quan.Q1{}:
+                          match ys3:
+                            case Nil{}:
+                              +_hl => {==}
+                            case Con{A.Ag{q3, _, _}, ys4}:
+                              match q3:
+                                case Bk.Quan.Q0{}:
+                                  match ys4:
+                                    case Nil{}:
+                                      +_hl => {==}
+                                    case Con{A.Ag{q4, _, _}, ys5}:
+                                      +hl => K.bool.ff({Nat.is_eq(List.length(&2, El.Arg, A.Ag.args(ys0)), U32.to_nat(rdp.cnt(ys0))) && rdp.Bits(A.Ag.args(ys0), rdp.mask(ys0), 0n) == True{} : Bool}, hl)
+                                case Bk.Quan.Q1{}:
+                                  match ys4:
+                                    case Nil{}:
+                                      +_hl => {==}
+                                    case Con{A.Ag{q4, _, _}, ys5}:
+                                      +hl => K.bool.ff({Nat.is_eq(List.length(&2, El.Arg, A.Ag.args(ys0)), U32.to_nat(rdp.cnt(ys0))) && rdp.Bits(A.Ag.args(ys0), rdp.mask(ys0), 0n) == True{} : Bool}, hl)
+                                case Bk.Quan.Q2{}:
+                                  match ys4:
+                                    case Nil{}:
+                                      +_hl => {==}
+                                    case Con{A.Ag{q4, _, _}, ys5}:
+                                      +hl => K.bool.ff({Nat.is_eq(List.length(&2, El.Arg, A.Ag.args(ys0)), U32.to_nat(rdp.cnt(ys0))) && rdp.Bits(A.Ag.args(ys0), rdp.mask(ys0), 0n) == True{} : Bool}, hl)
+                        case Bk.Quan.Q2{}:
+                          match ys3:
+                            case Nil{}:
+                              +_hl => {==}
+                            case Con{A.Ag{q3, _, _}, ys4}:
+                              match q3:
+                                case Bk.Quan.Q0{}:
+                                  match ys4:
+                                    case Nil{}:
+                                      +_hl => {==}
+                                    case Con{A.Ag{q4, _, _}, ys5}:
+                                      +hl => K.bool.ff({Nat.is_eq(List.length(&2, El.Arg, A.Ag.args(ys0)), U32.to_nat(rdp.cnt(ys0))) && rdp.Bits(A.Ag.args(ys0), rdp.mask(ys0), 0n) == True{} : Bool}, hl)
+                                case Bk.Quan.Q1{}:
+                                  match ys4:
+                                    case Nil{}:
+                                      +_hl => {==}
+                                    case Con{A.Ag{q4, _, _}, ys5}:
+                                      +hl => K.bool.ff({Nat.is_eq(List.length(&2, El.Arg, A.Ag.args(ys0)), U32.to_nat(rdp.cnt(ys0))) && rdp.Bits(A.Ag.args(ys0), rdp.mask(ys0), 0n) == True{} : Bool}, hl)
+                                case Bk.Quan.Q2{}:
+                                  match ys4:
+                                    case Nil{}:
+                                      +_hl => {==}
+                                    case Con{A.Ag{q4, _, _}, ys5}:
+                                      +hl => K.bool.ff({Nat.is_eq(List.length(&2, El.Arg, A.Ag.args(ys0)), U32.to_nat(rdp.cnt(ys0))) && rdp.Bits(A.Ag.args(ys0), rdp.mask(ys0), 0n) == True{} : Bool}, hl)
+                case Bk.Quan.Q2{}:
+                  match ys2:
+                    case Nil{}:
+                      +_hl => {==}
+                    case Con{A.Ag{q2, _, _}, ys3}:
+                      match q2:
+                        case Bk.Quan.Q0{}:
+                          match ys3:
+                            case Nil{}:
+                              +_hl => {==}
+                            case Con{A.Ag{q3, _, _}, ys4}:
+                              match q3:
+                                case Bk.Quan.Q0{}:
+                                  match ys4:
+                                    case Nil{}:
+                                      +_hl => {==}
+                                    case Con{A.Ag{q4, _, _}, ys5}:
+                                      +hl => K.bool.ff({Nat.is_eq(List.length(&2, El.Arg, A.Ag.args(ys0)), U32.to_nat(rdp.cnt(ys0))) && rdp.Bits(A.Ag.args(ys0), rdp.mask(ys0), 0n) == True{} : Bool}, hl)
+                                case Bk.Quan.Q1{}:
+                                  match ys4:
+                                    case Nil{}:
+                                      +_hl => {==}
+                                    case Con{A.Ag{q4, _, _}, ys5}:
+                                      +hl => K.bool.ff({Nat.is_eq(List.length(&2, El.Arg, A.Ag.args(ys0)), U32.to_nat(rdp.cnt(ys0))) && rdp.Bits(A.Ag.args(ys0), rdp.mask(ys0), 0n) == True{} : Bool}, hl)
+                                case Bk.Quan.Q2{}:
+                                  match ys4:
+                                    case Nil{}:
+                                      +_hl => {==}
+                                    case Con{A.Ag{q4, _, _}, ys5}:
+                                      +hl => K.bool.ff({Nat.is_eq(List.length(&2, El.Arg, A.Ag.args(ys0)), U32.to_nat(rdp.cnt(ys0))) && rdp.Bits(A.Ag.args(ys0), rdp.mask(ys0), 0n) == True{} : Bool}, hl)
+                        case Bk.Quan.Q1{}:
+                          match ys3:
+                            case Nil{}:
+                              +_hl => {==}
+                            case Con{A.Ag{q3, _, _}, ys4}:
+                              match q3:
+                                case Bk.Quan.Q0{}:
+                                  match ys4:
+                                    case Nil{}:
+                                      +_hl => {==}
+                                    case Con{A.Ag{q4, _, _}, ys5}:
+                                      +hl => K.bool.ff({Nat.is_eq(List.length(&2, El.Arg, A.Ag.args(ys0)), U32.to_nat(rdp.cnt(ys0))) && rdp.Bits(A.Ag.args(ys0), rdp.mask(ys0), 0n) == True{} : Bool}, hl)
+                                case Bk.Quan.Q1{}:
+                                  match ys4:
+                                    case Nil{}:
+                                      +_hl => {==}
+                                    case Con{A.Ag{q4, _, _}, ys5}:
+                                      +hl => K.bool.ff({Nat.is_eq(List.length(&2, El.Arg, A.Ag.args(ys0)), U32.to_nat(rdp.cnt(ys0))) && rdp.Bits(A.Ag.args(ys0), rdp.mask(ys0), 0n) == True{} : Bool}, hl)
+                                case Bk.Quan.Q2{}:
+                                  match ys4:
+                                    case Nil{}:
+                                      +_hl => {==}
+                                    case Con{A.Ag{q4, _, _}, ys5}:
+                                      +hl => K.bool.ff({Nat.is_eq(List.length(&2, El.Arg, A.Ag.args(ys0)), U32.to_nat(rdp.cnt(ys0))) && rdp.Bits(A.Ag.args(ys0), rdp.mask(ys0), 0n) == True{} : Bool}, hl)
+                        case Bk.Quan.Q2{}:
+                          match ys3:
+                            case Nil{}:
+                              +_hl => {==}
+                            case Con{A.Ag{q3, _, _}, ys4}:
+                              match q3:
+                                case Bk.Quan.Q0{}:
+                                  match ys4:
+                                    case Nil{}:
+                                      +_hl => {==}
+                                    case Con{A.Ag{q4, _, _}, ys5}:
+                                      +hl => K.bool.ff({Nat.is_eq(List.length(&2, El.Arg, A.Ag.args(ys0)), U32.to_nat(rdp.cnt(ys0))) && rdp.Bits(A.Ag.args(ys0), rdp.mask(ys0), 0n) == True{} : Bool}, hl)
+                                case Bk.Quan.Q1{}:
+                                  match ys4:
+                                    case Nil{}:
+                                      +_hl => {==}
+                                    case Con{A.Ag{q4, _, _}, ys5}:
+                                      +hl => K.bool.ff({Nat.is_eq(List.length(&2, El.Arg, A.Ag.args(ys0)), U32.to_nat(rdp.cnt(ys0))) && rdp.Bits(A.Ag.args(ys0), rdp.mask(ys0), 0n) == True{} : Bool}, hl)
+                                case Bk.Quan.Q2{}:
+                                  match ys4:
+                                    case Nil{}:
+                                      +_hl => {==}
+                                    case Con{A.Ag{q4, _, _}, ys5}:
+                                      +hl => K.bool.ff({Nat.is_eq(List.length(&2, El.Arg, A.Ag.args(ys0)), U32.to_nat(rdp.cnt(ys0))) && rdp.Bits(A.Ag.args(ys0), rdp.mask(ys0), 0n) == True{} : Bool}, hl)
+
+# the callee's parameter roots are the caller's Disp.rts
+def rdp.rts(sd: Cr.Cir.State, +nregs: Nat, ys0: List<&2, A.Ag>) ->
+  @+hl:{Nat.is_le(List.length(&2, A.Ag, ys0), 4n) == True{} : Bool} ->
+  {List.append(&2, Hp.Rt, SS.ParamRts.go(rdp.callee(sd, nregs), A.Ag.args(ys0), 1n), []) == Mv.Disp.rts(sd, ys0, 0n) : List<&2, Hp.Rt>}:
+  match sd:
+    case Cr.Cir.State{+regs, +cells, +free, +next, +first, +image, +pages, +limit, +input, +out, +outn}:
+      match ys0:
+        case Nil{}:
+          +_hl => {==}
+        case Con{A.Ag{_, _, _}, ys1}:
+          match ys1:
+            case Nil{}:
+              +_hl => {==}
+            case Con{A.Ag{_, _, _}, ys2}:
+              match ys2:
+                case Nil{}:
+                  +_hl => {==}
+                case Con{A.Ag{_, _, _}, ys3}:
+                  match ys3:
+                    case Nil{}:
+                      +_hl => {==}
+                    case Con{A.Ag{_, _, _}, ys4}:
+                      match ys4:
+                        case Nil{}:
+                          +_hl => {==}
+                        case Con{A.Ag{_, _, _}, ys5}:
+                          +hl => K.bool.ff({List.append(&2, Hp.Rt, SS.ParamRts.go(rdp.callee(Cr.Cir.State{regs, cells, free, next, first, image, pages, limit, input, out, outn}, nregs), A.Ag.args(ys0), 1n), []) == Mv.Disp.rts(Cr.Cir.State{regs, cells, free, next, first, image, pages, limit, input, out, outn}, ys0, 0n) : List<&2, Hp.Rt>}, hl)

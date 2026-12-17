@@ -6812,8 +6812,8 @@ def se.ret.params.go(+n: Nat,
               s2 => SS.TailPost(x, meta, nregs, self_k, ar, qm, uses_loop, loop_in, st0, p_args_law,
                 rs_caller, sp, fs, target, bd, s2))), se.nat_succ_ne_zero(p, hlen_n))
         case Con{El.Arg{+qa, +ta}, +rest}:
-          (hdec1, hdecr) = hdec
           (+hsa0, +hmem0) = hacc
+          (hdec1, hdecr) = hdec
           +pre = se.snoc.pre(El.Arg{qa, ta}, rest, se.snoc.go(Con{El.Arg{qa, ta}, rest}))
           +last = se.snoc.last(El.Arg{qa, ta}, rest, se.snoc.go(Con{El.Arg{qa, ta}, rest}))
           +eq_args = se.snoc.eq(El.Arg{qa, ta}, rest, se.snoc.go(Con{El.Arg{qa, ta}, rest}))
@@ -7071,8 +7071,8 @@ def se.ret.own.go(+os: List<&2, SS.OwnItem>, +x: Hp.Cx, +meta: Mc.Img.Trie, +ext
           s2 => SS.TailPost(x, meta, nregs, self_k, ar, qm, uses_loop, loop_in, st0, p_args,
             rs_caller, sp, fs, target, bd, s2)), tailEx)
     case Con{SS.OwnItem{+rr, +tt}, +rest}:
-      (hdec1, hdecr) = hdecs
       (+hsa0, +hmem0) = hacc
+      (hdec1, hdecr) = hdecs
       +h1 = K.bool.and_l(Nat.is_le(Cg.Cg.r.first(ar), rr) && Nat.is_lt(rr, nregs),
         SS.RegsInRange(SS.OwnItems.regs(rest), Cg.Cg.r.first(ar), nregs), hin_os)
       +h2 = K.bool.and_r(Nat.is_le(Cg.Cg.r.first(ar), rr) && Nat.is_lt(rr, nregs),
@@ -8499,18 +8499,10 @@ def se.var.core(+x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +n
       +hvc1 : {Hp.V.all.in(vc, x, s1, L) == True{} : Bool} =
         (%se.tr.all_in_eq(vc, x, s1, s0, L, {==}) : {_ == True{} : Bool}; hvc)
       +hv1 = K.bool.and_i(SS.V.held.at(x, meta, s1, cr, 0n, t) && Hp.V.in(x, s1, L, cr), Hp.V.all.in(vc, x, s1, L), hvab, hvc1)
-      td = hinc(x, meta, nregs, s1, L, R, sp, fs, dst, cr, 0n, t, mp, rm, hh1, hreg1, hv1, hb)
-      ex1 = se.exec.of_tot(x, bd, F, Mc.M.inc(dst), s1, 0n,
-        s2 => {se.inc_b(x, meta, nregs, L, R, sp, fs, cr, t, s1, s2) == True{} : Bool} & {Lg.St.regs(s2) == Lg.St.regs(s1) : List<&2, U32>}, se.bdle0(x, bd), td)
-      ex2 = se.exec.wk(x, bd, F, Mc.M.inc(dst), s1,
-        s2 => {se.inc_b(x, meta, nregs, L, R, sp, fs, cr, t, s1, s2) == True{} : Bool} & {Lg.St.regs(s2) == Lg.St.regs(s1) : List<&2, U32>},
-        s2 => SS.Exec(x, bd, F, Cr.Cir.Stmt.nop{}, s2, Q),
-        +s2 => pq => se.var.core.k(x, meta, extra, nregs, dst, r, t, s0, L, R, sp, fs, bd, hmem, Q, k, s2, pq),
-        ex1)
-      se.exec.seq(x, bd, F, Mc.M.set(dst, Mc.M.g(r)), Mc.M.do([Mc.M.inc(dst)]), s0, Q,
-        se.exec.set(x, bd, F, dst, Mc.M.g(r), s0, cr, s => SS.Exec(x, bd, F, Mc.M.do([Mc.M.inc(dst)]), s, Q),
-          Lg.reg.some(s0, r, hrlt), hlt,
-          se.exec.seq(x, bd, F, Mc.M.inc(dst), Cr.Cir.Stmt.nop{}, s1, Q, ex2)))
+      +rm1 : VM.RefMetaOk(x, meta, Lg.St.cells(s1)) = rm
+      td = hinc(x, meta, nregs, s1, L, R, sp, fs, dst, cr, 0n, t, mp, rm1)
+      ?TODO
+
 
 def se.env_reg_lt(+ar: Nat, +nr: Nat, +r: Nat, +h: {SS.EnvRegValid(ar, nr, r) == True{} : Bool},
   +ha: {Nat.is_le(Cg.Cg.r.first(ar), nr) == True{} : Bool}) -> {Nat.is_lt(r, nr) == True{} : Bool}:
@@ -9437,6 +9429,45 @@ def se.pre.k(+x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat,
       +hf => hf)
   k(hz, hh, hne)
 
+# dst < nregs(st), from ExprPre and DstFresh
+def se.rfl.dst_lt(+x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat,
+  +k0: List<&2, Word(8n)>, +k1: U32, +k2: U32, +ar: Nat, +qm: U32, +k5: Mc.Img.Trie, +k6: Mc.Img.Trie, +k7: Mc.Img.Trie,
+  +k8: Mc.Img.Trie, +k9: Mc.Img.Trie, +k10: Mc.Img.Trie,
+  +nr: Nat, +dst: Nat, +loop_in: Bool, +st: Cr.Cir.State, +L: List<&2, U32>, +es: List<&2, SS.EnvItem>,
+  +os: List<&2, SS.OwnItem>, +p_args: List<&2, El.Arg>, +rs_caller: List<&2, Hp.Rt>, +sp: U32, +fs: List<&2, A.AF>,
+  +hpre: {ExprPre(x, meta, nregs, Cg.Cg.Ctx{k0, k1, k2, ar, qm, k5, k6, k7, k8, k9, k10}, nr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs) == True{} : Bool},
+  +hdst: {DstFresh(ar, nr, dst, es, os) == True{} : Bool}) ->
+  {Nat.is_lt(dst, Lg.St.nregs(st)) == True{} : Bool}:
+  +cx : Cg.Cg.Ctx = Cg.Cg.Ctx{k0, k1, k2, ar, qm, k5, k6, k7, k8, k9, k10}
+  +a1 = Nat.is_le(Cg.Cg.r.first(ar), nr)
+  +a2 = Nat.is_le(nr, nregs)
+  +a3 = U32.is_zero(Lg.St.reg(st, Cg.Cg.r.st(ar)))
+  +a4 = U32.is_eq(Lg.St.reg(st, Cg.Cg.r.loop(ar)), Bool.pick(U32, loop_in, 1, 0))
+  +a5 = SS.LoopRefOk(loop_in, cx)
+  +a6 = SS.ParamsOk(Hp.Cx.ds(x), ar, qm, p_args)
+  +a7 = SS.OwnedOk(ar, nr, os)
+  +a8 = SS.EnvOk(x, meta, ar, nr, st, L, es)
+  +RR = List.append(&2, Hp.Rt, SS.OwnItems.rts(st, os), List.append(&2, Hp.Rt, SS.ParamRts(st, p_args), rs_caller))
+  +a9 = SS.CgH(x, meta, nregs, st, L, RR, sp, fs, [])
+  +b8 = K.bool.and_l(a1 && a2 && a3 && a4 && a5 && a6 && a7 && a8, a9, hpre)
+  +hh = K.bool.and_r(a1 && a2 && a3 && a4 && a5 && a6 && a7 && a8, a9, hpre)
+  +b7 = K.bool.and_l(a1 && a2 && a3 && a4 && a5 && a6 && a7, a8, b8)
+  +b6 = K.bool.and_l(a1 && a2 && a3 && a4 && a5 && a6, a7, b7)
+  +b5 = K.bool.and_l(a1 && a2 && a3 && a4 && a5, a6, b6)
+  +b4 = K.bool.and_l(a1 && a2 && a3 && a4, a5, b5)
+  +b3 = K.bool.and_l(a1 && a2 && a3, a4, b4)
+  +b2 = K.bool.and_l(a1 && a2, a3, b3)
+  +hnr = K.bool.and_r(a1, a2, b2)
+  +d1 = Nat.is_le(Cg.Cg.r.first(ar), dst)
+  +d2 = Nat.is_lt(dst, nr)
+  +d3 = Bool.not(K.Has(SS.OwnItems.regs(os), dst))
+  +d4 = Bool.not(K.Has(SS.EnvItems.regs(es), dst))
+  +e3 = K.bool.and_l(d1 && d2 && d3, d4, hdst)
+  +e2 = K.bool.and_l(d1 && d2, d3, e3)
+  +hd2 = K.bool.and_r(d1, d2, e2)
+  +hn = se.op.cgh_nregs(x, meta, nregs, st, L, RR, sp, fs, hh)
+  se.nat_lt_via(dst, nr, Lg.St.nregs(st), hd2, se.nat_le_trans(nr, nregs, Lg.St.nregs(st), hnr, hn))
+
 def se.mk.counted_of(+m: Cr.Cir.Cells, +c: U32, +v0: U32, +v1: U32, +v2: U32, +v3: U32,
   +hc: {Cr.Cir.Cells.get(m, c) == Cr.Cir.Cell{v0, v1, v2, v3} : Cr.Cir.Cell},
   +h: {U32.is_lt(U32.and(v0, 63), 25) && Bool.not(U32.is_ne(U32.and(v0, Mc.F.static()), 0)) &&
@@ -9476,7 +9507,7 @@ def se.op.rfl.go(+x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +
     K.bool.and_i(Hp.V.counted(Cr.Cir.Cells.set(Lg.St.cells(st), A, cell), A), R.Node.ok(x, R.Make.st(st, 0n, cell), A, [], Bk.Term.Rfl{}),
       hcnt, hnd))
 
-def se.op.rfl(x, meta, extra, nregs, ctx, nr, dst, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, bd, hpre, hdst, tb, hmem, hmk, hroom):
+def se.op.rfl(x, meta, extra, nregs, ctx, nr, dst, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, bd, hpre, hdst, tb, hmem, hmk, hroom, mp, rm, hic):
   match ctx:
     case Cg.Cg.Ctx{+k0, +k1, +k2, +ar, +qm, +k5, +k6, +k7, +k8, +k9, +k10}:
       se.pre.k(x, meta, nregs, k0, k1, k2, ar, qm, k5, k6, k7, k8, k9, k10, nr, dst, loop_in, st, L, es, os, p_args, rs_caller, sp, fs,
@@ -9485,7 +9516,8 @@ def se.op.rfl(x, meta, extra, nregs, ctx, nr, dst, loop_in, st, L, es, os, p_arg
           st2 => SS.NonTailPost(x, meta, nregs, k0, ar, nr, dst, False{}, loop_in,
             st, os, p_args, rs_caller, sp, fs, Bk.Term.Rfl{}, bd, st2)),
         +hz => +hh => +hne => se.op.rfl.go(x, meta, extra, nregs, k0, ar, nr, dst, loop_in, st, L, os, p_args, rs_caller, sp, fs, bd,
-          tb, hmk, hroom, hz, hh, hne))
+          tb, hmk, hroom, hz, hh, hne, mp, rm, hic,
+          se.rfl.dst_lt(x, meta, nregs, k0, k1, k2, ar, qm, k5, k6, k7, k8, k9, k10, nr, dst, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, hpre, hdst)))
 
 # =============================================================================
 # Section 6: dec-all (own items, then params) and se.op.check_q2
@@ -9562,8 +9594,8 @@ def se.da.own(+os: List<&2, SS.OwnItem>, +x: Hp.Cx, +meta: Mc.Img.Trie, +extra: 
       se.exec.nop(x, bd, R.Funcs(extra), st, s1 => SS.Exec(x, bd, R.Funcs(extra), nxt, s1, Q),
         k(st, L, hh, hacc, hreg))
     case Con{SS.OwnItem{+rr, +tt}, +more}:
-      (hdec1, hdecr) = hdecs
       (+hsa0, +hmem0) = hacc
+      (hdec1, hdecr) = hdecs
       +hlt = K.bool.and_l(Nat.is_lt(rr, Lg.St.nregs(st0)), se.RegsLt(SS.OwnItems.regs(more), Lg.St.nregs(st0)), hin)
       +hin2 = K.bool.and_r(Nat.is_lt(rr, Lg.St.nregs(st0)), se.RegsLt(SS.OwnItems.regs(more), Lg.St.nregs(st0)), hin)
       +hr = se.da.reg(st, st0, rr, hreg, hlt)
@@ -9616,8 +9648,8 @@ def se.da.params(+n: Nat, +x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir
           Empty.absurd(SS.Exec(x, bd, R.Funcs(extra), Cg.Cg.dec_params(List.length(&2, El.Arg, Nil{})), st,
             s1 => SS.Exec(x, bd, R.Funcs(extra), nxt, s1, Q)), se.nat_succ_ne_zero(p, hlen_n))
         case Con{El.Arg{+qa, +ta}, +rs}:
-          (hdec1, hdecr) = hdec
           (+hsa0, +hmem0) = hacc
+          (hdec1, hdecr) = hdec
           +pre2 = se.snoc.pre(El.Arg{qa, ta}, rs, se.snoc.go(Con{El.Arg{qa, ta}, rs}))
           +last = se.snoc.last(El.Arg{qa, ta}, rs, se.snoc.go(Con{El.Arg{qa, ta}, rs}))
           +eq_args = se.snoc.eq(El.Arg{qa, ta}, rs, se.snoc.go(Con{El.Arg{qa, ta}, rs}))
@@ -9899,7 +9931,10 @@ def se.cq.go(b: Bool, +x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Fun
   +hin_os: {se.RegsLt(SS.OwnItems.regs(os), Lg.St.nregs(st)) == True{} : Bool},
   +hrv_st: {Nat.is_lt(rv, Lg.St.nregs(st)) == True{} : Bool},
   hdo: DecSSs(1n+List.length(&2, SS.OwnItem, os), extra),
-  hdp: DecSSs(ar, extra)) ->
+  hdp: DecSSs(ar, extra),
+  +mp: VM.MetaPrimOk(x, meta),
+  +rm: VM.RefMetaOk(x, meta, Lg.St.cells(st)),
+  +hic: {Hp.ImgOK.cg(x, Lg.St.cells(st)) == True{} : Bool}) ->
   SS.Exec(x, bd, R.Funcs(extra),
     Mc.M.when(Mc.M.not(Mc.M.flag(Mc.M.g(rv), Mc.F.data())), Cg.Cg.stuck(ar, Con{rv, SS.OwnItems.regs(os)})), st,
     st2 => se.cq.Post(x, meta, nregs, ar, nr, rv, vv, st, L, os, p_args, rs_caller, sp, fs, bd, st2)):
@@ -9942,10 +9977,10 @@ def se.cq.go(b: Bool, +x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Fun
         se.nat_le_of_lt(ar, Lg.St.nregs(st), hst_lt0)
       hdp2 : DecSSs(List.length(&2, El.Arg, p_args), extra) =
         se.decss.cast(extra, ar, List.length(&2, El.Arg, p_args), Equal.sym(Nat, List.length(&2, El.Arg, p_args), ar, hpl), hdp)
-      ownEx = se.da.own(os2, x, meta, extra, nregs, st, st, L, tail, sp, fs, bd, hh, hacc0, {==}, hin2, hdo, rest1, Qp,
+      ownEx = se.da.own(os2, x, meta, extra, nregs, st, st, L, tail, sp, fs, bd, hh, hacc0, mp, rm, hic, {==}, hin2, hdo, rest1, Qp,
         +s => +L2 => +hcg => hacc2 => +hreg2 =>
           paramsEx = se.da.params(List.length(&2, El.Arg, p_args), x, meta, extra, nregs, st, s, L2, p_args, {==},
-            rs_caller, sp, fs, bd, hcg, hacc2, hreg2, hlen_le, hdp2, rest2, Qp,
+            rs_caller, sp, fs, bd, hcg, hacc2, mp, rm, hic, hreg2, hlen_le, hdp2, rest2, Qp,
             +s3 => +L3 => +hcg3 => hacc3 => +hreg3 =>
               se.cq.sets(x, meta, extra, nregs, ar, nr, rv, vv, st, L, os, p_args, rs_caller, sp, fs, bd,
                 s3, L3, hcg3, hacc3, hreg3, har_st, hd))
@@ -9956,7 +9991,7 @@ def se.cq.go(b: Bool, +x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Fun
       se.exec.when(x, bd, R.Funcs(extra), cond, body, st, Bool.to_u32(U32.is_zero(Bool.to_u32(False{}))), Qp, he, bodyEx)
 
 def se.op.check_q2(x, meta, extra, nregs, ar, nr, rv, vv, st, L, os, p_args, rs_caller, sp, fs, bd, hrv, h0, hh, hmem,
-  har, hpar_len, hos, hdo, hdp):
+  har, hpar_len, hos, hdo, hdp, mp, rm, hic):
   +c = Lg.St.reg(st, rv)
   +R : List<&2, Hp.Rt> = List.append(&2, Hp.Rt, SS.OwnItems.rts(st, os), List.append(&2, Hp.Rt, SS.ParamRts(st, p_args), rs_caller))
   +rs0 : List<&2, Hp.Rt> = Con{Hp.Rt{c, 0n, vv}, R}
@@ -9988,7 +10023,7 @@ def se.op.check_q2(x, meta, extra, nregs, ar, nr, rv, vv, st, L, os, p_args, rs_
   +he = se.cq.eval_flag(st, rv, c, hcr, hisc)
   se.cq.go(Hp.Fl(Lg.St.cells(st), c, Mc.F.data()), x, meta, extra, nregs, ar, nr, rv, vv, st, L, os, p_args, rs_caller, sp, fs, bd,
     he, Equal.sym(Bool, Hp.Fl(Lg.St.cells(st), c, Mc.F.data()), El.Term.is_data(vv), hfd),
-    h0, hh, hmem, har_st, hpl, hin_os, hrv_st, hdo, hdp)
+    h0, hh, hmem, har_st, hpl, hin_os, hrv_st, hdo, hdp, mp, rm, hic)
 
 # =============================================================================
 # Section 7: assign_params (se.ap.*), root rotation, and se.op.self_call
@@ -10415,7 +10450,7 @@ def se.sc.fin(+x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +nre
   se.exec.seq(x, bd, R.Funcs(extra), Cg.Cg.assign_params(rs, 0n), rest3, s3, Q, exAp)
 
 def se.op.self_call(x, meta, extra, nregs, self_k, ar, qm, loop_in, rs, vargs, target, st, L, os, p_args, rs_caller, sp, fs, bd,
-  h0, hp2, hh, hs, hmem, har, hpar_len, hos, hrs, hdo, hdp):
+  h0, hp2, hh, hs, hmem, har, hpar_len, hos, hrs, hdo, hdp, mp, rm, hic):
   Q : Cr.Cir.State -> Type = st2 => SS.TailPost(x, meta, nregs, self_k, ar, qm, True{}, loop_in, st, p_args, rs_caller, sp, fs, target, bd, st2)
   +ARS : List<&2, Hp.Rt> = SS.ArgsRts(st, rs, vargs)
   +OWN : List<&2, Hp.Rt> = SS.OwnItems.rts(st, os)
@@ -10441,11 +10476,11 @@ def se.op.self_call(x, meta, extra, nregs, self_k, ar, qm, loop_in, rs, vargs, t
   +rest1 : Cr.Cir.Stmt = Mc.M.do([Cg.Cg.dec_params(ar), Cg.Cg.assign_params(rs, 0n),
     Mc.M.set(Cg.Cg.r.loop(ar), Mc.M.c(1)), Mc.M.set(Cg.Cg.r.cont(ar), Mc.M.c(1))])
   ownEx = se.da.own(os, x, meta, extra, nregs, st, st, L,
-    List.append(&2, Hp.Rt, ARS, List.append(&2, Hp.Rt, PR, rs_caller)), sp, fs, bd, hh0, hacc0, {==}, hin_os, hdo, rest1, Q,
+    List.append(&2, Hp.Rt, ARS, List.append(&2, Hp.Rt, PR, rs_caller)), sp, fs, bd, hh0, hacc0, mp, rm, hic, {==}, hin_os, hdo, rest1, Q,
     +s => +L2 => +hcg => hacc2 => +hreg2 =>
       +hcgR = se.da.rot(SS.ParamRts.go(st, p_args, 0n), [], ARS, rs_caller, x, meta, nregs, s, L2, sp, fs, hcg)
       paramsEx = se.da.params(List.length(&2, El.Arg, p_args), x, meta, extra, nregs, st, s, L2, p_args, {==},
-        List.append(&2, Hp.Rt, ARS, rs_caller), sp, fs, bd, hcgR, hacc2, hreg2, hlen_le, hdp2, rest2, Q,
+        List.append(&2, Hp.Rt, ARS, rs_caller), sp, fs, bd, hcgR, hacc2, mp, rm, hic, hreg2, hlen_le, hdp2, rest2, Q,
         +s3 => +L3 => +hcg3 => hacc3 => +hreg3 =>
           se.sc.fin(x, meta, extra, nregs, self_k, ar, qm, loop_in, rs, vargs, target, st, p_args, rs_caller, sp, fs, bd,
             s3, L3, hcg3, hacc3, hreg3, h0, hp2, hn, har, hrs, hs))

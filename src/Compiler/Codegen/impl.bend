@@ -935,7 +935,7 @@ def Cg.ref_call.prim(
           +rat = Mc.Img.trie.find(rc, hk)
           +cat = Mc.Img.trie.find(consts, hk)
           +can_direct = U32.is_ne(cid, 0) && Nat.is_eq(nargs, car) && U32.is_eq(aqm, cqm) &&
-            U32.is_lt(cdp, 10) && U32.is_ne(rat, 0) && (tail || (cpure && Bool.not(chnt)))
+            U32.is_lt(cdp, 10) && U32.is_ne(rat, 0) && tail
           Cg.ref_call.other(can_direct, tail, ctx, owned, rat, cat,
             args, rs_all, dst, nr, cid, cdp, cpure, chnt)
 

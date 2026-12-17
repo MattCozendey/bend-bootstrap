@@ -1181,7 +1181,7 @@ def vmd.img_bodies.bwd(dl: List<&2, Bk.Def>, +g: Nat, +x: Hp.Cx, +meta: Mc.Img.T
   {SS.ImgOK.bodies(dl, g, x, meta, m, at) == True{} : Bool}:
   match dl:
     case Nil{}:
-      {==}
+      VM.vm.img_low.of_cg(x, m, h)
     case Con{Bk.Def{_, _, +v, _}, +rest}:
       +ms = m
       +p1 = Bool.not(U32.is_zero(at))
@@ -2193,23 +2193,25 @@ def vmd.dec.cg_ok(+extra: List<&2, Cr.Cir.Func>, hlaw: VM.VmDecLaw(extra)) -> VM
       +s1 => p => vmd.dec.post(x, meta, nregs, st, crg, L, rs, sp, fs, chs, rm, hnr, hsp, s1, p))
 
 # =============================================================================
-# 5. M.inc on the real state: sem_bridge's IncSSB with the ImgOK.cg premise
+# 5. M.inc on the real state: sem_bridge's IncSSB
 # =============================================================================
 
-# IncSSB with @+hic after @+rm
-def vmd.IncSSH(+extra: List<&2, Cr.Cir.Func>) -> Type:
-  @+x:Hp.Cx -> @+meta:Mc.Img.Trie -> @+nregs:Nat -> @+st:Cr.Cir.State -> @+L:List<&2, U32> ->
-  @+rs:List<&2, Hp.Rt> -> @+sp:U32 -> @+fs:List<&2, A.AF> -> @+r:Nat -> @+c:U32 -> @+d:Nat -> @+t:Bk.Term ->
-  @+mp:VM.MetaPrimOk(x, meta) ->
-  @+rm:VM.RefMetaOk(x, meta, Lg.St.cells(st)) ->
-  @+hic:{Hp.ImgOK.cg(x, Lg.St.cells(st)) == True{} : Bool} ->
-  @+hcg0:{SS.CgH(x, meta, nregs, st, L, rs, sp, fs, []) == True{} : Bool} ->
-  @+hr0:{Lg.Reg(st, r) == Some{c} : Maybe<&2, U32>} ->
-  @+hv0:{SS.V.held.at(x, meta, st, c, d, t) && Hp.V.in(x, st, L, c) &&
-    Hp.V.all.in(Hp.V.cells(U32.to_nat(Lg.St.next(st)), Lg.St.cells(st), c), x, st, L) == True{} : Bool} ->
-  @+hb0:{Nat.is_le(List.length(&2, Hp.Rt, rs), 64n) == True{} : Bool} ->
-  Lg.Tot.go(R.Funcs(extra), True{}, Mc.M.inc(r), st, 0n,
-    s1 => SB.IncPostSS(x, meta, nregs, st, L, rs, sp, fs, c, d, t, s1), Lg.No)
+# V.all.in reads only the cells
+def vmd.all_in_cells(ps: List<&2, U32>, +x: Hp.Cx, +L: List<&2, U32>, +s0: Cr.Cir.State, +s1: Cr.Cir.State,
+  +e: {Lg.St.cells(s0) == Lg.St.cells(s1) : Cr.Cir.Cells},
+  +h: {Hp.V.all.in(ps, x, s0, L) == True{} : Bool}) ->
+  {Hp.V.all.in(ps, x, s1, L) == True{} : Bool}:
+  match ps:
+    case Nil{}:
+      {==}
+    case Con{+p, +rest}:
+      +hp = VM.vm.and_l(Hp.V.in(x, s0, L, p), Hp.V.all.in(rest, x, s0, L), h)
+      +hr = VM.vm.and_r(Hp.V.in(x, s0, L, p), Hp.V.all.in(rest, x, s0, L), h)
+      +hp1 : {Hp.V.in(x, s1, L, p) == True{} : Bool} =
+        %e : {Bool.or(K.Mem(L, p), Hp.V.img(x, _, p)) == True{} : Bool}
+        hp
+      VM.vm.and_i(Hp.V.in(x, s1, L, p), Hp.V.all.in(rest, x, s1, L), hp1,
+        vmd.all_in_cells(rest, x, L, s0, s1, e, hr))
 
 # the held premise of IncSSB as tot.inc.fn's hn
 def vmd.inc_hn(+x: Hp.Cx, +meta: Mc.Img.Trie, +crg: List<&2, U32>, st: Cr.Cir.State, +L: List<&2, U32>,
@@ -2227,7 +2229,7 @@ def vmd.inc_hn(+x: Hp.Cx, +meta: Mc.Img.Trie, +crg: List<&2, U32>, st: Cr.Cir.St
       +b = Hp.V.in(x, s0, L, c)
       +e = Hp.V.all.in(Hp.V.cells(U32.to_nat(nx), cl, c), x, s0, L)
       +hab = VM.vm.and_l(a && b, e, hv)
-      +he : {Hp.V.all.in(Hp.V.cells(U32.to_nat(nx), cl, c), x, s1, L) == True{} : Bool} = VM.vm.and_r(a && b, e, hv)
+      +he = vmd.all_in_cells(Hp.V.cells(U32.to_nat(nx), cl, c), x, L, s0, s1, {==}, VM.vm.and_r(a && b, e, hv))
       +ha = VM.vm.and_l(a, b, hab)
       +hb : {Hp.V.in(x, s1, L, c) == True{} : Bool} = VM.vm.and_r(a, b, hab)
       +hh = vmd.v_held_at.fwd(x, meta, crg, s0, c, d, t, mp, ha)
@@ -2280,7 +2282,7 @@ def vmd.inc.post(+x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +st: Cr.Cir.State, 
   +r5 = VM.vm.and_i(b1 && b2 && q5 && q3, q4, r4, g4)
   (r5, eregs)
 
-def vmd.inc.ssh(+extra: List<&2, Cr.Cir.Func>) -> vmd.IncSSH(extra):
+def vmd.inc.ssh(+extra: List<&2, Cr.Cir.Func>) -> SB.IncSSB(extra):
   +x => +meta => +nregs => +st => +L => +rs => +sp => +fs => +r => +c => +d => +t =>
   +mp => +rm => +hic => +hcg0 => +hr0 => +hv0 => +hb0 =>
     +crg = SB.sb.inc_regs(sp, c)
@@ -2296,3 +2298,7 @@ def vmd.inc.ssh(+extra: List<&2, Cr.Cir.Func>) -> vmd.IncSSH(extra):
         I.ImgOK.agree(x, Lg.St.cells(st), Lg.St.cells(s1)) == True{} : Bool},
       s1 => SB.IncPostSS(x, meta, nregs, st, L, rs, sp, fs, c, d, t, s1), Lg.No, t1,
       +s1 => h => vmd.inc.post(x, meta, nregs, st, crg, L, rs, sp, fs, c, d, t, rm, hnr, hsp, s1, h))
+
+# sem_bridge's DecSSB from R.dec.spec
+def vmd.dec_ssb(+extra: List<&2, Cr.Cir.Func>, hlaw: VM.VmDecLaw(extra)) -> SB.DecSSB(extra):
+  SB.sb.dec_ss_of_cg(extra, vmd.dec.cg_ok(extra, hlaw))

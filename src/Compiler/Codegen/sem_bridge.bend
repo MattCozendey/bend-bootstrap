@@ -79,6 +79,7 @@ def IncSSB(+extra: List<&2, Cr.Cir.Func>) -> Type:
   @+rs:List<&2, Hp.Rt> -> @+sp:U32 -> @+fs:List<&2, A.AF> -> @+r:Nat -> @+c:U32 -> @+d:Nat -> @+t:Bk.Term ->
   @+mp:VM.MetaPrimOk(x, meta) ->
   @+rm:VM.RefMetaOk(x, meta, Lg.St.cells(st)) ->
+  @+hic:{Hp.ImgOK.cg(x, Lg.St.cells(st)) == True{} : Bool} ->
   @+hcg0:{SS.CgH(x, meta, nregs, st, L, rs, sp, fs, []) == True{} : Bool} ->
   @+hr0:{Lg.Reg(st, r) == Some{c} : Maybe<&2, U32>} ->
   @+hv0:{SS.V.held.at(x, meta, st, c, d, t) && Hp.V.in(x, st, L, c) &&
@@ -302,7 +303,7 @@ def sb.inc_ss_go(+extra: List<&2, Cr.Cir.Func>, hcg: VM.CgIncOk(R.Funcs(extra)),
 
 def sb.inc_ss_of_cg(+extra: List<&2, Cr.Cir.Func>, hcg: VM.CgIncOk(R.Funcs(extra)), hput: VM.ImgPutLaw()) -> IncSSB(extra):
   x => meta => nregs => st => L => rs => sp => fs => r => c => d => t =>
-  +mp => +rm => +hcgh => +hr => +hv => +hb =>
+  +mp => +rm => +hic => +hcgh => +hr => +hv => +hb =>
     sb.inc_ss_go(extra, hcg, hput, x, meta, nregs, st, L, rs, sp, fs, r, c, d, t,
       mp, rm, hcgh, hr, hv, hb,
       sb.inc_part(x, meta, nregs, st, L, rs, sp, fs, hcgh),

@@ -34,6 +34,119 @@ def sr.round(+extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +st: Cr.Cir.State, +s: A.
 # TermBound of a term in its frames gives TermBound of the term (sr.tb.plugs)
 # ---------------------------------------------------------------------------
 
+# copyable views (as runs_as_eval's cg.*.bang)
+def sr.nat.bang(-P: Nat -> Type, n: Nat, f: @+x: Nat -> P(x)) -> P(n):
+  match n:
+    case 0n:
+      f(0n)
+    case 1n+p:
+      sr.nat.bang(x => (@+y: Nat -> P(y)) -> P(1n+x), p, x => f1 => f1(1n+x))(f)
+
+def sr.bool.bang(-P: Bool -> Type, b: Bool, f: @+x: Bool -> P(x)) -> P(b):
+  match b:
+    case False{}:
+      f(False{})
+    case True{}:
+      f(True{})
+
+def sr.word.bang(+k: Nat, -P: Word(k) -> Type, w: Word(k), f: @+x: Word(k) -> P(x)) -> P(w):
+  match k:
+    case 0n:
+      match w:
+        case WNil{}:
+          f(WNil{})
+    case 1n+p:
+      match w:
+        case WCon{b, r}:
+          sr.bool.bang(b1 => (@+x: Word(1n+p) -> P(x)) -> P(WCon{b1, r}), b, b1 => f1 =>
+            sr.word.bang(p, r1 => (@+x: Word(1n+p) -> P(x)) -> P(WCon{b1, r1}), r, r1 => f2 => f2(WCon{b1, r1}))(f1))(f)
+
+def sr.name.bang(-P: List<&2, Word(8n)> -> Type, xs: List<&2, Word(8n)>, f: @+y: List<&2, Word(8n)> -> P(y)) -> P(xs):
+  match xs:
+    case Nil{}:
+      f(Nil{})
+    case Con{x, r}:
+      sr.word.bang(8n, x1 => (@+y: List<&2, Word(8n)> -> P(y)) -> P(Con{x1, r}), x, x1 => f1 =>
+        sr.name.bang(r1 => (@+y: List<&2, Word(8n)> -> P(y)) -> P(Con{x1, r1}), r, r1 => f2 => f2(Con{x1, r1}))(f1))(f)
+
+def sr.names.bang(-P: List<&2, List<&2, Word(8n)>> -> Type, xs: List<&2, List<&2, Word(8n)>>,
+  f: @+y: List<&2, List<&2, Word(8n)>> -> P(y)) -> P(xs):
+  match xs:
+    case Nil{}:
+      f(Nil{})
+    case Con{x, r}:
+      sr.name.bang(x1 => (@+y: List<&2, List<&2, Word(8n)>> -> P(y)) -> P(Con{x1, r}), x, x1 => f1 =>
+        sr.names.bang(r1 => (@+y: List<&2, List<&2, Word(8n)>> -> P(y)) -> P(Con{x1, r1}), r, r1 => f2 => f2(Con{x1, r1}))(f1))(f)
+
+def sr.quan.bang(-P: Bk.Quan -> Type, q: Bk.Quan, f: @+y: Bk.Quan -> P(y)) -> P(q):
+  match q:
+    case Bk.Quan.Q0{}:
+      f(Bk.Quan.Q0{})
+    case Bk.Quan.Q1{}:
+      f(Bk.Quan.Q1{})
+    case Bk.Quan.Q2{}:
+      f(Bk.Quan.Q2{})
+
+def sr.term.bang(-P: Bk.Term -> Type, t: Bk.Term, f: @+y: Bk.Term -> P(y)) -> P(t):
+  match t:
+    case Bk.Term.Var{i}:
+      sr.nat.bang(i1 => (@+y: Bk.Term -> P(y)) -> P(Bk.Term.Var{i1}), i, i1 => f1 => f1(Bk.Term.Var{i1}))(f)
+    case Bk.Term.Ref{k}:
+      sr.name.bang(k1 => (@+y: Bk.Term -> P(y)) -> P(Bk.Term.Ref{k1}), k, k1 => f1 => f1(Bk.Term.Ref{k1}))(f)
+    case Bk.Term.Ann{a, b}:
+      sr.term.bang(a1 => (@+y: Bk.Term -> P(y)) -> P(Bk.Term.Ann{a1, b}), a, a1 => f1 =>
+        sr.term.bang(b1 => (@+y: Bk.Term -> P(y)) -> P(Bk.Term.Ann{a1, b1}), b, b1 => f2 => f2(Bk.Term.Ann{a1, b1}))(f1))(f)
+    case Bk.Term.Let{q, a, b}:
+      sr.quan.bang(q1 => (@+y: Bk.Term -> P(y)) -> P(Bk.Term.Let{q1, a, b}), q, q1 => f1 =>
+        sr.term.bang(a1 => (@+y: Bk.Term -> P(y)) -> P(Bk.Term.Let{q1, a1, b}), a, a1 => f2 =>
+          sr.term.bang(b1 => (@+y: Bk.Term -> P(y)) -> P(Bk.Term.Let{q1, a1, b1}), b, b1 => f3 => f3(Bk.Term.Let{q1, a1, b1}))(f2))(f1))(f)
+    case Bk.Term.Typ{a}:
+      sr.term.bang(a1 => (@+y: Bk.Term -> P(y)) -> P(Bk.Term.Typ{a1}), a, a1 => f1 => f1(Bk.Term.Typ{a1}))(f)
+    case Bk.Term.Min{a, b}:
+      sr.term.bang(a1 => (@+y: Bk.Term -> P(y)) -> P(Bk.Term.Min{a1, b}), a, a1 => f1 =>
+        sr.term.bang(b1 => (@+y: Bk.Term -> P(y)) -> P(Bk.Term.Min{a1, b1}), b, b1 => f2 => f2(Bk.Term.Min{a1, b1}))(f1))(f)
+    case Bk.Term.All{q, a, b}:
+      sr.quan.bang(q1 => (@+y: Bk.Term -> P(y)) -> P(Bk.Term.All{q1, a, b}), q, q1 => f1 =>
+        sr.term.bang(a1 => (@+y: Bk.Term -> P(y)) -> P(Bk.Term.All{q1, a1, b}), a, a1 => f2 =>
+          sr.term.bang(b1 => (@+y: Bk.Term -> P(y)) -> P(Bk.Term.All{q1, a1, b1}), b, b1 => f3 => f3(Bk.Term.All{q1, a1, b1}))(f2))(f1))(f)
+    case Bk.Term.Lam{q, a}:
+      sr.quan.bang(q1 => (@+y: Bk.Term -> P(y)) -> P(Bk.Term.Lam{q1, a}), q, q1 => f1 =>
+        sr.term.bang(a1 => (@+y: Bk.Term -> P(y)) -> P(Bk.Term.Lam{q1, a1}), a, a1 => f2 => f2(Bk.Term.Lam{q1, a1}))(f1))(f)
+    case Bk.Term.App{q, a, b}:
+      sr.quan.bang(q1 => (@+y: Bk.Term -> P(y)) -> P(Bk.Term.App{q1, a, b}), q, q1 => f1 =>
+        sr.term.bang(a1 => (@+y: Bk.Term -> P(y)) -> P(Bk.Term.App{q1, a1, b}), a, a1 => f2 =>
+          sr.term.bang(b1 => (@+y: Bk.Term -> P(y)) -> P(Bk.Term.App{q1, a1, b1}), b, b1 => f3 => f3(Bk.Term.App{q1, a1, b1}))(f2))(f1))(f)
+    case Bk.Term.Sig{q, a, b}:
+      sr.quan.bang(q1 => (@+y: Bk.Term -> P(y)) -> P(Bk.Term.Sig{q1, a, b}), q, q1 => f1 =>
+        sr.term.bang(a1 => (@+y: Bk.Term -> P(y)) -> P(Bk.Term.Sig{q1, a1, b}), a, a1 => f2 =>
+          sr.term.bang(b1 => (@+y: Bk.Term -> P(y)) -> P(Bk.Term.Sig{q1, a1, b1}), b, b1 => f3 => f3(Bk.Term.Sig{q1, a1, b1}))(f2))(f1))(f)
+    case Bk.Term.Tup{q, a, b}:
+      sr.quan.bang(q1 => (@+y: Bk.Term -> P(y)) -> P(Bk.Term.Tup{q1, a, b}), q, q1 => f1 =>
+        sr.term.bang(a1 => (@+y: Bk.Term -> P(y)) -> P(Bk.Term.Tup{q1, a1, b}), a, a1 => f2 =>
+          sr.term.bang(b1 => (@+y: Bk.Term -> P(y)) -> P(Bk.Term.Tup{q1, a1, b1}), b, b1 => f3 => f3(Bk.Term.Tup{q1, a1, b1}))(f2))(f1))(f)
+    case Bk.Term.Prj{a}:
+      sr.term.bang(a1 => (@+y: Bk.Term -> P(y)) -> P(Bk.Term.Prj{a1}), a, a1 => f1 => f1(Bk.Term.Prj{a1}))(f)
+    case Bk.Term.Enu{ks}:
+      sr.names.bang(ks1 => (@+y: Bk.Term -> P(y)) -> P(Bk.Term.Enu{ks1}), ks, ks1 => f1 => f1(Bk.Term.Enu{ks1}))(f)
+    case Bk.Term.Lab{k}:
+      sr.name.bang(k1 => (@+y: Bk.Term -> P(y)) -> P(Bk.Term.Lab{k1}), k, k1 => f1 => f1(Bk.Term.Lab{k1}))(f)
+    case Bk.Term.Mat{k, a, b}:
+      sr.name.bang(k1 => (@+y: Bk.Term -> P(y)) -> P(Bk.Term.Mat{k1, a, b}), k, k1 => f1 =>
+        sr.term.bang(a1 => (@+y: Bk.Term -> P(y)) -> P(Bk.Term.Mat{k1, a1, b}), a, a1 => f2 =>
+          sr.term.bang(b1 => (@+y: Bk.Term -> P(y)) -> P(Bk.Term.Mat{k1, a1, b1}), b, b1 => f3 => f3(Bk.Term.Mat{k1, a1, b1}))(f2))(f1))(f)
+    case Bk.Term.Efq{}:
+      f(Bk.Term.Efq{})
+    case Bk.Term.Eql{a, b, c}:
+      sr.term.bang(a1 => (@+y: Bk.Term -> P(y)) -> P(Bk.Term.Eql{a1, b, c}), a, a1 => f1 =>
+        sr.term.bang(b1 => (@+y: Bk.Term -> P(y)) -> P(Bk.Term.Eql{a1, b1, c}), b, b1 => f2 =>
+          sr.term.bang(c1 => (@+y: Bk.Term -> P(y)) -> P(Bk.Term.Eql{a1, b1, c1}), c, c1 => f3 => f3(Bk.Term.Eql{a1, b1, c1}))(f2))(f1))(f)
+    case Bk.Term.Rfl{}:
+      f(Bk.Term.Rfl{})
+    case Bk.Term.Rwt{a, b, c}:
+      sr.term.bang(a1 => (@+y: Bk.Term -> P(y)) -> P(Bk.Term.Rwt{a1, b, c}), a, a1 => f1 =>
+        sr.term.bang(b1 => (@+y: Bk.Term -> P(y)) -> P(Bk.Term.Rwt{a1, b1, c}), b, b1 => f2 =>
+          sr.term.bang(c1 => (@+y: Bk.Term -> P(y)) -> P(Bk.Term.Rwt{a1, b1, c1}), c, c1 => f3 => f3(Bk.Term.Rwt{a1, b1, c1}))(f2))(f1))(f)
+
 def sr.le.z(k: Nat) -> {Nat.is_le(0n, k) == True{} : Bool}:
   match k:
     case 0n:
@@ -178,33 +291,42 @@ def sr.tbp.stk(+ds: List<&2, Bk.Def>, +k: Nat, +w: Bk.Term, +v: Bk.Term, +S: Nat
     case Tuple{+sn, +vf}:
       sr.tbp.stuck(ds, k, w, v, S, hp, hv, sn, vf)
 
+def sr.tbp.lift2b(+ds: List<&2, Bk.Def>, +p: Nat, +t: Bk.Term, +t1: Bk.Term, +S: Nat,
+  +es: {El.Eval.step(ds, t) == Some{t1} : Maybe<Bk.Term>},
+  +hsz: {Nat.is_le(Pg.Term.size(t), S) == True{} : Bool}, +k2: Nat,
+  +u: Bk.Term, +h: sr.TBBody(ds, k2, p, t1, S, u)) ->
+  sr.TB(ds, 1n+p, t, S):
+  +h12 = K.bool.and_l(Nat.is_le(k2, p) && SS.Eval.peak(ds, k2, t1, u, S), El.Eval.vals(ds, u, False{}), h)
+  +hvu = K.bool.and_r(Nat.is_le(k2, p) && SS.Eval.peak(ds, k2, t1, u, S), El.Eval.vals(ds, u, False{}), h)
+  +hle = K.bool.and_l(Nat.is_le(k2, p), SS.Eval.peak(ds, k2, t1, u, S), h12)
+  +hpk = K.bool.and_r(Nat.is_le(k2, p), SS.Eval.peak(ds, k2, t1, u, S), h12)
+  +hst = Equal.trans(Bool, SS.Eval.peak.step(El.Eval.step(ds, t), t2 => SS.Eval.peak(ds, k2, t2, u, S)),
+    SS.Eval.peak.step(Some{t1}, t2 => SS.Eval.peak(ds, k2, t2, u, S)), True{},
+    Equal.cong(Maybe<Bk.Term>, Bool, z => SS.Eval.peak.step(z, t2 => SS.Eval.peak(ds, k2, t2, u, S)), El.Eval.step(ds, t), Some{t1}, es),
+    hpk)
+  (1n+k2, (u, K.bool.and_i(Nat.is_le(1n+k2, 1n+p) && SS.Eval.peak(ds, 1n+k2, t, u, S), El.Eval.vals(ds, u, False{}),
+    K.bool.and_i(Nat.is_le(1n+k2, 1n+p), SS.Eval.peak(ds, 1n+k2, t, u, S), hle,
+      K.bool.and_i(Nat.is_le(Pg.Term.size(t), S), SS.Eval.peak.step(El.Eval.step(ds, t), t2 => SS.Eval.peak(ds, k2, t2, u, S)),
+        hsz, hst)), hvu)))
+
 def sr.tbp.lift2(+ds: List<&2, Bk.Def>, +p: Nat, +t: Bk.Term, +t1: Bk.Term, +S: Nat,
   +es: {El.Eval.step(ds, t) == Some{t1} : Maybe<Bk.Term>},
   +hsz: {Nat.is_le(Pg.Term.size(t), S) == True{} : Bool}, +k2: Nat,
-  q: Sigma<&2, &2, Bk.Term, sr.TBBody(ds, k2, p, t1, S)>) ->
+  q: &u:Bk.Term -> sr.TBBody(ds, k2, p, t1, S, u)) ->
   sr.TB(ds, 1n+p, t, S):
   match q:
-    case Tuple{+u, +h}:
-    +h12 = K.bool.and_l(Nat.is_le(k2, p) && SS.Eval.peak(ds, k2, t1, u, S), El.Eval.vals(ds, u, False{}), h)
-    +hvu = K.bool.and_r(Nat.is_le(k2, p) && SS.Eval.peak(ds, k2, t1, u, S), El.Eval.vals(ds, u, False{}), h)
-    +hle = K.bool.and_l(Nat.is_le(k2, p), SS.Eval.peak(ds, k2, t1, u, S), h12)
-    +hpk = K.bool.and_r(Nat.is_le(k2, p), SS.Eval.peak(ds, k2, t1, u, S), h12)
-    +hst = Equal.trans(Bool, SS.Eval.peak.step(El.Eval.step(ds, t), t2 => SS.Eval.peak(ds, k2, t2, u, S)),
-      SS.Eval.peak.step(Some{t1}, t2 => SS.Eval.peak(ds, k2, t2, u, S)), True{},
-      Equal.cong(Maybe<Bk.Term>, Bool, z => SS.Eval.peak.step(z, t2 => SS.Eval.peak(ds, k2, t2, u, S)), El.Eval.step(ds, t), Some{t1}, es),
-      hpk)
-    (1n+k2, (u, K.bool.and_i(Nat.is_le(1n+k2, 1n+p) && SS.Eval.peak(ds, 1n+k2, t, u, S), El.Eval.vals(ds, u, False{}),
-      K.bool.and_i(Nat.is_le(1n+k2, 1n+p), SS.Eval.peak(ds, 1n+k2, t, u, S), hle,
-        K.bool.and_i(Nat.is_le(Pg.Term.size(t), S), SS.Eval.peak.step(El.Eval.step(ds, t), t2 => SS.Eval.peak(ds, k2, t2, u, S)),
-          hsz, hst)), hvu)))
+    case Tuple{u0, h0}:
+      sr.term.bang(u => sr.TBBody(ds, k2, p, t1, S, u) -> sr.TB(ds, 1n+p, t, S), u0,
+        +u => h => sr.tbp.lift2b(ds, p, t, t1, S, es, hsz, k2, u, h))(h0)
 
 def sr.tbp.lift(+ds: List<&2, Bk.Def>, +p: Nat, +t: Bk.Term, +t1: Bk.Term, +S: Nat,
   +es: {El.Eval.step(ds, t) == Some{t1} : Maybe<Bk.Term>},
   +hsz: {Nat.is_le(Pg.Term.size(t), S) == True{} : Bool},
   ih: sr.TB(ds, p, t1, S)) -> sr.TB(ds, 1n+p, t, S):
   match ih:
-    case Tuple{+k2, q}:
-      sr.tbp.lift2(ds, p, t, t1, S, es, hsz, k2, q)
+    case Tuple{k0, q0}:
+      sr.nat.bang(k2 => (&u:Bk.Term -> sr.TBBody(ds, k2, p, t1, S, u)) -> sr.TB(ds, 1n+p, t, S), k0,
+        +k2 => q => sr.tbp.lift2(ds, p, t, t1, S, es, hsz, k2, q))(q0)
 
 def sr.tbp.case(+ds: List<&2, Bk.Def>, +fs: List<&2, A.AF>, +k: Nat, +t: Bk.Term, +v: Bk.Term, +S: Nat,
   +hfs: {A.AFs.ok(ds, fs) == True{} : Bool},
@@ -264,40 +386,57 @@ def sr.tbp(+ds: List<&2, Bk.Def>, +fs: List<&2, A.AF>, k: Nat, +t: Bk.Term, +v: 
       sr.tbp.case(ds, fs, 1n+p, t, v, S, hfs, hp, hv, El.Eval.vals(ds, t, False{}), {==}, El.Eval.step(ds, t), {==},
         +t1 => +es => sr.tbp.step1(ds, fs, p, t, t1, v, S, hfs, hp, es, +hp1 => sr.tbp(ds, fs, p, t1, v, S, hfs, hp1, hv)))
 
+def sr.tb.fin2b(+ds: List<&2, Bk.Def>, +t: Bk.Term, +n: Nat, +S: Nat, +cap: Nat, +k: Nat,
+  +hkn: {Nat.is_le(k, n) == True{} : Bool}, +k2: Nat,
+  +u: Bk.Term, +h2: sr.TBBody(ds, k2, k, t, S, u)) ->
+  SS.TermBound(ds, t, SS.Bound.fin{n, S, cap}):
+  +a12 = K.bool.and_l(Nat.is_le(k2, k) && SS.Eval.peak(ds, k2, t, u, S), El.Eval.vals(ds, u, False{}), h2)
+  +avu = K.bool.and_r(Nat.is_le(k2, k) && SS.Eval.peak(ds, k2, t, u, S), El.Eval.vals(ds, u, False{}), h2)
+  +ale = K.bool.and_l(Nat.is_le(k2, k), SS.Eval.peak(ds, k2, t, u, S), a12)
+  +apk = K.bool.and_r(Nat.is_le(k2, k), SS.Eval.peak(ds, k2, t, u, S), a12)
+  (k2, (u, K.bool.and_i(Nat.is_le(k2, n) && SS.Eval.peak(ds, k2, t, u, S), El.Eval.vals(ds, u, False{}),
+    K.bool.and_i(Nat.is_le(k2, n), SS.Eval.peak(ds, k2, t, u, S), sr.le.trans(k2, k, n, ale, hkn), apk), avu)))
+
 def sr.tb.fin2(+ds: List<&2, Bk.Def>, +t: Bk.Term, +n: Nat, +S: Nat, +cap: Nat, +k: Nat,
   +hkn: {Nat.is_le(k, n) == True{} : Bool}, +k2: Nat,
-  q: Sigma<&2, &2, Bk.Term, sr.TBBody(ds, k2, k, t, S)>) ->
+  q: &u:Bk.Term -> sr.TBBody(ds, k2, k, t, S, u)) ->
   SS.TermBound(ds, t, SS.Bound.fin{n, S, cap}):
   match q:
-    case Tuple{+u, +h2}:
-    +a12 = K.bool.and_l(Nat.is_le(k2, k) && SS.Eval.peak(ds, k2, t, u, S), El.Eval.vals(ds, u, False{}), h2)
-    +avu = K.bool.and_r(Nat.is_le(k2, k) && SS.Eval.peak(ds, k2, t, u, S), El.Eval.vals(ds, u, False{}), h2)
-    +ale = K.bool.and_l(Nat.is_le(k2, k), SS.Eval.peak(ds, k2, t, u, S), a12)
-    +apk = K.bool.and_r(Nat.is_le(k2, k), SS.Eval.peak(ds, k2, t, u, S), a12)
-    (k2, (u, K.bool.and_i(Nat.is_le(k2, n) && SS.Eval.peak(ds, k2, t, u, S), El.Eval.vals(ds, u, False{}),
-      K.bool.and_i(Nat.is_le(k2, n), SS.Eval.peak(ds, k2, t, u, S), sr.le.trans(k2, k, n, ale, hkn), apk), avu)))
+    case Tuple{u0, h0}:
+      sr.term.bang(u => sr.TBBody(ds, k2, k, t, S, u) -> SS.TermBound(ds, t, SS.Bound.fin{n, S, cap}), u0,
+        +u => h2 => sr.tb.fin2b(ds, t, n, S, cap, k, hkn, k2, u, h2))(h0)
 
 def sr.tb.fin(+ds: List<&2, Bk.Def>, +t: Bk.Term, +n: Nat, +S: Nat, +cap: Nat, +k: Nat,
   +hkn: {Nat.is_le(k, n) == True{} : Bool}, r: sr.TB(ds, k, t, S)) -> SS.TermBound(ds, t, SS.Bound.fin{n, S, cap}):
   match r:
-    case Tuple{+k2, q}:
-      sr.tb.fin2(ds, t, n, S, cap, k, hkn, k2, q)
+    case Tuple{k0, q0}:
+      sr.nat.bang(k2 => (&u:Bk.Term -> sr.TBBody(ds, k2, k, t, S, u)) -> SS.TermBound(ds, t, SS.Bound.fin{n, S, cap}), k0,
+        +k2 => q => sr.tb.fin2(ds, t, n, S, cap, k, hkn, k2, q))(q0)
+
+def sr.tb.plugs2b(+ds: List<&2, Bk.Def>, +fs: List<&2, A.AF>, +t: Bk.Term, +n: Nat, +S: Nat, +cap: Nat,
+  +hfs: {A.AFs.ok(ds, fs) == True{} : Bool}, +k: Nat,
+  +v: Bk.Term, +h: sr.TBBody(ds, k, n, A.AF.plugs(fs, t), S, v)) ->
+  SS.TermBound(ds, t, SS.Bound.fin{n, S, cap}):
+  +h12 = K.bool.and_l(Nat.is_le(k, n) && SS.Eval.peak(ds, k, A.AF.plugs(fs, t), v, S), El.Eval.vals(ds, v, False{}), h)
+  +hv = K.bool.and_r(Nat.is_le(k, n) && SS.Eval.peak(ds, k, A.AF.plugs(fs, t), v, S), El.Eval.vals(ds, v, False{}), h)
+  +hkn = K.bool.and_l(Nat.is_le(k, n), SS.Eval.peak(ds, k, A.AF.plugs(fs, t), v, S), h12)
+  +hp = K.bool.and_r(Nat.is_le(k, n), SS.Eval.peak(ds, k, A.AF.plugs(fs, t), v, S), h12)
+  sr.tb.fin(ds, t, n, S, cap, k, hkn, sr.tbp(ds, fs, k, t, v, S, hfs, hp, hv))
 
 def sr.tb.plugs2(+ds: List<&2, Bk.Def>, +fs: List<&2, A.AF>, +t: Bk.Term, +n: Nat, +S: Nat, +cap: Nat,
   +hfs: {A.AFs.ok(ds, fs) == True{} : Bool}, +k: Nat,
-  q: Sigma<&2, &2, Bk.Term, sr.TBBody(ds, k, n, A.AF.plugs(fs, t), S)>) ->
+  q: &v:Bk.Term -> sr.TBBody(ds, k, n, A.AF.plugs(fs, t), S, v)) ->
   SS.TermBound(ds, t, SS.Bound.fin{n, S, cap}):
   match q:
-    case Tuple{+v, +h}:
-    +h12 = K.bool.and_l(Nat.is_le(k, n) && SS.Eval.peak(ds, k, A.AF.plugs(fs, t), v, S), El.Eval.vals(ds, v, False{}), h)
-    +hv = K.bool.and_r(Nat.is_le(k, n) && SS.Eval.peak(ds, k, A.AF.plugs(fs, t), v, S), El.Eval.vals(ds, v, False{}), h)
-    +hkn = K.bool.and_l(Nat.is_le(k, n), SS.Eval.peak(ds, k, A.AF.plugs(fs, t), v, S), h12)
-    +hp = K.bool.and_r(Nat.is_le(k, n), SS.Eval.peak(ds, k, A.AF.plugs(fs, t), v, S), h12)
-    sr.tb.fin(ds, t, n, S, cap, k, hkn, sr.tbp(ds, fs, k, t, v, S, hfs, hp, hv))
+    case Tuple{u0, h0}:
+      sr.term.bang(v => sr.TBBody(ds, k, n, A.AF.plugs(fs, t), S, v) -> SS.TermBound(ds, t, SS.Bound.fin{n, S, cap}), u0,
+        +v => h => sr.tb.plugs2b(ds, fs, t, n, S, cap, hfs, k, v, h))(h0)
 
 def sr.tb.plugs(+ds: List<&2, Bk.Def>, +fs: List<&2, A.AF>, +t: Bk.Term, +n: Nat, +S: Nat, +cap: Nat,
   +hfs: {A.AFs.ok(ds, fs) == True{} : Bool},
   tb: SS.TermBound(ds, A.AF.plugs(fs, t), SS.Bound.fin{n, S, cap})) -> SS.TermBound(ds, t, SS.Bound.fin{n, S, cap}):
   match tb:
-    case Tuple{+k, q}:
-      sr.tb.plugs2(ds, fs, t, n, S, cap, hfs, k, q)
+    case Tuple{k0, q0}:
+      sr.nat.bang(k => (&v:Bk.Term -> sr.TBBody(ds, k, n, A.AF.plugs(fs, t), S, v)) -> SS.TermBound(ds, t, SS.Bound.fin{n, S, cap}), k0,
+        +k => q => sr.tb.plugs2(ds, fs, t, n, S, cap, hfs, k, q))(q0)
+

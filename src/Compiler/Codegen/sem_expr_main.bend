@@ -26,6 +26,8 @@ import ../Machine/routines/spec.bend as R
 import ./impl.bend as Cg
 import ./sem_spec.bend as SS
 import ./sem_expr.bend as SE
+import ./sem_vm.bend as VM
+import ./sem_expr_mr.bend as MR
 
 # =============================================================================
 # Section 1: Resources (premises that are functions, so they can be used once)
@@ -64,6 +66,30 @@ def sx.Room(+os: List<&2, SS.OwnItem>, +ar: Nat, +rs_caller: List<&2, Hp.Rt>, +n
   Nat.is_le(Nat.add(Nat.add(Nat.add(List.length(&2, SS.OwnItem, os), ar), List.length(&2, Hp.Rt, rs_caller)), nregs),
     Nat.add(64n, nr))
 
+# the facts the VM bridge of the micro-ops asks: the meta of prims, and the image's Ref cells
+def sx.VmF(+x: Hp.Cx, +meta: Mc.Img.Trie, +st: Cr.Cir.State) -> Bool:
+  VM.MetaPrimOkB(x, meta) && VM.RefMetaOkB(x, meta, Lg.St.cells(st)) && Hp.ImgOK.cg(x, Lg.St.cells(st))
+
+def sx.vm.mp(+x: Hp.Cx, +meta: Mc.Img.Trie, +st: Cr.Cir.State, +h: {sx.VmF(x, meta, st) == True{} : Bool}) -> VM.MetaPrimOk(x, meta):
+  K.bool.and_l(VM.MetaPrimOkB(x, meta), VM.RefMetaOkB(x, meta, Lg.St.cells(st)),
+    K.bool.and_l(VM.MetaPrimOkB(x, meta) && VM.RefMetaOkB(x, meta, Lg.St.cells(st)), Hp.ImgOK.cg(x, Lg.St.cells(st)), h))
+
+def sx.vm.rm(+x: Hp.Cx, +meta: Mc.Img.Trie, +st: Cr.Cir.State, +h: {sx.VmF(x, meta, st) == True{} : Bool}) -> VM.RefMetaOk(x, meta, Lg.St.cells(st)):
+  K.bool.and_r(VM.MetaPrimOkB(x, meta), VM.RefMetaOkB(x, meta, Lg.St.cells(st)),
+    K.bool.and_l(VM.MetaPrimOkB(x, meta) && VM.RefMetaOkB(x, meta, Lg.St.cells(st)), Hp.ImgOK.cg(x, Lg.St.cells(st)), h))
+
+def sx.vm.ic(+x: Hp.Cx, +meta: Mc.Img.Trie, +st: Cr.Cir.State, +h: {sx.VmF(x, meta, st) == True{} : Bool}) -> {Hp.ImgOK.cg(x, Lg.St.cells(st)) == True{} : Bool}:
+  K.bool.and_r(VM.MetaPrimOkB(x, meta) && VM.RefMetaOkB(x, meta, Lg.St.cells(st)), Hp.ImgOK.cg(x, Lg.St.cells(st)), h)
+
+# the facts hold on after a statement that keeps the image
+def sx.vm.frame(+x: Hp.Cx, +meta: Mc.Img.Trie, +st: Cr.Cir.State, +st1: Cr.Cir.State,
+  +hfa: {SS.SameFixed(st, st1) && I.ImgOK.agree(x, Lg.St.cells(st), Lg.St.cells(st1)) == True{} : Bool},
+  +h: {sx.VmF(x, meta, st) == True{} : Bool}) -> {sx.VmF(x, meta, st1) == True{} : Bool}:
+  +rm1 = SE.se.g.rm(x, meta, st, st1, sx.vm.rm(x, meta, st, h), hfa)
+  K.bool.and_i(VM.MetaPrimOkB(x, meta) && VM.RefMetaOkB(x, meta, Lg.St.cells(st1)), Hp.ImgOK.cg(x, Lg.St.cells(st1)),
+    K.bool.and_i(VM.MetaPrimOkB(x, meta), VM.RefMetaOkB(x, meta, Lg.St.cells(st1)), sx.vm.mp(x, meta, st, h), rm1),
+    SE.se.g.ic(x, meta, st, st1, sx.vm.rm(x, meta, st, h), sx.vm.ic(x, meta, st, h), hfa))
+
 # the facts (all Bool) shared by expression and argument tasks
 def sx.Pre(
   +x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +m0: Cr.Cir.Cells, +ctx: Cg.Cg.Ctx, +nr: Nat, +mr: Nat,
@@ -74,7 +100,7 @@ def sx.Pre(
     Nat.is_le(mr, nregs) &&
     I.ImgOK.agree(x, m0, Lg.St.cells(st)) && U32.is_le(307, Hp.Cx.im(x)) &&
     sx.Room(os, Cg.Cg.ctx.arity(ctx), rs_caller, nregs, nr) &&
-    SS.MemOk(x, st, st, L, bd)
+    SS.MemOk(x, st, st, L, bd) && sx.VmF(x, meta, st)
 
 # the target of an expression task: the term under the environment's terms
 def sx.Tgt(+es: List<&2, SS.EnvItem>, +e: Bk.Term) -> Bk.Term:
@@ -419,7 +445,7 @@ def sx.pp.ep(
   +p_args: List<&2, El.Arg>, +rs_caller: List<&2, Hp.Rt>, +sp: U32, +fs: List<&2, A.AF>, +bd: SS.Bound,
   +h: {sx.Pre(x, meta, nregs, m0, ctx, nr, mr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, bd) == True{} : Bool}
 ) -> {SE.ExprPre(x, meta, nregs, ctx, nr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs) == True{} : Bool}:
-  K.bool.and_l(SE.ExprPre(x, meta, nregs, ctx, nr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs), Nat.is_le(mr, nregs), K.bool.and_l(SE.ExprPre(x, meta, nregs, ctx, nr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs) && Nat.is_le(mr, nregs), I.ImgOK.agree(x, m0, Lg.St.cells(st)), K.bool.and_l(SE.ExprPre(x, meta, nregs, ctx, nr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs) && Nat.is_le(mr, nregs) && I.ImgOK.agree(x, m0, Lg.St.cells(st)), U32.is_le(307, Hp.Cx.im(x)), K.bool.and_l(SE.ExprPre(x, meta, nregs, ctx, nr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs) && Nat.is_le(mr, nregs) && I.ImgOK.agree(x, m0, Lg.St.cells(st)) && U32.is_le(307, Hp.Cx.im(x)), sx.Room(os, Cg.Cg.ctx.arity(ctx), rs_caller, nregs, nr), K.bool.and_l(SE.ExprPre(x, meta, nregs, ctx, nr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs) && Nat.is_le(mr, nregs) && I.ImgOK.agree(x, m0, Lg.St.cells(st)) && U32.is_le(307, Hp.Cx.im(x)) && sx.Room(os, Cg.Cg.ctx.arity(ctx), rs_caller, nregs, nr), SS.MemOk(x, st, st, L, bd), h)))))
+  K.bool.and_l(SE.ExprPre(x, meta, nregs, ctx, nr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs), Nat.is_le(mr, nregs), K.bool.and_l(SE.ExprPre(x, meta, nregs, ctx, nr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs) && Nat.is_le(mr, nregs), I.ImgOK.agree(x, m0, Lg.St.cells(st)), K.bool.and_l(SE.ExprPre(x, meta, nregs, ctx, nr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs) && Nat.is_le(mr, nregs) && I.ImgOK.agree(x, m0, Lg.St.cells(st)), U32.is_le(307, Hp.Cx.im(x)), K.bool.and_l(SE.ExprPre(x, meta, nregs, ctx, nr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs) && Nat.is_le(mr, nregs) && I.ImgOK.agree(x, m0, Lg.St.cells(st)) && U32.is_le(307, Hp.Cx.im(x)), sx.Room(os, Cg.Cg.ctx.arity(ctx), rs_caller, nregs, nr), K.bool.and_l(SE.ExprPre(x, meta, nregs, ctx, nr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs) && Nat.is_le(mr, nregs) && I.ImgOK.agree(x, m0, Lg.St.cells(st)) && U32.is_le(307, Hp.Cx.im(x)) && sx.Room(os, Cg.Cg.ctx.arity(ctx), rs_caller, nregs, nr), SS.MemOk(x, st, st, L, bd), K.bool.and_l(SE.ExprPre(x, meta, nregs, ctx, nr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs) && Nat.is_le(mr, nregs) && I.ImgOK.agree(x, m0, Lg.St.cells(st)) && U32.is_le(307, Hp.Cx.im(x)) && sx.Room(os, Cg.Cg.ctx.arity(ctx), rs_caller, nregs, nr) && SS.MemOk(x, st, st, L, bd), sx.VmF(x, meta, st), h))))))
 
 def sx.pp.mr(
   +x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +m0: Cr.Cir.Cells, +ctx: Cg.Cg.Ctx, +nr: Nat, +mr: Nat,
@@ -427,7 +453,7 @@ def sx.pp.mr(
   +p_args: List<&2, El.Arg>, +rs_caller: List<&2, Hp.Rt>, +sp: U32, +fs: List<&2, A.AF>, +bd: SS.Bound,
   +h: {sx.Pre(x, meta, nregs, m0, ctx, nr, mr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, bd) == True{} : Bool}
 ) -> {Nat.is_le(mr, nregs) == True{} : Bool}:
-  K.bool.and_r(SE.ExprPre(x, meta, nregs, ctx, nr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs), Nat.is_le(mr, nregs), K.bool.and_l(SE.ExprPre(x, meta, nregs, ctx, nr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs) && Nat.is_le(mr, nregs), I.ImgOK.agree(x, m0, Lg.St.cells(st)), K.bool.and_l(SE.ExprPre(x, meta, nregs, ctx, nr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs) && Nat.is_le(mr, nregs) && I.ImgOK.agree(x, m0, Lg.St.cells(st)), U32.is_le(307, Hp.Cx.im(x)), K.bool.and_l(SE.ExprPre(x, meta, nregs, ctx, nr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs) && Nat.is_le(mr, nregs) && I.ImgOK.agree(x, m0, Lg.St.cells(st)) && U32.is_le(307, Hp.Cx.im(x)), sx.Room(os, Cg.Cg.ctx.arity(ctx), rs_caller, nregs, nr), K.bool.and_l(SE.ExprPre(x, meta, nregs, ctx, nr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs) && Nat.is_le(mr, nregs) && I.ImgOK.agree(x, m0, Lg.St.cells(st)) && U32.is_le(307, Hp.Cx.im(x)) && sx.Room(os, Cg.Cg.ctx.arity(ctx), rs_caller, nregs, nr), SS.MemOk(x, st, st, L, bd), h)))))
+  K.bool.and_r(SE.ExprPre(x, meta, nregs, ctx, nr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs), Nat.is_le(mr, nregs), K.bool.and_l(SE.ExprPre(x, meta, nregs, ctx, nr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs) && Nat.is_le(mr, nregs), I.ImgOK.agree(x, m0, Lg.St.cells(st)), K.bool.and_l(SE.ExprPre(x, meta, nregs, ctx, nr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs) && Nat.is_le(mr, nregs) && I.ImgOK.agree(x, m0, Lg.St.cells(st)), U32.is_le(307, Hp.Cx.im(x)), K.bool.and_l(SE.ExprPre(x, meta, nregs, ctx, nr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs) && Nat.is_le(mr, nregs) && I.ImgOK.agree(x, m0, Lg.St.cells(st)) && U32.is_le(307, Hp.Cx.im(x)), sx.Room(os, Cg.Cg.ctx.arity(ctx), rs_caller, nregs, nr), K.bool.and_l(SE.ExprPre(x, meta, nregs, ctx, nr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs) && Nat.is_le(mr, nregs) && I.ImgOK.agree(x, m0, Lg.St.cells(st)) && U32.is_le(307, Hp.Cx.im(x)) && sx.Room(os, Cg.Cg.ctx.arity(ctx), rs_caller, nregs, nr), SS.MemOk(x, st, st, L, bd), K.bool.and_l(SE.ExprPre(x, meta, nregs, ctx, nr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs) && Nat.is_le(mr, nregs) && I.ImgOK.agree(x, m0, Lg.St.cells(st)) && U32.is_le(307, Hp.Cx.im(x)) && sx.Room(os, Cg.Cg.ctx.arity(ctx), rs_caller, nregs, nr) && SS.MemOk(x, st, st, L, bd), sx.VmF(x, meta, st), h))))))
 
 def sx.pp.agree(
   +x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +m0: Cr.Cir.Cells, +ctx: Cg.Cg.Ctx, +nr: Nat, +mr: Nat,
@@ -435,7 +461,7 @@ def sx.pp.agree(
   +p_args: List<&2, El.Arg>, +rs_caller: List<&2, Hp.Rt>, +sp: U32, +fs: List<&2, A.AF>, +bd: SS.Bound,
   +h: {sx.Pre(x, meta, nregs, m0, ctx, nr, mr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, bd) == True{} : Bool}
 ) -> {I.ImgOK.agree(x, m0, Lg.St.cells(st)) == True{} : Bool}:
-  K.bool.and_r(SE.ExprPre(x, meta, nregs, ctx, nr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs) && Nat.is_le(mr, nregs), I.ImgOK.agree(x, m0, Lg.St.cells(st)), K.bool.and_l(SE.ExprPre(x, meta, nregs, ctx, nr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs) && Nat.is_le(mr, nregs) && I.ImgOK.agree(x, m0, Lg.St.cells(st)), U32.is_le(307, Hp.Cx.im(x)), K.bool.and_l(SE.ExprPre(x, meta, nregs, ctx, nr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs) && Nat.is_le(mr, nregs) && I.ImgOK.agree(x, m0, Lg.St.cells(st)) && U32.is_le(307, Hp.Cx.im(x)), sx.Room(os, Cg.Cg.ctx.arity(ctx), rs_caller, nregs, nr), K.bool.and_l(SE.ExprPre(x, meta, nregs, ctx, nr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs) && Nat.is_le(mr, nregs) && I.ImgOK.agree(x, m0, Lg.St.cells(st)) && U32.is_le(307, Hp.Cx.im(x)) && sx.Room(os, Cg.Cg.ctx.arity(ctx), rs_caller, nregs, nr), SS.MemOk(x, st, st, L, bd), h))))
+  K.bool.and_r(SE.ExprPre(x, meta, nregs, ctx, nr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs) && Nat.is_le(mr, nregs), I.ImgOK.agree(x, m0, Lg.St.cells(st)), K.bool.and_l(SE.ExprPre(x, meta, nregs, ctx, nr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs) && Nat.is_le(mr, nregs) && I.ImgOK.agree(x, m0, Lg.St.cells(st)), U32.is_le(307, Hp.Cx.im(x)), K.bool.and_l(SE.ExprPre(x, meta, nregs, ctx, nr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs) && Nat.is_le(mr, nregs) && I.ImgOK.agree(x, m0, Lg.St.cells(st)) && U32.is_le(307, Hp.Cx.im(x)), sx.Room(os, Cg.Cg.ctx.arity(ctx), rs_caller, nregs, nr), K.bool.and_l(SE.ExprPre(x, meta, nregs, ctx, nr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs) && Nat.is_le(mr, nregs) && I.ImgOK.agree(x, m0, Lg.St.cells(st)) && U32.is_le(307, Hp.Cx.im(x)) && sx.Room(os, Cg.Cg.ctx.arity(ctx), rs_caller, nregs, nr), SS.MemOk(x, st, st, L, bd), K.bool.and_l(SE.ExprPre(x, meta, nregs, ctx, nr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs) && Nat.is_le(mr, nregs) && I.ImgOK.agree(x, m0, Lg.St.cells(st)) && U32.is_le(307, Hp.Cx.im(x)) && sx.Room(os, Cg.Cg.ctx.arity(ctx), rs_caller, nregs, nr) && SS.MemOk(x, st, st, L, bd), sx.VmF(x, meta, st), h)))))
 
 def sx.pp.im(
   +x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +m0: Cr.Cir.Cells, +ctx: Cg.Cg.Ctx, +nr: Nat, +mr: Nat,
@@ -443,7 +469,7 @@ def sx.pp.im(
   +p_args: List<&2, El.Arg>, +rs_caller: List<&2, Hp.Rt>, +sp: U32, +fs: List<&2, A.AF>, +bd: SS.Bound,
   +h: {sx.Pre(x, meta, nregs, m0, ctx, nr, mr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, bd) == True{} : Bool}
 ) -> {U32.is_le(307, Hp.Cx.im(x)) == True{} : Bool}:
-  K.bool.and_r(SE.ExprPre(x, meta, nregs, ctx, nr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs) && Nat.is_le(mr, nregs) && I.ImgOK.agree(x, m0, Lg.St.cells(st)), U32.is_le(307, Hp.Cx.im(x)), K.bool.and_l(SE.ExprPre(x, meta, nregs, ctx, nr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs) && Nat.is_le(mr, nregs) && I.ImgOK.agree(x, m0, Lg.St.cells(st)) && U32.is_le(307, Hp.Cx.im(x)), sx.Room(os, Cg.Cg.ctx.arity(ctx), rs_caller, nregs, nr), K.bool.and_l(SE.ExprPre(x, meta, nregs, ctx, nr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs) && Nat.is_le(mr, nregs) && I.ImgOK.agree(x, m0, Lg.St.cells(st)) && U32.is_le(307, Hp.Cx.im(x)) && sx.Room(os, Cg.Cg.ctx.arity(ctx), rs_caller, nregs, nr), SS.MemOk(x, st, st, L, bd), h)))
+  K.bool.and_r(SE.ExprPre(x, meta, nregs, ctx, nr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs) && Nat.is_le(mr, nregs) && I.ImgOK.agree(x, m0, Lg.St.cells(st)), U32.is_le(307, Hp.Cx.im(x)), K.bool.and_l(SE.ExprPre(x, meta, nregs, ctx, nr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs) && Nat.is_le(mr, nregs) && I.ImgOK.agree(x, m0, Lg.St.cells(st)) && U32.is_le(307, Hp.Cx.im(x)), sx.Room(os, Cg.Cg.ctx.arity(ctx), rs_caller, nregs, nr), K.bool.and_l(SE.ExprPre(x, meta, nregs, ctx, nr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs) && Nat.is_le(mr, nregs) && I.ImgOK.agree(x, m0, Lg.St.cells(st)) && U32.is_le(307, Hp.Cx.im(x)) && sx.Room(os, Cg.Cg.ctx.arity(ctx), rs_caller, nregs, nr), SS.MemOk(x, st, st, L, bd), K.bool.and_l(SE.ExprPre(x, meta, nregs, ctx, nr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs) && Nat.is_le(mr, nregs) && I.ImgOK.agree(x, m0, Lg.St.cells(st)) && U32.is_le(307, Hp.Cx.im(x)) && sx.Room(os, Cg.Cg.ctx.arity(ctx), rs_caller, nregs, nr) && SS.MemOk(x, st, st, L, bd), sx.VmF(x, meta, st), h))))
 
 def sx.pp.room(
   +x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +m0: Cr.Cir.Cells, +ctx: Cg.Cg.Ctx, +nr: Nat, +mr: Nat,
@@ -451,7 +477,7 @@ def sx.pp.room(
   +p_args: List<&2, El.Arg>, +rs_caller: List<&2, Hp.Rt>, +sp: U32, +fs: List<&2, A.AF>, +bd: SS.Bound,
   +h: {sx.Pre(x, meta, nregs, m0, ctx, nr, mr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, bd) == True{} : Bool}
 ) -> {sx.Room(os, Cg.Cg.ctx.arity(ctx), rs_caller, nregs, nr) == True{} : Bool}:
-  K.bool.and_r(SE.ExprPre(x, meta, nregs, ctx, nr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs) && Nat.is_le(mr, nregs) && I.ImgOK.agree(x, m0, Lg.St.cells(st)) && U32.is_le(307, Hp.Cx.im(x)), sx.Room(os, Cg.Cg.ctx.arity(ctx), rs_caller, nregs, nr), K.bool.and_l(SE.ExprPre(x, meta, nregs, ctx, nr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs) && Nat.is_le(mr, nregs) && I.ImgOK.agree(x, m0, Lg.St.cells(st)) && U32.is_le(307, Hp.Cx.im(x)) && sx.Room(os, Cg.Cg.ctx.arity(ctx), rs_caller, nregs, nr), SS.MemOk(x, st, st, L, bd), h))
+  K.bool.and_r(SE.ExprPre(x, meta, nregs, ctx, nr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs) && Nat.is_le(mr, nregs) && I.ImgOK.agree(x, m0, Lg.St.cells(st)) && U32.is_le(307, Hp.Cx.im(x)), sx.Room(os, Cg.Cg.ctx.arity(ctx), rs_caller, nregs, nr), K.bool.and_l(SE.ExprPre(x, meta, nregs, ctx, nr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs) && Nat.is_le(mr, nregs) && I.ImgOK.agree(x, m0, Lg.St.cells(st)) && U32.is_le(307, Hp.Cx.im(x)) && sx.Room(os, Cg.Cg.ctx.arity(ctx), rs_caller, nregs, nr), SS.MemOk(x, st, st, L, bd), K.bool.and_l(SE.ExprPre(x, meta, nregs, ctx, nr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs) && Nat.is_le(mr, nregs) && I.ImgOK.agree(x, m0, Lg.St.cells(st)) && U32.is_le(307, Hp.Cx.im(x)) && sx.Room(os, Cg.Cg.ctx.arity(ctx), rs_caller, nregs, nr) && SS.MemOk(x, st, st, L, bd), sx.VmF(x, meta, st), h)))
 
 def sx.pp.mem(
   +x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +m0: Cr.Cir.Cells, +ctx: Cg.Cg.Ctx, +nr: Nat, +mr: Nat,
@@ -459,7 +485,15 @@ def sx.pp.mem(
   +p_args: List<&2, El.Arg>, +rs_caller: List<&2, Hp.Rt>, +sp: U32, +fs: List<&2, A.AF>, +bd: SS.Bound,
   +h: {sx.Pre(x, meta, nregs, m0, ctx, nr, mr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, bd) == True{} : Bool}
 ) -> {SS.MemOk(x, st, st, L, bd) == True{} : Bool}:
-  K.bool.and_r(SE.ExprPre(x, meta, nregs, ctx, nr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs) && Nat.is_le(mr, nregs) && I.ImgOK.agree(x, m0, Lg.St.cells(st)) && U32.is_le(307, Hp.Cx.im(x)) && sx.Room(os, Cg.Cg.ctx.arity(ctx), rs_caller, nregs, nr), SS.MemOk(x, st, st, L, bd), h)
+  K.bool.and_r(SE.ExprPre(x, meta, nregs, ctx, nr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs) && Nat.is_le(mr, nregs) && I.ImgOK.agree(x, m0, Lg.St.cells(st)) && U32.is_le(307, Hp.Cx.im(x)) && sx.Room(os, Cg.Cg.ctx.arity(ctx), rs_caller, nregs, nr), SS.MemOk(x, st, st, L, bd), K.bool.and_l(SE.ExprPre(x, meta, nregs, ctx, nr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs) && Nat.is_le(mr, nregs) && I.ImgOK.agree(x, m0, Lg.St.cells(st)) && U32.is_le(307, Hp.Cx.im(x)) && sx.Room(os, Cg.Cg.ctx.arity(ctx), rs_caller, nregs, nr) && SS.MemOk(x, st, st, L, bd), sx.VmF(x, meta, st), h))
+
+def sx.pp.vm(
+  +x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +m0: Cr.Cir.Cells, +ctx: Cg.Cg.Ctx, +nr: Nat, +mr: Nat,
+  +loop_in: Bool, +st: Cr.Cir.State, +L: List<&2, U32>, +es: List<&2, SS.EnvItem>, +os: List<&2, SS.OwnItem>,
+  +p_args: List<&2, El.Arg>, +rs_caller: List<&2, Hp.Rt>, +sp: U32, +fs: List<&2, A.AF>, +bd: SS.Bound,
+  +h: {sx.Pre(x, meta, nregs, m0, ctx, nr, mr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, bd) == True{} : Bool}
+) -> {sx.VmF(x, meta, st) == True{} : Bool}:
+  K.bool.and_r(SE.ExprPre(x, meta, nregs, ctx, nr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs) && Nat.is_le(mr, nregs) && I.ImgOK.agree(x, m0, Lg.St.cells(st)) && U32.is_le(307, Hp.Cx.im(x)) && sx.Room(os, Cg.Cg.ctx.arity(ctx), rs_caller, nregs, nr) && SS.MemOk(x, st, st, L, bd), sx.VmF(x, meta, st), h)
 
 def sx.ep.first(
   +x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +ctx: Cg.Cg.Ctx, +nr: Nat, +loop_in: Bool,
@@ -782,6 +816,9 @@ def sx.leaf.t2(
     sx.df.ne(ar, nr, dst, es, os, hdf), sx.df.os(ar, nr, dst, es, os, hdf),
     sx.kit.decs(List.length(&2, SS.OwnItem, os), x, meta, extra, m0, ctx, ko),
     sx.kit.decs(ar, x, meta, extra, m0, ctx, kp),
+    sx.vm.mp(x, meta, st, sx.pp.vm(x, meta, nregs, m0, ctx, nr, mr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, bd, hpe)),
+    sx.vm.rm(x, meta, st, sx.pp.vm(x, meta, nregs, m0, ctx, nr, mr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, bd, hpe)),
+    sx.vm.ic(x, meta, st, sx.pp.vm(x, meta, nregs, m0, ctx, nr, mr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, bd, hpe)),
     h(st, L, es, os, p_args, rs_caller, sp, fs, bd, loop_in, he, ho, hpre, tb, op))
 
 def sx.leaf.t(
@@ -929,7 +966,10 @@ def sx.var.nt(
       tb,
       sx.roots64(x, meta, nregs, m0, ctx, nr, mr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, bd, hpe),
       sx.op.inc(x, meta, extra, m0, ctx, op),
-      sx.pp.mem(x, meta, nregs, m0, ctx, nr, mr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, bd, hpe))
+      sx.pp.mem(x, meta, nregs, m0, ctx, nr, mr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, bd, hpe),
+      sx.vm.mp(x, meta, st, sx.pp.vm(x, meta, nregs, m0, ctx, nr, mr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, bd, hpe)),
+      sx.vm.rm(x, meta, st, sx.pp.vm(x, meta, nregs, m0, ctx, nr, mr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, bd, hpe)),
+      sx.vm.ic(x, meta, st, sx.pp.vm(x, meta, nregs, m0, ctx, nr, mr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, bd, hpe)))
 
 def sx.var.m(
   +x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +nregs: Nat, +m0: Cr.Cir.Cells,

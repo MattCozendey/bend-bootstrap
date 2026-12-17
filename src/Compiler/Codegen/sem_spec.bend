@@ -131,7 +131,7 @@ def ImgOK.fixed(+g: Nat, +x: Hp.Cx, +meta: Mc.Img.Trie, +m: Cr.Cir.Cells) -> Boo
 def ImgOK.bodies(dl: List<&2, Bk.Def>, +g: Nat, +x: Hp.Cx, +meta: Mc.Img.Trie, +m: Cr.Cir.Cells, +at: U32) -> Bool:
   match dl:
     case Nil{}:
-      True{}
+      Hp.ImgOK.low(x, m)
     case Con{Bk.Def{_, _, +v, _}, rest}:
       Bool.not(U32.is_zero(at)) && U32.is_le(at, Hp.Cx.im(x)) && ImgOK.at(g, x, meta, m, at, v) &&
         ImgOK.bodies(rest, g, x, meta, m, U32.add(at, Mc.Img.size(v)))

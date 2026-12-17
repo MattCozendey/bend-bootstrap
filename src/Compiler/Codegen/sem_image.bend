@@ -52,26 +52,25 @@ import ./sem_vm.bend as VM
 # =============================================================================
 
 def SI.es(+ds: List<&2, Bk.Def>) -> List<&2, Mc.Img.Def>:
-  Mc.Img.defs(ds, Mc.I.book())
+  Hp.CgMeta.es(ds)
 
 def SI.ids(+ds: List<&2, Bk.Def>) -> Mc.Img.Trie:
-  Mc.Img.ids(Mc.Img.known(Mc.Img.names.defs(ds)), 0, Mc.Img.Trie.none{})
+  Hp.CgMeta.ids(ds)
 
 def SI.refs(+ds: List<&2, Bk.Def>) -> Mc.Img.Trie:
-  Mc.Img.refs(SI.es(ds), Mc.Img.Trie.none{})
+  Hp.CgMeta.refs(ds)
 
 def SI.rc(+ds: List<&2, Bk.Def>) -> Mc.Img.Trie:
-  Cg.Cg.ref_scan.defs(ds, SI.es(ds), Mc.Img.Trie.none{})
+  Hp.CgMeta.rc(ds)
 
 def SI.prims(+ds: List<&2, Bk.Def>) -> Mc.Img.Trie:
-  Mc.Img.prims(ds, SI.refs(ds))
+  Hp.CgMeta.prims(ds)
 
 def SI.consts(+ds: List<&2, Bk.Def>) -> Mc.Img.Trie:
-  Cg.Cg.consts.go(ds, SI.es(ds), Mc.Img.Trie.none{})
+  Hp.CgMeta.consts(ds)
 
 def SI.acc(+ds: List<&2, Bk.Def>) -> Cg.Cg.LoopAcc:
-  Cg.Cg.compile_defs(ds, SI.es(ds), SI.ids(ds), SI.refs(ds), SI.rc(ds), SI.consts(ds),
-    Cg.Cg.LoopAcc{1, 524288, Mc.Img.Trie.none{}, Mc.Img.Trie.none{}, SI.prims(ds), Nil{}})
+  Hp.CgMeta.accum(ds)
 
 def SI.acc.cg(a: Cg.Cg.LoopAcc) -> Mc.Img.Trie:
   match a:
@@ -92,7 +91,7 @@ def SI.cg(+ds: List<&2, Bk.Def>) -> Mc.Img.Trie:
   SI.acc.cg(SI.acc(ds))
 
 def SI.meta(+ds: List<&2, Bk.Def>) -> Mc.Img.Trie:
-  SI.acc.meta(SI.acc(ds))
+  Hp.CgMeta(ds)
 
 def SI.fs(+ds: List<&2, Bk.Def>) -> List<&2, Cg.Cg.Compiled>:
   List.reverse(&2, Cg.Cg.Compiled, SI.acc.funcs(SI.acc(ds)))
@@ -1983,11 +1982,12 @@ def si.img_ok.fixed.lift(+g: Nat, +x: Hp.Cx, +meta: Mc.Img.Trie, +m0: Cr.Cir.Cel
 def si.img_ok.bodies.lift(dl: List<&2, Bk.Def>, +g: Nat, +x: Hp.Cx, +meta: Mc.Img.Trie,
   +m0: Cr.Cir.Cells, +m1: Cr.Cir.Cells, +at: U32,
   +hr: SI.CellRel<x, meta, m0, m1>,
+  +hlw: {Hp.ImgOK.low(x, m1) == True{} : Bool},
   +hb: {Hp.ImgOK.bodies(dl, g, x, m0, at) == True{} : Bool}) ->
   {SS.ImgOK.bodies(dl, g, x, meta, m1, at) == True{} : Bool}:
   match dl:
     case Nil{}:
-      {==}
+      hlw
     case Con{Bk.Def{_, _, +v, _}, rest}:
       +nxt = U32.add(at, Mc.Img.size(v))
       +h1 = IP.img.bool.and4_1(Bool.not(U32.is_zero(at)), U32.is_le(at, Hp.Cx.im(x)),
@@ -2001,11 +2001,12 @@ def si.img_ok.bodies.lift(dl: List<&2, Bk.Def>, +g: Nat, +x: Hp.Cx, +meta: Mc.Im
       IP.img.bool.and4_i(Bool.not(U32.is_zero(at)), U32.is_le(at, Hp.Cx.im(x)),
         SS.ImgOK.at(g, x, meta, m1, at, v), SS.ImgOK.bodies(rest, g, x, meta, m1, nxt),
         h1, h2, SI.img_ok.at.lift(g, x, meta, m0, m1, at, v, hr, h3),
-        si.img_ok.bodies.lift(rest, g, x, meta, m0, m1, nxt, hr, h4))
+        si.img_ok.bodies.lift(rest, g, x, meta, m0, m1, nxt, hr, hlw, h4))
 
 def SI.img_ok.lift(+x: Hp.Cx, +meta: Mc.Img.Trie, +m0: Cr.Cir.Cells, +m1: Cr.Cir.Cells,
   +hr: SI.CellRel<x, meta, m0, m1>,
   +htbl: {Hp.ImgOK.table(Mc.Img.table([]), m1, Mc.I.table()) == True{} : Bool},
+  +hlw: {Hp.ImgOK.low(x, m1) == True{} : Bool},
   +him0: {Hp.ImgOK(x, m0) == True{} : Bool}) ->
   {SS.ImgOK(x, meta, m1) == True{} : Bool}:
   +hsnr = si.crel.snr(x, meta, m0, m1, hr)
@@ -2027,7 +2028,7 @@ def SI.img_ok.lift(+x: Hp.Cx, +meta: Mc.Img.Trie, +m0: Cr.Cir.Cells, +m1: Cr.Cir
     SS.ImgOK.bodies(Hp.Cx.ds(x), g, x, meta, m1, Mc.I.book()),
     h1, si.img_ok.fixed.lift(g, x, meta, m0, m1, hr, h2),
     si.snr.bytes(256n, 0, m0, m1, hsnr, h3), htbl,
-    si.img_ok.bodies.lift(Hp.Cx.ds(x), g, x, meta, m0, m1, Mc.I.book(), hr, h5))
+    si.img_ok.bodies.lift(Hp.Cx.ds(x), g, x, meta, m0, m1, Mc.I.book(), hr, hlw, h5))
 
 def si.term.refmeta.zero(+meta: Mc.Img.Trie, +v: U32, t: Bk.Term, +hz: {U32.is_zero(v) == True{} : Bool}) ->
   {SI.term.refmeta(meta, v, t) == True{} : Bool}:
@@ -2920,6 +2921,78 @@ def si.cells_of.table_ok(+p: List<&2, Word(8n)>, +ds: List<&2, Bk.Def>, +meta: M
     (%ed : IP.st.Lay(_, IP.st.Drop(Bk.Term, 282n, I.Cx.terms(ds)), m1, I.Cx.terms(ds), k, Mc.I.table()); lay282)
   IP.st.lay.tbl(Mc.Img.table([]), bods, IP.st.Drop(Bk.Term, 282n, I.Cx.terms(ds)), m1, I.Cx.terms(ds), k, Mc.I.table(), lay_t)
 
+# --- VM-strip of the Codegen image equals the VM image ---
+
+def si.vmstrip.list(cs: List<&2, Cr.Cir.Cell>) -> List<&2, Cr.Cir.Cell>:
+  match cs:
+    case Nil{}:
+      Nil{}
+    case Con{+c, +rest}:
+      Con{VM.StripCell(c), si.vmstrip.list(rest)}
+
+def si.cellpair.strip(+c0: Cr.Cir.Cell, +c1: Cr.Cir.Cell, +ts: List<&2, Bk.Term>, +meta: Mc.Img.Trie,
+  hp: SI.CellPair<c0, c1, ts, meta>) -> {VM.StripCell(c1) == c0 : Cr.Cir.Cell}:
+  match hp:
+    case SI.CellPair{+_, +_, +_, +_, +st, +_}:
+      st
+
+def si.list_rel.strip(cs0: List<&2, Cr.Cir.Cell>, cs1: List<&2, Cr.Cir.Cell>, +ts: List<&2, Bk.Term>, +meta: Mc.Img.Trie,
+  h: SI.ListRel(cs0, cs1, ts, meta)) -> {si.vmstrip.list(cs1) == cs0 : List<&2, Cr.Cir.Cell>}:
+  match cs0 cs1:
+    case Nil{} Nil{}:
+      {==}
+    case Con{+c0, +r0} Con{+c1, +r1}:
+      match h:
+        case SI.And{hp, +hr}:
+          +ec = si.cellpair.strip(c0, c1, ts, meta, hp)
+          +er = si.list_rel.strip(r0, r1, List.tail(&2, Bk.Term, ts), meta, hr)
+          Equal.trans(List<&2, Cr.Cir.Cell>,
+            Con{VM.StripCell(c1), si.vmstrip.list(r1)}, Con{c0, si.vmstrip.list(r1)}, Con{c0, r0},
+            Equal.cong(Cr.Cir.Cell, List<&2, Cr.Cir.Cell>, z => Con{z, si.vmstrip.list(r1)}, VM.StripCell(c1), c0, ec),
+            Equal.cong(List<&2, Cr.Cir.Cell>, List<&2, Cr.Cir.Cell>, z => Con{c0, z}, si.vmstrip.list(r1), r0, er))
+    case Nil{} Con{_, _}:
+      Empty.absurd({si.vmstrip.list(cs1) == cs0 : List<&2, Cr.Cir.Cell>}, h)
+    case Con{_, _} Nil{}:
+      Empty.absurd({si.vmstrip.list(cs1) == cs0 : List<&2, Cr.Cir.Cell>}, h)
+
+def si.vmstrip.load(cs: List<&2, Cr.Cir.Cell>, +i: U32, +m: Cr.Cir.Cells) ->
+  {VM.StripCells(Cr.Cir.load(cs, i, m)) == Cr.Cir.load(si.vmstrip.list(cs), i, VM.StripCells(m)) : Cr.Cir.Cells}:
+  match cs:
+    case Nil{}:
+      {==}
+    case Con{+c, +rest}:
+      +er = si.vmstrip.load(rest, U32.inc(i), Cr.Cir.Cells.set(m, i, c))
+      +es = Equal.cong(Cr.Cir.Cells, Cr.Cir.Cells, z => Cr.Cir.load(si.vmstrip.list(rest), U32.inc(i), z),
+        VM.StripCells(Cr.Cir.Cells.set(m, i, c)),
+        Cr.Cir.Cells.set(VM.StripCells(m), i, VM.StripCell(c)),
+        VM.vm.strip_cells_set(m, i, c))
+      Equal.trans(Cr.Cir.Cells,
+        VM.StripCells(Cr.Cir.load(Con{c, rest}, i, m)),
+        Cr.Cir.load(si.vmstrip.list(rest), U32.inc(i), VM.StripCells(Cr.Cir.Cells.set(m, i, c))),
+        Cr.Cir.load(si.vmstrip.list(Con{c, rest}), i, VM.StripCells(m)),
+        si.vmstrip.load(rest, U32.inc(i), Cr.Cir.Cells.set(m, i, c)),
+        es)
+
+# the codegen image is low (Hp.ImgOK.low): its strip is the book's image
+def si.low.start(+ds: List<&2, Bk.Def>, +meta: Mc.Img.Trie, +k: U32, +first: U32, +hlow: SI.MetaLow(SI.prims(ds), meta)) ->
+  {Hp.ImgOK.low(I.Cx.of(ds, k, first), Cr.Cir.load(SI.cells_of(ds, meta), 1, Cr.Cir.Cells.none{})) == True{} : Bool}:
+  +x = I.Cx.of(ds, k, first)
+  +m1 = Cr.Cir.load(SI.cells_of(ds, meta), 1, Cr.Cir.Cells.none{})
+  +m0 = Cr.Cir.load(Mc.Img.cells(ds), 1, Cr.Cir.Cells.none{})
+  +hrl = SI.cells_of.list_rel(ds, meta, hlow)
+  +estrip = si.list_rel.strip(Mc.Img.cells(ds), SI.cells_of(ds, meta), I.Cx.terms(ds), meta, hrl)
+  +ecells : {VM.StripCells(m1) == m0 : Cr.Cir.Cells} =
+    Equal.trans(Cr.Cir.Cells,
+      VM.StripCells(m1),
+      Cr.Cir.load(si.vmstrip.list(SI.cells_of(ds, meta)), 1, VM.StripCells(Cr.Cir.Cells.none{})),
+      m0,
+      si.vmstrip.load(SI.cells_of(ds, meta), 1, Cr.Cir.Cells.none{}),
+      Equal.cong(List<&2, Cr.Cir.Cell>, Cr.Cir.Cells, z => Cr.Cir.load(z, 1, VM.StripCells(Cr.Cir.Cells.none{})),
+        si.vmstrip.list(SI.cells_of(ds, meta)), Mc.Img.cells(ds), estrip))
+  +hcg1 = {(%Equal.sym(Cr.Cir.Cells, VM.StripCells(m1), m0, ecells) : {Hp.ImgOK.cg(x, _) == True{} : Bool}; IP.img.cg.start(ds, k, first)) :
+    {Hp.ImgOK.cg(x, VM.StripCells(m1)) == True{} : Bool}}
+  IP.img.cg.low_of_strip(x, m1, VM.StripCells(m1), hcg1, VM.vm.strip_sr(x, m1))
+
 # Theorem 1a: SS.ImgOK at initial load of SI.cells_of(ds, meta)
 def SI.img_ok.start(
   +p: List<&2, Word(8n)>, +ds: List<&2, Bk.Def>, +meta: Mc.Img.Trie, +i: List<&2, Word(8n)>,
@@ -2937,6 +3010,7 @@ def SI.img_ok.start(
     Cr.Cir.load(SI.cells_of(ds, meta), 1, Cr.Cir.Cells.none{}),
     SI.cells_of.cell_rel(p, ds, meta, k, first, rd, small, ek, hlow),
     si.cells_of.table_ok(p, ds, meta, k, rd, small, ek),
+    si.low.start(ds, meta, k, first, hlow),
     I.img.start(p, ds, i, m, k, len, pg, lim, first, rd, small, s0))
 
 # Theorem 1b: SS.ImgOK for Cg.compile(ds)
@@ -3489,7 +3563,7 @@ def si.img_ok.bodies.frame(dl: List<&2, Bk.Def>, +g: Nat, +x: Hp.Cx, +meta: Mc.I
   {SS.ImgOK.bodies(dl, g, x, meta, m2, at) == True{} : Bool}:
   match dl:
     case Nil{}:
-      {==}
+      IP.img.cg.lframe(x, m, m2, ha1, ha2, hb)
     case Con{Bk.Def{_, _, +v, _}, rest}:
       +nxt = U32.add(at, Mc.Img.size(v))
       +h1 = IP.img.bool.and4_1(Bool.not(U32.is_zero(at)), U32.is_le(at, Hp.Cx.im(x)),
@@ -5956,58 +6030,6 @@ def SI.code.fits(+n: Nat, +ds: List<&2, Bk.Def>, +first: U32, +k: U32, +pg: U32,
   {Me.Fits.halt(Cr.Cir.exec.with(n, CS.Result.funcs(Cg.Cg.compile(ds)), Mc.Mach.code(),
     I.St0(Mc.Mach.regs(), CS.Result.cells(Cg.Cg.compile(ds)), first, k, pg, lim, i))) == True{} : Bool}:
   Me.code.fits.with(n, CS.Result.funcs(Cg.Cg.compile(ds)), CS.Result.cells(Cg.Cg.compile(ds)), first, k, pg, lim, i)
-
-# --- VM-strip of the Codegen image equals the VM image ---
-
-def si.vmstrip.list(cs: List<&2, Cr.Cir.Cell>) -> List<&2, Cr.Cir.Cell>:
-  match cs:
-    case Nil{}:
-      Nil{}
-    case Con{+c, +rest}:
-      Con{VM.StripCell(c), si.vmstrip.list(rest)}
-
-def si.cellpair.strip(+c0: Cr.Cir.Cell, +c1: Cr.Cir.Cell, +ts: List<&2, Bk.Term>, +meta: Mc.Img.Trie,
-  hp: SI.CellPair<c0, c1, ts, meta>) -> {VM.StripCell(c1) == c0 : Cr.Cir.Cell}:
-  match hp:
-    case SI.CellPair{+_, +_, +_, +_, +st, +_}:
-      st
-
-def si.list_rel.strip(cs0: List<&2, Cr.Cir.Cell>, cs1: List<&2, Cr.Cir.Cell>, +ts: List<&2, Bk.Term>, +meta: Mc.Img.Trie,
-  h: SI.ListRel(cs0, cs1, ts, meta)) -> {si.vmstrip.list(cs1) == cs0 : List<&2, Cr.Cir.Cell>}:
-  match cs0 cs1:
-    case Nil{} Nil{}:
-      {==}
-    case Con{+c0, +r0} Con{+c1, +r1}:
-      match h:
-        case SI.And{hp, +hr}:
-          +ec = si.cellpair.strip(c0, c1, ts, meta, hp)
-          +er = si.list_rel.strip(r0, r1, List.tail(&2, Bk.Term, ts), meta, hr)
-          Equal.trans(List<&2, Cr.Cir.Cell>,
-            Con{VM.StripCell(c1), si.vmstrip.list(r1)}, Con{c0, si.vmstrip.list(r1)}, Con{c0, r0},
-            Equal.cong(Cr.Cir.Cell, List<&2, Cr.Cir.Cell>, z => Con{z, si.vmstrip.list(r1)}, VM.StripCell(c1), c0, ec),
-            Equal.cong(List<&2, Cr.Cir.Cell>, List<&2, Cr.Cir.Cell>, z => Con{c0, z}, si.vmstrip.list(r1), r0, er))
-    case Nil{} Con{_, _}:
-      Empty.absurd({si.vmstrip.list(cs1) == cs0 : List<&2, Cr.Cir.Cell>}, h)
-    case Con{_, _} Nil{}:
-      Empty.absurd({si.vmstrip.list(cs1) == cs0 : List<&2, Cr.Cir.Cell>}, h)
-
-def si.vmstrip.load(cs: List<&2, Cr.Cir.Cell>, +i: U32, +m: Cr.Cir.Cells) ->
-  {VM.StripCells(Cr.Cir.load(cs, i, m)) == Cr.Cir.load(si.vmstrip.list(cs), i, VM.StripCells(m)) : Cr.Cir.Cells}:
-  match cs:
-    case Nil{}:
-      {==}
-    case Con{+c, +rest}:
-      +er = si.vmstrip.load(rest, U32.inc(i), Cr.Cir.Cells.set(m, i, c))
-      +es = Equal.cong(Cr.Cir.Cells, Cr.Cir.Cells, z => Cr.Cir.load(si.vmstrip.list(rest), U32.inc(i), z),
-        VM.StripCells(Cr.Cir.Cells.set(m, i, c)),
-        Cr.Cir.Cells.set(VM.StripCells(m), i, VM.StripCell(c)),
-        VM.vm.strip_cells_set(m, i, c))
-      Equal.trans(Cr.Cir.Cells,
-        VM.StripCells(Cr.Cir.load(Con{c, rest}, i, m)),
-        Cr.Cir.load(si.vmstrip.list(rest), U32.inc(i), VM.StripCells(Cr.Cir.Cells.set(m, i, c))),
-        Cr.Cir.load(si.vmstrip.list(Con{c, rest}), i, VM.StripCells(m)),
-        si.vmstrip.load(rest, U32.inc(i), Cr.Cir.Cells.set(m, i, c)),
-        es)
 
 def SI.strip_state.start.of(
   +p: List<&2, Word(8n)>, +ds: List<&2, Bk.Def>, +i: List<&2, Word(8n)>,

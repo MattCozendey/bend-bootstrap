@@ -23,6 +23,7 @@ import ./sem_spec.bend as SS
 import ./sem_expr.bend as SE
 import ./sem_expr_main.bend as SX
 import ../Machine/prims/impl.bend as PrI
+import ./sem_vm.bend as VM
 
 def sx2.op.make(+x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +m0: Cr.Cir.Cells, +ctx: Cg.Cg.Ctx,
   o: SX.sx.Op(x, meta, extra, m0, ctx)) -> SE.MakeSS(extra):
@@ -30,6 +31,12 @@ def sx2.op.make(+x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +m
   (_, o2) = o1
   (m, _) = o2
   m
+
+def sx2.op.mc(+x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +m0: Cr.Cir.Cells, +ctx: Cg.Cg.Ctx,
+  o: SX.sx.Op(x, meta, extra, m0, ctx)) -> SE.MakeSS(extra) & SS.CtxOk(x, meta, extra, m0, ctx):
+  (_, o1) = o
+  (_, o2) = o1
+  o2
 
 def sx2.op.ctx(+x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +m0: Cr.Cir.Cells, +ctx: Cg.Cg.Ctx,
   o: SX.sx.Op(x, meta, extra, m0, ctx)) -> SS.CtxOk(x, meta, extra, m0, ctx):
@@ -87,6 +94,15 @@ def sx2.case.args_nil(
       sx2.args_nil.q(x, meta, extra, nregs, m0, ctx, nr, st, L, es, os, p_args, rs_caller, sp, fs, bd, loop_in,
         SX.sx.pa.pre(x, meta, nregs, m0, ctx, nr, nr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, bd, Nil{}, hpre)))
 
+# the VM facts that se.op.ret_eval / rfl / lab ask, from sx.Pre
+def sx2.vm_facts(
+  +x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +m0: Cr.Cir.Cells, +ctx: Cg.Cg.Ctx, +nr: Nat, +mr: Nat,
+  +loop_in: Bool, +st: Cr.Cir.State, +L: List<&2, U32>, +es: List<&2, SS.EnvItem>, +os: List<&2, SS.OwnItem>,
+  +p_args: List<&2, El.Arg>, +rs_caller: List<&2, Hp.Rt>, +sp: U32, +fs: List<&2, A.AF>, +bd: SS.Bound,
+  +h: {SX.sx.Pre(x, meta, nregs, m0, ctx, nr, mr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, bd) == True{} : Bool}
+) -> {VM.MetaPrimOkB(x, meta) && VM.RefMetaOkB(x, meta, Lg.St.cells(st)) && Hp.ImgOK.cg(x, Lg.St.cells(st)) == True{} : Bool}:
+  SX.sx.pp.vm(x, meta, nregs, m0, ctx, nr, mr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, bd, h)
+
 # =============================================================================
 # lab
 # =============================================================================
@@ -96,25 +112,31 @@ def sx2.lab.s(+ctx: Cg.Cg.Ctx, +lk: List<&2, Word(8n)>, +dst: Nat) -> Cr.Cir.Stm
     Mc.M.set(dst, Mc.M.c(Mc.I.lab(Mc.Img.trie.find(Cg.Cg.ctx.ids(ctx), lk)))),
     Mc.M.make(dst, Mc.M.c(525), Mc.M.c(Mc.Img.trie.find(Cg.Cg.ctx.ids(ctx), lk)), Mc.M.c(0)))
 
+def sx2.lab.go(
+  +x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +nregs: Nat, +m0: Cr.Cir.Cells,
+  +ctx: Cg.Cg.Ctx, +nr: Nat, +lk: List<&2, Word(8n)>, +dst: Nat,
+  +st: Cr.Cir.State, +L: List<&2, U32>, +es: List<&2, SS.EnvItem>, +os: List<&2, SS.OwnItem>,
+  +p_args: List<&2, El.Arg>, +rs_caller: List<&2, Hp.Rt>, +sp: U32, +fs: List<&2, A.AF>, +bd: SS.Bound, +loop_in: Bool,
+  mc: SE.MakeSS(extra) & SS.CtxOk(x, meta, extra, m0, ctx),
+  +hpre: {sx2.Hp(x, meta, nregs, m0, ctx, nr, Cg.Cg.nat_max(nr, 1n+dst), loop_in, st, L, es, os, p_args, rs_caller, sp, fs, bd, dst, Bk.Term.Lab{lk}) == True{} : Bool},
+  tb: SS.TermBound(Hp.Cx.ds(x), Bk.Term.Lab{lk}, bd)
+) -> SS.Exec(x, bd, R.Funcs(extra), sx2.lab.s(ctx, lk, dst), st,
+       st2 => SS.NonTailPost(x, meta, nregs, SE.se.ctx.self_k(ctx), Cg.Cg.ctx.arity(ctx), nr, dst, False{}, loop_in,
+         st, os, p_args, rs_caller, sp, fs, Bk.Term.Lab{lk}, bd, st2)):
+  (mk, c) = mc
+  +mr = Cg.Cg.nat_max(nr, 1n+dst)
+  +M = Lg.St.cells(st)
+  +hpe = SX.sx.pe.pre(x, meta, nregs, m0, ctx, nr, mr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, bd, dst, Bk.Term.Lab{lk}, hpre)
+  ?TODO
+
 def sx2.lab.nt(
   +x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +nregs: Nat, +m0: Cr.Cir.Cells,
   +ctx: Cg.Cg.Ctx, +env: List<&2, Nat>, +owned: List<&2, Nat>, +nr: Nat, +lk: List<&2, Word(8n)>, +dst: Nat
 ) -> SX.sx.NtOk(x, meta, extra, nregs, m0, ctx, env, owned, nr, Bk.Term.Lab{lk}, dst,
        sx2.lab.s(ctx, lk, dst), Cg.Cg.nat_max(nr, 1n+dst), False{}):
   +st => +L => +es => +os => +p_args => +rs_caller => +sp => +fs => +bd => +loop_in => +he => +ho => +hpre => tb => op =>
-    +mr = Cg.Cg.nat_max(nr, 1n+dst)
-    +hpe = SX.sx.pe.pre(x, meta, nregs, m0, ctx, nr, mr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, bd, dst, Bk.Term.Lab{lk}, hpre)
-    +hep = SX.sx.pp.ep(x, meta, nregs, m0, ctx, nr, mr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, bd, hpe)
-    SE.se.op.lab(x, meta, extra, nregs, ctx, nr, dst, lk, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, bd,
-      hep,
-      SX.sx.pe.dst(x, meta, nregs, m0, ctx, nr, mr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, bd, dst, Bk.Term.Lab{lk}, hpre),
-      SX.sx.pe.names(x, meta, nregs, m0, ctx, nr, mr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, bd, dst, Bk.Term.Lab{lk}, hpre),
-      SE.se.op.ctx_ok_frame(x, meta, extra, m0, Lg.St.cells(st), ctx,
-        SX.sx.pp.im(x, meta, nregs, m0, ctx, nr, mr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, bd, hpe),
-        SX.sx.pp.agree(x, meta, nregs, m0, ctx, nr, mr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, bd, hpe),
-        sx2.op.ctx(x, meta, extra, m0, ctx, op)),
-      tb,
-      SX.sx.pp.mem(x, meta, nregs, m0, ctx, nr, mr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, bd, hpe))
+    sx2.lab.go(x, meta, extra, nregs, m0, ctx, nr, lk, dst, st, L, es, os, p_args, rs_caller, sp, fs, bd, loop_in,
+      sx2.op.mc(x, meta, extra, m0, ctx, op), hpre, tb)
 
 def sx2.case.lab(
   +x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +nregs: Nat, +m0: Cr.Cir.Cells,
@@ -145,12 +167,18 @@ def sx2.rfl.nt(
     +mr = Cg.Cg.nat_max(nr, 1n+dst)
     +hpe = SX.sx.pe.pre(x, meta, nregs, m0, ctx, nr, mr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, bd, dst, Bk.Term.Rfl{}, hpre)
     +hep = SX.sx.pp.ep(x, meta, nregs, m0, ctx, nr, mr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, bd, hpe)
+    +M = Lg.St.cells(st)
+    +hvm = sx2.vm_facts(x, meta, nregs, m0, ctx, nr, mr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, bd, hpe)
+    +hvm1 = K.bool.and_l(VM.MetaPrimOkB(x, meta) && VM.RefMetaOkB(x, meta, M), Hp.ImgOK.cg(x, M), hvm)
     SE.se.op.rfl(x, meta, extra, nregs, ctx, nr, dst, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, bd,
       hep,
       SX.sx.pe.dst(x, meta, nregs, m0, ctx, nr, mr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, bd, dst, Bk.Term.Rfl{}, hpre),
       tb,
       SX.sx.pp.mem(x, meta, nregs, m0, ctx, nr, mr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, bd, hpe),
-      sx2.op.make(x, meta, extra, m0, ctx, op), SX.sx.bd_room(x, 1n, st, L, bd))
+      sx2.op.make(x, meta, extra, m0, ctx, op), SX.sx.bd_room(x, 1n, st, L, bd),
+      K.bool.and_l(VM.MetaPrimOkB(x, meta), VM.RefMetaOkB(x, meta, M), hvm1),
+      K.bool.and_r(VM.MetaPrimOkB(x, meta), VM.RefMetaOkB(x, meta, M), hvm1),
+      K.bool.and_r(VM.MetaPrimOkB(x, meta) && VM.RefMetaOkB(x, meta, M), Hp.ImgOK.cg(x, M), hvm))
 
 def sx2.case.rfl(
   +x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +nregs: Nat, +m0: Cr.Cir.Cells,
@@ -646,6 +674,12 @@ def sx2.ref.t(
 
 # --- a def that is neither (consts trie = 0): set dst to its Ref cell, then return it to be run ---
 
+def sx2.cells_set(st: Cr.Cir.State, +r: Nat, +v: U32) ->
+  {Lg.St.cells(Lg.St.set(st, r, v)) == Lg.St.cells(st) : Cr.Cir.Cells}:
+  match st:
+    case Cr.Cir.State{_, _, _, _, _, _, _, _, _, _, _}:
+      {==}
+
 # the ret_eval part, at st1 = st with dst set to the Ref cell
 def sx2.ref.f.ret(
   +x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +nregs: Nat,
@@ -667,10 +701,13 @@ def sx2.ref.f.ret(
   +hmem: {SS.MemOk(x, st, st, L, bd) == True{} : Bool},
   tb: SS.TermBound(Hp.Cx.ds(x), Bk.Term.Ref{rk}, bd),
   hdo: SE.DecSSs(List.length(&2, SS.OwnItem, os), extra),
-  hdp: SE.DecSSs(ar, extra)
+  hdp: SE.DecSSs(ar, extra),
+  +mp: VM.MetaPrimOk(x, meta),
+  +rm: VM.RefMetaOk(x, meta, Lg.St.cells(st)),
+  +hic: {Hp.ImgOK.cg(x, Lg.St.cells(st)) == True{} : Bool}
 ) -> SS.Exec(x, bd, R.Funcs(extra), Mc.M.do([Mc.M.set(dst, Mc.M.c(rat)), Cg.Cg.ret_eval(ar, SS.OwnItems.regs(os), dst)]), st,
        st2 => SS.TailPost(x, meta, nregs, self_k, ar, qm, False{}, loop_in, st, p_args, rs_caller, sp, fs, Bk.Term.Ref{rk}, bd, st2)):
-  +u = Bk.Term.Ref{rk}
+  +u : Bk.Term = Bk.Term.Ref{rk}
   +F = R.Funcs(extra)
   +R0 = List.append(&2, Hp.Rt, SS.OwnItems.rts(st, os), List.append(&2, Hp.Rt, SS.ParamRts(st, p_args), rs_caller))
   +st1 = Lg.St.set(st, dst, rat)
@@ -713,7 +750,7 @@ def sx2.ref.f.ret(
   +hsf = SE.se.tr.same_fixed_set_r(st, st, dst, rat, SE.se.same_fixed.refl(st))
   +hag = SE.se.tr.img_agree_set_r(x, Lg.St.cells(st), st, dst, rat, SE.se.op.img_agree_refl(x, Lg.St.cells(st)))
   +hfa1 = K.bool.and_i(SS.SameFixed(st, st1), I.ImgOK.agree(x, Lg.St.cells(st), Lg.St.cells(st1)), hsf, hag)
-  +Q = st2 => SS.TailPost(x, meta, nregs, self_k, ar, qm, False{}, loop_in, st, p_args, rs_caller, sp, fs, u, bd, st2)
+  Q : Cr.Cir.State -> Type = st2 => SS.TailPost(x, meta, nregs, self_k, ar, qm, False{}, loop_in, st, p_args, rs_caller, sp, fs, u, bd, st2)
   ex1 : SS.Exec(x, bd, F, Cg.Cg.ret_eval(ar, SS.OwnItems.regs(os), dst), st1,
       st2 => SS.Exec(x, bd, F, Mc.M.nop(), st2, Q)) =
     SE.se.exec.wk(x, bd, F, Cg.Cg.ret_eval(ar, SS.OwnItems.regs(os), dst), st1,
@@ -730,9 +767,148 @@ def sx2.ref.f.ret(
         hh1b,
         Inl{SE.se.steps0.refl(Hp.Cx.ds(x), u, bd, tb)},
         SE.se.mem_ok_self(x, st, st1, L, bd, hm01),
-        hdo, hdp))
+        hdo, hdp, mp,
+        (%Equal.sym(Cr.Cir.Cells, Lg.St.cells(Lg.St.set(st, dst, rat)), Lg.St.cells(st), sx2.cells_set(st, dst, rat)) : VM.RefMetaOk(x, meta, _); rm),
+        (%Equal.sym(Cr.Cir.Cells, Lg.St.cells(Lg.St.set(st, dst, rat)), Lg.St.cells(st), sx2.cells_set(st, dst, rat)) : {Hp.ImgOK.cg(x, _) == True{} : Bool}; hic)))
   SE.se.exec.seq(x, bd, F, Mc.M.set(dst, Mc.M.c(rat)), Mc.M.do([Cg.Cg.ret_eval(ar, SS.OwnItems.regs(os), dst)]), st, Q,
     SE.se.exec.set(x, bd, F, dst, Mc.M.c(rat), st, rat,
       s1 => SS.Exec(x, bd, F, Mc.M.do([Cg.Cg.ret_eval(ar, SS.OwnItems.regs(os), dst)]), s1, Q),
       {==}, hlt,
       SE.se.exec.seq(x, bd, F, Cg.Cg.ret_eval(ar, SS.OwnItems.regs(os), dst), Mc.M.nop(), st1, Q, ex1)))
+
+def sx2.ref.f.go2(
+  +x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +nregs: Nat, +m0: Cr.Cir.Cells,
+  +ctx: Cg.Cg.Ctx, +owned: List<&2, Nat>, +nr: Nat, +rk: List<&2, Word(8n)>, +dst: Nat,
+  +st: Cr.Cir.State, +L: List<&2, U32>, +es: List<&2, SS.EnvItem>, +os: List<&2, SS.OwnItem>,
+  +p_args: List<&2, El.Arg>, +rs_caller: List<&2, Hp.Rt>, +sp: U32, +fs: List<&2, A.AF>, +bd: SS.Bound, +loop_in: Bool,
+  +hne: {U32.is_ne(Mc.Img.trie.find(Cg.Cg.ctx.ref_cells(ctx), rk), 0) == True{} : Bool},
+  +ho: {SS.OwnItems.regs(os) == owned : List<&2, Nat>},
+  +hpre: {sx2.Hp(x, meta, nregs, m0, ctx, nr, Cg.Cg.nat_max(nr, 1n+dst), loop_in, st, L, es, os, p_args, rs_caller, sp, fs, bd, dst, Bk.Term.Ref{rk}) == True{} : Bool},
+  tb: SS.TermBound(Hp.Cx.ds(x), Bk.Term.Ref{rk}, bd),
+  op: SX.sx.Op(x, meta, extra, m0, ctx),
+  kk: SX.sx.Kit(List.length(&2, SS.OwnItem, os), x, meta, extra, m0, ctx) & SX.sx.Kit(Cg.Cg.ctx.arity(ctx), x, meta, extra, m0, ctx)
+) -> SS.Exec(x, bd, R.Funcs(extra),
+       Mc.M.do([Mc.M.set(dst, Mc.M.c(Mc.Img.trie.find(Cg.Cg.ctx.ref_cells(ctx), rk))), Cg.Cg.ret_eval(Cg.Cg.ctx.arity(ctx), owned, dst)]), st,
+       st2 => SS.TailPost(x, meta, nregs, SE.se.ctx.self_k(ctx), Cg.Cg.ctx.arity(ctx), SE.se.ctx.qmask(ctx), False{}, loop_in,
+         st, p_args, rs_caller, sp, fs, Bk.Term.Ref{rk}, bd, st2)):
+  (ko, kp) = kk
+  +ar = Cg.Cg.ctx.arity(ctx)
+  +rat = Mc.Img.trie.find(Cg.Cg.ctx.ref_cells(ctx), rk)
+  +mr = Cg.Cg.nat_max(nr, 1n+dst)
+  +M = Lg.St.cells(st)
+  +hpe = SX.sx.pe.pre(x, meta, nregs, m0, ctx, nr, mr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, bd, dst, Bk.Term.Ref{rk}, hpre)
+  +hep = SX.sx.pp.ep(x, meta, nregs, m0, ctx, nr, mr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, bd, hpe)
+  +hdf = SX.sx.pe.dst(x, meta, nregs, m0, ctx, nr, mr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, bd, dst, Bk.Term.Ref{rk}, hpre)
+  +hcgh = SX.sx.ep.cgh(x, meta, nregs, ctx, nr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, hep)
+  +hpar = K.bool.and_l(Nat.is_eq(List.length(&2, El.Arg, p_args), ar), SS.ArgsMatchMask(Hp.Cx.ds(x), p_args, SE.se.ctx.qmask(ctx), 0n),
+    SX.sx.ep.params(x, meta, nregs, ctx, nr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, hep))
+  rcf : SS.RefCellsOk(x, meta, M, Cg.Cg.ctx.ref_cells(ctx)) = sx2.ctx.rc(x, meta, extra, M, ctx,
+    SE.se.op.ctx_ok_frame(x, meta, extra, m0, M, ctx,
+      SX.sx.pp.im(x, meta, nregs, m0, ctx, nr, mr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, bd, hpe),
+      SX.sx.pp.agree(x, meta, nregs, m0, ctx, nr, mr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, bd, hpe),
+      sx2.op.ctx(x, meta, extra, m0, ctx, op)))
+  +hi3 = sx2.img.root(x, meta, nregs, st, L, SX.sx.Roots(st, os, p_args, rs_caller), sp, fs, rat, Bk.Term.Ref{rk}, hcgh,
+    rcf(rk, hne), {==})
+  +hvm = sx2.vm_facts(x, meta, nregs, m0, ctx, nr, mr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, bd, hpe)
+  +hvm1 = K.bool.and_l(VM.MetaPrimOkB(x, meta) && VM.RefMetaOkB(x, meta, M), Hp.ImgOK.cg(x, M), hvm)
+  %ho : SS.Exec(x, bd, R.Funcs(extra), Mc.M.do([Mc.M.set(dst, Mc.M.c(rat)), Cg.Cg.ret_eval(ar, _, dst)]), st,
+       st2 => SS.TailPost(x, meta, nregs, SE.se.ctx.self_k(ctx), ar, SE.se.ctx.qmask(ctx), False{}, loop_in,
+         st, p_args, rs_caller, sp, fs, Bk.Term.Ref{rk}, bd, st2))
+  sx2.ref.f.ret(x, meta, extra, nregs, SE.se.ctx.self_k(ctx), ar, SE.se.ctx.qmask(ctx), nr, dst, rat, rk, loop_in,
+    st, L, os, p_args, rs_caller, sp, fs, bd,
+    SX.sx.ep.nrle(x, meta, nregs, ctx, nr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, hep),
+    SX.sx.ep.owned(x, meta, nregs, ctx, nr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, hep),
+    hpar,
+    SX.sx.ep.first(x, meta, nregs, ctx, nr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, hep),
+    SX.sx.df.ne(ar, nr, dst, es, os, hdf), SX.sx.df.lt(ar, nr, dst, es, os, hdf), SX.sx.df.os(ar, nr, dst, es, os, hdf),
+    hcgh, hi3,
+    SX.sx.pp.mem(x, meta, nregs, m0, ctx, nr, mr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, bd, hpe),
+    tb,
+    SX.sx.kit.decs(List.length(&2, SS.OwnItem, os), x, meta, extra, m0, ctx, ko),
+    SX.sx.kit.decs(ar, x, meta, extra, m0, ctx, kp),
+    K.bool.and_l(VM.MetaPrimOkB(x, meta), VM.RefMetaOkB(x, meta, M), hvm1),
+    K.bool.and_r(VM.MetaPrimOkB(x, meta), VM.RefMetaOkB(x, meta, M), hvm1),
+    K.bool.and_r(VM.MetaPrimOkB(x, meta) && VM.RefMetaOkB(x, meta, M), Hp.ImgOK.cg(x, M), hvm))
+
+def sx2.ref.f.go(
+  +x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +nregs: Nat, +m0: Cr.Cir.Cells,
+  +ctx: Cg.Cg.Ctx, +owned: List<&2, Nat>, +nr: Nat, +rk: List<&2, Word(8n)>, +dst: Nat,
+  +st: Cr.Cir.State, +L: List<&2, U32>, +es: List<&2, SS.EnvItem>, +os: List<&2, SS.OwnItem>,
+  +p_args: List<&2, El.Arg>, +rs_caller: List<&2, Hp.Rt>, +sp: U32, +fs: List<&2, A.AF>, +bd: SS.Bound, +loop_in: Bool,
+  +hne: {U32.is_ne(Mc.Img.trie.find(Cg.Cg.ctx.ref_cells(ctx), rk), 0) == True{} : Bool},
+  +ho: {SS.OwnItems.regs(os) == owned : List<&2, Nat>},
+  +hpre: {sx2.Hp(x, meta, nregs, m0, ctx, nr, Cg.Cg.nat_max(nr, 1n+dst), loop_in, st, L, es, os, p_args, rs_caller, sp, fs, bd, dst, Bk.Term.Ref{rk}) == True{} : Bool},
+  tb: SS.TermBound(Hp.Cx.ds(x), Bk.Term.Ref{rk}, bd),
+  k: SX.sx.Kit(1n+Nat.add(List.length(&2, SS.OwnItem, os), Cg.Cg.ctx.arity(ctx)), x, meta, extra, m0, ctx)
+) -> SS.Exec(x, bd, R.Funcs(extra),
+       Mc.M.do([Mc.M.set(dst, Mc.M.c(Mc.Img.trie.find(Cg.Cg.ctx.ref_cells(ctx), rk))), Cg.Cg.ret_eval(Cg.Cg.ctx.arity(ctx), owned, dst)]), st,
+       st2 => SS.TailPost(x, meta, nregs, SE.se.ctx.self_k(ctx), Cg.Cg.ctx.arity(ctx), SE.se.ctx.qmask(ctx), False{}, loop_in,
+         st, p_args, rs_caller, sp, fs, Bk.Term.Ref{rk}, bd, st2)):
+  (op, k2) = k
+  sx2.ref.f.go2(x, meta, extra, nregs, m0, ctx, owned, nr, rk, dst, st, L, es, os, p_args, rs_caller, sp, fs, bd, loop_in,
+    hne, ho, hpre, tb, op,
+    SX.sx.kit.split(List.length(&2, SS.OwnItem, os), Cg.Cg.ctx.arity(ctx), x, meta, extra, m0, ctx, k2))
+
+# the tail branch of a Ref of a def that is neither a constant nor takes terms
+def sx2.ref.f(
+  b: Bool, +x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +nregs: Nat, +m0: Cr.Cir.Cells,
+  +ctx: Cg.Cg.Ctx, +env: List<&2, Nat>, +owned: List<&2, Nat>, +nr: Nat, +rk: List<&2, Word(8n)>, +dst: Nat,
+  +hb: {U32.is_ne(Mc.Img.trie.find(Cg.Cg.ctx.ref_cells(ctx), rk), 0) == b : Bool},
+  kit: @+n:Nat -> SX.sx.Kit(n, x, meta, extra, m0, ctx)
+) -> SX.sx.MOk(x, meta, extra, nregs, m0, ctx, env, owned, nr, True{}, Bk.Term.Ref{rk}, dst,
+       Mc.Img.maybe_if(Cg.Cg.Out, b,
+         _ =>
+           +s = Mc.M.do([
+             Mc.M.set(dst, Mc.M.c(Mc.Img.trie.find(Cg.Cg.ctx.ref_cells(ctx), rk))),
+             Cg.Cg.ret_eval(Cg.Cg.ctx.arity(ctx), owned, dst)])
+           Some{Cg.Cg.Out{s, Cg.Cg.nat_max(nr, 1n+dst), 0, False{}, True{}, False{}, False{}}},
+         _ => None{})):
+  match b:
+    case False{}:
+      Unit{}
+    case True{}:
+      +st => +L => +es => +os => +p_args => +rs_caller => +sp => +fs => +bd => +loop_in => +he => +ho => +hpre => tb =>
+        sx2.ref.f.go(x, meta, extra, nregs, m0, ctx, owned, nr, rk, dst, st, L, es, os, p_args, rs_caller, sp, fs, bd, loop_in,
+          hb, ho, hpre, tb, kit(1n+Nat.add(List.length(&2, SS.OwnItem, os), Cg.Cg.ctx.arity(ctx))))
+
+def sx2.ref.tail(
+  tail: Bool, +x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +nregs: Nat, +m0: Cr.Cir.Cells,
+  +ctx: Cg.Cg.Ctx, +env: List<&2, Nat>, +owned: List<&2, Nat>, +nr: Nat, +rk: List<&2, Word(8n)>, +dst: Nat,
+  kit: @+n:Nat -> SX.sx.Kit(n, x, meta, extra, m0, ctx)
+) -> SX.sx.MOk(x, meta, extra, nregs, m0, ctx, env, owned, nr, tail, Bk.Term.Ref{rk}, dst,
+       Cg.Cg.expr.ref.tail(tail, Cg.Cg.ctx.arity(ctx), owned, Mc.Img.trie.find(Cg.Cg.ctx.ref_cells(ctx), rk), dst, nr)):
+  match tail:
+    case False{}:
+      Unit{}
+    case True{}:
+      sx2.ref.f(U32.is_ne(Mc.Img.trie.find(Cg.Cg.ctx.ref_cells(ctx), rk), 0), x, meta, extra, nregs, m0, ctx, env, owned, nr, rk, dst,
+        {==}, kit)
+
+def sx2.ref.go(
+  is_c: Bool, is_t: Bool, +x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +nregs: Nat, +m0: Cr.Cir.Cells,
+  +ctx: Cg.Cg.Ctx, +env: List<&2, Nat>, +owned: List<&2, Nat>, +nr: Nat, +tail: Bool, +rk: List<&2, Word(8n)>, +dst: Nat,
+  +hc: {U32.is_ge(Mc.Img.trie.find(Cg.Cg.ctx.consts(ctx), rk), 2) == is_c : Bool},
+  +ht: {U32.is_eq(Mc.Img.trie.find(Cg.Cg.ctx.consts(ctx), rk), 1) == is_t : Bool},
+  kit: @+n:Nat -> SX.sx.Kit(n, x, meta, extra, m0, ctx)
+) -> SX.sx.MOk(x, meta, extra, nregs, m0, ctx, env, owned, nr, tail, Bk.Term.Ref{rk}, dst,
+       Cg.Cg.expr.ref.const(is_c, is_t, Mc.Img.trie.find(Cg.Cg.ctx.consts(ctx), rk), tail, ctx, owned, rk, dst, nr)):
+  match is_c is_t:
+    case True{} _:
+      SX.sx.leaf(x, meta, extra, nregs, m0, ctx, env, owned, nr, tail, Bk.Term.Ref{rk}, dst,
+        Mc.M.set(dst, Mc.M.c(Mc.Img.trie.find(Cg.Cg.ctx.consts(ctx), rk))), Cg.Cg.nat_max(nr, 1n+dst), 0, False{}, False{}, False{}, False{},
+        kit, sx2.ref.nt_c(x, meta, extra, nregs, m0, ctx, env, owned, nr, rk, dst, hc))
+    case False{} True{}:
+      sx2.ref.t(U32.is_ne(Mc.Img.trie.find(Cg.Cg.ctx.ref_cells(ctx), rk), 0), x, meta, extra, nregs, m0, ctx, env, owned, nr, tail, rk, dst,
+        {==}, hc, ht, kit)
+    case False{} False{}:
+      sx2.ref.tail(tail, x, meta, extra, nregs, m0, ctx, env, owned, nr, rk, dst, kit)
+
+def sx2.case.ref(
+  +x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +nregs: Nat, +m0: Cr.Cir.Cells,
+  +ctx: Cg.Cg.Ctx, +env: List<&2, Nat>, +owned: List<&2, Nat>, +nr: Nat, +tail: Bool, +rk: List<&2, Word(8n)>, +dst: Nat, kit: @+n:Nat -> SX.sx.Kit(n, x, meta, extra, m0, ctx)
+) -> SX.sx.MOk(x, meta, extra, nregs, m0, ctx, env, owned, nr, tail, Bk.Term.Ref{rk}, dst,
+       Cg.Cg.expr.ref.const(U32.is_ge(Mc.Img.trie.find(Cg.Cg.ctx.consts(ctx), rk), 2),
+         U32.is_eq(Mc.Img.trie.find(Cg.Cg.ctx.consts(ctx), rk), 1), Mc.Img.trie.find(Cg.Cg.ctx.consts(ctx), rk),
+         tail, ctx, owned, rk, dst, nr)):
+  sx2.ref.go(U32.is_ge(Mc.Img.trie.find(Cg.Cg.ctx.consts(ctx), rk), 2), U32.is_eq(Mc.Img.trie.find(Cg.Cg.ctx.consts(ctx), rk), 1),
+    x, meta, extra, nregs, m0, ctx, env, owned, nr, tail, rk, dst, {==}, {==}, kit)

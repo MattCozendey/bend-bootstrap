@@ -32,6 +32,7 @@ import ../Machine/memory/spec.bend as Me
 import ../Machine/moves/spec.bend as Mv
 import ./impl.bend as Cg
 import ./sem_spec.bend as SS
+import ../Machine/image/impl.bend as IP
 
 # =============================================================================
 # Section 0: Small Bool, Nat, U32, List, and State Utilities
@@ -4516,13 +4517,55 @@ def vm.img_fixed.from_strip(+g: Nat, +x: Hp.Cx, +meta: Mc.Img.Trie, +m: Cr.Cir.C
   vm.and_i(b25, SS.ImgOK.at(g, x, meta, m, Mc.I.ref_main(), Bk.Term.Ref{Pg.Program.name.main()}), g25,
     vm.img_at.from_strip(g, x, meta, m, Mc.I.ref_main(), Bk.Term.Ref{Pg.Program.name.main()}, rm, vm.and_r(a25, Hp.ImgOK.at(g, x, ms, Mc.I.ref_main(), Bk.Term.Ref{Pg.Program.name.main()}), h)))
 
+# (image agent) StripCells(m) is a strip of m (IP.img.cg.SR), for Hp.ImgOK.cg / low
+def vm.strip_sr.cell(+m: Cr.Cir.Cells, +c: U32) -> {IP.img.cg.SR.cell(m, StripCells(m), c) == True{} : Bool}:
+  +ms = StripCells(m)
+  +A = U32.is_eq(Hp.Tg(m, c), Mc.T.ref())
+  +B = U32.is_eq(Hp.Tg(m, c), Mc.K.free())
+  +X = U32.is_eq(Hp.Fd(3n, ms, c), U32.and(Hp.Fd(3n, m, c), 255))
+  +Y = U32.is_eq(Hp.Fd(3n, ms, c), Hp.Fd(3n, m, c))
+  +h3 : {Bool.pick(Bool, A || B, X, Y) == True{} : Bool} =
+    K.bool.case(A, {Bool.pick(Bool, A || B, X, Y) == True{} : Bool},
+      hr =>
+        %Equal.sym(Bool, A, True{}, hr) : {Bool.pick(Bool, _ || B, X, Y) == True{} : Bool}
+        IP.img.u32.eq_of(Hp.Fd(3n, ms, c), U32.and(Hp.Fd(3n, m, c), 255), vm.strip_fd3_ref(m, c, hr)),
+      hnr => K.bool.case(B, {Bool.pick(Bool, A || B, X, Y) == True{} : Bool},
+        hf =>
+          %Equal.sym(Bool, A, False{}, hnr) : {Bool.pick(Bool, _ || B, X, Y) == True{} : Bool}
+          %Equal.sym(Bool, B, True{}, hf) : {Bool.pick(Bool, False{} || _, X, Y) == True{} : Bool}
+          IP.img.u32.eq_of(Hp.Fd(3n, ms, c), U32.and(Hp.Fd(3n, m, c), 255), vm.strip_fd3_free(m, c, hf)),
+        hnf =>
+          %Equal.sym(Bool, A, False{}, hnr) : {Bool.pick(Bool, _ || B, X, Y) == True{} : Bool}
+          %Equal.sym(Bool, B, False{}, hnf) : {Bool.pick(Bool, False{} || _, X, Y) == True{} : Bool}
+          IP.img.u32.eq_of(Hp.Fd(3n, ms, c), Hp.Fd(3n, m, c), vm.strip_fd3_non_ref(m, c, hnr, hnf))))
+  IP.img.bool.and3_i(U32.is_eq(Hp.Fd(0n, ms, c), Hp.Fd(0n, m, c)), U32.is_eq(Hp.Fd(2n, ms, c), Hp.Fd(2n, m, c)),
+    Bool.pick(Bool, A || B, X, Y),
+    IP.img.u32.eq_of(Hp.Fd(0n, ms, c), Hp.Fd(0n, m, c), vm.strip_fd0(m, c)),
+    IP.img.u32.eq_of(Hp.Fd(2n, ms, c), Hp.Fd(2n, m, c), vm.strip_fd2(m, c)), h3)
+
+def vm.strip_sr.go(n: Nat, +c: U32, +m: Cr.Cir.Cells) -> {IP.img.cg.SR.go(n, c, m, StripCells(m)) == True{} : Bool}:
+  match n:
+    case 0n:
+      {==}
+    case 1n+j:
+      vm.and_i(IP.img.cg.SR.cell(m, StripCells(m), c), IP.img.cg.SR.go(j, U32.inc(c), m, StripCells(m)),
+        vm.strip_sr.cell(m, c), vm.strip_sr.go(j, U32.inc(c), m))
+
+def vm.strip_sr(+x: Hp.Cx, +m: Cr.Cir.Cells) -> {IP.img.cg.SR(x, m, StripCells(m)) == True{} : Bool}:
+  vm.and_i(IP.img.cg.SR.go(282n, 1, m, StripCells(m)), IP.img.cg.SR.go(Nat.sub(U32.to_nat(Hp.Cx.im(x)), 307n), Mc.I.book(), m, StripCells(m)),
+    vm.strip_sr.go(282n, 1, m), vm.strip_sr.go(Nat.sub(U32.to_nat(Hp.Cx.im(x)), 307n), Mc.I.book(), m))
+
+# (image agent) the meta-free image facts of SS.ImgOK.bodies' end, from Hp's
+def vm.img_low.of_cg(+x: Hp.Cx, +m: Cr.Cir.Cells, +h: {Hp.ImgOK.cg(x, m) == True{} : Bool}) -> {Hp.ImgOK.low(x, m) == True{} : Bool}:
+  IP.img.cg.low_of_cg(x, m, h)
+
 def vm.img_bodies.to_strip(dl: List<&2, Bk.Def>, +g: Nat, +x: Hp.Cx, +meta: Mc.Img.Trie, +m: Cr.Cir.Cells, +at: U32,
   +mp: MetaPrimOk(x, meta),
   +h: {SS.ImgOK.bodies(dl, g, x, meta, m, at) == True{} : Bool}) ->
   {Hp.ImgOK.bodies(dl, g, x, StripCells(m), at) == True{} : Bool}:
   match dl:
     case Nil{}:
-      {==}
+      IP.img.cg.cg_of_strip(x, m, StripCells(m), h, vm.strip_sr(x, m))
     case Con{Bk.Def{_, _, +v, _}, +rest}:
       +p1 = Bool.not(U32.is_zero(at))
       +p2 = U32.is_le(at, Hp.Cx.im(x))
@@ -4543,7 +4586,7 @@ def vm.img_bodies.from_strip(dl: List<&2, Bk.Def>, +g: Nat, +x: Hp.Cx, +meta: Mc
   {SS.ImgOK.bodies(dl, g, x, meta, m, at) == True{} : Bool}:
   match dl:
     case Nil{}:
-      {==}
+      IP.img.cg.low_of_strip(x, m, StripCells(m), h, vm.strip_sr(x, m))
     case Con{Bk.Def{_, _, +v, _}, +rest}:
       +ms = StripCells(m)
       +p1 = Bool.not(U32.is_zero(at))
