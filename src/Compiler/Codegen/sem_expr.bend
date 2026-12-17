@@ -35,6 +35,7 @@ import ./impl.bend as Cg
 import ./spec.bend as CS
 import ./sem_spec.bend as SS
 import ./sem_image.bend as Img
+import ../Machine/routines/prims.bend as RP
 
 # =============================================================================
 # Section 0: Small Bool & Nat Utilities
@@ -3741,7 +3742,7 @@ def MakeB(+x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +st: Cr.Cir.State, +L: Lis
   SS.CgH(x, meta, nregs, s1, Con{A, L}, Con{Hp.Rt{A, 0n, t}, rs}, sp, fs, []) && SS.SameFixed(st, s1) &&
     I.ImgOK.agree(x, Lg.St.cells(st), Lg.St.cells(s1)) &&
     Lg.St.kept(st, s1, [dst]) && U32.is_eq(Lg.St.reg(s1, dst), A) &&
-    Nat.is_le(R.Stat(s1), R.Stat(st)) && U32.is_le(Lg.St.next(s1), U32.inc(Lg.St.next(st)))
+    Nat.is_le(R.Stat(s1), R.Stat(st)) && R.Hw(st, s1, Hp.Cx.fi(x), 1n+List.length(&2, U32, L))
 
 def MakePost(+x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +st: Cr.Cir.State, +L: List<&2, U32>,
   +rs: List<&2, Hp.Rt>, +sp: U32, +fs: List<&2, A.AF>, +dst: Nat, +hv: U32, +av: U32, +bv: U32,
@@ -3759,10 +3760,19 @@ def MakeSS(+extra: List<&2, Cr.Cir.Func>) -> Type:
   {Cr.Cir.eval.in(True{}, a, st) == Some{av} : Maybe<&2, U32>} ->
   {Cr.Cir.eval.in(True{}, b, st) == Some{bv} : Maybe<&2, U32>} ->
   {U32.is_eq(U32.and(hv, 63), Mc.T.ref()) == False{} : Bool} ->
+  {U32.is_eq(U32.and(hv, 63), Mc.K.free()) == False{} : Bool} ->
   {Hp.V.counted(Cr.Cir.Cells.set(Lg.St.cells(st), R.Alloc.cell(st), Cr.Cir.Cell{hv, 1, av, bv}), R.Alloc.cell(st)) &&
     R.Node.ok(x, R.Make.st(st, 0n, Cr.Cir.Cell{hv, 1, av, bv}), R.Alloc.cell(st), ps, t) == True{} : Bool} ->
-  Lg.Tot.go(R.Funcs(extra), True{}, Mc.M.make(dst, h, a, b), st, 0n,
+  Lg.Tot.go(R.Funcs(extra), True{}, Mc.M.make(dst, h, a, b), st, I.Cells.bytes(Hp.Cx.fi(x), 1n+List.length(&2, U32, L)),
     s1 => MakePost(x, meta, nregs, st, L, rs, sp, fs, dst, hv, av, bv, t, R.Alloc.cell(st), s1), Lg.No)
+
+# room for n new cells under the bound bd (the run's live-cell cap)
+def BdRoom(+x: Hp.Cx, +n: Nat, +L: List<&2, U32>, bd: SS.Bound) -> Type:
+  match bd:
+    case SS.Bound.any{}:
+      Unit
+    case SS.Bound.fin{_, _, +cap}:
+      {Nat.is_le(Nat.add(n, List.length(&2, U32, L)), cap) == True{} : Bool}
 
 law se.op.var:
   for +x: Hp.Cx
@@ -8614,3 +8624,225 @@ def se.op.dec_one(x, meta, extra, nregs, nr, rv, tv, st, L, rs, sp, fs, bd, hrv,
         {SS.CgH(x, meta, nregs, s1, L2, rs, sp, fs, []) &&
           SS.FrameBelow(st, s1, nr, []) && SS.MemOk(x, st, s1, L2, bd) == True{} : Bool}),
     +s1 => q1 => se.dec_one.post(x, meta, nregs, nr, st, L, rs, sp, fs, bd, hmem, s1, q1))
+
+# =============================================================================
+# Section 5: Make-based micro-ops (one new term cell: rfl, lab, ...)
+# =============================================================================
+
+def se.mk.nat_mul_mono_r(k: Nat, +a: Nat, +b: Nat, +h: {Nat.is_le(a, b) == True{} : Bool}) ->
+  {Nat.is_le(Nat.mul(k, a), Nat.mul(k, b)) == True{} : Bool}:
+  match k:
+    case 0n:
+      {==}
+    case 1n++p:
+      se.nat_le_add_both(a, b, Nat.mul(p, a), Nat.mul(p, b), h, se.mk.nat_mul_mono_r(p, a, b, h))
+
+def se.mk.bytes_mono(+fi: U32, +a: Nat, +b: Nat, +h: {Nat.is_le(a, b) == True{} : Bool}) ->
+  {Nat.is_le(I.Cells.bytes(fi, a), I.Cells.bytes(fi, b)) == True{} : Bool}:
+  se.mk.nat_mul_mono_r(16n, Nat.add(U32.to_nat(fi), a), Nat.add(U32.to_nat(fi), b),
+    se.nat_le_add_both(U32.to_nat(fi), U32.to_nat(fi), a, b, se.nat_le_refl(U32.to_nat(fi)), h))
+
+# the room of one new cell lets the make's budget run under bd
+def se.mk.bdle(+x: Hp.Cx, +L: List<&2, U32>, bd: SS.Bound, hr: BdRoom(x, 1n, L, bd)) ->
+  BdLe(x, I.Cells.bytes(Hp.Cx.fi(x), 1n+List.length(&2, U32, L)), bd):
+  match bd:
+    case SS.Bound.any{}:
+      Unit{}
+    case SS.Bound.fin{_, _, +cap}:
+      se.mk.bytes_mono(Hp.Cx.fi(x), 1n+List.length(&2, U32, L), cap, hr)
+
+def se.mk.room(+x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +st: Cr.Cir.State, +L: List<&2, U32>,
+  +rs: List<&2, Hp.Rt>, +sp: U32, +fs: List<&2, A.AF>,
+  +hh: {SS.CgH(x, meta, nregs, st, L, rs, sp, fs, []) == True{} : Bool}) ->
+  {SS.Fix(x, meta, nregs, st) == True{} : Bool}:
+  +c1 = SS.Room(x, meta, nregs, st, L)
+  +c2 = Hp.Cnt(Lg.St.cells(st), L, rs)
+  +c3 = Hp.Clo(x, st, L)
+  +c4 = SS.Rts(rs, x, meta, st)
+  +c5 = SS.Frs(fs, x, meta, st, sp)
+  +c6 = SS.Chs([], x, meta, st)
+  +c7 = SS.Cov(x, st, L, rs, sp, fs, [])
+  +g6 = K.bool.and_l(c1 && c2 && c3 && c4 && c5 && c6, c7, hh)
+  +g5 = K.bool.and_l(c1 && c2 && c3 && c4 && c5, c6, g6)
+  +g4 = K.bool.and_l(c1 && c2 && c3 && c4, c5, g5)
+  +g3 = K.bool.and_l(c1 && c2 && c3, c4, g4)
+  +g2 = K.bool.and_l(c1 && c2, c3, g3)
+  +g1 = K.bool.and_l(c1, c2, g2)
+  K.bool.and_r(Hp.Part(x, st, L), SS.Fix(x, meta, nregs, st), g1)
+
+# the parts of SS.Fix that a new cell needs: im < fi <= next <= cap
+def se.mk.fix_parts(+x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +st: Cr.Cir.State,
+  +h: {SS.Fix(x, meta, nregs, st) == True{} : Bool}) ->
+  {U32.is_lt(Hp.Cx.im(x), Hp.Cx.fi(x)) && U32.is_le(Hp.Cx.fi(x), Lg.St.next(st)) &&
+    U32.is_le(Lg.St.next(st), 268435456) == True{} : Bool}:
+  +f1 = SS.ImgOK(x, meta, Lg.St.cells(st))
+  +f2 = U32.is_eq(Hp.Cx.im(x), Lg.St.image(st))
+  +f3 = U32.is_eq(Hp.Cx.fi(x), Lg.St.first(st))
+  +f4 = U32.is_lt(Hp.Cx.im(x), Hp.Cx.fi(x))
+  +f5 = U32.is_le(Hp.Cx.fi(x), Lg.St.next(st))
+  +f6 = U32.is_le(Lg.St.next(st), 268435456)
+  +f7 = Nat.is_le(nregs, Lg.St.nregs(st))
+  +f8 = U32.is_zero(Lg.St.outn(st))
+  +f9 = Hp.V.no_out(Lg.St.out(st))
+  +f10 = U32.is_zero(Lg.St.free(st)) || Cr.Cir.is_cell(Lg.St.free(st), Lg.St.image(st), Lg.St.first(st), Lg.St.next(st))
+  +g9 = K.bool.and_l(f1 && f2 && f3 && f4 && f5 && f6 && f7 && f8 && f9, f10, h)
+  +g8 = K.bool.and_l(f1 && f2 && f3 && f4 && f5 && f6 && f7 && f8, f9, g9)
+  +g7 = K.bool.and_l(f1 && f2 && f3 && f4 && f5 && f6 && f7, f8, g8)
+  +g6 = K.bool.and_l(f1 && f2 && f3 && f4 && f5 && f6, f7, g7)
+  +g5 = K.bool.and_l(f1 && f2 && f3 && f4 && f5, f6, g6)
+  +g4 = K.bool.and_l(f1 && f2 && f3 && f4, f5, g5)
+  +g3 = K.bool.and_l(f1 && f2 && f3, f4, g4)
+  K.bool.and_i(f4 && f5, f6, K.bool.and_i(f4, f5, K.bool.and_r(f1 && f2 && f3, f4, g4), K.bool.and_r(f1 && f2 && f3 && f4, f5, g5)),
+    K.bool.and_r(f1 && f2 && f3 && f4 && f5, f6, g6))
+
+def se.mk.next_pos(+x: Hp.Cx, +st: Cr.Cir.State,
+  +h: {U32.is_lt(Hp.Cx.im(x), Hp.Cx.fi(x)) && U32.is_le(Hp.Cx.fi(x), Lg.St.next(st)) &&
+    U32.is_le(Lg.St.next(st), 268435456) == True{} : Bool}) -> N.Le(1n, U32.to_nat(Lg.St.next(st))):
+  +h45 = K.bool.and_l(U32.is_lt(Hp.Cx.im(x), Hp.Cx.fi(x)) && U32.is_le(Hp.Cx.fi(x), Lg.St.next(st)),
+    U32.is_le(Lg.St.next(st), 268435456), h)
+  +h1 = RP.pr.u32_lt_nat(Hp.Cx.im(x), Hp.Cx.fi(x), K.bool.and_l(U32.is_lt(Hp.Cx.im(x), Hp.Cx.fi(x)), U32.is_le(Hp.Cx.fi(x), Lg.St.next(st)), h45))
+  +h2 = RP.pr.u32_le_nat(Hp.Cx.fi(x), Lg.St.next(st), K.bool.and_r(U32.is_lt(Hp.Cx.im(x), Hp.Cx.fi(x)), U32.is_le(Hp.Cx.fi(x), Lg.St.next(st)), h45))
+  N.le_trans(1n, 1n+U32.to_nat(Hp.Cx.im(x)), U32.to_nat(Lg.St.next(st)),
+    N.le_zero(U32.to_nat(Hp.Cx.im(x))),
+    N.le_trans(1n+U32.to_nat(Hp.Cx.im(x)), U32.to_nat(Hp.Cx.fi(x)), U32.to_nat(Lg.St.next(st)), h1, h2))
+
+def se.mk.alloc_nz(+x: Hp.Cx, +st: Cr.Cir.State,
+  +h: {U32.is_lt(Hp.Cx.im(x), Hp.Cx.fi(x)) && U32.is_le(Hp.Cx.fi(x), Lg.St.next(st)) &&
+    U32.is_le(Lg.St.next(st), 268435456) == True{} : Bool}) -> {U32.is_zero(R.Alloc.cell(st)) == False{} : Bool}:
+  K.bool.case(U32.is_zero(Lg.St.free(st)), {U32.is_zero(R.Alloc.cell(st)) == False{} : Bool},
+    +hz => (
+      %Equal.sym(Bool, U32.is_zero(Lg.St.free(st)), True{}, hz) :
+        {U32.is_zero(Bool.pick(U32, _, Lg.St.next(st), Lg.St.free(st))) == False{} : Bool}
+      RP.pr.u32_nonzero_of_pos(Lg.St.next(st), se.mk.next_pos(x, st, h))),
+    +hf => (
+      %Equal.sym(Bool, U32.is_zero(Lg.St.free(st)), False{}, hf) :
+        {U32.is_zero(Bool.pick(U32, _, Lg.St.next(st), Lg.St.free(st))) == False{} : Bool}
+      hf))
+
+def se.mk.next_make_pos(+x: Hp.Cx, +st: Cr.Cir.State, +r: Nat, +v: Cr.Cir.Cell,
+  +h: {U32.is_lt(Hp.Cx.im(x), Hp.Cx.fi(x)) && U32.is_le(Hp.Cx.fi(x), Lg.St.next(st)) &&
+    U32.is_le(Lg.St.next(st), 268435456) == True{} : Bool}) -> N.Le(1n, U32.to_nat(Lg.St.next(R.Make.st(st, r, v)))):
+  +enext = RP.pr.make_next(st, r, v)
+  +hpos = se.mk.next_pos(x, st, h)
+  +hcap = K.bool.and_r(U32.is_lt(Hp.Cx.im(x), Hp.Cx.fi(x)) && U32.is_le(Hp.Cx.fi(x), Lg.St.next(st)),
+    U32.is_le(Lg.St.next(st), 268435456), h)
+  K.bool.case(U32.is_zero(Lg.St.free(st)), N.Le(1n, U32.to_nat(Lg.St.next(R.Make.st(st, r, v)))),
+    +hz => (
+      +en2 : {Lg.St.next(R.Make.st(st, r, v)) == U32.inc(Lg.St.next(st)) : U32} =
+        (%hz :
+          {Lg.St.next(R.Make.st(st, r, v)) == Bool.pick(U32, _, U32.inc(Lg.St.next(st)), Lg.St.next(st)) : U32}; enext)
+      +hlt = RP.pr.u32_lt_nat(Lg.St.next(st), U32.inc(Lg.St.next(st)), RP.pr.u32_lt_inc_of_le_cap(Lg.St.next(st), hcap))
+      (%Equal.sym(U32, Lg.St.next(R.Make.st(st, r, v)), U32.inc(Lg.St.next(st)), en2) : N.Le(1n, U32.to_nat(_));
+        N.le_trans(1n, 1n+U32.to_nat(Lg.St.next(st)), U32.to_nat(U32.inc(Lg.St.next(st))),
+          N.le_zero(U32.to_nat(Lg.St.next(st))), hlt))),
+    +hf => (
+      +en2 : {Lg.St.next(R.Make.st(st, r, v)) == Lg.St.next(st) : U32} =
+        (%hf :
+          {Lg.St.next(R.Make.st(st, r, v)) == Bool.pick(U32, _, U32.inc(Lg.St.next(st)), Lg.St.next(st)) : U32}; enext)
+      (%Equal.sym(U32, Lg.St.next(R.Make.st(st, r, v)), Lg.St.next(st), en2) : N.Le(1n, U32.to_nat(_)); hpos)))
+
+def se.mk.cell_at(+st: Cr.Cir.State, +r: Nat, +v: Cr.Cir.Cell) ->
+  {Cr.Cir.Cells.get(Lg.St.cells(R.Make.st(st, r, v)), R.Alloc.cell(st)) == v : Cr.Cir.Cell}:
+  (%Equal.sym(Cr.Cir.Cells, Lg.St.cells(R.Make.st(st, r, v)), Cr.Cir.Cells.set(Lg.St.cells(st), R.Alloc.cell(st), v),
+      RP.pr.put_alloc_cells(st, r, v)) :
+    {Cr.Cir.Cells.get(_, R.Alloc.cell(st)) == v : Cr.Cir.Cell};
+    RP.pr.cells_get_set_same(Lg.St.cells(st), R.Alloc.cell(st), v))
+
+def se.mk.nat_pred_succ(n: Nat, h: N.Le(1n, n)) -> {1n+Nat.sub(n, 1n) == n : Nat}:
+  match n:
+    case 0n:
+      Empty.absurd({1n == 0n : Nat}, h)
+    case 1n+p:
+      Equal.cong(Nat, Nat, z => 1n+z, Nat.sub(p, 0n), p, se.nat_sub_zero(p))
+
+def se.mk.v_is_of(+r: Maybe<&2, Bk.Term>, +t: Bk.Term, +e: {r == Some{t} : Maybe<&2, Bk.Term>}) -> {Hp.V.is(r, t) == True{} : Bool}:
+  %Equal.sym(Maybe<&2, Bk.Term>, r, Some{t}, e) : {Hp.V.is(_, t) == True{} : Bool}
+  C.term.is_eq_refl(t)
+
+def se.mk.v_rc_leaf(g: Nat, +m: Cr.Cir.Cells, +c: U32, +d: Nat,
+  +htg: {U32.is_zero(Hp.Tg(m, c)) == False{} : Bool},
+  +hmk: {Hp.V.mask(m, c) == 0 : U32}) -> {Hp.V.rc(1n+g, m, c, d) == True{} : Bool}:
+  %Equal.sym(Bool, U32.is_zero(Hp.Tg(m, c)), False{}, htg) :
+    {Bool.pick(Bool, _, U32.is_zero(Hp.Fv(m, c)) || Nat.is_lt(U32.to_nat(Hp.Fd(2n, m, c)), d),
+      Hp.V.rc.kid(U32.and(Hp.V.mask(m, c), 1), Hp.V.rc(g, m, Hp.Fd(2n, m, c), Nat.add(d, Hs.Tbl.bind(Hp.Tg(m, c), 2n)))) &&
+      Hp.V.rc.kid(U32.and(Hp.V.mask(m, c), 2), Hp.V.rc(g, m, Hp.Fd(3n, m, c), Nat.add(d, Hs.Tbl.bind(Hp.Tg(m, c), 3n))))) == True{} : Bool}
+  %Equal.sym(U32, Hp.V.mask(m, c), 0, hmk) :
+    {Hp.V.rc.kid(U32.and(_, 1), Hp.V.rc(g, m, Hp.Fd(2n, m, c), Nat.add(d, Hs.Tbl.bind(Hp.Tg(m, c), 2n)))) &&
+     Hp.V.rc.kid(U32.and(_, 2), Hp.V.rc(g, m, Hp.Fd(3n, m, c), Nat.add(d, Hs.Tbl.bind(Hp.Tg(m, c), 3n)))) == True{} : Bool}
+  {==}
+
+# A new Rfl cell (header Rfl|DATA, fields 0) reads as Rfl and counts no pointer
+def se.mk.node_rfl.tm(+p: Nat, +x: Hp.Cx, +m: Cr.Cir.Cells, +n: U32,
+  +hn0: {U32.is_zero(n) == False{} : Bool},
+  +h0: {Hp.Fd(0n, m, n) == 529 : U32},
+  +hchk: {Hp.V.chk(x, m, n, 0n, Bk.Term.Rfl{}) == True{} : Bool}) ->
+  {Hp.V.tm(1n+p, x, m, n, 0n) == Some{Bk.Term.Rfl{}} : Maybe<&2, Bk.Term>}:
+  match p:
+    case 0n:
+      %Equal.sym(Bool, U32.is_zero(n), False{}, hn0) :
+        {Hp.V.keep(_, Hp.V.build(U32.to_nat(Hp.Tg(m, n)), x, m, n, 0n, Hp.V.quan(Hp.Qn(m, n)), e => None{}, e => None{}, tg => d1 => d2 => k => None{}), x, m, n, 0n) == Some{Bk.Term.Rfl{}} : Maybe<&2, Bk.Term>}
+      %Equal.sym(U32, Hp.Fd(0n, m, n), 529, h0) :
+        {Hp.V.keep(False{}, Hp.V.build(U32.to_nat(U32.and(_, 63)), x, m, n, 0n, Hp.V.quan(U32.and(U32.shrn(_, 6n), 3)), e => None{}, e => None{}, tg => d1 => d2 => k => None{}), x, m, n, 0n) == Some{Bk.Term.Rfl{}} : Maybe<&2, Bk.Term>}
+      %Equal.sym(Bool, Hp.V.chk(x, m, n, 0n, Bk.Term.Rfl{}), True{}, hchk) :
+        {Bool.pick(Maybe<&2, Bk.Term>, _, Some{Bk.Term.Rfl{}}, None{}) == Some{Bk.Term.Rfl{}} : Maybe<&2, Bk.Term>}
+      {==}
+    case 1n+f2:
+      %Equal.sym(Bool, U32.is_zero(n), False{}, hn0) :
+        {Hp.V.keep(_, Hp.V.build(U32.to_nat(Hp.Tg(m, n)), x, m, n, 0n, Hp.V.quan(Hp.Qn(m, n)),
+          e => Hp.V.tm(1n+f2, x, m, Hp.Fd(2n, m, n), e), e => Hp.V.tm(1n+f2, x, m, Hp.Fd(3n, m, n), e),
+          tg => d1 => d2 => k => Hp.V.aux(m, Hp.Fd(3n, m, n), tg, Hp.V.tm(f2, x, m, Hp.Fd(2n, m, Hp.Fd(3n, m, n)), d1), Hp.V.tm(f2, x, m, Hp.Fd(3n, m, Hp.Fd(3n, m, n)), d2), k)), x, m, n, 0n) == Some{Bk.Term.Rfl{}} : Maybe<&2, Bk.Term>}
+      %Equal.sym(U32, Hp.Fd(0n, m, n), 529, h0) :
+        {Hp.V.keep(False{}, Hp.V.build(U32.to_nat(U32.and(_, 63)), x, m, n, 0n, Hp.V.quan(U32.and(U32.shrn(_, 6n), 3)),
+          e => Hp.V.tm(1n+f2, x, m, Hp.Fd(2n, m, n), e), e => Hp.V.tm(1n+f2, x, m, Hp.Fd(3n, m, n), e),
+          tg => d1 => d2 => k => Hp.V.aux(m, Hp.Fd(3n, m, n), tg, Hp.V.tm(f2, x, m, Hp.Fd(2n, m, Hp.Fd(3n, m, n)), d1), Hp.V.tm(f2, x, m, Hp.Fd(3n, m, Hp.Fd(3n, m, n)), d2), k)), x, m, n, 0n) == Some{Bk.Term.Rfl{}} : Maybe<&2, Bk.Term>}
+      %Equal.sym(Bool, Hp.V.chk(x, m, n, 0n, Bk.Term.Rfl{}), True{}, hchk) :
+        {Bool.pick(Maybe<&2, Bk.Term>, _, Some{Bk.Term.Rfl{}}, None{}) == Some{Bk.Term.Rfl{}} : Maybe<&2, Bk.Term>}
+      {==}
+
+def se.mk.node_rfl(+x: Hp.Cx, +st2: Cr.Cir.State, +n: U32,
+  +hn0: {U32.is_zero(n) == False{} : Bool},
+  +hnpos: N.Le(1n, U32.to_nat(Lg.St.next(st2))),
+  +hc: {Cr.Cir.Cells.get(Lg.St.cells(st2), n) == Cr.Cir.Cell{529, 1, 0, 0} : Cr.Cir.Cell}) ->
+  {R.Node.ok(x, st2, n, [], Bk.Term.Rfl{}) == True{} : Bool}:
+  +m = Lg.St.cells(st2)
+  +epred = se.mk.nat_pred_succ(U32.to_nat(Lg.St.next(st2)), hnpos)
+  +p = Nat.sub(U32.to_nat(Lg.St.next(st2)), 1n)
+  +h0 = Equal.cong(Cr.Cir.Cell, U32, z => Cr.Cir.Cell.get(0n, z), Cr.Cir.Cells.get(m, n), Cr.Cir.Cell{529, 1, 0, 0}, hc)
+  +hfv = {(%Equal.sym(U32, Hp.Fd(0n, m, n), 529, h0) :
+      {Bool.pick(Bool, U32.is_zero(U32.and(_, 63)),
+        U32.is_zero(U32.shrn(_, 13n)) || U32.is_eq(U32.shrn(_, 13n), Hp.V.fv.var(Hp.Fd(2n, m, n))),
+        U32.is_eq(U32.shrn(_, 13n), Hp.V.fv.kids(m, n))) == True{} : Bool}
+    %Equal.sym(U32, Hp.Fd(0n, m, n), 529, h0) :
+      {U32.is_eq(0, U32.max(
+        Bool.pick(U32, U32.is_zero(U32.and(Hs.Tbl.mask(U32.and(_, 63)), 1)), 0,
+          Mc.Img.down(Hp.Fv(m, Hp.Fd(2n, m, n)), U32.from_nat(Hs.Tbl.bind(U32.and(_, 63), 2n)))),
+        Bool.pick(U32, U32.is_zero(U32.and(Hs.Tbl.mask(U32.and(_, 63)), 2)), 0,
+          Mc.Img.down(Hp.Fv(m, Hp.Fd(3n, m, n)), U32.from_nat(Hs.Tbl.bind(U32.and(_, 63), 3n)))))) == True{} : Bool}
+    {==}) : {Hp.V.fv.ok(m, n) == True{} : Bool}}
+  +hst = {(%Equal.sym(U32, Hp.Fd(0n, m, n), 529, h0) :
+      {Bool.not(U32.is_ne(U32.and(_, Mc.F.static()), 0)) ||
+        (Hp.V.all.static(Hp.Ptrs(m, n), m) && (Bool.not(U32.is_zero(U32.and(_, 63))) || Bool.not(U32.is_zero(U32.shrn(_, 13n))))) == True{} : Bool};
+    {==}) : {Hp.V.st.ok(m, n) == True{} : Bool}}
+  +hchk = {(%Equal.sym(U32, Hp.Fd(0n, m, n), 529, h0) :
+      {Bool.not(U32.is_ne(U32.and(_, Mc.F.build()), 0)) && Hp.V.beq(U32.is_ne(U32.and(_, Mc.F.data()), 0), El.Term.is_data(Bk.Term.Rfl{})) &&
+       (Bool.not(U32.is_ne(U32.and(_, Mc.F.value()), 0)) || El.Eval.vals(Hp.Cx.ds(x), Bk.Term.Rfl{}, False{})) &&
+       (Bool.not(U32.is_eq(U32.and(_, 63), Mc.T.con())) || U32.is_ne(U32.and(_, Mc.F.value()), 0)) &&
+       Hp.V.q.ok(U32.and(U32.shrn(_, 6n), 3), Bk.Term.Rfl{}) &&
+       Hp.V.leaf.ok(x, U32.is_zero(U32.shrn(_, 13n)), Hp.Fd(2n, m, n), Hp.Fd(3n, m, n), 0n, Bk.Term.Rfl{}) &&
+       Hp.V.fv.ok(m, n) && Hp.V.st.ok(m, n) == True{} : Bool}
+    K.bool.and_i(Hp.V.fv.ok(m, n), Hp.V.st.ok(m, n), hfv, hst)) : {Hp.V.chk(x, m, n, 0n, Bk.Term.Rfl{}) == True{} : Bool}}
+  +htm = se.mk.node_rfl.tm(p, x, m, n, hn0, h0, hchk)
+  +hmk = {(%Equal.sym(U32, Hp.Fd(0n, m, n), 529, h0) :
+      {Bool.pick(U32, U32.is_ne(U32.and(_, Mc.F.build()), 0),
+        U32.and(Hs.Tbl.mask(U32.and(_, 63)), U32.not(U32.shrn(U32.and(_, 24576), 13n))),
+        Hs.Tbl.mask(U32.and(_, 63))) == 0 : U32}; {==}) : {Hp.V.mask(m, n) == 0 : U32}}
+  +htg0 = {(%Equal.sym(U32, Hp.Fd(0n, m, n), 529, h0) : {U32.is_zero(U32.and(_, 63)) == False{} : Bool}; {==}) :
+    {U32.is_zero(Hp.Tg(m, n)) == False{} : Bool}}
+  +hptrs = {(%Equal.sym(U32, Hp.V.mask(m, n), 0, hmk) :
+      {R.Cells.is_eq([], Hp.V.opt(U32.and(_, 1), Hp.Fd(2n, m, n), Hp.V.opt(U32.and(_, 2), Hp.Fd(3n, m, n), []))) == True{} : Bool};
+    {==}) : {R.Cells.is_eq([], Hp.Ptrs(m, n)) == True{} : Bool}}
+  +hheld = {(%epred : {Hp.V.is(Hp.V.tm(_, x, m, n, 0n), Bk.Term.Rfl{}) && Hp.V.rc(_, m, n, 0n) == True{} : Bool}
+    K.bool.and_i(Hp.V.is(Hp.V.tm(1n+p, x, m, n, 0n), Bk.Term.Rfl{}), Hp.V.rc(1n+p, m, n, 0n),
+      se.mk.v_is_of(Hp.V.tm(1n+p, x, m, n, 0n), Bk.Term.Rfl{}, htm), se.mk.v_rc_leaf(p, m, n, 0n, htg0, hmk))) :
+    {Hp.V.held.at(x, st2, n, 0n, Bk.Term.Rfl{}) == True{} : Bool}}
+  K.bool.and_i(Hp.V.held.at(x, st2, n, 0n, Bk.Term.Rfl{}), R.Cells.is_eq([], Hp.Ptrs(m, n)), hheld, hptrs)
