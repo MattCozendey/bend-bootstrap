@@ -11029,7 +11029,7 @@ def vm.same_fixed_of(+crg1: List<&2, U32>, +crg2: List<&2, U32>, st: Cr.Cir.Stat
 
 
 # =============================================================================
-# 4.8 CgH-level spec of M.dec (types; proof open)
+# 4.8 CgH-level spec of M.dec (types; proof: sem_vm_dec.bend vmd.dec.cg_ok)
 # =============================================================================
 #
 # The VM post of R.dec.spec, from S0: the head root goes, the kept cells keep
@@ -11070,6 +11070,7 @@ def CgDecOk(+extra: List<&2, Cr.Cir.Func>) -> Type:
   @+dst:Nat -> @+c:U32 -> @+d:Nat -> @+t:Bk.Term ->
   @+mp:MetaPrimOk(x, meta) ->
   @+rm:RefMetaOk(x, meta, Lg.St.cells(st)) ->
+  @+hic:{Hp.ImgOK.cg(x, Lg.St.cells(st)) == True{} : Bool} ->
   @+hnr:{Nat.is_le(nregs, Lg.St.nregs(st)) == True{} : Bool} ->
   @+hcg:{SS.CgH(x, meta, nregs, st, L, Con{Hp.Rt{c, d, t}, rs}, sp, fs, chs) == True{} : Bool} ->
   @+hlen:{List.length(&2, U32, crg) == Mc.Mach.regs() : Nat} ->

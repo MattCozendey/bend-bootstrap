@@ -830,6 +830,93 @@ def I.img.ref(x, m, k, h):
       Hp.ImgOK.bytes(256n, 0, m), Hp.ImgOK.table(Mc.Img.table([]), m, Mc.I.table()),
       Hp.ImgOK.bodies(Hp.Cx.ds(x), U32.to_nat(Hp.Cx.im(x)), x, m, Mc.I.book()), h))
 
+# The image's cg facts (Hp.ImgOK.cg)
+# ---------------------------------
+
+def img.cg.img0_eq(+ds: List<&2, Bk.Def>, +k: U32, +first: U32) ->
+  {Hp.ImgOK.img0(I.Cx.of(ds, k, first)) == Cr.Cir.load(Mc.Img.cells(ds), 1, Cr.Cir.Cells.none{}) : Cr.Cir.Cells}:
+  {==}
+
+def img.cg.f3_refl(st: Bool, +rt: Bool, +meta: Mc.Img.Trie, +d: U32, +mt: Maybe<&2, Bk.Term>) ->
+  {Hp.ImgOK.snap.f3(st, rt, meta, d, d, mt) == True{} : Bool}:
+  match st:
+    case True{}:
+      K.bool.or_l(U32.is_eq(d, d) || U32.is_eq(d, U32.and(d, 255)),
+        U32.is_eq(U32.and(d, 255), U32.and(d, 255)) && (Bool.not(rt) || Hp.ImgOK.mb.refmeta(meta, d, mt)),
+        K.bool.or_l(U32.is_eq(d, d), U32.is_eq(d, U32.and(d, 255)), img.u32.eq_refl(d)))
+    case False{}:
+      img.u32.eq_refl(d)
+
+def img.cg.go_refl(n: Nat, +c: U32, +x: Hp.Cx, +meta: Mc.Img.Trie, +m0: Cr.Cir.Cells) ->
+  {Hp.ImgOK.snap.go(n, c, x, meta, m0, m0) == True{} : Bool}:
+  match n:
+    case 0n:
+      {==}
+    case 1n+j:
+      K.bool.and_i(Hp.ImgOK.snap.cell(x, meta, m0, m0, c), Hp.ImgOK.snap.go(j, U32.inc(c), x, meta, m0, m0),
+        img.bool.and3_i(U32.is_eq(Hp.Fd(0n, m0, c), Hp.Fd(0n, m0, c)), U32.is_eq(Hp.Fd(2n, m0, c), Hp.Fd(2n, m0, c)),
+          Hp.ImgOK.snap.f3(U32.is_eq(Hp.Tg(m0, c), Mc.T.ref()) || U32.is_eq(Hp.Tg(m0, c), Mc.K.free()), U32.is_eq(Hp.Tg(m0, c), Mc.T.ref()),
+            meta, Hp.Fd(3n, m0, c), Hp.Fd(3n, m0, c), Hp.V.img.at(Hp.Cx.img(x), c)),
+          img.u32.eq_refl(Hp.Fd(0n, m0, c)), img.u32.eq_refl(Hp.Fd(2n, m0, c)),
+          img.cg.f3_refl(U32.is_eq(Hp.Tg(m0, c), Mc.T.ref()) || U32.is_eq(Hp.Tg(m0, c), Mc.K.free()), U32.is_eq(Hp.Tg(m0, c), Mc.T.ref()),
+            meta, Hp.Fd(3n, m0, c), Hp.V.img.at(Hp.Cx.img(x), c))),
+        img.cg.go_refl(j, U32.inc(c), x, meta, m0))
+
+def img.cg.cell_frame(+x: Hp.Cx, +meta: Mc.Img.Trie, +m0: Cr.Cir.Cells, +m: Cr.Cir.Cells, +m2: Cr.Cir.Cells, +c: U32,
+  +hs: {Hp.V.same(m, m2, c) == True{} : Bool},
+  +h: {Hp.ImgOK.snap.cell(x, meta, m0, m, c) == True{} : Bool}) ->
+  {Hp.ImgOK.snap.cell(x, meta, m0, m2, c) == True{} : Bool}:
+  +st = U32.is_eq(Hp.Tg(m0, c), Mc.T.ref()) || U32.is_eq(Hp.Tg(m0, c), Mc.K.free())
+  +rt = U32.is_eq(Hp.Tg(m0, c), Mc.T.ref())
+  +mt = Hp.V.img.at(Hp.Cx.img(x), c)
+  +e0 = Equal.sym(U32, Hp.Fd(0n, m2, c), Hp.Fd(0n, m, c), img.same.f0(m, m2, c, hs))
+  +e2 = Equal.sym(U32, Hp.Fd(2n, m2, c), Hp.Fd(2n, m, c), img.same.f2(m, m2, c, hs))
+  +e3 = Equal.sym(U32, Hp.Fd(3n, m2, c), Hp.Fd(3n, m, c), img.same.f3(m, m2, c, hs))
+  %e0 : {U32.is_eq(_, Hp.Fd(0n, m0, c)) && U32.is_eq(Hp.Fd(2n, m2, c), Hp.Fd(2n, m0, c)) &&
+    Hp.ImgOK.snap.f3(st, rt, meta, Hp.Fd(3n, m2, c), Hp.Fd(3n, m0, c), mt) == True{} : Bool}
+  %e2 : {U32.is_eq(Hp.Fd(0n, m, c), Hp.Fd(0n, m0, c)) && U32.is_eq(_, Hp.Fd(2n, m0, c)) &&
+    Hp.ImgOK.snap.f3(st, rt, meta, Hp.Fd(3n, m2, c), Hp.Fd(3n, m0, c), mt) == True{} : Bool}
+  %e3 : {U32.is_eq(Hp.Fd(0n, m, c), Hp.Fd(0n, m0, c)) && U32.is_eq(Hp.Fd(2n, m, c), Hp.Fd(2n, m0, c)) &&
+    Hp.ImgOK.snap.f3(st, rt, meta, _, Hp.Fd(3n, m0, c), mt) == True{} : Bool}
+  h
+
+def img.cg.go_frame(n: Nat, +c: U32, +x: Hp.Cx, +meta: Mc.Img.Trie, +m0: Cr.Cir.Cells, +m: Cr.Cir.Cells, +m2: Cr.Cir.Cells,
+  +ha: {I.ImgOK.agree.go(n, c, m, m2) == True{} : Bool},
+  +h: {Hp.ImgOK.snap.go(n, c, x, meta, m0, m) == True{} : Bool}) ->
+  {Hp.ImgOK.snap.go(n, c, x, meta, m0, m2) == True{} : Bool}:
+  match n:
+    case 0n:
+      {==}
+    case 1n+j:
+      K.bool.and_i(Hp.ImgOK.snap.cell(x, meta, m0, m2, c), Hp.ImgOK.snap.go(j, U32.inc(c), x, meta, m0, m2),
+        img.cg.cell_frame(x, meta, m0, m, m2, c,
+          K.bool.and_l(Hp.V.same(m, m2, c), I.ImgOK.agree.go(j, U32.inc(c), m, m2), ha),
+          K.bool.and_l(Hp.ImgOK.snap.cell(x, meta, m0, m, c), Hp.ImgOK.snap.go(j, U32.inc(c), x, meta, m0, m), h)),
+        img.cg.go_frame(j, U32.inc(c), x, meta, m0, m, m2,
+          K.bool.and_r(Hp.V.same(m, m2, c), I.ImgOK.agree.go(j, U32.inc(c), m, m2), ha),
+          K.bool.and_r(Hp.ImgOK.snap.cell(x, meta, m0, m, c), Hp.ImgOK.snap.go(j, U32.inc(c), x, meta, m0, m), h)))
+
+def img.cg.wframe(+x: Hp.Cx, +meta: Mc.Img.Trie, +m: Cr.Cir.Cells, +m2: Cr.Cir.Cells,
+  +ha1: {I.ImgOK.agree.go(282n, 1, m, m2) == True{} : Bool},
+  +ha2: {I.ImgOK.agree.go(Nat.sub(U32.to_nat(Hp.Cx.im(x)), 307n), Mc.I.book(), m, m2) == True{} : Bool},
+  +h: {Hp.ImgOK.cgw(x, meta, m) == True{} : Bool}) -> {Hp.ImgOK.cgw(x, meta, m2) == True{} : Bool}:
+  +n2 = Nat.sub(U32.to_nat(Hp.Cx.im(x)), 307n)
+  +m0 = Hp.ImgOK.img0(x)
+  K.bool.and_i(Hp.ImgOK.snap.go(282n, 1, x, meta, m0, m2), Hp.ImgOK.snap.go(n2, Mc.I.book(), x, meta, m0, m2),
+    img.cg.go_frame(282n, 1, x, meta, m0, m, m2, ha1,
+      K.bool.and_l(Hp.ImgOK.snap.go(282n, 1, x, meta, m0, m), Hp.ImgOK.snap.go(n2, Mc.I.book(), x, meta, m0, m), h)),
+    img.cg.go_frame(n2, Mc.I.book(), x, meta, m0, m, m2, ha2,
+      K.bool.and_r(Hp.ImgOK.snap.go(282n, 1, x, meta, m0, m), Hp.ImgOK.snap.go(n2, Mc.I.book(), x, meta, m0, m), h)))
+
+def img.cg.start(+ds: List<&2, Bk.Def>, +k: U32, +first: U32) ->
+  {Hp.ImgOK.cg(I.Cx.of(ds, k, first), Cr.Cir.load(Mc.Img.cells(ds), 1, Cr.Cir.Cells.none{})) == True{} : Bool}:
+  +x = I.Cx.of(ds, k, first)
+  +m0 = Cr.Cir.load(Mc.Img.cells(ds), 1, Cr.Cir.Cells.none{})
+  +meta = Hp.CgMeta(ds)
+  +n2 = Nat.sub(U32.to_nat(Hp.Cx.im(x)), 307n)
+  K.bool.and_i(Hp.ImgOK.snap.go(282n, 1, x, meta, m0, m0), Hp.ImgOK.snap.go(n2, Mc.I.book(), x, meta, m0, m0),
+    img.cg.go_refl(282n, 1, x, meta, m0), img.cg.go_refl(n2, Mc.I.book(), x, meta, m0))
+
 # Proof of img.frame
 # ------------------
 
@@ -1331,7 +1418,7 @@ def img.frame.bodies(dl: List<&2, Bk.Def>, +g: Nat, +x: Hp.Cx, +m: Cr.Cir.Cells,
   +hb: {Hp.ImgOK.bodies(dl, g, x, m, at) == True{} : Bool}) -> {Hp.ImgOK.bodies(dl, g, x, m2, at) == True{} : Bool}:
   match dl:
     case Nil{}:
-      {==}
+      img.cg.wframe(x, Hp.CgMeta(Hp.Cx.ds(x)), m, m2, ha1, ha2, hb)
     case Con{Bk.Def{_, _, +v, _}, +rest}:
       img.bool.and4_i(Bool.not(U32.is_zero(at)), U32.is_le(at, Hp.Cx.im(x)), Hp.ImgOK.at(g, x, m2, at, v),
         Hp.ImgOK.bodies(rest, g, x, m2, U32.add(at, Mc.Img.size(v))),
@@ -9406,11 +9493,12 @@ def st.bodies(dl: List<&2, Bk.Def>, +ds: List<&2, Bk.Def>, +ids: Mc.Img.Trie, +r
   +h308: N.Le(308n, U32.to_nat(at)),
   +hrem: N.Le(st.Fl(dl, 0n), U32.to_nat(k)),
   +hsub: st.AllIn(Mc.Img.names.defs(dl), Mc.Img.known(Mc.Img.names.defs(ds))),
-  +hvb: N.Le(st.vb.d(dl, 0n), U32.to_nat(M1))) ->
+  +hvb: N.Le(st.vb.d(dl, 0n), U32.to_nat(M1)),
+  +hcg: {Hp.ImgOK.cg(I.Cx.of(ds, k, first), m) == True{} : Bool}) ->
   {Hp.ImgOK.bodies(dl, U32.to_nat(k), I.Cx.of(ds, k, first), m, at) == True{} : Bool}:
   match dl:
     case Nil{}:
-      {==}
+      hcg
     case Con{Bk.Def{+nm, +T, +v, +o}, +rest}:
       +upto = U32.add(at, Mc.Img.size(v))
       +acc = st.bodies.rec(rest, ids, refs, prims, upto, Nil{})
@@ -9428,7 +9516,7 @@ def st.bodies(dl: List<&2, Bk.Def>, +ds: List<&2, Bk.Def>, +ids: Mc.Img.Trie, +r
         Mc.Img.Out.at(ov), Mc.Img.Out.fv(ov), Mc.Img.Out.value(ov), Mc.Img.Out.data(ov),
         ea, h308, hsz_v,
         st.go.ok(v, ds, ids, refs, prims, e_ids, e_refs, e_prims, k, first, m, M, M1, hkm, hkn, upto, acc, I.Cx.bodies(rest), Mc.Img.names.defs(rest), hsub, hvv, layv, h308v),
-        +lay_r => +h308_r => st.bodies(rest, ds, ids, refs, prims, e_ids, e_refs, e_prims, k, first, m, M, M1, hkm, hkn, upto, lay_r, h308_r, hrem_r, hsub_r, hvr))
+        +lay_r => +h308_r => st.bodies(rest, ds, ids, refs, prims, e_ids, e_refs, e_prims, k, first, m, M, M1, hkm, hkn, upto, lay_r, h308_r, hrem_r, hsub_r, hvr, hcg))
 
 def st.start.k(+cs: List<&2, Cr.Cir.Cell>, +i: List<&2, Word(8n)>, +m: U32, +k: U32, +len: U32, +pg: U32, +lim: U32, +first: U32,
   s: {I.Start(cs, i, m, k, len, pg, lim, first) == True{} : Bool}) ->
@@ -9470,7 +9558,8 @@ def I.img.start(p, ds, i, m, k, len, pg, lim, first, rd, small, s):
     st.Lay(_, I.Cx.bodies(ds), mem, I.Cx.terms(ds), k, Mc.I.book()); lay_b0) :
     st.Lay(st.bodies.rec(ds, st.ids(ds), st.refs(ds), st.prims(ds), Mc.I.book(), Nil{}), I.Cx.bodies(ds), mem, I.Cx.terms(ds), k, Mc.I.book())}
   +hbod = st.bodies(ds, ds, st.ids(ds), st.refs(ds), st.prims(ds), {==}, {==}, {==}, k, first, mem, 67108864, 67108863, hkm, st.nlen.known(ds, hsm), Mc.I.book(), lay_b,
-    Unit{}, hrem, st.allin.known(Mc.Img.names.defs(ds)), st.vb.read(p, ds, rd, small))
+    Unit{}, hrem, st.allin.known(Mc.Img.names.defs(ds)), st.vb.read(p, ds, rd, small),
+    img.cg.start(ds, k, first))
   img.bool.and5_i(U32.is_le(307, k), Hp.ImgOK.fixed(U32.to_nat(k), x, mem),
     Hp.ImgOK.bytes(256n, 0, mem),
     Hp.ImgOK.table(Mc.Img.table([]), mem, Mc.I.table()), Hp.ImgOK.bodies(ds, U32.to_nat(k), x, mem, Mc.I.book()),

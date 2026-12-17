@@ -18,6 +18,7 @@ import ../Machine/moves/round.bend as MvR
 
 def sr.round(+extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +st: Cr.Cir.State, +s: A.AS,
   +iv: {R.MInv(x, st, s) == True{} : Bool},
-  +ok: {A.AS.ok0(Hp.Cx.ds(x), s) == True{} : Bool}) ->
-  Lg.Tot.with(R.Funcs(extra), Mc.Mach.round(), st, Me.Budget(x, st, s), Mv.NextM(x, st, s), Mv.HaltM(x, s)):
-  Mv.round.sim(extra, x, st, s, iv, ok)
+  +ok: {A.AS.ok0(Hp.Cx.ds(x), s) == True{} : Bool},
+  +cap: Nat, dp: Mv.Dispatch(extra, x, s, cap)) ->
+  Lg.Tot.with(R.Funcs(extra), Mc.Mach.round(), st, Mv.Budget.c(x, st, s, cap), Mv.NextMC(x, st, s, cap), Mv.HaltM(x, s)):
+  Mv.round.sim(extra, x, st, s, iv, ok, cap, dp)

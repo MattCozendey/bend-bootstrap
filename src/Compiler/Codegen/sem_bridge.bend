@@ -360,6 +360,7 @@ def DecSSB(+extra: List<&2, Cr.Cir.Func>) -> Type:
   @+rs:List<&2, Hp.Rt> -> @+sp:U32 -> @+fs:List<&2, A.AF> -> @+r:Nat -> @+c:U32 -> @+d:Nat -> @+t:Bk.Term ->
   @+mp:VM.MetaPrimOk(x, meta) ->
   @+rm:VM.RefMetaOk(x, meta, Lg.St.cells(st)) ->
+  @+hic:{Hp.ImgOK.cg(x, Lg.St.cells(st)) == True{} : Bool} ->
   @+hcg0:{SS.CgH(x, meta, nregs, st, L, Con{Hp.Rt{c, d, t}, rs}, sp, fs, []) == True{} : Bool} ->
   @+hr0:{Lg.Reg(st, r) == Some{c} : Maybe<&2, U32>} ->
   Lg.Tot.go(R.Funcs(extra), True{}, Mc.M.dec(r), st, 0n,
@@ -382,10 +383,10 @@ def sb.dec_post(+x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +st: Cr.Cir.State, +
 
 def sb.dec_ss_of_cg(+extra: List<&2, Cr.Cir.Func>, hcg: VM.CgDecOk(extra)) -> DecSSB(extra):
   x => meta => nregs => st => L => rs => sp => fs => r => c => d => t =>
-  +mp => +rm => +hcg0 => +hr0 =>
+  +mp => +rm => +hic => +hcg0 => +hr0 =>
     +crg = sb.dec_regs(sp, c)
     t1 = hcg(x, meta, nregs, st, crg, L, rs, sp, fs, [], r, c, d, t,
-      mp, rm, sb.dec_hnr(x, meta, nregs, st, L, Con{Hp.Rt{c, d, t}, rs}, sp, fs, hcg0),
+      mp, rm, hic, sb.dec_hnr(x, meta, nregs, st, L, Con{Hp.Rt{c, d, t}, rs}, sp, fs, hcg0),
       hcg0, sb.dec_regs_len(sp, c), sb.dec_regs_sp(sp, c), sb.dec_regs_c0(sp, c), hr0)
     VM.vm.tot_mono(R.Funcs(extra), True{}, Mc.M.dec(r), st, 0n,
       s1 => VM.CgDecPost(x, meta, nregs, st, L, rs, sp, fs, [], s1),

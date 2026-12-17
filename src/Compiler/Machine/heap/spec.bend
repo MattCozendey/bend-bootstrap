@@ -38,6 +38,7 @@ import ../logic/spec.bend as Lg
 import ../header/spec.bend as Hs
 import ../canon/spec.bend as C
 import ../am/spec.bend as A
+import ../../Codegen/impl.bend as Cg
 
 # Types
 # -----
@@ -666,12 +667,95 @@ def ImgOK.table(cs: List<&2, Cr.Cir.Cell>, +m: Cr.Cir.Cells, +at: U32) -> Bool:
       U32.is_eq(Fd(1n, m, at), a) && U32.is_eq(Fd(2n, m, at), b) && U32.is_eq(Fd(3n, m, at), c) &&
         ImgOK.table(rest, m, U32.inc(at))
 
+# the codegen meta of the book ds: the meta trie that Cg.compile builds (its
+# compile_defs loop, from Img.prims)
+def CgMeta.es(+ds: List<&2, Bk.Def>) -> List<&2, Mc.Img.Def>:
+  Mc.Img.defs(ds, Mc.I.book())
+
+def CgMeta.ids(+ds: List<&2, Bk.Def>) -> Mc.Img.Trie:
+  Mc.Img.ids(Mc.Img.known(Mc.Img.names.defs(ds)), 0, Mc.Img.Trie.none{})
+
+def CgMeta.refs(+ds: List<&2, Bk.Def>) -> Mc.Img.Trie:
+  Mc.Img.refs(CgMeta.es(ds), Mc.Img.Trie.none{})
+
+def CgMeta.rc(+ds: List<&2, Bk.Def>) -> Mc.Img.Trie:
+  Cg.Cg.ref_scan.defs(ds, CgMeta.es(ds), Mc.Img.Trie.none{})
+
+def CgMeta.prims(+ds: List<&2, Bk.Def>) -> Mc.Img.Trie:
+  Mc.Img.prims(ds, CgMeta.refs(ds))
+
+def CgMeta.consts(+ds: List<&2, Bk.Def>) -> Mc.Img.Trie:
+  Cg.Cg.consts.go(ds, CgMeta.es(ds), Mc.Img.Trie.none{})
+
+def CgMeta.accum(+ds: List<&2, Bk.Def>) -> Cg.Cg.LoopAcc:
+  Cg.Cg.compile_defs(ds, CgMeta.es(ds), CgMeta.ids(ds), CgMeta.refs(ds), CgMeta.rc(ds), CgMeta.consts(ds),
+    Cg.Cg.LoopAcc{1, 524288, Mc.Img.Trie.none{}, Mc.Img.Trie.none{}, CgMeta.prims(ds), Nil{}})
+
+def CgMeta.acc(a: Cg.Cg.LoopAcc) -> Mc.Img.Trie:
+  match a:
+    case Cg.Cg.LoopAcc{_, _, _, _, meta, _}:
+      meta
+
+def CgMeta(+ds: List<&2, Bk.Def>) -> Mc.Img.Trie:
+  CgMeta.acc(CgMeta.accum(ds))
+
+# a Ref{k} cell's field 3 under the meta trie: 0, or the meta of k
+def ImgOK.term.refmeta(+meta: Mc.Img.Trie, +v: U32, t: Bk.Term) -> Bool:
+  match t:
+    case Bk.Term.Ref{k}:
+      U32.is_zero(v) || U32.is_eq(v, Mc.Img.trie.find(meta, k))
+    case _:
+      True{}
+
+def ImgOK.mb.refmeta(+meta: Mc.Img.Trie, +v: U32, mt: Maybe<&2, Bk.Term>) -> Bool:
+  match mt:
+    case None{}:
+      True{}
+    case Some{t}:
+      ImgOK.term.refmeta(meta, v, t)
+
+# field 3 (a) of an image cell, against the book's image (b): the same; or, on
+# a Ref/free cell (st), its low 8 bits, or the same low 8 bits with the meta
+# of the cell's term above them (on a Ref cell, rt)
+def ImgOK.snap.f3(st: Bool, +rt: Bool, +meta: Mc.Img.Trie, +a: U32, +b: U32, +mt: Maybe<&2, Bk.Term>) -> Bool:
+  match st:
+    case True{}:
+      U32.is_eq(a, b) || U32.is_eq(a, U32.and(b, 255)) ||
+        (U32.is_eq(U32.and(a, 255), U32.and(b, 255)) && (Bool.not(rt) || ImgOK.mb.refmeta(meta, a, mt)))
+    case False{}:
+      U32.is_eq(a, b)
+
+def ImgOK.snap.cell(+x: Cx, +meta: Mc.Img.Trie, +m0: Cr.Cir.Cells, +m: Cr.Cir.Cells, +c: U32) -> Bool:
+  U32.is_eq(Fd(0n, m, c), Fd(0n, m0, c)) && U32.is_eq(Fd(2n, m, c), Fd(2n, m0, c)) &&
+    ImgOK.snap.f3(U32.is_eq(Tg(m0, c), Mc.T.ref()) || U32.is_eq(Tg(m0, c), Mc.K.free()), U32.is_eq(Tg(m0, c), Mc.T.ref()),
+      meta, Fd(3n, m, c), Fd(3n, m0, c), V.img.at(Cx.img(x), c))
+
+def ImgOK.snap.go(n: Nat, +c: U32, +x: Cx, +meta: Mc.Img.Trie, +m0: Cr.Cir.Cells, +m: Cr.Cir.Cells) -> Bool:
+  match n:
+    case 0n:
+      True{}
+    case 1n+j:
+      ImgOK.snap.cell(x, meta, m0, m, c) && ImgOK.snap.go(j, U32.inc(c), x, meta, m0, m)
+
+# the book's image, as Cir.result loads it
+def ImgOK.img0(+x: Cx) -> Cr.Cir.Cells:
+  Cr.Cir.load(Mc.Img.cells(Cx.ds(x)), 1, Cr.Cir.Cells.none{})
+
+# the image cells of m (1 to 282, 308 to im) hold what the book's image holds
+# (ImgOK.snap.cell), a Ref cell's codegen meta (under meta) aside
+def ImgOK.cgw(+x: Cx, +meta: Mc.Img.Trie, +m: Cr.Cir.Cells) -> Bool:
+  ImgOK.snap.go(282n, 1, x, meta, ImgOK.img0(x), m) &&
+    ImgOK.snap.go(Nat.sub(U32.to_nat(Cx.im(x)), 307n), Mc.I.book(), x, meta, ImgOK.img0(x), m)
+
+def ImgOK.cg(+x: Cx, +m: Cr.Cir.Cells) -> Bool:
+  ImgOK.cgw(x, CgMeta(Cx.ds(x)), m)
+
 # the body of each def of dl, from the cell at on (Img.defs): a cell of the
-# image that reads as it
+# image that reads as it; at the end, the image cells as the book's (cg)
 def ImgOK.bodies(dl: List<&2, Bk.Def>, +g: Nat, +x: Cx, +m: Cr.Cir.Cells, +at: U32) -> Bool:
   match dl:
     case Nil{}:
-      True{}
+      ImgOK.cg(x, m)
     case Con{Bk.Def{_, _, +v, _}, rest}:
       Bool.not(U32.is_zero(at)) && U32.is_le(at, Cx.im(x)) && ImgOK.at(g, x, m, at, v) &&
         ImgOK.bodies(rest, g, x, m, U32.add(at, Mc.Img.size(v)))

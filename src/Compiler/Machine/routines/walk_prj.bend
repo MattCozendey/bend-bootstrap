@@ -619,8 +619,237 @@ def wp.regs_k(+a: List<&2, U32>, +ry: List<&2, U32>, +ws: List<&2, Nat>, -G: Lis
   %Equal.sym(List<&2, U32>, ry, wp.kfix(a, ry, ws, 0n), wp.kfix_eq(a, ry, ws, 0n, h)) : G(_)
   k
 
-# the end of the general path: after FN.unpack_pair
-def wp.after_unpack(dec_fn: Wk.wk.DecSpec(), rel_fn: Wk.wk.RelSpec(),
+# the facts of FN.unpack_pair's end (R.unpack.spec), at the Prj's registers
+def wp.UQ(+x: Hp.Cx, +cregs: List<&2, U32>, +rs: List<&2, Hp.Rt>, +fs: List<&2, A.AF>, +chs1: List<&2, Hp.Ch>,
+  +ax: Bk.Term, +S: Cr.Cir.State, +L: List<&2, U32>, +y: Cr.Cir.State, +L2: List<&2, U32>) -> Bool:
+  R.Unpack.res(Lg.St.reg(y, 8n), Lg.St.reg(y, 9n), ax) &&
+    Hp.H(x, R.Regs.with(y, cregs), L2, R.Unpack.rts(ax, Lg.St.reg(y, 11n), Lg.St.reg(y, 12n), rs), fs, chs1) &&
+    R.Kept(S, y, L, [8n, 9n, 11n, 12n]) && Nat.is_le(List.length(&2, U32, L2), Nat.add(R.Unpack.cost(ax), List.length(&2, U32, L))) &&
+    R.Hw(S, y, Hp.Cx.fi(x), Nat.add(R.Unpack.cost(ax), List.length(&2, U32, L))) && Nat.is_le(R.Stat(y), R.Stat(S)) &&
+    I.ImgOK.agree(x, Lg.St.cells(S), Lg.St.cells(y))
+
+def wp.uq_elim(+x: Hp.Cx, +cregs: List<&2, U32>, +rs: List<&2, Hp.Rt>, +fs: List<&2, A.AF>, +chs1: List<&2, Hp.Ch>,
+  +ax: Bk.Term, +S: Cr.Cir.State, +L: List<&2, U32>, +y: Cr.Cir.State, +L2: List<&2, U32>, -G: Type,
+  +hq: {wp.UQ(x, cregs, rs, fs, chs1, ax, S, L, y, L2) == True{} : Bool},
+  k: @+h1: {R.Unpack.res(Lg.St.reg(y, 8n), Lg.St.reg(y, 9n), ax) == True{} : Bool} ->
+    @+h2: {Hp.H(x, R.Regs.with(y, cregs), L2, R.Unpack.rts(ax, Lg.St.reg(y, 11n), Lg.St.reg(y, 12n), rs), fs, chs1) == True{} : Bool} ->
+    @+h3: {R.Kept(S, y, L, [8n, 9n, 11n, 12n]) == True{} : Bool} ->
+    @+h4: {Nat.is_le(List.length(&2, U32, L2), Nat.add(R.Unpack.cost(ax), List.length(&2, U32, L))) == True{} : Bool} ->
+    @+h5: {R.Hw(S, y, Hp.Cx.fi(x), Nat.add(R.Unpack.cost(ax), List.length(&2, U32, L))) == True{} : Bool} ->
+    @+h6: {Nat.is_le(R.Stat(y), R.Stat(S)) == True{} : Bool} ->
+    @+h7: {I.ImgOK.agree(x, Lg.St.cells(S), Lg.St.cells(y)) == True{} : Bool} -> G) -> G:
+  +A1 = R.Unpack.res(Lg.St.reg(y, 8n), Lg.St.reg(y, 9n), ax)
+  +A2 = Hp.H(x, R.Regs.with(y, cregs), L2, R.Unpack.rts(ax, Lg.St.reg(y, 11n), Lg.St.reg(y, 12n), rs), fs, chs1)
+  +A3 = R.Kept(S, y, L, [8n, 9n, 11n, 12n])
+  +A4 = Nat.is_le(List.length(&2, U32, L2), Nat.add(R.Unpack.cost(ax), List.length(&2, U32, L)))
+  +A5 = R.Hw(S, y, Hp.Cx.fi(x), Nat.add(R.Unpack.cost(ax), List.length(&2, U32, L)))
+  +A6 = Nat.is_le(R.Stat(y), R.Stat(S))
+  +A7 = I.ImgOK.agree(x, Lg.St.cells(S), Lg.St.cells(y))
+  +p6 = K.bool.and_l(A1 && A2 && A3 && A4 && A5 && A6, A7, hq)
+  +p5 = K.bool.and_l(A1 && A2 && A3 && A4 && A5, A6, p6)
+  +p4 = K.bool.and_l(A1 && A2 && A3 && A4, A5, p5)
+  +p3 = K.bool.and_l(A1 && A2 && A3, A4, p4)
+  +p2 = K.bool.and_l(A1 && A2, A3, p3)
+  k(K.bool.and_l(A1, A2, p2), K.bool.and_r(A1, A2, p2), K.bool.and_r(A1 && A2, A3, p3), K.bool.and_r(A1 && A2 && A3, A4, p4),
+    K.bool.and_r(A1 && A2 && A3 && A4, A5, p5), K.bool.and_r(A1 && A2 && A3 && A4 && A5, A6, p6),
+    K.bool.and_r(A1 && A2 && A3 && A4 && A5 && A6, A7, hq))
+
+# the goal after FN.unpack_pair
+def wp.GOAL(+extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +cregs: List<&2, U32>, +rs: List<&2, Hp.Rt>, +fs: List<&2, A.AF>,
+  +chs: List<&2, Hp.Ch>, +st0: Cr.Cir.State, +N: Nat, +h: Bk.Term, +e: List<&2, A.Ag>,
+  +q: Bk.Quan, +k: Bool, +ax: Bk.Term, +rest: List<&2, A.Ag>, +y: Cr.Cir.State) -> Type:
+  Lg.Tot.go(R.Funcs(extra), True{}, Mc.M.do([wp.prj_if_ok()]), y,
+    I.Cells.bytes(Hp.Cx.fi(x), N),
+    s2 => Lg.Tot.go(R.Funcs(extra), True{}, Wk.wk.floop(), s2, I.Cells.bytes(Hp.Cx.fi(x), N),
+      s3 => Wk.wk.Q(x, cregs, rs, fs, chs, st0, N,
+        A.AM.walk(Hp.Cx.ds(x), Bk.Term.Prj{h}, e, Con{A.Ag{q, k, ax}, rest}), s3), Lg.No),
+    Lg.No)
+
+def wp.HS(+x: Hp.Cx, +M: Cr.Cir.State, +cregs: List<&2, U32>, +L: List<&2, U32>, +rs: List<&2, Hp.Rt>, +fs: List<&2, A.AF>,
+  +chs: List<&2, Hp.Ch>, +ce: U32, +e: List<&2, A.Ag>, +ca: U32, +q: Bk.Quan, +k: Bool, +ax: Bk.Term, +rest: List<&2, A.Ag>) -> Bool:
+  Hp.H(x, Wk.wk.with_regs(M, cregs), L, rs, fs, Con{Hp.Ch{ce, e}, Con{Hp.Ch{ca, Con{A.Ag{q, k, ax}, rest}}, chs}})
+
+def wp.HN(+L: List<&2, U32>, +h: Bk.Term, +q: Bk.Quan, +k: Bool, +ax: Bk.Term, +rest: List<&2, A.Ag>, +N: Nat) -> Bool:
+  Nat.is_le(Nat.add(List.length(&2, U32, L), Nat.add(Nat.mul(2n, Pg.Term.size(Bk.Term.Prj{h})), Wk.wk.pot(Con{A.Ag{q, k, ax}, rest}))), 2n+N)
+
+def wp.case_tup2(+ds: List<&2, Bk.Def>, +h: Bk.Term, +e: List<&2, A.Ag>,
+  +q: Bk.Quan, +k: Bool, ax: Bk.Term, +rest: List<&2, A.Ag>, +ok: U32, +wb: U32, +ra: U32, +rb: U32, +rs: List<&2, Hp.Rt>, R: Type,
+  on_tup: @+r: Bk.Quan -> @+a: Bk.Term -> @+b: Bk.Term -> @+eq: {ax == Bk.Term.Tup{r, a, b} : Bk.Term} ->
+    @+ew: {A.AM.walk(ds, Bk.Term.Prj{h}, e, Con{A.Ag{q, k, ax}, rest}) ==
+      A.AM.walk.if(El.Quan.live(q), A.AM.walk(ds, h, e, Con{A.Ag{El.Quan.fld(r, q), k && El.Quan.live(r), a}, Con{A.Ag{q, k, b}, rest}})) : A.AW} -> R,
+  on_other: @+ew: {A.AM.walk(ds, Bk.Term.Prj{h}, e, Con{A.Ag{q, k, ax}, rest}) == A.AW.none{} : A.AW} ->
+    @+eres: {R.Unpack.res(ok, wb, ax) == U32.is_eq(ok, 1) : Bool} ->
+    @+erts: {R.Unpack.rts(ax, ra, rb, rs) == rs : List<&2, Hp.Rt>} ->
+    @+ecost: {R.Unpack.cost(ax) == 0n : Nat} -> R) -> R:
+  match ax:
+    case Bk.Term.Tup{+r, +a, +b}:
+      on_tup(r, a, b, {==}, {==})
+    case Bk.Term.Var{_}:
+      on_other({==}, {==}, {==}, {==})
+    case Bk.Term.Ref{_}:
+      on_other({==}, {==}, {==}, {==})
+    case Bk.Term.Ann{_, _}:
+      on_other({==}, {==}, {==}, {==})
+    case Bk.Term.Let{_, _, _}:
+      on_other({==}, {==}, {==}, {==})
+    case Bk.Term.Typ{_}:
+      on_other({==}, {==}, {==}, {==})
+    case Bk.Term.Min{_, _}:
+      on_other({==}, {==}, {==}, {==})
+    case Bk.Term.All{_, _, _}:
+      on_other({==}, {==}, {==}, {==})
+    case Bk.Term.Lam{_, _}:
+      on_other({==}, {==}, {==}, {==})
+    case Bk.Term.App{_, _, _}:
+      on_other({==}, {==}, {==}, {==})
+    case Bk.Term.Sig{_, _, _}:
+      on_other({==}, {==}, {==}, {==})
+    case Bk.Term.Prj{_}:
+      on_other({==}, {==}, {==}, {==})
+    case Bk.Term.Enu{_}:
+      on_other({==}, {==}, {==}, {==})
+    case Bk.Term.Lab{_}:
+      on_other({==}, {==}, {==}, {==})
+    case Bk.Term.Mat{_, _, _}:
+      on_other({==}, {==}, {==}, {==})
+    case Bk.Term.Efq{}:
+      on_other({==}, {==}, {==}, {==})
+    case Bk.Term.Eql{_, _, _}:
+      on_other({==}, {==}, {==}, {==})
+    case Bk.Term.Rfl{}:
+      on_other({==}, {==}, {==}, {==})
+    case Bk.Term.Rwt{_, _, _}:
+      on_other({==}, {==}, {==}, {==})
+
+# a non-pair: ok is 1, so the walk gives none
+def wp.au_none(+extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +cregs: List<&2, U32>, +rs: List<&2, Hp.Rt>, +fs: List<&2, A.AF>,
+  +chs: List<&2, Hp.Ch>, +st0: Cr.Cir.State, +N: Nat, +h: Bk.Term,
+  +q: Bk.Quan, +k: Bool, +ax: Bk.Term, +rest: List<&2, A.Ag>, +ca: U32,
+  +M: Cr.Cir.State, +L: List<&2, U32>, +tc: U32, +ce: U32, +e: List<&2, A.Ag>,
+  +r8: U32, +r9: U32, +r10: U32, +r11: U32, +r12: U32, +r13: U32, +r14: U32, +r15: U32,
+  +hn: {wp.HN(L, h, q, k, ax, rest, N) == True{} : Bool},
+  +hhw: {R.Hw(st0, M, Hp.Cx.fi(x), N) == True{} : Bool},
+  +hst: {Nat.is_le(R.Stat(M), R.Stat(st0)) == True{} : Bool},
+  +hfx: {Lg.St.fixed(M) == Lg.St.fixed(st0) : Lg.St.Fixed},
+  +hout: {Lg.St.out(M) == Lg.St.out(st0) : List<&2, Word(8n)>},
+  +houtn: {Lg.St.outn(M) == Lg.St.outn(st0) : U32},
+  +z8: U32, +z9: U32, +z11: U32, +z12: U32, Yb: Cr.Cir.State, +L2: List<&2, U32>,
+  +hq: {wp.UQ(x, cregs, rs, fs, Con{Hp.Ch{ce, e}, Con{Hp.Ch{ca, Con{A.Ag{q, k, ax}, rest}}, chs}}, ax,
+    Wk.wk.with_regs(M, [tc, ca, ce, U32.from_nat(List.length(&2, A.Ag, e)), 0, ca, Hp.Fd(2n, Lg.St.cells(M), ca), Hp.Qn(Lg.St.cells(M), ca), r8, r9, r10, r11, r12, r13, r14, r15, 0]),
+    L, Wk.wk.with_regs(Yb, [tc, ca, ce, U32.from_nat(List.length(&2, A.Ag, e)), 0, ca, Hp.Fd(2n, Lg.St.cells(M), ca), Hp.Qn(Lg.St.cells(M), ca), z8, z9, r10, z11, z12, r13, r14, r15, 0]), L2) == True{} : Bool},
+  +ew: {A.AM.walk(Hp.Cx.ds(x), Bk.Term.Prj{h}, e, Con{A.Ag{q, k, ax}, rest}) == A.AW.none{} : A.AW},
+  +eres: {R.Unpack.res(z8, z9, ax) == U32.is_eq(z8, 1) : Bool},
+  +erts: {R.Unpack.rts(ax, z11, z12, rs) == rs : List<&2, Hp.Rt>},
+  +ecost: {R.Unpack.cost(ax) == 0n : Nat}) ->
+  wp.GOAL(extra, x, cregs, rs, fs, chs, st0, N, h, e, q, k, ax, rest,
+    Wk.wk.with_regs(Yb, [tc, ca, ce, U32.from_nat(List.length(&2, A.Ag, e)), 0, ca, Hp.Fd(2n, Lg.St.cells(M), ca), Hp.Qn(Lg.St.cells(M), ca), z8, z9, r10, z11, z12, r13, r14, r15, 0])):
+  match Yb:
+    case Cr.Cir.State{_, +cy, +fy, +ny, +fiy, +imy, +py, +ly, +iny, +oy, +ony}:
+      +nn = U32.from_nat(List.length(&2, A.Ag, e))
+      +wx = Hp.Fd(2n, Lg.St.cells(M), ca)
+      +wq0 = Hp.Qn(Lg.St.cells(M), ca)
+      +Y0 = {[tc, ca, ce, nn, 0, ca, wx, wq0, r8, r9, r10, r11, r12, r13, r14, r15, 0] : List<&2, U32>}
+      +YR = {[tc, ca, ce, nn, 0, ca, wx, wq0, z8, z9, r10, z11, z12, r13, r14, r15, 0] : List<&2, U32>}
+      +RS4 = {[tc, ca, ce, nn, 3, ca, wx, wq0, z8, z9, r10, z11, z12, r13, r14, r15, 0] : List<&2, U32>}
+      +Y = {Cr.Cir.State{YR, cy, fy, ny, fiy, imy, py, ly, iny, oy, ony} : Cr.Cir.State}
+      +Y4 = {Cr.Cir.State{RS4, cy, fy, ny, fiy, imy, py, ly, iny, oy, ony} : Cr.Cir.State}
+      +S = Wk.wk.with_regs(M, Y0)
+      +chs1 = {Con{Hp.Ch{ce, e}, Con{Hp.Ch{ca, Con{A.Ag{q, k, ax}, rest}}, chs}} : List<&2, Hp.Ch>}
+      +ys = {Con{A.Ag{q, k, ax}, rest} : List<&2, A.Ag>}
+      +funcs = R.Funcs(extra)
+      +b = I.Cells.bytes(Hp.Cx.fi(x), N)
+      -Q = {s3 => Wk.wk.Q(x, cregs, rs, fs, chs, st0, N, A.AM.walk(Hp.Cx.ds(x), Bk.Term.Prj{h}, e, ys), s3) : Cr.Cir.State -> Type}
+      -K = {s2 => Lg.Tot.go(funcs, True{}, Wk.wk.floop(), s2, b, Q, Lg.No) : Cr.Cir.State -> Type}
+      wp.uq_elim(x, cregs, rs, fs, chs1, ax, S, L, Y, L2,
+        wp.GOAL(extra, x, cregs, rs, fs, chs, st0, N, h, e, q, k, ax, rest, Y), hq,
+        h1 => h2 => h3 => h4 => h5 => h6 => h7 => (
+          +hz8 = Equal.trans(Bool, U32.is_eq(z8, 1), R.Unpack.res(z8, z9, ax), True{},
+            Equal.sym(Bool, R.Unpack.res(z8, z9, ax), U32.is_eq(z8, 1), eres), h1)
+          +ez8 = Wk.wk.u32_eq_ok(z8, 1, hz8)
+          +hev0 = Wk.wk.eval_op(True{}, Cr.Cir.Op.eq{}, Mc.M.g(8n), Mc.M.c(2), Y, z8, 2, Wk.wk.wr_g(True{}, Y, YR, 8n), {==})
+          +hev = Equal.trans(Maybe<&2, U32>, Cr.Cir.eval.in(True{}, Mc.M.eq(Mc.M.g(8n), Mc.M.c(2)), Y),
+            Some{Cr.Cir.op.eval(Cr.Cir.Op.eq{}, z8, 2)}, Some{0}, hev0,
+            Equal.cong(U32, Maybe<&2, U32>, z => Some{Cr.Cir.op.eval(Cr.Cir.Op.eq{}, z, 2)}, z8, 1, ez8))
+          +hsame = K.bool.and_r(Hp.Agree(L, Lg.St.cells(S), cy), R.Same(S, Y, [8n, 9n, 11n, 12n]), h3)
+          +hs4 = {(%erts : {Hp.H(x, R.Regs.with(Y, cregs), L2, _, fs, chs1) == True{} : Bool}; h2) :
+            {Hp.H(x, R.Regs.with(Y, cregs), L2, rs, fs, chs1) == True{} : Bool}}
+          +h4c = {(%ecost : {Nat.is_le(List.length(&2, U32, L2), Nat.add(_, List.length(&2, U32, L))) == True{} : Bool}; h4) :
+            {Nat.is_le(List.length(&2, U32, L2), List.length(&2, U32, L)) == True{} : Bool}}
+          +h5c = {(%ecost : {R.Hw(S, Y, Hp.Cx.fi(x), Nat.add(_, List.length(&2, U32, L))) == True{} : Bool}; h5) :
+            {R.Hw(S, Y, Hp.Cx.fi(x), List.length(&2, U32, L)) == True{} : Bool}}
+          +hLN = Wk.wk.le_of_hn(List.length(&2, U32, L), Pg.Term.size(Bk.Term.Prj{h}), Wk.wk.pot(ys), N, hn,
+            Wk.wk.size_pos(Bk.Term.Prj{h}))
+          +hL = Wk.wk.nat_le_trans(List.length(&2, U32, L2), List.length(&2, U32, L), N, h4c, hLN)
+          +hhw4 = Wk.wk.hw_trans(st0, S, Y, Hp.Cx.fi(x), N, List.length(&2, U32, L), N,
+            wp.hw_wr(M, Y0, st0, Hp.Cx.fi(x), N, hhw), h5c, N.le_refl(N), N.toLe(List.length(&2, U32, L), N, hLN))
+          +hst4 = Wk.wk.nat_le_trans(R.Stat(Y), R.Stat(S), R.Stat(st0), h6, wp.stat_wr(M, Y0, st0, hst))
+          +hfx4 = Equal.trans(Lg.St.Fixed, Lg.St.fixed(Y), Lg.St.fixed(S), Lg.St.fixed(st0),
+            Wk.wk.same_fixed(S, Y, [8n, 9n, 11n, 12n], hsame), wp.fixed_wr(M, Y0, st0, hfx))
+          +hout4 = Equal.trans(List<&2, Word(8n)>, Lg.St.out(Y), Lg.St.out(S), Lg.St.out(st0),
+            Wk.wk.same_out(S, Y, [8n, 9n, 11n, 12n], hsame), wp.out_wr(M, Y0, st0, hout))
+          +houtn4 = Equal.trans(U32, Lg.St.outn(Y), Lg.St.outn(S), Lg.St.outn(st0),
+            Wk.wk.same_outn(S, Y, [8n, 9n, 11n, 12n], hsame), wp.outn_wr(M, Y0, st0, houtn))
+          (%Equal.sym(A.AW, A.AM.walk(Hp.Cx.ds(x), Bk.Term.Prj{h}, e, ys), A.AW.none{}, ew) :
+            Lg.Tot.go(funcs, True{}, Mc.M.do([wp.prj_if_ok()]), Y, b,
+              s2 => Lg.Tot.go(funcs, True{}, Wk.wk.floop(), s2, b,
+                s3 => Wk.wk.Q(x, cregs, rs, fs, chs, st0, N, _, s3), Lg.No), Lg.No);
+          wp.tot_then_nop(funcs, True{}, wp.prj_if_ok(), Y, b,
+            s2 => Lg.Tot.go(funcs, True{}, Wk.wk.floop(), s2, b, s3 => Wk.wk.Q(x, cregs, rs, fs, chs, st0, N, A.AW.none{}, s3), Lg.No),
+            Wk.wk.tot_if_f(funcs, True{}, Mc.M.eq(Mc.M.g(8n), Mc.M.c(2)), wp.prj_do_ok(), wp.prj_set43(), Y, b,
+              s2 => Lg.Tot.go(funcs, True{}, Wk.wk.floop(), s2, b, s3 => Wk.wk.Q(x, cregs, rs, fs, chs, st0, N, A.AW.none{}, s3), Lg.No),
+              Lg.No, 0, hev, {==},
+              Wk.wk.set_wr1(funcs, True{}, 4n, Mc.M.c(3), Y, YR, b,
+                s2 => Lg.Tot.go(funcs, True{}, Wk.wk.floop(), s2, b, s3 => Wk.wk.Q(x, cregs, rs, fs, chs, st0, N, A.AW.none{}, s3), Lg.No),
+                3, {==}, {==},
+                Wk.wk.loop_done(funcs, Y, RS4, b, s3 => Wk.wk.Q(x, cregs, rs, fs, chs, st0, N, A.AW.none{}, s3), 3, {==}, {==},
+                  wp.fin_gen(x, cregs, rs, fs, chs, st0, N, A.AW.none{}, Y4, L2, e, ys,
+                    hs4, {==}, hL, hhw4, hst4, hfx4, hout4, houtn4, Wk.wk.u32_eq_refl(nn), Wk.wk.u32_eq_refl(3)))))))))
+
+# a pair: ok is 2; the new argument cell, then the walk goes on into h
+def wp.au_tup(dec_fn: Wk.wk.DecSpec(), rel_fn: Wk.wk.RelSpec(),
+  +extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +cregs: List<&2, U32>, +rs: List<&2, Hp.Rt>, +fs: List<&2, A.AF>,
+  +chs: List<&2, Hp.Ch>, +st0: Cr.Cir.State, +N: Nat, +h: Bk.Term,
+  ih: Wk.wk.IH(extra, x, cregs, rs, fs, chs, st0, N, Bk.Term.Prj{h}),
+  +hb: {Nat.is_le(List.length(&2, Hp.Rt, rs), 64n) == True{} : Bool},
+  +q: Bk.Quan, +k: Bool, +r: Bk.Quan, +a: Bk.Term, +b: Bk.Term, +rest: List<&2, A.Ag>, +ca: U32,
+  +M: Cr.Cir.State, +L: List<&2, U32>, +tc: U32, +ce: U32, +e: List<&2, A.Ag>,
+  +r8: U32, +r9: U32, +r10: U32, +r11: U32, +r12: U32, +r13: U32, +r14: U32, +r15: U32,
+  +hs: {wp.HS(x, M, cregs, L, rs, fs, chs, ce, e, ca, q, k, Bk.Term.Tup{r, a, b}, rest) == True{} : Bool},
+  +himg: {Hp.V.img(x, Lg.St.cells(M), tc) == True{} : Bool},
+  +hat: {Hp.V.is(Hp.V.at(x, M, tc, 0n), Bk.Term.Prj{h}) == True{} : Bool},
+  +hwin: {Hp.ImgOK.within(Hp.V.cells(U32.to_nat(Lg.St.next(M)), Lg.St.cells(M), tc), x) == True{} : Bool},
+  +hn: {wp.HN(L, h, q, k, Bk.Term.Tup{r, a, b}, rest, N) == True{} : Bool},
+  +hhw: {R.Hw(st0, M, Hp.Cx.fi(x), N) == True{} : Bool},
+  +hst: {Nat.is_le(R.Stat(M), R.Stat(st0)) == True{} : Bool},
+  +hfx: {Lg.St.fixed(M) == Lg.St.fixed(st0) : Lg.St.Fixed},
+  +hout: {Lg.St.out(M) == Lg.St.out(st0) : List<&2, Word(8n)>},
+  +houtn: {Lg.St.outn(M) == Lg.St.outn(st0) : U32},
+  +hzF: {U32.is_zero(Hp.Qn(Lg.St.cells(M), ca)) == False{} : Bool},
+  +z8: U32, +z9: U32, +z11: U32, +z12: U32, Yb: Cr.Cir.State, +L2: List<&2, U32>,
+  +hq: {wp.UQ(x, cregs, rs, fs, Con{Hp.Ch{ce, e}, Con{Hp.Ch{ca, Con{A.Ag{q, k, Bk.Term.Tup{r, a, b}}, rest}}, chs}}, Bk.Term.Tup{r, a, b},
+    Wk.wk.with_regs(M, [tc, ca, ce, U32.from_nat(List.length(&2, A.Ag, e)), 0, ca, Hp.Fd(2n, Lg.St.cells(M), ca), Hp.Qn(Lg.St.cells(M), ca), r8, r9, r10, r11, r12, r13, r14, r15, 0]),
+    L, Wk.wk.with_regs(Yb, [tc, ca, ce, U32.from_nat(List.length(&2, A.Ag, e)), 0, ca, Hp.Fd(2n, Lg.St.cells(M), ca), Hp.Qn(Lg.St.cells(M), ca), z8, z9, r10, z11, z12, r13, r14, r15, 0]), L2) == True{} : Bool},
+  +hnx: {U32.is_le(Lg.St.next(Wk.wk.with_regs(M, [tc, ca, ce, U32.from_nat(List.length(&2, A.Ag, e)), 0, ca, Hp.Fd(2n, Lg.St.cells(M), ca), Hp.Qn(Lg.St.cells(M), ca), r8, r9, r10, r11, r12, r13, r14, r15, 0])), Lg.St.next(Yb)) == True{} : Bool},
+  +ew: {A.AM.walk(Hp.Cx.ds(x), Bk.Term.Prj{h}, e, Con{A.Ag{q, k, Bk.Term.Tup{r, a, b}}, rest}) ==
+    A.AM.walk.if(El.Quan.live(q), A.AM.walk(Hp.Cx.ds(x), h, e, Con{A.Ag{El.Quan.fld(r, q), k && El.Quan.live(r), a}, Con{A.Ag{q, k, b}, rest}})) : A.AW}) ->
+  wp.GOAL(extra, x, cregs, rs, fs, chs, st0, N, h, e, q, k, Bk.Term.Tup{r, a, b}, rest,
+    Wk.wk.with_regs(Yb, [tc, ca, ce, U32.from_nat(List.length(&2, A.Ag, e)), 0, ca, Hp.Fd(2n, Lg.St.cells(M), ca), Hp.Qn(Lg.St.cells(M), ca), z8, z9, r10, z11, z12, r13, r14, r15, 0])):
+  ?TODO
+
+def wp.PT(+extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +cregs: List<&2, U32>, +rs: List<&2, Hp.Rt>, +fs: List<&2, A.AF>,
+  +chs: List<&2, Hp.Ch>, +st0: Cr.Cir.State, +N: Nat, +h: Bk.Term,
+  +q: Bk.Quan, +k: Bool, +r: Bk.Quan, +a: Bk.Term, +b: Bk.Term, +rest: List<&2, A.Ag>, +ca: U32,
+  +M: Cr.Cir.State, +L: List<&2, U32>, +ce: U32, +e: List<&2, A.Ag>, +S: Cr.Cir.State, +Y: Cr.Cir.State, +L2: List<&2, U32>,
+  +t: Bk.Term) -> Type:
+  {wp.HS(x, M, cregs, L, rs, fs, chs, ce, e, ca, q, k, t, rest) == True{} : Bool} ->
+  {wp.HN(L, h, q, k, t, rest, N) == True{} : Bool} ->
+  {wp.UQ(x, cregs, rs, fs, Con{Hp.Ch{ce, e}, Con{Hp.Ch{ca, Con{A.Ag{q, k, t}, rest}}, chs}}, t, S, L, Y, L2) == True{} : Bool} ->
+  {A.AM.walk(Hp.Cx.ds(x), Bk.Term.Prj{h}, e, Con{A.Ag{q, k, t}, rest}) ==
+    A.AM.walk.if(El.Quan.live(q), A.AM.walk(Hp.Cx.ds(x), h, e, Con{A.Ag{El.Quan.fld(r, q), k && El.Quan.live(r), a}, Con{A.Ag{q, k, b}, rest}})) : A.AW} ->
+  wp.GOAL(extra, x, cregs, rs, fs, chs, st0, N, h, e, q, k, t, rest, Y)
+
+# after FN.unpack_pair, with the registers known: a pair or not
+def wp.au2(dec_fn: Wk.wk.DecSpec(), rel_fn: Wk.wk.RelSpec(),
   +extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +cregs: List<&2, U32>, +rs: List<&2, Hp.Rt>, +fs: List<&2, A.AF>,
   +chs: List<&2, Hp.Ch>, +st0: Cr.Cir.State, +N: Nat, +h: Bk.Term,
   ih: Wk.wk.IH(extra, x, cregs, rs, fs, chs, st0, N, Bk.Term.Prj{h}),
@@ -628,12 +857,116 @@ def wp.after_unpack(dec_fn: Wk.wk.DecSpec(), rel_fn: Wk.wk.RelSpec(),
   +q: Bk.Quan, +k: Bool, +ax: Bk.Term, +rest: List<&2, A.Ag>, +ca: U32,
   +M: Cr.Cir.State, +L: List<&2, U32>, +tc: U32, +ce: U32, +e: List<&2, A.Ag>,
   +r8: U32, +r9: U32, +r10: U32, +r11: U32, +r12: U32, +r13: U32, +r14: U32, +r15: U32,
-  +hs: {Hp.H(x, Wk.wk.with_regs(M, cregs), L, rs, fs,
-    Con{Hp.Ch{ce, e}, Con{Hp.Ch{ca, Con{A.Ag{q, k, ax}, rest}}, chs}}) == True{} : Bool},
+  +hs: {wp.HS(x, M, cregs, L, rs, fs, chs, ce, e, ca, q, k, ax, rest) == True{} : Bool},
   +himg: {Hp.V.img(x, Lg.St.cells(M), tc) == True{} : Bool},
   +hat: {Hp.V.is(Hp.V.at(x, M, tc, 0n), Bk.Term.Prj{h}) == True{} : Bool},
   +hwin: {Hp.ImgOK.within(Hp.V.cells(U32.to_nat(Lg.St.next(M)), Lg.St.cells(M), tc), x) == True{} : Bool},
-  +hn: {Nat.is_le(Nat.add(List.length(&2, U32, L), Nat.add(Nat.mul(2n, Pg.Term.size(Bk.Term.Prj{h})), Wk.wk.pot(Con{A.Ag{q, k, ax}, rest}))), 2n+N) == True{} : Bool},
+  +hn: {wp.HN(L, h, q, k, ax, rest, N) == True{} : Bool},
+  +hhw: {R.Hw(st0, M, Hp.Cx.fi(x), N) == True{} : Bool},
+  +hst: {Nat.is_le(R.Stat(M), R.Stat(st0)) == True{} : Bool},
+  +hfx: {Lg.St.fixed(M) == Lg.St.fixed(st0) : Lg.St.Fixed},
+  +hout: {Lg.St.out(M) == Lg.St.out(st0) : List<&2, Word(8n)>},
+  +houtn: {Lg.St.outn(M) == Lg.St.outn(st0) : U32},
+  +hzF: {U32.is_zero(Hp.Qn(Lg.St.cells(M), ca)) == False{} : Bool},
+  +z8: U32, +z9: U32, +z11: U32, +z12: U32, +Yb: Cr.Cir.State, +L2: List<&2, U32>,
+  +hq: {wp.UQ(x, cregs, rs, fs, Con{Hp.Ch{ce, e}, Con{Hp.Ch{ca, Con{A.Ag{q, k, ax}, rest}}, chs}}, ax,
+    Wk.wk.with_regs(M, [tc, ca, ce, U32.from_nat(List.length(&2, A.Ag, e)), 0, ca, Hp.Fd(2n, Lg.St.cells(M), ca), Hp.Qn(Lg.St.cells(M), ca), r8, r9, r10, r11, r12, r13, r14, r15, 0]),
+    L, Wk.wk.with_regs(Yb, [tc, ca, ce, U32.from_nat(List.length(&2, A.Ag, e)), 0, ca, Hp.Fd(2n, Lg.St.cells(M), ca), Hp.Qn(Lg.St.cells(M), ca), z8, z9, r10, z11, z12, r13, r14, r15, 0]), L2) == True{} : Bool},
+  +hnx: {U32.is_le(Lg.St.next(Wk.wk.with_regs(M, [tc, ca, ce, U32.from_nat(List.length(&2, A.Ag, e)), 0, ca, Hp.Fd(2n, Lg.St.cells(M), ca), Hp.Qn(Lg.St.cells(M), ca), r8, r9, r10, r11, r12, r13, r14, r15, 0])), Lg.St.next(Yb)) == True{} : Bool}) ->
+  wp.GOAL(extra, x, cregs, rs, fs, chs, st0, N, h, e, q, k, ax, rest,
+    Wk.wk.with_regs(Yb, [tc, ca, ce, U32.from_nat(List.length(&2, A.Ag, e)), 0, ca, Hp.Fd(2n, Lg.St.cells(M), ca), Hp.Qn(Lg.St.cells(M), ca), z8, z9, r10, z11, z12, r13, r14, r15, 0])):
+  +nn = U32.from_nat(List.length(&2, A.Ag, e))
+  +wx = Hp.Fd(2n, Lg.St.cells(M), ca)
+  +wq0 = Hp.Qn(Lg.St.cells(M), ca)
+  +S = Wk.wk.with_regs(M, [tc, ca, ce, nn, 0, ca, wx, wq0, r8, r9, r10, r11, r12, r13, r14, r15, 0])
+  +Y = Wk.wk.with_regs(Yb, [tc, ca, ce, nn, 0, ca, wx, wq0, z8, z9, r10, z11, z12, r13, r14, r15, 0])
+  wp.case_tup2(Hp.Cx.ds(x), h, e, q, k, ax, rest, z8, z9, z11, z12, rs,
+    wp.GOAL(extra, x, cregs, rs, fs, chs, st0, N, h, e, q, k, ax, rest, Y),
+    r => a => b => eq => ew => (
+      fn = {(%Equal.sym(Bk.Term, ax, Bk.Term.Tup{r, a, b}, eq) :
+          wp.PT(extra, x, cregs, rs, fs, chs, st0, N, h, q, k, r, a, b, rest, ca, M, L, ce, e, S, Y, L2, _);
+          hs2 => hn2 => hq2 => ew2 => wp.au_tup(dec_fn, rel_fn, extra, x, cregs, rs, fs, chs, st0, N, h, ih, hb, q, k, r, a, b, rest, ca,
+            M, L, tc, ce, e, r8, r9, r10, r11, r12, r13, r14, r15, hs2, himg, hat, hwin, hn2, hhw, hst, hfx, hout, houtn, hzF,
+            z8, z9, z11, z12, Yb, L2, hq2, hnx, ew2)) :
+        wp.PT(extra, x, cregs, rs, fs, chs, st0, N, h, q, k, r, a, b, rest, ca, M, L, ce, e, S, Y, L2, ax)}
+      fn(hs, hn, hq, ew)),
+    ew => eres => erts => ecost =>
+      wp.au_none(extra, x, cregs, rs, fs, chs, st0, N, h, q, k, ax, rest, ca, M, L, tc, ce, e,
+        r8, r9, r10, r11, r12, r13, r14, r15, hn, hhw, hst, hfx, hout, houtn, z8, z9, z11, z12, Yb, L2, hq, ew, eres, erts, ecost))
+
+# the end of the general path: after FN.unpack_pair
+def wp.after_unpack(dec_fn: Wk.wk.DecSpec(), rel_fn: Wk.wk.RelSpec(),
+  +extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +cregs: List<&2, U32>, +rs: List<&2, Hp.Rt>, +fs: List<&2, A.AF>,
+  +chs: List<&2, Hp.Ch>, +st0: Cr.Cir.State, +N: Nat, +h: Bk.Term,
+  ih: Wk.wk.IH(extra, x, cregs, rs, fs, chs, st0, N, Bk.Term.Prj{h}),
+  +hb: {Nat.is_le(List.length(&2, Hp.Rt, rs), 64n) == True{} : Bool},
+  +q: Bk.Quan, +k: Bool, +ax: Bk.Term, +rest: List<&2, A.Ag>, +ca: U32,
+  M: Cr.Cir.State, +L: List<&2, U32>, +tc: U32, +ce: U32, +e: List<&2, A.Ag>,
+  +r8: U32, +r9: U32, +r10: U32, +r11: U32, +r12: U32, +r13: U32, +r14: U32, +r15: U32,
+  +hs: {wp.HS(x, M, cregs, L, rs, fs, chs, ce, e, ca, q, k, ax, rest) == True{} : Bool},
+  +himg: {Hp.V.img(x, Lg.St.cells(M), tc) == True{} : Bool},
+  +hat: {Hp.V.is(Hp.V.at(x, M, tc, 0n), Bk.Term.Prj{h}) == True{} : Bool},
+  +hwin: {Hp.ImgOK.within(Hp.V.cells(U32.to_nat(Lg.St.next(M)), Lg.St.cells(M), tc), x) == True{} : Bool},
+  +hn: {wp.HN(L, h, q, k, ax, rest, N) == True{} : Bool},
+  +hhw: {R.Hw(st0, M, Hp.Cx.fi(x), N) == True{} : Bool},
+  +hst: {Nat.is_le(R.Stat(M), R.Stat(st0)) == True{} : Bool},
+  +hfx: {Lg.St.fixed(M) == Lg.St.fixed(st0) : Lg.St.Fixed},
+  +hout: {Lg.St.out(M) == Lg.St.out(st0) : List<&2, Word(8n)>},
+  +houtn: {Lg.St.outn(M) == Lg.St.outn(st0) : U32},
+  +hzF: {U32.is_zero(Hp.Qn(Lg.St.cells(M), ca)) == False{} : Bool},
+  y: Cr.Cir.State,
+  qu: &L2:List<&2, U32> -> {wp.UQ(x, cregs, rs, fs, Con{Hp.Ch{ce, e}, Con{Hp.Ch{ca, Con{A.Ag{q, k, ax}, rest}}, chs}}, ax,
+    Wk.wk.with_regs(M, [tc, ca, ce, U32.from_nat(List.length(&2, A.Ag, e)), 0, ca, Hp.Fd(2n, Lg.St.cells(M), ca), Hp.Qn(Lg.St.cells(M), ca), r8, r9, r10, r11, r12, r13, r14, r15, 0]),
+    L, y, L2) == True{} : Bool},
+  +hnx: {U32.is_le(Lg.St.next(Wk.wk.with_regs(M, [tc, ca, ce, U32.from_nat(List.length(&2, A.Ag, e)), 0, ca, Hp.Fd(2n, Lg.St.cells(M), ca), Hp.Qn(Lg.St.cells(M), ca), r8, r9, r10, r11, r12, r13, r14, r15, 0])), Lg.St.next(y)) == True{} : Bool}) ->
+  wp.GOAL(extra, x, cregs, rs, fs, chs, st0, N, h, e, q, k, ax, rest, y):
+  match M y:
+    case Cr.Cir.State{+regsM, +cells, +free, +next, +first, +image, +pages, +limit, +input, +out, +outn}
+         Cr.Cir.State{+ry, +cy, +fy, +ny, +fiy, +imy, +py, +ly, +iny, +oy, +ony}:
+      +s = {Cr.Cir.State{regsM, cells, free, next, first, image, pages, limit, input, out, outn} : Cr.Cir.State}
+      +Yb = {Cr.Cir.State{ry, cy, fy, ny, fiy, imy, py, ly, iny, oy, ony} : Cr.Cir.State}
+      +nn = U32.from_nat(List.length(&2, A.Ag, e))
+      +wx = Hp.Fd(2n, cells, ca)
+      +wq0 = Hp.Qn(cells, ca)
+      +Y0 = {[tc, ca, ce, nn, 0, ca, wx, wq0, r8, r9, r10, r11, r12, r13, r14, r15, 0] : List<&2, U32>}
+      +S = Wk.wk.with_regs(s, Y0)
+      +chs1 = {Con{Hp.Ch{ce, e}, Con{Hp.Ch{ca, Con{A.Ag{q, k, ax}, rest}}, chs}} : List<&2, Hp.Ch>}
+      +ws = {[8n, 9n, 11n, 12n] : List<&2, Nat>}
+      wk_sig = Wk.wk.sig_data_elim(List<&2, U32>, L2 => {wp.UQ(x, cregs, rs, fs, chs1, ax, S, L, Yb, L2) == True{} : Bool},
+        wp.GOAL(extra, x, cregs, rs, fs, chs, st0, N, h, e, q, k, ax, rest, Yb), qu, L2 => hq =>
+          wp.uq_elim(x, cregs, rs, fs, chs1, ax, S, L, Yb, L2,
+            wp.GOAL(extra, x, cregs, rs, fs, chs, st0, N, h, e, q, k, ax, rest, Yb), hq,
+            h1 => h2 => h3 => h4 => h5 => h6 => h7 => (
+              +hsame = K.bool.and_r(Hp.Agree(L, cells, cy), R.Same(S, Yb, ws), h3)
+              +hkr = Wk.wk.same_regs(S, Yb, ws, hsame)
+              fn = wp.regs_k(Y0, ry, ws,
+                l => ({wp.UQ(x, cregs, rs, fs, chs1, ax, S, L, Cr.Cir.State{l, cy, fy, ny, fiy, imy, py, ly, iny, oy, ony}, L2) == True{} : Bool} ->
+                  wp.GOAL(extra, x, cregs, rs, fs, chs, st0, N, h, e, q, k, ax, rest, Cr.Cir.State{l, cy, fy, ny, fiy, imy, py, ly, iny, oy, ony})),
+                hkr,
+                hq2 => wp.au2(dec_fn, rel_fn, extra, x, cregs, rs, fs, chs, st0, N, h, ih, hb, q, k, ax, rest, ca, s, L, tc, ce, e,
+                  r8, r9, r10, r11, r12, r13, r14, r15, hs, himg, hat, hwin, hn, hhw, hst, hfx, hout, houtn, hzF,
+                  wp.lhd(wp.ltl(wp.ltl(wp.ltl(wp.ltl(wp.ltl(wp.ltl(wp.ltl(wp.ltl(ry)))))))), r8),
+                  wp.lhd(wp.ltl(wp.ltl(wp.ltl(wp.ltl(wp.ltl(wp.ltl(wp.ltl(wp.ltl(wp.ltl(ry))))))))), r9),
+                  wp.lhd(wp.ltl(wp.ltl(wp.ltl(wp.ltl(wp.ltl(wp.ltl(wp.ltl(wp.ltl(wp.ltl(wp.ltl(wp.ltl(ry))))))))))), r11),
+                  wp.lhd(wp.ltl(wp.ltl(wp.ltl(wp.ltl(wp.ltl(wp.ltl(wp.ltl(wp.ltl(wp.ltl(wp.ltl(wp.ltl(wp.ltl(ry)))))))))))), r12),
+                  Yb, L2, hq2, hnx))
+              fn(hq))))
+      wk_sig
+
+# FN.unpack_pair's end, with the frame: next does not go back
+def wp.after_frame(dec_fn: Wk.wk.DecSpec(), rel_fn: Wk.wk.RelSpec(),
+  +extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +cregs: List<&2, U32>, +rs: List<&2, Hp.Rt>, +fs: List<&2, A.AF>,
+  +chs: List<&2, Hp.Ch>, +st0: Cr.Cir.State, +N: Nat, +h: Bk.Term,
+  ih: Wk.wk.IH(extra, x, cregs, rs, fs, chs, st0, N, Bk.Term.Prj{h}),
+  +hb: {Nat.is_le(List.length(&2, Hp.Rt, rs), 64n) == True{} : Bool},
+  +q: Bk.Quan, +k: Bool, +ax: Bk.Term, +rest: List<&2, A.Ag>, +ca: U32,
+  +M: Cr.Cir.State, +L: List<&2, U32>, +tc: U32, +ce: U32, +e: List<&2, A.Ag>,
+  +r8: U32, +r9: U32, +r10: U32, +r11: U32, +r12: U32, +r13: U32, +r14: U32, +r15: U32,
+  +hs: {wp.HS(x, M, cregs, L, rs, fs, chs, ce, e, ca, q, k, ax, rest) == True{} : Bool},
+  +himg: {Hp.V.img(x, Lg.St.cells(M), tc) == True{} : Bool},
+  +hat: {Hp.V.is(Hp.V.at(x, M, tc, 0n), Bk.Term.Prj{h}) == True{} : Bool},
+  +hwin: {Hp.ImgOK.within(Hp.V.cells(U32.to_nat(Lg.St.next(M)), Lg.St.cells(M), tc), x) == True{} : Bool},
+  +hn: {wp.HN(L, h, q, k, ax, rest, N) == True{} : Bool},
   +hhw: {R.Hw(st0, M, Hp.Cx.fi(x), N) == True{} : Bool},
   +hst: {Nat.is_le(R.Stat(M), R.Stat(st0)) == True{} : Bool},
   +hfx: {Lg.St.fixed(M) == Lg.St.fixed(st0) : Lg.St.Fixed},
@@ -641,19 +974,19 @@ def wp.after_unpack(dec_fn: Wk.wk.DecSpec(), rel_fn: Wk.wk.RelSpec(),
   +houtn: {Lg.St.outn(M) == Lg.St.outn(st0) : U32},
   +hzF: {U32.is_zero(Hp.Qn(Lg.St.cells(M), ca)) == False{} : Bool},
   +y: Cr.Cir.State,
-  qu: &L2:List<&2, U32> -> {R.Unpack.res(Lg.St.reg(y, 8n), Lg.St.reg(y, 9n), ax) &&
-      Hp.H(x, R.Regs.with(y, cregs), L2, R.Unpack.rts(ax, Lg.St.reg(y, 11n), Lg.St.reg(y, 12n), rs), fs,
-        Con{Hp.Ch{ce, e}, Con{Hp.Ch{ca, Con{A.Ag{q, k, ax}, rest}}, chs}}) &&
-      R.Kept(Wk.wk.with_regs(M, [tc, ca, ce, U32.from_nat(List.length(&2, A.Ag, e)), 0, ca, Hp.Fd(2n, Lg.St.cells(M), ca), Hp.Qn(Lg.St.cells(M), ca), r8, r9, r10, r11, r12, r13, r14, r15, 0]), y, L, [8n, 9n, 11n, 12n]) && Nat.is_le(List.length(&2, U32, L2), Nat.add(R.Unpack.cost(ax), List.length(&2, U32, L))) &&
-      R.Hw(Wk.wk.with_regs(M, [tc, ca, ce, U32.from_nat(List.length(&2, A.Ag, e)), 0, ca, Hp.Fd(2n, Lg.St.cells(M), ca), Hp.Qn(Lg.St.cells(M), ca), r8, r9, r10, r11, r12, r13, r14, r15, 0]), y, Hp.Cx.fi(x), Nat.add(R.Unpack.cost(ax), List.length(&2, U32, L))) && Nat.is_le(R.Stat(y), R.Stat(Wk.wk.with_regs(M, [tc, ca, ce, U32.from_nat(List.length(&2, A.Ag, e)), 0, ca, Hp.Fd(2n, Lg.St.cells(M), ca), Hp.Qn(Lg.St.cells(M), ca), r8, r9, r10, r11, r12, r13, r14, r15, 0]))) &&
-      I.ImgOK.agree(x, Lg.St.cells(Wk.wk.with_regs(M, [tc, ca, ce, U32.from_nat(List.length(&2, A.Ag, e)), 0, ca, Hp.Fd(2n, Lg.St.cells(M), ca), Hp.Qn(Lg.St.cells(M), ca), r8, r9, r10, r11, r12, r13, r14, r15, 0])), Lg.St.cells(y)) == True{} : Bool}) ->
-  Lg.Tot.go(R.Funcs(extra), True{}, Mc.M.do([wp.prj_if_ok()]), y,
-    I.Cells.bytes(Hp.Cx.fi(x), N),
-    s2 => Lg.Tot.go(R.Funcs(extra), True{}, Wk.wk.floop(), s2, I.Cells.bytes(Hp.Cx.fi(x), N),
-      s3 => Wk.wk.Q(x, cregs, rs, fs, chs, st0, N,
-        A.AM.walk(Hp.Cx.ds(x), Bk.Term.Prj{h}, e, Con{A.Ag{q, k, ax}, rest}), s3), Lg.No),
-    Lg.No):
-  ?TODO
+  p: (&L2:List<&2, U32> -> {wp.UQ(x, cregs, rs, fs, Con{Hp.Ch{ce, e}, Con{Hp.Ch{ca, Con{A.Ag{q, k, ax}, rest}}, chs}}, ax,
+    Wk.wk.with_regs(M, [tc, ca, ce, U32.from_nat(List.length(&2, A.Ag, e)), 0, ca, Hp.Fd(2n, Lg.St.cells(M), ca), Hp.Qn(Lg.St.cells(M), ca), r8, r9, r10, r11, r12, r13, r14, r15, 0]),
+    L, y, L2) == True{} : Bool}) &
+    ({Lg.St.kept(Wk.wk.with_regs(M, [tc, ca, ce, U32.from_nat(List.length(&2, A.Ag, e)), 0, ca, Hp.Fd(2n, Lg.St.cells(M), ca), Hp.Qn(Lg.St.cells(M), ca), r8, r9, r10, r11, r12, r13, r14, r15, 0]),
+      y, Lg.Cir.writes(wp.prj_call_u())) == True{} : Bool} &
+     {Lg.St.fixed(y) == Lg.St.fixed(Wk.wk.with_regs(M, [tc, ca, ce, U32.from_nat(List.length(&2, A.Ag, e)), 0, ca, Hp.Fd(2n, Lg.St.cells(M), ca), Hp.Qn(Lg.St.cells(M), ca), r8, r9, r10, r11, r12, r13, r14, r15, 0])) : Lg.St.Fixed})) ->
+  wp.GOAL(extra, x, cregs, rs, fs, chs, st0, N, h, e, q, k, ax, rest, y):
+  (qu, pk) = p
+  (+hk, _) = pk
+  +S = Wk.wk.with_regs(M, [tc, ca, ce, U32.from_nat(List.length(&2, A.Ag, e)), 0, ca, Hp.Fd(2n, Lg.St.cells(M), ca), Hp.Qn(Lg.St.cells(M), ca), r8, r9, r10, r11, r12, r13, r14, r15, 0])
+  +hnx = K.bool.and_r(Lg.Regs.kept(Lg.St.regs(S), Lg.St.regs(y), [8n, 9n, 11n, 12n], 0n), U32.is_le(Lg.St.next(S), Lg.St.next(y)), hk)
+  wp.after_unpack(dec_fn, rel_fn, extra, x, cregs, rs, fs, chs, st0, N, h, ih, hb, q, k, ax, rest, ca, M, L, tc, ce, e,
+    r8, r9, r10, r11, r12, r13, r14, r15, hs, himg, hat, hwin, hn, hhw, hst, hfx, hout, houtn, hzF, y, qu, hnx)
 
 def wp.prj_general(unpack_fn: wp.UnpackSpec(), dec_fn: Wk.wk.DecSpec(), rel_fn: Wk.wk.RelSpec(),
   +extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +cregs: List<&2, U32>, +rs: List<&2, Hp.Rt>, +fs: List<&2, A.AF>,
@@ -709,9 +1042,12 @@ def wp.prj_general(unpack_fn: wp.UnpackSpec(), dec_fn: Wk.wk.DecSpec(), rel_fn: 
       +hcost = wp.arith_cost(List.length(&2, U32, L), Pg.Term.size(h), Wk.wk.pot(Con{A.Ag{q, k, ax}, rest}), N, R.Unpack.cost(ax),
         hn, Wk.wk.size_pos(h), wp.ucost_le(ax))
       +hbu = wp.bytes_le(Hp.Cx.fi(x), Nat.add(R.Unpack.cost(ax), List.length(&2, U32, L)), N, hcost)
-      tU = unpack_fn(extra, True{}, x, S, cregs, L, rs, fs, chs1, 6n, 8n, 9n, 11n, 12n, wx, ax, hs, {==}, hnU, {==}, hb)
-      tw = Lg.tot.wk.go(funcs, True{}, wp.prj_call_u(), S, bu, b, QU, KU, Lg.No, Lg.No, hbu,
-        y => qu => wp.after_unpack(dec_fn, rel_fn, extra, x, cregs, rs, fs, chs, st0, N, h, ih, hb, q, k, ax, rest, ca, s, L, tc, ce, e, r8, r9, r10, r11, r12, r13, r14, r15, hs, himg, hat, hwin, hn, hhw, hst, hfx, hout, houtn, hzF, y, qu),
+      tU0 = unpack_fn(extra, True{}, x, S, cregs, L, rs, fs, chs1, 6n, 8n, 9n, 11n, 12n, wx, ax, hs, {==}, hnU, {==}, hb)
+      tU = Lg.tot.frame.go(funcs, True{}, wp.prj_call_u(), S, bu, QU, Lg.No, tU0)
+      tw = Lg.tot.wk.go(funcs, True{}, wp.prj_call_u(), S, bu, b,
+        st2 => QU(st2) & ({Lg.St.kept(S, st2, Lg.Cir.writes(wp.prj_call_u())) == True{} : Bool} & {Lg.St.fixed(st2) == Lg.St.fixed(S) : Lg.St.Fixed}),
+        KU, Lg.No, Lg.No, hbu,
+        y => p => wp.after_frame(dec_fn, rel_fn, extra, x, cregs, rs, fs, chs, st0, N, h, ih, hb, q, k, ax, rest, ca, s, L, tc, ce, e, r8, r9, r10, r11, r12, r13, r14, r15, hs, himg, hat, hwin, hn, hhw, hst, hfx, hout, houtn, hzF, y, p),
         k0 => y => hh => hh, tU)
       tseq = Lg.tot.seq.go(funcs, True{}, wp.prj_call_u(), Mc.M.do([wp.prj_if_ok()]), S, b, K, Lg.No, tw)
       +he16 = Wk.wk.eval_op(True{}, Cr.Cir.Op.eq{}, Mc.M.g(16n), Mc.M.c(0), S, 0, 0, Wk.wk.wr_g(True{}, s, Y0, 16n), {==})

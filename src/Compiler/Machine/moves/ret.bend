@@ -13806,6 +13806,771 @@ def rt.wc.decs(+extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +st: Cr.Cir.State, +a: 
             rt.same.reg(s3, s4, [], Mc.R.q(), same4, {==}), rt.same.reg(s2, s3, [], Mc.R.q(), same3, {==}))
           cont(s4, L4, hH4, hrp4, hrk4, hrmod4, hrq4, hnx5, hfi5, hstat5, hl5)))))
 
+def rt.wc.vw_ok.go(+m: Cr.Cir.Cells, +c: U32, +t: Bk.Term,
+  p: Pair({Hp.V.word.ok(Hp.Fd(2n, m, c), Hp.Fd(3n, m, c)) == True{} : Bool},
+          {t == Hp.V.word(U32.to_nat(Hp.Fd(2n, m, c)), Hp.Fd(3n, m, c)) : Bk.Term})) ->
+  {Hp.V.word.ok(Hp.Fd(2n, m, c), Hp.Fd(3n, m, c)) == True{} : Bool}:
+  (hok, _) = p
+  hok
+
+def rt.wc.vw_ok(+g: Nat, +x: Hp.Cx, +m: Cr.Cir.Cells, +c: U32, +t: Bk.Term,
+  +htm: {Hp.V.tm(g, x, m, c, 0n) == Some{t} : Maybe<&2, Bk.Term>},
+  +e19: {Hp.Tg(m, c) == Mc.T.word() : U32}) ->
+  {Hp.V.word.ok(Hp.Fd(2n, m, c), Hp.Fd(3n, m, c)) == True{} : Bool}:
+  rt.wc.vw_ok.go(m, c, t, Hp.view.word(g, x, m, c, 0n, t, htm, e19))
+
+def rt.wc.tgt(+q: Bk.Quan, +a: Bk.Term, +v: Bk.Term, +ta: Bk.Term, +tb: Bk.Term, +ta1: Bk.Term, +ta2: Bk.Term,
+  +tb1: Bk.Term, +tb2: Bk.Term, +bb: Bool, +wt: Bk.Term,
+  +hqv: {q == Bk.Quan.Q1{} : Bk.Quan},
+  +ha: {a == Bk.Term.Lab{Pg.Program.name.wcon()} : Bk.Term},
+  +et: {v == Bk.Term.Tup{Bk.Quan.Q1{}, ta, tb} : Bk.Term},
+  +eta: {ta == Bk.Term.Tup{Bk.Quan.Q1{}, ta1, ta2} : Bk.Term},
+  +hta2: {ta2 == Bk.Term.Lab{Pg.Program.name.unit()} : Bk.Term},
+  +etb: {tb == Bk.Term.Tup{Bk.Quan.Q1{}, tb1, tb2} : Bk.Term},
+  +htb2: {tb2 == Bk.Term.Lab{Pg.Program.name.unit()} : Bk.Term},
+  +ebit: {Bk.Term.Tup{Bk.Quan.Q1{}, ta1, Bk.Term.Lab{Pg.Program.name.unit()}} == Pg.Program.bit(bb) : Bk.Term},
+  +ewt: {tb1 == wt : Bk.Term}) ->
+  {Pg.Program.ctor(Pg.Program.name.wcon(), [Pg.Program.bit(bb), wt]) == Bk.Term.Tup{q, a, v} : Bk.Term}:
+  +U = {Bk.Term.Lab{Pg.Program.name.unit()} : Bk.Term}
+  +W = {Bk.Term.Lab{Pg.Program.name.wcon()} : Bk.Term}
+  %Equal.sym(Bk.Quan, q, Bk.Quan.Q1{}, hqv) : {Pg.Program.ctor(Pg.Program.name.wcon(), [Pg.Program.bit(bb), wt]) == Bk.Term.Tup{_, a, v} : Bk.Term}
+  %Equal.sym(Bk.Term, a, W, ha) : {Pg.Program.ctor(Pg.Program.name.wcon(), [Pg.Program.bit(bb), wt]) == Bk.Term.Tup{Bk.Quan.Q1{}, _, v} : Bk.Term}
+  %Equal.sym(Bk.Term, v, Bk.Term.Tup{Bk.Quan.Q1{}, ta, tb}, et) :
+    {Pg.Program.ctor(Pg.Program.name.wcon(), [Pg.Program.bit(bb), wt]) == Bk.Term.Tup{Bk.Quan.Q1{}, W, _} : Bk.Term}
+  %Equal.sym(Bk.Term, ta, Bk.Term.Tup{Bk.Quan.Q1{}, ta1, ta2}, eta) :
+    {Pg.Program.ctor(Pg.Program.name.wcon(), [Pg.Program.bit(bb), wt]) == Bk.Term.Tup{Bk.Quan.Q1{}, W, Bk.Term.Tup{Bk.Quan.Q1{}, _, tb}} : Bk.Term}
+  %Equal.sym(Bk.Term, ta2, U, hta2) :
+    {Pg.Program.ctor(Pg.Program.name.wcon(), [Pg.Program.bit(bb), wt]) == Bk.Term.Tup{Bk.Quan.Q1{}, W, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Tup{Bk.Quan.Q1{}, ta1, _}, tb}} : Bk.Term}
+  %Equal.sym(Bk.Term, tb, Bk.Term.Tup{Bk.Quan.Q1{}, tb1, tb2}, etb) :
+    {Pg.Program.ctor(Pg.Program.name.wcon(), [Pg.Program.bit(bb), wt]) == Bk.Term.Tup{Bk.Quan.Q1{}, W, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Tup{Bk.Quan.Q1{}, ta1, U}, _}} : Bk.Term}
+  %Equal.sym(Bk.Term, tb1, wt, ewt) :
+    {Pg.Program.ctor(Pg.Program.name.wcon(), [Pg.Program.bit(bb), wt]) == Bk.Term.Tup{Bk.Quan.Q1{}, W, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Tup{Bk.Quan.Q1{}, ta1, U}, Bk.Term.Tup{Bk.Quan.Q1{}, _, tb2}}} : Bk.Term}
+  %Equal.sym(Bk.Term, tb2, U, htb2) :
+    {Pg.Program.ctor(Pg.Program.name.wcon(), [Pg.Program.bit(bb), wt]) == Bk.Term.Tup{Bk.Quan.Q1{}, W, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Tup{Bk.Quan.Q1{}, ta1, U}, Bk.Term.Tup{Bk.Quan.Q1{}, wt, _}}} : Bk.Term}
+  %ebit :
+    {Pg.Program.ctor(Pg.Program.name.wcon(), [_, wt]) == Bk.Term.Tup{Bk.Quan.Q1{}, W, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Tup{Bk.Quan.Q1{}, ta1, U}, Bk.Term.Tup{Bk.Quan.Q1{}, wt, U}}} : Bk.Term}
+  {==}
+
+def rt.wc.c1() -> Cr.Cir.Expr:
+  Mc.M.and(Mc.M.pair(Mc.R.t1()), Mc.M.pair(Mc.R.t2()))
+
+def rt.wc.c2() -> Cr.Cir.Expr:
+  Mc.M.and(Mc.M.last(Mc.R.t1()), Mc.M.last(Mc.R.t2()))
+
+def rt.wc.c3() -> Cr.Cir.Expr:
+  Mc.M.and(Mc.M.eq(Mc.M.tag(Mc.M.g(Mc.R.p())), Mc.M.c(Mc.T.lab())), Mc.M.eq(Mc.M.tag(Mc.M.g(Mc.R.k())), Mc.M.c(Mc.T.word())))
+
+def rt.wc.c4() -> Cr.Cir.Expr:
+  Mc.M.and(Mc.M.or(Mc.M.eq(Mc.M.g(Mc.R.t1()), Mc.M.c(Mc.N.true())), Mc.M.eq(Mc.M.g(Mc.R.t1()), Mc.M.c(Mc.N.false()))), Mc.M.lt(Mc.M.g(Mc.R.t2()), Mc.M.c(32)))
+
+def rt.wc.ek() -> Cr.Cir.Expr:
+  Mc.M.or(Mc.M.shl(Mc.M.f(3n, Mc.M.g(Mc.R.k())), Mc.M.c(1)), Mc.M.eq(Mc.M.g(Mc.R.t1()), Mc.M.c(Mc.N.true())))
+
+def rt.wc.rest() -> Cr.Cir.Stmt:
+  Cr.Cir.Stmt.seq{rt.wc.ifst(), Mc.M.do([Mc.M.set(Mc.R.t4(), Mc.M.c(1))])}
+
+def rt.wc.tl() -> Cr.Cir.Stmt:
+  Cr.Cir.Stmt.seq{Mc.M.set(Mc.R.p(), Mc.M.add(Mc.M.g(Mc.R.t2()), Mc.M.c(1))),
+    Cr.Cir.Stmt.seq{Mc.M.set(Mc.R.k(), rt.wc.ek()),
+      Cr.Cir.Stmt.seq{Mc.M.dec(Mc.R.x()), Cr.Cir.Stmt.seq{Mc.M.dec(Mc.R.focus()), rt.wc.rest()}}}}
+
+def rt.wc.b4() -> Cr.Cir.Stmt:
+  Cr.Cir.Stmt.seq{Mc.M.set(Mc.R.t1(), Mc.M.f(2n, Mc.M.g(Mc.R.p()))),
+    Cr.Cir.Stmt.seq{Mc.M.set(Mc.R.t2(), Mc.M.f(2n, Mc.M.g(Mc.R.k()))),
+      Cr.Cir.Stmt.seq{Mc.M.when(rt.wc.c4(), rt.wc.tl()), Cr.Cir.Stmt.nop{}}}}
+
+def rt.wc.b2() -> Cr.Cir.Stmt:
+  Cr.Cir.Stmt.seq{Mc.M.set(Mc.R.p(), Mc.M.f(2n, Mc.M.g(Mc.R.t1()))),
+    Cr.Cir.Stmt.seq{Mc.M.set(Mc.R.k(), Mc.M.f(2n, Mc.M.g(Mc.R.t2()))),
+      Cr.Cir.Stmt.seq{Mc.M.when(rt.wc.c3(), rt.wc.b4()), Cr.Cir.Stmt.nop{}}}}
+
+def rt.wc.eq_tl() -> {rt.tp.pack_wcon() == Cr.Cir.Stmt.seq{Mc.M.set(Mc.R.t1(), Mc.M.f(2n, Mc.M.g(Mc.R.focus()))),
+    Cr.Cir.Stmt.seq{Mc.M.set(Mc.R.t2(), Mc.M.f(3n, Mc.M.g(Mc.R.focus()))),
+      Cr.Cir.Stmt.seq{Mc.M.when(rt.wc.c1(), Mc.M.when(rt.wc.c2(), rt.wc.b2())), Cr.Cir.Stmt.nop{}}}} : Cr.Cir.Stmt}:
+  {==}
+
+# stage C: p holds the bit's label cell, k the word cell
+def rt.wc.stc(+extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +st: Cr.Cir.State, +v: Bk.Term, +q: Bk.Quan,
+  +k: Bool, +a: Bk.Term, +b: Bk.Term, +fs: List<&2, A.AF>,
+  +iv: {R.MInv(x, st, A.AS{True{}, v, Con{A.AF{A.FK.tupa{}, q, k, a, b}, fs}}) == True{} : Bool},
+  +ok: {A.AS.ok0(Hp.Cx.ds(x), A.AS{True{}, v, Con{A.AF{A.FK.tupa{}, q, k, a, b}, fs}}) == True{} : Bool},
+  +ca: U32, +foc: U32, +s4: Cr.Cir.State, +L: List<&2, U32>,
+  +hp4: {rt.tp.Pre(x, st, ca, foc, a, v, q, fs, s4, L) == True{} : Bool},
+  +m: Cr.Cir.Cells, +nx: U32, +fi: U32, +im: U32,
+  +hks4: RO.Out.St(x, m, nx, fi, im, s4),
+  +p1: U32, +k1: U32, +f1: Nat, +f2: Nat, +ta1: Bk.Term, +tb1: Bk.Term,
+  +hrp4: {Lg.Reg(s4, Mc.R.p()) == Some{p1} : Maybe<&2, U32>},
+  +hrk4: {Lg.Reg(s4, Mc.R.k()) == Some{k1} : Maybe<&2, U32>},
+  +hoa1: RO.Out.OkCell(x, m, nx, fi, im, f1, p1, ta1),
+  +hob1: RO.Out.OkCell(x, m, nx, fi, im, f2, k1, tb1),
+  +ta: Bk.Term, +tb: Bk.Term, +ta2: Bk.Term, +tb2: Bk.Term,
+  +hqv: {q == Bk.Quan.Q1{} : Bk.Quan},
+  +ha: {a == Bk.Term.Lab{Pg.Program.name.wcon()} : Bk.Term},
+  +et: {v == Bk.Term.Tup{Bk.Quan.Q1{}, ta, tb} : Bk.Term},
+  +eta: {ta == Bk.Term.Tup{Bk.Quan.Q1{}, ta1, ta2} : Bk.Term},
+  +hta2: {ta2 == Bk.Term.Lab{Pg.Program.name.unit()} : Bk.Term},
+  +etb: {tb == Bk.Term.Tup{Bk.Quan.Q1{}, tb1, tb2} : Bk.Term},
+  +htb2: {tb2 == Bk.Term.Lab{Pg.Program.name.unit()} : Bk.Term}) ->
+  Lg.Tot.with(R.Funcs(extra), Cr.Cir.Stmt.seq{Mc.M.when(rt.wc.c3(), rt.wc.b4()), Cr.Cir.Stmt.nop{}}, s4,
+    Me.Budget(x, st, A.AS{True{}, v, Con{A.AF{A.FK.tupa{}, q, k, a, b}, fs}}),
+    rt.tp.armQ(R.Funcs(extra), x, st, v, q, k, a, b, fs), Lg.No):
+  +funcs = R.Funcs(extra)
+  +bud = Me.Budget(x, st, A.AS{True{}, v, Con{A.AF{A.FK.tupa{}, q, k, a, b}, fs}})
+  -Q1 = rt.tp.armQ(funcs, x, st, v, q, k, a, b, fs)
+  +rs = {[Hp.Rt{ca, 0n, a}, Hp.Rt{foc, 0n, v}] : List<&2, Hp.Rt>}
+  rt.tp.pre_elim(x, st, ca, foc, a, v, q, fs, s4, L, hp4,
+    Lg.Tot.with(funcs, Cr.Cir.Stmt.seq{Mc.M.when(rt.wc.c3(), rt.wc.b4()), Cr.Cir.Stmt.nop{}}, s4, bud, Q1, Lg.No),
+    +hH4 => +hrx4 => +hrfoc4 => +hrq4 => +hrmod4 => +hrt44 => +hnx4 => +hfi4 => +hstat4 => +hl4 => (
+    +hfix4 = rt.h.fix(x, s4, L, rs, fs, [], hH4)
+    +hkt = rt.wc.ktrue_at(x, s4, L, rs, fs, [], hH4)
+    +hkf = rt.wc.kfalse_at(x, s4, L, rs, fs, [], hH4)
+    +htm_p1 = RO.out.ok_tm(x, m, nx, fi, im, f1, p1, ta1, hoa1)
+    +hc_p1 = RO.out.ok_is_cell(x, m, nx, fi, im, f1, p1, ta1, hoa1)
+    +htm_k1 = RO.out.ok_tm(x, m, nx, fi, im, f2, k1, tb1, hob1)
+    +hc_k1 = RO.out.ok_is_cell(x, m, nx, fi, im, f2, k1, tb1, hob1)
+    +bl = U32.is_eq(Hp.Tg(m, p1), Mc.T.lab())
+    +bw = U32.is_eq(Hp.Tg(m, k1), Mc.T.word())
+    +e_tl = RO.out.eval_tag_eq_reg(x, m, nx, fi, im, s4, Mc.R.p(), f1, p1, ta1, Mc.T.lab(), hks4, hrp4, hoa1)
+    +e_tw = RO.out.eval_tag_eq_reg(x, m, nx, fi, im, s4, Mc.R.k(), f2, k1, tb1, Mc.T.word(), hks4, hrk4, hob1)
+    +eand3 = RO.out.eval_op(s4, Cr.Cir.Op.and{}, Mc.M.eq(Mc.M.tag(Mc.M.g(Mc.R.p())), Mc.M.c(Mc.T.lab())),
+      Mc.M.eq(Mc.M.tag(Mc.M.g(Mc.R.k())), Mc.M.c(Mc.T.word())), Bool.to_u32(bl), Bool.to_u32(bw), e_tl, e_tw)
+    +econd3 : {Cr.Cir.eval(rt.wc.c3(), s4) == Some{Bool.to_u32(Bool.and(bl, bw))} : Maybe<&2, U32>} =
+      Equal.trans(Maybe<&2, U32>, Cr.Cir.eval(rt.wc.c3(), s4), Some{U32.and(Bool.to_u32(bl), Bool.to_u32(bw))},
+        Some{Bool.to_u32(Bool.and(bl, bw))}, eand3,
+        Equal.cong(U32, Maybe<&2, U32>, z => Some{z}, U32.and(Bool.to_u32(bl), Bool.to_u32(bw)), Bool.to_u32(Bool.and(bl, bw)),
+          RO.out.bool_to_u32_and(bl, bw)))
+    rt.tot_nop(funcs, Mc.M.when(rt.wc.c3(), rt.wc.b4()), s4, bud, Q1, Lg.No,
+      rt.tot_when(funcs, rt.wc.c3(), rt.wc.b4(), s4, bud, Q1, Lg.No, Bool.to_u32(Bool.and(bl, bw)), econd3,
+        +hnz3 => (
+          +hb3 = rt.tp.bool_true_of_nz(Bool.and(bl, bw), hnz3)
+          +hbl = K.bool.and_l(bl, bw, hb3)
+          +hbw = K.bool.and_r(bl, bw, hb3)
+          +etg19 = RO.out.u32_eq_ok(Hp.Tg(m, k1), Mc.T.word(), hbw)
+          +hwok_k = rt.wc.vw_ok(f2, x, m, k1, tb1, htm_k1, etg19)
+          +hw_eq = RO.out.view_word_eq(f2, x, m, k1, tb1, htm_k1, etg19)
+          +i = Hp.Fd(2n, m, p1)
+          +w = Hp.Fd(2n, m, k1)
+          +bits = Hp.Fd(3n, m, k1)
+          +ef_i = RO.out.eval_fd_reg(x, m, nx, fi, im, s4, Mc.R.p(), 2n, p1, hks4, hrp4, hc_p1)
+          +lt_t1 = rt.reg_lt(x, s4, Mc.R.t1(), hfix4, {==})
+          +s5 = Lg.St.set(s4, Mc.R.t1(), i)
+          +hks5 = RO.out.st_set(x, m, nx, fi, im, s4, Mc.R.t1(), i, hks4)
+          +hH5 = Hp.h.set(x, s4, L, rs, fs, [], Mc.R.t1(), i, hH4, {==})
+          +hfix5 = rt.h.fix(x, s5, L, rs, fs, [], hH5)
+          +hp5 = rt.tp.pre_set(x, st, ca, foc, a, v, q, fs, s4, L, Mc.R.t1(), i, {==}, {==}, {==}, {==}, {==}, {==}, hp4)
+          +hrt1_5 = rt.reg.set_eq(s4, Mc.R.t1(), i, lt_t1)
+          +hrk5 = Equal.trans(Maybe<&2, U32>, Lg.Reg(s5, Mc.R.k()), Lg.Reg(s4, Mc.R.k()), Some{k1},
+            rt.reg.set_ne(s4, Mc.R.t1(), i, Mc.R.k(), lt_t1, {==}), hrk4)
+          +ef_w = RO.out.eval_fd_reg(x, m, nx, fi, im, s5, Mc.R.k(), 2n, k1, hks5, hrk5, hc_k1)
+          +lt_t2 = rt.reg_lt(x, s5, Mc.R.t2(), hfix5, {==})
+          +s6 = Lg.St.set(s5, Mc.R.t2(), w)
+          +hks6 = RO.out.st_set(x, m, nx, fi, im, s5, Mc.R.t2(), w, hks5)
+          +hH6 = Hp.h.set(x, s5, L, rs, fs, [], Mc.R.t2(), w, hH5, {==})
+          +hfix6 = rt.h.fix(x, s6, L, rs, fs, [], hH6)
+          +hp6 = rt.tp.pre_set(x, st, ca, foc, a, v, q, fs, s5, L, Mc.R.t2(), w, {==}, {==}, {==}, {==}, {==}, {==}, hp5)
+          +hrt2_6 = rt.reg.set_eq(s5, Mc.R.t2(), w, lt_t2)
+          +hrt1_6 = Equal.trans(Maybe<&2, U32>, Lg.Reg(s6, Mc.R.t1()), Lg.Reg(s5, Mc.R.t1()), Some{i},
+            rt.reg.set_ne(s5, Mc.R.t2(), w, Mc.R.t1(), lt_t2, {==}), hrt1_5)
+          +hrk6 = Equal.trans(Maybe<&2, U32>, Lg.Reg(s6, Mc.R.k()), Lg.Reg(s5, Mc.R.k()), Some{k1},
+            rt.reg.set_ne(s5, Mc.R.t2(), w, Mc.R.k(), lt_t2, {==}), hrk5)
+          +bt = U32.is_eq(i, Mc.N.true())
+          +bf = U32.is_eq(i, Mc.N.false())
+          +b32 = U32.is_lt(w, 32)
+          +e_t = RO.out.eval_op(s6, Cr.Cir.Op.eq{}, Mc.M.g(Mc.R.t1()), Mc.M.c(Mc.N.true()), i, Mc.N.true(), hrt1_6, {==})
+          +e_f = RO.out.eval_op(s6, Cr.Cir.Op.eq{}, Mc.M.g(Mc.R.t1()), Mc.M.c(Mc.N.false()), i, Mc.N.false(), hrt1_6, {==})
+          +e_or = RO.out.eval_op(s6, Cr.Cir.Op.or{}, Mc.M.eq(Mc.M.g(Mc.R.t1()), Mc.M.c(Mc.N.true())), Mc.M.eq(Mc.M.g(Mc.R.t1()), Mc.M.c(Mc.N.false())),
+            Bool.to_u32(bt), Bool.to_u32(bf), e_t, e_f)
+          +e_orb : {Cr.Cir.eval(Mc.M.or(Mc.M.eq(Mc.M.g(Mc.R.t1()), Mc.M.c(Mc.N.true())), Mc.M.eq(Mc.M.g(Mc.R.t1()), Mc.M.c(Mc.N.false()))), s6) ==
+              Some{Bool.to_u32(Bool.or(bt, bf))} : Maybe<&2, U32>} =
+            Equal.trans(Maybe<&2, U32>, Cr.Cir.eval(Mc.M.or(Mc.M.eq(Mc.M.g(Mc.R.t1()), Mc.M.c(Mc.N.true())), Mc.M.eq(Mc.M.g(Mc.R.t1()), Mc.M.c(Mc.N.false()))), s6),
+              Some{U32.or(Bool.to_u32(bt), Bool.to_u32(bf))}, Some{Bool.to_u32(Bool.or(bt, bf))}, e_or,
+              Equal.cong(U32, Maybe<&2, U32>, z => Some{z}, U32.or(Bool.to_u32(bt), Bool.to_u32(bf)), Bool.to_u32(Bool.or(bt, bf)),
+                RO.out.bool_to_u32_or(bt, bf)))
+          +e_lt = RO.out.eval_op(s6, Cr.Cir.Op.lt_u{}, Mc.M.g(Mc.R.t2()), Mc.M.c(32), w, 32, hrt2_6, {==})
+          +e_and4 = RO.out.eval_op(s6, Cr.Cir.Op.and{}, Mc.M.or(Mc.M.eq(Mc.M.g(Mc.R.t1()), Mc.M.c(Mc.N.true())), Mc.M.eq(Mc.M.g(Mc.R.t1()), Mc.M.c(Mc.N.false()))),
+            Mc.M.lt(Mc.M.g(Mc.R.t2()), Mc.M.c(32)), Bool.to_u32(Bool.or(bt, bf)), Bool.to_u32(b32), e_orb, e_lt)
+          +econd4 : {Cr.Cir.eval(rt.wc.c4(), s6) == Some{Bool.to_u32(Bool.and(Bool.or(bt, bf), b32))} : Maybe<&2, U32>} =
+            Equal.trans(Maybe<&2, U32>, Cr.Cir.eval(rt.wc.c4(), s6), Some{U32.and(Bool.to_u32(Bool.or(bt, bf)), Bool.to_u32(b32))},
+              Some{Bool.to_u32(Bool.and(Bool.or(bt, bf), b32))}, e_and4,
+              Equal.cong(U32, Maybe<&2, U32>, z => Some{z}, U32.and(Bool.to_u32(Bool.or(bt, bf)), Bool.to_u32(b32)), Bool.to_u32(Bool.and(Bool.or(bt, bf), b32)),
+                RO.out.bool_to_u32_and(Bool.or(bt, bf), b32)))
+          rt.tot_set(funcs, Mc.R.t1(), Mc.M.f(2n, Mc.M.g(Mc.R.p())),
+            Cr.Cir.Stmt.seq{Mc.M.set(Mc.R.t2(), Mc.M.f(2n, Mc.M.g(Mc.R.k()))), Cr.Cir.Stmt.seq{Mc.M.when(rt.wc.c4(), rt.wc.tl()), Cr.Cir.Stmt.nop{}}},
+            s4, bud, Q1, Lg.No, i, ef_i, lt_t1,
+          rt.tot_set(funcs, Mc.R.t2(), Mc.M.f(2n, Mc.M.g(Mc.R.k())), Cr.Cir.Stmt.seq{Mc.M.when(rt.wc.c4(), rt.wc.tl()), Cr.Cir.Stmt.nop{}},
+            s5, bud, Q1, Lg.No, w, ef_w, lt_t2,
+          rt.tot_nop(funcs, Mc.M.when(rt.wc.c4(), rt.wc.tl()), s6, bud, Q1, Lg.No,
+            rt.tot_when(funcs, rt.wc.c4(), rt.wc.tl(), s6, bud, Q1, Lg.No, Bool.to_u32(Bool.and(Bool.or(bt, bf), b32)), econd4,
+              +hnz4 => (
+                +hb4 = rt.tp.bool_true_of_nz(Bool.and(Bool.or(bt, bf), b32), hnz4)
+                +hor = K.bool.and_l(Bool.or(bt, bf), b32, hb4)
+                +hlt = K.bool.and_r(Bool.or(bt, bf), b32, hb4)
+                +pv = U32.add(w, 1)
+                +e_pv = RO.out.eval_op(s6, Cr.Cir.Op.add{}, Mc.M.g(Mc.R.t2()), Mc.M.c(1), w, 1, hrt2_6, {==})
+                +lt_p6 = rt.reg_lt(x, s6, Mc.R.p(), hfix6, {==})
+                +s7 = Lg.St.set(s6, Mc.R.p(), pv)
+                +hks7 = RO.out.st_set(x, m, nx, fi, im, s6, Mc.R.p(), pv, hks6)
+                +hH7 = Hp.h.set(x, s6, L, rs, fs, [], Mc.R.p(), pv, hH6, {==})
+                +hfix7 = rt.h.fix(x, s7, L, rs, fs, [], hH7)
+                +hp7 = rt.tp.pre_set(x, st, ca, foc, a, v, q, fs, s6, L, Mc.R.p(), pv, {==}, {==}, {==}, {==}, {==}, {==}, hp6)
+                +hrk7 = Equal.trans(Maybe<&2, U32>, Lg.Reg(s7, Mc.R.k()), Lg.Reg(s6, Mc.R.k()), Some{k1},
+                  rt.reg.set_ne(s6, Mc.R.p(), pv, Mc.R.k(), lt_p6, {==}), hrk6)
+                +hrt1_7 = Equal.trans(Maybe<&2, U32>, Lg.Reg(s7, Mc.R.t1()), Lg.Reg(s6, Mc.R.t1()), Some{i},
+                  rt.reg.set_ne(s6, Mc.R.p(), pv, Mc.R.t1(), lt_p6, {==}), hrt1_6)
+                +kv = U32.or(U32.shln(bits, 1n), Bool.to_u32(bt))
+                +ef3k = RO.out.eval_fd_reg(x, m, nx, fi, im, s7, Mc.R.k(), 3n, k1, hks7, hrk7, hc_k1)
+                +e_shl = RO.out.eval_op(s7, Cr.Cir.Op.shl{}, Mc.M.f(3n, Mc.M.g(Mc.R.k())), Mc.M.c(1), bits, 1, ef3k, {==})
+                +e_eqt = RO.out.eval_op(s7, Cr.Cir.Op.eq{}, Mc.M.g(Mc.R.t1()), Mc.M.c(Mc.N.true()), i, Mc.N.true(), hrt1_7, {==})
+                +e_kv : {Cr.Cir.eval(rt.wc.ek(), s7) == Some{kv} : Maybe<&2, U32>} =
+                  RO.out.eval_op(s7, Cr.Cir.Op.or{}, Mc.M.shl(Mc.M.f(3n, Mc.M.g(Mc.R.k())), Mc.M.c(1)), Mc.M.eq(Mc.M.g(Mc.R.t1()), Mc.M.c(Mc.N.true())),
+                    U32.shln(bits, 1n), Bool.to_u32(bt), e_shl, e_eqt)
+                +lt_k7 = rt.reg_lt(x, s7, Mc.R.k(), hfix7, {==})
+                +s8 = Lg.St.set(s7, Mc.R.k(), kv)
+                +hp8 = rt.tp.pre_set(x, st, ca, foc, a, v, q, fs, s7, L, Mc.R.k(), kv, {==}, {==}, {==}, {==}, {==}, {==}, hp7)
+                +hrp8 = Equal.trans(Maybe<&2, U32>, Lg.Reg(s8, Mc.R.p()), Lg.Reg(s7, Mc.R.p()), Some{pv},
+                  rt.reg.set_ne(s7, Mc.R.k(), kv, Mc.R.p(), lt_k7, {==}), rt.reg.set_eq(s6, Mc.R.p(), pv, lt_p6))
+                +hrk8 = rt.reg.set_eq(s7, Mc.R.k(), kv, lt_k7)
+                +ebit = rt.wc.bit_lab(bt, f1, x, m, p1, ta1, htm_p1, hbl, hkt, hkf, hor, {==})
+                +tgt = rt.wc.tgt(q, a, v, ta, tb, ta1, ta2, tb1, tb2, bt, Hp.V.word(U32.to_nat(w), bits), hqv, ha, et, eta, hta2, etb, htb2, ebit, hw_eq)
+                rt.wc.step(w, bits, bt, hlt, hwok_k, Lg.Tot.with(funcs, rt.wc.tl(), s6, bud, Q1, Lg.No), +e1 => +hok2 => (
+                  +eqtgt = Equal.trans(Bk.Term, Hp.V.word(U32.to_nat(pv), kv),
+                    Pg.Program.ctor(Pg.Program.name.wcon(), [Pg.Program.bit(bt), Hp.V.word(U32.to_nat(w), bits)]), Bk.Term.Tup{q, a, v}, e1, tgt)
+                  rt.tot_set(funcs, Mc.R.p(), Mc.M.add(Mc.M.g(Mc.R.t2()), Mc.M.c(1)),
+                    Cr.Cir.Stmt.seq{Mc.M.set(Mc.R.k(), rt.wc.ek()),
+                      Cr.Cir.Stmt.seq{Mc.M.dec(Mc.R.x()), Cr.Cir.Stmt.seq{Mc.M.dec(Mc.R.focus()), rt.wc.rest()}}},
+                    s6, bud, Q1, Lg.No, pv, e_pv, lt_p6,
+                  rt.tot_set(funcs, Mc.R.k(), rt.wc.ek(),
+                    Cr.Cir.Stmt.seq{Mc.M.dec(Mc.R.x()), Cr.Cir.Stmt.seq{Mc.M.dec(Mc.R.focus()), rt.wc.rest()}},
+                    s7, bud, Q1, Lg.No, kv, e_kv, lt_k7,
+                  rt.tp.pre_elim(x, st, ca, foc, a, v, q, fs, s8, L, hp8,
+                    Lg.Tot.with(funcs, Cr.Cir.Stmt.seq{Mc.M.dec(Mc.R.x()), Cr.Cir.Stmt.seq{Mc.M.dec(Mc.R.focus()), rt.wc.rest()}}, s8, bud, Q1, Lg.No),
+                    +hH8 => +hrx8 => +hrfoc8 => +hrq8 => +hrmod8 => +hrt48 => +hnx8 => +hfi8 => +hstat8 => +hl8 =>
+                    rt.wc.decs(extra, x, st, a, v, fs, ca, foc, s8, L, rt.wc.rest(), bud, Q1, hH8, hrx8, hrfoc8, hnx8, hfi8, hstat8, hl8,
+                      +s9 => +L9 => +hH9 => +hrp9 => +hrk9 => +hrmod9 => +hrq9 => +hnx9 => +hfi9 => +hstat9 => +hl9 =>
+                        rt.wc.if_tail(extra, x, st, v, q, k, a, b, fs, iv, s9, L9, hH9,
+                          Equal.trans(Maybe<&2, U32>, Lg.Reg(s9, Mc.R.mode()), Lg.Reg(s8, Mc.R.mode()), Some{1}, hrmod9, hrmod8),
+                          hnx9, hfi9, hstat9, hl9, pv, kv,
+                          Equal.trans(Maybe<&2, U32>, Lg.Reg(s9, Mc.R.p()), Lg.Reg(s8, Mc.R.p()), Some{pv}, hrp9, hrp8),
+                          Equal.trans(Maybe<&2, U32>, Lg.Reg(s9, Mc.R.k()), Lg.Reg(s8, Mc.R.k()), Some{kv}, hrk9, hrk8),
+                          eqtgt, hok2)))))))),
+              +hz4 => rt.tp.fb(funcs, x, st, v, q, k, a, b, fs, ca, foc, s6, L, iv, ok, hp6)))))),
+        +hz3 => rt.tp.fb(funcs, x, st, v, q, k, a, b, fs, ca, foc, s4, L, iv, ok, hp4)))))
+
+def rt.tp.arm_wcon(+extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +st: Cr.Cir.State, +v: Bk.Term, +q: Bk.Quan,
+  +k: Bool, +a: Bk.Term, +b: Bk.Term, +fs: List<&2, A.AF>,
+  +iv: {R.MInv(x, st, A.AS{True{}, v, Con{A.AF{A.FK.tupa{}, q, k, a, b}, fs}}) == True{} : Bool},
+  +ok: {A.AS.ok0(Hp.Cx.ds(x), A.AS{True{}, v, Con{A.AF{A.FK.tupa{}, q, k, a, b}, fs}}) == True{} : Bool},
+  +ca: U32, +foc: U32, +s: Cr.Cir.State, +L: List<&2, U32>,
+  +hp: {rt.tp.Pre(x, st, ca, foc, a, v, q, fs, s, L) == True{} : Bool},
+  +htag_x: {U32.is_eq(Hp.Tg(Lg.St.cells(s), ca), Mc.T.lab()) == True{} : Bool},
+  +hqt: {U32.is_eq(Mc.Img.quan(q), 1) == True{} : Bool},
+  +ef2: {Hp.Fd(2n, Lg.St.cells(s), ca) == Mc.N.wcon() : U32},
+  +htag: {Hp.Tg(Lg.St.cells(s), foc) == 10 : U32},
+  +hq1: {RO.out.is_q1_tup(v) == True{} : Bool}) ->
+  Lg.Tot.with(R.Funcs(extra), rt.tp.pack_wcon(), s,
+    Me.Budget(x, st, A.AS{True{}, v, Con{A.AF{A.FK.tupa{}, q, k, a, b}, fs}}),
+    rt.tp.armQ(R.Funcs(extra), x, st, v, q, k, a, b, fs), Lg.No):
+  +funcs = R.Funcs(extra)
+  +bud = Me.Budget(x, st, A.AS{True{}, v, Con{A.AF{A.FK.tupa{}, q, k, a, b}, fs}})
+  -Q1 = rt.tp.armQ(funcs, x, st, v, q, k, a, b, fs)
+  +m = Lg.St.cells(s)
+  +nx = Lg.St.next(s)
+  +fi = Lg.St.first(s)
+  +im = Lg.St.image(s)
+  +rs = {[Hp.Rt{ca, 0n, a}, Hp.Rt{foc, 0n, v}] : List<&2, Hp.Rt>}
+  -G = Lg.Tot.with(funcs, rt.tp.pack_wcon(), s, bud, Q1, Lg.No)
+  rt.tp.pre_elim(x, st, ca, foc, a, v, q, fs, s, L, hp, G,
+    +hH => +hrx => +hrfoc => +hrq => +hrmod => +hrt4 => +hnx0 => +hfi0 => +hstat0 => +hl0 => (
+    +hfix = rt.h.fix(x, s, L, rs, fs, [], hH)
+    +hks = rt.tp.out_st(x, s, L, rs, fs, [], hH)
+    +ho_ca = rt.tp.out_ok(x, s, L, [Hp.Rt{foc, 0n, v}], fs, [], ca, a, hH)
+    +htm_ca = RO.out.ok_tm(x, m, nx, fi, im, U32.to_nat(nx), ca, a, ho_ca)
+    +hsw = Hp.h.rts_swap(x, s, L, [], Hp.Rt{ca, 0n, a}, Hp.Rt{foc, 0n, v}, [], fs, [], hH)
+    +ho_foc = rt.tp.out_ok(x, s, L, [Hp.Rt{ca, 0n, a}], fs, [], foc, v, hsw)
+    +htm_foc = RO.out.ok_tm(x, m, nx, fi, im, U32.to_nat(nx), foc, v, ho_foc)
+    +hc_foc = RO.out.ok_is_cell(x, m, nx, fi, im, U32.to_nat(nx), foc, v, ho_foc)
+    +hqv = rt.tp.quan_eq_q1(q, hqt)
+    +hku = rt.tp.kunit_at(x, s, L, rs, fs, [], hH)
+    +hkw = rt.tp.kwcon_at(x, s, L, rs, fs, [], hH)
+    rt.tp.a_lab_of_field(U32.to_nat(nx), x, m, ca, a, htm_ca, htag_x, Mc.N.wcon(), Pg.Program.name.wcon(), hkw, ef2, G, +ha_lab => (
+    rt.tp.tup_q1_decomp(U32.to_nat(nx), x, m, foc, 0n, v, htm_foc, hq1, G, +ta => +tb => +et => +hchk => +hqn1 => (
+    +ho_tup : RO.Out.OkCell(x, m, nx, fi, im, U32.to_nat(nx), foc, Bk.Term.Tup{Bk.Quan.Q1{}, ta, tb}) =
+      (%et : RO.Out.OkCell(x, m, nx, fi, im, U32.to_nat(nx), foc, _); ho_foc)
+    RO.out.ok_tup_kids(x, m, nx, fi, im, U32.to_nat(nx), foc, Bk.Quan.Q1{}, ta, tb, ho_tup, htag, G, +f => +eg => +hoa => +hob => (
+    +c1 = Hp.Fd(2n, m, foc)
+    +c2 = Hp.Fd(3n, m, foc)
+    +ef2f = RO.out.eval_fd_reg(x, m, nx, fi, im, s, Mc.R.focus(), 2n, foc, hks, hrfoc, hc_foc)
+    +lt_t1 = rt.reg_lt(x, s, Mc.R.t1(), hfix, {==})
+    +s1 = Lg.St.set(s, Mc.R.t1(), c1)
+    +hks1 = RO.out.st_set(x, m, nx, fi, im, s, Mc.R.t1(), c1, hks)
+    +hH1 = Hp.h.set(x, s, L, rs, fs, [], Mc.R.t1(), c1, hH, {==})
+    +hfix1 = rt.h.fix(x, s1, L, rs, fs, [], hH1)
+    +hp1 = rt.tp.pre_set(x, st, ca, foc, a, v, q, fs, s, L, Mc.R.t1(), c1, {==}, {==}, {==}, {==}, {==}, {==}, hp)
+    +hrfoc1 = Equal.trans(Maybe<&2, U32>, Lg.Reg(s1, Mc.R.focus()), Lg.Reg(s, Mc.R.focus()), Some{foc},
+      rt.reg.set_ne(s, Mc.R.t1(), c1, Mc.R.focus(), lt_t1, {==}), hrfoc)
+    +ef3f = RO.out.eval_fd_reg(x, m, nx, fi, im, s1, Mc.R.focus(), 3n, foc, hks1, hrfoc1, hc_foc)
+    +lt_t2 = rt.reg_lt(x, s1, Mc.R.t2(), hfix1, {==})
+    +s2 = Lg.St.set(s1, Mc.R.t2(), c2)
+    +hks2 = RO.out.st_set(x, m, nx, fi, im, s1, Mc.R.t2(), c2, hks1)
+    +hH2 = Hp.h.set(x, s1, L, rs, fs, [], Mc.R.t2(), c2, hH1, {==})
+    +hfix2 = rt.h.fix(x, s2, L, rs, fs, [], hH2)
+    +hp2 = rt.tp.pre_set(x, st, ca, foc, a, v, q, fs, s1, L, Mc.R.t2(), c2, {==}, {==}, {==}, {==}, {==}, {==}, hp1)
+    +hr1_2 = Equal.trans(Maybe<&2, U32>, Lg.Reg(s2, Mc.R.t1()), Lg.Reg(s1, Mc.R.t1()), Some{c1},
+      rt.reg.set_ne(s1, Mc.R.t2(), c2, Mc.R.t1(), lt_t2, {==}), rt.reg.set_eq(s, Mc.R.t1(), c1, lt_t1))
+    +hr2_2 = rt.reg.set_eq(s1, Mc.R.t2(), c2, lt_t2)
+    +ep1 = RO.out.eval_pair_reg(x, m, nx, fi, im, s2, Mc.R.t1(), f, c1, ta, hks2, hr1_2, hoa)
+    +ep2 = RO.out.eval_pair_reg(x, m, nx, fi, im, s2, Mc.R.t2(), f, c2, tb, hks2, hr2_2, hob)
+    +b1 = RO.out.is_tup_cell(m, c1)
+    +b2 = RO.out.is_tup_cell(m, c2)
+    +eand1 = RO.out.eval_op(s2, Cr.Cir.Op.and{}, Mc.M.pair(Mc.R.t1()), Mc.M.pair(Mc.R.t2()), Bool.to_u32(b1), Bool.to_u32(b2), ep1, ep2)
+    +econd1 : {Cr.Cir.eval(rt.wc.c1(), s2) == Some{Bool.to_u32(Bool.and(b1, b2))} : Maybe<&2, U32>} =
+      Equal.trans(Maybe<&2, U32>, Cr.Cir.eval(rt.wc.c1(), s2), Some{U32.and(Bool.to_u32(b1), Bool.to_u32(b2))},
+        Some{Bool.to_u32(Bool.and(b1, b2))}, eand1,
+        Equal.cong(U32, Maybe<&2, U32>, z => Some{z}, U32.and(Bool.to_u32(b1), Bool.to_u32(b2)), Bool.to_u32(Bool.and(b1, b2)),
+          RO.out.bool_to_u32_and(b1, b2)))
+    +W2 = {Mc.M.when(rt.wc.c2(), rt.wc.b2()) : Cr.Cir.Stmt}
+    tw : Lg.Tot.with(funcs, rt.tp.pack_wcon(), s, bud, Q1, Lg.No) =
+      (%Equal.sym(Cr.Cir.Stmt, rt.tp.pack_wcon(), Cr.Cir.Stmt.seq{Mc.M.set(Mc.R.t1(), Mc.M.f(2n, Mc.M.g(Mc.R.focus()))),
+          Cr.Cir.Stmt.seq{Mc.M.set(Mc.R.t2(), Mc.M.f(3n, Mc.M.g(Mc.R.focus()))),
+            Cr.Cir.Stmt.seq{Mc.M.when(rt.wc.c1(), W2), Cr.Cir.Stmt.nop{}}}}, rt.wc.eq_tl()) :
+        Lg.Tot.with(funcs, _, s, bud, Q1, Lg.No)
+      rt.tot_set(funcs, Mc.R.t1(), Mc.M.f(2n, Mc.M.g(Mc.R.focus())),
+        Cr.Cir.Stmt.seq{Mc.M.set(Mc.R.t2(), Mc.M.f(3n, Mc.M.g(Mc.R.focus()))), Cr.Cir.Stmt.seq{Mc.M.when(rt.wc.c1(), W2), Cr.Cir.Stmt.nop{}}},
+        s, bud, Q1, Lg.No, c1, ef2f, lt_t1,
+      rt.tot_set(funcs, Mc.R.t2(), Mc.M.f(3n, Mc.M.g(Mc.R.focus())), Cr.Cir.Stmt.seq{Mc.M.when(rt.wc.c1(), W2), Cr.Cir.Stmt.nop{}},
+        s1, bud, Q1, Lg.No, c2, ef3f, lt_t2,
+      rt.tot_nop(funcs, Mc.M.when(rt.wc.c1(), W2), s2, bud, Q1, Lg.No,
+        rt.tot_when(funcs, rt.wc.c1(), W2, s2, bud, Q1, Lg.No, Bool.to_u32(Bool.and(b1, b2)), econd1,
+          +hnz1 => (
+            +hb12 = rt.tp.bool_true_of_nz(Bool.and(b1, b2), hnz1)
+            +hb1 = K.bool.and_l(b1, b2, hb12)
+            +hb2 = K.bool.and_r(b1, b2, hb12)
+            +htm_a = RO.out.ok_tm(x, m, nx, fi, im, f, c1, ta, hoa)
+            +htm_b = RO.out.ok_tm(x, m, nx, fi, im, f, c2, tb, hob)
+            +hc1 = RO.out.ok_is_cell(x, m, nx, fi, im, f, c1, ta, hoa)
+            +hc2 = RO.out.ok_is_cell(x, m, nx, fi, im, f, c2, tb, hob)
+            -G2 = Lg.Tot.with(funcs, W2, s2, bud, Q1, Lg.No)
+            RO.out.pair_true(x, m, f, c1, ta, htm_a, hb1, G2, +etg1 => +hq1a => (
+            RO.out.pair_true(x, m, f, c2, tb, htm_b, hb2, G2, +etg2 => +hq1b => (
+            rt.tp.tup_q1_decomp(f, x, m, c1, 0n, ta, htm_a, hq1a, G2, +ta1 => +ta2 => +eta => +_hchka => +_hqna => (
+            rt.tp.tup_q1_decomp(f, x, m, c2, 0n, tb, htm_b, hq1b, G2, +tb1 => +tb2 => +etb => +_hchkb => +_hqnb => (
+            +hoa_t : RO.Out.OkCell(x, m, nx, fi, im, f, c1, Bk.Term.Tup{Bk.Quan.Q1{}, ta1, ta2}) =
+              (%eta : RO.Out.OkCell(x, m, nx, fi, im, f, c1, _); hoa)
+            +hob_t : RO.Out.OkCell(x, m, nx, fi, im, f, c2, Bk.Term.Tup{Bk.Quan.Q1{}, tb1, tb2}) =
+              (%etb : RO.Out.OkCell(x, m, nx, fi, im, f, c2, _); hob)
+            RO.out.ok_tup_kids(x, m, nx, fi, im, f, c1, Bk.Quan.Q1{}, ta1, ta2, hoa_t, etg1, G2, +f1 => +eg1 => +hoa1 => +hoa2 => (
+            RO.out.ok_tup_kids(x, m, nx, fi, im, f, c2, Bk.Quan.Q1{}, tb1, tb2, hob_t, etg2, G2, +f2 => +eg2 => +hob1 => +hob2 => (
+              +ef3_1 = RO.out.eval_fd_reg(x, m, nx, fi, im, s2, Mc.R.t1(), 3n, c1, hks2, hr1_2, hc1)
+              +ef3_2 = RO.out.eval_fd_reg(x, m, nx, fi, im, s2, Mc.R.t2(), 3n, c2, hks2, hr2_2, hc2)
+              +el1 = RO.out.eval_is_lab_expr(x, m, nx, fi, im, s2, Mc.M.f(3n, Mc.M.g(Mc.R.t1())), f1, Hp.Fd(3n, m, c1), ta2,
+                Mc.N.unit(), Pg.Program.name.unit(), hks2, ef3_1, hoa2, hku)
+              +el2 = RO.out.eval_is_lab_expr(x, m, nx, fi, im, s2, Mc.M.f(3n, Mc.M.g(Mc.R.t2())), f2, Hp.Fd(3n, m, c2), tb2,
+                Mc.N.unit(), Pg.Program.name.unit(), hks2, ef3_2, hob2, hku)
+              +l1 = RO.out.is_lab_eq(ta2, Pg.Program.name.unit())
+              +l2 = RO.out.is_lab_eq(tb2, Pg.Program.name.unit())
+              +eand2 = RO.out.eval_op(s2, Cr.Cir.Op.and{}, Mc.M.last(Mc.R.t1()), Mc.M.last(Mc.R.t2()), Bool.to_u32(l1), Bool.to_u32(l2), el1, el2)
+              +econd2 : {Cr.Cir.eval(rt.wc.c2(), s2) == Some{Bool.to_u32(Bool.and(l1, l2))} : Maybe<&2, U32>} =
+                Equal.trans(Maybe<&2, U32>, Cr.Cir.eval(rt.wc.c2(), s2), Some{U32.and(Bool.to_u32(l1), Bool.to_u32(l2))},
+                  Some{Bool.to_u32(Bool.and(l1, l2))}, eand2,
+                  Equal.cong(U32, Maybe<&2, U32>, z => Some{z}, U32.and(Bool.to_u32(l1), Bool.to_u32(l2)), Bool.to_u32(Bool.and(l1, l2)),
+                    RO.out.bool_to_u32_and(l1, l2)))
+              rt.tot_when(funcs, rt.wc.c2(), rt.wc.b2(), s2, bud, Q1, Lg.No, Bool.to_u32(Bool.and(l1, l2)), econd2,
+                +hnz2 => (
+                  +hl12 = rt.tp.bool_true_of_nz(Bool.and(l1, l2), hnz2)
+                  +hta2 = rt.tp.is_lab_eq_true(ta2, Pg.Program.name.unit(), K.bool.and_l(l1, l2, hl12))
+                  +htb2 = rt.tp.is_lab_eq_true(tb2, Pg.Program.name.unit(), K.bool.and_r(l1, l2, hl12))
+                  +p1 = Hp.Fd(2n, m, c1)
+                  +k1 = Hp.Fd(2n, m, c2)
+                  +ef_p1 = RO.out.eval_fd_reg(x, m, nx, fi, im, s2, Mc.R.t1(), 2n, c1, hks2, hr1_2, hc1)
+                  +lt_p2 = rt.reg_lt(x, s2, Mc.R.p(), hfix2, {==})
+                  +s3 = Lg.St.set(s2, Mc.R.p(), p1)
+                  +hks3 = RO.out.st_set(x, m, nx, fi, im, s2, Mc.R.p(), p1, hks2)
+                  +hH3 = Hp.h.set(x, s2, L, rs, fs, [], Mc.R.p(), p1, hH2, {==})
+                  +hfix3 = rt.h.fix(x, s3, L, rs, fs, [], hH3)
+                  +hp3 = rt.tp.pre_set(x, st, ca, foc, a, v, q, fs, s2, L, Mc.R.p(), p1, {==}, {==}, {==}, {==}, {==}, {==}, hp2)
+                  +hr2_3 = Equal.trans(Maybe<&2, U32>, Lg.Reg(s3, Mc.R.t2()), Lg.Reg(s2, Mc.R.t2()), Some{c2},
+                    rt.reg.set_ne(s2, Mc.R.p(), p1, Mc.R.t2(), lt_p2, {==}), hr2_2)
+                  +ef_k1 = RO.out.eval_fd_reg(x, m, nx, fi, im, s3, Mc.R.t2(), 2n, c2, hks3, hr2_3, hc2)
+                  +lt_k3 = rt.reg_lt(x, s3, Mc.R.k(), hfix3, {==})
+                  +s4 = Lg.St.set(s3, Mc.R.k(), k1)
+                  +hks4 = RO.out.st_set(x, m, nx, fi, im, s3, Mc.R.k(), k1, hks3)
+                  +hp4 = rt.tp.pre_set(x, st, ca, foc, a, v, q, fs, s3, L, Mc.R.k(), k1, {==}, {==}, {==}, {==}, {==}, {==}, hp3)
+                  +hrp4 = Equal.trans(Maybe<&2, U32>, Lg.Reg(s4, Mc.R.p()), Lg.Reg(s3, Mc.R.p()), Some{p1},
+                    rt.reg.set_ne(s3, Mc.R.k(), k1, Mc.R.p(), lt_k3, {==}), rt.reg.set_eq(s2, Mc.R.p(), p1, lt_p2))
+                  +hrk4 = rt.reg.set_eq(s3, Mc.R.k(), k1, lt_k3)
+                  rt.tot_set(funcs, Mc.R.p(), Mc.M.f(2n, Mc.M.g(Mc.R.t1())),
+                    Cr.Cir.Stmt.seq{Mc.M.set(Mc.R.k(), Mc.M.f(2n, Mc.M.g(Mc.R.t2()))), Cr.Cir.Stmt.seq{Mc.M.when(rt.wc.c3(), rt.wc.b4()), Cr.Cir.Stmt.nop{}}},
+                    s2, bud, Q1, Lg.No, p1, ef_p1, lt_p2,
+                  rt.tot_set(funcs, Mc.R.k(), Mc.M.f(2n, Mc.M.g(Mc.R.t2())), Cr.Cir.Stmt.seq{Mc.M.when(rt.wc.c3(), rt.wc.b4()), Cr.Cir.Stmt.nop{}},
+                    s3, bud, Q1, Lg.No, k1, ef_k1, lt_k3,
+                  rt.wc.stc(extra, x, st, v, q, k, a, b, fs, iv, ok, ca, foc, s4, L, hp4, m, nx, fi, im, hks4,
+                    p1, k1, f1, f2, ta1, tb1, hrp4, hrk4, hoa1, hob1, ta, tb, ta2, tb2, hqv, ha_lab, et, eta, hta2, etb, htb2)))),
+                +hz2 => rt.tp.fb(funcs, x, st, v, q, k, a, b, fs, ca, foc, s2, L, iv, ok, hp2))))))))))))))),
+          +hz1 => rt.tp.fb(funcs, x, st, v, q, k, a, b, fs, ca, foc, s2, L, iv, ok, hp2))))))
+    tw))))))))
+
+def rt.kh.or_elim_f(a: Bool, -b: Bool, +ha: {a == False{} : Bool}, +h: {Bool.or(a, b) == True{} : Bool}) -> {b == True{} : Bool}:
+  match a:
+    case False{}:
+      h
+    case True{}:
+      K.bool.tf({b == True{} : Bool}, ha)
+
+def rt.kh.all_in_vapp_l(+b: U32, +xs: List<&2, U32>, +rest: List<&2, U32>, +x: Hp.Cx, +st: Cr.Cir.State, +L: List<&2, U32>,
+  +hz: {U32.is_zero(b) == False{} : Bool},
+  +h: {Hp.V.all.in(Hp.V.app(b, xs, rest), x, st, L) == True{} : Bool}) ->
+  {Hp.V.all.in(xs, x, st, L) == True{} : Bool}:
+  +h2 = {(%hz : {Hp.V.all.in(Bool.pick(List<&2, U32>, _, rest, List.append(&2, U32, xs, rest)), x, st, L) == True{} : Bool}; h) :
+    {Hp.V.all.in(List.append(&2, U32, xs, rest), x, st, L) == True{} : Bool}}
+  RP.pr.all_in_app_l(xs, rest, x, st, L, h2)
+
+def rt.kh.all_in_vapp_r(+b: U32, +xs: List<&2, U32>, +rest: List<&2, U32>, +x: Hp.Cx, +st: Cr.Cir.State, +L: List<&2, U32>,
+  +h: {Hp.V.all.in(Hp.V.app(b, xs, rest), x, st, L) == True{} : Bool}) ->
+  {Hp.V.all.in(rest, x, st, L) == True{} : Bool}:
+  K.bool.case(U32.is_zero(b), {Hp.V.all.in(rest, x, st, L) == True{} : Bool},
+    hz => (%hz : {Hp.V.all.in(Bool.pick(List<&2, U32>, _, rest, List.append(&2, U32, xs, rest)), x, st, L) == True{} : Bool}; h),
+    hnz =>
+      +h2 = {(%hnz : {Hp.V.all.in(Bool.pick(List<&2, U32>, _, rest, List.append(&2, U32, xs, rest)), x, st, L) == True{} : Bool}; h) :
+        {Hp.V.all.in(List.append(&2, U32, xs, rest), x, st, L) == True{} : Bool}}
+      RP.pr.all_in_app_r(xs, rest, x, st, L, h2))
+
+def rt.kh.vcells_head_in(g: Nat, +x: Hp.Cx, +st: Cr.Cir.State, +L: List<&2, U32>, +c: U32,
+  +hpos: {Nat.is_lt(0n, g) == True{} : Bool},
+  +hall: {Hp.V.all.in(Hp.V.cells(g, Lg.St.cells(st), c), x, st, L) == True{} : Bool}) ->
+  {Hp.V.in(x, st, L, c) == True{} : Bool}:
+  match g:
+    case 0n:
+      K.bool.ff({Hp.V.in(x, st, L, c) == True{} : Bool}, hpos)
+    case 1n+f:
+      +mk = Hp.V.mask(Lg.St.cells(st), c)
+      K.bool.and_l(Hp.V.in(x, st, L, c),
+        Hp.V.all.in(Hp.V.app(U32.and(mk, 1), Hp.V.cells(f, Lg.St.cells(st), Hp.Fd(2n, Lg.St.cells(st), c)),
+          Hp.V.app(U32.and(mk, 2), Hp.V.cells(f, Lg.St.cells(st), Hp.Fd(3n, Lg.St.cells(st), c)), [])), x, st, L),
+        hall)
+
+def rt.kh.vcells_in(+g: Nat, +x: Hp.Cx, +st: Cr.Cir.State, +L: List<&2, U32>, +c: U32, +k: Nat,
+  +hbit: {U32.is_zero(U32.and(Hp.V.mask(Lg.St.cells(st), c), Hp.V.bit(k))) == False{} : Bool},
+  +hall: {Hp.V.all.in(Hp.V.cells(1n+g, Lg.St.cells(st), c), x, st, L) == True{} : Bool}) ->
+  {Hp.V.all.in(Hp.V.cells(g, Lg.St.cells(st), Hp.Fd(k, Lg.St.cells(st), c)), x, st, L) == True{} : Bool}:
+  match k:
+    case 2n:
+      +m = Lg.St.cells(st)
+      +mk = Hp.V.mask(m, c)
+      +r2 = Hp.V.cells(g, m, Hp.Fd(2n, m, c))
+      +r3 = Hp.V.cells(g, m, Hp.Fd(3n, m, c))
+      +hrest = K.bool.and_r(Hp.V.in(x, st, L, c),
+        Hp.V.all.in(Hp.V.app(U32.and(mk, 1), r2, Hp.V.app(U32.and(mk, 2), r3, [])), x, st, L), hall)
+      rt.kh.all_in_vapp_l(U32.and(mk, 1), r2, Hp.V.app(U32.and(mk, 2), r3, []), x, st, L, hbit, hrest)
+    case 3n:
+      +m = Lg.St.cells(st)
+      +mk = Hp.V.mask(m, c)
+      +r2 = Hp.V.cells(g, m, Hp.Fd(2n, m, c))
+      +r3 = Hp.V.cells(g, m, Hp.Fd(3n, m, c))
+      +hrest = K.bool.and_r(Hp.V.in(x, st, L, c),
+        Hp.V.all.in(Hp.V.app(U32.and(mk, 1), r2, Hp.V.app(U32.and(mk, 2), r3, [])), x, st, L), hall)
+      +h3 = rt.kh.all_in_vapp_r(U32.and(mk, 1), r2, Hp.V.app(U32.and(mk, 2), r3, []), x, st, L, hrest)
+      rt.kh.all_in_vapp_l(U32.and(mk, 2), r3, [], x, st, L, hbit, h3)
+    case 0n:
+      +m = Lg.St.cells(st)
+      +mk = Hp.V.mask(m, c)
+      +hz0 = {(%Hs.mask.and_zero(mk) : {U32.is_zero(_) == False{} : Bool}; hbit) : {True{} == False{} : Bool}}
+      K.bool.tf({Hp.V.all.in(Hp.V.cells(g, m, Hp.Fd(0n, m, c)), x, st, L) == True{} : Bool}, hz0)
+    case 1n:
+      +m = Lg.St.cells(st)
+      +mk = Hp.V.mask(m, c)
+      +hz1 = {(%Hs.mask.and_zero(mk) : {U32.is_zero(_) == False{} : Bool}; hbit) : {True{} == False{} : Bool}}
+      K.bool.tf({Hp.V.all.in(Hp.V.cells(g, m, Hp.Fd(1n, m, c)), x, st, L) == True{} : Bool}, hz1)
+    case 4n+p:
+      +m = Lg.St.cells(st)
+      +mk = Hp.V.mask(m, c)
+      +hz4 = {(%Hs.mask.and_zero(mk) : {U32.is_zero(_) == False{} : Bool}; hbit) : {True{} == False{} : Bool}}
+      K.bool.tf({Hp.V.all.in(Hp.V.cells(g, m, Hp.Fd(4n+p, m, c)), x, st, L) == True{} : Bool}, hz4)
+
+def rt.kh.vrc(+g: Nat, +m: Cr.Cir.Cells, +c: U32, +d: Nat, +k: Nat,
+  +htgnz: {U32.is_zero(Hp.Tg(m, c)) == False{} : Bool},
+  +hbit: {U32.is_zero(U32.and(Hp.V.mask(m, c), Hp.V.bit(k))) == False{} : Bool},
+  +hrc: {Hp.V.rc(1n+g, m, c, d) == True{} : Bool}) ->
+  {Hp.V.rc(g, m, Hp.Fd(k, m, c), Nat.add(d, Hs.Tbl.bind(Hp.Tg(m, c), k))) == True{} : Bool}:
+  match k:
+    case 2n:
+      +mk = Hp.V.mask(m, c)
+      +p2 = Hp.V.rc.kid(U32.and(mk, 1), Hp.V.rc(g, m, Hp.Fd(2n, m, c), Nat.add(d, Hs.Tbl.bind(Hp.Tg(m, c), 2n))))
+      +p3 = Hp.V.rc.kid(U32.and(mk, 2), Hp.V.rc(g, m, Hp.Fd(3n, m, c), Nat.add(d, Hs.Tbl.bind(Hp.Tg(m, c), 3n))))
+      +hbody = {(%htgnz : {Bool.pick(Bool, _, U32.is_zero(Hp.Fv(m, c)) || Nat.is_lt(U32.to_nat(Hp.Fd(2n, m, c)), d), p2 && p3) == True{} : Bool}; hrc) :
+        {p2 && p3 == True{} : Bool}}
+      +hp2 = K.bool.and_l(p2, p3, hbody)
+      rt.kh.or_elim_f(U32.is_zero(U32.and(mk, 1)), Hp.V.rc(g, m, Hp.Fd(2n, m, c), Nat.add(d, Hs.Tbl.bind(Hp.Tg(m, c), 2n))), hbit, hp2)
+    case 3n:
+      +mk = Hp.V.mask(m, c)
+      +p2 = Hp.V.rc.kid(U32.and(mk, 1), Hp.V.rc(g, m, Hp.Fd(2n, m, c), Nat.add(d, Hs.Tbl.bind(Hp.Tg(m, c), 2n))))
+      +p3 = Hp.V.rc.kid(U32.and(mk, 2), Hp.V.rc(g, m, Hp.Fd(3n, m, c), Nat.add(d, Hs.Tbl.bind(Hp.Tg(m, c), 3n))))
+      +hbody = {(%htgnz : {Bool.pick(Bool, _, U32.is_zero(Hp.Fv(m, c)) || Nat.is_lt(U32.to_nat(Hp.Fd(2n, m, c)), d), p2 && p3) == True{} : Bool}; hrc) :
+        {p2 && p3 == True{} : Bool}}
+      +hp3 = K.bool.and_r(p2, p3, hbody)
+      rt.kh.or_elim_f(U32.is_zero(U32.and(mk, 2)), Hp.V.rc(g, m, Hp.Fd(3n, m, c), Nat.add(d, Hs.Tbl.bind(Hp.Tg(m, c), 3n))), hbit, hp3)
+    case 0n:
+      +mk = Hp.V.mask(m, c)
+      +hz0 = {(%Hs.mask.and_zero(mk) : {U32.is_zero(_) == False{} : Bool}; hbit) : {True{} == False{} : Bool}}
+      K.bool.tf({Hp.V.rc(g, m, Hp.Fd(0n, m, c), Nat.add(d, Hs.Tbl.bind(Hp.Tg(m, c), 0n))) == True{} : Bool}, hz0)
+    case 1n:
+      +mk = Hp.V.mask(m, c)
+      +hz1 = {(%Hs.mask.and_zero(mk) : {U32.is_zero(_) == False{} : Bool}; hbit) : {True{} == False{} : Bool}}
+      K.bool.tf({Hp.V.rc(g, m, Hp.Fd(1n, m, c), Nat.add(d, Hs.Tbl.bind(Hp.Tg(m, c), 1n))) == True{} : Bool}, hz1)
+    case 4n+p:
+      +mk = Hp.V.mask(m, c)
+      +hz4 = {(%Hs.mask.and_zero(mk) : {U32.is_zero(_) == False{} : Bool}; hbit) : {True{} == False{} : Bool}}
+      K.bool.tf({Hp.V.rc(g, m, Hp.Fd(4n+p, m, c), Nat.add(d, Hs.Tbl.bind(Hp.Tg(m, c), 4n+p))) == True{} : Bool}, hz4)
+
+def rt.kh.aux(g: Nat, +x: Hp.Cx, +st: Cr.Cir.State, +L: List<&2, U32>, +c: U32, +t: Bk.Term, +k: Nat, +u: Bk.Term, +dk: Nat,
+  +eg: {U32.to_nat(Lg.St.next(st)) == g : Nat},
+  +eat: {Hp.V.tm(g, x, Lg.St.cells(st), c, 0n) == Some{t} : Maybe<&2, Bk.Term>},
+  +hrc: {Hp.V.rc(g, Lg.St.cells(st), c, 0n) == True{} : Bool},
+  +hall: {Hp.V.all.in(Hp.V.cells(g, Lg.St.cells(st), c), x, st, L) == True{} : Bool},
+  +etg: {Hp.Tg(Lg.St.cells(st), c) == Hp.V.tag(t) : U32},
+  +htgnz: {U32.is_zero(Hp.V.tag(t)) == False{} : Bool},
+  +hbit_t: {U32.is_zero(U32.and(Hs.Tbl.mask(Hp.V.tag(t)), Hp.V.bit(k))) == False{} : Bool},
+  +hd_t: {Bool.not(U32.is_eq(Hp.V.tag(t), Mc.T.con())) && Bool.not(Nat.is_eq(k, 3n) && Hp.V.has_aux(Hp.V.tag(t))) == True{} : Bool},
+  +ekid: {Hp.V.kid(t, k) == Some{u} : Maybe<&2, Bk.Term>},
+  +edk: {Hs.Tbl.bind(Hp.V.tag(t), k) == dk : Nat}) ->
+  {Hp.V.Held(x, st, L, Hp.Fd(k, Lg.St.cells(st), c), dk, u) &&
+    Hp.V.rc(U32.to_nat(Lg.St.next(st)), Lg.St.cells(st), Hp.Fd(k, Lg.St.cells(st), c), dk) &&
+    Hp.V.all.in(Hp.V.cells(U32.to_nat(Lg.St.next(st)), Lg.St.cells(st), Hp.Fd(k, Lg.St.cells(st), c)), x, st, L) == True{} : Bool}:
+  match g:
+    case 0n:
+      Empty.absurd(
+        {Hp.V.Held(x, st, L, Hp.Fd(k, Lg.St.cells(st), c), dk, u) &&
+          Hp.V.rc(U32.to_nat(Lg.St.next(st)), Lg.St.cells(st), Hp.Fd(k, Lg.St.cells(st), c), dk) &&
+          Hp.V.all.in(Hp.V.cells(U32.to_nat(Lg.St.next(st)), Lg.St.cells(st), Hp.Fd(k, Lg.St.cells(st), c)), x, st, L) == True{} : Bool},
+        (%eat : K.maybe.T(Bk.Term, _); Unit{}))
+    case 1n++f:
+      +m = Lg.St.cells(st)
+      +kid = Hp.Fd(k, m, c)
+      +hchk = Hp.view.chk(1n+f, x, m, c, 0n, t, eat)
+      +hnb = rt.sp.chk_not_build(x, m, c, 0n, t, hchk)
+      +emk = Equal.trans(U32, Hp.V.mask(m, c), Hs.Tbl.mask(Hp.Tg(m, c)), Hs.Tbl.mask(Hp.V.tag(t)),
+        rt.sp.v_mask_not_build(m, c, hnb), Equal.cong(U32, U32, z => Hs.Tbl.mask(z), Hp.Tg(m, c), Hp.V.tag(t), etg))
+      +hbit_tg = {(%Equal.sym(U32, Hp.Tg(m, c), Hp.V.tag(t), etg) :
+        {U32.is_zero(U32.and(Hs.Tbl.mask(_), Hp.V.bit(k))) == False{} : Bool}; hbit_t) :
+        {U32.is_zero(U32.and(Hs.Tbl.mask(Hp.Tg(m, c)), Hp.V.bit(k))) == False{} : Bool}}
+      +hd_tg = {(%Equal.sym(U32, Hp.Tg(m, c), Hp.V.tag(t), etg) :
+        {Bool.not(U32.is_eq(_, Mc.T.con())) && Bool.not(Nat.is_eq(k, 3n) && Hp.V.has_aux(_)) == True{} : Bool}; hd_t) :
+        {Bool.not(U32.is_eq(Hp.Tg(m, c), Mc.T.con())) && Bool.not(Nat.is_eq(k, 3n) && Hp.V.has_aux(Hp.Tg(m, c))) == True{} : Bool}}
+      +hbit_mk = {(%Equal.sym(U32, Hp.V.mask(m, c), Hs.Tbl.mask(Hp.V.tag(t)), emk) :
+        {U32.is_zero(U32.and(_, Hp.V.bit(k))) == False{} : Bool}; hbit_t) :
+        {U32.is_zero(U32.and(Hp.V.mask(m, c), Hp.V.bit(k))) == False{} : Bool}}
+      +htgnz_c = {(%Equal.sym(U32, Hp.Tg(m, c), Hp.V.tag(t), etg) : {U32.is_zero(_) == False{} : Bool}; htgnz) :
+        {U32.is_zero(Hp.Tg(m, c)) == False{} : Bool}}
+      +ebind = Equal.trans(Nat, Hs.Tbl.bind(Hp.Tg(m, c), k), Hs.Tbl.bind(Hp.V.tag(t), k), dk,
+        Equal.cong(U32, Nat, z => Hs.Tbl.bind(z, k), Hp.Tg(m, c), Hp.V.tag(t), etg), edk)
+      +ekid_f = Equal.trans(Maybe<&2, Bk.Term>, Hp.V.tm(f, x, m, kid, dk),
+        Hp.V.tm(f, x, m, kid, Hs.Tbl.bind(Hp.Tg(m, c), k)), Some{u},
+        Equal.cong(Nat, Maybe<&2, Bk.Term>, z => Hp.V.tm(f, x, m, kid, z), dk, Hs.Tbl.bind(Hp.Tg(m, c), k),
+          Equal.sym(Nat, Hs.Tbl.bind(Hp.Tg(m, c), k), dk, ebind)),
+        Equal.trans(Maybe<&2, Bk.Term>, Hp.V.tm(f, x, m, kid, Hs.Tbl.bind(Hp.Tg(m, c), k)), Hp.V.kid(t, k), Some{u},
+          Hp.view.kid(f, x, m, c, 0n, k, t, eat, hbit_tg, hd_tg), ekid))
+      +ef1 = Z.add.comm(f, 1n)
+      +ekid_1 = {(%ef1 : {Hp.V.tm(_, x, m, kid, dk) == Some{u} : Maybe<&2, Bk.Term>};
+        Hp.view.more(f, 1n, x, m, kid, dk, u, ekid_f)) : {Hp.V.tm(1n+f, x, m, kid, dk) == Some{u} : Maybe<&2, Bk.Term>}}
+      +hrc_f = {(%ebind : {Hp.V.rc(f, m, kid, _) == True{} : Bool}; rt.kh.vrc(f, m, c, 0n, k, htgnz_c, hbit_mk, hrc)) :
+        {Hp.V.rc(f, m, kid, dk) == True{} : Bool}}
+      +hrc_1 = {(%ef1 : {Hp.V.rc(_, m, kid, dk) == True{} : Bool};
+        Hp.view.rc_more(f, 1n, m, kid, dk, hrc_f)) : {Hp.V.rc(1n+f, m, kid, dk) == True{} : Bool}}
+      +hcells_f = rt.kh.vcells_in(f, x, st, L, c, k, hbit_mk, hall)
+      +ecells_1 = {(%ef1 : {Hp.V.cells(_, m, kid) == Hp.V.cells(f, m, kid) : List<&2, U32>};
+        RP.pr.vcells_more(f, 1n, x, m, kid, dk, u, ekid_f)) : {Hp.V.cells(1n+f, m, kid) == Hp.V.cells(f, m, kid) : List<&2, U32>}}
+      +hcells_1 = {(%Equal.sym(List<&2, U32>, Hp.V.cells(1n+f, m, kid), Hp.V.cells(f, m, kid), ecells_1) :
+        {Hp.V.all.in(_, x, st, L) == True{} : Bool}; hcells_f) :
+        {Hp.V.all.in(Hp.V.cells(1n+f, m, kid), x, st, L) == True{} : Bool}}
+      +hkin = rt.kh.vcells_head_in(1n+f, x, st, L, kid, {==}, hcells_1)
+      +his = rt.u.v_is_of(Hp.V.tm(1n+f, x, m, kid, dk), u, ekid_1)
+      %Equal.sym(Nat, U32.to_nat(Lg.St.next(st)), 1n+f, eg) :
+        {Hp.V.in(x, st, L, kid) && Hp.V.is(Hp.V.tm(_, x, m, kid, dk), u) && Hp.V.rc(_, m, kid, dk) &&
+          Hp.V.all.in(Hp.V.cells(_, m, kid), x, st, L) == True{} : Bool}
+      K.bool.and_i(Hp.V.in(x, st, L, kid) && Hp.V.is(Hp.V.tm(1n+f, x, m, kid, dk), u) && Hp.V.rc(1n+f, m, kid, dk),
+        Hp.V.all.in(Hp.V.cells(1n+f, m, kid), x, st, L),
+        K.bool.and_i(Hp.V.in(x, st, L, kid) && Hp.V.is(Hp.V.tm(1n+f, x, m, kid, dk), u), Hp.V.rc(1n+f, m, kid, dk),
+          K.bool.and_i(Hp.V.in(x, st, L, kid), Hp.V.is(Hp.V.tm(1n+f, x, m, kid, dk), u), hkin, his), hrc_1), hcells_1)
+
+def rt.kh.held(+x: Hp.Cx, +st: Cr.Cir.State, +L: List<&2, U32>, +c: U32, +t: Bk.Term,
+  +rs: List<&2, Hp.Rt>, +fs: List<&2, A.AF>, +chs: List<&2, Hp.Ch>, +k: Nat, +u: Bk.Term, +dk: Nat,
+  +hH: {Hp.H(x, st, L, Con{Hp.Rt{c, 0n, t}, rs}, fs, chs) == True{} : Bool},
+  +etg: {Hp.Tg(Lg.St.cells(st), c) == Hp.V.tag(t) : U32},
+  +htgnz: {U32.is_zero(Hp.V.tag(t)) == False{} : Bool},
+  +hbit_t: {U32.is_zero(U32.and(Hs.Tbl.mask(Hp.V.tag(t)), Hp.V.bit(k))) == False{} : Bool},
+  +hd_t: {Bool.not(U32.is_eq(Hp.V.tag(t), Mc.T.con())) && Bool.not(Nat.is_eq(k, 3n) && Hp.V.has_aux(Hp.V.tag(t))) == True{} : Bool},
+  +ekid: {Hp.V.kid(t, k) == Some{u} : Maybe<&2, Bk.Term>},
+  +edk: {Hs.Tbl.bind(Hp.V.tag(t), k) == dk : Nat}) ->
+  {Hp.V.Held(x, st, L, Hp.Fd(k, Lg.St.cells(st), c), dk, u) &&
+    Hp.V.rc(U32.to_nat(Lg.St.next(st)), Lg.St.cells(st), Hp.Fd(k, Lg.St.cells(st), c), dk) &&
+    Hp.V.all.in(Hp.V.cells(U32.to_nat(Lg.St.next(st)), Lg.St.cells(st), Hp.Fd(k, Lg.St.cells(st), c)), x, st, L) == True{} : Bool}:
+  -G = {Hp.V.Held(x, st, L, Hp.Fd(k, Lg.St.cells(st), c), dk, u) &&
+    Hp.V.rc(U32.to_nat(Lg.St.next(st)), Lg.St.cells(st), Hp.Fd(k, Lg.St.cells(st), c), dk) &&
+    Hp.V.all.in(Hp.V.cells(U32.to_nat(Lg.St.next(st)), Lg.St.cells(st), Hp.Fd(k, Lg.St.cells(st), c)), x, st, L) == True{} : Bool}
+  rt.sp.p_elim({Hp.V.held.at(x, st, c, 0n, t) == True{} : Bool}, {Hp.V.all.in(Hp.V.cells(U32.to_nat(Lg.St.next(st)), Lg.St.cells(st), c), x, st, L) == True{} : Bool}, G,
+    rt.sp.h_rts_head_in(x, st, L, c, t, rs, fs, chs, hH), +hheld => +hall =>
+  rt.sp.p_elim({Hp.V.tm(U32.to_nat(Lg.St.next(st)), x, Lg.St.cells(st), c, 0n) == Some{t} : Maybe<&2, Bk.Term>}, {Hp.V.rc(U32.to_nat(Lg.St.next(st)), Lg.St.cells(st), c, 0n) == True{} : Bool}, G,
+    rt.sp.v_held_at_parts(x, st, c, t, hheld), +eat => +hrc =>
+  rt.kh.aux(U32.to_nat(Lg.St.next(st)), x, st, L, c, t, k, u, dk, {==}, eat, hrc, hall, etg, htgnz, hbit_t, hd_t, ekid, edk)))
+
+# a kid of a cell c whose Held, rc and all.in hold (not a root)
+def rt.kh.of(+x: Hp.Cx, +st: Cr.Cir.State, +L: List<&2, U32>, +c: U32, +t: Bk.Term, +k: Nat, +u: Bk.Term, +dk: Nat,
+  +hc: {Hp.V.Held(x, st, L, c, 0n, t) &&
+    Hp.V.rc(U32.to_nat(Lg.St.next(st)), Lg.St.cells(st), c, 0n) &&
+    Hp.V.all.in(Hp.V.cells(U32.to_nat(Lg.St.next(st)), Lg.St.cells(st), c), x, st, L) == True{} : Bool},
+  +etg: {Hp.Tg(Lg.St.cells(st), c) == Hp.V.tag(t) : U32},
+  +htgnz: {U32.is_zero(Hp.V.tag(t)) == False{} : Bool},
+  +hbit_t: {U32.is_zero(U32.and(Hs.Tbl.mask(Hp.V.tag(t)), Hp.V.bit(k))) == False{} : Bool},
+  +hd_t: {Bool.not(U32.is_eq(Hp.V.tag(t), Mc.T.con())) && Bool.not(Nat.is_eq(k, 3n) && Hp.V.has_aux(Hp.V.tag(t))) == True{} : Bool},
+  +ekid: {Hp.V.kid(t, k) == Some{u} : Maybe<&2, Bk.Term>},
+  +edk: {Hs.Tbl.bind(Hp.V.tag(t), k) == dk : Nat}) ->
+  {Hp.V.Held(x, st, L, Hp.Fd(k, Lg.St.cells(st), c), dk, u) &&
+    Hp.V.rc(U32.to_nat(Lg.St.next(st)), Lg.St.cells(st), Hp.Fd(k, Lg.St.cells(st), c), dk) &&
+    Hp.V.all.in(Hp.V.cells(U32.to_nat(Lg.St.next(st)), Lg.St.cells(st), Hp.Fd(k, Lg.St.cells(st), c)), x, st, L) == True{} : Bool}:
+  +m = Lg.St.cells(st)
+  +g = U32.to_nat(Lg.St.next(st))
+  +h12 = rt.sp.and_l(Hp.V.Held(x, st, L, c, 0n, t) && Hp.V.rc(g, m, c, 0n), Hp.V.all.in(Hp.V.cells(g, m, c), x, st, L), hc)
+  +hall = rt.sp.and_r(Hp.V.Held(x, st, L, c, 0n, t) && Hp.V.rc(g, m, c, 0n), Hp.V.all.in(Hp.V.cells(g, m, c), x, st, L), hc)
+  +hheld = rt.sp.and_l(Hp.V.Held(x, st, L, c, 0n, t), Hp.V.rc(g, m, c, 0n), h12)
+  +hrc = rt.sp.and_r(Hp.V.Held(x, st, L, c, 0n, t), Hp.V.rc(g, m, c, 0n), h12)
+  +his = rt.sp.and_r(Hp.V.in(x, st, L, c), Hp.V.is(Hp.V.at(x, st, c, 0n), t), hheld)
+  +eat = rt.sp.v_is_some(Hp.V.at(x, st, c, 0n), t, his)
+  rt.kh.aux(g, x, st, L, c, t, k, u, dk, {==}, eat, hrc, hall, etg, htgnz, hbit_t, hd_t, ekid, edk)
+
+def rt.cn.incQ(+x: Hp.Cx, +st: Cr.Cir.State, +L: List<&2, U32>, +rs: List<&2, Hp.Rt>,
+  +fs: List<&2, A.AF>, +chs: List<&2, Hp.Ch>, +c: U32, +d: Nat, +t: Bk.Term, +cs: List<&2, U32>, s2: Cr.Cir.State) -> Type:
+  {Hp.H(x, s2, L, Con{Hp.Rt{c, d, t}, rs}, fs, chs) && Hp.Agree(L, Lg.St.cells(st), Lg.St.cells(s2)) &&
+    U32.is_eq(Lg.St.next(s2), Lg.St.next(st)) && Nat.is_le(R.Stat(s2), R.Stat(st)) &&
+    I.ImgOK.agree(x, Lg.St.cells(st), Lg.St.cells(s2)) && Hp.Agree(cs, Lg.St.cells(st), Lg.St.cells(s2)) == True{} : Bool}
+
+def rt.cn.inc_pack(+x: Hp.Cx, +st: Cr.Cir.State, +st2: Cr.Cir.State, +L: List<&2, U32>, +rs: List<&2, Hp.Rt>,
+  +fs: List<&2, A.AF>, +chs: List<&2, Hp.Ch>, +c: U32, +d: Nat, +t: Bk.Term, +cs: List<&2, U32>,
+  p: rt.cn.incQ(x, st, L, rs, fs, chs, c, d, t, cs, st2) & {R.Same(st, st2, []) == True{} : Bool}) ->
+  {Hp.H(x, st2, L, Con{Hp.Rt{c, d, t}, rs}, fs, chs) && R.Kept(st, st2, L, []) &&
+    U32.is_eq(Lg.St.next(st2), Lg.St.next(st)) && Nat.is_le(R.Stat(st2), R.Stat(st)) &&
+    I.ImgOK.agree(x, Lg.St.cells(st), Lg.St.cells(st2)) && Hp.Agree(cs, Lg.St.cells(st), Lg.St.cells(st2)) == True{} : Bool}:
+  match p:
+    case Tuple{+h, hs}:
+      +A0 = Hp.H(x, st2, L, Con{Hp.Rt{c, d, t}, rs}, fs, chs) && Hp.Agree(L, Lg.St.cells(st), Lg.St.cells(st2)) &&
+        U32.is_eq(Lg.St.next(st2), Lg.St.next(st)) && Nat.is_le(R.Stat(st2), R.Stat(st)) &&
+        I.ImgOK.agree(x, Lg.St.cells(st), Lg.St.cells(st2))
+      +h0 = K.bool.and_l(A0, Hp.Agree(cs, Lg.St.cells(st), Lg.St.cells(st2)), h)
+      +hc = K.bool.and_r(A0, Hp.Agree(cs, Lg.St.cells(st), Lg.St.cells(st2)), h)
+      +hp = RP.pr.inc_post_pack(x, st, st2, L, rs, fs, chs, c, d, t, Tuple{h0, hs})
+      K.bool.and_i(Hp.H(x, st2, L, Con{Hp.Rt{c, d, t}, rs}, fs, chs) && R.Kept(st, st2, L, []) &&
+        U32.is_eq(Lg.St.next(st2), Lg.St.next(st)) && Nat.is_le(R.Stat(st2), R.Stat(st)) &&
+        I.ImgOK.agree(x, Lg.St.cells(st), Lg.St.cells(st2)), Hp.Agree(cs, Lg.St.cells(st), Lg.St.cells(st2)), hp, hc)
+
+# R.inc.spec (routines/prims.bend), with Agree on any cells cs (inc writes only field 1)
+def rt.cn.inc(+funcs: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +st: Cr.Cir.State, +L: List<&2, U32>,
+  +rs: List<&2, Hp.Rt>, +fs: List<&2, A.AF>, +chs: List<&2, Hp.Ch>, +r: Nat, +c: U32, +d: Nat, +t: Bk.Term,
+  +hs: {Hp.H(x, st, L, rs, fs, chs) == True{} : Bool},
+  +hr: {Lg.Reg(st, r) == Some{c} : Maybe<&2, U32>},
+  +hn: {Hp.V.Held(x, st, L, c, d, t) && Hp.V.rc(U32.to_nat(Lg.St.next(st)), Lg.St.cells(st), c, d) &&
+    Hp.V.all.in(Hp.V.cells(U32.to_nat(Lg.St.next(st)), Lg.St.cells(st), c), x, st, L) == True{} : Bool},
+  +hb: {Nat.is_le(List.length(&2, Hp.Rt, rs), 64n) == True{} : Bool},
+  +cs: List<&2, U32>) ->
+  Lg.Tot.with(funcs, Mc.M.inc(r), st, 0n,
+    s2 => {Hp.H(x, s2, L, Con{Hp.Rt{c, d, t}, rs}, fs, chs) && R.Kept(st, s2, L, []) &&
+      U32.is_eq(Lg.St.next(s2), Lg.St.next(st)) && Nat.is_le(R.Stat(s2), R.Stat(st)) &&
+      I.ImgOK.agree(x, Lg.St.cells(st), Lg.St.cells(s2)) && Hp.Agree(cs, Lg.St.cells(st), Lg.St.cells(s2)) == True{} : Bool},
+    Lg.No):
+  +m = Lg.St.cells(st)
+  +hroom = RP.pr.h_room(x, st, L, rs, fs, chs, hs)
+  +h12 = K.bool.and_l(Hp.V.Held(x, st, L, c, d, t) && Hp.V.rc(U32.to_nat(Lg.St.next(st)), m, c, d),
+    Hp.V.all.in(Hp.V.cells(U32.to_nat(Lg.St.next(st)), m, c), x, st, L), hn)
+  +hheld = K.bool.and_l(Hp.V.Held(x, st, L, c, d, t), Hp.V.rc(U32.to_nat(Lg.St.next(st)), m, c, d), h12)
+  +hin_c = K.bool.and_l(Hp.V.in(x, st, L, c), Hp.V.is(Hp.V.at(x, st, c, d), t), hheld)
+  +hvis = K.bool.and_r(Hp.V.in(x, st, L, c), Hp.V.is(Hp.V.at(x, st, c, d), t), hheld)
+  +hnz = RP.pr.vis_elim(Hp.V.at(x, st, c, d), t, {U32.is_zero(c) == False{} : Bool}, hvis,
+    etm => RP.pr.vtm_nonzero(U32.to_nat(Lg.St.next(st)), x, m, c, d, t, etm))
+  +hc = RP.pr.in_is_cell(x, st, L, c, hroom, hin_c)
+  t_inner = K.bool.case(Hp.Fl(m, c, Mc.F.static()),
+    Lg.Tot.with(funcs, Mc.M.when(Mc.M.not(Mc.M.flag(Mc.M.g(r), Mc.F.static())), Mc.M.st(1n, Mc.M.g(r), Mc.M.add(Mc.M.f(1n, Mc.M.g(r)), Mc.M.c(1)))),
+      st, 0n, s2 => rt.cn.incQ(x, st, L, rs, fs, chs, c, d, t, cs, s2), Lg.No),
+    hst => (
+      +ec = Equal.trans(Maybe<&2, U32>, Cr.Cir.eval(Mc.M.not(Mc.M.flag(Mc.M.g(r), Mc.F.static())), st),
+        Some{Bool.pick(U32, Hp.Fl(m, c, Mc.F.static()), 0, 1)}, Some{0},
+        RP.pr.inc_eval_nstat(r, st, c, hr, hc),
+        Equal.cong(Bool, Maybe<&2, U32>, z => Some{Bool.pick(U32, z, 0, 1)}, Hp.Fl(m, c, Mc.F.static()), True{}, hst))
+      +hh = RP.pr.inc_h_static(x, st, L, rs, fs, chs, c, d, t, hs, hn, hst)
+      +b2 = K.bool.and_i(Hp.H(x, st, L, Con{Hp.Rt{c, d, t}, rs}, fs, chs), Hp.Agree(L, m, m), hh, Hp.agree.refl(L, m))
+      +b3 = K.bool.and_i(Hp.H(x, st, L, Con{Hp.Rt{c, d, t}, rs}, fs, chs) && Hp.Agree(L, m, m), U32.is_eq(Lg.St.next(st), Lg.St.next(st)), b2, RP.pr.u32_eq_refl(Lg.St.next(st)))
+      +b4 = K.bool.and_i(Hp.H(x, st, L, Con{Hp.Rt{c, d, t}, rs}, fs, chs) && Hp.Agree(L, m, m) && U32.is_eq(Lg.St.next(st), Lg.St.next(st)),
+        Nat.is_le(R.Stat(st), R.Stat(st)), b3, RP.pr.nat_le_refl(R.Stat(st)))
+      +q = K.bool.and_i(Hp.H(x, st, L, Con{Hp.Rt{c, d, t}, rs}, fs, chs) && Hp.Agree(L, m, m) && U32.is_eq(Lg.St.next(st), Lg.St.next(st)) &&
+        Nat.is_le(R.Stat(st), R.Stat(st)), I.ImgOK.agree(x, m, m), b4, RP.pr.imgok_agree_refl(x, m))
+      +q2 = K.bool.and_i(Hp.H(x, st, L, Con{Hp.Rt{c, d, t}, rs}, fs, chs) && Hp.Agree(L, m, m) && U32.is_eq(Lg.St.next(st), Lg.St.next(st)) &&
+        Nat.is_le(R.Stat(st), R.Stat(st)) && I.ImgOK.agree(x, m, m), Hp.Agree(cs, m, m), q, Hp.agree.refl(cs, m))
+      Lg.tot.if.go(funcs, False{}, Mc.M.not(Mc.M.flag(Mc.M.g(r), Mc.F.static())),
+        Mc.M.st(1n, Mc.M.g(r), Mc.M.add(Mc.M.f(1n, Mc.M.g(r)), Mc.M.c(1))), Cr.Cir.Stmt.nop{},
+        st, 0n, s2 => rt.cn.incQ(x, st, L, rs, fs, chs, c, d, t, cs, s2), Lg.No, 0, ec,
+        RP.pr.tot_nop(funcs, st, 0n, s2 => rt.cn.incQ(x, st, L, rs, fs, chs, c, d, t, cs, s2), q2))),
+    hns => (
+      +ec = Equal.trans(Maybe<&2, U32>, Cr.Cir.eval(Mc.M.not(Mc.M.flag(Mc.M.g(r), Mc.F.static())), st),
+        Some{Bool.pick(U32, Hp.Fl(m, c, Mc.F.static()), 0, 1)}, Some{1},
+        RP.pr.inc_eval_nstat(r, st, c, hr, hc),
+        Equal.cong(Bool, Maybe<&2, U32>, z => Some{Bool.pick(U32, z, 0, 1)}, Hp.Fl(m, c, Mc.F.static()), False{}, hns))
+      +v = U32.add(Hp.Fd(1n, m, c), 1)
+      +st2 = Lg.St.store(st, 1n, c, v)
+      +m2 = Cr.Cir.Cells.set(m, c, Cr.Cir.Cell.set(1n, Cr.Cir.Cells.get(m, c), v))
+      +ecells = RP.pr.st_store_cells(st, 1n, c, v)
+      +hmL = RP.pr.or_elim(K.Mem(L, c), Hp.V.img(x, m, c), {K.Mem(L, c) == True{} : Bool}, hin_c,
+        hm => hm,
+        himg => K.bool.tf2({K.Mem(L, c) == True{} : Bool}, Hp.Fl(m, c, Mc.F.static()),
+          K.bool.and_r(Bool.not(U32.is_zero(c)) && U32.is_le(c, Hp.Cx.im(x)), Hp.Fl(m, c, Mc.F.static()), himg), hns))
+      +hlt_im_c = RP.pr.mem_L_gt_im(x, st, L, c, hroom, hmL)
+      +hout = K.bool.or_l(U32.is_lt(Hp.Cx.im(x), c),
+        Nat.is_eq(1n, 1n) && (U32.is_lt(c, Mc.I.table()) || U32.is_le(Mc.I.book(), c)), hlt_im_c)
+      +hh = RP.pr.inc_h_nonstatic(x, st, L, rs, fs, chs, c, d, t, hs, hn, hb, hns)
+      +hag = Equal.trans(Bool, Hp.Agree(L, m, Lg.St.cells(st2)), Hp.Agree(L, m, m2), True{},
+        Equal.cong(Cr.Cir.Cells, Bool, z => Hp.Agree(L, m, z), Lg.St.cells(st2), m2, ecells), Hp.agree.store1(L, m, c, v))
+      +hnx = Equal.trans(Bool, U32.is_eq(Lg.St.next(st2), Lg.St.next(st)), U32.is_eq(Lg.St.next(st), Lg.St.next(st)), True{},
+        Equal.cong(U32, Bool, z => U32.is_eq(z, Lg.St.next(st)), Lg.St.next(st2), Lg.St.next(st), RP.pr.st_store_next(st, 1n, c, v)),
+        RP.pr.u32_eq_refl(Lg.St.next(st)))
+      +estat = Equal.trans(Nat, R.Stat(st2), R.Stat.go(R.Mem.cells(st), m2, Lg.St.first(st)), R.Stat(st),
+        {(
+          %Equal.sym(U32, Lg.St.next(st2), Lg.St.next(st), RP.pr.st_store_next(st, 1n, c, v)) :
+            {R.Stat.go(Nat.sub(U32.to_nat(_), U32.to_nat(Lg.St.first(st2))), Lg.St.cells(st2), Lg.St.first(st2)) ==
+              R.Stat.go(R.Mem.cells(st), m2, Lg.St.first(st)) : Nat}
+          %Equal.sym(U32, Lg.St.first(st2), Lg.St.first(st), RP.pr.st_store_first(st, 1n, c, v)) :
+            {R.Stat.go(Nat.sub(U32.to_nat(Lg.St.next(st)), U32.to_nat(_)), Lg.St.cells(st2), _) ==
+              R.Stat.go(R.Mem.cells(st), m2, Lg.St.first(st)) : Nat}
+          Equal.cong(Cr.Cir.Cells, Nat, z => R.Stat.go(R.Mem.cells(st), z, Lg.St.first(st)), Lg.St.cells(st2), m2, ecells)) :
+          {R.Stat(st2) == R.Stat.go(R.Mem.cells(st), m2, Lg.St.first(st)) : Nat}},
+        RP.pr.store1_stat_go(R.Mem.cells(st), m, c, v, Lg.St.first(st)))
+      +hst = Equal.trans(Bool, Nat.is_le(R.Stat(st2), R.Stat(st)), Nat.is_le(R.Stat(st), R.Stat(st)), True{},
+        Equal.cong(Nat, Bool, z => Nat.is_le(z, R.Stat(st)), R.Stat(st2), R.Stat(st), estat), RP.pr.nat_le_refl(R.Stat(st)))
+      +hi = Equal.trans(Bool, I.ImgOK.agree(x, m, Lg.St.cells(st2)), I.ImgOK.agree(x, m, m2), True{},
+        Equal.cong(Cr.Cir.Cells, Bool, z => I.ImgOK.agree(x, m, z), Lg.St.cells(st2), m2, ecells),
+        I.img.store(x, m, c, 1n, v, hout))
+      +b2 = K.bool.and_i(Hp.H(x, st2, L, Con{Hp.Rt{c, d, t}, rs}, fs, chs), Hp.Agree(L, m, Lg.St.cells(st2)), hh, hag)
+      +b3 = K.bool.and_i(Hp.H(x, st2, L, Con{Hp.Rt{c, d, t}, rs}, fs, chs) && Hp.Agree(L, m, Lg.St.cells(st2)),
+        U32.is_eq(Lg.St.next(st2), Lg.St.next(st)), b2, hnx)
+      +b4 = K.bool.and_i(Hp.H(x, st2, L, Con{Hp.Rt{c, d, t}, rs}, fs, chs) && Hp.Agree(L, m, Lg.St.cells(st2)) &&
+        U32.is_eq(Lg.St.next(st2), Lg.St.next(st)), Nat.is_le(R.Stat(st2), R.Stat(st)), b3, hst)
+      +q = K.bool.and_i(Hp.H(x, st2, L, Con{Hp.Rt{c, d, t}, rs}, fs, chs) && Hp.Agree(L, m, Lg.St.cells(st2)) &&
+        U32.is_eq(Lg.St.next(st2), Lg.St.next(st)) && Nat.is_le(R.Stat(st2), R.Stat(st)),
+        I.ImgOK.agree(x, m, Lg.St.cells(st2)), b4, hi)
+      +hagcs = Equal.trans(Bool, Hp.Agree(cs, m, Lg.St.cells(st2)), Hp.Agree(cs, m, m2), True{},
+        Equal.cong(Cr.Cir.Cells, Bool, z => Hp.Agree(cs, m, z), Lg.St.cells(st2), m2, ecells), Hp.agree.store1(cs, m, c, v))
+      +q2 = K.bool.and_i(Hp.H(x, st2, L, Con{Hp.Rt{c, d, t}, rs}, fs, chs) && Hp.Agree(L, m, Lg.St.cells(st2)) &&
+        U32.is_eq(Lg.St.next(st2), Lg.St.next(st)) && Nat.is_le(R.Stat(st2), R.Stat(st)) &&
+        I.ImgOK.agree(x, m, Lg.St.cells(st2)), Hp.Agree(cs, m, Lg.St.cells(st2)), q, hagcs)
+      Lg.tot.if.go(funcs, False{}, Mc.M.not(Mc.M.flag(Mc.M.g(r), Mc.F.static())),
+        Mc.M.st(1n, Mc.M.g(r), Mc.M.add(Mc.M.f(1n, Mc.M.g(r)), Mc.M.c(1))), Cr.Cir.Stmt.nop{},
+        st, 0n, s2 => rt.cn.incQ(x, st, L, rs, fs, chs, c, d, t, cs, s2), Lg.No, 1, ec,
+        RP.pr.tot_store(funcs, 1n, Mc.M.g(r), Mc.M.add(Mc.M.f(1n, Mc.M.g(r)), Mc.M.c(1)),
+          st, 0n, s2 => rt.cn.incQ(x, st, L, rs, fs, chs, c, d, t, cs, s2), c, v, hr, RP.pr.inc_eval_add1(r, st, c, hr, hc), hc, q2))))
+  t0 = Lg.tot.if.go(funcs, False{}, Mc.M.ne(Mc.M.g(r), Mc.M.c(0)),
+    Mc.M.when(Mc.M.not(Mc.M.flag(Mc.M.g(r), Mc.F.static())), Mc.M.st(1n, Mc.M.g(r), Mc.M.add(Mc.M.f(1n, Mc.M.g(r)), Mc.M.c(1)))),
+    Cr.Cir.Stmt.nop{}, st, 0n, s2 => rt.cn.incQ(x, st, L, rs, fs, chs, c, d, t, cs, s2), Lg.No, 1, RP.pr.inc_eval_ne(r, st, c, hr, hnz), t_inner)
+  ts = RP.pr.tot_same(funcs, Mc.M.inc(r), st, 0n, [], s2 => rt.cn.incQ(x, st, L, rs, fs, chs, c, d, t, cs, s2), Lg.No, {==}, {==}, t0)
+  Lg.tot.wk.go(funcs, False{}, Mc.M.inc(r), st, 0n, 0n, s2 => rt.cn.incQ(x, st, L, rs, fs, chs, c, d, t, cs, s2) & {R.Same(st, s2, []) == True{} : Bool},
+    s2 => {Hp.H(x, s2, L, Con{Hp.Rt{c, d, t}, rs}, fs, chs) && R.Kept(st, s2, L, []) &&
+      U32.is_eq(Lg.St.next(s2), Lg.St.next(st)) && Nat.is_le(R.Stat(s2), R.Stat(st)) &&
+      I.ImgOK.agree(x, m, Lg.St.cells(s2)) && Hp.Agree(cs, m, Lg.St.cells(s2)) == True{} : Bool},
+    Lg.No, Lg.No, {==}, s2 => p => rt.cn.inc_pack(x, st, s2, L, rs, fs, chs, c, d, t, cs, p), k => s2 => h => h, ts)
+
 def rt.tp.dispatch_j(+extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +st: Cr.Cir.State, +v: Bk.Term, +q: Bk.Quan,
   +k: Bool, +a: Bk.Term, +b: Bk.Term, +fs: List<&2, A.AF>,
   +iv: {R.MInv(x, st, A.AS{True{}, v, Con{A.AF{A.FK.tupa{}, q, k, a, b}, fs}}) == True{} : Bool},
@@ -13829,8 +14594,11 @@ def rt.tp.dispatch_j(+extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +st: Cr.Cir.State
       +ei = rt.tp.idx_of_hit(Hp.Fd(2n, Lg.St.cells(s), ca), Mc.N.wnil(), 1n, hsub, ej)
       rt.tp.arm_wnil(extra, x, st, v, q, k, a, b, fs, iv, ok, ca, foc, s, L, hp, htag_x, hqt, ei)
     case 2n:
+      +hsub : {U32.to_nat(U32.sub(Mc.N.wcon(), 2)) == 2n : Nat} = {==}
+      +ei = rt.tp.idx_of_hit(Hp.Fd(2n, Lg.St.cells(s), ca), Mc.N.wcon(), 2n, hsub, ej)
       rt.tp.dispatch_pair(extra, x, st, v, q, k, a, b, fs, iv, ok, ca, foc, s, L, hp,
-        rt.tp.pack_wcon(), +htag => +hq1 => ?TODO)
+        rt.tp.pack_wcon(), +htag => +hq1 => rt.tp.arm_wcon(extra, x, st, v, q, k, a, b, fs, iv, ok, ca, foc, s, L, hp,
+          htag_x, hqt, ei, htag, hq1))
     case 3n: rt.tp.dispatch_nop(extra, x, st, v, q, k, a, b, fs, iv, ok, ca, foc, s, L, hp)
     case 4n: rt.tp.dispatch_nop(extra, x, st, v, q, k, a, b, fs, iv, ok, ca, foc, s, L, hp)
     case 5n: rt.tp.dispatch_nop(extra, x, st, v, q, k, a, b, fs, iv, ok, ca, foc, s, L, hp)
