@@ -46,7 +46,6 @@ import ../../Codegen/sem_inline_prims.bend as IPr
 import ../routines/out.bend as RO
 import ./prim_paths.bend as PP
 
-import ./prim_name.bend as PN
 def pp2.file() -> Unit:
   Unit{}
 
@@ -793,24 +792,24 @@ def pp2.ushl(+funcs: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +st: Cr.Cir.State, +s0: A
 # ---------------
 
 def pp2.fail_h(+x: Hp.Cx, +st: Cr.Cir.State, +q: Bk.Quan, +g: Bk.Term, +a: Bk.Term, +fs: List<&2, A.AF>,
-  +Lr: List<&2, U32>, +cx: U32, +cy: U32, +s: Cr.Cir.State, +f: PP.pp.Fail(x, st, q, g, a, fs, Lr, cx, cy)(s)) ->
+  +Lr: List<&2, U32>, +cx: U32, +cy: U32, +s: Cr.Cir.State, f: PP.pp.Fail(x, st, q, g, a, fs, Lr, cx, cy)(s)) ->
   {Hp.H(x, s, Lr, [Hp.Rt{cx, 0n, g}, Hp.Rt{cy, 0n, a}], fs, []) == True{} : Bool}:
   PP.pp.fail_elim(x, st, q, g, a, fs, Lr, cx, cy, s, f, {Hp.H(x, s, Lr, [Hp.Rt{cx, 0n, g}, Hp.Rt{cy, 0n, a}], fs, []) == True{} : Bool},
     +_ => +_ => +_ => +_ => +_ => +_ => +_ => +hH => hH)
 
 def pp2.fail_ry(+x: Hp.Cx, +st: Cr.Cir.State, +q: Bk.Quan, +g: Bk.Term, +a: Bk.Term, +fs: List<&2, A.AF>,
-  +Lr: List<&2, U32>, +cx: U32, +cy: U32, +s: Cr.Cir.State, +f: PP.pp.Fail(x, st, q, g, a, fs, Lr, cx, cy)(s)) ->
+  +Lr: List<&2, U32>, +cx: U32, +cy: U32, +s: Cr.Cir.State, f: PP.pp.Fail(x, st, q, g, a, fs, Lr, cx, cy)(s)) ->
   {Lg.Reg(s, Mc.R.y()) == Some{cy} : Maybe<&2, U32>}:
   PP.pp.fail_elim(x, st, q, g, a, fs, Lr, cx, cy, s, f, {Lg.Reg(s, Mc.R.y()) == Some{cy} : Maybe<&2, U32>},
     +_ => +_ => +_ => +_ => +_ => +hry => +_ => +_ => hry)
 
 def pp2.fail_fix(+x: Hp.Cx, +st: Cr.Cir.State, +q: Bk.Quan, +g: Bk.Term, +a: Bk.Term, +fs: List<&2, A.AF>,
-  +Lr: List<&2, U32>, +cx: U32, +cy: U32, +s: Cr.Cir.State, +f: PP.pp.Fail(x, st, q, g, a, fs, Lr, cx, cy)(s)) ->
+  +Lr: List<&2, U32>, +cx: U32, +cy: U32, +s: Cr.Cir.State, f: PP.pp.Fail(x, st, q, g, a, fs, Lr, cx, cy)(s)) ->
   {Hp.Fix(x, s) == True{} : Bool}:
   MvC.cl.h_fix(x, s, Lr, [Hp.Rt{cx, 0n, g}, Hp.Rt{cy, 0n, a}], fs, [], pp2.fail_h(x, st, q, g, a, fs, Lr, cx, cy, s, f))
 
 def pp2.fail_oy(+x: Hp.Cx, +st: Cr.Cir.State, +q: Bk.Quan, +g: Bk.Term, +a: Bk.Term, +fs: List<&2, A.AF>,
-  +Lr: List<&2, U32>, +cx: U32, +cy: U32, +s: Cr.Cir.State, +f: PP.pp.Fail(x, st, q, g, a, fs, Lr, cx, cy)(s)) ->
+  +Lr: List<&2, U32>, +cx: U32, +cy: U32, +s: Cr.Cir.State, f: PP.pp.Fail(x, st, q, g, a, fs, Lr, cx, cy)(s)) ->
   RO.Out.OkCell(x, Lg.St.cells(s), Lg.St.next(s), Lg.St.first(s), Lg.St.image(s), U32.to_nat(Lg.St.next(s)), cy, a):
   Ret.rt.tp.out_ok(x, s, Lr, [Hp.Rt{cx, 0n, g}], fs, [], cy, a,
     Hp.h.rts_swap(x, s, Lr, [], Hp.Rt{cx, 0n, g}, Hp.Rt{cy, 0n, a}, [], fs, [], pp2.fail_h(x, st, q, g, a, fs, Lr, cx, cy, s, f)))
@@ -853,7 +852,6 @@ def pp2.nsub(+funcs: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +st: Cr.Cir.State, +s0: A
   hm1: @+hle: {U32.is_le(w1, w2) == False{} : Bool} -> A.AO.ok_multi(Hp.Cx.ds(x), s0, A.AO.next{A.AS{True{}, Hp.V.nat(U32.to_nat(U32.sub(w1, w2))), fs}})) ->
   Lg.Tot.with(funcs, Mc.M.do([pp2.nn_sw()]), u2, Me.Budget(x, st, s0), PP.pp.FM(x, st, s0, q, g, a, fs, Lr, cx, cy), Lg.No):
   +d = U32.sub(w1, w2)
-  +Qw = s => Lg.Tot.with(funcs, Mc.M.do([Mc.M.set(Mc.R.wok(), Mc.M.c(1))]), s, Me.Budget(x, st, s0), PP.pp.FM(x, st, s0, q, g, a, fs, Lr, cx, cy), Lg.No)
   +hev = MvC.cl.ev_op(Cr.Cir.Op.sub{}, Mc.M.g(Mc.R.t1()), Mc.M.g(Mc.R.t2()), x, u2, Lr, [], w1, w2,
     MvC.cl.ev_get(Mc.R.t1(), x, u2, Lr, [], w1, {==}, hrt1), MvC.cl.ev_get(Mc.R.t2(), x, u2, Lr, [], w2, {==}, hrt2))
   +he : {R.Evs([Mc.M.c(Mc.M.h.nat()), Mc.M.sub(Mc.M.g(Mc.R.t1()), Mc.M.g(Mc.R.t2())), Mc.M.c(0)], x, u2, Lr, []) == Some{[Mc.M.h.nat(), d, 0]} : Maybe<&2, List<&2, U32>>} =
@@ -863,14 +861,14 @@ def pp2.nsub(+funcs: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +st: Cr.Cir.State, +s0: A
     PP.pp.seq(funcs, pp2.nsub_if(), Mc.M.do([Mc.M.set(Mc.R.wok(), Mc.M.c(1))]), u2, Me.Budget(x, st, s0), PP.pp.FM(x, st, s0, q, g, a, fs, Lr, cx, cy), Lg.No,
       PP.pp.if_bf(funcs, Mc.M.le(Mc.M.g(Mc.R.t1()), Mc.M.g(Mc.R.t2())), Mc.M.set(Mc.R.n(), Mc.M.c(Mc.I.zero())),
         Mc.M.make(Mc.R.n(), Mc.M.c(Mc.M.h.nat()), Mc.M.sub(Mc.M.g(Mc.R.t1()), Mc.M.g(Mc.R.t2())), Mc.M.c(0)),
-        u2, Me.Budget(x, st, s0), Qw, Lg.No, U32.is_le(w1, w2), MvC.cl.eval_op(Cr.Cir.Op.le_u{}, Mc.M.g(Mc.R.t1()), Mc.M.g(Mc.R.t2()), u2, w1, w2, hrt1, hrt2),
+        u2, Me.Budget(x, st, s0), (s => Lg.Tot.with(funcs, Mc.M.do([Mc.M.set(Mc.R.wok(), Mc.M.c(1))]), s, Me.Budget(x, st, s0), PP.pp.FM(x, st, s0, q, g, a, fs, Lr, cx, cy), Lg.No)), Lg.No, U32.is_le(w1, w2), MvC.cl.eval_op(Cr.Cir.Op.le_u{}, Mc.M.g(Mc.R.t1()), Mc.M.g(Mc.R.t2()), u2, w1, w2, hrt1, hrt2),
         PP.pp.Fail(x, st, q, g, a, fs, Lr, cx, cy)(u2),
         +hle => f3 => PP.pp.wkq(funcs, Mc.M.set(Mc.R.n(), Mc.M.c(Mc.I.zero())), u2, Me.Budget(x, st, s0), PP.pp.Res(x, st, s0, g, a, fs, cx, cy, Hp.V.nat(U32.to_nat(0))),
-          Qw, Lg.No, Lg.No, s6 => res => PP.pp.res_wok(funcs, x, st, s0, q, g, a, fs, Lr, cx, cy, Hp.V.nat(U32.to_nat(0)), s6, res), k2 => s6 => e2 => e2,
+          (s => Lg.Tot.with(funcs, Mc.M.do([Mc.M.set(Mc.R.wok(), Mc.M.c(1))]), s, Me.Budget(x, st, s0), PP.pp.FM(x, st, s0, q, g, a, fs, Lr, cx, cy), Lg.No)), Lg.No, Lg.No, s6 => res => PP.pp.res_wok(funcs, x, st, s0, q, g, a, fs, Lr, cx, cy, Hp.V.nat(U32.to_nat(0)), s6, res), k2 => s6 => e2 => e2,
           PP.pp.natz_z(funcs, x, st, s0, q, g, a, fs, Lr, cx, cy, u2, 0, iv, f3, {==}, hm0(hle))),
         +hle => f3 => PP.pp.wkq(funcs, Mc.M.make(Mc.R.n(), Mc.M.c(Mc.M.h.nat()), Mc.M.sub(Mc.M.g(Mc.R.t1()), Mc.M.g(Mc.R.t2())), Mc.M.c(0)), u2, Me.Budget(x, st, s0),
           PP.pp.Res(x, st, s0, g, a, fs, cx, cy, Hp.V.nat(U32.to_nat(d))),
-          Qw, Lg.No, Lg.No, s6 => res => PP.pp.res_wok(funcs, x, st, s0, q, g, a, fs, Lr, cx, cy, Hp.V.nat(U32.to_nat(d)), s6, res), k2 => s6 => e2 => e2,
+          (s => Lg.Tot.with(funcs, Mc.M.do([Mc.M.set(Mc.R.wok(), Mc.M.c(1))]), s, Me.Budget(x, st, s0), PP.pp.FM(x, st, s0, q, g, a, fs, Lr, cx, cy), Lg.No)), Lg.No, Lg.No, s6 => res => PP.pp.res_wok(funcs, x, st, s0, q, g, a, fs, Lr, cx, cy, Hp.V.nat(U32.to_nat(d)), s6, res), k2 => s6 => e2 => e2,
           PP.pp.mk_res(funcs, x, st, s0, q, g, a, fs, Lr, cx, cy, Hp.V.nat(U32.to_nat(d)), u2, Mc.M.c(Mc.M.h.nat()), Mc.M.sub(Mc.M.g(Mc.R.t1()), Mc.M.g(Mc.R.t2())), Mc.M.c(0), Mc.M.h.nat(), d, 0,
             iv, hlr, f3, he, {==}, +hroom => PP.pp.mk_node_nat(x, u2, Lr, d, hroom), hm1(hle))),
         f2)))
@@ -908,9 +906,8 @@ def pp2.wtn_leaf(+funcs: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +st: Cr.Cir.State, +s
     Hp.view.nat(gz, x, m, cz, 0n, zt, hzt, MvC.cl.u32_eq_ok(Hp.Tg(m, cz), Mc.T.nat(), htz)), IPr.ip.v_nat_eq(N))
   PP.pp.yf(x, st, q, g, a, fs, Lr, cx, cy, u, f, Lg.Tot.with(funcs, pp2.wtn(), u, Me.Budget(x, st, s0), PP.pp.FM(x, st, s0, q, g, a, fs, Lr, cx, cy), Lg.No),
     +hry => +hcy => +eat => +hin => f1 =>
-      +hw = Hp.view.word(U32.to_nat(Lg.St.next(u)), x, m, cy, 0n, a, eat, MvC.cl.u32_eq_ok(Hp.Tg(m, cy), Mc.T.word(), hty))
-      +hwok = Pair.fst({Hp.V.word.ok(Hp.Fd(2n, m, cy), v) == True{} : Bool}, {a == Hp.V.word(U32.to_nat(Hp.Fd(2n, m, cy)), v) : Bk.Term}, hw)
-      +ea0 = Pair.snd({Hp.V.word.ok(Hp.Fd(2n, m, cy), v) == True{} : Bool}, {a == Hp.V.word(U32.to_nat(Hp.Fd(2n, m, cy)), v) : Bk.Term}, hw)
+      +hwok = Pair.fst({Hp.V.word.ok(Hp.Fd(2n, m, cy), v) == True{} : Bool}, {a == Hp.V.word(U32.to_nat(Hp.Fd(2n, m, cy)), v) : Bk.Term}, Hp.view.word(U32.to_nat(Lg.St.next(u)), x, m, cy, 0n, a, eat, MvC.cl.u32_eq_ok(Hp.Tg(m, cy), Mc.T.word(), hty)))
+      +ea0 = Pair.snd({Hp.V.word.ok(Hp.Fd(2n, m, cy), v) == True{} : Bool}, {a == Hp.V.word(U32.to_nat(Hp.Fd(2n, m, cy)), v) : Bk.Term}, Hp.view.word(U32.to_nat(Lg.St.next(u)), x, m, cy, 0n, a, eat, MvC.cl.u32_eq_ok(Hp.Tg(m, cy), Mc.T.word(), hty)))
       +ea1 = Equal.trans(Bk.Term, a, Hp.V.word(U32.to_nat(Hp.Fd(2n, m, cy)), v), Pr.T.word(U32.to_nat(Hp.Fd(2n, m, cy)), IPr.ip.word_take(U32.to_nat(Hp.Fd(2n, m, cy)), v)),
         ea0, IPr.ip.v_word_is_take(U32.to_nat(Hp.Fd(2n, m, cy)), v))
       +ea = RO.out.tr(U32, w => {a == Pr.T.word(U32.to_nat(w), IPr.ip.word_take(U32.to_nat(w), v)) : Bk.Term}, Hp.Fd(2n, m, cy), Hp.Fd(2n, m, cz), efe, ea1)
@@ -924,6 +921,22 @@ def pp2.wtn_leaf(+funcs: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +st: Cr.Cir.State, +s
         u, Me.Budget(x, st, s0), PP.pp.FM(x, st, s0, q, g, a, fs, Lr, cx, cy), Lg.No, v, MvC.cl.eval_field(3n, Mc.M.g(Mc.R.y()), u, cy, hry, hcy), {==}, {==}, {==}, {==}, {==}, {==}, f1,
         +lt => f2 => PP.pp.case_natz(funcs, x, st, s0, q, g, a, fs, Lr, cx, cy, Lg.St.set(u, Mc.R.t1(), v), Mc.R.t1(), v, iv, hlr, f2, MvC.cl.reg_set_eq(u, Mc.R.t1(), v, lt),
           PP.pp.hm_nat(x, s0, q, g, a, fs, U32.to_nat(v), et, ok, hfs, hst))))
+
+# a word cell of width 8 reads as a byte, whose bits above 8 are 0
+def pp2.by_w(+x: Hp.Cx, +m: Cr.Cir.Cells, +gl: Nat, +c: U32, +t: Bk.Term,
+  +htm: {Hp.V.tm(gl, x, m, c, 0n) == Some{t} : Maybe<&2, Bk.Term>},
+  +h: {Bool.and(U32.is_eq(Hp.Tg(m, c), Mc.T.word()), U32.is_eq(Hp.Fd(2n, m, c), 8)) == True{} : Bool},
+  -G: Type,
+  k: @+et: {t == Pr.T.byte(IPr.ip.word_take(8n, Hp.Fd(3n, m, c))) : Bk.Term} -> @+hz: {U32.is_zero(U32.shrn(Hp.Fd(3n, m, c), 8n)) == True{} : Bool} -> G) -> G:
+  +h19 = K.bool.and_l(U32.is_eq(Hp.Tg(m, c), Mc.T.word()), U32.is_eq(Hp.Fd(2n, m, c), 8), h)
+  +e8 = MvC.cl.u32_eq_ok(Hp.Fd(2n, m, c), 8, K.bool.and_r(U32.is_eq(Hp.Tg(m, c), Mc.T.word()), U32.is_eq(Hp.Fd(2n, m, c), 8), h))
+  +v = Hp.Fd(3n, m, c)
+  +hwok = Pair.fst({Hp.V.word.ok(Hp.Fd(2n, m, c), v) == True{} : Bool}, {t == Hp.V.word(U32.to_nat(Hp.Fd(2n, m, c)), v) : Bk.Term}, Hp.view.word(gl, x, m, c, 0n, t, htm, MvC.cl.u32_eq_ok(Hp.Tg(m, c), Mc.T.word(), h19)))
+  +et0 = Pair.snd({Hp.V.word.ok(Hp.Fd(2n, m, c), v) == True{} : Bool}, {t == Hp.V.word(U32.to_nat(Hp.Fd(2n, m, c)), v) : Bk.Term}, Hp.view.word(gl, x, m, c, 0n, t, htm, MvC.cl.u32_eq_ok(Hp.Tg(m, c), Mc.T.word(), h19)))
+  +et1 = RO.out.tr(U32, w => {t == Hp.V.word(U32.to_nat(w), v) : Bk.Term}, Hp.Fd(2n, m, c), 8, e8, et0)
+  +hok8 = RO.out.tr(U32, w => {Hp.V.word.ok(w, v) == True{} : Bool}, Hp.Fd(2n, m, c), 8, e8, hwok)
+  k(Equal.trans(Bk.Term, t, Hp.V.word(8n, v), Pr.T.word(8n, IPr.ip.word_take(8n, v)), et1, IPr.ip.v_word_is_take(8n, v)),
+    K.bool.and_r(U32.is_le(8, 32), U32.is_zero(U32.shrn(v, 8n)), hok8))
 
 # byte_is_eq (26)
 # ---------------
@@ -942,8 +955,8 @@ def pp2.by_leaf(+funcs: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +st: Cr.Cir.State, +s0
   +vy = Hp.Fd(3n, m, cy)
   PP.pp.yf(x, st, q, g, a, fs, Lr, cx, cy, u, f, Lg.Tot.with(funcs, pp2.by(), u, Me.Budget(x, st, s0), PP.pp.FM(x, st, s0, q, g, a, fs, Lr, cx, cy), Lg.No),
     +hry => +hcy => +eat => +hin => f1 =>
-      pp2.by_w(x, m, gz, cz, zt, hzt, hz8, G => +ez => +hzz =>
-        pp2.by_w(x, m, U32.to_nat(Lg.St.next(u)), cy, a, eat, hy8, G2 => +ea => +hzy =>
+      pp2.by_w(x, m, gz, cz, zt, hzt, hz8, Lg.Tot.with(funcs, pp2.by(), u, Me.Budget(x, st, s0), PP.pp.FM(x, st, s0, q, g, a, fs, Lr, cx, cy), Lg.No), +ez => +hzz =>
+        pp2.by_w(x, m, U32.to_nat(Lg.St.next(u)), cy, a, eat, hy8, Lg.Tot.with(funcs, pp2.by(), u, Me.Budget(x, st, s0), PP.pp.FM(x, st, s0, q, g, a, fs, Lr, cx, cy), Lg.No), +ea => +hzy =>
           +cb = U32.is_eq(vz, vy)
           hst0 = Pr.eval.byte_is_eq(ds, k, q1, q, IPr.ip.word_take(8n, vz), IPr.ip.word_take(8n, vy), hlq1, hlq, okp)
           hst = PP.pp.st_res(ds, Bk.Term.App{q, g, a}, Pr.T.bool(Sd.Byte.is_eq(IPr.ip.word_take(8n, vz), IPr.ip.word_take(8n, vy))), Pr.T.bool(cb),
@@ -956,24 +969,7 @@ def pp2.by_leaf(+funcs: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +st: Cr.Cir.State, +s0
             PP.pp.ev_pick(Mc.M.eq(Mc.M.f(3n, Mc.M.g(Mc.R.z())), Mc.M.f(3n, Mc.M.g(Mc.R.y()))), Mc.M.c(Mc.I.true()), Mc.M.c(Mc.I.false()), u, cb, Mc.I.true(), Mc.I.false(),
               MvC.cl.eval_op(Cr.Cir.Op.eq{}, Mc.M.f(3n, Mc.M.g(Mc.R.z())), Mc.M.f(3n, Mc.M.g(Mc.R.y())), u, vz, vy,
                 MvC.cl.eval_field(3n, Mc.M.g(Mc.R.z()), u, cz, hrz, hcz), MvC.cl.eval_field(3n, Mc.M.g(Mc.R.y()), u, cy, hry, hcy)), {==}, {==}),
-            hst)))
-
-# a word cell of width 8 reads as a byte, whose bits above 8 are 0
-def pp2.by_w(+x: Hp.Cx, +m: Cr.Cir.Cells, +gl: Nat, +c: U32, +t: Bk.Term,
-  +htm: {Hp.V.tm(gl, x, m, c, 0n) == Some{t} : Maybe<&2, Bk.Term>},
-  +h: {Bool.and(U32.is_eq(Hp.Tg(m, c), Mc.T.word()), U32.is_eq(Hp.Fd(2n, m, c), 8)) == True{} : Bool},
-  -G: Type,
-  k: @+et: {t == Pr.T.byte(IPr.ip.word_take(8n, Hp.Fd(3n, m, c))) : Bk.Term} -> @+hz: {U32.is_zero(U32.shrn(Hp.Fd(3n, m, c), 8n)) == True{} : Bool} -> G) -> G:
-  +h19 = K.bool.and_l(U32.is_eq(Hp.Tg(m, c), Mc.T.word()), U32.is_eq(Hp.Fd(2n, m, c), 8), h)
-  +e8 = MvC.cl.u32_eq_ok(Hp.Fd(2n, m, c), 8, K.bool.and_r(U32.is_eq(Hp.Tg(m, c), Mc.T.word()), U32.is_eq(Hp.Fd(2n, m, c), 8), h))
-  +v = Hp.Fd(3n, m, c)
-  +hw = Hp.view.word(gl, x, m, c, 0n, t, htm, MvC.cl.u32_eq_ok(Hp.Tg(m, c), Mc.T.word(), h19))
-  +hwok = Pair.fst({Hp.V.word.ok(Hp.Fd(2n, m, c), v) == True{} : Bool}, {t == Hp.V.word(U32.to_nat(Hp.Fd(2n, m, c)), v) : Bk.Term}, hw)
-  +et0 = Pair.snd({Hp.V.word.ok(Hp.Fd(2n, m, c), v) == True{} : Bool}, {t == Hp.V.word(U32.to_nat(Hp.Fd(2n, m, c)), v) : Bk.Term}, hw)
-  +et1 = RO.out.tr(U32, w => {t == Hp.V.word(U32.to_nat(w), v) : Bk.Term}, Hp.Fd(2n, m, c), 8, e8, et0)
-  +hok8 = RO.out.tr(U32, w => {Hp.V.word.ok(w, v) == True{} : Bool}, Hp.Fd(2n, m, c), 8, e8, hwok)
-  k(Equal.trans(Bk.Term, t, Hp.V.word(8n, v), Pr.T.word(8n, IPr.ip.word_take(8n, v)), et1, IPr.ip.v_word_is_take(8n, v)),
-    K.bool.and_r(U32.is_le(8, 32), U32.is_zero(U32.shrn(v, 8n)), hok8))
+            hst))))
 
 # Main
 # ----

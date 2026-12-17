@@ -100,28 +100,26 @@ def stm.RtInB(rs: List<&2, Hp.Rt>, +st: Cr.Cir.State, +c: U32) -> Bool:
       SE.se.Sub(Hp.V.cells(U32.to_nat(Lg.St.next(st)), Lg.St.cells(st), c),
         Hp.V.cells(U32.to_nat(Lg.St.next(st)), Lg.St.cells(st), c0)) || stm.RtInB(rest, st, c)
 
+def stm.rtin_of_b.c(a: Bool, +c0: U32, +d0: Nat, +t0: Bk.Term, +rest: List<&2, Hp.Rt>, +st: Cr.Cir.State, +c: U32,
+  +ea: {SE.se.Sub(Hp.V.cells(U32.to_nat(Lg.St.next(st)), Lg.St.cells(st), c),
+    Hp.V.cells(U32.to_nat(Lg.St.next(st)), Lg.St.cells(st), c0)) == a : Bool},
+  +h: {a || stm.RtInB(rest, st, c) == True{} : Bool}) -> SE.se.RtIn(Con{Hp.Rt{c0, d0, t0}, rest}, st, c):
+  match a:
+    case True{}:
+      Inl{ea}
+    case False{}:
+      Inr{stm.rtin_of_b(rest, st, c, h)}
+
 def stm.rtin_of_b(rs: List<&2, Hp.Rt>, +st: Cr.Cir.State, +c: U32,
   +h: {stm.RtInB(rs, st, c) == True{} : Bool}) -> SE.se.RtIn(rs, st, c):
   match rs:
     case Nil{}:
       K.bool.ff(SE.se.RtIn(Nil{}, st, c), h)
     case Con{Hp.Rt{+c0, +d0, +t0}, +rest}:
-      +a = SE.se.Sub(Hp.V.cells(U32.to_nat(Lg.St.next(st)), Lg.St.cells(st), c),
-        Hp.V.cells(U32.to_nat(Lg.St.next(st)), Lg.St.cells(st), c0))
-      match a:
-        case True{}:
-          Inl{{==}}
-        case False{}:
-          Inr{stm.rtin_of_b(rest, st, c, h)}
+      stm.rtin_of_b.c(SE.se.Sub(Hp.V.cells(U32.to_nat(Lg.St.next(st)), Lg.St.cells(st), c),
+        Hp.V.cells(U32.to_nat(Lg.St.next(st)), Lg.St.cells(st), c0)), c0, d0, t0, rest, st, c, {==}, h)
 
 # the registers that a bind node puts in the env (cell and nat_rem heads) hold rooted cells
-def stm.ScRt(ss: List<&2, STM.Sc>, +st: Cr.Cir.State, +rs: List<&2, Hp.Rt>) -> Bool:
-  match ss:
-    case Nil{}:
-      True{}
-    case Con{STM.Sc{s, _, _}, rest}:
-      stm.ScRt1(s, st, rs) && stm.ScRt(rest, st, rs)
-
 def stm.ScRt1(s: Cg.Cg.Scrut, +st: Cr.Cir.State, +rs: List<&2, Hp.Rt>) -> Bool:
   match s:
     case Cg.Cg.Scrut.cell{+r}:
@@ -130,6 +128,13 @@ def stm.ScRt1(s: Cg.Cg.Scrut, +st: Cr.Cir.State, +rs: List<&2, Hp.Rt>) -> Bool:
       stm.RtInB(rs, st, Lg.St.reg(st, r))
     case _:
       True{}
+
+def stm.ScRt(ss: List<&2, STM.Sc>, +st: Cr.Cir.State, +rs: List<&2, Hp.Rt>) -> Bool:
+  match ss:
+    case Nil{}:
+      True{}
+    case Con{STM.Sc{s, _, _}, rest}:
+      stm.ScRt1(s, st, rs) && stm.ScRt(rest, st, rs)
 
 # the names of a case tree (ExprNamesOk at the leaves, and the labels of the Mat keys)
 def stm.NamesOk(+ks: List<&2, List<&2, Word(8n)>>, t: Bk.Term) -> Bool:
@@ -475,7 +480,8 @@ type STM.NP<+x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +ctx: Cg.Cg.Ctx, +nr: Na
     hnp: {Nat.is_le(next_p, Cg.Cg.ctx.arity(ctx)) == True{} : Bool},
     hlv: {SS.LiveVarsOk(es, t, 0n) == True{} : Bool},
     hnm: {stm.NamesOk(Hp.Cx.ks(x), t) == True{} : Bool},
-    hsg: {SG.tg5.Sg(t, List.length(&2, STM.Sc, ss), SS.ArgsDrop(next_p, p_args)) == True{} : Bool}}
+    hsg: {SG.tg5.Sg(t, List.length(&2, STM.Sc, ss), SS.ArgsDrop(next_p, p_args)) || Nat.is_le(Cg.Cg.ctx.arity(ctx), next_p) == True{} : Bool},
+    hsr: {stm.ScRt(ss, st, SX.sx.Roots(st, os, p_args, rs_caller)) == True{} : Bool}}
 
 def stm.np(
   +x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +ctx: Cg.Cg.Ctx, +nr: Nat, +mr: Nat, +next_p: Nat,
@@ -497,8 +503,10 @@ def stm.np(
   +p3 = Nat.is_le(next_p, ar)
   +p4 = SS.LiveVarsOk(es, t, 0n)
   +p5 = stm.NamesOk(Hp.Cx.ks(x), t)
-  +p6 = SG.tg5.Sg(t, List.length(&2, STM.Sc, ss), SS.ArgsDrop(next_p, p_args))
-  +g5 = K.bool.and_l(p1 && p2 && p3 && p4 && p5, p6, h)
+  +p6 = SG.tg5.Sg(t, List.length(&2, STM.Sc, ss), SS.ArgsDrop(next_p, p_args)) || Nat.is_le(ar, next_p)
+  +p7 = stm.ScRt(ss, st, SX.sx.Roots(st, os, p_args, rs_caller))
+  +g6 = K.bool.and_l(p1 && p2 && p3 && p4 && p5 && p6, p7, h)
+  +g5 = K.bool.and_l(p1 && p2 && p3 && p4 && p5, p6, g6)
   +g4 = K.bool.and_l(p1 && p2 && p3 && p4, p5, g5)
   +g3 = K.bool.and_l(p1 && p2 && p3, p4, g4)
   +g2 = K.bool.and_l(p1 && p2, p3, g3)
@@ -514,7 +522,8 @@ def stm.np(
       K.bool.and_r(e && q2 && q3, q4, f4), K.bool.and_r(e && q2 && q3 && q4, q5, f5),
       K.bool.and_r(e && q2 && q3 && q4 && q5, q6, f6), K.bool.and_r(e && q2 && q3 && q4 && q5 && q6, q7, h1)},
     K.bool.and_r(p1, p2, g2), K.bool.and_r(p1 && p2, p3, g3), K.bool.and_r(p1 && p2 && p3, p4, g4),
-    K.bool.and_r(p1 && p2 && p3 && p4, p5, g5), K.bool.and_r(p1 && p2 && p3 && p4 && p5, p6, h)}
+    K.bool.and_r(p1 && p2 && p3 && p4, p5, g5), K.bool.and_r(p1 && p2 && p3 && p4 && p5, p6, g6),
+    K.bool.and_r(p1 && p2 && p3 && p4 && p5 && p6, p7, h)}
 
 # room for the bail's apps (ar <= 4 cells) from the node's room
 def stm.bdroom(+x: Hp.Cx, +ar: Nat, +L: List<&2, U32>, +t: Bk.Term, bd: SS.Bound,
@@ -583,7 +592,7 @@ def stm.node_bail.go(
           match kb:
             case STM.Kit{+kf}:
               match np:
-                case STM.NP{+pp, _, _, _, _, _}:
+                case STM.NP{+pp, _, _, _, _, _, _}:
                   match pp:
                     case STM.PP{+ep, _, _, _, _, +hmem, +hvm}:
                       match ep:

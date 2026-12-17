@@ -1781,6 +1781,98 @@ def rdp.code2.or(+ds: List<&2, Bk.Def>, +s0: A.AS, +fs: List<&2, A.AF>, +app: Bk
           rdp.stuck_plugs(ds, fs, app, hfs, (%ect : SS.Eval.stuck(ds, _); h_ct))),
         rdp.stuck_plugs(ds, fs, u, hfs, h_u))}
 
+# =============================================================================
+# 8. The BAILOUT (code 4)
+# =============================================================================
+
+def rdp.is_ref(t: Bk.Term) -> Bool:
+  match t:
+    case Bk.Term.Ref{_}:
+      True{}
+    case _:
+      False{}
+
+# the redex of a spine with the head Ref k is the call of k's body
+def rdp.redex_body(+ds: List<&2, Bk.Def>, +q: Bk.Quan, g: Bk.Term, +a: Bk.Term, +fs: List<&2, A.AF>, +k: List<&2, Word(8n)>,
+  +eh: {El.Term.head(g) == Bk.Term.Ref{k} : Bk.Term}) ->
+  {A.AM.redex(ds, q, g, a, fs) == A.AM.body(ds, El.Book.get(ds, k), rdp.ys(q, g, a), A.AS{True{}, Bk.Term.App{q, g, a}, fs}, fs) : A.AO}:
+  match g:
+    case Bk.Term.Var{+i}:
+      (%Equal.sym(Bk.Term, El.Term.head(g), Bk.Term.Ref{k}, eh) :
+        {A.AM.head(ds, _, rdp.ys(q, g, a), A.AS{True{}, Bk.Term.App{q, g, a}, fs}, fs) == A.AM.body(ds, El.Book.get(ds, k), rdp.ys(q, g, a), A.AS{True{}, Bk.Term.App{q, g, a}, fs}, fs) : A.AO}; {==})
+    case Bk.Term.Ref{+kk}:
+      (%Equal.sym(Bk.Term, El.Term.head(g), Bk.Term.Ref{k}, eh) :
+        {A.AM.head(ds, _, rdp.ys(q, g, a), A.AS{True{}, Bk.Term.App{q, g, a}, fs}, fs) == A.AM.body(ds, El.Book.get(ds, k), rdp.ys(q, g, a), A.AS{True{}, Bk.Term.App{q, g, a}, fs}, fs) : A.AO}; {==})
+    case Bk.Term.Ann{+x0, +t0}:
+      (%Equal.sym(Bk.Term, El.Term.head(g), Bk.Term.Ref{k}, eh) :
+        {A.AM.head(ds, _, rdp.ys(q, g, a), A.AS{True{}, Bk.Term.App{q, g, a}, fs}, fs) == A.AM.body(ds, El.Book.get(ds, k), rdp.ys(q, g, a), A.AS{True{}, Bk.Term.App{q, g, a}, fs}, fs) : A.AO}; {==})
+    case Bk.Term.Let{+q0, +v0, +f0}:
+      (%Equal.sym(Bk.Term, El.Term.head(g), Bk.Term.Ref{k}, eh) :
+        {A.AM.head(ds, _, rdp.ys(q, g, a), A.AS{True{}, Bk.Term.App{q, g, a}, fs}, fs) == A.AM.body(ds, El.Book.get(ds, k), rdp.ys(q, g, a), A.AS{True{}, Bk.Term.App{q, g, a}, fs}, fs) : A.AO}; {==})
+    case Bk.Term.Typ{+t0}:
+      (%Equal.sym(Bk.Term, El.Term.head(g), Bk.Term.Ref{k}, eh) :
+        {A.AM.head(ds, _, rdp.ys(q, g, a), A.AS{True{}, Bk.Term.App{q, g, a}, fs}, fs) == A.AM.body(ds, El.Book.get(ds, k), rdp.ys(q, g, a), A.AS{True{}, Bk.Term.App{q, g, a}, fs}, fs) : A.AO}; {==})
+    case Bk.Term.Min{+a0, +b0}:
+      (%Equal.sym(Bk.Term, El.Term.head(g), Bk.Term.Ref{k}, eh) :
+        {A.AM.head(ds, _, rdp.ys(q, g, a), A.AS{True{}, Bk.Term.App{q, g, a}, fs}, fs) == A.AM.body(ds, El.Book.get(ds, k), rdp.ys(q, g, a), A.AS{True{}, Bk.Term.App{q, g, a}, fs}, fs) : A.AO}; {==})
+    case Bk.Term.All{+q0, +a0, +b0}:
+      (%Equal.sym(Bk.Term, El.Term.head(g), Bk.Term.Ref{k}, eh) :
+        {A.AM.head(ds, _, rdp.ys(q, g, a), A.AS{True{}, Bk.Term.App{q, g, a}, fs}, fs) == A.AM.body(ds, El.Book.get(ds, k), rdp.ys(q, g, a), A.AS{True{}, Bk.Term.App{q, g, a}, fs}, fs) : A.AO}; {==})
+    case Bk.Term.Lam{+q0, +f0}:
+      K.bool.ff({A.AM.redex(ds, q, g, a, fs) == A.AM.body(ds, El.Book.get(ds, k), rdp.ys(q, g, a), A.AS{True{}, Bk.Term.App{q, g, a}, fs}, fs) : A.AO},
+        Equal.cong(Bk.Term, Bool, rdp.is_ref, El.Term.head(g), Bk.Term.Ref{k}, eh))
+    case Bk.Term.App{+q0, +f0, +x0}:
+      (%Equal.sym(Bk.Term, El.Term.head(g), Bk.Term.Ref{k}, eh) :
+        {A.AM.head(ds, _, rdp.ys(q, g, a), A.AS{True{}, Bk.Term.App{q, g, a}, fs}, fs) == A.AM.body(ds, El.Book.get(ds, k), rdp.ys(q, g, a), A.AS{True{}, Bk.Term.App{q, g, a}, fs}, fs) : A.AO}; {==})
+    case Bk.Term.Sig{+q0, +a0, +b0}:
+      (%Equal.sym(Bk.Term, El.Term.head(g), Bk.Term.Ref{k}, eh) :
+        {A.AM.head(ds, _, rdp.ys(q, g, a), A.AS{True{}, Bk.Term.App{q, g, a}, fs}, fs) == A.AM.body(ds, El.Book.get(ds, k), rdp.ys(q, g, a), A.AS{True{}, Bk.Term.App{q, g, a}, fs}, fs) : A.AO}; {==})
+    case Bk.Term.Tup{+q0, +a0, +b0}:
+      (%Equal.sym(Bk.Term, El.Term.head(g), Bk.Term.Ref{k}, eh) :
+        {A.AM.head(ds, _, rdp.ys(q, g, a), A.AS{True{}, Bk.Term.App{q, g, a}, fs}, fs) == A.AM.body(ds, El.Book.get(ds, k), rdp.ys(q, g, a), A.AS{True{}, Bk.Term.App{q, g, a}, fs}, fs) : A.AO}; {==})
+    case Bk.Term.Prj{+h0}:
+      K.bool.ff({A.AM.redex(ds, q, g, a, fs) == A.AM.body(ds, El.Book.get(ds, k), rdp.ys(q, g, a), A.AS{True{}, Bk.Term.App{q, g, a}, fs}, fs) : A.AO},
+        Equal.cong(Bk.Term, Bool, rdp.is_ref, El.Term.head(g), Bk.Term.Ref{k}, eh))
+    case Bk.Term.Enu{+ks}:
+      (%Equal.sym(Bk.Term, El.Term.head(g), Bk.Term.Ref{k}, eh) :
+        {A.AM.head(ds, _, rdp.ys(q, g, a), A.AS{True{}, Bk.Term.App{q, g, a}, fs}, fs) == A.AM.body(ds, El.Book.get(ds, k), rdp.ys(q, g, a), A.AS{True{}, Bk.Term.App{q, g, a}, fs}, fs) : A.AO}; {==})
+    case Bk.Term.Lab{+kk}:
+      (%Equal.sym(Bk.Term, El.Term.head(g), Bk.Term.Ref{k}, eh) :
+        {A.AM.head(ds, _, rdp.ys(q, g, a), A.AS{True{}, Bk.Term.App{q, g, a}, fs}, fs) == A.AM.body(ds, El.Book.get(ds, k), rdp.ys(q, g, a), A.AS{True{}, Bk.Term.App{q, g, a}, fs}, fs) : A.AO}; {==})
+    case Bk.Term.Mat{+kk, +h0, +m0}:
+      K.bool.ff({A.AM.redex(ds, q, g, a, fs) == A.AM.body(ds, El.Book.get(ds, k), rdp.ys(q, g, a), A.AS{True{}, Bk.Term.App{q, g, a}, fs}, fs) : A.AO},
+        Equal.cong(Bk.Term, Bool, rdp.is_ref, El.Term.head(g), Bk.Term.Ref{k}, eh))
+    case Bk.Term.Efq{}:
+      (%Equal.sym(Bk.Term, El.Term.head(g), Bk.Term.Ref{k}, eh) :
+        {A.AM.head(ds, _, rdp.ys(q, g, a), A.AS{True{}, Bk.Term.App{q, g, a}, fs}, fs) == A.AM.body(ds, El.Book.get(ds, k), rdp.ys(q, g, a), A.AS{True{}, Bk.Term.App{q, g, a}, fs}, fs) : A.AO}; {==})
+    case Bk.Term.Eql{+a0, +b0, +t0}:
+      (%Equal.sym(Bk.Term, El.Term.head(g), Bk.Term.Ref{k}, eh) :
+        {A.AM.head(ds, _, rdp.ys(q, g, a), A.AS{True{}, Bk.Term.App{q, g, a}, fs}, fs) == A.AM.body(ds, El.Book.get(ds, k), rdp.ys(q, g, a), A.AS{True{}, Bk.Term.App{q, g, a}, fs}, fs) : A.AO}; {==})
+    case Bk.Term.Rfl{}:
+      (%Equal.sym(Bk.Term, El.Term.head(g), Bk.Term.Ref{k}, eh) :
+        {A.AM.head(ds, _, rdp.ys(q, g, a), A.AS{True{}, Bk.Term.App{q, g, a}, fs}, fs) == A.AM.body(ds, El.Book.get(ds, k), rdp.ys(q, g, a), A.AS{True{}, Bk.Term.App{q, g, a}, fs}, fs) : A.AO}; {==})
+    case Bk.Term.Rwt{+e0, +p0, +f0}:
+      (%Equal.sym(Bk.Term, El.Term.head(g), Bk.Term.Ref{k}, eh) :
+        {A.AM.head(ds, _, rdp.ys(q, g, a), A.AS{True{}, Bk.Term.App{q, g, a}, fs}, fs) == A.AM.body(ds, El.Book.get(ds, k), rdp.ys(q, g, a), A.AS{True{}, Bk.Term.App{q, g, a}, fs}, fs) : A.AO}; {==})
+
+# the static fact of a BAILOUT: for a def k with a meta id (a compiled def),
+# on arguments that fit its arity and mask, the machine's walk of k's body on
+# the rebuilt arguments (Q2 read as Q1) does not wait and gives the same call
+def rdp.BailOk(+ds: List<&2, Bk.Def>, +meta: Mc.Img.Trie, +cg: Mc.Img.Trie) -> Type:
+  @+k:List<&2, Word(8n)> -> @+ys:List<&2, A.Ag> -> @+p:A.AS -> @+fs:List<&2, A.AF> ->
+  @+hi:{U32.is_ne(Mv.Disp.id(Mc.Img.trie.find(meta, k)), 0) == True{} : Bool} ->
+  @+hp:{SS.ParamsOk(ds, Cg.Cg.info.arity(Mc.Img.trie.find(cg, k)), Cg.Cg.info.qmask(Mc.Img.trie.find(cg, k)), A.Ag.args(ys)) == True{} : Bool} ->
+  Mv.Disp.bail(ds, El.Book.get(ds, k), Mv.Disp.ags(ys), p, fs, A.AM.body(ds, El.Book.get(ds, k), ys, p, fs))
+
+# the BAILOUT's term fact at the redex
+def rdp.bail_at(+ds: List<&2, Bk.Def>, +q: Bk.Quan, +g: Bk.Term, +a: Bk.Term, +fs: List<&2, A.AF>, +k: List<&2, Word(8n)>,
+  +eh: {El.Term.head(g) == Bk.Term.Ref{k} : Bk.Term},
+  h: Mv.Disp.bail(ds, El.Book.get(ds, k), Mv.Disp.ags(rdp.ys(q, g, a)), A.AS{True{}, Bk.Term.App{q, g, a}, fs}, fs, A.AM.body(ds, El.Book.get(ds, k), rdp.ys(q, g, a), A.AS{True{}, Bk.Term.App{q, g, a}, fs}, fs))) ->
+  Mv.Disp.bail(ds, El.Book.get(ds, k), Mv.Disp.ags(rdp.ys(q, g, a)), A.AS{True{}, Bk.Term.App{q, g, a}, fs}, fs, A.AM.redex(ds, q, g, a, fs)):
+  (%Equal.sym(A.AO, A.AM.redex(ds, q, g, a, fs), A.AM.body(ds, El.Book.get(ds, k), rdp.ys(q, g, a), A.AS{True{}, Bk.Term.App{q, g, a}, fs}, fs), rdp.redex_body(ds, q, g, a, fs, k, eh)) :
+    Mv.Disp.bail(ds, El.Book.get(ds, k), Mv.Disp.ags(rdp.ys(q, g, a)), A.AS{True{}, Bk.Term.App{q, g, a}, fs}, fs, _); h)
+
+
 # the post of the codegen, for the status code != 0, gives Disp.post.of
 def rdp.post.map(code: Nat, +x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +s0: A.AS, +kk: Nat, +S: Nat, +cap: Nat,
   +sd: Cr.Cir.State, +L: List<&2, U32>, +fs: List<&2, A.AF>, +q: Bk.Quan, +g: Bk.Term, +a: Bk.Term,
@@ -1867,7 +1959,7 @@ def rdp.post.map(code: Nat, +x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +s0: A.A
                 case 1n+c4:
                   match c4:
                     case 0n:
-                      (+L2, hb) = hpo
+                      (+L2, +hb) = hpo
                       +ys = rdp.ys(q, g, a)
                       +A2 = rdp.after(Lg.St.regs(sd), st2)
                       +bd : SS.Bound = SS.Bound.fin{kk, S, cap}
@@ -2210,6 +2302,13 @@ def rdp.st.imf(+p: List<&2, Word(8n)>, +ds: List<&2, Bk.Def>, +i: List<&2, Word(
   rdp.ImgRm(I.Cx.of(ds, k, first), Img.SI.meta(ds)):
   ?TODO
 
+# OPEN (static, codegen): the BAILOUT fact of every compiled def (Cg.sig.go
+# and Cg.tree against A.AM.walk)
+def rdp.st.bail(+p: List<&2, Word(8n)>, +ds: List<&2, Bk.Def>,
+  +rd: {Bk.Book.read(p) == Some{ds} : Maybe<List<&2, Bk.Def>>},
+  +small: {Mc.Img.small(p, 0) == True{} : Bool}) -> rdp.BailOk(ds, Img.SI.meta(ds), SL.sl.cg(ds)):
+  ?TODO
+
 # the room of the frames at a redex; the bound is copied, one copy for each
 def rdp.st.fr.go(+x: Hp.Cx, +s0: A.AS, +kk: Nat, +S: Nat, +cap: Nat,
   +hpk: {Nat.is_le(Me.Peak(Hp.Cx.ds(x), 6144n, S), cap) == True{} : Bool},
@@ -2399,7 +2498,7 @@ def rdp.post.map_any(code: Nat, +x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +s0:
                 case 1n+c4:
                   match c4:
                     case 0n:
-                      (+L2, hb) = hpo
+                      (+L2, +hb) = hpo
                       +ys = rdp.ys(q, g, a)
                       +A2 = rdp.after(Lg.St.regs(sd), st2)
                       +bd : SS.Bound = SS.Bound.any{}
@@ -2701,100 +2800,3 @@ def rdp.round_dispa(
     rdp.st.imf(p, ds, i, m, k, len, pg, lim, first, rd, small, hs), rdp.st.bail(p, ds, rd, small),
     rdp.st.mc(p, ds, rd, small), rdp.st.imf(p, ds, i, m, k, len, pg, lim, first, rd, small, hs), ok)
 
-# =============================================================================
-# 8. The BAILOUT (code 4)
-# =============================================================================
-
-def rdp.is_ref(t: Bk.Term) -> Bool:
-  match t:
-    case Bk.Term.Ref{_}:
-      True{}
-    case _:
-      False{}
-
-# the redex of a spine with the head Ref k is the call of k's body
-def rdp.redex_body(+ds: List<&2, Bk.Def>, +q: Bk.Quan, g: Bk.Term, +a: Bk.Term, +fs: List<&2, A.AF>, +k: List<&2, Word(8n)>,
-  +eh: {El.Term.head(g) == Bk.Term.Ref{k} : Bk.Term}) ->
-  {A.AM.redex(ds, q, g, a, fs) == A.AM.body(ds, El.Book.get(ds, k), rdp.ys(q, g, a), A.AS{True{}, Bk.Term.App{q, g, a}, fs}, fs) : A.AO}:
-  match g:
-    case Bk.Term.Var{+i}:
-      (%Equal.sym(Bk.Term, El.Term.head(g), Bk.Term.Ref{k}, eh) :
-        {A.AM.head(ds, _, rdp.ys(q, g, a), A.AS{True{}, Bk.Term.App{q, g, a}, fs}, fs) == A.AM.body(ds, El.Book.get(ds, k), rdp.ys(q, g, a), A.AS{True{}, Bk.Term.App{q, g, a}, fs}, fs) : A.AO}; {==})
-    case Bk.Term.Ref{+kk}:
-      (%Equal.sym(Bk.Term, El.Term.head(g), Bk.Term.Ref{k}, eh) :
-        {A.AM.head(ds, _, rdp.ys(q, g, a), A.AS{True{}, Bk.Term.App{q, g, a}, fs}, fs) == A.AM.body(ds, El.Book.get(ds, k), rdp.ys(q, g, a), A.AS{True{}, Bk.Term.App{q, g, a}, fs}, fs) : A.AO}; {==})
-    case Bk.Term.Ann{+x0, +t0}:
-      (%Equal.sym(Bk.Term, El.Term.head(g), Bk.Term.Ref{k}, eh) :
-        {A.AM.head(ds, _, rdp.ys(q, g, a), A.AS{True{}, Bk.Term.App{q, g, a}, fs}, fs) == A.AM.body(ds, El.Book.get(ds, k), rdp.ys(q, g, a), A.AS{True{}, Bk.Term.App{q, g, a}, fs}, fs) : A.AO}; {==})
-    case Bk.Term.Let{+q0, +v0, +f0}:
-      (%Equal.sym(Bk.Term, El.Term.head(g), Bk.Term.Ref{k}, eh) :
-        {A.AM.head(ds, _, rdp.ys(q, g, a), A.AS{True{}, Bk.Term.App{q, g, a}, fs}, fs) == A.AM.body(ds, El.Book.get(ds, k), rdp.ys(q, g, a), A.AS{True{}, Bk.Term.App{q, g, a}, fs}, fs) : A.AO}; {==})
-    case Bk.Term.Typ{+t0}:
-      (%Equal.sym(Bk.Term, El.Term.head(g), Bk.Term.Ref{k}, eh) :
-        {A.AM.head(ds, _, rdp.ys(q, g, a), A.AS{True{}, Bk.Term.App{q, g, a}, fs}, fs) == A.AM.body(ds, El.Book.get(ds, k), rdp.ys(q, g, a), A.AS{True{}, Bk.Term.App{q, g, a}, fs}, fs) : A.AO}; {==})
-    case Bk.Term.Min{+a0, +b0}:
-      (%Equal.sym(Bk.Term, El.Term.head(g), Bk.Term.Ref{k}, eh) :
-        {A.AM.head(ds, _, rdp.ys(q, g, a), A.AS{True{}, Bk.Term.App{q, g, a}, fs}, fs) == A.AM.body(ds, El.Book.get(ds, k), rdp.ys(q, g, a), A.AS{True{}, Bk.Term.App{q, g, a}, fs}, fs) : A.AO}; {==})
-    case Bk.Term.All{+q0, +a0, +b0}:
-      (%Equal.sym(Bk.Term, El.Term.head(g), Bk.Term.Ref{k}, eh) :
-        {A.AM.head(ds, _, rdp.ys(q, g, a), A.AS{True{}, Bk.Term.App{q, g, a}, fs}, fs) == A.AM.body(ds, El.Book.get(ds, k), rdp.ys(q, g, a), A.AS{True{}, Bk.Term.App{q, g, a}, fs}, fs) : A.AO}; {==})
-    case Bk.Term.Lam{+q0, +f0}:
-      K.bool.ff({A.AM.redex(ds, q, g, a, fs) == A.AM.body(ds, El.Book.get(ds, k), rdp.ys(q, g, a), A.AS{True{}, Bk.Term.App{q, g, a}, fs}, fs) : A.AO},
-        Equal.cong(Bk.Term, Bool, rdp.is_ref, El.Term.head(g), Bk.Term.Ref{k}, eh))
-    case Bk.Term.App{+q0, +f0, +x0}:
-      (%Equal.sym(Bk.Term, El.Term.head(g), Bk.Term.Ref{k}, eh) :
-        {A.AM.head(ds, _, rdp.ys(q, g, a), A.AS{True{}, Bk.Term.App{q, g, a}, fs}, fs) == A.AM.body(ds, El.Book.get(ds, k), rdp.ys(q, g, a), A.AS{True{}, Bk.Term.App{q, g, a}, fs}, fs) : A.AO}; {==})
-    case Bk.Term.Sig{+q0, +a0, +b0}:
-      (%Equal.sym(Bk.Term, El.Term.head(g), Bk.Term.Ref{k}, eh) :
-        {A.AM.head(ds, _, rdp.ys(q, g, a), A.AS{True{}, Bk.Term.App{q, g, a}, fs}, fs) == A.AM.body(ds, El.Book.get(ds, k), rdp.ys(q, g, a), A.AS{True{}, Bk.Term.App{q, g, a}, fs}, fs) : A.AO}; {==})
-    case Bk.Term.Tup{+q0, +a0, +b0}:
-      (%Equal.sym(Bk.Term, El.Term.head(g), Bk.Term.Ref{k}, eh) :
-        {A.AM.head(ds, _, rdp.ys(q, g, a), A.AS{True{}, Bk.Term.App{q, g, a}, fs}, fs) == A.AM.body(ds, El.Book.get(ds, k), rdp.ys(q, g, a), A.AS{True{}, Bk.Term.App{q, g, a}, fs}, fs) : A.AO}; {==})
-    case Bk.Term.Prj{+h0}:
-      K.bool.ff({A.AM.redex(ds, q, g, a, fs) == A.AM.body(ds, El.Book.get(ds, k), rdp.ys(q, g, a), A.AS{True{}, Bk.Term.App{q, g, a}, fs}, fs) : A.AO},
-        Equal.cong(Bk.Term, Bool, rdp.is_ref, El.Term.head(g), Bk.Term.Ref{k}, eh))
-    case Bk.Term.Enu{+ks}:
-      (%Equal.sym(Bk.Term, El.Term.head(g), Bk.Term.Ref{k}, eh) :
-        {A.AM.head(ds, _, rdp.ys(q, g, a), A.AS{True{}, Bk.Term.App{q, g, a}, fs}, fs) == A.AM.body(ds, El.Book.get(ds, k), rdp.ys(q, g, a), A.AS{True{}, Bk.Term.App{q, g, a}, fs}, fs) : A.AO}; {==})
-    case Bk.Term.Lab{+kk}:
-      (%Equal.sym(Bk.Term, El.Term.head(g), Bk.Term.Ref{k}, eh) :
-        {A.AM.head(ds, _, rdp.ys(q, g, a), A.AS{True{}, Bk.Term.App{q, g, a}, fs}, fs) == A.AM.body(ds, El.Book.get(ds, k), rdp.ys(q, g, a), A.AS{True{}, Bk.Term.App{q, g, a}, fs}, fs) : A.AO}; {==})
-    case Bk.Term.Mat{+kk, +h0, +m0}:
-      K.bool.ff({A.AM.redex(ds, q, g, a, fs) == A.AM.body(ds, El.Book.get(ds, k), rdp.ys(q, g, a), A.AS{True{}, Bk.Term.App{q, g, a}, fs}, fs) : A.AO},
-        Equal.cong(Bk.Term, Bool, rdp.is_ref, El.Term.head(g), Bk.Term.Ref{k}, eh))
-    case Bk.Term.Efq{}:
-      (%Equal.sym(Bk.Term, El.Term.head(g), Bk.Term.Ref{k}, eh) :
-        {A.AM.head(ds, _, rdp.ys(q, g, a), A.AS{True{}, Bk.Term.App{q, g, a}, fs}, fs) == A.AM.body(ds, El.Book.get(ds, k), rdp.ys(q, g, a), A.AS{True{}, Bk.Term.App{q, g, a}, fs}, fs) : A.AO}; {==})
-    case Bk.Term.Eql{+a0, +b0, +t0}:
-      (%Equal.sym(Bk.Term, El.Term.head(g), Bk.Term.Ref{k}, eh) :
-        {A.AM.head(ds, _, rdp.ys(q, g, a), A.AS{True{}, Bk.Term.App{q, g, a}, fs}, fs) == A.AM.body(ds, El.Book.get(ds, k), rdp.ys(q, g, a), A.AS{True{}, Bk.Term.App{q, g, a}, fs}, fs) : A.AO}; {==})
-    case Bk.Term.Rfl{}:
-      (%Equal.sym(Bk.Term, El.Term.head(g), Bk.Term.Ref{k}, eh) :
-        {A.AM.head(ds, _, rdp.ys(q, g, a), A.AS{True{}, Bk.Term.App{q, g, a}, fs}, fs) == A.AM.body(ds, El.Book.get(ds, k), rdp.ys(q, g, a), A.AS{True{}, Bk.Term.App{q, g, a}, fs}, fs) : A.AO}; {==})
-    case Bk.Term.Rwt{+e0, +p0, +f0}:
-      (%Equal.sym(Bk.Term, El.Term.head(g), Bk.Term.Ref{k}, eh) :
-        {A.AM.head(ds, _, rdp.ys(q, g, a), A.AS{True{}, Bk.Term.App{q, g, a}, fs}, fs) == A.AM.body(ds, El.Book.get(ds, k), rdp.ys(q, g, a), A.AS{True{}, Bk.Term.App{q, g, a}, fs}, fs) : A.AO}; {==})
-
-# the static fact of a BAILOUT: for a def k with a meta id (a compiled def),
-# on arguments that fit its arity and mask, the machine's walk of k's body on
-# the rebuilt arguments (Q2 read as Q1) does not wait and gives the same call
-def rdp.BailOk(+ds: List<&2, Bk.Def>, +meta: Mc.Img.Trie, +cg: Mc.Img.Trie) -> Type:
-  @+k:List<&2, Word(8n)> -> @+ys:List<&2, A.Ag> -> @+p:A.AS -> @+fs:List<&2, A.AF> ->
-  @+hi:{U32.is_ne(Mv.Disp.id(Mc.Img.trie.find(meta, k)), 0) == True{} : Bool} ->
-  @+hp:{SS.ParamsOk(ds, Cg.Cg.info.arity(Mc.Img.trie.find(cg, k)), Cg.Cg.info.qmask(Mc.Img.trie.find(cg, k)), A.Ag.args(ys)) == True{} : Bool} ->
-  Mv.Disp.bail(ds, El.Book.get(ds, k), Mv.Disp.ags(ys), p, fs, A.AM.body(ds, El.Book.get(ds, k), ys, p, fs))
-
-# the BAILOUT's term fact at the redex
-def rdp.bail_at(+ds: List<&2, Bk.Def>, +q: Bk.Quan, +g: Bk.Term, +a: Bk.Term, +fs: List<&2, A.AF>, +k: List<&2, Word(8n)>,
-  +eh: {El.Term.head(g) == Bk.Term.Ref{k} : Bk.Term},
-  h: Mv.Disp.bail(ds, El.Book.get(ds, k), Mv.Disp.ags(rdp.ys(q, g, a)), A.AS{True{}, Bk.Term.App{q, g, a}, fs}, fs, A.AM.body(ds, El.Book.get(ds, k), rdp.ys(q, g, a), A.AS{True{}, Bk.Term.App{q, g, a}, fs}, fs))) ->
-  Mv.Disp.bail(ds, El.Book.get(ds, k), Mv.Disp.ags(rdp.ys(q, g, a)), A.AS{True{}, Bk.Term.App{q, g, a}, fs}, fs, A.AM.redex(ds, q, g, a, fs)):
-  (%Equal.sym(A.AO, A.AM.redex(ds, q, g, a, fs), A.AM.body(ds, El.Book.get(ds, k), rdp.ys(q, g, a), A.AS{True{}, Bk.Term.App{q, g, a}, fs}, fs), rdp.redex_body(ds, q, g, a, fs, k, eh)) :
-    Mv.Disp.bail(ds, El.Book.get(ds, k), Mv.Disp.ags(rdp.ys(q, g, a)), A.AS{True{}, Bk.Term.App{q, g, a}, fs}, fs, _); h)
-
-# OPEN (static, codegen): the BAILOUT fact of every compiled def (Cg.sig.go
-# and Cg.tree against A.AM.walk)
-def rdp.st.bail(+p: List<&2, Word(8n)>, +ds: List<&2, Bk.Def>,
-  +rd: {Bk.Book.read(p) == Some{ds} : Maybe<List<&2, Bk.Def>>},
-  +small: {Mc.Img.small(p, 0) == True{} : Bool}) -> rdp.BailOk(ds, Img.SI.meta(ds), SL.sl.cg(ds)):
-  ?TODO

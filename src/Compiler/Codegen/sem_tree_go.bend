@@ -286,9 +286,10 @@ def tgo.top(
   +body: Cr.Cir.Stmt, +mr: Nat, +dp: U32, +cf: Bool, +ue: Bool, +ul: Bool, +hnt: Bool,
   +htree: {Cg.Cg.tres.out(Cg.Cg.tree(128n, ctx, Nil{}, Nil{}, Nil{}, 0n, Cg.Cg.r.first(Cg.Cg.ctx.arity(ctx)), Cg.Cg.TTask.tree{sbody})) ==
     Some{Cg.Cg.Out{body, mr, dp, cf, ue, ul, hnt}} : Maybe<&2, Cg.Cg.Out>},
-  +hul: {Bool.not(ul) || SS.LoopRefOk(True{}, ctx) == True{} : Bool}
+  +hul: {Bool.not(ul) || SS.LoopRefOk(True{}, ctx) == True{} : Bool},
+  +hsig: {Cg.Cg.sig.go(sbody, 0n, 0n, 0) == Cg.Cg.SigRes.ok{Cg.Cg.ctx.arity(ctx), SE.se.ctx.qmask(ctx)} : Cg.Cg.SigRes}
 ) -> G5.tg5.BodyOk2(x, meta, extra, Cg.Cg.nat_max(mr, Cg.Cg.r.first(Cg.Cg.ctx.arity(ctx))), SE.se.ctx.self_k(ctx),
       Cg.Cg.ctx.arity(ctx), SE.se.ctx.qmask(ctx), ul, body):
-  G5.tg5.top(x, meta, extra, ctx, sbody, fx, body, mr, dp, cf, ue, ul, hnt, htree, hul,
+  G5.tg5.top(x, meta, extra, ctx, sbody, fx, body, mr, dp, cf, ue, ul, hnt, htree, hul, hsig,
     tgo.go(128n, x, meta, extra, Cg.Cg.nat_max(mr, Cg.Cg.r.first(Cg.Cg.ctx.arity(ctx))), ctx, sbody, fx,
       Nil{}, Nil{}, Nil{}, 0n, Cg.Cg.r.first(Cg.Cg.ctx.arity(ctx)), Cg.Cg.TTask.tree{sbody}))

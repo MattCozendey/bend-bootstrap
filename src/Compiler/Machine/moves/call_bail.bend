@@ -246,15 +246,7 @@ def cb.leaf_after_copy(+extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +st: Cr.Cir.Sta
   +hrn3: {Lg.Reg(s3, Mc.R.n()) == Some{cn} : Maybe<&2, U32>},
   +hrwe3: {Lg.Reg(s3, Mc.R.wenv()) == Some{cwenv} : Maybe<&2, U32>},
   +hrwa3: {Lg.Reg(s3, Mc.R.wargs()) == Some{cwargs} : Maybe<&2, U32>},
-  +hH3: {Hp.H(x, s3, L3, Con{Hp.Rt{cn, 0n, A.AM.copy(u, e)}, []}, fs, [Hp.Ch{cwenv, e}, Hp.Ch{cwargs, ys}]) == True{} : Bool},
-  hdone: @+sd: Cr.Cir.State -> @+Ld: List<&2, U32> ->
-    @+hHd: {Hp.H(x, sd, Ld, Con{Hp.Rt{cn, 0n, A.AM.copy(u, e)}, []}, A.AM.frames(ys, fs), []) == True{} : Bool} ->
-    @+hrnd: {Lg.Reg(sd, Mc.R.n()) == Some{cn} : Maybe<&2, U32>} ->
-    @+hsamed: {R.Same(sc, sd, cb.scr()) == True{} : Bool} ->
-    Lg.Tot.with(R.Funcs(extra), Cr.Cir.Stmt.nop{}, sd, 0n,
-      st2 => &L2:List<&2, U32> -> {Hp.H(x, st2, L2, [Hp.Rt{cn, 0n, A.AM.copy(u, e)}], A.AM.frames(ys, fs), []) &&
-        I.Mb.is(Lg.Reg(st2, Mc.R.n()), cn) && U32.is_eq(Lg.St.first(st2), Lg.St.first(sd)) &&
-        U32.is_eq(Lg.St.next(st2), Lg.St.next(sd)) && Nat.is_le(Me.Stat(st2), Me.Stat(sd)) == True{} : Bool}, Lg.No)) ->
+  +hH3: {Hp.H(x, s3, L3, Con{Hp.Rt{cn, 0n, A.AM.copy(u, e)}, []}, fs, [Hp.Ch{cwenv, e}, Hp.Ch{cwargs, ys}]) == True{} : Bool}) ->
   Lg.Tot.with(R.Funcs(extra), Cr.Cir.Stmt.seq{Mc.M.set(Mc.R.wh(), Mc.M.c(0)),
       Cr.Cir.Stmt.seq{MvC.cl.call_rev_stmt(),
         Cr.Cir.Stmt.seq{Mv.Call.frames(),
@@ -268,8 +260,6 @@ def cb.leaf_after_copy(+extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +st: Cr.Cir.Sta
   +fs_end = A.AM.frames(ys, fs)
   +o = {A.AO.next{A.AS{False{}, t_end, fs_end}} : A.AO}
   +Kpk = Nat.add(N, Nat.add(1n, Nat.add(extra_sz, Nat.mul(4n, Me.Defs.big(Hp.Cx.ds(x))))))
-  +hK_need = MvC.cl.live_plus_need(x, st, s0, 1n, extra_sz, Nat.mul(4n, Me.Defs.big(Hp.Cx.ds(x))), iv,
-    N.toLe(1n, 16n, {==}), hsz, N.le_refl(Nat.mul(4n, Me.Defs.big(Hp.Cx.ds(x)))))
   +hfix3 = MvC.cl.h_fix(x, s3, L3, Con{Hp.Rt{cn, 0n, t_end}, []}, fs, [Hp.Ch{cwenv, e}, Hp.Ch{cwargs, ys}], hH3)
   +lt_wh = MvC.cl.reg_lt(x, s3, Mc.R.wh(), hfix3, {==})
   +s3b = Lg.St.set(s3, Mc.R.wh(), 0)
@@ -294,7 +284,7 @@ def cb.leaf_after_copy(+extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +st: Cr.Cir.Sta
       MvC.cl.add_succ_r(N, Nat.add(extra_sz, Nat.mul(4n, Me.Defs.big(Hp.Cx.ds(x)))))) : N.Le(1n+List.length(&2, U32, L3), _);
     hl3) :
     N.Le(1n+List.length(&2, U32, L3), Kpk)}
-  +hbud_fr = MvC.cl.bytes_le_budget(x, st, s0, 1n+List.length(&2, U32, L3), N.le_trans(1n+List.length(&2, U32, L3), Kpk, Me.Need(Hp.Cx.ds(x), st, s0), hL3_1_le, hK_need))
+  +hbud_fr = cb.bytes_le(x, 1n+List.length(&2, U32, L3), Kpk, b, hL3_1_le, hbud)
   MvC.cl.tot_seq_set(R.Funcs(extra), Mc.R.wh(), Mc.M.c(0),
     Cr.Cir.Stmt.seq{MvC.cl.call_rev_stmt(),
       Cr.Cir.Stmt.seq{Mv.Call.frames(),
@@ -364,7 +354,7 @@ def cb.leaf_after_copy(+extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +st: Cr.Cir.Sta
             +hhw5 = MvC.cl.hw_trans(sh, s4, s5, Hp.Cx.fi(x), Kpk, 1n+List.length(&2, U32, L3), Kpk, hhw4, hq5_hw, MvC.cl.le_refl(Kpk), MvC.cl.fromT(Nat.is_le(1n+List.length(&2, U32, L3), Kpk), hL3_1_le))
             +hstat5 = MvC.cl.le_trans(Me.Stat(s5), Me.Stat(s4), Me.Stat(st), hq6, hstat4)
             +hsame5 = MvC.cl.same_trans(sc, s4, s5, cb.scr(), hsame4, MvC.cl.same_sub(s4, s5, Mv.Call.frames.scr(), cb.scr(), hq3, {==}))
-            cb.leaf_after_frames(extra, x, st, s0, sh, N, b, cap2, wv, sc, s5, L5, fs, u, e, ys, cn, cwenv, extra_sz, ef1, hhw0, hK, hbud, hwok, ef5, hhw5, hstat5, hsame5, hrn5, hrwe5, hH5, hdone))))
+            cb.leaf_after_frames(extra, x, st, s0, sh, N, b, cap2, wv, sc, s5, L5, fs, u, e, ys, cn, cwenv, extra_sz, ef1, hhw0, hK, hbud, hwok, ef5, hhw5, hstat5, hsame5, hrn5, hrwe5, hH5))))
 
 def cb.leaf_run(+extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +st: Cr.Cir.State, +s0: A.AS, +sh: Cr.Cir.State, +N: Nat, +b: Nat, +cap2: Nat, +wv: U32, +sc: Cr.Cir.State, +s2: Cr.Cir.State,
   +Lc: List<&2, U32>, +L2: List<&2, U32>, +fs: List<&2, A.AF>,
@@ -381,15 +371,7 @@ def cb.leaf_run(+extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +st: Cr.Cir.State, +s0
   +hlc: N.Le(List.length(&2, U32, Lc), Nat.add(N, extra_sz)),
   +hhwc: {R.Hw(sh, sc, Hp.Cx.fi(x), Nat.add(N, Nat.add(1n, Nat.add(extra_sz, Nat.mul(3n, Me.Defs.big(Hp.Cx.ds(x))))))) == True{} : Bool},
   +hstatc: {Nat.is_le(Me.Stat(sc), Me.Stat(st)) == True{} : Bool},
-  +hpost: {R.Walk.post(x, sc, s2, Lc, L2, [], fs, [], v, e, ys, A.AW.leaf{u, e, ys}) == True{} : Bool},
-  hdone: @+sd: Cr.Cir.State -> @+Ld: List<&2, U32> -> @+cn: U32 ->
-    @+hHd: {Hp.H(x, sd, Ld, Con{Hp.Rt{cn, 0n, A.AM.copy(u, e)}, []}, A.AM.frames(ys, fs), []) == True{} : Bool} ->
-    @+hrnd: {Lg.Reg(sd, Mc.R.n()) == Some{cn} : Maybe<&2, U32>} ->
-    @+hsamed: {R.Same(sc, sd, cb.scr()) == True{} : Bool} ->
-    Lg.Tot.with(R.Funcs(extra), Cr.Cir.Stmt.nop{}, sd, 0n,
-      st2 => &L2:List<&2, U32> -> {Hp.H(x, st2, L2, [Hp.Rt{cn, 0n, A.AM.copy(u, e)}], A.AM.frames(ys, fs), []) &&
-        I.Mb.is(Lg.Reg(st2, Mc.R.n()), cn) && U32.is_eq(Lg.St.first(st2), Lg.St.first(sd)) &&
-        U32.is_eq(Lg.St.next(st2), Lg.St.next(sd)) && Nat.is_le(Me.Stat(st2), Me.Stat(sd)) == True{} : Bool}, Lg.No)) ->
+  +hpost: {R.Walk.post(x, sc, s2, Lc, L2, [], fs, [], v, e, ys, A.AW.leaf{u, e, ys}) == True{} : Bool}) ->
   Lg.Tot.with(R.Funcs(extra), Mc.M.do([
       Mc.M.set(Mc.R.cenv(), Mc.M.g(Mc.R.wenv())),
       Mc.M.set(Mc.R.clen(), Mc.M.g(Mc.R.wn())),
@@ -414,7 +396,6 @@ def cb.leaf_run(+extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +st: Cr.Cir.State, +s0
   +hK34 = MvC.cl.le_add_r(N, Nat.add(1n, Nat.add(extra_sz, Nat.mul(3n, bg))), Nat.add(1n, Nat.add(extra_sz, Nat.mul(4n, bg))),
     MvC.cl.le_add_r(1n, Nat.add(extra_sz, Nat.mul(3n, bg)), Nat.add(extra_sz, Nat.mul(4n, bg)),
       MvC.cl.le_add_r(extra_sz, Nat.mul(3n, bg), Nat.mul(4n, bg), N.le_add_l(bg, Nat.mul(3n, bg)))))
-  +hK_need = MvC.cl.live_plus_need(x, st, s0, 1n, extra_sz, Nat.mul(4n, bg), iv, N.toLe(1n, 16n, {==}), hsz, N.le_refl(Nat.mul(4n, bg)))
   +cwenv = Lg.St.reg(s2, Mc.R.wenv())
   +cwargs = Lg.St.reg(s2, Mc.R.wargs())
   +cwt = Lg.St.reg(s2, Mc.R.wt())
@@ -523,8 +504,7 @@ def cb.leaf_run(+extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +st: Cr.Cir.State, +s0
       N.Le(_, 1n+Nat.add(N, Nat.add(extra_sz, Nat.mul(4n, bg))));
       hL2_u_le)) :
     N.Le(Nat.add(List.length(&2, U32, L2), 1n+cu), Kpk4)}
-  +hbud_cp = MvC.cl.bytes_le_budget(x, st, s0, Nat.add(List.length(&2, U32, L2), 1n+cu),
-    N.le_trans(Nat.add(List.length(&2, U32, L2), 1n+cu), Kpk4, Me.Need(Hp.Cx.ds(x), st, s0), hL2_1u_le, hK_need))
+  +hbud_cp = cb.bytes_le(x, Nat.add(List.length(&2, U32, L2), 1n+cu), Kpk4, b, hL2_1u_le, hbud)
   +hwk_le = N.le_trans(Nat.add(List.length(&2, U32, Lc), Nat.mul(2n, Pg.Term.size(v))),
     Nat.add(N, Nat.add(extra_sz, Nat.mul(2n, bg))), Kpk,
     (%MvC.cl.add_assoc(N, extra_sz, Nat.mul(2n, bg)) :
@@ -608,8 +588,7 @@ def cb.leaf_run(+extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +st: Cr.Cir.State, +s0
             hhw2b, hq5, MvC.cl.le_refl(Kpk4), MvC.cl.fromT(Nat.is_le(Nat.add(List.length(&2, U32, L2), 1n+cu), Kpk4), hL2_1u_le))
           +hstat3 = MvC.cl.le_trans(Me.Stat(s3), Me.Stat(s2b), Me.Stat(st), hq6, hstat2b)
           +hsame3 = MvC.cl.same_trans(sc, s2b, s3, cb.scr(), hsame2b, MvC.cl.same_sub(s2b, s3, [Mc.R.n()], cb.scr(), hsame3_2b, {==}))
-          cb.leaf_after_copy(extra, x, st, s0, sh, N, b, cap2, wv, sc, s3, L3, fs, u, e, ys, cn, cwenv, cwargs, extra_sz, ef1, hhw0, hK, hbud, hwok, ef3, hl3, hhw3, hstat3, hsame3, hrn3, hrwe3, hrwa3, hH3,
-            +sd => +Ld => +hHd => +hrnd => +hsamed => hdone(sd, Ld, cn, hHd, hrnd, hsamed)))))
+          cb.leaf_after_copy(extra, x, st, s0, sh, N, b, cap2, wv, sc, s3, L3, fs, u, e, ys, cn, cwenv, cwargs, extra_sz, ef1, hhw0, hK, hbud, hwok, ef3, hl3, hhw3, hstat3, hsame3, hrn3, hrwe3, hrwa3, hH3))))
 
 def cb.call_dispatch(+extra: List<&2, Cr.Cir.Func>, w: A.AW, +x: Hp.Cx, +st: Cr.Cir.State, +s0: A.AS, +sh: Cr.Cir.State, +N: Nat, +b: Nat, +cap2: Nat, +wv: U32, +sc: Cr.Cir.State, +s2: Cr.Cir.State,
   +Lc: List<&2, U32>, +L2: List<&2, U32>, +fs: List<&2, A.AF>,
@@ -628,23 +607,7 @@ def cb.call_dispatch(+extra: List<&2, Cr.Cir.Func>, w: A.AW, +x: Hp.Cx, +st: Cr.
   +hhwc: {R.Hw(sh, sc, Hp.Cx.fi(x), Nat.add(N, Nat.add(1n, Nat.add(extra_sz, Nat.mul(3n, Me.Defs.big(Hp.Cx.ds(x))))))) == True{} : Bool},
   +hstatc: {Nat.is_le(Me.Stat(sc), Me.Stat(st)) == True{} : Bool},
   +hpost: {R.Walk.post(x, sc, s2, Lc, L2, [], fs, [], v, e2, ys2, w) == True{} : Bool},
-  hdone: @+u: Bk.Term -> @+e: List<&2, A.Ag> -> @+ys: List<&2, A.Ag> -> @+sd: Cr.Cir.State -> @+Ld: List<&2, U32> -> @+cn: U32 ->
-    @+hHd: {Hp.H(x, sd, Ld, Con{Hp.Rt{cn, 0n, A.AM.copy(u, e)}, []}, A.AM.frames(ys, fs), []) == True{} : Bool} ->
-    @+hrnd: {Lg.Reg(sd, Mc.R.n()) == Some{cn} : Maybe<&2, U32>} ->
-    @+hsamed: {R.Same(sc, sd, cb.scr()) == True{} : Bool} ->
-    Lg.Tot.with(R.Funcs(extra), Cr.Cir.Stmt.nop{}, sd, 0n,
-      st2 => &L2:List<&2, U32> -> {Hp.H(x, st2, L2, [Hp.Rt{cn, 0n, A.AM.copy(u, e)}], A.AM.frames(ys, fs), []) &&
-        I.Mb.is(Lg.Reg(st2, Mc.R.n()), cn) && U32.is_eq(Lg.St.first(st2), Lg.St.first(sd)) &&
-        U32.is_eq(Lg.St.next(st2), Lg.St.next(sd)) && Nat.is_le(Me.Stat(st2), Me.Stat(sd)) == True{} : Bool}, Lg.No),
-  hpart: @+ew: {A.AM.walk(Hp.Cx.ds(x), v, [], xs) == A.AW.waits{} : A.AW} ->
-    @+s4: Cr.Cir.State -> @+L4: List<&2, U32> ->
-    @+hH4: {Hp.H(x, s4, L4, [], fs, []) == True{} : Bool} ->
-    @+hsame4: {R.Same(sc, s4, MvC.cl.call_waits_scr()) == True{} : Bool} ->
-    @+ef4: {Lg.St.first(s4) == Lg.St.first(st) : U32} ->
-    @+hl4: N.Le(List.length(&2, U32, L4), Nat.add(N, Nat.add(extra_sz, Nat.mul(2n, Me.Defs.big(Hp.Cx.ds(x)))))) ->
-    @+hhw4: {R.Hw(sh, s4, Hp.Cx.fi(x), Nat.add(N, Nat.add(1n, Nat.add(extra_sz, Nat.mul(3n, Me.Defs.big(Hp.Cx.ds(x))))))) == True{} : Bool} ->
-    @+hstat4: {Nat.is_le(Me.Stat(s4), Me.Stat(st)) == True{} : Bool} ->
-    Lg.Tot.with(R.Funcs(extra), partial, s4, b, cb.Q(x, st, s0, cap2, wv, A.AO.next{p_as}), Mv.Halt(A.AO.next{p_as}))) ->
+  +hnw: {Mv.Disp.waits(A.AM.walk(Hp.Cx.ds(x), v, [], xs)) == False{} : Bool}) ->
   Lg.Tot.with(R.Funcs(extra), Mc.M.if(Mc.M.eq(Mc.M.g(Mc.R.wres()), Mc.M.c(1)),
       Mc.M.do([
         Mc.M.set(Mc.R.cenv(), Mc.M.g(Mc.R.wenv())),
@@ -691,29 +654,16 @@ def cb.call_dispatch(+extra: List<&2, Cr.Cir.Func>, w: A.AW, +x: Hp.Cx, +st: Cr.
       MvC.cl.tot_if_t(R.Funcs(extra), Mc.M.eq(Mc.M.g(Mc.R.wres()), Mc.M.c(1)), st_leaf, st_else, s2, bud,
         cb.Q(x, st, s0, cap2, wv, A.AO.next{A.AS{False{}, A.AM.copy(u, e), A.AM.frames(ys, fs)}}),
         Mv.Halt(A.AO.next{A.AS{False{}, A.AM.copy(u, e), A.AM.frames(ys, fs)}}), 1, he_eq1, {==},
-        cb.leaf_run(extra, x, st, s0, sh, N, b, cap2, wv, sc, s2, Lc, L2, fs, v, u, e, ys, extra_sz, hv_bg, hu_v, hrs_le, ef1, hhw0, hK, hbud, hwok, efc, hlc, hhwc, hstatc, hpost2,
-          +sd => +Ld => +cn => +hHd => +hrnd => +hsamed => hdone(u, e, ys, sd, Ld, cn, hHd, hrnd, hsamed)))
+        cb.leaf_run(extra, x, st, s0, sh, N, b, cap2, wv, sc, s2, Lc, L2, fs, v, u, e, ys, extra_sz, hv_bg, hu_v, hrs_le, ef1, hhw0, hK, hbud, hwok, efc, hlc, hhwc, hstatc, hpost2))
     case A.AW.waits{}:
-      +bud = b
-      +st_leaf = {Mc.M.do([Mc.M.set(Mc.R.cenv(), Mc.M.g(Mc.R.wenv())), Mc.M.set(Mc.R.clen(), Mc.M.g(Mc.R.wn())),
-        Mc.M.copy(Mc.R.n(), Mc.R.wt()), Mc.M.set(Mc.R.wh(), Mc.M.c(0)), MvC.cl.call_rev_stmt(), Mv.Call.frames(),
-        Mc.M.release.all(Mc.R.wenv()), Cr.Cir.Stmt.nop{}, Mc.M.set(Mc.R.focus(), Mc.M.g(Mc.R.n())), Mc.M.set(Mc.R.mode(), Mc.M.c(0))]) : Cr.Cir.Stmt}
-      +st_else = {Mc.M.if(Mc.M.eq(Mc.M.g(Mc.R.wres()), Mc.M.c(2)),
-        Mc.M.do([Mc.M.release.all(Mc.R.wargs()), Mc.M.release.all(Mc.R.wenv()), partial]), Mc.M.halt(2)) : Cr.Cir.Stmt}
-      +p_pre = Hp.H(x, s2, L2, [], fs, [Hp.Ch{Lg.St.reg(s2, Mc.R.wenv()), e2}, Hp.Ch{Lg.St.reg(s2, Mc.R.wargs()), ys2}]) && R.Same(sc, s2, R.Walk.scr()) &&
-        Nat.is_le(List.length(&2, U32, L2), Nat.add(List.length(&2, U32, Lc), Nat.mul(2n, Pg.Term.size(v)))) &&
-        R.Hw(sc, s2, Hp.Cx.fi(x), Nat.add(List.length(&2, U32, Lc), Nat.mul(2n, Pg.Term.size(v)))) &&
-        Nat.is_le(Me.Stat(s2), Me.Stat(sc)) && I.Mb.is(Lg.Reg(s2, Mc.R.wn()), U32.from_nat(List.length(&2, A.Ag, e2)))
-      +hres = K.bool.and_r(p_pre, R.Walk.res(x, s2, e2, ys2, A.AW.waits{}), hpost)
-      +hwres = MvC.cl.reg_of_mb(s2, Mc.R.wres(), 2, K.bool.and_l(I.Mb.is(Lg.Reg(s2, Mc.R.wres()), 2), U32.is_zero(Lg.St.reg(s2, Mc.R.wargs())), hres))
-      +he_eq1 = MvC.cl.eval_op(Cr.Cir.Op.eq{}, Mc.M.g(Mc.R.wres()), Mc.M.c(1), s2, 2, 1, hwres, {==})
-      +he_eq2 = MvC.cl.eval_op(Cr.Cir.Op.eq{}, Mc.M.g(Mc.R.wres()), Mc.M.c(2), s2, 2, 2, hwres, {==})
-      MvC.cl.tot_if_f(R.Funcs(extra), Mc.M.eq(Mc.M.g(Mc.R.wres()), Mc.M.c(1)), st_leaf, st_else, s2, bud,
-        cb.Q(x, st, s0, cap2, wv, A.AO.next{p_as}), Mv.Halt(A.AO.next{p_as}), 0, he_eq1, {==},
-        MvC.cl.tot_if_t(R.Funcs(extra), Mc.M.eq(Mc.M.g(Mc.R.wres()), Mc.M.c(2)),
-          Mc.M.do([Mc.M.release.all(Mc.R.wargs()), Mc.M.release.all(Mc.R.wenv()), partial]), Mc.M.halt(2),
-          s2, bud, cb.Q(x, st, s0, cap2, wv, A.AO.next{p_as}), Mv.Halt(A.AO.next{p_as}), 1, he_eq2, {==},
-          MvC.cl.call_waits_run(extra, x, st, s0, sh, N, b, cap2, wv, sc, s2, Lc, L2, [], fs, v, e2, ys2, p_as, extra_sz, partial, hsz, hv_bg, efc, hlc, hhwc, hstatc, hpost, hpart(ew))))
+      Empty.absurd(Lg.Tot.with(R.Funcs(extra), Mc.M.if(Mc.M.eq(Mc.M.g(Mc.R.wres()), Mc.M.c(1)),
+          Mc.M.do([Mc.M.set(Mc.R.cenv(), Mc.M.g(Mc.R.wenv())), Mc.M.set(Mc.R.clen(), Mc.M.g(Mc.R.wn())),
+            Mc.M.copy(Mc.R.n(), Mc.R.wt()), Mc.M.set(Mc.R.wh(), Mc.M.c(0)), MvC.cl.call_rev_stmt(), Mv.Call.frames(),
+            Mc.M.release.all(Mc.R.wenv()), Cr.Cir.Stmt.nop{}, Mc.M.set(Mc.R.focus(), Mc.M.g(Mc.R.n())), Mc.M.set(Mc.R.mode(), Mc.M.c(0))]),
+          Mc.M.if(Mc.M.eq(Mc.M.g(Mc.R.wres()), Mc.M.c(2)),
+            Mc.M.do([Mc.M.release.all(Mc.R.wargs()), Mc.M.release.all(Mc.R.wenv()), partial]), Mc.M.halt(2))),
+        s2, b, cb.Q(x, st, s0, cap2, wv, A.AO.next{p_as}), Mv.Halt(A.AO.next{p_as})),
+        N.true_ne_false((%ew : {Mv.Disp.waits(_) == False{} : Bool}; hnw)))
     case A.AW.none{}:
       +bud = b
       +st_leaf = {Mc.M.do([Mc.M.set(Mc.R.cenv(), Mc.M.g(Mc.R.wenv())), Mc.M.set(Mc.R.clen(), Mc.M.g(Mc.R.wn())),
@@ -734,13 +684,12 @@ def cb.call_dispatch(+extra: List<&2, Cr.Cir.Func>, w: A.AW, +x: Hp.Cx, +st: Cr.
         MvC.cl.tot_if_f(R.Funcs(extra), Mc.M.eq(Mc.M.g(Mc.R.wres()), Mc.M.c(2)),
           Mc.M.do([Mc.M.release.all(Mc.R.wargs()), Mc.M.release.all(Mc.R.wenv()), partial]), Mc.M.halt(2),
           s2, bud, cb.Q(x, st, s0, cap2, wv, A.AO.halt{2, []}), Mv.Halt(A.AO.halt{2, []}), 0, he_eq2, {==},
-          MvC.cl.halt2(R.Funcs(extra), x, st, s0, s2)))
+          MvC.cl.tot_halt(R.Funcs(extra), 2, s2, b, cb.Q(x, st, s0, cap2, wv, A.AO.halt{2, []}), Mv.Halt(A.AO.halt{2, []}), {==})))
 
 def cb.call_spec(+extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +st: Cr.Cir.State, +s0: A.AS, +sh: Cr.Cir.State, +N: Nat, +b: Nat, +cap2: Nat, +wv: U32, +sc: Cr.Cir.State, +Lc: List<&2, U32>,
   +fs: List<&2, A.AF>, +cwt: U32, +v: Bk.Term, +ca: U32, +xs: List<&2, A.Ag>,
   +p_as: A.AS, +extra_sz: Nat, +partial: Cr.Cir.Stmt,
   +hv_bg: N.Le(Pg.Term.size(v), Me.Defs.big(Hp.Cx.ds(x))),
-  +hrs_le: {Nat.is_le(List.length(&2, Hp.Rt, []), 64n) == True{} : Bool},
   +ef1: {Hp.Cx.fi(x) == Lg.St.first(st) : U32},
   +hhw0: {R.Hw(st, sh, Hp.Cx.fi(x), cap2) == True{} : Bool},
   +hK: {Nat.is_le(Nat.add(N, Nat.add(1n, Nat.add(extra_sz, Nat.mul(4n, Me.Defs.big(Hp.Cx.ds(x)))))), cap2) == True{} : Bool},
@@ -753,23 +702,7 @@ def cb.call_spec(+extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +st: Cr.Cir.State, +s
   +hHc: {Hp.H(x, sc, Lc, [], fs, [Hp.Ch{ca, xs}]) == True{} : Bool},
   +hwk: {I.Mb.is(Lg.Reg(sc, Mc.R.wt()), cwt) && I.Mb.is(Lg.Reg(sc, Mc.R.wargs()), ca) && Hp.V.img(x, Lg.St.cells(sc), cwt) &&
     Hp.V.is(Hp.V.at(x, sc, cwt, 0n), v) && Hp.ImgOK.within(Hp.V.cells(U32.to_nat(Lg.St.next(sc)), Lg.St.cells(sc), cwt), x) == True{} : Bool},
-  hdone: @+u: Bk.Term -> @+e: List<&2, A.Ag> -> @+ys: List<&2, A.Ag> -> @+sd: Cr.Cir.State -> @+Ld: List<&2, U32> -> @+cn: U32 ->
-    @+hHd: {Hp.H(x, sd, Ld, Con{Hp.Rt{cn, 0n, A.AM.copy(u, e)}, []}, A.AM.frames(ys, fs), []) == True{} : Bool} ->
-    @+hrnd: {Lg.Reg(sd, Mc.R.n()) == Some{cn} : Maybe<&2, U32>} ->
-    @+hsamed: {R.Same(sc, sd, cb.scr()) == True{} : Bool} ->
-    Lg.Tot.with(R.Funcs(extra), Cr.Cir.Stmt.nop{}, sd, 0n,
-      st2 => &L2:List<&2, U32> -> {Hp.H(x, st2, L2, [Hp.Rt{cn, 0n, A.AM.copy(u, e)}], A.AM.frames(ys, fs), []) &&
-        I.Mb.is(Lg.Reg(st2, Mc.R.n()), cn) && U32.is_eq(Lg.St.first(st2), Lg.St.first(sd)) &&
-        U32.is_eq(Lg.St.next(st2), Lg.St.next(sd)) && Nat.is_le(Me.Stat(st2), Me.Stat(sd)) == True{} : Bool}, Lg.No),
-  hpart: @+ew: {A.AM.walk(Hp.Cx.ds(x), v, [], xs) == A.AW.waits{} : A.AW} ->
-    @+s4: Cr.Cir.State -> @+L4: List<&2, U32> ->
-    @+hH4: {Hp.H(x, s4, L4, [], fs, []) == True{} : Bool} ->
-    @+hsame4: {R.Same(sc, s4, MvC.cl.call_waits_scr()) == True{} : Bool} ->
-    @+ef4: {Lg.St.first(s4) == Lg.St.first(st) : U32} ->
-    @+hl4: N.Le(List.length(&2, U32, L4), Nat.add(N, Nat.add(extra_sz, Nat.mul(2n, Me.Defs.big(Hp.Cx.ds(x)))))) ->
-    @+hhw4: {R.Hw(sh, s4, Hp.Cx.fi(x), Nat.add(N, Nat.add(1n, Nat.add(extra_sz, Nat.mul(3n, Me.Defs.big(Hp.Cx.ds(x))))))) == True{} : Bool} ->
-    @+hstat4: {Nat.is_le(Me.Stat(s4), Me.Stat(st)) == True{} : Bool} ->
-    Lg.Tot.with(R.Funcs(extra), partial, s4, b, cb.Q(x, st, s0, cap2, wv, A.AO.next{p_as}), Mv.Halt(A.AO.next{p_as}))) ->
+  +hnw: {Mv.Disp.waits(A.AM.walk(Hp.Cx.ds(x), v, [], xs)) == False{} : Bool}) ->
   Lg.Tot.with(R.Funcs(extra), Mc.M.call(partial, Cr.Cir.Stmt.nop{}), sc, b,
     cb.Q(x, st, s0, cap2, wv, A.AM.call(A.AM.walk(Hp.Cx.ds(x), v, [], xs), p_as, fs)),
     Mv.Halt(A.AM.call(A.AM.walk(Hp.Cx.ds(x), v, [], xs), p_as, fs))):
@@ -778,7 +711,10 @@ def cb.call_spec(+extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +st: Cr.Cir.State, +s
   +o = A.AM.call(w, p_as, fs)
   +bg = Me.Defs.big(Hp.Cx.ds(x))
   +Kpk = Nat.add(N, Nat.add(1n, Nat.add(extra_sz, Nat.mul(3n, bg))))
-  +hK_need = MvC.cl.live_plus_need(x, st, s0, 1n, extra_sz, Nat.mul(3n, bg), iv, N.toLe(1n, 16n, {==}), hsz, N.le_add_l(bg, Nat.mul(3n, bg)))
+  +Kpk4 = Nat.add(N, Nat.add(1n, Nat.add(extra_sz, Nat.mul(4n, bg))))
+  +hK34 = MvC.cl.le_add_r(N, Nat.add(1n, Nat.add(extra_sz, Nat.mul(3n, bg))), Nat.add(1n, Nat.add(extra_sz, Nat.mul(4n, bg))),
+    MvC.cl.le_add_r(1n, Nat.add(extra_sz, Nat.mul(3n, bg)), Nat.add(extra_sz, Nat.mul(4n, bg)),
+      MvC.cl.le_add_r(extra_sz, Nat.mul(3n, bg), Nat.mul(4n, bg), N.le_add_l(bg, Nat.mul(3n, bg)))))
   +hwk_le = N.le_trans(Nat.add(List.length(&2, U32, Lc), Nat.mul(2n, Pg.Term.size(v))),
     Nat.add(N, Nat.add(extra_sz, Nat.mul(2n, bg))), Kpk,
     (%MvC.cl.add_assoc(N, extra_sz, Nat.mul(2n, bg)) :
@@ -787,9 +723,9 @@ def cb.call_spec(+extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +st: Cr.Cir.State, +s
     MvC.cl.le_add_r(N, Nat.add(extra_sz, Nat.mul(2n, bg)), 1n+Nat.add(extra_sz, Nat.mul(3n, bg)),
       MvC.cl.le_step(Nat.add(extra_sz, Nat.mul(2n, bg)), Nat.add(extra_sz, Nat.mul(3n, bg)),
         MvC.cl.le_add_r(extra_sz, Nat.mul(2n, bg), Nat.mul(3n, bg), MvC.cl.mul2_le_mul3(bg)))))
-  +hbud_wk = MvC.cl.bytes_le_budget(x, st, s0, Nat.add(List.length(&2, U32, Lc), Nat.mul(2n, Pg.Term.size(v))),
-    N.le_trans(Nat.add(List.length(&2, U32, Lc), Nat.mul(2n, Pg.Term.size(v))), Kpk, Me.Need(Hp.Cx.ds(x), st, s0), hwk_le, hK_need))
-  twalk = R.walk.spec(extra, x, sc, Lc, [], fs, [], cwt, v, ca, xs, hHc, hwk, hrs_le)
+  +hbud_wk = cb.bytes_le(x, Nat.add(List.length(&2, U32, Lc), Nat.mul(2n, Pg.Term.size(v))), Kpk4, b,
+    N.le_trans(Nat.add(List.length(&2, U32, Lc), Nat.mul(2n, Pg.Term.size(v))), Kpk, Kpk4, hwk_le, hK34), hbud)
+  twalk = R.walk.spec(extra, x, sc, Lc, [], fs, [], cwt, v, ca, xs, hHc, hwk, {==})
   MvC.cl.tot_bind_ex3(R.Funcs(extra), R.Walk.call(),
     Cr.Cir.Stmt.seq{Mc.M.if(Mc.M.eq(Mc.M.g(Mc.R.wres()), Mc.M.c(1)),
       Mc.M.do([
@@ -828,4 +764,4 @@ def cb.call_spec(+extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +st: Cr.Cir.State, +s
             Mc.M.halt(2))),
         s2, bud, cb.Q(x, st, s0, cap2, wv, o), Mv.Halt(o),
         cb.call_dispatch(extra, w, x, st, s0, sh, N, b, cap2, wv, sc, s2, Lc, L2, fs, v, xs, e2, ys2, p_as, extra_sz, partial,
-          {==}, hnw, hv_bg, hrs_le, ef1, hhw0, hK, hbud, hwok, efc, hlc, hhwc, hstatc, hpost)))
+          {==}, hv_bg, {==}, ef1, hhw0, hK, hbud, hwok, efc, hlc, hhwc, hstatc, hpost, hnw)))

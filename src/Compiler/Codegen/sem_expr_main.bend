@@ -2876,13 +2876,13 @@ def sx.let.kd3(+x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +m0
   (d, _) = r
   (d, sx.let.kd2(x, meta, extra, m0, ctx, a, b, kr))
 
-def sx.tb.five.go(+ds: List<&2, Bk.Def>, +t: Bk.Term, bd: SS.Bound, p: sx.TB4(ds, t, bd)) ->
+def sx.tb.five.go(+ds: List<&2, Bk.Def>, +t: Bk.Term, +bd: SS.Bound, p: sx.TB4(ds, t, bd)) ->
   SS.TermBound(ds, t, bd) & sx.TB4(ds, t, bd):
   (a, r) = p
   (b, _) = r
   (a, sx.tb.dup4(ds, t, bd, b))
 
-def sx.tb.five(+ds: List<&2, Bk.Def>, +t: Bk.Term, bd: SS.Bound, tb: SS.TermBound(ds, t, bd)) ->
+def sx.tb.five(+ds: List<&2, Bk.Def>, +t: Bk.Term, +bd: SS.Bound, tb: SS.TermBound(ds, t, bd)) ->
   SS.TermBound(ds, t, bd) & sx.TB4(ds, t, bd):
   sx.tb.five.go(ds, t, bd, sx.tb.dup4(ds, t, bd, tb))
 
@@ -2890,7 +2890,6 @@ def sx.tb.five(+ds: List<&2, Bk.Def>, +t: Bk.Term, bd: SS.Bound, tb: SS.TermBoun
 def sx.let.val1(+x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +nregs: Nat, +m0: Cr.Cir.Cells, +ctx: Cg.Cg.Ctx,
   +env: List<&2, Nat>, +owned: List<&2, Nat>, +nr: Nat, +dst: Nat, +v: Bk.Term, +body: Bk.Term,
   +sv: Cr.Cir.Stmt, +mrv: Nat, +dpv: U32, +cfv: Bool, +uev: Bool, +ulv: Bool, +mrb: Nat,
-  +sb: Cr.Cir.Stmt, +mrb: Nat, +dpb: U32, +cfb: Bool, +ueb: Bool, +ulb: Bool, +hntb: Bool,
   +loop_in: Bool, +st: Cr.Cir.State, +L: List<&2, U32>, +es: List<&2, SS.EnvItem>, +os: List<&2, SS.OwnItem>,
   +p_args: List<&2, El.Arg>, +rs_caller: List<&2, Hp.Rt>, +sp: U32, +fs: List<&2, A.AF>, +bd: SS.Bound,
   ih1: sx.ExprOk(x, meta, extra, nregs, m0, ctx, env, owned, 1n+nr, False{}, v, nr, Cg.Cg.Out{sv, mrv, dpv, cfv, uev, ulv, False{}}),
@@ -2927,7 +2926,6 @@ def sx.let.val1(+x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +n
 def sx.let.val2(+x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +nregs: Nat, +m0: Cr.Cir.Cells, +ctx: Cg.Cg.Ctx,
   +env: List<&2, Nat>, +owned: List<&2, Nat>, +nr: Nat, +dst: Nat, +v: Bk.Term, +body: Bk.Term,
   +sv: Cr.Cir.Stmt, +mrv: Nat, +dpv: U32, +cfv: Bool, +uev: Bool, +ulv: Bool, +mrb: Nat,
-  +sb: Cr.Cir.Stmt, +mrb: Nat, +dpb: U32, +cfb: Bool, +ueb: Bool, +ulb: Bool, +hntb: Bool,
   +loop_in: Bool, +st: Cr.Cir.State, +L: List<&2, U32>, +es: List<&2, SS.EnvItem>, +os: List<&2, SS.OwnItem>,
   +p_args: List<&2, El.Arg>, +rs_caller: List<&2, Hp.Rt>, +sp: U32, +fs: List<&2, A.AF>, +bd: SS.Bound,
   ih1: sx.ExprOk(x, meta, extra, nregs, m0, ctx, env, owned, 1n+nr, False{}, v, nr, Cg.Cg.Out{sv, mrv, dpv, cfv, uev, ulv, False{}}),
@@ -3385,31 +3383,31 @@ def sx.case.let(
          Cg.Cg.bind_out(Cg.Cg.eres.out(Cg.Cg.expr(f, ctx, env, owned, 1n+nr, Cg.Cg.ETask.expr{False{}, v, nr})), ov =>
            Cg.Cg.bind_out(Cg.Cg.eres.out(Cg.Cg.expr(f, ctx, Con{nr, env}, Con{nr, owned}, 1n+nr, Cg.Cg.ETask.expr{tail, body, dst})), ob =>
              Cg.Cg.out.join_let(tail, Cg.Cg.ctx.arity(ctx), q, nr, owned, ov, ob))))):
-  match q tail:
-    case Bk.Quan.Q0{} _:
+  match tail q:
+    case _ Bk.Quan.Q0{}:
       Unit{}
-    case Bk.Quan.Q1{} False{}:
+    case False{} Bk.Quan.Q1{}:
       sx.let.top21n(x, meta, extra, nregs, m0, ctx, env, owned, nr, dst, v, body,
         Cg.Cg.eres.out(Cg.Cg.expr(f, ctx, env, owned, 1n+nr, Cg.Cg.ETask.expr{False{}, v, nr})),
         Cg.Cg.eres.out(Cg.Cg.expr(f, ctx, Con{nr, env}, Con{nr, owned}, 1n+nr, Cg.Cg.ETask.expr{False{}, body, dst})),
         rec1(env, owned, 1n+nr, Cg.Cg.ETask.expr{False{}, v, nr}),
         rec2(Con{nr, env}, Con{nr, owned}, 1n+nr, Cg.Cg.ETask.expr{False{}, body, dst}),
         MR.sxm.main(f, ctx, env, owned, 1n+nr, Cg.Cg.ETask.expr{False{}, v, nr}), kit)
-    case Bk.Quan.Q1{} True{}:
+    case True{} Bk.Quan.Q1{}:
       sx.let.top21t(x, meta, extra, nregs, m0, ctx, env, owned, nr, dst, v, body,
         Cg.Cg.eres.out(Cg.Cg.expr(f, ctx, env, owned, 1n+nr, Cg.Cg.ETask.expr{False{}, v, nr})),
         Cg.Cg.eres.out(Cg.Cg.expr(f, ctx, Con{nr, env}, Con{nr, owned}, 1n+nr, Cg.Cg.ETask.expr{True{}, body, dst})),
         rec1(env, owned, 1n+nr, Cg.Cg.ETask.expr{False{}, v, nr}),
         rec2(Con{nr, env}, Con{nr, owned}, 1n+nr, Cg.Cg.ETask.expr{True{}, body, dst}),
         MR.sxm.main(f, ctx, env, owned, 1n+nr, Cg.Cg.ETask.expr{False{}, v, nr}))
-    case Bk.Quan.Q2{} False{}:
+    case False{} Bk.Quan.Q2{}:
       sx.let.top22n(x, meta, extra, nregs, m0, ctx, env, owned, nr, dst, v, body,
         Cg.Cg.eres.out(Cg.Cg.expr(f, ctx, env, owned, 1n+nr, Cg.Cg.ETask.expr{False{}, v, nr})),
         Cg.Cg.eres.out(Cg.Cg.expr(f, ctx, Con{nr, env}, Con{nr, owned}, 1n+nr, Cg.Cg.ETask.expr{False{}, body, dst})),
         rec1(env, owned, 1n+nr, Cg.Cg.ETask.expr{False{}, v, nr}),
         rec2(Con{nr, env}, Con{nr, owned}, 1n+nr, Cg.Cg.ETask.expr{False{}, body, dst}),
         MR.sxm.main(f, ctx, env, owned, 1n+nr, Cg.Cg.ETask.expr{False{}, v, nr}), kit)
-    case Bk.Quan.Q2{} True{}:
+    case True{} Bk.Quan.Q2{}:
       sx.let.top22t(x, meta, extra, nregs, m0, ctx, env, owned, nr, dst, v, body,
         Cg.Cg.eres.out(Cg.Cg.expr(f, ctx, env, owned, 1n+nr, Cg.Cg.ETask.expr{False{}, v, nr})),
         Cg.Cg.eres.out(Cg.Cg.expr(f, ctx, Con{nr, env}, Con{nr, owned}, 1n+nr, Cg.Cg.ETask.expr{True{}, body, dst})),

@@ -1810,6 +1810,488 @@ def lp.hd_sub3(+m0: Cr.Cir.Cells, +s: U32, +mk: U32, +hz: {U32.is_zero(U32.and(m
   P.cp.sub_todo_bit(Hp.Tg(m0, s), Hp.Qn(m0, s), 2, 2, lp.and63(Hp.Fd(0n, m0, s)), lp.and3(U32.shrn(Hp.Fd(0n, m0, s), 6n)),
     {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==})
 
+# the tag of a header
+def lp.hd_tg(+m0: Cr.Cir.Cells, +s: U32, +td: U32, +hl: {U32.is_lt(td, 4) == True{} : Bool}) ->
+  {U32.and(lp.Hd(m0, s, td), 63) == Hp.Tg(m0, s) : U32}:
+  Hs.hd.tag_of(Hp.Tg(m0, s), Hp.Qn(m0, s), Mc.F.build(), td, lp.fits(m0, s, td, hl))
+
+def lp.k23(+k: Nat, +hk: {Nat.is_eq(k, 2n) || Nat.is_eq(k, 3n) == True{} : Bool}, -G: Nat -> Type, g2: G(2n), g3: G(3n)) -> G(k):
+  match k:
+    case 0n:
+      K.bool.ff(G(0n), hk)
+    case 1n+k1:
+      match k1:
+        case 0n:
+          K.bool.ff(G(1n), hk)
+        case 1n+k2:
+          match k2:
+            case 0n:
+              g2
+            case 1n+k3:
+              match k3:
+                case 0n:
+                  g3
+                case 1n+k4:
+                  K.bool.ff(G(4n+k4), hk)
+
+# what M.todo.last gives for a cell of the tag t and the todo bits y (in place)
+def lp.TLx(+t: U32, +y: U32) -> U32:
+  Bool.pick(U32, U32.is_eq(U32.and(U32.sub(Hs.Tbl.mask(t), U32.shrn(y, 13n)), 2), 2), 3, 2)
+
+def lp.f_bk2(n: Nat, h: N.Le(1n+n, 25n)) -> {lp.bk(U32.to_nat(U32.from_nat(n)), 2n) == Hs.Tbl.bind(U32.from_nat(n), 2n) : Nat}:
+  match n:
+    case 0n:
+      {==}
+    case 1n+n0:
+      match n0:
+        case 0n:
+          {==}
+        case 1n+n1:
+          match n1:
+            case 0n:
+              {==}
+            case 1n+n2:
+              match n2:
+                case 0n:
+                  {==}
+                case 1n+n3:
+                  match n3:
+                    case 0n:
+                      {==}
+                    case 1n+n4:
+                      match n4:
+                        case 0n:
+                          {==}
+                        case 1n+n5:
+                          match n5:
+                            case 0n:
+                              {==}
+                            case 1n+n6:
+                              match n6:
+                                case 0n:
+                                  {==}
+                                case 1n+n7:
+                                  match n7:
+                                    case 0n:
+                                      {==}
+                                    case 1n+n8:
+                                      match n8:
+                                        case 0n:
+                                          {==}
+                                        case 1n+n9:
+                                          match n9:
+                                            case 0n:
+                                              {==}
+                                            case 1n+n10:
+                                              match n10:
+                                                case 0n:
+                                                  {==}
+                                                case 1n+n11:
+                                                  match n11:
+                                                    case 0n:
+                                                      {==}
+                                                    case 1n+n12:
+                                                      match n12:
+                                                        case 0n:
+                                                          {==}
+                                                        case 1n+n13:
+                                                          match n13:
+                                                            case 0n:
+                                                              {==}
+                                                            case 1n+n14:
+                                                              match n14:
+                                                                case 0n:
+                                                                  {==}
+                                                                case 1n+n15:
+                                                                  match n15:
+                                                                    case 0n:
+                                                                      {==}
+                                                                    case 1n+n16:
+                                                                      match n16:
+                                                                        case 0n:
+                                                                          {==}
+                                                                        case 1n+n17:
+                                                                          match n17:
+                                                                            case 0n:
+                                                                              {==}
+                                                                            case 1n+n18:
+                                                                              match n18:
+                                                                                case 0n:
+                                                                                  {==}
+                                                                                case 1n+n19:
+                                                                                  match n19:
+                                                                                    case 0n:
+                                                                                      {==}
+                                                                                    case 1n+n20:
+                                                                                      match n20:
+                                                                                        case 0n:
+                                                                                          {==}
+                                                                                        case 1n+n21:
+                                                                                          match n21:
+                                                                                            case 0n:
+                                                                                              {==}
+                                                                                            case 1n+n22:
+                                                                                              match n22:
+                                                                                                case 0n:
+                                                                                                  {==}
+                                                                                                case 1n+n23:
+                                                                                                  match n23:
+                                                                                                    case 0n:
+                                                                                                      {==}
+                                                                                                    case 1n+n24:
+                                                                                                      Empty.absurd({lp.bk(U32.to_nat(U32.from_nat(25n+n24)), 2n) == Hs.Tbl.bind(U32.from_nat(25n+n24), 2n) : Nat}, h)
+
+def lp.f_bk3(n: Nat, h: N.Le(1n+n, 25n)) -> {lp.bk(U32.to_nat(U32.from_nat(n)), 3n) == Hs.Tbl.bind(U32.from_nat(n), 3n) : Nat}:
+  match n:
+    case 0n:
+      {==}
+    case 1n+n0:
+      match n0:
+        case 0n:
+          {==}
+        case 1n+n1:
+          match n1:
+            case 0n:
+              {==}
+            case 1n+n2:
+              match n2:
+                case 0n:
+                  {==}
+                case 1n+n3:
+                  match n3:
+                    case 0n:
+                      {==}
+                    case 1n+n4:
+                      match n4:
+                        case 0n:
+                          {==}
+                        case 1n+n5:
+                          match n5:
+                            case 0n:
+                              {==}
+                            case 1n+n6:
+                              match n6:
+                                case 0n:
+                                  {==}
+                                case 1n+n7:
+                                  match n7:
+                                    case 0n:
+                                      {==}
+                                    case 1n+n8:
+                                      match n8:
+                                        case 0n:
+                                          {==}
+                                        case 1n+n9:
+                                          match n9:
+                                            case 0n:
+                                              {==}
+                                            case 1n+n10:
+                                              match n10:
+                                                case 0n:
+                                                  {==}
+                                                case 1n+n11:
+                                                  match n11:
+                                                    case 0n:
+                                                      {==}
+                                                    case 1n+n12:
+                                                      match n12:
+                                                        case 0n:
+                                                          {==}
+                                                        case 1n+n13:
+                                                          match n13:
+                                                            case 0n:
+                                                              {==}
+                                                            case 1n+n14:
+                                                              match n14:
+                                                                case 0n:
+                                                                  {==}
+                                                                case 1n+n15:
+                                                                  match n15:
+                                                                    case 0n:
+                                                                      {==}
+                                                                    case 1n+n16:
+                                                                      match n16:
+                                                                        case 0n:
+                                                                          {==}
+                                                                        case 1n+n17:
+                                                                          match n17:
+                                                                            case 0n:
+                                                                              {==}
+                                                                            case 1n+n18:
+                                                                              match n18:
+                                                                                case 0n:
+                                                                                  {==}
+                                                                                case 1n+n19:
+                                                                                  match n19:
+                                                                                    case 0n:
+                                                                                      {==}
+                                                                                    case 1n+n20:
+                                                                                      match n20:
+                                                                                        case 0n:
+                                                                                          {==}
+                                                                                        case 1n+n21:
+                                                                                          match n21:
+                                                                                            case 0n:
+                                                                                              {==}
+                                                                                            case 1n+n22:
+                                                                                              match n22:
+                                                                                                case 0n:
+                                                                                                  {==}
+                                                                                                case 1n+n23:
+                                                                                                  match n23:
+                                                                                                    case 0n:
+                                                                                                      {==}
+                                                                                                    case 1n+n24:
+                                                                                                      Empty.absurd({lp.bk(U32.to_nat(U32.from_nat(25n+n24)), 3n) == Hs.Tbl.bind(U32.from_nat(25n+n24), 3n) : Nat}, h)
+
+def lp.f_tl2(n: Nat, h: N.Le(1n+n, 25n)) -> {lp.TLx(U32.from_nat(n), U32.shln(U32.and(U32.and(Hs.Tbl.mask(U32.from_nat(n)), 2), 3), 13n)) == 2 : U32}:
+  match n:
+    case 0n:
+      {==}
+    case 1n+n0:
+      match n0:
+        case 0n:
+          {==}
+        case 1n+n1:
+          match n1:
+            case 0n:
+              {==}
+            case 1n+n2:
+              match n2:
+                case 0n:
+                  {==}
+                case 1n+n3:
+                  match n3:
+                    case 0n:
+                      {==}
+                    case 1n+n4:
+                      match n4:
+                        case 0n:
+                          {==}
+                        case 1n+n5:
+                          match n5:
+                            case 0n:
+                              {==}
+                            case 1n+n6:
+                              match n6:
+                                case 0n:
+                                  {==}
+                                case 1n+n7:
+                                  match n7:
+                                    case 0n:
+                                      {==}
+                                    case 1n+n8:
+                                      match n8:
+                                        case 0n:
+                                          {==}
+                                        case 1n+n9:
+                                          match n9:
+                                            case 0n:
+                                              {==}
+                                            case 1n+n10:
+                                              match n10:
+                                                case 0n:
+                                                  {==}
+                                                case 1n+n11:
+                                                  match n11:
+                                                    case 0n:
+                                                      {==}
+                                                    case 1n+n12:
+                                                      match n12:
+                                                        case 0n:
+                                                          {==}
+                                                        case 1n+n13:
+                                                          match n13:
+                                                            case 0n:
+                                                              {==}
+                                                            case 1n+n14:
+                                                              match n14:
+                                                                case 0n:
+                                                                  {==}
+                                                                case 1n+n15:
+                                                                  match n15:
+                                                                    case 0n:
+                                                                      {==}
+                                                                    case 1n+n16:
+                                                                      match n16:
+                                                                        case 0n:
+                                                                          {==}
+                                                                        case 1n+n17:
+                                                                          match n17:
+                                                                            case 0n:
+                                                                              {==}
+                                                                            case 1n+n18:
+                                                                              match n18:
+                                                                                case 0n:
+                                                                                  {==}
+                                                                                case 1n+n19:
+                                                                                  match n19:
+                                                                                    case 0n:
+                                                                                      {==}
+                                                                                    case 1n+n20:
+                                                                                      match n20:
+                                                                                        case 0n:
+                                                                                          {==}
+                                                                                        case 1n+n21:
+                                                                                          match n21:
+                                                                                            case 0n:
+                                                                                              {==}
+                                                                                            case 1n+n22:
+                                                                                              match n22:
+                                                                                                case 0n:
+                                                                                                  {==}
+                                                                                                case 1n+n23:
+                                                                                                  match n23:
+                                                                                                    case 0n:
+                                                                                                      {==}
+                                                                                                    case 1n+n24:
+                                                                                                      Empty.absurd({lp.TLx(U32.from_nat(25n+n24), U32.shln(U32.and(U32.and(Hs.Tbl.mask(U32.from_nat(25n+n24)), 2), 3), 13n)) == 2 : U32}, h)
+
+def lp.f_tl3(n: Nat, h: N.Le(1n+n, 25n)) -> {Bool.or(U32.is_zero(U32.and(Hs.Tbl.mask(U32.from_nat(n)), 2)), U32.is_eq(lp.TLx(U32.from_nat(n), U32.shln(U32.and(0, 3), 13n)), 3)) == True{} : Bool}:
+  match n:
+    case 0n:
+      {==}
+    case 1n+n0:
+      match n0:
+        case 0n:
+          {==}
+        case 1n+n1:
+          match n1:
+            case 0n:
+              {==}
+            case 1n+n2:
+              match n2:
+                case 0n:
+                  {==}
+                case 1n+n3:
+                  match n3:
+                    case 0n:
+                      {==}
+                    case 1n+n4:
+                      match n4:
+                        case 0n:
+                          {==}
+                        case 1n+n5:
+                          match n5:
+                            case 0n:
+                              {==}
+                            case 1n+n6:
+                              match n6:
+                                case 0n:
+                                  {==}
+                                case 1n+n7:
+                                  match n7:
+                                    case 0n:
+                                      {==}
+                                    case 1n+n8:
+                                      match n8:
+                                        case 0n:
+                                          {==}
+                                        case 1n+n9:
+                                          match n9:
+                                            case 0n:
+                                              {==}
+                                            case 1n+n10:
+                                              match n10:
+                                                case 0n:
+                                                  {==}
+                                                case 1n+n11:
+                                                  match n11:
+                                                    case 0n:
+                                                      {==}
+                                                    case 1n+n12:
+                                                      match n12:
+                                                        case 0n:
+                                                          {==}
+                                                        case 1n+n13:
+                                                          match n13:
+                                                            case 0n:
+                                                              {==}
+                                                            case 1n+n14:
+                                                              match n14:
+                                                                case 0n:
+                                                                  {==}
+                                                                case 1n+n15:
+                                                                  match n15:
+                                                                    case 0n:
+                                                                      {==}
+                                                                    case 1n+n16:
+                                                                      match n16:
+                                                                        case 0n:
+                                                                          {==}
+                                                                        case 1n+n17:
+                                                                          match n17:
+                                                                            case 0n:
+                                                                              {==}
+                                                                            case 1n+n18:
+                                                                              match n18:
+                                                                                case 0n:
+                                                                                  {==}
+                                                                                case 1n+n19:
+                                                                                  match n19:
+                                                                                    case 0n:
+                                                                                      {==}
+                                                                                    case 1n+n20:
+                                                                                      match n20:
+                                                                                        case 0n:
+                                                                                          {==}
+                                                                                        case 1n+n21:
+                                                                                          match n21:
+                                                                                            case 0n:
+                                                                                              {==}
+                                                                                            case 1n+n22:
+                                                                                              match n22:
+                                                                                                case 0n:
+                                                                                                  {==}
+                                                                                                case 1n+n23:
+                                                                                                  match n23:
+                                                                                                    case 0n:
+                                                                                                      {==}
+                                                                                                    case 1n+n24:
+                                                                                                      Empty.absurd({Bool.or(U32.is_zero(U32.and(Hs.Tbl.mask(U32.from_nat(25n+n24)), 2)), U32.is_eq(lp.TLx(U32.from_nat(25n+n24), U32.shln(U32.and(0, 3), 13n)), 3)) == True{} : Bool}, h)
+
+def lp.tr25(+t: U32, +ht: {U32.is_lt(t, 25) == True{} : Bool}, -S: U32 -> Type,
+  f: @+n: Nat -> @h: N.Le(1n+n, 25n) -> S(U32.from_nat(n))) -> S(t):
+  %Z.from.to(t) : S(_)
+  f(U32.to_nat(t), Z.lt.of(t, 25, ht))
+
+# bk is the table's bind
+def lp.bk_bind(+t: U32, +ht: {U32.is_lt(t, 25) == True{} : Bool}, +k: Nat,
+  +hk: {Nat.is_eq(k, 2n) || Nat.is_eq(k, 3n) == True{} : Bool}) -> {lp.bk(U32.to_nat(t), k) == Hs.Tbl.bind(t, k) : Nat}:
+  lp.k23(k, hk, kk => {lp.bk(U32.to_nat(t), kk) == Hs.Tbl.bind(t, kk) : Nat},
+    lp.tr25(t, ht, w => {lp.bk(U32.to_nat(w), 2n) == Hs.Tbl.bind(w, 2n) : Nat}, n => h => lp.f_bk2(n, h)),
+    lp.tr25(t, ht, w => {lp.bk(U32.to_nat(w), 3n) == Hs.Tbl.bind(w, 3n) : Nat}, n => h => lp.f_bk3(n, h)))
+
+def lp.bk_le3(+t: U32, +k: Nat) -> N.Le(lp.bk(U32.to_nat(t), k), 3n):
+  N.le_trans(lp.bk(U32.to_nat(t), k), 2n, 3n, lp.bk_le(U32.to_nat(t), k), Unit{})
+
+# from cj, b binders more, then b less
+def lp.sub_fn(+b: Nat, +cj: Nat, hb: N.Le(b, 3n), +hcj: {Nat.is_le(cj, 1073741824n) == True{} : Bool}) ->
+  {U32.sub(U32.from_nat(lp.dk(b, cj)), U32.from_nat(b)) == U32.from_nat(cj) : U32}:
+  +A = U32.from_nat(Nat.add(b, cj))
+  +B = U32.from_nat(b)
+  +hA = P.cp.from_nat_to_nat(Nat.add(b, cj), 1073741827, N.add_mono(b, 3n, cj, 1073741824n, hb, N.toLe(cj, 1073741824n, hcj)))
+  +hB = P.cp.from_nat_to_nat(b, 3, hb)
+  +hC = P.cp.from_nat_to_nat(cj, 1073741824, N.toLe(cj, 1073741824n, hcj))
+  +hle : N.Le(U32.to_nat(B), U32.to_nat(A)) =
+    N.le_rw_l(b, U32.to_nat(B), U32.to_nat(A), Equal.sym(Nat, U32.to_nat(B), b, hB),
+      N.le_rw_r(b, Nat.add(b, cj), U32.to_nat(A), Equal.sym(Nat, U32.to_nat(A), Nat.add(b, cj), hA), N.le_add_r(b, cj)))
+  +ex = P.cp.u32_sub_exact(A, B, hle)
+  +ex2 : {Nat.add(U32.to_nat(U32.sub(A, B)), b) == Nat.add(cj, b) : Nat} =
+    Equal.trans(Nat, Nat.add(U32.to_nat(U32.sub(A, B)), b), U32.to_nat(A), Nat.add(cj, b),
+      (%hB : {Nat.add(U32.to_nat(U32.sub(A, B)), _) == U32.to_nat(A) : Nat}; ex),
+      Equal.trans(Nat, U32.to_nat(A), Nat.add(b, cj), Nat.add(cj, b), hA, Z.add.comm(b, cj)))
+  +ec = P.cp.nat_add_cancel_r(U32.to_nat(U32.sub(A, B)), cj, b, ex2)
+  %Equal.sym(Nat, lp.dk(b, cj), Nat.add(b, cj), lp.dk_add(b, cj)) : {U32.sub(U32.from_nat(_), B) == U32.from_nat(cj) : U32}
+  P.cp.u32_to_nat_inj(U32.sub(A, B), U32.from_nat(cj), Equal.trans(Nat, U32.to_nat(U32.sub(A, B)), cj, U32.to_nat(U32.from_nat(cj)), ec,
+    Equal.sym(Nat, U32.to_nat(U32.from_nat(cj)), cj, hC)))
+
+# the tag of n is its source's
+def lp.etg(+m0: Cr.Cir.Cells, +m: Cr.Cir.Cells, +n: U32, +s: U32, +td: U32, +hl: {U32.is_lt(td, 4) == True{} : Bool},
+  +hhd: {Hp.Fd(0n, m, n) == lp.Hd(m0, s, td) : U32}) -> {Hp.Tg(m, n) == Hp.Tg(m0, s) : U32}:
+  Equal.trans(U32, Hp.Tg(m, n), U32.and(lp.Hd(m0, s, td), 63), Hp.Tg(m0, s),
+    Equal.cong(U32, U32, w => U32.and(w, 63), Hp.Fd(0n, m, n), lp.Hd(m0, s, td), hhd), lp.hd_tg(m0, s, td, hl))
+
 # the binders above the field k, by the table, from the new cell's header
 def lp.bu(+e: lp.E, +m: Cr.Cir.Cells, +n: U32, +s: U32, +td: U32, +k: Nat, +cj: Nat,
   +hhd: {Hp.Fd(0n, m, n) == lp.Hd(lp.m0(e), s, td) : U32},
@@ -1817,9 +2299,39 @@ def lp.bu(+e: lp.E, +m: Cr.Cir.Cells, +n: U32, +s: U32, +td: U32, +k: Nat, +cj: 
   +hio: {Hp.ImgOK(lp.x(e), m) == True{} : Bool},
   +htg: {U32.is_lt(Hp.Tg(lp.m0(e), s), 25) == True{} : Bool},
   +hk: {Nat.is_eq(k, 2n) || Nat.is_eq(k, 3n) == True{} : Bool},
-  +hcj: {Nat.is_le(cj, 1073741824n) == True{} : Bool}) ->
+  +hcj: {Nat.is_le(cj, 1073741824n) == True{} : Bool},
+  +hl: {U32.is_lt(td, 4) == True{} : Bool}) ->
   {U32.add(U32.from_nat(cj), lp.BU(m, n, U32.from_nat(k))) == U32.from_nat(lp.dk(lp.bk(U32.to_nat(Hp.Tg(lp.m0(e), s)), k), cj)) : U32}:
-  ?TODO
+  +T = Hp.Tg(lp.m0(e), s)
+  +et = lp.etg(lp.m0(e), m, n, s, td, hl, hhd)
+  +tgn = Hp.Tg(m, n)
+  +htg2 : {U32.is_lt(tgn, 25) == True{} : Bool} = (%Equal.sym(U32, tgn, T, et) : {U32.is_lt(_, 25) == True{} : Bool}; htg)
+  +tbl = I.img.table(lp.x(e), m, tgn, hio, htg2)
+  +c = U32.add(Mc.I.table(), tgn)
+  +F2 = Hp.Fd(2n, m, c)
+  +A1 = U32.is_eq(Hp.Fd(1n, m, c), Hs.Tbl.mask(tgn))
+  +A2 = Nat.is_eq(U32.to_nat(U32.and(F2, 3)), Hs.Tbl.bind(tgn, 2n))
+  +A3 = Nat.is_eq(U32.to_nat(U32.and(U32.shrn(F2, 2n), 3)), Hs.Tbl.bind(tgn, 3n))
+  +A4 = Hp.V.beq(U32.is_ne(Hp.Fd(3n, m, c), 0), Hs.Tbl.former(tgn))
+  +h123 = K.bool.and_l(A1 && A2 && A3, A4, tbl)
+  +h12 = K.bool.and_l(A1 && A2, A3, h123)
+  +e3 = K.nat.is_eq_ok(U32.to_nat(U32.and(U32.shrn(F2, 2n), 3)), Hs.Tbl.bind(tgn, 3n), K.bool.and_r(A1 && A2, A3, h123))
+  +e2 = K.nat.is_eq_ok(U32.to_nat(U32.and(F2, 3)), Hs.Tbl.bind(tgn, 2n), K.bool.and_r(A1, A2, h12))
+  +ebu : {U32.to_nat(lp.BU(m, n, U32.from_nat(k))) == Hs.Tbl.bind(tgn, k) : Nat} =
+    lp.k23(k, hk, kk => {U32.to_nat(lp.BU(m, n, U32.from_nat(kk))) == Hs.Tbl.bind(tgn, kk) : Nat}, e2, e3)
+  +b = lp.bk(U32.to_nat(T), k)
+  +BU = lp.BU(m, n, U32.from_nat(k))
+  +eb : {U32.to_nat(BU) == b : Nat} =
+    Equal.trans(Nat, U32.to_nat(BU), Hs.Tbl.bind(tgn, k), b, ebu,
+      Equal.trans(Nat, Hs.Tbl.bind(tgn, k), Hs.Tbl.bind(T, k), b, Equal.cong(U32, Nat, w => Hs.Tbl.bind(w, k), tgn, T, et),
+        Equal.sym(Nat, b, Hs.Tbl.bind(T, k), lp.bk_bind(T, htg, k, hk))))
+  +eB : {BU == U32.from_nat(b) : U32} =
+    Equal.trans(U32, BU, U32.from_nat(U32.to_nat(BU)), U32.from_nat(b), Equal.sym(U32, U32.from_nat(U32.to_nat(BU)), BU, Z.from.to(BU)),
+      Equal.cong(Nat, U32, w => U32.from_nat(w), U32.to_nat(BU), b, eb))
+  %Equal.sym(U32, BU, U32.from_nat(b), eB) : {U32.add(U32.from_nat(cj), _) == U32.from_nat(lp.dk(b, cj)) : U32}
+  Equal.trans(U32, U32.add(U32.from_nat(cj), U32.from_nat(b)), U32.from_nat(Nat.add(cj, b)), U32.from_nat(lp.dk(b, cj)), Z.add.from(cj, b),
+    Equal.cong(Nat, U32, w => U32.from_nat(w), Nat.add(cj, b), lp.dk(b, cj),
+      Equal.trans(Nat, Nat.add(cj, b), Nat.add(b, cj), lp.dk(b, cj), Z.add.comm(cj, b), Equal.sym(Nat, lp.dk(b, cj), Nat.add(b, cj), lp.dk_add(b, cj)))))
 
 def lp.kt_tr(+funcs: List<&2, Cr.Cir.Func>, +e: lp.E, +g: Nat, +Pc: lp.Pc, +n: U32, +p: U32, +cj: Nat, +cjp: Nat,
   +m1: Cr.Cir.Cells, +m2: Cr.Cir.Cells, +nw0: List<&2, U32>, +rsv: Nat,
@@ -1901,11 +2413,6 @@ def lp.kid_fr(z: Bool, +e: lp.E, +Pk: lp.Pc, +k: Nat, +f: Nat, +s: U32, +n: U32,
   lp.Kid(z, e, Pk, k, f, s, n, cj, m3, Nk):
   ?TODO
 
-# the tag of a header
-def lp.hd_tg(+m0: Cr.Cir.Cells, +s: U32, +td: U32, +hl: {U32.is_lt(td, 4) == True{} : Bool}) ->
-  {U32.and(lp.Hd(m0, s, td), 63) == Hp.Tg(m0, s) : U32}:
-  Hs.hd.tag_of(Hp.Tg(m0, s), Hp.Qn(m0, s), Mc.F.build(), td, lp.fits(m0, s, td, hl))
-
 # a node's source is a term cell (or an auxiliary one)
 def lp.t3a(t: lp.T3) -> Bool:
   match t:
@@ -1950,7 +2457,34 @@ def lp.hbl2(+e: lp.E, +m: Cr.Cir.Cells, +n: U32, +s: U32, +cj: Nat,
   +htg: {U32.is_lt(Hp.Tg(lp.m0(e), s), 25) == True{} : Bool},
   +hcj: {Nat.is_le(cj, 1073741824n) == True{} : Bool}) ->
   {U32.sub(U32.from_nat(lp.dk(lp.bk(U32.to_nat(Hp.Tg(lp.m0(e), s)), 2n), cj)), lp.BLh(U32.sub(Hp.Fd(0n, m, n), lp.tb(2n)))) == U32.from_nat(cj) : U32}:
-  ?TODO
+  +m0 = lp.m0(e)
+  +T = Hp.Tg(m0, s)
+  +M = Hs.Tbl.mask(T)
+  +M2 = U32.and(M, 2)
+  +H2 = lp.Hd(m0, s, M2)
+  +hl2 = lp.and2_lt4(M)
+  +F0 = Hp.Fd(0n, m, n)
+  +E1 : {U32.sub(F0, lp.tb(2n)) == H2 : U32} = Equal.trans(U32, U32.sub(F0, lp.tb(2n)), U32.sub(lp.Hd(m0, s, M), lp.tb(2n)), H2,
+    Equal.cong(U32, U32, w => U32.sub(w, lp.tb(2n)), F0, lp.Hd(m0, s, M), hhd), lp.hd_sub2(m0, s, M, lp.mask_lt4(T), hb))
+  +etg2 = lp.hd_tg(m0, s, M2, hl2)
+  +etd2 = Hs.hd.todo_of(T, Hp.Qn(m0, s), Mc.F.build(), M2, lp.fits(m0, s, M2, hl2))
+  +Y = U32.shln(U32.and(M2, 3), 13n)
+  +eTL : {lp.TLh(H2) == 2 : U32} = Equal.trans(U32, lp.TLx(U32.and(H2, 63), U32.and(H2, 24576)), lp.TLx(T, U32.and(H2, 24576)), 2,
+    Equal.cong(U32, U32, w => lp.TLx(w, U32.and(H2, 24576)), U32.and(H2, 63), T, etg2),
+    Equal.trans(U32, lp.TLx(T, U32.and(H2, 24576)), lp.TLx(T, Y), 2, Equal.cong(U32, U32, w => lp.TLx(T, w), U32.and(H2, 24576), Y, etd2),
+      lp.tr25(T, htg, w => {lp.TLx(w, U32.shln(U32.and(U32.and(Hs.Tbl.mask(w), 2), 3), 13n)) == 2 : U32}, n => h => lp.f_tl2(n, h))))
+  +b = lp.bk(U32.to_nat(T), 2n)
+  +eBL : {lp.BLh(H2) == U32.from_nat(b) : U32} =
+    Equal.trans(U32, U32.from_nat(Hs.Tbl.bind(U32.and(H2, 63), U32.to_nat(lp.TLh(H2)))), U32.from_nat(Hs.Tbl.bind(T, U32.to_nat(lp.TLh(H2)))), U32.from_nat(b),
+      Equal.cong(U32, U32, w => U32.from_nat(Hs.Tbl.bind(w, U32.to_nat(lp.TLh(H2)))), U32.and(H2, 63), T, etg2),
+      Equal.trans(U32, U32.from_nat(Hs.Tbl.bind(T, U32.to_nat(lp.TLh(H2)))), U32.from_nat(Hs.Tbl.bind(T, 2n)), U32.from_nat(b),
+        Equal.cong(U32, U32, w => U32.from_nat(Hs.Tbl.bind(T, U32.to_nat(w))), lp.TLh(H2), 2, eTL),
+        Equal.cong(Nat, U32, w => U32.from_nat(w), Hs.Tbl.bind(T, 2n), b, Equal.sym(Nat, b, Hs.Tbl.bind(T, 2n), lp.bk_bind(T, htg, 2n, {==})))))
+  +eBL2 : {lp.BLh(U32.sub(F0, lp.tb(2n))) == U32.from_nat(b) : U32} =
+    Equal.trans(U32, lp.BLh(U32.sub(F0, lp.tb(2n))), lp.BLh(H2), U32.from_nat(b),
+      Equal.cong(U32, U32, w => lp.BLh(w), U32.sub(F0, lp.tb(2n)), H2, E1), eBL)
+  %Equal.sym(U32, lp.BLh(U32.sub(F0, lp.tb(2n))), U32.from_nat(b), eBL2) : {U32.sub(U32.from_nat(lp.dk(b, cj)), _) == U32.from_nat(cj) : U32}
+  lp.sub_fn(b, cj, lp.bk_le3(T, 2n), hcj)
 
 def lp.hbl3(+e: lp.E, +m: Cr.Cir.Cells, +n: U32, +s: U32, +cj: Nat,
   +hhd: {Hp.Fd(0n, m, n) == lp.Hd(lp.m0(e), s, U32.and(Hs.Tbl.mask(Hp.Tg(lp.m0(e), s)), 2)) : U32},
@@ -1958,7 +2492,35 @@ def lp.hbl3(+e: lp.E, +m: Cr.Cir.Cells, +n: U32, +s: U32, +cj: Nat,
   +htg: {U32.is_lt(Hp.Tg(lp.m0(e), s), 25) == True{} : Bool},
   +hcj: {Nat.is_le(cj, 1073741824n) == True{} : Bool}) ->
   {U32.sub(U32.from_nat(lp.dk(lp.bk(U32.to_nat(Hp.Tg(lp.m0(e), s)), 3n), cj)), lp.BLh(U32.sub(Hp.Fd(0n, m, n), lp.tb(3n)))) == U32.from_nat(cj) : U32}:
-  ?TODO
+  +m0 = lp.m0(e)
+  +T = Hp.Tg(m0, s)
+  +M = Hs.Tbl.mask(T)
+  +H0 = lp.Hd(m0, s, 0)
+  +F0 = Hp.Fd(0n, m, n)
+  +E1 : {U32.sub(F0, lp.tb(3n)) == H0 : U32} = Equal.trans(U32, U32.sub(F0, lp.tb(3n)), U32.sub(lp.Hd(m0, s, U32.and(M, 2)), lp.tb(3n)), H0,
+    Equal.cong(U32, U32, w => U32.sub(w, lp.tb(3n)), F0, lp.Hd(m0, s, U32.and(M, 2)), hhd), lp.hd_sub3(m0, s, M, hb))
+  +etg0 = lp.hd_tg(m0, s, 0, {==})
+  +etd0 = Hs.hd.todo_of(T, Hp.Qn(m0, s), Mc.F.build(), 0, lp.fits(m0, s, 0, {==}))
+  +Y = U32.shln(U32.and(0, 3), 13n)
+  +ft = lp.tr25(T, htg, w => {Bool.or(U32.is_zero(U32.and(Hs.Tbl.mask(w), 2)), U32.is_eq(lp.TLx(w, U32.shln(U32.and(0, 3), 13n)), 3)) == True{} : Bool},
+    n => h => lp.f_tl3(n, h))
+  +ft2 : {U32.is_eq(lp.TLx(T, Y), 3) == True{} : Bool} = (%hb : {Bool.or(_, U32.is_eq(lp.TLx(T, Y), 3)) == True{} : Bool}; ft)
+  +eTL : {lp.TLh(H0) == 3 : U32} = Equal.trans(U32, lp.TLx(U32.and(H0, 63), U32.and(H0, 24576)), lp.TLx(T, U32.and(H0, 24576)), 3,
+    Equal.cong(U32, U32, w => lp.TLx(w, U32.and(H0, 24576)), U32.and(H0, 63), T, etg0),
+    Equal.trans(U32, lp.TLx(T, U32.and(H0, 24576)), lp.TLx(T, Y), 3, Equal.cong(U32, U32, w => lp.TLx(T, w), U32.and(H0, 24576), Y, etd0),
+      P.cp.u32_is_eq_ok(lp.TLx(T, Y), 3, ft2)))
+  +b = lp.bk(U32.to_nat(T), 3n)
+  +eBL : {lp.BLh(H0) == U32.from_nat(b) : U32} =
+    Equal.trans(U32, U32.from_nat(Hs.Tbl.bind(U32.and(H0, 63), U32.to_nat(lp.TLh(H0)))), U32.from_nat(Hs.Tbl.bind(T, U32.to_nat(lp.TLh(H0)))), U32.from_nat(b),
+      Equal.cong(U32, U32, w => U32.from_nat(Hs.Tbl.bind(w, U32.to_nat(lp.TLh(H0)))), U32.and(H0, 63), T, etg0),
+      Equal.trans(U32, U32.from_nat(Hs.Tbl.bind(T, U32.to_nat(lp.TLh(H0)))), U32.from_nat(Hs.Tbl.bind(T, 3n)), U32.from_nat(b),
+        Equal.cong(U32, U32, w => U32.from_nat(Hs.Tbl.bind(T, U32.to_nat(w))), lp.TLh(H0), 3, eTL),
+        Equal.cong(Nat, U32, w => U32.from_nat(w), Hs.Tbl.bind(T, 3n), b, Equal.sym(Nat, b, Hs.Tbl.bind(T, 3n), lp.bk_bind(T, htg, 3n, {==})))))
+  +eBL2 : {lp.BLh(U32.sub(F0, lp.tb(3n))) == U32.from_nat(b) : U32} =
+    Equal.trans(U32, lp.BLh(U32.sub(F0, lp.tb(3n))), lp.BLh(H0), U32.from_nat(b),
+      Equal.cong(U32, U32, w => lp.BLh(w), U32.sub(F0, lp.tb(3n)), H0, E1), eBL)
+  %Equal.sym(U32, lp.BLh(U32.sub(F0, lp.tb(3n))), U32.from_nat(b), eBL2) : {U32.sub(U32.from_nat(lp.dk(b, cj)), _) == U32.from_nat(cj) : U32}
+  lp.sub_fn(b, cj, lp.bk_le3(T, 3n), hcj)
 
 def lp.cj_le(+cj: Nat, +g: Nat, +hcj: {Nat.is_le(Nat.add(cj, Nat.add(g, g)), 1073741824n) == True{} : Bool}) ->
   {Nat.is_le(cj, 1073741824n) == True{} : Bool}:
@@ -1966,10 +2528,33 @@ def lp.cj_le(+cj: Nat, +g: Nat, +hcj: {Nat.is_le(Nat.add(cj, Nat.add(g, g)), 107
     N.le_trans(cj, Nat.add(cj, Nat.add(g, g)), 1073741824n, N.le_add_r(cj, Nat.add(g, g)),
       N.toLe(Nat.add(cj, Nat.add(g, g)), 1073741824n, hcj)))
 
+# the Room of the loop's invariant
+def lp.gi_room(+e: lp.E, +m: Cr.Cir.Cells, +fr: U32, +nx: U32, +pg: U32, +nw: List<&2, U32>,
+  +hgi: {lp.GI(e, m, fr, nx, pg, nw) == True{} : Bool}) -> {Hp.Room(lp.x(e), lp.Sv(e, m, fr, nx, pg), lp.LA(e, nw)) == True{} : Bool}:
+  +x = lp.x(e)
+  +sv = lp.Sv(e, m, fr, nx, pg)
+  +L = lp.LA(e, nw)
+  +c1 = Hp.Room(x, sv, L)
+  +c2 = lp.CntB(lp.Lx(e, nw), m, L, lp.rs(e))
+  +c3 = Hp.Clo(x, sv, L)
+  +c4 = U32.is_le(Lg.St.next(lp.st0(e)), nx)
+  +c5 = Nat.is_le(R.Stat(sv), R.Stat(lp.st0(e)))
+  +c6 = R.Hw(lp.st0(e), sv, Hp.Cx.fi(x), lp.Bmax(e))
+  +c7 = lp.NS(nw, m)
+  +h6 = K.bool.and_l(c1 && c2 && c3 && c4 && c5 && c6, c7, hgi)
+  +h5 = K.bool.and_l(c1 && c2 && c3 && c4 && c5, c6, h6)
+  +h4 = K.bool.and_l(c1 && c2 && c3 && c4, c5, h5)
+  +h3 = K.bool.and_l(c1 && c2 && c3, c4, h4)
+  +h2 = K.bool.and_l(c1 && c2, c3, h3)
+  K.bool.and_l(c1, c2, h2)
+
 # ImgOK of the heap, from the loop's invariant
 def lp.gi_io(+e: lp.E, +m: Cr.Cir.Cells, +fr: U32, +nx: U32, +pg: U32, +nw: List<&2, U32>,
   +hgi: {lp.GI(e, m, fr, nx, pg, nw) == True{} : Bool}) -> {Hp.ImgOK(lp.x(e), m) == True{} : Bool}:
-  ?TODO
+  +hr = lp.gi_room(e, m, fr, nx, pg, nw, hgi)
+  +sv = lp.Sv(e, m, fr, nx, pg)
+  +hf = K.bool.and_r(Hp.Part(lp.x(e), sv, lp.LA(e, nw)), Hp.Fix(lp.x(e), sv), hr)
+  K.bool.and_l(Hp.ImgOK(lp.x(e), Lg.St.cells(sv)), U32.is_eq(Hp.Cx.im(lp.x(e)), Lg.St.image(sv)), HpC.cnt.fix.p2(lp.x(e), sv, hf))
 
 # n's header with the todo bit of the field k cleared
 def lp.m1(+m: Cr.Cir.Cells, +n: U32, +k: Nat) -> Cr.Cir.Cells:
@@ -1997,21 +2582,242 @@ def lp.fhead(+funcs: List<&2, Cr.Cir.Func>, +e: lp.E, +n: U32, +k: Nat, +cj: Nat
   lp.TW(funcs, e, lp.St(e, n, cj, a5, a7, a8, a9, a11, a12, a13, m, fr, nx, pg)):
   ?TODO
 
+def lp.w13(+b0: Bool, +b1: Bool, +b2: Bool, +b3: Bool, +b4: Bool, +b5: Bool, +b6: Bool, +b7: Bool, +b8: Bool, +b9: Bool, +b10: Bool, +b11: Bool, +b12: Bool, +b13: Bool, +b14: Bool, +rest: Word(17n)) ->
+  {U32.and(U32{WCon{b0, WCon{b1, WCon{b2, WCon{b3, WCon{b4, WCon{b5, WCon{b6, WCon{b7, WCon{b8, WCon{b9, WCon{b10, WCon{b11, WCon{b12, WCon{b13, WCon{b14, rest}}}}}}}}}}}}}}}}, 8192) == U32{WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{b13, WCon{False{}, K.word.zero(17n)}}}}}}}}}}}}}}}} : U32}:
+  %Equal.sym(Bool, Bool.and(b0, False{}), False{}, P.cp.and_r_false(b0)) :
+    {U32{WCon{_, WCon{Bool.and(b1, False{}), WCon{Bool.and(b2, False{}), WCon{Bool.and(b3, False{}), WCon{Bool.and(b4, False{}), WCon{Bool.and(b5, False{}), WCon{Bool.and(b6, False{}), WCon{Bool.and(b7, False{}), WCon{Bool.and(b8, False{}), WCon{Bool.and(b9, False{}), WCon{Bool.and(b10, False{}), WCon{Bool.and(b11, False{}), WCon{Bool.and(b12, False{}), WCon{Bool.and(b13, True{}), WCon{Bool.and(b14, False{}), Word.and(17n, rest, K.word.zero(17n))}}}}}}}}}}}}}}}} == U32{WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{b13, WCon{False{}, K.word.zero(17n)}}}}}}}}}}}}}}}} : U32}
+  %Equal.sym(Bool, Bool.and(b1, False{}), False{}, P.cp.and_r_false(b1)) :
+    {U32{WCon{False{}, WCon{_, WCon{Bool.and(b2, False{}), WCon{Bool.and(b3, False{}), WCon{Bool.and(b4, False{}), WCon{Bool.and(b5, False{}), WCon{Bool.and(b6, False{}), WCon{Bool.and(b7, False{}), WCon{Bool.and(b8, False{}), WCon{Bool.and(b9, False{}), WCon{Bool.and(b10, False{}), WCon{Bool.and(b11, False{}), WCon{Bool.and(b12, False{}), WCon{Bool.and(b13, True{}), WCon{Bool.and(b14, False{}), Word.and(17n, rest, K.word.zero(17n))}}}}}}}}}}}}}}}} == U32{WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{b13, WCon{False{}, K.word.zero(17n)}}}}}}}}}}}}}}}} : U32}
+  %Equal.sym(Bool, Bool.and(b2, False{}), False{}, P.cp.and_r_false(b2)) :
+    {U32{WCon{False{}, WCon{False{}, WCon{_, WCon{Bool.and(b3, False{}), WCon{Bool.and(b4, False{}), WCon{Bool.and(b5, False{}), WCon{Bool.and(b6, False{}), WCon{Bool.and(b7, False{}), WCon{Bool.and(b8, False{}), WCon{Bool.and(b9, False{}), WCon{Bool.and(b10, False{}), WCon{Bool.and(b11, False{}), WCon{Bool.and(b12, False{}), WCon{Bool.and(b13, True{}), WCon{Bool.and(b14, False{}), Word.and(17n, rest, K.word.zero(17n))}}}}}}}}}}}}}}}} == U32{WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{b13, WCon{False{}, K.word.zero(17n)}}}}}}}}}}}}}}}} : U32}
+  %Equal.sym(Bool, Bool.and(b3, False{}), False{}, P.cp.and_r_false(b3)) :
+    {U32{WCon{False{}, WCon{False{}, WCon{False{}, WCon{_, WCon{Bool.and(b4, False{}), WCon{Bool.and(b5, False{}), WCon{Bool.and(b6, False{}), WCon{Bool.and(b7, False{}), WCon{Bool.and(b8, False{}), WCon{Bool.and(b9, False{}), WCon{Bool.and(b10, False{}), WCon{Bool.and(b11, False{}), WCon{Bool.and(b12, False{}), WCon{Bool.and(b13, True{}), WCon{Bool.and(b14, False{}), Word.and(17n, rest, K.word.zero(17n))}}}}}}}}}}}}}}}} == U32{WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{b13, WCon{False{}, K.word.zero(17n)}}}}}}}}}}}}}}}} : U32}
+  %Equal.sym(Bool, Bool.and(b4, False{}), False{}, P.cp.and_r_false(b4)) :
+    {U32{WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{_, WCon{Bool.and(b5, False{}), WCon{Bool.and(b6, False{}), WCon{Bool.and(b7, False{}), WCon{Bool.and(b8, False{}), WCon{Bool.and(b9, False{}), WCon{Bool.and(b10, False{}), WCon{Bool.and(b11, False{}), WCon{Bool.and(b12, False{}), WCon{Bool.and(b13, True{}), WCon{Bool.and(b14, False{}), Word.and(17n, rest, K.word.zero(17n))}}}}}}}}}}}}}}}} == U32{WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{b13, WCon{False{}, K.word.zero(17n)}}}}}}}}}}}}}}}} : U32}
+  %Equal.sym(Bool, Bool.and(b5, False{}), False{}, P.cp.and_r_false(b5)) :
+    {U32{WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{_, WCon{Bool.and(b6, False{}), WCon{Bool.and(b7, False{}), WCon{Bool.and(b8, False{}), WCon{Bool.and(b9, False{}), WCon{Bool.and(b10, False{}), WCon{Bool.and(b11, False{}), WCon{Bool.and(b12, False{}), WCon{Bool.and(b13, True{}), WCon{Bool.and(b14, False{}), Word.and(17n, rest, K.word.zero(17n))}}}}}}}}}}}}}}}} == U32{WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{b13, WCon{False{}, K.word.zero(17n)}}}}}}}}}}}}}}}} : U32}
+  %Equal.sym(Bool, Bool.and(b6, False{}), False{}, P.cp.and_r_false(b6)) :
+    {U32{WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{_, WCon{Bool.and(b7, False{}), WCon{Bool.and(b8, False{}), WCon{Bool.and(b9, False{}), WCon{Bool.and(b10, False{}), WCon{Bool.and(b11, False{}), WCon{Bool.and(b12, False{}), WCon{Bool.and(b13, True{}), WCon{Bool.and(b14, False{}), Word.and(17n, rest, K.word.zero(17n))}}}}}}}}}}}}}}}} == U32{WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{b13, WCon{False{}, K.word.zero(17n)}}}}}}}}}}}}}}}} : U32}
+  %Equal.sym(Bool, Bool.and(b7, False{}), False{}, P.cp.and_r_false(b7)) :
+    {U32{WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{_, WCon{Bool.and(b8, False{}), WCon{Bool.and(b9, False{}), WCon{Bool.and(b10, False{}), WCon{Bool.and(b11, False{}), WCon{Bool.and(b12, False{}), WCon{Bool.and(b13, True{}), WCon{Bool.and(b14, False{}), Word.and(17n, rest, K.word.zero(17n))}}}}}}}}}}}}}}}} == U32{WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{b13, WCon{False{}, K.word.zero(17n)}}}}}}}}}}}}}}}} : U32}
+  %Equal.sym(Bool, Bool.and(b8, False{}), False{}, P.cp.and_r_false(b8)) :
+    {U32{WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{_, WCon{Bool.and(b9, False{}), WCon{Bool.and(b10, False{}), WCon{Bool.and(b11, False{}), WCon{Bool.and(b12, False{}), WCon{Bool.and(b13, True{}), WCon{Bool.and(b14, False{}), Word.and(17n, rest, K.word.zero(17n))}}}}}}}}}}}}}}}} == U32{WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{b13, WCon{False{}, K.word.zero(17n)}}}}}}}}}}}}}}}} : U32}
+  %Equal.sym(Bool, Bool.and(b9, False{}), False{}, P.cp.and_r_false(b9)) :
+    {U32{WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{_, WCon{Bool.and(b10, False{}), WCon{Bool.and(b11, False{}), WCon{Bool.and(b12, False{}), WCon{Bool.and(b13, True{}), WCon{Bool.and(b14, False{}), Word.and(17n, rest, K.word.zero(17n))}}}}}}}}}}}}}}}} == U32{WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{b13, WCon{False{}, K.word.zero(17n)}}}}}}}}}}}}}}}} : U32}
+  %Equal.sym(Bool, Bool.and(b10, False{}), False{}, P.cp.and_r_false(b10)) :
+    {U32{WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{_, WCon{Bool.and(b11, False{}), WCon{Bool.and(b12, False{}), WCon{Bool.and(b13, True{}), WCon{Bool.and(b14, False{}), Word.and(17n, rest, K.word.zero(17n))}}}}}}}}}}}}}}}} == U32{WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{b13, WCon{False{}, K.word.zero(17n)}}}}}}}}}}}}}}}} : U32}
+  %Equal.sym(Bool, Bool.and(b11, False{}), False{}, P.cp.and_r_false(b11)) :
+    {U32{WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{_, WCon{Bool.and(b12, False{}), WCon{Bool.and(b13, True{}), WCon{Bool.and(b14, False{}), Word.and(17n, rest, K.word.zero(17n))}}}}}}}}}}}}}}}} == U32{WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{b13, WCon{False{}, K.word.zero(17n)}}}}}}}}}}}}}}}} : U32}
+  %Equal.sym(Bool, Bool.and(b12, False{}), False{}, P.cp.and_r_false(b12)) :
+    {U32{WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{_, WCon{Bool.and(b13, True{}), WCon{Bool.and(b14, False{}), Word.and(17n, rest, K.word.zero(17n))}}}}}}}}}}}}}}}} == U32{WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{b13, WCon{False{}, K.word.zero(17n)}}}}}}}}}}}}}}}} : U32}
+  %Equal.sym(Bool, Bool.and(b13, True{}), b13, lp.and_t(b13)) :
+    {U32{WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{_, WCon{Bool.and(b14, False{}), Word.and(17n, rest, K.word.zero(17n))}}}}}}}}}}}}}}}} == U32{WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{b13, WCon{False{}, K.word.zero(17n)}}}}}}}}}}}}}}}} : U32}
+  %Equal.sym(Bool, Bool.and(b14, False{}), False{}, P.cp.and_r_false(b14)) :
+    {U32{WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{b13, WCon{_, Word.and(17n, rest, K.word.zero(17n))}}}}}}}}}}}}}}}} == U32{WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{b13, WCon{False{}, K.word.zero(17n)}}}}}}}}}}}}}}}} : U32}
+  %Equal.sym(Word(17n), Word.and(17n, rest, K.word.zero(17n)), K.word.zero(17n), P.cp.word_and_zero(17n, rest)) :
+    {U32{WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{b13, WCon{False{}, _}}}}}}}}}}}}}}}} == U32{WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{b13, WCon{False{}, K.word.zero(17n)}}}}}}}}}}}}}}}} : U32}
+  {==}
+
+def lp.w14(+b0: Bool, +b1: Bool, +b2: Bool, +b3: Bool, +b4: Bool, +b5: Bool, +b6: Bool, +b7: Bool, +b8: Bool, +b9: Bool, +b10: Bool, +b11: Bool, +b12: Bool, +b13: Bool, +b14: Bool, +rest: Word(17n)) ->
+  {U32.and(U32{WCon{b0, WCon{b1, WCon{b2, WCon{b3, WCon{b4, WCon{b5, WCon{b6, WCon{b7, WCon{b8, WCon{b9, WCon{b10, WCon{b11, WCon{b12, WCon{b13, WCon{b14, rest}}}}}}}}}}}}}}}}, 16384) == U32{WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{b14, K.word.zero(17n)}}}}}}}}}}}}}}}} : U32}:
+  %Equal.sym(Bool, Bool.and(b0, False{}), False{}, P.cp.and_r_false(b0)) :
+    {U32{WCon{_, WCon{Bool.and(b1, False{}), WCon{Bool.and(b2, False{}), WCon{Bool.and(b3, False{}), WCon{Bool.and(b4, False{}), WCon{Bool.and(b5, False{}), WCon{Bool.and(b6, False{}), WCon{Bool.and(b7, False{}), WCon{Bool.and(b8, False{}), WCon{Bool.and(b9, False{}), WCon{Bool.and(b10, False{}), WCon{Bool.and(b11, False{}), WCon{Bool.and(b12, False{}), WCon{Bool.and(b13, False{}), WCon{Bool.and(b14, True{}), Word.and(17n, rest, K.word.zero(17n))}}}}}}}}}}}}}}}} == U32{WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{b14, K.word.zero(17n)}}}}}}}}}}}}}}}} : U32}
+  %Equal.sym(Bool, Bool.and(b1, False{}), False{}, P.cp.and_r_false(b1)) :
+    {U32{WCon{False{}, WCon{_, WCon{Bool.and(b2, False{}), WCon{Bool.and(b3, False{}), WCon{Bool.and(b4, False{}), WCon{Bool.and(b5, False{}), WCon{Bool.and(b6, False{}), WCon{Bool.and(b7, False{}), WCon{Bool.and(b8, False{}), WCon{Bool.and(b9, False{}), WCon{Bool.and(b10, False{}), WCon{Bool.and(b11, False{}), WCon{Bool.and(b12, False{}), WCon{Bool.and(b13, False{}), WCon{Bool.and(b14, True{}), Word.and(17n, rest, K.word.zero(17n))}}}}}}}}}}}}}}}} == U32{WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{b14, K.word.zero(17n)}}}}}}}}}}}}}}}} : U32}
+  %Equal.sym(Bool, Bool.and(b2, False{}), False{}, P.cp.and_r_false(b2)) :
+    {U32{WCon{False{}, WCon{False{}, WCon{_, WCon{Bool.and(b3, False{}), WCon{Bool.and(b4, False{}), WCon{Bool.and(b5, False{}), WCon{Bool.and(b6, False{}), WCon{Bool.and(b7, False{}), WCon{Bool.and(b8, False{}), WCon{Bool.and(b9, False{}), WCon{Bool.and(b10, False{}), WCon{Bool.and(b11, False{}), WCon{Bool.and(b12, False{}), WCon{Bool.and(b13, False{}), WCon{Bool.and(b14, True{}), Word.and(17n, rest, K.word.zero(17n))}}}}}}}}}}}}}}}} == U32{WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{b14, K.word.zero(17n)}}}}}}}}}}}}}}}} : U32}
+  %Equal.sym(Bool, Bool.and(b3, False{}), False{}, P.cp.and_r_false(b3)) :
+    {U32{WCon{False{}, WCon{False{}, WCon{False{}, WCon{_, WCon{Bool.and(b4, False{}), WCon{Bool.and(b5, False{}), WCon{Bool.and(b6, False{}), WCon{Bool.and(b7, False{}), WCon{Bool.and(b8, False{}), WCon{Bool.and(b9, False{}), WCon{Bool.and(b10, False{}), WCon{Bool.and(b11, False{}), WCon{Bool.and(b12, False{}), WCon{Bool.and(b13, False{}), WCon{Bool.and(b14, True{}), Word.and(17n, rest, K.word.zero(17n))}}}}}}}}}}}}}}}} == U32{WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{b14, K.word.zero(17n)}}}}}}}}}}}}}}}} : U32}
+  %Equal.sym(Bool, Bool.and(b4, False{}), False{}, P.cp.and_r_false(b4)) :
+    {U32{WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{_, WCon{Bool.and(b5, False{}), WCon{Bool.and(b6, False{}), WCon{Bool.and(b7, False{}), WCon{Bool.and(b8, False{}), WCon{Bool.and(b9, False{}), WCon{Bool.and(b10, False{}), WCon{Bool.and(b11, False{}), WCon{Bool.and(b12, False{}), WCon{Bool.and(b13, False{}), WCon{Bool.and(b14, True{}), Word.and(17n, rest, K.word.zero(17n))}}}}}}}}}}}}}}}} == U32{WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{b14, K.word.zero(17n)}}}}}}}}}}}}}}}} : U32}
+  %Equal.sym(Bool, Bool.and(b5, False{}), False{}, P.cp.and_r_false(b5)) :
+    {U32{WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{_, WCon{Bool.and(b6, False{}), WCon{Bool.and(b7, False{}), WCon{Bool.and(b8, False{}), WCon{Bool.and(b9, False{}), WCon{Bool.and(b10, False{}), WCon{Bool.and(b11, False{}), WCon{Bool.and(b12, False{}), WCon{Bool.and(b13, False{}), WCon{Bool.and(b14, True{}), Word.and(17n, rest, K.word.zero(17n))}}}}}}}}}}}}}}}} == U32{WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{b14, K.word.zero(17n)}}}}}}}}}}}}}}}} : U32}
+  %Equal.sym(Bool, Bool.and(b6, False{}), False{}, P.cp.and_r_false(b6)) :
+    {U32{WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{_, WCon{Bool.and(b7, False{}), WCon{Bool.and(b8, False{}), WCon{Bool.and(b9, False{}), WCon{Bool.and(b10, False{}), WCon{Bool.and(b11, False{}), WCon{Bool.and(b12, False{}), WCon{Bool.and(b13, False{}), WCon{Bool.and(b14, True{}), Word.and(17n, rest, K.word.zero(17n))}}}}}}}}}}}}}}}} == U32{WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{b14, K.word.zero(17n)}}}}}}}}}}}}}}}} : U32}
+  %Equal.sym(Bool, Bool.and(b7, False{}), False{}, P.cp.and_r_false(b7)) :
+    {U32{WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{_, WCon{Bool.and(b8, False{}), WCon{Bool.and(b9, False{}), WCon{Bool.and(b10, False{}), WCon{Bool.and(b11, False{}), WCon{Bool.and(b12, False{}), WCon{Bool.and(b13, False{}), WCon{Bool.and(b14, True{}), Word.and(17n, rest, K.word.zero(17n))}}}}}}}}}}}}}}}} == U32{WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{b14, K.word.zero(17n)}}}}}}}}}}}}}}}} : U32}
+  %Equal.sym(Bool, Bool.and(b8, False{}), False{}, P.cp.and_r_false(b8)) :
+    {U32{WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{_, WCon{Bool.and(b9, False{}), WCon{Bool.and(b10, False{}), WCon{Bool.and(b11, False{}), WCon{Bool.and(b12, False{}), WCon{Bool.and(b13, False{}), WCon{Bool.and(b14, True{}), Word.and(17n, rest, K.word.zero(17n))}}}}}}}}}}}}}}}} == U32{WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{b14, K.word.zero(17n)}}}}}}}}}}}}}}}} : U32}
+  %Equal.sym(Bool, Bool.and(b9, False{}), False{}, P.cp.and_r_false(b9)) :
+    {U32{WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{_, WCon{Bool.and(b10, False{}), WCon{Bool.and(b11, False{}), WCon{Bool.and(b12, False{}), WCon{Bool.and(b13, False{}), WCon{Bool.and(b14, True{}), Word.and(17n, rest, K.word.zero(17n))}}}}}}}}}}}}}}}} == U32{WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{b14, K.word.zero(17n)}}}}}}}}}}}}}}}} : U32}
+  %Equal.sym(Bool, Bool.and(b10, False{}), False{}, P.cp.and_r_false(b10)) :
+    {U32{WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{_, WCon{Bool.and(b11, False{}), WCon{Bool.and(b12, False{}), WCon{Bool.and(b13, False{}), WCon{Bool.and(b14, True{}), Word.and(17n, rest, K.word.zero(17n))}}}}}}}}}}}}}}}} == U32{WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{b14, K.word.zero(17n)}}}}}}}}}}}}}}}} : U32}
+  %Equal.sym(Bool, Bool.and(b11, False{}), False{}, P.cp.and_r_false(b11)) :
+    {U32{WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{_, WCon{Bool.and(b12, False{}), WCon{Bool.and(b13, False{}), WCon{Bool.and(b14, True{}), Word.and(17n, rest, K.word.zero(17n))}}}}}}}}}}}}}}}} == U32{WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{b14, K.word.zero(17n)}}}}}}}}}}}}}}}} : U32}
+  %Equal.sym(Bool, Bool.and(b12, False{}), False{}, P.cp.and_r_false(b12)) :
+    {U32{WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{_, WCon{Bool.and(b13, False{}), WCon{Bool.and(b14, True{}), Word.and(17n, rest, K.word.zero(17n))}}}}}}}}}}}}}}}} == U32{WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{b14, K.word.zero(17n)}}}}}}}}}}}}}}}} : U32}
+  %Equal.sym(Bool, Bool.and(b13, False{}), False{}, P.cp.and_r_false(b13)) :
+    {U32{WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{_, WCon{Bool.and(b14, True{}), Word.and(17n, rest, K.word.zero(17n))}}}}}}}}}}}}}}}} == U32{WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{b14, K.word.zero(17n)}}}}}}}}}}}}}}}} : U32}
+  %Equal.sym(Bool, Bool.and(b14, True{}), b14, lp.and_t(b14)) :
+    {U32{WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{_, Word.and(17n, rest, K.word.zero(17n))}}}}}}}}}}}}}}}} == U32{WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{b14, K.word.zero(17n)}}}}}}}}}}}}}}}} : U32}
+  %Equal.sym(Word(17n), Word.and(17n, rest, K.word.zero(17n)), K.word.zero(17n), P.cp.word_and_zero(17n, rest)) :
+    {U32{WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{b14, _}}}}}}}}}}}}}}}} == U32{WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{b14, K.word.zero(17n)}}}}}}}}}}}}}}}} : U32}
+  {==}
+
+def lp.w24(+b0: Bool, +b1: Bool, +b2: Bool, +b3: Bool, +b4: Bool, +b5: Bool, +b6: Bool, +b7: Bool, +b8: Bool, +b9: Bool, +b10: Bool, +b11: Bool, +b12: Bool, +b13: Bool, +b14: Bool, +rest: Word(17n)) ->
+  {U32.and(U32{WCon{b0, WCon{b1, WCon{b2, WCon{b3, WCon{b4, WCon{b5, WCon{b6, WCon{b7, WCon{b8, WCon{b9, WCon{b10, WCon{b11, WCon{b12, WCon{b13, WCon{b14, rest}}}}}}}}}}}}}}}}, 24576) == U32{WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{b13, WCon{b14, K.word.zero(17n)}}}}}}}}}}}}}}}} : U32}:
+  %Equal.sym(Bool, Bool.and(b0, False{}), False{}, P.cp.and_r_false(b0)) :
+    {U32{WCon{_, WCon{Bool.and(b1, False{}), WCon{Bool.and(b2, False{}), WCon{Bool.and(b3, False{}), WCon{Bool.and(b4, False{}), WCon{Bool.and(b5, False{}), WCon{Bool.and(b6, False{}), WCon{Bool.and(b7, False{}), WCon{Bool.and(b8, False{}), WCon{Bool.and(b9, False{}), WCon{Bool.and(b10, False{}), WCon{Bool.and(b11, False{}), WCon{Bool.and(b12, False{}), WCon{Bool.and(b13, True{}), WCon{Bool.and(b14, True{}), Word.and(17n, rest, K.word.zero(17n))}}}}}}}}}}}}}}}} == U32{WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{b13, WCon{b14, K.word.zero(17n)}}}}}}}}}}}}}}}} : U32}
+  %Equal.sym(Bool, Bool.and(b1, False{}), False{}, P.cp.and_r_false(b1)) :
+    {U32{WCon{False{}, WCon{_, WCon{Bool.and(b2, False{}), WCon{Bool.and(b3, False{}), WCon{Bool.and(b4, False{}), WCon{Bool.and(b5, False{}), WCon{Bool.and(b6, False{}), WCon{Bool.and(b7, False{}), WCon{Bool.and(b8, False{}), WCon{Bool.and(b9, False{}), WCon{Bool.and(b10, False{}), WCon{Bool.and(b11, False{}), WCon{Bool.and(b12, False{}), WCon{Bool.and(b13, True{}), WCon{Bool.and(b14, True{}), Word.and(17n, rest, K.word.zero(17n))}}}}}}}}}}}}}}}} == U32{WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{b13, WCon{b14, K.word.zero(17n)}}}}}}}}}}}}}}}} : U32}
+  %Equal.sym(Bool, Bool.and(b2, False{}), False{}, P.cp.and_r_false(b2)) :
+    {U32{WCon{False{}, WCon{False{}, WCon{_, WCon{Bool.and(b3, False{}), WCon{Bool.and(b4, False{}), WCon{Bool.and(b5, False{}), WCon{Bool.and(b6, False{}), WCon{Bool.and(b7, False{}), WCon{Bool.and(b8, False{}), WCon{Bool.and(b9, False{}), WCon{Bool.and(b10, False{}), WCon{Bool.and(b11, False{}), WCon{Bool.and(b12, False{}), WCon{Bool.and(b13, True{}), WCon{Bool.and(b14, True{}), Word.and(17n, rest, K.word.zero(17n))}}}}}}}}}}}}}}}} == U32{WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{b13, WCon{b14, K.word.zero(17n)}}}}}}}}}}}}}}}} : U32}
+  %Equal.sym(Bool, Bool.and(b3, False{}), False{}, P.cp.and_r_false(b3)) :
+    {U32{WCon{False{}, WCon{False{}, WCon{False{}, WCon{_, WCon{Bool.and(b4, False{}), WCon{Bool.and(b5, False{}), WCon{Bool.and(b6, False{}), WCon{Bool.and(b7, False{}), WCon{Bool.and(b8, False{}), WCon{Bool.and(b9, False{}), WCon{Bool.and(b10, False{}), WCon{Bool.and(b11, False{}), WCon{Bool.and(b12, False{}), WCon{Bool.and(b13, True{}), WCon{Bool.and(b14, True{}), Word.and(17n, rest, K.word.zero(17n))}}}}}}}}}}}}}}}} == U32{WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{b13, WCon{b14, K.word.zero(17n)}}}}}}}}}}}}}}}} : U32}
+  %Equal.sym(Bool, Bool.and(b4, False{}), False{}, P.cp.and_r_false(b4)) :
+    {U32{WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{_, WCon{Bool.and(b5, False{}), WCon{Bool.and(b6, False{}), WCon{Bool.and(b7, False{}), WCon{Bool.and(b8, False{}), WCon{Bool.and(b9, False{}), WCon{Bool.and(b10, False{}), WCon{Bool.and(b11, False{}), WCon{Bool.and(b12, False{}), WCon{Bool.and(b13, True{}), WCon{Bool.and(b14, True{}), Word.and(17n, rest, K.word.zero(17n))}}}}}}}}}}}}}}}} == U32{WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{b13, WCon{b14, K.word.zero(17n)}}}}}}}}}}}}}}}} : U32}
+  %Equal.sym(Bool, Bool.and(b5, False{}), False{}, P.cp.and_r_false(b5)) :
+    {U32{WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{_, WCon{Bool.and(b6, False{}), WCon{Bool.and(b7, False{}), WCon{Bool.and(b8, False{}), WCon{Bool.and(b9, False{}), WCon{Bool.and(b10, False{}), WCon{Bool.and(b11, False{}), WCon{Bool.and(b12, False{}), WCon{Bool.and(b13, True{}), WCon{Bool.and(b14, True{}), Word.and(17n, rest, K.word.zero(17n))}}}}}}}}}}}}}}}} == U32{WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{b13, WCon{b14, K.word.zero(17n)}}}}}}}}}}}}}}}} : U32}
+  %Equal.sym(Bool, Bool.and(b6, False{}), False{}, P.cp.and_r_false(b6)) :
+    {U32{WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{_, WCon{Bool.and(b7, False{}), WCon{Bool.and(b8, False{}), WCon{Bool.and(b9, False{}), WCon{Bool.and(b10, False{}), WCon{Bool.and(b11, False{}), WCon{Bool.and(b12, False{}), WCon{Bool.and(b13, True{}), WCon{Bool.and(b14, True{}), Word.and(17n, rest, K.word.zero(17n))}}}}}}}}}}}}}}}} == U32{WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{b13, WCon{b14, K.word.zero(17n)}}}}}}}}}}}}}}}} : U32}
+  %Equal.sym(Bool, Bool.and(b7, False{}), False{}, P.cp.and_r_false(b7)) :
+    {U32{WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{_, WCon{Bool.and(b8, False{}), WCon{Bool.and(b9, False{}), WCon{Bool.and(b10, False{}), WCon{Bool.and(b11, False{}), WCon{Bool.and(b12, False{}), WCon{Bool.and(b13, True{}), WCon{Bool.and(b14, True{}), Word.and(17n, rest, K.word.zero(17n))}}}}}}}}}}}}}}}} == U32{WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{b13, WCon{b14, K.word.zero(17n)}}}}}}}}}}}}}}}} : U32}
+  %Equal.sym(Bool, Bool.and(b8, False{}), False{}, P.cp.and_r_false(b8)) :
+    {U32{WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{_, WCon{Bool.and(b9, False{}), WCon{Bool.and(b10, False{}), WCon{Bool.and(b11, False{}), WCon{Bool.and(b12, False{}), WCon{Bool.and(b13, True{}), WCon{Bool.and(b14, True{}), Word.and(17n, rest, K.word.zero(17n))}}}}}}}}}}}}}}}} == U32{WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{b13, WCon{b14, K.word.zero(17n)}}}}}}}}}}}}}}}} : U32}
+  %Equal.sym(Bool, Bool.and(b9, False{}), False{}, P.cp.and_r_false(b9)) :
+    {U32{WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{_, WCon{Bool.and(b10, False{}), WCon{Bool.and(b11, False{}), WCon{Bool.and(b12, False{}), WCon{Bool.and(b13, True{}), WCon{Bool.and(b14, True{}), Word.and(17n, rest, K.word.zero(17n))}}}}}}}}}}}}}}}} == U32{WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{b13, WCon{b14, K.word.zero(17n)}}}}}}}}}}}}}}}} : U32}
+  %Equal.sym(Bool, Bool.and(b10, False{}), False{}, P.cp.and_r_false(b10)) :
+    {U32{WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{_, WCon{Bool.and(b11, False{}), WCon{Bool.and(b12, False{}), WCon{Bool.and(b13, True{}), WCon{Bool.and(b14, True{}), Word.and(17n, rest, K.word.zero(17n))}}}}}}}}}}}}}}}} == U32{WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{b13, WCon{b14, K.word.zero(17n)}}}}}}}}}}}}}}}} : U32}
+  %Equal.sym(Bool, Bool.and(b11, False{}), False{}, P.cp.and_r_false(b11)) :
+    {U32{WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{_, WCon{Bool.and(b12, False{}), WCon{Bool.and(b13, True{}), WCon{Bool.and(b14, True{}), Word.and(17n, rest, K.word.zero(17n))}}}}}}}}}}}}}}}} == U32{WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{b13, WCon{b14, K.word.zero(17n)}}}}}}}}}}}}}}}} : U32}
+  %Equal.sym(Bool, Bool.and(b12, False{}), False{}, P.cp.and_r_false(b12)) :
+    {U32{WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{_, WCon{Bool.and(b13, True{}), WCon{Bool.and(b14, True{}), Word.and(17n, rest, K.word.zero(17n))}}}}}}}}}}}}}}}} == U32{WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{b13, WCon{b14, K.word.zero(17n)}}}}}}}}}}}}}}}} : U32}
+  %Equal.sym(Bool, Bool.and(b13, True{}), b13, lp.and_t(b13)) :
+    {U32{WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{_, WCon{Bool.and(b14, True{}), Word.and(17n, rest, K.word.zero(17n))}}}}}}}}}}}}}}}} == U32{WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{b13, WCon{b14, K.word.zero(17n)}}}}}}}}}}}}}}}} : U32}
+  %Equal.sym(Bool, Bool.and(b14, True{}), b14, lp.and_t(b14)) :
+    {U32{WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{b13, WCon{_, Word.and(17n, rest, K.word.zero(17n))}}}}}}}}}}}}}}}} == U32{WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{b13, WCon{b14, K.word.zero(17n)}}}}}}}}}}}}}}}} : U32}
+  %Equal.sym(Word(17n), Word.and(17n, rest, K.word.zero(17n)), K.word.zero(17n), P.cp.word_and_zero(17n, rest)) :
+    {U32{WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{b13, WCon{b14, _}}}}}}}}}}}}}}}} == U32{WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{b13, WCon{b14, K.word.zero(17n)}}}}}}}}}}}}}}}} : U32}
+  {==}
+
+def lp.b13_go(+b13: Bool, +h: {U32.is_ne(U32{WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{b13, WCon{False{}, K.word.zero(17n)}}}}}}}}}}}}}}}}, 0) == True{} : Bool}) -> {U32{WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{b13, WCon{False{}, K.word.zero(17n)}}}}}}}}}}}}}}}} == 8192 : U32}:
+  match b13:
+    case True{}:
+      {==}
+    case False{}:
+      Empty.absurd({U32{WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, K.word.zero(17n)}}}}}}}}}}}}}}}} == 8192 : U32}, N.false_ne_true(h))
+
+def lp.b13_set(+x: U32, +h: {U32.is_ne(U32.and(x, 8192), 0) == True{} : Bool}) -> {U32.and(x, 8192) == 8192 : U32}:
+  match x:
+    case U32{WCon{+b0, WCon{+b1, WCon{+b2, WCon{+b3, WCon{+b4, WCon{+b5, WCon{+b6, WCon{+b7, WCon{+b8, WCon{+b9, WCon{+b10, WCon{+b11, WCon{+b12, WCon{+b13, WCon{+b14, +rest}}}}}}}}}}}}}}}}:
+      +E = lp.w13(b0, b1, b2, b3, b4, b5, b6, b7, b8, b9, b10, b11, b12, b13, b14, rest)
+      +h2 : {U32.is_ne(U32{WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{b13, WCon{False{}, K.word.zero(17n)}}}}}}}}}}}}}}}}, 0) == True{} : Bool} = (%E : {U32.is_ne(_, 0) == True{} : Bool}; h)
+      %Equal.sym(U32, U32.and(U32{WCon{b0, WCon{b1, WCon{b2, WCon{b3, WCon{b4, WCon{b5, WCon{b6, WCon{b7, WCon{b8, WCon{b9, WCon{b10, WCon{b11, WCon{b12, WCon{b13, WCon{b14, rest}}}}}}}}}}}}}}}}, 8192), U32{WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{b13, WCon{False{}, K.word.zero(17n)}}}}}}}}}}}}}}}}, E) : {_ == 8192 : U32}
+      lp.b13_go(b13, h2)
+
+def lp.b14_go(+b13: Bool, +b14: Bool, +h0: {U32.is_ne(U32{WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{b13, WCon{False{}, K.word.zero(17n)}}}}}}}}}}}}}}}}, 0) == False{} : Bool},
+  +h1: {U32.is_zero(U32{WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{b13, WCon{b14, K.word.zero(17n)}}}}}}}}}}}}}}}}) == False{} : Bool}) -> {U32{WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{b14, K.word.zero(17n)}}}}}}}}}}}}}}}} == 16384 : U32}:
+  match b13:
+    case True{}:
+      Empty.absurd({U32{WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{b14, K.word.zero(17n)}}}}}}}}}}}}}}}} == 16384 : U32}, N.true_ne_false(h0))
+    case False{}:
+      match b14:
+        case True{}:
+          {==}
+        case False{}:
+          Empty.absurd({U32{WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, K.word.zero(17n)}}}}}}}}}}}}}}}} == 16384 : U32}, N.true_ne_false(h1))
+
+def lp.b14_set(+x: U32, +h0: {U32.is_ne(U32.and(x, 8192), 0) == False{} : Bool},
+  +h1: {U32.is_zero(U32.and(x, 24576)) == False{} : Bool}) -> {U32.and(x, 16384) == 16384 : U32}:
+  match x:
+    case U32{WCon{+b0, WCon{+b1, WCon{+b2, WCon{+b3, WCon{+b4, WCon{+b5, WCon{+b6, WCon{+b7, WCon{+b8, WCon{+b9, WCon{+b10, WCon{+b11, WCon{+b12, WCon{+b13, WCon{+b14, +rest}}}}}}}}}}}}}}}}:
+      +E13 = lp.w13(b0, b1, b2, b3, b4, b5, b6, b7, b8, b9, b10, b11, b12, b13, b14, rest)
+      +E14 = lp.w14(b0, b1, b2, b3, b4, b5, b6, b7, b8, b9, b10, b11, b12, b13, b14, rest)
+      +E24 = lp.w24(b0, b1, b2, b3, b4, b5, b6, b7, b8, b9, b10, b11, b12, b13, b14, rest)
+      +g0 : {U32.is_ne(U32{WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{b13, WCon{False{}, K.word.zero(17n)}}}}}}}}}}}}}}}}, 0) == False{} : Bool} = (%E13 : {U32.is_ne(_, 0) == False{} : Bool}; h0)
+      +g1 : {U32.is_zero(U32{WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{b13, WCon{b14, K.word.zero(17n)}}}}}}}}}}}}}}}}) == False{} : Bool} = (%E24 : {U32.is_zero(_) == False{} : Bool}; h1)
+      %Equal.sym(U32, U32.and(U32{WCon{b0, WCon{b1, WCon{b2, WCon{b3, WCon{b4, WCon{b5, WCon{b6, WCon{b7, WCon{b8, WCon{b9, WCon{b10, WCon{b11, WCon{b12, WCon{b13, WCon{b14, rest}}}}}}}}}}}}}}}}, 16384), U32{WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{b14, K.word.zero(17n)}}}}}}}}}}}}}}}}, E14) : {_ == 16384 : U32}
+      lp.b14_go(b13, b14, g0, g1)
+
+# the tag of n stays when the loop clears a set todo bit
+def lp.tg_m1(+m: Cr.Cir.Cells, +n: U32, +k: Nat, +hb: {U32.and(Hp.Fd(0n, m, n), lp.tb(k)) == lp.tb(k) : U32},
+  +hn: {U32.and(U32.not(lp.tb(k)), 63) == 63 : U32}) -> {Hp.Tg(lp.m1(m, n, k), n) == Hp.Tg(m, n) : U32}:
+  +h = Hp.Fd(0n, m, n)
+  +b = lp.tb(k)
+  +v = U32.sub(h, b)
+  +z = Cr.Cir.Cells.get(m, n)
+  +e0 : {Hp.Fd(0n, lp.m1(m, n, k), n) == v : U32} =
+    Equal.trans(U32, Cr.Cir.Cell.get(0n, Cr.Cir.Cells.get(Cr.Cir.Cells.set(m, n, Cr.Cir.Cell.set(0n, z, v)), n)),
+      Cr.Cir.Cell.get(0n, Cr.Cir.Cell.set(0n, z, v)), v,
+      Equal.cong(Cr.Cir.Cell, U32, w => Cr.Cir.Cell.get(0n, w), Cr.Cir.Cells.get(Cr.Cir.Cells.set(m, n, Cr.Cir.Cell.set(0n, z, v)), n),
+        Cr.Cir.Cell.set(0n, z, v), PR.pr.cells_get_set_same(m, n, Cr.Cir.Cell.set(0n, z, v))),
+      Lg.cell.get_set(0n, z, v, 0n, {==}, {==}))
+  Equal.trans(U32, U32.and(Hp.Fd(0n, lp.m1(m, n, k), n), 63), U32.and(v, 63), U32.and(h, 63),
+    Equal.cong(U32, U32, w => U32.and(w, 63), Hp.Fd(0n, lp.m1(m, n, k), n), v, e0),
+    Equal.trans(U32, U32.and(v, 63), U32.and(U32.and(h, U32.not(b)), 63), U32.and(h, 63),
+      Equal.cong(U32, U32, w => U32.and(w, 63), v, U32.and(h, U32.not(b)), Hs.mask.sub_bit(h, b, hb)),
+      Equal.trans(U32, U32.and(U32.and(h, U32.not(b)), 63), U32.and(h, U32.and(U32.not(b), 63)), U32.and(h, 63),
+        Hs.mask.and_and(h, U32.not(b), 63),
+        Equal.cong(U32, U32, w => U32.and(h, w), U32.and(U32.not(b), 63), 63, hn))))
+
+# a cell of the loop is not a cell of the table
+def lp.ne_tbl(+e: lp.E, +m: Cr.Cir.Cells, +fr: U32, +nx: U32, +pg: U32, +nw: List<&2, U32>, +n: U32, +tg: U32,
+  +hgi: {lp.GI(e, m, fr, nx, pg, nw) == True{} : Bool},
+  +hn: {K.Mem(lp.LA(e, nw), n) == True{} : Bool},
+  +htg: {U32.is_lt(tg, 25) == True{} : Bool}) ->
+  {U32.is_eq(n, U32.add(Mc.I.table(), tg)) == False{} : Bool}:
+  +x = lp.x(e)
+  +sv = lp.Sv(e, m, fr, nx, pg)
+  +hr = lp.gi_room(e, m, fr, nx, pg, nw, hgi)
+  +hf = K.bool.and_r(Hp.Part(x, sv, lp.LA(e, nw)), Hp.Fix(x, sv), hr)
+  +ho = P.cp.room_mem_own(x, sv, lp.LA(e, nw), n, hr, hn)
+  +c = U32.add(Mc.I.table(), tg)
+  +hsum = P.cp.le_add_283(U32.to_nat(tg), Z.lt.of(tg, 25, htg))
+  +eadd = P.cp.u32_add_nat(283, tg, 307, hsum)
+  +L1 = N.le_rw_l(Nat.add(283n, U32.to_nat(tg)), U32.to_nat(c), 307n,
+    Equal.sym(Nat, U32.to_nat(c), Nat.add(283n, U32.to_nat(tg)), eadd), hsum)
+  +L2 = Z.le.of(307, Hp.Cx.im(x), P.cp.fix_im_ge_307(x, sv, hf))
+  +L3 = Z.lt.of(Hp.Cx.im(x), Hp.Cx.fi(x), P.cp.fix_im_lt_fi(x, sv, hf))
+  +L4 = Z.le.of(Hp.Cx.fi(x), n, K.bool.and_l(U32.is_le(Hp.Cx.fi(x), n), U32.is_lt(n, Lg.St.next(sv)), ho))
+  +Lci : N.Le(1n+U32.to_nat(c), 1n+U32.to_nat(Hp.Cx.im(x))) = N.le_trans(U32.to_nat(c), 307n, U32.to_nat(Hp.Cx.im(x)), L1, L2)
+  +L5 = N.le_trans(1n+U32.to_nat(c), U32.to_nat(Hp.Cx.fi(x)), U32.to_nat(n),
+    N.le_trans(1n+U32.to_nat(c), 1n+U32.to_nat(Hp.Cx.im(x)), U32.to_nat(Hp.Cx.fi(x)), Lci, L3), L4)
+  P.cp.cmp_ne_of_gt(U32.cmp(n, c), P.cp.u32_gt_of_nat(n, c, L5))
+
 # a cell of the loop's live cells is a cell
 def lp.gi_cell(+e: lp.E, +m: Cr.Cir.Cells, +fr: U32, +nx: U32, +pg: U32, +nw: List<&2, U32>, +z: U32,
   +hgi: {lp.GI(e, m, fr, nx, pg, nw) == True{} : Bool},
   +hz: {K.Mem(lp.LA(e, nw), z) == True{} : Bool}) ->
   {Lg.St.is_cell(lp.Sv(e, m, fr, nx, pg), z) && Bool.not(U32.is_zero(z)) == True{} : Bool}:
-  ?TODO
+  +hr = lp.gi_room(e, m, fr, nx, pg, nw, hgi)
+  +sv = lp.Sv(e, m, fr, nx, pg)
+  +hf = K.bool.and_r(Hp.Part(lp.x(e), sv, lp.LA(e, nw)), Hp.Fix(lp.x(e), sv), hr)
+  +ho = P.cp.room_mem_own(lp.x(e), sv, lp.LA(e, nw), z, hr, hz)
+  K.bool.and_i(Lg.St.is_cell(sv, z), Bool.not(U32.is_zero(z)), P.cp.fix_is_cell_own(lp.x(e), sv, z, hf, ho),
+    K.bool.not_f(U32.is_zero(z), P.cp.fix_own_nz(lp.x(e), sv, z, hf, ho)))
 
 # the bump of n's field k does not see the cleared todo bit
 def lp.bu_m1(+e: lp.E, +m: Cr.Cir.Cells, +fr: U32, +nx: U32, +pg: U32, +nw: List<&2, U32>, +n: U32, +k: Nat,
   +hgi: {lp.GI(e, m, fr, nx, pg, nw) == True{} : Bool},
   +hn: {K.Mem(lp.LA(e, nw), n) == True{} : Bool},
   +htd: {U32.is_zero(U32.and(Hp.Fd(0n, m, n), 24576)) == False{} : Bool},
-  +hkf: {lp.tf(Hp.Fd(0n, m, n)) == U32.from_nat(k) : U32}) ->
+  +hkf: {lp.tf(Hp.Fd(0n, m, n)) == U32.from_nat(k) : U32},
+  +hk: {Nat.is_eq(k, 2n) || Nat.is_eq(k, 3n) == True{} : Bool},
+  +htg: {U32.is_lt(Hp.Tg(m, n), 25) == True{} : Bool}) ->
   {lp.BU(lp.m1(m, n, k), n, U32.from_nat(k)) == lp.BU(m, n, U32.from_nat(k)) : U32}:
-  ?TODO
+  +h = Hp.Fd(0n, m, n)
+  +tg = Hp.Tg(m, n)
+  +hne = lp.ne_tbl(e, m, fr, nx, pg, nw, n, tg, hgi, hn, htg)
+  +c = U32.add(Mc.I.table(), tg)
+  +hb = lp.k23(k, hk, kk => {lp.tf(h) == U32.from_nat(kk) : U32} -> {U32.and(h, lp.tb(kk)) == lp.tb(kk) : U32},
+    hk2 => lp.b13_set(h, K.bool.case(U32.is_ne(U32.and(h, 8192), 0), {U32.is_ne(U32.and(h, 8192), 0) == True{} : Bool},
+      t => t,
+      f => K.bool.ff({U32.is_ne(U32.and(h, 8192), 0) == True{} : Bool},
+        Equal.cong(U32, Bool, w => U32.is_eq(w, 2), 3, 2, (%f : {Bool.pick(U32, _, 2, 3) == U32.from_nat(2n) : U32}; hk2))))),
+    hk3 => lp.b14_set(h, K.bool.case(U32.is_ne(U32.and(h, 8192), 0), {U32.is_ne(U32.and(h, 8192), 0) == False{} : Bool},
+      t => K.bool.ff({U32.is_ne(U32.and(h, 8192), 0) == False{} : Bool},
+        Equal.cong(U32, Bool, w => U32.is_eq(w, 3), 2, 3, (%t : {Bool.pick(U32, _, 2, 3) == U32.from_nat(3n) : U32}; hk3))),
+      f => f), htd))(hkf)
+  +hn63 = lp.k23(k, hk, kk => {U32.and(U32.not(lp.tb(kk)), 63) == 63 : U32}, {==}, {==})
+  +eT = lp.tg_m1(m, n, k, hb, hn63)
+  +m1 = lp.m1(m, n, k)
+  +cell = Cr.Cir.Cell.set(0n, Cr.Cir.Cells.get(m, n), U32.sub(h, lp.tb(k)))
+  +SH = U32.to_nat(U32.and(U32.shln(U32.sub(U32.from_nat(k), 2), U32.to_nat(U32.and(1, 31))), 31))
+  %Equal.sym(U32, Hp.Tg(m1, n), tg, eT) :
+    {U32.and(U32.shrn(Hp.Fd(2n, m1, U32.add(Mc.I.table(), _)), SH), 3) == lp.BU(m, n, U32.from_nat(k)) : U32}
+  Equal.cong(U32, U32, w => U32.and(U32.shrn(w, SH), 3), Hp.Fd(2n, m1, c), Hp.Fd(2n, m, c),
+    Equal.cong(Cr.Cir.Cell, U32, w => Cr.Cir.Cell.get(2n, w), Cr.Cir.Cells.get(Cr.Cir.Cells.set(m, n, cell), c), Cr.Cir.Cells.get(m, c),
+      PR.pr.cells_get_set_ne(m, n, cell, c, hne)))
 
 # the part law: Fn.copy.part copies the piece P of the source s into the field
 # k of n, and the loop runs on (the field law, after its head)
@@ -2053,7 +2859,7 @@ def lp.fld(+funcs: List<&2, Cr.Cir.Func>, +e: lp.E, +g: Nat, ih: lp.NT(funcs, e,
       Equal.trans(U32, U32.add(U32.from_nat(cj), lp.BU(lp.m1(m, n, k), n, U32.from_nat(k))),
         U32.add(U32.from_nat(cj), lp.BU(m, n, U32.from_nat(k))), U32.from_nat(cjk),
         Equal.cong(U32, U32, v => U32.add(U32.from_nat(cj), v), lp.BU(lp.m1(m, n, k), n, U32.from_nat(k)), lp.BU(m, n, U32.from_nat(k)),
-          lp.bu_m1(e, m, fr, nx, pg, nw, n, k, hgi, hn, htd, hkf)), hbk),
+          lp.bu_m1(e, m, fr, nx, pg, nw, n, k, hgi, hn, htd, hkf, hk, htg)), hbk),
       lp.part(funcs, e, g, ih, P, s, n, k, cj, cjk, m, fr, nx, pg, A, B, nw, rsv, a11, a12, a13,
         hgi, hgd, hla, hnl, hnb, htd, hkf, hfk, htg, hbl, hsrc, hin, hds, hcj, hbud, kf)))
 
@@ -2147,7 +2953,7 @@ def lp.nf3(+funcs: List<&2, Cr.Cir.Func>, +e: lp.E, +f: Nat, ih: lp.NT(funcs, e,
         (%Equal.sym(U32, Hp.Fd(0n, m, n), lp.Hd(lp.m0(e), s, U32.and(mk, 2)), hhd) : {lp.tf(_) == U32.from_nat(3n) : U32};
           lp.hd_tf3(lp.m0(e), s, mk)),
         {==}, hf3,
-        lp.bu(e, m, n, s, U32.and(mk, 2), 3n, cj, hhd, hgd, lp.gi_io(e, m, fr, nx, pg, nw, hgi), htg, {==}, hcjl),
+        lp.bu(e, m, n, s, U32.and(mk, 2), 3n, cj, hhd, hgd, lp.gi_io(e, m, fr, nx, pg, nw, hgi), htg, {==}, hcjl, lp.and2_lt4(mk)),
         htgn,
         lp.hbl3(e, m, n, s, cj, hhd, hz, htg, hcjl),
         lp.kidsrc(e, P, f, s, cj, 3n, hsrc, {==}, hz),
@@ -2224,7 +3030,7 @@ def lp.nf2(+funcs: List<&2, Cr.Cir.Func>, +e: lp.E, +f: Nat, ih: lp.NT(funcs, e,
     (%Equal.sym(U32, Hp.Fd(0n, m, n), lp.Hd(lp.m0(e), s, mk), hhd) : {lp.tf(_) == U32.from_nat(2n) : U32};
       lp.hd_tf2(lp.m0(e), s, mk, hl, hz2)),
     {==}, hf2,
-    lp.bu(e, m, n, s, mk, 2n, cj, hhd, hgd, lp.gi_io(e, m, fr, nx, pg, Con{n, nw0}, hgi), htg, {==}, hcjl),
+    lp.bu(e, m, n, s, mk, 2n, cj, hhd, hgd, lp.gi_io(e, m, fr, nx, pg, Con{n, nw0}, hgi), htg, {==}, hcjl, lp.mask_lt4(tg)),
     (%Equal.sym(U32, Hp.Fd(0n, m, n), lp.Hd(lp.m0(e), s, mk), hhd) : {U32.is_lt(U32.and(_, 63), 25) == True{} : Bool};
       (%Equal.sym(U32, U32.and(lp.Hd(lp.m0(e), s, mk), 63), tg, lp.hd_tg(lp.m0(e), s, mk, hl)) :
         {U32.is_lt(_, 25) == True{} : Bool}; htg)),

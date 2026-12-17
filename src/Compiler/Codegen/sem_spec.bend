@@ -371,6 +371,55 @@ def FRoom.fin(+x: Hp.Cx, +rs_caller: List<&2, Hp.Rt>, +fs: List<&2, A.AF>, +n: N
     Nat.is_le(Nat.add(Nat.mul(2n, Nat.add(6144n, CgNeed(Hp.Cx.ds(x)))),
       Nat.mul(3n, Nat.add(Nat.add(RtsSize(rs_caller), FrsSize(fs)), s))), Nat.mul(2n, cap)), h)
 
+def FRoom.le_succ_r(a: Nat, +b: Nat, +h: {Nat.is_le(a, b) == True{} : Bool}) -> {Nat.is_le(a, 1n+b) == True{} : Bool}:
+  match a b:
+    case 0n _:
+      {==}
+    case 1n+p 0n:
+      K.bool.ff({Nat.is_le(1n+p, 1n) == True{} : Bool}, h)
+    case 1n+p 1n+q:
+      FRoom.le_succ_r(p, q, h)
+
+def FRoom.room.ar(ar: Nat, +nregs: Nat, +hn: {Nat.is_le(nregs, 64n) == True{} : Bool}) ->
+  {Nat.is_le(Nat.add(Nat.add(ar, 0n), nregs), Nat.add(64n, Cg.Cg.r.first(ar))) == True{} : Bool}:
+  match ar:
+    case 0n:
+      FRoom.le_succ_r(nregs, 70n, FRoom.le_succ_r(nregs, 69n, FRoom.le_succ_r(nregs, 68n, FRoom.le_succ_r(nregs, 67n,
+        FRoom.le_succ_r(nregs, 66n, FRoom.le_succ_r(nregs, 65n, FRoom.le_succ_r(nregs, 64n, hn)))))))
+    case 1n+p:
+      FRoom.room.ar(p, nregs, hn)
+
+def FRoom.room.go(+ar: Nat, rs_caller: List<&2, Hp.Rt>, +nregs: Nat,
+  +he: {List.is_empty(&2, Hp.Rt, rs_caller) == True{} : Bool}, +hn: {Nat.is_le(nregs, 64n) == True{} : Bool}) ->
+  {Nat.is_le(Nat.add(Nat.add(Nat.add(List.length(&2, OwnItem, Nil{}), ar), List.length(&2, Hp.Rt, rs_caller)), nregs),
+    Nat.add(64n, Cg.Cg.r.first(ar))) == True{} : Bool}:
+  match rs_caller:
+    case Nil{}:
+      FRoom.room.ar(ar, nregs, hn)
+    case Con{r, rest}:
+      K.bool.ff({Nat.is_le(Nat.add(Nat.add(Nat.add(List.length(&2, OwnItem, Nil{}), ar), List.length(&2, Hp.Rt, Con{r, rest})), nregs),
+        Nat.add(64n, Cg.Cg.r.first(ar))) == True{} : Bool}, he)
+
+# the register room at a compiled body's root (sx.Room(Nil, ar, rs_caller, nregs, first(ar)), unfolded):
+# FRoom gives no caller roots; the body has at most 64 registers
+def FRoom.room(+x: Hp.Cx, +ar: Nat, +rs_caller: List<&2, Hp.Rt>, +fs: List<&2, A.AF>, bd: Bound, +nregs: Nat,
+  h: FRoom(x, rs_caller, fs, bd), +hn: {Nat.is_le(nregs, 64n) == True{} : Bool}) ->
+  {Nat.is_le(Nat.add(Nat.add(Nat.add(List.length(&2, OwnItem, Nil{}), ar), List.length(&2, Hp.Rt, rs_caller)), nregs),
+    Nat.add(64n, Cg.Cg.r.first(ar))) == True{} : Bool}:
+  FRoom.room.go(ar, rs_caller, nregs, FRoom.empty(x, rs_caller, fs, bd, h), hn)
+
+# FRoom twice (it is Data in each mode)
+def FRoom.dup(+x: Hp.Cx, +rs_caller: List<&2, Hp.Rt>, +fs: List<&2, A.AF>, bd: Bound, h: FRoom(x, rs_caller, fs, bd), -R: Type,
+  k: FRoom(x, rs_caller, fs, bd) -> FRoom(x, rs_caller, fs, bd) -> R) -> R:
+  match bd h:
+    case Bound.any{} e0:
+      +e : {List.is_empty(&2, Hp.Rt, rs_caller) == True{} : Bool} = e0
+      k(e, e)
+    case Bound.fin{_, +s, +cap} e0:
+      +e : {List.is_empty(&2, Hp.Rt, rs_caller) && Nat.is_le(Nat.add(Nat.mul(2n, Nat.add(6144n, CgNeed(Hp.Cx.ds(x)))),
+        Nat.mul(3n, Nat.add(Nat.add(RtsSize(rs_caller), FrsSize(fs)), s))), Nat.mul(2n, cap)) == True{} : Bool} = e0
+      k(e, e)
+
 # FRoom again from its parts
 def FRoom.mk(+x: Hp.Cx, +rs_caller: List<&2, Hp.Rt>, +fs: List<&2, A.AF>, +n: Nat, +s: Nat, +cap: Nat,
   +he: {List.is_empty(&2, Hp.Rt, rs_caller) == True{} : Bool},
@@ -1461,6 +1510,61 @@ def FuncPost(
   FuncPost.of(U32.to_nat(Lg.St.reg(st2, Cg.Cg.r.st(ar))), x, meta, nregs, k,
     Lg.St.reg(st2, Cg.Cg.r.res(ar)), st, p_args, rs_caller, sp, fs, bd, st2)
 
+# (moved from sem_vm, which keeps aliases)
+# Low 8 bits of meta agree with Machine's Img.prims(ds, refs) on every Ref in Cx.img(x)
+def MetaPrimOk.entry(+x: Hp.Cx, +meta: Mc.Img.Trie, t: Bk.Term) -> Bool:
+  match t:
+    case Bk.Term.Ref{+k}:
+      U32.is_zero(U32.and(Mc.Img.trie.find(meta, k), 255)) ||
+        U32.is_eq(U32.and(Mc.Img.trie.find(meta, k), 255),
+          Mc.Img.trie.find(Mc.Img.prims(Hp.Cx.ds(x), Mc.Img.refs(Mc.Img.defs(Hp.Cx.ds(x), Mc.I.book()), Mc.Img.Trie.none{})), k))
+    case _:
+      True{}
+
+def MetaPrimOk.go(ts: List<&2, Bk.Term>, +x: Hp.Cx, +meta: Mc.Img.Trie) -> Bool:
+  match ts:
+    case Nil{}:
+      True{}
+    case Con{t, rest}:
+      MetaPrimOk.entry(x, meta, t) && MetaPrimOk.go(rest, x, meta)
+
+def MetaPrimOkB(+x: Hp.Cx, +meta: Mc.Img.Trie) -> Bool:
+  MetaPrimOk.go(Hp.Cx.img(x), x, meta)
+
+def MetaPrimOk(+x: Hp.Cx, +meta: Mc.Img.Trie) -> Data:
+  {MetaPrimOkB(x, meta) == True{} : Bool}
+
+# Every T.ref cell in 1..im with Cx.img entry Ref{k} is outside the table (283..307) and has V.ref.meta(meta, f3, k)
+def RefMetaOk.entry(+x: Hp.Cx, +meta: Mc.Img.Trie, +m: Cr.Cir.Cells, +c: U32, t: Bk.Term) -> Bool:
+  match t:
+    case Bk.Term.Ref{+k}:
+      Bool.not(Bool.not(U32.is_zero(c)) && U32.is_le(c, Hp.Cx.im(x))) ||
+        ((U32.is_le(c, 282) || U32.is_le(308, c)) &&
+         (Bool.not(U32.is_eq(Hp.Tg(m, c), Mc.T.ref())) || V.ref.meta(meta, Hp.Fd(3n, m, c), k)))
+    case _:
+      True{}
+
+def RefMetaOk.go(ts: List<&2, Bk.Term>, +x: Hp.Cx, +meta: Mc.Img.Trie, +m: Cr.Cir.Cells, +i: Nat) -> Bool:
+  match ts:
+    case Nil{}:
+      True{}
+    case Con{t, rest}:
+      RefMetaOk.entry(x, meta, m, U32.inc(U32.from_nat(i)), t) &&
+        RefMetaOk.go(rest, x, meta, m, 1n+i)
+
+def TblF3Low(n: Nat, +at: U32, +m: Cr.Cir.Cells) -> Bool:
+  match n:
+    case 0n:
+      True{}
+    case 1n+j:
+      U32.is_eq(U32.and(Hp.Fd(3n, m, at), 255), Hp.Fd(3n, m, at)) && TblF3Low(j, U32.inc(at), m)
+
+def RefMetaOkB(+x: Hp.Cx, +meta: Mc.Img.Trie, +m: Cr.Cir.Cells) -> Bool:
+  U32.is_le(307, Hp.Cx.im(x)) && TblF3Low(25n, Mc.I.table(), m) && RefMetaOk.go(Hp.Cx.img(x), x, meta, m, 0n)
+
+def RefMetaOk(+x: Hp.Cx, +meta: Mc.Img.Trie, +m: Cr.Cir.Cells) -> Data:
+  {RefMetaOkB(x, meta, m) == True{} : Bool}
+
 # Simulation contract for a compiled Cir.Func f of arity ar, qmask qm, def k
 def FuncOk(
   +x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>,
@@ -1479,6 +1583,7 @@ def FuncOk(
        {CgH(x, meta, nregs, st, L, List.append(&2, Hp.Rt, ParamRts(st, p_args), rs_caller), sp, fs, []) == True{} : Bool} ->
        TermBound(Hp.Cx.ds(x), CallTerm(k, p_args), bd) ->
        FRoom(x, rs_caller, fs, bd) ->
+       {MetaPrimOkB(x, meta) && RefMetaOkB(x, meta, Lg.St.cells(st)) && Hp.ImgOK.cg(x, Lg.St.cells(st)) == True{} : Bool} ->
        Exec(x, bd, R.Funcs(extra), body, st,
          st2 => FuncPost(x, meta, nregs, k, ar, st, p_args, rs_caller, sp, fs, bd, st2)))
 

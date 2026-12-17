@@ -1606,59 +1606,33 @@ def vm.strip_live(+crg: List<&2, U32>, st: Cr.Cir.State) ->
 # Section 2: Bidirectional CgH <-> Hp.H and CgMInv <-> R.MInv Bridge
 # =============================================================================
 
-# Low 8 bits of meta agree with Machine's Img.prims(ds, refs) on every Ref in Cx.img(x)
+# moved to sem_spec (SS.FuncOk names them); these aliases unfold to them
 def MetaPrimOk.entry(+x: Hp.Cx, +meta: Mc.Img.Trie, t: Bk.Term) -> Bool:
-  match t:
-    case Bk.Term.Ref{+k}:
-      U32.is_zero(U32.and(Mc.Img.trie.find(meta, k), 255)) ||
-        U32.is_eq(U32.and(Mc.Img.trie.find(meta, k), 255),
-          Mc.Img.trie.find(Mc.Img.prims(Hp.Cx.ds(x), Mc.Img.refs(Mc.Img.defs(Hp.Cx.ds(x), Mc.I.book()), Mc.Img.Trie.none{})), k))
-    case _:
-      True{}
+  SS.MetaPrimOk.entry(x, meta, t)
 
 def MetaPrimOk.go(ts: List<&2, Bk.Term>, +x: Hp.Cx, +meta: Mc.Img.Trie) -> Bool:
-  match ts:
-    case Nil{}:
-      True{}
-    case Con{t, rest}:
-      MetaPrimOk.entry(x, meta, t) && MetaPrimOk.go(rest, x, meta)
+  SS.MetaPrimOk.go(ts, x, meta)
 
 def MetaPrimOkB(+x: Hp.Cx, +meta: Mc.Img.Trie) -> Bool:
-  MetaPrimOk.go(Hp.Cx.img(x), x, meta)
+  SS.MetaPrimOkB(x, meta)
 
 def MetaPrimOk(+x: Hp.Cx, +meta: Mc.Img.Trie) -> Data:
-  {MetaPrimOkB(x, meta) == True{} : Bool}
+  SS.MetaPrimOk(x, meta)
 
-# Every T.ref cell in 1..im with Cx.img entry Ref{k} is outside the table (283..307) and has V.ref.meta(meta, f3, k)
 def RefMetaOk.entry(+x: Hp.Cx, +meta: Mc.Img.Trie, +m: Cr.Cir.Cells, +c: U32, t: Bk.Term) -> Bool:
-  match t:
-    case Bk.Term.Ref{+k}:
-      Bool.not(Bool.not(U32.is_zero(c)) && U32.is_le(c, Hp.Cx.im(x))) ||
-        ((U32.is_le(c, 282) || U32.is_le(308, c)) &&
-         (Bool.not(U32.is_eq(Hp.Tg(m, c), Mc.T.ref())) || SS.V.ref.meta(meta, Hp.Fd(3n, m, c), k)))
-    case _:
-      True{}
+  SS.RefMetaOk.entry(x, meta, m, c, t)
 
 def RefMetaOk.go(ts: List<&2, Bk.Term>, +x: Hp.Cx, +meta: Mc.Img.Trie, +m: Cr.Cir.Cells, +i: Nat) -> Bool:
-  match ts:
-    case Nil{}:
-      True{}
-    case Con{t, rest}:
-      RefMetaOk.entry(x, meta, m, U32.inc(U32.from_nat(i)), t) &&
-        RefMetaOk.go(rest, x, meta, m, 1n+i)
+  SS.RefMetaOk.go(ts, x, meta, m, i)
 
 def TblF3Low(n: Nat, +at: U32, +m: Cr.Cir.Cells) -> Bool:
-  match n:
-    case 0n:
-      True{}
-    case 1n+j:
-      U32.is_eq(U32.and(Hp.Fd(3n, m, at), 255), Hp.Fd(3n, m, at)) && TblF3Low(j, U32.inc(at), m)
+  SS.TblF3Low(n, at, m)
 
 def RefMetaOkB(+x: Hp.Cx, +meta: Mc.Img.Trie, +m: Cr.Cir.Cells) -> Bool:
-  U32.is_le(307, Hp.Cx.im(x)) && TblF3Low(25n, Mc.I.table(), m) && RefMetaOk.go(Hp.Cx.img(x), x, meta, m, 0n)
+  SS.RefMetaOkB(x, meta, m)
 
 def RefMetaOk(+x: Hp.Cx, +meta: Mc.Img.Trie, +m: Cr.Cir.Cells) -> Data:
-  {RefMetaOkB(x, meta, m) == True{} : Bool}
+  SS.RefMetaOk(x, meta, m)
 
 # U32 round-trip: U32.inc(U32.from_nat(U32.to_nat(U32.sub(c, 1)))) == c
 def vm.word_sub0(k: Nat, w: Word(k)) -> {Word.adc(k, w, Word.zero(k), True{}, True{}) == w : Word(k)}:

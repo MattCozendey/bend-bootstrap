@@ -33,6 +33,7 @@ import ./impl.bend as Cg
 import ./spec.bend as CS
 import ./sem_spec.bend as SS
 import ./sem_vm.bend as VM
+import ../Machine/image/impl.bend as IP
 
 # =============================================================================
 # Section 0: Small Nat / Bool / U32 / List / State / CgH Utilities
@@ -3351,21 +3352,74 @@ def st.tail_to_tree_post(
 # =============================================================================
 
 # Body contract expected by Cg.wrap_body(ar, ul, body)
+# no n with 1 + n <= n
+def st.nat_succ_le_self(n: Nat, +h: {Nat.is_le(1n+n, n) == True{} : Bool}) -> Empty:
+  match n:
+    case 0n:
+      K.bool.ff(Empty, h)
+    case 1n+p:
+      st.nat_succ_le_self(p, h)
+
+def st.u32_lt_le_ff(+a: U32, +b: U32, +hlt: {U32.is_lt(a, b) == True{} : Bool}, +hle: {U32.is_le(b, a) == True{} : Bool}) -> Empty:
+  +haa = VM.vm.u32_lt_le(a, b, a, hlt, hle)
+  +hn = VM.vm.u32_le_to_nat(U32.inc(a), a, VM.vm.u32_inc_le_lt(a, a, haa))
+  +e = VM.vm.u32_inc_nat_lt(a, a, haa)
+  +h2 : {Nat.is_le(1n+U32.to_nat(a), U32.to_nat(a)) == True{} : Bool} = (%e : {Nat.is_le(_, U32.to_nat(a)) == True{} : Bool}; hn)
+  st.nat_succ_le_self(U32.to_nat(a), h2)
+
+def st.or_ff(a: Bool, -b: Bool, +hf: {a == False{} : Bool}, +h: {Bool.or(a, b) == True{} : Bool}) -> {b == True{} : Bool}:
+  match a:
+    case True{}:
+      K.bool.tf({b == True{} : Bool}, hf)
+    case False{}:
+      h
+
+# 307 <= im, from RefMetaOk
+def st.im307(+x: Hp.Cx, +meta: Mc.Img.Trie, +m: Cr.Cir.Cells, +rm: {VM.RefMetaOkB(x, meta, m) == True{} : Bool}) ->
+  {U32.is_le(307, Hp.Cx.im(x)) == True{} : Bool}:
+  K.bool.and_l(U32.is_le(307, Hp.Cx.im(x)), SS.TblF3Low(25n, Mc.I.table(), m),
+    K.bool.and_l(U32.is_le(307, Hp.Cx.im(x)) && SS.TblF3Low(25n, Mc.I.table(), m), SS.RefMetaOk.go(Hp.Cx.img(x), x, meta, m, 0n), rm))
+
+# Hp.ImgOK.cg moves along I.ImgOK.agree (as se.hic.agree of sem_expr)
+def st.cg_agree(+x: Hp.Cx, +m: Cr.Cir.Cells, +m2: Cr.Cir.Cells,
+  +h307: {U32.is_le(307, Hp.Cx.im(x)) == True{} : Bool},
+  +hic: {Hp.ImgOK.cg(x, m) == True{} : Bool},
+  +hag: {I.ImgOK.agree(x, m, m2) == True{} : Bool}) ->
+  {Hp.ImgOK.cg(x, m2) == True{} : Bool}:
+  K.bool.case(U32.is_lt(Hp.Cx.im(x), 307), {Hp.ImgOK.cg(x, m2) == True{} : Bool},
+    hlt => Empty.absurd({Hp.ImgOK.cg(x, m2) == True{} : Bool}, st.u32_lt_le_ff(Hp.Cx.im(x), 307, hlt, h307)),
+    hf => (
+      +ha = st.or_ff(U32.is_lt(Hp.Cx.im(x), 307),
+        I.ImgOK.agree.go(282n, 1, m, m2) && I.ImgOK.agree.tbl(25n, Mc.I.table(), m, m2) && I.ImgOK.agree.go(Nat.sub(U32.to_nat(Hp.Cx.im(x)), 307n), Mc.I.book(), m, m2),
+        hf, hag)
+      +ha12 = K.bool.and_l(I.ImgOK.agree.go(282n, 1, m, m2) && I.ImgOK.agree.tbl(25n, Mc.I.table(), m, m2), I.ImgOK.agree.go(Nat.sub(U32.to_nat(Hp.Cx.im(x)), 307n), Mc.I.book(), m, m2), ha)
+      +ha3 = K.bool.and_r(I.ImgOK.agree.go(282n, 1, m, m2) && I.ImgOK.agree.tbl(25n, Mc.I.table(), m, m2), I.ImgOK.agree.go(Nat.sub(U32.to_nat(Hp.Cx.im(x)), 307n), Mc.I.book(), m, m2), ha)
+      +ha1 = K.bool.and_l(I.ImgOK.agree.go(282n, 1, m, m2), I.ImgOK.agree.tbl(25n, Mc.I.table(), m, m2), ha12)
+      IP.img.cg.wframe(x, Hp.CgMeta(Hp.Cx.ds(x)), m, m2, ha1, ha3, hic)))
+
 # sx.VmF (sem_expr_main) moves along I.ImgOK.agree (as sx.vm.frame; its proof needs se.hic.agree_w of sem_expr)
 def st.vmf_keep(+x: Hp.Cx, +meta: Mc.Img.Trie, +st0: Cr.Cir.State, +s: Cr.Cir.State,
   +hag: {I.ImgOK.agree(x, Lg.St.cells(st0), Lg.St.cells(s)) == True{} : Bool},
   +h: {VM.MetaPrimOkB(x, meta) && VM.RefMetaOkB(x, meta, Lg.St.cells(st0)) && Hp.ImgOK.cg(x, Lg.St.cells(st0)) == True{} : Bool}) -> {VM.MetaPrimOkB(x, meta) && VM.RefMetaOkB(x, meta, Lg.St.cells(s)) && Hp.ImgOK.cg(x, Lg.St.cells(s)) == True{} : Bool}:
+  +hmr = K.bool.and_l(VM.MetaPrimOkB(x, meta) && VM.RefMetaOkB(x, meta, Lg.St.cells(st0)), Hp.ImgOK.cg(x, Lg.St.cells(st0)), h)
+  +hmp = K.bool.and_l(VM.MetaPrimOkB(x, meta), VM.RefMetaOkB(x, meta, Lg.St.cells(st0)), hmr)
+  +rm0 = K.bool.and_r(VM.MetaPrimOkB(x, meta), VM.RefMetaOkB(x, meta, Lg.St.cells(st0)), hmr)
+  +ic0 = K.bool.and_r(VM.MetaPrimOkB(x, meta) && VM.RefMetaOkB(x, meta, Lg.St.cells(st0)), Hp.ImgOK.cg(x, Lg.St.cells(st0)), h)
+  +rm1 = VM.vm.ref_meta.agree(x, meta, Lg.St.cells(st0), Lg.St.cells(s), rm0, hag)
+  K.bool.and_i(VM.MetaPrimOkB(x, meta) && VM.RefMetaOkB(x, meta, Lg.St.cells(s)), Hp.ImgOK.cg(x, Lg.St.cells(s)),
+    K.bool.and_i(VM.MetaPrimOkB(x, meta), VM.RefMetaOkB(x, meta, Lg.St.cells(s)), hmp, rm1),
+    st.cg_agree(x, Lg.St.cells(st0), Lg.St.cells(s), st.im307(x, meta, Lg.St.cells(st0), rm0), ic0, hag))
+
+# OPEN (sxroom): a compiled body has at most 64 registers. Cg sets no such limit
+# yet (proposed: Cg.compile_def.built commits only if nat_max(mr, first(ar)) <= 64).
+def st.funcok_nregs(+nregs: Nat) -> {Nat.is_le(nregs, 64n) == True{} : Bool}:
   ?TODO
 
-# OPEN: SS.FuncOk does not give these 2 BodyOk premises yet (it cannot name VM: sem_vm imports sem_spec).
-# st.wrap_body_ok takes them from here until FuncOk (or its caller) carries them.
-def st.funcok_room(+x: Hp.Cx, +nregs: Nat, +ar: Nat, +rs_caller: List<&2, Hp.Rt>) ->
+# BodyOk's Room premise: FRoom gives no caller roots
+def st.funcok_room(+x: Hp.Cx, +nregs: Nat, +ar: Nat, +rs_caller: List<&2, Hp.Rt>, +fs: List<&2, A.AF>, bd: SS.Bound,
+  hfr: SS.FRoom(x, rs_caller, fs, bd)) ->
   {Nat.is_le(Nat.add(Nat.add(Nat.add(List.length(&2, SS.OwnItem, Nil{}), ar), List.length(&2, Hp.Rt, rs_caller)), nregs), Nat.add(64n, Cg.Cg.r.first(ar))) == True{} : Bool}:
-  ?TODO
-
-def st.funcok_vmf(+x: Hp.Cx, +meta: Mc.Img.Trie, +st: Cr.Cir.State) ->
-  {VM.MetaPrimOkB(x, meta) && VM.RefMetaOkB(x, meta, Lg.St.cells(st)) && Hp.ImgOK.cg(x, Lg.St.cells(st)) == True{} : Bool}:
-  ?TODO
+  SS.FRoom.room(x, ar, rs_caller, fs, bd, nregs, hfr, st.funcok_nregs(nregs))
 
 def BodyOk(
   +x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>,
@@ -4911,19 +4965,27 @@ def st.wrap_body_ok(
           K.bool.and_i(Nat.is_eq(ar, ar) && Nat.is_le(Cg.Cg.r.first(ar), nregs), True{},
             K.bool.and_i(Nat.is_eq(ar, ar), Nat.is_le(Cg.Cg.r.first(ar), nregs), K.nat.is_eq_refl(ar), hnregs), {==}), {==})
       (hhead, ({==}, ({==},
-        st => L => p_args => rs_caller => sp => fs => bd => hpar => hh0 => tb0 => hfr =>
+        st => L => p_args => rs_caller => sp => fs => bd => hpar => hh0 => tb0 => hfr0 => hvmf =>
+          SS.FRoom.dup(x, rs_caller, fs, bd, hfr0,
+            SS.Exec(x, bd, R.Funcs(extra), Cg.Cg.wrap_body(ar, False{}, body), st,
+              st2 => SS.FuncPost(x, meta, nregs, sk, ar, st, p_args, rs_caller, sp, fs, bd, st2)),
+            hfr => hfr2 =>
           st.wrap_body_noloop(x, meta, extra, nregs, sk, ar, qm, body, hnregs,
             st.copies_one(BodyOk(x, meta, extra, nregs, sk, ar, qm, False{}, body), hboks(1n)), st, L, p_args, rs_caller, sp, fs, bd, hpar, hh0, tb0, hfr,
-            st.funcok_room(x, nregs, ar, rs_caller), st.funcok_vmf(x, meta, st)))))
+            st.funcok_room(x, nregs, ar, rs_caller, fs, bd, hfr2), hvmf)))))
     case True{}:
       +hhead : {Nat.is_eq(ar, ar) && Nat.is_le(Cg.Cg.r.first(ar), nregs) && Nat.is_eq(2n, 2n) && True{} == True{} : Bool} =
         K.bool.and_i(Nat.is_eq(ar, ar) && Nat.is_le(Cg.Cg.r.first(ar), nregs) && True{}, True{},
           K.bool.and_i(Nat.is_eq(ar, ar) && Nat.is_le(Cg.Cg.r.first(ar), nregs), True{},
             K.bool.and_i(Nat.is_eq(ar, ar), Nat.is_le(Cg.Cg.r.first(ar), nregs), K.nat.is_eq_refl(ar), hnregs), {==}), {==})
       (hhead, ({==}, ({==},
-        st => L => p_args => rs_caller => sp => fs => bd => hpar => hh0 => tb0 => hfr =>
+        st => L => p_args => rs_caller => sp => fs => bd => hpar => hh0 => tb0 => hfr0 => hvmf =>
+          SS.FRoom.dup(x, rs_caller, fs, bd, hfr0,
+            SS.Exec(x, bd, R.Funcs(extra), Cg.Cg.wrap_body(ar, True{}, body), st,
+              st2 => SS.FuncPost(x, meta, nregs, sk, ar, st, p_args, rs_caller, sp, fs, bd, st2)),
+            hfr => hfr2 =>
           st.wrap_body_loop(x, meta, extra, nregs, sk, ar, qm, body, hnregs, hboks, st, L, p_args, rs_caller, sp, fs, bd, hpar, hh0, tb0, hfr,
-            st.funcok_room(x, nregs, ar, rs_caller), st.funcok_vmf(x, meta, st)))))
+            st.funcok_room(x, nregs, ar, rs_caller, fs, bd, hfr2), hvmf)))))
 
 # =============================================================================
 # Section 4: Cg.make_dispatch -> SS.DispatchSpec & SS.DispatchOk

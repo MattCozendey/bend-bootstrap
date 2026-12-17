@@ -1488,6 +1488,96 @@ def wfc.t3(+extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +cregs: List<&2, U32>, +rs:
     Cr.Cir.op.eval(Cr.Cir.Op.eq{}, 1, 0), he, {==},
     wfc.skip_u(R.Funcs(extra), Z, I.Cells.bytes(Hp.Cx.fi(x), N), wfc.F(extra, x, cregs, rs, fs, chs, st0, N, h, e, q, k, ax, rest), hg16, t))
 
+def wfc.rw_eq(s: Cr.Cir.State, +r: List<&2, U32>) -> {R.Regs.with(s, r) == Wk.wk.with_regs(s, r) : Cr.Cir.State}:
+  match s:
+    case Cr.Cir.State{_, _, _, _, _, _, _, _, _, _, _}:
+      {==}
+
+# the shared start of the three fast steps: inc 11 (the head), inc 12 (the tail)
+def wfc.inc2(+funcs: List<&2, Cr.Cir.Func>, +x: Hp.Cx, M: Cr.Cir.State, +RS: List<&2, U32>, +cregs: List<&2, U32>,
+  +L: List<&2, U32>, +rs: List<&2, Hp.Rt>, +fs: List<&2, A.AF>, +chs: List<&2, Hp.Ch>,
+  +ca1: U32, +cb1: U32, +ta: Bk.Term, +tb: Bk.Term, +rest: Cr.Cir.Stmt, +b: Nat, -Q: Cr.Cir.State -> Type,
+  +hr1: {Lg.Reg(Wk.wk.with_regs(M, RS), 11n) == Some{ca1} : Maybe<&2, U32>},
+  +hr2: {Lg.Reg(Wk.wk.with_regs(M, RS), 12n) == Some{cb1} : Maybe<&2, U32>},
+  +hs: {Hp.H(x, Wk.wk.with_regs(M, cregs), L, rs, fs, chs) == True{} : Bool},
+  +hna: {Hp.V.Held(x, Wk.wk.with_regs(M, cregs), L, ca1, 0n, ta) &&
+    Hp.V.rc(U32.to_nat(Lg.St.next(M)), Lg.St.cells(M), ca1, 0n) &&
+    Hp.V.all.in(Hp.V.cells(U32.to_nat(Lg.St.next(M)), Lg.St.cells(M), ca1), x, Wk.wk.with_regs(M, cregs), L) == True{} : Bool},
+  +hnb: {Hp.V.Held(x, Wk.wk.with_regs(M, cregs), L, cb1, 0n, tb) &&
+    Hp.V.rc(U32.to_nat(Lg.St.next(M)), Lg.St.cells(M), cb1, 0n) &&
+    Hp.V.all.in(Hp.V.cells(U32.to_nat(Lg.St.next(M)), Lg.St.cells(M), cb1), x, Wk.wk.with_regs(M, cregs), L) == True{} : Bool},
+  +hb: {Nat.is_le(List.length(&2, Hp.Rt, rs), 64n) == True{} : Bool},
+  cont: @+st2: Cr.Cir.State ->
+    @+hs2: {Hp.H(x, Wk.wk.with_regs(st2, cregs), L, Con{Hp.Rt{cb1, 0n, tb}, Con{Hp.Rt{ca1, 0n, ta}, rs}}, fs, chs) == True{} : Bool} ->
+    @+eregs: {Lg.St.regs(st2) == RS : List<&2, U32>} ->
+    @+enx: {Lg.St.next(st2) == Lg.St.next(M) : U32} ->
+    @+himg: {I.ImgOK.agree(x, Lg.St.cells(M), Lg.St.cells(st2)) == True{} : Bool} ->
+    @+hstat: {R.Stat(st2) == R.Stat(M) : Nat} ->
+    @+hfx: {Lg.St.fixed(st2) == Lg.St.fixed(M) : Lg.St.Fixed} ->
+    @+hout: {Lg.St.out(st2) == Lg.St.out(M) : List<&2, Word(8n)>} ->
+    @+houtn: {Lg.St.outn(st2) == Lg.St.outn(M) : U32} ->
+    @hf0: (@+q: U32 -> {Hp.Fd(0n, Lg.St.cells(st2), q) == Hp.Fd(0n, Lg.St.cells(M), q) : U32}) ->
+    Lg.Tot.go(funcs, True{}, rest, st2, b, Q, Lg.No)) ->
+  Lg.Tot.go(funcs, True{}, Cr.Cir.Stmt.seq{Mc.M.inc(11n), Cr.Cir.Stmt.seq{Mc.M.inc(12n), rest}}, Wk.wk.with_regs(M, RS), b, Q, Lg.No):
+  match M:
+    case Cr.Cir.State{+regsM, +cells, +free, +next, +first, +image, +pages, +limit, +input, +out, +outn}:
+      +cst = {Cr.Cir.State{RS, cells, free, next, first, image, pages, limit, input, out, outn} : Cr.Cir.State}
+      +sw0 = {Cr.Cir.State{cregs, cells, free, next, first, image, pages, limit, input, out, outn} : Cr.Cir.State}
+      +R2 = {Cr.Cir.Stmt.seq{Mc.M.inc(12n), rest} : Cr.Cir.Stmt}
+      +ks = {Con{cb1, Hp.V.cells(U32.to_nat(next), cells, cb1)} : List<&2, U32>}
+      t1 = Up.up.inc_in(funcs, x, cst, cregs, L, rs, fs, chs, ks, 11n, ca1, ta, b, hr1, hs, hna,
+        hns => Wk.wk.u32_lt_231_to_max(Hp.Fd(1n, cells, ca1), Wk.wk.held_count_lt_231(x, sw0, L, rs, fs, chs, ca1, ta, hs, hb, hna, hns)),
+        z => Lg.Tot.go(funcs, True{}, R2, z, b, Q, Lg.No),
+        +st1 => hs1 => eregs1 => enx1 => hag1 => hks1 => himg1 => hsame1 => hstat1 => hf1o => hf1s => hf0a => (
+          +S1 = st1
+          +sw1 = R.Regs.with(st1, cregs)
+          +c1 = Lg.St.cells(st1)
+          +enxw = Equal.trans(U32, Lg.St.next(sw1), Lg.St.next(st1), next, Up.up.with_regs_next(st1, cregs), enx1)
+          +hksw = Up.up.agree_rw(ks, cells, c1, cells, Lg.St.cells(sw1), {==}, Equal.sym(Cr.Cir.Cells, Lg.St.cells(sw1), c1, Up.up.with_regs_cells(st1, cregs)), hks1)
+          +hnb1 = Up.up.held_after_agree(x, sw0, sw1, L, cb1, tb, enxw, hksw, hnb)
+          +hr2b = Equal.trans(Maybe<&2, U32>, Lg.Reg(S1, 12n), Lg.Reg(cst, 12n), Some{cb1}, Up.up.reg_rw_regs(S1, cst, 12n, eregs1), hr2)
+          +efx1 = Up.up.same_fixed(sw0, sw1, [], hsame1)
+          +eo1 = Up.up.same_out(sw0, sw1, [], hsame1)
+          +eon1 = Up.up.same_outn(sw0, sw1, [], hsame1)
+          Lg.tot.seq.go(funcs, True{}, Mc.M.inc(12n), rest, S1, b, Q, Lg.No, Up.up.inc_in(funcs, x, S1, cregs, L, Con{Hp.Rt{ca1, 0n, ta}, rs}, fs, chs, [], 12n, cb1, tb, b, hr2b, hs1, hnb1,
+            hns2 => (
+              +hns0 = Equal.trans(Bool, Hp.Fl(cells, cb1, Mc.F.static()), Hp.Fl(c1, cb1, Mc.F.static()), False{},
+                Equal.sym(Bool, Hp.Fl(c1, cb1, Mc.F.static()), Hp.Fl(cells, cb1, Mc.F.static()),
+                  Equal.cong(U32, Bool, z => U32.is_ne(U32.and(z, Mc.F.static()), 0), Hp.Fd(0n, c1, cb1), Hp.Fd(0n, cells, cb1), hf0a(cb1))), hns2)
+              +hlt0 = Wk.wk.held_count_lt_231(x, sw0, L, rs, fs, chs, cb1, tb, hs, hb, hnb, hns0)
+              K.bool.case(U32.is_eq(ca1, cb1), {U32.is_lt(Hp.Fd(1n, c1, cb1), 4294967295) == True{} : Bool},
+                heq => (
+                  +es = Up.up.inc1_self_cong(cells, c1, ca1, cb1, hf1s, heq)
+                  (%Equal.sym(U32, Hp.Fd(1n, c1, cb1), Bool.pick(U32, Hp.Fl(cells, cb1, Mc.F.static()), Hp.Fd(1n, cells, cb1), U32.add(Hp.Fd(1n, cells, cb1), 1)), es) :
+                    {U32.is_lt(_, 4294967295) == True{} : Bool};
+                    Up.up.u32_lt_max_pick(Hp.Fl(cells, cb1, Mc.F.static()), Hp.Fd(1n, cells, cb1), hlt0))),
+                hne => (
+                  (%Equal.sym(U32, Hp.Fd(1n, c1, cb1), Hp.Fd(1n, cells, cb1), hf1o(cb1, hne)) :
+                    {U32.is_lt(_, 4294967295) == True{} : Bool};
+                    Wk.wk.u32_lt_231_to_max(Hp.Fd(1n, cells, cb1), hlt0))))),
+            z => Lg.Tot.go(funcs, True{}, rest, z, b, Q, Lg.No),
+            +st2 => hs2 => eregs2 => enx2 => hag2 => hks2 => himg2 => hsame2 => hstat2 => hf1o2 => hf1s2 => hf0b => (
+              +swb = R.Regs.with(st2, cregs)
+              +efx2 = Up.up.same_fixed(sw1, swb, [], hsame2)
+              +eo2 = Up.up.same_out(sw1, swb, [], hsame2)
+              +eon2 = Up.up.same_outn(sw1, swb, [], hsame2)
+              +hs2w = {(%wfc.rw_eq(st2, cregs) : {Hp.H(x, _, L, Con{Hp.Rt{cb1, 0n, tb}, Con{Hp.Rt{ca1, 0n, ta}, rs}}, fs, chs) == True{} : Bool}; hs2) :
+                {Hp.H(x, Wk.wk.with_regs(st2, cregs), L, Con{Hp.Rt{cb1, 0n, tb}, Con{Hp.Rt{ca1, 0n, ta}, rs}}, fs, chs) == True{} : Bool}}
+              cont(st2, hs2w,
+                Equal.trans(List<&2, U32>, Lg.St.regs(st2), Lg.St.regs(st1), RS, eregs2, eregs1),
+                Equal.trans(U32, Lg.St.next(st2), Lg.St.next(st1), next, enx2, enx1),
+                Wk.wk.imgok_agree_trans(x, cells, c1, Lg.St.cells(st2), himg1, himg2),
+                Equal.trans(Nat, R.Stat(st2), R.Stat(swb), R.Stat(sw0), Equal.sym(Nat, R.Stat(swb), R.Stat(st2), Up.up.with_regs_stat(st2, cregs)),
+                  Equal.trans(Nat, R.Stat(swb), R.Stat(sw1), R.Stat(sw0), hstat2, hstat1)),
+                Equal.trans(Lg.St.Fixed, Lg.St.fixed(st2), Lg.St.fixed(swb), Lg.St.fixed(sw0), Equal.sym(Lg.St.Fixed, Lg.St.fixed(swb), Lg.St.fixed(st2), Up.up.with_regs_fixed(st2, cregs)),
+                  Equal.trans(Lg.St.Fixed, Lg.St.fixed(swb), Lg.St.fixed(sw1), Lg.St.fixed(sw0), efx2, efx1)),
+                Equal.trans(List<&2, Word(8n)>, Lg.St.out(st2), Lg.St.out(swb), out, Equal.sym(List<&2, Word(8n)>, Lg.St.out(swb), Lg.St.out(st2), Up.up.with_regs_out(st2, cregs)),
+                  Equal.trans(List<&2, Word(8n)>, Lg.St.out(swb), Lg.St.out(sw1), out, eo2, eo1)),
+                Equal.trans(U32, Lg.St.outn(st2), Lg.St.outn(swb), outn, Equal.sym(U32, Lg.St.outn(swb), Lg.St.outn(st2), Up.up.with_regs_outn(st2, cregs)),
+                  Equal.trans(U32, Lg.St.outn(swb), Lg.St.outn(sw1), outn, eon2, eon1)),
+                q => Equal.trans(U32, Hp.Fd(0n, Lg.St.cells(st2), q), Hp.Fd(0n, c1, q), Hp.Fd(0n, cells, q), hf0b(q), hf0a(q))))))))
+      Lg.tot.seq.go(funcs, True{}, Mc.M.inc(11n), R2, cst, b, Q, Lg.No, t1)
+
 # CASE3: the default fast step
 def wfc.case3(dec_fn: Wk.wk.DecSpec(),
   +extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +cregs: List<&2, U32>, +rs: List<&2, Hp.Rt>, +fs: List<&2, A.AF>,

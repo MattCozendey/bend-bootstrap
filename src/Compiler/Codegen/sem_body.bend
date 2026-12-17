@@ -37,6 +37,7 @@ import ./sem_expr.bend as SE
 import ./sem_expr_main.bend as SX
 import ./sem_image.bend as Img
 import ./sem_tree_main.bend as STM
+import ./sem_tree_go.bend as SGO
 
 # =============================================================================
 # 1. Premises not proven here (one ?TODO each)
@@ -961,6 +962,17 @@ def sb.names(+ds: List<&2, Bk.Def>, +im: U32, +first: U32, +k: List<&2, Word(8n)
   {STM.stm.NamesOk(Hp.Cx.ks(I.Cx.of(ds, im, first)), v) == True{} : Bool}:
   ?TODO
 
+# the loop flag of a body asks for its def in the rc trie (open: root gap hul)
+def sb.hul(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +at: U32, +smeta: U32, +ar: Nat, +qm: U32,
+  +ids: Mc.Img.Trie, +refs: Mc.Img.Trie, +rc: Mc.Img.Trie, +cmeta: Mc.Img.Trie, +consts: Mc.Img.Trie, +cg: Mc.Img.Trie,
+  +v: Bk.Term, +body: Cr.Cir.Stmt, +mr: Nat, +dp: U32, +cf: Bool, +ue: Bool, +ul: Bool, +hnt: Bool,
+  +hrc: {rc == SL.sl.rc(ds) : Mc.Img.Trie},
+  +htree: {Cg.Cg.tres.out(Cg.Cg.tree(128n, Cg.Cg.Ctx{k, at, smeta, ar, qm, ids, refs, rc, cmeta, consts, cg},
+      Nil{}, Nil{}, Nil{}, 0n, Cg.Cg.r.first(ar), Cg.Cg.TTask.tree{v})) ==
+      Some{Cg.Cg.Out{body, mr, dp, cf, ue, ul, hnt}} : Maybe<&2, Cg.Cg.Out>}
+) -> {Bool.not(ul) || SS.LoopRefOk(True{}, Cg.Cg.Ctx{k, at, smeta, ar, qm, ids, refs, rc, cmeta, consts, cg}) == True{} : Bool}:
+  ?TODO
+
 def sb.tree.top(
   +x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>,
   +k: List<&2, Word(8n)>, +at: U32, +smeta: U32, +ar: Nat, +qm: U32,
@@ -969,10 +981,12 @@ def sb.tree.top(
   +htree: {Cg.Cg.tres.out(Cg.Cg.tree(128n, Cg.Cg.Ctx{k, at, smeta, ar, qm, ids, refs, rc, cmeta, consts, cg},
       Nil{}, Nil{}, Nil{}, 0n, Cg.Cg.r.first(ar), Cg.Cg.TTask.tree{v})) ==
       Some{Cg.Cg.Out{body, mr, dp, cf, ue, ul, hnt}} : Maybe<&2, Cg.Cg.Out>},
-  +fx: STM.STM.Fx<x, meta, extra, Cg.Cg.Ctx{k, at, smeta, ar, qm, ids, refs, rc, cmeta, consts, cg}, v>
+  +fx: STM.STM.Fx<x, meta, extra, Cg.Cg.Ctx{k, at, smeta, ar, qm, ids, refs, rc, cmeta, consts, cg}, v>,
+  +hul: {Bool.not(ul) || SS.LoopRefOk(True{}, Cg.Cg.Ctx{k, at, smeta, ar, qm, ids, refs, rc, cmeta, consts, cg}) == True{} : Bool},
+  +hsig: {Cg.Cg.sig.go(v, 0n, 0n, 0) == Cg.Cg.SigRes.ok{ar, qm} : Cg.Cg.SigRes}
 ) -> ST.BodyOk(x, meta, extra, Cg.Cg.nat_max(mr, Cg.Cg.r.first(ar)), k, ar, qm, ul, body):
-  STM.stm.top(x, meta, extra, Cg.Cg.Ctx{k, at, smeta, ar, qm, ids, refs, rc, cmeta, consts, cg}, v, fx,
-    body, mr, dp, cf, ue, ul, hnt, htree)
+  SGO.tgo.top(x, meta, extra, Cg.Cg.Ctx{k, at, smeta, ar, qm, ids, refs, rc, cmeta, consts, cg}, v, fx,
+    body, mr, dp, cf, ue, ul, hnt, htree, hul, hsig)
 
 # =============================================================================
 # 9. Every request's body, by recursion on its index
@@ -1023,7 +1037,9 @@ def sb.req.bodyok(
             elen, hp, hcg, hsig, htk, hdef, href, hml, cb, st0, nregs, L, rs, sp, fs, hh))))}
       +bb : SBT.BB<x, meta, extra, Cg.Cg.nat_max(mr, Cg.Cg.r.first(ar)), k, ar, qm, ul, body> =
         SBT.BB{sb.tree.top(x, meta, extra, k, at, Cg.Cg.pack_meta(cid, ar, qm), ar, qm, SL.sl.ids(ds), SL.sl.refs(ds), SL.sl.rc(ds),
-          cmeta, SL.sl.consts(ds), cg, v, body, mr, dp, cf, ue, ul, hnt, htree, STM.STM.Fx{k, T, oo, hdef, h4, sb.names(ds, im, first, k, T, v, oo, hdef), kb})}
+          cmeta, SL.sl.consts(ds), cg, v, body, mr, dp, cf, ue, ul, hnt, htree, STM.STM.Fx{k, T, oo, hdef, h4, sb.names(ds, im, first, k, T, v, oo, hdef), kb},
+          sb.hul(ds, k, at, Cg.Cg.pack_meta(cid, ar, qm), ar, qm, SL.sl.ids(ds), SL.sl.refs(ds), SL.sl.rc(ds),
+            cmeta, SL.sl.consts(ds), cg, v, body, mr, dp, cf, ue, ul, hnt, {==}, htree), hsig)}
       %Equal.sym(SL.SL.Req, r, SL.SL.Req{cid, k, ar, Cg.Cg.info.qmask(info), ul, body, mr}, er) : SL.sl.BodyOk(x, meta, extra, _)
       %Equal.sym(U32, Cg.Cg.info.qmask(info), qm, eqm) : SL.sl.BodyOk(x, meta, extra, SL.SL.Req{cid, k, ar, _, ul, body, mr})
       +n => sb.copies(n, x, meta, extra, Cg.Cg.nat_max(mr, Cg.Cg.r.first(ar)), k, ar, qm, ul, body, bb)

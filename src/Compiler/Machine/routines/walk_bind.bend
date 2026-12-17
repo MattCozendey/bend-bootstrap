@@ -553,3 +553,418 @@ def wbd.post(+extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +cregs: List<&2, U32>, +r
           Wk.wk.set_wr(funcs, True{}, 16n, Mc.M.c(1), Cr.Cir.Stmt.nop{}, Z, RSX, B, K4, 1, {==}, {==}, tn))))
   WP.wp.tot_coerce(funcs, True{}, Cr.Cir.Stmt.seq{Mc.M.set(16n, Mc.M.c(1)), Cr.Cir.Stmt.nop{}}, Z, Wk.wk.with_regs(Z, RSX), B, K4, Lg.No,
     Equal.sym(Cr.Cir.State, Wk.wk.with_regs(Z, RSX), Z, eZ), tg)
+
+def wbd.u32_add_two(+a: U32) -> {U32.add(a, 2) == U32.inc(U32.inc(a)) : U32}:
+  Equal.trans(U32, U32.add(a, 2), U32.add(2, a), U32.inc(U32.inc(a)), U32.add_comm(a, 2),
+    Equal.trans(U32, U32.add(U32.inc(1), a), U32.inc(U32.add(1, a)), U32.inc(U32.inc(a)),
+      Z.inc.add(1, a), Equal.cong(U32, U32, z => U32.inc(z), U32.add(1, a), U32.inc(a),
+        Equal.trans(U32, U32.add(1, a), U32.add(a, 1), U32.inc(a), U32.add_comm(1, a), Wk.wk.u32_add_one(a)))))
+
+# the bind statements after the value cells are made: ca takes the env (field 1)
+# and the first value (field 2, from register 12), a new argument cell (register 10)
+# takes the second value (register 11) and comes before ca; then the walk goes on in X
+def wbd.s_bind2_w(+X: Cr.Cir.Expr) -> Cr.Cir.Stmt:
+  Mc.M.do([
+    Mc.M.set(1n, Mc.M.f(1n, Mc.M.g(5n))),
+    Mc.M.st(1n, Mc.M.g(5n), Mc.M.g(2n)),
+    Mc.M.st(2n, Mc.M.g(5n), Mc.M.g(12n)),
+    Cr.Cir.Stmt.make{10n, Mc.M.f(0n, Mc.M.g(5n)), Mc.M.g(5n), Mc.M.g(11n), Mc.M.c(0)},
+    Mc.M.set(2n, Mc.M.g(10n)),
+    Mc.M.set(3n, Mc.M.add(Mc.M.g(3n), Mc.M.c(2))),
+    Mc.M.set(0n, X),
+    Mc.M.dec(6n),
+    Mc.M.set(16n, Mc.M.c(1))])
+
+# the bind of 2 values ta (cell za, register 12) and tb (cell zb, register 11) into
+# the env, then the walk of hb in the env tb, ta, e with the args rest (by the IH)
+def wbd.bind2_w(dec_fn: Wk.wk.DecSpec(),
+  +extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +cregs: List<&2, U32>, +rs: List<&2, Hp.Rt>, +fs: List<&2, A.AF>,
+  +chs: List<&2, Hp.Ch>, +st0: Cr.Cir.State, +N: Nat, +hb: Bk.Term,
+  ih: Wk.wk.IH(extra, x, cregs, rs, fs, chs, st0, N, Bk.Term.Prj{hb}),
+  +q: Bk.Quan, +k: Bool, +ax: Bk.Term, +rest: List<&2, A.Ag>, +ca: U32,
+  +tc: U32, +ce: U32, +e: List<&2, A.Ag>, +wx: U32, +wq: U32,
+  +r8: U32, +r9: U32, +r10: U32, +r13: U32, +r14: U32, +r15: U32, +r16: U32,
+  +za: U32, +ta: Bk.Term, +zb: U32, +tb: Bk.Term,
+  +Y0: Cr.Cir.State, +L: List<&2, U32>,
+  +hY: {Hp.H(x, Wk.wk.with_regs(Y0, cregs), L, Con{Hp.Rt{za, 0n, ta}, Con{Hp.Rt{zb, 0n, tb}, rs}}, fs,
+    Con{Hp.Ch{ce, e}, Con{Hp.Ch{ca, Con{A.Ag{q, k, ax}, rest}}, chs}}) == True{} : Bool},
+  +hwx: {Hp.Fd(2n, Lg.St.cells(Y0), ca) == wx : U32},
+  +X: Cr.Cir.Expr, +tcf: U32,
+  hX: @+Y: Cr.Cir.State -> @+hfx: {Hp.Fix(x, Wk.wk.with_regs(Y, cregs)) == True{} : Bool} ->
+    @+hag: {I.ImgOK.agree(x, Lg.St.cells(Y0), Lg.St.cells(Y)) == True{} : Bool} ->
+    @+hnx: {U32.is_le(Lg.St.next(Y0), Lg.St.next(Y)) == True{} : Bool} ->
+    {Cr.Cir.eval.in(True{}, X, Wk.wk.with_regs(Y, [tc, Hp.Fd(1n, Lg.St.cells(Y0), ca), R.Alloc.cell(Y0), U32.from_nat(2n+List.length(&2, A.Ag, e)), 0,
+      ca, wx, wq, r8, r9, R.Alloc.cell(Y0), zb, za, r13, r14, r15, r16])) == Some{tcf} : Maybe<&2, U32>},
+  +h307: {U32.is_le(307, Hp.Cx.im(x)) == True{} : Bool},
+  +himgf: {Hp.V.img(x, Lg.St.cells(Y0), tcf) == True{} : Bool},
+  +hatf: {Hp.V.is(Hp.V.at(x, Y0, tcf, 0n), hb) == True{} : Bool},
+  +hwinf: {Hp.ImgOK.within(Hp.V.cells(U32.to_nat(Lg.St.next(Y0)), Lg.St.cells(Y0), tcf), x) == True{} : Bool},
+  +hB: {Nat.is_le(1n+List.length(&2, U32, L), N) == True{} : Bool},
+  hn4: @+l4: Nat -> @+hl4: {Nat.is_le(l4, 1n+List.length(&2, U32, L)) == True{} : Bool} ->
+    {Nat.is_le(Nat.add(l4, Nat.add(Nat.mul(2n, Pg.Term.size(hb)), Wk.wk.pot(rest))), 2n+N) == True{} : Bool},
+  +hhwY: {R.Hw(st0, Y0, Hp.Cx.fi(x), N) == True{} : Bool},
+  +hstY: {Nat.is_le(R.Stat(Y0), R.Stat(st0)) == True{} : Bool},
+  +hfxY: {Lg.St.fixed(Y0) == Lg.St.fixed(st0) : Lg.St.Fixed},
+  +houtY: {Lg.St.out(Y0) == Lg.St.out(st0) : List<&2, Word(8n)>},
+  +houtnY: {Lg.St.outn(Y0) == Lg.St.outn(st0) : U32}) ->
+  Lg.Tot.go(R.Funcs(extra), True{}, wbd.s_bind2_w(X),
+    Wk.wk.with_regs(Y0, [tc, ca, ce, U32.from_nat(List.length(&2, A.Ag, e)), 0, ca, wx, wq, r8, r9, r10, zb, za, r13, r14, r15, r16]),
+    I.Cells.bytes(Hp.Cx.fi(x), N),
+    s4 => Lg.Tot.go(R.Funcs(extra), True{}, Mc.M.do([WP.wp.prj_when_u()]), s4, I.Cells.bytes(Hp.Cx.fi(x), N),
+      s2 => Lg.Tot.go(R.Funcs(extra), True{}, Wk.wk.floop(), s2, I.Cells.bytes(Hp.Cx.fi(x), N),
+        s3 => Wk.wk.Q(x, cregs, rs, fs, chs, st0, N,
+          A.AM.walk(Hp.Cx.ds(x), hb, Con{A.Ag{q, k, tb}, Con{A.Ag{q, k, ta}, e}}, rest), s3), Lg.No), Lg.No), Lg.No):
+  match Y0:
+    case Cr.Cir.State{+ry, +cy, +fy, +ny, +fiy, +imy, +py, +ly, +iny, +oy, +ony}:
+      +Y0l = {Cr.Cir.State{ry, cy, fy, ny, fiy, imy, py, ly, iny, oy, ony} : Cr.Cir.State}
+      +sw = {Cr.Cir.State{cregs, cy, fy, ny, fiy, imy, py, ly, iny, oy, ony} : Cr.Cir.State}
+      +funcs = R.Funcs(extra)
+      +B = I.Cells.bytes(Hp.Cx.fi(x), N)
+      +n = List.length(&2, A.Ag, e)
+      +nn = U32.from_nat(n)
+      +ag = {A.Ag{q, k, ax} : A.Ag}
+      +e2 = {Con{A.Ag{q, k, tb}, Con{A.Ag{q, k, ta}, e}} : List<&2, A.Ag>}
+      +can = Hp.Fd(1n, cy, ca)
+      +rts0 = {Con{Hp.Rt{za, 0n, ta}, Con{Hp.Rt{zb, 0n, tb}, rs}} : List<&2, Hp.Rt>}
+      +chs0 = {Con{Hp.Ch{ce, e}, Con{Hp.Ch{ca, Con{ag, rest}}, chs}} : List<&2, Hp.Ch>}
+      -Qh = {s3 => Wk.wk.Q(x, cregs, rs, fs, chs, st0, N, A.AM.walk(Hp.Cx.ds(x), hb, e2, rest), s3) : Cr.Cir.State -> Type}
+      -KF = {s2 => Lg.Tot.go(funcs, True{}, Wk.wk.floop(), s2, B, Qh, Lg.No) : Cr.Cir.State -> Type}
+      -K4 = {s4 => Lg.Tot.go(funcs, True{}, Mc.M.do([WP.wp.prj_when_u()]), s4, B, KF, Lg.No) : Cr.Cir.State -> Type}
+      +YR = {[tc, ca, ce, nn, 0, ca, wx, wq, r8, r9, r10, zb, za, r13, r14, r15, r16] : List<&2, U32>}
+      +YR1 = {[tc, can, ce, nn, 0, ca, wx, wq, r8, r9, r10, zb, za, r13, r14, r15, r16] : List<&2, U32>}
+      +Y1s = Lg.St.store(Y0l, 1n, ca, ce)
+      +Y2 = wbd.Y2(Y0l, ca, ce, za)
+      +Ys2 = Wk.wk.with_regs(Y2, YR1)
+      +cell = wbd.cell(Y0l, ca, zb)
+      +hd = Hp.Fd(0n, cy, ca)
+      +al = R.Alloc.cell(Ys2)
+      +Y3 = R.Make.st(Ys2, 10n, cell)
+      +YR3 = {[tc, can, ce, nn, 0, ca, wx, wq, r8, r9, al, zb, za, r13, r14, r15, r16] : List<&2, U32>}
+      +YR4 = {[tc, can, al, nn, 0, ca, wx, wq, r8, r9, al, zb, za, r13, r14, r15, r16] : List<&2, U32>}
+      +YR5 = {[tc, can, al, U32.from_nat(2n+n), 0, ca, wx, wq, r8, r9, al, zb, za, r13, r14, r15, r16] : List<&2, U32>}
+      +YR6 = {[tcf, can, al, U32.from_nat(2n+n), 0, ca, wx, wq, r8, r9, al, zb, za, r13, r14, r15, r16] : List<&2, U32>}
+      +chs2 = {Con{Hp.Ch{al, e2}, Con{Hp.Ch{can, rest}, chs}} : List<&2, Hp.Ch>}
+      # the facts of ca
+      +hgo = WP.wp.hgo_ca(x, sw, L, rts0, fs, chs, ce, e, ca, ag, rest, hY)
+      +hca0 = Wk.wk.chs_con_cell(x, sw, ag, rest, ca, hgo)
+      +hown = Wk.wk.chs_con_own(x, sw, ag, rest, ca, hgo)
+      +hfix0 = Wk.wk.h_fix(x, sw, L, rts0, fs, chs0, hY)
+      +him_ca = Wk.wk.u32_lt_le(Hp.Cx.im(x), Hp.Cx.fi(x), ca, Wk.wk.fix_im_lt_fi(x, sw, hfix0),
+        K.bool.and_l(U32.is_le(Hp.Cx.fi(x), ca), U32.is_lt(ca, ny), hown))
+      +hcaS = {hca0 : {Lg.St.is_cell(Wk.wk.with_regs(Y0l, YR1), ca) == True{} : Bool}}
+      +hca1 = {hca0 : {Lg.St.is_cell(Wk.wk.with_regs(Y1s, YR1), ca) == True{} : Bool}}
+      +hca2 = {hca0 : {Lg.St.is_cell(Ys2, ca) == True{} : Bool}}
+      # the heap after the stores
+      +hs1 = wbd.bind_h1(x, Y0l, cregs, L, rs, fs, chs, ce, e, ca, q, k, ax, rest, za, ta, zb, tb, hY)
+      +hs1w = {hs1 : {Hp.H(x, Wk.wk.with_regs(Ys2, cregs), L, Con{Hp.Rt{zb, 0n, tb}, Con{Hp.Rt{Hp.Fd(2n, cy, ca), 0n, ax}, rs}}, fs,
+        Con{Hp.Ch{ca, Con{A.Ag{q, k, ta}, e}}, Con{Hp.Ch{can, rest}, chs}}) == True{} : Bool}}
+      +rts1 = {Con{Hp.Rt{zb, 0n, tb}, Con{Hp.Rt{Hp.Fd(2n, cy, ca), 0n, ax}, rs}} : List<&2, Hp.Rt>}
+      +chs1 = {Con{Hp.Ch{ca, Con{A.Ag{q, k, ta}, e}}, Con{Hp.Ch{can, rest}, chs}} : List<&2, Hp.Ch>}
+      +hroom2 = Wk.wk.h_room(x, Wk.wk.with_regs(Ys2, cregs), L, rts1, fs, chs1, hs1w)
+      +hfix2 = Wk.wk.h_fix(x, Wk.wk.with_regs(Ys2, cregs), L, rts1, fs, chs1, hs1w)
+      # the header read of the make
+      +m1 = Cr.Cir.Cells.set(cy, ca, Cr.Cir.Cell.set(1n, Cr.Cir.Cells.get(cy, ca), ce))
+      +ehd = Equal.trans(U32, Hp.Fd(0n, Cr.Cir.Cells.set(m1, ca, Cr.Cir.Cell.set(2n, Cr.Cir.Cells.get(m1, ca), za)), ca), Hp.Fd(0n, m1, ca), hd,
+        Wk.wk.fd_store_other_field(m1, 2n, ca, za, 0n, ca, {==}, {==}, {==}),
+        Wk.wk.fd_store_other_field(cy, 1n, ca, ce, 0n, ca, {==}, {==}, {==}))
+      +h0r = Wk.wk.eval_field(True{}, 0n, Mc.M.g(5n), Ys2, ca, Wk.wk.wr_g(True{}, Y2, YR1, 5n), hca2)
+      +h0 = {(%ehd : {Cr.Cir.eval.in(True{}, Mc.M.f(0n, Mc.M.g(5n)), Ys2) == Some{_} : Maybe<&2, U32>}; h0r) :
+        {Cr.Cir.eval.in(True{}, Mc.M.f(0n, Mc.M.g(5n)), Ys2) == Some{hd} : Maybe<&2, U32>}}
+      # the image and the memory bookkeeping
+      +hag1 = I.img.store(x, cy, ca, 1n, ce,
+        K.bool.or_l(U32.is_lt(Hp.Cx.im(x), ca), Nat.is_eq(1n, 1n) && (U32.is_lt(ca, Mc.I.table()) || U32.is_le(Mc.I.book(), ca)), him_ca))
+      +hag2 = I.img.store(x, m1, ca, 2n, za,
+        K.bool.or_l(U32.is_lt(Hp.Cx.im(x), ca), Nat.is_eq(2n, 1n) && (U32.is_lt(ca, Mc.I.table()) || U32.is_le(Mc.I.book(), ca)), him_ca))
+      +hag12 = {Wk.wk.imgok_agree_trans(x, cy, m1, Lg.St.cells(Ys2), hag1, hag2) : {I.ImgOK.agree(x, cy, Lg.St.cells(Ys2)) == True{} : Bool}}
+      +hag3m = WP.wp.p2({Hp.Agree(L, Lg.St.cells(Ys2), Lg.St.cells(Y3)) == True{} : Bool}, {I.ImgOK.agree(x, Lg.St.cells(Ys2), Lg.St.cells(Y3)) == True{} : Bool},
+        Wk.wk.agree_make_in(x, Ys2, cregs, L, 10n, cell, hroom2))
+      +hag3 = {Wk.wk.imgok_agree_trans(x, cy, Lg.St.cells(Ys2), Lg.St.cells(Y3), hag12, hag3m) : {I.ImgOK.agree(x, Lg.St.cells(Y0l), Lg.St.cells(Y3)) == True{} : Bool}}
+      +hnx3 = {Wk.wk.make_st_next_le(x, Ys2, cregs, 10n, cell, hfix2) : {U32.is_le(Lg.St.next(Y0l), Lg.St.next(Y3)) == True{} : Bool}}
+      +hw3 = Wk.wk.hw_make_in(x, Ys2, cregs, L, 10n, cell, hroom2)
+      +hw02 = {Wk.wk.hw_same_next(Y0l, Ys2, Hp.Cx.fi(x), N, {==}) : {R.Hw(Y0l, Ys2, Hp.Cx.fi(x), N) == True{} : Bool}}
+      +hw03 = Wk.wk.hw_trans(Y0l, Ys2, Y3, Hp.Cx.fi(x), N, 1n+List.length(&2, U32, L), N, hw02, hw3, N.le_refl(N),
+        N.toLe(1n+List.length(&2, U32, L), N, hB))
+      +hhw3 = Wk.wk.hw_trans(st0, Y0l, Y3, Hp.Cx.fi(x), N, N, N, hhwY, hw03, N.le_refl(N), N.le_refl(N))
+      +est1 = Wk.wk.stat_store_non0(Y0l, 1n, ca, ce, {==}, {==})
+      +est2 = Wk.wk.stat_store_non0(Y1s, 2n, ca, za, {==}, {==})
+      +est12 = {Equal.trans(Nat, R.Stat(Y2), R.Stat(Y1s), R.Stat(Y0l), est2, est1) : {R.Stat(Ys2) == R.Stat(Y0l) : Nat}}
+      +efx = {Equal.trans(Lg.St.Fixed, Lg.St.fixed(Y2), Lg.St.fixed(Y1s), Lg.St.fixed(Y0l), Lg.fixed.store(Y1s, 2n, ca, za), Lg.fixed.store(Y0l, 1n, ca, ce)) :
+        {Lg.St.fixed(Ys2) == Lg.St.fixed(Y0l) : Lg.St.Fixed}}
+      +hfx3 = Equal.trans(Lg.St.Fixed, Lg.St.fixed(Y3), Lg.St.fixed(Ys2), Lg.St.fixed(st0), Wk.wk.make_st_fixed(Ys2, 10n, cell),
+        Equal.trans(Lg.St.Fixed, Lg.St.fixed(Ys2), Lg.St.fixed(Y0l), Lg.St.fixed(st0), efx, hfxY))
+      +hout3 = Equal.trans(List<&2, Word(8n)>, Lg.St.out(Y3), Lg.St.out(Ys2), Lg.St.out(st0), Wk.wk.make_st_out(Ys2, 10n, cell), houtY)
+      +houtn3 = Equal.trans(U32, Lg.St.outn(Y3), Lg.St.outn(Ys2), Lg.St.outn(st0), Wk.wk.make_st_outn(Ys2, 10n, cell), houtnY)
+      -IMF = {Hp.V.img(x, Lg.St.cells(Y3), tcf) == True{} : Bool}
+      -ATF = {Hp.V.is(Hp.V.at(x, Y3, tcf, 0n), hb) == True{} : Bool}
+      -WNF = {Hp.ImgOK.within(Hp.V.cells(U32.to_nat(Lg.St.next(Y3)), Lg.St.cells(Y3), tcf), x) == True{} : Bool}
+      +himg3 = WP.wp.p1(IMF, ATF & WNF, Wk.wk.img_keep(x, Y0l, Y3, tcf, hb, h307, himgf, hatf, hwinf, hag3, hnx3))
+      +hat3 = WP.wp.p1(ATF, WNF, WP.wp.p2(IMF, ATF & WNF, Wk.wk.img_keep(x, Y0l, Y3, tcf, hb, h307, himgf, hatf, hwinf, hag3, hnx3)))
+      +hwin3 = WP.wp.p2(ATF, WNF, WP.wp.p2(IMF, ATF & WNF, Wk.wk.img_keep(x, Y0l, Y3, tcf, hb, h307, himgf, hatf, hwinf, hag3, hnx3)))
+      # the register steps after the make
+      +eY3 = WP.wp.state_of_regs(Y3, YR3, WP.wp.regs_make(Ys2, 10n, cell))
+      +en2 = Equal.trans(U32, U32.add(nn, 2), U32.inc(U32.inc(nn)), U32.from_nat(2n+n), wbd.u32_add_two(nn), {==})
+      +he3 = Equal.trans(Maybe<&2, U32>, Cr.Cir.eval.in(True{}, Mc.M.add(Mc.M.g(3n), Mc.M.c(2)), Wk.wk.with_regs(Y3, YR4)),
+        Some{U32.add(nn, 2)}, Some{U32.from_nat(2n+n)},
+        Wk.wk.eval_op(True{}, Cr.Cir.Op.add{}, Mc.M.g(3n), Mc.M.c(2), Wk.wk.with_regs(Y3, YR4), nn, 2, Wk.wk.wr_g(True{}, Y3, YR4, 3n), {==}),
+        Equal.cong(U32, Maybe<&2, U32>, z => Some{z}, U32.add(nn, 2), U32.from_nat(2n+n), en2))
+      -HDC = {Hs.Hd.tag(hd) == Mc.K.arg() : U32}
+      -RST3 = Mc.M.do([Mc.M.set(2n, Mc.M.g(10n)), Mc.M.set(3n, Mc.M.add(Mc.M.g(3n), Mc.M.c(2))), Mc.M.set(0n, X), Mc.M.dec(6n), Mc.M.set(16n, Mc.M.c(1))])
+      -Qm = {s1 => Lg.Tot.go(funcs, True{}, RST3, s1, B, K4, Lg.No) : Cr.Cir.State -> Type}
+      -MK = {Cr.Cir.Stmt.make{10n, Mc.M.f(0n, Mc.M.g(5n)), Mc.M.g(5n), Mc.M.g(11n), Mc.M.c(0)} : Cr.Cir.Stmt}
+      -G = Lg.Tot.go(funcs, True{}, wbd.s_bind2_w(X), Wk.wk.with_regs(Y0l, YR), B, K4, Lg.No)
+      wbd.hd_facts(x, sw, L, rts0, fs, chs, ce, e, ca, q, k, ax, rest, hY, G, htg => hqn => hkn => hnst => hnbd => (
+        tm = Wk.wk.make4_in(funcs, True{}, x, Ys2, cregs, L, 10n, Mc.M.f(0n, Mc.M.g(5n)), Mc.M.g(5n), Mc.M.g(11n), Mc.M.c(0),
+          hd, ca, zb, 0, Qm, hroom2, {==}, h0, Wk.wk.wr_g(True{}, Y2, YR1, 5n), Wk.wk.wr_g(True{}, Y2, YR1, 11n), {==},
+          hcap => (
+            +hs4 = wbd.h_arg_in_hd(x, Ys2, cregs, L, Con{Hp.Rt{Hp.Fd(2n, cy, ca), 0n, ax}, rs}, fs, Con{Hp.Ch{can, rest}, chs}, 10n,
+              q, k, tb, zb, ca, Con{A.Ag{q, k, ta}, e}, hd, htg, hqn, hkn, hnst, hnbd, hs1w, hcap)
+            +hs4w = {(%hwx : {Hp.H(x, Wk.wk.with_regs(Y3, cregs), Con{al, L}, Con{Hp.Rt{_, 0n, ax}, rs}, fs, chs2) == True{} : Bool}; hs4) :
+              {Hp.H(x, Wk.wk.with_regs(Y3, cregs), Con{al, L}, Con{Hp.Rt{wx, 0n, ax}, rs}, fs, chs2) == True{} : Bool}}
+            +hst3a = Wk.wk.stat_make_in(x, Ys2, cregs, 10n, cell, hfix2, hnst)
+            +hst3b = {(%est12 : {Nat.is_le(R.Stat(Y3), _) == True{} : Bool}; hst3a) : {Nat.is_le(R.Stat(Y3), R.Stat(Y0l)) == True{} : Bool}}
+            +hst3 = Wk.wk.nat_le_trans(R.Stat(Y3), R.Stat(Y0l), R.Stat(st0), hst3b, hstY)
+            +cst = Wk.wk.with_regs(Y3, YR6)
+            +hsdec = {(%Equal.sym(Cr.Cir.State, Wk.wk.with_regs(cst, cregs), Wk.wk.with_regs(Y3, cregs), Wk.wk.with_regs_idem(Y3, YR6, cregs)) :
+                {Hp.H(x, _, Con{al, L}, Con{Hp.Rt{wx, 0n, ax}, rs}, fs, chs2) == True{} : Bool}; hs4w) :
+              {Hp.H(x, Wk.wk.with_regs(cst, cregs), Con{al, L}, Con{Hp.Rt{wx, 0n, ax}, rs}, fs, chs2) == True{} : Bool}}
+            +hr6 = {Wk.wk.wr_reg(Y3, YR6, 6n) : {Lg.Reg(cst, 6n) == Some{wx} : Maybe<&2, U32>}}
+            +hfix3 = Wk.wk.h_fix(x, Wk.wk.with_regs(Y3, cregs), Con{al, L}, Con{Hp.Rt{wx, 0n, ax}, rs}, fs, chs2, hs4w)
+            +heX = hX(Y3, hfix3, hag3, hnx3)
+            -QD = {st2 => &L4:List<&2, U32> -> {Lg.St.regs(st2) == Lg.St.regs(cst) : List<&2, U32>} &
+              ({Hp.H(x, Wk.wk.with_regs(st2, cregs), L4, rs, fs, chs2) && Hp.Agree(L4, Lg.St.cells(cst), Lg.St.cells(st2)) &&
+                R.Shrunk(L4, Con{al, L}) && U32.is_eq(Lg.St.next(st2), Lg.St.next(cst)) && Nat.is_le(R.Stat(st2), R.Stat(cst)) &&
+                I.ImgOK.agree(x, Lg.St.cells(cst), Lg.St.cells(st2)) == True{} : Bool} &
+               ({Lg.St.fixed(st2) == Lg.St.fixed(cst) : Lg.St.Fixed} &
+                ({Lg.St.out(st2) == Lg.St.out(cst) : List<&2, Word(8n)>} & {Lg.St.outn(st2) == Lg.St.outn(cst) : U32}))) :
+              Cr.Cir.State -> Type}
+            -K16 = {s => Lg.Tot.go(funcs, True{}, Cr.Cir.Stmt.seq{Mc.M.set(16n, Mc.M.c(1)), Cr.Cir.Stmt.nop{}}, s, B, K4, Lg.No) : Cr.Cir.State -> Type}
+            tdec = Wk.wk.dec_in(dec_fn, extra, x, cst, cregs, Con{al, L}, rs, fs, chs2, 6n, wx, 0n, ax, B, hsdec, hr6)
+            twk = Lg.tot.wk.go(funcs, True{}, Mc.M.dec(6n), cst, B, B, QD, K16, Lg.No, Lg.No, Wk.wk.nat_le_refl(B),
+              Z => pz => wbd.post(extra, x, cregs, rs, fs, chs, st0, N, hb, ih, e2, al, can, rest,
+                ca, wx, wq, r8, r9, al, zb, za, r13, r14, r15, r16, tcf, Y3, Con{al, L}, h307, himg3, hat3, hwin3, hn4,
+                hhw3, hst3, hfx3, hout3, houtn3, Z, pz),
+              k0 => y => hh => hh, tdec)
+            t6 = Lg.tot.seq.go(funcs, True{}, Mc.M.dec(6n), Cr.Cir.Stmt.seq{Mc.M.set(16n, Mc.M.c(1)), Cr.Cir.Stmt.nop{}}, cst, B, K4, Lg.No, twk)
+            t5 = WP.wp.set_seq_wr(funcs, True{}, 0n, X, Mc.M.do([Mc.M.dec(6n), Mc.M.set(16n, Mc.M.c(1))]), Y3, YR5, B, K4, tcf, heX, {==}, t6)
+            t4 = WP.wp.set_seq_wr(funcs, True{}, 3n, Mc.M.add(Mc.M.g(3n), Mc.M.c(2)), Mc.M.do([Mc.M.set(0n, X), Mc.M.dec(6n), Mc.M.set(16n, Mc.M.c(1))]),
+              Y3, YR4, B, K4, U32.from_nat(2n+n), he3, {==}, t5)
+            t3 = WP.wp.set_seq_wr(funcs, True{}, 2n, Mc.M.g(10n), Mc.M.do([Mc.M.set(3n, Mc.M.add(Mc.M.g(3n), Mc.M.c(2))), Mc.M.set(0n, X), Mc.M.dec(6n), Mc.M.set(16n, Mc.M.c(1))]),
+              Y3, YR3, B, K4, al, Wk.wk.wr_g(True{}, Y3, YR3, 10n), {==}, t4)
+            WP.wp.tot_coerce(funcs, True{}, RST3, Y3, Wk.wk.with_regs(Y3, YR3), B, K4, Lg.No, Equal.sym(Cr.Cir.State, Wk.wk.with_regs(Y3, YR3), Y3, eY3), t3)))
+        tm2 = Lg.tot.wk.go(funcs, True{}, MK, Ys2, I.Cells.bytes(Hp.Cx.fi(x), 1n+List.length(&2, U32, L)), B, Qm, Qm,
+          Lg.No, Lg.No, WP.wp.bytes_le(Hp.Cx.fi(x), 1n+List.length(&2, U32, L), N, hB), y => qq => qq, k0 => y => hh => hh, tm)
+        tmk = Lg.tot.seq.go(funcs, True{}, MK, RST3, Ys2, B, K4, Lg.No, tm2)
+        tst2 = WP.wp.store_seq_wr(funcs, Y1s, YR1, 2n, Mc.M.g(5n), Mc.M.g(12n), Cr.Cir.Stmt.seq{MK, RST3}, B, K4, ca, za,
+          Wk.wk.wr_g(True{}, Y1s, YR1, 5n), Wk.wk.wr_g(True{}, Y1s, YR1, 12n), hca1, tmk)
+        tst1 = WP.wp.store_seq_wr(funcs, Y0l, YR1, 1n, Mc.M.g(5n), Mc.M.g(2n),
+          Cr.Cir.Stmt.seq{Mc.M.st(2n, Mc.M.g(5n), Mc.M.g(12n)), Cr.Cir.Stmt.seq{MK, RST3}}, B, K4, ca, ce,
+          Wk.wk.wr_g(True{}, Y0l, YR1, 5n), Wk.wk.wr_g(True{}, Y0l, YR1, 2n), hcaS, tst2)
+        +ef1 = Wk.wk.eval_field(True{}, 1n, Mc.M.g(5n), Wk.wk.with_regs(Y0l, YR), ca, Wk.wk.wr_g(True{}, Y0l, YR, 5n), hca0)
+        WP.wp.set_seq_wr(funcs, True{}, 1n, Mc.M.f(1n, Mc.M.g(5n)),
+          Cr.Cir.Stmt.seq{Mc.M.st(1n, Mc.M.g(5n), Mc.M.g(2n)), Cr.Cir.Stmt.seq{Mc.M.st(2n, Mc.M.g(5n), Mc.M.g(12n)), Cr.Cir.Stmt.seq{MK, RST3}}},
+          Y0l, YR, B, K4, can, ef1, {==}, tst1)))
+
+# the bind statements after the value cells are made: ca takes the env (field 1)
+# and the first value (field 2, from register 11), a new argument cell (register 10)
+# takes the second value (register 12) and comes before ca; then the walk goes on in X
+def wbd.s_bind2_c(+X: Cr.Cir.Expr) -> Cr.Cir.Stmt:
+  Mc.M.do([
+    Mc.M.set(1n, Mc.M.f(1n, Mc.M.g(5n))),
+    Mc.M.st(1n, Mc.M.g(5n), Mc.M.g(2n)),
+    Mc.M.st(2n, Mc.M.g(5n), Mc.M.g(11n)),
+    Cr.Cir.Stmt.make{10n, Mc.M.f(0n, Mc.M.g(5n)), Mc.M.g(5n), Mc.M.g(12n), Mc.M.c(0)},
+    Mc.M.set(2n, Mc.M.g(10n)),
+    Mc.M.set(3n, Mc.M.add(Mc.M.g(3n), Mc.M.c(2))),
+    Mc.M.set(0n, X),
+    Mc.M.dec(6n),
+    Mc.M.set(16n, Mc.M.c(1))])
+
+# the bind of 2 values ta (cell za, register 11) and tb (cell zb, register 12) into
+# the env, then the walk of hb in the env tb, ta, e with the args rest (by the IH)
+def wbd.bind2_c(dec_fn: Wk.wk.DecSpec(),
+  +extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +cregs: List<&2, U32>, +rs: List<&2, Hp.Rt>, +fs: List<&2, A.AF>,
+  +chs: List<&2, Hp.Ch>, +st0: Cr.Cir.State, +N: Nat, +hb: Bk.Term,
+  ih: Wk.wk.IH(extra, x, cregs, rs, fs, chs, st0, N, Bk.Term.Prj{hb}),
+  +q: Bk.Quan, +k: Bool, +ax: Bk.Term, +rest: List<&2, A.Ag>, +ca: U32,
+  +tc: U32, +ce: U32, +e: List<&2, A.Ag>, +wx: U32, +wq: U32,
+  +r8: U32, +r9: U32, +r10: U32, +r13: U32, +r14: U32, +r15: U32, +r16: U32,
+  +za: U32, +ta: Bk.Term, +zb: U32, +tb: Bk.Term,
+  +Y0: Cr.Cir.State, +L: List<&2, U32>,
+  +hY: {Hp.H(x, Wk.wk.with_regs(Y0, cregs), L, Con{Hp.Rt{za, 0n, ta}, Con{Hp.Rt{zb, 0n, tb}, rs}}, fs,
+    Con{Hp.Ch{ce, e}, Con{Hp.Ch{ca, Con{A.Ag{q, k, ax}, rest}}, chs}}) == True{} : Bool},
+  +hwx: {Hp.Fd(2n, Lg.St.cells(Y0), ca) == wx : U32},
+  +X: Cr.Cir.Expr, +tcf: U32,
+  hX: @+Y: Cr.Cir.State -> @+hfx: {Hp.Fix(x, Wk.wk.with_regs(Y, cregs)) == True{} : Bool} ->
+    @+hag: {I.ImgOK.agree(x, Lg.St.cells(Y0), Lg.St.cells(Y)) == True{} : Bool} ->
+    @+hnx: {U32.is_le(Lg.St.next(Y0), Lg.St.next(Y)) == True{} : Bool} ->
+    {Cr.Cir.eval.in(True{}, X, Wk.wk.with_regs(Y, [tc, Hp.Fd(1n, Lg.St.cells(Y0), ca), R.Alloc.cell(Y0), U32.from_nat(2n+List.length(&2, A.Ag, e)), 0,
+      ca, wx, wq, r8, r9, R.Alloc.cell(Y0), za, zb, r13, r14, r15, r16])) == Some{tcf} : Maybe<&2, U32>},
+  +h307: {U32.is_le(307, Hp.Cx.im(x)) == True{} : Bool},
+  +himgf: {Hp.V.img(x, Lg.St.cells(Y0), tcf) == True{} : Bool},
+  +hatf: {Hp.V.is(Hp.V.at(x, Y0, tcf, 0n), hb) == True{} : Bool},
+  +hwinf: {Hp.ImgOK.within(Hp.V.cells(U32.to_nat(Lg.St.next(Y0)), Lg.St.cells(Y0), tcf), x) == True{} : Bool},
+  +hB: {Nat.is_le(1n+List.length(&2, U32, L), N) == True{} : Bool},
+  hn4: @+l4: Nat -> @+hl4: {Nat.is_le(l4, 1n+List.length(&2, U32, L)) == True{} : Bool} ->
+    {Nat.is_le(Nat.add(l4, Nat.add(Nat.mul(2n, Pg.Term.size(hb)), Wk.wk.pot(rest))), 2n+N) == True{} : Bool},
+  +hhwY: {R.Hw(st0, Y0, Hp.Cx.fi(x), N) == True{} : Bool},
+  +hstY: {Nat.is_le(R.Stat(Y0), R.Stat(st0)) == True{} : Bool},
+  +hfxY: {Lg.St.fixed(Y0) == Lg.St.fixed(st0) : Lg.St.Fixed},
+  +houtY: {Lg.St.out(Y0) == Lg.St.out(st0) : List<&2, Word(8n)>},
+  +houtnY: {Lg.St.outn(Y0) == Lg.St.outn(st0) : U32}) ->
+  Lg.Tot.go(R.Funcs(extra), True{}, wbd.s_bind2_c(X),
+    Wk.wk.with_regs(Y0, [tc, ca, ce, U32.from_nat(List.length(&2, A.Ag, e)), 0, ca, wx, wq, r8, r9, r10, za, zb, r13, r14, r15, r16]),
+    I.Cells.bytes(Hp.Cx.fi(x), N),
+    s4 => Lg.Tot.go(R.Funcs(extra), True{}, Mc.M.do([WP.wp.prj_when_u()]), s4, I.Cells.bytes(Hp.Cx.fi(x), N),
+      s2 => Lg.Tot.go(R.Funcs(extra), True{}, Wk.wk.floop(), s2, I.Cells.bytes(Hp.Cx.fi(x), N),
+        s3 => Wk.wk.Q(x, cregs, rs, fs, chs, st0, N,
+          A.AM.walk(Hp.Cx.ds(x), hb, Con{A.Ag{q, k, tb}, Con{A.Ag{q, k, ta}, e}}, rest), s3), Lg.No), Lg.No), Lg.No):
+  match Y0:
+    case Cr.Cir.State{+ry, +cy, +fy, +ny, +fiy, +imy, +py, +ly, +iny, +oy, +ony}:
+      +Y0l = {Cr.Cir.State{ry, cy, fy, ny, fiy, imy, py, ly, iny, oy, ony} : Cr.Cir.State}
+      +sw = {Cr.Cir.State{cregs, cy, fy, ny, fiy, imy, py, ly, iny, oy, ony} : Cr.Cir.State}
+      +funcs = R.Funcs(extra)
+      +B = I.Cells.bytes(Hp.Cx.fi(x), N)
+      +n = List.length(&2, A.Ag, e)
+      +nn = U32.from_nat(n)
+      +ag = {A.Ag{q, k, ax} : A.Ag}
+      +e2 = {Con{A.Ag{q, k, tb}, Con{A.Ag{q, k, ta}, e}} : List<&2, A.Ag>}
+      +can = Hp.Fd(1n, cy, ca)
+      +rts0 = {Con{Hp.Rt{za, 0n, ta}, Con{Hp.Rt{zb, 0n, tb}, rs}} : List<&2, Hp.Rt>}
+      +chs0 = {Con{Hp.Ch{ce, e}, Con{Hp.Ch{ca, Con{ag, rest}}, chs}} : List<&2, Hp.Ch>}
+      -Qh = {s3 => Wk.wk.Q(x, cregs, rs, fs, chs, st0, N, A.AM.walk(Hp.Cx.ds(x), hb, e2, rest), s3) : Cr.Cir.State -> Type}
+      -KF = {s2 => Lg.Tot.go(funcs, True{}, Wk.wk.floop(), s2, B, Qh, Lg.No) : Cr.Cir.State -> Type}
+      -K4 = {s4 => Lg.Tot.go(funcs, True{}, Mc.M.do([WP.wp.prj_when_u()]), s4, B, KF, Lg.No) : Cr.Cir.State -> Type}
+      +YR = {[tc, ca, ce, nn, 0, ca, wx, wq, r8, r9, r10, za, zb, r13, r14, r15, r16] : List<&2, U32>}
+      +YR1 = {[tc, can, ce, nn, 0, ca, wx, wq, r8, r9, r10, za, zb, r13, r14, r15, r16] : List<&2, U32>}
+      +Y1s = Lg.St.store(Y0l, 1n, ca, ce)
+      +Y2 = wbd.Y2(Y0l, ca, ce, za)
+      +Ys2 = Wk.wk.with_regs(Y2, YR1)
+      +cell = wbd.cell(Y0l, ca, zb)
+      +hd = Hp.Fd(0n, cy, ca)
+      +al = R.Alloc.cell(Ys2)
+      +Y3 = R.Make.st(Ys2, 10n, cell)
+      +YR3 = {[tc, can, ce, nn, 0, ca, wx, wq, r8, r9, al, za, zb, r13, r14, r15, r16] : List<&2, U32>}
+      +YR4 = {[tc, can, al, nn, 0, ca, wx, wq, r8, r9, al, za, zb, r13, r14, r15, r16] : List<&2, U32>}
+      +YR5 = {[tc, can, al, U32.from_nat(2n+n), 0, ca, wx, wq, r8, r9, al, za, zb, r13, r14, r15, r16] : List<&2, U32>}
+      +YR6 = {[tcf, can, al, U32.from_nat(2n+n), 0, ca, wx, wq, r8, r9, al, za, zb, r13, r14, r15, r16] : List<&2, U32>}
+      +chs2 = {Con{Hp.Ch{al, e2}, Con{Hp.Ch{can, rest}, chs}} : List<&2, Hp.Ch>}
+      # the facts of ca
+      +hgo = WP.wp.hgo_ca(x, sw, L, rts0, fs, chs, ce, e, ca, ag, rest, hY)
+      +hca0 = Wk.wk.chs_con_cell(x, sw, ag, rest, ca, hgo)
+      +hown = Wk.wk.chs_con_own(x, sw, ag, rest, ca, hgo)
+      +hfix0 = Wk.wk.h_fix(x, sw, L, rts0, fs, chs0, hY)
+      +him_ca = Wk.wk.u32_lt_le(Hp.Cx.im(x), Hp.Cx.fi(x), ca, Wk.wk.fix_im_lt_fi(x, sw, hfix0),
+        K.bool.and_l(U32.is_le(Hp.Cx.fi(x), ca), U32.is_lt(ca, ny), hown))
+      +hcaS = {hca0 : {Lg.St.is_cell(Wk.wk.with_regs(Y0l, YR1), ca) == True{} : Bool}}
+      +hca1 = {hca0 : {Lg.St.is_cell(Wk.wk.with_regs(Y1s, YR1), ca) == True{} : Bool}}
+      +hca2 = {hca0 : {Lg.St.is_cell(Ys2, ca) == True{} : Bool}}
+      # the heap after the stores
+      +hs1 = wbd.bind_h1(x, Y0l, cregs, L, rs, fs, chs, ce, e, ca, q, k, ax, rest, za, ta, zb, tb, hY)
+      +hs1w = {hs1 : {Hp.H(x, Wk.wk.with_regs(Ys2, cregs), L, Con{Hp.Rt{zb, 0n, tb}, Con{Hp.Rt{Hp.Fd(2n, cy, ca), 0n, ax}, rs}}, fs,
+        Con{Hp.Ch{ca, Con{A.Ag{q, k, ta}, e}}, Con{Hp.Ch{can, rest}, chs}}) == True{} : Bool}}
+      +rts1 = {Con{Hp.Rt{zb, 0n, tb}, Con{Hp.Rt{Hp.Fd(2n, cy, ca), 0n, ax}, rs}} : List<&2, Hp.Rt>}
+      +chs1 = {Con{Hp.Ch{ca, Con{A.Ag{q, k, ta}, e}}, Con{Hp.Ch{can, rest}, chs}} : List<&2, Hp.Ch>}
+      +hroom2 = Wk.wk.h_room(x, Wk.wk.with_regs(Ys2, cregs), L, rts1, fs, chs1, hs1w)
+      +hfix2 = Wk.wk.h_fix(x, Wk.wk.with_regs(Ys2, cregs), L, rts1, fs, chs1, hs1w)
+      # the header read of the make
+      +m1 = Cr.Cir.Cells.set(cy, ca, Cr.Cir.Cell.set(1n, Cr.Cir.Cells.get(cy, ca), ce))
+      +ehd = Equal.trans(U32, Hp.Fd(0n, Cr.Cir.Cells.set(m1, ca, Cr.Cir.Cell.set(2n, Cr.Cir.Cells.get(m1, ca), za)), ca), Hp.Fd(0n, m1, ca), hd,
+        Wk.wk.fd_store_other_field(m1, 2n, ca, za, 0n, ca, {==}, {==}, {==}),
+        Wk.wk.fd_store_other_field(cy, 1n, ca, ce, 0n, ca, {==}, {==}, {==}))
+      +h0r = Wk.wk.eval_field(True{}, 0n, Mc.M.g(5n), Ys2, ca, Wk.wk.wr_g(True{}, Y2, YR1, 5n), hca2)
+      +h0 = {(%ehd : {Cr.Cir.eval.in(True{}, Mc.M.f(0n, Mc.M.g(5n)), Ys2) == Some{_} : Maybe<&2, U32>}; h0r) :
+        {Cr.Cir.eval.in(True{}, Mc.M.f(0n, Mc.M.g(5n)), Ys2) == Some{hd} : Maybe<&2, U32>}}
+      # the image and the memory bookkeeping
+      +hag1 = I.img.store(x, cy, ca, 1n, ce,
+        K.bool.or_l(U32.is_lt(Hp.Cx.im(x), ca), Nat.is_eq(1n, 1n) && (U32.is_lt(ca, Mc.I.table()) || U32.is_le(Mc.I.book(), ca)), him_ca))
+      +hag2 = I.img.store(x, m1, ca, 2n, za,
+        K.bool.or_l(U32.is_lt(Hp.Cx.im(x), ca), Nat.is_eq(2n, 1n) && (U32.is_lt(ca, Mc.I.table()) || U32.is_le(Mc.I.book(), ca)), him_ca))
+      +hag12 = {Wk.wk.imgok_agree_trans(x, cy, m1, Lg.St.cells(Ys2), hag1, hag2) : {I.ImgOK.agree(x, cy, Lg.St.cells(Ys2)) == True{} : Bool}}
+      +hag3m = WP.wp.p2({Hp.Agree(L, Lg.St.cells(Ys2), Lg.St.cells(Y3)) == True{} : Bool}, {I.ImgOK.agree(x, Lg.St.cells(Ys2), Lg.St.cells(Y3)) == True{} : Bool},
+        Wk.wk.agree_make_in(x, Ys2, cregs, L, 10n, cell, hroom2))
+      +hag3 = {Wk.wk.imgok_agree_trans(x, cy, Lg.St.cells(Ys2), Lg.St.cells(Y3), hag12, hag3m) : {I.ImgOK.agree(x, Lg.St.cells(Y0l), Lg.St.cells(Y3)) == True{} : Bool}}
+      +hnx3 = {Wk.wk.make_st_next_le(x, Ys2, cregs, 10n, cell, hfix2) : {U32.is_le(Lg.St.next(Y0l), Lg.St.next(Y3)) == True{} : Bool}}
+      +hw3 = Wk.wk.hw_make_in(x, Ys2, cregs, L, 10n, cell, hroom2)
+      +hw02 = {Wk.wk.hw_same_next(Y0l, Ys2, Hp.Cx.fi(x), N, {==}) : {R.Hw(Y0l, Ys2, Hp.Cx.fi(x), N) == True{} : Bool}}
+      +hw03 = Wk.wk.hw_trans(Y0l, Ys2, Y3, Hp.Cx.fi(x), N, 1n+List.length(&2, U32, L), N, hw02, hw3, N.le_refl(N),
+        N.toLe(1n+List.length(&2, U32, L), N, hB))
+      +hhw3 = Wk.wk.hw_trans(st0, Y0l, Y3, Hp.Cx.fi(x), N, N, N, hhwY, hw03, N.le_refl(N), N.le_refl(N))
+      +est1 = Wk.wk.stat_store_non0(Y0l, 1n, ca, ce, {==}, {==})
+      +est2 = Wk.wk.stat_store_non0(Y1s, 2n, ca, za, {==}, {==})
+      +est12 = {Equal.trans(Nat, R.Stat(Y2), R.Stat(Y1s), R.Stat(Y0l), est2, est1) : {R.Stat(Ys2) == R.Stat(Y0l) : Nat}}
+      +efx = {Equal.trans(Lg.St.Fixed, Lg.St.fixed(Y2), Lg.St.fixed(Y1s), Lg.St.fixed(Y0l), Lg.fixed.store(Y1s, 2n, ca, za), Lg.fixed.store(Y0l, 1n, ca, ce)) :
+        {Lg.St.fixed(Ys2) == Lg.St.fixed(Y0l) : Lg.St.Fixed}}
+      +hfx3 = Equal.trans(Lg.St.Fixed, Lg.St.fixed(Y3), Lg.St.fixed(Ys2), Lg.St.fixed(st0), Wk.wk.make_st_fixed(Ys2, 10n, cell),
+        Equal.trans(Lg.St.Fixed, Lg.St.fixed(Ys2), Lg.St.fixed(Y0l), Lg.St.fixed(st0), efx, hfxY))
+      +hout3 = Equal.trans(List<&2, Word(8n)>, Lg.St.out(Y3), Lg.St.out(Ys2), Lg.St.out(st0), Wk.wk.make_st_out(Ys2, 10n, cell), houtY)
+      +houtn3 = Equal.trans(U32, Lg.St.outn(Y3), Lg.St.outn(Ys2), Lg.St.outn(st0), Wk.wk.make_st_outn(Ys2, 10n, cell), houtnY)
+      -IMF = {Hp.V.img(x, Lg.St.cells(Y3), tcf) == True{} : Bool}
+      -ATF = {Hp.V.is(Hp.V.at(x, Y3, tcf, 0n), hb) == True{} : Bool}
+      -WNF = {Hp.ImgOK.within(Hp.V.cells(U32.to_nat(Lg.St.next(Y3)), Lg.St.cells(Y3), tcf), x) == True{} : Bool}
+      +himg3 = WP.wp.p1(IMF, ATF & WNF, Wk.wk.img_keep(x, Y0l, Y3, tcf, hb, h307, himgf, hatf, hwinf, hag3, hnx3))
+      +hat3 = WP.wp.p1(ATF, WNF, WP.wp.p2(IMF, ATF & WNF, Wk.wk.img_keep(x, Y0l, Y3, tcf, hb, h307, himgf, hatf, hwinf, hag3, hnx3)))
+      +hwin3 = WP.wp.p2(ATF, WNF, WP.wp.p2(IMF, ATF & WNF, Wk.wk.img_keep(x, Y0l, Y3, tcf, hb, h307, himgf, hatf, hwinf, hag3, hnx3)))
+      # the register steps after the make
+      +eY3 = WP.wp.state_of_regs(Y3, YR3, WP.wp.regs_make(Ys2, 10n, cell))
+      +en2 = Equal.trans(U32, U32.add(nn, 2), U32.inc(U32.inc(nn)), U32.from_nat(2n+n), wbd.u32_add_two(nn), {==})
+      +he3 = Equal.trans(Maybe<&2, U32>, Cr.Cir.eval.in(True{}, Mc.M.add(Mc.M.g(3n), Mc.M.c(2)), Wk.wk.with_regs(Y3, YR4)),
+        Some{U32.add(nn, 2)}, Some{U32.from_nat(2n+n)},
+        Wk.wk.eval_op(True{}, Cr.Cir.Op.add{}, Mc.M.g(3n), Mc.M.c(2), Wk.wk.with_regs(Y3, YR4), nn, 2, Wk.wk.wr_g(True{}, Y3, YR4, 3n), {==}),
+        Equal.cong(U32, Maybe<&2, U32>, z => Some{z}, U32.add(nn, 2), U32.from_nat(2n+n), en2))
+      -HDC = {Hs.Hd.tag(hd) == Mc.K.arg() : U32}
+      -RST3 = Mc.M.do([Mc.M.set(2n, Mc.M.g(10n)), Mc.M.set(3n, Mc.M.add(Mc.M.g(3n), Mc.M.c(2))), Mc.M.set(0n, X), Mc.M.dec(6n), Mc.M.set(16n, Mc.M.c(1))])
+      -Qm = {s1 => Lg.Tot.go(funcs, True{}, RST3, s1, B, K4, Lg.No) : Cr.Cir.State -> Type}
+      -MK = {Cr.Cir.Stmt.make{10n, Mc.M.f(0n, Mc.M.g(5n)), Mc.M.g(5n), Mc.M.g(12n), Mc.M.c(0)} : Cr.Cir.Stmt}
+      -G = Lg.Tot.go(funcs, True{}, wbd.s_bind2_c(X), Wk.wk.with_regs(Y0l, YR), B, K4, Lg.No)
+      wbd.hd_facts(x, sw, L, rts0, fs, chs, ce, e, ca, q, k, ax, rest, hY, G, htg => hqn => hkn => hnst => hnbd => (
+        tm = Wk.wk.make4_in(funcs, True{}, x, Ys2, cregs, L, 10n, Mc.M.f(0n, Mc.M.g(5n)), Mc.M.g(5n), Mc.M.g(12n), Mc.M.c(0),
+          hd, ca, zb, 0, Qm, hroom2, {==}, h0, Wk.wk.wr_g(True{}, Y2, YR1, 5n), Wk.wk.wr_g(True{}, Y2, YR1, 12n), {==},
+          hcap => (
+            +hs4 = wbd.h_arg_in_hd(x, Ys2, cregs, L, Con{Hp.Rt{Hp.Fd(2n, cy, ca), 0n, ax}, rs}, fs, Con{Hp.Ch{can, rest}, chs}, 10n,
+              q, k, tb, zb, ca, Con{A.Ag{q, k, ta}, e}, hd, htg, hqn, hkn, hnst, hnbd, hs1w, hcap)
+            +hs4w = {(%hwx : {Hp.H(x, Wk.wk.with_regs(Y3, cregs), Con{al, L}, Con{Hp.Rt{_, 0n, ax}, rs}, fs, chs2) == True{} : Bool}; hs4) :
+              {Hp.H(x, Wk.wk.with_regs(Y3, cregs), Con{al, L}, Con{Hp.Rt{wx, 0n, ax}, rs}, fs, chs2) == True{} : Bool}}
+            +hst3a = Wk.wk.stat_make_in(x, Ys2, cregs, 10n, cell, hfix2, hnst)
+            +hst3b = {(%est12 : {Nat.is_le(R.Stat(Y3), _) == True{} : Bool}; hst3a) : {Nat.is_le(R.Stat(Y3), R.Stat(Y0l)) == True{} : Bool}}
+            +hst3 = Wk.wk.nat_le_trans(R.Stat(Y3), R.Stat(Y0l), R.Stat(st0), hst3b, hstY)
+            +cst = Wk.wk.with_regs(Y3, YR6)
+            +hsdec = {(%Equal.sym(Cr.Cir.State, Wk.wk.with_regs(cst, cregs), Wk.wk.with_regs(Y3, cregs), Wk.wk.with_regs_idem(Y3, YR6, cregs)) :
+                {Hp.H(x, _, Con{al, L}, Con{Hp.Rt{wx, 0n, ax}, rs}, fs, chs2) == True{} : Bool}; hs4w) :
+              {Hp.H(x, Wk.wk.with_regs(cst, cregs), Con{al, L}, Con{Hp.Rt{wx, 0n, ax}, rs}, fs, chs2) == True{} : Bool}}
+            +hr6 = {Wk.wk.wr_reg(Y3, YR6, 6n) : {Lg.Reg(cst, 6n) == Some{wx} : Maybe<&2, U32>}}
+            +hfix3 = Wk.wk.h_fix(x, Wk.wk.with_regs(Y3, cregs), Con{al, L}, Con{Hp.Rt{wx, 0n, ax}, rs}, fs, chs2, hs4w)
+            +heX = hX(Y3, hfix3, hag3, hnx3)
+            -QD = {st2 => &L4:List<&2, U32> -> {Lg.St.regs(st2) == Lg.St.regs(cst) : List<&2, U32>} &
+              ({Hp.H(x, Wk.wk.with_regs(st2, cregs), L4, rs, fs, chs2) && Hp.Agree(L4, Lg.St.cells(cst), Lg.St.cells(st2)) &&
+                R.Shrunk(L4, Con{al, L}) && U32.is_eq(Lg.St.next(st2), Lg.St.next(cst)) && Nat.is_le(R.Stat(st2), R.Stat(cst)) &&
+                I.ImgOK.agree(x, Lg.St.cells(cst), Lg.St.cells(st2)) == True{} : Bool} &
+               ({Lg.St.fixed(st2) == Lg.St.fixed(cst) : Lg.St.Fixed} &
+                ({Lg.St.out(st2) == Lg.St.out(cst) : List<&2, Word(8n)>} & {Lg.St.outn(st2) == Lg.St.outn(cst) : U32}))) :
+              Cr.Cir.State -> Type}
+            -K16 = {s => Lg.Tot.go(funcs, True{}, Cr.Cir.Stmt.seq{Mc.M.set(16n, Mc.M.c(1)), Cr.Cir.Stmt.nop{}}, s, B, K4, Lg.No) : Cr.Cir.State -> Type}
+            tdec = Wk.wk.dec_in(dec_fn, extra, x, cst, cregs, Con{al, L}, rs, fs, chs2, 6n, wx, 0n, ax, B, hsdec, hr6)
+            twk = Lg.tot.wk.go(funcs, True{}, Mc.M.dec(6n), cst, B, B, QD, K16, Lg.No, Lg.No, Wk.wk.nat_le_refl(B),
+              Z => pz => wbd.post(extra, x, cregs, rs, fs, chs, st0, N, hb, ih, e2, al, can, rest,
+                ca, wx, wq, r8, r9, al, za, zb, r13, r14, r15, r16, tcf, Y3, Con{al, L}, h307, himg3, hat3, hwin3, hn4,
+                hhw3, hst3, hfx3, hout3, houtn3, Z, pz),
+              k0 => y => hh => hh, tdec)
+            t6 = Lg.tot.seq.go(funcs, True{}, Mc.M.dec(6n), Cr.Cir.Stmt.seq{Mc.M.set(16n, Mc.M.c(1)), Cr.Cir.Stmt.nop{}}, cst, B, K4, Lg.No, twk)
+            t5 = WP.wp.set_seq_wr(funcs, True{}, 0n, X, Mc.M.do([Mc.M.dec(6n), Mc.M.set(16n, Mc.M.c(1))]), Y3, YR5, B, K4, tcf, heX, {==}, t6)
+            t4 = WP.wp.set_seq_wr(funcs, True{}, 3n, Mc.M.add(Mc.M.g(3n), Mc.M.c(2)), Mc.M.do([Mc.M.set(0n, X), Mc.M.dec(6n), Mc.M.set(16n, Mc.M.c(1))]),
+              Y3, YR4, B, K4, U32.from_nat(2n+n), he3, {==}, t5)
+            t3 = WP.wp.set_seq_wr(funcs, True{}, 2n, Mc.M.g(10n), Mc.M.do([Mc.M.set(3n, Mc.M.add(Mc.M.g(3n), Mc.M.c(2))), Mc.M.set(0n, X), Mc.M.dec(6n), Mc.M.set(16n, Mc.M.c(1))]),
+              Y3, YR3, B, K4, al, Wk.wk.wr_g(True{}, Y3, YR3, 10n), {==}, t4)
+            WP.wp.tot_coerce(funcs, True{}, RST3, Y3, Wk.wk.with_regs(Y3, YR3), B, K4, Lg.No, Equal.sym(Cr.Cir.State, Wk.wk.with_regs(Y3, YR3), Y3, eY3), t3)))
+        tm2 = Lg.tot.wk.go(funcs, True{}, MK, Ys2, I.Cells.bytes(Hp.Cx.fi(x), 1n+List.length(&2, U32, L)), B, Qm, Qm,
+          Lg.No, Lg.No, WP.wp.bytes_le(Hp.Cx.fi(x), 1n+List.length(&2, U32, L), N, hB), y => qq => qq, k0 => y => hh => hh, tm)
+        tmk = Lg.tot.seq.go(funcs, True{}, MK, RST3, Ys2, B, K4, Lg.No, tm2)
+        tst2 = WP.wp.store_seq_wr(funcs, Y1s, YR1, 2n, Mc.M.g(5n), Mc.M.g(11n), Cr.Cir.Stmt.seq{MK, RST3}, B, K4, ca, za,
+          Wk.wk.wr_g(True{}, Y1s, YR1, 5n), Wk.wk.wr_g(True{}, Y1s, YR1, 11n), hca1, tmk)
+        tst1 = WP.wp.store_seq_wr(funcs, Y0l, YR1, 1n, Mc.M.g(5n), Mc.M.g(2n),
+          Cr.Cir.Stmt.seq{Mc.M.st(2n, Mc.M.g(5n), Mc.M.g(11n)), Cr.Cir.Stmt.seq{MK, RST3}}, B, K4, ca, ce,
+          Wk.wk.wr_g(True{}, Y0l, YR1, 5n), Wk.wk.wr_g(True{}, Y0l, YR1, 2n), hcaS, tst2)
+        +ef1 = Wk.wk.eval_field(True{}, 1n, Mc.M.g(5n), Wk.wk.with_regs(Y0l, YR), ca, Wk.wk.wr_g(True{}, Y0l, YR, 5n), hca0)
+        WP.wp.set_seq_wr(funcs, True{}, 1n, Mc.M.f(1n, Mc.M.g(5n)),
+          Cr.Cir.Stmt.seq{Mc.M.st(1n, Mc.M.g(5n), Mc.M.g(2n)), Cr.Cir.Stmt.seq{Mc.M.st(2n, Mc.M.g(5n), Mc.M.g(11n)), Cr.Cir.Stmt.seq{MK, RST3}}},
+          Y0l, YR, B, K4, can, ef1, {==}, tst1)))
+

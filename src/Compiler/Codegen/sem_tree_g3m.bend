@@ -120,11 +120,12 @@ def tg3m.if_sok(
     +r7 = Nat.is_le(next_p, ar)
     +r8 = SS.LiveVarsOk(es, t, 0n)
     +r9 = STM.stm.NamesOk(Hp.Cx.ks(x), t)
-    +r10 = SG.tg5.Sg(t, List.length(&2, STM.STM.Sc, ss), SS.ArgsDrop(next_p, p_args))
+    +r10 = SG.tg5.Sg(t, List.length(&2, STM.STM.Sc, ss), SS.ArgsDrop(next_p, p_args)) || Nat.is_le(ar, next_p)
+    +r11 = STM.stm.ScRt(ss, st, SX.sx.Roots(st, os, p_args, rs_caller))
     +M = Cg.Cg.nat_max(mr1, mr2)
-    +hp1 = G2.tg2.sw_pre(A0, Nat.is_le(M, nregs), Nat.is_le(mr1, nregs), r1, r2, r3, r4, r5, r6, r7, r8, r9, r10, hp,
+    +hp1 = G2.tg2.sw_pre(A0, Nat.is_le(M, nregs), Nat.is_le(mr1, nregs), r1, r2, r3, r4, r5, r6, r7, r8, r9, r10, r11, hp,
       G2.tg2.imp_max_l(mr1, mr2, nregs))
-    +hp2 = G2.tg2.sw_pre(A0, Nat.is_le(M, nregs), Nat.is_le(mr2, nregs), r1, r2, r3, r4, r5, r6, r7, r8, r9, r10, hp,
+    +hp2 = G2.tg2.sw_pre(A0, Nat.is_le(M, nregs), Nat.is_le(mr2, nregs), r1, r2, r3, r4, r5, r6, r7, r8, r9, r10, r11, hp,
       G2.tg2.imp_max_r(mr1, mr2, nregs))
     +sk = SE.se.ctx.self_k(ctx)
     +qm = SE.se.ctx.qmask(ctx)
@@ -310,7 +311,7 @@ def tg3m.ev_tag.go(
   np: STM.STM.NP<x, meta, nregs, ctx, nr, mr, next_p, loop_in, st, L, es, ss, os, p_args, rs_caller, sp, fs, bd, t>
 ) -> &v:U32 -> {Cr.Cir.eval.in(True{}, tg3m.tag_c(r, tg), st) == Some{v} : Maybe<&2, U32>}:
   match np:
-    case STM.STM.NP{STM.STM.PP{STM.STM.EP{+har, +hnr, +hst, +hloop, +hlr, +hpo, +hos, +henv, +hh}, +hmr, +hag, +him, +hrm, +hmem, +hvm}, +hss, +hnp, +hlv, +hnm, +hsg}:
+    case STM.STM.NP{STM.STM.PP{STM.STM.EP{+har, +hnr, +hst, +hloop, +hlr, +hpo, +hos, +henv, +hh}, +hmr, +hag, +him, +hrm, +hmem, +hvm}, +hss, +hnp, +hlv, +hnm, +hsg, +hsr}:
       +ar = Cg.Cg.ctx.arity(ctx)
       +RS = List.append(&2, Hp.Rt, SS.OwnItems.rts(st, os), List.append(&2, Hp.Rt, SS.ParamRts(st, p_args), rs_caller))
       +c = Lg.St.reg(st, r)
