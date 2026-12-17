@@ -38,20 +38,21 @@ import ./sem_expr_main.bend as SX
 import ./sem_image.bend as Img
 import ./sem_tree_main.bend as STM
 import ./sem_tree_go.bend as SGO
+import ./sem_wire_vm.bend as WR
 
 # =============================================================================
 # 1. Premises not proven here (one ?TODO each)
 # =============================================================================
 
-# routine premises (agent semvm: the provable forms carry MetaPrimOk/RefMetaOk)
+# routine premises: sem_wire_vm's proofs
 def sb.inc_ss(+extra: List<&2, Cr.Cir.Func>) -> SE.IncSS(extra):
-  ?TODO
+  WR.wr.inc_ssb(extra)
 
 def sb.dec_ss(+extra: List<&2, Cr.Cir.Func>) -> SE.DecSS(extra):
-  ?TODO
+  WR.wr.dec_ssb(extra)
 
 def sb.make_ss(+extra: List<&2, Cr.Cir.Func>) -> SE.MakeSS(extra):
-  ?TODO
+  WR.wr.make_ssb(extra)
 
 # the Ref cells of the rc trie on the cells of a codegen state (coordinator decision:
 # from Hp.ImgOK's snap facts, through the image agent's transfer lemma)
