@@ -6546,8 +6546,7 @@ def vm.strip_release_cell(c: Cr.Cir.Cell, +fr: U32) ->
           StripCell(Cr.Cir.Cell{f0, f1, f2, f3}), 46), fr)),
           Cr.Cir.Cell{46, fr, f2, U32.and(f3, 255)}, er))
 
-def vm.strip_exec_release_if(ok: Bool, +i: U32, st: Cr.Cir.State,
-  +hn: {U32.is_eq(Hp.Tg(Lg.St.cells(st), i), Mc.T.ref()) == False{} : Bool}) ->
+def vm.strip_exec_release_if(ok: Bool, +i: U32, st: Cr.Cir.State) ->
   {StripOut(Cr.Cir.exec.release.if(ok, i, st)) == StripOut(Cr.Cir.exec.release.if(ok, i, StripState(st))) : Cr.Cir.Out}:
   match ok st:
     case True{} Cr.Cir.State{+rg, +cl, +fr, +nx, +fi, +im, +pg, +lm, +in0, +ou, +on}:
@@ -6595,13 +6594,12 @@ def vm.strip_exec_release_if(ok: Bool, +i: U32, st: Cr.Cir.State,
     case False{} _:
       {==}
 
-def vm.strip_exec_release(c: Maybe<&2, U32>, st: Cr.Cir.State,
-  hn: @+i:U32 -> {c == Some{i} : Maybe<&2, U32>} -> {U32.is_eq(Hp.Tg(Lg.St.cells(st), i), Mc.T.ref()) == False{} : Bool}) ->
+def vm.strip_exec_release(c: Maybe<&2, U32>, st: Cr.Cir.State) ->
   {StripOut(Cr.Cir.exec.release(c, st)) == StripOut(Cr.Cir.exec.release(c, StripState(st))) : Cr.Cir.Out}:
   match c st:
     case Some{+i} Cr.Cir.State{+rg, +cl, +fr, +nx, +fi, +im, +pg, +lm, +in0, +ou, +on}:
       vm.strip_exec_release_if(Bool.not(U32.is_zero(i)) && Cr.Cir.is_cell(i, im, fi, nx), i,
-        Cr.Cir.State{rg, cl, fr, nx, fi, im, pg, lm, in0, ou, on}, hn(i, {==}))
+        Cr.Cir.State{rg, cl, fr, nx, fi, im, pg, lm, in0, ou, on})
     case None{} _:
       {==}
 
@@ -9863,14 +9861,12 @@ def vm.release.comm(+f: Nat, +funcs: List<&2, Cr.Cir.Func>, +crg: List<&2, U32>,
       %Equal.sym(Maybe<&2, U32>, List.get(&2, U32, crg, 0n), Some{c}, hc0) :
         {StripOut(Cr.Cir.exec.release(_, Cr.Cir.State{crg, cl, fr, nx, fi, im, pg, lm, in0, ou, on})) ==
           StripOut(Cr.Cir.exec.release(_, StripState(Cr.Cir.State{crg, cl, fr, nx, fi, im, pg, lm, in0, ou, on}))) : Cr.Cir.Out}
-      vm.strip_exec_release(Some{c}, Cr.Cir.State{crg, cl, fr, nx, fi, im, pg, lm, in0, ou, on},
-        i => e => (%vm.some_inj(c, i, e) : {U32.is_eq(Hp.Tg(cl, _), Mc.T.ref()) == False{} : Bool}; hn))
+      vm.strip_exec_release(Some{c}, Cr.Cir.State{crg, cl, fr, nx, fi, im, pg, lm, in0, ou, on})
     case 1n+g Cr.Cir.State{+rg, +cl, +fr, +nx, +fi, +im, +pg, +lm, +in0, +ou, +on}:
       %Equal.sym(Maybe<&2, U32>, List.get(&2, U32, crg, 0n), Some{c}, hc0) :
         {StripOut(Cr.Cir.exec.release(_, Cr.Cir.State{crg, cl, fr, nx, fi, im, pg, lm, in0, ou, on})) ==
           StripOut(Cr.Cir.exec.release(_, StripState(Cr.Cir.State{crg, cl, fr, nx, fi, im, pg, lm, in0, ou, on}))) : Cr.Cir.Out}
-      vm.strip_exec_release(Some{c}, Cr.Cir.State{crg, cl, fr, nx, fi, im, pg, lm, in0, ou, on},
-        i => e => (%vm.some_inj(c, i, e) : {U32.is_eq(Hp.Tg(cl, _), Mc.T.ref()) == False{} : Bool}; hn))
+      vm.strip_exec_release(Some{c}, Cr.Cir.State{crg, cl, fr, nx, fi, im, pg, lm, in0, ou, on})
 
 def vm.release.inv_if(ok: Bool, +x: Hp.Cx, +meta: Mc.Img.Trie, +c: U32, st: Cr.Cir.State,
   +him: {U32.is_lt(Hp.Cx.im(x), c) == True{} : Bool},
@@ -11032,3 +11028,91 @@ def vm.same_fixed_of(+crg1: List<&2, U32>, +crg2: List<&2, U32>, st: Cr.Cir.Stat
             vm.and_r(k0 && a && b && c, d, h4)),
           vm.and_r(k0 && a && b && c && d, e, h5)),
         vm.and_r(k0 && a && b && c && d && e, f, h))
+
+# =============================================================================
+# 4.8 Tests
+# =============================================================================
+
+def vm.fc_get(+extra: List<&2, Cr.Cir.Func>) ->
+  {List.get(&2, Cr.Cir.Func, R.Funcs(extra), U32.to_nat(Mc.FN.free_cascade())) == Some{Mc.Fn.free_cascade()} : Maybe<&2, Cr.Cir.Func>}:
+  {==}
+
+def vm.dec_get(+extra: List<&2, Cr.Cir.Func>) ->
+  {List.get(&2, Cr.Cir.Func, R.Funcs(extra), U32.to_nat(Mc.FN.dec())) == Some{Mc.Fn.dec()} : Maybe<&2, Cr.Cir.Func>}:
+  {==}
+
+def vm.dec.rn(+r: Nat, +b: Nat) -> {RnS([RnPair{r, b}], Mc.M.dec(r)) == Mc.M.dec(b) : Cr.Cir.Stmt}:
+  Equal.cong(Nat, Cr.Cir.Stmt, z => Mc.M.dec(z), Rn([RnPair{r, b}], r), b, vm.rn1(r, b))
+
+def RsStmt(s: Cr.Cir.Stmt) -> Bool:
+  match s:
+    case Cr.Cir.Stmt.nop{}:
+      True{}
+    case Cr.Cir.Stmt.set{_, e}:
+      SafeExpr(e)
+    case Cr.Cir.Stmt.store{1n, c, v}:
+      SafeExpr(c) && SafeExpr(v)
+    case Cr.Cir.Stmt.store{2n, c, v}:
+      SafeExpr(c) && SafeExpr(v)
+    case Cr.Cir.Stmt.release{c}:
+      SafeExpr(c)
+    case Cr.Cir.Stmt.seq{a, b}:
+      RsStmt(a) && RsStmt(b)
+    case Cr.Cir.Stmt.if{c, t, e}:
+      SafeExpr(c) && RsStmt(t) && RsStmt(e)
+    case Cr.Cir.Stmt.while{c, body}:
+      SafeExpr(c) && RsStmt(body)
+    case Cr.Cir.Stmt.call{fn, args, Nil{}, False{}}:
+      U32.is_eq(fn, Mc.FN.free_cascade()) && SafeExprs(args)
+    case _:
+      False{}
+
+def vm.strip_call_done_empty(r: Cr.Cir.Out, +caller_regs: List<&2, U32>) ->
+  {StripOut(Cr.Cir.exec.call.done(r, [], [], caller_regs, [], False{})) ==
+    Cr.Cir.exec.call.done(StripOut(r), [], [], caller_regs, [], False{}) : Cr.Cir.Out}:
+  match r:
+    case Cr.Cir.Out.next{_}:
+      {==}
+    case Cr.Cir.Out.br{_, _}:
+      {==}
+    case Cr.Cir.Out.halt{_, _}:
+      {==}
+    case Cr.Cir.Out.out_of_memory{}:
+      {==}
+    case Cr.Cir.Out.trap{}:
+      {==}
+    case Cr.Cir.Out.not_done{}:
+      {==}
+
+def vm.fn_body(f: Cr.Cir.Func) -> Cr.Cir.Stmt:
+  match f:
+    case Cr.Cir.Func{_, _, +body, _, _}:
+      body
+
+def vm.test_rs_dec() ->
+  {RsStmt(vm.fn_body(Mc.Fn.dec())) == True{} : Bool}:
+  {==}
+
+def vm.test_rs_p() ->
+  {RsStmt(Mc.Fn.dec.part(2n, 1)) == True{} : Bool}:
+  {==}
+
+def vm.test_rs_set() ->
+  {RsStmt(Mc.M.set(4n, Mc.M.g(0n))) == True{} : Bool}:
+  {==}
+
+def vm.test_rs_while() ->
+  {RsStmt(Mc.M.while(Mc.M.ne(Mc.M.g(4n), Mc.M.c(0)),
+    Mc.M.do([Mc.M.set(2n, Mc.M.g(4n)), Mc.M.set(4n, Mc.M.f(1n, Mc.M.g(2n))),
+      Mc.M.set(3n, Mc.M.entry(1n, Mc.M.g(2n))), Mc.Fn.dec.part(2n, 1), Mc.Fn.dec.part(3n, 2),
+      Mc.M.release(2n)]))) == True{} : Bool}:
+  {==}
+
+def vm.test_rs_seq() ->
+  {RsStmt(Mc.M.do([Mc.M.set(4n, Mc.M.g(0n)),
+    Mc.M.while(Mc.M.ne(Mc.M.g(4n), Mc.M.c(0)), Mc.M.set(2n, Mc.M.g(4n)))])) == True{} : Bool}:
+  {==}
+
+def vm.test_rs_fc() ->
+  {RsStmt(vm.fn_body(Mc.Fn.free_cascade())) == True{} : Bool}:
+  {==}

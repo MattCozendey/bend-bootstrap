@@ -946,7 +946,9 @@ def s.am_copy_var_poison(+es: List<&2, A.Ag>, +j: Nat,
   +hpN = N.toLe(List.length(&2, A.Ag, es), j, hp)
   +hp1 = N.le_rw_r(List.length(&2, A.Ag, es), j, Nat.sub(j, 0n),
     Equal.sym(Nat, Nat.sub(j, 0n), j, P.cp.nat_sub_zero(j)), hpN)
-  +hcan = P.cp.canon_subst_var_poison(j, A.Ag.terms(es), 0n, N.le_zero(j), hp1)
+  +hle0B = P.cp.fromT(Nat.is_le(0n, j), N.le_zero(j))
+  +hp1B = P.cp.fromT(Nat.is_le(List.length(&2, A.Ag, es), Nat.sub(j, 0n)), hp1)
+  +hcan = P.cp.canon_subst_var_poison(j, A.Ag.terms(es), 0n, hle0B, hp1B)
   +e1 : {A.AM.copy(Bk.Term.Var{j}, es) == C.Canon.term(El.Term.subst(Bk.Term.Var{j}, A.Ag.terms(es), 0n), 0n) : Bk.Term} = {==}
   Equal.trans(Bk.Term, A.AM.copy(Bk.Term.Var{j}, es), C.Canon.term(El.Term.subst(Bk.Term.Var{j}, A.Ag.terms(es), 0n), 0n), Bk.Term.Var{0n}, e1, hcan)
 
@@ -962,11 +964,11 @@ def s.poison_held_at(+x: Hp.Cx, +st: Cr.Cir.State, +c: U32,
   +hle1 = s.to_nat_pos(Lg.St.next(st), hpos)
   +f = Nat.sub(g, 1n)
   +eadd = s.succ_pred_add(g, hle1)
-  +vp = P.cp.view_poison(f, x, m, c, 0n, hnz, hf0, hf2, hf3)
   P.cp.pair_use(
     {Hp.V.tm(1n+f, x, m, c, 0n) == Some{Bk.Term.Var{0n}} : Maybe<&2, Bk.Term>},
     {Hp.V.rc(1n+f, m, c, 0n) == True{} : Bool},
-    {Hp.V.held.at(x, st, c, 0n, Bk.Term.Var{0n}) == True{} : Bool}, vp,
+    {Hp.V.held.at(x, st, c, 0n, Bk.Term.Var{0n}) == True{} : Bool},
+    P.cp.view_poison(f, x, m, c, 0n, hnz, hf0, hf2, hf3),
     etm1 => hrc1 => (
       +eg = Equal.sym(Nat, Nat.add(1n, f), g, eadd)
       +etm = Equal.trans(Maybe<&2, Bk.Term>, Hp.V.tm(g, x, m, c, 0n), Hp.V.tm(1n+f, x, m, c, 0n), Some{Bk.Term.Var{0n}},
@@ -991,12 +993,19 @@ def s.poison_node_ok(+x: Hp.Cx, +st: Cr.Cir.State, +c: U32,
     Equal.cong(List<&2, U32>, Bool, z => R.Cells.is_eq([], z), Hp.Ptrs(Lg.St.cells(st), c), [], ep), {==})
   K.bool.and_i(Hp.V.held.at(x, st, c, 0n, Bk.Term.Var{0n}), R.Cells.is_eq([], Hp.Ptrs(Lg.St.cells(st), c)), hh, he)
 
+def s.le_one_add(n: Nat) -> N.Le(1n, Nat.add(1n, n)):
+  match n:
+    case 0n:
+      N.le_refl(1n)
+    case 1n+p:
+      N.le_succ(1n, Nat.add(1n, p), s.le_one_add(p))
+
 def s.bytes_budget_le(+x: Hp.Cx, +L: List<&2, U32>, +t: Bk.Term, +es: List<&2, A.Ag>) ->
   {Nat.is_le(I.Cells.bytes(Hp.Cx.fi(x), 1n+List.length(&2, U32, L)), R.Copy.budget(x, L, t, es)) == True{} : Bool}:
   +n = List.length(&2, U32, L)
   +c = R.Copy.cells(t)
   +h1 = N.le_succ_add(n)
-  +h2 = N.add_mono(n, n, 1n, 1n+c, N.le_refl(n), N.le_succ(1n, c, N.le_refl(1n)))
+  +h2 = N.add_mono(n, n, 1n, 1n+c, N.le_refl(n), s.le_one_add(c))
   +hle = N.le_trans(1n+n, Nat.add(n, 1n), Nat.add(n, 1n+c), h1, h2)
   +hadd = N.add_mono(U32.to_nat(Hp.Cx.fi(x)), U32.to_nat(Hp.Cx.fi(x)), 1n+n, Nat.add(n, 1n+c), N.le_refl(U32.to_nat(Hp.Cx.fi(x))), hle)
   +hmul = N.mul_mono_r(16n, Nat.add(U32.to_nat(Hp.Cx.fi(x)), 1n+n), Nat.add(U32.to_nat(Hp.Cx.fi(x)), Nat.add(n, 1n+c)), hadd)
@@ -1024,10 +1033,10 @@ def s.counted_of_f0(+m: Cr.Cir.Cells, +c: U32, +hf0: {Hp.Fd(0n, m, c) == 0 : U32
   +hlt = Equal.trans(Bool, U32.is_lt(Hp.Tg(m, c), 25), U32.is_lt(0, 25), True{},
     Equal.cong(U32, Bool, z => U32.is_lt(z, 25), Hp.Tg(m, c), 0, etg), {==})
   +efls = Equal.cong(U32, Bool, z => U32.is_ne(U32.and(z, Mc.F.static()), 0), Hp.Fd(0n, m, c), 0, hf0)
-  +hnss : {Hp.Fl(m, c, Mc.F.static()) == False{} : Bool} = Equal.sym(Bool, Hp.Fl(m, c, Mc.F.static()), False{}, efls)
+  +hnss : {Hp.Fl(m, c, Mc.F.static()) == False{} : Bool} = efls
   +hns = K.bool.not_f(Hp.Fl(m, c, Mc.F.static()), hnss)
   +eflb = Equal.cong(U32, Bool, z => U32.is_ne(U32.and(z, Mc.F.build()), 0), Hp.Fd(0n, m, c), 0, hf0)
-  +hnbs : {Hp.Fl(m, c, Mc.F.build()) == False{} : Bool} = Equal.sym(Bool, Hp.Fl(m, c, Mc.F.build()), False{}, eflb)
+  +hnbs : {Hp.Fl(m, c, Mc.F.build()) == False{} : Bool} = eflb
   +hnb = K.bool.not_f(Hp.Fl(m, c, Mc.F.build()), hnbs)
   K.bool.and_i(U32.is_lt(Hp.Tg(m, c), 25) && Bool.not(Hp.Fl(m, c, Mc.F.static())), Bool.not(Hp.Fl(m, c, Mc.F.build())),
     K.bool.and_i(U32.is_lt(Hp.Tg(m, c), 25), Bool.not(Hp.Fl(m, c, Mc.F.static())), hlt, hns), hnb)
@@ -1039,45 +1048,45 @@ def s.size_pos(t: Bk.Term) -> N.Le(1n, Pg.Term.size(t)):
     case Bk.Term.Ref{_}:
       N.le_refl(1n)
     case Bk.Term.Ann{x, T}:
-      N.le_succ(1n, Nat.add(Pg.Term.size(x), Pg.Term.size(T)), N.le_refl(1n))
+      s.le_one_add(Nat.add(Pg.Term.size(x), Pg.Term.size(T)))
     case Bk.Term.Let{_, v, f}:
-      N.le_succ(1n, Nat.add(Pg.Term.size(v), Pg.Term.size(f)), N.le_refl(1n))
+      s.le_one_add(Nat.add(Pg.Term.size(v), Pg.Term.size(f)))
     case Bk.Term.Typ{q}:
-      N.le_succ(1n, Pg.Term.size(q), N.le_refl(1n))
+      s.le_one_add(Pg.Term.size(q))
     case Bk.Term.Min{a, b}:
-      N.le_succ(1n, Nat.add(Pg.Term.size(a), Pg.Term.size(b)), N.le_refl(1n))
+      s.le_one_add(Nat.add(Pg.Term.size(a), Pg.Term.size(b)))
     case Bk.Term.All{_, A, B}:
-      N.le_succ(1n, Nat.add(Pg.Term.size(A), Pg.Term.size(B)), N.le_refl(1n))
+      s.le_one_add(Nat.add(Pg.Term.size(A), Pg.Term.size(B)))
     case Bk.Term.Lam{_, f}:
-      N.le_succ(1n, Pg.Term.size(f), N.le_refl(1n))
+      s.le_one_add(Pg.Term.size(f))
     case Bk.Term.App{_, f, x}:
-      N.le_succ(1n, Nat.add(Pg.Term.size(f), Pg.Term.size(x)), N.le_refl(1n))
+      s.le_one_add(Nat.add(Pg.Term.size(f), Pg.Term.size(x)))
     case Bk.Term.Sig{_, A, B}:
-      N.le_succ(1n, Nat.add(Pg.Term.size(A), Pg.Term.size(B)), N.le_refl(1n))
+      s.le_one_add(Nat.add(Pg.Term.size(A), Pg.Term.size(B)))
     case Bk.Term.Tup{_, a, b}:
-      N.le_succ(1n, Nat.add(Pg.Term.size(a), Pg.Term.size(b)), N.le_refl(1n))
+      s.le_one_add(Nat.add(Pg.Term.size(a), Pg.Term.size(b)))
     case Bk.Term.Prj{h}:
-      N.le_succ(1n, Pg.Term.size(h), N.le_refl(1n))
+      s.le_one_add(Pg.Term.size(h))
     case Bk.Term.Enu{_}:
       N.le_refl(1n)
     case Bk.Term.Lab{_}:
       N.le_refl(1n)
     case Bk.Term.Mat{_, h, m}:
-      N.le_succ(1n, Nat.add(Pg.Term.size(h), Pg.Term.size(m)), N.le_refl(1n))
+      s.le_one_add(Nat.add(Pg.Term.size(h), Pg.Term.size(m)))
     case Bk.Term.Efq{}:
       N.le_refl(1n)
     case Bk.Term.Eql{a, b, T}:
-      N.le_succ(1n, Nat.add(Pg.Term.size(a), Nat.add(Pg.Term.size(b), Pg.Term.size(T))), N.le_refl(1n))
+      s.le_one_add(Nat.add(Pg.Term.size(a), Nat.add(Pg.Term.size(b), Pg.Term.size(T))))
     case Bk.Term.Rfl{}:
       N.le_refl(1n)
     case Bk.Term.Rwt{e, P, f}:
-      N.le_succ(1n, Nat.add(Pg.Term.size(e), Nat.add(Pg.Term.size(P), Pg.Term.size(f))), N.le_refl(1n))
+      s.le_one_add(Nat.add(Pg.Term.size(e), Nat.add(Pg.Term.size(P), Pg.Term.size(f))))
 
 def s.mul3_eq(n: Nat) -> {Nat.mul(3n, n) == Nat.add(n, Nat.add(n, n)) : Nat}:
   +e1 = Equal.cong(Nat, Nat, z => Nat.add(n, z), Nat.add(n, 0n), n, N.add_zero(n))
   Equal.cong(Nat, Nat, z => Nat.add(n, z), Nat.add(n, Nat.add(n, 0n)), Nat.add(n, n), e1)
 
-def s.mul3_ge2(n: Nat, h: N.Le(1n, n)) -> N.Le(2n, Nat.mul(3n, n)):
+def s.mul3_ge2(n: Nat, +h: N.Le(1n, n)) -> N.Le(2n, Nat.mul(3n, n)):
   +hnn = N.add_mono(1n, n, 1n, n, h, h)
   +hadd = N.le_add_l(n, Nat.add(n, n))
   +hle = N.le_trans(2n, Nat.add(n, n), Nat.add(n, Nat.add(n, n)), hnn, hadd)
@@ -1090,9 +1099,9 @@ def s.half_pos(m: Nat, h: N.Le(2n, m)) -> N.Le(1n, R.Half(m)):
     case 1n:
       Empty.absurd(N.Le(1n, R.Half(1n)), h)
     case 2n+p:
-      N.le_succ(1n, R.Half(p), N.le_refl(1n))
+      s.le_one_add(R.Half(p))
 
-def s.cells_ge1(t: Bk.Term) -> N.Le(1n, R.Copy.cells(t)):
+def s.cells_ge1(+t: Bk.Term) -> N.Le(1n, R.Copy.cells(t)):
   s.half_pos(Nat.mul(3n, Pg.Term.size(t)), s.mul3_ge2(Pg.Term.size(t), s.size_pos(t)))
 
 # -----------------------------------------------------------------------------
@@ -1141,7 +1150,7 @@ def s.var_false_k(+funcs: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +st: Cr.Cir.State,
   +hge: {U32.is_lt(Hp.Fd(2n, Lg.St.cells(st), c), U32.from_nat(List.length(&2, A.Ag, es))) == False{} : Bool},
   +st2: Cr.Cir.State, +nc: U32,
   +hregs: {Lg.St.regs(st2) == List.set(&2, U32, Lg.St.regs(s.S1t(st, c, ce, es)), 3n, nc) : List<&2, U32>},
-  +hcells: {Lg.St.cells(st2) == Cr.Cir.Cells.set(Lg.St.cells(s.S1t(st, c, ce, es)), nc, Cr.Cir.Cell{0n, 1n, 0n, 0n}) : Cr.Cir.Cells},
+  +hcells: {Lg.St.cells(st2) == Cr.Cir.Cells.set(Lg.St.cells(s.S1t(st, c, ce, es)), nc, Cr.Cir.Cell{0, 1, 0, 0}) : Cr.Cir.Cells},
   +hroom2: {Hp.Room(x, P.cp.with_regs(st2, Lg.St.regs(st)), Con{nc, L}) == True{} : Bool},
   +hfresh: {K.Mem(L, nc) == False{} : Bool},
   +hown: {Hp.V.own(x, P.cp.with_regs(st2, Lg.St.regs(st)), nc) == True{} : Bool},
@@ -1164,7 +1173,7 @@ def s.var_false_k(+funcs: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +st: Cr.Cir.State,
       +S0 : Cr.Cir.State = Cr.Cir.State{s.reg14(c, ce, cl), cellsO, freeO, nextO, firstO, imageO, pagesO, limitO, inputO, outO, outnO}
       +F2 = Hp.Fd(2n, cellsO, c)
       +S1 : Cr.Cir.State = Lg.St.set(S0, 12n, F2)
-      +v : Cr.Cir.Cell = Cr.Cir.Cell{0n, 1n, 0n, 0n}
+      +v : Cr.Cir.Cell = Cr.Cir.Cell{0, 1, 0, 0}
       +stX = R.Make.st(so, 3n, v)
       +nX = R.Alloc.cell(so)
       +Y = P.cp.with_regs(s2, regsO)
@@ -1259,7 +1268,7 @@ def s.var_false_k(+funcs: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +st: Cr.Cir.State,
       +hcX = K.bool.and_i(U32.is_eq(Cr.Cir.Cell.get(1n, v), 1) && Hp.V.counted(Cr.Cir.Cells.set(cellsO, nX, v), nX),
         R.Node.ok(x, stX, nX, [], Bk.Term.Var{0n}), hc12, hnodeX)
       +hnew = R.h.node(x, so, L, rs, fs, chs, 3n, v, [], Bk.Term.Var{0n}, hs, hrO, hnX, hcX)
-      +eL : Con{nX, L} == Con{nc, L} : List<&2, U32> = Equal.cong(U32, List<&2, U32>, z => Con{z, L}, nX, nc, Equal.sym(U32, nc, nX, hncX))
+      +eL : {Con{nX, L} == Con{nc, L} : List<&2, U32>} = Equal.cong(U32, List<&2, U32>, z => Con{z, L}, nX, nc, Equal.sym(U32, nc, nX, hncX))
       +eH1 = Equal.cong(List<&2, U32>, Bool,
         z => Hp.H(x, stX, z, Con{Hp.Rt{nX, 0n, Bk.Term.Var{0n}}, rs}, fs, Con{Hp.Ch{ce, es}, chs}),
         Con{nX, L}, Con{nc, L}, eL)
@@ -1305,7 +1314,7 @@ def s.var_false_k(+funcs: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +st: Cr.Cir.State,
       +hleB = P.cp.fromT(Nat.is_le(List.length(&2, A.Ag, es), j), hleN)
       +esub1 = s.am_copy_of_term_eq(t, Bk.Term.Var{j}, es, et)
       +eamj = s.am_copy_var_poison(es, j, hleB)
-      +ecan = {C.Canon.term(El.Term.subst(Bk.Term.Var{j}, A.Ag.terms(es), 0n), 0n) == A.AM.copy(Bk.Term.Var{j}, es) : Bk.Term} = {==}
+      +ecan : {C.Canon.term(El.Term.subst(Bk.Term.Var{j}, A.Ag.terms(es), 0n), 0n) == A.AM.copy(Bk.Term.Var{j}, es) : Bk.Term} = {==}
       +eam0 = Equal.trans(Bk.Term, C.Canon.term(El.Term.subst(Bk.Term.Var{j}, A.Ag.terms(es), 0n), 0n), A.AM.copy(Bk.Term.Var{j}, es), Bk.Term.Var{0n}, ecan, eamj)
       +heu = Equal.trans(Bk.Term, A.AM.copy(t, es), C.Canon.term(El.Term.subst(Bk.Term.Var{j}, A.Ag.terms(es), 0n), 0n), Bk.Term.Var{0n}, esub1, eam0)
       +rts : List<&2, Hp.Rt> = Con{Hp.Rt{nc, 0n, A.AM.copy(t, es)}, rs}
@@ -1419,7 +1428,7 @@ def s.var_false(+funcs: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +st: Cr.Cir.State,
           st2, nc, hregs, hcells, hroom2, hfresh, hown, hagr, hnx, hhw, hstat, hfix, hout, houtn, hnc, hfree2, hnext2)))
 
 def s.tot_seq_nop(+funcs: List<&2, Cr.Cir.Func>, +st: Cr.Cir.State, +s: Cr.Cir.Stmt, +b: Nat,
-  -Q: Cr.Cir.State -> Type, +t: Lg.Tot.go(funcs, True{}, s, st, b, Q, Lg.No)) ->
+  -Q: Cr.Cir.State -> Type, t: Lg.Tot.go(funcs, True{}, s, st, b, Q, Lg.No)) ->
   Lg.Tot.go(funcs, True{}, Cr.Cir.Stmt.seq{s, Cr.Cir.Stmt.nop{}}, st, b, Q, Lg.No):
   Lg.tot.seq.go(funcs, True{}, s, Cr.Cir.Stmt.nop{}, st, b, Q, Lg.No,
     Lg.tot.wk.go(funcs, True{}, s, st, b, b, Q, sx => Lg.Tot.go(funcs, True{}, Cr.Cir.Stmt.nop{}, sx, b, Q, Lg.No),
@@ -1447,7 +1456,7 @@ def s.var_if(+funcs: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +st: Cr.Cir.State,
   +e2 = P.cp.eval_reg_eq(True{}, 2n, S1, cl, hreg2)
   +hcond : {Cr.Cir.eval.in(True{}, Mc.M.lt(Mc.M.g(12n), Mc.M.g(2n)), S1) == Some{Bool.to_u32(U32.is_lt(F2, cl))} : Maybe<&2, U32>} =
     P.cp.eval_op(True{}, Cr.Cir.Op.lt_u{}, Mc.M.g(12n), Mc.M.g(2n), S1, F2, cl, e12, e2)
-  +Qf = {sx => P.cp.FPost(x, st, L, rs, fs, chs, t, ce, es, sx) : Cr.Cir.State -> Type}
+  -Qf = {sx => P.cp.FPost(x, st, L, rs, fs, chs, t, ce, es, sx) : Cr.Cir.State -> Type}
   +v = Bool.to_u32(U32.is_lt(F2, cl))
   +hbz = P.cp.bool_to_u32_is_zero(U32.is_lt(F2, cl))
   K.bool.case(U32.is_zero(v),
@@ -1490,8 +1499,8 @@ def s.var_body_proof(+funcs: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +st: Cr.Cir.State
   +hreg0 : {Lg.Reg(S0, 0n) == Some{c} : Maybe<&2, U32>} = s.reg_s0(st, c, ce, cl, 0n, {==})
   +hcellS0 = s.is_cell_w(st, s.reg14(c, ce, cl), c, hcell)
   +evset = P.cp.eval_field(True{}, 2n, Mc.M.g(0n), S0, c, P.cp.eval_reg_eq(True{}, 0n, S0, c, hreg0), hcellS0)
-  +hl12 : {Nat.is_lt(12n, Lg.St.nregs(S0)) == True{} : Bool} = {==}
-  +Qf = {sx => P.cp.FPost(x, st, L, rs, fs, chs, t, ce, es, sx) : Cr.Cir.State -> Type}
+  +hl12 : {Nat.is_lt(12n, Lg.St.nregs(S0)) == True{} : Bool} = s.lt_nregs(S0, 12n, {==}, s.nregs_s0(st, c, ce, cl))
+  -Qf = {sx => P.cp.FPost(x, st, L, rs, fs, chs, t, ce, es, sx) : Cr.Cir.State -> Type}
   +body_if = Mc.M.if(Mc.M.lt(Mc.M.g(12n), Mc.M.g(2n)), s.then_body(), Mc.M.poison(3n))
   +rest = Mc.M.do([body_if])
   Lg.tot.seq.go(funcs, True{}, Mc.M.set(12n, Mc.M.f(2n, Mc.M.g(0n))), rest, S0, b, Qf, Lg.No,
@@ -1532,7 +1541,7 @@ def s.slow_var_true(+funcs: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +st: Cr.Cir.State,
   +hv1 = Equal.trans(Bool, U32.is_zero(v), Bool.not(bt), False{},
     Equal.trans(Bool, U32.is_zero(v), U32.is_zero(Bool.to_u32(bt)), Bool.not(bt), {==}, hbz),
     Equal.trans(Bool, Bool.not(bt), Bool.not(True{}), False{}, Equal.cong(Bool, Bool, z => Bool.not(z), bt, True{}, heqT), {==}))
-  +Qf = {sx => P.cp.FPost(x, st, L, rs, fs, chs, t, ce, es, sx) : Cr.Cir.State -> Type}
+  -Qf = {sx => P.cp.FPost(x, st, L, rs, fs, chs, t, ce, es, sx) : Cr.Cir.State -> Type}
   +hbody_var = s.var_body_proof(funcs, x, st, L, rs, fs, chs, t, ce, es, c, d0, b, hs, hheld, hcell, hall, hb, hfv, htag, hbytes)
   +tpick = K.bool.case(U32.is_zero(v),
     Lg.Tot.go(funcs, True{}, Bool.pick(Cr.Cir.Stmt, U32.is_zero(v), s.build_body(), s.var_body()), S0, b, Qf, Lg.No),

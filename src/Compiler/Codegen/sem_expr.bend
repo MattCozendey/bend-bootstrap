@@ -6582,7 +6582,7 @@ def se.ret.params.go(+n: Nat,
               Equal.sym(Nat, List.length(&2, El.Arg, Con{El.Arg{qa, ta}, rest}), 1n+List.length(&2, El.Arg, rest), {==}), eargs)
           +h_rest_pre : {List.length(&2, El.Arg, rest) == List.length(&2, El.Arg, pre) : Nat} =
             se.nat_succ_inj(List.length(&2, El.Arg, rest), List.length(&2, El.Arg, pre), h_lens_eq)
-          +hdecr_pre : DecSSs(List.length(&2, El.Arg, pre), extra) =
+          hdecr_pre : DecSSs(List.length(&2, El.Arg, pre), extra) =
             se.decss.cast(extra, List.length(&2, El.Arg, rest), List.length(&2, El.Arg, pre), h_rest_pre, hdecr)
           +e_pr_args : {SS.ParamRts.go(st, Con{El.Arg{qa, ta}, rest}, 0n) ==
                         SS.ParamRts.go(st, List.append(&2, El.Arg, pre, [last]), 0n) : List<&2, Hp.Rt>} =
@@ -6758,10 +6758,10 @@ def se.ret.own.step(+x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +ar: Nat,
     hlen_p
   k(L2, hcg_new, hacc2, hres2, hnregs_s1, h7_s1, hlen_s1)
 
-def se.ret.own.go(+x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +nregs: Nat,
+def se.ret.own.go(+os: List<&2, SS.OwnItem>, +x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +nregs: Nat,
   +self_k: List<&2, Word(8n)>, +ar: Nat, +qm: U32, +uses_loop: Bool, +loop_in: Bool, +dst: Nat,
   +v: Bk.Term, +target: Bk.Term, +st0: Cr.Cir.State, +st: Cr.Cir.State, +L: List<&2, U32>,
-  +os: List<&2, SS.OwnItem>, +p_args: List<&2, El.Arg>, +rs_caller: List<&2, Hp.Rt>,
+  +p_args: List<&2, El.Arg>, +rs_caller: List<&2, Hp.Rt>,
   +sp: U32, +fs: List<&2, A.AF>, +bd: SS.Bound, +cres: U32,
   +hh: {SS.CgH(x, meta, nregs, st, L,
     Con{Hp.Rt{cres, 0n, v}, List.append(&2, Hp.Rt, SS.OwnItems.rts(st, os),
@@ -6839,8 +6839,8 @@ def se.ret.own.go(+x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, 
           se.ret.own.step(x, meta, nregs, ar, st0, st, s1, L, rs_pass, rest, p_args, rs_caller, sp, fs, bd,
             cres, v, hacc, hres, hnregs, h7, hlen_p, {==}, q1, Q2(s1),
             +L2 => +hcg_new => hacc2 => +hres2 => +hnregs_s1 => +h7_s1 => +hlen_s1 =>
-              se.ret.own.go(x, meta, extra, nregs, self_k, ar, qm, uses_loop, loop_in, dst, v, target,
-                st0, s1, L2, rest, p_args, rs_caller, sp, fs, bd, cres, hcg_new, hacc2, hres2,
+              se.ret.own.go(rest, x, meta, extra, nregs, self_k, ar, qm, uses_loop, loop_in, dst, v, target,
+                st0, s1, L2, p_args, rs_caller, sp, fs, bd, cres, hcg_new, hacc2, hres2,
                 hnregs_s1, h7_s1, h2, hlen_s1, epar, hv, hs, hdecr, hdp)))
       se.exec.seq(x, bd, R.Funcs(extra), Mc.M.dec(rr), Cg.Cg.dec_list(SS.OwnItems.regs(rest)), st,
         s2 => SS.Exec(x, bd, R.Funcs(extra),
@@ -6923,8 +6923,8 @@ def se.op.ret_val(x, meta, extra, nregs, self_k, ar, qm, uses_loop, loop_in, dst
   +hh_set = se.cgh.roots_eq(x, meta, nregs, s_set, L,
     Con{Hp.Rt{cres, 0n, v}, R}, Con{Hp.Rt{cres, 0n, v}, hnew_tail}, sp, fs, hh_set_raw, e_roots_oldnew)
   +hacc_set = se.dec_acc.set(x, meta, st, Cg.Cg.r.res(ar), cres, L, bd, hmem)
-  ownEx = se.ret.own.go(x, meta, extra, nregs, self_k, ar, qm, uses_loop, loop_in, dst, v, target,
-    st, s_set, L, os, p_args, rs_caller, sp, fs, bd, cres, hh_set, hacc_set, hres_set,
+  ownEx = se.ret.own.go(os, x, meta, extra, nregs, self_k, ar, qm, uses_loop, loop_in, dst, v, target,
+    st, s_set, L, p_args, rs_caller, sp, fs, bd, cres, hh_set, hacc_set, hres_set,
     hnregs_set, h7_set, hin_os, hlen_p_set, epar, hv, hs, hdo, hdp)
   +decList : Cr.Cir.Stmt = Cg.Cg.dec_list(SS.OwnItems.regs(os))
   +decPars : Cr.Cir.Stmt = Cg.Cg.dec_params(ar)
@@ -8422,6 +8422,22 @@ def se.dec_acc.refl(+x: Hp.Cx, +meta: Mc.Img.Trie, +st: Cr.Cir.State, +L: List<&
   (K.bool.and_i(SS.SameFixed(st, st), I.ImgOK.agree(x, Lg.St.cells(st), Lg.St.cells(st)),
     se.same_fixed.refl(st), se.op.img_agree_refl(x, Lg.St.cells(st))), hmem)
 
+def se.dec_one.fin(+x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +nr: Nat, +st: Cr.Cir.State, +L: List<&2, U32>,
+  +L2: List<&2, U32>, +rs: List<&2, Hp.Rt>, +sp: U32, +fs: List<&2, A.AF>, +bd: SS.Bound, +s1: Cr.Cir.State,
+  hacc: se.DecAcc(x, meta, st, s1, L2, bd),
+  +hcg: {SS.CgH(x, meta, nregs, s1, L2, rs, sp, fs, []) == True{} : Bool},
+  +hregs1: {Lg.St.regs(s1) == Lg.St.regs(st) : List<&2, U32>}) ->
+  {SS.SameFixed(st, s1) && I.ImgOK.agree(x, Lg.St.cells(st), Lg.St.cells(s1)) == True{} : Bool} &
+    (&L2:List<&2, U32> ->
+      {SS.CgH(x, meta, nregs, s1, L2, rs, sp, fs, []) &&
+        SS.FrameBelow(st, s1, nr, []) && SS.MemOk(x, st, s1, L2, bd) == True{} : Bool}):
+  (+hfa, +hm) = hacc
+  +hfb = se.frame_below.of_regs(st, s1, nr, [], hregs1,
+    K.bool.and_l(SS.SameFixed(st, s1), I.ImgOK.agree(x, Lg.St.cells(st), Lg.St.cells(s1)), hfa))
+  (hfa, (L2, K.bool.and_i(SS.CgH(x, meta, nregs, s1, L2, rs, sp, fs, []) && SS.FrameBelow(st, s1, nr, []),
+    SS.MemOk(x, st, s1, L2, bd),
+    K.bool.and_i(SS.CgH(x, meta, nregs, s1, L2, rs, sp, fs, []), SS.FrameBelow(st, s1, nr, []), hcg, hfb), hm)))
+
 def se.dec_one.post(+x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +nr: Nat, +st: Cr.Cir.State, +L: List<&2, U32>,
   +rs: List<&2, Hp.Rt>, +sp: U32, +fs: List<&2, A.AF>, +bd: SS.Bound,
   +hmem: {SS.MemOk(x, st, st, L, bd) == True{} : Bool},
@@ -8431,15 +8447,10 @@ def se.dec_one.post(+x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +nr: Nat, +st: C
       {SS.CgH(x, meta, nregs, s1, L2, rs, sp, fs, []) &&
         SS.FrameBelow(st, s1, nr, []) && SS.MemOk(x, st, s1, L2, bd) == True{} : Bool}):
   (+L2, (+hdb, +hregs1)) = q1
-  hacc = se.dec_acc.step(x, meta, nregs, st, st, s1, L, L2, rs, sp, fs, bd,
-    se.dec_acc.refl(x, meta, st, L, bd, hmem), hdb)
-  (+hfa, +hm) = hacc
-  +hcg = se.decb.cgh(x, meta, nregs, st, s1, L, L2, rs, sp, fs, hdb)
-  +hfb = se.frame_below.of_regs(st, s1, nr, [], hregs1,
-    K.bool.and_l(SS.SameFixed(st, s1), I.ImgOK.agree(x, Lg.St.cells(st), Lg.St.cells(s1)), hfa))
-  (hfa, (L2, K.bool.and_i(SS.CgH(x, meta, nregs, s1, L2, rs, sp, fs, []) && SS.FrameBelow(st, s1, nr, []),
-    SS.MemOk(x, st, s1, L2, bd),
-    K.bool.and_i(SS.CgH(x, meta, nregs, s1, L2, rs, sp, fs, []), SS.FrameBelow(st, s1, nr, []), hcg, hfb), hm)))
+  se.dec_one.fin(x, meta, nregs, nr, st, L, L2, rs, sp, fs, bd, s1,
+    se.dec_acc.step(x, meta, nregs, st, st, s1, L, L2, rs, sp, fs, bd,
+      se.dec_acc.refl(x, meta, st, L, bd, hmem), hdb),
+    se.decb.cgh(x, meta, nregs, st, s1, L, L2, rs, sp, fs, hdb), hregs1)
 
 def se.op.dec_one(x, meta, extra, nregs, nr, rv, tv, st, L, rs, sp, fs, bd, hrv, hh, hmem, hdec):
   +hnregs = se.op.cgh_nregs(x, meta, nregs, st, L, Con{Hp.Rt{Lg.St.reg(st, rv), 0n, tv}, rs}, sp, fs, hh)

@@ -72,7 +72,8 @@ def wg.lt_step(+a: Nat, +b: Nat, +k: Nat,
 
 # the walk of every case tree sub whose size is below n
 def wg.go(+extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +cregs: List<&2, U32>, +rs: List<&2, Hp.Rt>, +fs: List<&2, A.AF>,
-  +chs: List<&2, Hp.Ch>, +st0: Cr.Cir.State, +N: Nat, n: Nat, sub: Bk.Term,
+  +chs: List<&2, Hp.Ch>, +st0: Cr.Cir.State, +N: Nat,
+  +hb: {Nat.is_le(List.length(&2, Hp.Rt, rs), 64n) == True{} : Bool}, n: Nat, sub: Bk.Term,
   +hlt: {Nat.is_lt(Pg.Term.size(sub), n) == True{} : Bool}) ->
   Wk.wk.Rec(extra, x, cregs, rs, fs, chs, st0, N, sub):
   match n:
@@ -80,7 +81,7 @@ def wg.go(+extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +cregs: List<&2, U32>, +rs: 
       K.bool.ff(Wk.wk.Rec(extra, x, cregs, rs, fs, chs, st0, N, sub),
         Equal.trans(Bool, False{}, Nat.is_lt(Pg.Term.size(sub), 0n), True{},
           Equal.sym(Bool, Nat.is_lt(Pg.Term.size(sub), 0n), False{}, Wk.wk.nat_lt_0_f(Pg.Term.size(sub))), hlt))
-    case 1n+k:
+    case 1n++k:
       match sub:
         case Bk.Term.Var{+v}:
           Wk.wk.walk_tag(extra, x, cregs, rs, fs, chs, st0, N, Bk.Term.Var{v}, 0, {==}, {==}, {==})
@@ -98,7 +99,7 @@ def wg.go(+extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +cregs: List<&2, U32>, +rs: 
           Wk.wk.walk_tag(extra, x, cregs, rs, fs, chs, st0, N, Bk.Term.All{p, a, b}, 6, {==}, {==}, {==})
         case Bk.Term.Lam{+p, +f}:
           Wc.wc.walk_lam(extra, x, cregs, rs, fs, chs, st0, N, p, f,
-            s => h => wg.go(extra, x, cregs, rs, fs, chs, st0, N, k, s, wg.lt_step(Pg.Term.size(s), Pg.Term.size(Bk.Term.Lam{p, f}), k, h, hlt)))
+            s => hs0 => wg.go(extra, x, cregs, rs, fs, chs, st0, N, hb, k, s, wg.lt_step(Pg.Term.size(s), Pg.Term.size(Bk.Term.Lam{p, f}), k, hs0, hlt)))
         case Bk.Term.App{+q, +f, +b}:
           ?TODO
         case Bk.Term.Sig{+p, +a, +b}:
@@ -107,14 +108,14 @@ def wg.go(+extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +cregs: List<&2, U32>, +rs: 
           Wk.wk.walk_tup(extra, x, cregs, rs, fs, chs, st0, N, q, a, b)
         case Bk.Term.Prj{+h}:
           Wp.wp.walk_prj(wg.unpack_fn(), wg.dec_fn(), wg.rel_fn(), extra, x, cregs, rs, fs, chs, st0, N, h,
-            s => h => wg.go(extra, x, cregs, rs, fs, chs, st0, N, k, s, wg.lt_step(Pg.Term.size(s), Pg.Term.size(Bk.Term.Prj{h}), k, h, hlt)))
+            s => hs0 => wg.go(extra, x, cregs, rs, fs, chs, st0, N, hb, k, s, wg.lt_step(Pg.Term.size(s), Pg.Term.size(Bk.Term.Prj{h}), k, hs0, hlt)), hb)
         case Bk.Term.Enu{+a}:
           Wk.wk.walk_tag(extra, x, cregs, rs, fs, chs, st0, N, Bk.Term.Enu{a}, 12, {==}, {==}, {==})
         case Bk.Term.Lab{+j}:
           Wk.wk.walk_tag(extra, x, cregs, rs, fs, chs, st0, N, Bk.Term.Lab{j}, 13, {==}, {==}, {==})
         case Bk.Term.Mat{+k0, +h, +m}:
           Wc.wc.walk_mat(wg.dec_fn(), wg.rel_fn(), extra, x, cregs, rs, fs, chs, st0, N, k0, h, m,
-            s => h => wg.go(extra, x, cregs, rs, fs, chs, st0, N, k, s, wg.lt_step(Pg.Term.size(s), Pg.Term.size(Bk.Term.Mat{k0, h, m}), k, h, hlt)))
+            s => hs0 => wg.go(extra, x, cregs, rs, fs, chs, st0, N, hb, k, s, wg.lt_step(Pg.Term.size(s), Pg.Term.size(Bk.Term.Mat{k0, h, m}), k, hs0, hlt)))
         case Bk.Term.Efq{}:
           M => L => tc => ce => e => ca => ys => sc => hs => hsc => himg => hat => hwin => hn => hhw => hst => hfx => hout => houtn =>
             Wk.wk.walk_efq(extra, x, cregs, rs, fs, chs, st0, N, M, L, tc, ce, e, ca, ys, sc, hs, hsc, himg, hat, hn, hhw, hst,
@@ -134,5 +135,5 @@ def wg.lt_self(+n: Nat) -> {Nat.is_lt(n, 1n+n) == True{} : Bool}:
 
 def R.walk.spec(extra, x, st, L, rs, fs, chs, tc, tt, ca, xs, hs, hw, hb):
   Wk.wk.walk_top(extra, x, st, L, rs, fs, chs, tc, tt, ca, xs, hs, hw,
-    wg.go(extra, x, Lg.St.regs(st), rs, fs, chs, st, Nat.add(List.length(&2, U32, L), Nat.mul(2n, Pg.Term.size(tt))),
+    wg.go(extra, x, Lg.St.regs(st), rs, fs, chs, st, Nat.add(List.length(&2, U32, L), Nat.mul(2n, Pg.Term.size(tt))), hb,
       1n+Pg.Term.size(tt), tt, wg.lt_self(Pg.Term.size(tt))))

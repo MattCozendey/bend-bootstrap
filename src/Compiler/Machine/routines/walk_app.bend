@@ -303,22 +303,6 @@ def wa.houtn_wr(+st0: Cr.Cir.State, +M: Cr.Cir.State, +cregs: List<&2, U32>,
   Equal.trans(U32, Lg.St.outn(Wk.wk.with_regs(M, cregs)), Lg.St.outn(M), Lg.St.outn(st0),
     Wk.wk.with_regs_outn(M, cregs), h)
 
-def wa.hn_wr(+x: Hp.Cx, +L: List<&2, U32>, +M: Cr.Cir.State, +cregs: List<&2, U32>, +sub: Bk.Term, +N: Nat, +ca: U32,
-  +h: {Nat.is_le(Nat.add(List.length(&2, U32, L), Nat.add(Nat.mul(2n, Pg.Term.size(sub)), Wk.wk.pot(Lg.St.cells(M), ca))), 2n+N) == True{} : Bool}) ->
-  {Nat.is_le(Nat.add(List.length(&2, U32, L), Nat.add(Nat.mul(2n, Pg.Term.size(sub)), Wk.wk.pot(Lg.St.cells(Wk.wk.with_regs(M, cregs)), ca))), 2n+N) == True{} : Bool}:
-  +ec = Equal.cong(Cr.Cir.Cells, Nat, z => Nat.add(List.length(&2, U32, L), Nat.add(Nat.mul(2n, Pg.Term.size(sub)), Wk.wk.pot(z, ca))),
-    Lg.St.cells(Wk.wk.with_regs(M, cregs)), Lg.St.cells(M), Wk.wk.with_regs_cells(M, cregs))
-  +eb = Equal.cong(Nat, Bool, z => Nat.is_le(z, 2n+N),
-    Nat.add(List.length(&2, U32, L), Nat.add(Nat.mul(2n, Pg.Term.size(sub)), Wk.wk.pot(Lg.St.cells(Wk.wk.with_regs(M, cregs)), ca))),
-    Nat.add(List.length(&2, U32, L), Nat.add(Nat.mul(2n, Pg.Term.size(sub)), Wk.wk.pot(Lg.St.cells(M), ca))), ec)
-  wa.eq_true(
-    Nat.is_le(Nat.add(List.length(&2, U32, L), Nat.add(Nat.mul(2n, Pg.Term.size(sub)), Wk.wk.pot(Lg.St.cells(M), ca))), 2n+N),
-    Nat.is_le(Nat.add(List.length(&2, U32, L), Nat.add(Nat.mul(2n, Pg.Term.size(sub)), Wk.wk.pot(Lg.St.cells(Wk.wk.with_regs(M, cregs)), ca))), 2n+N),
-    Equal.sym(Bool,
-      Nat.is_le(Nat.add(List.length(&2, U32, L), Nat.add(Nat.mul(2n, Pg.Term.size(sub)), Wk.wk.pot(Lg.St.cells(Wk.wk.with_regs(M, cregs)), ca))), 2n+N),
-      Nat.is_le(Nat.add(List.length(&2, U32, L), Nat.add(Nat.mul(2n, Pg.Term.size(sub)), Wk.wk.pot(Lg.St.cells(M), ca))), 2n+N), eb),
-    h)
-
 def wa.wr_lt(+M: Cr.Cir.State, +RS: List<&2, U32>, +r: Nat,
   +h: {Nat.is_lt(r, List.length(&2, U32, RS)) == True{} : Bool}) ->
   {Nat.is_lt(r, Lg.St.nregs(Wk.wk.with_regs(M, RS))) == True{} : Bool}:
@@ -508,7 +492,7 @@ def wa.walk_app_leaf(+extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +cregs: List<&2, 
       +sub = {Bk.Term.App{q, f, ax} : Bk.Term}
       +B = I.Cells.bytes(Hp.Cx.fi(x), N)
       +chs_old = {Con{Hp.Ch{ce, e}, Con{Hp.Ch{ca, ys}, chs}} : List<&2, Hp.Ch>}
-      +hL = Wk.wk.le_of_hn(List.length(&2, U32, L), Pg.Term.size(sub), Wk.wk.pot(Lg.St.cells(Mrec), ca), N, hnR, Wk.wk.size_pos(sub))
+      +hL = Wk.wk.le_of_hn(List.length(&2, U32, L), Pg.Term.size(sub), Wk.wk.pot(ys), N, hnR, Wk.wk.size_pos(sub))
       +h307 = Wk.wk.imgok_im_ge(x, Lg.St.cells(Mrec), wa.imgok_M(x, Mrec, cregs, L, rs, fs, chs_old, hsR))
       +htg_M = Wk.wk.tag_of(x, Mrec, tc, sub, 8, {==}, hat, {==})
       +hbit2 = {(%Equal.sym(U32, Hp.Tg(Lg.St.cells(Mrec), tc), 8, htg_M) :
@@ -917,7 +901,7 @@ def wa.var_lt_eq(+u: U32, +v: Nat, +n: Nat, +b: U32,
   K.bool.case(Nat.is_lt(v, n), {U32.is_lt(u, U32.from_nat(n)) == Nat.is_lt(v, n) : Bool},
     ht => (
       %Equal.sym(Bool, Nat.is_lt(v, n), True{}, ht) : {U32.is_lt(u, U32.from_nat(n)) == _ : Bool}
-      PR.pr.u32_lt_of_nat(u, U32.from_nat(n),
+      RP.pr.u32_lt_of_nat(u, U32.from_nat(n),
         N.le_rw_l(1n+v, 1n+U32.to_nat(u), U32.to_nat(U32.from_nat(n)),
           Equal.cong(Nat, Nat, z => 1n+z, v, U32.to_nat(u), Equal.sym(Nat, U32.to_nat(u), v, eu)),
           N.le_rw_r(1n+v, n, U32.to_nat(U32.from_nat(n)), Equal.sym(Nat, U32.to_nat(U32.from_nat(n)), n, en),
@@ -1032,10 +1016,10 @@ def wa.tag_of_is_eq_lt19(+raw: U32, +k: U32,
         U32.is_le(19, raw) && U32.is_le(raw, 22), True{}, ht)
       +h10k = Wk.wk.u32_ne_sym(k, 10, hk)
       +hle19 = K.bool.and_l(U32.is_le(19, raw), U32.is_le(raw, 22), ht)
-      +hkr = PR.pr.u32_lt_of_nat(k, raw,
+      +hkr = RP.pr.u32_lt_of_nat(k, raw,
         N.le_trans(1n+U32.to_nat(k), U32.to_nat(19), U32.to_nat(raw),
-          PR.pr.u32_lt_nat(k, 19, hkl), PR.pr.u32_le_nat(19, raw, hle19)))
-      +hrawk = PR.pr.u32_ne_sym(k, raw, PR.pr.u32_ne_of_lt(k, raw, hkr))
+          RP.pr.u32_lt_nat(k, 19, hkl), RP.pr.u32_le_nat(19, raw, hle19)))
+      +hrawk = RP.pr.u32_ne_sym(k, raw, RP.pr.u32_ne_of_lt(k, raw, hkr))
       Equal.trans(Bool, U32.is_eq(Hp.V.tag.of(raw), k), False{}, U32.is_eq(raw, k),
         Equal.trans(Bool, U32.is_eq(Hp.V.tag.of(raw), k), U32.is_eq(10, k), False{},
           Equal.cong(U32, Bool, z => U32.is_eq(z, k), Hp.V.tag.of(raw), 10, htg), h10k),
@@ -1118,7 +1102,7 @@ def wa.eval_takes_tagof(+M: Cr.Cir.State, +RS: List<&2, U32>, +r: Nat, +ch: U32,
       U32.or(Bool.to_u32(U32.is_eq(raw, Mc.T.mat())), Bool.to_u32(U32.is_eq(raw, Mc.T.efq()))), e1, e2),
     Equal.cong(U32, Maybe<&2, U32>, z => Some{z}, ol, Bool.to_u32(El.Term.takes(u)), wa.takes_of_tagof(raw, u, htgof)))
 
-def wa.rew_bool_on(-P: Cr.Cir.State -> Bool, +s1: Cr.Cir.State, +s2: Cr.Cir.State,
+def wa.rew_bool_on(P: Cr.Cir.State -> Bool, +s1: Cr.Cir.State, +s2: Cr.Cir.State,
   +e: {s1 == s2 : Cr.Cir.State}, +h: {P(s1) == True{} : Bool}) -> {P(s2) == True{} : Bool}:
   wa.eq_true(P(s1), P(s2), Equal.cong(Cr.Cir.State, Bool, P, s1, s2, e), h)
 
@@ -1127,22 +1111,25 @@ def wa.maked_state(+S: Cr.Cir.State, +cregs: List<&2, U32>, +RS: List<&2, U32>,
   {Wk.wk.with_regs(Wk.wk.with_regs(S, cregs), RS) == S : Cr.Cir.State}:
   Equal.trans(Cr.Cir.State, Wk.wk.with_regs(Wk.wk.with_regs(S, cregs), RS), Wk.wk.with_regs(S, RS), S,
     Wk.wk.with_regs_idem(S, cregs, RS),
-    {(%hregs : {Wk.wk.with_regs(S, _) == S : Cr.Cir.State}; Wk.wk.with_regs_self(S))})
+    Equal.trans(Cr.Cir.State, Wk.wk.with_regs(S, RS), Wk.wk.with_regs(S, Lg.St.regs(S)), S,
+      Equal.cong(List<&2, U32>, Cr.Cir.State, z => Wk.wk.with_regs(S, z), RS, Lg.St.regs(S),
+        Equal.sym(List<&2, U32>, Lg.St.regs(S), RS, hregs)),
+      Wk.wk.with_regs_self(S)))
 
 def wa.hn_new(+q: Bk.Quan, +f: Bk.Term, +v: Nat,
-  +M: Cr.Cir.State, +M1: Cr.Cir.State, +L: List<&2, U32>, +L_new: List<&2, U32>,
-  +ca: U32, +ca_new: U32, +N: Nat,
+  +ys_old: List<&2, A.Ag>, +ys_new: List<&2, A.Ag>,
+  +L: List<&2, U32>, +L_new: List<&2, U32>, +N: Nat,
   +hn: {Nat.is_le(Nat.add(List.length(&2, U32, L),
-    Nat.add(Nat.mul(2n, Pg.Term.size(Bk.Term.App{q, f, Bk.Term.Var{v}})), Wk.wk.pot(Lg.St.cells(M), ca))), 2n+N) == True{} : Bool},
+    Nat.add(Nat.mul(2n, Pg.Term.size(Bk.Term.App{q, f, Bk.Term.Var{v}})), Wk.wk.pot(ys_old))), 2n+N) == True{} : Bool},
   +hlen: {List.length(&2, U32, L_new) == 1n+List.length(&2, U32, L) : Nat},
-  +hpot: {Nat.is_le(Wk.wk.pot(Lg.St.cells(M1), ca_new), 2n) == True{} : Bool}) ->
+  +hpot: {Nat.is_le(Wk.wk.pot(ys_new), 2n) == True{} : Bool}) ->
   {Nat.is_le(Nat.add(List.length(&2, U32, L_new),
-    Nat.add(Nat.mul(2n, Pg.Term.size(f)), Wk.wk.pot(Lg.St.cells(M1), ca_new))), 2n+N) == True{} : Bool}:
+    Nat.add(Nat.mul(2n, Pg.Term.size(f)), Wk.wk.pot(ys_new))), 2n+N) == True{} : Bool}:
   +n = List.length(&2, U32, L)
   +sf = Pg.Term.size(f)
   +m = Nat.mul(2n, sf)
-  +pN = Wk.wk.pot(Lg.St.cells(M1), ca_new)
-  +pO = Wk.wk.pot(Lg.St.cells(M), ca)
+  +pN = Wk.wk.pot(ys_new)
+  +pO = Wk.wk.pot(ys_old)
   +Ln = List.length(&2, U32, L_new)
   +lhs = Nat.add(Ln, Nat.add(m, pN))
   +X = Nat.add(m, pN)
@@ -1154,7 +1141,8 @@ def wa.hn_new(+q: Bk.Quan, +f: Bk.Term, +v: Nat,
       Equal.cong(Nat, Nat, z => Nat.add(z, X), Ln, 1n+n, hlen),
       Equal.cong(Nat, Nat, z => Nat.add(z, X), 1n+n, Nat.add(n, 1n), Equal.sym(Nat, Nat.add(n, 1n), 1n+n, wa.add_one_r(n)))),
     Wk.wk.nat_add_assoc(n, 1n, X))
-  +hstepm = N.le_rw_l(lhs, Nat.add(n, Nat.add(1n, X)), Nat.add(n, Nat.add(1n, Nat.add(m, 2n))), e_lhs1, h3)
+  +hstepm = N.le_rw_l(Nat.add(n, Nat.add(1n, X)), lhs, Nat.add(n, Nat.add(1n, Nat.add(m, 2n))),
+    Equal.sym(Nat, lhs, Nat.add(n, Nat.add(1n, X)), e_lhs1), h3)
   +h12 = N.le_succ(1n, 1n, N.le_refl(1n))
   +hin0 = N.add_mono(1n, 2n, Nat.add(m, 2n), Nat.add(m, 2n), h12, N.le_refl(Nat.add(m, 2n)))
   +hin1 = N.le_trans(Nat.add(1n, Nat.add(m, 2n)), Nat.add(2n, Nat.add(m, 2n)),
@@ -1170,7 +1158,8 @@ def wa.hn_new(+q: Bk.Quan, +f: Bk.Term, +v: Nat,
     Nat.add(n, Nat.add(Nat.add(2n, Nat.add(m, 2n)), pO)),
     Nat.add(n, Nat.add(Nat.mul(2n, Pg.Term.size(Bk.Term.App{q, f, Bk.Term.Var{v}})), pO)),
     Equal.cong(Nat, Nat, z => Nat.add(n, Nat.add(z, pO)),
-      Nat.add(2n, Nat.add(m, 2n)), Nat.mul(2n, Pg.Term.size(Bk.Term.App{q, f, Bk.Term.Var{v}})), Equal.sym(Nat, Nat.add(2n, Nat.add(m, 2n)), Nat.mul(2n, Pg.Term.size(Bk.Term.App{q, f, Bk.Term.Var{v}})), e_app2)),
+      Nat.add(2n, Nat.add(m, 2n)), Nat.mul(2n, Pg.Term.size(Bk.Term.App{q, f, Bk.Term.Var{v}})),
+      Equal.sym(Nat, Nat.mul(2n, Pg.Term.size(Bk.Term.App{q, f, Bk.Term.Var{v}})), Nat.add(2n, Nat.add(m, 2n)), e_app2)),
     hmid)
   +hfinal = N.le_trans(lhs, old, 2n+N, N.le_trans(lhs, Nat.add(n, Nat.add(1n, Nat.add(m, 2n))), old, hstepm, hmid_old),
     N.toLe(old, 2n+N, hn))
@@ -1209,7 +1198,7 @@ def wa.var_tail(+extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +cregs: List<&2, U32>,
   +hat_f: {Hp.V.is(Hp.V.at(x, Mout, tc_f, 0n), f) == True{} : Bool},
   +hwin_f: {Hp.ImgOK.within(Hp.V.cells(U32.to_nat(Lg.St.next(Mout)), Lg.St.cells(Mout), tc_f), x) == True{} : Bool},
   +hn_f: {Nat.is_le(Nat.add(List.length(&2, U32, L_new),
-    Nat.add(Nat.mul(2n, Pg.Term.size(f)), Wk.wk.pot(Lg.St.cells(Mout), newcell))), 2n+N) == True{} : Bool},
+    Nat.add(Nat.mul(2n, Pg.Term.size(f)), Wk.wk.pot(ys_new))), 2n+N) == True{} : Bool},
   +hhw_f: {R.Hw(st0, Mout, Hp.Cx.fi(x), N) == True{} : Bool},
   +hst_f: {Nat.is_le(R.Stat(Mout), R.Stat(st0)) == True{} : Bool},
   +hfx_f: {Lg.St.fixed(Mout) == Lg.St.fixed(st0) : Lg.St.Fixed},
@@ -1348,13 +1337,13 @@ def wa.app_size_ge3(+q: Bk.Quan, +f: Bk.Term, +v: Nat) ->
     N.le_refl(1n), hsum)
 
 def wa.len_succ_le_N(+q: Bk.Quan, +f: Bk.Term, +v: Nat,
-  +L: List<&2, U32>, +ca: U32, +M: Cr.Cir.State, +N: Nat,
+  +L: List<&2, U32>, +ys: List<&2, A.Ag>, +N: Nat,
   +hn: {Nat.is_le(Nat.add(List.length(&2, U32, L),
-    Nat.add(Nat.mul(2n, Pg.Term.size(Bk.Term.App{q, f, Bk.Term.Var{v}})), Wk.wk.pot(Lg.St.cells(M), ca))), 2n+N) == True{} : Bool}) ->
+    Nat.add(Nat.mul(2n, Pg.Term.size(Bk.Term.App{q, f, Bk.Term.Var{v}})), Wk.wk.pot(ys))), 2n+N) == True{} : Bool}) ->
   {Nat.is_le(1n+List.length(&2, U32, L), N) == True{} : Bool}:
   +n = List.length(&2, U32, L)
   +s = Pg.Term.size(Bk.Term.App{q, f, Bk.Term.Var{v}})
-  +p = Wk.wk.pot(Lg.St.cells(M), ca)
+  +p = Wk.wk.pot(ys)
   +h3 = wa.app_size_ge3(q, f, v)
   +h6 = Wk.wk.nat_mul_le_r(2n, 3n, s, h3)
   +h46 = N.le_add_l(2n, 4n)
@@ -1376,3 +1365,12 @@ def wa.len_succ_le_N(+q: Bk.Quan, +f: Bk.Term, +v: Nat,
   +h2nN = N.le_rw_l(Nat.add(n, 2n), 2n+n, N, Wk.wk.nat_add_2(n), h2nN2)
   +h1n = N.weaken(1n+n, N, h2nN)
   Wk.wk.fromT(Nat.is_le(1n+n, N), h1n)
+
+def wa.walk_app_var_eq_leaf(+q: Bk.Quan, +f: Bk.Term, +v: Nat, +ds: List<&2, Bk.Def>,
+  +e: List<&2, A.Ag>, +ys: List<&2, A.Ag>,
+  +htk: {El.Term.takes(El.Term.head(f)) == False{} : Bool}) ->
+  {A.AM.walk(ds, Bk.Term.App{q, f, Bk.Term.Var{v}}, e, ys) == A.AW.leaf{Bk.Term.App{q, f, Bk.Term.Var{v}}, e, ys} : A.AW}:
+  %Equal.sym(Bool, El.Term.takes(El.Term.head(f)), False{}, htk) :
+    {A.AM.walk.app(_, A.AM.walk(ds, f, e, Con{A.AM.local(e, q, v), ys}),
+      Bk.Term.App{q, f, Bk.Term.Var{v}}, e, ys) == A.AW.leaf{Bk.Term.App{q, f, Bk.Term.Var{v}}, e, ys} : A.AW}
+  {==}

@@ -465,6 +465,7 @@ def wp.prj_live(unpack_fn: wp.UnpackSpec(), dec_fn: Wk.wk.DecSpec(), rel_fn: Wk.
   +extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +cregs: List<&2, U32>, +rs: List<&2, Hp.Rt>, +fs: List<&2, A.AF>,
   +chs: List<&2, Hp.Ch>, +st0: Cr.Cir.State, +N: Nat, +h: Bk.Term,
   ih: Wk.wk.IH(extra, x, cregs, rs, fs, chs, st0, N, Bk.Term.Prj{h}),
+  +hb: {Nat.is_le(List.length(&2, Hp.Rt, rs), 64n) == True{} : Bool},
   +q: Bk.Quan, +k: Bool, +ax: Bk.Term, +rest: List<&2, A.Ag>, +ca: U32,
   +M: Cr.Cir.State, +L: List<&2, U32>, +tc: U32, +ce: U32, +e: List<&2, A.Ag>, +sc: List<&2, U32>,
   +RS3: List<&2, U32>,
@@ -502,6 +503,7 @@ def wp.prj_if_w_proof(unpack_fn: wp.UnpackSpec(), dec_fn: Wk.wk.DecSpec(), rel_f
   +extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +cregs: List<&2, U32>, +rs: List<&2, Hp.Rt>, +fs: List<&2, A.AF>,
   +chs: List<&2, Hp.Ch>, +st0: Cr.Cir.State, +N: Nat, +h: Bk.Term,
   ih: Wk.wk.IH(extra, x, cregs, rs, fs, chs, st0, N, Bk.Term.Prj{h}),
+  +hb: {Nat.is_le(List.length(&2, Hp.Rt, rs), 64n) == True{} : Bool},
   +q: Bk.Quan, +k: Bool, +ax: Bk.Term, +rest: List<&2, A.Ag>, +ca: U32,
   +M: Cr.Cir.State, +L: List<&2, U32>, +tc: U32, +ce: U32, +e: List<&2, A.Ag>, +sc: List<&2, U32>,
   +RS3: List<&2, U32>,
@@ -613,7 +615,7 @@ def wp.prj_if_w_proof(unpack_fn: wp.UnpackSpec(), dec_fn: Wk.wk.DecSpec(), rel_f
                   hs, hreg2, hreg1),
                 h17, hL, wp.hw_wr(M, RS4, st0, Hp.Cx.fi(x), N, hhw), wp.stat_wr(M, RS4, st0, hst),
                 hfix4, wp.out_wr(M, RS4, st0, hout), wp.outn_wr(M, RS4, st0, houtn), hwn, hres)))))),
-    hzF => wp.prj_live(unpack_fn, dec_fn, rel_fn, extra, x, cregs, rs, fs, chs, st0, N, h, ih, q, k, ax, rest, ca,
+    hzF => wp.prj_live(unpack_fn, dec_fn, rel_fn, extra, x, cregs, rs, fs, chs, st0, N, h, ih hb, q, k, ax, rest, ca,
       M, L, tc, ce, e, sc, RS3, hs, hsc, himg, hat, hwin, hn, hhw, hst, hfx, hout, houtn,
       h0, h1, h2, h3, h4, h5, h6, h7, hlen3, hzF))
 
@@ -621,6 +623,7 @@ def wp.prj_step(unpack_fn: wp.UnpackSpec(), dec_fn: Wk.wk.DecSpec(), rel_fn: Wk.
   +extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +cregs: List<&2, U32>, +rs: List<&2, Hp.Rt>, +fs: List<&2, A.AF>,
   +chs: List<&2, Hp.Ch>, +st0: Cr.Cir.State, +N: Nat, +h: Bk.Term,
   ih: Wk.wk.IH(extra, x, cregs, rs, fs, chs, st0, N, Bk.Term.Prj{h}),
+  +hb: {Nat.is_le(List.length(&2, Hp.Rt, rs), 64n) == True{} : Bool},
   +M: Cr.Cir.State, +L: List<&2, U32>, +tc: U32, +ce: U32, +e: List<&2, A.Ag>, +ca: U32, +ys: List<&2, A.Ag>, +sc: List<&2, U32>,
   +hs: {Hp.H(x, Wk.wk.with_regs(M, cregs), L, rs, fs, Con{Hp.Ch{ce, e}, Con{Hp.Ch{ca, ys}, chs}}) == True{} : Bool},
   +hsc: {List.length(&2, U32, sc) == 12n : Nat},
@@ -795,14 +798,15 @@ def wp.prj_step(unpack_fn: wp.UnpackSpec(), dec_fn: Wk.wk.DecSpec(), rel_fn: Wk.
             wp.set_seq_wr(funcs, True{}, 6n, Mc.M.f(2n, Mc.M.g(5n)), Mc.M.do([wp.prj_if_w()]),
               M, RS2, b, K, wx, he6, hr6,
               wp.tot_then_nop(funcs, True{}, wp.prj_if_w(), Wk.wk.with_regs(M, RS3), b, K,
-                wp.prj_if_w_proof(unpack_fn, dec_fn, rel_fn, extra, x, cregs, rs, fs, chs, st0, N, h, ih,
+                wp.prj_if_w_proof(unpack_fn, dec_fn, rel_fn, extra, x, cregs, rs, fs, chs, st0, N, h, ih hb,
                   q, k, ax, rest, ca, M, L, tc, ce, e, sc, RS3, hs, hsc, himg, hat, hwin, hn, hhw, hst, hfx, hout, houtn,
                   h0b, h1b, h2b, h3b, h4b, hget5_3, hget6_3, hget7_3, hlen3))))))
 
 def wp.walk_prj(unpack_fn: wp.UnpackSpec(), dec_fn: Wk.wk.DecSpec(), rel_fn: Wk.wk.RelSpec(),
   +extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +cregs: List<&2, U32>, +rs: List<&2, Hp.Rt>, +fs: List<&2, A.AF>,
   +chs: List<&2, Hp.Ch>, +st0: Cr.Cir.State, +N: Nat, +h: Bk.Term,
-  ih: Wk.wk.IH(extra, x, cregs, rs, fs, chs, st0, N, Bk.Term.Prj{h})) ->
+  ih: Wk.wk.IH(extra, x, cregs, rs, fs, chs, st0, N, Bk.Term.Prj{h}),
+  +hb: {Nat.is_le(List.length(&2, Hp.Rt, rs), 64n) == True{} : Bool}) ->
   Wk.wk.Rec(extra, x, cregs, rs, fs, chs, st0, N, Bk.Term.Prj{h}):
   M => L => tc => ce => e => ca => ys => sc => hs => hsc => himg => hat => hwin => hn => hhw => hst => hfx => hout => houtn => (
     +sub = {Bk.Term.Prj{h} : Bk.Term}
@@ -814,5 +818,5 @@ def wp.walk_prj(unpack_fn: wp.UnpackSpec(), dec_fn: Wk.wk.DecSpec(), rel_fn: Wk.
     +etg = Wk.wk.tag_of(x, M, tc, sub, 11, wp.hk11(), hat, wp.hk2(h))
     +hic = Wk.wk.hic(x, M, cregs, L, rs, fs, Con{Hp.Ch{ce, e}, Con{Hp.Ch{ca, ys}, chs}}, tc, hs, himg)
     Wk.wk.loop_step(R.Funcs(extra), M, RS0, b, Q, tc, 11, {==}, {==}, hic, etg,
-      wp.prj_step(unpack_fn, dec_fn, rel_fn, extra, x, cregs, rs, fs, chs, st0, N, h, ih,
+      wp.prj_step(unpack_fn, dec_fn, rel_fn, extra, x, cregs, rs, fs, chs, st0, N, h, ih hb,
         M, L, tc, ce, e, ca, ys, sc, hs, hsc, himg, hat, hwin, hn, hhw, hst, hfx, hout, houtn)))
