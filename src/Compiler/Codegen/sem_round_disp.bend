@@ -1865,7 +1865,7 @@ def rdp.post.map(code: Nat, +x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +s0: A.A
                     case 0n:
                       ?TODO
                     case 1n+c5:
-                      Empty.absurd(Mv.Disp.post.of(1n+1n+1n+1n+1n+c5, x, s0, cap, sd, L, fs, q, g, a, k, A2), hpo)
+                      Empty.absurd(Mv.Disp.post.of(1n+1n+1n+1n+1n+c5, x, s0, cap, sd, L, fs, q, g, a, k, rdp.after(Lg.St.regs(sd), st2)), hpo)
 
 # =============================================================================
 # 5. Dispatch: DispatchOk gives Mv.Dispatch
@@ -2098,9 +2098,9 @@ def rdp.run.at(+extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +meta: Mc.Img.Trie, +cg
       +hs = mc(k, (%ef : {U32.is_ne(Mv.Disp.id(_), 0) == True{} : Bool}; hid))
       +hABC = K.bool.and_l(mA && mB && mC, mD, hs)
       +hAB = K.bool.and_l(mA && mB, mC, hABC)
-      +hA = (%efs : {U32.is_eq(Mv.Disp.id(_), Cg.Cg.info.id(fc)) == True{} : Bool}; K.bool.and_l(mA, mB, hAB))
-      +hB = (%efs : {Nat.is_eq(U32.to_nat(Mv.Disp.ar(_)), ar) == True{} : Bool}; K.bool.and_r(mA, mB, hAB))
-      +hC = (%efs : {U32.is_eq(Mv.Disp.qm(_), qmk) == True{} : Bool}; K.bool.and_r(mA && mB, mC, hABC))
+      +hA : {U32.is_eq(Mv.Disp.id(cm), Cg.Cg.info.id(fc)) == True{} : Bool} = (%efs : {U32.is_eq(Mv.Disp.id(_), Cg.Cg.info.id(fc)) == True{} : Bool}; K.bool.and_l(mA, mB, hAB))
+      +hB : {Nat.is_eq(U32.to_nat(Mv.Disp.ar(cm)), ar) == True{} : Bool} = (%efs : {Nat.is_eq(U32.to_nat(Mv.Disp.ar(_)), ar) == True{} : Bool}; K.bool.and_r(mA, mB, hAB))
+      +hC : {U32.is_eq(Mv.Disp.qm(cm), qmk) == True{} : Bool} = (%efs : {U32.is_eq(Mv.Disp.qm(_), qmk) == True{} : Bool}; K.bool.and_r(mA && mB, mC, hABC))
       +cid = Mv.Disp.id(cm)
       +callee = rdp.callee(s, nregs)
       +P1 = U32.is_ne(cid, 0)
@@ -2130,10 +2130,10 @@ def rdp.run.at(+extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +meta: Mc.Img.Trie, +cg
       # the call term's bound
       +ect = rdp.ect(q, g, a, k, eh)
       hfr(fs, q, g, a, et, Lg.Tot.with(funcs, Mv.Disp.call(), s, B, sd2 => Mv.Disp.post.of(U32.to_nat(Lg.St.reg(sd2, Mc.R.wok())), x, s0, cap, s, L, fs, q, g, a, k, sd2), Lg.No), tb, hfrm => tb0 =>
-        +tb1 = (%et : SS.TermBound(ds, _, bd); tb0)
-        +tb2 = SR.sr.tb.plugs(ds, fs, app, kk, S, cap, hfs, tb1)
-        +tb3 = (%Equal.sym(Bk.Term, SS.CallTerm(k, args), app, ect) : SS.TermBound(ds, _, bd); tb2)
-        +exec = F(callee, L, k, cid, ar, qmk, args, [], sp0, fs, bd, hpre, hcgh, tb3, hfrm)
+        tb1 : SS.TermBound(ds, A.AF.plugs(fs, app), bd) = (%et : SS.TermBound(ds, _, bd); tb0)
+        tb2 : SS.TermBound(ds, app, bd) = SR.sr.tb.plugs(ds, fs, app, kk, S, cap, hfs, tb1)
+        tb3 : SS.TermBound(ds, SS.CallTerm(k, args), bd) = (%Equal.sym(Bk.Term, SS.CallTerm(k, args), app, ect) : SS.TermBound(ds, _, bd); tb2)
+        exec = F(callee, L, k, cid, ar, qmk, args, [], sp0, fs, bd, hpre, hcgh, tb3, hfrm)
         rdp.call(funcs, s, B,
           sd2 => Mv.Disp.post.of(U32.to_nat(Lg.St.reg(sd2, Mc.R.wok())), x, s0, cap, s, L, fs, q, g, a, k, sd2),
           nregs, body,
@@ -2171,7 +2171,7 @@ def rdp.disp(+extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +meta: Mc.Img.Trie, +cg: 
 def rdp.st.mp(+p: List<&2, Word(8n)>, +ds: List<&2, Bk.Def>, +k: U32, +first: U32,
   +rd: {Bk.Book.read(p) == Some{ds} : Maybe<List<&2, Bk.Def>>},
   +small: {Mc.Img.small(p, 0) == True{} : Bool}) -> VM.MetaPrimOk(I.Cx.of(ds, k, first), Img.SI.meta(ds)):
-  ?TODO
+  Img.si.metaprim.ok(ds, k, first)
 
 def rdp.st.mc(+p: List<&2, Word(8n)>, +ds: List<&2, Bk.Def>,
   +rd: {Bk.Book.read(p) == Some{ds} : Maybe<List<&2, Bk.Def>>},
@@ -2186,19 +2186,18 @@ def rdp.st.imf(+p: List<&2, Word(8n)>, +ds: List<&2, Bk.Def>, +i: List<&2, Word(
   rdp.ImgRm(I.Cx.of(ds, k, first), Img.SI.meta(ds)):
   ?TODO
 
-# the room of the frames at a redex (memroom's mr.froom.disp and mr.frs.disp);
-# the bound is copied, one copy for each
-def rdp.st.fr.go(+ds: List<&2, Bk.Def>, +x: Hp.Cx, +s0: A.AS, +kk: Nat, +S: Nat, +cap: Nat,
-  +hpk: {Nat.is_le(Me.Peak(ds, 6144n, S), cap) == True{} : Bool},
+# the room of the frames at a redex; the bound is copied, one copy for each
+def rdp.st.fr.go(+x: Hp.Cx, +s0: A.AS, +kk: Nat, +S: Nat, +cap: Nat,
+  +hpk: {Nat.is_le(Me.Peak(Hp.Cx.ds(x), 6144n, S), cap) == True{} : Bool},
   +fs: List<&2, A.AF>, +q: Bk.Quan, +g: Bk.Term, +a: Bk.Term,
   +et: {A.AS.term(s0) == A.AF.plugs(fs, Bk.Term.App{q, g, a}) : Bk.Term},
-  -G: Type, tb: SS.TermBound(ds, A.AS.term(s0), SS.Bound.fin{kk, S, cap}),
-  f: SS.FRoom(x, [], fs, SS.Bound.fin{kk, S, cap}) -> SS.TermBound(ds, A.AS.term(s0), SS.Bound.fin{kk, S, cap}) -> G) -> G:
+  -G: Type, tb: SS.TermBound(Hp.Cx.ds(x), A.AS.term(s0), SS.Bound.fin{kk, S, cap}),
+  f: SS.FRoom(x, [], fs, SS.Bound.fin{kk, S, cap}) -> SS.TermBound(Hp.Cx.ds(x), A.AS.term(s0), SS.Bound.fin{kk, S, cap}) -> G) -> G:
   (+n, r) = tb
   (+u, h0) = r
-  +h : {Nat.is_le(n, kk) && SS.Eval.peak(ds, n, A.AS.term(s0), u, S) && El.Eval.vals(ds, u, False{}) == True{} : Bool} = h0
-  +tbp = (%et : SS.TermBound(ds, _, SS.Bound.fin{kk, S, cap}); (n, (u, h)))
-  +hF = MR.mr.frs.disp(ds, fs, q, g, a, kk, S, cap, tbp)
+  +h : {Nat.is_le(n, kk) && SS.Eval.peak(Hp.Cx.ds(x), n, A.AS.term(s0), u, S) && El.Eval.vals(Hp.Cx.ds(x), u, False{}) == True{} : Bool} = h0
+  tbp : SS.TermBound(Hp.Cx.ds(x), A.AF.plugs(fs, Bk.Term.App{q, g, a}), SS.Bound.fin{kk, S, cap}) = (%et : SS.TermBound(Hp.Cx.ds(x), _, SS.Bound.fin{kk, S, cap}); (n, (u, h)))
+  +hF = MR.mr.frs.disp(Hp.Cx.ds(x), fs, q, g, a, kk, S, cap, tbp)
   f(MR.mr.froom.disp(x, fs, kk, S, cap, hpk, hF), (n, (u, h)))
 
 # the room of the frames at a redex (memroom's mr.froom.disp and mr.frs.disp)
@@ -2206,7 +2205,7 @@ def rdp.st.fr(+ds: List<&2, Bk.Def>, +k: U32, +first: U32, +s: A.AS, +kk: Nat, +
   +hpk: {Nat.is_le(Me.Peak(ds, 6144n, S), cap) == True{} : Bool}) ->
   rdp.FR(I.Cx.of(ds, k, first), s, kk, S, cap):
   +fs => +q => +g => +a => +et => G => tb => f =>
-    rdp.st.fr.go(ds, I.Cx.of(ds, k, first), s, kk, S, cap, hpk, fs, q, g, a, et, G, tb, f)
+    rdp.st.fr.go(I.Cx.of(ds, k, first), s, kk, S, cap, hpk, fs, q, g, a, et, G, tb, f)
 
 # cg.round.disp, with its premises
 def rdp.round_disp(

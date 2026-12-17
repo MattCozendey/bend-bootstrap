@@ -19,6 +19,7 @@ import ../Machine/canon/spec.bend as C
 import ../Machine/am/spec.bend as A
 import ../Machine/heap/spec.bend as Hp
 import ../Machine/image/spec.bend as I
+import ../Machine/routines/spec.bend as R
 import ../Machine/memory/impl.bend as MeI
 import ./impl.bend as Cg
 import ./sem_spec.bend as SS
@@ -166,7 +167,7 @@ def pm.tp.of(
               (+L2, h1) = h
               (+u, h2) = h1
               (hb, ho) = h2
-              +ho2 = pm.or2_s0(Hp.Cx.ds(x), target, u, bd, k,
+              ho2 = pm.or2_s0(Hp.Cx.ds(x), target, u, bd, k,
                 SS.Eval.stuck(Hp.Cx.ds(x), target) & SS.Eval.stuck(Hp.Cx.ds(x), u),
                 {loop_in && C.Term.is_eq(u, SS.CallTerm(self_k, p_args)) == True{} : Bool}, ho)
               (L2, (u, (pm.last(
@@ -428,3 +429,90 @@ def pm.bd_room(+x: Hp.Cx, +n: Nat, +L: List<&2, U32>, +e: Bk.Term, bd: SS.Bound,
     N.le_trans(n, 4n, Nat.mul(4n, Pg.Term.size(e)), N.toLe(n, 4n, hn),
       N.le_rw_l(Nat.mul(4n, 1n), 4n, Nat.mul(4n, Pg.Term.size(e)), {==}, N.mul_mono_r(4n, 1n, Pg.Term.size(e), pm.size_pos(e)))),
     her)
+
+# ERoom for the children of a node
+# --------------------------------
+
+def pm.le_sub(+a: Nat, k: Nat, c: Nat, h: N.Le(Nat.add(k, a), c)) -> N.Le(a, Nat.sub(c, k)):
+  match k c:
+    case 0n 0n:
+      h
+    case 0n 1n+cp:
+      h
+    case 1n+kp 0n:
+      Empty.absurd(N.Le(a, 0n), h)
+    case 1n+kp 1n+cp:
+      pm.le_sub(a, kp, cp, h)
+
+def pm.sub_add(+a: Nat, k: Nat, c: Nat, h: N.Le(a, Nat.sub(c, k)), hk: N.Le(k, c)) -> N.Le(Nat.add(k, a), c):
+  match k c:
+    case 0n 0n:
+      h
+    case 0n 1n+cp:
+      h
+    case 1n+kp 0n:
+      Empty.absurd(N.Le(1n+Nat.add(kp, a), 0n), hk)
+    case 1n+kp 1n+cp:
+      pm.sub_add(a, kp, cp, h, hk)
+
+def pm.rearr(+k: Nat, +l: Nat, +m: Nat) -> {Nat.add(k, Nat.add(l, m)) == Nat.add(l, Nat.add(k, m)) : Nat}:
+  Equal.trans(Nat, Nat.add(k, Nat.add(l, m)), Nat.add(Nat.add(k, l), m), Nat.add(l, Nat.add(k, m)),
+    Equal.sym(Nat, Nat.add(Nat.add(k, l), m), Nat.add(k, Nat.add(l, m)), MR.mr.add_assoc(k, l, m)),
+    Equal.trans(Nat, Nat.add(Nat.add(k, l), m), Nat.add(Nat.add(l, k), m), Nat.add(l, Nat.add(k, m)),
+      Equal.cong(Nat, Nat, z => Nat.add(z, m), Nat.add(k, l), Nat.add(l, k), pm.add_comm(k, l)),
+      MR.mr.add_assoc(l, k, m)))
+
+# a child c of e, with k cells kept for the rest of e, gets ERoom under BdShrink(bd, k)
+def pm.eroom.child(+L: List<&2, U32>, +e: Bk.Term, +c: Bk.Term, bd: SS.Bound, +k: Nat, her: SS.ERoom(L, e, bd),
+  hk: N.Le(Nat.add(k, Nat.mul(4n, Pg.Term.size(c))), Nat.mul(4n, Pg.Term.size(e)))) -> SS.ERoom(L, c, SS.BdShrink(bd, k)):
+  match bd:
+    case SS.Bound.any{}:
+      Unit{}
+    case SS.Bound.fin{_, _, +cap}:
+      +l = List.length(&2, U32, L)
+      +mc = Nat.mul(4n, Pg.Term.size(c))
+      +me = Nat.mul(4n, Pg.Term.size(e))
+      +h1 = N.le_trans(Nat.add(l, Nat.add(k, mc)), Nat.add(l, me), cap,
+        N.add_mono(l, l, Nat.add(k, mc), me, N.le_refl(l), hk), N.toLe(Nat.add(l, me), cap, her))
+      +h2 = N.le_rw_l(Nat.add(l, Nat.add(k, mc)), Nat.add(k, Nat.add(l, mc)), cap,
+        Equal.sym(Nat, Nat.add(k, Nat.add(l, mc)), Nat.add(l, Nat.add(k, mc)), pm.rearr(k, l, mc)), h1)
+      MeI.me.fromT(Nat.is_le(Nat.add(l, mc), Nat.sub(cap, k)), pm.le_sub(Nat.add(l, mc), k, cap, h2))
+
+# ERoom under BdShrink(bd, k) gives ERoom under bd
+def pm.eroom.wk(+L: List<&2, U32>, +c: Bk.Term, bd: SS.Bound, +k: Nat, h: SS.ERoom(L, c, SS.BdShrink(bd, k))) ->
+  SS.ERoom(L, c, bd):
+  match bd:
+    case SS.Bound.any{}:
+      Unit{}
+    case SS.Bound.fin{_, _, +cap}:
+      +a = Nat.add(List.length(&2, U32, L), Nat.mul(4n, Pg.Term.size(c)))
+      MeI.me.fromT(Nat.is_le(a, cap), N.le_trans(a, Nat.sub(cap, k), cap, N.toLe(a, Nat.sub(cap, k), h), MR.mr.sub_le(cap, k)))
+
+# after a child that ran under BdShrink(bd, k1) (k1 cells kept for the rest of e),
+# the next child c, with k2 cells kept after it, gets ERoom under BdShrink(bd, k2)
+def pm.eroom.next(+x: Hp.Cx, +st: Cr.Cir.State, +st1: Cr.Cir.State, +L0: List<&2, U32>, +L1: List<&2, U32>,
+  +e: Bk.Term, +c: Bk.Term, bd: SS.Bound, +k1: Nat, +k2: Nat,
+  her: SS.ERoom(L0, e, bd), hk1: N.Le(k1, Nat.mul(4n, Pg.Term.size(e))),
+  +hm: {SS.MemOk(x, st, st1, L1, SS.BdShrink(bd, k1)) == True{} : Bool},
+  hk: N.Le(Nat.add(k2, Nat.mul(4n, Pg.Term.size(c))), k1)) -> SS.ERoom(L1, c, SS.BdShrink(bd, k2)):
+  match bd:
+    case SS.Bound.any{}:
+      Unit{}
+    case SS.Bound.fin{_, _, +cap}:
+      +l0 = List.length(&2, U32, L0)
+      +l1 = List.length(&2, U32, L1)
+      +mc = Nat.mul(4n, Pg.Term.size(c))
+      +me = Nat.mul(4n, Pg.Term.size(e))
+      +fi = Hp.Cx.fi(x)
+      +c1 = Nat.sub(cap, k1)
+      +hl1 = K.bool.and_l(Nat.is_le(l1, c1), R.Hw(st, st1, fi, c1),
+        K.bool.and_l(Nat.is_le(l1, c1) && R.Hw(st, st1, fi, c1), Nat.is_le(R.Stat(st1), R.Stat(st)), hm))
+      +hkc = N.le_trans(k1, me, cap, hk1,
+        N.le_trans(me, Nat.add(l0, me), cap, N.le_add_l(l0, me), N.toLe(Nat.add(l0, me), cap, her)))
+      +h0 = pm.sub_add(l1, k1, cap, N.toLe(l1, c1, hl1), hkc)
+      +h1 = N.le_trans(Nat.add(l1, Nat.add(k2, mc)), Nat.add(l1, k1), cap,
+        N.add_mono(l1, l1, Nat.add(k2, mc), k1, N.le_refl(l1), hk),
+        N.le_rw_l(Nat.add(k1, l1), Nat.add(l1, k1), cap, pm.add_comm(k1, l1), h0))
+      +h2 = N.le_rw_l(Nat.add(l1, Nat.add(k2, mc)), Nat.add(k2, Nat.add(l1, mc)), cap,
+        Equal.sym(Nat, Nat.add(k2, Nat.add(l1, mc)), Nat.add(l1, Nat.add(k2, mc)), pm.rearr(k2, l1, mc)), h1)
+      MeI.me.fromT(Nat.is_le(Nat.add(l1, mc), Nat.sub(cap, k2)), pm.le_sub(Nat.add(l1, mc), k2, cap, h2))

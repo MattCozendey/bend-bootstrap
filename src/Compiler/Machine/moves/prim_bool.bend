@@ -181,6 +181,23 @@ def ppb.eval_is_lab(+x: Hp.Cx, +st: Cr.Cir.State, +e: Cr.Cir.Expr, +g: Nat, +c: 
     U32.is_eq(Hp.Tg(m, c), 13), RO.out.is_lab(t), RO.out.lab_test(x, m, g, c, t, htm), eand2)
   RO.out.eval_is_lab_fin(t, x, m, st, e, g, c, i, name, htm, hk, eand3)
 
+# the continuation of the read
+def ppb.KT(+u: Cr.Cir.State, +r: Nat, +dst: Nat, +c: U32, +t: Bk.Term, -Q: Cr.Cir.State -> Type, -P: Cr.Cir.State -> Type) -> Type:
+  @+v: U32 -> @+s2: Cr.Cir.State -> P(s2) -> @+hv: {Lg.Reg(s2, dst) == Some{v} : Maybe<&2, U32>} ->
+     @+hc: {Lg.St.cells(s2) == Lg.St.cells(u) : Cr.Cir.Cells} ->
+     @+hr2: {Lg.Reg(s2, r) == Some{c} : Maybe<&2, U32>} ->
+     Or({U32.is_lt(v, 2) == False{} : Bool}, (&bb:Bool -> Pair({v == Bool.to_u32(bb) : U32}, {t == Pr.T.bool(bb) : Bk.Term}))) -> Q(s2)
+
+def ppb.CL(+dst: Nat, -P: Cr.Cir.State -> Type) -> Type:
+  @+s: Cr.Cir.State -> @+v: U32 -> P(s) -> P(Lg.St.set(s, dst, v))
+
+def ppb.set_set(u: Cr.Cir.State, +d: Nat, +w: U32, +v: U32) ->
+  {Lg.St.set(Lg.St.set(u, d, w), d, v) == Lg.St.set(u, d, v) : Cr.Cir.State}:
+  match u:
+    case Cr.Cir.State{regs, cells, free, next, first, image, pages, limit, input, out, outn}:
+      Equal.cong(List<&2, U32>, Cr.Cir.State, z => Cr.Cir.State{z, cells, free, next, first, image, pages, limit, input, out, outn},
+        List.set(&2, U32, List.set(&2, U32, regs, d, w), d, v), List.set(&2, U32, regs, d, v), MvC.cl.list_set_set(U32, regs, d, w, v))
+
 # dst = v (a constant) in the state u0, the read so far kept
 def ppb.fin(+funcs: List<&2, Cr.Cir.Func>, +u: Cr.Cir.State, +u0: Cr.Cir.State, +r: Nat, +dst: Nat, +c: U32, +t: Bk.Term, +b: Nat,
   -Q: Cr.Cir.State -> Type, -H: U32 -> Cr.Cir.State -> Type, -P: Cr.Cir.State -> Type, +v: U32,
@@ -188,16 +205,16 @@ def ppb.fin(+funcs: List<&2, Cr.Cir.Func>, +u: Cr.Cir.State, +u0: Cr.Cir.State, 
   +hne: {Nat.is_eq(dst, r) == False{} : Bool},
   +hlt0: {Nat.is_lt(dst, Lg.St.nregs(u0)) == True{} : Bool},
   +hc0: {Lg.St.cells(u0) == Lg.St.cells(u) : Cr.Cir.Cells},
-  p0: P(u0),
-  cl: @+s: Cr.Cir.State -> @+v: U32 -> P(s) -> P(Lg.St.set(s, dst, v)),
-  k: @+v: U32 -> @+s2: Cr.Cir.State -> P(s2) -> @+hv: {Lg.Reg(s2, dst) == Some{v} : Maybe<&2, U32>} ->
-     @+hc: {Lg.St.cells(s2) == Lg.St.cells(u) : Cr.Cir.Cells} ->
-     @+hr2: {Lg.Reg(s2, r) == Some{c} : Maybe<&2, U32>} ->
-     Or({U32.is_lt(v, 2) == False{} : Bool}, (&bb:Bool -> Pair({v == Bool.to_u32(bb) : U32}, {t == Pr.T.bool(bb) : Bk.Term}))) -> Q(s2),
+  +ess: {Lg.St.set(u0, dst, v) == Lg.St.set(u, dst, v) : Cr.Cir.State},
+  pk: Pair(P(u), Pair(ppb.CL(dst, P), ppb.KT(u, r, dst, c, t, Q, P))),
   hb: ppb.B(t, v)) ->
   Lg.Tot.with(funcs, Mc.M.set(dst, Mc.M.c(v)), u0, b, Q, H):
+  (p0, ck) = pk
+  (cl, k) = ck
   MvC.cl.tot_set(funcs, dst, Mc.M.c(v), u0, b, Q, H, v, {==}, hlt0,
-    k(v, Lg.St.set(u0, dst, v), cl(u0, v, p0), MvC.cl.reg_set_eq(u0, dst, v, hlt0),
+    k(v, Lg.St.set(u0, dst, v),
+      RO.out.tr(Cr.Cir.State, P, Lg.St.set(u, dst, v), Lg.St.set(u0, dst, v),
+        Equal.sym(Cr.Cir.State, Lg.St.set(u0, dst, v), Lg.St.set(u, dst, v), ess), cl(u, v, p0)), MvC.cl.reg_set_eq(u0, dst, v, hlt0),
       Equal.trans(Cr.Cir.Cells, Lg.St.cells(Lg.St.set(u0, dst, v)), Lg.St.cells(u0), Lg.St.cells(u), PP.pp.cells_set(u0, dst, v), hc0),
       PP.pp.reg_keep(u0, dst, v, r, c, hlt0, hne, hr0), hb))
 
@@ -216,12 +233,7 @@ def ppb.lab_case(+funcs: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +u: Cr.Cir.State, +r:
   +hl: {Bool.and(RO.out.is_lab_eq(a2, Pg.Program.name.unit()), RO.out.is_lab(a1)) == True{} : Bool},
   +kt: RO.Out.KLab.ok(Hp.Cx.ks(x), Mc.N.true(), Pg.Program.name.true()),
   +kf: RO.Out.KLab.ok(Hp.Cx.ks(x), Mc.N.false(), Pg.Program.name.false()),
-  p: P(u),
-  cl: @+s: Cr.Cir.State -> @+v: U32 -> P(s) -> P(Lg.St.set(s, dst, v)),
-  k: @+v: U32 -> @+s2: Cr.Cir.State -> P(s2) -> @+hv: {Lg.Reg(s2, dst) == Some{v} : Maybe<&2, U32>} ->
-     @+hc: {Lg.St.cells(s2) == Lg.St.cells(u) : Cr.Cir.Cells} ->
-     @+hr2: {Lg.Reg(s2, r) == Some{c} : Maybe<&2, U32>} ->
-     Or({U32.is_lt(v, 2) == False{} : Bool}, (&bb:Bool -> Pair({v == Bool.to_u32(bb) : U32}, {t == Pr.T.bool(bb) : Bk.Term}))) -> Q(s2)) ->
+  pk: Pair(P(u), Pair(ppb.CL(dst, P), ppb.KT(u, r, dst, c, t, Q, P)))) ->
   Lg.Tot.with(funcs, ppb.s_lab(r, dst), u, b, Q, H):
   +m = Lg.St.cells(u)
   +c2 = Hp.Fd(2n, m, c)
@@ -245,32 +257,34 @@ def ppb.lab_case(+funcs: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +u: Cr.Cir.State, +r:
     +hr1 = PP.pp.reg_keep(u, dst, w, r, c, hlt, hne, hr)
     +hc1 = PP.pp.cells_set(u, dst, w)
     +ew1 = MvC.cl.reg_set_eq(u, dst, w, hlt)
+    -F1 = Pair(P(u), Pair(ppb.CL(dst, P), ppb.KT(u, r, dst, c, t, Q, P)))
     MvC.cl.tot_seq_set(funcs, dst, Mc.M.f(2n, Mc.M.f(2n, Mc.M.g(r))), Mc.M.do([ppb.s_if2(dst)]), u, b, Q, H, w, ew, hlt,
       PP.pp.seq_nop(funcs, ppb.s_if2(dst), u1, b, Q, H,
-        PP.pp.if_b(funcs, Mc.M.eq(Mc.M.g(dst), Mc.M.c(Mc.N.true())), Mc.M.set(dst, Mc.M.c(1)),
+        PP.pp.if_bf(funcs, Mc.M.eq(Mc.M.g(dst), Mc.M.c(Mc.N.true())), Mc.M.set(dst, Mc.M.c(1)),
           Mc.M.if(Mc.M.eq(Mc.M.g(dst), Mc.M.c(Mc.N.false())), Mc.M.set(dst, Mc.M.c(0)), Mc.M.set(dst, Mc.M.c(2))),
           u1, b, Q, H, U32.is_eq(w, Mc.N.true()),
-          MvC.cl.eval_op(Cr.Cir.Op.eq{}, Mc.M.g(dst), Mc.M.c(Mc.N.true()), u1, w, Mc.N.true(), ew1, {==}),
-          +hw =>
+          MvC.cl.eval_op(Cr.Cir.Op.eq{}, Mc.M.g(dst), Mc.M.c(Mc.N.true()), u1, w, Mc.N.true(), ew1, {==}), F1,
+          +hw => pk1 =>
             +hn = Equal.trans(Bool, Sd.Name.is_eq(kk, Pg.Program.name.true()), U32.is_eq(w, Mc.N.true()), True{},
               Equal.sym(Bool, U32.is_eq(w, Mc.N.true()), Sd.Name.is_eq(kk, Pg.Program.name.true()), lct), hw)
             +etb = ppb.bit_eq(t, q, a1, a2, kk, Pg.Program.name.true(), True{}, et, hq, ea1,
               RO.out.name_eq_ok(kk, Pg.Program.name.true(), hn), ea2, {==})
-            ppb.fin(funcs, u, u1, r, dst, c, t, b, Q, H, P, 1, hr1, hne, hlt1, hc1, cl(u, w, p), cl, k,
+            ppb.fin(funcs, u, u1, r, dst, c, t, b, Q, H, P, 1, hr1, hne, hlt1, hc1, ppb.set_set(u, dst, w, 1), pk1,
               Inr{(True{}, ({==}, etb))}),
-          +hw0 =>
-            PP.pp.if_b(funcs, Mc.M.eq(Mc.M.g(dst), Mc.M.c(Mc.N.false())), Mc.M.set(dst, Mc.M.c(0)), Mc.M.set(dst, Mc.M.c(2)),
+          +hw0 => pk1 =>
+            PP.pp.if_bf(funcs, Mc.M.eq(Mc.M.g(dst), Mc.M.c(Mc.N.false())), Mc.M.set(dst, Mc.M.c(0)), Mc.M.set(dst, Mc.M.c(2)),
               u1, b, Q, H, U32.is_eq(w, Mc.N.false()),
-              MvC.cl.eval_op(Cr.Cir.Op.eq{}, Mc.M.g(dst), Mc.M.c(Mc.N.false()), u1, w, Mc.N.false(), ew1, {==}),
-              +hw =>
+              MvC.cl.eval_op(Cr.Cir.Op.eq{}, Mc.M.g(dst), Mc.M.c(Mc.N.false()), u1, w, Mc.N.false(), ew1, {==}), F1,
+              +hw => pk2 =>
                 +hn = Equal.trans(Bool, Sd.Name.is_eq(kk, Pg.Program.name.false()), U32.is_eq(w, Mc.N.false()), True{},
                   Equal.sym(Bool, U32.is_eq(w, Mc.N.false()), Sd.Name.is_eq(kk, Pg.Program.name.false()), lcf), hw)
                 +etb = ppb.bit_eq(t, q, a1, a2, kk, Pg.Program.name.false(), False{}, et, hq, ea1,
                   RO.out.name_eq_ok(kk, Pg.Program.name.false(), hn), ea2, {==})
-                ppb.fin(funcs, u, u1, r, dst, c, t, b, Q, H, P, 0, hr1, hne, hlt1, hc1, cl(u, w, p), cl, k,
+                ppb.fin(funcs, u, u1, r, dst, c, t, b, Q, H, P, 0, hr1, hne, hlt1, hc1, ppb.set_set(u, dst, w, 0), pk2,
                   Inr{(False{}, ({==}, etb))}),
-              +_ =>
-                ppb.fin(funcs, u, u1, r, dst, c, t, b, Q, H, P, 2, hr1, hne, hlt1, hc1, cl(u, w, p), cl, k, Inl{{==}}))))))
+              +_ => pk2 =>
+                ppb.fin(funcs, u, u1, r, dst, c, t, b, Q, H, P, 2, hr1, hne, hlt1, hc1, ppb.set_set(u, dst, w, 2), pk2, Inl{{==}}), pk1),
+          pk))))
 
 # the pair branch, once t is a Q1 Tup
 def ppb.pair_tup(+funcs: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +u: Cr.Cir.State, +r: Nat, +dst: Nat, +c: U32, +t: Bk.Term, +gl: Nat, +b: Nat,
@@ -285,18 +299,13 @@ def ppb.pair_tup(+funcs: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +u: Cr.Cir.State, +r:
   +etg: {Hp.Tg(Lg.St.cells(u), c) == 10 : U32},
   +hcell: {Lg.St.is_cell(u, c) == True{} : Bool},
   +hoT: RO.Out.OkCell(x, Lg.St.cells(u), Lg.St.next(u), Lg.St.first(u), Lg.St.image(u), gl, c, Bk.Term.Tup{q, a1, a2}),
-  p: P(u),
-  cl: @+s: Cr.Cir.State -> @+v: U32 -> P(s) -> P(Lg.St.set(s, dst, v)),
-  k: @+v: U32 -> @+s2: Cr.Cir.State -> P(s2) -> @+hv: {Lg.Reg(s2, dst) == Some{v} : Maybe<&2, U32>} ->
-     @+hc: {Lg.St.cells(s2) == Lg.St.cells(u) : Cr.Cir.Cells} ->
-     @+hr2: {Lg.Reg(s2, r) == Some{c} : Maybe<&2, U32>} ->
-     Or({U32.is_lt(v, 2) == False{} : Bool}, (&bb:Bool -> Pair({v == Bool.to_u32(bb) : U32}, {t == Pr.T.bool(bb) : Bk.Term}))) -> Q(s2)) ->
+  pk: Pair(P(u), Pair(ppb.CL(dst, P), ppb.KT(u, r, dst, c, t, Q, P)))) ->
   Lg.Tot.with(funcs, Mc.M.if(ppb.c_lab(r), ppb.s_lab(r, dst), Mc.M.set(dst, Mc.M.c(2))), u, b, Q, H):
   +m = Lg.St.cells(u)
   +nx = Lg.St.next(u)
   +fi = Lg.St.first(u)
   +im = Lg.St.image(u)
-  -G = Lg.Tot.with(funcs, Mc.M.if(ppb.c_lab(r), ppb.s_lab(r, dst), Mc.M.set(dst, Mc.M.c(2))), u, b, Q, H)
+  -G = Pair(P(u), Pair(ppb.CL(dst, P), ppb.KT(u, r, dst, c, t, Q, P))) -> Lg.Tot.with(funcs, Mc.M.if(ppb.c_lab(r), ppb.s_lab(r, dst), Mc.M.set(dst, Mc.M.c(2))), u, b, Q, H)
   RO.out.ok_tup_kids(x, m, nx, fi, im, gl, c, q, a1, a2, hoT, etg, G, +f => +eg => +hoa => +hob =>
     +c2 = Hp.Fd(2n, m, c)
     +c3 = Hp.Fd(3n, m, c)
@@ -317,10 +326,11 @@ def ppb.pair_tup(+funcs: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +u: Cr.Cir.State, +r:
         U32.is_eq(Hp.Tg(m, c2), 13), RO.out.is_lab(a1), RO.out.lab_test(x, m, f, c2, a1, htm1), eq2)
       +ec = PP.pp.ev_and(Mc.M.last(r), Mc.M.eq(Mc.M.tag(Mc.M.f(2n, Mc.M.g(r))), Mc.M.c(Mc.T.lab())), u,
         RO.out.is_lab_eq(a2, Pg.Program.name.unit()), RO.out.is_lab(a1), el, eq2b)
-      PP.pp.if_b(funcs, ppb.c_lab(r), ppb.s_lab(r, dst), Mc.M.set(dst, Mc.M.c(2)), u, b, Q, H,
-        Bool.and(RO.out.is_lab_eq(a2, Pg.Program.name.unit()), RO.out.is_lab(a1)), ec,
-        +hl => ppb.lab_case(funcs, x, u, r, dst, c, t, gl, b, Q, H, P, hr, hne, hlt, hi, q, a1, a2, f, et, hq, hcell, hoa, hl, kt, kf, p, cl, k),
-        +_ => ppb.fin(funcs, u, u, r, dst, c, t, b, Q, H, P, 2, hr, hne, hlt, {==}, p, cl, k, Inl{{==}}))))
+      pk0 =>
+      PP.pp.if_bf(funcs, ppb.c_lab(r), ppb.s_lab(r, dst), Mc.M.set(dst, Mc.M.c(2)), u, b, Q, H,
+        Bool.and(RO.out.is_lab_eq(a2, Pg.Program.name.unit()), RO.out.is_lab(a1)), ec, Pair(P(u), Pair(ppb.CL(dst, P), ppb.KT(u, r, dst, c, t, Q, P))),
+        +hl => pk1 => ppb.lab_case(funcs, x, u, r, dst, c, t, gl, b, Q, H, P, hr, hne, hlt, hi, q, a1, a2, f, et, hq, hcell, hoa, hl, kt, kf, pk1),
+        +_ => pk1 => ppb.fin(funcs, u, u, r, dst, c, t, b, Q, H, P, 2, hr, hne, hlt, {==}, {==}, pk1, Inl{{==}}), pk0)))(pk)
 
 # the pair branch
 def ppb.pair(+funcs: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +u: Cr.Cir.State, +r: Nat, +dst: Nat, +c: U32, +t: Bk.Term, +gl: Nat, +b: Nat,
@@ -330,12 +340,7 @@ def ppb.pair(+funcs: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +u: Cr.Cir.State, +r: Nat
   +hlt: {Nat.is_lt(dst, Lg.St.nregs(u)) == True{} : Bool},
   +hi: {Hp.ImgOK(x, Lg.St.cells(u)) == True{} : Bool},
   +ho: RO.Out.OkCell(x, Lg.St.cells(u), Lg.St.next(u), Lg.St.first(u), Lg.St.image(u), gl, c, t),
-  p: P(u),
-  cl: @+s: Cr.Cir.State -> @+v: U32 -> P(s) -> P(Lg.St.set(s, dst, v)),
-  k: @+v: U32 -> @+s2: Cr.Cir.State -> P(s2) -> @+hv: {Lg.Reg(s2, dst) == Some{v} : Maybe<&2, U32>} ->
-     @+hc: {Lg.St.cells(s2) == Lg.St.cells(u) : Cr.Cir.Cells} ->
-     @+hr2: {Lg.Reg(s2, r) == Some{c} : Maybe<&2, U32>} ->
-     Or({U32.is_lt(v, 2) == False{} : Bool}, (&bb:Bool -> Pair({v == Bool.to_u32(bb) : U32}, {t == Pr.T.bool(bb) : Bk.Term}))) -> Q(s2)) ->
+  pk: Pair(P(u), Pair(ppb.CL(dst, P), ppb.KT(u, r, dst, c, t, Q, P)))) ->
   Lg.Tot.with(funcs, ppb.s_pair(r, dst), u, b, Q, H):
   +m = Lg.St.cells(u)
   +nx = Lg.St.next(u)
@@ -349,14 +354,14 @@ def ppb.pair(+funcs: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +u: Cr.Cir.State, +r: Nat
     U32.and(Hp.Fd(0n, m, c), 255), 74, eand, {==})
   +ep = RO.out.tr(Bool, bq => {Cr.Cir.eval(Mc.M.pair(r), u) == Some{Bool.to_u32(bq)} : Maybe<&2, U32>},
     U32.is_eq(U32.and(Hp.Fd(0n, m, c), 255), 74), RO.out.is_tup_cell(m, c), RO.out.pair_eq(Hp.Fd(0n, m, c)), eeq)
-  -G = Lg.Tot.with(funcs, Mc.M.if(ppb.c_lab(r), ppb.s_lab(r, dst), Mc.M.set(dst, Mc.M.c(2))), u, b, Q, H)
-  PP.pp.if_b(funcs, Mc.M.pair(r), Mc.M.if(ppb.c_lab(r), ppb.s_lab(r, dst), Mc.M.set(dst, Mc.M.c(2))), Mc.M.set(dst, Mc.M.c(2)), u, b, Q, H,
-    RO.out.is_tup_cell(m, c), ep,
-    +ht => RO.out.pair_true(x, m, gl, c, t, htm, ht, G, +etg => +hq1 =>
-      ppb.tup_elim(t, hq1, G, +q => +a1 => +a2 => +et => +hq =>
+  -G = Pair(P(u), Pair(ppb.CL(dst, P), ppb.KT(u, r, dst, c, t, Q, P))) -> Lg.Tot.with(funcs, Mc.M.if(ppb.c_lab(r), ppb.s_lab(r, dst), Mc.M.set(dst, Mc.M.c(2))), u, b, Q, H)
+  PP.pp.if_bf(funcs, Mc.M.pair(r), Mc.M.if(ppb.c_lab(r), ppb.s_lab(r, dst), Mc.M.set(dst, Mc.M.c(2))), Mc.M.set(dst, Mc.M.c(2)), u, b, Q, H,
+    RO.out.is_tup_cell(m, c), ep, Pair(P(u), Pair(ppb.CL(dst, P), ppb.KT(u, r, dst, c, t, Q, P))),
+    +ht => pk1 => RO.out.pair_true(x, m, gl, c, t, htm, ht, G, +etg => +hq1 =>
+      ppb.tup_elim(t, hq1, G, +q => +a1 => +a2 => +et => +hq => pk2 =>
         ppb.pair_tup(funcs, x, u, r, dst, c, t, gl, b, Q, H, P, hr, hne, hlt, hi, q, a1, a2, et, hq, etg, hcell,
-          RO.out.tr(Bk.Term, z => RO.Out.OkCell(x, m, nx, fi, im, gl, c, z), t, Bk.Term.Tup{q, a1, a2}, et, ho), p, cl, k))),
-    +_ => ppb.fin(funcs, u, u, r, dst, c, t, b, Q, H, P, 2, hr, hne, hlt, {==}, p, cl, k, Inl{{==}}))
+          RO.out.tr(Bk.Term, z => RO.Out.OkCell(x, m, nx, fi, im, gl, c, z), t, Bk.Term.Tup{q, a1, a2}, et, ho), pk2)))(pk1),
+    +_ => pk1 => ppb.fin(funcs, u, u, r, dst, c, t, b, Q, H, P, 2, hr, hne, hlt, {==}, {==}, pk1, Inl{{==}}), pk)
 
 # LEMMA: M.read_bool(r, dst) on the cell c in r, that reads as t, sets dst to
 # v; v < 2 means t is the Bool v. P (any fact kept by a set of dst) is kept.
@@ -376,15 +381,16 @@ def ppb.read_bool_tot(+funcs: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +u: Cr.Cir.State
   Lg.Tot.with(funcs, Mc.M.read_bool(r, dst), u, b, Q, H):
   +m = Lg.St.cells(u)
   +htm = RO.out.ok_tm(x, m, Lg.St.next(u), Lg.St.first(u), Lg.St.image(u), gl, c, t, ho)
-  PP.pp.if_b(funcs, Mc.M.eq(Mc.M.g(r), Mc.M.c(Mc.I.true())), Mc.M.set(dst, Mc.M.c(1)),
+  PP.pp.if_bf(funcs, Mc.M.eq(Mc.M.g(r), Mc.M.c(Mc.I.true())), Mc.M.set(dst, Mc.M.c(1)),
     Mc.M.if(Mc.M.eq(Mc.M.g(r), Mc.M.c(Mc.I.false())), Mc.M.set(dst, Mc.M.c(0)), ppb.s_pair(r, dst)),
     u, b, Q, H, U32.is_eq(c, Mc.I.true()),
-    MvC.cl.eval_op(Cr.Cir.Op.eq{}, Mc.M.g(r), Mc.M.c(Mc.I.true()), u, c, Mc.I.true(), hr, {==}),
-    +h1 => ppb.fin(funcs, u, u, r, dst, c, t, b, Q, H, P, 1, hr, hne, hlt, {==}, p, cl, k,
+    MvC.cl.eval_op(Cr.Cir.Op.eq{}, Mc.M.g(r), Mc.M.c(Mc.I.true()), u, c, Mc.I.true(), hr, {==}), Pair(P(u), Pair(ppb.CL(dst, P), ppb.KT(u, r, dst, c, t, Q, P))),
+    +h1 => pk1 => ppb.fin(funcs, u, u, r, dst, c, t, b, Q, H, P, 1, hr, hne, hlt, {==}, {==}, pk1,
       Inr{(True{}, ({==}, ppb.img_t(x, m, gl, c, t, True{}, hi, htm, MvC.cl.u32_eq_ok(c, Mc.I.true(), h1))))}),
-    +_ => PP.pp.if_b(funcs, Mc.M.eq(Mc.M.g(r), Mc.M.c(Mc.I.false())), Mc.M.set(dst, Mc.M.c(0)), ppb.s_pair(r, dst),
+    +_ => pk1 => PP.pp.if_bf(funcs, Mc.M.eq(Mc.M.g(r), Mc.M.c(Mc.I.false())), Mc.M.set(dst, Mc.M.c(0)), ppb.s_pair(r, dst),
       u, b, Q, H, U32.is_eq(c, Mc.I.false()),
-      MvC.cl.eval_op(Cr.Cir.Op.eq{}, Mc.M.g(r), Mc.M.c(Mc.I.false()), u, c, Mc.I.false(), hr, {==}),
-      +h0 => ppb.fin(funcs, u, u, r, dst, c, t, b, Q, H, P, 0, hr, hne, hlt, {==}, p, cl, k,
+      MvC.cl.eval_op(Cr.Cir.Op.eq{}, Mc.M.g(r), Mc.M.c(Mc.I.false()), u, c, Mc.I.false(), hr, {==}), Pair(P(u), Pair(ppb.CL(dst, P), ppb.KT(u, r, dst, c, t, Q, P))),
+      +h0 => pk2 => ppb.fin(funcs, u, u, r, dst, c, t, b, Q, H, P, 0, hr, hne, hlt, {==}, {==}, pk2,
         Inr{(False{}, ({==}, ppb.img_t(x, m, gl, c, t, False{}, hi, htm, MvC.cl.u32_eq_ok(c, Mc.I.false(), h0))))}),
-      +_ => ppb.pair(funcs, x, u, r, dst, c, t, gl, b, Q, H, P, hr, hne, hlt, hi, ho, p, cl, k)))
+      +_ => pk2 => ppb.pair(funcs, x, u, r, dst, c, t, gl, b, Q, H, P, hr, hne, hlt, hi, ho, pk2), pk1),
+    (p, (cl, k)))

@@ -29,6 +29,7 @@ import ./walk_prj.bend as Wp
 import ./walk_appv.bend as Wv
 import ./walk_prj_con.bend as Wfc
 import ./walk_prj_nat.bend as Wfn
+import ./walk_prj_word.bend as Wfw
 
 # The premises of the cases
 # -------------------------
@@ -73,7 +74,8 @@ def wg.fast_nat() -> Wp.wp.FastNat():
     Wfn.wfn.fast_nat(unpack_fn, dec_fn, rel_fn, extra, x, cregs, rs, fs, chs, st0, N, h, ih, hb, q, k, ax, rest, ca, M, L, tc, ce, e, b8, b9, b10, b11, b12, b13, b14, hs, himg, hat, hwin, hn, hhw, hst, hfx, hout, houtn, hzF, htg)
 
 def wg.fast_word() -> Wp.wp.FastWord():
-  ?TODO
+  unpack_fn => dec_fn => rel_fn => extra => x => cregs => rs => fs => chs => st0 => N => h => ih => hb => q => k => ax => rest => ca => M => L => tc => ce => e => b8 => b9 => b10 => b11 => b12 => b13 => b14 => hs => himg => hat => hwin => hn => hhw => hst => hfx => hout => houtn => hzF => htg =>
+    Wfw.wfw.fast_word(unpack_fn, dec_fn, rel_fn, extra, x, cregs, rs, fs, chs, st0, N, h, ih, hb, q, k, ax, rest, ca, M, L, tc, ce, e, b8, b9, b10, b11, b12, b13, b14, hs, himg, hat, hwin, hn, hhw, hst, hfx, hout, houtn, hzF, htg)
 
 # The dispatcher
 # --------------

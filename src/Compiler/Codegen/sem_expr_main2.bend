@@ -25,6 +25,7 @@ import ./sem_expr_main.bend as SX
 import ../Machine/prims/impl.bend as PrI
 import ./sem_vm.bend as VM
 import ./sem_img_root.bend as SIR
+import ./sem_expr_ops3.bend as Ops3
 
 def sx2.op.make(+x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +m0: Cr.Cir.Cells, +ctx: Cg.Cg.Ctx,
   o: SX.sx.Op(x, meta, extra, m0, ctx)) -> SE.MakeSS(extra):
@@ -88,7 +89,7 @@ def sx2.case.args_nil(
   +x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +nregs: Nat, +m0: Cr.Cir.Cells,
   +ctx: Cg.Cg.Ctx, +env: List<&2, Nat>, +owned: List<&2, Nat>, +nr: Nat
 ) -> SX.sx.MArgsOk(x, meta, extra, nregs, m0, ctx, env, owned, nr, Nil{}, Some{Cg.Cg.ArgsOut{Mc.M.nop(), Nil{}, nr, nr, 0, False{}, False{}}}):
-  +st => +L => +es => +os => +p_args => +rs_caller => +sp => +fs => +bd => +loop_in => +he => +ho => +hpre => tb =>
+  +st => +L => +es => +os => +p_args => +rs_caller => +sp => +fs => +bd => +loop_in => +he => +ho => +hpre => tb => hroot =>
     SE.se.exec.nop(x, bd, R.Funcs(extra), st,
       st2 => SX.sx.ArgsPost(x, meta, nregs, SE.se.ctx.self_k(ctx), Cg.Cg.ctx.arity(ctx), nr, Nil{}, False{}, loop_in,
         st, os, p_args, rs_caller, sp, fs, SS.EnvItems.terms(es), Nil{}, bd, st2),
@@ -872,7 +873,7 @@ def sx2.ref.f(
     case False{}:
       Unit{}
     case True{}:
-      +st => +L => +es => +os => +p_args => +rs_caller => +sp => +fs => +bd => +loop_in => +he => +ho => +hpre => tb =>
+      +st => +L => +es => +os => +p_args => +rs_caller => +sp => +fs => +bd => +loop_in => +he => +ho => +hpre => tb => hroot =>
         sx2.ref.f.go(x, meta, extra, nregs, m0, ctx, owned, nr, rk, dst, st, L, es, os, p_args, rs_caller, sp, fs, bd, loop_in,
           hb, ho, hpre, tb, kit(1n+Nat.add(List.length(&2, SS.OwnItem, os), Cg.Cg.ctx.arity(ctx))))
 

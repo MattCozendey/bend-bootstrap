@@ -111,7 +111,7 @@ def tg2.of_ul(
       (+p2, h2) = h1
       (+hb, rel) = h2
       +hb2 = tg2.sw_first5(ul, ul2, U32.is_eq(Lg.St.reg(st2, Cg.Cg.r.cont(ar)), 1),
-        U32.is_eq(Lg.St.reg(st2, Cg.Cg.r.loop(ar)), 1), SS.ParamsOk(Hp.Cx.ds(x), ar, qm, p2),
+        SS.LoopOk(True{}, Lg.St.reg(st2, Cg.Cg.r.loop(ar)), p2), SS.ParamsOk(Hp.Cx.ds(x), ar, qm, p2),
         SS.CgH(x, meta, nregs, st2, L2, List.append(&2, Hp.Rt, SS.ParamRts(st2, p2), rs_caller), sp, fs, []),
         SS.MemOk(x, st, st2, L2, bd), hb, hul)
       (L2, (p2, (hb2, rel)))
@@ -761,9 +761,9 @@ def tg2.cc_br(
   +e1: {SS.EnvItems.regs(es) == env : List<&2, Nat>},
   +e2: {STM.stm.scs(ss) == scruts : List<&2, Cg.Cg.Scrut>},
   +e3: {SS.OwnItems.regs(os) == owned : List<&2, Nat>},
-  +hrl: {Lg.St.reg(st, rlid) == Mc.Img.trie.find(Cg.Cg.ctx.ids(ctx), j) : U32},
+  +hrl: {Lg.St.reg(st, rlid) == Mc.Img.id(Hp.Cx.ks(x), j, 0) : U32},
   +hrlt: {Nat.is_lt(rlid, nr) == True{} : Bool},
-  +hlab: {SE.LabOk(Hp.Cx.ks(x), j) == True{} : Bool},
+  +hlab: {Hp.V.name(Hp.Cx.ks(x), Mc.Img.id(Hp.Cx.ks(x), j, 0)) == Some{j} : Maybe<&2, List<&2, Word(8n)>>},
   +hal: {STM.stm.AllLive(Con{STM.STM.Sc{Cg.Cg.Scrut.cell{rlab}, q1, Bk.Term.Lab{j}}, Con{STM.STM.Sc{Cg.Cg.Scrut.cell{rpay}, q2, pay}, ss}}) == True{} : Bool},
   +hp: {STM.stm.Pre(x, meta, nregs, ctx, nr, Cg.Cg.nat_max(mrh, mrm), next_p, loop_in, st, L, es, Con{STM.STM.Sc{Cg.Cg.Scrut.cell{rlab}, q1, Bk.Term.Lab{j}}, Con{STM.STM.Sc{Cg.Cg.Scrut.cell{rpay}, q2, pay}, ss}}, os, p_args, rs_caller, sp, fs, bd, Bk.Term.Mat{k, body, m0}) == True{} : Bool},
   b: Bool,
@@ -842,9 +842,9 @@ def tg2.cc_go(
   +e1: {SS.EnvItems.regs(es) == env : List<&2, Nat>},
   +e2: {STM.stm.scs(ss) == scruts : List<&2, Cg.Cg.Scrut>},
   +e3: {SS.OwnItems.regs(os) == owned : List<&2, Nat>},
-  +hrl: {Lg.St.reg(st, rlid) == Mc.Img.trie.find(Cg.Cg.ctx.ids(ctx), j) : U32},
+  +hrl: {Lg.St.reg(st, rlid) == Mc.Img.id(Hp.Cx.ks(x), j, 0) : U32},
   +hrlt: {Nat.is_lt(rlid, nr) == True{} : Bool},
-  +hlab: {SE.LabOk(Hp.Cx.ks(x), j) == True{} : Bool},
+  +hlab: {Hp.V.name(Hp.Cx.ks(x), Mc.Img.id(Hp.Cx.ks(x), j, 0)) == Some{j} : Maybe<&2, List<&2, Word(8n)>>},
   +hal: {STM.stm.AllLive(Con{STM.STM.Sc{Cg.Cg.Scrut.cell{rlab}, q1, Bk.Term.Lab{j}}, Con{STM.STM.Sc{Cg.Cg.Scrut.cell{rpay}, q2, pay}, ss}}) == True{} : Bool},
   +hp: {STM.stm.Pre(x, meta, nregs, ctx, nr, Cg.Cg.nat_max(mrh, mrm), next_p, loop_in, st, L, es, Con{STM.STM.Sc{Cg.Cg.Scrut.cell{rlab}, q1, Bk.Term.Lab{j}}, Con{STM.STM.Sc{Cg.Cg.Scrut.cell{rpay}, q2, pay}, ss}}, os, p_args, rs_caller, sp, fs, bd, Bk.Term.Mat{k, body, m0}) == True{} : Bool},
   +np: STM.STM.NP<x, meta, nregs, ctx, nr, Cg.Cg.nat_max(mrh, mrm), next_p, loop_in, st, L, es, Con{STM.STM.Sc{Cg.Cg.Scrut.cell{rlab}, q1, Bk.Term.Lab{j}}, Con{STM.STM.Sc{Cg.Cg.Scrut.cell{rpay}, q2, pay}, ss}}, os, p_args, rs_caller, sp, fs, bd, Bk.Term.Mat{k, body, m0}>,
@@ -867,13 +867,14 @@ def tg2.cc_go(
               +hid = tg2.hids(x, meta, extra, ctx, sbody, fx, st, nregs, L, rs0, sp, fs, hhc)
               +hlk = K.bool.and_l(SE.LabOk(Hp.Cx.ks(x), k), STM.stm.NamesOk(Hp.Cx.ks(x), body),
                 K.bool.and_l(SE.LabOk(Hp.Cx.ks(x), k) && STM.stm.NamesOk(Hp.Cx.ks(x), body), STM.stm.NamesOk(Hp.Cx.ks(x), m0), hnm))
-              +hiff = tg2.lab_iff(x, ids, j, k, hlab, hlk, hid)
+              +hiff = tg2.name_eq_iff(Hp.Cx.ks(x), Mc.Img.id(Hp.Cx.ks(x), j, 0), Mc.Img.trie.find(ids, k), j, k, hlab, {==},
+                tg2.lab_name(x, ids, k, hlk, hid), tg2.lab_id(x, ids, k, hlk, hid))
               +rg = Lg.St.reg(st, rlid)
               +nq = Sd.Name.is_eq(j, k)
-              +hv1 : {U32.is_eq(Mc.Img.trie.find(ids, j), aid) == nq : Bool} =
-                (%eid : {U32.is_eq(Mc.Img.trie.find(ids, j), _) == nq : Bool}; hiff)
+              +hv1 : {U32.is_eq(Mc.Img.id(Hp.Cx.ks(x), j, 0), aid) == nq : Bool} =
+                (%eid : {U32.is_eq(Mc.Img.id(Hp.Cx.ks(x), j, 0), _) == nq : Bool}; hiff)
               +hv : {U32.is_eq(rg, aid) == nq : Bool} =
-                (%Equal.sym(U32, rg, Mc.Img.trie.find(ids, j), hrl) : {U32.is_eq(_, aid) == nq : Bool}; hv1)
+                (%Equal.sym(U32, rg, Mc.Img.id(Hp.Cx.ks(x), j, 0), hrl) : {U32.is_eq(_, aid) == nq : Bool}; hv1)
               +ers = ST.st.reg_some(st, rlid, hrl_lt)
               +v = Bool.to_u32(U32.is_eq(rg, aid))
               +he : {Cr.Cir.eval.in(True{}, Mc.M.eq(Mc.M.g(rlid), Mc.M.c(aid)), st) == Some{v} : Maybe<&2, U32>} =
@@ -901,9 +902,9 @@ def tg2.cc_mat(
   +e1: {SS.EnvItems.regs(es) == env : List<&2, Nat>},
   +e2: {STM.stm.scs(ss) == scruts : List<&2, Cg.Cg.Scrut>},
   +e3: {SS.OwnItems.regs(os) == owned : List<&2, Nat>},
-  +hrl: {Lg.St.reg(st, rlid) == Mc.Img.trie.find(Cg.Cg.ctx.ids(ctx), j) : U32},
+  +hrl: {Lg.St.reg(st, rlid) == Mc.Img.id(Hp.Cx.ks(x), j, 0) : U32},
   +hrlt: {Nat.is_lt(rlid, nr) == True{} : Bool},
-  +hlab: {SE.LabOk(Hp.Cx.ks(x), j) == True{} : Bool},
+  +hlab: {Hp.V.name(Hp.Cx.ks(x), Mc.Img.id(Hp.Cx.ks(x), j, 0)) == Some{j} : Maybe<&2, List<&2, Word(8n)>>},
   +hal: {STM.stm.AllLive(Con{STM.STM.Sc{Cg.Cg.Scrut.cell{rlab}, q1, Bk.Term.Lab{j}}, Con{STM.STM.Sc{Cg.Cg.Scrut.cell{rpay}, q2, pay}, ss}}) == True{} : Bool},
   +hp0: {STM.stm.Pre(x, meta, nregs, ctx, nr, Cg.Cg.nat_max(mrh, mrm), next_p, loop_in, st, L, es, Con{STM.STM.Sc{Cg.Cg.Scrut.cell{rlab}, q1, Bk.Term.Lab{j}}, Con{STM.STM.Sc{Cg.Cg.Scrut.cell{rpay}, q2, pay}, ss}}, os, p_args, rs_caller, sp, fs, bd, Bk.Term.Mat{k, h0, m0}) == True{} : Bool},
   hw0: STM.stm.W(Hp.Cx.ds(x), Bk.Term.Mat{k, h0, m0}, es, Con{STM.STM.Sc{Cg.Cg.Scrut.cell{rlab}, q1, Bk.Term.Lab{j}}, Con{STM.STM.Sc{Cg.Cg.Scrut.cell{rpay}, q2, pay}, ss}}, next_p, p_args, sbody),
@@ -944,9 +945,9 @@ def tg2.cc_t(
   +e1: {SS.EnvItems.regs(es) == env : List<&2, Nat>},
   +e2: {STM.stm.scs(ss) == scruts : List<&2, Cg.Cg.Scrut>},
   +e3: {SS.OwnItems.regs(os) == owned : List<&2, Nat>},
-  +hrl: {Lg.St.reg(st, rlid) == Mc.Img.trie.find(Cg.Cg.ctx.ids(ctx), j) : U32},
+  +hrl: {Lg.St.reg(st, rlid) == Mc.Img.id(Hp.Cx.ks(x), j, 0) : U32},
   +hrlt: {Nat.is_lt(rlid, nr) == True{} : Bool},
-  +hlab: {SE.LabOk(Hp.Cx.ks(x), j) == True{} : Bool},
+  +hlab: {Hp.V.name(Hp.Cx.ks(x), Mc.Img.id(Hp.Cx.ks(x), j, 0)) == Some{j} : Maybe<&2, List<&2, Word(8n)>>},
   +hal: {STM.stm.AllLive(Con{STM.STM.Sc{Cg.Cg.Scrut.cell{rlab}, q1, Bk.Term.Lab{j}}, Con{STM.STM.Sc{Cg.Cg.Scrut.cell{rpay}, q2, pay}, ss}}) == True{} : Bool},
   +hp: {STM.stm.Pre(x, meta, nregs, ctx, nr, Cg.Cg.nat_max(mrh, mrm), next_p, loop_in, st, L, es, Con{STM.STM.Sc{Cg.Cg.Scrut.cell{rlab}, q1, Bk.Term.Lab{j}}, Con{STM.STM.Sc{Cg.Cg.Scrut.cell{rpay}, q2, pay}, ss}}, os, p_args, rs_caller, sp, fs, bd, t) == True{} : Bool},
   hw: STM.stm.W(Hp.Cx.ds(x), t, es, Con{STM.STM.Sc{Cg.Cg.Scrut.cell{rlab}, q1, Bk.Term.Lab{j}}, Con{STM.STM.Sc{Cg.Cg.Scrut.cell{rpay}, q2, pay}, ss}}, next_p, p_args, sbody),

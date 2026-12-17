@@ -52,6 +52,7 @@ import ./sem_round.bend as SR
 import ./sem_wire.bend as Wr
 import ../Machine/moves/round_any.bend as RA
 import ./sem_imgcg.bend as SIC
+import ./sem_round_disp.bend as RD
 
 # =============================================================================
 # 1. Definitions & Invariants
@@ -1601,7 +1602,7 @@ def cg.round.disp(
   tb: SS.TermBound(ds, A.AS.term(s), SS.Bound.fin{kk, S, cap}),
   +hpk: {Nat.is_le(Me.Peak(ds, 6144n, S), cap) == True{} : Bool}
 ) -> Mv.Dispatch(CgExtra(ds), I.Cx.of(ds, k, first), s, cap):
-  ?TODO
+  RD.rdp.round_disp(p, ds, i, m, k, len, pg, lim, first, rd, small, hs, hd, s, kk, S, cap, ok, tb, hpk)
 
 # The per-fuel dispatch premise of round_any on a codegen state (open: agent
 # disp, sem_round_disp.bend)

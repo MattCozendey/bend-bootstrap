@@ -233,9 +233,9 @@ def stm.ChainOk(
   {SS.EnvItems.regs(es) == env : List<&2, Nat>} ->
   {stm.scs(ss) == scruts : List<&2, Cg.Cg.Scrut>} ->
   {SS.OwnItems.regs(os) == owned : List<&2, Nat>} ->
-  {Lg.St.reg(st, rlid) == Mc.Img.trie.find(Cg.Cg.ctx.ids(ctx), j) : U32} ->
+  {Lg.St.reg(st, rlid) == Mc.Img.id(Hp.Cx.ks(x), j, 0) : U32} ->
   {Nat.is_lt(rlid, nr) == True{} : Bool} ->
-  {SE.LabOk(Hp.Cx.ks(x), j) == True{} : Bool} ->
+  {Hp.V.name(Hp.Cx.ks(x), Mc.Img.id(Hp.Cx.ks(x), j, 0)) == Some{j} : Maybe<&2, List<&2, Word(8n)>>} ->
   {stm.AllLive(Con{STM.Sc{Cg.Cg.Scrut.cell{rlab}, q1, Bk.Term.Lab{j}}, Con{STM.Sc{Cg.Cg.Scrut.cell{rpay}, q2, pay}, ss}}) == True{} : Bool} ->
   {stm.Pre(x, meta, nregs, ctx, nr, mr, next_p, loop_in, st, L, es,
      Con{STM.Sc{Cg.Cg.Scrut.cell{rlab}, q1, Bk.Term.Lab{j}}, Con{STM.Sc{Cg.Cg.Scrut.cell{rpay}, q2, pay}, ss}},

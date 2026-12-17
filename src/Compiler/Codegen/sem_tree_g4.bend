@@ -317,8 +317,9 @@ def tg4.steps_re(+ds: List<&2, Bk.Def>, +t: Bk.Term, +v: Bk.Term, +k: Nat,
 
 def tg4.steps_dup(+ds: List<&2, Bk.Def>, +t: Bk.Term, +v: Bk.Term, hs: Pr.Steps(ds, t, v), -R: Type,
   kf: Pr.Steps(ds, t, v) -> Pr.Steps(ds, t, v) -> R) -> R:
-  (+k, +ek) = hs
-  kf(tg4.steps_re(ds, t, v, k, ek), tg4.steps_re(ds, t, v, k, ek))
+  (+k, ek) = hs
+  +ek2 : {El.Eval.steps(1n+k, ds, t) == Some{v} : Maybe<Bk.Term>} = ek
+  kf(tg4.steps_re(ds, t, v, k, ek2), tg4.steps_re(ds, t, v, k, ek2))
 
 def tg4.tail.fin(+x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +nregs: Nat, +ctx: Cg.Cg.Ctx,
   +s: Cr.Cir.Stmt, +nr1: Nat, +dst: Nat, +cf: Bool, +ul: Bool, +loop_in: Bool, +st: Cr.Cir.State, +os: List<&2, SS.OwnItem>,
@@ -494,6 +495,79 @@ def tg4.tail.sel(
       +hb => Unit{}
 
 # =============================================================================
+# 6. The leaf case
+# =============================================================================
+
+def tg4.leaf.go(
+  +x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +nregs: Nat, +ctx: Cg.Cg.Ctx, +sbody: Bk.Term,
+  +n: List<&2, Word(8n)>, +T: Bk.Term, +o: Bool,
+  +hdef: {El.Book.get(Hp.Cx.ds(x), SE.se.ctx.self_k(ctx)) == Some{Bk.Def{n, T, sbody, o}} : Maybe<Bk.Def>},
+  +kb: STM.STM.Kit<x, meta, extra, ctx>,
+  +f: Nat, +env: List<&2, Nat>, +scruts: List<&2, Cg.Cg.Scrut>, +owned: List<&2, Nat>, +next_p: Nat, +nr: Nat,
+  t: Bk.Term,
+  +hlf: {STM.stm.is_leaf(t) == True{} : Bool}
+) -> STM.stm.TaskOk(x, meta, extra, nregs, ctx, sbody, env, scruts, owned, next_p, nr, Cg.Cg.TTask.tree{t},
+      Cg.Cg.tree(1n+f, ctx, env, scruts, owned, next_p, nr, Cg.Cg.TTask.tree{t})):
+  match t:
+    case Bk.Term.Lam{+q, +b}:
+      K.bool.ff(STM.stm.TaskOk(x, meta, extra, nregs, ctx, sbody, env, scruts, owned, next_p, nr, Cg.Cg.TTask.tree{Bk.Term.Lam{q, b}},
+      Cg.Cg.tree(1n+f, ctx, env, scruts, owned, next_p, nr, Cg.Cg.TTask.tree{Bk.Term.Lam{q, b}})), hlf)
+    case Bk.Term.Prj{+b}:
+      K.bool.ff(STM.stm.TaskOk(x, meta, extra, nregs, ctx, sbody, env, scruts, owned, next_p, nr, Cg.Cg.TTask.tree{Bk.Term.Prj{b}},
+      Cg.Cg.tree(1n+f, ctx, env, scruts, owned, next_p, nr, Cg.Cg.TTask.tree{Bk.Term.Prj{b}})), hlf)
+    case Bk.Term.Mat{+k, +a, +b}:
+      K.bool.ff(STM.stm.TaskOk(x, meta, extra, nregs, ctx, sbody, env, scruts, owned, next_p, nr, Cg.Cg.TTask.tree{Bk.Term.Mat{k, a, b}},
+      Cg.Cg.tree(1n+f, ctx, env, scruts, owned, next_p, nr, Cg.Cg.TTask.tree{Bk.Term.Mat{k, a, b}})), hlf)
+    case Bk.Term.Efq{}:
+      K.bool.ff(STM.stm.TaskOk(x, meta, extra, nregs, ctx, sbody, env, scruts, owned, next_p, nr, Cg.Cg.TTask.tree{Bk.Term.Efq{}},
+      Cg.Cg.tree(1n+f, ctx, env, scruts, owned, next_p, nr, Cg.Cg.TTask.tree{Bk.Term.Efq{}})), hlf)
+    case Bk.Term.Ann{+a, +b}:
+      K.bool.ff(STM.stm.TaskOk(x, meta, extra, nregs, ctx, sbody, env, scruts, owned, next_p, nr, Cg.Cg.TTask.tree{Bk.Term.Ann{a, b}},
+      Cg.Cg.tree(1n+f, ctx, env, scruts, owned, next_p, nr, Cg.Cg.TTask.tree{Bk.Term.Ann{a, b}})), hlf)
+    case Bk.Term.Let{+q, +a, +b}:
+      K.bool.ff(STM.stm.TaskOk(x, meta, extra, nregs, ctx, sbody, env, scruts, owned, next_p, nr, Cg.Cg.TTask.tree{Bk.Term.Let{q, a, b}},
+      Cg.Cg.tree(1n+f, ctx, env, scruts, owned, next_p, nr, Cg.Cg.TTask.tree{Bk.Term.Let{q, a, b}})), hlf)
+    case Bk.Term.App{+q, +a, +b}:
+      K.bool.ff(STM.stm.TaskOk(x, meta, extra, nregs, ctx, sbody, env, scruts, owned, next_p, nr, Cg.Cg.TTask.tree{Bk.Term.App{q, a, b}},
+      Cg.Cg.tree(1n+f, ctx, env, scruts, owned, next_p, nr, Cg.Cg.TTask.tree{Bk.Term.App{q, a, b}})), hlf)
+    case Bk.Term.Var{+i}:
+      tg4.tail.sel(x, meta, extra, nregs, ctx, sbody, n, T, o, hdef, kb, env, scruts, owned, next_p, nr, Bk.Term.Var{i}, +e => tg4.walk_leaf(Bk.Term.Var{i}, e, {==}), List.is_empty(&2, Cg.Cg.Scrut, scruts) && Nat.is_eq(next_p, Cg.Cg.ctx.arity(ctx)))({==})
+    case Bk.Term.Ref{+k}:
+      tg4.tail.sel(x, meta, extra, nregs, ctx, sbody, n, T, o, hdef, kb, env, scruts, owned, next_p, nr, Bk.Term.Ref{k}, +e => tg4.walk_leaf(Bk.Term.Ref{k}, e, {==}), List.is_empty(&2, Cg.Cg.Scrut, scruts) && Nat.is_eq(next_p, Cg.Cg.ctx.arity(ctx)))({==})
+    case Bk.Term.Typ{+a}:
+      tg4.tail.sel(x, meta, extra, nregs, ctx, sbody, n, T, o, hdef, kb, env, scruts, owned, next_p, nr, Bk.Term.Typ{a}, +e => tg4.walk_leaf(Bk.Term.Typ{a}, e, {==}), List.is_empty(&2, Cg.Cg.Scrut, scruts) && Nat.is_eq(next_p, Cg.Cg.ctx.arity(ctx)))({==})
+    case Bk.Term.Min{+a, +b}:
+      tg4.tail.sel(x, meta, extra, nregs, ctx, sbody, n, T, o, hdef, kb, env, scruts, owned, next_p, nr, Bk.Term.Min{a, b}, +e => tg4.walk_leaf(Bk.Term.Min{a, b}, e, {==}), List.is_empty(&2, Cg.Cg.Scrut, scruts) && Nat.is_eq(next_p, Cg.Cg.ctx.arity(ctx)))({==})
+    case Bk.Term.All{+q, +a, +b}:
+      tg4.tail.sel(x, meta, extra, nregs, ctx, sbody, n, T, o, hdef, kb, env, scruts, owned, next_p, nr, Bk.Term.All{q, a, b}, +e => tg4.walk_leaf(Bk.Term.All{q, a, b}, e, {==}), List.is_empty(&2, Cg.Cg.Scrut, scruts) && Nat.is_eq(next_p, Cg.Cg.ctx.arity(ctx)))({==})
+    case Bk.Term.Sig{+q, +a, +b}:
+      tg4.tail.sel(x, meta, extra, nregs, ctx, sbody, n, T, o, hdef, kb, env, scruts, owned, next_p, nr, Bk.Term.Sig{q, a, b}, +e => tg4.walk_leaf(Bk.Term.Sig{q, a, b}, e, {==}), List.is_empty(&2, Cg.Cg.Scrut, scruts) && Nat.is_eq(next_p, Cg.Cg.ctx.arity(ctx)))({==})
+    case Bk.Term.Tup{+q, +a, +b}:
+      tg4.tail.sel(x, meta, extra, nregs, ctx, sbody, n, T, o, hdef, kb, env, scruts, owned, next_p, nr, Bk.Term.Tup{q, a, b}, +e => tg4.walk_leaf(Bk.Term.Tup{q, a, b}, e, {==}), List.is_empty(&2, Cg.Cg.Scrut, scruts) && Nat.is_eq(next_p, Cg.Cg.ctx.arity(ctx)))({==})
+    case Bk.Term.Enu{+k}:
+      tg4.tail.sel(x, meta, extra, nregs, ctx, sbody, n, T, o, hdef, kb, env, scruts, owned, next_p, nr, Bk.Term.Enu{k}, +e => tg4.walk_leaf(Bk.Term.Enu{k}, e, {==}), List.is_empty(&2, Cg.Cg.Scrut, scruts) && Nat.is_eq(next_p, Cg.Cg.ctx.arity(ctx)))({==})
+    case Bk.Term.Lab{+k}:
+      tg4.tail.sel(x, meta, extra, nregs, ctx, sbody, n, T, o, hdef, kb, env, scruts, owned, next_p, nr, Bk.Term.Lab{k}, +e => tg4.walk_leaf(Bk.Term.Lab{k}, e, {==}), List.is_empty(&2, Cg.Cg.Scrut, scruts) && Nat.is_eq(next_p, Cg.Cg.ctx.arity(ctx)))({==})
+    case Bk.Term.Eql{+a, +b, +c}:
+      tg4.tail.sel(x, meta, extra, nregs, ctx, sbody, n, T, o, hdef, kb, env, scruts, owned, next_p, nr, Bk.Term.Eql{a, b, c}, +e => tg4.walk_leaf(Bk.Term.Eql{a, b, c}, e, {==}), List.is_empty(&2, Cg.Cg.Scrut, scruts) && Nat.is_eq(next_p, Cg.Cg.ctx.arity(ctx)))({==})
+    case Bk.Term.Rfl{}:
+      tg4.tail.sel(x, meta, extra, nregs, ctx, sbody, n, T, o, hdef, kb, env, scruts, owned, next_p, nr, Bk.Term.Rfl{}, +e => tg4.walk_leaf(Bk.Term.Rfl{}, e, {==}), List.is_empty(&2, Cg.Cg.Scrut, scruts) && Nat.is_eq(next_p, Cg.Cg.ctx.arity(ctx)))({==})
+    case Bk.Term.Rwt{+a, +b, +c}:
+      tg4.tail.sel(x, meta, extra, nregs, ctx, sbody, n, T, o, hdef, kb, env, scruts, owned, next_p, nr, Bk.Term.Rwt{a, b, c}, +e => tg4.walk_leaf(Bk.Term.Rwt{a, b, c}, e, {==}), List.is_empty(&2, Cg.Cg.Scrut, scruts) && Nat.is_eq(next_p, Cg.Cg.ctx.arity(ctx)))({==})
+
+def tg4.leaf.fx(
+  +x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +nregs: Nat, +ctx: Cg.Cg.Ctx, +sbody: Bk.Term,
+  +f: Nat, +env: List<&2, Nat>, +scruts: List<&2, Cg.Cg.Scrut>, +owned: List<&2, Nat>, +next_p: Nat, +nr: Nat,
+  +t: Bk.Term,
+  +hlf: {STM.stm.is_leaf(t) == True{} : Bool},
+  fx: STM.STM.Fx<x, meta, extra, ctx, sbody>
+) -> STM.stm.TaskOk(x, meta, extra, nregs, ctx, sbody, env, scruts, owned, next_p, nr, Cg.Cg.TTask.tree{t},
+      Cg.Cg.tree(1n+f, ctx, env, scruts, owned, next_p, nr, Cg.Cg.TTask.tree{t})):
+  match fx:
+    case STM.STM.Fx{+n, +T, +o, +hdef, +har4, +hnm, +kb}:
+      tg4.leaf.go(x, meta, extra, nregs, ctx, sbody, n, T, o, hdef, kb, f, env, scruts, owned, next_p, nr, t, hlf)
+
+# =============================================================================
 # 9. The cases (statements exactly as stm.case.*)
 # =============================================================================
 
@@ -543,5 +617,5 @@ def tg4.case.leaf(
   +ih: STM.STM.IH<x, meta, extra, nregs, ctx, sbody, f>
 ) -> STM.stm.TaskOk(x, meta, extra, nregs, ctx, sbody, env, scruts, owned, next_p, nr, Cg.Cg.TTask.tree{t},
     Cg.Cg.tree(1n+f, ctx, env, scruts, owned, next_p, nr, Cg.Cg.TTask.tree{t})):
-  ?TODO
+  tg4.leaf.fx(x, meta, extra, nregs, ctx, sbody, f, env, scruts, owned, next_p, nr, t, hlf, fx)
 

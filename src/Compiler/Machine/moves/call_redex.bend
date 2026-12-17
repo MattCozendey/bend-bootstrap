@@ -42,6 +42,7 @@ import ../routines/walk_go.bend as RW
 import ./ret.bend as Ret
 import ./call.bend as MvC
 import ./prim_paths.bend as PP
+import ./prim2.bend as P2
 
 # (a local def, so that chkdefs finds this file's law fills)
 def cr.file() -> Unit:
@@ -1087,7 +1088,7 @@ def cr.prims(+extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +st: Cr.Cir.State, +s0: A
           cr.when_b(funcs, Mc.M.and(Mc.M.eq(Mc.M.tag(Mc.M.f(2n, Mc.M.g(Mc.R.x()))), Mc.M.c(Mc.T.ref())), Mc.M.ge(Mc.M.and(Mc.M.f(3n, Mc.M.f(2n, Mc.M.g(Mc.R.x()))), Mc.M.c(255)), Mc.M.c(12))), Mc.M.prim2(), sr, bc, PP.pp.Post(x, st, s0, q, g, a, fs, Lr, cx, cy), Mv.HaltM(x, s0), Bool.and(b5, b6), he_c3,
             +h56 => cr.and2(b5, b6, h56, Lg.Tot.with(funcs, Mc.M.prim2(), sr, bc, PP.pp.Post(x, st, s0, q, g, a, fs, Lr, cx, cy), Mv.HaltM(x, s0)), +h5 => +h6 =>
               cr.wkb(funcs, Mc.M.prim2(), sr, x, st, s0, cap, PP.pp.Post(x, st, s0, q, g, a, fs, Lr, cx, cy), Mv.HaltM(x, s0),
-                PP.pp.prim2(extra, x, st, s0, q, g, a, fs, sr, Lr, cx, cy, Mv.HaltM(x, s0), iv, ok, hc, eterm, emove0, ef1, efr, enxr, hlr, hstatr, hrx, hry, hrq, hHr,
+                P2.pp2.prim2_impl(extra, x, st, s0, q, g, a, fs, sr, Lr, cx, cy, Mv.HaltM(x, s0), iv, ok, hc, eterm, emove0, ef1, efr, enxr, hlr, hstatr, hrx, hry, hrq, hHr,
                   hwok, K.bool.not_t(U32.is_eq(Mc.Img.quan(q), 0), hq), ht3, K.bool.not_t(U32.is_eq(Hp.Qn(m, cx), 0), hq4), h5,
                   RC.cp.u32_le_of_ge(U32.and(Hp.Fd(3n, m, c2v), 255), 12, h6), hfs))),
             +_ => cr.fail0(x, st, s0, q, g, a, fs, Lr, cx, cy, sr, hwok, efr, enxr, hstatr, hrx, hry, hrq, hHr))),
