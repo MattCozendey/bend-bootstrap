@@ -37,6 +37,7 @@ import ../routines/prims.bend as RP
 import ../routines/nth.bend as RN
 import ../routines/dec.bend as RD
 import ../routines/copy.bend as RC
+import ../routines/copy_slow.bend as RCS
 import ../routines/walk.bend as RW
 import ../routines/out.bend as RO
 import ../routines/input.bend as RI
