@@ -1704,11 +1704,12 @@ def si.vtm.lift.step(
   +g: Nat, +x: Hp.Cx, +meta: Mc.Img.Trie, +m0: Cr.Cir.Cells, +m1: Cr.Cir.Cells, +c: U32, +d: Nat, +t: Bk.Term,
   r20: Nat -> Maybe<&2, Bk.Term>, r30: Nat -> Maybe<&2, Bk.Term>,
   r3p0: U32 -> Nat -> Nat -> (Bk.Term -> Bk.Term -> Maybe<&2, Bk.Term>) -> Maybe<&2, Bk.Term>,
-  -r21: Nat -> Maybe<&2, Bk.Term>, -r31: Nat -> Maybe<&2, Bk.Term>,
-  -r3p1: U32 -> Nat -> Nat -> (Bk.Term -> Bk.Term -> Maybe<&2, Bk.Term>) -> Maybe<&2, Bk.Term>,
+  r21: Nat -> Maybe<&2, Bk.Term>, r31: Nat -> Maybe<&2, Bk.Term>,
+  r3p1: U32 -> Nat -> Nat -> (Bk.Term -> Bk.Term -> Maybe<&2, Bk.Term>) -> Maybe<&2, Bk.Term>,
   +hr: SI.CellRel<x, meta, m0, m1>,
   +hv0: {Hp.V.tm(g, x, m0, c, d) == Some{t} : Maybe<&2, Bk.Term>},
-  +hk0: {Hp.V.keep(U32.is_zero(c), Hp.V.build(U32.to_nat(Hp.Tg(m0, c)), x, m0, c, d, Hp.V.quan(Hp.Qn(m0, c)), r20, r30, r3p0), x, m0, c, d) == Some{t} : Maybe<&2, Bk.Term>},
+  +built: Maybe<&2, Bk.Term>, +eb: {Hp.V.build(U32.to_nat(Hp.Tg(m0, c)), x, m0, c, d, Hp.V.quan(Hp.Qn(m0, c)), r20, r30, r3p0) == built : Maybe<&2, Bk.Term>},
+  +hk0: {Hp.V.keep(U32.is_zero(c), built, x, m0, c, d) == Some{t} : Maybe<&2, Bk.Term>},
   l2: @+e:Nat -> @+u:Bk.Term -> {r20(e) == Some{u} : Maybe<&2, Bk.Term>} -> {r21(e) == Some{u} : Maybe<&2, Bk.Term>},
   l3: @+hnt0:{U32.is_eq(Hp.Tg(m0, c), Mc.T.ref()) == False{} : Bool} ->
     @+e:Nat -> @+u:Bk.Term -> {r30(e) == Some{u} : Maybe<&2, Bk.Term>} -> {r31(e) == Some{u} : Maybe<&2, Bk.Term>},
@@ -1724,10 +1725,11 @@ def si.vtm.lift.step(
     {SS.V.keep(U32.is_zero(c), Hp.V.build(U32.to_nat(_), x, m1, c, d, Hp.V.quan(Hp.Qn(m1, c)), r21, r31, r3p1), x, meta, m1, c, d) == Some{t} : Maybe<&2, Bk.Term>}
   %Equal.sym(U32, Hp.Qn(m1, c), Hp.Qn(m0, c), eqn) :
     {SS.V.keep(U32.is_zero(c), Hp.V.build(U32.to_nat(Hp.Tg(m0, c)), x, m1, c, d, Hp.V.quan(_), r21, r31, r3p1), x, meta, m1, c, d) == Some{t} : Maybe<&2, Bk.Term>}
-  si.vkeep_vm.inv(U32.is_zero(c), Hp.V.build(U32.to_nat(Hp.Tg(m0, c)), x, m0, c, d, Hp.V.quan(Hp.Qn(m0, c)), r20, r30, r3p0),
+  si.vkeep_vm.inv(U32.is_zero(c), built,
     x, m0, c, d, t, hk0,
     {SS.V.keep(U32.is_zero(c), Hp.V.build(U32.to_nat(Hp.Tg(m0, c)), x, m1, c, d, Hp.V.quan(Hp.Qn(m0, c)), r21, r31, r3p1), x, meta, m1, c, d) == Some{t} : Maybe<&2, Bk.Term>},
-    +hz => +hb0 => +hc0 =>
+    +hz => +hbuilt => +hc0 =>
+      +hb0 = Equal.trans(Maybe<&2, Bk.Term>, Hp.V.build(U32.to_nat(Hp.Tg(m0, c)), x, m0, c, d, Hp.V.quan(Hp.Qn(m0, c)), r20, r30, r3p0), built, Some{t}, eb, hbuilt)
       K.bool.case(Nat.is_eq(U32.to_nat(Hp.Tg(m0, c)), 1n),
         {SS.V.keep(U32.is_zero(c), Hp.V.build(U32.to_nat(Hp.Tg(m0, c)), x, m1, c, d, Hp.V.quan(Hp.Qn(m0, c)), r21, r31, r3p1), x, meta, m1, c, d) == Some{t} : Maybe<&2, Bk.Term>},
         +heq1 =>
@@ -1780,7 +1782,7 @@ def SI.vtm.lift(g: Nat, +x: Hp.Cx, +meta: Mc.Img.Trie, +m0: Cr.Cir.Cells, +m1: C
           si.vtm.lift.step(1n, x, meta, m0, m1, c, d, t,
             e => None{}, e => None{}, tg => d1 => d2 => k => None{},
             e => None{}, e => None{}, tg => d1 => d2 => k => None{},
-            hr, hv, hv,
+            hr, hv, Hp.V.build(U32.to_nat(Hp.Tg(m0, c)), x, m0, c, d, Hp.V.quan(Hp.Qn(m0, c)), e => None{}, e => None{}, tg => d1 => d2 => k => None{}), {==}, hv,
             +e => +u => h => h,
             +_ => +e => +u => h => h,
             +_ => +tg => +_ => +d1 => +d2 => k => +u => h => h)
@@ -1795,7 +1797,9 @@ def SI.vtm.lift(g: Nat, +x: Hp.Cx, +meta: Mc.Img.Trie, +m0: Cr.Cir.Cells, +m1: C
             e => SS.V.tm(1n+f2, x, meta, m1, Hp.Fd(2n, m1, c), e),
             e => SS.V.tm(1n+f2, x, meta, m1, p1, e),
             tg => d1 => d2 => k => Hp.V.aux(m1, p1, tg, SS.V.tm(f2, x, meta, m1, Hp.Fd(2n, m1, p1), d1), SS.V.tm(f2, x, meta, m1, Hp.Fd(3n, m1, p1), d2), k),
-            hr, hv, hv,
+            hr, hv, Hp.V.build(U32.to_nat(Hp.Tg(m0, c)), x, m0, c, d, Hp.V.quan(Hp.Qn(m0, c)), e => Hp.V.tm(1n+f2, x, m0, Hp.Fd(2n, m0, c), e),
+            e => Hp.V.tm(1n+f2, x, m0, p0, e),
+            tg => d1 => d2 => k => Hp.V.aux(m0, p0, tg, Hp.V.tm(f2, x, m0, Hp.Fd(2n, m0, p0), d1), Hp.V.tm(f2, x, m0, Hp.Fd(3n, m0, p0), d2), k)), {==}, hv,
             +e => +u => h2 =>
               %Equal.sym(U32, Hp.Fd(2n, m1, c), Hp.Fd(2n, m0, c), si.snr.f2(m0, m1, c, hsnr)) :
                 {SS.V.tm(1n+f2, x, meta, m1, _, e) == Some{u} : Maybe<&2, Bk.Term>}
@@ -2073,6 +2077,7 @@ def si.cell.refok.same(+meta: Mc.Img.Trie, +c: Cr.Cir.Cell, mt: Maybe<&2, Bk.Ter
       {==})
 
 def si.cell_pair.same.strip(+c: Cr.Cir.Cell,
+  +hnf: {U32.is_eq(U32.and(Cr.Cir.Cell.get(0n, c), 63), Mc.K.free()) == False{} : Bool},
   +h: {Bool.not(U32.is_eq(U32.and(Cr.Cir.Cell.get(0n, c), 63), Mc.T.ref())) || U32.is_zero(Cr.Cir.Cell.get(3n, c)) == True{} : Bool}) ->
   {VM.StripCell(c) == c : Cr.Cir.Cell}:
   match c:
@@ -2098,24 +2103,31 @@ def si.cell_pair.same.strip(+c: Cr.Cir.Cell,
               Equal.cong(U32, U32, z => U32.and(z, 255), f3, 0, ez),
               Equal.trans(U32, U32.and(0, 255), 0, f3, {==}, Equal.sym(U32, f3, 0, ez)))
           %Equal.sym(Bool, U32.is_eq(U32.and(f0, 63), Mc.T.ref()), True{}, ht) :
-            {Bool.pick(Cr.Cir.Cell, _, Cr.Cir.Cell{f0, f1, f2, U32.and(f3, 255)}, Cr.Cir.Cell{f0, f1, f2, f3}) ==
+            {Bool.pick(Cr.Cir.Cell, _ || U32.is_eq(U32.and(f0, 63), Mc.K.free()), Cr.Cir.Cell{f0, f1, f2, U32.and(f3, 255)}, Cr.Cir.Cell{f0, f1, f2, f3}) ==
               Cr.Cir.Cell{f0, f1, f2, f3} : Cr.Cir.Cell}
           Equal.cong(U32, Cr.Cir.Cell, z => Cr.Cir.Cell{f0, f1, f2, z}, U32.and(f3, 255), f3, eand)),
         +hf => (
-          VM.vm.strip_cell_non_ref(Cr.Cir.Cell{f0, f1, f2, f3}, hf)))
+          VM.vm.strip_cell_non_ref(Cr.Cir.Cell{f0, f1, f2, f3}, hf, hnf)))
 
 def si.cell_pair.same(+c: Cr.Cir.Cell, +ts: List<&2, Bk.Term>, +meta: Mc.Img.Trie,
+  +hnf: {U32.is_eq(U32.and(Cr.Cir.Cell.get(0n, c), 63), Mc.K.free()) == False{} : Bool},
   +h: {Bool.not(U32.is_eq(U32.and(Cr.Cir.Cell.get(0n, c), 63), Mc.T.ref())) || U32.is_zero(Cr.Cir.Cell.get(3n, c)) == True{} : Bool}) ->
   SI.CellPair<c, c, ts, meta>:
   SI.CellPair{{==}, {==}, {==}, si.pick_same(U32, SI.cell.isref(c), Cr.Cir.Cell.get(3n, c)),
-    si.cell_pair.same.strip(c, h), si.cell.refok.same(meta, c, List.head(&2, Bk.Term, ts), h)}
+    si.cell_pair.same.strip(c, hnf, h), si.cell.refok.same(meta, c, List.head(&2, Bk.Term, ts), h)}
+
+def SI.plain_tag(+tg: U32) -> Bool:
+  Bool.not(U32.is_eq(tg, Mc.T.ref())) && Bool.not(U32.is_eq(tg, Mc.K.free()))
 
 def si.cell_pair.same_nr(+c: Cr.Cir.Cell, +ts: List<&2, Bk.Term>, +meta: Mc.Img.Trie,
-  +hnt: {U32.is_eq(U32.and(Cr.Cir.Cell.get(0n, c), 63), Mc.T.ref()) == False{} : Bool}) ->
+  +hnt: {SI.plain_tag(U32.and(Cr.Cir.Cell.get(0n, c), 63)) == True{} : Bool}) ->
   SI.CellPair<c, c, ts, meta>:
+  +tg = U32.and(Cr.Cir.Cell.get(0n, c), 63)
+  +nr = Bool.not(U32.is_eq(tg, Mc.T.ref()))
+  +nf = Bool.not(U32.is_eq(tg, Mc.K.free()))
   si.cell_pair.same(c, ts, meta,
-    K.bool.or_l(Bool.not(U32.is_eq(U32.and(Cr.Cir.Cell.get(0n, c), 63), Mc.T.ref())), U32.is_zero(Cr.Cir.Cell.get(3n, c)),
-      K.bool.not_f(U32.is_eq(U32.and(Cr.Cir.Cell.get(0n, c), 63), Mc.T.ref()), hnt)))
+    K.bool.not_t(U32.is_eq(tg, Mc.K.free()), K.bool.and_r(nr, nf, hnt)),
+    K.bool.or_l(nr, U32.is_zero(Cr.Cir.Cell.get(3n, c)), K.bool.and_l(nr, nf, hnt)))
 
 def si.cell_pair.ref(+f2: U32, +p0: U32, +k: List<&2, Word(8n)>, +tail: List<&2, Bk.Term>, +meta: Mc.Img.Trie,
   +hlow: {U32.and(Mc.Img.trie.find(meta, k), 255) == p0 : U32}) ->
@@ -2134,7 +2146,7 @@ def si.labels.list_rel(n: Nat, +i: U32, +r0: List<&2, Cr.Cir.Cell>, +r1: List<&2
     case 0n:
       hr
     case 1n+p:
-      SI.And{si.cell_pair.same(Cr.Cir.Cell{1549, 0, i, 0}, ts, meta, {==}),
+      SI.And{si.cell_pair.same(Cr.Cir.Cell{1549, 0, i, 0}, ts, meta, {==}, {==}),
         si.labels.list_rel(p, U32.inc(i), r0, r1, List.tail(&2, Bk.Term, ts), meta, hr)}
 
 def si.bytes.list_rel(n: Nat, +i: U32, +r0: List<&2, Cr.Cir.Cell>, +r1: List<&2, Cr.Cir.Cell>,
@@ -2145,14 +2157,14 @@ def si.bytes.list_rel(n: Nat, +i: U32, +r0: List<&2, Cr.Cir.Cell>, +r1: List<&2,
     case 0n:
       hr
     case 1n+p:
-      SI.And{si.cell_pair.same(Cr.Cir.Cell{1875, 0, 8, i}, ts, meta, {==}),
+      SI.And{si.cell_pair.same(Cr.Cir.Cell{1875, 0, 8, i}, ts, meta, {==}, {==}),
         si.bytes.list_rel(p, U32.inc(i), r0, r1, List.tail(&2, Bk.Term, ts), meta, hr)}
 
 def si.tentry.list_rel(+a: U32, +b: U32, +c: U32, +r0: List<&2, Cr.Cir.Cell>, +r1: List<&2, Cr.Cir.Cell>,
   +ts: List<&2, Bk.Term>, +meta: Mc.Img.Trie,
   +hr: SI.ListRel(r0, r1, List.tail(&2, Bk.Term, ts), meta)) ->
   SI.ListRel(Mc.Img.tentry(a, b, c, r0), Mc.Img.tentry(a, b, c, r1), ts, meta):
-  SI.And{si.cell_pair.same(Cr.Cir.Cell{0, a, b, c}, ts, meta, {==}), hr}
+  SI.And{si.cell_pair.same(Cr.Cir.Cell{0, a, b, c}, ts, meta, {==}, {==}), hr}
 
 def si.table.list_rel(+r0: List<&2, Cr.Cir.Cell>, +r1: List<&2, Cr.Cir.Cell>,
   +ts: List<&2, Bk.Term>, +meta: Mc.Img.Trie,
@@ -2182,31 +2194,31 @@ def si.table.list_rel(+r0: List<&2, Cr.Cir.Cell>, +r1: List<&2, Cr.Cir.Cell>,
   +t22 = List.tail(&2, Bk.Term, t21)
   +t23 = List.tail(&2, Bk.Term, t22)
   +t24 = List.tail(&2, Bk.Term, t23)
-  SI.And{si.cell_pair.same(Cr.Cir.Cell{0, 0, 0, 0}, ts, meta, {==}),
-  SI.And{si.cell_pair.same(Cr.Cir.Cell{0, 0, 0, 0}, t1, meta, {==}),
-  SI.And{si.cell_pair.same(Cr.Cir.Cell{0, 3, 0, 0}, t2, meta, {==}),
-  SI.And{si.cell_pair.same(Cr.Cir.Cell{0, 3, 4, 0}, t3, meta, {==}),
-  SI.And{si.cell_pair.same(Cr.Cir.Cell{0, 1, 0, 1}, t4, meta, {==}),
-  SI.And{si.cell_pair.same(Cr.Cir.Cell{0, 3, 0, 0}, t5, meta, {==}),
-  SI.And{si.cell_pair.same(Cr.Cir.Cell{0, 3, 4, 1}, t6, meta, {==}),
-  SI.And{si.cell_pair.same(Cr.Cir.Cell{0, 1, 1, 1}, t7, meta, {==}),
-  SI.And{si.cell_pair.same(Cr.Cir.Cell{0, 3, 0, 0}, t8, meta, {==}),
-  SI.And{si.cell_pair.same(Cr.Cir.Cell{0, 3, 4, 1}, t9, meta, {==}),
-  SI.And{si.cell_pair.same(Cr.Cir.Cell{0, 3, 0, 0}, t10, meta, {==}),
-  SI.And{si.cell_pair.same(Cr.Cir.Cell{0, 1, 0, 1}, t11, meta, {==}),
-  SI.And{si.cell_pair.same(Cr.Cir.Cell{0, 0, 0, 1}, t12, meta, {==}),
-  SI.And{si.cell_pair.same(Cr.Cir.Cell{0, 0, 0, 1}, t13, meta, {==}),
-  SI.And{si.cell_pair.same(Cr.Cir.Cell{0, 2, 0, 1}, t14, meta, {==}),
-  SI.And{si.cell_pair.same(Cr.Cir.Cell{0, 0, 0, 1}, t15, meta, {==}),
-  SI.And{si.cell_pair.same(Cr.Cir.Cell{0, 3, 0, 1}, t16, meta, {==}),
-  SI.And{si.cell_pair.same(Cr.Cir.Cell{0, 0, 0, 1}, t17, meta, {==}),
-  SI.And{si.cell_pair.same(Cr.Cir.Cell{0, 3, 0, 0}, t18, meta, {==}),
-  SI.And{si.cell_pair.same(Cr.Cir.Cell{0, 0, 0, 1}, t19, meta, {==}),
-  SI.And{si.cell_pair.same(Cr.Cir.Cell{0, 0, 0, 1}, t20, meta, {==}),
-  SI.And{si.cell_pair.same(Cr.Cir.Cell{0, 0, 0, 1}, t21, meta, {==}),
-  SI.And{si.cell_pair.same(Cr.Cir.Cell{0, 3, 0, 1}, t22, meta, {==}),
-  SI.And{si.cell_pair.same(Cr.Cir.Cell{0, 3, 0, 0}, t23, meta, {==}),
-  SI.And{si.cell_pair.same(Cr.Cir.Cell{0, 3, 2, 0}, t24, meta, {==}), hr}}}}}}}}}}}}}}}}}}}}}}}}}
+  SI.And{si.cell_pair.same(Cr.Cir.Cell{0, 0, 0, 0}, ts, meta, {==}, {==}),
+  SI.And{si.cell_pair.same(Cr.Cir.Cell{0, 0, 0, 0}, t1, meta, {==}, {==}),
+  SI.And{si.cell_pair.same(Cr.Cir.Cell{0, 3, 0, 0}, t2, meta, {==}, {==}),
+  SI.And{si.cell_pair.same(Cr.Cir.Cell{0, 3, 4, 0}, t3, meta, {==}, {==}),
+  SI.And{si.cell_pair.same(Cr.Cir.Cell{0, 1, 0, 1}, t4, meta, {==}, {==}),
+  SI.And{si.cell_pair.same(Cr.Cir.Cell{0, 3, 0, 0}, t5, meta, {==}, {==}),
+  SI.And{si.cell_pair.same(Cr.Cir.Cell{0, 3, 4, 1}, t6, meta, {==}, {==}),
+  SI.And{si.cell_pair.same(Cr.Cir.Cell{0, 1, 1, 1}, t7, meta, {==}, {==}),
+  SI.And{si.cell_pair.same(Cr.Cir.Cell{0, 3, 0, 0}, t8, meta, {==}, {==}),
+  SI.And{si.cell_pair.same(Cr.Cir.Cell{0, 3, 4, 1}, t9, meta, {==}, {==}),
+  SI.And{si.cell_pair.same(Cr.Cir.Cell{0, 3, 0, 0}, t10, meta, {==}, {==}),
+  SI.And{si.cell_pair.same(Cr.Cir.Cell{0, 1, 0, 1}, t11, meta, {==}, {==}),
+  SI.And{si.cell_pair.same(Cr.Cir.Cell{0, 0, 0, 1}, t12, meta, {==}, {==}),
+  SI.And{si.cell_pair.same(Cr.Cir.Cell{0, 0, 0, 1}, t13, meta, {==}, {==}),
+  SI.And{si.cell_pair.same(Cr.Cir.Cell{0, 2, 0, 1}, t14, meta, {==}, {==}),
+  SI.And{si.cell_pair.same(Cr.Cir.Cell{0, 0, 0, 1}, t15, meta, {==}, {==}),
+  SI.And{si.cell_pair.same(Cr.Cir.Cell{0, 3, 0, 1}, t16, meta, {==}, {==}),
+  SI.And{si.cell_pair.same(Cr.Cir.Cell{0, 0, 0, 1}, t17, meta, {==}, {==}),
+  SI.And{si.cell_pair.same(Cr.Cir.Cell{0, 3, 0, 0}, t18, meta, {==}, {==}),
+  SI.And{si.cell_pair.same(Cr.Cir.Cell{0, 0, 0, 1}, t19, meta, {==}, {==}),
+  SI.And{si.cell_pair.same(Cr.Cir.Cell{0, 0, 0, 1}, t20, meta, {==}, {==}),
+  SI.And{si.cell_pair.same(Cr.Cir.Cell{0, 0, 0, 1}, t21, meta, {==}, {==}),
+  SI.And{si.cell_pair.same(Cr.Cir.Cell{0, 3, 0, 1}, t22, meta, {==}, {==}),
+  SI.And{si.cell_pair.same(Cr.Cir.Cell{0, 3, 0, 0}, t23, meta, {==}, {==}),
+  SI.And{si.cell_pair.same(Cr.Cir.Cell{0, 3, 2, 0}, t24, meta, {==}, {==}), hr}}}}}}}}}}}}}}}}}}}}}}}}}
 
 def si.drop.add(a: Nat, +b: Nat, -A: Data, +xs: List<&2, A>) ->
   {IP.st.Drop(A, Nat.add(a, b), xs) == IP.st.Drop(A, b, IP.st.Drop(A, a, xs)) : List<&2, A>}:
@@ -2256,15 +2268,15 @@ def si.prefix.list_rel(+main: U32, +r0: List<&2, Cr.Cir.Cell>, +r1: List<&2, Cr.
     Mc.Img.pair(Mc.I.lab(Mc.N.gt()), Mc.I.lab(Mc.N.unit()),
     Mc.Img.cell(1025, main, 0, Mc.Img.bytes(256n, 0, Mc.Img.table(r1)))))))))))
   si.labels.list_rel(17n, 0, tail0, tail1, ts, meta,
-    SI.And{si.cell_pair.same(Cr.Cir.Cell{1866, 0, Mc.I.lab(Mc.N.nil()), Mc.I.lab(Mc.N.unit())}, t17, meta, {==}),
-    SI.And{si.cell_pair.same(Cr.Cir.Cell{1866, 0, Mc.I.lab(Mc.N.true()), Mc.I.lab(Mc.N.unit())}, t18, meta, {==}),
-    SI.And{si.cell_pair.same(Cr.Cir.Cell{1866, 0, Mc.I.lab(Mc.N.false()), Mc.I.lab(Mc.N.unit())}, t19, meta, {==}),
-    SI.And{si.cell_pair.same(Cr.Cir.Cell{1875, 0, 0, 0}, t20, meta, {==}),
-    SI.And{si.cell_pair.same(Cr.Cir.Cell{1877, 0, 0, 0}, t21, meta, {==}),
-    SI.And{si.cell_pair.same(Cr.Cir.Cell{1866, 0, Mc.I.lab(Mc.N.lt()), Mc.I.lab(Mc.N.unit())}, t22, meta, {==}),
-    SI.And{si.cell_pair.same(Cr.Cir.Cell{1866, 0, Mc.I.lab(Mc.N.eq()), Mc.I.lab(Mc.N.unit())}, t23, meta, {==}),
-    SI.And{si.cell_pair.same(Cr.Cir.Cell{1866, 0, Mc.I.lab(Mc.N.gt()), Mc.I.lab(Mc.N.unit())}, t24, meta, {==}),
-    SI.And{si.cell_pair.same(Cr.Cir.Cell{1025, 0, main, 0}, t25, meta, {==}),
+    SI.And{si.cell_pair.same(Cr.Cir.Cell{1866, 0, Mc.I.lab(Mc.N.nil()), Mc.I.lab(Mc.N.unit())}, t17, meta, {==}, {==}),
+    SI.And{si.cell_pair.same(Cr.Cir.Cell{1866, 0, Mc.I.lab(Mc.N.true()), Mc.I.lab(Mc.N.unit())}, t18, meta, {==}, {==}),
+    SI.And{si.cell_pair.same(Cr.Cir.Cell{1866, 0, Mc.I.lab(Mc.N.false()), Mc.I.lab(Mc.N.unit())}, t19, meta, {==}, {==}),
+    SI.And{si.cell_pair.same(Cr.Cir.Cell{1875, 0, 0, 0}, t20, meta, {==}, {==}),
+    SI.And{si.cell_pair.same(Cr.Cir.Cell{1877, 0, 0, 0}, t21, meta, {==}, {==}),
+    SI.And{si.cell_pair.same(Cr.Cir.Cell{1866, 0, Mc.I.lab(Mc.N.lt()), Mc.I.lab(Mc.N.unit())}, t22, meta, {==}, {==}),
+    SI.And{si.cell_pair.same(Cr.Cir.Cell{1866, 0, Mc.I.lab(Mc.N.eq()), Mc.I.lab(Mc.N.unit())}, t23, meta, {==}, {==}),
+    SI.And{si.cell_pair.same(Cr.Cir.Cell{1866, 0, Mc.I.lab(Mc.N.gt()), Mc.I.lab(Mc.N.unit())}, t24, meta, {==}, {==}),
+    SI.And{si.cell_pair.same(Cr.Cir.Cell{1025, 0, main, 0}, t25, meta, {==}, {==}),
     si.bytes.list_rel(256n, 0, Mc.Img.table(r0), Mc.Img.table(r1), t26, meta,
     si.table.list_rel(r0, r1, t282, meta, hr2))}}}}}}}}})
 
@@ -2291,10 +2303,10 @@ def si.header.tg(+tg: U32, +q: U32, +fl: U32, +fv: U32,
 
 def si.header.not_ref(+tg: U32, +q: U32, +fl: U32, +fv: U32,
   +hfl: {U32.and(fl, 63) == 0 : U32},
-  +htg: {U32.is_eq(U32.and(tg, 63), Mc.T.ref()) == False{} : Bool}) ->
-  {U32.is_eq(U32.and(Mc.Img.header(tg, q, fl, fv), 63), Mc.T.ref()) == False{} : Bool}:
+  +htg: {SI.plain_tag(U32.and(tg, 63)) == True{} : Bool}) ->
+  {SI.plain_tag(U32.and(Mc.Img.header(tg, q, fl, fv), 63)) == True{} : Bool}:
   %Equal.sym(U32, U32.and(Mc.Img.header(tg, q, fl, fv), 63), U32.and(tg, 63), si.header.tg(tg, q, fl, fv, hfl)) :
-    {U32.is_eq(_, Mc.T.ref()) == False{} : Bool}
+    {SI.plain_tag(_) == True{} : Bool}
   htg
 
 def si.and.elim(-A: Data, -B: Data, -G: Type, p: SI.And<A, B>, k: @+a:A -> @+b:B -> G) -> G:
@@ -2303,23 +2315,23 @@ def si.and.elim(-A: Data, -B: Data, -G: Type, p: SI.And<A, B>, k: @+a:A -> @+b:B
       k(a, b)
 
 def si.fold.not_ref.go(+t: Bk.Term, +cell: Cr.Cir.Cell, r: IP.st.FoldRes<t, cell>) ->
-  {U32.is_eq(U32.and(Cr.Cir.Cell.get(0n, cell), 63), Mc.T.ref()) == False{} : Bool}:
+  {SI.plain_tag(U32.and(Cr.Cir.Cell.get(0n, cell), 63)) == True{} : Bool}:
   match r:
     case IP.st.FoldRes.word{+w, +v, ec, _, _}:
       %Equal.sym(Cr.Cir.Cell, cell, Cr.Cir.Cell{1875, 0, w, v}, ec) :
-        {U32.is_eq(U32.and(Cr.Cir.Cell.get(0n, _), 63), Mc.T.ref()) == False{} : Bool}
+        {SI.plain_tag(U32.and(Cr.Cir.Cell.get(0n, _), 63)) == True{} : Bool}
       {==}
     case IP.st.FoldRes.u32{+v, ec, _}:
       %Equal.sym(Cr.Cir.Cell, cell, Cr.Cir.Cell{1876, 0, v, 0}, ec) :
-        {U32.is_eq(U32.and(Cr.Cir.Cell.get(0n, _), 63), Mc.T.ref()) == False{} : Bool}
+        {SI.plain_tag(U32.and(Cr.Cir.Cell.get(0n, _), 63)) == True{} : Bool}
       {==}
     case IP.st.FoldRes.nat{+n, ec, _}:
       %Equal.sym(Cr.Cir.Cell, cell, Cr.Cir.Cell{1877, 0, n, 0}, ec) :
-        {U32.is_eq(U32.and(Cr.Cir.Cell.get(0n, _), 63), Mc.T.ref()) == False{} : Bool}
+        {SI.plain_tag(U32.and(Cr.Cir.Cell.get(0n, _), 63)) == True{} : Bool}
       {==}
 
 def si.fold.not_ref(+t: Bk.Term, +cell: Cr.Cir.Cell, +hf: {Mc.Img.fold(t) == Some{cell} : Maybe<&2, Cr.Cir.Cell>}) ->
-  {U32.is_eq(U32.and(Cr.Cir.Cell.get(0n, cell), 63), Mc.T.ref()) == False{} : Bool}:
+  {SI.plain_tag(U32.and(Cr.Cir.Cell.get(0n, cell), 63)) == True{} : Bool}:
   si.fold.not_ref.go(t, cell, IP.st.fold.ok(t, cell, hf))
 
 # Structural relation between Mc.Img.go(..., prims, ...) and Mc.Img.go(..., meta, ...)
@@ -2361,7 +2373,7 @@ def si.go.rel.mk_node(
   +ef2: {f21 == f20 : U32}, +ef3: {f31 == f30 : U32},
   +evl: {vl1 == vl0 : Bool}, +edt: {dt1 == dt0 : Bool},
   +hfl: {U32.and(fl0, 63) == 0 : U32},
-  +htg: {U32.is_eq(U32.and(tg, 63), Mc.T.ref()) == False{} : Bool},
+  +htg: {SI.plain_tag(U32.and(tg, 63)) == True{} : Bool},
   +hcs: SI.ListRel(cs0, cs1, tail, meta)
 ) -> SI.And<SI.OutEq<Mc.Img.node(at0, tg, q, fl0, fv0, f20, f30, vl0, dt0, cs0),
                      Mc.Img.node(at1, tg, q, fl1, fv1, f21, f31, vl1, dt1, cs1)>,
@@ -2398,7 +2410,7 @@ def si.go.rel.mk_cell(
   +cs0: List<&2, Cr.Cir.Cell>, +cs1: List<&2, Cr.Cir.Cell>,
   +hd: Bk.Term, +tail: List<&2, Bk.Term>, +meta: Mc.Img.Trie,
   +efv: {fv1 == fv0 : U32}, +ef2: {f21 == f20 : U32}, +ef3: {f31 == f30 : U32},
-  +htg: {U32.is_eq(U32.and(tg, 63), Mc.T.ref()) == False{} : Bool},
+  +htg: {SI.plain_tag(U32.and(tg, 63)) == True{} : Bool},
   +hcs: SI.ListRel(cs0, cs1, tail, meta)
 ) -> SI.ListRel(Mc.Img.cell(Mc.Img.header(tg, 0, 1024, fv0), f20, f30, cs0),
                 Mc.Img.cell(Mc.Img.header(tg, 0, 1024, fv1), f21, f31, cs1), Con{hd, tail}, meta):
@@ -5181,9 +5193,10 @@ def si.vtm.to_vm.step(
   +ds: List<&2, Bk.Def>, +k: U32, +first: U32, +meta: Mc.Img.Trie, +m0: Cr.Cir.Cells, +c: U32, +d: Nat, +t: Bk.Term,
   r20: Nat -> Maybe<&2, Bk.Term>, r30: Nat -> Maybe<&2, Bk.Term>,
   r3p0: U32 -> Nat -> Nat -> (Bk.Term -> Bk.Term -> Maybe<&2, Bk.Term>) -> Maybe<&2, Bk.Term>,
-  -r21: Nat -> Maybe<&2, Bk.Term>, -r31: Nat -> Maybe<&2, Bk.Term>,
-  -r3p1: U32 -> Nat -> Nat -> (Bk.Term -> Bk.Term -> Maybe<&2, Bk.Term>) -> Maybe<&2, Bk.Term>,
-  +hk0: {SS.V.keep(U32.is_zero(c), Hp.V.build(U32.to_nat(Hp.Tg(m0, c)), I.Cx.of(ds, k, first), m0, c, d, Hp.V.quan(Hp.Qn(m0, c)), r20, r30, r3p0), I.Cx.of(ds, k, first), meta, m0, c, d) == Some{t} : Maybe<&2, Bk.Term>},
+  r21: Nat -> Maybe<&2, Bk.Term>, r31: Nat -> Maybe<&2, Bk.Term>,
+  r3p1: U32 -> Nat -> Nat -> (Bk.Term -> Bk.Term -> Maybe<&2, Bk.Term>) -> Maybe<&2, Bk.Term>,
+  +built: Maybe<&2, Bk.Term>, +eb: {Hp.V.build(U32.to_nat(Hp.Tg(m0, c)), I.Cx.of(ds, k, first), m0, c, d, Hp.V.quan(Hp.Qn(m0, c)), r20, r30, r3p0) == built : Maybe<&2, Bk.Term>},
+  +hk0: {SS.V.keep(U32.is_zero(c), built, I.Cx.of(ds, k, first), meta, m0, c, d) == Some{t} : Maybe<&2, Bk.Term>},
   l2: @+e:Nat -> @+u:Bk.Term -> {r20(e) == Some{u} : Maybe<&2, Bk.Term>} -> {r21(e) == Some{u} : Maybe<&2, Bk.Term>},
   l3: @+hnt0:{U32.is_eq(Hp.Tg(m0, c), Mc.T.ref()) == False{} : Bool} ->
     @+e:Nat -> @+u:Bk.Term -> {r30(e) == Some{u} : Maybe<&2, Bk.Term>} -> {r31(e) == Some{u} : Maybe<&2, Bk.Term>},
@@ -5203,10 +5216,11 @@ def si.vtm.to_vm.step(
     {Hp.V.keep(U32.is_zero(c), Hp.V.build(U32.to_nat(_), x, m1, c, d, Hp.V.quan(Hp.Qn(m1, c)), r21, r31, r3p1), x, m1, c, d) == Some{t} : Maybe<&2, Bk.Term>}
   %Equal.sym(U32, Hp.Qn(m1, c), Hp.Qn(m0, c), eqn) :
     {Hp.V.keep(U32.is_zero(c), Hp.V.build(U32.to_nat(Hp.Tg(m0, c)), x, m1, c, d, Hp.V.quan(_), r21, r31, r3p1), x, m1, c, d) == Some{t} : Maybe<&2, Bk.Term>}
-  si.vkeep_cg.inv(U32.is_zero(c), Hp.V.build(U32.to_nat(Hp.Tg(m0, c)), x, m0, c, d, Hp.V.quan(Hp.Qn(m0, c)), r20, r30, r3p0),
+  si.vkeep_cg.inv(U32.is_zero(c), built,
     x, meta, m0, c, d, t, hk0,
     {Hp.V.keep(U32.is_zero(c), Hp.V.build(U32.to_nat(Hp.Tg(m0, c)), x, m1, c, d, Hp.V.quan(Hp.Qn(m0, c)), r21, r31, r3p1), x, m1, c, d) == Some{t} : Maybe<&2, Bk.Term>},
-    +hz => +hb0 => +hc0 =>
+    +hz => +hbuilt => +hc0 =>
+      +hb0 = Equal.trans(Maybe<&2, Bk.Term>, Hp.V.build(U32.to_nat(Hp.Tg(m0, c)), x, m0, c, d, Hp.V.quan(Hp.Qn(m0, c)), r20, r30, r3p0), built, Some{t}, eb, hbuilt)
       K.bool.case(Nat.is_eq(U32.to_nat(Hp.Tg(m0, c)), 1n),
         {Hp.V.keep(U32.is_zero(c), Hp.V.build(U32.to_nat(Hp.Tg(m0, c)), x, m1, c, d, Hp.V.quan(Hp.Qn(m0, c)), r21, r31, r3p1), x, m1, c, d) == Some{t} : Maybe<&2, Bk.Term>},
         +heq1 =>
@@ -5268,7 +5282,7 @@ def SI.vtm.to_vm(g: Nat, +ds: List<&2, Bk.Def>, +k: U32, +first: U32, +meta: Mc.
           si.vtm.to_vm.step(ds, k, first, meta, m0, c, d, t,
             e => None{}, e => None{}, tg => d1 => d2 => fn => None{},
             e => None{}, e => None{}, tg => d1 => d2 => fn => None{},
-            hv,
+            Hp.V.build(U32.to_nat(Hp.Tg(m0, c)), x, m0, c, d, Hp.V.quan(Hp.Qn(m0, c)), e => None{}, e => None{}, tg => d1 => d2 => fn => None{}), {==}, hv,
             +e => +u => h => h,
             +_ => +e => +u => h => h,
             +_ => +tg => +_ => +d1 => +d2 => fn => +u => h => h,
@@ -5290,7 +5304,9 @@ def SI.vtm.to_vm(g: Nat, +ds: List<&2, Bk.Def>, +k: U32, +first: U32, +meta: Mc.
             e => Hp.V.tm(1n+f2, x, m1, Hp.Fd(2n, m1, c), e),
             e => Hp.V.tm(1n+f2, x, m1, p1, e),
             tg => d1 => d2 => fn => Hp.V.aux(m1, p1, tg, Hp.V.tm(f2, x, m1, Hp.Fd(2n, m1, p1), d1), Hp.V.tm(f2, x, m1, Hp.Fd(3n, m1, p1), d2), fn),
-            hv,
+            Hp.V.build(U32.to_nat(Hp.Tg(m0, c)), x, m0, c, d, Hp.V.quan(Hp.Qn(m0, c)), e => SS.V.tm(1n+f2, x, meta, m0, Hp.Fd(2n, m0, c), e),
+            e => SS.V.tm(1n+f2, x, meta, m0, p0, e),
+            tg => d1 => d2 => fn => Hp.V.aux(m0, p0, tg, SS.V.tm(f2, x, meta, m0, Hp.Fd(2n, m0, p0), d1), SS.V.tm(f2, x, meta, m0, Hp.Fd(3n, m0, p0), d2), fn)), {==}, hv,
             +e => +u => h2 =>
               %Equal.sym(U32, Hp.Fd(2n, m1, c), Hp.Fd(2n, m0, c), si.snr.f2(m0, m1, c, hsnr)) :
                 {Hp.V.tm(1n+f2, x, m1, _, e) == Some{u} : Maybe<&2, Bk.Term>}
