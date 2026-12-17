@@ -9,7 +9,7 @@
 # Structure:
 #   1. Definitions: CgAcc/CgMeta/CgExtra/CgFuncs/CgCells, closed CgResult
 #      wrapper, CgMInv/CgJ/CgIn, round & loop postconditions (partial + total).
-#   2. Lower-level obligations (5 ?TODO interfaces for sem_image / sem_dispatch /
+#   2. Lower-level obligations (5 interfaces for sem_image / sem_dispatch /
 #      sem_round: cg.dispatch.ok, cg.input.spec, cg.input.mem, cg.round.safe,
 #      cg.round.tot).
 #   3. Proved Eval / CSteps / TermBound / Eval.stuck meta-theory.
@@ -45,6 +45,7 @@ import ./impl.bend as Cg
 import ./spec.bend as CgS
 import ./proof.bend as CgP
 import ./sem_spec.bend as SS
+import ./sem_image.bend as Img
 
 # =============================================================================
 # 1. Definitions & Invariants
@@ -66,10 +67,6 @@ def CgAcc.cg(acc: Cg.Cg.LoopAcc) -> Mc.Img.Trie:
     case Cg.Cg.LoopAcc{_, _, _, cg, _, _}:
       cg
 
-def CgAcc.meta(acc: Cg.Cg.LoopAcc) -> Mc.Img.Trie:
-  match acc:
-    case Cg.Cg.LoopAcc{_, _, _, _, meta, _}:
-      meta
 
 def CgAcc.extra(acc: Cg.Cg.LoopAcc) -> List<&2, Cr.Cir.Func>:
   match acc:
@@ -81,7 +78,7 @@ def CgTrie(+ds: List<&2, Bk.Def>) -> Mc.Img.Trie:
   CgAcc.cg(CgAcc(ds))
 
 def CgMeta(+ds: List<&2, Bk.Def>) -> Mc.Img.Trie:
-  CgAcc.meta(CgAcc(ds))
+  Img.SI.meta(ds)
 
 def CgExtra(+ds: List<&2, Bk.Def>) -> List<&2, Cr.Cir.Func>:
   CgAcc.extra(CgAcc(ds))
@@ -125,8 +122,7 @@ def CgJ(+x: Hp.Cx, +meta: Mc.Img.Trie, +st: Cr.Cir.State, +s: A.AS) -> Bool:
   CgMInv(x, meta, st, s) && A.AS.ok0(Hp.Cx.ds(x), s)
 
 def CgIn(+ds: List<&2, Bk.Def>, +i: List<&2, Word(8n)>, +k: U32, +first: U32, +st: Cr.Cir.State) -> Bool:
-  CgMInv(I.Cx.of(ds, k, first), CgMeta(ds), R.Mode0(st), A.AS{False{}, Pg.Program.start(i), []}) &&
-    Nat.is_eq(R.Stat(R.Mode0(st)), 0n) && U32.is_zero(Lg.St.free(st))
+  Img.SI.CgIn(ds, i, k, first, st)
 
 # Budget for one Codegen round under Bound.fin{..., cap}: covers both
 # compiled-function cells (I.Cells.bytes(first, cap)) and VM moves/output (Me.Budget)
@@ -297,7 +293,7 @@ def cg.input.spec(
   +s: {I.Start(CgCells(ds), i, m, k, len, pg, lim, first) == True{} : Bool}
 ) -> Lg.Tot.with(CgFuncs(ds), Mc.M.input(), CgSt0(CgCells(ds), first, k, pg, lim, i),
   R.Input.budget(first, i), st => {CgIn(ds, i, k, first, st) == True{} : Bool}, Lg.No):
-  ?TODO
+  Img.cg.input.spec(p, ds, i, m, k, len, pg, lim, first, rd, small, s)
 
 # Obligation 3 (sem_image + memory): M.input keeps cache <= 6144 and own cells <= Peak
 def cg.input.mem(
@@ -310,7 +306,7 @@ def cg.input.mem(
   +e: {Cr.Cir.exec.with(f, CgFuncs(ds), Mc.M.input(), CgSt0(CgCells(ds), first, k, pg, lim, i)) == Cr.Cir.Out.next{st} : Cr.Cir.Out}
 ) -> {Nat.is_le(Me.Stat(R.Mode0(st)), 6144n) &&
   Nat.is_le(Me.Mem.cells(R.Mode0(st)), Me.Peak(ds, Me.Stat(R.Mode0(st)), Pg.Program.largest(p, i, n))) == True{} : Bool}:
-  ?TODO
+  Img.cg.input.mem(p, ds, i, m, k, len, pg, lim, first, n, rd, small, s, f, st, e)
 
 # Obligation 4 (sem_round, Bound.any): partial correctness of Mach.round() at any fuel p
 def cg.round.safe(
