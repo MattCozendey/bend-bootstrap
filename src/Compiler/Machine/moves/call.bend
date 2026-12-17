@@ -19924,20 +19924,6 @@ def Mv.mv.ret.app.mat(extra, x, st, j, h, m, kind, q, k, a, b, fs, iv, hk, hs):
     +sr => +Lr => +cx => +cy => +hHr => +hrx => +hry => +hrq => +_ => +hlr => +enxr => +efr => +hstatr =>
       cl.redex_mat(extra, x, st, s0, j, h, m, q, a, fs, sr, Lr, cx, cy, iv, ef1, efr, enxr, hlr, hstatr, hrx, hry, hrq, hHr))
 
-def Mv.mv.ret.app.call(extra, x, st, v, kind, q, k, a, b, fs, iv, ok, hk, hs, hc):
-  +fr = {A.AF{kind, q, k, a, b} : A.AF}
-  +s0 = {A.AS{True{}, v, Con{fr, fs}} : A.AS}
-  +o = A.AM.redex(Hp.Cx.ds(x), q, v, a, fs)
-  +hh = K.bool.and_r(R.MInv.mode(st, True{}), Hp.H(x, st, Hp.V.Live(st), [Hp.Rt{Lg.St.reg(st, Mc.R.focus()), 0n, v}], Con{fr, fs}, []), iv)
-  +ef1 = cl.fix_fi(x, st, cl.h_fix(x, st, Hp.V.Live(st), [Hp.Rt{Lg.St.reg(st, Mc.R.focus()), 0n, v}], Con{fr, fs}, [], hh))
-  +eterm = Equal.cong(Bk.Term, Bk.Term, z => A.AF.plugs(fs, z), A.AF.plug(fr, v), Bk.Term.App{q, v, a}, cl.kind_app_plug(kind, q, k, v, a, b, hk))
-  +emove = cl.kind_app_move(kind, Hp.Cx.ds(x), q, k, v, a, b, fs, hk, hs)
-  +hok = A.am.ok(Hp.Cx.ds(x), False{}, s0, K.bool.and_i(A.AS.ok0(Hp.Cx.ds(x), s0), True{}, ok, {==}))
-  rd.lift(extra, Mc.M.ret(), x, st, s0, o, (%emove : {A.AO.ok(Hp.Cx.ds(x), s0, _) == True{} : Bool}; hok),
-    cl.ret_app_to_redex(R.Funcs(extra), x, st, v, kind, q, k, a, b, fs, Mv.Next(x, st, s0, o), Mv.Halt(o), iv, hk, hs,
-      +sr => +Lr => +cx => +cy => +hHr => +hrx => +hry => +hrq => +_ => +hlr => +enxr => +efr => +hstatr =>
-        cl.redex_call(extra, x, st, s0, q, v, a, fs, sr, Lr, cx, cy, iv, ok, hc, eterm, emove, ef1, efr, enxr, hlr, hstatr, hrx, hry, hrq, hHr)))
-
 def Mv.mv.ret.fun.lam(extra, x, st, v, q, k, p, f, b, fs, iv):
   +fr = {A.AF{A.FK.fun{}, q, k, Bk.Term.Lam{p, f}, b} : A.AF}
   +s0 = {A.AS{True{}, v, Con{fr, fs}} : A.AS}
@@ -19967,15 +19953,3 @@ def Mv.mv.ret.fun.mat(extra, x, st, v, q, k, j, h, m, b, fs, iv):
   cl.ret_fun_to_redex(R.Funcs(extra), x, st, v, q, k, Bk.Term.Mat{j, h, m}, b, fs, Mv.Next(x, st, s0, o), Mv.Halt(o), iv,
     +sr => +Lr => +cx => +cy => +hHr => +hrx => +hry => +hrq => +_ => +hlr => +enxr => +efr => +hstatr =>
       cl.redex_mat(extra, x, st, s0, j, h, m, q, v, fs, sr, Lr, cx, cy, iv, ef1, efr, enxr, hlr, hstatr, hrx, hry, hrq, hHr))
-
-def Mv.mv.ret.fun.call(extra, x, st, v, q, k, g, b, fs, iv, ok, hc):
-  +fr = {A.AF{A.FK.fun{}, q, k, g, b} : A.AF}
-  +s0 = {A.AS{True{}, v, Con{fr, fs}} : A.AS}
-  +o = A.AM.redex(Hp.Cx.ds(x), q, g, v, fs)
-  +hh = K.bool.and_r(R.MInv.mode(st, True{}), Hp.H(x, st, Hp.V.Live(st), [Hp.Rt{Lg.St.reg(st, Mc.R.focus()), 0n, v}], Con{fr, fs}, []), iv)
-  +ef1 = cl.fix_fi(x, st, cl.h_fix(x, st, Hp.V.Live(st), [Hp.Rt{Lg.St.reg(st, Mc.R.focus()), 0n, v}], Con{fr, fs}, [], hh))
-  +hok = A.am.ok(Hp.Cx.ds(x), False{}, s0, K.bool.and_i(A.AS.ok0(Hp.Cx.ds(x), s0), True{}, ok, {==}))
-  rd.lift(extra, Mc.M.ret(), x, st, s0, o, hok,
-    cl.ret_fun_to_redex(R.Funcs(extra), x, st, v, q, k, g, b, fs, Mv.Next(x, st, s0, o), Mv.Halt(o), iv,
-      +sr => +Lr => +cx => +cy => +hHr => +hrx => +hry => +hrq => +_ => +hlr => +enxr => +efr => +hstatr =>
-        cl.redex_call(extra, x, st, s0, q, g, v, fs, sr, Lr, cx, cy, iv, ok, hc, {==}, {==}, ef1, efr, enxr, hlr, hstatr, hrx, hry, hrq, hHr)))

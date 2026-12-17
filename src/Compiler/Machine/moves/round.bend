@@ -32,6 +32,7 @@ import ../heap/view.bend as HpV
 import ./ev.bend as MvE
 import ./ret.bend as MvR
 import ./call.bend as MvC
+import ./call_redex.bend as MvCR
 
 # Kit
 # ---
