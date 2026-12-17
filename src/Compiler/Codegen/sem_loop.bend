@@ -1567,7 +1567,7 @@ def sl.allregs.snoc(rs: List<&2, SL.Req>, +r: SL.Req,
   match rs:
     case Nil{}:
       K.bool.and_i(sl.RegsOk(r), True{}, hr, {==})
-    case Con{x, rest}:
+    case Con{+x, +rest}:
       K.bool.and_i(sl.RegsOk(x), sl.AllRegs(List.append(&2, SL.Req, rest, Con{r, Nil{}})),
         K.bool.and_l(sl.RegsOk(x), sl.AllRegs(rest), h),
         sl.allregs.snoc(rest, r, K.bool.and_r(sl.RegsOk(x), sl.AllRegs(rest), h), hr))
@@ -1669,10 +1669,10 @@ def sl.allregs.get(rs: List<&2, SL.Req>, +j: Nat, +r: SL.Req, +h: {sl.AllRegs(rs
   match rs j:
     case Nil{} _:
       Empty.absurd({sl.RegsOk(r) == True{} : Bool}, sl.none_ne_some(SL.Req, r, hget))
-    case Con{x, rest} 0n:
+    case Con{+x, +rest} 0n:
       %sl.some.inj(SL.Req, x, r, hget) : {sl.RegsOk(_) == True{} : Bool}
       K.bool.and_l(sl.RegsOk(x), sl.AllRegs(rest), h)
-    case Con{x, rest} 1n+p:
+    case Con{+x, +rest} 1n+p:
       sl.allregs.get(rest, p, r, K.bool.and_r(sl.RegsOk(x), sl.AllRegs(rest), h), hget)
 
 def sl.reqok.of_body(
@@ -1691,7 +1691,7 @@ def sl.reqoks.of_bodies(
   match rs:
     case Nil{}:
       Unit{}
-    case Con{r, rest}:
+    case Con{+r, +rest}:
       (hb, hrest) = hbs
       (sl.reqok.of_body(x, meta, extra, r, hb, K.bool.and_l(sl.RegsOk(r), sl.AllRegs(rest), hall)),
         sl.reqoks.of_bodies(x, meta, extra, rest, hrest, K.bool.and_r(sl.RegsOk(r), sl.AllRegs(rest), hall)))
