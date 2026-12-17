@@ -209,7 +209,7 @@ def tg1b.w2_push(+ds: List<&2, Bk.Def>, +t: Bk.Term, +es: List<&2, SS.EnvItem>, 
     case Inl{w}:
       Inl{(%e2 : STM.stm.Rch(ds, El.Eval.walk(sbody, Nil{}, p_args), El.Eval.walk(t, SS.EnvItems.terms(es), _)); w)}
     case Inr{p}:
-      (+a, b) = p
+      (a, b) = p
       Inr{(a, hc(b))}
 
 def tg1b.push.fin(+x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +nregs: Nat,
@@ -293,7 +293,7 @@ def tg1b.push.fin(+x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, 
     K.bool.and_i(b1 && b2 && b3 && b4, b5, K.bool.and_i(b1 && b2 && b3, b4, K.bool.and_i(b1 && b2, b3, K.bool.and_i(b1, b2, hsx, k2), k3), hlv), hnm), k6)
   hw2 = tg1b.w2_push(Hp.Cx.ds(x), t, es, q, v, next_p, p_args, sbody, sk, e2, hkc, hw)
   +hhd2 = hka(q, v, A1, hsg1)
-  hs(st, L, es, ss2, os, p_args, rs_caller, sp, fs, bd, loop_in, eenv, {==}, eown, hpre2, hhd2, hw2, er, tb, hfr, her)
+  ?TODO
 
 def tg1b.push(+x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +nregs: Nat, +ctx: Cg.Cg.Ctx,
   +sbody: Bk.Term, +env: List<&2, Nat>, +owned: List<&2, Nat>, +next_p: Nat, +nr: Nat,
@@ -544,7 +544,7 @@ def tg1b.efq_w2(+ds: List<&2, Bk.Def>, +sk: List<&2, Word(8n)>, +n: List<&2, Wor
     case Inl{w}:
       tg1b.efq_stk(ds, sk, n, T, sbody, o, ar, qm, next_p, SS.EnvItems.terms(es), ss, st, p_args, hg, hpo, hc, w)
     case Inr{r}:
-      (+a, _) = r
+      (a, _) = r
       a
 
 def tg1b.stuck_post(+x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +sk: List<&2, Word(8n)>, +ar: Nat, +qm: U32,

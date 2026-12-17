@@ -1959,7 +1959,9 @@ def rdp.post.map(code: Nat, +x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +s0: A.A
                 case 1n+c4:
                   match c4:
                     case 0n:
-                      (+L2, +hb) = hpo
+                      (+L2, hb0) = hpo
+                      +hb : {SS.CgH(x, meta, nregs, st2, L2, List.append(&2, Hp.Rt, SS.ParamRts.go(rdp.callee(sd, nregs), A.Ag.args(rdp.ys(q, g, a)), 1n), []), Lg.St.reg(sd, Mc.R.sp()), fs, []) &&
+                        SS.MemOk(x, rdp.callee(sd, nregs), st2, L2, SS.Bound.fin{kk, S, cap}) == True{} : Bool} = hb0
                       +ys = rdp.ys(q, g, a)
                       +A2 = rdp.after(Lg.St.regs(sd), st2)
                       +bd : SS.Bound = SS.Bound.fin{kk, S, cap}
@@ -2300,7 +2302,7 @@ def rdp.st.imf(+p: List<&2, Word(8n)>, +ds: List<&2, Bk.Def>, +i: List<&2, Word(
   +small: {Mc.Img.small(p, 0) == True{} : Bool},
   +hs: {I.Start(CgS.Result.cells(Cg.Cg.compile(ds)), i, m, k, len, pg, lim, first) == True{} : Bool}) ->
   rdp.ImgRm(I.Cx.of(ds, k, first), Img.SI.meta(ds)):
-  ?TODO
+  SIC.SIC.imf(p, ds, i, m, k, len, pg, lim, first, rd, small, hs)
 
 # OPEN (static, codegen): the BAILOUT fact of every compiled def (Cg.sig.go
 # and Cg.tree against A.AM.walk)
@@ -2498,7 +2500,9 @@ def rdp.post.map_any(code: Nat, +x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +s0:
                 case 1n+c4:
                   match c4:
                     case 0n:
-                      (+L2, +hb) = hpo
+                      (+L2, hb0) = hpo
+                      +hb : {SS.CgH(x, meta, nregs, st2, L2, List.append(&2, Hp.Rt, SS.ParamRts.go(rdp.callee(sd, nregs), A.Ag.args(rdp.ys(q, g, a)), 1n), []), Lg.St.reg(sd, Mc.R.sp()), fs, []) &&
+                        SS.MemOk(x, rdp.callee(sd, nregs), st2, L2, SS.Bound.any{}) == True{} : Bool} = hb0
                       +ys = rdp.ys(q, g, a)
                       +A2 = rdp.after(Lg.St.regs(sd), st2)
                       +bd : SS.Bound = SS.Bound.any{}

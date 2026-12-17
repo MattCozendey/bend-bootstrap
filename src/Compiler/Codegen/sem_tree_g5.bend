@@ -140,7 +140,9 @@ def tg5.top.pre(
       +f3 = Nat.is_le(0n, ar)
       +f4 = SS.LiveVarsOk(Nil{}, sbody, 0n)
       +f5 = STM.stm.NamesOk(Hp.Cx.ks(x), sbody)
-      +f6 = SG.tg5.Sg(sbody, 0n, p_args)
+      +f6 = SG.tg5.Sg(sbody, 0n, p_args) || Nat.is_le(ar, 0n)
+      +f7 = STM.stm.ScRt(Nil{}, st, SX.sx.Roots(st, Nil{}, p_args, rs_caller))
+      K.bool.and_i(f1 && f2 && f3 && f4 && f5 && f6, f7,
       K.bool.and_i(f1 && f2 && f3 && f4 && f5, f6,
         K.bool.and_i(f1 && f2 && f3 && f4, f5,
           K.bool.and_i(f1 && f2 && f3, f4,
@@ -149,7 +151,9 @@ def tg5.top.pre(
               ST.st.nat_le_0(ar)),
             {==}),
           hnm),
-        SG.tg5.sg_root(Hp.Cx.ds(x), sbody, ar, SE.se.ctx.qmask(ctx), p_args, hsig, hpar))
+        K.bool.or_l(SG.tg5.Sg(sbody, 0n, p_args), Nat.is_le(ar, 0n),
+          SG.tg5.sg_root(Hp.Cx.ds(x), sbody, ar, SE.se.ctx.qmask(ctx), p_args, hsig, hpar))),
+        {==})
 
 # =============================================================================
 # 3. The root

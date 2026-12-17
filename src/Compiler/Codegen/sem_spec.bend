@@ -1918,6 +1918,7 @@ def DispatchSpec(
        {CgH(x, meta, nregs, st, L, List.append(&2, Hp.Rt, ParamRts.go(st, p_args, 1n), rs_caller), sp, fs, []) == True{} : Bool} ->
        TermBound(Hp.Cx.ds(x), CallTerm(k, p_args), bd) ->
        FRoom(x, rs_caller, fs, bd) ->
+       {MetaPrimOkB(x, meta) && RefMetaOkB(x, meta, Lg.St.cells(st)) && Hp.ImgOK.cg(x, Lg.St.cells(st)) == True{} : Bool} ->
        Exec(x, bd, R.Funcs(extra), body, st,
          st2 =>
            {SameFixed(st, st2) && I.ImgOK.agree(x, Lg.St.cells(st), Lg.St.cells(st2)) == True{} : Bool} &

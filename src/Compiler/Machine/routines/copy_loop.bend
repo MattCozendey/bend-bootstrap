@@ -2265,26 +2265,59 @@ def lp.bk_bind(+t: U32, +ht: {U32.is_lt(t, 25) == True{} : Bool}, +k: Nat,
 def lp.bk_le3(+t: U32, +k: Nat) -> N.Le(lp.bk(U32.to_nat(t), k), 3n):
   N.le_trans(lp.bk(U32.to_nat(t), k), 2n, 3n, lp.bk_le(U32.to_nat(t), k), Unit{})
 
+def lp.word_adc_sub(n: Nat, a: Word(n), b: Word(n), c: Bool) ->
+  {Word.adc(n, Word.adc(n, a, b, False{}, c), a, True{}, Bool.not(c)) == b : Word(n)}:
+  match n:
+    case 0n:
+      match a b:
+        case WNil{} WNil{}:
+          {==}
+    case 1n+(+p):
+      match a b c:
+        case WCon{False{}, +ta} WCon{False{}, +tb} False{}:
+          Equal.cong(Word(p), Word(1n+p), z => WCon{False{}, z},
+            Word.adc(p, Word.adc(p, ta, tb, False{}, False{}), ta, True{}, True{}), tb,
+            lp.word_adc_sub(p, ta, tb, False{}))
+        case WCon{False{}, +ta} WCon{False{}, +tb} True{}:
+          Equal.cong(Word(p), Word(1n+p), z => WCon{False{}, z},
+            Word.adc(p, Word.adc(p, ta, tb, False{}, False{}), ta, True{}, True{}), tb,
+            lp.word_adc_sub(p, ta, tb, False{}))
+        case WCon{False{}, +ta} WCon{True{}, +tb} False{}:
+          Equal.cong(Word(p), Word(1n+p), z => WCon{True{}, z},
+            Word.adc(p, Word.adc(p, ta, tb, False{}, False{}), ta, True{}, True{}), tb,
+            lp.word_adc_sub(p, ta, tb, False{}))
+        case WCon{False{}, +ta} WCon{True{}, +tb} True{}:
+          Equal.cong(Word(p), Word(1n+p), z => WCon{True{}, z},
+            Word.adc(p, Word.adc(p, ta, tb, False{}, True{}), ta, True{}, False{}), tb,
+            lp.word_adc_sub(p, ta, tb, True{}))
+        case WCon{True{}, +ta} WCon{False{}, +tb} False{}:
+          Equal.cong(Word(p), Word(1n+p), z => WCon{False{}, z},
+            Word.adc(p, Word.adc(p, ta, tb, False{}, False{}), ta, True{}, True{}), tb,
+            lp.word_adc_sub(p, ta, tb, False{}))
+        case WCon{True{}, +ta} WCon{False{}, +tb} True{}:
+          Equal.cong(Word(p), Word(1n+p), z => WCon{False{}, z},
+            Word.adc(p, Word.adc(p, ta, tb, False{}, True{}), ta, True{}, False{}), tb,
+            lp.word_adc_sub(p, ta, tb, True{}))
+        case WCon{True{}, +ta} WCon{True{}, +tb} False{}:
+          Equal.cong(Word(p), Word(1n+p), z => WCon{True{}, z},
+            Word.adc(p, Word.adc(p, ta, tb, False{}, True{}), ta, True{}, False{}), tb,
+            lp.word_adc_sub(p, ta, tb, True{}))
+        case WCon{True{}, +ta} WCon{True{}, +tb} True{}:
+          Equal.cong(Word(p), Word(1n+p), z => WCon{True{}, z},
+            Word.adc(p, Word.adc(p, ta, tb, False{}, True{}), ta, True{}, False{}), tb,
+            lp.word_adc_sub(p, ta, tb, True{}))
+
+def lp.u32_sub_add(+a: U32, +b: U32) -> {U32.sub(U32.add(a, b), a) == b : U32}:
+  match a b:
+    case U32{wa} U32{wb}:
+      Equal.cong(Word(32n), U32, z => U32{z}, Word.sub(32n, Word.add(32n, wa, wb), wa), wb,
+        lp.word_adc_sub(32n, wa, wb, False{}))
+
 # from cj, b binders more, then b less
-def lp.sub_fn(+b: Nat, +cj: Nat, hb: N.Le(b, 3n), +hcj: {Nat.is_le(cj, 1073741824n) == True{} : Bool}) ->
-  {U32.sub(U32.from_nat(lp.dk(b, cj)), U32.from_nat(b)) == U32.from_nat(cj) : U32}:
-  +A = U32.from_nat(Nat.add(b, cj))
-  +B = U32.from_nat(b)
-  +hA = P.cp.from_nat_to_nat(Nat.add(b, cj), 1073741827, N.add_mono(b, 3n, cj, 1073741824n, hb, N.toLe(cj, 1073741824n, hcj)))
-  +hB = P.cp.from_nat_to_nat(b, 3, hb)
-  +hC = P.cp.from_nat_to_nat(cj, 1073741824, N.toLe(cj, 1073741824n, hcj))
-  +hle : N.Le(U32.to_nat(B), U32.to_nat(A)) =
-    N.le_rw_l(b, U32.to_nat(B), U32.to_nat(A), Equal.sym(Nat, U32.to_nat(B), b, hB),
-      N.le_rw_r(b, Nat.add(b, cj), U32.to_nat(A), Equal.sym(Nat, U32.to_nat(A), Nat.add(b, cj), hA), N.le_add_r(b, cj)))
-  +ex = P.cp.u32_sub_exact(A, B, hle)
-  +ex2 : {Nat.add(U32.to_nat(U32.sub(A, B)), b) == Nat.add(cj, b) : Nat} =
-    Equal.trans(Nat, Nat.add(U32.to_nat(U32.sub(A, B)), b), U32.to_nat(A), Nat.add(cj, b),
-      (%hB : {Nat.add(U32.to_nat(U32.sub(A, B)), _) == U32.to_nat(A) : Nat}; ex),
-      Equal.trans(Nat, U32.to_nat(A), Nat.add(b, cj), Nat.add(cj, b), hA, Z.add.comm(b, cj)))
-  +ec = P.cp.nat_add_cancel_r(U32.to_nat(U32.sub(A, B)), cj, b, ex2)
-  %Equal.sym(Nat, lp.dk(b, cj), Nat.add(b, cj), lp.dk_add(b, cj)) : {U32.sub(U32.from_nat(_), B) == U32.from_nat(cj) : U32}
-  P.cp.u32_to_nat_inj(U32.sub(A, B), U32.from_nat(cj), Equal.trans(Nat, U32.to_nat(U32.sub(A, B)), cj, U32.to_nat(U32.from_nat(cj)), ec,
-    Equal.sym(Nat, U32.to_nat(U32.from_nat(cj)), cj, hC)))
+def lp.sub_fn(+b: Nat, +cj: Nat) -> {U32.sub(U32.from_nat(lp.dk(b, cj)), U32.from_nat(b)) == U32.from_nat(cj) : U32}:
+  %Equal.sym(Nat, lp.dk(b, cj), Nat.add(b, cj), lp.dk_add(b, cj)) : {U32.sub(U32.from_nat(_), U32.from_nat(b)) == U32.from_nat(cj) : U32}
+  %Z.add.from(b, cj) : {U32.sub(_, U32.from_nat(b)) == U32.from_nat(cj) : U32}
+  lp.u32_sub_add(U32.from_nat(b), U32.from_nat(cj))
 
 # the tag of n is its source's
 def lp.etg(+m0: Cr.Cir.Cells, +m: Cr.Cir.Cells, +n: U32, +s: U32, +td: U32, +hl: {U32.is_lt(td, 4) == True{} : Bool},
@@ -2484,7 +2517,7 @@ def lp.hbl2(+e: lp.E, +m: Cr.Cir.Cells, +n: U32, +s: U32, +cj: Nat,
     Equal.trans(U32, lp.BLh(U32.sub(F0, lp.tb(2n))), lp.BLh(H2), U32.from_nat(b),
       Equal.cong(U32, U32, w => lp.BLh(w), U32.sub(F0, lp.tb(2n)), H2, E1), eBL)
   %Equal.sym(U32, lp.BLh(U32.sub(F0, lp.tb(2n))), U32.from_nat(b), eBL2) : {U32.sub(U32.from_nat(lp.dk(b, cj)), _) == U32.from_nat(cj) : U32}
-  lp.sub_fn(b, cj, lp.bk_le3(T, 2n), hcj)
+  lp.sub_fn(b, cj)
 
 def lp.hbl3(+e: lp.E, +m: Cr.Cir.Cells, +n: U32, +s: U32, +cj: Nat,
   +hhd: {Hp.Fd(0n, m, n) == lp.Hd(lp.m0(e), s, U32.and(Hs.Tbl.mask(Hp.Tg(lp.m0(e), s)), 2)) : U32},
@@ -2520,7 +2553,7 @@ def lp.hbl3(+e: lp.E, +m: Cr.Cir.Cells, +n: U32, +s: U32, +cj: Nat,
     Equal.trans(U32, lp.BLh(U32.sub(F0, lp.tb(3n))), lp.BLh(H0), U32.from_nat(b),
       Equal.cong(U32, U32, w => lp.BLh(w), U32.sub(F0, lp.tb(3n)), H0, E1), eBL)
   %Equal.sym(U32, lp.BLh(U32.sub(F0, lp.tb(3n))), U32.from_nat(b), eBL2) : {U32.sub(U32.from_nat(lp.dk(b, cj)), _) == U32.from_nat(cj) : U32}
-  lp.sub_fn(b, cj, lp.bk_le3(T, 3n), hcj)
+  lp.sub_fn(b, cj)
 
 def lp.cj_le(+cj: Nat, +g: Nat, +hcj: {Nat.is_le(Nat.add(cj, Nat.add(g, g)), 1073741824n) == True{} : Bool}) ->
   {Nat.is_le(cj, 1073741824n) == True{} : Bool}:

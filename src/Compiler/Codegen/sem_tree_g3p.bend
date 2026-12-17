@@ -679,7 +679,8 @@ def tg3p.pre_mk(+x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +ctx: Cg.Cg.Ctx, +nr
   +hnp: {Nat.is_le(next_p, Cg.Cg.ctx.arity(ctx)) == True{} : Bool},
   +hlv: {SS.LiveVarsOk(es, t, 0n) == True{} : Bool},
   +hnm: {STM.stm.NamesOk(Hp.Cx.ks(x), t) == True{} : Bool},
-  +hsg: {SG.tg5.Sg(t, List.length(&2, STM.STM.Sc, ss), SS.ArgsDrop(next_p, p_args)) == True{} : Bool}
+  +hsg: {SG.tg5.Sg(t, List.length(&2, STM.STM.Sc, ss), SS.ArgsDrop(next_p, p_args)) || Nat.is_le(Cg.Cg.ctx.arity(ctx), next_p) == True{} : Bool},
+  +hsr: {STM.stm.ScRt(ss, st, SX.sx.Roots(st, os, p_args, rs_caller)) == True{} : Bool}
 ) -> {STM.stm.Pre(x, meta, nregs, ctx, nr, mr, next_p, loop_in, st, L, es, ss, os, p_args, rs_caller, sp, fs, bd, t) == True{} : Bool}:
   +ar = Cg.Cg.ctx.arity(ctx)
   +e = SE.ExprPre(x, meta, nregs, ctx, nr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs)
@@ -700,10 +701,12 @@ def tg3p.pre_mk(+x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +ctx: Cg.Cg.Ctx, +nr
         K.bool.and_i(e && q2 && q3 && q4, q5,
           K.bool.and_i(e && q2 && q3, q4,
             K.bool.and_i(e && q2, q3, K.bool.and_i(e, q2, he, hmr), hag), him), hrm), hmem), hvm)
-  +p6 = SG.tg5.Sg(t, List.length(&2, STM.STM.Sc, ss), SS.ArgsDrop(next_p, p_args))
-  K.bool.and_i(p1 && p2 && p3 && p4 && p5, p6, K.bool.and_i(p1 && p2 && p3 && p4, p5,
-    K.bool.and_i(p1 && p2 && p3, p4,
-      K.bool.and_i(p1 && p2, p3, K.bool.and_i(p1, p2, h1, hss), hnp), hlv), hnm), hsg)
+  +p6 = SG.tg5.Sg(t, List.length(&2, STM.STM.Sc, ss), SS.ArgsDrop(next_p, p_args)) || Nat.is_le(ar, next_p)
+  +p7 = STM.stm.ScRt(ss, st, SX.sx.Roots(st, os, p_args, rs_caller))
+  K.bool.and_i(p1 && p2 && p3 && p4 && p5 && p6, p7,
+    K.bool.and_i(p1 && p2 && p3 && p4 && p5, p6, K.bool.and_i(p1 && p2 && p3 && p4, p5,
+      K.bool.and_i(p1 && p2 && p3, p4,
+        K.bool.and_i(p1 && p2, p3, K.bool.and_i(p1, p2, h1, hss), hnp), hlv), hnm), hsg), hsr)
 
 
 # the rest of a node's Pre across the set

@@ -1516,7 +1516,6 @@ def wfc.inc2(+funcs: List<&2, Cr.Cir.Func>, +x: Hp.Cx, M: Cr.Cir.State, +RS: Lis
     @+hfx: {Lg.St.fixed(st2) == Lg.St.fixed(M) : Lg.St.Fixed} ->
     @+hout: {Lg.St.out(st2) == Lg.St.out(M) : List<&2, Word(8n)>} ->
     @+houtn: {Lg.St.outn(st2) == Lg.St.outn(M) : U32} ->
-    @hf0: (@+q: U32 -> {Hp.Fd(0n, Lg.St.cells(st2), q) == Hp.Fd(0n, Lg.St.cells(M), q) : U32}) ->
     Lg.Tot.go(funcs, True{}, rest, st2, b, Q, Lg.No)) ->
   Lg.Tot.go(funcs, True{}, Cr.Cir.Stmt.seq{Mc.M.inc(11n), Cr.Cir.Stmt.seq{Mc.M.inc(12n), rest}}, Wk.wk.with_regs(M, RS), b, Q, Lg.No):
   match M:
@@ -1574,8 +1573,7 @@ def wfc.inc2(+funcs: List<&2, Cr.Cir.Func>, +x: Hp.Cx, M: Cr.Cir.State, +RS: Lis
                 Equal.trans(List<&2, Word(8n)>, Lg.St.out(st2), Lg.St.out(swb), out, Equal.sym(List<&2, Word(8n)>, Lg.St.out(swb), Lg.St.out(st2), Up.up.with_regs_out(st2, cregs)),
                   Equal.trans(List<&2, Word(8n)>, Lg.St.out(swb), Lg.St.out(sw1), out, eo2, eo1)),
                 Equal.trans(U32, Lg.St.outn(st2), Lg.St.outn(swb), outn, Equal.sym(U32, Lg.St.outn(swb), Lg.St.outn(st2), Up.up.with_regs_outn(st2, cregs)),
-                  Equal.trans(U32, Lg.St.outn(swb), Lg.St.outn(sw1), outn, eon2, eon1)),
-                q => Equal.trans(U32, Hp.Fd(0n, Lg.St.cells(st2), q), Hp.Fd(0n, c1, q), Hp.Fd(0n, cells, q), hf0b(q), hf0a(q))))))))
+                  Equal.trans(U32, Lg.St.outn(swb), Lg.St.outn(sw1), outn, eon2, eon1))))))))
       Lg.tot.seq.go(funcs, True{}, Mc.M.inc(11n), R2, cst, b, Q, Lg.No, t1)
 
 # CASE3: the default fast step

@@ -103,12 +103,13 @@ def stm.RtInB(rs: List<&2, Hp.Rt>, +st: Cr.Cir.State, +c: U32) -> Bool:
 def stm.rtin_of_b.c(a: Bool, +c0: U32, +d0: Nat, +t0: Bk.Term, +rest: List<&2, Hp.Rt>, +st: Cr.Cir.State, +c: U32,
   +ea: {SE.se.Sub(Hp.V.cells(U32.to_nat(Lg.St.next(st)), Lg.St.cells(st), c),
     Hp.V.cells(U32.to_nat(Lg.St.next(st)), Lg.St.cells(st), c0)) == a : Bool},
-  +h: {a || stm.RtInB(rest, st, c) == True{} : Bool}) -> SE.se.RtIn(Con{Hp.Rt{c0, d0, t0}, rest}, st, c):
+  +h: {a || stm.RtInB(rest, st, c) == True{} : Bool},
+  rec: {stm.RtInB(rest, st, c) == True{} : Bool} -> SE.se.RtIn(rest, st, c)) -> SE.se.RtIn(Con{Hp.Rt{c0, d0, t0}, rest}, st, c):
   match a:
     case True{}:
       Inl{ea}
     case False{}:
-      Inr{stm.rtin_of_b(rest, st, c, h)}
+      Inr{rec(h)}
 
 def stm.rtin_of_b(rs: List<&2, Hp.Rt>, +st: Cr.Cir.State, +c: U32,
   +h: {stm.RtInB(rs, st, c) == True{} : Bool}) -> SE.se.RtIn(rs, st, c):
@@ -117,7 +118,8 @@ def stm.rtin_of_b(rs: List<&2, Hp.Rt>, +st: Cr.Cir.State, +c: U32,
       K.bool.ff(SE.se.RtIn(Nil{}, st, c), h)
     case Con{Hp.Rt{+c0, +d0, +t0}, +rest}:
       stm.rtin_of_b.c(SE.se.Sub(Hp.V.cells(U32.to_nat(Lg.St.next(st)), Lg.St.cells(st), c),
-        Hp.V.cells(U32.to_nat(Lg.St.next(st)), Lg.St.cells(st), c0)), c0, d0, t0, rest, st, c, {==}, h)
+        Hp.V.cells(U32.to_nat(Lg.St.next(st)), Lg.St.cells(st), c0)), c0, d0, t0, rest, st, c, {==}, h,
+        hb => stm.rtin_of_b(rest, st, c, hb))
 
 # the registers that a bind node puts in the env (cell and nat_rem heads) hold rooted cells
 def stm.ScRt1(s: Cg.Cg.Scrut, +st: Cr.Cir.State, +rs: List<&2, Hp.Rt>) -> Bool:
