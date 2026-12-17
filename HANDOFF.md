@@ -39,6 +39,22 @@ walk_go 1 (App case of `wg.go`), copy_slow 1 (build loop), runs_as_eval 3 (`cg.b
 `cg.round.safe`, `cg.round.tot`). Plus 14 unfilled `se.op.*` laws and 6 failing call defs.
 unpack.bend: 688/0 after `e2179be` (u32 and nat arms proven). sem_expr 420/0 after `82d7ce2`.
 
+Word arm recipe (`up.tot_word_case`, next to do; w = Fd2, bits = Fd3, `Hp.view.word` gives
+word.ok and t == V.word(to_nat w, bits)). Case on `U32.is_zero(w)` as in `up.tot_nat_case`.
+- w = 0: copy `up.tot_nat_run0` (prefix also sets reg 6 = f3(g0)); labels wnil/unit.
+- w > 0: target V.word(1n+n, bits) = Tup{Q1, Lab wcon, Tup{Q1, bit(is_ne(and(bits,1),0)),
+  Tup{Q1, V.word(n, shrn(bits,1n)), unit}}}, n = to_nat(sub(w,1)). Kid in reg 4 by 3 branches:
+  pw == 0: set4 `Mc.I.wnil()` (`up.fix_at_wnil`, `up.img_at_root_nv`); pw == 8: cache root
+  `up.img_cache_root` with `up.word_ok_8_lt` + `up.word_ok_step`; else `up.tot_make_word_in`
+  with `up.word_ok_step`. `Op.shr_u` evaluates to `U32.shrn(a, to_nat(and(1,31)))`.
+  Then a shared `word_finish` (model: `up.nat_finish`): `up.tot_make_pair_in` reg 5 over (reg4,
+  unit), then reg 4 over (bit cell, reg 5); the bit cell is `Mc.I.true/false()` by `K.bool.case`
+  on the bit (`up.fix_at_true/false`), the pick via `up.eval_pick`. Missing small lemmas: U32.and(b,1)
+  == Bool.to_u32(is_ne(and(b,1),0)), and is_data/vals of the inner pair Tup{Q1, word, unit}.
+  Tail: `up.tot_pair_tail` with label wcon; |L4| = 3+|L| exactly when the kid is a new cell.
+Con arm: two incs (`up.inc_in`, as in `up.tot_tup_case`) and two makes with computed headers
+(`up.node_tup_val` with dflag/fv; see `rt.tp.mk_node` in ret.bend for the header proof).
+
 Largest remaining work, by size: (1) `cg.round.*` (strip lift of the whole round, see 7 below);
 (2) `cl.redex_call` (NextM/HaltM restatement, 36 prim fast paths); (3) sem_expr main theorem;
 (4) copy build loop. The compact arms are the most common but cheapest.
