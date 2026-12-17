@@ -396,8 +396,7 @@ def wa.raw_ne_app(+raw: U32, +u: Bk.Term,
 def wa.q_list_rewrite(+M: Cr.Cir.State, +RS1: List<&2, U32>, +RS2: List<&2, U32>,
   -Q: Cr.Cir.State -> Type, +e: {RS1 == RS2 : List<&2, U32>},
   q: Q(Wk.wk.with_regs(M, RS1))) -> Q(Wk.wk.with_regs(M, RS2)):
-  +es = Equal.cong(List<&2, U32>, Cr.Cir.State, z => Wk.wk.with_regs(M, z), RS1, RS2, e)
-  %es : Q(Wk.wk.with_regs(M, _))
+  %e : Q(Wk.wk.with_regs(M, _))
   q
 
 def wa.v_is_head(+x: Hp.Cx, +M: Cr.Cir.State, +c: U32, +u: Bk.Term,
@@ -992,18 +991,8 @@ def wa.q_w_rewrite(+x: Hp.Cx, +cregs: List<&2, U32>, +rs: List<&2, Hp.Rt>, +fs: 
   +st0: Cr.Cir.State, +N: Nat, +w1: A.AW, +w2: A.AW, +ew: {w1 == w2 : A.AW}, +s2: Cr.Cir.State,
   q: Wk.wk.Q(x, cregs, rs, fs, chs, st0, N, w1, s2)) ->
   Wk.wk.Q(x, cregs, rs, fs, chs, st0, N, w2, s2):
-  match q:
-    case Tuple{+L2, r1}:
-      match r1:
-        case Tuple{+e2, r2}:
-          match r2:
-            case Tuple{+ys2, r3}:
-              match r3:
-                case Tuple{+hp, r4}:
-                  +hp2 = {(%Equal.sym(A.AW, w1, w2, ew) :
-                      {Wk.wk.Post(x, cregs, st0, N, s2, L2, rs, fs, chs, e2, ys2, _) == True{} : Bool}; hp) :
-                    {Wk.wk.Post(x, cregs, st0, N, s2, L2, rs, fs, chs, e2, ys2, w2) == True{} : Bool}}
-                  (L2, (e2, (ys2, (hp2, r4))))
+  %ew : Wk.wk.Q(x, cregs, rs, fs, chs, st0, N, _, s2)
+  q
 
 def wa.tag_of_is_eq_lt19(+raw: U32, +k: U32,
   +hk: {U32.is_eq(k, 10) == False{} : Bool},
@@ -1380,10 +1369,5 @@ def wa.chs_head_in(+x: Hp.Cx, +st: Cr.Cir.State, +L: List<&2, U32>, +rs: List<&2
   +hgo = K.bool.and_l(Hp.Chs.go(e, x, st, ce), Hp.Chs.all(chs, x, st),
     K.bool.and_l(Hp.Chs.all(Con{Hp.Ch{ce, e}, chs}, x, st), Hp.V.nodup(Hp.Chs.nodes(Con{Hp.Ch{ce, e}, chs}, Lg.St.cells(st))), hchs))
   +hci = Wk.wk.chs_cells_in(x, st, L, rs, fs, Con{Hp.Ch{ce, e}, chs}, hs)
-  +hin = K.bool.and_l(Hp.V.all.in(Hp.Chs.cells.go(e, st, ce), x, st, L), Hp.V.all.in(Hp.Chs.cells(chs, st), x, st, L),
-    Equal.trans(Bool, Bool.and(Hp.V.all.in(Hp.Chs.cells.go(e, st, ce), x, st, L), Hp.V.all.in(Hp.Chs.cells(chs, st), x, st, L)),
-      Hp.V.all.in(Hp.Chs.cells(Con{Hp.Ch{ce, e}, chs}, st), x, st, L), True{},
-      Equal.sym(Bool, Hp.V.all.in(Hp.Chs.cells(Con{Hp.Ch{ce, e}, chs}, st), x, st, L),
-        Bool.and(Hp.V.all.in(Hp.Chs.cells.go(e, st, ce), x, st, L), Hp.V.all.in(Hp.Chs.cells(chs, st), x, st, L)),
-        {==}), hci))
+  +hin = RP.pr.all_in_app_l(Hp.Chs.cells.go(e, st, ce), Hp.Chs.cells(chs, st), x, st, L, hci)
   (hgo, hin)
