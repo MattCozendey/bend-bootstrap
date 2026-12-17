@@ -3191,6 +3191,38 @@ def ops3.bail2.any(w: EP2.ep2.BW, +x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2
     case EP2.ep2.BW.abc{a, b, c}:
       ops3.bail.tabc(x, meta, extra, nregs, ctx, nr, dst, r0, r1, v0, v1, loop_in, st, L, os, p_args, rs_caller, sp, fs, target, bd, h0, hpar, hr0, hr1, hf0, hf1, hh, hmem, hctx, hdec, hroom, mp, rm, hic, a, b, c)
 
+# the static image roots of ep2.go (EP2.ep2.Img)
+def ops3.img.any(i: EP2.ep2.SI, +x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +s: Cr.Cir.State, +L: List<&2, U32>,
+  +rs: List<&2, Hp.Rt>, +sp: U32, +fs: List<&2, A.AF>,
+  +hh: {SS.CgH(x, meta, nregs, s, L, rs, sp, fs, []) == True{} : Bool}) ->
+  {Hp.V.img(x, Lg.St.cells(s), EP2.ep2.SI.c(i)) && SS.V.held.at(x, meta, s, EP2.ep2.SI.c(i), 0n, EP2.ep2.SI.v(i)) &&
+    Hp.V.all.in(Hp.V.cells(U32.to_nat(Lg.St.next(s)), Lg.St.cells(s), EP2.ep2.SI.c(i)), x, s, L) == True{} : Bool}:
+  match i:
+    case EP2.ep2.SI.t{}:
+      ops3.img.root(x, meta, nregs, s, L, rs, sp, fs, Mc.I.true(), Pg.Program.bit(True{}), hh,
+        ops3.fx18(U32.to_nat(Hp.Cx.im(x)), x, meta, Lg.St.cells(s), ops3.imgok_fixed(x, meta, Lg.St.cells(s),
+          ops3.fix_imgok(x, meta, nregs, s, EP1.ep1.cgh_fix(x, meta, nregs, s, L, rs, sp, fs, hh)))), {==})
+    case EP2.ep2.SI.f{}:
+      ops3.img.root(x, meta, nregs, s, L, rs, sp, fs, Mc.I.false(), Pg.Program.bit(False{}), hh,
+        ops3.fx19(U32.to_nat(Hp.Cx.im(x)), x, meta, Lg.St.cells(s), ops3.imgok_fixed(x, meta, Lg.St.cells(s),
+          ops3.fix_imgok(x, meta, nregs, s, EP1.ep1.cgh_fix(x, meta, nregs, s, L, rs, sp, fs, hh)))), {==})
+    case EP2.ep2.SI.z{}:
+      ops3.img.root(x, meta, nregs, s, L, rs, sp, fs, Mc.I.zero(), Hp.V.nat(0n), hh,
+        ops3.fx21(U32.to_nat(Hp.Cx.im(x)), x, meta, Lg.St.cells(s), ops3.imgok_fixed(x, meta, Lg.St.cells(s),
+          ops3.fix_imgok(x, meta, nregs, s, EP1.ep1.cgh_fix(x, meta, nregs, s, L, rs, sp, fs, hh)))), {==})
+    case EP2.ep2.SI.lt{}:
+      ops3.img.root(x, meta, nregs, s, L, rs, sp, fs, Mc.I.lt(), Pg.Program.ctor(Mc.Img.name.lt(), []), hh,
+        ops3.fx22(U32.to_nat(Hp.Cx.im(x)), x, meta, Lg.St.cells(s), ops3.imgok_fixed(x, meta, Lg.St.cells(s),
+          ops3.fix_imgok(x, meta, nregs, s, EP1.ep1.cgh_fix(x, meta, nregs, s, L, rs, sp, fs, hh)))), {==})
+    case EP2.ep2.SI.eq{}:
+      ops3.img.root(x, meta, nregs, s, L, rs, sp, fs, Mc.I.eq(), Pg.Program.ctor(Mc.Img.name.eq(), []), hh,
+        ops3.fx23(U32.to_nat(Hp.Cx.im(x)), x, meta, Lg.St.cells(s), ops3.imgok_fixed(x, meta, Lg.St.cells(s),
+          ops3.fix_imgok(x, meta, nregs, s, EP1.ep1.cgh_fix(x, meta, nregs, s, L, rs, sp, fs, hh)))), {==})
+    case EP2.ep2.SI.gt{}:
+      ops3.img.root(x, meta, nregs, s, L, rs, sp, fs, Mc.I.gt(), Pg.Program.ctor(Mc.Img.name.gt(), []), hh,
+        ops3.fx24(U32.to_nat(Hp.Cx.im(x)), x, meta, Lg.St.cells(s), ops3.imgok_fixed(x, meta, Lg.St.cells(s),
+          ops3.fix_imgok(x, meta, nregs, s, EP1.ep1.cgh_fix(x, meta, nregs, s, L, rs, sp, fs, hh)))), {==})
+
 # emit_prim1: the prim id split and the success paths are in sem_eprim1 (ep1.go); the bail is ops3.pbail1
 
 # emit_prim1: the prim id split and the success paths are in sem_eprim1 (ep1.go); the bail is ops3.pbail1
@@ -3339,5 +3371,6 @@ def SE.se.op.emit_prim2(x, meta, extra, nregs, ctx, nr, dst, r0, r1, hk, pid, v0
         os, p_args, rs_caller, sp, fs, target, bd, hk, pid, s_prim,
         Mc.M.do([Mc.M.dec(r0), Mc.M.dec(r1), Cg.Cg.bail(c0, SS.OwnItems.regs(os))]), {==}, hp, hep, hv, hz, hh, hmem, hfn,
         hregs, hmk, hroom1, kit, mp, rm, hic,
+        +i => +s => +L1 => +rs => +hh1 => ops3.img.any(i, x, meta, nregs, s, L1, rs, sp, fs, hh1),
         +w => ops3.bail2.any(w, x, meta, extra, nregs, c0, nr, dst, r0, r1, v0, v1, loop_in, st, L, os, p_args, rs_caller, sp, fs,
           target, bd, h0, hpar, hr0, hr1, hf0, hf1, hh, hmem, hctx, hd1, hroom, mp, rm, hic), hst, tb)
