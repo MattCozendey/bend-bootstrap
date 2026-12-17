@@ -256,7 +256,7 @@ premise types (`VmIncLaw`, …), and the top level gives them.
 
 - **Proven this session (checked):** `wc.walk_lam` (walk Lam case, `walk_cases.bend`). `sem_vm.bend` gained the
   inc adapter (`sem_bridge.bend`, `IncSSB`) and the `Stmt.call` case of `vm.rr_exec` (agent report: fail=0).
-- **sem_loop.bend (agent report, no `?TODO`):** `sl.dispatch.ok` proves `SS.DispatchOk(I.Cx.of(ds, k, first),
+- **sem_loop.bend (checked: chkdefs ok=109 fail=0, no `?TODO`):** `sl.dispatch.ok` proves `SS.DispatchOk(I.Cx.of(ds, k, first),
   sl.meta(ds), sl.extra(ds), sl.cg(ds))` from a premise `hreqs` (each committed def's `SS.FuncOk`). Do NOT compare
   `sl.meta` with `CgMeta` by definitional equality: the kernel then evaluates `Mc.Img.prims` (over 60 s, 12 GB, WSL crash).
 - **sem_vm restated `StripCell`:** it now also masks f3 of FREE cells. `CgReleaseOk`/`ReleasePost` use
