@@ -8015,27 +8015,26 @@ def cp.fc_C_ret(+x: Hp.Cx, +st: Cr.Cir.State, st2: Cr.Cir.State, +L: List<&2, U3
       +ev = {(%Equal.sym(Maybe<&2, U32>, Lg.Reg(s2, 3n), Some{n}, hreg) :
           {Cr.Cir.eval.many.cons(_, Some{[]}) == Some{[n]} : Maybe<&2, List<&2, U32>>}; {==}) :
         {Cr.Cir.eval.many(True{}, [Mc.M.g(3n)], s2) == Some{[n]} : Maybe<&2, List<&2, U32>>}}
-      +hnz = K.bool.not_t(U32.is_zero(n), K.bool.and_l(Bool.not(U32.is_zero(n)),
-        Hp.H(x, cp.with_regs(s2, Lg.St.regs(st)), L2, Con{Hp.Rt{n, 0n, A.AM.copy(t, es)}, rs}, fs, Con{Hp.Ch{ce, es}, chs}),
-        K.bool.and_l(Bool.not(U32.is_zero(n)) &&
-          Hp.H(x, cp.with_regs(s2, Lg.St.regs(st)), L2, Con{Hp.Rt{n, 0n, A.AM.copy(t, es)}, rs}, fs, Con{Hp.Ch{ce, es}, chs}),
-          Hp.Agree(L, Lg.St.cells(st), cells2),
-          K.bool.and_l(Bool.not(U32.is_zero(n)) &&
-            Hp.H(x, cp.with_regs(s2, Lg.St.regs(st)), L2, Con{Hp.Rt{n, 0n, A.AM.copy(t, es)}, rs}, fs, Con{Hp.Ch{ce, es}, chs}) &&
-            Hp.Agree(L, Lg.St.cells(st), cells2),
+      +rts : List<&2, Hp.Rt> = Con{Hp.Rt{n, 0n, A.AM.copy(t, es)}, rs}
+      +chs2 : List<&2, Hp.Ch> = Con{Hp.Ch{ce, es}, chs}
+      +X = Nat.add(List.length(&2, U32, L), Nat.add(1n, R.Copy.cells(t)))
+      +S3 = cp.with_regs(s2, [c, ce, cl, n])
+      cp.and6_e(Bool.not(U32.is_zero(n)), Hp.H(x, cp.with_regs(s2, Lg.St.regs(st)), L2, rts, fs, chs2),
+        Hp.Agree(L, Lg.St.cells(st), cells2),
+        Nat.is_le(List.length(&2, U32, L2), Nat.add(List.length(&2, U32, L), R.Copy.cells(t))),
+        R.Hw(st, s2, Hp.Cx.fi(x), X), Nat.is_le(R.Stat(s2), R.Stat(st)), hok,
+        &vs:List<&2, U32> -> &regs2:List<&2, U32> ->
+          {Cr.Cir.eval.many(True{}, [Mc.M.g(3n)], s2) == Some{vs} : Maybe<&2, List<&2, U32>>} &
+          ({Cr.Cir.regs.set_many([c, ce, cl, 0], [3n], vs) == Some{regs2} : Maybe<&2, List<&2, U32>>} &
+           ({Cr.Cir.call.is_oom_vals(True{}, vs) == False{} : Bool} &
+            cp.FPost(x, st, L, rs, fs, chs, t, ce, es, cp.with_regs(s2, regs2)))),
+        hnz => hh => hag => hlen => hhw => hst => (
+          +ok = cp.and6_i(Bool.not(U32.is_zero(n)), Hp.H(x, cp.with_regs(S3, Lg.St.regs(st)), L2, rts, fs, chs2),
+            Hp.Agree(L, Lg.St.cells(st), Lg.St.cells(S3)),
             Nat.is_le(List.length(&2, U32, L2), Nat.add(List.length(&2, U32, L), R.Copy.cells(t))),
-            K.bool.and_l(Bool.not(U32.is_zero(n)) &&
-              Hp.H(x, cp.with_regs(s2, Lg.St.regs(st)), L2, Con{Hp.Rt{n, 0n, A.AM.copy(t, es)}, rs}, fs, Con{Hp.Ch{ce, es}, chs}) &&
-              Hp.Agree(L, Lg.St.cells(st), cells2) &&
-              Nat.is_le(List.length(&2, U32, L2), Nat.add(List.length(&2, U32, L), R.Copy.cells(t))),
-              R.Hw(st, s2, Hp.Cx.fi(x), Nat.add(List.length(&2, U32, L), Nat.add(1n, R.Copy.cells(t)))),
-              K.bool.and_l(Bool.not(U32.is_zero(n)) &&
-                Hp.H(x, cp.with_regs(s2, Lg.St.regs(st)), L2, Con{Hp.Rt{n, 0n, A.AM.copy(t, es)}, rs}, fs, Con{Hp.Ch{ce, es}, chs}) &&
-                Hp.Agree(L, Lg.St.cells(st), cells2) &&
-                Nat.is_le(List.length(&2, U32, L2), Nat.add(List.length(&2, U32, L), R.Copy.cells(t))) &&
-                R.Hw(st, s2, Hp.Cx.fi(x), Nat.add(List.length(&2, U32, L), Nat.add(1n, R.Copy.cells(t)))),
-                Nat.is_le(R.Stat(s2), R.Stat(st)), hok))))))
-      ([n], ([c, ce, cl, n], (ev, ({==}, (hnz, (n, (L2, ({==}, (hfix, (hout, (houtn, hok)))))))))))
+            R.Hw(st, S3, Hp.Cx.fi(x), X), Nat.is_le(R.Stat(S3), R.Stat(st)), hnz, hh, hag, hlen, hhw, hst)
+          ([n], ([c, ce, cl, n], (ev, ({==}, (K.bool.not_t(U32.is_zero(n), hnz),
+            (n, (L2, ({==}, (hfix, (hout, (houtn, ok)))))))))))))
 
 # FN.copy's third case: the call of FN.copy_slow, from its body's run
 def cp.fc_C(+extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, st: Cr.Cir.State, +L: List<&2, U32>, +rs: List<&2, Hp.Rt>,
@@ -8057,6 +8056,56 @@ def cp.fc_C(+extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, st: Cr.Cir.State, +L: List
         {==}, {==}, {==}, {==}, hslow,
         st2 => q => cp.fc_C_ret(x, s, st2, L, rs, fs, chs, t, ce, es, c, q))
 
+
+def cp.mb_eq(r: Maybe<&2, U32>, +v: U32, +h: {I.Mb.is(r, v) == True{} : Bool}) -> {r == Some{v} : Maybe<&2, U32>}:
+  match r:
+    case Some{+u}:
+      Equal.cong(U32, Maybe<&2, U32>, z => Some{z}, u, v, HpV.agree.u32.cmp.eq(u, v, h))
+    case None{}:
+      K.bool.ff({None{} == Some{v} : Maybe<&2, U32>}, h)
+
+# the law, from FN.copy's two open cases: B (the variable 0, with a local) and
+# the run of FN.copy_slow's body
+def cp.copy_spec_of(+extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +st: Cr.Cir.State, +L: List<&2, U32>,
+  +rs: List<&2, Hp.Rt>, +fs: List<&2, A.AF>, +chs: List<&2, Hp.Ch>, +wt: Bool, +c: U32, +t: Bk.Term, +ce: U32,
+  +es: List<&2, A.Ag>,
+  +hs: {Hp.H(x, st, L, rs, fs, Con{Hp.Ch{ce, es}, chs}) == True{} : Bool},
+  +hc: {I.Mb.is(Lg.Reg(st, R.Copy.src(wt)), c) && Hp.V.Held(x, st, L, c, R.Copy.depth(wt), t) &&
+    Hp.V.all.in(Hp.V.cells(U32.to_nat(Lg.St.next(st)), Lg.St.cells(st), c), x, st, L) &&
+    (Nat.is_le(List.length(&2, A.Ag, es), R.Copy.depth(wt)) || Hp.Fl(Lg.St.cells(st), c, Mc.F.static())) == True{} : Bool},
+  +he: {I.Mb.is(Lg.Reg(st, Mc.R.cenv()), ce) && I.Mb.is(Lg.Reg(st, Mc.R.clen()), U32.from_nat(List.length(&2, A.Ag, es))) ==
+    True{} : Bool},
+  +hb: {Nat.is_le(List.length(&2, Hp.Rt, rs), 64n) == True{} : Bool},
+  hB: @+hfv: {U32.is_eq(Hp.Fv(Lg.St.cells(st), c), 0) == False{} : Bool} ->
+    @+hv: {U32.is_zero(cp.fc.v2(Hp.Fd(0n, Lg.St.cells(st), c), Hp.Fd(2n, Lg.St.cells(st), c),
+      U32.from_nat(List.length(&2, A.Ag, es)))) == False{} : Bool} ->
+    Lg.Tot.go(R.Funcs(extra), True{}, cp.fc.B(), cp.with_regs(st, [c, ce, U32.from_nat(List.length(&2, A.Ag, es)), 0]),
+      R.Copy.budget(x, L, t, es), st2 => cp.FPost(x, st, L, rs, fs, chs, t, ce, es, st2), Lg.No),
+  hslow: Lg.Tot.go(R.Funcs(extra), True{}, cp.fn_body(Mc.Fn.copy_slow()),
+    cp.with_regs(st, [c, ce, U32.from_nat(List.length(&2, A.Ag, es)), 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]),
+    R.Copy.budget(x, L, t, es), st2 => cp.FPost(x, st, L, rs, fs, chs, t, ce, es, st2), Lg.No)) ->
+  Lg.Tot.with(R.Funcs(extra), Mc.M.copy(Mc.R.n(), R.Copy.src(wt)), st, R.Copy.budget(x, L, t, es),
+    st2 => cp.CopyQ(x, st, L, rs, fs, chs, t, ce, es, st2), Lg.No):
+  +d0 = R.Copy.depth(wt)
+  +h123 = K.bool.and_l(I.Mb.is(Lg.Reg(st, R.Copy.src(wt)), c) && Hp.V.Held(x, st, L, c, d0, t) &&
+      Hp.V.all.in(Hp.V.cells(U32.to_nat(Lg.St.next(st)), Lg.St.cells(st), c), x, st, L),
+    Nat.is_le(List.length(&2, A.Ag, es), d0) || Hp.Fl(Lg.St.cells(st), c, Mc.F.static()), hc)
+  +hds = K.bool.and_r(I.Mb.is(Lg.Reg(st, R.Copy.src(wt)), c) && Hp.V.Held(x, st, L, c, d0, t) &&
+      Hp.V.all.in(Hp.V.cells(U32.to_nat(Lg.St.next(st)), Lg.St.cells(st), c), x, st, L),
+    Nat.is_le(List.length(&2, A.Ag, es), d0) || Hp.Fl(Lg.St.cells(st), c, Mc.F.static()), hc)
+  +h12 = K.bool.and_l(I.Mb.is(Lg.Reg(st, R.Copy.src(wt)), c) && Hp.V.Held(x, st, L, c, d0, t),
+    Hp.V.all.in(Hp.V.cells(U32.to_nat(Lg.St.next(st)), Lg.St.cells(st), c), x, st, L), h123)
+  +hall = K.bool.and_r(I.Mb.is(Lg.Reg(st, R.Copy.src(wt)), c) && Hp.V.Held(x, st, L, c, d0, t),
+    Hp.V.all.in(Hp.V.cells(U32.to_nat(Lg.St.next(st)), Lg.St.cells(st), c), x, st, L), h123)
+  +hmc = K.bool.and_l(I.Mb.is(Lg.Reg(st, R.Copy.src(wt)), c), Hp.V.Held(x, st, L, c, d0, t), h12)
+  +hheld = K.bool.and_r(I.Mb.is(Lg.Reg(st, R.Copy.src(wt)), c), Hp.V.Held(x, st, L, c, d0, t), h12)
+  +hce = K.bool.and_l(I.Mb.is(Lg.Reg(st, Mc.R.cenv()), ce), I.Mb.is(Lg.Reg(st, Mc.R.clen()), U32.from_nat(List.length(&2, A.Ag, es))), he)
+  +hcl = K.bool.and_r(I.Mb.is(Lg.Reg(st, Mc.R.cenv()), ce), I.Mb.is(Lg.Reg(st, Mc.R.clen()), U32.from_nat(List.length(&2, A.Ag, es))), he)
+  cp.copy_outer(extra, x, st, L, rs, fs, chs, wt, c, t, ce, es, hs,
+    cp.mb_eq(Lg.Reg(st, R.Copy.src(wt)), c, hmc), cp.mb_eq(Lg.Reg(st, Mc.R.cenv()), ce, hce),
+    cp.mb_eq(Lg.Reg(st, Mc.R.clen()), U32.from_nat(List.length(&2, A.Ag, es)), hcl),
+    cp.copy_fn(R.Funcs(extra), x, st, L, rs, fs, chs, t, ce, es, c, d0, R.Copy.budget(x, L, t, es), hs, hheld, hall, hds, hb,
+      hB, cp.fc_C(extra, x, st, L, rs, fs, chs, t, ce, es, c, R.Copy.budget(x, L, t, es), hslow)))
 
 def R.copy.spec(extra, x, st, L, rs, fs, chs, wt, c, t, ce, es, hs, hc, he, hb):
   ?TODO

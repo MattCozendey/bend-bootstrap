@@ -3576,12 +3576,10 @@ def si.ref_scan.tup(
   +q: Bk.Quan, +a: Bk.Term, +b: Bk.Term,
   +upto: U32, +acc: List<&2, Cr.Cir.Cell>, +tail: List<&2, Bk.Term>,
   -fi: List<&2, Cr.Cir.Cell> -> Mc.Img.Out,
-  -fr: Mc.Img.Trie -> Cg.Cg.RefScan,
-  -ts_none: List<&2, Bk.Term>,
   +emf: {Mc.Img.fold(Bk.Term.Tup{q, a, b}) == mf : Maybe<&2, Cr.Cir.Cell>},
-  lay: IP.st.Lay(Mc.Img.Out.cells(Mc.Img.go.tup(mf, upto, acc, fi)), I.Cx.pre.tup(mf, Bk.Term.Tup{q, a, b}, tail, _ => ts_none),
+  lay: IP.st.Lay(Mc.Img.Out.cells(Mc.Img.go.tup(mf, upto, acc, fi)), I.Cx.pre.tup(mf, Bk.Term.Tup{q, a, b}, tail, ac => Con{Bk.Term.Tup{q, a, b}, I.Cx.pre(a, I.Cx.pre(b, ac))}),
     m, Hp.Cx.img(x), Hp.Cx.im(x), Mc.Img.Out.at(Mc.Img.go.tup(mf, upto, acc, fi))),
-  hnone: IP.st.Lay(Mc.Img.Out.cells(fi(acc)), ts_none, m, Hp.Cx.img(x), Hp.Cx.im(x), Mc.Img.Out.at(fi(acc))) ->
+  hnone: IP.st.Lay(Mc.Img.Out.cells(fi(acc)), Con{Bk.Term.Tup{q, a, b}, I.Cx.pre(a, I.Cx.pre(b, tail))}, m, Hp.Cx.img(x), Hp.Cx.im(x), Mc.Img.Out.at(fi(acc))) ->
     {Mc.Img.fold(Bk.Term.Tup{q, a, b}) == None{} : Maybe<&2, Cr.Cir.Cell>} ->
     SI.ScanRes<x, meta, m, Bk.Term.Tup{q, a, b}, upto, acc, tail>
 ) -> SI.ScanRes<x, meta, m, Bk.Term.Tup{q, a, b}, upto, acc, tail>:
@@ -3590,7 +3588,9 @@ def si.ref_scan.tup(
       SI.ScanRes{
         +rc => hrc =>
           %Equal.sym(Maybe<&2, Cr.Cir.Cell>, Mc.Img.fold(Bk.Term.Tup{q, a, b}), Some{cell}, emf) :
-            SS.RefCellsOk(x, meta, m, Cg.Cg.ref_scan.trie(Cg.Cg.ref_scan.tup(_, upto, rc, _ => fr(rc))))
+            SS.RefCellsOk(x, meta, m, Cg.Cg.ref_scan.trie(Cg.Cg.ref_scan.tup(_, upto, rc, _ =>
+              Cg.Cg.RefScan{U32.sub(Cg.Cg.ref_scan.at(Cg.Cg.ref_scan.term(a, Cg.Cg.ref_scan.at(Cg.Cg.ref_scan.term(b, upto, rc)), Cg.Cg.ref_scan.trie(Cg.Cg.ref_scan.term(b, upto, rc)))), 1),
+                Cg.Cg.ref_scan.trie(Cg.Cg.ref_scan.term(a, Cg.Cg.ref_scan.at(Cg.Cg.ref_scan.term(b, upto, rc)), Cg.Cg.ref_scan.trie(Cg.Cg.ref_scan.term(b, upto, rc))))})))
           hrc,
         si.lay.step(cell, acc, Bk.Term.Tup{q, a, b}, tail, m, Hp.Cx.img(x), Hp.Cx.im(x), upto, lay)}
     case None{}:
@@ -3626,10 +3626,10 @@ def si.ref_scan.term.ok(
       +oa = Mc.Img.go(a, ids, refs, meta, Mc.Img.Out.at(ob), Mc.Img.Out.cells(ob))
       +laya = si.lay.step(Cr.Cir.Cell{Mc.Img.header(Mc.T.ann(), 0, 1024, U32.max(Mc.Img.Out.fv(oa), Mc.Img.Out.fv(ob))), 0, Mc.Img.Out.at(oa), Mc.Img.Out.at(ob)},
         Mc.Img.Out.cells(oa), Bk.Term.Ann{a, b}, I.Cx.pre(a, I.Cx.pre(b, tail)), m, I.Cx.terms(ds), k, Mc.Img.Out.at(oa), lay)
-      si.scan.elim(x, meta, m, a, Mc.Img.Out.at(ob), Mc.Img.Out.cells(ob), I.Cx.pre(b, tail), _,
+      si.scan.elim(x, meta, m, a, Mc.Img.Out.at(ob), Mc.Img.Out.cells(ob), I.Cx.pre(b, tail), SI.ScanRes<x, meta, m, Bk.Term.Ann{a, b}, upto, acc, tail>,
         si.ref_scan.term.ok(a, ds, ids, meta, k, first, m, h307, Mc.Img.Out.at(ob), Mc.Img.Out.cells(ob), I.Cx.pre(b, tail), laya),
         sa => layb =>
-          si.scan.elim(x, meta, m, b, upto, acc, tail, _,
+          si.scan.elim(x, meta, m, b, upto, acc, tail, SI.ScanRes<x, meta, m, Bk.Term.Ann{a, b}, upto, acc, tail>,
             si.ref_scan.term.ok(b, ds, ids, meta, k, first, m, h307, upto, acc, tail, layb),
             sb => lay_out =>
               SI.ScanRes{
@@ -3647,10 +3647,10 @@ def si.ref_scan.term.ok(
       +ov = Mc.Img.go(v, ids, refs, meta, Mc.Img.Out.at(of), Mc.Img.Out.cells(of))
       +layv = si.lay.step(Cr.Cir.Cell{Mc.Img.header(Mc.T.let(), Mc.Img.quan(q), 1024, U32.max(Mc.Img.Out.fv(ov), Mc.Img.down(Mc.Img.Out.fv(of), 1))), 0, Mc.Img.Out.at(ov), Mc.Img.Out.at(of)},
         Mc.Img.Out.cells(ov), Bk.Term.Let{q, v, f}, I.Cx.pre(v, I.Cx.pre(f, tail)), m, I.Cx.terms(ds), k, Mc.Img.Out.at(ov), lay)
-      si.scan.elim(x, meta, m, v, Mc.Img.Out.at(of), Mc.Img.Out.cells(of), I.Cx.pre(f, tail), _,
+      si.scan.elim(x, meta, m, v, Mc.Img.Out.at(of), Mc.Img.Out.cells(of), I.Cx.pre(f, tail), SI.ScanRes<x, meta, m, Bk.Term.Let{q, v, f}, upto, acc, tail>,
         si.ref_scan.term.ok(v, ds, ids, meta, k, first, m, h307, Mc.Img.Out.at(of), Mc.Img.Out.cells(of), I.Cx.pre(f, tail), layv),
         sv => layf =>
-          si.scan.elim(x, meta, m, f, upto, acc, tail, _,
+          si.scan.elim(x, meta, m, f, upto, acc, tail, SI.ScanRes<x, meta, m, Bk.Term.Let{q, v, f}, upto, acc, tail>,
             si.ref_scan.term.ok(f, ds, ids, meta, k, first, m, h307, upto, acc, tail, layf),
             sf => lay_out =>
               SI.ScanRes{
@@ -3667,7 +3667,7 @@ def si.ref_scan.term.ok(
       +oa = Mc.Img.go(a, ids, refs, meta, upto, acc)
       +laya = si.lay.step(Cr.Cir.Cell{Mc.Img.header(4, 0, 1024, Mc.Img.Out.fv(oa)), 0, Mc.Img.Out.at(oa), 0},
         Mc.Img.Out.cells(oa), Bk.Term.Typ{a}, I.Cx.pre(a, tail), m, I.Cx.terms(ds), k, Mc.Img.Out.at(oa), lay)
-      si.scan.elim(x, meta, m, a, upto, acc, tail, _,
+      si.scan.elim(x, meta, m, a, upto, acc, tail, SI.ScanRes<x, meta, m, Bk.Term.Typ{a}, upto, acc, tail>,
         si.ref_scan.term.ok(a, ds, ids, meta, k, first, m, h307, upto, acc, tail, laya),
         sa => lay_out => SI.ScanRes{sa, lay_out})
     case Bk.Term.Min{+a, +b}:
@@ -3677,10 +3677,10 @@ def si.ref_scan.term.ok(
       +oa = Mc.Img.go(a, ids, refs, meta, Mc.Img.Out.at(ob), Mc.Img.Out.cells(ob))
       +laya = si.lay.step(Cr.Cir.Cell{Mc.Img.header(Mc.T.min(), 0, 1024, U32.max(Mc.Img.Out.fv(oa), Mc.Img.Out.fv(ob))), 0, Mc.Img.Out.at(oa), Mc.Img.Out.at(ob)},
         Mc.Img.Out.cells(oa), Bk.Term.Min{a, b}, I.Cx.pre(a, I.Cx.pre(b, tail)), m, I.Cx.terms(ds), k, Mc.Img.Out.at(oa), lay)
-      si.scan.elim(x, meta, m, a, Mc.Img.Out.at(ob), Mc.Img.Out.cells(ob), I.Cx.pre(b, tail), _,
+      si.scan.elim(x, meta, m, a, Mc.Img.Out.at(ob), Mc.Img.Out.cells(ob), I.Cx.pre(b, tail), SI.ScanRes<x, meta, m, Bk.Term.Min{a, b}, upto, acc, tail>,
         si.ref_scan.term.ok(a, ds, ids, meta, k, first, m, h307, Mc.Img.Out.at(ob), Mc.Img.Out.cells(ob), I.Cx.pre(b, tail), laya),
         sa => layb =>
-          si.scan.elim(x, meta, m, b, upto, acc, tail, _,
+          si.scan.elim(x, meta, m, b, upto, acc, tail, SI.ScanRes<x, meta, m, Bk.Term.Min{a, b}, upto, acc, tail>,
             si.ref_scan.term.ok(b, ds, ids, meta, k, first, m, h307, upto, acc, tail, layb),
             sb => lay_out =>
               SI.ScanRes{
@@ -3698,10 +3698,10 @@ def si.ref_scan.term.ok(
       +oa = Mc.Img.go(a, ids, refs, meta, Mc.Img.Out.at(ob), Mc.Img.Out.cells(ob))
       +laya = si.lay.step(Cr.Cir.Cell{Mc.Img.header(6, Mc.Img.quan(q), 1024, U32.max(Mc.Img.Out.fv(oa), Mc.Img.down(Mc.Img.Out.fv(ob), 1))), 0, Mc.Img.Out.at(oa), Mc.Img.Out.at(ob)},
         Mc.Img.Out.cells(oa), Bk.Term.All{q, a, b}, I.Cx.pre(a, I.Cx.pre(b, tail)), m, I.Cx.terms(ds), k, Mc.Img.Out.at(oa), lay)
-      si.scan.elim(x, meta, m, a, Mc.Img.Out.at(ob), Mc.Img.Out.cells(ob), I.Cx.pre(b, tail), _,
+      si.scan.elim(x, meta, m, a, Mc.Img.Out.at(ob), Mc.Img.Out.cells(ob), I.Cx.pre(b, tail), SI.ScanRes<x, meta, m, Bk.Term.All{q, a, b}, upto, acc, tail>,
         si.ref_scan.term.ok(a, ds, ids, meta, k, first, m, h307, Mc.Img.Out.at(ob), Mc.Img.Out.cells(ob), I.Cx.pre(b, tail), laya),
         sa => layb =>
-          si.scan.elim(x, meta, m, b, upto, acc, tail, _,
+          si.scan.elim(x, meta, m, b, upto, acc, tail, SI.ScanRes<x, meta, m, Bk.Term.All{q, a, b}, upto, acc, tail>,
             si.ref_scan.term.ok(b, ds, ids, meta, k, first, m, h307, upto, acc, tail, layb),
             sb => lay_out =>
               SI.ScanRes{
@@ -3718,7 +3718,7 @@ def si.ref_scan.term.ok(
       +of = Mc.Img.go(f, ids, refs, meta, upto, acc)
       +layf = si.lay.step(Cr.Cir.Cell{Mc.Img.header(Mc.T.lam(), Mc.Img.quan(q), 1024, Mc.Img.down(Mc.Img.Out.fv(of), 1)), 0, Mc.Img.Out.at(of), 0},
         Mc.Img.Out.cells(of), Bk.Term.Lam{q, f}, I.Cx.pre(f, tail), m, I.Cx.terms(ds), k, Mc.Img.Out.at(of), lay)
-      si.scan.elim(x, meta, m, f, upto, acc, tail, _,
+      si.scan.elim(x, meta, m, f, upto, acc, tail, SI.ScanRes<x, meta, m, Bk.Term.Lam{q, f}, upto, acc, tail>,
         si.ref_scan.term.ok(f, ds, ids, meta, k, first, m, h307, upto, acc, tail, layf),
         sf => lay_out => SI.ScanRes{sf, lay_out})
     case Bk.Term.App{+q, +f, +a}:
@@ -3728,10 +3728,10 @@ def si.ref_scan.term.ok(
       +of = Mc.Img.go(f, ids, refs, meta, Mc.Img.Out.at(oa), Mc.Img.Out.cells(oa))
       +layf = si.lay.step(Cr.Cir.Cell{Mc.Img.header(Mc.T.app(), Mc.Img.quan(q), 1024, U32.max(Mc.Img.Out.fv(of), Mc.Img.Out.fv(oa))), 0, Mc.Img.Out.at(of), Mc.Img.Out.at(oa)},
         Mc.Img.Out.cells(of), Bk.Term.App{q, f, a}, I.Cx.pre(f, I.Cx.pre(a, tail)), m, I.Cx.terms(ds), k, Mc.Img.Out.at(of), lay)
-      si.scan.elim(x, meta, m, f, Mc.Img.Out.at(oa), Mc.Img.Out.cells(oa), I.Cx.pre(a, tail), _,
+      si.scan.elim(x, meta, m, f, Mc.Img.Out.at(oa), Mc.Img.Out.cells(oa), I.Cx.pre(a, tail), SI.ScanRes<x, meta, m, Bk.Term.App{q, f, a}, upto, acc, tail>,
         si.ref_scan.term.ok(f, ds, ids, meta, k, first, m, h307, Mc.Img.Out.at(oa), Mc.Img.Out.cells(oa), I.Cx.pre(a, tail), layf),
         sf => laya =>
-          si.scan.elim(x, meta, m, a, upto, acc, tail, _,
+          si.scan.elim(x, meta, m, a, upto, acc, tail, SI.ScanRes<x, meta, m, Bk.Term.App{q, f, a}, upto, acc, tail>,
             si.ref_scan.term.ok(a, ds, ids, meta, k, first, m, h307, upto, acc, tail, laya),
             sa => lay_out =>
               SI.ScanRes{
@@ -3749,10 +3749,10 @@ def si.ref_scan.term.ok(
       +oa = Mc.Img.go(a, ids, refs, meta, Mc.Img.Out.at(ob), Mc.Img.Out.cells(ob))
       +laya = si.lay.step(Cr.Cir.Cell{Mc.Img.header(9, Mc.Img.quan(q), 1024, U32.max(Mc.Img.Out.fv(oa), Mc.Img.down(Mc.Img.Out.fv(ob), 1))), 0, Mc.Img.Out.at(oa), Mc.Img.Out.at(ob)},
         Mc.Img.Out.cells(oa), Bk.Term.Sig{q, a, b}, I.Cx.pre(a, I.Cx.pre(b, tail)), m, I.Cx.terms(ds), k, Mc.Img.Out.at(oa), lay)
-      si.scan.elim(x, meta, m, a, Mc.Img.Out.at(ob), Mc.Img.Out.cells(ob), I.Cx.pre(b, tail), _,
+      si.scan.elim(x, meta, m, a, Mc.Img.Out.at(ob), Mc.Img.Out.cells(ob), I.Cx.pre(b, tail), SI.ScanRes<x, meta, m, Bk.Term.Sig{q, a, b}, upto, acc, tail>,
         si.ref_scan.term.ok(a, ds, ids, meta, k, first, m, h307, Mc.Img.Out.at(ob), Mc.Img.Out.cells(ob), I.Cx.pre(b, tail), laya),
         sa => layb =>
-          si.scan.elim(x, meta, m, b, upto, acc, tail, _,
+          si.scan.elim(x, meta, m, b, upto, acc, tail, SI.ScanRes<x, meta, m, Bk.Term.Sig{q, a, b}, upto, acc, tail>,
             si.ref_scan.term.ok(b, ds, ids, meta, k, first, m, h307, upto, acc, tail, layb),
             sb => lay_out =>
               SI.ScanRes{
@@ -3766,8 +3766,8 @@ def si.ref_scan.term.ok(
     case Bk.Term.Tup{+q, +a, +b}:
       +x = I.Cx.of(ds, k, first)
       +refs = SI.refs(ds)
-      +tt = Bk.Term.Tup{q, a, b}
-      +fi = ac =>
+      +tt : Bk.Term = Bk.Term.Tup{q, a, b}
+      fi : List<&2, Cr.Cir.Cell> -> Mc.Img.Out = ac =>
         +ob = Mc.Img.go(b, ids, refs, meta, upto, ac)
         +oa = Mc.Img.go(a, ids, refs, meta, Mc.Img.Out.at(ob), Mc.Img.Out.cells(ob))
         +dead = Bool.not(El.Quan.live(q))
@@ -3775,12 +3775,7 @@ def si.ref_scan.term.ok(
         +d = (dead || Mc.Img.Out.data(oa)) && Mc.Img.Out.data(ob)
         Mc.Img.node(U32.sub(Mc.Img.Out.at(oa), 1), Mc.T.tup(), Mc.Img.quan(q), Mc.Img.flags(v, d),
           U32.max(Mc.Img.Out.fv(oa), Mc.Img.Out.fv(ob)), Mc.Img.Out.at(oa), Mc.Img.Out.at(ob), v, d, Mc.Img.Out.cells(oa))
-      +fr = rc =>
-        +rb = Cg.Cg.ref_scan.term(b, upto, rc)
-        +ra = Cg.Cg.ref_scan.term(a, Cg.Cg.ref_scan.at(rb), Cg.Cg.ref_scan.trie(rb))
-        Cg.Cg.RefScan{U32.sub(Cg.Cg.ref_scan.at(ra), 1), Cg.Cg.ref_scan.trie(ra)}
-      +ts_none = Con{tt, I.Cx.pre(a, I.Cx.pre(b, tail))}
-      si.ref_scan.tup(Mc.Img.fold(tt), x, meta, m, q, a, b, upto, acc, tail, fi, fr, ts_none, {==}, lay,
+      si.ref_scan.tup(Mc.Img.fold(tt), x, meta, m, q, a, b, upto, acc, tail, fi, {==}, lay,
         layn => +enf =>
           +ob = Mc.Img.go(b, ids, refs, meta, upto, acc)
           +oa = Mc.Img.go(a, ids, refs, meta, Mc.Img.Out.at(ob), Mc.Img.Out.cells(ob))
@@ -3789,16 +3784,18 @@ def si.ref_scan.term.ok(
           +d = (dead || Mc.Img.Out.data(oa)) && Mc.Img.Out.data(ob)
           +laya = si.lay.step(Cr.Cir.Cell{Mc.Img.header(Mc.T.tup(), Mc.Img.quan(q), Mc.Img.flags(v, d), U32.max(Mc.Img.Out.fv(oa), Mc.Img.Out.fv(ob))), 0, Mc.Img.Out.at(oa), Mc.Img.Out.at(ob)},
             Mc.Img.Out.cells(oa), tt, I.Cx.pre(a, I.Cx.pre(b, tail)), m, I.Cx.terms(ds), k, Mc.Img.Out.at(oa), layn)
-          si.scan.elim(x, meta, m, a, Mc.Img.Out.at(ob), Mc.Img.Out.cells(ob), I.Cx.pre(b, tail), _,
+          si.scan.elim(x, meta, m, a, Mc.Img.Out.at(ob), Mc.Img.Out.cells(ob), I.Cx.pre(b, tail), SI.ScanRes<x, meta, m, Bk.Term.Tup{q, a, b}, upto, acc, tail>,
             si.ref_scan.term.ok(a, ds, ids, meta, k, first, m, h307, Mc.Img.Out.at(ob), Mc.Img.Out.cells(ob), I.Cx.pre(b, tail), laya),
             sa => layb =>
-              si.scan.elim(x, meta, m, b, upto, acc, tail, _,
+              si.scan.elim(x, meta, m, b, upto, acc, tail, SI.ScanRes<x, meta, m, Bk.Term.Tup{q, a, b}, upto, acc, tail>,
                 si.ref_scan.term.ok(b, ds, ids, meta, k, first, m, h307, upto, acc, tail, layb),
                 sb => lay_out =>
                   SI.ScanRes{
                     +rc => hrc =>
                       %Equal.sym(Maybe<&2, Cr.Cir.Cell>, Mc.Img.fold(tt), None{}, enf) :
-                        SS.RefCellsOk(x, meta, m, Cg.Cg.ref_scan.trie(Cg.Cg.ref_scan.tup(_, upto, rc, _ => fr(rc))))
+                        SS.RefCellsOk(x, meta, m, Cg.Cg.ref_scan.trie(Cg.Cg.ref_scan.tup(_, upto, rc, _ =>
+                          Cg.Cg.RefScan{U32.sub(Cg.Cg.ref_scan.at(Cg.Cg.ref_scan.term(a, Cg.Cg.ref_scan.at(Cg.Cg.ref_scan.term(b, upto, rc)), Cg.Cg.ref_scan.trie(Cg.Cg.ref_scan.term(b, upto, rc)))), 1),
+                            Cg.Cg.ref_scan.trie(Cg.Cg.ref_scan.term(a, Cg.Cg.ref_scan.at(Cg.Cg.ref_scan.term(b, upto, rc)), Cg.Cg.ref_scan.trie(Cg.Cg.ref_scan.term(b, upto, rc))))})))
                       +rb = Cg.Cg.ref_scan.term(b, upto, rc)
                       +eab = CPf.ref_scan.at_eq(b, upto, upto, rc, ids, refs, meta, acc, {==})
                       %Equal.sym(U32, Cg.Cg.ref_scan.at(rb), Mc.Img.Out.at(ob), eab) :
@@ -3811,7 +3808,7 @@ def si.ref_scan.term.ok(
       +oh = Mc.Img.go(h, ids, refs, meta, upto, acc)
       +layh = si.lay.step(Cr.Cir.Cell{Mc.Img.header(Mc.T.prj(), 0, 1024, Mc.Img.Out.fv(oh)), 0, Mc.Img.Out.at(oh), 0},
         Mc.Img.Out.cells(oh), Bk.Term.Prj{h}, I.Cx.pre(h, tail), m, I.Cx.terms(ds), k, Mc.Img.Out.at(oh), lay)
-      si.scan.elim(x, meta, m, h, upto, acc, tail, _,
+      si.scan.elim(x, meta, m, h, upto, acc, tail, SI.ScanRes<x, meta, m, Bk.Term.Prj{h}, upto, acc, tail>,
         si.ref_scan.term.ok(h, ds, ids, meta, k, first, m, h307, upto, acc, tail, layh),
         sh => lay_out => SI.ScanRes{sh, lay_out})
     case Bk.Term.Enu{+ks}:
@@ -3827,15 +3824,15 @@ def si.ref_scan.term.ok(
       +oh = Mc.Img.go(h, ids, refs, meta, Mc.Img.Out.at(om), Mc.Img.Out.cells(om))
       +fv = U32.max(Mc.Img.Out.fv(oh), Mc.Img.Out.fv(om))
       +pat = U32.sub(Mc.Img.Out.at(oh), 1)
-      +pcell = Cr.Cir.Cell{Mc.Img.header(Mc.T.pair(), 0, 1024, fv), 0, Mc.Img.Out.at(oh), Mc.Img.Out.at(om)}
+      +pcell : Cr.Cir.Cell = Cr.Cir.Cell{Mc.Img.header(Mc.T.pair(), 0, 1024, fv), 0, Mc.Img.Out.at(oh), Mc.Img.Out.at(om)}
       +lay_p = si.lay.step(Cr.Cir.Cell{Mc.Img.header(Mc.T.mat(), 0, 1024, fv), 0, Mc.Img.trie.find(ids, nm), pat},
         Con{pcell, Mc.Img.Out.cells(oh)}, Bk.Term.Mat{nm, h, ml}, Con{Bk.Term.Efq{}, I.Cx.pre(h, I.Cx.pre(ml, tail))},
         m, I.Cx.terms(ds), k, pat, lay)
       +layh = si.lay.step(pcell, Mc.Img.Out.cells(oh), Bk.Term.Efq{}, I.Cx.pre(h, I.Cx.pre(ml, tail)), m, I.Cx.terms(ds), k, Mc.Img.Out.at(oh), lay_p)
-      si.scan.elim(x, meta, m, h, Mc.Img.Out.at(om), Mc.Img.Out.cells(om), I.Cx.pre(ml, tail), _,
+      si.scan.elim(x, meta, m, h, Mc.Img.Out.at(om), Mc.Img.Out.cells(om), I.Cx.pre(ml, tail), SI.ScanRes<x, meta, m, Bk.Term.Mat{nm, h, ml}, upto, acc, tail>,
         si.ref_scan.term.ok(h, ds, ids, meta, k, first, m, h307, Mc.Img.Out.at(om), Mc.Img.Out.cells(om), I.Cx.pre(ml, tail), layh),
         sh => laym =>
-          si.scan.elim(x, meta, m, ml, upto, acc, tail, _,
+          si.scan.elim(x, meta, m, ml, upto, acc, tail, SI.ScanRes<x, meta, m, Bk.Term.Mat{nm, h, ml}, upto, acc, tail>,
             si.ref_scan.term.ok(ml, ds, ids, meta, k, first, m, h307, upto, acc, tail, laym),
             sm => lay_out =>
               SI.ScanRes{
@@ -3856,19 +3853,19 @@ def si.ref_scan.term.ok(
       +oy = Mc.Img.go(b, ids, refs, meta, Mc.Img.Out.at(oz), Mc.Img.Out.cells(oz))
       +pfv = U32.max(Mc.Img.Out.fv(oy), Mc.Img.Out.fv(oz))
       +pat = U32.sub(Mc.Img.Out.at(oy), 1)
-      +pcell = Cr.Cir.Cell{Mc.Img.header(Mc.T.pair(), 0, 1024, pfv), 0, Mc.Img.Out.at(oy), Mc.Img.Out.at(oz)}
-      +pc = Con{pcell, Mc.Img.Out.cells(oy)}
+      +pcell : Cr.Cir.Cell = Cr.Cir.Cell{Mc.Img.header(Mc.T.pair(), 0, 1024, pfv), 0, Mc.Img.Out.at(oy), Mc.Img.Out.at(oz)}
+      +pc : List<&2, Cr.Cir.Cell> = Con{pcell, Mc.Img.Out.cells(oy)}
       +ox = Mc.Img.go(a, ids, refs, meta, pat, pc)
       +laya = si.lay.step(Cr.Cir.Cell{Mc.Img.header(16, 0, 1024, U32.max(Mc.Img.Out.fv(ox), pfv)), 0, Mc.Img.Out.at(ox), pat},
         Mc.Img.Out.cells(ox), Bk.Term.Eql{a, b, z}, I.Cx.pre(a, Con{Bk.Term.Efq{}, I.Cx.pre(b, I.Cx.pre(z, tail))}), m, I.Cx.terms(ds), k, Mc.Img.Out.at(ox), lay)
-      si.scan.elim(x, meta, m, a, pat, pc, Con{Bk.Term.Efq{}, I.Cx.pre(b, I.Cx.pre(z, tail))}, _,
+      si.scan.elim(x, meta, m, a, pat, pc, Con{Bk.Term.Efq{}, I.Cx.pre(b, I.Cx.pre(z, tail))}, SI.ScanRes<x, meta, m, Bk.Term.Eql{a, b, z}, upto, acc, tail>,
         si.ref_scan.term.ok(a, ds, ids, meta, k, first, m, h307, pat, pc, Con{Bk.Term.Efq{}, I.Cx.pre(b, I.Cx.pre(z, tail))}, laya),
         sa => lay_p =>
           +layb = si.lay.step(pcell, Mc.Img.Out.cells(oy), Bk.Term.Efq{}, I.Cx.pre(b, I.Cx.pre(z, tail)), m, I.Cx.terms(ds), k, Mc.Img.Out.at(oy), lay_p)
-          si.scan.elim(x, meta, m, b, Mc.Img.Out.at(oz), Mc.Img.Out.cells(oz), I.Cx.pre(z, tail), _,
+          si.scan.elim(x, meta, m, b, Mc.Img.Out.at(oz), Mc.Img.Out.cells(oz), I.Cx.pre(z, tail), SI.ScanRes<x, meta, m, Bk.Term.Eql{a, b, z}, upto, acc, tail>,
             si.ref_scan.term.ok(b, ds, ids, meta, k, first, m, h307, Mc.Img.Out.at(oz), Mc.Img.Out.cells(oz), I.Cx.pre(z, tail), layb),
             sb => layz =>
-              si.scan.elim(x, meta, m, z, upto, acc, tail, _,
+              si.scan.elim(x, meta, m, z, upto, acc, tail, SI.ScanRes<x, meta, m, Bk.Term.Eql{a, b, z}, upto, acc, tail>,
                 si.ref_scan.term.ok(z, ds, ids, meta, k, first, m, h307, upto, acc, tail, layz),
                 sz => lay_out =>
                   SI.ScanRes{
@@ -3878,8 +3875,8 @@ def si.ref_scan.term.ok(
                       +ry = Cg.Cg.ref_scan.term(b, Cg.Cg.ref_scan.at(rz), Cg.Cg.ref_scan.trie(rz))
                       +ey = CPf.ref_scan.at_eq(b, Cg.Cg.ref_scan.at(rz), Mc.Img.Out.at(oz), Cg.Cg.ref_scan.trie(rz), ids, refs, meta, Mc.Img.Out.cells(oz), ez)
                       +ep = Equal.cong(U32, U32, w => U32.sub(w, 1), Cg.Cg.ref_scan.at(ry), Mc.Img.Out.at(oy), ey)
-                      +hrc_z = sz(rc, hrc)
-                      +hrc_y : SS.RefCellsOk(x, meta, m, Cg.Cg.ref_scan.trie(ry)) =
+                      hrc_z = sz(rc, hrc)
+                      hrc_y : SS.RefCellsOk(x, meta, m, Cg.Cg.ref_scan.trie(ry)) =
                         (%Equal.sym(U32, Cg.Cg.ref_scan.at(rz), Mc.Img.Out.at(oz), ez) :
                           SS.RefCellsOk(x, meta, m, Cg.Cg.ref_scan.trie(Cg.Cg.ref_scan.term(b, _, Cg.Cg.ref_scan.trie(rz))))
                          sb(Cg.Cg.ref_scan.trie(rz), hrc_z))
@@ -3897,19 +3894,19 @@ def si.ref_scan.term.ok(
       +op = Mc.Img.go(p, ids, refs, meta, Mc.Img.Out.at(of), Mc.Img.Out.cells(of))
       +pfv = U32.max(Mc.Img.down(Mc.Img.Out.fv(op), 2), Mc.Img.Out.fv(of))
       +pat = U32.sub(Mc.Img.Out.at(op), 1)
-      +pcell = Cr.Cir.Cell{Mc.Img.header(Mc.T.rwt_pf(), 0, 1024, pfv), 0, Mc.Img.Out.at(op), Mc.Img.Out.at(of)}
-      +pc = Con{pcell, Mc.Img.Out.cells(op)}
+      +pcell : Cr.Cir.Cell = Cr.Cir.Cell{Mc.Img.header(Mc.T.rwt_pf(), 0, 1024, pfv), 0, Mc.Img.Out.at(op), Mc.Img.Out.at(of)}
+      +pc : List<&2, Cr.Cir.Cell> = Con{pcell, Mc.Img.Out.cells(op)}
       +oe = Mc.Img.go(e, ids, refs, meta, pat, pc)
       +laye = si.lay.step(Cr.Cir.Cell{Mc.Img.header(Mc.T.rwt(), 0, 1024, U32.max(Mc.Img.Out.fv(oe), pfv)), 0, Mc.Img.Out.at(oe), pat},
         Mc.Img.Out.cells(oe), Bk.Term.Rwt{e, p, f}, I.Cx.pre(e, Con{Bk.Term.Efq{}, I.Cx.pre(p, I.Cx.pre(f, tail))}), m, I.Cx.terms(ds), k, Mc.Img.Out.at(oe), lay)
-      si.scan.elim(x, meta, m, e, pat, pc, Con{Bk.Term.Efq{}, I.Cx.pre(p, I.Cx.pre(f, tail))}, _,
+      si.scan.elim(x, meta, m, e, pat, pc, Con{Bk.Term.Efq{}, I.Cx.pre(p, I.Cx.pre(f, tail))}, SI.ScanRes<x, meta, m, Bk.Term.Rwt{e, p, f}, upto, acc, tail>,
         si.ref_scan.term.ok(e, ds, ids, meta, k, first, m, h307, pat, pc, Con{Bk.Term.Efq{}, I.Cx.pre(p, I.Cx.pre(f, tail))}, laye),
         se => lay_p =>
           +layp = si.lay.step(pcell, Mc.Img.Out.cells(op), Bk.Term.Efq{}, I.Cx.pre(p, I.Cx.pre(f, tail)), m, I.Cx.terms(ds), k, Mc.Img.Out.at(op), lay_p)
-          si.scan.elim(x, meta, m, p, Mc.Img.Out.at(of), Mc.Img.Out.cells(of), I.Cx.pre(f, tail), _,
+          si.scan.elim(x, meta, m, p, Mc.Img.Out.at(of), Mc.Img.Out.cells(of), I.Cx.pre(f, tail), SI.ScanRes<x, meta, m, Bk.Term.Rwt{e, p, f}, upto, acc, tail>,
             si.ref_scan.term.ok(p, ds, ids, meta, k, first, m, h307, Mc.Img.Out.at(of), Mc.Img.Out.cells(of), I.Cx.pre(f, tail), layp),
             sp => layf =>
-              si.scan.elim(x, meta, m, f, upto, acc, tail, _,
+              si.scan.elim(x, meta, m, f, upto, acc, tail, SI.ScanRes<x, meta, m, Bk.Term.Rwt{e, p, f}, upto, acc, tail>,
                 si.ref_scan.term.ok(f, ds, ids, meta, k, first, m, h307, upto, acc, tail, layf),
                 sf => lay_out =>
                   SI.ScanRes{
@@ -3919,8 +3916,8 @@ def si.ref_scan.term.ok(
                       +rp = Cg.Cg.ref_scan.term(p, Cg.Cg.ref_scan.at(rf), Cg.Cg.ref_scan.trie(rf))
                       +ep0 = CPf.ref_scan.at_eq(p, Cg.Cg.ref_scan.at(rf), Mc.Img.Out.at(of), Cg.Cg.ref_scan.trie(rf), ids, refs, meta, Mc.Img.Out.cells(of), ef)
                       +ep = Equal.cong(U32, U32, w => U32.sub(w, 1), Cg.Cg.ref_scan.at(rp), Mc.Img.Out.at(op), ep0)
-                      +hrc_f = sf(rc, hrc)
-                      +hrc_p : SS.RefCellsOk(x, meta, m, Cg.Cg.ref_scan.trie(rp)) =
+                      hrc_f = sf(rc, hrc)
+                      hrc_p : SS.RefCellsOk(x, meta, m, Cg.Cg.ref_scan.trie(rp)) =
                         (%Equal.sym(U32, Cg.Cg.ref_scan.at(rf), Mc.Img.Out.at(of), ef) :
                           SS.RefCellsOk(x, meta, m, Cg.Cg.ref_scan.trie(Cg.Cg.ref_scan.term(p, _, Cg.Cg.ref_scan.trie(rf))))
                          sp(Cg.Cg.ref_scan.trie(rf), hrc_f))
@@ -3947,7 +3944,8 @@ def si.ref_scan.defs.ok(
         IP.st.lay.rew(Mc.Img.Out.cells(Mc.Img.go(v, ids, SI.refs(ds), meta, upto, rest_cells)), I.Cx.pre(v, I.Cx.bodies(rest)),
           m, I.Cx.terms(ds), k, at, Mc.Img.Out.at(Mc.Img.go(v, ids, SI.refs(ds), meta, upto, rest_cells)),
           Equal.sym(U32, Mc.Img.Out.at(Mc.Img.go(v, ids, SI.refs(ds), meta, upto, rest_cells)), at, ea), lay)
-      si.scan.elim(I.Cx.of(ds, k, first), meta, m, v, upto, rest_cells, I.Cx.bodies(rest), _,
+      si.scan.elim(I.Cx.of(ds, k, first), meta, m, v, upto, rest_cells, I.Cx.bodies(rest),
+        SS.RefCellsOk(I.Cx.of(ds, k, first), meta, m, Cg.Cg.ref_scan.defs(rest, Mc.Img.defs(rest, upto), Cg.Cg.ref_scan.trie(Cg.Cg.ref_scan.term(v, upto, rc)))),
         si.ref_scan.term.ok(v, ds, ids, meta, k, first, m, h307, upto, rest_cells, I.Cx.bodies(rest), lay_v),
         sv => lay_rest =>
           si.ref_scan.defs.ok(rest, ds, ids, meta, k, first, m, h307, upto,
@@ -4006,7 +4004,7 @@ def SI.ref_cells.compile(
 def SI.ref_cells.frame(+x: Hp.Cx, +meta: Mc.Img.Trie, +m: Cr.Cir.Cells, +m2: Cr.Cir.Cells, +rc: Mc.Img.Trie,
   +h307: {U32.is_le(307, Hp.Cx.im(x)) == True{} : Bool},
   +ha: {I.ImgOK.agree(x, m, m2) == True{} : Bool},
-  +hrc: SS.RefCellsOk(x, meta, m, rc)) ->
+  hrc: SS.RefCellsOk(x, meta, m, rc)) ->
   SS.RefCellsOk(x, meta, m2, rc):
   +k => +hnz => SI.img_ok.at.frame(x, meta, m, m2, Mc.Img.trie.find(rc, k), Bk.Term.Ref{k}, h307, ha, hrc(k, hnz))
 
@@ -4347,7 +4345,7 @@ def si.prims_meta.add_meta.go(
   +ds: List<&2, Bk.Def>, +meta: Mc.Img.Trie, +k0: List<&2, Word(8n)>, +cid: U32, +ar: Nat, +qm: U32,
   +k: List<&2, Word(8n)>, +p: U32,
   +hnz: {U32.is_ne(U32.and(p, 255), 0) == True{} : Bool},
-  +hm: SS.PrimsMetaOk(ds, meta),
+  hm: SS.PrimsMetaOk(ds, meta),
   hfa: Or({Mc.Img.trie.find(meta, k) == p : U32}, {k == k0 : List<&2, Word(8n)>} & {p == Cg.Cg.pack_meta(cid, ar, qm) : U32})
 ) -> Pr.PrimOk(ds, k, U32.and(p, 255)):
   match hfa:
@@ -4356,7 +4354,7 @@ def si.prims_meta.add_meta.go(
         (%Equal.sym(U32, Mc.Img.trie.find(meta, k), p, e_old) : {U32.is_ne(U32.and(_, 255), 0) == True{} : Bool}; hnz)
       %e_old : Pr.PrimOk(ds, k, U32.and(_, 255))
       hm(k, hnz_old)
-    case Inr{(+_, +e_new)}:
+    case Inr{(_, e_new)}:
       +elo : {U32.and(p, 255) == 0 : U32} =
         Equal.trans(U32, U32.and(p, 255), U32.and(Cg.Cg.pack_meta(cid, ar, qm), 255), 0,
           Equal.cong(U32, U32, z => U32.and(z, 255), p, Cg.Cg.pack_meta(cid, ar, qm), e_new),
@@ -4367,7 +4365,7 @@ def si.prims_meta.add_meta.go(
 # Adding pack_meta(cid, ar, qm) to meta preserves PrimsMetaOk
 def SI.prims_meta.add_meta(
   +ds: List<&2, Bk.Def>, +meta: Mc.Img.Trie, +k0: List<&2, Word(8n)>, +cid: U32, +ar: Nat, +qm: U32,
-  +hm: SS.PrimsMetaOk(ds, meta)
+  hm: SS.PrimsMetaOk(ds, meta)
 ) -> SS.PrimsMetaOk(ds, Mc.Img.trie.add(meta, k0, Cg.Cg.pack_meta(cid, ar, qm))):
   +k => +hnz =>
     +v0 = Cg.Cg.pack_meta(cid, ar, qm)
@@ -4378,7 +4376,7 @@ def si.prims_meta.commit(
   ok: Bool, +ds: List<&2, Bk.Def>, +cid: U32, +bud0: U32, +bud1: U32, +seen: Mc.Img.Trie,
   +cg: Mc.Img.Trie, +meta: Mc.Img.Trie, +funcs: List<&2, Cg.Cg.Compiled>,
   +k: List<&2, Word(8n)>, +info: U32, +ar: Nat, +qm: U32, +fn: Cr.Cir.Func,
-  +hm: SS.PrimsMetaOk(ds, meta)
+  hm: SS.PrimsMetaOk(ds, meta)
 ) -> SS.PrimsMetaOk(ds, SI.acc.meta(Cg.Cg.compile_def.commit(ok, cid, bud0, bud1, seen, cg, meta, funcs, k, info, Cg.Cg.pack_meta(cid, ar, qm), fn, ar))):
   match ok:
     case False{}:
@@ -4389,7 +4387,7 @@ def si.prims_meta.commit(
 def si.prims_meta.built(
   res: Maybe<&2, Cg.Cg.Out>, +ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +ar: Nat, +qm: U32,
   +cid: U32, +bud: U32, +seen: Mc.Img.Trie, +cg: Mc.Img.Trie, +meta: Mc.Img.Trie, +funcs: List<&2, Cg.Cg.Compiled>,
-  +hm: SS.PrimsMetaOk(ds, meta)
+  hm: SS.PrimsMetaOk(ds, meta)
 ) -> SS.PrimsMetaOk(ds, SI.acc.meta(Cg.Cg.compile_def.built(res, k, ar, qm, Cg.Cg.pack_meta(cid, ar, qm), cid, bud, seen, cg, meta, funcs))):
   match res:
     case None{}:
@@ -4406,7 +4404,7 @@ def si.prims_meta.sig(
   sr: Cg.Cg.SigRes, +ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +v: Bk.Term, +at: U32,
   +ids: Mc.Img.Trie, +refs: Mc.Img.Trie, +rc: Mc.Img.Trie, +consts: Mc.Img.Trie,
   +cid: U32, +bud: U32, +seen: Mc.Img.Trie, +cg: Mc.Img.Trie, +meta: Mc.Img.Trie, +funcs: List<&2, Cg.Cg.Compiled>,
-  +hm: SS.PrimsMetaOk(ds, meta)
+  hm: SS.PrimsMetaOk(ds, meta)
 ) -> SS.PrimsMetaOk(ds, SI.acc.meta(Cg.Cg.compile_def.sig(sr, k, v, at, ids, refs, rc, consts, cid, bud, seen, cg, meta, funcs))):
   match sr:
     case Cg.Cg.SigRes.ok{+ar, +qm}:
@@ -4424,7 +4422,7 @@ def si.prims_meta.if(
   ok: Bool, +ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +v: Bk.Term, +at: U32,
   +ids: Mc.Img.Trie, +refs: Mc.Img.Trie, +rc: Mc.Img.Trie, +consts: Mc.Img.Trie,
   +cid: U32, +bud: U32, +seen: Mc.Img.Trie, +cg: Mc.Img.Trie, +meta: Mc.Img.Trie, +funcs: List<&2, Cg.Cg.Compiled>,
-  +hm: SS.PrimsMetaOk(ds, meta)
+  hm: SS.PrimsMetaOk(ds, meta)
 ) -> SS.PrimsMetaOk(ds, SI.acc.meta(Cg.Cg.compile_def.if(ok, k, v, at, ids, refs, rc, consts, cid, bud, seen, cg, meta, funcs))):
   match ok:
     case False{}:
@@ -4435,7 +4433,7 @@ def si.prims_meta.if(
 def SI.prims_meta.step(
   +ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +v: Bk.Term, +at: U32, +sz: U32,
   +ids: Mc.Img.Trie, +refs: Mc.Img.Trie, +rc: Mc.Img.Trie, +consts: Mc.Img.Trie, acc: Cg.Cg.LoopAcc,
-  +hm: SS.PrimsMetaOk(ds, SI.acc.meta(acc))
+  hm: SS.PrimsMetaOk(ds, SI.acc.meta(acc))
 ) -> SS.PrimsMetaOk(ds, SI.acc.meta(Cg.Cg.compile_def(k, v, at, sz, ids, refs, rc, consts, acc))):
   match acc:
     case Cg.Cg.LoopAcc{+cid, +bud, +seen, +cg, +meta, +funcs}:
@@ -4449,7 +4447,7 @@ def SI.prims_meta.step(
 def SI.prims_meta.defs(
   dl: List<&2, Bk.Def>, el: List<&2, Mc.Img.Def>, +ds: List<&2, Bk.Def>,
   +ids: Mc.Img.Trie, +refs: Mc.Img.Trie, +rc: Mc.Img.Trie, +consts: Mc.Img.Trie, +acc: Cg.Cg.LoopAcc,
-  +hm: SS.PrimsMetaOk(ds, SI.acc.meta(acc))
+  hm: SS.PrimsMetaOk(ds, SI.acc.meta(acc))
 ) -> SS.PrimsMetaOk(ds, SI.acc.meta(Cg.Cg.compile_defs(dl, el, ids, refs, rc, consts, acc))):
   match dl el:
     case Con{Bk.Def{+k, _, +v, _}, rds} Con{Mc.Img.Def{_, +at, +upto}, res}:
