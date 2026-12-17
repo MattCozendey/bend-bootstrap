@@ -384,6 +384,30 @@ def RegsKeptBelow(r1: List<&2, U32>, r2: List<&2, U32>, +nr: Nat, +ws: List<&2, 
 def FrameBelow(+st: Cr.Cir.State, +st2: Cr.Cir.State, +nr: Nat, +ws: List<&2, Nat>) -> Bool:
   RegsKeptBelow(Lg.St.regs(st), Lg.St.regs(st2), nr, ws, 0n) && SameFixed(st, st2)
 
+# copies of sem_vm's StripCell/StripCells: field 3 of a Ref or free cell keeps its low 8 bits only
+def KCell(c: Cr.Cir.Cell) -> Cr.Cir.Cell:
+  match c:
+    case Cr.Cir.Cell{+f0, +f1, +f2, +f3}:
+      Bool.pick(Cr.Cir.Cell,
+        U32.is_eq(U32.and(f0, 63), Mc.T.ref()) || U32.is_eq(U32.and(f0, 63), Mc.K.free()),
+        Cr.Cir.Cell{f0, f1, f2, U32.and(f3, 255)},
+        Cr.Cir.Cell{f0, f1, f2, f3})
+
+def KCells(m: Cr.Cir.Cells) -> Cr.Cir.Cells:
+  match m:
+    case Cr.Cir.Cells.none{}:
+      Cr.Cir.Cells.none{}
+    case Cr.Cir.Cells.one{c}:
+      Cr.Cir.Cells.one{KCell(c)}
+    case Cr.Cir.Cells.node{lo, hi}:
+      Cr.Cir.Cells.node{KCells(lo), KCells(hi)}
+
+# the cells that the roots rs read at st keep their fields 0, 2 and 3 (field 3
+# of Ref cells: its low 8 bits) at st2, and next does not go down
+def Kept(+st: Cr.Cir.State, +st2: Cr.Cir.State, +rs: List<&2, Hp.Rt>) -> Bool:
+  Hp.Agree(Hp.Rts.cells(rs, st), KCells(Lg.St.cells(st)), KCells(Lg.St.cells(st2))) &&
+    U32.is_le(Lg.St.next(st), Lg.St.next(st2))
+
 def Scratch(+k: Nat) -> List<&2, Nat>:
   [Cg.Cg.r.ta(k), Cg.Cg.r.tb(k), Cg.Cg.r.tc(k)]
 
@@ -1442,7 +1466,8 @@ def NonTailPost.of(
           sp, fs, []) &&
           FrameBelow(st, st2, nr, Con{dst, Scratch(ar)}) &&
           El.Eval.vals(Hp.Cx.ds(x), v, False{}) && MemOk(x, st, st2, L2, bd) == True{} : Bool} &
-        Steps0B(Hp.Cx.ds(x), target, v, bd)
+        (Steps0B(Hp.Cx.ds(x), target, v, bd) &
+          {Kept(st, st2, List.append(&2, Hp.Rt, OwnItems.rts(st, os), List.append(&2, Hp.Rt, ParamRts(st, p_args), rs_caller))) == True{} : Bool})
     case 2n:
       &L2:List<&2, U32> ->
         {can_fail && loop_in && U32.is_zero(Lg.St.reg(st2, Cg.Cg.r.cont(ar))) &&
@@ -1591,7 +1616,8 @@ def ArgsPost.of(
             sp, fs, []) &&
           FrameBelow(st, st2, nr, Scratch(ar)) &&
           MemOk(x, st, st2, L2, bd) == True{} : Bool} &
-        ArgsSteps(Hp.Cx.ds(x), env_ts, args, vargs, bd)
+        (ArgsSteps(Hp.Cx.ds(x), env_ts, args, vargs, bd) &
+          {Kept(st, st2, List.append(&2, Hp.Rt, OwnItems.rts(st, os), List.append(&2, Hp.Rt, ParamRts(st, p_args), rs_caller))) == True{} : Bool})
     case 2n:
       &L2:List<&2, U32> ->
         {can_fail && loop_in && U32.is_zero(Lg.St.reg(st2, Cg.Cg.r.cont(ar))) &&

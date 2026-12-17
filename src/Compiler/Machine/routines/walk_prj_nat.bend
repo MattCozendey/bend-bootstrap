@@ -1225,7 +1225,7 @@ def wfn.w1_sprj(+F2: Nat, +funcs: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +s: Cr.Cir.S
   +em = Wk.wk.eval_op(True{}, Cr.Cir.Op.sub{}, Mc.M.g(13n), Mc.M.c(1), Wk.wk.with_regs(s, RSa), mU, 1, Wk.wk.wr_g(True{}, s, RSa, 13n), {==})
   +ej = Wk.wk.eval_op(True{}, Cr.Cir.Op.add{}, Mc.M.g(14n), Mc.M.c(1), Wk.wk.with_regs(s, RSb), jU, 1, Wk.wk.wr_g(True{}, s, RSb, 14n), {==})
   +J = U32.to_nat(jU)
-  +ewp = Equal.trans(A.AW, W0, A.AM.walk(ds, Bk.Term.Prj{h1}, e, Con{A.Ag{q, k, Bk.Term.Tup{Bk.Quan.Q1{}, Hp.V.nat(U32.to_nat(U32.sub(mU, 1))), Bk.Term.Lab{Pg.Program.name.unit()}}}, wfn.U(U32.to_nat(jU), q, k, rest)})P,
+  +ewp = Equal.trans(A.AW, W0, A.AM.walk(ds, Bk.Term.Prj{h1}, e, Con{A.Ag{q, k, Bk.Term.Tup{Bk.Quan.Q1{}, Hp.V.nat(U32.to_nat(U32.sub(mU, 1))), Bk.Term.Lab{Pg.Program.name.unit()}}}, wfn.U(U32.to_nat(jU), q, k, rest)}),
     A.AM.walk(ds, h1, e, Con{A.Ag{q, k, Hp.V.nat(U32.to_nat(U32.sub(mU, 1)))}, Con{A.Ag{q, k, Bk.Term.Lab{Pg.Program.name.unit()}}, wfn.U(U32.to_nat(jU), q, k, rest)}}), hw2,
     wfn.w_prj_pair(ds, h1, e, q, k, Hp.V.nat(U32.to_nat(U32.sub(mU, 1))), Bk.Term.Lab{Pg.Program.name.unit()}, wfn.U(U32.to_nat(jU), q, k, rest), hq))
   wfn.ch_prj(x, s, ch, h1, h307, himgh, hath, hwinh, GG, hi2 => ha2 => hwn2 =>
@@ -1439,7 +1439,7 @@ def wfn.w1_z(+funcs: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +s: Cr.Cir.State, +b: Nat
     h0, ch0, g2, himg2, hat2, hwin2, er2)
   tw = Lg.tot.wk.go(funcs, True{}, Mc.M.while(wfn.cond_s(Mc.N.zero()), wfn.body_s()), Wk.wk.with_regs(s, RS2), b, b,
     y => wfn.SP<x, s, tc, ca, ce, nn, wx, wq, b8, b9, b10, Mc.N.zero(), Mc.Img.name.zero(), ds, e, q, k, wfn.U(1n, q, k, wfn.U(U32.to_nat(jU), q, k, rest)), c, mU, jU, 1, h0, g2, y>, y => Lg.Tot.go(funcs, True{}, Mc.M.do([wfn.zif()]), y, b, QW, Lg.No), Lg.No, Lg.No, Wk.wk.nat_le_refl(b),
-    y => p => wfn.w1_zpost(w1_zpostARGS, y, p), k0 => y => hh => hh, tsc)
+    y => p => wfn.w1_zpost(funcs, x, s, b, tc, ca, ce, nn, wx, wq, b8, b9, b10, ds, e, q, k, rest, hq, h307, hfix, W0, S0, z12, mU, jU, h0, c, g2, himg, hbd, hsz, hw, hm, y, p), k0 => y => hh => hh, tsc)
   tseq = Lg.tot.seq.go(funcs, True{}, Mc.M.while(wfn.cond_s(Mc.N.zero()), wfn.body_s()), Mc.M.do([wfn.zif()]), Wk.wk.with_regs(s, RS2), b, QW, Lg.No, tw)
   WP.wp.set_seq_wr(funcs, True{}, 12n, Mc.M.f(2n, Mc.M.g(11n)),
     Cr.Cir.Stmt.seq{Mc.M.while(wfn.cond_s(Mc.N.zero()), wfn.body_s()), Mc.M.do([wfn.zif()])}, s, RS, b, QW, ch0, he_f2, {==}, tseq)
@@ -1478,7 +1478,7 @@ def wfn.w1_s(+F2: Nat, +funcs: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +s: Cr.Cir.Stat
     h0, ch0, g2, himg2, hat2, hwin2, er2)
   tw = Lg.tot.wk.go(funcs, True{}, Mc.M.while(wfn.cond_s(Mc.N.succ()), wfn.body_s()), Wk.wk.with_regs(s, RS2), b, b,
     y => wfn.SP<x, s, tc, ca, ce, nn, wx, wq, b8, b9, b10, Mc.N.succ(), Mc.Img.name.succ(), ds, e, q, k, Con{A.Ag{q, k, Bk.Term.Tup{Bk.Quan.Q1{}, Hp.V.nat(U32.to_nat(U32.sub(mU, 1))), Bk.Term.Lab{Pg.Program.name.unit()}}}, wfn.U(U32.to_nat(jU), q, k, rest)}, c, mU, jU, 1, h0, g2, y>, y => Lg.Tot.go(funcs, True{}, Mc.M.do([wfn.sif()]), y, b, QW, Lg.No), Lg.No, Lg.No, Wk.wk.nat_le_refl(b),
-    y => p => wfn.w1_spost(w1_spostARGS, y, p, krec), k0 => y => hh => hh, tsc)
+    y => p => wfn.w1_spost(F2, funcs, x, s, b, tc, ca, ce, nn, wx, wq, b8, b9, b10, ds, e, q, k, rest, hq, h307, hfix, W0, S0, z12, mU, jU, h0, c, g2, himg, hF, hbd, hsz, hwS, y, p, krec), k0 => y => hh => hh, tsc)
   tseq = Lg.tot.seq.go(funcs, True{}, Mc.M.while(wfn.cond_s(Mc.N.succ()), wfn.body_s()), Mc.M.do([wfn.sif()]), Wk.wk.with_regs(s, RS2), b, QW, Lg.No, tw)
   WP.wp.set_seq_wr(funcs, True{}, 12n, Mc.M.f(2n, Mc.M.g(11n)),
     Cr.Cir.Stmt.seq{Mc.M.while(wfn.cond_s(Mc.N.succ()), wfn.body_s()), Mc.M.do([wfn.sif()])}, s, RS, b, QW, ch0, he_f2, {==}, tseq)

@@ -27,6 +27,7 @@ import ./sem_expr_mr.bend as MR
 import ./sem_expr_main.bend as SX
 import ./sem_expr_ops3.bend as OPS3
 import ./sem_expr_ops2.bend as OPS2
+import ./sem_img_root.bend as SIR
 # =============================================================================
 # Fold: a constant tuple folded into one cell
 # =============================================================================
@@ -1882,17 +1883,228 @@ def sx3.con.a(
 # Static singletons (Nil, True, False, LT, EQ, GT): a set of the static cell
 # =============================================================================
 
-# OPEN: the static cell of a singleton holds its value (needs the image's static-cell facts)
-def sx3.static.img(+x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +ctx: Cg.Cg.Ctx, +nr: Nat, +loop_in: Bool,
-  +st: Cr.Cir.State, +L: List<&2, U32>, +es: List<&2, SS.EnvItem>, +os: List<&2, SS.OwnItem>,
-  +p_args: List<&2, El.Arg>, +rs_caller: List<&2, Hp.Rt>, +sp: U32, +fs: List<&2, A.AF>,
+# the static singletons: the image cell, as a closed value
+def sx3.mget(m: Maybe<&2, U32>) -> U32:
+  match m:
+    case Some{v}:
+      v
+    case None{}:
+      0
+
+def sx3.si.core(+x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +ctx: Cg.Cg.Ctx, +nr: Nat, +loop_in: Bool, +st: Cr.Cir.State, +L: List<&2, U32>, +es: List<&2, SS.EnvItem>, +os: List<&2, SS.OwnItem>, +p_args: List<&2, El.Arg>, +rs_caller: List<&2, Hp.Rt>, +sp: U32, +fs: List<&2, A.AF>, +c: U32, +v: Bk.Term,
+  +hep: {SE.ExprPre(x, meta, nregs, ctx, nr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs) == True{} : Bool},
+  +hat: {SS.ImgOK.at(U32.to_nat(Hp.Cx.im(x)), x, meta, Lg.St.cells(st), c, v) == True{} : Bool},
+  +hcl: {SIR.sir.Closed(v) == True{} : Bool},
+  +hv: {El.Eval.vals(Hp.Cx.ds(x), v, False{}) == True{} : Bool}
+) -> {Hp.V.img(x, Lg.St.cells(st), c) && SS.V.held.at(x, meta, st, c, 0n, v) &&
+    Hp.V.all.in(Hp.V.cells(U32.to_nat(Lg.St.next(st)), Lg.St.cells(st), c), x, st, L) &&
+    El.Eval.vals(Hp.Cx.ds(x), v, False{}) == True{} : Bool}:
+  K.bool.and_i(Hp.V.img(x, Lg.St.cells(st), c) && SS.V.held.at(x, meta, st, c, 0n, v) &&
+    Hp.V.all.in(Hp.V.cells(U32.to_nat(Lg.St.next(st)), Lg.St.cells(st), c), x, st, L), El.Eval.vals(Hp.Cx.ds(x), v, False{}),
+    OPS3.ops3.img.root(x, meta, nregs, st, L, SX.sx.Roots(st, os, p_args, rs_caller), sp, fs, c, v, SX.sx.ep.cgh(x, meta, nregs, ctx, nr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, hep), hat, hcl), hv)
+
+def sx3.si.leaf(+x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +ctx: Cg.Cg.Ctx, +nr: Nat, +loop_in: Bool, +st: Cr.Cir.State, +L: List<&2, U32>, +es: List<&2, SS.EnvItem>, +os: List<&2, SS.OwnItem>, +p_args: List<&2, El.Arg>, +rs_caller: List<&2, Hp.Rt>, +sp: U32, +fs: List<&2, A.AF>, +k: List<&2, Word(8n)>, +u: Bk.Term, +sc: U32, +kn: List<&2, Word(8n)>, +cc: U32,
+  +ek: {k == kn : List<&2, Word(8n)>},
+  +eu: {u == Bk.Term.Lab{Pg.Program.name.unit()} : Bk.Term},
+  +esc: {cc == sc : U32},
+  +hep: {SE.ExprPre(x, meta, nregs, ctx, nr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs) == True{} : Bool},
+  +hat: {SS.ImgOK.at(U32.to_nat(Hp.Cx.im(x)), x, meta, Lg.St.cells(st), cc, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{kn}, Bk.Term.Lab{Pg.Program.name.unit()}}) == True{} : Bool}
+) -> {Hp.V.img(x, Lg.St.cells(st), sc) && SS.V.held.at(x, meta, st, sc, 0n, SX.sx.Tgt(es, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, u})) && Hp.V.all.in(Hp.V.cells(U32.to_nat(Lg.St.next(st)), Lg.St.cells(st), sc), x, st, L) && El.Eval.vals(Hp.Cx.ds(x), SX.sx.Tgt(es, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, u}), False{}) == True{} : Bool}:
+  %Equal.sym(List<&2, Word(8n)>, k, kn, ek) : {Hp.V.img(x, Lg.St.cells(st), sc) && SS.V.held.at(x, meta, st, sc, 0n, SX.sx.Tgt(es, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{_}, u})) && Hp.V.all.in(Hp.V.cells(U32.to_nat(Lg.St.next(st)), Lg.St.cells(st), sc), x, st, L) && El.Eval.vals(Hp.Cx.ds(x), SX.sx.Tgt(es, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{_}, u}), False{}) == True{} : Bool}
+  %Equal.sym(Bk.Term, u, Bk.Term.Lab{Pg.Program.name.unit()}, eu) : {Hp.V.img(x, Lg.St.cells(st), sc) && SS.V.held.at(x, meta, st, sc, 0n, SX.sx.Tgt(es, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{kn}, _})) && Hp.V.all.in(Hp.V.cells(U32.to_nat(Lg.St.next(st)), Lg.St.cells(st), sc), x, st, L) && El.Eval.vals(Hp.Cx.ds(x), SX.sx.Tgt(es, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{kn}, _}), False{}) == True{} : Bool}
+  %esc : {Hp.V.img(x, Lg.St.cells(st), _) && SS.V.held.at(x, meta, st, _, 0n, SX.sx.Tgt(es, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{kn}, Bk.Term.Lab{Pg.Program.name.unit()}})) && Hp.V.all.in(Hp.V.cells(U32.to_nat(Lg.St.next(st)), Lg.St.cells(st), _), x, st, L) && El.Eval.vals(Hp.Cx.ds(x), SX.sx.Tgt(es, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{kn}, Bk.Term.Lab{Pg.Program.name.unit()}}), False{}) == True{} : Bool}
+  sx3.si.core(x, meta, nregs, ctx, nr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, cc, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{kn}, Bk.Term.Lab{Pg.Program.name.unit()}}, hep, hat, {==}, {==})
+
+def sx3.si.n6(+x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +ctx: Cg.Cg.Ctx, +nr: Nat, +loop_in: Bool, +st: Cr.Cir.State, +L: List<&2, U32>, +es: List<&2, SS.EnvItem>, +os: List<&2, SS.OwnItem>, +p_args: List<&2, El.Arg>, +rs_caller: List<&2, Hp.Rt>, +sp: U32, +fs: List<&2, A.AF>, +k: List<&2, Word(8n)>, +u: Bk.Term, +sc: U32,
+  +eu: {u == Bk.Term.Lab{Pg.Program.name.unit()} : Bk.Term},
+  +hep: {SE.ExprPre(x, meta, nregs, ctx, nr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs) == True{} : Bool},
+  +hs: {None{} == Some{sc} : Maybe<&2, U32>}
+) -> {Hp.V.img(x, Lg.St.cells(st), sc) && SS.V.held.at(x, meta, st, sc, 0n, SX.sx.Tgt(es, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, u})) && Hp.V.all.in(Hp.V.cells(U32.to_nat(Lg.St.next(st)), Lg.St.cells(st), sc), x, st, L) && El.Eval.vals(Hp.Cx.ds(x), SX.sx.Tgt(es, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, u}), False{}) == True{} : Bool}:
+  Empty.absurd({Hp.V.img(x, Lg.St.cells(st), sc) && SS.V.held.at(x, meta, st, sc, 0n, SX.sx.Tgt(es, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, u})) && Hp.V.all.in(Hp.V.cells(U32.to_nat(Lg.St.next(st)), Lg.St.cells(st), sc), x, st, L) && El.Eval.vals(Hp.Cx.ds(x), SX.sx.Tgt(es, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, u}), False{}) == True{} : Bool}, (%hs : K.maybe.T(U32, _); Unit{}))
+
+def sx3.si.n5(b: Bool, +x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +ctx: Cg.Cg.Ctx, +nr: Nat, +loop_in: Bool, +st: Cr.Cir.State, +L: List<&2, U32>, +es: List<&2, SS.EnvItem>, +os: List<&2, SS.OwnItem>, +p_args: List<&2, El.Arg>, +rs_caller: List<&2, Hp.Rt>, +sp: U32, +fs: List<&2, A.AF>, +k: List<&2, Word(8n)>, +u: Bk.Term, +sc: U32,
+  +eu: {u == Bk.Term.Lab{Pg.Program.name.unit()} : Bk.Term},
+  +hep: {SE.ExprPre(x, meta, nregs, ctx, nr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs) == True{} : Bool},
+  +hb: {Sd.Name.is_eq(k, Mc.Img.name.gt()) == b : Bool},
+  +hs: {Mc.Img.maybe_if(U32, b, _ => Some{Mc.I.gt()}, _ => None{}) == Some{sc} : Maybe<&2, U32>}
+) -> {Hp.V.img(x, Lg.St.cells(st), sc) && SS.V.held.at(x, meta, st, sc, 0n, SX.sx.Tgt(es, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, u})) && Hp.V.all.in(Hp.V.cells(U32.to_nat(Lg.St.next(st)), Lg.St.cells(st), sc), x, st, L) && El.Eval.vals(Hp.Cx.ds(x), SX.sx.Tgt(es, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, u}), False{}) == True{} : Bool}:
+  match b:
+    case True{}:
+      sx3.si.leaf(x, meta, nregs, ctx, nr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, k, u, sc, Mc.Img.name.gt(), Mc.I.gt(), SE.se.name_eq_ok(k, Mc.Img.name.gt(), hb), eu,
+        Equal.cong(Maybe<&2, U32>, U32, m => sx3.mget(m), Some{Mc.I.gt()}, Some{sc}, hs), hep,
+        OPS3.ops3.fx24(U32.to_nat(Hp.Cx.im(x)), x, meta, Lg.St.cells(st), OPS3.ops3.imgok_fixed(x, meta, Lg.St.cells(st), OPS3.ops3.fix_imgok(x, meta, nregs, st, SE.se.mk.room(x, meta, nregs, st, L, SX.sx.Roots(st, os, p_args, rs_caller), sp, fs, SX.sx.ep.cgh(x, meta, nregs, ctx, nr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, hep))))))
+    case False{}:
+      sx3.si.n6(x, meta, nregs, ctx, nr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, k, u, sc, eu, hep, hs)
+
+def sx3.si.n4(b: Bool, +x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +ctx: Cg.Cg.Ctx, +nr: Nat, +loop_in: Bool, +st: Cr.Cir.State, +L: List<&2, U32>, +es: List<&2, SS.EnvItem>, +os: List<&2, SS.OwnItem>, +p_args: List<&2, El.Arg>, +rs_caller: List<&2, Hp.Rt>, +sp: U32, +fs: List<&2, A.AF>, +k: List<&2, Word(8n)>, +u: Bk.Term, +sc: U32,
+  +eu: {u == Bk.Term.Lab{Pg.Program.name.unit()} : Bk.Term},
+  +hep: {SE.ExprPre(x, meta, nregs, ctx, nr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs) == True{} : Bool},
+  +hb: {Sd.Name.is_eq(k, Mc.Img.name.eq()) == b : Bool},
+  +hs: {Mc.Img.maybe_if(U32, b, _ => Some{Mc.I.eq()}, _ => Mc.Img.maybe_if(U32, Sd.Name.is_eq(k, Mc.Img.name.gt()), _ => Some{Mc.I.gt()}, _ => None{})) == Some{sc} : Maybe<&2, U32>}
+) -> {Hp.V.img(x, Lg.St.cells(st), sc) && SS.V.held.at(x, meta, st, sc, 0n, SX.sx.Tgt(es, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, u})) && Hp.V.all.in(Hp.V.cells(U32.to_nat(Lg.St.next(st)), Lg.St.cells(st), sc), x, st, L) && El.Eval.vals(Hp.Cx.ds(x), SX.sx.Tgt(es, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, u}), False{}) == True{} : Bool}:
+  match b:
+    case True{}:
+      sx3.si.leaf(x, meta, nregs, ctx, nr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, k, u, sc, Mc.Img.name.eq(), Mc.I.eq(), SE.se.name_eq_ok(k, Mc.Img.name.eq(), hb), eu,
+        Equal.cong(Maybe<&2, U32>, U32, m => sx3.mget(m), Some{Mc.I.eq()}, Some{sc}, hs), hep,
+        OPS3.ops3.fx23(U32.to_nat(Hp.Cx.im(x)), x, meta, Lg.St.cells(st), OPS3.ops3.imgok_fixed(x, meta, Lg.St.cells(st), OPS3.ops3.fix_imgok(x, meta, nregs, st, SE.se.mk.room(x, meta, nregs, st, L, SX.sx.Roots(st, os, p_args, rs_caller), sp, fs, SX.sx.ep.cgh(x, meta, nregs, ctx, nr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, hep))))))
+    case False{}:
+      sx3.si.n5(Sd.Name.is_eq(k, Mc.Img.name.gt()), x, meta, nregs, ctx, nr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, k, u, sc, eu, hep, {==}, hs)
+
+def sx3.si.n3(b: Bool, +x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +ctx: Cg.Cg.Ctx, +nr: Nat, +loop_in: Bool, +st: Cr.Cir.State, +L: List<&2, U32>, +es: List<&2, SS.EnvItem>, +os: List<&2, SS.OwnItem>, +p_args: List<&2, El.Arg>, +rs_caller: List<&2, Hp.Rt>, +sp: U32, +fs: List<&2, A.AF>, +k: List<&2, Word(8n)>, +u: Bk.Term, +sc: U32,
+  +eu: {u == Bk.Term.Lab{Pg.Program.name.unit()} : Bk.Term},
+  +hep: {SE.ExprPre(x, meta, nregs, ctx, nr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs) == True{} : Bool},
+  +hb: {Sd.Name.is_eq(k, Mc.Img.name.lt()) == b : Bool},
+  +hs: {Mc.Img.maybe_if(U32, b, _ => Some{Mc.I.lt()}, _ => Mc.Img.maybe_if(U32, Sd.Name.is_eq(k, Mc.Img.name.eq()), _ => Some{Mc.I.eq()}, _ => Mc.Img.maybe_if(U32, Sd.Name.is_eq(k, Mc.Img.name.gt()), _ => Some{Mc.I.gt()}, _ => None{}))) == Some{sc} : Maybe<&2, U32>}
+) -> {Hp.V.img(x, Lg.St.cells(st), sc) && SS.V.held.at(x, meta, st, sc, 0n, SX.sx.Tgt(es, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, u})) && Hp.V.all.in(Hp.V.cells(U32.to_nat(Lg.St.next(st)), Lg.St.cells(st), sc), x, st, L) && El.Eval.vals(Hp.Cx.ds(x), SX.sx.Tgt(es, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, u}), False{}) == True{} : Bool}:
+  match b:
+    case True{}:
+      sx3.si.leaf(x, meta, nregs, ctx, nr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, k, u, sc, Mc.Img.name.lt(), Mc.I.lt(), SE.se.name_eq_ok(k, Mc.Img.name.lt(), hb), eu,
+        Equal.cong(Maybe<&2, U32>, U32, m => sx3.mget(m), Some{Mc.I.lt()}, Some{sc}, hs), hep,
+        OPS3.ops3.fx22(U32.to_nat(Hp.Cx.im(x)), x, meta, Lg.St.cells(st), OPS3.ops3.imgok_fixed(x, meta, Lg.St.cells(st), OPS3.ops3.fix_imgok(x, meta, nregs, st, SE.se.mk.room(x, meta, nregs, st, L, SX.sx.Roots(st, os, p_args, rs_caller), sp, fs, SX.sx.ep.cgh(x, meta, nregs, ctx, nr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, hep))))))
+    case False{}:
+      sx3.si.n4(Sd.Name.is_eq(k, Mc.Img.name.eq()), x, meta, nregs, ctx, nr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, k, u, sc, eu, hep, {==}, hs)
+
+def sx3.si.n2(b: Bool, +x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +ctx: Cg.Cg.Ctx, +nr: Nat, +loop_in: Bool, +st: Cr.Cir.State, +L: List<&2, U32>, +es: List<&2, SS.EnvItem>, +os: List<&2, SS.OwnItem>, +p_args: List<&2, El.Arg>, +rs_caller: List<&2, Hp.Rt>, +sp: U32, +fs: List<&2, A.AF>, +k: List<&2, Word(8n)>, +u: Bk.Term, +sc: U32,
+  +eu: {u == Bk.Term.Lab{Pg.Program.name.unit()} : Bk.Term},
+  +hep: {SE.ExprPre(x, meta, nregs, ctx, nr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs) == True{} : Bool},
+  +hb: {Sd.Name.is_eq(k, Pg.Program.name.false()) == b : Bool},
+  +hs: {Mc.Img.maybe_if(U32, b, _ => Some{Mc.I.false()}, _ => Mc.Img.maybe_if(U32, Sd.Name.is_eq(k, Mc.Img.name.lt()), _ => Some{Mc.I.lt()}, _ => Mc.Img.maybe_if(U32, Sd.Name.is_eq(k, Mc.Img.name.eq()), _ => Some{Mc.I.eq()}, _ => Mc.Img.maybe_if(U32, Sd.Name.is_eq(k, Mc.Img.name.gt()), _ => Some{Mc.I.gt()}, _ => None{})))) == Some{sc} : Maybe<&2, U32>}
+) -> {Hp.V.img(x, Lg.St.cells(st), sc) && SS.V.held.at(x, meta, st, sc, 0n, SX.sx.Tgt(es, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, u})) && Hp.V.all.in(Hp.V.cells(U32.to_nat(Lg.St.next(st)), Lg.St.cells(st), sc), x, st, L) && El.Eval.vals(Hp.Cx.ds(x), SX.sx.Tgt(es, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, u}), False{}) == True{} : Bool}:
+  match b:
+    case True{}:
+      sx3.si.leaf(x, meta, nregs, ctx, nr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, k, u, sc, Pg.Program.name.false(), Mc.I.false(), SE.se.name_eq_ok(k, Pg.Program.name.false(), hb), eu,
+        Equal.cong(Maybe<&2, U32>, U32, m => sx3.mget(m), Some{Mc.I.false()}, Some{sc}, hs), hep,
+        OPS3.ops3.fx19(U32.to_nat(Hp.Cx.im(x)), x, meta, Lg.St.cells(st), OPS3.ops3.imgok_fixed(x, meta, Lg.St.cells(st), OPS3.ops3.fix_imgok(x, meta, nregs, st, SE.se.mk.room(x, meta, nregs, st, L, SX.sx.Roots(st, os, p_args, rs_caller), sp, fs, SX.sx.ep.cgh(x, meta, nregs, ctx, nr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, hep))))))
+    case False{}:
+      sx3.si.n3(Sd.Name.is_eq(k, Mc.Img.name.lt()), x, meta, nregs, ctx, nr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, k, u, sc, eu, hep, {==}, hs)
+
+def sx3.si.n1(b: Bool, +x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +ctx: Cg.Cg.Ctx, +nr: Nat, +loop_in: Bool, +st: Cr.Cir.State, +L: List<&2, U32>, +es: List<&2, SS.EnvItem>, +os: List<&2, SS.OwnItem>, +p_args: List<&2, El.Arg>, +rs_caller: List<&2, Hp.Rt>, +sp: U32, +fs: List<&2, A.AF>, +k: List<&2, Word(8n)>, +u: Bk.Term, +sc: U32,
+  +eu: {u == Bk.Term.Lab{Pg.Program.name.unit()} : Bk.Term},
+  +hep: {SE.ExprPre(x, meta, nregs, ctx, nr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs) == True{} : Bool},
+  +hb: {Sd.Name.is_eq(k, Pg.Program.name.true()) == b : Bool},
+  +hs: {Mc.Img.maybe_if(U32, b, _ => Some{Mc.I.true()}, _ => Mc.Img.maybe_if(U32, Sd.Name.is_eq(k, Pg.Program.name.false()), _ => Some{Mc.I.false()}, _ => Mc.Img.maybe_if(U32, Sd.Name.is_eq(k, Mc.Img.name.lt()), _ => Some{Mc.I.lt()}, _ => Mc.Img.maybe_if(U32, Sd.Name.is_eq(k, Mc.Img.name.eq()), _ => Some{Mc.I.eq()}, _ => Mc.Img.maybe_if(U32, Sd.Name.is_eq(k, Mc.Img.name.gt()), _ => Some{Mc.I.gt()}, _ => None{}))))) == Some{sc} : Maybe<&2, U32>}
+) -> {Hp.V.img(x, Lg.St.cells(st), sc) && SS.V.held.at(x, meta, st, sc, 0n, SX.sx.Tgt(es, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, u})) && Hp.V.all.in(Hp.V.cells(U32.to_nat(Lg.St.next(st)), Lg.St.cells(st), sc), x, st, L) && El.Eval.vals(Hp.Cx.ds(x), SX.sx.Tgt(es, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, u}), False{}) == True{} : Bool}:
+  match b:
+    case True{}:
+      sx3.si.leaf(x, meta, nregs, ctx, nr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, k, u, sc, Pg.Program.name.true(), Mc.I.true(), SE.se.name_eq_ok(k, Pg.Program.name.true(), hb), eu,
+        Equal.cong(Maybe<&2, U32>, U32, m => sx3.mget(m), Some{Mc.I.true()}, Some{sc}, hs), hep,
+        OPS3.ops3.fx18(U32.to_nat(Hp.Cx.im(x)), x, meta, Lg.St.cells(st), OPS3.ops3.imgok_fixed(x, meta, Lg.St.cells(st), OPS3.ops3.fix_imgok(x, meta, nregs, st, SE.se.mk.room(x, meta, nregs, st, L, SX.sx.Roots(st, os, p_args, rs_caller), sp, fs, SX.sx.ep.cgh(x, meta, nregs, ctx, nr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, hep))))))
+    case False{}:
+      sx3.si.n2(Sd.Name.is_eq(k, Pg.Program.name.false()), x, meta, nregs, ctx, nr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, k, u, sc, eu, hep, {==}, hs)
+
+def sx3.si.n0(b: Bool, +x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +ctx: Cg.Cg.Ctx, +nr: Nat, +loop_in: Bool, +st: Cr.Cir.State, +L: List<&2, U32>, +es: List<&2, SS.EnvItem>, +os: List<&2, SS.OwnItem>, +p_args: List<&2, El.Arg>, +rs_caller: List<&2, Hp.Rt>, +sp: U32, +fs: List<&2, A.AF>, +k: List<&2, Word(8n)>, +u: Bk.Term, +sc: U32,
+  +eu: {u == Bk.Term.Lab{Pg.Program.name.unit()} : Bk.Term},
+  +hep: {SE.ExprPre(x, meta, nregs, ctx, nr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs) == True{} : Bool},
+  +hb: {Sd.Name.is_eq(k, Pg.Program.name.nil()) == b : Bool},
+  +hs: {Mc.Img.maybe_if(U32, b, _ => Some{Mc.I.nil()}, _ => Mc.Img.maybe_if(U32, Sd.Name.is_eq(k, Pg.Program.name.true()), _ => Some{Mc.I.true()}, _ => Mc.Img.maybe_if(U32, Sd.Name.is_eq(k, Pg.Program.name.false()), _ => Some{Mc.I.false()}, _ => Mc.Img.maybe_if(U32, Sd.Name.is_eq(k, Mc.Img.name.lt()), _ => Some{Mc.I.lt()}, _ => Mc.Img.maybe_if(U32, Sd.Name.is_eq(k, Mc.Img.name.eq()), _ => Some{Mc.I.eq()}, _ => Mc.Img.maybe_if(U32, Sd.Name.is_eq(k, Mc.Img.name.gt()), _ => Some{Mc.I.gt()}, _ => None{})))))) == Some{sc} : Maybe<&2, U32>}
+) -> {Hp.V.img(x, Lg.St.cells(st), sc) && SS.V.held.at(x, meta, st, sc, 0n, SX.sx.Tgt(es, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, u})) && Hp.V.all.in(Hp.V.cells(U32.to_nat(Lg.St.next(st)), Lg.St.cells(st), sc), x, st, L) && El.Eval.vals(Hp.Cx.ds(x), SX.sx.Tgt(es, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, u}), False{}) == True{} : Bool}:
+  match b:
+    case True{}:
+      sx3.si.leaf(x, meta, nregs, ctx, nr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, k, u, sc, Pg.Program.name.nil(), Mc.I.nil(), SE.se.name_eq_ok(k, Pg.Program.name.nil(), hb), eu,
+        Equal.cong(Maybe<&2, U32>, U32, m => sx3.mget(m), Some{Mc.I.nil()}, Some{sc}, hs), hep,
+        OPS3.ops3.fx17(U32.to_nat(Hp.Cx.im(x)), x, meta, Lg.St.cells(st), OPS3.ops3.imgok_fixed(x, meta, Lg.St.cells(st), OPS3.ops3.fix_imgok(x, meta, nregs, st, SE.se.mk.room(x, meta, nregs, st, L, SX.sx.Roots(st, os, p_args, rs_caller), sp, fs, SX.sx.ep.cgh(x, meta, nregs, ctx, nr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, hep))))))
+    case False{}:
+      sx3.si.n1(Sd.Name.is_eq(k, Pg.Program.name.true()), x, meta, nregs, ctx, nr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, k, u, sc, eu, hep, {==}, hs)
+
+def sx3.si.u(b: Bool, +x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +ctx: Cg.Cg.Ctx, +nr: Nat, +loop_in: Bool, +st: Cr.Cir.State, +L: List<&2, U32>, +es: List<&2, SS.EnvItem>, +os: List<&2, SS.OwnItem>, +p_args: List<&2, El.Arg>, +rs_caller: List<&2, Hp.Rt>, +sp: U32, +fs: List<&2, A.AF>, +k: List<&2, Word(8n)>, +u: Bk.Term, +sc: U32,
+  +hep: {SE.ExprPre(x, meta, nregs, ctx, nr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs) == True{} : Bool},
+  +hb: {Mc.Img.is_unit(u) == b : Bool},
+  +hs: {Mc.Img.maybe_if(U32, b, _ => Mc.Img.maybe_if(U32, Sd.Name.is_eq(k, Pg.Program.name.nil()), _ => Some{Mc.I.nil()}, _ => Mc.Img.maybe_if(U32, Sd.Name.is_eq(k, Pg.Program.name.true()), _ => Some{Mc.I.true()}, _ => Mc.Img.maybe_if(U32, Sd.Name.is_eq(k, Pg.Program.name.false()), _ => Some{Mc.I.false()}, _ => Mc.Img.maybe_if(U32, Sd.Name.is_eq(k, Mc.Img.name.lt()), _ => Some{Mc.I.lt()}, _ => Mc.Img.maybe_if(U32, Sd.Name.is_eq(k, Mc.Img.name.eq()), _ => Some{Mc.I.eq()}, _ => Mc.Img.maybe_if(U32, Sd.Name.is_eq(k, Mc.Img.name.gt()), _ => Some{Mc.I.gt()}, _ => None{})))))), _ => None{}) == Some{sc} : Maybe<&2, U32>}
+) -> {Hp.V.img(x, Lg.St.cells(st), sc) && SS.V.held.at(x, meta, st, sc, 0n, SX.sx.Tgt(es, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, u})) && Hp.V.all.in(Hp.V.cells(U32.to_nat(Lg.St.next(st)), Lg.St.cells(st), sc), x, st, L) && El.Eval.vals(Hp.Cx.ds(x), SX.sx.Tgt(es, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, u}), False{}) == True{} : Bool}:
+  match b:
+    case True{}:
+      sx3.si.n0(Sd.Name.is_eq(k, Pg.Program.name.nil()), x, meta, nregs, ctx, nr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, k, u, sc, sx3.unit_ok(u, hb), hep, {==}, hs)
+    case False{}:
+      Empty.absurd({Hp.V.img(x, Lg.St.cells(st), sc) && SS.V.held.at(x, meta, st, sc, 0n, SX.sx.Tgt(es, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, u})) && Hp.V.all.in(Hp.V.cells(U32.to_nat(Lg.St.next(st)), Lg.St.cells(st), sc), x, st, L) && El.Eval.vals(Hp.Cx.ds(x), SX.sx.Tgt(es, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, u}), False{}) == True{} : Bool}, (%hs : K.maybe.T(U32, _); Unit{}))
+
+def sx3.static.img(+x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +ctx: Cg.Cg.Ctx, +nr: Nat, +loop_in: Bool, +st: Cr.Cir.State, +L: List<&2, U32>, +es: List<&2, SS.EnvItem>, +os: List<&2, SS.OwnItem>, +p_args: List<&2, El.Arg>, +rs_caller: List<&2, Hp.Rt>, +sp: U32, +fs: List<&2, A.AF>,
   +e: Bk.Term, +sc: U32,
   +hs: {Cg.Cg.static_singleton(e) == Some{sc} : Maybe<&2, U32>},
   +hep: {SE.ExprPre(x, meta, nregs, ctx, nr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs) == True{} : Bool}
-) -> {Hp.V.img(x, Lg.St.cells(st), sc) && SS.V.held.at(x, meta, st, sc, 0n, SX.sx.Tgt(es, e)) &&
-    Hp.V.all.in(Hp.V.cells(U32.to_nat(Lg.St.next(st)), Lg.St.cells(st), sc), x, st, L) &&
-    El.Eval.vals(Hp.Cx.ds(x), SX.sx.Tgt(es, e), False{}) == True{} : Bool}:
-  ?TODO
+) -> {Hp.V.img(x, Lg.St.cells(st), sc) && SS.V.held.at(x, meta, st, sc, 0n, SX.sx.Tgt(es, e)) && Hp.V.all.in(Hp.V.cells(U32.to_nat(Lg.St.next(st)), Lg.St.cells(st), sc), x, st, L) && El.Eval.vals(Hp.Cx.ds(x), SX.sx.Tgt(es, e), False{}) == True{} : Bool}:
+  match e:
+    case Bk.Term.Var{+f0}:
+      Empty.absurd({Hp.V.img(x, Lg.St.cells(st), sc) && SS.V.held.at(x, meta, st, sc, 0n, SX.sx.Tgt(es, Bk.Term.Var{f0})) && Hp.V.all.in(Hp.V.cells(U32.to_nat(Lg.St.next(st)), Lg.St.cells(st), sc), x, st, L) && El.Eval.vals(Hp.Cx.ds(x), SX.sx.Tgt(es, Bk.Term.Var{f0}), False{}) == True{} : Bool}, (%hs : K.maybe.T(U32, _); Unit{}))
+    case Bk.Term.Ref{+f0}:
+      Empty.absurd({Hp.V.img(x, Lg.St.cells(st), sc) && SS.V.held.at(x, meta, st, sc, 0n, SX.sx.Tgt(es, Bk.Term.Ref{f0})) && Hp.V.all.in(Hp.V.cells(U32.to_nat(Lg.St.next(st)), Lg.St.cells(st), sc), x, st, L) && El.Eval.vals(Hp.Cx.ds(x), SX.sx.Tgt(es, Bk.Term.Ref{f0}), False{}) == True{} : Bool}, (%hs : K.maybe.T(U32, _); Unit{}))
+    case Bk.Term.Ann{+f0, +f1}:
+      Empty.absurd({Hp.V.img(x, Lg.St.cells(st), sc) && SS.V.held.at(x, meta, st, sc, 0n, SX.sx.Tgt(es, Bk.Term.Ann{f0, f1})) && Hp.V.all.in(Hp.V.cells(U32.to_nat(Lg.St.next(st)), Lg.St.cells(st), sc), x, st, L) && El.Eval.vals(Hp.Cx.ds(x), SX.sx.Tgt(es, Bk.Term.Ann{f0, f1}), False{}) == True{} : Bool}, (%hs : K.maybe.T(U32, _); Unit{}))
+    case Bk.Term.Let{+f0, +f1, +f2}:
+      Empty.absurd({Hp.V.img(x, Lg.St.cells(st), sc) && SS.V.held.at(x, meta, st, sc, 0n, SX.sx.Tgt(es, Bk.Term.Let{f0, f1, f2})) && Hp.V.all.in(Hp.V.cells(U32.to_nat(Lg.St.next(st)), Lg.St.cells(st), sc), x, st, L) && El.Eval.vals(Hp.Cx.ds(x), SX.sx.Tgt(es, Bk.Term.Let{f0, f1, f2}), False{}) == True{} : Bool}, (%hs : K.maybe.T(U32, _); Unit{}))
+    case Bk.Term.Typ{+f0}:
+      Empty.absurd({Hp.V.img(x, Lg.St.cells(st), sc) && SS.V.held.at(x, meta, st, sc, 0n, SX.sx.Tgt(es, Bk.Term.Typ{f0})) && Hp.V.all.in(Hp.V.cells(U32.to_nat(Lg.St.next(st)), Lg.St.cells(st), sc), x, st, L) && El.Eval.vals(Hp.Cx.ds(x), SX.sx.Tgt(es, Bk.Term.Typ{f0}), False{}) == True{} : Bool}, (%hs : K.maybe.T(U32, _); Unit{}))
+    case Bk.Term.Min{+f0, +f1}:
+      Empty.absurd({Hp.V.img(x, Lg.St.cells(st), sc) && SS.V.held.at(x, meta, st, sc, 0n, SX.sx.Tgt(es, Bk.Term.Min{f0, f1})) && Hp.V.all.in(Hp.V.cells(U32.to_nat(Lg.St.next(st)), Lg.St.cells(st), sc), x, st, L) && El.Eval.vals(Hp.Cx.ds(x), SX.sx.Tgt(es, Bk.Term.Min{f0, f1}), False{}) == True{} : Bool}, (%hs : K.maybe.T(U32, _); Unit{}))
+    case Bk.Term.All{+f0, +f1, +f2}:
+      Empty.absurd({Hp.V.img(x, Lg.St.cells(st), sc) && SS.V.held.at(x, meta, st, sc, 0n, SX.sx.Tgt(es, Bk.Term.All{f0, f1, f2})) && Hp.V.all.in(Hp.V.cells(U32.to_nat(Lg.St.next(st)), Lg.St.cells(st), sc), x, st, L) && El.Eval.vals(Hp.Cx.ds(x), SX.sx.Tgt(es, Bk.Term.All{f0, f1, f2}), False{}) == True{} : Bool}, (%hs : K.maybe.T(U32, _); Unit{}))
+    case Bk.Term.Lam{+f0, +f1}:
+      Empty.absurd({Hp.V.img(x, Lg.St.cells(st), sc) && SS.V.held.at(x, meta, st, sc, 0n, SX.sx.Tgt(es, Bk.Term.Lam{f0, f1})) && Hp.V.all.in(Hp.V.cells(U32.to_nat(Lg.St.next(st)), Lg.St.cells(st), sc), x, st, L) && El.Eval.vals(Hp.Cx.ds(x), SX.sx.Tgt(es, Bk.Term.Lam{f0, f1}), False{}) == True{} : Bool}, (%hs : K.maybe.T(U32, _); Unit{}))
+    case Bk.Term.App{+f0, +f1, +f2}:
+      Empty.absurd({Hp.V.img(x, Lg.St.cells(st), sc) && SS.V.held.at(x, meta, st, sc, 0n, SX.sx.Tgt(es, Bk.Term.App{f0, f1, f2})) && Hp.V.all.in(Hp.V.cells(U32.to_nat(Lg.St.next(st)), Lg.St.cells(st), sc), x, st, L) && El.Eval.vals(Hp.Cx.ds(x), SX.sx.Tgt(es, Bk.Term.App{f0, f1, f2}), False{}) == True{} : Bool}, (%hs : K.maybe.T(U32, _); Unit{}))
+    case Bk.Term.Sig{+f0, +f1, +f2}:
+      Empty.absurd({Hp.V.img(x, Lg.St.cells(st), sc) && SS.V.held.at(x, meta, st, sc, 0n, SX.sx.Tgt(es, Bk.Term.Sig{f0, f1, f2})) && Hp.V.all.in(Hp.V.cells(U32.to_nat(Lg.St.next(st)), Lg.St.cells(st), sc), x, st, L) && El.Eval.vals(Hp.Cx.ds(x), SX.sx.Tgt(es, Bk.Term.Sig{f0, f1, f2}), False{}) == True{} : Bool}, (%hs : K.maybe.T(U32, _); Unit{}))
+    case Bk.Term.Tup{+f0, +f1, +f2}:
+      match f0:
+        case Bk.Quan.Q0{}:
+          Empty.absurd({Hp.V.img(x, Lg.St.cells(st), sc) && SS.V.held.at(x, meta, st, sc, 0n, SX.sx.Tgt(es, Bk.Term.Tup{Bk.Quan.Q0{}, f1, f2})) && Hp.V.all.in(Hp.V.cells(U32.to_nat(Lg.St.next(st)), Lg.St.cells(st), sc), x, st, L) && El.Eval.vals(Hp.Cx.ds(x), SX.sx.Tgt(es, Bk.Term.Tup{Bk.Quan.Q0{}, f1, f2}), False{}) == True{} : Bool}, (%hs : K.maybe.T(U32, _); Unit{}))
+        case Bk.Quan.Q1{}:
+          match f1:
+            case Bk.Term.Var{+g0}:
+              Empty.absurd({Hp.V.img(x, Lg.St.cells(st), sc) && SS.V.held.at(x, meta, st, sc, 0n, SX.sx.Tgt(es, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Var{g0}, f2})) && Hp.V.all.in(Hp.V.cells(U32.to_nat(Lg.St.next(st)), Lg.St.cells(st), sc), x, st, L) && El.Eval.vals(Hp.Cx.ds(x), SX.sx.Tgt(es, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Var{g0}, f2}), False{}) == True{} : Bool}, (%hs : K.maybe.T(U32, _); Unit{}))
+            case Bk.Term.Ref{+g0}:
+              Empty.absurd({Hp.V.img(x, Lg.St.cells(st), sc) && SS.V.held.at(x, meta, st, sc, 0n, SX.sx.Tgt(es, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Ref{g0}, f2})) && Hp.V.all.in(Hp.V.cells(U32.to_nat(Lg.St.next(st)), Lg.St.cells(st), sc), x, st, L) && El.Eval.vals(Hp.Cx.ds(x), SX.sx.Tgt(es, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Ref{g0}, f2}), False{}) == True{} : Bool}, (%hs : K.maybe.T(U32, _); Unit{}))
+            case Bk.Term.Ann{+g0, +g1}:
+              Empty.absurd({Hp.V.img(x, Lg.St.cells(st), sc) && SS.V.held.at(x, meta, st, sc, 0n, SX.sx.Tgt(es, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Ann{g0, g1}, f2})) && Hp.V.all.in(Hp.V.cells(U32.to_nat(Lg.St.next(st)), Lg.St.cells(st), sc), x, st, L) && El.Eval.vals(Hp.Cx.ds(x), SX.sx.Tgt(es, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Ann{g0, g1}, f2}), False{}) == True{} : Bool}, (%hs : K.maybe.T(U32, _); Unit{}))
+            case Bk.Term.Let{+g0, +g1, +g2}:
+              Empty.absurd({Hp.V.img(x, Lg.St.cells(st), sc) && SS.V.held.at(x, meta, st, sc, 0n, SX.sx.Tgt(es, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Let{g0, g1, g2}, f2})) && Hp.V.all.in(Hp.V.cells(U32.to_nat(Lg.St.next(st)), Lg.St.cells(st), sc), x, st, L) && El.Eval.vals(Hp.Cx.ds(x), SX.sx.Tgt(es, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Let{g0, g1, g2}, f2}), False{}) == True{} : Bool}, (%hs : K.maybe.T(U32, _); Unit{}))
+            case Bk.Term.Typ{+g0}:
+              Empty.absurd({Hp.V.img(x, Lg.St.cells(st), sc) && SS.V.held.at(x, meta, st, sc, 0n, SX.sx.Tgt(es, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Typ{g0}, f2})) && Hp.V.all.in(Hp.V.cells(U32.to_nat(Lg.St.next(st)), Lg.St.cells(st), sc), x, st, L) && El.Eval.vals(Hp.Cx.ds(x), SX.sx.Tgt(es, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Typ{g0}, f2}), False{}) == True{} : Bool}, (%hs : K.maybe.T(U32, _); Unit{}))
+            case Bk.Term.Min{+g0, +g1}:
+              Empty.absurd({Hp.V.img(x, Lg.St.cells(st), sc) && SS.V.held.at(x, meta, st, sc, 0n, SX.sx.Tgt(es, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Min{g0, g1}, f2})) && Hp.V.all.in(Hp.V.cells(U32.to_nat(Lg.St.next(st)), Lg.St.cells(st), sc), x, st, L) && El.Eval.vals(Hp.Cx.ds(x), SX.sx.Tgt(es, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Min{g0, g1}, f2}), False{}) == True{} : Bool}, (%hs : K.maybe.T(U32, _); Unit{}))
+            case Bk.Term.All{+g0, +g1, +g2}:
+              Empty.absurd({Hp.V.img(x, Lg.St.cells(st), sc) && SS.V.held.at(x, meta, st, sc, 0n, SX.sx.Tgt(es, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.All{g0, g1, g2}, f2})) && Hp.V.all.in(Hp.V.cells(U32.to_nat(Lg.St.next(st)), Lg.St.cells(st), sc), x, st, L) && El.Eval.vals(Hp.Cx.ds(x), SX.sx.Tgt(es, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.All{g0, g1, g2}, f2}), False{}) == True{} : Bool}, (%hs : K.maybe.T(U32, _); Unit{}))
+            case Bk.Term.Lam{+g0, +g1}:
+              Empty.absurd({Hp.V.img(x, Lg.St.cells(st), sc) && SS.V.held.at(x, meta, st, sc, 0n, SX.sx.Tgt(es, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lam{g0, g1}, f2})) && Hp.V.all.in(Hp.V.cells(U32.to_nat(Lg.St.next(st)), Lg.St.cells(st), sc), x, st, L) && El.Eval.vals(Hp.Cx.ds(x), SX.sx.Tgt(es, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lam{g0, g1}, f2}), False{}) == True{} : Bool}, (%hs : K.maybe.T(U32, _); Unit{}))
+            case Bk.Term.App{+g0, +g1, +g2}:
+              Empty.absurd({Hp.V.img(x, Lg.St.cells(st), sc) && SS.V.held.at(x, meta, st, sc, 0n, SX.sx.Tgt(es, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.App{g0, g1, g2}, f2})) && Hp.V.all.in(Hp.V.cells(U32.to_nat(Lg.St.next(st)), Lg.St.cells(st), sc), x, st, L) && El.Eval.vals(Hp.Cx.ds(x), SX.sx.Tgt(es, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.App{g0, g1, g2}, f2}), False{}) == True{} : Bool}, (%hs : K.maybe.T(U32, _); Unit{}))
+            case Bk.Term.Sig{+g0, +g1, +g2}:
+              Empty.absurd({Hp.V.img(x, Lg.St.cells(st), sc) && SS.V.held.at(x, meta, st, sc, 0n, SX.sx.Tgt(es, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Sig{g0, g1, g2}, f2})) && Hp.V.all.in(Hp.V.cells(U32.to_nat(Lg.St.next(st)), Lg.St.cells(st), sc), x, st, L) && El.Eval.vals(Hp.Cx.ds(x), SX.sx.Tgt(es, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Sig{g0, g1, g2}, f2}), False{}) == True{} : Bool}, (%hs : K.maybe.T(U32, _); Unit{}))
+            case Bk.Term.Tup{+g0, +g1, +g2}:
+              Empty.absurd({Hp.V.img(x, Lg.St.cells(st), sc) && SS.V.held.at(x, meta, st, sc, 0n, SX.sx.Tgt(es, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Tup{g0, g1, g2}, f2})) && Hp.V.all.in(Hp.V.cells(U32.to_nat(Lg.St.next(st)), Lg.St.cells(st), sc), x, st, L) && El.Eval.vals(Hp.Cx.ds(x), SX.sx.Tgt(es, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Tup{g0, g1, g2}, f2}), False{}) == True{} : Bool}, (%hs : K.maybe.T(U32, _); Unit{}))
+            case Bk.Term.Prj{+g0}:
+              Empty.absurd({Hp.V.img(x, Lg.St.cells(st), sc) && SS.V.held.at(x, meta, st, sc, 0n, SX.sx.Tgt(es, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Prj{g0}, f2})) && Hp.V.all.in(Hp.V.cells(U32.to_nat(Lg.St.next(st)), Lg.St.cells(st), sc), x, st, L) && El.Eval.vals(Hp.Cx.ds(x), SX.sx.Tgt(es, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Prj{g0}, f2}), False{}) == True{} : Bool}, (%hs : K.maybe.T(U32, _); Unit{}))
+            case Bk.Term.Enu{+g0}:
+              Empty.absurd({Hp.V.img(x, Lg.St.cells(st), sc) && SS.V.held.at(x, meta, st, sc, 0n, SX.sx.Tgt(es, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Enu{g0}, f2})) && Hp.V.all.in(Hp.V.cells(U32.to_nat(Lg.St.next(st)), Lg.St.cells(st), sc), x, st, L) && El.Eval.vals(Hp.Cx.ds(x), SX.sx.Tgt(es, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Enu{g0}, f2}), False{}) == True{} : Bool}, (%hs : K.maybe.T(U32, _); Unit{}))
+            case Bk.Term.Lab{+g0}:
+              sx3.si.u(Mc.Img.is_unit(f2), x, meta, nregs, ctx, nr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, g0, f2, sc, hep, {==}, hs)
+            case Bk.Term.Mat{+g0, +g1, +g2}:
+              Empty.absurd({Hp.V.img(x, Lg.St.cells(st), sc) && SS.V.held.at(x, meta, st, sc, 0n, SX.sx.Tgt(es, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Mat{g0, g1, g2}, f2})) && Hp.V.all.in(Hp.V.cells(U32.to_nat(Lg.St.next(st)), Lg.St.cells(st), sc), x, st, L) && El.Eval.vals(Hp.Cx.ds(x), SX.sx.Tgt(es, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Mat{g0, g1, g2}, f2}), False{}) == True{} : Bool}, (%hs : K.maybe.T(U32, _); Unit{}))
+            case Bk.Term.Efq{}:
+              Empty.absurd({Hp.V.img(x, Lg.St.cells(st), sc) && SS.V.held.at(x, meta, st, sc, 0n, SX.sx.Tgt(es, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Efq{}, f2})) && Hp.V.all.in(Hp.V.cells(U32.to_nat(Lg.St.next(st)), Lg.St.cells(st), sc), x, st, L) && El.Eval.vals(Hp.Cx.ds(x), SX.sx.Tgt(es, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Efq{}, f2}), False{}) == True{} : Bool}, (%hs : K.maybe.T(U32, _); Unit{}))
+            case Bk.Term.Eql{+g0, +g1, +g2}:
+              Empty.absurd({Hp.V.img(x, Lg.St.cells(st), sc) && SS.V.held.at(x, meta, st, sc, 0n, SX.sx.Tgt(es, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Eql{g0, g1, g2}, f2})) && Hp.V.all.in(Hp.V.cells(U32.to_nat(Lg.St.next(st)), Lg.St.cells(st), sc), x, st, L) && El.Eval.vals(Hp.Cx.ds(x), SX.sx.Tgt(es, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Eql{g0, g1, g2}, f2}), False{}) == True{} : Bool}, (%hs : K.maybe.T(U32, _); Unit{}))
+            case Bk.Term.Rfl{}:
+              Empty.absurd({Hp.V.img(x, Lg.St.cells(st), sc) && SS.V.held.at(x, meta, st, sc, 0n, SX.sx.Tgt(es, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Rfl{}, f2})) && Hp.V.all.in(Hp.V.cells(U32.to_nat(Lg.St.next(st)), Lg.St.cells(st), sc), x, st, L) && El.Eval.vals(Hp.Cx.ds(x), SX.sx.Tgt(es, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Rfl{}, f2}), False{}) == True{} : Bool}, (%hs : K.maybe.T(U32, _); Unit{}))
+            case Bk.Term.Rwt{+g0, +g1, +g2}:
+              Empty.absurd({Hp.V.img(x, Lg.St.cells(st), sc) && SS.V.held.at(x, meta, st, sc, 0n, SX.sx.Tgt(es, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Rwt{g0, g1, g2}, f2})) && Hp.V.all.in(Hp.V.cells(U32.to_nat(Lg.St.next(st)), Lg.St.cells(st), sc), x, st, L) && El.Eval.vals(Hp.Cx.ds(x), SX.sx.Tgt(es, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Rwt{g0, g1, g2}, f2}), False{}) == True{} : Bool}, (%hs : K.maybe.T(U32, _); Unit{}))
+        case Bk.Quan.Q2{}:
+          Empty.absurd({Hp.V.img(x, Lg.St.cells(st), sc) && SS.V.held.at(x, meta, st, sc, 0n, SX.sx.Tgt(es, Bk.Term.Tup{Bk.Quan.Q2{}, f1, f2})) && Hp.V.all.in(Hp.V.cells(U32.to_nat(Lg.St.next(st)), Lg.St.cells(st), sc), x, st, L) && El.Eval.vals(Hp.Cx.ds(x), SX.sx.Tgt(es, Bk.Term.Tup{Bk.Quan.Q2{}, f1, f2}), False{}) == True{} : Bool}, (%hs : K.maybe.T(U32, _); Unit{}))
+    case Bk.Term.Prj{+f0}:
+      Empty.absurd({Hp.V.img(x, Lg.St.cells(st), sc) && SS.V.held.at(x, meta, st, sc, 0n, SX.sx.Tgt(es, Bk.Term.Prj{f0})) && Hp.V.all.in(Hp.V.cells(U32.to_nat(Lg.St.next(st)), Lg.St.cells(st), sc), x, st, L) && El.Eval.vals(Hp.Cx.ds(x), SX.sx.Tgt(es, Bk.Term.Prj{f0}), False{}) == True{} : Bool}, (%hs : K.maybe.T(U32, _); Unit{}))
+    case Bk.Term.Enu{+f0}:
+      Empty.absurd({Hp.V.img(x, Lg.St.cells(st), sc) && SS.V.held.at(x, meta, st, sc, 0n, SX.sx.Tgt(es, Bk.Term.Enu{f0})) && Hp.V.all.in(Hp.V.cells(U32.to_nat(Lg.St.next(st)), Lg.St.cells(st), sc), x, st, L) && El.Eval.vals(Hp.Cx.ds(x), SX.sx.Tgt(es, Bk.Term.Enu{f0}), False{}) == True{} : Bool}, (%hs : K.maybe.T(U32, _); Unit{}))
+    case Bk.Term.Lab{+f0}:
+      Empty.absurd({Hp.V.img(x, Lg.St.cells(st), sc) && SS.V.held.at(x, meta, st, sc, 0n, SX.sx.Tgt(es, Bk.Term.Lab{f0})) && Hp.V.all.in(Hp.V.cells(U32.to_nat(Lg.St.next(st)), Lg.St.cells(st), sc), x, st, L) && El.Eval.vals(Hp.Cx.ds(x), SX.sx.Tgt(es, Bk.Term.Lab{f0}), False{}) == True{} : Bool}, (%hs : K.maybe.T(U32, _); Unit{}))
+    case Bk.Term.Mat{+f0, +f1, +f2}:
+      Empty.absurd({Hp.V.img(x, Lg.St.cells(st), sc) && SS.V.held.at(x, meta, st, sc, 0n, SX.sx.Tgt(es, Bk.Term.Mat{f0, f1, f2})) && Hp.V.all.in(Hp.V.cells(U32.to_nat(Lg.St.next(st)), Lg.St.cells(st), sc), x, st, L) && El.Eval.vals(Hp.Cx.ds(x), SX.sx.Tgt(es, Bk.Term.Mat{f0, f1, f2}), False{}) == True{} : Bool}, (%hs : K.maybe.T(U32, _); Unit{}))
+    case Bk.Term.Efq{}:
+      Empty.absurd({Hp.V.img(x, Lg.St.cells(st), sc) && SS.V.held.at(x, meta, st, sc, 0n, SX.sx.Tgt(es, Bk.Term.Efq{})) && Hp.V.all.in(Hp.V.cells(U32.to_nat(Lg.St.next(st)), Lg.St.cells(st), sc), x, st, L) && El.Eval.vals(Hp.Cx.ds(x), SX.sx.Tgt(es, Bk.Term.Efq{}), False{}) == True{} : Bool}, (%hs : K.maybe.T(U32, _); Unit{}))
+    case Bk.Term.Eql{+f0, +f1, +f2}:
+      Empty.absurd({Hp.V.img(x, Lg.St.cells(st), sc) && SS.V.held.at(x, meta, st, sc, 0n, SX.sx.Tgt(es, Bk.Term.Eql{f0, f1, f2})) && Hp.V.all.in(Hp.V.cells(U32.to_nat(Lg.St.next(st)), Lg.St.cells(st), sc), x, st, L) && El.Eval.vals(Hp.Cx.ds(x), SX.sx.Tgt(es, Bk.Term.Eql{f0, f1, f2}), False{}) == True{} : Bool}, (%hs : K.maybe.T(U32, _); Unit{}))
+    case Bk.Term.Rfl{}:
+      Empty.absurd({Hp.V.img(x, Lg.St.cells(st), sc) && SS.V.held.at(x, meta, st, sc, 0n, SX.sx.Tgt(es, Bk.Term.Rfl{})) && Hp.V.all.in(Hp.V.cells(U32.to_nat(Lg.St.next(st)), Lg.St.cells(st), sc), x, st, L) && El.Eval.vals(Hp.Cx.ds(x), SX.sx.Tgt(es, Bk.Term.Rfl{}), False{}) == True{} : Bool}, (%hs : K.maybe.T(U32, _); Unit{}))
+    case Bk.Term.Rwt{+f0, +f1, +f2}:
+      Empty.absurd({Hp.V.img(x, Lg.St.cells(st), sc) && SS.V.held.at(x, meta, st, sc, 0n, SX.sx.Tgt(es, Bk.Term.Rwt{f0, f1, f2})) && Hp.V.all.in(Hp.V.cells(U32.to_nat(Lg.St.next(st)), Lg.St.cells(st), sc), x, st, L) && El.Eval.vals(Hp.Cx.ds(x), SX.sx.Tgt(es, Bk.Term.Rwt{f0, f1, f2}), False{}) == True{} : Bool}, (%hs : K.maybe.T(U32, _); Unit{}))
 
 def sx3.static.nt(
   +x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +nregs: Nat, +m0: Cr.Cir.Cells,

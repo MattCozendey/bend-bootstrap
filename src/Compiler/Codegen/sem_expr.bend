@@ -5935,6 +5935,37 @@ def se.env_rooted.frame(es: List<&2, SS.EnvItem>, +st1: Cr.Cir.State, +st2: Cr.C
           K.bool.and_r(Bool.not(K.Has(ws, r)), se.disj_list(SS.EnvItems.regs(rest), ws), hdisj),
           K.bool.and_r(Nat.is_lt(r, nr), se.regs_lt(SS.EnvItems.regs(rest), nr), hlt), hc, hn, hr)))
 
+# kept (AGENT kept): the env stays rooted across a child, whose post gives SS.Kept on the roots
+def se.env_rooted.kept(es: List<&2, SS.EnvItem>, +x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat,
+  +st1: Cr.Cir.State, +st2: Cr.Cir.State, +L1: List<&2, U32>, +nr: Nat, +ws: List<&2, Nat>,
+  +rs: List<&2, Hp.Rt>, +sp: U32, +fs: List<&2, A.AF>,
+  +mp: VM.MetaPrimOk(x, meta), +rm2: VM.RefMetaOk(x, meta, Lg.St.cells(st2)),
+  +hh1: {SS.CgH(x, meta, nregs, st1, L1, rs, sp, fs, []) == True{} : Bool},
+  +hfb: {SS.FrameBelow(st1, st2, nr, ws) == True{} : Bool},
+  +hdisj: {se.disj_list(SS.EnvItems.regs(es), ws) == True{} : Bool},
+  +hlt: {se.regs_lt(SS.EnvItems.regs(es), nr) == True{} : Bool},
+  +hk: {SS.Kept(st1, st2, rs) == True{} : Bool},
+  h: se.EnvRooted(es, st1, rs, x, meta)) -> se.EnvRooted(es, st2, rs, x, meta):
+  ?TODO
+
+def se.kept.refl(+st: Cr.Cir.State, +rs: List<&2, Hp.Rt>) -> {SS.Kept(st, st, rs) == True{} : Bool}:
+  ?TODO
+
+def se.kept.tail(+st1: Cr.Cir.State, +st2: Cr.Cir.State, +rt: Hp.Rt, +rs: List<&2, Hp.Rt>,
+  +h: {SS.Kept(st1, st2, Con{rt, rs}) == True{} : Bool}) -> {SS.Kept(st1, st2, rs) == True{} : Bool}:
+  ?TODO
+
+def se.kept.app_r(+st1: Cr.Cir.State, +st2: Cr.Cir.State, +rs1: List<&2, Hp.Rt>, +rs2: List<&2, Hp.Rt>,
+  +h: {SS.Kept(st1, st2, List.append(&2, Hp.Rt, rs1, rs2)) == True{} : Bool}) -> {SS.Kept(st1, st2, rs2) == True{} : Bool}:
+  ?TODO
+
+def se.kept.trans(+x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +st1: Cr.Cir.State, +st2: Cr.Cir.State, +st3: Cr.Cir.State,
+  +L1: List<&2, U32>, +rs: List<&2, Hp.Rt>, +sp: U32, +fs: List<&2, A.AF>,
+  +hh1: {SS.CgH(x, meta, nregs, st1, L1, rs, sp, fs, []) == True{} : Bool},
+  +h12: {SS.Kept(st1, st2, rs) == True{} : Bool},
+  +h23: {SS.Kept(st2, st3, rs) == True{} : Bool}) -> {SS.Kept(st1, st3, rs) == True{} : Bool}:
+  ?TODO
+
 def se.tr.regs_set_len(+rs: List<&2, U32>, +i: Nat, +v: U32) ->
   {List.length(&2, U32, List.set(&2, U32, rs, i, v)) == List.length(&2, U32, rs) : Nat}:
   match rs i:
@@ -8437,7 +8468,8 @@ def se.finish_val.tail_zero(
       sp, fs, []) &&
       SS.FrameBelow(st, st1, nr, Con{dst, SS.Scratch(ar)}) &&
       El.Eval.vals(Hp.Cx.ds(x), v, False{}) && SS.MemOk(x, st, st1, L1, bd) == True{} : Bool} &
-    SS.Steps0B(Hp.Cx.ds(x), target, v, bd),
+    (SS.Steps0B(Hp.Cx.ds(x), target, v, bd) &
+      {SS.Kept(st, st1, List.append(&2, Hp.Rt, SS.OwnItems.rts(st, os), List.append(&2, Hp.Rt, SS.ParamRts(st, p_args), rs_caller))) == True{} : Bool}),
   hdo: DecSSs(List.length(&2, SS.OwnItem, os), extra),
   hdp: DecSSs(ar, extra),
   +mp: VM.MetaPrimOk(x, meta),
@@ -8447,7 +8479,8 @@ def se.finish_val.tail_zero(
        st2 => SS.TailPost(x, meta, nregs, self_k, ar, qm, ul, loop_in, st, p_args, rs_caller, sp, fs, target, bd, st2)):
   (+L1, p1) = h0
   (+v, p2) = p1
-  (+hb, hst0) = p2
+  (+hb, p3) = p2
+  (hst0, _) = p3
   +h3 = K.bool.and_l(SS.CgH(x, meta, nregs, st1, L1,
     Con{Hp.Rt{Lg.St.reg(st1, dst), 0n, v},
       List.append(&2, Hp.Rt, SS.OwnItems.rts(st, os), List.append(&2, Hp.Rt, SS.ParamRts(st, p_args), rs_caller))},

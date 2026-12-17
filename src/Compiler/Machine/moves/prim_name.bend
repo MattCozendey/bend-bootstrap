@@ -299,7 +299,7 @@ def ppn.step(+funcs: List<&2, Cr.Cir.Func>, +s: Cr.Cir.State, +b: Nat, -Q: Cr.Ci
     ppn.cnd_nz(fl), t)
 
 # a T.con cell's term is a Con of two values
-def ppn.con_vals(+x: Hp.Cx, g: Nat, +m: Cr.Cir.Cells, +c: U32, +t: Bk.Term,
+def ppn.con_vals(+x: Hp.Cx, +g: Nat, +m: Cr.Cir.Cells, +c: U32, +t: Bk.Term,
   +ev: {Hp.V.tm(g, x, m, c, 0n) == Some{t} : Maybe<&2, Bk.Term>},
   +htg: {U32.is_eq(Hp.Tg(m, c), Mc.T.con()) == True{} : Bool}, -G: Type,
   cont: @+h: Bk.Term -> @+tl: Bk.Term -> @+et: {t == Pr.T.con(h, tl) : Bk.Term} ->

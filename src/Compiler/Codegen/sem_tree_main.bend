@@ -483,7 +483,8 @@ def stm.bail_post.of(code_n: Nat, +x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +s
     case 1n:
       Empty.absurd(ST.TreePost.of(1n, x, meta, nregs, sk, ar, qm, ul, loop_in, st, p_args, rs_caller, sp, fs, bd, st2), h)
     case 2n:
-      ?TODO
+      (L2, (u, (+hb, +he))) = h
+      (L2, (u, (hb, Inr{he})))
     case 3n:
       Empty.absurd(ST.TreePost.of(3n, x, meta, nregs, sk, ar, qm, ul, loop_in, st, p_args, rs_caller, sp, fs, bd, st2), h)
     case 4n:

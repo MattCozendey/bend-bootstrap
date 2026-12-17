@@ -221,7 +221,6 @@ def tg1a.fits_nq2(q: Bk.Quan, +v: Bk.Term, +h: {U32.is_eq(Mc.Img.quan(q), 2) == 
 def tg1a.bc.fin(+x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +nregs: Nat, +ctx: Cg.Cg.Ctx,
   +sbody: Bk.Term, +env: List<&2, Nat>, +scruts: List<&2, Cg.Cg.Scrut>, +owned: List<&2, Nat>, +next_p: Nat, +nr: Nat,
   +q: Bk.Quan, +r: Nat, +body: Bk.Term, +sb: Cr.Cir.Stmt, +mr: Nat, +ul: Bool,
-  +hq: {U32.is_eq(Mc.Img.quan(q), 2) == False{} : Bool},
   hs: STM.stm.SOk(x, meta, extra, nregs, ctx, sbody, Con{r, env}, scruts, owned, next_p, nr, body, sb, mr, ul, False{}),
   +st: Cr.Cir.State, +L: List<&2, U32>, +es: List<&2, SS.EnvItem>, +os: List<&2, SS.OwnItem>, +p_args: List<&2, El.Arg>,
   +rs_caller: List<&2, Hp.Rt>, +sp: U32, +fs: List<&2, A.AF>, +bd: SS.Bound, +loop_in: Bool,
@@ -231,6 +230,7 @@ def tg1a.bc.fin(+x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +n
   +escr2: {STM.stm.scs(ss2) == scruts : List<&2, Cg.Cg.Scrut>},
   +hhd1: {El.Quan.lives_as(q, q2) && (El.Quan.live(q) || Bool.not(Cg.Cg.free_in(body, 0n))) == True{} : Bool},
   +hall: {STM.stm.AllLive(ss2) == True{} : Bool},
+  +hfit: {El.Quan.fits(q, v) == True{} : Bool},
   hw1: STM.stm.Rch(Hp.Cx.ds(x), El.Eval.walk(sbody, Nil{}, p_args), El.Eval.walk(Bk.Term.Lam{q, body}, SS.EnvItems.terms(es),
     Con{El.Arg{q2, v}, List.append(&2, El.Arg, STM.stm.args(ss2), SS.ArgsDrop(next_p, p_args))})),
   tb: SS.TermBound(Hp.Cx.ds(x), SS.CallTerm(SE.se.ctx.self_k(ctx), p_args), bd),
@@ -253,7 +253,7 @@ def tg1a.bc.fin(+x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +n
               +rest = List.append(&2, El.Arg, STM.stm.args(ss2), SS.ArgsDrop(next_p, p_args))
               +hla = K.bool.and_l(El.Quan.lives_as(q, q2), El.Quan.live(q) || Bool.not(Cg.Cg.free_in(body, 0n)), hhd1)
               +hbd : {El.Quan.binds(q, q2, v) == True{} : Bool} =
-                K.bool.and_i(El.Quan.lives_as(q, q2), El.Quan.fits(q, v), hla, tg1a.fits_nq2(q, v, hq))
+                K.bool.and_i(El.Quan.lives_as(q, q2), El.Quan.fits(q, v), hla, hfit)
               hw2 : STM.stm.Rch(ds, El.Eval.walk(sbody, Nil{}, p_args), El.Eval.walk(body, Con{v, E}, rest)) =
                 (%hbd : STM.stm.Rch(ds, El.Eval.walk(sbody, Nil{}, p_args), El.Eval.walk.if(_, El.Eval.walk(body, Con{v, E}, rest))); hw1)
               +sok = STM.stm.ScOk(x, meta, ar, nr, st, L, Cg.Cg.Scrut.cell{r}, q2, v)
@@ -309,8 +309,8 @@ def tg1a.bc.go(+x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +nr
   +hall = K.bool.and_r(El.Quan.lives_as(q, q2) && (El.Quan.live(q) || Bool.not(Cg.Cg.free_in(body, 0n))), STM.stm.AllLive(ss2), hbo)
   hw1 : STM.stm.W(Hp.Cx.ds(x), Bk.Term.Lam{q, body}, es, Con{sc0, ss2}, next_p, p_args, sbody) =
     (%ess : STM.stm.W(Hp.Cx.ds(x), Bk.Term.Lam{q, body}, es, _, next_p, p_args, sbody); hw)
-  tg1a.bc.fin(x, meta, extra, nregs, ctx, sbody, env, scruts, owned, next_p, nr, q, r, body, sb, mr, ul, hq, hs, st, L, es, os, p_args, rs_caller, sp, fs, bd, loop_in, eenv, eown,
-    q2, v, ss2, escr2, hhd1, hall, hw1, tb, hfr, her,
+  tg1a.bc.fin(x, meta, extra, nregs, ctx, sbody, env, scruts, owned, next_p, nr, q, r, body, sb, mr, ul, hs, st, L, es, os, p_args, rs_caller, sp, fs, bd, loop_in, eenv, eown,
+    q2, v, ss2, escr2, hhd1, hall, tg1a.fits_nq2(q, v, hq), hw1, tb, hfr, her,
     STM.stm.np(x, meta, nregs, ctx, nr, mr, next_p, loop_in, st, L, es, Con{sc0, ss2}, os, p_args, rs_caller, sp, fs, bd,
       Bk.Term.Lam{q, body}, hpre1))
 

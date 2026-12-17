@@ -225,38 +225,6 @@ def tg3p.tup_kids(+x: Hp.Cx, +meta: Mc.Img.Trie, st: Cr.Cir.State, +L: List<&2, 
 # TreePost across a register set past the params
 # =============================================================================
 
-# ParamRts.go reads only the registers i .. i+|args|-1, so a set at r past them keeps it
-def tg3p.prts_set(st: Cr.Cir.State, args: List<&2, El.Arg>, +i: Nat, +r: Nat, +v: U32,
-  +h: {Nat.is_le(Nat.add(List.length(&2, El.Arg, args), i), r) == True{} : Bool}) ->
-  {SS.ParamRts.go(Lg.St.set(st, r, v), args, i) == SS.ParamRts.go(st, args, i) : List<&2, Hp.Rt>}:
-  match st:
-    case Cr.Cir.State{+regs, +cells, +free, +next, +first, +image, +pages, +limit, +input, +out, +outn}:
-      +S : Cr.Cir.State = Cr.Cir.State{regs, cells, free, next, first, image, pages, limit, input, out, outn}
-      +S1 : Cr.Cir.State = Cr.Cir.State{List.set(&2, U32, regs, r, v), cells, free, next, first, image, pages, limit, input, out, outn}
-      match args:
-        case Nil{}:
-          {==}
-        case Con{El.Arg{_, +t}, +rest}:
-          +n = List.length(&2, El.Arg, rest)
-          +hil : {Nat.is_lt(i, r) == True{} : Bool} =
-            SE.se.nat_lt_of_succ_le(i, r, SE.se.nat_le_trans(1n+i, 1n+Nat.add(n, i), r, SE.se.nat_le_add_l(n, i), h))
-          +hne : {Nat.is_eq(r, i) == False{} : Bool} = SE.se.nat_ne_gt(r, i, hil)
-          +eget = UP.up.list_get_set_other(U32, regs, r, i, v, hne)
-          +ereg : {Lg.St.reg(S1, i) == Lg.St.reg(S, i) : U32} =
-            Equal.cong(Maybe<&2, U32>, U32, z => Maybe.default(&2, U32, z, 0),
-              List.get(&2, U32, List.set(&2, U32, regs, r, v), i), List.get(&2, U32, regs, i), eget)
-          +h2 : {Nat.is_le(Nat.add(n, 1n+i), r) == True{} : Bool} =
-            (%Equal.sym(Nat, Nat.add(n, 1n+i), 1n+Nat.add(n, i), N.add_succ_r(n, i)) : {Nat.is_le(_, r) == True{} : Bool}; h)
-          +rec = tg3p.prts_set(S, rest, 1n+i, r, v, h2)
-          +body : {Con{Hp.Rt{Lg.St.reg(S, i), 0n, t}, SS.ParamRts.go(S1, rest, 1n+i)} ==
-              Con{Hp.Rt{Lg.St.reg(S, i), 0n, t}, SS.ParamRts.go(S, rest, 1n+i)} : List<&2, Hp.Rt>} =
-            Equal.cong(List<&2, Hp.Rt>, List<&2, Hp.Rt>, z => Con{Hp.Rt{Lg.St.reg(S, i), 0n, t}, z},
-              SS.ParamRts.go(S1, rest, 1n+i), SS.ParamRts.go(S, rest, 1n+i), rec)
-          %Equal.sym(U32, Lg.St.reg(S1, i), Lg.St.reg(S, i), ereg) :
-            {Con{Hp.Rt{_, 0n, t}, SS.ParamRts.go(S1, rest, 1n+i)} ==
-              Con{Hp.Rt{Lg.St.reg(S, i), 0n, t}, SS.ParamRts.go(S, rest, 1n+i)} : List<&2, Hp.Rt>}
-          body
-
 def tg3p.post_set.of(st: Cr.Cir.State, code_n: Nat, +x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +sk: List<&2, Word(8n)>, +ar: Nat, +qm: U32,
   +ul: Bool, +loop_in: Bool, +r: Nat, +v: U32, +p_args: List<&2, El.Arg>,
   +rs_caller: List<&2, Hp.Rt>, +sp: U32, +fs: List<&2, A.AF>, +bd: SS.Bound, +st2: Cr.Cir.State,
@@ -265,8 +233,6 @@ def tg3p.post_set.of(st: Cr.Cir.State, code_n: Nat, +x: Hp.Cx, +meta: Mc.Img.Tri
   ST.TreePost.of(code_n, x, meta, nregs, sk, ar, qm, ul, loop_in, st, p_args, rs_caller, sp, fs, bd, st2):
   match st:
     case Cr.Cir.State{+regs, +cells, +free, +next, +first, +image, +pages, +limit, +input, +out, +outn}:
-      +S : Cr.Cir.State = Cr.Cir.State{regs, cells, free, next, first, image, pages, limit, input, out, outn}
-      +S1 : Cr.Cir.State = Cr.Cir.State{List.set(&2, U32, regs, r, v), cells, free, next, first, image, pages, limit, input, out, outn}
       match code_n:
         case 0n:
           h
@@ -278,10 +244,8 @@ def tg3p.post_set.of(st: Cr.Cir.State, code_n: Nat, +x: Hp.Cx, +meta: Mc.Img.Tri
           h
         case 4n:
           (+L2, +hb) = h
-          +np = List.length(&2, El.Arg, p_args)
-          +hl0 : {Nat.is_le(Nat.add(np, 0n), r) == True{} : Bool} =
-            (%Equal.sym(Nat, Nat.add(np, 0n), np, SE.se.nat_add_zero(np)) : {Nat.is_le(_, r) == True{} : Bool}; hlen)
-          +ep = tg3p.prts_set(S, p_args, 0n, r, v, hl0)
+          +S : Cr.Cir.State = Cr.Cir.State{regs, cells, free, next, first, image, pages, limit, input, out, outn}
+          +ep = SE.se.prts.set_miss(p_args, 0n, r, v, S, hlen)
           (L2, (%ep : {Bool.not(loop_in) && U32.is_zero(Lg.St.reg(st2, Cg.Cg.r.cont(ar))) &&
               SS.CgH(x, meta, nregs, st2, L2, List.append(&2, Hp.Rt, _, rs_caller), sp, fs, []) &&
               SS.MemOk(x, S, st2, L2, bd) == True{} : Bool}; hb))
@@ -297,7 +261,66 @@ def tg3p.post_set(+x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +sk: List<&2, Word
   ST.TreePost(x, meta, nregs, sk, ar, qm, ul, loop_in, st, p_args, rs_caller, sp, fs, bd, st2):
   match st:
     case Cr.Cir.State{+regs, +cells, +free, +next, +first, +image, +pages, +limit, +input, +out, +outn}:
-      +S : Cr.Cir.State = Cr.Cir.State{regs, cells, free, next, first, image, pages, limit, input, out, outn}
       (+hs, +hof) = h
-      (hs, tg3p.post_set.of(S, U32.to_nat(Lg.St.reg(st2, Cg.Cg.r.st(ar))), x, meta, nregs, sk, ar, qm, ul, loop_in, r, v, p_args,
+      (hs, tg3p.post_set.of(Cr.Cir.State{regs, cells, free, next, first, image, pages, limit, input, out, outn}, U32.to_nat(Lg.St.reg(st2, Cg.Cg.r.st(ar))), x, meta, nregs, sk, ar, qm, ul, loop_in, r, v, p_args,
         rs_caller, sp, fs, bd, st2, hlen, hof))
+
+# =============================================================================
+# A node's Pre across a register set at a fresh register k >= nr
+# =============================================================================
+
+# k is not a register below nr
+def tg3p.erv_ne(+ar: Nat, +nr: Nat, +k: Nat, +r: Nat,
+  +ha: {Nat.is_le(Cg.Cg.r.first(ar), nr) == True{} : Bool},
+  +hk: {Nat.is_le(nr, k) == True{} : Bool},
+  +h: {SS.EnvRegValid(ar, nr, r) == True{} : Bool}) -> {Nat.is_eq(k, r) == False{} : Bool}:
+  SE.se.nat_ne_gt(k, r, SE.se.nat_lt_of_succ_le(r, k,
+    SE.se.nat_le_trans(1n+r, nr, k, SE.se.nat_succ_le_of_lt(r, nr, SE.se.env_reg_lt(ar, nr, r, h, ha)), hk)))
+
+# EnvOk across the set, nr up to nr2
+def tg3p.env_set(es: List<&2, SS.EnvItem>, +x: Hp.Cx, +meta: Mc.Img.Trie, +ar: Nat, +nr: Nat, +nr2: Nat,
+  st: Cr.Cir.State, +L: List<&2, U32>, +k: Nat, +w: U32,
+  +ha: {Nat.is_le(Cg.Cg.r.first(ar), nr) == True{} : Bool},
+  +hk: {Nat.is_le(nr, k) == True{} : Bool},
+  +hle: {Nat.is_le(nr, nr2) == True{} : Bool},
+  +he: {SS.EnvOk(x, meta, ar, nr, st, L, es) == True{} : Bool}) ->
+  {SS.EnvOk(x, meta, ar, nr2, Lg.St.set(st, k, w), L, es) == True{} : Bool}:
+  match es:
+    case Nil{}:
+      {==}
+    case Con{SS.EnvItem{+r, live, +t}, +rest}:
+      match st:
+        case Cr.Cir.State{+regs, +cells, +free, +next, +first, +image, +pages, +limit, +input, +out, +outn}:
+          +S : Cr.Cir.State = Cr.Cir.State{regs, cells, free, next, first, image, pages, limit, input, out, outn}
+          +S1 : Cr.Cir.State = Cr.Cir.State{List.set(&2, U32, regs, k, w), cells, free, next, first, image, pages, limit, input, out, outn}
+          +g = U32.to_nat(next)
+          +c = Lg.St.reg(S, r)
+          +c1 = Lg.St.reg(S1, r)
+          +A = SS.EnvRegValid(ar, nr, r)
+          +A2 = SS.EnvRegValid(ar, nr2, r)
+          +B = Hp.V.in(x, S, L, c)
+          +C = SS.V.held.at(x, meta, S, c, 0n, t)
+          +D = Hp.V.all.in(Hp.V.cells(g, cells, c), x, S, L)
+          +E = Bool.not(live) || El.Eval.vals(Hp.Cx.ds(x), t, False{})
+          +F = SS.EnvOk(x, meta, ar, nr, S, L, rest)
+          +hA = K.bool.and_l(A, B, K.bool.and_l(A && B, C, K.bool.and_l(A && B && C, D, K.bool.and_l(A && B && C && D, E, K.bool.and_l(A && B && C && D && E, F, he)))))
+          +hF = K.bool.and_r(A && B && C && D && E, F, he)
+          +h5 = K.bool.and_l(A && B && C && D && E, F, he)
+          +hne = tg3p.erv_ne(ar, nr, k, r, ha, hk, hA)
+          +ereg : {c1 == c : U32} = SE.se.tr.st_set_reg_miss(S, k, r, w, hne)
+          +h51 : {A && Hp.V.in(x, S1, L, c1) && SS.V.held.at(x, meta, S1, c1, 0n, t) &&
+              Hp.V.all.in(Hp.V.cells(g, cells, c1), x, S1, L) && E == True{} : Bool} =
+            (%Equal.sym(U32, c1, c, ereg) : {A && Hp.V.in(x, S1, L, _) && SS.V.held.at(x, meta, S1, _, 0n, t) &&
+              Hp.V.all.in(Hp.V.cells(g, cells, _), x, S1, L) && E == True{} : Bool}; h5)
+          +h52 : {True{} && Hp.V.in(x, S1, L, c1) && SS.V.held.at(x, meta, S1, c1, 0n, t) &&
+              Hp.V.all.in(Hp.V.cells(g, cells, c1), x, S1, L) && E == True{} : Bool} =
+            (%hA : {_ && Hp.V.in(x, S1, L, c1) && SS.V.held.at(x, meta, S1, c1, 0n, t) &&
+              Hp.V.all.in(Hp.V.cells(g, cells, c1), x, S1, L) && E == True{} : Bool}; h51)
+          +hA2 : {A2 == True{} : Bool} = SE.se.erv.weaken(ar, nr, nr2, r, hle, hA)
+          +h53 : {A2 && Hp.V.in(x, S1, L, c1) && SS.V.held.at(x, meta, S1, c1, 0n, t) &&
+              Hp.V.all.in(Hp.V.cells(g, cells, c1), x, S1, L) && E == True{} : Bool} =
+            (%Equal.sym(Bool, A2, True{}, hA2) : {_ && Hp.V.in(x, S1, L, c1) && SS.V.held.at(x, meta, S1, c1, 0n, t) &&
+              Hp.V.all.in(Hp.V.cells(g, cells, c1), x, S1, L) && E == True{} : Bool}; h52)
+          K.bool.and_i(A2 && Hp.V.in(x, S1, L, c1) && SS.V.held.at(x, meta, S1, c1, 0n, t) &&
+              Hp.V.all.in(Hp.V.cells(g, cells, c1), x, S1, L) && E, SS.EnvOk(x, meta, ar, nr2, S1, L, rest),
+            h53, tg3p.env_set(rest, x, meta, ar, nr, nr2, S, L, k, w, ha, hk, hle, hF))

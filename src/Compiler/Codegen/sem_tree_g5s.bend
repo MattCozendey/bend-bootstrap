@@ -643,3 +643,536 @@ def tg5.ef_of(t: Bk.Term, +n: Nat, +np: Nat, +qp: U32, +h: {tg5.isany(Cg.Cg.sig.
       tg5.leaf_nany(n, np, qp, {tg5.Ef(t, n) == True{} : Bool}, h)
     case Bk.Term.Rwt{_, _, _}:
       tg5.leaf_nany(n, np, qp, {tg5.Ef(t, n) == True{} : Bool}, h)
+
+def tg5.msk_eq(+q: U32, +qp: U32, +M: U32, +e: {q == qp : U32}) -> {U32.and(q, M) == U32.and(qp, M) : U32}:
+  Equal.cong(U32, U32, z => U32.and(z, M), q, qp, e)
+
+def tg5.leaf_le(+n: Nat, +np: Nat, +qp: U32, +a: Nat, +q: U32,
+  +h: {tg5.isok(Cg.Cg.sig.leaf(n, np, qp), a, q) == True{} : Bool}) -> {Nat.is_le(np, a) == True{} : Bool}:
+  tg5.pk(Nat.is_eq(n, 0n) && Nat.is_ge(np, 1n) && Nat.is_ge(4n, np), Cg.Cg.SigRes.ok{np, qp}, Cg.Cg.SigRes.bad{}, r => tg5.isok(r, a, q), {Nat.is_le(np, a) == True{} : Bool}, h,
+    +e => +hx => tg5.eq_le(np, a, K.bool.and_l(Nat.is_eq(np, a), U32.is_eq(qp, q), hx)),
+    +e => +hy => K.bool.ff({Nat.is_le(np, a) == True{} : Bool}, hy))
+
+def tg5.leaf_msk(+n: Nat, +np: Nat, +qp: U32, +a: Nat, +q: U32, +M: U32,
+  +h: {tg5.isok(Cg.Cg.sig.leaf(n, np, qp), a, q) == True{} : Bool}) -> {U32.and(q, M) == U32.and(qp, M) : U32}:
+  tg5.pk(Nat.is_eq(n, 0n) && Nat.is_ge(np, 1n) && Nat.is_ge(4n, np), Cg.Cg.SigRes.ok{np, qp}, Cg.Cg.SigRes.bad{}, r => tg5.isok(r, a, q), {U32.and(q, M) == U32.and(qp, M) : U32}, h,
+    +e => +hx => tg5.msk_eq(q, qp, M, Equal.sym(U32, qp, q, tg5.u32_eq_ok(qp, q, K.bool.and_r(Nat.is_eq(np, a), U32.is_eq(qp, q), hx)))),
+    +e => +hy => K.bool.ff({U32.and(q, M) == U32.and(qp, M) : U32}, hy))
+
+def tg5.leaf_msk2(+n: Nat, +np: Nat, +qp: U32, +a: Nat, +q: U32, +M: U32, +hM: {U32.shrn(M, np) == 0 : U32},
+  +h: {tg5.isok(Cg.Cg.sig.leaf(n, np, qp), a, q) == True{} : Bool}) -> {U32.and(q, M) == U32.and(qp, M) : U32}:
+  tg5.leaf_msk(n, np, qp, a, q, M, h)
+
+def tg5.le_of(t: Bk.Term, +n: Nat, +np: Nat, +qp: U32, +a: Nat, +q0: U32,
+  +h: {tg5.isok(Cg.Cg.sig.go(t, n, np, qp), a, q0) == True{} : Bool}) -> {Nat.is_le(np, a) == True{} : Bool}:
+  match t:
+    case Bk.Term.Lam{+q, +b}:
+      match n:
+        case 0n:
+          tg5.pk(Bool.not(El.Quan.live(q)) && Cg.Cg.free_in(b, 0n), Cg.Cg.SigRes.bad{}, Cg.Cg.sig.go(b, 0n, 1n+np, U32.or(qp, Bool.pick(U32, El.Quan.live(q), U32.shln(1, np), 0))),
+            r => tg5.isok(r, a, q0), {Nat.is_le(np, a) == True{} : Bool}, h,
+            +e => +hx => K.bool.ff({Nat.is_le(np, a) == True{} : Bool}, hx),
+            +e => +hy => tg5.le_pred(np, a, tg5.le_of(b, 0n, 1n+np, U32.or(qp, Bool.pick(U32, El.Quan.live(q), U32.shln(1, np), 0)), a, q0, hy)))
+        case 1n+s:
+          tg5.pk(El.Quan.live(q), Cg.Cg.sig.go(b, s, np, qp), Cg.Cg.SigRes.bad{},
+            r => tg5.isok(r, a, q0), {Nat.is_le(np, a) == True{} : Bool}, h,
+            +e => +hx => tg5.le_of(b, s, np, qp, a, q0, hx),
+            +e => +hy => K.bool.ff({Nat.is_le(np, a) == True{} : Bool}, hy))
+    case Bk.Term.Prj{+b}:
+      match n:
+        case 0n:
+          tg5.le_pred(np, a, tg5.le_of(b, 2n, 1n+np, U32.or(qp, U32.shln(1, np)), a, q0, h))
+        case 1n+s:
+          tg5.le_of(b, 2n+s, np, qp, a, q0, h)
+    case Bk.Term.Mat{+k, +h0, +m0}:
+      match n:
+        case 0n:
+          K.bool.ff({Nat.is_le(np, a) == True{} : Bool}, h)
+        case 1n+s:
+          tg5.jok(Cg.Cg.sig.go(h0, s, np, qp), Cg.Cg.sig.go(m0, 1n+s, np, qp), a, q0, {Nat.is_le(np, a) == True{} : Bool}, h,
+            +hx => tg5.le_of(h0, s, np, qp, a, q0, hx),
+            +hy => tg5.le_of(m0, 1n+s, np, qp, a, q0, hy))
+    case Bk.Term.Efq{}:
+      match n:
+        case 0n:
+          K.bool.ff({Nat.is_le(np, a) == True{} : Bool}, h)
+        case 1n+_:
+          K.bool.ff({Nat.is_le(np, a) == True{} : Bool}, h)
+    case Bk.Term.App{+aq, +f, +x}:
+      match x:
+        case Bk.Term.Var{+vi}:
+          tg5.pk(Cg.Cg.app_takes(f), Bool.pick(Cg.Cg.SigRes, El.Quan.live(aq), Cg.Cg.sig.go(f, 1n+n, np, qp), Cg.Cg.SigRes.bad{}), Cg.Cg.sig.leaf(n, np, qp),
+            r => tg5.isok(r, a, q0), {Nat.is_le(np, a) == True{} : Bool}, h,
+            +e => +hx => tg5.pk(El.Quan.live(aq), Cg.Cg.sig.go(f, 1n+n, np, qp), Cg.Cg.SigRes.bad{},
+              r => tg5.isok(r, a, q0), {Nat.is_le(np, a) == True{} : Bool}, hx,
+              +e2 => +hx2 => tg5.le_of(f, 1n+n, np, qp, a, q0, hx2),
+              +e2 => +hy2 => K.bool.ff({Nat.is_le(np, a) == True{} : Bool}, hy2)),
+            +e => +hy => tg5.leaf_le(n, np, qp, a, q0, hy))
+        case Bk.Term.Ref{_}:
+          tg5.leaf_le(n, np, qp, a, q0, h)
+        case Bk.Term.Ann{_, _}:
+          tg5.leaf_le(n, np, qp, a, q0, h)
+        case Bk.Term.Let{_, _, _}:
+          tg5.leaf_le(n, np, qp, a, q0, h)
+        case Bk.Term.Typ{_}:
+          tg5.leaf_le(n, np, qp, a, q0, h)
+        case Bk.Term.Min{_, _}:
+          tg5.leaf_le(n, np, qp, a, q0, h)
+        case Bk.Term.All{_, _, _}:
+          tg5.leaf_le(n, np, qp, a, q0, h)
+        case Bk.Term.Lam{_, _}:
+          tg5.leaf_le(n, np, qp, a, q0, h)
+        case Bk.Term.App{_, _, _}:
+          tg5.leaf_le(n, np, qp, a, q0, h)
+        case Bk.Term.Sig{_, _, _}:
+          tg5.leaf_le(n, np, qp, a, q0, h)
+        case Bk.Term.Tup{_, _, _}:
+          tg5.leaf_le(n, np, qp, a, q0, h)
+        case Bk.Term.Prj{_}:
+          tg5.leaf_le(n, np, qp, a, q0, h)
+        case Bk.Term.Enu{_}:
+          tg5.leaf_le(n, np, qp, a, q0, h)
+        case Bk.Term.Lab{_}:
+          tg5.leaf_le(n, np, qp, a, q0, h)
+        case Bk.Term.Mat{_, _, _}:
+          tg5.leaf_le(n, np, qp, a, q0, h)
+        case Bk.Term.Efq{}:
+          tg5.leaf_le(n, np, qp, a, q0, h)
+        case Bk.Term.Eql{_, _, _}:
+          tg5.leaf_le(n, np, qp, a, q0, h)
+        case Bk.Term.Rfl{}:
+          tg5.leaf_le(n, np, qp, a, q0, h)
+        case Bk.Term.Rwt{_, _, _}:
+          tg5.leaf_le(n, np, qp, a, q0, h)
+    case Bk.Term.Var{_}:
+      tg5.leaf_le(n, np, qp, a, q0, h)
+    case Bk.Term.Ref{_}:
+      tg5.leaf_le(n, np, qp, a, q0, h)
+    case Bk.Term.Ann{_, _}:
+      tg5.leaf_le(n, np, qp, a, q0, h)
+    case Bk.Term.Let{_, _, _}:
+      tg5.leaf_le(n, np, qp, a, q0, h)
+    case Bk.Term.Typ{_}:
+      tg5.leaf_le(n, np, qp, a, q0, h)
+    case Bk.Term.Min{_, _}:
+      tg5.leaf_le(n, np, qp, a, q0, h)
+    case Bk.Term.All{_, _, _}:
+      tg5.leaf_le(n, np, qp, a, q0, h)
+    case Bk.Term.Sig{_, _, _}:
+      tg5.leaf_le(n, np, qp, a, q0, h)
+    case Bk.Term.Tup{_, _, _}:
+      tg5.leaf_le(n, np, qp, a, q0, h)
+    case Bk.Term.Enu{_}:
+      tg5.leaf_le(n, np, qp, a, q0, h)
+    case Bk.Term.Lab{_}:
+      tg5.leaf_le(n, np, qp, a, q0, h)
+    case Bk.Term.Eql{_, _, _}:
+      tg5.leaf_le(n, np, qp, a, q0, h)
+    case Bk.Term.Rfl{}:
+      tg5.leaf_le(n, np, qp, a, q0, h)
+    case Bk.Term.Rwt{_, _, _}:
+      tg5.leaf_le(n, np, qp, a, q0, h)
+
+def tg5.msk_of(t: Bk.Term, +n: Nat, +np: Nat, +qp: U32, +a: Nat, +q0: U32, +M: U32, +hM: {U32.shrn(M, np) == 0 : U32},
+  +h: {tg5.isok(Cg.Cg.sig.go(t, n, np, qp), a, q0) == True{} : Bool}) -> {U32.and(q0, M) == U32.and(qp, M) : U32}:
+  match t:
+    case Bk.Term.Lam{+q, +b}:
+      match n:
+        case 0n:
+          tg5.pk(Bool.not(El.Quan.live(q)) && Cg.Cg.free_in(b, 0n), Cg.Cg.SigRes.bad{}, Cg.Cg.sig.go(b, 0n, 1n+np, U32.or(qp, Bool.pick(U32, El.Quan.live(q), U32.shln(1, np), 0))),
+            r => tg5.isok(r, a, q0), {U32.and(q0, M) == U32.and(qp, M) : U32}, h,
+            +e => +hx => K.bool.ff({U32.and(q0, M) == U32.and(qp, M) : U32}, hx),
+            +e => +hy => Equal.trans(U32, U32.and(q0, M), U32.and(U32.or(qp, Bool.pick(U32, El.Quan.live(q), U32.shln(1, np), 0)), M), U32.and(qp, M),
+              tg5.msk_of(b, 0n, 1n+np, U32.or(qp, Bool.pick(U32, El.Quan.live(q), U32.shln(1, np), 0)), a, q0, M, tg5.hM_step(M, np, hM), hy),
+              tg5.or_bv(qp, El.Quan.live(q), np, M, hM)))
+        case 1n+s:
+          tg5.pk(El.Quan.live(q), Cg.Cg.sig.go(b, s, np, qp), Cg.Cg.SigRes.bad{},
+            r => tg5.isok(r, a, q0), {U32.and(q0, M) == U32.and(qp, M) : U32}, h,
+            +e => +hx => tg5.msk_of(b, s, np, qp, a, q0, M, hM, hx),
+            +e => +hy => K.bool.ff({U32.and(q0, M) == U32.and(qp, M) : U32}, hy))
+    case Bk.Term.Prj{+b}:
+      match n:
+        case 0n:
+          Equal.trans(U32, U32.and(q0, M), U32.and(U32.or(qp, U32.shln(1, np)), M), U32.and(qp, M),
+            tg5.msk_of(b, 2n, 1n+np, U32.or(qp, U32.shln(1, np)), a, q0, M, tg5.hM_step(M, np, hM), h),
+            tg5.or_bv(qp, True{}, np, M, hM))
+        case 1n+s:
+          tg5.msk_of(b, 2n+s, np, qp, a, q0, M, hM, h)
+    case Bk.Term.Mat{+k, +h0, +m0}:
+      match n:
+        case 0n:
+          K.bool.ff({U32.and(q0, M) == U32.and(qp, M) : U32}, h)
+        case 1n+s:
+          tg5.jok(Cg.Cg.sig.go(h0, s, np, qp), Cg.Cg.sig.go(m0, 1n+s, np, qp), a, q0, {U32.and(q0, M) == U32.and(qp, M) : U32}, h,
+            +hx => tg5.msk_of(h0, s, np, qp, a, q0, M, hM, hx),
+            +hy => tg5.msk_of(m0, 1n+s, np, qp, a, q0, M, hM, hy))
+    case Bk.Term.Efq{}:
+      match n:
+        case 0n:
+          K.bool.ff({U32.and(q0, M) == U32.and(qp, M) : U32}, h)
+        case 1n+_:
+          K.bool.ff({U32.and(q0, M) == U32.and(qp, M) : U32}, h)
+    case Bk.Term.App{+aq, +f, +x}:
+      match x:
+        case Bk.Term.Var{+vi}:
+          tg5.pk(Cg.Cg.app_takes(f), Bool.pick(Cg.Cg.SigRes, El.Quan.live(aq), Cg.Cg.sig.go(f, 1n+n, np, qp), Cg.Cg.SigRes.bad{}), Cg.Cg.sig.leaf(n, np, qp),
+            r => tg5.isok(r, a, q0), {U32.and(q0, M) == U32.and(qp, M) : U32}, h,
+            +e => +hx => tg5.pk(El.Quan.live(aq), Cg.Cg.sig.go(f, 1n+n, np, qp), Cg.Cg.SigRes.bad{},
+              r => tg5.isok(r, a, q0), {U32.and(q0, M) == U32.and(qp, M) : U32}, hx,
+              +e2 => +hx2 => tg5.msk_of(f, 1n+n, np, qp, a, q0, M, hM, hx2),
+              +e2 => +hy2 => K.bool.ff({U32.and(q0, M) == U32.and(qp, M) : U32}, hy2)),
+            +e => +hy => tg5.leaf_msk2(n, np, qp, a, q0, M, hM, hy))
+        case Bk.Term.Ref{_}:
+          tg5.leaf_msk2(n, np, qp, a, q0, M, hM, h)
+        case Bk.Term.Ann{_, _}:
+          tg5.leaf_msk2(n, np, qp, a, q0, M, hM, h)
+        case Bk.Term.Let{_, _, _}:
+          tg5.leaf_msk2(n, np, qp, a, q0, M, hM, h)
+        case Bk.Term.Typ{_}:
+          tg5.leaf_msk2(n, np, qp, a, q0, M, hM, h)
+        case Bk.Term.Min{_, _}:
+          tg5.leaf_msk2(n, np, qp, a, q0, M, hM, h)
+        case Bk.Term.All{_, _, _}:
+          tg5.leaf_msk2(n, np, qp, a, q0, M, hM, h)
+        case Bk.Term.Lam{_, _}:
+          tg5.leaf_msk2(n, np, qp, a, q0, M, hM, h)
+        case Bk.Term.App{_, _, _}:
+          tg5.leaf_msk2(n, np, qp, a, q0, M, hM, h)
+        case Bk.Term.Sig{_, _, _}:
+          tg5.leaf_msk2(n, np, qp, a, q0, M, hM, h)
+        case Bk.Term.Tup{_, _, _}:
+          tg5.leaf_msk2(n, np, qp, a, q0, M, hM, h)
+        case Bk.Term.Prj{_}:
+          tg5.leaf_msk2(n, np, qp, a, q0, M, hM, h)
+        case Bk.Term.Enu{_}:
+          tg5.leaf_msk2(n, np, qp, a, q0, M, hM, h)
+        case Bk.Term.Lab{_}:
+          tg5.leaf_msk2(n, np, qp, a, q0, M, hM, h)
+        case Bk.Term.Mat{_, _, _}:
+          tg5.leaf_msk2(n, np, qp, a, q0, M, hM, h)
+        case Bk.Term.Efq{}:
+          tg5.leaf_msk2(n, np, qp, a, q0, M, hM, h)
+        case Bk.Term.Eql{_, _, _}:
+          tg5.leaf_msk2(n, np, qp, a, q0, M, hM, h)
+        case Bk.Term.Rfl{}:
+          tg5.leaf_msk2(n, np, qp, a, q0, M, hM, h)
+        case Bk.Term.Rwt{_, _, _}:
+          tg5.leaf_msk2(n, np, qp, a, q0, M, hM, h)
+    case Bk.Term.Var{_}:
+      tg5.leaf_msk2(n, np, qp, a, q0, M, hM, h)
+    case Bk.Term.Ref{_}:
+      tg5.leaf_msk2(n, np, qp, a, q0, M, hM, h)
+    case Bk.Term.Ann{_, _}:
+      tg5.leaf_msk2(n, np, qp, a, q0, M, hM, h)
+    case Bk.Term.Let{_, _, _}:
+      tg5.leaf_msk2(n, np, qp, a, q0, M, hM, h)
+    case Bk.Term.Typ{_}:
+      tg5.leaf_msk2(n, np, qp, a, q0, M, hM, h)
+    case Bk.Term.Min{_, _}:
+      tg5.leaf_msk2(n, np, qp, a, q0, M, hM, h)
+    case Bk.Term.All{_, _, _}:
+      tg5.leaf_msk2(n, np, qp, a, q0, M, hM, h)
+    case Bk.Term.Sig{_, _, _}:
+      tg5.leaf_msk2(n, np, qp, a, q0, M, hM, h)
+    case Bk.Term.Tup{_, _, _}:
+      tg5.leaf_msk2(n, np, qp, a, q0, M, hM, h)
+    case Bk.Term.Enu{_}:
+      tg5.leaf_msk2(n, np, qp, a, q0, M, hM, h)
+    case Bk.Term.Lab{_}:
+      tg5.leaf_msk2(n, np, qp, a, q0, M, hM, h)
+    case Bk.Term.Eql{_, _, _}:
+      tg5.leaf_msk2(n, np, qp, a, q0, M, hM, h)
+    case Bk.Term.Rfl{}:
+      tg5.leaf_msk2(n, np, qp, a, q0, M, hM, h)
+    case Bk.Term.Rwt{_, _, _}:
+      tg5.leaf_msk2(n, np, qp, a, q0, M, hM, h)
+
+def tg5.lv(q: Bk.Quan, q2: Bk.Quan,
+  +h: {Hp.V.beq(El.Quan.live(q2), U32.is_ne(Bool.pick(U32, El.Quan.live(q), 1, 0), 0)) == True{} : Bool}) ->
+  {El.Quan.lives_as(q, q2) == True{} : Bool}:
+  match q q2:
+    case Bk.Quan.Q0{} Bk.Quan.Q0{}:
+      {==}
+    case Bk.Quan.Q0{} Bk.Quan.Q1{}:
+      K.bool.ff({El.Quan.lives_as(Bk.Quan.Q0{}, Bk.Quan.Q1{}) == True{} : Bool}, h)
+    case Bk.Quan.Q0{} Bk.Quan.Q2{}:
+      K.bool.ff({El.Quan.lives_as(Bk.Quan.Q0{}, Bk.Quan.Q2{}) == True{} : Bool}, h)
+    case Bk.Quan.Q1{} Bk.Quan.Q0{}:
+      K.bool.ff({El.Quan.lives_as(Bk.Quan.Q1{}, Bk.Quan.Q0{}) == True{} : Bool}, h)
+    case Bk.Quan.Q1{} Bk.Quan.Q1{}:
+      {==}
+    case Bk.Quan.Q1{} Bk.Quan.Q2{}:
+      {==}
+    case Bk.Quan.Q2{} Bk.Quan.Q0{}:
+      K.bool.ff({El.Quan.lives_as(Bk.Quan.Q2{}, Bk.Quan.Q0{}) == True{} : Bool}, h)
+    case Bk.Quan.Q2{} Bk.Quan.Q1{}:
+      {==}
+    case Bk.Quan.Q2{} Bk.Quan.Q2{}:
+      {==}
+
+def tg5.lv1(q2: Bk.Quan, +h: {Hp.V.beq(El.Quan.live(q2), U32.is_ne(1, 0)) == True{} : Bool}) -> {El.Quan.live(q2) == True{} : Bool}:
+  match q2:
+    case Bk.Quan.Q0{}:
+      K.bool.ff({El.Quan.live(Bk.Quan.Q0{}) == True{} : Bool}, h)
+    case Bk.Quan.Q1{}:
+      {==}
+    case Bk.Quan.Q2{}:
+      {==}
+
+def tg5.nat_refl(a: Nat) -> {Nat.is_eq(a, a) == True{} : Bool}:
+  match a:
+    case 0n:
+      {==}
+    case 1n+p:
+      tg5.nat_refl(p)
+
+def tg5.u32_refl(+a: U32) -> {U32.is_eq(a, a) == True{} : Bool}:
+  match a:
+    case U32{wa}:
+      CP.canon.word.cmp.refl(32n, wa)
+
+def tg5.app_t(c: Bool, +X: Bool, +Y: Bool, +e: {c == True{} : Bool}, +hX: {X == True{} : Bool}) -> {Bool.pick(Bool, c, X, Y) == True{} : Bool}:
+  match c:
+    case True{}:
+      hX
+    case False{}:
+      K.bool.ff({Bool.pick(Bool, False{}, X, Y) == True{} : Bool}, e)
+
+def tg5.app_f(c: Bool, +X: Bool, +Y: Bool, +e: {c == False{} : Bool}, +hY: {Y == True{} : Bool}) -> {Bool.pick(Bool, c, X, Y) == True{} : Bool}:
+  match c:
+    case True{}:
+      K.bool.tf({Bool.pick(Bool, True{}, X, Y) == True{} : Bool}, e)
+    case False{}:
+      hY
+
+# bit np of qm is the liveness that the Lam (l = live q) or the Prj (l = True) gave it
+def tg5.bit_of(t: Bk.Term, +l: Bool, +np: Nat, +qp: U32, +ar: Nat, +qm: U32, +stk: Nat,
+  +hnp: {Nat.is_lt(np, 4n) == True{} : Bool}, +hq: {U32.shrn(qp, np) == 0 : U32},
+  +hy: {tg5.isok(Cg.Cg.sig.go(t, stk, 1n+np, U32.or(qp, Bool.pick(U32, l, U32.shln(1, np), 0))), ar, qm) == True{} : Bool}) ->
+  {U32.and(U32.shrn(qm, np), 1) == Bool.pick(U32, l, 1, 0) : U32}:
+  +B = U32.shln(1, np)
+  +bvq = U32.or(qp, Bool.pick(U32, l, U32.shln(1, np), 0))
+  +e1 = tg5.bit_via(qm, np, hnp)
+  +e2 = Equal.cong(U32, U32, z => U32.shrn(z, np), U32.and(qm, B), U32.and(bvq, B),
+    tg5.msk_of(t, stk, 1n+np, bvq, ar, qm, B, tg5.s1_hi(np, hnp), hy))
+  +e3 = Equal.sym(U32, U32.and(U32.shrn(bvq, np), 1), U32.shrn(U32.and(bvq, B), np), tg5.bit_via(bvq, np, hnp))
+  +e4 = tg5.bitq(qp, l, np, hnp, hq)
+  Equal.trans(U32, U32.and(U32.shrn(qm, np), 1), U32.and(U32.shrn(bvq, np), 1), Bool.pick(U32, l, 1, 0),
+    Equal.trans(U32, U32.and(U32.shrn(qm, np), 1), U32.shrn(U32.and(bvq, B), np), U32.and(U32.shrn(bvq, np), 1),
+      Equal.trans(U32, U32.and(U32.shrn(qm, np), 1), U32.shrn(U32.and(qm, B), np), U32.shrn(U32.and(bvq, B), np), e1, e2),
+      e3),
+    e4)
+
+def tg5.leaf_sg(+n: Nat, +np: Nat, +qp: U32, ps: List<&2, El.Arg>, +ar: Nat, +qm: U32,
+  +h: {tg5.isok(Cg.Cg.sig.leaf(n, np, qp), ar, qm) == True{} : Bool},
+  +hlen: {Nat.is_eq(Nat.add(np, List.length(&2, El.Arg, ps)), ar) == True{} : Bool}) -> {tg5.Sg.leaf(n, ps) == True{} : Bool}:
+  match ps:
+    case Nil{}:
+      tg5.pk(Nat.is_eq(n, 0n) && Nat.is_ge(np, 1n) && Nat.is_ge(4n, np), Cg.Cg.SigRes.ok{np, qp}, Cg.Cg.SigRes.bad{}, r => tg5.isok(r, ar, qm), {Nat.is_eq(n, 0n) == True{} : Bool}, h,
+        +e => +hx => K.bool.and_l(Nat.is_eq(n, 0n), Nat.is_ge(np, 1n), K.bool.and_l(Nat.is_eq(n, 0n) && Nat.is_ge(np, 1n), Nat.is_ge(4n, np), e)),
+        +e => +hy => K.bool.ff({Nat.is_eq(n, 0n) == True{} : Bool}, hy))
+    case Con{_, +rest}:
+      tg5.pk(Nat.is_eq(n, 0n) && Nat.is_ge(np, 1n) && Nat.is_ge(4n, np), Cg.Cg.SigRes.ok{np, qp}, Cg.Cg.SigRes.bad{}, r => tg5.isok(r, ar, qm), {False{} == True{} : Bool}, h,
+        +e => +hx => tg5.lc(np, List.length(&2, El.Arg, rest), ar, {False{} == True{} : Bool},
+          K.bool.and_l(Nat.is_eq(np, ar), U32.is_eq(qp, qm), hx), hlen),
+        +e => +hy => K.bool.ff({False{} == True{} : Bool}, hy))
+
+# =============================================================================
+# 5. Cg.sig.go's ok result gives the node predicate
+# =============================================================================
+
+def tg5.sg1_of(t: Bk.Term, +n: Nat, +np: Nat, +qp: U32, +ps: List<&2, El.Arg>, +ds: List<&2, Bk.Def>, +ar: Nat, +qm: U32,
+  +h: {tg5.isok(Cg.Cg.sig.go(t, n, np, qp), ar, qm) == True{} : Bool},
+  +hm: {SS.ArgsMatchMask(ds, ps, qm, np) == True{} : Bool},
+  +hlen: {Nat.is_eq(Nat.add(np, List.length(&2, El.Arg, ps)), ar) == True{} : Bool},
+  +hq: {U32.shrn(qp, np) == 0 : U32},
+  +har: {Nat.is_le(ar, 4n) == True{} : Bool}) -> {tg5.Sg1(t, n, ps) == True{} : Bool}:
+  match t:
+    case Bk.Term.Lam{+q, +b}:
+      match n:
+        case 0n:
+          match ps:
+            case Nil{}:
+              tg5.pk(Bool.not(El.Quan.live(q)) && Cg.Cg.free_in(b, 0n), Cg.Cg.SigRes.bad{}, Cg.Cg.sig.go(b, 0n, 1n+np, U32.or(qp, Bool.pick(U32, El.Quan.live(q), U32.shln(1, np), 0))),
+                r => tg5.isok(r, ar, qm), {tg5.Sg1(t, n, ps) == True{} : Bool}, h,
+                +e => +hx => K.bool.ff({tg5.Sg1(t, n, ps) == True{} : Bool}, hx),
+                +e => +hy => tg5.lc2(np, ar, {tg5.Sg1(t, n, ps) == True{} : Bool}, tg5.le_of(b, 0n, 1n+np, U32.or(qp, Bool.pick(U32, El.Quan.live(q), U32.shln(1, np), 0)), ar, qm, hy), hlen))
+            case Con{El.Arg{+q2, +v}, +rest}:
+              +LR = List.length(&2, El.Arg, rest)
+              +hlen1 : {Nat.is_eq(1n+Nat.add(np, LR), ar) == True{} : Bool} =
+                (%tg5.add_succ(np, LR) : {Nat.is_eq(_, ar) == True{} : Bool}; hlen)
+              +hnp = tg5.lt4(np, LR, ar, hlen, har)
+              +BEQ = Hp.V.beq(El.Quan.live(q2), U32.is_ne(U32.and(U32.shrn(qm, np), 1), 0))
+              +VAL = Bool.not(El.Quan.live(q2)) || El.Eval.vals(ds, v, False{})
+              +AMR = SS.ArgsMatchMask(ds, rest, qm, 1n+np)
+              +hb = K.bool.and_l(BEQ, VAL, K.bool.and_l(BEQ && VAL, AMR, hm))
+              +hr = K.bool.and_r(BEQ && VAL, AMR, hm)
+              tg5.pk(Bool.not(El.Quan.live(q)) && Cg.Cg.free_in(b, 0n), Cg.Cg.SigRes.bad{}, Cg.Cg.sig.go(b, 0n, 1n+np, U32.or(qp, Bool.pick(U32, El.Quan.live(q), U32.shln(1, np), 0))),
+                r => tg5.isok(r, ar, qm), {tg5.Sg1(Bk.Term.Lam{q, b}, 0n, Con{El.Arg{q2, v}, rest}) == True{} : Bool}, h,
+                +e => +hx => K.bool.ff({tg5.Sg1(Bk.Term.Lam{q, b}, 0n, Con{El.Arg{q2, v}, rest}) == True{} : Bool}, hx),
+                +e => +hy => K.bool.and_i(El.Quan.lives_as(q, q2) && (El.Quan.live(q) || Bool.not(Cg.Cg.free_in(b, 0n))),
+                  tg5.Ef(b, 0n) || tg5.Sg1(b, 0n, rest),
+                  K.bool.and_i(El.Quan.lives_as(q, q2), El.Quan.live(q) || Bool.not(Cg.Cg.free_in(b, 0n)),
+                    tg5.lv(q, q2, (%tg5.bit_of(b, El.Quan.live(q), np, qp, ar, qm, 0n, hnp, hq, hy) : {Hp.V.beq(El.Quan.live(q2), U32.is_ne(_, 0)) == True{} : Bool}; hb)),
+                    tg5.nand(El.Quan.live(q), Cg.Cg.free_in(b, 0n), e)),
+                  K.bool.or_r(tg5.Ef(b, 0n), tg5.Sg1(b, 0n, rest), tg5.sg1_of(b, 0n, 1n+np, U32.or(qp, Bool.pick(U32, El.Quan.live(q), U32.shln(1, np), 0)), rest, ds, ar, qm, hy, hr, hlen1, tg5.hq_step(qp, El.Quan.live(q), np, hnp, hq), har))))
+        case 1n+s:
+          tg5.pk(El.Quan.live(q), Cg.Cg.sig.go(b, s, np, qp), Cg.Cg.SigRes.bad{},
+            r => tg5.isok(r, ar, qm), {tg5.Sg1(t, n, ps) == True{} : Bool}, h,
+            +e => +hx => K.bool.and_i(El.Quan.live(q), tg5.Ef(b, s) || tg5.Sg1(b, s, ps), e, K.bool.or_r(tg5.Ef(b, s), tg5.Sg1(b, s, ps), tg5.sg1_of(b, s, np, qp, ps, ds, ar, qm, hx, hm, hlen, hq, har))),
+            +e => +hy => K.bool.ff({tg5.Sg1(t, n, ps) == True{} : Bool}, hy))
+    case Bk.Term.Prj{+b}:
+      match n:
+        case 0n:
+          match ps:
+            case Nil{}:
+              tg5.lc2(np, ar, {tg5.Sg1(t, n, ps) == True{} : Bool}, tg5.le_of(b, 2n, 1n+np, U32.or(qp, U32.shln(1, np)), ar, qm, h), hlen)
+            case Con{El.Arg{+q2, +v}, +rest}:
+              +LR = List.length(&2, El.Arg, rest)
+              +hlen1 : {Nat.is_eq(1n+Nat.add(np, LR), ar) == True{} : Bool} =
+                (%tg5.add_succ(np, LR) : {Nat.is_eq(_, ar) == True{} : Bool}; hlen)
+              +hnp = tg5.lt4(np, LR, ar, hlen, har)
+              +BEQ = Hp.V.beq(El.Quan.live(q2), U32.is_ne(U32.and(U32.shrn(qm, np), 1), 0))
+              +VAL = Bool.not(El.Quan.live(q2)) || El.Eval.vals(ds, v, False{})
+              +AMR = SS.ArgsMatchMask(ds, rest, qm, 1n+np)
+              +hb = K.bool.and_l(BEQ, VAL, K.bool.and_l(BEQ && VAL, AMR, hm))
+              +hr = K.bool.and_r(BEQ && VAL, AMR, hm)
+              K.bool.and_i(El.Quan.live(q2), tg5.Ef(b, 2n) || tg5.Sg1(b, 2n, rest),
+                tg5.lv1(q2, (%tg5.bit_of(b, True{}, np, qp, ar, qm, 2n, hnp, hq, h) : {Hp.V.beq(El.Quan.live(q2), U32.is_ne(_, 0)) == True{} : Bool}; hb)),
+                K.bool.or_r(tg5.Ef(b, 2n), tg5.Sg1(b, 2n, rest), tg5.sg1_of(b, 2n, 1n+np, U32.or(qp, U32.shln(1, np)), rest, ds, ar, qm, h, hr, hlen1, tg5.hq_step(qp, True{}, np, hnp, hq), har)))
+        case 1n+s:
+          K.bool.or_r(tg5.Ef(b, 2n+s), tg5.Sg1(b, 2n+s, ps), tg5.sg1_of(b, 2n+s, np, qp, ps, ds, ar, qm, h, hm, hlen, hq, har))
+    case Bk.Term.Mat{+k, +h0, +m0}:
+      match n:
+        case 0n:
+          K.bool.ff({tg5.Sg1(t, n, ps) == True{} : Bool}, h)
+        case 1n+s:
+          K.bool.and_i(tg5.Ef(h0, s) || tg5.Sg1(h0, s, ps), tg5.Ef(m0, 1n+s) || tg5.Sg1(m0, 1n+s, ps),
+            tg5.good_split(Cg.Cg.sig.go(h0, s, np, qp), ar, qm, {tg5.Ef(h0, s) || tg5.Sg1(h0, s, ps) == True{} : Bool}, tg5.jgood_l(Cg.Cg.sig.go(h0, s, np, qp), Cg.Cg.sig.go(m0, 1n+s, np, qp), ar, qm, h),
+              +ha => K.bool.or_l(tg5.Ef(h0, s), tg5.Sg1(h0, s, ps), tg5.ef_of(h0, s, np, qp, ha)),
+              +ho => K.bool.or_r(tg5.Ef(h0, s), tg5.Sg1(h0, s, ps), tg5.sg1_of(h0, s, np, qp, ps, ds, ar, qm, ho, hm, hlen, hq, har))),
+            tg5.good_split(Cg.Cg.sig.go(m0, 1n+s, np, qp), ar, qm, {tg5.Ef(m0, 1n+s) || tg5.Sg1(m0, 1n+s, ps) == True{} : Bool}, tg5.jgood_r(Cg.Cg.sig.go(h0, s, np, qp), Cg.Cg.sig.go(m0, 1n+s, np, qp), ar, qm, h),
+              +ha => K.bool.or_l(tg5.Ef(m0, 1n+s), tg5.Sg1(m0, 1n+s, ps), tg5.ef_of(m0, 1n+s, np, qp, ha)),
+              +ho => K.bool.or_r(tg5.Ef(m0, 1n+s), tg5.Sg1(m0, 1n+s, ps), tg5.sg1_of(m0, 1n+s, np, qp, ps, ds, ar, qm, ho, hm, hlen, hq, har))))
+    case Bk.Term.Efq{}:
+      match n:
+        case 0n:
+          K.bool.ff({tg5.Sg1(t, n, ps) == True{} : Bool}, h)
+        case 1n+_:
+          {==}
+    case Bk.Term.App{+aq, +f, +x}:
+      match x:
+        case Bk.Term.Var{+vi}:
+          tg5.pk(Cg.Cg.app_takes(f), Bool.pick(Cg.Cg.SigRes, El.Quan.live(aq), Cg.Cg.sig.go(f, 1n+n, np, qp), Cg.Cg.SigRes.bad{}), Cg.Cg.sig.leaf(n, np, qp),
+            r => tg5.isok(r, ar, qm), {tg5.Sg1(t, n, ps) == True{} : Bool}, h,
+            +e => +hx => tg5.pk(El.Quan.live(aq), Cg.Cg.sig.go(f, 1n+n, np, qp), Cg.Cg.SigRes.bad{},
+              r => tg5.isok(r, ar, qm), {tg5.Sg1(t, n, ps) == True{} : Bool}, hx,
+              +e2 => +hx2 => tg5.app_t(Cg.Cg.app_takes(f), El.Quan.live(aq) && (tg5.Ef(f, 1n+n) || tg5.Sg1(f, 1n+n, ps)), tg5.Sg.leaf(n, ps), e,
+                K.bool.and_i(El.Quan.live(aq), tg5.Ef(f, 1n+n) || tg5.Sg1(f, 1n+n, ps), e2, K.bool.or_r(tg5.Ef(f, 1n+n), tg5.Sg1(f, 1n+n, ps), tg5.sg1_of(f, 1n+n, np, qp, ps, ds, ar, qm, hx2, hm, hlen, hq, har)))),
+              +e2 => +hy2 => K.bool.ff({tg5.Sg1(t, n, ps) == True{} : Bool}, hy2)),
+            +e => +hy => tg5.app_f(Cg.Cg.app_takes(f), El.Quan.live(aq) && (tg5.Ef(f, 1n+n) || tg5.Sg1(f, 1n+n, ps)), tg5.Sg.leaf(n, ps), e,
+              tg5.leaf_sg(n, np, qp, ps, ar, qm, hy, hlen)))
+        case Bk.Term.Ref{_}:
+          tg5.leaf_sg(n, np, qp, ps, ar, qm, h, hlen)
+        case Bk.Term.Ann{_, _}:
+          tg5.leaf_sg(n, np, qp, ps, ar, qm, h, hlen)
+        case Bk.Term.Let{_, _, _}:
+          tg5.leaf_sg(n, np, qp, ps, ar, qm, h, hlen)
+        case Bk.Term.Typ{_}:
+          tg5.leaf_sg(n, np, qp, ps, ar, qm, h, hlen)
+        case Bk.Term.Min{_, _}:
+          tg5.leaf_sg(n, np, qp, ps, ar, qm, h, hlen)
+        case Bk.Term.All{_, _, _}:
+          tg5.leaf_sg(n, np, qp, ps, ar, qm, h, hlen)
+        case Bk.Term.Lam{_, _}:
+          tg5.leaf_sg(n, np, qp, ps, ar, qm, h, hlen)
+        case Bk.Term.App{_, _, _}:
+          tg5.leaf_sg(n, np, qp, ps, ar, qm, h, hlen)
+        case Bk.Term.Sig{_, _, _}:
+          tg5.leaf_sg(n, np, qp, ps, ar, qm, h, hlen)
+        case Bk.Term.Tup{_, _, _}:
+          tg5.leaf_sg(n, np, qp, ps, ar, qm, h, hlen)
+        case Bk.Term.Prj{_}:
+          tg5.leaf_sg(n, np, qp, ps, ar, qm, h, hlen)
+        case Bk.Term.Enu{_}:
+          tg5.leaf_sg(n, np, qp, ps, ar, qm, h, hlen)
+        case Bk.Term.Lab{_}:
+          tg5.leaf_sg(n, np, qp, ps, ar, qm, h, hlen)
+        case Bk.Term.Mat{_, _, _}:
+          tg5.leaf_sg(n, np, qp, ps, ar, qm, h, hlen)
+        case Bk.Term.Efq{}:
+          tg5.leaf_sg(n, np, qp, ps, ar, qm, h, hlen)
+        case Bk.Term.Eql{_, _, _}:
+          tg5.leaf_sg(n, np, qp, ps, ar, qm, h, hlen)
+        case Bk.Term.Rfl{}:
+          tg5.leaf_sg(n, np, qp, ps, ar, qm, h, hlen)
+        case Bk.Term.Rwt{_, _, _}:
+          tg5.leaf_sg(n, np, qp, ps, ar, qm, h, hlen)
+    case Bk.Term.Var{_}:
+      tg5.leaf_sg(n, np, qp, ps, ar, qm, h, hlen)
+    case Bk.Term.Ref{_}:
+      tg5.leaf_sg(n, np, qp, ps, ar, qm, h, hlen)
+    case Bk.Term.Ann{_, _}:
+      tg5.leaf_sg(n, np, qp, ps, ar, qm, h, hlen)
+    case Bk.Term.Let{_, _, _}:
+      tg5.leaf_sg(n, np, qp, ps, ar, qm, h, hlen)
+    case Bk.Term.Typ{_}:
+      tg5.leaf_sg(n, np, qp, ps, ar, qm, h, hlen)
+    case Bk.Term.Min{_, _}:
+      tg5.leaf_sg(n, np, qp, ps, ar, qm, h, hlen)
+    case Bk.Term.All{_, _, _}:
+      tg5.leaf_sg(n, np, qp, ps, ar, qm, h, hlen)
+    case Bk.Term.Sig{_, _, _}:
+      tg5.leaf_sg(n, np, qp, ps, ar, qm, h, hlen)
+    case Bk.Term.Tup{_, _, _}:
+      tg5.leaf_sg(n, np, qp, ps, ar, qm, h, hlen)
+    case Bk.Term.Enu{_}:
+      tg5.leaf_sg(n, np, qp, ps, ar, qm, h, hlen)
+    case Bk.Term.Lab{_}:
+      tg5.leaf_sg(n, np, qp, ps, ar, qm, h, hlen)
+    case Bk.Term.Eql{_, _, _}:
+      tg5.leaf_sg(n, np, qp, ps, ar, qm, h, hlen)
+    case Bk.Term.Rfl{}:
+      tg5.leaf_sg(n, np, qp, ps, ar, qm, h, hlen)
+    case Bk.Term.Rwt{_, _, _}:
+      tg5.leaf_sg(n, np, qp, ps, ar, qm, h, hlen)
+
+# the root: CtxOk's signature and ParamsOk give the node predicate of the def body
+def tg5.sg_root(+ds: List<&2, Bk.Def>, +t: Bk.Term, +ar: Nat, +qm: U32, +p_args: List<&2, El.Arg>,
+  +hgo: {Cg.Cg.sig.go(t, 0n, 0n, 0) == Cg.Cg.SigRes.ok{ar, qm} : Cg.Cg.SigRes},
+  +hp: {SS.ParamsOk(ds, ar, qm, p_args) == True{} : Bool}) -> {tg5.Sg(t, 0n, p_args) == True{} : Bool}:
+  +hok : {tg5.isok(Cg.Cg.sig.go(t, 0n, 0n, 0), ar, qm) == True{} : Bool} =
+    (%Equal.sym(Cg.Cg.SigRes, Cg.Cg.sig.go(t, 0n, 0n, 0), Cg.Cg.SigRes.ok{ar, qm}, hgo) : {tg5.isok(_, ar, qm) == True{} : Bool};
+      K.bool.and_i(Nat.is_eq(ar, ar), U32.is_eq(qm, qm), tg5.nat_refl(ar), tg5.u32_refl(qm)))
+  +hsig : {CgS.Sig.ok(Cg.Cg.SigRes.ok{ar, qm}) == True{} : Bool} =
+    (%hgo : {CgS.Sig.ok(_) == True{} : Bool}; Prf.sig.ok(t))
+  +har = K.bool.and_r(Nat.is_ge(ar, 1n), Nat.is_le(ar, 4n), K.bool.and_l(Nat.is_ge(ar, 1n) && Nat.is_le(ar, 4n), U32.is_lt(qm, 16), hsig))
+  +LEN = List.length(&2, El.Arg, p_args)
+  K.bool.or_r(tg5.Ef(t, 0n), tg5.Sg1(t, 0n, p_args),
+    tg5.sg1_of(t, 0n, 0n, 0, p_args, ds, ar, qm, hok,
+      K.bool.and_r(Nat.is_eq(LEN, ar), SS.ArgsMatchMask(ds, p_args, qm, 0n), hp),
+      K.bool.and_l(Nat.is_eq(LEN, ar), SS.ArgsMatchMask(ds, p_args, qm, 0n), hp),
+      {==}, har))
+
+# =============================================================================
+# 6. The unconsumed params after one is consumed
+# =============================================================================
+
+def tg5.isnil(xs: List<&2, El.Arg>) -> Bool:
+  match xs:
+    case Nil{}:
+      True{}
+    case Con{_, _}:
+      False{}
+
+def tg5.drop_succ(np: Nat, xs: List<&2, El.Arg>, +a: El.Arg, +rest: List<&2, El.Arg>,
+  +h: {SS.ArgsDrop(np, xs) == Con{a, rest} : List<&2, El.Arg>}) -> {SS.ArgsDrop(1n+np, xs) == rest : List<&2, El.Arg>}:
+  match np xs:
+    case 0n _:
+      %Equal.sym(List<&2, El.Arg>, xs, Con{a, rest}, h) : {SS.ArgsDrop(1n, _) == rest : List<&2, El.Arg>}
+      {==}
+    case 1n+p Nil{}:
+      K.bool.tf({SS.ArgsDrop(2n+p, Nil{}) == rest : List<&2, El.Arg>},
+        Equal.cong(List<&2, El.Arg>, Bool, tg5.isnil, Nil{}, Con{a, rest}, h))
+    case 1n+p Con{_, r2}:
+      tg5.drop_succ(p, r2, a, rest, h)

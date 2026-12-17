@@ -165,14 +165,6 @@ def sma.make_q(+extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +meta: Mc.Img.Trie, +nr
         mp, rm, hic, hd, hnr, hh, ehd, egf, ega, hnref, hnfree, hnode)))
 
 def sma.make_app(+extra: List<&2, Cr.Cir.Func>) -> STB.stb.MakeAppSS(extra):
-  x => meta => nregs => st => L => rs => sp => fs => dst => rb => w => ta => tb =>
+  x => meta => nregs => st => L => rs => sp => fs => dst => rb => q => ta => tb =>
   +mp => +rm => +hic => +hd => +hb => +_ => +hh =>
-    +q = Hp.V.quan(U32.and(w, 1))
-    %sma.quan_and1(w) :
-      Lg.Tot.go(R.Funcs(extra), True{},
-        Mc.M.make(dst, Mc.M.or(Mc.M.c(U32.or(Mc.T.app(), U32.shln(_, 6n))),
-          Mc.M.shl(Mc.M.max(Mc.M.fv(Mc.M.g(dst)), Mc.M.fv(Mc.M.g(rb))), Mc.M.c(13))), Mc.M.g(dst), Mc.M.g(rb)),
-        st, I.Cells.bytes(Hp.Cx.fi(x), 1n+List.length(&2, U32, L)),
-        s1 => SE.MakePost(x, meta, nregs, st, L, rs, sp, fs, dst, 0, 0, 0,
-          Bk.Term.App{q, ta, tb}, R.Alloc.cell(st), s1), Lg.No)
     sma.make_q(extra, x, meta, nregs, st, L, rs, sp, fs, dst, rb, q, ta, tb, mp, rm, hic, hd, hb, hh)

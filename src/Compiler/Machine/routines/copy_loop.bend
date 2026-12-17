@@ -426,7 +426,7 @@ def lp.KT(+funcs: List<&2, Cr.Cir.Func>, +e: lp.E, +g: Nat, P: lp.Pc, +n: U32, +
 # holds the piece P, read g levels deep, the loop copies P into n and returns
 # to n's parent p
 def lp.NT(+funcs: List<&2, Cr.Cir.Func>, +e: lp.E, g: Nat) -> Type:
-  @P: lp.Pc -> @+s: U32 -> @+n: U32 -> @+p: U32 -> @+cj: Nat -> @+cjp: Nat ->
+  @+P: lp.Pc -> @+s: U32 -> @+n: U32 -> @+p: U32 -> @+cj: Nat -> @+cjp: Nat ->
   @+m: Cr.Cir.Cells -> @+fr: U32 -> @+nx: U32 -> @+pg: U32 -> @+nw0: List<&2, U32> -> @+rsv: Nat ->
   @+a5: U32 -> @+a7: U32 -> @+a8: U32 -> @+a9: U32 -> @+a11: U32 -> @+a12: U32 -> @+a13: U32 ->
   @+hgi: {lp.GI(e, m, fr, nx, pg, Con{n, nw0}) == True{} : Bool} ->
@@ -716,7 +716,7 @@ def lp.tf(+h: U32) -> U32:
 
 # what the loop gives once the field k of the cell n holds the copy o of the
 # piece P (its new cells Ns): the loop runs on from n
-def lp.KF(+funcs: List<&2, Cr.Cir.Func>, +e: lp.E, +g: Nat, P: lp.Pc, +n: U32, +k: Nat, +cj: Nat, +cjk: Nat,
+def lp.KF(+funcs: List<&2, Cr.Cir.Func>, +e: lp.E, +g: Nat, +P: lp.Pc, +n: U32, +k: Nat, +cj: Nat, +cjk: Nat,
   +m: Cr.Cir.Cells, +A: List<&2, U32>, +B: List<&2, U32>, +nw: List<&2, U32>, +rsv: Nat) -> Type:
   @+m2: Cr.Cir.Cells -> @+fr2: U32 -> @+nx2: U32 -> @+pg2: U32 -> @+Ns: List<&2, U32> -> @+o: U32 ->
   @+b5: U32 -> @+b7: U32 -> @+b8: U32 -> @+b9: U32 -> @+b11: U32 -> @+b12: U32 -> @+b13: U32 ->
@@ -738,7 +738,7 @@ def lp.KF(+funcs: List<&2, Cr.Cir.Func>, +e: lp.E, +g: Nat, P: lp.Pc, +n: U32, +
 # field still to copy is k, which holds the source s of the piece P, the loop
 # copies P into field k and runs on from n
 def lp.FT(+funcs: List<&2, Cr.Cir.Func>, +e: lp.E, g: Nat) -> Type:
-  @P: lp.Pc -> @+s: U32 -> @+n: U32 -> @+k: Nat -> @+cj: Nat -> @+cjk: Nat ->
+  @+P: lp.Pc -> @+s: U32 -> @+n: U32 -> @+k: Nat -> @+cj: Nat -> @+cjk: Nat ->
   @+m: Cr.Cir.Cells -> @+fr: U32 -> @+nx: U32 -> @+pg: U32 -> @+A: List<&2, U32> -> @+B: List<&2, U32> ->
   @+nw: List<&2, U32> -> @+rsv: Nat ->
   @+a5: U32 -> @+a7: U32 -> @+a8: U32 -> @+a9: U32 -> @+a11: U32 -> @+a12: U32 -> @+a13: U32 ->
@@ -802,7 +802,7 @@ def lp.kp(tag: Nat, u: Bk.Term, k: Nat) -> lp.Pc:
     case _ _:
       lp.kpk(Hp.V.kid(u, k))
 
-def lp.kpP(P: lp.Pc, tag: Nat, k: Nat) -> lp.Pc:
+def lp.kpP(+P: lp.Pc, tag: Nat, k: Nat) -> lp.Pc:
   match P:
     case lp.Pc.t{u}:
       lp.kp(tag, u, k)
@@ -816,7 +816,7 @@ def lp.kpP(P: lp.Pc, tag: Nat, k: Nat) -> lp.Pc:
 # the field k of the cell n (of the source s) after the loop copied it: the
 # source's, when the tag has no such pointer; else the copy of the piece Pk,
 # whose new cells are Nk
-def lp.Kid(z: Bool, +e: lp.E, Pk: lp.Pc, +k: Nat, +f: Nat, +s: U32, +n: U32, +cj: Nat, +m: Cr.Cir.Cells,
+def lp.Kid(z: Bool, +e: lp.E, +Pk: lp.Pc, +k: Nat, +f: Nat, +s: U32, +n: U32, +cj: Nat, +m: Cr.Cir.Cells,
   +Nk: List<&2, U32>) -> Type:
   match z:
     case True{}:
@@ -827,7 +827,7 @@ def lp.Kid(z: Bool, +e: lp.E, Pk: lp.Pc, +k: Nat, +f: Nat, +s: U32, +n: U32, +cj
           {lp.AllW(Hp.V.cells(Nat.add(f, lp.N0(e)), m, Hp.Fd(k, m, n)), e, Nk) &&
             HpC.cnt.sub(Nk, Hp.V.cells(Nat.add(f, lp.N0(e)), m, Hp.Fd(k, m, n))) == True{} : Bool}))
 
-def lp.Kids(+e: lp.E, P: lp.Pc, +f: Nat, +s: U32, +n: U32, +cj: Nat, +m: Cr.Cir.Cells, +N2: List<&2, U32>,
+def lp.Kids(+e: lp.E, +P: lp.Pc, +f: Nat, +s: U32, +n: U32, +cj: Nat, +m: Cr.Cir.Cells, +N2: List<&2, U32>,
   +N3: List<&2, U32>) -> Type:
   (lp.Kid(U32.is_zero(U32.and(Hs.Tbl.mask(Hp.Tg(lp.m0(e), s)), 1)), e, lp.kpP(P, U32.to_nat(Hp.Tg(lp.m0(e), s)), 2n), 2n, f, s, n, cj, m, N2) &
     lp.Kid(U32.is_zero(U32.and(Hs.Tbl.mask(Hp.Tg(lp.m0(e), s)), 2)), e, lp.kpP(P, U32.to_nat(Hp.Tg(lp.m0(e), s)), 3n), 3n, f, s, n, cj, m, N3))
@@ -840,7 +840,7 @@ def lp.N23(+n: U32, +nw0: List<&2, U32>, +N2: List<&2, U32>, +N3: List<&2, U32>)
 # field left to copy, the loop makes n the copy of the piece P and returns to
 # n's parent p
 def lp.FinT(+funcs: List<&2, Cr.Cir.Func>, +e: lp.E, f: Nat) -> Type:
-  @P: lp.Pc -> @+s: U32 -> @+n: U32 -> @+p: U32 -> @+cj: Nat -> @+cjp: Nat ->
+  @+P: lp.Pc -> @+s: U32 -> @+n: U32 -> @+p: U32 -> @+cj: Nat -> @+cjp: Nat ->
   @+m: Cr.Cir.Cells -> @+fr: U32 -> @+nx: U32 -> @+pg: U32 -> @+nw0: List<&2, U32> -> @+N2: List<&2, U32> ->
   @+N3: List<&2, U32> -> @+rsv: Nat ->
   @+a5: U32 -> @+a7: U32 -> @+a8: U32 -> @+a9: U32 -> @+a11: U32 -> @+a12: U32 -> @+a13: U32 ->
@@ -883,14 +883,14 @@ def lp.app_assoc(xs: List<&2, U32>, +ys: List<&2, U32>, +zs: List<&2, U32>) ->
         List.append(&2, U32, rest, List.append(&2, U32, ys, zs)), lp.app_assoc(rest, ys, zs))
 
 # the parts of a node's copy at most a piece's
-def lp.tcz(z: Bool, P: lp.Pc) -> Nat:
+def lp.tcz(z: Bool, +P: lp.Pc) -> Nat:
   match z:
     case True{}:
       0n
     case False{}:
       lp.tc(P)
 
-def lp.src0(-G: Type, +e: lp.E, P: lp.Pc, +s: U32, +cj: Nat, +hsrc: lp.Src(e, P, 0n, s, cj)) -> G:
+def lp.src0(-G: Type, +e: lp.E, +P: lp.Pc, +s: U32, +cj: Nat, +hsrc: lp.Src(e, P, 0n, s, cj)) -> G:
   match P:
     case lp.Pc.t{u}:
       P.cp.none_ne_some(Bk.Term, G, u, hsrc)
@@ -898,20 +898,20 @@ def lp.src0(-G: Type, +e: lp.E, P: lp.Pc, +s: U32, +cj: Nat, +hsrc: lp.Src(e, P,
       K.bool.tf(G, hsrc)
 
 # the kid of a node's source: its piece, read one level less deep
-def lp.kidsrc(+e: lp.E, P: lp.Pc, +f: Nat, +s: U32, +cj: Nat, +k: Nat, +hsrc: lp.Src(e, P, 1n+f, s, cj),
+def lp.kidsrc(+e: lp.E, +P: lp.Pc, +f: Nat, +s: U32, +cj: Nat, +k: Nat, +hsrc: lp.Src(e, P, 1n+f, s, cj),
   +hk: {Nat.is_eq(k, 2n) || Nat.is_eq(k, 3n) == True{} : Bool},
   +hb: {U32.is_zero(U32.and(Hs.Tbl.mask(Hp.Tg(lp.m0(e), s)), Hp.V.bit(k))) == False{} : Bool}) ->
   lp.Src(e, lp.kpP(P, U32.to_nat(Hp.Tg(lp.m0(e), s)), k), f, Hp.Fd(k, lp.m0(e), s), lp.dk(lp.bk(U32.to_nat(Hp.Tg(lp.m0(e), s)), k), cj)):
   ?TODO
 
-def lp.kidin(+e: lp.E, P: lp.Pc, +f: Nat, +s: U32, +cj: Nat, +k: Nat, +hsrc: lp.Src(e, P, 1n+f, s, cj),
+def lp.kidin(+e: lp.E, +P: lp.Pc, +f: Nat, +s: U32, +cj: Nat, +k: Nat, +hsrc: lp.Src(e, P, 1n+f, s, cj),
   +hk: {Nat.is_eq(k, 2n) || Nat.is_eq(k, 3n) == True{} : Bool},
   +hb: {U32.is_zero(U32.and(Hs.Tbl.mask(Hp.Tg(lp.m0(e), s)), Hp.V.bit(k))) == False{} : Bool},
   +hin: {Hp.V.all.in(Hp.V.cells(1n+f, lp.m0(e), s), lp.x(e), lp.st0(e), lp.L0(e)) == True{} : Bool}) ->
   {Hp.V.all.in(Hp.V.cells(f, lp.m0(e), Hp.Fd(k, lp.m0(e), s)), lp.x(e), lp.st0(e), lp.L0(e)) == True{} : Bool}:
   ?TODO
 
-def lp.kidds(+e: lp.E, P: lp.Pc, +f: Nat, +s: U32, +cj: Nat, +k: Nat, +hsrc: lp.Src(e, P, 1n+f, s, cj),
+def lp.kidds(+e: lp.E, +P: lp.Pc, +f: Nat, +s: U32, +cj: Nat, +k: Nat, +hsrc: lp.Src(e, P, 1n+f, s, cj),
   +hk: {Nat.is_eq(k, 2n) || Nat.is_eq(k, 3n) == True{} : Bool},
   +hb: {U32.is_zero(U32.and(Hs.Tbl.mask(Hp.Tg(lp.m0(e), s)), Hp.V.bit(k))) == False{} : Bool},
   +hds: {Nat.is_le(List.length(&2, A.Ag, lp.es(e)), lp.d0(e)) || Hp.Fl(lp.m0(e), s, Mc.F.static()) == True{} : Bool}) ->
@@ -923,7 +923,7 @@ def lp.kidcj(+cj: Nat, +f: Nat, +tag: Nat, +k: Nat,
   {Nat.is_le(Nat.add(lp.dk(lp.bk(tag, k), cj), Nat.add(f, f)), 1073741824n) == True{} : Bool}:
   ?TODO
 
-def lp.kidtc(+e: lp.E, P: lp.Pc, +f: Nat, +s: U32, +cj: Nat, +hsrc: lp.Src(e, P, 1n+f, s, cj),
+def lp.kidtc(+e: lp.E, +P: lp.Pc, +f: Nat, +s: U32, +cj: Nat, +hsrc: lp.Src(e, P, 1n+f, s, cj),
   +hmk: {U32.is_zero(Hs.Tbl.mask(Hp.Tg(lp.m0(e), s))) == False{} : Bool}) ->
   {Nat.is_le(1n+Nat.add(lp.tcz(U32.is_zero(U32.and(Hs.Tbl.mask(Hp.Tg(lp.m0(e), s)), 1)), lp.kpP(P, U32.to_nat(Hp.Tg(lp.m0(e), s)), 2n)),
      lp.tcz(U32.is_zero(U32.and(Hs.Tbl.mask(Hp.Tg(lp.m0(e), s)), 2)), lp.kpP(P, U32.to_nat(Hp.Tg(lp.m0(e), s)), 3n))), lp.tc(P)) == True{} : Bool}:
@@ -984,7 +984,7 @@ def lp.bu(+e: lp.E, +m: Cr.Cir.Cells, +n: U32, +s: U32, +td: U32, +k: Nat, +cj: 
   {U32.add(U32.from_nat(cj), lp.BU(m, n, U32.from_nat(k))) == U32.from_nat(lp.dk(lp.bk(U32.to_nat(Hp.Tg(lp.m0(e), s)), k), cj)) : U32}:
   ?TODO
 
-def lp.kt_tr(+funcs: List<&2, Cr.Cir.Func>, +e: lp.E, +g: Nat, Pc: lp.Pc, +n: U32, +p: U32, +cj: Nat, +cjp: Nat,
+def lp.kt_tr(+funcs: List<&2, Cr.Cir.Func>, +e: lp.E, +g: Nat, +Pc: lp.Pc, +n: U32, +p: U32, +cj: Nat, +cjp: Nat,
   +m1: Cr.Cir.Cells, +m2: Cr.Cir.Cells, +nw0: List<&2, U32>, +rsv: Nat,
   +ha: {Hp.Agree(lp.LA(e, nw0), m1, m2) == True{} : Bool}, +hs: P.cp.SameF1(lp.LN(e, nw0), m1, m2),
   k: lp.KT(funcs, e, g, Pc, n, p, cj, cjp, m1, nw0, rsv)) -> lp.KT(funcs, e, g, Pc, n, p, cj, cjp, m2, nw0, rsv):
@@ -1039,7 +1039,7 @@ def lp.ln_mem(+e: lp.E, +N2: List<&2, U32>, +n: U32, +nw0: List<&2, U32>) ->
     lp.mem_app_mid(N2, n, lp.LN(e, nw0)))
 
 # the Kid of a field from what the field law gives
-def lp.mk_kid(+e: lp.E, Pk: lp.Pc, +k: Nat, +f: Nat, +s: U32, +n: U32, +cj: Nat, +m: Cr.Cir.Cells, +Nk: List<&2, U32>, +o: U32,
+def lp.mk_kid(+e: lp.E, +Pk: lp.Pc, +k: Nat, +f: Nat, +s: U32, +n: U32, +cj: Nat, +m: Cr.Cir.Cells, +Nk: List<&2, U32>, +o: U32,
   +hk2: {Hp.Fd(k, m, n) == o : U32},
   +hsrc: lp.Src(e, Pk, f, Hp.Fd(k, lp.m0(e), s), lp.dk(lp.bk(U32.to_nat(Hp.Tg(lp.m0(e), s)), k), cj)),
   +hout: lp.Out(e, Pk, Nat.add(f, lp.N0(e)), o, lp.dk(lp.bk(U32.to_nat(Hp.Tg(lp.m0(e), s)), k), cj), m),
@@ -1054,7 +1054,7 @@ def lp.mk_kid(+e: lp.E, Pk: lp.Pc, +k: Nat, +f: Nat, +s: U32, +n: U32, +cj: Nat,
     HpC.cnt.sub(Nk, Hp.V.cells(Nat.add(f, lp.N0(e)), m, o)), hw, hcv)}}
 
 # a copied field keeps its copy while the loop copies the next field
-def lp.kid_fr(z: Bool, +e: lp.E, Pk: lp.Pc, +k: Nat, +f: Nat, +s: U32, +n: U32, +cj: Nat, +m2: Cr.Cir.Cells,
+def lp.kid_fr(z: Bool, +e: lp.E, +Pk: lp.Pc, +k: Nat, +f: Nat, +s: U32, +n: U32, +cj: Nat, +m2: Cr.Cir.Cells,
   +m3: Cr.Cir.Cells, +Nk: List<&2, U32>, +nw0: List<&2, U32>,
   hkid: lp.Kid(z, e, Pk, k, f, s, n, cj, m2, Nk),
   +hfd: {Hp.Fd(k, m3, n) == Hp.Fd(k, m2, n) : U32},
@@ -1070,7 +1070,7 @@ def lp.hd_tg(+m0: Cr.Cir.Cells, +s: U32, +td: U32, +hl: {U32.is_lt(td, 4) == Tru
   ?TODO
 
 # a node's source is a term cell (or an auxiliary one)
-def lp.src_tg(+e: lp.E, P: lp.Pc, +f: Nat, +s: U32, +cj: Nat, +hsrc: lp.Src(e, P, 1n+f, s, cj)) ->
+def lp.src_tg(+e: lp.E, +P: lp.Pc, +f: Nat, +s: U32, +cj: Nat, +hsrc: lp.Src(e, P, 1n+f, s, cj)) ->
   {U32.is_lt(Hp.Tg(lp.m0(e), s), 25) == True{} : Bool}:
   ?TODO
 
@@ -1099,8 +1099,246 @@ def lp.gi_io(+e: lp.E, +m: Cr.Cir.Cells, +fr: U32, +nx: U32, +pg: U32, +nw: List
   +hgi: {lp.GI(e, m, fr, nx, pg, nw) == True{} : Bool}) -> {Hp.ImgOK(lp.x(e), m) == True{} : Bool}:
   ?TODO
 
-def lp.node(+funcs: List<&2, Cr.Cir.Func>, +e: lp.E, g: Nat) -> lp.NT(funcs, e, g):
+def lp.nfin(+funcs: List<&2, Cr.Cir.Func>, +e: lp.E, +f: Nat, +P: lp.Pc, +s: U32, +n: U32, +p: U32, +cj: Nat, +cjp: Nat,
+  +me: Cr.Cir.Cells, +m: Cr.Cir.Cells, +fr: U32, +nx: U32, +pg: U32, +nw0: List<&2, U32>, +N2: List<&2, U32>,
+  +N3: List<&2, U32>, +rsv: Nat,
+  +a5: U32, +a7: U32, +a8: U32, +a9: U32, +a11: U32, +a12: U32, +a13: U32,
+  +hgi: {lp.GI(e, m, fr, nx, pg, lp.N23(n, nw0, N2, N3)) == True{} : Bool},
+  +hgd: lp.GD(e, m),
+  +hsrc: lp.Src(e, P, 1n+f, s, cj),
+  +hmk: {U32.is_zero(Hs.Tbl.mask(Hp.Tg(lp.m0(e), s))) == False{} : Bool},
+  +hin: {Hp.V.all.in(Hp.V.cells(1n+f, lp.m0(e), s), lp.x(e), lp.st0(e), lp.L0(e)) == True{} : Bool},
+  +hds: {Nat.is_le(List.length(&2, A.Ag, lp.es(e)), lp.d0(e)) || Hp.Fl(lp.m0(e), s, Mc.F.static()) == True{} : Bool},
+  +hhd: {Hp.Fd(0n, m, n) == lp.Hd(lp.m0(e), s, 0) : U32},
+  +hf1: {Hp.Fd(1n, m, n) == p : U32},
+  +hpm: {K.Mem(lp.LA(e, nw0), p) == True{} : Bool},
+  hpb: lp.PB(e, p, cj, cjp, nw0, me),
+  hkids: lp.Kids(e, P, f, s, n, cj, m, N2, N3),
+  +hbud: {Nat.is_le(Nat.add(List.length(&2, U32, lp.N23(n, nw0, N2, N3)), rsv), P.cp.tcells(lp.t(e))) == True{} : Bool},
+  +hfe: {Hp.Agree(lp.LA(e, nw0), me, m) == True{} : Bool},
+  +hfe1: P.cp.SameF1(lp.LN(e, nw0), me, m),
+  k: lp.KT(funcs, e, 1n+f, P, n, p, cj, cjp, me, nw0, rsv)) ->
+  lp.TW(funcs, e, lp.St(e, n, cj, a5, a7, a8, a9, a11, a12, a13, m, fr, nx, pg)):
+  lp.fin(funcs, e, f, P, s, n, p, cj, cjp, m, fr, nx, pg, nw0, N2, N3, rsv, a5, a7, a8, a9, a11, a12, a13,
+    hgi, hgd, hsrc, hmk, hin, hds, hhd, hf1, hpm, lp.pb_tr(e, p, cj, cjp, nw0, me, m, hfe, hpb), hkids, hbud,
+    lp.kt_tr(funcs, e, 1n+f, P, n, p, cj, cjp, me, m, nw0, rsv, hfe, hfe1, k))
+
+# the node after its field 2: field 3, if any, then the finish
+def lp.nf3(+funcs: List<&2, Cr.Cir.Func>, +e: lp.E, +f: Nat, ih: lp.NT(funcs, e, f), +P: lp.Pc, +s: U32, +n: U32, +p: U32,
+  +cj: Nat, +cjp: Nat, +me: Cr.Cir.Cells, +m: Cr.Cir.Cells, +fr: U32, +nx: U32, +pg: U32, +nw0: List<&2, U32>,
+  +N2: List<&2, U32>, +rsv: Nat,
+  +a5: U32, +a7: U32, +a8: U32, +a9: U32, +a11: U32, +a12: U32, +a13: U32,
+  +hgi: {lp.GI(e, m, fr, nx, pg, List.append(&2, U32, N2, Con{n, nw0})) == True{} : Bool},
+  +hgd: lp.GD(e, m),
+  +hsrc: lp.Src(e, P, 1n+f, s, cj),
+  +hmk: {U32.is_zero(Hs.Tbl.mask(Hp.Tg(lp.m0(e), s))) == False{} : Bool},
+  +hin: {Hp.V.all.in(Hp.V.cells(1n+f, lp.m0(e), s), lp.x(e), lp.st0(e), lp.L0(e)) == True{} : Bool},
+  +hds: {Nat.is_le(List.length(&2, A.Ag, lp.es(e)), lp.d0(e)) || Hp.Fl(lp.m0(e), s, Mc.F.static()) == True{} : Bool},
+  +hhd: {Hp.Fd(0n, m, n) == lp.Hd(lp.m0(e), s, U32.and(Hs.Tbl.mask(Hp.Tg(lp.m0(e), s)), 2)) : U32},
+  +hf1: {Hp.Fd(1n, m, n) == p : U32},
+  +hf3: {Hp.Fd(3n, m, n) == Hp.Fd(3n, lp.m0(e), s) : U32},
+  +hpm: {K.Mem(lp.LA(e, nw0), p) == True{} : Bool},
+  hpb: lp.PB(e, p, cj, cjp, nw0, me),
+  +hcj: {Nat.is_le(Nat.add(cj, Nat.add(1n+f, 1n+f)), 1073741824n) == True{} : Bool},
+  hk2: lp.Kid(U32.is_zero(U32.and(Hs.Tbl.mask(Hp.Tg(lp.m0(e), s)), 1)), e, lp.kpP(P, U32.to_nat(Hp.Tg(lp.m0(e), s)), 2n), 2n, f, s, n, cj, m, N2),
+  +hbud: {Nat.is_le(Nat.add(List.length(&2, U32, List.append(&2, U32, N2, Con{n, nw0})),
+    Nat.add(lp.tcz(U32.is_zero(U32.and(Hs.Tbl.mask(Hp.Tg(lp.m0(e), s)), 2)), lp.kpP(P, U32.to_nat(Hp.Tg(lp.m0(e), s)), 3n)), rsv)),
+    P.cp.tcells(lp.t(e))) == True{} : Bool},
+  +hfe: {Hp.Agree(lp.LA(e, nw0), me, m) == True{} : Bool},
+  +hfe1: P.cp.SameF1(lp.LN(e, nw0), me, m),
+  k: lp.KT(funcs, e, 1n+f, P, n, p, cj, cjp, me, nw0, rsv)) ->
+  lp.TW(funcs, e, lp.St(e, n, cj, a5, a7, a8, a9, a11, a12, a13, m, fr, nx, pg)):
+  +tg = Hp.Tg(lp.m0(e), s)
+  +mk = Hs.Tbl.mask(tg)
+  +z3 = U32.is_zero(U32.and(mk, 2))
+  +P3 = lp.kpP(P, U32.to_nat(tg), 3n)
+  +cj3 = lp.dk(lp.bk(U32.to_nat(tg), 3n), cj)
+  +nw = List.append(&2, U32, N2, Con{n, nw0})
+  -G = lp.TW(funcs, e, lp.St(e, n, cj, a5, a7, a8, a9, a11, a12, a13, m, fr, nx, pg))
+  -G3 = lp.PB(e, p, cj, cjp, nw0, me) -> lp.Kid(U32.is_zero(U32.and(mk, 1)), e, lp.kpP(P, U32.to_nat(tg), 2n), 2n, f, s, n, cj, m, N2) ->
+    lp.KT(funcs, e, 1n+f, P, n, p, cj, cjp, me, nw0, rsv) -> lp.NT(funcs, e, f) -> G
+  K.bool.case(z3, G3,
+    hz => hpb => hk2 => k => ih => (
+      +e3 = K.u32.is_zero_t(U32.and(mk, 2), hz)
+      lp.nfin(funcs, e, f, P, s, n, p, cj, cjp, me, m, fr, nx, pg, nw0, N2, Nil{}, rsv, a5, a7, a8, a9, a11, a12, a13,
+        hgi, hgd, hsrc, hmk, hin, hds,
+        (%e3 : {Hp.Fd(0n, m, n) == lp.Hd(lp.m0(e), s, _) : U32}; hhd),
+        hf1, hpm, hpb,
+        Tuple{hk2, (%Equal.sym(Bool, z3, True{}, hz) : lp.Kid(_, e, P3, 3n, f, s, n, cj, m, Nil{});
+          Equal.cong(U32, lp.KP, v => lp.KP{v, Nil{}}, Hp.Fd(3n, m, n), Hp.Fd(3n, lp.m0(e), s), hf3))},
+        (%hz : {Nat.is_le(Nat.add(List.length(&2, U32, nw), Nat.add(lp.tcz(_, P3), rsv)), P.cp.tcells(lp.t(e))) == True{} : Bool}; hbud),
+        hfe, hfe1, k)),
+    hz => hpb => hk2 => k => ih => (
+      +htg = lp.src_tg(e, P, f, s, cj, hsrc)
+      +hl3 = lp.and2_lt4(mk)
+      +htgn : {U32.is_lt(Hp.Tg(m, n), 25) == True{} : Bool} =
+        (%Equal.sym(U32, Hp.Fd(0n, m, n), lp.Hd(lp.m0(e), s, U32.and(mk, 2)), hhd) : {U32.is_lt(U32.and(_, 63), 25) == True{} : Bool};
+          (%Equal.sym(U32, U32.and(lp.Hd(lp.m0(e), s, U32.and(mk, 2)), 63), tg, lp.hd_tg(lp.m0(e), s, U32.and(mk, 2), hl3)) :
+            {U32.is_lt(_, 25) == True{} : Bool}; htg))
+      +hcjl = lp.cj_le(cj, 1n+f, hcj)
+      lp.fld(funcs, e, f, ih, P3, Hp.Fd(3n, lp.m0(e), s), n, 3n, cj, cj3, m, fr, nx, pg, N2, lp.LA(e, nw0), nw, rsv,
+        a5, a7, a8, a9, a11, a12, a13, hgi, hgd, lp.la_eq(e, N2, n, nw0), lp.ln_mem(e, N2, n, nw0),
+        (%Equal.sym(U32, Hp.Fd(0n, m, n), lp.Hd(lp.m0(e), s, U32.and(mk, 2)), hhd) : {U32.is_ne(U32.and(_, Mc.F.build()), 0) == True{} : Bool};
+          lp.hd_bld(lp.m0(e), s, U32.and(mk, 2), hl3)),
+        (%Equal.sym(U32, Hp.Fd(0n, m, n), lp.Hd(lp.m0(e), s, U32.and(mk, 2)), hhd) : {U32.is_zero(U32.and(_, 24576)) == False{} : Bool};
+          lp.hd_td(lp.m0(e), s, U32.and(mk, 2), hl3, hz)),
+        (%Equal.sym(U32, Hp.Fd(0n, m, n), lp.Hd(lp.m0(e), s, U32.and(mk, 2)), hhd) : {lp.tf(_) == U32.from_nat(3n) : U32};
+          lp.hd_tf3(lp.m0(e), s, mk)),
+        hf3,
+        lp.bu(e, m, n, s, U32.and(mk, 2), 3n, cj, hhd, hgd, lp.gi_io(e, m, fr, nx, pg, nw, hgi), htg, {==}, hcjl),
+        htgn,
+        lp.hbl3(e, m, n, s, cj, hhd, hz, htg, hcjl),
+        lp.kidsrc(e, P, f, s, cj, 3n, hsrc, {==}, hz),
+        lp.kidin(e, P, f, s, cj, 3n, hsrc, {==}, hz, hin),
+        lp.kidds(e, P, f, s, cj, 3n, hsrc, {==}, hz, hds),
+        lp.kidcj(cj, f, U32.to_nat(tg), 3n, hcj),
+        (%hz : {Nat.is_le(Nat.add(List.length(&2, U32, nw), Nat.add(lp.tcz(_, P3), rsv)), P.cp.tcells(lp.t(e))) == True{} : Bool}; hbud),
+        m3 => fr3 => nx3 => pg3 => N3 => o => b5 => b7 => b8 => b9 => b11 => b12 => b13 => hgi3 => hgd3 => hA => hB => hf1s =>
+          h0 => hk3 => hko => hout => hw => hcv => hbud3 =>
+          lp.nfin(funcs, e, f, P, s, n, p, cj, cjp, me, m3, fr3, nx3, pg3, nw0, N2, N3, rsv, b5, b7, b8, b9, b11, b12, b13,
+            hgi3, hgd3, hsrc, hmk, hin, hds,
+            Equal.trans(U32, Hp.Fd(0n, m3, n), U32.sub(Hp.Fd(0n, m, n), lp.tb(3n)), lp.Hd(lp.m0(e), s, 0), h0,
+              (%Equal.sym(U32, Hp.Fd(0n, m, n), lp.Hd(lp.m0(e), s, U32.and(mk, 2)), hhd) :
+                {U32.sub(_, lp.tb(3n)) == lp.Hd(lp.m0(e), s, 0) : U32}; lp.hd_sub3(lp.m0(e), s, mk, hz))),
+            Equal.trans(U32, Hp.Fd(1n, m3, n), Hp.Fd(1n, m, n), p,
+              P.cp.same_f1_at(lp.LN(e, nw), m, m3, hf1s, n, lp.ln_mem(e, N2, n, nw0)), hf1),
+            hpm, hpb,
+            Tuple{lp.kid_fr(U32.is_zero(U32.and(mk, 1)), e, lp.kpP(P, U32.to_nat(tg), 2n), 2n, f, s, n, cj, m, m3, N2, nw0, hk2,
+                hko, hA, hB, hgd, hgd3),
+              (%Equal.sym(Bool, z3, False{}, hz) : lp.Kid(_, e, P3, 3n, f, s, n, cj, m3, N3);
+                lp.mk_kid(e, P3, 3n, f, s, n, cj, m3, N3, o, hk3, lp.kidsrc(e, P, f, s, cj, 3n, hsrc, {==}, hz), hout, hw, hcv))},
+            hbud3,
+            Hp.agree.trans(lp.LA(e, nw0), me, m, m3, hfe, hB),
+            P.cp.same_f1_trans(lp.LN(e, nw0), me, m, m3, hfe1,
+              K.bool.and_r(U32.is_eq(Hp.Fd(1n, m3, n), Hp.Fd(1n, m, n)), P.cp.same_f1(lp.LN(e, nw0), m, m3),
+                lp.sf1_ln(e, N2, n, nw0, m, m3, hf1s))),
+            k))), hpb, hk2, k, ih)
+
+def lp.and1z(+mk: U32, +hz: {U32.is_zero(U32.and(mk, 1)) == True{} : Bool}, +hl: {U32.is_lt(mk, 4) == True{} : Bool}) ->
+  {mk == U32.and(mk, 2) : U32}:
   ?TODO
+
+# a node whose field 2 is to copy
+def lp.nf2(+funcs: List<&2, Cr.Cir.Func>, +e: lp.E, +f: Nat, ih: lp.NT(funcs, e, f), ih3: lp.NT(funcs, e, f), +P: lp.Pc, +s: U32, +n: U32, +p: U32,
+  +cj: Nat, +cjp: Nat, +m: Cr.Cir.Cells, +fr: U32, +nx: U32, +pg: U32, +nw0: List<&2, U32>, +rsv: Nat,
+  +a5: U32, +a7: U32, +a8: U32, +a9: U32, +a11: U32, +a12: U32, +a13: U32,
+  +hgi: {lp.GI(e, m, fr, nx, pg, Con{n, nw0}) == True{} : Bool},
+  +hgd: lp.GD(e, m),
+  +hsrc: lp.Src(e, P, 1n+f, s, cj),
+  +hmk: {U32.is_zero(Hs.Tbl.mask(Hp.Tg(lp.m0(e), s))) == False{} : Bool},
+  +hin: {Hp.V.all.in(Hp.V.cells(1n+f, lp.m0(e), s), lp.x(e), lp.st0(e), lp.L0(e)) == True{} : Bool},
+  +hds: {Nat.is_le(List.length(&2, A.Ag, lp.es(e)), lp.d0(e)) || Hp.Fl(lp.m0(e), s, Mc.F.static()) == True{} : Bool},
+  +hhd: {Hp.Fd(0n, m, n) == lp.Hd(lp.m0(e), s, Hs.Tbl.mask(Hp.Tg(lp.m0(e), s))) : U32},
+  +hf1: {Hp.Fd(1n, m, n) == p : U32},
+  +hf2: {Hp.Fd(2n, m, n) == Hp.Fd(2n, lp.m0(e), s) : U32},
+  +hf3: {Hp.Fd(3n, m, n) == Hp.Fd(3n, lp.m0(e), s) : U32},
+  +hpm: {K.Mem(lp.LA(e, nw0), p) == True{} : Bool},
+  hpb: lp.PB(e, p, cj, cjp, nw0, m),
+  +hcj: {Nat.is_le(Nat.add(cj, Nat.add(1n+f, 1n+f)), 1073741824n) == True{} : Bool},
+  +hbud: {Nat.is_le(Nat.add(List.length(&2, U32, nw0), Nat.add(lp.tc(P), rsv)), P.cp.tcells(lp.t(e))) == True{} : Bool},
+  +hz2: {U32.is_zero(U32.and(Hs.Tbl.mask(Hp.Tg(lp.m0(e), s)), 1)) == False{} : Bool},
+  k: lp.KT(funcs, e, 1n+f, P, n, p, cj, cjp, m, nw0, rsv)) ->
+  lp.TW(funcs, e, lp.St(e, n, cj, a5, a7, a8, a9, a11, a12, a13, m, fr, nx, pg)):
+  +tg = Hp.Tg(lp.m0(e), s)
+  +mk = Hs.Tbl.mask(tg)
+  +z2 = U32.is_zero(U32.and(mk, 1))
+  +z3 = U32.is_zero(U32.and(mk, 2))
+  +P2 = lp.kpP(P, U32.to_nat(tg), 2n)
+  +P3 = lp.kpP(P, U32.to_nat(tg), 3n)
+  +cj2 = lp.dk(lp.bk(U32.to_nat(tg), 2n), cj)
+  +hl = lp.mask_lt4(tg)
+  +htg = lp.src_tg(e, P, f, s, cj, hsrc)
+  +hcjl = lp.cj_le(cj, 1n+f, hcj)
+  +htc : {Nat.is_le(1n+Nat.add(lp.tc(P2), lp.tcz(z3, P3)), lp.tc(P)) == True{} : Bool} = (%hz2 : {Nat.is_le(1n+Nat.add(lp.tcz(_, P2), lp.tcz(z3, P3)), lp.tc(P)) == True{} : Bool}; lp.kidtc(e, P, f, s, cj, hsrc, hmk))
+  lp.fld(funcs, e, f, ih, P2, Hp.Fd(2n, lp.m0(e), s), n, 2n, cj, cj2, m, fr, nx, pg, Nil{}, lp.LA(e, nw0), Con{n, nw0},
+    Nat.add(lp.tcz(z3, P3), rsv), a5, a7, a8, a9, a11, a12, a13, hgi, hgd, {==}, lp.mem_hd(n, lp.LN(e, nw0)),
+    (%Equal.sym(U32, Hp.Fd(0n, m, n), lp.Hd(lp.m0(e), s, mk), hhd) : {U32.is_ne(U32.and(_, Mc.F.build()), 0) == True{} : Bool};
+      lp.hd_bld(lp.m0(e), s, mk, hl)),
+    (%Equal.sym(U32, Hp.Fd(0n, m, n), lp.Hd(lp.m0(e), s, mk), hhd) : {U32.is_zero(U32.and(_, 24576)) == False{} : Bool};
+      lp.hd_td(lp.m0(e), s, mk, hl, hmk)),
+    (%Equal.sym(U32, Hp.Fd(0n, m, n), lp.Hd(lp.m0(e), s, mk), hhd) : {lp.tf(_) == U32.from_nat(2n) : U32};
+      lp.hd_tf2(lp.m0(e), s, mk, hl, hz2)),
+    hf2,
+    lp.bu(e, m, n, s, mk, 2n, cj, hhd, hgd, lp.gi_io(e, m, fr, nx, pg, Con{n, nw0}, hgi), htg, {==}, hcjl),
+    (%Equal.sym(U32, Hp.Fd(0n, m, n), lp.Hd(lp.m0(e), s, mk), hhd) : {U32.is_lt(U32.and(_, 63), 25) == True{} : Bool};
+      (%Equal.sym(U32, U32.and(lp.Hd(lp.m0(e), s, mk), 63), tg, lp.hd_tg(lp.m0(e), s, mk, hl)) :
+        {U32.is_lt(_, 25) == True{} : Bool}; htg)),
+    lp.hbl2(e, m, n, s, cj, hhd, hz2, htg, hcjl),
+    lp.kidsrc(e, P, f, s, cj, 2n, hsrc, {==}, hz2),
+    lp.kidin(e, P, f, s, cj, 2n, hsrc, {==}, hz2, hin),
+    lp.kidds(e, P, f, s, cj, 2n, hsrc, {==}, hz2, hds),
+    lp.kidcj(cj, f, U32.to_nat(tg), 2n, hcj),
+    lp.bud(List.length(&2, U32, nw0), lp.tc(P), rsv, P.cp.tcells(lp.t(e)), lp.tc(P2), lp.tcz(z3, P3), hbud, htc),
+    m2 => fr2 => nx2 => pg2 => N2 => o => b5 => b7 => b8 => b9 => b11 => b12 => b13 => hgi2 => hgd2 => hA => hB => hf1s =>
+      h0 => hk2 => hko => hout => hw => hcv => hbud2 =>
+      lp.nf3(funcs, e, f, ih3, P, s, n, p, cj, cjp, m, m2, fr2, nx2, pg2, nw0, N2, rsv, b5, b7, b8, b9, b11, b12, b13,
+        hgi2, hgd2, hsrc, hmk, hin, hds,
+        Equal.trans(U32, Hp.Fd(0n, m2, n), U32.sub(Hp.Fd(0n, m, n), lp.tb(2n)), lp.Hd(lp.m0(e), s, U32.and(mk, 2)), h0,
+          (%Equal.sym(U32, Hp.Fd(0n, m, n), lp.Hd(lp.m0(e), s, mk), hhd) :
+            {U32.sub(_, lp.tb(2n)) == lp.Hd(lp.m0(e), s, U32.and(mk, 2)) : U32}; lp.hd_sub2(lp.m0(e), s, mk, hl, hz2))),
+        Equal.trans(U32, Hp.Fd(1n, m2, n), Hp.Fd(1n, m, n), p,
+          P.cp.same_f1_at(lp.LN(e, Con{n, nw0}), m, m2, hf1s, n, lp.mem_hd(n, lp.LN(e, nw0))), hf1),
+        Equal.trans(U32, Hp.Fd(3n, m2, n), Hp.Fd(3n, m, n), Hp.Fd(3n, lp.m0(e), s), hko, hf3),
+        hpm, hpb, hcj,
+        (%Equal.sym(Bool, z2, False{}, hz2) : lp.Kid(_, e, P2, 2n, f, s, n, cj, m2, N2);
+          lp.mk_kid(e, P2, 2n, f, s, n, cj, m2, N2, o, hk2, lp.kidsrc(e, P, f, s, cj, 2n, hsrc, {==}, hz2), hout, hw, hcv)),
+        hbud2, hB,
+        K.bool.and_r(U32.is_eq(Hp.Fd(1n, m2, n), Hp.Fd(1n, m, n)), P.cp.same_f1(lp.LN(e, nw0), m, m2), hf1s),
+        k))
+
+def lp.node1(+funcs: List<&2, Cr.Cir.Func>, +e: lp.E, +f: Nat, ih: lp.NT(funcs, e, f), ih3: lp.NT(funcs, e, f), +P: lp.Pc, +s: U32, +n: U32, +p: U32,
+  +cj: Nat, +cjp: Nat, +m: Cr.Cir.Cells, +fr: U32, +nx: U32, +pg: U32, +nw0: List<&2, U32>, +rsv: Nat,
+  +a5: U32, +a7: U32, +a8: U32, +a9: U32, +a11: U32, +a12: U32, +a13: U32,
+  +hgi: {lp.GI(e, m, fr, nx, pg, Con{n, nw0}) == True{} : Bool},
+  +hgd: lp.GD(e, m),
+  +hsrc: lp.Src(e, P, 1n+f, s, cj),
+  +hmk: {U32.is_zero(Hs.Tbl.mask(Hp.Tg(lp.m0(e), s))) == False{} : Bool},
+  +hin: {Hp.V.all.in(Hp.V.cells(1n+f, lp.m0(e), s), lp.x(e), lp.st0(e), lp.L0(e)) == True{} : Bool},
+  +hds: {Nat.is_le(List.length(&2, A.Ag, lp.es(e)), lp.d0(e)) || Hp.Fl(lp.m0(e), s, Mc.F.static()) == True{} : Bool},
+  +hhd: {Hp.Fd(0n, m, n) == lp.Hd(lp.m0(e), s, Hs.Tbl.mask(Hp.Tg(lp.m0(e), s))) : U32},
+  +hf1: {Hp.Fd(1n, m, n) == p : U32},
+  +hf2: {Hp.Fd(2n, m, n) == Hp.Fd(2n, lp.m0(e), s) : U32},
+  +hf3: {Hp.Fd(3n, m, n) == Hp.Fd(3n, lp.m0(e), s) : U32},
+  +hpm: {K.Mem(lp.LA(e, nw0), p) == True{} : Bool},
+  hpb: lp.PB(e, p, cj, cjp, nw0, m),
+  +hcj: {Nat.is_le(Nat.add(cj, Nat.add(1n+f, 1n+f)), 1073741824n) == True{} : Bool},
+  +hbud: {Nat.is_le(Nat.add(List.length(&2, U32, nw0), Nat.add(lp.tc(P), rsv)), P.cp.tcells(lp.t(e))) == True{} : Bool},
+  k: lp.KT(funcs, e, 1n+f, P, n, p, cj, cjp, m, nw0, rsv)) ->
+  lp.TW(funcs, e, lp.St(e, n, cj, a5, a7, a8, a9, a11, a12, a13, m, fr, nx, pg)):
+  +tg = Hp.Tg(lp.m0(e), s)
+  +mk = Hs.Tbl.mask(tg)
+  +z2 = U32.is_zero(U32.and(mk, 1))
+  +z3 = U32.is_zero(U32.and(mk, 2))
+  +P2 = lp.kpP(P, U32.to_nat(tg), 2n)
+  +P3 = lp.kpP(P, U32.to_nat(tg), 3n)
+  -G = lp.TW(funcs, e, lp.St(e, n, cj, a5, a7, a8, a9, a11, a12, a13, m, fr, nx, pg))
+  -G2 = lp.PB(e, p, cj, cjp, nw0, m) -> lp.KT(funcs, e, 1n+f, P, n, p, cj, cjp, m, nw0, rsv) -> lp.NT(funcs, e, f) -> lp.NT(funcs, e, f) -> G
+  K.bool.case(z2, G2,
+    hz2 => hpb => k => ih => ih3 => lp.nf3(funcs, e, f, ih, P, s, n, p, cj, cjp, m, m, fr, nx, pg, nw0, Nil{}, rsv, a5, a7, a8, a9, a11, a12, a13,
+      hgi, hgd, hsrc, hmk, hin, hds,
+      (%lp.and1z(mk, hz2, lp.mask_lt4(tg)) : {Hp.Fd(0n, m, n) == lp.Hd(lp.m0(e), s, _) : U32}; hhd),
+      hf1, hf3, hpm, hpb, hcj,
+      (%Equal.sym(Bool, z2, True{}, hz2) : lp.Kid(_, e, P2, 2n, f, s, n, cj, m, Nil{});
+        Equal.cong(U32, lp.KP, v => lp.KP{v, Nil{}}, Hp.Fd(2n, m, n), Hp.Fd(2n, lp.m0(e), s), hf2)),
+      (%hz2 : {Nat.is_le(Nat.add(1n+List.length(&2, U32, nw0), Nat.add(lp.tcz(_, P2), Nat.add(lp.tcz(z3, P3), rsv))),
+          P.cp.tcells(lp.t(e))) == True{} : Bool};
+        lp.bud(List.length(&2, U32, nw0), lp.tc(P), rsv, P.cp.tcells(lp.t(e)), lp.tcz(z2, P2), lp.tcz(z3, P3), hbud,
+          lp.kidtc(e, P, f, s, cj, hsrc, hmk))),
+      Hp.agree.refl(lp.LA(e, nw0), m), P.cp.same_f1_refl(lp.LN(e, nw0), m), k),
+    hz2 => hpb => k => ih => ih3 => lp.nf2(funcs, e, f, ih, ih3, P, s, n, p, cj, cjp, m, fr, nx, pg, nw0, rsv, a5, a7, a8, a9, a11, a12, a13,
+      hgi, hgd, hsrc, hmk, hin, hds, hhd, hf1, hf2, hf3, hpm, hpb, hcj, hbud, hz2, k), hpb, k, ih, ih3)
+
+def lp.node(+funcs: List<&2, Cr.Cir.Func>, +e: lp.E, g: Nat) -> lp.NT(funcs, e, g):
+  match g:
+    case 0n:
+      P => s => n => p => cj => cjp => m => fr => nx => pg => nw0 => rsv => a5 => a7 => a8 => a9 => a11 => a12 => a13 =>
+        hgi => hgd => hsrc => hmk => hin => hds => hhd => hf1 => hf2 => hf3 => hpm => hpb => hcj => hbud => k =>
+        lp.src0(lp.TW(funcs, e, lp.St(e, n, cj, a5, a7, a8, a9, a11, a12, a13, m, fr, nx, pg)), e, P, s, cj, hsrc)
+    case 1n++f:
+      P => s => n => p => cj => cjp => m => fr => nx => pg => nw0 => rsv => a5 => a7 => a8 => a9 => a11 => a12 => a13 =>
+        hgi => hgd => hsrc => hmk => hin => hds => hhd => hf1 => hf2 => hf3 => hpm => hpb => hcj => hbud => k =>
+        lp.node1(funcs, e, f, lp.node(funcs, e, f), lp.node(funcs, e, f), P, s, n, p, cj, cjp, m, fr, nx, pg, nw0, rsv, a5, a7, a8, a9, a11, a12, a13,
+          hgi, hgd, hsrc, hmk, hin, hds, hhd, hf1, hf2, hf3, hpm, hpb, hcj, hbud, k)
 
 def lp.body() -> Cr.Cir.Stmt:
   Mc.M.do([lp.Init(), Mc.M.set(4n, Mc.M.g(10n)), Mc.M.set(6n, Mc.M.c(0)), lp.W(),

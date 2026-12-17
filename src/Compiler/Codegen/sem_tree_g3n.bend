@@ -289,47 +289,48 @@ def tg3n.find_walk(t: Bk.Term, +name: List<&2, Word(8n)>, +h: Bk.Term, +e: List<
 # 3. Subterms
 # =============================================================================
 
-def tg3n.Sub(+a: Bk.Term, +t: Bk.Term) -> Type:
-  (@+d:Nat -> {Bool.or(Bool.not(Cg.Cg.free_in(a, d)), Cg.Cg.free_in(t, d)) == True{} : Bool}) &
-  (@+ks:List<&2, List<&2, Word(8n)>> -> {Bool.or(Bool.not(STM.stm.NamesOk(ks, t)), STM.stm.NamesOk(ks, a)) == True{} : Bool}) &
-  {Nat.is_le(Pg.Term.size(a), Pg.Term.size(t)) == True{} : Bool}
+type tg3n.Sub<+a: Bk.Term, +t: Bk.Term> is Data:
+  tg3n.Sub{
+    hf: @+d:Nat -> {Bool.or(Bool.not(Cg.Cg.free_in(a, d)), Cg.Cg.free_in(t, d)) == True{} : Bool},
+    hn: @+ks:List<&2, List<&2, Word(8n)>> -> {Bool.or(Bool.not(STM.stm.NamesOk(ks, t)), STM.stm.NamesOk(ks, a)) == True{} : Bool},
+    hz: {Nat.is_le(Pg.Term.size(a), Pg.Term.size(t)) == True{} : Bool}}
 
-def tg3n.sub_refl(+t: Bk.Term) -> tg3n.Sub(t, t):
-  (+d => TG2.tg2.imp_or_self(Cg.Cg.free_in(t, d)),
-   (+ks => TG2.tg2.imp_or_self(STM.stm.NamesOk(ks, t)), SE.se.nat_le_refl(Pg.Term.size(t))))
+def tg3n.sub_refl(+t: Bk.Term) -> tg3n.Sub<t, t>:
+  tg3n.Sub{+d => TG2.tg2.imp_or_self(Cg.Cg.free_in(t, d)),
+   +ks => TG2.tg2.imp_or_self(STM.stm.NamesOk(ks, t)), SE.se.nat_le_refl(Pg.Term.size(t))}
 
-def tg3n.sub_trans(+a: Bk.Term, +b: Bk.Term, +t: Bk.Term, h1: tg3n.Sub(a, b), h2: tg3n.Sub(b, t)) -> tg3n.Sub(a, t):
-  (f1, r1) = h1
-  (n1, +z1) = r1
-  (f2, r2) = h2
-  (n2, +z2) = r2
-  (+d => tg3n.imp_trans(Cg.Cg.free_in(a, d), Cg.Cg.free_in(b, d), Cg.Cg.free_in(t, d), f1(d), f2(d)),
-   (+ks => tg3n.imp_trans(STM.stm.NamesOk(ks, t), STM.stm.NamesOk(ks, b), STM.stm.NamesOk(ks, a), n2(ks), n1(ks)),
-    SE.se.nat_le_trans(Pg.Term.size(a), Pg.Term.size(b), Pg.Term.size(t), z1, z2)))
+def tg3n.sub_trans(+a: Bk.Term, +b: Bk.Term, +t: Bk.Term, +h1: tg3n.Sub<a, b>, +h2: tg3n.Sub<b, t>) -> tg3n.Sub<a, t>:
+  match h1:
+    case tg3n.Sub{f1, n1, z1}:
+      match h2:
+        case tg3n.Sub{f2, n2, z2}:
+          tg3n.Sub{+d => tg3n.imp_trans(Cg.Cg.free_in(a, d), Cg.Cg.free_in(b, d), Cg.Cg.free_in(t, d), f1(d), f2(d)),
+           +ks => tg3n.imp_trans(STM.stm.NamesOk(ks, t), STM.stm.NamesOk(ks, b), STM.stm.NamesOk(ks, a), n2(ks), n1(ks)),
+           SE.se.nat_le_trans(Pg.Term.size(a), Pg.Term.size(b), Pg.Term.size(t), z1, z2)}
 
-def tg3n.sub_prj(+h: Bk.Term) -> tg3n.Sub(h, Bk.Term.Prj{h}):
-  (+d => TG2.tg2.imp_or_self(Cg.Cg.free_in(h, d)),
-   (+ks => TG2.tg2.imp_or_self(STM.stm.NamesOk(ks, h)),
-    SE.se.nat_le_succ_r(Pg.Term.size(h), Pg.Term.size(h), SE.se.nat_le_refl(Pg.Term.size(h)))))
+def tg3n.sub_prj(+h: Bk.Term) -> tg3n.Sub<h, Bk.Term.Prj{h}>:
+  tg3n.Sub{+d => TG2.tg2.imp_or_self(Cg.Cg.free_in(h, d)),
+   +ks => TG2.tg2.imp_or_self(STM.stm.NamesOk(ks, h)),
+   SE.se.nat_le_succ_r(Pg.Term.size(h), Pg.Term.size(h), SE.se.nat_le_refl(Pg.Term.size(h)))}
 
-def tg3n.sub_mh(+k: List<&2, Word(8n)>, +h: Bk.Term, +m: Bk.Term) -> tg3n.Sub(h, Bk.Term.Mat{k, h, m}):
-  (+d => TG2.tg2.imp_or_l(Cg.Cg.free_in(h, d), Cg.Cg.free_in(m, d)),
-   (+ks => TG2.tg2.imp_and3_2(SE.LabOk(ks, k), STM.stm.NamesOk(ks, h), STM.stm.NamesOk(ks, m)),
-    SE.se.nat_le_succ_r(Pg.Term.size(h), Nat.add(Pg.Term.size(h), Pg.Term.size(m)), SE.se.nat_le_add_r(Pg.Term.size(h), Pg.Term.size(m)))))
+def tg3n.sub_mh(+k: List<&2, Word(8n)>, +h: Bk.Term, +m: Bk.Term) -> tg3n.Sub<h, Bk.Term.Mat{k, h, m}>:
+  tg3n.Sub{+d => TG2.tg2.imp_or_l(Cg.Cg.free_in(h, d), Cg.Cg.free_in(m, d)),
+   +ks => TG2.tg2.imp_and3_2(SE.LabOk(ks, k), STM.stm.NamesOk(ks, h), STM.stm.NamesOk(ks, m)),
+   SE.se.nat_le_succ_r(Pg.Term.size(h), Nat.add(Pg.Term.size(h), Pg.Term.size(m)), SE.se.nat_le_add_r(Pg.Term.size(h), Pg.Term.size(m)))}
 
-def tg3n.sub_mm(+k: List<&2, Word(8n)>, +h: Bk.Term, +m: Bk.Term) -> tg3n.Sub(m, Bk.Term.Mat{k, h, m}):
-  (+d => TG2.tg2.imp_or_r(Cg.Cg.free_in(h, d), Cg.Cg.free_in(m, d)),
-   (+ks => TG2.tg2.imp_and3_3(SE.LabOk(ks, k), STM.stm.NamesOk(ks, h), STM.stm.NamesOk(ks, m)),
-    SE.se.nat_le_succ_r(Pg.Term.size(m), Nat.add(Pg.Term.size(h), Pg.Term.size(m)), SE.se.nat_le_add_l(Pg.Term.size(h), Pg.Term.size(m)))))
+def tg3n.sub_mm(+k: List<&2, Word(8n)>, +h: Bk.Term, +m: Bk.Term) -> tg3n.Sub<m, Bk.Term.Mat{k, h, m}>:
+  tg3n.Sub{+d => TG2.tg2.imp_or_r(Cg.Cg.free_in(h, d), Cg.Cg.free_in(m, d)),
+   +ks => TG2.tg2.imp_and3_3(SE.LabOk(ks, k), STM.stm.NamesOk(ks, h), STM.stm.NamesOk(ks, m)),
+   SE.se.nat_le_succ_r(Pg.Term.size(m), Nat.add(Pg.Term.size(h), Pg.Term.size(m)), SE.se.nat_le_add_l(Pg.Term.size(h), Pg.Term.size(m)))}
 
 def tg3n.AllSub(a2: List<&2, Bk.Term>, +t: Bk.Term) -> Type:
   match a2:
     case Nil{}:
       Unit
     case Con{+a, rest}:
-      tg3n.Sub(a, t) & tg3n.AllSub(rest, t)
+      tg3n.Sub<a, t> & tg3n.AllSub(rest, t)
 
-def tg3n.allsub_trans(a2: List<&2, Bk.Term>, +b: Bk.Term, +t: Bk.Term, h: tg3n.AllSub(a2, b), +hb: tg3n.Sub(b, t)) -> tg3n.AllSub(a2, t):
+def tg3n.allsub_trans(a2: List<&2, Bk.Term>, +b: Bk.Term, +t: Bk.Term, h: tg3n.AllSub(a2, b), +hb: tg3n.Sub<b, t>) -> tg3n.AllSub(a2, t):
   match a2:
     case Nil{}:
       Unit{}
@@ -338,52 +339,52 @@ def tg3n.allsub_trans(a2: List<&2, Bk.Term>, +b: Bk.Term, +t: Bk.Term, h: tg3n.A
       (tg3n.sub_trans(a, b, t, h1, hb), tg3n.allsub_trans(rest, b, t, h2, hb))
 
 def tg3n.find_sub(t: Bk.Term, +name: List<&2, Word(8n)>, +h: Bk.Term,
-  +hf: {Cg.Cg.nat_find_mat(t, name) == Some{h} : Maybe<&2, Bk.Term>}) -> tg3n.Sub(h, t):
+  +hf: {Cg.Cg.nat_find_mat(t, name) == Some{h} : Maybe<&2, Bk.Term>}) -> tg3n.Sub<h, t>:
   match t:
     case Bk.Term.Mat{+k, +h0, +m}:
-      K.bool.case(Sd.Name.is_eq(k, name), tg3n.Sub(h, Bk.Term.Mat{k, h0, m}),
+      K.bool.case(Sd.Name.is_eq(k, name), tg3n.Sub<h, Bk.Term.Mat{k, h0, m}>,
         +ht =>
           +eh = tg3n.ss(h0, h, (%ht : {Mc.Img.maybe_if(Bk.Term, _, u => Some{h0}, u => Cg.Cg.nat_find_mat(m, name)) == Some{h} : Maybe<&2, Bk.Term>}; hf))
-          (%eh : tg3n.Sub(_, Bk.Term.Mat{k, h0, m}); tg3n.sub_mh(k, h0, m)),
+          (%eh : tg3n.Sub<_, Bk.Term.Mat{k, h0, m}>; tg3n.sub_mh(k, h0, m)),
         +hf2 =>
           tg3n.sub_trans(h, m, Bk.Term.Mat{k, h0, m},
             tg3n.find_sub(m, name, h, (%hf2 : {Mc.Img.maybe_if(Bk.Term, _, u => Some{h0}, u => Cg.Cg.nat_find_mat(m, name)) == Some{h} : Maybe<&2, Bk.Term>}; hf)), tg3n.sub_mm(k, h0, m)))
     case Bk.Term.Var{+z0}:
-      tg3n.ns(tg3n.Sub(h, Bk.Term.Var{z0}), h, hf)
+      tg3n.ns(tg3n.Sub<h, Bk.Term.Var{z0}>, h, hf)
     case Bk.Term.Ref{+z0}:
-      tg3n.ns(tg3n.Sub(h, Bk.Term.Ref{z0}), h, hf)
+      tg3n.ns(tg3n.Sub<h, Bk.Term.Ref{z0}>, h, hf)
     case Bk.Term.Ann{+z0, +z1}:
-      tg3n.ns(tg3n.Sub(h, Bk.Term.Ann{z0, z1}), h, hf)
+      tg3n.ns(tg3n.Sub<h, Bk.Term.Ann{z0, z1}>, h, hf)
     case Bk.Term.Let{+z0, +z1, +z2}:
-      tg3n.ns(tg3n.Sub(h, Bk.Term.Let{z0, z1, z2}), h, hf)
+      tg3n.ns(tg3n.Sub<h, Bk.Term.Let{z0, z1, z2}>, h, hf)
     case Bk.Term.Typ{+z0}:
-      tg3n.ns(tg3n.Sub(h, Bk.Term.Typ{z0}), h, hf)
+      tg3n.ns(tg3n.Sub<h, Bk.Term.Typ{z0}>, h, hf)
     case Bk.Term.Min{+z0, +z1}:
-      tg3n.ns(tg3n.Sub(h, Bk.Term.Min{z0, z1}), h, hf)
+      tg3n.ns(tg3n.Sub<h, Bk.Term.Min{z0, z1}>, h, hf)
     case Bk.Term.All{+z0, +z1, +z2}:
-      tg3n.ns(tg3n.Sub(h, Bk.Term.All{z0, z1, z2}), h, hf)
+      tg3n.ns(tg3n.Sub<h, Bk.Term.All{z0, z1, z2}>, h, hf)
     case Bk.Term.Lam{+z0, +z1}:
-      tg3n.ns(tg3n.Sub(h, Bk.Term.Lam{z0, z1}), h, hf)
+      tg3n.ns(tg3n.Sub<h, Bk.Term.Lam{z0, z1}>, h, hf)
     case Bk.Term.App{+z0, +z1, +z2}:
-      tg3n.ns(tg3n.Sub(h, Bk.Term.App{z0, z1, z2}), h, hf)
+      tg3n.ns(tg3n.Sub<h, Bk.Term.App{z0, z1, z2}>, h, hf)
     case Bk.Term.Sig{+z0, +z1, +z2}:
-      tg3n.ns(tg3n.Sub(h, Bk.Term.Sig{z0, z1, z2}), h, hf)
+      tg3n.ns(tg3n.Sub<h, Bk.Term.Sig{z0, z1, z2}>, h, hf)
     case Bk.Term.Tup{+z0, +z1, +z2}:
-      tg3n.ns(tg3n.Sub(h, Bk.Term.Tup{z0, z1, z2}), h, hf)
+      tg3n.ns(tg3n.Sub<h, Bk.Term.Tup{z0, z1, z2}>, h, hf)
     case Bk.Term.Prj{+z0}:
-      tg3n.ns(tg3n.Sub(h, Bk.Term.Prj{z0}), h, hf)
+      tg3n.ns(tg3n.Sub<h, Bk.Term.Prj{z0}>, h, hf)
     case Bk.Term.Enu{+z0}:
-      tg3n.ns(tg3n.Sub(h, Bk.Term.Enu{z0}), h, hf)
+      tg3n.ns(tg3n.Sub<h, Bk.Term.Enu{z0}>, h, hf)
     case Bk.Term.Lab{+z0}:
-      tg3n.ns(tg3n.Sub(h, Bk.Term.Lab{z0}), h, hf)
+      tg3n.ns(tg3n.Sub<h, Bk.Term.Lab{z0}>, h, hf)
     case Bk.Term.Efq{}:
-      tg3n.ns(tg3n.Sub(h, Bk.Term.Efq{}), h, hf)
+      tg3n.ns(tg3n.Sub<h, Bk.Term.Efq{}>, h, hf)
     case Bk.Term.Eql{+z0, +z1, +z2}:
-      tg3n.ns(tg3n.Sub(h, Bk.Term.Eql{z0, z1, z2}), h, hf)
+      tg3n.ns(tg3n.Sub<h, Bk.Term.Eql{z0, z1, z2}>, h, hf)
     case Bk.Term.Rfl{}:
-      tg3n.ns(tg3n.Sub(h, Bk.Term.Rfl{}), h, hf)
+      tg3n.ns(tg3n.Sub<h, Bk.Term.Rfl{}>, h, hf)
     case Bk.Term.Rwt{+z0, +z1, +z2}:
-      tg3n.ns(tg3n.Sub(h, Bk.Term.Rwt{z0, z1, z2}), h, hf)
+      tg3n.ns(tg3n.Sub<h, Bk.Term.Rwt{z0, z1, z2}>, h, hf)
 
 
 def tg3n.strip_walk(n: Nat, h: Bk.Term, +a: Bk.Term, +e: List<&2, Bk.Term>, +q: Bk.Quan, +ys: List<&2, El.Arg>,
@@ -482,91 +483,107 @@ def tg3n.strip_walk(n: Nat, h: Bk.Term, +a: Bk.Term, +e: List<&2, Bk.Term>, +q: 
           tg3n.ns({El.Eval.walk(Bk.Term.Rwt{z0, z1, z2}, e, tg3n.U(q, 1n+p, ys)) == El.Eval.walk(a, e, ys) : Maybe<Maybe<Bk.Term>>}, a, hs)
 
 def tg3n.strip_sub(n: Nat, +h: Bk.Term, +a: Bk.Term,
-  +hs: {Cg.Cg.strip_units(n, h) == Some{a} : Maybe<&2, Bk.Term>}) -> tg3n.Sub(a, h):
+  +hs: {Cg.Cg.strip_units(n, h) == Some{a} : Maybe<&2, Bk.Term>}) -> tg3n.Sub<a, h>:
   match n:
     case 0n:
-      (%tg3n.ss(h, a, hs) : tg3n.Sub(_, h); tg3n.sub_refl(h))
+      (%tg3n.ss(h, a, hs) : tg3n.Sub<_, h>; tg3n.sub_refl(h))
     case 1n++p:
       match h:
         case Bk.Term.Mat{+k, +h1, mm}:
           match mm:
             case Bk.Term.Efq{}:
-              K.bool.case(Sd.Name.is_eq(k, Pg.Program.name.unit()), tg3n.Sub(a, Bk.Term.Mat{k, h1, Bk.Term.Efq{}}),
+              K.bool.case(Sd.Name.is_eq(k, Pg.Program.name.unit()), tg3n.Sub<a, Bk.Term.Mat{k, h1, Bk.Term.Efq{}}>,
                 +ht =>
                   tg3n.sub_trans(a, h1, Bk.Term.Mat{k, h1, Bk.Term.Efq{}},
                     tg3n.strip_sub(p, h1, a, (%ht : {Mc.Img.maybe_if(Bk.Term, _, u => Cg.Cg.strip_units(p, h1), u => None{}) == Some{a} : Maybe<&2, Bk.Term>}; hs)),
                     tg3n.sub_mh(k, h1, Bk.Term.Efq{})),
                 +hf =>
-                  tg3n.ns(tg3n.Sub(a, Bk.Term.Mat{k, h1, Bk.Term.Efq{}}), a, (%hf : {Mc.Img.maybe_if(Bk.Term, _, u => Cg.Cg.strip_units(p, h1), u => None{}) == Some{a} : Maybe<&2, Bk.Term>}; hs)))
+                  tg3n.ns(tg3n.Sub<a, Bk.Term.Mat{k, h1, Bk.Term.Efq{}}>, a, (%hf : {Mc.Img.maybe_if(Bk.Term, _, u => Cg.Cg.strip_units(p, h1), u => None{}) == Some{a} : Maybe<&2, Bk.Term>}; hs)))
             case Bk.Term.Var{+w0}:
-              tg3n.ns(tg3n.Sub(a, Bk.Term.Mat{k, h1, Bk.Term.Var{w0}}), a, hs)
+              tg3n.ns(tg3n.Sub<a, Bk.Term.Mat{k, h1, Bk.Term.Var{w0}}>, a, hs)
             case Bk.Term.Ref{+w0}:
-              tg3n.ns(tg3n.Sub(a, Bk.Term.Mat{k, h1, Bk.Term.Ref{w0}}), a, hs)
+              tg3n.ns(tg3n.Sub<a, Bk.Term.Mat{k, h1, Bk.Term.Ref{w0}}>, a, hs)
             case Bk.Term.Ann{+w0, +w1}:
-              tg3n.ns(tg3n.Sub(a, Bk.Term.Mat{k, h1, Bk.Term.Ann{w0, w1}}), a, hs)
+              tg3n.ns(tg3n.Sub<a, Bk.Term.Mat{k, h1, Bk.Term.Ann{w0, w1}}>, a, hs)
             case Bk.Term.Let{+w0, +w1, +w2}:
-              tg3n.ns(tg3n.Sub(a, Bk.Term.Mat{k, h1, Bk.Term.Let{w0, w1, w2}}), a, hs)
+              tg3n.ns(tg3n.Sub<a, Bk.Term.Mat{k, h1, Bk.Term.Let{w0, w1, w2}}>, a, hs)
             case Bk.Term.Typ{+w0}:
-              tg3n.ns(tg3n.Sub(a, Bk.Term.Mat{k, h1, Bk.Term.Typ{w0}}), a, hs)
+              tg3n.ns(tg3n.Sub<a, Bk.Term.Mat{k, h1, Bk.Term.Typ{w0}}>, a, hs)
             case Bk.Term.Min{+w0, +w1}:
-              tg3n.ns(tg3n.Sub(a, Bk.Term.Mat{k, h1, Bk.Term.Min{w0, w1}}), a, hs)
+              tg3n.ns(tg3n.Sub<a, Bk.Term.Mat{k, h1, Bk.Term.Min{w0, w1}}>, a, hs)
             case Bk.Term.All{+w0, +w1, +w2}:
-              tg3n.ns(tg3n.Sub(a, Bk.Term.Mat{k, h1, Bk.Term.All{w0, w1, w2}}), a, hs)
+              tg3n.ns(tg3n.Sub<a, Bk.Term.Mat{k, h1, Bk.Term.All{w0, w1, w2}}>, a, hs)
             case Bk.Term.Lam{+w0, +w1}:
-              tg3n.ns(tg3n.Sub(a, Bk.Term.Mat{k, h1, Bk.Term.Lam{w0, w1}}), a, hs)
+              tg3n.ns(tg3n.Sub<a, Bk.Term.Mat{k, h1, Bk.Term.Lam{w0, w1}}>, a, hs)
             case Bk.Term.App{+w0, +w1, +w2}:
-              tg3n.ns(tg3n.Sub(a, Bk.Term.Mat{k, h1, Bk.Term.App{w0, w1, w2}}), a, hs)
+              tg3n.ns(tg3n.Sub<a, Bk.Term.Mat{k, h1, Bk.Term.App{w0, w1, w2}}>, a, hs)
             case Bk.Term.Sig{+w0, +w1, +w2}:
-              tg3n.ns(tg3n.Sub(a, Bk.Term.Mat{k, h1, Bk.Term.Sig{w0, w1, w2}}), a, hs)
+              tg3n.ns(tg3n.Sub<a, Bk.Term.Mat{k, h1, Bk.Term.Sig{w0, w1, w2}}>, a, hs)
             case Bk.Term.Tup{+w0, +w1, +w2}:
-              tg3n.ns(tg3n.Sub(a, Bk.Term.Mat{k, h1, Bk.Term.Tup{w0, w1, w2}}), a, hs)
+              tg3n.ns(tg3n.Sub<a, Bk.Term.Mat{k, h1, Bk.Term.Tup{w0, w1, w2}}>, a, hs)
             case Bk.Term.Prj{+w0}:
-              tg3n.ns(tg3n.Sub(a, Bk.Term.Mat{k, h1, Bk.Term.Prj{w0}}), a, hs)
+              tg3n.ns(tg3n.Sub<a, Bk.Term.Mat{k, h1, Bk.Term.Prj{w0}}>, a, hs)
             case Bk.Term.Enu{+w0}:
-              tg3n.ns(tg3n.Sub(a, Bk.Term.Mat{k, h1, Bk.Term.Enu{w0}}), a, hs)
+              tg3n.ns(tg3n.Sub<a, Bk.Term.Mat{k, h1, Bk.Term.Enu{w0}}>, a, hs)
             case Bk.Term.Lab{+w0}:
-              tg3n.ns(tg3n.Sub(a, Bk.Term.Mat{k, h1, Bk.Term.Lab{w0}}), a, hs)
+              tg3n.ns(tg3n.Sub<a, Bk.Term.Mat{k, h1, Bk.Term.Lab{w0}}>, a, hs)
             case Bk.Term.Mat{+w0, +w1, +w2}:
-              tg3n.ns(tg3n.Sub(a, Bk.Term.Mat{k, h1, Bk.Term.Mat{w0, w1, w2}}), a, hs)
+              tg3n.ns(tg3n.Sub<a, Bk.Term.Mat{k, h1, Bk.Term.Mat{w0, w1, w2}}>, a, hs)
             case Bk.Term.Eql{+w0, +w1, +w2}:
-              tg3n.ns(tg3n.Sub(a, Bk.Term.Mat{k, h1, Bk.Term.Eql{w0, w1, w2}}), a, hs)
+              tg3n.ns(tg3n.Sub<a, Bk.Term.Mat{k, h1, Bk.Term.Eql{w0, w1, w2}}>, a, hs)
             case Bk.Term.Rfl{}:
-              tg3n.ns(tg3n.Sub(a, Bk.Term.Mat{k, h1, Bk.Term.Rfl{}}), a, hs)
+              tg3n.ns(tg3n.Sub<a, Bk.Term.Mat{k, h1, Bk.Term.Rfl{}}>, a, hs)
             case Bk.Term.Rwt{+w0, +w1, +w2}:
-              tg3n.ns(tg3n.Sub(a, Bk.Term.Mat{k, h1, Bk.Term.Rwt{w0, w1, w2}}), a, hs)
+              tg3n.ns(tg3n.Sub<a, Bk.Term.Mat{k, h1, Bk.Term.Rwt{w0, w1, w2}}>, a, hs)
         case Bk.Term.Var{+z0}:
-          tg3n.ns(tg3n.Sub(a, Bk.Term.Var{z0}), a, hs)
+          tg3n.ns(tg3n.Sub<a, Bk.Term.Var{z0}>, a, hs)
         case Bk.Term.Ref{+z0}:
-          tg3n.ns(tg3n.Sub(a, Bk.Term.Ref{z0}), a, hs)
+          tg3n.ns(tg3n.Sub<a, Bk.Term.Ref{z0}>, a, hs)
         case Bk.Term.Ann{+z0, +z1}:
-          tg3n.ns(tg3n.Sub(a, Bk.Term.Ann{z0, z1}), a, hs)
+          tg3n.ns(tg3n.Sub<a, Bk.Term.Ann{z0, z1}>, a, hs)
         case Bk.Term.Let{+z0, +z1, +z2}:
-          tg3n.ns(tg3n.Sub(a, Bk.Term.Let{z0, z1, z2}), a, hs)
+          tg3n.ns(tg3n.Sub<a, Bk.Term.Let{z0, z1, z2}>, a, hs)
         case Bk.Term.Typ{+z0}:
-          tg3n.ns(tg3n.Sub(a, Bk.Term.Typ{z0}), a, hs)
+          tg3n.ns(tg3n.Sub<a, Bk.Term.Typ{z0}>, a, hs)
         case Bk.Term.Min{+z0, +z1}:
-          tg3n.ns(tg3n.Sub(a, Bk.Term.Min{z0, z1}), a, hs)
+          tg3n.ns(tg3n.Sub<a, Bk.Term.Min{z0, z1}>, a, hs)
         case Bk.Term.All{+z0, +z1, +z2}:
-          tg3n.ns(tg3n.Sub(a, Bk.Term.All{z0, z1, z2}), a, hs)
+          tg3n.ns(tg3n.Sub<a, Bk.Term.All{z0, z1, z2}>, a, hs)
         case Bk.Term.Lam{+z0, +z1}:
-          tg3n.ns(tg3n.Sub(a, Bk.Term.Lam{z0, z1}), a, hs)
+          tg3n.ns(tg3n.Sub<a, Bk.Term.Lam{z0, z1}>, a, hs)
         case Bk.Term.App{+z0, +z1, +z2}:
-          tg3n.ns(tg3n.Sub(a, Bk.Term.App{z0, z1, z2}), a, hs)
+          tg3n.ns(tg3n.Sub<a, Bk.Term.App{z0, z1, z2}>, a, hs)
         case Bk.Term.Sig{+z0, +z1, +z2}:
-          tg3n.ns(tg3n.Sub(a, Bk.Term.Sig{z0, z1, z2}), a, hs)
+          tg3n.ns(tg3n.Sub<a, Bk.Term.Sig{z0, z1, z2}>, a, hs)
         case Bk.Term.Tup{+z0, +z1, +z2}:
-          tg3n.ns(tg3n.Sub(a, Bk.Term.Tup{z0, z1, z2}), a, hs)
+          tg3n.ns(tg3n.Sub<a, Bk.Term.Tup{z0, z1, z2}>, a, hs)
         case Bk.Term.Prj{+z0}:
-          tg3n.ns(tg3n.Sub(a, Bk.Term.Prj{z0}), a, hs)
+          tg3n.ns(tg3n.Sub<a, Bk.Term.Prj{z0}>, a, hs)
         case Bk.Term.Enu{+z0}:
-          tg3n.ns(tg3n.Sub(a, Bk.Term.Enu{z0}), a, hs)
+          tg3n.ns(tg3n.Sub<a, Bk.Term.Enu{z0}>, a, hs)
         case Bk.Term.Lab{+z0}:
-          tg3n.ns(tg3n.Sub(a, Bk.Term.Lab{z0}), a, hs)
+          tg3n.ns(tg3n.Sub<a, Bk.Term.Lab{z0}>, a, hs)
         case Bk.Term.Efq{}:
-          tg3n.ns(tg3n.Sub(a, Bk.Term.Efq{}), a, hs)
+          tg3n.ns(tg3n.Sub<a, Bk.Term.Efq{}>, a, hs)
         case Bk.Term.Eql{+z0, +z1, +z2}:
-          tg3n.ns(tg3n.Sub(a, Bk.Term.Eql{z0, z1, z2}), a, hs)
+          tg3n.ns(tg3n.Sub<a, Bk.Term.Eql{z0, z1, z2}>, a, hs)
         case Bk.Term.Rfl{}:
-          tg3n.ns(tg3n.Sub(a, Bk.Term.Rfl{}), a, hs)
+          tg3n.ns(tg3n.Sub<a, Bk.Term.Rfl{}>, a, hs)
         case Bk.Term.Rwt{+z0, +z1, +z2}:
-          tg3n.ns(tg3n.Sub(a, Bk.Term.Rwt{z0, z1, z2}), a, hs)
+          tg3n.ns(tg3n.Sub<a, Bk.Term.Rwt{z0, z1, z2}>, a, hs)
+
+# =============================================================================
+# 9. The nat switch
+# =============================================================================
+
+def tg3n.nat(
+  +x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +nregs: Nat, +ctx: Cg.Cg.Ctx, +sbody: Bk.Term,
+  +fx: STM.STM.Fx<x, meta, extra, ctx, sbody>, +f: Nat,
+  +env: List<&2, Nat>, +scruts: List<&2, Cg.Cg.Scrut>, +owned: List<&2, Nat>, +next_p: Nat, +nr: Nat,
+  +r: Nat,
+  +body: Bk.Term,
+  +ih: STM.STM.IH<x, meta, extra, nregs, ctx, sbody, f>,
+  +nm: Cg.Cg.NatMatch,
+  +hm: {Cg.Cg.peel_nat(16n, Bk.Term.Prj{body}, 0n, Nil{}) == Some{nm} : Maybe<&2, Cg.Cg.NatMatch>}
+) -> G3.tg3.G(x, meta, extra, nregs, ctx, sbody, f, env, scruts, owned, next_p, nr, r, body, Some{nm}):
+  ?TODO

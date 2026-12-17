@@ -80,17 +80,18 @@ def tg3m.cs_of_sok(
   +e1 => +e2 => +e3 => +hp => +hhd => hw => htb => hfr => her => +v => +hv => +hz =>
     h(st, L, es, ss, os, p_args, rs_caller, sp, fs, bd, loop_in, e1, e2, e3, hp, hhd, hw, htb, hfr, her)
 
-# pick the branch of an if by the value of its condition
+# pick the branch of an if by the value of its condition; the linear facts go to the branch taken
 def tg3m.if_pick(z: Bool, +x: Hp.Cx, bd: SS.Bound, +funcs: List<&2, Cr.Cir.Func>, +s1: Cr.Cir.Stmt, +s2: Cr.Cir.Stmt,
-  +st: Cr.Cir.State, -Q: Cr.Cir.State -> Type,
-  h1: {z == False{} : Bool} -> SS.Exec(x, bd, funcs, s1, st, Q),
-  h2: {z == True{} : Bool} -> SS.Exec(x, bd, funcs, s2, st, Q)) ->
+  +st: Cr.Cir.State, -Q: Cr.Cir.State -> Type, -T1: Type, -T2: Type, -T3: Type, -T4: Type,
+  a1: T1, a2: T2, a3: T3, a4: T4,
+  h1: T1 -> T2 -> T3 -> T4 -> {z == False{} : Bool} -> SS.Exec(x, bd, funcs, s1, st, Q),
+  h2: T1 -> T2 -> T3 -> T4 -> {z == True{} : Bool} -> SS.Exec(x, bd, funcs, s2, st, Q)) ->
   SS.Exec(x, bd, funcs, Bool.pick(Cr.Cir.Stmt, z, s2, s1), st, Q):
   match z:
     case True{}:
-      h2({==})
+      h2(a1, a2, a3, a4, {==})
     case False{}:
-      h1({==})
+      h1(a1, a2, a3, a4, {==})
 
 # an if node: each branch under its condition value; mr is the max, ul the or
 def tg3m.if_sok(
@@ -131,13 +132,16 @@ def tg3m.if_sok(
         st2 => ST.TreePost(x, meta, nregs, sk, ar, qm, U, loop_in, st, p_args, rs_caller, sp, fs, bd, st2), hv,
         tg3m.if_pick(U32.is_zero(v), x, bd, R.Funcs(extra), s1, s2, st,
           st2 => ST.TreePost(x, meta, nregs, sk, ar, qm, U, loop_in, st, p_args, rs_caller, sp, fs, bd, st2),
-          +hz => ST.st.exec.wk(x, bd, R.Funcs(extra), s1, st,
+          STM.stm.W(Hp.Cx.ds(x), t, es, ss, next_p, p_args, sbody),
+          SS.TermBound(Hp.Cx.ds(x), SS.CallTerm(sk, p_args), bd), SS.FRoom(x, rs_caller, fs, bd), SS.ERoom(L, t, bd),
+          hw, htb, hfr, her,
+          hw => htb => hfr => her => +hz => ST.st.exec.wk(x, bd, R.Funcs(extra), s1, st,
             st2 => ST.TreePost(x, meta, nregs, sk, ar, qm, ul1, loop_in, st, p_args, rs_caller, sp, fs, bd, st2),
             st2 => ST.TreePost(x, meta, nregs, sk, ar, qm, U, loop_in, st, p_args, rs_caller, sp, fs, bd, st2),
             st2 => q => G2.tg2.post_ul(x, meta, nregs, sk, ar, qm, ul1, U, loop_in, st, p_args, rs_caller, sp, fs, bd, st2,
               G2.tg2.imp_or_l(ul1, ul2), q),
             h1(st, L, es, ss, os, p_args, rs_caller, sp, fs, bd, loop_in, e1, e2, e3, hp1, hhd, hw, htb, hfr, her, v, hv, hz)),
-          +hz => ST.st.exec.wk(x, bd, R.Funcs(extra), s2, st,
+          hw => htb => hfr => her => +hz => ST.st.exec.wk(x, bd, R.Funcs(extra), s2, st,
             st2 => ST.TreePost(x, meta, nregs, sk, ar, qm, ul2, loop_in, st, p_args, rs_caller, sp, fs, bd, st2),
             st2 => ST.TreePost(x, meta, nregs, sk, ar, qm, U, loop_in, st, p_args, rs_caller, sp, fs, bd, st2),
             st2 => q => G2.tg2.post_ul(x, meta, nregs, sk, ar, qm, ul2, U, loop_in, st, p_args, rs_caller, sp, fs, bd, st2,
@@ -419,7 +423,83 @@ def tg3m.cw(
           owned, next_p, 1n+nr, Cg.Cg.TTask.tree{bcon2})),
         tg3m.ih_tree(x, meta, extra, nregs, ctx, sbody, f, ih, env, Con{Cg.Cg.Scrut.cell{nr}, Con{Cg.Cg.Scrut.word_tail{r, 1}, scruts}},
           owned, next_p, 1n+nr, bcon2))
-    case _ _ _:
+    case None{} None{} _:
+      tg3m.none_b(x, meta, extra, nregs, ctx, sbody, fx, env, scruts, owned, next_p, nr, r, mk, mh, mm, arms, miss, hcm,
+        Cg.Cg.tres.out(Cg.Cg.tree(f, ctx, env, scruts, owned, next_p, 3n+nr, Cg.Cg.TTask.mat_chain{nr, 1n+nr, 2n+nr, 0, arms, miss})),
+        tg3m.ih_chain(x, meta, extra, nregs, ctx, sbody, f, ih, env, scruts, owned, next_p, nr, 0, arms, miss))
+    case None{} Some{_} None{}:
+      tg3m.none_b(x, meta, extra, nregs, ctx, sbody, fx, env, scruts, owned, next_p, nr, r, mk, mh, mm, arms, miss, hcm,
+        Cg.Cg.tres.out(Cg.Cg.tree(f, ctx, env, scruts, owned, next_p, 3n+nr, Cg.Cg.TTask.mat_chain{nr, 1n+nr, 2n+nr, 0, arms, miss})),
+        tg3m.ih_chain(x, meta, extra, nregs, ctx, sbody, f, ih, env, scruts, owned, next_p, nr, 0, arms, miss))
+    case None{} Some{_} Some{Bk.Term.Var{_}}:
+      tg3m.none_b(x, meta, extra, nregs, ctx, sbody, fx, env, scruts, owned, next_p, nr, r, mk, mh, mm, arms, miss, hcm,
+        Cg.Cg.tres.out(Cg.Cg.tree(f, ctx, env, scruts, owned, next_p, 3n+nr, Cg.Cg.TTask.mat_chain{nr, 1n+nr, 2n+nr, 0, arms, miss})),
+        tg3m.ih_chain(x, meta, extra, nregs, ctx, sbody, f, ih, env, scruts, owned, next_p, nr, 0, arms, miss))
+    case None{} Some{_} Some{Bk.Term.Ref{_}}:
+      tg3m.none_b(x, meta, extra, nregs, ctx, sbody, fx, env, scruts, owned, next_p, nr, r, mk, mh, mm, arms, miss, hcm,
+        Cg.Cg.tres.out(Cg.Cg.tree(f, ctx, env, scruts, owned, next_p, 3n+nr, Cg.Cg.TTask.mat_chain{nr, 1n+nr, 2n+nr, 0, arms, miss})),
+        tg3m.ih_chain(x, meta, extra, nregs, ctx, sbody, f, ih, env, scruts, owned, next_p, nr, 0, arms, miss))
+    case None{} Some{_} Some{Bk.Term.Ann{_, _}}:
+      tg3m.none_b(x, meta, extra, nregs, ctx, sbody, fx, env, scruts, owned, next_p, nr, r, mk, mh, mm, arms, miss, hcm,
+        Cg.Cg.tres.out(Cg.Cg.tree(f, ctx, env, scruts, owned, next_p, 3n+nr, Cg.Cg.TTask.mat_chain{nr, 1n+nr, 2n+nr, 0, arms, miss})),
+        tg3m.ih_chain(x, meta, extra, nregs, ctx, sbody, f, ih, env, scruts, owned, next_p, nr, 0, arms, miss))
+    case None{} Some{_} Some{Bk.Term.Let{_, _, _}}:
+      tg3m.none_b(x, meta, extra, nregs, ctx, sbody, fx, env, scruts, owned, next_p, nr, r, mk, mh, mm, arms, miss, hcm,
+        Cg.Cg.tres.out(Cg.Cg.tree(f, ctx, env, scruts, owned, next_p, 3n+nr, Cg.Cg.TTask.mat_chain{nr, 1n+nr, 2n+nr, 0, arms, miss})),
+        tg3m.ih_chain(x, meta, extra, nregs, ctx, sbody, f, ih, env, scruts, owned, next_p, nr, 0, arms, miss))
+    case None{} Some{_} Some{Bk.Term.Typ{_}}:
+      tg3m.none_b(x, meta, extra, nregs, ctx, sbody, fx, env, scruts, owned, next_p, nr, r, mk, mh, mm, arms, miss, hcm,
+        Cg.Cg.tres.out(Cg.Cg.tree(f, ctx, env, scruts, owned, next_p, 3n+nr, Cg.Cg.TTask.mat_chain{nr, 1n+nr, 2n+nr, 0, arms, miss})),
+        tg3m.ih_chain(x, meta, extra, nregs, ctx, sbody, f, ih, env, scruts, owned, next_p, nr, 0, arms, miss))
+    case None{} Some{_} Some{Bk.Term.Min{_, _}}:
+      tg3m.none_b(x, meta, extra, nregs, ctx, sbody, fx, env, scruts, owned, next_p, nr, r, mk, mh, mm, arms, miss, hcm,
+        Cg.Cg.tres.out(Cg.Cg.tree(f, ctx, env, scruts, owned, next_p, 3n+nr, Cg.Cg.TTask.mat_chain{nr, 1n+nr, 2n+nr, 0, arms, miss})),
+        tg3m.ih_chain(x, meta, extra, nregs, ctx, sbody, f, ih, env, scruts, owned, next_p, nr, 0, arms, miss))
+    case None{} Some{_} Some{Bk.Term.All{_, _, _}}:
+      tg3m.none_b(x, meta, extra, nregs, ctx, sbody, fx, env, scruts, owned, next_p, nr, r, mk, mh, mm, arms, miss, hcm,
+        Cg.Cg.tres.out(Cg.Cg.tree(f, ctx, env, scruts, owned, next_p, 3n+nr, Cg.Cg.TTask.mat_chain{nr, 1n+nr, 2n+nr, 0, arms, miss})),
+        tg3m.ih_chain(x, meta, extra, nregs, ctx, sbody, f, ih, env, scruts, owned, next_p, nr, 0, arms, miss))
+    case None{} Some{_} Some{Bk.Term.Lam{_, _}}:
+      tg3m.none_b(x, meta, extra, nregs, ctx, sbody, fx, env, scruts, owned, next_p, nr, r, mk, mh, mm, arms, miss, hcm,
+        Cg.Cg.tres.out(Cg.Cg.tree(f, ctx, env, scruts, owned, next_p, 3n+nr, Cg.Cg.TTask.mat_chain{nr, 1n+nr, 2n+nr, 0, arms, miss})),
+        tg3m.ih_chain(x, meta, extra, nregs, ctx, sbody, f, ih, env, scruts, owned, next_p, nr, 0, arms, miss))
+    case None{} Some{_} Some{Bk.Term.App{_, _, _}}:
+      tg3m.none_b(x, meta, extra, nregs, ctx, sbody, fx, env, scruts, owned, next_p, nr, r, mk, mh, mm, arms, miss, hcm,
+        Cg.Cg.tres.out(Cg.Cg.tree(f, ctx, env, scruts, owned, next_p, 3n+nr, Cg.Cg.TTask.mat_chain{nr, 1n+nr, 2n+nr, 0, arms, miss})),
+        tg3m.ih_chain(x, meta, extra, nregs, ctx, sbody, f, ih, env, scruts, owned, next_p, nr, 0, arms, miss))
+    case None{} Some{_} Some{Bk.Term.Sig{_, _, _}}:
+      tg3m.none_b(x, meta, extra, nregs, ctx, sbody, fx, env, scruts, owned, next_p, nr, r, mk, mh, mm, arms, miss, hcm,
+        Cg.Cg.tres.out(Cg.Cg.tree(f, ctx, env, scruts, owned, next_p, 3n+nr, Cg.Cg.TTask.mat_chain{nr, 1n+nr, 2n+nr, 0, arms, miss})),
+        tg3m.ih_chain(x, meta, extra, nregs, ctx, sbody, f, ih, env, scruts, owned, next_p, nr, 0, arms, miss))
+    case None{} Some{_} Some{Bk.Term.Tup{_, _, _}}:
+      tg3m.none_b(x, meta, extra, nregs, ctx, sbody, fx, env, scruts, owned, next_p, nr, r, mk, mh, mm, arms, miss, hcm,
+        Cg.Cg.tres.out(Cg.Cg.tree(f, ctx, env, scruts, owned, next_p, 3n+nr, Cg.Cg.TTask.mat_chain{nr, 1n+nr, 2n+nr, 0, arms, miss})),
+        tg3m.ih_chain(x, meta, extra, nregs, ctx, sbody, f, ih, env, scruts, owned, next_p, nr, 0, arms, miss))
+    case None{} Some{_} Some{Bk.Term.Mat{_, _, _}}:
+      tg3m.none_b(x, meta, extra, nregs, ctx, sbody, fx, env, scruts, owned, next_p, nr, r, mk, mh, mm, arms, miss, hcm,
+        Cg.Cg.tres.out(Cg.Cg.tree(f, ctx, env, scruts, owned, next_p, 3n+nr, Cg.Cg.TTask.mat_chain{nr, 1n+nr, 2n+nr, 0, arms, miss})),
+        tg3m.ih_chain(x, meta, extra, nregs, ctx, sbody, f, ih, env, scruts, owned, next_p, nr, 0, arms, miss))
+    case None{} Some{_} Some{Bk.Term.Enu{_}}:
+      tg3m.none_b(x, meta, extra, nregs, ctx, sbody, fx, env, scruts, owned, next_p, nr, r, mk, mh, mm, arms, miss, hcm,
+        Cg.Cg.tres.out(Cg.Cg.tree(f, ctx, env, scruts, owned, next_p, 3n+nr, Cg.Cg.TTask.mat_chain{nr, 1n+nr, 2n+nr, 0, arms, miss})),
+        tg3m.ih_chain(x, meta, extra, nregs, ctx, sbody, f, ih, env, scruts, owned, next_p, nr, 0, arms, miss))
+    case None{} Some{_} Some{Bk.Term.Lab{_}}:
+      tg3m.none_b(x, meta, extra, nregs, ctx, sbody, fx, env, scruts, owned, next_p, nr, r, mk, mh, mm, arms, miss, hcm,
+        Cg.Cg.tres.out(Cg.Cg.tree(f, ctx, env, scruts, owned, next_p, 3n+nr, Cg.Cg.TTask.mat_chain{nr, 1n+nr, 2n+nr, 0, arms, miss})),
+        tg3m.ih_chain(x, meta, extra, nregs, ctx, sbody, f, ih, env, scruts, owned, next_p, nr, 0, arms, miss))
+    case None{} Some{_} Some{Bk.Term.Efq{}}:
+      tg3m.none_b(x, meta, extra, nregs, ctx, sbody, fx, env, scruts, owned, next_p, nr, r, mk, mh, mm, arms, miss, hcm,
+        Cg.Cg.tres.out(Cg.Cg.tree(f, ctx, env, scruts, owned, next_p, 3n+nr, Cg.Cg.TTask.mat_chain{nr, 1n+nr, 2n+nr, 0, arms, miss})),
+        tg3m.ih_chain(x, meta, extra, nregs, ctx, sbody, f, ih, env, scruts, owned, next_p, nr, 0, arms, miss))
+    case None{} Some{_} Some{Bk.Term.Eql{_, _, _}}:
+      tg3m.none_b(x, meta, extra, nregs, ctx, sbody, fx, env, scruts, owned, next_p, nr, r, mk, mh, mm, arms, miss, hcm,
+        Cg.Cg.tres.out(Cg.Cg.tree(f, ctx, env, scruts, owned, next_p, 3n+nr, Cg.Cg.TTask.mat_chain{nr, 1n+nr, 2n+nr, 0, arms, miss})),
+        tg3m.ih_chain(x, meta, extra, nregs, ctx, sbody, f, ih, env, scruts, owned, next_p, nr, 0, arms, miss))
+    case None{} Some{_} Some{Bk.Term.Rfl{}}:
+      tg3m.none_b(x, meta, extra, nregs, ctx, sbody, fx, env, scruts, owned, next_p, nr, r, mk, mh, mm, arms, miss, hcm,
+        Cg.Cg.tres.out(Cg.Cg.tree(f, ctx, env, scruts, owned, next_p, 3n+nr, Cg.Cg.TTask.mat_chain{nr, 1n+nr, 2n+nr, 0, arms, miss})),
+        tg3m.ih_chain(x, meta, extra, nregs, ctx, sbody, f, ih, env, scruts, owned, next_p, nr, 0, arms, miss))
+    case None{} Some{_} Some{Bk.Term.Rwt{_, _, _}}:
       tg3m.none_b(x, meta, extra, nregs, ctx, sbody, fx, env, scruts, owned, next_p, nr, r, mk, mh, mm, arms, miss, hcm,
         Cg.Cg.tres.out(Cg.Cg.tree(f, ctx, env, scruts, owned, next_p, 3n+nr, Cg.Cg.TTask.mat_chain{nr, 1n+nr, 2n+nr, 0, arms, miss})),
         tg3m.ih_chain(x, meta, extra, nregs, ctx, sbody, f, ih, env, scruts, owned, next_p, nr, 0, arms, miss))
