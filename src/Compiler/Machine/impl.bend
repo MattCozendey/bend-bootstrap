@@ -935,23 +935,23 @@ def Fn.walk.prj.con() -> Cr.Cir.Stmt:
           M.set(14n, M.f(2n, M.g(13n))),
           M.when(M.eq(M.tag(M.g(14n)), M.c(T.prj())), M.do([
             M.set(14n, M.f(2n, M.g(14n))),
-            M.if(M.and(M.eq(M.tag(M.g(14n)), M.c(T.lam())),
+            M.when(M.and(M.eq(M.tag(M.g(14n)), M.c(T.lam())),
               M.and(M.ne(M.q(M.g(14n)), M.c(0)),
-                M.and(M.or(M.ne(M.q(M.g(14n)), M.c(2)), M.flag(M.g(12n), F.data())),
-                  M.and(M.eq(M.tag(M.f(2n, M.g(14n))), M.c(T.mat())), M.eq(M.f(2n, M.f(2n, M.g(14n))), M.c(N.unit())))))), M.do([
-              # Case 1: Con{h, t} -> bind both h and t directly
-              M.inc(11n),
-              M.inc(12n),
-              M.set(1n, M.f(1n, M.g(5n))),
-              M.st(1n, M.g(5n), M.g(2n)),
-              M.st(2n, M.g(5n), M.g(11n)),
-              Cr.Cir.Stmt.make{10n, M.f(0n, M.g(5n)), M.g(5n), M.g(12n), M.c(0)},
-              M.set(2n, M.g(10n)),
-              M.set(3n, M.add(M.g(3n), M.c(2))),
-              M.set(0n, M.f(2n, M.f(3n, M.f(2n, M.g(14n))))),
-              M.dec(6n),
-              M.set(16n, M.c(1))]),
-            M.do([
+                M.or(M.ne(M.q(M.g(14n)), M.c(2)), M.flag(M.g(12n), F.data())))),
+              M.when(M.and(M.eq(M.tag(M.f(2n, M.g(14n))), M.c(T.mat())), M.eq(M.f(2n, M.f(2n, M.g(14n))), M.c(N.unit()))), M.do([
+                # Case 1: Con{h, t} -> bind both h and t directly
+                M.inc(11n),
+                M.inc(12n),
+                M.set(1n, M.f(1n, M.g(5n))),
+                M.st(1n, M.g(5n), M.g(2n)),
+                M.st(2n, M.g(5n), M.g(11n)),
+                Cr.Cir.Stmt.make{10n, M.f(0n, M.g(5n)), M.g(5n), M.g(12n), M.c(0)},
+                M.set(2n, M.g(10n)),
+                M.set(3n, M.add(M.g(3n), M.c(2))),
+                M.set(0n, M.f(2n, M.f(3n, M.f(2n, M.g(14n))))),
+                M.dec(6n),
+                M.set(16n, M.c(1))]))),
+            M.when(M.eq(M.g(16n), M.c(0)), M.do([
               # Case 2: Con{h, Pat} (e.g. Book.read.go Con{tag, Con{b, rest}}) -> bind h, push t and ()
               M.inc(11n),
               M.inc(12n),
@@ -1361,10 +1361,12 @@ def M.last(+r: Nat) -> Cr.Cir.Expr:
 def M.read_bool(+r: Nat, +dst: Nat) -> Cr.Cir.Stmt:
   M.if(M.eq(M.g(r), M.c(I.true())), M.set(dst, M.c(1)),
   M.if(M.eq(M.g(r), M.c(I.false())), M.set(dst, M.c(0)),
-  M.if(M.and(M.pair(r), M.and(M.last(r), M.eq(M.tag(M.f(2n, M.g(r))), M.c(T.lab())))), M.do([
-    M.set(dst, M.f(2n, M.f(2n, M.g(r)))),
-    M.if(M.eq(M.g(dst), M.c(N.true())), M.set(dst, M.c(1)),
-      M.if(M.eq(M.g(dst), M.c(N.false())), M.set(dst, M.c(0)), M.set(dst, M.c(2))))]),
+  M.if(M.pair(r),
+    M.if(M.and(M.last(r), M.eq(M.tag(M.f(2n, M.g(r))), M.c(T.lab()))), M.do([
+      M.set(dst, M.f(2n, M.f(2n, M.g(r)))),
+      M.if(M.eq(M.g(dst), M.c(N.true())), M.set(dst, M.c(1)),
+        M.if(M.eq(M.g(dst), M.c(N.false())), M.set(dst, M.c(0)), M.set(dst, M.c(2))))]),
+      M.set(dst, M.c(2))),
     M.set(dst, M.c(2)))))
 
 # fast native 1-arg primitive or 1st-arg partial application for Ref in x, arg in y
@@ -1434,7 +1436,8 @@ def M.prim1() -> Cr.Cir.Stmt:
           M.read_bool(R.y(), R.t3()),
           M.set(R.t2(), M.lt(M.g(R.t3()), M.c(2)))]))))),
       M.when(M.g(R.t2()), M.do([
-        M.make(R.n(), M.header(T.app(), M.g(R.q()), M.c(F.value())), M.g(R.x()), M.g(R.y())),
+        M.make(R.n(), M.or(M.header(T.app(), M.g(R.q()), M.c(F.value())),
+          M.shl(M.max(M.fv(M.g(R.x())), M.fv(M.g(R.y()))), M.c(13))), M.g(R.x()), M.g(R.y())),
         M.set(R.focus(), M.g(R.n())),
         M.set(R.mode(), M.c(1)),
         M.set(R.wok(), M.c(1))]))]))])
@@ -1614,10 +1617,9 @@ def M.redex() -> Cr.Cir.Stmt:
     M.when(M.ne(M.g(R.q()), M.c(0)),
       M.if(M.and(M.eq(M.tag(M.g(R.x())), M.c(T.ref())), M.ne(M.and(M.f(3n, M.g(R.x())), M.c(255)), M.c(0))),
         M.prim1(),
-        M.when(M.and(M.eq(M.tag(M.g(R.x())), M.c(T.app())),
-          M.and(M.ne(M.q(M.g(R.x())), M.c(0)),
-            M.and(M.eq(M.tag(M.f(2n, M.g(R.x()))), M.c(T.ref())), M.ge(M.and(M.f(3n, M.f(2n, M.g(R.x()))), M.c(255)), M.c(12))))),
-          M.prim2()))),
+        M.when(M.and(M.eq(M.tag(M.g(R.x())), M.c(T.app())), M.ne(M.q(M.g(R.x())), M.c(0))),
+          M.when(M.and(M.eq(M.tag(M.f(2n, M.g(R.x()))), M.c(T.ref())), M.ge(M.and(M.f(3n, M.f(2n, M.g(R.x()))), M.c(255)), M.c(12))),
+            M.prim2())))),
     M.when(M.eq(M.g(R.wok()), M.c(0)), M.do([
       # check compiled Cir.Func dispatch (arity 1..4) before allocating K.arg cells
       M.set(R.cs(), M.g(R.y())),
@@ -1856,7 +1858,7 @@ def M.ret.tup() -> Cr.Cir.Stmt:
         M.when(M.pair(R.focus()), M.do([
           M.set(R.t1(), M.f(2n, M.g(R.focus()))),
           M.set(R.t2(), M.f(3n, M.g(R.focus()))),
-          M.when(M.and(M.pair(R.t2()), M.last(R.t2())), M.do([
+          M.when(M.pair(R.t2()), M.when(M.last(R.t2()), M.do([
             M.set(R.t2(), M.f(2n, M.g(R.t2()))),
             M.inc(R.t1()),
             M.inc(R.t2()),
@@ -1864,7 +1866,8 @@ def M.ret.tup() -> Cr.Cir.Stmt:
             M.dec(R.focus()),
             M.make(R.focus(), M.or(M.or(M.header(T.con(), M.c(1), M.c(F.value())), M.data.of(M.g(R.t1()), M.g(R.t2()), M.c(1))),
               M.shl(M.max(M.fv(M.g(R.t1())), M.fv(M.g(R.t2()))), M.c(13))), M.g(R.t1()), M.g(R.t2())),
-            M.set(R.t4(), M.c(1))]))])),
+            M.set(R.t4(), M.c(1))
+          ])))])),
         # 3: N.wnil
         M.when(M.is_lab(M.g(R.focus()), N.unit()), M.do([
           M.dec(R.x()),
@@ -1875,7 +1878,7 @@ def M.ret.tup() -> Cr.Cir.Stmt:
         M.when(M.pair(R.focus()), M.do([
           M.set(R.t1(), M.f(2n, M.g(R.focus()))),
           M.set(R.t2(), M.f(3n, M.g(R.focus()))),
-          M.when(M.and(M.and(M.pair(R.t1()), M.last(R.t1())), M.and(M.pair(R.t2()), M.last(R.t2()))), M.do([
+          M.when(M.and(M.pair(R.t1()), M.pair(R.t2())), M.when(M.and(M.last(R.t1()), M.last(R.t2())), M.do([
             M.set(R.p(), M.f(2n, M.g(R.t1()))),
             M.set(R.k(), M.f(2n, M.g(R.t2()))),
             M.when(M.and(M.eq(M.tag(M.g(R.p())), M.c(T.lab())), M.eq(M.tag(M.g(R.k())), M.c(T.word()))), M.do([
@@ -1889,18 +1892,18 @@ def M.ret.tup() -> Cr.Cir.Stmt:
                 M.if(M.eq(M.g(R.p()), M.c(8)),
                   M.set(R.focus(), M.add(M.c(I.cache()), M.g(R.k()))),
                   M.make(R.focus(), M.c(M.h.word()), M.g(R.p()), M.g(R.k()))),
-                M.set(R.t4(), M.c(1))]))]))]))])),
+                M.set(R.t4(), M.c(1))]))]))])))])),
         # 5..10: unused
         M.nop(), M.nop(), M.nop(), M.nop(), M.nop(), M.nop(),
         # 11: N.u32
-        M.when(M.and(M.pair(R.focus()), M.last(R.focus())), M.do([
+        M.when(M.pair(R.focus()), M.when(M.last(R.focus()), M.do([
           M.set(R.t1(), M.f(2n, M.g(R.focus()))),
           M.when(M.and(M.eq(M.tag(M.g(R.t1())), M.c(T.word())), M.eq(M.f(2n, M.g(R.t1())), M.c(32))), M.do([
             M.set(R.p(), M.f(3n, M.g(R.t1()))),
             M.dec(R.x()),
             M.dec(R.focus()),
             M.make(R.focus(), M.c(M.h.u32()), M.g(R.p()), M.c(0)),
-            M.set(R.t4(), M.c(1))]))])),
+            M.set(R.t4(), M.c(1))]))]))),
         # 12: N.zero
         M.when(M.is_lab(M.g(R.focus()), N.unit()), M.do([
           M.dec(R.x()),
@@ -1908,14 +1911,14 @@ def M.ret.tup() -> Cr.Cir.Stmt:
           M.set(R.focus(), M.c(I.zero())),
           M.set(R.t4(), M.c(1))])),
         # 13: N.succ
-        M.when(M.and(M.pair(R.focus()), M.last(R.focus())), M.do([
+        M.when(M.pair(R.focus()), M.when(M.last(R.focus()), M.do([
           M.set(R.t1(), M.f(2n, M.g(R.focus()))),
           M.when(M.and(M.eq(M.tag(M.g(R.t1())), M.c(T.nat())), M.lt(M.f(2n, M.g(R.t1())), M.c(4294967295))), M.do([
             M.set(R.p(), M.add(M.f(2n, M.g(R.t1())), M.c(1))),
             M.dec(R.x()),
             M.dec(R.focus()),
             M.make(R.focus(), M.c(M.h.nat()), M.g(R.p()), M.c(0)),
-            M.set(R.t4(), M.c(1))]))]))],
+            M.set(R.t4(), M.c(1))]))])))],
         M.nop())])),
     M.when(M.eq(M.g(R.t4()), M.c(0)), M.do([
       M.make(R.n(), M.or(M.or(M.header(T.tup(), M.g(R.q()), M.c(F.value())), M.data.of(M.g(R.x()), M.g(R.focus()), M.g(R.q()))),

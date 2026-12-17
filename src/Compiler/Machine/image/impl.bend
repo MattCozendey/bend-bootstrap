@@ -3512,11 +3512,19 @@ def st.tr.bucket.get.go.f(es: List<&2, Mc.Img.Entry>, +k: List<&2, Word(8n)>, +v
     case Con{Mc.Img.Entry{_, _}, _}:
       {==}
 
+def st.tr.bucket.get.go.t(es: List<&2, Mc.Img.Entry>, +k: List<&2, Word(8n)>, +v: U32) ->
+  {Mc.Img.bucket.get.go(es, k, True{}, v) == Some{v} : Maybe<&2, U32>}:
+  match es:
+    case Nil{}:
+      {==}
+    case Con{Mc.Img.Entry{_, _}, _}:
+      {==}
+
 def st.tr.bucket.get.same(es: List<&2, Mc.Img.Entry>, +k: List<&2, Word(8n)>, +v: U32) ->
   {Mc.Img.bucket.get(Con{Mc.Img.Entry{k, v}, es}, k) == Some{v} : Maybe<&2, U32>}:
   %Equal.sym(Bool, Sd.Name.is_eq(k, k), True{}, st.tr.name.eq.refl(k)) :
     {Mc.Img.bucket.get.go(es, k, _, v) == Some{v} : Maybe<&2, U32>}
-  {==}
+  st.tr.bucket.get.go.t(es, k, v)
 
 def st.tr.bucket.get.other(es: List<&2, Mc.Img.Entry>, +k1: List<&2, Word(8n)>, +k2: List<&2, Word(8n)>, +v: U32,
   +hb: {Sd.Name.is_eq(k1, k2) == False{} : Bool}) ->
@@ -3745,6 +3753,13 @@ def st.tr.pick.none(b0: Bool, b1: Bool) ->
     case True{} True{}:
       {==}
 
+def st.tr.at.none(p: Nat, +h: U32) -> {Mc.Img.trie.at(p, h, Mc.Img.Trie.none{}) == Nil{} : List<&2, Mc.Img.Entry>}:
+  match p:
+    case 0n:
+      {==}
+    case 1n+_:
+      {==}
+
 def st.tr.at.put_at.other(d: Nat, +h1: U32, +h2: U32, t: Mc.Img.Trie, +k1: List<&2, Word(8n)>, +k2: List<&2, Word(8n)>, +v: U32,
   +hb: {Sd.Name.is_eq(k1, k2) == False{} : Bool}) ->
   {Mc.Img.bucket.get(Mc.Img.trie.at(d, h2, Mc.Img.trie.put_at(d, h1, t, k1, v)), k2) ==
@@ -3777,8 +3792,14 @@ def st.tr.at.put_at.other(d: Nat, +h1: U32, +h2: U32, t: Mc.Img.Trie, +k1: List<
               Equal.cong(Mc.Img.Trie, Maybe<&2, U32>, z => Mc.Img.bucket.get(Mc.Img.trie.at(p, U32.shrn(h2, 2n), z), k2),
                 Mc.Img.Trie.none{}, Mc.Img.trie.pick(b20, b21, Mc.Img.Trie.none{}, Mc.Img.Trie.none{}, Mc.Img.Trie.none{}, Mc.Img.Trie.none{}),
                 Equal.sym(Mc.Img.Trie, Mc.Img.trie.pick(b20, b21, Mc.Img.Trie.none{}, Mc.Img.Trie.none{}, Mc.Img.Trie.none{}, Mc.Img.Trie.none{}), Mc.Img.Trie.none{}, ep)))),
-        Equal.cong(Mc.Img.Trie, Maybe<&2, U32>, z => Mc.Img.bucket.get(Mc.Img.trie.at(p, U32.shrn(h2, 2n), z), k2),
-          Mc.Img.trie.pick(b20, b21, Mc.Img.Trie.none{}, Mc.Img.Trie.none{}, Mc.Img.Trie.none{}, Mc.Img.Trie.none{}), Mc.Img.Trie.none{}, ep))
+        Equal.trans(Maybe<&2, U32>,
+          Mc.Img.bucket.get(Mc.Img.trie.at(p, U32.shrn(h2, 2n), Mc.Img.trie.pick(b20, b21, Mc.Img.Trie.none{}, Mc.Img.Trie.none{}, Mc.Img.Trie.none{}, Mc.Img.Trie.none{})), k2),
+          Mc.Img.bucket.get(Mc.Img.trie.at(p, U32.shrn(h2, 2n), Mc.Img.Trie.none{}), k2),
+          None{},
+          Equal.cong(Mc.Img.Trie, Maybe<&2, U32>, z => Mc.Img.bucket.get(Mc.Img.trie.at(p, U32.shrn(h2, 2n), z), k2),
+            Mc.Img.trie.pick(b20, b21, Mc.Img.Trie.none{}, Mc.Img.Trie.none{}, Mc.Img.Trie.none{}, Mc.Img.Trie.none{}), Mc.Img.Trie.none{}, ep),
+          Equal.cong(List<&2, Mc.Img.Entry>, Maybe<&2, U32>, es => Mc.Img.bucket.get(es, k2),
+            Mc.Img.trie.at(p, U32.shrn(h2, 2n), Mc.Img.Trie.none{}), Nil{}, st.tr.at.none(p, U32.shrn(h2, 2n)))))
     case 1n+_ Mc.Img.Trie.leaf{+es}:
       st.tr.bucket.get.other(es, k1, k2, v, hb)
     case 1n+(+p) Mc.Img.Trie.node{+c0, +c1, +c2, +c3}:
@@ -3790,9 +3811,9 @@ def st.tr.at.put_at.other(d: Nat, +h1: U32, +h2: U32, t: Mc.Img.Trie, +k1: List<
       +c = Mc.Img.trie.put_at(p, U32.shrn(h1, 2n), sub1, k1, v)
       st.tr.pick2.set4.other(b10, b11, b20, b21, p, h2, c0, c1, c2, c3, c, {==}, {==}, k2,
         e0 => e1 =>
-          %e0 : {Mc.Img.bucket.get(Mc.Img.trie.at(p, U32.shrn(h2, 2n), Mc.Img.trie.put_at(p, U32.shrn(h1, 2n), Mc.Img.trie.pick(_, b11, c0, c1, c2, c3), k1, v)), k2) ==
+          %Equal.sym(Bool, b10, b20, e0) : {Mc.Img.bucket.get(Mc.Img.trie.at(p, U32.shrn(h2, 2n), Mc.Img.trie.put_at(p, U32.shrn(h1, 2n), Mc.Img.trie.pick(_, b11, c0, c1, c2, c3), k1, v)), k2) ==
                  Mc.Img.bucket.get(Mc.Img.trie.at(p, U32.shrn(h2, 2n), Mc.Img.trie.pick(b20, b21, c0, c1, c2, c3)), k2) : Maybe<&2, U32>}
-          %e1 : {Mc.Img.bucket.get(Mc.Img.trie.at(p, U32.shrn(h2, 2n), Mc.Img.trie.put_at(p, U32.shrn(h1, 2n), Mc.Img.trie.pick(b20, _, c0, c1, c2, c3), k1, v)), k2) ==
+          %Equal.sym(Bool, b11, b21, e1) : {Mc.Img.bucket.get(Mc.Img.trie.at(p, U32.shrn(h2, 2n), Mc.Img.trie.put_at(p, U32.shrn(h1, 2n), Mc.Img.trie.pick(b20, _, c0, c1, c2, c3), k1, v)), k2) ==
                  Mc.Img.bucket.get(Mc.Img.trie.at(p, U32.shrn(h2, 2n), Mc.Img.trie.pick(b20, b21, c0, c1, c2, c3)), k2) : Maybe<&2, U32>}
           st.tr.at.put_at.other(p, U32.shrn(h1, 2n), U32.shrn(h2, 2n), Mc.Img.trie.pick(b20, b21, c0, c1, c2, c3), k1, k2, v, hb))
 
@@ -3930,110 +3951,106 @@ def st.tr.find.refs(+es: List<&2, Mc.Img.Def>, +k: List<&2, Word(8n)>) ->
 
 # Every value in Mc.Img.prims(ds, refs) fits in the low 8 bits (U32.and(v, 255) == v)
 
-def st.tr.all_byte(t: Mc.Img.Trie) -> Type:
-  @+k: List<&2, Word(8n)> -> {U32.and(Mc.Img.trie.find(t, k), 255) == Mc.Img.trie.find(t, k) : U32}
+def st.tr.all_byte(+t: Mc.Img.Trie, +k: List<&2, Word(8n)>) -> Data:
+  {U32.and(Mc.Img.trie.find(t, k), 255) == Mc.Img.trie.find(t, k) : U32}
 
-def st.tr.all_byte.none() -> st.tr.all_byte(Mc.Img.Trie.none{}):
-  +k => {==}
+def st.tr.all_byte.add(+t: Mc.Img.Trie, +n: List<&2, Word(8n)>, +v: U32, +k: List<&2, Word(8n)>,
+  +ht: st.tr.all_byte(t, k), +hv: {U32.and(v, 255) == v : U32}) -> st.tr.all_byte(Mc.Img.trie.add(t, n, v), k):
+  st.tr.name.split(n, k, Sd.Name.is_eq(n, k), {==},
+    {U32.and(Mc.Img.trie.find(Mc.Img.trie.add(t, n, v), k), 255) == Mc.Img.trie.find(Mc.Img.trie.add(t, n, v), k) : U32},
+    +eq => _ =>
+      st.tr.maybe.split(Mc.Img.trie.get(n, t),
+        {U32.and(Mc.Img.trie.find(Mc.Img.trie.add.if(Mc.Img.trie.get(n, t), t, Mc.Img.hash(n, 5381), n, v), k), 255) ==
+         Mc.Img.trie.find(Mc.Img.trie.add.if(Mc.Img.trie.get(n, t), t, Mc.Img.hash(n, 5381), n, v), k) : U32},
+        hr =>
+          %Equal.sym(Maybe<&2, U32>, Mc.Img.trie.get(n, t), None{}, hr) :
+            {U32.and(Mc.Img.trie.find(Mc.Img.trie.add.if(_, t, Mc.Img.hash(n, 5381), n, v), k), 255) ==
+             Mc.Img.trie.find(Mc.Img.trie.add.if(_, t, Mc.Img.hash(n, 5381), n, v), k) : U32}
+          %Equal.sym(List<&2, Word(8n)>, n, k, eq) :
+            {U32.and(Mc.Img.trie.find(Mc.Img.trie.put_at(5n, Mc.Img.hash(_, 5381), t, _, v), k), 255) ==
+             Mc.Img.trie.find(Mc.Img.trie.put_at(5n, Mc.Img.hash(_, 5381), t, _, v), k) : U32}
+          +eg = st.tr.get.put_at.same(k, t, v)
+          %Equal.sym(Maybe<&2, U32>, Mc.Img.trie.get(k, Mc.Img.trie.put_at(5n, Mc.Img.hash(k, 5381), t, k, v)), Some{v}, eg) :
+            {U32.and(Mc.Img.trie.find.of(_), 255) == Mc.Img.trie.find.of(_) : U32}
+          hv,
+        v0 => hs =>
+          %Equal.sym(Maybe<&2, U32>, Mc.Img.trie.get(n, t), Some{v0}, hs) :
+            {U32.and(Mc.Img.trie.find(Mc.Img.trie.add.if(_, t, Mc.Img.hash(n, 5381), n, v), k), 255) ==
+             Mc.Img.trie.find(Mc.Img.trie.add.if(_, t, Mc.Img.hash(n, 5381), n, v), k) : U32}
+          ht),
+    _ => +hb =>
+      st.tr.maybe.split(Mc.Img.trie.get(n, t),
+        {U32.and(Mc.Img.trie.find(Mc.Img.trie.add.if(Mc.Img.trie.get(n, t), t, Mc.Img.hash(n, 5381), n, v), k), 255) ==
+         Mc.Img.trie.find(Mc.Img.trie.add.if(Mc.Img.trie.get(n, t), t, Mc.Img.hash(n, 5381), n, v), k) : U32},
+        hr =>
+          %Equal.sym(Maybe<&2, U32>, Mc.Img.trie.get(n, t), None{}, hr) :
+            {U32.and(Mc.Img.trie.find(Mc.Img.trie.add.if(_, t, Mc.Img.hash(n, 5381), n, v), k), 255) ==
+             Mc.Img.trie.find(Mc.Img.trie.add.if(_, t, Mc.Img.hash(n, 5381), n, v), k) : U32}
+          +eg = st.tr.get.put_at.other(n, k, t, v, hb)
+          %Equal.sym(Maybe<&2, U32>, Mc.Img.trie.get(k, Mc.Img.trie.put_at(5n, Mc.Img.hash(n, 5381), t, n, v)), Mc.Img.trie.get(k, t), eg) :
+            {U32.and(Mc.Img.trie.find.of(_), 255) == Mc.Img.trie.find.of(_) : U32}
+          ht,
+        v0 => hs =>
+          %Equal.sym(Maybe<&2, U32>, Mc.Img.trie.get(n, t), Some{v0}, hs) :
+            {U32.and(Mc.Img.trie.find(Mc.Img.trie.add.if(_, t, Mc.Img.hash(n, 5381), n, v), k), 255) ==
+             Mc.Img.trie.find(Mc.Img.trie.add.if(_, t, Mc.Img.hash(n, 5381), n, v), k) : U32}
+          ht))
 
-def st.tr.all_byte.add(+t: Mc.Img.Trie, +n: List<&2, Word(8n)>, +v: U32,
-  ht: st.tr.all_byte(t), hv: {U32.and(v, 255) == v : U32}) -> st.tr.all_byte(Mc.Img.trie.add(t, n, v)):
-  +k =>
-    st.tr.name.split(n, k, Sd.Name.is_eq(n, k), {==},
-      {U32.and(Mc.Img.trie.find(Mc.Img.trie.add(t, n, v), k), 255) == Mc.Img.trie.find(Mc.Img.trie.add(t, n, v), k) : U32},
-      +eq => _ =>
-        st.tr.maybe.split(Mc.Img.trie.get(n, t),
-          {U32.and(Mc.Img.trie.find(Mc.Img.trie.add.if(Mc.Img.trie.get(n, t), t, Mc.Img.hash(n, 5381), n, v), k), 255) ==
-           Mc.Img.trie.find(Mc.Img.trie.add.if(Mc.Img.trie.get(n, t), t, Mc.Img.hash(n, 5381), n, v), k) : U32},
-          hr =>
-            %Equal.sym(Maybe<&2, U32>, Mc.Img.trie.get(n, t), None{}, hr) :
-              {U32.and(Mc.Img.trie.find(Mc.Img.trie.add.if(_, t, Mc.Img.hash(n, 5381), n, v), k), 255) ==
-               Mc.Img.trie.find(Mc.Img.trie.add.if(_, t, Mc.Img.hash(n, 5381), n, v), k) : U32}
-            %Equal.sym(List<&2, Word(8n)>, n, k, eq) :
-              {U32.and(Mc.Img.trie.find(Mc.Img.trie.put_at(5n, Mc.Img.hash(_, 5381), t, _, v), k), 255) ==
-               Mc.Img.trie.find(Mc.Img.trie.put_at(5n, Mc.Img.hash(_, 5381), t, _, v), k) : U32}
-            +eg = st.tr.get.put_at.same(k, t, v)
-            %Equal.sym(Maybe<&2, U32>, Mc.Img.trie.get(k, Mc.Img.trie.put_at(5n, Mc.Img.hash(k, 5381), t, k, v)), Some{v}, eg) :
-              {U32.and(Mc.Img.trie.find.of(_), 255) == Mc.Img.trie.find.of(_) : U32}
-            hv,
-          v0 => hs =>
-            %Equal.sym(Maybe<&2, U32>, Mc.Img.trie.get(n, t), Some{v0}, hs) :
-              {U32.and(Mc.Img.trie.find(Mc.Img.trie.add.if(_, t, Mc.Img.hash(n, 5381), n, v), k), 255) ==
-               Mc.Img.trie.find(Mc.Img.trie.add.if(_, t, Mc.Img.hash(n, 5381), n, v), k) : U32}
-            ht(k)),
-      _ => +hb =>
-        st.tr.maybe.split(Mc.Img.trie.get(n, t),
-          {U32.and(Mc.Img.trie.find(Mc.Img.trie.add.if(Mc.Img.trie.get(n, t), t, Mc.Img.hash(n, 5381), n, v), k), 255) ==
-           Mc.Img.trie.find(Mc.Img.trie.add.if(Mc.Img.trie.get(n, t), t, Mc.Img.hash(n, 5381), n, v), k) : U32},
-          hr =>
-            %Equal.sym(Maybe<&2, U32>, Mc.Img.trie.get(n, t), None{}, hr) :
-              {U32.and(Mc.Img.trie.find(Mc.Img.trie.add.if(_, t, Mc.Img.hash(n, 5381), n, v), k), 255) ==
-               Mc.Img.trie.find(Mc.Img.trie.add.if(_, t, Mc.Img.hash(n, 5381), n, v), k) : U32}
-            +eg = st.tr.get.put_at.other(n, k, t, v, hb)
-            %Equal.sym(Maybe<&2, U32>, Mc.Img.trie.get(k, Mc.Img.trie.put_at(5n, Mc.Img.hash(n, 5381), t, n, v)), Mc.Img.trie.get(k, t), eg) :
-              {U32.and(Mc.Img.trie.find.of(_), 255) == Mc.Img.trie.find.of(_) : U32}
-            ht(k),
-          v0 => hs =>
-            %Equal.sym(Maybe<&2, U32>, Mc.Img.trie.get(n, t), Some{v0}, hs) :
-              {U32.and(Mc.Img.trie.find(Mc.Img.trie.add.if(_, t, Mc.Img.hash(n, 5381), n, v), k), 255) ==
-               Mc.Img.trie.find(Mc.Img.trie.add.if(_, t, Mc.Img.hash(n, 5381), n, v), k) : U32}
-            ht(k)))
-
-def st.tr.all_byte.add_if(ok: Bool, +t: Mc.Img.Trie, +n: List<&2, Word(8n)>, +v: U32,
-  ht: st.tr.all_byte(t), hv: {U32.and(v, 255) == v : U32}) -> st.tr.all_byte(Mc.Img.prim.add_if(ok, t, n, v)):
+def st.tr.all_byte.add_if(ok: Bool, +t: Mc.Img.Trie, +n: List<&2, Word(8n)>, +v: U32, +q: List<&2, Word(8n)>,
+  +ht: st.tr.all_byte(t, q), +hv: {U32.and(v, 255) == v : U32}) -> st.tr.all_byte(Mc.Img.prim.add_if(ok, t, n, v), q):
   match ok:
     case True{}:
-      st.tr.all_byte.add(t, n, v, ht, hv)
+      st.tr.all_byte.add(t, n, v, q, ht, hv)
     case False{}:
       ht
 
 def st.tr.all_byte.on_from(m: Maybe<&2, List<&2, Word(8n)>>, +ds: List<&2, Bk.Def>, +refs: Mc.Img.Trie, +t: Mc.Img.Trie,
-  +k: List<&2, Word(8n)>, +s_wlow: List<&2, Word(8n)>, -more: Unit -> Mc.Img.Trie,
-  ht: st.tr.all_byte(t), hm: st.tr.all_byte(more(Unit{}))) ->
-  st.tr.all_byte(Mc.Img.prims.shared.on_from(m, ds, refs, t, k, s_wlow, more)):
+  +k: List<&2, Word(8n)>, +s_wlow: List<&2, Word(8n)>, -more: Unit -> Mc.Img.Trie, +q: List<&2, Word(8n)>,
+  +ht: st.tr.all_byte(t, q), +hm: st.tr.all_byte(more(Unit{}), q)) ->
+  st.tr.all_byte(Mc.Img.prims.shared.on_from(m, ds, refs, t, k, s_wlow, more), q):
   match m:
     case Some{+rp}:
       +kwlow = List.append(&2, Word(8n), List.reverse(&2, Word(8n), rp), s_wlow)
       +ok = Mc.Img.bool_if(Mc.Img.has_body(ds, refs, kwlow, _ => Mc.Pt.word_low(kwlow)),
         _ => Mc.Img.has_body(ds, refs, k, _ => Mc.Pt.byte_from_u32(kwlow)))
-      st.tr.all_byte.add_if(ok, t, k, Mc.P.byte_from_u32(), ht, {==})
+      st.tr.all_byte.add_if(ok, t, k, Mc.P.byte_from_u32(), q, ht, {==})
     case None{}:
       hm
 
 def st.tr.all_byte.on_to(m: Maybe<&2, List<&2, Word(8n)>>, +ds: List<&2, Bk.Def>, +refs: Mc.Img.Trie, +t: Mc.Img.Trie,
-  +k: List<&2, Word(8n)>, +ok_wzero: Bool, +k_wzero: List<&2, Word(8n)>, +s_wpad: List<&2, Word(8n)>, -more: Unit -> Mc.Img.Trie,
-  ht: st.tr.all_byte(t), hm: st.tr.all_byte(more(Unit{}))) ->
-  st.tr.all_byte(Mc.Img.prims.shared.on_to(m, ds, refs, t, k, ok_wzero, k_wzero, s_wpad, more)):
+  +k: List<&2, Word(8n)>, +ok_wzero: Bool, +k_wzero: List<&2, Word(8n)>, +s_wpad: List<&2, Word(8n)>, -more: Unit -> Mc.Img.Trie, +q: List<&2, Word(8n)>,
+  +ht: st.tr.all_byte(t, q), +hm: st.tr.all_byte(more(Unit{}), q)) ->
+  st.tr.all_byte(Mc.Img.prims.shared.on_to(m, ds, refs, t, k, ok_wzero, k_wzero, s_wpad, more), q):
   match m:
     case Some{+rp}:
       +kwpad = List.append(&2, Word(8n), List.reverse(&2, Word(8n), rp), s_wpad)
       +ok = Mc.Img.bool_if(ok_wzero, _ => Mc.Img.bool_if(Mc.Img.has_body(ds, refs, kwpad, _ => Mc.Pt.word_pad(kwpad, k_wzero)),
         _ => Mc.Img.has_body(ds, refs, k, _ => Mc.Pt.byte_to_u32(kwpad))))
-      st.tr.all_byte.add_if(ok, t, k, Mc.P.byte_to_u32(), ht, {==})
+      st.tr.all_byte.add_if(ok, t, k, Mc.P.byte_to_u32(), q, ht, {==})
     case None{}:
       hm
 
 def st.tr.all_byte.on_beq(m: Maybe<&2, List<&2, Word(8n)>>, +ds: List<&2, Bk.Def>, +refs: Mc.Img.Trie, +t: Mc.Img.Trie,
-  +k: List<&2, Word(8n)>, +ok_beq_deps: Bool, +k_ceq: List<&2, Word(8n)>, +k_wcmp: List<&2, Word(8n)>, -more: Unit -> Mc.Img.Trie,
-  ht: st.tr.all_byte(t), hm: st.tr.all_byte(more(Unit{}))) ->
-  st.tr.all_byte(Mc.Img.prims.shared.on_beq(m, ds, refs, t, k, ok_beq_deps, k_ceq, k_wcmp, more)):
+  +k: List<&2, Word(8n)>, +ok_beq_deps: Bool, +k_ceq: List<&2, Word(8n)>, +k_wcmp: List<&2, Word(8n)>, -more: Unit -> Mc.Img.Trie, +q: List<&2, Word(8n)>,
+  +ht: st.tr.all_byte(t, q), +hm: st.tr.all_byte(more(Unit{}), q)) ->
+  st.tr.all_byte(Mc.Img.prims.shared.on_beq(m, ds, refs, t, k, ok_beq_deps, k_ceq, k_wcmp, more), q):
   match m:
     case Some{_}:
       +ok = Mc.Img.bool_if(ok_beq_deps, _ => Mc.Img.has_body(ds, refs, k, _ => Mc.Pt.byte_is_eq(k_ceq, k_wcmp)))
-      st.tr.all_byte.add_if(ok, t, k, Mc.P.byte_is_eq(), ht, {==})
+      st.tr.all_byte.add_if(ok, t, k, Mc.P.byte_is_eq(), q, ht, {==})
     case None{}:
       hm
 
 def st.tr.all_byte.on_neq(m: Maybe<&2, List<&2, Word(8n)>>, +ds: List<&2, Bk.Def>, +refs: Mc.Img.Trie, +t: Mc.Img.Trie,
   +k: List<&2, Word(8n)>, +ok_neq_deps: Bool, +k_band: List<&2, Word(8n)>, +k_ceq: List<&2, Word(8n)>,
-  +k_wcmp: List<&2, Word(8n)>, +s_beq: List<&2, Word(8n)>, ht: st.tr.all_byte(t)) ->
-  st.tr.all_byte(Mc.Img.prims.shared.on_neq(m, ds, refs, t, k, ok_neq_deps, k_band, k_ceq, k_wcmp, s_beq)):
+  +k_wcmp: List<&2, Word(8n)>, +s_beq: List<&2, Word(8n)>, +q: List<&2, Word(8n)>, +ht: st.tr.all_byte(t, q)) ->
+  st.tr.all_byte(Mc.Img.prims.shared.on_neq(m, ds, refs, t, k, ok_neq_deps, k_band, k_ceq, k_wcmp, s_beq), q):
   match m:
     case Some{+rp}:
       +kbeq = List.append(&2, Word(8n), List.reverse(&2, Word(8n), rp), s_beq)
       +ok = Mc.Img.bool_if(ok_neq_deps, _ => Mc.Img.bool_if(Mc.Img.has_body(ds, refs, kbeq, _ => Mc.Pt.byte_is_eq(k_ceq, k_wcmp)),
         _ => Mc.Img.has_body(ds, refs, k, _ => Mc.Pt.name_is_eq(k_band, kbeq, k))))
-      st.tr.all_byte.add_if(ok, t, k, Mc.P.name_is_eq(), ht, {==})
+      st.tr.all_byte.add_if(ok, t, k, Mc.P.name_is_eq(), q, ht, {==})
     case None{}:
       ht
 
@@ -4043,32 +4060,32 @@ def st.tr.all_byte.shared(
   +k_wzero: List<&2, Word(8n)>, +k_band: List<&2, Word(8n)>, +k_ceq: List<&2, Word(8n)>, +k_wcmp: List<&2, Word(8n)>,
   +s_wlow: List<&2, Word(8n)>, +s_wpad: List<&2, Word(8n)>, +s_beq: List<&2, Word(8n)>,
   +r_from: List<&2, Word(8n)>, +r_to: List<&2, Word(8n)>, +r_beq: List<&2, Word(8n)>, +r_neq: List<&2, Word(8n)>,
-  ht: st.tr.all_byte(t)
+  +q: List<&2, Word(8n)>, +ht: st.tr.all_byte(t, q)
 ) -> st.tr.all_byte(Mc.Img.prims.shared(cur, ds, refs, t, ok_wzero, ok_beq_deps, ok_neq_deps,
-  k_wzero, k_band, k_ceq, k_wcmp, s_wlow, s_wpad, s_beq, r_from, r_to, r_beq, r_neq)):
+  k_wzero, k_band, k_ceq, k_wcmp, s_wlow, s_wpad, s_beq, r_from, r_to, r_beq, r_neq), q):
   match cur:
     case Nil{}:
       ht
     case Con{Bk.Def{+k, _, _, _}, +rest}:
       +rk = List.reverse(&2, Word(8n), k)
-      +hneq = st.tr.all_byte.on_neq(Mc.Img.strip_prefix(rk, r_neq), ds, refs, t, k, ok_neq_deps, k_band, k_ceq, k_wcmp, s_beq, ht)
+      +hneq = st.tr.all_byte.on_neq(Mc.Img.strip_prefix(rk, r_neq), ds, refs, t, k, ok_neq_deps, k_band, k_ceq, k_wcmp, s_beq, q, ht)
       +hbeq = st.tr.all_byte.on_beq(Mc.Img.strip_prefix(rk, r_beq), ds, refs, t, k, ok_beq_deps, k_ceq, k_wcmp,
-        _ => Mc.Img.prims.shared.on_neq(Mc.Img.strip_prefix(rk, r_neq), ds, refs, t, k, ok_neq_deps, k_band, k_ceq, k_wcmp, s_beq), ht, hneq)
+        _ => Mc.Img.prims.shared.on_neq(Mc.Img.strip_prefix(rk, r_neq), ds, refs, t, k, ok_neq_deps, k_band, k_ceq, k_wcmp, s_beq), q, ht, hneq)
       +hto = st.tr.all_byte.on_to(Mc.Img.strip_prefix(rk, r_to), ds, refs, t, k, ok_wzero, k_wzero, s_wpad,
         _ => Mc.Img.prims.shared.on_beq(Mc.Img.strip_prefix(rk, r_beq), ds, refs, t, k, ok_beq_deps, k_ceq, k_wcmp,
-        _ => Mc.Img.prims.shared.on_neq(Mc.Img.strip_prefix(rk, r_neq), ds, refs, t, k, ok_neq_deps, k_band, k_ceq, k_wcmp, s_beq)), ht, hbeq)
+        _ => Mc.Img.prims.shared.on_neq(Mc.Img.strip_prefix(rk, r_neq), ds, refs, t, k, ok_neq_deps, k_band, k_ceq, k_wcmp, s_beq)), q, ht, hbeq)
       +ht1 = st.tr.all_byte.on_from(Mc.Img.strip_prefix(rk, r_from), ds, refs, t, k, s_wlow,
         _ => Mc.Img.prims.shared.on_to(Mc.Img.strip_prefix(rk, r_to), ds, refs, t, k, ok_wzero, k_wzero, s_wpad,
         _ => Mc.Img.prims.shared.on_beq(Mc.Img.strip_prefix(rk, r_beq), ds, refs, t, k, ok_beq_deps, k_ceq, k_wcmp,
-        _ => Mc.Img.prims.shared.on_neq(Mc.Img.strip_prefix(rk, r_neq), ds, refs, t, k, ok_neq_deps, k_band, k_ceq, k_wcmp, s_beq))), ht, hto)
+        _ => Mc.Img.prims.shared.on_neq(Mc.Img.strip_prefix(rk, r_neq), ds, refs, t, k, ok_neq_deps, k_band, k_ceq, k_wcmp, s_beq))), q, ht, hto)
       +t1 = Mc.Img.prims.shared.on_from(Mc.Img.strip_prefix(rk, r_from), ds, refs, t, k, s_wlow, _ =>
         Mc.Img.prims.shared.on_to(Mc.Img.strip_prefix(rk, r_to), ds, refs, t, k, ok_wzero, k_wzero, s_wpad, _ =>
         Mc.Img.prims.shared.on_beq(Mc.Img.strip_prefix(rk, r_beq), ds, refs, t, k, ok_beq_deps, k_ceq, k_wcmp, _ =>
         Mc.Img.prims.shared.on_neq(Mc.Img.strip_prefix(rk, r_neq), ds, refs, t, k, ok_neq_deps, k_band, k_ceq, k_wcmp, s_beq))))
       st.tr.all_byte.shared(rest, ds, refs, t1, ok_wzero, ok_beq_deps, ok_neq_deps,
-        k_wzero, k_band, k_ceq, k_wcmp, s_wlow, s_wpad, s_beq, r_from, r_to, r_beq, r_neq, ht1)
+        k_wzero, k_band, k_ceq, k_wcmp, s_wlow, s_wpad, s_beq, r_from, r_to, r_beq, r_neq, q, ht1)
 
-def st.prims.byte(+ds: List<&2, Bk.Def>, +refs: Mc.Img.Trie) -> st.tr.all_byte(Mc.Img.prims(ds, refs)):
+def st.prims.byte(+ds: List<&2, Bk.Def>, +refs: Mc.Img.Trie, +q: List<&2, Word(8n)>) -> st.tr.all_byte(Mc.Img.prims(ds, refs), q):
   +u = Mc.Img.pre.u32()
   +n = Mc.Img.pre.nat()
   +bl = Mc.Img.pre.bool()
@@ -4270,38 +4287,38 @@ def st.prims.byte(+ds: List<&2, Bk.Def>, +refs: Mc.Img.Trie) -> st.tr.all_byte(M
   +t30 = Mc.Img.prim.add_if(ok_bnot, t29, k_bnot, Mc.P.bool_not())
   +t31 = Mc.Img.prim.add_if(ok_band, t30, k_band, Mc.P.bool_and())
   +t32 = Mc.Img.prim.add_if(ok_bor, t31, k_bor, Mc.P.bool_or())
-  +h1 = st.tr.all_byte.add_if(ok_uinc, Mc.Img.Trie.none{}, k_uinc, Mc.P.u32_inc(), st.tr.all_byte.none(), {==})
-  +h2 = st.tr.all_byte.add_if(ok_ushl, t1, k_ushl, Mc.P.u32_shl(), h1, {==})
-  +h3 = st.tr.all_byte.add_if(ok_ushr, t2, k_ushr, Mc.P.u32_shr(), h2, {==})
-  +h4 = st.tr.all_byte.add_if(ok_unot, t3, k_unot, Mc.P.u32_not(), h3, {==})
-  +h5 = st.tr.all_byte.add_if(ok_uzero, t4, k_uzero, Mc.P.u32_is_zero(), h4, {==})
-  +h6 = st.tr.all_byte.add_if(ok_ufnat, t5, k_ufnat, Mc.P.u32_from_nat(), h5, {==})
-  +h7 = st.tr.all_byte.add_if(ok_utnat, t6, k_utnat, Mc.P.u32_to_nat(), h6, {==})
-  +h8 = st.tr.all_byte.add_if(ok_uadd, t7, k_uadd, Mc.P.u32_add(), h7, {==})
-  +h9 = st.tr.all_byte.add_if(ok_usub, t8, k_usub, Mc.P.u32_sub(), h8, {==})
-  +h10 = st.tr.all_byte.add_if(ok_uand, t9, k_uand, Mc.P.u32_and(), h9, {==})
-  +h11 = st.tr.all_byte.add_if(ok_uor, t10, k_uor, Mc.P.u32_or(), h10, {==})
-  +h12 = st.tr.all_byte.add_if(ok_umax, t11, k_umax, Mc.P.u32_max(), h11, {==})
-  +h13 = st.tr.all_byte.add_if(ok_ushln, t12, k_ushln, Mc.P.u32_shln(), h12, {==})
-  +h14 = st.tr.all_byte.add_if(ok_ushrn, t13, k_ushrn, Mc.P.u32_shrn(), h13, {==})
-  +h15 = st.tr.all_byte.add_if(ok_ucmp, t14, k_ucmp, Mc.P.u32_cmp(), h14, {==})
-  +h16 = st.tr.all_byte.add_if(ok_ueq, t15, k_ueq, Mc.P.u32_is_eq(), h15, {==})
-  +h17 = st.tr.all_byte.add_if(ok_une, t16, k_une, Mc.P.u32_is_ne(), h16, {==})
-  +h18 = st.tr.all_byte.add_if(ok_ult, t17, k_ult, Mc.P.u32_is_lt(), h17, {==})
-  +h19 = st.tr.all_byte.add_if(ok_ule, t18, k_ule, Mc.P.u32_is_le(), h18, {==})
-  +h20 = st.tr.all_byte.add_if(ok_ugt, t19, k_ugt, Mc.P.u32_is_gt(), h19, {==})
-  +h21 = st.tr.all_byte.add_if(ok_uge, t20, k_uge, Mc.P.u32_is_ge(), h20, {==})
-  +h22 = st.tr.all_byte.add_if(ok_nadd, t21, k_nadd, Mc.P.nat_add(), h21, {==})
-  +h23 = st.tr.all_byte.add_if(ok_nsub, t22, k_nsub, Mc.P.nat_sub(), h22, {==})
-  +h24 = st.tr.all_byte.add_if(ok_neq, t23, k_neq, Mc.P.nat_is_eq(), h23, {==})
-  +h25 = st.tr.all_byte.add_if(ok_nlt, t24, k_nlt, Mc.P.nat_is_lt(), h24, {==})
-  +h26 = st.tr.all_byte.add_if(ok_nge, t25, k_nge, Mc.P.nat_is_ge(), h25, {==})
-  +h27 = st.tr.all_byte.add_if(ok_nmax, t26, k_nmax, Mc.P.nat_max(), h26, {==})
-  +h28 = st.tr.all_byte.add_if(ok_ndbl, t27, k_ndbl, Mc.P.nat_double(), h27, {==})
-  +h29 = st.tr.all_byte.add_if(ok_wtnat, t28, k_wtnat, Mc.P.word_to_nat(), h28, {==})
-  +h30 = st.tr.all_byte.add_if(ok_bnot, t29, k_bnot, Mc.P.bool_not(), h29, {==})
-  +h31 = st.tr.all_byte.add_if(ok_band, t30, k_band, Mc.P.bool_and(), h30, {==})
-  +h32 = st.tr.all_byte.add_if(ok_bor, t31, k_bor, Mc.P.bool_or(), h31, {==})
+  +h1 = st.tr.all_byte.add_if(ok_uinc, Mc.Img.Trie.none{}, k_uinc, Mc.P.u32_inc(), q, {==}, {==})
+  +h2 = st.tr.all_byte.add_if(ok_ushl, t1, k_ushl, Mc.P.u32_shl(), q, h1, {==})
+  +h3 = st.tr.all_byte.add_if(ok_ushr, t2, k_ushr, Mc.P.u32_shr(), q, h2, {==})
+  +h4 = st.tr.all_byte.add_if(ok_unot, t3, k_unot, Mc.P.u32_not(), q, h3, {==})
+  +h5 = st.tr.all_byte.add_if(ok_uzero, t4, k_uzero, Mc.P.u32_is_zero(), q, h4, {==})
+  +h6 = st.tr.all_byte.add_if(ok_ufnat, t5, k_ufnat, Mc.P.u32_from_nat(), q, h5, {==})
+  +h7 = st.tr.all_byte.add_if(ok_utnat, t6, k_utnat, Mc.P.u32_to_nat(), q, h6, {==})
+  +h8 = st.tr.all_byte.add_if(ok_uadd, t7, k_uadd, Mc.P.u32_add(), q, h7, {==})
+  +h9 = st.tr.all_byte.add_if(ok_usub, t8, k_usub, Mc.P.u32_sub(), q, h8, {==})
+  +h10 = st.tr.all_byte.add_if(ok_uand, t9, k_uand, Mc.P.u32_and(), q, h9, {==})
+  +h11 = st.tr.all_byte.add_if(ok_uor, t10, k_uor, Mc.P.u32_or(), q, h10, {==})
+  +h12 = st.tr.all_byte.add_if(ok_umax, t11, k_umax, Mc.P.u32_max(), q, h11, {==})
+  +h13 = st.tr.all_byte.add_if(ok_ushln, t12, k_ushln, Mc.P.u32_shln(), q, h12, {==})
+  +h14 = st.tr.all_byte.add_if(ok_ushrn, t13, k_ushrn, Mc.P.u32_shrn(), q, h13, {==})
+  +h15 = st.tr.all_byte.add_if(ok_ucmp, t14, k_ucmp, Mc.P.u32_cmp(), q, h14, {==})
+  +h16 = st.tr.all_byte.add_if(ok_ueq, t15, k_ueq, Mc.P.u32_is_eq(), q, h15, {==})
+  +h17 = st.tr.all_byte.add_if(ok_une, t16, k_une, Mc.P.u32_is_ne(), q, h16, {==})
+  +h18 = st.tr.all_byte.add_if(ok_ult, t17, k_ult, Mc.P.u32_is_lt(), q, h17, {==})
+  +h19 = st.tr.all_byte.add_if(ok_ule, t18, k_ule, Mc.P.u32_is_le(), q, h18, {==})
+  +h20 = st.tr.all_byte.add_if(ok_ugt, t19, k_ugt, Mc.P.u32_is_gt(), q, h19, {==})
+  +h21 = st.tr.all_byte.add_if(ok_uge, t20, k_uge, Mc.P.u32_is_ge(), q, h20, {==})
+  +h22 = st.tr.all_byte.add_if(ok_nadd, t21, k_nadd, Mc.P.nat_add(), q, h21, {==})
+  +h23 = st.tr.all_byte.add_if(ok_nsub, t22, k_nsub, Mc.P.nat_sub(), q, h22, {==})
+  +h24 = st.tr.all_byte.add_if(ok_neq, t23, k_neq, Mc.P.nat_is_eq(), q, h23, {==})
+  +h25 = st.tr.all_byte.add_if(ok_nlt, t24, k_nlt, Mc.P.nat_is_lt(), q, h24, {==})
+  +h26 = st.tr.all_byte.add_if(ok_nge, t25, k_nge, Mc.P.nat_is_ge(), q, h25, {==})
+  +h27 = st.tr.all_byte.add_if(ok_nmax, t26, k_nmax, Mc.P.nat_max(), q, h26, {==})
+  +h28 = st.tr.all_byte.add_if(ok_ndbl, t27, k_ndbl, Mc.P.nat_double(), q, h27, {==})
+  +h29 = st.tr.all_byte.add_if(ok_wtnat, t28, k_wtnat, Mc.P.word_to_nat(), q, h28, {==})
+  +h30 = st.tr.all_byte.add_if(ok_bnot, t29, k_bnot, Mc.P.bool_not(), q, h29, {==})
+  +h31 = st.tr.all_byte.add_if(ok_band, t30, k_band, Mc.P.bool_and(), q, h30, {==})
+  +h32 = st.tr.all_byte.add_if(ok_bor, t31, k_bor, Mc.P.bool_or(), q, h31, {==})
   +s_wlow = Mc.Img.str([95, 51, 97, 95, 87, 111, 114, 100, 46, 108, 111, 119])
   +s_wpad = Mc.Img.str([95, 51, 97, 95, 87, 111, 114, 100, 46, 112, 97, 100])
   +s_beq = Mc.Img.str([95, 51, 97, 95, 66, 121, 116, 101, 46, 105, 115, 95, 95, 101, 113])
@@ -4312,7 +4329,7 @@ def st.prims.byte(+ds: List<&2, Bk.Def>, +refs: Mc.Img.Trie) -> st.tr.all_byte(M
   +ok_beq_deps = ok_wcmp && ok_ceq
   +ok_neq_deps = ok_band && ok_beq_deps
   st.tr.all_byte.shared(ds, ds, refs, t32, ok_wzero, ok_beq_deps, ok_neq_deps,
-    k_wzero, k_band, k_ceq, k_wcmp, s_wlow, s_wpad, s_beq, r_from, r_to, r_beq, r_neq, h32)
+    k_wzero, k_band, k_ceq, k_wcmp, s_wlow, s_wpad, s_beq, r_from, r_to, r_beq, r_neq, q, h32)
 
 def st.tr.num.nat(ks: List<&2, List<&2, Word(8n)>>, +k: List<&2, Word(8n)>) -> Nat:
   match ks:
@@ -4582,22 +4599,22 @@ def st.in.tl(+n: List<&2, Word(8n)>, +xs: List<&2, List<&2, Word(8n)>>) -> st.in
 
 def st.in.known(+xs: List<&2, List<&2, Word(8n)>>) -> st.in.sub(xs, Mc.Img.known(xs)):
   +k => h =>
-    +l1 = Con{Mc.Img.name.gt(), xs}
-    +l2 = Con{Mc.Img.name.eq(), l1}
-    +l3 = Con{Mc.Img.name.lt(), l2}
-    +l4 = Con{Mc.Img.name.succ(), l3}
-    +l5 = Con{Mc.Img.name.zero(), l4}
-    +l6 = Con{Mc.Img.name.u32(), l5}
-    +l7 = Con{Pg.Program.name.main(), l6}
-    +l8 = Con{El.Quan.name(Bk.Quan.Q2{}), l7}
-    +l9 = Con{El.Quan.name(Bk.Quan.Q1{}), l8}
-    +l10 = Con{El.Quan.name(Bk.Quan.Q0{}), l9}
-    +l11 = Con{Pg.Program.name.false(), l10}
-    +l12 = Con{Pg.Program.name.true(), l11}
-    +l13 = Con{Pg.Program.name.wcon(), l12}
-    +l14 = Con{Pg.Program.name.wnil(), l13}
-    +l15 = Con{Pg.Program.name.con(), l14}
-    +l16 = Con{Pg.Program.name.nil(), l15}
+    +l1 = {Con{Mc.Img.name.gt(), xs} : List<&2, List<&2, Word(8n)>>}
+    +l2 = {Con{Mc.Img.name.eq(), l1} : List<&2, List<&2, Word(8n)>>}
+    +l3 = {Con{Mc.Img.name.lt(), l2} : List<&2, List<&2, Word(8n)>>}
+    +l4 = {Con{Mc.Img.name.succ(), l3} : List<&2, List<&2, Word(8n)>>}
+    +l5 = {Con{Mc.Img.name.zero(), l4} : List<&2, List<&2, Word(8n)>>}
+    +l6 = {Con{Mc.Img.name.u32(), l5} : List<&2, List<&2, Word(8n)>>}
+    +l7 = {Con{Pg.Program.name.main(), l6} : List<&2, List<&2, Word(8n)>>}
+    +l8 = {Con{El.Quan.name(Bk.Quan.Q2{}), l7} : List<&2, List<&2, Word(8n)>>}
+    +l9 = {Con{El.Quan.name(Bk.Quan.Q1{}), l8} : List<&2, List<&2, Word(8n)>>}
+    +l10 = {Con{El.Quan.name(Bk.Quan.Q0{}), l9} : List<&2, List<&2, Word(8n)>>}
+    +l11 = {Con{Pg.Program.name.false(), l10} : List<&2, List<&2, Word(8n)>>}
+    +l12 = {Con{Pg.Program.name.true(), l11} : List<&2, List<&2, Word(8n)>>}
+    +l13 = {Con{Pg.Program.name.wcon(), l12} : List<&2, List<&2, Word(8n)>>}
+    +l14 = {Con{Pg.Program.name.wnil(), l13} : List<&2, List<&2, Word(8n)>>}
+    +l15 = {Con{Pg.Program.name.con(), l14} : List<&2, List<&2, Word(8n)>>}
+    +l16 = {Con{Pg.Program.name.nil(), l15} : List<&2, List<&2, Word(8n)>>}
     +h1 = st.in.tl(Mc.Img.name.gt(), xs)(k, h)
     +h2 = st.in.tl(Mc.Img.name.eq(), l1)(k, h1)
     +h3 = st.in.tl(Mc.Img.name.lt(), l2)(k, h2)
@@ -6266,12 +6283,12 @@ def st.lay.uncons(-c0: Cr.Cir.Cell, -cs: List<&2, Cr.Cir.Cell>, -t0: Bk.Term, -t
   -m: Cr.Cir.Cells, -img: List<&2, Bk.Term>, -k: U32, -at: U32, -R: Type,
   lay: st.Lay(Con{c0, cs}, Con{t0, ts}, m, img, k, at),
   f: @+ec: {Cr.Cir.Cells.get(m, at) == c0 : Cr.Cir.Cell} ->
-    @+hle_n: N.Le(U32.to_nat(at), U32.to_nat(k)) ->
+    N.Le(U32.to_nat(at), U32.to_nat(k)) ->
     st.Lay(cs, ts, m, img, k, U32.inc(at)) -> R) -> R:
   (+ec, r1) = lay
   (_, r2) = r1
   (pl, lay1) = r2
-  (_, +hle_n) = pl
+  (_, hle_n) = pl
   f(ec, hle_n, lay1)
 
 def st.ge308.rew(+a: U32, +b: U32, e: {a == b : U32}, h: N.Le(308n, U32.to_nat(a))) ->
@@ -6453,10 +6470,44 @@ def st.mb.some_inj(-A: Data, +x: A, +y: A, e: {Some{x} == Some{y} : Maybe<&2, A>
 
 def st.is_unit.ok(t: Bk.Term, h: {Mc.Img.is_unit(t) == True{} : Bool}) -> {t == Bk.Term.Lab{Pg.Program.name.unit()} : Bk.Term}:
   match t:
+    case Bk.Term.Var{_}:
+      K.bool.ff({t == Bk.Term.Lab{Pg.Program.name.unit()} : Bk.Term}, h)
+    case Bk.Term.Ref{_}:
+      K.bool.ff({t == Bk.Term.Lab{Pg.Program.name.unit()} : Bk.Term}, h)
+    case Bk.Term.Ann{_, _}:
+      K.bool.ff({t == Bk.Term.Lab{Pg.Program.name.unit()} : Bk.Term}, h)
+    case Bk.Term.Let{_, _, _}:
+      K.bool.ff({t == Bk.Term.Lab{Pg.Program.name.unit()} : Bk.Term}, h)
+    case Bk.Term.Typ{_}:
+      K.bool.ff({t == Bk.Term.Lab{Pg.Program.name.unit()} : Bk.Term}, h)
+    case Bk.Term.Min{_, _}:
+      K.bool.ff({t == Bk.Term.Lab{Pg.Program.name.unit()} : Bk.Term}, h)
+    case Bk.Term.All{_, _, _}:
+      K.bool.ff({t == Bk.Term.Lab{Pg.Program.name.unit()} : Bk.Term}, h)
+    case Bk.Term.Lam{_, _}:
+      K.bool.ff({t == Bk.Term.Lab{Pg.Program.name.unit()} : Bk.Term}, h)
+    case Bk.Term.App{_, _, _}:
+      K.bool.ff({t == Bk.Term.Lab{Pg.Program.name.unit()} : Bk.Term}, h)
+    case Bk.Term.Sig{_, _, _}:
+      K.bool.ff({t == Bk.Term.Lab{Pg.Program.name.unit()} : Bk.Term}, h)
+    case Bk.Term.Tup{_, _, _}:
+      K.bool.ff({t == Bk.Term.Lab{Pg.Program.name.unit()} : Bk.Term}, h)
+    case Bk.Term.Prj{_}:
+      K.bool.ff({t == Bk.Term.Lab{Pg.Program.name.unit()} : Bk.Term}, h)
+    case Bk.Term.Enu{_}:
+      K.bool.ff({t == Bk.Term.Lab{Pg.Program.name.unit()} : Bk.Term}, h)
     case Bk.Term.Lab{+k}:
       Equal.cong(List<&2, Word(8n)>, Bk.Term, z => Bk.Term.Lab{z}, k, Pg.Program.name.unit(),
         CP.canon.name.is_eq.ok(k, Pg.Program.name.unit(), h))
-    case _:
+    case Bk.Term.Mat{_, _, _}:
+      K.bool.ff({t == Bk.Term.Lab{Pg.Program.name.unit()} : Bk.Term}, h)
+    case Bk.Term.Efq{}:
+      K.bool.ff({t == Bk.Term.Lab{Pg.Program.name.unit()} : Bk.Term}, h)
+    case Bk.Term.Eql{_, _, _}:
+      K.bool.ff({t == Bk.Term.Lab{Pg.Program.name.unit()} : Bk.Term}, h)
+    case Bk.Term.Rfl{}:
+      K.bool.ff({t == Bk.Term.Lab{Pg.Program.name.unit()} : Bk.Term}, h)
+    case Bk.Term.Rwt{_, _, _}:
       K.bool.ff({t == Bk.Term.Lab{Pg.Program.name.unit()} : Bk.Term}, h)
 
 def st.as_bit.of.ok(it: Bool, if0: Bool, +k: List<&2, Word(8n)>, +u: Bk.Term, +bv: U32,
@@ -6484,25 +6535,112 @@ def st.as_bit.of.ok(it: Bool, if0: Bool, +k: List<&2, Word(8n)>, +u: Bk.Term, +b
       Empty.absurd(Sigma<&2, &2, Bool, b => st.P2({bv == Bool.pick(U32, b, 1, 0) : U32}, {Pg.Program.bit(b) == Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, u} : Bk.Term})>,
         st.mb.none_ne_some(U32, bv, e))
 
-def st.as_bit.ok(t: Bk.Term, +bv: U32, e: {Mc.Img.as_bit(t) == Some{bv} : Maybe<&2, U32>}) ->
-  Sigma<&2, &2, Bool, b => st.P2({bv == Bool.pick(U32, b, 1, 0) : U32}, {Pg.Program.bit(b) == t : Bk.Term})>:
-  match t:
-    case Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{+k}, +u}:
+def st.as_bit.ok.a(a: Bk.Term, +u: Bk.Term, +bv: U32,
+  +e: {Mc.Img.as_bit(Bk.Term.Tup{Bk.Quan.Q1{}, a, u}) == Some{bv} : Maybe<&2, U32>}) ->
+  Sigma<&2, &2, Bool, b => st.P2({bv == Bool.pick(U32, b, 1, 0) : U32}, {Pg.Program.bit(b) == Bk.Term.Tup{Bk.Quan.Q1{}, a, u} : Bk.Term})>:
+  match a:
+    case Bk.Term.Lab{+k}:
       K.bool.case(Mc.Img.is_unit(u),
         Sigma<&2, &2, Bool, b => st.P2({bv == Bool.pick(U32, b, 1, 0) : U32}, {Pg.Program.bit(b) == Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, u} : Bk.Term})>,
         +hu =>
           +eu = st.is_unit.ok(u, hu)
-          +e1 = {(%Equal.sym(Bool, Mc.Img.is_unit(u), True{}, hu) : {Mc.Img.maybe_if(U32, _, _ => Mc.Img.as_bit.of(Sd.Name.is_eq(k, Pg.Program.name.true()), Sd.Name.is_eq(k, Pg.Program.name.false())), _ => None{}) == Some{bv} : Maybe<&2, U32>}; e) :
+          +e1 = {(%hu : {Mc.Img.maybe_if(U32, _, _ => Mc.Img.as_bit.of(Sd.Name.is_eq(k, Pg.Program.name.true()), Sd.Name.is_eq(k, Pg.Program.name.false())), _ => None{}) == Some{bv} : Maybe<&2, U32>}; e) :
             {Mc.Img.as_bit.of(Sd.Name.is_eq(k, Pg.Program.name.true()), Sd.Name.is_eq(k, Pg.Program.name.false())) == Some{bv} : Maybe<&2, U32>}}
           st.as_bit.of.ok(Sd.Name.is_eq(k, Pg.Program.name.true()), Sd.Name.is_eq(k, Pg.Program.name.false()), k, u, bv, {==}, {==}, eu, e1),
         +hnu =>
-          +e1 = {(%Equal.sym(Bool, Mc.Img.is_unit(u), False{}, hnu) : {Mc.Img.maybe_if(U32, _, _ => Mc.Img.as_bit.of(Sd.Name.is_eq(k, Pg.Program.name.true()), Sd.Name.is_eq(k, Pg.Program.name.false())), _ => None{}) == Some{bv} : Maybe<&2, U32>}; e) :
+          +e1 = {(%hnu : {Mc.Img.maybe_if(U32, _, _ => Mc.Img.as_bit.of(Sd.Name.is_eq(k, Pg.Program.name.true()), Sd.Name.is_eq(k, Pg.Program.name.false())), _ => None{}) == Some{bv} : Maybe<&2, U32>}; e) :
             {None{} == Some{bv} : Maybe<&2, U32>}}
           Empty.absurd(Sigma<&2, &2, Bool, b => st.P2({bv == Bool.pick(U32, b, 1, 0) : U32}, {Pg.Program.bit(b) == Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, u} : Bk.Term})>,
             st.mb.none_ne_some(U32, bv, e1)))
-    case _:
-      Empty.absurd(Sigma<&2, &2, Bool, b => st.P2({bv == Bool.pick(U32, b, 1, 0) : U32}, {Pg.Program.bit(b) == t : Bk.Term})>,
-        st.mb.none_ne_some(U32, bv, e))
+    case Bk.Term.Var{_}:
+      Empty.absurd(Sigma<&2, &2, Bool, b => st.P2({bv == Bool.pick(U32, b, 1, 0) : U32}, {Pg.Program.bit(b) == Bk.Term.Tup{Bk.Quan.Q1{}, a, u} : Bk.Term})>, st.mb.none_ne_some(U32, bv, e))
+    case Bk.Term.Ref{_}:
+      Empty.absurd(Sigma<&2, &2, Bool, b => st.P2({bv == Bool.pick(U32, b, 1, 0) : U32}, {Pg.Program.bit(b) == Bk.Term.Tup{Bk.Quan.Q1{}, a, u} : Bk.Term})>, st.mb.none_ne_some(U32, bv, e))
+    case Bk.Term.Ann{_, _}:
+      Empty.absurd(Sigma<&2, &2, Bool, b => st.P2({bv == Bool.pick(U32, b, 1, 0) : U32}, {Pg.Program.bit(b) == Bk.Term.Tup{Bk.Quan.Q1{}, a, u} : Bk.Term})>, st.mb.none_ne_some(U32, bv, e))
+    case Bk.Term.Let{_, _, _}:
+      Empty.absurd(Sigma<&2, &2, Bool, b => st.P2({bv == Bool.pick(U32, b, 1, 0) : U32}, {Pg.Program.bit(b) == Bk.Term.Tup{Bk.Quan.Q1{}, a, u} : Bk.Term})>, st.mb.none_ne_some(U32, bv, e))
+    case Bk.Term.Typ{_}:
+      Empty.absurd(Sigma<&2, &2, Bool, b => st.P2({bv == Bool.pick(U32, b, 1, 0) : U32}, {Pg.Program.bit(b) == Bk.Term.Tup{Bk.Quan.Q1{}, a, u} : Bk.Term})>, st.mb.none_ne_some(U32, bv, e))
+    case Bk.Term.Min{_, _}:
+      Empty.absurd(Sigma<&2, &2, Bool, b => st.P2({bv == Bool.pick(U32, b, 1, 0) : U32}, {Pg.Program.bit(b) == Bk.Term.Tup{Bk.Quan.Q1{}, a, u} : Bk.Term})>, st.mb.none_ne_some(U32, bv, e))
+    case Bk.Term.All{_, _, _}:
+      Empty.absurd(Sigma<&2, &2, Bool, b => st.P2({bv == Bool.pick(U32, b, 1, 0) : U32}, {Pg.Program.bit(b) == Bk.Term.Tup{Bk.Quan.Q1{}, a, u} : Bk.Term})>, st.mb.none_ne_some(U32, bv, e))
+    case Bk.Term.Lam{_, _}:
+      Empty.absurd(Sigma<&2, &2, Bool, b => st.P2({bv == Bool.pick(U32, b, 1, 0) : U32}, {Pg.Program.bit(b) == Bk.Term.Tup{Bk.Quan.Q1{}, a, u} : Bk.Term})>, st.mb.none_ne_some(U32, bv, e))
+    case Bk.Term.App{_, _, _}:
+      Empty.absurd(Sigma<&2, &2, Bool, b => st.P2({bv == Bool.pick(U32, b, 1, 0) : U32}, {Pg.Program.bit(b) == Bk.Term.Tup{Bk.Quan.Q1{}, a, u} : Bk.Term})>, st.mb.none_ne_some(U32, bv, e))
+    case Bk.Term.Sig{_, _, _}:
+      Empty.absurd(Sigma<&2, &2, Bool, b => st.P2({bv == Bool.pick(U32, b, 1, 0) : U32}, {Pg.Program.bit(b) == Bk.Term.Tup{Bk.Quan.Q1{}, a, u} : Bk.Term})>, st.mb.none_ne_some(U32, bv, e))
+    case Bk.Term.Tup{_, _, _}:
+      Empty.absurd(Sigma<&2, &2, Bool, b => st.P2({bv == Bool.pick(U32, b, 1, 0) : U32}, {Pg.Program.bit(b) == Bk.Term.Tup{Bk.Quan.Q1{}, a, u} : Bk.Term})>, st.mb.none_ne_some(U32, bv, e))
+    case Bk.Term.Prj{_}:
+      Empty.absurd(Sigma<&2, &2, Bool, b => st.P2({bv == Bool.pick(U32, b, 1, 0) : U32}, {Pg.Program.bit(b) == Bk.Term.Tup{Bk.Quan.Q1{}, a, u} : Bk.Term})>, st.mb.none_ne_some(U32, bv, e))
+    case Bk.Term.Enu{_}:
+      Empty.absurd(Sigma<&2, &2, Bool, b => st.P2({bv == Bool.pick(U32, b, 1, 0) : U32}, {Pg.Program.bit(b) == Bk.Term.Tup{Bk.Quan.Q1{}, a, u} : Bk.Term})>, st.mb.none_ne_some(U32, bv, e))
+    case Bk.Term.Mat{_, _, _}:
+      Empty.absurd(Sigma<&2, &2, Bool, b => st.P2({bv == Bool.pick(U32, b, 1, 0) : U32}, {Pg.Program.bit(b) == Bk.Term.Tup{Bk.Quan.Q1{}, a, u} : Bk.Term})>, st.mb.none_ne_some(U32, bv, e))
+    case Bk.Term.Efq{}:
+      Empty.absurd(Sigma<&2, &2, Bool, b => st.P2({bv == Bool.pick(U32, b, 1, 0) : U32}, {Pg.Program.bit(b) == Bk.Term.Tup{Bk.Quan.Q1{}, a, u} : Bk.Term})>, st.mb.none_ne_some(U32, bv, e))
+    case Bk.Term.Eql{_, _, _}:
+      Empty.absurd(Sigma<&2, &2, Bool, b => st.P2({bv == Bool.pick(U32, b, 1, 0) : U32}, {Pg.Program.bit(b) == Bk.Term.Tup{Bk.Quan.Q1{}, a, u} : Bk.Term})>, st.mb.none_ne_some(U32, bv, e))
+    case Bk.Term.Rfl{}:
+      Empty.absurd(Sigma<&2, &2, Bool, b => st.P2({bv == Bool.pick(U32, b, 1, 0) : U32}, {Pg.Program.bit(b) == Bk.Term.Tup{Bk.Quan.Q1{}, a, u} : Bk.Term})>, st.mb.none_ne_some(U32, bv, e))
+    case Bk.Term.Rwt{_, _, _}:
+      Empty.absurd(Sigma<&2, &2, Bool, b => st.P2({bv == Bool.pick(U32, b, 1, 0) : U32}, {Pg.Program.bit(b) == Bk.Term.Tup{Bk.Quan.Q1{}, a, u} : Bk.Term})>, st.mb.none_ne_some(U32, bv, e))
+
+def st.as_bit.ok.q(q: Bk.Quan, +a: Bk.Term, +u: Bk.Term, +bv: U32,
+  e: {Mc.Img.as_bit(Bk.Term.Tup{q, a, u}) == Some{bv} : Maybe<&2, U32>}) ->
+  Sigma<&2, &2, Bool, b => st.P2({bv == Bool.pick(U32, b, 1, 0) : U32}, {Pg.Program.bit(b) == Bk.Term.Tup{q, a, u} : Bk.Term})>:
+  match q:
+    case Bk.Quan.Q0{}:
+      Empty.absurd(Sigma<&2, &2, Bool, b => st.P2({bv == Bool.pick(U32, b, 1, 0) : U32}, {Pg.Program.bit(b) == Bk.Term.Tup{Bk.Quan.Q0{}, a, u} : Bk.Term})>, st.mb.none_ne_some(U32, bv, e))
+    case Bk.Quan.Q1{}:
+      st.as_bit.ok.a(a, u, bv, e)
+    case Bk.Quan.Q2{}:
+      Empty.absurd(Sigma<&2, &2, Bool, b => st.P2({bv == Bool.pick(U32, b, 1, 0) : U32}, {Pg.Program.bit(b) == Bk.Term.Tup{Bk.Quan.Q2{}, a, u} : Bk.Term})>, st.mb.none_ne_some(U32, bv, e))
+
+def st.as_bit.ok(t: Bk.Term, +bv: U32, e: {Mc.Img.as_bit(t) == Some{bv} : Maybe<&2, U32>}) ->
+  Sigma<&2, &2, Bool, b => st.P2({bv == Bool.pick(U32, b, 1, 0) : U32}, {Pg.Program.bit(b) == t : Bk.Term})>:
+  match t:
+    case Bk.Term.Tup{+q, +a, +u}:
+      st.as_bit.ok.q(q, a, u, bv, e)
+    case Bk.Term.Var{_}:
+      Empty.absurd(Sigma<&2, &2, Bool, b => st.P2({bv == Bool.pick(U32, b, 1, 0) : U32}, {Pg.Program.bit(b) == t : Bk.Term})>, st.mb.none_ne_some(U32, bv, e))
+    case Bk.Term.Ref{_}:
+      Empty.absurd(Sigma<&2, &2, Bool, b => st.P2({bv == Bool.pick(U32, b, 1, 0) : U32}, {Pg.Program.bit(b) == t : Bk.Term})>, st.mb.none_ne_some(U32, bv, e))
+    case Bk.Term.Ann{_, _}:
+      Empty.absurd(Sigma<&2, &2, Bool, b => st.P2({bv == Bool.pick(U32, b, 1, 0) : U32}, {Pg.Program.bit(b) == t : Bk.Term})>, st.mb.none_ne_some(U32, bv, e))
+    case Bk.Term.Let{_, _, _}:
+      Empty.absurd(Sigma<&2, &2, Bool, b => st.P2({bv == Bool.pick(U32, b, 1, 0) : U32}, {Pg.Program.bit(b) == t : Bk.Term})>, st.mb.none_ne_some(U32, bv, e))
+    case Bk.Term.Typ{_}:
+      Empty.absurd(Sigma<&2, &2, Bool, b => st.P2({bv == Bool.pick(U32, b, 1, 0) : U32}, {Pg.Program.bit(b) == t : Bk.Term})>, st.mb.none_ne_some(U32, bv, e))
+    case Bk.Term.Min{_, _}:
+      Empty.absurd(Sigma<&2, &2, Bool, b => st.P2({bv == Bool.pick(U32, b, 1, 0) : U32}, {Pg.Program.bit(b) == t : Bk.Term})>, st.mb.none_ne_some(U32, bv, e))
+    case Bk.Term.All{_, _, _}:
+      Empty.absurd(Sigma<&2, &2, Bool, b => st.P2({bv == Bool.pick(U32, b, 1, 0) : U32}, {Pg.Program.bit(b) == t : Bk.Term})>, st.mb.none_ne_some(U32, bv, e))
+    case Bk.Term.Lam{_, _}:
+      Empty.absurd(Sigma<&2, &2, Bool, b => st.P2({bv == Bool.pick(U32, b, 1, 0) : U32}, {Pg.Program.bit(b) == t : Bk.Term})>, st.mb.none_ne_some(U32, bv, e))
+    case Bk.Term.App{_, _, _}:
+      Empty.absurd(Sigma<&2, &2, Bool, b => st.P2({bv == Bool.pick(U32, b, 1, 0) : U32}, {Pg.Program.bit(b) == t : Bk.Term})>, st.mb.none_ne_some(U32, bv, e))
+    case Bk.Term.Sig{_, _, _}:
+      Empty.absurd(Sigma<&2, &2, Bool, b => st.P2({bv == Bool.pick(U32, b, 1, 0) : U32}, {Pg.Program.bit(b) == t : Bk.Term})>, st.mb.none_ne_some(U32, bv, e))
+    case Bk.Term.Prj{_}:
+      Empty.absurd(Sigma<&2, &2, Bool, b => st.P2({bv == Bool.pick(U32, b, 1, 0) : U32}, {Pg.Program.bit(b) == t : Bk.Term})>, st.mb.none_ne_some(U32, bv, e))
+    case Bk.Term.Enu{_}:
+      Empty.absurd(Sigma<&2, &2, Bool, b => st.P2({bv == Bool.pick(U32, b, 1, 0) : U32}, {Pg.Program.bit(b) == t : Bk.Term})>, st.mb.none_ne_some(U32, bv, e))
+    case Bk.Term.Lab{_}:
+      Empty.absurd(Sigma<&2, &2, Bool, b => st.P2({bv == Bool.pick(U32, b, 1, 0) : U32}, {Pg.Program.bit(b) == t : Bk.Term})>, st.mb.none_ne_some(U32, bv, e))
+    case Bk.Term.Mat{_, _, _}:
+      Empty.absurd(Sigma<&2, &2, Bool, b => st.P2({bv == Bool.pick(U32, b, 1, 0) : U32}, {Pg.Program.bit(b) == t : Bk.Term})>, st.mb.none_ne_some(U32, bv, e))
+    case Bk.Term.Efq{}:
+      Empty.absurd(Sigma<&2, &2, Bool, b => st.P2({bv == Bool.pick(U32, b, 1, 0) : U32}, {Pg.Program.bit(b) == t : Bk.Term})>, st.mb.none_ne_some(U32, bv, e))
+    case Bk.Term.Eql{_, _, _}:
+      Empty.absurd(Sigma<&2, &2, Bool, b => st.P2({bv == Bool.pick(U32, b, 1, 0) : U32}, {Pg.Program.bit(b) == t : Bk.Term})>, st.mb.none_ne_some(U32, bv, e))
+    case Bk.Term.Rfl{}:
+      Empty.absurd(Sigma<&2, &2, Bool, b => st.P2({bv == Bool.pick(U32, b, 1, 0) : U32}, {Pg.Program.bit(b) == t : Bk.Term})>, st.mb.none_ne_some(U32, bv, e))
+    case Bk.Term.Rwt{_, _, _}:
+      Empty.absurd(Sigma<&2, &2, Bool, b => st.P2({bv == Bool.pick(U32, b, 1, 0) : U32}, {Pg.Program.bit(b) == t : Bk.Term})>, st.mb.none_ne_some(U32, bv, e))
 
 def st.shrn.step(k: Nat, +v: U32) -> {U32.shrn(v, 1n+k) == U32.shrn(U32.shr(v), k) : U32}:
   match k:
@@ -6580,7 +6718,7 @@ def st.all1.lsb(m: Nat, hm: N.Le(m, 31n)) -> {U32.and(U32.shrn(4294967295, m), 1
     case 32n+_:
       Empty.absurd({U32.and(U32.shrn(4294967295, m), 1) == 1 : U32}, hm)
 
-def st.vword.mask(k: Nat, +m: Nat, +v: U32, hkm: N.Le(Nat.add(k, m), 32n)) ->
+def st.vword.mask(k: Nat, +m: Nat, +v: U32, +hkm: N.Le(Nat.add(k, m), 32n)) ->
   {Hp.V.word(k, U32.and(v, U32.shrn(4294967295, m))) == Hp.V.word(k, v) : Bk.Term}:
   match k:
     case 0n:
@@ -6652,7 +6790,7 @@ def st.bit.and1_ne0(bit: Bool, +bv: U32, ebv: {bv == Bool.pick(U32, bit, 1, 0) :
     case False{}:
       Equal.cong(U32, Bool, z => U32.is_ne(U32.and(z, 1), 0), bv, 0, ebv)
 
-def st.sig.elim(-A: Data, -B: A -> Data, -G: Type, p: Sigma<&2, &2, A, B>, f: @+a: A -> B(a) -> G) -> G:
+def st.sig.elim(-A: Data, -B: @-x: A -> Data, -G: Type, p: Sigma<&2, &2, A, B>, f: @+a: A -> B(a) -> G) -> G:
   (+a, b) = p
   f(a, b)
 
@@ -6707,9 +6845,7 @@ def st.as_word.step.join(mr: Maybe<&2, Mc.Img.WVal>, +p: Nat, +b: Bk.Term, +r: B
       +ebit = Equal.trans(Bool, U32.is_ne(U32.and(v1, 1), 0), U32.is_ne(U32.and(bv, 1), 0), bit,
         Equal.cong(U32, Bool, z => U32.is_ne(z, 0), U32.and(v1, 1), U32.and(bv, 1), st.word.bit_and(bv, v0)),
         st.bit.and1_ne0(bit, bv, ebv))
-      +hw01 = N.le_rw_l(1n+U32.to_nat(w0), Nat.add(U32.to_nat(w0), 1n), 32n,
-        Equal.sym(Nat, Nat.add(U32.to_nat(w0), 1n), 1n+U32.to_nat(w0), N.add_succ_r(U32.to_nat(w0), 0n)),
-        hw031)
+      +hw01 = N.add_mono(U32.to_nat(w0), 31n, 1n, 1n, hw031, Unit{})
       +erw = Equal.trans(Bk.Term, Hp.V.word(U32.to_nat(w0), U32.shrn(v1, 1n)),
         Hp.V.word(U32.to_nat(w0), U32.and(v0, U32.shrn(4294967295, 1n))), r,
         Equal.cong(U32, Bk.Term, z => Hp.V.word(U32.to_nat(w0), z), U32.shrn(v1, 1n), U32.and(v0, U32.shrn(4294967295, 1n)), eshr),
@@ -6734,18 +6870,18 @@ def st.as_word.step.join(mr: Maybe<&2, Mc.Img.WVal>, +p: Nat, +b: Bk.Term, +r: B
 
 def st.as_word.step(+p: Nat, +b: Bk.Term, +r: Bk.Term, +u: Bk.Term, +w: U32, +v: U32,
   +hp31: N.Le(p, 31n), +hu: {Mc.Img.is_unit(u) == True{} : Bool},
-  e: {Mc.Img.as_word.join(Mc.Img.as_bit(b), _ => Mc.Img.as_word(p, r)) == Some{Mc.Img.WVal{w, v}} : Maybe<&2, Mc.Img.WVal>},
+  +e: {Mc.Img.as_word.join(Mc.Img.as_bit(b), _ => Mc.Img.as_word(p, r)) == Some{Mc.Img.WVal{w, v}} : Maybe<&2, Mc.Img.WVal>},
   ih: @+w0: U32 -> @+v0: U32 -> {Mc.Img.as_word(p, r) == Some{Mc.Img.WVal{w0, v0}} : Maybe<&2, Mc.Img.WVal>} -> st.WOk(p, r, w0, v0)) ->
   st.WOk(1n+p, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Pg.Program.name.wcon()}, Bk.Term.Tup{Bk.Quan.Q1{}, b, Bk.Term.Tup{Bk.Quan.Q1{}, r, u}}}, w, v):
   +t = {Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Pg.Program.name.wcon()}, Bk.Term.Tup{Bk.Quan.Q1{}, b, Bk.Term.Tup{Bk.Quan.Q1{}, r, u}}} : Bk.Term}
   +eu = st.is_unit.ok(u, hu)
   st.tr.maybe.split(Mc.Img.as_bit(b), st.WOk(1n+p, t, w, v),
     hb0 =>
-      +ebad = {(%Equal.sym(Maybe<&2, U32>, Mc.Img.as_bit(b), None{}, hb0) : {Mc.Img.as_word.join(_, _ => Mc.Img.as_word(p, r)) == Some{Mc.Img.WVal{w, v}} : Maybe<&2, Mc.Img.WVal>}; e) :
+      +ebad = {(%hb0 : {Mc.Img.as_word.join(_, _ => Mc.Img.as_word(p, r)) == Some{Mc.Img.WVal{w, v}} : Maybe<&2, Mc.Img.WVal>}; e) :
         {None{} == Some{Mc.Img.WVal{w, v}} : Maybe<&2, Mc.Img.WVal>}}
       Empty.absurd(st.WOk(1n+p, t, w, v), st.mb.none_ne_some(Mc.Img.WVal, Mc.Img.WVal{w, v}, ebad)),
     +bv => +hbv =>
-      +e1 = {(%Equal.sym(Maybe<&2, U32>, Mc.Img.as_bit(b), Some{bv}, hbv) : {Mc.Img.as_word.join(_, _ => Mc.Img.as_word(p, r)) == Some{Mc.Img.WVal{w, v}} : Maybe<&2, Mc.Img.WVal>}; e) :
+      +e1 = {(%hbv : {Mc.Img.as_word.join(_, _ => Mc.Img.as_word(p, r)) == Some{Mc.Img.WVal{w, v}} : Maybe<&2, Mc.Img.WVal>}; e) :
         {Mc.Img.as_word.join2(bv, Mc.Img.as_word(p, r)) == Some{Mc.Img.WVal{w, v}} : Maybe<&2, Mc.Img.WVal>}}
       st.sig.elim(Bool, bit => st.P2({bv == Bool.pick(U32, bit, 1, 0) : U32}, {Pg.Program.bit(bit) == b : Bk.Term}),
         st.WOk(1n+p, t, w, v), st.as_bit.ok(b, bv, hbv),
@@ -6754,93 +6890,309 @@ def st.as_word.step(+p: Nat, +b: Bk.Term, +r: Bk.Term, +u: Bk.Term, +w: U32, +v:
           +ebtm = st.p2.snd({bv == Bool.pick(U32, bit, 1, 0) : U32}, {Pg.Program.bit(bit) == b : Bk.Term}, bp)
           st.as_word.step.join(Mc.Img.as_word(p, r), p, b, r, u, w, v, bv, bit, hp31, eu, ebv, ebtm, e1, {==}, ih)))
 
+def st.as_word.pair.ok.q2(q2: Bk.Quan, +b: Bk.Term, +r: Bk.Term, +u: Bk.Term, +p: Nat, +hp31: N.Le(p, 31n), +w: U32, +v: U32,
+  +e2: {Mc.Img.as_word.pair(Bk.Term.Tup{Bk.Quan.Q1{}, b, Bk.Term.Tup{q2, r, u}}, r0 => Mc.Img.as_word(p, r0)) == Some{Mc.Img.WVal{w, v}} : Maybe<&2, Mc.Img.WVal>},
+  ih: @+r0: Bk.Term -> @+w0: U32 -> @+v0: U32 -> {Mc.Img.as_word(p, r0) == Some{Mc.Img.WVal{w0, v0}} : Maybe<&2, Mc.Img.WVal>} -> st.WOk(p, r0, w0, v0)) ->
+  st.WOk(1n+p, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Pg.Program.name.wcon()}, Bk.Term.Tup{Bk.Quan.Q1{}, b, Bk.Term.Tup{q2, r, u}}}, w, v):
+  match q2:
+    case Bk.Quan.Q1{}:
+      K.bool.case(Mc.Img.is_unit(u),
+        st.WOk(1n+p, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Pg.Program.name.wcon()}, Bk.Term.Tup{Bk.Quan.Q1{}, b, Bk.Term.Tup{Bk.Quan.Q1{}, r, u}}}, w, v),
+        +hu =>
+          +e3 = {(%hu :
+            {Mc.Img.maybe_if(Mc.Img.WVal, _, _ => Mc.Img.as_word.join(Mc.Img.as_bit(b), _ => Mc.Img.as_word(p, r)), _ => None{}) == Some{Mc.Img.WVal{w, v}} : Maybe<&2, Mc.Img.WVal>}; e2) :
+            {Mc.Img.as_word.join(Mc.Img.as_bit(b), _ => Mc.Img.as_word(p, r)) == Some{Mc.Img.WVal{w, v}} : Maybe<&2, Mc.Img.WVal>}}
+          st.as_word.step(p, b, r, u, w, v, hp31, hu, e3, ih(r)),
+        +hnu =>
+          +e3 = {(%hnu :
+            {Mc.Img.maybe_if(Mc.Img.WVal, _, _ => Mc.Img.as_word.join(Mc.Img.as_bit(b), _ => Mc.Img.as_word(p, r)), _ => None{}) == Some{Mc.Img.WVal{w, v}} : Maybe<&2, Mc.Img.WVal>}; e2) :
+            {None{} == Some{Mc.Img.WVal{w, v}} : Maybe<&2, Mc.Img.WVal>}}
+          Empty.absurd(st.WOk(1n+p, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Pg.Program.name.wcon()}, Bk.Term.Tup{Bk.Quan.Q1{}, b, Bk.Term.Tup{Bk.Quan.Q1{}, r, u}}}, w, v),
+            st.mb.none_ne_some(Mc.Img.WVal, Mc.Img.WVal{w, v}, e3)))
+    case Bk.Quan.Q0{}:
+      Empty.absurd(st.WOk(1n+p, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Pg.Program.name.wcon()}, Bk.Term.Tup{Bk.Quan.Q1{}, b, Bk.Term.Tup{Bk.Quan.Q0{}, r, u}}}, w, v), st.mb.none_ne_some(Mc.Img.WVal, Mc.Img.WVal{w, v}, e2))
+    case Bk.Quan.Q2{}:
+      Empty.absurd(st.WOk(1n+p, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Pg.Program.name.wcon()}, Bk.Term.Tup{Bk.Quan.Q1{}, b, Bk.Term.Tup{Bk.Quan.Q2{}, r, u}}}, w, v), st.mb.none_ne_some(Mc.Img.WVal, Mc.Img.WVal{w, v}, e2))
+
+def st.as_word.pair.ok.b(t2: Bk.Term, +b: Bk.Term, +p: Nat, +hp31: N.Le(p, 31n), +w: U32, +v: U32,
+  e2: {Mc.Img.as_word.pair(Bk.Term.Tup{Bk.Quan.Q1{}, b, t2}, r => Mc.Img.as_word(p, r)) == Some{Mc.Img.WVal{w, v}} : Maybe<&2, Mc.Img.WVal>},
+  ih: @+r: Bk.Term -> @+w0: U32 -> @+v0: U32 -> {Mc.Img.as_word(p, r) == Some{Mc.Img.WVal{w0, v0}} : Maybe<&2, Mc.Img.WVal>} -> st.WOk(p, r, w0, v0)) ->
+  st.WOk(1n+p, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Pg.Program.name.wcon()}, Bk.Term.Tup{Bk.Quan.Q1{}, b, t2}}, w, v):
+  match t2:
+    case Bk.Term.Tup{+q2, +r, +u}:
+      st.as_word.pair.ok.q2(q2, b, r, u, p, hp31, w, v, e2, ih)
+    case Bk.Term.Var{_}:
+      Empty.absurd(st.WOk(1n+p, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Pg.Program.name.wcon()}, Bk.Term.Tup{Bk.Quan.Q1{}, b, t2}}, w, v), st.mb.none_ne_some(Mc.Img.WVal, Mc.Img.WVal{w, v}, e2))
+    case Bk.Term.Ref{_}:
+      Empty.absurd(st.WOk(1n+p, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Pg.Program.name.wcon()}, Bk.Term.Tup{Bk.Quan.Q1{}, b, t2}}, w, v), st.mb.none_ne_some(Mc.Img.WVal, Mc.Img.WVal{w, v}, e2))
+    case Bk.Term.Ann{_, _}:
+      Empty.absurd(st.WOk(1n+p, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Pg.Program.name.wcon()}, Bk.Term.Tup{Bk.Quan.Q1{}, b, t2}}, w, v), st.mb.none_ne_some(Mc.Img.WVal, Mc.Img.WVal{w, v}, e2))
+    case Bk.Term.Let{_, _, _}:
+      Empty.absurd(st.WOk(1n+p, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Pg.Program.name.wcon()}, Bk.Term.Tup{Bk.Quan.Q1{}, b, t2}}, w, v), st.mb.none_ne_some(Mc.Img.WVal, Mc.Img.WVal{w, v}, e2))
+    case Bk.Term.Typ{_}:
+      Empty.absurd(st.WOk(1n+p, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Pg.Program.name.wcon()}, Bk.Term.Tup{Bk.Quan.Q1{}, b, t2}}, w, v), st.mb.none_ne_some(Mc.Img.WVal, Mc.Img.WVal{w, v}, e2))
+    case Bk.Term.Min{_, _}:
+      Empty.absurd(st.WOk(1n+p, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Pg.Program.name.wcon()}, Bk.Term.Tup{Bk.Quan.Q1{}, b, t2}}, w, v), st.mb.none_ne_some(Mc.Img.WVal, Mc.Img.WVal{w, v}, e2))
+    case Bk.Term.All{_, _, _}:
+      Empty.absurd(st.WOk(1n+p, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Pg.Program.name.wcon()}, Bk.Term.Tup{Bk.Quan.Q1{}, b, t2}}, w, v), st.mb.none_ne_some(Mc.Img.WVal, Mc.Img.WVal{w, v}, e2))
+    case Bk.Term.Lam{_, _}:
+      Empty.absurd(st.WOk(1n+p, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Pg.Program.name.wcon()}, Bk.Term.Tup{Bk.Quan.Q1{}, b, t2}}, w, v), st.mb.none_ne_some(Mc.Img.WVal, Mc.Img.WVal{w, v}, e2))
+    case Bk.Term.App{_, _, _}:
+      Empty.absurd(st.WOk(1n+p, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Pg.Program.name.wcon()}, Bk.Term.Tup{Bk.Quan.Q1{}, b, t2}}, w, v), st.mb.none_ne_some(Mc.Img.WVal, Mc.Img.WVal{w, v}, e2))
+    case Bk.Term.Sig{_, _, _}:
+      Empty.absurd(st.WOk(1n+p, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Pg.Program.name.wcon()}, Bk.Term.Tup{Bk.Quan.Q1{}, b, t2}}, w, v), st.mb.none_ne_some(Mc.Img.WVal, Mc.Img.WVal{w, v}, e2))
+    case Bk.Term.Prj{_}:
+      Empty.absurd(st.WOk(1n+p, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Pg.Program.name.wcon()}, Bk.Term.Tup{Bk.Quan.Q1{}, b, t2}}, w, v), st.mb.none_ne_some(Mc.Img.WVal, Mc.Img.WVal{w, v}, e2))
+    case Bk.Term.Enu{_}:
+      Empty.absurd(st.WOk(1n+p, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Pg.Program.name.wcon()}, Bk.Term.Tup{Bk.Quan.Q1{}, b, t2}}, w, v), st.mb.none_ne_some(Mc.Img.WVal, Mc.Img.WVal{w, v}, e2))
+    case Bk.Term.Lab{_}:
+      Empty.absurd(st.WOk(1n+p, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Pg.Program.name.wcon()}, Bk.Term.Tup{Bk.Quan.Q1{}, b, t2}}, w, v), st.mb.none_ne_some(Mc.Img.WVal, Mc.Img.WVal{w, v}, e2))
+    case Bk.Term.Mat{_, _, _}:
+      Empty.absurd(st.WOk(1n+p, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Pg.Program.name.wcon()}, Bk.Term.Tup{Bk.Quan.Q1{}, b, t2}}, w, v), st.mb.none_ne_some(Mc.Img.WVal, Mc.Img.WVal{w, v}, e2))
+    case Bk.Term.Efq{}:
+      Empty.absurd(st.WOk(1n+p, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Pg.Program.name.wcon()}, Bk.Term.Tup{Bk.Quan.Q1{}, b, t2}}, w, v), st.mb.none_ne_some(Mc.Img.WVal, Mc.Img.WVal{w, v}, e2))
+    case Bk.Term.Eql{_, _, _}:
+      Empty.absurd(st.WOk(1n+p, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Pg.Program.name.wcon()}, Bk.Term.Tup{Bk.Quan.Q1{}, b, t2}}, w, v), st.mb.none_ne_some(Mc.Img.WVal, Mc.Img.WVal{w, v}, e2))
+    case Bk.Term.Rfl{}:
+      Empty.absurd(st.WOk(1n+p, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Pg.Program.name.wcon()}, Bk.Term.Tup{Bk.Quan.Q1{}, b, t2}}, w, v), st.mb.none_ne_some(Mc.Img.WVal, Mc.Img.WVal{w, v}, e2))
+    case Bk.Term.Rwt{_, _, _}:
+      Empty.absurd(st.WOk(1n+p, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Pg.Program.name.wcon()}, Bk.Term.Tup{Bk.Quan.Q1{}, b, t2}}, w, v), st.mb.none_ne_some(Mc.Img.WVal, Mc.Img.WVal{w, v}, e2))
+
+def st.as_word.pair.ok.q1(q1: Bk.Quan, +b: Bk.Term, +t2: Bk.Term, +p: Nat, +hp31: N.Le(p, 31n), +w: U32, +v: U32,
+  e2: {Mc.Img.as_word.pair(Bk.Term.Tup{q1, b, t2}, r => Mc.Img.as_word(p, r)) == Some{Mc.Img.WVal{w, v}} : Maybe<&2, Mc.Img.WVal>},
+  ih: @+r: Bk.Term -> @+w0: U32 -> @+v0: U32 -> {Mc.Img.as_word(p, r) == Some{Mc.Img.WVal{w0, v0}} : Maybe<&2, Mc.Img.WVal>} -> st.WOk(p, r, w0, v0)) ->
+  st.WOk(1n+p, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Pg.Program.name.wcon()}, Bk.Term.Tup{q1, b, t2}}, w, v):
+  match q1:
+    case Bk.Quan.Q1{}:
+      st.as_word.pair.ok.b(t2, b, p, hp31, w, v, e2, ih)
+    case Bk.Quan.Q0{}:
+      Empty.absurd(st.WOk(1n+p, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Pg.Program.name.wcon()}, Bk.Term.Tup{Bk.Quan.Q0{}, b, t2}}, w, v), st.mb.none_ne_some(Mc.Img.WVal, Mc.Img.WVal{w, v}, e2))
+    case Bk.Quan.Q2{}:
+      Empty.absurd(st.WOk(1n+p, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Pg.Program.name.wcon()}, Bk.Term.Tup{Bk.Quan.Q2{}, b, t2}}, w, v), st.mb.none_ne_some(Mc.Img.WVal, Mc.Img.WVal{w, v}, e2))
+
 def st.as_word.pair.ok(rest: Bk.Term, +p: Nat, +hp31: N.Le(p, 31n), +w: U32, +v: U32,
   e2: {Mc.Img.as_word.pair(rest, r => Mc.Img.as_word(p, r)) == Some{Mc.Img.WVal{w, v}} : Maybe<&2, Mc.Img.WVal>},
   ih: @+r: Bk.Term -> @+w0: U32 -> @+v0: U32 -> {Mc.Img.as_word(p, r) == Some{Mc.Img.WVal{w0, v0}} : Maybe<&2, Mc.Img.WVal>} -> st.WOk(p, r, w0, v0)) ->
   st.WOk(1n+p, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Pg.Program.name.wcon()}, rest}, w, v):
   match rest:
-    case Bk.Term.Tup{Bk.Quan.Q1{}, +b, Bk.Term.Tup{Bk.Quan.Q1{}, +r, +u}}:
-      K.bool.case(Mc.Img.is_unit(u),
-        st.WOk(1n+p, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Pg.Program.name.wcon()}, Bk.Term.Tup{Bk.Quan.Q1{}, b, Bk.Term.Tup{Bk.Quan.Q1{}, r, u}}}, w, v),
-        +hu =>
-          +e3 = {(%Equal.sym(Bool, Mc.Img.is_unit(u), True{}, hu) :
-            {Mc.Img.maybe_if(Mc.Img.WVal, _, _ => Mc.Img.as_word.join(Mc.Img.as_bit(b), _ => Mc.Img.as_word(p, r)), _ => None{}) == Some{Mc.Img.WVal{w, v}} : Maybe<&2, Mc.Img.WVal>}; e2) :
-            {Mc.Img.as_word.join(Mc.Img.as_bit(b), _ => Mc.Img.as_word(p, r)) == Some{Mc.Img.WVal{w, v}} : Maybe<&2, Mc.Img.WVal>}}
-          st.as_word.step(p, b, r, u, w, v, hp31, hu, e3, ih(r)),
-        +hnu =>
-          +e3 = {(%Equal.sym(Bool, Mc.Img.is_unit(u), False{}, hnu) :
-            {Mc.Img.maybe_if(Mc.Img.WVal, _, _ => Mc.Img.as_word.join(Mc.Img.as_bit(b), _ => Mc.Img.as_word(p, r)), _ => None{}) == Some{Mc.Img.WVal{w, v}} : Maybe<&2, Mc.Img.WVal>}; e2) :
-            {None{} == Some{Mc.Img.WVal{w, v}} : Maybe<&2, Mc.Img.WVal>}}
-          Empty.absurd(st.WOk(1n+p, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Pg.Program.name.wcon()}, Bk.Term.Tup{Bk.Quan.Q1{}, b, Bk.Term.Tup{Bk.Quan.Q1{}, r, u}}}, w, v),
-            st.mb.none_ne_some(Mc.Img.WVal, Mc.Img.WVal{w, v}, e3)))
-    case _:
-      Empty.absurd(st.WOk(1n+p, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Pg.Program.name.wcon()}, rest}, w, v),
-        st.mb.none_ne_some(Mc.Img.WVal, Mc.Img.WVal{w, v}, e2))
+    case Bk.Term.Tup{+q1, +b, +t2}:
+      st.as_word.pair.ok.q1(q1, b, t2, p, hp31, w, v, e2, ih)
+    case Bk.Term.Var{_}:
+      Empty.absurd(st.WOk(1n+p, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Pg.Program.name.wcon()}, rest}, w, v), st.mb.none_ne_some(Mc.Img.WVal, Mc.Img.WVal{w, v}, e2))
+    case Bk.Term.Ref{_}:
+      Empty.absurd(st.WOk(1n+p, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Pg.Program.name.wcon()}, rest}, w, v), st.mb.none_ne_some(Mc.Img.WVal, Mc.Img.WVal{w, v}, e2))
+    case Bk.Term.Ann{_, _}:
+      Empty.absurd(st.WOk(1n+p, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Pg.Program.name.wcon()}, rest}, w, v), st.mb.none_ne_some(Mc.Img.WVal, Mc.Img.WVal{w, v}, e2))
+    case Bk.Term.Let{_, _, _}:
+      Empty.absurd(st.WOk(1n+p, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Pg.Program.name.wcon()}, rest}, w, v), st.mb.none_ne_some(Mc.Img.WVal, Mc.Img.WVal{w, v}, e2))
+    case Bk.Term.Typ{_}:
+      Empty.absurd(st.WOk(1n+p, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Pg.Program.name.wcon()}, rest}, w, v), st.mb.none_ne_some(Mc.Img.WVal, Mc.Img.WVal{w, v}, e2))
+    case Bk.Term.Min{_, _}:
+      Empty.absurd(st.WOk(1n+p, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Pg.Program.name.wcon()}, rest}, w, v), st.mb.none_ne_some(Mc.Img.WVal, Mc.Img.WVal{w, v}, e2))
+    case Bk.Term.All{_, _, _}:
+      Empty.absurd(st.WOk(1n+p, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Pg.Program.name.wcon()}, rest}, w, v), st.mb.none_ne_some(Mc.Img.WVal, Mc.Img.WVal{w, v}, e2))
+    case Bk.Term.Lam{_, _}:
+      Empty.absurd(st.WOk(1n+p, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Pg.Program.name.wcon()}, rest}, w, v), st.mb.none_ne_some(Mc.Img.WVal, Mc.Img.WVal{w, v}, e2))
+    case Bk.Term.App{_, _, _}:
+      Empty.absurd(st.WOk(1n+p, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Pg.Program.name.wcon()}, rest}, w, v), st.mb.none_ne_some(Mc.Img.WVal, Mc.Img.WVal{w, v}, e2))
+    case Bk.Term.Sig{_, _, _}:
+      Empty.absurd(st.WOk(1n+p, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Pg.Program.name.wcon()}, rest}, w, v), st.mb.none_ne_some(Mc.Img.WVal, Mc.Img.WVal{w, v}, e2))
+    case Bk.Term.Prj{_}:
+      Empty.absurd(st.WOk(1n+p, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Pg.Program.name.wcon()}, rest}, w, v), st.mb.none_ne_some(Mc.Img.WVal, Mc.Img.WVal{w, v}, e2))
+    case Bk.Term.Enu{_}:
+      Empty.absurd(st.WOk(1n+p, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Pg.Program.name.wcon()}, rest}, w, v), st.mb.none_ne_some(Mc.Img.WVal, Mc.Img.WVal{w, v}, e2))
+    case Bk.Term.Lab{_}:
+      Empty.absurd(st.WOk(1n+p, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Pg.Program.name.wcon()}, rest}, w, v), st.mb.none_ne_some(Mc.Img.WVal, Mc.Img.WVal{w, v}, e2))
+    case Bk.Term.Mat{_, _, _}:
+      Empty.absurd(st.WOk(1n+p, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Pg.Program.name.wcon()}, rest}, w, v), st.mb.none_ne_some(Mc.Img.WVal, Mc.Img.WVal{w, v}, e2))
+    case Bk.Term.Efq{}:
+      Empty.absurd(st.WOk(1n+p, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Pg.Program.name.wcon()}, rest}, w, v), st.mb.none_ne_some(Mc.Img.WVal, Mc.Img.WVal{w, v}, e2))
+    case Bk.Term.Eql{_, _, _}:
+      Empty.absurd(st.WOk(1n+p, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Pg.Program.name.wcon()}, rest}, w, v), st.mb.none_ne_some(Mc.Img.WVal, Mc.Img.WVal{w, v}, e2))
+    case Bk.Term.Rfl{}:
+      Empty.absurd(st.WOk(1n+p, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Pg.Program.name.wcon()}, rest}, w, v), st.mb.none_ne_some(Mc.Img.WVal, Mc.Img.WVal{w, v}, e2))
+    case Bk.Term.Rwt{_, _, _}:
+      Empty.absurd(st.WOk(1n+p, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Pg.Program.name.wcon()}, rest}, w, v), st.mb.none_ne_some(Mc.Img.WVal, Mc.Img.WVal{w, v}, e2))
 
-def st.as_word.ok(lim: Nat, hlim: N.Le(lim, 32n), +t: Bk.Term, +w: U32, +v: U32,
+def st.as_word.none_t(lim: Nat, +t: Bk.Term, +w: U32, +v: U32,
+  e0: {Mc.Img.as_word(0n, t) == None{} : Maybe<&2, Mc.Img.WVal>},
+  e1: @+p: Nat -> {Mc.Img.as_word(1n+p, t) == None{} : Maybe<&2, Mc.Img.WVal>},
+  e: {Mc.Img.as_word(lim, t) == Some{Mc.Img.WVal{w, v}} : Maybe<&2, Mc.Img.WVal>}) -> Empty:
+  match lim:
+    case 0n:
+      st.mb.none_ne_some(Mc.Img.WVal, Mc.Img.WVal{w, v}, Equal.trans(Maybe<&2, Mc.Img.WVal>, None{}, Mc.Img.as_word(0n, t), Some{Mc.Img.WVal{w, v}},
+        Equal.sym(Maybe<&2, Mc.Img.WVal>, Mc.Img.as_word(0n, t), None{}, e0), e))
+    case 1n+p:
+      st.mb.none_ne_some(Mc.Img.WVal, Mc.Img.WVal{w, v}, Equal.trans(Maybe<&2, Mc.Img.WVal>, None{}, Mc.Img.as_word(1n+p, t), Some{Mc.Img.WVal{w, v}},
+        Equal.sym(Maybe<&2, Mc.Img.WVal>, Mc.Img.as_word(1n+p, t), None{}, e1(p)), e))
+
+def st.as_word.ok.a(a: Bk.Term, +rest: Bk.Term, +lim: Nat, +w: U32, +v: U32,
+  e: {Mc.Img.as_word(lim, Bk.Term.Tup{Bk.Quan.Q1{}, a, rest}) == Some{Mc.Img.WVal{w, v}} : Maybe<&2, Mc.Img.WVal>},
+  f: @+k: List<&2, Word(8n)> -> {Mc.Img.as_word(lim, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, rest}) == Some{Mc.Img.WVal{w, v}} : Maybe<&2, Mc.Img.WVal>} ->
+    st.WOk(lim, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, rest}, w, v)) ->
+  st.WOk(lim, Bk.Term.Tup{Bk.Quan.Q1{}, a, rest}, w, v):
+  match a:
+    case Bk.Term.Lab{+k}:
+      f(k, e)
+    case Bk.Term.Var{_}:
+      Empty.absurd(st.WOk(lim, Bk.Term.Tup{Bk.Quan.Q1{}, a, rest}, w, v), st.as_word.none_t(lim, Bk.Term.Tup{Bk.Quan.Q1{}, a, rest}, w, v, {==}, +p => {==}, e))
+    case Bk.Term.Ref{_}:
+      Empty.absurd(st.WOk(lim, Bk.Term.Tup{Bk.Quan.Q1{}, a, rest}, w, v), st.as_word.none_t(lim, Bk.Term.Tup{Bk.Quan.Q1{}, a, rest}, w, v, {==}, +p => {==}, e))
+    case Bk.Term.Ann{_, _}:
+      Empty.absurd(st.WOk(lim, Bk.Term.Tup{Bk.Quan.Q1{}, a, rest}, w, v), st.as_word.none_t(lim, Bk.Term.Tup{Bk.Quan.Q1{}, a, rest}, w, v, {==}, +p => {==}, e))
+    case Bk.Term.Let{_, _, _}:
+      Empty.absurd(st.WOk(lim, Bk.Term.Tup{Bk.Quan.Q1{}, a, rest}, w, v), st.as_word.none_t(lim, Bk.Term.Tup{Bk.Quan.Q1{}, a, rest}, w, v, {==}, +p => {==}, e))
+    case Bk.Term.Typ{_}:
+      Empty.absurd(st.WOk(lim, Bk.Term.Tup{Bk.Quan.Q1{}, a, rest}, w, v), st.as_word.none_t(lim, Bk.Term.Tup{Bk.Quan.Q1{}, a, rest}, w, v, {==}, +p => {==}, e))
+    case Bk.Term.Min{_, _}:
+      Empty.absurd(st.WOk(lim, Bk.Term.Tup{Bk.Quan.Q1{}, a, rest}, w, v), st.as_word.none_t(lim, Bk.Term.Tup{Bk.Quan.Q1{}, a, rest}, w, v, {==}, +p => {==}, e))
+    case Bk.Term.All{_, _, _}:
+      Empty.absurd(st.WOk(lim, Bk.Term.Tup{Bk.Quan.Q1{}, a, rest}, w, v), st.as_word.none_t(lim, Bk.Term.Tup{Bk.Quan.Q1{}, a, rest}, w, v, {==}, +p => {==}, e))
+    case Bk.Term.Lam{_, _}:
+      Empty.absurd(st.WOk(lim, Bk.Term.Tup{Bk.Quan.Q1{}, a, rest}, w, v), st.as_word.none_t(lim, Bk.Term.Tup{Bk.Quan.Q1{}, a, rest}, w, v, {==}, +p => {==}, e))
+    case Bk.Term.App{_, _, _}:
+      Empty.absurd(st.WOk(lim, Bk.Term.Tup{Bk.Quan.Q1{}, a, rest}, w, v), st.as_word.none_t(lim, Bk.Term.Tup{Bk.Quan.Q1{}, a, rest}, w, v, {==}, +p => {==}, e))
+    case Bk.Term.Sig{_, _, _}:
+      Empty.absurd(st.WOk(lim, Bk.Term.Tup{Bk.Quan.Q1{}, a, rest}, w, v), st.as_word.none_t(lim, Bk.Term.Tup{Bk.Quan.Q1{}, a, rest}, w, v, {==}, +p => {==}, e))
+    case Bk.Term.Tup{_, _, _}:
+      Empty.absurd(st.WOk(lim, Bk.Term.Tup{Bk.Quan.Q1{}, a, rest}, w, v), st.as_word.none_t(lim, Bk.Term.Tup{Bk.Quan.Q1{}, a, rest}, w, v, {==}, +p => {==}, e))
+    case Bk.Term.Prj{_}:
+      Empty.absurd(st.WOk(lim, Bk.Term.Tup{Bk.Quan.Q1{}, a, rest}, w, v), st.as_word.none_t(lim, Bk.Term.Tup{Bk.Quan.Q1{}, a, rest}, w, v, {==}, +p => {==}, e))
+    case Bk.Term.Enu{_}:
+      Empty.absurd(st.WOk(lim, Bk.Term.Tup{Bk.Quan.Q1{}, a, rest}, w, v), st.as_word.none_t(lim, Bk.Term.Tup{Bk.Quan.Q1{}, a, rest}, w, v, {==}, +p => {==}, e))
+    case Bk.Term.Mat{_, _, _}:
+      Empty.absurd(st.WOk(lim, Bk.Term.Tup{Bk.Quan.Q1{}, a, rest}, w, v), st.as_word.none_t(lim, Bk.Term.Tup{Bk.Quan.Q1{}, a, rest}, w, v, {==}, +p => {==}, e))
+    case Bk.Term.Efq{}:
+      Empty.absurd(st.WOk(lim, Bk.Term.Tup{Bk.Quan.Q1{}, a, rest}, w, v), st.as_word.none_t(lim, Bk.Term.Tup{Bk.Quan.Q1{}, a, rest}, w, v, {==}, +p => {==}, e))
+    case Bk.Term.Eql{_, _, _}:
+      Empty.absurd(st.WOk(lim, Bk.Term.Tup{Bk.Quan.Q1{}, a, rest}, w, v), st.as_word.none_t(lim, Bk.Term.Tup{Bk.Quan.Q1{}, a, rest}, w, v, {==}, +p => {==}, e))
+    case Bk.Term.Rfl{}:
+      Empty.absurd(st.WOk(lim, Bk.Term.Tup{Bk.Quan.Q1{}, a, rest}, w, v), st.as_word.none_t(lim, Bk.Term.Tup{Bk.Quan.Q1{}, a, rest}, w, v, {==}, +p => {==}, e))
+    case Bk.Term.Rwt{_, _, _}:
+      Empty.absurd(st.WOk(lim, Bk.Term.Tup{Bk.Quan.Q1{}, a, rest}, w, v), st.as_word.none_t(lim, Bk.Term.Tup{Bk.Quan.Q1{}, a, rest}, w, v, {==}, +p => {==}, e))
+
+def st.as_word.ok.q(q: Bk.Quan, +a: Bk.Term, +rest: Bk.Term, +lim: Nat, +w: U32, +v: U32,
+  e: {Mc.Img.as_word(lim, Bk.Term.Tup{q, a, rest}) == Some{Mc.Img.WVal{w, v}} : Maybe<&2, Mc.Img.WVal>},
+  f: @+k: List<&2, Word(8n)> -> {Mc.Img.as_word(lim, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, rest}) == Some{Mc.Img.WVal{w, v}} : Maybe<&2, Mc.Img.WVal>} ->
+    st.WOk(lim, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, rest}, w, v)) ->
+  st.WOk(lim, Bk.Term.Tup{q, a, rest}, w, v):
+  match q:
+    case Bk.Quan.Q1{}:
+      st.as_word.ok.a(a, rest, lim, w, v, e, f)
+    case Bk.Quan.Q0{}:
+      Empty.absurd(st.WOk(lim, Bk.Term.Tup{Bk.Quan.Q0{}, a, rest}, w, v), st.as_word.none_t(lim, Bk.Term.Tup{Bk.Quan.Q0{}, a, rest}, w, v, {==}, +p => {==}, e))
+    case Bk.Quan.Q2{}:
+      Empty.absurd(st.WOk(lim, Bk.Term.Tup{Bk.Quan.Q2{}, a, rest}, w, v), st.as_word.none_t(lim, Bk.Term.Tup{Bk.Quan.Q2{}, a, rest}, w, v, {==}, +p => {==}, e))
+
+def st.as_word.ok.t(t: Bk.Term, +lim: Nat, +w: U32, +v: U32,
+  e: {Mc.Img.as_word(lim, t) == Some{Mc.Img.WVal{w, v}} : Maybe<&2, Mc.Img.WVal>},
+  f: @+k: List<&2, Word(8n)> -> @+rest: Bk.Term -> {Mc.Img.as_word(lim, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, rest}) == Some{Mc.Img.WVal{w, v}} : Maybe<&2, Mc.Img.WVal>} ->
+    st.WOk(lim, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, rest}, w, v)) ->
+  st.WOk(lim, t, w, v):
+  match t:
+    case Bk.Term.Tup{+q, +a, +rest}:
+      st.as_word.ok.q(q, a, rest, lim, w, v, e, +k => e0 => f(k, rest, e0))
+    case Bk.Term.Var{_}:
+      Empty.absurd(st.WOk(lim, t, w, v), st.as_word.none_t(lim, t, w, v, {==}, +p => {==}, e))
+    case Bk.Term.Ref{_}:
+      Empty.absurd(st.WOk(lim, t, w, v), st.as_word.none_t(lim, t, w, v, {==}, +p => {==}, e))
+    case Bk.Term.Ann{_, _}:
+      Empty.absurd(st.WOk(lim, t, w, v), st.as_word.none_t(lim, t, w, v, {==}, +p => {==}, e))
+    case Bk.Term.Let{_, _, _}:
+      Empty.absurd(st.WOk(lim, t, w, v), st.as_word.none_t(lim, t, w, v, {==}, +p => {==}, e))
+    case Bk.Term.Typ{_}:
+      Empty.absurd(st.WOk(lim, t, w, v), st.as_word.none_t(lim, t, w, v, {==}, +p => {==}, e))
+    case Bk.Term.Min{_, _}:
+      Empty.absurd(st.WOk(lim, t, w, v), st.as_word.none_t(lim, t, w, v, {==}, +p => {==}, e))
+    case Bk.Term.All{_, _, _}:
+      Empty.absurd(st.WOk(lim, t, w, v), st.as_word.none_t(lim, t, w, v, {==}, +p => {==}, e))
+    case Bk.Term.Lam{_, _}:
+      Empty.absurd(st.WOk(lim, t, w, v), st.as_word.none_t(lim, t, w, v, {==}, +p => {==}, e))
+    case Bk.Term.App{_, _, _}:
+      Empty.absurd(st.WOk(lim, t, w, v), st.as_word.none_t(lim, t, w, v, {==}, +p => {==}, e))
+    case Bk.Term.Sig{_, _, _}:
+      Empty.absurd(st.WOk(lim, t, w, v), st.as_word.none_t(lim, t, w, v, {==}, +p => {==}, e))
+    case Bk.Term.Prj{_}:
+      Empty.absurd(st.WOk(lim, t, w, v), st.as_word.none_t(lim, t, w, v, {==}, +p => {==}, e))
+    case Bk.Term.Enu{_}:
+      Empty.absurd(st.WOk(lim, t, w, v), st.as_word.none_t(lim, t, w, v, {==}, +p => {==}, e))
+    case Bk.Term.Lab{_}:
+      Empty.absurd(st.WOk(lim, t, w, v), st.as_word.none_t(lim, t, w, v, {==}, +p => {==}, e))
+    case Bk.Term.Mat{_, _, _}:
+      Empty.absurd(st.WOk(lim, t, w, v), st.as_word.none_t(lim, t, w, v, {==}, +p => {==}, e))
+    case Bk.Term.Efq{}:
+      Empty.absurd(st.WOk(lim, t, w, v), st.as_word.none_t(lim, t, w, v, {==}, +p => {==}, e))
+    case Bk.Term.Eql{_, _, _}:
+      Empty.absurd(st.WOk(lim, t, w, v), st.as_word.none_t(lim, t, w, v, {==}, +p => {==}, e))
+    case Bk.Term.Rfl{}:
+      Empty.absurd(st.WOk(lim, t, w, v), st.as_word.none_t(lim, t, w, v, {==}, +p => {==}, e))
+    case Bk.Term.Rwt{_, _, _}:
+      Empty.absurd(st.WOk(lim, t, w, v), st.as_word.none_t(lim, t, w, v, {==}, +p => {==}, e))
+
+def st.as_word.ok(lim: Nat, +hlim: N.Le(lim, 32n), +t: Bk.Term, +w: U32, +v: U32,
   e: {Mc.Img.as_word(lim, t) == Some{Mc.Img.WVal{w, v}} : Maybe<&2, Mc.Img.WVal>}) -> st.WOk(lim, t, w, v):
-  match lim t:
-    case 0n Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{+k}, +rest}:
-      K.bool.case(Sd.Name.is_eq(k, Pg.Program.name.wnil()) && Mc.Img.is_unit(rest),
-        st.WOk(0n, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, rest}, w, v),
-        +ht =>
-          +ek = CP.canon.name.is_eq.ok(k, Pg.Program.name.wnil(), K.bool.and_l(Sd.Name.is_eq(k, Pg.Program.name.wnil()), Mc.Img.is_unit(rest), ht))
-          +er = st.is_unit.ok(rest, K.bool.and_r(Sd.Name.is_eq(k, Pg.Program.name.wnil()), Mc.Img.is_unit(rest), ht))
-          +e1 = {(%Equal.sym(Bool, Sd.Name.is_eq(k, Pg.Program.name.wnil()) && Mc.Img.is_unit(rest), True{}, ht) :
-            {Mc.Img.maybe_if(Mc.Img.WVal, _, _ => Some{Mc.Img.WVal{0, 0}}, u => None{}) == Some{Mc.Img.WVal{w, v}} : Maybe<&2, Mc.Img.WVal>}; e) :
-            {Some{Mc.Img.WVal{0, 0}} == Some{Mc.Img.WVal{w, v}} : Maybe<&2, Mc.Img.WVal>}}
-          +ewv = st.mb.some_inj(Mc.Img.WVal, Mc.Img.WVal{0, 0}, Mc.Img.WVal{w, v}, e1)
-          +ew = Equal.cong(Mc.Img.WVal, U32, z => st.wval.w(z), Mc.Img.WVal{0, 0}, Mc.Img.WVal{w, v}, ewv)
-          +ev = Equal.cong(Mc.Img.WVal, U32, z => st.wval.v(z), Mc.Img.WVal{0, 0}, Mc.Img.WVal{w, v}, ewv)
-          %ew : st.WOk(0n, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, rest}, _, v)
-          %ev : st.WOk(0n, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, rest}, 0, _)
-          %Equal.sym(List<&2, Word(8n)>, k, Pg.Program.name.wnil(), ek) : st.WOk(0n, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{_}, rest}, 0, 0)
-          %Equal.sym(Bk.Term, rest, Bk.Term.Lab{Pg.Program.name.unit()}, er) : st.WOk(0n, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Pg.Program.name.wnil()}, _}, 0, 0)
-          Tuple{Unit{}, Tuple{{==}, {==}}},
-        +hf =>
-          +e1 = {(%Equal.sym(Bool, Sd.Name.is_eq(k, Pg.Program.name.wnil()) && Mc.Img.is_unit(rest), False{}, hf) :
-            {Mc.Img.maybe_if(Mc.Img.WVal, _, _ => Some{Mc.Img.WVal{0, 0}}, u => None{}) == Some{Mc.Img.WVal{w, v}} : Maybe<&2, Mc.Img.WVal>}; e) :
-            {None{} == Some{Mc.Img.WVal{w, v}} : Maybe<&2, Mc.Img.WVal>}}
-          Empty.absurd(st.WOk(0n, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, rest}, w, v), st.mb.none_ne_some(Mc.Img.WVal, Mc.Img.WVal{w, v}, e1)))
-    case 1n+(+p) Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{+k}, +rest}:
-      K.bool.case(Sd.Name.is_eq(k, Pg.Program.name.wnil()) && Mc.Img.is_unit(rest),
-        st.WOk(1n+p, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, rest}, w, v),
-        +ht =>
-          +ek = CP.canon.name.is_eq.ok(k, Pg.Program.name.wnil(), K.bool.and_l(Sd.Name.is_eq(k, Pg.Program.name.wnil()), Mc.Img.is_unit(rest), ht))
-          +er = st.is_unit.ok(rest, K.bool.and_r(Sd.Name.is_eq(k, Pg.Program.name.wnil()), Mc.Img.is_unit(rest), ht))
-          +e1 = {(%Equal.sym(Bool, Sd.Name.is_eq(k, Pg.Program.name.wnil()) && Mc.Img.is_unit(rest), True{}, ht) :
-            {Mc.Img.maybe_if(Mc.Img.WVal, _, _ => Some{Mc.Img.WVal{0, 0}}, u => Mc.Img.as_word.wcon(k, rest, r => Mc.Img.as_word(p, r))) == Some{Mc.Img.WVal{w, v}} : Maybe<&2, Mc.Img.WVal>}; e) :
-            {Some{Mc.Img.WVal{0, 0}} == Some{Mc.Img.WVal{w, v}} : Maybe<&2, Mc.Img.WVal>}}
-          +ewv = st.mb.some_inj(Mc.Img.WVal, Mc.Img.WVal{0, 0}, Mc.Img.WVal{w, v}, e1)
-          +ew = Equal.cong(Mc.Img.WVal, U32, z => st.wval.w(z), Mc.Img.WVal{0, 0}, Mc.Img.WVal{w, v}, ewv)
-          +ev = Equal.cong(Mc.Img.WVal, U32, z => st.wval.v(z), Mc.Img.WVal{0, 0}, Mc.Img.WVal{w, v}, ewv)
-          %ew : st.WOk(1n+p, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, rest}, _, v)
-          %ev : st.WOk(1n+p, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, rest}, 0, _)
-          %Equal.sym(List<&2, Word(8n)>, k, Pg.Program.name.wnil(), ek) : st.WOk(1n+p, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{_}, rest}, 0, 0)
-          %Equal.sym(Bk.Term, rest, Bk.Term.Lab{Pg.Program.name.unit()}, er) : st.WOk(1n+p, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Pg.Program.name.wnil()}, _}, 0, 0)
-          Tuple{N.le_zero(1n+p), Tuple{{==}, {==}}},
-        +hf =>
-          +e1 = {(%Equal.sym(Bool, Sd.Name.is_eq(k, Pg.Program.name.wnil()) && Mc.Img.is_unit(rest), False{}, hf) :
-            {Mc.Img.maybe_if(Mc.Img.WVal, _, _ => Some{Mc.Img.WVal{0, 0}}, u => Mc.Img.as_word.wcon(k, rest, r => Mc.Img.as_word(p, r))) == Some{Mc.Img.WVal{w, v}} : Maybe<&2, Mc.Img.WVal>}; e) :
-            {Mc.Img.as_word.wcon(k, rest, r => Mc.Img.as_word(p, r)) == Some{Mc.Img.WVal{w, v}} : Maybe<&2, Mc.Img.WVal>}}
-          K.bool.case(Sd.Name.is_eq(k, Pg.Program.name.wcon()),
-            st.WOk(1n+p, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, rest}, w, v),
-            +hwc =>
-              +ek = CP.canon.name.is_eq.ok(k, Pg.Program.name.wcon(), hwc)
-              +e2 = {(%Equal.sym(Bool, Sd.Name.is_eq(k, Pg.Program.name.wcon()), True{}, hwc) :
-                {Mc.Img.maybe_if(Mc.Img.WVal, _, _ => Mc.Img.as_word.pair(rest, r => Mc.Img.as_word(p, r)), _ => None{}) == Some{Mc.Img.WVal{w, v}} : Maybe<&2, Mc.Img.WVal>}; e1) :
-                {Mc.Img.as_word.pair(rest, r => Mc.Img.as_word(p, r)) == Some{Mc.Img.WVal{w, v}} : Maybe<&2, Mc.Img.WVal>}}
-              %Equal.sym(List<&2, Word(8n)>, k, Pg.Program.name.wcon(), ek) : st.WOk(1n+p, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{_}, rest}, w, v)
-              st.as_word.pair.ok(rest, p, hlim, w, v, e2,
-                +r => +w0 => +v0 => er => st.as_word.ok(p, N.le_succ(p, 31n, hlim), r, w0, v0, er)),
-            +hnwc =>
-              +e2 = {(%Equal.sym(Bool, Sd.Name.is_eq(k, Pg.Program.name.wcon()), False{}, hnwc) :
-                {Mc.Img.maybe_if(Mc.Img.WVal, _, _ => Mc.Img.as_word.pair(rest, r => Mc.Img.as_word(p, r)), _ => None{}) == Some{Mc.Img.WVal{w, v}} : Maybe<&2, Mc.Img.WVal>}; e1) :
-                {None{} == Some{Mc.Img.WVal{w, v}} : Maybe<&2, Mc.Img.WVal>}}
-              Empty.absurd(st.WOk(1n+p, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, rest}, w, v),
-                st.mb.none_ne_some(Mc.Img.WVal, Mc.Img.WVal{w, v}, e2))))
-    case _ _:
-      Empty.absurd(st.WOk(lim, t, w, v), st.mb.none_ne_some(Mc.Img.WVal, Mc.Img.WVal{w, v}, e))
+  match lim:
+    case 0n:
+      st.as_word.ok.t(t, 0n, w, v, e, +k => +rest => +e0 =>
+        K.bool.case(Sd.Name.is_eq(k, Pg.Program.name.wnil()) && Mc.Img.is_unit(rest),
+          st.WOk(0n, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, rest}, w, v),
+          +ht =>
+            +ek = CP.canon.name.is_eq.ok(k, Pg.Program.name.wnil(), K.bool.and_l(Sd.Name.is_eq(k, Pg.Program.name.wnil()), Mc.Img.is_unit(rest), ht))
+            +er = st.is_unit.ok(rest, K.bool.and_r(Sd.Name.is_eq(k, Pg.Program.name.wnil()), Mc.Img.is_unit(rest), ht))
+            +e1 = {(%ht :
+              {Mc.Img.maybe_if(Mc.Img.WVal, _, _ => Some{Mc.Img.WVal{0, 0}}, u => None{}) == Some{Mc.Img.WVal{w, v}} : Maybe<&2, Mc.Img.WVal>}; e0) :
+              {Some{Mc.Img.WVal{0, 0}} == Some{Mc.Img.WVal{w, v}} : Maybe<&2, Mc.Img.WVal>}}
+            +ewv = st.mb.some_inj(Mc.Img.WVal, Mc.Img.WVal{0, 0}, Mc.Img.WVal{w, v}, e1)
+            +ew = Equal.cong(Mc.Img.WVal, U32, z => st.wval.w(z), Mc.Img.WVal{0, 0}, Mc.Img.WVal{w, v}, ewv)
+            +ev = Equal.cong(Mc.Img.WVal, U32, z => st.wval.v(z), Mc.Img.WVal{0, 0}, Mc.Img.WVal{w, v}, ewv)
+            %ew : st.WOk(0n, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, rest}, _, v)
+            %ev : st.WOk(0n, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, rest}, 0, _)
+            %Equal.sym(List<&2, Word(8n)>, k, Pg.Program.name.wnil(), ek) : st.WOk(0n, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{_}, rest}, 0, 0)
+            %Equal.sym(Bk.Term, rest, Bk.Term.Lab{Pg.Program.name.unit()}, er) : st.WOk(0n, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Pg.Program.name.wnil()}, _}, 0, 0)
+            Tuple{Unit{}, Tuple{{==}, {==}}},
+          +hf =>
+            +e1 = {(%hf :
+              {Mc.Img.maybe_if(Mc.Img.WVal, _, _ => Some{Mc.Img.WVal{0, 0}}, u => None{}) == Some{Mc.Img.WVal{w, v}} : Maybe<&2, Mc.Img.WVal>}; e0) :
+              {None{} == Some{Mc.Img.WVal{w, v}} : Maybe<&2, Mc.Img.WVal>}}
+            Empty.absurd(st.WOk(0n, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, rest}, w, v), st.mb.none_ne_some(Mc.Img.WVal, Mc.Img.WVal{w, v}, e1))))
+    case 1n+(+p):
+      st.as_word.ok.t(t, 1n+p, w, v, e, +k => +rest => +e0 =>
+        K.bool.case(Sd.Name.is_eq(k, Pg.Program.name.wnil()) && Mc.Img.is_unit(rest),
+          st.WOk(1n+p, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, rest}, w, v),
+          +ht =>
+            +ek = CP.canon.name.is_eq.ok(k, Pg.Program.name.wnil(), K.bool.and_l(Sd.Name.is_eq(k, Pg.Program.name.wnil()), Mc.Img.is_unit(rest), ht))
+            +er = st.is_unit.ok(rest, K.bool.and_r(Sd.Name.is_eq(k, Pg.Program.name.wnil()), Mc.Img.is_unit(rest), ht))
+            +e1 = {(%ht :
+              {Mc.Img.maybe_if(Mc.Img.WVal, _, _ => Some{Mc.Img.WVal{0, 0}}, u => Mc.Img.as_word.wcon(k, rest, r => Mc.Img.as_word(p, r))) == Some{Mc.Img.WVal{w, v}} : Maybe<&2, Mc.Img.WVal>}; e0) :
+              {Some{Mc.Img.WVal{0, 0}} == Some{Mc.Img.WVal{w, v}} : Maybe<&2, Mc.Img.WVal>}}
+            +ewv = st.mb.some_inj(Mc.Img.WVal, Mc.Img.WVal{0, 0}, Mc.Img.WVal{w, v}, e1)
+            +ew = Equal.cong(Mc.Img.WVal, U32, z => st.wval.w(z), Mc.Img.WVal{0, 0}, Mc.Img.WVal{w, v}, ewv)
+            +ev = Equal.cong(Mc.Img.WVal, U32, z => st.wval.v(z), Mc.Img.WVal{0, 0}, Mc.Img.WVal{w, v}, ewv)
+            %ew : st.WOk(1n+p, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, rest}, _, v)
+            %ev : st.WOk(1n+p, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, rest}, 0, _)
+            %Equal.sym(List<&2, Word(8n)>, k, Pg.Program.name.wnil(), ek) : st.WOk(1n+p, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{_}, rest}, 0, 0)
+            %Equal.sym(Bk.Term, rest, Bk.Term.Lab{Pg.Program.name.unit()}, er) : st.WOk(1n+p, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Pg.Program.name.wnil()}, _}, 0, 0)
+            Tuple{N.le_zero(1n+p), Tuple{{==}, {==}}},
+          +hf =>
+            +e1 = {(%hf :
+              {Mc.Img.maybe_if(Mc.Img.WVal, _, _ => Some{Mc.Img.WVal{0, 0}}, u => Mc.Img.as_word.wcon(k, rest, r => Mc.Img.as_word(p, r))) == Some{Mc.Img.WVal{w, v}} : Maybe<&2, Mc.Img.WVal>}; e0) :
+              {Mc.Img.as_word.wcon(k, rest, r => Mc.Img.as_word(p, r)) == Some{Mc.Img.WVal{w, v}} : Maybe<&2, Mc.Img.WVal>}}
+            K.bool.case(Sd.Name.is_eq(k, Pg.Program.name.wcon()),
+              st.WOk(1n+p, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, rest}, w, v),
+              +hwc =>
+                +ek = CP.canon.name.is_eq.ok(k, Pg.Program.name.wcon(), hwc)
+                +e2 = {(%hwc :
+                  {Mc.Img.maybe_if(Mc.Img.WVal, _, _ => Mc.Img.as_word.pair(rest, r => Mc.Img.as_word(p, r)), _ => None{}) == Some{Mc.Img.WVal{w, v}} : Maybe<&2, Mc.Img.WVal>}; e1) :
+                  {Mc.Img.as_word.pair(rest, r => Mc.Img.as_word(p, r)) == Some{Mc.Img.WVal{w, v}} : Maybe<&2, Mc.Img.WVal>}}
+                %Equal.sym(List<&2, Word(8n)>, k, Pg.Program.name.wcon(), ek) : st.WOk(1n+p, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{_}, rest}, w, v)
+                st.as_word.pair.ok(rest, p, hlim, w, v, e2,
+                  +r => +w0 => +v0 => er => st.as_word.ok(p, N.le_succ(p, 31n, hlim), r, w0, v0, er)),
+              +hnwc =>
+                +e2 = {(%hnwc :
+                  {Mc.Img.maybe_if(Mc.Img.WVal, _, _ => Mc.Img.as_word.pair(rest, r => Mc.Img.as_word(p, r)), _ => None{}) == Some{Mc.Img.WVal{w, v}} : Maybe<&2, Mc.Img.WVal>}; e1) :
+                  {None{} == Some{Mc.Img.WVal{w, v}} : Maybe<&2, Mc.Img.WVal>}}
+                Empty.absurd(st.WOk(1n+p, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, rest}, w, v),
+                  st.mb.none_ne_some(Mc.Img.WVal, Mc.Img.WVal{w, v}, e2)))))
 
 def st.NOk(+lim: Nat, +t: Bk.Term, +n: U32) -> Data:
   st.P2(N.Le(U32.to_nat(n), lim), {Hp.V.nat(U32.to_nat(n)) == t : Bk.Term})
@@ -6877,88 +7229,248 @@ def st.as_nat.inc.ok(mr: Maybe<&2, U32>, +p: Nat, +hp63: N.Le(p, 63n), +r: Bk.Te
         : {Hp.V.nat(1n+U32.to_nat(n0)) == Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Mc.Img.name.succ()}, Bk.Term.Tup{Bk.Quan.Q1{}, r, u}} : Bk.Term}})
       Tuple{hn, et}
 
+def st.as_nat.pair.ok.q(q: Bk.Quan, +r: Bk.Term, +u: Bk.Term, +p: Nat, +hp63: N.Le(p, 63n), +n: U32,
+  +e2: {Mc.Img.as_nat.pair(Bk.Term.Tup{q, r, u}, r0 => Mc.Img.as_nat(p, r0)) == Some{n} : Maybe<&2, U32>},
+  ih: @+r0: Bk.Term -> @+n0: U32 -> {Mc.Img.as_nat(p, r0) == Some{n0} : Maybe<&2, U32>} -> st.NOk(p, r0, n0)) ->
+  st.NOk(1n+p, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Mc.Img.name.succ()}, Bk.Term.Tup{q, r, u}}, n):
+  match q:
+    case Bk.Quan.Q1{}:
+      K.bool.case(Mc.Img.is_unit(u),
+        st.NOk(1n+p, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Mc.Img.name.succ()}, Bk.Term.Tup{Bk.Quan.Q1{}, r, u}}, n),
+        +hu =>
+          +eu = st.is_unit.ok(u, hu)
+          +e3 = {(%hu :
+            {Mc.Img.maybe_if(U32, _, _ => Mc.Img.as_nat.inc(Mc.Img.as_nat(p, r)), _ => None{}) == Some{n} : Maybe<&2, U32>}; e2) :
+            {Mc.Img.as_nat.inc(Mc.Img.as_nat(p, r)) == Some{n} : Maybe<&2, U32>}}
+          st.as_nat.inc.ok(Mc.Img.as_nat(p, r), p, hp63, r, u, n, eu, e3, {==}, ih(r)),
+        +hnu =>
+          +e3 = {(%hnu :
+            {Mc.Img.maybe_if(U32, _, _ => Mc.Img.as_nat.inc(Mc.Img.as_nat(p, r)), _ => None{}) == Some{n} : Maybe<&2, U32>}; e2) :
+            {None{} == Some{n} : Maybe<&2, U32>}}
+          Empty.absurd(st.NOk(1n+p, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Mc.Img.name.succ()}, Bk.Term.Tup{Bk.Quan.Q1{}, r, u}}, n),
+            st.mb.none_ne_some(U32, n, e3)))
+    case Bk.Quan.Q0{}:
+      Empty.absurd(st.NOk(1n+p, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Mc.Img.name.succ()}, Bk.Term.Tup{Bk.Quan.Q0{}, r, u}}, n), st.mb.none_ne_some(U32, n, e2))
+    case Bk.Quan.Q2{}:
+      Empty.absurd(st.NOk(1n+p, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Mc.Img.name.succ()}, Bk.Term.Tup{Bk.Quan.Q2{}, r, u}}, n), st.mb.none_ne_some(U32, n, e2))
+
 def st.as_nat.pair.ok(rest: Bk.Term, +p: Nat, +hp63: N.Le(p, 63n), +n: U32,
   e2: {Mc.Img.as_nat.pair(rest, r => Mc.Img.as_nat(p, r)) == Some{n} : Maybe<&2, U32>},
   ih: @+r: Bk.Term -> @+n0: U32 -> {Mc.Img.as_nat(p, r) == Some{n0} : Maybe<&2, U32>} -> st.NOk(p, r, n0)) ->
   st.NOk(1n+p, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Mc.Img.name.succ()}, rest}, n):
   match rest:
-    case Bk.Term.Tup{Bk.Quan.Q1{}, +r, +u}:
-      K.bool.case(Mc.Img.is_unit(u),
-        st.NOk(1n+p, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Mc.Img.name.succ()}, Bk.Term.Tup{Bk.Quan.Q1{}, r, u}}, n),
-        +hu =>
-          +eu = st.is_unit.ok(u, hu)
-          +e3 = {(%Equal.sym(Bool, Mc.Img.is_unit(u), True{}, hu) :
-            {Mc.Img.maybe_if(U32, _, _ => Mc.Img.as_nat.inc(Mc.Img.as_nat(p, r)), _ => None{}) == Some{n} : Maybe<&2, U32>}; e2) :
-            {Mc.Img.as_nat.inc(Mc.Img.as_nat(p, r)) == Some{n} : Maybe<&2, U32>}}
-          st.as_nat.inc.ok(Mc.Img.as_nat(p, r), p, hp63, r, u, n, eu, e3, {==}, ih(r)),
-        +hnu =>
-          +e3 = {(%Equal.sym(Bool, Mc.Img.is_unit(u), False{}, hnu) :
-            {Mc.Img.maybe_if(U32, _, _ => Mc.Img.as_nat.inc(Mc.Img.as_nat(p, r)), _ => None{}) == Some{n} : Maybe<&2, U32>}; e2) :
-            {None{} == Some{n} : Maybe<&2, U32>}}
-          Empty.absurd(st.NOk(1n+p, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Mc.Img.name.succ()}, Bk.Term.Tup{Bk.Quan.Q1{}, r, u}}, n),
-            st.mb.none_ne_some(U32, n, e3)))
-    case _:
-      Empty.absurd(st.NOk(1n+p, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Mc.Img.name.succ()}, rest}, n),
-        st.mb.none_ne_some(U32, n, e2))
+    case Bk.Term.Tup{+q, +r, +u}:
+      st.as_nat.pair.ok.q(q, r, u, p, hp63, n, e2, ih)
+    case Bk.Term.Var{_}:
+      Empty.absurd(st.NOk(1n+p, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Mc.Img.name.succ()}, rest}, n), st.mb.none_ne_some(U32, n, e2))
+    case Bk.Term.Ref{_}:
+      Empty.absurd(st.NOk(1n+p, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Mc.Img.name.succ()}, rest}, n), st.mb.none_ne_some(U32, n, e2))
+    case Bk.Term.Ann{_, _}:
+      Empty.absurd(st.NOk(1n+p, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Mc.Img.name.succ()}, rest}, n), st.mb.none_ne_some(U32, n, e2))
+    case Bk.Term.Let{_, _, _}:
+      Empty.absurd(st.NOk(1n+p, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Mc.Img.name.succ()}, rest}, n), st.mb.none_ne_some(U32, n, e2))
+    case Bk.Term.Typ{_}:
+      Empty.absurd(st.NOk(1n+p, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Mc.Img.name.succ()}, rest}, n), st.mb.none_ne_some(U32, n, e2))
+    case Bk.Term.Min{_, _}:
+      Empty.absurd(st.NOk(1n+p, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Mc.Img.name.succ()}, rest}, n), st.mb.none_ne_some(U32, n, e2))
+    case Bk.Term.All{_, _, _}:
+      Empty.absurd(st.NOk(1n+p, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Mc.Img.name.succ()}, rest}, n), st.mb.none_ne_some(U32, n, e2))
+    case Bk.Term.Lam{_, _}:
+      Empty.absurd(st.NOk(1n+p, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Mc.Img.name.succ()}, rest}, n), st.mb.none_ne_some(U32, n, e2))
+    case Bk.Term.App{_, _, _}:
+      Empty.absurd(st.NOk(1n+p, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Mc.Img.name.succ()}, rest}, n), st.mb.none_ne_some(U32, n, e2))
+    case Bk.Term.Sig{_, _, _}:
+      Empty.absurd(st.NOk(1n+p, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Mc.Img.name.succ()}, rest}, n), st.mb.none_ne_some(U32, n, e2))
+    case Bk.Term.Prj{_}:
+      Empty.absurd(st.NOk(1n+p, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Mc.Img.name.succ()}, rest}, n), st.mb.none_ne_some(U32, n, e2))
+    case Bk.Term.Enu{_}:
+      Empty.absurd(st.NOk(1n+p, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Mc.Img.name.succ()}, rest}, n), st.mb.none_ne_some(U32, n, e2))
+    case Bk.Term.Lab{_}:
+      Empty.absurd(st.NOk(1n+p, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Mc.Img.name.succ()}, rest}, n), st.mb.none_ne_some(U32, n, e2))
+    case Bk.Term.Mat{_, _, _}:
+      Empty.absurd(st.NOk(1n+p, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Mc.Img.name.succ()}, rest}, n), st.mb.none_ne_some(U32, n, e2))
+    case Bk.Term.Efq{}:
+      Empty.absurd(st.NOk(1n+p, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Mc.Img.name.succ()}, rest}, n), st.mb.none_ne_some(U32, n, e2))
+    case Bk.Term.Eql{_, _, _}:
+      Empty.absurd(st.NOk(1n+p, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Mc.Img.name.succ()}, rest}, n), st.mb.none_ne_some(U32, n, e2))
+    case Bk.Term.Rfl{}:
+      Empty.absurd(st.NOk(1n+p, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Mc.Img.name.succ()}, rest}, n), st.mb.none_ne_some(U32, n, e2))
+    case Bk.Term.Rwt{_, _, _}:
+      Empty.absurd(st.NOk(1n+p, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Mc.Img.name.succ()}, rest}, n), st.mb.none_ne_some(U32, n, e2))
 
-def st.as_nat.ok(lim: Nat, hlim: N.Le(lim, 64n), +t: Bk.Term, +n: U32,
+def st.as_nat.none_t(lim: Nat, +t: Bk.Term, +n: U32,
+  e0: {Mc.Img.as_nat(0n, t) == None{} : Maybe<&2, U32>},
+  e1: @+p: Nat -> {Mc.Img.as_nat(1n+p, t) == None{} : Maybe<&2, U32>},
+  e: {Mc.Img.as_nat(lim, t) == Some{n} : Maybe<&2, U32>}) -> Empty:
+  match lim:
+    case 0n:
+      st.mb.none_ne_some(U32, n, Equal.trans(Maybe<&2, U32>, None{}, Mc.Img.as_nat(0n, t), Some{n},
+        Equal.sym(Maybe<&2, U32>, Mc.Img.as_nat(0n, t), None{}, e0), e))
+    case 1n+p:
+      st.mb.none_ne_some(U32, n, Equal.trans(Maybe<&2, U32>, None{}, Mc.Img.as_nat(1n+p, t), Some{n},
+        Equal.sym(Maybe<&2, U32>, Mc.Img.as_nat(1n+p, t), None{}, e1(p)), e))
+
+def st.as_nat.ok.a(a: Bk.Term, +rest: Bk.Term, +lim: Nat, +n: U32,
+  e: {Mc.Img.as_nat(lim, Bk.Term.Tup{Bk.Quan.Q1{}, a, rest}) == Some{n} : Maybe<&2, U32>},
+  f: @+k: List<&2, Word(8n)> -> {Mc.Img.as_nat(lim, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, rest}) == Some{n} : Maybe<&2, U32>} ->
+    st.NOk(lim, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, rest}, n)) ->
+  st.NOk(lim, Bk.Term.Tup{Bk.Quan.Q1{}, a, rest}, n):
+  match a:
+    case Bk.Term.Lab{+k}:
+      f(k, e)
+    case Bk.Term.Var{_}:
+      Empty.absurd(st.NOk(lim, Bk.Term.Tup{Bk.Quan.Q1{}, a, rest}, n), st.as_nat.none_t(lim, Bk.Term.Tup{Bk.Quan.Q1{}, a, rest}, n, {==}, +p => {==}, e))
+    case Bk.Term.Ref{_}:
+      Empty.absurd(st.NOk(lim, Bk.Term.Tup{Bk.Quan.Q1{}, a, rest}, n), st.as_nat.none_t(lim, Bk.Term.Tup{Bk.Quan.Q1{}, a, rest}, n, {==}, +p => {==}, e))
+    case Bk.Term.Ann{_, _}:
+      Empty.absurd(st.NOk(lim, Bk.Term.Tup{Bk.Quan.Q1{}, a, rest}, n), st.as_nat.none_t(lim, Bk.Term.Tup{Bk.Quan.Q1{}, a, rest}, n, {==}, +p => {==}, e))
+    case Bk.Term.Let{_, _, _}:
+      Empty.absurd(st.NOk(lim, Bk.Term.Tup{Bk.Quan.Q1{}, a, rest}, n), st.as_nat.none_t(lim, Bk.Term.Tup{Bk.Quan.Q1{}, a, rest}, n, {==}, +p => {==}, e))
+    case Bk.Term.Typ{_}:
+      Empty.absurd(st.NOk(lim, Bk.Term.Tup{Bk.Quan.Q1{}, a, rest}, n), st.as_nat.none_t(lim, Bk.Term.Tup{Bk.Quan.Q1{}, a, rest}, n, {==}, +p => {==}, e))
+    case Bk.Term.Min{_, _}:
+      Empty.absurd(st.NOk(lim, Bk.Term.Tup{Bk.Quan.Q1{}, a, rest}, n), st.as_nat.none_t(lim, Bk.Term.Tup{Bk.Quan.Q1{}, a, rest}, n, {==}, +p => {==}, e))
+    case Bk.Term.All{_, _, _}:
+      Empty.absurd(st.NOk(lim, Bk.Term.Tup{Bk.Quan.Q1{}, a, rest}, n), st.as_nat.none_t(lim, Bk.Term.Tup{Bk.Quan.Q1{}, a, rest}, n, {==}, +p => {==}, e))
+    case Bk.Term.Lam{_, _}:
+      Empty.absurd(st.NOk(lim, Bk.Term.Tup{Bk.Quan.Q1{}, a, rest}, n), st.as_nat.none_t(lim, Bk.Term.Tup{Bk.Quan.Q1{}, a, rest}, n, {==}, +p => {==}, e))
+    case Bk.Term.App{_, _, _}:
+      Empty.absurd(st.NOk(lim, Bk.Term.Tup{Bk.Quan.Q1{}, a, rest}, n), st.as_nat.none_t(lim, Bk.Term.Tup{Bk.Quan.Q1{}, a, rest}, n, {==}, +p => {==}, e))
+    case Bk.Term.Sig{_, _, _}:
+      Empty.absurd(st.NOk(lim, Bk.Term.Tup{Bk.Quan.Q1{}, a, rest}, n), st.as_nat.none_t(lim, Bk.Term.Tup{Bk.Quan.Q1{}, a, rest}, n, {==}, +p => {==}, e))
+    case Bk.Term.Tup{_, _, _}:
+      Empty.absurd(st.NOk(lim, Bk.Term.Tup{Bk.Quan.Q1{}, a, rest}, n), st.as_nat.none_t(lim, Bk.Term.Tup{Bk.Quan.Q1{}, a, rest}, n, {==}, +p => {==}, e))
+    case Bk.Term.Prj{_}:
+      Empty.absurd(st.NOk(lim, Bk.Term.Tup{Bk.Quan.Q1{}, a, rest}, n), st.as_nat.none_t(lim, Bk.Term.Tup{Bk.Quan.Q1{}, a, rest}, n, {==}, +p => {==}, e))
+    case Bk.Term.Enu{_}:
+      Empty.absurd(st.NOk(lim, Bk.Term.Tup{Bk.Quan.Q1{}, a, rest}, n), st.as_nat.none_t(lim, Bk.Term.Tup{Bk.Quan.Q1{}, a, rest}, n, {==}, +p => {==}, e))
+    case Bk.Term.Mat{_, _, _}:
+      Empty.absurd(st.NOk(lim, Bk.Term.Tup{Bk.Quan.Q1{}, a, rest}, n), st.as_nat.none_t(lim, Bk.Term.Tup{Bk.Quan.Q1{}, a, rest}, n, {==}, +p => {==}, e))
+    case Bk.Term.Efq{}:
+      Empty.absurd(st.NOk(lim, Bk.Term.Tup{Bk.Quan.Q1{}, a, rest}, n), st.as_nat.none_t(lim, Bk.Term.Tup{Bk.Quan.Q1{}, a, rest}, n, {==}, +p => {==}, e))
+    case Bk.Term.Eql{_, _, _}:
+      Empty.absurd(st.NOk(lim, Bk.Term.Tup{Bk.Quan.Q1{}, a, rest}, n), st.as_nat.none_t(lim, Bk.Term.Tup{Bk.Quan.Q1{}, a, rest}, n, {==}, +p => {==}, e))
+    case Bk.Term.Rfl{}:
+      Empty.absurd(st.NOk(lim, Bk.Term.Tup{Bk.Quan.Q1{}, a, rest}, n), st.as_nat.none_t(lim, Bk.Term.Tup{Bk.Quan.Q1{}, a, rest}, n, {==}, +p => {==}, e))
+    case Bk.Term.Rwt{_, _, _}:
+      Empty.absurd(st.NOk(lim, Bk.Term.Tup{Bk.Quan.Q1{}, a, rest}, n), st.as_nat.none_t(lim, Bk.Term.Tup{Bk.Quan.Q1{}, a, rest}, n, {==}, +p => {==}, e))
+
+def st.as_nat.ok.q(q: Bk.Quan, +a: Bk.Term, +rest: Bk.Term, +lim: Nat, +n: U32,
+  e: {Mc.Img.as_nat(lim, Bk.Term.Tup{q, a, rest}) == Some{n} : Maybe<&2, U32>},
+  f: @+k: List<&2, Word(8n)> -> {Mc.Img.as_nat(lim, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, rest}) == Some{n} : Maybe<&2, U32>} ->
+    st.NOk(lim, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, rest}, n)) ->
+  st.NOk(lim, Bk.Term.Tup{q, a, rest}, n):
+  match q:
+    case Bk.Quan.Q1{}:
+      st.as_nat.ok.a(a, rest, lim, n, e, f)
+    case Bk.Quan.Q0{}:
+      Empty.absurd(st.NOk(lim, Bk.Term.Tup{Bk.Quan.Q0{}, a, rest}, n), st.as_nat.none_t(lim, Bk.Term.Tup{Bk.Quan.Q0{}, a, rest}, n, {==}, +p => {==}, e))
+    case Bk.Quan.Q2{}:
+      Empty.absurd(st.NOk(lim, Bk.Term.Tup{Bk.Quan.Q2{}, a, rest}, n), st.as_nat.none_t(lim, Bk.Term.Tup{Bk.Quan.Q2{}, a, rest}, n, {==}, +p => {==}, e))
+
+def st.as_nat.ok.t(t: Bk.Term, +lim: Nat, +n: U32,
+  e: {Mc.Img.as_nat(lim, t) == Some{n} : Maybe<&2, U32>},
+  f: @+k: List<&2, Word(8n)> -> @+rest: Bk.Term -> {Mc.Img.as_nat(lim, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, rest}) == Some{n} : Maybe<&2, U32>} ->
+    st.NOk(lim, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, rest}, n)) ->
+  st.NOk(lim, t, n):
+  match t:
+    case Bk.Term.Tup{+q, +a, +rest}:
+      st.as_nat.ok.q(q, a, rest, lim, n, e, +k => e0 => f(k, rest, e0))
+    case Bk.Term.Var{_}:
+      Empty.absurd(st.NOk(lim, t, n), st.as_nat.none_t(lim, t, n, {==}, +p => {==}, e))
+    case Bk.Term.Ref{_}:
+      Empty.absurd(st.NOk(lim, t, n), st.as_nat.none_t(lim, t, n, {==}, +p => {==}, e))
+    case Bk.Term.Ann{_, _}:
+      Empty.absurd(st.NOk(lim, t, n), st.as_nat.none_t(lim, t, n, {==}, +p => {==}, e))
+    case Bk.Term.Let{_, _, _}:
+      Empty.absurd(st.NOk(lim, t, n), st.as_nat.none_t(lim, t, n, {==}, +p => {==}, e))
+    case Bk.Term.Typ{_}:
+      Empty.absurd(st.NOk(lim, t, n), st.as_nat.none_t(lim, t, n, {==}, +p => {==}, e))
+    case Bk.Term.Min{_, _}:
+      Empty.absurd(st.NOk(lim, t, n), st.as_nat.none_t(lim, t, n, {==}, +p => {==}, e))
+    case Bk.Term.All{_, _, _}:
+      Empty.absurd(st.NOk(lim, t, n), st.as_nat.none_t(lim, t, n, {==}, +p => {==}, e))
+    case Bk.Term.Lam{_, _}:
+      Empty.absurd(st.NOk(lim, t, n), st.as_nat.none_t(lim, t, n, {==}, +p => {==}, e))
+    case Bk.Term.App{_, _, _}:
+      Empty.absurd(st.NOk(lim, t, n), st.as_nat.none_t(lim, t, n, {==}, +p => {==}, e))
+    case Bk.Term.Sig{_, _, _}:
+      Empty.absurd(st.NOk(lim, t, n), st.as_nat.none_t(lim, t, n, {==}, +p => {==}, e))
+    case Bk.Term.Prj{_}:
+      Empty.absurd(st.NOk(lim, t, n), st.as_nat.none_t(lim, t, n, {==}, +p => {==}, e))
+    case Bk.Term.Enu{_}:
+      Empty.absurd(st.NOk(lim, t, n), st.as_nat.none_t(lim, t, n, {==}, +p => {==}, e))
+    case Bk.Term.Lab{_}:
+      Empty.absurd(st.NOk(lim, t, n), st.as_nat.none_t(lim, t, n, {==}, +p => {==}, e))
+    case Bk.Term.Mat{_, _, _}:
+      Empty.absurd(st.NOk(lim, t, n), st.as_nat.none_t(lim, t, n, {==}, +p => {==}, e))
+    case Bk.Term.Efq{}:
+      Empty.absurd(st.NOk(lim, t, n), st.as_nat.none_t(lim, t, n, {==}, +p => {==}, e))
+    case Bk.Term.Eql{_, _, _}:
+      Empty.absurd(st.NOk(lim, t, n), st.as_nat.none_t(lim, t, n, {==}, +p => {==}, e))
+    case Bk.Term.Rfl{}:
+      Empty.absurd(st.NOk(lim, t, n), st.as_nat.none_t(lim, t, n, {==}, +p => {==}, e))
+    case Bk.Term.Rwt{_, _, _}:
+      Empty.absurd(st.NOk(lim, t, n), st.as_nat.none_t(lim, t, n, {==}, +p => {==}, e))
+
+def st.as_nat.ok(lim: Nat, +hlim: N.Le(lim, 64n), +t: Bk.Term, +n: U32,
   e: {Mc.Img.as_nat(lim, t) == Some{n} : Maybe<&2, U32>}) -> st.NOk(lim, t, n):
-  match lim t:
-    case 0n Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{+k}, +rest}:
-      K.bool.case(Sd.Name.is_eq(k, Mc.Img.name.zero()) && Mc.Img.is_unit(rest),
-        st.NOk(0n, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, rest}, n),
-        +ht =>
-          +ek = CP.canon.name.is_eq.ok(k, Mc.Img.name.zero(), K.bool.and_l(Sd.Name.is_eq(k, Mc.Img.name.zero()), Mc.Img.is_unit(rest), ht))
-          +er = st.is_unit.ok(rest, K.bool.and_r(Sd.Name.is_eq(k, Mc.Img.name.zero()), Mc.Img.is_unit(rest), ht))
-          +e1 = {(%Equal.sym(Bool, Sd.Name.is_eq(k, Mc.Img.name.zero()) && Mc.Img.is_unit(rest), True{}, ht) :
-            {Mc.Img.maybe_if(U32, _, _ => Some{0}, u => None{}) == Some{n} : Maybe<&2, U32>}; e) :
-            {Some{0} == Some{n} : Maybe<&2, U32>}}
-          +en = st.mb.some_inj(U32, 0, n, e1)
-          %en : st.NOk(0n, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, rest}, _)
-          %Equal.sym(List<&2, Word(8n)>, k, Mc.Img.name.zero(), ek) : st.NOk(0n, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{_}, rest}, 0)
-          %Equal.sym(Bk.Term, rest, Bk.Term.Lab{Pg.Program.name.unit()}, er) : st.NOk(0n, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Mc.Img.name.zero()}, _}, 0)
-          Tuple{Unit{}, {==}},
-        +hf =>
-          +e1 = {(%Equal.sym(Bool, Sd.Name.is_eq(k, Mc.Img.name.zero()) && Mc.Img.is_unit(rest), False{}, hf) :
-            {Mc.Img.maybe_if(U32, _, _ => Some{0}, u => None{}) == Some{n} : Maybe<&2, U32>}; e) :
-            {None{} == Some{n} : Maybe<&2, U32>}}
-          Empty.absurd(st.NOk(0n, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, rest}, n), st.mb.none_ne_some(U32, n, e1)))
-    case 1n+(+p) Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{+k}, +rest}:
-      K.bool.case(Sd.Name.is_eq(k, Mc.Img.name.zero()) && Mc.Img.is_unit(rest),
-        st.NOk(1n+p, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, rest}, n),
-        +ht =>
-          +ek = CP.canon.name.is_eq.ok(k, Mc.Img.name.zero(), K.bool.and_l(Sd.Name.is_eq(k, Mc.Img.name.zero()), Mc.Img.is_unit(rest), ht))
-          +er = st.is_unit.ok(rest, K.bool.and_r(Sd.Name.is_eq(k, Mc.Img.name.zero()), Mc.Img.is_unit(rest), ht))
-          +e1 = {(%Equal.sym(Bool, Sd.Name.is_eq(k, Mc.Img.name.zero()) && Mc.Img.is_unit(rest), True{}, ht) :
-            {Mc.Img.maybe_if(U32, _, _ => Some{0}, u => Mc.Img.as_nat.succ(k, rest, r => Mc.Img.as_nat(p, r))) == Some{n} : Maybe<&2, U32>}; e) :
-            {Some{0} == Some{n} : Maybe<&2, U32>}}
-          +en = st.mb.some_inj(U32, 0, n, e1)
-          %en : st.NOk(1n+p, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, rest}, _)
-          %Equal.sym(List<&2, Word(8n)>, k, Mc.Img.name.zero(), ek) : st.NOk(1n+p, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{_}, rest}, 0)
-          %Equal.sym(Bk.Term, rest, Bk.Term.Lab{Pg.Program.name.unit()}, er) : st.NOk(1n+p, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Mc.Img.name.zero()}, _}, 0)
-          Tuple{N.le_zero(1n+p), {==}},
-        +hf =>
-          +e1 = {(%Equal.sym(Bool, Sd.Name.is_eq(k, Mc.Img.name.zero()) && Mc.Img.is_unit(rest), False{}, hf) :
-            {Mc.Img.maybe_if(U32, _, _ => Some{0}, u => Mc.Img.as_nat.succ(k, rest, r => Mc.Img.as_nat(p, r))) == Some{n} : Maybe<&2, U32>}; e) :
-            {Mc.Img.as_nat.succ(k, rest, r => Mc.Img.as_nat(p, r)) == Some{n} : Maybe<&2, U32>}}
-          K.bool.case(Sd.Name.is_eq(k, Mc.Img.name.succ()),
-            st.NOk(1n+p, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, rest}, n),
-            +hs =>
-              +ek = CP.canon.name.is_eq.ok(k, Mc.Img.name.succ(), hs)
-              +e2 = {(%Equal.sym(Bool, Sd.Name.is_eq(k, Mc.Img.name.succ()), True{}, hs) :
-                {Mc.Img.maybe_if(U32, _, _ => Mc.Img.as_nat.pair(rest, r => Mc.Img.as_nat(p, r)), _ => None{}) == Some{n} : Maybe<&2, U32>}; e1) :
-                {Mc.Img.as_nat.pair(rest, r => Mc.Img.as_nat(p, r)) == Some{n} : Maybe<&2, U32>}}
-              %Equal.sym(List<&2, Word(8n)>, k, Mc.Img.name.succ(), ek) : st.NOk(1n+p, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{_}, rest}, n)
-              st.as_nat.pair.ok(rest, p, hlim, n, e2,
-                +r => +n0 => er => st.as_nat.ok(p, N.le_succ(p, 63n, hlim), r, n0, er)),
-            +hns =>
-              +e2 = {(%Equal.sym(Bool, Sd.Name.is_eq(k, Mc.Img.name.succ()), False{}, hns) :
-                {Mc.Img.maybe_if(U32, _, _ => Mc.Img.as_nat.pair(rest, r => Mc.Img.as_nat(p, r)), _ => None{}) == Some{n} : Maybe<&2, U32>}; e1) :
-                {None{} == Some{n} : Maybe<&2, U32>}}
-              Empty.absurd(st.NOk(1n+p, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, rest}, n),
-                st.mb.none_ne_some(U32, n, e2))))
-    case _ _:
-      Empty.absurd(st.NOk(lim, t, n), st.mb.none_ne_some(U32, n, e))
+  match lim:
+    case 0n:
+      st.as_nat.ok.t(t, 0n, n, e, +k => +rest => +e0 =>
+        K.bool.case(Sd.Name.is_eq(k, Mc.Img.name.zero()) && Mc.Img.is_unit(rest),
+          st.NOk(0n, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, rest}, n),
+          +ht =>
+            +ek = CP.canon.name.is_eq.ok(k, Mc.Img.name.zero(), K.bool.and_l(Sd.Name.is_eq(k, Mc.Img.name.zero()), Mc.Img.is_unit(rest), ht))
+            +er = st.is_unit.ok(rest, K.bool.and_r(Sd.Name.is_eq(k, Mc.Img.name.zero()), Mc.Img.is_unit(rest), ht))
+            +e1 = {(%ht :
+              {Mc.Img.maybe_if(U32, _, _ => Some{0}, u => None{}) == Some{n} : Maybe<&2, U32>}; e0) :
+              {Some{0} == Some{n} : Maybe<&2, U32>}}
+            +en = st.mb.some_inj(U32, 0, n, e1)
+            %en : st.NOk(0n, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, rest}, _)
+            %Equal.sym(List<&2, Word(8n)>, k, Mc.Img.name.zero(), ek) : st.NOk(0n, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{_}, rest}, 0)
+            %Equal.sym(Bk.Term, rest, Bk.Term.Lab{Pg.Program.name.unit()}, er) : st.NOk(0n, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Mc.Img.name.zero()}, _}, 0)
+            Tuple{Unit{}, {==}},
+          +hf =>
+            +e1 = {(%hf :
+              {Mc.Img.maybe_if(U32, _, _ => Some{0}, u => None{}) == Some{n} : Maybe<&2, U32>}; e0) :
+              {None{} == Some{n} : Maybe<&2, U32>}}
+            Empty.absurd(st.NOk(0n, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, rest}, n), st.mb.none_ne_some(U32, n, e1))))
+    case 1n+(+p):
+      st.as_nat.ok.t(t, 1n+p, n, e, +k => +rest => +e0 =>
+        K.bool.case(Sd.Name.is_eq(k, Mc.Img.name.zero()) && Mc.Img.is_unit(rest),
+          st.NOk(1n+p, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, rest}, n),
+          +ht =>
+            +ek = CP.canon.name.is_eq.ok(k, Mc.Img.name.zero(), K.bool.and_l(Sd.Name.is_eq(k, Mc.Img.name.zero()), Mc.Img.is_unit(rest), ht))
+            +er = st.is_unit.ok(rest, K.bool.and_r(Sd.Name.is_eq(k, Mc.Img.name.zero()), Mc.Img.is_unit(rest), ht))
+            +e1 = {(%ht :
+              {Mc.Img.maybe_if(U32, _, _ => Some{0}, u => Mc.Img.as_nat.succ(k, rest, r => Mc.Img.as_nat(p, r))) == Some{n} : Maybe<&2, U32>}; e0) :
+              {Some{0} == Some{n} : Maybe<&2, U32>}}
+            +en = st.mb.some_inj(U32, 0, n, e1)
+            %en : st.NOk(1n+p, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, rest}, _)
+            %Equal.sym(List<&2, Word(8n)>, k, Mc.Img.name.zero(), ek) : st.NOk(1n+p, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{_}, rest}, 0)
+            %Equal.sym(Bk.Term, rest, Bk.Term.Lab{Pg.Program.name.unit()}, er) : st.NOk(1n+p, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Mc.Img.name.zero()}, _}, 0)
+            Tuple{N.le_zero(1n+p), {==}},
+          +hf =>
+            +e1 = {(%hf :
+              {Mc.Img.maybe_if(U32, _, _ => Some{0}, u => Mc.Img.as_nat.succ(k, rest, r => Mc.Img.as_nat(p, r))) == Some{n} : Maybe<&2, U32>}; e0) :
+              {Mc.Img.as_nat.succ(k, rest, r => Mc.Img.as_nat(p, r)) == Some{n} : Maybe<&2, U32>}}
+            K.bool.case(Sd.Name.is_eq(k, Mc.Img.name.succ()),
+              st.NOk(1n+p, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, rest}, n),
+              +hs =>
+                +ek = CP.canon.name.is_eq.ok(k, Mc.Img.name.succ(), hs)
+                +e2 = {(%hs :
+                  {Mc.Img.maybe_if(U32, _, _ => Mc.Img.as_nat.pair(rest, r => Mc.Img.as_nat(p, r)), _ => None{}) == Some{n} : Maybe<&2, U32>}; e1) :
+                  {Mc.Img.as_nat.pair(rest, r => Mc.Img.as_nat(p, r)) == Some{n} : Maybe<&2, U32>}}
+                %Equal.sym(List<&2, Word(8n)>, k, Mc.Img.name.succ(), ek) : st.NOk(1n+p, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{_}, rest}, n)
+                st.as_nat.pair.ok(rest, p, hlim, n, e2,
+                  +r => +n0 => er => st.as_nat.ok(p, N.le_succ(p, 63n, hlim), r, n0, er)),
+              +hns =>
+                +e2 = {(%hns :
+                  {Mc.Img.maybe_if(U32, _, _ => Mc.Img.as_nat.pair(rest, r => Mc.Img.as_nat(p, r)), _ => None{}) == Some{n} : Maybe<&2, U32>}; e1) :
+                  {None{} == Some{n} : Maybe<&2, U32>}}
+                Empty.absurd(st.NOk(1n+p, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, rest}, n),
+                  st.mb.none_ne_some(U32, n, e2)))))
 
 type st.FoldRes<-t: Bk.Term, -cell: Cr.Cir.Cell> is Type:
   st.FoldRes.word{+w: U32, +v: U32,
@@ -6974,7 +7486,7 @@ type st.FoldRes<-t: Bk.Term, -cell: Cr.Cir.Cell> is Type:
 
 def st.fold.u32.mw(mw: Maybe<&2, Mc.Img.WVal>, +wt: Bk.Term, +u: Bk.Term, +cell: Cr.Cir.Cell,
   +eu: {u == Bk.Term.Lab{Pg.Program.name.unit()} : Bk.Term},
-  e1: {Mc.Img.fold.u32(mw) == Some{cell} : Maybe<&2, Cr.Cir.Cell>},
+  +e1: {Mc.Img.fold.u32(mw) == Some{cell} : Maybe<&2, Cr.Cir.Cell>},
   emw: {Mc.Img.as_word(32n, wt) == mw : Maybe<&2, Mc.Img.WVal>}) ->
   st.FoldRes<Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Mc.Img.name.u32()}, Bk.Term.Tup{Bk.Quan.Q1{}, wt, u}}, cell>:
   match mw:
@@ -6989,7 +7501,7 @@ def st.fold.u32.mw(mw: Maybe<&2, Mc.Img.WVal>, +wt: Bk.Term, +u: Bk.Term, +cell:
         st.FoldRes<Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Mc.Img.name.u32()}, Bk.Term.Tup{Bk.Quan.Q1{}, wt, u}}, cell>,
         +hw32 =>
           +ew32 = img.u32.eq_ok(w, 32, hw32)
-          +e2 = {(%Equal.sym(Bool, U32.is_eq(w, 32), True{}, hw32) :
+          +e2 = {(%hw32 :
             {Bool.pick(Maybe<&2, Cr.Cir.Cell>, _, Some{Cr.Cir.Cell{1876, 0, v, 0}}, None{}) == Some{cell} : Maybe<&2, Cr.Cir.Cell>}; e1) :
             {Some{Cr.Cir.Cell{1876, 0, v, 0}} == Some{cell} : Maybe<&2, Cr.Cir.Cell>}}
           +ec = Equal.sym(Cr.Cir.Cell, Cr.Cir.Cell{1876, 0, v, 0}, cell, st.mb.some_inj(Cr.Cir.Cell, Cr.Cir.Cell{1876, 0, v, 0}, cell, e2))
@@ -7005,33 +7517,77 @@ def st.fold.u32.mw(mw: Maybe<&2, Mc.Img.WVal>, +wt: Bk.Term, +u: Bk.Term, +cell:
           : {Hp.V.u32(v) == Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Mc.Img.name.u32()}, Bk.Term.Tup{Bk.Quan.Q1{}, wt, u}} : Bk.Term}}
           st.FoldRes.u32{v, ec, et},
         +hnw32 =>
-          +e2 = {(%Equal.sym(Bool, U32.is_eq(w, 32), False{}, hnw32) :
+          +e2 = {(%hnw32 :
             {Bool.pick(Maybe<&2, Cr.Cir.Cell>, _, Some{Cr.Cir.Cell{1876, 0, v, 0}}, None{}) == Some{cell} : Maybe<&2, Cr.Cir.Cell>}; e1) :
             {None{} == Some{cell} : Maybe<&2, Cr.Cir.Cell>}}
           Empty.absurd(st.FoldRes<Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Mc.Img.name.u32()}, Bk.Term.Tup{Bk.Quan.Q1{}, wt, u}}, cell>,
             st.mb.none_ne_some(Cr.Cir.Cell, cell, e2)))
 
-def st.fold.u32.ok(+rest: Bk.Term, +cell: Cr.Cir.Cell, e: {Mc.Img.fold.u32.of(rest) == Some{cell} : Maybe<&2, Cr.Cir.Cell>}) ->
-  st.FoldRes<Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Mc.Img.name.u32()}, rest}, cell>:
-  match rest:
-    case Bk.Term.Tup{Bk.Quan.Q1{}, +wt, +u}:
+def st.fold.u32.ok.q(q: Bk.Quan, +wt: Bk.Term, +u: Bk.Term, +cell: Cr.Cir.Cell,
+  +e: {Mc.Img.fold.u32.of(Bk.Term.Tup{q, wt, u}) == Some{cell} : Maybe<&2, Cr.Cir.Cell>}) ->
+  st.FoldRes<Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Mc.Img.name.u32()}, Bk.Term.Tup{q, wt, u}}, cell>:
+  match q:
+    case Bk.Quan.Q1{}:
       K.bool.case(Mc.Img.is_unit(u),
         st.FoldRes<Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Mc.Img.name.u32()}, Bk.Term.Tup{Bk.Quan.Q1{}, wt, u}}, cell>,
         +hu =>
           +eu = st.is_unit.ok(u, hu)
-          +e1 = {(%Equal.sym(Bool, Mc.Img.is_unit(u), True{}, hu) :
+          +e1 = {(%hu :
             {Mc.Img.maybe_if(Cr.Cir.Cell, _, _ => Mc.Img.fold.u32(Mc.Img.as_word(32n, wt)), _ => None{}) == Some{cell} : Maybe<&2, Cr.Cir.Cell>}; e) :
             {Mc.Img.fold.u32(Mc.Img.as_word(32n, wt)) == Some{cell} : Maybe<&2, Cr.Cir.Cell>}}
           st.fold.u32.mw(Mc.Img.as_word(32n, wt), wt, u, cell, eu, e1, {==}),
         +hnu =>
-          +e1 = {(%Equal.sym(Bool, Mc.Img.is_unit(u), False{}, hnu) :
+          +e1 = {(%hnu :
             {Mc.Img.maybe_if(Cr.Cir.Cell, _, _ => Mc.Img.fold.u32(Mc.Img.as_word(32n, wt)), _ => None{}) == Some{cell} : Maybe<&2, Cr.Cir.Cell>}; e) :
             {None{} == Some{cell} : Maybe<&2, Cr.Cir.Cell>}}
           Empty.absurd(st.FoldRes<Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Mc.Img.name.u32()}, Bk.Term.Tup{Bk.Quan.Q1{}, wt, u}}, cell>,
             st.mb.none_ne_some(Cr.Cir.Cell, cell, e1)))
-    case _:
-      Empty.absurd(st.FoldRes<Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Mc.Img.name.u32()}, rest}, cell>,
-        st.mb.none_ne_some(Cr.Cir.Cell, cell, e))
+    case Bk.Quan.Q0{}:
+      Empty.absurd(st.FoldRes<Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Mc.Img.name.u32()}, Bk.Term.Tup{Bk.Quan.Q0{}, wt, u}}, cell>, st.mb.none_ne_some(Cr.Cir.Cell, cell, e))
+    case Bk.Quan.Q2{}:
+      Empty.absurd(st.FoldRes<Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Mc.Img.name.u32()}, Bk.Term.Tup{Bk.Quan.Q2{}, wt, u}}, cell>, st.mb.none_ne_some(Cr.Cir.Cell, cell, e))
+
+def st.fold.u32.ok(+rest: Bk.Term, +cell: Cr.Cir.Cell, e: {Mc.Img.fold.u32.of(rest) == Some{cell} : Maybe<&2, Cr.Cir.Cell>}) ->
+  st.FoldRes<Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Mc.Img.name.u32()}, rest}, cell>:
+  match rest:
+    case Bk.Term.Tup{+q, +wt, +u}:
+      st.fold.u32.ok.q(q, wt, u, cell, e)
+    case Bk.Term.Var{_}:
+      Empty.absurd(st.FoldRes<Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Mc.Img.name.u32()}, rest}, cell>, st.mb.none_ne_some(Cr.Cir.Cell, cell, e))
+    case Bk.Term.Ref{_}:
+      Empty.absurd(st.FoldRes<Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Mc.Img.name.u32()}, rest}, cell>, st.mb.none_ne_some(Cr.Cir.Cell, cell, e))
+    case Bk.Term.Ann{_, _}:
+      Empty.absurd(st.FoldRes<Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Mc.Img.name.u32()}, rest}, cell>, st.mb.none_ne_some(Cr.Cir.Cell, cell, e))
+    case Bk.Term.Let{_, _, _}:
+      Empty.absurd(st.FoldRes<Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Mc.Img.name.u32()}, rest}, cell>, st.mb.none_ne_some(Cr.Cir.Cell, cell, e))
+    case Bk.Term.Typ{_}:
+      Empty.absurd(st.FoldRes<Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Mc.Img.name.u32()}, rest}, cell>, st.mb.none_ne_some(Cr.Cir.Cell, cell, e))
+    case Bk.Term.Min{_, _}:
+      Empty.absurd(st.FoldRes<Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Mc.Img.name.u32()}, rest}, cell>, st.mb.none_ne_some(Cr.Cir.Cell, cell, e))
+    case Bk.Term.All{_, _, _}:
+      Empty.absurd(st.FoldRes<Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Mc.Img.name.u32()}, rest}, cell>, st.mb.none_ne_some(Cr.Cir.Cell, cell, e))
+    case Bk.Term.Lam{_, _}:
+      Empty.absurd(st.FoldRes<Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Mc.Img.name.u32()}, rest}, cell>, st.mb.none_ne_some(Cr.Cir.Cell, cell, e))
+    case Bk.Term.App{_, _, _}:
+      Empty.absurd(st.FoldRes<Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Mc.Img.name.u32()}, rest}, cell>, st.mb.none_ne_some(Cr.Cir.Cell, cell, e))
+    case Bk.Term.Sig{_, _, _}:
+      Empty.absurd(st.FoldRes<Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Mc.Img.name.u32()}, rest}, cell>, st.mb.none_ne_some(Cr.Cir.Cell, cell, e))
+    case Bk.Term.Prj{_}:
+      Empty.absurd(st.FoldRes<Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Mc.Img.name.u32()}, rest}, cell>, st.mb.none_ne_some(Cr.Cir.Cell, cell, e))
+    case Bk.Term.Enu{_}:
+      Empty.absurd(st.FoldRes<Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Mc.Img.name.u32()}, rest}, cell>, st.mb.none_ne_some(Cr.Cir.Cell, cell, e))
+    case Bk.Term.Lab{_}:
+      Empty.absurd(st.FoldRes<Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Mc.Img.name.u32()}, rest}, cell>, st.mb.none_ne_some(Cr.Cir.Cell, cell, e))
+    case Bk.Term.Mat{_, _, _}:
+      Empty.absurd(st.FoldRes<Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Mc.Img.name.u32()}, rest}, cell>, st.mb.none_ne_some(Cr.Cir.Cell, cell, e))
+    case Bk.Term.Efq{}:
+      Empty.absurd(st.FoldRes<Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Mc.Img.name.u32()}, rest}, cell>, st.mb.none_ne_some(Cr.Cir.Cell, cell, e))
+    case Bk.Term.Eql{_, _, _}:
+      Empty.absurd(st.FoldRes<Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Mc.Img.name.u32()}, rest}, cell>, st.mb.none_ne_some(Cr.Cir.Cell, cell, e))
+    case Bk.Term.Rfl{}:
+      Empty.absurd(st.FoldRes<Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Mc.Img.name.u32()}, rest}, cell>, st.mb.none_ne_some(Cr.Cir.Cell, cell, e))
+    case Bk.Term.Rwt{_, _, _}:
+      Empty.absurd(st.FoldRes<Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Mc.Img.name.u32()}, rest}, cell>, st.mb.none_ne_some(Cr.Cir.Cell, cell, e))
 
 def st.fold.word.mw(mw: Maybe<&2, Mc.Img.WVal>, +t: Bk.Term, +cell: Cr.Cir.Cell,
   e: {Mc.Img.fold.word(mw) == Some{cell} : Maybe<&2, Cr.Cir.Cell>},
@@ -7083,10 +7639,14 @@ def st.fold.if.elim(ok: Bool, then: Unit -> Maybe<&2, Cr.Cir.Cell>, other: Unit 
     case False{}:
       hf({==}, e)
 
-def st.fold.ok(+t: Bk.Term, +cell: Cr.Cir.Cell, e: {Mc.Img.fold(t) == Some{cell} : Maybe<&2, Cr.Cir.Cell>}) -> st.FoldRes<t, cell>:
-  match t:
-    case Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Con{+b, +bs}}, +rest}:
-      +k = Con{b, bs}
+def st.fold.ok.k(nm: List<&2, Word(8n)>, +rest: Bk.Term, +cell: Cr.Cir.Cell,
+  e: {Mc.Img.fold(Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{nm}, rest}) == Some{cell} : Maybe<&2, Cr.Cir.Cell>}) ->
+  st.FoldRes<Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{nm}, rest}, cell>:
+  match nm:
+    case Nil{}:
+      Empty.absurd(st.FoldRes<Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Nil{}}, rest}, cell>, st.mb.none_ne_some(Cr.Cir.Cell, cell, e))
+    case Con{+b, +bs}:
+      +k = {Con{b, bs} : List<&2, Word(8n)>}
       +t0 = {Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, rest} : Bk.Term}
       st.fold.if.elim(U32.is_eq(Sd.Byte.to_u32(b), 85),
         _ => Mc.Img.maybe_if(Cr.Cir.Cell, Sd.Name.is_eq(k, Mc.Img.name.u32()), _ => Mc.Img.fold.u32.of(rest), _ => None{}),
@@ -7141,7 +7701,100 @@ def st.fold.ok(+t: Bk.Term, +cell: Cr.Cir.Cell, e: {Mc.Img.fold(t) == Some{cell}
                         _ => en => st.fold.nat.ok(t0, cell, en),
                         _ => en => Empty.absurd(st.FoldRes<t0, cell>, st.mb.none_ne_some(Cr.Cir.Cell, cell, en))),
                     _ => en => Empty.absurd(st.FoldRes<t0, cell>, st.mb.none_ne_some(Cr.Cir.Cell, cell, en))))))
-    case _:
+
+def st.fold.ok.a(a: Bk.Term, +rest: Bk.Term, +cell: Cr.Cir.Cell,
+  e: {Mc.Img.fold(Bk.Term.Tup{Bk.Quan.Q1{}, a, rest}) == Some{cell} : Maybe<&2, Cr.Cir.Cell>}) ->
+  st.FoldRes<Bk.Term.Tup{Bk.Quan.Q1{}, a, rest}, cell>:
+  match a:
+    case Bk.Term.Lab{nm}:
+      st.fold.ok.k(nm, rest, cell, e)
+    case Bk.Term.Var{_}:
+      Empty.absurd(st.FoldRes<Bk.Term.Tup{Bk.Quan.Q1{}, a, rest}, cell>, st.mb.none_ne_some(Cr.Cir.Cell, cell, e))
+    case Bk.Term.Ref{_}:
+      Empty.absurd(st.FoldRes<Bk.Term.Tup{Bk.Quan.Q1{}, a, rest}, cell>, st.mb.none_ne_some(Cr.Cir.Cell, cell, e))
+    case Bk.Term.Ann{_, _}:
+      Empty.absurd(st.FoldRes<Bk.Term.Tup{Bk.Quan.Q1{}, a, rest}, cell>, st.mb.none_ne_some(Cr.Cir.Cell, cell, e))
+    case Bk.Term.Let{_, _, _}:
+      Empty.absurd(st.FoldRes<Bk.Term.Tup{Bk.Quan.Q1{}, a, rest}, cell>, st.mb.none_ne_some(Cr.Cir.Cell, cell, e))
+    case Bk.Term.Typ{_}:
+      Empty.absurd(st.FoldRes<Bk.Term.Tup{Bk.Quan.Q1{}, a, rest}, cell>, st.mb.none_ne_some(Cr.Cir.Cell, cell, e))
+    case Bk.Term.Min{_, _}:
+      Empty.absurd(st.FoldRes<Bk.Term.Tup{Bk.Quan.Q1{}, a, rest}, cell>, st.mb.none_ne_some(Cr.Cir.Cell, cell, e))
+    case Bk.Term.All{_, _, _}:
+      Empty.absurd(st.FoldRes<Bk.Term.Tup{Bk.Quan.Q1{}, a, rest}, cell>, st.mb.none_ne_some(Cr.Cir.Cell, cell, e))
+    case Bk.Term.Lam{_, _}:
+      Empty.absurd(st.FoldRes<Bk.Term.Tup{Bk.Quan.Q1{}, a, rest}, cell>, st.mb.none_ne_some(Cr.Cir.Cell, cell, e))
+    case Bk.Term.App{_, _, _}:
+      Empty.absurd(st.FoldRes<Bk.Term.Tup{Bk.Quan.Q1{}, a, rest}, cell>, st.mb.none_ne_some(Cr.Cir.Cell, cell, e))
+    case Bk.Term.Sig{_, _, _}:
+      Empty.absurd(st.FoldRes<Bk.Term.Tup{Bk.Quan.Q1{}, a, rest}, cell>, st.mb.none_ne_some(Cr.Cir.Cell, cell, e))
+    case Bk.Term.Tup{_, _, _}:
+      Empty.absurd(st.FoldRes<Bk.Term.Tup{Bk.Quan.Q1{}, a, rest}, cell>, st.mb.none_ne_some(Cr.Cir.Cell, cell, e))
+    case Bk.Term.Prj{_}:
+      Empty.absurd(st.FoldRes<Bk.Term.Tup{Bk.Quan.Q1{}, a, rest}, cell>, st.mb.none_ne_some(Cr.Cir.Cell, cell, e))
+    case Bk.Term.Enu{_}:
+      Empty.absurd(st.FoldRes<Bk.Term.Tup{Bk.Quan.Q1{}, a, rest}, cell>, st.mb.none_ne_some(Cr.Cir.Cell, cell, e))
+    case Bk.Term.Mat{_, _, _}:
+      Empty.absurd(st.FoldRes<Bk.Term.Tup{Bk.Quan.Q1{}, a, rest}, cell>, st.mb.none_ne_some(Cr.Cir.Cell, cell, e))
+    case Bk.Term.Efq{}:
+      Empty.absurd(st.FoldRes<Bk.Term.Tup{Bk.Quan.Q1{}, a, rest}, cell>, st.mb.none_ne_some(Cr.Cir.Cell, cell, e))
+    case Bk.Term.Eql{_, _, _}:
+      Empty.absurd(st.FoldRes<Bk.Term.Tup{Bk.Quan.Q1{}, a, rest}, cell>, st.mb.none_ne_some(Cr.Cir.Cell, cell, e))
+    case Bk.Term.Rfl{}:
+      Empty.absurd(st.FoldRes<Bk.Term.Tup{Bk.Quan.Q1{}, a, rest}, cell>, st.mb.none_ne_some(Cr.Cir.Cell, cell, e))
+    case Bk.Term.Rwt{_, _, _}:
+      Empty.absurd(st.FoldRes<Bk.Term.Tup{Bk.Quan.Q1{}, a, rest}, cell>, st.mb.none_ne_some(Cr.Cir.Cell, cell, e))
+
+def st.fold.ok.q(q: Bk.Quan, +a: Bk.Term, +rest: Bk.Term, +cell: Cr.Cir.Cell,
+  e: {Mc.Img.fold(Bk.Term.Tup{q, a, rest}) == Some{cell} : Maybe<&2, Cr.Cir.Cell>}) ->
+  st.FoldRes<Bk.Term.Tup{q, a, rest}, cell>:
+  match q:
+    case Bk.Quan.Q1{}:
+      st.fold.ok.a(a, rest, cell, e)
+    case Bk.Quan.Q0{}:
+      Empty.absurd(st.FoldRes<Bk.Term.Tup{Bk.Quan.Q0{}, a, rest}, cell>, st.mb.none_ne_some(Cr.Cir.Cell, cell, e))
+    case Bk.Quan.Q2{}:
+      Empty.absurd(st.FoldRes<Bk.Term.Tup{Bk.Quan.Q2{}, a, rest}, cell>, st.mb.none_ne_some(Cr.Cir.Cell, cell, e))
+
+def st.fold.ok(+t: Bk.Term, +cell: Cr.Cir.Cell, e: {Mc.Img.fold(t) == Some{cell} : Maybe<&2, Cr.Cir.Cell>}) -> st.FoldRes<t, cell>:
+  match t:
+    case Bk.Term.Tup{+q, +a, +rest}:
+      st.fold.ok.q(q, a, rest, cell, e)
+    case Bk.Term.Var{_}:
+      Empty.absurd(st.FoldRes<t, cell>, st.mb.none_ne_some(Cr.Cir.Cell, cell, e))
+    case Bk.Term.Ref{_}:
+      Empty.absurd(st.FoldRes<t, cell>, st.mb.none_ne_some(Cr.Cir.Cell, cell, e))
+    case Bk.Term.Ann{_, _}:
+      Empty.absurd(st.FoldRes<t, cell>, st.mb.none_ne_some(Cr.Cir.Cell, cell, e))
+    case Bk.Term.Let{_, _, _}:
+      Empty.absurd(st.FoldRes<t, cell>, st.mb.none_ne_some(Cr.Cir.Cell, cell, e))
+    case Bk.Term.Typ{_}:
+      Empty.absurd(st.FoldRes<t, cell>, st.mb.none_ne_some(Cr.Cir.Cell, cell, e))
+    case Bk.Term.Min{_, _}:
+      Empty.absurd(st.FoldRes<t, cell>, st.mb.none_ne_some(Cr.Cir.Cell, cell, e))
+    case Bk.Term.All{_, _, _}:
+      Empty.absurd(st.FoldRes<t, cell>, st.mb.none_ne_some(Cr.Cir.Cell, cell, e))
+    case Bk.Term.Lam{_, _}:
+      Empty.absurd(st.FoldRes<t, cell>, st.mb.none_ne_some(Cr.Cir.Cell, cell, e))
+    case Bk.Term.App{_, _, _}:
+      Empty.absurd(st.FoldRes<t, cell>, st.mb.none_ne_some(Cr.Cir.Cell, cell, e))
+    case Bk.Term.Sig{_, _, _}:
+      Empty.absurd(st.FoldRes<t, cell>, st.mb.none_ne_some(Cr.Cir.Cell, cell, e))
+    case Bk.Term.Prj{_}:
+      Empty.absurd(st.FoldRes<t, cell>, st.mb.none_ne_some(Cr.Cir.Cell, cell, e))
+    case Bk.Term.Enu{_}:
+      Empty.absurd(st.FoldRes<t, cell>, st.mb.none_ne_some(Cr.Cir.Cell, cell, e))
+    case Bk.Term.Lab{_}:
+      Empty.absurd(st.FoldRes<t, cell>, st.mb.none_ne_some(Cr.Cir.Cell, cell, e))
+    case Bk.Term.Mat{_, _, _}:
+      Empty.absurd(st.FoldRes<t, cell>, st.mb.none_ne_some(Cr.Cir.Cell, cell, e))
+    case Bk.Term.Efq{}:
+      Empty.absurd(st.FoldRes<t, cell>, st.mb.none_ne_some(Cr.Cir.Cell, cell, e))
+    case Bk.Term.Eql{_, _, _}:
+      Empty.absurd(st.FoldRes<t, cell>, st.mb.none_ne_some(Cr.Cir.Cell, cell, e))
+    case Bk.Term.Rfl{}:
+      Empty.absurd(st.FoldRes<t, cell>, st.mb.none_ne_some(Cr.Cir.Cell, cell, e))
+    case Bk.Term.Rwt{_, _, _}:
       Empty.absurd(st.FoldRes<t, cell>, st.mb.none_ne_some(Cr.Cir.Cell, cell, e))
 
 def st.vbit.data(b: Bool) -> {El.Term.is_data(Pg.Program.bit(b)) == True{} : Bool}:
@@ -7162,7 +7815,7 @@ def st.vword.data(n: Nat, +v: U32) -> {El.Term.is_data(Hp.V.word(n, v)) == True{
   match n:
     case 0n:
       {==}
-    case 1n+p:
+    case 1n+(+p):
       +b = U32.is_ne(U32.and(v, 1), 0)
       K.bool.and_i(El.Term.is_data(Pg.Program.bit(b)), El.Term.is_data(Hp.V.word(p, U32.shrn(v, 1n))) && True{},
         st.vbit.data(b), K.bool.and_i(El.Term.is_data(Hp.V.word(p, U32.shrn(v, 1n))), True{}, st.vword.data(p, U32.shrn(v, 1n)), {==}))
@@ -7171,7 +7824,7 @@ def st.vword.vals(+ds: List<&2, Bk.Def>, n: Nat, +v: U32) -> {El.Eval.vals(ds, H
   match n:
     case 0n:
       {==}
-    case 1n+p:
+    case 1n+(+p):
       +b = U32.is_ne(U32.and(v, 1), 0)
       K.bool.and_i(El.Eval.vals(ds, Pg.Program.bit(b), False{}), El.Eval.vals(ds, Hp.V.word(p, U32.shrn(v, 1n)), False{}) && True{},
         st.vbit.vals(ds, b), K.bool.and_i(El.Eval.vals(ds, Hp.V.word(p, U32.shrn(v, 1n)), False{}), True{}, st.vword.vals(ds, p, U32.shrn(v, 1n)), {==}))
@@ -7201,14 +7854,14 @@ def st.vnat.data(n: Nat) -> {El.Term.is_data(Hp.V.nat(n)) == True{} : Bool}:
   match n:
     case 0n:
       {==}
-    case 1n+p:
+    case 1n+(+p):
       K.bool.and_i(El.Term.is_data(Hp.V.nat(p)), True{}, st.vnat.data(p), {==})
 
 def st.vnat.vals(+ds: List<&2, Bk.Def>, n: Nat) -> {El.Eval.vals(ds, Hp.V.nat(n), False{}) == True{} : Bool}:
   match n:
     case 0n:
       {==}
-    case 1n+p:
+    case 1n+(+p):
       K.bool.and_i(El.Eval.vals(ds, Hp.V.nat(p), False{}), True{}, st.vnat.vals(ds, p), {==})
 
 def st.vnat.qok(n: Nat) -> {Hp.V.q.ok(1, Hp.V.nat(n)) == True{} : Bool}:
@@ -7684,14 +8337,14 @@ def st.aux.bind(-x: Hp.Cx, -m: Cr.Cir.Cells, -p: U32, -atg: U32, -pfv: U32, -c1:
 
 # Mat node (tag 14, mask 2, id in field 2, T.pair aux cell pat in field 3)
 def st.go.mat(+ds: List<&2, Bk.Def>, +k: U32, +first: U32, +m: Cr.Cir.Cells,
-  +nm: List<&2, Word(8n)>, +h: Bk.Term, +mm: Bk.Term,
+  +nm: List<&2, Word(8n)>, +id: U32, +h: Bk.Term, +mm: Bk.Term,
   +ch: U32, +fvh: U32, +vh: Bool, +dh: Bool,
   +cm: U32, +fvm: U32, +vm: Bool, +dm: Bool,
   +upto: U32, +acc: List<&2, Cr.Cir.Cell>, +tail: List<&2, Bk.Term>,
   +accm: List<&2, Cr.Cir.Cell>, +tailm: List<&2, Bk.Term>,
-  +ev: {Hp.V.name(Mc.Img.known(Mc.Img.names.defs(ds)), Mc.Img.trie.find(st.ids(ds), nm)) == Some{nm} : Maybe<&2, List<&2, Word(8n)>>},
-  +ei: {Mc.Img.trie.find(st.ids(ds), nm) == Mc.Img.id(Mc.Img.known(Mc.Img.names.defs(ds)), nm, 0) : U32},
-  +ec: {Cr.Cir.Cells.get(m, U32.sub(U32.sub(ch, 1), 1)) == Cr.Cir.Cell{Mc.Img.header(14, 0, 1024, U32.max(fvh, fvm)), 0, Mc.Img.trie.find(st.ids(ds), nm), U32.sub(ch, 1)} : Cr.Cir.Cell},
+  +ev: {Hp.V.name(Mc.Img.known(Mc.Img.names.defs(ds)), id) == Some{nm} : Maybe<&2, List<&2, Word(8n)>>},
+  +ei: {id == Mc.Img.id(Mc.Img.known(Mc.Img.names.defs(ds)), nm, 0) : U32},
+  +ec: {Cr.Cir.Cells.get(m, U32.sub(U32.sub(ch, 1), 1)) == Cr.Cir.Cell{Mc.Img.header(14, 0, 1024, U32.max(fvh, fvm)), 0, id, U32.sub(ch, 1)} : Cr.Cir.Cell},
   +hle: {U32.is_le(U32.sub(U32.sub(ch, 1), 1), k) == True{} : Bool},
   +h308: N.Le(308n, U32.to_nat(U32.sub(U32.sub(ch, 1), 1))),
   +ecp: {Cr.Cir.Cells.get(m, U32.sub(ch, 1)) == Cr.Cir.Cell{Mc.Img.header(Mc.T.pair(), 0, 1024, U32.max(fvh, fvm)), 0, ch, cm} : Cr.Cir.Cell},
@@ -7704,7 +8357,6 @@ def st.go.mat(+ds: List<&2, Bk.Def>, +k: U32, +first: U32, +m: Cr.Cir.Cells,
     case st.NodeRes{_, +st_h, +fv_h, +fl_h, _, _, tm_h, w_h, _, _} st.NodeRes{_, +st_m, +fv_m, +fl_m, _, _, tm_m, w_m, lay_out, +h308_out}:
       +x = I.Cx.of(ds, k, first)
       +ks = Mc.Img.known(Mc.Img.names.defs(ds))
-      +id = Mc.Img.trie.find(st.ids(ds), nm)
       +pat = U32.sub(ch, 1)
       +c = U32.sub(pat, 1)
       +fv = U32.max(fvh, fvm)
@@ -7987,22 +8639,22 @@ def st.allin.refl(xs: List<&2, List<&2, Word(8n)>>) -> st.AllIn(xs, xs):
       Tuple{st.in.hd(x, xr), st.allin.cons(x, xr, xr, st.allin.refl(xr))}
 
 def st.allin.known(+xs: List<&2, List<&2, Word(8n)>>) -> st.AllIn(xs, Mc.Img.known(xs)):
-  +l1 = Con{Mc.Img.name.gt(), xs}
-  +l2 = Con{Mc.Img.name.eq(), l1}
-  +l3 = Con{Mc.Img.name.lt(), l2}
-  +l4 = Con{Mc.Img.name.succ(), l3}
-  +l5 = Con{Mc.Img.name.zero(), l4}
-  +l6 = Con{Mc.Img.name.u32(), l5}
-  +l7 = Con{Pg.Program.name.main(), l6}
-  +l8 = Con{El.Quan.name(Bk.Quan.Q2{}), l7}
-  +l9 = Con{El.Quan.name(Bk.Quan.Q1{}), l8}
-  +l10 = Con{El.Quan.name(Bk.Quan.Q0{}), l9}
-  +l11 = Con{Pg.Program.name.false(), l10}
-  +l12 = Con{Pg.Program.name.true(), l11}
-  +l13 = Con{Pg.Program.name.wcon(), l12}
-  +l14 = Con{Pg.Program.name.wnil(), l13}
-  +l15 = Con{Pg.Program.name.con(), l14}
-  +l16 = Con{Pg.Program.name.nil(), l15}
+  +l1 = {Con{Mc.Img.name.gt(), xs} : List<&2, List<&2, Word(8n)>>}
+  +l2 = {Con{Mc.Img.name.eq(), l1} : List<&2, List<&2, Word(8n)>>}
+  +l3 = {Con{Mc.Img.name.lt(), l2} : List<&2, List<&2, Word(8n)>>}
+  +l4 = {Con{Mc.Img.name.succ(), l3} : List<&2, List<&2, Word(8n)>>}
+  +l5 = {Con{Mc.Img.name.zero(), l4} : List<&2, List<&2, Word(8n)>>}
+  +l6 = {Con{Mc.Img.name.u32(), l5} : List<&2, List<&2, Word(8n)>>}
+  +l7 = {Con{Pg.Program.name.main(), l6} : List<&2, List<&2, Word(8n)>>}
+  +l8 = {Con{El.Quan.name(Bk.Quan.Q2{}), l7} : List<&2, List<&2, Word(8n)>>}
+  +l9 = {Con{El.Quan.name(Bk.Quan.Q1{}), l8} : List<&2, List<&2, Word(8n)>>}
+  +l10 = {Con{El.Quan.name(Bk.Quan.Q0{}), l9} : List<&2, List<&2, Word(8n)>>}
+  +l11 = {Con{Pg.Program.name.false(), l10} : List<&2, List<&2, Word(8n)>>}
+  +l12 = {Con{Pg.Program.name.true(), l11} : List<&2, List<&2, Word(8n)>>}
+  +l13 = {Con{Pg.Program.name.wcon(), l12} : List<&2, List<&2, Word(8n)>>}
+  +l14 = {Con{Pg.Program.name.wnil(), l13} : List<&2, List<&2, Word(8n)>>}
+  +l15 = {Con{Pg.Program.name.con(), l14} : List<&2, List<&2, Word(8n)>>}
+  +l16 = {Con{Pg.Program.name.nil(), l15} : List<&2, List<&2, Word(8n)>>}
   +h0 = st.allin.refl(xs)
   +h1 = st.allin.cons(Mc.Img.name.gt(), xs, xs, h0)
   +h2 = st.allin.cons(Mc.Img.name.eq(), xs, l1, h1)
@@ -8053,21 +8705,75 @@ def st.go.tup(mf: Maybe<&2, Cr.Cir.Cell>, +ds: List<&2, Bk.Def>, +k: U32, +first
     case None{}:
       none_fn(ef, lay, h308)
 
-# Main term induction for Mc.Img.go
-def st.go.ok(t: Bk.Term, +ds: List<&2, Bk.Def>, +k: U32, +first: U32, +m: Cr.Cir.Cells, +M: U32, +M1: U32,
+def st.ref.prim.of(+n3: U32, +p: U32, +e3: {n3 == p : U32}, +ep: {U32.and(p, 255) == p : U32}) ->
+  {U32.is_zero(U32.and(U32.shrn(n3, 8n), 8191)) && (U32.is_zero(U32.and(n3, 255)) || U32.is_eq(U32.and(n3, 255), p)) == True{} : Bool}:
+  +e3b = Equal.trans(U32, U32.and(n3, 255), U32.and(p, 255), p,
+    Equal.cong(U32, U32, z => U32.and(z, 255), n3, p, e3), ep)
+  +ephi = Equal.trans(U32, U32.shrn(p, 8n), U32.shrn(U32.and(p, 255), 8n), 0,
+    Equal.cong(U32, U32, z => U32.shrn(z, 8n), p, U32.and(p, 255), Equal.sym(U32, U32.and(p, 255), p, ep)),
+    Equal.trans(U32, U32.shrn(U32.and(p, 255), 8n), U32.and(U32.shrn(p, 8n), 0), 0,
+      Hs.mask.shr_and(p, 255, 8n), Hs.mask.and_zero(U32.shrn(p, 8n))))
+  +e3hi = Equal.trans(U32, U32.and(U32.shrn(n3, 8n), 8191), U32.and(U32.shrn(p, 8n), 8191), 0,
+    Equal.cong(U32, U32, z => U32.and(U32.shrn(z, 8n), 8191), n3, p, e3),
+    Equal.cong(U32, U32, z => U32.and(z, 8191), U32.shrn(p, 8n), 0, ephi))
+  K.bool.and_i(U32.is_zero(U32.and(U32.shrn(n3, 8n), 8191)),
+    U32.is_zero(U32.and(n3, 255)) || U32.is_eq(U32.and(n3, 255), p),
+    Equal.cong(U32, Bool, z => U32.is_zero(z), U32.and(U32.shrn(n3, 8n), 8191), 0, e3hi),
+    K.bool.or_r(U32.is_zero(U32.and(n3, 255)), U32.is_eq(U32.and(n3, 255), p),
+      img.u32.eq_of(U32.and(n3, 255), p, e3b)))
+
+def st.ref.prim.ok(+ds: List<&2, Bk.Def>, +k: U32, +first: U32, +prims: Mc.Img.Trie,
+  +e_prims: {prims == Mc.Img.prims(ds, Mc.Img.refs(Mc.Img.defs(ds, Mc.I.book()), Mc.Img.Trie.none{})) : Mc.Img.Trie},
+  +n3: U32, +nm: List<&2, Word(8n)>, +e3: {n3 == Mc.Img.trie.find(prims, nm) : U32}) ->
+  {Hp.V.ref.prim(I.Cx.of(ds, k, first), n3, nm) == True{} : Bool}:
+  %e_prims : {U32.is_zero(U32.and(U32.shrn(n3, 8n), 8191)) && (U32.is_zero(U32.and(n3, 255)) || U32.is_eq(U32.and(n3, 255), Mc.Img.trie.find(_, nm))) == True{} : Bool}
+  +ep = {(%Equal.sym(Mc.Img.Trie, prims, Mc.Img.prims(ds, Mc.Img.refs(Mc.Img.defs(ds, Mc.I.book()), Mc.Img.Trie.none{})), e_prims) :
+    {U32.and(Mc.Img.trie.find(_, nm), 255) == Mc.Img.trie.find(_, nm) : U32};
+    st.prims.byte(ds, st.refs(ds), nm)) : {U32.and(Mc.Img.trie.find(prims, nm), 255) == Mc.Img.trie.find(prims, nm) : U32}}
+  st.ref.prim.of(n3, Mc.Img.trie.find(prims, nm), e3, ep)
+
+def st.tr.id.ev(+ds: List<&2, Bk.Def>, +ids: Mc.Img.Trie, +e_ids: {ids == st.ids(ds) : Mc.Img.Trie},
+  +nm: List<&2, Word(8n)>, +M: U32, +hkn: N.Le(List.length(&2, List<&2, Word(8n)>, Mc.Img.known(Mc.Img.names.defs(ds))), U32.to_nat(M)),
+  +h1st: {st.tr.first(Mc.Img.known(Mc.Img.names.defs(ds)), nm) == Some{nm} : Maybe<&2, List<&2, Word(8n)>>}) ->
+  {Hp.V.name(Mc.Img.known(Mc.Img.names.defs(ds)), Mc.Img.trie.find(ids, nm)) == Some{nm} : Maybe<&2, List<&2, Word(8n)>>}:
+  %Equal.sym(Mc.Img.Trie, ids, st.ids(ds), e_ids) :
+    {Hp.V.name(Mc.Img.known(Mc.Img.names.defs(ds)), Mc.Img.trie.find(_, nm)) == Some{nm} : Maybe<&2, List<&2, Word(8n)>>}
+  st.nm.ev(Mc.Img.known(Mc.Img.names.defs(ds)), nm, M, hkn, h1st)
+
+def st.tr.id.ei(+ds: List<&2, Bk.Def>, +ids: Mc.Img.Trie, +e_ids: {ids == st.ids(ds) : Mc.Img.Trie},
+  +nm: List<&2, Word(8n)>, +M: U32, +hkn: N.Le(List.length(&2, List<&2, Word(8n)>, Mc.Img.known(Mc.Img.names.defs(ds))), U32.to_nat(M)),
+  +h1st: {st.tr.first(Mc.Img.known(Mc.Img.names.defs(ds)), nm) == Some{nm} : Maybe<&2, List<&2, Word(8n)>>}) ->
+  {Mc.Img.trie.find(ids, nm) == Mc.Img.id(Mc.Img.known(Mc.Img.names.defs(ds)), nm, 0) : U32}:
+  %Equal.sym(Mc.Img.Trie, ids, st.ids(ds), e_ids) :
+    {Mc.Img.trie.find(_, nm) == Mc.Img.id(Mc.Img.known(Mc.Img.names.defs(ds)), nm, 0) : U32}
+  st.nm.ei(Mc.Img.known(Mc.Img.names.defs(ds)), nm, M, hkn, h1st)
+
+def st.tr.ref.find(+ds: List<&2, Bk.Def>, +refs: Mc.Img.Trie, +e_refs: {refs == st.refs(ds) : Mc.Img.Trie},
+  +nm: List<&2, Word(8n)>) ->
+  {Mc.Img.trie.find(refs, nm) == Mc.Img.ref(Mc.Img.defs(ds, Mc.I.book()), nm) : U32}:
+  %Equal.sym(Mc.Img.Trie, refs, st.refs(ds), e_refs) :
+    {Mc.Img.trie.find(_, nm) == Mc.Img.ref(Mc.Img.defs(ds, Mc.I.book()), nm) : U32}
+  st.tr.find.refs(Mc.Img.defs(ds, Mc.I.book()), nm)
+
+# Main term induction for Mc.Img.go (with ids/refs/prims abstracted so Bend2 never unfolds tries)
+def st.go.ok(t: Bk.Term, +ds: List<&2, Bk.Def>, +ids: Mc.Img.Trie, +refs: Mc.Img.Trie, +prims: Mc.Img.Trie,
+  +e_ids: {ids == st.ids(ds) : Mc.Img.Trie},
+  +e_refs: {refs == st.refs(ds) : Mc.Img.Trie},
+  +e_prims: {prims == Mc.Img.prims(ds, Mc.Img.refs(Mc.Img.defs(ds, Mc.I.book()), Mc.Img.Trie.none{})) : Mc.Img.Trie},
+  +k: U32, +first: U32, +m: Cr.Cir.Cells, +M: U32, +M1: U32,
   +hkm: N.Le(1n+U32.to_nat(k), U32.to_nat(M)),
   +hkn: N.Le(List.length(&2, List<&2, Word(8n)>, Mc.Img.known(Mc.Img.names.defs(ds))), U32.to_nat(M)),
   +upto: U32, +acc: List<&2, Cr.Cir.Cell>, +tail: List<&2, Bk.Term>, +nacc: List<&2, List<&2, Word(8n)>>,
   +hsub: st.AllIn(Mc.Img.names(t, nacc), Mc.Img.known(Mc.Img.names.defs(ds))),
   +hvb: N.Le(st.vb.t(t, 0n), U32.to_nat(M1)),
-  lay: st.Lay(Mc.Img.Out.cells(Mc.Img.go(t, st.ids(ds), st.refs(ds), st.prims(ds), upto, acc)), I.Cx.pre(t, tail), m, I.Cx.terms(ds), k,
-    Mc.Img.Out.at(Mc.Img.go(t, st.ids(ds), st.refs(ds), st.prims(ds), upto, acc))),
-  +h308: N.Le(308n, U32.to_nat(Mc.Img.Out.at(Mc.Img.go(t, st.ids(ds), st.refs(ds), st.prims(ds), upto, acc))))) ->
+  lay: st.Lay(Mc.Img.Out.cells(Mc.Img.go(t, ids, refs, prims, upto, acc)), I.Cx.pre(t, tail), m, I.Cx.terms(ds), k,
+    Mc.Img.Out.at(Mc.Img.go(t, ids, refs, prims, upto, acc))),
+  +h308: N.Le(308n, U32.to_nat(Mc.Img.Out.at(Mc.Img.go(t, ids, refs, prims, upto, acc))))) ->
   st.NodeRes<ds, k, first, m, t,
-    Mc.Img.Out.at(Mc.Img.go(t, st.ids(ds), st.refs(ds), st.prims(ds), upto, acc)),
-    Mc.Img.Out.fv(Mc.Img.go(t, st.ids(ds), st.refs(ds), st.prims(ds), upto, acc)),
-    Mc.Img.Out.value(Mc.Img.go(t, st.ids(ds), st.refs(ds), st.prims(ds), upto, acc)),
-    Mc.Img.Out.data(Mc.Img.go(t, st.ids(ds), st.refs(ds), st.prims(ds), upto, acc)),
+    Mc.Img.Out.at(Mc.Img.go(t, ids, refs, prims, upto, acc)),
+    Mc.Img.Out.fv(Mc.Img.go(t, ids, refs, prims, upto, acc)),
+    Mc.Img.Out.value(Mc.Img.go(t, ids, refs, prims, upto, acc)),
+    Mc.Img.Out.data(Mc.Img.go(t, ids, refs, prims, upto, acc)),
     upto, acc, tail>:
   match t:
     case Bk.Term.Var{+i}:
@@ -8139,31 +8845,16 @@ def st.go.ok(t: Bk.Term, +ds: List<&2, Bk.Def>, +k: U32, +first: U32, +m: Cr.Cir
         +f => st.within.m0(f, m, c, x, emk, hin),
         lay_out, h308_out}
     case Bk.Term.Ref{+nm}:
-      +er = st.tr.find.refs(Mc.Img.defs(ds, Mc.I.book()), nm)
-      +p = Mc.Img.trie.find(st.prims(ds), nm)
-      +ep = st.prims.byte(ds, st.refs(ds))(nm)
-      st.go.mk0(ds, k, first, m, M, hkm, Bk.Term.Ref{nm}, 1, 1024, Mc.Img.trie.find(st.refs(ds), nm), p, False{}, False{},
+      +er = st.tr.ref.find(ds, refs, e_refs, nm)
+      +p = Mc.Img.trie.find(prims, nm)
+      st.go.mk0(ds, k, first, m, M, hkm, Bk.Term.Ref{nm}, 1, 1024, Mc.Img.trie.find(refs, nm), p, False{}, False{},
         upto, acc, tail, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, +q => {==},
-        +c => +d => e2 => e3 => _ =>
-          +e3b = Equal.trans(U32, U32.and(Hp.Fd(3n, m, c), 255), U32.and(p, 255), p,
-            Equal.cong(U32, U32, z => U32.and(z, 255), Hp.Fd(3n, m, c), p, e3), ep)
-          +ephi = Equal.trans(U32, U32.shrn(p, 8n), U32.shrn(U32.and(p, 255), 8n), 0,
-            Equal.cong(U32, U32, z => U32.shrn(z, 8n), p, U32.and(p, 255), Equal.sym(U32, U32.and(p, 255), p, ep)),
-            Equal.trans(U32, U32.shrn(U32.and(p, 255), 8n), U32.and(U32.shrn(p, 8n), 0), 0,
-              Hs.mask.shr_and(p, 255, 8n), Hs.mask.and_zero(U32.shrn(p, 8n))))
-          +e3hi = Equal.trans(U32, U32.and(U32.shrn(Hp.Fd(3n, m, c), 8n), 8191), U32.and(U32.shrn(p, 8n), 8191), 0,
-            Equal.cong(U32, U32, z => U32.and(U32.shrn(z, 8n), 8191), Hp.Fd(3n, m, c), p, e3),
-            Equal.cong(U32, U32, z => U32.and(z, 8191), U32.shrn(p, 8n), 0, ephi))
-          +hprim = K.bool.and_i(U32.is_zero(U32.and(U32.shrn(Hp.Fd(3n, m, c), 8n), 8191)),
-            U32.is_zero(U32.and(Hp.Fd(3n, m, c), 255)) || U32.is_eq(U32.and(Hp.Fd(3n, m, c), 255), p),
-            Equal.cong(U32, Bool, z => U32.is_zero(z), U32.and(U32.shrn(Hp.Fd(3n, m, c), 8n), 8191), 0, e3hi),
-            K.bool.or_r(U32.is_zero(U32.and(Hp.Fd(3n, m, c), 255)), U32.is_eq(U32.and(Hp.Fd(3n, m, c), 255), p),
-              img.u32.eq_of(U32.and(Hp.Fd(3n, m, c), 255), p, e3b)))
+        +c => +d => e2 => +e3 => _ =>
           K.bool.and_i(U32.is_eq(Hp.Fd(2n, m, c), Mc.Img.ref(Mc.Img.defs(ds, Mc.I.book()), nm)),
             Hp.V.ref.prim(I.Cx.of(ds, k, first), Hp.Fd(3n, m, c), nm),
             img.u32.eq_of(Hp.Fd(2n, m, c), Mc.Img.ref(Mc.Img.defs(ds, Mc.I.book()), nm),
-              Equal.trans(U32, Hp.Fd(2n, m, c), Mc.Img.trie.find(st.refs(ds), nm), Mc.Img.ref(Mc.Img.defs(ds, Mc.I.book()), nm), e2, er)),
-            hprim),
+              Equal.trans(U32, Hp.Fd(2n, m, c), Mc.Img.trie.find(refs, nm), Mc.Img.ref(Mc.Img.defs(ds, Mc.I.book()), nm), e2, er)),
+            st.ref.prim.ok(ds, k, first, prims, e_prims, Hp.Fd(3n, m, c), nm, e3)),
         +c => +d => _ => hle => etm =>
           %Equal.sym(Bool, U32.is_le(c, k), True{}, hle) : {Hp.V.ref(_, Hp.V.img.at(I.Cx.terms(ds), c)) == Some{Bk.Term.Ref{nm}} : Maybe<&2, Bk.Term>}
           %Equal.sym(Maybe<&2, Bk.Term>, Hp.V.img.at(I.Cx.terms(ds), c), Some{Bk.Term.Ref{nm}}, etm) : {Hp.V.ref(True{}, _) == Some{Bk.Term.Ref{nm}} : Maybe<&2, Bk.Term>}
@@ -8174,8 +8865,8 @@ def st.go.ok(t: Bk.Term, +ds: List<&2, Bk.Def>, +k: U32, +first: U32, +m: Cr.Cir
       (_, r2) = r1
       (pl, lay1) = r2
       (_, hle_n) = pl
-      +ob = Mc.Img.go(b, st.ids(ds), st.refs(ds), st.prims(ds), upto, acc)
-      +oa = Mc.Img.go(a, st.ids(ds), st.refs(ds), st.prims(ds), Mc.Img.Out.at(ob), Mc.Img.Out.cells(ob))
+      +ob = Mc.Img.go(b, ids, refs, prims, upto, acc)
+      +oa = Mc.Img.go(a, ids, refs, prims, Mc.Img.Out.at(ob), Mc.Img.Out.cells(ob))
       +ca = Mc.Img.Out.at(oa)
       +cb = Mc.Img.Out.at(ob)
       +hle = st.le.to(U32.sub(ca, 1), k, hle_n)
@@ -8187,7 +8878,7 @@ def st.go.ok(t: Bk.Term, +ds: List<&2, Bk.Def>, +k: U32, +first: U32, +m: Cr.Cir
       +hsub_b = st.allin.names(a, Mc.Img.names(b, nacc), Mc.Img.known(Mc.Img.names.defs(ds)), hsub)
       st.nres.bind(ds, k, first, m, a, ca, Mc.Img.Out.fv(oa), Mc.Img.Out.value(oa), Mc.Img.Out.data(oa), cb, Mc.Img.Out.cells(ob), I.Cx.pre(b, tail),
         st.NodeRes<ds, k, first, m, Bk.Term.Ann{a, b}, U32.sub(ca, 1), U32.max(Mc.Img.Out.fv(oa), Mc.Img.Out.fv(ob)), False{}, False{}, upto, acc, tail>,
-        st.go.ok(a, ds, k, first, m, M, M1, hkm, hkn, cb, Mc.Img.Out.cells(ob), I.Cx.pre(b, tail), Mc.Img.names(b, nacc), hsub, hva, laya, h308a),
+        st.go.ok(a, ds, ids, refs, prims, e_ids, e_refs, e_prims, k, first, m, M, M1, hkm, hkn, cb, Mc.Img.Out.cells(ob), I.Cx.pre(b, tail), Mc.Img.names(b, nacc), hsub, hva, laya, h308a),
         +lay_b => +h308_b => res_a =>
           st.go.mk2(ds, k, first, m, Bk.Term.Ann{a, b}, a, b, 2, 0, Bk.Quan.Q0{}, 1024, U32.max(Mc.Img.Out.fv(oa), Mc.Img.Out.fv(ob)), False{}, False{},
             ca, Mc.Img.Out.fv(oa), Mc.Img.Out.value(oa), Mc.Img.Out.data(oa),
@@ -8200,14 +8891,14 @@ def st.go.ok(t: Bk.Term, +ds: List<&2, Bk.Def>, +k: U32, +first: U32, +m: Cr.Cir
             +c => eqn => st.vquan.eq(m, c, Bk.Quan.Q0{}, eqn),
             +c => _ => {==}, +c => +d => {==},
             +c => +d => e2 => e3 => fa => fb => st.build.mk2(st.Fsz(a, st.Fsz(b, 0n)), I.Cx.of(ds, k, first), m, c, ca, cb, d, d, a, b, u => v => Bk.Term.Ann{u, v}, e2, e3, fa(d), fb(d)),
-            ec, hle, h308, res_a, st.go.ok(b, ds, k, first, m, M, M1, hkm, hkn, upto, acc, tail, nacc, hsub_b, hvb2, lay_b, h308_b)))
+            ec, hle, h308, res_a, st.go.ok(b, ds, ids, refs, prims, e_ids, e_refs, e_prims, k, first, m, M, M1, hkm, hkn, upto, acc, tail, nacc, hsub_b, hvb2, lay_b, h308_b)))
     case Bk.Term.Let{+q, +v, +f}:
       (+ec, r1) = lay
       (_, r2) = r1
       (pl, lay1) = r2
       (_, hle_n) = pl
-      +of = Mc.Img.go(f, st.ids(ds), st.refs(ds), st.prims(ds), upto, acc)
-      +ov = Mc.Img.go(v, st.ids(ds), st.refs(ds), st.prims(ds), Mc.Img.Out.at(of), Mc.Img.Out.cells(of))
+      +of = Mc.Img.go(f, ids, refs, prims, upto, acc)
+      +ov = Mc.Img.go(v, ids, refs, prims, Mc.Img.Out.at(of), Mc.Img.Out.cells(of))
       +cv = Mc.Img.Out.at(ov)
       +cf = Mc.Img.Out.at(of)
       +hle = st.le.to(U32.sub(cv, 1), k, hle_n)
@@ -8219,7 +8910,7 @@ def st.go.ok(t: Bk.Term, +ds: List<&2, Bk.Def>, +k: U32, +first: U32, +m: Cr.Cir
       +hsub_f = st.allin.names(v, Mc.Img.names(f, nacc), Mc.Img.known(Mc.Img.names.defs(ds)), hsub)
       st.nres.bind(ds, k, first, m, v, cv, Mc.Img.Out.fv(ov), Mc.Img.Out.value(ov), Mc.Img.Out.data(ov), cf, Mc.Img.Out.cells(of), I.Cx.pre(f, tail),
         st.NodeRes<ds, k, first, m, Bk.Term.Let{q, v, f}, U32.sub(cv, 1), U32.max(Mc.Img.Out.fv(ov), Mc.Img.down(Mc.Img.Out.fv(of), 1)), False{}, False{}, upto, acc, tail>,
-        st.go.ok(v, ds, k, first, m, M, M1, hkm, hkn, cf, Mc.Img.Out.cells(of), I.Cx.pre(f, tail), Mc.Img.names(f, nacc), hsub, hvv, layv, h308v),
+        st.go.ok(v, ds, ids, refs, prims, e_ids, e_refs, e_prims, k, first, m, M, M1, hkm, hkn, cf, Mc.Img.Out.cells(of), I.Cx.pre(f, tail), Mc.Img.names(f, nacc), hsub, hvv, layv, h308v),
         +lay_f => +h308_f => res_v =>
           st.go.mk2(ds, k, first, m, Bk.Term.Let{q, v, f}, v, f, 3, Mc.Img.quan(q), q, 1024, U32.max(Mc.Img.Out.fv(ov), Mc.Img.down(Mc.Img.Out.fv(of), 1)), False{}, False{},
             cv, Mc.Img.Out.fv(ov), Mc.Img.Out.value(ov), Mc.Img.Out.data(ov),
@@ -8233,13 +8924,13 @@ def st.go.ok(t: Bk.Term, +ds: List<&2, Bk.Def>, +k: U32, +first: U32, +m: Cr.Cir
             +c => eqn => img.u32.eq_of(Hp.Qn(m, c), Mc.Img.quan(q), eqn),
             +c => +d => {==},
             +c => +d => e2 => e3 => fa => fb => st.build.mk2(st.Fsz(v, st.Fsz(f, 0n)), I.Cx.of(ds, k, first), m, c, cv, cf, d, 1n+d, v, f, u => w => Bk.Term.Let{q, u, w}, e2, e3, fa(d), fb(1n+d)),
-            ec, hle, h308, res_v, st.go.ok(f, ds, k, first, m, M, M1, hkm, hkn, upto, acc, tail, nacc, hsub_f, hvf, lay_f, h308_f)))
+            ec, hle, h308, res_v, st.go.ok(f, ds, ids, refs, prims, e_ids, e_refs, e_prims, k, first, m, M, M1, hkm, hkn, upto, acc, tail, nacc, hsub_f, hvf, lay_f, h308_f)))
     case Bk.Term.Typ{+a}:
       (+ec, r1) = lay
       (_, r2) = r1
       (pl, lay1) = r2
       (_, hle_n) = pl
-      +oa = Mc.Img.go(a, st.ids(ds), st.refs(ds), st.prims(ds), upto, acc)
+      +oa = Mc.Img.go(a, ids, refs, prims, upto, acc)
       +ca = Mc.Img.Out.at(oa)
       +hle = st.le.to(U32.sub(ca, 1), k, hle_n)
       +einc = st.u32.dec_inc(ca)
@@ -8252,14 +8943,14 @@ def st.go.ok(t: Bk.Term, +ds: List<&2, Bk.Def>, +k: U32, +first: U32, +m: Cr.Cir
         +c => eqn => st.vquan.eq(m, c, Bk.Quan.Q0{}, eqn),
         +c => _ => {==}, {==}, {==}, +c => +d => {==},
         +c => +d => e2 => fa => st.build.mk1(st.Fsz(a, 0n), I.Cx.of(ds, k, first), m, c, ca, d, a, u => Bk.Term.Typ{u}, e2, fa(d)),
-        ec, hle, h308, st.go.ok(a, ds, k, first, m, M, M1, hkm, hkn, upto, acc, tail, nacc, hsub, hvb, laya, h308a))
+        ec, hle, h308, st.go.ok(a, ds, ids, refs, prims, e_ids, e_refs, e_prims, k, first, m, M, M1, hkm, hkn, upto, acc, tail, nacc, hsub, hvb, laya, h308a))
     case Bk.Term.Min{+a, +b}:
       (+ec, r1) = lay
       (_, r2) = r1
       (pl, lay1) = r2
       (_, hle_n) = pl
-      +ob = Mc.Img.go(b, st.ids(ds), st.refs(ds), st.prims(ds), upto, acc)
-      +oa = Mc.Img.go(a, st.ids(ds), st.refs(ds), st.prims(ds), Mc.Img.Out.at(ob), Mc.Img.Out.cells(ob))
+      +ob = Mc.Img.go(b, ids, refs, prims, upto, acc)
+      +oa = Mc.Img.go(a, ids, refs, prims, Mc.Img.Out.at(ob), Mc.Img.Out.cells(ob))
       +ca = Mc.Img.Out.at(oa)
       +cb = Mc.Img.Out.at(ob)
       +hle = st.le.to(U32.sub(ca, 1), k, hle_n)
@@ -8271,7 +8962,7 @@ def st.go.ok(t: Bk.Term, +ds: List<&2, Bk.Def>, +k: U32, +first: U32, +m: Cr.Cir
       +hsub_b = st.allin.names(a, Mc.Img.names(b, nacc), Mc.Img.known(Mc.Img.names.defs(ds)), hsub)
       st.nres.bind(ds, k, first, m, a, ca, Mc.Img.Out.fv(oa), Mc.Img.Out.value(oa), Mc.Img.Out.data(oa), cb, Mc.Img.Out.cells(ob), I.Cx.pre(b, tail),
         st.NodeRes<ds, k, first, m, Bk.Term.Min{a, b}, U32.sub(ca, 1), U32.max(Mc.Img.Out.fv(oa), Mc.Img.Out.fv(ob)), False{}, False{}, upto, acc, tail>,
-        st.go.ok(a, ds, k, first, m, M, M1, hkm, hkn, cb, Mc.Img.Out.cells(ob), I.Cx.pre(b, tail), Mc.Img.names(b, nacc), hsub, hva, laya, h308a),
+        st.go.ok(a, ds, ids, refs, prims, e_ids, e_refs, e_prims, k, first, m, M, M1, hkm, hkn, cb, Mc.Img.Out.cells(ob), I.Cx.pre(b, tail), Mc.Img.names(b, nacc), hsub, hva, laya, h308a),
         +lay_b => +h308_b => res_a =>
           st.go.mk2(ds, k, first, m, Bk.Term.Min{a, b}, a, b, 5, 0, Bk.Quan.Q0{}, 1024, U32.max(Mc.Img.Out.fv(oa), Mc.Img.Out.fv(ob)), False{}, False{},
             ca, Mc.Img.Out.fv(oa), Mc.Img.Out.value(oa), Mc.Img.Out.data(oa),
@@ -8284,14 +8975,14 @@ def st.go.ok(t: Bk.Term, +ds: List<&2, Bk.Def>, +k: U32, +first: U32, +m: Cr.Cir
             +c => eqn => st.vquan.eq(m, c, Bk.Quan.Q0{}, eqn),
             +c => _ => {==}, +c => +d => {==},
             +c => +d => e2 => e3 => fa => fb => st.build.mk2(st.Fsz(a, st.Fsz(b, 0n)), I.Cx.of(ds, k, first), m, c, ca, cb, d, d, a, b, u => v => Bk.Term.Min{u, v}, e2, e3, fa(d), fb(d)),
-            ec, hle, h308, res_a, st.go.ok(b, ds, k, first, m, M, M1, hkm, hkn, upto, acc, tail, nacc, hsub_b, hvb2, lay_b, h308_b)))
+            ec, hle, h308, res_a, st.go.ok(b, ds, ids, refs, prims, e_ids, e_refs, e_prims, k, first, m, M, M1, hkm, hkn, upto, acc, tail, nacc, hsub_b, hvb2, lay_b, h308_b)))
     case Bk.Term.All{+q, +a, +b}:
       (+ec, r1) = lay
       (_, r2) = r1
       (pl, lay1) = r2
       (_, hle_n) = pl
-      +ob = Mc.Img.go(b, st.ids(ds), st.refs(ds), st.prims(ds), upto, acc)
-      +oa = Mc.Img.go(a, st.ids(ds), st.refs(ds), st.prims(ds), Mc.Img.Out.at(ob), Mc.Img.Out.cells(ob))
+      +ob = Mc.Img.go(b, ids, refs, prims, upto, acc)
+      +oa = Mc.Img.go(a, ids, refs, prims, Mc.Img.Out.at(ob), Mc.Img.Out.cells(ob))
       +ca = Mc.Img.Out.at(oa)
       +cb = Mc.Img.Out.at(ob)
       +hle = st.le.to(U32.sub(ca, 1), k, hle_n)
@@ -8303,7 +8994,7 @@ def st.go.ok(t: Bk.Term, +ds: List<&2, Bk.Def>, +k: U32, +first: U32, +m: Cr.Cir
       +hsub_b = st.allin.names(a, Mc.Img.names(b, nacc), Mc.Img.known(Mc.Img.names.defs(ds)), hsub)
       st.nres.bind(ds, k, first, m, a, ca, Mc.Img.Out.fv(oa), Mc.Img.Out.value(oa), Mc.Img.Out.data(oa), cb, Mc.Img.Out.cells(ob), I.Cx.pre(b, tail),
         st.NodeRes<ds, k, first, m, Bk.Term.All{q, a, b}, U32.sub(ca, 1), U32.max(Mc.Img.Out.fv(oa), Mc.Img.down(Mc.Img.Out.fv(ob), 1)), True{}, False{}, upto, acc, tail>,
-        st.go.ok(a, ds, k, first, m, M, M1, hkm, hkn, cb, Mc.Img.Out.cells(ob), I.Cx.pre(b, tail), Mc.Img.names(b, nacc), hsub, hva, laya, h308a),
+        st.go.ok(a, ds, ids, refs, prims, e_ids, e_refs, e_prims, k, first, m, M, M1, hkm, hkn, cb, Mc.Img.Out.cells(ob), I.Cx.pre(b, tail), Mc.Img.names(b, nacc), hsub, hva, laya, h308a),
         +lay_b => +h308_b => res_a =>
           st.go.mk2(ds, k, first, m, Bk.Term.All{q, a, b}, a, b, 6, Mc.Img.quan(q), q, 1024, U32.max(Mc.Img.Out.fv(oa), Mc.Img.down(Mc.Img.Out.fv(ob), 1)), True{}, False{},
             ca, Mc.Img.Out.fv(oa), Mc.Img.Out.value(oa), Mc.Img.Out.data(oa),
@@ -8317,13 +9008,13 @@ def st.go.ok(t: Bk.Term, +ds: List<&2, Bk.Def>, +k: U32, +first: U32, +m: Cr.Cir
             +c => eqn => img.u32.eq_of(Hp.Qn(m, c), Mc.Img.quan(q), eqn),
             +c => +d => {==},
             +c => +d => e2 => e3 => fa => fb => st.build.mk2(st.Fsz(a, st.Fsz(b, 0n)), I.Cx.of(ds, k, first), m, c, ca, cb, d, 1n+d, a, b, u => w => Bk.Term.All{q, u, w}, e2, e3, fa(d), fb(1n+d)),
-            ec, hle, h308, res_a, st.go.ok(b, ds, k, first, m, M, M1, hkm, hkn, upto, acc, tail, nacc, hsub_b, hvb2, lay_b, h308_b)))
+            ec, hle, h308, res_a, st.go.ok(b, ds, ids, refs, prims, e_ids, e_refs, e_prims, k, first, m, M, M1, hkm, hkn, upto, acc, tail, nacc, hsub_b, hvb2, lay_b, h308_b)))
     case Bk.Term.Lam{+q, +f}:
       (+ec, r1) = lay
       (_, r2) = r1
       (pl, lay1) = r2
       (_, hle_n) = pl
-      +of = Mc.Img.go(f, st.ids(ds), st.refs(ds), st.prims(ds), upto, acc)
+      +of = Mc.Img.go(f, ids, refs, prims, upto, acc)
       +cf = Mc.Img.Out.at(of)
       +hle = st.le.to(U32.sub(cf, 1), k, hle_n)
       +einc = st.u32.dec_inc(cf)
@@ -8337,14 +9028,14 @@ def st.go.ok(t: Bk.Term, +ds: List<&2, Bk.Def>, +k: U32, +first: U32, +m: Cr.Cir
         +c => eqn => img.u32.eq_of(Hp.Qn(m, c), Mc.Img.quan(q), eqn),
         {==}, {==}, +c => +d => {==},
         +c => +d => e2 => fa => st.build.mk1(st.Fsz(f, 0n), I.Cx.of(ds, k, first), m, c, cf, 1n+d, f, u => Bk.Term.Lam{q, u}, e2, fa(1n+d)),
-        ec, hle, h308, st.go.ok(f, ds, k, first, m, M, M1, hkm, hkn, upto, acc, tail, nacc, hsub, hvb, layf, h308f))
+        ec, hle, h308, st.go.ok(f, ds, ids, refs, prims, e_ids, e_refs, e_prims, k, first, m, M, M1, hkm, hkn, upto, acc, tail, nacc, hsub, hvb, layf, h308f))
     case Bk.Term.App{+q, +f, +a}:
       (+ec, r1) = lay
       (_, r2) = r1
       (pl, lay1) = r2
       (_, hle_n) = pl
-      +oa = Mc.Img.go(a, st.ids(ds), st.refs(ds), st.prims(ds), upto, acc)
-      +of = Mc.Img.go(f, st.ids(ds), st.refs(ds), st.prims(ds), Mc.Img.Out.at(oa), Mc.Img.Out.cells(oa))
+      +oa = Mc.Img.go(a, ids, refs, prims, upto, acc)
+      +of = Mc.Img.go(f, ids, refs, prims, Mc.Img.Out.at(oa), Mc.Img.Out.cells(oa))
       +cf = Mc.Img.Out.at(of)
       +ca = Mc.Img.Out.at(oa)
       +hle = st.le.to(U32.sub(cf, 1), k, hle_n)
@@ -8356,7 +9047,7 @@ def st.go.ok(t: Bk.Term, +ds: List<&2, Bk.Def>, +k: U32, +first: U32, +m: Cr.Cir
       +hsub_a = st.allin.names(f, Mc.Img.names(a, nacc), Mc.Img.known(Mc.Img.names.defs(ds)), hsub)
       st.nres.bind(ds, k, first, m, f, cf, Mc.Img.Out.fv(of), Mc.Img.Out.value(of), Mc.Img.Out.data(of), ca, Mc.Img.Out.cells(oa), I.Cx.pre(a, tail),
         st.NodeRes<ds, k, first, m, Bk.Term.App{q, f, a}, U32.sub(cf, 1), U32.max(Mc.Img.Out.fv(of), Mc.Img.Out.fv(oa)), False{}, False{}, upto, acc, tail>,
-        st.go.ok(f, ds, k, first, m, M, M1, hkm, hkn, ca, Mc.Img.Out.cells(oa), I.Cx.pre(a, tail), Mc.Img.names(a, nacc), hsub, hvf, layf, h308f),
+        st.go.ok(f, ds, ids, refs, prims, e_ids, e_refs, e_prims, k, first, m, M, M1, hkm, hkn, ca, Mc.Img.Out.cells(oa), I.Cx.pre(a, tail), Mc.Img.names(a, nacc), hsub, hvf, layf, h308f),
         +lay_a => +h308_a => res_f =>
           st.go.mk2(ds, k, first, m, Bk.Term.App{q, f, a}, f, a, 8, Mc.Img.quan(q), q, 1024, U32.max(Mc.Img.Out.fv(of), Mc.Img.Out.fv(oa)), False{}, False{},
             cf, Mc.Img.Out.fv(of), Mc.Img.Out.value(of), Mc.Img.Out.data(of),
@@ -8370,14 +9061,14 @@ def st.go.ok(t: Bk.Term, +ds: List<&2, Bk.Def>, +k: U32, +first: U32, +m: Cr.Cir
             +c => eqn => img.u32.eq_of(Hp.Qn(m, c), Mc.Img.quan(q), eqn),
             +c => +d => {==},
             +c => +d => e2 => e3 => fa => fb => st.build.mk2(st.Fsz(f, st.Fsz(a, 0n)), I.Cx.of(ds, k, first), m, c, cf, ca, d, d, f, a, u => w => Bk.Term.App{q, u, w}, e2, e3, fa(d), fb(d)),
-            ec, hle, h308, res_f, st.go.ok(a, ds, k, first, m, M, M1, hkm, hkn, upto, acc, tail, nacc, hsub_a, hva, lay_a, h308_a)))
+            ec, hle, h308, res_f, st.go.ok(a, ds, ids, refs, prims, e_ids, e_refs, e_prims, k, first, m, M, M1, hkm, hkn, upto, acc, tail, nacc, hsub_a, hva, lay_a, h308_a)))
     case Bk.Term.Sig{+q, +a, +b}:
       (+ec, r1) = lay
       (_, r2) = r1
       (pl, lay1) = r2
       (_, hle_n) = pl
-      +ob = Mc.Img.go(b, st.ids(ds), st.refs(ds), st.prims(ds), upto, acc)
-      +oa = Mc.Img.go(a, st.ids(ds), st.refs(ds), st.prims(ds), Mc.Img.Out.at(ob), Mc.Img.Out.cells(ob))
+      +ob = Mc.Img.go(b, ids, refs, prims, upto, acc)
+      +oa = Mc.Img.go(a, ids, refs, prims, Mc.Img.Out.at(ob), Mc.Img.Out.cells(ob))
       +ca = Mc.Img.Out.at(oa)
       +cb = Mc.Img.Out.at(ob)
       +hle = st.le.to(U32.sub(ca, 1), k, hle_n)
@@ -8389,7 +9080,7 @@ def st.go.ok(t: Bk.Term, +ds: List<&2, Bk.Def>, +k: U32, +first: U32, +m: Cr.Cir
       +hsub_b = st.allin.names(a, Mc.Img.names(b, nacc), Mc.Img.known(Mc.Img.names.defs(ds)), hsub)
       st.nres.bind(ds, k, first, m, a, ca, Mc.Img.Out.fv(oa), Mc.Img.Out.value(oa), Mc.Img.Out.data(oa), cb, Mc.Img.Out.cells(ob), I.Cx.pre(b, tail),
         st.NodeRes<ds, k, first, m, Bk.Term.Sig{q, a, b}, U32.sub(ca, 1), U32.max(Mc.Img.Out.fv(oa), Mc.Img.down(Mc.Img.Out.fv(ob), 1)), True{}, False{}, upto, acc, tail>,
-        st.go.ok(a, ds, k, first, m, M, M1, hkm, hkn, cb, Mc.Img.Out.cells(ob), I.Cx.pre(b, tail), Mc.Img.names(b, nacc), hsub, hva, laya, h308a),
+        st.go.ok(a, ds, ids, refs, prims, e_ids, e_refs, e_prims, k, first, m, M, M1, hkm, hkn, cb, Mc.Img.Out.cells(ob), I.Cx.pre(b, tail), Mc.Img.names(b, nacc), hsub, hva, laya, h308a),
         +lay_b => +h308_b => res_a =>
           st.go.mk2(ds, k, first, m, Bk.Term.Sig{q, a, b}, a, b, 9, Mc.Img.quan(q), q, 1024, U32.max(Mc.Img.Out.fv(oa), Mc.Img.down(Mc.Img.Out.fv(ob), 1)), True{}, False{},
             ca, Mc.Img.Out.fv(oa), Mc.Img.Out.value(oa), Mc.Img.Out.data(oa),
@@ -8403,21 +9094,21 @@ def st.go.ok(t: Bk.Term, +ds: List<&2, Bk.Def>, +k: U32, +first: U32, +m: Cr.Cir
             +c => eqn => img.u32.eq_of(Hp.Qn(m, c), Mc.Img.quan(q), eqn),
             +c => +d => {==},
             +c => +d => e2 => e3 => fa => fb => st.build.mk2(st.Fsz(a, st.Fsz(b, 0n)), I.Cx.of(ds, k, first), m, c, ca, cb, d, 1n+d, a, b, u => w => Bk.Term.Sig{q, u, w}, e2, e3, fa(d), fb(1n+d)),
-            ec, hle, h308, res_a, st.go.ok(b, ds, k, first, m, M, M1, hkm, hkn, upto, acc, tail, nacc, hsub_b, hvb2, lay_b, h308_b)))
+            ec, hle, h308, res_a, st.go.ok(b, ds, ids, refs, prims, e_ids, e_refs, e_prims, k, first, m, M, M1, hkm, hkn, upto, acc, tail, nacc, hsub_b, hvb2, lay_b, h308_b)))
     case Bk.Term.Tup{+q, +a, +b}:
       st.go.tup(Mc.Img.fold(Bk.Term.Tup{q, a, b}), ds, k, first, m, M, hkm, q, a, b, upto, acc, tail,
         ac =>
-          +ob = Mc.Img.go(b, st.ids(ds), st.refs(ds), st.prims(ds), upto, ac)
-          +oa = Mc.Img.go(a, st.ids(ds), st.refs(ds), st.prims(ds), Mc.Img.Out.at(ob), Mc.Img.Out.cells(ob))
+          +ob = Mc.Img.go(b, ids, refs, prims, upto, ac)
+          +oa = Mc.Img.go(a, ids, refs, prims, Mc.Img.Out.at(ob), Mc.Img.Out.cells(ob))
           +dead = Bool.not(El.Quan.live(q))
           +v = (dead || Mc.Img.Out.value(oa)) && Mc.Img.Out.value(ob)
           +d = (dead || Mc.Img.Out.data(oa)) && Mc.Img.Out.data(ob)
           Mc.Img.node(U32.sub(Mc.Img.Out.at(oa), 1), Mc.T.tup(), Mc.Img.quan(q), Mc.Img.flags(v, d), U32.max(Mc.Img.Out.fv(oa), Mc.Img.Out.fv(ob)),
             Mc.Img.Out.at(oa), Mc.Img.Out.at(ob), v, d, Mc.Img.Out.cells(oa)),
         ac => Con{Bk.Term.Tup{q, a, b}, I.Cx.pre(a, I.Cx.pre(b, ac))},
-        ef => lay0 => h308_0 =>
-          +ob = Mc.Img.go(b, st.ids(ds), st.refs(ds), st.prims(ds), upto, acc)
-          +oa = Mc.Img.go(a, st.ids(ds), st.refs(ds), st.prims(ds), Mc.Img.Out.at(ob), Mc.Img.Out.cells(ob))
+        +ef => lay0 => +h308_0 =>
+          +ob = Mc.Img.go(b, ids, refs, prims, upto, acc)
+          +oa = Mc.Img.go(a, ids, refs, prims, Mc.Img.Out.at(ob), Mc.Img.Out.cells(ob))
           +ca = Mc.Img.Out.at(oa)
           +cb = Mc.Img.Out.at(ob)
           +v = (Bool.not(El.Quan.live(q)) || Mc.Img.Out.value(oa)) && Mc.Img.Out.value(ob)
@@ -8426,14 +9117,14 @@ def st.go.ok(t: Bk.Term, +ds: List<&2, Bk.Def>, +k: U32, +first: U32, +m: Cr.Cir
             Mc.Img.Out.cells(oa), Bk.Term.Tup{q, a, b}, I.Cx.pre(a, I.Cx.pre(b, tail)), m, I.Cx.terms(ds), k, U32.sub(ca, 1),
             st.NodeRes<ds, k, first, m, Bk.Term.Tup{q, a, b}, U32.sub(ca, 1), U32.max(Mc.Img.Out.fv(oa), Mc.Img.Out.fv(ob)), v, d, upto, acc, tail>,
             lay0,
-            +ec => +hle_n => lay1 =>
+            +ec => hle_n => lay1 =>
               +hle = st.le.to(U32.sub(ca, 1), k, hle_n)
               +einc = st.u32.dec_inc(ca)
               +laya = st.lay.rew(Mc.Img.Out.cells(oa), I.Cx.pre(a, I.Cx.pre(b, tail)), m, I.Cx.terms(ds), k, U32.inc(U32.sub(ca, 1)), ca, einc, lay1)
               +h308a = st.ge308.rew(U32.inc(U32.sub(ca, 1)), ca, einc, st.inc.ge308(U32.sub(ca, 1), k, M, h308_0, hle, hkm))
               +hva = st.vb.l2(a, b, U32.to_nat(M1), hvb)
               +hvb2 = st.vb.r2(a, b, U32.to_nat(M1), hvb)
-              +hsub_ab = {(%Equal.sym(Maybe<&2, Cr.Cir.Cell>, Mc.Img.fold(Bk.Term.Tup{q, a, b}), None{}, ef) :
+              +hsub_ab = {(%ef :
                 st.AllIn(Mc.Img.names.tup(_, nacc, ac => Mc.Img.names(a, Mc.Img.names(b, ac))), Mc.Img.known(Mc.Img.names.defs(ds))); hsub) :
                 st.AllIn(Mc.Img.names(a, Mc.Img.names(b, nacc)), Mc.Img.known(Mc.Img.names.defs(ds)))}
               +hsub_b = st.allin.names(a, Mc.Img.names(b, nacc), Mc.Img.known(Mc.Img.names.defs(ds)), hsub_ab)
@@ -8441,7 +9132,7 @@ def st.go.ok(t: Bk.Term, +ds: List<&2, Bk.Def>, +k: U32, +first: U32, +m: Cr.Cir
                 Mc.Img.fold(Bk.Term.Tup{q, a, b}), None{}, ef)
               st.nres.bind(ds, k, first, m, a, ca, Mc.Img.Out.fv(oa), Mc.Img.Out.value(oa), Mc.Img.Out.data(oa), cb, Mc.Img.Out.cells(ob), I.Cx.pre(b, tail),
                 st.NodeRes<ds, k, first, m, Bk.Term.Tup{q, a, b}, U32.sub(ca, 1), U32.max(Mc.Img.Out.fv(oa), Mc.Img.Out.fv(ob)), v, d, upto, acc, tail>,
-                st.go.ok(a, ds, k, first, m, M, M1, hkm, hkn, cb, Mc.Img.Out.cells(ob), I.Cx.pre(b, tail), Mc.Img.names(b, nacc), hsub_ab, hva, laya, h308a),
+                st.go.ok(a, ds, ids, refs, prims, e_ids, e_refs, e_prims, k, first, m, M, M1, hkm, hkn, cb, Mc.Img.Out.cells(ob), I.Cx.pre(b, tail), Mc.Img.names(b, nacc), hsub_ab, hva, laya, h308a),
                 +lay_b => +h308_b => res_a =>
                   st.go.mk2(ds, k, first, m, Bk.Term.Tup{q, a, b}, a, b, 10, Mc.Img.quan(q), q, Mc.Img.flags(v, d), U32.max(Mc.Img.Out.fv(oa), Mc.Img.Out.fv(ob)), v, d,
                     ca, Mc.Img.Out.fv(oa), Mc.Img.Out.value(oa), Mc.Img.Out.data(oa),
@@ -8463,14 +9154,14 @@ def st.go.ok(t: Bk.Term, +ds: List<&2, Bk.Def>, +k: U32, +first: U32, +m: Cr.Cir
                     +c => eqn => img.u32.eq_of(Hp.Qn(m, c), Mc.Img.quan(q), eqn),
                     +c => +dp => {==},
                     +c => +dp => e2 => e3 => fa => fb => st.build.mk2(st.Fsz(a, st.Fsz(b, 0n)), I.Cx.of(ds, k, first), m, c, ca, cb, dp, dp, a, b, u => w => Bk.Term.Tup{q, u, w}, e2, e3, fa(dp), fb(dp)),
-                    ec, hle, h308_0, res_a, st.go.ok(b, ds, k, first, m, M, M1, hkm, hkn, upto, acc, tail, nacc, hsub_b, hvb2, lay_b, h308_b)))),
+                    ec, hle, h308_0, res_a, st.go.ok(b, ds, ids, refs, prims, e_ids, e_refs, e_prims, k, first, m, M, M1, hkm, hkn, upto, acc, tail, nacc, hsub_b, hvb2, lay_b, h308_b)))),
         {==}, lay, h308)
     case Bk.Term.Prj{+h}:
       (+ec, r1) = lay
       (_, r2) = r1
       (pl, lay1) = r2
       (_, hle_n) = pl
-      +oh = Mc.Img.go(h, st.ids(ds), st.refs(ds), st.prims(ds), upto, acc)
+      +oh = Mc.Img.go(h, ids, refs, prims, upto, acc)
       +ch = Mc.Img.Out.at(oh)
       +hle = st.le.to(U32.sub(ch, 1), k, hle_n)
       +einc = st.u32.dec_inc(ch)
@@ -8483,7 +9174,7 @@ def st.go.ok(t: Bk.Term, +ds: List<&2, Bk.Def>, +k: U32, +first: U32, +m: Cr.Cir
         +c => eqn => st.vquan.eq(m, c, Bk.Quan.Q0{}, eqn),
         +c => _ => {==}, {==}, {==}, +c => +d => {==},
         +c => +d => e2 => fa => st.build.mk1(st.Fsz(h, 0n), I.Cx.of(ds, k, first), m, c, ch, d, h, u => Bk.Term.Prj{u}, e2, fa(d)),
-        ec, hle, h308, st.go.ok(h, ds, k, first, m, M, M1, hkm, hkn, upto, acc, tail, nacc, hsub, hvb, layh, h308h))
+        ec, hle, h308, st.go.ok(h, ds, ids, refs, prims, e_ids, e_refs, e_prims, k, first, m, M, M1, hkm, hkn, upto, acc, tail, nacc, hsub, hvb, layh, h308h))
     case Bk.Term.Enu{+ks}:
       st.go.mk0(ds, k, first, m, M, hkm, Bk.Term.Enu{ks}, 12, 1024, 0, 0, True{}, False{},
         upto, acc, tail, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, +q => {==},
@@ -8496,16 +9187,16 @@ def st.go.ok(t: Bk.Term, +ds: List<&2, Bk.Def>, +k: U32, +first: U32, +m: Cr.Cir
     case Bk.Term.Lab{+nm}:
       +ks = Mc.Img.known(Mc.Img.names.defs(ds))
       +h1st = st.allin.hd(nm, nacc, ks, hsub)
-      +ev = st.nm.ev(ks, nm, M, hkn, h1st)
-      +ei = st.nm.ei(ks, nm, M, hkn, h1st)
-      st.go.mk0(ds, k, first, m, M, hkm, Bk.Term.Lab{nm}, 13, 1536, Mc.Img.trie.find(st.ids(ds), nm), 0, True{}, True{},
+      +ev = st.tr.id.ev(ds, ids, e_ids, nm, M, hkn, h1st)
+      +ei = st.tr.id.ei(ds, ids, e_ids, nm, M, hkn, h1st)
+      st.go.mk0(ds, k, first, m, M, hkm, Bk.Term.Lab{nm}, 13, 1536, Mc.Img.trie.find(ids, nm), 0, True{}, True{},
         upto, acc, tail, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, +q => {==},
         +c => +d => e2 => _ => _ => img.u32.eq_of(Hp.Fd(2n, m, c), Mc.Img.id(ks, nm, 0),
-          Equal.trans(U32, Hp.Fd(2n, m, c), Mc.Img.trie.find(st.ids(ds), nm), Mc.Img.id(ks, nm, 0), e2, ei)),
+          Equal.trans(U32, Hp.Fd(2n, m, c), Mc.Img.trie.find(ids, nm), Mc.Img.id(ks, nm, 0), e2, ei)),
         +c => +d => e2 => _ => _ =>
           +en = Equal.trans(Maybe<&2, List<&2, Word(8n)>>, Hp.V.name(ks, Hp.Fd(2n, m, c)),
-            Hp.V.name(ks, Mc.Img.trie.find(st.ids(ds), nm)), Some{nm},
-            Equal.cong(U32, Maybe<&2, List<&2, Word(8n)>>, z => Hp.V.name(ks, z), Hp.Fd(2n, m, c), Mc.Img.trie.find(st.ids(ds), nm), e2), ev)
+            Hp.V.name(ks, Mc.Img.trie.find(ids, nm)), Some{nm},
+            Equal.cong(U32, Maybe<&2, List<&2, Word(8n)>>, z => Hp.V.name(ks, z), Hp.Fd(2n, m, c), Mc.Img.trie.find(ids, nm), e2), ev)
           Equal.cong(Maybe<&2, List<&2, Word(8n)>>, Maybe<&2, Bk.Term>, r => Hp.V.lab(r),
             Hp.V.name(ks, Hp.Fd(2n, m, c)), Some{nm}, en),
         lay, h308)
@@ -8518,8 +9209,8 @@ def st.go.ok(t: Bk.Term, +ds: List<&2, Bk.Def>, +k: U32, +first: U32, +m: Cr.Cir
       (_, rp2) = rp1
       (plp, lay2) = rp2
       (_, hlep_n0) = plp
-      +om = Mc.Img.go(mm, st.ids(ds), st.refs(ds), st.prims(ds), upto, acc)
-      +oh = Mc.Img.go(h, st.ids(ds), st.refs(ds), st.prims(ds), Mc.Img.Out.at(om), Mc.Img.Out.cells(om))
+      +om = Mc.Img.go(mm, ids, refs, prims, upto, acc)
+      +oh = Mc.Img.go(h, ids, refs, prims, Mc.Img.Out.at(om), Mc.Img.Out.cells(om))
       +ch = Mc.Img.Out.at(oh)
       +cm = Mc.Img.Out.at(om)
       +fv = U32.max(Mc.Img.Out.fv(oh), Mc.Img.Out.fv(om))
@@ -8527,8 +9218,8 @@ def st.go.ok(t: Bk.Term, +ds: List<&2, Bk.Def>, +k: U32, +first: U32, +m: Cr.Cir
       +pcells = Mc.Img.cell(Mc.Img.header(Mc.T.pair(), 0, 1024, fv), ch, cm, Mc.Img.Out.cells(oh))
       +ks = Mc.Img.known(Mc.Img.names.defs(ds))
       +h1st = st.allin.hd(nm, Mc.Img.names(h, Mc.Img.names(mm, nacc)), ks, hsub)
-      +ev = st.nm.ev(ks, nm, M, hkn, h1st)
-      +ei = st.nm.ei(ks, nm, M, hkn, h1st)
+      +ev = st.tr.id.ev(ds, ids, e_ids, nm, M, hkn, h1st)
+      +ei = st.tr.id.ei(ds, ids, e_ids, nm, M, hkn, h1st)
       +hsub_h = st.allin.tl(nm, Mc.Img.names(h, Mc.Img.names(mm, nacc)), ks, hsub)
       +hsub_m = st.allin.names(h, Mc.Img.names(mm, nacc), ks, hsub_h)
       +c = U32.sub(pat, 1)
@@ -8547,12 +9238,12 @@ def st.go.ok(t: Bk.Term, +ds: List<&2, Bk.Def>, +k: U32, +first: U32, +m: Cr.Cir
       +hvm = st.vb.r2(h, mm, U32.to_nat(M1), hvb)
       st.nres.bind(ds, k, first, m, h, ch, Mc.Img.Out.fv(oh), Mc.Img.Out.value(oh), Mc.Img.Out.data(oh), cm, Mc.Img.Out.cells(om), I.Cx.pre(mm, tail),
         st.NodeRes<ds, k, first, m, Bk.Term.Mat{nm, h, mm}, c, fv, True{}, False{}, upto, acc, tail>,
-        st.go.ok(h, ds, k, first, m, M, M1, hkm, hkn, cm, Mc.Img.Out.cells(om), I.Cx.pre(mm, tail), Mc.Img.names(mm, nacc), hsub_h, hvh, layh, h308h),
+        st.go.ok(h, ds, ids, refs, prims, e_ids, e_refs, e_prims, k, first, m, M, M1, hkm, hkn, cm, Mc.Img.Out.cells(om), I.Cx.pre(mm, tail), Mc.Img.names(mm, nacc), hsub_h, hvh, layh, h308h),
         +lay_m => +h308_m => res_h =>
-          st.go.mat(ds, k, first, m, nm, h, mm, ch, Mc.Img.Out.fv(oh), Mc.Img.Out.value(oh), Mc.Img.Out.data(oh),
+          st.go.mat(ds, k, first, m, nm, Mc.Img.trie.find(ids, nm), h, mm, ch, Mc.Img.Out.fv(oh), Mc.Img.Out.value(oh), Mc.Img.Out.data(oh),
             cm, Mc.Img.Out.fv(om), Mc.Img.Out.value(om), Mc.Img.Out.data(om),
             upto, acc, tail, Mc.Img.Out.cells(om), I.Cx.pre(mm, tail),
-            ev, ei, ec, hle, h308, ecp, hlep, h308p, res_h, st.go.ok(mm, ds, k, first, m, M, M1, hkm, hkn, upto, acc, tail, nacc, hsub_m, hvm, lay_m, h308_m)))
+            ev, ei, ec, hle, h308, ecp, hlep, h308p, res_h, st.go.ok(mm, ds, ids, refs, prims, e_ids, e_refs, e_prims, k, first, m, M, M1, hkm, hkn, upto, acc, tail, nacc, hsub_m, hvm, lay_m, h308_m)))
     case Bk.Term.Efq{}:
       st.go.mk0(ds, k, first, m, M, hkm, Bk.Term.Efq{}, 15, 1024, 0, 0, True{}, False{},
         upto, acc, tail, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, +q => {==},
@@ -8562,18 +9253,18 @@ def st.go.ok(t: Bk.Term, +ds: List<&2, Bk.Def>, +k: U32, +first: U32, +m: Cr.Cir
       (_, r2) = r1
       (pl, lay1) = r2
       (_, hle_n) = pl
-      +oz = Mc.Img.go(z, st.ids(ds), st.refs(ds), st.prims(ds), upto, acc)
-      +oy = Mc.Img.go(b, st.ids(ds), st.refs(ds), st.prims(ds), Mc.Img.Out.at(oz), Mc.Img.Out.cells(oz))
+      +oz = Mc.Img.go(z, ids, refs, prims, upto, acc)
+      +oy = Mc.Img.go(b, ids, refs, prims, Mc.Img.Out.at(oz), Mc.Img.Out.cells(oz))
       +pfv = U32.max(Mc.Img.Out.fv(oy), Mc.Img.Out.fv(oz))
       +cb = Mc.Img.Out.at(oy)
       +cz = Mc.Img.Out.at(oz)
       +pat = U32.sub(cb, 1)
       +pcells = Mc.Img.cell(Mc.Img.header(Mc.T.pair(), 0, 1024, pfv), cb, cz, Mc.Img.Out.cells(oy))
-      +ox = Mc.Img.go(a, st.ids(ds), st.refs(ds), st.prims(ds), pat, pcells)
+      +ox = Mc.Img.go(a, ids, refs, prims, pat, pcells)
       +ca = Mc.Img.Out.at(ox)
       +hle = st.le.to(U32.sub(ca, 1), k, hle_n)
       +einc = st.u32.dec_inc(ca)
-      +tailp = Con{Bk.Term.Efq{}, I.Cx.pre(b, I.Cx.pre(z, tail))}
+      +tailp = {Con{Bk.Term.Efq{}, I.Cx.pre(b, I.Cx.pre(z, tail))} : List<&2, Bk.Term>}
       +laya = st.lay.rew(Mc.Img.Out.cells(ox), I.Cx.pre(a, tailp), m, I.Cx.terms(ds), k, U32.inc(U32.sub(ca, 1)), ca, einc, lay1)
       +h308a = st.ge308.rew(U32.inc(U32.sub(ca, 1)), ca, einc, st.inc.ge308(U32.sub(ca, 1), k, M, h308, hle, hkm))
       +hva = st.vb.l3(a, b, z, U32.to_nat(M1), hvb)
@@ -8583,20 +9274,20 @@ def st.go.ok(t: Bk.Term, +ds: List<&2, Bk.Def>, +k: U32, +first: U32, +m: Cr.Cir
       +hsub_z = st.allin.names(b, Mc.Img.names(z, nacc), Mc.Img.known(Mc.Img.names.defs(ds)), hsub_b)
       st.nres.bind(ds, k, first, m, a, ca, Mc.Img.Out.fv(ox), Mc.Img.Out.value(ox), Mc.Img.Out.data(ox), pat, pcells, tailp,
         st.NodeRes<ds, k, first, m, Bk.Term.Eql{a, b, z}, U32.sub(ca, 1), U32.max(Mc.Img.Out.fv(ox), pfv), True{}, False{}, upto, acc, tail>,
-        st.go.ok(a, ds, k, first, m, M, M1, hkm, hkn, pat, pcells, tailp, Mc.Img.names(b, Mc.Img.names(z, nacc)), hsub, hva, laya, h308a),
+        st.go.ok(a, ds, ids, refs, prims, e_ids, e_refs, e_prims, k, first, m, M, M1, hkm, hkn, pat, pcells, tailp, Mc.Img.names(b, Mc.Img.names(z, nacc)), hsub, hva, laya, h308a),
         +lay_p => +h308_p => res_a =>
           st.lay.uncons(Cr.Cir.Cell{Mc.Img.header(Mc.T.pair(), 0, 1024, pfv), 0, cb, cz}, Mc.Img.Out.cells(oy),
             Bk.Term.Efq{}, I.Cx.pre(b, I.Cx.pre(z, tail)), m, I.Cx.terms(ds), k, pat,
             st.NodeRes<ds, k, first, m, Bk.Term.Eql{a, b, z}, U32.sub(ca, 1), U32.max(Mc.Img.Out.fv(ox), pfv), True{}, False{}, upto, acc, tail>,
             lay_p,
-            +ecp => +hlep_n => lay_b0 =>
+            +ecp => hlep_n => lay_b0 =>
               +hlep = st.le.to(pat, k, hlep_n)
               +eincp = st.u32.dec_inc(cb)
               +lay_b = st.lay.rew(Mc.Img.Out.cells(oy), I.Cx.pre(b, I.Cx.pre(z, tail)), m, I.Cx.terms(ds), k, U32.inc(pat), cb, eincp, lay_b0)
               +h308_b = st.ge308.rew(U32.inc(pat), cb, eincp, st.inc.ge308(pat, k, M, h308_p, hlep, hkm))
               st.nres.bind(ds, k, first, m, b, cb, Mc.Img.Out.fv(oy), Mc.Img.Out.value(oy), Mc.Img.Out.data(oy), cz, Mc.Img.Out.cells(oz), I.Cx.pre(z, tail),
                 st.NodeRes<ds, k, first, m, Bk.Term.Eql{a, b, z}, U32.sub(ca, 1), U32.max(Mc.Img.Out.fv(ox), pfv), True{}, False{}, upto, acc, tail>,
-                st.go.ok(b, ds, k, first, m, M, M1, hkm, hkn, cz, Mc.Img.Out.cells(oz), I.Cx.pre(z, tail), Mc.Img.names(z, nacc), hsub_b, hvb2, lay_b, h308_b),
+                st.go.ok(b, ds, ids, refs, prims, e_ids, e_refs, e_prims, k, first, m, M, M1, hkm, hkn, cz, Mc.Img.Out.cells(oz), I.Cx.pre(z, tail), Mc.Img.names(z, nacc), hsub_b, hvb2, lay_b, h308_b),
                 +lay_z => +h308_z => res_b =>
                   st.go.eql_rwt(ds, k, first, m, Bk.Term.Eql{a, b, z}, a, b, z, 16, Mc.T.pair(), pfv, True{},
                     ca, Mc.Img.Out.fv(ox), Mc.Img.Out.value(ox), Mc.Img.Out.data(ox),
@@ -8612,7 +9303,7 @@ def st.go.ok(t: Bk.Term, +ds: List<&2, Bk.Def>, +k: U32, +first: U32, +m: Cr.Cir
                     +c => +d => e2 => e3 => ep2 => ep3 => hchk_p => fa => fb => fz =>
                       st.build.eql_rwt(st.Fsz(a, st.Fsz(b, st.Fsz(z, 0n))), I.Cx.of(ds, k, first), m, c, ca, pat, cb, cz,
                         Mc.T.pair(), d, d, d, a, b, z, u => v => w => Bk.Term.Eql{u, v, w}, e2, e3, ep2, ep3, hchk_p, fa(d), fb(d), fz(d)),
-                    ec, hle, h308, ecp, hlep, h308_p, res_a, res_b, st.go.ok(z, ds, k, first, m, M, M1, hkm, hkn, upto, acc, tail, nacc, hsub_z, hvz, lay_z, h308_z)))))
+                    ec, hle, h308, ecp, hlep, h308_p, res_a, res_b, st.go.ok(z, ds, ids, refs, prims, e_ids, e_refs, e_prims, k, first, m, M, M1, hkm, hkn, upto, acc, tail, nacc, hsub_z, hvz, lay_z, h308_z)))))
     case Bk.Term.Rfl{}:
       st.go.mk0(ds, k, first, m, M, hkm, Bk.Term.Rfl{}, 17, 1536, 0, 0, True{}, True{},
         upto, acc, tail, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, +q => {==},
@@ -8622,18 +9313,18 @@ def st.go.ok(t: Bk.Term, +ds: List<&2, Bk.Def>, +k: U32, +first: U32, +m: Cr.Cir
       (_, r2) = r1
       (pl, lay1) = r2
       (_, hle_n) = pl
-      +of = Mc.Img.go(f, st.ids(ds), st.refs(ds), st.prims(ds), upto, acc)
-      +op = Mc.Img.go(P, st.ids(ds), st.refs(ds), st.prims(ds), Mc.Img.Out.at(of), Mc.Img.Out.cells(of))
+      +of = Mc.Img.go(f, ids, refs, prims, upto, acc)
+      +op = Mc.Img.go(P, ids, refs, prims, Mc.Img.Out.at(of), Mc.Img.Out.cells(of))
       +pfv = U32.max(Mc.Img.down(Mc.Img.Out.fv(op), 2), Mc.Img.Out.fv(of))
       +cp = Mc.Img.Out.at(op)
       +cf = Mc.Img.Out.at(of)
       +pat = U32.sub(cp, 1)
       +pcells = Mc.Img.cell(Mc.Img.header(Mc.T.rwt_pf(), 0, 1024, pfv), cp, cf, Mc.Img.Out.cells(op))
-      +oe = Mc.Img.go(e, st.ids(ds), st.refs(ds), st.prims(ds), pat, pcells)
+      +oe = Mc.Img.go(e, ids, refs, prims, pat, pcells)
       +ce = Mc.Img.Out.at(oe)
       +hle = st.le.to(U32.sub(ce, 1), k, hle_n)
       +einc = st.u32.dec_inc(ce)
-      +tailp = Con{Bk.Term.Efq{}, I.Cx.pre(P, I.Cx.pre(f, tail))}
+      +tailp = {Con{Bk.Term.Efq{}, I.Cx.pre(P, I.Cx.pre(f, tail))} : List<&2, Bk.Term>}
       +laye = st.lay.rew(Mc.Img.Out.cells(oe), I.Cx.pre(e, tailp), m, I.Cx.terms(ds), k, U32.inc(U32.sub(ce, 1)), ce, einc, lay1)
       +h308e = st.ge308.rew(U32.inc(U32.sub(ce, 1)), ce, einc, st.inc.ge308(U32.sub(ce, 1), k, M, h308, hle, hkm))
       +hve = st.vb.l3(e, P, f, U32.to_nat(M1), hvb)
@@ -8643,20 +9334,20 @@ def st.go.ok(t: Bk.Term, +ds: List<&2, Bk.Def>, +k: U32, +first: U32, +m: Cr.Cir
       +hsub_f = st.allin.names(P, Mc.Img.names(f, nacc), Mc.Img.known(Mc.Img.names.defs(ds)), hsub_p)
       st.nres.bind(ds, k, first, m, e, ce, Mc.Img.Out.fv(oe), Mc.Img.Out.value(oe), Mc.Img.Out.data(oe), pat, pcells, tailp,
         st.NodeRes<ds, k, first, m, Bk.Term.Rwt{e, P, f}, U32.sub(ce, 1), U32.max(Mc.Img.Out.fv(oe), pfv), False{}, False{}, upto, acc, tail>,
-        st.go.ok(e, ds, k, first, m, M, M1, hkm, hkn, pat, pcells, tailp, Mc.Img.names(P, Mc.Img.names(f, nacc)), hsub, hve, laye, h308e),
+        st.go.ok(e, ds, ids, refs, prims, e_ids, e_refs, e_prims, k, first, m, M, M1, hkm, hkn, pat, pcells, tailp, Mc.Img.names(P, Mc.Img.names(f, nacc)), hsub, hve, laye, h308e),
         +lay_p => +h308_p => res_e =>
           st.lay.uncons(Cr.Cir.Cell{Mc.Img.header(Mc.T.rwt_pf(), 0, 1024, pfv), 0, cp, cf}, Mc.Img.Out.cells(op),
             Bk.Term.Efq{}, I.Cx.pre(P, I.Cx.pre(f, tail)), m, I.Cx.terms(ds), k, pat,
             st.NodeRes<ds, k, first, m, Bk.Term.Rwt{e, P, f}, U32.sub(ce, 1), U32.max(Mc.Img.Out.fv(oe), pfv), False{}, False{}, upto, acc, tail>,
             lay_p,
-            +ecp => +hlep_n => lay_P0 =>
+            +ecp => hlep_n => lay_P0 =>
               +hlep = st.le.to(pat, k, hlep_n)
               +eincp = st.u32.dec_inc(cp)
               +lay_P = st.lay.rew(Mc.Img.Out.cells(op), I.Cx.pre(P, I.Cx.pre(f, tail)), m, I.Cx.terms(ds), k, U32.inc(pat), cp, eincp, lay_P0)
               +h308_P = st.ge308.rew(U32.inc(pat), cp, eincp, st.inc.ge308(pat, k, M, h308_p, hlep, hkm))
               st.nres.bind(ds, k, first, m, P, cp, Mc.Img.Out.fv(op), Mc.Img.Out.value(op), Mc.Img.Out.data(op), cf, Mc.Img.Out.cells(of), I.Cx.pre(f, tail),
                 st.NodeRes<ds, k, first, m, Bk.Term.Rwt{e, P, f}, U32.sub(ce, 1), U32.max(Mc.Img.Out.fv(oe), pfv), False{}, False{}, upto, acc, tail>,
-                st.go.ok(P, ds, k, first, m, M, M1, hkm, hkn, cf, Mc.Img.Out.cells(of), I.Cx.pre(f, tail), Mc.Img.names(f, nacc), hsub_p, hvp, lay_P, h308_P),
+                st.go.ok(P, ds, ids, refs, prims, e_ids, e_refs, e_prims, k, first, m, M, M1, hkm, hkn, cf, Mc.Img.Out.cells(of), I.Cx.pre(f, tail), Mc.Img.names(f, nacc), hsub_p, hvp, lay_P, h308_P),
                 +lay_f => +h308_f => res_p =>
                   st.go.eql_rwt(ds, k, first, m, Bk.Term.Rwt{e, P, f}, e, P, f, 18, Mc.T.rwt_pf(), pfv, False{},
                     ce, Mc.Img.Out.fv(oe), Mc.Img.Out.value(oe), Mc.Img.Out.data(oe),
@@ -8672,7 +9363,7 @@ def st.go.ok(t: Bk.Term, +ds: List<&2, Bk.Def>, +k: U32, +first: U32, +m: Cr.Cir
                     +c => +d => e2 => e3 => ep2 => ep3 => hchk_p => fe => fp => ff =>
                       st.build.eql_rwt(st.Fsz(e, st.Fsz(P, st.Fsz(f, 0n))), I.Cx.of(ds, k, first), m, c, ce, pat, cp, cf,
                         Mc.T.rwt_pf(), d, 2n+d, d, e, P, f, u => v => w => Bk.Term.Rwt{u, v, w}, e2, e3, ep2, ep3, hchk_p, fe(d), fp(2n+d), ff(d)),
-                    ec, hle, h308, ecp, hlep, h308_p, res_e, res_p, st.go.ok(f, ds, k, first, m, M, M1, hkm, hkn, upto, acc, tail, nacc, hsub_f, hvf, lay_f, h308_f)))))
+                    ec, hle, h308, ecp, hlep, h308_p, res_e, res_p, st.go.ok(f, ds, ids, refs, prims, e_ids, e_refs, e_prims, k, first, m, M, M1, hkm, hkn, upto, acc, tail, nacc, hsub_f, hvf, lay_f, h308_f)))))
 
 def st.bodies.step(+ds: List<&2, Bk.Def>, +k: U32, +first: U32, +m: Cr.Cir.Cells,
   +v: Bk.Term, +rest: List<&2, Bk.Def>, +at: U32, +upto: U32, +acc: List<&2, Cr.Cir.Cell>,
@@ -8701,11 +9392,15 @@ def st.bodies.step(+ds: List<&2, Bk.Def>, +k: U32, +first: U32, +m: Cr.Cir.Cells
         Hp.ImgOK.bodies(rest, U32.to_nat(k), x, m, upto),
         K.bool.not_f(U32.is_zero(at), st.nz.of308(at, h308)), hle_at, hat, cont(lay_r, h308_r))
 
-def st.bodies(dl: List<&2, Bk.Def>, +ds: List<&2, Bk.Def>, +k: U32, +first: U32, +m: Cr.Cir.Cells, +M: U32, +M1: U32,
+def st.bodies(dl: List<&2, Bk.Def>, +ds: List<&2, Bk.Def>, +ids: Mc.Img.Trie, +refs: Mc.Img.Trie, +prims: Mc.Img.Trie,
+  +e_ids: {ids == st.ids(ds) : Mc.Img.Trie},
+  +e_refs: {refs == st.refs(ds) : Mc.Img.Trie},
+  +e_prims: {prims == Mc.Img.prims(ds, Mc.Img.refs(Mc.Img.defs(ds, Mc.I.book()), Mc.Img.Trie.none{})) : Mc.Img.Trie},
+  +k: U32, +first: U32, +m: Cr.Cir.Cells, +M: U32, +M1: U32,
   +hkm: N.Le(1n+U32.to_nat(k), U32.to_nat(M)),
   +hkn: N.Le(List.length(&2, List<&2, Word(8n)>, Mc.Img.known(Mc.Img.names.defs(ds))), U32.to_nat(M)),
   +at: U32,
-  lay: st.Lay(st.bodies.rec(dl, st.ids(ds), st.refs(ds), st.prims(ds), at, Nil{}), I.Cx.bodies(dl), m, I.Cx.terms(ds), k, at),
+  lay: st.Lay(st.bodies.rec(dl, ids, refs, prims, at, Nil{}), I.Cx.bodies(dl), m, I.Cx.terms(ds), k, at),
   +h308: N.Le(308n, U32.to_nat(at)),
   +hrem: N.Le(st.Fl(dl, 0n), U32.to_nat(k)),
   +hsub: st.AllIn(Mc.Img.names.defs(dl), Mc.Img.known(Mc.Img.names.defs(ds))),
@@ -8716,9 +9411,9 @@ def st.bodies(dl: List<&2, Bk.Def>, +ds: List<&2, Bk.Def>, +k: U32, +first: U32,
       {==}
     case Con{Bk.Def{+nm, +T, +v, +o}, +rest}:
       +upto = U32.add(at, Mc.Img.size(v))
-      +acc = st.bodies.rec(rest, st.ids(ds), st.refs(ds), st.prims(ds), upto, Nil{})
-      +ov = Mc.Img.go(v, st.ids(ds), st.refs(ds), st.prims(ds), upto, acc)
-      +ea = Equal.sym(U32, Mc.Img.Out.at(ov), at, st.body.at(v, st.ids(ds), st.refs(ds), st.prims(ds), at, acc))
+      +acc = st.bodies.rec(rest, ids, refs, prims, upto, Nil{})
+      +ov = Mc.Img.go(v, ids, refs, prims, upto, acc)
+      +ea = Equal.sym(U32, Mc.Img.Out.at(ov), at, st.body.at(v, ids, refs, prims, at, acc))
       +layv = st.lay.rew(Mc.Img.Out.cells(ov), I.Cx.pre(v, I.Cx.bodies(rest)), m, I.Cx.terms(ds), k, at, Mc.Img.Out.at(ov), ea, lay)
       +h308v = st.ge308.rew(at, Mc.Img.Out.at(ov), ea, h308)
       +hvv = st.vb.def.v(nm, T, v, o, rest, U32.to_nat(M1), hvb)
@@ -8730,8 +9425,8 @@ def st.bodies(dl: List<&2, Bk.Def>, +ds: List<&2, Bk.Def>, +k: U32, +first: U32,
       st.bodies.step(ds, k, first, m, v, rest, at, upto, acc,
         Mc.Img.Out.at(ov), Mc.Img.Out.fv(ov), Mc.Img.Out.value(ov), Mc.Img.Out.data(ov),
         ea, h308, hsz_v,
-        st.go.ok(v, ds, k, first, m, M, M1, hkm, hkn, upto, acc, I.Cx.bodies(rest), Mc.Img.names.defs(rest), hsub, hvv, layv, h308v),
-        +lay_r => +h308_r => st.bodies(rest, ds, k, first, m, M, M1, hkm, hkn, upto, lay_r, h308_r, hrem_r, hsub_r, hvr))
+        st.go.ok(v, ds, ids, refs, prims, e_ids, e_refs, e_prims, k, first, m, M, M1, hkm, hkn, upto, acc, I.Cx.bodies(rest), Mc.Img.names.defs(rest), hsub, hvv, layv, h308v),
+        +lay_r => +h308_r => st.bodies(rest, ds, ids, refs, prims, e_ids, e_refs, e_prims, k, first, m, M, M1, hkm, hkn, upto, lay_r, h308_r, hrem_r, hsub_r, hvr))
 
 def st.start.k(+cs: List<&2, Cr.Cir.Cell>, +i: List<&2, Word(8n)>, +m: U32, +k: U32, +len: U32, +pg: U32, +lim: U32, +first: U32,
   s: {I.Start(cs, i, m, k, len, pg, lim, first) == True{} : Bool}) ->
@@ -8769,13 +9464,10 @@ def I.img.start(p, ds, i, m, k, len, pg, lim, first, rd, small, s):
   +hbyt = st.bytes(ds, mem, k, lay0)
   +htbl = st.table(ds, mem, k, lay0)
   +lay_b0 = st.lay.drop(307n, Mc.Img.cells(ds), I.Cx.terms(ds), mem, I.Cx.terms(ds), k, 1, lay0)
-  +lay_b = {(%Equal.sym(List<&2, Cr.Cir.Cell>,
-      Mc.Img.bodies(ds, Mc.Img.defs(ds, Mc.I.book()), st.ids(ds), st.refs(ds), st.prims(ds)),
-      st.bodies.rec(ds, st.ids(ds), st.refs(ds), st.prims(ds), Mc.I.book(), Nil{}),
-      st.bodies.eq(ds, st.ids(ds), st.refs(ds), st.prims(ds), Mc.I.book())) :
+  +lay_b = {(%st.bodies.eq(ds, st.ids(ds), st.refs(ds), st.prims(ds), Mc.I.book()) :
     st.Lay(_, I.Cx.bodies(ds), mem, I.Cx.terms(ds), k, Mc.I.book()); lay_b0) :
     st.Lay(st.bodies.rec(ds, st.ids(ds), st.refs(ds), st.prims(ds), Mc.I.book(), Nil{}), I.Cx.bodies(ds), mem, I.Cx.terms(ds), k, Mc.I.book())}
-  +hbod = st.bodies(ds, ds, k, first, mem, 67108864, 67108863, hkm, st.nlen.known(ds, hsm), Mc.I.book(), lay_b,
+  +hbod = st.bodies(ds, ds, st.ids(ds), st.refs(ds), st.prims(ds), {==}, {==}, {==}, k, first, mem, 67108864, 67108863, hkm, st.nlen.known(ds, hsm), Mc.I.book(), lay_b,
     Unit{}, hrem, st.allin.known(Mc.Img.names.defs(ds)), st.vb.read(p, ds, rd, small))
   img.bool.and5_i(U32.is_le(307, k), Hp.ImgOK.fixed(U32.to_nat(k), x, mem),
     Hp.ImgOK.bytes(256n, 0, mem),

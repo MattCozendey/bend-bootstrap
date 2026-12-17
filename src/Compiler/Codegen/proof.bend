@@ -1001,14 +1001,18 @@ def sig.go.ok(+t: Bk.Term, +stack: Nat, +next_p: Nat, +qmask: U32, +h: {sig.inv(
           sig.join.ok(C.Cg.sig.go(h0, s, next_p, qmask), C.Cg.sig.go(m0, 1n+s, next_p, qmask),
             sig.go.ok(h0, s, next_p, qmask, h), sig.go.ok(m0, 1n+s, next_p, qmask, h))
     case Bk.Term.Efq{}:
-      {==}
+      match stack:
+        case 0n:
+          {==}
+        case 1n+_:
+          {==}
     case Bk.Term.App{+aq, +f, +x}:
       match x:
         case Bk.Term.Var{_}:
-          sig.go.ok.pick_both(El.Quan.live(aq) && C.Cg.app_takes(f),
-            C.Cg.sig.go(f, 1n+stack, next_p, qmask),
+          sig.go.ok.pick_both(C.Cg.app_takes(f),
+            Bool.pick(C.Cg.SigRes, El.Quan.live(aq), C.Cg.sig.go(f, 1n+stack, next_p, qmask), C.Cg.SigRes.bad{}),
             C.Cg.sig.leaf(stack, next_p, qmask),
-            sig.go.ok(f, 1n+stack, next_p, qmask, h),
+            sig.go.ok.pick2(El.Quan.live(aq), C.Cg.sig.go(f, 1n+stack, next_p, qmask), sig.go.ok(f, 1n+stack, next_p, qmask, h)),
             sig.leaf.ok(stack, next_p, qmask, h))
         case Bk.Term.Ref{_}: sig.leaf.ok(stack, next_p, qmask, h)
         case Bk.Term.Ann{_, _}: sig.leaf.ok(stack, next_p, qmask, h)

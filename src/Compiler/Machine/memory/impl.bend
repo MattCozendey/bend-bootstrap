@@ -38,6 +38,7 @@ import ../../Cir/simulation_steps.bend as S
 import ../../Cir/simulation_numbers.bend as Z
 import ../header/spec.bend as Hs
 import ../header/impl.bend as HsP
+import ../routines/input.bend as RI
 import ../heap/view.bend as HpV
 
 # Kit
@@ -4880,28 +4881,34 @@ def im.stat_zero_le(+k: Nat, hz: {Nat.is_eq(k, 0n) == True{} : Bool}) -> {Nat.is
 # Start room (Me.start.ok)
 # ------------------------
 
-def so.ones(n: Nat) -> Word(n):
-  match n:
-    case 0n:
-      WNil{}
-    case 1n+p:
-      WCon{True{}, so.ones(p)}
-
-def so.ones.val(n: Nat) -> {1n+Word.to_nat(n, so.ones(n)) == N.D(n, 1n) : Nat}:
-  match n:
-    case 0n:
-      {==}
-    case 1n+(+p):
-      Equal.cong(Nat, Nat, z => Nat.double(z), 1n+Word.to_nat(p, so.ones(p)), N.D(p, 1n), so.ones.val(p))
+def so.lit_MAX() -> {4294967295 == U32{N.ones(32n, 32n)} : U32}:
+  {==}
 
 def so.val_MAX() -> {1n+U32.to_nat(4294967295) == N.D(32n, 1n) : Nat}:
-  so.ones.val(32n)
+  %Equal.sym(U32, 4294967295, U32{N.ones(32n, 32n)}, so.lit_MAX()) : {1n+U32.to_nat(_) == N.D(32n, 1n) : Nat}
+  %Equal.sym(Nat, U32.to_nat(U32{N.ones(32n, 32n)}), Word.to_nat(32n, N.ones(32n, 32n)), N.u32_to_nat(N.ones(32n, 32n))) :
+    {1n+_ == N.D(32n, 1n) : Nat}
+  N.ones_val(32n, 32n, Unit{})
+
+def so.z4(w: Word(28n)) -> Word(32n):
+  WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, w}}}}
+
+def so.lit_4294967280() -> {4294967280 == U32{so.z4(N.ones(28n, 28n))} : U32}:
+  {==}
+
+def so.z4_val(w: Word(28n)) -> {Nat.add(16n, Word.to_nat(32n, so.z4(w))) == N.D(4n, 1n+Word.to_nat(28n, w)) : Nat}:
+  {==}
 
 def so.lit_4294967280_add() -> {Nat.add(16n, U32.to_nat(4294967280)) == Z.H.W(32n) : Nat}:
-  +e1 = Equal.cong(Nat, Nat, z => N.D(4n, z), 1n+Word.to_nat(28n, so.ones(28n)), N.D(28n, 1n), so.ones.val(28n))
-  Equal.trans(Nat, N.D(4n, 1n+Word.to_nat(28n, so.ones(28n))), N.D(4n, N.D(28n, 1n)), Z.H.W(32n), e1,
-    Equal.trans(Nat, N.D(4n, N.D(28n, 1n)), N.D(32n, 1n), Z.H.W(32n),
-      N.D_add(4n, 28n, 32n, 1n, {==}), Z.d32.w(Z.H.W(32n), {==})))
+  +w = so.z4(N.ones(28n, 28n))
+  %Equal.sym(U32, 4294967280, U32{w}, so.lit_4294967280()) : {Nat.add(16n, U32.to_nat(_)) == Z.H.W(32n) : Nat}
+  %Equal.sym(Nat, U32.to_nat(U32{w}), Word.to_nat(32n, w), N.u32_to_nat(w)) : {Nat.add(16n, _) == Z.H.W(32n) : Nat}
+  Equal.trans(Nat, Nat.add(16n, Word.to_nat(32n, w)), N.D(4n, 1n+Word.to_nat(28n, N.ones(28n, 28n))), Z.H.W(32n),
+    so.z4_val(N.ones(28n, 28n)),
+    Equal.trans(Nat, N.D(4n, 1n+Word.to_nat(28n, N.ones(28n, 28n))), N.D(4n, N.D(28n, 1n)), Z.H.W(32n),
+      Equal.cong(Nat, Nat, z => N.D(4n, z), 1n+Word.to_nat(28n, N.ones(28n, 28n)), N.D(28n, 1n), N.ones_val(28n, 28n, Unit{})),
+      Equal.trans(Nat, N.D(4n, N.D(28n, 1n)), N.D(32n, 1n), Z.H.W(32n),
+        N.D_add(4n, 28n, 32n, 1n, {==}), Z.d32.w(Z.H.W(32n), {==}))))
 
 def so.le_to.rel(c: Cmp, +x: Nat, +y: Nat, r: N.Rel(c, x, y), h: N.Le(x, y)) -> {Cmp.is_le(c) == True{} : Bool}:
   match c:
@@ -5164,14 +5171,24 @@ def Me.live.le(x, st, s, iv):
       me.fromT(Nat.is_le(List.length(&2, U32, Hp.V.Live(st)), Nat.add(Me.Stat(st), Me.Half(Nat.mul(3n, Pg.Term.size(A.AF.plugs(fs, t)))))),
         lv.live.of(x, st, t, fs, hh))
 
-def Me.input.mem.with(funcs, p, ds, i, m, k, len, pg, lim, first, n, rd, small, s, f, st, e):
+def im.input_mem.of(+funcs: List<&2, Cr.Cir.Func>, +p: List<&2, Word(8n)>, +ds: List<&2, Bk.Def>, +i: List<&2, Word(8n)>,
+  +m: U32, +k: U32, +len: U32, +pg: U32, +lim: U32, +first: U32, +n: Nat,
+  rd: {Bk.Book.read(p) == Some{ds} : Maybe<List<&2, Bk.Def>>},
+  +f: Nat, +st: Cr.Cir.State,
+  e: {Cr.Cir.exec.with(f, funcs, Mc.M.input(), I.St0(Mc.Mach.regs(), Mc.Img.cells(ds), first, k, pg, lim, i)) == Cr.Cir.Out.next{st} : Cr.Cir.Out},
+  hspec: Lg.Tot.with(funcs, Mc.M.input(), I.St0(Mc.Mach.regs(), Mc.Img.cells(ds), first, k, pg, lim, i), R.Input.budget(first, i),
+    st2 => {R.MInv(I.Cx.of(ds, k, first), R.Mode0(st2), A.AS{False{}, Pg.Program.start(i), []}) &&
+      Nat.is_eq(R.Stat(R.Mode0(st2)), 0n) && U32.is_zero(Lg.St.free(st2)) == True{} : Bool},
+    Lg.No)) ->
+  {Nat.is_le(Me.Stat(R.Mode0(st)), 6144n) &&
+    Nat.is_le(Me.Mem.cells(R.Mode0(st)), Me.Peak(ds, Me.Stat(R.Mode0(st)), Pg.Program.largest(p, i, n))) == True{} : Bool}:
   +st0 = I.St0(Mc.Mach.regs(), Mc.Img.cells(ds), first, k, pg, lim, i)
   +x = I.Cx.of(ds, k, first)
   +s0 = {A.AS{False{}, Pg.Program.start(i), []} : A.AS}
   +st1 = R.Mode0(st)
   +hq = im.tot_next(f, funcs, Mc.M.input(), st0, R.Input.budget(first, i),
     st2 => {R.MInv(x, R.Mode0(st2), s0) && Nat.is_eq(R.Stat(R.Mode0(st2)), 0n) && U32.is_zero(Lg.St.free(st2)) == True{} : Bool},
-    Lg.No, st, R.input.spec(funcs, p, ds, i, m, k, len, pg, lim, first, rd, small, s), e)
+    Lg.No, st, hspec, e)
   +c1 = R.MInv(x, st1, s0)
   +c2 = Nat.is_eq(R.Stat(st1), 0n)
   +c3 = U32.is_zero(Lg.St.free(st))
@@ -5185,8 +5202,8 @@ def Me.input.mem.with(funcs, p, ds, i, m, k, len, pg, lim, first, n, rd, small, 
   +hfix = K.bool.and_r(Hp.Part(x, st1, Hp.V.Live(st1)), Hp.Fix(x, st1), hrm)
   +hz1 = im.mode0_free(st, hfree)
   +elen = im.part_len_eq(x, st1, Hp.V.Live(st1), hpart, hfix, hz1)
-  +hlive = N.toLe(List.length(&2, U32, Hp.V.Live(st1)), Nat.add(Me.Stat(st1), Me.Half(Nat.mul(3n, Pg.Term.size(Pg.Program.start(i))))),
-    Me.live.le(x, st1, s0, hinv))
+  +hh1 = K.bool.and_r(R.MInv.mode(st1, False{}), Hp.H(x, st1, Hp.V.Live(st1), [Hp.Rt{Lg.St.reg(st1, Mc.R.focus()), 0n, Pg.Program.start(i)}], [], []), hinv)
+  +hlive = lv.live.of(x, st1, Pg.Program.start(i), [], hh1)
   +S0 = Pg.Program.largest(p, i, n)
   +hs0 = N.le_rw_r(Pg.Term.size(Pg.Program.start(i)), Pg.Program.largest.go(n, ds, Pg.Program.start(i)), S0,
     Equal.sym(Nat, S0, Pg.Program.largest.go(n, ds, Pg.Program.start(i)), mb.largest.eq(p, ds, i, n, rd)),
@@ -5200,8 +5217,13 @@ def Me.input.mem.with(funcs, p, ds, i, m, k, len, pg, lim, first, n, rd, small, 
   K.bool.and_i(Nat.is_le(Me.Stat(st1), 6144n), Nat.is_le(Me.Mem.cells(st1), Me.Peak(ds, Me.Stat(st1), S0)),
     hstat, me.fromT(Nat.is_le(Me.Mem.cells(st1), Me.Peak(ds, Me.Stat(st1), S0)), hmem_le))
 
+def Me.input.mem.with(funcs, p, ds, i, m, k, len, pg, lim, first, n, rd, small, s, f, st, e):
+  im.input_mem.of(funcs, p, ds, i, m, k, len, pg, lim, first, n, rd, f, st, e,
+    R.input.spec(funcs, p, ds, i, m, k, len, pg, lim, first, rd, small, s))
+
 def Me.input.mem(p, ds, i, m, k, len, pg, lim, first, n, rd, small, s, f, st, e):
-  Me.input.mem.with([], p, ds, i, m, k, len, pg, lim, first, n, rd, small, s, f, st, e)
+  im.input_mem.of([], p, ds, i, m, k, len, pg, lim, first, n, rd, f, st, e,
+    R.input.spec([], p, ds, i, m, k, len, pg, lim, first, rd, small, s))
 
 def Me.need.peak(p, ds, i, n, j, o, C, st, s, rd, he, hj, ht, hst):
   me.need.peak.of(ds, st, s, C, Pg.Program.largest(p, i, n), N.toLe(Me.Stat(st), C, hst),
