@@ -3892,6 +3892,249 @@ def cr.bfin.go(r: Maybe<Bk.Def>, +extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +st: 
           A.AS{True{}, Bk.Term.App{q, g, a}, fs}, fs, A.AM.redex(Hp.Cx.ds(x), q, g, a, fs)); hbl),
         ef1, hHc, hlc, hwok, hrwt, hrwa, efc, hhw, hstat, hbud)
 
+def cr.add_comm(+a: Nat, +b: Nat) -> {Nat.add(a, b) == Nat.add(b, a) : Nat}:
+  match a:
+    case 0n:
+      Equal.sym(Nat, Nat.add(b, 0n), b, N.add_zero(b))
+    case 1n+p:
+      Equal.trans(Nat, 1n+Nat.add(p, b), 1n+Nat.add(b, p), Nat.add(b, 1n+p),
+        Equal.cong(Nat, Nat, z => 1n+z, Nat.add(p, b), Nat.add(b, p), cr.add_comm(p, b)),
+        Equal.sym(Nat, Nat.add(b, 1n+p), 1n+Nat.add(b, p), N.add_succ_r(b, p)))
+
+# n arguments and l live cells fit in N cells and the size sz
+def cr.nl_le(+n: Nat, +l: Nat, +Nn: Nat, +sz: Nat, hl: N.Le(l, Nn), hn: N.Le(n, sz)) -> N.Le(Nat.add(n, l), Nat.add(Nn, sz)):
+  N.le_rw_r(Nat.add(n, l), Nat.add(sz, Nn), Nat.add(Nn, sz), cr.add_comm(sz, Nn), N.add_mono(n, sz, l, Nn, hn, hl))
+
+def cr.b_le(+x: Hp.Cx, +q: Bk.Quan, +g: Bk.Term, +a: Bk.Term, +Nn: Nat, +n: Nat, +l: Nat,
+  hl: N.Le(l, Nn), hn: N.Le(n, Pg.Term.size(Bk.Term.App{q, g, a}))) -> N.Le(Nat.add(n, l), cr.BailK(x, q, g, a, Nn)):
+  +sz = Pg.Term.size(Bk.Term.App{q, g, a})
+  +m = Nat.mul(4n, Me.Defs.big(Hp.Cx.ds(x)))
+  N.le_trans(Nat.add(n, l), Nat.add(Nn, sz), cr.BailK(x, q, g, a, Nn), cr.nl_le(n, l, Nn, sz, hl, hn),
+    N.add_mono(Nn, Nn, sz, Nat.add(1n, Nat.add(sz, m)), N.le_refl(Nn), N.le_succ(sz, Nat.add(sz, m), N.le_add_r(sz, m))))
+
+# Disp.at's bound on the arguments
+def cr.dat_len(+x: Hp.Cx, +sd: Cr.Cir.State, +L: List<&2, U32>, +fs: List<&2, A.AF>,
+  +q: Bk.Quan, +g: Bk.Term, +a: Bk.Term, +cm: U32,
+  +h: {Mv.Disp.at(x, sd, L, fs, q, g, a, cm) == True{} : Bool}) ->
+  {Nat.is_le(List.length(&2, A.Ag, A.AM.args(g, [A.Ag{q, El.Quan.live(q), a}])), 4n) == True{} : Bool}:
+  K.bool.and_r(Hp.H(x, sd, L, Mv.Disp.rts(sd, A.AM.args(g, [A.Ag{q, El.Quan.live(q), a}]), 0n), fs, []) &&
+    U32.is_eq(Lg.St.reg(sd, Mc.R.t1()), Mv.Disp.id(cm)) && U32.is_ne(Mv.Disp.id(cm), 0) &&
+    U32.is_eq(Mv.Disp.cd(g, 1), Mv.Disp.ar(cm)) &&
+    U32.is_eq(Mv.Disp.ck(g, Bool.to_u32(U32.is_ne(Mc.Img.quan(q), 0))), Mv.Disp.qm(cm)),
+    Nat.is_le(List.length(&2, A.Ag, A.AM.args(g, [A.Ag{q, El.Quan.live(q), a}])), 4n), h)
+
+def cr.args_ge(+t: Bk.Term, +xs: List<&2, A.Ag>) -> N.Le(List.length(&2, A.Ag, xs), List.length(&2, A.Ag, A.AM.args(t, xs))):
+  match t:
+    case Bk.Term.App{+p, +f, +y}:
+      N.le_trans(List.length(&2, A.Ag, xs), 1n+List.length(&2, A.Ag, xs), List.length(&2, A.Ag, A.AM.args(f, Con{A.Ag{p, El.Quan.live(p), y}, xs})),
+        N.le_succ(List.length(&2, A.Ag, xs), List.length(&2, A.Ag, xs), N.le_refl(List.length(&2, A.Ag, xs))),
+        cr.args_ge(f, Con{A.Ag{p, El.Quan.live(p), y}, xs}))
+    case Bk.Term.Var{_}: N.le_refl(List.length(&2, A.Ag, xs))
+    case Bk.Term.Ref{_}: N.le_refl(List.length(&2, A.Ag, xs))
+    case Bk.Term.Ann{_, _}: N.le_refl(List.length(&2, A.Ag, xs))
+    case Bk.Term.Let{_, _, _}: N.le_refl(List.length(&2, A.Ag, xs))
+    case Bk.Term.Typ{_}: N.le_refl(List.length(&2, A.Ag, xs))
+    case Bk.Term.Min{_, _}: N.le_refl(List.length(&2, A.Ag, xs))
+    case Bk.Term.All{_, _, _}: N.le_refl(List.length(&2, A.Ag, xs))
+    case Bk.Term.Lam{_, _}: N.le_refl(List.length(&2, A.Ag, xs))
+    case Bk.Term.Sig{_, _, _}: N.le_refl(List.length(&2, A.Ag, xs))
+    case Bk.Term.Tup{_, _, _}: N.le_refl(List.length(&2, A.Ag, xs))
+    case Bk.Term.Prj{_}: N.le_refl(List.length(&2, A.Ag, xs))
+    case Bk.Term.Enu{_}: N.le_refl(List.length(&2, A.Ag, xs))
+    case Bk.Term.Lab{_}: N.le_refl(List.length(&2, A.Ag, xs))
+    case Bk.Term.Mat{_, _, _}: N.le_refl(List.length(&2, A.Ag, xs))
+    case Bk.Term.Efq{}: N.le_refl(List.length(&2, A.Ag, xs))
+    case Bk.Term.Eql{_, _, _}: N.le_refl(List.length(&2, A.Ag, xs))
+    case Bk.Term.Rfl{}: N.le_refl(List.length(&2, A.Ag, xs))
+    case Bk.Term.Rwt{_, _, _}: N.le_refl(List.length(&2, A.Ag, xs))
+
+def cr.isr(t: Bk.Term) -> Bool:
+  match t:
+    case Bk.Term.Ref{_}:
+      True{}
+    case _:
+      False{}
+
+def cr.refk(t: Bk.Term) -> List<&2, Word(8n)>:
+  match t:
+    case Bk.Term.Ref{kk}:
+      kk
+    case _:
+      []
+
+def cr.nref(t: Bk.Term, +k: List<&2, Word(8n)>, +e: {t == Bk.Term.Ref{k} : Bk.Term}, +hn: {cr.isr(t) == False{} : Bool}) -> Empty:
+  N.true_ne_false(%e : {cr.isr(_) == False{} : Bool}; hn)
+
+def cr.BGoal(+extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +st: Cr.Cir.State, +s0: A.AS, +q: Bk.Quan, +g: Bk.Term, +a: Bk.Term,
+  +cap: Nat, +N: Nat, +b: Nat, +sd2: Cr.Cir.State) -> Type:
+  Lg.Tot.with(R.Funcs(extra), cr.sw_bail(), sd2, b, cr.DoneC(x, st, s0, cr.BailCap(x, st, s0, q, g, a, cap, N)), Mv.HaltM(x, s0))
+
+# after the rebuild: the facts that bfin.go needs, from the dispatch's
+def cr.bpost(+extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +st: Cr.Cir.State, +s0: A.AS, +q: Bk.Quan, +g: Bk.Term, +a: Bk.Term,
+  +fs: List<&2, A.AF>, +k: List<&2, Word(8n)>, +cap: Nat, +N: Nat, +b: Nat, +n: Nat,
+  +hn: N.Le(n, Pg.Term.size(Bk.Term.App{q, g, a})),
+  +ok: {A.AS.ok0(Hp.Cx.ds(x), s0) == True{} : Bool},
+  +emove0: {A.AM.move(Hp.Cx.ds(x), False{}, s0) == A.AM.redex(Hp.Cx.ds(x), q, g, a, fs) : A.AO},
+  +emr: {A.AM.redex(Hp.Cx.ds(x), q, g, a, fs) == A.AM.body(Hp.Cx.ds(x), El.Book.get(Hp.Cx.ds(x), k), A.AM.args(g, [A.Ag{q, El.Quan.live(q), a}]),
+    A.AS{True{}, Bk.Term.App{q, g, a}, fs}, fs) : A.AO},
+  hbl: Mv.Disp.bail(Hp.Cx.ds(x), El.Book.get(Hp.Cx.ds(x), k), Mv.Disp.ags(A.AM.args(g, [A.Ag{q, El.Quan.live(q), a}])),
+    A.AS{True{}, Bk.Term.App{q, g, a}, fs}, fs, A.AM.redex(Hp.Cx.ds(x), q, g, a, fs)),
+  +ef1: {Hp.Cx.fi(x) == Lg.St.first(st) : U32},
+  +sd: Cr.Cir.State, +crc: U32,
+  +hr: {Hp.V.at(x, sd, crc, 0n) == Some{Bk.Term.Ref{k}} : Maybe<&2, Bk.Term>},
+  +hrwt: {Lg.Reg(sd, Mc.R.wt()) == Some{Hp.Fd(2n, Lg.St.cells(sd), crc)} : Maybe<&2, U32>},
+  +efd: {Lg.St.first(sd) == Lg.St.first(st) : U32},
+  +end: {Lg.St.next(sd) == Lg.St.next(st) : U32},
+  +hsd: {Nat.is_le(Me.Stat(sd), Me.Stat(st)) == True{} : Bool},
+  +sd2: Cr.Cir.State,
+  +hw: {Lg.Reg(sd2, Mc.R.wok()) == Some{4} : Maybe<&2, U32>},
+  +L2: List<&2, U32>,
+  +hkp: {R.Same(sd, sd2, [Mc.R.wok(), Mc.R.n()]) && I.ImgOK.agree(x, Lg.St.cells(sd), Lg.St.cells(sd2)) && Nat.is_le(R.Stat(sd2), R.Stat(sd)) == True{} : Bool},
+  +hhw: {R.Hw(sd, sd2, Hp.Cx.fi(x), cap) == True{} : Bool},
+  +hlN: {Nat.is_le(List.length(&2, U32, L2), N) == True{} : Bool},
+  +hbud: {Nat.is_le(cr.BailX(x, st, s0, q, g, a, cap, N), b) == True{} : Bool},
+  +lt_w: {Nat.is_lt(Mc.R.wargs(), Lg.St.nregs(sd2)) == True{} : Bool},
+  +sc: Cr.Cir.State, +Lc: List<&2, U32>, +wa: U32,
+  +hHc: {Hp.H(x, sc, Lc, [], fs, [Hp.Ch{wa, Mv.Disp.ags(A.AM.args(g, [A.Ag{q, El.Quan.live(q), a}]))}]) == True{} : Bool},
+  +hlc: {Nat.is_le(List.length(&2, U32, Lc), Nat.add(n, List.length(&2, U32, L2))) == True{} : Bool},
+  +hrwa: {Lg.Reg(sc, Mc.R.wargs()) == Some{wa} : Maybe<&2, U32>},
+  +hsame: {R.Same(Lg.St.set(sd2, Mc.R.wargs(), 0), sc, cr.bW()) == True{} : Bool},
+  +hhwc: {R.Hw(Lg.St.set(sd2, Mc.R.wargs(), 0), sc, Hp.Cx.fi(x), Nat.add(n, List.length(&2, U32, L2))) == True{} : Bool},
+  +hstatc: {Nat.is_le(Me.Stat(sc), Me.Stat(Lg.St.set(sd2, Mc.R.wargs(), 0))) == True{} : Bool}) ->
+  Lg.Tot.with(R.Funcs(extra), cr.bneed(), sc, b, cr.DoneC(x, st, s0, cr.BailCap(x, st, s0, q, g, a, cap, N)), Mv.HaltM(x, s0)):
+  +funcs = R.Funcs(extra)
+  +ds = Hp.Cx.ds(x)
+  +sa = Lg.St.set(sd2, Mc.R.wargs(), 0)
+  +sz = Pg.Term.size(Bk.Term.App{q, g, a})
+  +KK = cr.BailK(x, q, g, a, N)
+  +cap2 = cr.BailCap(x, st, s0, q, g, a, cap, N)
+  +nl = Nat.add(n, List.length(&2, U32, L2))
+  +fi = Hp.Cx.fi(x)
+  +SA = R.Same(sd, sd2, [Mc.R.wok(), Mc.R.n()])
+  +AG = I.ImgOK.agree(x, Lg.St.cells(sd), Lg.St.cells(sd2))
+  +hsame12 = K.bool.and_l(SA, AG, K.bool.and_l(SA && AG, Nat.is_le(R.Stat(sd2), R.Stat(sd)), hkp))
+  +hst2 = K.bool.and_r(SA && AG, Nat.is_le(R.Stat(sd2), R.Stat(sd)), hkp)
+  +hwok_a = Equal.trans(Maybe<&2, U32>, Lg.Reg(sa, Mc.R.wok()), Lg.Reg(sd2, Mc.R.wok()), Some{4}, MvC.cl.reg_set_ne(sd2, Mc.R.wargs(), 0, Mc.R.wok(), lt_w, {==}), hw)
+  +hwok_c = cr.bsreg(sa, sc, Mc.R.wok(), 4, hsame, {==}, hwok_a)
+  +ecwt = MvC.cl.tm_ref_f2(U32.to_nat(Lg.St.next(sd)), x, Lg.St.cells(sd), crc, k, hr)
+  +fd = Hp.Fd(2n, Lg.St.cells(sd), crc)
+  +hwt_sd2 = Equal.trans(Maybe<&2, U32>, Lg.Reg(sd2, Mc.R.wt()), Lg.Reg(sd, Mc.R.wt()), Some{fd}, MvC.cl.same_reg(sd, sd2, [Mc.R.wok(), Mc.R.n()], Mc.R.wt(), hsame12, {==}), hrwt)
+  +hwt_sa = Equal.trans(Maybe<&2, U32>, Lg.Reg(sa, Mc.R.wt()), Lg.Reg(sd2, Mc.R.wt()), Some{fd}, MvC.cl.reg_set_ne(sd2, Mc.R.wargs(), 0, Mc.R.wt(), lt_w, {==}), hwt_sd2)
+  +hwt_sc = cr.bsreg(sa, sc, Mc.R.wt(), fd, hsame, {==}, hwt_sa)
+  +hrwt_c = Equal.trans(Maybe<&2, U32>, Lg.Reg(sc, Mc.R.wt()), Some{fd}, Some{Mc.Img.ref(Mc.Img.defs(ds, Mc.I.book()), k)}, hwt_sc,
+    Equal.cong(U32, Maybe<&2, U32>, z => Some{z}, fd, Mc.Img.ref(Mc.Img.defs(ds, Mc.I.book()), k), ecwt))
+  +efc = Equal.trans(U32, Lg.St.first(sc), Lg.St.first(sa), Lg.St.first(st), MvC.cl.same_first(sa, sc, cr.bW(), hsame),
+    Equal.trans(U32, Lg.St.first(sa), Lg.St.first(sd2), Lg.St.first(st), MvC.cl.st_first_set(sd2, Mc.R.wargs(), 0),
+      Equal.trans(U32, Lg.St.first(sd2), Lg.St.first(sd), Lg.St.first(st), MvC.cl.same_first(sd, sd2, [Mc.R.wok(), Mc.R.n()], hsame12), efd)))
+  +hsa_st = {(%Equal.sym(Nat, Me.Stat(sa), Me.Stat(sd2), MvC.cl.st_stat_set(sd2, Mc.R.wargs(), 0)) : {Nat.is_le(_, Me.Stat(sd2)) == True{} : Bool};
+    MvC.cl.le_refl(Me.Stat(sd2))) : {Nat.is_le(Me.Stat(sa), Me.Stat(sd2)) == True{} : Bool}}
+  +hstat = MvC.cl.le_trans(Me.Stat(sc), Me.Stat(sa), Me.Stat(st), hstatc,
+    MvC.cl.le_trans(Me.Stat(sa), Me.Stat(sd2), Me.Stat(st), hsa_st, MvC.cl.le_trans(Me.Stat(sd2), Me.Stat(sd), Me.Stat(st), hst2, hsd)))
+  +hnl = cr.nl_le(n, List.length(&2, U32, L2), N, sz, N.toLe(List.length(&2, U32, L2), N, hlN), hn)
+  +hlc_N = N.le_trans(List.length(&2, U32, Lc), nl, Nat.add(N, sz), N.toLe(List.length(&2, U32, Lc), nl, hlc), hnl)
+  +hBC = MvC.cl.le_trans(nl, KK, cap2,
+    MvC.cl.fromT(Nat.is_le(nl, KK), cr.b_le(x, q, g, a, N, n, List.length(&2, U32, L2), N.toLe(List.length(&2, U32, L2), N, hlN), hn)),
+    MvC.cl.le_max_r(cap, KK))
+  +h1 = MvC.cl.hw_of_eq_next(st, sd, fi, cap, end)
+  +h12 = MvC.cl.hw_trans(st, sd, sd2, fi, cap, cap, cap, h1, hhw, MvC.cl.le_refl(cap), MvC.cl.le_refl(cap))
+  +h13 = MvC.cl.hw_trans(st, sd2, sa, fi, cap, cap, cap, h12, MvC.cl.hw_of_eq_next(sd2, sa, fi, cap, Lg.next.set(sd2, Mc.R.wargs(), 0)), MvC.cl.le_refl(cap), MvC.cl.le_refl(cap))
+  +hhwf = MvC.cl.hw_trans(st, sa, sc, fi, cap, nl, cap2, h13, hhwc, MvC.cl.le_max_l(cap, KK), hBC)
+  MvC.cl.tot_seq_nop(funcs, cr.bneed_if(), sc, b, cr.DoneC(x, st, s0, cap2), Mv.HaltM(x, s0),
+    cr.bfin.go(El.Book.get(ds, k), extra, x, st, s0, q, g, a, fs, k, cap, N, b, sc, Lc, wa, {==}, ok, emove0, emr, hbl, ef1,
+      hHc, hlc_N, hwok_c, hrwt_c, hrwa, efc, hhwf, hstat, hbud))
+
+# a register other than wargs, wok and n, after wargs := 0, as at sd
+def cr.bmreg(+x: Hp.Cx, +sd: Cr.Cir.State, +sd2: Cr.Cir.State, +L2: List<&2, U32>, +rts: List<&2, Hp.Rt>, +fs: List<&2, A.AF>,
+  +hH: {Hp.H(x, sd2, L2, rts, fs, []) == True{} : Bool},
+  +hsame12: {R.Same(sd, sd2, [Mc.R.wok(), Mc.R.n()]) == True{} : Bool},
+  +r: Nat, +hn1: {Nat.is_eq(Mc.R.wargs(), r) == False{} : Bool}, +hn2: {K.Has([Mc.R.wok(), Mc.R.n()], r) == False{} : Bool},
+  +hlr: {Nat.is_lt(r, Mc.Mach.regs()) == True{} : Bool}) ->
+  {Lg.Reg(Lg.St.set(sd2, Mc.R.wargs(), 0), r) == Some{Lg.St.reg(sd, r)} : Maybe<&2, U32>}:
+  +hfix2 = MvC.cl.h_fix(x, sd2, L2, rts, fs, [], hH)
+  +lt_w = MvC.cl.reg_lt(x, sd2, Mc.R.wargs(), hfix2, {==})
+  Equal.trans(Maybe<&2, U32>, Lg.Reg(Lg.St.set(sd2, Mc.R.wargs(), 0), r), Lg.Reg(sd2, r), Some{Lg.St.reg(sd, r)}, MvC.cl.reg_set_ne(sd2, Mc.R.wargs(), 0, r, lt_w, hn1),
+    Equal.trans(Maybe<&2, U32>, Lg.Reg(sd2, r), Some{Lg.St.reg(sd2, r)}, Some{Lg.St.reg(sd, r)},
+      MvC.cl.reg_get_some(sd2, r, MvC.cl.reg_lt(x, sd2, r, hfix2, hlr)),
+      Equal.cong(Maybe<&2, U32>, Maybe<&2, U32>, z => Some{Maybe.default(&2, U32, z, 0)}, Lg.Reg(sd2, r), Lg.Reg(sd, r),
+        MvC.cl.same_reg(sd, sd2, [Mc.R.wok(), Mc.R.n()], r, hsame12, hn2))))
+
+# the BAILOUT arm, given the rebuild rbk of the arguments of g
+def cr.bmid(+extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +st: Cr.Cir.State, +s0: A.AS, +q: Bk.Quan, +g: Bk.Term, +a: Bk.Term,
+  +fs: List<&2, A.AF>, +k: List<&2, Word(8n)>, +cap: Nat, +N: Nat, +b: Nat, +n: Nat,
+  +hn: N.Le(n, Pg.Term.size(Bk.Term.App{q, g, a})),
+  +ok: {A.AS.ok0(Hp.Cx.ds(x), s0) == True{} : Bool},
+  +emove0: {A.AM.move(Hp.Cx.ds(x), False{}, s0) == A.AM.redex(Hp.Cx.ds(x), q, g, a, fs) : A.AO},
+  +emr: {A.AM.redex(Hp.Cx.ds(x), q, g, a, fs) == A.AM.body(Hp.Cx.ds(x), El.Book.get(Hp.Cx.ds(x), k), A.AM.args(g, [A.Ag{q, El.Quan.live(q), a}]),
+    A.AS{True{}, Bk.Term.App{q, g, a}, fs}, fs) : A.AO},
+  hbl: Mv.Disp.bail(Hp.Cx.ds(x), El.Book.get(Hp.Cx.ds(x), k), Mv.Disp.ags(A.AM.args(g, [A.Ag{q, El.Quan.live(q), a}])),
+    A.AS{True{}, Bk.Term.App{q, g, a}, fs}, fs, A.AM.redex(Hp.Cx.ds(x), q, g, a, fs)),
+  +ef1: {Hp.Cx.fi(x) == Lg.St.first(st) : U32},
+  +sd: Cr.Cir.State, +crc: U32,
+  +hr: {Hp.V.at(x, sd, crc, 0n) == Some{Bk.Term.Ref{k}} : Maybe<&2, Bk.Term>},
+  +hrwt: {Lg.Reg(sd, Mc.R.wt()) == Some{Hp.Fd(2n, Lg.St.cells(sd), crc)} : Maybe<&2, U32>},
+  +hrcd: {Lg.Reg(sd, Mc.R.cd()) == Some{Mv.Disp.cd(g, 1)} : Maybe<&2, U32>},
+  +hrck: {Lg.Reg(sd, Mc.R.ck()) == Some{Mv.Disp.ck(g, cr.ck0(q))} : Maybe<&2, U32>},
+  +efd: {Lg.St.first(sd) == Lg.St.first(st) : U32},
+  +end: {Lg.St.next(sd) == Lg.St.next(st) : U32},
+  +hsd: {Nat.is_le(Me.Stat(sd), Me.Stat(st)) == True{} : Bool},
+  +sd2: Cr.Cir.State,
+  +hw: {Lg.Reg(sd2, Mc.R.wok()) == Some{4} : Maybe<&2, U32>},
+  +L2: List<&2, U32>,
+  +hH: {Hp.H(x, sd2, L2, Mv.Disp.rts(sd, A.AM.args(g, [A.Ag{q, El.Quan.live(q), a}]), 0n), fs, []) == True{} : Bool},
+  +hkp: {R.Same(sd, sd2, [Mc.R.wok(), Mc.R.n()]) && I.ImgOK.agree(x, Lg.St.cells(sd), Lg.St.cells(sd2)) && Nat.is_le(R.Stat(sd2), R.Stat(sd)) == True{} : Bool},
+  +hhw: {R.Hw(sd, sd2, Hp.Cx.fi(x), cap) == True{} : Bool},
+  +hlN: {Nat.is_le(List.length(&2, U32, L2), N) == True{} : Bool},
+  +hbud: {Nat.is_le(cr.BailX(x, st, s0, q, g, a, cap, N), b) == True{} : Bool},
+  rbk: @+sa: Cr.Cir.State ->
+    @+hHa: {Hp.H(x, sa, L2, Mv.Disp.rts(sd, A.AM.args(g, [A.Ag{q, El.Quan.live(q), a}]), 0n), fs, [Hp.Ch{0, []}]) == True{} : Bool} ->
+    @+hr_cs: {Lg.Reg(sa, Mc.R.cs()) == Some{Lg.St.reg(sd, Mc.R.cs())} : Maybe<&2, U32>} ->
+    @+hr_csrc: {Lg.Reg(sa, Mc.R.csrc()) == Some{Lg.St.reg(sd, Mc.R.csrc())} : Maybe<&2, U32>} ->
+    @+hr_cnew: {Lg.Reg(sa, Mc.R.cnew()) == Some{Lg.St.reg(sd, Mc.R.cnew())} : Maybe<&2, U32>} ->
+    @+hr_cj: {Lg.Reg(sa, Mc.R.cj()) == Some{Lg.St.reg(sd, Mc.R.cj())} : Maybe<&2, U32>} ->
+    @+hrck_a: {Lg.Reg(sa, Mc.R.ck()) == Some{Mv.Disp.ck(g, cr.ck0(q))} : Maybe<&2, U32>} ->
+    @+hrcd_a: {Lg.Reg(sa, Mc.R.cd()) == Some{Mv.Disp.cd(g, 1)} : Maybe<&2, U32>} ->
+    @+hrwa_a: {Lg.Reg(sa, Mc.R.wargs()) == Some{0} : Maybe<&2, U32>} ->
+    @+hbud_a: {Nat.is_le(I.Cells.bytes(Hp.Cx.fi(x), Nat.add(n, List.length(&2, U32, L2))), b) == True{} : Bool} ->
+    @fin: cr.FinK(extra, x, fs, Mv.Disp.ags(A.AM.args(g, [A.Ag{q, El.Quan.live(q), a}])), L2, n, sa, b, cr.bneed(),
+      cr.DoneC(x, st, s0, cr.BailCap(x, st, s0, q, g, a, cap, N)), Mv.HaltM(x, s0)) ->
+    Lg.Tot.with(R.Funcs(extra), cr.rbs4(cr.bneed()), sa, b, cr.DoneC(x, st, s0, cr.BailCap(x, st, s0, q, g, a, cap, N)), Mv.HaltM(x, s0))) ->
+  cr.BGoal(extra, x, st, s0, q, g, a, cap, N, b, sd2):
+  +funcs = R.Funcs(extra)
+  +rts = Mv.Disp.rts(sd, A.AM.args(g, [A.Ag{q, El.Quan.live(q), a}]), 0n)
+  +KK = cr.BailK(x, q, g, a, N)
+  +hfix2 = MvC.cl.h_fix(x, sd2, L2, rts, fs, [], hH)
+  +lt_w = MvC.cl.reg_lt(x, sd2, Mc.R.wargs(), hfix2, {==})
+  +sa = Lg.St.set(sd2, Mc.R.wargs(), 0)
+  +hHa0 = Hp.h.set(x, sd2, L2, rts, fs, [], Mc.R.wargs(), 0, hH, {==})
+  +hHa = MvC.cl.h_add_empty_ch(x, sa, L2, rts, fs, [], hHa0)
+  +SA = R.Same(sd, sd2, [Mc.R.wok(), Mc.R.n()])
+  +AG = I.ImgOK.agree(x, Lg.St.cells(sd), Lg.St.cells(sd2))
+  +hsame12 = K.bool.and_l(SA, AG, K.bool.and_l(SA && AG, Nat.is_le(R.Stat(sd2), R.Stat(sd)), hkp))
+  +hrck_a = Equal.trans(Maybe<&2, U32>, Lg.Reg(sa, Mc.R.ck()), Lg.Reg(sd2, Mc.R.ck()), Some{Mv.Disp.ck(g, cr.ck0(q))},
+    MvC.cl.reg_set_ne(sd2, Mc.R.wargs(), 0, Mc.R.ck(), lt_w, {==}),
+    Equal.trans(Maybe<&2, U32>, Lg.Reg(sd2, Mc.R.ck()), Lg.Reg(sd, Mc.R.ck()), Some{Mv.Disp.ck(g, cr.ck0(q))},
+      MvC.cl.same_reg(sd, sd2, [Mc.R.wok(), Mc.R.n()], Mc.R.ck(), hsame12, {==}), hrck))
+  +hrcd_a = Equal.trans(Maybe<&2, U32>, Lg.Reg(sa, Mc.R.cd()), Lg.Reg(sd2, Mc.R.cd()), Some{Mv.Disp.cd(g, 1)},
+    MvC.cl.reg_set_ne(sd2, Mc.R.wargs(), 0, Mc.R.cd(), lt_w, {==}),
+    Equal.trans(Maybe<&2, U32>, Lg.Reg(sd2, Mc.R.cd()), Lg.Reg(sd, Mc.R.cd()), Some{Mv.Disp.cd(g, 1)},
+      MvC.cl.same_reg(sd, sd2, [Mc.R.wok(), Mc.R.n()], Mc.R.cd(), hsame12, {==}), hrcd))
+  +hrwa_a = MvC.cl.reg_set_eq(sd2, Mc.R.wargs(), 0, lt_w)
+  +bX = I.Cells.bytes(Hp.Cx.fi(x), KK)
+  +bC = Mv.Budget.c(x, st, s0, cap)
+  +hbudK = MvC.cl.le_trans(bX, Nat.max(bX, bC), b, MvC.cl.le_max_l(bX, bC),
+    MvC.cl.le_trans(Nat.max(bX, bC), cr.BailX(x, st, s0, q, g, a, cap, N), b, MvC.cl.le_max_r(I.Cells.bytes(Hp.Cx.fi(x), cap), Nat.max(bX, bC)), hbud))
+  +hbud_a = cr.bytes_le(x, Nat.add(n, List.length(&2, U32, L2)), KK, b,
+    cr.b_le(x, q, g, a, N, n, List.length(&2, U32, L2), N.toLe(List.length(&2, U32, L2), N, hlN), hn), hbudK)
+  tr = rbk(sa, hHa,
+    cr.bmreg(x, sd, sd2, L2, rts, fs, hH, hsame12, Mc.R.cs(), {==}, {==}, {==}), cr.bmreg(x, sd, sd2, L2, rts, fs, hH, hsame12, Mc.R.csrc(), {==}, {==}, {==}), cr.bmreg(x, sd, sd2, L2, rts, fs, hH, hsame12, Mc.R.cnew(), {==}, {==}, {==}), cr.bmreg(x, sd, sd2, L2, rts, fs, hH, hsame12, Mc.R.cj(), {==}, {==}, {==}),
+    hrck_a, hrcd_a, hrwa_a, hbud_a,
+    +sc => +Lc => +wa => +hHc => +hlc => +hrwa => +hsame => +hhwc => +hstatc =>
+      cr.bpost(extra, x, st, s0, q, g, a, fs, k, cap, N, b, n, hn, ok, emove0, emr, hbl, ef1, sd, crc, hr, hrwt, efd, end, hsd,
+        sd2, hw, L2, hkp, hhw, hlN, hbud, lt_w, sc, Lc, wa, hHc, hlc, hrwa, hsame, hhwc, hstatc))
+  %Equal.sym(Cr.Cir.Stmt, cr.sw_bail(), Cr.Cir.Stmt.seq{Mc.M.set(Mc.R.wargs(), Mc.M.c(0)), cr.rbs4(cr.bneed())}, cr.sw_bail_eq()) :
+    Lg.Tot.with(funcs, _, sd2, b, cr.DoneC(x, st, s0, cr.BailCap(x, st, s0, q, g, a, cap, N)), Mv.HaltM(x, s0))
+  MvC.cl.tot_seq_set(funcs, Mc.R.wargs(), Mc.M.c(0), cr.rbs4(cr.bneed()), sd2, b, cr.DoneC(x, st, s0, cr.BailCap(x, st, s0, q, g, a, cap, N)), Mv.HaltM(x, s0), 0, {==}, lt_w, tr)
+
 # arm 4 (BAILOUT): the arguments rebuilt, then M.call
 def cr.sw_b(+extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +st: Cr.Cir.State, +s0: A.AS, +q: Bk.Quan, +g: Bk.Term, +a: Bk.Term, +fs: List<&2, A.AF>,
   +Lr: List<&2, U32>, +cap: Nat, +b: Nat,
@@ -3924,7 +4167,201 @@ def cr.sw_b(+extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +st: Cr.Cir.State, +s0: A.
   +hlN: {Nat.is_le(List.length(&2, U32, L2), N) == True{} : Bool},
   +hbud: {Nat.is_le(cr.BailX(x, st, s0, q, g, a, cap, N), b) == True{} : Bool}) ->
   Lg.Tot.with(R.Funcs(extra), cr.sw_bail(), sd2, b, cr.DoneC(x, st, s0, cr.BailCap(x, st, s0, q, g, a, cap, N)), Mv.HaltM(x, s0)):
-  ?TODO
+  match g:
+    case Bk.Term.Ref{+kk}:
+      +ekk = {Equal.cong(Bk.Term, List<&2, Word(8n)>, z => cr.refk(z), Bk.Term.Ref{kk}, Bk.Term.Ref{k}, eh) : {kk == k : List<&2, Word(8n)>}}
+      +emr = {(%ekk : {A.AM.redex(Hp.Cx.ds(x), q, Bk.Term.Ref{kk}, a, fs) == A.AM.body(Hp.Cx.ds(x), El.Book.get(Hp.Cx.ds(x), _), A.AM.args(Bk.Term.Ref{kk}, [A.Ag{q, El.Quan.live(q), a}]), A.AS{True{}, Bk.Term.App{q, Bk.Term.Ref{kk}, a}, fs}, fs) : A.AO}; {==}) :
+        {A.AM.redex(Hp.Cx.ds(x), q, Bk.Term.Ref{kk}, a, fs) == A.AM.body(Hp.Cx.ds(x), El.Book.get(Hp.Cx.ds(x), k), A.AM.args(Bk.Term.Ref{kk}, [A.Ag{q, El.Quan.live(q), a}]), A.AS{True{}, Bk.Term.App{q, Bk.Term.Ref{kk}, a}, fs}, fs) : A.AO}}
+      cr.bmid(extra, x, st, s0, q, Bk.Term.Ref{kk}, a, fs, k, cap, N, b, 1n, N.toLe(1n, Pg.Term.size(Bk.Term.App{q, Bk.Term.Ref{kk}, a}), {==}), ok, emove0, emr, hbl, ef1,
+        sd, crc, hr, hrwt, hrcd, hrck, efd, end, hsd, sd2, hw, L2, hH, hkp, hhw, hlN, hbud,
+        +sa => +hHa => +hr_cs => +hr_csrc => +hr_cnew => +hr_cj => +hrck_a => +hrcd_a => +hrwa_a => +hbud_a => fin =>
+          cr.rb1(extra, x, sa, L2, fs, q, a, Lg.St.reg(sd, Mc.R.cs()), Mv.Disp.ck(Bk.Term.Ref{kk}, cr.ck0(q)), Mv.Disp.cd(Bk.Term.Ref{kk}, 1), b, cr.bneed(),
+            cr.DoneC(x, st, s0, cr.BailCap(x, st, s0, q, Bk.Term.Ref{kk}, a, cap, N)), Mv.HaltM(x, s0), hHa,
+            hr_cs, hrck_a, hrcd_a, hrwa_a,
+            Equal.trans(U32, Cr.Cir.op.eval(Cr.Cir.Op.and{}, Mv.Disp.ck(Bk.Term.Ref{kk}, cr.ck0(q)), 1), Bool.to_u32(U32.is_ne(Mc.Img.quan(q), 0)), Mc.Img.quan(Mv.Disp.q(q)), cr.bit1_0(U32.is_ne(Mc.Img.quan(q), 0)), cr.qbit(q)),
+            {==}, {==}, {==}, hbud_a, fin))
+    case Bk.Term.App{+r1, +g1, +y1}:
+      match g1:
+        case Bk.Term.Ref{+kk}:
+          +ekk = {Equal.cong(Bk.Term, List<&2, Word(8n)>, z => cr.refk(z), Bk.Term.Ref{kk}, Bk.Term.Ref{k}, eh) : {kk == k : List<&2, Word(8n)>}}
+          +emr = {(%ekk : {A.AM.redex(Hp.Cx.ds(x), q, Bk.Term.App{r1, Bk.Term.Ref{kk}, y1}, a, fs) == A.AM.body(Hp.Cx.ds(x), El.Book.get(Hp.Cx.ds(x), _), A.AM.args(Bk.Term.App{r1, Bk.Term.Ref{kk}, y1}, [A.Ag{q, El.Quan.live(q), a}]), A.AS{True{}, Bk.Term.App{q, Bk.Term.App{r1, Bk.Term.Ref{kk}, y1}, a}, fs}, fs) : A.AO}; {==}) :
+            {A.AM.redex(Hp.Cx.ds(x), q, Bk.Term.App{r1, Bk.Term.Ref{kk}, y1}, a, fs) == A.AM.body(Hp.Cx.ds(x), El.Book.get(Hp.Cx.ds(x), k), A.AM.args(Bk.Term.App{r1, Bk.Term.Ref{kk}, y1}, [A.Ag{q, El.Quan.live(q), a}]), A.AS{True{}, Bk.Term.App{q, Bk.Term.App{r1, Bk.Term.Ref{kk}, y1}, a}, fs}, fs) : A.AO}}
+          cr.bmid(extra, x, st, s0, q, Bk.Term.App{r1, Bk.Term.Ref{kk}, y1}, a, fs, k, cap, N, b, 2n, N.toLe(2n, Pg.Term.size(Bk.Term.App{q, Bk.Term.App{r1, Bk.Term.Ref{kk}, y1}, a}), {==}), ok, emove0, emr, hbl, ef1,
+            sd, crc, hr, hrwt, hrcd, hrck, efd, end, hsd, sd2, hw, L2, hH, hkp, hhw, hlN, hbud,
+            +sa => +hHa => +hr_cs => +hr_csrc => +hr_cnew => +hr_cj => +hrck_a => +hrcd_a => +hrwa_a => +hbud_a => fin =>
+              cr.rb2(extra, x, sa, L2, fs, r1, q, y1, a, Lg.St.reg(sd, Mc.R.cs()), Lg.St.reg(sd, Mc.R.csrc()), Mv.Disp.ck(Bk.Term.App{r1, Bk.Term.Ref{kk}, y1}, cr.ck0(q)), Mv.Disp.cd(Bk.Term.App{r1, Bk.Term.Ref{kk}, y1}, 1), b, cr.bneed(),
+                cr.DoneC(x, st, s0, cr.BailCap(x, st, s0, q, Bk.Term.App{r1, Bk.Term.Ref{kk}, y1}, a, cap, N)), Mv.HaltM(x, s0), hHa,
+                hr_cs, hr_csrc, hrck_a, hrcd_a, hrwa_a,
+                Equal.trans(U32, Cr.Cir.op.eval(Cr.Cir.Op.and{}, Mv.Disp.ck(Bk.Term.App{r1, Bk.Term.Ref{kk}, y1}, cr.ck0(q)), 1), Bool.to_u32(U32.is_ne(Mc.Img.quan(r1), 0)), Mc.Img.quan(Mv.Disp.q(r1)), cr.bit2_0(U32.is_ne(Mc.Img.quan(r1), 0), U32.is_ne(Mc.Img.quan(q), 0)), cr.qbit(r1)), Equal.trans(U32, Cr.Cir.op.eval(Cr.Cir.Op.and{}, Cr.Cir.op.eval(Cr.Cir.Op.shr_u{}, Mv.Disp.ck(Bk.Term.App{r1, Bk.Term.Ref{kk}, y1}, cr.ck0(q)), 1), 1), Bool.to_u32(U32.is_ne(Mc.Img.quan(q), 0)), Mc.Img.quan(Mv.Disp.q(q)), cr.bit2_1(U32.is_ne(Mc.Img.quan(r1), 0), U32.is_ne(Mc.Img.quan(q), 0)), cr.qbit(q)),
+                {==}, {==}, {==}, hbud_a, fin))
+        case Bk.Term.App{+r2, +g2, +y2}:
+          match g2:
+            case Bk.Term.Ref{+kk}:
+              +ekk = {Equal.cong(Bk.Term, List<&2, Word(8n)>, z => cr.refk(z), Bk.Term.Ref{kk}, Bk.Term.Ref{k}, eh) : {kk == k : List<&2, Word(8n)>}}
+              +emr = {(%ekk : {A.AM.redex(Hp.Cx.ds(x), q, Bk.Term.App{r1, Bk.Term.App{r2, Bk.Term.Ref{kk}, y2}, y1}, a, fs) == A.AM.body(Hp.Cx.ds(x), El.Book.get(Hp.Cx.ds(x), _), A.AM.args(Bk.Term.App{r1, Bk.Term.App{r2, Bk.Term.Ref{kk}, y2}, y1}, [A.Ag{q, El.Quan.live(q), a}]), A.AS{True{}, Bk.Term.App{q, Bk.Term.App{r1, Bk.Term.App{r2, Bk.Term.Ref{kk}, y2}, y1}, a}, fs}, fs) : A.AO}; {==}) :
+                {A.AM.redex(Hp.Cx.ds(x), q, Bk.Term.App{r1, Bk.Term.App{r2, Bk.Term.Ref{kk}, y2}, y1}, a, fs) == A.AM.body(Hp.Cx.ds(x), El.Book.get(Hp.Cx.ds(x), k), A.AM.args(Bk.Term.App{r1, Bk.Term.App{r2, Bk.Term.Ref{kk}, y2}, y1}, [A.Ag{q, El.Quan.live(q), a}]), A.AS{True{}, Bk.Term.App{q, Bk.Term.App{r1, Bk.Term.App{r2, Bk.Term.Ref{kk}, y2}, y1}, a}, fs}, fs) : A.AO}}
+              cr.bmid(extra, x, st, s0, q, Bk.Term.App{r1, Bk.Term.App{r2, Bk.Term.Ref{kk}, y2}, y1}, a, fs, k, cap, N, b, 3n, N.toLe(3n, Pg.Term.size(Bk.Term.App{q, Bk.Term.App{r1, Bk.Term.App{r2, Bk.Term.Ref{kk}, y2}, y1}, a}), {==}), ok, emove0, emr, hbl, ef1,
+                sd, crc, hr, hrwt, hrcd, hrck, efd, end, hsd, sd2, hw, L2, hH, hkp, hhw, hlN, hbud,
+                +sa => +hHa => +hr_cs => +hr_csrc => +hr_cnew => +hr_cj => +hrck_a => +hrcd_a => +hrwa_a => +hbud_a => fin =>
+                  cr.rb3(extra, x, sa, L2, fs, r2, r1, q, y2, y1, a, Lg.St.reg(sd, Mc.R.cs()), Lg.St.reg(sd, Mc.R.csrc()), Lg.St.reg(sd, Mc.R.cnew()), Mv.Disp.ck(Bk.Term.App{r1, Bk.Term.App{r2, Bk.Term.Ref{kk}, y2}, y1}, cr.ck0(q)), Mv.Disp.cd(Bk.Term.App{r1, Bk.Term.App{r2, Bk.Term.Ref{kk}, y2}, y1}, 1), b, cr.bneed(),
+                    cr.DoneC(x, st, s0, cr.BailCap(x, st, s0, q, Bk.Term.App{r1, Bk.Term.App{r2, Bk.Term.Ref{kk}, y2}, y1}, a, cap, N)), Mv.HaltM(x, s0), hHa,
+                    hr_cs, hr_csrc, hr_cnew, hrck_a, hrcd_a, hrwa_a,
+                    Equal.trans(U32, Cr.Cir.op.eval(Cr.Cir.Op.and{}, Mv.Disp.ck(Bk.Term.App{r1, Bk.Term.App{r2, Bk.Term.Ref{kk}, y2}, y1}, cr.ck0(q)), 1), Bool.to_u32(U32.is_ne(Mc.Img.quan(r2), 0)), Mc.Img.quan(Mv.Disp.q(r2)), cr.bit3_0(U32.is_ne(Mc.Img.quan(r2), 0), U32.is_ne(Mc.Img.quan(r1), 0), U32.is_ne(Mc.Img.quan(q), 0)), cr.qbit(r2)), Equal.trans(U32, Cr.Cir.op.eval(Cr.Cir.Op.and{}, Cr.Cir.op.eval(Cr.Cir.Op.shr_u{}, Mv.Disp.ck(Bk.Term.App{r1, Bk.Term.App{r2, Bk.Term.Ref{kk}, y2}, y1}, cr.ck0(q)), 1), 1), Bool.to_u32(U32.is_ne(Mc.Img.quan(r1), 0)), Mc.Img.quan(Mv.Disp.q(r1)), cr.bit3_1(U32.is_ne(Mc.Img.quan(r2), 0), U32.is_ne(Mc.Img.quan(r1), 0), U32.is_ne(Mc.Img.quan(q), 0)), cr.qbit(r1)), Equal.trans(U32, Cr.Cir.op.eval(Cr.Cir.Op.and{}, Cr.Cir.op.eval(Cr.Cir.Op.shr_u{}, Mv.Disp.ck(Bk.Term.App{r1, Bk.Term.App{r2, Bk.Term.Ref{kk}, y2}, y1}, cr.ck0(q)), 2), 1), Bool.to_u32(U32.is_ne(Mc.Img.quan(q), 0)), Mc.Img.quan(Mv.Disp.q(q)), cr.bit3_2(U32.is_ne(Mc.Img.quan(r2), 0), U32.is_ne(Mc.Img.quan(r1), 0), U32.is_ne(Mc.Img.quan(q), 0)), cr.qbit(q)),
+                    {==}, {==}, {==}, hbud_a, fin))
+            case Bk.Term.App{+r3, +g3, +y3}:
+              match g3:
+                case Bk.Term.Ref{+kk}:
+                  +ekk = {Equal.cong(Bk.Term, List<&2, Word(8n)>, z => cr.refk(z), Bk.Term.Ref{kk}, Bk.Term.Ref{k}, eh) : {kk == k : List<&2, Word(8n)>}}
+                  +emr = {(%ekk : {A.AM.redex(Hp.Cx.ds(x), q, Bk.Term.App{r1, Bk.Term.App{r2, Bk.Term.App{r3, Bk.Term.Ref{kk}, y3}, y2}, y1}, a, fs) == A.AM.body(Hp.Cx.ds(x), El.Book.get(Hp.Cx.ds(x), _), A.AM.args(Bk.Term.App{r1, Bk.Term.App{r2, Bk.Term.App{r3, Bk.Term.Ref{kk}, y3}, y2}, y1}, [A.Ag{q, El.Quan.live(q), a}]), A.AS{True{}, Bk.Term.App{q, Bk.Term.App{r1, Bk.Term.App{r2, Bk.Term.App{r3, Bk.Term.Ref{kk}, y3}, y2}, y1}, a}, fs}, fs) : A.AO}; {==}) :
+                    {A.AM.redex(Hp.Cx.ds(x), q, Bk.Term.App{r1, Bk.Term.App{r2, Bk.Term.App{r3, Bk.Term.Ref{kk}, y3}, y2}, y1}, a, fs) == A.AM.body(Hp.Cx.ds(x), El.Book.get(Hp.Cx.ds(x), k), A.AM.args(Bk.Term.App{r1, Bk.Term.App{r2, Bk.Term.App{r3, Bk.Term.Ref{kk}, y3}, y2}, y1}, [A.Ag{q, El.Quan.live(q), a}]), A.AS{True{}, Bk.Term.App{q, Bk.Term.App{r1, Bk.Term.App{r2, Bk.Term.App{r3, Bk.Term.Ref{kk}, y3}, y2}, y1}, a}, fs}, fs) : A.AO}}
+                  cr.bmid(extra, x, st, s0, q, Bk.Term.App{r1, Bk.Term.App{r2, Bk.Term.App{r3, Bk.Term.Ref{kk}, y3}, y2}, y1}, a, fs, k, cap, N, b, 4n, N.toLe(4n, Pg.Term.size(Bk.Term.App{q, Bk.Term.App{r1, Bk.Term.App{r2, Bk.Term.App{r3, Bk.Term.Ref{kk}, y3}, y2}, y1}, a}), {==}), ok, emove0, emr, hbl, ef1,
+                    sd, crc, hr, hrwt, hrcd, hrck, efd, end, hsd, sd2, hw, L2, hH, hkp, hhw, hlN, hbud,
+                    +sa => +hHa => +hr_cs => +hr_csrc => +hr_cnew => +hr_cj => +hrck_a => +hrcd_a => +hrwa_a => +hbud_a => fin =>
+                      cr.rb4(extra, x, sa, L2, fs, r3, r2, r1, q, y3, y2, y1, a, Lg.St.reg(sd, Mc.R.cs()), Lg.St.reg(sd, Mc.R.csrc()), Lg.St.reg(sd, Mc.R.cnew()), Lg.St.reg(sd, Mc.R.cj()), Mv.Disp.ck(Bk.Term.App{r1, Bk.Term.App{r2, Bk.Term.App{r3, Bk.Term.Ref{kk}, y3}, y2}, y1}, cr.ck0(q)), Mv.Disp.cd(Bk.Term.App{r1, Bk.Term.App{r2, Bk.Term.App{r3, Bk.Term.Ref{kk}, y3}, y2}, y1}, 1), b, cr.bneed(),
+                        cr.DoneC(x, st, s0, cr.BailCap(x, st, s0, q, Bk.Term.App{r1, Bk.Term.App{r2, Bk.Term.App{r3, Bk.Term.Ref{kk}, y3}, y2}, y1}, a, cap, N)), Mv.HaltM(x, s0), hHa,
+                        hr_cs, hr_csrc, hr_cnew, hr_cj, hrck_a, hrcd_a, hrwa_a,
+                        Equal.trans(U32, Cr.Cir.op.eval(Cr.Cir.Op.and{}, Mv.Disp.ck(Bk.Term.App{r1, Bk.Term.App{r2, Bk.Term.App{r3, Bk.Term.Ref{kk}, y3}, y2}, y1}, cr.ck0(q)), 1), Bool.to_u32(U32.is_ne(Mc.Img.quan(r3), 0)), Mc.Img.quan(Mv.Disp.q(r3)), cr.bit4_0(U32.is_ne(Mc.Img.quan(r3), 0), U32.is_ne(Mc.Img.quan(r2), 0), U32.is_ne(Mc.Img.quan(r1), 0), U32.is_ne(Mc.Img.quan(q), 0)), cr.qbit(r3)), Equal.trans(U32, Cr.Cir.op.eval(Cr.Cir.Op.and{}, Cr.Cir.op.eval(Cr.Cir.Op.shr_u{}, Mv.Disp.ck(Bk.Term.App{r1, Bk.Term.App{r2, Bk.Term.App{r3, Bk.Term.Ref{kk}, y3}, y2}, y1}, cr.ck0(q)), 1), 1), Bool.to_u32(U32.is_ne(Mc.Img.quan(r2), 0)), Mc.Img.quan(Mv.Disp.q(r2)), cr.bit4_1(U32.is_ne(Mc.Img.quan(r3), 0), U32.is_ne(Mc.Img.quan(r2), 0), U32.is_ne(Mc.Img.quan(r1), 0), U32.is_ne(Mc.Img.quan(q), 0)), cr.qbit(r2)), Equal.trans(U32, Cr.Cir.op.eval(Cr.Cir.Op.and{}, Cr.Cir.op.eval(Cr.Cir.Op.shr_u{}, Mv.Disp.ck(Bk.Term.App{r1, Bk.Term.App{r2, Bk.Term.App{r3, Bk.Term.Ref{kk}, y3}, y2}, y1}, cr.ck0(q)), 2), 1), Bool.to_u32(U32.is_ne(Mc.Img.quan(r1), 0)), Mc.Img.quan(Mv.Disp.q(r1)), cr.bit4_2(U32.is_ne(Mc.Img.quan(r3), 0), U32.is_ne(Mc.Img.quan(r2), 0), U32.is_ne(Mc.Img.quan(r1), 0), U32.is_ne(Mc.Img.quan(q), 0)), cr.qbit(r1)), Equal.trans(U32, Cr.Cir.op.eval(Cr.Cir.Op.and{}, Cr.Cir.op.eval(Cr.Cir.Op.shr_u{}, Mv.Disp.ck(Bk.Term.App{r1, Bk.Term.App{r2, Bk.Term.App{r3, Bk.Term.Ref{kk}, y3}, y2}, y1}, cr.ck0(q)), 3), 1), Bool.to_u32(U32.is_ne(Mc.Img.quan(q), 0)), Mc.Img.quan(Mv.Disp.q(q)), cr.bit4_3(U32.is_ne(Mc.Img.quan(r3), 0), U32.is_ne(Mc.Img.quan(r2), 0), U32.is_ne(Mc.Img.quan(r1), 0), U32.is_ne(Mc.Img.quan(q), 0)), cr.qbit(q)),
+                        {==}, {==}, {==}, hbud_a, fin))
+                case Bk.Term.App{+r4, +g4, +y4}:
+                  +dl = cr.dat_len(x, sd, L, fs, q, Bk.Term.App{r1, Bk.Term.App{r2, Bk.Term.App{r3, Bk.Term.App{r4, g4, y4}, y3}, y2}, y1}, a, Hp.Fd(3n, Lg.St.cells(sd), crc), hdat)
+                  Empty.absurd(cr.BGoal(extra, x, st, s0, q, Bk.Term.App{r1, Bk.Term.App{r2, Bk.Term.App{r3, Bk.Term.App{r4, g4, y4}, y3}, y2}, y1}, a, cap, N, b, sd2), N.not_succ_le(4n, N.le_trans(5n, List.length(&2, A.Ag, A.AM.args(g4, [A.Ag{r4, El.Quan.live(r4), y4}, A.Ag{r3, El.Quan.live(r3), y3}, A.Ag{r2, El.Quan.live(r2), y2}, A.Ag{r1, El.Quan.live(r1), y1}, A.Ag{q, El.Quan.live(q), a}])), 4n,
+                    cr.args_ge(g4, [A.Ag{r4, El.Quan.live(r4), y4}, A.Ag{r3, El.Quan.live(r3), y3}, A.Ag{r2, El.Quan.live(r2), y2}, A.Ag{r1, El.Quan.live(r1), y1}, A.Ag{q, El.Quan.live(q), a}]), N.toLe(List.length(&2, A.Ag, A.AM.args(g4, [A.Ag{r4, El.Quan.live(r4), y4}, A.Ag{r3, El.Quan.live(r3), y3}, A.Ag{r2, El.Quan.live(r2), y2}, A.Ag{r1, El.Quan.live(r1), y1}, A.Ag{q, El.Quan.live(q), a}])), 4n, dl))))
+                case Bk.Term.Var{+z0}:
+                  Empty.absurd(cr.BGoal(extra, x, st, s0, q, Bk.Term.App{r1, Bk.Term.App{r2, Bk.Term.App{r3, Bk.Term.Var{z0}, y3}, y2}, y1}, a, cap, N, b, sd2), cr.nref(Bk.Term.Var{z0}, k, eh, {==}))
+                case Bk.Term.Ann{+z0, +z1}:
+                  Empty.absurd(cr.BGoal(extra, x, st, s0, q, Bk.Term.App{r1, Bk.Term.App{r2, Bk.Term.App{r3, Bk.Term.Ann{z0, z1}, y3}, y2}, y1}, a, cap, N, b, sd2), cr.nref(Bk.Term.Ann{z0, z1}, k, eh, {==}))
+                case Bk.Term.Let{+z0, +z1, +z2}:
+                  Empty.absurd(cr.BGoal(extra, x, st, s0, q, Bk.Term.App{r1, Bk.Term.App{r2, Bk.Term.App{r3, Bk.Term.Let{z0, z1, z2}, y3}, y2}, y1}, a, cap, N, b, sd2), cr.nref(Bk.Term.Let{z0, z1, z2}, k, eh, {==}))
+                case Bk.Term.Typ{+z0}:
+                  Empty.absurd(cr.BGoal(extra, x, st, s0, q, Bk.Term.App{r1, Bk.Term.App{r2, Bk.Term.App{r3, Bk.Term.Typ{z0}, y3}, y2}, y1}, a, cap, N, b, sd2), cr.nref(Bk.Term.Typ{z0}, k, eh, {==}))
+                case Bk.Term.Min{+z0, +z1}:
+                  Empty.absurd(cr.BGoal(extra, x, st, s0, q, Bk.Term.App{r1, Bk.Term.App{r2, Bk.Term.App{r3, Bk.Term.Min{z0, z1}, y3}, y2}, y1}, a, cap, N, b, sd2), cr.nref(Bk.Term.Min{z0, z1}, k, eh, {==}))
+                case Bk.Term.All{+z0, +z1, +z2}:
+                  Empty.absurd(cr.BGoal(extra, x, st, s0, q, Bk.Term.App{r1, Bk.Term.App{r2, Bk.Term.App{r3, Bk.Term.All{z0, z1, z2}, y3}, y2}, y1}, a, cap, N, b, sd2), cr.nref(Bk.Term.All{z0, z1, z2}, k, eh, {==}))
+                case Bk.Term.Lam{+z0, +z1}:
+                  Empty.absurd(cr.BGoal(extra, x, st, s0, q, Bk.Term.App{r1, Bk.Term.App{r2, Bk.Term.App{r3, Bk.Term.Lam{z0, z1}, y3}, y2}, y1}, a, cap, N, b, sd2), cr.nref(Bk.Term.Lam{z0, z1}, k, eh, {==}))
+                case Bk.Term.Sig{+z0, +z1, +z2}:
+                  Empty.absurd(cr.BGoal(extra, x, st, s0, q, Bk.Term.App{r1, Bk.Term.App{r2, Bk.Term.App{r3, Bk.Term.Sig{z0, z1, z2}, y3}, y2}, y1}, a, cap, N, b, sd2), cr.nref(Bk.Term.Sig{z0, z1, z2}, k, eh, {==}))
+                case Bk.Term.Tup{+z0, +z1, +z2}:
+                  Empty.absurd(cr.BGoal(extra, x, st, s0, q, Bk.Term.App{r1, Bk.Term.App{r2, Bk.Term.App{r3, Bk.Term.Tup{z0, z1, z2}, y3}, y2}, y1}, a, cap, N, b, sd2), cr.nref(Bk.Term.Tup{z0, z1, z2}, k, eh, {==}))
+                case Bk.Term.Prj{+z0}:
+                  Empty.absurd(cr.BGoal(extra, x, st, s0, q, Bk.Term.App{r1, Bk.Term.App{r2, Bk.Term.App{r3, Bk.Term.Prj{z0}, y3}, y2}, y1}, a, cap, N, b, sd2), cr.nref(Bk.Term.Prj{z0}, k, eh, {==}))
+                case Bk.Term.Enu{+z0}:
+                  Empty.absurd(cr.BGoal(extra, x, st, s0, q, Bk.Term.App{r1, Bk.Term.App{r2, Bk.Term.App{r3, Bk.Term.Enu{z0}, y3}, y2}, y1}, a, cap, N, b, sd2), cr.nref(Bk.Term.Enu{z0}, k, eh, {==}))
+                case Bk.Term.Lab{+z0}:
+                  Empty.absurd(cr.BGoal(extra, x, st, s0, q, Bk.Term.App{r1, Bk.Term.App{r2, Bk.Term.App{r3, Bk.Term.Lab{z0}, y3}, y2}, y1}, a, cap, N, b, sd2), cr.nref(Bk.Term.Lab{z0}, k, eh, {==}))
+                case Bk.Term.Mat{+z0, +z1, +z2}:
+                  Empty.absurd(cr.BGoal(extra, x, st, s0, q, Bk.Term.App{r1, Bk.Term.App{r2, Bk.Term.App{r3, Bk.Term.Mat{z0, z1, z2}, y3}, y2}, y1}, a, cap, N, b, sd2), cr.nref(Bk.Term.Mat{z0, z1, z2}, k, eh, {==}))
+                case Bk.Term.Efq{}:
+                  Empty.absurd(cr.BGoal(extra, x, st, s0, q, Bk.Term.App{r1, Bk.Term.App{r2, Bk.Term.App{r3, Bk.Term.Efq{}, y3}, y2}, y1}, a, cap, N, b, sd2), cr.nref(Bk.Term.Efq{}, k, eh, {==}))
+                case Bk.Term.Eql{+z0, +z1, +z2}:
+                  Empty.absurd(cr.BGoal(extra, x, st, s0, q, Bk.Term.App{r1, Bk.Term.App{r2, Bk.Term.App{r3, Bk.Term.Eql{z0, z1, z2}, y3}, y2}, y1}, a, cap, N, b, sd2), cr.nref(Bk.Term.Eql{z0, z1, z2}, k, eh, {==}))
+                case Bk.Term.Rfl{}:
+                  Empty.absurd(cr.BGoal(extra, x, st, s0, q, Bk.Term.App{r1, Bk.Term.App{r2, Bk.Term.App{r3, Bk.Term.Rfl{}, y3}, y2}, y1}, a, cap, N, b, sd2), cr.nref(Bk.Term.Rfl{}, k, eh, {==}))
+                case Bk.Term.Rwt{+z0, +z1, +z2}:
+                  Empty.absurd(cr.BGoal(extra, x, st, s0, q, Bk.Term.App{r1, Bk.Term.App{r2, Bk.Term.App{r3, Bk.Term.Rwt{z0, z1, z2}, y3}, y2}, y1}, a, cap, N, b, sd2), cr.nref(Bk.Term.Rwt{z0, z1, z2}, k, eh, {==}))
+            case Bk.Term.Var{+z0}:
+              Empty.absurd(cr.BGoal(extra, x, st, s0, q, Bk.Term.App{r1, Bk.Term.App{r2, Bk.Term.Var{z0}, y2}, y1}, a, cap, N, b, sd2), cr.nref(Bk.Term.Var{z0}, k, eh, {==}))
+            case Bk.Term.Ann{+z0, +z1}:
+              Empty.absurd(cr.BGoal(extra, x, st, s0, q, Bk.Term.App{r1, Bk.Term.App{r2, Bk.Term.Ann{z0, z1}, y2}, y1}, a, cap, N, b, sd2), cr.nref(Bk.Term.Ann{z0, z1}, k, eh, {==}))
+            case Bk.Term.Let{+z0, +z1, +z2}:
+              Empty.absurd(cr.BGoal(extra, x, st, s0, q, Bk.Term.App{r1, Bk.Term.App{r2, Bk.Term.Let{z0, z1, z2}, y2}, y1}, a, cap, N, b, sd2), cr.nref(Bk.Term.Let{z0, z1, z2}, k, eh, {==}))
+            case Bk.Term.Typ{+z0}:
+              Empty.absurd(cr.BGoal(extra, x, st, s0, q, Bk.Term.App{r1, Bk.Term.App{r2, Bk.Term.Typ{z0}, y2}, y1}, a, cap, N, b, sd2), cr.nref(Bk.Term.Typ{z0}, k, eh, {==}))
+            case Bk.Term.Min{+z0, +z1}:
+              Empty.absurd(cr.BGoal(extra, x, st, s0, q, Bk.Term.App{r1, Bk.Term.App{r2, Bk.Term.Min{z0, z1}, y2}, y1}, a, cap, N, b, sd2), cr.nref(Bk.Term.Min{z0, z1}, k, eh, {==}))
+            case Bk.Term.All{+z0, +z1, +z2}:
+              Empty.absurd(cr.BGoal(extra, x, st, s0, q, Bk.Term.App{r1, Bk.Term.App{r2, Bk.Term.All{z0, z1, z2}, y2}, y1}, a, cap, N, b, sd2), cr.nref(Bk.Term.All{z0, z1, z2}, k, eh, {==}))
+            case Bk.Term.Lam{+z0, +z1}:
+              Empty.absurd(cr.BGoal(extra, x, st, s0, q, Bk.Term.App{r1, Bk.Term.App{r2, Bk.Term.Lam{z0, z1}, y2}, y1}, a, cap, N, b, sd2), cr.nref(Bk.Term.Lam{z0, z1}, k, eh, {==}))
+            case Bk.Term.Sig{+z0, +z1, +z2}:
+              Empty.absurd(cr.BGoal(extra, x, st, s0, q, Bk.Term.App{r1, Bk.Term.App{r2, Bk.Term.Sig{z0, z1, z2}, y2}, y1}, a, cap, N, b, sd2), cr.nref(Bk.Term.Sig{z0, z1, z2}, k, eh, {==}))
+            case Bk.Term.Tup{+z0, +z1, +z2}:
+              Empty.absurd(cr.BGoal(extra, x, st, s0, q, Bk.Term.App{r1, Bk.Term.App{r2, Bk.Term.Tup{z0, z1, z2}, y2}, y1}, a, cap, N, b, sd2), cr.nref(Bk.Term.Tup{z0, z1, z2}, k, eh, {==}))
+            case Bk.Term.Prj{+z0}:
+              Empty.absurd(cr.BGoal(extra, x, st, s0, q, Bk.Term.App{r1, Bk.Term.App{r2, Bk.Term.Prj{z0}, y2}, y1}, a, cap, N, b, sd2), cr.nref(Bk.Term.Prj{z0}, k, eh, {==}))
+            case Bk.Term.Enu{+z0}:
+              Empty.absurd(cr.BGoal(extra, x, st, s0, q, Bk.Term.App{r1, Bk.Term.App{r2, Bk.Term.Enu{z0}, y2}, y1}, a, cap, N, b, sd2), cr.nref(Bk.Term.Enu{z0}, k, eh, {==}))
+            case Bk.Term.Lab{+z0}:
+              Empty.absurd(cr.BGoal(extra, x, st, s0, q, Bk.Term.App{r1, Bk.Term.App{r2, Bk.Term.Lab{z0}, y2}, y1}, a, cap, N, b, sd2), cr.nref(Bk.Term.Lab{z0}, k, eh, {==}))
+            case Bk.Term.Mat{+z0, +z1, +z2}:
+              Empty.absurd(cr.BGoal(extra, x, st, s0, q, Bk.Term.App{r1, Bk.Term.App{r2, Bk.Term.Mat{z0, z1, z2}, y2}, y1}, a, cap, N, b, sd2), cr.nref(Bk.Term.Mat{z0, z1, z2}, k, eh, {==}))
+            case Bk.Term.Efq{}:
+              Empty.absurd(cr.BGoal(extra, x, st, s0, q, Bk.Term.App{r1, Bk.Term.App{r2, Bk.Term.Efq{}, y2}, y1}, a, cap, N, b, sd2), cr.nref(Bk.Term.Efq{}, k, eh, {==}))
+            case Bk.Term.Eql{+z0, +z1, +z2}:
+              Empty.absurd(cr.BGoal(extra, x, st, s0, q, Bk.Term.App{r1, Bk.Term.App{r2, Bk.Term.Eql{z0, z1, z2}, y2}, y1}, a, cap, N, b, sd2), cr.nref(Bk.Term.Eql{z0, z1, z2}, k, eh, {==}))
+            case Bk.Term.Rfl{}:
+              Empty.absurd(cr.BGoal(extra, x, st, s0, q, Bk.Term.App{r1, Bk.Term.App{r2, Bk.Term.Rfl{}, y2}, y1}, a, cap, N, b, sd2), cr.nref(Bk.Term.Rfl{}, k, eh, {==}))
+            case Bk.Term.Rwt{+z0, +z1, +z2}:
+              Empty.absurd(cr.BGoal(extra, x, st, s0, q, Bk.Term.App{r1, Bk.Term.App{r2, Bk.Term.Rwt{z0, z1, z2}, y2}, y1}, a, cap, N, b, sd2), cr.nref(Bk.Term.Rwt{z0, z1, z2}, k, eh, {==}))
+        case Bk.Term.Var{+z0}:
+          Empty.absurd(cr.BGoal(extra, x, st, s0, q, Bk.Term.App{r1, Bk.Term.Var{z0}, y1}, a, cap, N, b, sd2), cr.nref(Bk.Term.Var{z0}, k, eh, {==}))
+        case Bk.Term.Ann{+z0, +z1}:
+          Empty.absurd(cr.BGoal(extra, x, st, s0, q, Bk.Term.App{r1, Bk.Term.Ann{z0, z1}, y1}, a, cap, N, b, sd2), cr.nref(Bk.Term.Ann{z0, z1}, k, eh, {==}))
+        case Bk.Term.Let{+z0, +z1, +z2}:
+          Empty.absurd(cr.BGoal(extra, x, st, s0, q, Bk.Term.App{r1, Bk.Term.Let{z0, z1, z2}, y1}, a, cap, N, b, sd2), cr.nref(Bk.Term.Let{z0, z1, z2}, k, eh, {==}))
+        case Bk.Term.Typ{+z0}:
+          Empty.absurd(cr.BGoal(extra, x, st, s0, q, Bk.Term.App{r1, Bk.Term.Typ{z0}, y1}, a, cap, N, b, sd2), cr.nref(Bk.Term.Typ{z0}, k, eh, {==}))
+        case Bk.Term.Min{+z0, +z1}:
+          Empty.absurd(cr.BGoal(extra, x, st, s0, q, Bk.Term.App{r1, Bk.Term.Min{z0, z1}, y1}, a, cap, N, b, sd2), cr.nref(Bk.Term.Min{z0, z1}, k, eh, {==}))
+        case Bk.Term.All{+z0, +z1, +z2}:
+          Empty.absurd(cr.BGoal(extra, x, st, s0, q, Bk.Term.App{r1, Bk.Term.All{z0, z1, z2}, y1}, a, cap, N, b, sd2), cr.nref(Bk.Term.All{z0, z1, z2}, k, eh, {==}))
+        case Bk.Term.Lam{+z0, +z1}:
+          Empty.absurd(cr.BGoal(extra, x, st, s0, q, Bk.Term.App{r1, Bk.Term.Lam{z0, z1}, y1}, a, cap, N, b, sd2), cr.nref(Bk.Term.Lam{z0, z1}, k, eh, {==}))
+        case Bk.Term.Sig{+z0, +z1, +z2}:
+          Empty.absurd(cr.BGoal(extra, x, st, s0, q, Bk.Term.App{r1, Bk.Term.Sig{z0, z1, z2}, y1}, a, cap, N, b, sd2), cr.nref(Bk.Term.Sig{z0, z1, z2}, k, eh, {==}))
+        case Bk.Term.Tup{+z0, +z1, +z2}:
+          Empty.absurd(cr.BGoal(extra, x, st, s0, q, Bk.Term.App{r1, Bk.Term.Tup{z0, z1, z2}, y1}, a, cap, N, b, sd2), cr.nref(Bk.Term.Tup{z0, z1, z2}, k, eh, {==}))
+        case Bk.Term.Prj{+z0}:
+          Empty.absurd(cr.BGoal(extra, x, st, s0, q, Bk.Term.App{r1, Bk.Term.Prj{z0}, y1}, a, cap, N, b, sd2), cr.nref(Bk.Term.Prj{z0}, k, eh, {==}))
+        case Bk.Term.Enu{+z0}:
+          Empty.absurd(cr.BGoal(extra, x, st, s0, q, Bk.Term.App{r1, Bk.Term.Enu{z0}, y1}, a, cap, N, b, sd2), cr.nref(Bk.Term.Enu{z0}, k, eh, {==}))
+        case Bk.Term.Lab{+z0}:
+          Empty.absurd(cr.BGoal(extra, x, st, s0, q, Bk.Term.App{r1, Bk.Term.Lab{z0}, y1}, a, cap, N, b, sd2), cr.nref(Bk.Term.Lab{z0}, k, eh, {==}))
+        case Bk.Term.Mat{+z0, +z1, +z2}:
+          Empty.absurd(cr.BGoal(extra, x, st, s0, q, Bk.Term.App{r1, Bk.Term.Mat{z0, z1, z2}, y1}, a, cap, N, b, sd2), cr.nref(Bk.Term.Mat{z0, z1, z2}, k, eh, {==}))
+        case Bk.Term.Efq{}:
+          Empty.absurd(cr.BGoal(extra, x, st, s0, q, Bk.Term.App{r1, Bk.Term.Efq{}, y1}, a, cap, N, b, sd2), cr.nref(Bk.Term.Efq{}, k, eh, {==}))
+        case Bk.Term.Eql{+z0, +z1, +z2}:
+          Empty.absurd(cr.BGoal(extra, x, st, s0, q, Bk.Term.App{r1, Bk.Term.Eql{z0, z1, z2}, y1}, a, cap, N, b, sd2), cr.nref(Bk.Term.Eql{z0, z1, z2}, k, eh, {==}))
+        case Bk.Term.Rfl{}:
+          Empty.absurd(cr.BGoal(extra, x, st, s0, q, Bk.Term.App{r1, Bk.Term.Rfl{}, y1}, a, cap, N, b, sd2), cr.nref(Bk.Term.Rfl{}, k, eh, {==}))
+        case Bk.Term.Rwt{+z0, +z1, +z2}:
+          Empty.absurd(cr.BGoal(extra, x, st, s0, q, Bk.Term.App{r1, Bk.Term.Rwt{z0, z1, z2}, y1}, a, cap, N, b, sd2), cr.nref(Bk.Term.Rwt{z0, z1, z2}, k, eh, {==}))
+    case Bk.Term.Var{+z0}:
+      Empty.absurd(cr.BGoal(extra, x, st, s0, q, Bk.Term.Var{z0}, a, cap, N, b, sd2), cr.nref(Bk.Term.Var{z0}, k, eh, {==}))
+    case Bk.Term.Ann{+z0, +z1}:
+      Empty.absurd(cr.BGoal(extra, x, st, s0, q, Bk.Term.Ann{z0, z1}, a, cap, N, b, sd2), cr.nref(Bk.Term.Ann{z0, z1}, k, eh, {==}))
+    case Bk.Term.Let{+z0, +z1, +z2}:
+      Empty.absurd(cr.BGoal(extra, x, st, s0, q, Bk.Term.Let{z0, z1, z2}, a, cap, N, b, sd2), cr.nref(Bk.Term.Let{z0, z1, z2}, k, eh, {==}))
+    case Bk.Term.Typ{+z0}:
+      Empty.absurd(cr.BGoal(extra, x, st, s0, q, Bk.Term.Typ{z0}, a, cap, N, b, sd2), cr.nref(Bk.Term.Typ{z0}, k, eh, {==}))
+    case Bk.Term.Min{+z0, +z1}:
+      Empty.absurd(cr.BGoal(extra, x, st, s0, q, Bk.Term.Min{z0, z1}, a, cap, N, b, sd2), cr.nref(Bk.Term.Min{z0, z1}, k, eh, {==}))
+    case Bk.Term.All{+z0, +z1, +z2}:
+      Empty.absurd(cr.BGoal(extra, x, st, s0, q, Bk.Term.All{z0, z1, z2}, a, cap, N, b, sd2), cr.nref(Bk.Term.All{z0, z1, z2}, k, eh, {==}))
+    case Bk.Term.Lam{+z0, +z1}:
+      Empty.absurd(cr.BGoal(extra, x, st, s0, q, Bk.Term.Lam{z0, z1}, a, cap, N, b, sd2), cr.nref(Bk.Term.Lam{z0, z1}, k, eh, {==}))
+    case Bk.Term.Sig{+z0, +z1, +z2}:
+      Empty.absurd(cr.BGoal(extra, x, st, s0, q, Bk.Term.Sig{z0, z1, z2}, a, cap, N, b, sd2), cr.nref(Bk.Term.Sig{z0, z1, z2}, k, eh, {==}))
+    case Bk.Term.Tup{+z0, +z1, +z2}:
+      Empty.absurd(cr.BGoal(extra, x, st, s0, q, Bk.Term.Tup{z0, z1, z2}, a, cap, N, b, sd2), cr.nref(Bk.Term.Tup{z0, z1, z2}, k, eh, {==}))
+    case Bk.Term.Prj{+z0}:
+      Empty.absurd(cr.BGoal(extra, x, st, s0, q, Bk.Term.Prj{z0}, a, cap, N, b, sd2), cr.nref(Bk.Term.Prj{z0}, k, eh, {==}))
+    case Bk.Term.Enu{+z0}:
+      Empty.absurd(cr.BGoal(extra, x, st, s0, q, Bk.Term.Enu{z0}, a, cap, N, b, sd2), cr.nref(Bk.Term.Enu{z0}, k, eh, {==}))
+    case Bk.Term.Lab{+z0}:
+      Empty.absurd(cr.BGoal(extra, x, st, s0, q, Bk.Term.Lab{z0}, a, cap, N, b, sd2), cr.nref(Bk.Term.Lab{z0}, k, eh, {==}))
+    case Bk.Term.Mat{+z0, +z1, +z2}:
+      Empty.absurd(cr.BGoal(extra, x, st, s0, q, Bk.Term.Mat{z0, z1, z2}, a, cap, N, b, sd2), cr.nref(Bk.Term.Mat{z0, z1, z2}, k, eh, {==}))
+    case Bk.Term.Efq{}:
+      Empty.absurd(cr.BGoal(extra, x, st, s0, q, Bk.Term.Efq{}, a, cap, N, b, sd2), cr.nref(Bk.Term.Efq{}, k, eh, {==}))
+    case Bk.Term.Eql{+z0, +z1, +z2}:
+      Empty.absurd(cr.BGoal(extra, x, st, s0, q, Bk.Term.Eql{z0, z1, z2}, a, cap, N, b, sd2), cr.nref(Bk.Term.Eql{z0, z1, z2}, k, eh, {==}))
+    case Bk.Term.Rfl{}:
+      Empty.absurd(cr.BGoal(extra, x, st, s0, q, Bk.Term.Rfl{}, a, cap, N, b, sd2), cr.nref(Bk.Term.Rfl{}, k, eh, {==}))
+    case Bk.Term.Rwt{+z0, +z1, +z2}:
+      Empty.absurd(cr.BGoal(extra, x, st, s0, q, Bk.Term.Rwt{z0, z1, z2}, a, cap, N, b, sd2), cr.nref(Bk.Term.Rwt{z0, z1, z2}, k, eh, {==}))
 
 # NextMC at a cap c1 within c2's bound, at c2
 def cr.nextmc_wk(+x: Hp.Cx, +st: Cr.Cir.State, +s0: A.AS, +c1: Nat, +c2: Nat, +y: Cr.Cir.State,
