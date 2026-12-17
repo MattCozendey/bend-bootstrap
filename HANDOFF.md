@@ -268,3 +268,32 @@ premise types (`VmIncLaw`, …), and the top level gives them.
 - **sem_expr warning:** a DeepSeek edit removed many defs (`se.out.*`, `se.ao.*`, ...). If they are lost, restore
   them from `git show e377617:src/Compiler/Codegen/sem_expr.bend`.
 - **Line endings:** agents' edits turned some files to CRLF; git stores LF (`.gitattributes`), so this is harmless.
+
+### 7.1 Stop state (all agents stopped at 10:30; usage limit)
+
+All Opus and DeepSeek agents are stopped, and their opencode sessions are deleted. The last commit holds every
+file as the agents left it (NOT checked as a whole; run `chkdefs` on each changed file first).
+
+- **opencode pitfall:** killing an `opencode run` client does NOT stop its session. The session keeps running in the
+  background server and keeps editing files. Delete it: `opencode session list`, then `opencode session delete <id>`.
+- **Walk measure: restated (checks in walk.bend).** `wk.pot` now reads the term of the first argument, not the cells:
+  `wk.pot(ys)`; `pot_tm(Tup{_, a, _}) = pot_fst(a)`; `pot_fst(Lab) = 2`; `pot_fst(Tup{_, b, _}) = 1` if b is a Lab;
+  else 0. `wk.Rec`'s `hn` keeps its form: `|L| + 2·size(sub) + wk.pot(ys) <= 2 + N`. `Walk.budget` and `walk.spec`
+  did NOT change, so the callers and F are untouched. `wk.pot_le2(ys)` replaces `wk.pot_le2(m, ca)`.
+- **walk_cases.bend: Lam and Mat proven** (Opus report: `chkdefs '^wc\.'` ok=42 fail=0, no `?TODO`), on the new
+  measure. `dec_fn` is unused in Mat but kept, because `walk_go.bend` passes it.
+- **walk_app.bend:** started by DeepSeek (about ok=84 fail=3 at 10:20). Port it to the new measure: the new argument
+  list is `Con{AM.local(e, q, v), ys}`, so `1 + pot(new) <= 2·size(Var) + pot(ys)`. It probably needs `hb` for `M.inc(6n)`.
+- **walk_prj.bend / walk_go.bend:** o_walk_measure was writing the Prj general path when it stopped. `walk_go.bend`
+  holds the dispatcher with `?TODO`s for the unfinished cases.
+- **sem_vm CgDecOk (DeepSeek, 3 approaches):** the call-body commutation approach is the right one. The helpers
+  `vm.strip_call_done_empty`, `vm.dec.rn`, `vm.fc_get`, `vm.dec_get` check. Still needed: a guarded-f3 evaluation
+  lemma (mask bit set => tag is not Ref/FREE, via `I.img.table`/`Tbl.mask`) and a loop invariant for
+  `free_cascade`'s `while`.
+- **sem_image:** `si.cell_pair.same.strip` must pass the new not-FREE premise to `VM.vm.strip_cell_non_ref`.
+- **sem_expr, copy, call:** the Opus agents stopped while editing them (sem_expr was changing a law statement to
+  add `ctx_ok_frame`). Check each against `git show 3501539:<path>` and keep the better one.
+- **cg.dispatch.ok:** not started. Plan: add `qmask(pack_info ..) == qm` to `Codegen/proof.bend`, alias
+  `CgMeta/CgExtra/CgTrie/CgCells` to `sl.*`, then fill it from `sl.dispatch.ok`, restated to take the per-def premise.
+- **DeepSeek vs Opus:** DeepSeek did the mechanical work (Lam, sem_loop, the strip restatement) but stopped at each hard
+  decision. Opus closed Mat and fixed the measure in under 30 minutes. Use Opus for the hard laws.
