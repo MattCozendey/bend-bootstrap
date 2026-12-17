@@ -5023,6 +5023,7 @@ def cp.wp_make_room_bump_k(+r: Nat, +x: Hp.Cx, st: Cr.Cir.State, +caller_regs: L
   +enx_eq: {Nat.add(U32.to_nat(Hp.Cx.fi(x)), List.length(&2, U32, L)) == U32.to_nat(Lg.St.next(st)) : Nat},
   +hns: {U32.is_ne(U32.and(v0, Mc.F.static()), 0) == False{} : Bool},
   +hfit: {U32.is_lt(Lg.St.next(st), 268435456) == True{} : Bool},
+  +hfz: {U32.is_zero(Lg.St.free(st)) == True{} : Bool},
   q: @+st2: Cr.Cir.State -> @+nc: U32 ->
     @+hregs: {Lg.St.regs(st2) == List.set(&2, U32, Lg.St.regs(st), r, nc) : List<&2, U32>} ->
     @+hcells: {Lg.St.cells(st2) == Cr.Cir.Cells.set(Lg.St.cells(st), nc, Cr.Cir.Cell{v0, v1, v2, v3}) : Cr.Cir.Cells} ->
@@ -5036,6 +5037,9 @@ def cp.wp_make_room_bump_k(+r: Nat, +x: Hp.Cx, st: Cr.Cir.State, +caller_regs: L
     @+hfix: {Lg.St.fixed(st2) == Lg.St.fixed(st) : Lg.St.Fixed} ->
     @+hout: {Lg.St.out(st2) == Lg.St.out(st) : List<&2, Word(8n)>} ->
     @+houtn: {Lg.St.outn(st2) == Lg.St.outn(st) : U32} ->
+    @+hnc: {nc == R.Alloc.cell(st) : U32} ->
+    @+hfree2: {Lg.St.free(st2) == R.Alloc.free(st) : U32} ->
+    @+hnext2: {Lg.St.next(st2) == Bool.pick(U32, U32.is_zero(Lg.St.free(st)), U32.inc(Lg.St.next(st)), Lg.St.next(st)) : U32} ->
     K0(H0, st2)) ->
   K0(H0, Lg.St.make.bump(st, r, Cr.Cir.Cell{v0, v1, v2, v3}, p)):
   match st:
@@ -5136,7 +5140,10 @@ def cp.wp_make_room_bump_k(+r: Nat, +x: Hp.Cx, st: Cr.Cir.State, +caller_regs: L
         N.le_rw_l(R.Stat.go(Nat.sub(U32.to_nat(next), U32.to_nat(first)), m2, first), R.Stat(s2), R.Stat(s),
           Equal.sym(Nat, R.Stat(s2), R.Stat.go(Nat.sub(U32.to_nat(next), U32.to_nat(first)), m2, first), estat2),
           cp.stat_go_set_nonstatic(Nat.sub(U32.to_nat(next), U32.to_nat(first)), cells, first, next, cell, hns)))
-      q(s2, next, {==}, {==}, hroom2, hfresh, hown_nc, hagr, hnx_le_nx2, hhw, hstat, {==}, {==}, {==})
+      +hnc = {(%Equal.sym(Bool, U32.is_zero(free), True{}, hfz) : {next == Bool.pick(U32, _, next, free) : U32}; {==}) : {next == R.Alloc.cell(st) : U32}}
+      +hfree2 = {(%Equal.sym(Bool, U32.is_zero(free), True{}, hfz) : {0 == Bool.pick(U32, _, 0, Hp.Fd(1n, cells, free)) : U32}; {==}) : {0 == R.Alloc.free(st) : U32}}
+      +hnext2 = {(%Equal.sym(Bool, U32.is_zero(free), True{}, hfz) : {U32.inc(next) == Bool.pick(U32, _, U32.inc(next), next) : U32}; {==}) : {U32.inc(next) == Bool.pick(U32, U32.is_zero(Lg.St.free(st)), U32.inc(Lg.St.next(st)), Lg.St.next(st)) : U32}}
+      q(s2, next, {==}, {==}, hroom2, hfresh, hown_nc, hagr, hnx_le_nx2, hhw, hstat, {==}, {==}, {==}, hnc, hfree2, hnext2)
 
 def cp.wp_make_room_pop_of(r_free: Maybe<&2, List<&2, U32>>, +r: Nat, +x: Hp.Cx, st: Cr.Cir.State, +caller_regs: List<&2, U32>,
   +L: List<&2, U32>, +b: Nat,
@@ -5160,6 +5167,9 @@ def cp.wp_make_room_pop_of(r_free: Maybe<&2, List<&2, U32>>, +r: Nat, +x: Hp.Cx,
     @+hfix: {Lg.St.fixed(st2) == Lg.St.fixed(st) : Lg.St.Fixed} ->
     @+hout: {Lg.St.out(st2) == Lg.St.out(st) : List<&2, Word(8n)>} ->
     @+houtn: {Lg.St.outn(st2) == Lg.St.outn(st) : U32} ->
+    @+hnc: {nc == R.Alloc.cell(st) : U32} ->
+    @+hfree2: {Lg.St.free(st2) == R.Alloc.free(st) : U32} ->
+    @+hnext2: {Lg.St.next(st2) == Bool.pick(U32, U32.is_zero(Lg.St.free(st)), U32.inc(Lg.St.next(st)), Lg.St.next(st)) : U32} ->
     K0(H0, st2)) ->
   K0(H0, Lg.St.make.pop(st, r, Cr.Cir.Cell{v0, v1, v2, v3})):
   match r_free st:
@@ -5239,7 +5249,10 @@ def cp.wp_make_room_pop_of(r_free: Maybe<&2, List<&2, U32>>, +r: Nat, +x: Hp.Cx,
           +hhw = cp.nat_max_le_l(U32.to_nat(next), Nat.add(U32.to_nat(Hp.Cx.fi(x)), 1n+List.length(&2, U32, L)))
           +hstat = cp.fromT(Nat.is_le(R.Stat(s2), R.Stat(s)),
             cp.stat_go_set_nonstatic(Nat.sub(U32.to_nat(next), U32.to_nat(first)), cells, first, free, cell, hns))
-          q(s2, free, {==}, {==}, hroom2, hfresh, ho_free, hagr, cp.u32_le_refl(next), hhw, hstat, {==}, {==}, {==})))
+          +hnc = {(%Equal.sym(Bool, U32.is_zero(free), False{}, hfnz) : {free == Bool.pick(U32, _, next, free) : U32}; {==}) : {free == R.Alloc.cell(st) : U32}}
+          +hfree2 = {(%Equal.sym(Bool, U32.is_zero(free), False{}, hfnz) : {nf == Bool.pick(U32, _, 0, Hp.Fd(1n, cells, free)) : U32}; {==}) : {nf == R.Alloc.free(st) : U32}}
+          +hnext2 = {(%Equal.sym(Bool, U32.is_zero(free), False{}, hfnz) : {next == Bool.pick(U32, _, U32.inc(next), next) : U32}; {==}) : {next == Bool.pick(U32, U32.is_zero(Lg.St.free(st)), U32.inc(Lg.St.next(st)), Lg.St.next(st)) : U32}}
+          q(s2, free, {==}, {==}, hroom2, hfresh, ho_free, hagr, cp.u32_le_refl(next), hhw, hstat, {==}, {==}, {==}, hnc, hfree2, hnext2)))
 
 def cp.wp_make_room_pop_k(+r: Nat, +x: Hp.Cx, +st: Cr.Cir.State, +caller_regs: List<&2, U32>,
   +L: List<&2, U32>, +b: Nat,
@@ -5262,6 +5275,9 @@ def cp.wp_make_room_pop_k(+r: Nat, +x: Hp.Cx, +st: Cr.Cir.State, +caller_regs: L
     @+hfix: {Lg.St.fixed(st2) == Lg.St.fixed(st) : Lg.St.Fixed} ->
     @+hout: {Lg.St.out(st2) == Lg.St.out(st) : List<&2, Word(8n)>} ->
     @+houtn: {Lg.St.outn(st2) == Lg.St.outn(st) : U32} ->
+    @+hnc: {nc == R.Alloc.cell(st) : U32} ->
+    @+hfree2: {Lg.St.free(st2) == R.Alloc.free(st) : U32} ->
+    @+hnext2: {Lg.St.next(st2) == Bool.pick(U32, U32.is_zero(Lg.St.free(st)), U32.inc(Lg.St.next(st)), Lg.St.next(st)) : U32} ->
     K0(H0, st2)) ->
   K0(H0, Lg.St.make.pop(st, r, Cr.Cir.Cell{v0, v1, v2, v3})):
   cp.wp_make_room_pop_of(Hp.V.free(cp.with_regs(st, caller_regs)), r, x, st, caller_regs, L, b, K0, H0,
@@ -5294,6 +5310,9 @@ def cp.wp_make_room_if(fz: Bool, fit: Bool, +funcs: List<&2, Cr.Cir.Func>, +r: N
     @+hfix: {Lg.St.fixed(st2) == Lg.St.fixed(st) : Lg.St.Fixed} ->
     @+hout: {Lg.St.out(st2) == Lg.St.out(st) : List<&2, Word(8n)>} ->
     @+houtn: {Lg.St.outn(st2) == Lg.St.outn(st) : U32} ->
+    @+hnc: {nc == R.Alloc.cell(st) : U32} ->
+    @+hfree2: {Lg.St.free(st2) == R.Alloc.free(st) : U32} ->
+    @+hnext2: {Lg.St.next(st2) == Bool.pick(U32, U32.is_zero(Lg.St.free(st)), U32.inc(Lg.St.next(st)), Lg.St.next(st)) : U32} ->
     K0(H0, st2)) ->
   Lg.WP.go(funcs, True{}, Cr.Cir.Stmt.make{r, f0, f1, f2, f3}, b, K0, H0, st):
   match fz fit:
@@ -5343,7 +5362,7 @@ def cp.wp_make_room_if(fz: Bool, fit: Bool, +funcs: List<&2, Cr.Cir.Func>, +r: N
       +hnx_nz = {(%hnx_eq : {U32.is_zero(_) == False{} : Bool}; cp.fix_next_nz(x, stw, hfix0)) : {U32.is_zero(Lg.St.next(st)) == False{} : Bool}}
       +houtn0 = cp.u32_is_eq_ok(Lg.St.outn(st), 0, cp.with_regs_outn_eq(st, caller_regs, cp.fix_outn(x, stw, hfix0)))
       Lg.wp.make.bump(funcs, True{}, r, f0, f1, f2, f3, st, b, K0, H0, v0, v1, v2, v3, h0, h1, h2, h3, hr, ef0, hnx_nz, houtn0, hb_bump,
-        p => cp.wp_make_room_bump_k(r, x, st, caller_regs, L, b, K0, H0, v0, v1, v2, v3, p, hfix0, hndL, hoL, elenL, enx_eq, hns, efit, q))
+        p => cp.wp_make_room_bump_k(r, x, st, caller_regs, L, b, K0, H0, v0, v1, v2, v3, p, hfix0, hndL, hoL, elenL, enx_eq, hns, efit, efz, q))
     case True{} False{}:
       +stw = cp.with_regs(st, caller_regs)
       +hpart = K.bool.and_l(Hp.Part(x, stw, L), Hp.Fix(x, stw), hroom)
@@ -5425,6 +5444,9 @@ def cp.wp_make_room(+funcs: List<&2, Cr.Cir.Func>, +r: Nat, +f0: Cr.Cir.Expr, +f
     @+hfix: {Lg.St.fixed(st2) == Lg.St.fixed(st) : Lg.St.Fixed} ->
     @+hout: {Lg.St.out(st2) == Lg.St.out(st) : List<&2, Word(8n)>} ->
     @+houtn: {Lg.St.outn(st2) == Lg.St.outn(st) : U32} ->
+    @+hnc: {nc == R.Alloc.cell(st) : U32} ->
+    @+hfree2: {Lg.St.free(st2) == R.Alloc.free(st) : U32} ->
+    @+hnext2: {Lg.St.next(st2) == Bool.pick(U32, U32.is_zero(Lg.St.free(st)), U32.inc(Lg.St.next(st)), Lg.St.next(st)) : U32} ->
     K0(H0, st2)) ->
   Lg.WP.go(funcs, True{}, Cr.Cir.Stmt.make{r, f0, f1, f2, f3}, b, K0, H0, st):
   cp.wp_make_room_if(U32.is_zero(Lg.St.free(st)), U32.is_lt(Lg.St.next(st), 268435456),

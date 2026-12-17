@@ -45,6 +45,7 @@ import ./impl.bend as Cg
 import ./spec.bend as CS
 import ./proof.bend as CPf
 import ./sem_spec.bend as SS
+import ./sem_vm.bend as VM
 
 # =============================================================================
 # Section 0: Compile projections, cell-length, encode.len, and Start bridges
@@ -227,6 +228,179 @@ def SI.img.small(
   %Equal.sym(Nat, List.length(&2, Cr.Cir.Cell, SI.cells_of(ds, meta)), List.length(&2, Cr.Cir.Cell, Mc.Img.cells(ds)), SI.cells_of.len(ds, meta)) :
     {Nat.is_lt(_, U32.to_nat(67108864)) == True{} : Bool}
   PG.img.small.nat(p, ds, rd, small)
+
+def si.pack_meta.lo_zero(+id: U32, +ar: Nat, +qm: U32) ->
+  {U32.and(Cg.Cg.pack_meta(id, ar, qm), 255) == 0 : U32}:
+  CPf.u32.and_or_zero_both(U32.shln(id, 8n), U32.or(U32.shln(U32.from_nat(ar), 21n), U32.shln(qm, 24n)), 255,
+    CPf.u32.and_shl_zero(id, 8n, 255, {==}),
+    CPf.u32.and_or_zero_both(U32.shln(U32.from_nat(ar), 21n), U32.shln(qm, 24n), 255,
+      CPf.u32.and_shl_zero(U32.from_nat(ar), 21n, 255, {==}),
+      CPf.u32.and_shl_zero(qm, 24n, 255, {==})))
+
+# --- Meta low-byte invariant: low 8 bits of meta = Img.prims(ds, refs) ---
+
+type SI.MetaLowT<+prims: Mc.Img.Trie, +meta: Mc.Img.Trie> is Data:
+  SI.MetaLowT{fn: @+k:List<&2, Word(8n)> -> {U32.and(Mc.Img.trie.find(meta, k), 255) == Mc.Img.trie.find(prims, k) : U32}}
+
+def SI.MetaLow(+prims: Mc.Img.Trie, +meta: Mc.Img.Trie) -> Data:
+  SI.MetaLowT<prims, meta>
+
+def si.metalow.at(+prims: Mc.Img.Trie, +meta: Mc.Img.Trie, h: SI.MetaLow(prims, meta), +k: List<&2, Word(8n)>) ->
+  {U32.and(Mc.Img.trie.find(meta, k), 255) == Mc.Img.trie.find(prims, k) : U32}:
+  match h:
+    case SI.MetaLowT{fn}:
+      fn(k)
+
+def SI.meta_low.init(+ds: List<&2, Bk.Def>, +refs: Mc.Img.Trie) ->
+  SI.MetaLow(Mc.Img.prims(ds, refs), Mc.Img.prims(ds, refs)):
+  SI.MetaLowT{k => IP.st.prims.byte(ds, refs, k)}
+
+def SI.meta_low.add_meta.go(+prims: Mc.Img.Trie, +meta: Mc.Img.Trie, +k0: List<&2, Word(8n)>, +v0: U32,
+  +k: List<&2, Word(8n)>, +p: U32,
+  hm: SI.MetaLow(prims, meta),
+  +hprim: {U32.and(Mc.Img.trie.find(meta, k0), 255) == 0 : U32},
+  +hv0: {U32.and(v0, 255) == 0 : U32},
+  hc: Or({Mc.Img.trie.find(meta, k) == p : U32}, {k == k0 : List<&2, Word(8n)>} & {p == v0 : U32})
+) -> {U32.and(p, 255) == Mc.Img.trie.find(prims, k) : U32}:
+  match hc:
+    case Inl{+e_old}:
+      Equal.trans(U32, U32.and(p, 255), U32.and(Mc.Img.trie.find(meta, k), 255), Mc.Img.trie.find(prims, k),
+        Equal.cong(U32, U32, z => U32.and(z, 255), p, Mc.Img.trie.find(meta, k), Equal.sym(U32, Mc.Img.trie.find(meta, k), p, e_old)),
+        si.metalow.at(prims, meta, hm, k))
+    case Inr{(ek, ep)}:
+      +epv : {U32.and(p, 255) == 0 : U32} =
+        Equal.trans(U32, U32.and(p, 255), U32.and(v0, 255), 0,
+          Equal.cong(U32, U32, z => U32.and(z, 255), p, v0, ep), hv0)
+      +hp0 : {Mc.Img.trie.find(prims, k0) == 0 : U32} =
+        Equal.trans(U32, Mc.Img.trie.find(prims, k0), U32.and(Mc.Img.trie.find(meta, k0), 255), 0,
+          Equal.sym(U32, U32.and(Mc.Img.trie.find(meta, k0), 255), Mc.Img.trie.find(prims, k0), si.metalow.at(prims, meta, hm, k0)), hprim)
+      +hpk : {Mc.Img.trie.find(prims, k) == 0 : U32} =
+        Equal.trans(U32, Mc.Img.trie.find(prims, k), Mc.Img.trie.find(prims, k0), 0,
+          Equal.cong(List<&2, Word(8n)>, U32, z => Mc.Img.trie.find(prims, z), k, k0, ek), hp0)
+      Equal.trans(U32, U32.and(p, 255), 0, Mc.Img.trie.find(prims, k),
+        epv, Equal.sym(U32, Mc.Img.trie.find(prims, k), 0, hpk))
+
+def SI.meta_low.add_meta(+prims: Mc.Img.Trie, +meta: Mc.Img.Trie, +k0: List<&2, Word(8n)>, +v0: U32,
+  hm: SI.MetaLow(prims, meta),
+  +hprim: {U32.and(Mc.Img.trie.find(meta, k0), 255) == 0 : U32},
+  +hv0: {U32.and(v0, 255) == 0 : U32}
+) -> SI.MetaLow(prims, Mc.Img.trie.add(meta, k0, v0)):
+  SI.MetaLowT{k => SI.meta_low.add_meta.go(prims, meta, k0, v0, k,
+    Mc.Img.trie.find(Mc.Img.trie.add(meta, k0, v0), k), hm, hprim, hv0,
+    Pr.trie.find_add(meta, k0, v0, k, Mc.Img.trie.find(Mc.Img.trie.add(meta, k0, v0), k), {==}))}
+
+def si.not_ne_zero(+v: U32, +h: {U32.is_ne(v, 0) == False{} : Bool}) -> {v == 0 : U32}:
+  K.bool.case(U32.is_zero(v), {v == 0 : U32},
+    +ht => K.u32.is_zero_t(v, ht),
+    +hf => K.bool.tf({v == 0 : U32},
+      (%hf : {Bool.not(_) == False{} : Bool}; h)))
+
+def SI.meta_low.commit(
+  ok: Bool, +prims: Mc.Img.Trie, +ds: List<&2, Bk.Def>, +cid: U32, +bud0: U32, +bud1: U32, +seen: Mc.Img.Trie,
+  +cg: Mc.Img.Trie, +meta: Mc.Img.Trie, +funcs: List<&2, Cg.Cg.Compiled>,
+  +k: List<&2, Word(8n)>, +info: U32, +ar: Nat, +qm: U32, +fn: Cr.Cir.Func,
+  hm: SI.MetaLow(prims, meta),
+  +hprim: {U32.and(Mc.Img.trie.find(meta, k), 255) == 0 : U32},
+  +hv0: {U32.and(Cg.Cg.pack_meta(cid, ar, qm), 255) == 0 : U32}
+) -> SI.MetaLow(prims, SI.acc.meta(Cg.Cg.compile_def.commit(ok, cid, bud0, bud1, seen, cg, meta, funcs, k, info, Cg.Cg.pack_meta(cid, ar, qm), fn, ar))):
+  match ok:
+    case False{}:
+      hm
+    case True{}:
+      SI.meta_low.add_meta(prims, meta, k, Cg.Cg.pack_meta(cid, ar, qm), hm, hprim, hv0)
+
+def SI.meta_low.built(
+  res: Maybe<&2, Cg.Cg.Out>, +prims: Mc.Img.Trie, +ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +ar: Nat, +qm: U32,
+  +cid: U32, +bud: U32, +seen: Mc.Img.Trie, +cg: Mc.Img.Trie, +meta: Mc.Img.Trie, +funcs: List<&2, Cg.Cg.Compiled>,
+  hm: SI.MetaLow(prims, meta),
+  +hprim: {U32.and(Mc.Img.trie.find(meta, k), 255) == 0 : U32}
+) -> SI.MetaLow(prims, SI.acc.meta(Cg.Cg.compile_def.built(res, k, ar, qm, Cg.Cg.pack_meta(cid, ar, qm), cid, bud, seen, cg, meta, funcs))):
+  match res:
+    case None{}:
+      hm
+    case Some{Cg.Cg.Out{+body, +mr, +dp, _, +ue, +ul, +hnt}}:
+      +wrapped = Cg.Cg.wrap_body(ar, ul, body)
+      +bud1 = Cg.Cg.spend.stmt(wrapped, Cg.Cg.spend.nat(15n, bud))
+      +fn : Cr.Cir.Func = Cr.Cir.Func{ar, Cg.Cg.nat_max(mr, Cg.Cg.r.first(ar)),
+        wrapped, [Mc.M.g(Cg.Cg.r.st(ar)), Mc.M.g(Cg.Cg.r.res(ar))], [0, 0]}
+      +info = Cg.Cg.pack_info(cid, ar, qm, dp, Bool.not(ue), hnt)
+      SI.meta_low.commit(U32.is_ne(bud1, 0), prims, ds, cid, bud, bud1, seen, cg, meta, funcs, k, info, ar, qm, fn, hm, hprim,
+        si.pack_meta.lo_zero(cid, ar, qm))
+
+def SI.meta_low.sig(
+  sr: Cg.Cg.SigRes, +prims: Mc.Img.Trie, +ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +v: Bk.Term, +at: U32,
+  +ids: Mc.Img.Trie, +refs: Mc.Img.Trie, +rc: Mc.Img.Trie, +consts: Mc.Img.Trie,
+  +cid: U32, +bud: U32, +seen: Mc.Img.Trie, +cg: Mc.Img.Trie, +meta: Mc.Img.Trie, +funcs: List<&2, Cg.Cg.Compiled>,
+  hm: SI.MetaLow(prims, meta),
+  +hprim: {U32.and(Mc.Img.trie.find(meta, k), 255) == 0 : U32}
+) -> SI.MetaLow(prims, SI.acc.meta(Cg.Cg.compile_def.sig(sr, k, v, at, ids, refs, rc, consts, cid, bud, seen, cg, meta, funcs))):
+  match sr:
+    case Cg.Cg.SigRes.ok{+ar, +qm}:
+      +smeta = Cg.Cg.pack_meta(cid, ar, qm)
+      +ctx : Cg.Cg.Ctx = Cg.Cg.Ctx{k, at, smeta, ar, qm, ids, refs, rc, meta, consts, cg}
+      SI.meta_low.built(
+        Cg.Cg.tres.out(Cg.Cg.tree(128n, ctx, Nil{}, Nil{}, Nil{}, 0n, Cg.Cg.r.first(ar), Cg.Cg.TTask.tree{v})),
+        prims, ds, k, ar, qm, cid, bud, seen, cg, meta, funcs, hm, hprim)
+    case Cg.Cg.SigRes.bad{}:
+      hm
+    case Cg.Cg.SigRes.any{}:
+      hm
+
+def SI.meta_low.if(
+  ok: Bool, +prims: Mc.Img.Trie, +ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +v: Bk.Term, +at: U32,
+  +ids: Mc.Img.Trie, +refs: Mc.Img.Trie, +rc: Mc.Img.Trie, +consts: Mc.Img.Trie,
+  +cid: U32, +bud: U32, +seen: Mc.Img.Trie, +cg: Mc.Img.Trie, +meta: Mc.Img.Trie, +funcs: List<&2, Cg.Cg.Compiled>,
+  hm: SI.MetaLow(prims, meta),
+  hprim: @+hok:{ok == True{} : Bool} -> {U32.and(Mc.Img.trie.find(meta, k), 255) == 0 : U32}
+) -> SI.MetaLow(prims, SI.acc.meta(Cg.Cg.compile_def.if(ok, k, v, at, ids, refs, rc, consts, cid, bud, seen, cg, meta, funcs))):
+  match ok:
+    case False{}:
+      hm
+    case True{}:
+      SI.meta_low.sig(Cg.Cg.sig.go(v, 0n, 0n, 0), prims, ds, k, v, at, ids, refs, rc, consts, cid, bud, seen, cg, meta, funcs,
+        hm, hprim({==}))
+
+def SI.meta_low.step(
+  +ds: List<&2, Bk.Def>, +prims: Mc.Img.Trie, +k: List<&2, Word(8n)>, +v: Bk.Term, +at: U32, +sz: U32,
+  +ids: Mc.Img.Trie, +refs: Mc.Img.Trie, +rc: Mc.Img.Trie, +consts: Mc.Img.Trie, acc: Cg.Cg.LoopAcc,
+  hm: SI.MetaLow(prims, SI.acc.meta(acc))
+) -> SI.MetaLow(prims, SI.acc.meta(Cg.Cg.compile_def(k, v, at, sz, ids, refs, rc, consts, acc))):
+  match acc:
+    case Cg.Cg.LoopAcc{+cid, +bud, +seen, +cg, +meta, +funcs}:
+      +is_dup = U32.is_ne(Mc.Img.trie.find(seen, k), 0)
+      +seen1 = Mc.Img.trie.add(seen, k, 1)
+      +is_prim = U32.is_ne(U32.and(Mc.Img.trie.find(meta, k), 255), 0)
+      +ok_size = U32.is_le(sz, 640) && U32.is_lt(cid, 8000)
+      +takes = Cg.Cg.takes_term(v)
+      +ok = Bool.not(is_dup) && Bool.not(is_prim) && ok_size && takes
+      SI.meta_low.if(ok, prims, ds, k, v, at, ids, refs, rc, consts, cid, bud, seen1, cg, meta, funcs, hm,
+        +hok => (
+          +ht = K.bool.and_r((Bool.not(is_dup) && Bool.not(is_prim)) && ok_size, takes, hok)
+          +hl = K.bool.and_l((Bool.not(is_dup) && Bool.not(is_prim)) && ok_size, takes, hok)
+          +hpair = K.bool.and_l(Bool.not(is_dup) && Bool.not(is_prim), ok_size, hl)
+          +hnp = K.bool.and_r(Bool.not(is_dup), Bool.not(is_prim), hpair)
+          +hne = K.bool.not_t(is_prim, hnp)
+          si.not_ne_zero(U32.and(Mc.Img.trie.find(meta, k), 255), hne)))
+
+def SI.meta_low.defs(
+  dl: List<&2, Bk.Def>, el: List<&2, Mc.Img.Def>, +ds: List<&2, Bk.Def>, +prims: Mc.Img.Trie,
+  +ids: Mc.Img.Trie, +refs: Mc.Img.Trie, +rc: Mc.Img.Trie, +consts: Mc.Img.Trie, +acc: Cg.Cg.LoopAcc,
+  hm: SI.MetaLow(prims, SI.acc.meta(acc))
+) -> SI.MetaLow(prims, SI.acc.meta(Cg.Cg.compile_defs(dl, el, ids, refs, rc, consts, acc))):
+  match dl el:
+    case Con{Bk.Def{+k, _, +v, _}, rds} Con{Mc.Img.Def{_, +at, +upto}, res}:
+      +acc1 = Cg.Cg.compile_def(k, v, at, U32.sub(upto, at), ids, refs, rc, consts, acc)
+      SI.meta_low.defs(rds, res, ds, prims, ids, refs, rc, consts, acc1,
+        SI.meta_low.step(ds, prims, k, v, at, U32.sub(upto, at), ids, refs, rc, consts, acc, hm))
+    case Nil{} _:
+      hm
+    case Con{_, _} Nil{}:
+      hm
+
+def SI.meta_low.ok(+ds: List<&2, Bk.Def>) -> SI.MetaLow(SI.prims(ds), SI.meta(ds)):
+  SI.meta_low.defs(ds, SI.es(ds), ds, SI.prims(ds), SI.ids(ds), SI.refs(ds), SI.rc(ds), SI.consts(ds),
+    Cg.Cg.LoopAcc{1, 524288, Mc.Img.Trie.none{}, Mc.Img.Trie.none{}, SI.prims(ds), Nil{}},
+    SI.meta_low.init(ds, SI.refs(ds)))
 
 # =============================================================================
 # Section 1: SameNonRef, CellRel, ImgOK(x, meta, m), ImgOK.frame, ImgOK.ref
@@ -473,6 +647,7 @@ type SI.CellPair<+c0: Cr.Cir.Cell, +c1: Cr.Cir.Cell, +ts: List<&2, Bk.Term>, +me
     f1: {Cr.Cir.Cell.get(1n, c1) == Cr.Cir.Cell.get(1n, c0) : U32},
     f2: {Cr.Cir.Cell.get(2n, c1) == Cr.Cir.Cell.get(2n, c0) : U32},
     f3: {Bool.pick(U32, SI.cell.isref(c0), Cr.Cir.Cell.get(3n, c0), Cr.Cir.Cell.get(3n, c1)) == Cr.Cir.Cell.get(3n, c0) : U32},
+    strip: {VM.StripCell(c1) == c0 : Cr.Cir.Cell},
     ref: {SI.cell.refok(meta, c0, c1, List.head(&2, Bk.Term, ts)) == True{} : Bool}
   }
 
@@ -602,7 +777,7 @@ def si.at.of_pair(+x: Hp.Cx, +meta: Mc.Img.Trie, +at: U32, +q: U32, +c0: Cr.Cir.
   +himg_hd: {Hp.V.img.at(Hp.Cx.img(x), at) == List.head(&2, Bk.Term, ts) : Maybe<&2, Bk.Term>}) ->
   SI.AtC<x, meta, q, c0, c1>:
   match hp:
-    case SI.CellPair{+p0, +p1, +p2, +p3, +pref}:
+    case SI.CellPair{+p0, +p1, +p2, +p3, +_, +pref}:
       +hle_q : N.Le(U32.to_nat(q), U32.to_nat(Hp.Cx.im(x))) =
         (%eaq : N.Le(U32.to_nat(_), U32.to_nat(Hp.Cx.im(x))); hle_im)
       +hnlt = IP.img.u32.nlt_of_le(Hp.Cx.im(x), q, hle_q)
@@ -1394,10 +1569,10 @@ def si.vaux.lift(
 # Lift Hp.V.build when tag != 1n (produces the exact same term in m1 as in m0)
 def si.vbuild.lift_nonref(
   tag: Nat, +x: Hp.Cx, +m0: Cr.Cir.Cells, +m1: Cr.Cir.Cells, +c: U32, +d: Nat, +q: Bk.Quan,
-  -r20: Nat -> Maybe<&2, Bk.Term>, -r30: Nat -> Maybe<&2, Bk.Term>,
-  -r3p0: U32 -> Nat -> Nat -> (Bk.Term -> Bk.Term -> Maybe<&2, Bk.Term>) -> Maybe<&2, Bk.Term>,
-  -r21: Nat -> Maybe<&2, Bk.Term>, -r31: Nat -> Maybe<&2, Bk.Term>,
-  -r3p1: U32 -> Nat -> Nat -> (Bk.Term -> Bk.Term -> Maybe<&2, Bk.Term>) -> Maybe<&2, Bk.Term>,
+  r20: Nat -> Maybe<&2, Bk.Term>, r30: Nat -> Maybe<&2, Bk.Term>,
+  r3p0: U32 -> Nat -> Nat -> (Bk.Term -> Bk.Term -> Maybe<&2, Bk.Term>) -> Maybe<&2, Bk.Term>,
+  r21: Nat -> Maybe<&2, Bk.Term>, r31: Nat -> Maybe<&2, Bk.Term>,
+  r3p1: U32 -> Nat -> Nat -> (Bk.Term -> Bk.Term -> Maybe<&2, Bk.Term>) -> Maybe<&2, Bk.Term>,
   +t: Bk.Term, +hsnr: SI.SameNonRef<m0, m1>,
   +hnt: {U32.is_eq(Hp.Tg(m0, c), Mc.T.ref()) == False{} : Bool},
   +hne1: {Nat.is_eq(tag, 1n) == False{} : Bool},
@@ -1481,8 +1656,8 @@ def si.vbuild.lift_nonref(
       hb0
     case 22n:
       si.vmk2.lift(h => tl => Hp.V.con(h, tl), r20(d), r30(d), r21(d), r31(d), t, hb0, l2(d), l3(hnt, d))
-    case 23n+_:
-      Empty.absurd({Hp.V.build(23n+_, x, m1, c, d, q, r21, r31, r3p1) == Some{t} : Maybe<&2, Bk.Term>},
+    case 23n+(+p):
+      Empty.absurd({Hp.V.build(23n+p, x, m1, c, d, q, r21, r31, r3p1) == Some{t} : Maybe<&2, Bk.Term>},
         si.some.ne(Bk.Term, t, hb0))
 
 def si.vref.inv(ins: Bool, r: Maybe<&2, Bk.Term>, +t: Bk.Term,
@@ -1855,8 +2030,24 @@ def si.term.refmeta.zero(+meta: Mc.Img.Trie, +v: U32, t: Bk.Term, +hz: {U32.is_z
   match t:
     case Bk.Term.Ref{+k}:
       K.bool.or_l(U32.is_zero(v), U32.is_eq(v, Mc.Img.trie.find(meta, k)), hz)
-    case _:
-      {==}
+    case Bk.Term.Var{_}: {==}
+    case Bk.Term.Ann{_, _}: {==}
+    case Bk.Term.Let{_, _, _}: {==}
+    case Bk.Term.Typ{_}: {==}
+    case Bk.Term.Min{_, _}: {==}
+    case Bk.Term.All{_, _, _}: {==}
+    case Bk.Term.Lam{_, _}: {==}
+    case Bk.Term.App{_, _, _}: {==}
+    case Bk.Term.Sig{_, _, _}: {==}
+    case Bk.Term.Tup{_, _, _}: {==}
+    case Bk.Term.Prj{_}: {==}
+    case Bk.Term.Enu{_}: {==}
+    case Bk.Term.Lab{_}: {==}
+    case Bk.Term.Mat{_, _, _}: {==}
+    case Bk.Term.Efq{}: {==}
+    case Bk.Term.Eql{_, _, _}: {==}
+    case Bk.Term.Rfl{}: {==}
+    case Bk.Term.Rwt{_, _, _}: {==}
 
 def si.mb.refmeta.zero(+meta: Mc.Img.Trie, +v: U32, mt: Maybe<&2, Bk.Term>, +hz: {U32.is_zero(v) == True{} : Bool}) ->
   {SI.mb.refmeta(meta, v, mt) == True{} : Bool}:
@@ -1881,11 +2072,43 @@ def si.cell.refok.same(+meta: Mc.Img.Trie, +c: Cr.Cir.Cell, mt: Maybe<&2, Bk.Ter
         {Bool.or(Bool.not(_), SI.mb.refmeta(meta, Cr.Cir.Cell.get(3n, c), mt)) == True{} : Bool}
       {==})
 
+def si.cell_pair.same.strip(+c: Cr.Cir.Cell,
+  +h: {Bool.not(U32.is_eq(U32.and(Cr.Cir.Cell.get(0n, c), 63), Mc.T.ref())) || U32.is_zero(Cr.Cir.Cell.get(3n, c)) == True{} : Bool}) ->
+  {VM.StripCell(c) == c : Cr.Cir.Cell}:
+  match c:
+    case Cr.Cir.Cell{+f0, +f1, +f2, +f3}:
+      +hc = h
+      K.bool.case(U32.is_eq(U32.and(f0, 63), Mc.T.ref()),
+        {VM.StripCell(Cr.Cir.Cell{f0, f1, f2, f3}) == Cr.Cir.Cell{f0, f1, f2, f3} : Cr.Cir.Cell},
+        +ht => (
+          +hn0 : {Bool.not(U32.is_eq(U32.and(f0, 63), Mc.T.ref())) == False{} : Bool} =
+            Equal.cong(Bool, Bool, z => Bool.not(z), U32.is_eq(U32.and(f0, 63), Mc.T.ref()), True{}, ht)
+          +hz : {U32.is_zero(f3) == True{} : Bool} =
+            K.bool.case(U32.is_zero(f3), {U32.is_zero(f3) == True{} : Bool},
+              +hzt => hzt,
+              +hzf => K.bool.ff({U32.is_zero(f3) == True{} : Bool},
+                Equal.trans(Bool, False{},
+                  Bool.or(Bool.not(U32.is_eq(U32.and(f0, 63), Mc.T.ref())), U32.is_zero(f3)), True{},
+                  Equal.sym(Bool, Bool.or(Bool.not(U32.is_eq(U32.and(f0, 63), Mc.T.ref())), U32.is_zero(f3)), False{},
+                    K.bool.or_f(Bool.not(U32.is_eq(U32.and(f0, 63), Mc.T.ref())), U32.is_zero(f3), hn0, hzf)),
+                  hc)))
+          +ez = K.u32.is_zero_t(f3, hz)
+          +eand : {U32.and(f3, 255) == f3 : U32} =
+            Equal.trans(U32, U32.and(f3, 255), U32.and(0, 255), f3,
+              Equal.cong(U32, U32, z => U32.and(z, 255), f3, 0, ez),
+              Equal.trans(U32, U32.and(0, 255), 0, f3, {==}, Equal.sym(U32, f3, 0, ez)))
+          %Equal.sym(Bool, U32.is_eq(U32.and(f0, 63), Mc.T.ref()), True{}, ht) :
+            {Bool.pick(Cr.Cir.Cell, _, Cr.Cir.Cell{f0, f1, f2, U32.and(f3, 255)}, Cr.Cir.Cell{f0, f1, f2, f3}) ==
+              Cr.Cir.Cell{f0, f1, f2, f3} : Cr.Cir.Cell}
+          Equal.cong(U32, Cr.Cir.Cell, z => Cr.Cir.Cell{f0, f1, f2, z}, U32.and(f3, 255), f3, eand)),
+        +hf => (
+          VM.vm.strip_cell_non_ref(Cr.Cir.Cell{f0, f1, f2, f3}, hf)))
+
 def si.cell_pair.same(+c: Cr.Cir.Cell, +ts: List<&2, Bk.Term>, +meta: Mc.Img.Trie,
   +h: {Bool.not(U32.is_eq(U32.and(Cr.Cir.Cell.get(0n, c), 63), Mc.T.ref())) || U32.is_zero(Cr.Cir.Cell.get(3n, c)) == True{} : Bool}) ->
   SI.CellPair<c, c, ts, meta>:
   SI.CellPair{{==}, {==}, {==}, si.pick_same(U32, SI.cell.isref(c), Cr.Cir.Cell.get(3n, c)),
-    si.cell.refok.same(meta, c, List.head(&2, Bk.Term, ts), h)}
+    si.cell_pair.same.strip(c, h), si.cell.refok.same(meta, c, List.head(&2, Bk.Term, ts), h)}
 
 def si.cell_pair.same_nr(+c: Cr.Cir.Cell, +ts: List<&2, Bk.Term>, +meta: Mc.Img.Trie,
   +hnt: {U32.is_eq(U32.and(Cr.Cir.Cell.get(0n, c), 63), Mc.T.ref()) == False{} : Bool}) ->
@@ -1894,9 +2117,11 @@ def si.cell_pair.same_nr(+c: Cr.Cir.Cell, +ts: List<&2, Bk.Term>, +meta: Mc.Img.
     K.bool.or_l(Bool.not(U32.is_eq(U32.and(Cr.Cir.Cell.get(0n, c), 63), Mc.T.ref())), U32.is_zero(Cr.Cir.Cell.get(3n, c)),
       K.bool.not_f(U32.is_eq(U32.and(Cr.Cir.Cell.get(0n, c), 63), Mc.T.ref()), hnt)))
 
-def si.cell_pair.ref(+f2: U32, +p0: U32, +k: List<&2, Word(8n)>, +tail: List<&2, Bk.Term>, +meta: Mc.Img.Trie) ->
+def si.cell_pair.ref(+f2: U32, +p0: U32, +k: List<&2, Word(8n)>, +tail: List<&2, Bk.Term>, +meta: Mc.Img.Trie,
+  +hlow: {U32.and(Mc.Img.trie.find(meta, k), 255) == p0 : U32}) ->
   SI.CellPair<Cr.Cir.Cell{1025, 0, f2, p0}, Cr.Cir.Cell{1025, 0, f2, Mc.Img.trie.find(meta, k)}, Con{Bk.Term.Ref{k}, tail}, meta>:
   SI.CellPair{{==}, {==}, {==}, {==},
+    Equal.cong(U32, Cr.Cir.Cell, z => Cr.Cir.Cell{1025, 0, f2, z}, U32.and(Mc.Img.trie.find(meta, k), 255), p0, hlow),
     K.bool.or_r(U32.is_zero(Mc.Img.trie.find(meta, k)), U32.is_eq(Mc.Img.trie.find(meta, k), Mc.Img.trie.find(meta, k)),
       IP.img.u32.eq_refl(Mc.Img.trie.find(meta, k)))}
 
@@ -1909,7 +2134,7 @@ def si.labels.list_rel(n: Nat, +i: U32, +r0: List<&2, Cr.Cir.Cell>, +r1: List<&2
     case 0n:
       hr
     case 1n+p:
-      SI.And{si.cell_pair.same(Cr.Cir.Cell{1805, 0, i, 0}, ts, meta, {==}),
+      SI.And{si.cell_pair.same(Cr.Cir.Cell{1549, 0, i, 0}, ts, meta, {==}),
         si.labels.list_rel(p, U32.inc(i), r0, r1, List.tail(&2, Bk.Term, ts), meta, hr)}
 
 def si.bytes.list_rel(n: Nat, +i: U32, +r0: List<&2, Cr.Cir.Cell>, +r1: List<&2, Cr.Cir.Cell>,
@@ -1957,31 +2182,31 @@ def si.table.list_rel(+r0: List<&2, Cr.Cir.Cell>, +r1: List<&2, Cr.Cir.Cell>,
   +t22 = List.tail(&2, Bk.Term, t21)
   +t23 = List.tail(&2, Bk.Term, t22)
   +t24 = List.tail(&2, Bk.Term, t23)
-  si.tentry.list_rel(0, 0, 0, _, _, ts, meta,
-  si.tentry.list_rel(0, 0, 0, _, _, t1, meta,
-  si.tentry.list_rel(3, 0, 0, _, _, t2, meta,
-  si.tentry.list_rel(3, 4, 0, _, _, t3, meta,
-  si.tentry.list_rel(1, 0, 1, _, _, t4, meta,
-  si.tentry.list_rel(3, 0, 0, _, _, t5, meta,
-  si.tentry.list_rel(3, 4, 1, _, _, t6, meta,
-  si.tentry.list_rel(1, 1, 1, _, _, t7, meta,
-  si.tentry.list_rel(3, 0, 0, _, _, t8, meta,
-  si.tentry.list_rel(3, 4, 1, _, _, t9, meta,
-  si.tentry.list_rel(3, 0, 0, _, _, t10, meta,
-  si.tentry.list_rel(1, 0, 1, _, _, t11, meta,
-  si.tentry.list_rel(0, 0, 1, _, _, t12, meta,
-  si.tentry.list_rel(0, 0, 1, _, _, t13, meta,
-  si.tentry.list_rel(2, 0, 1, _, _, t14, meta,
-  si.tentry.list_rel(0, 0, 1, _, _, t15, meta,
-  si.tentry.list_rel(3, 0, 1, _, _, t16, meta,
-  si.tentry.list_rel(0, 0, 1, _, _, t17, meta,
-  si.tentry.list_rel(3, 0, 0, _, _, t18, meta,
-  si.tentry.list_rel(0, 0, 1, _, _, t19, meta,
-  si.tentry.list_rel(0, 0, 1, _, _, t20, meta,
-  si.tentry.list_rel(0, 0, 1, _, _, t21, meta,
-  si.tentry.list_rel(3, 0, 1, _, _, t22, meta,
-  si.tentry.list_rel(3, 0, 0, _, _, t23, meta,
-  si.tentry.list_rel(3, 2, 0, r0, r1, t24, meta, hr)))))))))))))))))))))))))
+  SI.And{si.cell_pair.same(Cr.Cir.Cell{0, 0, 0, 0}, ts, meta, {==}),
+  SI.And{si.cell_pair.same(Cr.Cir.Cell{0, 0, 0, 0}, t1, meta, {==}),
+  SI.And{si.cell_pair.same(Cr.Cir.Cell{0, 3, 0, 0}, t2, meta, {==}),
+  SI.And{si.cell_pair.same(Cr.Cir.Cell{0, 3, 4, 0}, t3, meta, {==}),
+  SI.And{si.cell_pair.same(Cr.Cir.Cell{0, 1, 0, 1}, t4, meta, {==}),
+  SI.And{si.cell_pair.same(Cr.Cir.Cell{0, 3, 0, 0}, t5, meta, {==}),
+  SI.And{si.cell_pair.same(Cr.Cir.Cell{0, 3, 4, 1}, t6, meta, {==}),
+  SI.And{si.cell_pair.same(Cr.Cir.Cell{0, 1, 1, 1}, t7, meta, {==}),
+  SI.And{si.cell_pair.same(Cr.Cir.Cell{0, 3, 0, 0}, t8, meta, {==}),
+  SI.And{si.cell_pair.same(Cr.Cir.Cell{0, 3, 4, 1}, t9, meta, {==}),
+  SI.And{si.cell_pair.same(Cr.Cir.Cell{0, 3, 0, 0}, t10, meta, {==}),
+  SI.And{si.cell_pair.same(Cr.Cir.Cell{0, 1, 0, 1}, t11, meta, {==}),
+  SI.And{si.cell_pair.same(Cr.Cir.Cell{0, 0, 0, 1}, t12, meta, {==}),
+  SI.And{si.cell_pair.same(Cr.Cir.Cell{0, 0, 0, 1}, t13, meta, {==}),
+  SI.And{si.cell_pair.same(Cr.Cir.Cell{0, 2, 0, 1}, t14, meta, {==}),
+  SI.And{si.cell_pair.same(Cr.Cir.Cell{0, 0, 0, 1}, t15, meta, {==}),
+  SI.And{si.cell_pair.same(Cr.Cir.Cell{0, 3, 0, 1}, t16, meta, {==}),
+  SI.And{si.cell_pair.same(Cr.Cir.Cell{0, 0, 0, 1}, t17, meta, {==}),
+  SI.And{si.cell_pair.same(Cr.Cir.Cell{0, 3, 0, 0}, t18, meta, {==}),
+  SI.And{si.cell_pair.same(Cr.Cir.Cell{0, 0, 0, 1}, t19, meta, {==}),
+  SI.And{si.cell_pair.same(Cr.Cir.Cell{0, 0, 0, 1}, t20, meta, {==}),
+  SI.And{si.cell_pair.same(Cr.Cir.Cell{0, 0, 0, 1}, t21, meta, {==}),
+  SI.And{si.cell_pair.same(Cr.Cir.Cell{0, 3, 0, 1}, t22, meta, {==}),
+  SI.And{si.cell_pair.same(Cr.Cir.Cell{0, 3, 0, 0}, t23, meta, {==}),
+  SI.And{si.cell_pair.same(Cr.Cir.Cell{0, 3, 2, 0}, t24, meta, {==}), hr}}}}}}}}}}}}}}}}}}}}}}}}}
 
 def si.drop.add(a: Nat, +b: Nat, -A: Data, +xs: List<&2, A>) ->
   {IP.st.Drop(A, Nat.add(a, b), xs) == IP.st.Drop(A, b, IP.st.Drop(A, a, xs)) : List<&2, A>}:
@@ -2012,7 +2237,25 @@ def si.prefix.list_rel(+main: U32, +r0: List<&2, Cr.Cir.Cell>, +r1: List<&2, Cr.
       si.drop.add(256n, 25n, Bk.Term, t26))
   +hr2 : SI.ListRel(r0, r1, IP.st.Drop(Bk.Term, 25n, t282), meta) =
     (%e282 : SI.ListRel(r0, r1, _, meta); hr)
-  si.labels.list_rel(17n, 0, _, _, ts, meta,
+  +tail0 = Mc.Img.pair(Mc.I.lab(Mc.N.nil()), Mc.I.lab(Mc.N.unit()),
+    Mc.Img.pair(Mc.I.lab(Mc.N.true()), Mc.I.lab(Mc.N.unit()),
+    Mc.Img.pair(Mc.I.lab(Mc.N.false()), Mc.I.lab(Mc.N.unit()),
+    Mc.Img.cell(1875, 0, 0,
+    Mc.Img.cell(1877, 0, 0,
+    Mc.Img.pair(Mc.I.lab(Mc.N.lt()), Mc.I.lab(Mc.N.unit()),
+    Mc.Img.pair(Mc.I.lab(Mc.N.eq()), Mc.I.lab(Mc.N.unit()),
+    Mc.Img.pair(Mc.I.lab(Mc.N.gt()), Mc.I.lab(Mc.N.unit()),
+    Mc.Img.cell(1025, main, 0, Mc.Img.bytes(256n, 0, Mc.Img.table(r0)))))))))))
+  +tail1 = Mc.Img.pair(Mc.I.lab(Mc.N.nil()), Mc.I.lab(Mc.N.unit()),
+    Mc.Img.pair(Mc.I.lab(Mc.N.true()), Mc.I.lab(Mc.N.unit()),
+    Mc.Img.pair(Mc.I.lab(Mc.N.false()), Mc.I.lab(Mc.N.unit()),
+    Mc.Img.cell(1875, 0, 0,
+    Mc.Img.cell(1877, 0, 0,
+    Mc.Img.pair(Mc.I.lab(Mc.N.lt()), Mc.I.lab(Mc.N.unit()),
+    Mc.Img.pair(Mc.I.lab(Mc.N.eq()), Mc.I.lab(Mc.N.unit()),
+    Mc.Img.pair(Mc.I.lab(Mc.N.gt()), Mc.I.lab(Mc.N.unit()),
+    Mc.Img.cell(1025, main, 0, Mc.Img.bytes(256n, 0, Mc.Img.table(r1)))))))))))
+  si.labels.list_rel(17n, 0, tail0, tail1, ts, meta,
     SI.And{si.cell_pair.same(Cr.Cir.Cell{1866, 0, Mc.I.lab(Mc.N.nil()), Mc.I.lab(Mc.N.unit())}, t17, meta, {==}),
     SI.And{si.cell_pair.same(Cr.Cir.Cell{1866, 0, Mc.I.lab(Mc.N.true()), Mc.I.lab(Mc.N.unit())}, t18, meta, {==}),
     SI.And{si.cell_pair.same(Cr.Cir.Cell{1866, 0, Mc.I.lab(Mc.N.false()), Mc.I.lab(Mc.N.unit())}, t19, meta, {==}),
@@ -2022,7 +2265,7 @@ def si.prefix.list_rel(+main: U32, +r0: List<&2, Cr.Cir.Cell>, +r1: List<&2, Cr.
     SI.And{si.cell_pair.same(Cr.Cir.Cell{1866, 0, Mc.I.lab(Mc.N.eq()), Mc.I.lab(Mc.N.unit())}, t23, meta, {==}),
     SI.And{si.cell_pair.same(Cr.Cir.Cell{1866, 0, Mc.I.lab(Mc.N.gt()), Mc.I.lab(Mc.N.unit())}, t24, meta, {==}),
     SI.And{si.cell_pair.same(Cr.Cir.Cell{1025, 0, main, 0}, t25, meta, {==}),
-    si.bytes.list_rel(256n, 0, _, _, t26, meta,
+    si.bytes.list_rel(256n, 0, Mc.Img.table(r0), Mc.Img.table(r1), t26, meta,
     si.table.list_rel(r0, r1, t282, meta, hr2))}}}}}}}}})
 
 # Header / fold non-Ref helpers for Mc.Img.go
@@ -2175,17 +2418,16 @@ def si.cong2(-A: Data, -B: Data, -C: Data, f: A -> B -> C, +a1: A, +a0: A, +b1: 
   {==}
 
 def si.go.rel.tup(
-  m: Maybe<&2, Cr.Cir.Cell>, +t: Bk.Term, +upto0: U32, +upto1: U32, +eu: {upto1 == upto0 : U32},
+  m: Maybe<&2, Cr.Cir.Cell>, +t: Bk.Term, +a: Bk.Term, +b: Bk.Term, +upto0: U32, +upto1: U32, +eu: {upto1 == upto0 : U32},
   +acc0: List<&2, Cr.Cir.Cell>, +acc1: List<&2, Cr.Cir.Cell>, +tail: List<&2, Bk.Term>, +meta: Mc.Img.Trie,
   +em: {Mc.Img.fold(t) == m : Maybe<&2, Cr.Cir.Cell>},
   +hacc: SI.ListRel(acc0, acc1, tail, meta),
   -f0: List<&2, Cr.Cir.Cell> -> Mc.Img.Out,
   -f1: List<&2, Cr.Cir.Cell> -> Mc.Img.Out,
-  -ts_none: List<&2, Bk.Term>,
-  +hnone: SI.And<SI.OutEq<f0(acc0), f1(acc1)>, SI.ListRel(Mc.Img.Out.cells(f0(acc0)), Mc.Img.Out.cells(f1(acc1)), ts_none, meta)>
+  +hnone: SI.And<SI.OutEq<f0(acc0), f1(acc1)>, SI.ListRel(Mc.Img.Out.cells(f0(acc0)), Mc.Img.Out.cells(f1(acc1)), Con{t, I.Cx.pre(a, I.Cx.pre(b, tail))}, meta)>
 ) -> SI.And<SI.OutEq<Mc.Img.go.tup(m, upto0, acc0, f0), Mc.Img.go.tup(m, upto1, acc1, f1)>,
             SI.ListRel(Mc.Img.Out.cells(Mc.Img.go.tup(m, upto0, acc0, f0)), Mc.Img.Out.cells(Mc.Img.go.tup(m, upto1, acc1, f1)),
-              I.Cx.pre.tup(m, t, tail, _ => ts_none), meta)>:
+              I.Cx.pre.tup(m, t, tail, ac => Con{t, I.Cx.pre(a, I.Cx.pre(b, ac))}), meta)>:
   match m:
     case Some{+cell}:
       SI.And{SI.OutEq{Equal.cong(U32, U32, z => U32.sub(z, 1), upto1, upto0, eu), {==}, {==}, {==}},
@@ -2193,8 +2435,16 @@ def si.go.rel.tup(
     case None{}:
       hnone
 
+def SI.GoR(+ids: Mc.Img.Trie, +refs: Mc.Img.Trie, +prims: Mc.Img.Trie, +meta: Mc.Img.Trie,
+  +upto0: U32, +upto1: U32, +acc0: List<&2, Cr.Cir.Cell>, +acc1: List<&2, Cr.Cir.Cell>,
+  +tail: List<&2, Bk.Term>, +t: Bk.Term) -> Data:
+  SI.And<SI.OutEq<Mc.Img.go(t, ids, refs, prims, upto0, acc0), Mc.Img.go(t, ids, refs, meta, upto1, acc1)>,
+    SI.ListRel(Mc.Img.Out.cells(Mc.Img.go(t, ids, refs, prims, upto0, acc0)),
+      Mc.Img.Out.cells(Mc.Img.go(t, ids, refs, meta, upto1, acc1)), I.Cx.pre(t, tail), meta)>
+
 def si.go.rel(
   t: Bk.Term, +ids: Mc.Img.Trie, +refs: Mc.Img.Trie, +prims: Mc.Img.Trie, +meta: Mc.Img.Trie,
+  +hlow: SI.MetaLow(prims, meta),
   +upto0: U32, +upto1: U32, +eu: {upto1 == upto0 : U32},
   +acc0: List<&2, Cr.Cir.Cell>, +acc1: List<&2, Cr.Cir.Cell>, +tail: List<&2, Bk.Term>,
   +hacc: SI.ListRel(acc0, acc1, tail, meta)
@@ -2210,16 +2460,16 @@ def si.go.rel(
           Con{Bk.Term.Var{i}, tail}, meta, si.header.not_ref(Mc.T.var(), 0, 1024, fv, {==}, {==})), hacc}}
     case Bk.Term.Ref{+k}:
       SI.And{SI.OutEq{Equal.cong(U32, U32, z => U32.sub(z, 1), upto1, upto0, eu), {==}, {==}, {==}},
-        SI.And{si.cell_pair.ref(Mc.Img.trie.find(refs, k), Mc.Img.trie.find(prims, k), k, tail, meta), hacc}}
+        SI.And{si.cell_pair.ref(Mc.Img.trie.find(refs, k), Mc.Img.trie.find(prims, k), k, tail, meta, si.metalow.at(prims, meta, hlow, k)), hacc}}
     case Bk.Term.Ann{+x, +y}:
       +oy0 = Mc.Img.go(y, ids, refs, prims, upto0, acc0)
       +oy1 = Mc.Img.go(y, ids, refs, meta, upto1, acc1)
-      si.go.rel.elim(oy0, oy1, I.Cx.pre(y, tail), meta, _, si.go.rel(y, ids, refs, prims, meta, upto0, upto1, eu, acc0, acc1, tail, hacc),
+      si.go.rel.elim(oy0, oy1, I.Cx.pre(y, tail), meta, SI.GoR(ids, refs, prims, meta, upto0, upto1, acc0, acc1, tail, Bk.Term.Ann{x, y}) , si.go.rel(y, ids, refs, prims, meta, hlow, upto0, upto1, eu, acc0, acc1, tail, hacc),
         +ey_at => +ey_fv => +_ => +_ => +hry =>
           +ox0 = Mc.Img.go(x, ids, refs, prims, Mc.Img.Out.at(oy0), Mc.Img.Out.cells(oy0))
           +ox1 = Mc.Img.go(x, ids, refs, meta, Mc.Img.Out.at(oy1), Mc.Img.Out.cells(oy1))
-          si.go.rel.elim(ox0, ox1, I.Cx.pre(x, I.Cx.pre(y, tail)), meta, _,
-            si.go.rel(x, ids, refs, prims, meta, Mc.Img.Out.at(oy0), Mc.Img.Out.at(oy1), ey_at, Mc.Img.Out.cells(oy0), Mc.Img.Out.cells(oy1), I.Cx.pre(y, tail), hry),
+          si.go.rel.elim(ox0, ox1, I.Cx.pre(x, I.Cx.pre(y, tail)), meta, SI.GoR(ids, refs, prims, meta, upto0, upto1, acc0, acc1, tail, Bk.Term.Ann{x, y}) ,
+            si.go.rel(x, ids, refs, prims, meta, hlow, Mc.Img.Out.at(oy0), Mc.Img.Out.at(oy1), ey_at, Mc.Img.Out.cells(oy0), Mc.Img.Out.cells(oy1), I.Cx.pre(y, tail), hry),
             +ex_at => +ex_fv => +_ => +_ => +hrx =>
               si.go.rel.mk_node(U32.sub(Mc.Img.Out.at(ox0), 1), U32.sub(Mc.Img.Out.at(ox1), 1), Mc.T.ann(), 0, 1024, 1024,
                 U32.max(Mc.Img.Out.fv(ox0), Mc.Img.Out.fv(oy0)), U32.max(Mc.Img.Out.fv(ox1), Mc.Img.Out.fv(oy1)),
@@ -2231,12 +2481,12 @@ def si.go.rel(
     case Bk.Term.Let{+q, +v, +f}:
       +of0 = Mc.Img.go(f, ids, refs, prims, upto0, acc0)
       +of1 = Mc.Img.go(f, ids, refs, meta, upto1, acc1)
-      si.go.rel.elim(of0, of1, I.Cx.pre(f, tail), meta, _, si.go.rel(f, ids, refs, prims, meta, upto0, upto1, eu, acc0, acc1, tail, hacc),
+      si.go.rel.elim(of0, of1, I.Cx.pre(f, tail), meta, SI.GoR(ids, refs, prims, meta, upto0, upto1, acc0, acc1, tail, Bk.Term.Let{q, v, f}) , si.go.rel(f, ids, refs, prims, meta, hlow, upto0, upto1, eu, acc0, acc1, tail, hacc),
         +ef_at => +ef_fv => +_ => +_ => +hrf =>
           +ov0 = Mc.Img.go(v, ids, refs, prims, Mc.Img.Out.at(of0), Mc.Img.Out.cells(of0))
           +ov1 = Mc.Img.go(v, ids, refs, meta, Mc.Img.Out.at(of1), Mc.Img.Out.cells(of1))
-          si.go.rel.elim(ov0, ov1, I.Cx.pre(v, I.Cx.pre(f, tail)), meta, _,
-            si.go.rel(v, ids, refs, prims, meta, Mc.Img.Out.at(of0), Mc.Img.Out.at(of1), ef_at, Mc.Img.Out.cells(of0), Mc.Img.Out.cells(of1), I.Cx.pre(f, tail), hrf),
+          si.go.rel.elim(ov0, ov1, I.Cx.pre(v, I.Cx.pre(f, tail)), meta, SI.GoR(ids, refs, prims, meta, upto0, upto1, acc0, acc1, tail, Bk.Term.Let{q, v, f}) ,
+            si.go.rel(v, ids, refs, prims, meta, hlow, Mc.Img.Out.at(of0), Mc.Img.Out.at(of1), ef_at, Mc.Img.Out.cells(of0), Mc.Img.Out.cells(of1), I.Cx.pre(f, tail), hrf),
             +ev_at => +ev_fv => +_ => +_ => +hrv =>
               si.go.rel.mk_node(U32.sub(Mc.Img.Out.at(ov0), 1), U32.sub(Mc.Img.Out.at(ov1), 1), Mc.T.let(), Mc.Img.quan(q), 1024, 1024,
                 U32.max(Mc.Img.Out.fv(ov0), Mc.Img.down(Mc.Img.Out.fv(of0), 1)), U32.max(Mc.Img.Out.fv(ov1), Mc.Img.down(Mc.Img.Out.fv(of1), 1)),
@@ -2250,7 +2500,7 @@ def si.go.rel(
     case Bk.Term.Typ{+x}:
       +ox0 = Mc.Img.go(x, ids, refs, prims, upto0, acc0)
       +ox1 = Mc.Img.go(x, ids, refs, meta, upto1, acc1)
-      si.go.rel.elim(ox0, ox1, I.Cx.pre(x, tail), meta, _, si.go.rel(x, ids, refs, prims, meta, upto0, upto1, eu, acc0, acc1, tail, hacc),
+      si.go.rel.elim(ox0, ox1, I.Cx.pre(x, tail), meta, SI.GoR(ids, refs, prims, meta, upto0, upto1, acc0, acc1, tail, Bk.Term.Typ{x}) , si.go.rel(x, ids, refs, prims, meta, hlow, upto0, upto1, eu, acc0, acc1, tail, hacc),
         +ex_at => +ex_fv => +_ => +_ => +hrx =>
           si.go.rel.mk_node(U32.sub(Mc.Img.Out.at(ox0), 1), U32.sub(Mc.Img.Out.at(ox1), 1), 4, 0, 1024, 1024,
             Mc.Img.Out.fv(ox0), Mc.Img.Out.fv(ox1), Mc.Img.Out.at(ox0), Mc.Img.Out.at(ox1), 0, 0, True{}, True{}, False{}, False{},
@@ -2259,12 +2509,12 @@ def si.go.rel(
     case Bk.Term.Min{+x, +y}:
       +oy0 = Mc.Img.go(y, ids, refs, prims, upto0, acc0)
       +oy1 = Mc.Img.go(y, ids, refs, meta, upto1, acc1)
-      si.go.rel.elim(oy0, oy1, I.Cx.pre(y, tail), meta, _, si.go.rel(y, ids, refs, prims, meta, upto0, upto1, eu, acc0, acc1, tail, hacc),
+      si.go.rel.elim(oy0, oy1, I.Cx.pre(y, tail), meta, SI.GoR(ids, refs, prims, meta, upto0, upto1, acc0, acc1, tail, Bk.Term.Min{x, y}) , si.go.rel(y, ids, refs, prims, meta, hlow, upto0, upto1, eu, acc0, acc1, tail, hacc),
         +ey_at => +ey_fv => +_ => +_ => +hry =>
           +ox0 = Mc.Img.go(x, ids, refs, prims, Mc.Img.Out.at(oy0), Mc.Img.Out.cells(oy0))
           +ox1 = Mc.Img.go(x, ids, refs, meta, Mc.Img.Out.at(oy1), Mc.Img.Out.cells(oy1))
-          si.go.rel.elim(ox0, ox1, I.Cx.pre(x, I.Cx.pre(y, tail)), meta, _,
-            si.go.rel(x, ids, refs, prims, meta, Mc.Img.Out.at(oy0), Mc.Img.Out.at(oy1), ey_at, Mc.Img.Out.cells(oy0), Mc.Img.Out.cells(oy1), I.Cx.pre(y, tail), hry),
+          si.go.rel.elim(ox0, ox1, I.Cx.pre(x, I.Cx.pre(y, tail)), meta, SI.GoR(ids, refs, prims, meta, upto0, upto1, acc0, acc1, tail, Bk.Term.Min{x, y}) ,
+            si.go.rel(x, ids, refs, prims, meta, hlow, Mc.Img.Out.at(oy0), Mc.Img.Out.at(oy1), ey_at, Mc.Img.Out.cells(oy0), Mc.Img.Out.cells(oy1), I.Cx.pre(y, tail), hry),
             +ex_at => +ex_fv => +_ => +_ => +hrx =>
               si.go.rel.mk_node(U32.sub(Mc.Img.Out.at(ox0), 1), U32.sub(Mc.Img.Out.at(ox1), 1), Mc.T.min(), 0, 1024, 1024,
                 U32.max(Mc.Img.Out.fv(ox0), Mc.Img.Out.fv(oy0)), U32.max(Mc.Img.Out.fv(ox1), Mc.Img.Out.fv(oy1)),
@@ -2276,12 +2526,12 @@ def si.go.rel(
     case Bk.Term.All{+q, +x, +y}:
       +oy0 = Mc.Img.go(y, ids, refs, prims, upto0, acc0)
       +oy1 = Mc.Img.go(y, ids, refs, meta, upto1, acc1)
-      si.go.rel.elim(oy0, oy1, I.Cx.pre(y, tail), meta, _, si.go.rel(y, ids, refs, prims, meta, upto0, upto1, eu, acc0, acc1, tail, hacc),
+      si.go.rel.elim(oy0, oy1, I.Cx.pre(y, tail), meta, SI.GoR(ids, refs, prims, meta, upto0, upto1, acc0, acc1, tail, Bk.Term.All{q, x, y}) , si.go.rel(y, ids, refs, prims, meta, hlow, upto0, upto1, eu, acc0, acc1, tail, hacc),
         +ey_at => +ey_fv => +_ => +_ => +hry =>
           +ox0 = Mc.Img.go(x, ids, refs, prims, Mc.Img.Out.at(oy0), Mc.Img.Out.cells(oy0))
           +ox1 = Mc.Img.go(x, ids, refs, meta, Mc.Img.Out.at(oy1), Mc.Img.Out.cells(oy1))
-          si.go.rel.elim(ox0, ox1, I.Cx.pre(x, I.Cx.pre(y, tail)), meta, _,
-            si.go.rel(x, ids, refs, prims, meta, Mc.Img.Out.at(oy0), Mc.Img.Out.at(oy1), ey_at, Mc.Img.Out.cells(oy0), Mc.Img.Out.cells(oy1), I.Cx.pre(y, tail), hry),
+          si.go.rel.elim(ox0, ox1, I.Cx.pre(x, I.Cx.pre(y, tail)), meta, SI.GoR(ids, refs, prims, meta, upto0, upto1, acc0, acc1, tail, Bk.Term.All{q, x, y}) ,
+            si.go.rel(x, ids, refs, prims, meta, hlow, Mc.Img.Out.at(oy0), Mc.Img.Out.at(oy1), ey_at, Mc.Img.Out.cells(oy0), Mc.Img.Out.cells(oy1), I.Cx.pre(y, tail), hry),
             +ex_at => +ex_fv => +_ => +_ => +hrx =>
               si.go.rel.mk_node(U32.sub(Mc.Img.Out.at(ox0), 1), U32.sub(Mc.Img.Out.at(ox1), 1), 6, Mc.Img.quan(q), 1024, 1024,
                 U32.max(Mc.Img.Out.fv(ox0), Mc.Img.down(Mc.Img.Out.fv(oy0), 1)), U32.max(Mc.Img.Out.fv(ox1), Mc.Img.down(Mc.Img.Out.fv(oy1), 1)),
@@ -2295,7 +2545,7 @@ def si.go.rel(
     case Bk.Term.Lam{+q, +f}:
       +of0 = Mc.Img.go(f, ids, refs, prims, upto0, acc0)
       +of1 = Mc.Img.go(f, ids, refs, meta, upto1, acc1)
-      si.go.rel.elim(of0, of1, I.Cx.pre(f, tail), meta, _, si.go.rel(f, ids, refs, prims, meta, upto0, upto1, eu, acc0, acc1, tail, hacc),
+      si.go.rel.elim(of0, of1, I.Cx.pre(f, tail), meta, SI.GoR(ids, refs, prims, meta, upto0, upto1, acc0, acc1, tail, Bk.Term.Lam{q, f}) , si.go.rel(f, ids, refs, prims, meta, hlow, upto0, upto1, eu, acc0, acc1, tail, hacc),
         +ef_at => +ef_fv => +_ => +_ => +hrf =>
           si.go.rel.mk_node(U32.sub(Mc.Img.Out.at(of0), 1), U32.sub(Mc.Img.Out.at(of1), 1), Mc.T.lam(), Mc.Img.quan(q), 1024, 1024,
             Mc.Img.down(Mc.Img.Out.fv(of0), 1), Mc.Img.down(Mc.Img.Out.fv(of1), 1), Mc.Img.Out.at(of0), Mc.Img.Out.at(of1), 0, 0, True{}, True{}, False{}, False{},
@@ -2305,12 +2555,12 @@ def si.go.rel(
     case Bk.Term.App{+q, +f, +x}:
       +ox0 = Mc.Img.go(x, ids, refs, prims, upto0, acc0)
       +ox1 = Mc.Img.go(x, ids, refs, meta, upto1, acc1)
-      si.go.rel.elim(ox0, ox1, I.Cx.pre(x, tail), meta, _, si.go.rel(x, ids, refs, prims, meta, upto0, upto1, eu, acc0, acc1, tail, hacc),
+      si.go.rel.elim(ox0, ox1, I.Cx.pre(x, tail), meta, SI.GoR(ids, refs, prims, meta, upto0, upto1, acc0, acc1, tail, Bk.Term.App{q, f, x}) , si.go.rel(x, ids, refs, prims, meta, hlow, upto0, upto1, eu, acc0, acc1, tail, hacc),
         +ex_at => +ex_fv => +_ => +_ => +hrx =>
           +of0 = Mc.Img.go(f, ids, refs, prims, Mc.Img.Out.at(ox0), Mc.Img.Out.cells(ox0))
           +of1 = Mc.Img.go(f, ids, refs, meta, Mc.Img.Out.at(ox1), Mc.Img.Out.cells(ox1))
-          si.go.rel.elim(of0, of1, I.Cx.pre(f, I.Cx.pre(x, tail)), meta, _,
-            si.go.rel(f, ids, refs, prims, meta, Mc.Img.Out.at(ox0), Mc.Img.Out.at(ox1), ex_at, Mc.Img.Out.cells(ox0), Mc.Img.Out.cells(ox1), I.Cx.pre(x, tail), hrx),
+          si.go.rel.elim(of0, of1, I.Cx.pre(f, I.Cx.pre(x, tail)), meta, SI.GoR(ids, refs, prims, meta, upto0, upto1, acc0, acc1, tail, Bk.Term.App{q, f, x}) ,
+            si.go.rel(f, ids, refs, prims, meta, hlow, Mc.Img.Out.at(ox0), Mc.Img.Out.at(ox1), ex_at, Mc.Img.Out.cells(ox0), Mc.Img.Out.cells(ox1), I.Cx.pre(x, tail), hrx),
             +ef_at => +ef_fv => +_ => +_ => +hrf =>
               si.go.rel.mk_node(U32.sub(Mc.Img.Out.at(of0), 1), U32.sub(Mc.Img.Out.at(of1), 1), Mc.T.app(), Mc.Img.quan(q), 1024, 1024,
                 U32.max(Mc.Img.Out.fv(of0), Mc.Img.Out.fv(ox0)), U32.max(Mc.Img.Out.fv(of1), Mc.Img.Out.fv(ox1)),
@@ -2322,12 +2572,12 @@ def si.go.rel(
     case Bk.Term.Sig{+q, +x, +y}:
       +oy0 = Mc.Img.go(y, ids, refs, prims, upto0, acc0)
       +oy1 = Mc.Img.go(y, ids, refs, meta, upto1, acc1)
-      si.go.rel.elim(oy0, oy1, I.Cx.pre(y, tail), meta, _, si.go.rel(y, ids, refs, prims, meta, upto0, upto1, eu, acc0, acc1, tail, hacc),
+      si.go.rel.elim(oy0, oy1, I.Cx.pre(y, tail), meta, SI.GoR(ids, refs, prims, meta, upto0, upto1, acc0, acc1, tail, Bk.Term.Sig{q, x, y}) , si.go.rel(y, ids, refs, prims, meta, hlow, upto0, upto1, eu, acc0, acc1, tail, hacc),
         +ey_at => +ey_fv => +_ => +_ => +hry =>
           +ox0 = Mc.Img.go(x, ids, refs, prims, Mc.Img.Out.at(oy0), Mc.Img.Out.cells(oy0))
           +ox1 = Mc.Img.go(x, ids, refs, meta, Mc.Img.Out.at(oy1), Mc.Img.Out.cells(oy1))
-          si.go.rel.elim(ox0, ox1, I.Cx.pre(x, I.Cx.pre(y, tail)), meta, _,
-            si.go.rel(x, ids, refs, prims, meta, Mc.Img.Out.at(oy0), Mc.Img.Out.at(oy1), ey_at, Mc.Img.Out.cells(oy0), Mc.Img.Out.cells(oy1), I.Cx.pre(y, tail), hry),
+          si.go.rel.elim(ox0, ox1, I.Cx.pre(x, I.Cx.pre(y, tail)), meta, SI.GoR(ids, refs, prims, meta, upto0, upto1, acc0, acc1, tail, Bk.Term.Sig{q, x, y}) ,
+            si.go.rel(x, ids, refs, prims, meta, hlow, Mc.Img.Out.at(oy0), Mc.Img.Out.at(oy1), ey_at, Mc.Img.Out.cells(oy0), Mc.Img.Out.cells(oy1), I.Cx.pre(y, tail), hry),
             +ex_at => +ex_fv => +_ => +_ => +hrx =>
               si.go.rel.mk_node(U32.sub(Mc.Img.Out.at(ox0), 1), U32.sub(Mc.Img.Out.at(ox1), 1), 9, Mc.Img.quan(q), 1024, 1024,
                 U32.max(Mc.Img.Out.fv(ox0), Mc.Img.down(Mc.Img.Out.fv(oy0), 1)), U32.max(Mc.Img.Out.fv(ox1), Mc.Img.down(Mc.Img.Out.fv(oy1), 1)),
@@ -2339,8 +2589,8 @@ def si.go.rel(
                   Equal.cong(U32, U32, z => Mc.Img.down(z, 1), Mc.Img.Out.fv(oy1), Mc.Img.Out.fv(oy0), ey_fv)),
                 ex_at, ey_at, {==}, {==}, {==}, {==}, hrx)))
     case Bk.Term.Tup{+q, +x, +y}:
-      +tt = Bk.Term.Tup{q, x, y}
-      +f0 = a =>
+      +tt : Bk.Term = Bk.Term.Tup{q, x, y}
+      f0 : List<&2, Cr.Cir.Cell> -> Mc.Img.Out = a =>
         +oy = Mc.Img.go(y, ids, refs, prims, upto0, a)
         +ox = Mc.Img.go(x, ids, refs, prims, Mc.Img.Out.at(oy), Mc.Img.Out.cells(oy))
         +dead = Bool.not(El.Quan.live(q))
@@ -2348,7 +2598,7 @@ def si.go.rel(
         +d = (dead || Mc.Img.Out.data(ox)) && Mc.Img.Out.data(oy)
         Mc.Img.node(U32.sub(Mc.Img.Out.at(ox), 1), Mc.T.tup(), Mc.Img.quan(q), Mc.Img.flags(v, d), U32.max(Mc.Img.Out.fv(ox), Mc.Img.Out.fv(oy)),
           Mc.Img.Out.at(ox), Mc.Img.Out.at(oy), v, d, Mc.Img.Out.cells(ox))
-      +f1 = a =>
+      f1 : List<&2, Cr.Cir.Cell> -> Mc.Img.Out = a =>
         +oy = Mc.Img.go(y, ids, refs, meta, upto1, a)
         +ox = Mc.Img.go(x, ids, refs, meta, Mc.Img.Out.at(oy), Mc.Img.Out.cells(oy))
         +dead = Bool.not(El.Quan.live(q))
@@ -2356,16 +2606,16 @@ def si.go.rel(
         +d = (dead || Mc.Img.Out.data(ox)) && Mc.Img.Out.data(oy)
         Mc.Img.node(U32.sub(Mc.Img.Out.at(ox), 1), Mc.T.tup(), Mc.Img.quan(q), Mc.Img.flags(v, d), U32.max(Mc.Img.Out.fv(ox), Mc.Img.Out.fv(oy)),
           Mc.Img.Out.at(ox), Mc.Img.Out.at(oy), v, d, Mc.Img.Out.cells(ox))
-      +ts_none = Con{tt, I.Cx.pre(x, I.Cx.pre(y, tail))}
+      +ts_none : List<&2, Bk.Term> = Con{tt, I.Cx.pre(x, I.Cx.pre(y, tail))}
       +oy0 = Mc.Img.go(y, ids, refs, prims, upto0, acc0)
       +oy1 = Mc.Img.go(y, ids, refs, meta, upto1, acc1)
       +hnone : SI.And<SI.OutEq<f0(acc0), f1(acc1)>, SI.ListRel(Mc.Img.Out.cells(f0(acc0)), Mc.Img.Out.cells(f1(acc1)), ts_none, meta)> =
-        si.go.rel.elim(oy0, oy1, I.Cx.pre(y, tail), meta, _, si.go.rel(y, ids, refs, prims, meta, upto0, upto1, eu, acc0, acc1, tail, hacc),
+        si.go.rel.elim(oy0, oy1, I.Cx.pre(y, tail), meta, SI.And<SI.OutEq<f0(acc0), f1(acc1)>, SI.ListRel(Mc.Img.Out.cells(f0(acc0)), Mc.Img.Out.cells(f1(acc1)), ts_none, meta)> , si.go.rel(y, ids, refs, prims, meta, hlow, upto0, upto1, eu, acc0, acc1, tail, hacc),
           +ey_at => +ey_fv => +ey_vl => +ey_dt => +hry =>
             +ox0 = Mc.Img.go(x, ids, refs, prims, Mc.Img.Out.at(oy0), Mc.Img.Out.cells(oy0))
             +ox1 = Mc.Img.go(x, ids, refs, meta, Mc.Img.Out.at(oy1), Mc.Img.Out.cells(oy1))
-            si.go.rel.elim(ox0, ox1, I.Cx.pre(x, I.Cx.pre(y, tail)), meta, _,
-              si.go.rel(x, ids, refs, prims, meta, Mc.Img.Out.at(oy0), Mc.Img.Out.at(oy1), ey_at, Mc.Img.Out.cells(oy0), Mc.Img.Out.cells(oy1), I.Cx.pre(y, tail), hry),
+            si.go.rel.elim(ox0, ox1, I.Cx.pre(x, I.Cx.pre(y, tail)), meta, SI.And<SI.OutEq<f0(acc0), f1(acc1)>, SI.ListRel(Mc.Img.Out.cells(f0(acc0)), Mc.Img.Out.cells(f1(acc1)), ts_none, meta)> ,
+              si.go.rel(x, ids, refs, prims, meta, hlow, Mc.Img.Out.at(oy0), Mc.Img.Out.at(oy1), ey_at, Mc.Img.Out.cells(oy0), Mc.Img.Out.cells(oy1), I.Cx.pre(y, tail), hry),
               +ex_at => +ex_fv => +ex_vl => +ex_dt => +hrx =>
                 +dead = Bool.not(El.Quan.live(q))
                 +v0 = (dead || Mc.Img.Out.value(ox0)) && Mc.Img.Out.value(oy0)
@@ -2383,11 +2633,11 @@ def si.go.rel(
                   si.cong2(Bool, Bool, U32, Mc.Img.flags, v1, v0, d1, d0, ev, ed),
                   si.cong2(U32, U32, U32, U32.max, Mc.Img.Out.fv(ox1), Mc.Img.Out.fv(ox0), Mc.Img.Out.fv(oy1), Mc.Img.Out.fv(oy0), ex_fv, ey_fv),
                   ex_at, ey_at, ev, ed, si.flags.lo0(v0, d0), {==}, hrx)))
-      si.go.rel.tup(Mc.Img.fold(tt), tt, upto0, upto1, eu, acc0, acc1, tail, meta, {==}, hacc, f0, f1, ts_none, hnone)
+      si.go.rel.tup(Mc.Img.fold(tt), tt, x, y, upto0, upto1, eu, acc0, acc1, tail, meta, {==}, hacc, f0, f1, hnone)
     case Bk.Term.Prj{+h}:
       +oh0 = Mc.Img.go(h, ids, refs, prims, upto0, acc0)
       +oh1 = Mc.Img.go(h, ids, refs, meta, upto1, acc1)
-      si.go.rel.elim(oh0, oh1, I.Cx.pre(h, tail), meta, _, si.go.rel(h, ids, refs, prims, meta, upto0, upto1, eu, acc0, acc1, tail, hacc),
+      si.go.rel.elim(oh0, oh1, I.Cx.pre(h, tail), meta, SI.GoR(ids, refs, prims, meta, upto0, upto1, acc0, acc1, tail, Bk.Term.Prj{h}) , si.go.rel(h, ids, refs, prims, meta, hlow, upto0, upto1, eu, acc0, acc1, tail, hacc),
         +eh_at => +eh_fv => +_ => +_ => +hrh =>
           si.go.rel.mk_node(U32.sub(Mc.Img.Out.at(oh0), 1), U32.sub(Mc.Img.Out.at(oh1), 1), Mc.T.prj(), 0, 1024, 1024,
             Mc.Img.Out.fv(oh0), Mc.Img.Out.fv(oh1), Mc.Img.Out.at(oh0), Mc.Img.Out.at(oh1), 0, 0, True{}, True{}, False{}, False{},
@@ -2404,12 +2654,12 @@ def si.go.rel(
     case Bk.Term.Mat{+k, +h, +m}:
       +om0 = Mc.Img.go(m, ids, refs, prims, upto0, acc0)
       +om1 = Mc.Img.go(m, ids, refs, meta, upto1, acc1)
-      si.go.rel.elim(om0, om1, I.Cx.pre(m, tail), meta, _, si.go.rel(m, ids, refs, prims, meta, upto0, upto1, eu, acc0, acc1, tail, hacc),
+      si.go.rel.elim(om0, om1, I.Cx.pre(m, tail), meta, SI.GoR(ids, refs, prims, meta, upto0, upto1, acc0, acc1, tail, Bk.Term.Mat{k, h, m}) , si.go.rel(m, ids, refs, prims, meta, hlow, upto0, upto1, eu, acc0, acc1, tail, hacc),
         +em_at => +em_fv => +_ => +_ => +hrm =>
           +oh0 = Mc.Img.go(h, ids, refs, prims, Mc.Img.Out.at(om0), Mc.Img.Out.cells(om0))
           +oh1 = Mc.Img.go(h, ids, refs, meta, Mc.Img.Out.at(om1), Mc.Img.Out.cells(om1))
-          si.go.rel.elim(oh0, oh1, I.Cx.pre(h, I.Cx.pre(m, tail)), meta, _,
-            si.go.rel(h, ids, refs, prims, meta, Mc.Img.Out.at(om0), Mc.Img.Out.at(om1), em_at, Mc.Img.Out.cells(om0), Mc.Img.Out.cells(om1), I.Cx.pre(m, tail), hrm),
+          si.go.rel.elim(oh0, oh1, I.Cx.pre(h, I.Cx.pre(m, tail)), meta, SI.GoR(ids, refs, prims, meta, upto0, upto1, acc0, acc1, tail, Bk.Term.Mat{k, h, m}) ,
+            si.go.rel(h, ids, refs, prims, meta, hlow, Mc.Img.Out.at(om0), Mc.Img.Out.at(om1), em_at, Mc.Img.Out.cells(om0), Mc.Img.Out.cells(om1), I.Cx.pre(m, tail), hrm),
             +eh_at => +eh_fv => +_ => +_ => +hrh =>
               +fv0 = U32.max(Mc.Img.Out.fv(oh0), Mc.Img.Out.fv(om0))
               +fv1 = U32.max(Mc.Img.Out.fv(oh1), Mc.Img.Out.fv(om1))
@@ -2432,12 +2682,12 @@ def si.go.rel(
     case Bk.Term.Eql{+x, +y, +z}:
       +oz0 = Mc.Img.go(z, ids, refs, prims, upto0, acc0)
       +oz1 = Mc.Img.go(z, ids, refs, meta, upto1, acc1)
-      si.go.rel.elim(oz0, oz1, I.Cx.pre(z, tail), meta, _, si.go.rel(z, ids, refs, prims, meta, upto0, upto1, eu, acc0, acc1, tail, hacc),
+      si.go.rel.elim(oz0, oz1, I.Cx.pre(z, tail), meta, SI.GoR(ids, refs, prims, meta, upto0, upto1, acc0, acc1, tail, Bk.Term.Eql{x, y, z}) , si.go.rel(z, ids, refs, prims, meta, hlow, upto0, upto1, eu, acc0, acc1, tail, hacc),
         +ez_at => +ez_fv => +_ => +_ => +hrz =>
           +oy0 = Mc.Img.go(y, ids, refs, prims, Mc.Img.Out.at(oz0), Mc.Img.Out.cells(oz0))
           +oy1 = Mc.Img.go(y, ids, refs, meta, Mc.Img.Out.at(oz1), Mc.Img.Out.cells(oz1))
-          si.go.rel.elim(oy0, oy1, I.Cx.pre(y, I.Cx.pre(z, tail)), meta, _,
-            si.go.rel(y, ids, refs, prims, meta, Mc.Img.Out.at(oz0), Mc.Img.Out.at(oz1), ez_at, Mc.Img.Out.cells(oz0), Mc.Img.Out.cells(oz1), I.Cx.pre(z, tail), hrz),
+          si.go.rel.elim(oy0, oy1, I.Cx.pre(y, I.Cx.pre(z, tail)), meta, SI.GoR(ids, refs, prims, meta, upto0, upto1, acc0, acc1, tail, Bk.Term.Eql{x, y, z}) ,
+            si.go.rel(y, ids, refs, prims, meta, hlow, Mc.Img.Out.at(oz0), Mc.Img.Out.at(oz1), ez_at, Mc.Img.Out.cells(oz0), Mc.Img.Out.cells(oz1), I.Cx.pre(z, tail), hrz),
             +ey_at => +ey_fv => +_ => +_ => +hry =>
               +pfv0 = U32.max(Mc.Img.Out.fv(oy0), Mc.Img.Out.fv(oz0))
               +pfv1 = U32.max(Mc.Img.Out.fv(oy1), Mc.Img.Out.fv(oz1))
@@ -2447,13 +2697,13 @@ def si.go.rel(
               +epat = Equal.cong(U32, U32, w => U32.sub(w, 1), Mc.Img.Out.at(oy1), Mc.Img.Out.at(oy0), ey_at)
               +pc0 = Mc.Img.cell(Mc.Img.header(Mc.T.pair(), 0, 1024, pfv0), Mc.Img.Out.at(oy0), Mc.Img.Out.at(oz0), Mc.Img.Out.cells(oy0))
               +pc1 = Mc.Img.cell(Mc.Img.header(Mc.T.pair(), 0, 1024, pfv1), Mc.Img.Out.at(oy1), Mc.Img.Out.at(oz1), Mc.Img.Out.cells(oy1))
-              +ts_p = Con{Bk.Term.Efq{}, I.Cx.pre(y, I.Cx.pre(z, tail))}
+              +ts_p : List<&2, Bk.Term> = Con{Bk.Term.Efq{}, I.Cx.pre(y, I.Cx.pre(z, tail))}
               +hrp = si.go.rel.mk_cell(Mc.T.pair(), pfv0, pfv1, Mc.Img.Out.at(oy0), Mc.Img.Out.at(oy1), Mc.Img.Out.at(oz0), Mc.Img.Out.at(oz1),
                 Mc.Img.Out.cells(oy0), Mc.Img.Out.cells(oy1), Bk.Term.Efq{}, I.Cx.pre(y, I.Cx.pre(z, tail)), meta, epfv, ey_at, ez_at, {==}, hry)
               +ox0 = Mc.Img.go(x, ids, refs, prims, pat0, pc0)
               +ox1 = Mc.Img.go(x, ids, refs, meta, pat1, pc1)
-              si.go.rel.elim(ox0, ox1, I.Cx.pre(x, ts_p), meta, _,
-                si.go.rel(x, ids, refs, prims, meta, pat0, pat1, epat, pc0, pc1, ts_p, hrp),
+              si.go.rel.elim(ox0, ox1, I.Cx.pre(x, ts_p), meta, SI.GoR(ids, refs, prims, meta, upto0, upto1, acc0, acc1, tail, Bk.Term.Eql{x, y, z}) ,
+                si.go.rel(x, ids, refs, prims, meta, hlow, pat0, pat1, epat, pc0, pc1, ts_p, hrp),
                 +ex_at => +ex_fv => +_ => +_ => +hrx =>
                   si.go.rel.mk_node(U32.sub(Mc.Img.Out.at(ox0), 1), U32.sub(Mc.Img.Out.at(ox1), 1), 16, 0, 1024, 1024,
                     U32.max(Mc.Img.Out.fv(ox0), pfv0), U32.max(Mc.Img.Out.fv(ox1), pfv1),
@@ -2469,12 +2719,12 @@ def si.go.rel(
     case Bk.Term.Rwt{+e, +p, +f}:
       +of0 = Mc.Img.go(f, ids, refs, prims, upto0, acc0)
       +of1 = Mc.Img.go(f, ids, refs, meta, upto1, acc1)
-      si.go.rel.elim(of0, of1, I.Cx.pre(f, tail), meta, _, si.go.rel(f, ids, refs, prims, meta, upto0, upto1, eu, acc0, acc1, tail, hacc),
+      si.go.rel.elim(of0, of1, I.Cx.pre(f, tail), meta, SI.GoR(ids, refs, prims, meta, upto0, upto1, acc0, acc1, tail, Bk.Term.Rwt{e, p, f}) , si.go.rel(f, ids, refs, prims, meta, hlow, upto0, upto1, eu, acc0, acc1, tail, hacc),
         +ef_at => +ef_fv => +_ => +_ => +hrf =>
           +op0 = Mc.Img.go(p, ids, refs, prims, Mc.Img.Out.at(of0), Mc.Img.Out.cells(of0))
           +op1 = Mc.Img.go(p, ids, refs, meta, Mc.Img.Out.at(of1), Mc.Img.Out.cells(of1))
-          si.go.rel.elim(op0, op1, I.Cx.pre(p, I.Cx.pre(f, tail)), meta, _,
-            si.go.rel(p, ids, refs, prims, meta, Mc.Img.Out.at(of0), Mc.Img.Out.at(of1), ef_at, Mc.Img.Out.cells(of0), Mc.Img.Out.cells(of1), I.Cx.pre(f, tail), hrf),
+          si.go.rel.elim(op0, op1, I.Cx.pre(p, I.Cx.pre(f, tail)), meta, SI.GoR(ids, refs, prims, meta, upto0, upto1, acc0, acc1, tail, Bk.Term.Rwt{e, p, f}) ,
+            si.go.rel(p, ids, refs, prims, meta, hlow, Mc.Img.Out.at(of0), Mc.Img.Out.at(of1), ef_at, Mc.Img.Out.cells(of0), Mc.Img.Out.cells(of1), I.Cx.pre(f, tail), hrf),
             +ep_at => +ep_fv => +_ => +_ => +hrp0 =>
               +pfv0 = U32.max(Mc.Img.down(Mc.Img.Out.fv(op0), 2), Mc.Img.Out.fv(of0))
               +pfv1 = U32.max(Mc.Img.down(Mc.Img.Out.fv(op1), 2), Mc.Img.Out.fv(of1))
@@ -2486,13 +2736,13 @@ def si.go.rel(
               +epat = Equal.cong(U32, U32, w => U32.sub(w, 1), Mc.Img.Out.at(op1), Mc.Img.Out.at(op0), ep_at)
               +pc0 = Mc.Img.cell(Mc.Img.header(Mc.T.rwt_pf(), 0, 1024, pfv0), Mc.Img.Out.at(op0), Mc.Img.Out.at(of0), Mc.Img.Out.cells(op0))
               +pc1 = Mc.Img.cell(Mc.Img.header(Mc.T.rwt_pf(), 0, 1024, pfv1), Mc.Img.Out.at(op1), Mc.Img.Out.at(of1), Mc.Img.Out.cells(op1))
-              +ts_p = Con{Bk.Term.Efq{}, I.Cx.pre(p, I.Cx.pre(f, tail))}
+              +ts_p : List<&2, Bk.Term> = Con{Bk.Term.Efq{}, I.Cx.pre(p, I.Cx.pre(f, tail))}
               +hrp = si.go.rel.mk_cell(Mc.T.rwt_pf(), pfv0, pfv1, Mc.Img.Out.at(op0), Mc.Img.Out.at(op1), Mc.Img.Out.at(of0), Mc.Img.Out.at(of1),
                 Mc.Img.Out.cells(op0), Mc.Img.Out.cells(op1), Bk.Term.Efq{}, I.Cx.pre(p, I.Cx.pre(f, tail)), meta, epfv, ep_at, ef_at, {==}, hrp0)
               +oe0 = Mc.Img.go(e, ids, refs, prims, pat0, pc0)
               +oe1 = Mc.Img.go(e, ids, refs, meta, pat1, pc1)
-              si.go.rel.elim(oe0, oe1, I.Cx.pre(e, ts_p), meta, _,
-                si.go.rel(e, ids, refs, prims, meta, pat0, pat1, epat, pc0, pc1, ts_p, hrp),
+              si.go.rel.elim(oe0, oe1, I.Cx.pre(e, ts_p), meta, SI.GoR(ids, refs, prims, meta, upto0, upto1, acc0, acc1, tail, Bk.Term.Rwt{e, p, f}) ,
+                si.go.rel(e, ids, refs, prims, meta, hlow, pat0, pat1, epat, pc0, pc1, ts_p, hrp),
                 +ee_at => +ee_fv => +_ => +_ => +hre =>
                   si.go.rel.mk_node(U32.sub(Mc.Img.Out.at(oe0), 1), U32.sub(Mc.Img.Out.at(oe1), 1), Mc.T.rwt(), 0, 1024, 1024,
                     U32.max(Mc.Img.Out.fv(oe0), pfv0), U32.max(Mc.Img.Out.fv(oe1), pfv1),
@@ -2502,17 +2752,29 @@ def si.go.rel(
                     si.cong2(U32, U32, U32, U32.max, Mc.Img.Out.fv(oe1), Mc.Img.Out.fv(oe0), pfv1, pfv0, ee_fv, epfv),
                     ee_at, epat, {==}, {==}, {==}, {==}, hre))))
 
-def si.bodies.list_rel(dl: List<&2, Bk.Def>, +ids: Mc.Img.Trie, +refs: Mc.Img.Trie, +prims: Mc.Img.Trie, +meta: Mc.Img.Trie, +at: U32) ->
+def si.go.rel.cells(
+  +o0: Mc.Img.Out, +o1: Mc.Img.Out, +ts: List<&2, Bk.Term>, +meta: Mc.Img.Trie,
+  p: SI.And<SI.OutEq<o0, o1>, SI.ListRel(Mc.Img.Out.cells(o0), Mc.Img.Out.cells(o1), ts, meta)>
+) -> SI.ListRel(Mc.Img.Out.cells(o0), Mc.Img.Out.cells(o1), ts, meta):
+  match p:
+    case SI.And{_, +hlr}:
+      hlr
+
+def si.bodies.list_rel(dl: List<&2, Bk.Def>, +ids: Mc.Img.Trie, +refs: Mc.Img.Trie, +prims: Mc.Img.Trie, +meta: Mc.Img.Trie,
+  +hlow: SI.MetaLow(prims, meta), +at: U32) ->
   SI.ListRel(IP.st.bodies.rec(dl, ids, refs, prims, at, Nil{}), IP.st.bodies.rec(dl, ids, refs, meta, at, Nil{}), I.Cx.bodies(dl), meta):
   match dl:
     case Nil{}:
       Unit{}
     case Con{Bk.Def{_, _, +v, _}, +rest}:
       +upto = U32.add(at, Mc.Img.size(v))
-      +hr = si.bodies.list_rel(rest, ids, refs, prims, meta, upto)
-      si.and.elim(_, _, _, si.go.rel(v, ids, refs, prims, meta, upto, upto, {==},
-        IP.st.bodies.rec(rest, ids, refs, prims, upto, Nil{}), IP.st.bodies.rec(rest, ids, refs, meta, upto, Nil{}), I.Cx.bodies(rest), hr),
-        +_ => +hlr => hlr)
+      +hr = si.bodies.list_rel(rest, ids, refs, prims, meta, hlow, upto)
+      +b0 = IP.st.bodies.rec(rest, ids, refs, prims, upto, Nil{})
+      +b1 = IP.st.bodies.rec(rest, ids, refs, meta, upto, Nil{})
+      +o0 = Mc.Img.go(v, ids, refs, prims, upto, b0)
+      +o1 = Mc.Img.go(v, ids, refs, meta, upto, b1)
+      si.go.rel.cells(o0, o1, I.Cx.pre(v, I.Cx.bodies(rest)), meta,
+        si.go.rel(v, ids, refs, prims, meta, hlow, upto, upto, {==}, b0, b1, I.Cx.bodies(rest), hr))
 
 def si.drop.rep(n: Nat, -A: Data, +a: A, +xs: List<&2, A>) ->
   {IP.st.Drop(A, n, List.append(&2, A, List.replicate(A, n, a), xs)) == xs : List<&2, A>}:
@@ -2532,14 +2794,14 @@ def si.drop307.terms(+ds: List<&2, Bk.Def>) ->
     IP.st.Drop(Bk.Term, 281n, List.append(&2, Bk.Term, List.replicate(Bk.Term, 281n, Bk.Term.Efq{}), I.Cx.bodies(ds))),
     I.Cx.bodies(ds), e1, si.drop.rep(281n, Bk.Term, Bk.Term.Efq{}, I.Cx.bodies(ds)))
 
-def SI.cells_of.list_rel(+ds: List<&2, Bk.Def>, +meta: Mc.Img.Trie) ->
+def SI.cells_of.list_rel(+ds: List<&2, Bk.Def>, +meta: Mc.Img.Trie, +hlow: SI.MetaLow(SI.prims(ds), meta)) ->
   SI.ListRel(Mc.Img.cells(ds), SI.cells_of(ds, meta), I.Cx.terms(ds), meta):
   +ids = SI.ids(ds)
   +refs = SI.refs(ds)
   +prims = SI.prims(ds)
   +eb0 = IP.st.bodies.eq(ds, ids, refs, prims, Mc.I.book())
   +eb1 = IP.st.bodies.eq(ds, ids, refs, meta, Mc.I.book())
-  +hb = si.bodies.list_rel(ds, ids, refs, prims, meta, Mc.I.book())
+  +hb = si.bodies.list_rel(ds, ids, refs, prims, meta, hlow, Mc.I.book())
   +hb2 : SI.ListRel(Mc.Img.bodies(ds, SI.es(ds), ids, refs, prims), Mc.Img.bodies(ds, SI.es(ds), ids, refs, meta),
     IP.st.Drop(Bk.Term, 307n, I.Cx.terms(ds)), meta) =
     (%Equal.sym(List<&2, Cr.Cir.Cell>, Mc.Img.bodies(ds, SI.es(ds), ids, refs, prims), IP.st.bodies.rec(ds, ids, refs, prims, Mc.I.book(), Nil{}), eb0) :
@@ -2566,7 +2828,8 @@ def SI.cells_of.cell_rel(
   +p: List<&2, Word(8n)>, +ds: List<&2, Bk.Def>, +meta: Mc.Img.Trie, +k: U32, +first: U32,
   +rd: {Bk.Book.read(p) == Some{ds} : Maybe<List<&2, Bk.Def>>},
   +small: {Mc.Img.small(p, 0) == True{} : Bool},
-  +ek: {k == Cr.Wasm.encode.len(Cr.Cir.Cell, Mc.Img.cells(ds)) : U32}
+  +ek: {k == Cr.Wasm.encode.len(Cr.Cir.Cell, Mc.Img.cells(ds)) : U32},
+  +hlow: SI.MetaLow(SI.prims(ds), meta)
 ) -> SI.CellRel<I.Cx.of(ds, k, first), meta,
        Cr.Cir.load(Mc.Img.cells(ds), 1, Cr.Cir.Cells.none{}),
        Cr.Cir.load(SI.cells_of(ds, meta), 1, Cr.Cir.Cells.none{})>:
@@ -2578,7 +2841,7 @@ def SI.cells_of.cell_rel(
   +hb : N.Le(Nat.add(U32.to_nat(1), l), 1n+U32.to_nat(k)) =
     N.le_rw_r(1n+l, 1n+l, 1n+U32.to_nat(k),
       Equal.cong(Nat, Nat, z => 1n+z, l, U32.to_nat(k), Equal.sym(Nat, U32.to_nat(k), l, ekn)), N.le_refl(1n+l))
-  si.crel.mk(ds, k, first, meta, Mc.Img.cells(ds), SI.cells_of(ds, meta), 67108864, SI.cells_of.list_rel(ds, meta), hb, hkM)
+  si.crel.mk(ds, k, first, meta, Mc.Img.cells(ds), SI.cells_of(ds, meta), 67108864, SI.cells_of.list_rel(ds, meta, hlow), hb, hkM)
 
 # Layout of SI.cells_of(ds, meta) and its table / bodies projections
 def si.drop.bytes(n: Nat, +i: U32, +acc: List<&2, Cr.Cir.Cell>) ->
@@ -2651,7 +2914,8 @@ def SI.img_ok.start(
   +m: U32, +k: U32, +len: U32, +pg: U32, +lim: U32, +first: U32,
   +rd: {Bk.Book.read(p) == Some{ds} : Maybe<List<&2, Bk.Def>>},
   +small: {Mc.Img.small(p, 0) == True{} : Bool},
-  +s: {I.Start(SI.cells_of(ds, meta), i, m, k, len, pg, lim, first) == True{} : Bool}
+  +s: {I.Start(SI.cells_of(ds, meta), i, m, k, len, pg, lim, first) == True{} : Bool},
+  +hlow: SI.MetaLow(SI.prims(ds), meta)
 ) -> {SS.ImgOK(I.Cx.of(ds, k, first), meta, Cr.Cir.load(SI.cells_of(ds, meta), 1, Cr.Cir.Cells.none{})) == True{} : Bool}:
   +s0 : {I.Start(Mc.Img.cells(ds), i, m, k, len, pg, lim, first) == True{} : Bool} =
     (%SI.start.equiv(ds, meta, i, m, k, len, pg, lim, first) : {_ == True{} : Bool}; s)
@@ -2659,7 +2923,7 @@ def SI.img_ok.start(
   SI.img_ok.lift(I.Cx.of(ds, k, first), meta,
     Cr.Cir.load(Mc.Img.cells(ds), 1, Cr.Cir.Cells.none{}),
     Cr.Cir.load(SI.cells_of(ds, meta), 1, Cr.Cir.Cells.none{}),
-    SI.cells_of.cell_rel(p, ds, meta, k, first, rd, small, ek),
+    SI.cells_of.cell_rel(p, ds, meta, k, first, rd, small, ek, hlow),
     si.cells_of.table_ok(p, ds, meta, k, rd, small, ek),
     I.img.start(p, ds, i, m, k, len, pg, lim, first, rd, small, s0))
 
@@ -2676,7 +2940,7 @@ def SI.img_ok.compile(
     (%ec : {I.Start(_, i, m, k, len, pg, lim, first) == True{} : Bool}; s)
   %Equal.sym(List<&2, Cr.Cir.Cell>, CS.Result.cells(Cg.Cg.compile(ds)), SI.cells_of(ds, SI.meta(ds)), ec) :
     {SS.ImgOK(I.Cx.of(ds, k, first), SI.meta(ds), Cr.Cir.load(_, 1, Cr.Cir.Cells.none{})) == True{} : Bool}
-  SI.img_ok.start(p, ds, SI.meta(ds), i, m, k, len, pg, lim, first, rd, small, s1)
+  SI.img_ok.start(p, ds, SI.meta(ds), i, m, k, len, pg, lim, first, rd, small, s1, SI.meta_low.ok(ds))
 
 # Frame invariance of SS.V.tm, SS.ImgOK.at, and SS.ImgOK under I.ImgOK.agree
 def si.vkeep_cg.build_true(zero: Bool, r: Maybe<&2, Bk.Term>, +x: Hp.Cx, +meta: Mc.Img.Trie, +m: Cr.Cir.Cells, +c: U32, +d: Nat,
@@ -4348,14 +4612,6 @@ def SI.consts.compile(
 # Section 4: PrimsMetaOk(ds, meta)
 # =============================================================================
 
-def si.pack_meta.lo_zero(+id: U32, +ar: Nat, +qm: U32) ->
-  {U32.and(Cg.Cg.pack_meta(id, ar, qm), 255) == 0 : U32}:
-  CPf.u32.and_or_zero_both(U32.shln(id, 8n), U32.or(U32.shln(U32.from_nat(ar), 21n), U32.shln(qm, 24n)), 255,
-    CPf.u32.and_shl_zero(id, 8n, 255, {==}),
-    CPf.u32.and_or_zero_both(U32.shln(U32.from_nat(ar), 21n), U32.shln(qm, 24n), 255,
-      CPf.u32.and_shl_zero(U32.from_nat(ar), 21n, 255, {==}),
-      CPf.u32.and_shl_zero(qm, 24n, 255, {==})))
-
 def si.u32.ne_to_nz(+v: U32, +h: {U32.is_ne(v, 0) == True{} : Bool}) -> {U32.is_zero(v) == False{} : Bool}:
   K.bool.case(U32.is_zero(v), {U32.is_zero(v) == False{} : Bool},
     +ht => K.bool.ff({U32.is_zero(v) == False{} : Bool}, (%ht : {Bool.not(_) == True{} : Bool}; h)),
@@ -5684,3 +5940,455 @@ def SI.code.fits(+n: Nat, +ds: List<&2, Bk.Def>, +first: U32, +k: U32, +pg: U32,
   {Me.Fits.halt(Cr.Cir.exec.with(n, CS.Result.funcs(Cg.Cg.compile(ds)), Mc.Mach.code(),
     I.St0(Mc.Mach.regs(), CS.Result.cells(Cg.Cg.compile(ds)), first, k, pg, lim, i))) == True{} : Bool}:
   Me.code.fits.with(n, CS.Result.funcs(Cg.Cg.compile(ds)), CS.Result.cells(Cg.Cg.compile(ds)), first, k, pg, lim, i)
+
+# --- VM-strip of the Codegen image equals the VM image ---
+
+def si.vmstrip.list(cs: List<&2, Cr.Cir.Cell>) -> List<&2, Cr.Cir.Cell>:
+  match cs:
+    case Nil{}:
+      Nil{}
+    case Con{+c, +rest}:
+      Con{VM.StripCell(c), si.vmstrip.list(rest)}
+
+def si.cellpair.strip(+c0: Cr.Cir.Cell, +c1: Cr.Cir.Cell, +ts: List<&2, Bk.Term>, +meta: Mc.Img.Trie,
+  hp: SI.CellPair<c0, c1, ts, meta>) -> {VM.StripCell(c1) == c0 : Cr.Cir.Cell}:
+  match hp:
+    case SI.CellPair{+_, +_, +_, +_, +st, +_}:
+      st
+
+def si.list_rel.strip(cs0: List<&2, Cr.Cir.Cell>, cs1: List<&2, Cr.Cir.Cell>, +ts: List<&2, Bk.Term>, +meta: Mc.Img.Trie,
+  h: SI.ListRel(cs0, cs1, ts, meta)) -> {si.vmstrip.list(cs1) == cs0 : List<&2, Cr.Cir.Cell>}:
+  match cs0 cs1:
+    case Nil{} Nil{}:
+      {==}
+    case Con{+c0, +r0} Con{+c1, +r1}:
+      match h:
+        case SI.And{hp, +hr}:
+          +ec = si.cellpair.strip(c0, c1, ts, meta, hp)
+          +er = si.list_rel.strip(r0, r1, List.tail(&2, Bk.Term, ts), meta, hr)
+          Equal.trans(List<&2, Cr.Cir.Cell>,
+            Con{VM.StripCell(c1), si.vmstrip.list(r1)}, Con{c0, si.vmstrip.list(r1)}, Con{c0, r0},
+            Equal.cong(Cr.Cir.Cell, List<&2, Cr.Cir.Cell>, z => Con{z, si.vmstrip.list(r1)}, VM.StripCell(c1), c0, ec),
+            Equal.cong(List<&2, Cr.Cir.Cell>, List<&2, Cr.Cir.Cell>, z => Con{c0, z}, si.vmstrip.list(r1), r0, er))
+    case Nil{} Con{_, _}:
+      Empty.absurd({si.vmstrip.list(cs1) == cs0 : List<&2, Cr.Cir.Cell>}, h)
+    case Con{_, _} Nil{}:
+      Empty.absurd({si.vmstrip.list(cs1) == cs0 : List<&2, Cr.Cir.Cell>}, h)
+
+def si.vmstrip.load(cs: List<&2, Cr.Cir.Cell>, +i: U32, +m: Cr.Cir.Cells) ->
+  {VM.StripCells(Cr.Cir.load(cs, i, m)) == Cr.Cir.load(si.vmstrip.list(cs), i, VM.StripCells(m)) : Cr.Cir.Cells}:
+  match cs:
+    case Nil{}:
+      {==}
+    case Con{+c, +rest}:
+      +er = si.vmstrip.load(rest, U32.inc(i), Cr.Cir.Cells.set(m, i, c))
+      +es = Equal.cong(Cr.Cir.Cells, Cr.Cir.Cells, z => Cr.Cir.load(si.vmstrip.list(rest), U32.inc(i), z),
+        VM.StripCells(Cr.Cir.Cells.set(m, i, c)),
+        Cr.Cir.Cells.set(VM.StripCells(m), i, VM.StripCell(c)),
+        VM.vm.strip_cells_set(m, i, c))
+      Equal.trans(Cr.Cir.Cells,
+        VM.StripCells(Cr.Cir.load(Con{c, rest}, i, m)),
+        Cr.Cir.load(si.vmstrip.list(rest), U32.inc(i), VM.StripCells(Cr.Cir.Cells.set(m, i, c))),
+        Cr.Cir.load(si.vmstrip.list(Con{c, rest}), i, VM.StripCells(m)),
+        si.vmstrip.load(rest, U32.inc(i), Cr.Cir.Cells.set(m, i, c)),
+        es)
+
+def SI.strip_state.start.of(
+  +p: List<&2, Word(8n)>, +ds: List<&2, Bk.Def>, +i: List<&2, Word(8n)>,
+  +m: U32, +k: U32, +len: U32, +pg: U32, +lim: U32, +first: U32,
+  +rd: {Bk.Book.read(p) == Some{ds} : Maybe<List<&2, Bk.Def>>},
+  +small: {Mc.Img.small(p, 0) == True{} : Bool},
+  +s: {I.Start(SI.cells_of(ds, SI.meta(ds)), i, m, k, len, pg, lim, first) == True{} : Bool}
+) -> {VM.StripState(I.St0(Mc.Mach.regs(), SI.cells_of(ds, SI.meta(ds)), first, k, pg, lim, i)) ==
+      I.St0(Mc.Mach.regs(), Mc.Img.cells(ds), first, k, pg, lim, i) : Cr.Cir.State}:
+  +hrl = SI.cells_of.list_rel(ds, SI.meta(ds), SI.meta_low.ok(ds))
+  +estrip = si.list_rel.strip(Mc.Img.cells(ds), SI.cells_of(ds, SI.meta(ds)), I.Cx.terms(ds), SI.meta(ds), hrl)
+  +ecells : {VM.StripCells(Cr.Cir.load(SI.cells_of(ds, SI.meta(ds)), 1, Cr.Cir.Cells.none{})) ==
+      Cr.Cir.load(Mc.Img.cells(ds), 1, Cr.Cir.Cells.none{}) : Cr.Cir.Cells} =
+    Equal.trans(Cr.Cir.Cells,
+      VM.StripCells(Cr.Cir.load(SI.cells_of(ds, SI.meta(ds)), 1, Cr.Cir.Cells.none{})),
+      Cr.Cir.load(si.vmstrip.list(SI.cells_of(ds, SI.meta(ds))), 1, VM.StripCells(Cr.Cir.Cells.none{})),
+      Cr.Cir.load(Mc.Img.cells(ds), 1, Cr.Cir.Cells.none{}),
+      si.vmstrip.load(SI.cells_of(ds, SI.meta(ds)), 1, Cr.Cir.Cells.none{}),
+      Equal.cong(List<&2, Cr.Cir.Cell>, Cr.Cir.Cells, z => Cr.Cir.load(z, 1, VM.StripCells(Cr.Cir.Cells.none{})),
+        si.vmstrip.list(SI.cells_of(ds, SI.meta(ds))), Mc.Img.cells(ds), estrip))
+  Equal.cong(Cr.Cir.Cells, Cr.Cir.State,
+    z => Cr.Cir.State{List.replicate(U32, Mc.Mach.regs(), 0), z, 0, first, first, k, pg, lim, i, Nil{}, 0},
+    VM.StripCells(Cr.Cir.load(SI.cells_of(ds, SI.meta(ds)), 1, Cr.Cir.Cells.none{})),
+    Cr.Cir.load(Mc.Img.cells(ds), 1, Cr.Cir.Cells.none{}), ecells)
+
+def SI.strip_state.start(
+  +p: List<&2, Word(8n)>, +ds: List<&2, Bk.Def>, +i: List<&2, Word(8n)>,
+  +m: U32, +k: U32, +len: U32, +pg: U32, +lim: U32, +first: U32,
+  +rd: {Bk.Book.read(p) == Some{ds} : Maybe<List<&2, Bk.Def>>},
+  +small: {Mc.Img.small(p, 0) == True{} : Bool},
+  +s: {I.Start(CS.Result.cells(Cg.Cg.compile(ds)), i, m, k, len, pg, lim, first) == True{} : Bool}
+) -> {VM.StripState(I.St0(Mc.Mach.regs(), CS.Result.cells(Cg.Cg.compile(ds)), first, k, pg, lim, i)) ==
+      I.St0(Mc.Mach.regs(), Mc.Img.cells(ds), first, k, pg, lim, i) : Cr.Cir.State}:
+  +ec = SI.compile.cells_eq(ds)
+  +s1 : {I.Start(SI.cells_of(ds, SI.meta(ds)), i, m, k, len, pg, lim, first) == True{} : Bool} =
+    (%ec : {I.Start(_, i, m, k, len, pg, lim, first) == True{} : Bool}; s)
+  +e = Equal.cong(List<&2, Cr.Cir.Cell>, Cr.Cir.State,
+    z => VM.StripState(I.St0(Mc.Mach.regs(), z, first, k, pg, lim, i)),
+    CS.Result.cells(Cg.Cg.compile(ds)), SI.cells_of(ds, SI.meta(ds)), ec)
+  Equal.trans(Cr.Cir.State,
+    VM.StripState(I.St0(Mc.Mach.regs(), CS.Result.cells(Cg.Cg.compile(ds)), first, k, pg, lim, i)),
+    VM.StripState(I.St0(Mc.Mach.regs(), SI.cells_of(ds, SI.meta(ds)), first, k, pg, lim, i)),
+    I.St0(Mc.Mach.regs(), Mc.Img.cells(ds), first, k, pg, lim, i),
+    e, SI.strip_state.start.of(p, ds, i, m, k, len, pg, lim, first, rd, small, s1))
+
+# --- Strip commutation for the safe statement fragment that M.input uses ---
+
+def SI.ConstNR(e: Cr.Cir.Expr) -> Bool:
+  match e:
+    case Cr.Cir.Expr.const{+v}:
+      Bool.not(U32.is_eq(U32.and(v, 63), Mc.T.ref()))
+    case _:
+      False{}
+
+def SI.GoodStmt(s: Cr.Cir.Stmt) -> Bool:
+  match s:
+    case Cr.Cir.Stmt.nop{}:
+      True{}
+    case Cr.Cir.Stmt.set{_, e}:
+      VM.SafeExpr(e)
+    case Cr.Cir.Stmt.make{_, h, f1, f2, f3}:
+      SI.ConstNR(h) && (VM.SafeExpr(f1) && (VM.SafeExpr(f2) && VM.SafeExpr(f3)))
+    case Cr.Cir.Stmt.seq{a, b}:
+      SI.GoodStmt(a) && SI.GoodStmt(b)
+    case Cr.Cir.Stmt.while{c, body}:
+      VM.SafeExpr(c) && SI.GoodStmt(body)
+    case _:
+      False{}
+
+def si.exec_go_make(+fuel: Nat, +funcs: List<&2, Cr.Cir.Func>, +r: Nat, +v0: U32,
+  +f1: Cr.Cir.Expr, +f2: Cr.Cir.Expr, +f3: Cr.Cir.Expr, +st: Cr.Cir.State) ->
+  {Cr.Cir.exec.go(fuel, funcs, False{}, Cr.Cir.Stmt.make{r, Cr.Cir.Expr.const{v0}, f1, f2, f3}, st) ==
+    Cr.Cir.exec.make(r, Some{v0}, Cr.Cir.eval.in(False{}, f1, st), Cr.Cir.eval.in(False{}, f2, st),
+      Cr.Cir.eval.in(False{}, f3, st), st) : Cr.Cir.Out}:
+  match fuel:
+    case 0n:
+      {==}
+    case 1n+(+f):
+      {==}
+
+def si.good.make(+fuel: Nat, +funcs: List<&2, Cr.Cir.Func>, +r: Nat,
+  h: Cr.Cir.Expr, +f1: Cr.Cir.Expr, +f2: Cr.Cir.Expr, +f3: Cr.Cir.Expr, +st: Cr.Cir.State,
+  +hs: {SI.GoodStmt(Cr.Cir.Stmt.make{r, h, f1, f2, f3}) == True{} : Bool}) ->
+  {VM.StripOut(Cr.Cir.exec.go(fuel, funcs, False{}, Cr.Cir.Stmt.make{r, h, f1, f2, f3}, st)) ==
+    Cr.Cir.exec.go(fuel, funcs, False{}, Cr.Cir.Stmt.make{r, h, f1, f2, f3}, VM.StripState(st)) : Cr.Cir.Out}:
+  match h:
+    case Cr.Cir.Expr.const{+v0}:
+      +hs1 = K.bool.and_l(SI.ConstNR(Cr.Cir.Expr.const{v0}), VM.SafeExpr(f1) && (VM.SafeExpr(f2) && VM.SafeExpr(f3)), hs)
+      +hsr = K.bool.and_r(SI.ConstNR(Cr.Cir.Expr.const{v0}), VM.SafeExpr(f1) && (VM.SafeExpr(f2) && VM.SafeExpr(f3)), hs)
+      +hs2 = K.bool.and_l(VM.SafeExpr(f1), VM.SafeExpr(f2) && VM.SafeExpr(f3), hsr)
+      +hsr2 = K.bool.and_r(VM.SafeExpr(f1), VM.SafeExpr(f2) && VM.SafeExpr(f3), hsr)
+      +hs3 = K.bool.and_l(VM.SafeExpr(f2), VM.SafeExpr(f3), hsr2)
+      +hs4 = K.bool.and_r(VM.SafeExpr(f2), VM.SafeExpr(f3), hsr2)
+      +hnref : {U32.is_eq(U32.and(v0, 63), Mc.T.ref()) == False{} : Bool} =
+        K.bool.not_t(U32.is_eq(U32.and(v0, 63), Mc.T.ref()), hs1)
+      +e1 = VM.vm.eval_safe(False{}, f1, st, hs2)
+      +e2 = VM.vm.eval_safe(False{}, f2, st, hs3)
+      +e3 = VM.vm.eval_safe(False{}, f3, st, hs4)
+      +em = VM.vm.strip_exec_make(r, Some{v0}, Cr.Cir.eval.in(False{}, f1, st), Cr.Cir.eval.in(False{}, f2, st),
+        Cr.Cir.eval.in(False{}, f3, st), st,
+        w => e => (%VM.vm.some_inj(v0, w, e) : {U32.is_eq(U32.and(_, 63), Mc.T.ref()) == False{} : Bool}; hnref))
+      +estrip2 : {Cr.Cir.exec.make(r, Some{v0}, Cr.Cir.eval.in(False{}, f1, st), Cr.Cir.eval.in(False{}, f2, st),
+          Cr.Cir.eval.in(False{}, f3, st), VM.StripState(st)) ==
+        Cr.Cir.exec.make(r, Some{v0}, Cr.Cir.eval.in(False{}, f1, VM.StripState(st)),
+          Cr.Cir.eval.in(False{}, f2, VM.StripState(st)), Cr.Cir.eval.in(False{}, f3, VM.StripState(st)),
+          VM.StripState(st)) : Cr.Cir.Out} =
+        Equal.trans(Cr.Cir.Out,
+          Cr.Cir.exec.make(r, Some{v0}, Cr.Cir.eval.in(False{}, f1, st), Cr.Cir.eval.in(False{}, f2, st),
+            Cr.Cir.eval.in(False{}, f3, st), VM.StripState(st)),
+          Cr.Cir.exec.make(r, Some{v0}, Cr.Cir.eval.in(False{}, f1, VM.StripState(st)), Cr.Cir.eval.in(False{}, f2, st),
+            Cr.Cir.eval.in(False{}, f3, st), VM.StripState(st)),
+          Cr.Cir.exec.make(r, Some{v0}, Cr.Cir.eval.in(False{}, f1, VM.StripState(st)),
+            Cr.Cir.eval.in(False{}, f2, VM.StripState(st)), Cr.Cir.eval.in(False{}, f3, VM.StripState(st)),
+            VM.StripState(st)),
+          Equal.cong(Maybe<&2, U32>, Cr.Cir.Out,
+            z => Cr.Cir.exec.make(r, Some{v0}, z, Cr.Cir.eval.in(False{}, f2, st), Cr.Cir.eval.in(False{}, f3, st), VM.StripState(st)),
+            Cr.Cir.eval.in(False{}, f1, st), Cr.Cir.eval.in(False{}, f1, VM.StripState(st)), e1),
+          Equal.trans(Cr.Cir.Out,
+            Cr.Cir.exec.make(r, Some{v0}, Cr.Cir.eval.in(False{}, f1, VM.StripState(st)), Cr.Cir.eval.in(False{}, f2, st),
+              Cr.Cir.eval.in(False{}, f3, st), VM.StripState(st)),
+            Cr.Cir.exec.make(r, Some{v0}, Cr.Cir.eval.in(False{}, f1, VM.StripState(st)),
+              Cr.Cir.eval.in(False{}, f2, VM.StripState(st)), Cr.Cir.eval.in(False{}, f3, st), VM.StripState(st)),
+            Cr.Cir.exec.make(r, Some{v0}, Cr.Cir.eval.in(False{}, f1, VM.StripState(st)),
+              Cr.Cir.eval.in(False{}, f2, VM.StripState(st)), Cr.Cir.eval.in(False{}, f3, VM.StripState(st)),
+              VM.StripState(st)),
+            Equal.cong(Maybe<&2, U32>, Cr.Cir.Out,
+              z => Cr.Cir.exec.make(r, Some{v0}, Cr.Cir.eval.in(False{}, f1, VM.StripState(st)), z,
+                Cr.Cir.eval.in(False{}, f3, st), VM.StripState(st)),
+              Cr.Cir.eval.in(False{}, f2, st), Cr.Cir.eval.in(False{}, f2, VM.StripState(st)), e2),
+            Equal.cong(Maybe<&2, U32>, Cr.Cir.Out,
+              z => Cr.Cir.exec.make(r, Some{v0}, Cr.Cir.eval.in(False{}, f1, VM.StripState(st)),
+                Cr.Cir.eval.in(False{}, f2, VM.StripState(st)), z, VM.StripState(st)),
+              Cr.Cir.eval.in(False{}, f3, st), Cr.Cir.eval.in(False{}, f3, VM.StripState(st)), e3)))
+      Equal.trans(Cr.Cir.Out,
+        VM.StripOut(Cr.Cir.exec.go(fuel, funcs, False{}, Cr.Cir.Stmt.make{r, Cr.Cir.Expr.const{v0}, f1, f2, f3}, st)),
+        VM.StripOut(Cr.Cir.exec.make(r, Some{v0}, Cr.Cir.eval.in(False{}, f1, st), Cr.Cir.eval.in(False{}, f2, st),
+          Cr.Cir.eval.in(False{}, f3, st), st)),
+        Cr.Cir.exec.go(fuel, funcs, False{}, Cr.Cir.Stmt.make{r, Cr.Cir.Expr.const{v0}, f1, f2, f3}, VM.StripState(st)),
+        Equal.cong(Cr.Cir.Out, Cr.Cir.Out, z => VM.StripOut(z),
+          Cr.Cir.exec.go(fuel, funcs, False{}, Cr.Cir.Stmt.make{r, Cr.Cir.Expr.const{v0}, f1, f2, f3}, st),
+          Cr.Cir.exec.make(r, Some{v0}, Cr.Cir.eval.in(False{}, f1, st), Cr.Cir.eval.in(False{}, f2, st),
+            Cr.Cir.eval.in(False{}, f3, st), st),
+          si.exec_go_make(fuel, funcs, r, v0, f1, f2, f3, st)),
+        Equal.trans(Cr.Cir.Out,
+          VM.StripOut(Cr.Cir.exec.make(r, Some{v0}, Cr.Cir.eval.in(False{}, f1, st), Cr.Cir.eval.in(False{}, f2, st),
+            Cr.Cir.eval.in(False{}, f3, st), st)),
+          Cr.Cir.exec.make(r, Some{v0}, Cr.Cir.eval.in(False{}, f1, VM.StripState(st)),
+            Cr.Cir.eval.in(False{}, f2, VM.StripState(st)), Cr.Cir.eval.in(False{}, f3, VM.StripState(st)),
+            VM.StripState(st)),
+          Cr.Cir.exec.go(fuel, funcs, False{}, Cr.Cir.Stmt.make{r, Cr.Cir.Expr.const{v0}, f1, f2, f3}, VM.StripState(st)),
+          Equal.trans(Cr.Cir.Out,
+            VM.StripOut(Cr.Cir.exec.make(r, Some{v0}, Cr.Cir.eval.in(False{}, f1, st), Cr.Cir.eval.in(False{}, f2, st),
+              Cr.Cir.eval.in(False{}, f3, st), st)),
+            Cr.Cir.exec.make(r, Some{v0}, Cr.Cir.eval.in(False{}, f1, st), Cr.Cir.eval.in(False{}, f2, st),
+              Cr.Cir.eval.in(False{}, f3, st), VM.StripState(st)),
+            Cr.Cir.exec.make(r, Some{v0}, Cr.Cir.eval.in(False{}, f1, VM.StripState(st)),
+              Cr.Cir.eval.in(False{}, f2, VM.StripState(st)), Cr.Cir.eval.in(False{}, f3, VM.StripState(st)),
+              VM.StripState(st)),
+            em, estrip2),
+          Equal.sym(Cr.Cir.Out,
+            Cr.Cir.exec.go(fuel, funcs, False{}, Cr.Cir.Stmt.make{r, Cr.Cir.Expr.const{v0}, f1, f2, f3}, VM.StripState(st)),
+            Cr.Cir.exec.make(r, Some{v0}, Cr.Cir.eval.in(False{}, f1, VM.StripState(st)),
+              Cr.Cir.eval.in(False{}, f2, VM.StripState(st)), Cr.Cir.eval.in(False{}, f3, VM.StripState(st)),
+              VM.StripState(st)),
+            si.exec_go_make(fuel, funcs, r, v0, f1, f2, f3, VM.StripState(st)))))
+    case Cr.Cir.Expr.get{+rr}:
+      +hbad : {False{} == True{} : Bool} =
+        K.bool.and_l(SI.ConstNR(Cr.Cir.Expr.get{rr}), VM.SafeExpr(f1) && (VM.SafeExpr(f2) && VM.SafeExpr(f3)), hs)
+      K.bool.ff({VM.StripOut(Cr.Cir.exec.go(fuel, funcs, False{}, Cr.Cir.Stmt.make{r, Cr.Cir.Expr.get{rr}, f1, f2, f3}, st)) ==
+        Cr.Cir.exec.go(fuel, funcs, False{}, Cr.Cir.Stmt.make{r, Cr.Cir.Expr.get{rr}, f1, f2, f3}, VM.StripState(st)) : Cr.Cir.Out}, hbad)
+    case Cr.Cir.Expr.op{+oo, +aa, +bb}:
+      +hbad : {False{} == True{} : Bool} =
+        K.bool.and_l(SI.ConstNR(Cr.Cir.Expr.op{oo, aa, bb}), VM.SafeExpr(f1) && (VM.SafeExpr(f2) && VM.SafeExpr(f3)), hs)
+      K.bool.ff({VM.StripOut(Cr.Cir.exec.go(fuel, funcs, False{}, Cr.Cir.Stmt.make{r, Cr.Cir.Expr.op{oo, aa, bb}, f1, f2, f3}, st)) ==
+        Cr.Cir.exec.go(fuel, funcs, False{}, Cr.Cir.Stmt.make{r, Cr.Cir.Expr.op{oo, aa, bb}, f1, f2, f3}, VM.StripState(st)) : Cr.Cir.Out}, hbad)
+    case Cr.Cir.Expr.eqz{+aa}:
+      +hbad : {False{} == True{} : Bool} =
+        K.bool.and_l(SI.ConstNR(Cr.Cir.Expr.eqz{aa}), VM.SafeExpr(f1) && (VM.SafeExpr(f2) && VM.SafeExpr(f3)), hs)
+      K.bool.ff({VM.StripOut(Cr.Cir.exec.go(fuel, funcs, False{}, Cr.Cir.Stmt.make{r, Cr.Cir.Expr.eqz{aa}, f1, f2, f3}, st)) ==
+        Cr.Cir.exec.go(fuel, funcs, False{}, Cr.Cir.Stmt.make{r, Cr.Cir.Expr.eqz{aa}, f1, f2, f3}, VM.StripState(st)) : Cr.Cir.Out}, hbad)
+    case Cr.Cir.Expr.field{+kk, +cc}:
+      +hbad : {False{} == True{} : Bool} =
+        K.bool.and_l(SI.ConstNR(Cr.Cir.Expr.field{kk, cc}), VM.SafeExpr(f1) && (VM.SafeExpr(f2) && VM.SafeExpr(f3)), hs)
+      K.bool.ff({VM.StripOut(Cr.Cir.exec.go(fuel, funcs, False{}, Cr.Cir.Stmt.make{r, Cr.Cir.Expr.field{kk, cc}, f1, f2, f3}, st)) ==
+        Cr.Cir.exec.go(fuel, funcs, False{}, Cr.Cir.Stmt.make{r, Cr.Cir.Expr.field{kk, cc}, f1, f2, f3}, VM.StripState(st)) : Cr.Cir.Out}, hbad)
+    case Cr.Cir.Expr.byte{+ii}:
+      +hbad : {False{} == True{} : Bool} =
+        K.bool.and_l(SI.ConstNR(Cr.Cir.Expr.byte{ii}), VM.SafeExpr(f1) && (VM.SafeExpr(f2) && VM.SafeExpr(f3)), hs)
+      K.bool.ff({VM.StripOut(Cr.Cir.exec.go(fuel, funcs, False{}, Cr.Cir.Stmt.make{r, Cr.Cir.Expr.byte{ii}, f1, f2, f3}, st)) ==
+        Cr.Cir.exec.go(fuel, funcs, False{}, Cr.Cir.Stmt.make{r, Cr.Cir.Expr.byte{ii}, f1, f2, f3}, VM.StripState(st)) : Cr.Cir.Out}, hbad)
+    case Cr.Cir.Expr.size{}:
+      +hbad : {False{} == True{} : Bool} =
+        K.bool.and_l(SI.ConstNR(Cr.Cir.Expr.size{}), VM.SafeExpr(f1) && (VM.SafeExpr(f2) && VM.SafeExpr(f3)), hs)
+      K.bool.ff({VM.StripOut(Cr.Cir.exec.go(fuel, funcs, False{}, Cr.Cir.Stmt.make{r, Cr.Cir.Expr.size{}, f1, f2, f3}, st)) ==
+        Cr.Cir.exec.go(fuel, funcs, False{}, Cr.Cir.Stmt.make{r, Cr.Cir.Expr.size{}, f1, f2, f3}, VM.StripState(st)) : Cr.Cir.Out}, hbad)
+
+def si.good.comm(+fuel: Nat, s: Cr.Cir.Stmt, +funcs: List<&2, Cr.Cir.Func>, +st: Cr.Cir.State,
+  +hs: {SI.GoodStmt(s) == True{} : Bool}) ->
+  {VM.StripOut(Cr.Cir.exec.go(fuel, funcs, False{}, s, st)) ==
+    Cr.Cir.exec.go(fuel, funcs, False{}, s, VM.StripState(st)) : Cr.Cir.Out}:
+  match fuel s:
+    case _ Cr.Cir.Stmt.nop{}:
+      {==}
+    case _ Cr.Cir.Stmt.set{+r, +e}:
+      +ee = VM.vm.eval_safe(False{}, e, st, hs)
+      Equal.trans(Cr.Cir.Out,
+        VM.StripOut(Cr.Cir.exec.set(r, Cr.Cir.eval.in(False{}, e, st), st)),
+        Cr.Cir.exec.set(r, Cr.Cir.eval.in(False{}, e, st), VM.StripState(st)),
+        Cr.Cir.exec.set(r, Cr.Cir.eval.in(False{}, e, VM.StripState(st)), VM.StripState(st)),
+        VM.vm.strip_exec_set(r, Cr.Cir.eval.in(False{}, e, st), st),
+        Equal.cong(Maybe<&2, U32>, Cr.Cir.Out, z => Cr.Cir.exec.set(r, z, VM.StripState(st)),
+          Cr.Cir.eval.in(False{}, e, st), Cr.Cir.eval.in(False{}, e, VM.StripState(st)), ee))
+    case _ Cr.Cir.Stmt.make{+r, +h, +f1, +f2, +f3}:
+      si.good.make(fuel, funcs, r, h, f1, f2, f3, st, hs)
+    case _ Cr.Cir.Stmt.seq{+a, +b}:
+      +ha = K.bool.and_l(SI.GoodStmt(a), SI.GoodStmt(b), hs)
+      +hb = K.bool.and_r(SI.GoodStmt(a), SI.GoodStmt(b), hs)
+      +ra = Cr.Cir.exec.go(fuel, funcs, False{}, a, st)
+      +ea = si.good.comm(fuel, a, funcs, st, ha)
+      Equal.trans(Cr.Cir.Out,
+        VM.StripOut(Cr.Cir.exec.then(ra, t => Cr.Cir.exec.go(fuel, funcs, False{}, b, t))),
+        Cr.Cir.exec.then(VM.StripOut(ra), t => Cr.Cir.exec.go(fuel, funcs, False{}, b, t)),
+        Cr.Cir.exec.then(Cr.Cir.exec.go(fuel, funcs, False{}, a, VM.StripState(st)),
+          t => Cr.Cir.exec.go(fuel, funcs, False{}, b, t)),
+        VM.vm.strip_out_then(ra, _ => Unit, t => Cr.Cir.exec.go(fuel, funcs, False{}, b, t),
+          t => Cr.Cir.exec.go(fuel, funcs, False{}, b, t), VM.vm.out_next_unit(ra),
+          t => _ => si.good.comm(fuel, b, funcs, t, hb)),
+        Equal.cong(Cr.Cir.Out, Cr.Cir.Out, z => Cr.Cir.exec.then(z, t => Cr.Cir.exec.go(fuel, funcs, False{}, b, t)),
+          VM.StripOut(ra), Cr.Cir.exec.go(fuel, funcs, False{}, a, VM.StripState(st)), ea))
+    case 0n Cr.Cir.Stmt.while{+c, +body}:
+      {==}
+    case 1n+(+f) Cr.Cir.Stmt.while{+c, +body}:
+      +hc = K.bool.and_l(VM.SafeExpr(c), SI.GoodStmt(body), hs)
+      +hbody = K.bool.and_r(VM.SafeExpr(c), SI.GoodStmt(body), hs)
+      +ec = VM.vm.eval_safe(False{}, c, st, hc)
+      +eb = si.good.comm(f, body, funcs, st, hbody)
+      +rbody = Cr.Cir.exec.no_br(Cr.Cir.exec.go(f, funcs, False{}, body, st))
+      +ebn = Equal.trans(Cr.Cir.Out, VM.StripOut(rbody),
+        Cr.Cir.exec.no_br(VM.StripOut(Cr.Cir.exec.go(f, funcs, False{}, body, st))),
+        Cr.Cir.exec.no_br(Cr.Cir.exec.go(f, funcs, False{}, body, VM.StripState(st))),
+        VM.vm.strip_out_no_br(Cr.Cir.exec.go(f, funcs, False{}, body, st)),
+        Equal.cong(Cr.Cir.Out, Cr.Cir.Out, z => Cr.Cir.exec.no_br(z),
+          VM.StripOut(Cr.Cir.exec.go(f, funcs, False{}, body, st)), Cr.Cir.exec.go(f, funcs, False{}, body, VM.StripState(st)), eb))
+      Equal.trans(Cr.Cir.Out,
+        VM.StripOut(Cr.Cir.exec.if(Cr.Cir.eval.in(False{}, c, st),
+          u => Cr.Cir.exec.then(rbody, t => Cr.Cir.exec.go(f, funcs, False{}, Cr.Cir.Stmt.while{c, body}, t)),
+          u => Cr.Cir.Out.next{st})),
+        Cr.Cir.exec.if(Cr.Cir.eval.in(False{}, c, st),
+          u => Cr.Cir.exec.then(Cr.Cir.exec.no_br(Cr.Cir.exec.go(f, funcs, False{}, body, VM.StripState(st))),
+            t => Cr.Cir.exec.go(f, funcs, False{}, Cr.Cir.Stmt.while{c, body}, t)),
+          u => Cr.Cir.Out.next{VM.StripState(st)}),
+        Cr.Cir.exec.if(Cr.Cir.eval.in(False{}, c, VM.StripState(st)),
+          u => Cr.Cir.exec.then(Cr.Cir.exec.no_br(Cr.Cir.exec.go(f, funcs, False{}, body, VM.StripState(st))),
+            t => Cr.Cir.exec.go(f, funcs, False{}, Cr.Cir.Stmt.while{c, body}, t)),
+          u => Cr.Cir.Out.next{VM.StripState(st)}),
+        VM.vm.strip_out_if(Cr.Cir.eval.in(False{}, c, st),
+          u => Cr.Cir.exec.then(rbody, t => Cr.Cir.exec.go(f, funcs, False{}, Cr.Cir.Stmt.while{c, body}, t)),
+          u => Cr.Cir.exec.then(Cr.Cir.exec.no_br(Cr.Cir.exec.go(f, funcs, False{}, body, VM.StripState(st))),
+            t => Cr.Cir.exec.go(f, funcs, False{}, Cr.Cir.Stmt.while{c, body}, t)),
+          u => Cr.Cir.Out.next{st}, u => Cr.Cir.Out.next{VM.StripState(st)},
+          _ => _ => _ => Equal.trans(Cr.Cir.Out,
+            VM.StripOut(Cr.Cir.exec.then(rbody, t => Cr.Cir.exec.go(f, funcs, False{}, Cr.Cir.Stmt.while{c, body}, t))),
+            Cr.Cir.exec.then(VM.StripOut(rbody), t => Cr.Cir.exec.go(f, funcs, False{}, Cr.Cir.Stmt.while{c, body}, t)),
+            Cr.Cir.exec.then(Cr.Cir.exec.no_br(Cr.Cir.exec.go(f, funcs, False{}, body, VM.StripState(st))),
+              t => Cr.Cir.exec.go(f, funcs, False{}, Cr.Cir.Stmt.while{c, body}, t)),
+            VM.vm.strip_out_then(rbody, _ => Unit,
+              t => Cr.Cir.exec.go(f, funcs, False{}, Cr.Cir.Stmt.while{c, body}, t),
+              t => Cr.Cir.exec.go(f, funcs, False{}, Cr.Cir.Stmt.while{c, body}, t),
+              VM.vm.out_next_unit(rbody),
+              t => _ => si.good.comm(f, Cr.Cir.Stmt.while{c, body}, funcs, t, hs)),
+            Equal.cong(Cr.Cir.Out, Cr.Cir.Out, z => Cr.Cir.exec.then(z, t => Cr.Cir.exec.go(f, funcs, False{}, Cr.Cir.Stmt.while{c, body}, t)),
+              VM.StripOut(rbody), Cr.Cir.exec.no_br(Cr.Cir.exec.go(f, funcs, False{}, body, VM.StripState(st))), ebn)),
+          _ => _ => _ => {==}),
+        Equal.cong(Maybe<&2, U32>, Cr.Cir.Out,
+          z => Cr.Cir.exec.if(z,
+            u => Cr.Cir.exec.then(Cr.Cir.exec.no_br(Cr.Cir.exec.go(f, funcs, False{}, body, VM.StripState(st))),
+              t => Cr.Cir.exec.go(f, funcs, False{}, Cr.Cir.Stmt.while{c, body}, t)),
+            u => Cr.Cir.Out.next{VM.StripState(st)}),
+          Cr.Cir.eval.in(False{}, c, st), Cr.Cir.eval.in(False{}, c, VM.StripState(st)), ec))
+    case _ Cr.Cir.Stmt.while{+c, +body}:
+      +hbad : {False{} == True{} : Bool} = hs
+      K.bool.ff({VM.StripOut(Cr.Cir.exec.go(fuel, funcs, False{}, Cr.Cir.Stmt.while{c, body}, st)) ==
+        Cr.Cir.exec.go(fuel, funcs, False{}, Cr.Cir.Stmt.while{c, body}, VM.StripState(st)) : Cr.Cir.Out}, hbad)
+    case _ Cr.Cir.Stmt.store{+kk, +cc, +vv}:
+      +hbad : {False{} == True{} : Bool} = hs
+      K.bool.ff({VM.StripOut(Cr.Cir.exec.go(fuel, funcs, False{}, Cr.Cir.Stmt.store{kk, cc, vv}, st)) ==
+        Cr.Cir.exec.go(fuel, funcs, False{}, Cr.Cir.Stmt.store{kk, cc, vv}, VM.StripState(st)) : Cr.Cir.Out}, hbad)
+    case _ Cr.Cir.Stmt.alloc{+rr}:
+      +hbad : {False{} == True{} : Bool} = hs
+      K.bool.ff({VM.StripOut(Cr.Cir.exec.go(fuel, funcs, False{}, Cr.Cir.Stmt.alloc{rr}, st)) ==
+        Cr.Cir.exec.go(fuel, funcs, False{}, Cr.Cir.Stmt.alloc{rr}, VM.StripState(st)) : Cr.Cir.Out}, hbad)
+    case _ Cr.Cir.Stmt.release{+cc}:
+      +hbad : {False{} == True{} : Bool} = hs
+      K.bool.ff({VM.StripOut(Cr.Cir.exec.go(fuel, funcs, False{}, Cr.Cir.Stmt.release{cc}, st)) ==
+        Cr.Cir.exec.go(fuel, funcs, False{}, Cr.Cir.Stmt.release{cc}, VM.StripState(st)) : Cr.Cir.Out}, hbad)
+    case _ Cr.Cir.Stmt.emit{+vv}:
+      +hbad : {False{} == True{} : Bool} = hs
+      K.bool.ff({VM.StripOut(Cr.Cir.exec.go(fuel, funcs, False{}, Cr.Cir.Stmt.emit{vv}, st)) ==
+        Cr.Cir.exec.go(fuel, funcs, False{}, Cr.Cir.Stmt.emit{vv}, VM.StripState(st)) : Cr.Cir.Out}, hbad)
+    case _ Cr.Cir.Stmt.if{+cc, +tt, +ee}:
+      +hbad : {False{} == True{} : Bool} = hs
+      K.bool.ff({VM.StripOut(Cr.Cir.exec.go(fuel, funcs, False{}, Cr.Cir.Stmt.if{cc, tt, ee}, st)) ==
+        Cr.Cir.exec.go(fuel, funcs, False{}, Cr.Cir.Stmt.if{cc, tt, ee}, VM.StripState(st)) : Cr.Cir.Out}, hbad)
+    case _ Cr.Cir.Stmt.br_table{+ee, +nn}:
+      +hbad : {False{} == True{} : Bool} = hs
+      K.bool.ff({VM.StripOut(Cr.Cir.exec.go(fuel, funcs, False{}, Cr.Cir.Stmt.br_table{ee, nn}, st)) ==
+        Cr.Cir.exec.go(fuel, funcs, False{}, Cr.Cir.Stmt.br_table{ee, nn}, VM.StripState(st)) : Cr.Cir.Out}, hbad)
+    case _ Cr.Cir.Stmt.arm{+ii, +bb, +rr}:
+      +hbad : {False{} == True{} : Bool} = hs
+      K.bool.ff({VM.StripOut(Cr.Cir.exec.go(fuel, funcs, False{}, Cr.Cir.Stmt.arm{ii, bb, rr}, st)) ==
+        Cr.Cir.exec.go(fuel, funcs, False{}, Cr.Cir.Stmt.arm{ii, bb, rr}, VM.StripState(st)) : Cr.Cir.Out}, hbad)
+    case _ Cr.Cir.Stmt.switch_end{+ii, +oo}:
+      +hbad : {False{} == True{} : Bool} = hs
+      K.bool.ff({VM.StripOut(Cr.Cir.exec.go(fuel, funcs, False{}, Cr.Cir.Stmt.switch_end{ii, oo}, st)) ==
+        Cr.Cir.exec.go(fuel, funcs, False{}, Cr.Cir.Stmt.switch_end{ii, oo}, VM.StripState(st)) : Cr.Cir.Out}, hbad)
+    case _ Cr.Cir.Stmt.call{+fn, +aa, +dd, +oz}:
+      +hbad : {False{} == True{} : Bool} = hs
+      K.bool.ff({VM.StripOut(Cr.Cir.exec.go(fuel, funcs, False{}, Cr.Cir.Stmt.call{fn, aa, dd, oz}, st)) ==
+        Cr.Cir.exec.go(fuel, funcs, False{}, Cr.Cir.Stmt.call{fn, aa, dd, oz}, VM.StripState(st)) : Cr.Cir.Out}, hbad)
+    case _ Cr.Cir.Stmt.halt{+ss}:
+      +hbad : {False{} == True{} : Bool} = hs
+      K.bool.ff({VM.StripOut(Cr.Cir.exec.go(fuel, funcs, False{}, Cr.Cir.Stmt.halt{ss}, st)) ==
+        Cr.Cir.exec.go(fuel, funcs, False{}, Cr.Cir.Stmt.halt{ss}, VM.StripState(st)) : Cr.Cir.Out}, hbad)
+
+def si.input.good() -> {SI.GoodStmt(Mc.M.input()) == True{} : Bool}:
+  {==}
+
+def si.input.comm(+fuel: Nat, +funcs: List<&2, Cr.Cir.Func>, +st: Cr.Cir.State) ->
+  {VM.StripOut(Cr.Cir.exec.go(fuel, funcs, False{}, Mc.M.input(), st)) ==
+    Cr.Cir.exec.go(fuel, funcs, False{}, Mc.M.input(), VM.StripState(st)) : Cr.Cir.Out}:
+  si.good.comm(fuel, Mc.M.input(), funcs, st, si.input.good())
+
+# --- VM MetaPrimOk from MetaLow ---
+
+def si.metaprim.entry(+ds: List<&2, Bk.Def>, +meta: Mc.Img.Trie, +k: U32, +first: U32, t: Bk.Term,
+  +hlow: SI.MetaLow(SI.prims(ds), meta)) ->
+  {VM.MetaPrimOk.entry(I.Cx.of(ds, k, first), meta, t) == True{} : Bool}:
+  match t:
+    case Bk.Term.Ref{+nm}:
+      +e = IP.img.u32.eq_of(U32.and(Mc.Img.trie.find(meta, nm), 255), Mc.Img.trie.find(SI.prims(ds), nm), si.metalow.at(SI.prims(ds), meta, hlow, nm))
+      K.bool.or_r(U32.is_zero(U32.and(Mc.Img.trie.find(meta, nm), 255)),
+        U32.is_eq(U32.and(Mc.Img.trie.find(meta, nm), 255), Mc.Img.trie.find(SI.prims(ds), nm)), e)
+    case Bk.Term.Var{_}:
+      {==}
+    case Bk.Term.Ann{_, _}:
+      {==}
+    case Bk.Term.Let{_, _, _}:
+      {==}
+    case Bk.Term.Typ{_}:
+      {==}
+    case Bk.Term.Min{_, _}:
+      {==}
+    case Bk.Term.All{_, _, _}:
+      {==}
+    case Bk.Term.Lam{_, _}:
+      {==}
+    case Bk.Term.App{_, _, _}:
+      {==}
+    case Bk.Term.Sig{_, _, _}:
+      {==}
+    case Bk.Term.Tup{_, _, _}:
+      {==}
+    case Bk.Term.Prj{_}:
+      {==}
+    case Bk.Term.Enu{_}:
+      {==}
+    case Bk.Term.Lab{_}:
+      {==}
+    case Bk.Term.Mat{_, _, _}:
+      {==}
+    case Bk.Term.Efq{}:
+      {==}
+    case Bk.Term.Eql{_, _, _}:
+      {==}
+    case Bk.Term.Rfl{}:
+      {==}
+    case Bk.Term.Rwt{_, _, _}:
+      {==}
+
+def si.metaprim.go(ts: List<&2, Bk.Term>, +ds: List<&2, Bk.Def>, +meta: Mc.Img.Trie, +k: U32, +first: U32,
+  +hlow: SI.MetaLow(SI.prims(ds), meta)) ->
+  {VM.MetaPrimOk.go(ts, I.Cx.of(ds, k, first), meta) == True{} : Bool}:
+  match ts:
+    case Nil{}:
+      {==}
+    case Con{+t, +rest}:
+      +he = si.metaprim.entry(ds, meta, k, first, t, hlow)
+      +hr = si.metaprim.go(rest, ds, meta, k, first, hlow)
+      K.bool.and_i(VM.MetaPrimOk.entry(I.Cx.of(ds, k, first), meta, t),
+        VM.MetaPrimOk.go(rest, I.Cx.of(ds, k, first), meta), he, hr)
+
+def si.metaprim.ok(+ds: List<&2, Bk.Def>, +k: U32, +first: U32) ->
+  VM.MetaPrimOk(I.Cx.of(ds, k, first), SI.meta(ds)):
+  si.metaprim.go(I.Cx.terms(ds), ds, SI.meta(ds), k, first, SI.meta_low.ok(ds))
+
+def si.img_put_law() -> VM.ImgPutLaw():
+  x => m => o => v => n => I.img.put(x, m, o, v, n)
+
+def si.table.f3.low() -> {VM.vm.cells_f3_low(Mc.Img.table([])) == True{} : Bool}:
+  {==}

@@ -9456,15 +9456,38 @@ def wk.wr_release(M: Cr.Cir.State, +RS: List<&2, U32>, +c: U32) ->
     case Cr.Cir.State{_, _, _, _, _, _, _, _, _, _, _}:
       {==}
 
-# the potential of the first argument: a T.word 2; a T.u32, T.nat, T.con, or
-# a T.tup whose first field is a T.word, 1; else 0
-def wk.pot1(+m: Cr.Cir.Cells, +t: U32) -> Nat:
-  Bool.pick(Nat, U32.is_eq(Hp.Tg(m, t), 19), 2n,
-    Bool.pick(Nat, U32.is_le(20, Hp.Tg(m, t)) && U32.is_le(Hp.Tg(m, t), 22), 1n,
-      Bool.pick(Nat, U32.is_eq(Hp.Tg(m, t), 10) && U32.is_eq(Hp.Tg(m, Hp.Fd(2n, m, t)), 19), 1n, 0n)))
+# the potential of the first argument's term t, which pays for the cells of
+# its unpack: 2 for a pair whose first part is a label (the form of a compact
+# word, u32, nat or con); 1 for a pair whose first part is such a pair; else 0
+def wk.pot_lab(t: Bk.Term) -> Nat:
+  match t:
+    case Bk.Term.Lab{_}:
+      1n
+    case _:
+      0n
 
-def wk.pot(+m: Cr.Cir.Cells, +ca: U32) -> Nat:
-  Bool.pick(Nat, U32.is_zero(ca), 0n, wk.pot1(m, Hp.Fd(2n, m, ca)))
+def wk.pot_fst(a: Bk.Term) -> Nat:
+  match a:
+    case Bk.Term.Lab{_}:
+      2n
+    case Bk.Term.Tup{_, b, _}:
+      wk.pot_lab(b)
+    case _:
+      0n
+
+def wk.pot_tm(t: Bk.Term) -> Nat:
+  match t:
+    case Bk.Term.Tup{_, a, _}:
+      wk.pot_fst(a)
+    case _:
+      0n
+
+def wk.pot(ys: List<&2, A.Ag>) -> Nat:
+  match ys:
+    case Nil{}:
+      0n
+    case Con{A.Ag{_, _, t}, _}:
+      wk.pot_tm(t)
 
 # the registers at the walk's end (wres 4, wt 0, wargs 1), as w ends
 def wk.Res(+x: Hp.Cx, +s2: Cr.Cir.State, +e2: List<&2, A.Ag>, +ys2: List<&2, A.Ag>, w: A.AW) -> Bool:
@@ -9503,7 +9526,7 @@ def wk.Rec(+extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +cregs: List<&2, U32>, +rs:
   @+himg: {Hp.V.img(x, Lg.St.cells(M), tc) == True{} : Bool} ->
   @+hat: {Hp.V.is(Hp.V.at(x, M, tc, 0n), sub) == True{} : Bool} ->
   @+hwin: {Hp.ImgOK.within(Hp.V.cells(U32.to_nat(Lg.St.next(M)), Lg.St.cells(M), tc), x) == True{} : Bool} ->
-  @+hn: {Nat.is_le(Nat.add(List.length(&2, U32, L), Nat.add(Nat.mul(2n, Pg.Term.size(sub)), wk.pot(Lg.St.cells(M), ca))), 2n+N) == True{} : Bool} ->
+  @+hn: {Nat.is_le(Nat.add(List.length(&2, U32, L), Nat.add(Nat.mul(2n, Pg.Term.size(sub)), wk.pot(ys))), 2n+N) == True{} : Bool} ->
   @+hhw: {R.Hw(st0, M, Hp.Cx.fi(x), N) == True{} : Bool} ->
   @+hst: {Nat.is_le(R.Stat(M), R.Stat(st0)) == True{} : Bool} ->
   @+hfx: {Lg.St.fixed(M) == Lg.St.fixed(st0) : Lg.St.Fixed} ->
@@ -9532,15 +9555,135 @@ def wk.pick_le2(b: Bool, +x: Nat, +y: Nat, +hx: {Nat.is_le(x, 2n) == True{} : Bo
     case False{}:
       hy
 
-def wk.pot_le2(+m: Cr.Cir.Cells, +ca: U32) -> {Nat.is_le(wk.pot(m, ca), 2n) == True{} : Bool}:
-  +t = Hp.Fd(2n, m, ca)
-  +g = Hp.Tg(m, t)
-  wk.pick_le2(U32.is_zero(ca), 0n, wk.pot1(m, t), {==},
-    wk.pick_le2(U32.is_eq(g, 19), 2n, Bool.pick(Nat, U32.is_le(20, g) && U32.is_le(g, 22), 1n,
-      Bool.pick(Nat, U32.is_eq(g, 10) && U32.is_eq(Hp.Tg(m, Hp.Fd(2n, m, t)), 19), 1n, 0n)), {==},
-      wk.pick_le2(U32.is_le(20, g) && U32.is_le(g, 22), 1n,
-        Bool.pick(Nat, U32.is_eq(g, 10) && U32.is_eq(Hp.Tg(m, Hp.Fd(2n, m, t)), 19), 1n, 0n), {==},
-        wk.pick_le2(U32.is_eq(g, 10) && U32.is_eq(Hp.Tg(m, Hp.Fd(2n, m, t)), 19), 1n, 0n, {==}, {==}))))
+def wk.pot_lab_le1(t: Bk.Term) -> {Nat.is_le(wk.pot_lab(t), 1n) == True{} : Bool}:
+  match t:
+    case Bk.Term.Var{_}:
+      {==}
+    case Bk.Term.Ref{_}:
+      {==}
+    case Bk.Term.Ann{_, _}:
+      {==}
+    case Bk.Term.Let{_, _, _}:
+      {==}
+    case Bk.Term.Typ{_}:
+      {==}
+    case Bk.Term.Min{_, _}:
+      {==}
+    case Bk.Term.All{_, _, _}:
+      {==}
+    case Bk.Term.Lam{_, _}:
+      {==}
+    case Bk.Term.App{_, _, _}:
+      {==}
+    case Bk.Term.Sig{_, _, _}:
+      {==}
+    case Bk.Term.Tup{_, _, _}:
+      {==}
+    case Bk.Term.Prj{_}:
+      {==}
+    case Bk.Term.Enu{_}:
+      {==}
+    case Bk.Term.Lab{_}:
+      {==}
+    case Bk.Term.Mat{_, _, _}:
+      {==}
+    case Bk.Term.Efq{}:
+      {==}
+    case Bk.Term.Eql{_, _, _}:
+      {==}
+    case Bk.Term.Rfl{}:
+      {==}
+    case Bk.Term.Rwt{_, _, _}:
+      {==}
+
+def wk.pot_fst_le2(a: Bk.Term) -> {Nat.is_le(wk.pot_fst(a), 2n) == True{} : Bool}:
+  match a:
+    case Bk.Term.Var{_}:
+      {==}
+    case Bk.Term.Ref{_}:
+      {==}
+    case Bk.Term.Ann{_, _}:
+      {==}
+    case Bk.Term.Let{_, _, _}:
+      {==}
+    case Bk.Term.Typ{_}:
+      {==}
+    case Bk.Term.Min{_, _}:
+      {==}
+    case Bk.Term.All{_, _, _}:
+      {==}
+    case Bk.Term.Lam{_, _}:
+      {==}
+    case Bk.Term.App{_, _, _}:
+      {==}
+    case Bk.Term.Sig{_, _, _}:
+      {==}
+    case Bk.Term.Tup{_, +b, _}:
+      wk.fromT(Nat.is_le(wk.pot_lab(b), 2n), N.le_trans(wk.pot_lab(b), 1n, 2n, N.toT(Nat.is_le(wk.pot_lab(b), 1n), wk.pot_lab_le1(b)), N.le_succ(1n, 1n, N.le_refl(1n))))
+    case Bk.Term.Prj{_}:
+      {==}
+    case Bk.Term.Enu{_}:
+      {==}
+    case Bk.Term.Lab{_}:
+      {==}
+    case Bk.Term.Mat{_, _, _}:
+      {==}
+    case Bk.Term.Efq{}:
+      {==}
+    case Bk.Term.Eql{_, _, _}:
+      {==}
+    case Bk.Term.Rfl{}:
+      {==}
+    case Bk.Term.Rwt{_, _, _}:
+      {==}
+
+def wk.pot_tm_le2(t: Bk.Term) -> {Nat.is_le(wk.pot_tm(t), 2n) == True{} : Bool}:
+  match t:
+    case Bk.Term.Var{_}:
+      {==}
+    case Bk.Term.Ref{_}:
+      {==}
+    case Bk.Term.Ann{_, _}:
+      {==}
+    case Bk.Term.Let{_, _, _}:
+      {==}
+    case Bk.Term.Typ{_}:
+      {==}
+    case Bk.Term.Min{_, _}:
+      {==}
+    case Bk.Term.All{_, _, _}:
+      {==}
+    case Bk.Term.Lam{_, _}:
+      {==}
+    case Bk.Term.App{_, _, _}:
+      {==}
+    case Bk.Term.Sig{_, _, _}:
+      {==}
+    case Bk.Term.Tup{_, +a, _}:
+      wk.pot_fst_le2(a)
+    case Bk.Term.Prj{_}:
+      {==}
+    case Bk.Term.Enu{_}:
+      {==}
+    case Bk.Term.Lab{_}:
+      {==}
+    case Bk.Term.Mat{_, _, _}:
+      {==}
+    case Bk.Term.Efq{}:
+      {==}
+    case Bk.Term.Eql{_, _, _}:
+      {==}
+    case Bk.Term.Rfl{}:
+      {==}
+    case Bk.Term.Rwt{_, _, _}:
+      {==}
+
+def wk.pot_le2(ys: List<&2, A.Ag>) -> {Nat.is_le(wk.pot(ys), 2n) == True{} : Bool}:
+  match ys:
+    case Nil{}:
+      {==}
+    case Con{A.Ag{_, _, +t}, _}:
+      wk.pot_tm_le2(t)
 
 # the start's bound: |L| + (2 size(tt) + pot) <= 2 + (|L| + 2 size(tt))
 def wk.hn_init(+a: Nat, +b: Nat, +p: Nat, +hp: {Nat.is_le(p, 2n) == True{} : Bool}) ->
@@ -9888,7 +10031,7 @@ def wk.walk_top(+extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +st: Cr.Cir.State, +L:
       {Hp.H(x, _, L, rs, fs, Con{Hp.Ch{0, []}, Con{Hp.Ch{ca, xs}, chs}}) == True{} : Bool};
     wk.h_add_empty_ch(x, st, L, rs, fs, Con{Hp.Ch{ca, xs}, chs}, hs)) :
     {Hp.H(x, wk.with_regs(st, R0), L, rs, fs, Con{Hp.Ch{0, []}, Con{Hp.Ch{ca, xs}, chs}}) == True{} : Bool}}
-  +hn = wk.hn_init(List.length(&2, U32, L), Nat.mul(2n, Pg.Term.size(tt)), wk.pot(m, ca), wk.pot_le2(m, ca))
+  +hn = wk.hn_init(List.length(&2, U32, L), Nat.mul(2n, Pg.Term.size(tt)), wk.pot(xs), wk.pot_le2(xs))
   +hhw = wk.fromT(R.Hw(st, st, Hp.Cx.fi(x), N), wk.nat_max_l(U32.to_nat(Lg.St.next(st)), Nat.add(U32.to_nat(Hp.Cx.fi(x)), N)))
   +sc0 = {[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] : List<&2, U32>}
   +RS0 = wk.RS(tc, ca, 0, 0n, 0, sc0)
@@ -10156,7 +10299,7 @@ def wk.walk_set4(+extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +cregs: List<&2, U32>
   +hs: {Hp.H(x, wk.with_regs(M, cregs), L, rs, fs, Con{Hp.Ch{ce, e}, Con{Hp.Ch{ca, ys}, chs}}) == True{} : Bool},
   +hsc: {List.length(&2, U32, sc) == 12n : Nat},
   +himg: {Hp.V.img(x, Lg.St.cells(M), tc) == True{} : Bool},
-  +hn: {Nat.is_le(Nat.add(List.length(&2, U32, L), Nat.add(Nat.mul(2n, Pg.Term.size(sub)), wk.pot(Lg.St.cells(M), ca))), 2n+N) == True{} : Bool},
+  +hn: {Nat.is_le(Nat.add(List.length(&2, U32, L), Nat.add(Nat.mul(2n, Pg.Term.size(sub)), wk.pot(ys))), 2n+N) == True{} : Bool},
   +hhw: {R.Hw(st0, M, Hp.Cx.fi(x), N) == True{} : Bool},
   +hst: {Nat.is_le(R.Stat(M), R.Stat(st0)) == True{} : Bool},
   +hfx: {Lg.St.fixed(M) == Lg.St.fixed(st0) : Lg.St.Fixed},
@@ -10175,7 +10318,7 @@ def wk.walk_set4(+extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +cregs: List<&2, U32>
   +RS0 = wk.RS(tc, ca, ce, n, 0, sc)
   +RS1 = wk.RS(tc, ca, ce, n, wr, sc)
   -Q = {s2 => wk.Q(x, cregs, rs, fs, chs, st0, N, w, s2) : Cr.Cir.State -> Type}
-  +hL = wk.le_of_hn(List.length(&2, U32, L), Pg.Term.size(sub), wk.pot(Lg.St.cells(M), ca), N, hn, wk.size_pos(sub))
+  +hL = wk.le_of_hn(List.length(&2, U32, L), Pg.Term.size(sub), wk.pot(ys), N, hn, wk.size_pos(sub))
   q = wk.fin(x, cregs, rs, fs, chs, st0, N, w, M, L, tc, ce, e, ca, ys, sc, wr, hs, hsc, hL, hhw, hst, hfx, hout, houtn, hres)
   tdone = wk.loop_done(funcs, M, RS1, b, Q, wr, {==}, hz, q)
   tset = wk.set_wr1(funcs, True{}, 4n, ex, M, RS0, b, s => Lg.Tot.go(funcs, True{}, wk.floop(), s, b, Q, Lg.No), wr, he, {==}, tdone)
@@ -10193,7 +10336,7 @@ def wk.walk_efq(+extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +cregs: List<&2, U32>,
   +hsc: {List.length(&2, U32, sc) == 12n : Nat},
   +himg: {Hp.V.img(x, Lg.St.cells(M), tc) == True{} : Bool},
   +hat: {Hp.V.is(Hp.V.at(x, M, tc, 0n), Bk.Term.Efq{}) == True{} : Bool},
-  +hn: {Nat.is_le(Nat.add(List.length(&2, U32, L), Nat.add(Nat.mul(2n, Pg.Term.size(Bk.Term.Efq{})), wk.pot(Lg.St.cells(M), ca))), 2n+N) == True{} : Bool},
+  +hn: {Nat.is_le(Nat.add(List.length(&2, U32, L), Nat.add(Nat.mul(2n, Pg.Term.size(Bk.Term.Efq{})), wk.pot(ys))), 2n+N) == True{} : Bool},
   +hhw: {R.Hw(st0, M, Hp.Cx.fi(x), N) == True{} : Bool},
   +hst: {Nat.is_le(R.Stat(M), R.Stat(st0)) == True{} : Bool},
   +hfx: {Lg.St.fixed(M) == Lg.St.fixed(st0) : Lg.St.Fixed},
@@ -10251,7 +10394,7 @@ def wk.walk_leaf(+extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +cregs: List<&2, U32>
   +himg: {Hp.V.img(x, Lg.St.cells(M), tc) == True{} : Bool},
   +hat: {Hp.V.is(Hp.V.at(x, M, tc, 0n), sub) == True{} : Bool},
   +hwin: {Hp.ImgOK.within(Hp.V.cells(U32.to_nat(Lg.St.next(M)), Lg.St.cells(M), tc), x) == True{} : Bool},
-  +hn: {Nat.is_le(Nat.add(List.length(&2, U32, L), Nat.add(Nat.mul(2n, Pg.Term.size(sub)), wk.pot(Lg.St.cells(M), ca))), 2n+N) == True{} : Bool},
+  +hn: {Nat.is_le(Nat.add(List.length(&2, U32, L), Nat.add(Nat.mul(2n, Pg.Term.size(sub)), wk.pot(ys))), 2n+N) == True{} : Bool},
   +hhw: {R.Hw(st0, M, Hp.Cx.fi(x), N) == True{} : Bool},
   +hst: {Nat.is_le(R.Stat(M), R.Stat(st0)) == True{} : Bool},
   +hfx: {Lg.St.fixed(M) == Lg.St.fixed(st0) : Lg.St.Fixed},
@@ -10283,7 +10426,7 @@ def wk.walk_tag(+extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +cregs: List<&2, U32>,
   @+himg: {Hp.V.img(x, Lg.St.cells(M), tc) == True{} : Bool} ->
   @+hat: {Hp.V.is(Hp.V.at(x, M, tc, 0n), sub) == True{} : Bool} ->
   @+hwin: {Hp.ImgOK.within(Hp.V.cells(U32.to_nat(Lg.St.next(M)), Lg.St.cells(M), tc), x) == True{} : Bool} ->
-  @+hn: {Nat.is_le(Nat.add(List.length(&2, U32, L), Nat.add(Nat.mul(2n, Pg.Term.size(sub)), wk.pot(Lg.St.cells(M), ca))), 2n+N) == True{} : Bool} ->
+  @+hn: {Nat.is_le(Nat.add(List.length(&2, U32, L), Nat.add(Nat.mul(2n, Pg.Term.size(sub)), wk.pot(ys))), 2n+N) == True{} : Bool} ->
   @+hhw: {R.Hw(st0, M, Hp.Cx.fi(x), N) == True{} : Bool} ->
   @+hst: {Nat.is_le(R.Stat(M), R.Stat(st0)) == True{} : Bool} ->
   @+hfx: {Lg.St.fixed(M) == Lg.St.fixed(st0) : Lg.St.Fixed} ->
