@@ -222,7 +222,10 @@ def tg5.top(
   +body: Cr.Cir.Stmt, +mr: Nat, +dp: U32, +cf: Bool, +ue: Bool, +ul: Bool, +hnt: Bool,
   +htree: {Cg.Cg.tres.out(Cg.Cg.tree(128n, ctx, Nil{}, Nil{}, Nil{}, 0n, Cg.Cg.r.first(Cg.Cg.ctx.arity(ctx)), Cg.Cg.TTask.tree{sbody})) ==
     Some{Cg.Cg.Out{body, mr, dp, cf, ue, ul, hnt}} : Maybe<&2, Cg.Cg.Out>},
-  +hul: {Bool.not(ul) || SS.LoopRefOk(True{}, ctx) == True{} : Bool}
+  +hul: {Bool.not(ul) || SS.LoopRefOk(True{}, ctx) == True{} : Bool},
+  go: STM.stm.TaskOk(x, meta, extra, Cg.Cg.nat_max(mr, Cg.Cg.r.first(Cg.Cg.ctx.arity(ctx))), ctx, sbody,
+    Nil{}, Nil{}, Nil{}, 0n, Cg.Cg.r.first(Cg.Cg.ctx.arity(ctx)), Cg.Cg.TTask.tree{sbody},
+    Cg.Cg.tree(128n, ctx, Nil{}, Nil{}, Nil{}, 0n, Cg.Cg.r.first(Cg.Cg.ctx.arity(ctx)), Cg.Cg.TTask.tree{sbody}))
 ) -> tg5.BodyOk2(x, meta, extra, Cg.Cg.nat_max(mr, Cg.Cg.r.first(Cg.Cg.ctx.arity(ctx))), SE.se.ctx.self_k(ctx),
       Cg.Cg.ctx.arity(ctx), SE.se.ctx.qmask(ctx), ul, body):
   match fx:
@@ -231,7 +234,6 @@ def tg5.top(
       +ar = Cg.Cg.ctx.arity(ctx)
       +F = Cg.Cg.r.first(ar)
       +N = Cg.Cg.nat_max(mr, F)
-      go = STM.stm.go(128n, x, meta, extra, N, ctx, sbody, fx2, Nil{}, Nil{}, Nil{}, 0n, F, Cg.Cg.TTask.tree{sbody})
       sok : STM.stm.MOk(x, meta, extra, N, ctx, sbody, Nil{}, Nil{}, Nil{}, 0n, F, sbody, False{}, Some{Cg.Cg.Out{body, mr, dp, cf, ue, ul, hnt}}) =
         (%htree : STM.stm.MOk(x, meta, extra, N, ctx, sbody, Nil{}, Nil{}, Nil{}, 0n, F, sbody, False{}, _); go)
       +st => +L => +p_args => +rs_caller => +sp => +fs => +bd => +hpar => +hh => +hst => +hloop => +hl01 => tb => hfr => +hroom => +hvm =>
@@ -254,3 +256,79 @@ def tg5.top(
                       tg5.top.pre(x, meta, extra, ctx, sbody, fx2, mr, ul, st, L, p_args, rs_caller, sp, fs, bd,
                         hpar, hh, hst, hloop, hl01, hul, hroom, tg5.cap_of_eroom(L, sbody, bd, her1), hvm),
                       {==}, Inl{{==}}, tb2, hfr2, her2))))
+
+# =============================================================================
+# 5. SigOk: what Cg.sig.go promises a node, as a Bool on the unconsumed params
+# =============================================================================
+
+# every path ends in an Efq on a scrutinee (Cg.sig.go gives any)
+def tg5.Ef(t: Bk.Term, +n: Nat) -> Bool:
+  match t n:
+    case Bk.Term.Lam{+q, b} 0n:
+      (El.Quan.live(q) || Bool.not(Cg.Cg.free_in(b, 0n))) && tg5.Ef(b, 0n)
+    case Bk.Term.Lam{+q, b} 1n+s:
+      El.Quan.live(q) && tg5.Ef(b, s)
+    case Bk.Term.Prj{b} 0n:
+      tg5.Ef(b, 2n)
+    case Bk.Term.Prj{b} 1n+s:
+      tg5.Ef(b, 2n+s)
+    case Bk.Term.Mat{_, _, _} 0n:
+      False{}
+    case Bk.Term.Mat{_, h, m} 1n+s:
+      tg5.Ef(h, s) && tg5.Ef(m, 1n+s)
+    case Bk.Term.Efq{} 0n:
+      False{}
+    case Bk.Term.Efq{} 1n+_:
+      True{}
+    case Bk.Term.App{aq, f, Bk.Term.Var{_}} _:
+      Cg.Cg.app_takes(f) && El.Quan.live(aq) && tg5.Ef(f, 1n+n)
+    case _ _:
+      False{}
+
+def tg5.Sg.leaf(+n: Nat, ps: List<&2, El.Arg>) -> Bool:
+  match ps:
+    case Nil{}:
+      Nat.is_eq(n, 0n)
+    case Con{_, _}:
+      False{}
+
+def tg5.Sg.lam(+q: Bk.Quan, b: Bk.Term, ps: List<&2, El.Arg>) -> Bool:
+  match ps:
+    case Nil{}:
+      False{}
+    case Con{El.Arg{q2, _}, rest}:
+      El.Quan.lives_as(q, q2) && (El.Quan.live(q) || Bool.not(Cg.Cg.free_in(b, 0n))) && tg5.Sg(b, 0n, rest)
+
+def tg5.Sg.prj(b: Bk.Term, ps: List<&2, El.Arg>) -> Bool:
+  match ps:
+    case Nil{}:
+      False{}
+    case Con{El.Arg{q2, _}, rest}:
+      El.Quan.live(q2) && tg5.Sg(b, 2n, rest)
+
+# t, with n scrutinees pending and ps the unconsumed params, follows Cg.sig.go's result
+def tg5.Sg1(t: Bk.Term, +n: Nat, ps: List<&2, El.Arg>) -> Bool:
+  match t n:
+    case Bk.Term.Lam{+q, b} 0n:
+      tg5.Sg.lam(q, b, ps)
+    case Bk.Term.Lam{+q, b} 1n+s:
+      El.Quan.live(q) && tg5.Sg(b, s, ps)
+    case Bk.Term.Prj{b} 0n:
+      tg5.Sg.prj(b, ps)
+    case Bk.Term.Prj{b} 1n+s:
+      tg5.Sg(b, 2n+s, ps)
+    case Bk.Term.Mat{_, _, _} 0n:
+      False{}
+    case Bk.Term.Mat{_, h, m} 1n+s:
+      tg5.Sg(h, s, ps) && tg5.Sg(m, 1n+s, ps)
+    case Bk.Term.Efq{} 0n:
+      False{}
+    case Bk.Term.Efq{} 1n+_:
+      True{}
+    case Bk.Term.App{aq, f, Bk.Term.Var{_}} _:
+      Bool.pick(Bool, Cg.Cg.app_takes(f), El.Quan.live(aq) && tg5.Sg(f, 1n+n, ps), tg5.Sg.leaf(n, ps))
+    case _ _:
+      tg5.Sg.leaf(n, ps)
+
+def tg5.Sg(t: Bk.Term, +n: Nat, ps: List<&2, El.Arg>) -> Bool:
+  tg5.Ef(t, n) || tg5.Sg1(t, n, ps)

@@ -27,7 +27,6 @@ import ./sem_expr_mr.bend as MR
 import ./sem_expr_main.bend as SX
 import ./sem_expr_ops3.bend as OPS3
 import ./sem_expr_ops2.bend as OPS2
-
 # =============================================================================
 # Fold: a constant tuple folded into one cell
 # =============================================================================
@@ -78,7 +77,7 @@ def sx3.NtOkR(
     SE.DstFresh(Cg.Cg.ctx.arity(ctx), nr, dst, es, os) &&
     SE.ExprNamesOk(Hp.Cx.ks(x), e) && SS.LiveVarsOk(es, e, 0n) == True{} : Bool} ->
   SS.TermBound(Hp.Cx.ds(x), SX.sx.Tgt(es, e), bd) ->
-  SE.se.EnvRooted(es, st, SX.sx.Roots(st, os, p_args, rs_caller)) ->
+  SE.se.EnvRooted(es, st, SX.sx.Roots(st, os, p_args, rs_caller), x, meta) ->
   SX.sx.Op(x, meta, extra, m0, ctx) ->
   SS.Exec(x, bd, R.Funcs(extra), s, st,
     st2 => SS.NonTailPost(x, meta, nregs, SE.se.ctx.self_k(ctx), Cg.Cg.ctx.arity(ctx), nr, dst, cf, loop_in,
@@ -98,7 +97,7 @@ def sx3.leafr.t2(
     SE.DstFresh(Cg.Cg.ctx.arity(ctx), nr, dst, es, os) &&
     SE.ExprNamesOk(Hp.Cx.ks(x), e) && SS.LiveVarsOk(es, e, 0n) == True{} : Bool},
   tb: SS.TermBound(Hp.Cx.ds(x), SX.sx.Tgt(es, e), bd),
-  hroot: SE.se.EnvRooted(es, st, SX.sx.Roots(st, os, p_args, rs_caller)),
+  hroot: SE.se.EnvRooted(es, st, SX.sx.Roots(st, os, p_args, rs_caller), x, meta),
   h: sx3.NtOkR(x, meta, extra, nregs, m0, ctx, env, owned, nr, e, dst, s, mr, cf)
 ) -> SS.Exec(x, bd, R.Funcs(extra), Cg.Cg.seq_if(cf, Cg.Cg.ctx.arity(ctx), s, Cg.Cg.ret_val(Cg.Cg.ctx.arity(ctx), owned, dst)), st,
        st2 => SE.ExprPost(True{}, x, meta, nregs, SE.se.ctx.self_k(ctx), Cg.Cg.ctx.arity(ctx), SE.se.ctx.qmask(ctx),
@@ -141,7 +140,7 @@ def sx3.leafr.t(
     SE.DstFresh(Cg.Cg.ctx.arity(ctx), nr, dst, es, os) &&
     SE.ExprNamesOk(Hp.Cx.ks(x), e) && SS.LiveVarsOk(es, e, 0n) == True{} : Bool},
   tb: SS.TermBound(Hp.Cx.ds(x), SX.sx.Tgt(es, e), bd),
-  hroot: SE.se.EnvRooted(es, st, SX.sx.Roots(st, os, p_args, rs_caller)),
+  hroot: SE.se.EnvRooted(es, st, SX.sx.Roots(st, os, p_args, rs_caller), x, meta),
   h: sx3.NtOkR(x, meta, extra, nregs, m0, ctx, env, owned, nr, e, dst, s, mr, cf)
 ) -> SS.Exec(x, bd, R.Funcs(extra), Cg.Cg.seq_if(cf, Cg.Cg.ctx.arity(ctx), s, Cg.Cg.ret_val(Cg.Cg.ctx.arity(ctx), owned, dst)), st,
        st2 => SE.ExprPost(True{}, x, meta, nregs, SE.se.ctx.self_k(ctx), Cg.Cg.ctx.arity(ctx), SE.se.ctx.qmask(ctx),
@@ -377,38 +376,44 @@ def sx3.lvo.tup(es: List<&2, SS.EnvItem>, +q: Bk.Quan, +a: Bk.Term, +b: Bk.Term,
 # EnvRooted: two copies
 # =============================================================================
 
-def sx3.rtin.dup3(+rt: Hp.Rt, rest: List<&2, Hp.Rt>, +c: U32, +t: Bk.Term,
-  p: SE.se.RtIn(rest, c, t) & SE.se.RtIn(rest, c, t)
-) -> SE.se.RtIn(Con{rt, rest}, c, t) & SE.se.RtIn(Con{rt, rest}, c, t):
+def sx3.rtin.dup3(+rt: Hp.Rt, rest: List<&2, Hp.Rt>, +st: Cr.Cir.State, +c: U32,
+  p: SE.se.RtIn(rest, st, c) & SE.se.RtIn(rest, st, c)
+) -> SE.se.RtIn(Con{rt, rest}, st, c) & SE.se.RtIn(Con{rt, rest}, st, c):
   (a, b) = p
-  (Inr{a}, Inr{b})
+  match rt:
+    case Hp.Rt{+c0, +d0, +t0}:
+      (Inr{a}, Inr{b})
 
-def sx3.rtin.dup(rs: List<&2, Hp.Rt>, +c: U32, +t: Bk.Term, h: SE.se.RtIn(rs, c, t)) ->
-  SE.se.RtIn(rs, c, t) & SE.se.RtIn(rs, c, t):
+def sx3.rtin.dup(rs: List<&2, Hp.Rt>, +st: Cr.Cir.State, +c: U32, h: SE.se.RtIn(rs, st, c)) ->
+  SE.se.RtIn(rs, st, c) & SE.se.RtIn(rs, st, c):
   match rs h:
     case Nil{} h0:
-      Empty.absurd(SE.se.RtIn(Nil{}, c, t) & SE.se.RtIn(Nil{}, c, t), h0)
-    case Con{+rt, +rest} Inl{+e}:
+      Empty.absurd(SE.se.RtIn(Nil{}, st, c) & SE.se.RtIn(Nil{}, st, c), h0)
+    case Con{Hp.Rt{+c0, +d0, +t0}, +rest} Inl{+e}:
       (Inl{e}, Inl{e})
-    case Con{+rt, +rest} Inr{h2}:
-      sx3.rtin.dup3(rt, rest, c, t, sx3.rtin.dup(rest, c, t, h2))
+    case Con{Hp.Rt{+c0, +d0, +t0}, +rest} Inr{h2}:
+      sx3.rtin.dup3(Hp.Rt{c0, d0, t0}, rest, st, c, sx3.rtin.dup(rest, st, c, h2))
 
 def sx3.er.dup3(+r: Nat, +live: Bool, +t: Bk.Term, rest: List<&2, SS.EnvItem>, +st: Cr.Cir.State, +rs: List<&2, Hp.Rt>,
-  p1: SE.se.RtIn(rs, Lg.St.reg(st, r), t) & SE.se.RtIn(rs, Lg.St.reg(st, r), t),
-  p2: SE.se.EnvRooted(rest, st, rs) & SE.se.EnvRooted(rest, st, rs)
-) -> SE.se.EnvRooted(Con{SS.EnvItem{r, live, t}, rest}, st, rs) & SE.se.EnvRooted(Con{SS.EnvItem{r, live, t}, rest}, st, rs):
+  +x: Hp.Cx, +meta: Mc.Img.Trie,
+  p1: SE.se.RtIn(rs, st, Lg.St.reg(st, r)) & SE.se.RtIn(rs, st, Lg.St.reg(st, r)),
+  +hh: {SS.V.held.at(x, meta, st, Lg.St.reg(st, r), 0n, t) == True{} : Bool},
+  p2: SE.se.EnvRooted(rest, st, rs, x, meta) & SE.se.EnvRooted(rest, st, rs, x, meta)
+) -> SE.se.EnvRooted(Con{SS.EnvItem{r, live, t}, rest}, st, rs, x, meta) & SE.se.EnvRooted(Con{SS.EnvItem{r, live, t}, rest}, st, rs, x, meta):
   (a1, b1) = p1
   (a2, b2) = p2
-  ((a1, a2), (b1, b2))
+  ((a1, (hh, a2)), (b1, (hh, b2)))
 
-def sx3.er.dup(es: List<&2, SS.EnvItem>, +st: Cr.Cir.State, +rs: List<&2, Hp.Rt>, h: SE.se.EnvRooted(es, st, rs)) ->
-  SE.se.EnvRooted(es, st, rs) & SE.se.EnvRooted(es, st, rs):
+def sx3.er.dup(es: List<&2, SS.EnvItem>, +st: Cr.Cir.State, +rs: List<&2, Hp.Rt>, +x: Hp.Cx, +meta: Mc.Img.Trie,
+  h: SE.se.EnvRooted(es, st, rs, x, meta)) ->
+  SE.se.EnvRooted(es, st, rs, x, meta) & SE.se.EnvRooted(es, st, rs, x, meta):
   match es h:
     case Nil{} _:
       (Unit{}, Unit{})
     case Con{SS.EnvItem{+r, +live, +t}, +rest} h1:
-      (hin, hr) = h1
-      sx3.er.dup3(r, live, t, rest, st, rs, sx3.rtin.dup(rs, Lg.St.reg(st, r), t, hin), sx3.er.dup(rest, st, rs, hr))
+      (hin, hp) = h1
+      (+hh, hr) = hp
+      sx3.er.dup3(r, live, t, rest, st, rs, x, meta, sx3.rtin.dup(rs, st, Lg.St.reg(st, r), hin), hh, sx3.er.dup(rest, st, rs, x, meta, hr))
 
 # =============================================================================
 # Environment registers, room, owned registers, ExprPre
@@ -562,7 +567,7 @@ def sx3.law.efr(+x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +ar: Nat, +nr1: Nat,
   +hag: {I.ImgOK.agree(x, Lg.St.cells(st1), Lg.St.cells(st2)) == True{} : Bool},
   +hh2: {SS.CgH(x, meta, nregs, st2, L2, rs2, sp, fs, []) == True{} : Bool},
   +hdisj: {SE.se.disj_list(SS.EnvItems.regs(es), ws) == True{} : Bool},
-  hroot: SE.se.EnvRooted(es, st2, rs2)
+  hroot: SE.se.EnvRooted(es, st2, rs2, x, meta)
 ) -> {SS.EnvOk(x, meta, ar, nr2, st2, L2, es) == True{} : Bool}:
   SE.se.op.env_ok_frame(x, meta, nregs, ar, nr1, nr2, ws, st1, st2, L1, L2, es, rs2, sp, fs, hnr, he1, hfb, hag, hh2, hdisj, hroot)
 
@@ -597,7 +602,7 @@ def sx3.preA(
   +hn2: {Nat.is_le(2n+nr, nregs) == True{} : Bool},
   +hmra: {Nat.is_le(mra, nregs) == True{} : Bool},
   +hvm: {SX.sx.VmF(x, meta, st) == True{} : Bool},
-  hroot: SE.se.EnvRooted(es, st, SX.sx.Roots(st, os, p_args, rs_caller))
+  hroot: SE.se.EnvRooted(es, st, SX.sx.Roots(st, os, p_args, rs_caller), x, meta)
 ) -> {SX.sx.Pre(x, meta, nregs, m0, ctx, 2n+nr, mra, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, bd) && SE.DstFresh(Cg.Cg.ctx.arity(ctx), 2n+nr, nr, es, os) && SE.ExprNamesOk(Hp.Cx.ks(x), a) && SS.LiveVarsOk(es, a, 0n) == True{} : Bool}:
   +ar = Cg.Cg.ctx.arity(ctx)
   +hfirst = SX.sx.ep.first(x, meta, nregs, ctx, nr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, hep)
@@ -631,7 +636,7 @@ def sx3.preB(
   +hvm: {SX.sx.VmF(x, meta, st) == True{} : Bool},
   +hfaA: {SS.SameFixed(st, stA) && I.ImgOK.agree(x, Lg.St.cells(st), Lg.St.cells(stA)) == True{} : Bool},
   +hbA: {SS.CgH(x, meta, nregs, stA, LA, Con{Hp.Rt{Lg.St.reg(stA, nr), 0n, va}, SX.sx.Roots(st, os, p_args, rs_caller)}, sp, fs, []) && SS.FrameBelow(st, stA, 2n+nr, Con{nr, SS.Scratch(Cg.Cg.ctx.arity(ctx))}) && El.Eval.vals(Hp.Cx.ds(x), va, False{}) && SS.MemOk(x, st, stA, LA, bd) == True{} : Bool},
-  hroot: SE.se.EnvRooted(es, stA, Con{Hp.Rt{Lg.St.reg(stA, nr), 0n, va}, SX.sx.Roots(st, os, p_args, rs_caller)})
+  hroot: SE.se.EnvRooted(es, stA, Con{Hp.Rt{Lg.St.reg(stA, nr), 0n, va}, SX.sx.Roots(st, os, p_args, rs_caller)}, x, meta)
 ) -> {SX.sx.Pre(x, meta, nregs, m0, ctx, 2n+nr, mrb, loop_in, stA, LA, es, Con{SS.OwnItem{nr, va}, os}, p_args, rs_caller, sp, fs, bd) && SE.DstFresh(Cg.Cg.ctx.arity(ctx), 2n+nr, 1n+nr, es, Con{SS.OwnItem{nr, va}, os}) && SE.ExprNamesOk(Hp.Cx.ks(x), b) && SS.LiveVarsOk(es, b, 0n) == True{} : Bool}:
   +ar = Cg.Cg.ctx.arity(ctx)
   +hfirst = SX.sx.ep.first(x, meta, nregs, ctx, nr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, hep)
@@ -1091,15 +1096,15 @@ def sx3.midB(
       K.bool.and_r(SS.SameFixed(stA, st1), I.ImgOK.agree(x, Lg.St.cells(stA), Lg.St.cells(st1)), hfaB))),
    sx3.midB.go(U32.is_zero(Lg.St.reg(st1, Cg.Cg.r.st(Cg.Cg.ctx.arity(ctx)))), x, meta, extra, nregs, m0, ctx, nr, dst, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, bd, T, V, cfa, cfb, Tb, stA, LA, va, st1, hfirst, hfw, hva, hmemA, F1, EA, EP, {==}, ofB, liftB, stepsB))
 
-def sx3.er.trip2(+es: List<&2, SS.EnvItem>, +st: Cr.Cir.State, +rs: List<&2, Hp.Rt>,
-  p: SE.se.EnvRooted(es, st, rs) & SE.se.EnvRooted(es, st, rs)
-) -> SE.se.EnvRooted(es, st, rs) & SE.se.EnvRooted(es, st, rs) & SE.se.EnvRooted(es, st, rs):
+def sx3.er.trip2(+es: List<&2, SS.EnvItem>, +st: Cr.Cir.State, +rs: List<&2, Hp.Rt>, +x: Hp.Cx, +meta: Mc.Img.Trie,
+  p: SE.se.EnvRooted(es, st, rs, x, meta) & SE.se.EnvRooted(es, st, rs, x, meta)
+) -> SE.se.EnvRooted(es, st, rs, x, meta) & SE.se.EnvRooted(es, st, rs, x, meta) & SE.se.EnvRooted(es, st, rs, x, meta):
   (a, b) = p
-  (a, sx3.er.dup(es, st, rs, b))
+  (a, sx3.er.dup(es, st, rs, x, meta, b))
 
-def sx3.er.trip(+es: List<&2, SS.EnvItem>, +st: Cr.Cir.State, +rs: List<&2, Hp.Rt>, h: SE.se.EnvRooted(es, st, rs)) ->
-  SE.se.EnvRooted(es, st, rs) & SE.se.EnvRooted(es, st, rs) & SE.se.EnvRooted(es, st, rs):
-  sx3.er.trip2(es, st, rs, sx3.er.dup(es, st, rs, h))
+def sx3.er.trip(+es: List<&2, SS.EnvItem>, +st: Cr.Cir.State, +rs: List<&2, Hp.Rt>, +x: Hp.Cx, +meta: Mc.Img.Trie, h: SE.se.EnvRooted(es, st, rs, x, meta)) ->
+  SE.se.EnvRooted(es, st, rs, x, meta) & SE.se.EnvRooted(es, st, rs, x, meta) & SE.se.EnvRooted(es, st, rs, x, meta):
+  sx3.er.trip2(es, st, rs, x, meta, sx3.er.dup(es, st, rs, x, meta, h))
 
 # =============================================================================
 # Plain tuples: the semantic facts, the make, the two children
@@ -1177,6 +1182,16 @@ def sx3.mk.tup(
       hfw, hz, hv, hh, hs, hmem, hmk, SX.sx.bd_room(x, 1n, st1, L1, bd),
       SX.sx.vm.mp(x, meta, st1, hvm1), SX.sx.vm.rm(x, meta, st1, hvm1), SX.sx.vm.ic(x, meta, st1, hvm1))
 
+# OPEN (envr): the env stays rooted across the first child. se.env_rooted.frame now needs the cells and
+# the next pointer unchanged, which a child run does not give; this needs a new post conjunct of the child.
+def sx3.kb.rooted(es: List<&2, SS.EnvItem>, +x: Hp.Cx, +meta: Mc.Img.Trie, +st1: Cr.Cir.State, +st2: Cr.Cir.State, +nr: Nat,
+  +ws: List<&2, Nat>, +rs: List<&2, Hp.Rt>,
+  +hfb: {SS.FrameBelow(st1, st2, nr, ws) == True{} : Bool},
+  +hdisj: {SE.se.disj_list(SS.EnvItems.regs(es), ws) == True{} : Bool},
+  +hlt: {SE.se.regs_lt(SS.EnvItems.regs(es), nr) == True{} : Bool},
+  h: SE.se.EnvRooted(es, st1, rs, x, meta)) -> SE.se.EnvRooted(es, st2, rs, x, meta):
+  ?TODO
+
 # after the first child: the second child, into 1+nr, with nr owned
 def sx3.kb2(
   +x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +nregs: Nat, +m0: Cr.Cir.Cells, +ctx: Cg.Cg.Ctx, +nr: Nat, +dst: Nat, +loop_in: Bool, +st: Cr.Cir.State, +L: List<&2, U32>, +es: List<&2, SS.EnvItem>, +os: List<&2, SS.OwnItem>, +p_args: List<&2, El.Arg>, +rs_caller: List<&2, Hp.Rt>, +sp: U32, +fs: List<&2, A.AF>, +bd: SS.Bound, +T: Bk.Term, -V: Bk.Term -> Bk.Term -> Bk.Term, +env: List<&2, Nat>, +owned: List<&2, Nat>, +a: Bk.Term, +b: Bk.Term, +cfa: Bool,
@@ -1203,7 +1218,7 @@ def sx3.kb2(
   +hbA: {SS.CgH(x, meta, nregs, stA, LA, Con{Hp.Rt{Lg.St.reg(stA, nr), 0n, va}, SX.sx.Roots(st, os, p_args, rs_caller)}, sp, fs, []) && SS.FrameBelow(st, stA, 2n+nr, Con{nr, SS.Scratch(Cg.Cg.ctx.arity(ctx))}) && El.Eval.vals(Hp.Cx.ds(x), va, False{}) && SS.MemOk(x, st, stA, LA, bd) == True{} : Bool},
   semb: sx3.SemB(Hp.Cx.ds(x), T, SX.sx.Tgt(es, b), bd, V, va),
   ihb: SX.sx.ExprOk(x, meta, extra, nregs, m0, ctx, env, Con{nr, owned}, 2n+nr, False{}, b, 1n+nr, Cg.Cg.Out{sb, mrb, dpb, cfb, ueb, ulb, hntb}),
-  hrB2: SE.se.EnvRooted(es, stA, Con{Hp.Rt{Lg.St.reg(stA, nr), 0n, va}, SX.sx.Roots(st, os, p_args, rs_caller)}) & SE.se.EnvRooted(es, stA, Con{Hp.Rt{Lg.St.reg(stA, nr), 0n, va}, SX.sx.Roots(st, os, p_args, rs_caller)})
+  hrB2: SE.se.EnvRooted(es, stA, Con{Hp.Rt{Lg.St.reg(stA, nr), 0n, va}, SX.sx.Roots(st, os, p_args, rs_caller)}, x, meta) & SE.se.EnvRooted(es, stA, Con{Hp.Rt{Lg.St.reg(stA, nr), 0n, va}, SX.sx.Roots(st, os, p_args, rs_caller)}, x, meta)
 ) -> SS.Exec(x, bd, R.Funcs(extra), sb, stA, st1 => sx3.Mid(x, meta, nregs, ctx, nr, dst, cfa || cfb, loop_in, st, os, p_args, rs_caller, sp, fs, T, bd, V, st1)):
   (tbB, p1) = semb
   (liftB, stepsB) = p1
@@ -1225,7 +1240,7 @@ def sx3.kb2(
     +st1 => qq => sx3.midB(x, meta, extra, nregs, m0, ctx, nr, dst, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, bd, T, V, cfa, cfb, SX.sx.Tgt(es, b), stA, LA, va, st1, hfn, hfw, K.bool.and_r(SS.CgH(x, meta, nregs, stA, LA, Con{Hp.Rt{Lg.St.reg(stA, nr), 0n, va}, SX.sx.Roots(st, os, p_args, rs_caller)}, sp, fs, []) && SS.FrameBelow(st, stA, 2n+nr, Con{nr, SS.Scratch(Cg.Cg.ctx.arity(ctx))}), El.Eval.vals(Hp.Cx.ds(x), va, False{}), K.bool.and_l(SS.CgH(x, meta, nregs, stA, LA, Con{Hp.Rt{Lg.St.reg(stA, nr), 0n, va}, SX.sx.Roots(st, os, p_args, rs_caller)}, sp, fs, []) && SS.FrameBelow(st, stA, 2n+nr, Con{nr, SS.Scratch(Cg.Cg.ctx.arity(ctx))}) && El.Eval.vals(Hp.Cx.ds(x), va, False{}), SS.MemOk(x, st, stA, LA, bd), hbA)), K.bool.and_r(SS.CgH(x, meta, nregs, stA, LA, Con{Hp.Rt{Lg.St.reg(stA, nr), 0n, va}, SX.sx.Roots(st, os, p_args, rs_caller)}, sp, fs, []) && SS.FrameBelow(st, stA, 2n+nr, Con{nr, SS.Scratch(Cg.Cg.ctx.arity(ctx))}) && El.Eval.vals(Hp.Cx.ds(x), va, False{}), SS.MemOk(x, st, stA, LA, bd), hbA), F1, EA, EP,
       hfaA, liftB, stepsB, qq),
     ihb(stA, LA, es, Con{SS.OwnItem{nr, va}, os}, p_args, rs_caller, sp, fs, bd, loop_in, he, ho2, hpreB, tbB,
-      (%Equal.sym(List<&2, Hp.Rt>, SX.sx.Roots(stA, os, p_args, rs_caller), SX.sx.Roots(st, os, p_args, rs_caller), EA) : SE.se.EnvRooted(es, stA, Con{Hp.Rt{Lg.St.reg(stA, nr), 0n, va}, _}); hrI0)))
+      (%Equal.sym(List<&2, Hp.Rt>, SX.sx.Roots(stA, os, p_args, rs_caller), SX.sx.Roots(st, os, p_args, rs_caller), EA) : SE.se.EnvRooted(es, stA, Con{Hp.Rt{Lg.St.reg(stA, nr), 0n, va}, _}, x, meta); hrI0)))
 
 def sx3.kb(
   +x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +nregs: Nat, +m0: Cr.Cir.Cells, +ctx: Cg.Cg.Ctx, +nr: Nat, +dst: Nat, +loop_in: Bool, +st: Cr.Cir.State, +L: List<&2, U32>, +es: List<&2, SS.EnvItem>, +os: List<&2, SS.OwnItem>, +p_args: List<&2, El.Arg>, +rs_caller: List<&2, Hp.Rt>, +sp: U32, +fs: List<&2, A.AF>, +bd: SS.Bound, +T: Bk.Term, -V: Bk.Term -> Bk.Term -> Bk.Term, +env: List<&2, Nat>, +owned: List<&2, Nat>, +a: Bk.Term, +b: Bk.Term, +cfa: Bool,
@@ -1250,7 +1265,7 @@ def sx3.kb(
   +hvm: {SX.sx.VmF(x, meta, st) == True{} : Bool},
   semrest: @+va:Bk.Term -> {El.Eval.vals(Hp.Cx.ds(x), va, False{}) == True{} : Bool} -> SS.Steps0B(Hp.Cx.ds(x), SX.sx.Tgt(es, a), va, bd) -> sx3.SemB(Hp.Cx.ds(x), T, SX.sx.Tgt(es, b), bd, V, va),
   ihb: SX.sx.ExprOk(x, meta, extra, nregs, m0, ctx, env, Con{nr, owned}, 2n+nr, False{}, b, 1n+nr, Cg.Cg.Out{sb, mrb, dpb, cfb, ueb, ulb, hntb}),
-  hroot: SE.se.EnvRooted(es, st, SX.sx.Roots(st, os, p_args, rs_caller)),
+  hroot: SE.se.EnvRooted(es, st, SX.sx.Roots(st, os, p_args, rs_caller), x, meta),
   +stA: Cr.Cir.State, +hfaA: {SS.SameFixed(st, stA) && I.ImgOK.agree(x, Lg.St.cells(st), Lg.St.cells(stA)) == True{} : Bool},
   ofA: SS.NonTailPost.of(0n, x, meta, nregs, SE.se.ctx.self_k(ctx), Cg.Cg.ctx.arity(ctx), 2n+nr, nr, cfa, loop_in, st, os, p_args, rs_caller, sp, fs, SX.sx.Tgt(es, a), bd, stA)
 ) -> SS.Exec(x, bd, R.Funcs(extra), sb, stA, st1 => sx3.Mid(x, meta, nregs, ctx, nr, dst, cfa || cfb, loop_in, st, os, p_args, rs_caller, sp, fs, T, bd, V, st1)):
@@ -1260,9 +1275,9 @@ def sx3.kb(
   +hbA : {SS.CgH(x, meta, nregs, stA, LA, Con{Hp.Rt{Lg.St.reg(stA, nr), 0n, va}, SX.sx.Roots(st, os, p_args, rs_caller)}, sp, fs, []) && SS.FrameBelow(st, stA, 2n+nr, Con{nr, SS.Scratch(Cg.Cg.ctx.arity(ctx))}) && El.Eval.vals(Hp.Cx.ds(x), va, False{}) && SS.MemOk(x, st, stA, LA, bd) == True{} : Bool} = hbA_raw
   +henv = SX.sx.ep.env(x, meta, nregs, ctx, nr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, hep)
   sx3.kb2(x, meta, extra, nregs, m0, ctx, nr, dst, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, bd, T, V, env, owned, a, b, cfa, sb, mrb, dpb, cfb, ueb, ulb, hntb, he, ho, hep, hag0, h307, hroom, hnb, hlb, hn2, hmrb, hnwA, hfw, hfn, hos, hnw, hplen, harn, hvm, stA, hfaA, LA, va, hbA, semrest(va, K.bool.and_r(SS.CgH(x, meta, nregs, stA, LA, Con{Hp.Rt{Lg.St.reg(stA, nr), 0n, va}, SX.sx.Roots(st, os, p_args, rs_caller)}, sp, fs, []) && SS.FrameBelow(st, stA, 2n+nr, Con{nr, SS.Scratch(Cg.Cg.ctx.arity(ctx))}), El.Eval.vals(Hp.Cx.ds(x), va, False{}), K.bool.and_l(SS.CgH(x, meta, nregs, stA, LA, Con{Hp.Rt{Lg.St.reg(stA, nr), 0n, va}, SX.sx.Roots(st, os, p_args, rs_caller)}, sp, fs, []) && SS.FrameBelow(st, stA, 2n+nr, Con{nr, SS.Scratch(Cg.Cg.ctx.arity(ctx))}) && El.Eval.vals(Hp.Cx.ds(x), va, False{}), SS.MemOk(x, st, stA, LA, bd), hbA)), hsA), ihb,
-    sx3.er.dup(es, stA, Con{Hp.Rt{Lg.St.reg(stA, nr), 0n, va}, SX.sx.Roots(st, os, p_args, rs_caller)},
-      SE.se.env_rooted.cons(es, stA, Hp.Rt{Lg.St.reg(stA, nr), 0n, va}, SX.sx.Roots(st, os, p_args, rs_caller),
-        SE.se.env_rooted.frame(es, st, stA, nr, Con{nr, SS.Scratch(Cg.Cg.ctx.arity(ctx))}, SX.sx.Roots(st, os, p_args, rs_caller),
+    sx3.er.dup(es, stA, Con{Hp.Rt{Lg.St.reg(stA, nr), 0n, va}, SX.sx.Roots(st, os, p_args, rs_caller)}, x, meta,
+      SE.se.env_rooted.cons(es, stA, Hp.Rt{Lg.St.reg(stA, nr), 0n, va}, SX.sx.Roots(st, os, p_args, rs_caller), x, meta,
+        sx3.kb.rooted(es, x, meta, st, stA, nr, Con{nr, SS.Scratch(Cg.Cg.ctx.arity(ctx))}, SX.sx.Roots(st, os, p_args, rs_caller),
           sx3.fr.weak(st, stA, nr, Con{nr, SS.Scratch(Cg.Cg.ctx.arity(ctx))}, K.bool.and_r(SS.CgH(x, meta, nregs, stA, LA, Con{Hp.Rt{Lg.St.reg(stA, nr), 0n, va}, SX.sx.Roots(st, os, p_args, rs_caller)}, sp, fs, []), SS.FrameBelow(st, stA, 2n+nr, Con{nr, SS.Scratch(Cg.Cg.ctx.arity(ctx))}), K.bool.and_l(SS.CgH(x, meta, nregs, stA, LA, Con{Hp.Rt{Lg.St.reg(stA, nr), 0n, va}, SX.sx.Roots(st, os, p_args, rs_caller)}, sp, fs, []) && SS.FrameBelow(st, stA, 2n+nr, Con{nr, SS.Scratch(Cg.Cg.ctx.arity(ctx))}), El.Eval.vals(Hp.Cx.ds(x), va, False{}), K.bool.and_l(SS.CgH(x, meta, nregs, stA, LA, Con{Hp.Rt{Lg.St.reg(stA, nr), 0n, va}, SX.sx.Roots(st, os, p_args, rs_caller)}, sp, fs, []) && SS.FrameBelow(st, stA, 2n+nr, Con{nr, SS.Scratch(Cg.Cg.ctx.arity(ctx))}) && El.Eval.vals(Hp.Cx.ds(x), va, False{}), SS.MemOk(x, st, stA, LA, bd), hbA)))),
           sx3.env_disj(es, x, meta, Cg.Cg.ctx.arity(ctx), nr, st, L, nr, SE.se.nat_le_refl(nr), hfn, henv),
           sx3.env_lt(es, x, meta, Cg.Cg.ctx.arity(ctx), nr, st, L, hfn, henv), hroot))))
@@ -1304,7 +1319,7 @@ def sx3.pair(
     {SS.MemOk(x, st1, st1, L1, bd) == True{} : Bool} -> {SX.sx.VmF(x, meta, st1) == True{} : Bool} ->
     SS.Steps0B(Hp.Cx.ds(x), T, V(va, vb), bd) ->
     SS.Exec(x, bd, R.Funcs(extra), mk, st1, st2 => SS.NonTailPost(x, meta, nregs, SE.se.ctx.self_k(ctx), Cg.Cg.ctx.arity(ctx), nr, dst, False{}, loop_in, st1, os, p_args, rs_caller, sp, fs, T, bd, st2)),
-  hrs: SE.se.EnvRooted(es, st, SX.sx.Roots(st, os, p_args, rs_caller)) & SE.se.EnvRooted(es, st, SX.sx.Roots(st, os, p_args, rs_caller)) & SE.se.EnvRooted(es, st, SX.sx.Roots(st, os, p_args, rs_caller))
+  hrs: SE.se.EnvRooted(es, st, SX.sx.Roots(st, os, p_args, rs_caller), x, meta) & SE.se.EnvRooted(es, st, SX.sx.Roots(st, os, p_args, rs_caller), x, meta) & SE.se.EnvRooted(es, st, SX.sx.Roots(st, os, p_args, rs_caller), x, meta)
 ) -> SS.Exec(x, bd, R.Funcs(extra), Cg.Cg.seq_if(cfa || cfb, Cg.Cg.ctx.arity(ctx), Cg.Cg.seq_if(cfa, Cg.Cg.ctx.arity(ctx), sa, sb), mk), st, st2 => SS.NonTailPost(x, meta, nregs, SE.se.ctx.self_k(ctx), Cg.Cg.ctx.arity(ctx), nr, dst, cfa || cfb, loop_in, st, os, p_args, rs_caller, sp, fs, T, bd, st2)):
   (tbA, p1) = sem
   (liftA, semrest) = p1
@@ -1338,7 +1353,7 @@ def sx3.plain.go(
     SE.DstFresh(Cg.Cg.ctx.arity(ctx), nr, dst, es, os) &&
     SE.ExprNamesOk(Hp.Cx.ks(x), Bk.Term.Tup{q, a, b}) && SS.LiveVarsOk(es, Bk.Term.Tup{q, a, b}, 0n) == True{} : Bool},
   tb: SS.TermBound(Hp.Cx.ds(x), SX.sx.Tgt(es, Bk.Term.Tup{q, a, b}), bd),
-  hroot: SE.se.EnvRooted(es, st, SX.sx.Roots(st, os, p_args, rs_caller)),
+  hroot: SE.se.EnvRooted(es, st, SX.sx.Roots(st, os, p_args, rs_caller), x, meta),
   op: SX.sx.Op(x, meta, extra, m0, ctx),
   iha: SX.sx.ExprOk(x, meta, extra, nregs, m0, ctx, env, owned, 2n+nr, False{}, a, nr, Cg.Cg.Out{sa, mra, dpa, cfa, uea, ula, hnta}),
   ihb: SX.sx.ExprOk(x, meta, extra, nregs, m0, ctx, env, Con{nr, owned}, 2n+nr, False{}, b, 1n+nr, Cg.Cg.Out{sb, mrb, dpb, cfb, ueb, ulb, hntb})
@@ -1370,7 +1385,7 @@ def sx3.plain.go(
     iha, ihb,
     sx3.sem.tup(Hp.Cx.ds(x), q, SX.sx.Tgt(es, a), SX.sx.Tgt(es, b), bd, hl, tb),
     sx3.mk.tup(x, meta, extra, nregs, m0, ctx, nr, dst, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, bd, SX.sx.Tgt(es, Bk.Term.Tup{q, a, b}), q, hdl, hn2, hfw, sx3.op.make(x, meta, extra, m0, ctx, op)),
-    sx3.er.trip(es, st, SX.sx.Roots(st, os, p_args, rs_caller), hroot))
+    sx3.er.trip(es, st, SX.sx.Roots(st, os, p_args, rs_caller), x, meta, hroot))
 
 def sx3.plain.nt(
   +x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +nregs: Nat, +m0: Cr.Cir.Cells,
@@ -1457,11 +1472,46 @@ def sx3.cp.t(m: Maybe<&2, Cg.Cg.ConParts>) -> Bk.Term:
 
 def sx3.unit_ok(u: Bk.Term, +h: {Mc.Img.is_unit(u) == True{} : Bool}) -> {u == Bk.Term.Lab{Pg.Program.name.unit()} : Bk.Term}:
   match u:
+    case Bk.Term.Var{_}:
+      K.bool.ff({u == Bk.Term.Lab{Pg.Program.name.unit()} : Bk.Term}, h)
+    case Bk.Term.Ref{_}:
+      K.bool.ff({u == Bk.Term.Lab{Pg.Program.name.unit()} : Bk.Term}, h)
+    case Bk.Term.Ann{_, _}:
+      K.bool.ff({u == Bk.Term.Lab{Pg.Program.name.unit()} : Bk.Term}, h)
+    case Bk.Term.Let{_, _, _}:
+      K.bool.ff({u == Bk.Term.Lab{Pg.Program.name.unit()} : Bk.Term}, h)
+    case Bk.Term.Typ{_}:
+      K.bool.ff({u == Bk.Term.Lab{Pg.Program.name.unit()} : Bk.Term}, h)
+    case Bk.Term.Min{_, _}:
+      K.bool.ff({u == Bk.Term.Lab{Pg.Program.name.unit()} : Bk.Term}, h)
+    case Bk.Term.All{_, _, _}:
+      K.bool.ff({u == Bk.Term.Lab{Pg.Program.name.unit()} : Bk.Term}, h)
+    case Bk.Term.Lam{_, _}:
+      K.bool.ff({u == Bk.Term.Lab{Pg.Program.name.unit()} : Bk.Term}, h)
+    case Bk.Term.App{_, _, _}:
+      K.bool.ff({u == Bk.Term.Lab{Pg.Program.name.unit()} : Bk.Term}, h)
+    case Bk.Term.Sig{_, _, _}:
+      K.bool.ff({u == Bk.Term.Lab{Pg.Program.name.unit()} : Bk.Term}, h)
+    case Bk.Term.Tup{_, _, _}:
+      K.bool.ff({u == Bk.Term.Lab{Pg.Program.name.unit()} : Bk.Term}, h)
+    case Bk.Term.Prj{_}:
+      K.bool.ff({u == Bk.Term.Lab{Pg.Program.name.unit()} : Bk.Term}, h)
+    case Bk.Term.Enu{_}:
+      K.bool.ff({u == Bk.Term.Lab{Pg.Program.name.unit()} : Bk.Term}, h)
     case Bk.Term.Lab{+k}:
       %SE.se.name_eq_ok(k, Pg.Program.name.unit(), h) : {Bk.Term.Lab{k} == Bk.Term.Lab{_} : Bk.Term}
       {==}
-    case _:
+    case Bk.Term.Mat{_, _, _}:
       K.bool.ff({u == Bk.Term.Lab{Pg.Program.name.unit()} : Bk.Term}, h)
+    case Bk.Term.Efq{}:
+      K.bool.ff({u == Bk.Term.Lab{Pg.Program.name.unit()} : Bk.Term}, h)
+    case Bk.Term.Eql{_, _, _}:
+      K.bool.ff({u == Bk.Term.Lab{Pg.Program.name.unit()} : Bk.Term}, h)
+    case Bk.Term.Rfl{}:
+      K.bool.ff({u == Bk.Term.Lab{Pg.Program.name.unit()} : Bk.Term}, h)
+    case Bk.Term.Rwt{_, _, _}:
+      K.bool.ff({u == Bk.Term.Lab{Pg.Program.name.unit()} : Bk.Term}, h)
+
 
 def sx3.con.inv2(c: Bool, +k: List<&2, Word(8n)>, +h2: Bk.Term, +tl2: Bk.Term, +u: Bk.Term, +h: Bk.Term, +tl: Bk.Term,
   +hcq: {Sd.Name.is_eq(k, Pg.Program.name.con()) && Mc.Img.is_unit(u) == c : Bool},
@@ -1481,15 +1531,169 @@ def sx3.con.inv2(c: Bool, +k: List<&2, Word(8n)>, +h2: Bk.Term, +tl2: Bk.Term, +
       %eu : {Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Bk.Term.Tup{Bk.Quan.Q1{}, h2, Bk.Term.Tup{Bk.Quan.Q1{}, tl2, u}}} == Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Bk.Term.Tup{Bk.Quan.Q1{}, h2, Bk.Term.Tup{Bk.Quan.Q1{}, tl2, _}}} : Bk.Term}
       {==}
 
+def sx3.con.inv.q3(+k: List<&2, Word(8n)>, +h2: Bk.Term, +tl2: Bk.Term, +u: Bk.Term, +q3: Bk.Quan, +h: Bk.Term, +tl: Bk.Term,
+  +hc: {Cg.Cg.as_con(Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Bk.Term.Tup{Bk.Quan.Q1{}, h2, Bk.Term.Tup{q3, tl2, u}}}) == Some{Cg.Cg.ConParts{h, tl}} : Maybe<&2, Cg.Cg.ConParts>}
+) -> {Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Bk.Term.Tup{Bk.Quan.Q1{}, h2, Bk.Term.Tup{q3, tl2, u}}} == Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Pg.Program.name.con()}, Bk.Term.Tup{Bk.Quan.Q1{}, h, Bk.Term.Tup{Bk.Quan.Q1{}, tl, Bk.Term.Lab{Pg.Program.name.unit()}}}} : Bk.Term}:
+  match q3:
+    case Bk.Quan.Q0{}:
+      Empty.absurd({Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Bk.Term.Tup{Bk.Quan.Q1{}, h2, Bk.Term.Tup{q3, tl2, u}}} == Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Pg.Program.name.con()}, Bk.Term.Tup{Bk.Quan.Q1{}, h, Bk.Term.Tup{Bk.Quan.Q1{}, tl, Bk.Term.Lab{Pg.Program.name.unit()}}}} : Bk.Term}, (%hc : K.maybe.T(Cg.Cg.ConParts, _); Unit{}))
+    case Bk.Quan.Q2{}:
+      Empty.absurd({Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Bk.Term.Tup{Bk.Quan.Q1{}, h2, Bk.Term.Tup{q3, tl2, u}}} == Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Pg.Program.name.con()}, Bk.Term.Tup{Bk.Quan.Q1{}, h, Bk.Term.Tup{Bk.Quan.Q1{}, tl, Bk.Term.Lab{Pg.Program.name.unit()}}}} : Bk.Term}, (%hc : K.maybe.T(Cg.Cg.ConParts, _); Unit{}))
+    case Bk.Quan.Q1{}:
+      sx3.con.inv2(Sd.Name.is_eq(k, Pg.Program.name.con()) && Mc.Img.is_unit(u), k, h2, tl2, u, h, tl, {==}, hc)
+
+def sx3.con.inv.r(+k: List<&2, Word(8n)>, +h2: Bk.Term, +r: Bk.Term, +h: Bk.Term, +tl: Bk.Term,
+  +hc: {Cg.Cg.as_con(Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Bk.Term.Tup{Bk.Quan.Q1{}, h2, r}}) == Some{Cg.Cg.ConParts{h, tl}} : Maybe<&2, Cg.Cg.ConParts>}
+) -> {Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Bk.Term.Tup{Bk.Quan.Q1{}, h2, r}} == Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Pg.Program.name.con()}, Bk.Term.Tup{Bk.Quan.Q1{}, h, Bk.Term.Tup{Bk.Quan.Q1{}, tl, Bk.Term.Lab{Pg.Program.name.unit()}}}} : Bk.Term}:
+  match r:
+    case Bk.Term.Var{_}:
+      Empty.absurd({Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Bk.Term.Tup{Bk.Quan.Q1{}, h2, r}} == Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Pg.Program.name.con()}, Bk.Term.Tup{Bk.Quan.Q1{}, h, Bk.Term.Tup{Bk.Quan.Q1{}, tl, Bk.Term.Lab{Pg.Program.name.unit()}}}} : Bk.Term}, (%hc : K.maybe.T(Cg.Cg.ConParts, _); Unit{}))
+    case Bk.Term.Ref{_}:
+      Empty.absurd({Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Bk.Term.Tup{Bk.Quan.Q1{}, h2, r}} == Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Pg.Program.name.con()}, Bk.Term.Tup{Bk.Quan.Q1{}, h, Bk.Term.Tup{Bk.Quan.Q1{}, tl, Bk.Term.Lab{Pg.Program.name.unit()}}}} : Bk.Term}, (%hc : K.maybe.T(Cg.Cg.ConParts, _); Unit{}))
+    case Bk.Term.Ann{_, _}:
+      Empty.absurd({Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Bk.Term.Tup{Bk.Quan.Q1{}, h2, r}} == Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Pg.Program.name.con()}, Bk.Term.Tup{Bk.Quan.Q1{}, h, Bk.Term.Tup{Bk.Quan.Q1{}, tl, Bk.Term.Lab{Pg.Program.name.unit()}}}} : Bk.Term}, (%hc : K.maybe.T(Cg.Cg.ConParts, _); Unit{}))
+    case Bk.Term.Let{_, _, _}:
+      Empty.absurd({Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Bk.Term.Tup{Bk.Quan.Q1{}, h2, r}} == Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Pg.Program.name.con()}, Bk.Term.Tup{Bk.Quan.Q1{}, h, Bk.Term.Tup{Bk.Quan.Q1{}, tl, Bk.Term.Lab{Pg.Program.name.unit()}}}} : Bk.Term}, (%hc : K.maybe.T(Cg.Cg.ConParts, _); Unit{}))
+    case Bk.Term.Typ{_}:
+      Empty.absurd({Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Bk.Term.Tup{Bk.Quan.Q1{}, h2, r}} == Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Pg.Program.name.con()}, Bk.Term.Tup{Bk.Quan.Q1{}, h, Bk.Term.Tup{Bk.Quan.Q1{}, tl, Bk.Term.Lab{Pg.Program.name.unit()}}}} : Bk.Term}, (%hc : K.maybe.T(Cg.Cg.ConParts, _); Unit{}))
+    case Bk.Term.Min{_, _}:
+      Empty.absurd({Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Bk.Term.Tup{Bk.Quan.Q1{}, h2, r}} == Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Pg.Program.name.con()}, Bk.Term.Tup{Bk.Quan.Q1{}, h, Bk.Term.Tup{Bk.Quan.Q1{}, tl, Bk.Term.Lab{Pg.Program.name.unit()}}}} : Bk.Term}, (%hc : K.maybe.T(Cg.Cg.ConParts, _); Unit{}))
+    case Bk.Term.All{_, _, _}:
+      Empty.absurd({Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Bk.Term.Tup{Bk.Quan.Q1{}, h2, r}} == Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Pg.Program.name.con()}, Bk.Term.Tup{Bk.Quan.Q1{}, h, Bk.Term.Tup{Bk.Quan.Q1{}, tl, Bk.Term.Lab{Pg.Program.name.unit()}}}} : Bk.Term}, (%hc : K.maybe.T(Cg.Cg.ConParts, _); Unit{}))
+    case Bk.Term.Lam{_, _}:
+      Empty.absurd({Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Bk.Term.Tup{Bk.Quan.Q1{}, h2, r}} == Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Pg.Program.name.con()}, Bk.Term.Tup{Bk.Quan.Q1{}, h, Bk.Term.Tup{Bk.Quan.Q1{}, tl, Bk.Term.Lab{Pg.Program.name.unit()}}}} : Bk.Term}, (%hc : K.maybe.T(Cg.Cg.ConParts, _); Unit{}))
+    case Bk.Term.App{_, _, _}:
+      Empty.absurd({Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Bk.Term.Tup{Bk.Quan.Q1{}, h2, r}} == Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Pg.Program.name.con()}, Bk.Term.Tup{Bk.Quan.Q1{}, h, Bk.Term.Tup{Bk.Quan.Q1{}, tl, Bk.Term.Lab{Pg.Program.name.unit()}}}} : Bk.Term}, (%hc : K.maybe.T(Cg.Cg.ConParts, _); Unit{}))
+    case Bk.Term.Sig{_, _, _}:
+      Empty.absurd({Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Bk.Term.Tup{Bk.Quan.Q1{}, h2, r}} == Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Pg.Program.name.con()}, Bk.Term.Tup{Bk.Quan.Q1{}, h, Bk.Term.Tup{Bk.Quan.Q1{}, tl, Bk.Term.Lab{Pg.Program.name.unit()}}}} : Bk.Term}, (%hc : K.maybe.T(Cg.Cg.ConParts, _); Unit{}))
+    case Bk.Term.Tup{+q3, +tl2, +u}:
+      sx3.con.inv.q3(k, h2, tl2, u, q3, h, tl, hc)
+    case Bk.Term.Prj{_}:
+      Empty.absurd({Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Bk.Term.Tup{Bk.Quan.Q1{}, h2, r}} == Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Pg.Program.name.con()}, Bk.Term.Tup{Bk.Quan.Q1{}, h, Bk.Term.Tup{Bk.Quan.Q1{}, tl, Bk.Term.Lab{Pg.Program.name.unit()}}}} : Bk.Term}, (%hc : K.maybe.T(Cg.Cg.ConParts, _); Unit{}))
+    case Bk.Term.Enu{_}:
+      Empty.absurd({Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Bk.Term.Tup{Bk.Quan.Q1{}, h2, r}} == Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Pg.Program.name.con()}, Bk.Term.Tup{Bk.Quan.Q1{}, h, Bk.Term.Tup{Bk.Quan.Q1{}, tl, Bk.Term.Lab{Pg.Program.name.unit()}}}} : Bk.Term}, (%hc : K.maybe.T(Cg.Cg.ConParts, _); Unit{}))
+    case Bk.Term.Lab{_}:
+      Empty.absurd({Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Bk.Term.Tup{Bk.Quan.Q1{}, h2, r}} == Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Pg.Program.name.con()}, Bk.Term.Tup{Bk.Quan.Q1{}, h, Bk.Term.Tup{Bk.Quan.Q1{}, tl, Bk.Term.Lab{Pg.Program.name.unit()}}}} : Bk.Term}, (%hc : K.maybe.T(Cg.Cg.ConParts, _); Unit{}))
+    case Bk.Term.Mat{_, _, _}:
+      Empty.absurd({Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Bk.Term.Tup{Bk.Quan.Q1{}, h2, r}} == Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Pg.Program.name.con()}, Bk.Term.Tup{Bk.Quan.Q1{}, h, Bk.Term.Tup{Bk.Quan.Q1{}, tl, Bk.Term.Lab{Pg.Program.name.unit()}}}} : Bk.Term}, (%hc : K.maybe.T(Cg.Cg.ConParts, _); Unit{}))
+    case Bk.Term.Efq{}:
+      Empty.absurd({Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Bk.Term.Tup{Bk.Quan.Q1{}, h2, r}} == Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Pg.Program.name.con()}, Bk.Term.Tup{Bk.Quan.Q1{}, h, Bk.Term.Tup{Bk.Quan.Q1{}, tl, Bk.Term.Lab{Pg.Program.name.unit()}}}} : Bk.Term}, (%hc : K.maybe.T(Cg.Cg.ConParts, _); Unit{}))
+    case Bk.Term.Eql{_, _, _}:
+      Empty.absurd({Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Bk.Term.Tup{Bk.Quan.Q1{}, h2, r}} == Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Pg.Program.name.con()}, Bk.Term.Tup{Bk.Quan.Q1{}, h, Bk.Term.Tup{Bk.Quan.Q1{}, tl, Bk.Term.Lab{Pg.Program.name.unit()}}}} : Bk.Term}, (%hc : K.maybe.T(Cg.Cg.ConParts, _); Unit{}))
+    case Bk.Term.Rfl{}:
+      Empty.absurd({Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Bk.Term.Tup{Bk.Quan.Q1{}, h2, r}} == Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Pg.Program.name.con()}, Bk.Term.Tup{Bk.Quan.Q1{}, h, Bk.Term.Tup{Bk.Quan.Q1{}, tl, Bk.Term.Lab{Pg.Program.name.unit()}}}} : Bk.Term}, (%hc : K.maybe.T(Cg.Cg.ConParts, _); Unit{}))
+    case Bk.Term.Rwt{_, _, _}:
+      Empty.absurd({Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Bk.Term.Tup{Bk.Quan.Q1{}, h2, r}} == Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Pg.Program.name.con()}, Bk.Term.Tup{Bk.Quan.Q1{}, h, Bk.Term.Tup{Bk.Quan.Q1{}, tl, Bk.Term.Lab{Pg.Program.name.unit()}}}} : Bk.Term}, (%hc : K.maybe.T(Cg.Cg.ConParts, _); Unit{}))
+
+def sx3.con.inv.q2(+k: List<&2, Word(8n)>, +h2: Bk.Term, +r: Bk.Term, +q2: Bk.Quan, +h: Bk.Term, +tl: Bk.Term,
+  +hc: {Cg.Cg.as_con(Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Bk.Term.Tup{q2, h2, r}}) == Some{Cg.Cg.ConParts{h, tl}} : Maybe<&2, Cg.Cg.ConParts>}
+) -> {Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Bk.Term.Tup{q2, h2, r}} == Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Pg.Program.name.con()}, Bk.Term.Tup{Bk.Quan.Q1{}, h, Bk.Term.Tup{Bk.Quan.Q1{}, tl, Bk.Term.Lab{Pg.Program.name.unit()}}}} : Bk.Term}:
+  match q2:
+    case Bk.Quan.Q0{}:
+      Empty.absurd({Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Bk.Term.Tup{q2, h2, r}} == Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Pg.Program.name.con()}, Bk.Term.Tup{Bk.Quan.Q1{}, h, Bk.Term.Tup{Bk.Quan.Q1{}, tl, Bk.Term.Lab{Pg.Program.name.unit()}}}} : Bk.Term}, (%hc : K.maybe.T(Cg.Cg.ConParts, _); Unit{}))
+    case Bk.Quan.Q2{}:
+      Empty.absurd({Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Bk.Term.Tup{q2, h2, r}} == Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Pg.Program.name.con()}, Bk.Term.Tup{Bk.Quan.Q1{}, h, Bk.Term.Tup{Bk.Quan.Q1{}, tl, Bk.Term.Lab{Pg.Program.name.unit()}}}} : Bk.Term}, (%hc : K.maybe.T(Cg.Cg.ConParts, _); Unit{}))
+    case Bk.Quan.Q1{}:
+      sx3.con.inv.r(k, h2, r, h, tl, hc)
+
+def sx3.con.inv.b(+k: List<&2, Word(8n)>, +b: Bk.Term, +h: Bk.Term, +tl: Bk.Term,
+  +hc: {Cg.Cg.as_con(Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, b}) == Some{Cg.Cg.ConParts{h, tl}} : Maybe<&2, Cg.Cg.ConParts>}
+) -> {Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, b} == Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Pg.Program.name.con()}, Bk.Term.Tup{Bk.Quan.Q1{}, h, Bk.Term.Tup{Bk.Quan.Q1{}, tl, Bk.Term.Lab{Pg.Program.name.unit()}}}} : Bk.Term}:
+  match b:
+    case Bk.Term.Var{_}:
+      Empty.absurd({Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, b} == Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Pg.Program.name.con()}, Bk.Term.Tup{Bk.Quan.Q1{}, h, Bk.Term.Tup{Bk.Quan.Q1{}, tl, Bk.Term.Lab{Pg.Program.name.unit()}}}} : Bk.Term}, (%hc : K.maybe.T(Cg.Cg.ConParts, _); Unit{}))
+    case Bk.Term.Ref{_}:
+      Empty.absurd({Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, b} == Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Pg.Program.name.con()}, Bk.Term.Tup{Bk.Quan.Q1{}, h, Bk.Term.Tup{Bk.Quan.Q1{}, tl, Bk.Term.Lab{Pg.Program.name.unit()}}}} : Bk.Term}, (%hc : K.maybe.T(Cg.Cg.ConParts, _); Unit{}))
+    case Bk.Term.Ann{_, _}:
+      Empty.absurd({Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, b} == Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Pg.Program.name.con()}, Bk.Term.Tup{Bk.Quan.Q1{}, h, Bk.Term.Tup{Bk.Quan.Q1{}, tl, Bk.Term.Lab{Pg.Program.name.unit()}}}} : Bk.Term}, (%hc : K.maybe.T(Cg.Cg.ConParts, _); Unit{}))
+    case Bk.Term.Let{_, _, _}:
+      Empty.absurd({Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, b} == Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Pg.Program.name.con()}, Bk.Term.Tup{Bk.Quan.Q1{}, h, Bk.Term.Tup{Bk.Quan.Q1{}, tl, Bk.Term.Lab{Pg.Program.name.unit()}}}} : Bk.Term}, (%hc : K.maybe.T(Cg.Cg.ConParts, _); Unit{}))
+    case Bk.Term.Typ{_}:
+      Empty.absurd({Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, b} == Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Pg.Program.name.con()}, Bk.Term.Tup{Bk.Quan.Q1{}, h, Bk.Term.Tup{Bk.Quan.Q1{}, tl, Bk.Term.Lab{Pg.Program.name.unit()}}}} : Bk.Term}, (%hc : K.maybe.T(Cg.Cg.ConParts, _); Unit{}))
+    case Bk.Term.Min{_, _}:
+      Empty.absurd({Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, b} == Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Pg.Program.name.con()}, Bk.Term.Tup{Bk.Quan.Q1{}, h, Bk.Term.Tup{Bk.Quan.Q1{}, tl, Bk.Term.Lab{Pg.Program.name.unit()}}}} : Bk.Term}, (%hc : K.maybe.T(Cg.Cg.ConParts, _); Unit{}))
+    case Bk.Term.All{_, _, _}:
+      Empty.absurd({Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, b} == Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Pg.Program.name.con()}, Bk.Term.Tup{Bk.Quan.Q1{}, h, Bk.Term.Tup{Bk.Quan.Q1{}, tl, Bk.Term.Lab{Pg.Program.name.unit()}}}} : Bk.Term}, (%hc : K.maybe.T(Cg.Cg.ConParts, _); Unit{}))
+    case Bk.Term.Lam{_, _}:
+      Empty.absurd({Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, b} == Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Pg.Program.name.con()}, Bk.Term.Tup{Bk.Quan.Q1{}, h, Bk.Term.Tup{Bk.Quan.Q1{}, tl, Bk.Term.Lab{Pg.Program.name.unit()}}}} : Bk.Term}, (%hc : K.maybe.T(Cg.Cg.ConParts, _); Unit{}))
+    case Bk.Term.App{_, _, _}:
+      Empty.absurd({Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, b} == Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Pg.Program.name.con()}, Bk.Term.Tup{Bk.Quan.Q1{}, h, Bk.Term.Tup{Bk.Quan.Q1{}, tl, Bk.Term.Lab{Pg.Program.name.unit()}}}} : Bk.Term}, (%hc : K.maybe.T(Cg.Cg.ConParts, _); Unit{}))
+    case Bk.Term.Sig{_, _, _}:
+      Empty.absurd({Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, b} == Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Pg.Program.name.con()}, Bk.Term.Tup{Bk.Quan.Q1{}, h, Bk.Term.Tup{Bk.Quan.Q1{}, tl, Bk.Term.Lab{Pg.Program.name.unit()}}}} : Bk.Term}, (%hc : K.maybe.T(Cg.Cg.ConParts, _); Unit{}))
+    case Bk.Term.Tup{+q2, +h2, +r}:
+      sx3.con.inv.q2(k, h2, r, q2, h, tl, hc)
+    case Bk.Term.Prj{_}:
+      Empty.absurd({Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, b} == Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Pg.Program.name.con()}, Bk.Term.Tup{Bk.Quan.Q1{}, h, Bk.Term.Tup{Bk.Quan.Q1{}, tl, Bk.Term.Lab{Pg.Program.name.unit()}}}} : Bk.Term}, (%hc : K.maybe.T(Cg.Cg.ConParts, _); Unit{}))
+    case Bk.Term.Enu{_}:
+      Empty.absurd({Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, b} == Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Pg.Program.name.con()}, Bk.Term.Tup{Bk.Quan.Q1{}, h, Bk.Term.Tup{Bk.Quan.Q1{}, tl, Bk.Term.Lab{Pg.Program.name.unit()}}}} : Bk.Term}, (%hc : K.maybe.T(Cg.Cg.ConParts, _); Unit{}))
+    case Bk.Term.Lab{_}:
+      Empty.absurd({Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, b} == Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Pg.Program.name.con()}, Bk.Term.Tup{Bk.Quan.Q1{}, h, Bk.Term.Tup{Bk.Quan.Q1{}, tl, Bk.Term.Lab{Pg.Program.name.unit()}}}} : Bk.Term}, (%hc : K.maybe.T(Cg.Cg.ConParts, _); Unit{}))
+    case Bk.Term.Mat{_, _, _}:
+      Empty.absurd({Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, b} == Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Pg.Program.name.con()}, Bk.Term.Tup{Bk.Quan.Q1{}, h, Bk.Term.Tup{Bk.Quan.Q1{}, tl, Bk.Term.Lab{Pg.Program.name.unit()}}}} : Bk.Term}, (%hc : K.maybe.T(Cg.Cg.ConParts, _); Unit{}))
+    case Bk.Term.Efq{}:
+      Empty.absurd({Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, b} == Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Pg.Program.name.con()}, Bk.Term.Tup{Bk.Quan.Q1{}, h, Bk.Term.Tup{Bk.Quan.Q1{}, tl, Bk.Term.Lab{Pg.Program.name.unit()}}}} : Bk.Term}, (%hc : K.maybe.T(Cg.Cg.ConParts, _); Unit{}))
+    case Bk.Term.Eql{_, _, _}:
+      Empty.absurd({Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, b} == Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Pg.Program.name.con()}, Bk.Term.Tup{Bk.Quan.Q1{}, h, Bk.Term.Tup{Bk.Quan.Q1{}, tl, Bk.Term.Lab{Pg.Program.name.unit()}}}} : Bk.Term}, (%hc : K.maybe.T(Cg.Cg.ConParts, _); Unit{}))
+    case Bk.Term.Rfl{}:
+      Empty.absurd({Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, b} == Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Pg.Program.name.con()}, Bk.Term.Tup{Bk.Quan.Q1{}, h, Bk.Term.Tup{Bk.Quan.Q1{}, tl, Bk.Term.Lab{Pg.Program.name.unit()}}}} : Bk.Term}, (%hc : K.maybe.T(Cg.Cg.ConParts, _); Unit{}))
+    case Bk.Term.Rwt{_, _, _}:
+      Empty.absurd({Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, b} == Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Pg.Program.name.con()}, Bk.Term.Tup{Bk.Quan.Q1{}, h, Bk.Term.Tup{Bk.Quan.Q1{}, tl, Bk.Term.Lab{Pg.Program.name.unit()}}}} : Bk.Term}, (%hc : K.maybe.T(Cg.Cg.ConParts, _); Unit{}))
+
+def sx3.con.inv.a(+b: Bk.Term, +a: Bk.Term, +h: Bk.Term, +tl: Bk.Term,
+  +hc: {Cg.Cg.as_con(Bk.Term.Tup{Bk.Quan.Q1{}, a, b}) == Some{Cg.Cg.ConParts{h, tl}} : Maybe<&2, Cg.Cg.ConParts>}
+) -> {Bk.Term.Tup{Bk.Quan.Q1{}, a, b} == Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Pg.Program.name.con()}, Bk.Term.Tup{Bk.Quan.Q1{}, h, Bk.Term.Tup{Bk.Quan.Q1{}, tl, Bk.Term.Lab{Pg.Program.name.unit()}}}} : Bk.Term}:
+  match a:
+    case Bk.Term.Var{_}:
+      Empty.absurd({Bk.Term.Tup{Bk.Quan.Q1{}, a, b} == Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Pg.Program.name.con()}, Bk.Term.Tup{Bk.Quan.Q1{}, h, Bk.Term.Tup{Bk.Quan.Q1{}, tl, Bk.Term.Lab{Pg.Program.name.unit()}}}} : Bk.Term}, (%hc : K.maybe.T(Cg.Cg.ConParts, _); Unit{}))
+    case Bk.Term.Ref{_}:
+      Empty.absurd({Bk.Term.Tup{Bk.Quan.Q1{}, a, b} == Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Pg.Program.name.con()}, Bk.Term.Tup{Bk.Quan.Q1{}, h, Bk.Term.Tup{Bk.Quan.Q1{}, tl, Bk.Term.Lab{Pg.Program.name.unit()}}}} : Bk.Term}, (%hc : K.maybe.T(Cg.Cg.ConParts, _); Unit{}))
+    case Bk.Term.Ann{_, _}:
+      Empty.absurd({Bk.Term.Tup{Bk.Quan.Q1{}, a, b} == Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Pg.Program.name.con()}, Bk.Term.Tup{Bk.Quan.Q1{}, h, Bk.Term.Tup{Bk.Quan.Q1{}, tl, Bk.Term.Lab{Pg.Program.name.unit()}}}} : Bk.Term}, (%hc : K.maybe.T(Cg.Cg.ConParts, _); Unit{}))
+    case Bk.Term.Let{_, _, _}:
+      Empty.absurd({Bk.Term.Tup{Bk.Quan.Q1{}, a, b} == Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Pg.Program.name.con()}, Bk.Term.Tup{Bk.Quan.Q1{}, h, Bk.Term.Tup{Bk.Quan.Q1{}, tl, Bk.Term.Lab{Pg.Program.name.unit()}}}} : Bk.Term}, (%hc : K.maybe.T(Cg.Cg.ConParts, _); Unit{}))
+    case Bk.Term.Typ{_}:
+      Empty.absurd({Bk.Term.Tup{Bk.Quan.Q1{}, a, b} == Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Pg.Program.name.con()}, Bk.Term.Tup{Bk.Quan.Q1{}, h, Bk.Term.Tup{Bk.Quan.Q1{}, tl, Bk.Term.Lab{Pg.Program.name.unit()}}}} : Bk.Term}, (%hc : K.maybe.T(Cg.Cg.ConParts, _); Unit{}))
+    case Bk.Term.Min{_, _}:
+      Empty.absurd({Bk.Term.Tup{Bk.Quan.Q1{}, a, b} == Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Pg.Program.name.con()}, Bk.Term.Tup{Bk.Quan.Q1{}, h, Bk.Term.Tup{Bk.Quan.Q1{}, tl, Bk.Term.Lab{Pg.Program.name.unit()}}}} : Bk.Term}, (%hc : K.maybe.T(Cg.Cg.ConParts, _); Unit{}))
+    case Bk.Term.All{_, _, _}:
+      Empty.absurd({Bk.Term.Tup{Bk.Quan.Q1{}, a, b} == Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Pg.Program.name.con()}, Bk.Term.Tup{Bk.Quan.Q1{}, h, Bk.Term.Tup{Bk.Quan.Q1{}, tl, Bk.Term.Lab{Pg.Program.name.unit()}}}} : Bk.Term}, (%hc : K.maybe.T(Cg.Cg.ConParts, _); Unit{}))
+    case Bk.Term.Lam{_, _}:
+      Empty.absurd({Bk.Term.Tup{Bk.Quan.Q1{}, a, b} == Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Pg.Program.name.con()}, Bk.Term.Tup{Bk.Quan.Q1{}, h, Bk.Term.Tup{Bk.Quan.Q1{}, tl, Bk.Term.Lab{Pg.Program.name.unit()}}}} : Bk.Term}, (%hc : K.maybe.T(Cg.Cg.ConParts, _); Unit{}))
+    case Bk.Term.App{_, _, _}:
+      Empty.absurd({Bk.Term.Tup{Bk.Quan.Q1{}, a, b} == Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Pg.Program.name.con()}, Bk.Term.Tup{Bk.Quan.Q1{}, h, Bk.Term.Tup{Bk.Quan.Q1{}, tl, Bk.Term.Lab{Pg.Program.name.unit()}}}} : Bk.Term}, (%hc : K.maybe.T(Cg.Cg.ConParts, _); Unit{}))
+    case Bk.Term.Sig{_, _, _}:
+      Empty.absurd({Bk.Term.Tup{Bk.Quan.Q1{}, a, b} == Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Pg.Program.name.con()}, Bk.Term.Tup{Bk.Quan.Q1{}, h, Bk.Term.Tup{Bk.Quan.Q1{}, tl, Bk.Term.Lab{Pg.Program.name.unit()}}}} : Bk.Term}, (%hc : K.maybe.T(Cg.Cg.ConParts, _); Unit{}))
+    case Bk.Term.Tup{_, _, _}:
+      Empty.absurd({Bk.Term.Tup{Bk.Quan.Q1{}, a, b} == Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Pg.Program.name.con()}, Bk.Term.Tup{Bk.Quan.Q1{}, h, Bk.Term.Tup{Bk.Quan.Q1{}, tl, Bk.Term.Lab{Pg.Program.name.unit()}}}} : Bk.Term}, (%hc : K.maybe.T(Cg.Cg.ConParts, _); Unit{}))
+    case Bk.Term.Prj{_}:
+      Empty.absurd({Bk.Term.Tup{Bk.Quan.Q1{}, a, b} == Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Pg.Program.name.con()}, Bk.Term.Tup{Bk.Quan.Q1{}, h, Bk.Term.Tup{Bk.Quan.Q1{}, tl, Bk.Term.Lab{Pg.Program.name.unit()}}}} : Bk.Term}, (%hc : K.maybe.T(Cg.Cg.ConParts, _); Unit{}))
+    case Bk.Term.Enu{_}:
+      Empty.absurd({Bk.Term.Tup{Bk.Quan.Q1{}, a, b} == Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Pg.Program.name.con()}, Bk.Term.Tup{Bk.Quan.Q1{}, h, Bk.Term.Tup{Bk.Quan.Q1{}, tl, Bk.Term.Lab{Pg.Program.name.unit()}}}} : Bk.Term}, (%hc : K.maybe.T(Cg.Cg.ConParts, _); Unit{}))
+    case Bk.Term.Lab{+k}:
+      sx3.con.inv.b(k, b, h, tl, hc)
+    case Bk.Term.Mat{_, _, _}:
+      Empty.absurd({Bk.Term.Tup{Bk.Quan.Q1{}, a, b} == Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Pg.Program.name.con()}, Bk.Term.Tup{Bk.Quan.Q1{}, h, Bk.Term.Tup{Bk.Quan.Q1{}, tl, Bk.Term.Lab{Pg.Program.name.unit()}}}} : Bk.Term}, (%hc : K.maybe.T(Cg.Cg.ConParts, _); Unit{}))
+    case Bk.Term.Efq{}:
+      Empty.absurd({Bk.Term.Tup{Bk.Quan.Q1{}, a, b} == Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Pg.Program.name.con()}, Bk.Term.Tup{Bk.Quan.Q1{}, h, Bk.Term.Tup{Bk.Quan.Q1{}, tl, Bk.Term.Lab{Pg.Program.name.unit()}}}} : Bk.Term}, (%hc : K.maybe.T(Cg.Cg.ConParts, _); Unit{}))
+    case Bk.Term.Eql{_, _, _}:
+      Empty.absurd({Bk.Term.Tup{Bk.Quan.Q1{}, a, b} == Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Pg.Program.name.con()}, Bk.Term.Tup{Bk.Quan.Q1{}, h, Bk.Term.Tup{Bk.Quan.Q1{}, tl, Bk.Term.Lab{Pg.Program.name.unit()}}}} : Bk.Term}, (%hc : K.maybe.T(Cg.Cg.ConParts, _); Unit{}))
+    case Bk.Term.Rfl{}:
+      Empty.absurd({Bk.Term.Tup{Bk.Quan.Q1{}, a, b} == Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Pg.Program.name.con()}, Bk.Term.Tup{Bk.Quan.Q1{}, h, Bk.Term.Tup{Bk.Quan.Q1{}, tl, Bk.Term.Lab{Pg.Program.name.unit()}}}} : Bk.Term}, (%hc : K.maybe.T(Cg.Cg.ConParts, _); Unit{}))
+    case Bk.Term.Rwt{_, _, _}:
+      Empty.absurd({Bk.Term.Tup{Bk.Quan.Q1{}, a, b} == Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Pg.Program.name.con()}, Bk.Term.Tup{Bk.Quan.Q1{}, h, Bk.Term.Tup{Bk.Quan.Q1{}, tl, Bk.Term.Lab{Pg.Program.name.unit()}}}} : Bk.Term}, (%hc : K.maybe.T(Cg.Cg.ConParts, _); Unit{}))
+
 # a term that Cg.as_con splits is a Con cell
 def sx3.con.inv(+q: Bk.Quan, +a: Bk.Term, +b: Bk.Term, +h: Bk.Term, +tl: Bk.Term,
   +hc: {Cg.Cg.as_con(Bk.Term.Tup{q, a, b}) == Some{Cg.Cg.ConParts{h, tl}} : Maybe<&2, Cg.Cg.ConParts>}
 ) -> {Bk.Term.Tup{q, a, b} == Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Pg.Program.name.con()}, Bk.Term.Tup{Bk.Quan.Q1{}, h, Bk.Term.Tup{Bk.Quan.Q1{}, tl, Bk.Term.Lab{Pg.Program.name.unit()}}}} : Bk.Term}:
-  match q a b:
-    case Bk.Quan.Q1{} Bk.Term.Lab{+k} Bk.Term.Tup{Bk.Quan.Q1{}, +h2, Bk.Term.Tup{Bk.Quan.Q1{}, +tl2, +u}}:
-      sx3.con.inv2(Sd.Name.is_eq(k, Pg.Program.name.con()) && Mc.Img.is_unit(u), k, h2, tl2, u, h, tl, {==}, hc)
-    case _ _ _:
+  match q:
+    case Bk.Quan.Q0{}:
       Empty.absurd({Bk.Term.Tup{q, a, b} == Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Pg.Program.name.con()}, Bk.Term.Tup{Bk.Quan.Q1{}, h, Bk.Term.Tup{Bk.Quan.Q1{}, tl, Bk.Term.Lab{Pg.Program.name.unit()}}}} : Bk.Term}, (%hc : K.maybe.T(Cg.Cg.ConParts, _); Unit{}))
+    case Bk.Quan.Q2{}:
+      Empty.absurd({Bk.Term.Tup{q, a, b} == Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Pg.Program.name.con()}, Bk.Term.Tup{Bk.Quan.Q1{}, h, Bk.Term.Tup{Bk.Quan.Q1{}, tl, Bk.Term.Lab{Pg.Program.name.unit()}}}} : Bk.Term}, (%hc : K.maybe.T(Cg.Cg.ConParts, _); Unit{}))
+    case Bk.Quan.Q1{}:
+      sx3.con.inv.a(b, a, h, tl, hc)
+
 def sx3.fold(
   +x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +nregs: Nat, +m0: Cr.Cir.Cells,
   +ctx: Cg.Cg.Ctx, +env: List<&2, Nat>, +owned: List<&2, Nat>, +nr: Nat,

@@ -412,6 +412,764 @@ def ParamRts.go(+st: Cr.Cir.State, args: List<&2, El.Arg>, +i: Nat) -> List<&2, 
 def ParamRts(+st: Cr.Cir.State, args: List<&2, El.Arg>) -> List<&2, Hp.Rt>:
   ParamRts.go(st, args, 0n)
 
+# the arg's quantity is Q2
+def IsQ2(q: Bk.Quan) -> Bool:
+  U32.is_eq(Mc.Img.quan(q), 2)
+
+# the Q2 bits of the args as Cg.build_self_apps reads them from the loop register:
+# shift right by one, then bit 0 is the Q2 bit of the next arg
+def LoopBits(args: List<&2, El.Arg>, +v: U32) -> Bool:
+  match args:
+    case Nil{}:
+      True{}
+    case Con{El.Arg{q, _}, rest}:
+      Hp.V.beq(IsQ2(q), U32.is_ne(U32.and(U32.shr(v), 1), 0)) && LoopBits(rest, U32.shr(v))
+
+# the loop register v: 0 before any self tail call; after one, nonzero, with the
+# Q2 bits of the current args p_args
+def LoopOk(+loop_in: Bool, +v: U32, +p_args: List<&2, El.Arg>) -> Bool:
+  Bool.pick(Bool, loop_in, U32.is_ne(v, 0) && LoopBits(p_args, v), U32.is_eq(v, 0))
+
+# Cg.args_q2mask on semantic args
+def Q2Mask(args: List<&2, El.Arg>, +i: Nat, +acc: U32) -> U32:
+  match args:
+    case Nil{}:
+      acc
+    case Con{El.Arg{q, _}, rest}:
+      Q2Mask(rest, 1n+i, U32.or(acc, Bool.pick(U32, U32.is_eq(Mc.Img.quan(q), 2), U32.shln(1, i), 0)))
+
+def LoopOk.init.G(vargs: List<&2, El.Arg>) -> Type:
+  {LoopOk(True{}, U32.or(1, U32.shln(Q2Mask(vargs, 0n, 0), 1n)), vargs) == True{} : Bool}
+
+# the loop register that a self tail call with at most 4 args sets is LoopOk (by cases)
+def LoopOk.init(a0: List<&2, El.Arg>, +h: {Nat.is_le(List.length(&2, El.Arg, a0), 4n) == True{} : Bool}) ->
+  LoopOk.init.G(a0):
+  match a0:
+    case Nil{}:
+      {==}
+    case Con{El.Arg{q0, t0}, a1}:
+      match q0:
+        case Bk.Quan.Q0{}:
+          match a1:
+            case Nil{}:
+              {==}
+            case Con{El.Arg{q1, t1}, a2}:
+              match q1:
+                case Bk.Quan.Q0{}:
+                  match a2:
+                    case Nil{}:
+                      {==}
+                    case Con{El.Arg{q2, t2}, a3}:
+                      match q2:
+                        case Bk.Quan.Q0{}:
+                          match a3:
+                            case Nil{}:
+                              {==}
+                            case Con{El.Arg{q3, t3}, a4}:
+                              match q3:
+                                case Bk.Quan.Q0{}:
+                                  match a4:
+                                    case Nil{}:
+                                      {==}
+                                    case Con{El.Arg{q4, t4}, a5}:
+                                      K.bool.ff(LoopOk.init.G(Con{El.Arg{Bk.Quan.Q0{}, t0}, Con{El.Arg{Bk.Quan.Q0{}, t1}, Con{El.Arg{Bk.Quan.Q0{}, t2}, Con{El.Arg{Bk.Quan.Q0{}, t3}, Con{El.Arg{q4, t4}, a5}}}}}), h)
+                                case Bk.Quan.Q1{}:
+                                  match a4:
+                                    case Nil{}:
+                                      {==}
+                                    case Con{El.Arg{q4, t4}, a5}:
+                                      K.bool.ff(LoopOk.init.G(Con{El.Arg{Bk.Quan.Q0{}, t0}, Con{El.Arg{Bk.Quan.Q0{}, t1}, Con{El.Arg{Bk.Quan.Q0{}, t2}, Con{El.Arg{Bk.Quan.Q1{}, t3}, Con{El.Arg{q4, t4}, a5}}}}}), h)
+                                case Bk.Quan.Q2{}:
+                                  match a4:
+                                    case Nil{}:
+                                      {==}
+                                    case Con{El.Arg{q4, t4}, a5}:
+                                      K.bool.ff(LoopOk.init.G(Con{El.Arg{Bk.Quan.Q0{}, t0}, Con{El.Arg{Bk.Quan.Q0{}, t1}, Con{El.Arg{Bk.Quan.Q0{}, t2}, Con{El.Arg{Bk.Quan.Q2{}, t3}, Con{El.Arg{q4, t4}, a5}}}}}), h)
+                        case Bk.Quan.Q1{}:
+                          match a3:
+                            case Nil{}:
+                              {==}
+                            case Con{El.Arg{q3, t3}, a4}:
+                              match q3:
+                                case Bk.Quan.Q0{}:
+                                  match a4:
+                                    case Nil{}:
+                                      {==}
+                                    case Con{El.Arg{q4, t4}, a5}:
+                                      K.bool.ff(LoopOk.init.G(Con{El.Arg{Bk.Quan.Q0{}, t0}, Con{El.Arg{Bk.Quan.Q0{}, t1}, Con{El.Arg{Bk.Quan.Q1{}, t2}, Con{El.Arg{Bk.Quan.Q0{}, t3}, Con{El.Arg{q4, t4}, a5}}}}}), h)
+                                case Bk.Quan.Q1{}:
+                                  match a4:
+                                    case Nil{}:
+                                      {==}
+                                    case Con{El.Arg{q4, t4}, a5}:
+                                      K.bool.ff(LoopOk.init.G(Con{El.Arg{Bk.Quan.Q0{}, t0}, Con{El.Arg{Bk.Quan.Q0{}, t1}, Con{El.Arg{Bk.Quan.Q1{}, t2}, Con{El.Arg{Bk.Quan.Q1{}, t3}, Con{El.Arg{q4, t4}, a5}}}}}), h)
+                                case Bk.Quan.Q2{}:
+                                  match a4:
+                                    case Nil{}:
+                                      {==}
+                                    case Con{El.Arg{q4, t4}, a5}:
+                                      K.bool.ff(LoopOk.init.G(Con{El.Arg{Bk.Quan.Q0{}, t0}, Con{El.Arg{Bk.Quan.Q0{}, t1}, Con{El.Arg{Bk.Quan.Q1{}, t2}, Con{El.Arg{Bk.Quan.Q2{}, t3}, Con{El.Arg{q4, t4}, a5}}}}}), h)
+                        case Bk.Quan.Q2{}:
+                          match a3:
+                            case Nil{}:
+                              {==}
+                            case Con{El.Arg{q3, t3}, a4}:
+                              match q3:
+                                case Bk.Quan.Q0{}:
+                                  match a4:
+                                    case Nil{}:
+                                      {==}
+                                    case Con{El.Arg{q4, t4}, a5}:
+                                      K.bool.ff(LoopOk.init.G(Con{El.Arg{Bk.Quan.Q0{}, t0}, Con{El.Arg{Bk.Quan.Q0{}, t1}, Con{El.Arg{Bk.Quan.Q2{}, t2}, Con{El.Arg{Bk.Quan.Q0{}, t3}, Con{El.Arg{q4, t4}, a5}}}}}), h)
+                                case Bk.Quan.Q1{}:
+                                  match a4:
+                                    case Nil{}:
+                                      {==}
+                                    case Con{El.Arg{q4, t4}, a5}:
+                                      K.bool.ff(LoopOk.init.G(Con{El.Arg{Bk.Quan.Q0{}, t0}, Con{El.Arg{Bk.Quan.Q0{}, t1}, Con{El.Arg{Bk.Quan.Q2{}, t2}, Con{El.Arg{Bk.Quan.Q1{}, t3}, Con{El.Arg{q4, t4}, a5}}}}}), h)
+                                case Bk.Quan.Q2{}:
+                                  match a4:
+                                    case Nil{}:
+                                      {==}
+                                    case Con{El.Arg{q4, t4}, a5}:
+                                      K.bool.ff(LoopOk.init.G(Con{El.Arg{Bk.Quan.Q0{}, t0}, Con{El.Arg{Bk.Quan.Q0{}, t1}, Con{El.Arg{Bk.Quan.Q2{}, t2}, Con{El.Arg{Bk.Quan.Q2{}, t3}, Con{El.Arg{q4, t4}, a5}}}}}), h)
+                case Bk.Quan.Q1{}:
+                  match a2:
+                    case Nil{}:
+                      {==}
+                    case Con{El.Arg{q2, t2}, a3}:
+                      match q2:
+                        case Bk.Quan.Q0{}:
+                          match a3:
+                            case Nil{}:
+                              {==}
+                            case Con{El.Arg{q3, t3}, a4}:
+                              match q3:
+                                case Bk.Quan.Q0{}:
+                                  match a4:
+                                    case Nil{}:
+                                      {==}
+                                    case Con{El.Arg{q4, t4}, a5}:
+                                      K.bool.ff(LoopOk.init.G(Con{El.Arg{Bk.Quan.Q0{}, t0}, Con{El.Arg{Bk.Quan.Q1{}, t1}, Con{El.Arg{Bk.Quan.Q0{}, t2}, Con{El.Arg{Bk.Quan.Q0{}, t3}, Con{El.Arg{q4, t4}, a5}}}}}), h)
+                                case Bk.Quan.Q1{}:
+                                  match a4:
+                                    case Nil{}:
+                                      {==}
+                                    case Con{El.Arg{q4, t4}, a5}:
+                                      K.bool.ff(LoopOk.init.G(Con{El.Arg{Bk.Quan.Q0{}, t0}, Con{El.Arg{Bk.Quan.Q1{}, t1}, Con{El.Arg{Bk.Quan.Q0{}, t2}, Con{El.Arg{Bk.Quan.Q1{}, t3}, Con{El.Arg{q4, t4}, a5}}}}}), h)
+                                case Bk.Quan.Q2{}:
+                                  match a4:
+                                    case Nil{}:
+                                      {==}
+                                    case Con{El.Arg{q4, t4}, a5}:
+                                      K.bool.ff(LoopOk.init.G(Con{El.Arg{Bk.Quan.Q0{}, t0}, Con{El.Arg{Bk.Quan.Q1{}, t1}, Con{El.Arg{Bk.Quan.Q0{}, t2}, Con{El.Arg{Bk.Quan.Q2{}, t3}, Con{El.Arg{q4, t4}, a5}}}}}), h)
+                        case Bk.Quan.Q1{}:
+                          match a3:
+                            case Nil{}:
+                              {==}
+                            case Con{El.Arg{q3, t3}, a4}:
+                              match q3:
+                                case Bk.Quan.Q0{}:
+                                  match a4:
+                                    case Nil{}:
+                                      {==}
+                                    case Con{El.Arg{q4, t4}, a5}:
+                                      K.bool.ff(LoopOk.init.G(Con{El.Arg{Bk.Quan.Q0{}, t0}, Con{El.Arg{Bk.Quan.Q1{}, t1}, Con{El.Arg{Bk.Quan.Q1{}, t2}, Con{El.Arg{Bk.Quan.Q0{}, t3}, Con{El.Arg{q4, t4}, a5}}}}}), h)
+                                case Bk.Quan.Q1{}:
+                                  match a4:
+                                    case Nil{}:
+                                      {==}
+                                    case Con{El.Arg{q4, t4}, a5}:
+                                      K.bool.ff(LoopOk.init.G(Con{El.Arg{Bk.Quan.Q0{}, t0}, Con{El.Arg{Bk.Quan.Q1{}, t1}, Con{El.Arg{Bk.Quan.Q1{}, t2}, Con{El.Arg{Bk.Quan.Q1{}, t3}, Con{El.Arg{q4, t4}, a5}}}}}), h)
+                                case Bk.Quan.Q2{}:
+                                  match a4:
+                                    case Nil{}:
+                                      {==}
+                                    case Con{El.Arg{q4, t4}, a5}:
+                                      K.bool.ff(LoopOk.init.G(Con{El.Arg{Bk.Quan.Q0{}, t0}, Con{El.Arg{Bk.Quan.Q1{}, t1}, Con{El.Arg{Bk.Quan.Q1{}, t2}, Con{El.Arg{Bk.Quan.Q2{}, t3}, Con{El.Arg{q4, t4}, a5}}}}}), h)
+                        case Bk.Quan.Q2{}:
+                          match a3:
+                            case Nil{}:
+                              {==}
+                            case Con{El.Arg{q3, t3}, a4}:
+                              match q3:
+                                case Bk.Quan.Q0{}:
+                                  match a4:
+                                    case Nil{}:
+                                      {==}
+                                    case Con{El.Arg{q4, t4}, a5}:
+                                      K.bool.ff(LoopOk.init.G(Con{El.Arg{Bk.Quan.Q0{}, t0}, Con{El.Arg{Bk.Quan.Q1{}, t1}, Con{El.Arg{Bk.Quan.Q2{}, t2}, Con{El.Arg{Bk.Quan.Q0{}, t3}, Con{El.Arg{q4, t4}, a5}}}}}), h)
+                                case Bk.Quan.Q1{}:
+                                  match a4:
+                                    case Nil{}:
+                                      {==}
+                                    case Con{El.Arg{q4, t4}, a5}:
+                                      K.bool.ff(LoopOk.init.G(Con{El.Arg{Bk.Quan.Q0{}, t0}, Con{El.Arg{Bk.Quan.Q1{}, t1}, Con{El.Arg{Bk.Quan.Q2{}, t2}, Con{El.Arg{Bk.Quan.Q1{}, t3}, Con{El.Arg{q4, t4}, a5}}}}}), h)
+                                case Bk.Quan.Q2{}:
+                                  match a4:
+                                    case Nil{}:
+                                      {==}
+                                    case Con{El.Arg{q4, t4}, a5}:
+                                      K.bool.ff(LoopOk.init.G(Con{El.Arg{Bk.Quan.Q0{}, t0}, Con{El.Arg{Bk.Quan.Q1{}, t1}, Con{El.Arg{Bk.Quan.Q2{}, t2}, Con{El.Arg{Bk.Quan.Q2{}, t3}, Con{El.Arg{q4, t4}, a5}}}}}), h)
+                case Bk.Quan.Q2{}:
+                  match a2:
+                    case Nil{}:
+                      {==}
+                    case Con{El.Arg{q2, t2}, a3}:
+                      match q2:
+                        case Bk.Quan.Q0{}:
+                          match a3:
+                            case Nil{}:
+                              {==}
+                            case Con{El.Arg{q3, t3}, a4}:
+                              match q3:
+                                case Bk.Quan.Q0{}:
+                                  match a4:
+                                    case Nil{}:
+                                      {==}
+                                    case Con{El.Arg{q4, t4}, a5}:
+                                      K.bool.ff(LoopOk.init.G(Con{El.Arg{Bk.Quan.Q0{}, t0}, Con{El.Arg{Bk.Quan.Q2{}, t1}, Con{El.Arg{Bk.Quan.Q0{}, t2}, Con{El.Arg{Bk.Quan.Q0{}, t3}, Con{El.Arg{q4, t4}, a5}}}}}), h)
+                                case Bk.Quan.Q1{}:
+                                  match a4:
+                                    case Nil{}:
+                                      {==}
+                                    case Con{El.Arg{q4, t4}, a5}:
+                                      K.bool.ff(LoopOk.init.G(Con{El.Arg{Bk.Quan.Q0{}, t0}, Con{El.Arg{Bk.Quan.Q2{}, t1}, Con{El.Arg{Bk.Quan.Q0{}, t2}, Con{El.Arg{Bk.Quan.Q1{}, t3}, Con{El.Arg{q4, t4}, a5}}}}}), h)
+                                case Bk.Quan.Q2{}:
+                                  match a4:
+                                    case Nil{}:
+                                      {==}
+                                    case Con{El.Arg{q4, t4}, a5}:
+                                      K.bool.ff(LoopOk.init.G(Con{El.Arg{Bk.Quan.Q0{}, t0}, Con{El.Arg{Bk.Quan.Q2{}, t1}, Con{El.Arg{Bk.Quan.Q0{}, t2}, Con{El.Arg{Bk.Quan.Q2{}, t3}, Con{El.Arg{q4, t4}, a5}}}}}), h)
+                        case Bk.Quan.Q1{}:
+                          match a3:
+                            case Nil{}:
+                              {==}
+                            case Con{El.Arg{q3, t3}, a4}:
+                              match q3:
+                                case Bk.Quan.Q0{}:
+                                  match a4:
+                                    case Nil{}:
+                                      {==}
+                                    case Con{El.Arg{q4, t4}, a5}:
+                                      K.bool.ff(LoopOk.init.G(Con{El.Arg{Bk.Quan.Q0{}, t0}, Con{El.Arg{Bk.Quan.Q2{}, t1}, Con{El.Arg{Bk.Quan.Q1{}, t2}, Con{El.Arg{Bk.Quan.Q0{}, t3}, Con{El.Arg{q4, t4}, a5}}}}}), h)
+                                case Bk.Quan.Q1{}:
+                                  match a4:
+                                    case Nil{}:
+                                      {==}
+                                    case Con{El.Arg{q4, t4}, a5}:
+                                      K.bool.ff(LoopOk.init.G(Con{El.Arg{Bk.Quan.Q0{}, t0}, Con{El.Arg{Bk.Quan.Q2{}, t1}, Con{El.Arg{Bk.Quan.Q1{}, t2}, Con{El.Arg{Bk.Quan.Q1{}, t3}, Con{El.Arg{q4, t4}, a5}}}}}), h)
+                                case Bk.Quan.Q2{}:
+                                  match a4:
+                                    case Nil{}:
+                                      {==}
+                                    case Con{El.Arg{q4, t4}, a5}:
+                                      K.bool.ff(LoopOk.init.G(Con{El.Arg{Bk.Quan.Q0{}, t0}, Con{El.Arg{Bk.Quan.Q2{}, t1}, Con{El.Arg{Bk.Quan.Q1{}, t2}, Con{El.Arg{Bk.Quan.Q2{}, t3}, Con{El.Arg{q4, t4}, a5}}}}}), h)
+                        case Bk.Quan.Q2{}:
+                          match a3:
+                            case Nil{}:
+                              {==}
+                            case Con{El.Arg{q3, t3}, a4}:
+                              match q3:
+                                case Bk.Quan.Q0{}:
+                                  match a4:
+                                    case Nil{}:
+                                      {==}
+                                    case Con{El.Arg{q4, t4}, a5}:
+                                      K.bool.ff(LoopOk.init.G(Con{El.Arg{Bk.Quan.Q0{}, t0}, Con{El.Arg{Bk.Quan.Q2{}, t1}, Con{El.Arg{Bk.Quan.Q2{}, t2}, Con{El.Arg{Bk.Quan.Q0{}, t3}, Con{El.Arg{q4, t4}, a5}}}}}), h)
+                                case Bk.Quan.Q1{}:
+                                  match a4:
+                                    case Nil{}:
+                                      {==}
+                                    case Con{El.Arg{q4, t4}, a5}:
+                                      K.bool.ff(LoopOk.init.G(Con{El.Arg{Bk.Quan.Q0{}, t0}, Con{El.Arg{Bk.Quan.Q2{}, t1}, Con{El.Arg{Bk.Quan.Q2{}, t2}, Con{El.Arg{Bk.Quan.Q1{}, t3}, Con{El.Arg{q4, t4}, a5}}}}}), h)
+                                case Bk.Quan.Q2{}:
+                                  match a4:
+                                    case Nil{}:
+                                      {==}
+                                    case Con{El.Arg{q4, t4}, a5}:
+                                      K.bool.ff(LoopOk.init.G(Con{El.Arg{Bk.Quan.Q0{}, t0}, Con{El.Arg{Bk.Quan.Q2{}, t1}, Con{El.Arg{Bk.Quan.Q2{}, t2}, Con{El.Arg{Bk.Quan.Q2{}, t3}, Con{El.Arg{q4, t4}, a5}}}}}), h)
+        case Bk.Quan.Q1{}:
+          match a1:
+            case Nil{}:
+              {==}
+            case Con{El.Arg{q1, t1}, a2}:
+              match q1:
+                case Bk.Quan.Q0{}:
+                  match a2:
+                    case Nil{}:
+                      {==}
+                    case Con{El.Arg{q2, t2}, a3}:
+                      match q2:
+                        case Bk.Quan.Q0{}:
+                          match a3:
+                            case Nil{}:
+                              {==}
+                            case Con{El.Arg{q3, t3}, a4}:
+                              match q3:
+                                case Bk.Quan.Q0{}:
+                                  match a4:
+                                    case Nil{}:
+                                      {==}
+                                    case Con{El.Arg{q4, t4}, a5}:
+                                      K.bool.ff(LoopOk.init.G(Con{El.Arg{Bk.Quan.Q1{}, t0}, Con{El.Arg{Bk.Quan.Q0{}, t1}, Con{El.Arg{Bk.Quan.Q0{}, t2}, Con{El.Arg{Bk.Quan.Q0{}, t3}, Con{El.Arg{q4, t4}, a5}}}}}), h)
+                                case Bk.Quan.Q1{}:
+                                  match a4:
+                                    case Nil{}:
+                                      {==}
+                                    case Con{El.Arg{q4, t4}, a5}:
+                                      K.bool.ff(LoopOk.init.G(Con{El.Arg{Bk.Quan.Q1{}, t0}, Con{El.Arg{Bk.Quan.Q0{}, t1}, Con{El.Arg{Bk.Quan.Q0{}, t2}, Con{El.Arg{Bk.Quan.Q1{}, t3}, Con{El.Arg{q4, t4}, a5}}}}}), h)
+                                case Bk.Quan.Q2{}:
+                                  match a4:
+                                    case Nil{}:
+                                      {==}
+                                    case Con{El.Arg{q4, t4}, a5}:
+                                      K.bool.ff(LoopOk.init.G(Con{El.Arg{Bk.Quan.Q1{}, t0}, Con{El.Arg{Bk.Quan.Q0{}, t1}, Con{El.Arg{Bk.Quan.Q0{}, t2}, Con{El.Arg{Bk.Quan.Q2{}, t3}, Con{El.Arg{q4, t4}, a5}}}}}), h)
+                        case Bk.Quan.Q1{}:
+                          match a3:
+                            case Nil{}:
+                              {==}
+                            case Con{El.Arg{q3, t3}, a4}:
+                              match q3:
+                                case Bk.Quan.Q0{}:
+                                  match a4:
+                                    case Nil{}:
+                                      {==}
+                                    case Con{El.Arg{q4, t4}, a5}:
+                                      K.bool.ff(LoopOk.init.G(Con{El.Arg{Bk.Quan.Q1{}, t0}, Con{El.Arg{Bk.Quan.Q0{}, t1}, Con{El.Arg{Bk.Quan.Q1{}, t2}, Con{El.Arg{Bk.Quan.Q0{}, t3}, Con{El.Arg{q4, t4}, a5}}}}}), h)
+                                case Bk.Quan.Q1{}:
+                                  match a4:
+                                    case Nil{}:
+                                      {==}
+                                    case Con{El.Arg{q4, t4}, a5}:
+                                      K.bool.ff(LoopOk.init.G(Con{El.Arg{Bk.Quan.Q1{}, t0}, Con{El.Arg{Bk.Quan.Q0{}, t1}, Con{El.Arg{Bk.Quan.Q1{}, t2}, Con{El.Arg{Bk.Quan.Q1{}, t3}, Con{El.Arg{q4, t4}, a5}}}}}), h)
+                                case Bk.Quan.Q2{}:
+                                  match a4:
+                                    case Nil{}:
+                                      {==}
+                                    case Con{El.Arg{q4, t4}, a5}:
+                                      K.bool.ff(LoopOk.init.G(Con{El.Arg{Bk.Quan.Q1{}, t0}, Con{El.Arg{Bk.Quan.Q0{}, t1}, Con{El.Arg{Bk.Quan.Q1{}, t2}, Con{El.Arg{Bk.Quan.Q2{}, t3}, Con{El.Arg{q4, t4}, a5}}}}}), h)
+                        case Bk.Quan.Q2{}:
+                          match a3:
+                            case Nil{}:
+                              {==}
+                            case Con{El.Arg{q3, t3}, a4}:
+                              match q3:
+                                case Bk.Quan.Q0{}:
+                                  match a4:
+                                    case Nil{}:
+                                      {==}
+                                    case Con{El.Arg{q4, t4}, a5}:
+                                      K.bool.ff(LoopOk.init.G(Con{El.Arg{Bk.Quan.Q1{}, t0}, Con{El.Arg{Bk.Quan.Q0{}, t1}, Con{El.Arg{Bk.Quan.Q2{}, t2}, Con{El.Arg{Bk.Quan.Q0{}, t3}, Con{El.Arg{q4, t4}, a5}}}}}), h)
+                                case Bk.Quan.Q1{}:
+                                  match a4:
+                                    case Nil{}:
+                                      {==}
+                                    case Con{El.Arg{q4, t4}, a5}:
+                                      K.bool.ff(LoopOk.init.G(Con{El.Arg{Bk.Quan.Q1{}, t0}, Con{El.Arg{Bk.Quan.Q0{}, t1}, Con{El.Arg{Bk.Quan.Q2{}, t2}, Con{El.Arg{Bk.Quan.Q1{}, t3}, Con{El.Arg{q4, t4}, a5}}}}}), h)
+                                case Bk.Quan.Q2{}:
+                                  match a4:
+                                    case Nil{}:
+                                      {==}
+                                    case Con{El.Arg{q4, t4}, a5}:
+                                      K.bool.ff(LoopOk.init.G(Con{El.Arg{Bk.Quan.Q1{}, t0}, Con{El.Arg{Bk.Quan.Q0{}, t1}, Con{El.Arg{Bk.Quan.Q2{}, t2}, Con{El.Arg{Bk.Quan.Q2{}, t3}, Con{El.Arg{q4, t4}, a5}}}}}), h)
+                case Bk.Quan.Q1{}:
+                  match a2:
+                    case Nil{}:
+                      {==}
+                    case Con{El.Arg{q2, t2}, a3}:
+                      match q2:
+                        case Bk.Quan.Q0{}:
+                          match a3:
+                            case Nil{}:
+                              {==}
+                            case Con{El.Arg{q3, t3}, a4}:
+                              match q3:
+                                case Bk.Quan.Q0{}:
+                                  match a4:
+                                    case Nil{}:
+                                      {==}
+                                    case Con{El.Arg{q4, t4}, a5}:
+                                      K.bool.ff(LoopOk.init.G(Con{El.Arg{Bk.Quan.Q1{}, t0}, Con{El.Arg{Bk.Quan.Q1{}, t1}, Con{El.Arg{Bk.Quan.Q0{}, t2}, Con{El.Arg{Bk.Quan.Q0{}, t3}, Con{El.Arg{q4, t4}, a5}}}}}), h)
+                                case Bk.Quan.Q1{}:
+                                  match a4:
+                                    case Nil{}:
+                                      {==}
+                                    case Con{El.Arg{q4, t4}, a5}:
+                                      K.bool.ff(LoopOk.init.G(Con{El.Arg{Bk.Quan.Q1{}, t0}, Con{El.Arg{Bk.Quan.Q1{}, t1}, Con{El.Arg{Bk.Quan.Q0{}, t2}, Con{El.Arg{Bk.Quan.Q1{}, t3}, Con{El.Arg{q4, t4}, a5}}}}}), h)
+                                case Bk.Quan.Q2{}:
+                                  match a4:
+                                    case Nil{}:
+                                      {==}
+                                    case Con{El.Arg{q4, t4}, a5}:
+                                      K.bool.ff(LoopOk.init.G(Con{El.Arg{Bk.Quan.Q1{}, t0}, Con{El.Arg{Bk.Quan.Q1{}, t1}, Con{El.Arg{Bk.Quan.Q0{}, t2}, Con{El.Arg{Bk.Quan.Q2{}, t3}, Con{El.Arg{q4, t4}, a5}}}}}), h)
+                        case Bk.Quan.Q1{}:
+                          match a3:
+                            case Nil{}:
+                              {==}
+                            case Con{El.Arg{q3, t3}, a4}:
+                              match q3:
+                                case Bk.Quan.Q0{}:
+                                  match a4:
+                                    case Nil{}:
+                                      {==}
+                                    case Con{El.Arg{q4, t4}, a5}:
+                                      K.bool.ff(LoopOk.init.G(Con{El.Arg{Bk.Quan.Q1{}, t0}, Con{El.Arg{Bk.Quan.Q1{}, t1}, Con{El.Arg{Bk.Quan.Q1{}, t2}, Con{El.Arg{Bk.Quan.Q0{}, t3}, Con{El.Arg{q4, t4}, a5}}}}}), h)
+                                case Bk.Quan.Q1{}:
+                                  match a4:
+                                    case Nil{}:
+                                      {==}
+                                    case Con{El.Arg{q4, t4}, a5}:
+                                      K.bool.ff(LoopOk.init.G(Con{El.Arg{Bk.Quan.Q1{}, t0}, Con{El.Arg{Bk.Quan.Q1{}, t1}, Con{El.Arg{Bk.Quan.Q1{}, t2}, Con{El.Arg{Bk.Quan.Q1{}, t3}, Con{El.Arg{q4, t4}, a5}}}}}), h)
+                                case Bk.Quan.Q2{}:
+                                  match a4:
+                                    case Nil{}:
+                                      {==}
+                                    case Con{El.Arg{q4, t4}, a5}:
+                                      K.bool.ff(LoopOk.init.G(Con{El.Arg{Bk.Quan.Q1{}, t0}, Con{El.Arg{Bk.Quan.Q1{}, t1}, Con{El.Arg{Bk.Quan.Q1{}, t2}, Con{El.Arg{Bk.Quan.Q2{}, t3}, Con{El.Arg{q4, t4}, a5}}}}}), h)
+                        case Bk.Quan.Q2{}:
+                          match a3:
+                            case Nil{}:
+                              {==}
+                            case Con{El.Arg{q3, t3}, a4}:
+                              match q3:
+                                case Bk.Quan.Q0{}:
+                                  match a4:
+                                    case Nil{}:
+                                      {==}
+                                    case Con{El.Arg{q4, t4}, a5}:
+                                      K.bool.ff(LoopOk.init.G(Con{El.Arg{Bk.Quan.Q1{}, t0}, Con{El.Arg{Bk.Quan.Q1{}, t1}, Con{El.Arg{Bk.Quan.Q2{}, t2}, Con{El.Arg{Bk.Quan.Q0{}, t3}, Con{El.Arg{q4, t4}, a5}}}}}), h)
+                                case Bk.Quan.Q1{}:
+                                  match a4:
+                                    case Nil{}:
+                                      {==}
+                                    case Con{El.Arg{q4, t4}, a5}:
+                                      K.bool.ff(LoopOk.init.G(Con{El.Arg{Bk.Quan.Q1{}, t0}, Con{El.Arg{Bk.Quan.Q1{}, t1}, Con{El.Arg{Bk.Quan.Q2{}, t2}, Con{El.Arg{Bk.Quan.Q1{}, t3}, Con{El.Arg{q4, t4}, a5}}}}}), h)
+                                case Bk.Quan.Q2{}:
+                                  match a4:
+                                    case Nil{}:
+                                      {==}
+                                    case Con{El.Arg{q4, t4}, a5}:
+                                      K.bool.ff(LoopOk.init.G(Con{El.Arg{Bk.Quan.Q1{}, t0}, Con{El.Arg{Bk.Quan.Q1{}, t1}, Con{El.Arg{Bk.Quan.Q2{}, t2}, Con{El.Arg{Bk.Quan.Q2{}, t3}, Con{El.Arg{q4, t4}, a5}}}}}), h)
+                case Bk.Quan.Q2{}:
+                  match a2:
+                    case Nil{}:
+                      {==}
+                    case Con{El.Arg{q2, t2}, a3}:
+                      match q2:
+                        case Bk.Quan.Q0{}:
+                          match a3:
+                            case Nil{}:
+                              {==}
+                            case Con{El.Arg{q3, t3}, a4}:
+                              match q3:
+                                case Bk.Quan.Q0{}:
+                                  match a4:
+                                    case Nil{}:
+                                      {==}
+                                    case Con{El.Arg{q4, t4}, a5}:
+                                      K.bool.ff(LoopOk.init.G(Con{El.Arg{Bk.Quan.Q1{}, t0}, Con{El.Arg{Bk.Quan.Q2{}, t1}, Con{El.Arg{Bk.Quan.Q0{}, t2}, Con{El.Arg{Bk.Quan.Q0{}, t3}, Con{El.Arg{q4, t4}, a5}}}}}), h)
+                                case Bk.Quan.Q1{}:
+                                  match a4:
+                                    case Nil{}:
+                                      {==}
+                                    case Con{El.Arg{q4, t4}, a5}:
+                                      K.bool.ff(LoopOk.init.G(Con{El.Arg{Bk.Quan.Q1{}, t0}, Con{El.Arg{Bk.Quan.Q2{}, t1}, Con{El.Arg{Bk.Quan.Q0{}, t2}, Con{El.Arg{Bk.Quan.Q1{}, t3}, Con{El.Arg{q4, t4}, a5}}}}}), h)
+                                case Bk.Quan.Q2{}:
+                                  match a4:
+                                    case Nil{}:
+                                      {==}
+                                    case Con{El.Arg{q4, t4}, a5}:
+                                      K.bool.ff(LoopOk.init.G(Con{El.Arg{Bk.Quan.Q1{}, t0}, Con{El.Arg{Bk.Quan.Q2{}, t1}, Con{El.Arg{Bk.Quan.Q0{}, t2}, Con{El.Arg{Bk.Quan.Q2{}, t3}, Con{El.Arg{q4, t4}, a5}}}}}), h)
+                        case Bk.Quan.Q1{}:
+                          match a3:
+                            case Nil{}:
+                              {==}
+                            case Con{El.Arg{q3, t3}, a4}:
+                              match q3:
+                                case Bk.Quan.Q0{}:
+                                  match a4:
+                                    case Nil{}:
+                                      {==}
+                                    case Con{El.Arg{q4, t4}, a5}:
+                                      K.bool.ff(LoopOk.init.G(Con{El.Arg{Bk.Quan.Q1{}, t0}, Con{El.Arg{Bk.Quan.Q2{}, t1}, Con{El.Arg{Bk.Quan.Q1{}, t2}, Con{El.Arg{Bk.Quan.Q0{}, t3}, Con{El.Arg{q4, t4}, a5}}}}}), h)
+                                case Bk.Quan.Q1{}:
+                                  match a4:
+                                    case Nil{}:
+                                      {==}
+                                    case Con{El.Arg{q4, t4}, a5}:
+                                      K.bool.ff(LoopOk.init.G(Con{El.Arg{Bk.Quan.Q1{}, t0}, Con{El.Arg{Bk.Quan.Q2{}, t1}, Con{El.Arg{Bk.Quan.Q1{}, t2}, Con{El.Arg{Bk.Quan.Q1{}, t3}, Con{El.Arg{q4, t4}, a5}}}}}), h)
+                                case Bk.Quan.Q2{}:
+                                  match a4:
+                                    case Nil{}:
+                                      {==}
+                                    case Con{El.Arg{q4, t4}, a5}:
+                                      K.bool.ff(LoopOk.init.G(Con{El.Arg{Bk.Quan.Q1{}, t0}, Con{El.Arg{Bk.Quan.Q2{}, t1}, Con{El.Arg{Bk.Quan.Q1{}, t2}, Con{El.Arg{Bk.Quan.Q2{}, t3}, Con{El.Arg{q4, t4}, a5}}}}}), h)
+                        case Bk.Quan.Q2{}:
+                          match a3:
+                            case Nil{}:
+                              {==}
+                            case Con{El.Arg{q3, t3}, a4}:
+                              match q3:
+                                case Bk.Quan.Q0{}:
+                                  match a4:
+                                    case Nil{}:
+                                      {==}
+                                    case Con{El.Arg{q4, t4}, a5}:
+                                      K.bool.ff(LoopOk.init.G(Con{El.Arg{Bk.Quan.Q1{}, t0}, Con{El.Arg{Bk.Quan.Q2{}, t1}, Con{El.Arg{Bk.Quan.Q2{}, t2}, Con{El.Arg{Bk.Quan.Q0{}, t3}, Con{El.Arg{q4, t4}, a5}}}}}), h)
+                                case Bk.Quan.Q1{}:
+                                  match a4:
+                                    case Nil{}:
+                                      {==}
+                                    case Con{El.Arg{q4, t4}, a5}:
+                                      K.bool.ff(LoopOk.init.G(Con{El.Arg{Bk.Quan.Q1{}, t0}, Con{El.Arg{Bk.Quan.Q2{}, t1}, Con{El.Arg{Bk.Quan.Q2{}, t2}, Con{El.Arg{Bk.Quan.Q1{}, t3}, Con{El.Arg{q4, t4}, a5}}}}}), h)
+                                case Bk.Quan.Q2{}:
+                                  match a4:
+                                    case Nil{}:
+                                      {==}
+                                    case Con{El.Arg{q4, t4}, a5}:
+                                      K.bool.ff(LoopOk.init.G(Con{El.Arg{Bk.Quan.Q1{}, t0}, Con{El.Arg{Bk.Quan.Q2{}, t1}, Con{El.Arg{Bk.Quan.Q2{}, t2}, Con{El.Arg{Bk.Quan.Q2{}, t3}, Con{El.Arg{q4, t4}, a5}}}}}), h)
+        case Bk.Quan.Q2{}:
+          match a1:
+            case Nil{}:
+              {==}
+            case Con{El.Arg{q1, t1}, a2}:
+              match q1:
+                case Bk.Quan.Q0{}:
+                  match a2:
+                    case Nil{}:
+                      {==}
+                    case Con{El.Arg{q2, t2}, a3}:
+                      match q2:
+                        case Bk.Quan.Q0{}:
+                          match a3:
+                            case Nil{}:
+                              {==}
+                            case Con{El.Arg{q3, t3}, a4}:
+                              match q3:
+                                case Bk.Quan.Q0{}:
+                                  match a4:
+                                    case Nil{}:
+                                      {==}
+                                    case Con{El.Arg{q4, t4}, a5}:
+                                      K.bool.ff(LoopOk.init.G(Con{El.Arg{Bk.Quan.Q2{}, t0}, Con{El.Arg{Bk.Quan.Q0{}, t1}, Con{El.Arg{Bk.Quan.Q0{}, t2}, Con{El.Arg{Bk.Quan.Q0{}, t3}, Con{El.Arg{q4, t4}, a5}}}}}), h)
+                                case Bk.Quan.Q1{}:
+                                  match a4:
+                                    case Nil{}:
+                                      {==}
+                                    case Con{El.Arg{q4, t4}, a5}:
+                                      K.bool.ff(LoopOk.init.G(Con{El.Arg{Bk.Quan.Q2{}, t0}, Con{El.Arg{Bk.Quan.Q0{}, t1}, Con{El.Arg{Bk.Quan.Q0{}, t2}, Con{El.Arg{Bk.Quan.Q1{}, t3}, Con{El.Arg{q4, t4}, a5}}}}}), h)
+                                case Bk.Quan.Q2{}:
+                                  match a4:
+                                    case Nil{}:
+                                      {==}
+                                    case Con{El.Arg{q4, t4}, a5}:
+                                      K.bool.ff(LoopOk.init.G(Con{El.Arg{Bk.Quan.Q2{}, t0}, Con{El.Arg{Bk.Quan.Q0{}, t1}, Con{El.Arg{Bk.Quan.Q0{}, t2}, Con{El.Arg{Bk.Quan.Q2{}, t3}, Con{El.Arg{q4, t4}, a5}}}}}), h)
+                        case Bk.Quan.Q1{}:
+                          match a3:
+                            case Nil{}:
+                              {==}
+                            case Con{El.Arg{q3, t3}, a4}:
+                              match q3:
+                                case Bk.Quan.Q0{}:
+                                  match a4:
+                                    case Nil{}:
+                                      {==}
+                                    case Con{El.Arg{q4, t4}, a5}:
+                                      K.bool.ff(LoopOk.init.G(Con{El.Arg{Bk.Quan.Q2{}, t0}, Con{El.Arg{Bk.Quan.Q0{}, t1}, Con{El.Arg{Bk.Quan.Q1{}, t2}, Con{El.Arg{Bk.Quan.Q0{}, t3}, Con{El.Arg{q4, t4}, a5}}}}}), h)
+                                case Bk.Quan.Q1{}:
+                                  match a4:
+                                    case Nil{}:
+                                      {==}
+                                    case Con{El.Arg{q4, t4}, a5}:
+                                      K.bool.ff(LoopOk.init.G(Con{El.Arg{Bk.Quan.Q2{}, t0}, Con{El.Arg{Bk.Quan.Q0{}, t1}, Con{El.Arg{Bk.Quan.Q1{}, t2}, Con{El.Arg{Bk.Quan.Q1{}, t3}, Con{El.Arg{q4, t4}, a5}}}}}), h)
+                                case Bk.Quan.Q2{}:
+                                  match a4:
+                                    case Nil{}:
+                                      {==}
+                                    case Con{El.Arg{q4, t4}, a5}:
+                                      K.bool.ff(LoopOk.init.G(Con{El.Arg{Bk.Quan.Q2{}, t0}, Con{El.Arg{Bk.Quan.Q0{}, t1}, Con{El.Arg{Bk.Quan.Q1{}, t2}, Con{El.Arg{Bk.Quan.Q2{}, t3}, Con{El.Arg{q4, t4}, a5}}}}}), h)
+                        case Bk.Quan.Q2{}:
+                          match a3:
+                            case Nil{}:
+                              {==}
+                            case Con{El.Arg{q3, t3}, a4}:
+                              match q3:
+                                case Bk.Quan.Q0{}:
+                                  match a4:
+                                    case Nil{}:
+                                      {==}
+                                    case Con{El.Arg{q4, t4}, a5}:
+                                      K.bool.ff(LoopOk.init.G(Con{El.Arg{Bk.Quan.Q2{}, t0}, Con{El.Arg{Bk.Quan.Q0{}, t1}, Con{El.Arg{Bk.Quan.Q2{}, t2}, Con{El.Arg{Bk.Quan.Q0{}, t3}, Con{El.Arg{q4, t4}, a5}}}}}), h)
+                                case Bk.Quan.Q1{}:
+                                  match a4:
+                                    case Nil{}:
+                                      {==}
+                                    case Con{El.Arg{q4, t4}, a5}:
+                                      K.bool.ff(LoopOk.init.G(Con{El.Arg{Bk.Quan.Q2{}, t0}, Con{El.Arg{Bk.Quan.Q0{}, t1}, Con{El.Arg{Bk.Quan.Q2{}, t2}, Con{El.Arg{Bk.Quan.Q1{}, t3}, Con{El.Arg{q4, t4}, a5}}}}}), h)
+                                case Bk.Quan.Q2{}:
+                                  match a4:
+                                    case Nil{}:
+                                      {==}
+                                    case Con{El.Arg{q4, t4}, a5}:
+                                      K.bool.ff(LoopOk.init.G(Con{El.Arg{Bk.Quan.Q2{}, t0}, Con{El.Arg{Bk.Quan.Q0{}, t1}, Con{El.Arg{Bk.Quan.Q2{}, t2}, Con{El.Arg{Bk.Quan.Q2{}, t3}, Con{El.Arg{q4, t4}, a5}}}}}), h)
+                case Bk.Quan.Q1{}:
+                  match a2:
+                    case Nil{}:
+                      {==}
+                    case Con{El.Arg{q2, t2}, a3}:
+                      match q2:
+                        case Bk.Quan.Q0{}:
+                          match a3:
+                            case Nil{}:
+                              {==}
+                            case Con{El.Arg{q3, t3}, a4}:
+                              match q3:
+                                case Bk.Quan.Q0{}:
+                                  match a4:
+                                    case Nil{}:
+                                      {==}
+                                    case Con{El.Arg{q4, t4}, a5}:
+                                      K.bool.ff(LoopOk.init.G(Con{El.Arg{Bk.Quan.Q2{}, t0}, Con{El.Arg{Bk.Quan.Q1{}, t1}, Con{El.Arg{Bk.Quan.Q0{}, t2}, Con{El.Arg{Bk.Quan.Q0{}, t3}, Con{El.Arg{q4, t4}, a5}}}}}), h)
+                                case Bk.Quan.Q1{}:
+                                  match a4:
+                                    case Nil{}:
+                                      {==}
+                                    case Con{El.Arg{q4, t4}, a5}:
+                                      K.bool.ff(LoopOk.init.G(Con{El.Arg{Bk.Quan.Q2{}, t0}, Con{El.Arg{Bk.Quan.Q1{}, t1}, Con{El.Arg{Bk.Quan.Q0{}, t2}, Con{El.Arg{Bk.Quan.Q1{}, t3}, Con{El.Arg{q4, t4}, a5}}}}}), h)
+                                case Bk.Quan.Q2{}:
+                                  match a4:
+                                    case Nil{}:
+                                      {==}
+                                    case Con{El.Arg{q4, t4}, a5}:
+                                      K.bool.ff(LoopOk.init.G(Con{El.Arg{Bk.Quan.Q2{}, t0}, Con{El.Arg{Bk.Quan.Q1{}, t1}, Con{El.Arg{Bk.Quan.Q0{}, t2}, Con{El.Arg{Bk.Quan.Q2{}, t3}, Con{El.Arg{q4, t4}, a5}}}}}), h)
+                        case Bk.Quan.Q1{}:
+                          match a3:
+                            case Nil{}:
+                              {==}
+                            case Con{El.Arg{q3, t3}, a4}:
+                              match q3:
+                                case Bk.Quan.Q0{}:
+                                  match a4:
+                                    case Nil{}:
+                                      {==}
+                                    case Con{El.Arg{q4, t4}, a5}:
+                                      K.bool.ff(LoopOk.init.G(Con{El.Arg{Bk.Quan.Q2{}, t0}, Con{El.Arg{Bk.Quan.Q1{}, t1}, Con{El.Arg{Bk.Quan.Q1{}, t2}, Con{El.Arg{Bk.Quan.Q0{}, t3}, Con{El.Arg{q4, t4}, a5}}}}}), h)
+                                case Bk.Quan.Q1{}:
+                                  match a4:
+                                    case Nil{}:
+                                      {==}
+                                    case Con{El.Arg{q4, t4}, a5}:
+                                      K.bool.ff(LoopOk.init.G(Con{El.Arg{Bk.Quan.Q2{}, t0}, Con{El.Arg{Bk.Quan.Q1{}, t1}, Con{El.Arg{Bk.Quan.Q1{}, t2}, Con{El.Arg{Bk.Quan.Q1{}, t3}, Con{El.Arg{q4, t4}, a5}}}}}), h)
+                                case Bk.Quan.Q2{}:
+                                  match a4:
+                                    case Nil{}:
+                                      {==}
+                                    case Con{El.Arg{q4, t4}, a5}:
+                                      K.bool.ff(LoopOk.init.G(Con{El.Arg{Bk.Quan.Q2{}, t0}, Con{El.Arg{Bk.Quan.Q1{}, t1}, Con{El.Arg{Bk.Quan.Q1{}, t2}, Con{El.Arg{Bk.Quan.Q2{}, t3}, Con{El.Arg{q4, t4}, a5}}}}}), h)
+                        case Bk.Quan.Q2{}:
+                          match a3:
+                            case Nil{}:
+                              {==}
+                            case Con{El.Arg{q3, t3}, a4}:
+                              match q3:
+                                case Bk.Quan.Q0{}:
+                                  match a4:
+                                    case Nil{}:
+                                      {==}
+                                    case Con{El.Arg{q4, t4}, a5}:
+                                      K.bool.ff(LoopOk.init.G(Con{El.Arg{Bk.Quan.Q2{}, t0}, Con{El.Arg{Bk.Quan.Q1{}, t1}, Con{El.Arg{Bk.Quan.Q2{}, t2}, Con{El.Arg{Bk.Quan.Q0{}, t3}, Con{El.Arg{q4, t4}, a5}}}}}), h)
+                                case Bk.Quan.Q1{}:
+                                  match a4:
+                                    case Nil{}:
+                                      {==}
+                                    case Con{El.Arg{q4, t4}, a5}:
+                                      K.bool.ff(LoopOk.init.G(Con{El.Arg{Bk.Quan.Q2{}, t0}, Con{El.Arg{Bk.Quan.Q1{}, t1}, Con{El.Arg{Bk.Quan.Q2{}, t2}, Con{El.Arg{Bk.Quan.Q1{}, t3}, Con{El.Arg{q4, t4}, a5}}}}}), h)
+                                case Bk.Quan.Q2{}:
+                                  match a4:
+                                    case Nil{}:
+                                      {==}
+                                    case Con{El.Arg{q4, t4}, a5}:
+                                      K.bool.ff(LoopOk.init.G(Con{El.Arg{Bk.Quan.Q2{}, t0}, Con{El.Arg{Bk.Quan.Q1{}, t1}, Con{El.Arg{Bk.Quan.Q2{}, t2}, Con{El.Arg{Bk.Quan.Q2{}, t3}, Con{El.Arg{q4, t4}, a5}}}}}), h)
+                case Bk.Quan.Q2{}:
+                  match a2:
+                    case Nil{}:
+                      {==}
+                    case Con{El.Arg{q2, t2}, a3}:
+                      match q2:
+                        case Bk.Quan.Q0{}:
+                          match a3:
+                            case Nil{}:
+                              {==}
+                            case Con{El.Arg{q3, t3}, a4}:
+                              match q3:
+                                case Bk.Quan.Q0{}:
+                                  match a4:
+                                    case Nil{}:
+                                      {==}
+                                    case Con{El.Arg{q4, t4}, a5}:
+                                      K.bool.ff(LoopOk.init.G(Con{El.Arg{Bk.Quan.Q2{}, t0}, Con{El.Arg{Bk.Quan.Q2{}, t1}, Con{El.Arg{Bk.Quan.Q0{}, t2}, Con{El.Arg{Bk.Quan.Q0{}, t3}, Con{El.Arg{q4, t4}, a5}}}}}), h)
+                                case Bk.Quan.Q1{}:
+                                  match a4:
+                                    case Nil{}:
+                                      {==}
+                                    case Con{El.Arg{q4, t4}, a5}:
+                                      K.bool.ff(LoopOk.init.G(Con{El.Arg{Bk.Quan.Q2{}, t0}, Con{El.Arg{Bk.Quan.Q2{}, t1}, Con{El.Arg{Bk.Quan.Q0{}, t2}, Con{El.Arg{Bk.Quan.Q1{}, t3}, Con{El.Arg{q4, t4}, a5}}}}}), h)
+                                case Bk.Quan.Q2{}:
+                                  match a4:
+                                    case Nil{}:
+                                      {==}
+                                    case Con{El.Arg{q4, t4}, a5}:
+                                      K.bool.ff(LoopOk.init.G(Con{El.Arg{Bk.Quan.Q2{}, t0}, Con{El.Arg{Bk.Quan.Q2{}, t1}, Con{El.Arg{Bk.Quan.Q0{}, t2}, Con{El.Arg{Bk.Quan.Q2{}, t3}, Con{El.Arg{q4, t4}, a5}}}}}), h)
+                        case Bk.Quan.Q1{}:
+                          match a3:
+                            case Nil{}:
+                              {==}
+                            case Con{El.Arg{q3, t3}, a4}:
+                              match q3:
+                                case Bk.Quan.Q0{}:
+                                  match a4:
+                                    case Nil{}:
+                                      {==}
+                                    case Con{El.Arg{q4, t4}, a5}:
+                                      K.bool.ff(LoopOk.init.G(Con{El.Arg{Bk.Quan.Q2{}, t0}, Con{El.Arg{Bk.Quan.Q2{}, t1}, Con{El.Arg{Bk.Quan.Q1{}, t2}, Con{El.Arg{Bk.Quan.Q0{}, t3}, Con{El.Arg{q4, t4}, a5}}}}}), h)
+                                case Bk.Quan.Q1{}:
+                                  match a4:
+                                    case Nil{}:
+                                      {==}
+                                    case Con{El.Arg{q4, t4}, a5}:
+                                      K.bool.ff(LoopOk.init.G(Con{El.Arg{Bk.Quan.Q2{}, t0}, Con{El.Arg{Bk.Quan.Q2{}, t1}, Con{El.Arg{Bk.Quan.Q1{}, t2}, Con{El.Arg{Bk.Quan.Q1{}, t3}, Con{El.Arg{q4, t4}, a5}}}}}), h)
+                                case Bk.Quan.Q2{}:
+                                  match a4:
+                                    case Nil{}:
+                                      {==}
+                                    case Con{El.Arg{q4, t4}, a5}:
+                                      K.bool.ff(LoopOk.init.G(Con{El.Arg{Bk.Quan.Q2{}, t0}, Con{El.Arg{Bk.Quan.Q2{}, t1}, Con{El.Arg{Bk.Quan.Q1{}, t2}, Con{El.Arg{Bk.Quan.Q2{}, t3}, Con{El.Arg{q4, t4}, a5}}}}}), h)
+                        case Bk.Quan.Q2{}:
+                          match a3:
+                            case Nil{}:
+                              {==}
+                            case Con{El.Arg{q3, t3}, a4}:
+                              match q3:
+                                case Bk.Quan.Q0{}:
+                                  match a4:
+                                    case Nil{}:
+                                      {==}
+                                    case Con{El.Arg{q4, t4}, a5}:
+                                      K.bool.ff(LoopOk.init.G(Con{El.Arg{Bk.Quan.Q2{}, t0}, Con{El.Arg{Bk.Quan.Q2{}, t1}, Con{El.Arg{Bk.Quan.Q2{}, t2}, Con{El.Arg{Bk.Quan.Q0{}, t3}, Con{El.Arg{q4, t4}, a5}}}}}), h)
+                                case Bk.Quan.Q1{}:
+                                  match a4:
+                                    case Nil{}:
+                                      {==}
+                                    case Con{El.Arg{q4, t4}, a5}:
+                                      K.bool.ff(LoopOk.init.G(Con{El.Arg{Bk.Quan.Q2{}, t0}, Con{El.Arg{Bk.Quan.Q2{}, t1}, Con{El.Arg{Bk.Quan.Q2{}, t2}, Con{El.Arg{Bk.Quan.Q1{}, t3}, Con{El.Arg{q4, t4}, a5}}}}}), h)
+                                case Bk.Quan.Q2{}:
+                                  match a4:
+                                    case Nil{}:
+                                      {==}
+                                    case Con{El.Arg{q4, t4}, a5}:
+                                      K.bool.ff(LoopOk.init.G(Con{El.Arg{Bk.Quan.Q2{}, t0}, Con{El.Arg{Bk.Quan.Q2{}, t1}, Con{El.Arg{Bk.Quan.Q2{}, t2}, Con{El.Arg{Bk.Quan.Q2{}, t3}, Con{El.Arg{q4, t4}, a5}}}}}), h)
+
 # params 0..k-1 have exact length ar, match qm, and hold owned roots in st
 def ParamsOk(+ds: List<&2, Bk.Def>, +ar: Nat, +qm: U32, +args: List<&2, El.Arg>) -> Bool:
   Nat.is_eq(List.length(&2, El.Arg, args), ar) && ArgsMatchMask(ds, args, qm, 0n)
@@ -727,7 +1485,7 @@ def TailPost.of(
     case 0n:
       &L2:List<&2, U32> -> &p_args2:List<&2, El.Arg> ->
         {uses_loop && U32.is_eq(Lg.St.reg(st2, Cg.Cg.r.cont(ar)), 1) &&
-          U32.is_eq(Lg.St.reg(st2, Cg.Cg.r.loop(ar)), 1) &&
+          LoopOk(True{}, Lg.St.reg(st2, Cg.Cg.r.loop(ar)), p_args2) &&
           ParamsOk(Hp.Cx.ds(x), ar, qm, p_args2) &&
           CgH(x, meta, nregs, st2, L2, List.append(&2, Hp.Rt, ParamRts(st2, p_args2), rs_caller), sp, fs, []) &&
           MemOk(x, st, st2, L2, bd) == True{} : Bool} &
@@ -1009,3 +1767,54 @@ def DispatchOk(
   &df:Cr.Cir.Func ->
     {List.get(&2, Cr.Cir.Func, R.Funcs(extra), U32.to_nat(Mc.FN.cg_dispatch())) == Some{df} : Maybe<&2, Cr.Cir.Func>} &
     DispatchSpec(x, meta, extra, cg, df)
+
+def ValArgsOk.nil_con(+ds: List<&2, Bk.Def>, +vq: Bk.Quan, +vv: Bk.Term, +vr: List<&2, El.Arg>) ->
+  {ValArgsOk(ds, Nil{}, Con{El.Arg{vq, vv}, vr}) == False{} : Bool}:
+  {==}
+
+def ValArgsOk.con_nil(+ds: List<&2, Bk.Def>, +aq: Bk.Quan, +at: Bk.Term, +ar: List<&2, Cg.Cg.Arg>) ->
+  {ValArgsOk(ds, Con{Cg.Cg.Arg{aq, at}, ar}, Nil{}) == False{} : Bool}:
+  {==}
+
+# Cg.args_q2mask reads the same quantities as Q2Mask, given ValArgsOk
+def Q2Mask.of_val(+ds: List<&2, Bk.Def>, args: List<&2, Cg.Cg.Arg>, vargs: List<&2, El.Arg>, +i: Nat, +acc: U32,
+  +h: {ValArgsOk(ds, args, vargs) == True{} : Bool}) ->
+  {Cg.Cg.args_q2mask(args, i, acc) == Q2Mask(vargs, i, acc) : U32}:
+  match args vargs:
+    case Nil{} Nil{}:
+      {==}
+    case Con{Cg.Cg.Arg{Bk.Quan.Q0{}, t1}, r1} Con{El.Arg{Bk.Quan.Q0{}, v}, r2}:
+      +hr = K.bool.and_r(C.Quan.is_eq(Bk.Quan.Q0{}, Bk.Quan.Q0{}) && (Bool.not(El.Quan.live(Bk.Quan.Q0{})) || El.Eval.vals(ds, v, False{})), ValArgsOk(ds, r1, r2), h)
+      Q2Mask.of_val(ds, r1, r2, 1n+i, U32.or(acc, 0), hr)
+    case Con{Cg.Cg.Arg{Bk.Quan.Q0{}, t1}, r1} Con{El.Arg{Bk.Quan.Q1{}, v}, r2}:
+      K.bool.ff({Cg.Cg.args_q2mask(Con{Cg.Cg.Arg{Bk.Quan.Q0{}, t1}, r1}, i, acc) == Q2Mask(Con{El.Arg{Bk.Quan.Q1{}, v}, r2}, i, acc) : U32}, h)
+    case Con{Cg.Cg.Arg{Bk.Quan.Q0{}, t1}, r1} Con{El.Arg{Bk.Quan.Q2{}, v}, r2}:
+      K.bool.ff({Cg.Cg.args_q2mask(Con{Cg.Cg.Arg{Bk.Quan.Q0{}, t1}, r1}, i, acc) == Q2Mask(Con{El.Arg{Bk.Quan.Q2{}, v}, r2}, i, acc) : U32}, h)
+    case Con{Cg.Cg.Arg{Bk.Quan.Q1{}, t1}, r1} Con{El.Arg{Bk.Quan.Q0{}, v}, r2}:
+      K.bool.ff({Cg.Cg.args_q2mask(Con{Cg.Cg.Arg{Bk.Quan.Q1{}, t1}, r1}, i, acc) == Q2Mask(Con{El.Arg{Bk.Quan.Q0{}, v}, r2}, i, acc) : U32}, h)
+    case Con{Cg.Cg.Arg{Bk.Quan.Q1{}, t1}, r1} Con{El.Arg{Bk.Quan.Q1{}, v}, r2}:
+      +hr = K.bool.and_r(C.Quan.is_eq(Bk.Quan.Q1{}, Bk.Quan.Q1{}) && (Bool.not(El.Quan.live(Bk.Quan.Q1{})) || El.Eval.vals(ds, v, False{})), ValArgsOk(ds, r1, r2), h)
+      Q2Mask.of_val(ds, r1, r2, 1n+i, U32.or(acc, 0), hr)
+    case Con{Cg.Cg.Arg{Bk.Quan.Q1{}, t1}, r1} Con{El.Arg{Bk.Quan.Q2{}, v}, r2}:
+      K.bool.ff({Cg.Cg.args_q2mask(Con{Cg.Cg.Arg{Bk.Quan.Q1{}, t1}, r1}, i, acc) == Q2Mask(Con{El.Arg{Bk.Quan.Q2{}, v}, r2}, i, acc) : U32}, h)
+    case Con{Cg.Cg.Arg{Bk.Quan.Q2{}, t1}, r1} Con{El.Arg{Bk.Quan.Q0{}, v}, r2}:
+      K.bool.ff({Cg.Cg.args_q2mask(Con{Cg.Cg.Arg{Bk.Quan.Q2{}, t1}, r1}, i, acc) == Q2Mask(Con{El.Arg{Bk.Quan.Q0{}, v}, r2}, i, acc) : U32}, h)
+    case Con{Cg.Cg.Arg{Bk.Quan.Q2{}, t1}, r1} Con{El.Arg{Bk.Quan.Q1{}, v}, r2}:
+      K.bool.ff({Cg.Cg.args_q2mask(Con{Cg.Cg.Arg{Bk.Quan.Q2{}, t1}, r1}, i, acc) == Q2Mask(Con{El.Arg{Bk.Quan.Q1{}, v}, r2}, i, acc) : U32}, h)
+    case Con{Cg.Cg.Arg{Bk.Quan.Q2{}, t1}, r1} Con{El.Arg{Bk.Quan.Q2{}, v}, r2}:
+      +hr = K.bool.and_r(C.Quan.is_eq(Bk.Quan.Q2{}, Bk.Quan.Q2{}) && (Bool.not(El.Quan.live(Bk.Quan.Q2{})) || El.Eval.vals(ds, v, False{})), ValArgsOk(ds, r1, r2), h)
+      Q2Mask.of_val(ds, r1, r2, 1n+i, U32.or(acc, U32.shln(1, i)), hr)
+    case Nil{} Con{El.Arg{vq, vv}, vr}:
+      K.bool.ff({Cg.Cg.args_q2mask(Nil{}, i, acc) == Q2Mask(Con{El.Arg{vq, vv}, vr}, i, acc) : U32},
+        (%ValArgsOk.nil_con(ds, vq, vv, vr) : {_ == True{} : Bool}; h))
+    case Con{Cg.Cg.Arg{aq, at}, ar2} Nil{}:
+      K.bool.ff({Cg.Cg.args_q2mask(Con{Cg.Cg.Arg{aq, at}, ar2}, i, acc) == Q2Mask(Nil{}, i, acc) : U32},
+        (%ValArgsOk.con_nil(ds, aq, at, ar2) : {_ == True{} : Bool}; h))
+
+# the loop register value of Cg.ref_call.self is LoopOk for the semantic args
+def LoopOk.of_call(+ds: List<&2, Bk.Def>, +args: List<&2, Cg.Cg.Arg>, +vargs: List<&2, El.Arg>,
+  +hv: {ValArgsOk(ds, args, vargs) == True{} : Bool},
+  +hl: {Nat.is_le(List.length(&2, El.Arg, vargs), 4n) == True{} : Bool}) ->
+  {LoopOk(True{}, U32.or(1, U32.shln(Cg.Cg.args_q2mask(args, 0n, 0), 1n)), vargs) == True{} : Bool}:
+  %Equal.sym(U32, Cg.Cg.args_q2mask(args, 0n, 0), Q2Mask(vargs, 0n, 0), Q2Mask.of_val(ds, args, vargs, 0n, 0, hv)) : {LoopOk(True{}, U32.or(1, U32.shln(_, 1n)), vargs) == True{} : Bool}
+  LoopOk.init(vargs, hl)

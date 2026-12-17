@@ -39,6 +39,7 @@ import ./sem_expr_main2.bend as SX2
 import ./sem_prims.bend as SP
 import ./sem_tree_bail.bend as STB
 import ./sem_tree_makeapp.bend as SMA
+import ./sem_img_root.bend as SIR
 
 # =============================================================================
 # 1. Scrutinee items, names, the node precondition
@@ -139,15 +140,24 @@ def stm.W(+ds: List<&2, Bk.Def>, +t: Bk.Term, +es: List<&2, SS.EnvItem>, +ss: Li
 # 2. What a node promises
 # =============================================================================
 
-# the head scrutinee of a Lam lives as the Lam's binder (a dead binder is unused); of a Prj or Mat, it is live
+# every scrutinee is live
+def stm.AllLive(ss: List<&2, STM.Sc>) -> Bool:
+  match ss:
+    case Nil{}:
+      True{}
+    case Con{STM.Sc{_, q, _}, rest}:
+      El.Quan.live(q) && stm.AllLive(rest)
+
+# a tree node's scrutinees are all live (only a bind node's head, a param, may be dead)
 def stm.HeadOk(t: Bk.Term, ss: List<&2, STM.Sc>) -> Bool:
+  stm.AllLive(ss)
+
+# a bind node (Lam on its head scrutinee): the head lives as the binder, a dead binder is unused,
+# and the other scrutinees are live
+def stm.BindOk(t: Bk.Term, ss: List<&2, STM.Sc>) -> Bool:
   match t ss:
-    case Bk.Term.Lam{+q, b} Con{STM.Sc{_, q2, _}, _}:
-      El.Quan.lives_as(q, q2) && (El.Quan.live(q) || Bool.not(Cg.Cg.free_in(b, 0n)))
-    case Bk.Term.Prj{_} Con{STM.Sc{_, q2, _}, _}:
-      El.Quan.live(q2)
-    case Bk.Term.Mat{_, _, _} Con{STM.Sc{_, q2, _}, _}:
-      El.Quan.live(q2)
+    case Bk.Term.Lam{+q, b} Con{STM.Sc{_, q2, _}, rest}:
+      El.Quan.lives_as(q, q2) && (El.Quan.live(q) || Bool.not(Cg.Cg.free_in(b, 0n))) && stm.AllLive(rest)
     case _ _:
       True{}
 
@@ -163,7 +173,7 @@ def stm.SOk(
   {stm.scs(ss) == scruts : List<&2, Cg.Cg.Scrut>} ->
   {SS.OwnItems.regs(os) == owned : List<&2, Nat>} ->
   {stm.Pre(x, meta, nregs, ctx, nr, mr, next_p, loop_in, st, L, es, ss, os, p_args, rs_caller, sp, fs, bd, t) == True{} : Bool} ->
-  {Bool.not(hb) || stm.HeadOk(t, ss) == True{} : Bool} ->
+  {Bool.pick(Bool, hb, stm.BindOk(t, ss), stm.HeadOk(t, ss)) == True{} : Bool} ->
   stm.W(Hp.Cx.ds(x), t, es, ss, next_p, p_args, sbody) ->
   SS.TermBound(Hp.Cx.ds(x), SS.CallTerm(SE.se.ctx.self_k(ctx), p_args), bd) ->
   SS.FRoom(x, rs_caller, fs, bd) ->
@@ -191,7 +201,7 @@ def stm.AOk(
 ) -> Type:
   match arms stmts:
     case Con{+a, ra} Con{+s, rs}:
-      stm.SOk(x, meta, extra, nregs, ctx, sbody, env, scruts, owned, next_p, nr, a, s, mr, ul, True{}) &
+      stm.SOk(x, meta, extra, nregs, ctx, sbody, env, scruts, owned, next_p, nr, a, s, mr, ul, False{}) &
         stm.AOk(x, meta, extra, nregs, ctx, sbody, env, scruts, owned, next_p, nr, ra, rs, mr, ul)
     case _ _:
       Unit
@@ -226,7 +236,7 @@ def stm.ChainOk(
   {Lg.St.reg(st, rlid) == Mc.Img.trie.find(Cg.Cg.ctx.ids(ctx), j) : U32} ->
   {Nat.is_lt(rlid, nr) == True{} : Bool} ->
   {SE.LabOk(Hp.Cx.ks(x), j) == True{} : Bool} ->
-  {El.Quan.live(q1) == True{} : Bool} ->
+  {stm.AllLive(Con{STM.Sc{Cg.Cg.Scrut.cell{rlab}, q1, Bk.Term.Lab{j}}, Con{STM.Sc{Cg.Cg.Scrut.cell{rpay}, q2, pay}, ss}}) == True{} : Bool} ->
   {stm.Pre(x, meta, nregs, ctx, nr, mr, next_p, loop_in, st, L, es,
      Con{STM.Sc{Cg.Cg.Scrut.cell{rlab}, q1, Bk.Term.Lab{j}}, Con{STM.Sc{Cg.Cg.Scrut.cell{rpay}, q2, pay}, ss}},
      os, p_args, rs_caller, sp, fs, bd, t) == True{} : Bool} ->
@@ -258,7 +268,7 @@ def stm.TaskOk(
 ) -> Type:
   match task:
     case Cg.Cg.TTask.tree{+t}:
-      stm.MOk(x, meta, extra, nregs, ctx, sbody, env, scruts, owned, next_p, nr, t, True{}, Cg.Cg.tres.out(r))
+      stm.MOk(x, meta, extra, nregs, ctx, sbody, env, scruts, owned, next_p, nr, t, False{}, Cg.Cg.tres.out(r))
     case Cg.Cg.TTask.nat_arms{+arms}:
       stm.AMOk(x, meta, extra, nregs, ctx, sbody, env, scruts, owned, next_p, nr, arms, Cg.Cg.tres.arms(r))
     case Cg.Cg.TTask.mat_chain{+rlab, +rpay, +rlid, _, +arms, +miss}:
@@ -266,7 +276,7 @@ def stm.TaskOk(
     case Cg.Cg.TTask.bind{+q, +s, +body}:
       stm.MOk(x, meta, extra, nregs, ctx, sbody, env, Con{s, scruts}, owned, next_p, nr, Bk.Term.Lam{q, body}, True{}, Cg.Cg.tres.out(r))
     case Cg.Cg.TTask.prj{+s, +body}:
-      stm.MOk(x, meta, extra, nregs, ctx, sbody, env, Con{s, scruts}, owned, next_p, nr, Bk.Term.Prj{body}, True{}, Cg.Cg.tres.out(r))
+      stm.MOk(x, meta, extra, nregs, ctx, sbody, env, Con{s, scruts}, owned, next_p, nr, Bk.Term.Prj{body}, False{}, Cg.Cg.tres.out(r))
 
 # =============================================================================
 # 3. Fixed data of a body, and the induction hypothesis
@@ -342,7 +352,7 @@ type STM.EP<+x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +ctx: Cg.Cg.Ctx, +nr: Na
     har: {Nat.is_le(Cg.Cg.r.first(Cg.Cg.ctx.arity(ctx)), nr) == True{} : Bool},
     hnr: {Nat.is_le(nr, nregs) == True{} : Bool},
     hst: {U32.is_zero(Lg.St.reg(st, Cg.Cg.r.st(Cg.Cg.ctx.arity(ctx)))) == True{} : Bool},
-    hloop: {U32.is_eq(Lg.St.reg(st, Cg.Cg.r.loop(Cg.Cg.ctx.arity(ctx))), Bool.pick(U32, loop_in, 1, 0)) == True{} : Bool},
+    hloop: {SS.LoopOk(loop_in, Lg.St.reg(st, Cg.Cg.r.loop(Cg.Cg.ctx.arity(ctx))), p_args) == True{} : Bool},
     hlr: {SS.LoopRefOk(loop_in, ctx) == True{} : Bool},
     hpo: {SS.ParamsOk(Hp.Cx.ds(x), Cg.Cg.ctx.arity(ctx), SE.se.ctx.qmask(ctx), p_args) == True{} : Bool},
     hos: {SS.OwnedOk(Cg.Cg.ctx.arity(ctx), nr, os) == True{} : Bool},
@@ -362,7 +372,7 @@ def stm.ep(
       +c1 = Nat.is_le(Cg.Cg.r.first(ar), nr)
       +c2 = Nat.is_le(nr, nregs)
       +c3 = U32.is_zero(Lg.St.reg(st, Cg.Cg.r.st(ar)))
-      +c4 = U32.is_eq(Lg.St.reg(st, Cg.Cg.r.loop(ar)), Bool.pick(U32, loop_in, 1, 0))
+      +c4 = SS.LoopOk(loop_in, Lg.St.reg(st, Cg.Cg.r.loop(ar)), p_args)
       +c5 = SS.LoopRefOk(loop_in, Cg.Cg.Ctx{sk, sat, smeta, ar, qm, ids, refs, rc, cmeta, consts, cg})
       +c6 = SS.ParamsOk(Hp.Cx.ds(x), ar, qm, p_args)
       +c7 = SS.OwnedOk(ar, nr, os)
@@ -492,7 +502,7 @@ def stm.bail_post(+x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +sk: List<&2, Word
 
 def stm.root_ss() -> STB.stb.RootSS():
   x => meta => nregs => st => L => rs => sp => fs => c => k => +hh => +hat =>
-    SX2.sx2.img.root(x, meta, nregs, st, L, rs, sp, fs, c, Bk.Term.Ref{k}, hh, hat, {==})
+    SIR.sir.img.root(x, meta, nregs, st, L, rs, sp, fs, c, Bk.Term.Ref{k}, hh, hat, {==})
 
 def stm.node_bail.go(
   +x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +nregs: Nat, +ctx: Cg.Cg.Ctx, +sbody: Bk.Term,

@@ -892,7 +892,7 @@ def ok.stuck(+fs: List<&2, Cr.Cir.Func>, +k: Nat, +owned: List<&2, Nat>, +R: Nat
           ok.set(fs, C.Cg.r.cont(k), Mc.M.c(0), R, d, ok.r_lt(2n, k, R, hk, Unit{}), {==}), {==}))))
 
 def ok.build_self_apps(+fs: List<&2, Cr.Cir.Func>, +k: Nat, +qm: U32, i: Nat, +ta: Nat, +R: Nat, +d: Nat,
-  +hi: N.Le(i, R), +hta: {Nat.is_lt(ta, R) == True{} : Bool}
+  +hi: N.Le(i, R), +hta: {Nat.is_lt(ta, R) == True{} : Bool}, +hlp: {Nat.is_lt(C.Cg.r.loop(k), R) == True{} : Bool}
 ) -> {V.ok.stmt.go(True{}, True{}, fs, C.Cg.build_self_apps(k, qm, i, ta), R, d) == True{} : Bool}:
   match i:
     case 0n:
@@ -900,19 +900,30 @@ def ok.build_self_apps(+fs: List<&2, Cr.Cir.Func>, +k: Nat, +qm: U32, i: Nat, +t
     case 1n+p:
       +ip = p
       +qi = U32.and(U32.shrn(qm, ip), 1)
+      +lp = C.Cg.r.loop(k)
       +hip = le_to_lt(ip, R, hi)
+      +hglp = P.and.both(Nat.is_lt(lp, R), True{}, hlp, {==})
       +hfe = P.and.both(True{},
         V.ok.expr.in(True{}, Mc.M.shl(Mc.M.max(Mc.M.fv(Mc.M.g(ta)), Mc.M.fv(Mc.M.g(ip))), Mc.M.c(13)), R),
         {==},
         P.and.both(V.ok.expr.in(True{}, Mc.M.max(Mc.M.fv(Mc.M.g(ta)), Mc.M.fv(Mc.M.g(ip))), R), True{},
           ok.e_max(Mc.M.fv(Mc.M.g(ta)), Mc.M.fv(Mc.M.g(ip)), R, ok.e_fv(Mc.M.g(ta), R, hta), ok.e_fv(Mc.M.g(ip), R, hip)), {==}))
+      +m2 = Mc.M.make(ta, Mc.M.or(Mc.M.c(U32.or(Mc.T.app(), U32.shln(2, 6n))),
+              Mc.M.shl(Mc.M.max(Mc.M.fv(Mc.M.g(ta)), Mc.M.fv(Mc.M.g(ip))), Mc.M.c(13))), Mc.M.g(ta), Mc.M.g(ip))
+      +mq = Mc.M.make(ta, Mc.M.or(Mc.M.c(U32.or(Mc.T.app(), U32.shln(qi, 6n))),
+              Mc.M.shl(Mc.M.max(Mc.M.fv(Mc.M.g(ta)), Mc.M.fv(Mc.M.g(ip))), Mc.M.c(13))), Mc.M.g(ta), Mc.M.g(ip))
       ok.seq(fs, C.Cg.build_self_apps(k, qm, ip, ta),
-        Mc.M.make(ta, Mc.M.or(Mc.M.c(U32.or(Mc.T.app(), U32.shln(qi, 6n))),
-          Mc.M.shl(Mc.M.max(Mc.M.fv(Mc.M.g(ta)), Mc.M.fv(Mc.M.g(ip))), Mc.M.c(13))), Mc.M.g(ta), Mc.M.g(ip)), R, d,
-        ok.build_self_apps(fs, k, qm, ip, ta, R, d, N.weaken(ip, R, hi), hta),
-        ok.make(fs, ta, Mc.M.or(Mc.M.c(U32.or(Mc.T.app(), U32.shln(qi, 6n))),
-          Mc.M.shl(Mc.M.max(Mc.M.fv(Mc.M.g(ta)), Mc.M.fv(Mc.M.g(ip))), Mc.M.c(13))), Mc.M.g(ta), Mc.M.g(ip), R, d,
-          hta, hfe, hta, hip))
+        Cr.Cir.Stmt.seq{Mc.M.set(lp, Mc.M.shr(Mc.M.g(lp), Mc.M.c(1))), Mc.M.if(Mc.M.and(Mc.M.g(lp), Mc.M.c(1)), m2, mq)}, R, d,
+        ok.build_self_apps(fs, k, qm, ip, ta, R, d, N.weaken(ip, R, hi), hta, hlp),
+        ok.seq(fs, Mc.M.set(lp, Mc.M.shr(Mc.M.g(lp), Mc.M.c(1))), Mc.M.if(Mc.M.and(Mc.M.g(lp), Mc.M.c(1)), m2, mq), R, d,
+          ok.set(fs, lp, Mc.M.shr(Mc.M.g(lp), Mc.M.c(1)), R, d, hlp, hglp),
+          ok.if(fs, Mc.M.and(Mc.M.g(lp), Mc.M.c(1)), m2, mq, R, d, hglp,
+            ok.make(fs, ta, Mc.M.or(Mc.M.c(U32.or(Mc.T.app(), U32.shln(2, 6n))),
+              Mc.M.shl(Mc.M.max(Mc.M.fv(Mc.M.g(ta)), Mc.M.fv(Mc.M.g(ip))), Mc.M.c(13))), Mc.M.g(ta), Mc.M.g(ip), R, 2n+d,
+              hta, hfe, hta, hip),
+            ok.make(fs, ta, Mc.M.or(Mc.M.c(U32.or(Mc.T.app(), U32.shln(qi, 6n))),
+              Mc.M.shl(Mc.M.max(Mc.M.fv(Mc.M.g(ta)), Mc.M.fv(Mc.M.g(ip))), Mc.M.c(13))), Mc.M.g(ta), Mc.M.g(ip), R, 1n+d,
+              hta, hfe, hta, hip))))
 
 def ok.bail(+fs: List<&2, Cr.Cir.Func>, ctx: C.Cg.Ctx, +owned: List<&2, Nat>, +R: Nat, +d: Nat,
   +hd: HasDec(fs), +hk: N.Le(7n+C.Cg.ctx.arity(ctx), R), +hown: {V.ok.regs(owned, R) == True{} : Bool}
@@ -944,7 +955,7 @@ def ok.bail(+fs: List<&2, Cr.Cir.Func>, ctx: C.Cg.Ctx, +owned: List<&2, Nat>, +R
         ok.set(fs, ta, Mc.M.c(srat), R, 1n+d, hta, {==}),
         ok.seq(fs, C.Cg.build_self_apps(k, qm, k, ta),
           Mc.M.do([Mc.M.set(C.Cg.r.res(k), Mc.M.g(ta)), Mc.M.set(C.Cg.r.st(k), Mc.M.c(2)), Mc.M.set(C.Cg.r.cont(k), Mc.M.c(0))]), R, 1n+d,
-          ok.build_self_apps(fs, k, qm, k, ta, R, 1n+d, hk0, hta),
+          ok.build_self_apps(fs, k, qm, k, ta, R, 1n+d, hk0, hta, hloop),
           ok.seq(fs, Mc.M.set(C.Cg.r.res(k), Mc.M.g(ta)),
             Mc.M.do([Mc.M.set(C.Cg.r.st(k), Mc.M.c(2)), Mc.M.set(C.Cg.r.cont(k), Mc.M.c(0))]), R, 1n+d,
             ok.set(fs, C.Cg.r.res(k), Mc.M.g(ta), R, 1n+d, hres, hta),
@@ -2233,16 +2244,16 @@ def ok.ref_call.self.go(
       (N.le_refl(nr),
        (hhi,
         ok.seq(fs, C.Cg.dec_list(owned),
-          Mc.M.do([C.Cg.dec_params(k), C.Cg.assign_params(rs, 0n), Mc.M.set(C.Cg.r.loop(k), Mc.M.c(1)), Mc.M.set(C.Cg.r.cont(k), Mc.M.c(1))]), nr, 0n,
+          Mc.M.do([C.Cg.dec_params(k), C.Cg.assign_params(rs, 0n), Mc.M.set(C.Cg.r.loop(k), Mc.M.c(U32.or(1, U32.shln(C.Cg.args_q2mask(args, 0n, 0), 1n)))), Mc.M.set(C.Cg.r.cont(k), Mc.M.c(1))]), nr, 0n,
           ok.dec_list(fs, owned, nr, 0n, hd, hown),
           ok.seq(fs, C.Cg.dec_params(k),
-            Mc.M.do([C.Cg.assign_params(rs, 0n), Mc.M.set(C.Cg.r.loop(k), Mc.M.c(1)), Mc.M.set(C.Cg.r.cont(k), Mc.M.c(1))]), nr, 0n,
+            Mc.M.do([C.Cg.assign_params(rs, 0n), Mc.M.set(C.Cg.r.loop(k), Mc.M.c(U32.or(1, U32.shln(C.Cg.args_q2mask(args, 0n, 0), 1n)))), Mc.M.set(C.Cg.r.cont(k), Mc.M.c(1))]), nr, 0n,
             ok.dec_params(fs, k, nr, 0n, hd, hk0),
             ok.seq(fs, C.Cg.assign_params(rs, 0n),
-              Mc.M.do([Mc.M.set(C.Cg.r.loop(k), Mc.M.c(1)), Mc.M.set(C.Cg.r.cont(k), Mc.M.c(1))]), nr, 0n,
+              Mc.M.do([Mc.M.set(C.Cg.r.loop(k), Mc.M.c(U32.or(1, U32.shln(C.Cg.args_q2mask(args, 0n, 0), 1n)))), Mc.M.set(C.Cg.r.cont(k), Mc.M.c(1))]), nr, 0n,
               ok.assign_params(fs, rs, 0n, nr, 0n, hlrs, hrs),
-              ok.seq(fs, Mc.M.set(C.Cg.r.loop(k), Mc.M.c(1)), Mc.M.do([Mc.M.set(C.Cg.r.cont(k), Mc.M.c(1))]), nr, 0n,
-                ok.set(fs, C.Cg.r.loop(k), Mc.M.c(1), nr, 0n, ok.r_lt(3n, k, nr, hk, Unit{}), {==}),
+              ok.seq(fs, Mc.M.set(C.Cg.r.loop(k), Mc.M.c(U32.or(1, U32.shln(C.Cg.args_q2mask(args, 0n, 0), 1n)))), Mc.M.do([Mc.M.set(C.Cg.r.cont(k), Mc.M.c(1))]), nr, 0n,
+                ok.set(fs, C.Cg.r.loop(k), Mc.M.c(U32.or(1, U32.shln(C.Cg.args_q2mask(args, 0n, 0), 1n))), nr, 0n, ok.r_lt(3n, k, nr, hk, Unit{}), {==}),
                 ok.seq(fs, Mc.M.set(C.Cg.r.cont(k), Mc.M.c(1)), Mc.M.nop(), nr, 0n,
                   ok.set(fs, C.Cg.r.cont(k), Mc.M.c(1), nr, 0n, ok.r_lt(2n, k, nr, hk, Unit{}), {==}), {==})))))))
     case False{}:

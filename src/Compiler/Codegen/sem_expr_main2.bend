@@ -24,6 +24,7 @@ import ./sem_expr.bend as SE
 import ./sem_expr_main.bend as SX
 import ../Machine/prims/impl.bend as PrI
 import ./sem_vm.bend as VM
+import ./sem_img_root.bend as SIR
 
 def sx2.op.make(+x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +m0: Cr.Cir.Cells, +ctx: Cg.Cg.Ctx,
   o: SX.sx.Op(x, meta, extra, m0, ctx)) -> SE.MakeSS(extra):
@@ -214,21 +215,7 @@ def sx2.case.rfl(
 # =============================================================================
 
 def sx2.Closed(v: Bk.Term) -> Bool:
-  match v:
-    case Bk.Term.Ref{_}:
-      True{}
-    case Bk.Term.Lab{_}:
-      True{}
-    case Bk.Term.Rfl{}:
-      True{}
-    case Bk.Term.Enu{_}:
-      True{}
-    case Bk.Term.Tup{Bk.Quan.Q0{}, _, _}:
-      False{}
-    case Bk.Term.Tup{_, a, b}:
-      Cg.Cg.is_closed_val(a) && Cg.Cg.is_closed_val(b)
-    case _:
-      False{}
+  SIR.sir.Closed(v)
 
 def sx2.closed.of_cv(v: Bk.Term, +h: {Cg.Cg.is_closed_val(v) == True{} : Bool}) -> {sx2.Closed(v) == True{} : Bool}:
   match v:
@@ -285,7 +272,7 @@ def sx2.img.root(+x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +st: Cr.Cir.State, 
   +hcl: {sx2.Closed(v) == True{} : Bool}) ->
   {Hp.V.img(x, Lg.St.cells(st), c) && SS.V.held.at(x, meta, st, c, 0n, v) &&
     Hp.V.all.in(Hp.V.cells(U32.to_nat(Lg.St.next(st)), Lg.St.cells(st), c), x, st, L) == True{} : Bool}:
-  ?TODO
+  SIR.sir.img.root(x, meta, nregs, st, L, rs, sp, fs, c, v, hh, hat, hcl)
 
 def sx2.ctx.consts(+x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +m: Cr.Cir.Cells, ctx: Cg.Cg.Ctx,
   h: SS.CtxOk(x, meta, extra, m, ctx)) -> SS.ConstsOk(x, meta, m, Cg.Cg.ctx.consts(ctx)):

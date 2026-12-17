@@ -293,7 +293,7 @@ def tg2.chain_nil(
       Unit{}
     case Some{Cg.Cg.Out{+s, +mr, _, _, _, +ul, _}}:
       +t => +hcm => +j => +q1 => +q2 => +pay => +st => +L => +es => +ss => +os => +p_args => +rs_caller => +sp =>
-      +fs => +bd => +loop_in => +e1 => +e2 => +e3 => +hrl => +hrlt => +hlab => +hp => hw => htb => hfr => her =>
+      +fs => +bd => +loop_in => +e1 => +e2 => +e3 => +hrl => +hrlt => +hlab => +hal => +hp => hw => htb => hfr => her =>
         +et : {t == miss : Bk.Term} = tg2.cm_nil(t, Cg.Cg.ctx.ids(ctx), miss, hcm)
         +ss2 : List<&2, STM.STM.Sc> = Con{STM.STM.Sc{Cg.Cg.Scrut.cell{rlab}, q1, Bk.Term.Lab{j}}, Con{STM.STM.Sc{Cg.Cg.Scrut.cell{rpay}, q2, pay}, ss}}
         +e2b : {STM.stm.scs(ss2) == Con{Cg.Cg.Scrut.cell{rlab}, Con{Cg.Cg.Scrut.cell{rpay}, scruts}} : List<&2, Cg.Cg.Scrut>} =
@@ -304,7 +304,7 @@ def tg2.chain_nil(
         hw2 : STM.stm.W(Hp.Cx.ds(x), miss, es, ss2, next_p, p_args, sbody) =
           (%et : STM.stm.W(Hp.Cx.ds(x), _, es, ss2, next_p, p_args, sbody); hw)
         her2 : SS.ERoom(L, miss, bd) = (%et : SS.ERoom(L, _, bd); her)
-        h(st, L, es, ss2, os, p_args, rs_caller, sp, fs, bd, loop_in, e1, e2b, e3, hp2, {==}, hw2, htb, hfr, her2)
+        h(st, L, es, ss2, os, p_args, rs_caller, sp, fs, bd, loop_in, e1, e2b, e3, hp2, hal, hw2, htb, hfr, her2)
 
 # =============================================================================
 # The cases
@@ -667,7 +667,7 @@ def tg2.ArmOk(
   {SS.EnvItems.regs(es) == env : List<&2, Nat>} ->
   {STM.stm.scs(ss) == scruts : List<&2, Cg.Cg.Scrut>} ->
   {SS.OwnItems.regs(os) == owned : List<&2, Nat>} ->
-  {El.Quan.live(q1) == True{} : Bool} ->
+  {STM.stm.AllLive(Con{STM.STM.Sc{Cg.Cg.Scrut.cell{rlab}, q1, Bk.Term.Lab{j}}, Con{STM.STM.Sc{Cg.Cg.Scrut.cell{rpay}, q2, pay}, ss}}) == True{} : Bool} ->
   {Sd.Name.is_eq(j, k) == True{} : Bool} ->
   {STM.stm.Pre(x, meta, nregs, ctx, nr, mr, next_p, loop_in, st, L, es, Con{STM.STM.Sc{Cg.Cg.Scrut.cell{rlab}, q1, Bk.Term.Lab{j}}, Con{STM.STM.Sc{Cg.Cg.Scrut.cell{rpay}, q2, pay}, ss}}, os, p_args, rs_caller, sp, fs, bd, Bk.Term.Mat{k, body, m0}) == True{} : Bool} ->
   STM.stm.W(Hp.Cx.ds(x), Bk.Term.Mat{k, body, m0}, es, Con{STM.STM.Sc{Cg.Cg.Scrut.cell{rlab}, q1, Bk.Term.Lab{j}}, Con{STM.STM.Sc{Cg.Cg.Scrut.cell{rpay}, q2, pay}, ss}}, next_p, p_args, sbody) ->
@@ -694,7 +694,7 @@ def tg2.arm_of_sok(
   h: STM.stm.SOk(x, meta, extra, nregs, ctx, sbody, env, Con{Cg.Cg.Scrut.cell{rpay}, scruts}, owned, next_p, nr, body, s, mr, ul, False{})
 ) -> tg2.ArmOk(x, meta, extra, nregs, ctx, sbody, env, scruts, owned, next_p, nr, fx, rlab, rpay, rlid, body, s, mr, ul):
   +k => +m0 => +j => +q1 => +q2 => +pay => +st => +L => +es => +ss => +os => +p_args => +rs_caller => +sp =>
-  +fs => +bd => +loop_in => +e1 => +e2 => +e3 => +hlive => +heq => +hp => hw => htb => hfr => her =>
+  +fs => +bd => +loop_in => +e1 => +e2 => +e3 => +hal => +heq => +hp => hw => htb => hfr => her =>
     +ss1 : List<&2, STM.STM.Sc> = Con{STM.STM.Sc{Cg.Cg.Scrut.cell{rpay}, q2, pay}, ss}
     +e2b : {STM.stm.scs(ss1) == Con{Cg.Cg.Scrut.cell{rpay}, scruts} : List<&2, Cg.Cg.Scrut>} =
       Equal.cong(List<&2, Cg.Cg.Scrut>, List<&2, Cg.Cg.Scrut>, z => Con{Cg.Cg.Scrut.cell{rpay}, z}, STM.stm.scs(ss), scruts, e2)
@@ -703,10 +703,12 @@ def tg2.arm_of_sok(
       tg2.imp_and_r(STM.stm.ScOk(x, meta, Cg.Cg.ctx.arity(ctx), nr, st, L, Cg.Cg.Scrut.cell{rlab}, q1, Bk.Term.Lab{j}), STM.stm.ScsOk(x, meta, Cg.Cg.ctx.arity(ctx), nr, st, L, Con{STM.STM.Sc{Cg.Cg.Scrut.cell{rpay}, q2, pay}, ss})),
       tg2.lvo_h(es, k, body, m0, 0n),
       tg2.imp_and3_2(SE.LabOk(Hp.Cx.ks(x), k), STM.stm.NamesOk(Hp.Cx.ks(x), body), STM.stm.NamesOk(Hp.Cx.ks(x), m0)))
+    +hlive = K.bool.and_l(El.Quan.live(q1), STM.stm.AllLive(Con{STM.STM.Sc{Cg.Cg.Scrut.cell{rpay}, q2, pay}, ss}), hal)
     hw1 : STM.stm.Rch(Hp.Cx.ds(x), El.Eval.walk(sbody, Nil{}, p_args), El.Eval.walk.if(True{}, El.Eval.walk.pick(Sd.Name.is_eq(j, k), El.Eval.walk(body, SS.EnvItems.terms(es), Con{El.Arg{q2, pay}, List.append(&2, El.Arg, STM.stm.args(ss), SS.ArgsDrop(next_p, p_args))}), El.Eval.walk(m0, SS.EnvItems.terms(es), Con{El.Arg{q1, Bk.Term.Lab{j}}, Con{El.Arg{q2, pay}, List.append(&2, El.Arg, STM.stm.args(ss), SS.ArgsDrop(next_p, p_args))}})))) = (%hlive : STM.stm.Rch(Hp.Cx.ds(x), El.Eval.walk(sbody, Nil{}, p_args), El.Eval.walk.if(_, El.Eval.walk.pick(Sd.Name.is_eq(j, k), El.Eval.walk(body, SS.EnvItems.terms(es), Con{El.Arg{q2, pay}, List.append(&2, El.Arg, STM.stm.args(ss), SS.ArgsDrop(next_p, p_args))}), El.Eval.walk(m0, SS.EnvItems.terms(es), Con{El.Arg{q1, Bk.Term.Lab{j}}, Con{El.Arg{q2, pay}, List.append(&2, El.Arg, STM.stm.args(ss), SS.ArgsDrop(next_p, p_args))}})))); hw)
     hw2 : STM.stm.W(Hp.Cx.ds(x), body, es, ss1, next_p, p_args, sbody) = (%heq : STM.stm.Rch(Hp.Cx.ds(x), El.Eval.walk(sbody, Nil{}, p_args), El.Eval.walk.if(True{}, El.Eval.walk.pick(_, El.Eval.walk(body, SS.EnvItems.terms(es), Con{El.Arg{q2, pay}, List.append(&2, El.Arg, STM.stm.args(ss), SS.ArgsDrop(next_p, p_args))}), El.Eval.walk(m0, SS.EnvItems.terms(es), Con{El.Arg{q1, Bk.Term.Lab{j}}, Con{El.Arg{q2, pay}, List.append(&2, El.Arg, STM.stm.args(ss), SS.ArgsDrop(next_p, p_args))}})))); hw1)
     her1 = tg2.eroom_h(L, k, body, m0, bd, her)
-    h(st, L, es, ss1, os, p_args, rs_caller, sp, fs, bd, loop_in, e1, e2b, e3, hp1, {==}, hw2, htb, hfr, her1)
+    h(st, L, es, ss1, os, p_args, rs_caller, sp, fs, bd, loop_in, e1, e2b, e3, hp1,
+      K.bool.and_r(El.Quan.live(q1), STM.stm.AllLive(Con{STM.STM.Sc{Cg.Cg.Scrut.cell{rpay}, q2, pay}, ss}), hal), hw2, htb, hfr, her1)
 
 def tg2.arm_of_bail(
   +x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +nregs: Nat, +ctx: Cg.Cg.Ctx, +sbody: Bk.Term,
@@ -714,7 +716,7 @@ def tg2.arm_of_bail(
   +rlab: Nat, +rpay: Nat, +rlid: Nat, +body: Bk.Term
 ) -> tg2.ArmOk(x, meta, extra, nregs, ctx, sbody, env, scruts, owned, next_p, nr, fx, rlab, rpay, rlid, body, Cg.Cg.bail(ctx, owned), nr, False{}):
   +k => +m0 => +j => +q1 => +q2 => +pay => +st => +L => +es => +ss => +os => +p_args => +rs_caller => +sp =>
-  +fs => +bd => +loop_in => +e1 => +e2 => +e3 => +hlive => +heq => +hp => hw => htb => hfr => her =>
+  +fs => +bd => +loop_in => +e1 => +e2 => +e3 => +hal => +heq => +hp => hw => htb => hfr => her =>
     STM.stm.node_bail(x, meta, extra, nregs, ctx, sbody, fx, nr, nr, next_p, owned, loop_in, False{}, st, L, es, Con{STM.STM.Sc{Cg.Cg.Scrut.cell{rlab}, q1, Bk.Term.Lab{j}}, Con{STM.STM.Sc{Cg.Cg.Scrut.cell{rpay}, q2, pay}, ss}}, os, p_args,
       rs_caller, sp, fs, bd, Bk.Term.Mat{k, body, m0}, e3, hp, her)
 
@@ -742,6 +744,87 @@ def tg2.imp_or_self(a: Bool) -> {Bool.or(Bool.not(a), a) == True{} : Bool}:
     case False{}:
       {==}
 
+def tg2.cc_br(
+  +x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +nregs: Nat, +ctx: Cg.Cg.Ctx, +sbody: Bk.Term,
+  +env: List<&2, Nat>, +scruts: List<&2, Cg.Cg.Scrut>, +owned: List<&2, Nat>, +next_p: Nat, +nr: Nat, +fx: STM.STM.Fx<x, meta, extra, ctx, sbody>,
+  +rlab: Nat, +rpay: Nat, +rlid: Nat, +aid: U32, +body: Bk.Term, +rest: List<&2, Cg.Cg.MatArm>, +miss: Bk.Term,
+  +sh: Cr.Cir.Stmt, +mrh: Nat, +ulh: Bool, +sm: Cr.Cir.Stmt, +mrm: Nat, +ulm: Bool,
+  hh: tg2.ArmOk(x, meta, extra, nregs, ctx, sbody, env, scruts, owned, next_p, nr, fx, rlab, rpay, rlid, body, sh, mrh, ulh),
+  hm: STM.stm.ChainOk(x, meta, extra, nregs, ctx, sbody, env, scruts, owned, next_p, nr, rlab, rpay, rlid, rest, miss, sm, mrm, ulm),
+  +k: List<&2, Word(8n)>, +m0: Bk.Term,
+  +eid: {Mc.Img.trie.find(Cg.Cg.ctx.ids(ctx), k) == aid : U32},
+  +em: {Cg.Cg.collect_mats(m0, Cg.Cg.ctx.ids(ctx)) == Cg.Cg.Mats{rest, miss} : Cg.Cg.Mats},
+  +j: List<&2, Word(8n)>, +q1: Bk.Quan, +q2: Bk.Quan, +pay: Bk.Term,
+  +st: Cr.Cir.State, +L: List<&2, U32>, +es: List<&2, SS.EnvItem>, +ss: List<&2, STM.STM.Sc>,
+  +os: List<&2, SS.OwnItem>, +p_args: List<&2, El.Arg>, +rs_caller: List<&2, Hp.Rt>, +sp: U32,
+  +fs: List<&2, A.AF>, +bd: SS.Bound, +loop_in: Bool,
+  +e1: {SS.EnvItems.regs(es) == env : List<&2, Nat>},
+  +e2: {STM.stm.scs(ss) == scruts : List<&2, Cg.Cg.Scrut>},
+  +e3: {SS.OwnItems.regs(os) == owned : List<&2, Nat>},
+  +hrl: {Lg.St.reg(st, rlid) == Mc.Img.trie.find(Cg.Cg.ctx.ids(ctx), j) : U32},
+  +hrlt: {Nat.is_lt(rlid, nr) == True{} : Bool},
+  +hlab: {SE.LabOk(Hp.Cx.ks(x), j) == True{} : Bool},
+  +hal: {STM.stm.AllLive(Con{STM.STM.Sc{Cg.Cg.Scrut.cell{rlab}, q1, Bk.Term.Lab{j}}, Con{STM.STM.Sc{Cg.Cg.Scrut.cell{rpay}, q2, pay}, ss}}) == True{} : Bool},
+  +hp: {STM.stm.Pre(x, meta, nregs, ctx, nr, Cg.Cg.nat_max(mrh, mrm), next_p, loop_in, st, L, es, Con{STM.STM.Sc{Cg.Cg.Scrut.cell{rlab}, q1, Bk.Term.Lab{j}}, Con{STM.STM.Sc{Cg.Cg.Scrut.cell{rpay}, q2, pay}, ss}}, os, p_args, rs_caller, sp, fs, bd, Bk.Term.Mat{k, body, m0}) == True{} : Bool},
+  b: Bool,
+  +hnq: {Sd.Name.is_eq(j, k) == b : Bool},
+  +hv0: {U32.is_eq(Lg.St.reg(st, rlid), aid) == b : Bool},
+  +he: {Cr.Cir.eval.in(True{}, Mc.M.eq(Mc.M.g(rlid), Mc.M.c(aid)), st) == Some{Bool.to_u32(U32.is_eq(Lg.St.reg(st, rlid), aid))} : Maybe<&2, U32>},
+  hw: STM.stm.W(Hp.Cx.ds(x), Bk.Term.Mat{k, body, m0}, es, Con{STM.STM.Sc{Cg.Cg.Scrut.cell{rlab}, q1, Bk.Term.Lab{j}}, Con{STM.STM.Sc{Cg.Cg.Scrut.cell{rpay}, q2, pay}, ss}}, next_p, p_args, sbody),
+  htb: SS.TermBound(Hp.Cx.ds(x), SS.CallTerm(SE.se.ctx.self_k(ctx), p_args), bd),
+  hfr: SS.FRoom(x, rs_caller, fs, bd),
+  her: SS.ERoom(L, Bk.Term.Mat{k, body, m0}, bd)
+) -> SS.Exec(x, bd, R.Funcs(extra), Mc.M.if(Mc.M.eq(Mc.M.g(rlid), Mc.M.c(aid)), sh, sm), st, st2 => ST.TreePost(x, meta, nregs, SE.se.ctx.self_k(ctx), Cg.Cg.ctx.arity(ctx), SE.se.ctx.qmask(ctx), ulh || ulm, loop_in, st, p_args, rs_caller, sp, fs, bd, st2)):
+  match b:
+    case True{}:
+      +ht = hnq
+      +rg = Lg.St.reg(st, rlid)
+      +v = Bool.to_u32(U32.is_eq(rg, aid))
+      Qm : Cr.Cir.State -> Type = st2 => ST.TreePost(x, meta, nregs, SE.se.ctx.self_k(ctx), Cg.Cg.ctx.arity(ctx), SE.se.ctx.qmask(ctx), ulh || ulm, loop_in, st, p_args, rs_caller, sp, fs, bd, st2)
+      +hpk : {U32.is_eq(rg, aid) == True{} : Bool} = hv0
+      +hp_h = tg2.sw_pre(SE.ExprPre(x, meta, nregs, ctx, nr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs),
+      Nat.is_le(Cg.Cg.nat_max(mrh, mrm), nregs), Nat.is_le(mrh, nregs),
+      I.ImgOK.agree(x, Lg.St.cells(st), Lg.St.cells(st)), U32.is_le(307, Hp.Cx.im(x)),
+      SX.sx.Room(os, Cg.Cg.ctx.arity(ctx), rs_caller, nregs, nr), SS.MemOk(x, st, st, L, bd), SX.sx.VmF(x, meta, st),
+      STM.stm.ScsOk(x, meta, Cg.Cg.ctx.arity(ctx), nr, st, L, Con{STM.STM.Sc{Cg.Cg.Scrut.cell{rlab}, q1, Bk.Term.Lab{j}}, Con{STM.STM.Sc{Cg.Cg.Scrut.cell{rpay}, q2, pay}, ss}}), Nat.is_le(next_p, Cg.Cg.ctx.arity(ctx)), SS.LiveVarsOk(es, Bk.Term.Mat{k, body, m0}, 0n), STM.stm.NamesOk(Hp.Cx.ks(x), Bk.Term.Mat{k, body, m0}), hp, tg2.imp_max_l(mrh, mrm, nregs))
+      exh = hh(k, m0, j, q1, q2, pay, st, L, es, ss, os, p_args, rs_caller, sp, fs, bd, loop_in, e1, e2, e3,
+        hal, ht, hp_h, hw, htb, hfr, her)
+      exh2 = ST.st.exec.wk(x, bd, R.Funcs(extra), sh, st, st2 => ST.TreePost(x, meta, nregs, SE.se.ctx.self_k(ctx), Cg.Cg.ctx.arity(ctx), SE.se.ctx.qmask(ctx), ulh, loop_in, st, p_args, rs_caller, sp, fs, bd, st2), Qm,
+        st2 => q => tg2.post_ul(x, meta, nregs, SE.se.ctx.self_k(ctx), Cg.Cg.ctx.arity(ctx), SE.se.ctx.qmask(ctx), ulh, ulh || ulm, loop_in,
+          st, p_args, rs_caller, sp, fs, bd, st2, tg2.imp_or_l(ulh, ulm), q),
+        exh)
+      ST.st.exec.if(x, bd, R.Funcs(extra), Mc.M.eq(Mc.M.g(rlid), Mc.M.c(aid)), sh, sm, st, v, Qm, he,
+        (%Equal.sym(Bool, U32.is_eq(rg, aid), True{}, hpk) :
+          SS.Exec(x, bd, R.Funcs(extra), Bool.pick(Cr.Cir.Stmt, U32.is_zero(Bool.to_u32(_)), sm, sh), st, Qm); exh2))
+    case False{}:
+      +hf = hnq
+      +rg = Lg.St.reg(st, rlid)
+      +v = Bool.to_u32(U32.is_eq(rg, aid))
+      Qm : Cr.Cir.State -> Type = st2 => ST.TreePost(x, meta, nregs, SE.se.ctx.self_k(ctx), Cg.Cg.ctx.arity(ctx), SE.se.ctx.qmask(ctx), ulh || ulm, loop_in, st, p_args, rs_caller, sp, fs, bd, st2)
+      +hpk : {U32.is_eq(rg, aid) == False{} : Bool} = hv0
+      +hp_m0 = tg2.sw_pre(SE.ExprPre(x, meta, nregs, ctx, nr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs),
+      Nat.is_le(Cg.Cg.nat_max(mrh, mrm), nregs), Nat.is_le(mrm, nregs),
+      I.ImgOK.agree(x, Lg.St.cells(st), Lg.St.cells(st)), U32.is_le(307, Hp.Cx.im(x)),
+      SX.sx.Room(os, Cg.Cg.ctx.arity(ctx), rs_caller, nregs, nr), SS.MemOk(x, st, st, L, bd), SX.sx.VmF(x, meta, st),
+      STM.stm.ScsOk(x, meta, Cg.Cg.ctx.arity(ctx), nr, st, L, Con{STM.STM.Sc{Cg.Cg.Scrut.cell{rlab}, q1, Bk.Term.Lab{j}}, Con{STM.STM.Sc{Cg.Cg.Scrut.cell{rpay}, q2, pay}, ss}}), Nat.is_le(next_p, Cg.Cg.ctx.arity(ctx)), SS.LiveVarsOk(es, Bk.Term.Mat{k, body, m0}, 0n), STM.stm.NamesOk(Hp.Cx.ks(x), Bk.Term.Mat{k, body, m0}), hp, tg2.imp_max_r(mrh, mrm, nregs))
+      +hp_m = tg2.pre5(SX.sx.Pre(x, meta, nregs, Lg.St.cells(st), ctx, nr, mrm, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, bd), STM.stm.ScsOk(x, meta, Cg.Cg.ctx.arity(ctx), nr, st, L, Con{STM.STM.Sc{Cg.Cg.Scrut.cell{rlab}, q1, Bk.Term.Lab{j}}, Con{STM.STM.Sc{Cg.Cg.Scrut.cell{rpay}, q2, pay}, ss}}), Nat.is_le(next_p, Cg.Cg.ctx.arity(ctx)), SS.LiveVarsOk(es, Bk.Term.Mat{k, body, m0}, 0n), STM.stm.NamesOk(Hp.Cx.ks(x), Bk.Term.Mat{k, body, m0}),
+        STM.stm.ScsOk(x, meta, Cg.Cg.ctx.arity(ctx), nr, st, L, Con{STM.STM.Sc{Cg.Cg.Scrut.cell{rlab}, q1, Bk.Term.Lab{j}}, Con{STM.STM.Sc{Cg.Cg.Scrut.cell{rpay}, q2, pay}, ss}}), SS.LiveVarsOk(es, m0, 0n), STM.stm.NamesOk(Hp.Cx.ks(x), m0), hp_m0,
+        tg2.imp_or_self(STM.stm.ScsOk(x, meta, Cg.Cg.ctx.arity(ctx), nr, st, L, Con{STM.STM.Sc{Cg.Cg.Scrut.cell{rlab}, q1, Bk.Term.Lab{j}}, Con{STM.STM.Sc{Cg.Cg.Scrut.cell{rpay}, q2, pay}, ss}})),
+        tg2.lvo_m(es, k, body, m0, 0n),
+        tg2.imp_and3_3(SE.LabOk(Hp.Cx.ks(x), k), STM.stm.NamesOk(Hp.Cx.ks(x), body), STM.stm.NamesOk(Hp.Cx.ks(x), m0)))
+      +hlive = K.bool.and_l(El.Quan.live(q1), STM.stm.AllLive(Con{STM.STM.Sc{Cg.Cg.Scrut.cell{rpay}, q2, pay}, ss}), hal)
+      hw1 : STM.stm.Rch(Hp.Cx.ds(x), El.Eval.walk(sbody, Nil{}, p_args), El.Eval.walk.if(True{}, El.Eval.walk.pick(Sd.Name.is_eq(j, k), El.Eval.walk(body, SS.EnvItems.terms(es), Con{El.Arg{q2, pay}, List.append(&2, El.Arg, STM.stm.args(ss), SS.ArgsDrop(next_p, p_args))}), El.Eval.walk(m0, SS.EnvItems.terms(es), Con{El.Arg{q1, Bk.Term.Lab{j}}, Con{El.Arg{q2, pay}, List.append(&2, El.Arg, STM.stm.args(ss), SS.ArgsDrop(next_p, p_args))}})))) = (%hlive : STM.stm.Rch(Hp.Cx.ds(x), El.Eval.walk(sbody, Nil{}, p_args), El.Eval.walk.if(_, El.Eval.walk.pick(Sd.Name.is_eq(j, k), El.Eval.walk(body, SS.EnvItems.terms(es), Con{El.Arg{q2, pay}, List.append(&2, El.Arg, STM.stm.args(ss), SS.ArgsDrop(next_p, p_args))}), El.Eval.walk(m0, SS.EnvItems.terms(es), Con{El.Arg{q1, Bk.Term.Lab{j}}, Con{El.Arg{q2, pay}, List.append(&2, El.Arg, STM.stm.args(ss), SS.ArgsDrop(next_p, p_args))}})))); hw)
+      hw2 : STM.stm.W(Hp.Cx.ds(x), m0, es, Con{STM.STM.Sc{Cg.Cg.Scrut.cell{rlab}, q1, Bk.Term.Lab{j}}, Con{STM.STM.Sc{Cg.Cg.Scrut.cell{rpay}, q2, pay}, ss}}, next_p, p_args, sbody) = (%hf : STM.stm.Rch(Hp.Cx.ds(x), El.Eval.walk(sbody, Nil{}, p_args), El.Eval.walk.if(True{}, El.Eval.walk.pick(_, El.Eval.walk(body, SS.EnvItems.terms(es), Con{El.Arg{q2, pay}, List.append(&2, El.Arg, STM.stm.args(ss), SS.ArgsDrop(next_p, p_args))}), El.Eval.walk(m0, SS.EnvItems.terms(es), Con{El.Arg{q1, Bk.Term.Lab{j}}, Con{El.Arg{q2, pay}, List.append(&2, El.Arg, STM.stm.args(ss), SS.ArgsDrop(next_p, p_args))}})))); hw1)
+      her_m = tg2.eroom_m(L, k, body, m0, bd, her)
+      exm = hm(m0, em, j, q1, q2, pay, st, L, es, ss, os, p_args, rs_caller, sp, fs, bd, loop_in, e1, e2, e3, hrl, hrlt, hlab, hal, hp_m, hw2, htb, hfr, her_m)
+      exm2 = ST.st.exec.wk(x, bd, R.Funcs(extra), sm, st, st2 => ST.TreePost(x, meta, nregs, SE.se.ctx.self_k(ctx), Cg.Cg.ctx.arity(ctx), SE.se.ctx.qmask(ctx), ulm, loop_in, st, p_args, rs_caller, sp, fs, bd, st2), Qm,
+        st2 => q => tg2.post_ul(x, meta, nregs, SE.se.ctx.self_k(ctx), Cg.Cg.ctx.arity(ctx), SE.se.ctx.qmask(ctx), ulm, ulh || ulm, loop_in,
+          st, p_args, rs_caller, sp, fs, bd, st2, tg2.imp_or_r(ulh, ulm), q),
+        exm)
+      ST.st.exec.if(x, bd, R.Funcs(extra), Mc.M.eq(Mc.M.g(rlid), Mc.M.c(aid)), sh, sm, st, v, Qm, he,
+        (%Equal.sym(Bool, U32.is_eq(rg, aid), False{}, hpk) :
+          SS.Exec(x, bd, R.Funcs(extra), Bool.pick(Cr.Cir.Stmt, U32.is_zero(Bool.to_u32(_)), sm, sh), st, Qm); exm2))
+
 def tg2.cc_go(
   +x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +nregs: Nat, +ctx: Cg.Cg.Ctx, +sbody: Bk.Term,
   +env: List<&2, Nat>, +scruts: List<&2, Cg.Cg.Scrut>, +owned: List<&2, Nat>, +next_p: Nat, +nr: Nat, +fx: STM.STM.Fx<x, meta, extra, ctx, sbody>,
@@ -762,7 +845,7 @@ def tg2.cc_go(
   +hrl: {Lg.St.reg(st, rlid) == Mc.Img.trie.find(Cg.Cg.ctx.ids(ctx), j) : U32},
   +hrlt: {Nat.is_lt(rlid, nr) == True{} : Bool},
   +hlab: {SE.LabOk(Hp.Cx.ks(x), j) == True{} : Bool},
-  +hlive: {El.Quan.live(q1) == True{} : Bool},
+  +hal: {STM.stm.AllLive(Con{STM.STM.Sc{Cg.Cg.Scrut.cell{rlab}, q1, Bk.Term.Lab{j}}, Con{STM.STM.Sc{Cg.Cg.Scrut.cell{rpay}, q2, pay}, ss}}) == True{} : Bool},
   +hp: {STM.stm.Pre(x, meta, nregs, ctx, nr, Cg.Cg.nat_max(mrh, mrm), next_p, loop_in, st, L, es, Con{STM.STM.Sc{Cg.Cg.Scrut.cell{rlab}, q1, Bk.Term.Lab{j}}, Con{STM.STM.Sc{Cg.Cg.Scrut.cell{rpay}, q2, pay}, ss}}, os, p_args, rs_caller, sp, fs, bd, Bk.Term.Mat{k, body, m0}) == True{} : Bool},
   +np: STM.STM.NP<x, meta, nregs, ctx, nr, Cg.Cg.nat_max(mrh, mrm), next_p, loop_in, st, L, es, Con{STM.STM.Sc{Cg.Cg.Scrut.cell{rlab}, q1, Bk.Term.Lab{j}}, Con{STM.STM.Sc{Cg.Cg.Scrut.cell{rpay}, q2, pay}, ss}}, os, p_args, rs_caller, sp, fs, bd, Bk.Term.Mat{k, body, m0}>,
   hw: STM.stm.W(Hp.Cx.ds(x), Bk.Term.Mat{k, body, m0}, es, Con{STM.STM.Sc{Cg.Cg.Scrut.cell{rlab}, q1, Bk.Term.Lab{j}}, Con{STM.STM.Sc{Cg.Cg.Scrut.cell{rpay}, q2, pay}, ss}}, next_p, p_args, sbody),
@@ -796,47 +879,7 @@ def tg2.cc_go(
               +he : {Cr.Cir.eval.in(True{}, Mc.M.eq(Mc.M.g(rlid), Mc.M.c(aid)), st) == Some{v} : Maybe<&2, U32>} =
                 (%Equal.sym(Maybe<&2, U32>, Lg.Reg(st, rlid), Some{rg}, ers) :
                   {Cr.Cir.eval.op(Cr.Cir.Op.eq{}, _, Some{aid}) == Some{v} : Maybe<&2, U32>}; {==})
-              Qm : Cr.Cir.State -> Type = st2 => ST.TreePost(x, meta, nregs, SE.se.ctx.self_k(ctx), Cg.Cg.ctx.arity(ctx), SE.se.ctx.qmask(ctx), ulh || ulm, loop_in, st, p_args, rs_caller, sp, fs, bd, st2)
-              K.bool.case(nq, SS.Exec(x, bd, R.Funcs(extra), Mc.M.if(Mc.M.eq(Mc.M.g(rlid), Mc.M.c(aid)), sh, sm), st, st2 => ST.TreePost(x, meta, nregs, SE.se.ctx.self_k(ctx), Cg.Cg.ctx.arity(ctx), SE.se.ctx.qmask(ctx), ulh || ulm, loop_in, st, p_args, rs_caller, sp, fs, bd, st2)),
-                +ht =>
-                  +hpk : {U32.is_eq(rg, aid) == True{} : Bool} = Equal.trans(Bool, U32.is_eq(rg, aid), nq, True{}, hv, ht)
-                  +hp_h = tg2.sw_pre(SE.ExprPre(x, meta, nregs, ctx, nr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs),
-      Nat.is_le(Cg.Cg.nat_max(mrh, mrm), nregs), Nat.is_le(mrh, nregs),
-      I.ImgOK.agree(x, Lg.St.cells(st), Lg.St.cells(st)), U32.is_le(307, Hp.Cx.im(x)),
-      SX.sx.Room(os, Cg.Cg.ctx.arity(ctx), rs_caller, nregs, nr), SS.MemOk(x, st, st, L, bd), SX.sx.VmF(x, meta, st),
-      STM.stm.ScsOk(x, meta, Cg.Cg.ctx.arity(ctx), nr, st, L, Con{STM.STM.Sc{Cg.Cg.Scrut.cell{rlab}, q1, Bk.Term.Lab{j}}, Con{STM.STM.Sc{Cg.Cg.Scrut.cell{rpay}, q2, pay}, ss}}), Nat.is_le(next_p, Cg.Cg.ctx.arity(ctx)), SS.LiveVarsOk(es, Bk.Term.Mat{k, body, m0}, 0n), STM.stm.NamesOk(Hp.Cx.ks(x), Bk.Term.Mat{k, body, m0}), hp, tg2.imp_max_l(mrh, mrm, nregs))
-                  exh = hh(k, m0, j, q1, q2, pay, st, L, es, ss, os, p_args, rs_caller, sp, fs, bd, loop_in, e1, e2, e3,
-                    hlive, ht, hp_h, hw, htb, hfr, her)
-                  exh2 = ST.st.exec.wk(x, bd, R.Funcs(extra), sh, st, st2 => ST.TreePost(x, meta, nregs, SE.se.ctx.self_k(ctx), Cg.Cg.ctx.arity(ctx), SE.se.ctx.qmask(ctx), ulh, loop_in, st, p_args, rs_caller, sp, fs, bd, st2), Qm,
-                    st2 => q => tg2.post_ul(x, meta, nregs, SE.se.ctx.self_k(ctx), Cg.Cg.ctx.arity(ctx), SE.se.ctx.qmask(ctx), ulh, ulh || ulm, loop_in,
-                      st, p_args, rs_caller, sp, fs, bd, st2, tg2.imp_or_l(ulh, ulm), q),
-                    exh)
-                  ST.st.exec.if(x, bd, R.Funcs(extra), Mc.M.eq(Mc.M.g(rlid), Mc.M.c(aid)), sh, sm, st, v, Qm, he,
-                    (%Equal.sym(Bool, U32.is_eq(rg, aid), True{}, hpk) :
-                      SS.Exec(x, bd, R.Funcs(extra), Bool.pick(Cr.Cir.Stmt, U32.is_zero(Bool.to_u32(_)), sm, sh), st, Qm); exh2)),
-                +hf =>
-                  +hpk : {U32.is_eq(rg, aid) == False{} : Bool} = Equal.trans(Bool, U32.is_eq(rg, aid), nq, False{}, hv, hf)
-                  +hp_m0 = tg2.sw_pre(SE.ExprPre(x, meta, nregs, ctx, nr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs),
-      Nat.is_le(Cg.Cg.nat_max(mrh, mrm), nregs), Nat.is_le(mrm, nregs),
-      I.ImgOK.agree(x, Lg.St.cells(st), Lg.St.cells(st)), U32.is_le(307, Hp.Cx.im(x)),
-      SX.sx.Room(os, Cg.Cg.ctx.arity(ctx), rs_caller, nregs, nr), SS.MemOk(x, st, st, L, bd), SX.sx.VmF(x, meta, st),
-      STM.stm.ScsOk(x, meta, Cg.Cg.ctx.arity(ctx), nr, st, L, Con{STM.STM.Sc{Cg.Cg.Scrut.cell{rlab}, q1, Bk.Term.Lab{j}}, Con{STM.STM.Sc{Cg.Cg.Scrut.cell{rpay}, q2, pay}, ss}}), Nat.is_le(next_p, Cg.Cg.ctx.arity(ctx)), SS.LiveVarsOk(es, Bk.Term.Mat{k, body, m0}, 0n), STM.stm.NamesOk(Hp.Cx.ks(x), Bk.Term.Mat{k, body, m0}), hp, tg2.imp_max_r(mrh, mrm, nregs))
-                  +hp_m = tg2.pre5(SX.sx.Pre(x, meta, nregs, Lg.St.cells(st), ctx, nr, mrm, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, bd), STM.stm.ScsOk(x, meta, Cg.Cg.ctx.arity(ctx), nr, st, L, Con{STM.STM.Sc{Cg.Cg.Scrut.cell{rlab}, q1, Bk.Term.Lab{j}}, Con{STM.STM.Sc{Cg.Cg.Scrut.cell{rpay}, q2, pay}, ss}}), Nat.is_le(next_p, Cg.Cg.ctx.arity(ctx)), SS.LiveVarsOk(es, Bk.Term.Mat{k, body, m0}, 0n), STM.stm.NamesOk(Hp.Cx.ks(x), Bk.Term.Mat{k, body, m0}),
-                    STM.stm.ScsOk(x, meta, Cg.Cg.ctx.arity(ctx), nr, st, L, Con{STM.STM.Sc{Cg.Cg.Scrut.cell{rlab}, q1, Bk.Term.Lab{j}}, Con{STM.STM.Sc{Cg.Cg.Scrut.cell{rpay}, q2, pay}, ss}}), SS.LiveVarsOk(es, m0, 0n), STM.stm.NamesOk(Hp.Cx.ks(x), m0), hp_m0,
-                    tg2.imp_or_self(STM.stm.ScsOk(x, meta, Cg.Cg.ctx.arity(ctx), nr, st, L, Con{STM.STM.Sc{Cg.Cg.Scrut.cell{rlab}, q1, Bk.Term.Lab{j}}, Con{STM.STM.Sc{Cg.Cg.Scrut.cell{rpay}, q2, pay}, ss}})),
-                    tg2.lvo_m(es, k, body, m0, 0n),
-                    tg2.imp_and3_3(SE.LabOk(Hp.Cx.ks(x), k), STM.stm.NamesOk(Hp.Cx.ks(x), body), STM.stm.NamesOk(Hp.Cx.ks(x), m0)))
-                  hw1 : STM.stm.Rch(Hp.Cx.ds(x), El.Eval.walk(sbody, Nil{}, p_args), El.Eval.walk.if(True{}, El.Eval.walk.pick(Sd.Name.is_eq(j, k), El.Eval.walk(body, SS.EnvItems.terms(es), Con{El.Arg{q2, pay}, List.append(&2, El.Arg, STM.stm.args(ss), SS.ArgsDrop(next_p, p_args))}), El.Eval.walk(m0, SS.EnvItems.terms(es), Con{El.Arg{q1, Bk.Term.Lab{j}}, Con{El.Arg{q2, pay}, List.append(&2, El.Arg, STM.stm.args(ss), SS.ArgsDrop(next_p, p_args))}})))) = (%hlive : STM.stm.Rch(Hp.Cx.ds(x), El.Eval.walk(sbody, Nil{}, p_args), El.Eval.walk.if(_, El.Eval.walk.pick(Sd.Name.is_eq(j, k), El.Eval.walk(body, SS.EnvItems.terms(es), Con{El.Arg{q2, pay}, List.append(&2, El.Arg, STM.stm.args(ss), SS.ArgsDrop(next_p, p_args))}), El.Eval.walk(m0, SS.EnvItems.terms(es), Con{El.Arg{q1, Bk.Term.Lab{j}}, Con{El.Arg{q2, pay}, List.append(&2, El.Arg, STM.stm.args(ss), SS.ArgsDrop(next_p, p_args))}})))); hw)
-                  hw2 : STM.stm.W(Hp.Cx.ds(x), m0, es, Con{STM.STM.Sc{Cg.Cg.Scrut.cell{rlab}, q1, Bk.Term.Lab{j}}, Con{STM.STM.Sc{Cg.Cg.Scrut.cell{rpay}, q2, pay}, ss}}, next_p, p_args, sbody) = (%hf : STM.stm.Rch(Hp.Cx.ds(x), El.Eval.walk(sbody, Nil{}, p_args), El.Eval.walk.if(True{}, El.Eval.walk.pick(_, El.Eval.walk(body, SS.EnvItems.terms(es), Con{El.Arg{q2, pay}, List.append(&2, El.Arg, STM.stm.args(ss), SS.ArgsDrop(next_p, p_args))}), El.Eval.walk(m0, SS.EnvItems.terms(es), Con{El.Arg{q1, Bk.Term.Lab{j}}, Con{El.Arg{q2, pay}, List.append(&2, El.Arg, STM.stm.args(ss), SS.ArgsDrop(next_p, p_args))}})))); hw1)
-                  her_m = tg2.eroom_m(L, k, body, m0, bd, her)
-                  exm = hm(m0, em, j, q1, q2, pay, st, L, es, ss, os, p_args, rs_caller, sp, fs, bd, loop_in, e1, e2, e3, hrl, hrlt, hlab, hlive, hp_m, hw2, htb, hfr, her_m)
-                  exm2 = ST.st.exec.wk(x, bd, R.Funcs(extra), sm, st, st2 => ST.TreePost(x, meta, nregs, SE.se.ctx.self_k(ctx), Cg.Cg.ctx.arity(ctx), SE.se.ctx.qmask(ctx), ulm, loop_in, st, p_args, rs_caller, sp, fs, bd, st2), Qm,
-                    st2 => q => tg2.post_ul(x, meta, nregs, SE.se.ctx.self_k(ctx), Cg.Cg.ctx.arity(ctx), SE.se.ctx.qmask(ctx), ulm, ulh || ulm, loop_in,
-                      st, p_args, rs_caller, sp, fs, bd, st2, tg2.imp_or_r(ulh, ulm), q),
-                    exm)
-                  ST.st.exec.if(x, bd, R.Funcs(extra), Mc.M.eq(Mc.M.g(rlid), Mc.M.c(aid)), sh, sm, st, v, Qm, he,
-                    (%Equal.sym(Bool, U32.is_eq(rg, aid), False{}, hpk) :
-                      SS.Exec(x, bd, R.Funcs(extra), Bool.pick(Cr.Cir.Stmt, U32.is_zero(Bool.to_u32(_)), sm, sh), st, Qm); exm2)))
+              tg2.cc_br(x, meta, extra, nregs, ctx, sbody, env, scruts, owned, next_p, nr, fx, rlab, rpay, rlid, aid, body, rest, miss, sh, mrh, ulh, sm, mrm, ulm, hh, hm, k, m0, eid, em, j, q1, q2, pay, st, L, es, ss, os, p_args, rs_caller, sp, fs, bd, loop_in, e1, e2, e3, hrl, hrlt, hlab, hal, hp, nq, {==}, hv, he, hw, htb, hfr, her)
 
 
 
@@ -861,7 +904,7 @@ def tg2.cc_mat(
   +hrl: {Lg.St.reg(st, rlid) == Mc.Img.trie.find(Cg.Cg.ctx.ids(ctx), j) : U32},
   +hrlt: {Nat.is_lt(rlid, nr) == True{} : Bool},
   +hlab: {SE.LabOk(Hp.Cx.ks(x), j) == True{} : Bool},
-  +hlive: {El.Quan.live(q1) == True{} : Bool},
+  +hal: {STM.stm.AllLive(Con{STM.STM.Sc{Cg.Cg.Scrut.cell{rlab}, q1, Bk.Term.Lab{j}}, Con{STM.STM.Sc{Cg.Cg.Scrut.cell{rpay}, q2, pay}, ss}}) == True{} : Bool},
   +hp0: {STM.stm.Pre(x, meta, nregs, ctx, nr, Cg.Cg.nat_max(mrh, mrm), next_p, loop_in, st, L, es, Con{STM.STM.Sc{Cg.Cg.Scrut.cell{rlab}, q1, Bk.Term.Lab{j}}, Con{STM.STM.Sc{Cg.Cg.Scrut.cell{rpay}, q2, pay}, ss}}, os, p_args, rs_caller, sp, fs, bd, Bk.Term.Mat{k, h0, m0}) == True{} : Bool},
   hw0: STM.stm.W(Hp.Cx.ds(x), Bk.Term.Mat{k, h0, m0}, es, Con{STM.STM.Sc{Cg.Cg.Scrut.cell{rlab}, q1, Bk.Term.Lab{j}}, Con{STM.STM.Sc{Cg.Cg.Scrut.cell{rpay}, q2, pay}, ss}}, next_p, p_args, sbody),
   htb: SS.TermBound(Hp.Cx.ds(x), SS.CallTerm(SE.se.ctx.self_k(ctx), p_args), bd),
@@ -880,7 +923,7 @@ def tg2.cc_mat(
   hw : STM.stm.W(Hp.Cx.ds(x), Bk.Term.Mat{k, body, m0}, es, Con{STM.STM.Sc{Cg.Cg.Scrut.cell{rlab}, q1, Bk.Term.Lab{j}}, Con{STM.STM.Sc{Cg.Cg.Scrut.cell{rpay}, q2, pay}, ss}}, next_p, p_args, sbody) =
     (%eh : STM.stm.W(Hp.Cx.ds(x), Bk.Term.Mat{k, _, m0}, es, Con{STM.STM.Sc{Cg.Cg.Scrut.cell{rlab}, q1, Bk.Term.Lab{j}}, Con{STM.STM.Sc{Cg.Cg.Scrut.cell{rpay}, q2, pay}, ss}}, next_p, p_args, sbody); hw0)
   her : SS.ERoom(L, Bk.Term.Mat{k, body, m0}, bd) = (%eh : SS.ERoom(L, Bk.Term.Mat{k, _, m0}, bd); her0)
-  tg2.cc_go(x, meta, extra, nregs, ctx, sbody, env, scruts, owned, next_p, nr, fx, rlab, rpay, rlid, aid, body, rest, miss, sh, mrh, ulh, sm, mrm, ulm, hh, hm, k, m0, eid, em, j, q1, q2, pay, st, L, es, ss, os, p_args, rs_caller, sp, fs, bd, loop_in, e1, e2, e3, hrl, hrlt, hlab, hlive, hp,
+  tg2.cc_go(x, meta, extra, nregs, ctx, sbody, env, scruts, owned, next_p, nr, fx, rlab, rpay, rlid, aid, body, rest, miss, sh, mrh, ulh, sm, mrm, ulm, hh, hm, k, m0, eid, em, j, q1, q2, pay, st, L, es, ss, os, p_args, rs_caller, sp, fs, bd, loop_in, e1, e2, e3, hrl, hrlt, hlab, hal, hp,
     STM.stm.np(x, meta, nregs, ctx, nr, Cg.Cg.nat_max(mrh, mrm), next_p, loop_in, st, L, es, Con{STM.STM.Sc{Cg.Cg.Scrut.cell{rlab}, q1, Bk.Term.Lab{j}}, Con{STM.STM.Sc{Cg.Cg.Scrut.cell{rpay}, q2, pay}, ss}}, os, p_args, rs_caller, sp, fs, bd, Bk.Term.Mat{k, body, m0}, hp),
     hw, htb, hfr, her)
 
@@ -904,7 +947,7 @@ def tg2.cc_t(
   +hrl: {Lg.St.reg(st, rlid) == Mc.Img.trie.find(Cg.Cg.ctx.ids(ctx), j) : U32},
   +hrlt: {Nat.is_lt(rlid, nr) == True{} : Bool},
   +hlab: {SE.LabOk(Hp.Cx.ks(x), j) == True{} : Bool},
-  +hlive: {El.Quan.live(q1) == True{} : Bool},
+  +hal: {STM.stm.AllLive(Con{STM.STM.Sc{Cg.Cg.Scrut.cell{rlab}, q1, Bk.Term.Lab{j}}, Con{STM.STM.Sc{Cg.Cg.Scrut.cell{rpay}, q2, pay}, ss}}) == True{} : Bool},
   +hp: {STM.stm.Pre(x, meta, nregs, ctx, nr, Cg.Cg.nat_max(mrh, mrm), next_p, loop_in, st, L, es, Con{STM.STM.Sc{Cg.Cg.Scrut.cell{rlab}, q1, Bk.Term.Lab{j}}, Con{STM.STM.Sc{Cg.Cg.Scrut.cell{rpay}, q2, pay}, ss}}, os, p_args, rs_caller, sp, fs, bd, t) == True{} : Bool},
   hw: STM.stm.W(Hp.Cx.ds(x), t, es, Con{STM.STM.Sc{Cg.Cg.Scrut.cell{rlab}, q1, Bk.Term.Lab{j}}, Con{STM.STM.Sc{Cg.Cg.Scrut.cell{rpay}, q2, pay}, ss}}, next_p, p_args, sbody),
   htb: SS.TermBound(Hp.Cx.ds(x), SS.CallTerm(SE.se.ctx.self_k(ctx), p_args), bd),
@@ -913,7 +956,7 @@ def tg2.cc_t(
 ) -> SS.Exec(x, bd, R.Funcs(extra), Mc.M.if(Mc.M.eq(Mc.M.g(rlid), Mc.M.c(aid)), sh, sm), st, st2 => ST.TreePost(x, meta, nregs, SE.se.ctx.self_k(ctx), Cg.Cg.ctx.arity(ctx), SE.se.ctx.qmask(ctx), ulh || ulm, loop_in, st, p_args, rs_caller, sp, fs, bd, st2)):
   match t:
     case Bk.Term.Mat{+k, +h0, +m0}:
-      tg2.cc_mat(x, meta, extra, nregs, ctx, sbody, env, scruts, owned, next_p, nr, fx, rlab, rpay, rlid, aid, body, rest, miss, sh, mrh, ulh, sm, mrm, ulm, hh, hm, k, h0, m0, hcm, j, q1, q2, pay, st, L, es, ss, os, p_args, rs_caller, sp, fs, bd, loop_in, e1, e2, e3, hrl, hrlt, hlab, hlive, hp, hw, htb, hfr, her)
+      tg2.cc_mat(x, meta, extra, nregs, ctx, sbody, env, scruts, owned, next_p, nr, fx, rlab, rpay, rlid, aid, body, rest, miss, sh, mrh, ulh, sm, mrm, ulm, hh, hm, k, h0, m0, hcm, j, q1, q2, pay, st, L, es, ss, os, p_args, rs_caller, sp, fs, bd, loop_in, e1, e2, e3, hrl, hrlt, hlab, hal, hp, hw, htb, hfr, her)
     case Bk.Term.Var{+i}:
       Empty.absurd(SS.Exec(x, bd, R.Funcs(extra), Mc.M.if(Mc.M.eq(Mc.M.g(rlid), Mc.M.c(aid)), sh, sm), st, st2 => ST.TreePost(x, meta, nregs, SE.se.ctx.self_k(ctx), Cg.Cg.ctx.arity(ctx), SE.se.ctx.qmask(ctx), ulh || ulm, loop_in, st, p_args, rs_caller, sp, fs, bd, st2)),
         tg2.mc_cons_ne2(aid, body, Cg.Cg.Mats{rest, miss}, Bk.Term.Var{i}, rest, miss, hcm))
@@ -979,8 +1022,8 @@ def tg2.chain_cons_out(
 ) -> STM.stm.ChainOk(x, meta, extra, nregs, ctx, sbody, env, scruts, owned, next_p, nr, rlab, rpay, rlid, Con{Cg.Cg.MatArm{aid, body}, rest}, miss,
     Mc.M.if(Mc.M.eq(Mc.M.g(rlid), Mc.M.c(aid)), sh, sm), Cg.Cg.nat_max(mrh, mrm), ulh || ulm):
   +t => +hcm => +j => +q1 => +q2 => +pay => +st => +L => +es => +ss => +os => +p_args => +rs_caller => +sp =>
-  +fs => +bd => +loop_in => +e1 => +e2 => +e3 => +hrl => +hrlt => +hlab => +hlive => +hp => hw => htb => hfr => her =>
-    tg2.cc_t(x, meta, extra, nregs, ctx, sbody, env, scruts, owned, next_p, nr, fx, rlab, rpay, rlid, aid, body, rest, miss, sh, mrh, ulh, sm, mrm, ulm, hh, hm, t, hcm, j, q1, q2, pay, st, L, es, ss, os, p_args, rs_caller, sp, fs, bd, loop_in, e1, e2, e3, hrl, hrlt, hlab, hlive, hp, hw, htb, hfr, her)
+  +fs => +bd => +loop_in => +e1 => +e2 => +e3 => +hrl => +hrlt => +hlab => +hal => +hp => hw => htb => hfr => her =>
+    tg2.cc_t(x, meta, extra, nregs, ctx, sbody, env, scruts, owned, next_p, nr, fx, rlab, rpay, rlid, aid, body, rest, miss, sh, mrh, ulh, sm, mrm, ulm, hh, hm, t, hcm, j, q1, q2, pay, st, L, es, ss, os, p_args, rs_caller, sp, fs, bd, loop_in, e1, e2, e3, hrl, hrlt, hlab, hal, hp, hw, htb, hfr, her)
 
 def tg2.chain_cons(
   +x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +nregs: Nat, +ctx: Cg.Cg.Ctx, +sbody: Bk.Term,
@@ -1014,13 +1057,8 @@ def tg2.case.mat_chain_cons(
   +ih: STM.STM.IH<x, meta, extra, nregs, ctx, sbody, f>
 ) -> STM.stm.TaskOk(x, meta, extra, nregs, ctx, sbody, env, scruts, owned, next_p, nr, Cg.Cg.TTask.mat_chain{rlab, rpay, rlid, sm, Con{Cg.Cg.MatArm{aid, body}, rest}, miss},
     Cg.Cg.tree(1n+f, ctx, env, scruts, owned, next_p, nr, Cg.Cg.TTask.mat_chain{rlab, rpay, rlid, sm, Con{Cg.Cg.MatArm{aid, body}, rest}, miss})):
-  +isk = (U32.is_eq(sm, 1) && U32.is_eq(aid, Mc.N.con())) ||
-    (U32.is_eq(sm, 2) && (U32.is_eq(aid, Mc.N.wnil()) || U32.is_eq(aid, Mc.N.wcon())))
-  +sc1 : List<&2, Cg.Cg.Scrut> = Con{Cg.Cg.Scrut.cell{rpay}, scruts}
-  +mb = Cg.Cg.tres.out(Cg.Cg.tree(f, ctx, env, sc1, owned, next_p, nr, Cg.Cg.TTask.tree{body}))
-  +mm = Cg.Cg.tres.out(Cg.Cg.tree(f, ctx, env, scruts, owned, next_p, nr, Cg.Cg.TTask.mat_chain{rlab, rpay, rlid, sm, rest, miss}))
   tg2.chain_cons(x, meta, extra, nregs, ctx, sbody, env, scruts, owned, next_p, nr, fx, rlab, rpay, rlid, aid, body, rest, miss,
-    Cg.Cg.tbr.bool(isk, _ => Some{Cg.Cg.Out{Cg.Cg.bail(ctx, owned), nr, 0, True{}, False{}, False{}, False{}}}, _ => mb), mm,
-    tg2.hd_ok(x, meta, extra, nregs, ctx, sbody, env, scruts, owned, next_p, nr, fx, rlab, rpay, rlid, body, isk, mb,
-      tg2.ihf(x, meta, extra, nregs, ctx, sbody, f, ih, env, sc1, owned, next_p, nr, Cg.Cg.TTask.tree{body})),
+    Cg.Cg.tbr.bool(((U32.is_eq(sm, 1) && U32.is_eq(aid, Mc.N.con())) || (U32.is_eq(sm, 2) && (U32.is_eq(aid, Mc.N.wnil()) || U32.is_eq(aid, Mc.N.wcon())))), _ => Some{Cg.Cg.Out{Cg.Cg.bail(ctx, owned), nr, 0, True{}, False{}, False{}, False{}}}, _ => Cg.Cg.tres.out(Cg.Cg.tree(f, ctx, env, Con{Cg.Cg.Scrut.cell{rpay}, scruts}, owned, next_p, nr, Cg.Cg.TTask.tree{body}))), Cg.Cg.tres.out(Cg.Cg.tree(f, ctx, env, scruts, owned, next_p, nr, Cg.Cg.TTask.mat_chain{rlab, rpay, rlid, sm, rest, miss})),
+    tg2.hd_ok(x, meta, extra, nregs, ctx, sbody, env, scruts, owned, next_p, nr, fx, rlab, rpay, rlid, body, ((U32.is_eq(sm, 1) && U32.is_eq(aid, Mc.N.con())) || (U32.is_eq(sm, 2) && (U32.is_eq(aid, Mc.N.wnil()) || U32.is_eq(aid, Mc.N.wcon())))), Cg.Cg.tres.out(Cg.Cg.tree(f, ctx, env, Con{Cg.Cg.Scrut.cell{rpay}, scruts}, owned, next_p, nr, Cg.Cg.TTask.tree{body})),
+      tg2.ihf(x, meta, extra, nregs, ctx, sbody, f, ih, env, Con{Cg.Cg.Scrut.cell{rpay}, scruts}, owned, next_p, nr, Cg.Cg.TTask.tree{body})),
     tg2.ihf(x, meta, extra, nregs, ctx, sbody, f, ih, env, scruts, owned, next_p, nr, Cg.Cg.TTask.mat_chain{rlab, rpay, rlid, sm, rest, miss}))

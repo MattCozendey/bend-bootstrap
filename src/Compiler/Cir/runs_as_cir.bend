@@ -6212,7 +6212,7 @@ def u.rem.stuck(+R: Nat, +k: Nat, +owned: List<&2, Nat>) -> u.RemLe(R, Cg.Cg.stu
 def u.rem.build_self_apps(+R: Nat, +k: Nat, +qmask: U32, i: Nat, +ta: Nat) -> u.RemLe(R, Cg.Cg.build_self_apps(k, qmask, i, ta)):
   match i:
     case 0n: Unit{}
-    case 1n+p: (u.rem.build_self_apps(R, k, qmask, p, ta), Unit{})
+    case 1n+p: (u.rem.build_self_apps(R, k, qmask, p, ta), (Unit{}, (Unit{}, Unit{})))
 
 def u.rem.bail(+R: Nat, ctx: Cg.Cg.Ctx, +owned: List<&2, Nat>) -> u.RemLe(R, Cg.Cg.bail(ctx, owned)):
   match ctx:

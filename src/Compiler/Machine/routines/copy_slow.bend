@@ -29,6 +29,7 @@ import ../image/impl.bend as IP
 import ./nth.bend as RN
 import ./prims.bend as PR
 import ./copy.bend as P
+import ./copy_loop.bend as LP
 
 # =============================================================================
 # Section 1: The slow body, its pieces, and the basic state lemmas
@@ -90,6 +91,9 @@ def s.build_body() -> Cr.Cir.Stmt:
         s.part_body()]))])),
     Mc.M.set(3n, Mc.M.f(2n, Mc.M.g(10n))),
     Mc.M.release(10n)])
+
+def s.build_eq() -> {LP.lp.body() == s.build_body() : Cr.Cir.Stmt}:
+  {==}
 
 def s.slow_body() -> Cr.Cir.Stmt:
   Mc.M.if(s.c1(), s.var_body(), s.build_body())
@@ -1596,4 +1600,7 @@ def R.copy.spec(extra, x, st, L, rs, fs, chs, wt, c, t, ce, es, hs, hc, he, hb):
       %Equal.sym(Cr.Cir.Stmt, P.cp.fn_body(Mc.Fn.copy_slow()), s.slow_body(), s.body_eq()) :
         Lg.Tot.go(funcs, True{}, _, S0, b, Qf, Lg.No)
       s.slow_dispatch(funcs, x, st, L, rs, fs, chs, t, ce, es, c, d, b, hs, hheld, hcell, hall, hb, hfv,
-        s.bytes_budget_le(x, L, t, es), hf => ?TODO))
+        s.bytes_budget_le(x, L, t, es), hf => (
+          %s.build_eq() : Lg.Tot.go(funcs, True{}, _, S0, b, Qf, Lg.No)
+          LP.lp.top(funcs, x, st, L, rs, fs, chs, t, ce, es, c, d, hs, hheld, hcell, hall, hds, hb, hfv, hf,
+            s.bytes_budget_le(x, L, t, es)))))

@@ -424,7 +424,33 @@ def sir.nb.t(t: Bk.Term, +x: Hp.Cx, +m: Cr.Cir.Cells, +c: U32,
           sir.tup.kids(r20, r30, q, q0, a, b, eb10, G, ea => eb3 =>
             sir.tup.cl(q0, a, b, hcl, G, hca => hcb =>
               sir.kk(m, c, 10, e10, emask, hso, {==}, {==}, {==}, {==}, {==}, r20, r30, a, b, ea, eb3, hca, hcb, G, kk)))))(kL, kK)
-    case _:
+    case Bk.Term.Var{_}:
+      K.bool.ff(G, hcl)
+    case Bk.Term.Ann{_, _}:
+      K.bool.ff(G, hcl)
+    case Bk.Term.Let{_, _, _}:
+      K.bool.ff(G, hcl)
+    case Bk.Term.Typ{_}:
+      K.bool.ff(G, hcl)
+    case Bk.Term.Min{_, _}:
+      K.bool.ff(G, hcl)
+    case Bk.Term.All{_, _, _}:
+      K.bool.ff(G, hcl)
+    case Bk.Term.Lam{_, _}:
+      K.bool.ff(G, hcl)
+    case Bk.Term.App{_, _, _}:
+      K.bool.ff(G, hcl)
+    case Bk.Term.Sig{_, _, _}:
+      K.bool.ff(G, hcl)
+    case Bk.Term.Prj{_}:
+      K.bool.ff(G, hcl)
+    case Bk.Term.Mat{_, _, _}:
+      K.bool.ff(G, hcl)
+    case Bk.Term.Efq{}:
+      K.bool.ff(G, hcl)
+    case Bk.Term.Eql{_, _, _}:
+      K.bool.ff(G, hcl)
+    case Bk.Term.Rwt{_, _, _}:
       K.bool.ff(G, hcl)
 
 def sir.nb(+x: Hp.Cx, +meta: Mc.Img.Trie, +m: Cr.Cir.Cells, +c: U32, +t: Bk.Term,
@@ -769,7 +795,7 @@ def sir.img.root(+x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +st: Cr.Cir.State, 
     {Hp.ImgOK.within(Hp.V.cells(nnx, M, c), x) == True{} : Bool}}
   +hall_st = sir.st(nnx, x, meta, M, c, v, etm, hcl, hst)
   +hall_in = WK.wk.img_within_all_in(Hp.V.cells(nnx, M, c), x, st, L, h307, hwi, hall_st)
-  +hn1_pos = WK.wk.nat_case_pos(nim, &f:Nat -> {nim == 1n+f : Nat},
+  hn1_pos = WK.wk.nat_case_pos(nim, &f:Nat -> {nim == 1n+f : Nat},
     ez => Empty.absurd(&f:Nat -> {nim == 1n+f : Nat}, WK.wk.none_some(Bk.Term, v,
       {(%ez : {SS.V.tm(_, x, meta, M, c, 0n) == Some{v} : Maybe<&2, Bk.Term>}; etm0) : {None{} == Some{v} : Maybe<&2, Bk.Term>}})),
     f => ef => (f, ef))

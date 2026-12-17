@@ -39,7 +39,7 @@ def tg3.G(
   +env: List<&2, Nat>, +scruts: List<&2, Cg.Cg.Scrut>, +owned: List<&2, Nat>, +next_p: Nat, +nr: Nat, +r: Nat, +body: Bk.Term,
   m: Maybe<&2, Cg.Cg.NatMatch>
 ) -> Type:
-  STM.stm.MOk(x, meta, extra, nregs, ctx, sbody, env, Con{Cg.Cg.Scrut.cell{r}, scruts}, owned, next_p, nr, Bk.Term.Prj{body}, True{},
+  STM.stm.MOk(x, meta, extra, nregs, ctx, sbody, env, Con{Cg.Cg.Scrut.cell{r}, scruts}, owned, next_p, nr, Bk.Term.Prj{body}, False{},
     Cg.Cg.tres.out(
       Cg.Cg.TRes.one{Cg.Cg.tbr.nat(m,
         nm => Cg.Cg.tbr.nat_match(nm, arms => rest => +cnt =>
@@ -113,8 +113,8 @@ def tg3.plain.sem(
   +body: Bk.Term,
   +sb: Cr.Cir.Stmt, +mrb: Nat, +dpb: U32, +cfb: Bool, +ueb: Bool, +ulb: Bool, +hntb: Bool,
   hih: STM.stm.SOk(x, meta, extra, nregs, ctx, sbody, env, Con{Cg.Cg.Scrut.cell{nr}, Con{Cg.Cg.Scrut.cell{1n+nr}, scruts}},
-    owned, next_p, 2n+nr, body, sb, mrb, ulb, True{})
-) -> STM.stm.MOk(x, meta, extra, nregs, ctx, sbody, env, Con{Cg.Cg.Scrut.cell{r}, scruts}, owned, next_p, nr, Bk.Term.Prj{body}, True{},
+    owned, next_p, 2n+nr, body, sb, mrb, ulb, False{})
+) -> STM.stm.MOk(x, meta, extra, nregs, ctx, sbody, env, Con{Cg.Cg.Scrut.cell{r}, scruts}, owned, next_p, nr, Bk.Term.Prj{body}, False{},
     Cg.Cg.out.plain_prj(ctx, owned, r, nr, 1n+nr, nr, Cg.Cg.Out{sb, mrb, dpb, cfb, ueb, ulb, hntb})):
   ?TODO
 
@@ -126,8 +126,8 @@ def tg3.plain.go(
   +body: Bk.Term,
   m: Maybe<&2, Cg.Cg.Out>,
   hih: STM.stm.MOk(x, meta, extra, nregs, ctx, sbody, env, Con{Cg.Cg.Scrut.cell{nr}, Con{Cg.Cg.Scrut.cell{1n+nr}, scruts}},
-    owned, next_p, 2n+nr, body, True{}, m)
-) -> STM.stm.MOk(x, meta, extra, nregs, ctx, sbody, env, Con{Cg.Cg.Scrut.cell{r}, scruts}, owned, next_p, nr, Bk.Term.Prj{body}, True{},
+    owned, next_p, 2n+nr, body, False{}, m)
+) -> STM.stm.MOk(x, meta, extra, nregs, ctx, sbody, env, Con{Cg.Cg.Scrut.cell{r}, scruts}, owned, next_p, nr, Bk.Term.Prj{body}, False{},
     Cg.Cg.bind_out(m, ob => Cg.Cg.out.plain_prj(ctx, owned, r, nr, 1n+nr, nr, ob))):
   match m:
     case None{}:
@@ -142,7 +142,7 @@ def tg3.plain(
   +r: Nat,
   +body: Bk.Term,
   +ih: STM.STM.IH<x, meta, extra, nregs, ctx, sbody, f>
-) -> STM.stm.MOk(x, meta, extra, nregs, ctx, sbody, env, Con{Cg.Cg.Scrut.cell{r}, scruts}, owned, next_p, nr, Bk.Term.Prj{body}, True{},
+) -> STM.stm.MOk(x, meta, extra, nregs, ctx, sbody, env, Con{Cg.Cg.Scrut.cell{r}, scruts}, owned, next_p, nr, Bk.Term.Prj{body}, False{},
     Cg.Cg.bind_out(Cg.Cg.tres.out(Cg.Cg.tree(f, ctx, env, Con{Cg.Cg.Scrut.cell{nr}, Con{Cg.Cg.Scrut.cell{1n+nr}, scruts}},
       owned, next_p, 2n+nr, Cg.Cg.TTask.tree{body})), ob => Cg.Cg.out.plain_prj(ctx, owned, r, nr, 1n+nr, nr, ob))):
   match ih:
