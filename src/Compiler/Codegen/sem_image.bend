@@ -6392,3 +6392,235 @@ def si.img_put_law() -> VM.ImgPutLaw():
 
 def si.table.f3.low() -> {VM.vm.cells_f3_low(Mc.Img.table([])) == True{} : Bool}:
   {==}
+
+# --- Length of Cx.pre / Cx.terms equals the image cells ---
+
+def si.pre.tup.go(m: Maybe<&2, Cr.Cir.Cell>, +q: Bk.Quan, +a: Bk.Term, +b: Bk.Term, +acc: List<&2, Bk.Term>,
+  ec: {List.length(&2, Bk.Term, I.Cx.pre(a, I.Cx.pre(b, acc))) ==
+    IP.st.Fsz(a, IP.st.Fsz(b, List.length(&2, Bk.Term, acc))) : Nat}) ->
+  {List.length(&2, Bk.Term, I.Cx.pre.tup(m, Bk.Term.Tup{q, a, b}, acc,
+      ac => Con{Bk.Term.Tup{q, a, b}, I.Cx.pre(a, I.Cx.pre(b, ac))})) ==
+    IP.st.Fsz.tup(m, List.length(&2, Bk.Term, acc),
+      1n+IP.st.Fsz(a, IP.st.Fsz(b, List.length(&2, Bk.Term, acc)))) : Nat}:
+  match m:
+    case Some{_}:
+      {==}
+    case None{}:
+      Equal.cong(Nat, Nat, z => 1n+z, List.length(&2, Bk.Term, I.Cx.pre(a, I.Cx.pre(b, acc))),
+        IP.st.Fsz(a, IP.st.Fsz(b, List.length(&2, Bk.Term, acc))), ec)
+
+def si.pre.len(t: Bk.Term, +acc: List<&2, Bk.Term>) ->
+  {List.length(&2, Bk.Term, I.Cx.pre(t, acc)) == IP.st.Fsz(t, List.length(&2, Bk.Term, acc)) : Nat}:
+  match t:
+    case Bk.Term.Var{_}:
+      {==}
+    case Bk.Term.Ref{_}:
+      {==}
+    case Bk.Term.Ann{+a, +b}:
+      +ib = si.pre.len(b, acc)
+      +ia = si.pre.len(a, I.Cx.pre(b, acc))
+      +ec = Equal.trans(Nat, List.length(&2, Bk.Term, I.Cx.pre(a, I.Cx.pre(b, acc))),
+        IP.st.Fsz(a, List.length(&2, Bk.Term, I.Cx.pre(b, acc))), IP.st.Fsz(a, IP.st.Fsz(b, List.length(&2, Bk.Term, acc))),
+        ia, Equal.cong(Nat, Nat, z => IP.st.Fsz(a, z), List.length(&2, Bk.Term, I.Cx.pre(b, acc)),
+          IP.st.Fsz(b, List.length(&2, Bk.Term, acc)), ib))
+      Equal.cong(Nat, Nat, z => 1n+z, List.length(&2, Bk.Term, I.Cx.pre(a, I.Cx.pre(b, acc))),
+        IP.st.Fsz(a, IP.st.Fsz(b, List.length(&2, Bk.Term, acc))), ec)
+    case Bk.Term.Let{_, +a, +b}:
+      +ib = si.pre.len(b, acc)
+      +ia = si.pre.len(a, I.Cx.pre(b, acc))
+      +ec = Equal.trans(Nat, List.length(&2, Bk.Term, I.Cx.pre(a, I.Cx.pre(b, acc))),
+        IP.st.Fsz(a, List.length(&2, Bk.Term, I.Cx.pre(b, acc))), IP.st.Fsz(a, IP.st.Fsz(b, List.length(&2, Bk.Term, acc))),
+        ia, Equal.cong(Nat, Nat, z => IP.st.Fsz(a, z), List.length(&2, Bk.Term, I.Cx.pre(b, acc)),
+          IP.st.Fsz(b, List.length(&2, Bk.Term, acc)), ib))
+      Equal.cong(Nat, Nat, z => 1n+z, List.length(&2, Bk.Term, I.Cx.pre(a, I.Cx.pre(b, acc))),
+        IP.st.Fsz(a, IP.st.Fsz(b, List.length(&2, Bk.Term, acc))), ec)
+    case Bk.Term.Typ{+a}:
+      Equal.cong(Nat, Nat, z => 1n+z, List.length(&2, Bk.Term, I.Cx.pre(a, acc)),
+        IP.st.Fsz(a, List.length(&2, Bk.Term, acc)), si.pre.len(a, acc))
+    case Bk.Term.Min{+a, +b}:
+      +ib = si.pre.len(b, acc)
+      +ia = si.pre.len(a, I.Cx.pre(b, acc))
+      +ec = Equal.trans(Nat, List.length(&2, Bk.Term, I.Cx.pre(a, I.Cx.pre(b, acc))),
+        IP.st.Fsz(a, List.length(&2, Bk.Term, I.Cx.pre(b, acc))), IP.st.Fsz(a, IP.st.Fsz(b, List.length(&2, Bk.Term, acc))),
+        ia, Equal.cong(Nat, Nat, z => IP.st.Fsz(a, z), List.length(&2, Bk.Term, I.Cx.pre(b, acc)),
+          IP.st.Fsz(b, List.length(&2, Bk.Term, acc)), ib))
+      Equal.cong(Nat, Nat, z => 1n+z, List.length(&2, Bk.Term, I.Cx.pre(a, I.Cx.pre(b, acc))),
+        IP.st.Fsz(a, IP.st.Fsz(b, List.length(&2, Bk.Term, acc))), ec)
+    case Bk.Term.All{_, +a, +b}:
+      +ib = si.pre.len(b, acc)
+      +ia = si.pre.len(a, I.Cx.pre(b, acc))
+      +ec = Equal.trans(Nat, List.length(&2, Bk.Term, I.Cx.pre(a, I.Cx.pre(b, acc))),
+        IP.st.Fsz(a, List.length(&2, Bk.Term, I.Cx.pre(b, acc))), IP.st.Fsz(a, IP.st.Fsz(b, List.length(&2, Bk.Term, acc))),
+        ia, Equal.cong(Nat, Nat, z => IP.st.Fsz(a, z), List.length(&2, Bk.Term, I.Cx.pre(b, acc)),
+          IP.st.Fsz(b, List.length(&2, Bk.Term, acc)), ib))
+      Equal.cong(Nat, Nat, z => 1n+z, List.length(&2, Bk.Term, I.Cx.pre(a, I.Cx.pre(b, acc))),
+        IP.st.Fsz(a, IP.st.Fsz(b, List.length(&2, Bk.Term, acc))), ec)
+    case Bk.Term.Lam{_, +a}:
+      Equal.cong(Nat, Nat, z => 1n+z, List.length(&2, Bk.Term, I.Cx.pre(a, acc)),
+        IP.st.Fsz(a, List.length(&2, Bk.Term, acc)), si.pre.len(a, acc))
+    case Bk.Term.App{_, +a, +b}:
+      +ib = si.pre.len(b, acc)
+      +ia = si.pre.len(a, I.Cx.pre(b, acc))
+      +ec = Equal.trans(Nat, List.length(&2, Bk.Term, I.Cx.pre(a, I.Cx.pre(b, acc))),
+        IP.st.Fsz(a, List.length(&2, Bk.Term, I.Cx.pre(b, acc))), IP.st.Fsz(a, IP.st.Fsz(b, List.length(&2, Bk.Term, acc))),
+        ia, Equal.cong(Nat, Nat, z => IP.st.Fsz(a, z), List.length(&2, Bk.Term, I.Cx.pre(b, acc)),
+          IP.st.Fsz(b, List.length(&2, Bk.Term, acc)), ib))
+      Equal.cong(Nat, Nat, z => 1n+z, List.length(&2, Bk.Term, I.Cx.pre(a, I.Cx.pre(b, acc))),
+        IP.st.Fsz(a, IP.st.Fsz(b, List.length(&2, Bk.Term, acc))), ec)
+    case Bk.Term.Sig{_, +a, +b}:
+      +ib = si.pre.len(b, acc)
+      +ia = si.pre.len(a, I.Cx.pre(b, acc))
+      +ec = Equal.trans(Nat, List.length(&2, Bk.Term, I.Cx.pre(a, I.Cx.pre(b, acc))),
+        IP.st.Fsz(a, List.length(&2, Bk.Term, I.Cx.pre(b, acc))), IP.st.Fsz(a, IP.st.Fsz(b, List.length(&2, Bk.Term, acc))),
+        ia, Equal.cong(Nat, Nat, z => IP.st.Fsz(a, z), List.length(&2, Bk.Term, I.Cx.pre(b, acc)),
+          IP.st.Fsz(b, List.length(&2, Bk.Term, acc)), ib))
+      Equal.cong(Nat, Nat, z => 1n+z, List.length(&2, Bk.Term, I.Cx.pre(a, I.Cx.pre(b, acc))),
+        IP.st.Fsz(a, IP.st.Fsz(b, List.length(&2, Bk.Term, acc))), ec)
+    case Bk.Term.Tup{+q, +a, +b}:
+      +ib = si.pre.len(b, acc)
+      +ia = si.pre.len(a, I.Cx.pre(b, acc))
+      +ec = Equal.trans(Nat, List.length(&2, Bk.Term, I.Cx.pre(a, I.Cx.pre(b, acc))),
+        IP.st.Fsz(a, List.length(&2, Bk.Term, I.Cx.pre(b, acc))), IP.st.Fsz(a, IP.st.Fsz(b, List.length(&2, Bk.Term, acc))),
+        ia, Equal.cong(Nat, Nat, z => IP.st.Fsz(a, z), List.length(&2, Bk.Term, I.Cx.pre(b, acc)),
+          IP.st.Fsz(b, List.length(&2, Bk.Term, acc)), ib))
+      si.pre.tup.go(Mc.Img.fold(Bk.Term.Tup{q, a, b}), q, a, b, acc, ec)
+    case Bk.Term.Prj{+a}:
+      Equal.cong(Nat, Nat, z => 1n+z, List.length(&2, Bk.Term, I.Cx.pre(a, acc)),
+        IP.st.Fsz(a, List.length(&2, Bk.Term, acc)), si.pre.len(a, acc))
+    case Bk.Term.Enu{_}:
+      {==}
+    case Bk.Term.Lab{_}:
+      {==}
+    case Bk.Term.Mat{_, +a, +b}:
+      +ib = si.pre.len(b, acc)
+      +ia = si.pre.len(a, I.Cx.pre(b, acc))
+      +ec = Equal.trans(Nat, List.length(&2, Bk.Term, I.Cx.pre(a, I.Cx.pre(b, acc))),
+        IP.st.Fsz(a, List.length(&2, Bk.Term, I.Cx.pre(b, acc))), IP.st.Fsz(a, IP.st.Fsz(b, List.length(&2, Bk.Term, acc))),
+        ia, Equal.cong(Nat, Nat, z => IP.st.Fsz(a, z), List.length(&2, Bk.Term, I.Cx.pre(b, acc)),
+          IP.st.Fsz(b, List.length(&2, Bk.Term, acc)), ib))
+      Equal.cong(Nat, Nat, z => 1n+(1n+z), List.length(&2, Bk.Term, I.Cx.pre(a, I.Cx.pre(b, acc))),
+        IP.st.Fsz(a, IP.st.Fsz(b, List.length(&2, Bk.Term, acc))), ec)
+    case Bk.Term.Efq{}:
+      {==}
+    case Bk.Term.Eql{+a, +b, +c}:
+      +ic = si.pre.len(c, acc)
+      +ib = si.pre.len(b, I.Cx.pre(c, acc))
+      +ibc = Equal.trans(Nat, List.length(&2, Bk.Term, I.Cx.pre(b, I.Cx.pre(c, acc))),
+        IP.st.Fsz(b, List.length(&2, Bk.Term, I.Cx.pre(c, acc))), IP.st.Fsz(b, IP.st.Fsz(c, List.length(&2, Bk.Term, acc))),
+        ib, Equal.cong(Nat, Nat, z => IP.st.Fsz(b, z), List.length(&2, Bk.Term, I.Cx.pre(c, acc)),
+          IP.st.Fsz(c, List.length(&2, Bk.Term, acc)), ic))
+      +xacc = Con{Bk.Term.Efq{}, I.Cx.pre(b, I.Cx.pre(c, acc))}
+      +exw = Equal.cong(Nat, Nat, z => 1n+z, List.length(&2, Bk.Term, I.Cx.pre(b, I.Cx.pre(c, acc))),
+        IP.st.Fsz(b, IP.st.Fsz(c, List.length(&2, Bk.Term, acc))), ibc)
+      +ia = si.pre.len(a, xacc)
+      +ea = Equal.trans(Nat, List.length(&2, Bk.Term, I.Cx.pre(a, xacc)),
+        IP.st.Fsz(a, List.length(&2, Bk.Term, xacc)), IP.st.Fsz(a, 1n+IP.st.Fsz(b, IP.st.Fsz(c, List.length(&2, Bk.Term, acc)))),
+        ia, Equal.cong(Nat, Nat, z => IP.st.Fsz(a, z), List.length(&2, Bk.Term, xacc),
+          1n+IP.st.Fsz(b, IP.st.Fsz(c, List.length(&2, Bk.Term, acc))), exw))
+      +e1 = Equal.cong(Nat, Nat, z => 1n+z, List.length(&2, Bk.Term, I.Cx.pre(a, xacc)),
+        IP.st.Fsz(a, 1n+IP.st.Fsz(b, IP.st.Fsz(c, List.length(&2, Bk.Term, acc)))), ea)
+      +es = Equal.sym(Nat, 1n+IP.st.Fsz(a, IP.st.Fsz(b, IP.st.Fsz(c, List.length(&2, Bk.Term, acc)))),
+        IP.st.Fsz(a, 1n+IP.st.Fsz(b, IP.st.Fsz(c, List.length(&2, Bk.Term, acc)))),
+        IP.st.Fsz.succ(a, IP.st.Fsz(b, IP.st.Fsz(c, List.length(&2, Bk.Term, acc)))))
+      Equal.trans(Nat, 1n+List.length(&2, Bk.Term, I.Cx.pre(a, xacc)),
+        1n+IP.st.Fsz(a, 1n+IP.st.Fsz(b, IP.st.Fsz(c, List.length(&2, Bk.Term, acc)))),
+        1n+(1n+IP.st.Fsz(a, IP.st.Fsz(b, IP.st.Fsz(c, List.length(&2, Bk.Term, acc))))),
+        e1, Equal.cong(Nat, Nat, z => 1n+z,
+          IP.st.Fsz(a, 1n+IP.st.Fsz(b, IP.st.Fsz(c, List.length(&2, Bk.Term, acc)))),
+          1n+IP.st.Fsz(a, IP.st.Fsz(b, IP.st.Fsz(c, List.length(&2, Bk.Term, acc)))), es))
+    case Bk.Term.Rfl{}:
+      {==}
+    case Bk.Term.Rwt{+a, +b, +c}:
+      +ic = si.pre.len(c, acc)
+      +ib = si.pre.len(b, I.Cx.pre(c, acc))
+      +ibc = Equal.trans(Nat, List.length(&2, Bk.Term, I.Cx.pre(b, I.Cx.pre(c, acc))),
+        IP.st.Fsz(b, List.length(&2, Bk.Term, I.Cx.pre(c, acc))), IP.st.Fsz(b, IP.st.Fsz(c, List.length(&2, Bk.Term, acc))),
+        ib, Equal.cong(Nat, Nat, z => IP.st.Fsz(b, z), List.length(&2, Bk.Term, I.Cx.pre(c, acc)),
+          IP.st.Fsz(c, List.length(&2, Bk.Term, acc)), ic))
+      +xacc = Con{Bk.Term.Efq{}, I.Cx.pre(b, I.Cx.pre(c, acc))}
+      +exw = Equal.cong(Nat, Nat, z => 1n+z, List.length(&2, Bk.Term, I.Cx.pre(b, I.Cx.pre(c, acc))),
+        IP.st.Fsz(b, IP.st.Fsz(c, List.length(&2, Bk.Term, acc))), ibc)
+      +ia = si.pre.len(a, xacc)
+      +ea = Equal.trans(Nat, List.length(&2, Bk.Term, I.Cx.pre(a, xacc)),
+        IP.st.Fsz(a, List.length(&2, Bk.Term, xacc)), IP.st.Fsz(a, 1n+IP.st.Fsz(b, IP.st.Fsz(c, List.length(&2, Bk.Term, acc)))),
+        ia, Equal.cong(Nat, Nat, z => IP.st.Fsz(a, z), List.length(&2, Bk.Term, xacc),
+          1n+IP.st.Fsz(b, IP.st.Fsz(c, List.length(&2, Bk.Term, acc))), exw))
+      +e1 = Equal.cong(Nat, Nat, z => 1n+z, List.length(&2, Bk.Term, I.Cx.pre(a, xacc)),
+        IP.st.Fsz(a, 1n+IP.st.Fsz(b, IP.st.Fsz(c, List.length(&2, Bk.Term, acc)))), ea)
+      +es = Equal.sym(Nat, 1n+IP.st.Fsz(a, IP.st.Fsz(b, IP.st.Fsz(c, List.length(&2, Bk.Term, acc)))),
+        IP.st.Fsz(a, 1n+IP.st.Fsz(b, IP.st.Fsz(c, List.length(&2, Bk.Term, acc)))),
+        IP.st.Fsz.succ(a, IP.st.Fsz(b, IP.st.Fsz(c, List.length(&2, Bk.Term, acc)))))
+      Equal.trans(Nat, 1n+List.length(&2, Bk.Term, I.Cx.pre(a, xacc)),
+        1n+IP.st.Fsz(a, 1n+IP.st.Fsz(b, IP.st.Fsz(c, List.length(&2, Bk.Term, acc)))),
+        1n+(1n+IP.st.Fsz(a, IP.st.Fsz(b, IP.st.Fsz(c, List.length(&2, Bk.Term, acc))))),
+        e1, Equal.cong(Nat, Nat, z => 1n+z,
+          IP.st.Fsz(a, 1n+IP.st.Fsz(b, IP.st.Fsz(c, List.length(&2, Bk.Term, acc)))),
+          1n+IP.st.Fsz(a, IP.st.Fsz(b, IP.st.Fsz(c, List.length(&2, Bk.Term, acc)))), es))
+
+def si.len.append(-A: Data, xs: List<&2, A>, +ys: List<&2, A>) ->
+  {List.length(&2, A, List.append(&2, A, xs, ys)) == Nat.add(List.length(&2, A, xs), List.length(&2, A, ys)) : Nat}:
+  match xs:
+    case Nil{}:
+      {==}
+    case Con{_, +rest}:
+      +ih = si.len.append(A, rest, ys)
+      Equal.cong(Nat, Nat, z => 1n+z, List.length(&2, A, List.append(&2, A, rest, ys)),
+        Nat.add(List.length(&2, A, rest), List.length(&2, A, ys)), ih)
+
+def si.len.rep(-A: Data, n: Nat, +v: A) -> {List.length(&2, A, List.replicate(A, n, v)) == n : Nat}:
+  match n:
+    case 0n:
+      {==}
+    case 1n+p:
+      Equal.cong(Nat, Nat, z => 1n+z, List.length(&2, A, List.replicate(A, p, v)), p, si.len.rep(A, p, v))
+
+def si.bodies.len(ds: List<&2, Bk.Def>) ->
+  {List.length(&2, Bk.Term, I.Cx.bodies(ds)) == IP.st.Fl(ds, 0n) : Nat}:
+  match ds:
+    case Nil{}:
+      {==}
+    case Con{Bk.Def{_, _, +v, _}, +rest}:
+      +ir = si.bodies.len(rest)
+      +ip = si.pre.len(v, I.Cx.bodies(rest))
+      Equal.trans(Nat, List.length(&2, Bk.Term, I.Cx.pre(v, I.Cx.bodies(rest))),
+        IP.st.Fsz(v, List.length(&2, Bk.Term, I.Cx.bodies(rest))), IP.st.Fsz(v, IP.st.Fl(rest, 0n)),
+        ip, Equal.cong(Nat, Nat, z => IP.st.Fsz(v, z), List.length(&2, Bk.Term, I.Cx.bodies(rest)), IP.st.Fl(rest, 0n), ir))
+
+def si.terms.len(+ds: List<&2, Bk.Def>) ->
+  {List.length(&2, Bk.Term, I.Cx.terms(ds)) == List.length(&2, Cr.Cir.Cell, Mc.Img.cells(ds)) : Nat}:
+  +rep25 = List.replicate(Bk.Term, 25n, Bk.Term.Efq{})
+  +rep281 = List.replicate(Bk.Term, 281n, Bk.Term.Efq{})
+  +tail = List.append(&2, Bk.Term, rep281, I.Cx.bodies(ds))
+  +rest = Con{Bk.Term.Ref{Pg.Program.name.main()}, tail}
+  +e25 = si.len.rep(Bk.Term, 25n, Bk.Term.Efq{})
+  +e281 = si.len.rep(Bk.Term, 281n, Bk.Term.Efq{})
+  +et = si.len.append(Bk.Term, rep281, I.Cx.bodies(ds))
+  +ea = si.len.append(Bk.Term, rep25, rest)
+  +eb = si.bodies.len(ds)
+  +et1 = Equal.trans(Nat, List.length(&2, Bk.Term, tail), Nat.add(List.length(&2, Bk.Term, rep281), List.length(&2, Bk.Term, I.Cx.bodies(ds))),
+    Nat.add(281n, List.length(&2, Bk.Term, I.Cx.bodies(ds))), et,
+    Equal.cong(Nat, Nat, z => Nat.add(z, List.length(&2, Bk.Term, I.Cx.bodies(ds))),
+      List.length(&2, Bk.Term, rep281), 281n, e281))
+  +s1 = Equal.trans(Nat, List.length(&2, Bk.Term, I.Cx.terms(ds)), Nat.add(List.length(&2, Bk.Term, rep25), List.length(&2, Bk.Term, rest)),
+    Nat.add(25n, 1n+List.length(&2, Bk.Term, tail)), ea,
+    Equal.cong(Nat, Nat, z => Nat.add(z, List.length(&2, Bk.Term, rest)),
+      List.length(&2, Bk.Term, rep25), 25n, e25))
+  +s2 = Equal.trans(Nat, List.length(&2, Bk.Term, I.Cx.terms(ds)),
+    Nat.add(25n, 1n+List.length(&2, Bk.Term, tail)),
+    Nat.add(25n, 1n+Nat.add(281n, List.length(&2, Bk.Term, I.Cx.bodies(ds)))), s1,
+    Equal.cong(Nat, Nat, z => Nat.add(25n, 1n+z), List.length(&2, Bk.Term, tail),
+      Nat.add(281n, List.length(&2, Bk.Term, I.Cx.bodies(ds))), et1))
+  +s3 = Equal.trans(Nat, List.length(&2, Bk.Term, I.Cx.terms(ds)),
+    Nat.add(25n, 1n+Nat.add(281n, List.length(&2, Bk.Term, I.Cx.bodies(ds)))),
+    Nat.add(25n, 1n+Nat.add(281n, IP.st.Fl(ds, 0n))), s2,
+    Equal.cong(Nat, Nat, z => Nat.add(25n, 1n+Nat.add(281n, z)),
+      List.length(&2, Bk.Term, I.Cx.bodies(ds)), IP.st.Fl(ds, 0n), eb))
+  Equal.trans(Nat, List.length(&2, Bk.Term, I.Cx.terms(ds)),
+    Nat.add(25n, 1n+Nat.add(281n, IP.st.Fl(ds, 0n))), Nat.add(307n, IP.st.Fl(ds, 0n)), s3, {==})
+
+def si.terms.cells.len(+ds: List<&2, Bk.Def>, +meta: Mc.Img.Trie) ->
+  {List.length(&2, Bk.Term, I.Cx.terms(ds)) == List.length(&2, Cr.Cir.Cell, SI.cells_of(ds, meta)) : Nat}:
+  Equal.trans(Nat, List.length(&2, Bk.Term, I.Cx.terms(ds)), List.length(&2, Cr.Cir.Cell, Mc.Img.cells(ds)),
+    List.length(&2, Cr.Cir.Cell, SI.cells_of(ds, meta)), si.terms.len(ds),
+    Equal.sym(Nat, List.length(&2, Cr.Cir.Cell, SI.cells_of(ds, meta)), List.length(&2, Cr.Cir.Cell, Mc.Img.cells(ds)),
+      SI.cells_of.len(ds, meta)))

@@ -30,6 +30,25 @@ import ./walk.bend as Wk
 def wp.hpick() -> {Wk.wk.switch_pick(Wk.wk.cases(), Wk.wk.leaf(), Cr.Cir.br_table.target(9n, U32.sub(11, 7), 0n)) == Mc.Fn.walk.prj() : Cr.Cir.Stmt}:
   {==}
 
+# the most cells that FN.unpack_pair takes for the term t: 3 for a pair whose
+# first part is a label (the form of a compact word, u32, nat or con: its
+# cell may be compact), else 0 (a T.tup cell, or no pair)
+def wp.ucost_fst(a: Bk.Term) -> Nat:
+  match a:
+    case Bk.Term.Lab{_}:
+      3n
+    case _:
+      0n
+
+def wp.ucost(t: Bk.Term) -> Nat:
+  match t:
+    case Bk.Term.Tup{_, a, _}:
+      wp.ucost_fst(a)
+    case _:
+      0n
+
+# R.unpack.spec, with the budget and the bound of the cells by wp.ucost (the
+# law's statement is to be made this strong; see WALK_MEASURE)
 def wp.UnpackSpec() -> Type:
   @+extra: List<&2, Cr.Cir.Func> -> @+in_func: Bool -> @+x: Hp.Cx -> @+st: Cr.Cir.State -> @+sv: List<&2, U32> ->
   @+L: List<&2, U32> -> @+rs: List<&2, Hp.Rt> -> @+fs: List<&2, A.AF> -> @+chs: List<&2, Hp.Ch> ->
@@ -41,11 +60,11 @@ def wp.UnpackSpec() -> Type:
   @+ho: {R.Unpack.outs(o1, o2, o3, o4, Lg.St.nregs(st)) == True{} : Bool} ->
   @+hb: {Nat.is_le(List.length(&2, Hp.Rt, rs), 64n) == True{} : Bool} ->
   Lg.Tot.go(R.Funcs(extra), in_func, Mc.M.fn_call(Mc.FN.unpack_pair(), [Mc.M.g(s)], [o1, o2, o3, o4], True{}), st,
-    I.Cells.bytes(Hp.Cx.fi(x), 3n+List.length(&2, U32, L)),
+    I.Cells.bytes(Hp.Cx.fi(x), Nat.add(wp.ucost(t), List.length(&2, U32, L))),
     st2 => &L2:List<&2, U32> -> {R.Unpack.res(Lg.St.reg(st2, o1), Lg.St.reg(st2, o2), t) &&
       Hp.H(x, R.Regs.with(st2, sv), L2, R.Unpack.rts(t, Lg.St.reg(st2, o3), Lg.St.reg(st2, o4), rs), fs, chs) &&
-      R.Kept(st, st2, L, [o1, o2, o3, o4]) && Nat.is_le(List.length(&2, U32, L2), 3n+List.length(&2, U32, L)) &&
-      R.Hw(st, st2, Hp.Cx.fi(x), 3n+List.length(&2, U32, L)) && Nat.is_le(R.Stat(st2), R.Stat(st)) &&
+      R.Kept(st, st2, L, [o1, o2, o3, o4]) && Nat.is_le(List.length(&2, U32, L2), Nat.add(wp.ucost(t), List.length(&2, U32, L))) &&
+      R.Hw(st, st2, Hp.Cx.fi(x), Nat.add(wp.ucost(t), List.length(&2, U32, L))) && Nat.is_le(R.Stat(st2), R.Stat(st)) &&
       I.ImgOK.agree(x, Lg.St.cells(st), Lg.St.cells(st2)) == True{} : Bool},
     Lg.No)
 
@@ -440,9 +459,12 @@ def wp.h_chain_at(+x: Hp.Cx, +M: Cr.Cir.State, +RS: List<&2, U32>, +cregs: List<
       Con{Hp.Ch{_, ys2}, chs}}) == True{} : Bool}
   hs
 
-def wp.prj_if_w_proof(unpack_fn: wp.UnpackSpec(), dec_fn: Wk.wk.DecSpec(), rel_fn: Wk.wk.RelSpec(),
+# the live branch (wq != 0): the fast paths of a T.con, T.nat or T.word
+# value, else the general path (FN.unpack_pair)
+def wp.prj_live(unpack_fn: wp.UnpackSpec(), dec_fn: Wk.wk.DecSpec(), rel_fn: Wk.wk.RelSpec(),
   +extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +cregs: List<&2, U32>, +rs: List<&2, Hp.Rt>, +fs: List<&2, A.AF>,
   +chs: List<&2, Hp.Ch>, +st0: Cr.Cir.State, +N: Nat, +h: Bk.Term,
+  ih: Wk.wk.IH(extra, x, cregs, rs, fs, chs, st0, N, Bk.Term.Prj{h}),
   +q: Bk.Quan, +k: Bool, +ax: Bk.Term, +rest: List<&2, A.Ag>, +ca: U32,
   +M: Cr.Cir.State, +L: List<&2, U32>, +tc: U32, +ce: U32, +e: List<&2, A.Ag>, +sc: List<&2, U32>,
   +RS3: List<&2, U32>,
@@ -452,7 +474,44 @@ def wp.prj_if_w_proof(unpack_fn: wp.UnpackSpec(), dec_fn: Wk.wk.DecSpec(), rel_f
   +himg: {Hp.V.img(x, Lg.St.cells(M), tc) == True{} : Bool},
   +hat: {Hp.V.is(Hp.V.at(x, M, tc, 0n), Bk.Term.Prj{h}) == True{} : Bool},
   +hwin: {Hp.ImgOK.within(Hp.V.cells(U32.to_nat(Lg.St.next(M)), Lg.St.cells(M), tc), x) == True{} : Bool},
-  +hn: {Nat.is_le(Nat.add(List.length(&2, U32, L), Nat.add(Nat.mul(2n, Pg.Term.size(Bk.Term.Prj{h})), Wk.wk.pot(Lg.St.cells(M), ca))), 2n+N) == True{} : Bool},
+  +hn: {Nat.is_le(Nat.add(List.length(&2, U32, L), Nat.add(Nat.mul(2n, Pg.Term.size(Bk.Term.Prj{h})), Wk.wk.pot(Con{A.Ag{q, k, ax}, rest}))), 2n+N) == True{} : Bool},
+  +hhw: {R.Hw(st0, M, Hp.Cx.fi(x), N) == True{} : Bool},
+  +hst: {Nat.is_le(R.Stat(M), R.Stat(st0)) == True{} : Bool},
+  +hfx: {Lg.St.fixed(M) == Lg.St.fixed(st0) : Lg.St.Fixed},
+  +hout: {Lg.St.out(M) == Lg.St.out(st0) : List<&2, Word(8n)>},
+  +houtn: {Lg.St.outn(M) == Lg.St.outn(st0) : U32},
+  +h0: {List.get(&2, U32, RS3, 0n) == Some{tc} : Maybe<&2, U32>},
+  +h1: {List.get(&2, U32, RS3, 1n) == Some{ca} : Maybe<&2, U32>},
+  +h2: {List.get(&2, U32, RS3, 2n) == Some{ce} : Maybe<&2, U32>},
+  +h3: {List.get(&2, U32, RS3, 3n) == Some{U32.from_nat(List.length(&2, A.Ag, e))} : Maybe<&2, U32>},
+  +h4: {List.get(&2, U32, RS3, 4n) == Some{0} : Maybe<&2, U32>},
+  +h5: {List.get(&2, U32, RS3, 5n) == Some{ca} : Maybe<&2, U32>},
+  +h6: {List.get(&2, U32, RS3, 6n) == Some{Hp.Fd(2n, Lg.St.cells(M), ca)} : Maybe<&2, U32>},
+  +h7: {List.get(&2, U32, RS3, 7n) == Some{Hp.Qn(Lg.St.cells(M), ca)} : Maybe<&2, U32>},
+  +hlen3: {List.length(&2, U32, RS3) == 17n : Nat},
+  +hzF: {U32.is_zero(Hp.Qn(Lg.St.cells(M), ca)) == False{} : Bool}) ->
+  Lg.Tot.go(R.Funcs(extra), True{}, wp.prj_if_w(), Wk.wk.with_regs(M, RS3),
+    I.Cells.bytes(Hp.Cx.fi(x), N),
+    s2 => Lg.Tot.go(R.Funcs(extra), True{}, Wk.wk.floop(), s2, I.Cells.bytes(Hp.Cx.fi(x), N),
+      s3 => Wk.wk.Q(x, cregs, rs, fs, chs, st0, N,
+        A.AM.walk(Hp.Cx.ds(x), Bk.Term.Prj{h}, e, Con{A.Ag{q, k, ax}, rest}), s3), Lg.No),
+    Lg.No):
+  ?TODO
+
+def wp.prj_if_w_proof(unpack_fn: wp.UnpackSpec(), dec_fn: Wk.wk.DecSpec(), rel_fn: Wk.wk.RelSpec(),
+  +extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +cregs: List<&2, U32>, +rs: List<&2, Hp.Rt>, +fs: List<&2, A.AF>,
+  +chs: List<&2, Hp.Ch>, +st0: Cr.Cir.State, +N: Nat, +h: Bk.Term,
+  ih: Wk.wk.IH(extra, x, cregs, rs, fs, chs, st0, N, Bk.Term.Prj{h}),
+  +q: Bk.Quan, +k: Bool, +ax: Bk.Term, +rest: List<&2, A.Ag>, +ca: U32,
+  +M: Cr.Cir.State, +L: List<&2, U32>, +tc: U32, +ce: U32, +e: List<&2, A.Ag>, +sc: List<&2, U32>,
+  +RS3: List<&2, U32>,
+  +hs: {Hp.H(x, Wk.wk.with_regs(M, cregs), L, rs, fs,
+    Con{Hp.Ch{ce, e}, Con{Hp.Ch{ca, Con{A.Ag{q, k, ax}, rest}}, chs}}) == True{} : Bool},
+  +hsc: {List.length(&2, U32, sc) == 12n : Nat},
+  +himg: {Hp.V.img(x, Lg.St.cells(M), tc) == True{} : Bool},
+  +hat: {Hp.V.is(Hp.V.at(x, M, tc, 0n), Bk.Term.Prj{h}) == True{} : Bool},
+  +hwin: {Hp.ImgOK.within(Hp.V.cells(U32.to_nat(Lg.St.next(M)), Lg.St.cells(M), tc), x) == True{} : Bool},
+  +hn: {Nat.is_le(Nat.add(List.length(&2, U32, L), Nat.add(Nat.mul(2n, Pg.Term.size(Bk.Term.Prj{h})), Wk.wk.pot(Con{A.Ag{q, k, ax}, rest}))), 2n+N) == True{} : Bool},
   +hhw: {R.Hw(st0, M, Hp.Cx.fi(x), N) == True{} : Bool},
   +hst: {Nat.is_le(R.Stat(M), R.Stat(st0)) == True{} : Bool},
   +hfx: {Lg.St.fixed(M) == Lg.St.fixed(st0) : Lg.St.Fixed},
@@ -524,7 +583,7 @@ def wp.prj_if_w_proof(unpack_fn: wp.UnpackSpec(), dec_fn: Wk.wk.DecSpec(), rel_f
         Wk.wk.wr_sreg(M, RS4, 1n),
         Equal.trans(U32, Maybe.default(&2, U32, List.get(&2, U32, RS4, 1n), 0), Maybe.default(&2, U32, Some{ca}, 0), ca,
           Equal.cong(Maybe<&2, U32>, U32, z => Maybe.default(&2, U32, z, 0), List.get(&2, U32, RS4, 1n), Some{ca}, eg1), {==}))
-      +hL = Wk.wk.le_of_hn(List.length(&2, U32, L), Pg.Term.size(Bk.Term.Prj{h}), Wk.wk.pot(Lg.St.cells(M), ca), N, hn,
+      +hL = Wk.wk.le_of_hn(List.length(&2, U32, L), Pg.Term.size(Bk.Term.Prj{h}), Wk.wk.pot(Con{A.Ag{q, k, ax}, rest}), N, hn,
         Wk.wk.size_pos(Bk.Term.Prj{h}))
       +h17 = wp.is_eq17_of_eq(RS4, M, hlen4)
       +h3a = Wk.wk.list_get_set_other(U32, RS3, 4n, 3n, 3, {==})
@@ -554,18 +613,21 @@ def wp.prj_if_w_proof(unpack_fn: wp.UnpackSpec(), dec_fn: Wk.wk.DecSpec(), rel_f
                   hs, hreg2, hreg1),
                 h17, hL, wp.hw_wr(M, RS4, st0, Hp.Cx.fi(x), N, hhw), wp.stat_wr(M, RS4, st0, hst),
                 hfix4, wp.out_wr(M, RS4, st0, hout), wp.outn_wr(M, RS4, st0, houtn), hwn, hres)))))),
-    hzF => ?TODO)
+    hzF => wp.prj_live(unpack_fn, dec_fn, rel_fn, extra, x, cregs, rs, fs, chs, st0, N, h, ih, q, k, ax, rest, ca,
+      M, L, tc, ce, e, sc, RS3, hs, hsc, himg, hat, hwin, hn, hhw, hst, hfx, hout, houtn,
+      h0, h1, h2, h3, h4, h5, h6, h7, hlen3, hzF))
 
 def wp.prj_step(unpack_fn: wp.UnpackSpec(), dec_fn: Wk.wk.DecSpec(), rel_fn: Wk.wk.RelSpec(),
   +extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +cregs: List<&2, U32>, +rs: List<&2, Hp.Rt>, +fs: List<&2, A.AF>,
   +chs: List<&2, Hp.Ch>, +st0: Cr.Cir.State, +N: Nat, +h: Bk.Term,
+  ih: Wk.wk.IH(extra, x, cregs, rs, fs, chs, st0, N, Bk.Term.Prj{h}),
   +M: Cr.Cir.State, +L: List<&2, U32>, +tc: U32, +ce: U32, +e: List<&2, A.Ag>, +ca: U32, +ys: List<&2, A.Ag>, +sc: List<&2, U32>,
   +hs: {Hp.H(x, Wk.wk.with_regs(M, cregs), L, rs, fs, Con{Hp.Ch{ce, e}, Con{Hp.Ch{ca, ys}, chs}}) == True{} : Bool},
   +hsc: {List.length(&2, U32, sc) == 12n : Nat},
   +himg: {Hp.V.img(x, Lg.St.cells(M), tc) == True{} : Bool},
   +hat: {Hp.V.is(Hp.V.at(x, M, tc, 0n), Bk.Term.Prj{h}) == True{} : Bool},
   +hwin: {Hp.ImgOK.within(Hp.V.cells(U32.to_nat(Lg.St.next(M)), Lg.St.cells(M), tc), x) == True{} : Bool},
-  +hn: {Nat.is_le(Nat.add(List.length(&2, U32, L), Nat.add(Nat.mul(2n, Pg.Term.size(Bk.Term.Prj{h})), Wk.wk.pot(Lg.St.cells(M), ca))), 2n+N) == True{} : Bool},
+  +hn: {Nat.is_le(Nat.add(List.length(&2, U32, L), Nat.add(Nat.mul(2n, Pg.Term.size(Bk.Term.Prj{h})), Wk.wk.pot(ys))), 2n+N) == True{} : Bool},
   +hhw: {R.Hw(st0, M, Hp.Cx.fi(x), N) == True{} : Bool},
   +hst: {Nat.is_le(R.Stat(M), R.Stat(st0)) == True{} : Bool},
   +hfx: {Lg.St.fixed(M) == Lg.St.fixed(st0) : Lg.St.Fixed},
@@ -619,7 +681,7 @@ def wp.prj_step(unpack_fn: wp.UnpackSpec(), dec_fn: Wk.wk.DecSpec(), rel_fn: Wk.
       +b2 = Equal.trans(Bool, U32.is_zero(Lg.St.reg(Wk.wk.with_regs(M, RS1), 1n)), U32.is_zero(ca), True{},
         Equal.cong(U32, Bool, z => U32.is_zero(z), Lg.St.reg(Wk.wk.with_regs(M, RS1), 1n), ca, ereg), hca0)
       +hres = K.bool.and_i(I.Mb.is(Lg.Reg(Wk.wk.with_regs(M, RS1), 4n), 2), U32.is_zero(Lg.St.reg(Wk.wk.with_regs(M, RS1), 1n)), b1, b2)
-      +hL = Wk.wk.le_of_hn(List.length(&2, U32, L), Pg.Term.size(Bk.Term.Prj{h}), Wk.wk.pot(Lg.St.cells(M), ca), N, hn,
+      +hL = Wk.wk.le_of_hn(List.length(&2, U32, L), Pg.Term.size(Bk.Term.Prj{h}), Wk.wk.pot(ys), N, hn,
         Wk.wk.size_pos(Bk.Term.Prj{h}))
       Wk.wk.tot_if_t(funcs, True{}, Mc.M.eq(Mc.M.g(1n), Mc.M.c(0)), Mc.M.set(4n, Mc.M.c(2)), wp.prj_else(), S0, b,
         s2 => Lg.Tot.go(funcs, True{}, Wk.wk.floop(), s2, b, Q, Lg.No), Lg.No, 1, he, {==},
@@ -733,13 +795,14 @@ def wp.prj_step(unpack_fn: wp.UnpackSpec(), dec_fn: Wk.wk.DecSpec(), rel_fn: Wk.
             wp.set_seq_wr(funcs, True{}, 6n, Mc.M.f(2n, Mc.M.g(5n)), Mc.M.do([wp.prj_if_w()]),
               M, RS2, b, K, wx, he6, hr6,
               wp.tot_then_nop(funcs, True{}, wp.prj_if_w(), Wk.wk.with_regs(M, RS3), b, K,
-                wp.prj_if_w_proof(unpack_fn, dec_fn, rel_fn, extra, x, cregs, rs, fs, chs, st0, N, h,
+                wp.prj_if_w_proof(unpack_fn, dec_fn, rel_fn, extra, x, cregs, rs, fs, chs, st0, N, h, ih,
                   q, k, ax, rest, ca, M, L, tc, ce, e, sc, RS3, hs, hsc, himg, hat, hwin, hn, hhw, hst, hfx, hout, houtn,
                   h0b, h1b, h2b, h3b, h4b, hget5_3, hget6_3, hget7_3, hlen3))))))
 
 def wp.walk_prj(unpack_fn: wp.UnpackSpec(), dec_fn: Wk.wk.DecSpec(), rel_fn: Wk.wk.RelSpec(),
   +extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +cregs: List<&2, U32>, +rs: List<&2, Hp.Rt>, +fs: List<&2, A.AF>,
-  +chs: List<&2, Hp.Ch>, +st0: Cr.Cir.State, +N: Nat, +h: Bk.Term) ->
+  +chs: List<&2, Hp.Ch>, +st0: Cr.Cir.State, +N: Nat, +h: Bk.Term,
+  ih: Wk.wk.IH(extra, x, cregs, rs, fs, chs, st0, N, Bk.Term.Prj{h})) ->
   Wk.wk.Rec(extra, x, cregs, rs, fs, chs, st0, N, Bk.Term.Prj{h}):
   M => L => tc => ce => e => ca => ys => sc => hs => hsc => himg => hat => hwin => hn => hhw => hst => hfx => hout => houtn => (
     +sub = {Bk.Term.Prj{h} : Bk.Term}
@@ -751,5 +814,5 @@ def wp.walk_prj(unpack_fn: wp.UnpackSpec(), dec_fn: Wk.wk.DecSpec(), rel_fn: Wk.
     +etg = Wk.wk.tag_of(x, M, tc, sub, 11, wp.hk11(), hat, wp.hk2(h))
     +hic = Wk.wk.hic(x, M, cregs, L, rs, fs, Con{Hp.Ch{ce, e}, Con{Hp.Ch{ca, ys}, chs}}, tc, hs, himg)
     Wk.wk.loop_step(R.Funcs(extra), M, RS0, b, Q, tc, 11, {==}, {==}, hic, etg,
-      wp.prj_step(unpack_fn, dec_fn, rel_fn, extra, x, cregs, rs, fs, chs, st0, N, h,
+      wp.prj_step(unpack_fn, dec_fn, rel_fn, extra, x, cregs, rs, fs, chs, st0, N, h, ih,
         M, L, tc, ce, e, ca, ys, sc, hs, hsc, himg, hat, hwin, hn, hhw, hst, hfx, hout, houtn)))

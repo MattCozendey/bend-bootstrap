@@ -10460,7 +10460,3 @@ def wk.walk_tup(+extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +cregs: List<&2, U32>,
               n22 => Empty.absurd(G, wk.u32_not_19_22(tg, hc, n19, n20, n21, n22)))))),
       hf => wk.walk_leaf(extra, x, cregs, rs, fs, chs, st0, N, sub, 10, M, L, tc, ce, e, ca, ys, sc, hs, hsc, himg, hat, hwin, hn, hhw, hst,
         hfx, hout, houtn, {(%hf : {Bool.pick(U32, _, 10, tg) == 10 : U32}; ht) : {tg == 10 : U32}}, {==})))
-
-# Placeholder for incremental verification
-def R.walk.spec(extra, x, st, L, rs, fs, chs, tc, tt, ca, xs, hs, hw, hb):
-  TODO
