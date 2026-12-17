@@ -118,7 +118,9 @@ def sx2.lab.go(
   +st: Cr.Cir.State, +L: List<&2, U32>, +es: List<&2, SS.EnvItem>, +os: List<&2, SS.OwnItem>,
   +p_args: List<&2, El.Arg>, +rs_caller: List<&2, Hp.Rt>, +sp: U32, +fs: List<&2, A.AF>, +bd: SS.Bound, +loop_in: Bool,
   mc: SE.MakeSS(extra) & SS.CtxOk(x, meta, extra, m0, ctx),
-  +hpre: {sx2.Hp(x, meta, nregs, m0, ctx, nr, Cg.Cg.nat_max(nr, 1n+dst), loop_in, st, L, es, os, p_args, rs_caller, sp, fs, bd, dst, Bk.Term.Lab{lk}) == True{} : Bool},
+  +hpre: {SX.sx.Pre(x, meta, nregs, m0, ctx, nr, Cg.Cg.nat_max(nr, 1n+dst), loop_in, st, L, es, os, p_args, rs_caller, sp, fs, bd) &&
+    SE.DstFresh(Cg.Cg.ctx.arity(ctx), nr, dst, es, os) &&
+    SE.ExprNamesOk(Hp.Cx.ks(x), Bk.Term.Lab{lk}) && SS.LiveVarsOk(es, Bk.Term.Lab{lk}, 0n) == True{} : Bool},
   tb: SS.TermBound(Hp.Cx.ds(x), Bk.Term.Lab{lk}, bd)
 ) -> SS.Exec(x, bd, R.Funcs(extra), sx2.lab.s(ctx, lk, dst), st,
        st2 => SS.NonTailPost(x, meta, nregs, SE.se.ctx.self_k(ctx), Cg.Cg.ctx.arity(ctx), nr, dst, False{}, loop_in,
@@ -127,7 +129,23 @@ def sx2.lab.go(
   +mr = Cg.Cg.nat_max(nr, 1n+dst)
   +M = Lg.St.cells(st)
   +hpe = SX.sx.pe.pre(x, meta, nregs, m0, ctx, nr, mr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, bd, dst, Bk.Term.Lab{lk}, hpre)
-  ?TODO
+  +hep = SX.sx.pp.ep(x, meta, nregs, m0, ctx, nr, mr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, bd, hpe)
+  +hvm = sx2.vm_facts(x, meta, nregs, m0, ctx, nr, mr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, bd, hpe)
+  +hvm1 = K.bool.and_l(VM.MetaPrimOkB(x, meta) && VM.RefMetaOkB(x, meta, M), Hp.ImgOK.cg(x, M), hvm)
+  SE.se.op.lab(x, meta, extra, nregs, ctx, nr, dst, lk, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, bd,
+    hep,
+    SX.sx.pe.dst(x, meta, nregs, m0, ctx, nr, mr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, bd, dst, Bk.Term.Lab{lk}, hpre),
+    SX.sx.pe.names(x, meta, nregs, m0, ctx, nr, mr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, bd, dst, Bk.Term.Lab{lk}, hpre),
+    SE.se.op.ctx_ok_frame(x, meta, extra, m0, M, ctx,
+      SX.sx.pp.im(x, meta, nregs, m0, ctx, nr, mr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, bd, hpe),
+      SX.sx.pp.agree(x, meta, nregs, m0, ctx, nr, mr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, bd, hpe),
+      c),
+    tb,
+    SX.sx.pp.mem(x, meta, nregs, m0, ctx, nr, mr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, bd, hpe),
+    mk, SX.sx.bd_room(x, 1n, st, L, bd),
+    K.bool.and_l(VM.MetaPrimOkB(x, meta), VM.RefMetaOkB(x, meta, M), hvm1),
+    K.bool.and_r(VM.MetaPrimOkB(x, meta), VM.RefMetaOkB(x, meta, M), hvm1),
+    K.bool.and_r(VM.MetaPrimOkB(x, meta) && VM.RefMetaOkB(x, meta, M), Hp.ImgOK.cg(x, M), hvm))
 
 def sx2.lab.nt(
   +x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +nregs: Nat, +m0: Cr.Cir.Cells,

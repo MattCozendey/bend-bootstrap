@@ -609,6 +609,13 @@ def ops2.mk_hst(+x: Hp.Cx, +crg: List<&2, U32>, st: Cr.Cir.State, +k: U32, +qv: 
       K.bool.and_i(g2, R.Node.ok(x, R.Make.st(s0, 0n, C), n, ps, t), hc,
         (%e : {_ == True{} : Bool}; hn))
 
+def ops2.and_true_sym(b: Bool) -> {b == Bool.and(b, True{}) : Bool}:
+  match b:
+    case True{}:
+      {==}
+    case False{}:
+      {==}
+
 # Fills
 # -----
 
@@ -866,10 +873,3 @@ def SE.se.op.make_con(x, meta, extra, nregs, self_k, ar, nr, rh, rt, dst, vh, vt
     mp, rm, hic, hdst, hnode)
 
 # Con nodes in the VM view (rt.cn.mk_node, with more roots)
-
-def ops2.and_true_sym(b: Bool) -> {b == Bool.and(b, True{}) : Bool}:
-  match b:
-    case True{}:
-      {==}
-    case False{}:
-      {==}

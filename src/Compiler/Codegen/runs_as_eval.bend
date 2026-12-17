@@ -1597,7 +1597,8 @@ def cg.round.disp(
   hd: SS.DispatchOk(I.Cx.of(ds, k, first), CgMeta(ds), CgExtra(ds), CgTrie(ds)),
   +s: A.AS, +kk: Nat, +S: Nat, +cap: Nat,
   +ok: {A.AS.ok0(ds, s) == True{} : Bool},
-  tb: SS.TermBound(ds, A.AS.term(s), SS.Bound.fin{kk, S, cap})
+  tb: SS.TermBound(ds, A.AS.term(s), SS.Bound.fin{kk, S, cap}),
+  +hpk: {Nat.is_le(Me.Peak(ds, 6144n, S), cap) == True{} : Bool}
 ) -> Mv.Dispatch(CgExtra(ds), I.Cx.of(ds, k, first), s, cap):
   ?TODO
 
@@ -2557,6 +2558,7 @@ def cg.mem_loop(
   +small: {Mc.Img.small(p, 0) == True{} : Bool},
   +he: {Pg.Program.result(ds, El.Eval.steps(n, ds, Pg.Program.start(i))) == Some{o} : Maybe<&2, List<&2, Word(8n)>>},
   +hf: {CgMf(p, ds, CgCells(ds), i, m, k, len, pg, lim, first, n, c) == True{} : Bool},
+  +hc6: {c == 6144n : Nat},
   +hlim: CgLimOk(no_oom, p, ds, i, k, pg, lim, first, n),
   +hk: {Nat.is_le(kk, lim_k) == True{} : Bool},
   +hw: {Nat.is_lt(A.AS.w(s), b) == True{} : Bool},
@@ -2588,13 +2590,15 @@ def cg.mem_loop(
           cg.round.disp(p, ds, i, m, k, len, pg, lim, first, rd, small, hstart,
             cg.dispatch.ok(p, ds, i, m, k, len, pg, lim, first, rd, small, hstart), s, kk, S, cap,
             K.bool.and_r(R.MInv(x, st, s), A.AS.ok0(ds, s), j),
-            cg.term_bound(p, ds, i, n, jj, kk, o, A.AS.term(s), cap, rd, he, hjk, ht)), j,
+            cg.term_bound(p, ds, i, n, jj, kk, o, A.AS.term(s), cap, rd, he, hjk, ht),
+            {(%hc6 : {Nat.is_le(Me.Peak(ds, _, S), cap) == True{} : Bool}; LgP.lg.le_refl(cap)) :
+              {Nat.is_le(Me.Peak(ds, 6144n, S), cap) == True{} : Bool}}), j,
           cg.term_bound(p, ds, i, n, jj, kk, o, A.AS.term(s), cap, rd, he, hjk, ht), hnd, hm),
         +f0 => ok0 =>
           cg.done.r(Cr.Cir.exec.with(f0, funcs, Mc.Mach.round(), st), no_oom, funcs, f0, x, meta, st, s, cap, kk, o, {==}, ok0, e,
             z => cg.oom.handler(no_oom, p, ds, i, m, k, len, pg, lim, first, n, o, c, jj, kk, st, s, rd, he, hf, hlim, hjk, hs, iv, z),
             +u => +s2 => +er => +j2 => +rm => +eq => lt =>
-              cg.mem_loop(0n, c2, no_oom, p, ds, i, m, k, len, pg, lim, first, n, o, c, jj, kk, u, s2, rd, small, he, hf, hlim, hk,
+              cg.mem_loop(0n, c2, no_oom, p, ds, i, m, k, len, pg, lim, first, n, o, c, jj, kk, u, s2, rd, small, he, hf, hc6, hlim, hk,
                 cg.lt.step(A.AS.w(s2), A.AS.w(s), c2, lt, hw),
                 (%Equal.sym(Bk.Term, A.AS.term(s2), A.AS.term(s), eq) :
                   {Pg.Program.result(ds, C.CSteps(kk, ds, Some{_})) == Some{o} : Maybe<&2, List<&2, Word(8n)>>}; e), hjk,
@@ -2625,13 +2629,15 @@ def cg.mem_loop(
           cg.round.disp(p, ds, i, m, k, len, pg, lim, first, rd, small, hstart,
             cg.dispatch.ok(p, ds, i, m, k, len, pg, lim, first, rd, small, hstart), s, kk, S, cap,
             K.bool.and_r(R.MInv(x, st, s), A.AS.ok0(ds, s), j),
-            cg.term_bound(p, ds, i, n, jj, kk, o, A.AS.term(s), cap, rd, he, hjk, ht)), j,
+            cg.term_bound(p, ds, i, n, jj, kk, o, A.AS.term(s), cap, rd, he, hjk, ht),
+            {(%hc6 : {Nat.is_le(Me.Peak(ds, _, S), cap) == True{} : Bool}; LgP.lg.le_refl(cap)) :
+              {Nat.is_le(Me.Peak(ds, 6144n, S), cap) == True{} : Bool}}), j,
           cg.term_bound(p, ds, i, n, jj, kk, o, A.AS.term(s), cap, rd, he, hjk, ht), hnd, hm),
         +f0 => ok0 =>
           cg.done.r(Cr.Cir.exec.with(f0, funcs, Mc.Mach.round(), st), no_oom, funcs, f0, x, meta, st, s, cap, kk, o, {==}, ok0, e,
             z => cg.oom.handler(no_oom, p, ds, i, m, k, len, pg, lim, first, n, o, c, jj, kk, st, s, rd, he, hf, hlim, hjk, hs, iv, z),
             +u => +s2 => +er => +j2 => +rm => +eq => lt =>
-              cg.mem_loop(1n+q, c2, no_oom, p, ds, i, m, k, len, pg, lim, first, n, o, c, jj, kk, u, s2, rd, small, he, hf, hlim, hk,
+              cg.mem_loop(1n+q, c2, no_oom, p, ds, i, m, k, len, pg, lim, first, n, o, c, jj, kk, u, s2, rd, small, he, hf, hc6, hlim, hk,
                 cg.lt.step(A.AS.w(s2), A.AS.w(s), c2, lt, hw),
                 (%Equal.sym(Bk.Term, A.AS.term(s2), A.AS.term(s), eq) :
                   {Pg.Program.result(ds, C.CSteps(kk, ds, Some{_})) == Some{o} : Maybe<&2, List<&2, Word(8n)>>}; e), hjk,
@@ -2645,7 +2651,7 @@ def cg.mem_loop(
                 Equal.trans(Nat, Nat.add(jj, Nat.add(1n+sm, Nat.sub(kk, 1n+sm))), Nat.add(jj, kk), n,
                   Equal.cong(Nat, Nat, z => Nat.add(jj, z), Nat.add(1n+sm, Nat.sub(kk, 1n+sm)), kk, cg.sub.add(1n+sm, kk, hle)), hjk))
               cg.mem_loop(q, 1n+A.AS.w(s2), no_oom, p, ds, i, m, k, len, pg, lim, first, n, o, c,
-                Nat.add(jj, 1n+sm), Nat.sub(kk, 1n+sm), u, s2, rd, small, he, hf, hlim,
+                Nat.add(jj, 1n+sm), Nat.sub(kk, 1n+sm), u, s2, rd, small, he, hf, hc6, hlim,
                 cg.sub.le(sm, kk, q, hle, hk), cg.lt.succ(A.AS.w(s2)),
                 cg.step.rem(ds, A.AS.term(s), A.AS.term(s2), sm, kk, o, es, hle, e), hjk2,
                 cg.mem.next(p, ds, CgCells(ds), funcs, i, k, pg, lim, first, n, c, jj, f0, st, s, u, Nat.add(jj, 1n+sm), s2, hs, rm, er,
@@ -2750,25 +2756,31 @@ def cg.run.r.next(
   +st0 = CgSt0(CgCells(ds), first, k, pg, lim, i)
   +st1 = R.Mode0(st)
   +s0 = {A.AS{False{}, Pg.Program.start(i), []} : A.AS}
-  +c = Me.Stat(st1)
+  +c0 = Me.Stat(st1)
+  +c = {6144n : Nat}
+  +S = Pg.Program.largest(p, i, kk)
+  +R0 = Nat.add(16n, Nat.add(Nat.add(Nat.mul(3n, S), Me.Half(S)), Nat.mul(4n, Me.Defs.big(ds))))
   +him = cg.input.mem(p, ds, i, m, k, len, pg, lim, first, kk, rd, small, s, f1, st, er)
-  +hc = K.bool.and_l(Nat.is_le(c, 6144n), Nat.is_le(Me.Mem.cells(st1), Me.Peak(ds, c, Pg.Program.largest(p, i, kk))), him)
-  +hm = K.bool.and_r(Nat.is_le(c, 6144n), Nat.is_le(Me.Mem.cells(st1), Me.Peak(ds, c, Pg.Program.largest(p, i, kk))), him)
+  +hc = K.bool.and_l(Nat.is_le(c0, 6144n), Nat.is_le(Me.Mem.cells(st1), Me.Peak(ds, c0, S)), him)
+  +hm0 = K.bool.and_r(Nat.is_le(c0, 6144n), Nat.is_le(Me.Mem.cells(st1), Me.Peak(ds, c0, S)), him)
+  +hpk = MeI.me.fromT(Nat.is_le(Me.Peak(ds, c0, S), Me.Peak(ds, c, S)),
+    N.add_mono(c0, c, R0, R0, N.toLe(c0, c, hc), N.le_refl(R0)))
+  +hm = cg.le.trans(Me.Mem.cells(st1), Me.Peak(ds, c0, S), Me.Peak(ds, c, S), hm0, hpk)
   +el = Equal.trans(Nat, Lg.Lim(st1), Lg.Lim(st), Lg.Lim(st0), cg.mode0.lim(st),
     LgP.lg.lim.eq(st, st0, Lg.frame.fixed.go(f1, CgFuncs(ds), False{}, Mc.M.input(), st0, st, er)))
-  +hs0 = K.bool.and_i(C.Tm.is(Some{Pg.Program.start(i)}, Pg.Program.start(i)) && Nat.is_eq(Lg.Lim(st1), Lg.Lim(st0)) && Nat.is_le(c, c),
-    Nat.is_le(Me.Mem.cells(st1), Me.Peak(ds, c, Pg.Program.largest(p, i, kk))),
-    K.bool.and_i(C.Tm.is(Some{Pg.Program.start(i)}, Pg.Program.start(i)) && Nat.is_eq(Lg.Lim(st1), Lg.Lim(st0)), Nat.is_le(c, c),
+  +hs0 = K.bool.and_i(C.Tm.is(Some{Pg.Program.start(i)}, Pg.Program.start(i)) && Nat.is_eq(Lg.Lim(st1), Lg.Lim(st0)) && Nat.is_le(c0, c),
+    Nat.is_le(Me.Mem.cells(st1), Me.Peak(ds, c, S)),
+    K.bool.and_i(C.Tm.is(Some{Pg.Program.start(i)}, Pg.Program.start(i)) && Nat.is_eq(Lg.Lim(st1), Lg.Lim(st0)), Nat.is_le(c0, c),
       K.bool.and_i(C.Tm.is(Some{Pg.Program.start(i)}, Pg.Program.start(i)), Nat.is_eq(Lg.Lim(st1), Lg.Lim(st0)),
         C.term.is_eq_refl(Pg.Program.start(i)),
         (%el : {Nat.is_eq(Lg.Lim(st1), _) == True{} : Bool}; K.nat.is_eq_refl(Lg.Lim(st1)))),
-      LgP.lg.le_refl(c)), hm)
+      hc), hm)
   +ec = Equal.trans(Maybe<&2, List<&2, Word(8n)>>, Pg.Program.result(ds, C.CSteps(kk, ds, Some{Pg.Program.start(i)})),
     Pg.Program.result(ds, El.Eval.steps(kk, ds, Pg.Program.start(i))), Some{o}, cg.cs.eval(ds, i, kk), e)
   cg.run.r.wrap(no_oom, ds, o, f1, st0, st, er, cg.hr0(ds, i, k, first, st, iv),
     cg.mem_loop(kk, 1n+A.AS.w(s0), no_oom, p, ds, i, m, k, len, pg, lim, first, kk, o, c, 0n, kk, st1, s0,
       rd, small, e,
-      K.bool.and_i(I.Start(CgCells(ds), i, m, k, len, pg, lim, first), Nat.is_le(c, 6144n), s, hc), hlim,
+      K.bool.and_i(I.Start(CgCells(ds), i, m, k, len, pg, lim, first), Nat.is_le(c, 6144n), s, LgP.lg.le_refl(c)), {==}, hlim,
       LgP.lg.le_refl(kk), cg.lt.succ(A.AS.w(s0)), ec, {==}, hs0, cg.j0(ds, i, k, first, st, iv)))
 
 def cg.run.r(

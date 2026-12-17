@@ -4504,6 +4504,7 @@ law se.op.ref_call_direct_tail:
   for hst: Or(SS.Steps0B(Hp.Cx.ds(x), target, SS.CallTerm(hk, vargs), bd),
     SS.Eval.stuck(Hp.Cx.ds(x), target) & SS.Eval.stuck(Hp.Cx.ds(x), SS.CallTerm(hk, vargs)))
   for tb: SS.TermBound(Hp.Cx.ds(x), target, bd)
+  for hfr: SS.FRoom(x, rs_caller, fs, bd)
   for +hmem: {SS.MemOk(x, st, st, L, bd) == True{} : Bool}
   SS.Exec(x, bd, R.Funcs(extra),
     Mc.M.do([
@@ -6055,17 +6056,16 @@ def se.hic.im307(+x: Hp.Cx, +meta: Mc.Img.Trie, +m: Cr.Cir.Cells, +rm: VM.RefMet
   K.bool.and_l(U32.is_le(307, Hp.Cx.im(x)), VM.TblF3Low(25n, Mc.I.table(), m),
     K.bool.and_l(U32.is_le(307, Hp.Cx.im(x)) && VM.TblF3Low(25n, Mc.I.table(), m), VM.RefMetaOk.go(Hp.Cx.img(x), x, meta, m, 0n), rm))
 
-def se.hic.agree(+x: Hp.Cx, +m: Cr.Cir.Cells, +m2: Cr.Cir.Cells,
+def se.hic.agree_w(+x: Hp.Cx, +meta: Mc.Img.Trie, +m: Cr.Cir.Cells, +m2: Cr.Cir.Cells,
   +h307: {U32.is_le(307, Hp.Cx.im(x)) == True{} : Bool},
-  +hic: {Hp.ImgOK.cg(x, m) == True{} : Bool},
+  +hic: {Hp.ImgOK.cgw(x, meta, m) == True{} : Bool},
   +hag: {I.ImgOK.agree(x, m, m2) == True{} : Bool}) ->
-  {Hp.ImgOK.cg(x, m2) == True{} : Bool}:
-  +meta = Hp.CgMeta(Hp.Cx.ds(x))
+  {Hp.ImgOK.cgw(x, meta, m2) == True{} : Bool}:
   +m0 = Hp.ImgOK.img0(x)
   +n2 = Nat.sub(U32.to_nat(Hp.Cx.im(x)), 307n)
   +p = I.ImgOK.agree.go(282n, 1, m, m2) && I.ImgOK.agree.tbl(25n, Mc.I.table(), m, m2) && I.ImgOK.agree.go(n2, Mc.I.book(), m, m2)
-  se.dc.or_elim(U32.is_lt(Hp.Cx.im(x), 307), p, {Hp.ImgOK.cg(x, m2) == True{} : Bool}, hag,
-    hlt => K.bool.ff({Hp.ImgOK.cg(x, m2) == True{} : Bool},
+  se.dc.or_elim(U32.is_lt(Hp.Cx.im(x), 307), p, {Hp.ImgOK.cgw(x, meta, m2) == True{} : Bool}, hag,
+    hlt => K.bool.ff({Hp.ImgOK.cgw(x, meta, m2) == True{} : Bool},
       Equal.trans(Bool, False{}, U32.is_le(307, Hp.Cx.im(x)), True{},
         Equal.sym(Bool, U32.is_le(307, Hp.Cx.im(x)), False{}, RP.pr.u32_lt_not_le(Hp.Cx.im(x), 307, hlt)), h307)),
     ha => (
@@ -6077,6 +6077,13 @@ def se.hic.agree(+x: Hp.Cx, +m: Cr.Cir.Cells, +m2: Cr.Cir.Cells,
       K.bool.and_i(Hp.ImgOK.snap.go(282n, 1, True{}, x, meta, m0, m2), Hp.ImgOK.snap.go(n2, Mc.I.book(), True{}, x, meta, m0, m2),
         se.hic.go(282n, 1, True{}, x, meta, m0, m, m2, s1, ha1),
         se.hic.go(n2, Mc.I.book(), True{}, x, meta, m0, m, m2, s2, ha3))))
+
+def se.hic.agree(+x: Hp.Cx, +m: Cr.Cir.Cells, +m2: Cr.Cir.Cells,
+  +h307: {U32.is_le(307, Hp.Cx.im(x)) == True{} : Bool},
+  +hic: {Hp.ImgOK.cg(x, m) == True{} : Bool},
+  +hag: {I.ImgOK.agree(x, m, m2) == True{} : Bool}) ->
+  {Hp.ImgOK.cg(x, m2) == True{} : Bool}:
+  se.hic.agree_w(x, Hp.CgMeta(Hp.Cx.ds(x)), m, m2, h307, hic, hag)
 
 # the three facts, moved from m to m2
 def se.g.move(+x: Hp.Cx, +meta: Mc.Img.Trie, +m: Cr.Cir.Cells, +m2: Cr.Cir.Cells,
@@ -6104,6 +6111,7 @@ def se.g.ic(+x: Hp.Cx, +meta: Mc.Img.Trie, +st0: Cr.Cir.State, +st: Cr.Cir.State
   +hsa: {SS.SameFixed(st0, st) && I.ImgOK.agree(x, Lg.St.cells(st0), Lg.St.cells(st)) == True{} : Bool}) ->
   {Hp.ImgOK.cg(x, Lg.St.cells(st)) == True{} : Bool}:
   se.hic.agree(x, Lg.St.cells(st0), Lg.St.cells(st), se.hic.im307(x, meta, Lg.St.cells(st0), rm0), hic0, se.g.agree(x, st0, st, hsa))
+
 
 def se.dec.exec(+x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +nregs: Nat,
   +st: Cr.Cir.State, +L: List<&2, U32>, +rs: List<&2, Hp.Rt>, +sp: U32, +fs: List<&2, A.AF>,
@@ -8469,6 +8477,7 @@ def se.var.core(+x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +n
   hinc: IncSS(extra),
   +mp: VM.MetaPrimOk(x, meta),
   +rm: VM.RefMetaOk(x, meta, Lg.St.cells(st)),
+  +hic: {Hp.ImgOK.cg(x, Lg.St.cells(st)) == True{} : Bool},
   +hlt: {Nat.is_lt(dst, Lg.St.nregs(st)) == True{} : Bool},
   +hrlt: {Nat.is_lt(r, Lg.St.nregs(st)) == True{} : Bool},
   +hh: {SS.CgH(x, meta, nregs, st, L, R, sp, fs, []) == True{} : Bool},
@@ -8499,10 +8508,18 @@ def se.var.core(+x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +n
       +hvc1 : {Hp.V.all.in(vc, x, s1, L) == True{} : Bool} =
         (%se.tr.all_in_eq(vc, x, s1, s0, L, {==}) : {_ == True{} : Bool}; hvc)
       +hv1 = K.bool.and_i(SS.V.held.at(x, meta, s1, cr, 0n, t) && Hp.V.in(x, s1, L, cr), Hp.V.all.in(vc, x, s1, L), hvab, hvc1)
-      +rm1 : VM.RefMetaOk(x, meta, Lg.St.cells(s1)) = rm
-      td = hinc(x, meta, nregs, s1, L, R, sp, fs, dst, cr, 0n, t, mp, rm1)
-      ?TODO
-
+      td = hinc(x, meta, nregs, s1, L, R, sp, fs, dst, cr, 0n, t, mp, rm, hic, hh1, hreg1, hv1, hb)
+      ex1 = se.exec.of_tot(x, bd, F, Mc.M.inc(dst), s1, 0n,
+        s2 => {se.inc_b(x, meta, nregs, L, R, sp, fs, cr, t, s1, s2) == True{} : Bool} & {Lg.St.regs(s2) == Lg.St.regs(s1) : List<&2, U32>}, se.bdle0(x, bd), td)
+      ex2 = se.exec.wk(x, bd, F, Mc.M.inc(dst), s1,
+        s2 => {se.inc_b(x, meta, nregs, L, R, sp, fs, cr, t, s1, s2) == True{} : Bool} & {Lg.St.regs(s2) == Lg.St.regs(s1) : List<&2, U32>},
+        s2 => SS.Exec(x, bd, F, Cr.Cir.Stmt.nop{}, s2, Q),
+        +s2 => pq => se.var.core.k(x, meta, extra, nregs, dst, r, t, s0, L, R, sp, fs, bd, hmem, Q, k, s2, pq),
+        ex1)
+      se.exec.seq(x, bd, F, Mc.M.set(dst, Mc.M.g(r)), Mc.M.do([Mc.M.inc(dst)]), s0, Q,
+        se.exec.set(x, bd, F, dst, Mc.M.g(r), s0, cr, s => SS.Exec(x, bd, F, Mc.M.do([Mc.M.inc(dst)]), s, Q),
+          Lg.reg.some(s0, r, hrlt), hlt,
+          se.exec.seq(x, bd, F, Mc.M.inc(dst), Cr.Cir.Stmt.nop{}, s1, Q, ex2)))
 
 def se.env_reg_lt(+ar: Nat, +nr: Nat, +r: Nat, +h: {SS.EnvRegValid(ar, nr, r) == True{} : Bool},
   +ha: {Nat.is_le(Cg.Cg.r.first(ar), nr) == True{} : Bool}) -> {Nat.is_lt(r, nr) == True{} : Bool}:
@@ -8644,6 +8661,7 @@ def se.var.go(+x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +nre
   +sp: U32, +fs: List<&2, A.AF>, +bd: SS.Bound, hinc: IncSS(extra),
   +mp: VM.MetaPrimOk(x, meta),
   +rm: VM.RefMetaOk(x, meta, Lg.St.cells(st)),
+  +hic: {Hp.ImgOK.cg(x, Lg.St.cells(st)) == True{} : Bool},
   +ha1: {Nat.is_le(Cg.Cg.r.first(ar), nr) == True{} : Bool},
   +hnr: {Nat.is_le(nr, nregs) == True{} : Bool},
   +hh: {SS.CgH(x, meta, nregs, st, L, R, sp, fs, []) == True{} : Bool},
@@ -8674,7 +8692,7 @@ def se.var.go(+x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +nre
         se.nat_lt_irrefl_of(ar, 7n+ar, se.nat_lt_add7(ar),
           (%K.nat.is_eq_ok(dst, ar, eq) : {Nat.is_le(7n+ar, _) == True{} : Bool}; hd1))),
       +hf => hf)
-  se.var.core(x, meta, extra, nregs, dst, r, t, st, L, R, sp, fs, bd, hinc, mp, rm, hlt, hrlt, hh, hv, hb, hmem, Q, k(hlt, hne))
+  se.var.core(x, meta, extra, nregs, dst, r, t, st, L, R, sp, fs, bd, hinc, mp, rm, hic, hlt, hrlt, hh, hv, hb, hmem, Q, k(hlt, hne))
 
 def se.op.var(x, meta, extra, nregs, ctx, nr, dst, r, t, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, bd,
   hpre, hdst, hr, hvt, tb, hb, hinc, hmem, mp, rm, hic):
@@ -8712,7 +8730,7 @@ def se.op.var(x, meta, extra, nregs, ctx, nr, dst, r, t, loop_in, st, L, es, os,
         Hp.V.all.in(Hp.V.cells(U32.to_nat(Lg.St.next(st)), Lg.St.cells(st), Lg.St.reg(st, r)), x, st, L)
       +hv = K.bool.and_l(v3, El.Eval.vals(Hp.Cx.ds(x), t, False{}), hvt)
       +hvv = K.bool.and_r(v3, El.Eval.vals(Hp.Cx.ds(x), t, False{}), hvt)
-      se.var.go(x, meta, extra, nregs, ar, nr, dst, r, t, st, L, RR, sp, fs, bd, hinc, mp, rm, ha1, hnr, hh,
+      se.var.go(x, meta, extra, nregs, ar, nr, dst, r, t, st, L, RR, sp, fs, bd, hinc, mp, rm, hic, ha1, hnr, hh,
         K.bool.and_l(d1, d2, e2), K.bool.and_r(d1, d2, e2), hr, hv, hb, hmem,
         s2 => SS.NonTailPost(x, meta, nregs, k0, ar, nr, dst, False{}, loop_in, st, os, p_args, rs_caller, sp, fs, t, bd, s2),
         +hlt => +hne => +s2 => +h2 => +he =>
@@ -8751,7 +8769,7 @@ def se.op.q0_var(x, meta, extra, nregs, ctx, nr, dst, r, t, loop_in, st, L, es, 
       +d4 = Bool.not(K.Has(SS.EnvItems.regs(es), dst))
       +e3 = K.bool.and_l(d1 && d2 && d3, d4, hdst)
       +e2 = K.bool.and_l(d1 && d2, d3, e3)
-      se.var.go(x, meta, extra, nregs, ar, nr, dst, r, t, st, L, RR, sp, fs, bd, hinc, mp, rm, ha1, hnr, hh,
+      se.var.go(x, meta, extra, nregs, ar, nr, dst, r, t, st, L, RR, sp, fs, bd, hinc, mp, rm, hic, ha1, hnr, hh,
         K.bool.and_l(d1, d2, e2), K.bool.and_r(d1, d2, e2), hr, hvt, hb, hmem,
         s2 => {SS.SameFixed(st, s2) && I.ImgOK.agree(x, Lg.St.cells(st), Lg.St.cells(s2)) == True{} : Bool} &
           (&L2:List<&2, U32> ->

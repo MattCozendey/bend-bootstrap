@@ -4837,7 +4837,7 @@ def st.wrap_body_ok(
           K.bool.and_i(Nat.is_eq(ar, ar) && Nat.is_le(Cg.Cg.r.first(ar), nregs), True{},
             K.bool.and_i(Nat.is_eq(ar, ar), Nat.is_le(Cg.Cg.r.first(ar), nregs), K.nat.is_eq_refl(ar), hnregs), {==}), {==})
       (hhead, ({==}, ({==},
-        st => L => p_args => rs_caller => sp => fs => bd => hpar => hh0 => tb0 =>
+        st => L => p_args => rs_caller => sp => fs => bd => hpar => hh0 => tb0 => hfr =>
           st.wrap_body_noloop(x, meta, extra, nregs, sk, ar, qm, body, hnregs,
             st.copies_one(BodyOk(x, meta, extra, nregs, sk, ar, qm, False{}, body), hboks(1n)), st, L, p_args, rs_caller, sp, fs, bd, hpar, hh0, tb0))))
     case True{}:
@@ -4846,7 +4846,7 @@ def st.wrap_body_ok(
           K.bool.and_i(Nat.is_eq(ar, ar) && Nat.is_le(Cg.Cg.r.first(ar), nregs), True{},
             K.bool.and_i(Nat.is_eq(ar, ar), Nat.is_le(Cg.Cg.r.first(ar), nregs), K.nat.is_eq_refl(ar), hnregs), {==}), {==})
       (hhead, ({==}, ({==},
-        st => L => p_args => rs_caller => sp => fs => bd => hpar => hh0 => tb0 =>
+        st => L => p_args => rs_caller => sp => fs => bd => hpar => hh0 => tb0 => hfr =>
           st.wrap_body_loop(x, meta, extra, nregs, sk, ar, qm, body, hnregs, hboks, st, L, p_args, rs_caller, sp, fs, bd, hpar, hh0, tb0))))
 
 # =============================================================================
@@ -5467,8 +5467,10 @@ def st.dispatch_call_fn_go(
     {SS.ParamsOk(Hp.Cx.ds(x), ar, qm, pa0) == True{} : Bool} ->
     {SS.CgH(x, meta, fnregs, st0, L0, List.append(&2, Hp.Rt, SS.ParamRts(st0, pa0), rc0), sp0, fs0, []) == True{} : Bool} ->
     SS.TermBound(Hp.Cx.ds(x), SS.CallTerm(k, pa0), bd0) ->
+    SS.FRoom(x, rc0, fs0, bd0) ->
     SS.Exec(x, bd0, R.Funcs(extra), fbody, st0, st2 => SS.FuncPost(x, meta, fnregs, k, ar, st0, pa0, rc0, sp0, fs0, bd0, st2)),
   tb0: SS.TermBound(Hp.Cx.ds(x), SS.CallTerm(k, p_args), bd),
+  hfr: SS.FRoom(x, rs_caller, fs, bd),
   da: &vals:List<&2, U32> ->
         {Cr.Cir.eval.many(True{}, Cg.Cg.dispatch_args(ar), st) == Some{vals} : Maybe<&2, List<&2, U32>>} &
         {Nat.is_eq(List.length(&2, U32, vals), ar) == True{} : Bool} &
@@ -5502,7 +5504,7 @@ def st.dispatch_call_fn_go(
   st.exec.call(x, bd, st, R.Funcs(extra), fidx, Cg.Cg.dispatch_args(ar), 5n, 6n, ar, fnregs, fbody, vals,
     st2 => SS.FuncPost(x, meta, fnregs, k, ar, s_cal, p_args, rs_caller, sp, fs, bd, st2), Q_disp,
     hget_f3, heval, hlen_v, hfnr, hc5, hc6,
-    fexec(s_cal, L, p_args, rs_caller, sp, fs, bd, hpar, hh_cal, tb0),
+    fexec(s_cal, L, p_args, rs_caller, sp, fs, bd, hpar, hh_cal, tb0, hfr),
     st2 => fp2 =>
       st.pair_elim({SS.SameFixed(s_cal, st2) && I.ImgOK.agree(x, Lg.St.cells(s_cal), Lg.St.cells(st2)) == True{} : Bool},
         SS.FuncPost.of(U32.to_nat(Lg.St.reg(st2, Cg.Cg.r.st(ar))), x, meta, fnregs, k, Lg.St.reg(st2, Cg.Cg.r.res(ar)), s_cal, p_args, rs_caller, sp, fs, bd, st2),
@@ -5569,7 +5571,8 @@ def st.dispatch_call_fn(
   +hn7: {Nat.is_le(7n, Lg.St.nregs(st)) == True{} : Bool},
   +hget_f2: {List.get(&2, Cr.Cir.Func, R.Funcs(extra), U32.to_nat(fidx)) == Some{fn} : Maybe<&2, Cr.Cir.Func>},
   hfok: SS.FuncOk(x, meta, extra, fn, k, ar, qm),
-  tb0: SS.TermBound(Hp.Cx.ds(x), SS.CallTerm(k, p_args), bd)
+  tb0: SS.TermBound(Hp.Cx.ds(x), SS.CallTerm(k, p_args), bd),
+  hfr: SS.FRoom(x, rs_caller, fs, bd)
 ) -> SS.Exec(x, bd, R.Funcs(extra), Mc.M.fn_call(fidx, Cg.Cg.dispatch_args(ar), [5n, 6n], True{}), st,
        st2 => {SS.SameFixed(st, st2) && I.ImgOK.agree(x, Lg.St.cells(st), Lg.St.cells(st2)) == True{} : Bool} &
          SS.DispatchPost.of(U32.to_nat(Lg.St.reg(st2, 5n)), x, meta, 7n, k, Lg.St.reg(st2, 6n), st, p_args, rs_caller, sp, fs, bd, st2)):
@@ -5595,7 +5598,7 @@ def st.dispatch_call_fn(
       +hlen_p = K.nat.is_eq_ok(List.length(&2, El.Arg, p_args), ar,
         K.bool.and_l(Nat.is_eq(List.length(&2, El.Arg, p_args), ar), SS.ArgsMatchMask(Hp.Cx.ds(x), p_args, qm, 0n), hpar))
       st.dispatch_call_fn_go(x, meta, extra, k, ar, qm, fidx, st, L, p_args, rs_caller, sp, fs, bd, fnregs, fbody,
-        hpar, hh0, hn7, hfnr, hfnr_ar, hget_f3, fexec, tb0,
+        hpar, hh0, hn7, hfnr, hfnr_ar, hget_f3, fexec, tb0, hfr,
         st.dispatch_args_ok(st, ar, fnregs, p_args, har_lo, har_hi, hlen_p, hn7))
 
 def st.make_dispatch_nil_body(
@@ -5635,6 +5638,7 @@ def st.make_dispatch_con_pick(
   +hbr_eq: {Cr.Cir.br_table.target(List.length(&2, Cr.Cir.Stmt, sw_cases), U32.sub(cid, 1), 0n) == idx : Nat},
   hfok: SS.FuncOk(x, meta, extra, fn, k, ar, qm),
   tb0: SS.TermBound(Hp.Cx.ds(x), SS.CallTerm(k, p_args), bd),
+  hfr: SS.FRoom(x, rs_caller, fs, bd),
   pk: &fidx:U32 ->
         {U32.to_nat(fidx) == 8n+idx : Nat} &
         {st.switch_pick(sw_cases, idx, Mc.M.set(5n, Mc.M.c(4))) ==
@@ -5654,7 +5658,7 @@ def st.make_dispatch_con_pick(
     {SS.SameFixed(st, st2) && I.ImgOK.agree(x, Lg.St.cells(st), Lg.St.cells(st2)) == True{} : Bool} &
     SS.DispatchPost.of(U32.to_nat(Lg.St.reg(st2, 5n)), x, meta, 7n, k, Lg.St.reg(st2, 6n), st, p_args, rs_caller, sp, fs, bd, st2)
   hcall = st.dispatch_call_fn(x, meta, extra, k, ar, qm, fidx, st, L, p_args, rs_caller, sp, fs, bd, fn,
-    har_lo, har_hi, hpar, hh0, hn7, hget_f2, hfok, tb0)
+    har_lo, har_hi, hpar, hh0, hn7, hget_f2, hfok, tb0, hfr)
   st.exec.switch(x, bd, R.Funcs(extra), Mc.M.sub(Mc.M.g(0n), Mc.M.c(1)), sw_cases, Mc.M.set(5n, Mc.M.c(4)),
     st, U32.sub(cid, 1), Q_disp, st.eval_sub1(st, cid, hn7, hr0),
     %Equal.sym(Nat, Cr.Cir.br_table.target(List.length(&2, Cr.Cir.Stmt, sw_cases), U32.sub(cid, 1), 0n), idx, hbr_eq) :
@@ -5673,6 +5677,7 @@ def st.make_dispatch_con_body(
   +hh0: {SS.CgH(x, meta, 7n, st, L, List.append(&2, Hp.Rt, SS.ParamRts.go(st, p_args, 1n), rs_caller), sp, fs, []) == True{} : Bool},
   +hr0: {Lg.St.reg(st, 0n) == cid : U32},
   tb0: SS.TermBound(Hp.Cx.ds(x), SS.CallTerm(k, p_args), bd),
+  hfr: SS.FRoom(x, rs_caller, fs, bd),
   mres: &fn:Cr.Cir.Func ->
     {Nat.is_ge(ar, 1n) && Nat.is_le(ar, 4n) == True{} : Bool} &
     {List.get(&2, Cg.Cg.Compiled, cfs1, U32.to_nat(U32.sub(cid, 1))) == Some{Cg.Cg.Compiled{fn, ar}} : Maybe<&2, Cg.Cg.Compiled>} &
@@ -5714,7 +5719,7 @@ def st.make_dispatch_con_body(
     %e8 : {Nat.is_lt(_, N.D(32n, 1n)) == True{} : Bool}
     h8lt
   st.make_dispatch_con_pick(x, meta, extra, cfs1, sw_cases, st, L, k, cid, ar, qm, p_args, rs_caller, sp, fs, bd, fn, idx,
-    har_lo, har_hi, hpar, hh0, hn7, hr0, hget_f, eidx_add, hbr_eq, hfok, tb0,
+    har_lo, har_hi, hpar, hh0, hn7, hr0, hget_f, eidx_add, hbr_eq, hfok, tb0, hfr,
     st.dispatch_cases_pick(cfs1, idx, 8, Mc.M.set(5n, Mc.M.c(4)), fn, ar, hget_c, h8lt2))
 
 def st.make_dispatch_spec(
@@ -5725,7 +5730,7 @@ def st.make_dispatch_spec(
   match cfs:
     case Nil{}:
       ({==}, ({==}, ({==},
-        st => L => k => cid => ar => qm => p_args => rs_caller => sp => fs => bd => hpre => hh0 => tb0 =>
+        st => L => k => cid => ar => qm => p_args => rs_caller => sp => fs => bd => hpre => hh0 => tb0 => hfr =>
           +p1 = K.bool.and_l(U32.is_ne(cid, 0) && U32.is_eq(cid, Cg.Cg.info.id(Mc.Img.trie.find(cg, k))) &&
             Nat.is_eq(ar, Cg.Cg.info.arity(Mc.Img.trie.find(cg, k))) && U32.is_eq(qm, Cg.Cg.info.qmask(Mc.Img.trie.find(cg, k))) &&
             U32.is_eq(Lg.St.reg(st, 0n), cid), SS.ParamsOk(Hp.Cx.ds(x), ar, qm, p_args), hpre)
@@ -5737,7 +5742,7 @@ def st.make_dispatch_spec(
     case Con{+c0, +crest}:
       +cfs1 : List<&2, Cg.Cg.Compiled> = Con{c0, crest}
       ({==}, ({==}, ({==},
-        st => L => k => cid => ar => qm => p_args => rs_caller => sp => fs => bd => hpre => hh0 => tb0 =>
+        st => L => k => cid => ar => qm => p_args => rs_caller => sp => fs => bd => hpre => hh0 => tb0 => hfr =>
           +hp : {U32.is_ne(cid, 0) && U32.is_eq(cid, Cg.Cg.info.id(Mc.Img.trie.find(cg, k))) &&
             Nat.is_eq(ar, Cg.Cg.info.arity(Mc.Img.trie.find(cg, k))) && U32.is_eq(qm, Cg.Cg.info.qmask(Mc.Img.trie.find(cg, k))) &&
             U32.is_eq(Lg.St.reg(st, 0n), cid) && SS.ParamsOk(Hp.Cx.ds(x), ar, qm, p_args) == True{} : Bool} = hpre
@@ -5755,7 +5760,7 @@ def st.make_dispatch_spec(
               Nat.is_eq(ar, Cg.Cg.info.arity(Mc.Img.trie.find(cg, k))) && U32.is_eq(qm, Cg.Cg.info.qmask(Mc.Img.trie.find(cg, k))),
               U32.is_eq(Lg.St.reg(st, 0n), cid), p1))
           st.make_dispatch_con_body(x, meta, extra, cfs1, st, L, k, cid, ar, qm, p_args, rs_caller, sp, fs, bd,
-            hpar, hh0, hr0, tb0, hmap(k, cid, ar, qm, hkey)))))
+            hpar, hh0, hr0, tb0, hfr, hmap(k, cid, ar, qm, hkey)))))
 
 def st.make_dispatch_ok(
   +x: Hp.Cx, +meta: Mc.Img.Trie, +cg: Mc.Img.Trie, +cfs: List<&2, Cg.Cg.Compiled>,

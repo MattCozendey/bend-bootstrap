@@ -237,7 +237,7 @@ def lp.GI(+e: lp.E, +m: Cr.Cir.Cells, +fr: U32, +nx: U32, +pg: U32, +nw: List<&2
 # the cells at the call and the image keep their fields 0, 2, 3; the frame and
 # chain cells their field 1
 def lp.GD(+e: lp.E, +m: Cr.Cir.Cells) -> Type:
-  P.cp.SameIn(lp.L0(e), lp.x(e), lp.m0(e), m) & P.cp.SameF1(lp.ns(e), lp.m0(e), m)
+  Pair(P.cp.SameIn(lp.L0(e), lp.x(e), lp.m0(e), m), P.cp.SameF1(lp.ns(e), lp.m0(e), m))
 
 # =============================================================================
 # Section 3: pieces, their sources and their copies; the node law's type
@@ -263,7 +263,7 @@ def lp.D(+e: lp.E, +cj: Nat) -> Nat:
 
 # the cell s holds the piece P in the cells at the call, read g levels deep,
 # at the output depth cj
-def lp.Src(+e: lp.E, g: Nat, P: lp.Pc, +s: U32, +cj: Nat) -> Type:
+def lp.Src(+e: lp.E, P: lp.Pc, g: Nat, +s: U32, +cj: Nat) -> Type:
   match P:
     case lp.Pc.t{u}:
       {Hp.V.tm(g, lp.x(e), lp.m0(e), s, lp.D(e, cj)) == Some{u} : Maybe<&2, Bk.Term>}
@@ -272,27 +272,27 @@ def lp.Src(+e: lp.E, g: Nat, P: lp.Pc, +s: U32, +cj: Nat) -> Type:
         case 0n:
           Empty
         case 1n+f:
-          {Hp.V.aux.chk(lp.m0(e), s, tg) == True{} : Bool} &
-            ({Hp.V.tm(f, lp.x(e), lp.m0(e), Hp.Fd(2n, lp.m0(e), s), Nat.add(lp.D(e, cj), Hs.Tbl.bind(tg, 2n))) == Some{a} : Maybe<&2, Bk.Term>} &
-              {Hp.V.tm(f, lp.x(e), lp.m0(e), Hp.Fd(3n, lp.m0(e), s), lp.D(e, cj)) == Some{b} : Maybe<&2, Bk.Term>})
+          Pair({Hp.V.aux.chk(lp.m0(e), s, tg) == True{} : Bool},
+            Pair({Hp.V.tm(f, lp.x(e), lp.m0(e), Hp.Fd(2n, lp.m0(e), s), Nat.add(lp.D(e, cj), Hs.Tbl.bind(tg, 2n))) == Some{a} : Maybe<&2, Bk.Term>},
+              {Hp.V.tm(f, lp.x(e), lp.m0(e), Hp.Fd(3n, lp.m0(e), s), lp.D(e, cj)) == Some{b} : Maybe<&2, Bk.Term>}))
 
 # the cell o of the cells m holds the copy of the piece P, read G levels deep,
 # at the depth cj
-def lp.Out(+e: lp.E, G: Nat, P: lp.Pc, +o: U32, +cj: Nat, +m: Cr.Cir.Cells) -> Type:
+def lp.Out(+e: lp.E, P: lp.Pc, G: Nat, +o: U32, +cj: Nat, +m: Cr.Cir.Cells) -> Type:
   match P:
     case lp.Pc.t{u}:
-      {Hp.V.tm(G, lp.x(e), m, o, cj) == Some{lp.out(e, u, cj)} : Maybe<&2, Bk.Term>} &
-        {Hp.V.rc(G, m, o, cj) == True{} : Bool}
+      Pair({Hp.V.tm(G, lp.x(e), m, o, cj) == Some{lp.out(e, u, cj)} : Maybe<&2, Bk.Term>},
+        {Hp.V.rc(G, m, o, cj) == True{} : Bool})
     case lp.Pc.a{tg, a, b}:
       match G:
         case 0n:
           Empty
         case 1n+F:
-          {Hp.V.aux.chk(m, o, tg) == True{} : Bool} &
-            ({Hp.V.tm(F, lp.x(e), m, Hp.Fd(2n, m, o), Nat.add(cj, Hs.Tbl.bind(tg, 2n))) ==
-                Some{lp.out(e, a, Nat.add(cj, Hs.Tbl.bind(tg, 2n)))} : Maybe<&2, Bk.Term>} &
-              ({Hp.V.tm(F, lp.x(e), m, Hp.Fd(3n, m, o), cj) == Some{lp.out(e, b, cj)} : Maybe<&2, Bk.Term>} &
-                {Hp.V.rc(1n+F, m, o, cj) == True{} : Bool}))
+          Pair({Hp.V.aux.chk(m, o, tg) == True{} : Bool},
+            Pair({Hp.V.tm(F, lp.x(e), m, Hp.Fd(2n, m, o), Nat.add(cj, Hs.Tbl.bind(tg, 2n))) ==
+                Some{lp.out(e, a, Nat.add(cj, Hs.Tbl.bind(tg, 2n)))} : Maybe<&2, Bk.Term>},
+              Pair({Hp.V.tm(F, lp.x(e), m, Hp.Fd(3n, m, o), cj) == Some{lp.out(e, b, cj)} : Maybe<&2, Bk.Term>},
+                {Hp.V.rc(1n+F, m, o, cj) == True{} : Bool})))
 
 # a cell that a copy's read may visit: one of the copy's, one at the call, or
 # a STATIC one of the image
@@ -324,3 +324,48 @@ def lp.BU(+m: Cr.Cir.Cells, +c: U32, +k: U32) -> U32:
 # loop subtracts from the depth when it returns to p)
 def lp.BL(+m: Cr.Cir.Cells, +p: U32) -> U32:
   lp.BU(m, p, lp.TL(m, p))
+
+# the state of the loop at the new cell n (register 4), of the depth cj
+# (register 6)
+def lp.St(+e: lp.E, +n: U32, +cj: Nat, +a5: U32, +a7: U32, +a8: U32, +a9: U32, +a11: U32, +a12: U32, +a13: U32,
+  +m: Cr.Cir.Cells, +fr: U32, +nx: U32, +pg: U32) -> Cr.Cir.State:
+  lp.S(e, lp.R(e, n, a5, U32.from_nat(cj), a7, a8, a9, a11, a12, a13), m, fr, nx, pg)
+
+# what the loop gives once the new cell n, of the parent p, holds the copy of
+# the piece P: the loop runs on from p (at the depth cjp) to the end
+def lp.KT(+funcs: List<&2, Cr.Cir.Func>, +e: lp.E, +g: Nat, P: lp.Pc, +n: U32, +p: U32, +cj: Nat, +cjp: Nat,
+  +m: Cr.Cir.Cells, +nw0: List<&2, U32>, +rsv: Nat) -> Type:
+  @+m2: Cr.Cir.Cells -> @+fr2: U32 -> @+nx2: U32 -> @+pg2: U32 -> @+Ns: List<&2, U32> ->
+  @+b5: U32 -> @+b7: U32 -> @+b8: U32 -> @+b9: U32 -> @+b11: U32 -> @+b12: U32 -> @+b13: U32 ->
+  @+hgi2: {lp.GI(e, m2, fr2, nx2, pg2, List.append(&2, U32, Ns, Con{n, nw0})) == True{} : Bool} ->
+  @hgd2: lp.GD(e, m2) ->
+  @+hfr: {Hp.Agree(lp.LA(e, nw0), m, m2) == True{} : Bool} ->
+  @hout: lp.Out(e, P, Nat.add(g, lp.N0(e)), n, cj, m2) ->
+  @+hw: {lp.AllW(Hp.V.cells(Nat.add(g, lp.N0(e)), m2, n), e, List.append(&2, U32, Ns, Con{n, nw0})) == True{} : Bool} ->
+  @+hcv: {HpC.cnt.sub(Con{n, Ns}, Hp.V.cells(Nat.add(g, lp.N0(e)), m2, n)) == True{} : Bool} ->
+  @+hbud2: {Nat.is_le(Nat.add(List.length(&2, U32, List.append(&2, U32, Ns, Con{n, nw0})), rsv), P.cp.tcells(lp.t(e))) == True{} : Bool} ->
+  lp.TW(funcs, e, lp.St(e, p, cjp, b5, b7, b8, b9, b11, b12, b13, m2, fr2, nx2, pg2))
+
+# the node law: from the state where n is the new cell of the source s that
+# holds the piece P, read g levels deep, the loop copies P into n and returns
+# to n's parent p
+def lp.NT(+funcs: List<&2, Cr.Cir.Func>, +e: lp.E, g: Nat) -> Type:
+  @P: lp.Pc -> @+s: U32 -> @+n: U32 -> @+p: U32 -> @+cj: Nat -> @+cjp: Nat ->
+  @+m: Cr.Cir.Cells -> @+fr: U32 -> @+nx: U32 -> @+pg: U32 -> @+nw0: List<&2, U32> -> @+rsv: Nat ->
+  @+a5: U32 -> @+a7: U32 -> @+a8: U32 -> @+a9: U32 -> @+a11: U32 -> @+a12: U32 -> @+a13: U32 ->
+  @+hgi: {lp.GI(e, m, fr, nx, pg, Con{n, nw0}) == True{} : Bool} ->
+  @hgd: lp.GD(e, m) ->
+  @hsrc: lp.Src(e, P, g, s, cj) ->
+  @+hmk: {U32.is_zero(Hs.Tbl.mask(Hp.Tg(lp.m0(e), s))) == False{} : Bool} ->
+  @+hin: {Hp.V.all.in(Hp.V.cells(g, lp.m0(e), s), lp.x(e), lp.st0(e), lp.L0(e)) == True{} : Bool} ->
+  @+hds: {Nat.is_le(List.length(&2, A.Ag, lp.es(e)), lp.d0(e)) || Hp.Fl(lp.m0(e), s, Mc.F.static()) == True{} : Bool} ->
+  @+hhd: {Hp.Fd(0n, m, n) == lp.Hd(lp.m0(e), s, Hs.Tbl.mask(Hp.Tg(lp.m0(e), s))) : U32} ->
+  @+hf1: {Hp.Fd(1n, m, n) == p : U32} ->
+  @+hf2: {Hp.Fd(2n, m, n) == Hp.Fd(2n, lp.m0(e), s) : U32} ->
+  @+hf3: {Hp.Fd(3n, m, n) == Hp.Fd(3n, lp.m0(e), s) : U32} ->
+  @+hpm: {K.Mem(lp.LA(e, nw0), p) == True{} : Bool} ->
+  @+hpb: {U32.sub(U32.from_nat(cj), lp.BL(m, p)) == U32.from_nat(cjp) : U32} ->
+  @+hcj: {Nat.is_le(Nat.add(cj, Nat.add(g, g)), 1073741824n) == True{} : Bool} ->
+  @+hbud: {Nat.is_le(Nat.add(List.length(&2, U32, nw0), Nat.add(lp.tc(P), rsv)), P.cp.tcells(lp.t(e))) == True{} : Bool} ->
+  @k: lp.KT(funcs, e, g, P, n, p, cj, cjp, m, nw0, rsv) ->
+  lp.TW(funcs, e, lp.St(e, n, cj, a5, a7, a8, a9, a11, a12, a13, m, fr, nx, pg))

@@ -2302,3 +2302,83 @@ def vmd.inc.ssh(+extra: List<&2, Cr.Cir.Func>) -> SB.IncSSB(extra):
 # sem_bridge's DecSSB from R.dec.spec
 def vmd.dec_ssb(+extra: List<&2, Cr.Cir.Func>, hlaw: VM.VmDecLaw(extra)) -> SB.DecSSB(extra):
   SB.sb.dec_ss_of_cg(extra, vmd.dec.cg_ok(extra, hlaw))
+
+# =============================================================================
+# 6. A cell that reads as Ref{k} has the codegen meta of k in its field 3
+# =============================================================================
+
+def vmd.ref_f3_b(+x: Hp.Cx, +meta: Mc.Img.Trie, +m: Cr.Cir.Cells, +c: U32, +d: Nat, +k: List<&2, Word(8n)>,
+  r2: Nat -> Maybe<&2, Bk.Term>, r3: Nat -> Maybe<&2, Bk.Term>,
+  r3p: U32 -> Nat -> Nat -> (Bk.Term -> Bk.Term -> Maybe<&2, Bk.Term>) -> Maybe<&2, Bk.Term>,
+  hk3: @+tg:U32 -> @+d1:Nat -> @+d2:Nat -> @k:(Bk.Term -> Bk.Term -> Maybe<&2, Bk.Term>) ->
+    (@a:Bk.Term -> @b:Bk.Term -> {VM.vm.is_ref_mb(k(a, b)) == False{} : Bool}) ->
+    {VM.vm.is_ref_mb(r3p(tg, d1, d2, k)) == False{} : Bool},
+  +rm: VM.RefMetaOk(x, meta, m),
+  +hz: {U32.is_zero(c) == False{} : Bool},
+  +hb: {Hp.V.build(U32.to_nat(Hp.Tg(m, c)), x, m, c, d, Hp.V.quan(Hp.Qn(m, c)), r2, r3, r3p) == Some{Bk.Term.Ref{k}} : Maybe<&2, Bk.Term>}) ->
+  {SS.V.ref.meta(meta, Hp.Fd(3n, m, c), k) == True{} : Bool}:
+  K.bool.case(U32.is_eq(Hp.Tg(m, c), Mc.T.ref()), {SS.V.ref.meta(meta, Hp.Fd(3n, m, c), k) == True{} : Bool},
+    +hr =>
+      +et1 = VM.vm.u32_eq_ok(Hp.Tg(m, c), Mc.T.ref(), hr)
+      +hb1 : {Hp.V.ref(U32.is_le(c, Hp.Cx.im(x)), Hp.V.img.at(Hp.Cx.img(x), c)) == Some{Bk.Term.Ref{k}} : Maybe<&2, Bk.Term>} =
+        (%et1 : {Hp.V.build(U32.to_nat(_), x, m, c, d, Hp.V.quan(Hp.Qn(m, c)), r2, r3, r3p) == Some{Bk.Term.Ref{k}} : Maybe<&2, Bk.Term>}; hb)
+      VM.vm.v_ref_elim({SS.V.ref.meta(meta, Hp.Fd(3n, m, c), k) == True{} : Bool},
+        U32.is_le(c, Hp.Cx.im(x)), Hp.V.img.at(Hp.Cx.img(x), c), Bk.Term.Ref{k}, hb1,
+        +k2 => +hin => +hat => +etk =>
+          +hat2 : {Hp.V.img.at(Hp.Cx.img(x), c) == Some{Bk.Term.Ref{k}} : Maybe<&2, Bk.Term>} =
+            (%Equal.sym(Bk.Term, Bk.Term.Ref{k}, Bk.Term.Ref{k2}, etk) : {Hp.V.img.at(Hp.Cx.img(x), c) == Some{_} : Maybe<&2, Bk.Term>}; hat)
+          +hnz : {Bool.not(U32.is_zero(c)) == True{} : Bool} =
+            (%Equal.sym(Bool, U32.is_zero(c), False{}, hz) : {Bool.not(_) == True{} : Bool}; {==})
+          VM.vm.ref_meta_at(x, meta, m, c, k, rm, hnz, hin, hr, hat2)),
+    +hn =>
+      +hnr : {VM.vm.is_ref_mb(Some{Bk.Term.Ref{k}}) == False{} : Bool} =
+        (%hb : {VM.vm.is_ref_mb(_) == False{} : Bool}
+         VM.vm.v_build_not_ref(U32.to_nat(Hp.Tg(m, c)), x, m, c, d, Hp.V.quan(Hp.Qn(m, c)), r2, r3, r3p, hk3,
+           VM.vm.u32_to_nat_ne1(Hp.Tg(m, c), hn)))
+      K.bool.tf({SS.V.ref.meta(meta, Hp.Fd(3n, m, c), k) == True{} : Bool}, hnr))
+
+def vmd.ref_f3_tm(g: Nat, +x: Hp.Cx, +meta: Mc.Img.Trie, +m: Cr.Cir.Cells, +c: U32, +d: Nat, +k: List<&2, Word(8n)>,
+  +rm: VM.RefMetaOk(x, meta, m),
+  +h: {Hp.V.tm(g, x, m, c, d) == Some{Bk.Term.Ref{k}} : Maybe<&2, Bk.Term>}) ->
+  {SS.V.ref.meta(meta, Hp.Fd(3n, m, c), k) == True{} : Bool}:
+  match g:
+    case 0n:
+      Empty.absurd({SS.V.ref.meta(meta, Hp.Fd(3n, m, c), k) == True{} : Bool}, VM.vm.none_ne_some(Bk.Term, Bk.Term.Ref{k}, h))
+    case 1n:
+      VM.vm.hp_keep_elim({SS.V.ref.meta(meta, Hp.Fd(3n, m, c), k) == True{} : Bool},
+        U32.is_zero(c),
+        Hp.V.build(U32.to_nat(Hp.Tg(m, c)), x, m, c, d, Hp.V.quan(Hp.Qn(m, c)),
+          e => None{}, e => None{}, tg => d1 => d2 => k => None{}),
+        x, m, c, d, Bk.Term.Ref{k}, h,
+        +hz => +hb => +hc =>
+          vmd.ref_f3_b(x, meta, m, c, d, k, e => None{}, e => None{}, tg => d1 => d2 => k => None{},
+            tg => d1 => d2 => k => hk => {==}, rm, hz, hb))
+    case 2n++f2:
+      +p = Hp.Fd(3n, m, c)
+      VM.vm.hp_keep_elim({SS.V.ref.meta(meta, Hp.Fd(3n, m, c), k) == True{} : Bool},
+        U32.is_zero(c),
+        Hp.V.build(U32.to_nat(Hp.Tg(m, c)), x, m, c, d, Hp.V.quan(Hp.Qn(m, c)),
+          e => Hp.V.tm(1n+f2, x, m, Hp.Fd(2n, m, c), e),
+          e => Hp.V.tm(1n+f2, x, m, p, e),
+          tg => d1 => d2 => k => Hp.V.aux(m, p, tg, Hp.V.tm(f2, x, m, Hp.Fd(2n, m, p), d1),
+            Hp.V.tm(f2, x, m, Hp.Fd(3n, m, p), d2), k)),
+        x, m, c, d, Bk.Term.Ref{k}, h,
+        +hz => +hb => +hc =>
+          vmd.ref_f3_b(x, meta, m, c, d, k,
+            e => Hp.V.tm(1n+f2, x, m, Hp.Fd(2n, m, c), e),
+            e => Hp.V.tm(1n+f2, x, m, p, e),
+            tg => d1 => d2 => k => Hp.V.aux(m, p, tg, Hp.V.tm(f2, x, m, Hp.Fd(2n, m, p), d1),
+              Hp.V.tm(f2, x, m, Hp.Fd(3n, m, p), d2), k),
+            tg => d1 => d2 => k => hk =>
+              VM.vm.aux_not_ref(m, p, tg, Hp.V.tm(f2, x, m, Hp.Fd(2n, m, p), d1),
+                Hp.V.tm(f2, x, m, Hp.Fd(3n, m, p), d2), k, hk),
+            rm, hz, hb))
+
+# for dispatch (disp): the read of cr is Ref{k}
+def vmd.ref_f3(+x: Hp.Cx, +meta: Mc.Img.Trie, +sd: Cr.Cir.State, +L: List<&2, U32>, +rs: List<&2, Hp.Rt>,
+  +fs: List<&2, A.AF>, +chs: List<&2, Hp.Ch>, +cr: U32, +k: List<&2, Word(8n)>,
+  +rm: VM.RefMetaOk(x, meta, Lg.St.cells(sd)),
+  +hh: {Hp.H(x, sd, L, rs, fs, chs) == True{} : Bool},
+  +hr: {Hp.V.at(x, sd, cr, 0n) == Some{Bk.Term.Ref{k}} : Maybe<&2, Bk.Term>}) ->
+  {SS.V.ref.meta(meta, Hp.Fd(3n, Lg.St.cells(sd), cr), k) == True{} : Bool}:
+  vmd.ref_f3_tm(U32.to_nat(Lg.St.next(sd)), x, meta, Lg.St.cells(sd), cr, 0n, k, rm, hr)

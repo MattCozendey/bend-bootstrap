@@ -1580,6 +1580,272 @@ def sx.case.ann(
     case Some{o}:
       sx.ann.go(x, meta, extra, nregs, m0, ctx, env, owned, nr, tail, a, T, dst, o, ih)
 
+# =============================================================================
+# Section 8a: Small lemmas for the cases with children (Let first)
+# =============================================================================
+
+def sx.nat.ne2(a: Nat) -> {Nat.is_eq(2n+a, a) == False{} : Bool}:
+  match a:
+    case 0n:
+      {==}
+    case 1n+p:
+      sx.nat.ne2(p)
+
+def sx.nat.ne3(a: Nat) -> {Nat.is_eq(3n+a, a) == False{} : Bool}:
+  match a:
+    case 0n:
+      {==}
+    case 1n+p:
+      sx.nat.ne3(p)
+
+def sx.nat.ge_refl(+a: Nat) -> {Nat.is_ge(a, a) == True{} : Bool}:
+  Equal.trans(Bool, Nat.is_ge(a, a), Nat.is_le(a, a), True{}, SE.se.nat_ge_is_le(a, a), SE.se.nat_le_refl(a))
+
+def sx.nat.lt_succ(+a: Nat) -> {Nat.is_lt(a, 1n+a) == True{} : Bool}:
+  SE.se.nat_lt_of_succ_le(a, 1n+a, SE.se.nat_le_refl(1n+a))
+
+def sx.nat.lt_up(+a: Nat, +b: Nat, +h: {Nat.is_lt(a, b) == True{} : Bool}) -> {Nat.is_lt(a, 1n+b) == True{} : Bool}:
+  SE.se.nat_lt_of_succ_le(a, 1n+b, SE.se.nat_le_succ_r(1n+a, b, SE.se.nat_succ_le_of_lt(a, b, h)))
+
+def sx.nat.ne1_at(+ar: Nat) -> {Nat.is_eq(Cg.Cg.r.ta(ar), Cg.Cg.r.loop(ar)) == False{} : Bool}:
+  SE.se.nat_ne_succ_l(ar)
+
+# the loop register is not a scratch register
+def sx.scr.loop(+ar: Nat) -> {K.Has(SS.Scratch(ar), Cg.Cg.r.loop(ar)) == False{} : Bool}:
+  K.bool.or_f(Nat.is_eq(Cg.Cg.r.ta(ar), Cg.Cg.r.loop(ar)), K.Has([Cg.Cg.r.tb(ar), Cg.Cg.r.tc(ar)], Cg.Cg.r.loop(ar)),
+    sx.nat.ne1_at(ar),
+    K.bool.or_f(Nat.is_eq(Cg.Cg.r.tb(ar), Cg.Cg.r.loop(ar)), K.Has([Cg.Cg.r.tc(ar)], Cg.Cg.r.loop(ar)),
+      sx.nat.ne2(ar),
+      K.bool.or_f(Nat.is_eq(Cg.Cg.r.tc(ar), Cg.Cg.r.loop(ar)), K.Has([], Cg.Cg.r.loop(ar)), sx.nat.ne3(ar), {==})))
+
+def sx.bool.nor(c: Bool) -> {Bool.not(c) || c == True{} : Bool}:
+  match c:
+    case True{}:
+      {==}
+    case False{}:
+      {==}
+
+def sx.bool.nor2(a: Bool, +b: Bool) -> {Bool.not(a) || (a || b) == True{} : Bool}:
+  match a:
+    case True{}:
+      {==}
+    case False{}:
+      {==}
+
+def sx.bool.lv(live: Bool, fv: Bool, +fb: Bool, +h: {live || Bool.not(fv || fb) == True{} : Bool}) ->
+  {(live || Bool.not(fv)) && (live || Bool.not(fb)) == True{} : Bool}:
+  match live fv:
+    case True{} _:
+      {==}
+    case False{} True{}:
+      K.bool.ff({(False{} || Bool.not(True{})) && (False{} || Bool.not(fb)) == True{} : Bool}, h)
+    case False{} False{}:
+      h
+
+def sx.has.out(rs: List<&2, Nat>, +lo: Nat, +hi: Nat,
+  +hin: {SS.RegsInRange(rs, lo, hi) == True{} : Bool}) -> {K.Has(rs, hi) == False{} : Bool}:
+  match rs:
+    case Nil{}:
+      {==}
+    case Con{+r, +rest}:
+      +h1 = K.bool.and_l(Nat.is_le(lo, r) && Nat.is_lt(r, hi), SS.RegsInRange(rest, lo, hi), hin)
+      +h2 = K.bool.and_r(Nat.is_le(lo, r) && Nat.is_lt(r, hi), SS.RegsInRange(rest, lo, hi), hin)
+      K.bool.or_f(Nat.is_eq(r, hi), K.Has(rest, hi),
+        SE.se.nat_ne_of_lt(r, hi, K.bool.and_r(Nat.is_le(lo, r), Nat.is_lt(r, hi), h1)),
+        sx.has.out(rest, lo, hi, h2))
+
+def sx.sb.or3(a: Bool, +b: Bool, -c: Bool, +h: {a || c == True{} : Bool}) -> {a || (b || c) == True{} : Bool}:
+  match a:
+    case True{}:
+      {==}
+    case False{}:
+      K.bool.or_r(b, c, h)
+
+def sx.sb.mono(ws: List<&2, Nat>, +nr: Nat, +ws3: List<&2, Nat>, +y: Nat,
+  +h: {SE.se.subset_below(ws, nr, ws3) == True{} : Bool}) -> {SE.se.subset_below(ws, nr, Con{y, ws3}) == True{} : Bool}:
+  match ws:
+    case Nil{}:
+      {==}
+    case Con{+r, +rest}:
+      +h1 = K.bool.and_l(Nat.is_ge(r, nr) || K.Has(ws3, r), SE.se.subset_below(rest, nr, ws3), h)
+      +h2 = K.bool.and_r(Nat.is_ge(r, nr) || K.Has(ws3, r), SE.se.subset_below(rest, nr, ws3), h)
+      K.bool.and_i(Nat.is_ge(r, nr) || (Nat.is_eq(y, r) || K.Has(ws3, r)), SE.se.subset_below(rest, nr, Con{y, ws3}),
+        sx.sb.or3(Nat.is_ge(r, nr), Nat.is_eq(y, r), K.Has(ws3, r), h1),
+        sx.sb.mono(rest, nr, ws3, y, h2))
+
+def sx.sb.refl(ws: List<&2, Nat>, +nr: Nat) -> {SE.se.subset_below(ws, nr, ws) == True{} : Bool}:
+  match ws:
+    case Nil{}:
+      {==}
+    case Con{+r, +rest}:
+      K.bool.and_i(Nat.is_ge(r, nr) || (Nat.is_eq(r, r) || K.Has(rest, r)), SE.se.subset_below(rest, nr, Con{r, rest}),
+        K.bool.or_r(Nat.is_ge(r, nr), Nat.is_eq(r, r) || K.Has(rest, r), K.bool.or_l(Nat.is_eq(r, r), K.Has(rest, r), K.nat.is_eq_refl(r))),
+        sx.sb.mono(rest, nr, rest, r, sx.sb.refl(rest, nr)))
+
+# frames: drop the top register; compose with a frame that writes nothing below nr
+def sx.fb.lo(+s1: Cr.Cir.State, +s2: Cr.Cir.State, +nr: Nat, +ws: List<&2, Nat>,
+  +h: {SS.FrameBelow(s1, s2, 1n+nr, Con{nr, ws}) == True{} : Bool}) -> {SS.FrameBelow(s1, s2, nr, Con{nr, ws}) == True{} : Bool}:
+  SE.se.op.frame_below_trans(s1, s1, s2, nr, 1n+nr, Nil{}, Con{nr, ws}, Con{nr, ws},
+    SE.se.nat_le_succ_r(nr, nr, SE.se.nat_le_refl(nr)), sx.sb.refl(Con{nr, ws}, nr), SE.se.frame_below.refl(s1, nr, Nil{}), h)
+
+def sx.fb.wk0(+s1: Cr.Cir.State, +s2: Cr.Cir.State, +nr: Nat, +ws3: List<&2, Nat>,
+  +h: {SS.FrameBelow(s1, s2, nr, Nil{}) == True{} : Bool}) -> {SS.FrameBelow(s1, s2, nr, ws3) == True{} : Bool}:
+  SE.se.op.frame_below_trans(s1, s1, s2, nr, nr, Nil{}, Nil{}, ws3, SE.se.nat_le_refl(nr), {==}, SE.se.frame_below.refl(s1, nr, Nil{}), h)
+
+def sx.fb.tr0(+s1: Cr.Cir.State, +s2: Cr.Cir.State, +s3: Cr.Cir.State, +nr: Nat, +ws: List<&2, Nat>,
+  +h12: {SS.FrameBelow(s1, s2, nr, ws) == True{} : Bool},
+  +h23: {SS.FrameBelow(s2, s3, nr, Nil{}) == True{} : Bool}) -> {SS.FrameBelow(s1, s3, nr, ws) == True{} : Bool}:
+  SE.se.op.frame_below_trans(s1, s2, s3, nr, nr, ws, Nil{}, ws, SE.se.nat_le_refl(nr),
+    K.bool.and_i(SE.se.subset_below(ws, nr, ws), SE.se.subset_below(Nil{}, nr, ws), sx.sb.refl(ws, nr), {==}), h12, h23)
+
+# the frame of a child into nr, then a child into dst at 1+nr
+def sx.fb.body(+st: Cr.Cir.State, +st1: Cr.Cir.State, +st2: Cr.Cir.State, +nr: Nat, +ar: Nat, +dst: Nat,
+  +h01: {SS.FrameBelow(st, st1, nr, Con{nr, SS.Scratch(ar)}) == True{} : Bool},
+  +h12: {SS.FrameBelow(st1, st2, 1n+nr, Con{dst, SS.Scratch(ar)}) == True{} : Bool}) ->
+  {SS.FrameBelow(st, st2, nr, Con{dst, SS.Scratch(ar)}) == True{} : Bool}:
+  +Wd : List<&2, Nat> = Con{dst, SS.Scratch(ar)}
+  SE.se.op.frame_below_trans(st, st1, st2, nr, 1n+nr, Con{nr, SS.Scratch(ar)}, Wd, Wd,
+    SE.se.nat_le_succ_r(nr, nr, SE.se.nat_le_refl(nr)),
+    K.bool.and_i(SE.se.subset_below(Con{nr, SS.Scratch(ar)}, nr, Wd), SE.se.subset_below(Wd, nr, Wd),
+      K.bool.and_i(Nat.is_ge(nr, nr) || K.Has(Wd, nr), SE.se.subset_below(SS.Scratch(ar), nr, Wd),
+        K.bool.or_l(Nat.is_ge(nr, nr), K.Has(Wd, nr), sx.nat.ge_refl(nr)),
+        sx.sb.mono(SS.Scratch(ar), nr, SS.Scratch(ar), dst, sx.sb.refl(SS.Scratch(ar), nr))),
+      sx.sb.refl(Wd, nr)),
+    h01, h12)
+
+def sx.disj.nil(rs: List<&2, Nat>) -> {SE.se.disj_list(rs, Nil{}) == True{} : Bool}:
+  match rs:
+    case Nil{}:
+      {==}
+    case Con{_, +rest}:
+      sx.disj.nil(rest)
+
+# the roots below nr read the same after a frame that keeps them
+def sx.roots.eq(+st: Cr.Cir.State, +st1: Cr.Cir.State, +ar: Nat, +nr: Nat, +os: List<&2, SS.OwnItem>,
+  +p_args: List<&2, El.Arg>, +rs_caller: List<&2, Hp.Rt>,
+  +hf: {SS.FrameBelow(st, st1, nr, Con{nr, SS.Scratch(ar)}) == True{} : Bool},
+  +hin: {SS.RegsInRange(SS.OwnItems.regs(os), Cg.Cg.r.first(ar), nr) == True{} : Bool},
+  +hpl: {Nat.is_eq(List.length(&2, El.Arg, p_args), ar) == True{} : Bool},
+  +har: {Nat.is_le(Cg.Cg.r.first(ar), nr) == True{} : Bool}) ->
+  {sx.Roots(st1, os, p_args, rs_caller) == sx.Roots(st, os, p_args, rs_caller) : List<&2, Hp.Rt>}:
+  +W : List<&2, Nat> = Con{nr, SS.Scratch(ar)}
+  +e1 = SE.se.own_rts.frame(os, st, st1, ar, nr, W, hf, hin,
+    SE.se.disj_list_of_dst(SS.OwnItems.regs(os), ar, nr, nr, hin, sx.has.out(SS.OwnItems.regs(os), Cg.Cg.r.first(ar), nr, hin)))
+  +el = K.nat.is_eq_ok(List.length(&2, El.Arg, p_args), ar, hpl)
+  +hlen_ar : {Nat.is_le(List.length(&2, El.Arg, p_args), ar) == True{} : Bool} =
+    %Equal.sym(Nat, List.length(&2, El.Arg, p_args), ar, el) : {Nat.is_le(_, ar) == True{} : Bool}
+    SE.se.nat_le_refl(ar)
+  +hlen_nr = SE.se.nat_le_trans(List.length(&2, El.Arg, p_args), ar, nr, hlen_ar,
+    SE.se.nat_le_trans(ar, Cg.Cg.r.first(ar), nr, SE.se.nat_le_add_l(7n, ar), har))
+  +e2 = SE.se.param_rts.frame.go(p_args, 0n, st, st1, nr, W, hf, hlen_nr,
+    SE.se.disj_range_of_dst(ar, nr, List.length(&2, El.Arg, p_args), 0n, hlen_ar, har))
+  Equal.trans(List<&2, Hp.Rt>, sx.Roots(st1, os, p_args, rs_caller),
+    List.append(&2, Hp.Rt, SS.OwnItems.rts(st, os), List.append(&2, Hp.Rt, SS.ParamRts(st1, p_args), rs_caller)),
+    sx.Roots(st, os, p_args, rs_caller),
+    Equal.cong(List<&2, Hp.Rt>, List<&2, Hp.Rt>, z => List.append(&2, Hp.Rt, z, List.append(&2, Hp.Rt, SS.ParamRts(st1, p_args), rs_caller)),
+      SS.OwnItems.rts(st1, os), SS.OwnItems.rts(st, os), e1),
+    Equal.cong(List<&2, Hp.Rt>, List<&2, Hp.Rt>, z => List.append(&2, Hp.Rt, SS.OwnItems.rts(st, os), List.append(&2, Hp.Rt, z, rs_caller)),
+      SS.ParamRts(st1, p_args), SS.ParamRts(st, p_args), e2))
+
+# an environment entry's register is valid; the rest is ok
+def sx.env.vr(+x: Hp.Cx, +meta: Mc.Img.Trie, +k: Nat, +nr: Nat, +st: Cr.Cir.State, +L: List<&2, U32>,
+  +r: Nat, live: Bool, +t: Bk.Term, +rest: List<&2, SS.EnvItem>,
+  +he: {SS.EnvOk(x, meta, k, nr, st, L, Con{SS.EnvItem{r, live, t}, rest}) == True{} : Bool}
+) -> {SS.EnvRegValid(k, nr, r) && SS.EnvOk(x, meta, k, nr, st, L, rest) == True{} : Bool}:
+  +c = Lg.St.reg(st, r)
+  +A = SS.EnvRegValid(k, nr, r)
+  +B = Hp.V.in(x, st, L, c)
+  +C = SS.V.held.at(x, meta, st, c, 0n, t)
+  +D = Hp.V.all.in(Hp.V.cells(U32.to_nat(Lg.St.next(st)), Lg.St.cells(st), c), x, st, L)
+  +E = Bool.not(live) || El.Eval.vals(Hp.Cx.ds(x), t, False{})
+  +F = SS.EnvOk(x, meta, k, nr, st, L, rest)
+  K.bool.and_i(A, F,
+    K.bool.and_l(A, B, K.bool.and_l(A && B, C, K.bool.and_l(A && B && C, D, K.bool.and_l(A && B && C && D, E,
+      K.bool.and_l(A && B && C && D && E, F, he))))),
+    K.bool.and_r(A && B && C && D && E, F, he))
+
+def sx.env.dj(es: List<&2, SS.EnvItem>, +x: Hp.Cx, +meta: Mc.Img.Trie, +ar: Nat, +nr: Nat, +st: Cr.Cir.State, +L: List<&2, U32>,
+  +he: {SS.EnvOk(x, meta, ar, nr, st, L, es) == True{} : Bool},
+  +har: {Nat.is_le(Cg.Cg.r.first(ar), nr) == True{} : Bool}) ->
+  {SE.se.disj_list(SS.EnvItems.regs(es), Con{nr, SS.Scratch(ar)}) == True{} : Bool}:
+  match es:
+    case Nil{}:
+      {==}
+    case Con{SS.EnvItem{+r, live, +t}, +rest}:
+      +p = sx.env.vr(x, meta, ar, nr, st, L, r, live, t, rest, he)
+      +hv = K.bool.and_l(SS.EnvRegValid(ar, nr, r), SS.EnvOk(x, meta, ar, nr, st, L, rest), p)
+      +hr = K.bool.and_r(SS.EnvRegValid(ar, nr, r), SS.EnvOk(x, meta, ar, nr, st, L, rest), p)
+      +hsc : {Nat.is_lt(r, ar) || Nat.is_le(Cg.Cg.r.first(ar), r) == True{} : Bool} =
+        SE.se.dc.or_elim(Nat.is_lt(r, ar), Nat.is_le(Cg.Cg.r.first(ar), r) && Nat.is_lt(r, nr),
+          {Nat.is_lt(r, ar) || Nat.is_le(Cg.Cg.r.first(ar), r) == True{} : Bool}, hv,
+          +h1 => K.bool.or_l(Nat.is_lt(r, ar), Nat.is_le(Cg.Cg.r.first(ar), r), h1),
+          +h2 => K.bool.or_r(Nat.is_lt(r, ar), Nat.is_le(Cg.Cg.r.first(ar), r),
+            K.bool.and_l(Nat.is_le(Cg.Cg.r.first(ar), r), Nat.is_lt(r, nr), h2)))
+      K.bool.and_i(Bool.not(Nat.is_eq(nr, r) || K.Has(SS.Scratch(ar), r)),
+        SE.se.disj_list(SS.EnvItems.regs(rest), Con{nr, SS.Scratch(ar)}),
+        K.bool.not_f(Nat.is_eq(nr, r) || K.Has(SS.Scratch(ar), r),
+          K.bool.or_f(Nat.is_eq(nr, r), K.Has(SS.Scratch(ar), r),
+            SE.se.nat_ne_gt(nr, r, SE.se.env_reg_lt(ar, nr, r, hv, har)),
+            SE.se.has_scratch_false(ar, r, hsc))),
+        sx.env.dj(rest, x, meta, ar, nr, st, L, hr, har))
+
+def sx.env.nh(es: List<&2, SS.EnvItem>, +x: Hp.Cx, +meta: Mc.Img.Trie, +ar: Nat, +nr: Nat, +st: Cr.Cir.State, +L: List<&2, U32>,
+  +he: {SS.EnvOk(x, meta, ar, nr, st, L, es) == True{} : Bool},
+  +har: {Nat.is_le(Cg.Cg.r.first(ar), nr) == True{} : Bool}) ->
+  {K.Has(SS.EnvItems.regs(es), nr) == False{} : Bool}:
+  match es:
+    case Nil{}:
+      {==}
+    case Con{SS.EnvItem{+r, live, +t}, +rest}:
+      +p = sx.env.vr(x, meta, ar, nr, st, L, r, live, t, rest, he)
+      +hv = K.bool.and_l(SS.EnvRegValid(ar, nr, r), SS.EnvOk(x, meta, ar, nr, st, L, rest), p)
+      +hr = K.bool.and_r(SS.EnvRegValid(ar, nr, r), SS.EnvOk(x, meta, ar, nr, st, L, rest), p)
+      K.bool.or_f(Nat.is_eq(r, nr), K.Has(SS.EnvItems.regs(rest), nr),
+        SE.se.nat_ne_of_lt(r, nr, SE.se.env_reg_lt(ar, nr, r, hv, har)),
+        sx.env.nh(rest, x, meta, ar, nr, st, L, hr, har))
+
+def sx.lvo.let1(es: List<&2, SS.EnvItem>, +v: Bk.Term, +b: Bk.Term, +d: Nat,
+  +h: {SS.LiveVarsOk(es, Bk.Term.Let{Bk.Quan.Q1{}, v, b}, d) == True{} : Bool}) ->
+  {SS.LiveVarsOk(es, v, d) && SS.LiveVarsOk(es, b, 1n+d) == True{} : Bool}:
+  match es:
+    case Nil{}:
+      {==}
+    case Con{SS.EnvItem{_, +live, _}, +rest}:
+      +fv = Cg.Cg.free_in(v, d)
+      +fb = Cg.Cg.free_in(b, 1n+d)
+      +h1 = K.bool.and_l(live || Bool.not(fv || fb), SS.LiveVarsOk(rest, Bk.Term.Let{Bk.Quan.Q1{}, v, b}, 1n+d), h)
+      +h2 = K.bool.and_r(live || Bool.not(fv || fb), SS.LiveVarsOk(rest, Bk.Term.Let{Bk.Quan.Q1{}, v, b}, 1n+d), h)
+      +ih = sx.lvo.let1(rest, v, b, 1n+d, h2)
+      +p = sx.bool.lv(live, fv, fb, h1)
+      +A = live || Bool.not(fv)
+      +B = SS.LiveVarsOk(rest, v, 1n+d)
+      +C = live || Bool.not(fb)
+      +D = SS.LiveVarsOk(rest, b, 1n+(1n+d))
+      K.bool.and_i(A && B, C && D,
+        K.bool.and_i(A, B, K.bool.and_l(A, C, p), K.bool.and_l(B, D, ih)),
+        K.bool.and_i(C, D, K.bool.and_r(A, C, p), K.bool.and_r(B, D, ih)))
+
+def sx.lvo.let2(es: List<&2, SS.EnvItem>, +v: Bk.Term, +b: Bk.Term, +d: Nat,
+  +h: {SS.LiveVarsOk(es, Bk.Term.Let{Bk.Quan.Q2{}, v, b}, d) == True{} : Bool}) ->
+  {SS.LiveVarsOk(es, v, d) && SS.LiveVarsOk(es, b, 1n+d) == True{} : Bool}:
+  match es:
+    case Nil{}:
+      {==}
+    case Con{SS.EnvItem{_, +live, _}, +rest}:
+      +fv = Cg.Cg.free_in(v, d)
+      +fb = Cg.Cg.free_in(b, 1n+d)
+      +h1 = K.bool.and_l(live || Bool.not(fv || fb), SS.LiveVarsOk(rest, Bk.Term.Let{Bk.Quan.Q2{}, v, b}, 1n+d), h)
+      +h2 = K.bool.and_r(live || Bool.not(fv || fb), SS.LiveVarsOk(rest, Bk.Term.Let{Bk.Quan.Q2{}, v, b}, 1n+d), h)
+      +ih = sx.lvo.let2(rest, v, b, 1n+d, h2)
+      +p = sx.bool.lv(live, fv, fb, h1)
+      +A = live || Bool.not(fv)
+      +B = SS.LiveVarsOk(rest, v, 1n+d)
+      +C = live || Bool.not(fb)
+      +D = SS.LiveVarsOk(rest, b, 1n+(1n+d))
+      K.bool.and_i(A && B, C && D,
+        K.bool.and_i(A, B, K.bool.and_l(A, C, p), K.bool.and_l(B, D, ih)),
+        K.bool.and_i(C, D, K.bool.and_r(A, C, p), K.bool.and_r(B, D, ih)))
+
 def sx.case.let(
   +x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +nregs: Nat, +m0: Cr.Cir.Cells,
   +ctx: Cg.Cg.Ctx, +env: List<&2, Nat>, +owned: List<&2, Nat>, +nr: Nat, +tail: Bool, +q: Bk.Quan, +v: Bk.Term, +body: Bk.Term, +dst: Nat, +f: Nat, rec1: sx.Rec(f, x, meta, extra, nregs, m0, ctx), rec2: sx.Rec(f, x, meta, extra, nregs, m0, ctx), kit: @+n:Nat -> sx.Kit(n, x, meta, extra, m0, ctx)

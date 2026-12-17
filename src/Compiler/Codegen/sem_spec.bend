@@ -30,6 +30,7 @@ import ../Machine/heap/spec.bend as Hp
 import ../Machine/image/spec.bend as I
 import ../Machine/prims/spec.bend as Pr
 import ../Machine/routines/spec.bend as R
+import ../Machine/memory/spec.bend as Me
 import ./impl.bend as Cg
 import ./spec.bend as S
 
@@ -323,6 +324,45 @@ def OomOk(+x: Hp.Cx, +st: Cr.Cir.State, bd: Bound) -> Type:
       Unit
     case Bound.fin{_, _, cap}:
       {Nat.is_lt(Lg.Lim(st), I.Cells.bytes(Hp.Cx.fi(x), cap)) == True{} : Bool}
+
+# Room (Bound.fin): the cells a compiled call needs besides its roots' cells
+def CgNeed(+ds: List<&2, Bk.Def>) -> Nat:
+  Nat.add(Nat.mul(4n, Me.Defs.big(ds)), 16n)
+
+def RtsSize(rs: List<&2, Hp.Rt>) -> Nat:
+  match rs:
+    case Nil{}:
+      0n
+    case Con{Hp.Rt{_, _, t}, rest}:
+      Nat.add(Pg.Term.size(t), RtsSize(rest))
+
+def FrsSize(+fs: List<&2, A.AF>) -> Nat:
+  Pg.Term.size(A.AF.plugs(fs, Bk.Term.Rfl{}))
+
+# the caller's roots and frames, the static cells (at most 6144) and CgNeed fit
+# in cap, next to a run of peak term size s
+def FRoom(+x: Hp.Cx, +rs_caller: List<&2, Hp.Rt>, +fs: List<&2, A.AF>, bd: Bound) -> Type:
+  match bd:
+    case Bound.any{}:
+      Unit
+    case Bound.fin{_, +s, +cap}:
+      {Nat.is_le(Nat.add(Nat.mul(2n, Nat.add(6144n, CgNeed(Hp.Cx.ds(x)))),
+        Nat.mul(3n, Nat.add(Nat.add(RtsSize(rs_caller), FrsSize(fs)), s))), Nat.mul(2n, cap)) == True{} : Bool}
+
+# room for the live cells L and 4 cells per node of the source term e
+def ERoom(+L: List<&2, U32>, +e: Bk.Term, bd: Bound) -> Type:
+  match bd:
+    case Bound.any{}:
+      Unit
+    case Bound.fin{_, _, +cap}:
+      {Nat.is_le(Nat.add(List.length(&2, U32, L), Nat.mul(4n, Pg.Term.size(e))), cap) == True{} : Bool}
+
+def BdShrink(bd: Bound, +k: Nat) -> Bound:
+  match bd:
+    case Bound.any{}:
+      Bound.any{}
+    case Bound.fin{+n, +s, +cap}:
+      Bound.fin{n, s, Nat.sub(cap, k)}
 
 # 3. Frame, parameter, owned-register, environment, and scrutinee invariants
 # --------------------------------------------------------------------------
@@ -624,6 +664,7 @@ def FuncOk(
        {ParamsOk(Hp.Cx.ds(x), ar, qm, p_args) == True{} : Bool} ->
        {CgH(x, meta, nregs, st, L, List.append(&2, Hp.Rt, ParamRts(st, p_args), rs_caller), sp, fs, []) == True{} : Bool} ->
        TermBound(Hp.Cx.ds(x), CallTerm(k, p_args), bd) ->
+       FRoom(x, rs_caller, fs, bd) ->
        Exec(x, bd, R.Funcs(extra), body, st,
          st2 => FuncPost(x, meta, nregs, k, ar, st, p_args, rs_caller, sp, fs, bd, st2)))
 
@@ -955,6 +996,7 @@ def DispatchSpec(
          ParamsOk(Hp.Cx.ds(x), ar, qm, p_args) == True{} : Bool} ->
        {CgH(x, meta, nregs, st, L, List.append(&2, Hp.Rt, ParamRts.go(st, p_args, 1n), rs_caller), sp, fs, []) == True{} : Bool} ->
        TermBound(Hp.Cx.ds(x), CallTerm(k, p_args), bd) ->
+       FRoom(x, rs_caller, fs, bd) ->
        Exec(x, bd, R.Funcs(extra), body, st,
          st2 =>
            {SameFixed(st, st2) && I.ImgOK.agree(x, Lg.St.cells(st), Lg.St.cells(st2)) == True{} : Bool} &

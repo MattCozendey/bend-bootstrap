@@ -2159,7 +2159,7 @@ def pp.p1_disp_hi(+extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +st: Cr.Cir.State, +
       pp.p1_hi(R.Funcs(extra), x, st, s0, q, Bk.Term.Ref{k}, a, fs, Lr, cx, cy, H, u,
         MvC.cl.eval_op(Cr.Cir.Op.le_u{}, Mc.M.g(Mc.R.p()), Mc.M.c(11), u, 36, 11, pp.reg_lit(u, pv, 36, hrp, en), {==}),
         pp.p1p36(R.Funcs(extra), x, st, s0, q, k, a, fs, Lr, cx, cy, H, iv, hlr, et, ok, hfs, hlq, okn, u, f, pp.reg_lit(u, pv, 36, hrp, en)))
-    case _:
+    case 17n+rr:
       Empty.absurd(Lg.Tot.with(R.Funcs(extra), pp.p1.top(), u, Me.Budget(x, st, s0), pp.Post(x, st, s0, q, Bk.Term.Ref{k}, a, fs, Lr, cx, cy), H), okn)
 
 def pp.p1_disp(+extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +st: Cr.Cir.State, +s0: A.AS, +q: Bk.Quan, +k: List<&2, Word(8n)>, +a: Bk.Term,
@@ -2366,7 +2366,7 @@ def pp.prim1(+extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +st: Cr.Cir.State, +s0: A
           %Equal.sym(Bk.Term, g, Bk.Term.Ref{k}, e) :
             Lg.Tot.with(R.Funcs(extra), Mc.M.prim1(), sr, Me.Budget(x, st, s0), pp.Post(x, st, s0, q, _, a, fs, Lr, cx, cy), H)
           pp.prim1_k(extra, x, st, s0, q, k, a, fs, sr, Lr, cx, cy, H, iv, hlr, etk, ok, hfs, hlq,
-            ef1, efr, enxr, hstatr, hrx, hry, hrq, hHk, hwok, hcx, okp))
+            ef1, efr, enxr, hstatr, hrx, hry, hrq, hHk, hwok, hcx, okp)))
 
 # M.prim2: x holds App q1 (Ref k) z with q1 != 0 and prim id of Ref k >= 12, and q != 0
 def pp.prim2(+extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +st: Cr.Cir.State, +s0: A.AS, +q: Bk.Quan, +g: Bk.Term, +a: Bk.Term, +fs: List<&2, A.AF>,

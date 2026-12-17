@@ -78,9 +78,7 @@ def SI.acc.cg(a: Cg.Cg.LoopAcc) -> Mc.Img.Trie:
       cg
 
 def SI.acc.meta(a: Cg.Cg.LoopAcc) -> Mc.Img.Trie:
-  match a:
-    case Cg.Cg.LoopAcc{_, _, _, _, meta, _}:
-      meta
+  Hp.CgMeta.acc(a)
 
 def SI.acc.funcs(a: Cg.Cg.LoopAcc) -> List<&2, Cg.Cg.Compiled>:
   match a:
@@ -623,18 +621,10 @@ def SI.cell.isref(c: Cr.Cir.Cell) -> Bool:
   U32.is_eq(U32.and(Cr.Cir.Cell.get(0n, c), 63), Mc.T.ref())
 
 def SI.term.refmeta(+meta: Mc.Img.Trie, +v: U32, t: Bk.Term) -> Bool:
-  match t:
-    case Bk.Term.Ref{k}:
-      SS.V.ref.meta(meta, v, k)
-    case _:
-      True{}
+  Hp.ImgOK.term.refmeta(meta, v, t)
 
 def SI.mb.refmeta(+meta: Mc.Img.Trie, +v: U32, mt: Maybe<&2, Bk.Term>) -> Bool:
-  match mt:
-    case None{}:
-      True{}
-    case Some{t}:
-      SI.term.refmeta(meta, v, t)
+  Hp.ImgOK.mb.refmeta(meta, v, mt)
 
 def SI.cell.refok(+meta: Mc.Img.Trie, c0: Cr.Cir.Cell, c1: Cr.Cir.Cell, mt: Maybe<&2, Bk.Term>) -> Bool:
   Bool.or(Bool.not(SI.cell.isref(c0)), SI.mb.refmeta(meta, Cr.Cir.Cell.get(3n, c1), mt))
