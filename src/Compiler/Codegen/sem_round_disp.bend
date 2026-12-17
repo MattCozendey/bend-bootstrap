@@ -2139,7 +2139,7 @@ def rdp.run.at(+extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +meta: Mc.Img.Trie, +cg
   sd: Cr.Cir.State, df: Cr.Cir.Func,
   +hget: {List.get(&2, Cr.Cir.Func, R.Funcs(extra), U32.to_nat(Mc.FN.cg_dispatch())) == Some{df} : Maybe<&2, Cr.Cir.Func>},
   hspec: SS.DispatchSpec(x, meta, extra, cg, df),
-  mp: VM.MetaPrimOk(x, meta), mc: rdp.MetaCg(meta, cg), imf: rdp.ImgRm(x, meta), bo: rdp.BailOk(Hp.Cx.ds(x), meta, cg), hfr: rdp.FR(x, s0, kk, S, cap),
+  +mp: VM.MetaPrimOk(x, meta), mc: rdp.MetaCg(meta, cg), imf: rdp.ImgRm(x, meta), bo: rdp.BailOk(Hp.Cx.ds(x), meta, cg), hfr: rdp.FR(x, s0, kk, S, cap),
   +ok: {A.AS.ok0(Hp.Cx.ds(x), s0) == True{} : Bool},
   tb: SS.TermBound(Hp.Cx.ds(x), A.AS.term(s0), SS.Bound.fin{kk, S, cap}),
   +L: List<&2, U32>, +fs: List<&2, A.AF>, +q: Bk.Quan, +g: Bk.Term, +a: Bk.Term, +k: List<&2, Word(8n)>, +cr: U32,
@@ -2249,7 +2249,10 @@ def rdp.run.at(+extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +meta: Mc.Img.Trie, +cg
         tb1 : SS.TermBound(ds, A.AF.plugs(fs, app), bd) = (%et : SS.TermBound(ds, _, bd); tb0)
         tb2 : SS.TermBound(ds, app, bd) = SR.sr.tb.plugs(ds, fs, app, kk, S, cap, hfs, tb1)
         tb3 : SS.TermBound(ds, SS.CallTerm(k, args), bd) = (%Equal.sym(Bk.Term, SS.CallTerm(k, args), app, ect) : SS.TermBound(ds, _, bd); tb2)
-        exec = F(callee, L, k, cid, ar, qmk, args, [], sp0, fs, bd, hpre, hcgh, tb3, hfrm)
+        +MP = SS.MetaPrimOkB(x, meta)
+        +RM = SS.RefMetaOkB(x, meta, cl)
+        +hmeta = K.bool.and_i(MP && RM, Hp.ImgOK.cg(x, cl), K.bool.and_i(MP, RM, mp, rm), hic)
+        exec = F(callee, L, k, cid, ar, qmk, args, [], sp0, fs, bd, hpre, hcgh, tb3, hfrm, hmeta)
         rdp.call(funcs, s, B,
           sd2 => Mv.Disp.post.of(U32.to_nat(Lg.St.reg(sd2, Mc.R.wok())), x, s0, cap, s, L, fs, q, g, a, k, sd2),
           nregs, body,
@@ -2656,7 +2659,7 @@ def rdp.run.at_any(+extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +meta: Mc.Img.Trie,
   sd: Cr.Cir.State, df: Cr.Cir.Func,
   +hget: {List.get(&2, Cr.Cir.Func, R.Funcs(extra), U32.to_nat(Mc.FN.cg_dispatch())) == Some{df} : Maybe<&2, Cr.Cir.Func>},
   hspec: SS.DispatchSpec(x, meta, extra, cg, df),
-  mp: VM.MetaPrimOk(x, meta), mc: rdp.MetaCg(meta, cg), imf: rdp.ImgRm(x, meta), bo: rdp.BailOk(Hp.Cx.ds(x), meta, cg),
+  +mp: VM.MetaPrimOk(x, meta), mc: rdp.MetaCg(meta, cg), imf: rdp.ImgRm(x, meta), bo: rdp.BailOk(Hp.Cx.ds(x), meta, cg),
   +ok: {A.AS.ok0(Hp.Cx.ds(x), s0) == True{} : Bool},
   +L: List<&2, U32>, +fs: List<&2, A.AF>, +q: Bk.Quan, +g: Bk.Term, +a: Bk.Term, +k: List<&2, Word(8n)>, +cr: U32,
   +et: {A.AS.term(s0) == A.AF.plugs(fs, Bk.Term.App{q, g, a}) : Bk.Term},
@@ -2760,7 +2763,10 @@ def rdp.run.at_any(+extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +meta: Mc.Img.Trie,
       hbl = rdp.bail_at(ds, q, g, a, fs, k, eh,
         bo(k, ys, A.AS{True{}, Bk.Term.App{q, g, a}, fs}, fs, (%ef : {U32.is_ne(Mv.Disp.id(_), 0) == True{} : Bool}; hid), hP6))
       +ect = rdp.ect(q, g, a, k, eh)
-      exec = F(callee, L, k, cid, ar, qmk, args, [], sp0, fs, bd, hpre, hcgh, Unit{}, {==})
+      +MP = SS.MetaPrimOkB(x, meta)
+      +RM = SS.RefMetaOkB(x, meta, cl)
+      +hmeta = K.bool.and_i(MP && RM, Hp.ImgOK.cg(x, cl), K.bool.and_i(MP, RM, mp, rm), hic)
+      exec = F(callee, L, k, cid, ar, qmk, args, [], sp0, fs, bd, hpre, hcgh, Unit{}, {==}, hmeta)
       rdp.call_any(funcs, s,
         sd2 => RA.ra.post.of(U32.to_nat(Lg.St.reg(sd2, Mc.R.wok())), x, s0, s, L, fs, q, g, a, k, sd2),
         nregs, body,
