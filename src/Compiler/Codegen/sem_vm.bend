@@ -7482,6 +7482,56 @@ def vm.exec_noalloc_ref_meta(+fuel: Nat, s: Cr.Cir.Stmt, +funcs: List<&2, Cr.Cir
 # renamed run of s gives on st with another register file, at any in_func),
 # the strip commutation (Section 3), and the CgH <-> Hp.H bridge (Section 2).
 
+# 4.0 The lifted routine specs (premises of sem_expr)
+# ----------------------------------------------------
+
+# the VM post of R.inc.spec, from S0
+def IncB(+x: Hp.Cx, +L: List<&2, U32>, +rs: List<&2, Hp.Rt>, +fs: List<&2, A.AF>, +chs: List<&2, Hp.Ch>,
+  +c: U32, +d: Nat, +t: Bk.Term, +S0: Cr.Cir.State, +st2: Cr.Cir.State) -> Bool:
+  Hp.H(x, st2, L, Con{Hp.Rt{c, d, t}, rs}, fs, chs) && R.Kept(S0, st2, L, []) &&
+    U32.is_eq(Lg.St.next(st2), Lg.St.next(S0)) && Nat.is_le(R.Stat(st2), R.Stat(S0)) &&
+    I.ImgOK.agree(x, Lg.St.cells(S0), Lg.St.cells(st2))
+
+# the post of vm.inc.cg on the function's state s1
+def IncPost(+x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +st: Cr.Cir.State, +crg: List<&2, U32>,
+  +L: List<&2, U32>, +rs: List<&2, Hp.Rt>, +sp: U32, +fs: List<&2, A.AF>, +chs: List<&2, Hp.Ch>,
+  +c: U32, +d: Nat, +t: Bk.Term, s1: Cr.Cir.State) -> Type:
+  ({SS.CgH(x, meta, nregs, s1, L, Con{Hp.Rt{c, d, t}, rs}, sp, fs, chs) == True{} : Bool} &
+    ({IncB(x, L, rs, fs, chs, c, d, t, StripStateRegs(crg, st), StripStateRegs(crg, s1)) == True{} : Bool} &
+      RefMetaOk(x, meta, Lg.St.cells(s1)))) &
+  {Lg.St.regs(s1) == Lg.St.regs(st) : List<&2, U32>}
+
+# R.inc.spec, as a premise (its proof is in Machine/routines/prims.bend)
+def VmIncLaw(+funcs: List<&2, Cr.Cir.Func>) -> Type:
+  @+x:Hp.Cx -> @+st:Cr.Cir.State -> @+L:List<&2, U32> -> @+rs:List<&2, Hp.Rt> -> @+fs:List<&2, A.AF> ->
+  @+chs:List<&2, Hp.Ch> -> @+r:Nat -> @+c:U32 -> @+d:Nat -> @+t:Bk.Term ->
+  @+hs:{Hp.H(x, st, L, rs, fs, chs) == True{} : Bool} ->
+  @+hr:{Lg.Reg(st, r) == Some{c} : Maybe<&2, U32>} ->
+  @+hn:{Hp.V.Held(x, st, L, c, d, t) && Hp.V.rc(U32.to_nat(Lg.St.next(st)), Lg.St.cells(st), c, d) &&
+    Hp.V.all.in(Hp.V.cells(U32.to_nat(Lg.St.next(st)), Lg.St.cells(st), c), x, st, L) == True{} : Bool} ->
+  @+hb:{Nat.is_le(List.length(&2, Hp.Rt, rs), 64n) == True{} : Bool} ->
+  Lg.Tot.with(funcs, Mc.M.inc(r), st, 0n, z => {IncB(x, L, rs, fs, chs, c, d, t, st, z) == True{} : Bool}, Lg.No)
+
+# the lift of R.inc.spec: what sem_expr takes as a premise for M.inc
+def CgIncOk(+funcs: List<&2, Cr.Cir.Func>) -> Type:
+  @+x:Hp.Cx -> @+meta:Mc.Img.Trie -> @+nregs:Nat -> @+st:Cr.Cir.State -> @+crg:List<&2, U32> ->
+  @+L:List<&2, U32> -> @+rs:List<&2, Hp.Rt> -> @+sp:U32 -> @+fs:List<&2, A.AF> -> @+chs:List<&2, Hp.Ch> ->
+  @+dst:Nat -> @+c:U32 -> @+d:Nat -> @+t:Bk.Term ->
+  @+mp:MetaPrimOk(x, meta) ->
+  @+rm:RefMetaOk(x, meta, Lg.St.cells(st)) ->
+  @+hnr:{Nat.is_le(nregs, Lg.St.nregs(st)) == True{} : Bool} ->
+  @+hcg:{SS.CgH(x, meta, nregs, st, L, rs, sp, fs, chs) == True{} : Bool} ->
+  @+hlen:{List.length(&2, U32, crg) == Mc.Mach.regs() : Nat} ->
+  @+hsp:{List.get(&2, U32, crg, Mc.R.sp()) == Some{sp} : Maybe<&2, U32>} ->
+  @+hc0:{List.get(&2, U32, crg, 0n) == Some{c} : Maybe<&2, U32>} ->
+  @+hr:{Lg.Reg(st, dst) == Some{c} : Maybe<&2, U32>} ->
+  @+hn:{Hp.V.Held(x, StripStateRegs(crg, st), L, c, d, t) &&
+    Hp.V.rc(U32.to_nat(Lg.St.next(StripStateRegs(crg, st))), Lg.St.cells(StripStateRegs(crg, st)), c, d) &&
+    Hp.V.all.in(Hp.V.cells(U32.to_nat(Lg.St.next(StripStateRegs(crg, st))), Lg.St.cells(StripStateRegs(crg, st)), c),
+      x, StripStateRegs(crg, st), L) == True{} : Bool} ->
+  @+hb:{Nat.is_le(List.length(&2, Hp.Rt, rs), 64n) == True{} : Bool} ->
+  Lg.Tot.go(funcs, True{}, Mc.M.inc(dst), st, 0n, s1 => IncPost(x, meta, nregs, st, crg, L, rs, sp, fs, chs, c, d, t, s1), Lg.No)
+
 # 4.1 Register renaming and transfer
 # ----------------------------------
 
@@ -8624,3 +8674,145 @@ def vm.cg_post0(+x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +crg: List<&2, U32>,
     rm2
   (vm.cgh.from_hp_regs(x, meta, nregs, crg, s1, L, rs2, sp, fs, chs, rm1, hnr1, vm.sp_ssr(crg, s1, sp, hsp),
     hH(StripStateRegs(crg, s1), pp1)), (pp1, rm1))
+
+# 4.3 M.inc
+# ---------
+
+def vm.and5_1(+a: Bool, +b: Bool, +c: Bool, +d: Bool, -e: Bool,
+  +h: {a && b && c && d && e == True{} : Bool}) -> {a == True{} : Bool}:
+  vm.and_l(a, b, vm.and_l(a && b, c, vm.and_l(a && b && c, d, vm.and_l(a && b && c && d, e, h))))
+
+def vm.inc.rn(+r: Nat, +b: Nat) -> {RnS([RnPair{r, b}], Mc.M.inc(r)) == Mc.M.inc(b) : Cr.Cir.Stmt}:
+  Equal.cong(Nat, Cr.Cir.Stmt, z => Mc.M.inc(z), Rn([RnPair{r, b}], r), b, vm.rn1(r, b))
+
+def vm.inc.uses(+r: Nat) -> {UsesS(Mc.M.inc(r), [r]) == True{} : Bool}:
+  %Equal.sym(Bool, K.Has([r], r), True{}, vm.has1(r)) :
+    {Bool.and(Bool.and(Bool.and(_, True{}), Bool.and(Bool.and(Bool.and(Bool.and(_, True{}), True{}),
+      Bool.and(_, Bool.and(_, True{}))), True{})), True{}) == True{} : Bool}
+  {==}
+
+# one register r of st, sent to the VM register b of crg, with the same value
+def vm.ag1(+r: Nat, +b: Nat, +st: Cr.Cir.State, +crg: List<&2, U32>, +v: U32,
+  +hr: {Lg.Reg(st, r) == Some{v} : Maybe<&2, U32>},
+  +hb: {List.get(&2, U32, crg, b) == Some{v} : Maybe<&2, U32>}) ->
+  {AgB([RnPair{r, b}], [r], Lg.St.regs(st), crg) == True{} : Bool}:
+  +ea : {List.get(&2, U32, Lg.St.regs(st), r) == Some{v} : Maybe<&2, U32>} =
+    Equal.trans(Maybe<&2, U32>, List.get(&2, U32, Lg.St.regs(st), r), Lg.Reg(st, r), Some{v},
+      Equal.sym(Maybe<&2, U32>, Lg.Reg(st, r), List.get(&2, U32, Lg.St.regs(st), r), vm.reg_regs(st, r)), hr)
+  +eb : {List.get(&2, U32, crg, Rn([RnPair{r, b}], r)) == Some{v} : Maybe<&2, U32>} =
+    Equal.trans(Maybe<&2, U32>, List.get(&2, U32, crg, Rn([RnPair{r, b}], r)), List.get(&2, U32, crg, b), Some{v},
+      Equal.cong(Nat, Maybe<&2, U32>, z => List.get(&2, U32, crg, z), Rn([RnPair{r, b}], r), b, vm.rn1(r, b)), hb)
+  +h1 : {MEq(List.get(&2, U32, Lg.St.regs(st), r), List.get(&2, U32, crg, Rn([RnPair{r, b}], r))) == True{} : Bool} =
+    %Equal.sym(Maybe<&2, U32>, List.get(&2, U32, Lg.St.regs(st), r), Some{v}, ea) :
+      {MEq(_, List.get(&2, U32, crg, Rn([RnPair{r, b}], r))) == True{} : Bool}
+    %Equal.sym(Maybe<&2, U32>, List.get(&2, U32, crg, Rn([RnPair{r, b}], r)), Some{v}, eb) :
+      {MEq(Some{v}, _) == True{} : Bool}
+    vm.meq_refl(Some{v})
+  vm.and_i(MEq(List.get(&2, U32, Lg.St.regs(st), r), List.get(&2, U32, crg, Rn([RnPair{r, b}], r))), True{}, h1, {==})
+
+def vm.inc.cg.post2(+x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +st: Cr.Cir.State, +crg: List<&2, U32>,
+  +L: List<&2, U32>, +rs: List<&2, Hp.Rt>, +sp: U32, +fs: List<&2, A.AF>, +chs: List<&2, Hp.Ch>,
+  +c: U32, +d: Nat, +t: Bk.Term, +dst: Nat,
+  +hnr: {Nat.is_le(nregs, Lg.St.nregs(st)) == True{} : Bool},
+  +hsp: {List.get(&2, U32, crg, Mc.R.sp()) == Some{sp} : Maybe<&2, U32>},
+  +s1: Cr.Cir.State, +s2: Cr.Cir.State,
+  +heq: {s2 == WR(Lg.St.regs(s2), s1) : Cr.Cir.State},
+  +pp: {IncB(x, L, rs, fs, chs, c, d, t, StripStateRegs(crg, st), StripState(s2)) == True{} : Bool},
+  +rm2: RefMetaOk(x, meta, Lg.St.cells(s2)),
+  +hk: {Lg.St.kept(WR(crg, st), s2, Lg.Cir.writes(RnS([RnPair{dst, 0n}], Mc.M.inc(dst)))) == True{} : Bool},
+  +hk1: {Lg.St.kept(st, s1, Lg.Cir.writes(Mc.M.inc(dst))) == True{} : Bool}) ->
+  IncPost(x, meta, nregs, st, crg, L, rs, sp, fs, chs, c, d, t, s1):
+      +ew : {Lg.St.regs(WR(crg, st)) == Lg.St.regs(s2) : List<&2, U32>} =
+    vm.regs_kept_nil_eq(Lg.St.regs(WR(crg, st)), Lg.St.regs(s2), 0n,
+      vm.and_l(Lg.Regs.kept(Lg.St.regs(WR(crg, st)), Lg.St.regs(s2), [], 0n),
+        U32.is_le(Lg.St.next(WR(crg, st)), Lg.St.next(s2)), hk))
+  +hreg : {Lg.St.regs(s2) == crg : List<&2, U32>} =
+    Equal.trans(List<&2, U32>, Lg.St.regs(s2), Lg.St.regs(WR(crg, st)), crg,
+      Equal.sym(List<&2, U32>, Lg.St.regs(WR(crg, st)), Lg.St.regs(s2), ew), vm.regs_wr(crg, st))
+  +e1 : {Lg.St.regs(st) == Lg.St.regs(s1) : List<&2, U32>} =
+    vm.regs_kept_nil_eq(Lg.St.regs(st), Lg.St.regs(s1), 0n,
+      vm.and_l(Lg.Regs.kept(Lg.St.regs(st), Lg.St.regs(s1), [], 0n), U32.is_le(Lg.St.next(st), Lg.St.next(s1)), hk1))
+  +hnr1 : {Nat.is_le(nregs, Lg.St.nregs(s1)) == True{} : Bool} =
+    %e1 : {Nat.is_le(nregs, List.length(&2, U32, _)) == True{} : Bool}
+    hnr
+  (vm.cg_post0(x, meta, nregs, crg, s1, s2, L, Con{Hp.Rt{c, d, t}, rs}, sp, fs, chs,
+    z => IncB(x, L, rs, fs, chs, c, d, t, StripStateRegs(crg, st), z), heq, hreg, rm2, hnr1, hsp,
+    z => hz => vm.and5_1(Hp.H(x, z, L, Con{Hp.Rt{c, d, t}, rs}, fs, chs), R.Kept(StripStateRegs(crg, st), z, L, []),
+      U32.is_eq(Lg.St.next(z), Lg.St.next(StripStateRegs(crg, st))), Nat.is_le(R.Stat(z), R.Stat(StripStateRegs(crg, st))),
+      I.ImgOK.agree(x, Lg.St.cells(StripStateRegs(crg, st)), Lg.St.cells(z)), hz),
+    pp),
+   Equal.sym(List<&2, U32>, Lg.St.regs(st), Lg.St.regs(s1), e1))
+
+def vm.inc.cg.post(+x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +st: Cr.Cir.State, +crg: List<&2, U32>,
+  +L: List<&2, U32>, +rs: List<&2, Hp.Rt>, +sp: U32, +fs: List<&2, A.AF>, +chs: List<&2, Hp.Ch>,
+  +c: U32, +d: Nat, +t: Bk.Term, +dst: Nat,
+  +hnr: {Nat.is_le(nregs, Lg.St.nregs(st)) == True{} : Bool},
+  +hsp: {List.get(&2, U32, crg, Mc.R.sp()) == Some{sp} : Maybe<&2, U32>},
+  +s1: Cr.Cir.State,
+  h: RnPost([RnPair{dst, 0n}], [dst],
+      s2 => ({IncB(x, L, rs, fs, chs, c, d, t, StripStateRegs(crg, st), StripState(s2)) == True{} : Bool} &
+        RefMetaOk(x, meta, Lg.St.cells(s2))) & VmFrame(crg, st, RnS([RnPair{dst, 0n}], Mc.M.inc(dst)), s2), s1) &
+    ({Lg.St.kept(st, s1, Lg.Cir.writes(Mc.M.inc(dst))) == True{} : Bool} & {Lg.St.fixed(s1) == Lg.St.fixed(st) : Lg.St.Fixed})) ->
+  IncPost(x, meta, nregs, st, crg, L, rs, sp, fs, chs, c, d, t, s1):
+  match h:
+    case ((s2, ((heq, hag2), ((pp, rm2), (hk, hfx)))), (hk1, hfx1)):
+      vm.inc.cg.post2(x, meta, nregs, st, crg, L, rs, sp, fs, chs, c, d, t, dst, hnr, hsp, s1, s2, heq, pp, rm2, hk, hk1)
+
+
+# R.inc.spec in a function: M.inc(dst) runs at in_func with the function's
+# registers; the VM registers crg (55 of them, sp at R.sp, c at 0) stand in for
+# them in the VM law, stated on the stripped state
+def vm.inc.cg(+funcs: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +st: Cr.Cir.State,
+  +crg: List<&2, U32>, +L: List<&2, U32>, +rs: List<&2, Hp.Rt>, +sp: U32, +fs: List<&2, A.AF>, +chs: List<&2, Hp.Ch>,
+  +dst: Nat, +c: U32, +d: Nat, +t: Bk.Term,
+  +mp: MetaPrimOk(x, meta),
+  +rm: RefMetaOk(x, meta, Lg.St.cells(st)),
+  +hnr: {Nat.is_le(nregs, Lg.St.nregs(st)) == True{} : Bool},
+  +hcg: {SS.CgH(x, meta, nregs, st, L, rs, sp, fs, chs) == True{} : Bool},
+  +hlen: {List.length(&2, U32, crg) == Mc.Mach.regs() : Nat},
+  +hsp: {List.get(&2, U32, crg, Mc.R.sp()) == Some{sp} : Maybe<&2, U32>},
+  +hc0: {List.get(&2, U32, crg, 0n) == Some{c} : Maybe<&2, U32>},
+  +hr: {Lg.Reg(st, dst) == Some{c} : Maybe<&2, U32>},
+  +hn: {Hp.V.Held(x, StripStateRegs(crg, st), L, c, d, t) &&
+    Hp.V.rc(U32.to_nat(Lg.St.next(StripStateRegs(crg, st))), Lg.St.cells(StripStateRegs(crg, st)), c, d) &&
+    Hp.V.all.in(Hp.V.cells(U32.to_nat(Lg.St.next(StripStateRegs(crg, st))), Lg.St.cells(StripStateRegs(crg, st)), c),
+      x, StripStateRegs(crg, st), L) == True{} : Bool},
+  +hb: {Nat.is_le(List.length(&2, Hp.Rt, rs), 64n) == True{} : Bool},
+  hlaw: VmIncLaw(funcs)) ->
+  Lg.Tot.go(funcs, True{}, Mc.M.inc(dst), st, 0n, s1 => IncPost(x, meta, nregs, st, crg, L, rs, sp, fs, chs, c, d, t, s1), Lg.No):
+  +sg : List<&2, RnPair> = [RnPair{dst, 0n}]
+  +S : Cr.Cir.State = StripStateRegs(crg, st)
+  +hrn = vm.inc.rn(dst, 0n)
+  +hs = vm.cgh.to_hp_regs(x, meta, nregs, crg, st, L, rs, sp, fs, chs, mp, hlen, vm.sp_ssr(crg, st, sp, hsp), hcg)
+  +hrv : {Lg.Reg(S, 0n) == Some{c} : Maybe<&2, U32>} =
+    Equal.trans(Maybe<&2, U32>, Lg.Reg(S, 0n), List.get(&2, U32, crg, 0n), Some{c}, vm.reg_ssr(crg, st, 0n), hc0)
+  ht0 = hlaw(x, S, L, rs, fs, chs, 0n, c, d, t, hs, hrv, hn, hb)
+  ht : Lg.Tot.go(funcs, False{}, RnS(sg, Mc.M.inc(dst)), S, 0n,
+      z => {IncB(x, L, rs, fs, chs, c, d, t, S, z) == True{} : Bool}, Lg.No) =
+    %Equal.sym(Cr.Cir.Stmt, RnS(sg, Mc.M.inc(dst)), Mc.M.inc(0n), hrn) :
+      Lg.Tot.go(funcs, False{}, _, S, 0n, z => {IncB(x, L, rs, fs, chs, c, d, t, S, z) == True{} : Bool}, Lg.No)
+    ht0
+  +rmw : RefMetaOk(x, meta, Lg.St.cells(WR(crg, st))) =
+    %Equal.sym(Cr.Cir.Cells, Lg.St.cells(WR(crg, st)), Lg.St.cells(st), vm.cells_wr(crg, st)) : RefMetaOk(x, meta, _)
+    rm
+  lift = vm.cg_lift(funcs, Mc.M.inc(dst), sg, [dst], st, crg, 0n,
+    z => {IncB(x, L, rs, fs, chs, c, d, t, S, z) == True{} : Bool}, z => RefMetaOk(x, meta, Lg.St.cells(z)),
+    vm.inc.uses(dst), vm.injb1(dst, 0n), vm.ag1(dst, 0n, st, crg, c, hr, hc0), ht,
+    f => (%Equal.sym(Cr.Cir.Stmt, RnS(sg, Mc.M.inc(dst)), Mc.M.inc(0n), hrn) :
+        {StripOut(Cr.Cir.exec.go(f, funcs, False{}, _, WR(crg, st))) == Cr.Cir.exec.go(f, funcs, False{}, _, StripState(WR(crg, st))) : Cr.Cir.Out}
+      vm.exec_pure_safe(f, Mc.M.inc(0n), funcs, False{}, WR(crg, st), {==})),
+    f => (%Equal.sym(Cr.Cir.Stmt, RnS(sg, Mc.M.inc(dst)), Mc.M.inc(0n), hrn) :
+        OutNext(Cr.Cir.exec.go(f, funcs, False{}, _, WR(crg, st)), z => RefMetaOk(x, meta, Lg.St.cells(z)))
+      vm.out_inv_to_next(Cr.Cir.exec.go(f, funcs, False{}, Mc.M.inc(0n), WR(crg, st)), z => RefMetaOk(x, meta, Lg.St.cells(z)),
+        vm.exec_noalloc_ref_meta(f, Mc.M.inc(0n), funcs, False{}, WR(crg, st), x, meta, {==}, rmw))))
+  vm.tot_mono(funcs, True{}, Mc.M.inc(dst), st, 0n,
+    s1 => RnPost(sg, [dst], s2 => ({IncB(x, L, rs, fs, chs, c, d, t, S, StripState(s2)) == True{} : Bool} & RefMetaOk(x, meta, Lg.St.cells(s2))) & VmFrame(crg, st, RnS(sg, Mc.M.inc(dst)), s2), s1) & ({Lg.St.kept(st, s1, Lg.Cir.writes(Mc.M.inc(dst))) == True{} : Bool} & {Lg.St.fixed(s1) == Lg.St.fixed(st) : Lg.St.Fixed}),
+    s1 => IncPost(x, meta, nregs, st, crg, L, rs, sp, fs, chs, c, d, t, s1), Lg.No,
+    Lg.tot.frame.go(funcs, True{}, Mc.M.inc(dst), st, 0n,
+      s1 => RnPost(sg, [dst], s2 => ({IncB(x, L, rs, fs, chs, c, d, t, S, StripState(s2)) == True{} : Bool} & RefMetaOk(x, meta, Lg.St.cells(s2))) & VmFrame(crg, st, RnS(sg, Mc.M.inc(dst)), s2), s1), Lg.No, lift),
+    s1 => h => vm.inc.cg.post(x, meta, nregs, st, crg, L, rs, sp, fs, chs, c, d, t, dst, hnr, hsp, s1, h))
+
+def vm.inc.cg_ok(+funcs: List<&2, Cr.Cir.Func>, hlaw: VmIncLaw(funcs)) -> CgIncOk(funcs):
+  x => meta => nregs => st => crg => L => rs => sp => fs => chs => dst => c => d => t =>
+  mp => rm => hnr => hcg => hlen => hsp => hc0 => hr => hn => hb =>
+  vm.inc.cg(funcs, x, meta, nregs, st, crg, L, rs, sp, fs, chs, dst, c, d, t, mp, rm, hnr, hcg, hlen, hsp, hc0, hr, hn, hb, hlaw)

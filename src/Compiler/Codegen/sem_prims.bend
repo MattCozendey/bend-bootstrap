@@ -4073,7 +4073,7 @@ def sp.mk2_elim(f: Bk.Term -> Bk.Term -> Bk.Term, r1: Maybe<&2, Bk.Term>, r2: Ma
       sp.none_ne_some(Bk.Term, G, t, e)
 
 def sp.aux_elim(+m: Cr.Cir.Cells, +p: U32, +tg: U32, r1: Maybe<&2, Bk.Term>, r2: Maybe<&2, Bk.Term>,
-  f: Bk.Term -> Bk.Term -> Maybe<&2, Bk.Term>, +t: Bk.Term, -G: Type,
+  -f: Bk.Term -> Bk.Term -> Maybe<&2, Bk.Term>, +t: Bk.Term, -G: Type,
   +e: {Hp.V.aux(m, p, tg, r1, r2, f) == Some{t} : Maybe<&2, Bk.Term>},
   k: @+a:Bk.Term -> @+b:Bk.Term -> @+e1:{r1 == Some{a} : Maybe<&2, Bk.Term>} ->
      @+e2:{r2 == Some{b} : Maybe<&2, Bk.Term>} -> @+hc:{Hp.V.aux.chk(m, p, tg) == True{} : Bool} ->
@@ -4128,7 +4128,7 @@ def sp.v_build_size_eq(tg: Nat, +x: Hp.Cx, +m: Cr.Cir.Cells, +c: U32, +d1: Nat, 
     {r3a(e1) == Some{u1} : Maybe<&2, Bk.Term>} -> {r3b(e2) == Some{u2} : Maybe<&2, Bk.Term>} ->
     {Pg.Term.size(u1) == Pg.Term.size(u2) : Nat},
   hp: @+atg:U32 -> @+a1:Nat -> @+b1:Nat -> @+a2:Nat -> @+b2:Nat ->
-    @f1:(Bk.Term -> Bk.Term -> Maybe<&2, Bk.Term>) -> @f2:(Bk.Term -> Bk.Term -> Maybe<&2, Bk.Term>) ->
+    @-f1:(Bk.Term -> Bk.Term -> Maybe<&2, Bk.Term>) -> @-f2:(Bk.Term -> Bk.Term -> Maybe<&2, Bk.Term>) ->
     @+u1:Bk.Term -> @+u2:Bk.Term ->
     {r3pa(atg, a1, b1, f1) == Some{u1} : Maybe<&2, Bk.Term>} ->
     {r3pb(atg, a2, b2, f2) == Some{u2} : Maybe<&2, Bk.Term>} ->
@@ -4368,7 +4368,7 @@ def sp.v_tm_size_same_g(g: Nat, +x: Hp.Cx, +m: Cr.Cir.Cells, +c: U32, +d1: Nat, 
         t1, t2,
         +_ => +_ => +u1 => +u2 => +en => +_ => sp.none_ne_some(Bk.Term, {Pg.Term.size(u1) == Pg.Term.size(u2) : Nat}, u1, en),
         +_ => +_ => +u1 => +u2 => +en => +_ => sp.none_ne_some(Bk.Term, {Pg.Term.size(u1) == Pg.Term.size(u2) : Nat}, u1, en),
-        +_ => +_ => +_ => +_ => +_ => +_ => +_ => +u1 => +u2 => +en => +_ => _ => sp.none_ne_some(Bk.Term, {Pg.Term.size(u1) == Pg.Term.size(u2) : Nat}, u1, en),
+        +_ => +_ => +_ => +_ => +_ => _ => _ => +u1 => +u2 => +en => +_ => _ => sp.none_ne_some(Bk.Term, {Pg.Term.size(u1) == Pg.Term.size(u2) : Nat}, u1, en),
         eb1, eb2)
     case 2n++f2 h1 h2:
       +p = Hp.Fd(3n, m, c)
@@ -4404,7 +4404,7 @@ def sp.v_tm_size_same_g(g: Nat, +x: Hp.Cx, +m: Cr.Cir.Cells, +c: U32, +d1: Nat, 
         t1, t2,
         +e1 => +e2 => +u1 => +u2 => +ea => +eb => sp.v_tm_size_same_g(1n+f2, x, m, Hp.Fd(2n, m, c), e1, e2, u1, u2, ea, eb),
         +e1 => +e2 => +u1 => +u2 => +ea => +eb => sp.v_tm_size_same_g(1n+f2, x, m, p, e1, e2, u1, u2, ea, eb),
-        +atg => +a1 => +b1 => +a2 => +b2 => +fn1 => +fn2 => +u1 => +u2 => +er1 => +er2 => cont =>
+        +atg => +a1 => +b1 => +a2 => +b2 => fn1 => fn2 => +u1 => +u2 => +er1 => +er2 => cont =>
           sp.aux_elim(m, p, atg, Hp.V.tm(f2, x, m, Hp.Fd(2n, m, p), a1), Hp.V.tm(f2, x, m, Hp.Fd(3n, m, p), b1), fn1, u1,
             {Pg.Term.size(u1) == Pg.Term.size(u2) : Nat}, er1,
             +x1 => +y1 => +ex1 => +ey1 => +_ => +ef1 =>
@@ -5169,7 +5169,7 @@ def sp.v_build_ext(tg: Nat, +x: Hp.Cx, +m: Cr.Cir.Cells, +c: U32, +d: Nat, +q: B
     {Hp.V.has_aux(U32.from_nat(tg)) == False{} : Bool} ->
     {r3a(Nat.add(d, Hs.Tbl.bind(U32.from_nat(tg), 3n))) == r3b(Nat.add(d, Hs.Tbl.bind(U32.from_nat(tg), 3n))) : Maybe<&2, Bk.Term>},
   hp: {Hp.V.has_aux(U32.from_nat(tg)) == True{} : Bool} ->
-    @+atg:U32 -> @+d1:Nat -> @+d2:Nat -> @k:(Bk.Term -> Bk.Term -> Maybe<&2, Bk.Term>) ->
+    @+atg:U32 -> @+d1:Nat -> @+d2:Nat -> @-k:(Bk.Term -> Bk.Term -> Maybe<&2, Bk.Term>) ->
     {d1 == Nat.add(d, Hs.Tbl.bind(atg, 2n)) : Nat} -> {d2 == d : Nat} ->
     {r3pa(atg, d1, d2, k) == r3pb(atg, d1, d2, k) : Maybe<&2, Bk.Term>}) ->
   {Hp.V.build(tg, x, m, c, d, q, r2a, r3a, r3pa) == Hp.V.build(tg, x, m, c, d, q, r2b, r3b, r3pb) : Maybe<&2, Bk.Term>}:
@@ -5448,7 +5448,7 @@ def sp.has_aux_elim(+tg: U32, -G: Type, +h: {Hp.V.has_aux(tg) == True{} : Bool},
           on18(sp.u32_cmp_eq(tg, Mc.T.rwt(), h18))))
 
 def sp.v_aux_chk_false(+m: Cr.Cir.Cells, +p: U32, +atg: U32,
-  r1: Maybe<&2, Bk.Term>, r2: Maybe<&2, Bk.Term>, k: Bk.Term -> Bk.Term -> Maybe<&2, Bk.Term>,
+  r1: Maybe<&2, Bk.Term>, r2: Maybe<&2, Bk.Term>, -k: Bk.Term -> Bk.Term -> Maybe<&2, Bk.Term>,
   +hf: {Hp.V.aux.chk(m, p, atg) == False{} : Bool}) ->
   {Hp.V.aux(m, p, atg, r1, r2, k) == None{} : Maybe<&2, Bk.Term>}:
   match r1 r2:
@@ -5672,7 +5672,7 @@ def sp.v_shrink_build(+k20: Nat, +f20: Nat, +x: Hp.Cx, +m: Cr.Cir.Cells, +c: U32
           K.bool.tf2({Hp.V.tm(1n+k20, x, m, p, Nat.add(d, Hs.Tbl.bind(U32.from_nat(U32.to_nat(Hp.Tg(m, c))), 3n))) ==
             Hp.V.tm(1n+f20, x, m, p, Nat.add(d, Hs.Tbl.bind(U32.from_nat(U32.to_nat(Hp.Tg(m, c))), 3n))) : Maybe<&2, Bk.Term>},
             U32.is_zero(U32.and(mk, 2)), hz2, hb2_tg),
-        +hax => +atg => +d1 => +d2 => +kf => +_ => +_ =>
+        +hax => +atg => +d1 => +d2 => kf => +_ => +_ =>
           +hax_tg : {Hp.V.has_aux(Hp.Tg(m, c)) == True{} : Bool} = (%etg_nat : {Hp.V.has_aux(_) == True{} : Bool}; hax)
           +hb2_tg : {U32.is_zero(U32.and(mk, 2)) == False{} : Bool} =
             sp.has_aux_elim(Hp.Tg(m, c), {U32.is_zero(U32.and(mk, 2)) == False{} : Bool}, hax_tg,
@@ -5704,7 +5704,7 @@ def sp.v_shrink_build(+k20: Nat, +f20: Nat, +x: Hp.Cx, +m: Cr.Cir.Cells, +c: U32
                 +hb1 => sp.v_shrink_h2(k20, f20, x, m, c, d, etg_nat, o2, hb1),
                 +_ => +_ => (%Equal.sym(U32, U32.from_nat(U32.to_nat(Hp.Tg(m, c))), Hp.Tg(m, c), etg_nat) :
                   {Hp.V.tm(1n+k20, x, m, p, Nat.add(d, Hs.Tbl.bind(_, 3n))) == Hp.V.tm(1n+f20, x, m, p, Nat.add(d, Hs.Tbl.bind(_, 3n))) : Maybe<&2, Bk.Term>}; e3),
-                +hax => +atg => +d1 => +d2 => +kf => +_ => +_ =>
+                +hax => +atg => +d1 => +d2 => kf => +_ => +_ =>
                   +hax_tg : {Hp.V.has_aux(Hp.Tg(m, c)) == True{} : Bool} = (%etg_nat : {Hp.V.has_aux(_) == True{} : Bool}; hax)
                   K.bool.tf2({Hp.V.aux(m, p, atg, Hp.V.tm(k20, x, m, Hp.Fd(2n, m, p), d1), Hp.V.tm(k20, x, m, Hp.Fd(3n, m, p), d2), kf) ==
                     Hp.V.aux(m, p, atg, Hp.V.tm(f20, x, m, Hp.Fd(2n, m, p), d1), Hp.V.tm(f20, x, m, Hp.Fd(3n, m, p), d2), kf) : Maybe<&2, Bk.Term>},
@@ -5753,7 +5753,7 @@ def sp.v_shrink_build(+k20: Nat, +f20: Nat, +x: Hp.Cx, +m: Cr.Cir.Cells, +c: U32
                       K.bool.tf2({Hp.V.tm(1n+k20, x, m, p, Nat.add(d, Hs.Tbl.bind(U32.from_nat(U32.to_nat(Hp.Tg(m, c))), 3n))) ==
                         Hp.V.tm(1n+f20, x, m, p, Nat.add(d, Hs.Tbl.bind(U32.from_nat(U32.to_nat(Hp.Tg(m, c))), 3n))) : Maybe<&2, Bk.Term>},
                         Hp.V.has_aux(Hp.Tg(m, c)), hax0, hnaux_tg),
-                    +_ => +atg => +d1 => +d2 => +kf => +ed1 => +ed2 =>
+                    +_ => +atg => +d1 => +d2 => kf => +ed1 => +ed2 =>
                       K.bool.case(U32.is_eq(atg, Hp.V.aux.tag(t)),
                         {Hp.V.aux(m, p, atg, Hp.V.tm(k20, x, m, Hp.Fd(2n, m, p), d1), Hp.V.tm(k20, x, m, Hp.Fd(3n, m, p), d2), kf) ==
                           Hp.V.aux(m, p, atg, Hp.V.tm(f20, x, m, Hp.Fd(2n, m, p), d1), Hp.V.tm(f20, x, m, Hp.Fd(3n, m, p), d2), kf) : Maybe<&2, Bk.Term>},
@@ -5932,7 +5932,7 @@ def sp.v_tm_shrink_go(k: Nat, +S: List<&2, U32>, g: Nat, +x: Hp.Cx, +m: Cr.Cir.C
         +h2 => +_ => K.bool.tf({None{} == Hp.V.tm(1n+f20, x, m, Hp.Fd(3n, m, c), Nat.add(d, Hs.Tbl.bind(U32.from_nat(U32.to_nat(Hp.Tg(m, c))), 3n))) : Maybe<&2, Bk.Term>},
           Equal.trans(Bool, True{}, U32.is_zero(U32.and(mk, 2)), False{}, Equal.sym(Bool, U32.is_zero(U32.and(mk, 2)), True{}, hmk2),
             (%etg_nat : {U32.is_zero(U32.and(Hs.Tbl.mask(_), 2)) == False{} : Bool}; h2))),
-        +hax => +atg => +d1 => +d2 => +kf => +_ => +_ =>
+        +hax => +atg => +d1 => +d2 => kf => +_ => +_ =>
           sp.has_aux_elim(Hp.Tg(m, c),
             {None{} == Hp.V.aux(m, Hp.Fd(3n, m, c), atg, Hp.V.tm(f20, x, m, Hp.Fd(2n, m, Hp.Fd(3n, m, c)), d1), Hp.V.tm(f20, x, m, Hp.Fd(3n, m, Hp.Fd(3n, m, c)), d2), kf) : Maybe<&2, Bk.Term>},
             (%etg_nat : {Hp.V.has_aux(_) == True{} : Bool}; hax),

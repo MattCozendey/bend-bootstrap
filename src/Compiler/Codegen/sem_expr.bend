@@ -3712,6 +3712,7 @@ law se.op.var:
   for +hr: {SS.EnvRegValid(Cg.Cg.ctx.arity(ctx), nr, r) == True{} : Bool}
   for +hvt: {SS.V.held.at(x, meta, st, Lg.St.reg(st, r), 0n, t) && El.Eval.vals(Hp.Cx.ds(x), t, False{}) == True{} : Bool}
   for tb: SS.TermBound(Hp.Cx.ds(x), t, bd)
+  for +hmem: {SS.MemOk(x, st, st, L, bd) == True{} : Bool}
   SS.Exec(x, bd, R.Funcs(extra), Mc.M.do([Mc.M.set(dst, Mc.M.g(r)), Mc.M.inc(dst)]), st,
     st2 => SS.NonTailPost(x, meta, nregs, se.ctx.self_k(ctx), Cg.Cg.ctx.arity(ctx), nr, dst, False{}, loop_in,
       st, os, p_args, rs_caller, sp, fs, t, bd, st2))
@@ -3740,6 +3741,7 @@ law se.op.q0_var:
   for +hdst: {DstFresh(Cg.Cg.ctx.arity(ctx), nr, dst, es, os) == True{} : Bool}
   for +hr: {SS.EnvRegValid(Cg.Cg.ctx.arity(ctx), nr, r) == True{} : Bool}
   for +hvt: {SS.V.held.at(x, meta, st, Lg.St.reg(st, r), 0n, t) == True{} : Bool}
+  for +hmem: {SS.MemOk(x, st, st, L, bd) == True{} : Bool}
   SS.Exec(x, bd, R.Funcs(extra), Mc.M.do([Mc.M.set(dst, Mc.M.g(r)), Mc.M.inc(dst)]), st,
     st2 =>
       {SS.SameFixed(st, st2) && I.ImgOK.agree(x, Lg.St.cells(st), Lg.St.cells(st2)) == True{} : Bool} &
@@ -3777,6 +3779,7 @@ law se.op.static_root:
   for +hdst: {DstFresh(Cg.Cg.ctx.arity(ctx), nr, dst, es, os) == True{} : Bool}
   for +himg: {SS.ImgOK.at(U32.to_nat(Hp.Cx.im(x)), x, meta, Lg.St.cells(st), c, v) && El.Eval.vals(Hp.Cx.ds(x), v, False{}) == True{} : Bool}
   for hs: SS.Steps0B(Hp.Cx.ds(x), target, v, bd)
+  for +hmem: {SS.MemOk(x, st, st, L, bd) == True{} : Bool}
   SS.Exec(x, bd, R.Funcs(extra), Mc.M.set(dst, Mc.M.c(c)), st,
     st2 => SS.NonTailPost(x, meta, nregs, se.ctx.self_k(ctx), Cg.Cg.ctx.arity(ctx), nr, dst, False{}, loop_in,
       st, os, p_args, rs_caller, sp, fs, target, bd, st2))
@@ -3805,6 +3808,7 @@ law se.op.lab:
   for +hnm: {LabOk(Hp.Cx.ks(x), lk) == True{} : Bool}
   for hctx: SS.CtxOk(x, meta, extra, Lg.St.cells(st), ctx)
   for tb: SS.TermBound(Hp.Cx.ds(x), Bk.Term.Lab{lk}, bd)
+  for +hmem: {SS.MemOk(x, st, st, L, bd) == True{} : Bool}
   SS.Exec(x, bd, R.Funcs(extra),
     Bool.pick(Cr.Cir.Stmt, U32.is_le(Mc.Img.trie.find(Cg.Cg.ctx.ids(ctx), lk), 16),
       Mc.M.set(dst, Mc.M.c(Mc.I.lab(Mc.Img.trie.find(Cg.Cg.ctx.ids(ctx), lk)))),
@@ -3834,6 +3838,7 @@ law se.op.rfl:
   for +hpre: {ExprPre(x, meta, nregs, ctx, nr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs) == True{} : Bool}
   for +hdst: {DstFresh(Cg.Cg.ctx.arity(ctx), nr, dst, es, os) == True{} : Bool}
   for tb: SS.TermBound(Hp.Cx.ds(x), Bk.Term.Rfl{}, bd)
+  for +hmem: {SS.MemOk(x, st, st, L, bd) == True{} : Bool}
   SS.Exec(x, bd, R.Funcs(extra), Mc.M.make(dst, Mc.M.c(U32.or(Mc.T.rfl(), Mc.F.data())), Mc.M.c(0), Mc.M.c(0)), st,
     st2 => SS.NonTailPost(x, meta, nregs, se.ctx.self_k(ctx), Cg.Cg.ctx.arity(ctx), nr, dst, False{}, loop_in,
       st, os, p_args, rs_caller, sp, fs, Bk.Term.Rfl{}, bd, st2))
@@ -3866,6 +3871,7 @@ law se.op.expr_fold:
   for +hdst: {DstFresh(Cg.Cg.ctx.arity(ctx), nr, dst, es, os) == True{} : Bool}
   for +hfold: {Mc.Img.fold(e) == Some{Cr.Cir.Cell{f0, f1, f2, f3}} : Maybe<&2, Cr.Cir.Cell>}
   for tb: SS.TermBound(Hp.Cx.ds(x), El.Term.subst(e, env_ts, 0n), bd)
+  for +hmem: {SS.MemOk(x, st, st, L, bd) == True{} : Bool}
   SS.Exec(x, bd, R.Funcs(extra),
     Bool.pick(Cr.Cir.Stmt, U32.is_eq(f0, 1877) && U32.is_eq(f2, 0),
       Mc.M.set(dst, Mc.M.c(Mc.I.zero())),
@@ -3907,6 +3913,7 @@ law se.op.ret_val:
       List.append(&2, Hp.Rt, SS.OwnItems.rts(st, os), List.append(&2, Hp.Rt, SS.ParamRts(st, p_args), rs_caller))},
     sp, fs, []) == True{} : Bool}
   for hs: SS.Steps0B(Hp.Cx.ds(x), target, v, bd)
+  for +hmem: {SS.MemOk(x, st, st, L, bd) == True{} : Bool}
   SS.Exec(x, bd, R.Funcs(extra), Cg.Cg.ret_val(ar, SS.OwnItems.regs(os), dst), st,
     st2 => SS.TailPost(x, meta, nregs, self_k, ar, qm, uses_loop, loop_in, st, p_args, rs_caller, sp, fs, target, bd, st2))
 
@@ -3938,6 +3945,7 @@ law se.op.ret_eval:
       List.append(&2, Hp.Rt, SS.OwnItems.rts(st, os), List.append(&2, Hp.Rt, SS.ParamRts(st, p_args), rs_caller))},
     sp, fs, []) == True{} : Bool}
   for hs: Or(SS.Steps0B(Hp.Cx.ds(x), target, u, bd), SS.Eval.stuck(Hp.Cx.ds(x), target) & SS.Eval.stuck(Hp.Cx.ds(x), u))
+  for +hmem: {SS.MemOk(x, st, st, L, bd) == True{} : Bool}
   SS.Exec(x, bd, R.Funcs(extra), Cg.Cg.ret_eval(ar, SS.OwnItems.regs(os), dst), st,
     st2 => SS.TailPost(x, meta, nregs, self_k, ar, qm, uses_loop, loop_in, st, p_args, rs_caller, sp, fs, target, bd, st2))
 
@@ -3957,6 +3965,7 @@ law se.op.dec_one:
   for +bd: SS.Bound
   for +hrv: {Nat.is_lt(rv, nregs) == True{} : Bool}
   for +hh: {SS.CgH(x, meta, nregs, st, L, Con{Hp.Rt{Lg.St.reg(st, rv), 0n, tv}, rs}, sp, fs, []) == True{} : Bool}
+  for +hmem: {SS.MemOk(x, st, st, L, bd) == True{} : Bool}
   SS.Exec(x, bd, R.Funcs(extra), Mc.M.dec(rv), st,
     st2 =>
       {SS.SameFixed(st, st2) && I.ImgOK.agree(x, Lg.St.cells(st), Lg.St.cells(st2)) == True{} : Bool} &
@@ -3987,6 +3996,7 @@ law se.op.check_q2:
     Con{Hp.Rt{Lg.St.reg(st, rv), 0n, vv},
       List.append(&2, Hp.Rt, SS.OwnItems.rts(st, os), List.append(&2, Hp.Rt, SS.ParamRts(st, p_args), rs_caller))},
     sp, fs, []) == True{} : Bool}
+  for +hmem: {SS.MemOk(x, st, st, L, bd) == True{} : Bool}
   SS.Exec(x, bd, R.Funcs(extra),
     Mc.M.when(Mc.M.not(Mc.M.flag(Mc.M.g(rv), Mc.F.data())), Cg.Cg.stuck(ar, Con{rv, SS.OwnItems.regs(os)})), st,
     st2 =>
@@ -4034,6 +4044,7 @@ law se.op.make_con:
       List.append(&2, Hp.Rt, SS.OwnItems.rts(st, os), List.append(&2, Hp.Rt, SS.ParamRts(st, p_args), rs_caller))}},
     sp, fs, []) == True{} : Bool}
   for hs: SS.Steps0B(Hp.Cx.ds(x), target, Hp.V.con(vh, vt), bd)
+  for +hmem: {SS.MemOk(x, st, st, L, bd) == True{} : Bool}
   SS.Exec(x, bd, R.Funcs(extra),
     Mc.M.make(dst, Mc.M.or(Mc.M.or(Mc.M.header(Mc.T.con(), Mc.M.c(1), Mc.M.c(Mc.F.value())),
       Mc.M.data.of(Mc.M.g(rh), Mc.M.g(rt), Mc.M.c(1))),
@@ -4073,6 +4084,7 @@ law se.op.make_succ:
   for hs: SS.Steps0B(Hp.Cx.ds(x), target,
     Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Mc.Img.name.succ()},
       Bk.Term.Tup{Bk.Quan.Q1{}, vn, Bk.Term.Lab{Pg.Program.name.unit()}}}, bd)
+  for +hmem: {SS.MemOk(x, st, st, L, bd) == True{} : Bool}
   SS.Exec(x, bd, R.Funcs(extra),
     Mc.M.if(Mc.M.and(Mc.M.eq(Mc.M.tag(Mc.M.g(rn)), Mc.M.c(Mc.T.nat())),
       Mc.M.lt(Mc.M.f(2n, Mc.M.g(rn)), Mc.M.c(4294967295))),
@@ -4122,6 +4134,7 @@ law se.op.make_tup:
       List.append(&2, Hp.Rt, SS.OwnItems.rts(st, os), List.append(&2, Hp.Rt, SS.ParamRts(st, p_args), rs_caller))}},
     sp, fs, []) == True{} : Bool}
   for hs: SS.Steps0B(Hp.Cx.ds(x), target, Bk.Term.Tup{q, va, vb}, bd)
+  for +hmem: {SS.MemOk(x, st, st, L, bd) == True{} : Bool}
   SS.Exec(x, bd, R.Funcs(extra),
     Mc.M.make(dst, Mc.M.or(Mc.M.or(Mc.M.header(Mc.T.tup(), Mc.M.c(Mc.Img.quan(q)), Mc.M.c(Mc.F.value())),
       Mc.M.data.of(Mc.M.g(ra), Mc.M.g(rb), Mc.M.c(Mc.Img.quan(q)))),
@@ -4158,6 +4171,7 @@ law se.op.self_call:
     sp, fs, []) == True{} : Bool}
   for hs: Or(SS.Steps0B(Hp.Cx.ds(x), target, SS.CallTerm(self_k, vargs), bd),
     SS.Eval.stuck(Hp.Cx.ds(x), target) & SS.Eval.stuck(Hp.Cx.ds(x), SS.CallTerm(self_k, vargs)))
+  for +hmem: {SS.MemOk(x, st, st, L, bd) == True{} : Bool}
   SS.Exec(x, bd, R.Funcs(extra),
     Mc.M.do([Cg.Cg.dec_list(SS.OwnItems.regs(os)), Cg.Cg.dec_params(ar), Cg.Cg.assign_params(rs, 0n),
       Mc.M.set(Cg.Cg.r.loop(ar), Mc.M.c(1)), Mc.M.set(Cg.Cg.r.cont(ar), Mc.M.c(1))]), st,
@@ -4199,6 +4213,7 @@ law se.op.emit_prim1:
   for hst: Or(SS.Steps0B(Hp.Cx.ds(x), target, SS.CallTerm(hk, [El.Arg{Bk.Quan.Q1{}, v0}]), bd),
     SS.Eval.stuck(Hp.Cx.ds(x), target) & SS.Eval.stuck(Hp.Cx.ds(x), SS.CallTerm(hk, [El.Arg{Bk.Quan.Q1{}, v0}])))
   for tb: SS.TermBound(Hp.Cx.ds(x), target, bd)
+  for +hmem: {SS.MemOk(x, st, st, L, bd) == True{} : Bool}
   SS.Exec(x, bd, R.Funcs(extra), s_prim, st,
     st2 => SS.NonTailPost(x, meta, nregs, se.ctx.self_k(ctx), Cg.Cg.ctx.arity(ctx), nr, dst, True{}, loop_in,
       st, os, p_args, rs_caller, sp, fs, target, bd, st2))
@@ -4241,6 +4256,7 @@ law se.op.emit_prim2:
   for hst: Or(SS.Steps0B(Hp.Cx.ds(x), target, SS.CallTerm(hk, [El.Arg{Bk.Quan.Q1{}, v0}, El.Arg{Bk.Quan.Q1{}, v1}]), bd),
     SS.Eval.stuck(Hp.Cx.ds(x), target) & SS.Eval.stuck(Hp.Cx.ds(x), SS.CallTerm(hk, [El.Arg{Bk.Quan.Q1{}, v0}, El.Arg{Bk.Quan.Q1{}, v1}])))
   for tb: SS.TermBound(Hp.Cx.ds(x), target, bd)
+  for +hmem: {SS.MemOk(x, st, st, L, bd) == True{} : Bool}
   SS.Exec(x, bd, R.Funcs(extra), s_prim, st,
     st2 => SS.NonTailPost(x, meta, nregs, se.ctx.self_k(ctx), Cg.Cg.ctx.arity(ctx), nr, dst, True{}, loop_in,
       st, os, p_args, rs_caller, sp, fs, target, bd, st2))
@@ -4278,6 +4294,7 @@ law se.op.build_apps_ret:
       sp, fs, []) == True{} : Bool}
   for hs: Or(SS.Steps0B(Hp.Cx.ds(x), target, El.Term.spine(vargs, head_t), bd),
     SS.Eval.stuck(Hp.Cx.ds(x), target) & SS.Eval.stuck(Hp.Cx.ds(x), El.Term.spine(vargs, head_t)))
+  for +hmem: {SS.MemOk(x, st, st, L, bd) == True{} : Bool}
   SS.Exec(x, bd, R.Funcs(extra),
     Mc.M.do([Mc.M.set(dst, head_e), Cg.Cg.build_apps_regs(args, rs, dst), Cg.Cg.ret_eval(ar, SS.OwnItems.regs(os), dst)]), st,
     st2 => SS.TailPost(x, meta, nregs, self_k, ar, qm, uses_loop, loop_in, st, p_args, rs_caller, sp, fs, target, bd, st2))
@@ -4321,6 +4338,7 @@ law se.op.ref_call_direct_tail:
   for hst: Or(SS.Steps0B(Hp.Cx.ds(x), target, SS.CallTerm(hk, vargs), bd),
     SS.Eval.stuck(Hp.Cx.ds(x), target) & SS.Eval.stuck(Hp.Cx.ds(x), SS.CallTerm(hk, vargs)))
   for tb: SS.TermBound(Hp.Cx.ds(x), target, bd)
+  for +hmem: {SS.MemOk(x, st, st, L, bd) == True{} : Bool}
   SS.Exec(x, bd, R.Funcs(extra),
     Mc.M.do([
       Cg.Cg.dec_list(SS.OwnItems.regs(os)),
@@ -4378,6 +4396,7 @@ law se.op.ref_call_direct_nontail:
   for hst: Or(SS.Steps0B(Hp.Cx.ds(x), target, SS.CallTerm(hk, vargs), bd),
     SS.Eval.stuck(Hp.Cx.ds(x), target) & SS.Eval.stuck(Hp.Cx.ds(x), SS.CallTerm(hk, vargs)))
   for tb: SS.TermBound(Hp.Cx.ds(x), target, bd)
+  for +hmem: {SS.MemOk(x, st, st, L, bd) == True{} : Bool}
   SS.Exec(x, bd, R.Funcs(extra),
     Mc.M.do([
       Mc.M.fn_call(U32.add(7, cid), Cg.Cg.expr_list(rs), [Cg.Cg.r.ta(Cg.Cg.ctx.arity(ctx)), dst], True{}),
@@ -4614,6 +4633,31 @@ def se.op.mem_ok_trans(x, s1, s2, s3, L2, L3, bd, h12, h23):
         K.bool.and_i(Nat.is_le(List.length(&2, U32, L3), cap), R.Hw(s1, s3, Hp.Cx.fi(x), cap),
           len3, se.hw_trans(s1, s2, s3, Hp.Cx.fi(x), cap, hw12, hw23)),
         se.nat_le_trans(R.Stat(s3), R.Stat(s2), R.Stat(s1), st23, st12))
+
+def se.le_max_l(+a: Nat, +b: Nat) -> {Nat.is_le(a, Nat.max(a, b)) == True{} : Bool}:
+  match a b:
+    case 0n _:
+      se.nat_le_zero(Nat.max(0n, b))
+    case 1n+p 0n:
+      se.nat_le_refl(1n+p)
+    case 1n+p 1n+q:
+      se.le_max_l(p, q)
+
+# a MemOk from st to st1 gives the MemOk of st1 to itself, with the same L1
+def se.mem_ok_self(+x: Hp.Cx, +st: Cr.Cir.State, +st1: Cr.Cir.State, +L1: List<&2, U32>, bd: SS.Bound,
+  +h: {SS.MemOk(x, st, st1, L1, bd) == True{} : Bool}) -> {SS.MemOk(x, st1, st1, L1, bd) == True{} : Bool}:
+  match bd:
+    case SS.Bound.any{}:
+      se.nat_le_refl(R.Stat(st1))
+    case SS.Bound.fin{_, _, +cap}:
+      +p = K.bool.and_l(Nat.is_le(List.length(&2, U32, L1), cap) && R.Hw(st, st1, Hp.Cx.fi(x), cap),
+        Nat.is_le(R.Stat(st1), R.Stat(st)), h)
+      +hl = K.bool.and_l(Nat.is_le(List.length(&2, U32, L1), cap), R.Hw(st, st1, Hp.Cx.fi(x), cap), p)
+      K.bool.and_i(Nat.is_le(List.length(&2, U32, L1), cap) && R.Hw(st1, st1, Hp.Cx.fi(x), cap),
+        Nat.is_le(R.Stat(st1), R.Stat(st1)),
+        K.bool.and_i(Nat.is_le(List.length(&2, U32, L1), cap), R.Hw(st1, st1, Hp.Cx.fi(x), cap), hl,
+          se.le_max_l(U32.to_nat(Lg.St.next(st1)), Nat.add(U32.to_nat(Hp.Cx.fi(x)), cap))),
+        se.nat_le_refl(R.Stat(st1)))
 
 def se.subset_below.has(ws: List<&2, Nat>, +nr: Nat, +ws3: List<&2, Nat>, +r: Nat,
   +hs: {se.subset_below(ws, nr, ws3) == True{} : Bool},
@@ -5512,7 +5556,7 @@ def se.finish_val.tail_zero(
     +st2 => tp2 => se.finish_val.tail_compose(x, meta, nregs, self_k, ar, qm, ul, loop_in, st, st1, L1,
       p_args, rs_caller, sp, fs, target, bd, hfa1, hm01, ep01, st2, tp2),
     se.op.ret_val(x, meta, extra, nregs, self_k, ar, qm, ul, loop_in, dst, v, target, st1, L1, os, p_args, rs_caller, sp, fs, bd,
-      hdst, hos_nr, hv, hh1b, hst0))
+      hdst, hos_nr, hv, hh1b, hst0, se.mem_ok_self(x, st, st1, L1, bd, hm01)))
 
 def se.finish_val.tail_step(
   +x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +nregs: Nat,

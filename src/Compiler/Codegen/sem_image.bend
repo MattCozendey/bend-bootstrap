@@ -1107,8 +1107,9 @@ def si.crel.own(+x: Hp.Cx, +meta: Mc.Img.Trie, +m0: Cr.Cir.Cells, +m1: Cr.Cir.Ce
   si.atc.own(x, meta, c, g0, g1, si.crel.at(x, meta, m0, m1, c, hr))
 
 # Helper: extract t == u from Some{t} == Some{u} and Ref{k1} == Ref{k2}
-def si.some.inj(-A: Data, +a: A, +b: A, +e: {Some{a} == Some{b} : Maybe<&2, A>}) -> {a == b : A}:
-  Equal.cong(Maybe<&2, A>, A, m => Maybe.default(&2, A, m, a), Some{a}, Some{b}, e)
+def si.some.inj(-A: Data, -a: A, -b: A, +e: {Some{a} == Some{b} : Maybe<&2, A>}) -> {a == b : A}:
+  %e : {a == Maybe.default(&2, A, _, a) : A}
+  {==}
 
 def si.some.ne(-A: Data, +a: A, +e: {None{} == Some{a} : Maybe<&2, A>}) -> Empty:
   K.bool.ff(Empty, Equal.cong(Maybe<&2, A>, Bool, m => Maybe.is_some(&2, A, m), None{}, Some{a}, e))
@@ -1702,109 +1703,103 @@ def si.img_ok.fixed.lift(+g: Nat, +x: Hp.Cx, +meta: Mc.Img.Trie, +m0: Cr.Cir.Cel
   +hr: SI.CellRel<x, meta, m0, m1>,
   +hf: {Hp.ImgOK.fixed(g, x, m0) == True{} : Bool}) ->
   {SS.ImgOK.fixed(g, x, meta, m1) == True{} : Bool}:
-  +L0 = +i => +k => Hp.ImgOK.lab(g, x, m0, i, k)
-  +L1 = +i => +k => SS.ImgOK.lab(g, x, meta, m1, i, k)
-  +A0 = +c => +t => Hp.ImgOK.at(g, x, m0, c, t)
-  +A1 = +c => +t => SS.ImgOK.at(g, x, meta, m1, c, t)
-  +fl = +i => +k => hl => si.img_ok.lab.lift(g, x, meta, m0, m1, i, k, hr, hl)
-  +fa = +c => +t => ha => SI.img_ok.at.lift(g, x, meta, m0, m1, c, t, hr, ha)
-  +p1 = L0(Mc.N.unit(), Pg.Program.name.unit())
-  +q1 = L1(Mc.N.unit(), Pg.Program.name.unit())
-  +p2 = p1 && L0(Mc.N.nil(), Pg.Program.name.nil())
-  +q2 = q1 && L1(Mc.N.nil(), Pg.Program.name.nil())
-  +p3 = p2 && L0(Mc.N.con(), Pg.Program.name.con())
-  +q3 = q2 && L1(Mc.N.con(), Pg.Program.name.con())
-  +p4 = p3 && L0(Mc.N.wnil(), Pg.Program.name.wnil())
-  +q4 = q3 && L1(Mc.N.wnil(), Pg.Program.name.wnil())
-  +p5 = p4 && L0(Mc.N.wcon(), Pg.Program.name.wcon())
-  +q5 = q4 && L1(Mc.N.wcon(), Pg.Program.name.wcon())
-  +p6 = p5 && L0(Mc.N.true(), Pg.Program.name.true())
-  +q6 = q5 && L1(Mc.N.true(), Pg.Program.name.true())
-  +p7 = p6 && L0(Mc.N.false(), Pg.Program.name.false())
-  +q7 = q6 && L1(Mc.N.false(), Pg.Program.name.false())
-  +p8 = p7 && L0(Mc.N.q0(), El.Quan.name(Bk.Quan.Q0{}))
-  +q8 = q7 && L1(Mc.N.q0(), El.Quan.name(Bk.Quan.Q0{}))
-  +p9 = p8 && L0(Mc.N.q1(), El.Quan.name(Bk.Quan.Q1{}))
-  +q9 = q8 && L1(Mc.N.q1(), El.Quan.name(Bk.Quan.Q1{}))
-  +p10 = p9 && L0(Mc.N.q2(), El.Quan.name(Bk.Quan.Q2{}))
-  +q10 = q9 && L1(Mc.N.q2(), El.Quan.name(Bk.Quan.Q2{}))
-  +p11 = p10 && L0(Mc.N.main(), Pg.Program.name.main())
-  +q11 = q10 && L1(Mc.N.main(), Pg.Program.name.main())
-  +p12 = p11 && L0(Mc.N.u32(), Mc.Img.name.u32())
-  +q12 = q11 && L1(Mc.N.u32(), Mc.Img.name.u32())
-  +p13 = p12 && L0(Mc.N.zero(), Mc.Img.name.zero())
-  +q13 = q12 && L1(Mc.N.zero(), Mc.Img.name.zero())
-  +p14 = p13 && L0(Mc.N.succ(), Mc.Img.name.succ())
-  +q14 = q13 && L1(Mc.N.succ(), Mc.Img.name.succ())
-  +p15 = p14 && L0(Mc.N.lt(), Mc.Img.name.lt())
-  +q15 = q14 && L1(Mc.N.lt(), Mc.Img.name.lt())
-  +p16 = p15 && L0(Mc.N.eq(), Mc.Img.name.eq())
-  +q16 = q15 && L1(Mc.N.eq(), Mc.Img.name.eq())
-  +p17 = p16 && L0(Mc.N.gt(), Mc.Img.name.gt())
-  +q17 = q16 && L1(Mc.N.gt(), Mc.Img.name.gt())
-  +p18 = p17 && A0(Mc.I.nil(), Pg.Program.bytes([]))
-  +q18 = q17 && A1(Mc.I.nil(), Pg.Program.bytes([]))
-  +p19 = p18 && A0(Mc.I.true(), Pg.Program.bit(True{}))
-  +q19 = q18 && A1(Mc.I.true(), Pg.Program.bit(True{}))
-  +p20 = p19 && A0(Mc.I.false(), Pg.Program.bit(False{}))
-  +q20 = q19 && A1(Mc.I.false(), Pg.Program.bit(False{}))
-  +p21 = p20 && A0(Mc.I.wnil(), Pg.Program.word(0n, WNil{}))
-  +q21 = q20 && A1(Mc.I.wnil(), Pg.Program.word(0n, WNil{}))
-  +p22 = p21 && A0(Mc.I.zero(), Hp.V.nat(0n))
-  +q22 = q21 && A1(Mc.I.zero(), Hp.V.nat(0n))
-  +p23 = p22 && A0(Mc.I.lt(), Pg.Program.ctor(Mc.Img.name.lt(), []))
-  +q23 = q22 && A1(Mc.I.lt(), Pg.Program.ctor(Mc.Img.name.lt(), []))
-  +p24 = p23 && A0(Mc.I.eq(), Pg.Program.ctor(Mc.Img.name.eq(), []))
-  +q24 = q23 && A1(Mc.I.eq(), Pg.Program.ctor(Mc.Img.name.eq(), []))
-  +p25 = p24 && A0(Mc.I.gt(), Pg.Program.ctor(Mc.Img.name.gt(), []))
-  +q25 = q24 && A1(Mc.I.gt(), Pg.Program.ctor(Mc.Img.name.gt(), []))
-  si.and_map(p25, A0(Mc.I.ref_main(), Bk.Term.Ref{Pg.Program.name.main()}),
-    q25, A1(Mc.I.ref_main(), Bk.Term.Ref{Pg.Program.name.main()}), hf,
-    h25 => si.and_map(p24, A0(Mc.I.gt(), Pg.Program.ctor(Mc.Img.name.gt(), [])),
-      q24, A1(Mc.I.gt(), Pg.Program.ctor(Mc.Img.name.gt(), [])), h25,
-    h24 => si.and_map(p23, A0(Mc.I.eq(), Pg.Program.ctor(Mc.Img.name.eq(), [])),
-      q23, A1(Mc.I.eq(), Pg.Program.ctor(Mc.Img.name.eq(), [])), h24,
-    h23 => si.and_map(p22, A0(Mc.I.lt(), Pg.Program.ctor(Mc.Img.name.lt(), [])),
-      q22, A1(Mc.I.lt(), Pg.Program.ctor(Mc.Img.name.lt(), [])), h23,
-    h22 => si.and_map(p21, A0(Mc.I.zero(), Hp.V.nat(0n)),
-      q21, A1(Mc.I.zero(), Hp.V.nat(0n)), h22,
-    h21 => si.and_map(p20, A0(Mc.I.wnil(), Pg.Program.word(0n, WNil{})),
-      q20, A1(Mc.I.wnil(), Pg.Program.word(0n, WNil{})), h21,
-    h20 => si.and_map(p19, A0(Mc.I.false(), Pg.Program.bit(False{})),
-      q19, A1(Mc.I.false(), Pg.Program.bit(False{})), h20,
-    h19 => si.and_map(p18, A0(Mc.I.true(), Pg.Program.bit(True{})),
-      q18, A1(Mc.I.true(), Pg.Program.bit(True{})), h19,
-    h18 => si.and_map(p17, A0(Mc.I.nil(), Pg.Program.bytes([])),
-      q17, A1(Mc.I.nil(), Pg.Program.bytes([])), h18,
-    h17 => si.and_map(p16, L0(Mc.N.gt(), Mc.Img.name.gt()), q16, L1(Mc.N.gt(), Mc.Img.name.gt()), h17,
-    h16 => si.and_map(p15, L0(Mc.N.eq(), Mc.Img.name.eq()), q15, L1(Mc.N.eq(), Mc.Img.name.eq()), h16,
-    h15 => si.and_map(p14, L0(Mc.N.lt(), Mc.Img.name.lt()), q14, L1(Mc.N.lt(), Mc.Img.name.lt()), h15,
-    h14 => si.and_map(p13, L0(Mc.N.succ(), Mc.Img.name.succ()), q13, L1(Mc.N.succ(), Mc.Img.name.succ()), h14,
-    h13 => si.and_map(p12, L0(Mc.N.zero(), Mc.Img.name.zero()), q12, L1(Mc.N.zero(), Mc.Img.name.zero()), h13,
-    h12 => si.and_map(p11, L0(Mc.N.u32(), Mc.Img.name.u32()), q11, L1(Mc.N.u32(), Mc.Img.name.u32()), h12,
-    h11 => si.and_map(p10, L0(Mc.N.main(), Pg.Program.name.main()), q10, L1(Mc.N.main(), Pg.Program.name.main()), h11,
-    h10 => si.and_map(p9, L0(Mc.N.q2(), El.Quan.name(Bk.Quan.Q2{})), q9, L1(Mc.N.q2(), El.Quan.name(Bk.Quan.Q2{})), h10,
-    h9 => si.and_map(p8, L0(Mc.N.q1(), El.Quan.name(Bk.Quan.Q1{})), q8, L1(Mc.N.q1(), El.Quan.name(Bk.Quan.Q1{})), h9,
-    h8 => si.and_map(p7, L0(Mc.N.q0(), El.Quan.name(Bk.Quan.Q0{})), q7, L1(Mc.N.q0(), El.Quan.name(Bk.Quan.Q0{})), h8,
-    h7 => si.and_map(p6, L0(Mc.N.false(), Pg.Program.name.false()), q6, L1(Mc.N.false(), Pg.Program.name.false()), h7,
-    h6 => si.and_map(p5, L0(Mc.N.true(), Pg.Program.name.true()), q5, L1(Mc.N.true(), Pg.Program.name.true()), h6,
-    h5 => si.and_map(p4, L0(Mc.N.wcon(), Pg.Program.name.wcon()), q4, L1(Mc.N.wcon(), Pg.Program.name.wcon()), h5,
-    h4 => si.and_map(p3, L0(Mc.N.wnil(), Pg.Program.name.wnil()), q3, L1(Mc.N.wnil(), Pg.Program.name.wnil()), h4,
-    h3 => si.and_map(p2, L0(Mc.N.con(), Pg.Program.name.con()), q2, L1(Mc.N.con(), Pg.Program.name.con()), h3,
-    h2 => si.and_map(p1, L0(Mc.N.nil(), Pg.Program.name.nil()), q1, L1(Mc.N.nil(), Pg.Program.name.nil()), h2,
-      fl(Mc.N.unit(), Pg.Program.name.unit()), fl(Mc.N.nil(), Pg.Program.name.nil())),
-      fl(Mc.N.con(), Pg.Program.name.con())), fl(Mc.N.wnil(), Pg.Program.name.wnil())),
-      fl(Mc.N.wcon(), Pg.Program.name.wcon())), fl(Mc.N.true(), Pg.Program.name.true())),
-      fl(Mc.N.false(), Pg.Program.name.false())), fl(Mc.N.q0(), El.Quan.name(Bk.Quan.Q0{}))),
-      fl(Mc.N.q1(), El.Quan.name(Bk.Quan.Q1{}))), fl(Mc.N.q2(), El.Quan.name(Bk.Quan.Q2{}))),
-      fl(Mc.N.main(), Pg.Program.name.main())), fl(Mc.N.u32(), Mc.Img.name.u32())),
-      fl(Mc.N.zero(), Mc.Img.name.zero())), fl(Mc.N.succ(), Mc.Img.name.succ())),
-      fl(Mc.N.lt(), Mc.Img.name.lt())), fl(Mc.N.eq(), Mc.Img.name.eq())), fl(Mc.N.gt(), Mc.Img.name.gt())),
-      fa(Mc.I.nil(), Pg.Program.bytes([]))), fa(Mc.I.true(), Pg.Program.bit(True{}))),
-      fa(Mc.I.false(), Pg.Program.bit(False{}))), fa(Mc.I.wnil(), Pg.Program.word(0n, WNil{}))),
-      fa(Mc.I.zero(), Hp.V.nat(0n))), fa(Mc.I.lt(), Pg.Program.ctor(Mc.Img.name.lt(), []))),
-      fa(Mc.I.eq(), Pg.Program.ctor(Mc.Img.name.eq(), []))), fa(Mc.I.gt(), Pg.Program.ctor(Mc.Img.name.gt(), []))),
-      fa(Mc.I.ref_main(), Bk.Term.Ref{Pg.Program.name.main()}))
+  +p1 = Hp.ImgOK.lab(g, x, m0, Mc.N.unit(), Pg.Program.name.unit())
+  +q1 = SS.ImgOK.lab(g, x, meta, m1, Mc.N.unit(), Pg.Program.name.unit())
+  +p2 = p1 && Hp.ImgOK.lab(g, x, m0, Mc.N.nil(), Pg.Program.name.nil())
+  +q2 = q1 && SS.ImgOK.lab(g, x, meta, m1, Mc.N.nil(), Pg.Program.name.nil())
+  +p3 = p2 && Hp.ImgOK.lab(g, x, m0, Mc.N.con(), Pg.Program.name.con())
+  +q3 = q2 && SS.ImgOK.lab(g, x, meta, m1, Mc.N.con(), Pg.Program.name.con())
+  +p4 = p3 && Hp.ImgOK.lab(g, x, m0, Mc.N.wnil(), Pg.Program.name.wnil())
+  +q4 = q3 && SS.ImgOK.lab(g, x, meta, m1, Mc.N.wnil(), Pg.Program.name.wnil())
+  +p5 = p4 && Hp.ImgOK.lab(g, x, m0, Mc.N.wcon(), Pg.Program.name.wcon())
+  +q5 = q4 && SS.ImgOK.lab(g, x, meta, m1, Mc.N.wcon(), Pg.Program.name.wcon())
+  +p6 = p5 && Hp.ImgOK.lab(g, x, m0, Mc.N.true(), Pg.Program.name.true())
+  +q6 = q5 && SS.ImgOK.lab(g, x, meta, m1, Mc.N.true(), Pg.Program.name.true())
+  +p7 = p6 && Hp.ImgOK.lab(g, x, m0, Mc.N.false(), Pg.Program.name.false())
+  +q7 = q6 && SS.ImgOK.lab(g, x, meta, m1, Mc.N.false(), Pg.Program.name.false())
+  +p8 = p7 && Hp.ImgOK.lab(g, x, m0, Mc.N.q0(), El.Quan.name(Bk.Quan.Q0{}))
+  +q8 = q7 && SS.ImgOK.lab(g, x, meta, m1, Mc.N.q0(), El.Quan.name(Bk.Quan.Q0{}))
+  +p9 = p8 && Hp.ImgOK.lab(g, x, m0, Mc.N.q1(), El.Quan.name(Bk.Quan.Q1{}))
+  +q9 = q8 && SS.ImgOK.lab(g, x, meta, m1, Mc.N.q1(), El.Quan.name(Bk.Quan.Q1{}))
+  +p10 = p9 && Hp.ImgOK.lab(g, x, m0, Mc.N.q2(), El.Quan.name(Bk.Quan.Q2{}))
+  +q10 = q9 && SS.ImgOK.lab(g, x, meta, m1, Mc.N.q2(), El.Quan.name(Bk.Quan.Q2{}))
+  +p11 = p10 && Hp.ImgOK.lab(g, x, m0, Mc.N.main(), Pg.Program.name.main())
+  +q11 = q10 && SS.ImgOK.lab(g, x, meta, m1, Mc.N.main(), Pg.Program.name.main())
+  +p12 = p11 && Hp.ImgOK.lab(g, x, m0, Mc.N.u32(), Mc.Img.name.u32())
+  +q12 = q11 && SS.ImgOK.lab(g, x, meta, m1, Mc.N.u32(), Mc.Img.name.u32())
+  +p13 = p12 && Hp.ImgOK.lab(g, x, m0, Mc.N.zero(), Mc.Img.name.zero())
+  +q13 = q12 && SS.ImgOK.lab(g, x, meta, m1, Mc.N.zero(), Mc.Img.name.zero())
+  +p14 = p13 && Hp.ImgOK.lab(g, x, m0, Mc.N.succ(), Mc.Img.name.succ())
+  +q14 = q13 && SS.ImgOK.lab(g, x, meta, m1, Mc.N.succ(), Mc.Img.name.succ())
+  +p15 = p14 && Hp.ImgOK.lab(g, x, m0, Mc.N.lt(), Mc.Img.name.lt())
+  +q15 = q14 && SS.ImgOK.lab(g, x, meta, m1, Mc.N.lt(), Mc.Img.name.lt())
+  +p16 = p15 && Hp.ImgOK.lab(g, x, m0, Mc.N.eq(), Mc.Img.name.eq())
+  +q16 = q15 && SS.ImgOK.lab(g, x, meta, m1, Mc.N.eq(), Mc.Img.name.eq())
+  +p17 = p16 && Hp.ImgOK.lab(g, x, m0, Mc.N.gt(), Mc.Img.name.gt())
+  +q17 = q16 && SS.ImgOK.lab(g, x, meta, m1, Mc.N.gt(), Mc.Img.name.gt())
+  +p18 = p17 && Hp.ImgOK.at(g, x, m0, Mc.I.nil(), Pg.Program.bytes([]))
+  +q18 = q17 && SS.ImgOK.at(g, x, meta, m1, Mc.I.nil(), Pg.Program.bytes([]))
+  +p19 = p18 && Hp.ImgOK.at(g, x, m0, Mc.I.true(), Pg.Program.bit(True{}))
+  +q19 = q18 && SS.ImgOK.at(g, x, meta, m1, Mc.I.true(), Pg.Program.bit(True{}))
+  +p20 = p19 && Hp.ImgOK.at(g, x, m0, Mc.I.false(), Pg.Program.bit(False{}))
+  +q20 = q19 && SS.ImgOK.at(g, x, meta, m1, Mc.I.false(), Pg.Program.bit(False{}))
+  +p21 = p20 && Hp.ImgOK.at(g, x, m0, Mc.I.wnil(), Pg.Program.word(0n, WNil{}))
+  +q21 = q20 && SS.ImgOK.at(g, x, meta, m1, Mc.I.wnil(), Pg.Program.word(0n, WNil{}))
+  +p22 = p21 && Hp.ImgOK.at(g, x, m0, Mc.I.zero(), Hp.V.nat(0n))
+  +q22 = q21 && SS.ImgOK.at(g, x, meta, m1, Mc.I.zero(), Hp.V.nat(0n))
+  +p23 = p22 && Hp.ImgOK.at(g, x, m0, Mc.I.lt(), Pg.Program.ctor(Mc.Img.name.lt(), []))
+  +q23 = q22 && SS.ImgOK.at(g, x, meta, m1, Mc.I.lt(), Pg.Program.ctor(Mc.Img.name.lt(), []))
+  +p24 = p23 && Hp.ImgOK.at(g, x, m0, Mc.I.eq(), Pg.Program.ctor(Mc.Img.name.eq(), []))
+  +q24 = q23 && SS.ImgOK.at(g, x, meta, m1, Mc.I.eq(), Pg.Program.ctor(Mc.Img.name.eq(), []))
+  +p25 = p24 && Hp.ImgOK.at(g, x, m0, Mc.I.gt(), Pg.Program.ctor(Mc.Img.name.gt(), []))
+  +q25 = q24 && SS.ImgOK.at(g, x, meta, m1, Mc.I.gt(), Pg.Program.ctor(Mc.Img.name.gt(), []))
+  si.and_map(p25, Hp.ImgOK.at(g, x, m0, Mc.I.ref_main(), Bk.Term.Ref{Pg.Program.name.main()}),
+    q25, SS.ImgOK.at(g, x, meta, m1, Mc.I.ref_main(), Bk.Term.Ref{Pg.Program.name.main()}), hf,
+    h25 => si.and_map(p24, Hp.ImgOK.at(g, x, m0, Mc.I.gt(), Pg.Program.ctor(Mc.Img.name.gt(), [])),
+      q24, SS.ImgOK.at(g, x, meta, m1, Mc.I.gt(), Pg.Program.ctor(Mc.Img.name.gt(), [])), h25,
+    h24 => si.and_map(p23, Hp.ImgOK.at(g, x, m0, Mc.I.eq(), Pg.Program.ctor(Mc.Img.name.eq(), [])),
+      q23, SS.ImgOK.at(g, x, meta, m1, Mc.I.eq(), Pg.Program.ctor(Mc.Img.name.eq(), [])), h24,
+    h23 => si.and_map(p22, Hp.ImgOK.at(g, x, m0, Mc.I.lt(), Pg.Program.ctor(Mc.Img.name.lt(), [])),
+      q22, SS.ImgOK.at(g, x, meta, m1, Mc.I.lt(), Pg.Program.ctor(Mc.Img.name.lt(), [])), h23,
+    h22 => si.and_map(p21, Hp.ImgOK.at(g, x, m0, Mc.I.zero(), Hp.V.nat(0n)),
+      q21, SS.ImgOK.at(g, x, meta, m1, Mc.I.zero(), Hp.V.nat(0n)), h22,
+    h21 => si.and_map(p20, Hp.ImgOK.at(g, x, m0, Mc.I.wnil(), Pg.Program.word(0n, WNil{})),
+      q20, SS.ImgOK.at(g, x, meta, m1, Mc.I.wnil(), Pg.Program.word(0n, WNil{})), h21,
+    h20 => si.and_map(p19, Hp.ImgOK.at(g, x, m0, Mc.I.false(), Pg.Program.bit(False{})),
+      q19, SS.ImgOK.at(g, x, meta, m1, Mc.I.false(), Pg.Program.bit(False{})), h20,
+    h19 => si.and_map(p18, Hp.ImgOK.at(g, x, m0, Mc.I.true(), Pg.Program.bit(True{})),
+      q18, SS.ImgOK.at(g, x, meta, m1, Mc.I.true(), Pg.Program.bit(True{})), h19,
+    h18 => si.and_map(p17, Hp.ImgOK.at(g, x, m0, Mc.I.nil(), Pg.Program.bytes([])),
+      q17, SS.ImgOK.at(g, x, meta, m1, Mc.I.nil(), Pg.Program.bytes([])), h18,
+    h17 => si.and_map(p16, Hp.ImgOK.lab(g, x, m0, Mc.N.gt(), Mc.Img.name.gt()), q16, SS.ImgOK.lab(g, x, meta, m1, Mc.N.gt(), Mc.Img.name.gt()), h17,
+    h16 => si.and_map(p15, Hp.ImgOK.lab(g, x, m0, Mc.N.eq(), Mc.Img.name.eq()), q15, SS.ImgOK.lab(g, x, meta, m1, Mc.N.eq(), Mc.Img.name.eq()), h16,
+    h15 => si.and_map(p14, Hp.ImgOK.lab(g, x, m0, Mc.N.lt(), Mc.Img.name.lt()), q14, SS.ImgOK.lab(g, x, meta, m1, Mc.N.lt(), Mc.Img.name.lt()), h15,
+    h14 => si.and_map(p13, Hp.ImgOK.lab(g, x, m0, Mc.N.succ(), Mc.Img.name.succ()), q13, SS.ImgOK.lab(g, x, meta, m1, Mc.N.succ(), Mc.Img.name.succ()), h14,
+    h13 => si.and_map(p12, Hp.ImgOK.lab(g, x, m0, Mc.N.zero(), Mc.Img.name.zero()), q12, SS.ImgOK.lab(g, x, meta, m1, Mc.N.zero(), Mc.Img.name.zero()), h13,
+    h12 => si.and_map(p11, Hp.ImgOK.lab(g, x, m0, Mc.N.u32(), Mc.Img.name.u32()), q11, SS.ImgOK.lab(g, x, meta, m1, Mc.N.u32(), Mc.Img.name.u32()), h12,
+    h11 => si.and_map(p10, Hp.ImgOK.lab(g, x, m0, Mc.N.main(), Pg.Program.name.main()), q10, SS.ImgOK.lab(g, x, meta, m1, Mc.N.main(), Pg.Program.name.main()), h11,
+    h10 => si.and_map(p9, Hp.ImgOK.lab(g, x, m0, Mc.N.q2(), El.Quan.name(Bk.Quan.Q2{})), q9, SS.ImgOK.lab(g, x, meta, m1, Mc.N.q2(), El.Quan.name(Bk.Quan.Q2{})), h10,
+    h9 => si.and_map(p8, Hp.ImgOK.lab(g, x, m0, Mc.N.q1(), El.Quan.name(Bk.Quan.Q1{})), q8, SS.ImgOK.lab(g, x, meta, m1, Mc.N.q1(), El.Quan.name(Bk.Quan.Q1{})), h9,
+    h8 => si.and_map(p7, Hp.ImgOK.lab(g, x, m0, Mc.N.q0(), El.Quan.name(Bk.Quan.Q0{})), q7, SS.ImgOK.lab(g, x, meta, m1, Mc.N.q0(), El.Quan.name(Bk.Quan.Q0{})), h8,
+    h7 => si.and_map(p6, Hp.ImgOK.lab(g, x, m0, Mc.N.false(), Pg.Program.name.false()), q6, SS.ImgOK.lab(g, x, meta, m1, Mc.N.false(), Pg.Program.name.false()), h7,
+    h6 => si.and_map(p5, Hp.ImgOK.lab(g, x, m0, Mc.N.true(), Pg.Program.name.true()), q5, SS.ImgOK.lab(g, x, meta, m1, Mc.N.true(), Pg.Program.name.true()), h6,
+    h5 => si.and_map(p4, Hp.ImgOK.lab(g, x, m0, Mc.N.wcon(), Pg.Program.name.wcon()), q4, SS.ImgOK.lab(g, x, meta, m1, Mc.N.wcon(), Pg.Program.name.wcon()), h5,
+    h4 => si.and_map(p3, Hp.ImgOK.lab(g, x, m0, Mc.N.wnil(), Pg.Program.name.wnil()), q3, SS.ImgOK.lab(g, x, meta, m1, Mc.N.wnil(), Pg.Program.name.wnil()), h4,
+    h3 => si.and_map(p2, Hp.ImgOK.lab(g, x, m0, Mc.N.con(), Pg.Program.name.con()), q2, SS.ImgOK.lab(g, x, meta, m1, Mc.N.con(), Pg.Program.name.con()), h3,
+    h2 => si.and_map(p1, Hp.ImgOK.lab(g, x, m0, Mc.N.nil(), Pg.Program.name.nil()), q1, SS.ImgOK.lab(g, x, meta, m1, Mc.N.nil(), Pg.Program.name.nil()), h2,
+      (hl => si.img_ok.lab.lift(g, x, meta, m0, m1, Mc.N.unit(), Pg.Program.name.unit(), hr, hl)), (hl => si.img_ok.lab.lift(g, x, meta, m0, m1, Mc.N.nil(), Pg.Program.name.nil(), hr, hl))),
+      (hl => si.img_ok.lab.lift(g, x, meta, m0, m1, Mc.N.con(), Pg.Program.name.con(), hr, hl))), (hl => si.img_ok.lab.lift(g, x, meta, m0, m1, Mc.N.wnil(), Pg.Program.name.wnil(), hr, hl))),
+      (hl => si.img_ok.lab.lift(g, x, meta, m0, m1, Mc.N.wcon(), Pg.Program.name.wcon(), hr, hl))), (hl => si.img_ok.lab.lift(g, x, meta, m0, m1, Mc.N.true(), Pg.Program.name.true(), hr, hl))),
+      (hl => si.img_ok.lab.lift(g, x, meta, m0, m1, Mc.N.false(), Pg.Program.name.false(), hr, hl))), (hl => si.img_ok.lab.lift(g, x, meta, m0, m1, Mc.N.q0(), El.Quan.name(Bk.Quan.Q0{}), hr, hl))),
+      (hl => si.img_ok.lab.lift(g, x, meta, m0, m1, Mc.N.q1(), El.Quan.name(Bk.Quan.Q1{}), hr, hl))), (hl => si.img_ok.lab.lift(g, x, meta, m0, m1, Mc.N.q2(), El.Quan.name(Bk.Quan.Q2{}), hr, hl))),
+      (hl => si.img_ok.lab.lift(g, x, meta, m0, m1, Mc.N.main(), Pg.Program.name.main(), hr, hl))), (hl => si.img_ok.lab.lift(g, x, meta, m0, m1, Mc.N.u32(), Mc.Img.name.u32(), hr, hl))),
+      (hl => si.img_ok.lab.lift(g, x, meta, m0, m1, Mc.N.zero(), Mc.Img.name.zero(), hr, hl))), (hl => si.img_ok.lab.lift(g, x, meta, m0, m1, Mc.N.succ(), Mc.Img.name.succ(), hr, hl))),
+      (hl => si.img_ok.lab.lift(g, x, meta, m0, m1, Mc.N.lt(), Mc.Img.name.lt(), hr, hl))), (hl => si.img_ok.lab.lift(g, x, meta, m0, m1, Mc.N.eq(), Mc.Img.name.eq(), hr, hl))), (hl => si.img_ok.lab.lift(g, x, meta, m0, m1, Mc.N.gt(), Mc.Img.name.gt(), hr, hl))),
+      (ha => SI.img_ok.at.lift(g, x, meta, m0, m1, Mc.I.nil(), Pg.Program.bytes([]), hr, ha))), (ha => SI.img_ok.at.lift(g, x, meta, m0, m1, Mc.I.true(), Pg.Program.bit(True{}), hr, ha))),
+      (ha => SI.img_ok.at.lift(g, x, meta, m0, m1, Mc.I.false(), Pg.Program.bit(False{}), hr, ha))), (ha => SI.img_ok.at.lift(g, x, meta, m0, m1, Mc.I.wnil(), Pg.Program.word(0n, WNil{}), hr, ha))),
+      (ha => SI.img_ok.at.lift(g, x, meta, m0, m1, Mc.I.zero(), Hp.V.nat(0n), hr, ha))), (ha => SI.img_ok.at.lift(g, x, meta, m0, m1, Mc.I.lt(), Pg.Program.ctor(Mc.Img.name.lt(), []), hr, ha))),
+      (ha => SI.img_ok.at.lift(g, x, meta, m0, m1, Mc.I.eq(), Pg.Program.ctor(Mc.Img.name.eq(), []), hr, ha))), (ha => SI.img_ok.at.lift(g, x, meta, m0, m1, Mc.I.gt(), Pg.Program.ctor(Mc.Img.name.gt(), []), hr, ha))),
+      (ha => SI.img_ok.at.lift(g, x, meta, m0, m1, Mc.I.ref_main(), Bk.Term.Ref{Pg.Program.name.main()}, hr, ha)))
 
 def si.img_ok.bodies.lift(dl: List<&2, Bk.Def>, +g: Nat, +x: Hp.Cx, +meta: Mc.Img.Trie,
   +m0: Cr.Cir.Cells, +m1: Cr.Cir.Cells, +at: U32,
@@ -3092,7 +3087,7 @@ def si.img_ok.lab.frame(+g: Nat, +x: Hp.Cx, +meta: Mc.Img.Trie, +m: Cr.Cir.Cells
   {SS.ImgOK.lab(g, x, meta, m2, i, k) == True{} : Bool}:
   +hf2 = K.bool.and_l(U32.is_eq(Hp.Fd(2n, m, Mc.I.lab(i)), i), SS.ImgOK.at(g, x, meta, m, Mc.I.lab(i), Bk.Term.Lab{k}), hl)
   +hat = K.bool.and_r(U32.is_eq(Hp.Fd(2n, m, Mc.I.lab(i)), i), SS.ImgOK.at(g, x, meta, m, Mc.I.lab(i), Bk.Term.Lab{k}), hl)
-  +e2 = IP.img.same.f2(m, m2, Mc.I.lab(i), IP.img.frame.same.lo(m, m2, Mc.I.lab(i), h1, h282, ha1))
+  +e2 = IP.img.same.f2(m, m2, Mc.I.lab(i), IP.img.frame.same.lo(m, m2, Mc.I.lab(i), ha1, h1, h282))
   +hf2_2 = Equal.trans(Bool, U32.is_eq(Hp.Fd(2n, m2, Mc.I.lab(i)), i), U32.is_eq(Hp.Fd(2n, m, Mc.I.lab(i)), i), True{},
     Equal.cong(U32, Bool, w => U32.is_eq(w, i), Hp.Fd(2n, m2, Mc.I.lab(i)), Hp.Fd(2n, m, Mc.I.lab(i)), e2), hf2)
   K.bool.and_i(U32.is_eq(Hp.Fd(2n, m2, Mc.I.lab(i)), i), SS.ImgOK.at(g, x, meta, m2, Mc.I.lab(i), Bk.Term.Lab{k}),
@@ -3104,110 +3099,104 @@ def si.img_ok.fixed.frame(+g: Nat, +x: Hp.Cx, +meta: Mc.Img.Trie, +m: Cr.Cir.Cel
   +ha2: {I.ImgOK.agree.go(Nat.sub(U32.to_nat(Hp.Cx.im(x)), 307n), Mc.I.book(), m, m2) == True{} : Bool},
   +hf: {SS.ImgOK.fixed(g, x, meta, m) == True{} : Bool}) ->
   {SS.ImgOK.fixed(g, x, meta, m2) == True{} : Bool}:
-  +L0 = +i => +k => SS.ImgOK.lab(g, x, meta, m, i, k)
-  +L1 = +i => +k => SS.ImgOK.lab(g, x, meta, m2, i, k)
-  +A0 = +c => +t => SS.ImgOK.at(g, x, meta, m, c, t)
-  +A1 = +c => +t => SS.ImgOK.at(g, x, meta, m2, c, t)
-  +fl = +i => +k => h1 => h282 => hl => si.img_ok.lab.frame(g, x, meta, m, m2, i, k, h307, hg, h1, h282, ha1, ha2, hl)
-  +fa = +c => +t => ha => si.img_ok.at.frame.go(g, x, meta, m, m2, c, t, h307, hg, ha1, ha2, ha)
-  +p1 = L0(Mc.N.unit(), Pg.Program.name.unit())
-  +q1 = L1(Mc.N.unit(), Pg.Program.name.unit())
-  +p2 = p1 && L0(Mc.N.nil(), Pg.Program.name.nil())
-  +q2 = q1 && L1(Mc.N.nil(), Pg.Program.name.nil())
-  +p3 = p2 && L0(Mc.N.con(), Pg.Program.name.con())
-  +q3 = q2 && L1(Mc.N.con(), Pg.Program.name.con())
-  +p4 = p3 && L0(Mc.N.wnil(), Pg.Program.name.wnil())
-  +q4 = q3 && L1(Mc.N.wnil(), Pg.Program.name.wnil())
-  +p5 = p4 && L0(Mc.N.wcon(), Pg.Program.name.wcon())
-  +q5 = q4 && L1(Mc.N.wcon(), Pg.Program.name.wcon())
-  +p6 = p5 && L0(Mc.N.true(), Pg.Program.name.true())
-  +q6 = q5 && L1(Mc.N.true(), Pg.Program.name.true())
-  +p7 = p6 && L0(Mc.N.false(), Pg.Program.name.false())
-  +q7 = q6 && L1(Mc.N.false(), Pg.Program.name.false())
-  +p8 = p7 && L0(Mc.N.q0(), El.Quan.name(Bk.Quan.Q0{}))
-  +q8 = q7 && L1(Mc.N.q0(), El.Quan.name(Bk.Quan.Q0{}))
-  +p9 = p8 && L0(Mc.N.q1(), El.Quan.name(Bk.Quan.Q1{}))
-  +q9 = q8 && L1(Mc.N.q1(), El.Quan.name(Bk.Quan.Q1{}))
-  +p10 = p9 && L0(Mc.N.q2(), El.Quan.name(Bk.Quan.Q2{}))
-  +q10 = q9 && L1(Mc.N.q2(), El.Quan.name(Bk.Quan.Q2{}))
-  +p11 = p10 && L0(Mc.N.main(), Pg.Program.name.main())
-  +q11 = q10 && L1(Mc.N.main(), Pg.Program.name.main())
-  +p12 = p11 && L0(Mc.N.u32(), Mc.Img.name.u32())
-  +q12 = q11 && L1(Mc.N.u32(), Mc.Img.name.u32())
-  +p13 = p12 && L0(Mc.N.zero(), Mc.Img.name.zero())
-  +q13 = q12 && L1(Mc.N.zero(), Mc.Img.name.zero())
-  +p14 = p13 && L0(Mc.N.succ(), Mc.Img.name.succ())
-  +q14 = q13 && L1(Mc.N.succ(), Mc.Img.name.succ())
-  +p15 = p14 && L0(Mc.N.lt(), Mc.Img.name.lt())
-  +q15 = q14 && L1(Mc.N.lt(), Mc.Img.name.lt())
-  +p16 = p15 && L0(Mc.N.eq(), Mc.Img.name.eq())
-  +q16 = q15 && L1(Mc.N.eq(), Mc.Img.name.eq())
-  +p17 = p16 && L0(Mc.N.gt(), Mc.Img.name.gt())
-  +q17 = q16 && L1(Mc.N.gt(), Mc.Img.name.gt())
-  +p18 = p17 && A0(Mc.I.nil(), Pg.Program.bytes([]))
-  +q18 = q17 && A1(Mc.I.nil(), Pg.Program.bytes([]))
-  +p19 = p18 && A0(Mc.I.true(), Pg.Program.bit(True{}))
-  +q19 = q18 && A1(Mc.I.true(), Pg.Program.bit(True{}))
-  +p20 = p19 && A0(Mc.I.false(), Pg.Program.bit(False{}))
-  +q20 = q19 && A1(Mc.I.false(), Pg.Program.bit(False{}))
-  +p21 = p20 && A0(Mc.I.wnil(), Pg.Program.word(0n, WNil{}))
-  +q21 = q20 && A1(Mc.I.wnil(), Pg.Program.word(0n, WNil{}))
-  +p22 = p21 && A0(Mc.I.zero(), Hp.V.nat(0n))
-  +q22 = q21 && A1(Mc.I.zero(), Hp.V.nat(0n))
-  +p23 = p22 && A0(Mc.I.lt(), Pg.Program.ctor(Mc.Img.name.lt(), []))
-  +q23 = q22 && A1(Mc.I.lt(), Pg.Program.ctor(Mc.Img.name.lt(), []))
-  +p24 = p23 && A0(Mc.I.eq(), Pg.Program.ctor(Mc.Img.name.eq(), []))
-  +q24 = q23 && A1(Mc.I.eq(), Pg.Program.ctor(Mc.Img.name.eq(), []))
-  +p25 = p24 && A0(Mc.I.gt(), Pg.Program.ctor(Mc.Img.name.gt(), []))
-  +q25 = q24 && A1(Mc.I.gt(), Pg.Program.ctor(Mc.Img.name.gt(), []))
-  si.and_map(p25, A0(Mc.I.ref_main(), Bk.Term.Ref{Pg.Program.name.main()}),
-    q25, A1(Mc.I.ref_main(), Bk.Term.Ref{Pg.Program.name.main()}), hf,
-    h25 => si.and_map(p24, A0(Mc.I.gt(), Pg.Program.ctor(Mc.Img.name.gt(), [])),
-      q24, A1(Mc.I.gt(), Pg.Program.ctor(Mc.Img.name.gt(), [])), h25,
-    h24 => si.and_map(p23, A0(Mc.I.eq(), Pg.Program.ctor(Mc.Img.name.eq(), [])),
-      q23, A1(Mc.I.eq(), Pg.Program.ctor(Mc.Img.name.eq(), [])), h24,
-    h23 => si.and_map(p22, A0(Mc.I.lt(), Pg.Program.ctor(Mc.Img.name.lt(), [])),
-      q22, A1(Mc.I.lt(), Pg.Program.ctor(Mc.Img.name.lt(), [])), h23,
-    h22 => si.and_map(p21, A0(Mc.I.zero(), Hp.V.nat(0n)),
-      q21, A1(Mc.I.zero(), Hp.V.nat(0n)), h22,
-    h21 => si.and_map(p20, A0(Mc.I.wnil(), Pg.Program.word(0n, WNil{})),
-      q20, A1(Mc.I.wnil(), Pg.Program.word(0n, WNil{})), h21,
-    h20 => si.and_map(p19, A0(Mc.I.false(), Pg.Program.bit(False{})),
-      q19, A1(Mc.I.false(), Pg.Program.bit(False{})), h20,
-    h19 => si.and_map(p18, A0(Mc.I.true(), Pg.Program.bit(True{})),
-      q18, A1(Mc.I.true(), Pg.Program.bit(True{})), h19,
-    h18 => si.and_map(p17, A0(Mc.I.nil(), Pg.Program.bytes([])),
-      q17, A1(Mc.I.nil(), Pg.Program.bytes([])), h18,
-    h17 => si.and_map(p16, L0(Mc.N.gt(), Mc.Img.name.gt()), q16, L1(Mc.N.gt(), Mc.Img.name.gt()), h17,
-    h16 => si.and_map(p15, L0(Mc.N.eq(), Mc.Img.name.eq()), q15, L1(Mc.N.eq(), Mc.Img.name.eq()), h16,
-    h15 => si.and_map(p14, L0(Mc.N.lt(), Mc.Img.name.lt()), q14, L1(Mc.N.lt(), Mc.Img.name.lt()), h15,
-    h14 => si.and_map(p13, L0(Mc.N.succ(), Mc.Img.name.succ()), q13, L1(Mc.N.succ(), Mc.Img.name.succ()), h14,
-    h13 => si.and_map(p12, L0(Mc.N.zero(), Mc.Img.name.zero()), q12, L1(Mc.N.zero(), Mc.Img.name.zero()), h13,
-    h12 => si.and_map(p11, L0(Mc.N.u32(), Mc.Img.name.u32()), q11, L1(Mc.N.u32(), Mc.Img.name.u32()), h12,
-    h11 => si.and_map(p10, L0(Mc.N.main(), Pg.Program.name.main()), q10, L1(Mc.N.main(), Pg.Program.name.main()), h11,
-    h10 => si.and_map(p9, L0(Mc.N.q2(), El.Quan.name(Bk.Quan.Q2{})), q9, L1(Mc.N.q2(), El.Quan.name(Bk.Quan.Q2{})), h10,
-    h9 => si.and_map(p8, L0(Mc.N.q1(), El.Quan.name(Bk.Quan.Q1{})), q8, L1(Mc.N.q1(), El.Quan.name(Bk.Quan.Q1{})), h9,
-    h8 => si.and_map(p7, L0(Mc.N.q0(), El.Quan.name(Bk.Quan.Q0{})), q7, L1(Mc.N.q0(), El.Quan.name(Bk.Quan.Q0{})), h8,
-    h7 => si.and_map(p6, L0(Mc.N.false(), Pg.Program.name.false()), q6, L1(Mc.N.false(), Pg.Program.name.false()), h7,
-    h6 => si.and_map(p5, L0(Mc.N.true(), Pg.Program.name.true()), q5, L1(Mc.N.true(), Pg.Program.name.true()), h6,
-    h5 => si.and_map(p4, L0(Mc.N.wcon(), Pg.Program.name.wcon()), q4, L1(Mc.N.wcon(), Pg.Program.name.wcon()), h5,
-    h4 => si.and_map(p3, L0(Mc.N.wnil(), Pg.Program.name.wnil()), q3, L1(Mc.N.wnil(), Pg.Program.name.wnil()), h4,
-    h3 => si.and_map(p2, L0(Mc.N.con(), Pg.Program.name.con()), q2, L1(Mc.N.con(), Pg.Program.name.con()), h3,
-    h2 => si.and_map(p1, L0(Mc.N.nil(), Pg.Program.name.nil()), q1, L1(Mc.N.nil(), Pg.Program.name.nil()), h2,
-      fl(Mc.N.unit(), Pg.Program.name.unit(), Unit{}, Unit{}), fl(Mc.N.nil(), Pg.Program.name.nil(), Unit{}, Unit{})),
-      fl(Mc.N.con(), Pg.Program.name.con(), Unit{}, Unit{})), fl(Mc.N.wnil(), Pg.Program.name.wnil(), Unit{}, Unit{})),
-      fl(Mc.N.wcon(), Pg.Program.name.wcon(), Unit{}, Unit{})), fl(Mc.N.true(), Pg.Program.name.true(), Unit{}, Unit{})),
-      fl(Mc.N.false(), Pg.Program.name.false(), Unit{}, Unit{})), fl(Mc.N.q0(), El.Quan.name(Bk.Quan.Q0{}), Unit{}, Unit{})),
-      fl(Mc.N.q1(), El.Quan.name(Bk.Quan.Q1{}), Unit{}, Unit{})), fl(Mc.N.q2(), El.Quan.name(Bk.Quan.Q2{}), Unit{}, Unit{})),
-      fl(Mc.N.main(), Pg.Program.name.main(), Unit{}, Unit{})), fl(Mc.N.u32(), Mc.Img.name.u32(), Unit{}, Unit{})),
-      fl(Mc.N.zero(), Mc.Img.name.zero(), Unit{}, Unit{})), fl(Mc.N.succ(), Mc.Img.name.succ(), Unit{}, Unit{})),
-      fl(Mc.N.lt(), Mc.Img.name.lt(), Unit{}, Unit{})), fl(Mc.N.eq(), Mc.Img.name.eq(), Unit{}, Unit{})),
-      fl(Mc.N.gt(), Mc.Img.name.gt(), Unit{}, Unit{})),
-      fa(Mc.I.nil(), Pg.Program.bytes([]))), fa(Mc.I.true(), Pg.Program.bit(True{}))),
-      fa(Mc.I.false(), Pg.Program.bit(False{}))), fa(Mc.I.wnil(), Pg.Program.word(0n, WNil{}))),
-      fa(Mc.I.zero(), Hp.V.nat(0n))), fa(Mc.I.lt(), Pg.Program.ctor(Mc.Img.name.lt(), []))),
-      fa(Mc.I.eq(), Pg.Program.ctor(Mc.Img.name.eq(), []))), fa(Mc.I.gt(), Pg.Program.ctor(Mc.Img.name.gt(), []))),
-      fa(Mc.I.ref_main(), Bk.Term.Ref{Pg.Program.name.main()}))
+  +p1 = SS.ImgOK.lab(g, x, meta, m, Mc.N.unit(), Pg.Program.name.unit())
+  +q1 = SS.ImgOK.lab(g, x, meta, m2, Mc.N.unit(), Pg.Program.name.unit())
+  +p2 = p1 && SS.ImgOK.lab(g, x, meta, m, Mc.N.nil(), Pg.Program.name.nil())
+  +q2 = q1 && SS.ImgOK.lab(g, x, meta, m2, Mc.N.nil(), Pg.Program.name.nil())
+  +p3 = p2 && SS.ImgOK.lab(g, x, meta, m, Mc.N.con(), Pg.Program.name.con())
+  +q3 = q2 && SS.ImgOK.lab(g, x, meta, m2, Mc.N.con(), Pg.Program.name.con())
+  +p4 = p3 && SS.ImgOK.lab(g, x, meta, m, Mc.N.wnil(), Pg.Program.name.wnil())
+  +q4 = q3 && SS.ImgOK.lab(g, x, meta, m2, Mc.N.wnil(), Pg.Program.name.wnil())
+  +p5 = p4 && SS.ImgOK.lab(g, x, meta, m, Mc.N.wcon(), Pg.Program.name.wcon())
+  +q5 = q4 && SS.ImgOK.lab(g, x, meta, m2, Mc.N.wcon(), Pg.Program.name.wcon())
+  +p6 = p5 && SS.ImgOK.lab(g, x, meta, m, Mc.N.true(), Pg.Program.name.true())
+  +q6 = q5 && SS.ImgOK.lab(g, x, meta, m2, Mc.N.true(), Pg.Program.name.true())
+  +p7 = p6 && SS.ImgOK.lab(g, x, meta, m, Mc.N.false(), Pg.Program.name.false())
+  +q7 = q6 && SS.ImgOK.lab(g, x, meta, m2, Mc.N.false(), Pg.Program.name.false())
+  +p8 = p7 && SS.ImgOK.lab(g, x, meta, m, Mc.N.q0(), El.Quan.name(Bk.Quan.Q0{}))
+  +q8 = q7 && SS.ImgOK.lab(g, x, meta, m2, Mc.N.q0(), El.Quan.name(Bk.Quan.Q0{}))
+  +p9 = p8 && SS.ImgOK.lab(g, x, meta, m, Mc.N.q1(), El.Quan.name(Bk.Quan.Q1{}))
+  +q9 = q8 && SS.ImgOK.lab(g, x, meta, m2, Mc.N.q1(), El.Quan.name(Bk.Quan.Q1{}))
+  +p10 = p9 && SS.ImgOK.lab(g, x, meta, m, Mc.N.q2(), El.Quan.name(Bk.Quan.Q2{}))
+  +q10 = q9 && SS.ImgOK.lab(g, x, meta, m2, Mc.N.q2(), El.Quan.name(Bk.Quan.Q2{}))
+  +p11 = p10 && SS.ImgOK.lab(g, x, meta, m, Mc.N.main(), Pg.Program.name.main())
+  +q11 = q10 && SS.ImgOK.lab(g, x, meta, m2, Mc.N.main(), Pg.Program.name.main())
+  +p12 = p11 && SS.ImgOK.lab(g, x, meta, m, Mc.N.u32(), Mc.Img.name.u32())
+  +q12 = q11 && SS.ImgOK.lab(g, x, meta, m2, Mc.N.u32(), Mc.Img.name.u32())
+  +p13 = p12 && SS.ImgOK.lab(g, x, meta, m, Mc.N.zero(), Mc.Img.name.zero())
+  +q13 = q12 && SS.ImgOK.lab(g, x, meta, m2, Mc.N.zero(), Mc.Img.name.zero())
+  +p14 = p13 && SS.ImgOK.lab(g, x, meta, m, Mc.N.succ(), Mc.Img.name.succ())
+  +q14 = q13 && SS.ImgOK.lab(g, x, meta, m2, Mc.N.succ(), Mc.Img.name.succ())
+  +p15 = p14 && SS.ImgOK.lab(g, x, meta, m, Mc.N.lt(), Mc.Img.name.lt())
+  +q15 = q14 && SS.ImgOK.lab(g, x, meta, m2, Mc.N.lt(), Mc.Img.name.lt())
+  +p16 = p15 && SS.ImgOK.lab(g, x, meta, m, Mc.N.eq(), Mc.Img.name.eq())
+  +q16 = q15 && SS.ImgOK.lab(g, x, meta, m2, Mc.N.eq(), Mc.Img.name.eq())
+  +p17 = p16 && SS.ImgOK.lab(g, x, meta, m, Mc.N.gt(), Mc.Img.name.gt())
+  +q17 = q16 && SS.ImgOK.lab(g, x, meta, m2, Mc.N.gt(), Mc.Img.name.gt())
+  +p18 = p17 && SS.ImgOK.at(g, x, meta, m, Mc.I.nil(), Pg.Program.bytes([]))
+  +q18 = q17 && SS.ImgOK.at(g, x, meta, m2, Mc.I.nil(), Pg.Program.bytes([]))
+  +p19 = p18 && SS.ImgOK.at(g, x, meta, m, Mc.I.true(), Pg.Program.bit(True{}))
+  +q19 = q18 && SS.ImgOK.at(g, x, meta, m2, Mc.I.true(), Pg.Program.bit(True{}))
+  +p20 = p19 && SS.ImgOK.at(g, x, meta, m, Mc.I.false(), Pg.Program.bit(False{}))
+  +q20 = q19 && SS.ImgOK.at(g, x, meta, m2, Mc.I.false(), Pg.Program.bit(False{}))
+  +p21 = p20 && SS.ImgOK.at(g, x, meta, m, Mc.I.wnil(), Pg.Program.word(0n, WNil{}))
+  +q21 = q20 && SS.ImgOK.at(g, x, meta, m2, Mc.I.wnil(), Pg.Program.word(0n, WNil{}))
+  +p22 = p21 && SS.ImgOK.at(g, x, meta, m, Mc.I.zero(), Hp.V.nat(0n))
+  +q22 = q21 && SS.ImgOK.at(g, x, meta, m2, Mc.I.zero(), Hp.V.nat(0n))
+  +p23 = p22 && SS.ImgOK.at(g, x, meta, m, Mc.I.lt(), Pg.Program.ctor(Mc.Img.name.lt(), []))
+  +q23 = q22 && SS.ImgOK.at(g, x, meta, m2, Mc.I.lt(), Pg.Program.ctor(Mc.Img.name.lt(), []))
+  +p24 = p23 && SS.ImgOK.at(g, x, meta, m, Mc.I.eq(), Pg.Program.ctor(Mc.Img.name.eq(), []))
+  +q24 = q23 && SS.ImgOK.at(g, x, meta, m2, Mc.I.eq(), Pg.Program.ctor(Mc.Img.name.eq(), []))
+  +p25 = p24 && SS.ImgOK.at(g, x, meta, m, Mc.I.gt(), Pg.Program.ctor(Mc.Img.name.gt(), []))
+  +q25 = q24 && SS.ImgOK.at(g, x, meta, m2, Mc.I.gt(), Pg.Program.ctor(Mc.Img.name.gt(), []))
+  si.and_map(p25, SS.ImgOK.at(g, x, meta, m, Mc.I.ref_main(), Bk.Term.Ref{Pg.Program.name.main()}),
+    q25, SS.ImgOK.at(g, x, meta, m2, Mc.I.ref_main(), Bk.Term.Ref{Pg.Program.name.main()}), hf,
+    h25 => si.and_map(p24, SS.ImgOK.at(g, x, meta, m, Mc.I.gt(), Pg.Program.ctor(Mc.Img.name.gt(), [])),
+      q24, SS.ImgOK.at(g, x, meta, m2, Mc.I.gt(), Pg.Program.ctor(Mc.Img.name.gt(), [])), h25,
+    h24 => si.and_map(p23, SS.ImgOK.at(g, x, meta, m, Mc.I.eq(), Pg.Program.ctor(Mc.Img.name.eq(), [])),
+      q23, SS.ImgOK.at(g, x, meta, m2, Mc.I.eq(), Pg.Program.ctor(Mc.Img.name.eq(), [])), h24,
+    h23 => si.and_map(p22, SS.ImgOK.at(g, x, meta, m, Mc.I.lt(), Pg.Program.ctor(Mc.Img.name.lt(), [])),
+      q22, SS.ImgOK.at(g, x, meta, m2, Mc.I.lt(), Pg.Program.ctor(Mc.Img.name.lt(), [])), h23,
+    h22 => si.and_map(p21, SS.ImgOK.at(g, x, meta, m, Mc.I.zero(), Hp.V.nat(0n)),
+      q21, SS.ImgOK.at(g, x, meta, m2, Mc.I.zero(), Hp.V.nat(0n)), h22,
+    h21 => si.and_map(p20, SS.ImgOK.at(g, x, meta, m, Mc.I.wnil(), Pg.Program.word(0n, WNil{})),
+      q20, SS.ImgOK.at(g, x, meta, m2, Mc.I.wnil(), Pg.Program.word(0n, WNil{})), h21,
+    h20 => si.and_map(p19, SS.ImgOK.at(g, x, meta, m, Mc.I.false(), Pg.Program.bit(False{})),
+      q19, SS.ImgOK.at(g, x, meta, m2, Mc.I.false(), Pg.Program.bit(False{})), h20,
+    h19 => si.and_map(p18, SS.ImgOK.at(g, x, meta, m, Mc.I.true(), Pg.Program.bit(True{})),
+      q18, SS.ImgOK.at(g, x, meta, m2, Mc.I.true(), Pg.Program.bit(True{})), h19,
+    h18 => si.and_map(p17, SS.ImgOK.at(g, x, meta, m, Mc.I.nil(), Pg.Program.bytes([])),
+      q17, SS.ImgOK.at(g, x, meta, m2, Mc.I.nil(), Pg.Program.bytes([])), h18,
+    h17 => si.and_map(p16, SS.ImgOK.lab(g, x, meta, m, Mc.N.gt(), Mc.Img.name.gt()), q16, SS.ImgOK.lab(g, x, meta, m2, Mc.N.gt(), Mc.Img.name.gt()), h17,
+    h16 => si.and_map(p15, SS.ImgOK.lab(g, x, meta, m, Mc.N.eq(), Mc.Img.name.eq()), q15, SS.ImgOK.lab(g, x, meta, m2, Mc.N.eq(), Mc.Img.name.eq()), h16,
+    h15 => si.and_map(p14, SS.ImgOK.lab(g, x, meta, m, Mc.N.lt(), Mc.Img.name.lt()), q14, SS.ImgOK.lab(g, x, meta, m2, Mc.N.lt(), Mc.Img.name.lt()), h15,
+    h14 => si.and_map(p13, SS.ImgOK.lab(g, x, meta, m, Mc.N.succ(), Mc.Img.name.succ()), q13, SS.ImgOK.lab(g, x, meta, m2, Mc.N.succ(), Mc.Img.name.succ()), h14,
+    h13 => si.and_map(p12, SS.ImgOK.lab(g, x, meta, m, Mc.N.zero(), Mc.Img.name.zero()), q12, SS.ImgOK.lab(g, x, meta, m2, Mc.N.zero(), Mc.Img.name.zero()), h13,
+    h12 => si.and_map(p11, SS.ImgOK.lab(g, x, meta, m, Mc.N.u32(), Mc.Img.name.u32()), q11, SS.ImgOK.lab(g, x, meta, m2, Mc.N.u32(), Mc.Img.name.u32()), h12,
+    h11 => si.and_map(p10, SS.ImgOK.lab(g, x, meta, m, Mc.N.main(), Pg.Program.name.main()), q10, SS.ImgOK.lab(g, x, meta, m2, Mc.N.main(), Pg.Program.name.main()), h11,
+    h10 => si.and_map(p9, SS.ImgOK.lab(g, x, meta, m, Mc.N.q2(), El.Quan.name(Bk.Quan.Q2{})), q9, SS.ImgOK.lab(g, x, meta, m2, Mc.N.q2(), El.Quan.name(Bk.Quan.Q2{})), h10,
+    h9 => si.and_map(p8, SS.ImgOK.lab(g, x, meta, m, Mc.N.q1(), El.Quan.name(Bk.Quan.Q1{})), q8, SS.ImgOK.lab(g, x, meta, m2, Mc.N.q1(), El.Quan.name(Bk.Quan.Q1{})), h9,
+    h8 => si.and_map(p7, SS.ImgOK.lab(g, x, meta, m, Mc.N.q0(), El.Quan.name(Bk.Quan.Q0{})), q7, SS.ImgOK.lab(g, x, meta, m2, Mc.N.q0(), El.Quan.name(Bk.Quan.Q0{})), h8,
+    h7 => si.and_map(p6, SS.ImgOK.lab(g, x, meta, m, Mc.N.false(), Pg.Program.name.false()), q6, SS.ImgOK.lab(g, x, meta, m2, Mc.N.false(), Pg.Program.name.false()), h7,
+    h6 => si.and_map(p5, SS.ImgOK.lab(g, x, meta, m, Mc.N.true(), Pg.Program.name.true()), q5, SS.ImgOK.lab(g, x, meta, m2, Mc.N.true(), Pg.Program.name.true()), h6,
+    h5 => si.and_map(p4, SS.ImgOK.lab(g, x, meta, m, Mc.N.wcon(), Pg.Program.name.wcon()), q4, SS.ImgOK.lab(g, x, meta, m2, Mc.N.wcon(), Pg.Program.name.wcon()), h5,
+    h4 => si.and_map(p3, SS.ImgOK.lab(g, x, meta, m, Mc.N.wnil(), Pg.Program.name.wnil()), q3, SS.ImgOK.lab(g, x, meta, m2, Mc.N.wnil(), Pg.Program.name.wnil()), h4,
+    h3 => si.and_map(p2, SS.ImgOK.lab(g, x, meta, m, Mc.N.con(), Pg.Program.name.con()), q2, SS.ImgOK.lab(g, x, meta, m2, Mc.N.con(), Pg.Program.name.con()), h3,
+    h2 => si.and_map(p1, SS.ImgOK.lab(g, x, meta, m, Mc.N.nil(), Pg.Program.name.nil()), q1, SS.ImgOK.lab(g, x, meta, m2, Mc.N.nil(), Pg.Program.name.nil()), h2,
+      (hl => si.img_ok.lab.frame(g, x, meta, m, m2, Mc.N.unit(), Pg.Program.name.unit(), h307, hg, Unit{}, Unit{}, ha1, ha2, hl)), (hl => si.img_ok.lab.frame(g, x, meta, m, m2, Mc.N.nil(), Pg.Program.name.nil(), h307, hg, Unit{}, Unit{}, ha1, ha2, hl))),
+      (hl => si.img_ok.lab.frame(g, x, meta, m, m2, Mc.N.con(), Pg.Program.name.con(), h307, hg, Unit{}, Unit{}, ha1, ha2, hl))), (hl => si.img_ok.lab.frame(g, x, meta, m, m2, Mc.N.wnil(), Pg.Program.name.wnil(), h307, hg, Unit{}, Unit{}, ha1, ha2, hl))),
+      (hl => si.img_ok.lab.frame(g, x, meta, m, m2, Mc.N.wcon(), Pg.Program.name.wcon(), h307, hg, Unit{}, Unit{}, ha1, ha2, hl))), (hl => si.img_ok.lab.frame(g, x, meta, m, m2, Mc.N.true(), Pg.Program.name.true(), h307, hg, Unit{}, Unit{}, ha1, ha2, hl))),
+      (hl => si.img_ok.lab.frame(g, x, meta, m, m2, Mc.N.false(), Pg.Program.name.false(), h307, hg, Unit{}, Unit{}, ha1, ha2, hl))), (hl => si.img_ok.lab.frame(g, x, meta, m, m2, Mc.N.q0(), El.Quan.name(Bk.Quan.Q0{}), h307, hg, Unit{}, Unit{}, ha1, ha2, hl))),
+      (hl => si.img_ok.lab.frame(g, x, meta, m, m2, Mc.N.q1(), El.Quan.name(Bk.Quan.Q1{}), h307, hg, Unit{}, Unit{}, ha1, ha2, hl))), (hl => si.img_ok.lab.frame(g, x, meta, m, m2, Mc.N.q2(), El.Quan.name(Bk.Quan.Q2{}), h307, hg, Unit{}, Unit{}, ha1, ha2, hl))),
+      (hl => si.img_ok.lab.frame(g, x, meta, m, m2, Mc.N.main(), Pg.Program.name.main(), h307, hg, Unit{}, Unit{}, ha1, ha2, hl))), (hl => si.img_ok.lab.frame(g, x, meta, m, m2, Mc.N.u32(), Mc.Img.name.u32(), h307, hg, Unit{}, Unit{}, ha1, ha2, hl))),
+      (hl => si.img_ok.lab.frame(g, x, meta, m, m2, Mc.N.zero(), Mc.Img.name.zero(), h307, hg, Unit{}, Unit{}, ha1, ha2, hl))), (hl => si.img_ok.lab.frame(g, x, meta, m, m2, Mc.N.succ(), Mc.Img.name.succ(), h307, hg, Unit{}, Unit{}, ha1, ha2, hl))),
+      (hl => si.img_ok.lab.frame(g, x, meta, m, m2, Mc.N.lt(), Mc.Img.name.lt(), h307, hg, Unit{}, Unit{}, ha1, ha2, hl))), (hl => si.img_ok.lab.frame(g, x, meta, m, m2, Mc.N.eq(), Mc.Img.name.eq(), h307, hg, Unit{}, Unit{}, ha1, ha2, hl))),
+      (hl => si.img_ok.lab.frame(g, x, meta, m, m2, Mc.N.gt(), Mc.Img.name.gt(), h307, hg, Unit{}, Unit{}, ha1, ha2, hl))),
+      (ha => si.img_ok.at.frame.go(g, x, meta, m, m2, Mc.I.nil(), Pg.Program.bytes([]), h307, hg, ha1, ha2, ha))), (ha => si.img_ok.at.frame.go(g, x, meta, m, m2, Mc.I.true(), Pg.Program.bit(True{}), h307, hg, ha1, ha2, ha))),
+      (ha => si.img_ok.at.frame.go(g, x, meta, m, m2, Mc.I.false(), Pg.Program.bit(False{}), h307, hg, ha1, ha2, ha))), (ha => si.img_ok.at.frame.go(g, x, meta, m, m2, Mc.I.wnil(), Pg.Program.word(0n, WNil{}), h307, hg, ha1, ha2, ha))),
+      (ha => si.img_ok.at.frame.go(g, x, meta, m, m2, Mc.I.zero(), Hp.V.nat(0n), h307, hg, ha1, ha2, ha))), (ha => si.img_ok.at.frame.go(g, x, meta, m, m2, Mc.I.lt(), Pg.Program.ctor(Mc.Img.name.lt(), []), h307, hg, ha1, ha2, ha))),
+      (ha => si.img_ok.at.frame.go(g, x, meta, m, m2, Mc.I.eq(), Pg.Program.ctor(Mc.Img.name.eq(), []), h307, hg, ha1, ha2, ha))), (ha => si.img_ok.at.frame.go(g, x, meta, m, m2, Mc.I.gt(), Pg.Program.ctor(Mc.Img.name.gt(), []), h307, hg, ha1, ha2, ha))),
+      (ha => si.img_ok.at.frame.go(g, x, meta, m, m2, Mc.I.ref_main(), Bk.Term.Ref{Pg.Program.name.main()}, h307, hg, ha1, ha2, ha)))
 
 def si.img_ok.bodies.frame(dl: List<&2, Bk.Def>, +g: Nat, +x: Hp.Cx, +meta: Mc.Img.Trie, +m: Cr.Cir.Cells, +m2: Cr.Cir.Cells, +at: U32,
   +h307: N.Le(307n, U32.to_nat(Hp.Cx.im(x))), +hg: N.Le(1n, g),
@@ -3299,7 +3288,7 @@ def si.img_ok.ref.go(dl: List<&2, Bk.Def>, +x: Hp.Cx, +meta: Mc.Img.Trie, +m: Cr
         +heq =>
           %Equal.sym(Bool, Sd.Name.is_eq(dk, k), True{}, heq) :
             {SI.ImgOK.ref.of(El.Book.get.if(_, Bk.Def{dk, dT, dv, dop}, El.Book.get(rest, k)), x, meta, m,
-              Bool.pick(U32, _, at, Mc.Img.ref(Mc.Img.defs(rest, nxt), k))) == True{} : Bool}
+              Mc.Img.ref.if(_, at, u => Mc.Img.ref(Mc.Img.defs(rest, nxt), k))) == True{} : Bool}
           +hst = IP.img.bool.and3_1(Hp.Fl(m, at, Mc.F.static()), Hp.V.is(SS.V.tm(U32.to_nat(Hp.Cx.im(x)), x, meta, m, at, 0n), dv),
             Hp.ImgOK.within(Hp.V.cells(U32.to_nat(Hp.Cx.im(x)), m, at), x), hat)
           +hvi = IP.img.bool.and3_2(Hp.Fl(m, at, Mc.F.static()), Hp.V.is(SS.V.tm(U32.to_nat(Hp.Cx.im(x)), x, meta, m, at, 0n), dv),
@@ -3312,7 +3301,7 @@ def si.img_ok.ref.go(dl: List<&2, Bk.Def>, +x: Hp.Cx, +meta: Mc.Img.Trie, +m: Cr
         +hne =>
           %Equal.sym(Bool, Sd.Name.is_eq(dk, k), False{}, hne) :
             {SI.ImgOK.ref.of(El.Book.get.if(_, Bk.Def{dk, dT, dv, dop}, El.Book.get(rest, k)), x, meta, m,
-              Bool.pick(U32, _, at, Mc.Img.ref(Mc.Img.defs(rest, nxt), k))) == True{} : Bool}
+              Mc.Img.ref.if(_, at, u => Mc.Img.ref(Mc.Img.defs(rest, nxt), k))) == True{} : Bool}
           si.img_ok.ref.go(rest, x, meta, m, k, nxt, hrb))
 
 def SI.img_ok.ref(+x: Hp.Cx, +meta: Mc.Img.Trie, +m: Cr.Cir.Cells, +k: List<&2, Word(8n)>,
@@ -3336,7 +3325,7 @@ def si.ref_cell.ok.g(g: Nat, +x: Hp.Cx, +meta: Mc.Img.Trie, +m: Cr.Cir.Cells, +c
   +emk: {Hp.V.mask(m, c) == 0 : U32},
   +hnz: {U32.is_zero(c) == False{} : Bool},
   +hle: {U32.is_le(c, Hp.Cx.im(x)) == True{} : Bool},
-  +hgt0: {U32.is_lt(0, c) == True{} : Bool},
+  +hin: {Hp.ImgOK.in(x, c) == True{} : Bool},
   +etm: {Hp.V.img.at(Hp.Cx.img(x), c) == Some{Bk.Term.Ref{nm}} : Maybe<&2, Bk.Term>},
   +hchk: {SS.V.chk(x, meta, m, c, 0n, Bk.Term.Ref{nm}) == True{} : Bool}) ->
   {SS.ImgOK.at(g, x, meta, m, c, Bk.Term.Ref{nm}) == True{} : Bool}:
@@ -3370,9 +3359,72 @@ def si.ref_cell.ok.g(g: Nat, +x: Hp.Cx, +meta: Mc.Img.Trie, +m: Cr.Cir.Cells, +c
         %Equal.sym(U32, Hp.V.mask(m, c), 0, emk) :
           {Hp.ImgOK.within(Con{c, Hp.V.app(U32.and(_, 1), Hp.V.cells(1n+f2, m, Hp.Fd(2n, m, c)),
             Hp.V.app(U32.and(_, 2), Hp.V.cells(1n+f2, m, Hp.Fd(3n, m, c)), []))}, x) == True{} : Bool}
-        IP.img.bool.and3_i(U32.is_lt(0, c), U32.is_le(c, Hp.Cx.im(x)), True{}, hgt0, hle, {==})
+        K.bool.and_i(Hp.ImgOK.in(x, c), True{}, hin, {==})
       IP.img.bool.and3_i(Hp.Fl(m, c, Mc.F.static()), Hp.V.is(SS.V.tm(2n+f2, x, meta, m, c, 0n), Bk.Term.Ref{nm}),
         Hp.ImgOK.within(Hp.V.cells(2n+f2, m, c), x), hst, hvi, hwi)
+
+def si.add_sub(a: Nat, b: Nat, h: N.Le(a, b)) -> {Nat.add(a, Nat.sub(b, a)) == b : Nat}:
+  match a b:
+    case 0n 0n:
+      {==}
+    case 0n 1n+_:
+      {==}
+    case 1n+p 0n:
+      Empty.absurd({1n+Nat.add(p, Nat.sub(0n, 1n+p)) == 0n : Nat}, h)
+    case 1n+p 1n+q:
+      Equal.cong(Nat, Nat, z => 1n+z, Nat.add(p, Nat.sub(q, p)), q, si.add_sub(p, q, h))
+
+def si.list_get.rep(n: Nat, j: Nat, -A: Data, +a: A, +xs: List<&2, A>, h: N.Le(1n+j, n)) ->
+  {List.get(&2, A, List.append(&2, A, List.replicate(A, n, a), xs), j) == Some{a} : Maybe<&2, A>}:
+  match n j:
+    case 0n _:
+      Empty.absurd({List.get(&2, A, xs, j) == Some{a} : Maybe<&2, A>}, h)
+    case 1n+_ 0n:
+      {==}
+    case 1n+p 1n+q:
+      si.list_get.rep(p, q, A, a, xs, h)
+
+def si.terms.tbl_not_ref(+ds: List<&2, Bk.Def>, +c: U32, +nm: List<&2, Word(8n)>,
+  +hlo: N.Le(283n, U32.to_nat(c)), +hhi: N.Le(U32.to_nat(c), 307n),
+  +hat: {Hp.V.img.at(I.Cx.terms(ds), c) == Some{Bk.Term.Ref{nm}} : Maybe<&2, Bk.Term>}) -> Empty:
+  +h1 : N.Le(1n, U32.to_nat(c)) = N.le_trans(1n, 283n, U32.to_nat(c), Unit{}, hlo)
+  +ed = IP.st.dec.nat(c, h1)
+  +d = U32.to_nat(U32.sub(c, 1))
+  +hd_lo : N.Le(282n, d) = (%Equal.sym(Nat, 1n+d, U32.to_nat(c), ed) : N.Le(283n, _); hlo)
+  +hd_hi : N.Le(d, 306n) = (%Equal.sym(Nat, 1n+d, U32.to_nat(c), ed) : N.Le(_, 307n); hhi)
+  +e26 : {Nat.add(26n, Nat.sub(d, 26n)) == d : Nat} =
+    si.add_sub(26n, d, N.le_trans(26n, 282n, d, Unit{}, hd_lo))
+  +j = Nat.sub(d, 26n)
+  +hsub : N.Le(Nat.add(26n, j), 306n) = (%Equal.sym(Nat, Nat.add(26n, j), d, e26) : N.Le(_, 306n); hd_hi)
+  +hj_lt : N.Le(1n+j, 281n) = hsub
+  +eefq : {List.get(&2, Bk.Term, I.Cx.terms(ds), d) == Some{Bk.Term.Efq{}} : Maybe<&2, Bk.Term>} =
+    %e26 : {List.get(&2, Bk.Term, I.Cx.terms(ds), _) == Some{Bk.Term.Efq{}} : Maybe<&2, Bk.Term>}
+    si.list_get.rep(281n, j, Bk.Term, Bk.Term.Efq{}, I.Cx.bodies(ds), hj_lt)
+  +ebad = Equal.trans(Maybe<&2, Bk.Term>, Some{Bk.Term.Efq{}}, Hp.V.img.at(I.Cx.terms(ds), c), Some{Bk.Term.Ref{nm}},
+    Equal.sym(Maybe<&2, Bk.Term>, List.get(&2, Bk.Term, I.Cx.terms(ds), d), Some{Bk.Term.Efq{}}, eefq), hat)
+  +eer = si.some.inj(Bk.Term, Bk.Term.Efq{}, Bk.Term.Ref{nm}, ebad)
+  K.bool.ff(Empty, Equal.cong(Bk.Term, Bool, t => si.is_ref(t), Bk.Term.Efq{}, Bk.Term.Ref{nm}, eer))
+
+def si.in_of_ref.out(+ds: List<&2, Bk.Def>, +k: U32, +first: U32, +c: U32,
+  +h1: N.Le(1n, U32.to_nat(c)), +hle: N.Le(U32.to_nat(c), U32.to_nat(k)),
+  hout: Or(N.Le(1n+U32.to_nat(c), 283n), N.Le(308n, U32.to_nat(c)))) ->
+  {Hp.ImgOK.in(I.Cx.of(ds, k, first), c) == True{} : Bool}:
+  match hout:
+    case Inl{+hlt}:
+      K.bool.or_l(U32.is_le(1, c) && U32.is_le(c, 282), U32.is_le(Mc.I.book(), c) && U32.is_le(c, k),
+        K.bool.and_i(U32.is_le(1, c), U32.is_le(c, 282), IP.st.le.to(1, c, h1), IP.st.le.to(c, 282, hlt)))
+    case Inr{+hge}:
+      K.bool.or_r(U32.is_le(1, c) && U32.is_le(c, 282), U32.is_le(Mc.I.book(), c) && U32.is_le(c, k),
+        K.bool.and_i(U32.is_le(Mc.I.book(), c), U32.is_le(c, k), IP.st.le.to(Mc.I.book(), c, hge), IP.st.le.to(c, k, hle)))
+
+# A cell of the image that reads as a Ref is not a table cell (283..307)
+def si.in_of_ref(+ds: List<&2, Bk.Def>, +k: U32, +first: U32, +c: U32, +nm: List<&2, Word(8n)>,
+  +h1: N.Le(1n, U32.to_nat(c)), +hle: N.Le(U32.to_nat(c), U32.to_nat(k)),
+  +etm: {Hp.V.img.at(I.Cx.terms(ds), c) == Some{Bk.Term.Ref{nm}} : Maybe<&2, Bk.Term>}) ->
+  {Hp.ImgOK.in(I.Cx.of(ds, k, first), c) == True{} : Bool}:
+  si.u32.in_283_307(c, {Hp.ImgOK.in(I.Cx.of(ds, k, first), c) == True{} : Bool},
+    hlo => hhi => Empty.absurd({Hp.ImgOK.in(I.Cx.of(ds, k, first), c) == True{} : Bool}, si.terms.tbl_not_ref(ds, c, nm, hlo, hhi, etm)),
+    hout => si.in_of_ref.out(ds, k, first, c, h1, hle, hout))
 
 def si.ref_cell.ok(
   +ds: List<&2, Bk.Def>, +meta: Mc.Img.Trie, +k: U32, +first: U32, +m: Cr.Cir.Cells, +c: U32, +nm: List<&2, Word(8n)>,
@@ -3406,7 +3458,7 @@ def si.ref_cell.ok(
     si.snr.mask_ref(m, c, IP.img.u32.eq_of(Hp.Tg(m, c), 1, etg))
   +hle_b = IP.st.le.to(c, k, hle)
   +hnz_b : {U32.is_zero(c) == False{} : Bool} = IP.img.u32.ne_gt(c, 0, h1)
-  +hgt0 : {U32.is_lt(0, c) == True{} : Bool} = HpV.view.u32.of_nat_lt(0, c, h1)
+  +hin = si.in_of_ref(ds, k, first, c, nm, h1, hle, etm)
   +hlf : {SS.V.leaf.ok(x, meta, U32.is_zero(Hp.Fv(m, c)), Hp.Fd(2n, m, c), Hp.Fd(3n, m, c), 0n, Bk.Term.Ref{nm}) == True{} : Bool} =
     %Equal.sym(U32, Hp.Fd(2n, m, c), f2, e2) :
       {U32.is_eq(_, Mc.Img.ref(Mc.Img.defs(ds, Mc.I.book()), nm)) && SS.V.ref.meta(meta, Hp.Fd(3n, m, c), nm) == True{} : Bool}
@@ -3450,7 +3502,7 @@ def si.ref_cell.ok(
     IP.img.bool.and3_i(SS.V.leaf.ok(x, meta, U32.is_zero(Hp.Fv(m, c)), Hp.Fd(2n, m, c), Hp.Fd(3n, m, c), 0n, Bk.Term.Ref{nm}),
       Hp.V.fv.ok(m, c), Hp.V.st.ok(m, c), hlf, hfv, hsto)
   +h2k : N.Le(2n, U32.to_nat(k)) = N.le_trans(2n, 307n, U32.to_nat(k), Unit{}, h307)
-  si.ref_cell.ok.g(U32.to_nat(k), x, meta, m, c, nm, h2k, hst, etg, emk, hnz_b, hle_b, hgt0, etm, hchk)
+  si.ref_cell.ok.g(U32.to_nat(k), x, meta, m, c, nm, h2k, hst, etg, emk, hnz_b, hle_b, hin, etm, hchk)
 
 def si.ref_cells.add.go(
   +x: Hp.Cx, +meta: Mc.Img.Trie, +m: Cr.Cir.Cells, +rc: Mc.Img.Trie,
@@ -3466,7 +3518,7 @@ def si.ref_cells.add.go(
         (%Equal.sym(U32, Mc.Img.trie.find(rc, k), v, e_old) : {U32.is_ne(_, 0) == True{} : Bool}; hnz)
       %e_old : {SS.ImgOK.at(U32.to_nat(Hp.Cx.im(x)), x, meta, m, _, Bk.Term.Ref{k}) == True{} : Bool}
       hrc(k, hnz_old)
-    case Inr{(+ek, +ev)}:
+    case Inr{(ek, ev)}:
       %Equal.sym(List<&2, Word(8n)>, k, nm, ek) : {SS.ImgOK.at(U32.to_nat(Hp.Cx.im(x)), x, meta, m, v, Bk.Term.Ref{_}) == True{} : Bool}
       %Equal.sym(U32, v, at, ev) : {SS.ImgOK.at(U32.to_nat(Hp.Cx.im(x)), x, meta, m, _, Bk.Term.Ref{nm}) == True{} : Bool}
       hat
@@ -3506,10 +3558,10 @@ def si.lay.uncons_ref(
      @+h1:N.Le(1n, U32.to_nat(at)) ->
      @+hle:N.Le(U32.to_nat(at), U32.to_nat(im)) ->
      IP.st.Lay(cs, ts, m, img, im, U32.inc(at)) -> G) -> G:
-  (+ec, r1) = lay
-  (+etm, r2) = r1
+  (ec, r1) = lay
+  (etm, r2) = r1
   (pl, lay1) = r2
-  (+h1, +hle) = pl
+  (h1, hle) = pl
   k(ec, etm, h1, hle, lay1)
 
 def si.lay.step(+c0: Cr.Cir.Cell, +cs: List<&2, Cr.Cir.Cell>, +t0: Bk.Term, +ts: List<&2, Bk.Term>,
@@ -4065,9 +4117,18 @@ def si.consts_go.preserves_some(
       hs
 
 # at >= 308 (and at <= im) implies at >= 2; actually any at >= 2 works, and ImgOK.bodies gives at >= 308
+def si.cmp_ge(c: Cmp, +x: Nat, +y: Nat, r: N.Rel(c, x, y), h: N.Le(y, x)) -> {Cmp.is_ge(c) == True{} : Bool}:
+  match c:
+    case LT{}:
+      Empty.absurd({Cmp.is_ge(LT{}) == True{} : Bool}, si.le_succ_self(x, N.le_trans(1n+x, y, x, r, h)))
+    case EQ{}:
+      {==}
+    case GT{}:
+      {==}
+
 def si.u32.ge2_of_308(+at: U32, +h308: N.Le(308n, U32.to_nat(at))) -> {U32.is_ge(at, 2) == True{} : Bool}:
   +h2 = N.le_trans(2n, 308n, U32.to_nat(at), Unit{}, h308)
-  IP.st.le.to(2, at, h2)
+  si.cmp_ge(U32.cmp(at, 2), U32.to_nat(at), U32.to_nat(2), N.U32.rel(at, 2), h2)
 
 def si.book_get.head(
   +dk: List<&2, Word(8n)>, +dT: Bk.Term, +dv: Bk.Term, +dop: Bool, +rest: List<&2, Bk.Def>,
@@ -4415,48 +4476,6 @@ def SI.prims_meta.ok(+ds: List<&2, Bk.Def>) -> SS.PrimsMetaOk(ds, SI.meta(ds)):
 def SI.strip.snr(+m: Cr.Cir.Cells) -> SI.SameNonRef<m, SI.strip.cells(m)>:
   SI.SameNonRef.strip{{==}}
 
-def si.add_sub(a: Nat, b: Nat, h: N.Le(a, b)) -> {Nat.add(a, Nat.sub(b, a)) == b : Nat}:
-  match a b:
-    case 0n 0n:
-      {==}
-    case 0n 1n+_:
-      {==}
-    case 1n+p 0n:
-      Empty.absurd({1n+Nat.add(p, Nat.sub(0n, 1n+p)) == 0n : Nat}, h)
-    case 1n+p 1n+q:
-      Equal.cong(Nat, Nat, z => 1n+z, Nat.add(p, Nat.sub(q, p)), q, si.add_sub(p, q, h))
-
-def si.list_get.rep(n: Nat, j: Nat, -A: Data, +a: A, +xs: List<&2, A>, h: N.Le(1n+j, n)) ->
-  {List.get(&2, A, List.append(&2, A, List.replicate(A, n, a), xs), j) == Some{a} : Maybe<&2, A>}:
-  match n j:
-    case 0n _:
-      Empty.absurd({List.get(&2, A, xs, j) == Some{a} : Maybe<&2, A>}, h)
-    case 1n+_ 0n:
-      {==}
-    case 1n+p 1n+q:
-      si.list_get.rep(p, q, A, a, xs, h)
-
-def si.terms.tbl_not_ref(+ds: List<&2, Bk.Def>, +c: U32, +nm: List<&2, Word(8n)>,
-  +hlo: N.Le(283n, U32.to_nat(c)), +hhi: N.Le(U32.to_nat(c), 307n),
-  +hat: {Hp.V.img.at(I.Cx.terms(ds), c) == Some{Bk.Term.Ref{nm}} : Maybe<&2, Bk.Term>}) -> Empty:
-  +h1 : N.Le(1n, U32.to_nat(c)) = N.le_trans(1n, 283n, U32.to_nat(c), Unit{}, hlo)
-  +ed = IP.st.dec.nat(c, h1)
-  +d = U32.to_nat(U32.sub(c, 1))
-  +hd_lo : N.Le(282n, d) = (%Equal.sym(Nat, 1n+d, U32.to_nat(c), ed) : N.Le(283n, _); hlo)
-  +hd_hi : N.Le(d, 306n) = (%Equal.sym(Nat, 1n+d, U32.to_nat(c), ed) : N.Le(_, 307n); hhi)
-  +e26 : {Nat.add(26n, Nat.sub(d, 26n)) == d : Nat} =
-    si.add_sub(26n, d, N.le_trans(26n, 282n, d, Unit{}, hd_lo))
-  +j = Nat.sub(d, 26n)
-  +hsub : N.Le(Nat.add(26n, j), 306n) = (%Equal.sym(Nat, Nat.add(26n, j), d, e26) : N.Le(_, 306n); hd_hi)
-  +hj_lt : N.Le(1n+j, 281n) = hsub
-  +eefq : {List.get(&2, Bk.Term, I.Cx.terms(ds), d) == Some{Bk.Term.Efq{}} : Maybe<&2, Bk.Term>} =
-    %e26 : {List.get(&2, Bk.Term, I.Cx.terms(ds), _) == Some{Bk.Term.Efq{}} : Maybe<&2, Bk.Term>}
-    si.list_get.rep(281n, j, Bk.Term, Bk.Term.Efq{}, I.Cx.bodies(ds), hj_lt)
-  +ebad = Equal.trans(Maybe<&2, Bk.Term>, Some{Bk.Term.Efq{}}, Hp.V.img.at(I.Cx.terms(ds), c), Some{Bk.Term.Ref{nm}},
-    Equal.sym(Maybe<&2, Bk.Term>, List.get(&2, Bk.Term, I.Cx.terms(ds), d), Some{Bk.Term.Efq{}}, eefq), hat)
-  +eer = si.some.inj(Bk.Term, Bk.Term.Efq{}, Bk.Term.Ref{nm}, ebad)
-  K.bool.ff(Empty, Equal.cong(Bk.Term, Bool, t => si.is_ref(t), Bk.Term.Efq{}, Bk.Term.Ref{nm}, eer))
-
 def si.strip.tbl_agree.go(n: Nat, +c: U32, +m: Cr.Cir.Cells,
   +hlo: N.Le(283n, U32.to_nat(c)),
   +hhi: N.Le(Nat.add(U32.to_nat(c), n), 308n),
@@ -4682,7 +4701,7 @@ def si.vleaf.to_vm_nonref(
 # Tiny helpers for si.build.ref_absurd (not Ref)
 def si.not_ref_term(+u: Bk.Term, +k: List<&2, Word(8n)>,
   +he: {u == Bk.Term.Ref{k} : Bk.Term}, +h: {si.is_ref(u) == False{} : Bool}) -> Empty:
-  K.bool.ff(Empty, (%he : {si.is_ref(_) == False{} : Bool}; h))
+  K.bool.tf(Empty, (%he : {si.is_ref(_) == False{} : Bool}; h))
 
 def si.vmk1.inv(-f: Bk.Term -> Bk.Term, r: Maybe<&2, Bk.Term>, +t: Bk.Term,
   +h: {Hp.V.mk1(f, r) == Some{t} : Maybe<&2, Bk.Term>}, k: @+a:Bk.Term -> {f(a) == t : Bk.Term} -> Empty) -> Empty:
@@ -4784,7 +4803,7 @@ def si.vbind_not_ref(r: Maybe<&2, Bk.Term>, -fn: Bk.Term -> Maybe<&2, Bk.Term>, 
 
 # If V.build(tag, ...) == Some{Ref{k}}, then tag == 1n (no other tag produces Bk.Term.Ref)
 def si.build.ref_absurd(tag: Nat, +x: Hp.Cx, +m: Cr.Cir.Cells, +c: U32, +d: Nat, +q: Bk.Quan,
-  -r2: Nat -> Maybe<&2, Bk.Term>, -r3: Nat -> Maybe<&2, Bk.Term>,
+  r2: Nat -> Maybe<&2, Bk.Term>, r3: Nat -> Maybe<&2, Bk.Term>,
   -r3p: U32 -> Nat -> Nat -> (Bk.Term -> Bk.Term -> Maybe<&2, Bk.Term>) -> Maybe<&2, Bk.Term>,
   +k: List<&2, Word(8n)>, +hne1: {Nat.is_eq(tag, 1n) == False{} : Bool},
   hm14: @+nm:Maybe<&2, List<&2, Word(8n)>> ->
@@ -4797,7 +4816,7 @@ def si.build.ref_absurd(tag: Nat, +x: Hp.Cx, +m: Cr.Cir.Cells, +c: U32, +d: Nat,
   match tag:
     case 0n:
       si.not_ref_term(Bk.Term.Var{Bool.pick(Nat, U32.is_zero(Hp.Fv(m, c)), d, U32.to_nat(Hp.Fd(2n, m, c)))}, k,
-        si.some.inj(Bk.Term, _, Bk.Term.Ref{k}, hb), {==})
+        si.some.inj(Bk.Term, Bk.Term.Var{Bool.pick(Nat, U32.is_zero(Hp.Fv(m, c)), d, U32.to_nat(Hp.Fd(2n, m, c)))}, Bk.Term.Ref{k}, hb), {==})
     case 1n:
       K.bool.tf(Empty, hne1)
     case 2n:
@@ -4837,12 +4856,12 @@ def si.build.ref_absurd(tag: Nat, +x: Hp.Cx, +m: Cr.Cir.Cells, +c: U32, +d: Nat,
     case 19n:
       K.bool.case(Hp.V.word.ok(Hp.Fd(2n, m, c), Hp.Fd(3n, m, c)), Empty,
         +hw => si.vword.not_ref(U32.to_nat(Hp.Fd(2n, m, c)), Hp.Fd(3n, m, c), k,
-          si.some.inj(Bk.Term, _, Bk.Term.Ref{k}, (%hw : {Bool.pick(Maybe<&2, Bk.Term>, _, Some{Hp.V.word(U32.to_nat(Hp.Fd(2n, m, c)), Hp.Fd(3n, m, c))}, None{}) == Some{Bk.Term.Ref{k}} : Maybe<&2, Bk.Term>}; hb))),
+          si.some.inj(Bk.Term, Hp.V.word(U32.to_nat(Hp.Fd(2n, m, c)), Hp.Fd(3n, m, c)), Bk.Term.Ref{k}, (%hw : {Bool.pick(Maybe<&2, Bk.Term>, _, Some{Hp.V.word(U32.to_nat(Hp.Fd(2n, m, c)), Hp.Fd(3n, m, c))}, None{}) == Some{Bk.Term.Ref{k}} : Maybe<&2, Bk.Term>}; hb))),
         +hnw => si.some.ne(Bk.Term, Bk.Term.Ref{k}, (%hnw : {Bool.pick(Maybe<&2, Bk.Term>, _, Some{Hp.V.word(U32.to_nat(Hp.Fd(2n, m, c)), Hp.Fd(3n, m, c))}, None{}) == Some{Bk.Term.Ref{k}} : Maybe<&2, Bk.Term>}; hb)))
     case 20n:
-      si.not_ref_term(Hp.V.u32(Hp.Fd(2n, m, c)), k, si.some.inj(Bk.Term, _, Bk.Term.Ref{k}, hb), {==})
+      si.not_ref_term(Hp.V.u32(Hp.Fd(2n, m, c)), k, si.some.inj(Bk.Term, Hp.V.u32(Hp.Fd(2n, m, c)), Bk.Term.Ref{k}, hb), {==})
     case 21n:
-      si.vnat.not_ref(U32.to_nat(Hp.Fd(2n, m, c)), k, si.some.inj(Bk.Term, _, Bk.Term.Ref{k}, hb))
+      si.vnat.not_ref(U32.to_nat(Hp.Fd(2n, m, c)), k, si.some.inj(Bk.Term, Hp.V.nat(U32.to_nat(Hp.Fd(2n, m, c))), Bk.Term.Ref{k}, hb))
     case 22n:
       si.vmk2.inv(h => tl => Hp.V.con(h, tl), r2(d), r3(d), Bk.Term.Ref{k}, hb, +h => +tl => +e => si.not_ref_term(Hp.V.con(h, tl), k, e, {==}))
     case 23n+_:

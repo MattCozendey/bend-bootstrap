@@ -5614,9 +5614,13 @@ def st.make_dispatch_con_body(
   +h8lt : {Nat.is_lt(8n+idx, N.D(32n, 1n)) == True{} : Bool} =
     %eidx_add : {Nat.is_lt(_, N.D(32n, 1n)) == True{} : Bool}
     st.u32_to_nat_lt(U32.add(7, cid))
+  +e8 : {8n+idx == Nat.add(U32.to_nat(8), idx) : Nat} = {==}
+  +h8lt2 : {Nat.is_lt(Nat.add(U32.to_nat(8), idx), N.D(32n, 1n)) == True{} : Bool} =
+    %e8 : {Nat.is_lt(_, N.D(32n, 1n)) == True{} : Bool}
+    h8lt
   st.make_dispatch_con_pick(x, meta, extra, cfs1, sw_cases, st, L, k, cid, ar, qm, p_args, rs_caller, sp, fs, bd, fn, idx,
     har_lo, har_hi, hpar, hh0, hn7, hr0, hget_f, eidx_add, hbr_eq, hfok, tb0,
-    st.dispatch_cases_pick(cfs1, idx, 8, Mc.M.set(5n, Mc.M.c(4)), fn, ar, hget_c, h8lt))
+    st.dispatch_cases_pick(cfs1, idx, 8, Mc.M.set(5n, Mc.M.c(4)), fn, ar, hget_c, h8lt2))
 
 def st.make_dispatch_spec(
   +x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +cg: Mc.Img.Trie,
@@ -5639,12 +5643,15 @@ def st.make_dispatch_spec(
       +cfs1 : List<&2, Cg.Cg.Compiled> = Con{c0, crest}
       ({==}, ({==}, ({==},
         st => L => k => cid => ar => qm => p_args => rs_caller => sp => fs => bd => hpre => hh0 => tb0 =>
+          +hp : {U32.is_ne(cid, 0) && U32.is_eq(cid, Cg.Cg.info.id(Mc.Img.trie.find(cg, k))) &&
+            Nat.is_eq(ar, Cg.Cg.info.arity(Mc.Img.trie.find(cg, k))) && U32.is_eq(qm, Cg.Cg.info.qmask(Mc.Img.trie.find(cg, k))) &&
+            U32.is_eq(Lg.St.reg(st, 0n), cid) && SS.ParamsOk(Hp.Cx.ds(x), ar, qm, p_args) == True{} : Bool} = hpre
           +p1 = K.bool.and_l(U32.is_ne(cid, 0) && U32.is_eq(cid, Cg.Cg.info.id(Mc.Img.trie.find(cg, k))) &&
             Nat.is_eq(ar, Cg.Cg.info.arity(Mc.Img.trie.find(cg, k))) && U32.is_eq(qm, Cg.Cg.info.qmask(Mc.Img.trie.find(cg, k))) &&
-            U32.is_eq(Lg.St.reg(st, 0n), cid), SS.ParamsOk(Hp.Cx.ds(x), ar, qm, p_args), hpre)
+            U32.is_eq(Lg.St.reg(st, 0n), cid), SS.ParamsOk(Hp.Cx.ds(x), ar, qm, p_args), hp)
           +hpar = K.bool.and_r(U32.is_ne(cid, 0) && U32.is_eq(cid, Cg.Cg.info.id(Mc.Img.trie.find(cg, k))) &&
             Nat.is_eq(ar, Cg.Cg.info.arity(Mc.Img.trie.find(cg, k))) && U32.is_eq(qm, Cg.Cg.info.qmask(Mc.Img.trie.find(cg, k))) &&
-            U32.is_eq(Lg.St.reg(st, 0n), cid), SS.ParamsOk(Hp.Cx.ds(x), ar, qm, p_args), hpre)
+            U32.is_eq(Lg.St.reg(st, 0n), cid), SS.ParamsOk(Hp.Cx.ds(x), ar, qm, p_args), hp)
           +hkey = K.bool.and_l(U32.is_ne(cid, 0) && U32.is_eq(cid, Cg.Cg.info.id(Mc.Img.trie.find(cg, k))) &&
             Nat.is_eq(ar, Cg.Cg.info.arity(Mc.Img.trie.find(cg, k))) && U32.is_eq(qm, Cg.Cg.info.qmask(Mc.Img.trie.find(cg, k))),
             U32.is_eq(Lg.St.reg(st, 0n), cid), p1)
@@ -5656,7 +5663,7 @@ def st.make_dispatch_spec(
             hpar, hh0, hr0, tb0, hmap(k, cid, ar, qm, hkey)))))
 
 def st.make_dispatch_ok(
-  +x: Hp.Cx, +meta: Mc.Img.Trie, +cg: Mc.Img.Trie, cfs: List<&2, Cg.Cg.Compiled>,
+  +x: Hp.Cx, +meta: Mc.Img.Trie, +cg: Mc.Img.Trie, +cfs: List<&2, Cg.Cg.Compiled>,
   hmap: DispatchMapOk(x, meta, Con{Cg.Cg.make_dispatch(cfs), Cg.Cg.extract_funcs(cfs)}, cg, cfs)
 ) -> SS.DispatchOk(x, meta, Con{Cg.Cg.make_dispatch(cfs), Cg.Cg.extract_funcs(cfs)}, cg):
   (Cg.Cg.make_dispatch(cfs), ({==},
