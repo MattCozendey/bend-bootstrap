@@ -452,7 +452,7 @@ def ppb.c11_bn(+funcs: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +st: Cr.Cir.State, +s0:
   +hlq: {El.Quan.live(q) == True{} : Bool}, okp: Pr.Ok.bool_not(Hp.Cx.ds(x), k),
   +u: Cr.Cir.State, f: PP.pp.Fail(x, st, q, Bk.Term.Ref{k}, a, fs, Lr, cx, cy)(u)) ->
   Lg.Tot.with(funcs, PP.pp.p1.bn(), u, Me.Budget(x, st, s0), PP.pp.FM(x, st, s0, q, Bk.Term.Ref{k}, a, fs, Lr, cx, cy), Lg.No):
-  +g = Bk.Term.Ref{k}
+  +g : Bk.Term = Bk.Term.Ref{k}
   +bg = Me.Budget(x, st, s0)
   PP.pp.fail_elim(x, st, q, g, a, fs, Lr, cx, cy, u, f, Lg.Tot.with(funcs, PP.pp.p1.bn(), u, bg, PP.pp.FM(x, st, s0, q, g, a, fs, Lr, cx, cy), Lg.No),
     +hrw => +ef => +enx => +hstat => +hrx => +hry => +hrq => +hH =>
@@ -535,7 +535,7 @@ def ppb.pc_bool(+extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +st: Cr.Cir.State, +s0
   hpa: @+bb: Bool -> @+ea: {a == Pr.T.bool(bb) : Bk.Term} -> Pr.PartialArg(Hp.Cx.ds(x), C, a)) ->
   Lg.Tot.with(R.Funcs(extra), PP.pp.p1.pc1(), u, Me.Budget(x, st, s0), s9 => Lg.Tot.with(R.Funcs(extra), Mc.M.do([Mc.M.when(Mc.M.g(Mc.R.t2()), PP.pp.p1.mkapp())]), s9, Me.Budget(x, st, s0), PP.pp.Post(x, st, s0, q, Bk.Term.Ref{k}, a, fs, Lr, cx, cy), H), H):
   +funcs = R.Funcs(extra)
-  +g = Bk.Term.Ref{k}
+  +g : Bk.Term = Bk.Term.Ref{k}
   +bg = Me.Budget(x, st, s0)
   PP.pp.fail_elim(x, st, q, g, a, fs, Lr, cx, cy, u, f,
     Lg.Tot.with(funcs, PP.pp.p1.pc1(), u, bg, s9 => Lg.Tot.with(funcs, Mc.M.do([Mc.M.when(Mc.M.g(Mc.R.t2()), PP.pp.p1.mkapp())]), s9, bg, PP.pp.Post(x, st, s0, q, g, a, fs, Lr, cx, cy), H), H),

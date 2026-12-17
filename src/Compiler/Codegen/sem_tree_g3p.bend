@@ -235,20 +235,55 @@ def tg3p.post_set.of(st: Cr.Cir.State, code_n: Nat, +x: Hp.Cx, +meta: Mc.Img.Tri
     case Cr.Cir.State{+regs, +cells, +free, +next, +first, +image, +pages, +limit, +input, +out, +outn}:
       match code_n:
         case 0n:
-          h
+          (+L2, p1) = h
+          (+pa2, p2) = p1
+          (+hb, rel) = p2
+          +S : Cr.Cir.State = Cr.Cir.State{regs, cells, free, next, first, image, pages, limit, input, out, outn}
+          +P = ul && U32.is_eq(Lg.St.reg(st2, Cg.Cg.r.cont(ar)), 1) && SS.LoopOk(True{}, Lg.St.reg(st2, Cg.Cg.r.loop(ar)), pa2) && SS.ParamsOk(Hp.Cx.ds(x), ar, qm, pa2) && SS.CgH(x, meta, nregs, st2, L2, List.append(&2, Hp.Rt, SS.ParamRts(st2, pa2), rs_caller), sp, fs, [])
+          +M1 = SS.MemOk(x, Lg.St.set(S, r, v), st2, L2, bd)
+          +hb2 : {P && SS.MemOk(x, S, st2, L2, bd) == True{} : Bool} = K.bool.and_i(P, SS.MemOk(x, S, st2, L2, bd), K.bool.and_l(P, M1, hb),
+            ST.st.memok_set_l(x, S, r, v, st2, L2, bd, K.bool.and_r(P, M1, hb)))
+          (L2, (pa2, (hb2, rel)))
         case 1n:
-          h
+          (+L2, p1) = h
+          (+vv, p2) = p1
+          (+hb, rel) = p2
+          +S : Cr.Cir.State = Cr.Cir.State{regs, cells, free, next, first, image, pages, limit, input, out, outn}
+          +P = U32.is_zero(Lg.St.reg(st2, Cg.Cg.r.cont(ar))) && SS.CgH(x, meta, nregs, st2, L2, Con{Hp.Rt{Lg.St.reg(st2, Cg.Cg.r.res(ar)), 0n, vv}, rs_caller}, sp, fs, []) && El.Eval.vals(Hp.Cx.ds(x), vv, False{})
+          +M1 = SS.MemOk(x, Lg.St.set(S, r, v), st2, L2, bd)
+          +hb2 : {P && SS.MemOk(x, S, st2, L2, bd) == True{} : Bool} = K.bool.and_i(P, SS.MemOk(x, S, st2, L2, bd), K.bool.and_l(P, M1, hb),
+            ST.st.memok_set_l(x, S, r, v, st2, L2, bd, K.bool.and_r(P, M1, hb)))
+          (L2, (vv, (hb2, rel)))
         case 2n:
-          h
+          (+L2, p1) = h
+          (+u, p2) = p1
+          (+hb, rel) = p2
+          +S : Cr.Cir.State = Cr.Cir.State{regs, cells, free, next, first, image, pages, limit, input, out, outn}
+          +P = U32.is_zero(Lg.St.reg(st2, Cg.Cg.r.cont(ar))) && SS.CgH(x, meta, nregs, st2, L2, Con{Hp.Rt{Lg.St.reg(st2, Cg.Cg.r.res(ar)), 0n, u}, rs_caller}, sp, fs, [])
+          +M1 = SS.MemOk(x, Lg.St.set(S, r, v), st2, L2, bd)
+          +hb2 : {P && SS.MemOk(x, S, st2, L2, bd) == True{} : Bool} = K.bool.and_i(P, SS.MemOk(x, S, st2, L2, bd), K.bool.and_l(P, M1, hb),
+            ST.st.memok_set_l(x, S, r, v, st2, L2, bd, K.bool.and_r(P, M1, hb)))
+          (L2, (u, (hb2, rel)))
         case 3n:
-          h
+          (+L2, p1) = h
+          (+hb, rel) = p1
+          +S : Cr.Cir.State = Cr.Cir.State{regs, cells, free, next, first, image, pages, limit, input, out, outn}
+          +P = U32.is_zero(Lg.St.reg(st2, Cg.Cg.r.cont(ar))) && SS.CgH(x, meta, nregs, st2, L2, rs_caller, sp, fs, [])
+          +M1 = SS.MemOk(x, Lg.St.set(S, r, v), st2, L2, bd)
+          +hb2 : {P && SS.MemOk(x, S, st2, L2, bd) == True{} : Bool} = K.bool.and_i(P, SS.MemOk(x, S, st2, L2, bd), K.bool.and_l(P, M1, hb),
+            ST.st.memok_set_l(x, S, r, v, st2, L2, bd, K.bool.and_r(P, M1, hb)))
+          (L2, (hb2, rel))
         case 4n:
-          (+L2, +hb) = h
+          (+L2, +hb0) = h
           +S : Cr.Cir.State = Cr.Cir.State{regs, cells, free, next, first, image, pages, limit, input, out, outn}
           +ep = SE.se.prts.set_miss(p_args, 0n, r, v, S, hlen)
-          (L2, (%ep : {Bool.not(loop_in) && U32.is_zero(Lg.St.reg(st2, Cg.Cg.r.cont(ar))) &&
-              SS.CgH(x, meta, nregs, st2, L2, List.append(&2, Hp.Rt, _, rs_caller), sp, fs, []) &&
-              SS.MemOk(x, S, st2, L2, bd) == True{} : Bool}; hb))
+          +P = Bool.not(loop_in) && U32.is_zero(Lg.St.reg(st2, Cg.Cg.r.cont(ar))) && SS.CgH(x, meta, nregs, st2, L2, List.append(&2, Hp.Rt, SS.ParamRts(S, p_args), rs_caller), sp, fs, [])
+          +M1 = SS.MemOk(x, Lg.St.set(S, r, v), st2, L2, bd)
+          +hb : {P && M1 == True{} : Bool} = (%ep : {Bool.not(loop_in) && U32.is_zero(Lg.St.reg(st2, Cg.Cg.r.cont(ar))) &&
+              SS.CgH(x, meta, nregs, st2, L2, List.append(&2, Hp.Rt, _, rs_caller), sp, fs, []) && M1 == True{} : Bool}; hb0)
+          +hb2 : {P && SS.MemOk(x, S, st2, L2, bd) == True{} : Bool} = K.bool.and_i(P, SS.MemOk(x, S, st2, L2, bd), K.bool.and_l(P, M1, hb),
+            ST.st.memok_set_l(x, S, r, v, st2, L2, bd, K.bool.and_r(P, M1, hb)))
+          (L2, hb2)
         case 5n+_:
           h
 
@@ -261,7 +296,7 @@ def tg3p.post_set(+x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +sk: List<&2, Word
   ST.TreePost(x, meta, nregs, sk, ar, qm, ul, loop_in, st, p_args, rs_caller, sp, fs, bd, st2):
   match st:
     case Cr.Cir.State{+regs, +cells, +free, +next, +first, +image, +pages, +limit, +input, +out, +outn}:
-      (+hs, +hof) = h
+      (+hs, hof) = h
       (hs, tg3p.post_set.of(Cr.Cir.State{regs, cells, free, next, first, image, pages, limit, input, out, outn}, U32.to_nat(Lg.St.reg(st2, Cg.Cg.r.st(ar))), x, meta, nregs, sk, ar, qm, ul, loop_in, r, v, p_args,
         rs_caller, sp, fs, bd, st2, hlen, hof))
 
@@ -324,3 +359,21 @@ def tg3p.env_set(es: List<&2, SS.EnvItem>, +x: Hp.Cx, +meta: Mc.Img.Trie, +ar: N
           K.bool.and_i(A2 && Hp.V.in(x, S1, L, c1) && SS.V.held.at(x, meta, S1, c1, 0n, t) &&
               Hp.V.all.in(Hp.V.cells(g, cells, c1), x, S1, L) && E, SS.EnvOk(x, meta, ar, nr2, S1, L, rest),
             h53, tg3p.env_set(rest, x, meta, ar, nr, nr2, S, L, k, w, ha, hk, hle, hF))
+
+def tg3p.zz_vin(+x: Hp.Cx, s: Cr.Cir.State, +k: Nat, +w: U32, +L: List<&2, U32>, +c: U32,
+  +h: {Hp.V.in(x, s, L, c) == True{} : Bool}) -> {Hp.V.in(x, Lg.St.set(s, k, w), L, c) == True{} : Bool}:
+  match s:
+    case Cr.Cir.State{_, _, _, _, _, _, _, _, _, _, _}:
+      h
+
+def tg3p.zz_held(+x: Hp.Cx, +meta: Mc.Img.Trie, s: Cr.Cir.State, +k: Nat, +w: U32, +c: U32, +t: Bk.Term,
+  +h: {SS.V.held.at(x, meta, s, c, 0n, t) == True{} : Bool}) -> {SS.V.held.at(x, meta, Lg.St.set(s, k, w), c, 0n, t) == True{} : Bool}:
+  match s:
+    case Cr.Cir.State{_, _, _, _, _, _, _, _, _, _, _}:
+      h
+
+def tg3p.zz_mem(+x: Hp.Cx, s: Cr.Cir.State, +k: Nat, +w: U32, +st2: Cr.Cir.State, +L: List<&2, U32>, +bd: SS.Bound,
+  +h: {SS.MemOk(x, s, st2, L, bd) == True{} : Bool}) -> {SS.MemOk(x, Lg.St.set(s, k, w), st2, L, bd) == True{} : Bool}:
+  match s:
+    case Cr.Cir.State{_, _, _, _, _, _, _, _, _, _, _}:
+      h

@@ -5949,15 +5949,83 @@ def se.env_rooted.kept(es: List<&2, SS.EnvItem>, +x: Hp.Cx, +meta: Mc.Img.Trie, 
   ?TODO
 
 def se.kept.refl(+st: Cr.Cir.State, +rs: List<&2, Hp.Rt>) -> {SS.Kept(st, st, rs) == True{} : Bool}:
-  ?TODO
+  K.bool.and_i(Hp.Agree(Hp.Rts.cells(rs, st), SS.KCells(Lg.St.cells(st)), SS.KCells(Lg.St.cells(st))),
+    U32.is_le(Lg.St.next(st), Lg.St.next(st)),
+    Hp.agree.refl(Hp.Rts.cells(rs, st), SS.KCells(Lg.St.cells(st))), LgP.lg.u32.le_refl(Lg.St.next(st)))
 
-def se.kept.tail(+st1: Cr.Cir.State, +st2: Cr.Cir.State, +rt: Hp.Rt, +rs: List<&2, Hp.Rt>,
-  +h: {SS.Kept(st1, st2, Con{rt, rs}) == True{} : Bool}) -> {SS.Kept(st1, st2, rs) == True{} : Bool}:
-  ?TODO
+def se.kept.same(+st: Cr.Cir.State, +st2: Cr.Cir.State, +rs: List<&2, Hp.Rt>,
+  +hc: {Lg.St.cells(st2) == Lg.St.cells(st) : Cr.Cir.Cells},
+  +hn: {Lg.St.next(st2) == Lg.St.next(st) : U32}) -> {SS.Kept(st, st2, rs) == True{} : Bool}:
+  %Equal.sym(Cr.Cir.Cells, Lg.St.cells(st2), Lg.St.cells(st), hc) :
+    {Hp.Agree(Hp.Rts.cells(rs, st), SS.KCells(Lg.St.cells(st)), SS.KCells(_)) && U32.is_le(Lg.St.next(st), Lg.St.next(st2)) == True{} : Bool}
+  %Equal.sym(U32, Lg.St.next(st2), Lg.St.next(st), hn) :
+    {Hp.Agree(Hp.Rts.cells(rs, st), SS.KCells(Lg.St.cells(st)), SS.KCells(Lg.St.cells(st))) && U32.is_le(Lg.St.next(st), _) == True{} : Bool}
+  se.kept.refl(st, rs)
+
+def se.kept.set(st: Cr.Cir.State, +r: Nat, +v: U32, +rs: List<&2, Hp.Rt>) -> {SS.Kept(st, Lg.St.set(st, r, v), rs) == True{} : Bool}:
+  match st:
+    case Cr.Cir.State{_, _, _, _, _, _, _, _, _, _, _}:
+      se.kept.refl(st, rs)
+
+def se.agree.app_l(cs1: List<&2, U32>, +cs2: List<&2, U32>, +m: Cr.Cir.Cells, +m2: Cr.Cir.Cells,
+  +h: {Hp.Agree(List.append(&2, U32, cs1, cs2), m, m2) == True{} : Bool}) -> {Hp.Agree(cs1, m, m2) == True{} : Bool}:
+  match cs1:
+    case Nil{}:
+      {==}
+    case Con{+c, +rest}:
+      K.bool.and_i(Hp.V.same(m, m2, c), Hp.Agree(rest, m, m2),
+        K.bool.and_l(Hp.V.same(m, m2, c), Hp.Agree(List.append(&2, U32, rest, cs2), m, m2), h),
+        se.agree.app_l(rest, cs2, m, m2, K.bool.and_r(Hp.V.same(m, m2, c), Hp.Agree(List.append(&2, U32, rest, cs2), m, m2), h)))
+
+def se.agree.app_r(cs1: List<&2, U32>, +cs2: List<&2, U32>, +m: Cr.Cir.Cells, +m2: Cr.Cir.Cells,
+  +h: {Hp.Agree(List.append(&2, U32, cs1, cs2), m, m2) == True{} : Bool}) -> {Hp.Agree(cs2, m, m2) == True{} : Bool}:
+  match cs1:
+    case Nil{}:
+      h
+    case Con{+c, +rest}:
+      se.agree.app_r(rest, cs2, m, m2, K.bool.and_r(Hp.V.same(m, m2, c), Hp.Agree(List.append(&2, U32, rest, cs2), m, m2), h))
+
+def se.kept.append_assoc(-A: Data, xs: List<&2, A>, ys: List<&2, A>, zs: List<&2, A>) ->
+  {List.append(&2, A, List.append(&2, A, xs, ys), zs) == List.append(&2, A, xs, List.append(&2, A, ys, zs)) : List<&2, A>}:
+  match xs:
+    case Nil{}:
+      {==}
+    case Con{x, rest}:
+      Equal.cong(List<&2, A>, List<&2, A>, z => Con{x, z},
+        List.append(&2, A, List.append(&2, A, rest, ys), zs), List.append(&2, A, rest, List.append(&2, A, ys, zs)),
+        se.kept.append_assoc(A, rest, ys, zs))
+
+def se.rts_cells.app(rs1: List<&2, Hp.Rt>, +rs2: List<&2, Hp.Rt>, +st: Cr.Cir.State) ->
+  {Hp.Rts.cells(List.append(&2, Hp.Rt, rs1, rs2), st) == List.append(&2, U32, Hp.Rts.cells(rs1, st), Hp.Rts.cells(rs2, st)) : List<&2, U32>}:
+  match rs1:
+    case Nil{}:
+      {==}
+    case Con{Hp.Rt{+c, _, _}, +rest}:
+      +A = Hp.V.cells(U32.to_nat(Lg.St.next(st)), Lg.St.cells(st), c)
+      Equal.trans(List<&2, U32>, List.append(&2, U32, A, Hp.Rts.cells(List.append(&2, Hp.Rt, rest, rs2), st)),
+        List.append(&2, U32, A, List.append(&2, U32, Hp.Rts.cells(rest, st), Hp.Rts.cells(rs2, st))),
+        List.append(&2, U32, List.append(&2, U32, A, Hp.Rts.cells(rest, st)), Hp.Rts.cells(rs2, st)),
+        Equal.cong(List<&2, U32>, List<&2, U32>, z => List.append(&2, U32, A, z),
+          Hp.Rts.cells(List.append(&2, Hp.Rt, rest, rs2), st), List.append(&2, U32, Hp.Rts.cells(rest, st), Hp.Rts.cells(rs2, st)),
+          se.rts_cells.app(rest, rs2, st)),
+      Equal.sym(List<&2, U32>, List.append(&2, U32, List.append(&2, U32, A, Hp.Rts.cells(rest, st)), Hp.Rts.cells(rs2, st)),
+        List.append(&2, U32, A, List.append(&2, U32, Hp.Rts.cells(rest, st), Hp.Rts.cells(rs2, st))),
+        se.kept.append_assoc(U32, A, Hp.Rts.cells(rest, st), Hp.Rts.cells(rs2, st))))
 
 def se.kept.app_r(+st1: Cr.Cir.State, +st2: Cr.Cir.State, +rs1: List<&2, Hp.Rt>, +rs2: List<&2, Hp.Rt>,
   +h: {SS.Kept(st1, st2, List.append(&2, Hp.Rt, rs1, rs2)) == True{} : Bool}) -> {SS.Kept(st1, st2, rs2) == True{} : Bool}:
-  ?TODO
+  +m1 = SS.KCells(Lg.St.cells(st1))
+  +m2 = SS.KCells(Lg.St.cells(st2))
+  +ha = K.bool.and_l(Hp.Agree(Hp.Rts.cells(List.append(&2, Hp.Rt, rs1, rs2), st1), m1, m2), U32.is_le(Lg.St.next(st1), Lg.St.next(st2)), h)
+  +hn = K.bool.and_r(Hp.Agree(Hp.Rts.cells(List.append(&2, Hp.Rt, rs1, rs2), st1), m1, m2), U32.is_le(Lg.St.next(st1), Lg.St.next(st2)), h)
+  +ha2 : {Hp.Agree(List.append(&2, U32, Hp.Rts.cells(rs1, st1), Hp.Rts.cells(rs2, st1)), m1, m2) == True{} : Bool} =
+    (%se.rts_cells.app(rs1, rs2, st1) : {Hp.Agree(_, m1, m2) == True{} : Bool}; ha)
+  K.bool.and_i(Hp.Agree(Hp.Rts.cells(rs2, st1), m1, m2), U32.is_le(Lg.St.next(st1), Lg.St.next(st2)),
+    se.agree.app_r(Hp.Rts.cells(rs1, st1), Hp.Rts.cells(rs2, st1), m1, m2, ha2), hn)
+
+def se.kept.tail(+st1: Cr.Cir.State, +st2: Cr.Cir.State, +rt: Hp.Rt, +rs: List<&2, Hp.Rt>,
+  +h: {SS.Kept(st1, st2, Con{rt, rs}) == True{} : Bool}) -> {SS.Kept(st1, st2, rs) == True{} : Bool}:
+  se.kept.app_r(st1, st2, [rt], rs, h)
 
 def se.kept.trans(+x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +st1: Cr.Cir.State, +st2: Cr.Cir.State, +st3: Cr.Cir.State,
   +L1: List<&2, U32>, +rs: List<&2, Hp.Rt>, +sp: U32, +fs: List<&2, A.AF>,
@@ -8899,7 +8967,7 @@ def se.static_root.go(+x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Fun
         K.bool.and_i(SS.CgH(x, meta, nregs, st2, L, Con{Hp.Rt{Lg.St.reg(st2, dst), 0n, v}, R}, sp, fs, []),
           SS.FrameBelow(st, st2, nr, Con{dst, SS.Scratch(ar)}), hc2, hfb),
         hv),
-      hm2), hs)))
+      hm2), (hs, se.kept.set(st, dst, c, R)))))
   post : SS.NonTailPost.of(U32.to_nat(Lg.St.reg(st2, Cg.Cg.r.st(ar))), x, meta, nregs, self_k, ar, nr, dst, False{}, loop_in,
       st, os, p_args, rs_caller, sp, fs, target, bd, st2) =
     (%Equal.sym(Nat, U32.to_nat(Lg.St.reg(st2, ar)), 0n, ecode) :

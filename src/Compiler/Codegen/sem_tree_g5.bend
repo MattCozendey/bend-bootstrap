@@ -92,8 +92,8 @@ def tg5.top.pre(
      List.append(&2, Hp.Rt, SS.ParamRts(st, p_args), rs_caller), sp, fs, []) == True{} : Bool},
   +hst: {U32.is_zero(Lg.St.reg(st, Cg.Cg.r.st(Cg.Cg.ctx.arity(ctx)))) == True{} : Bool},
   +hloop: {Bool.not(U32.is_ne(Lg.St.reg(st, Cg.Cg.r.loop(Cg.Cg.ctx.arity(ctx))), 0)) || ul == True{} : Bool},
-  +hl01: {U32.is_eq(Lg.St.reg(st, Cg.Cg.r.loop(Cg.Cg.ctx.arity(ctx))), 0) ||
-     U32.is_eq(Lg.St.reg(st, Cg.Cg.r.loop(Cg.Cg.ctx.arity(ctx))), 1) == True{} : Bool},
+  +hl01: {SS.LoopOk(U32.is_ne(Lg.St.reg(st, Cg.Cg.r.loop(Cg.Cg.ctx.arity(ctx))), 0),
+     Lg.St.reg(st, Cg.Cg.r.loop(Cg.Cg.ctx.arity(ctx))), p_args) == True{} : Bool},
   +hul: {Bool.not(ul) || SS.LoopRefOk(True{}, ctx) == True{} : Bool},
   +hroom: {SX.sx.Room(Nil{}, Cg.Cg.ctx.arity(ctx), rs_caller, Cg.Cg.nat_max(mr, Cg.Cg.r.first(Cg.Cg.ctx.arity(ctx))),
      Cg.Cg.r.first(Cg.Cg.ctx.arity(ctx))) == True{} : Bool},
@@ -112,7 +112,7 @@ def tg5.top.pre(
       +hep : {SE.ExprPre(x, meta, N, ctx, F, lp, st, L, Nil{}, Nil{}, p_args, rs_caller, sp, fs) == True{} : Bool} =
         SX3.sx3.ep.mk(x, meta, N, ctx, F, lp, st, L, Nil{}, Nil{}, p_args, rs_caller, sp, fs,
           ST.st.nat_le_refl(F), SE.se.nat_max_le_r(mr, F, N, hNN), hst,
-          tg5.pick01(Lg.St.reg(st, Cg.Cg.r.loop(ar)), hl01), tg5.lro(lp, ul, ctx, hloop, hul),
+          hl01, tg5.lro(lp, ul, ctx, hloop, hul),
           hpar, {==}, {==}, hh)
       +e1 = SE.ExprPre(x, meta, N, ctx, F, lp, st, L, Nil{}, Nil{}, p_args, rs_caller, sp, fs)
       +e2 = Nat.is_le(mr, N)
@@ -207,7 +207,7 @@ def tg5.BodyOk2(
   {SS.CgH(x, meta, nregs, st, L, List.append(&2, Hp.Rt, SS.ParamRts(st, p_args), rs_caller), sp, fs, []) == True{} : Bool} ->
   {U32.is_zero(Lg.St.reg(st, Cg.Cg.r.st(ar))) == True{} : Bool} ->
   {Bool.not(U32.is_ne(Lg.St.reg(st, Cg.Cg.r.loop(ar)), 0)) || ul == True{} : Bool} ->
-  {U32.is_eq(Lg.St.reg(st, Cg.Cg.r.loop(ar)), 0) || U32.is_eq(Lg.St.reg(st, Cg.Cg.r.loop(ar)), 1) == True{} : Bool} ->
+  {SS.LoopOk(U32.is_ne(Lg.St.reg(st, Cg.Cg.r.loop(ar)), 0), Lg.St.reg(st, Cg.Cg.r.loop(ar)), p_args) == True{} : Bool} ->
   SS.TermBound(Hp.Cx.ds(x), SS.CallTerm(sk, p_args), bd) ->
   SS.FRoom(x, rs_caller, fs, bd) ->
   {SX.sx.Room(Nil{}, ar, rs_caller, nregs, Cg.Cg.r.first(ar)) == True{} : Bool} ->

@@ -693,12 +693,16 @@ def sx3.SemA(+ds: List<&2, Bk.Def>, +T: Bk.Term, +Ta: Bk.Term, +Tb: Bk.Term, +bd
   SS.TermBound(ds, Ta, bd) & (SS.Eval.stuck(ds, Ta) -> SS.Eval.stuck(ds, T)) &
     (@+va:Bk.Term -> {El.Eval.vals(ds, va, False{}) == True{} : Bool} -> SS.Steps0B(ds, Ta, va, bd) -> sx3.SemB(ds, T, Tb, bd, V, va))
 
+# a Kept from st1 on extends to one from st
+def sx3.KT(+st: Cr.Cir.State, +st1: Cr.Cir.State, +rs: List<&2, Hp.Rt>) -> Type:
+  @+st2:Cr.Cir.State -> {SS.Kept(st1, st2, rs) == True{} : Bool} -> {SS.Kept(st, st2, rs) == True{} : Bool}
+
 # after both children: their values in nr and 1+nr
 def sx3.Succ(+x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +ctx: Cg.Cg.Ctx, +nr: Nat, +dst: Nat,
   +st: Cr.Cir.State, +os: List<&2, SS.OwnItem>, +p_args: List<&2, El.Arg>, +rs_caller: List<&2, Hp.Rt>, +sp: U32, +fs: List<&2, A.AF>,
   +T: Bk.Term, +bd: SS.Bound, -V: Bk.Term -> Bk.Term -> Bk.Term, +st1: Cr.Cir.State) -> Type:
   &L1:List<&2, U32> -> &va:Bk.Term -> &vb:Bk.Term ->
-    {SS.CgH(x, meta, nregs, st1, L1, Con{Hp.Rt{Lg.St.reg(st1, 1n+nr), 0n, vb}, Con{Hp.Rt{Lg.St.reg(st1, nr), 0n, va}, SX.sx.Roots(st, os, p_args, rs_caller)}}, sp, fs, []) && SS.FrameBelow(st, st1, nr, Con{dst, SS.Scratch(Cg.Cg.ctx.arity(ctx))}) && El.Eval.vals(Hp.Cx.ds(x), va, False{}) && El.Eval.vals(Hp.Cx.ds(x), vb, False{}) && SS.MemOk(x, st, st1, L1, bd) == True{} : Bool} & SS.Steps0B(Hp.Cx.ds(x), T, V(va, vb), bd)
+    {SS.CgH(x, meta, nregs, st1, L1, Con{Hp.Rt{Lg.St.reg(st1, 1n+nr), 0n, vb}, Con{Hp.Rt{Lg.St.reg(st1, nr), 0n, va}, SX.sx.Roots(st, os, p_args, rs_caller)}}, sp, fs, []) && SS.FrameBelow(st, st1, nr, Con{dst, SS.Scratch(Cg.Cg.ctx.arity(ctx))}) && El.Eval.vals(Hp.Cx.ds(x), va, False{}) && El.Eval.vals(Hp.Cx.ds(x), vb, False{}) && SS.MemOk(x, st, st1, L1, bd) == True{} : Bool} & (SS.Steps0B(Hp.Cx.ds(x), T, V(va, vb), bd) & sx3.KT(st, st1, SX.sx.Roots(st, os, p_args, rs_caller)))
 
 # after both children: success, or the parent's failure
 def sx3.Mid(+x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +ctx: Cg.Cg.Ctx, +nr: Nat, +dst: Nat, +cf: Bool, +loop_in: Bool,
@@ -761,20 +765,22 @@ def sx3.rb(
   +F2: {SS.FrameBelow(st, st1, nr, Con{dst, SS.Scratch(Cg.Cg.ctx.arity(ctx))}) == True{} : Bool},
   +hmem1: {SS.MemOk(x, st, st1, L1, bd) == True{} : Bool},
   +E: {SX.sx.Roots(st1, os, p_args, rs_caller) == SX.sx.Roots(st, os, p_args, rs_caller) : List<&2, Hp.Rt>},
+  kt: sx3.KT(st, st1, SX.sx.Roots(st, os, p_args, rs_caller)),
   h: SS.NonTailPost.of(code_n, x, meta, nregs, SE.se.ctx.self_k(ctx), Cg.Cg.ctx.arity(ctx), nr, dst, False{}, loop_in, st1, os, p_args, rs_caller, sp, fs, T, bd, st2)
 ) -> SS.NonTailPost.of(code_n, x, meta, nregs, SE.se.ctx.self_k(ctx), Cg.Cg.ctx.arity(ctx), nr, dst, cf, loop_in, st, os, p_args, rs_caller, sp, fs, T, bd, st2):
   match code_n h:
     case 0n h0:
       (+L2, p1) = h0
       (+v, p2) = p1
-      (+hb, hs) = p2
+      (+hb, p3) = p2
+      (hs, hk) = p3
       +hc : {SS.CgH(x, meta, nregs, st2, L2, Con{Hp.Rt{Lg.St.reg(st2, dst), 0n, v}, SX.sx.Roots(st, os, p_args, rs_caller)}, sp, fs, []) == True{} : Bool} =
         %E : {SS.CgH(x, meta, nregs, st2, L2, Con{Hp.Rt{Lg.St.reg(st2, dst), 0n, v}, _}, sp, fs, []) == True{} : Bool};
         K.bool.and_l(SS.CgH(x, meta, nregs, st2, L2, Con{Hp.Rt{Lg.St.reg(st2, dst), 0n, v}, SX.sx.Roots(st1, os, p_args, rs_caller)}, sp, fs, []), SS.FrameBelow(st1, st2, nr, Con{dst, SS.Scratch(Cg.Cg.ctx.arity(ctx))}), K.bool.and_l(SS.CgH(x, meta, nregs, st2, L2, Con{Hp.Rt{Lg.St.reg(st2, dst), 0n, v}, SX.sx.Roots(st1, os, p_args, rs_caller)}, sp, fs, []) && SS.FrameBelow(st1, st2, nr, Con{dst, SS.Scratch(Cg.Cg.ctx.arity(ctx))}), El.Eval.vals(Hp.Cx.ds(x), v, False{}), K.bool.and_l(SS.CgH(x, meta, nregs, st2, L2, Con{Hp.Rt{Lg.St.reg(st2, dst), 0n, v}, SX.sx.Roots(st1, os, p_args, rs_caller)}, sp, fs, []) && SS.FrameBelow(st1, st2, nr, Con{dst, SS.Scratch(Cg.Cg.ctx.arity(ctx))}) && El.Eval.vals(Hp.Cx.ds(x), v, False{}), SS.MemOk(x, st1, st2, L2, bd), hb)))
       +hf = SE.se.op.frame_below_trans(st, st1, st2, nr, nr, Con{dst, SS.Scratch(Cg.Cg.ctx.arity(ctx))}, Con{dst, SS.Scratch(Cg.Cg.ctx.arity(ctx))}, Con{dst, SS.Scratch(Cg.Cg.ctx.arity(ctx))}, SE.se.nat_le_refl(nr),
         K.bool.and_i(SE.se.subset_below(Con{dst, SS.Scratch(Cg.Cg.ctx.arity(ctx))}, nr, Con{dst, SS.Scratch(Cg.Cg.ctx.arity(ctx))}), SE.se.subset_below(Con{dst, SS.Scratch(Cg.Cg.ctx.arity(ctx))}, nr, Con{dst, SS.Scratch(Cg.Cg.ctx.arity(ctx))}),
           sx3.sub.refl(Con{dst, SS.Scratch(Cg.Cg.ctx.arity(ctx))}, nr), sx3.sub.refl(Con{dst, SS.Scratch(Cg.Cg.ctx.arity(ctx))}, nr)), F2, K.bool.and_r(SS.CgH(x, meta, nregs, st2, L2, Con{Hp.Rt{Lg.St.reg(st2, dst), 0n, v}, SX.sx.Roots(st1, os, p_args, rs_caller)}, sp, fs, []), SS.FrameBelow(st1, st2, nr, Con{dst, SS.Scratch(Cg.Cg.ctx.arity(ctx))}), K.bool.and_l(SS.CgH(x, meta, nregs, st2, L2, Con{Hp.Rt{Lg.St.reg(st2, dst), 0n, v}, SX.sx.Roots(st1, os, p_args, rs_caller)}, sp, fs, []) && SS.FrameBelow(st1, st2, nr, Con{dst, SS.Scratch(Cg.Cg.ctx.arity(ctx))}), El.Eval.vals(Hp.Cx.ds(x), v, False{}), K.bool.and_l(SS.CgH(x, meta, nregs, st2, L2, Con{Hp.Rt{Lg.St.reg(st2, dst), 0n, v}, SX.sx.Roots(st1, os, p_args, rs_caller)}, sp, fs, []) && SS.FrameBelow(st1, st2, nr, Con{dst, SS.Scratch(Cg.Cg.ctx.arity(ctx))}) && El.Eval.vals(Hp.Cx.ds(x), v, False{}), SS.MemOk(x, st1, st2, L2, bd), hb))))
-      (L2, (v, (K.bool.and_i(SS.CgH(x, meta, nregs, st2, L2, Con{Hp.Rt{Lg.St.reg(st2, dst), 0n, v}, SX.sx.Roots(st, os, p_args, rs_caller)}, sp, fs, []) && SS.FrameBelow(st, st2, nr, Con{dst, SS.Scratch(Cg.Cg.ctx.arity(ctx))}) && El.Eval.vals(Hp.Cx.ds(x), v, False{}), SS.MemOk(x, st, st2, L2, bd), K.bool.and_i(SS.CgH(x, meta, nregs, st2, L2, Con{Hp.Rt{Lg.St.reg(st2, dst), 0n, v}, SX.sx.Roots(st, os, p_args, rs_caller)}, sp, fs, []) && SS.FrameBelow(st, st2, nr, Con{dst, SS.Scratch(Cg.Cg.ctx.arity(ctx))}), El.Eval.vals(Hp.Cx.ds(x), v, False{}), K.bool.and_i(SS.CgH(x, meta, nregs, st2, L2, Con{Hp.Rt{Lg.St.reg(st2, dst), 0n, v}, SX.sx.Roots(st, os, p_args, rs_caller)}, sp, fs, []), SS.FrameBelow(st, st2, nr, Con{dst, SS.Scratch(Cg.Cg.ctx.arity(ctx))}), hc, hf), K.bool.and_r(SS.CgH(x, meta, nregs, st2, L2, Con{Hp.Rt{Lg.St.reg(st2, dst), 0n, v}, SX.sx.Roots(st1, os, p_args, rs_caller)}, sp, fs, []) && SS.FrameBelow(st1, st2, nr, Con{dst, SS.Scratch(Cg.Cg.ctx.arity(ctx))}), El.Eval.vals(Hp.Cx.ds(x), v, False{}), K.bool.and_l(SS.CgH(x, meta, nregs, st2, L2, Con{Hp.Rt{Lg.St.reg(st2, dst), 0n, v}, SX.sx.Roots(st1, os, p_args, rs_caller)}, sp, fs, []) && SS.FrameBelow(st1, st2, nr, Con{dst, SS.Scratch(Cg.Cg.ctx.arity(ctx))}) && El.Eval.vals(Hp.Cx.ds(x), v, False{}), SS.MemOk(x, st1, st2, L2, bd), hb))), SE.se.op.mem_ok_trans(x, st, st1, st2, L1, L2, bd, hmem1, K.bool.and_r(SS.CgH(x, meta, nregs, st2, L2, Con{Hp.Rt{Lg.St.reg(st2, dst), 0n, v}, SX.sx.Roots(st1, os, p_args, rs_caller)}, sp, fs, []) && SS.FrameBelow(st1, st2, nr, Con{dst, SS.Scratch(Cg.Cg.ctx.arity(ctx))}) && El.Eval.vals(Hp.Cx.ds(x), v, False{}), SS.MemOk(x, st1, st2, L2, bd), hb))), hs)))
+      (L2, (v, (K.bool.and_i(SS.CgH(x, meta, nregs, st2, L2, Con{Hp.Rt{Lg.St.reg(st2, dst), 0n, v}, SX.sx.Roots(st, os, p_args, rs_caller)}, sp, fs, []) && SS.FrameBelow(st, st2, nr, Con{dst, SS.Scratch(Cg.Cg.ctx.arity(ctx))}) && El.Eval.vals(Hp.Cx.ds(x), v, False{}), SS.MemOk(x, st, st2, L2, bd), K.bool.and_i(SS.CgH(x, meta, nregs, st2, L2, Con{Hp.Rt{Lg.St.reg(st2, dst), 0n, v}, SX.sx.Roots(st, os, p_args, rs_caller)}, sp, fs, []) && SS.FrameBelow(st, st2, nr, Con{dst, SS.Scratch(Cg.Cg.ctx.arity(ctx))}), El.Eval.vals(Hp.Cx.ds(x), v, False{}), K.bool.and_i(SS.CgH(x, meta, nregs, st2, L2, Con{Hp.Rt{Lg.St.reg(st2, dst), 0n, v}, SX.sx.Roots(st, os, p_args, rs_caller)}, sp, fs, []), SS.FrameBelow(st, st2, nr, Con{dst, SS.Scratch(Cg.Cg.ctx.arity(ctx))}), hc, hf), K.bool.and_r(SS.CgH(x, meta, nregs, st2, L2, Con{Hp.Rt{Lg.St.reg(st2, dst), 0n, v}, SX.sx.Roots(st1, os, p_args, rs_caller)}, sp, fs, []) && SS.FrameBelow(st1, st2, nr, Con{dst, SS.Scratch(Cg.Cg.ctx.arity(ctx))}), El.Eval.vals(Hp.Cx.ds(x), v, False{}), K.bool.and_l(SS.CgH(x, meta, nregs, st2, L2, Con{Hp.Rt{Lg.St.reg(st2, dst), 0n, v}, SX.sx.Roots(st1, os, p_args, rs_caller)}, sp, fs, []) && SS.FrameBelow(st1, st2, nr, Con{dst, SS.Scratch(Cg.Cg.ctx.arity(ctx))}) && El.Eval.vals(Hp.Cx.ds(x), v, False{}), SS.MemOk(x, st1, st2, L2, bd), hb))), SE.se.op.mem_ok_trans(x, st, st1, st2, L1, L2, bd, hmem1, K.bool.and_r(SS.CgH(x, meta, nregs, st2, L2, Con{Hp.Rt{Lg.St.reg(st2, dst), 0n, v}, SX.sx.Roots(st1, os, p_args, rs_caller)}, sp, fs, []) && SS.FrameBelow(st1, st2, nr, Con{dst, SS.Scratch(Cg.Cg.ctx.arity(ctx))}) && El.Eval.vals(Hp.Cx.ds(x), v, False{}), SS.MemOk(x, st1, st2, L2, bd), hb))), (hs, kt(st2, (%E : {SS.Kept(st1, st2, _) == True{} : Bool}; hk))))))
     case 1n he:
       Empty.absurd(SS.NonTailPost.of(1n, x, meta, nregs, SE.se.ctx.self_k(ctx), Cg.Cg.ctx.arity(ctx), nr, dst, cf, loop_in, st, os, p_args, rs_caller, sp, fs, T, bd, st2), he)
     case 2n Tuple{+L2, hb}:
@@ -794,6 +800,7 @@ def sx3.rebase(
   +hmem1: {SS.MemOk(x, st, st1, L1, bd) == True{} : Bool},
   +hfa1: {SS.SameFixed(st, st1) && I.ImgOK.agree(x, Lg.St.cells(st), Lg.St.cells(st1)) == True{} : Bool},
   +E: {SX.sx.Roots(st1, os, p_args, rs_caller) == SX.sx.Roots(st, os, p_args, rs_caller) : List<&2, Hp.Rt>},
+  kt: sx3.KT(st, st1, SX.sx.Roots(st, os, p_args, rs_caller)),
   q: SS.NonTailPost(x, meta, nregs, SE.se.ctx.self_k(ctx), Cg.Cg.ctx.arity(ctx), nr, dst, False{}, loop_in, st1, os, p_args, rs_caller, sp, fs, T, bd, st2)
 ) -> SS.NonTailPost(x, meta, nregs, SE.se.ctx.self_k(ctx), Cg.Cg.ctx.arity(ctx), nr, dst, cf, loop_in, st, os, p_args, rs_caller, sp, fs, T, bd, st2):
   (+hfa2, of) = q
@@ -804,7 +811,7 @@ def sx3.rebase(
     SE.se.op.img_agree_trans(x, Lg.St.cells(st), Lg.St.cells(st1), Lg.St.cells(st2),
       K.bool.and_r(SS.SameFixed(st, st1), I.ImgOK.agree(x, Lg.St.cells(st), Lg.St.cells(st1)), hfa1),
       K.bool.and_r(SS.SameFixed(st1, st2), I.ImgOK.agree(x, Lg.St.cells(st1), Lg.St.cells(st2)), hfa2))),
-   sx3.rb(U32.to_nat(Lg.St.reg(st2, Cg.Cg.r.st(Cg.Cg.ctx.arity(ctx)))), x, meta, extra, nregs, m0, ctx, nr, dst, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, bd, T, V, cf, st1, st2, L1, F2, hmem1, E, of))
+   sx3.rb(U32.to_nat(Lg.St.reg(st2, Cg.Cg.r.st(Cg.Cg.ctx.arity(ctx)))), x, meta, extra, nregs, m0, ctx, nr, dst, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, bd, T, V, cf, st1, st2, L1, F2, hmem1, E, kt, of))
 
 # both children succeeded: the make, then the parent's post
 def sx3.sx(
@@ -813,6 +820,7 @@ def sx3.sx(
   +hz: {U32.is_zero(Lg.St.reg(st1, Cg.Cg.r.st(Cg.Cg.ctx.arity(ctx)))) == True{} : Bool},
   +hb: {SS.CgH(x, meta, nregs, st1, L1, Con{Hp.Rt{Lg.St.reg(st1, 1n+nr), 0n, vb}, Con{Hp.Rt{Lg.St.reg(st1, nr), 0n, va}, SX.sx.Roots(st, os, p_args, rs_caller)}}, sp, fs, []) && SS.FrameBelow(st, st1, nr, Con{dst, SS.Scratch(Cg.Cg.ctx.arity(ctx))}) && El.Eval.vals(Hp.Cx.ds(x), va, False{}) && El.Eval.vals(Hp.Cx.ds(x), vb, False{}) && SS.MemOk(x, st, st1, L1, bd) == True{} : Bool},
   hs: SS.Steps0B(Hp.Cx.ds(x), T, V(va, vb), bd),
+  kt: sx3.KT(st, st1, SX.sx.Roots(st, os, p_args, rs_caller)),
   mkf: @+st1:Cr.Cir.State -> @+L1:List<&2, U32> -> @+va:Bk.Term -> @+vb:Bk.Term ->
     {U32.is_zero(Lg.St.reg(st1, Cg.Cg.r.st(Cg.Cg.ctx.arity(ctx)))) == True{} : Bool} ->
     {SS.CgH(x, meta, nregs, st1, L1, Con{Hp.Rt{Lg.St.reg(st1, 1n+nr), 0n, vb}, Con{Hp.Rt{Lg.St.reg(st1, nr), 0n, va}, SX.sx.Roots(st1, os, p_args, rs_caller)}}, sp, fs, []) == True{} : Bool} ->
@@ -838,7 +846,7 @@ def sx3.sx(
   SE.se.exec.wk(x, bd, R.Funcs(extra), mk, st1,
     st2 => SS.NonTailPost(x, meta, nregs, SE.se.ctx.self_k(ctx), Cg.Cg.ctx.arity(ctx), nr, dst, False{}, loop_in, st1, os, p_args, rs_caller, sp, fs, T, bd, st2),
     st2 => SS.NonTailPost(x, meta, nregs, SE.se.ctx.self_k(ctx), Cg.Cg.ctx.arity(ctx), nr, dst, cf, loop_in, st, os, p_args, rs_caller, sp, fs, T, bd, st2),
-    +st2 => q => sx3.rebase(x, meta, extra, nregs, m0, ctx, nr, dst, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, bd, T, V, cf, st1, st2, L1, F2, hmem1, hfa1, E, q),
+    +st2 => q => sx3.rebase(x, meta, extra, nregs, m0, ctx, nr, dst, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, bd, T, V, cf, st1, st2, L1, F2, hmem1, hfa1, E, kt, q),
     mkf(st1, L1, va, vb, hz, hc,
       K.bool.and_i(El.Eval.vals(Hp.Cx.ds(x), va, False{}), El.Eval.vals(Hp.Cx.ds(x), vb, False{}), K.bool.and_r(SS.CgH(x, meta, nregs, st1, L1, Con{Hp.Rt{Lg.St.reg(st1, 1n+nr), 0n, vb}, Con{Hp.Rt{Lg.St.reg(st1, nr), 0n, va}, SX.sx.Roots(st, os, p_args, rs_caller)}}, sp, fs, []) && SS.FrameBelow(st, st1, nr, Con{dst, SS.Scratch(Cg.Cg.ctx.arity(ctx))}), El.Eval.vals(Hp.Cx.ds(x), va, False{}), K.bool.and_l(SS.CgH(x, meta, nregs, st1, L1, Con{Hp.Rt{Lg.St.reg(st1, 1n+nr), 0n, vb}, Con{Hp.Rt{Lg.St.reg(st1, nr), 0n, va}, SX.sx.Roots(st, os, p_args, rs_caller)}}, sp, fs, []) && SS.FrameBelow(st, st1, nr, Con{dst, SS.Scratch(Cg.Cg.ctx.arity(ctx))}) && El.Eval.vals(Hp.Cx.ds(x), va, False{}), El.Eval.vals(Hp.Cx.ds(x), vb, False{}), K.bool.and_l(SS.CgH(x, meta, nregs, st1, L1, Con{Hp.Rt{Lg.St.reg(st1, 1n+nr), 0n, vb}, Con{Hp.Rt{Lg.St.reg(st1, nr), 0n, va}, SX.sx.Roots(st, os, p_args, rs_caller)}}, sp, fs, []) && SS.FrameBelow(st, st1, nr, Con{dst, SS.Scratch(Cg.Cg.ctx.arity(ctx))}) && El.Eval.vals(Hp.Cx.ds(x), va, False{}) && El.Eval.vals(Hp.Cx.ds(x), vb, False{}), SS.MemOk(x, st, st1, L1, bd), hb))), K.bool.and_r(SS.CgH(x, meta, nregs, st1, L1, Con{Hp.Rt{Lg.St.reg(st1, 1n+nr), 0n, vb}, Con{Hp.Rt{Lg.St.reg(st1, nr), 0n, va}, SX.sx.Roots(st, os, p_args, rs_caller)}}, sp, fs, []) && SS.FrameBelow(st, st1, nr, Con{dst, SS.Scratch(Cg.Cg.ctx.arity(ctx))}) && El.Eval.vals(Hp.Cx.ds(x), va, False{}), El.Eval.vals(Hp.Cx.ds(x), vb, False{}), K.bool.and_l(SS.CgH(x, meta, nregs, st1, L1, Con{Hp.Rt{Lg.St.reg(st1, 1n+nr), 0n, vb}, Con{Hp.Rt{Lg.St.reg(st1, nr), 0n, va}, SX.sx.Roots(st, os, p_args, rs_caller)}}, sp, fs, []) && SS.FrameBelow(st, st1, nr, Con{dst, SS.Scratch(Cg.Cg.ctx.arity(ctx))}) && El.Eval.vals(Hp.Cx.ds(x), va, False{}) && El.Eval.vals(Hp.Cx.ds(x), vb, False{}), SS.MemOk(x, st, st1, L1, bd), hb))),
       SE.se.mem_ok_self(x, st, st1, L1, bd, hmem1), SX.sx.vm.frame(x, meta, st, st1, hfa1, hvm), hs))
@@ -866,8 +874,9 @@ def sx3.sx.s(
   (+L1, p1) = succ
   (+va, p2) = p1
   (+vb, p3) = p2
-  (+hb, hs) = p3
-  sx3.sx(x, meta, extra, nregs, m0, ctx, nr, dst, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, bd, T, V, cf, mk, st1, L1, va, vb, hfa1, hz, hb, hs, mkf, hfw, hfn, hos, hnw, hplen, harn, hvm)
+  (+hb, p4) = p3
+  (hs, kt) = p4
+  sx3.sx(x, meta, extra, nregs, m0, ctx, nr, dst, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, bd, T, V, cf, mk, st1, L1, va, vb, hfa1, hz, hb, hs, kt, mkf, hfw, hfn, hos, hnw, hplen, harn, hvm)
 
 # the outer Cg.seq_if's continuation
 def sx3.cont.ts(
@@ -894,12 +903,13 @@ def sx3.cont.ts(
   (+L1, p1) = succ
   (+va, p2) = p1
   (+vb, p3) = p2
-  (+hb, hs) = p3
+  (+hb, p4) = p3
+  (hs, kt) = p4
   +hn = SE.se.op.cgh_nregs(x, meta, nregs, st1, L1,
     Con{Hp.Rt{Lg.St.reg(st1, 1n+nr), 0n, vb}, Con{Hp.Rt{Lg.St.reg(st1, nr), 0n, va}, SX.sx.Roots(st, os, p_args, rs_caller)}}, sp, fs, K.bool.and_l(SS.CgH(x, meta, nregs, st1, L1, Con{Hp.Rt{Lg.St.reg(st1, 1n+nr), 0n, vb}, Con{Hp.Rt{Lg.St.reg(st1, nr), 0n, va}, SX.sx.Roots(st, os, p_args, rs_caller)}}, sp, fs, []), SS.FrameBelow(st, st1, nr, Con{dst, SS.Scratch(Cg.Cg.ctx.arity(ctx))}), K.bool.and_l(SS.CgH(x, meta, nregs, st1, L1, Con{Hp.Rt{Lg.St.reg(st1, 1n+nr), 0n, vb}, Con{Hp.Rt{Lg.St.reg(st1, nr), 0n, va}, SX.sx.Roots(st, os, p_args, rs_caller)}}, sp, fs, []) && SS.FrameBelow(st, st1, nr, Con{dst, SS.Scratch(Cg.Cg.ctx.arity(ctx))}), El.Eval.vals(Hp.Cx.ds(x), va, False{}), K.bool.and_l(SS.CgH(x, meta, nregs, st1, L1, Con{Hp.Rt{Lg.St.reg(st1, 1n+nr), 0n, vb}, Con{Hp.Rt{Lg.St.reg(st1, nr), 0n, va}, SX.sx.Roots(st, os, p_args, rs_caller)}}, sp, fs, []) && SS.FrameBelow(st, st1, nr, Con{dst, SS.Scratch(Cg.Cg.ctx.arity(ctx))}) && El.Eval.vals(Hp.Cx.ds(x), va, False{}), El.Eval.vals(Hp.Cx.ds(x), vb, False{}), K.bool.and_l(SS.CgH(x, meta, nregs, st1, L1, Con{Hp.Rt{Lg.St.reg(st1, 1n+nr), 0n, vb}, Con{Hp.Rt{Lg.St.reg(st1, nr), 0n, va}, SX.sx.Roots(st, os, p_args, rs_caller)}}, sp, fs, []) && SS.FrameBelow(st, st1, nr, Con{dst, SS.Scratch(Cg.Cg.ctx.arity(ctx))}) && El.Eval.vals(Hp.Cx.ds(x), va, False{}) && El.Eval.vals(Hp.Cx.ds(x), vb, False{}), SS.MemOk(x, st, st1, L1, bd), hb)))))
   (Lg.St.reg(st1, Cg.Cg.r.st(Cg.Cg.ctx.arity(ctx))), (Lg.reg.some(st1, Cg.Cg.r.st(Cg.Cg.ctx.arity(ctx)), SE.se.nat_lt_of_succ_le(Cg.Cg.ctx.arity(ctx), Lg.St.nregs(st1), SE.se.nat_le_trans(1n+Cg.Cg.ctx.arity(ctx), nregs, Lg.St.nregs(st1), SE.se.nat_le_trans(1n+Cg.Cg.ctx.arity(ctx), Cg.Cg.r.first(Cg.Cg.ctx.arity(ctx)), nregs, SE.se.nat_le_add_l(6n, 1n+Cg.Cg.ctx.arity(ctx)), harn), hn))),
     sx3.pick.t(U32.is_zero(Lg.St.reg(st1, Cg.Cg.r.st(Cg.Cg.ctx.arity(ctx)))), SS.Exec(x, bd, R.Funcs(extra), mk, st1, st2 => SS.NonTailPost(x, meta, nregs, SE.se.ctx.self_k(ctx), Cg.Cg.ctx.arity(ctx), nr, dst, True{}, loop_in, st, os, p_args, rs_caller, sp, fs, T, bd, st2)), SS.NonTailPost(x, meta, nregs, SE.se.ctx.self_k(ctx), Cg.Cg.ctx.arity(ctx), nr, dst, True{}, loop_in, st, os, p_args, rs_caller, sp, fs, T, bd, st1), hz,
-      sx3.sx(x, meta, extra, nregs, m0, ctx, nr, dst, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, bd, T, V, True{}, mk, st1, L1, va, vb, hfa1, hz, hb, hs, mkf, hfw, hfn, hos, hnw, hplen, harn, hvm))))
+      sx3.sx(x, meta, extra, nregs, m0, ctx, nr, dst, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, bd, T, V, True{}, mk, st1, L1, va, vb, hfa1, hz, hb, hs, kt, mkf, hfw, hfn, hos, hnw, hplen, harn, hvm))))
 
 def sx3.cont.tf(
   +x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +nregs: Nat, +m0: Cr.Cir.Cells, +ctx: Cg.Cg.Ctx, +nr: Nat, +dst: Nat, +loop_in: Bool, +st: Cr.Cir.State, +L: List<&2, U32>, +es: List<&2, SS.EnvItem>, +os: List<&2, SS.OwnItem>, +p_args: List<&2, El.Arg>, +rs_caller: List<&2, Hp.Rt>, +sp: U32, +fs: List<&2, A.AF>, +bd: SS.Bound, +T: Bk.Term, -V: Bk.Term -> Bk.Term -> Bk.Term, +mk: Cr.Cir.Stmt, +st1: Cr.Cir.State,
@@ -1026,12 +1036,19 @@ def sx3.midB.s(
   +F1: {SS.FrameBelow(st, stA, nr, Con{nr, SS.Scratch(Cg.Cg.ctx.arity(ctx))}) == True{} : Bool},
   +EA: {SX.sx.Roots(stA, os, p_args, rs_caller) == SX.sx.Roots(st, os, p_args, rs_caller) : List<&2, Hp.Rt>},
   +EP: {SS.ParamRts(stA, p_args) == SS.ParamRts(st, p_args) : List<&2, Hp.Rt>},
+  +hh0: {SS.CgH(x, meta, nregs, st, L, SX.sx.Roots(st, os, p_args, rs_caller), sp, fs, []) == True{} : Bool},
+  +hkA: {SS.Kept(st, stA, SX.sx.Roots(st, os, p_args, rs_caller)) == True{} : Bool},
   of0: SS.NonTailPost.of(0n, x, meta, nregs, SE.se.ctx.self_k(ctx), Cg.Cg.ctx.arity(ctx), 2n+nr, 1n+nr, cfb, loop_in, stA, Con{SS.OwnItem{nr, va}, os}, p_args, rs_caller, sp, fs, Tb, bd, st1),
   stepsB: @+vb:Bk.Term -> {El.Eval.vals(Hp.Cx.ds(x), vb, False{}) == True{} : Bool} -> SS.Steps0B(Hp.Cx.ds(x), Tb, vb, bd) -> SS.Steps0B(Hp.Cx.ds(x), T, V(va, vb), bd)
 ) -> sx3.Succ(x, meta, nregs, ctx, nr, dst, st, os, p_args, rs_caller, sp, fs, T, bd, V, st1):
   (+L1, p1) = of0
   (+vb, p2) = p1
-  (+hbB, hsB) = p2
+  (+hbB, p3) = p2
+  (hsB, hkB) = p3
+  +hkB2 : {SS.Kept(stA, st1, SX.sx.Roots(st, os, p_args, rs_caller)) == True{} : Bool} =
+    %EA : {SS.Kept(stA, st1, _) == True{} : Bool};
+    SE.se.kept.tail(stA, st1, Hp.Rt{Lg.St.reg(stA, nr), 0n, va}, SX.sx.Roots(stA, os, p_args, rs_caller), hkB)
+  +hk01 = SE.se.kept.trans(x, meta, nregs, st, stA, st1, L, SX.sx.Roots(st, os, p_args, rs_caller), sp, fs, hh0, hkA, hkB2)
   +R3 = SE.se.frame_below.reg(stA, st1, 2n+nr, Con{1n+nr, SS.Scratch(Cg.Cg.ctx.arity(ctx))}, nr, K.bool.and_r(SS.CgH(x, meta, nregs, st1, L1, Con{Hp.Rt{Lg.St.reg(st1, 1n+nr), 0n, vb}, Con{Hp.Rt{Lg.St.reg(stA, nr), 0n, va}, SX.sx.Roots(stA, os, p_args, rs_caller)}}, sp, fs, []), SS.FrameBelow(stA, st1, 2n+nr, Con{1n+nr, SS.Scratch(Cg.Cg.ctx.arity(ctx))}), K.bool.and_l(SS.CgH(x, meta, nregs, st1, L1, Con{Hp.Rt{Lg.St.reg(st1, 1n+nr), 0n, vb}, Con{Hp.Rt{Lg.St.reg(stA, nr), 0n, va}, SX.sx.Roots(stA, os, p_args, rs_caller)}}, sp, fs, []) && SS.FrameBelow(stA, st1, 2n+nr, Con{1n+nr, SS.Scratch(Cg.Cg.ctx.arity(ctx))}), El.Eval.vals(Hp.Cx.ds(x), vb, False{}), K.bool.and_l(SS.CgH(x, meta, nregs, st1, L1, Con{Hp.Rt{Lg.St.reg(st1, 1n+nr), 0n, vb}, Con{Hp.Rt{Lg.St.reg(stA, nr), 0n, va}, SX.sx.Roots(stA, os, p_args, rs_caller)}}, sp, fs, []) && SS.FrameBelow(stA, st1, 2n+nr, Con{1n+nr, SS.Scratch(Cg.Cg.ctx.arity(ctx))}) && El.Eval.vals(Hp.Cx.ds(x), vb, False{}), SS.MemOk(x, stA, st1, L1, bd), hbB))), sx3.lt_ss(nr),
     K.bool.or_f(Nat.is_eq(1n+nr, nr), K.Has(SS.Scratch(Cg.Cg.ctx.arity(ctx)), nr), SE.se.nat_ne_succ_l(nr),
       SE.se.has_scratch_false(Cg.Cg.ctx.arity(ctx), nr, K.bool.or_r(Nat.is_lt(nr, Cg.Cg.ctx.arity(ctx)), Nat.is_le(Cg.Cg.r.first(Cg.Cg.ctx.arity(ctx)), nr), hfirst))))
@@ -1046,7 +1063,7 @@ def sx3.midB.s(
       sx3.sub.hi(nr, SS.Scratch(Cg.Cg.ctx.arity(ctx)), nr, Con{dst, SS.Scratch(Cg.Cg.ctx.arity(ctx))}, sx3.ge_refl(nr), sx3.sub.cons(SS.Scratch(Cg.Cg.ctx.arity(ctx)), nr, SS.Scratch(Cg.Cg.ctx.arity(ctx)), dst, sx3.sub.refl(SS.Scratch(Cg.Cg.ctx.arity(ctx)), nr))), sx3.sub.hi(1n+nr, SS.Scratch(Cg.Cg.ctx.arity(ctx)), nr, Con{dst, SS.Scratch(Cg.Cg.ctx.arity(ctx))}, sx3.ge_s(nr), sx3.sub.cons(SS.Scratch(Cg.Cg.ctx.arity(ctx)), nr, SS.Scratch(Cg.Cg.ctx.arity(ctx)), dst, sx3.sub.refl(SS.Scratch(Cg.Cg.ctx.arity(ctx)), nr)))),
     F1, K.bool.and_r(SS.CgH(x, meta, nregs, st1, L1, Con{Hp.Rt{Lg.St.reg(st1, 1n+nr), 0n, vb}, Con{Hp.Rt{Lg.St.reg(stA, nr), 0n, va}, SX.sx.Roots(stA, os, p_args, rs_caller)}}, sp, fs, []), SS.FrameBelow(stA, st1, 2n+nr, Con{1n+nr, SS.Scratch(Cg.Cg.ctx.arity(ctx))}), K.bool.and_l(SS.CgH(x, meta, nregs, st1, L1, Con{Hp.Rt{Lg.St.reg(st1, 1n+nr), 0n, vb}, Con{Hp.Rt{Lg.St.reg(stA, nr), 0n, va}, SX.sx.Roots(stA, os, p_args, rs_caller)}}, sp, fs, []) && SS.FrameBelow(stA, st1, 2n+nr, Con{1n+nr, SS.Scratch(Cg.Cg.ctx.arity(ctx))}), El.Eval.vals(Hp.Cx.ds(x), vb, False{}), K.bool.and_l(SS.CgH(x, meta, nregs, st1, L1, Con{Hp.Rt{Lg.St.reg(st1, 1n+nr), 0n, vb}, Con{Hp.Rt{Lg.St.reg(stA, nr), 0n, va}, SX.sx.Roots(stA, os, p_args, rs_caller)}}, sp, fs, []) && SS.FrameBelow(stA, st1, 2n+nr, Con{1n+nr, SS.Scratch(Cg.Cg.ctx.arity(ctx))}) && El.Eval.vals(Hp.Cx.ds(x), vb, False{}), SS.MemOk(x, stA, st1, L1, bd), hbB))))
   (L1, (va, (vb, (K.bool.and_i(SS.CgH(x, meta, nregs, st1, L1, Con{Hp.Rt{Lg.St.reg(st1, 1n+nr), 0n, vb}, Con{Hp.Rt{Lg.St.reg(st1, nr), 0n, va}, SX.sx.Roots(st, os, p_args, rs_caller)}}, sp, fs, []) && SS.FrameBelow(st, st1, nr, Con{dst, SS.Scratch(Cg.Cg.ctx.arity(ctx))}) && El.Eval.vals(Hp.Cx.ds(x), va, False{}) && El.Eval.vals(Hp.Cx.ds(x), vb, False{}), SS.MemOk(x, st, st1, L1, bd), K.bool.and_i(SS.CgH(x, meta, nregs, st1, L1, Con{Hp.Rt{Lg.St.reg(st1, 1n+nr), 0n, vb}, Con{Hp.Rt{Lg.St.reg(st1, nr), 0n, va}, SX.sx.Roots(st, os, p_args, rs_caller)}}, sp, fs, []) && SS.FrameBelow(st, st1, nr, Con{dst, SS.Scratch(Cg.Cg.ctx.arity(ctx))}) && El.Eval.vals(Hp.Cx.ds(x), va, False{}), El.Eval.vals(Hp.Cx.ds(x), vb, False{}), K.bool.and_i(SS.CgH(x, meta, nregs, st1, L1, Con{Hp.Rt{Lg.St.reg(st1, 1n+nr), 0n, vb}, Con{Hp.Rt{Lg.St.reg(st1, nr), 0n, va}, SX.sx.Roots(st, os, p_args, rs_caller)}}, sp, fs, []) && SS.FrameBelow(st, st1, nr, Con{dst, SS.Scratch(Cg.Cg.ctx.arity(ctx))}), El.Eval.vals(Hp.Cx.ds(x), va, False{}), K.bool.and_i(SS.CgH(x, meta, nregs, st1, L1, Con{Hp.Rt{Lg.St.reg(st1, 1n+nr), 0n, vb}, Con{Hp.Rt{Lg.St.reg(st1, nr), 0n, va}, SX.sx.Roots(st, os, p_args, rs_caller)}}, sp, fs, []), SS.FrameBelow(st, st1, nr, Con{dst, SS.Scratch(Cg.Cg.ctx.arity(ctx))}), hc, F2), hva), K.bool.and_r(SS.CgH(x, meta, nregs, st1, L1, Con{Hp.Rt{Lg.St.reg(st1, 1n+nr), 0n, vb}, Con{Hp.Rt{Lg.St.reg(stA, nr), 0n, va}, SX.sx.Roots(stA, os, p_args, rs_caller)}}, sp, fs, []) && SS.FrameBelow(stA, st1, 2n+nr, Con{1n+nr, SS.Scratch(Cg.Cg.ctx.arity(ctx))}), El.Eval.vals(Hp.Cx.ds(x), vb, False{}), K.bool.and_l(SS.CgH(x, meta, nregs, st1, L1, Con{Hp.Rt{Lg.St.reg(st1, 1n+nr), 0n, vb}, Con{Hp.Rt{Lg.St.reg(stA, nr), 0n, va}, SX.sx.Roots(stA, os, p_args, rs_caller)}}, sp, fs, []) && SS.FrameBelow(stA, st1, 2n+nr, Con{1n+nr, SS.Scratch(Cg.Cg.ctx.arity(ctx))}) && El.Eval.vals(Hp.Cx.ds(x), vb, False{}), SS.MemOk(x, stA, st1, L1, bd), hbB))), SE.se.op.mem_ok_trans(x, st, stA, st1, LA, L1, bd, hmemA, K.bool.and_r(SS.CgH(x, meta, nregs, st1, L1, Con{Hp.Rt{Lg.St.reg(st1, 1n+nr), 0n, vb}, Con{Hp.Rt{Lg.St.reg(stA, nr), 0n, va}, SX.sx.Roots(stA, os, p_args, rs_caller)}}, sp, fs, []) && SS.FrameBelow(stA, st1, 2n+nr, Con{1n+nr, SS.Scratch(Cg.Cg.ctx.arity(ctx))}) && El.Eval.vals(Hp.Cx.ds(x), vb, False{}), SS.MemOk(x, stA, st1, L1, bd), hbB))),
-    stepsB(vb, K.bool.and_r(SS.CgH(x, meta, nregs, st1, L1, Con{Hp.Rt{Lg.St.reg(st1, 1n+nr), 0n, vb}, Con{Hp.Rt{Lg.St.reg(stA, nr), 0n, va}, SX.sx.Roots(stA, os, p_args, rs_caller)}}, sp, fs, []) && SS.FrameBelow(stA, st1, 2n+nr, Con{1n+nr, SS.Scratch(Cg.Cg.ctx.arity(ctx))}), El.Eval.vals(Hp.Cx.ds(x), vb, False{}), K.bool.and_l(SS.CgH(x, meta, nregs, st1, L1, Con{Hp.Rt{Lg.St.reg(st1, 1n+nr), 0n, vb}, Con{Hp.Rt{Lg.St.reg(stA, nr), 0n, va}, SX.sx.Roots(stA, os, p_args, rs_caller)}}, sp, fs, []) && SS.FrameBelow(stA, st1, 2n+nr, Con{1n+nr, SS.Scratch(Cg.Cg.ctx.arity(ctx))}) && El.Eval.vals(Hp.Cx.ds(x), vb, False{}), SS.MemOk(x, stA, st1, L1, bd), hbB)), hsB)))))
+    stepsB(vb, K.bool.and_r(SS.CgH(x, meta, nregs, st1, L1, Con{Hp.Rt{Lg.St.reg(st1, 1n+nr), 0n, vb}, Con{Hp.Rt{Lg.St.reg(stA, nr), 0n, va}, SX.sx.Roots(stA, os, p_args, rs_caller)}}, sp, fs, []) && SS.FrameBelow(stA, st1, 2n+nr, Con{1n+nr, SS.Scratch(Cg.Cg.ctx.arity(ctx))}), El.Eval.vals(Hp.Cx.ds(x), vb, False{}), K.bool.and_l(SS.CgH(x, meta, nregs, st1, L1, Con{Hp.Rt{Lg.St.reg(st1, 1n+nr), 0n, vb}, Con{Hp.Rt{Lg.St.reg(stA, nr), 0n, va}, SX.sx.Roots(stA, os, p_args, rs_caller)}}, sp, fs, []) && SS.FrameBelow(stA, st1, 2n+nr, Con{1n+nr, SS.Scratch(Cg.Cg.ctx.arity(ctx))}) && El.Eval.vals(Hp.Cx.ds(x), vb, False{}), SS.MemOk(x, stA, st1, L1, bd), hbB)), hsB), +st2 => +h => SE.se.kept.trans(x, meta, nregs, st, st1, st2, L, SX.sx.Roots(st, os, p_args, rs_caller), sp, fs, hh0, hk01, h))))))
 
 def sx3.midB.go(b: Bool,
   +x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +nregs: Nat, +m0: Cr.Cir.Cells, +ctx: Cg.Cg.Ctx, +nr: Nat, +dst: Nat, +loop_in: Bool, +st: Cr.Cir.State, +L: List<&2, U32>, +es: List<&2, SS.EnvItem>, +os: List<&2, SS.OwnItem>, +p_args: List<&2, El.Arg>, +rs_caller: List<&2, Hp.Rt>, +sp: U32, +fs: List<&2, A.AF>, +bd: SS.Bound, +T: Bk.Term, -V: Bk.Term -> Bk.Term -> Bk.Term, +cfa: Bool, +cfb: Bool, +Tb: Bk.Term, +stA: Cr.Cir.State, +LA: List<&2, U32>, +va: Bk.Term, +st1: Cr.Cir.State,
@@ -1057,6 +1074,8 @@ def sx3.midB.go(b: Bool,
   +F1: {SS.FrameBelow(st, stA, nr, Con{nr, SS.Scratch(Cg.Cg.ctx.arity(ctx))}) == True{} : Bool},
   +EA: {SX.sx.Roots(stA, os, p_args, rs_caller) == SX.sx.Roots(st, os, p_args, rs_caller) : List<&2, Hp.Rt>},
   +EP: {SS.ParamRts(stA, p_args) == SS.ParamRts(st, p_args) : List<&2, Hp.Rt>},
+  +hh0: {SS.CgH(x, meta, nregs, st, L, SX.sx.Roots(st, os, p_args, rs_caller), sp, fs, []) == True{} : Bool},
+  +hkA: {SS.Kept(st, stA, SX.sx.Roots(st, os, p_args, rs_caller)) == True{} : Bool},
   +hb: {U32.is_zero(Lg.St.reg(st1, Cg.Cg.r.st(Cg.Cg.ctx.arity(ctx)))) == b : Bool},
   ofB: SS.NonTailPost.of(U32.to_nat(Lg.St.reg(st1, Cg.Cg.r.st(Cg.Cg.ctx.arity(ctx)))), x, meta, nregs, SE.se.ctx.self_k(ctx), Cg.Cg.ctx.arity(ctx), 2n+nr, 1n+nr, cfb, loop_in, stA, Con{SS.OwnItem{nr, va}, os}, p_args, rs_caller, sp, fs, Tb, bd, st1),
   liftB: SS.Eval.stuck(Hp.Cx.ds(x), Tb) -> SS.Eval.stuck(Hp.Cx.ds(x), T),
@@ -1064,7 +1083,7 @@ def sx3.midB.go(b: Bool,
 ) -> Bool.pick(Type, b, sx3.Succ(x, meta, nregs, ctx, nr, dst, st, os, p_args, rs_caller, sp, fs, T, bd, V, st1), SS.NonTailPost.of(U32.to_nat(Lg.St.reg(st1, Cg.Cg.r.st(Cg.Cg.ctx.arity(ctx)))), x, meta, nregs, SE.se.ctx.self_k(ctx), Cg.Cg.ctx.arity(ctx), nr, dst, cfa || cfb, loop_in, st, os, p_args, rs_caller, sp, fs, T, bd, st1)):
   match b:
     case True{}:
-      sx3.midB.s(x, meta, extra, nregs, m0, ctx, nr, dst, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, bd, T, V, cfa, cfb, Tb, stA, LA, va, st1, hfirst, hfw, hva, hmemA, F1, EA, EP,
+      sx3.midB.s(x, meta, extra, nregs, m0, ctx, nr, dst, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, bd, T, V, cfa, cfb, Tb, stA, LA, va, st1, hfirst, hfw, hva, hmemA, F1, EA, EP, hh0, hkA,
         (%SE.se.u32_to_nat_zero(Lg.St.reg(st1, Cg.Cg.r.st(Cg.Cg.ctx.arity(ctx))), hb) : SS.NonTailPost.of(_, x, meta, nregs, SE.se.ctx.self_k(ctx), Cg.Cg.ctx.arity(ctx), 2n+nr, 1n+nr, cfb, loop_in, stA, Con{SS.OwnItem{nr, va}, os}, p_args, rs_caller, sp, fs, Tb, bd, st1); ofB),
         stepsB)
     case False{}:
@@ -1080,6 +1099,8 @@ def sx3.midB(
   +F1: {SS.FrameBelow(st, stA, nr, Con{nr, SS.Scratch(Cg.Cg.ctx.arity(ctx))}) == True{} : Bool},
   +EA: {SX.sx.Roots(stA, os, p_args, rs_caller) == SX.sx.Roots(st, os, p_args, rs_caller) : List<&2, Hp.Rt>},
   +EP: {SS.ParamRts(stA, p_args) == SS.ParamRts(st, p_args) : List<&2, Hp.Rt>},
+  +hh0: {SS.CgH(x, meta, nregs, st, L, SX.sx.Roots(st, os, p_args, rs_caller), sp, fs, []) == True{} : Bool},
+  +hkA: {SS.Kept(st, stA, SX.sx.Roots(st, os, p_args, rs_caller)) == True{} : Bool},
   +hfaA: {SS.SameFixed(st, stA) && I.ImgOK.agree(x, Lg.St.cells(st), Lg.St.cells(stA)) == True{} : Bool},
   liftB: SS.Eval.stuck(Hp.Cx.ds(x), Tb) -> SS.Eval.stuck(Hp.Cx.ds(x), T),
   stepsB: @+vb:Bk.Term -> {El.Eval.vals(Hp.Cx.ds(x), vb, False{}) == True{} : Bool} -> SS.Steps0B(Hp.Cx.ds(x), Tb, vb, bd) -> SS.Steps0B(Hp.Cx.ds(x), T, V(va, vb), bd),
@@ -1093,7 +1114,7 @@ def sx3.midB(
     SE.se.op.img_agree_trans(x, Lg.St.cells(st), Lg.St.cells(stA), Lg.St.cells(st1),
       K.bool.and_r(SS.SameFixed(st, stA), I.ImgOK.agree(x, Lg.St.cells(st), Lg.St.cells(stA)), hfaA),
       K.bool.and_r(SS.SameFixed(stA, st1), I.ImgOK.agree(x, Lg.St.cells(stA), Lg.St.cells(st1)), hfaB))),
-   sx3.midB.go(U32.is_zero(Lg.St.reg(st1, Cg.Cg.r.st(Cg.Cg.ctx.arity(ctx)))), x, meta, extra, nregs, m0, ctx, nr, dst, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, bd, T, V, cfa, cfb, Tb, stA, LA, va, st1, hfirst, hfw, hva, hmemA, F1, EA, EP, {==}, ofB, liftB, stepsB))
+   sx3.midB.go(U32.is_zero(Lg.St.reg(st1, Cg.Cg.r.st(Cg.Cg.ctx.arity(ctx)))), x, meta, extra, nregs, m0, ctx, nr, dst, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, bd, T, V, cfa, cfb, Tb, stA, LA, va, st1, hfirst, hfw, hva, hmemA, F1, EA, EP, hh0, hkA, {==}, ofB, liftB, stepsB))
 
 def sx3.er.trip2(+es: List<&2, SS.EnvItem>, +st: Cr.Cir.State, +rs: List<&2, Hp.Rt>, +x: Hp.Cx, +meta: Mc.Img.Trie,
   p: SE.se.EnvRooted(es, st, rs, x, meta) & SE.se.EnvRooted(es, st, rs, x, meta)
@@ -1181,16 +1202,6 @@ def sx3.mk.tup(
       hfw, hz, hv, hh, hs, hmem, hmk, SX.sx.bd_room(x, 1n, st1, L1, bd),
       SX.sx.vm.mp(x, meta, st1, hvm1), SX.sx.vm.rm(x, meta, st1, hvm1), SX.sx.vm.ic(x, meta, st1, hvm1))
 
-# OPEN (envr): the env stays rooted across the first child. se.env_rooted.frame now needs the cells and
-# the next pointer unchanged, which a child run does not give; this needs a new post conjunct of the child.
-def sx3.kb.rooted(es: List<&2, SS.EnvItem>, +x: Hp.Cx, +meta: Mc.Img.Trie, +st1: Cr.Cir.State, +st2: Cr.Cir.State, +nr: Nat,
-  +ws: List<&2, Nat>, +rs: List<&2, Hp.Rt>,
-  +hfb: {SS.FrameBelow(st1, st2, nr, ws) == True{} : Bool},
-  +hdisj: {SE.se.disj_list(SS.EnvItems.regs(es), ws) == True{} : Bool},
-  +hlt: {SE.se.regs_lt(SS.EnvItems.regs(es), nr) == True{} : Bool},
-  h: SE.se.EnvRooted(es, st1, rs, x, meta)) -> SE.se.EnvRooted(es, st2, rs, x, meta):
-  ?TODO
-
 # after the first child: the second child, into 1+nr, with nr owned
 def sx3.kb2(
   +x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +nregs: Nat, +m0: Cr.Cir.Cells, +ctx: Cg.Cg.Ctx, +nr: Nat, +dst: Nat, +loop_in: Bool, +st: Cr.Cir.State, +L: List<&2, U32>, +es: List<&2, SS.EnvItem>, +os: List<&2, SS.OwnItem>, +p_args: List<&2, El.Arg>, +rs_caller: List<&2, Hp.Rt>, +sp: U32, +fs: List<&2, A.AF>, +bd: SS.Bound, +T: Bk.Term, -V: Bk.Term -> Bk.Term -> Bk.Term, +env: List<&2, Nat>, +owned: List<&2, Nat>, +a: Bk.Term, +b: Bk.Term, +cfa: Bool,
@@ -1215,6 +1226,7 @@ def sx3.kb2(
   +hvm: {SX.sx.VmF(x, meta, st) == True{} : Bool},
   +stA: Cr.Cir.State, +hfaA: {SS.SameFixed(st, stA) && I.ImgOK.agree(x, Lg.St.cells(st), Lg.St.cells(stA)) == True{} : Bool}, +LA: List<&2, U32>, +va: Bk.Term,
   +hbA: {SS.CgH(x, meta, nregs, stA, LA, Con{Hp.Rt{Lg.St.reg(stA, nr), 0n, va}, SX.sx.Roots(st, os, p_args, rs_caller)}, sp, fs, []) && SS.FrameBelow(st, stA, 2n+nr, Con{nr, SS.Scratch(Cg.Cg.ctx.arity(ctx))}) && El.Eval.vals(Hp.Cx.ds(x), va, False{}) && SS.MemOk(x, st, stA, LA, bd) == True{} : Bool},
+  +hkA: {SS.Kept(st, stA, SX.sx.Roots(st, os, p_args, rs_caller)) == True{} : Bool},
   semb: sx3.SemB(Hp.Cx.ds(x), T, SX.sx.Tgt(es, b), bd, V, va),
   ihb: SX.sx.ExprOk(x, meta, extra, nregs, m0, ctx, env, Con{nr, owned}, 2n+nr, False{}, b, 1n+nr, Cg.Cg.Out{sb, mrb, dpb, cfb, ueb, ulb, hntb}),
   hrB2: SE.se.EnvRooted(es, stA, Con{Hp.Rt{Lg.St.reg(stA, nr), 0n, va}, SX.sx.Roots(st, os, p_args, rs_caller)}, x, meta) & SE.se.EnvRooted(es, stA, Con{Hp.Rt{Lg.St.reg(stA, nr), 0n, va}, SX.sx.Roots(st, os, p_args, rs_caller)}, x, meta)
@@ -1236,7 +1248,7 @@ def sx3.kb2(
   SE.se.exec.wk(x, bd, R.Funcs(extra), sb, stA,
     st1 => SS.NonTailPost(x, meta, nregs, SE.se.ctx.self_k(ctx), Cg.Cg.ctx.arity(ctx), 2n+nr, 1n+nr, cfb, loop_in, stA, Con{SS.OwnItem{nr, va}, os}, p_args, rs_caller, sp, fs, SX.sx.Tgt(es, b), bd, st1),
     st1 => sx3.Mid(x, meta, nregs, ctx, nr, dst, cfa || cfb, loop_in, st, os, p_args, rs_caller, sp, fs, T, bd, V, st1),
-    +st1 => qq => sx3.midB(x, meta, extra, nregs, m0, ctx, nr, dst, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, bd, T, V, cfa, cfb, SX.sx.Tgt(es, b), stA, LA, va, st1, hfn, hfw, K.bool.and_r(SS.CgH(x, meta, nregs, stA, LA, Con{Hp.Rt{Lg.St.reg(stA, nr), 0n, va}, SX.sx.Roots(st, os, p_args, rs_caller)}, sp, fs, []) && SS.FrameBelow(st, stA, 2n+nr, Con{nr, SS.Scratch(Cg.Cg.ctx.arity(ctx))}), El.Eval.vals(Hp.Cx.ds(x), va, False{}), K.bool.and_l(SS.CgH(x, meta, nregs, stA, LA, Con{Hp.Rt{Lg.St.reg(stA, nr), 0n, va}, SX.sx.Roots(st, os, p_args, rs_caller)}, sp, fs, []) && SS.FrameBelow(st, stA, 2n+nr, Con{nr, SS.Scratch(Cg.Cg.ctx.arity(ctx))}) && El.Eval.vals(Hp.Cx.ds(x), va, False{}), SS.MemOk(x, st, stA, LA, bd), hbA)), K.bool.and_r(SS.CgH(x, meta, nregs, stA, LA, Con{Hp.Rt{Lg.St.reg(stA, nr), 0n, va}, SX.sx.Roots(st, os, p_args, rs_caller)}, sp, fs, []) && SS.FrameBelow(st, stA, 2n+nr, Con{nr, SS.Scratch(Cg.Cg.ctx.arity(ctx))}) && El.Eval.vals(Hp.Cx.ds(x), va, False{}), SS.MemOk(x, st, stA, LA, bd), hbA), F1, EA, EP,
+    +st1 => qq => sx3.midB(x, meta, extra, nregs, m0, ctx, nr, dst, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, bd, T, V, cfa, cfb, SX.sx.Tgt(es, b), stA, LA, va, st1, hfn, hfw, K.bool.and_r(SS.CgH(x, meta, nregs, stA, LA, Con{Hp.Rt{Lg.St.reg(stA, nr), 0n, va}, SX.sx.Roots(st, os, p_args, rs_caller)}, sp, fs, []) && SS.FrameBelow(st, stA, 2n+nr, Con{nr, SS.Scratch(Cg.Cg.ctx.arity(ctx))}), El.Eval.vals(Hp.Cx.ds(x), va, False{}), K.bool.and_l(SS.CgH(x, meta, nregs, stA, LA, Con{Hp.Rt{Lg.St.reg(stA, nr), 0n, va}, SX.sx.Roots(st, os, p_args, rs_caller)}, sp, fs, []) && SS.FrameBelow(st, stA, 2n+nr, Con{nr, SS.Scratch(Cg.Cg.ctx.arity(ctx))}) && El.Eval.vals(Hp.Cx.ds(x), va, False{}), SS.MemOk(x, st, stA, LA, bd), hbA)), K.bool.and_r(SS.CgH(x, meta, nregs, stA, LA, Con{Hp.Rt{Lg.St.reg(stA, nr), 0n, va}, SX.sx.Roots(st, os, p_args, rs_caller)}, sp, fs, []) && SS.FrameBelow(st, stA, 2n+nr, Con{nr, SS.Scratch(Cg.Cg.ctx.arity(ctx))}) && El.Eval.vals(Hp.Cx.ds(x), va, False{}), SS.MemOk(x, st, stA, LA, bd), hbA), F1, EA, EP, SX.sx.ep.cgh(x, meta, nregs, ctx, nr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, hep), hkA,
       hfaA, liftB, stepsB, qq),
     ihb(stA, LA, es, Con{SS.OwnItem{nr, va}, os}, p_args, rs_caller, sp, fs, bd, loop_in, he, ho2, hpreB, tbB,
       (%Equal.sym(List<&2, Hp.Rt>, SX.sx.Roots(stA, os, p_args, rs_caller), SX.sx.Roots(st, os, p_args, rs_caller), EA) : SE.se.EnvRooted(es, stA, Con{Hp.Rt{Lg.St.reg(stA, nr), 0n, va}, _}, x, meta); hrI0)))
@@ -1270,16 +1282,18 @@ def sx3.kb(
 ) -> SS.Exec(x, bd, R.Funcs(extra), sb, stA, st1 => sx3.Mid(x, meta, nregs, ctx, nr, dst, cfa || cfb, loop_in, st, os, p_args, rs_caller, sp, fs, T, bd, V, st1)):
   (+LA, p1) = ofA
   (+va, p2) = p1
-  (hbA_raw, hsA) = p2
+  (hbA_raw, p3) = p2
+  (hsA, hkA) = p3
   +hbA : {SS.CgH(x, meta, nregs, stA, LA, Con{Hp.Rt{Lg.St.reg(stA, nr), 0n, va}, SX.sx.Roots(st, os, p_args, rs_caller)}, sp, fs, []) && SS.FrameBelow(st, stA, 2n+nr, Con{nr, SS.Scratch(Cg.Cg.ctx.arity(ctx))}) && El.Eval.vals(Hp.Cx.ds(x), va, False{}) && SS.MemOk(x, st, stA, LA, bd) == True{} : Bool} = hbA_raw
   +henv = SX.sx.ep.env(x, meta, nregs, ctx, nr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, hep)
-  sx3.kb2(x, meta, extra, nregs, m0, ctx, nr, dst, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, bd, T, V, env, owned, a, b, cfa, sb, mrb, dpb, cfb, ueb, ulb, hntb, he, ho, hep, hag0, h307, hroom, hnb, hlb, hn2, hmrb, hnwA, hfw, hfn, hos, hnw, hplen, harn, hvm, stA, hfaA, LA, va, hbA, semrest(va, K.bool.and_r(SS.CgH(x, meta, nregs, stA, LA, Con{Hp.Rt{Lg.St.reg(stA, nr), 0n, va}, SX.sx.Roots(st, os, p_args, rs_caller)}, sp, fs, []) && SS.FrameBelow(st, stA, 2n+nr, Con{nr, SS.Scratch(Cg.Cg.ctx.arity(ctx))}), El.Eval.vals(Hp.Cx.ds(x), va, False{}), K.bool.and_l(SS.CgH(x, meta, nregs, stA, LA, Con{Hp.Rt{Lg.St.reg(stA, nr), 0n, va}, SX.sx.Roots(st, os, p_args, rs_caller)}, sp, fs, []) && SS.FrameBelow(st, stA, 2n+nr, Con{nr, SS.Scratch(Cg.Cg.ctx.arity(ctx))}) && El.Eval.vals(Hp.Cx.ds(x), va, False{}), SS.MemOk(x, st, stA, LA, bd), hbA)), hsA), ihb,
+  sx3.kb2(x, meta, extra, nregs, m0, ctx, nr, dst, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, bd, T, V, env, owned, a, b, cfa, sb, mrb, dpb, cfb, ueb, ulb, hntb, he, ho, hep, hag0, h307, hroom, hnb, hlb, hn2, hmrb, hnwA, hfw, hfn, hos, hnw, hplen, harn, hvm, stA, hfaA, LA, va, hbA, hkA, semrest(va, K.bool.and_r(SS.CgH(x, meta, nregs, stA, LA, Con{Hp.Rt{Lg.St.reg(stA, nr), 0n, va}, SX.sx.Roots(st, os, p_args, rs_caller)}, sp, fs, []) && SS.FrameBelow(st, stA, 2n+nr, Con{nr, SS.Scratch(Cg.Cg.ctx.arity(ctx))}), El.Eval.vals(Hp.Cx.ds(x), va, False{}), K.bool.and_l(SS.CgH(x, meta, nregs, stA, LA, Con{Hp.Rt{Lg.St.reg(stA, nr), 0n, va}, SX.sx.Roots(st, os, p_args, rs_caller)}, sp, fs, []) && SS.FrameBelow(st, stA, 2n+nr, Con{nr, SS.Scratch(Cg.Cg.ctx.arity(ctx))}) && El.Eval.vals(Hp.Cx.ds(x), va, False{}), SS.MemOk(x, st, stA, LA, bd), hbA)), hsA), ihb,
     sx3.er.dup(es, stA, Con{Hp.Rt{Lg.St.reg(stA, nr), 0n, va}, SX.sx.Roots(st, os, p_args, rs_caller)}, x, meta,
       SE.se.env_rooted.cons(es, stA, Hp.Rt{Lg.St.reg(stA, nr), 0n, va}, SX.sx.Roots(st, os, p_args, rs_caller), x, meta,
-        sx3.kb.rooted(es, x, meta, st, stA, nr, Con{nr, SS.Scratch(Cg.Cg.ctx.arity(ctx))}, SX.sx.Roots(st, os, p_args, rs_caller),
+        SE.se.env_rooted.kept(es, x, meta, nregs, st, stA, L, nr, Con{nr, SS.Scratch(Cg.Cg.ctx.arity(ctx))}, SX.sx.Roots(st, os, p_args, rs_caller), sp, fs,
+          SX.sx.vm.mp(x, meta, st, hvm), SX.sx.vm.rm(x, meta, stA, SX.sx.vm.frame(x, meta, st, stA, hfaA, hvm)), SX.sx.ep.cgh(x, meta, nregs, ctx, nr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, hep),
           sx3.fr.weak(st, stA, nr, Con{nr, SS.Scratch(Cg.Cg.ctx.arity(ctx))}, K.bool.and_r(SS.CgH(x, meta, nregs, stA, LA, Con{Hp.Rt{Lg.St.reg(stA, nr), 0n, va}, SX.sx.Roots(st, os, p_args, rs_caller)}, sp, fs, []), SS.FrameBelow(st, stA, 2n+nr, Con{nr, SS.Scratch(Cg.Cg.ctx.arity(ctx))}), K.bool.and_l(SS.CgH(x, meta, nregs, stA, LA, Con{Hp.Rt{Lg.St.reg(stA, nr), 0n, va}, SX.sx.Roots(st, os, p_args, rs_caller)}, sp, fs, []) && SS.FrameBelow(st, stA, 2n+nr, Con{nr, SS.Scratch(Cg.Cg.ctx.arity(ctx))}), El.Eval.vals(Hp.Cx.ds(x), va, False{}), K.bool.and_l(SS.CgH(x, meta, nregs, stA, LA, Con{Hp.Rt{Lg.St.reg(stA, nr), 0n, va}, SX.sx.Roots(st, os, p_args, rs_caller)}, sp, fs, []) && SS.FrameBelow(st, stA, 2n+nr, Con{nr, SS.Scratch(Cg.Cg.ctx.arity(ctx))}) && El.Eval.vals(Hp.Cx.ds(x), va, False{}), SS.MemOk(x, st, stA, LA, bd), hbA)))),
           sx3.env_disj(es, x, meta, Cg.Cg.ctx.arity(ctx), nr, st, L, nr, SE.se.nat_le_refl(nr), hfn, henv),
-          sx3.env_lt(es, x, meta, Cg.Cg.ctx.arity(ctx), nr, st, L, hfn, henv), hroot))))
+          sx3.env_lt(es, x, meta, Cg.Cg.ctx.arity(ctx), nr, st, L, hfn, henv), hkA, hroot))))
 
 # two children (into nr, then 1+nr with nr owned), then a make: Cg.out.join_tup / join_con
 def sx3.pair(

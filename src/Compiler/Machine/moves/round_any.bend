@@ -1236,9 +1236,9 @@ def ra.sw.go(+f: Nat, +extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +st: Cr.Cir.Stat
       +hkp = K.bool.and_r(HB, ra.keep(x, sd, sd2), hHk)
       +cap = ra.cap(L2, sd2)
       +NL = List.length(&2, U32, L2)
-      +b = CR.cr.BailX(x, st, s0, cap, NL)
+      +b = CR.cr.BailX(x, st, s0, q, g, a, cap, NL)
       +hw = CR.cr.reg_code(sd2, Mc.R.wok(), 4, ew, {==})
-      ra.sw.fin(f, extra, x, st, s0, q, g, a, fs, Lr, cx, cy, cap, sd2, b,
+      ra.sw.fin(f, extra, x, st, s0, q, g, a, fs, Lr, cx, cy, CR.cr.BailCap(x, st, s0, q, g, a, cap, NL), sd2, b,
         Cr.Cir.op.eval(Cr.Cir.Op.sub{}, 4, 1), CR.cr.sw.he(sd2, 4, hw),
         CR.cr.sw_b(extra, x, st, s0, q, g, a, fs, Lr, cap, b, iv, ok, eterm, emove0, ef1, hfs, sd, L, k, crc, eh, hr, hrwt, hrcd, hrck, hdat,
           efd, end, hsd, sd2, hw, L2, hH, hkp, MvC.cl.le_max_l(NL, U32.to_nat(Lg.St.next(sd2))), ra.hw_cap(x, sd, sd2, L2), hbl,

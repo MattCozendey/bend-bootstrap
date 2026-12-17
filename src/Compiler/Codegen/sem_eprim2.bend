@@ -29,6 +29,7 @@ import ./spec.bend as CS
 import ./sem_spec.bend as SS
 import ./sem_expr.bend as SE
 import ./sem_vm.bend as VM
+import ./sem_vm_make.bend as VMK
 import ./sem_tree_bail.bend as STB
 import ./sem_tree_makeapp.bend as SMA
 import ./sem_img_root.bend as SIR
@@ -75,6 +76,30 @@ def ep2.reg_regs(+s1: Cr.Cir.State, +s3: Cr.Cir.State, +r: Nat,
     case Cr.Cir.State{+r1, _, _, _, _, _, _, _, _, _, _} Cr.Cir.State{+r3, _, _, _, _, _, _, _, _, _, _}:
       Equal.cong(List<&2, U32>, U32, z => Maybe.default(&2, U32, List.get(&2, U32, z, r), 0), r3, r1, he)
 
+# KEPT GAP: SE.DecB (the post of one dec) and VMK.MakeSSB's post do not say that the
+# other roots' cells are kept (SS.Kept), so the two lemmas below cannot be proven
+# from them. Fix: add {SS.Kept(st, s1, rs)} to DecB and to the MakeSSB post.
+def ep2.kept.dec(+x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +st: Cr.Cir.State, +s1: Cr.Cir.State,
+  +L: List<&2, U32>, +L2: List<&2, U32>, +rt: Hp.Rt, +rs: List<&2, Hp.Rt>, +sp: U32, +fs: List<&2, A.AF>,
+  +hh: {SS.CgH(x, meta, nregs, st, L, Con{rt, rs}, sp, fs, []) == True{} : Bool},
+  +hdb: {SE.DecB(x, meta, nregs, st, L, rs, sp, fs, s1, L2) == True{} : Bool}) ->
+  {SS.Kept(st, s1, rs) == True{} : Bool}:
+  ?TODO
+
+def ep2.kept.make(+x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +st: Cr.Cir.State, +s1: Cr.Cir.State,
+  +L: List<&2, U32>, +rs: List<&2, Hp.Rt>, +sp: U32, +fs: List<&2, A.AF>, +dst: Nat, +t: Bk.Term,
+  +hh: {SS.CgH(x, meta, nregs, st, L, rs, sp, fs, []) == True{} : Bool},
+  +hmb: {VMK.vmk.MakeB(x, meta, nregs, st, L, rs, sp, fs, dst, t, R.Alloc.cell(st), s1) == True{} : Bool}) ->
+  {SS.Kept(st, s1, rs) == True{} : Bool}:
+  ?TODO
+
+# Kept is transitive (V.cells reads only the fields that KCells keeps; fuel next does not go down).
+# Like SE.se.kept.trans, but without its CgH premise.
+def ep2.kept.trans(+st1: Cr.Cir.State, +st2: Cr.Cir.State, +st3: Cr.Cir.State, +rs: List<&2, Hp.Rt>,
+  +h12: {SS.Kept(st1, st2, rs) == True{} : Bool},
+  +h23: {SS.Kept(st2, st3, rs) == True{} : Bool}) -> {SS.Kept(st1, st3, rs) == True{} : Bool}:
+  ?TODO
+
 # copies of sem_expr_ops3 helpers (ops3c. = ops3.)
 def ops3c.bdroom_mono(+x: Hp.Cx, +n: Nat, +L: List<&2, U32>, +L2: List<&2, U32>, bd: SS.Bound,
   hr: SE.BdRoom(x, n, L, bd),
@@ -90,7 +115,8 @@ def ops3c.bdroom_mono(+x: Hp.Cx, +n: Nat, +L: List<&2, U32>, +L2: List<&2, U32>,
 
 def ops3c.dec1.k(+x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +nregs: Nat,
   +st0: Cr.Cir.State, +st: Cr.Cir.State, +s1: Cr.Cir.State, +L: List<&2, U32>, +rs: List<&2, Hp.Rt>,
-  +sp: U32, +fs: List<&2, A.AF>, +bd: SS.Bound, +n: Nat,
+  +sp: U32, +fs: List<&2, A.AF>, +bd: SS.Bound, +n: Nat, +rt: Hp.Rt,
+  +hh: {SS.CgH(x, meta, nregs, st, L, Con{rt, rs}, sp, fs, []) == True{} : Bool},
   +hsa0: {SS.SameFixed(st0, st) && I.ImgOK.agree(x, Lg.St.cells(st0), Lg.St.cells(st)) == True{} : Bool},
   +hmem0: {SS.MemOk(x, st0, st, L, bd) == True{} : Bool},
   +hreg: {Lg.St.regs(st) == Lg.St.regs(st0) : List<&2, U32>},
@@ -99,7 +125,7 @@ def ops3c.dec1.k(+x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +
   -G: Type,
   k: @+L2:List<&2, U32> -> @+hcg:{SS.CgH(x, meta, nregs, s1, L2, rs, sp, fs, []) == True{} : Bool} ->
     @hacc2:SE.se.DecAcc(x, meta, st0, s1, L2, bd) -> @+hreg2:{Lg.St.regs(s1) == Lg.St.regs(st0) : List<&2, U32>} ->
-    @hroom2:SE.BdRoom(x, n, L2, bd) -> G) -> G:
+    @hroom2:SE.BdRoom(x, n, L2, bd) -> @+hk:{SS.Kept(st, s1, rs) == True{} : Bool} -> G) -> G:
   (+L2, (+hdb, +hregs1)) = q1
   +hshr = SE.se.decb.shrunk(x, meta, nregs, st, s1, L, L2, rs, sp, fs, hdb)
   +hle = K.bool.and_r(R.Live.sub(L2, L), Nat.is_le(List.length(&2, U32, L2), List.length(&2, U32, L)), hshr)
@@ -107,7 +133,7 @@ def ops3c.dec1.k(+x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +
   +hcg = SE.se.decb.cgh(x, meta, nregs, st, s1, L, L2, rs, sp, fs, hdb)
   hacc2 = SE.se.dec_acc.step(x, meta, nregs, st0, st, s1, L, L2, rs, sp, fs, bd, (hsa0, hmem0), hdb)
   +hreg2 = Equal.trans(List<&2, U32>, Lg.St.regs(s1), Lg.St.regs(st), Lg.St.regs(st0), hregs1, hreg)
-  k(L2, hcg, hacc2, hreg2, hroom2)
+  k(L2, hcg, hacc2, hreg2, hroom2, ep2.kept.dec(x, meta, nregs, st, s1, L, L2, rt, rs, sp, fs, hh, hdb))
 
 def ops3c.dec1(+x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +nregs: Nat,
   +st0: Cr.Cir.State, +st: Cr.Cir.State, +L: List<&2, U32>, +rs: List<&2, Hp.Rt>,
@@ -124,14 +150,15 @@ def ops3c.dec1(+x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +nr
   -Q: Cr.Cir.State -> Type,
   k: @+s1:Cr.Cir.State -> @+L2:List<&2, U32> -> @+hcg:{SS.CgH(x, meta, nregs, s1, L2, rs, sp, fs, []) == True{} : Bool} ->
     @hacc2:SE.se.DecAcc(x, meta, st0, s1, L2, bd) -> @+hreg2:{Lg.St.regs(s1) == Lg.St.regs(st0) : List<&2, U32>} ->
-    @hroom2:SE.BdRoom(x, n, L2, bd) -> Q(s1)) ->
+    @hroom2:SE.BdRoom(x, n, L2, bd) -> @+hk:{SS.Kept(st, s1, rs) == True{} : Bool} -> Q(s1)) ->
   SS.Exec(x, bd, R.Funcs(extra), Mc.M.dec(r), st, Q):
   (+hsa0, +hmem0) = hacc
   +hr = SE.se.da.reg(st, st0, r, hreg, hlt)
   SE.se.dec.exec(x, meta, extra, nregs, st, L, rs, sp, fs, r, Lg.St.reg(st0, r), 0n, t, bd, hh, hr, mp,
     SE.se.g.rm(x, meta, st0, st, rm0, hsa0), SE.se.g.ic(x, meta, st0, st, rm0, hic0, hsa0), STB.stb.kdec(extra, kit), Q,
-    +s1 => q1 => ops3c.dec1.k(x, meta, extra, nregs, st0, st, s1, L, rs, sp, fs, bd, n, hsa0, hmem0, hreg, hroom, q1, Q(s1),
-      +L2 => +hcg => hacc2 => +hreg2 => hroom2 => k(s1, L2, hcg, hacc2, hreg2, hroom2)))
+    +s1 => q1 => ops3c.dec1.k(x, meta, extra, nregs, st0, st, s1, L, rs, sp, fs, bd, n, Hp.Rt{Lg.St.reg(st0, r), 0n, t}, hh,
+      hsa0, hmem0, hreg, hroom, q1, Q(s1),
+      +L2 => +hcg => hacc2 => +hreg2 => hroom2 => +hk => k(s1, L2, hcg, hacc2, hreg2, hroom2, hk)))
 
 # code 2 (loop_in): Cg.bail rebuilds CallTerm(sk, MaskArgs(p_args, qm, 0)); NonTailPost asks for
 # CallTerm(sk, p_args). They differ when a param is Q2 (MaskArgs gives it Q1): the same gap as
@@ -153,7 +180,8 @@ def ep2.post0(+x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +sk: List<&2, Word(8n)
   +hfb: {SS.FrameBelow(st, s1, nr, Con{dst, SS.Scratch(ar)}) == True{} : Bool},
   +hz: {U32.is_zero(Lg.St.reg(s1, Cg.Cg.r.st(ar))) == True{} : Bool},
   +hv: {El.Eval.vals(Hp.Cx.ds(x), v, False{}) == True{} : Bool},
-  hs: SS.Steps0B(Hp.Cx.ds(x), target, v, bd)) ->
+  hs: SS.Steps0B(Hp.Cx.ds(x), target, v, bd),
+  +hk: {SS.Kept(st, s3, ep2.RR(st, os, p_args, rs_caller)) == True{} : Bool}) ->
   SS.NonTailPost(x, meta, nregs, sk, ar, nr, dst, True{}, loop_in, st, os, p_args, rs_caller, sp, fs, target, bd, s3):
   (+hsa13, +hm13) = hacc3
   +RR = ep2.RR(st, os, p_args, rs_caller)
@@ -179,7 +207,7 @@ def ep2.post0(+x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +sk: List<&2, Word(8n)
   +gm = SS.MemOk(x, st, s3, L3, bd)
   post0 : SS.NonTailPost.of(0n, x, meta, nregs, sk, ar, nr, dst, True{}, loop_in,
       st, os, p_args, rs_caller, sp, fs, target, bd, s3) =
-    (L3, (v, (K.bool.and_i(g1 && gf && gv, gm, K.bool.and_i(g1 && gf, gv, K.bool.and_i(g1, gf, hc3, hfb3), hv), hm), hs)))
+    (L3, (v, (K.bool.and_i(g1 && gf && gv, gm, K.bool.and_i(g1 && gf, gv, K.bool.and_i(g1, gf, hc3, hfb3), hv), hm), (hs, hk))))
   (K.bool.and_i(SS.SameFixed(st, s3), I.ImgOK.agree(x, Lg.St.cells(st), Lg.St.cells(s3)), hsf, hag),
     (%Equal.sym(Nat, U32.to_nat(Lg.St.reg(s3, ar)), 0n, ecode) :
       SS.NonTailPost.of(_, x, meta, nregs, sk, ar, nr, dst, True{}, loop_in,
@@ -201,6 +229,7 @@ def ep2.fin(+x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +nregs
   +hr1: {Nat.is_lt(r1, nregs) == True{} : Bool},
   +hv: {El.Eval.vals(Hp.Cx.ds(x), v, False{}) == True{} : Bool},
   hs: SS.Steps0B(Hp.Cx.ds(x), target, v, bd),
+  +hk1: {SS.Kept(st, s1, ep2.RR(st, os, p_args, rs_caller)) == True{} : Bool},
   +kit: STB.stb.Kit<extra>,
   +mp: VM.MetaPrimOk(x, meta),
   +rm: VM.RefMetaOk(x, meta, Lg.St.cells(st)),
@@ -225,13 +254,16 @@ def ep2.fin(+x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +nregs
   ex = ops3c.dec1(x, meta, extra, nregs, s1, s1, L1, Con{a1, Con{ad, RR}}, sp, fs, bd, 0n, r0, v0, hrot,
     SE.se.dec_acc.refl(x, meta, s1, L1, bd, hm11), {==}, hlt0, hroom, mp, rm1, hic1, kit,
     s2 => SS.Exec(x, bd, F, Mc.M.do([Mc.M.dec(r1)]), s2, Qn),
-    +s2 => +L2 => +hcg2 => hacc2 => +hreg2 => hroom2 =>
+    +s2 => +L2 => +hcg2 => hacc2 => +hreg2 => hroom2 => +hk2 =>
       SE.se.exec.seq(x, bd, F, Mc.M.dec(r1), Mc.M.do([]), s2, Qn,
         ops3c.dec1(x, meta, extra, nregs, s1, s2, L2, Con{ad, RR}, sp, fs, bd, 0n, r1, v1, hcg2, hacc2, hreg2, hlt1, hroom2,
           mp, rm1, hic1, kit,
           s3 => SS.Exec(x, bd, F, Mc.M.do([]), s3, Qn),
-          +s3 => +L3 => +hcg3 => hacc3 => +hreg3 => hroom3 =>
+          +s3 => +L3 => +hcg3 => hacc3 => +hreg3 => hroom3 => +hk3 =>
             SE.se.exec.nop(x, bd, F, s3, Qn,
               ep2.post0(x, meta, nregs, sk, ar, nr, dst, loop_in, st, s1, s3, L3, os, p_args, rs_caller, sp, fs,
-                target, v, bd, L1, hcg3, hsa1, hm1, hacc3, hreg3, hfb, hz, hv, hs)))))
+                target, v, bd, L1, hcg3, hsa1, hm1, hacc3, hreg3, hfb, hz, hv, hs,
+                ep2.kept.trans(st, s1, s3, RR, hk1,
+                  ep2.kept.trans(s1, s2, s3, RR, SE.se.kept.app_r(s1, s2, [a1, ad], RR, hk2),
+                    SE.se.kept.tail(s2, s3, ad, RR, hk3))))))))
   SE.se.exec.seq(x, bd, F, Mc.M.dec(r0), Mc.M.do([Mc.M.dec(r1)]), s1, Qn, ex)

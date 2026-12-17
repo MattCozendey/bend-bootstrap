@@ -2023,7 +2023,7 @@ def wfw.fast_word(unpack_fn: WP.wp.UnpackSpec(), dec_fn: Wk.wk.DecSpec(), rel_fn
       +ef13 = Wk.wk.eval_field(True{}, 2n, Mc.M.g(6n), Wk.wk.with_regs(s, R0), wx, Wk.wk.wr_g(True{}, s, R0, 6n), WP.wp.cell_wr(s, R0, wx, hicw))
       +he = Wk.wk.eval_op(True{}, Cr.Cir.Op.eq{}, Mc.M.g(13n), Mc.M.c(0), S1, w, 0, Wk.wk.wr_g(True{}, s, R1, 13n), {==})
       +bb = U32.is_eq(w, 0)
-      -CI = Mc.M.eq(Mc.M.g(13n), Mc.M.c(0))
+      +CI = Mc.M.eq(Mc.M.g(13n), Mc.M.c(0))
       -G1 = Lg.Tot.go(funcs, True{}, Cr.Cir.Stmt.if{CI, wfw.s_nil(), wfw.s_con()}, S1, b, K4, Lg.No)
       -OK = {Hp.V.word.ok(w, bits) == True{} : Bool}
       -EV = {ax == Hp.V.word(U32.to_nat(w), bits) : Bk.Term}

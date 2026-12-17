@@ -1616,7 +1616,7 @@ def cg.round.dispa(
   +s: A.AS,
   +ok: {A.AS.ok0(ds, s) == True{} : Bool}
 ) -> RA.ra.DispatchA(CgExtra(ds), I.Cx.of(ds, k, first), s):
-  ?TODO
+  RD.rdp.round_dispa(p, ds, i, m, k, len, pg, lim, first, rd, small, hs, hd, s, ok)
 
 # The per-fuel VM round on a codegen state (Bound.any)
 def cg.round.any(

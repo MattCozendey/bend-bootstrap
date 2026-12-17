@@ -118,44 +118,41 @@ def ppn.while_eq() -> {Mc.M.while(Mc.M.or(Mc.M.eq(Mc.M.g(Mc.R.t3()), Mc.M.c(1)),
           Mc.M.set(Mc.R.t3(), Mc.M.c(0)))))) == ppn.while() : Cr.Cir.Stmt}:
   {==}
 
-# the loop's invariant on a state s of the loop, from its start u
-def ppn.Iv(+u: Cr.Cir.State, -P: Cr.Cir.State -> Type, +s: Cr.Cir.State) -> Type:
-  {Lg.St.nregs(s) == Mc.Mach.regs() : Nat} & ({Lg.St.cells(s) == Lg.St.cells(u) : Cr.Cir.Cells} &
-    ((@+c: U32 -> @+h: {Lg.St.is_cell(u, c) == True{} : Bool} -> {Lg.St.is_cell(s, c) == True{} : Bool}) & P(s)))
+# the bounds that Lg.St.is_cell reads
+def ppn.Ifn(s: Cr.Cir.State) -> List<&2, U32>:
+  [Lg.St.image(s), Lg.St.first(s), Lg.St.next(s)]
 
-def ppn.iv_hn(+u: Cr.Cir.State, -P: Cr.Cir.State -> Type, +s: Cr.Cir.State, iv: ppn.Iv(u, P, s)) ->
-  {Lg.St.nregs(s) == Mc.Mach.regs() : Nat}:
-  (+hn, _) = iv
-  hn
+def ppn.isc(l: List<&2, U32>, +c: U32) -> Bool:
+  match l:
+    case [i, f, n]:
+      Cr.Cir.is_cell(c, i, f, n)
+    case _:
+      False{}
 
-def ppn.iv_ec(+u: Cr.Cir.State, -P: Cr.Cir.State -> Type, +s: Cr.Cir.State, iv: ppn.Iv(u, P, s)) ->
-  {Lg.St.cells(s) == Lg.St.cells(u) : Cr.Cir.Cells}:
-  (_, r) = iv
-  (+ec, _) = r
-  ec
+def ppn.ifn_set(s: Cr.Cir.State, +r: Nat, +v: U32) -> {ppn.Ifn(Lg.St.set(s, r, v)) == ppn.Ifn(s) : List<&2, U32>}:
+  match s:
+    case Cr.Cir.State{_, _, _, _, _, _, _, _, _, _, _}:
+      {==}
 
-def ppn.iv_ic(+u: Cr.Cir.State, -P: Cr.Cir.State -> Type, +s: Cr.Cir.State, iv: ppn.Iv(u, P, s), +c: U32,
+def ppn.ic(+s: Cr.Cir.State, +u: Cr.Cir.State, +c: U32,
+  +ei: {ppn.Ifn(s) == ppn.Ifn(u) : List<&2, U32>},
   +h: {Lg.St.is_cell(u, c) == True{} : Bool}) -> {Lg.St.is_cell(s, c) == True{} : Bool}:
-  (_, r) = iv
-  (_, r2) = r
-  (hic, _) = r2
-  hic(c, h)
+  +h1 : {ppn.isc(ppn.Ifn(u), c) == True{} : Bool} = h
+  +h2 : {ppn.isc(ppn.Ifn(s), c) == True{} : Bool} =
+    (%Equal.sym(List<&2, U32>, ppn.Ifn(s), ppn.Ifn(u), ei) : {ppn.isc(_, c) == True{} : Bool}; h1)
+  h2
 
-def ppn.iv_p(+u: Cr.Cir.State, -P: Cr.Cir.State -> Type, +s: Cr.Cir.State, iv: ppn.Iv(u, P, s)) -> P(s):
-  (_, r) = iv
-  (_, r2) = r
-  (_, p) = r2
-  p
+def ppn.ei_set(+s: Cr.Cir.State, +u: Cr.Cir.State, +r: Nat, +v: U32,
+  +ei: {ppn.Ifn(s) == ppn.Ifn(u) : List<&2, U32>}) -> {ppn.Ifn(Lg.St.set(s, r, v)) == ppn.Ifn(u) : List<&2, U32>}:
+  Equal.trans(List<&2, U32>, ppn.Ifn(Lg.St.set(s, r, v)), ppn.Ifn(s), ppn.Ifn(u), ppn.ifn_set(s, r, v), ei)
 
-def ppn.iv_set(+u: Cr.Cir.State, -P: Cr.Cir.State -> Type, +s: Cr.Cir.State, +r: Nat, +v: U32,
-  iv: ppn.Iv(u, P, s), cl: P(s) -> P(Lg.St.set(s, r, v))) -> ppn.Iv(u, P, Lg.St.set(s, r, v)):
-  (+hn, r1) = iv
-  (+ec, r2) = r1
-  (hic, p) = r2
-  (Equal.trans(Nat, Lg.St.nregs(Lg.St.set(s, r, v)), Lg.St.nregs(s), Mc.Mach.regs(), Lg.nregs.set(s, r, v), hn),
-   (Equal.trans(Cr.Cir.Cells, Lg.St.cells(Lg.St.set(s, r, v)), Lg.St.cells(s), Lg.St.cells(u), PP.pp.cells_set(s, r, v), ec),
-    (+c => +h => Equal.trans(Bool, Lg.St.is_cell(Lg.St.set(s, r, v), c), Lg.St.is_cell(s, c), True{}, MvC.cl.st_is_cell_set(s, r, v, c), hic(c, h)),
-     cl(p))))
+def ppn.ec_set(+s: Cr.Cir.State, +u: Cr.Cir.State, +r: Nat, +v: U32,
+  +ec: {Lg.St.cells(s) == Lg.St.cells(u) : Cr.Cir.Cells}) -> {Lg.St.cells(Lg.St.set(s, r, v)) == Lg.St.cells(u) : Cr.Cir.Cells}:
+  Equal.trans(Cr.Cir.Cells, Lg.St.cells(Lg.St.set(s, r, v)), Lg.St.cells(s), Lg.St.cells(u), PP.pp.cells_set(s, r, v), ec)
+
+def ppn.hn_set(+s: Cr.Cir.State, +r: Nat, +v: U32,
+  +hn: {Lg.St.nregs(s) == Mc.Mach.regs() : Nat}) -> {Lg.St.nregs(Lg.St.set(s, r, v)) == Mc.Mach.regs() : Nat}:
+  Equal.trans(Nat, Lg.St.nregs(Lg.St.set(s, r, v)), Lg.St.nregs(s), Mc.Mach.regs(), Lg.nregs.set(s, r, v), hn)
 
 def ppn.lt(+s: Cr.Cir.State, +r: Nat, +hn: {Lg.St.nregs(s) == Mc.Mach.regs() : Nat},
   +hr: {Nat.is_lt(r, Mc.Mach.regs()) == True{} : Bool}) -> {Nat.is_lt(r, Lg.St.nregs(s)) == True{} : Bool}:
@@ -322,6 +319,75 @@ def ppn.con_vals(+x: Hp.Cx, +g: Nat, +m: Cr.Cir.Cells, +c: U32, +t: Bk.Term,
         +vt = K.bool.and_l(El.Eval.vals(ds, tl, False{}), True{},
           K.bool.and_r(El.Eval.vals(ds, h, False{}), Bool.and(El.Eval.vals(ds, tl, False{}), True{}), hv3))
         cont(h, tl, et2, (ST.st.vals_no_step(ds, h, vh), vh), (ST.st.vals_no_step(ds, tl, vt), vt)))))
+
+# the transform of the result for the tails into the result for the Cons
+def ppn.tr(+ds: List<&2, Bk.Def>, +fl: Bool, +be: Bool, +xa: Word(8n), +xb: Word(8n), +ta: Bk.Term, +tb: Bk.Term,
+  +tl1: Bk.Term, +tl2: Bk.Term, +v: U32,
+  +eta: {ta == Pr.T.con(Pr.T.byte(xa), tl1) : Bk.Term},
+  +etb: {tb == Pr.T.con(Pr.T.byte(xb), tl2) : Bk.Term},
+  +hbb: {be == Sd.Byte.is_eq(xa, xb) : Bool},
+  +r: Or({v == 0 : U32}, &eq:Bool -> Pair({v == Bool.pick(U32, Bool.and(Bool.and(fl, be), eq), 3, 2) : U32}, Pr.NamePair(ds, tl1, tl2, eq)))) ->
+  Or({v == 0 : U32}, &eq:Bool -> Pair({v == Bool.pick(U32, Bool.and(fl, eq), 3, 2) : U32}, Pr.NamePair(ds, ta, tb, eq))):
+  -G = Or({v == 0 : U32}, &eq:Bool -> Pair({v == Bool.pick(U32, Bool.and(fl, eq), 3, 2) : U32}, Pr.NamePair(ds, ta, tb, eq)))
+  PrP.p.or_elim({v == 0 : U32}, &eq:Bool -> Pair({v == Bool.pick(U32, Bool.and(Bool.and(fl, be), eq), 3, 2) : U32}, Pr.NamePair(ds, tl1, tl2, eq)), G, r,
+    e0 => Inl{e0},
+    r1 => PrP.p.sig_elim(Bool, eq => Pair({v == Bool.pick(U32, Bool.and(Bool.and(fl, be), eq), 3, 2) : U32}, Pr.NamePair(ds, tl1, tl2, eq)), G, r1, +eq => r2 =>
+      PrP.p.pair_elim({v == Bool.pick(U32, Bool.and(Bool.and(fl, be), eq), 3, 2) : U32}, Pr.NamePair(ds, tl1, tl2, eq), G, r2, hv => np =>
+        +hv1 = Equal.trans(U32, v, Bool.pick(U32, Bool.and(Bool.and(fl, be), eq), 3, 2), Bool.pick(U32, Bool.and(fl, Bool.and(be, eq)), 3, 2), hv,
+          Equal.cong(Bool, U32, z => Bool.pick(U32, z, 3, 2), Bool.and(Bool.and(fl, be), eq), Bool.and(fl, Bool.and(be, eq)), ppn.and_assoc(fl, be, eq)))
+        +hv2 : {v == Bool.pick(U32, Bool.and(fl, Bool.and(Sd.Byte.is_eq(xa, xb), eq)), 3, 2) : U32} =
+          (%hbb : {v == Bool.pick(U32, Bool.and(fl, Bool.and(_, eq)), 3, 2) : U32}; hv1)
+        Inr{(Bool.and(Sd.Byte.is_eq(xa, xb), eq), (hv2, Pr.NamePair.ConCon{xa, xb, tl1, tl2, eq, eta, etb, np, {==}}))})))
+
+# after the bytes: t1 = tail 1, t2 = tail 2, and the loop goes on
+def ppn.b_adv(+funcs: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +u: Cr.Cir.State, +s: Cr.Cir.State, +a1: U32, +a2: U32, +ta: Bk.Term, +tb: Bk.Term,
+  +gf: Nat, +g2: Nat, +tl1: Bk.Term, +tl2: Bk.Term, +xa: Word(8n), +xb: Word(8n), +fl: Bool, +be: Bool, +b: Nat,
+  -Q: Cr.Cir.State -> Type, -H: U32 -> Cr.Cir.State -> Type, -P: Cr.Cir.State -> Type,
+  +h1: {Lg.Reg(s, Mc.R.t1()) == Some{a1} : Maybe<&2, U32>},
+  +h2: {Lg.Reg(s, Mc.R.t2()) == Some{a2} : Maybe<&2, U32>},
+  +h3: {Lg.Reg(s, Mc.R.t3()) == Some{Bool.pick(U32, Bool.and(fl, be), 1, 4)} : Maybe<&2, U32>},
+  +iv: ppn.Iv(u, P, s),
+  +ic1: {Lg.St.is_cell(u, a1) == True{} : Bool}, +ic2: {Lg.St.is_cell(u, a2) == True{} : Bool},
+  +ot1: RO.Out.OkCell(x, Lg.St.cells(u), Lg.St.next(u), Lg.St.first(u), Lg.St.image(u), gf, Hp.Fd(3n, Lg.St.cells(u), a1), tl1),
+  +ot2: RO.Out.OkCell(x, Lg.St.cells(u), Lg.St.next(u), Lg.St.first(u), Lg.St.image(u), g2, Hp.Fd(3n, Lg.St.cells(u), a2), tl2),
+  +eta: {ta == Pr.T.con(Pr.T.byte(xa), tl1) : Bk.Term},
+  +etb: {tb == Pr.T.con(Pr.T.byte(xb), tl2) : Bk.Term},
+  +hbb: {be == Sd.Byte.is_eq(xa, xb) : Bool},
+  c1: @+s: Cr.Cir.State -> @+v: U32 -> P(s) -> P(Lg.St.set(s, Mc.R.t1(), v)),
+  c2: @+s: Cr.Cir.State -> @+v: U32 -> P(s) -> P(Lg.St.set(s, Mc.R.t2(), v)),
+  +k: ppn.K(x, u, P, Q, fl, ta, tb),
+  rec: @+s5: Cr.Cir.State -> @+n1: U32 -> @+n2: U32 -> @+t1: Bk.Term -> @+t2: Bk.Term -> @+gy2: Nat -> @+fl2: Bool ->
+    @+h1x: {Lg.Reg(s5, Mc.R.t1()) == Some{n1} : Maybe<&2, U32>} ->
+    @+h2x: {Lg.Reg(s5, Mc.R.t2()) == Some{n2} : Maybe<&2, U32>} ->
+    @+h3x: {Lg.Reg(s5, Mc.R.t3()) == Some{Bool.pick(U32, fl2, 1, 4)} : Maybe<&2, U32>} ->
+    @+ivx: ppn.Iv(u, P, s5) ->
+    @+ozx: RO.Out.OkCell(x, Lg.St.cells(u), Lg.St.next(u), Lg.St.first(u), Lg.St.image(u), gf, n1, t1) ->
+    @+oyx: RO.Out.OkCell(x, Lg.St.cells(u), Lg.St.next(u), Lg.St.first(u), Lg.St.image(u), gy2, n2, t2) ->
+    @+kx: ppn.K(x, u, P, Q, fl2, t1, t2) -> Lg.Tot.with(funcs, ppn.while(), s5, b, Q, H)) ->
+  Lg.Tot.with(funcs, Mc.M.do([Mc.M.set(Mc.R.t1(), Mc.M.f(3n, Mc.M.g(Mc.R.t1()))), Mc.M.set(Mc.R.t2(), Mc.M.f(3n, Mc.M.g(Mc.R.t2())))]),
+    s, b, s9 => Lg.Tot.with(funcs, ppn.while(), s9, b, Q, H), H):
+  +m = Lg.St.cells(u)
+  +n1 = Hp.Fd(3n, m, a1)
+  +n2 = Hp.Fd(3n, m, a2)
+  +hn = ppn.iv_hn(u, P, s, iv)
+  +lt1 = ppn.lt(s, Mc.R.t1(), hn, {==})
+  +s1 = Lg.St.set(s, Mc.R.t1(), n1)
+  +iv1 = ppn.iv_set(u, P, s, Mc.R.t1(), n1, iv, c1(s, n1))
+  +hn1 = ppn.iv_hn(u, P, s1, iv1)
+  +lt2 = ppn.lt(s1, Mc.R.t2(), hn1, {==})
+  +s2 = Lg.St.set(s1, Mc.R.t2(), n2)
+  +iv2 = ppn.iv_set(u, P, s1, Mc.R.t2(), n2, iv1, c2(s1, n2))
+  +h2a = PP.pp.reg_keep(s, Mc.R.t1(), n1, Mc.R.t2(), a2, lt1, {==}, h2)
+  +h1b = PP.pp.reg_keep(s1, Mc.R.t2(), n2, Mc.R.t1(), n1, lt2, {==}, MvC.cl.reg_set_eq(s, Mc.R.t1(), n1, lt1))
+  +h3b = PP.pp.reg_keep(s1, Mc.R.t2(), n2, Mc.R.t3(), Bool.pick(U32, Bool.and(fl, be), 1, 4), lt2, {==},
+    PP.pp.reg_keep(s, Mc.R.t1(), n1, Mc.R.t3(), Bool.pick(U32, Bool.and(fl, be), 1, 4), lt1, {==}, h3))
+  MvC.cl.tot_seq_set(funcs, Mc.R.t1(), Mc.M.f(3n, Mc.M.g(Mc.R.t1())), Mc.M.do([Mc.M.set(Mc.R.t2(), Mc.M.f(3n, Mc.M.g(Mc.R.t2())))]),
+    s, b, s9 => Lg.Tot.with(funcs, ppn.while(), s9, b, Q, H), H, n1,
+    ppn.ev_fd(3n, Mc.M.g(Mc.R.t1()), s, u, a1, h1, ppn.iv_ic(u, P, s, iv, a1, ic1), ppn.iv_ec(u, P, s, iv)), lt1,
+    MvC.cl.tot_set1(funcs, Mc.R.t2(), Mc.M.f(3n, Mc.M.g(Mc.R.t2())), s1, b, s9 => Lg.Tot.with(funcs, ppn.while(), s9, b, Q, H), H, n2,
+      ppn.ev_fd(3n, Mc.M.g(Mc.R.t2()), s1, u, a2, h2a, ppn.iv_ic(u, P, s1, iv1, a2, ic2), ppn.iv_ec(u, P, s1, iv1)), lt2,
+      rec(s2, n1, n2, tl1, tl2, g2, Bool.and(fl, be), h1b, MvC.cl.reg_set_eq(s1, Mc.R.t2(), n2, lt2), h3b, iv2, ot1, ot2,
+        +s9 => +v => p9 => +hv => +hc => +r => k(s9, v, p9, hv, hc, ppn.tr(Hp.Cx.ds(x), fl, be, xa, xb, ta, tb, tl1, tl2, v, eta, etb, hbb, r)))))
 
 def ppn.loop(+funcs: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +u: Cr.Cir.State, +cz: U32, +cy: U32, +tz: Bk.Term, +ty: Bk.Term, +gz: Nat, +gy: Nat, +b: Nat,
   -Q: Cr.Cir.State -> Type, -H: U32 -> Cr.Cir.State -> Type, -P: Cr.Cir.State -> Type,

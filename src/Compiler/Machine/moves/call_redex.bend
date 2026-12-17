@@ -2506,9 +2506,32 @@ def cr.keep_split(+x: Hp.Cx, +sd: Cr.Cir.State, +sd2: Cr.Cir.State, +L2: List<&2
   +hk2 = K.bool.and_l(K1 && K2, K3, hk3)
   kk(K.bool.and_i(K1 && K2, K5, hk2, hst), hl2, hhw)
 
+# the live cells of the BAILOUT's call, with at most N live cells at its
+# start (as cl.call_spec's high water)
+def cr.BailK(+x: Hp.Cx, +q: Bk.Quan, +g: Bk.Term, +a: Bk.Term, +N: Nat) -> Nat:
+  Nat.add(N, Nat.add(1n, Nat.add(Pg.Term.size(Bk.Term.App{q, g, a}), Nat.mul(4n, Me.Defs.big(Hp.Cx.ds(x))))))
+
+# the bound on the own cells after the BAILOUT arm: the dispatch's cap or BailK
+def cr.BailCap(+x: Hp.Cx, +st: Cr.Cir.State, +s0: A.AS, +q: Bk.Quan, +g: Bk.Term, +a: Bk.Term, +cap: Nat, +N: Nat) -> Nat:
+  Nat.max(cap, cr.BailK(x, q, g, a, N))
+
 # the budget that the BAILOUT arm asks for, with at most N live cells
-def cr.BailX(+x: Hp.Cx, +st: Cr.Cir.State, +s0: A.AS, +cap: Nat, +N: Nat) -> Nat:
-  Mv.Budget.c(x, st, s0, cap)
+def cr.BailX(+x: Hp.Cx, +st: Cr.Cir.State, +s0: A.AS, +q: Bk.Quan, +g: Bk.Term, +a: Bk.Term, +cap: Nat, +N: Nat) -> Nat:
+  Nat.max(I.Cells.bytes(Hp.Cx.fi(x), cap), Nat.max(I.Cells.bytes(Hp.Cx.fi(x), cr.BailK(x, q, g, a, N)), Mv.Budget.c(x, st, s0, cap)))
+
+# BailK with the live cells of st is within Need
+def cr.bailk_need(+x: Hp.Cx, +st: Cr.Cir.State, +s0: A.AS, +q: Bk.Quan, +g: Bk.Term, +a: Bk.Term, +fs: List<&2, A.AF>,
+  +iv: {R.MInv(x, st, s0) == True{} : Bool},
+  +eterm: {A.AS.term(s0) == A.AF.plugs(fs, Bk.Term.App{q, g, a}) : Bk.Term}) ->
+  N.Le(cr.BailK(x, q, g, a, List.length(&2, U32, Hp.V.Live(st))), Me.Need(Hp.Cx.ds(x), st, s0)):
+  +sz_app = Pg.Term.size(Bk.Term.App{q, g, a})
+  +hsz_1 = N.le_rw_r(sz_app, Pg.Term.size(A.AF.plugs(fs, Bk.Term.App{q, g, a})), Pg.Term.size(A.AS.term(s0)),
+    Equal.cong(Bk.Term, Nat, z => Pg.Term.size(z), A.AF.plugs(fs, Bk.Term.App{q, g, a}), A.AS.term(s0), Equal.sym(Bk.Term, A.AS.term(s0), A.AF.plugs(fs, Bk.Term.App{q, g, a}), eterm)),
+    MvC.cl.plugs_size_ge(fs, Bk.Term.App{q, g, a}))
+  +hsz_le = N.le_trans(sz_app, Pg.Term.size(A.AS.term(s0)), Nat.mul(2n, Pg.Term.size(A.AS.term(s0))), hsz_1,
+    N.le_add_r(Pg.Term.size(A.AS.term(s0)), Nat.add(Pg.Term.size(A.AS.term(s0)), 0n)))
+  MvC.cl.live_plus_need(x, st, s0, 1n, sz_app, Nat.mul(4n, Me.Defs.big(Hp.Cx.ds(x))), iv, N.toLe(1n, 16n, {==}), hsz_le,
+    N.le_refl(Nat.mul(4n, Me.Defs.big(Hp.Cx.ds(x)))))
 
 # arm 4 (BAILOUT): the arguments rebuilt, then M.call
 def cr.sw_b(+extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +st: Cr.Cir.State, +s0: A.AS, +q: Bk.Quan, +g: Bk.Term, +a: Bk.Term, +fs: List<&2, A.AF>,
@@ -2540,9 +2563,73 @@ def cr.sw_b(+extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +st: Cr.Cir.State, +s0: A.
     A.AS{True{}, Bk.Term.App{q, g, a}, fs}, fs, A.AM.redex(Hp.Cx.ds(x), q, g, a, fs)),
   +N: Nat,
   +hlN: {Nat.is_le(List.length(&2, U32, L2), N) == True{} : Bool},
-  +hbud: {Nat.is_le(cr.BailX(x, st, s0, cap, N), b) == True{} : Bool}) ->
-  Lg.Tot.with(R.Funcs(extra), cr.sw_bail(), sd2, b, cr.DoneC(x, st, s0, cap), Mv.HaltM(x, s0)):
+  +hbud: {Nat.is_le(cr.BailX(x, st, s0, q, g, a, cap, N), b) == True{} : Bool}) ->
+  Lg.Tot.with(R.Funcs(extra), cr.sw_bail(), sd2, b, cr.DoneC(x, st, s0, cr.BailCap(x, st, s0, q, g, a, cap, N)), Mv.HaltM(x, s0)):
   ?TODO
+
+# NextMC at a cap c1 within c2's bound, at c2
+def cr.nextmc_wk(+x: Hp.Cx, +st: Cr.Cir.State, +s0: A.AS, +c1: Nat, +c2: Nat, +y: Cr.Cir.State,
+  +hle: {Nat.is_le(Nat.max(Nat.max(Me.Mem.cells(st), Me.Need(Hp.Cx.ds(x), st, s0)), c1),
+    Nat.max(Nat.max(Me.Mem.cells(st), Me.Need(Hp.Cx.ds(x), st, s0)), c2)) == True{} : Bool},
+  nx: Mv.NextMC(x, st, s0, c1)(y)) -> Mv.NextMC(x, st, s0, c2)(y):
+  +C0 = Nat.max(Me.Mem.cells(st), Me.Need(Hp.Cx.ds(x), st, s0))
+  match nx:
+    case Inl{p}:
+      (+s2, p1) = p
+      (om, hb0) = p1
+      +hb : {R.MInv(x, y, s2) && Mv.Next.memc(x, st, s0, c1, y) == True{} : Bool} = hb0
+      +hm = K.bool.and_r(R.MInv(x, y, s2), Mv.Next.memc(x, st, s0, c1, y), hb)
+      +hs = K.bool.and_l(Nat.is_le(Me.Stat(y), Me.Stat(st)), Nat.is_le(Me.Mem.cells(y), Nat.max(C0, c1)), hm)
+      +hc = K.bool.and_r(Nat.is_le(Me.Stat(y), Me.Stat(st)), Nat.is_le(Me.Mem.cells(y), Nat.max(C0, c1)), hm)
+      Inl{(s2, (om, K.bool.and_i(R.MInv(x, y, s2), Mv.Next.memc(x, st, s0, c2, y),
+        K.bool.and_l(R.MInv(x, y, s2), Mv.Next.memc(x, st, s0, c1, y), hb),
+        K.bool.and_i(Nat.is_le(Me.Stat(y), Me.Stat(st)), Nat.is_le(Me.Mem.cells(y), Nat.max(C0, c2)), hs,
+          MvC.cl.le_trans(Me.Mem.cells(y), Nat.max(C0, c1), Nat.max(C0, c2), hc, hle)))))}
+    case Inr{p}:
+      (+s2, p1) = p
+      (+hb, p2) = p1
+      +A1 = R.MInv(x, y, s2) && A.AS.ok0(Hp.Cx.ds(x), s2)
+      +hm = K.bool.and_r(A1, Mv.Next.memc(x, st, s0, c1, y), hb)
+      +hs = K.bool.and_l(Nat.is_le(Me.Stat(y), Me.Stat(st)), Nat.is_le(Me.Mem.cells(y), Nat.max(C0, c1)), hm)
+      +hc = K.bool.and_r(Nat.is_le(Me.Stat(y), Me.Stat(st)), Nat.is_le(Me.Mem.cells(y), Nat.max(C0, c1)), hm)
+      Inr{(s2, (K.bool.and_i(A1, Mv.Next.memc(x, st, s0, c2, y), K.bool.and_l(A1, Mv.Next.memc(x, st, s0, c1, y), hb),
+        K.bool.and_i(Nat.is_le(Me.Stat(y), Me.Stat(st)), Nat.is_le(Me.Mem.cells(y), Nat.max(C0, c2)), hs,
+          MvC.cl.le_trans(Me.Mem.cells(y), Nat.max(C0, c1), Nat.max(C0, c2), hc, hle))), p2))}
+
+# with at most the live cells of st, the BAILOUT's budget is within Budget.c,
+# and its cap's memory within cap's
+def cr.bail_bud(+x: Hp.Cx, +st: Cr.Cir.State, +s0: A.AS, +q: Bk.Quan, +g: Bk.Term, +a: Bk.Term, +fs: List<&2, A.AF>, +cap: Nat,
+  +iv: {R.MInv(x, st, s0) == True{} : Bool},
+  +eterm: {A.AS.term(s0) == A.AF.plugs(fs, Bk.Term.App{q, g, a}) : Bk.Term}) ->
+  {Nat.is_le(cr.BailX(x, st, s0, q, g, a, cap, List.length(&2, U32, Hp.V.Live(st))), Mv.Budget.c(x, st, s0, cap)) == True{} : Bool}:
+  +bc = Mv.Budget.c(x, st, s0, cap)
+  +K = cr.BailK(x, q, g, a, List.length(&2, U32, Hp.V.Live(st)))
+  +fi = Hp.Cx.fi(x)
+  MvC.cl.max_le(I.Cells.bytes(fi, cap), Nat.max(I.Cells.bytes(fi, K), bc), bc,
+    MvC.cl.le_max_l(I.Cells.bytes(fi, cap), Me.Budget(x, st, s0)),
+    MvC.cl.max_le(I.Cells.bytes(fi, K), bc, bc,
+      MvC.cl.le_trans(I.Cells.bytes(fi, K), Me.Budget(x, st, s0), bc,
+        MvC.cl.bytes_le_budget(x, st, s0, K, cr.bailk_need(x, st, s0, q, g, a, fs, iv, eterm)),
+        MvC.cl.le_max_r(I.Cells.bytes(fi, cap), Me.Budget(x, st, s0))),
+      MvC.cl.le_refl(bc)))
+
+def cr.bail_done(+x: Hp.Cx, +st: Cr.Cir.State, +s0: A.AS, +q: Bk.Quan, +g: Bk.Term, +a: Bk.Term, +fs: List<&2, A.AF>, +cap: Nat,
+  +iv: {R.MInv(x, st, s0) == True{} : Bool},
+  +eterm: {A.AS.term(s0) == A.AF.plugs(fs, Bk.Term.App{q, g, a}) : Bk.Term},
+  +y: Cr.Cir.State, d: cr.DoneC(x, st, s0, cr.BailCap(x, st, s0, q, g, a, cap, List.length(&2, U32, Hp.V.Live(st))))(y)) ->
+  cr.DoneC(x, st, s0, cap)(y):
+  (+w, d1) = d
+  (+hw, d2) = d1
+  (+hz, nx) = d2
+  +Nd = Me.Need(Hp.Cx.ds(x), st, s0)
+  +C0 = Nat.max(Me.Mem.cells(st), Nd)
+  +K = cr.BailK(x, q, g, a, List.length(&2, U32, Hp.V.Live(st)))
+  +M = Nat.max(C0, cap)
+  +hK = MvC.cl.le_trans(K, Nd, M, MvC.cl.fromT(Nat.is_le(K, Nd), cr.bailk_need(x, st, s0, q, g, a, fs, iv, eterm)),
+    MvC.cl.le_trans(Nd, C0, M, MvC.cl.le_max_r(Me.Mem.cells(st), Nd), MvC.cl.le_max_l(C0, cap)))
+  +hle = MvC.cl.max_le(C0, Nat.max(cap, K), M, MvC.cl.le_max_l(C0, cap),
+    MvC.cl.max_le(cap, K, M, MvC.cl.le_max_r(C0, cap), hK))
+  (w, (hw, (hz, cr.nextmc_wk(x, st, s0, Nat.max(cap, K), cap, y, hle, nx))))
 
 # the switch, at the value v of wok - 1, from its arm's run (DoneC, then Q)
 def cr.sw.fin(+extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +st: Cr.Cir.State, +s0: A.AS, +cap: Nat, +sd2: Cr.Cir.State, +b: Nat,
@@ -2642,10 +2729,12 @@ def cr.sw.go(+extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +st: Cr.Cir.State, +s0: A
       cr.keep_split(x, sd, sd2, L2, cap, K.bool.and_r(HB, KP, h12),
         Lg.Tot.with(R.Funcs(extra), Cr.Cir.Stmt.seq{cr.switch(), Cr.Cir.Stmt.nop{}}, sd2, bc, cr.P2(x, st, s0, q, g, a, fs, Lr, cx, cy, cap), Mv.HaltM(x, s0)),
         +hkp => +hl2 => +hhw =>
-          cr.sw.fin(extra, x, st, s0, cap, sd2, bc, cr.P2(x, st, s0, q, g, a, fs, Lr, cx, cy, cap), y => f => Inr{f},
+          cr.sw.fin(extra, x, st, s0, cr.BailCap(x, st, s0, q, g, a, cap, NL), sd2, bc, cr.P2(x, st, s0, q, g, a, fs, Lr, cx, cy, cap),
+            y => f => MvC.cl.dup_st(y, z => cr.DoneC(x, st, s0, cr.BailCap(x, st, s0, q, g, a, cap, NL))(z) -> cr.P2(x, st, s0, q, g, a, fs, Lr, cx, cy, cap)(z),
+              +z => hz => Inr{cr.bail_done(x, st, s0, q, g, a, fs, cap, iv, eterm, z, hz)}, f),
             Cr.Cir.op.eval(Cr.Cir.Op.sub{}, 4, 1), cr.sw.he(sd2, 4, hw),
             cr.sw_b(extra, x, st, s0, q, g, a, fs, Lr, cap, bc, iv, ok, eterm, emove0, ef1, hfs, sd, L, k, crc, eh, hr, hrwt, hrcd, hrck, hdat,
-              efd, end, hsd, sd2, hw, L2, hH, hkp, hl2, hhw, hbl, NL, hlN, MvC.cl.le_refl(bc))))
+              efd, end, hsd, sd2, hw, L2, hH, hkp, hl2, hhw, hbl, NL, hlN, cr.bail_bud(x, st, s0, q, g, a, fs, cap, iv, eterm))))
     case 5n+_:
       Empty.absurd(Lg.Tot.with(R.Funcs(extra), Cr.Cir.Stmt.seq{cr.switch(), Cr.Cir.Stmt.nop{}}, sd2, Mv.Budget.c(x, st, s0, cap),
         cr.P2(x, st, s0, q, g, a, fs, Lr, cx, cy, cap), Mv.HaltM(x, s0)), hpost)
