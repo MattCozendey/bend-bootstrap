@@ -1572,7 +1572,7 @@ def tg1b.pwt.fin(+x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +
   tg1b.prj_core(x, meta, extra, nregs, ctx, sbody, env, scruts, owned, next_p, nr, body, s, mr, ul, Cg.Cg.Scrut.word_tail{r, sh}, Cg.Cg.Scrut.word_val{r, sh}, Cg.Cg.Scrut.unit{}, hs, st, L, es, Hp.V.word(U32.to_nat(U32.sub(w, sh)), U32.shrn(bits, U32.to_nat(sh))), Bk.Term.Lab{Pg.Program.name.unit()}, q, rest, os, p_args, rs_caller, sp, fs, bd, loop_in,
         eenv, erest, eown, hsx, hscs, hnp, hlv, hnm, hsg, hrtr, hrt0, hc1, hc2,
         K.bool.and_i(Bool.not(El.Quan.live(Bk.Quan.Q1{})) || El.Eval.vals(Hp.Cx.ds(x), Hp.V.word(U32.to_nat(U32.sub(w, sh)), U32.shrn(bits, U32.to_nat(sh))), False{}), El.Eval.vals(Hp.Cx.ds(x), Bk.Term.Lab{Pg.Program.name.unit()}, False{}), K.bool.or_r(Bool.not(El.Quan.live(Bk.Quan.Q1{})), El.Eval.vals(Hp.Cx.ds(x), Hp.V.word(U32.to_nat(U32.sub(w, sh)), U32.shrn(bits, U32.to_nat(sh))), False{}), IP.st.vword.vals(Hp.Cx.ds(x), U32.to_nat(U32.sub(w, sh)), U32.shrn(bits, U32.to_nat(sh)))), {==}),
-        {==}, {==}, {==}, {==}, hq, hhd, hw2, er, tb, hfr, her)
+        {==}, {==}, hrt0, {==}, hq, hhd, hw2, er, tb, hfr, her)
 
 def tg1b.pwt.go(+x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +nregs: Nat, +ctx: Cg.Cg.Ctx, +sbody: Bk.Term,
   +env: List<&2, Nat>, +scruts: List<&2, Cg.Cg.Scrut>, +owned: List<&2, Nat>, +next_p: Nat, +nr: Nat,

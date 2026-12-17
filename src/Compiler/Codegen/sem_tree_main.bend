@@ -131,6 +131,10 @@ def stm.ScRt1(s: Cg.Cg.Scrut, +st: Cr.Cir.State, +rs: List<&2, Hp.Rt>) -> Bool:
       stm.RtInB(rs, st, Lg.St.reg(st, rh)) && stm.RtInB(rs, st, Lg.St.reg(st, rt))
     case Cg.Cg.Scrut.con_tail{+rt}:
       stm.RtInB(rs, st, Lg.St.reg(st, rt))
+    case Cg.Cg.Scrut.word_tail{+r, _}:
+      stm.RtInB(rs, st, Lg.St.reg(st, r))
+    case Cg.Cg.Scrut.word_val{+r, _}:
+      stm.RtInB(rs, st, Lg.St.reg(st, r))
     case _:
       True{}
 
