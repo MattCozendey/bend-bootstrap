@@ -33,13 +33,14 @@ Checked counts (`chkdefs FILE --quick --keep-going`, working tree of the last co
 ret 693+7/0, unpack 679/0, sem_loop 114/0, runs_as_eval 215/0, call 902/6,
 walk_go 8/0, walk_app 88/0, walk_prj 71/0. sem_expr 417/3 (NOT committed, see below).
 
-`?TODO` holes (14): ret 2 (`pack_con`, `pack_wcon` in `rt.tp.dispatch_j`), unpack 2
-(`up.tot_word_case`, `up.tot_con_case`), walk_prj 4 (`wp.after_unpack`, `wp.fast_con/nat/word`),
+`?TODO` holes (13): ret 2 (`pack_con`, `pack_wcon` in `rt.tp.dispatch_j`), unpack 1
+(`up.tot_con_case`, the last piece of `R.unpack.spec`), walk_prj 4 (`wp.after_unpack`, `wp.fast_con/nat/word`),
 walk_go 1 (App case of `wg.go`), copy_slow 1 (build loop), runs_as_eval 3 (`cg.bodies.ok`,
 `cg.round.safe`, `cg.round.tot`). Plus 14 unfilled `se.op.*` laws and 6 failing call defs.
-unpack.bend: 688/0 after `e2179be` (u32 and nat arms proven). sem_expr 420/0 after `82d7ce2`.
+unpack.bend: 698/0 after `9c8bf6b` (u32, nat and word arms proven). sem_expr 420/0 after `82d7ce2`.
 
-Word arm recipe (`up.tot_word_case`, next to do; w = Fd2, bits = Fd3, `Hp.view.word` gives
+Word arm: DONE (`up.tot_word_case`, `up.word_finish`). Templates and the generator are in
+`tools/proofgen/` (`gen_word.py` fills state-link chains). Old recipe kept for reference ( w = Fd2, bits = Fd3, `Hp.view.word` gives
 word.ok and t == V.word(to_nat w, bits)). Case on `U32.is_zero(w)` as in `up.tot_nat_case`.
 - w = 0: copy `up.tot_nat_run0` (prefix also sets reg 6 = f3(g0)); labels wnil/unit.
 - w > 0: target V.word(1n+n, bits) = Tup{Q1, Lab wcon, Tup{Q1, bit(is_ne(and(bits,1),0)),
