@@ -29,6 +29,7 @@ import ../image/impl.bend as IP
 import ./nth.bend as RN
 import ./prims.bend as PR
 import ./copy.bend as P
+import ./copy_sem.bend as CS
 
 # =============================================================================
 # Section 1: the loop's pieces
@@ -5422,6 +5423,219 @@ def lp.p.k_dyn(+funcs: List<&2, Cr.Cir.Func>, +e: lp.E, +g: Nat,
   kf(M2, fr, nx, pg, Nil{}, s, s, U32.from_nat(k), n, U32.from_nat(cjk), a11, a12, a13, hgi2, hgd2, hA, hB, hf1s, h0, hk2, hko, hout, hw2, {==},
     lp.p.bud0(List.length(&2, U32, nw), lp.tc(P), rsv, P.cp.tcells(lp.t(e)), hbud))
 
+# the cells that the read of a source visits are in the loop's view
+def lp.p.allw_in(cs: List<&2, U32>, +e: lp.E, +h: {Hp.V.all.in(cs, lp.x(e), lp.st0(e), lp.L0(e)) == True{} : Bool}) ->
+  {lp.AllW(cs, e, Nil{}) == True{} : Bool}:
+  match cs:
+    case Nil{}:
+      {==}
+    case Con{+z, +rest}:
+      +x = lp.x(e)
+      K.bool.and_i(lp.InW(e, Nil{}, z), lp.AllW(rest, e, Nil{}),
+        K.bool.and_l(Hp.V.in(x, lp.st0(e), lp.L0(e), z), Hp.V.all.in(rest, x, lp.st0(e), lp.L0(e)), h),
+        lp.p.allw_in(rest, e, K.bool.and_r(Hp.V.in(x, lp.st0(e), lp.L0(e), z), Hp.V.all.in(rest, x, lp.st0(e), lp.L0(e)), h)))
+
+# a source's read, G levels deep, is the one g levels deep: it agrees on a
+# heap with GD and stays in the loop's view
+def lp.p.vw(+e: lp.E, +g: Nat, +G: Nat, +s: U32, +M: Cr.Cir.Cells, +hgd: lp.GD(e, M),
+  +hin: {Hp.V.all.in(Hp.V.cells(g, lp.m0(e), s), lp.x(e), lp.st0(e), lp.L0(e)) == True{} : Bool},
+  +hmore: {Hp.V.cells(G, lp.m0(e), s) == Hp.V.cells(g, lp.m0(e), s) : List<&2, U32>}) ->
+  {Hp.Agree(Hp.V.cells(G, lp.m0(e), s), lp.m0(e), M) == True{} : Bool} & {lp.AllW(Hp.V.cells(G, M, s), e, Nil{}) == True{} : Bool}:
+  +m0 = lp.m0(e)
+  +Cg = Hp.V.cells(g, m0, s)
+  +CG = Hp.V.cells(G, m0, s)
+  +ag = P.cp.agree_of_same_in(Cg, lp.L0(e), lp.x(e), lp.st0(e), M, hin, lp.k.gd_ag(e, M, hgd))
+  +agG = {(%Equal.sym(List<&2, U32>, CG, Cg, hmore) : {Hp.Agree(_, m0, M) == True{} : Bool}; ag) : {Hp.Agree(CG, m0, M) == True{} : Bool}}
+  +ec = P.cp.vcells_frame(G, m0, M, s, agG)
+  +aw = lp.p.allw_in(Cg, e, hin)
+  +ecM = Equal.trans(List<&2, U32>, Hp.V.cells(G, M, s), CG, Cg, ec, hmore)
+  (agG, (%Equal.sym(List<&2, U32>, Hp.V.cells(G, M, s), Cg, ecM) : {lp.AllW(_, e, Nil{}) == True{} : Bool}; aw))
+
+# a term piece's Out from its read and its V.rc
+def lp.p.outt(+e: lp.E, +u: Bk.Term, +G: Nat, +o: U32, +cj: Nat, +m: Cr.Cir.Cells,
+  +et: {Hp.V.tm(G, lp.x(e), m, o, cj) == Some{lp.out(e, u, cj)} : Maybe<&2, Bk.Term>},
+  +er: {Hp.V.rc(G, m, o, cj) == True{} : Bool}) -> lp.Out(e, lp.Pc.t{u}, G, o, cj, m):
+  +R : lp.T2 = lp.T2{Some{lp.out(e, u, cj)}, True{}}
+  %Equal.sym(Maybe<&2, Bk.Term>, Hp.V.tm(G, lp.x(e), m, o, cj), Some{lp.out(e, u, cj)}, et) : {lp.T2{_, Hp.V.rc(G, m, o, cj)} == R : lp.T2}
+  %Equal.sym(Bool, Hp.V.rc(G, m, o, cj), True{}, er) : {lp.T2{Some{lp.out(e, u, cj)}, _} == R : lp.T2}
+  {==}
+
+# a shared term piece, read at the call: its copy is itself
+def lp.p.sh_t(+e: lp.E, +g: Nat, +u: Bk.Term, +s: U32, +cjk: Nat,
+  +ev: {Hp.V.tm(g, lp.x(e), lp.m0(e), s, lp.D(e, cjk)) == Some{u} : Maybe<&2, Bk.Term>},
+  +hfv: {U32.is_lt(Hp.Fv(lp.m0(e), s), 524287) == True{} : Bool},
+  +hle: {Nat.is_le(U32.to_nat(Hp.Fv(lp.m0(e), s)), cjk) == True{} : Bool},
+  +hds: {Nat.is_le(List.length(&2, A.Ag, lp.es(e)), lp.d0(e)) || Hp.Fl(lp.m0(e), s, Mc.F.static()) == True{} : Bool}) ->
+  lp.Out(e, lp.Pc.t{u}, Nat.add(g, lp.N0(e)), s, cjk, lp.m0(e)):
+  +x = lp.x(e)
+  +m0 = lp.m0(e)
+  +d0 = lp.d0(e)
+  +N0 = lp.N0(e)
+  +ev2 = {(%Z.add.comm(cjk, d0) : {Hp.V.tm(g, x, m0, s, _) == Some{u} : Maybe<&2, Bk.Term>}; ev) :
+    {Hp.V.tm(g, x, m0, s, Nat.add(d0, cjk)) == Some{u} : Maybe<&2, Bk.Term>}}
+  +sv = P.cp.share_view(g, x, m0, s, d0, cjk, u, lp.es(e), hfv, hle, hds, ev2)
+  +rc = Hp.view.rc_fv(g, x, m0, s, cjk, lp.D(e, cjk), u, hfv, hle, ev)
+  lp.p.outt(e, u, Nat.add(g, N0), s, cjk, m0, Hp.view.more(g, N0, x, m0, s, cjk, lp.out(e, u, cjk), sv),
+    Hp.view.rc_more(g, N0, m0, s, cjk, rc))
+
+# a shared auxiliary piece, read at the call: its copy is itself
+def lp.p.sh_a(+e: lp.E, +f: Nat, +tg: U32, +a: Bk.Term, +b: Bk.Term, +s: U32, +cjk: Nat,
+  +hsrc: lp.Src(e, lp.Pc.a{tg, a, b}, 1n+f, s, cjk),
+  +hfv: {U32.is_lt(Hp.Fv(lp.m0(e), s), 524287) == True{} : Bool},
+  +hle: {Nat.is_le(U32.to_nat(Hp.Fv(lp.m0(e), s)), cjk) == True{} : Bool},
+  +hds: {Nat.is_le(List.length(&2, A.Ag, lp.es(e)), lp.d0(e)) || Hp.Fl(lp.m0(e), s, Mc.F.static()) == True{} : Bool}) ->
+  lp.Out(e, lp.Pc.a{tg, a, b}, Nat.add(1n+f, lp.N0(e)), s, cjk, lp.m0(e)) &
+    {Hp.V.cells(Nat.add(1n+f, lp.N0(e)), lp.m0(e), s) == Hp.V.cells(1n+f, lp.m0(e), s) : List<&2, U32>}:
+  +x = lp.x(e)
+  +m0 = lp.m0(e)
+  +d0 = lp.d0(e)
+  +N0 = lp.N0(e)
+  +F = Nat.add(f, N0)
+  +d2 = lp.dk(lp.bk(U32.to_nat(tg), 2n), cjk)
+  +bk2 = Hs.Tbl.bind(tg, 2n)
+  +s2 = Hp.Fd(2n, m0, s)
+  +s3 = Hp.Fd(3n, m0, s)
+  lp.u3({Bool.and(Hp.V.aux.chk(m0, s, tg), lp.axt(tg)) == True{} : Bool},
+    {Hp.V.tm(f, x, m0, s2, lp.D(e, d2)) == Some{a} : Maybe<&2, Bk.Term>},
+    {Hp.V.tm(f, x, m0, s3, lp.D(e, cjk)) == Some{b} : Maybe<&2, Bk.Term>},
+    (lp.Out(e, lp.Pc.a{tg, a, b}, Nat.add(1n+f, N0), s, cjk, m0) &
+      {Hp.V.cells(Nat.add(1n+f, N0), m0, s) == Hp.V.cells(1n+f, m0, s) : List<&2, U32>}),
+    lp.k.asrc(e, tg, a, b, f, s, cjk, hsrc),
+    h1 => ea => eb => (
+      +hac = K.bool.and_l(Hp.V.aux.chk(m0, s, tg), lp.axt(tg), h1)
+      +hax = K.bool.and_r(Hp.V.aux.chk(m0, s, tg), lp.axt(tg), h1)
+      +ed2 = Equal.trans(Nat, d2, Nat.add(lp.bk(U32.to_nat(tg), 2n), cjk), Nat.add(cjk, bk2), lp.dk_add(lp.bk(U32.to_nat(tg), 2n), cjk),
+        Equal.trans(Nat, Nat.add(lp.bk(U32.to_nat(tg), 2n), cjk), Nat.add(bk2, cjk), Nat.add(cjk, bk2),
+          Equal.cong(Nat, Nat, z => Nat.add(z, cjk), lp.bk(U32.to_nat(tg), 2n), bk2, lp.bk_bind(tg, lp.k.axt_lt(tg, hax), 2n, {==})),
+          Z.add.comm(bk2, cjk)))
+      +eD2 = Equal.trans(Nat, Nat.add(d2, d0), Nat.add(d0, d2), Nat.add(d0, Nat.add(cjk, bk2)), Z.add.comm(d2, d0),
+        Equal.cong(Nat, Nat, z => Nat.add(d0, z), d2, Nat.add(cjk, bk2), ed2))
+      +ea2 = {(%eD2 : {Hp.V.tm(f, x, m0, s2, _) == Some{a} : Maybe<&2, Bk.Term>}; ea) :
+        {Hp.V.tm(f, x, m0, s2, Nat.add(d0, Nat.add(cjk, bk2))) == Some{a} : Maybe<&2, Bk.Term>}}
+      +eb2 = {(%Z.add.comm(cjk, d0) : {Hp.V.tm(f, x, m0, s3, _) == Some{b} : Maybe<&2, Bk.Term>}; eb) :
+        {Hp.V.tm(f, x, m0, s3, Nat.add(d0, cjk)) == Some{b} : Maybe<&2, Bk.Term>}}
+      lp.u2({Hp.V.tm(f, x, m0, s2, Nat.add(cjk, bk2)) == Some{C.Canon.term(El.Term.subst(a, lp.ts(e), Nat.add(cjk, bk2)), Nat.add(cjk, bk2))} : Maybe<&2, Bk.Term>},
+        {Hp.V.tm(f, x, m0, s3, cjk) == Some{C.Canon.term(El.Term.subst(b, lp.ts(e), cjk), cjk)} : Maybe<&2, Bk.Term>},
+        (lp.Out(e, lp.Pc.a{tg, a, b}, Nat.add(1n+f, N0), s, cjk, m0) &
+          {Hp.V.cells(Nat.add(1n+f, N0), m0, s) == Hp.V.cells(1n+f, m0, s) : List<&2, U32>}),
+        P.cp.share_aux_view(f, x, m0, s, tg, d0, cjk, a, b, lp.es(e), hax, hac, hfv, hle, hds, ea2, eb2),
+        +p2 => +p3 => (
+          +q2 = {(%Equal.sym(Nat, d2, Nat.add(cjk, bk2), ed2) :
+              {Hp.V.tm(f, x, m0, s2, _) == Some{C.Canon.term(El.Term.subst(a, lp.ts(e), _), _)} : Maybe<&2, Bk.Term>}; p2) :
+            {Hp.V.tm(f, x, m0, s2, d2) == Some{lp.out(e, a, d2)} : Maybe<&2, Bk.Term>}}
+          +q3 = {p3 : {Hp.V.tm(f, x, m0, s3, cjk) == Some{lp.out(e, b, cjk)} : Maybe<&2, Bk.Term>}}
+          +t2 = Hp.view.more(f, N0, x, m0, s2, d2, lp.out(e, a, d2), q2)
+          +t3 = Hp.view.more(f, N0, x, m0, s3, cjk, lp.out(e, b, cjk), q3)
+          +rc = CS.cs.aux_rc(F, x, m0, s, tg, cjk, d2, cjk, lp.out(e, a, d2), lp.out(e, b, cjk), hax, hac, hfv, hle, t2, t3)
+          +R : lp.T4 = lp.T4{True{}, Some{lp.out(e, a, d2)}, Some{lp.out(e, b, cjk)}, True{}}
+          +ho = {(%Equal.sym(Bool, Hp.V.aux.chk(m0, s, tg), True{}, hac) :
+              {lp.T4{_, Hp.V.tm(F, x, m0, s2, d2), Hp.V.tm(F, x, m0, s3, cjk), Hp.V.rc(1n+F, m0, s, cjk)} == R : lp.T4};
+            %Equal.sym(Maybe<&2, Bk.Term>, Hp.V.tm(F, x, m0, s2, d2), Some{lp.out(e, a, d2)}, t2) :
+              {lp.T4{True{}, _, Hp.V.tm(F, x, m0, s3, cjk), Hp.V.rc(1n+F, m0, s, cjk)} == R : lp.T4};
+            %Equal.sym(Maybe<&2, Bk.Term>, Hp.V.tm(F, x, m0, s3, cjk), Some{lp.out(e, b, cjk)}, t3) :
+              {lp.T4{True{}, Some{lp.out(e, a, d2)}, _, Hp.V.rc(1n+F, m0, s, cjk)} == R : lp.T4};
+            %Equal.sym(Bool, Hp.V.rc(1n+F, m0, s, cjk), True{}, rc) :
+              {lp.T4{True{}, Some{lp.out(e, a, d2)}, Some{lp.out(e, b, cjk)}, _} == R : lp.T4};
+            {==}) : lp.Out(e, lp.Pc.a{tg, a, b}, Nat.add(1n+f, N0), s, cjk, m0)}
+          (ho, CS.cs.aux_cells_more(f, N0, x, m0, s, d2, cjk, lp.out(e, a, d2), lp.out(e, b, cjk), q2, q3))))))
+
+# a shared piece's Out at the call, and its cells G levels deep
+def lp.p.sh0(+e: lp.E, +P: lp.Pc, +g: Nat, +s: U32, +cjk: Nat, +hsrc: lp.Src(e, P, g, s, cjk),
+  +hfv: {U32.is_lt(Hp.Fv(lp.m0(e), s), 524287) == True{} : Bool},
+  +hle: {Nat.is_le(U32.to_nat(Hp.Fv(lp.m0(e), s)), cjk) == True{} : Bool},
+  +hds: {Nat.is_le(List.length(&2, A.Ag, lp.es(e)), lp.d0(e)) || Hp.Fl(lp.m0(e), s, Mc.F.static()) == True{} : Bool}) ->
+  lp.Out(e, P, Nat.add(g, lp.N0(e)), s, cjk, lp.m0(e)) & {Hp.V.cells(Nat.add(g, lp.N0(e)), lp.m0(e), s) == Hp.V.cells(g, lp.m0(e), s) : List<&2, U32>}:
+  match P:
+    case lp.Pc.t{+u}:
+      (lp.p.sh_t(e, g, u, s, cjk, hsrc, hfv, hle, hds), P.cp.vcells_more(g, lp.N0(e), lp.x(e), lp.m0(e), s, lp.D(e, cjk), u, hsrc))
+    case lp.Pc.a{+tg, +a, +b}:
+      match g:
+        case 0n:
+          lp.src0(lp.Out(e, lp.Pc.a{tg, a, b}, Nat.add(0n, lp.N0(e)), s, cjk, lp.m0(e)) &
+            {Hp.V.cells(Nat.add(0n, lp.N0(e)), lp.m0(e), s) == Hp.V.cells(0n, lp.m0(e), s) : List<&2, U32>},
+            e, lp.Pc.a{tg, a, b}, s, cjk, hsrc)
+        case 1n+f:
+          lp.p.sh_a(e, f, tg, a, b, s, cjk, hsrc, hfv, hle, hds)
+
+# from the Out at the call to the Out on M (a heap with GD), with AllW
+def lp.p.fin(+e: lp.E, +P: lp.Pc, +g: Nat, +s: U32, +cjk: Nat, +M: Cr.Cir.Cells, +hgd: lp.GD(e, M),
+  +hsrc: lp.Src(e, P, g, s, cjk),
+  +hin: {Hp.V.all.in(Hp.V.cells(g, lp.m0(e), s), lp.x(e), lp.st0(e), lp.L0(e)) == True{} : Bool},
+  pr: lp.Out(e, P, Nat.add(g, lp.N0(e)), s, cjk, lp.m0(e)) & {Hp.V.cells(Nat.add(g, lp.N0(e)), lp.m0(e), s) == Hp.V.cells(g, lp.m0(e), s) : List<&2, U32>}) ->
+  lp.Out(e, P, Nat.add(g, lp.N0(e)), s, cjk, M) & {lp.AllW(Hp.V.cells(Nat.add(g, lp.N0(e)), M, s), e, Nil{}) == True{} : Bool}:
+  (ho, hm) = pr
+  +G = Nat.add(g, lp.N0(e))
+  +m0 = lp.m0(e)
+  -Gl = lp.Out(e, P, G, s, cjk, M) & {lp.AllW(Hp.V.cells(G, M, s), e, Nil{}) == True{} : Bool}
+  lp.u2({Hp.Agree(Hp.V.cells(G, m0, s), m0, M) == True{} : Bool}, {lp.AllW(Hp.V.cells(G, M, s), e, Nil{}) == True{} : Bool}, Gl,
+    lp.p.vw(e, g, G, s, M, hgd, hin, hm),
+    +ha => +hw => (lp.k.out_fr(e, P, G, s, cjk, m0, M, lp.k.src_pa(e, P, g, s, cjk, hsrc), ha, ho), hw))
+
+# the cell s agrees at the call and on M
+def lp.p.sm(+e: lp.E, +g: Nat, +P: lp.Pc, +s: U32, +cj: Nat, +M: Cr.Cir.Cells, +hgd: lp.GD(e, M), +hsrc: lp.Src(e, P, g, s, cj),
+  +hin: {Hp.V.all.in(Hp.V.cells(g, lp.m0(e), s), lp.x(e), lp.st0(e), lp.L0(e)) == True{} : Bool}) ->
+  {Hp.V.same(lp.m0(e), M, s) == True{} : Bool}:
+  +x = lp.x(e)
+  +m0 = lp.m0(e)
+  +hv = lp.p.s_in(e, g, P, s, cj, hsrc, hin)
+  +hor = P.cp.or_elim(K.Mem(lp.L0(e), s), Hp.V.img(x, m0, s), {K.Mem(lp.L0(e), s) || U32.is_le(s, Hp.Cx.im(x)) == True{} : Bool}, hv,
+    hm => K.bool.or_l(K.Mem(lp.L0(e), s), U32.is_le(s, Hp.Cx.im(x)), hm),
+    hi => K.bool.or_r(K.Mem(lp.L0(e), s), U32.is_le(s, Hp.Cx.im(x)),
+      K.bool.and_r(Bool.not(U32.is_zero(s)), U32.is_le(s, Hp.Cx.im(x)),
+        K.bool.and_l(Bool.not(U32.is_zero(s)) && U32.is_le(s, Hp.Cx.im(x)), Hp.Fl(m0, s, Mc.F.static()), hi))))
+  P.cp.same_in_at(lp.L0(e), x, m0, M, lp.k.gd_ag(e, M, hgd), s, hor)
+
+# a bound Var, read at the call: its copy is itself
+def lp.p.bv0(+e: lp.E, +P: lp.Pc, +g: Nat, +s: U32, +cjk: Nat, +hsrc: lp.Src(e, P, g, s, cjk),
+  +etg: {Hp.Tg(lp.m0(e), s) == 0 : U32},
+  +hfv: {U32.is_zero(Hp.Fv(lp.m0(e), s)) == False{} : Bool},
+  +hlt: {Nat.is_lt(U32.to_nat(Hp.Fd(2n, lp.m0(e), s)), cjk) == True{} : Bool}) ->
+  lp.Out(e, P, Nat.add(g, lp.N0(e)), s, cjk, lp.m0(e)) & {Hp.V.cells(Nat.add(g, lp.N0(e)), lp.m0(e), s) == Hp.V.cells(g, lp.m0(e), s) : List<&2, U32>}:
+  match P:
+    case lp.Pc.t{+u}:
+      match g:
+        case 0n:
+          lp.src0(lp.Out(e, lp.Pc.t{u}, Nat.add(0n, lp.N0(e)), s, cjk, lp.m0(e)) &
+            {Hp.V.cells(Nat.add(0n, lp.N0(e)), lp.m0(e), s) == Hp.V.cells(0n, lp.m0(e), s) : List<&2, U32>},
+            e, lp.Pc.t{u}, s, cjk, hsrc)
+        case 1n+f:
+          +x = lp.x(e)
+          +m0 = lp.m0(e)
+          +N0 = lp.N0(e)
+          +D = lp.D(e, cjk)
+          +i = U32.to_nat(Hp.Fd(2n, m0, s))
+          +eu = P.cp.vtm_var(1n+f, x, m0, s, D, u, hsrc, etg, hfv)
+          +et0 = CS.cs.var_depth(1n+f, x, m0, s, D, cjk, u, hsrc, etg, hfv)
+          +eo = {(%Equal.sym(Bk.Term, u, Bk.Term.Var{i}, eu) : {lp.out(e, _, cjk) == _ : Bk.Term};
+            P.cp.canon_subst_var_lt(i, lp.ts(e), cjk, hlt)) : {lp.out(e, u, cjk) == u : Bk.Term}}
+          +et = Equal.trans(Maybe<&2, Bk.Term>, Hp.V.tm(1n+f, x, m0, s, cjk), Some{u}, Some{lp.out(e, u, cjk)}, et0,
+            Equal.cong(Bk.Term, Maybe<&2, Bk.Term>, z => Some{z}, u, lp.out(e, u, cjk), Equal.sym(Bk.Term, lp.out(e, u, cjk), u, eo)))
+          +rc = CS.cs.rc_var(f, m0, s, cjk, etg, hlt)
+          (lp.p.outt(e, u, Nat.add(1n+f, N0), s, cjk, m0, Hp.view.more(1n+f, N0, x, m0, s, cjk, lp.out(e, u, cjk), et),
+              Hp.view.rc_more(1n+f, N0, m0, s, cjk, rc)),
+            P.cp.vcells_more(1n+f, N0, x, m0, s, D, u, hsrc))
+    case lp.Pc.a{+tg, +a, +b}:
+      match g:
+        case 0n:
+          lp.src0(lp.Out(e, lp.Pc.a{tg, a, b}, Nat.add(0n, lp.N0(e)), s, cjk, lp.m0(e)) &
+            {Hp.V.cells(Nat.add(0n, lp.N0(e)), lp.m0(e), s) == Hp.V.cells(0n, lp.m0(e), s) : List<&2, U32>},
+            e, lp.Pc.a{tg, a, b}, s, cjk, hsrc)
+        case 1n+f:
+          -Gl = lp.Out(e, lp.Pc.a{tg, a, b}, Nat.add(1n+f, lp.N0(e)), s, cjk, lp.m0(e)) &
+            {Hp.V.cells(Nat.add(1n+f, lp.N0(e)), lp.m0(e), s) == Hp.V.cells(1n+f, lp.m0(e), s) : List<&2, U32>}
+          +m0 = lp.m0(e)
+          lp.u3({Bool.and(Hp.V.aux.chk(m0, s, tg), lp.axt(tg)) == True{} : Bool},
+            {Hp.V.tm(f, lp.x(e), m0, Hp.Fd(2n, m0, s), lp.D(e, lp.dk(lp.bk(U32.to_nat(tg), 2n), cjk))) == Some{a} : Maybe<&2, Bk.Term>},
+            {Hp.V.tm(f, lp.x(e), m0, Hp.Fd(3n, m0, s), lp.D(e, cjk)) == Some{b} : Maybe<&2, Bk.Term>}, Gl,
+            lp.k.asrc(e, tg, a, b, f, s, cjk, hsrc),
+            h1 => _ => _ => (
+              +hac = K.bool.and_l(Hp.V.aux.chk(m0, s, tg), lp.axt(tg), h1)
+              +hax = K.bool.and_r(Hp.V.aux.chk(m0, s, tg), lp.axt(tg), h1)
+              +e0 = Equal.trans(U32, 0, Hp.Tg(m0, s), tg, Equal.sym(U32, Hp.Tg(m0, s), 0, etg), P.cp.aux_chk_tg(m0, s, tg, hac))
+              P.cp.or_elim(U32.is_eq(tg, 23), U32.is_eq(tg, 24), Gl, hax,
+                h23 => K.bool.tf(Gl, Equal.cong(U32, Bool, z => U32.is_zero(z), 0, 23, Equal.trans(U32, 0, tg, 23, e0, P.cp.u32_is_eq_ok(tg, 23, h23)))),
+                h24 => K.bool.tf(Gl, Equal.cong(U32, Bool, z => U32.is_zero(z), 0, 24, Equal.trans(U32, 0, tg, 24, e0, P.cp.u32_is_eq_ok(tg, 24, h24)))))))
+
 # the copy of a shared source is the source itself, read at the depth cjk
 def lp.p.sh_sem(+funcs: List<&2, Cr.Cir.Func>, +e: lp.E, +g: Nat,
   +P: lp.Pc, +s: U32, +n: U32, +k: Nat, +cj: Nat, +cjk: Nat,
@@ -5447,7 +5661,22 @@ def lp.p.sh_sem(+funcs: List<&2, Cr.Cir.Func>, +e: lp.E, +g: Nat,
   +hcs: {Lg.St.is_cell(lp.Sv(e, m, fr, nx, pg), s) == True{} : Bool},
   +h1: {U32.is_lt(Hp.Fv(lp.m1(m, n, k), s), Mc.F.fv_max()) && U32.is_le(Hp.Fv(lp.m1(m, n, k), s), U32.from_nat(cjk)) == True{} : Bool}) ->
   lp.Out(e, P, Nat.add(g, lp.N0(e)), s, cjk, lp.m1(m, n, k)) & {lp.AllW(Hp.V.cells(Nat.add(g, lp.N0(e)), lp.m1(m, n, k), s), e, Nil{}) == True{} : Bool}:
-  ?TODO
+  +x = lp.x(e)
+  +m0 = lp.m0(e)
+  +M = lp.m1(m, n, k)
+  +hn : {K.Mem(lp.LA(e, nw), n) == True{} : Bool} =
+    (%Equal.sym(List<&2, U32>, lp.LA(e, nw), List.append(&2, U32, A, Con{n, B}), hla) : {K.Mem(_, n) == True{} : Bool};
+      lp.mem_app_mid(A, n, B))
+  +hgdM = lp.p.gd_m1(e, m, fr, nx, pg, nw, n, k, hgi, hgd, hn, hnl)
+  +ef0 = lp.p.f0s(e, g, P, s, cjk, M, hgdM, hsrc, hin)
+  +h1b = {(%ef0 : {U32.is_lt(U32.shrn(_, 13n), Mc.F.fv_max()) && U32.is_le(U32.shrn(_, 13n), U32.from_nat(cjk)) == True{} : Bool}; h1) :
+    {U32.is_lt(Hp.Fv(m0, s), 524287) && U32.is_le(Hp.Fv(m0, s), U32.from_nat(cjk)) == True{} : Bool}}
+  +hfv = K.bool.and_l(U32.is_lt(Hp.Fv(m0, s), 524287), U32.is_le(Hp.Fv(m0, s), U32.from_nat(cjk)), h1b)
+  +hleu = K.bool.and_r(U32.is_lt(Hp.Fv(m0, s), 524287), U32.is_le(Hp.Fv(m0, s), U32.from_nat(cjk)), h1b)
+  +hle = HpV.view.nat.le_from_T(U32.to_nat(Hp.Fv(m0, s)), cjk,
+    N.le_trans(U32.to_nat(Hp.Fv(m0, s)), U32.to_nat(U32.from_nat(cjk)), cjk,
+      HpV.view.u32.le_to_nat(Hp.Fv(m0, s), U32.from_nat(cjk), hleu), CS.cs.tn_le(cjk)))
+  lp.p.fin(e, P, g, s, cjk, M, hgdM, hsrc, hin, lp.p.sh0(e, P, g, s, cjk, hsrc, hfv, hle, hds))
 
 # the copy of a bound Var is the Var itself
 def lp.p.bv_sem(+funcs: List<&2, Cr.Cir.Func>, +e: lp.E, +g: Nat,
@@ -5476,7 +5705,36 @@ def lp.p.bv_sem(+funcs: List<&2, Cr.Cir.Func>, +e: lp.E, +g: Nat,
   +h2: {U32.is_eq(Hp.Tg(lp.m1(m, n, k), s), Mc.T.var()) == True{} : Bool},
   +h3: {U32.is_lt(Hp.Fd(2n, lp.m1(m, n, k), s), U32.from_nat(cjk)) == True{} : Bool}) ->
   lp.Out(e, P, Nat.add(g, lp.N0(e)), s, cjk, lp.m1(m, n, k)) & {lp.AllW(Hp.V.cells(Nat.add(g, lp.N0(e)), lp.m1(m, n, k), s), e, Nil{}) == True{} : Bool}:
-  ?TODO
+  +x = lp.x(e)
+  +m0 = lp.m0(e)
+  +M = lp.m1(m, n, k)
+  +hn : {K.Mem(lp.LA(e, nw), n) == True{} : Bool} =
+    (%Equal.sym(List<&2, U32>, lp.LA(e, nw), List.append(&2, U32, A, Con{n, B}), hla) : {K.Mem(_, n) == True{} : Bool};
+      lp.mem_app_mid(A, n, B))
+  +hgdM = lp.p.gd_m1(e, m, fr, nx, pg, nw, n, k, hgi, hgd, hn, hnl)
+  +ef0 = lp.p.f0s(e, g, P, s, cjk, M, hgdM, hsrc, hin)
+  +hsm = lp.p.sm(e, g, P, s, cjk, M, hgdM, hsrc, hin)
+  +ef2 = HpV.agree.same.f2(m0, M, s, hsm)
+  +etgM = P.cp.u32_is_eq_ok(Hp.Tg(M, s), 0, h2)
+  +etg = {(%ef0 : {U32.and(_, 63) == 0 : U32}; etgM) : {Hp.Tg(m0, s) == 0 : U32}}
+  +fvM = Hp.Fv(M, s)
+  +hfvM = K.bool.case(U32.is_zero(fvM), {U32.is_zero(fvM) == False{} : Bool},
+    hz => (
+      +ez = P.cp.u32_is_eq_ok(fvM, 0, hz)
+      +ht = K.bool.and_i(U32.is_lt(fvM, Mc.F.fv_max()), U32.is_le(fvM, U32.from_nat(cjk)),
+        (%Equal.sym(U32, fvM, 0, ez) : {U32.is_lt(_, Mc.F.fv_max()) == True{} : Bool}; {==}),
+        (%Equal.sym(U32, fvM, 0, ez) : {U32.is_le(_, U32.from_nat(cjk)) == True{} : Bool};
+          HpV.view.u32.of_nat_le(0, U32.from_nat(cjk), N.le_zero(U32.to_nat(U32.from_nat(cjk))))))
+      K.bool.tf({U32.is_zero(fvM) == False{} : Bool},
+        Equal.trans(Bool, True{}, U32.is_lt(fvM, Mc.F.fv_max()) && U32.is_le(fvM, U32.from_nat(cjk)), False{},
+          Equal.sym(Bool, U32.is_lt(fvM, Mc.F.fv_max()) && U32.is_le(fvM, U32.from_nat(cjk)), True{}, ht), h1))),
+    hnz => hnz)
+  +hfv = {(%ef0 : {U32.is_zero(U32.shrn(_, 13n)) == False{} : Bool}; hfvM) : {U32.is_zero(Hp.Fv(m0, s)) == False{} : Bool}}
+  +h3b = {(%ef2 : {U32.is_lt(_, U32.from_nat(cjk)) == True{} : Bool}; h3) : {U32.is_lt(Hp.Fd(2n, m0, s), U32.from_nat(cjk)) == True{} : Bool}}
+  +hlt = P.cp.nat_lt_of_le_succ(U32.to_nat(Hp.Fd(2n, m0, s)), cjk,
+    N.le_trans(1n+U32.to_nat(Hp.Fd(2n, m0, s)), U32.to_nat(U32.from_nat(cjk)), cjk,
+      HpV.view.u32.lt_to_nat(Hp.Fd(2n, m0, s), U32.from_nat(cjk), h3b), CS.cs.tn_le(cjk)))
+  lp.p.fin(e, P, g, s, cjk, M, hgdM, hsrc, hin, lp.p.bv0(e, P, g, s, cjk, hsrc, etg, hfv, hlt))
 
 # the share case: the source is closed enough at the depth cjk
 def lp.p.c_share(+funcs: List<&2, Cr.Cir.Func>, +e: lp.E, +g: Nat, ih: lp.NT(funcs, e, g),
@@ -5575,6 +5833,48 @@ def lp.p.tput_seq(+funcs: List<&2, Cr.Cir.Func>, +ev: Cr.Cir.Expr, +rest: Cr.Cir
         Cr.Cir.op.eval(Cr.Cir.Op.eq{}, 3, 2), P.cp.eval_op(True{}, Cr.Cir.Op.eq{}, Mc.M.g(7n), Mc.M.c(2), st, 3, 2, h7, {==}), {==},
         Lg.tot.of_wp.go(funcs, True{}, Cr.Cir.Stmt.store{3n, Mc.M.g(8n), ev}, st, b, _ => x => Lg.Tot.go(funcs, True{}, rest, x, b, Q, H), H,
           P.cp.wp_store(funcs, True{}, 3n, Mc.M.g(8n), ev, st, b, _ => x => Lg.Tot.go(funcs, True{}, rest, x, b, Q, H), H, c, v, hc, hv, hi, t2)))))(h7, t)
+
+# a cell not in L is not in a sublist of L
+def lp.p.nsub(xs: List<&2, U32>, +L: List<&2, U32>, +o: U32,
+  +hs: {HpC.cnt.sub(xs, L) == True{} : Bool}, +hl: {K.Mem(L, o) == False{} : Bool}) -> {K.Mem(xs, o) == False{} : Bool}:
+  match xs:
+    case Nil{}:
+      {==}
+    case Con{+z, +rest}:
+      +hz = K.bool.and_l(K.Mem(L, z), HpC.cnt.sub(rest, L), hs)
+      +hr = K.bool.and_r(K.Mem(L, z), HpC.cnt.sub(rest, L), hs)
+      +hne : {U32.is_eq(z, o) == False{} : Bool} = K.bool.case(U32.is_eq(z, o), {U32.is_eq(z, o) == False{} : Bool},
+        heq => K.bool.tf({U32.is_eq(z, o) == False{} : Bool}, Equal.trans(Bool, True{}, K.Mem(L, o), False{},
+          Equal.sym(Bool, K.Mem(L, o), True{}, (%P.cp.u32_is_eq_ok(z, o, heq) : {K.Mem(L, _) == True{} : Bool}; hz)), hl)),
+        hf => hf)
+      +hn2 = lp.p.nsub(rest, L, o, hr, hl)
+      %Equal.sym(Bool, U32.is_eq(z, o), False{}, hne) : {Bool.or(_, K.Mem(rest, o)) == False{} : Bool}
+      %Equal.sym(Bool, K.Mem(rest, o), False{}, hn2) : {Bool.or(False{}, _) == False{} : Bool}
+      {==}
+
+# GD after a put into a fresh own cell o (not at the call, above the image)
+def lp.p.gd_put(+e: lp.E, +M: Cr.Cir.Cells, +o: U32, +cell: Cr.Cir.Cell, +hgd: lp.GD(e, M),
+  +hlt: {U32.is_lt(Hp.Cx.im(lp.x(e)), Hp.Cx.fi(lp.x(e))) == True{} : Bool},
+  +hfi: {U32.is_le(Hp.Cx.fi(lp.x(e)), o) == True{} : Bool},
+  +hl0: {K.Mem(lp.L0(e), o) == False{} : Bool}) -> lp.GD(e, Cr.Cir.Cells.set(M, o, cell)):
+  +x = lp.x(e)
+  +m0 = lp.m0(e)
+  +L0 = lp.L0(e)
+  +ns = lp.ns(e)
+  +M2 = Cr.Cir.Cells.set(M, o, cell)
+  +IC = P.cp.in_cells(L0, x)
+  +A1 = Hp.Agree(IC, m0, M)
+  +B1 = P.cp.same_f1(ns, m0, M)
+  +Hh = Hp.H(x, lp.st0(e), L0, lp.rs(e), lp.fs(e), lp.chf(e))
+  +H2 = Bool.and(Hh, Nat.is_le(List.length(&2, Hp.Rt, lp.rs(e)), 64n))
+  +ag = P.cp.same_in_trans(L0, x, m0, M, M2, lp.k.gd_ag(e, M, hgd), P.cp.same_in_put_fresh(L0, x, M, o, cell, hlt, hfi, hl0))
+  +sfm = K.bool.and_r(A1, B1, K.bool.and_l(Bool.and(A1, B1), H2, hgd))
+  +hh = K.bool.and_r(Bool.and(A1, B1), H2, hgd)
+  +hH = K.bool.and_l(Hh, Nat.is_le(List.length(&2, Hp.Rt, lp.rs(e)), 64n), hh)
+  +sub = P.cp.outer_nodes_info.p1(x, lp.st0(e), L0, lp.rs(e), lp.fs(e), lp.chf(e), hH)
+  +sf = P.cp.same_f1_trans(ns, m0, M, M2, sfm, P.cp.same_f1_put_not_mem(ns, M, o, cell, lp.p.nsub(ns, L0, o, sub, hl0)))
+  K.bool.and_i(Bool.and(Hp.Agree(IC, m0, M2), P.cp.same_f1(ns, m0, M2)), H2,
+    K.bool.and_i(Hp.Agree(IC, m0, M2), P.cp.same_f1(ns, m0, M2), ag, sf), hh)
 
 # a Var free in the copy: a local of the chain, or a poison
 def lp.p.c_fvar(+funcs: List<&2, Cr.Cir.Func>, +e: lp.E, +g: Nat, ih: lp.NT(funcs, e, g),
