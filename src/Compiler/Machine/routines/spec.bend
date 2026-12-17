@@ -366,6 +366,39 @@ def Walk.post(+x: Hp.Cx, +st: Cr.Cir.State, +st2: Cr.Cir.State, +L: List<&2, U32
     Nat.is_le(Stat(st2), Stat(st)) &&
     I.Mb.is(Lg.Reg(st2, Mc.R.wn()), U32.from_nat(List.length(&2, A.Ag, e2))) && Walk.res(x, st2, e2, ys2, w)
 
+# The unpack
+# ----------
+
+# the state st with the registers regs (a helper function runs in its own
+# frame: H holds of its state with the caller's registers)
+def Regs.with(st: Cr.Cir.State, +regs: List<&2, U32>) -> Cr.Cir.State:
+  match st:
+    case Cr.Cir.State{_, cells, free, next, first, image, pages, limit, input, out, outn}:
+      Cr.Cir.State{regs, cells, free, next, first, image, pages, limit, input, out, outn}
+
+# the registers that FN.unpack_pair's results go to: below n, apart
+def Unpack.outs(+o1: Nat, +o2: Nat, +o3: Nat, +o4: Nat, +n: Nat) -> Bool:
+  Nat.is_lt(o1, n) && Nat.is_lt(o2, n) && Nat.is_lt(o3, n) && Nat.is_lt(o4, n) &&
+    Bool.not(K.Has([o2, o3, o4], o1)) && Bool.not(K.Has([o3, o4], o2)) && Bool.not(Nat.is_eq(o3, o4))
+
+# the status ok and the quantity wb of an unpack of t: a pair Tup{p, a, b}
+# gives ok 2 and p's bits; any other term gives ok 1
+def Unpack.res(+ok: U32, +wb: U32, t: Bk.Term) -> Bool:
+  match t:
+    case Bk.Term.Tup{p, _, _}:
+      U32.is_eq(ok, 2) && U32.is_eq(wb, Mc.Img.quan(p))
+    case _:
+      U32.is_eq(ok, 1)
+
+# the roots after an unpack of t: a pair's parts a (in ra) and b (in rb), at
+# the depth 0, in front of rs; no new root for any other term
+def Unpack.rts(t: Bk.Term, +ra: U32, +rb: U32, rs: List<&2, Hp.Rt>) -> List<&2, Hp.Rt>:
+  match t:
+    case Bk.Term.Tup{_, a, b}:
+      Con{Hp.Rt{ra, 0n, a}, Con{Hp.Rt{rb, 0n, b}, rs}}
+    case _:
+      rs
+
 # The output and the input
 # ------------------------
 
@@ -730,6 +763,45 @@ law walk.spec:
   Lg.Tot.with(Funcs(extra), Walk.call(), st, Walk.budget(x, L, tt),
     st2 => &L2:List<&2, U32> -> &e2:List<&2, A.Ag> -> &ys2:List<&2, A.Ag> ->
       {Walk.post(x, st, st2, L, L2, rs, fs, chs, tt, e2, ys2, A.AM.walk(Hp.Cx.ds(x), tt, [], xs)) == True{} : Bool},
+    Lg.No)
+
+# LAW: FN.unpack_pair on the cell c in register s, which reads as t at the
+# depth 0 (no real variable free there), live or of the image, with H of st
+# under the registers sv (st's own, or the machine's when the caller is itself
+# a helper function): when t is a pair Tup{p, a, b} (a T.tup cell, or a
+# compact word, u32, nat or con value) its parts are two new owned roots, in
+# o3 and o4, o1 is 2 and o2 is p's bits; else o1 is 1. c keeps its pointer;
+# at most 3 cells are taken (out of memory only below them)
+law unpack.spec:
+  for +extra: List<&2, Cr.Cir.Func>
+  for +in_func: Bool
+  for +x: Hp.Cx
+  for +st: Cr.Cir.State
+  for +sv: List<&2, U32>
+  for +L: List<&2, U32>
+  for +rs: List<&2, Hp.Rt>
+  for +fs: List<&2, A.AF>
+  for +chs: List<&2, Hp.Ch>
+  for +s: Nat
+  for +o1: Nat
+  for +o2: Nat
+  for +o3: Nat
+  for +o4: Nat
+  for +c: U32
+  for +t: Bk.Term
+  for +hs: {Hp.H(x, Regs.with(st, sv), L, rs, fs, chs) == True{} : Bool}
+  for +hr: {Lg.Reg(st, s) == Some{c} : Maybe<&2, U32>}
+  for +hn: {Hp.V.Held(x, Regs.with(st, sv), L, c, 0n, t) && Hp.V.rc(U32.to_nat(Lg.St.next(st)), Lg.St.cells(st), c, 0n) &&
+    Hp.V.all.in(Hp.V.cells(U32.to_nat(Lg.St.next(st)), Lg.St.cells(st), c), x, Regs.with(st, sv), L) == True{} : Bool}
+  for +ho: {Unpack.outs(o1, o2, o3, o4, Lg.St.nregs(st)) == True{} : Bool}
+  for +hb: {Nat.is_le(List.length(&2, Hp.Rt, rs), 64n) == True{} : Bool}
+  Lg.Tot.go(Funcs(extra), in_func, Mc.M.fn_call(Mc.FN.unpack_pair(), [Mc.M.g(s)], [o1, o2, o3, o4], True{}), st,
+    I.Cells.bytes(Hp.Cx.fi(x), 3n+List.length(&2, U32, L)),
+    st2 => &L2:List<&2, U32> -> {Unpack.res(Lg.St.reg(st2, o1), Lg.St.reg(st2, o2), t) &&
+      Hp.H(x, Regs.with(st2, sv), L2, Unpack.rts(t, Lg.St.reg(st2, o3), Lg.St.reg(st2, o4), rs), fs, chs) &&
+      Kept(st, st2, L, [o1, o2, o3, o4]) && Nat.is_le(List.length(&2, U32, L2), 3n+List.length(&2, U32, L)) &&
+      Hw(st, st2, Hp.Cx.fi(x), 3n+List.length(&2, U32, L)) && Nat.is_le(Stat(st2), Stat(st)) &&
+      I.ImgOK.agree(x, Lg.St.cells(st), Lg.St.cells(st2)) == True{} : Bool},
     Lg.No)
 
 # LAW: M.out(), in mode 1 with no frame, from the focus' cell of the value v:

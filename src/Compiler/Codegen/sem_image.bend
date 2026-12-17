@@ -2553,6 +2553,16 @@ def SI.cells_of.list_rel(+ds: List<&2, Bk.Def>, +meta: Mc.Img.Trie) ->
     Mc.Img.bodies(ds, SI.es(ds), ids, refs, prims), Mc.Img.bodies(ds, SI.es(ds), ids, refs, meta),
     I.Cx.terms(ds), meta, hb2)
 
+# Build a CellRel of two loaded lists
+def si.crel.mk(+x: Hp.Cx, +meta: Mc.Img.Trie, +cs0: List<&2, Cr.Cir.Cell>, +cs1: List<&2, Cr.Cir.Cell>,
+  +ts: List<&2, Bk.Term>, +M: U32,
+  +hlr: SI.ListRel(cs0, cs1, ts, meta),
+  +hd: {List.drop(&2, Bk.Term, Hp.Cx.img(x), 0n) == ts : List<&2, Bk.Term>},
+  +hb: N.Le(Nat.add(U32.to_nat(1), List.length(&2, Cr.Cir.Cell, cs0)), 1n+U32.to_nat(Hp.Cx.im(x))),
+  +hM: N.Le(1n+U32.to_nat(Hp.Cx.im(x)), U32.to_nat(M))
+) -> SI.CellRel<x, meta, Cr.Cir.load(cs0, 1, Cr.Cir.Cells.none{}), Cr.Cir.load(cs1, 1, Cr.Cir.Cells.none{})>:
+  SI.CellRel{cs0, cs1, ts, M, {==}, {==}, hlr, hd, hb, hM}
+
 def SI.cells_of.cell_rel(
   +p: List<&2, Word(8n)>, +ds: List<&2, Bk.Def>, +meta: Mc.Img.Trie, +k: U32, +first: U32,
   +rd: {Bk.Book.read(p) == Some{ds} : Maybe<List<&2, Bk.Def>>},
@@ -2570,8 +2580,9 @@ def SI.cells_of.cell_rel(
   +hb : N.Le(Nat.add(U32.to_nat(1), l), 1n+U32.to_nat(k)) =
     N.le_rw_r(1n+l, 1n+l, 1n+U32.to_nat(k),
       Equal.cong(Nat, Nat, z => 1n+z, l, U32.to_nat(k), Equal.sym(Nat, U32.to_nat(k), l, ekn)), N.le_refl(1n+l))
-  SI.CellRel{Mc.Img.cells(ds), SI.cells_of(ds, meta), I.Cx.terms(ds), 67108864, {==}, {==},
-    SI.cells_of.list_rel(ds, meta), IP.st.drop0(I.Cx.terms(ds)), hb, hkM}
+  +hlr = SI.cells_of.list_rel(ds, meta)
+  +hd : {List.drop(&2, Bk.Term, Hp.Cx.img(x), 0n) == I.Cx.terms(ds) : List<&2, Bk.Term>} = IP.st.drop0(I.Cx.terms(ds))
+  si.crel.mk(x, meta, Mc.Img.cells(ds), SI.cells_of(ds, meta), I.Cx.terms(ds), 67108864, hlr, hd, hb, hkM)
 
 # Layout of SI.cells_of(ds, meta) and its table / bodies projections
 def si.drop.bytes(n: Nat, +i: U32, +acc: List<&2, Cr.Cir.Cell>) ->
@@ -3951,6 +3962,38 @@ def si.ref_scan.defs.ok(
           si.ref_scan.defs.ok(rest, ds, ids, meta, k, first, m, h307, upto,
             Cg.Cg.ref_scan.trie(Cg.Cg.ref_scan.term(v, upto, rc)), sv(rc, hrc), lay_rest))
 
+def si.ref_cells.h307(
+  +p: List<&2, Word(8n)>, +ds: List<&2, Bk.Def>, +meta: Mc.Img.Trie, +k: U32,
+  +rd: {Bk.Book.read(p) == Some{ds} : Maybe<List<&2, Bk.Def>>},
+  +small: {Mc.Img.small(p, 0) == True{} : Bool},
+  +ek: {k == Cr.Wasm.encode.len(Cr.Cir.Cell, Mc.Img.cells(ds)) : U32}
+) -> N.Le(307n, U32.to_nat(k)):
+  +hsm = IP.st.hsm(p, ds, rd, small)
+  +ekn = IP.st.k_nat(ds, k, ek, hsm)
+  N.le_rw_r(307n, List.length(&2, Cr.Cir.Cell, Mc.Img.cells(ds)), U32.to_nat(k),
+    Equal.sym(Nat, U32.to_nat(k), List.length(&2, Cr.Cir.Cell, Mc.Img.cells(ds)), ekn),
+    N.le_rw_r(307n, Nat.add(307n, IP.st.Fl(ds, 0n)), List.length(&2, Cr.Cir.Cell, Mc.Img.cells(ds)),
+      Equal.sym(Nat, List.length(&2, Cr.Cir.Cell, Mc.Img.cells(ds)), Nat.add(307n, IP.st.Fl(ds, 0n)), IP.st.cells.len(ds)),
+      N.le_add_r(307n, IP.st.Fl(ds, 0n))))
+
+def si.ref_cells.lay_b(
+  +p: List<&2, Word(8n)>, +ds: List<&2, Bk.Def>, +meta: Mc.Img.Trie, +k: U32,
+  +rd: {Bk.Book.read(p) == Some{ds} : Maybe<List<&2, Bk.Def>>},
+  +small: {Mc.Img.small(p, 0) == True{} : Bool},
+  +ek: {k == Cr.Wasm.encode.len(Cr.Cir.Cell, Mc.Img.cells(ds)) : U32}
+) -> IP.st.Lay(IP.st.bodies.rec(ds, SI.ids(ds), SI.refs(ds), meta, Mc.I.book(), Nil{}), I.Cx.bodies(ds),
+    Cr.Cir.load(SI.cells_of(ds, meta), 1, Cr.Cir.Cells.none{}), I.Cx.terms(ds), k, Mc.I.book()):
+  +m1 = Cr.Cir.load(SI.cells_of(ds, meta), 1, Cr.Cir.Cells.none{})
+  +lay = si.lay.cells_of(p, ds, meta, k, rd, small, ek)
+  +lay307 = IP.st.lay.drop(307n, SI.cells_of(ds, meta), I.Cx.terms(ds), m1, I.Cx.terms(ds), k, 1, lay)
+  +bods = Mc.Img.bodies(ds, SI.es(ds), SI.ids(ds), SI.refs(ds), meta)
+  +eb = Equal.trans(List<&2, Cr.Cir.Cell>, IP.st.Drop(Cr.Cir.Cell, 307n, SI.cells_of(ds, meta)),
+    bods, IP.st.bodies.rec(ds, SI.ids(ds), SI.refs(ds), meta, Mc.I.book(), Nil{}),
+    si.drop307.prefix(Mc.Img.trie.find(SI.refs(ds), Pg.Program.name.main()), bods),
+    IP.st.bodies.eq(ds, SI.ids(ds), SI.refs(ds), meta, Mc.I.book()))
+  (%eb : IP.st.Lay(_, I.Cx.bodies(ds), m1, I.Cx.terms(ds), k, Mc.I.book())
+   %si.drop307.terms(ds) : IP.st.Lay(IP.st.Drop(Cr.Cir.Cell, 307n, SI.cells_of(ds, meta)), _, m1, I.Cx.terms(ds), k, Mc.I.book()); lay307)
+
 # Theorem 2a: RefCellsOk at initial load of SI.cells_of(ds, meta)
 def SI.ref_cells.ok(
   +p: List<&2, Word(8n)>, +ds: List<&2, Bk.Def>, +meta: Mc.Img.Trie, +k: U32, +first: U32,
@@ -3960,26 +4003,9 @@ def SI.ref_cells.ok(
 ) -> SS.RefCellsOk(I.Cx.of(ds, k, first), meta, Cr.Cir.load(SI.cells_of(ds, meta), 1, Cr.Cir.Cells.none{}), SI.rc(ds)):
   +x = I.Cx.of(ds, k, first)
   +m1 = Cr.Cir.load(SI.cells_of(ds, meta), 1, Cr.Cir.Cells.none{})
-  +hsm = IP.st.hsm(p, ds, rd, small)
-  +ekn = IP.st.k_nat(ds, k, ek, hsm)
-  +h307 : N.Le(307n, U32.to_nat(k)) =
-    N.le_rw_r(307n, List.length(&2, Cr.Cir.Cell, Mc.Img.cells(ds)), U32.to_nat(k),
-      Equal.sym(Nat, U32.to_nat(k), List.length(&2, Cr.Cir.Cell, Mc.Img.cells(ds)), ekn),
-      N.le_rw_r(307n, Nat.add(307n, IP.st.Fl(ds, 0n)), List.length(&2, Cr.Cir.Cell, Mc.Img.cells(ds)),
-        Equal.sym(Nat, List.length(&2, Cr.Cir.Cell, Mc.Img.cells(ds)), Nat.add(307n, IP.st.Fl(ds, 0n)), IP.st.cells.len(ds)),
-        N.le_add_r(307n, IP.st.Fl(ds, 0n))))
-  +lay = si.lay.cells_of(p, ds, meta, k, rd, small, ek)
-  +lay307 = IP.st.lay.drop(307n, SI.cells_of(ds, meta), I.Cx.terms(ds), m1, I.Cx.terms(ds), k, 1, lay)
-  +bods = Mc.Img.bodies(ds, SI.es(ds), SI.ids(ds), SI.refs(ds), meta)
-  +eb = Equal.trans(List<&2, Cr.Cir.Cell>, IP.st.Drop(Cr.Cir.Cell, 307n, SI.cells_of(ds, meta)),
-    bods, IP.st.bodies.rec(ds, SI.ids(ds), SI.refs(ds), meta, Mc.I.book(), Nil{}),
-    si.drop307.prefix(Mc.Img.trie.find(SI.refs(ds), Pg.Program.name.main()), bods),
-    IP.st.bodies.eq(ds, SI.ids(ds), SI.refs(ds), meta, Mc.I.book()))
-  +lay_b : IP.st.Lay(IP.st.bodies.rec(ds, SI.ids(ds), SI.refs(ds), meta, Mc.I.book(), Nil{}), I.Cx.bodies(ds),
-    m1, I.Cx.terms(ds), k, Mc.I.book()) =
-    (%eb : IP.st.Lay(_, I.Cx.bodies(ds), m1, I.Cx.terms(ds), k, Mc.I.book())
-     %si.drop307.terms(ds) : IP.st.Lay(IP.st.Drop(Cr.Cir.Cell, 307n, SI.cells_of(ds, meta)), _, m1, I.Cx.terms(ds), k, Mc.I.book()); lay307)
-  +hrc0 : SS.RefCellsOk(x, meta, m1, Mc.Img.Trie.none{}) =
+  +h307 = si.ref_cells.h307(p, ds, meta, k, rd, small, ek)
+  +lay_b = si.ref_cells.lay_b(p, ds, meta, k, rd, small, ek)
+  hrc0 : SS.RefCellsOk(x, meta, m1, Mc.Img.Trie.none{}) =
     +nm => +hnz => K.bool.ff({SS.ImgOK.at(U32.to_nat(k), x, meta, m1, 0, Bk.Term.Ref{nm}) == True{} : Bool}, hnz)
   si.ref_scan.defs.ok(ds, ds, SI.ids(ds), meta, k, first, m1, h307, Mc.I.book(), Mc.Img.Trie.none{}, hrc0, lay_b)
 

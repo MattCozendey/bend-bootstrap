@@ -82,28 +82,43 @@ How to read the judge:
   the repo: redirecting checker output to a bad path once left junk files in the repo root.
 - **Do not change** the `bend` submodule, `.md` files or AGENTS.md.
 
-## 4. State at commit 3ce576f
+## 4. State (updated at each checkpoint; see `git log` for the commit)
 
-Clean: every def checks, law fills included. These are 61 files not listed below, plus
-`routines/dec.bend`, `Cir/runs_as_cir.bend`, `Codegen/sem_inline_prims.bend` and
-`Codegen/sem_prims.bend`.
+**These files CHECK.** `chkdefs` gives `fail=0` on every def, law fills included. Do not "fix" them,
+and do not believe an old note that says otherwise. If the judge (`bendcheck`) fails on one of
+them, the error is almost always in an IMPORTED file that is still being edited: read the
+location in the error.
 
-Open work, roughly in dependency order:
+- All of `Cir/*`. This includes `runs_as_cir.bend`, `halt.bend`, `impl.bend`, the
+  `simulation_*` files, `module_*`, `leb_round_trip`, `instrs_round_trip`, `more_fuel`.
+- `Machine/impl.bend`, `Machine/shared.bend`, every `Machine/*/spec.bend` and `*/impl.bend`
+  (logic, header, canon, am, image, heap, prims, memory), `heap/view.bend`, `heap/count.bend`.
+- `Machine/routines/`: `dec`, `input`, `prims`, `nth`, `out`.
+- `Machine/moves/`: `ev.bend` (its 10 `mv.ev.*` laws), `round.bend` (`round.sim`, `inv.vb`,
+  `inv.val`). Also `Machine/moves.bend` and `Machine/runs_as_eval.bend`.
+- `Codegen/`: `impl`, `spec`, `sem_spec`, `proof`, `valid`, `valid_stmt`, `valid_tree`,
+  `size`, `round`, `sem_prims`, `sem_inline_prims`, `sem_tree` (incl. `st.make_dispatch_ok`
+  and `st.wrap_body_ok`). `sem_vm` checks fully, but its Section 4 is not complete.
+- `Compiler/impl.bend`, `spec.bend`, `proof.bend`, `need_big.bend`, `img_small.bend`.
+
+**Open work**, roughly in dependency order:
 
 | File | State | What remains |
 |---|---|---|
-| `Machine/routines/walk.bend` | 503/504 | `R.walk.spec`: proof must be written again for the new walk (old: about 10k lines in 9b26ed3, `wk.walk_spec_go`) |
-| `Machine/routines/copy.bend` | 417/417, law is `?TODO` | `R.copy.spec`: new loop invariant for `Fn.copy`/`Fn.copy_slow` (build stack, todo bits, poison, compact cells); old proof about 25k lines |
-| `Machine/moves/ret.bend` | let-binding part checks | `Mv.mv.ret.tupa`: tuple packing (6 compact branches + fallback), never proven. `rt.let.after_one` needs the copy import back on (it is commented out with `# TEMP`) |
-| `Machine/moves/call.bend` | first part mostly checks | Port the tail (sections 7a–9c and the 9 fills `mv.ev.ref`, `mv.ret.app.*`, `mv.ret.fun.*`) to `extra`, 4-arg make, no `M.walk`. Prove the new `M.prim1`/`M.prim2` fast paths |
-| `Machine/moves/ev.bend`, `moves/round.bend`, `moves.bend`, `Machine/runs_as_eval.bend` | not checked yet | Port to the new runtime |
-| `Codegen/sem_vm.bend` | 500/500 | Section 4: `CgIncOk` and `CgReleaseOk` done. Next: make/make4, the `Stmt.call` case of `vm.rr_exec`, `CgDecOk`, the other routines, then Part B (lift `Mach.round` + the dispatch branch) |
-| `Codegen/sem_expr.bend` | 274/275 | 21 of the 27 `se.op.*` laws are open. Take the routine specs as premises from sem_vm (`Cg*Ok`). `env_ok_frame`/`ctx_ok_frame` have no caller yet. Then the main theorem |
-| `Codegen/sem_tree.bend`, `sem_image.bend` | being repaired | `FuncOk`; the compile-loop invariant to `DispatchMapOk`; what `cg.input.*` needs |
+| `Machine/routines/walk.bend` | all helpers check | `R.walk.spec`: the proof must be written again for the new walk (old proof: `wk.walk_spec_go`, about 10k lines in 9b26ed3). Can use the new `R.unpack.spec` |
+| `Machine/routines/copy.bend` | 417/417, the law is `?TODO` | `R.copy.spec`: a new loop invariant for `Fn.copy`/`Fn.copy_slow` (build stack, todo bits, poison, compact cells). Old proof about 25k lines |
+| `Machine/routines/unpack.bend` (new) + `routines/spec.bend` | in progress | New internal law `unpack.spec` for `FN.unpack_pair` (used by Prj and walk) |
+| `Machine/moves/ret.bend` | 462/463 | `Mv.mv.ret.tupa`: the skeleton checks, with one `?TODO` (plan in 6). `rt.let.after_one` fails only because the copy/walk imports are commented out (`# TEMP`). Turn them back on when copy and walk check |
+| `Machine/moves/call.bend` | loads; first part checks | 3 of 10 laws proven (`call.frames`, `ret.app.lam`, `ret.fun.lam`). Plan in 6 |
+| `Codegen/sem_vm.bend` | 500/500 | Section 4: `CgIncOk` and `CgReleaseOk` done. Plan in 6 |
+| `Codegen/sem_expr.bend` | 274/275 | 21 of the 27 `se.op.*` laws are open. They take the routine specs as premises (`Cg*Ok` from sem_vm). `env_ok_frame`/`ctx_ok_frame` have no caller yet. Then the main theorem |
+| `Codegen/sem_loop.bend` (new) | in progress | Compile-loop invariant → `DispatchMapOk` → `cg.dispatch.ok`, with the per-def body proof as a premise |
+| `Codegen/sem_image.bend` | being repaired | What `cg.input.*` needs |
 | `Codegen/runs_as_eval.bend` | checks apart from holes | The 5 `?TODO`: `cg.dispatch.ok`, `cg.input.spec`, `cg.input.mem`, `cg.round.safe`, `cg.round.tot` |
 
-Proof chain: sem_vm Section 4 → `se.op.*` → sem_expr's main theorem → sem_tree `FuncOk` →
-`DispatchMapOk` → `cg.dispatch.ok`. Section 4 Part B → `cg.round.*`. sem_image → `cg.input.*`.
+Proof chain: sem_vm Section 4 → `se.op.*` → sem_expr's main theorem → (sem_tree `FuncOk`, done)
+→ sem_loop `DispatchMapOk` → `cg.dispatch.ok`. Section 4 Part B → `cg.round.*`. sem_image →
+`cg.input.*`.
 
 ## 5. Closing steps
 
@@ -118,24 +133,57 @@ Proof chain: sem_vm Section 4 → `se.op.*` → sem_expr's main theorem → sem_
 
 ### `Mv.mv.ret.tupa` (`moves/ret.bend`)
 
-- Branch control: about 20 runtime conditions. Invert the switch index
-  (`br_table.target(12, t3-2, 0) == j` → `t3 == j+2`; copy `U32.subadd` from the Cir sim files).
-- Node lemmas for the new con, word, u32 and nat cells (patterns: `wk.node_word`, `wk.node_nat`,
-  `wk.v_tm_word_at`). U32 shift lemmas for wcon (`k = (bits<<1)|b` at width w+1; at width 8 the
-  byte cache cell `27+k`).
-- The kid-read-after-make shrink: copy from `sem_prims.bend` (`sp.make_kid_ready`,
-  `sp.v_tm_shrink_go`, `sp.node_ok_app`). Replace the 39 old `rt.v_*`/`rt.alloc_*`/`rt.tupa.*`
-  defs with it.
-- Structure: a predicate `rt.tp.Pre(s)`, plus `pre_set`, `fallback` (port of
-  `after_pop`/`after_make` to `R.make.spec` with 3 fields), `skip`, one def per packing arm, and a
-  shared finish lemma with root `Rt{focus, 0, Tup{q, a, v}}`. The new `M.ret.tup` writes no `ij`.
+Done: the 47 old tupa defs are removed. The law's skeleton checks (`enter_noij`, set x, pop). The
+helpers check: `rt.tp.w1/w2` (copies of the two `when`s of `M.ret.tup`), `rt.tot_when`,
+`rt.tp.next` (the shared end), `rt.tp.skip`, `rt.tp.node(_held)`, `rt.tp.mk_goal/mk_node`, and
+`rt.sp.*` (copied from sem_prims). The hole's goal is
+`Tot.with(funcs, M.do([set t4 0, rt.tp.w1(), rt.tp.w2()]), s5, …)`. To see it, run
+`bun run synth goals src/Compiler/Machine/moves/ret.bend Mv.mv.ret.tupa`.
+
+1. `rt.tp.fallback`: `R.make.spec` with the header computation. Port `he_h`/`ehdr` from the old
+   `rt.tupa.after_pop` (`git show 9b26ed3:src/Compiler/Machine/moves/ret.bend`). Then
+   `R.h.node` with `rt.tp.mk_node`, set focus, and `rt.tp.next`.
+2. Show that the fallback's hypotheses stay true when t1, t2, t3, p and k are set.
+3. The hole: t4 := 0, then `rt.tot_bind` over `w1`, with `rt.tot_when` on `q==1 && tag==lab`.
+4. Switch: case on `to_nat(t3)` over `br_table.target(12, t3-2, 0)` (copy
+   `st.br_table_target_hit` from sem_tree). The nop arms and the default go to the fallback.
+5. The packing arms, in this order: wnil/zero (image constants, `Hp.h.static_root`), u32/succ
+   (make), wcon (byte cache `27+k`, or make), con (needs a new node lemma; model:
+   `in.con_node_ok`). Each arm ends with `rt.tp.skip` + `rt.tp.next`. Copy `cl.node_word` and
+   `cl.node_nat` from call.bend.
+
+### `moves/call.bend`
+
+1. Mat (`ret.app.mat`, `ret.fun.mat`): the Mat cell keeps h and m in an aux cell. Write an aux
+   version of `cl.kid_held_rc` (on `Hp.view.aux`). Then rewrite `cl.tm_mat_info`,
+   `cl.tm_lab_info` (`V.build` takes `r3p`, `V.leaf.ok` takes `Fd3`) and `cl.redex_mat_*`.
+2. Prj (`ret.app.prj`, `ret.fun.prj`): `M.redex` Prj calls `FN.unpack_pair`, so use
+   `R.unpack.spec`.
+3. Sections 7a–9c (`mv.ev.ref`, `ret.app.call`, `ret.fun.call`): change `Lg.Tot` to
+   `Lg.Tot.with(funcs, …)`. Replace `M.walk` with the `FN.walk` call (`R.walk.spec`). Raise the
+   cap from 214748364 to 268435456; use a general bound `B < 2^32-1`, because the literal made the
+   checker run out of memory. Change tags `< 19` to `< 25`, `R.Alloc.*` to `R.Make.st`, and
+   `Wa.Wasm.Op.*` to `Cr.Cir.Op.*`. `cl.call_waits_run` and `cl.tm_ref_f2` are not ported yet
+   and make the checker run out of memory.
+4. The `M.prim1`/`M.prim2` fast paths in the 2 call laws need new proofs.
+5. `cg_dispatch` cannot be reached: derive t1 == 0 from `Hp.V.ref.prim` of the head cell
+   (`(f3>>8)&8191 == 0`).
 
 ### sem_vm Section 4
 
-- make/make4 need the eval of the header expression on `WR(crg, st)` as a premise of
-  `vm.strip_exec_make`.
-- dec, copy, one, walk and the others run through `Stmt.call`: add that case to `vm.rr_exec`
-  first. If strip commutation fails when a Ref cell with meta is freed (release keeps f3), restate
-  `StripCell` so that it also masks f3 of FREE cells.
-- For sem_expr: a conversion between `Hp.V.Held` on the stripped state and `SS.V.held.at` on the
-  real state, and `ImgOK.agree` on the real cells. Carry `hb` (`len rs ≤ 64`) to the top.
+Done (section 4.0): `CgIncOk`/`IncPost`/`VmIncLaw` + `vm.inc.cg_ok`, and `CgReleaseOk` +
+`vm.release.cg_ok`. Also done: the renaming transfer `vm.rr_exec` (4.1), the generic lift
+`vm.cg_lift`, `vm.cg_post0`, and `vm.make_inv_exec` (4.5). The lifted laws take the VM laws as
+premise types (`VmIncLaw`, …), and the top level gives them.
+
+1. make/make4: they need the eval of the header expression on `WR(crg, st)` as a premise of
+   `vm.strip_exec_make`.
+2. Add the `Stmt.call` case to `vm.rr_exec` (dec, copy, one and walk run as calls). If strip
+   commutation fails when a Ref cell with meta is freed (release keeps f3), restate `StripCell` so
+   that it also masks f3 of FREE cells.
+3. Then `CgDecOk` (sem_expr needs it first), copy, one, nth, out (in_func=False), walk,
+   push/pop/swap.
+4. For sem_expr: a conversion between `Hp.V.Held` on the stripped state and `SS.V.held.at` on
+   the real state, and `ImgOK.agree` on the real cells. Carry `hb` (`len rs ≤ 64`) to the top.
+5. Part B: lift `Mach.round` (`round.sim`) through `StripState` step by step. The dispatch
+   branch (t1 ≠ 0) goes through `SS.DispatchOk`/`FuncOk`. `cg.round.*` needs it.

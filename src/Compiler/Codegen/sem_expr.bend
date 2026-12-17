@@ -3688,6 +3688,21 @@ law se.op.cgh_nregs:
   for +hh: {SS.CgH(x, meta, nregs, st, L, rs, sp, fs, []) == True{} : Bool}
   {Nat.is_le(nregs, Lg.St.nregs(st)) == True{} : Bool}
 
+# The CgH-level form of R.inc.spec that sem_expr takes as a premise. The VM
+# lift (sem_vm.bend, CgIncOk) must be brought to this form at the top level.
+def IncSS(+extra: List<&2, Cr.Cir.Func>) -> Type:
+  @+x:Hp.Cx -> @+meta:Mc.Img.Trie -> @+nregs:Nat -> @+st:Cr.Cir.State -> @+L:List<&2, U32> ->
+  @+rs:List<&2, Hp.Rt> -> @+sp:U32 -> @+fs:List<&2, A.AF> -> @+r:Nat -> @+c:U32 -> @+d:Nat -> @+t:Bk.Term ->
+  {SS.CgH(x, meta, nregs, st, L, rs, sp, fs, []) == True{} : Bool} ->
+  {Lg.Reg(st, r) == Some{c} : Maybe<&2, U32>} ->
+  {SS.V.held.at(x, meta, st, c, d, t) && Hp.V.in(x, st, L, c) &&
+    Hp.V.all.in(Hp.V.cells(U32.to_nat(Lg.St.next(st)), Lg.St.cells(st), c), x, st, L) == True{} : Bool} ->
+  {Nat.is_le(List.length(&2, Hp.Rt, rs), 64n) == True{} : Bool} ->
+  Lg.Tot.go(R.Funcs(extra), True{}, Mc.M.inc(r), st, 0n,
+    s1 => {SS.CgH(x, meta, nregs, s1, L, Con{Hp.Rt{c, d, t}, rs}, sp, fs, []) && SS.SameFixed(st, s1) &&
+      I.ImgOK.agree(x, Lg.St.cells(st), Lg.St.cells(s1)) && U32.is_eq(Lg.St.next(s1), Lg.St.next(st)) &&
+      Nat.is_le(R.Stat(s1), R.Stat(st)) == True{} : Bool} & {Lg.St.regs(s1) == Lg.St.regs(st) : List<&2, U32>}, Lg.No)
+
 law se.op.var:
   for +x: Hp.Cx
   for +meta: Mc.Img.Trie
@@ -3711,8 +3726,12 @@ law se.op.var:
   for +hpre: {ExprPre(x, meta, nregs, ctx, nr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs) == True{} : Bool}
   for +hdst: {DstFresh(Cg.Cg.ctx.arity(ctx), nr, dst, es, os) == True{} : Bool}
   for +hr: {SS.EnvRegValid(Cg.Cg.ctx.arity(ctx), nr, r) == True{} : Bool}
-  for +hvt: {SS.V.held.at(x, meta, st, Lg.St.reg(st, r), 0n, t) && El.Eval.vals(Hp.Cx.ds(x), t, False{}) == True{} : Bool}
+  for +hvt: {SS.V.held.at(x, meta, st, Lg.St.reg(st, r), 0n, t) && Hp.V.in(x, st, L, Lg.St.reg(st, r)) &&
+    Hp.V.all.in(Hp.V.cells(U32.to_nat(Lg.St.next(st)), Lg.St.cells(st), Lg.St.reg(st, r)), x, st, L) &&
+    El.Eval.vals(Hp.Cx.ds(x), t, False{}) == True{} : Bool}
   for tb: SS.TermBound(Hp.Cx.ds(x), t, bd)
+  for +hb: {Nat.is_le(List.length(&2, Hp.Rt, List.append(&2, Hp.Rt, SS.OwnItems.rts(st, os), List.append(&2, Hp.Rt, SS.ParamRts(st, p_args), rs_caller))), 64n) == True{} : Bool}
+  for hinc: IncSS(extra)
   for +hmem: {SS.MemOk(x, st, st, L, bd) == True{} : Bool}
   SS.Exec(x, bd, R.Funcs(extra), Mc.M.do([Mc.M.set(dst, Mc.M.g(r)), Mc.M.inc(dst)]), st,
     st2 => SS.NonTailPost(x, meta, nregs, se.ctx.self_k(ctx), Cg.Cg.ctx.arity(ctx), nr, dst, False{}, loop_in,
@@ -3741,7 +3760,10 @@ law se.op.q0_var:
   for +hpre: {ExprPre(x, meta, nregs, ctx, nr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs) == True{} : Bool}
   for +hdst: {DstFresh(Cg.Cg.ctx.arity(ctx), nr, dst, es, os) == True{} : Bool}
   for +hr: {SS.EnvRegValid(Cg.Cg.ctx.arity(ctx), nr, r) == True{} : Bool}
-  for +hvt: {SS.V.held.at(x, meta, st, Lg.St.reg(st, r), 0n, t) == True{} : Bool}
+  for +hvt: {SS.V.held.at(x, meta, st, Lg.St.reg(st, r), 0n, t) && Hp.V.in(x, st, L, Lg.St.reg(st, r)) &&
+    Hp.V.all.in(Hp.V.cells(U32.to_nat(Lg.St.next(st)), Lg.St.cells(st), Lg.St.reg(st, r)), x, st, L) == True{} : Bool}
+  for +hb: {Nat.is_le(List.length(&2, Hp.Rt, List.append(&2, Hp.Rt, SS.OwnItems.rts(st, os), List.append(&2, Hp.Rt, SS.ParamRts(st, p_args), rs_caller))), 64n) == True{} : Bool}
+  for hinc: IncSS(extra)
   for +hmem: {SS.MemOk(x, st, st, L, bd) == True{} : Bool}
   SS.Exec(x, bd, R.Funcs(extra), Mc.M.do([Mc.M.set(dst, Mc.M.g(r)), Mc.M.inc(dst)]), st,
     st2 =>
@@ -6851,3 +6873,396 @@ def se.op.static_root(x, meta, extra, nregs, ctx, nr, dst, c, target, v, loop_in
       +e2 = K.bool.and_l(d1 && d2, d3, e3)
       se.static_root.go(x, meta, extra, nregs, k0, ar, nr, dst, c, target, v, loop_in, st, L, os, p_args, rs_caller, sp, fs, bd,
         hnr, hz, hh, K.bool.and_l(d1, d2, e2), K.bool.and_r(d1, d2, e2), himg, hs, hmem)
+
+# The var / q0_var copy: set dst from r, then M.inc(dst)
+# -----------------------------------------------------
+
+def se.bdle0(+x: Hp.Cx, bd: SS.Bound) -> BdLe(x, 0n, bd):
+  match bd:
+    case SS.Bound.any{}:
+      Unit{}
+    case SS.Bound.fin{_, _, +cap}:
+      se.nat_le_zero(I.Cells.bytes(Hp.Cx.fi(x), cap))
+
+def se.tr.st_set_nregs(st: Cr.Cir.State, +r: Nat, +v: U32) -> {Lg.St.nregs(Lg.St.set(st, r, v)) == Lg.St.nregs(st) : Nat}:
+  match st:
+    case Cr.Cir.State{regs, _, _, _, _, _, _, _, _, _, _}:
+      se.tr.regs_set_len(regs, r, v)
+
+def se.reg_of_regs(+s2: Cr.Cir.State, +s1: Cr.Cir.State, +i: Nat,
+  +he: {Lg.St.regs(s2) == Lg.St.regs(s1) : List<&2, U32>}) -> {Lg.St.reg(s2, i) == Lg.St.reg(s1, i) : U32}:
+  Equal.trans(U32, Lg.St.reg(s2, i), Maybe.default(&2, U32, List.get(&2, U32, Lg.St.regs(s2), i), 0), Lg.St.reg(s1, i),
+    Equal.sym(U32, Maybe.default(&2, U32, List.get(&2, U32, Lg.St.regs(s2), i), 0), Lg.St.reg(s2, i), se.st_reg.regs(s2, i)),
+    Equal.trans(U32, Maybe.default(&2, U32, List.get(&2, U32, Lg.St.regs(s2), i), 0),
+      Maybe.default(&2, U32, List.get(&2, U32, Lg.St.regs(s1), i), 0), Lg.St.reg(s1, i),
+      Equal.cong(List<&2, U32>, U32, z => Maybe.default(&2, U32, List.get(&2, U32, z, i), 0), Lg.St.regs(s2), Lg.St.regs(s1), he),
+      se.st_reg.regs(s1, i)))
+
+def se.mem_ok_step(+x: Hp.Cx, +st: Cr.Cir.State, +s1: Cr.Cir.State, +s2: Cr.Cir.State, +L: List<&2, U32>, bd: SS.Bound,
+  +hm: {SS.MemOk(x, st, s1, L, bd) == True{} : Bool},
+  +hn: {U32.is_eq(Lg.St.next(s2), Lg.St.next(s1)) == True{} : Bool},
+  +hs: {Nat.is_le(R.Stat(s2), R.Stat(s1)) == True{} : Bool}) -> {SS.MemOk(x, st, s2, L, bd) == True{} : Bool}:
+  match bd:
+    case SS.Bound.any{}:
+      se.nat_le_trans(R.Stat(s2), R.Stat(s1), R.Stat(st), hs, hm)
+    case SS.Bound.fin{_, _, +cap}:
+      +p = K.bool.and_l(Nat.is_le(List.length(&2, U32, L), cap) && R.Hw(st, s1, Hp.Cx.fi(x), cap),
+        Nat.is_le(R.Stat(s1), R.Stat(st)), hm)
+      +h1s = K.bool.and_r(Nat.is_le(List.length(&2, U32, L), cap) && R.Hw(st, s1, Hp.Cx.fi(x), cap),
+        Nat.is_le(R.Stat(s1), R.Stat(st)), hm)
+      +hl = K.bool.and_l(Nat.is_le(List.length(&2, U32, L), cap), R.Hw(st, s1, Hp.Cx.fi(x), cap), p)
+      +hw = K.bool.and_r(Nat.is_le(List.length(&2, U32, L), cap), R.Hw(st, s1, Hp.Cx.fi(x), cap), p)
+      +en = se.u32_eq_ok(Lg.St.next(s2), Lg.St.next(s1), hn)
+      +hw2 : {R.Hw(st, s2, Hp.Cx.fi(x), cap) == True{} : Bool} =
+        (%Equal.sym(U32, Lg.St.next(s2), Lg.St.next(s1), en) :
+          {Nat.is_le(U32.to_nat(_), Nat.max(U32.to_nat(Lg.St.next(st)), Nat.add(U32.to_nat(Hp.Cx.fi(x)), cap))) == True{} : Bool}; hw)
+      K.bool.and_i(Nat.is_le(List.length(&2, U32, L), cap) && R.Hw(st, s2, Hp.Cx.fi(x), cap), Nat.is_le(R.Stat(s2), R.Stat(st)),
+        K.bool.and_i(Nat.is_le(List.length(&2, U32, L), cap), R.Hw(st, s2, Hp.Cx.fi(x), cap), hl, hw2),
+        se.nat_le_trans(R.Stat(s2), R.Stat(s1), R.Stat(st), hs, h1s))
+
+def se.inc_b(+x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +L: List<&2, U32>, +R: List<&2, Hp.Rt>, +sp: U32,
+  +fs: List<&2, A.AF>, +c: U32, +t: Bk.Term, +s1: Cr.Cir.State, +s2: Cr.Cir.State) -> Bool:
+  SS.CgH(x, meta, nregs, s2, L, Con{Hp.Rt{c, 0n, t}, R}, sp, fs, []) && SS.SameFixed(s1, s2) &&
+    I.ImgOK.agree(x, Lg.St.cells(s1), Lg.St.cells(s2)) && U32.is_eq(Lg.St.next(s2), Lg.St.next(s1)) &&
+    Nat.is_le(R.Stat(s2), R.Stat(s1))
+
+def se.var.core.k(+x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +nregs: Nat, +dst: Nat, +r: Nat, +t: Bk.Term,
+  +st: Cr.Cir.State, +L: List<&2, U32>, +R: List<&2, Hp.Rt>, +sp: U32, +fs: List<&2, A.AF>, +bd: SS.Bound,
+  +hmem: {SS.MemOk(x, st, st, L, bd) == True{} : Bool},
+  -Q: Cr.Cir.State -> Type,
+  k: @+s2:Cr.Cir.State ->
+    {SS.CgH(x, meta, nregs, s2, L, Con{Hp.Rt{Lg.St.reg(st, r), 0n, t}, R}, sp, fs, []) && SS.SameFixed(st, s2) &&
+      I.ImgOK.agree(x, Lg.St.cells(st), Lg.St.cells(s2)) && SS.MemOk(x, st, s2, L, bd) == True{} : Bool} ->
+    {Lg.St.regs(s2) == Lg.St.regs(Lg.St.set(st, dst, Lg.St.reg(st, r))) : List<&2, U32>} -> Q(s2),
+  +s2: Cr.Cir.State,
+  pq: {se.inc_b(x, meta, nregs, L, R, sp, fs, Lg.St.reg(st, r), t, Lg.St.set(st, dst, Lg.St.reg(st, r)), s2) == True{} : Bool} &
+    {Lg.St.regs(s2) == Lg.St.regs(Lg.St.set(st, dst, Lg.St.reg(st, r))) : List<&2, U32>}) ->
+  SS.Exec(x, bd, R.Funcs(extra), Cr.Cir.Stmt.nop{}, s2, Q):
+  (+hb2, +hrg) = pq
+  +cr = Lg.St.reg(st, r)
+  +s1 = Lg.St.set(st, dst, cr)
+  +c1 = SS.CgH(x, meta, nregs, s2, L, Con{Hp.Rt{cr, 0n, t}, R}, sp, fs, [])
+  +c2 = SS.SameFixed(s1, s2)
+  +c3 = I.ImgOK.agree(x, Lg.St.cells(s1), Lg.St.cells(s2))
+  +c4 = U32.is_eq(Lg.St.next(s2), Lg.St.next(s1))
+  +c5 = Nat.is_le(R.Stat(s2), R.Stat(s1))
+  +q4 = K.bool.and_l(c1 && c2 && c3 && c4, c5, hb2)
+  +hst = K.bool.and_r(c1 && c2 && c3 && c4, c5, hb2)
+  +q3 = K.bool.and_l(c1 && c2 && c3, c4, q4)
+  +hnx = K.bool.and_r(c1 && c2 && c3, c4, q4)
+  +q2 = K.bool.and_l(c1 && c2, c3, q3)
+  +hag = K.bool.and_r(c1 && c2, c3, q3)
+  +hcg = K.bool.and_l(c1, c2, q2)
+  +hsf = K.bool.and_r(c1, c2, q2)
+  +hsf0 = se.same_fixed.trans(st, s1, s2, se.tr.same_fixed_set_r(st, st, dst, cr, se.same_fixed.refl(st)), hsf)
+  +hag0 = se.op.img_agree_trans(x, Lg.St.cells(st), Lg.St.cells(s1), Lg.St.cells(s2),
+    se.tr.img_agree_set_r(x, Lg.St.cells(st), st, dst, cr, se.op.img_agree_refl(x, Lg.St.cells(st))), hag)
+  +hm2 = se.mem_ok_step(x, st, s1, s2, L, bd, se.tr.memok_set_r(x, st, st, dst, cr, L, bd, hmem), hnx, hst)
+  +d2 = SS.SameFixed(st, s2)
+  +d3 = I.ImgOK.agree(x, Lg.St.cells(st), Lg.St.cells(s2))
+  se.exec.nop(x, bd, R.Funcs(extra), s2, Q,
+    k(s2, K.bool.and_i(c1 && d2 && d3, SS.MemOk(x, st, s2, L, bd),
+      K.bool.and_i(c1 && d2, d3, K.bool.and_i(c1, d2, hcg, hsf0), hag0), hm2), hrg))
+
+def se.var.core(+x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +nregs: Nat, +dst: Nat, +r: Nat, +t: Bk.Term,
+  st: Cr.Cir.State, +L: List<&2, U32>, +R: List<&2, Hp.Rt>, +sp: U32, +fs: List<&2, A.AF>, +bd: SS.Bound,
+  hinc: IncSS(extra),
+  +hlt: {Nat.is_lt(dst, Lg.St.nregs(st)) == True{} : Bool},
+  +hrlt: {Nat.is_lt(r, Lg.St.nregs(st)) == True{} : Bool},
+  +hh: {SS.CgH(x, meta, nregs, st, L, R, sp, fs, []) == True{} : Bool},
+  +hv: {SS.V.held.at(x, meta, st, Lg.St.reg(st, r), 0n, t) && Hp.V.in(x, st, L, Lg.St.reg(st, r)) &&
+    Hp.V.all.in(Hp.V.cells(U32.to_nat(Lg.St.next(st)), Lg.St.cells(st), Lg.St.reg(st, r)), x, st, L) == True{} : Bool},
+  +hb: {Nat.is_le(List.length(&2, Hp.Rt, R), 64n) == True{} : Bool},
+  +hmem: {SS.MemOk(x, st, st, L, bd) == True{} : Bool},
+  -Q: Cr.Cir.State -> Type,
+  k: @+s2:Cr.Cir.State ->
+    {SS.CgH(x, meta, nregs, s2, L, Con{Hp.Rt{Lg.St.reg(st, r), 0n, t}, R}, sp, fs, []) && SS.SameFixed(st, s2) &&
+      I.ImgOK.agree(x, Lg.St.cells(st), Lg.St.cells(s2)) && SS.MemOk(x, st, s2, L, bd) == True{} : Bool} ->
+    {Lg.St.regs(s2) == Lg.St.regs(Lg.St.set(st, dst, Lg.St.reg(st, r))) : List<&2, U32>} -> Q(s2)) ->
+  SS.Exec(x, bd, R.Funcs(extra), Mc.M.do([Mc.M.set(dst, Mc.M.g(r)), Mc.M.inc(dst)]), st, Q):
+  match st:
+    case Cr.Cir.State{+regs, +cells, +free, +next, +first, +image, +pages, +limit, +input, +out, +outn}:
+      +s0 : Cr.Cir.State = Cr.Cir.State{regs, cells, free, next, first, image, pages, limit, input, out, outn}
+      +cr = Lg.St.reg(s0, r)
+      +s1 = Lg.St.set(s0, dst, cr)
+      +F = R.Funcs(extra)
+      +hh1 = se.tr.cgh_set(x, meta, nregs, s0, dst, cr, L, R, sp, fs, [], hh)
+      +hlt1 : {Nat.is_lt(dst, Lg.St.nregs(s1)) == True{} : Bool} =
+        (%Equal.sym(Nat, Lg.St.nregs(s1), Lg.St.nregs(s0), se.tr.st_set_nregs(s0, dst, cr)) : {Nat.is_lt(dst, _) == True{} : Bool}; hlt)
+      +hreg1 : {Lg.Reg(s1, dst) == Some{cr} : Maybe<&2, U32>} =
+        (%se.tr.st_set_reg_hit(s0, dst, cr, hlt) : {Lg.Reg(s1, dst) == Some{_} : Maybe<&2, U32>}; Lg.reg.some(s1, dst, hlt1))
+      +vc = Hp.V.cells(U32.to_nat(Lg.St.next(s0)), Lg.St.cells(s0), cr)
+      +hvab = K.bool.and_l(SS.V.held.at(x, meta, s0, cr, 0n, t) && Hp.V.in(x, s0, L, cr), Hp.V.all.in(vc, x, s0, L), hv)
+      +hvc = K.bool.and_r(SS.V.held.at(x, meta, s0, cr, 0n, t) && Hp.V.in(x, s0, L, cr), Hp.V.all.in(vc, x, s0, L), hv)
+      +hvc1 : {Hp.V.all.in(vc, x, s1, L) == True{} : Bool} =
+        (%se.tr.all_in_eq(vc, x, s1, s0, L, {==}) : {_ == True{} : Bool}; hvc)
+      +hv1 = K.bool.and_i(SS.V.held.at(x, meta, s1, cr, 0n, t) && Hp.V.in(x, s1, L, cr), Hp.V.all.in(vc, x, s1, L), hvab, hvc1)
+      td = hinc(x, meta, nregs, s1, L, R, sp, fs, dst, cr, 0n, t, hh1, hreg1, hv1, hb)
+      ex1 = se.exec.of_tot(x, bd, F, Mc.M.inc(dst), s1, 0n,
+        s2 => {se.inc_b(x, meta, nregs, L, R, sp, fs, cr, t, s1, s2) == True{} : Bool} & {Lg.St.regs(s2) == Lg.St.regs(s1) : List<&2, U32>}, se.bdle0(x, bd), td)
+      ex2 = se.exec.wk(x, bd, F, Mc.M.inc(dst), s1,
+        s2 => {se.inc_b(x, meta, nregs, L, R, sp, fs, cr, t, s1, s2) == True{} : Bool} & {Lg.St.regs(s2) == Lg.St.regs(s1) : List<&2, U32>},
+        s2 => SS.Exec(x, bd, F, Cr.Cir.Stmt.nop{}, s2, Q),
+        +s2 => pq => se.var.core.k(x, meta, extra, nregs, dst, r, t, s0, L, R, sp, fs, bd, hmem, Q, k, s2, pq),
+        ex1)
+      se.exec.seq(x, bd, F, Mc.M.set(dst, Mc.M.g(r)), Mc.M.do([Mc.M.inc(dst)]), s0, Q,
+        se.exec.set(x, bd, F, dst, Mc.M.g(r), s0, cr, s => SS.Exec(x, bd, F, Mc.M.do([Mc.M.inc(dst)]), s, Q),
+          Lg.reg.some(s0, r, hrlt), hlt,
+          se.exec.seq(x, bd, F, Mc.M.inc(dst), Cr.Cir.Stmt.nop{}, s1, Q, ex2)))
+
+def se.env_reg_lt(+ar: Nat, +nr: Nat, +r: Nat, +h: {SS.EnvRegValid(ar, nr, r) == True{} : Bool},
+  +ha: {Nat.is_le(Cg.Cg.r.first(ar), nr) == True{} : Bool}) -> {Nat.is_lt(r, nr) == True{} : Bool}:
+  se.dc.or_elim(Nat.is_lt(r, ar), Nat.is_le(Cg.Cg.r.first(ar), r) && Nat.is_lt(r, nr), {Nat.is_lt(r, nr) == True{} : Bool}, h,
+    +h1 => se.nat_lt_of_succ_le(r, nr, se.nat_le_trans(1n+r, ar, nr, se.nat_succ_le_of_lt(r, ar, h1),
+      se.nat_le_trans(ar, 7n+ar, nr, se.nat_le_add_l(7n, ar), ha))),
+    +h2 => K.bool.and_r(Nat.is_le(Cg.Cg.r.first(ar), r), Nat.is_lt(r, nr), h2))
+
+# What se.var.core gives, read back on st (shared by var and q0_var)
+def se.var.facts(+x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +ar: Nat, +nr: Nat, +dst: Nat, +r: Nat, +t: Bk.Term,
+  +st: Cr.Cir.State, +L: List<&2, U32>, +R: List<&2, Hp.Rt>, +sp: U32, +fs: List<&2, A.AF>, +bd: SS.Bound,
+  +hlt: {Nat.is_lt(dst, Lg.St.nregs(st)) == True{} : Bool},
+  +hne: {Nat.is_eq(dst, ar) == False{} : Bool},
+  +s2: Cr.Cir.State,
+  +h2: {SS.CgH(x, meta, nregs, s2, L, Con{Hp.Rt{Lg.St.reg(st, r), 0n, t}, R}, sp, fs, []) && SS.SameFixed(st, s2) &&
+      I.ImgOK.agree(x, Lg.St.cells(st), Lg.St.cells(s2)) && SS.MemOk(x, st, s2, L, bd) == True{} : Bool},
+  +he: {Lg.St.regs(s2) == Lg.St.regs(Lg.St.set(st, dst, Lg.St.reg(st, r))) : List<&2, U32>}) ->
+  {Lg.St.reg(s2, ar) == Lg.St.reg(st, ar) : U32} &
+  {(SS.SameFixed(st, s2) && I.ImgOK.agree(x, Lg.St.cells(st), Lg.St.cells(s2))) &&
+    (SS.CgH(x, meta, nregs, s2, L, Con{Hp.Rt{Lg.St.reg(s2, dst), 0n, t}, R}, sp, fs, []) &&
+      SS.FrameBelow(st, s2, nr, Con{dst, SS.Scratch(ar)}) && SS.MemOk(x, st, s2, L, bd)) == True{} : Bool}:
+  +cr = Lg.St.reg(st, r)
+  +s1 = Lg.St.set(st, dst, cr)
+  +c1 = SS.CgH(x, meta, nregs, s2, L, Con{Hp.Rt{cr, 0n, t}, R}, sp, fs, [])
+  +d2 = SS.SameFixed(st, s2)
+  +d3 = I.ImgOK.agree(x, Lg.St.cells(st), Lg.St.cells(s2))
+  +d4 = SS.MemOk(x, st, s2, L, bd)
+  +q3 = K.bool.and_l(c1 && d2 && d3, d4, h2)
+  +hm = K.bool.and_r(c1 && d2 && d3, d4, h2)
+  +q2 = K.bool.and_l(c1 && d2, d3, q3)
+  +hag = K.bool.and_r(c1 && d2, d3, q3)
+  +hcg = K.bool.and_l(c1, d2, q2)
+  +hsf = K.bool.and_r(c1, d2, q2)
+  +erd : {Lg.St.reg(s2, dst) == cr : U32} =
+    Equal.trans(U32, Lg.St.reg(s2, dst), Lg.St.reg(s1, dst), cr, se.reg_of_regs(s2, s1, dst, he), se.tr.st_set_reg_hit(st, dst, cr, hlt))
+  +era : {Lg.St.reg(s2, ar) == Lg.St.reg(st, ar) : U32} =
+    Equal.trans(U32, Lg.St.reg(s2, ar), Lg.St.reg(s1, ar), Lg.St.reg(st, ar), se.reg_of_regs(s2, s1, ar, he),
+      se.tr.st_set_reg_miss(st, dst, ar, cr, hne))
+  +hc2 : {SS.CgH(x, meta, nregs, s2, L, Con{Hp.Rt{Lg.St.reg(s2, dst), 0n, t}, R}, sp, fs, []) == True{} : Bool} =
+    (%Equal.sym(U32, Lg.St.reg(s2, dst), cr, erd) :
+      {SS.CgH(x, meta, nregs, s2, L, Con{Hp.Rt{_, 0n, t}, R}, sp, fs, []) == True{} : Bool}; hcg)
+  +ws : List<&2, Nat> = Con{dst, SS.Scratch(ar)}
+  +hfb1 = se.frame_below.set(st, dst, cr, nr, ws, K.bool.or_l(Nat.is_eq(dst, dst), K.Has(SS.Scratch(ar), dst), K.nat.is_eq_refl(dst)))
+  +rk1 = K.bool.and_l(SS.RegsKeptBelow(Lg.St.regs(st), Lg.St.regs(s1), nr, ws, 0n), SS.SameFixed(st, s1), hfb1)
+  +rk2 : {SS.RegsKeptBelow(Lg.St.regs(st), Lg.St.regs(s2), nr, ws, 0n) == True{} : Bool} =
+    (%Equal.sym(List<&2, U32>, Lg.St.regs(s2), Lg.St.regs(s1), he) :
+      {SS.RegsKeptBelow(Lg.St.regs(st), _, nr, ws, 0n) == True{} : Bool}; rk1)
+  +hfb = K.bool.and_i(SS.RegsKeptBelow(Lg.St.regs(st), Lg.St.regs(s2), nr, ws, 0n), SS.SameFixed(st, s2), rk2, hsf)
+  (era,
+   K.bool.and_i(d2 && d3,
+     SS.CgH(x, meta, nregs, s2, L, Con{Hp.Rt{Lg.St.reg(s2, dst), 0n, t}, R}, sp, fs, []) && SS.FrameBelow(st, s2, nr, ws) && d4,
+     K.bool.and_i(d2, d3, hsf, hag),
+     K.bool.and_i(SS.CgH(x, meta, nregs, s2, L, Con{Hp.Rt{Lg.St.reg(s2, dst), 0n, t}, R}, sp, fs, []) &&
+       SS.FrameBelow(st, s2, nr, ws), d4,
+       K.bool.and_i(SS.CgH(x, meta, nregs, s2, L, Con{Hp.Rt{Lg.St.reg(s2, dst), 0n, t}, R}, sp, fs, []),
+         SS.FrameBelow(st, s2, nr, ws), hc2, hfb), hm)))
+
+def se.var.post(+x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +self_k: List<&2, Word(8n)>, +ar: Nat, +nr: Nat, +dst: Nat,
+  +r: Nat, +t: Bk.Term, +loop_in: Bool,
+  +st: Cr.Cir.State, +L: List<&2, U32>, +os: List<&2, SS.OwnItem>, +p_args: List<&2, El.Arg>,
+  +rs_caller: List<&2, Hp.Rt>, +sp: U32, +fs: List<&2, A.AF>, +bd: SS.Bound,
+  +hlt: {Nat.is_lt(dst, Lg.St.nregs(st)) == True{} : Bool},
+  +hne: {Nat.is_eq(dst, ar) == False{} : Bool},
+  +hz: {U32.is_zero(Lg.St.reg(st, Cg.Cg.r.st(ar))) == True{} : Bool},
+  +hvv: {El.Eval.vals(Hp.Cx.ds(x), t, False{}) == True{} : Bool},
+  tb: SS.TermBound(Hp.Cx.ds(x), t, bd),
+  +s2: Cr.Cir.State,
+  fx:
+    {Lg.St.reg(s2, ar) == Lg.St.reg(st, ar) : U32} &
+    {(SS.SameFixed(st, s2) && I.ImgOK.agree(x, Lg.St.cells(st), Lg.St.cells(s2))) &&
+      (SS.CgH(x, meta, nregs, s2, L, Con{Hp.Rt{Lg.St.reg(s2, dst), 0n, t}, List.append(&2, Hp.Rt, SS.OwnItems.rts(st, os), List.append(&2, Hp.Rt, SS.ParamRts(st, p_args), rs_caller))}, sp, fs, []) &&
+        SS.FrameBelow(st, s2, nr, Con{dst, SS.Scratch(ar)}) && SS.MemOk(x, st, s2, L, bd)) == True{} : Bool}) ->
+  SS.NonTailPost(x, meta, nregs, self_k, ar, nr, dst, False{}, loop_in, st, os, p_args, rs_caller, sp, fs, t, bd, s2):
+  (+era, +hall) = fx
+  +hsa = K.bool.and_l(SS.SameFixed(st, s2) && I.ImgOK.agree(x, Lg.St.cells(st), Lg.St.cells(s2)),
+    SS.CgH(x, meta, nregs, s2, L, Con{Hp.Rt{Lg.St.reg(s2, dst), 0n, t}, List.append(&2, Hp.Rt, SS.OwnItems.rts(st, os), List.append(&2, Hp.Rt, SS.ParamRts(st, p_args), rs_caller))}, sp, fs, []) &&
+      SS.FrameBelow(st, s2, nr, Con{dst, SS.Scratch(ar)}) && SS.MemOk(x, st, s2, L, bd), hall)
+  +hb3 = K.bool.and_r(SS.SameFixed(st, s2) && I.ImgOK.agree(x, Lg.St.cells(st), Lg.St.cells(s2)),
+    SS.CgH(x, meta, nregs, s2, L, Con{Hp.Rt{Lg.St.reg(s2, dst), 0n, t}, List.append(&2, Hp.Rt, SS.OwnItems.rts(st, os), List.append(&2, Hp.Rt, SS.ParamRts(st, p_args), rs_caller))}, sp, fs, []) &&
+      SS.FrameBelow(st, s2, nr, Con{dst, SS.Scratch(ar)}) && SS.MemOk(x, st, s2, L, bd), hall)
+  +RR = List.append(&2, Hp.Rt, SS.OwnItems.rts(st, os), List.append(&2, Hp.Rt, SS.ParamRts(st, p_args), rs_caller))
+  +ecode : {U32.to_nat(Lg.St.reg(s2, ar)) == 0n : Nat} =
+    (%Equal.sym(U32, Lg.St.reg(s2, ar), Lg.St.reg(st, ar), era) : {U32.to_nat(_) == 0n : Nat}; se.u32_to_nat_zero(Lg.St.reg(st, ar), hz))
+  +g1 = SS.CgH(x, meta, nregs, s2, L, Con{Hp.Rt{Lg.St.reg(s2, dst), 0n, t}, RR}, sp, fs, [])
+  +g2 = SS.FrameBelow(st, s2, nr, Con{dst, SS.Scratch(ar)})
+  +g3 = SS.MemOk(x, st, s2, L, bd)
+  +q = K.bool.and_l(g1 && g2, g3, hb3)
+  +hm = K.bool.and_r(g1 && g2, g3, hb3)
+  post0 : SS.NonTailPost.of(0n, x, meta, nregs, self_k, ar, nr, dst, False{}, loop_in,
+      st, os, p_args, rs_caller, sp, fs, t, bd, s2) =
+    (L, (t, (K.bool.and_i(g1 && g2 && El.Eval.vals(Hp.Cx.ds(x), t, False{}), g3,
+      K.bool.and_i(g1 && g2, El.Eval.vals(Hp.Cx.ds(x), t, False{}), q, hvv), hm),
+      se.steps0.refl(Hp.Cx.ds(x), t, bd, tb))))
+  (hsa,
+    (%Equal.sym(Nat, U32.to_nat(Lg.St.reg(s2, ar)), 0n, ecode) :
+      SS.NonTailPost.of(_, x, meta, nregs, self_k, ar, nr, dst, False{}, loop_in,
+        st, os, p_args, rs_caller, sp, fs, t, bd, s2); post0))
+
+def se.q0_var.post(+x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +ar: Nat, +nr: Nat, +dst: Nat,
+  +r: Nat, +t: Bk.Term,
+  +st: Cr.Cir.State, +L: List<&2, U32>, +R: List<&2, Hp.Rt>, +sp: U32, +fs: List<&2, A.AF>, +bd: SS.Bound,
+  +hlt: {Nat.is_lt(dst, Lg.St.nregs(st)) == True{} : Bool},
+  +hne: {Nat.is_eq(dst, ar) == False{} : Bool},
+  +hz: {U32.is_zero(Lg.St.reg(st, Cg.Cg.r.st(ar))) == True{} : Bool},
+  +s2: Cr.Cir.State,
+  fx:
+    {Lg.St.reg(s2, ar) == Lg.St.reg(st, ar) : U32} &
+    {(SS.SameFixed(st, s2) && I.ImgOK.agree(x, Lg.St.cells(st), Lg.St.cells(s2))) &&
+      (SS.CgH(x, meta, nregs, s2, L, Con{Hp.Rt{Lg.St.reg(s2, dst), 0n, t}, R}, sp, fs, []) &&
+        SS.FrameBelow(st, s2, nr, Con{dst, SS.Scratch(ar)}) && SS.MemOk(x, st, s2, L, bd)) == True{} : Bool}) ->
+  {SS.SameFixed(st, s2) && I.ImgOK.agree(x, Lg.St.cells(st), Lg.St.cells(s2)) == True{} : Bool} &
+  (&L2:List<&2, U32> ->
+    {U32.is_zero(Lg.St.reg(s2, Cg.Cg.r.st(ar))) &&
+      SS.CgH(x, meta, nregs, s2, L2, Con{Hp.Rt{Lg.St.reg(s2, dst), 0n, t}, R}, sp, fs, []) &&
+      SS.FrameBelow(st, s2, nr, Con{dst, SS.Scratch(ar)}) &&
+      SS.MemOk(x, st, s2, L2, bd) == True{} : Bool}):
+  (+era, +hall) = fx
+  +hsa = K.bool.and_l(SS.SameFixed(st, s2) && I.ImgOK.agree(x, Lg.St.cells(st), Lg.St.cells(s2)),
+    SS.CgH(x, meta, nregs, s2, L, Con{Hp.Rt{Lg.St.reg(s2, dst), 0n, t}, R}, sp, fs, []) &&
+      SS.FrameBelow(st, s2, nr, Con{dst, SS.Scratch(ar)}) && SS.MemOk(x, st, s2, L, bd), hall)
+  +hb3 = K.bool.and_r(SS.SameFixed(st, s2) && I.ImgOK.agree(x, Lg.St.cells(st), Lg.St.cells(s2)),
+    SS.CgH(x, meta, nregs, s2, L, Con{Hp.Rt{Lg.St.reg(s2, dst), 0n, t}, R}, sp, fs, []) &&
+      SS.FrameBelow(st, s2, nr, Con{dst, SS.Scratch(ar)}) && SS.MemOk(x, st, s2, L, bd), hall)
+  +hz2 : {U32.is_zero(Lg.St.reg(s2, ar)) == True{} : Bool} =
+    (%Equal.sym(U32, Lg.St.reg(s2, ar), Lg.St.reg(st, ar), era) : {U32.is_zero(_) == True{} : Bool}; hz)
+  +g1 = SS.CgH(x, meta, nregs, s2, L, Con{Hp.Rt{Lg.St.reg(s2, dst), 0n, t}, R}, sp, fs, [])
+  +g2 = SS.FrameBelow(st, s2, nr, Con{dst, SS.Scratch(ar)})
+  +g3 = SS.MemOk(x, st, s2, L, bd)
+  +q = K.bool.and_l(g1 && g2, g3, hb3)
+  +hm = K.bool.and_r(g1 && g2, g3, hb3)
+  +q1 = K.bool.and_l(g1, g2, q)
+  +q2 = K.bool.and_r(g1, g2, q)
+  (hsa, (L, K.bool.and_i(U32.is_zero(Lg.St.reg(s2, ar)) && g1 && g2, g3,
+    K.bool.and_i(U32.is_zero(Lg.St.reg(s2, ar)) && g1, g2, K.bool.and_i(U32.is_zero(Lg.St.reg(s2, ar)), g1, hz2, q1), q2), hm)))
+
+# the context's facts that var and q0_var use
+def se.var.go(+x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +nregs: Nat, +ar: Nat, +nr: Nat,
+  +dst: Nat, +r: Nat, +t: Bk.Term, +st: Cr.Cir.State, +L: List<&2, U32>, +R: List<&2, Hp.Rt>,
+  +sp: U32, +fs: List<&2, A.AF>, +bd: SS.Bound, hinc: IncSS(extra),
+  +ha1: {Nat.is_le(Cg.Cg.r.first(ar), nr) == True{} : Bool},
+  +hnr: {Nat.is_le(nr, nregs) == True{} : Bool},
+  +hh: {SS.CgH(x, meta, nregs, st, L, R, sp, fs, []) == True{} : Bool},
+  +hd1: {Nat.is_le(Cg.Cg.r.first(ar), dst) == True{} : Bool},
+  +hd2: {Nat.is_lt(dst, nr) == True{} : Bool},
+  +hr: {SS.EnvRegValid(ar, nr, r) == True{} : Bool},
+  +hv: {SS.V.held.at(x, meta, st, Lg.St.reg(st, r), 0n, t) && Hp.V.in(x, st, L, Lg.St.reg(st, r)) &&
+    Hp.V.all.in(Hp.V.cells(U32.to_nat(Lg.St.next(st)), Lg.St.cells(st), Lg.St.reg(st, r)), x, st, L) == True{} : Bool},
+  +hb: {Nat.is_le(List.length(&2, Hp.Rt, R), 64n) == True{} : Bool},
+  +hmem: {SS.MemOk(x, st, st, L, bd) == True{} : Bool},
+  -Q: Cr.Cir.State -> Type,
+  k: @+hlt:{Nat.is_lt(dst, Lg.St.nregs(st)) == True{} : Bool} -> @+hne:{Nat.is_eq(dst, ar) == False{} : Bool} ->
+    @+s2:Cr.Cir.State ->
+    {SS.CgH(x, meta, nregs, s2, L, Con{Hp.Rt{Lg.St.reg(st, r), 0n, t}, R}, sp, fs, []) && SS.SameFixed(st, s2) &&
+      I.ImgOK.agree(x, Lg.St.cells(st), Lg.St.cells(s2)) && SS.MemOk(x, st, s2, L, bd) == True{} : Bool} ->
+    {Lg.St.regs(s2) == Lg.St.regs(Lg.St.set(st, dst, Lg.St.reg(st, r))) : List<&2, U32>} -> Q(s2)) ->
+  SS.Exec(x, bd, R.Funcs(extra), Mc.M.do([Mc.M.set(dst, Mc.M.g(r)), Mc.M.inc(dst)]), st, Q):
+  +hnregs = se.op.cgh_nregs(x, meta, nregs, st, L, R, sp, fs, hh)
+  +hnn = se.nat_le_trans(nr, nregs, Lg.St.nregs(st), hnr, hnregs)
+  +hlt : {Nat.is_lt(dst, Lg.St.nregs(st)) == True{} : Bool} =
+    se.nat_lt_of_succ_le(dst, Lg.St.nregs(st), se.nat_le_trans(1n+dst, nr, Lg.St.nregs(st), se.nat_succ_le_of_lt(dst, nr, hd2), hnn))
+  +hrlt : {Nat.is_lt(r, Lg.St.nregs(st)) == True{} : Bool} =
+    se.nat_lt_of_succ_le(r, Lg.St.nregs(st), se.nat_le_trans(1n+r, nr, Lg.St.nregs(st),
+      se.nat_succ_le_of_lt(r, nr, se.env_reg_lt(ar, nr, r, hr, ha1)), hnn))
+  +hne : {Nat.is_eq(dst, ar) == False{} : Bool} =
+    K.bool.case(Nat.is_eq(dst, ar), {Nat.is_eq(dst, ar) == False{} : Bool},
+      +eq => K.bool.ff({Nat.is_eq(dst, ar) == False{} : Bool},
+        se.nat_lt_irrefl_of(ar, 7n+ar, se.nat_lt_add7(ar),
+          (%K.nat.is_eq_ok(dst, ar, eq) : {Nat.is_le(7n+ar, _) == True{} : Bool}; hd1))),
+      +hf => hf)
+  se.var.core(x, meta, extra, nregs, dst, r, t, st, L, R, sp, fs, bd, hinc, hlt, hrlt, hh, hv, hb, hmem, Q, k(hlt, hne))
+
+def se.op.var(x, meta, extra, nregs, ctx, nr, dst, r, t, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, bd,
+  hpre, hdst, hr, hvt, tb, hb, hinc, hmem):
+  match ctx:
+    case Cg.Cg.Ctx{+k0, +k1, +k2, +ar, +qm, +k5, +k6, +k7, +k8, +k9, +k10}:
+      +cx : Cg.Cg.Ctx = Cg.Cg.Ctx{k0, k1, k2, ar, qm, k5, k6, k7, k8, k9, k10}
+      +RR = List.append(&2, Hp.Rt, SS.OwnItems.rts(st, os), List.append(&2, Hp.Rt, SS.ParamRts(st, p_args), rs_caller))
+      +a1 = Nat.is_le(Cg.Cg.r.first(ar), nr)
+      +a2 = Nat.is_le(nr, nregs)
+      +a3 = U32.is_zero(Lg.St.reg(st, Cg.Cg.r.st(ar)))
+      +a4 = U32.is_eq(Lg.St.reg(st, Cg.Cg.r.loop(ar)), Bool.pick(U32, loop_in, 1, 0))
+      +a5 = SS.LoopRefOk(loop_in, cx)
+      +a6 = SS.ParamsOk(Hp.Cx.ds(x), ar, qm, p_args)
+      +a7 = SS.OwnedOk(ar, nr, os)
+      +a8 = SS.EnvOk(x, meta, ar, nr, st, L, es)
+      +a9 = SS.CgH(x, meta, nregs, st, L, RR, sp, fs, [])
+      +b8 = K.bool.and_l(a1 && a2 && a3 && a4 && a5 && a6 && a7 && a8, a9, hpre)
+      +hh = K.bool.and_r(a1 && a2 && a3 && a4 && a5 && a6 && a7 && a8, a9, hpre)
+      +b7 = K.bool.and_l(a1 && a2 && a3 && a4 && a5 && a6 && a7, a8, b8)
+      +b6 = K.bool.and_l(a1 && a2 && a3 && a4 && a5 && a6, a7, b7)
+      +b5 = K.bool.and_l(a1 && a2 && a3 && a4 && a5, a6, b6)
+      +b4 = K.bool.and_l(a1 && a2 && a3 && a4, a5, b5)
+      +b3 = K.bool.and_l(a1 && a2 && a3, a4, b4)
+      +hz = K.bool.and_r(a1 && a2, a3, b3)
+      +b2 = K.bool.and_l(a1 && a2, a3, b3)
+      +ha1 = K.bool.and_l(a1, a2, b2)
+      +hnr = K.bool.and_r(a1, a2, b2)
+      +d1 = Nat.is_le(Cg.Cg.r.first(ar), dst)
+      +d2 = Nat.is_lt(dst, nr)
+      +d3 = Bool.not(K.Has(SS.OwnItems.regs(os), dst))
+      +d4 = Bool.not(K.Has(SS.EnvItems.regs(es), dst))
+      +e3 = K.bool.and_l(d1 && d2 && d3, d4, hdst)
+      +e2 = K.bool.and_l(d1 && d2, d3, e3)
+      +v3 = SS.V.held.at(x, meta, st, Lg.St.reg(st, r), 0n, t) && Hp.V.in(x, st, L, Lg.St.reg(st, r)) &&
+        Hp.V.all.in(Hp.V.cells(U32.to_nat(Lg.St.next(st)), Lg.St.cells(st), Lg.St.reg(st, r)), x, st, L)
+      +hv = K.bool.and_l(v3, El.Eval.vals(Hp.Cx.ds(x), t, False{}), hvt)
+      +hvv = K.bool.and_r(v3, El.Eval.vals(Hp.Cx.ds(x), t, False{}), hvt)
+      se.var.go(x, meta, extra, nregs, ar, nr, dst, r, t, st, L, RR, sp, fs, bd, hinc, ha1, hnr, hh,
+        K.bool.and_l(d1, d2, e2), K.bool.and_r(d1, d2, e2), hr, hv, hb, hmem,
+        s2 => SS.NonTailPost(x, meta, nregs, k0, ar, nr, dst, False{}, loop_in, st, os, p_args, rs_caller, sp, fs, t, bd, s2),
+        +hlt => +hne => +s2 => +h2 => +he =>
+          se.var.post(x, meta, nregs, k0, ar, nr, dst, r, t, loop_in, st, L, os, p_args, rs_caller, sp, fs, bd,
+            hlt, hne, hz, hvv, tb, s2, se.var.facts(x, meta, nregs, ar, nr, dst, r, t, st, L, RR, sp, fs, bd, hlt, hne, s2, h2, he)))
+
+def se.op.q0_var(x, meta, extra, nregs, ctx, nr, dst, r, t, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, bd,
+  hpre, hdst, hr, hvt, hb, hinc, hmem):
+  match ctx:
+    case Cg.Cg.Ctx{+k0, +k1, +k2, +ar, +qm, +k5, +k6, +k7, +k8, +k9, +k10}:
+      +cx : Cg.Cg.Ctx = Cg.Cg.Ctx{k0, k1, k2, ar, qm, k5, k6, k7, k8, k9, k10}
+      +RR = List.append(&2, Hp.Rt, SS.OwnItems.rts(st, os), List.append(&2, Hp.Rt, SS.ParamRts(st, p_args), rs_caller))
+      +a1 = Nat.is_le(Cg.Cg.r.first(ar), nr)
+      +a2 = Nat.is_le(nr, nregs)
+      +a3 = U32.is_zero(Lg.St.reg(st, Cg.Cg.r.st(ar)))
+      +a4 = U32.is_eq(Lg.St.reg(st, Cg.Cg.r.loop(ar)), Bool.pick(U32, loop_in, 1, 0))
+      +a5 = SS.LoopRefOk(loop_in, cx)
+      +a6 = SS.ParamsOk(Hp.Cx.ds(x), ar, qm, p_args)
+      +a7 = SS.OwnedOk(ar, nr, os)
+      +a8 = SS.EnvOk(x, meta, ar, nr, st, L, es)
+      +a9 = SS.CgH(x, meta, nregs, st, L, RR, sp, fs, [])
+      +b8 = K.bool.and_l(a1 && a2 && a3 && a4 && a5 && a6 && a7 && a8, a9, hpre)
+      +hh = K.bool.and_r(a1 && a2 && a3 && a4 && a5 && a6 && a7 && a8, a9, hpre)
+      +b7 = K.bool.and_l(a1 && a2 && a3 && a4 && a5 && a6 && a7, a8, b8)
+      +b6 = K.bool.and_l(a1 && a2 && a3 && a4 && a5 && a6, a7, b7)
+      +b5 = K.bool.and_l(a1 && a2 && a3 && a4 && a5, a6, b6)
+      +b4 = K.bool.and_l(a1 && a2 && a3 && a4, a5, b5)
+      +b3 = K.bool.and_l(a1 && a2 && a3, a4, b4)
+      +hz = K.bool.and_r(a1 && a2, a3, b3)
+      +b2 = K.bool.and_l(a1 && a2, a3, b3)
+      +ha1 = K.bool.and_l(a1, a2, b2)
+      +hnr = K.bool.and_r(a1, a2, b2)
+      +d1 = Nat.is_le(Cg.Cg.r.first(ar), dst)
+      +d2 = Nat.is_lt(dst, nr)
+      +d3 = Bool.not(K.Has(SS.OwnItems.regs(os), dst))
+      +d4 = Bool.not(K.Has(SS.EnvItems.regs(es), dst))
+      +e3 = K.bool.and_l(d1 && d2 && d3, d4, hdst)
+      +e2 = K.bool.and_l(d1 && d2, d3, e3)
+      se.var.go(x, meta, extra, nregs, ar, nr, dst, r, t, st, L, RR, sp, fs, bd, hinc, ha1, hnr, hh,
+        K.bool.and_l(d1, d2, e2), K.bool.and_r(d1, d2, e2), hr, hvt, hb, hmem,
+        s2 => {SS.SameFixed(st, s2) && I.ImgOK.agree(x, Lg.St.cells(st), Lg.St.cells(s2)) == True{} : Bool} &
+          (&L2:List<&2, U32> ->
+            {U32.is_zero(Lg.St.reg(s2, Cg.Cg.r.st(ar))) &&
+              SS.CgH(x, meta, nregs, s2, L2, Con{Hp.Rt{Lg.St.reg(s2, dst), 0n, t}, RR}, sp, fs, []) &&
+              SS.FrameBelow(st, s2, nr, Con{dst, SS.Scratch(ar)}) &&
+              SS.MemOk(x, st, s2, L2, bd) == True{} : Bool}),
+        +hlt => +hne => +s2 => +h2 => +he =>
+          se.q0_var.post(x, meta, nregs, ar, nr, dst, r, t, st, L, RR, sp, fs, bd, hlt, hne, hz, s2,
+            se.var.facts(x, meta, nregs, ar, nr, dst, r, t, st, L, RR, sp, fs, bd, hlt, hne, s2, h2, he)))
