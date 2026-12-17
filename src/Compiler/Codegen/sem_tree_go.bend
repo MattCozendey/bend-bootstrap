@@ -41,6 +41,7 @@ import ./sem_tree_g3m.bend as G3M
 import ./sem_tree_g3p.bend as G3P
 import ./sem_tree_g4.bend as G4
 import ./sem_tree_g5.bend as G5
+import ./sem_tree_ann.bend as TANN
 
 def tgo.plain.go(
   +x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +nregs: Nat, +ctx: Cg.Cg.Ctx, +sbody: Bk.Term,
@@ -57,7 +58,7 @@ def tgo.plain.go(
     case None{}:
       Unit{}
     case Some{Cg.Cg.Out{+sb, +mrb, +dpb, +cfb, +ueb, +ulb, +hntb}}:
-      G3.tg3.plain.sem(x, meta, extra, nregs, ctx, sbody, fx, f, env, scruts, owned, next_p, nr, r, body, sb, mrb, dpb, cfb, ueb, ulb, hntb, hih)
+      G3P.tg3p.plain.sem(x, meta, extra, nregs, ctx, sbody, fx, f, env, scruts, owned, next_p, nr, r, body, sb, mrb, dpb, cfb, ueb, ulb, hntb, hih)
 
 def tgo.plain(
   +x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +nregs: Nat, +ctx: Cg.Cg.Ctx, +sbody: Bk.Term,
@@ -213,7 +214,7 @@ def tgo.go(
     case 1n+f Cg.Cg.TTask.tree{Bk.Term.Efq{}}:
       G1B.tg1b.case.efq(x, meta, extra, nregs, ctx, sbody, fx, f, env, scruts, owned, next_p, nr, STM.STM.IH{e2 => s2 => o2 => n2 => r2 => t2 => tgo.go(f, x, meta, extra, nregs, ctx, sbody, fx, e2, s2, o2, n2, r2, t2)})
     case 1n+f Cg.Cg.TTask.tree{Bk.Term.Ann{+a, +aT}}:
-      STM.stm.case.ann(x, meta, extra, nregs, ctx, sbody, fx, f, env, scruts, owned, next_p, nr, a, aT, STM.STM.IH{e2 => s2 => o2 => n2 => r2 => t2 => tgo.go(f, x, meta, extra, nregs, ctx, sbody, fx, e2, s2, o2, n2, r2, t2)})
+      TANN.tann.case.ann(x, meta, extra, nregs, ctx, sbody, fx, f, env, scruts, owned, next_p, nr, a, aT, STM.STM.IH{e2 => s2 => o2 => n2 => r2 => t2 => tgo.go(f, x, meta, extra, nregs, ctx, sbody, fx, e2, s2, o2, n2, r2, t2)})
     case 1n+f Cg.Cg.TTask.tree{Bk.Term.Let{+q, +v, +body}}:
       G4.tg4.case.let(x, meta, extra, nregs, ctx, sbody, fx, f, env, scruts, owned, next_p, nr, q, v, body, STM.STM.IH{e2 => s2 => o2 => n2 => r2 => t2 => tgo.go(f, x, meta, extra, nregs, ctx, sbody, fx, e2, s2, o2, n2, r2, t2)})
     case 1n+f Cg.Cg.TTask.tree{Bk.Term.App{+aq, +fn, Bk.Term.Var{+vi}}}:
