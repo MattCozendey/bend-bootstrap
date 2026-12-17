@@ -318,3 +318,62 @@ def xr.sz.ch(+n: Nat, +q: Bk.Quan, +c: Bk.Term, +d: Bk.Term, hn: N.Le(n, 4n)) ->
   N.le_trans(Nat.add(n, qc), Nat.add(Nat.add(n, qd), qc), Nat.mul(4n, 1n+Nat.add(sc, sd)),
     N.add_mono(n, Nat.add(n, qd), qc, qc, N.le_add_r(n, qd), N.le_refl(qc)),
     xr.sz.two(n, sc, sd, hn))
+
+# ERoom three times
+def xr.eroom.dup3(+L: List<&2, U32>, +e: Bk.Term, bd: SS.Bound, h: SS.ERoom(L, e, bd), -G: Type,
+  k: SS.ERoom(L, e, bd) -> SS.ERoom(L, e, bd) -> SS.ERoom(L, e, bd) -> G) -> G:
+  match bd h:
+    case SS.Bound.any{} _:
+      k(Unit{}, Unit{}, Unit{})
+    case SS.Bound.fin{_, _, +cap} h0:
+      +e0 : {Nat.is_le(Nat.add(List.length(&2, U32, L), Nat.mul(4n, Pg.Term.size(e))), cap) == True{} : Bool} = h0
+      k(e0, e0, e0)
+
+def xr.le14() -> N.Le(1n, 4n):
+  N.toLe(1n, 4n, {==})
+
+# from the room of two children: the room kept for the second one, and 1
+def xr.sz.k1(+ka: Nat, +qa: Nat, +m: Nat, +h: N.Le(Nat.add(ka, qa), m)) -> N.Le(ka, m):
+  N.le_trans(ka, Nat.add(ka, qa), m, N.le_add_r(ka, qa), h)
+
+def xr.sz.n1(+qb: Nat, +m: Nat, +h: N.Le(Nat.add(1n, qb), m)) -> N.Le(1n, m):
+  N.le_trans(1n, Nat.add(1n, qb), m, N.le_add_r(1n, qb), h)
+
+# the two children a and b of a Con cell term
+def xr.sz.con(+a: Bk.Term, +b: Bk.Term, +la: Bk.Term, +lu: Bk.Term) ->
+  N.Le(Nat.add(Nat.add(1n, Nat.mul(4n, Pg.Term.size(b))), Nat.mul(4n, Pg.Term.size(a))),
+    Nat.mul(4n, Pg.Term.size(Bk.Term.Tup{Bk.Quan.Q1{}, la, Bk.Term.Tup{Bk.Quan.Q1{}, a, Bk.Term.Tup{Bk.Quan.Q1{}, b, lu}}}))):
+  +sa = Pg.Term.size(a)
+  +sb = Pg.Term.size(b)
+  +t : Bk.Term = Bk.Term.Tup{Bk.Quan.Q1{}, b, lu}
+  +r : Bk.Term = Bk.Term.Tup{Bk.Quan.Q1{}, a, t}
+  +st = Pg.Term.size(t)
+  +hb = N.add_mono(1n, 1n, Nat.mul(4n, sb), Nat.mul(4n, st), N.le_refl(1n), xr.q.mono(sb, st, xr.sz.tup_a(Bk.Quan.Q1{}, b, lu)))
+  +h1 = N.add_mono(Nat.add(1n, Nat.mul(4n, sb)), Nat.add(1n, Nat.mul(4n, st)), Nat.mul(4n, sa), Nat.mul(4n, sa), hb, N.le_refl(Nat.mul(4n, sa)))
+  +h2 = N.le_trans(Nat.add(Nat.add(1n, Nat.mul(4n, sb)), Nat.mul(4n, sa)), Nat.add(Nat.add(1n, Nat.mul(4n, st)), Nat.mul(4n, sa)),
+    Nat.mul(4n, Pg.Term.size(r)), h1, xr.sz.two(1n, sa, st, xr.le14()))
+  N.le_trans(Nat.add(Nat.add(1n, Nat.mul(4n, sb)), Nat.mul(4n, sa)), Nat.mul(4n, Pg.Term.size(r)),
+    Nat.mul(4n, Pg.Term.size(Bk.Term.Tup{Bk.Quan.Q1{}, la, r})), h2,
+    xr.q.mono(Pg.Term.size(r), Pg.Term.size(Bk.Term.Tup{Bk.Quan.Q1{}, la, r}), xr.sz.tup_b(Bk.Quan.Q1{}, la, r)))
+
+# ERoom four times
+def xr.eroom.dup4(+L: List<&2, U32>, +e: Bk.Term, bd: SS.Bound, h: SS.ERoom(L, e, bd), -G: Type,
+  k: SS.ERoom(L, e, bd) -> SS.ERoom(L, e, bd) -> SS.ERoom(L, e, bd) -> SS.ERoom(L, e, bd) -> G) -> G:
+  match bd h:
+    case SS.Bound.any{} _:
+      k(Unit{}, Unit{}, Unit{}, Unit{})
+    case SS.Bound.fin{_, _, +cap} h0:
+      +e0 : {Nat.is_le(Nat.add(List.length(&2, U32, L), Nat.mul(4n, Pg.Term.size(e))), cap) == True{} : Bool} = h0
+      k(e0, e0, e0, e0)
+
+# the child n of a Succ term, with 2 cells kept
+def xr.sz.succ(+n: Bk.Term, +ls: Bk.Term, +lu: Bk.Term) ->
+  N.Le(Nat.add(2n, Nat.mul(4n, Pg.Term.size(n))), Nat.mul(4n, Pg.Term.size(Bk.Term.Tup{Bk.Quan.Q1{}, ls, Bk.Term.Tup{Bk.Quan.Q1{}, n, lu}}))):
+  +r : Bk.Term = Bk.Term.Tup{Bk.Quan.Q1{}, n, lu}
+  N.le_trans(Nat.add(2n, Nat.mul(4n, Pg.Term.size(n))), Nat.mul(4n, Pg.Term.size(r)),
+    Nat.mul(4n, Pg.Term.size(Bk.Term.Tup{Bk.Quan.Q1{}, ls, r})),
+    xr.sz.ch(2n, Bk.Quan.Q1{}, n, lu, N.toLe(2n, 4n, {==})),
+    xr.q.mono(Pg.Term.size(r), Pg.Term.size(Bk.Term.Tup{Bk.Quan.Q1{}, ls, r}), xr.sz.tup_b(Bk.Quan.Q1{}, ls, r)))
+
+def xr.sz.n2(+q: Nat, +m: Nat, +h: N.Le(Nat.add(2n, q), m)) -> N.Le(2n, m):
+  N.le_trans(2n, Nat.add(2n, q), m, N.le_add_r(2n, q), h)

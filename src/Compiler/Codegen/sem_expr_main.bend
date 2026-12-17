@@ -31,6 +31,7 @@ import ./sem_expr_mr.bend as MR
 import ./sem_mem_room.bend as MRM
 import ./sem_post_mono.bend as PM
 import ./sem_expr_room.bend as XR
+import ./sem_unit_root.bend as UR
 
 # =============================================================================
 # Section 1: Resources (premises that are functions, so they can be used once)
@@ -216,7 +217,8 @@ def sx.ArgsPost.of(
             sp, fs, []) &&
           SS.FrameBelow(st, st2, nr, SS.Scratch(ar)) &&
           SS.MemOk(x, st, st2, L2, bd) == True{} : Bool} &
-        SS.ArgsSteps(Hp.Cx.ds(x), env_ts, args, vargs, bd)
+        (SS.ArgsSteps(Hp.Cx.ds(x), env_ts, args, vargs, bd) &
+          {SS.Kept(st, st2, sx.Roots(st, os, p_args, rs_caller)) == True{} : Bool})
     case 2n:
       &L2:List<&2, U32> ->
         {can_fail && loop_in && U32.is_zero(Lg.St.reg(st2, Cg.Cg.r.cont(ar))) &&
@@ -1034,12 +1036,6 @@ def sx.var.m(
       sx.leaf(x, meta, extra, nregs, m0, ctx, env, owned, nr, tail, Bk.Term.Var{i}, dst,
         Mc.M.do([Mc.M.set(dst, Mc.M.g(r)), Mc.M.inc(dst)]), Cg.Cg.nat_max(nr, 1n+dst), 0, False{}, False{}, False{}, False{},
         kit, sx.var.nt(x, meta, extra, nregs, m0, ctx, env, owned, nr, i, dst, r, hm))
-
-
-# OPEN DESIGN GAP (reported): room for new cells under Bound.fin. Nothing in the
-# expression precondition bounds |L| below cap; see the report. Bound.any: Unit.
-def sx.bd_room(+x: Hp.Cx, +n: Nat, +st: Cr.Cir.State, +L: List<&2, U32>, bd: SS.Bound) -> SE.BdRoom(x, n, L, bd):
-  ?TODO
 
 # =============================================================================
 # Section 7: A child's statement, then more (Cg.seq_if)
@@ -2207,9 +2203,26 @@ def sx.rtin.dup(rs: List<&2, Hp.Rt>, +st: Cr.Cir.State, +c: U32, h: SE.se.RtIn(r
     case Con{Hp.Rt{+c0, +d0, +t0}, +rest} Inr{h2}:
       sx.rtin.dup3(c0, d0, t0, rest, st, c, sx.rtin.dup(rest, st, c, h2))
 
+def sx.rtor.dup.l(rs: List<&2, Hp.Rt>, +st: Cr.Cir.State, +c: U32, +t: Bk.Term,
+  p: SE.se.RtIn(rs, st, c) & SE.se.RtIn(rs, st, c)) -> SE.se.RtOr(rs, st, c, t) & SE.se.RtOr(rs, st, c, t):
+  (a, b) = p
+  (Inl{a}, Inl{b})
+
+def sx.rtor.dup(+rs: List<&2, Hp.Rt>, +st: Cr.Cir.State, +c: U32, +t: Bk.Term, h: SE.se.RtOr(rs, st, c, t)) ->
+  SE.se.RtOr(rs, st, c, t) & SE.se.RtOr(rs, st, c, t):
+  match h:
+    case Inl{a}:
+      sx.rtor.dup.l(rs, st, c, t, sx.rtin.dup(rs, st, c, a))
+    case Inr{b}:
+      (+ec, et) = b
+      %Equal.sym(Bk.Term, t, Bk.Term.Lab{Pg.Program.name.unit()}, et) : SE.se.RtOr(rs, st, c, _) & SE.se.RtOr(rs, st, c, _);
+      q1 : SE.se.RtU(c, Bk.Term.Lab{Pg.Program.name.unit()}) = (ec, {==})
+      q2 : SE.se.RtU(c, Bk.Term.Lab{Pg.Program.name.unit()}) = (ec, {==})
+      (Inr{q1}, Inr{q2})
+
 def sx.er.dup3(+r: Nat, +live: Bool, +t: Bk.Term, rest: List<&2, SS.EnvItem>, +st: Cr.Cir.State, +rs: List<&2, Hp.Rt>,
   +x: Hp.Cx, +meta: Mc.Img.Trie,
-  p1: SE.se.RtIn(rs, st, Lg.St.reg(st, r)) & SE.se.RtIn(rs, st, Lg.St.reg(st, r)),
+  p1: SE.se.RtOr(rs, st, Lg.St.reg(st, r), t) & SE.se.RtOr(rs, st, Lg.St.reg(st, r), t),
   +hh: {SS.V.held.at(x, meta, st, Lg.St.reg(st, r), 0n, t) == True{} : Bool},
   p2: SE.se.EnvRooted(rest, st, rs, x, meta) & SE.se.EnvRooted(rest, st, rs, x, meta)
 ) -> SE.se.EnvRooted(Con{SS.EnvItem{r, live, t}, rest}, st, rs, x, meta) & SE.se.EnvRooted(Con{SS.EnvItem{r, live, t}, rest}, st, rs, x, meta):
@@ -2226,7 +2239,7 @@ def sx.er.dup(es: List<&2, SS.EnvItem>, +st: Cr.Cir.State, +rs: List<&2, Hp.Rt>,
     case Con{SS.EnvItem{+r, +live, +t}, +rest} h1:
       (hin, hp) = h1
       (+hh, hr) = hp
-      sx.er.dup3(r, live, t, rest, st, rs, x, meta, sx.rtin.dup(rs, st, Lg.St.reg(st, r), hin), hh, sx.er.dup(rest, st, rs, x, meta, hr))
+      sx.er.dup3(r, live, t, rest, st, rs, x, meta, sx.rtor.dup(rs, st, Lg.St.reg(st, r), t, hin), hh, sx.er.dup(rest, st, rs, x, meta, hr))
 
 def sx.prts.eq(+st: Cr.Cir.State, +st1: Cr.Cir.State, +ar: Nat, +nr: Nat, +p_args: List<&2, El.Arg>,
   +hf: {SS.FrameBelow(st, st1, nr, Con{nr, SS.Scratch(ar)}) == True{} : Bool},
@@ -2723,12 +2736,16 @@ def sx.er.child(+es: List<&2, SS.EnvItem>, +x: Hp.Cx, +meta: Mc.Img.Trie, +nregs
   +C = SS.V.held.at(x, meta, st1, c1, 0n, v1)
   +D = SS.Rts(R1, x, meta, st1)
   +hheld = K.bool.and_r(A && B, C, K.bool.and_l(A && B && C, D, hr))
-  (Inl{SE.se.sub.refl(Hp.V.cells(U32.to_nat(Lg.St.next(st1)), Lg.St.cells(st1), c1))},
+  +UI = Hp.V.img(x, Lg.St.cells(st1), Mc.I.lab(Mc.N.unit()))
+  +UH = SS.V.held.at(x, meta, st1, Mc.I.lab(Mc.N.unit()), 0n, Bk.Term.Lab{Pg.Program.name.unit()})
+  +UA = Hp.V.all.in(Hp.V.cells(U32.to_nat(Lg.St.next(st1)), Lg.St.cells(st1), Mc.I.lab(Mc.N.unit())), x, st1, L1)
+  +hU = K.bool.and_r(UI, UH, K.bool.and_l(UI && UH, UA, UR.ur.unit(x, meta, nregs, st1, L1, Con{rt1, R1}, sp, fs, hA)))
+  (Inl{Inl{SE.se.sub.refl(Hp.V.cells(U32.to_nat(Lg.St.next(st1)), Lg.St.cells(st1), c1))}},
     (hheld, SE.se.env_rooted.cons(es, st1, rt1, R1, x, meta,
       (%Equal.sym(List<&2, Hp.Rt>, R1, R0, ero) : SE.se.EnvRooted(es, st1, _, x, meta);
         SE.se.env_rooted.kept(es, x, meta, nregs, st, st1, L, nr, Con{nr, SS.Scratch(ar)}, R0, sp, fs, mp, rm1, hh0, hF01,
           sx.env.dj(es, x, meta, ar, nr, st, L, henv, hfn),
-          sx.x3.env_lt(es, x, meta, ar, nr, st, L, hfn, henv), hk01, h)))))
+          sx.x3.env_lt(es, x, meta, ar, nr, st, L, hfn, henv), hk01, hU, h)))))
 
 def sx.er.use2(es: List<&2, SS.EnvItem>, +st: Cr.Cir.State, +rs: List<&2, Hp.Rt>, +x: Hp.Cx, +meta: Mc.Img.Trie, -Rt: Type,
   p: SE.se.EnvRooted(es, st, rs, x, meta) & SE.se.EnvRooted(es, st, rs, x, meta),

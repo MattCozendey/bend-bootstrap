@@ -25,9 +25,13 @@ import ./sem_expr.bend as SE
 import ./sem_vm.bend as VM
 import ./sem_expr_mr.bend as MR
 import ./sem_expr_main.bend as SX
+import ./sem_mem_room.bend as MM
+import ./sem_post_mono.bend as PM
+import ./sem_expr_room.bend as XR
 import ./sem_expr_ops3.bend as OPS3
 import ./sem_expr_ops2.bend as OPS2
 import ./sem_img_root.bend as SIR
+import ./sem_unit_root.bend as UR
 # =============================================================================
 # Fold: a constant tuple folded into one cell
 # =============================================================================
@@ -53,11 +57,11 @@ def sx3.fold.nt(
           Mc.M.set(dst, Mc.M.c(U32.add(Mc.I.cache(), f3))),
           Mc.M.make(dst, Mc.M.c(U32.sub(f0, 1024)), Mc.M.c(f2), Mc.M.c(f3))))),
     Cg.Cg.nat_max(nr, 1n+dst), False{}):
-  +st => +L => +es => +os => +p_args => +rs_caller => +sp => +fs => +bd => +loop_in => +he => +ho => +hpre => tb => op =>
+  +st => +L => +es => +os => +p_args => +rs_caller => +sp => +fs => +bd => +loop_in => +he => +ho => +hpre => tb => her => op =>
     +mr = Cg.Cg.nat_max(nr, 1n+dst)
     +hpe = SX.sx.pe.pre(x, meta, nregs, m0, ctx, nr, mr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, bd, dst, e, hpre)
     SE.se.op.expr_fold(x, meta, extra, nregs, ctx, nr, dst, e, SS.EnvItems.terms(es), f0, f1, f2, f3, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, bd,
-      SX.sx.pp.ep(x, meta, nregs, m0, ctx, nr, mr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, bd, hpe), SX.sx.pe.dst(x, meta, nregs, m0, ctx, nr, mr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, bd, dst, e, hpre), hfold, tb, SX.sx.pp.mem(x, meta, nregs, m0, ctx, nr, mr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, bd, hpe), sx3.op.make(x, meta, extra, m0, ctx, op), SX.sx.bd_room(x, 1n, st, L, bd),
+      SX.sx.pp.ep(x, meta, nregs, m0, ctx, nr, mr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, bd, hpe), SX.sx.pe.dst(x, meta, nregs, m0, ctx, nr, mr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, bd, dst, e, hpre), hfold, tb, SX.sx.pp.mem(x, meta, nregs, m0, ctx, nr, mr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, bd, hpe), sx3.op.make(x, meta, extra, m0, ctx, op), PM.pm.bd_room(x, 1n, L, e, bd, {==}, her),
       SX.sx.vm.mp(x, meta, st, SX.sx.pp.vm(x, meta, nregs, m0, ctx, nr, mr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, bd, hpe)), SX.sx.vm.rm(x, meta, st, SX.sx.pp.vm(x, meta, nregs, m0, ctx, nr, mr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, bd, hpe)), SX.sx.vm.ic(x, meta, st, SX.sx.pp.vm(x, meta, nregs, m0, ctx, nr, mr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, bd, hpe)))
 
 # =============================================================================
@@ -78,6 +82,7 @@ def sx3.NtOkR(
     SE.DstFresh(Cg.Cg.ctx.arity(ctx), nr, dst, es, os) &&
     SE.ExprNamesOk(Hp.Cx.ks(x), e) && SS.LiveVarsOk(es, e, 0n) == True{} : Bool} ->
   SS.TermBound(Hp.Cx.ds(x), SX.sx.Tgt(es, e), bd) ->
+  SS.ERoom(L, e, bd) ->
   SE.se.EnvRooted(es, st, SX.sx.Roots(st, os, p_args, rs_caller), x, meta) ->
   SX.sx.Op(x, meta, extra, m0, ctx) ->
   SS.Exec(x, bd, R.Funcs(extra), s, st,
@@ -98,6 +103,7 @@ def sx3.leafr.t2(
     SE.DstFresh(Cg.Cg.ctx.arity(ctx), nr, dst, es, os) &&
     SE.ExprNamesOk(Hp.Cx.ks(x), e) && SS.LiveVarsOk(es, e, 0n) == True{} : Bool},
   tb: SS.TermBound(Hp.Cx.ds(x), SX.sx.Tgt(es, e), bd),
+  her: SS.ERoom(L, e, bd),
   hroot: SE.se.EnvRooted(es, st, SX.sx.Roots(st, os, p_args, rs_caller), x, meta),
   h: sx3.NtOkR(x, meta, extra, nregs, m0, ctx, env, owned, nr, e, dst, s, mr, cf)
 ) -> SS.Exec(x, bd, R.Funcs(extra), Cg.Cg.seq_if(cf, Cg.Cg.ctx.arity(ctx), s, Cg.Cg.ret_val(Cg.Cg.ctx.arity(ctx), owned, dst)), st,
@@ -126,7 +132,7 @@ def sx3.leafr.t2(
     SX.sx.vm.mp(x, meta, st, SX.sx.pp.vm(x, meta, nregs, m0, ctx, nr, mr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, bd, hpe)),
     SX.sx.vm.rm(x, meta, st, SX.sx.pp.vm(x, meta, nregs, m0, ctx, nr, mr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, bd, hpe)),
     SX.sx.vm.ic(x, meta, st, SX.sx.pp.vm(x, meta, nregs, m0, ctx, nr, mr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, bd, hpe)),
-    h(st, L, es, os, p_args, rs_caller, sp, fs, bd, loop_in, he, ho, hpre, tb, hroot, op))
+    h(st, L, es, os, p_args, rs_caller, sp, fs, bd, loop_in, he, ho, hpre, tb, her, hroot, op))
 
 def sx3.leafr.t(
   +x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +nregs: Nat, +m0: Cr.Cir.Cells,
@@ -141,6 +147,7 @@ def sx3.leafr.t(
     SE.DstFresh(Cg.Cg.ctx.arity(ctx), nr, dst, es, os) &&
     SE.ExprNamesOk(Hp.Cx.ks(x), e) && SS.LiveVarsOk(es, e, 0n) == True{} : Bool},
   tb: SS.TermBound(Hp.Cx.ds(x), SX.sx.Tgt(es, e), bd),
+  her: SS.ERoom(L, e, bd),
   hroot: SE.se.EnvRooted(es, st, SX.sx.Roots(st, os, p_args, rs_caller), x, meta),
   h: sx3.NtOkR(x, meta, extra, nregs, m0, ctx, env, owned, nr, e, dst, s, mr, cf)
 ) -> SS.Exec(x, bd, R.Funcs(extra), Cg.Cg.seq_if(cf, Cg.Cg.ctx.arity(ctx), s, Cg.Cg.ret_val(Cg.Cg.ctx.arity(ctx), owned, dst)), st,
@@ -148,7 +155,7 @@ def sx3.leafr.t(
          nr, dst, cf, ul, loop_in, st, os, p_args, rs_caller, sp, fs, SX.sx.Tgt(es, e), bd, st2)):
   (op, k2) = k
   sx3.leafr.t2(x, meta, extra, nregs, m0, ctx, env, owned, nr, e, dst, s, mr, cf, ul, st, L, es, os, p_args, rs_caller, sp, fs, bd, loop_in,
-    op, SX.sx.kit.split(List.length(&2, SS.OwnItem, os), Cg.Cg.ctx.arity(ctx), x, meta, extra, m0, ctx, k2), he, ho, hpre, tb, hroot, h)
+    op, SX.sx.kit.split(List.length(&2, SS.OwnItem, os), Cg.Cg.ctx.arity(ctx), x, meta, extra, m0, ctx, k2), he, ho, hpre, tb, her, hroot, h)
 
 def sx3.leafr(
   +x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +nregs: Nat, +m0: Cr.Cir.Cells,
@@ -160,12 +167,12 @@ def sx3.leafr(
        Cg.Cg.finish_val(tail, Cg.Cg.ctx.arity(ctx), owned, dst, Cg.Cg.Out{s, mr, dp, cf, ue, ul, hnt})):
   match tail:
     case False{}:
-      +st => +L => +es => +os => +p_args => +rs_caller => +sp => +fs => +bd => +loop_in => +he => +ho => +hpre => tb => hroot =>
-        h(st, L, es, os, p_args, rs_caller, sp, fs, bd, loop_in, he, ho, hpre, tb, hroot, SX.sx.kit.one(x, meta, extra, m0, ctx, kit(1n)))
+      +st => +L => +es => +os => +p_args => +rs_caller => +sp => +fs => +bd => +loop_in => +he => +ho => +hpre => tb => her => hroot =>
+        h(st, L, es, os, p_args, rs_caller, sp, fs, bd, loop_in, he, ho, hpre, tb, her, hroot, SX.sx.kit.one(x, meta, extra, m0, ctx, kit(1n)))
     case True{}:
-      +st => +L => +es => +os => +p_args => +rs_caller => +sp => +fs => +bd => +loop_in => +he => +ho => +hpre => tb => hroot =>
+      +st => +L => +es => +os => +p_args => +rs_caller => +sp => +fs => +bd => +loop_in => +he => +ho => +hpre => tb => her => hroot =>
         sx3.leafr.t(x, meta, extra, nregs, m0, ctx, env, owned, nr, e, dst, s, mr, cf, ul, st, L, es, os, p_args, rs_caller, sp, fs, bd, loop_in,
-          kit(1n+Nat.add(List.length(&2, SS.OwnItem, os), Cg.Cg.ctx.arity(ctx))), he, ho, hpre, tb, hroot, h)
+          kit(1n+Nat.add(List.length(&2, SS.OwnItem, os), Cg.Cg.ctx.arity(ctx))), he, ho, hpre, tb, her, hroot, h)
 
 # =============================================================================
 # Small facts (Nat, Bool, register lists)
@@ -372,47 +379,6 @@ def sx3.lvo.tup(es: List<&2, SS.EnvItem>, +q: Bk.Quan, +a: Bk.Term, +b: Bk.Term,
       K.bool.and_i(A && LA, B && LB,
         K.bool.and_i(A, LA, K.bool.and_l(A, B, hd), K.bool.and_l(LA, LB, ih)),
         K.bool.and_i(B, LB, K.bool.and_r(A, B, hd), K.bool.and_r(LA, LB, ih)))
-
-# =============================================================================
-# EnvRooted: two copies
-# =============================================================================
-
-def sx3.rtin.dup3(+c0: U32, +d0: Nat, +t0: Bk.Term, rest: List<&2, Hp.Rt>, +st: Cr.Cir.State, +c: U32,
-  p: SE.se.RtIn(rest, st, c) & SE.se.RtIn(rest, st, c)
-) -> SE.se.RtIn(Con{Hp.Rt{c0, d0, t0}, rest}, st, c) & SE.se.RtIn(Con{Hp.Rt{c0, d0, t0}, rest}, st, c):
-  (a, b) = p
-  (Inr{a}, Inr{b})
-
-def sx3.rtin.dup(rs: List<&2, Hp.Rt>, +st: Cr.Cir.State, +c: U32, h: SE.se.RtIn(rs, st, c)) ->
-  SE.se.RtIn(rs, st, c) & SE.se.RtIn(rs, st, c):
-  match rs h:
-    case Nil{} h0:
-      Empty.absurd(SE.se.RtIn(Nil{}, st, c) & SE.se.RtIn(Nil{}, st, c), h0)
-    case Con{Hp.Rt{+c0, +d0, +t0}, +rest} Inl{+e}:
-      (Inl{e}, Inl{e})
-    case Con{Hp.Rt{+c0, +d0, +t0}, +rest} Inr{h2}:
-      sx3.rtin.dup3(c0, d0, t0, rest, st, c, sx3.rtin.dup(rest, st, c, h2))
-
-def sx3.er.dup3(+r: Nat, +live: Bool, +t: Bk.Term, rest: List<&2, SS.EnvItem>, +st: Cr.Cir.State, +rs: List<&2, Hp.Rt>,
-  +x: Hp.Cx, +meta: Mc.Img.Trie,
-  p1: SE.se.RtIn(rs, st, Lg.St.reg(st, r)) & SE.se.RtIn(rs, st, Lg.St.reg(st, r)),
-  +hh: {SS.V.held.at(x, meta, st, Lg.St.reg(st, r), 0n, t) == True{} : Bool},
-  p2: SE.se.EnvRooted(rest, st, rs, x, meta) & SE.se.EnvRooted(rest, st, rs, x, meta)
-) -> SE.se.EnvRooted(Con{SS.EnvItem{r, live, t}, rest}, st, rs, x, meta) & SE.se.EnvRooted(Con{SS.EnvItem{r, live, t}, rest}, st, rs, x, meta):
-  (a1, b1) = p1
-  (a2, b2) = p2
-  ((a1, (hh, a2)), (b1, (hh, b2)))
-
-def sx3.er.dup(es: List<&2, SS.EnvItem>, +st: Cr.Cir.State, +rs: List<&2, Hp.Rt>, +x: Hp.Cx, +meta: Mc.Img.Trie,
-  h: SE.se.EnvRooted(es, st, rs, x, meta)) ->
-  SE.se.EnvRooted(es, st, rs, x, meta) & SE.se.EnvRooted(es, st, rs, x, meta):
-  match es h:
-    case Nil{} _:
-      (Unit{}, Unit{})
-    case Con{SS.EnvItem{+r, +live, +t}, +rest} h1:
-      (hin, hp) = h1
-      (+hh, hr) = hp
-      sx3.er.dup3(r, live, t, rest, st, rs, x, meta, sx3.rtin.dup(rs, st, Lg.St.reg(st, r), hin), hh, sx3.er.dup(rest, st, rs, x, meta, hr))
 
 # =============================================================================
 # Environment registers, room, owned registers, ExprPre
@@ -680,6 +646,24 @@ def sx3.preB(
   +hdf = K.bool.and_i(Nat.is_le(Cg.Cg.r.first(Cg.Cg.ctx.arity(ctx)), 1n+nr) && Nat.is_lt(1n+nr, 2n+nr) && Bool.not(K.Has(SS.OwnItems.regs(Con{SS.OwnItem{nr, va}, os}), 1n+nr)), Bool.not(K.Has(SS.EnvItems.regs(es), 1n+nr)), K.bool.and_i(Nat.is_le(Cg.Cg.r.first(Cg.Cg.ctx.arity(ctx)), 1n+nr) && Nat.is_lt(1n+nr, 2n+nr), Bool.not(K.Has(SS.OwnItems.regs(Con{SS.OwnItem{nr, va}, os}), 1n+nr)), K.bool.and_i(Nat.is_le(Cg.Cg.r.first(Cg.Cg.ctx.arity(ctx)), 1n+nr), Nat.is_lt(1n+nr, 2n+nr), hf1, sx3.lt_s(1n+nr)), K.bool.not_f(K.Has(SS.OwnItems.regs(Con{SS.OwnItem{nr, va}, os}), 1n+nr), K.bool.or_f(Nat.is_eq(nr, 1n+nr), K.Has(SS.OwnItems.regs(os), 1n+nr), SE.se.nat_ne_succ_r(nr), sx3.has_ge(SS.OwnItems.regs(os), Cg.Cg.r.first(ar), nr, 1n+nr, hin, sx3.le_s(nr))))), K.bool.not_f(K.Has(SS.EnvItems.regs(es), 1n+nr), sx3.env_nohas(es, x, meta, ar, nr, st, L, 1n+nr, sx3.le_s(nr), hf1, henv)))
   K.bool.and_i(SX.sx.Pre(x, meta, nregs, m0, ctx, 2n+nr, mrb, loop_in, stA, LA, es, Con{SS.OwnItem{nr, va}, os}, p_args, rs_caller, sp, fs, bd) && SE.DstFresh(Cg.Cg.ctx.arity(ctx), 2n+nr, 1n+nr, es, Con{SS.OwnItem{nr, va}, os}) && SE.ExprNamesOk(Hp.Cx.ks(x), b), SS.LiveVarsOk(es, b, 0n), K.bool.and_i(SX.sx.Pre(x, meta, nregs, m0, ctx, 2n+nr, mrb, loop_in, stA, LA, es, Con{SS.OwnItem{nr, va}, os}, p_args, rs_caller, sp, fs, bd) && SE.DstFresh(Cg.Cg.ctx.arity(ctx), 2n+nr, 1n+nr, es, Con{SS.OwnItem{nr, va}, os}), SE.ExprNamesOk(Hp.Cx.ks(x), b), K.bool.and_i(SX.sx.Pre(x, meta, nregs, m0, ctx, 2n+nr, mrb, loop_in, stA, LA, es, Con{SS.OwnItem{nr, va}, os}, p_args, rs_caller, sp, fs, bd), SE.DstFresh(Cg.Cg.ctx.arity(ctx), 2n+nr, 1n+nr, es, Con{SS.OwnItem{nr, va}, os}), hpre, hdf), hnb), hlb)
 
+# a child's precondition under BdShrink(bd, k), from its ERoom there
+def sx3.pre4.shrink(
+  +x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +m0: Cr.Cir.Cells, +ctx: Cg.Cg.Ctx, +nr: Nat, +mr: Nat,
+  +loop_in: Bool, +st: Cr.Cir.State, +L: List<&2, U32>, +es: List<&2, SS.EnvItem>, +os: List<&2, SS.OwnItem>,
+  +p_args: List<&2, El.Arg>, +rs_caller: List<&2, Hp.Rt>, +sp: U32, +fs: List<&2, A.AF>, +bd: SS.Bound, +k: Nat, +dst: Nat, +c: Bk.Term,
+  +h: {SX.sx.Pre(x, meta, nregs, m0, ctx, nr, mr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, bd) && SE.DstFresh(Cg.Cg.ctx.arity(ctx), nr, dst, es, os) && SE.ExprNamesOk(Hp.Cx.ks(x), c) && SS.LiveVarsOk(es, c, 0n) == True{} : Bool},
+  her: SS.ERoom(L, c, SS.BdShrink(bd, k))
+) -> {SX.sx.Pre(x, meta, nregs, m0, ctx, nr, mr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, SS.BdShrink(bd, k)) && SE.DstFresh(Cg.Cg.ctx.arity(ctx), nr, dst, es, os) && SE.ExprNamesOk(Hp.Cx.ks(x), c) && SS.LiveVarsOk(es, c, 0n) == True{} : Bool}:
+  +h3 = K.bool.and_l(SX.sx.Pre(x, meta, nregs, m0, ctx, nr, mr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, bd) && SE.DstFresh(Cg.Cg.ctx.arity(ctx), nr, dst, es, os) && SE.ExprNamesOk(Hp.Cx.ks(x), c), SS.LiveVarsOk(es, c, 0n), h)
+  +h2 = K.bool.and_l(SX.sx.Pre(x, meta, nregs, m0, ctx, nr, mr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, bd) && SE.DstFresh(Cg.Cg.ctx.arity(ctx), nr, dst, es, os), SE.ExprNamesOk(Hp.Cx.ks(x), c), h3)
+  K.bool.and_i(SX.sx.Pre(x, meta, nregs, m0, ctx, nr, mr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, SS.BdShrink(bd, k)) && SE.DstFresh(Cg.Cg.ctx.arity(ctx), nr, dst, es, os) && SE.ExprNamesOk(Hp.Cx.ks(x), c), SS.LiveVarsOk(es, c, 0n),
+    K.bool.and_i(SX.sx.Pre(x, meta, nregs, m0, ctx, nr, mr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, SS.BdShrink(bd, k)) && SE.DstFresh(Cg.Cg.ctx.arity(ctx), nr, dst, es, os), SE.ExprNamesOk(Hp.Cx.ks(x), c),
+      K.bool.and_i(SX.sx.Pre(x, meta, nregs, m0, ctx, nr, mr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, SS.BdShrink(bd, k)), SE.DstFresh(Cg.Cg.ctx.arity(ctx), nr, dst, es, os),
+        SX.sx.pre.shrink(x, meta, nregs, m0, ctx, nr, mr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, bd, k, c, K.bool.and_l(SX.sx.Pre(x, meta, nregs, m0, ctx, nr, mr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, bd), SE.DstFresh(Cg.Cg.ctx.arity(ctx), nr, dst, es, os), h2), her),
+        K.bool.and_r(SX.sx.Pre(x, meta, nregs, m0, ctx, nr, mr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, bd), SE.DstFresh(Cg.Cg.ctx.arity(ctx), nr, dst, es, os), h2)),
+      K.bool.and_r(SX.sx.Pre(x, meta, nregs, m0, ctx, nr, mr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, bd) && SE.DstFresh(Cg.Cg.ctx.arity(ctx), nr, dst, es, os), SE.ExprNamesOk(Hp.Cx.ks(x), c), h3)),
+    K.bool.and_r(SX.sx.Pre(x, meta, nregs, m0, ctx, nr, mr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, bd) && SE.DstFresh(Cg.Cg.ctx.arity(ctx), nr, dst, es, os) && SE.ExprNamesOk(Hp.Cx.ks(x), c), SS.LiveVarsOk(es, c, 0n), h))
+
 # =============================================================================
 # Two children, then a make (Cg.out.join_tup / join_con)
 # =============================================================================
@@ -702,7 +686,7 @@ def sx3.Succ(+x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +ctx: Cg.Cg.Ctx, +nr: N
   +st: Cr.Cir.State, +os: List<&2, SS.OwnItem>, +p_args: List<&2, El.Arg>, +rs_caller: List<&2, Hp.Rt>, +sp: U32, +fs: List<&2, A.AF>,
   +T: Bk.Term, +bd: SS.Bound, -V: Bk.Term -> Bk.Term -> Bk.Term, +st1: Cr.Cir.State) -> Type:
   &L1:List<&2, U32> -> &va:Bk.Term -> &vb:Bk.Term ->
-    {SS.CgH(x, meta, nregs, st1, L1, Con{Hp.Rt{Lg.St.reg(st1, 1n+nr), 0n, vb}, Con{Hp.Rt{Lg.St.reg(st1, nr), 0n, va}, SX.sx.Roots(st, os, p_args, rs_caller)}}, sp, fs, []) && SS.FrameBelow(st, st1, nr, Con{dst, SS.Scratch(Cg.Cg.ctx.arity(ctx))}) && El.Eval.vals(Hp.Cx.ds(x), va, False{}) && El.Eval.vals(Hp.Cx.ds(x), vb, False{}) && SS.MemOk(x, st, st1, L1, bd) == True{} : Bool} & (SS.Steps0B(Hp.Cx.ds(x), T, V(va, vb), bd) & sx3.KT(st, st1, SX.sx.Roots(st, os, p_args, rs_caller)))
+    {SS.CgH(x, meta, nregs, st1, L1, Con{Hp.Rt{Lg.St.reg(st1, 1n+nr), 0n, vb}, Con{Hp.Rt{Lg.St.reg(st1, nr), 0n, va}, SX.sx.Roots(st, os, p_args, rs_caller)}}, sp, fs, []) && SS.FrameBelow(st, st1, nr, Con{dst, SS.Scratch(Cg.Cg.ctx.arity(ctx))}) && El.Eval.vals(Hp.Cx.ds(x), va, False{}) && El.Eval.vals(Hp.Cx.ds(x), vb, False{}) && SS.MemOk(x, st, st1, L1, bd) == True{} : Bool} & (SS.Steps0B(Hp.Cx.ds(x), T, V(va, vb), bd) & (sx3.KT(st, st1, SX.sx.Roots(st, os, p_args, rs_caller)) & SE.BdRoom(x, 1n, L1, bd)))
 
 # after both children: success, or the parent's failure
 def sx3.Mid(+x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +ctx: Cg.Cg.Ctx, +nr: Nat, +dst: Nat, +cf: Bool, +loop_in: Bool,
@@ -821,11 +805,12 @@ def sx3.sx(
   +hb: {SS.CgH(x, meta, nregs, st1, L1, Con{Hp.Rt{Lg.St.reg(st1, 1n+nr), 0n, vb}, Con{Hp.Rt{Lg.St.reg(st1, nr), 0n, va}, SX.sx.Roots(st, os, p_args, rs_caller)}}, sp, fs, []) && SS.FrameBelow(st, st1, nr, Con{dst, SS.Scratch(Cg.Cg.ctx.arity(ctx))}) && El.Eval.vals(Hp.Cx.ds(x), va, False{}) && El.Eval.vals(Hp.Cx.ds(x), vb, False{}) && SS.MemOk(x, st, st1, L1, bd) == True{} : Bool},
   hs: SS.Steps0B(Hp.Cx.ds(x), T, V(va, vb), bd),
   kt: sx3.KT(st, st1, SX.sx.Roots(st, os, p_args, rs_caller)),
+  hrm: SE.BdRoom(x, 1n, L1, bd),
   mkf: @+st1:Cr.Cir.State -> @+L1:List<&2, U32> -> @+va:Bk.Term -> @+vb:Bk.Term ->
     {U32.is_zero(Lg.St.reg(st1, Cg.Cg.r.st(Cg.Cg.ctx.arity(ctx)))) == True{} : Bool} ->
     {SS.CgH(x, meta, nregs, st1, L1, Con{Hp.Rt{Lg.St.reg(st1, 1n+nr), 0n, vb}, Con{Hp.Rt{Lg.St.reg(st1, nr), 0n, va}, SX.sx.Roots(st1, os, p_args, rs_caller)}}, sp, fs, []) == True{} : Bool} ->
     {El.Eval.vals(Hp.Cx.ds(x), va, False{}) && El.Eval.vals(Hp.Cx.ds(x), vb, False{}) == True{} : Bool} ->
-    {SS.MemOk(x, st1, st1, L1, bd) == True{} : Bool} -> {SX.sx.VmF(x, meta, st1) == True{} : Bool} ->
+    {SS.MemOk(x, st1, st1, L1, bd) == True{} : Bool} -> SE.BdRoom(x, 1n, L1, bd) -> {SX.sx.VmF(x, meta, st1) == True{} : Bool} ->
     SS.Steps0B(Hp.Cx.ds(x), T, V(va, vb), bd) ->
     SS.Exec(x, bd, R.Funcs(extra), mk, st1, st2 => SS.NonTailPost(x, meta, nregs, SE.se.ctx.self_k(ctx), Cg.Cg.ctx.arity(ctx), nr, dst, False{}, loop_in, st1, os, p_args, rs_caller, sp, fs, T, bd, st2)),
   +hfw: {Nat.is_le(Cg.Cg.r.first(Cg.Cg.ctx.arity(ctx)), dst) == True{} : Bool},
@@ -849,7 +834,7 @@ def sx3.sx(
     +st2 => q => sx3.rebase(x, meta, extra, nregs, m0, ctx, nr, dst, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, bd, T, V, cf, st1, st2, L1, F2, hmem1, hfa1, E, kt, q),
     mkf(st1, L1, va, vb, hz, hc,
       K.bool.and_i(El.Eval.vals(Hp.Cx.ds(x), va, False{}), El.Eval.vals(Hp.Cx.ds(x), vb, False{}), K.bool.and_r(SS.CgH(x, meta, nregs, st1, L1, Con{Hp.Rt{Lg.St.reg(st1, 1n+nr), 0n, vb}, Con{Hp.Rt{Lg.St.reg(st1, nr), 0n, va}, SX.sx.Roots(st, os, p_args, rs_caller)}}, sp, fs, []) && SS.FrameBelow(st, st1, nr, Con{dst, SS.Scratch(Cg.Cg.ctx.arity(ctx))}), El.Eval.vals(Hp.Cx.ds(x), va, False{}), K.bool.and_l(SS.CgH(x, meta, nregs, st1, L1, Con{Hp.Rt{Lg.St.reg(st1, 1n+nr), 0n, vb}, Con{Hp.Rt{Lg.St.reg(st1, nr), 0n, va}, SX.sx.Roots(st, os, p_args, rs_caller)}}, sp, fs, []) && SS.FrameBelow(st, st1, nr, Con{dst, SS.Scratch(Cg.Cg.ctx.arity(ctx))}) && El.Eval.vals(Hp.Cx.ds(x), va, False{}), El.Eval.vals(Hp.Cx.ds(x), vb, False{}), K.bool.and_l(SS.CgH(x, meta, nregs, st1, L1, Con{Hp.Rt{Lg.St.reg(st1, 1n+nr), 0n, vb}, Con{Hp.Rt{Lg.St.reg(st1, nr), 0n, va}, SX.sx.Roots(st, os, p_args, rs_caller)}}, sp, fs, []) && SS.FrameBelow(st, st1, nr, Con{dst, SS.Scratch(Cg.Cg.ctx.arity(ctx))}) && El.Eval.vals(Hp.Cx.ds(x), va, False{}) && El.Eval.vals(Hp.Cx.ds(x), vb, False{}), SS.MemOk(x, st, st1, L1, bd), hb))), K.bool.and_r(SS.CgH(x, meta, nregs, st1, L1, Con{Hp.Rt{Lg.St.reg(st1, 1n+nr), 0n, vb}, Con{Hp.Rt{Lg.St.reg(st1, nr), 0n, va}, SX.sx.Roots(st, os, p_args, rs_caller)}}, sp, fs, []) && SS.FrameBelow(st, st1, nr, Con{dst, SS.Scratch(Cg.Cg.ctx.arity(ctx))}) && El.Eval.vals(Hp.Cx.ds(x), va, False{}), El.Eval.vals(Hp.Cx.ds(x), vb, False{}), K.bool.and_l(SS.CgH(x, meta, nregs, st1, L1, Con{Hp.Rt{Lg.St.reg(st1, 1n+nr), 0n, vb}, Con{Hp.Rt{Lg.St.reg(st1, nr), 0n, va}, SX.sx.Roots(st, os, p_args, rs_caller)}}, sp, fs, []) && SS.FrameBelow(st, st1, nr, Con{dst, SS.Scratch(Cg.Cg.ctx.arity(ctx))}) && El.Eval.vals(Hp.Cx.ds(x), va, False{}) && El.Eval.vals(Hp.Cx.ds(x), vb, False{}), SS.MemOk(x, st, st1, L1, bd), hb))),
-      SE.se.mem_ok_self(x, st, st1, L1, bd, hmem1), SX.sx.vm.frame(x, meta, st, st1, hfa1, hvm), hs))
+      SE.se.mem_ok_self(x, st, st1, L1, bd, hmem1), hrm, SX.sx.vm.frame(x, meta, st, st1, hfa1, hvm), hs))
 
 def sx3.sx.s(
   +x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +nregs: Nat, +m0: Cr.Cir.Cells, +ctx: Cg.Cg.Ctx, +nr: Nat, +dst: Nat, +loop_in: Bool, +st: Cr.Cir.State, +L: List<&2, U32>, +es: List<&2, SS.EnvItem>, +os: List<&2, SS.OwnItem>, +p_args: List<&2, El.Arg>, +rs_caller: List<&2, Hp.Rt>, +sp: U32, +fs: List<&2, A.AF>, +bd: SS.Bound, +T: Bk.Term, -V: Bk.Term -> Bk.Term -> Bk.Term, +cf: Bool, +mk: Cr.Cir.Stmt, +st1: Cr.Cir.State,
@@ -860,7 +845,7 @@ def sx3.sx.s(
     {U32.is_zero(Lg.St.reg(st1, Cg.Cg.r.st(Cg.Cg.ctx.arity(ctx)))) == True{} : Bool} ->
     {SS.CgH(x, meta, nregs, st1, L1, Con{Hp.Rt{Lg.St.reg(st1, 1n+nr), 0n, vb}, Con{Hp.Rt{Lg.St.reg(st1, nr), 0n, va}, SX.sx.Roots(st1, os, p_args, rs_caller)}}, sp, fs, []) == True{} : Bool} ->
     {El.Eval.vals(Hp.Cx.ds(x), va, False{}) && El.Eval.vals(Hp.Cx.ds(x), vb, False{}) == True{} : Bool} ->
-    {SS.MemOk(x, st1, st1, L1, bd) == True{} : Bool} -> {SX.sx.VmF(x, meta, st1) == True{} : Bool} ->
+    {SS.MemOk(x, st1, st1, L1, bd) == True{} : Bool} -> SE.BdRoom(x, 1n, L1, bd) -> {SX.sx.VmF(x, meta, st1) == True{} : Bool} ->
     SS.Steps0B(Hp.Cx.ds(x), T, V(va, vb), bd) ->
     SS.Exec(x, bd, R.Funcs(extra), mk, st1, st2 => SS.NonTailPost(x, meta, nregs, SE.se.ctx.self_k(ctx), Cg.Cg.ctx.arity(ctx), nr, dst, False{}, loop_in, st1, os, p_args, rs_caller, sp, fs, T, bd, st2)),
   +hfw: {Nat.is_le(Cg.Cg.r.first(Cg.Cg.ctx.arity(ctx)), dst) == True{} : Bool},
@@ -875,8 +860,9 @@ def sx3.sx.s(
   (+va, p2) = p1
   (+vb, p3) = p2
   (+hb, p4) = p3
-  (hs, kt) = p4
-  sx3.sx(x, meta, extra, nregs, m0, ctx, nr, dst, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, bd, T, V, cf, mk, st1, L1, va, vb, hfa1, hz, hb, hs, kt, mkf, hfw, hfn, hos, hnw, hplen, harn, hvm)
+  (hs, p5) = p4
+  (kt, hrm) = p5
+  sx3.sx(x, meta, extra, nregs, m0, ctx, nr, dst, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, bd, T, V, cf, mk, st1, L1, va, vb, hfa1, hz, hb, hs, kt, hrm, mkf, hfw, hfn, hos, hnw, hplen, harn, hvm)
 
 # the outer Cg.seq_if's continuation
 def sx3.cont.ts(
@@ -888,7 +874,7 @@ def sx3.cont.ts(
     {U32.is_zero(Lg.St.reg(st1, Cg.Cg.r.st(Cg.Cg.ctx.arity(ctx)))) == True{} : Bool} ->
     {SS.CgH(x, meta, nregs, st1, L1, Con{Hp.Rt{Lg.St.reg(st1, 1n+nr), 0n, vb}, Con{Hp.Rt{Lg.St.reg(st1, nr), 0n, va}, SX.sx.Roots(st1, os, p_args, rs_caller)}}, sp, fs, []) == True{} : Bool} ->
     {El.Eval.vals(Hp.Cx.ds(x), va, False{}) && El.Eval.vals(Hp.Cx.ds(x), vb, False{}) == True{} : Bool} ->
-    {SS.MemOk(x, st1, st1, L1, bd) == True{} : Bool} -> {SX.sx.VmF(x, meta, st1) == True{} : Bool} ->
+    {SS.MemOk(x, st1, st1, L1, bd) == True{} : Bool} -> SE.BdRoom(x, 1n, L1, bd) -> {SX.sx.VmF(x, meta, st1) == True{} : Bool} ->
     SS.Steps0B(Hp.Cx.ds(x), T, V(va, vb), bd) ->
     SS.Exec(x, bd, R.Funcs(extra), mk, st1, st2 => SS.NonTailPost(x, meta, nregs, SE.se.ctx.self_k(ctx), Cg.Cg.ctx.arity(ctx), nr, dst, False{}, loop_in, st1, os, p_args, rs_caller, sp, fs, T, bd, st2)),
   +hfw: {Nat.is_le(Cg.Cg.r.first(Cg.Cg.ctx.arity(ctx)), dst) == True{} : Bool},
@@ -904,12 +890,13 @@ def sx3.cont.ts(
   (+va, p2) = p1
   (+vb, p3) = p2
   (+hb, p4) = p3
-  (hs, kt) = p4
+  (hs, p5) = p4
+  (kt, hrm) = p5
   +hn = SE.se.op.cgh_nregs(x, meta, nregs, st1, L1,
     Con{Hp.Rt{Lg.St.reg(st1, 1n+nr), 0n, vb}, Con{Hp.Rt{Lg.St.reg(st1, nr), 0n, va}, SX.sx.Roots(st, os, p_args, rs_caller)}}, sp, fs, K.bool.and_l(SS.CgH(x, meta, nregs, st1, L1, Con{Hp.Rt{Lg.St.reg(st1, 1n+nr), 0n, vb}, Con{Hp.Rt{Lg.St.reg(st1, nr), 0n, va}, SX.sx.Roots(st, os, p_args, rs_caller)}}, sp, fs, []), SS.FrameBelow(st, st1, nr, Con{dst, SS.Scratch(Cg.Cg.ctx.arity(ctx))}), K.bool.and_l(SS.CgH(x, meta, nregs, st1, L1, Con{Hp.Rt{Lg.St.reg(st1, 1n+nr), 0n, vb}, Con{Hp.Rt{Lg.St.reg(st1, nr), 0n, va}, SX.sx.Roots(st, os, p_args, rs_caller)}}, sp, fs, []) && SS.FrameBelow(st, st1, nr, Con{dst, SS.Scratch(Cg.Cg.ctx.arity(ctx))}), El.Eval.vals(Hp.Cx.ds(x), va, False{}), K.bool.and_l(SS.CgH(x, meta, nregs, st1, L1, Con{Hp.Rt{Lg.St.reg(st1, 1n+nr), 0n, vb}, Con{Hp.Rt{Lg.St.reg(st1, nr), 0n, va}, SX.sx.Roots(st, os, p_args, rs_caller)}}, sp, fs, []) && SS.FrameBelow(st, st1, nr, Con{dst, SS.Scratch(Cg.Cg.ctx.arity(ctx))}) && El.Eval.vals(Hp.Cx.ds(x), va, False{}), El.Eval.vals(Hp.Cx.ds(x), vb, False{}), K.bool.and_l(SS.CgH(x, meta, nregs, st1, L1, Con{Hp.Rt{Lg.St.reg(st1, 1n+nr), 0n, vb}, Con{Hp.Rt{Lg.St.reg(st1, nr), 0n, va}, SX.sx.Roots(st, os, p_args, rs_caller)}}, sp, fs, []) && SS.FrameBelow(st, st1, nr, Con{dst, SS.Scratch(Cg.Cg.ctx.arity(ctx))}) && El.Eval.vals(Hp.Cx.ds(x), va, False{}) && El.Eval.vals(Hp.Cx.ds(x), vb, False{}), SS.MemOk(x, st, st1, L1, bd), hb)))))
   (Lg.St.reg(st1, Cg.Cg.r.st(Cg.Cg.ctx.arity(ctx))), (Lg.reg.some(st1, Cg.Cg.r.st(Cg.Cg.ctx.arity(ctx)), SE.se.nat_lt_of_succ_le(Cg.Cg.ctx.arity(ctx), Lg.St.nregs(st1), SE.se.nat_le_trans(1n+Cg.Cg.ctx.arity(ctx), nregs, Lg.St.nregs(st1), SE.se.nat_le_trans(1n+Cg.Cg.ctx.arity(ctx), Cg.Cg.r.first(Cg.Cg.ctx.arity(ctx)), nregs, SE.se.nat_le_add_l(6n, 1n+Cg.Cg.ctx.arity(ctx)), harn), hn))),
     sx3.pick.t(U32.is_zero(Lg.St.reg(st1, Cg.Cg.r.st(Cg.Cg.ctx.arity(ctx)))), SS.Exec(x, bd, R.Funcs(extra), mk, st1, st2 => SS.NonTailPost(x, meta, nregs, SE.se.ctx.self_k(ctx), Cg.Cg.ctx.arity(ctx), nr, dst, True{}, loop_in, st, os, p_args, rs_caller, sp, fs, T, bd, st2)), SS.NonTailPost(x, meta, nregs, SE.se.ctx.self_k(ctx), Cg.Cg.ctx.arity(ctx), nr, dst, True{}, loop_in, st, os, p_args, rs_caller, sp, fs, T, bd, st1), hz,
-      sx3.sx(x, meta, extra, nregs, m0, ctx, nr, dst, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, bd, T, V, True{}, mk, st1, L1, va, vb, hfa1, hz, hb, hs, kt, mkf, hfw, hfn, hos, hnw, hplen, harn, hvm))))
+      sx3.sx(x, meta, extra, nregs, m0, ctx, nr, dst, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, bd, T, V, True{}, mk, st1, L1, va, vb, hfa1, hz, hb, hs, kt, hrm, mkf, hfw, hfn, hos, hnw, hplen, harn, hvm))))
 
 def sx3.cont.tf(
   +x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +nregs: Nat, +m0: Cr.Cir.Cells, +ctx: Cg.Cg.Ctx, +nr: Nat, +dst: Nat, +loop_in: Bool, +st: Cr.Cir.State, +L: List<&2, U32>, +es: List<&2, SS.EnvItem>, +os: List<&2, SS.OwnItem>, +p_args: List<&2, El.Arg>, +rs_caller: List<&2, Hp.Rt>, +sp: U32, +fs: List<&2, A.AF>, +bd: SS.Bound, +T: Bk.Term, -V: Bk.Term -> Bk.Term -> Bk.Term, +mk: Cr.Cir.Stmt, +st1: Cr.Cir.State,
@@ -933,7 +920,7 @@ def sx3.cont.tg(b: Bool,
     {U32.is_zero(Lg.St.reg(st1, Cg.Cg.r.st(Cg.Cg.ctx.arity(ctx)))) == True{} : Bool} ->
     {SS.CgH(x, meta, nregs, st1, L1, Con{Hp.Rt{Lg.St.reg(st1, 1n+nr), 0n, vb}, Con{Hp.Rt{Lg.St.reg(st1, nr), 0n, va}, SX.sx.Roots(st1, os, p_args, rs_caller)}}, sp, fs, []) == True{} : Bool} ->
     {El.Eval.vals(Hp.Cx.ds(x), va, False{}) && El.Eval.vals(Hp.Cx.ds(x), vb, False{}) == True{} : Bool} ->
-    {SS.MemOk(x, st1, st1, L1, bd) == True{} : Bool} -> {SX.sx.VmF(x, meta, st1) == True{} : Bool} ->
+    {SS.MemOk(x, st1, st1, L1, bd) == True{} : Bool} -> SE.BdRoom(x, 1n, L1, bd) -> {SX.sx.VmF(x, meta, st1) == True{} : Bool} ->
     SS.Steps0B(Hp.Cx.ds(x), T, V(va, vb), bd) ->
     SS.Exec(x, bd, R.Funcs(extra), mk, st1, st2 => SS.NonTailPost(x, meta, nregs, SE.se.ctx.self_k(ctx), Cg.Cg.ctx.arity(ctx), nr, dst, False{}, loop_in, st1, os, p_args, rs_caller, sp, fs, T, bd, st2)),
   +hfw: {Nat.is_le(Cg.Cg.r.first(Cg.Cg.ctx.arity(ctx)), dst) == True{} : Bool},
@@ -961,7 +948,7 @@ def sx3.cont.fg(b: Bool,
     {U32.is_zero(Lg.St.reg(st1, Cg.Cg.r.st(Cg.Cg.ctx.arity(ctx)))) == True{} : Bool} ->
     {SS.CgH(x, meta, nregs, st1, L1, Con{Hp.Rt{Lg.St.reg(st1, 1n+nr), 0n, vb}, Con{Hp.Rt{Lg.St.reg(st1, nr), 0n, va}, SX.sx.Roots(st1, os, p_args, rs_caller)}}, sp, fs, []) == True{} : Bool} ->
     {El.Eval.vals(Hp.Cx.ds(x), va, False{}) && El.Eval.vals(Hp.Cx.ds(x), vb, False{}) == True{} : Bool} ->
-    {SS.MemOk(x, st1, st1, L1, bd) == True{} : Bool} -> {SX.sx.VmF(x, meta, st1) == True{} : Bool} ->
+    {SS.MemOk(x, st1, st1, L1, bd) == True{} : Bool} -> SE.BdRoom(x, 1n, L1, bd) -> {SX.sx.VmF(x, meta, st1) == True{} : Bool} ->
     SS.Steps0B(Hp.Cx.ds(x), T, V(va, vb), bd) ->
     SS.Exec(x, bd, R.Funcs(extra), mk, st1, st2 => SS.NonTailPost(x, meta, nregs, SE.se.ctx.self_k(ctx), Cg.Cg.ctx.arity(ctx), nr, dst, False{}, loop_in, st1, os, p_args, rs_caller, sp, fs, T, bd, st2)),
   +hfw: {Nat.is_le(Cg.Cg.r.first(Cg.Cg.ctx.arity(ctx)), dst) == True{} : Bool},
@@ -986,7 +973,7 @@ def sx3.cont(cf: Bool,
     {U32.is_zero(Lg.St.reg(st1, Cg.Cg.r.st(Cg.Cg.ctx.arity(ctx)))) == True{} : Bool} ->
     {SS.CgH(x, meta, nregs, st1, L1, Con{Hp.Rt{Lg.St.reg(st1, 1n+nr), 0n, vb}, Con{Hp.Rt{Lg.St.reg(st1, nr), 0n, va}, SX.sx.Roots(st1, os, p_args, rs_caller)}}, sp, fs, []) == True{} : Bool} ->
     {El.Eval.vals(Hp.Cx.ds(x), va, False{}) && El.Eval.vals(Hp.Cx.ds(x), vb, False{}) == True{} : Bool} ->
-    {SS.MemOk(x, st1, st1, L1, bd) == True{} : Bool} -> {SX.sx.VmF(x, meta, st1) == True{} : Bool} ->
+    {SS.MemOk(x, st1, st1, L1, bd) == True{} : Bool} -> SE.BdRoom(x, 1n, L1, bd) -> {SX.sx.VmF(x, meta, st1) == True{} : Bool} ->
     SS.Steps0B(Hp.Cx.ds(x), T, V(va, vb), bd) ->
     SS.Exec(x, bd, R.Funcs(extra), mk, st1, st2 => SS.NonTailPost(x, meta, nregs, SE.se.ctx.self_k(ctx), Cg.Cg.ctx.arity(ctx), nr, dst, False{}, loop_in, st1, os, p_args, rs_caller, sp, fs, T, bd, st2)),
   +hfw: {Nat.is_le(Cg.Cg.r.first(Cg.Cg.ctx.arity(ctx)), dst) == True{} : Bool},
@@ -1009,11 +996,11 @@ def sx3.cont(cf: Bool,
       sx3.cont.fg(U32.is_zero(Lg.St.reg(st1, Cg.Cg.r.st(Cg.Cg.ctx.arity(ctx)))), x, meta, extra, nregs, m0, ctx, nr, dst, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, bd, T, V, mk, st1, hfa1, {==}, pk, mkf, hfw, hfn, hos, hnw, hplen, harn, hvm)
 
 # a failure of the first child is a failure of the parent
-def sx3.fla(cfa: Bool, +cfb: Bool, +x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +nregs: Nat, +m0: Cr.Cir.Cells, +ctx: Cg.Cg.Ctx, +nr: Nat, +dst: Nat, +loop_in: Bool, +st: Cr.Cir.State, +L: List<&2, U32>, +es: List<&2, SS.EnvItem>, +os: List<&2, SS.OwnItem>, +p_args: List<&2, El.Arg>, +rs_caller: List<&2, Hp.Rt>, +sp: U32, +fs: List<&2, A.AF>, +bd: SS.Bound, +T: Bk.Term, -V: Bk.Term -> Bk.Term -> Bk.Term, +Ta: Bk.Term,
+def sx3.fla(cfa: Bool, +cfb: Bool, +x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +nregs: Nat, +m0: Cr.Cir.Cells, +ctx: Cg.Cg.Ctx, +nr: Nat, +dst: Nat, +loop_in: Bool, +st: Cr.Cir.State, +L: List<&2, U32>, +es: List<&2, SS.EnvItem>, +os: List<&2, SS.OwnItem>, +p_args: List<&2, El.Arg>, +rs_caller: List<&2, Hp.Rt>, +sp: U32, +fs: List<&2, A.AF>, +bd: SS.Bound, +T: Bk.Term, -V: Bk.Term -> Bk.Term -> Bk.Term, +Ta: Bk.Term, +k: Nat,
   lift: SS.Eval.stuck(Hp.Cx.ds(x), Ta) -> SS.Eval.stuck(Hp.Cx.ds(x), T)
 ) -> Bool.pick(Type, cfa,
     @st1:Cr.Cir.State -> {SS.SameFixed(st, st1) && I.ImgOK.agree(x, Lg.St.cells(st), Lg.St.cells(st1)) == True{} : Bool} -> {Nat.is_eq(U32.to_nat(Lg.St.reg(st1, Cg.Cg.r.st(Cg.Cg.ctx.arity(ctx)))), 0n) == False{} : Bool} ->
-    SS.NonTailPost.of(U32.to_nat(Lg.St.reg(st1, Cg.Cg.r.st(Cg.Cg.ctx.arity(ctx)))), x, meta, nregs, SE.se.ctx.self_k(ctx), Cg.Cg.ctx.arity(ctx), 2n+nr, nr, True{}, loop_in, st, os, p_args, rs_caller, sp, fs, Ta, bd, st1) ->
+    SS.NonTailPost.of(U32.to_nat(Lg.St.reg(st1, Cg.Cg.r.st(Cg.Cg.ctx.arity(ctx)))), x, meta, nregs, SE.se.ctx.self_k(ctx), Cg.Cg.ctx.arity(ctx), 2n+nr, nr, True{}, loop_in, st, os, p_args, rs_caller, sp, fs, Ta, SS.BdShrink(bd, k), st1) ->
     sx3.Mid(x, meta, nregs, ctx, nr, dst, cfa || cfb, loop_in, st, os, p_args, rs_caller, sp, fs, T, bd, V, st1),
     Unit):
   match cfa:
@@ -1024,10 +1011,10 @@ def sx3.fla(cfa: Bool, +cfb: Bool, +x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&
         (hfa, sx3.pick.f(U32.is_zero(Lg.St.reg(st1, Cg.Cg.r.st(Cg.Cg.ctx.arity(ctx)))), sx3.Succ(x, meta, nregs, ctx, nr, dst, st, os, p_args, rs_caller, sp, fs, T, bd, V, st1), SS.NonTailPost.of(U32.to_nat(Lg.St.reg(st1, Cg.Cg.r.st(Cg.Cg.ctx.arity(ctx)))), x, meta, nregs, SE.se.ctx.self_k(ctx), Cg.Cg.ctx.arity(ctx), nr, dst, True{}, loop_in, st, os, p_args, rs_caller, sp, fs, T, bd, st1),
           sx3.nz(Lg.St.reg(st1, Cg.Cg.r.st(Cg.Cg.ctx.arity(ctx))), hne0),
           SX.sx.fail.nt1(U32.to_nat(Lg.St.reg(st1, Cg.Cg.r.st(Cg.Cg.ctx.arity(ctx)))), x, meta, nregs, SE.se.ctx.self_k(ctx), Cg.Cg.ctx.arity(ctx), 2n+nr, nr, nr, dst, loop_in, st, os, p_args, rs_caller, sp, fs,
-            Ta, T, bd, st1, hne0, lift, h)))
+            Ta, T, bd, st1, hne0, lift, PM.pm.ntp.of(U32.to_nat(Lg.St.reg(st1, Cg.Cg.r.st(Cg.Cg.ctx.arity(ctx)))), x, meta, nregs, SE.se.ctx.self_k(ctx), Cg.Cg.ctx.arity(ctx), 2n+nr, nr, True{}, loop_in, st, os, p_args, rs_caller, sp, fs, Ta, bd, k, st1, h))))
 
 # the second child's success: both values held
-def sx3.midB.s(
+def sx3.midB.s0(
   +x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +nregs: Nat, +m0: Cr.Cir.Cells, +ctx: Cg.Cg.Ctx, +nr: Nat, +dst: Nat, +loop_in: Bool, +st: Cr.Cir.State, +L: List<&2, U32>, +es: List<&2, SS.EnvItem>, +os: List<&2, SS.OwnItem>, +p_args: List<&2, El.Arg>, +rs_caller: List<&2, Hp.Rt>, +sp: U32, +fs: List<&2, A.AF>, +bd: SS.Bound, +T: Bk.Term, -V: Bk.Term -> Bk.Term -> Bk.Term, +cfa: Bool, +cfb: Bool, +Tb: Bk.Term, +stA: Cr.Cir.State, +LA: List<&2, U32>, +va: Bk.Term, +st1: Cr.Cir.State,
   +hfirst: {Nat.is_le(Cg.Cg.r.first(Cg.Cg.ctx.arity(ctx)), nr) == True{} : Bool},
   +hfw: {Nat.is_le(Cg.Cg.r.first(Cg.Cg.ctx.arity(ctx)), dst) == True{} : Bool},
@@ -1038,13 +1025,13 @@ def sx3.midB.s(
   +EP: {SS.ParamRts(stA, p_args) == SS.ParamRts(st, p_args) : List<&2, Hp.Rt>},
   +hh0: {SS.CgH(x, meta, nregs, st, L, SX.sx.Roots(st, os, p_args, rs_caller), sp, fs, []) == True{} : Bool},
   +hkA: {SS.Kept(st, stA, SX.sx.Roots(st, os, p_args, rs_caller)) == True{} : Bool},
-  of0: SS.NonTailPost.of(0n, x, meta, nregs, SE.se.ctx.self_k(ctx), Cg.Cg.ctx.arity(ctx), 2n+nr, 1n+nr, cfb, loop_in, stA, Con{SS.OwnItem{nr, va}, os}, p_args, rs_caller, sp, fs, Tb, bd, st1),
+  +L1: List<&2, U32>, +vb: Bk.Term,
+  +hbB: {SS.CgH(x, meta, nregs, st1, L1, Con{Hp.Rt{Lg.St.reg(st1, 1n+nr), 0n, vb}, Con{Hp.Rt{Lg.St.reg(stA, nr), 0n, va}, SX.sx.Roots(stA, os, p_args, rs_caller)}}, sp, fs, []) && SS.FrameBelow(stA, st1, 2n+nr, Con{1n+nr, SS.Scratch(Cg.Cg.ctx.arity(ctx))}) && El.Eval.vals(Hp.Cx.ds(x), vb, False{}) && SS.MemOk(x, stA, st1, L1, bd) == True{} : Bool},
+  hsB: SS.Steps0B(Hp.Cx.ds(x), Tb, vb, bd),
+  hkB: {SS.Kept(stA, st1, Con{Hp.Rt{Lg.St.reg(stA, nr), 0n, va}, SX.sx.Roots(stA, os, p_args, rs_caller)}) == True{} : Bool},
+  hrm: SE.BdRoom(x, 1n, L1, bd),
   stepsB: @+vb:Bk.Term -> {El.Eval.vals(Hp.Cx.ds(x), vb, False{}) == True{} : Bool} -> SS.Steps0B(Hp.Cx.ds(x), Tb, vb, bd) -> SS.Steps0B(Hp.Cx.ds(x), T, V(va, vb), bd)
 ) -> sx3.Succ(x, meta, nregs, ctx, nr, dst, st, os, p_args, rs_caller, sp, fs, T, bd, V, st1):
-  (+L1, p1) = of0
-  (+vb, p2) = p1
-  (+hbB, p3) = p2
-  (hsB, hkB) = p3
   +hkB2 : {SS.Kept(stA, st1, SX.sx.Roots(st, os, p_args, rs_caller)) == True{} : Bool} =
     %EA : {SS.Kept(stA, st1, _) == True{} : Bool};
     SE.se.kept.tail(stA, st1, Hp.Rt{Lg.St.reg(stA, nr), 0n, va}, SX.sx.Roots(stA, os, p_args, rs_caller), hkB)
@@ -1063,7 +1050,33 @@ def sx3.midB.s(
       sx3.sub.hi(nr, SS.Scratch(Cg.Cg.ctx.arity(ctx)), nr, Con{dst, SS.Scratch(Cg.Cg.ctx.arity(ctx))}, sx3.ge_refl(nr), sx3.sub.cons(SS.Scratch(Cg.Cg.ctx.arity(ctx)), nr, SS.Scratch(Cg.Cg.ctx.arity(ctx)), dst, sx3.sub.refl(SS.Scratch(Cg.Cg.ctx.arity(ctx)), nr))), sx3.sub.hi(1n+nr, SS.Scratch(Cg.Cg.ctx.arity(ctx)), nr, Con{dst, SS.Scratch(Cg.Cg.ctx.arity(ctx))}, sx3.ge_s(nr), sx3.sub.cons(SS.Scratch(Cg.Cg.ctx.arity(ctx)), nr, SS.Scratch(Cg.Cg.ctx.arity(ctx)), dst, sx3.sub.refl(SS.Scratch(Cg.Cg.ctx.arity(ctx)), nr)))),
     F1, K.bool.and_r(SS.CgH(x, meta, nregs, st1, L1, Con{Hp.Rt{Lg.St.reg(st1, 1n+nr), 0n, vb}, Con{Hp.Rt{Lg.St.reg(stA, nr), 0n, va}, SX.sx.Roots(stA, os, p_args, rs_caller)}}, sp, fs, []), SS.FrameBelow(stA, st1, 2n+nr, Con{1n+nr, SS.Scratch(Cg.Cg.ctx.arity(ctx))}), K.bool.and_l(SS.CgH(x, meta, nregs, st1, L1, Con{Hp.Rt{Lg.St.reg(st1, 1n+nr), 0n, vb}, Con{Hp.Rt{Lg.St.reg(stA, nr), 0n, va}, SX.sx.Roots(stA, os, p_args, rs_caller)}}, sp, fs, []) && SS.FrameBelow(stA, st1, 2n+nr, Con{1n+nr, SS.Scratch(Cg.Cg.ctx.arity(ctx))}), El.Eval.vals(Hp.Cx.ds(x), vb, False{}), K.bool.and_l(SS.CgH(x, meta, nregs, st1, L1, Con{Hp.Rt{Lg.St.reg(st1, 1n+nr), 0n, vb}, Con{Hp.Rt{Lg.St.reg(stA, nr), 0n, va}, SX.sx.Roots(stA, os, p_args, rs_caller)}}, sp, fs, []) && SS.FrameBelow(stA, st1, 2n+nr, Con{1n+nr, SS.Scratch(Cg.Cg.ctx.arity(ctx))}) && El.Eval.vals(Hp.Cx.ds(x), vb, False{}), SS.MemOk(x, stA, st1, L1, bd), hbB))))
   (L1, (va, (vb, (K.bool.and_i(SS.CgH(x, meta, nregs, st1, L1, Con{Hp.Rt{Lg.St.reg(st1, 1n+nr), 0n, vb}, Con{Hp.Rt{Lg.St.reg(st1, nr), 0n, va}, SX.sx.Roots(st, os, p_args, rs_caller)}}, sp, fs, []) && SS.FrameBelow(st, st1, nr, Con{dst, SS.Scratch(Cg.Cg.ctx.arity(ctx))}) && El.Eval.vals(Hp.Cx.ds(x), va, False{}) && El.Eval.vals(Hp.Cx.ds(x), vb, False{}), SS.MemOk(x, st, st1, L1, bd), K.bool.and_i(SS.CgH(x, meta, nregs, st1, L1, Con{Hp.Rt{Lg.St.reg(st1, 1n+nr), 0n, vb}, Con{Hp.Rt{Lg.St.reg(st1, nr), 0n, va}, SX.sx.Roots(st, os, p_args, rs_caller)}}, sp, fs, []) && SS.FrameBelow(st, st1, nr, Con{dst, SS.Scratch(Cg.Cg.ctx.arity(ctx))}) && El.Eval.vals(Hp.Cx.ds(x), va, False{}), El.Eval.vals(Hp.Cx.ds(x), vb, False{}), K.bool.and_i(SS.CgH(x, meta, nregs, st1, L1, Con{Hp.Rt{Lg.St.reg(st1, 1n+nr), 0n, vb}, Con{Hp.Rt{Lg.St.reg(st1, nr), 0n, va}, SX.sx.Roots(st, os, p_args, rs_caller)}}, sp, fs, []) && SS.FrameBelow(st, st1, nr, Con{dst, SS.Scratch(Cg.Cg.ctx.arity(ctx))}), El.Eval.vals(Hp.Cx.ds(x), va, False{}), K.bool.and_i(SS.CgH(x, meta, nregs, st1, L1, Con{Hp.Rt{Lg.St.reg(st1, 1n+nr), 0n, vb}, Con{Hp.Rt{Lg.St.reg(st1, nr), 0n, va}, SX.sx.Roots(st, os, p_args, rs_caller)}}, sp, fs, []), SS.FrameBelow(st, st1, nr, Con{dst, SS.Scratch(Cg.Cg.ctx.arity(ctx))}), hc, F2), hva), K.bool.and_r(SS.CgH(x, meta, nregs, st1, L1, Con{Hp.Rt{Lg.St.reg(st1, 1n+nr), 0n, vb}, Con{Hp.Rt{Lg.St.reg(stA, nr), 0n, va}, SX.sx.Roots(stA, os, p_args, rs_caller)}}, sp, fs, []) && SS.FrameBelow(stA, st1, 2n+nr, Con{1n+nr, SS.Scratch(Cg.Cg.ctx.arity(ctx))}), El.Eval.vals(Hp.Cx.ds(x), vb, False{}), K.bool.and_l(SS.CgH(x, meta, nregs, st1, L1, Con{Hp.Rt{Lg.St.reg(st1, 1n+nr), 0n, vb}, Con{Hp.Rt{Lg.St.reg(stA, nr), 0n, va}, SX.sx.Roots(stA, os, p_args, rs_caller)}}, sp, fs, []) && SS.FrameBelow(stA, st1, 2n+nr, Con{1n+nr, SS.Scratch(Cg.Cg.ctx.arity(ctx))}) && El.Eval.vals(Hp.Cx.ds(x), vb, False{}), SS.MemOk(x, stA, st1, L1, bd), hbB))), SE.se.op.mem_ok_trans(x, st, stA, st1, LA, L1, bd, hmemA, K.bool.and_r(SS.CgH(x, meta, nregs, st1, L1, Con{Hp.Rt{Lg.St.reg(st1, 1n+nr), 0n, vb}, Con{Hp.Rt{Lg.St.reg(stA, nr), 0n, va}, SX.sx.Roots(stA, os, p_args, rs_caller)}}, sp, fs, []) && SS.FrameBelow(stA, st1, 2n+nr, Con{1n+nr, SS.Scratch(Cg.Cg.ctx.arity(ctx))}) && El.Eval.vals(Hp.Cx.ds(x), vb, False{}), SS.MemOk(x, stA, st1, L1, bd), hbB))),
-    (stepsB(vb, K.bool.and_r(SS.CgH(x, meta, nregs, st1, L1, Con{Hp.Rt{Lg.St.reg(st1, 1n+nr), 0n, vb}, Con{Hp.Rt{Lg.St.reg(stA, nr), 0n, va}, SX.sx.Roots(stA, os, p_args, rs_caller)}}, sp, fs, []) && SS.FrameBelow(stA, st1, 2n+nr, Con{1n+nr, SS.Scratch(Cg.Cg.ctx.arity(ctx))}), El.Eval.vals(Hp.Cx.ds(x), vb, False{}), K.bool.and_l(SS.CgH(x, meta, nregs, st1, L1, Con{Hp.Rt{Lg.St.reg(st1, 1n+nr), 0n, vb}, Con{Hp.Rt{Lg.St.reg(stA, nr), 0n, va}, SX.sx.Roots(stA, os, p_args, rs_caller)}}, sp, fs, []) && SS.FrameBelow(stA, st1, 2n+nr, Con{1n+nr, SS.Scratch(Cg.Cg.ctx.arity(ctx))}) && El.Eval.vals(Hp.Cx.ds(x), vb, False{}), SS.MemOk(x, stA, st1, L1, bd), hbB)), hsB), (+st2 => +h => SE.se.kept.trans(x, meta, nregs, st, st1, st2, L, SX.sx.Roots(st, os, p_args, rs_caller), sp, fs, hh0, hk01, h)))))))
+    (stepsB(vb, K.bool.and_r(SS.CgH(x, meta, nregs, st1, L1, Con{Hp.Rt{Lg.St.reg(st1, 1n+nr), 0n, vb}, Con{Hp.Rt{Lg.St.reg(stA, nr), 0n, va}, SX.sx.Roots(stA, os, p_args, rs_caller)}}, sp, fs, []) && SS.FrameBelow(stA, st1, 2n+nr, Con{1n+nr, SS.Scratch(Cg.Cg.ctx.arity(ctx))}), El.Eval.vals(Hp.Cx.ds(x), vb, False{}), K.bool.and_l(SS.CgH(x, meta, nregs, st1, L1, Con{Hp.Rt{Lg.St.reg(st1, 1n+nr), 0n, vb}, Con{Hp.Rt{Lg.St.reg(stA, nr), 0n, va}, SX.sx.Roots(stA, os, p_args, rs_caller)}}, sp, fs, []) && SS.FrameBelow(stA, st1, 2n+nr, Con{1n+nr, SS.Scratch(Cg.Cg.ctx.arity(ctx))}) && El.Eval.vals(Hp.Cx.ds(x), vb, False{}), SS.MemOk(x, stA, st1, L1, bd), hbB)), hsB), ((+st2 => +h => SE.se.kept.trans(x, meta, nregs, st, st1, st2, L, SX.sx.Roots(st, os, p_args, rs_caller), sp, fs, hh0, hk01, h)), hrm))))))
+
+
+def sx3.midB.s(
+  +x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +nregs: Nat, +m0: Cr.Cir.Cells, +ctx: Cg.Cg.Ctx, +nr: Nat, +dst: Nat, +loop_in: Bool, +st: Cr.Cir.State, +L: List<&2, U32>, +es: List<&2, SS.EnvItem>, +os: List<&2, SS.OwnItem>, +p_args: List<&2, El.Arg>, +rs_caller: List<&2, Hp.Rt>, +sp: U32, +fs: List<&2, A.AF>, +bd: SS.Bound, +T: Bk.Term, -V: Bk.Term -> Bk.Term -> Bk.Term, +cfa: Bool, +cfb: Bool, +Tb: Bk.Term, +stA: Cr.Cir.State, +LA: List<&2, U32>, +va: Bk.Term, +st1: Cr.Cir.State,
+  +hfirst: {Nat.is_le(Cg.Cg.r.first(Cg.Cg.ctx.arity(ctx)), nr) == True{} : Bool},
+  +hfw: {Nat.is_le(Cg.Cg.r.first(Cg.Cg.ctx.arity(ctx)), dst) == True{} : Bool},
+  +hva: {El.Eval.vals(Hp.Cx.ds(x), va, False{}) == True{} : Bool},
+  +hmemA: {SS.MemOk(x, st, stA, LA, bd) == True{} : Bool},
+  +F1: {SS.FrameBelow(st, stA, nr, Con{nr, SS.Scratch(Cg.Cg.ctx.arity(ctx))}) == True{} : Bool},
+  +EA: {SX.sx.Roots(stA, os, p_args, rs_caller) == SX.sx.Roots(st, os, p_args, rs_caller) : List<&2, Hp.Rt>},
+  +EP: {SS.ParamRts(stA, p_args) == SS.ParamRts(st, p_args) : List<&2, Hp.Rt>},
+  +hh0: {SS.CgH(x, meta, nregs, st, L, SX.sx.Roots(st, os, p_args, rs_caller), sp, fs, []) == True{} : Bool},
+  +hkA: {SS.Kept(st, stA, SX.sx.Roots(st, os, p_args, rs_caller)) == True{} : Bool},
+  +e: Bk.Term, her: SS.ERoom(L, e, bd), +hn1: N.Le(1n, Nat.mul(4n, Pg.Term.size(e))),
+  of0: SS.NonTailPost.of(0n, x, meta, nregs, SE.se.ctx.self_k(ctx), Cg.Cg.ctx.arity(ctx), 2n+nr, 1n+nr, cfb, loop_in, stA, Con{SS.OwnItem{nr, va}, os}, p_args, rs_caller, sp, fs, Tb, SS.BdShrink(bd, 1n), st1),
+  stepsB: @+vb:Bk.Term -> {El.Eval.vals(Hp.Cx.ds(x), vb, False{}) == True{} : Bool} -> SS.Steps0B(Hp.Cx.ds(x), Tb, vb, bd) -> SS.Steps0B(Hp.Cx.ds(x), T, V(va, vb), bd)
+) -> sx3.Succ(x, meta, nregs, ctx, nr, dst, st, os, p_args, rs_caller, sp, fs, T, bd, V, st1):
+  (+L1, p1) = of0
+  (+vb, p2) = p1
+  (+hbB, p3) = p2
+  (hsB, hkB) = p3
+  +C = SS.CgH(x, meta, nregs, st1, L1, Con{Hp.Rt{Lg.St.reg(st1, 1n+nr), 0n, vb}, Con{Hp.Rt{Lg.St.reg(stA, nr), 0n, va}, SX.sx.Roots(stA, os, p_args, rs_caller)}}, sp, fs, []) && SS.FrameBelow(stA, st1, 2n+nr, Con{1n+nr, SS.Scratch(Cg.Cg.ctx.arity(ctx))}) && El.Eval.vals(Hp.Cx.ds(x), vb, False{})
+  +hmB = K.bool.and_r(C, SS.MemOk(x, stA, st1, L1, SS.BdShrink(bd, 1n)), hbB)
+  sx3.midB.s0(x, meta, extra, nregs, m0, ctx, nr, dst, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, bd, T, V, cfa, cfb, Tb, stA, LA, va, st1, hfirst, hfw, hva, hmemA, F1, EA, EP, hh0, hkA, L1, vb,
+    K.bool.and_i(C, SS.MemOk(x, stA, st1, L1, bd), K.bool.and_l(C, SS.MemOk(x, stA, st1, L1, SS.BdShrink(bd, 1n)), hbB), MM.mr.mem.wk(x, stA, st1, L1, bd, 1n, hmB)),
+    MM.mr.s0.wk(Hp.Cx.ds(x), Tb, vb, bd, 1n, hsB), hkB, XR.xr.bd_room.mem(x, stA, st1, L, L1, e, bd, 1n, her, hn1, hmB), stepsB)
 
 def sx3.midB.go(b: Bool,
   +x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +nregs: Nat, +m0: Cr.Cir.Cells, +ctx: Cg.Cg.Ctx, +nr: Nat, +dst: Nat, +loop_in: Bool, +st: Cr.Cir.State, +L: List<&2, U32>, +es: List<&2, SS.EnvItem>, +os: List<&2, SS.OwnItem>, +p_args: List<&2, El.Arg>, +rs_caller: List<&2, Hp.Rt>, +sp: U32, +fs: List<&2, A.AF>, +bd: SS.Bound, +T: Bk.Term, -V: Bk.Term -> Bk.Term -> Bk.Term, +cfa: Bool, +cfb: Bool, +Tb: Bk.Term, +stA: Cr.Cir.State, +LA: List<&2, U32>, +va: Bk.Term, +st1: Cr.Cir.State,
@@ -1076,19 +1089,20 @@ def sx3.midB.go(b: Bool,
   +EP: {SS.ParamRts(stA, p_args) == SS.ParamRts(st, p_args) : List<&2, Hp.Rt>},
   +hh0: {SS.CgH(x, meta, nregs, st, L, SX.sx.Roots(st, os, p_args, rs_caller), sp, fs, []) == True{} : Bool},
   +hkA: {SS.Kept(st, stA, SX.sx.Roots(st, os, p_args, rs_caller)) == True{} : Bool},
+  +e: Bk.Term, her: SS.ERoom(L, e, bd), +hn1: N.Le(1n, Nat.mul(4n, Pg.Term.size(e))),
   +hb: {U32.is_zero(Lg.St.reg(st1, Cg.Cg.r.st(Cg.Cg.ctx.arity(ctx)))) == b : Bool},
-  ofB: SS.NonTailPost.of(U32.to_nat(Lg.St.reg(st1, Cg.Cg.r.st(Cg.Cg.ctx.arity(ctx)))), x, meta, nregs, SE.se.ctx.self_k(ctx), Cg.Cg.ctx.arity(ctx), 2n+nr, 1n+nr, cfb, loop_in, stA, Con{SS.OwnItem{nr, va}, os}, p_args, rs_caller, sp, fs, Tb, bd, st1),
+  ofB: SS.NonTailPost.of(U32.to_nat(Lg.St.reg(st1, Cg.Cg.r.st(Cg.Cg.ctx.arity(ctx)))), x, meta, nregs, SE.se.ctx.self_k(ctx), Cg.Cg.ctx.arity(ctx), 2n+nr, 1n+nr, cfb, loop_in, stA, Con{SS.OwnItem{nr, va}, os}, p_args, rs_caller, sp, fs, Tb, SS.BdShrink(bd, 1n), st1),
   liftB: SS.Eval.stuck(Hp.Cx.ds(x), Tb) -> SS.Eval.stuck(Hp.Cx.ds(x), T),
   stepsB: @+vb:Bk.Term -> {El.Eval.vals(Hp.Cx.ds(x), vb, False{}) == True{} : Bool} -> SS.Steps0B(Hp.Cx.ds(x), Tb, vb, bd) -> SS.Steps0B(Hp.Cx.ds(x), T, V(va, vb), bd)
 ) -> Bool.pick(Type, b, sx3.Succ(x, meta, nregs, ctx, nr, dst, st, os, p_args, rs_caller, sp, fs, T, bd, V, st1), SS.NonTailPost.of(U32.to_nat(Lg.St.reg(st1, Cg.Cg.r.st(Cg.Cg.ctx.arity(ctx)))), x, meta, nregs, SE.se.ctx.self_k(ctx), Cg.Cg.ctx.arity(ctx), nr, dst, cfa || cfb, loop_in, st, os, p_args, rs_caller, sp, fs, T, bd, st1)):
   match b:
     case True{}:
-      sx3.midB.s(x, meta, extra, nregs, m0, ctx, nr, dst, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, bd, T, V, cfa, cfb, Tb, stA, LA, va, st1, hfirst, hfw, hva, hmemA, F1, EA, EP, hh0, hkA,
-        (%SE.se.u32_to_nat_zero(Lg.St.reg(st1, Cg.Cg.r.st(Cg.Cg.ctx.arity(ctx))), hb) : SS.NonTailPost.of(_, x, meta, nregs, SE.se.ctx.self_k(ctx), Cg.Cg.ctx.arity(ctx), 2n+nr, 1n+nr, cfb, loop_in, stA, Con{SS.OwnItem{nr, va}, os}, p_args, rs_caller, sp, fs, Tb, bd, st1); ofB),
+      sx3.midB.s(x, meta, extra, nregs, m0, ctx, nr, dst, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, bd, T, V, cfa, cfb, Tb, stA, LA, va, st1, hfirst, hfw, hva, hmemA, F1, EA, EP, hh0, hkA, e, her, hn1,
+        (%SE.se.u32_to_nat_zero(Lg.St.reg(st1, Cg.Cg.r.st(Cg.Cg.ctx.arity(ctx))), hb) : SS.NonTailPost.of(_, x, meta, nregs, SE.se.ctx.self_k(ctx), Cg.Cg.ctx.arity(ctx), 2n+nr, 1n+nr, cfb, loop_in, stA, Con{SS.OwnItem{nr, va}, os}, p_args, rs_caller, sp, fs, Tb, SS.BdShrink(bd, 1n), st1); ofB),
         stepsB)
     case False{}:
       sx3.fb(U32.to_nat(Lg.St.reg(st1, Cg.Cg.r.st(Cg.Cg.ctx.arity(ctx)))), x, meta, extra, nregs, m0, ctx, nr, dst, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, bd, T, V, cfa, cfb, Tb, stA, LA, va, st1,
-        SE.se.u32_to_nat_ne_zero(Lg.St.reg(st1, Cg.Cg.r.st(Cg.Cg.ctx.arity(ctx))), hb), hmemA, EP, liftB, ofB)
+        SE.se.u32_to_nat_ne_zero(Lg.St.reg(st1, Cg.Cg.r.st(Cg.Cg.ctx.arity(ctx))), hb), hmemA, EP, liftB, PM.pm.ntp.of(U32.to_nat(Lg.St.reg(st1, Cg.Cg.r.st(Cg.Cg.ctx.arity(ctx)))), x, meta, nregs, SE.se.ctx.self_k(ctx), Cg.Cg.ctx.arity(ctx), 2n+nr, 1n+nr, cfb, loop_in, stA, Con{SS.OwnItem{nr, va}, os}, p_args, rs_caller, sp, fs, Tb, bd, 1n, st1, ofB))
 
 def sx3.midB(
   +x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +nregs: Nat, +m0: Cr.Cir.Cells, +ctx: Cg.Cg.Ctx, +nr: Nat, +dst: Nat, +loop_in: Bool, +st: Cr.Cir.State, +L: List<&2, U32>, +es: List<&2, SS.EnvItem>, +os: List<&2, SS.OwnItem>, +p_args: List<&2, El.Arg>, +rs_caller: List<&2, Hp.Rt>, +sp: U32, +fs: List<&2, A.AF>, +bd: SS.Bound, +T: Bk.Term, -V: Bk.Term -> Bk.Term -> Bk.Term, +cfa: Bool, +cfb: Bool, +Tb: Bk.Term, +stA: Cr.Cir.State, +LA: List<&2, U32>, +va: Bk.Term, +st1: Cr.Cir.State,
@@ -1102,9 +1116,10 @@ def sx3.midB(
   +hh0: {SS.CgH(x, meta, nregs, st, L, SX.sx.Roots(st, os, p_args, rs_caller), sp, fs, []) == True{} : Bool},
   +hkA: {SS.Kept(st, stA, SX.sx.Roots(st, os, p_args, rs_caller)) == True{} : Bool},
   +hfaA: {SS.SameFixed(st, stA) && I.ImgOK.agree(x, Lg.St.cells(st), Lg.St.cells(stA)) == True{} : Bool},
+  +e: Bk.Term, her: SS.ERoom(L, e, bd), +hn1: N.Le(1n, Nat.mul(4n, Pg.Term.size(e))),
   liftB: SS.Eval.stuck(Hp.Cx.ds(x), Tb) -> SS.Eval.stuck(Hp.Cx.ds(x), T),
   stepsB: @+vb:Bk.Term -> {El.Eval.vals(Hp.Cx.ds(x), vb, False{}) == True{} : Bool} -> SS.Steps0B(Hp.Cx.ds(x), Tb, vb, bd) -> SS.Steps0B(Hp.Cx.ds(x), T, V(va, vb), bd),
-  q: SS.NonTailPost(x, meta, nregs, SE.se.ctx.self_k(ctx), Cg.Cg.ctx.arity(ctx), 2n+nr, 1n+nr, cfb, loop_in, stA, Con{SS.OwnItem{nr, va}, os}, p_args, rs_caller, sp, fs, Tb, bd, st1)
+  q: SS.NonTailPost(x, meta, nregs, SE.se.ctx.self_k(ctx), Cg.Cg.ctx.arity(ctx), 2n+nr, 1n+nr, cfb, loop_in, stA, Con{SS.OwnItem{nr, va}, os}, p_args, rs_caller, sp, fs, Tb, SS.BdShrink(bd, 1n), st1)
 ) -> sx3.Mid(x, meta, nregs, ctx, nr, dst, cfa || cfb, loop_in, st, os, p_args, rs_caller, sp, fs, T, bd, V, st1):
   (+hfaB, ofB) = q
   (K.bool.and_i(SS.SameFixed(st, st1), I.ImgOK.agree(x, Lg.St.cells(st), Lg.St.cells(st1)),
@@ -1114,17 +1129,17 @@ def sx3.midB(
     SE.se.op.img_agree_trans(x, Lg.St.cells(st), Lg.St.cells(stA), Lg.St.cells(st1),
       K.bool.and_r(SS.SameFixed(st, stA), I.ImgOK.agree(x, Lg.St.cells(st), Lg.St.cells(stA)), hfaA),
       K.bool.and_r(SS.SameFixed(stA, st1), I.ImgOK.agree(x, Lg.St.cells(stA), Lg.St.cells(st1)), hfaB))),
-   sx3.midB.go(U32.is_zero(Lg.St.reg(st1, Cg.Cg.r.st(Cg.Cg.ctx.arity(ctx)))), x, meta, extra, nregs, m0, ctx, nr, dst, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, bd, T, V, cfa, cfb, Tb, stA, LA, va, st1, hfirst, hfw, hva, hmemA, F1, EA, EP, hh0, hkA, {==}, ofB, liftB, stepsB))
+   sx3.midB.go(U32.is_zero(Lg.St.reg(st1, Cg.Cg.r.st(Cg.Cg.ctx.arity(ctx)))), x, meta, extra, nregs, m0, ctx, nr, dst, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, bd, T, V, cfa, cfb, Tb, stA, LA, va, st1, hfirst, hfw, hva, hmemA, F1, EA, EP, hh0, hkA, e, her, hn1, {==}, ofB, liftB, stepsB))
 
 def sx3.er.trip2(+es: List<&2, SS.EnvItem>, +st: Cr.Cir.State, +rs: List<&2, Hp.Rt>, +x: Hp.Cx, +meta: Mc.Img.Trie,
   p: SE.se.EnvRooted(es, st, rs, x, meta) & SE.se.EnvRooted(es, st, rs, x, meta)
 ) -> SE.se.EnvRooted(es, st, rs, x, meta) & SE.se.EnvRooted(es, st, rs, x, meta) & SE.se.EnvRooted(es, st, rs, x, meta):
   (a, b) = p
-  (a, sx3.er.dup(es, st, rs, x, meta, b))
+  (a, SX.sx.er.dup(es, st, rs, x, meta, b))
 
 def sx3.er.trip(+es: List<&2, SS.EnvItem>, +st: Cr.Cir.State, +rs: List<&2, Hp.Rt>, +x: Hp.Cx, +meta: Mc.Img.Trie, h: SE.se.EnvRooted(es, st, rs, x, meta)) ->
   SE.se.EnvRooted(es, st, rs, x, meta) & SE.se.EnvRooted(es, st, rs, x, meta) & SE.se.EnvRooted(es, st, rs, x, meta):
-  sx3.er.trip2(es, st, rs, x, meta, sx3.er.dup(es, st, rs, x, meta, h))
+  sx3.er.trip2(es, st, rs, x, meta, SX.sx.er.dup(es, st, rs, x, meta, h))
 
 # =============================================================================
 # Plain tuples: the semantic facts, the make, the two children
@@ -1190,16 +1205,16 @@ def sx3.mk.tup(
     {U32.is_zero(Lg.St.reg(st1, Cg.Cg.r.st(Cg.Cg.ctx.arity(ctx)))) == True{} : Bool} ->
     {SS.CgH(x, meta, nregs, st1, L1, Con{Hp.Rt{Lg.St.reg(st1, 1n+nr), 0n, vb}, Con{Hp.Rt{Lg.St.reg(st1, nr), 0n, va}, SX.sx.Roots(st1, os, p_args, rs_caller)}}, sp, fs, []) == True{} : Bool} ->
     {El.Eval.vals(Hp.Cx.ds(x), va, False{}) && El.Eval.vals(Hp.Cx.ds(x), vb, False{}) == True{} : Bool} ->
-    {SS.MemOk(x, st1, st1, L1, bd) == True{} : Bool} -> {SX.sx.VmF(x, meta, st1) == True{} : Bool} ->
+    {SS.MemOk(x, st1, st1, L1, bd) == True{} : Bool} -> SE.BdRoom(x, 1n, L1, bd) -> {SX.sx.VmF(x, meta, st1) == True{} : Bool} ->
     SS.Steps0B(Hp.Cx.ds(x), T, Bk.Term.Tup{q, va, vb}, bd) ->
     SS.Exec(x, bd, R.Funcs(extra), Mc.M.make(dst, Mc.M.or(Mc.M.or(Mc.M.header(Mc.T.tup(), Mc.M.c(Mc.Img.quan(q)), Mc.M.c(Mc.F.value())),
       Mc.M.data.of(Mc.M.g(nr), Mc.M.g(1n+nr), Mc.M.c(Mc.Img.quan(q)))),
       Mc.M.shl(Mc.M.max(Mc.M.fv(Mc.M.g(nr)), Mc.M.fv(Mc.M.g(1n+nr))), Mc.M.c(13))),
       Mc.M.g(nr), Mc.M.g(1n+nr)), st1, st2 => SS.NonTailPost(x, meta, nregs, SE.se.ctx.self_k(ctx), Cg.Cg.ctx.arity(ctx), nr, dst, False{}, loop_in, st1, os, p_args, rs_caller, sp, fs, T, bd, st2)):
-  +st1 => +L1 => +va => +vb => +hz => +hh => +hv => +hmem => +hvm1 => hs =>
+  +st1 => +L1 => +va => +vb => +hz => +hh => +hv => +hmem => hrm => +hvm1 => hs =>
     SE.se.op.make_tup(x, meta, extra, nregs, SE.se.ctx.self_k(ctx), Cg.Cg.ctx.arity(ctx), nr, q, nr, 1n+nr, dst, va, vb, T, loop_in, st1, L1, os, p_args, rs_caller, sp, fs, bd,
       K.bool.and_i(Nat.is_lt(dst, nr) && Nat.is_le(nr, nr) && Nat.is_lt(nr, 1n+nr), Nat.is_lt(1n+nr, nregs), K.bool.and_i(Nat.is_lt(dst, nr) && Nat.is_le(nr, nr), Nat.is_lt(nr, 1n+nr), K.bool.and_i(Nat.is_lt(dst, nr), Nat.is_le(nr, nr), hdl, SE.se.nat_le_refl(nr)), sx3.lt_s(nr)), SE.se.nat_lt_of_succ_le(1n+nr, nregs, hn2)),
-      hfw, hz, hv, hh, hs, hmem, hmk, SX.sx.bd_room(x, 1n, st1, L1, bd),
+      hfw, hz, hv, hh, hs, hmem, hmk, hrm,
       SX.sx.vm.mp(x, meta, st1, hvm1), SX.sx.vm.rm(x, meta, st1, hvm1), SX.sx.vm.ic(x, meta, st1, hvm1))
 
 # after the first child: the second child, into 1+nr, with nr owned
@@ -1227,6 +1242,7 @@ def sx3.kb2(
   +stA: Cr.Cir.State, +hfaA: {SS.SameFixed(st, stA) && I.ImgOK.agree(x, Lg.St.cells(st), Lg.St.cells(stA)) == True{} : Bool}, +LA: List<&2, U32>, +va: Bk.Term,
   +hbA: {SS.CgH(x, meta, nregs, stA, LA, Con{Hp.Rt{Lg.St.reg(stA, nr), 0n, va}, SX.sx.Roots(st, os, p_args, rs_caller)}, sp, fs, []) && SS.FrameBelow(st, stA, 2n+nr, Con{nr, SS.Scratch(Cg.Cg.ctx.arity(ctx))}) && El.Eval.vals(Hp.Cx.ds(x), va, False{}) && SS.MemOk(x, st, stA, LA, bd) == True{} : Bool},
   +hkA: {SS.Kept(st, stA, SX.sx.Roots(st, os, p_args, rs_caller)) == True{} : Bool},
+  +e: Bk.Term, her: SS.ERoom(L, e, bd), +hn1: N.Le(1n, Nat.mul(4n, Pg.Term.size(e))), herB: SS.ERoom(LA, b, SS.BdShrink(bd, 1n)),
   semb: sx3.SemB(Hp.Cx.ds(x), T, SX.sx.Tgt(es, b), bd, V, va),
   ihb: SX.sx.ExprOk(x, meta, extra, nregs, m0, ctx, env, Con{nr, owned}, 2n+nr, False{}, b, 1n+nr, Cg.Cg.Out{sb, mrb, dpb, cfb, ueb, ulb, hntb}),
   hrB2: SE.se.EnvRooted(es, stA, Con{Hp.Rt{Lg.St.reg(stA, nr), 0n, va}, SX.sx.Roots(st, os, p_args, rs_caller)}, x, meta) & SE.se.EnvRooted(es, stA, Con{Hp.Rt{Lg.St.reg(stA, nr), 0n, va}, SX.sx.Roots(st, os, p_args, rs_caller)}, x, meta)
@@ -1245,13 +1261,17 @@ def sx3.kb2(
   +ho2 : {SS.OwnItems.regs(Con{SS.OwnItem{nr, va}, os}) == Con{nr, owned} : List<&2, Nat>} =
     %ho : {Con{nr, SS.OwnItems.regs(os)} == Con{nr, _} : List<&2, Nat>};
     {==}
+  XR.xr.eroom.dup(LA, b, SS.BdShrink(bd, 1n), herB, SS.Exec(x, bd, R.Funcs(extra), sb, stA, st1 => sx3.Mid(x, meta, nregs, ctx, nr, dst, cfa || cfb, loop_in, st, os, p_args, rs_caller, sp, fs, T, bd, V, st1)), herB1 => herB2 =>
   SE.se.exec.wk(x, bd, R.Funcs(extra), sb, stA,
-    st1 => SS.NonTailPost(x, meta, nregs, SE.se.ctx.self_k(ctx), Cg.Cg.ctx.arity(ctx), 2n+nr, 1n+nr, cfb, loop_in, stA, Con{SS.OwnItem{nr, va}, os}, p_args, rs_caller, sp, fs, SX.sx.Tgt(es, b), bd, st1),
+    st1 => SS.NonTailPost(x, meta, nregs, SE.se.ctx.self_k(ctx), Cg.Cg.ctx.arity(ctx), 2n+nr, 1n+nr, cfb, loop_in, stA, Con{SS.OwnItem{nr, va}, os}, p_args, rs_caller, sp, fs, SX.sx.Tgt(es, b), SS.BdShrink(bd, 1n), st1),
     st1 => sx3.Mid(x, meta, nregs, ctx, nr, dst, cfa || cfb, loop_in, st, os, p_args, rs_caller, sp, fs, T, bd, V, st1),
     +st1 => qq => sx3.midB(x, meta, extra, nregs, m0, ctx, nr, dst, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, bd, T, V, cfa, cfb, SX.sx.Tgt(es, b), stA, LA, va, st1, hfn, hfw, K.bool.and_r(SS.CgH(x, meta, nregs, stA, LA, Con{Hp.Rt{Lg.St.reg(stA, nr), 0n, va}, SX.sx.Roots(st, os, p_args, rs_caller)}, sp, fs, []) && SS.FrameBelow(st, stA, 2n+nr, Con{nr, SS.Scratch(Cg.Cg.ctx.arity(ctx))}), El.Eval.vals(Hp.Cx.ds(x), va, False{}), K.bool.and_l(SS.CgH(x, meta, nregs, stA, LA, Con{Hp.Rt{Lg.St.reg(stA, nr), 0n, va}, SX.sx.Roots(st, os, p_args, rs_caller)}, sp, fs, []) && SS.FrameBelow(st, stA, 2n+nr, Con{nr, SS.Scratch(Cg.Cg.ctx.arity(ctx))}) && El.Eval.vals(Hp.Cx.ds(x), va, False{}), SS.MemOk(x, st, stA, LA, bd), hbA)), K.bool.and_r(SS.CgH(x, meta, nregs, stA, LA, Con{Hp.Rt{Lg.St.reg(stA, nr), 0n, va}, SX.sx.Roots(st, os, p_args, rs_caller)}, sp, fs, []) && SS.FrameBelow(st, stA, 2n+nr, Con{nr, SS.Scratch(Cg.Cg.ctx.arity(ctx))}) && El.Eval.vals(Hp.Cx.ds(x), va, False{}), SS.MemOk(x, st, stA, LA, bd), hbA), F1, EA, EP, SX.sx.ep.cgh(x, meta, nregs, ctx, nr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, hep), hkA,
-      hfaA, liftB, stepsB, qq),
-    ihb(stA, LA, es, Con{SS.OwnItem{nr, va}, os}, p_args, rs_caller, sp, fs, bd, loop_in, he, ho2, hpreB, tbB,
-      (%Equal.sym(List<&2, Hp.Rt>, SX.sx.Roots(stA, os, p_args, rs_caller), SX.sx.Roots(st, os, p_args, rs_caller), EA) : SE.se.EnvRooted(es, stA, Con{Hp.Rt{Lg.St.reg(stA, nr), 0n, va}, _}, x, meta); hrI0)))
+      hfaA, e, her, hn1, liftB, stepsB, qq),
+    MM.mr.exec.shrink(x, bd, 1n, R.Funcs(extra), sb, stA, st1 => SS.NonTailPost(x, meta, nregs, SE.se.ctx.self_k(ctx), Cg.Cg.ctx.arity(ctx), 2n+nr, 1n+nr, cfb, loop_in, stA, Con{SS.OwnItem{nr, va}, os}, p_args, rs_caller, sp, fs, SX.sx.Tgt(es, b), SS.BdShrink(bd, 1n), st1), st1 => SS.NonTailPost(x, meta, nregs, SE.se.ctx.self_k(ctx), Cg.Cg.ctx.arity(ctx), 2n+nr, 1n+nr, cfb, loop_in, stA, Con{SS.OwnItem{nr, va}, os}, p_args, rs_caller, sp, fs, SX.sx.Tgt(es, b), SS.BdShrink(bd, 1n), st1), st1 => q => q,
+    ihb(stA, LA, es, Con{SS.OwnItem{nr, va}, os}, p_args, rs_caller, sp, fs, SS.BdShrink(bd, 1n), loop_in, he, ho2,
+      sx3.pre4.shrink(x, meta, nregs, m0, ctx, 2n+nr, mrb, loop_in, stA, LA, es, Con{SS.OwnItem{nr, va}, os}, p_args, rs_caller, sp, fs, bd, 1n, 1n+nr, b, hpreB, herB1),
+      MM.mr.tb.shrink(Hp.Cx.ds(x), SX.sx.Tgt(es, b), bd, 1n, tbB), herB2,
+      (%Equal.sym(List<&2, Hp.Rt>, SX.sx.Roots(stA, os, p_args, rs_caller), SX.sx.Roots(st, os, p_args, rs_caller), EA) : SE.se.EnvRooted(es, stA, Con{Hp.Rt{Lg.St.reg(stA, nr), 0n, va}, _}, x, meta); hrI0)))))
 
 def sx3.kb(
   +x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +nregs: Nat, +m0: Cr.Cir.Cells, +ctx: Cg.Cg.Ctx, +nr: Nat, +dst: Nat, +loop_in: Bool, +st: Cr.Cir.State, +L: List<&2, U32>, +es: List<&2, SS.EnvItem>, +os: List<&2, SS.OwnItem>, +p_args: List<&2, El.Arg>, +rs_caller: List<&2, Hp.Rt>, +sp: U32, +fs: List<&2, A.AF>, +bd: SS.Bound, +T: Bk.Term, -V: Bk.Term -> Bk.Term -> Bk.Term, +env: List<&2, Nat>, +owned: List<&2, Nat>, +a: Bk.Term, +b: Bk.Term, +cfa: Bool,
@@ -1277,24 +1297,33 @@ def sx3.kb(
   semrest: @+va:Bk.Term -> {El.Eval.vals(Hp.Cx.ds(x), va, False{}) == True{} : Bool} -> SS.Steps0B(Hp.Cx.ds(x), SX.sx.Tgt(es, a), va, bd) -> sx3.SemB(Hp.Cx.ds(x), T, SX.sx.Tgt(es, b), bd, V, va),
   ihb: SX.sx.ExprOk(x, meta, extra, nregs, m0, ctx, env, Con{nr, owned}, 2n+nr, False{}, b, 1n+nr, Cg.Cg.Out{sb, mrb, dpb, cfb, ueb, ulb, hntb}),
   hroot: SE.se.EnvRooted(es, st, SX.sx.Roots(st, os, p_args, rs_caller), x, meta),
+  +e: Bk.Term, her: SS.ERoom(L, e, bd), herM: SS.ERoom(L, e, bd), +hk1: N.Le(Nat.add(1n, Nat.mul(4n, Pg.Term.size(b))), Nat.mul(4n, Pg.Term.size(e))), +hn1: N.Le(1n, Nat.mul(4n, Pg.Term.size(e))),
   +stA: Cr.Cir.State, +hfaA: {SS.SameFixed(st, stA) && I.ImgOK.agree(x, Lg.St.cells(st), Lg.St.cells(stA)) == True{} : Bool},
-  ofA: SS.NonTailPost.of(0n, x, meta, nregs, SE.se.ctx.self_k(ctx), Cg.Cg.ctx.arity(ctx), 2n+nr, nr, cfa, loop_in, st, os, p_args, rs_caller, sp, fs, SX.sx.Tgt(es, a), bd, stA)
+  ofA: SS.NonTailPost.of(0n, x, meta, nregs, SE.se.ctx.self_k(ctx), Cg.Cg.ctx.arity(ctx), 2n+nr, nr, cfa, loop_in, st, os, p_args, rs_caller, sp, fs, SX.sx.Tgt(es, a), SS.BdShrink(bd, Nat.add(1n, Nat.mul(4n, Pg.Term.size(b)))), stA)
 ) -> SS.Exec(x, bd, R.Funcs(extra), sb, stA, st1 => sx3.Mid(x, meta, nregs, ctx, nr, dst, cfa || cfb, loop_in, st, os, p_args, rs_caller, sp, fs, T, bd, V, st1)):
   (+LA, p1) = ofA
   (+va, p2) = p1
   (hbA_raw, p3) = p2
   (hsA, hkA_raw) = p3
   +hkA : {SS.Kept(st, stA, SX.sx.Roots(st, os, p_args, rs_caller)) == True{} : Bool} = hkA_raw
-  +hbA : {SS.CgH(x, meta, nregs, stA, LA, Con{Hp.Rt{Lg.St.reg(stA, nr), 0n, va}, SX.sx.Roots(st, os, p_args, rs_caller)}, sp, fs, []) && SS.FrameBelow(st, stA, 2n+nr, Con{nr, SS.Scratch(Cg.Cg.ctx.arity(ctx))}) && El.Eval.vals(Hp.Cx.ds(x), va, False{}) && SS.MemOk(x, st, stA, LA, bd) == True{} : Bool} = hbA_raw
+  +kA = Nat.add(1n, Nat.mul(4n, Pg.Term.size(b)))
+  +hbS : {SS.CgH(x, meta, nregs, stA, LA, Con{Hp.Rt{Lg.St.reg(stA, nr), 0n, va}, SX.sx.Roots(st, os, p_args, rs_caller)}, sp, fs, []) && SS.FrameBelow(st, stA, 2n+nr, Con{nr, SS.Scratch(Cg.Cg.ctx.arity(ctx))}) && El.Eval.vals(Hp.Cx.ds(x), va, False{}) && SS.MemOk(x, st, stA, LA, SS.BdShrink(bd, kA)) == True{} : Bool} = hbA_raw
+  +hmA = K.bool.and_r(SS.CgH(x, meta, nregs, stA, LA, Con{Hp.Rt{Lg.St.reg(stA, nr), 0n, va}, SX.sx.Roots(st, os, p_args, rs_caller)}, sp, fs, []) && SS.FrameBelow(st, stA, 2n+nr, Con{nr, SS.Scratch(Cg.Cg.ctx.arity(ctx))}) && El.Eval.vals(Hp.Cx.ds(x), va, False{}), SS.MemOk(x, st, stA, LA, SS.BdShrink(bd, kA)), hbS)
+  +hbA : {SS.CgH(x, meta, nregs, stA, LA, Con{Hp.Rt{Lg.St.reg(stA, nr), 0n, va}, SX.sx.Roots(st, os, p_args, rs_caller)}, sp, fs, []) && SS.FrameBelow(st, stA, 2n+nr, Con{nr, SS.Scratch(Cg.Cg.ctx.arity(ctx))}) && El.Eval.vals(Hp.Cx.ds(x), va, False{}) && SS.MemOk(x, st, stA, LA, bd) == True{} : Bool} = K.bool.and_i(SS.CgH(x, meta, nregs, stA, LA, Con{Hp.Rt{Lg.St.reg(stA, nr), 0n, va}, SX.sx.Roots(st, os, p_args, rs_caller)}, sp, fs, []) && SS.FrameBelow(st, stA, 2n+nr, Con{nr, SS.Scratch(Cg.Cg.ctx.arity(ctx))}) && El.Eval.vals(Hp.Cx.ds(x), va, False{}), SS.MemOk(x, st, stA, LA, bd), K.bool.and_l(SS.CgH(x, meta, nregs, stA, LA, Con{Hp.Rt{Lg.St.reg(stA, nr), 0n, va}, SX.sx.Roots(st, os, p_args, rs_caller)}, sp, fs, []) && SS.FrameBelow(st, stA, 2n+nr, Con{nr, SS.Scratch(Cg.Cg.ctx.arity(ctx))}) && El.Eval.vals(Hp.Cx.ds(x), va, False{}), SS.MemOk(x, st, stA, LA, SS.BdShrink(bd, kA)), hbS), MM.mr.mem.wk(x, st, stA, LA, bd, kA, hmA))
   +henv = SX.sx.ep.env(x, meta, nregs, ctx, nr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, hep)
-  sx3.kb2(x, meta, extra, nregs, m0, ctx, nr, dst, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, bd, T, V, env, owned, a, b, cfa, sb, mrb, dpb, cfb, ueb, ulb, hntb, he, ho, hep, hag0, h307, hroom, hnb, hlb, hn2, hmrb, hnwA, hfw, hfn, hos, hnw, hplen, harn, hvm, stA, hfaA, LA, va, hbA, hkA, semrest(va, K.bool.and_r(SS.CgH(x, meta, nregs, stA, LA, Con{Hp.Rt{Lg.St.reg(stA, nr), 0n, va}, SX.sx.Roots(st, os, p_args, rs_caller)}, sp, fs, []) && SS.FrameBelow(st, stA, 2n+nr, Con{nr, SS.Scratch(Cg.Cg.ctx.arity(ctx))}), El.Eval.vals(Hp.Cx.ds(x), va, False{}), K.bool.and_l(SS.CgH(x, meta, nregs, stA, LA, Con{Hp.Rt{Lg.St.reg(stA, nr), 0n, va}, SX.sx.Roots(st, os, p_args, rs_caller)}, sp, fs, []) && SS.FrameBelow(st, stA, 2n+nr, Con{nr, SS.Scratch(Cg.Cg.ctx.arity(ctx))}) && El.Eval.vals(Hp.Cx.ds(x), va, False{}), SS.MemOk(x, st, stA, LA, bd), hbA)), hsA), ihb,
-    sx3.er.dup(es, stA, Con{Hp.Rt{Lg.St.reg(stA, nr), 0n, va}, SX.sx.Roots(st, os, p_args, rs_caller)}, x, meta,
+  +hcA = K.bool.and_l(SS.CgH(x, meta, nregs, stA, LA, Con{Hp.Rt{Lg.St.reg(stA, nr), 0n, va}, SX.sx.Roots(st, os, p_args, rs_caller)}, sp, fs, []), SS.FrameBelow(st, stA, 2n+nr, Con{nr, SS.Scratch(Cg.Cg.ctx.arity(ctx))}), K.bool.and_l(SS.CgH(x, meta, nregs, stA, LA, Con{Hp.Rt{Lg.St.reg(stA, nr), 0n, va}, SX.sx.Roots(st, os, p_args, rs_caller)}, sp, fs, []) && SS.FrameBelow(st, stA, 2n+nr, Con{nr, SS.Scratch(Cg.Cg.ctx.arity(ctx))}), El.Eval.vals(Hp.Cx.ds(x), va, False{}), K.bool.and_l(SS.CgH(x, meta, nregs, stA, LA, Con{Hp.Rt{Lg.St.reg(stA, nr), 0n, va}, SX.sx.Roots(st, os, p_args, rs_caller)}, sp, fs, []) && SS.FrameBelow(st, stA, 2n+nr, Con{nr, SS.Scratch(Cg.Cg.ctx.arity(ctx))}) && El.Eval.vals(Hp.Cx.ds(x), va, False{}), SS.MemOk(x, st, stA, LA, bd), hbA)))
+  +UI = Hp.V.img(x, Lg.St.cells(stA), Mc.I.lab(Mc.N.unit()))
+  +UH = SS.V.held.at(x, meta, stA, Mc.I.lab(Mc.N.unit()), 0n, Bk.Term.Lab{Pg.Program.name.unit()})
+  +UA = Hp.V.all.in(Hp.V.cells(U32.to_nat(Lg.St.next(stA)), Lg.St.cells(stA), Mc.I.lab(Mc.N.unit())), x, stA, LA)
+  +hU = K.bool.and_r(UI, UH, K.bool.and_l(UI && UH, UA, UR.ur.unit(x, meta, nregs, stA, LA, Con{Hp.Rt{Lg.St.reg(stA, nr), 0n, va}, SX.sx.Roots(st, os, p_args, rs_caller)}, sp, fs, hcA)))
+  sx3.kb2(x, meta, extra, nregs, m0, ctx, nr, dst, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, bd, T, V, env, owned, a, b, cfa, sb, mrb, dpb, cfb, ueb, ulb, hntb, he, ho, hep, hag0, h307, hroom, hnb, hlb, hn2, hmrb, hnwA, hfw, hfn, hos, hnw, hplen, harn, hvm, stA, hfaA, LA, va, hbA, hkA, e, herM, hn1, PM.pm.eroom.next(x, st, stA, L, LA, e, b, bd, kA, 1n, her, hk1, hmA, N.le_refl(kA)), semrest(va, K.bool.and_r(SS.CgH(x, meta, nregs, stA, LA, Con{Hp.Rt{Lg.St.reg(stA, nr), 0n, va}, SX.sx.Roots(st, os, p_args, rs_caller)}, sp, fs, []) && SS.FrameBelow(st, stA, 2n+nr, Con{nr, SS.Scratch(Cg.Cg.ctx.arity(ctx))}), El.Eval.vals(Hp.Cx.ds(x), va, False{}), K.bool.and_l(SS.CgH(x, meta, nregs, stA, LA, Con{Hp.Rt{Lg.St.reg(stA, nr), 0n, va}, SX.sx.Roots(st, os, p_args, rs_caller)}, sp, fs, []) && SS.FrameBelow(st, stA, 2n+nr, Con{nr, SS.Scratch(Cg.Cg.ctx.arity(ctx))}) && El.Eval.vals(Hp.Cx.ds(x), va, False{}), SS.MemOk(x, st, stA, LA, bd), hbA)), MM.mr.s0.wk(Hp.Cx.ds(x), SX.sx.Tgt(es, a), va, bd, kA, hsA)), ihb,
+    SX.sx.er.dup(es, stA, Con{Hp.Rt{Lg.St.reg(stA, nr), 0n, va}, SX.sx.Roots(st, os, p_args, rs_caller)}, x, meta,
       SE.se.env_rooted.cons(es, stA, Hp.Rt{Lg.St.reg(stA, nr), 0n, va}, SX.sx.Roots(st, os, p_args, rs_caller), x, meta,
         SE.se.env_rooted.kept(es, x, meta, nregs, st, stA, L, nr, Con{nr, SS.Scratch(Cg.Cg.ctx.arity(ctx))}, SX.sx.Roots(st, os, p_args, rs_caller), sp, fs,
           SX.sx.vm.mp(x, meta, st, hvm), SX.sx.vm.rm(x, meta, stA, SX.sx.vm.frame(x, meta, st, stA, hfaA, hvm)), SX.sx.ep.cgh(x, meta, nregs, ctx, nr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, hep),
           sx3.fr.weak(st, stA, nr, Con{nr, SS.Scratch(Cg.Cg.ctx.arity(ctx))}, K.bool.and_r(SS.CgH(x, meta, nregs, stA, LA, Con{Hp.Rt{Lg.St.reg(stA, nr), 0n, va}, SX.sx.Roots(st, os, p_args, rs_caller)}, sp, fs, []), SS.FrameBelow(st, stA, 2n+nr, Con{nr, SS.Scratch(Cg.Cg.ctx.arity(ctx))}), K.bool.and_l(SS.CgH(x, meta, nregs, stA, LA, Con{Hp.Rt{Lg.St.reg(stA, nr), 0n, va}, SX.sx.Roots(st, os, p_args, rs_caller)}, sp, fs, []) && SS.FrameBelow(st, stA, 2n+nr, Con{nr, SS.Scratch(Cg.Cg.ctx.arity(ctx))}), El.Eval.vals(Hp.Cx.ds(x), va, False{}), K.bool.and_l(SS.CgH(x, meta, nregs, stA, LA, Con{Hp.Rt{Lg.St.reg(stA, nr), 0n, va}, SX.sx.Roots(st, os, p_args, rs_caller)}, sp, fs, []) && SS.FrameBelow(st, stA, 2n+nr, Con{nr, SS.Scratch(Cg.Cg.ctx.arity(ctx))}) && El.Eval.vals(Hp.Cx.ds(x), va, False{}), SS.MemOk(x, st, stA, LA, bd), hbA)))),
           sx3.env_disj(es, x, meta, Cg.Cg.ctx.arity(ctx), nr, st, L, nr, SE.se.nat_le_refl(nr), hfn, henv),
-          sx3.env_lt(es, x, meta, Cg.Cg.ctx.arity(ctx), nr, st, L, hfn, henv), hkA, hroot))))
+          sx3.env_lt(es, x, meta, Cg.Cg.ctx.arity(ctx), nr, st, L, hfn, henv), hkA, hU, hroot))))
 
 # two children (into nr, then 1+nr with nr owned), then a make: Cg.out.join_tup / join_con
 def sx3.pair(
@@ -1330,10 +1359,12 @@ def sx3.pair(
     {U32.is_zero(Lg.St.reg(st1, Cg.Cg.r.st(Cg.Cg.ctx.arity(ctx)))) == True{} : Bool} ->
     {SS.CgH(x, meta, nregs, st1, L1, Con{Hp.Rt{Lg.St.reg(st1, 1n+nr), 0n, vb}, Con{Hp.Rt{Lg.St.reg(st1, nr), 0n, va}, SX.sx.Roots(st1, os, p_args, rs_caller)}}, sp, fs, []) == True{} : Bool} ->
     {El.Eval.vals(Hp.Cx.ds(x), va, False{}) && El.Eval.vals(Hp.Cx.ds(x), vb, False{}) == True{} : Bool} ->
-    {SS.MemOk(x, st1, st1, L1, bd) == True{} : Bool} -> {SX.sx.VmF(x, meta, st1) == True{} : Bool} ->
+    {SS.MemOk(x, st1, st1, L1, bd) == True{} : Bool} -> SE.BdRoom(x, 1n, L1, bd) -> {SX.sx.VmF(x, meta, st1) == True{} : Bool} ->
     SS.Steps0B(Hp.Cx.ds(x), T, V(va, vb), bd) ->
     SS.Exec(x, bd, R.Funcs(extra), mk, st1, st2 => SS.NonTailPost(x, meta, nregs, SE.se.ctx.self_k(ctx), Cg.Cg.ctx.arity(ctx), nr, dst, False{}, loop_in, st1, os, p_args, rs_caller, sp, fs, T, bd, st2)),
-  hrs: SE.se.EnvRooted(es, st, SX.sx.Roots(st, os, p_args, rs_caller), x, meta) & SE.se.EnvRooted(es, st, SX.sx.Roots(st, os, p_args, rs_caller), x, meta) & SE.se.EnvRooted(es, st, SX.sx.Roots(st, os, p_args, rs_caller), x, meta)
+  hrs: SE.se.EnvRooted(es, st, SX.sx.Roots(st, os, p_args, rs_caller), x, meta) & SE.se.EnvRooted(es, st, SX.sx.Roots(st, os, p_args, rs_caller), x, meta) & SE.se.EnvRooted(es, st, SX.sx.Roots(st, os, p_args, rs_caller), x, meta),
+  +e: Bk.Term, her: SS.ERoom(L, e, bd),
+  +hsz: N.Le(Nat.add(Nat.add(1n, Nat.mul(4n, Pg.Term.size(b))), Nat.mul(4n, Pg.Term.size(a))), Nat.mul(4n, Pg.Term.size(e)))
 ) -> SS.Exec(x, bd, R.Funcs(extra), Cg.Cg.seq_if(cfa || cfb, Cg.Cg.ctx.arity(ctx), Cg.Cg.seq_if(cfa, Cg.Cg.ctx.arity(ctx), sa, sb), mk), st, st2 => SS.NonTailPost(x, meta, nregs, SE.se.ctx.self_k(ctx), Cg.Cg.ctx.arity(ctx), nr, dst, cfa || cfb, loop_in, st, os, p_args, rs_caller, sp, fs, T, bd, st2)):
   (tbA, p1) = sem
   (liftA, semrest) = p1
@@ -1342,14 +1373,20 @@ def sx3.pair(
   +hpreA = sx3.preA(x, meta, extra, nregs, m0, ctx, nr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, bd, mra, a,
     hep, hag0, h307, hroom, hmem, hna, hla, hn2, hmra, hvm, hrA)
   +hnwA = K.bool.not_t(K.Has(SS.OwnItems.regs(os), nr), K.bool.and_r(Nat.is_le(Cg.Cg.r.first(Cg.Cg.ctx.arity(ctx)), nr) && Nat.is_lt(nr, 2n+nr), Bool.not(K.Has(SS.OwnItems.regs(os), nr)), K.bool.and_l(Nat.is_le(Cg.Cg.r.first(Cg.Cg.ctx.arity(ctx)), nr) && Nat.is_lt(nr, 2n+nr) && Bool.not(K.Has(SS.OwnItems.regs(os), nr)), Bool.not(K.Has(SS.EnvItems.regs(es), nr)), K.bool.and_r(SX.sx.Pre(x, meta, nregs, m0, ctx, 2n+nr, mra, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, bd), SE.DstFresh(Cg.Cg.ctx.arity(ctx), 2n+nr, nr, es, os), K.bool.and_l(SX.sx.Pre(x, meta, nregs, m0, ctx, 2n+nr, mra, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, bd) && SE.DstFresh(Cg.Cg.ctx.arity(ctx), 2n+nr, nr, es, os), SE.ExprNamesOk(Hp.Cx.ks(x), a), K.bool.and_l(SX.sx.Pre(x, meta, nregs, m0, ctx, 2n+nr, mra, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, bd) && SE.DstFresh(Cg.Cg.ctx.arity(ctx), 2n+nr, nr, es, os) && SE.ExprNamesOk(Hp.Cx.ks(x), a), SS.LiveVarsOk(es, a, 0n), hpreA))))))
+  +kA = Nat.add(1n, Nat.mul(4n, Pg.Term.size(b)))
+  +hk1 = XR.xr.sz.k1(kA, Nat.mul(4n, Pg.Term.size(a)), Nat.mul(4n, Pg.Term.size(e)), hsz)
+  +hn1 = XR.xr.sz.n1(Nat.mul(4n, Pg.Term.size(b)), Nat.mul(4n, Pg.Term.size(e)), hk1)
+  XR.xr.eroom.dup4(L, e, bd, her, SS.Exec(x, bd, R.Funcs(extra), Cg.Cg.seq_if(cfa || cfb, Cg.Cg.ctx.arity(ctx), Cg.Cg.seq_if(cfa, Cg.Cg.ctx.arity(ctx), sa, sb), mk), st, st2 => SS.NonTailPost(x, meta, nregs, SE.se.ctx.self_k(ctx), Cg.Cg.ctx.arity(ctx), nr, dst, cfa || cfb, loop_in, st, os, p_args, rs_caller, sp, fs, T, bd, st2)), herA1 => herA2 => herK => herM =>
   SE.se.exec.seq_if(cfa || cfb, x, bd, R.Funcs(extra), Cg.Cg.ctx.arity(ctx), Cg.Cg.seq_if(cfa, Cg.Cg.ctx.arity(ctx), sa, sb), mk, st,
     st1 => sx3.Mid(x, meta, nregs, ctx, nr, dst, cfa || cfb, loop_in, st, os, p_args, rs_caller, sp, fs, T, bd, V, st1), st2 => SS.NonTailPost(x, meta, nregs, SE.se.ctx.self_k(ctx), Cg.Cg.ctx.arity(ctx), nr, dst, cfa || cfb, loop_in, st, os, p_args, rs_caller, sp, fs, T, bd, st2),
-    SX.sx.seq.g(cfa, x, meta, extra, nregs, SE.se.ctx.self_k(ctx), Cg.Cg.ctx.arity(ctx), 2n+nr, nr, loop_in, st, os, p_args, rs_caller, sp, fs, SX.sx.Tgt(es, a), bd, sa, sb,
+    XR.xr.seq.gs(cfa, x, meta, extra, nregs, SE.se.ctx.self_k(ctx), Cg.Cg.ctx.arity(ctx), 2n+nr, nr, loop_in, st, os, p_args, rs_caller, sp, fs, SX.sx.Tgt(es, a), bd, kA, sa, sb,
       st1 => sx3.Mid(x, meta, nregs, ctx, nr, dst, cfa || cfb, loop_in, st, os, p_args, rs_caller, sp, fs, T, bd, V, st1), harn,
-      iha(st, L, es, os, p_args, rs_caller, sp, fs, bd, loop_in, he, ho, hpreA, tbA, hrI),
-      +stA => +hfaA => ofA => sx3.kb(x, meta, extra, nregs, m0, ctx, nr, dst, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, bd, T, V, env, owned, a, b, cfa, sb, mrb, dpb, cfb, ueb, ulb, hntb, he, ho, hep, hag0, h307, hroom, hnb, hlb, hn2, hmrb, hnwA, hfw, hfn, hos, hnw, hplen, harn, hvm, semrest, ihb, hrK, stA, hfaA, ofA),
-      sx3.fla(cfa, cfb, x, meta, extra, nregs, m0, ctx, nr, dst, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, bd, T, V, SX.sx.Tgt(es, a), liftA)),
-    +st1 => mid => sx3.cont(cfa || cfb, x, meta, extra, nregs, m0, ctx, nr, dst, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, bd, T, V, mk, st1, mid, mkf, hfw, hfn, hos, hnw, hplen, harn, hvm))
+      iha(st, L, es, os, p_args, rs_caller, sp, fs, SS.BdShrink(bd, kA), loop_in, he, ho,
+        sx3.pre4.shrink(x, meta, nregs, m0, ctx, 2n+nr, mra, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, bd, kA, nr, a, hpreA, PM.pm.eroom.child(L, e, a, bd, kA, herA1, hsz)),
+        MM.mr.tb.shrink(Hp.Cx.ds(x), SX.sx.Tgt(es, a), bd, kA, tbA), PM.pm.eroom.child(L, e, a, bd, kA, herA2, hsz), hrI),
+      +stA => +hfaA => ofA => sx3.kb(x, meta, extra, nregs, m0, ctx, nr, dst, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, bd, T, V, env, owned, a, b, cfa, sb, mrb, dpb, cfb, ueb, ulb, hntb, he, ho, hep, hag0, h307, hroom, hnb, hlb, hn2, hmrb, hnwA, hfw, hfn, hos, hnw, hplen, harn, hvm, semrest, ihb, hrK, e, herK, herM, hk1, hn1, stA, hfaA, ofA),
+      sx3.fla(cfa, cfb, x, meta, extra, nregs, m0, ctx, nr, dst, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, bd, T, V, SX.sx.Tgt(es, a), kA, liftA)),
+    +st1 => mid => sx3.cont(cfa || cfb, x, meta, extra, nregs, m0, ctx, nr, dst, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, bd, T, V, mk, st1, mid, mkf, hfw, hfn, hos, hnw, hplen, harn, hvm)))
 
 # the statement of a live tuple, run from a state that holds the precondition
 def sx3.plain.go(
@@ -1367,6 +1404,7 @@ def sx3.plain.go(
     SE.DstFresh(Cg.Cg.ctx.arity(ctx), nr, dst, es, os) &&
     SE.ExprNamesOk(Hp.Cx.ks(x), Bk.Term.Tup{q, a, b}) && SS.LiveVarsOk(es, Bk.Term.Tup{q, a, b}, 0n) == True{} : Bool},
   tb: SS.TermBound(Hp.Cx.ds(x), SX.sx.Tgt(es, Bk.Term.Tup{q, a, b}), bd),
+  her: SS.ERoom(L, Bk.Term.Tup{q, a, b}, bd),
   hroot: SE.se.EnvRooted(es, st, SX.sx.Roots(st, os, p_args, rs_caller), x, meta),
   op: SX.sx.Op(x, meta, extra, m0, ctx),
   iha: SX.sx.ExprOk(x, meta, extra, nregs, m0, ctx, env, owned, 2n+nr, False{}, a, nr, Cg.Cg.Out{sa, mra, dpa, cfa, uea, ula, hnta}),
@@ -1399,7 +1437,7 @@ def sx3.plain.go(
     iha, ihb,
     sx3.sem.tup(Hp.Cx.ds(x), q, SX.sx.Tgt(es, a), SX.sx.Tgt(es, b), bd, hl, tb),
     sx3.mk.tup(x, meta, extra, nregs, m0, ctx, nr, dst, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, bd, SX.sx.Tgt(es, Bk.Term.Tup{q, a, b}), q, hdl, hn2, hfw, sx3.op.make(x, meta, extra, m0, ctx, op)),
-    sx3.er.trip(es, st, SX.sx.Roots(st, os, p_args, rs_caller), x, meta, hroot))
+    sx3.er.trip(es, st, SX.sx.Roots(st, os, p_args, rs_caller), x, meta, hroot), Bk.Term.Tup{q, a, b}, her, XR.xr.sz.two(1n, Pg.Term.size(a), Pg.Term.size(b), XR.xr.le14()))
 
 def sx3.plain.nt(
   +x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +nregs: Nat, +m0: Cr.Cir.Cells,
@@ -1411,8 +1449,8 @@ def sx3.plain.nt(
   iha: SX.sx.ExprOk(x, meta, extra, nregs, m0, ctx, env, owned, 2n+nr, False{}, a, nr, Cg.Cg.Out{sa, mra, dpa, cfa, uea, ula, hnta}),
   ihb: SX.sx.ExprOk(x, meta, extra, nregs, m0, ctx, env, Con{nr, owned}, 2n+nr, False{}, b, 1n+nr, Cg.Cg.Out{sb, mrb, dpb, cfb, ueb, ulb, hntb})
 ) -> sx3.NtOkR(x, meta, extra, nregs, m0, ctx, env, owned, nr, Bk.Term.Tup{q, a, b}, dst, Cg.Cg.seq_if(cfa || cfb, Cg.Cg.ctx.arity(ctx), Cg.Cg.seq_if(cfa, Cg.Cg.ctx.arity(ctx), sa, sb), Mc.M.make(dst, Mc.M.or(Mc.M.or(Mc.M.header(Mc.T.tup(), Mc.M.c(Mc.Img.quan(q)), Mc.M.c(Mc.F.value())), Mc.M.data.of(Mc.M.g(nr), Mc.M.g(1n+nr), Mc.M.c(Mc.Img.quan(q)))), Mc.M.shl(Mc.M.max(Mc.M.fv(Mc.M.g(nr)), Mc.M.fv(Mc.M.g(1n+nr))), Mc.M.c(13))), Mc.M.g(nr), Mc.M.g(1n+nr))), Cg.Cg.nat_max(Cg.Cg.nat_max(mra, mrb), 1n+dst), cfa || cfb):
-  +st => +L => +es => +os => +p_args => +rs_caller => +sp => +fs => +bd => +loop_in => +he => +ho => +hpre => tb => hroot => op =>
-    sx3.plain.go(x, meta, extra, nregs, m0, ctx, env, owned, nr, q, a, b, dst, hl, sa, mra, dpa, cfa, uea, ula, hnta, sb, mrb, dpb, cfb, ueb, ulb, hntb, hma, st, L, es, os, p_args, rs_caller, sp, fs, bd, loop_in, he, ho, hpre, tb, hroot, op, iha, ihb)
+  +st => +L => +es => +os => +p_args => +rs_caller => +sp => +fs => +bd => +loop_in => +he => +ho => +hpre => tb => her => hroot => op =>
+    sx3.plain.go(x, meta, extra, nregs, m0, ctx, env, owned, nr, q, a, b, dst, hl, sa, mra, dpa, cfa, uea, ula, hnta, sb, mrb, dpb, cfb, ueb, ulb, hntb, hma, st, L, es, os, p_args, rs_caller, sp, fs, bd, loop_in, he, ho, hpre, tb, her, hroot, op, iha, ihb)
 
 def sx3.plain.c(
   +x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +nregs: Nat, +m0: Cr.Cir.Cells,
@@ -1767,16 +1805,16 @@ def sx3.mk.con(
     {U32.is_zero(Lg.St.reg(st1, Cg.Cg.r.st(Cg.Cg.ctx.arity(ctx)))) == True{} : Bool} ->
     {SS.CgH(x, meta, nregs, st1, L1, Con{Hp.Rt{Lg.St.reg(st1, 1n+nr), 0n, vb}, Con{Hp.Rt{Lg.St.reg(st1, nr), 0n, va}, SX.sx.Roots(st1, os, p_args, rs_caller)}}, sp, fs, []) == True{} : Bool} ->
     {El.Eval.vals(Hp.Cx.ds(x), va, False{}) && El.Eval.vals(Hp.Cx.ds(x), vb, False{}) == True{} : Bool} ->
-    {SS.MemOk(x, st1, st1, L1, bd) == True{} : Bool} -> {SX.sx.VmF(x, meta, st1) == True{} : Bool} ->
+    {SS.MemOk(x, st1, st1, L1, bd) == True{} : Bool} -> SE.BdRoom(x, 1n, L1, bd) -> {SX.sx.VmF(x, meta, st1) == True{} : Bool} ->
     SS.Steps0B(Hp.Cx.ds(x), T, Hp.V.con(va, vb), bd) ->
     SS.Exec(x, bd, R.Funcs(extra), Mc.M.make(dst, Mc.M.or(Mc.M.or(Mc.M.header(Mc.T.con(), Mc.M.c(1), Mc.M.c(Mc.F.value())),
       Mc.M.data.of(Mc.M.g(nr), Mc.M.g(1n+nr), Mc.M.c(1))),
       Mc.M.shl(Mc.M.max(Mc.M.fv(Mc.M.g(nr)), Mc.M.fv(Mc.M.g(1n+nr))), Mc.M.c(13))),
       Mc.M.g(nr), Mc.M.g(1n+nr)), st1, st2 => SS.NonTailPost(x, meta, nregs, SE.se.ctx.self_k(ctx), Cg.Cg.ctx.arity(ctx), nr, dst, False{}, loop_in, st1, os, p_args, rs_caller, sp, fs, T, bd, st2)):
-  +st1 => +L1 => +va => +vb => +hz => +hh => +hv => +hmem => +hvm1 => hs =>
+  +st1 => +L1 => +va => +vb => +hz => +hh => +hv => +hmem => hrm => +hvm1 => hs =>
     SE.se.op.make_con(x, meta, extra, nregs, SE.se.ctx.self_k(ctx), Cg.Cg.ctx.arity(ctx), nr, nr, 1n+nr, dst, va, vb, T, loop_in, st1, L1, os, p_args, rs_caller, sp, fs, bd,
       K.bool.and_i(Nat.is_lt(dst, nr) && Nat.is_le(nr, nr) && Nat.is_lt(nr, 1n+nr), Nat.is_lt(1n+nr, nregs), K.bool.and_i(Nat.is_lt(dst, nr) && Nat.is_le(nr, nr), Nat.is_lt(nr, 1n+nr), K.bool.and_i(Nat.is_lt(dst, nr), Nat.is_le(nr, nr), hdl, SE.se.nat_le_refl(nr)), sx3.lt_s(nr)), SE.se.nat_lt_of_succ_le(1n+nr, nregs, hn2)),
-      hfw, hz, hv, hh, hs, hmem, hmk, SX.sx.bd_room(x, 1n, st1, L1, bd),
+      hfw, hz, hv, hh, hs, hmem, hmk, hrm,
       SX.sx.vm.mp(x, meta, st1, hvm1), SX.sx.vm.rm(x, meta, st1, hvm1), SX.sx.vm.ic(x, meta, st1, hvm1))
 
 # the statement of a Con cell, run from a state that holds the precondition
@@ -1794,6 +1832,7 @@ def sx3.con.go(
     SE.DstFresh(Cg.Cg.ctx.arity(ctx), nr, dst, es, os) &&
     SE.ExprNamesOk(Hp.Cx.ks(x), Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Pg.Program.name.con()}, Bk.Term.Tup{Bk.Quan.Q1{}, a, Bk.Term.Tup{Bk.Quan.Q1{}, b, Bk.Term.Lab{Pg.Program.name.unit()}}}}) && SS.LiveVarsOk(es, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Pg.Program.name.con()}, Bk.Term.Tup{Bk.Quan.Q1{}, a, Bk.Term.Tup{Bk.Quan.Q1{}, b, Bk.Term.Lab{Pg.Program.name.unit()}}}}, 0n) == True{} : Bool},
   tb: SS.TermBound(Hp.Cx.ds(x), SX.sx.Tgt(es, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Pg.Program.name.con()}, Bk.Term.Tup{Bk.Quan.Q1{}, a, Bk.Term.Tup{Bk.Quan.Q1{}, b, Bk.Term.Lab{Pg.Program.name.unit()}}}}), bd),
+  her: SS.ERoom(L, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Pg.Program.name.con()}, Bk.Term.Tup{Bk.Quan.Q1{}, a, Bk.Term.Tup{Bk.Quan.Q1{}, b, Bk.Term.Lab{Pg.Program.name.unit()}}}}, bd),
   hroot: SE.se.EnvRooted(es, st, SX.sx.Roots(st, os, p_args, rs_caller), x, meta),
   op: SX.sx.Op(x, meta, extra, m0, ctx),
   iha: SX.sx.ExprOk(x, meta, extra, nregs, m0, ctx, env, owned, 2n+nr, False{}, a, nr, Cg.Cg.Out{sa, mra, dpa, cfa, uea, ula, hnta}),
@@ -1831,7 +1870,7 @@ def sx3.con.go(
     iha, ihb,
     sx3.semc(Hp.Cx.ds(x), SX.sx.Tgt(es, a), SX.sx.Tgt(es, b), bd, tb),
     sx3.mk.con(x, meta, extra, nregs, m0, ctx, nr, dst, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, bd, SX.sx.Tgt(es, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Pg.Program.name.con()}, Bk.Term.Tup{Bk.Quan.Q1{}, a, Bk.Term.Tup{Bk.Quan.Q1{}, b, Bk.Term.Lab{Pg.Program.name.unit()}}}}), hdl, hn2, hfw, sx3.op.make(x, meta, extra, m0, ctx, op)),
-    sx3.er.trip(es, st, SX.sx.Roots(st, os, p_args, rs_caller), x, meta, hroot))
+    sx3.er.trip(es, st, SX.sx.Roots(st, os, p_args, rs_caller), x, meta, hroot), Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Pg.Program.name.con()}, Bk.Term.Tup{Bk.Quan.Q1{}, a, Bk.Term.Tup{Bk.Quan.Q1{}, b, Bk.Term.Lab{Pg.Program.name.unit()}}}}, her, XR.xr.sz.con(a, b, Bk.Term.Lab{Pg.Program.name.con()}, Bk.Term.Lab{Pg.Program.name.unit()}))
 
 def sx3.con.nt(
   +x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +nregs: Nat, +m0: Cr.Cir.Cells,
@@ -1842,8 +1881,8 @@ def sx3.con.nt(
   iha: SX.sx.ExprOk(x, meta, extra, nregs, m0, ctx, env, owned, 2n+nr, False{}, a, nr, Cg.Cg.Out{sa, mra, dpa, cfa, uea, ula, hnta}),
   ihb: SX.sx.ExprOk(x, meta, extra, nregs, m0, ctx, env, Con{nr, owned}, 2n+nr, False{}, b, 1n+nr, Cg.Cg.Out{sb, mrb, dpb, cfb, ueb, ulb, hntb})
 ) -> sx3.NtOkR(x, meta, extra, nregs, m0, ctx, env, owned, nr, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Pg.Program.name.con()}, Bk.Term.Tup{Bk.Quan.Q1{}, a, Bk.Term.Tup{Bk.Quan.Q1{}, b, Bk.Term.Lab{Pg.Program.name.unit()}}}}, dst, Cg.Cg.seq_if(cfa || cfb, Cg.Cg.ctx.arity(ctx), Cg.Cg.seq_if(cfa, Cg.Cg.ctx.arity(ctx), sa, sb), Mc.M.make(dst, Mc.M.or(Mc.M.or(Mc.M.header(Mc.T.con(), Mc.M.c(1), Mc.M.c(Mc.F.value())), Mc.M.data.of(Mc.M.g(nr), Mc.M.g(1n+nr), Mc.M.c(1))), Mc.M.shl(Mc.M.max(Mc.M.fv(Mc.M.g(nr)), Mc.M.fv(Mc.M.g(1n+nr))), Mc.M.c(13))), Mc.M.g(nr), Mc.M.g(1n+nr))), Cg.Cg.nat_max(Cg.Cg.nat_max(mra, mrb), 1n+dst), cfa || cfb):
-  +st => +L => +es => +os => +p_args => +rs_caller => +sp => +fs => +bd => +loop_in => +he => +ho => +hpre => tb => hroot => op =>
-    sx3.con.go(x, meta, extra, nregs, m0, ctx, env, owned, nr, a, b, dst, sa, mra, dpa, cfa, uea, ula, hnta, sb, mrb, dpb, cfb, ueb, ulb, hntb, hma, st, L, es, os, p_args, rs_caller, sp, fs, bd, loop_in, he, ho, hpre, tb, hroot, op, iha, ihb)
+  +st => +L => +es => +os => +p_args => +rs_caller => +sp => +fs => +bd => +loop_in => +he => +ho => +hpre => tb => her => hroot => op =>
+    sx3.con.go(x, meta, extra, nregs, m0, ctx, env, owned, nr, a, b, dst, sa, mra, dpa, cfa, uea, ula, hnta, sb, mrb, dpb, cfb, ueb, ulb, hntb, hma, st, L, es, os, p_args, rs_caller, sp, fs, bd, loop_in, he, ho, hpre, tb, her, hroot, op, iha, ihb)
 
 def sx3.con.c(
   +x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +nregs: Nat, +m0: Cr.Cir.Cells,
@@ -2127,7 +2166,7 @@ def sx3.static.nt(
   +e: Bk.Term, +dst: Nat, +sc: U32,
   +hs: {Cg.Cg.static_singleton(e) == Some{sc} : Maybe<&2, U32>}
 ) -> SX.sx.NtOk(x, meta, extra, nregs, m0, ctx, env, owned, nr, e, dst, Mc.M.set(dst, Mc.M.c(sc)), Cg.Cg.nat_max(nr, 1n+dst), False{}):
-  +st => +L => +es => +os => +p_args => +rs_caller => +sp => +fs => +bd => +loop_in => +he => +ho => +hpre => tb => op =>
+  +st => +L => +es => +os => +p_args => +rs_caller => +sp => +fs => +bd => +loop_in => +he => +ho => +hpre => tb => her => op =>
     +mr = Cg.Cg.nat_max(nr, 1n+dst)
     +hpe = SX.sx.pe.pre(x, meta, nregs, m0, ctx, nr, mr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, bd, dst, e, hpre)
     +hep = SX.sx.pp.ep(x, meta, nregs, m0, ctx, nr, mr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, bd, hpe)
@@ -2257,6 +2296,7 @@ def sx3.NtOkR3(
     SE.DstFresh(Cg.Cg.ctx.arity(ctx), nr, dst, es, os) &&
     SE.ExprNamesOk(Hp.Cx.ks(x), e) && SS.LiveVarsOk(es, e, 0n) == True{} : Bool} ->
   SS.TermBound(Hp.Cx.ds(x), SX.sx.Tgt(es, e), bd) ->
+  SS.ERoom(L, e, bd) ->
   SE.se.EnvRooted(es, st, SX.sx.Roots(st, os, p_args, rs_caller), x, meta) ->
   SX.sx.Kit(3n, x, meta, extra, m0, ctx) ->
   SS.Exec(x, bd, R.Funcs(extra), s, st,
@@ -2277,6 +2317,7 @@ def sx3.leafr3.t2(
     SE.DstFresh(Cg.Cg.ctx.arity(ctx), nr, dst, es, os) &&
     SE.ExprNamesOk(Hp.Cx.ks(x), e) && SS.LiveVarsOk(es, e, 0n) == True{} : Bool},
   tb: SS.TermBound(Hp.Cx.ds(x), SX.sx.Tgt(es, e), bd),
+  her: SS.ERoom(L, e, bd),
   hroot: SE.se.EnvRooted(es, st, SX.sx.Roots(st, os, p_args, rs_caller), x, meta),
   h: sx3.NtOkR3(x, meta, extra, nregs, m0, ctx, env, owned, nr, e, dst, s, mr, cf)
 ) -> SS.Exec(x, bd, R.Funcs(extra), Cg.Cg.seq_if(cf, Cg.Cg.ctx.arity(ctx), s, Cg.Cg.ret_val(Cg.Cg.ctx.arity(ctx), owned, dst)), st,
@@ -2305,7 +2346,7 @@ def sx3.leafr3.t2(
     SX.sx.vm.mp(x, meta, st, SX.sx.pp.vm(x, meta, nregs, m0, ctx, nr, mr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, bd, hpe)),
     SX.sx.vm.rm(x, meta, st, SX.sx.pp.vm(x, meta, nregs, m0, ctx, nr, mr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, bd, hpe)),
     SX.sx.vm.ic(x, meta, st, SX.sx.pp.vm(x, meta, nregs, m0, ctx, nr, mr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, bd, hpe)),
-    h(st, L, es, os, p_args, rs_caller, sp, fs, bd, loop_in, he, ho, hpre, tb, hroot, op))
+    h(st, L, es, os, p_args, rs_caller, sp, fs, bd, loop_in, he, ho, hpre, tb, her, hroot, op))
 
 def sx3.leafr3.t1(
   +x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +nregs: Nat, +m0: Cr.Cir.Cells,
@@ -2320,6 +2361,7 @@ def sx3.leafr3.t1(
     SE.DstFresh(Cg.Cg.ctx.arity(ctx), nr, dst, es, os) &&
     SE.ExprNamesOk(Hp.Cx.ks(x), e) && SS.LiveVarsOk(es, e, 0n) == True{} : Bool},
   tb: SS.TermBound(Hp.Cx.ds(x), SX.sx.Tgt(es, e), bd),
+  her: SS.ERoom(L, e, bd),
   hroot: SE.se.EnvRooted(es, st, SX.sx.Roots(st, os, p_args, rs_caller), x, meta),
   h: sx3.NtOkR3(x, meta, extra, nregs, m0, ctx, env, owned, nr, e, dst, s, mr, cf)
 ) -> SS.Exec(x, bd, R.Funcs(extra), Cg.Cg.seq_if(cf, Cg.Cg.ctx.arity(ctx), s, Cg.Cg.ret_val(Cg.Cg.ctx.arity(ctx), owned, dst)), st,
@@ -2327,7 +2369,7 @@ def sx3.leafr3.t1(
          nr, dst, cf, ul, loop_in, st, os, p_args, rs_caller, sp, fs, SX.sx.Tgt(es, e), bd, st2)):
   (op, k2) = pk
   sx3.leafr3.t2(x, meta, extra, nregs, m0, ctx, env, owned, nr, e, dst, s, mr, cf, ul, st, L, es, os, p_args, rs_caller, sp, fs, bd, loop_in,
-    op, SX.sx.kit.split(List.length(&2, SS.OwnItem, os), Cg.Cg.ctx.arity(ctx), x, meta, extra, m0, ctx, k2), he, ho, hpre, tb, hroot, h)
+    op, SX.sx.kit.split(List.length(&2, SS.OwnItem, os), Cg.Cg.ctx.arity(ctx), x, meta, extra, m0, ctx, k2), he, ho, hpre, tb, her, hroot, h)
 
 def sx3.leafr3.t(
   +x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +nregs: Nat, +m0: Cr.Cir.Cells,
@@ -2342,13 +2384,14 @@ def sx3.leafr3.t(
     SE.DstFresh(Cg.Cg.ctx.arity(ctx), nr, dst, es, os) &&
     SE.ExprNamesOk(Hp.Cx.ks(x), e) && SS.LiveVarsOk(es, e, 0n) == True{} : Bool},
   tb: SS.TermBound(Hp.Cx.ds(x), SX.sx.Tgt(es, e), bd),
+  her: SS.ERoom(L, e, bd),
   hroot: SE.se.EnvRooted(es, st, SX.sx.Roots(st, os, p_args, rs_caller), x, meta),
   h: sx3.NtOkR3(x, meta, extra, nregs, m0, ctx, env, owned, nr, e, dst, s, mr, cf)
 ) -> SS.Exec(x, bd, R.Funcs(extra), Cg.Cg.seq_if(cf, Cg.Cg.ctx.arity(ctx), s, Cg.Cg.ret_val(Cg.Cg.ctx.arity(ctx), owned, dst)), st,
        st2 => SE.ExprPost(True{}, x, meta, nregs, SE.se.ctx.self_k(ctx), Cg.Cg.ctx.arity(ctx), SE.se.ctx.qmask(ctx),
          nr, dst, cf, ul, loop_in, st, os, p_args, rs_caller, sp, fs, SX.sx.Tgt(es, e), bd, st2)):
   sx3.leafr3.t1(x, meta, extra, nregs, m0, ctx, env, owned, nr, e, dst, s, mr, cf, ul, st, L, es, os, p_args, rs_caller, sp, fs, bd, loop_in,
-    SX.sx.kit.split(3n, Nat.add(List.length(&2, SS.OwnItem, os), Cg.Cg.ctx.arity(ctx)), x, meta, extra, m0, ctx, k), he, ho, hpre, tb, hroot, h)
+    SX.sx.kit.split(3n, Nat.add(List.length(&2, SS.OwnItem, os), Cg.Cg.ctx.arity(ctx)), x, meta, extra, m0, ctx, k), he, ho, hpre, tb, her, hroot, h)
 
 def sx3.leafr3(
   +x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +nregs: Nat, +m0: Cr.Cir.Cells,
@@ -2360,12 +2403,12 @@ def sx3.leafr3(
        Cg.Cg.finish_val(tail, Cg.Cg.ctx.arity(ctx), owned, dst, Cg.Cg.Out{s, mr, dp, cf, ue, ul, hnt})):
   match tail:
     case False{}:
-      +st => +L => +es => +os => +p_args => +rs_caller => +sp => +fs => +bd => +loop_in => +he => +ho => +hpre => tb => hroot =>
-        h(st, L, es, os, p_args, rs_caller, sp, fs, bd, loop_in, he, ho, hpre, tb, hroot, kit(3n))
+      +st => +L => +es => +os => +p_args => +rs_caller => +sp => +fs => +bd => +loop_in => +he => +ho => +hpre => tb => her => hroot =>
+        h(st, L, es, os, p_args, rs_caller, sp, fs, bd, loop_in, he, ho, hpre, tb, her, hroot, kit(3n))
     case True{}:
-      +st => +L => +es => +os => +p_args => +rs_caller => +sp => +fs => +bd => +loop_in => +he => +ho => +hpre => tb => hroot =>
+      +st => +L => +es => +os => +p_args => +rs_caller => +sp => +fs => +bd => +loop_in => +he => +ho => +hpre => tb => her => hroot =>
         sx3.leafr3.t(x, meta, extra, nregs, m0, ctx, env, owned, nr, e, dst, s, mr, cf, ul, st, L, es, os, p_args, rs_caller, sp, fs, bd, loop_in,
-          kit(Nat.add(3n, Nat.add(List.length(&2, SS.OwnItem, os), Cg.Cg.ctx.arity(ctx)))), he, ho, hpre, tb, hroot, h)
+          kit(Nat.add(3n, Nat.add(List.length(&2, SS.OwnItem, os), Cg.Cg.ctx.arity(ctx)))), he, ho, hpre, tb, her, hroot, h)
 
 # =============================================================================
 # Small facts (Nat, Bool, register lists)
@@ -2536,14 +2579,14 @@ def sx3.op.dec(+x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +m0
   d
 
 def sx3.sc.fl(cfn: Bool, +x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +ctx: Cg.Cg.Ctx, +nr: Nat, +dst: Nat, +loop_in: Bool,
-  +st: Cr.Cir.State, +es: List<&2, SS.EnvItem>, +os: List<&2, SS.OwnItem>, +p_args: List<&2, El.Arg>, +rs_caller: List<&2, Hp.Rt>, +sp: U32, +fs: List<&2, A.AF>, +bd: SS.Bound, +sn: Bk.Term,
+  +st: Cr.Cir.State, +es: List<&2, SS.EnvItem>, +os: List<&2, SS.OwnItem>, +p_args: List<&2, El.Arg>, +rs_caller: List<&2, Hp.Rt>, +sp: U32, +fs: List<&2, A.AF>, +bd: SS.Bound, +sn: Bk.Term, +k: Nat,
   lift: SS.Eval.stuck(Hp.Cx.ds(x), SX.sx.Tgt(es, sn)) -> SS.Eval.stuck(Hp.Cx.ds(x), SX.sx.Tgt(es, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Mc.Img.name.succ()}, Bk.Term.Tup{Bk.Quan.Q1{}, sn, Bk.Term.Lab{Pg.Program.name.unit()}}}))
 ) -> Bool.pick(Type, cfn,
     @st1:Cr.Cir.State ->
     {SS.SameFixed(st, st1) && I.ImgOK.agree(x, Lg.St.cells(st), Lg.St.cells(st1)) == True{} : Bool} ->
     {Nat.is_eq(U32.to_nat(Lg.St.reg(st1, Cg.Cg.r.st(Cg.Cg.ctx.arity(ctx)))), 0n) == False{} : Bool} ->
     SS.NonTailPost.of(U32.to_nat(Lg.St.reg(st1, Cg.Cg.r.st(Cg.Cg.ctx.arity(ctx)))), x, meta, nregs, SE.se.ctx.self_k(ctx), Cg.Cg.ctx.arity(ctx), 1n+nr, nr, True{}, loop_in,
-      st, os, p_args, rs_caller, sp, fs, SX.sx.Tgt(es, sn), bd, st1) ->
+      st, os, p_args, rs_caller, sp, fs, SX.sx.Tgt(es, sn), SS.BdShrink(bd, k), st1) ->
     SS.NonTailPost(x, meta, nregs, SE.se.ctx.self_k(ctx), Cg.Cg.ctx.arity(ctx), nr, dst, cfn, loop_in, st, os, p_args, rs_caller, sp, fs, SX.sx.Tgt(es, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Mc.Img.name.succ()}, Bk.Term.Tup{Bk.Quan.Q1{}, sn, Bk.Term.Lab{Pg.Program.name.unit()}}}), bd, st1), Unit):
   match cfn:
     case False{}:
@@ -2551,7 +2594,7 @@ def sx3.sc.fl(cfn: Bool, +x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +ctx: Cg.Cg
     case True{}:
       +st1 => +hfa => +hne0 => h =>
         (hfa, SX.sx.fail.nt1(U32.to_nat(Lg.St.reg(st1, Cg.Cg.r.st(Cg.Cg.ctx.arity(ctx)))), x, meta, nregs, SE.se.ctx.self_k(ctx), Cg.Cg.ctx.arity(ctx), 1n+nr, nr, nr, dst, loop_in, st, os, p_args, rs_caller, sp, fs,
-          SX.sx.Tgt(es, sn), SX.sx.Tgt(es, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Mc.Img.name.succ()}, Bk.Term.Tup{Bk.Quan.Q1{}, sn, Bk.Term.Lab{Pg.Program.name.unit()}}}), bd, st1, hne0, lift, h))
+          SX.sx.Tgt(es, sn), SX.sx.Tgt(es, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Mc.Img.name.succ()}, Bk.Term.Tup{Bk.Quan.Q1{}, sn, Bk.Term.Lab{Pg.Program.name.unit()}}}), bd, st1, hne0, lift, PM.pm.ntp.of(U32.to_nat(Lg.St.reg(st1, Cg.Cg.r.st(Cg.Cg.ctx.arity(ctx)))), x, meta, nregs, SE.se.ctx.self_k(ctx), Cg.Cg.ctx.arity(ctx), 1n+nr, nr, True{}, loop_in, st, os, p_args, rs_caller, sp, fs, SX.sx.Tgt(es, sn), bd, k, st1, h)))
 
 def sx3.sc.k(+x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +nregs: Nat, +m0: Cr.Cir.Cells, +ctx: Cg.Cg.Ctx, +nr: Nat, +dst: Nat, +loop_in: Bool,
   +st: Cr.Cir.State, +L: List<&2, U32>, +es: List<&2, SS.EnvItem>, +os: List<&2, SS.OwnItem>, +p_args: List<&2, El.Arg>, +rs_caller: List<&2, Hp.Rt>, +sp: U32, +fs: List<&2, A.AF>, +bd: SS.Bound, +sn: Bk.Term, +cfn: Bool,
@@ -2565,15 +2608,18 @@ def sx3.sc.k(+x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +nreg
   +hvm: {SX.sx.VmF(x, meta, st) == True{} : Bool},
   hmk: SE.MakeSS(extra), hmk2: SE.MakeSS(extra), hdc: SE.DecSS(extra),
   steps: @+vn:Bk.Term -> {El.Eval.vals(Hp.Cx.ds(x), vn, False{}) == True{} : Bool} -> SS.Steps0B(Hp.Cx.ds(x), SX.sx.Tgt(es, sn), vn, bd) -> SS.Steps0B(Hp.Cx.ds(x), SX.sx.Tgt(es, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Mc.Img.name.succ()}, Bk.Term.Tup{Bk.Quan.Q1{}, sn, Bk.Term.Lab{Pg.Program.name.unit()}}}), Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Mc.Img.name.succ()}, Bk.Term.Tup{Bk.Quan.Q1{}, vn, Bk.Term.Lab{Pg.Program.name.unit()}}}, bd),
+  +e: Bk.Term, her: SS.ERoom(L, e, bd), +hk2: N.Le(2n, Nat.mul(4n, Pg.Term.size(e))),
   +stA: Cr.Cir.State,
   +hfaA: {SS.SameFixed(st, stA) && I.ImgOK.agree(x, Lg.St.cells(st), Lg.St.cells(stA)) == True{} : Bool},
-  ofA: SS.NonTailPost.of(0n, x, meta, nregs, SE.se.ctx.self_k(ctx), Cg.Cg.ctx.arity(ctx), 1n+nr, nr, cfn, loop_in, st, os, p_args, rs_caller, sp, fs, SX.sx.Tgt(es, sn), bd, stA)
+  ofA: SS.NonTailPost.of(0n, x, meta, nregs, SE.se.ctx.self_k(ctx), Cg.Cg.ctx.arity(ctx), 1n+nr, nr, cfn, loop_in, st, os, p_args, rs_caller, sp, fs, SX.sx.Tgt(es, sn), SS.BdShrink(bd, 2n), stA)
 ) -> SS.Exec(x, bd, R.Funcs(extra), Mc.M.if(Mc.M.and(Mc.M.eq(Mc.M.tag(Mc.M.g(nr)), Mc.M.c(Mc.T.nat())), Mc.M.lt(Mc.M.f(2n, Mc.M.g(nr)), Mc.M.c(4294967295))), Mc.M.do([Mc.M.make(dst, Mc.M.c(Mc.M.h.nat()), Mc.M.add(Mc.M.f(2n, Mc.M.g(nr)), Mc.M.c(1)), Mc.M.c(0)), Mc.M.dec(nr)]), Mc.M.do([Mc.M.make(Cg.Cg.r.ta(Cg.Cg.ctx.arity(ctx)), Mc.M.or(Mc.M.or(Mc.M.header(Mc.T.tup(), Mc.M.c(1), Mc.M.c(Mc.F.value())), Mc.M.and(Mc.M.f(0n, Mc.M.g(nr)), Mc.M.c(Mc.F.data()))), Mc.M.shl(Mc.M.fv(Mc.M.g(nr)), Mc.M.c(13))), Mc.M.g(nr), Mc.M.c(Mc.I.lab(Mc.N.unit()))), Mc.M.make(dst, Mc.M.or(Mc.M.or(Mc.M.header(Mc.T.tup(), Mc.M.c(1), Mc.M.c(Mc.F.value())), Mc.M.and(Mc.M.f(0n, Mc.M.g(Cg.Cg.r.ta(Cg.Cg.ctx.arity(ctx)))), Mc.M.c(Mc.F.data()))), Mc.M.shl(Mc.M.fv(Mc.M.g(Cg.Cg.r.ta(Cg.Cg.ctx.arity(ctx)))), Mc.M.c(13))), Mc.M.c(Mc.I.lab(Mc.N.succ())), Mc.M.g(Cg.Cg.r.ta(Cg.Cg.ctx.arity(ctx))))])), stA, st2 => SS.NonTailPost(x, meta, nregs, SE.se.ctx.self_k(ctx), Cg.Cg.ctx.arity(ctx), nr, dst, cfn, loop_in, st, os, p_args, rs_caller, sp, fs, SX.sx.Tgt(es, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Mc.Img.name.succ()}, Bk.Term.Tup{Bk.Quan.Q1{}, sn, Bk.Term.Lab{Pg.Program.name.unit()}}}), bd, st2)):
   (+LA, p1) = ofA
   (+vn, p2) = p1
   (hbA_raw, p3) = p2
   (hsA, hkA) = p3
-  +hbA : {SS.CgH(x, meta, nregs, stA, LA, Con{Hp.Rt{Lg.St.reg(stA, nr), 0n, vn}, SX.sx.Roots(st, os, p_args, rs_caller)}, sp, fs, []) && SS.FrameBelow(st, stA, 1n+nr, Con{nr, SS.Scratch(Cg.Cg.ctx.arity(ctx))}) && El.Eval.vals(Hp.Cx.ds(x), vn, False{}) && SS.MemOk(x, st, stA, LA, bd) == True{} : Bool} = hbA_raw
+  +hbS : {SS.CgH(x, meta, nregs, stA, LA, Con{Hp.Rt{Lg.St.reg(stA, nr), 0n, vn}, SX.sx.Roots(st, os, p_args, rs_caller)}, sp, fs, []) && SS.FrameBelow(st, stA, 1n+nr, Con{nr, SS.Scratch(Cg.Cg.ctx.arity(ctx))}) && El.Eval.vals(Hp.Cx.ds(x), vn, False{}) && SS.MemOk(x, st, stA, LA, SS.BdShrink(bd, 2n)) == True{} : Bool} = hbA_raw
+  +hmS = K.bool.and_r(SS.CgH(x, meta, nregs, stA, LA, Con{Hp.Rt{Lg.St.reg(stA, nr), 0n, vn}, SX.sx.Roots(st, os, p_args, rs_caller)}, sp, fs, []) && SS.FrameBelow(st, stA, 1n+nr, Con{nr, SS.Scratch(Cg.Cg.ctx.arity(ctx))}) && El.Eval.vals(Hp.Cx.ds(x), vn, False{}), SS.MemOk(x, st, stA, LA, SS.BdShrink(bd, 2n)), hbS)
+  +hbA : {SS.CgH(x, meta, nregs, stA, LA, Con{Hp.Rt{Lg.St.reg(stA, nr), 0n, vn}, SX.sx.Roots(st, os, p_args, rs_caller)}, sp, fs, []) && SS.FrameBelow(st, stA, 1n+nr, Con{nr, SS.Scratch(Cg.Cg.ctx.arity(ctx))}) && El.Eval.vals(Hp.Cx.ds(x), vn, False{}) && SS.MemOk(x, st, stA, LA, bd) == True{} : Bool} = K.bool.and_i(SS.CgH(x, meta, nregs, stA, LA, Con{Hp.Rt{Lg.St.reg(stA, nr), 0n, vn}, SX.sx.Roots(st, os, p_args, rs_caller)}, sp, fs, []) && SS.FrameBelow(st, stA, 1n+nr, Con{nr, SS.Scratch(Cg.Cg.ctx.arity(ctx))}) && El.Eval.vals(Hp.Cx.ds(x), vn, False{}), SS.MemOk(x, st, stA, LA, bd), K.bool.and_l(SS.CgH(x, meta, nregs, stA, LA, Con{Hp.Rt{Lg.St.reg(stA, nr), 0n, vn}, SX.sx.Roots(st, os, p_args, rs_caller)}, sp, fs, []) && SS.FrameBelow(st, stA, 1n+nr, Con{nr, SS.Scratch(Cg.Cg.ctx.arity(ctx))}) && El.Eval.vals(Hp.Cx.ds(x), vn, False{}), SS.MemOk(x, st, stA, LA, SS.BdShrink(bd, 2n)), hbS), MM.mr.mem.wk(x, st, stA, LA, bd, 2n, hmS))
   +hcA = K.bool.and_l(SS.CgH(x, meta, nregs, stA, LA, Con{Hp.Rt{Lg.St.reg(stA, nr), 0n, vn}, SX.sx.Roots(st, os, p_args, rs_caller)}, sp, fs, []), SS.FrameBelow(st, stA, 1n+nr, Con{nr, SS.Scratch(Cg.Cg.ctx.arity(ctx))}), K.bool.and_l(SS.CgH(x, meta, nregs, stA, LA, Con{Hp.Rt{Lg.St.reg(stA, nr), 0n, vn}, SX.sx.Roots(st, os, p_args, rs_caller)}, sp, fs, []) && SS.FrameBelow(st, stA, 1n+nr, Con{nr, SS.Scratch(Cg.Cg.ctx.arity(ctx))}), El.Eval.vals(Hp.Cx.ds(x), vn, False{}), K.bool.and_l(SS.CgH(x, meta, nregs, stA, LA, Con{Hp.Rt{Lg.St.reg(stA, nr), 0n, vn}, SX.sx.Roots(st, os, p_args, rs_caller)}, sp, fs, []) && SS.FrameBelow(st, stA, 1n+nr, Con{nr, SS.Scratch(Cg.Cg.ctx.arity(ctx))}) && El.Eval.vals(Hp.Cx.ds(x), vn, False{}), SS.MemOk(x, st, stA, LA, bd), hbA)))
   +hFB = K.bool.and_r(SS.CgH(x, meta, nregs, stA, LA, Con{Hp.Rt{Lg.St.reg(stA, nr), 0n, vn}, SX.sx.Roots(st, os, p_args, rs_caller)}, sp, fs, []), SS.FrameBelow(st, stA, 1n+nr, Con{nr, SS.Scratch(Cg.Cg.ctx.arity(ctx))}), K.bool.and_l(SS.CgH(x, meta, nregs, stA, LA, Con{Hp.Rt{Lg.St.reg(stA, nr), 0n, vn}, SX.sx.Roots(st, os, p_args, rs_caller)}, sp, fs, []) && SS.FrameBelow(st, stA, 1n+nr, Con{nr, SS.Scratch(Cg.Cg.ctx.arity(ctx))}), El.Eval.vals(Hp.Cx.ds(x), vn, False{}), K.bool.and_l(SS.CgH(x, meta, nregs, stA, LA, Con{Hp.Rt{Lg.St.reg(stA, nr), 0n, vn}, SX.sx.Roots(st, os, p_args, rs_caller)}, sp, fs, []) && SS.FrameBelow(st, stA, 1n+nr, Con{nr, SS.Scratch(Cg.Cg.ctx.arity(ctx))}) && El.Eval.vals(Hp.Cx.ds(x), vn, False{}), SS.MemOk(x, st, stA, LA, bd), hbA)))
   +hvn = K.bool.and_r(SS.CgH(x, meta, nregs, stA, LA, Con{Hp.Rt{Lg.St.reg(stA, nr), 0n, vn}, SX.sx.Roots(st, os, p_args, rs_caller)}, sp, fs, []) && SS.FrameBelow(st, stA, 1n+nr, Con{nr, SS.Scratch(Cg.Cg.ctx.arity(ctx))}), El.Eval.vals(Hp.Cx.ds(x), vn, False{}), K.bool.and_l(SS.CgH(x, meta, nregs, stA, LA, Con{Hp.Rt{Lg.St.reg(stA, nr), 0n, vn}, SX.sx.Roots(st, os, p_args, rs_caller)}, sp, fs, []) && SS.FrameBelow(st, stA, 1n+nr, Con{nr, SS.Scratch(Cg.Cg.ctx.arity(ctx))}) && El.Eval.vals(Hp.Cx.ds(x), vn, False{}), SS.MemOk(x, st, stA, LA, bd), hbA))
@@ -2604,10 +2650,10 @@ def sx3.sc.k(+x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +nreg
       (+st3 => +h => SE.se.kept.trans(x, meta, nregs, st, stA, st3, L, SX.sx.Roots(st, os, p_args, rs_caller), sp, fs, hh0, hkA, h)), q),
     SE.se.op.make_succ(x, meta, extra, nregs, SE.se.ctx.self_k(ctx), Cg.Cg.ctx.arity(ctx), nr, nr, dst, vn, SX.sx.Tgt(es, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Mc.Img.name.succ()}, Bk.Term.Tup{Bk.Quan.Q1{}, sn, Bk.Term.Lab{Pg.Program.name.unit()}}}), loop_in, stA, LA, os, p_args, rs_caller, sp, fs, bd,
       K.bool.and_i(Nat.is_lt(dst, nr) && Nat.is_le(nr, nr), Nat.is_lt(nr, nregs), K.bool.and_i(Nat.is_lt(dst, nr), Nat.is_le(nr, nr), hdl, SE.se.nat_le_refl(nr)), SE.se.nat_lt_of_succ_le(nr, nregs, hn1)),
-      hfw, hz, hvn, hh, steps(vn, hvn, hsA), SE.se.mem_ok_self(x, st, stA, LA, bd, hmemA),
+      hfw, hz, hvn, hh, steps(vn, hvn, MM.mr.s0.wk(Hp.Cx.ds(x), SX.sx.Tgt(es, sn), vn, bd, 2n, hsA)), SE.se.mem_ok_self(x, st, stA, LA, bd, hmemA),
       OPS3.ops3.img.root(x, meta, nregs, stA, LA, Con{Hp.Rt{Lg.St.reg(stA, nr), 0n, vn}, SX.sx.Roots(st, os, p_args, rs_caller)}, sp, fs, Mc.I.lab(Mc.N.unit()), Bk.Term.Lab{Pg.Program.name.unit()}, hcA, K.bool.and_r(U32.is_eq(Hp.Fd(2n, Lg.St.cells(stA), Mc.I.lab(Mc.N.unit())), Mc.N.unit()), SS.ImgOK.at(U32.to_nat(Hp.Cx.im(x)), x, meta, Lg.St.cells(stA), Mc.I.lab(Mc.N.unit()), Bk.Term.Lab{Pg.Program.name.unit()}), OPS3.ops3.fx0(U32.to_nat(Hp.Cx.im(x)), x, meta, Lg.St.cells(stA), OPS3.ops3.imgok_fixed(x, meta, Lg.St.cells(stA), OPS3.ops3.fix_imgok(x, meta, nregs, stA, SE.se.mk.room(x, meta, nregs, stA, LA, Con{Hp.Rt{Lg.St.reg(stA, nr), 0n, vn}, SX.sx.Roots(st, os, p_args, rs_caller)}, sp, fs, hcA))))), {==}),
       OPS3.ops3.img.root(x, meta, nregs, stA, LA, Con{Hp.Rt{Lg.St.reg(stA, nr), 0n, vn}, SX.sx.Roots(st, os, p_args, rs_caller)}, sp, fs, Mc.I.lab(Mc.N.succ()), Bk.Term.Lab{Mc.Img.name.succ()}, hcA, K.bool.and_r(U32.is_eq(Hp.Fd(2n, Lg.St.cells(stA), Mc.I.lab(Mc.N.succ())), Mc.N.succ()), SS.ImgOK.at(U32.to_nat(Hp.Cx.im(x)), x, meta, Lg.St.cells(stA), Mc.I.lab(Mc.N.succ()), Bk.Term.Lab{Mc.Img.name.succ()}), OPS3.ops3.fx13(U32.to_nat(Hp.Cx.im(x)), x, meta, Lg.St.cells(stA), OPS3.ops3.imgok_fixed(x, meta, Lg.St.cells(stA), OPS3.ops3.fix_imgok(x, meta, nregs, stA, SE.se.mk.room(x, meta, nregs, stA, LA, Con{Hp.Rt{Lg.St.reg(stA, nr), 0n, vn}, SX.sx.Roots(st, os, p_args, rs_caller)}, sp, fs, hcA))))), {==}),
-      hmk, hmk2, hdc, SX.sx.bd_room(x, 2n, stA, LA, bd),
+      hmk, hmk2, hdc, XR.xr.bd_room.mem(x, st, stA, L, LA, e, bd, 2n, her, hk2, hmS),
       SX.sx.vm.mp(x, meta, stA, SX.sx.vm.frame(x, meta, st, stA, hfaA, hvm)), SX.sx.vm.rm(x, meta, stA, SX.sx.vm.frame(x, meta, st, stA, hfaA, hvm)), SX.sx.vm.ic(x, meta, stA, SX.sx.vm.frame(x, meta, st, stA, hfaA, hvm))))
 
 def sx3.sc.go(
@@ -2621,7 +2667,8 @@ def sx3.sc.go(
   sem: sx3.SemS(Hp.Cx.ds(x), SX.sx.Tgt(es, sn), bd),
   hr2: SE.se.EnvRooted(es, st, SX.sx.Roots(st, os, p_args, rs_caller), x, meta) & SE.se.EnvRooted(es, st, SX.sx.Roots(st, os, p_args, rs_caller), x, meta),
   ops: SX.sx.Kit(3n, x, meta, extra, m0, ctx),
-  iha: SX.sx.ExprOk(x, meta, extra, nregs, m0, ctx, env, owned, 1n+nr, False{}, sn, nr, Cg.Cg.Out{ss, mrn, dpn, cfn, uen, uln, hntn})
+  iha: SX.sx.ExprOk(x, meta, extra, nregs, m0, ctx, env, owned, 1n+nr, False{}, sn, nr, Cg.Cg.Out{ss, mrn, dpn, cfn, uen, uln, hntn}),
+  her: SS.ERoom(L, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Mc.Img.name.succ()}, Bk.Term.Tup{Bk.Quan.Q1{}, sn, Bk.Term.Lab{Pg.Program.name.unit()}}}, bd)
 ) -> SS.Exec(x, bd, R.Funcs(extra), Cg.Cg.seq_if(cfn, Cg.Cg.ctx.arity(ctx), ss, Mc.M.if(Mc.M.and(Mc.M.eq(Mc.M.tag(Mc.M.g(nr)), Mc.M.c(Mc.T.nat())), Mc.M.lt(Mc.M.f(2n, Mc.M.g(nr)), Mc.M.c(4294967295))), Mc.M.do([Mc.M.make(dst, Mc.M.c(Mc.M.h.nat()), Mc.M.add(Mc.M.f(2n, Mc.M.g(nr)), Mc.M.c(1)), Mc.M.c(0)), Mc.M.dec(nr)]), Mc.M.do([Mc.M.make(Cg.Cg.r.ta(Cg.Cg.ctx.arity(ctx)), Mc.M.or(Mc.M.or(Mc.M.header(Mc.T.tup(), Mc.M.c(1), Mc.M.c(Mc.F.value())), Mc.M.and(Mc.M.f(0n, Mc.M.g(nr)), Mc.M.c(Mc.F.data()))), Mc.M.shl(Mc.M.fv(Mc.M.g(nr)), Mc.M.c(13))), Mc.M.g(nr), Mc.M.c(Mc.I.lab(Mc.N.unit()))), Mc.M.make(dst, Mc.M.or(Mc.M.or(Mc.M.header(Mc.T.tup(), Mc.M.c(1), Mc.M.c(Mc.F.value())), Mc.M.and(Mc.M.f(0n, Mc.M.g(Cg.Cg.r.ta(Cg.Cg.ctx.arity(ctx)))), Mc.M.c(Mc.F.data()))), Mc.M.shl(Mc.M.fv(Mc.M.g(Cg.Cg.r.ta(Cg.Cg.ctx.arity(ctx)))), Mc.M.c(13))), Mc.M.c(Mc.I.lab(Mc.N.succ())), Mc.M.g(Cg.Cg.r.ta(Cg.Cg.ctx.arity(ctx))))]))), st, st2 => SS.NonTailPost(x, meta, nregs, SE.se.ctx.self_k(ctx), Cg.Cg.ctx.arity(ctx), nr, dst, cfn, loop_in, st, os, p_args, rs_caller, sp, fs, SX.sx.Tgt(es, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Mc.Img.name.succ()}, Bk.Term.Tup{Bk.Quan.Q1{}, sn, Bk.Term.Lab{Pg.Program.name.unit()}}}), bd, st2)):
   (tbn, sp1) = sem
   (lift, steps) = sp1
@@ -2651,14 +2698,18 @@ def sx3.sc.go(
   +hpreA = sx3.preA1(x, meta, extra, nregs, m0, ctx, nr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, bd, mrn, sn,
     hep, SX.sx.pp.agree(x, meta, nregs, m0, ctx, nr, Cg.Cg.nat_max(mrn, 1n+dst), loop_in, st, L, es, os, p_args, rs_caller, sp, fs, bd, hpe), SX.sx.pp.im(x, meta, nregs, m0, ctx, nr, Cg.Cg.nat_max(mrn, 1n+dst), loop_in, st, L, es, os, p_args, rs_caller, sp, fs, bd, hpe), SX.sx.pp.room(x, meta, nregs, m0, ctx, nr, Cg.Cg.nat_max(mrn, 1n+dst), loop_in, st, L, es, os, p_args, rs_caller, sp, fs, bd, hpe), SX.sx.pp.mem(x, meta, nregs, m0, ctx, nr, Cg.Cg.nat_max(mrn, 1n+dst), loop_in, st, L, es, os, p_args, rs_caller, sp, fs, bd, hpe),
     na, la, hn1, hmrn, hvm, hrA)
-  SX.sx.seq.g(cfn, x, meta, extra, nregs, SE.se.ctx.self_k(ctx), Cg.Cg.ctx.arity(ctx), 1n+nr, nr, loop_in, st, os, p_args, rs_caller, sp, fs, SX.sx.Tgt(es, sn), bd, ss, Mc.M.if(Mc.M.and(Mc.M.eq(Mc.M.tag(Mc.M.g(nr)), Mc.M.c(Mc.T.nat())), Mc.M.lt(Mc.M.f(2n, Mc.M.g(nr)), Mc.M.c(4294967295))), Mc.M.do([Mc.M.make(dst, Mc.M.c(Mc.M.h.nat()), Mc.M.add(Mc.M.f(2n, Mc.M.g(nr)), Mc.M.c(1)), Mc.M.c(0)), Mc.M.dec(nr)]), Mc.M.do([Mc.M.make(Cg.Cg.r.ta(Cg.Cg.ctx.arity(ctx)), Mc.M.or(Mc.M.or(Mc.M.header(Mc.T.tup(), Mc.M.c(1), Mc.M.c(Mc.F.value())), Mc.M.and(Mc.M.f(0n, Mc.M.g(nr)), Mc.M.c(Mc.F.data()))), Mc.M.shl(Mc.M.fv(Mc.M.g(nr)), Mc.M.c(13))), Mc.M.g(nr), Mc.M.c(Mc.I.lab(Mc.N.unit()))), Mc.M.make(dst, Mc.M.or(Mc.M.or(Mc.M.header(Mc.T.tup(), Mc.M.c(1), Mc.M.c(Mc.F.value())), Mc.M.and(Mc.M.f(0n, Mc.M.g(Cg.Cg.r.ta(Cg.Cg.ctx.arity(ctx)))), Mc.M.c(Mc.F.data()))), Mc.M.shl(Mc.M.fv(Mc.M.g(Cg.Cg.r.ta(Cg.Cg.ctx.arity(ctx)))), Mc.M.c(13))), Mc.M.c(Mc.I.lab(Mc.N.succ())), Mc.M.g(Cg.Cg.r.ta(Cg.Cg.ctx.arity(ctx))))])),
+  +hkS = XR.xr.sz.succ(sn, Bk.Term.Lab{Mc.Img.name.succ()}, Bk.Term.Lab{Pg.Program.name.unit()})
+  XR.xr.eroom.dup3(L, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Mc.Img.name.succ()}, Bk.Term.Tup{Bk.Quan.Q1{}, sn, Bk.Term.Lab{Pg.Program.name.unit()}}}, bd, her, SS.Exec(x, bd, R.Funcs(extra), Cg.Cg.seq_if(cfn, Cg.Cg.ctx.arity(ctx), ss, Mc.M.if(Mc.M.and(Mc.M.eq(Mc.M.tag(Mc.M.g(nr)), Mc.M.c(Mc.T.nat())), Mc.M.lt(Mc.M.f(2n, Mc.M.g(nr)), Mc.M.c(4294967295))), Mc.M.do([Mc.M.make(dst, Mc.M.c(Mc.M.h.nat()), Mc.M.add(Mc.M.f(2n, Mc.M.g(nr)), Mc.M.c(1)), Mc.M.c(0)), Mc.M.dec(nr)]), Mc.M.do([Mc.M.make(Cg.Cg.r.ta(Cg.Cg.ctx.arity(ctx)), Mc.M.or(Mc.M.or(Mc.M.header(Mc.T.tup(), Mc.M.c(1), Mc.M.c(Mc.F.value())), Mc.M.and(Mc.M.f(0n, Mc.M.g(nr)), Mc.M.c(Mc.F.data()))), Mc.M.shl(Mc.M.fv(Mc.M.g(nr)), Mc.M.c(13))), Mc.M.g(nr), Mc.M.c(Mc.I.lab(Mc.N.unit()))), Mc.M.make(dst, Mc.M.or(Mc.M.or(Mc.M.header(Mc.T.tup(), Mc.M.c(1), Mc.M.c(Mc.F.value())), Mc.M.and(Mc.M.f(0n, Mc.M.g(Cg.Cg.r.ta(Cg.Cg.ctx.arity(ctx)))), Mc.M.c(Mc.F.data()))), Mc.M.shl(Mc.M.fv(Mc.M.g(Cg.Cg.r.ta(Cg.Cg.ctx.arity(ctx)))), Mc.M.c(13))), Mc.M.c(Mc.I.lab(Mc.N.succ())), Mc.M.g(Cg.Cg.r.ta(Cg.Cg.ctx.arity(ctx))))]))), st, st2 => SS.NonTailPost(x, meta, nregs, SE.se.ctx.self_k(ctx), Cg.Cg.ctx.arity(ctx), nr, dst, cfn, loop_in, st, os, p_args, rs_caller, sp, fs, SX.sx.Tgt(es, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Mc.Img.name.succ()}, Bk.Term.Tup{Bk.Quan.Q1{}, sn, Bk.Term.Lab{Pg.Program.name.unit()}}}), bd, st2)), herA1 => herA2 => herK =>
+  XR.xr.seq.gs(cfn, x, meta, extra, nregs, SE.se.ctx.self_k(ctx), Cg.Cg.ctx.arity(ctx), 1n+nr, nr, loop_in, st, os, p_args, rs_caller, sp, fs, SX.sx.Tgt(es, sn), bd, 2n, ss, Mc.M.if(Mc.M.and(Mc.M.eq(Mc.M.tag(Mc.M.g(nr)), Mc.M.c(Mc.T.nat())), Mc.M.lt(Mc.M.f(2n, Mc.M.g(nr)), Mc.M.c(4294967295))), Mc.M.do([Mc.M.make(dst, Mc.M.c(Mc.M.h.nat()), Mc.M.add(Mc.M.f(2n, Mc.M.g(nr)), Mc.M.c(1)), Mc.M.c(0)), Mc.M.dec(nr)]), Mc.M.do([Mc.M.make(Cg.Cg.r.ta(Cg.Cg.ctx.arity(ctx)), Mc.M.or(Mc.M.or(Mc.M.header(Mc.T.tup(), Mc.M.c(1), Mc.M.c(Mc.F.value())), Mc.M.and(Mc.M.f(0n, Mc.M.g(nr)), Mc.M.c(Mc.F.data()))), Mc.M.shl(Mc.M.fv(Mc.M.g(nr)), Mc.M.c(13))), Mc.M.g(nr), Mc.M.c(Mc.I.lab(Mc.N.unit()))), Mc.M.make(dst, Mc.M.or(Mc.M.or(Mc.M.header(Mc.T.tup(), Mc.M.c(1), Mc.M.c(Mc.F.value())), Mc.M.and(Mc.M.f(0n, Mc.M.g(Cg.Cg.r.ta(Cg.Cg.ctx.arity(ctx)))), Mc.M.c(Mc.F.data()))), Mc.M.shl(Mc.M.fv(Mc.M.g(Cg.Cg.r.ta(Cg.Cg.ctx.arity(ctx)))), Mc.M.c(13))), Mc.M.c(Mc.I.lab(Mc.N.succ())), Mc.M.g(Cg.Cg.r.ta(Cg.Cg.ctx.arity(ctx))))])),
     st2 => SS.NonTailPost(x, meta, nregs, SE.se.ctx.self_k(ctx), Cg.Cg.ctx.arity(ctx), nr, dst, cfn, loop_in, st, os, p_args, rs_caller, sp, fs, SX.sx.Tgt(es, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Mc.Img.name.succ()}, Bk.Term.Tup{Bk.Quan.Q1{}, sn, Bk.Term.Lab{Pg.Program.name.unit()}}}), bd, st2), SE.se.nat_le_trans(Cg.Cg.r.first(Cg.Cg.ctx.arity(ctx)), nr, nregs, hfn, hnrle),
-    iha(st, L, es, os, p_args, rs_caller, sp, fs, bd, loop_in, he, ho, hpreA, tbn, hrI),
+    iha(st, L, es, os, p_args, rs_caller, sp, fs, SS.BdShrink(bd, 2n), loop_in, he, ho,
+      sx3.pre4.shrink(x, meta, nregs, m0, ctx, 1n+nr, mrn, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, bd, 2n, nr, sn, hpreA, PM.pm.eroom.child(L, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Mc.Img.name.succ()}, Bk.Term.Tup{Bk.Quan.Q1{}, sn, Bk.Term.Lab{Pg.Program.name.unit()}}}, sn, bd, 2n, herA1, hkS)),
+      MM.mr.tb.shrink(Hp.Cx.ds(x), SX.sx.Tgt(es, sn), bd, 2n, tbn), PM.pm.eroom.child(L, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Mc.Img.name.succ()}, Bk.Term.Tup{Bk.Quan.Q1{}, sn, Bk.Term.Lab{Pg.Program.name.unit()}}}, sn, bd, 2n, herA2, hkS), hrI),
     +stA => +hfaA => ofA => sx3.sc.k(x, meta, extra, nregs, m0, ctx, nr, dst, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, bd, sn, cfn,
       hep, hfw, hfn, hdl, hn1, hos, hplen, hvm,
       sx3.op.make(x, meta, extra, m0, ctx, o1), sx3.op.make(x, meta, extra, m0, ctx, o2), sx3.op.dec(x, meta, extra, m0, ctx, o3),
-      steps, stA, hfaA, ofA),
-    sx3.sc.fl(cfn, x, meta, nregs, ctx, nr, dst, loop_in, st, es, os, p_args, rs_caller, sp, fs, bd, sn, lift))
+      steps, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Mc.Img.name.succ()}, Bk.Term.Tup{Bk.Quan.Q1{}, sn, Bk.Term.Lab{Pg.Program.name.unit()}}}, herK, XR.xr.sz.n2(Nat.mul(4n, Pg.Term.size(sn)), Nat.mul(4n, Pg.Term.size(Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Mc.Img.name.succ()}, Bk.Term.Tup{Bk.Quan.Q1{}, sn, Bk.Term.Lab{Pg.Program.name.unit()}}})), hkS), stA, hfaA, ofA),
+    sx3.sc.fl(cfn, x, meta, nregs, ctx, nr, dst, loop_in, st, es, os, p_args, rs_caller, sp, fs, bd, sn, 2n, lift)))
 
 def sx3.sc.nt(
   +x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +nregs: Nat, +m0: Cr.Cir.Cells, +ctx: Cg.Cg.Ctx, +env: List<&2, Nat>, +owned: List<&2, Nat>, +nr: Nat, +sn: Bk.Term, +dst: Nat,
@@ -2666,9 +2717,9 @@ def sx3.sc.nt(
   +hma: {Nat.is_le(1n+nr, mrn) == True{} : Bool},
   iha: SX.sx.ExprOk(x, meta, extra, nregs, m0, ctx, env, owned, 1n+nr, False{}, sn, nr, Cg.Cg.Out{ss, mrn, dpn, cfn, uen, uln, hntn})
 ) -> sx3.NtOkR3(x, meta, extra, nregs, m0, ctx, env, owned, nr, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Mc.Img.name.succ()}, Bk.Term.Tup{Bk.Quan.Q1{}, sn, Bk.Term.Lab{Pg.Program.name.unit()}}}, dst, Cg.Cg.seq_if(cfn, Cg.Cg.ctx.arity(ctx), ss, Mc.M.if(Mc.M.and(Mc.M.eq(Mc.M.tag(Mc.M.g(nr)), Mc.M.c(Mc.T.nat())), Mc.M.lt(Mc.M.f(2n, Mc.M.g(nr)), Mc.M.c(4294967295))), Mc.M.do([Mc.M.make(dst, Mc.M.c(Mc.M.h.nat()), Mc.M.add(Mc.M.f(2n, Mc.M.g(nr)), Mc.M.c(1)), Mc.M.c(0)), Mc.M.dec(nr)]), Mc.M.do([Mc.M.make(Cg.Cg.r.ta(Cg.Cg.ctx.arity(ctx)), Mc.M.or(Mc.M.or(Mc.M.header(Mc.T.tup(), Mc.M.c(1), Mc.M.c(Mc.F.value())), Mc.M.and(Mc.M.f(0n, Mc.M.g(nr)), Mc.M.c(Mc.F.data()))), Mc.M.shl(Mc.M.fv(Mc.M.g(nr)), Mc.M.c(13))), Mc.M.g(nr), Mc.M.c(Mc.I.lab(Mc.N.unit()))), Mc.M.make(dst, Mc.M.or(Mc.M.or(Mc.M.header(Mc.T.tup(), Mc.M.c(1), Mc.M.c(Mc.F.value())), Mc.M.and(Mc.M.f(0n, Mc.M.g(Cg.Cg.r.ta(Cg.Cg.ctx.arity(ctx)))), Mc.M.c(Mc.F.data()))), Mc.M.shl(Mc.M.fv(Mc.M.g(Cg.Cg.r.ta(Cg.Cg.ctx.arity(ctx)))), Mc.M.c(13))), Mc.M.c(Mc.I.lab(Mc.N.succ())), Mc.M.g(Cg.Cg.r.ta(Cg.Cg.ctx.arity(ctx))))]))), Cg.Cg.nat_max(mrn, 1n+dst), cfn):
-  +st => +L => +es => +os => +p_args => +rs_caller => +sp => +fs => +bd => +loop_in => +he => +ho => +hpre => tb => hroot => ops =>
+  +st => +L => +es => +os => +p_args => +rs_caller => +sp => +fs => +bd => +loop_in => +he => +ho => +hpre => tb => her => hroot => ops =>
     sx3.sc.go(x, meta, extra, nregs, m0, ctx, env, owned, nr, sn, dst, ss, mrn, dpn, cfn, uen, uln, hntn, hma, st, L, es, os, p_args, rs_caller, sp, fs, bd, loop_in, he, ho, hpre,
-      sx3.sems(Hp.Cx.ds(x), SX.sx.Tgt(es, sn), bd, tb), sx3.er.dup(es, st, SX.sx.Roots(st, os, p_args, rs_caller), x, meta, hroot), ops, iha)
+      sx3.sems(Hp.Cx.ds(x), SX.sx.Tgt(es, sn), bd, tb), SX.sx.er.dup(es, st, SX.sx.Roots(st, os, p_args, rs_caller), x, meta, hroot), ops, iha, her)
 
 def sx3.sc.c(
   +x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +nregs: Nat, +m0: Cr.Cir.Cells, +ctx: Cg.Cg.Ctx, +env: List<&2, Nat>, +owned: List<&2, Nat>, +nr: Nat, +tail: Bool, +sn: Bk.Term, +dst: Nat, +f: Nat,
