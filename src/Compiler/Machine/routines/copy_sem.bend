@@ -262,3 +262,71 @@ def cs.aux_cells_more(+f: Nat, +h: Nat, +x: Hp.Cx, +m: Cr.Cir.Cells, +p: U32, +d
   %Equal.sym(List<&2, U32>, H3, C3, e3) :
     {Con{p, Hp.V.app(U32.and(mk, 1), C2, Hp.V.app(U32.and(mk, 2), _, []))} == Hp.V.cells(1n+f, m, p) : List<&2, U32>}
   {==}
+
+# equal head bits: the words differ in their tails
+def cs.fin_ne(t: Cmp, b: Bool, +h: {Cmp.is_eq(Word.cmp.fin(b, b, t)) == False{} : Bool}) -> {Cmp.is_eq(t) == False{} : Bool}:
+  match t:
+    case LT{}:
+      {==}
+    case GT{}:
+      {==}
+    case EQ{}:
+      match b:
+        case False{}:
+          K.bool.tf({Cmp.is_eq(EQ{}) == False{} : Bool}, h)
+        case True{}:
+          K.bool.tf({Cmp.is_eq(EQ{}) == False{} : Bool}, h)
+
+# two stores at different cells commute
+def cs.set_at_comm(+n: Nat, +a: Word(n), +b: Word(n), m: Cr.Cir.Cells, +x: Cr.Cir.Cell, +y: Cr.Cir.Cell,
+  +h: {Cmp.is_eq(Word.cmp(n, a, b)) == False{} : Bool}) ->
+  {Cr.Cir.Cells.set.at(n, a, Cr.Cir.Cells.set.at(n, b, m, y), x) == Cr.Cir.Cells.set.at(n, b, Cr.Cir.Cells.set.at(n, a, m, x), y) : Cr.Cir.Cells}:
+  match n:
+    case 0n:
+      match a b:
+        case WNil{} WNil{}:
+          K.bool.tf({Cr.Cir.Cells.set.at(0n, WNil{}, Cr.Cir.Cells.set.at(0n, WNil{}, m, y), x) == Cr.Cir.Cells.set.at(0n, WNil{}, Cr.Cir.Cells.set.at(0n, WNil{}, m, x), y) : Cr.Cir.Cells}, h)
+    case 1n+p:
+      match a:
+        case WCon{ba, +ta}:
+          match ba:
+            case False{}:
+              match b:
+                case WCon{bb, +tb}:
+                  match bb m:
+                    case False{} Cr.Cir.Cells.node{lo, hi}:
+                      Equal.cong(Cr.Cir.Cells, Cr.Cir.Cells, z => Cr.Cir.Cells.node{z, hi}, Cr.Cir.Cells.set.at(p, ta, Cr.Cir.Cells.set.at(p, tb, lo, y), x), Cr.Cir.Cells.set.at(p, tb, Cr.Cir.Cells.set.at(p, ta, lo, x), y), cs.set_at_comm(p, ta, tb, lo, x, y, cs.fin_ne(Word.cmp(p, ta, tb), False{}, h)))
+                    case False{} Cr.Cir.Cells.none{}:
+                      Equal.cong(Cr.Cir.Cells, Cr.Cir.Cells, z => Cr.Cir.Cells.node{z, Cr.Cir.Cells.none{}}, Cr.Cir.Cells.set.at(p, ta, Cr.Cir.Cells.set.at(p, tb, Cr.Cir.Cells.none{}, y), x), Cr.Cir.Cells.set.at(p, tb, Cr.Cir.Cells.set.at(p, ta, Cr.Cir.Cells.none{}, x), y), cs.set_at_comm(p, ta, tb, Cr.Cir.Cells.none{}, x, y, cs.fin_ne(Word.cmp(p, ta, tb), False{}, h)))
+                    case False{} Cr.Cir.Cells.one{_}:
+                      Equal.cong(Cr.Cir.Cells, Cr.Cir.Cells, z => Cr.Cir.Cells.node{z, Cr.Cir.Cells.none{}}, Cr.Cir.Cells.set.at(p, ta, Cr.Cir.Cells.set.at(p, tb, Cr.Cir.Cells.none{}, y), x), Cr.Cir.Cells.set.at(p, tb, Cr.Cir.Cells.set.at(p, ta, Cr.Cir.Cells.none{}, x), y), cs.set_at_comm(p, ta, tb, Cr.Cir.Cells.none{}, x, y, cs.fin_ne(Word.cmp(p, ta, tb), False{}, h)))
+                    case True{} Cr.Cir.Cells.node{lo, hi}:
+                      {==}
+                    case True{} Cr.Cir.Cells.none{}:
+                      {==}
+                    case True{} Cr.Cir.Cells.one{_}:
+                      {==}
+            case True{}:
+              match b:
+                case WCon{bb, +tb}:
+                  match bb m:
+                    case False{} Cr.Cir.Cells.node{lo, hi}:
+                      {==}
+                    case False{} Cr.Cir.Cells.none{}:
+                      {==}
+                    case False{} Cr.Cir.Cells.one{_}:
+                      {==}
+                    case True{} Cr.Cir.Cells.node{lo, hi}:
+                      Equal.cong(Cr.Cir.Cells, Cr.Cir.Cells, z => Cr.Cir.Cells.node{lo, z}, Cr.Cir.Cells.set.at(p, ta, Cr.Cir.Cells.set.at(p, tb, hi, y), x), Cr.Cir.Cells.set.at(p, tb, Cr.Cir.Cells.set.at(p, ta, hi, x), y), cs.set_at_comm(p, ta, tb, hi, x, y, cs.fin_ne(Word.cmp(p, ta, tb), True{}, h)))
+                    case True{} Cr.Cir.Cells.none{}:
+                      Equal.cong(Cr.Cir.Cells, Cr.Cir.Cells, z => Cr.Cir.Cells.node{Cr.Cir.Cells.none{}, z}, Cr.Cir.Cells.set.at(p, ta, Cr.Cir.Cells.set.at(p, tb, Cr.Cir.Cells.none{}, y), x), Cr.Cir.Cells.set.at(p, tb, Cr.Cir.Cells.set.at(p, ta, Cr.Cir.Cells.none{}, x), y), cs.set_at_comm(p, ta, tb, Cr.Cir.Cells.none{}, x, y, cs.fin_ne(Word.cmp(p, ta, tb), True{}, h)))
+                    case True{} Cr.Cir.Cells.one{_}:
+                      Equal.cong(Cr.Cir.Cells, Cr.Cir.Cells, z => Cr.Cir.Cells.node{Cr.Cir.Cells.none{}, z}, Cr.Cir.Cells.set.at(p, ta, Cr.Cir.Cells.set.at(p, tb, Cr.Cir.Cells.none{}, y), x), Cr.Cir.Cells.set.at(p, tb, Cr.Cir.Cells.set.at(p, ta, Cr.Cir.Cells.none{}, x), y), cs.set_at_comm(p, ta, tb, Cr.Cir.Cells.none{}, x, y, cs.fin_ne(Word.cmp(p, ta, tb), True{}, h)))
+
+# two stores at different cells commute (U32 cell numbers)
+def cs.set_comm(m: Cr.Cir.Cells, +a: U32, +b: U32, +x: Cr.Cir.Cell, +y: Cr.Cir.Cell,
+  +h: {U32.is_eq(a, b) == False{} : Bool}) ->
+  {Cr.Cir.Cells.set(Cr.Cir.Cells.set(m, b, y), a, x) == Cr.Cir.Cells.set(Cr.Cir.Cells.set(m, a, x), b, y) : Cr.Cir.Cells}:
+  match a b:
+    case U32{+wa} U32{+wb}:
+      cs.set_at_comm(32n, wa, wb, m, x, y, h)
