@@ -7157,19 +7157,19 @@ def si.input.safe_start(
   +m: U32, +k: U32, +len: U32, +pg: U32, +lim: U32, +first: U32,
   +rd: {Bk.Book.read(p) == Some{ds} : Maybe<List<&2, Bk.Def>>},
   +small: {Mc.Img.small(p, 0) == True{} : Bool},
-  +s: {I.Start(CgCells(ds), i, m, k, len, pg, lim, first) == True{} : Bool}
+  +s: {I.Start(CS.Result.cells(Cg.Cg.compile(ds)), i, m, k, len, pg, lim, first) == True{} : Bool}
 ) -> {SI.SafeRefB(I.Cx.of(ds, k, first), SI.meta(ds),
-      CgSt0(CgCells(ds), first, k, pg, lim, i)) == True{} : Bool}:
+      I.St0(Mc.Mach.regs(), CS.Result.cells(Cg.Cg.compile(ds)), first, k, pg, lim, i)) == True{} : Bool}:
   +x = I.Cx.of(ds, k, first)
-  +st0 = CgSt0(CgCells(ds), first, k, pg, lim, i)
+  +st0 = I.St0(Mc.Mach.regs(), CS.Result.cells(Cg.Cg.compile(ds)), first, k, pg, lim, i)
   +rm = si.refmeta.start(p, ds, i, m, k, len, pg, lim, first, rd, small, s)
   +ec = SI.compile.cells_eq(ds)
   +s1 : {I.Start(SI.cells_of(ds, SI.meta(ds)), i, m, k, len, pg, lim, first) == True{} : Bool} =
-    (%ec : {I.Start(SI.cells_of(ds, SI.meta(ds)), i, m, k, len, pg, lim, first) == True{} : Bool}; s)
+    (%ec : {I.Start(_, i, m, k, len, pg, lim, first) == True{} : Bool}; s)
   +s0 : {I.Start(Mc.Img.cells(ds), i, m, k, len, pg, lim, first) == True{} : Bool} =
     (%SI.start.equiv(ds, SI.meta(ds), i, m, k, len, pg, lim, first) :
-      {I.Start(Mc.Img.cells(ds), i, m, k, len, pg, lim, first) == True{} : Bool}; s1)
-  +fb = RI.in.start_first_bounds(p, ds, i, m, k, len, pg, lim, first, rd, small, s0)
+      {_ == True{} : Bool}; s1)
+  fb = RI.in.start_first_bounds(p, ds, i, m, k, len, pg, lim, first, rd, small, s0)
   +hkf = si.firstbounds.lt(k, first, fb)
   +hfree : {U32.is_zero(0) == True{} : Bool} = {==}
   si.safe.of(x, SI.meta(ds), st0, rm, hkf, hfree)
@@ -7177,67 +7177,31 @@ def si.input.safe_start(
 # --- Input post -> CgIn and the two Codegen input obligations ---
 
 def SI.CgIn(+ds: List<&2, Bk.Def>, +i: List<&2, Word(8n)>, +k: U32, +first: U32, +st: Cr.Cir.State) -> Bool:
-  SI.CgMInv(I.Cx.of(ds, k, first), SI.meta(ds), R.Mode0(st), A.AS{False{}, Pg.Program.start(i), []}) &&
+  VM.CgMInv(I.Cx.of(ds, k, first), SI.meta(ds), R.Mode0(st), A.AS{False{}, Pg.Program.start(i), []}) &&
     Nat.is_eq(R.Stat(R.Mode0(st)), 0n) && U32.is_zero(Lg.St.free(st))
 
-def si.cgin.of_after(+ds: List<&2, Bk.Def>, +i: List<&2, Word(8n)>, +k: U32, +first: U32,
+def si.cgin.of_after(+x: Hp.Cx, +meta: Mc.Img.Trie, +i: List<&2, Word(8n)>,
   st: Cr.Cir.State,
-  hconj: RI.in.Post(I.Cx.of(ds, k, first), i, VM.StripState(st)) &
-    VM.RefMetaOk(I.Cx.of(ds, k, first), SI.meta(ds), Lg.St.cells(st))) ->
-  {SI.CgIn(ds, i, k, first, st) == True{} : Bool}:
-  match hconj:
-    case (+hp, +hq):
-      +x = I.Cx.of(ds, k, first)
-      +meta = SI.meta(ds)
-      +s0 = A.AS{False{}, Pg.Program.start(i), []}
-      +z = VM.StripState(st)
-      +p1 = R.MInv(x, R.Mode0(z), s0)
-      +p2 = Nat.is_eq(R.Stat(R.Mode0(z)), 0n)
-      +p3 = U32.is_zero(Lg.St.free(z))
-      +hp12 = K.bool.and_l(p1 && p2, p3, hp)
-      +hp3 = K.bool.and_r(p1 && p2, p3, hp)
-      +hp1 = K.bool.and_l(p1, p2, hp12)
-      +hp2 = K.bool.and_r(p1, p2, hp12)
-      +em = VM.vm.strip_state_mode0(st)
-      +hpRM : {R.MInv(x, VM.StripState(R.Mode0(st)), s0) == True{} : Bool} =
-        %Equal.sym(Cr.Cir.State, VM.StripState(R.Mode0(st)), R.Mode0(VM.StripState(st)), em) :
-          {R.MInv(x, VM.StripState(R.Mode0(st)), s0) == True{} : Bool}
-        hp1
-      +ecs : {Lg.St.cells(R.Mode0(st)) == Lg.St.cells(st) : Cr.Cir.Cells} =
-        Lg.cells.set(st, Mc.R.mode(), 0)
-      +rm0 : VM.RefMetaOk(x, meta, Lg.St.cells(R.Mode0(st))) =
-        %Equal.sym(Cr.Cir.Cells, Lg.St.cells(R.Mode0(st)), Lg.St.cells(st), ecs) :
-          VM.RefMetaOk(x, meta, _)
-        hq
-      +hcg = VM.vm.cgminv.from_minv(x, meta, R.Mode0(st), s0, rm0, hpRM)
-      +eMode : {R.Mode0(VM.StripState(st)) == VM.StripState(R.Mode0(st)) : Cr.Cir.State} =
-        Equal.sym(Cr.Cir.State, VM.StripState(R.Mode0(st)), R.Mode0(VM.StripState(st)), em)
-      +estat1 : {Nat.is_eq(R.Stat(R.Mode0(st)), 0n) == Nat.is_eq(R.Stat(VM.StripState(R.Mode0(st))), 0n) : Bool} =
-        Equal.sym(Bool, Nat.is_eq(R.Stat(VM.StripState(R.Mode0(st))), 0n),
-          Nat.is_eq(R.Stat(R.Mode0(st)), 0n),
-          Equal.cong(Nat, Bool, z => Nat.is_eq(z, 0n), R.Stat(VM.StripState(R.Mode0(st))),
-            R.Stat(R.Mode0(st)), VM.vm.strip_state_stat(R.Mode0(st))))
-      +estat2 : {Nat.is_eq(R.Stat(VM.StripState(R.Mode0(st))), 0n) ==
-          Nat.is_eq(R.Stat(R.Mode0(VM.StripState(st))), 0n) : Bool} =
-        Equal.sym(Bool, Nat.is_eq(R.Stat(R.Mode0(VM.StripState(st))), 0n),
-          Nat.is_eq(R.Stat(VM.StripState(R.Mode0(st))), 0n),
-          Equal.cong(Cr.Cir.State, Bool, w => Nat.is_eq(R.Stat(w), 0n),
-            VM.StripState(R.Mode0(st)), R.Mode0(VM.StripState(st)), eMode))
-      +hstatMode : {Nat.is_eq(R.Stat(R.Mode0(st)), 0n) == True{} : Bool} =
-        Equal.trans(Bool, Nat.is_eq(R.Stat(R.Mode0(st)), 0n),
-          Nat.is_eq(R.Stat(R.Mode0(VM.StripState(st))), 0n), True{},
-          Equal.trans(Bool, Nat.is_eq(R.Stat(R.Mode0(st)), 0n),
-            Nat.is_eq(R.Stat(VM.StripState(R.Mode0(st))), 0n),
-            Nat.is_eq(R.Stat(R.Mode0(VM.StripState(st))), 0n), estat1, estat2),
-          hp2)
-      +efs = VM.vm.strip_state_free(st)
-      +efreeSt : {U32.is_zero(Lg.St.free(st)) == True{} : Bool} =
-        Equal.trans(Bool, U32.is_zero(Lg.St.free(st)), U32.is_zero(Lg.St.free(VM.StripState(st))), True{},
-          Equal.cong(U32, Bool, w => U32.is_zero(w), Lg.St.free(st), Lg.St.free(VM.StripState(st)),
-            Equal.sym(U32, Lg.St.free(VM.StripState(st)), Lg.St.free(st), efs)), hp3)
-      +h12 = K.bool.and_i(SI.CgMInv(x, meta, R.Mode0(st), s0), Nat.is_eq(R.Stat(R.Mode0(st)), 0n), hcg, hstatMode)
-      K.bool.and_i(SI.CgMInv(x, meta, R.Mode0(st), s0) && Nat.is_eq(R.Stat(R.Mode0(st)), 0n),
-        U32.is_zero(Lg.St.free(st)), h12, hfreeSt)
+  hconj: RI.in.Post(x, i, VM.StripState(st)) &
+    VM.RefMetaOk(x, meta, Lg.St.cells(st))) ->
+  {VM.CgMInv(x, meta, R.Mode0(st), A.AS{False{}, Pg.Program.start(i), []}) &&
+    Nat.is_eq(R.Stat(R.Mode0(st)), 0n) && U32.is_zero(Lg.St.free(st)) == True{} : Bool}:
+  match st hconj:
+    case Cr.Cir.State{+rs, +cells, +free, +next, +first0, +img, +pages, +lim, +input, +out, +outn} Tuple{hp0, +rm}:
+      +s : Cr.Cir.State = Cr.Cir.State{rs, cells, free, next, first0, img, pages, lim, input, out, outn}
+      +s0 : A.AS = A.AS{False{}, Pg.Program.start(i), []}
+      +inv = R.MInv(x, VM.StripState(R.Mode0(s)), s0)
+      +stat = Nat.is_eq(R.Stat(R.Mode0(VM.StripState(s))), 0n)
+      +fr = U32.is_zero(free)
+      +hp : {inv && stat && fr == True{} : Bool} = hp0
+      +h12 = K.bool.and_l(inv && stat, fr, hp)
+      +hcg = VM.vm.cgminv.from_minv(x, meta, R.Mode0(s), s0, rm, K.bool.and_l(inv, stat, h12))
+      +hstat : {Nat.is_eq(R.Stat(R.Mode0(s)), 0n) == True{} : Bool} =
+        %VM.vm.strip_state_stat(R.Mode0(s)) : {Nat.is_eq(_, 0n) == True{} : Bool}
+        K.bool.and_r(inv, stat, h12)
+      +cg = VM.CgMInv(x, meta, R.Mode0(s), s0)
+      +ok = Nat.is_eq(R.Stat(R.Mode0(s)), 0n)
+      K.bool.and_i(cg && ok, fr, K.bool.and_i(cg, ok, hcg, hstat), K.bool.and_r(inv && stat, fr, hp))
 
 def cg.input.spec(
   +p: List<&2, Word(8n)>, +ds: List<&2, Bk.Def>, +i: List<&2, Word(8n)>,
@@ -7254,27 +7218,27 @@ def cg.input.spec(
   +st0 = I.St0(Mc.Mach.regs(), CS.Result.cells(Cg.Cg.compile(ds)), first, k, pg, lim, i)
   +ec = SI.compile.cells_eq(ds)
   +s1 : {I.Start(SI.cells_of(ds, SI.meta(ds)), i, m, k, len, pg, lim, first) == True{} : Bool} =
-    (%ec : {I.Start(SI.cells_of(ds, SI.meta(ds)), i, m, k, len, pg, lim, first) == True{} : Bool}; s)
+    (%ec : {I.Start(_, i, m, k, len, pg, lim, first) == True{} : Bool}; s)
   +s0 : {I.Start(Mc.Img.cells(ds), i, m, k, len, pg, lim, first) == True{} : Bool} =
     (%SI.start.equiv(ds, SI.meta(ds), i, m, k, len, pg, lim, first) :
-      {I.Start(Mc.Img.cells(ds), i, m, k, len, pg, lim, first) == True{} : Bool}; s1)
+      {_ == True{} : Bool}; s1)
   +hVMSt = I.St0(Mc.Mach.regs(), Mc.Img.cells(ds), first, k, pg, lim, i)
-  +hVMtot = RI.R.input.spec(funcs, p, ds, i, m, k, len, pg, lim, first, rd, small, s0)
+  hVMtot = R.input.spec(funcs, p, ds, i, m, k, len, pg, lim, first, rd, small, s0)
   +estrip = SI.strip_state.start(p, ds, i, m, k, len, pg, lim, first, rd, small, s)
-  +P = z => RI.in.Post(x, i, z)
-  +ht0 : Lg.Tot.go(funcs, False{}, Mc.M.input(), VM.StripState(st0), R.Input.budget(first, i), P, Lg.No) =
+  -P = {z => RI.in.Post(x, i, z) : Cr.Cir.State -> Type}
+  ht0 : Lg.Tot.go(funcs, False{}, Mc.M.input(), VM.StripState(st0), R.Input.budget(first, i), P, Lg.No) =
     %Equal.sym(Cr.Cir.State, VM.StripState(st0), hVMSt, estrip) :
-      Lg.Tot.go(funcs, False{}, Mc.M.input(), VM.StripState(st0), R.Input.budget(first, i), P, Lg.No)
+      Lg.Tot.go(funcs, False{}, Mc.M.input(), _, R.Input.budget(first, i), P, Lg.No)
     hVMtot
-  +Q = z => VM.RefMetaOk(x, meta, Lg.St.cells(z))
-  +hQ = VM.vm.tot_lift_strip(funcs, False{}, Mc.M.input(), st0, R.Input.budget(first, i), P, Q, Lg.No,
+  -Q = {z => VM.RefMetaOk(x, meta, Lg.St.cells(z)) : Cr.Cir.State -> Type}
+  hQ = VM.vm.tot_lift_strip(funcs, False{}, Mc.M.input(), st0, R.Input.budget(first, i), P, Q, Lg.No,
     ht0, f => si.input.comm(f, funcs, st0),
     f => si.input.rinv_next(f, funcs, st0, ds, k, first,
       si.input.safe_start(p, ds, i, m, k, len, pg, lim, first, rd, small, s)))
-  +Q1 = z => P(VM.StripState(z)) & Q(z)
-  +Q2 = z => {SI.CgIn(ds, i, k, first, z) == True{} : Bool}
+  -Q1 = {z => P(VM.StripState(z)) & Q(z) : Cr.Cir.State -> Type}
+  -Q2 = {z => {SI.CgIn(ds, i, k, first, z) == True{} : Bool} : Cr.Cir.State -> Type}
   VM.vm.tot_mono(funcs, False{}, Mc.M.input(), st0, R.Input.budget(first, i), Q1, Q2, Lg.No, hQ,
-    z => hz => si.cgin.of_after(ds, i, k, first, z, hz))
+    z => hz => si.cgin.of_after(x, meta, i, z, hz))
 
 def cg.input.mem(
   +p: List<&2, Word(8n)>, +ds: List<&2, Bk.Def>, +i: List<&2, Word(8n)>,
@@ -7292,15 +7256,15 @@ def cg.input.mem(
   +st0 = I.St0(Mc.Mach.regs(), CS.Result.cells(Cg.Cg.compile(ds)), first, k, pg, lim, i)
   +ec = SI.compile.cells_eq(ds)
   +s1 : {I.Start(SI.cells_of(ds, SI.meta(ds)), i, m, k, len, pg, lim, first) == True{} : Bool} =
-    (%ec : {I.Start(SI.cells_of(ds, SI.meta(ds)), i, m, k, len, pg, lim, first) == True{} : Bool}; s)
+    (%ec : {I.Start(_, i, m, k, len, pg, lim, first) == True{} : Bool}; s)
   +s0 : {I.Start(Mc.Img.cells(ds), i, m, k, len, pg, lim, first) == True{} : Bool} =
     (%SI.start.equiv(ds, SI.meta(ds), i, m, k, len, pg, lim, first) :
-      {I.Start(Mc.Img.cells(ds), i, m, k, len, pg, lim, first) == True{} : Bool}; s1)
+      {_ == True{} : Bool}; s1)
   +estrip = SI.strip_state.start(p, ds, i, m, k, len, pg, lim, first, rd, small, s)
   +hcomm = si.input.comm(f, funcs, st0)
   +e_strip_out = Equal.cong(Cr.Cir.Out, Cr.Cir.Out, VM.StripOut,
     Cr.Cir.exec.go(f, funcs, False{}, Mc.M.input(), st0), Cr.Cir.Out.next{st},
-    (%e : {Cr.Cir.exec.go(f, funcs, False{}, Mc.M.input(), st0) == Cr.Cir.Out.next{st} : Cr.Cir.Out}; e))
+    e)
   +e_at_strip0 : {Cr.Cir.exec.go(f, funcs, False{}, Mc.M.input(), VM.StripState(st0)) ==
       Cr.Cir.Out.next{VM.StripState(st)} : Cr.Cir.Out} =
     Equal.trans(Cr.Cir.Out, Cr.Cir.exec.go(f, funcs, False{}, Mc.M.input(), VM.StripState(st0)),
@@ -7320,61 +7284,11 @@ def cg.input.mem(
           VM.StripState(st0), hVMSt, estrip)),
       e_at_strip0)
   +hb = Me.input.mem.with(funcs, p, ds, i, m, k, len, pg, lim, first, n, rd, small, s0, f, VM.StripState(st), eVM)
-  +hstat0 = K.bool.and_l(Nat.is_le(Me.Stat(R.Mode0(VM.StripState(st))), 6144n),
-    Nat.is_le(Me.Mem.cells(R.Mode0(VM.StripState(st))),
-      Me.Peak(ds, Me.Stat(R.Mode0(VM.StripState(st))), Pg.Program.largest(p, i, n))), hb)
-  +hmem0 = K.bool.and_r(Nat.is_le(Me.Stat(R.Mode0(VM.StripState(st))), 6144n),
-    Nat.is_le(Me.Mem.cells(R.Mode0(VM.StripState(st))),
-      Me.Peak(ds, Me.Stat(R.Mode0(VM.StripState(st))), Pg.Program.largest(p, i, n))), hb)
-  +em = VM.vm.strip_state_mode0(st)
-  +emode : {R.Mode0(VM.StripState(st)) == VM.StripState(R.Mode0(st)) : Cr.Cir.State} =
-    Equal.sym(Cr.Cir.State, VM.StripState(R.Mode0(st)), R.Mode0(VM.StripState(st)), em)
-  +estat : {Me.Stat(R.Mode0(VM.StripState(st))) == Me.Stat(R.Mode0(st)) : Nat} =
-    Equal.trans(Nat, Me.Stat(R.Mode0(VM.StripState(st))), Me.Stat(VM.StripState(R.Mode0(st))),
-      Me.Stat(R.Mode0(st)),
-      Equal.cong(Cr.Cir.State, Nat, z => Me.Stat(z), R.Mode0(VM.StripState(st)),
-        VM.StripState(R.Mode0(st)), emode),
-      VM.vm.strip_state_stat(R.Mode0(st)))
-  +emcells : {Me.Mem.cells(R.Mode0(VM.StripState(st))) == Me.Mem.cells(R.Mode0(st)) : Nat} =
-    Equal.trans(Nat, Me.Mem.cells(R.Mode0(VM.StripState(st))), Me.Mem.cells(VM.StripState(R.Mode0(st))),
-      Me.Mem.cells(R.Mode0(st)),
-      Equal.cong(Cr.Cir.State, Nat, z => Me.Mem.cells(z), R.Mode0(VM.StripState(st)),
-        VM.StripState(R.Mode0(st)), emode),
-      VM.vm.strip_state_mem_cells(R.Mode0(st)))
-  +hstat : {Nat.is_le(Me.Stat(R.Mode0(st)), 6144n) == True{} : Bool} =
-    Equal.trans(Bool, Nat.is_le(Me.Stat(R.Mode0(st)), 6144n),
-      Nat.is_le(Me.Stat(R.Mode0(VM.StripState(st))), 6144n), True{},
-      Equal.sym(Bool, Nat.is_le(Me.Stat(R.Mode0(VM.StripState(st))), 6144n),
-        Nat.is_le(Me.Stat(R.Mode0(st)), 6144n),
-        Equal.cong(Nat, Bool, z => Nat.is_le(z, 6144n), Me.Stat(R.Mode0(VM.StripState(st))),
-          Me.Stat(R.Mode0(st)), estat)), hstat0)
-  +hcells_le : {Nat.is_le(Me.Mem.cells(R.Mode0(st)),
-      Me.Peak(ds, Me.Stat(R.Mode0(VM.StripState(st))), Pg.Program.largest(p, i, n))) == True{} : Bool} =
-    Equal.trans(Bool,
-      Nat.is_le(Me.Mem.cells(R.Mode0(st)), Me.Peak(ds, Me.Stat(R.Mode0(VM.StripState(st))), Pg.Program.largest(p, i, n))),
-      Nat.is_le(Me.Mem.cells(R.Mode0(VM.StripState(st))), Me.Peak(ds, Me.Stat(R.Mode0(VM.StripState(st))), Pg.Program.largest(p, i, n))),
-      True{},
-      Equal.sym(Bool,
-        Nat.is_le(Me.Mem.cells(R.Mode0(VM.StripState(st))), Me.Peak(ds, Me.Stat(R.Mode0(VM.StripState(st))), Pg.Program.largest(p, i, n))),
-        Nat.is_le(Me.Mem.cells(R.Mode0(st)), Me.Peak(ds, Me.Stat(R.Mode0(VM.StripState(st))), Pg.Program.largest(p, i, n))),
-        Equal.cong(Nat, Bool, z => Nat.is_le(z, Me.Peak(ds, Me.Stat(R.Mode0(VM.StripState(st))), Pg.Program.largest(p, i, n))),
-          Me.Mem.cells(R.Mode0(VM.StripState(st))), Me.Mem.cells(R.Mode0(st)), emcells)),
-      hmem0)
-  +hpeak = Equal.cong(Nat, Nat, z => Me.Peak(ds, z, Pg.Program.largest(p, i, n)),
-    Me.Stat(R.Mode0(VM.StripState(st))), Me.Stat(R.Mode0(st)), estat)
-  +hmem : {Nat.is_le(Me.Mem.cells(R.Mode0(st)),
-      Me.Peak(ds, Me.Stat(R.Mode0(st)), Pg.Program.largest(p, i, n))) == True{} : Bool} =
-    Equal.trans(Bool,
-      Nat.is_le(Me.Mem.cells(R.Mode0(st)), Me.Peak(ds, Me.Stat(R.Mode0(st)), Pg.Program.largest(p, i, n))),
-      Nat.is_le(Me.Mem.cells(R.Mode0(st)), Me.Peak(ds, Me.Stat(R.Mode0(VM.StripState(st))), Pg.Program.largest(p, i, n))),
-      True{},
-      Equal.sym(Bool,
-        Nat.is_le(Me.Mem.cells(R.Mode0(st)), Me.Peak(ds, Me.Stat(R.Mode0(VM.StripState(st))), Pg.Program.largest(p, i, n))),
-        Nat.is_le(Me.Mem.cells(R.Mode0(st)), Me.Peak(ds, Me.Stat(R.Mode0(st)), Pg.Program.largest(p, i, n))),
-        Equal.cong(Nat, Bool, z => Nat.is_le(Me.Mem.cells(R.Mode0(st)), z),
-          Me.Peak(ds, Me.Stat(R.Mode0(VM.StripState(st))), Pg.Program.largest(p, i, n)),
-          Me.Peak(ds, Me.Stat(R.Mode0(st)), Pg.Program.largest(p, i, n)), hpeak)),
-      hcells_le)
-  K.bool.and_i(Nat.is_le(Me.Stat(R.Mode0(st)), 6144n),
-    Nat.is_le(Me.Mem.cells(R.Mode0(st)), Me.Peak(ds, Me.Stat(R.Mode0(st)), Pg.Program.largest(p, i, n))),
-    hstat, hmem)
+  %VM.vm.strip_state_stat(R.Mode0(st)) :
+    {Nat.is_le(_, 6144n) && Nat.is_le(Me.Mem.cells(R.Mode0(st)), Me.Peak(ds, _, Pg.Program.largest(p, i, n))) == True{} : Bool}
+  %VM.vm.strip_state_mem_cells(R.Mode0(st)) :
+    {Nat.is_le(Me.Stat(VM.StripState(R.Mode0(st))), 6144n) &&
+      Nat.is_le(_, Me.Peak(ds, Me.Stat(VM.StripState(R.Mode0(st))), Pg.Program.largest(p, i, n))) == True{} : Bool}
+  %Equal.sym(Cr.Cir.State, VM.StripState(R.Mode0(st)), R.Mode0(VM.StripState(st)), VM.vm.strip_state_mode0(st)) :
+    {Nat.is_le(Me.Stat(_), 6144n) && Nat.is_le(Me.Mem.cells(_), Me.Peak(ds, Me.Stat(_), Pg.Program.largest(p, i, n))) == True{} : Bool}
+  hb
