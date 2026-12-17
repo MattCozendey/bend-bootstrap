@@ -955,6 +955,12 @@ def sb.ctxok(
 # 8. The tree theorem (Cg.tree on a def's case tree follows ST.BodyOk)
 # =============================================================================
 
+# the case-tree names of a def body are known (open)
+def sb.names(+ds: List<&2, Bk.Def>, +im: U32, +first: U32, +k: List<&2, Word(8n)>, +T: Bk.Term, +v: Bk.Term, +o: Bool,
+  +hdef: {El.Book.get(ds, k) == Some{Bk.Def{k, T, v, o}} : Maybe<Bk.Def>}) ->
+  {STM.stm.NamesOk(Hp.Cx.ks(I.Cx.of(ds, im, first)), v) == True{} : Bool}:
+  ?TODO
+
 def sb.tree.top(
   +x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>,
   +k: List<&2, Word(8n)>, +at: U32, +smeta: U32, +ar: Nat, +qm: U32,
@@ -963,7 +969,7 @@ def sb.tree.top(
   +htree: {Cg.Cg.tres.out(Cg.Cg.tree(128n, Cg.Cg.Ctx{k, at, smeta, ar, qm, ids, refs, rc, cmeta, consts, cg},
       Nil{}, Nil{}, Nil{}, 0n, Cg.Cg.r.first(ar), Cg.Cg.TTask.tree{v})) ==
       Some{Cg.Cg.Out{body, mr, dp, cf, ue, ul, hnt}} : Maybe<&2, Cg.Cg.Out>},
-  +fx: STM.Fx<x, meta, extra, Cg.Cg.Ctx{k, at, smeta, ar, qm, ids, refs, rc, cmeta, consts, cg}, v>
+  +fx: STM.STM.Fx<x, meta, extra, Cg.Cg.Ctx{k, at, smeta, ar, qm, ids, refs, rc, cmeta, consts, cg}, v>
 ) -> ST.BodyOk(x, meta, extra, Cg.Cg.nat_max(mr, Cg.Cg.r.first(ar)), k, ar, qm, ul, body):
   STM.stm.top(x, meta, extra, Cg.Cg.Ctx{k, at, smeta, ar, qm, ids, refs, rc, cmeta, consts, cg}, v, fx,
     body, mr, dp, cf, ue, ul, hnt, htree)
@@ -1011,13 +1017,13 @@ def sb.req.bodyok(
         Prf.pack_info.qmask(cid, ar, qm, dp, Bool.not(ue), hnt, SL.sl.cid_lt8192(cid, hlt), h4, hqm)
       +ctx : Cg.Cg.Ctx = Cg.Cg.Ctx{k, at, Cg.Cg.pack_meta(cid, ar, qm), ar, qm, SL.sl.ids(ds), SL.sl.refs(ds), SL.sl.rc(ds),
         cmeta, SL.sl.consts(ds), cg}
-      +kb : STM.Kit<x, meta, extra, ctx> = STM.Kit{st0 => nregs => L => rs => sp => fs => +hh =>
+      +kb : STM.STM.Kit<x, meta, extra, ctx> = STM.STM.Kit{st0 => nregs => L => rs => sp => fs => +hh =>
         (sb.inc_ss(extra), (sb.dec_ss(extra), (sb.make_ss(extra),
           sb.ctxok(p, ds, im, first, meta, rd, small, ek, i, r, k, T, oo, v, at, cid, cg, cmeta, reqs, ar, qm,
             elen, hp, hcg, hsig, htk, hdef, href, hml, cb, st0, nregs, L, rs, sp, fs, hh))))}
       +bb : SBT.BB<x, meta, extra, Cg.Cg.nat_max(mr, Cg.Cg.r.first(ar)), k, ar, qm, ul, body> =
         SBT.BB{sb.tree.top(x, meta, extra, k, at, Cg.Cg.pack_meta(cid, ar, qm), ar, qm, SL.sl.ids(ds), SL.sl.refs(ds), SL.sl.rc(ds),
-          cmeta, SL.sl.consts(ds), cg, v, body, mr, dp, cf, ue, ul, hnt, htree, STM.Fx{k, T, oo, hdef, kb})}
+          cmeta, SL.sl.consts(ds), cg, v, body, mr, dp, cf, ue, ul, hnt, htree, STM.STM.Fx{k, T, oo, hdef, h4, sb.names(ds, im, first, k, T, v, oo, hdef), kb})}
       %Equal.sym(SL.SL.Req, r, SL.SL.Req{cid, k, ar, Cg.Cg.info.qmask(info), ul, body, mr}, er) : SL.sl.BodyOk(x, meta, extra, _)
       %Equal.sym(U32, Cg.Cg.info.qmask(info), qm, eqm) : SL.sl.BodyOk(x, meta, extra, SL.SL.Req{cid, k, ar, _, ul, body, mr})
       +n => sb.copies(n, x, meta, extra, Cg.Cg.nat_max(mr, Cg.Cg.r.first(ar)), k, ar, qm, ul, body, bb)

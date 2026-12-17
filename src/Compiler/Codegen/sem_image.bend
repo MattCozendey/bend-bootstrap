@@ -2983,6 +2983,71 @@ def si.low.start(+ds: List<&2, Bk.Def>, +meta: Mc.Img.Trie, +k: U32, +first: U32
     {Hp.ImgOK.cg(x, VM.StripCells(m1)) == True{} : Bool}}
   IP.img.cg.low_of_strip(x, m1, VM.StripCells(m1), hcg1, VM.vm.strip_sr(x, m1))
 
+# (image) a Ref cell's meta, from VM.RefMetaOk, as Hp.ImgOK.mb.refmeta
+def si.cg.mb_ref(+x: Hp.Cx, +meta: Mc.Img.Trie, +m: Cr.Cir.Cells, +c: U32, mt: Maybe<&2, Bk.Term>,
+  +e: {Hp.V.img.at(Hp.Cx.img(x), c) == mt : Maybe<&2, Bk.Term>},
+  +rm: VM.RefMetaOk(x, meta, m),
+  +hnz: {Bool.not(U32.is_zero(c)) == True{} : Bool},
+  +hle: {U32.is_le(c, Hp.Cx.im(x)) == True{} : Bool},
+  +hr: {U32.is_eq(Hp.Tg(m, c), Mc.T.ref()) == True{} : Bool}) ->
+  {Hp.ImgOK.mb.refmeta(meta, Hp.Fd(3n, m, c), mt) == True{} : Bool}:
+  match mt:
+    case None{}:
+      {==}
+    case Some{t}:
+      match t:
+        case Bk.Term.Ref{+k}:
+          VM.vm.ref_meta_at(x, meta, m, c, k, rm, hnz, hle, hr, e)
+        case Bk.Term.Var{_}: {==}
+        case Bk.Term.Ann{_, _}: {==}
+        case Bk.Term.Let{_, _, _}: {==}
+        case Bk.Term.Typ{_}: {==}
+        case Bk.Term.Min{_, _}: {==}
+        case Bk.Term.All{_, _, _}: {==}
+        case Bk.Term.Lam{_, _}: {==}
+        case Bk.Term.App{_, _, _}: {==}
+        case Bk.Term.Sig{_, _, _}: {==}
+        case Bk.Term.Tup{_, _, _}: {==}
+        case Bk.Term.Prj{_}: {==}
+        case Bk.Term.Enu{_}: {==}
+        case Bk.Term.Lab{_}: {==}
+        case Bk.Term.Mat{_, _, _}: {==}
+        case Bk.Term.Efq{}: {==}
+        case Bk.Term.Eql{_, _, _}: {==}
+        case Bk.Term.Rfl{}: {==}
+        case Bk.Term.Rwt{_, _, _}: {==}
+
+def si.cg.rbox.rm(+x: Hp.Cx, +meta: Mc.Img.Trie, +m0: Cr.Cir.Cells, +m: Cr.Cir.Cells, +rm: VM.RefMetaOk(x, meta, m)) ->
+  IP.img.cg.RBox<x, meta, m0, m>:
+  IP.img.cg.RBox{+c => +hlo => +hle => +e0 =>
+    +mt = Hp.V.img.at(Hp.Cx.img(x), c)
+    +etg = Equal.cong(U32, U32, z => U32.and(z, 63), Hp.Fd(0n, m, c), Hp.Fd(0n, m0, c), e0)
+    K.bool.case(U32.is_eq(Hp.Tg(m0, c), Mc.T.ref()),
+      {Bool.not(U32.is_eq(Hp.Tg(m0, c), Mc.T.ref())) || Hp.ImgOK.mb.refmeta(meta, Hp.Fd(3n, m, c), mt) == True{} : Bool},
+      +hr0 =>
+        +hr = {(%Equal.sym(U32, Hp.Tg(m, c), Hp.Tg(m0, c), etg) : {U32.is_eq(_, Mc.T.ref()) == True{} : Bool}; hr0) :
+          {U32.is_eq(Hp.Tg(m, c), Mc.T.ref()) == True{} : Bool}}
+        +hnz = K.bool.not_f(U32.is_zero(c), IP.st.nz.to(c, hlo))
+        %Equal.sym(Bool, U32.is_eq(Hp.Tg(m0, c), Mc.T.ref()), True{}, hr0) :
+          {Bool.not(_) || Hp.ImgOK.mb.refmeta(meta, Hp.Fd(3n, m, c), mt) == True{} : Bool}
+        si.cg.mb_ref(x, meta, m, c, mt, {==}, rm, hnz, hle, hr),
+      +hn0 =>
+        %Equal.sym(Bool, U32.is_eq(Hp.Tg(m0, c), Mc.T.ref()), False{}, hn0) :
+          {Bool.not(_) || Hp.ImgOK.mb.refmeta(meta, Hp.Fd(3n, m, c), mt) == True{} : Bool}
+        {==})}
+
+# low, and the Ref cells' meta (CgMeta), give cg
+def si.cg.of_rm(+x: Hp.Cx, +m: Cr.Cir.Cells,
+  +hl: {Hp.ImgOK.low(x, m) == True{} : Bool},
+  +rm: VM.RefMetaOk(x, Hp.CgMeta(Hp.Cx.ds(x)), m)) -> {Hp.ImgOK.cg(x, m) == True{} : Bool}:
+  +rm2 = rm
+  +p1 = U32.is_le(307, Hp.Cx.im(x))
+  +p2 = VM.TblF3Low(25n, Mc.I.table(), m)
+  +p3 = VM.RefMetaOk.go(Hp.Cx.img(x), x, Hp.CgMeta(Hp.Cx.ds(x)), m, 0n)
+  +h307 = IP.img.u32.le_le(307, Hp.Cx.im(x), K.bool.and_l(p1, p2, K.bool.and_l(p1 && p2, p3, rm2)))
+  IP.img.cg.pair_meta(x, Hp.CgMeta(Hp.Cx.ds(x)), Mc.Img.Trie.none{}, Hp.ImgOK.img0(x), m,
+    si.cg.rbox.rm(x, Hp.CgMeta(Hp.Cx.ds(x)), Hp.ImgOK.img0(x), m, rm), h307, hl)
+
 # Theorem 1a: SS.ImgOK at initial load of SI.cells_of(ds, meta)
 def SI.img_ok.start(
   +p: List<&2, Word(8n)>, +ds: List<&2, Bk.Def>, +meta: Mc.Img.Trie, +i: List<&2, Word(8n)>,
@@ -7193,20 +7258,96 @@ def si.input.safe_start(
   +hfree : {U32.is_zero(0) == True{} : Bool} = {==}
   si.safe.of(x, SI.meta(ds), st0, rm, hkf, hfree)
 
+# (image) the image facts that the VM invariant gives: the image is cg, Mach.regs registers
+def si.minv.fix(+x: Hp.Cx, +sts: Cr.Cir.State, s: A.AS, +h: {R.MInv(x, sts, s) == True{} : Bool}) ->
+  {Hp.Fix(x, sts) == True{} : Bool}:
+  match s:
+    case A.AS{+ret, +t, +fs}:
+      +L = Hp.V.Live(sts)
+      +rs : List<&2, Hp.Rt> = [Hp.Rt{Lg.St.reg(sts, Mc.R.focus()), 0n, t}]
+      +h2 = K.bool.and_r(R.MInv.mode(sts, ret), Hp.H(x, sts, L, rs, fs, []), h)
+      +q1 = Hp.Room(x, sts, L)
+      +q2 = Hp.Cnt(Lg.St.cells(sts), L, rs)
+      +q3 = Hp.Clo(x, sts, L)
+      +q4 = Hp.Rts(rs, x, sts)
+      +q5 = Hp.Frs(fs, x, sts)
+      +q6 = Hp.Chs([], x, sts)
+      +q7 = Hp.Cov(x, sts, L, rs, fs, [])
+      +hroom = K.bool.and_l(q1, q2, K.bool.and_l(q1 && q2, q3, K.bool.and_l(q1 && q2 && q3, q4,
+        K.bool.and_l(q1 && q2 && q3 && q4, q5, K.bool.and_l(q1 && q2 && q3 && q4 && q5, q6,
+          K.bool.and_l(q1 && q2 && q3 && q4 && q5 && q6, q7, h2))))))
+      K.bool.and_r(Hp.Part(x, sts, L), Hp.Fix(x, sts), hroom)
+
+def si.fix.img(+x: Hp.Cx, +sts: Cr.Cir.State, +hfix: {Hp.Fix(x, sts) == True{} : Bool}) ->
+  {Hp.ImgOK(x, Lg.St.cells(sts)) == True{} : Bool}:
+  +f1 = Hp.ImgOK(x, Lg.St.cells(sts))
+  +f2 = U32.is_eq(Hp.Cx.im(x), Lg.St.image(sts))
+  +f3 = U32.is_eq(Hp.Cx.fi(x), Lg.St.first(sts))
+  +f4 = U32.is_lt(Hp.Cx.im(x), Hp.Cx.fi(x))
+  +f5 = U32.is_le(Hp.Cx.fi(x), Lg.St.next(sts))
+  +f6 = U32.is_le(Lg.St.next(sts), 268435456)
+  +f7 = Nat.is_eq(Lg.St.nregs(sts), Mc.Mach.regs())
+  +f8 = U32.is_zero(Lg.St.outn(sts))
+  +f9 = Hp.V.no_out(Lg.St.out(sts))
+  +f10 = U32.is_zero(Lg.St.free(sts)) || Cr.Cir.is_cell(Lg.St.free(sts), Lg.St.image(sts), Lg.St.first(sts), Lg.St.next(sts))
+  K.bool.and_l(f1, f2, K.bool.and_l(f1 && f2, f3, K.bool.and_l(f1 && f2 && f3, f4, K.bool.and_l(f1 && f2 && f3 && f4, f5,
+    K.bool.and_l(f1 && f2 && f3 && f4 && f5, f6, K.bool.and_l(f1 && f2 && f3 && f4 && f5 && f6, f7,
+      K.bool.and_l(f1 && f2 && f3 && f4 && f5 && f6 && f7, f8, K.bool.and_l(f1 && f2 && f3 && f4 && f5 && f6 && f7 && f8, f9,
+        K.bool.and_l(f1 && f2 && f3 && f4 && f5 && f6 && f7 && f8 && f9, f10, hfix)))))))))
+
+def si.fix.nregs(+x: Hp.Cx, +sts: Cr.Cir.State, +hfix: {Hp.Fix(x, sts) == True{} : Bool}) ->
+  {Nat.is_eq(Lg.St.nregs(sts), Mc.Mach.regs()) == True{} : Bool}:
+  +f1 = Hp.ImgOK(x, Lg.St.cells(sts))
+  +f2 = U32.is_eq(Hp.Cx.im(x), Lg.St.image(sts))
+  +f3 = U32.is_eq(Hp.Cx.fi(x), Lg.St.first(sts))
+  +f4 = U32.is_lt(Hp.Cx.im(x), Hp.Cx.fi(x))
+  +f5 = U32.is_le(Hp.Cx.fi(x), Lg.St.next(sts))
+  +f6 = U32.is_le(Lg.St.next(sts), 268435456)
+  +f7 = Nat.is_eq(Lg.St.nregs(sts), Mc.Mach.regs())
+  +f8 = U32.is_zero(Lg.St.outn(sts))
+  +f9 = Hp.V.no_out(Lg.St.out(sts))
+  +f10 = U32.is_zero(Lg.St.free(sts)) || Cr.Cir.is_cell(Lg.St.free(sts), Lg.St.image(sts), Lg.St.first(sts), Lg.St.next(sts))
+  K.bool.and_r(f1 && f2 && f3 && f4 && f5 && f6, f7,
+    K.bool.and_l(f1 && f2 && f3 && f4 && f5 && f6 && f7, f8, K.bool.and_l(f1 && f2 && f3 && f4 && f5 && f6 && f7 && f8, f9,
+      K.bool.and_l(f1 && f2 && f3 && f4 && f5 && f6 && f7 && f8 && f9, f10, hfix))))
+
+# on a real state st whose strip holds the VM invariant, and whose Ref cells carry CgMeta: the image is cg
+def si.cg.of_strip_minv(+x: Hp.Cx, +st: Cr.Cir.State, s: A.AS,
+  +h: {R.MInv(x, VM.StripState(st), s) == True{} : Bool},
+  +rm: VM.RefMetaOk(x, Hp.CgMeta(Hp.Cx.ds(x)), Lg.St.cells(st))) ->
+  {Hp.ImgOK.cg(x, Lg.St.cells(st)) && Nat.is_eq(Lg.St.nregs(st), Mc.Mach.regs()) == True{} : Bool}:
+  +hfix = si.minv.fix(x, VM.StripState(st), s, h)
+  +m = Lg.St.cells(st)
+  +ec = VM.vm.strip_st_cells(Lg.St.regs(st), st)
+  +es = VM.vm.strip_state_eq(st)
+  +himg0 = si.fix.img(x, VM.StripState(st), hfix)
+  +himg1 = {(%es : {Hp.ImgOK(x, Lg.St.cells(_)) == True{} : Bool}; himg0) :
+    {Hp.ImgOK(x, Lg.St.cells(VM.StripStateRegs(Lg.St.regs(st), st))) == True{} : Bool}}
+  +himg = {(%ec : {Hp.ImgOK(x, _) == True{} : Bool}; himg1) : {Hp.ImgOK(x, VM.StripCells(m)) == True{} : Bool}}
+  +hlow = IP.img.cg.low_of_strip(x, m, VM.StripCells(m), IP.img.cg.of_imgok(x, VM.StripCells(m), himg), VM.vm.strip_sr(x, m))
+  +hnr = {(%VM.vm.strip_state_nregs(st) : {Nat.is_eq(_, Mc.Mach.regs()) == True{} : Bool}; si.fix.nregs(x, VM.StripState(st), hfix)) :
+    {Nat.is_eq(Lg.St.nregs(st), Mc.Mach.regs()) == True{} : Bool}}
+  K.bool.and_i(Hp.ImgOK.cg(x, m), Nat.is_eq(Lg.St.nregs(st), Mc.Mach.regs()), si.cg.of_rm(x, m, hlow, rm), hnr)
+
 # --- Input post -> CgIn and the two Codegen input obligations ---
+
+# the image facts on the real state: the image is cg, Mach.regs registers
+def SI.CgIn.img(+x: Hp.Cx, +st: Cr.Cir.State) -> Bool:
+  Hp.ImgOK.cg(x, Lg.St.cells(st)) && Nat.is_eq(Lg.St.nregs(st), Mc.Mach.regs())
 
 def SI.CgIn(+ds: List<&2, Bk.Def>, +i: List<&2, Word(8n)>, +k: U32, +first: U32, +st: Cr.Cir.State) -> Bool:
   VM.CgMInv(I.Cx.of(ds, k, first), SI.meta(ds), R.Mode0(st), A.AS{False{}, Pg.Program.start(i), []}) &&
-    Nat.is_eq(R.Stat(R.Mode0(st)), 0n) && U32.is_zero(Lg.St.free(st))
+    Nat.is_eq(R.Stat(R.Mode0(st)), 0n) && U32.is_zero(Lg.St.free(st)) && SI.CgIn.img(I.Cx.of(ds, k, first), R.Mode0(st))
 
-def si.cgin.of_after(+x: Hp.Cx, +meta: Mc.Img.Trie, +i: List<&2, Word(8n)>,
+def si.cgin.of_after(+x: Hp.Cx, +i: List<&2, Word(8n)>,
   st: Cr.Cir.State,
   hconj: RI.in.Post(x, i, VM.StripState(st)) &
-    VM.RefMetaOk(x, meta, Lg.St.cells(st))) ->
-  {VM.CgMInv(x, meta, R.Mode0(st), A.AS{False{}, Pg.Program.start(i), []}) &&
-    Nat.is_eq(R.Stat(R.Mode0(st)), 0n) && U32.is_zero(Lg.St.free(st)) == True{} : Bool}:
+    VM.RefMetaOk(x, Hp.CgMeta(Hp.Cx.ds(x)), Lg.St.cells(st))) ->
+  {VM.CgMInv(x, Hp.CgMeta(Hp.Cx.ds(x)), R.Mode0(st), A.AS{False{}, Pg.Program.start(i), []}) &&
+    Nat.is_eq(R.Stat(R.Mode0(st)), 0n) && U32.is_zero(Lg.St.free(st)) && SI.CgIn.img(x, R.Mode0(st)) == True{} : Bool}:
   match st hconj:
     case Cr.Cir.State{+rs, +cells, +free, +next, +first0, +img, +pages, +lim, +input, +out, +outn} Tuple{hp0, +rm}:
+      +meta = Hp.CgMeta(Hp.Cx.ds(x))
       +s : Cr.Cir.State = Cr.Cir.State{rs, cells, free, next, first0, img, pages, lim, input, out, outn}
       +s0 : A.AS = A.AS{False{}, Pg.Program.start(i), []}
       +inv = R.MInv(x, VM.StripState(R.Mode0(s)), s0)
@@ -7220,7 +7361,9 @@ def si.cgin.of_after(+x: Hp.Cx, +meta: Mc.Img.Trie, +i: List<&2, Word(8n)>,
         K.bool.and_r(inv, stat, h12)
       +cg = VM.CgMInv(x, meta, R.Mode0(s), s0)
       +ok = Nat.is_eq(R.Stat(R.Mode0(s)), 0n)
-      K.bool.and_i(cg && ok, fr, K.bool.and_i(cg, ok, hcg, hstat), K.bool.and_r(inv && stat, fr, hp))
+      +himg = si.cg.of_strip_minv(x, R.Mode0(s), s0, K.bool.and_l(inv, stat, h12), rm)
+      K.bool.and_i(cg && ok && fr, SI.CgIn.img(x, R.Mode0(s)),
+        K.bool.and_i(cg && ok, fr, K.bool.and_i(cg, ok, hcg, hstat), K.bool.and_r(inv && stat, fr, hp)), himg)
 
 def cg.input.spec(
   +p: List<&2, Word(8n)>, +ds: List<&2, Bk.Def>, +i: List<&2, Word(8n)>,
@@ -7257,7 +7400,7 @@ def cg.input.spec(
   -Q1 = {z => P(VM.StripState(z)) & Q(z) : Cr.Cir.State -> Type}
   -Q2 = {z => {SI.CgIn(ds, i, k, first, z) == True{} : Bool} : Cr.Cir.State -> Type}
   VM.vm.tot_mono(funcs, False{}, Mc.M.input(), st0, R.Input.budget(first, i), Q1, Q2, Lg.No, hQ,
-    z => hz => si.cgin.of_after(x, meta, i, z, hz))
+    z => hz => si.cgin.of_after(x, i, z, hz))
 
 def cg.input.mem(
   +p: List<&2, Word(8n)>, +ds: List<&2, Bk.Def>, +i: List<&2, Word(8n)>,

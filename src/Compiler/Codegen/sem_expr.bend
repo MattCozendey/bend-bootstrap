@@ -3659,6 +3659,7 @@ law se.op.env_ok_frame:
   for +hag: {I.ImgOK.agree(x, Lg.St.cells(st1), Lg.St.cells(st2)) == True{} : Bool}
   for +hh2: {SS.CgH(x, meta, nregs, st2, L2, rs2, sp, fs, []) == True{} : Bool}
   for +hdisj: {se.disj_list(SS.EnvItems.regs(es), ws) == True{} : Bool}
+  for hroot: se.EnvRooted(es, st2, rs2)
   {SS.EnvOk(x, meta, ar, nr2, st2, L2, es) == True{} : Bool}
 
 law se.op.env_ok_cons:
@@ -5400,8 +5401,222 @@ def se.op.env_ok_cons(x, meta, nregs, ar, nr, r, live, t, st, L, es, rs, sp, fs,
       hv),
     he)
 
+# env_ok_frame: an env item whose (cell, term) is a root of the frame's roots
+# ------------------------------------------------------------------
+
+def se.RtIn(rs: List<&2, Hp.Rt>, +c: U32, +t: Bk.Term) -> Type:
+  match rs:
+    case Nil{}:
+      Empty
+    case Con{+rt, rest}:
+      Or({rt == Hp.Rt{c, 0n, t} : Hp.Rt}, se.RtIn(rest, c, t))
+
+def se.EnvRooted(es: List<&2, SS.EnvItem>, +st: Cr.Cir.State, +rs: List<&2, Hp.Rt>) -> Type:
+  match es:
+    case Nil{}:
+      Unit
+    case Con{SS.EnvItem{+r, _, +t}, rest}:
+      se.RtIn(rs, Lg.St.reg(st, r), t) & se.EnvRooted(rest, st, rs)
+
+def se.rt.facts(rt: Hp.Rt, +x: Hp.Cx, +meta: Mc.Img.Trie, +st: Cr.Cir.State) -> Bool:
+  match rt:
+    case Hp.Rt{+c, +d, +t}:
+      (Hp.V.own(x, st, c) || Hp.V.img(x, Lg.St.cells(st), c)) &&
+        Cr.Cir.is_cell(c, Lg.St.image(st), Lg.St.first(st), Lg.St.next(st)) &&
+        SS.V.held.at(x, meta, st, c, d, t)
+
+def se.rt.cells(rt: Hp.Rt, +st: Cr.Cir.State) -> List<&2, U32>:
+  match rt:
+    case Hp.Rt{+c, _, _}:
+      Hp.V.cells(U32.to_nat(Lg.St.next(st)), Lg.St.cells(st), c)
+
+def se.rtin.facts(rs: List<&2, Hp.Rt>, +c: U32, +t: Bk.Term, +x: Hp.Cx, +meta: Mc.Img.Trie, +st: Cr.Cir.State,
+  +hR: {SS.Rts(rs, x, meta, st) == True{} : Bool}, hin: se.RtIn(rs, c, t)) ->
+  {se.rt.facts(Hp.Rt{c, 0n, t}, x, meta, st) == True{} : Bool}:
+  match rs:
+    case Nil{}:
+      Empty.absurd({se.rt.facts(Hp.Rt{c, 0n, t}, x, meta, st) == True{} : Bool}, hin)
+    case Con{Hp.Rt{+c1, +d1, +t1}, +rest}:
+      match hin:
+        case Inl{e}:
+          %e : {se.rt.facts(_, x, meta, st) == True{} : Bool};
+          K.bool.and_l(se.rt.facts(Hp.Rt{c1, d1, t1}, x, meta, st), SS.Rts(rest, x, meta, st), hR)
+        case Inr{h2}:
+          se.rtin.facts(rest, c, t, x, meta, st, K.bool.and_r(se.rt.facts(Hp.Rt{c1, d1, t1}, x, meta, st), SS.Rts(rest, x, meta, st), hR), h2)
+
+def se.all_in_app_r(xs: List<&2, U32>, +ys: List<&2, U32>, +x: Hp.Cx, +st: Cr.Cir.State, +L: List<&2, U32>,
+  +h: {Hp.V.all.in(List.append(&2, U32, xs, ys), x, st, L) == True{} : Bool}) ->
+  {Hp.V.all.in(ys, x, st, L) == True{} : Bool}:
+  match xs:
+    case Nil{}:
+      h
+    case Con{+c, +rest}:
+      se.all_in_app_r(rest, ys, x, st, L,
+        K.bool.and_r(Hp.V.in(x, st, L, c), Hp.V.all.in(List.append(&2, U32, rest, ys), x, st, L), h))
+
+def se.rtin.both(rs: List<&2, Hp.Rt>, +c: U32, +t: Bk.Term, +x: Hp.Cx, +meta: Mc.Img.Trie, +st: Cr.Cir.State, +L: List<&2, U32>,
+  +hR: {SS.Rts(rs, x, meta, st) == True{} : Bool},
+  +hA: {Hp.V.all.in(Hp.Rts.cells(rs, st), x, st, L) == True{} : Bool}, hin: se.RtIn(rs, c, t)) ->
+  {se.rt.facts(Hp.Rt{c, 0n, t}, x, meta, st) && Hp.V.all.in(se.rt.cells(Hp.Rt{c, 0n, t}, st), x, st, L) == True{} : Bool}:
+  match rs:
+    case Nil{}:
+      Empty.absurd({se.rt.facts(Hp.Rt{c, 0n, t}, x, meta, st) && Hp.V.all.in(se.rt.cells(Hp.Rt{c, 0n, t}, st), x, st, L) == True{} : Bool}, hin)
+    case Con{Hp.Rt{+c1, +d1, +t1}, +rest}:
+      match hin:
+        case Inl{e}:
+          %e : {se.rt.facts(_, x, meta, st) && Hp.V.all.in(se.rt.cells(_, st), x, st, L) == True{} : Bool};
+          K.bool.and_i(se.rt.facts(Hp.Rt{c1, d1, t1}, x, meta, st), Hp.V.all.in(se.rt.cells(Hp.Rt{c1, d1, t1}, st), x, st, L),
+            K.bool.and_l(se.rt.facts(Hp.Rt{c1, d1, t1}, x, meta, st), SS.Rts(rest, x, meta, st), hR),
+            se.all_in_app_l(Hp.V.cells(U32.to_nat(Lg.St.next(st)), Lg.St.cells(st), c1), Hp.Rts.cells(rest, st), x, st, L, hA))
+        case Inr{h2}:
+          se.rtin.both(rest, c, t, x, meta, st, L,
+            K.bool.and_r(se.rt.facts(Hp.Rt{c1, d1, t1}, x, meta, st), SS.Rts(rest, x, meta, st), hR),
+            se.all_in_app_r(Hp.V.cells(U32.to_nat(Lg.St.next(st)), Lg.St.cells(st), c1), Hp.Rts.cells(rest, st), x, st, L, hA), h2)
+
+# V.in of a held cell: it is owned (so in its own subtree) or an image cell
+def se.rtin.cells(rs: List<&2, Hp.Rt>, +c: U32, +t: Bk.Term, +x: Hp.Cx, +st: Cr.Cir.State, +L: List<&2, U32>,
+  +hA: {Hp.V.all.in(Hp.Rts.cells(rs, st), x, st, L) == True{} : Bool}, hin: se.RtIn(rs, c, t)) ->
+  {Hp.V.all.in(se.rt.cells(Hp.Rt{c, 0n, t}, st), x, st, L) == True{} : Bool}:
+  match rs:
+    case Nil{}:
+      Empty.absurd({Hp.V.all.in(se.rt.cells(Hp.Rt{c, 0n, t}, st), x, st, L) == True{} : Bool}, hin)
+    case Con{Hp.Rt{+c1, +d1, +t1}, +rest}:
+      match hin:
+        case Inl{e}:
+          %e : {Hp.V.all.in(se.rt.cells(_, st), x, st, L) == True{} : Bool};
+          se.all_in_app_l(Hp.V.cells(U32.to_nat(Lg.St.next(st)), Lg.St.cells(st), c1), Hp.Rts.cells(rest, st), x, st, L, hA)
+        case Inr{h2}:
+          se.rtin.cells(rest, c, t, x, st, L,
+            se.all_in_app_r(Hp.V.cells(U32.to_nat(Lg.St.next(st)), Lg.St.cells(st), c1), Hp.Rts.cells(rest, st), x, st, L, hA), h2)
+
+def se.vin_of_held(+x: Hp.Cx, +st: Cr.Cir.State, +L: List<&2, U32>, +c: U32,
+  +hoi: {Hp.V.own(x, st, c) || Hp.V.img(x, Lg.St.cells(st), c) == True{} : Bool},
+  +hall: {Hp.V.all.in(Hp.V.cells(U32.to_nat(Lg.St.next(st)), Lg.St.cells(st), c), x, st, L) == True{} : Bool}) ->
+  {Hp.V.in(x, st, L, c) == True{} : Bool}:
+  se.dc.or_elim(Hp.V.own(x, st, c), Hp.V.img(x, Lg.St.cells(st), c), {Hp.V.in(x, st, L, c) == True{} : Bool}, hoi,
+    hown =>
+      +hlt = K.bool.and_r(U32.is_le(Hp.Cx.fi(x), c), U32.is_lt(c, Lg.St.next(st)), hown)
+      se.vin_of_cells(U32.to_nat(Lg.St.next(st)), U32.to_nat(c), x, st, L, c,
+        LgP.lg.u32.rel_lt(c, Lg.St.next(st), se.cmp_lt_ge(U32.cmp(c, Lg.St.next(st)), hlt)), hall),
+    himg => K.bool.or_r(K.Mem(L, c), Hp.V.img(x, Lg.St.cells(st), c), himg))
+
+def se.erv.weaken(+k: Nat, +nr1: Nat, +nr2: Nat, +r: Nat,
+  +hnr: {Nat.is_le(nr1, nr2) == True{} : Bool},
+  +hv: {SS.EnvRegValid(k, nr1, r) == True{} : Bool}) -> {SS.EnvRegValid(k, nr2, r) == True{} : Bool}:
+  K.bool.case(Nat.is_lt(r, k), {SS.EnvRegValid(k, nr2, r) == True{} : Bool},
+    +ht => K.bool.or_l(Nat.is_lt(r, k), Nat.is_le(Cg.Cg.r.first(k), r) && Nat.is_lt(r, nr2), ht),
+    +hf =>
+      +hx : {Nat.is_le(Cg.Cg.r.first(k), r) && Nat.is_lt(r, nr1) == True{} : Bool} =
+        (%hf : {Bool.or(_, Nat.is_le(Cg.Cg.r.first(k), r) && Nat.is_lt(r, nr1)) == True{} : Bool}; hv)
+      +hlt = K.bool.and_r(Nat.is_le(Cg.Cg.r.first(k), r), Nat.is_lt(r, nr1), hx)
+      K.bool.or_r(Nat.is_lt(r, k), Nat.is_le(Cg.Cg.r.first(k), r) && Nat.is_lt(r, nr2),
+        K.bool.and_i(Nat.is_le(Cg.Cg.r.first(k), r), Nat.is_lt(r, nr2),
+          K.bool.and_l(Nat.is_le(Cg.Cg.r.first(k), r), Nat.is_lt(r, nr1), hx),
+          se.nat_lt_of_succ_le(r, nr2, se.nat_le_trans(1n+r, nr1, nr2, se.nat_succ_le_of_lt(r, nr1, hlt), hnr)))))
+
+def se.efr.go(es: List<&2, SS.EnvItem>, +x: Hp.Cx, +meta: Mc.Img.Trie, +ar: Nat, +nr1: Nat, +nr2: Nat,
+  +st1: Cr.Cir.State, +st2: Cr.Cir.State, +L1: List<&2, U32>, +L2: List<&2, U32>, +rs2: List<&2, Hp.Rt>,
+  +hnr: {Nat.is_le(nr1, nr2) == True{} : Bool},
+  +hR: {SS.Rts(rs2, x, meta, st2) == True{} : Bool},
+  +hA: {Hp.V.all.in(Hp.Rts.cells(rs2, st2), x, st2, L2) == True{} : Bool},
+  +he1: {SS.EnvOk(x, meta, ar, nr1, st1, L1, es) == True{} : Bool},
+  hroot: se.EnvRooted(es, st2, rs2)) ->
+  {SS.EnvOk(x, meta, ar, nr2, st2, L2, es) == True{} : Bool}:
+  match es:
+    case Nil{}:
+      {==}
+    case Con{SS.EnvItem{+r, +live, +t}, +rest}:
+      (hin, hrest) = hroot
+      +c1 = Lg.St.reg(st1, r)
+      +a1 = SS.EnvRegValid(ar, nr1, r)
+      +b1 = Hp.V.in(x, st1, L1, c1)
+      +h1 = SS.V.held.at(x, meta, st1, c1, 0n, t)
+      +d1 = Hp.V.all.in(Hp.V.cells(U32.to_nat(Lg.St.next(st1)), Lg.St.cells(st1), c1), x, st1, L1)
+      +ee = Bool.not(live) || El.Eval.vals(Hp.Cx.ds(x), t, False{})
+      +r1 = SS.EnvOk(x, meta, ar, nr1, st1, L1, rest)
+      +g5 = K.bool.and_l(a1 && b1 && h1 && d1 && ee, r1, he1)
+      +hrest1 = K.bool.and_r(a1 && b1 && h1 && d1 && ee, r1, he1)
+      +hee = K.bool.and_r(a1 && b1 && h1 && d1, ee, g5)
+      +ha1 = K.bool.and_l(a1, b1, K.bool.and_l(a1 && b1, h1, K.bool.and_l(a1 && b1 && h1, d1, K.bool.and_l(a1 && b1 && h1 && d1, ee, g5))))
+      +c = Lg.St.reg(st2, r)
+      +oi = Hp.V.own(x, st2, c) || Hp.V.img(x, Lg.St.cells(st2), c)
+      +isc = Cr.Cir.is_cell(c, Lg.St.image(st2), Lg.St.first(st2), Lg.St.next(st2))
+      +held = SS.V.held.at(x, meta, st2, c, 0n, t)
+      +hb2 = se.rtin.both(rs2, c, t, x, meta, st2, L2, hR, hA, hin)
+      +hf = K.bool.and_l(se.rt.facts(Hp.Rt{c, 0n, t}, x, meta, st2), Hp.V.all.in(se.rt.cells(Hp.Rt{c, 0n, t}, st2), x, st2, L2), hb2)
+      +hheld = K.bool.and_r(oi && isc, held, hf)
+      +hoi = K.bool.and_l(oi, isc, K.bool.and_l(oi && isc, held, hf))
+      +hall = K.bool.and_r(se.rt.facts(Hp.Rt{c, 0n, t}, x, meta, st2), Hp.V.all.in(se.rt.cells(Hp.Rt{c, 0n, t}, st2), x, st2, L2), hb2)
+      +ea = SS.EnvRegValid(ar, nr2, r)
+      +eb = Hp.V.in(x, st2, L2, c)
+      +ed = Hp.V.all.in(Hp.V.cells(U32.to_nat(Lg.St.next(st2)), Lg.St.cells(st2), c), x, st2, L2)
+      K.bool.and_i(ea && eb && held && ed && ee, SS.EnvOk(x, meta, ar, nr2, st2, L2, rest),
+        K.bool.and_i(ea && eb && held && ed, ee,
+          K.bool.and_i(ea && eb && held, ed,
+            K.bool.and_i(ea && eb, held, K.bool.and_i(ea, eb, se.erv.weaken(ar, nr1, nr2, r, hnr, ha1),
+              se.vin_of_held(x, st2, L2, c, hoi, hall)), hheld),
+            hall),
+          hee),
+        se.efr.go(rest, x, meta, ar, nr1, nr2, st1, st2, L1, L2, rs2, hnr, hR, hA, hrest1, hrest))
+
+def se.op.env_ok_frame(x, meta, nregs, ar, nr1, nr2, ws, st1, st2, L1, L2, es, rs2, sp, fs, hnr, he1, hfb, hag, hh2, hdisj, hroot):
+  +room = SS.Room(x, meta, nregs, st2, L2)
+  +cnt = Hp.Cnt(Lg.St.cells(st2), L2, rs2)
+  +clo = Hp.Clo(x, st2, L2)
+  +rts = SS.Rts(rs2, x, meta, st2)
+  +frs = SS.Frs(fs, x, meta, st2, sp)
+  +chs = SS.Chs([], x, meta, st2)
+  +cov = SS.Cov(x, st2, L2, rs2, sp, fs, [])
+  +h1 = K.bool.and_l(room && cnt && clo && rts && frs && chs, cov, hh2)
+  +hcov = K.bool.and_r(room && cnt && clo && rts && frs && chs, cov, hh2)
+  +h2 = K.bool.and_l(room && cnt && clo && rts && frs, chs, h1)
+  +h3 = K.bool.and_l(room && cnt && clo && rts, frs, h2)
+  +hrts = K.bool.and_r(room && cnt && clo, rts, h3)
+  +hs = SS.V.held(st2, rs2, sp, fs, [])
+  +hallh = K.bool.and_r(Hp.Cov.go(L2, Lg.St.cells(st2), hs), Hp.V.all.in(hs, x, st2, L2),
+    K.bool.and_l(Hp.Cov.go(L2, Lg.St.cells(st2), hs) && Hp.V.all.in(hs, x, st2, L2),
+      Nat.is_le(Hp.V.stat(L2, Lg.St.cells(st2)), 6144n), hcov))
+  +hA = se.all_in_app_l(Hp.Rts.cells(rs2, st2),
+    List.append(&2, U32, Hp.Frs.cells(fs, st2, sp), Hp.Chs.cells([], st2)), x, st2, L2, hallh)
+  se.efr.go(es, x, meta, ar, nr1, nr2, st1, st2, L1, L2, rs2, hnr, hrts, hA, he1, hroot)
+
+def se.regs_lt(rs: List<&2, Nat>, +n: Nat) -> Bool:
+  match rs:
+    case Nil{}:
+      True{}
+    case Con{+r, rest}:
+      Nat.is_lt(r, n) && se.regs_lt(rest, n)
+
 # Register-write lemmas (copied from sem_tree.bend, renamed se.tr.*)
 # ------------------------------------------------------------------
+
+# moving EnvRooted: the env registers are kept, and new roots go in front
+def se.env_rooted.cons(es: List<&2, SS.EnvItem>, +st: Cr.Cir.State, +rt: Hp.Rt, +rs: List<&2, Hp.Rt>,
+  h: se.EnvRooted(es, st, rs)) -> se.EnvRooted(es, st, Con{rt, rs}):
+  match es:
+    case Nil{}:
+      Unit{}
+    case Con{SS.EnvItem{+r, _, +t}, +rest}:
+      (hin, hr) = h
+      (Inr{hin}, se.env_rooted.cons(rest, st, rt, rs, hr))
+
+def se.env_rooted.frame(es: List<&2, SS.EnvItem>, +st1: Cr.Cir.State, +st2: Cr.Cir.State, +nr: Nat,
+  +ws: List<&2, Nat>, +rs: List<&2, Hp.Rt>,
+  +hfb: {SS.FrameBelow(st1, st2, nr, ws) == True{} : Bool},
+  +hdisj: {se.disj_list(SS.EnvItems.regs(es), ws) == True{} : Bool},
+  +hlt: {se.regs_lt(SS.EnvItems.regs(es), nr) == True{} : Bool},
+  h: se.EnvRooted(es, st1, rs)) -> se.EnvRooted(es, st2, rs):
+  match es:
+    case Nil{}:
+      Unit{}
+    case Con{SS.EnvItem{+r, _, +t}, +rest}:
+      (hin, hr) = h
+      +E = se.frame_below.reg(st1, st2, nr, ws, r, hfb,
+        K.bool.and_l(Nat.is_lt(r, nr), se.regs_lt(SS.EnvItems.regs(rest), nr), hlt),
+        K.bool.not_t(K.Has(ws, r), K.bool.and_l(Bool.not(K.Has(ws, r)), se.disj_list(SS.EnvItems.regs(rest), ws), hdisj)))
+      ((%Equal.sym(U32, Lg.St.reg(st2, r), Lg.St.reg(st1, r), E) : se.RtIn(rs, _, t); hin), se.env_rooted.frame(rest, st1, st2, nr, ws, rs, hfb,
+        K.bool.and_r(Bool.not(K.Has(ws, r)), se.disj_list(SS.EnvItems.regs(rest), ws), hdisj),
+        K.bool.and_r(Nat.is_lt(r, nr), se.regs_lt(SS.EnvItems.regs(rest), nr), hlt), hr))
 
 def se.tr.regs_set_len(+rs: List<&2, U32>, +i: Nat, +v: U32) ->
   {List.length(&2, U32, List.set(&2, U32, rs, i, v)) == List.length(&2, U32, rs) : Nat}:

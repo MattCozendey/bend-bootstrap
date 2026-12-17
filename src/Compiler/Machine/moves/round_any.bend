@@ -1063,7 +1063,7 @@ def ra.chain(xs: List<&2, Cr.Cir.Stmt>, c: Cr.Cir.Stmt) -> Cr.Cir.Stmt:
       Cr.Cir.Stmt.seq{i, ra.chain(rest, c)}
 
 # a chain that ends in nop with the post P, then c from P
-def ra.at.chain(+f: Nat, +funcs: List<&2, Cr.Cir.Func>, +in_func: Bool, xs: List<&2, Cr.Cir.Stmt>, +c: Cr.Cir.Stmt, +st: Cr.Cir.State,
+def ra.at.chain(+f: Nat, +funcs: List<&2, Cr.Cir.Func>, +in_func: Bool, +xs: List<&2, Cr.Cir.Stmt>, +c: Cr.Cir.Stmt, +st: Cr.Cir.State,
   -P: Cr.Cir.State -> Type, -Q: Cr.Cir.State -> Type, -H: U32 -> Cr.Cir.State -> Type,
   h: ra.At(f, funcs, in_func, ra.chain(xs, Cr.Cir.Stmt.nop{}), st, P, H),
   k: @+u: Cr.Cir.State -> P(u) -> ra.At(f, funcs, in_func, c, u, Q, H)) ->
@@ -1071,7 +1071,7 @@ def ra.at.chain(+f: Nat, +funcs: List<&2, Cr.Cir.Func>, +in_func: Bool, xs: List
   match xs:
     case Nil{}:
       k(st, ra.at.nop_elim(f, funcs, in_func, st, P, H, h))
-    case Con{+i, rest}:
+    case Con{+i, +rest}:
       ra.at.retail(f, funcs, in_func, i, ra.chain(rest, Cr.Cir.Stmt.nop{}), ra.chain(rest, c), st, P, Q, H, h,
         +u => hu => ra.at.chain(f, funcs, in_func, rest, c, u, P, Q, H, hu, k))
 
@@ -1082,23 +1082,14 @@ def ra.dpre_xs() -> List<&2, Cr.Cir.Stmt>:
 # call_redex's cr.dpre (CPS on Tot), at one fuel with an At rest
 def ra.dpre(+f: Nat, +extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +st: Cr.Cir.State, +s0: A.AS, +q: Bk.Quan, +g: Bk.Term, +a: Bk.Term, +fs: List<&2, A.AF>,
   +Lr: List<&2, U32>, +cx: U32, +cy: U32, +s: Cr.Cir.State, +cw: U32, +k: List<&2, Word(8n)>,
-  hf: PP.pp.Fail(x, st, q, g, a, fs, Lr, cx, cy)(s),
-  +hrwh: {Lg.Reg(s, Mc.R.wh()) == Some{cw} : Maybe<&2, U32>},
-  +hli: {CR.cr.LoopI(x, q, g, a, Lr, s, cw) == True{} : Bool},
-  +eh: {El.Term.head(g) == Bk.Term.Ref{k} : Bk.Term},
-  +hid: {U32.is_ne(Mv.Disp.id(Hp.Fd(3n, Lg.St.cells(s), cw)), 0) == True{} : Bool},
-  +hrt1: {Lg.Reg(s, Mc.R.t1()) == Some{Mv.Disp.id(Hp.Fd(3n, Lg.St.cells(s), cw))} : Maybe<&2, U32>},
-  +har: {U32.is_eq(Lg.St.reg(s, Mc.R.cd()), Mv.Disp.ar(Hp.Fd(3n, Lg.St.cells(s), cw))) == True{} : Bool},
-  +hqm: {U32.is_eq(Lg.St.reg(s, Mc.R.ck()), Mv.Disp.qm(Hp.Fd(3n, Lg.St.cells(s), cw))) == True{} : Bool},
-  +hsm: {U32.is_le(Mv.Disp.ar(Hp.Fd(3n, Lg.St.cells(s), cw)), 4) == True{} : Bool},
+  pre: CR.cr.Pre(x, st, q, g, a, fs, Lr, cx, cy, cw, k)(s),
   +c: Cr.Cir.Stmt, -Q: Cr.Cir.State -> Type, -H: U32 -> Cr.Cir.State -> Type,
   kc: @+sd: Cr.Cir.State -> CR.cr.AtCall(x, st, q, g, a, fs, Lr)(sd) -> ra.At(f, R.Funcs(extra), False{}, c, sd, Q, H)) ->
   ra.At(f, R.Funcs(extra), False{}, CR.cr.dpre_stmt(c), s, Q, H):
-  +P = CR.cr.AtCall(x, st, q, g, a, fs, Lr)
-  +t0 = CR.cr.dpre(extra, x, st, s0, q, g, a, fs, Lr, cx, cy, s, cw, k, hf, hrwh, hli, eh, hid, hrt1, har, hqm, hsm,
-    Cr.Cir.Stmt.nop{}, 0n, P, H, +sd => h => MvC.cl.tot_nop(R.Funcs(extra), sd, 0n, P, H, h))
-  ra.at.chain(f, R.Funcs(extra), False{}, ra.dpre_xs(), c, s, P, Q, H,
-    ra.at.of_tot(f, R.Funcs(extra), False{}, CR.cr.dpre_stmt(Cr.Cir.Stmt.nop{}), s, 0n, P, H, t0), kc)
+  ra.at.chain(f, R.Funcs(extra), False{}, ra.dpre_xs(), c, s, CR.cr.AtCall(x, st, q, g, a, fs, Lr), Q, H,
+    ra.at.of_tot(f, R.Funcs(extra), False{}, CR.cr.dpre_stmt(Cr.Cir.Stmt.nop{}), s, 0n, CR.cr.AtCall(x, st, q, g, a, fs, Lr), H,
+      CR.cr.dpre(extra, x, st, q, g, a, fs, Lr, cx, cy, s, cw, k, pre,
+    Cr.Cir.Stmt.nop{}, 0n, CR.cr.AtCall(x, st, q, g, a, fs, Lr), H, +sd => h => MvC.cl.tot_nop(R.Funcs(extra), sd, 0n, CR.cr.AtCall(x, st, q, g, a, fs, Lr), H, h))), kc)
 
 # the dispatch ran: wok != 0 and the round's outcome (CR.cr.DoneC with NextA)
 def ra.DoneA(+x: Hp.Cx, +st: Cr.Cir.State, +s0: A.AS) -> Cr.Cir.State -> Type:
@@ -1109,6 +1100,73 @@ def ra.P2A(+x: Hp.Cx, +st: Cr.Cir.State, +s0: A.AS, +q: Bk.Quan, +g: Bk.Term, +a
   +Lr: List<&2, U32>, +cx: U32, +cy: U32) -> Cr.Cir.State -> Type:
   s => Or(PP.pp.Fail(x, st, q, g, a, fs, Lr, cx, cy)(s), ra.DoneA(x, st, s0)(s))
 
+# the facts of AtF, kept (CPS)
+def ra.atf.parts(+x: Hp.Cx, +st: Cr.Cir.State, +q: Bk.Quan, +g: Bk.Term, +a: Bk.Term, +fs: List<&2, A.AF>,
+  +Lr: List<&2, U32>, +L: List<&2, U32>, +k: List<&2, Word(8n)>, +crc: U32, +sd: Cr.Cir.State,
+  haf: CR.cr.AtF(x, st, q, g, a, fs, Lr, L, k, crc)(sd), -G: Type,
+  kk: @+eh: {El.Term.head(g) == Bk.Term.Ref{k} : Bk.Term} ->
+    @+hr: {Hp.V.at(x, sd, crc, 0n) == Some{Bk.Term.Ref{k}} : Maybe<&2, Bk.Term>} ->
+    @+hda: {Mv.Disp.at(x, sd, L, fs, q, g, a, Hp.Fd(3n, Lg.St.cells(sd), crc)) == True{} : Bool} ->
+    CR.cr.AtF(x, st, q, g, a, fs, Lr, L, k, crc)(sd) -> G) -> G:
+  (+eh, h1) = haf
+  (+hr, h2) = h1
+  (+hwt, h3) = h2
+  (+hcd, h4) = h3
+  (+hck, +hb) = h4
+  kk(eh, hr, ?TODO, ?TODO)
+
+# the switch after the call, from the call's outcome at one fuel
+def ra.sw(+f: Nat, +extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +st: Cr.Cir.State, +s0: A.AS, +q: Bk.Quan, +g: Bk.Term, +a: Bk.Term, +fs: List<&2, A.AF>,
+  +Lr: List<&2, U32>, +cx: U32, +cy: U32,
+  +iv: {R.MInv(x, st, s0) == True{} : Bool},
+  +ok: {A.AS.ok0(Hp.Cx.ds(x), s0) == True{} : Bool},
+  +eterm: {A.AS.term(s0) == A.AF.plugs(fs, Bk.Term.App{q, g, a}) : Bk.Term},
+  +emove0: {A.AM.move(Hp.Cx.ds(x), False{}, s0) == A.AM.redex(Hp.Cx.ds(x), q, g, a, fs) : A.AO},
+  +ef1: {Hp.Cx.fi(x) == Lg.St.first(st) : U32},
+  +hlr: {Nat.is_le(List.length(&2, U32, Lr), List.length(&2, U32, Hp.V.Live(st))) == True{} : Bool},
+  +hfs: {A.AFs.ok(Hp.Cx.ds(x), fs) == True{} : Bool},
+  +sd: Cr.Cir.State, +L: List<&2, U32>, +k: List<&2, Word(8n)>, +crc: U32,
+  haf: CR.cr.AtF(x, st, q, g, a, fs, Lr, L, k, crc)(sd),
+  +sd2: Cr.Cir.State,
+  hp: ra.post.of(U32.to_nat(Lg.St.reg(sd2, Mc.R.wok())), x, s0, sd, L, fs, q, g, a, k, sd2)) ->
+  ra.At(f, R.Funcs(extra), False{}, Cr.Cir.Stmt.seq{CR.cr.switch(), Cr.Cir.Stmt.nop{}}, sd2,
+    ra.P2A(x, st, s0, q, g, a, fs, Lr, cx, cy), Mv.HaltM(x, s0)):
+  ?TODO
+
+# the dispatch call at the fuel f (ra.Run), then the switch
+def ra.callsw(+f: Nat, +extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +st: Cr.Cir.State, +s0: A.AS, +q: Bk.Quan, +g: Bk.Term, +a: Bk.Term, +fs: List<&2, A.AF>,
+  +Lr: List<&2, U32>, +cx: U32, +cy: U32,
+  +iv: {R.MInv(x, st, s0) == True{} : Bool},
+  +ok: {A.AS.ok0(Hp.Cx.ds(x), s0) == True{} : Bool},
+  +eterm: {A.AS.term(s0) == A.AF.plugs(fs, Bk.Term.App{q, g, a}) : Bk.Term},
+  +emove0: {A.AM.move(Hp.Cx.ds(x), False{}, s0) == A.AM.redex(Hp.Cx.ds(x), q, g, a, fs) : A.AO},
+  +ef1: {Hp.Cx.fi(x) == Lg.St.first(st) : U32},
+  +hlr: {Nat.is_le(List.length(&2, U32, Lr), List.length(&2, U32, Hp.V.Live(st))) == True{} : Bool},
+  +hfs: {A.AFs.ok(Hp.Cx.ds(x), fs) == True{} : Bool},
+  +hv: {El.Eval.vals(Hp.Cx.ds(x), g, False{}) == True{} : Bool},
+  +ha: {Bool.not(El.Quan.live(q)) || El.Eval.vals(Hp.Cx.ds(x), a, False{}) == True{} : Bool},
+  run: ra.Run(extra, x, s0),
+  +sd: Cr.Cir.State, hat: CR.cr.AtCall(x, st, q, g, a, fs, Lr)(sd)) ->
+  ra.At(f, R.Funcs(extra), False{}, Cr.Cir.Stmt.seq{Mv.Disp.call(), Cr.Cir.Stmt.seq{CR.cr.switch(), Cr.Cir.Stmt.nop{}}}, sd,
+    ra.P2A(x, st, s0, q, g, a, fs, Lr, cx, cy), Mv.HaltM(x, s0)):
+  (+L, h1) = hat
+  (+k, h2) = h1
+  (+crc, haf) = h2
+  ra.atf.parts(x, st, q, g, a, fs, Lr, L, k, crc, sd, haf,
+    ra.At(f, R.Funcs(extra), False{}, Cr.Cir.Stmt.seq{Mv.Disp.call(), Cr.Cir.Stmt.seq{CR.cr.switch(), Cr.Cir.Stmt.nop{}}}, sd,
+      ra.P2A(x, st, s0, q, g, a, fs, Lr, cx, cy), Mv.HaltM(x, s0)),
+    +eh => +hr => +hda => haf2 =>
+      ra.at.seq(f, R.Funcs(extra), False{}, Mv.Disp.call(), Cr.Cir.Stmt.seq{CR.cr.switch(), Cr.Cir.Stmt.nop{}}, sd,
+        sd2 => ra.post.of(U32.to_nat(Lg.St.reg(sd2, Mc.R.wok())), x, s0, sd, L, fs, q, g, a, k, sd2),
+        ra.P2A(x, st, s0, q, g, a, fs, Lr, cx, cy), Mv.HaltM(x, s0),
+        ra.safe.wk(Cr.Cir.exec.go(f, R.Funcs(extra), False{}, Mv.Disp.call(), sd),
+          sd2 => ra.post.of(U32.to_nat(Lg.St.reg(sd2, Mc.R.wok())), x, s0, sd, L, fs, q, g, a, k, sd2),
+          sd2 => ra.post.of(U32.to_nat(Lg.St.reg(sd2, Mc.R.wok())), x, s0, sd, L, fs, q, g, a, k, sd2), Lg.No, Mv.HaltM(x, s0),
+          y => h => h, kk => y => e => Empty.absurd(Mv.HaltM(x, s0, kk, y), e),
+          run(sd, L, fs, q, g, a, k, crc, eterm, emove0, eh, hfs, hv, ha, hr, hda, f)),
+        +sd2 => hp => ra.sw(f, extra, x, st, s0, q, g, a, fs, Lr, cx, cy, iv, ok, eterm, emove0, ef1, hlr, hfs, sd, L, k, crc, haf2, sd2, hp)))
+
+# the ref block of the dispatch block, after the spine loop (it holds the call)
 def ra.refb(+f: Nat, +extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +st: Cr.Cir.State, +s0: A.AS, +q: Bk.Quan, +g: Bk.Term, +a: Bk.Term, +fs: List<&2, A.AF>,
   +Lr: List<&2, U32>, +cx: U32, +cy: U32,
   +iv: {R.MInv(x, st, s0) == True{} : Bool},

@@ -30,11 +30,16 @@ import ./sem_spec.bend as SS
 import ./sem_vm.bend as VM
 import ./sem_prims.bend as SP
 import ./sem_tree.bend as ST
-import ./sem_expr.bend as SE
 import ./sem_vm_dec.bend as VD
 import ./sem_round.bend as SR
 import ../need_big.bend as N
 import ../Machine/prims/impl.bend as PrP
+import ../Machine/canon/impl.bend as CP
+import ../Machine/routines/prims.bend as RP
+import ./sem_image.bend as Img
+import ./sem_loop.bend as SL
+import ./sem_mem_room.bend as MR
+import ./spec.bend as CgS
 
 # =============================================================================
 # 1. The call of FN.cg_dispatch from the VM (caller side, in_func False)
@@ -1325,6 +1330,142 @@ def rdp.rts(sd: Cr.Cir.State, +nregs: Nat, ys0: List<&2, A.Ag>) ->
                           +hl => K.bool.ff({List.append(&2, Hp.Rt, SS.ParamRts.go(rdp.callee(Cr.Cir.State{regs, cells, free, next, first, image, pages, limit, input, out, outn}, nregs), A.Ag.args(ys0), 1n), []) == Mv.Disp.rts(Cr.Cir.State{regs, cells, free, next, first, image, pages, limit, input, out, outn}, ys0, 0n) : List<&2, Hp.Rt>}, hl)
 
 # =============================================================================
+# 2b. Copies of sem_expr lemmas (sem_expr is not imported)
+# =============================================================================
+
+def rdp.se.g.agree(+x: Hp.Cx, +st0: Cr.Cir.State, +st: Cr.Cir.State,
+  +hsa: {SS.SameFixed(st0, st) && I.ImgOK.agree(x, Lg.St.cells(st0), Lg.St.cells(st)) == True{} : Bool}) ->
+  {I.ImgOK.agree(x, Lg.St.cells(st0), Lg.St.cells(st)) == True{} : Bool}:
+  K.bool.and_r(SS.SameFixed(st0, st), I.ImgOK.agree(x, Lg.St.cells(st0), Lg.St.cells(st)), hsa)
+
+def rdp.se.dc.or_elim(a: Bool, b: Bool, -G: Type, +h: {Bool.or(a, b) == True{} : Bool},
+  fa: @+ha: {a == True{} : Bool} -> G, fb: @+hb: {b == True{} : Bool} -> G) -> G:
+  match a:
+    case True{}:
+      fa({==})
+    case False{}:
+      fb(h)
+
+def rdp.se.hic.cellf(+rq: Bool, +x: Hp.Cx, +meta: Mc.Img.Trie, +m0: Cr.Cir.Cells, +c: U32, +a0: U32, +a2: U32, +a3: U32) -> Bool:
+  U32.is_eq(a0, Hp.Fd(0n, m0, c)) && U32.is_eq(a2, Hp.Fd(2n, m0, c)) &&
+    Hp.ImgOK.snap.f3(U32.is_eq(Hp.Tg(m0, c), Mc.T.ref()) || U32.is_eq(Hp.Tg(m0, c), Mc.K.free()), rq && U32.is_eq(Hp.Tg(m0, c), Mc.T.ref()),
+      meta, a3, Hp.Fd(3n, m0, c), Hp.V.img.at(Hp.Cx.img(x), c))
+
+def rdp.se.u32_eq_ok(a: U32, b: U32, +h: {U32.is_eq(a, b) == True{} : Bool}) -> {a == b : U32}:
+  match a b:
+    case U32{+wa} U32{+wb}:
+      Equal.cong(Word(32n), U32, w => U32{w}, wa, wb, CP.canon.word.cmp.ok(32n, wa, wb, h))
+
+def rdp.se.hic.cell(+rq: Bool, +x: Hp.Cx, +meta: Mc.Img.Trie, +m0: Cr.Cir.Cells, +m: Cr.Cir.Cells, +m2: Cr.Cir.Cells, +c: U32,
+  +hs: {Hp.ImgOK.snap.cell(rq, x, meta, m0, m, c) == True{} : Bool},
+  +ha: {Hp.V.same(m, m2, c) == True{} : Bool}) ->
+  {Hp.ImgOK.snap.cell(rq, x, meta, m0, m2, c) == True{} : Bool}:
+  +a01 = K.bool.and_l(U32.is_eq(Hp.Fd(0n, m2, c), Hp.Fd(0n, m, c)) && U32.is_eq(Hp.Fd(2n, m2, c), Hp.Fd(2n, m, c)),
+    U32.is_eq(Hp.Fd(3n, m2, c), Hp.Fd(3n, m, c)), ha)
+  +q3 = K.bool.and_r(U32.is_eq(Hp.Fd(0n, m2, c), Hp.Fd(0n, m, c)) && U32.is_eq(Hp.Fd(2n, m2, c), Hp.Fd(2n, m, c)),
+    U32.is_eq(Hp.Fd(3n, m2, c), Hp.Fd(3n, m, c)), ha)
+  +q0 = K.bool.and_l(U32.is_eq(Hp.Fd(0n, m2, c), Hp.Fd(0n, m, c)), U32.is_eq(Hp.Fd(2n, m2, c), Hp.Fd(2n, m, c)), a01)
+  +q2 = K.bool.and_r(U32.is_eq(Hp.Fd(0n, m2, c), Hp.Fd(0n, m, c)), U32.is_eq(Hp.Fd(2n, m2, c), Hp.Fd(2n, m, c)), a01)
+  +e0 = Equal.sym(U32, Hp.Fd(0n, m2, c), Hp.Fd(0n, m, c), rdp.se.u32_eq_ok(Hp.Fd(0n, m2, c), Hp.Fd(0n, m, c), q0))
+  +e2 = Equal.sym(U32, Hp.Fd(2n, m2, c), Hp.Fd(2n, m, c), rdp.se.u32_eq_ok(Hp.Fd(2n, m2, c), Hp.Fd(2n, m, c), q2))
+  +e3 = Equal.sym(U32, Hp.Fd(3n, m2, c), Hp.Fd(3n, m, c), rdp.se.u32_eq_ok(Hp.Fd(3n, m2, c), Hp.Fd(3n, m, c), q3))
+  %e0 : {rdp.se.hic.cellf(rq, x, meta, m0, c, _, Hp.Fd(2n, m2, c), Hp.Fd(3n, m2, c)) == True{} : Bool}
+  %e2 : {rdp.se.hic.cellf(rq, x, meta, m0, c, Hp.Fd(0n, m, c), _, Hp.Fd(3n, m2, c)) == True{} : Bool}
+  %e3 : {rdp.se.hic.cellf(rq, x, meta, m0, c, Hp.Fd(0n, m, c), Hp.Fd(2n, m, c), _) == True{} : Bool}
+  hs
+
+def rdp.se.hic.go(n: Nat, +c: U32, +rq: Bool, +x: Hp.Cx, +meta: Mc.Img.Trie, +m0: Cr.Cir.Cells, +m: Cr.Cir.Cells, +m2: Cr.Cir.Cells,
+  +hs: {Hp.ImgOK.snap.go(n, c, rq, x, meta, m0, m) == True{} : Bool},
+  +ha: {I.ImgOK.agree.go(n, c, m, m2) == True{} : Bool}) ->
+  {Hp.ImgOK.snap.go(n, c, rq, x, meta, m0, m2) == True{} : Bool}:
+  match n:
+    case 0n:
+      {==}
+    case 1n+(+j):
+      K.bool.and_i(Hp.ImgOK.snap.cell(rq, x, meta, m0, m2, c), Hp.ImgOK.snap.go(j, U32.inc(c), rq, x, meta, m0, m2),
+        rdp.se.hic.cell(rq, x, meta, m0, m, m2, c,
+          K.bool.and_l(Hp.ImgOK.snap.cell(rq, x, meta, m0, m, c), Hp.ImgOK.snap.go(j, U32.inc(c), rq, x, meta, m0, m), hs),
+          K.bool.and_l(Hp.V.same(m, m2, c), I.ImgOK.agree.go(j, U32.inc(c), m, m2), ha)),
+        rdp.se.hic.go(j, U32.inc(c), rq, x, meta, m0, m, m2,
+          K.bool.and_r(Hp.ImgOK.snap.cell(rq, x, meta, m0, m, c), Hp.ImgOK.snap.go(j, U32.inc(c), rq, x, meta, m0, m), hs),
+          K.bool.and_r(Hp.V.same(m, m2, c), I.ImgOK.agree.go(j, U32.inc(c), m, m2), ha)))
+
+# 307 <= im, from RefMetaOk
+
+def rdp.se.hic.agree_w(+x: Hp.Cx, +meta: Mc.Img.Trie, +m: Cr.Cir.Cells, +m2: Cr.Cir.Cells,
+  +h307: {U32.is_le(307, Hp.Cx.im(x)) == True{} : Bool},
+  +hic: {Hp.ImgOK.cgw(x, meta, m) == True{} : Bool},
+  +hag: {I.ImgOK.agree(x, m, m2) == True{} : Bool}) ->
+  {Hp.ImgOK.cgw(x, meta, m2) == True{} : Bool}:
+  +m0 = Hp.ImgOK.img0(x)
+  +n2 = Nat.sub(U32.to_nat(Hp.Cx.im(x)), 307n)
+  +p = I.ImgOK.agree.go(282n, 1, m, m2) && I.ImgOK.agree.tbl(25n, Mc.I.table(), m, m2) && I.ImgOK.agree.go(n2, Mc.I.book(), m, m2)
+  rdp.se.dc.or_elim(U32.is_lt(Hp.Cx.im(x), 307), p, {Hp.ImgOK.cgw(x, meta, m2) == True{} : Bool}, hag,
+    hlt => K.bool.ff({Hp.ImgOK.cgw(x, meta, m2) == True{} : Bool},
+      Equal.trans(Bool, False{}, U32.is_le(307, Hp.Cx.im(x)), True{},
+        Equal.sym(Bool, U32.is_le(307, Hp.Cx.im(x)), False{}, RP.pr.u32_lt_not_le(Hp.Cx.im(x), 307, hlt)), h307)),
+    ha => (
+      +ha12 = K.bool.and_l(I.ImgOK.agree.go(282n, 1, m, m2) && I.ImgOK.agree.tbl(25n, Mc.I.table(), m, m2), I.ImgOK.agree.go(n2, Mc.I.book(), m, m2), ha)
+      +ha3 = K.bool.and_r(I.ImgOK.agree.go(282n, 1, m, m2) && I.ImgOK.agree.tbl(25n, Mc.I.table(), m, m2), I.ImgOK.agree.go(n2, Mc.I.book(), m, m2), ha)
+      +ha1 = K.bool.and_l(I.ImgOK.agree.go(282n, 1, m, m2), I.ImgOK.agree.tbl(25n, Mc.I.table(), m, m2), ha12)
+      +s1 = K.bool.and_l(Hp.ImgOK.snap.go(282n, 1, True{}, x, meta, m0, m), Hp.ImgOK.snap.go(n2, Mc.I.book(), True{}, x, meta, m0, m), hic)
+      +s2 = K.bool.and_r(Hp.ImgOK.snap.go(282n, 1, True{}, x, meta, m0, m), Hp.ImgOK.snap.go(n2, Mc.I.book(), True{}, x, meta, m0, m), hic)
+      K.bool.and_i(Hp.ImgOK.snap.go(282n, 1, True{}, x, meta, m0, m2), Hp.ImgOK.snap.go(n2, Mc.I.book(), True{}, x, meta, m0, m2),
+        rdp.se.hic.go(282n, 1, True{}, x, meta, m0, m, m2, s1, ha1),
+        rdp.se.hic.go(n2, Mc.I.book(), True{}, x, meta, m0, m, m2, s2, ha3))))
+
+def rdp.se.hic.agree(+x: Hp.Cx, +m: Cr.Cir.Cells, +m2: Cr.Cir.Cells,
+  +h307: {U32.is_le(307, Hp.Cx.im(x)) == True{} : Bool},
+  +hic: {Hp.ImgOK.cg(x, m) == True{} : Bool},
+  +hag: {I.ImgOK.agree(x, m, m2) == True{} : Bool}) ->
+  {Hp.ImgOK.cg(x, m2) == True{} : Bool}:
+  rdp.se.hic.agree_w(x, Hp.CgMeta(Hp.Cx.ds(x)), m, m2, h307, hic, hag)
+
+# the three facts, moved from m to m2
+
+def rdp.se.hic.im307(+x: Hp.Cx, +meta: Mc.Img.Trie, +m: Cr.Cir.Cells, +rm: VM.RefMetaOk(x, meta, m)) ->
+  {U32.is_le(307, Hp.Cx.im(x)) == True{} : Bool}:
+  K.bool.and_l(U32.is_le(307, Hp.Cx.im(x)), VM.TblF3Low(25n, Mc.I.table(), m),
+    K.bool.and_l(U32.is_le(307, Hp.Cx.im(x)) && VM.TblF3Low(25n, Mc.I.table(), m), VM.RefMetaOk.go(Hp.Cx.img(x), x, meta, m, 0n), rm))
+
+def rdp.se.g.ic(+x: Hp.Cx, +meta: Mc.Img.Trie, +st0: Cr.Cir.State, +st: Cr.Cir.State,
+  +rm0: VM.RefMetaOk(x, meta, Lg.St.cells(st0)),
+  +hic0: {Hp.ImgOK.cg(x, Lg.St.cells(st0)) == True{} : Bool},
+  +hsa: {SS.SameFixed(st0, st) && I.ImgOK.agree(x, Lg.St.cells(st0), Lg.St.cells(st)) == True{} : Bool}) ->
+  {Hp.ImgOK.cg(x, Lg.St.cells(st)) == True{} : Bool}:
+  rdp.se.hic.agree(x, Lg.St.cells(st0), Lg.St.cells(st), rdp.se.hic.im307(x, meta, Lg.St.cells(st0), rm0), hic0, rdp.se.g.agree(x, st0, st, hsa))
+
+def rdp.se.eval_peak.steps.go(m: Maybe<Bk.Term>, +p: Nat, +ds: List<&2, Bk.Def>, +u: Bk.Term, +s: Nat,
+  +h: {SS.Eval.peak.step(m, t2 => SS.Eval.peak(ds, p, t2, u, s)) == True{} : Bool},
+  rec: @+t2:Bk.Term -> {SS.Eval.peak(ds, p, t2, u, s) == True{} : Bool} -> {El.Eval.steps(p, ds, t2) == Some{u} : Maybe<Bk.Term>}) ->
+  {El.Eval.run(p, ds, m) == Some{u} : Maybe<Bk.Term>}:
+  match m:
+    case None{}:
+      K.bool.ff({El.Eval.run(p, ds, None{}) == Some{u} : Maybe<Bk.Term>}, h)
+    case Some{t2}:
+      rec(t2, h)
+
+def rdp.se.eval_peak.steps(n: Nat, +ds: List<&2, Bk.Def>, +t: Bk.Term, +u: Bk.Term, +s: Nat,
+  +h: {SS.Eval.peak(ds, n, t, u, s) == True{} : Bool}) ->
+  {El.Eval.steps(n, ds, t) == Some{u} : Maybe<Bk.Term>}:
+  match n:
+    case 0n:
+      +eq = C.term.is_eq_ok(t, u, K.bool.and_r(Nat.is_le(Pg.Term.size(t), s), C.Term.is_eq(t, u), h))
+      Equal.cong(Bk.Term, Maybe<Bk.Term>, z => Some{z}, t, u, eq)
+    case 1n++p:
+      +hs = K.bool.and_r(Nat.is_le(Pg.Term.size(t), s),
+        SS.Eval.peak.step(El.Eval.step(ds, t), t2 => SS.Eval.peak(ds, p, t2, u, s)), h)
+      rdp.se.eval_peak.steps.go(El.Eval.step(ds, t), p, ds, u, s, hs, t2 => ht2 => rdp.se.eval_peak.steps(p, ds, t2, u, s, ht2))
+
+def rdp.se.steps1.to_steps(+ds: List<&2, Bk.Def>, +t: Bk.Term, +u: Bk.Term, bd: SS.Bound,
+  h: SS.Steps1B(ds, t, u, bd)) -> Pr.Steps(ds, t, u):
+  match bd h:
+    case SS.Bound.any{} hs:
+      hs
+    case SS.Bound.fin{+n, +s, _} Tuple{+k, hk}:
+      (k, rdp.se.eval_peak.steps(1n+k, ds, t, u, s, K.bool.and_r(Nat.is_le(1n+k, n), SS.Eval.peak(ds, 1n+k, t, u, s), hk)))
+
+# =============================================================================
 # 3. Facts of the heap, the registers and the terms
 # =============================================================================
 
@@ -1474,7 +1615,9 @@ def rdp.stuck_plugs(+ds: List<&2, Bk.Def>, +fs: List<&2, A.AF>, +t: Bk.Term, +hf
   (+es, hr) = hu
   (+hv, +hs) = hr
   +er = PP.pp.run_plugs(k, ds, fs, Some{t}, u, hfs, es)
-  (+hs2, +hv2) = AP.am.ev.stuck(ds, fs, u, hfs, hs, hv)
+  +pst = AP.am.ev.stuck(ds, fs, u, hfs, hs, hv)
+  +hs2 = AP.am.p2.fst({El.Eval.step(ds, A.AF.plugs(fs, u)) == None{} : Maybe<Bk.Term>}, {El.Eval.vals(ds, A.AF.plugs(fs, u), False{}) == False{} : Bool}, pst)
+  +hv2 = AP.am.p2.snd({El.Eval.step(ds, A.AF.plugs(fs, u)) == None{} : Maybe<Bk.Term>}, {El.Eval.vals(ds, A.AF.plugs(fs, u), False{}) == False{} : Bool}, pst)
   (k, (A.AF.plugs(fs, u), (er, (hv2, hs2))))
 
 # a stuck term of s0 is a halt with 2
@@ -1549,3 +1692,490 @@ def rdp.multi_f(+ds: List<&2, Bk.Def>, +s0: A.AS, +fs: List<&2, A.AF>, +u: Bk.Te
       (k, AP.am.and.i(A.AS.ok0(ds, A.AS{False{}, r, fs}),
         Bool.or(A.AO.adm(s0, A.AS{False{}, r, fs}), C.Tm.is(C.CSteps(1n+k, ds, Some{A.AS.term(s0)}), A.AF.plugs(fs, r))),
         hok2, AP.am.or.r(A.AO.adm(s0, A.AS{False{}, r, fs}), C.Tm.is(C.CSteps(1n+k, ds, Some{A.AS.term(s0)}), A.AF.plugs(fs, r)), htm))))
+
+# =============================================================================
+# 4. The dispatch's post, code by code
+# =============================================================================
+
+# the arguments of the redex App q g a (M.redex's spine args)
+def rdp.ys(+q: Bk.Quan, +g: Bk.Term, +a: Bk.Term) -> List<&2, A.Ag>:
+  A.AM.args(g, [A.Ag{q, El.Quan.live(q), a}])
+
+def rdp.fin(+kk: Nat, +S: Nat, +cap: Nat) -> SS.Bound:
+  SS.Bound.fin{kk, S, cap}
+
+# H after the call, and Disp.keep, from the codegen's CgH and MemOk
+def rdp.hk(+x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, sd: Cr.Cir.State, st2: Cr.Cir.State, +L2: List<&2, U32>,
+  +rs: List<&2, Hp.Rt>, +fs: List<&2, A.AF>, +kk: Nat, +S: Nat, +cap: Nat,
+  +mp: VM.MetaPrimOk(x, meta),
+  +rm: VM.RefMetaOk(x, meta, Lg.St.cells(sd)),
+  +hic: {Hp.ImgOK.cg(x, Lg.St.cells(sd)) == True{} : Bool},
+  +hlen: {List.length(&2, U32, Lg.St.regs(sd)) == Mc.Mach.regs() : Nat},
+  +hsf: {SS.SameFixed(rdp.callee(sd, nregs), st2) && I.ImgOK.agree(x, Lg.St.cells(rdp.callee(sd, nregs)), Lg.St.cells(st2)) == True{} : Bool},
+  +hcg: {SS.CgH(x, meta, nregs, st2, L2, rs, Lg.St.reg(sd, Mc.R.sp()), fs, []) == True{} : Bool},
+  +hmo: {SS.MemOk(x, rdp.callee(sd, nregs), st2, L2, SS.Bound.fin{kk, S, cap}) == True{} : Bool}) ->
+  {Hp.H(x, rdp.after(Lg.St.regs(sd), st2), L2, rs, fs, []) &&
+    Mv.Disp.keep(x, sd, rdp.after(Lg.St.regs(sd), st2), L2, cap) == True{} : Bool}:
+  match sd st2:
+    case Cr.Cir.State{+rg, +cl, +fr, +nx, +fi, +im, +pg, +lm, +inp, +ou, +on}
+         Cr.Cir.State{+rg2, +cl2, +fr2, +nx2, +fi2, +im2, +pg2, +lm2, +inp2, +ou2, +on2}:
+      +s0d : Cr.Cir.State = Cr.Cir.State{rg, cl, fr, nx, fi, im, pg, lm, inp, ou, on}
+      +s2 : Cr.Cir.State = Cr.Cir.State{rg2, cl2, fr2, nx2, fi2, im2, pg2, lm2, inp2, ou2, on2}
+      +cal = rdp.callee(s0d, nregs)
+      +A2 = rdp.after(rg, s2)
+      +hic2 = rdp.se.g.ic(x, meta, cal, s2, rm, hic, hsf)
+      +hsp : {List.get(&2, U32, rdp.r2(rg, s2), Mc.R.sp()) == Some{Lg.St.reg(s0d, Mc.R.sp())} : Maybe<&2, U32>} =
+        Equal.trans(Maybe<&2, U32>, List.get(&2, U32, rdp.r2(rg, s2), Mc.R.sp()), List.get(&2, U32, rg, Mc.R.sp()),
+          Some{Lg.St.reg(s0d, Mc.R.sp())}, rdp.get_after_sp(rg, s2, hlen),
+          ST.st.reg_some(s0d, Mc.R.sp(), rdp.len55(rg, hlen, Mc.R.sp(), {==})))
+      +hH = VD.vmd.cgh.of_ss(x, meta, nregs, s2, rdp.r2(rg, s2), L2, rs, Lg.St.reg(s0d, Mc.R.sp()), fs, [], mp, hic2,
+        rdp.r2_len(rg, s2, hlen), hsp, hcg)
+      +sfx = SS.SameFixed(cal, s2)
+      +agr = I.ImgOK.agree(x, Lg.St.cells(cal), Lg.St.cells(s2))
+      +hkept = rdp.kept2(rg, s2)
+      +same : {R.Same(s0d, A2, [Mc.R.wok(), Mc.R.n()]) == True{} : Bool} =
+        %Equal.sym(Bool, Lg.Regs.kept(rg, rdp.r2(rg, s2), [Mc.R.wok(), Mc.R.n()], 0n), True{}, hkept) :
+          {_ && U32.is_eq(Lg.St.limit(A2), Lg.St.limit(s0d)) &&
+            Sd.Name.is_eq(Lg.St.input(A2), Lg.St.input(s0d)) && U32.is_eq(Lg.St.first(A2), Lg.St.first(s0d)) &&
+            U32.is_eq(Lg.St.image(A2), Lg.St.image(s0d)) && U32.is_eq(Lg.St.outn(A2), Lg.St.outn(s0d)) &&
+            Sd.Name.is_eq(Lg.St.out(A2), Lg.St.out(s0d)) == True{} : Bool}
+        K.bool.and_l(sfx, agr, hsf)
+      +hag = K.bool.and_r(sfx, agr, hsf)
+      +le = Nat.is_le(List.length(&2, U32, L2), cap)
+      +hw = R.Hw(s0d, A2, Hp.Cx.fi(x), cap)
+      +stt = Nat.is_le(R.Stat(A2), R.Stat(s0d))
+      +m12 = K.bool.and_l(le && hw, stt, hmo)
+      +hkeep = K.bool.and_i(R.Same(s0d, A2, [Mc.R.wok(), Mc.R.n()]) && agr && le && hw, stt,
+        K.bool.and_i(R.Same(s0d, A2, [Mc.R.wok(), Mc.R.n()]) && agr && le, hw,
+          K.bool.and_i(R.Same(s0d, A2, [Mc.R.wok(), Mc.R.n()]) && agr, le,
+            K.bool.and_i(R.Same(s0d, A2, [Mc.R.wok(), Mc.R.n()]), agr, same, hag),
+            K.bool.and_l(le, hw, m12)),
+          K.bool.and_r(le, hw, m12)),
+        K.bool.and_r(le && hw, stt, hmo))
+      K.bool.and_i(Hp.H(x, A2, L2, rs, fs, []), Mv.Disp.keep(x, s0d, A2, L2, cap), hH, hkeep)
+
+# code 2's alternative: more steps, or both stuck
+def rdp.code2.or(+ds: List<&2, Bk.Def>, +s0: A.AS, +fs: List<&2, A.AF>, +app: Bk.Term, +u: Bk.Term, +ct: Bk.Term,
+  +kk: Nat, +S: Nat, +cap: Nat,
+  +et: {A.AS.term(s0) == A.AF.plugs(fs, app) : Bk.Term},
+  +ok: {A.AS.ok0(ds, s0) == True{} : Bool},
+  +hfs: {A.AFs.ok(ds, fs) == True{} : Bool},
+  +ect: {ct == app : Bk.Term},
+  +hcan: {C.Canon.term(u, 0n) == u : Bk.Term},
+  hor: Or(SS.Steps1B(ds, ct, u, SS.Bound.fin{kk, S, cap}), SS.Eval.stuck(ds, ct) & SS.Eval.stuck(ds, u))) ->
+  Or(A.AO.ok_multi(ds, s0, A.AO.next{A.AS{False{}, u, fs}}),
+    Mv.Stuck(ds, A.AS.term(s0)) & Mv.Stuck(ds, A.AS.term(A.AS{False{}, u, fs}))):
+  match hor:
+    case Inl{hs}:
+      Inl{rdp.multi_f(ds, s0, fs, app, u, et, ok, hfs,
+        (%ect : Pr.Steps(ds, _, u); rdp.se.steps1.to_steps(ds, ct, u, SS.Bound.fin{kk, S, cap}, hs)), hcan)}
+    case Inr{hss}:
+      (h_ct, h_u) = hss
+      Inr{((%Equal.sym(Bk.Term, A.AS.term(s0), A.AF.plugs(fs, app), et) : Mv.Stuck(ds, _);
+          rdp.stuck_plugs(ds, fs, app, hfs, (%ect : SS.Eval.stuck(ds, _); h_ct))),
+        rdp.stuck_plugs(ds, fs, u, hfs, h_u))}
+
+# the post of the codegen, for the status code != 0, gives Disp.post.of
+def rdp.post.map(code: Nat, +x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +s0: A.AS, +kk: Nat, +S: Nat, +cap: Nat,
+  +sd: Cr.Cir.State, +L: List<&2, U32>, +fs: List<&2, A.AF>, +q: Bk.Quan, +g: Bk.Term, +a: Bk.Term,
+  +k: List<&2, Word(8n)>, +st2: Cr.Cir.State,
+  +mp: VM.MetaPrimOk(x, meta),
+  +rm: VM.RefMetaOk(x, meta, Lg.St.cells(sd)),
+  +hic: {Hp.ImgOK.cg(x, Lg.St.cells(sd)) == True{} : Bool},
+  +hlen: {List.length(&2, U32, Lg.St.regs(sd)) == Mc.Mach.regs() : Nat},
+  +ok: {A.AS.ok0(Hp.Cx.ds(x), s0) == True{} : Bool},
+  +et: {A.AS.term(s0) == A.AF.plugs(fs, Bk.Term.App{q, g, a}) : Bk.Term},
+  +hfs: {A.AFs.ok(Hp.Cx.ds(x), fs) == True{} : Bool},
+  +ect: {SS.CallTerm(k, A.Ag.args(rdp.ys(q, g, a))) == Bk.Term.App{q, g, a} : Bk.Term},
+  +hsf: {SS.SameFixed(rdp.callee(sd, nregs), st2) && I.ImgOK.agree(x, Lg.St.cells(rdp.callee(sd, nregs)), Lg.St.cells(st2)) == True{} : Bool},
+  +hnz: {Nat.is_eq(code, 0n) == False{} : Bool},
+  hpo: SS.DispatchPost.of(code, x, meta, nregs, k, Lg.St.reg(st2, 6n), rdp.callee(sd, nregs), A.Ag.args(rdp.ys(q, g, a)), [],
+    Lg.St.reg(sd, Mc.R.sp()), fs, SS.Bound.fin{kk, S, cap}, st2)
+) -> Mv.Disp.post.of(code, x, s0, cap, sd, L, fs, q, g, a, k, rdp.after(Lg.St.regs(sd), st2)):
+  match code:
+    case 0n:
+      K.bool.ff(Empty, Equal.sym(Bool, Nat.is_eq(0n, 0n), False{}, hnz))
+    case 1n+c1:
+      match c1:
+        case 0n:
+          (+L2, h1) = hpo
+          (+v, h2) = h1
+          (+hb, hs) = h2
+          +ds = Hp.Cx.ds(x)
+          +app = Bk.Term.App{q, g, a}
+          +ct = SS.CallTerm(k, A.Ag.args(rdp.ys(q, g, a)))
+          +A2 = rdp.after(Lg.St.regs(sd), st2)
+          +bd = SS.Bound.fin{kk, S, cap}
+          +eret = Equal.sym(U32, Lg.St.reg(A2, Mc.R.n()), Lg.St.reg(st2, 6n), rdp.reg_after_n(Lg.St.regs(sd), st2, hlen))
+          +ets = Equal.sym(Bk.Term, A.AS.term(s0), A.AF.plugs(fs, app), et)
+          +cgv = SS.CgH(x, meta, nregs, st2, L2, [Hp.Rt{Lg.St.reg(st2, 6n), 0n, v}], Lg.St.reg(sd, Mc.R.sp()), fs, [])
+          +vv = El.Eval.vals(ds, v, False{})
+          +mo = SS.MemOk(x, rdp.callee(sd, nregs), st2, L2, bd)
+          +hcv = K.bool.and_l(cgv && vv, mo, hb)
+          +hk0 = rdp.hk(x, meta, nregs, sd, st2, L2, [Hp.Rt{Lg.St.reg(st2, 6n), 0n, v}], fs, kk, S, cap, mp, rm, hic, hlen, hsf,
+            K.bool.and_l(cgv, vv, hcv), K.bool.and_r(cgv && vv, mo, hb))
+          +hk : {Hp.H(x, A2, L2, [Hp.Rt{Lg.St.reg(A2, Mc.R.n()), 0n, v}], fs, []) && Mv.Disp.keep(x, sd, A2, L2, cap) == True{} : Bool} =
+            (%eret : {Hp.H(x, A2, L2, [Hp.Rt{_, 0n, v}], fs, []) && Mv.Disp.keep(x, sd, A2, L2, cap) == True{} : Bool}; hk0)
+          +hcan = rdp.canon_root(x, A2, L2, Lg.St.reg(A2, Mc.R.n()), v, fs, [],
+            K.bool.and_l(Hp.H(x, A2, L2, [Hp.Rt{Lg.St.reg(A2, Mc.R.n()), 0n, v}], fs, []), Mv.Disp.keep(x, sd, A2, L2, cap), hk))
+          +hst = (%ect : Pr.Steps(ds, _, v); rdp.se.steps1.to_steps(ds, ct, v, bd, hs))
+          (L2, (v, (hk, PP.pp.multi(ds, s0, fs, app, v, et, ok, hfs, hst, K.bool.and_r(cgv, vv, hcv), hcan))))
+        case 1n+c2:
+          match c2:
+            case 0n:
+              (+L2, h1) = hpo
+              (+u, h2) = h1
+              (+hb, hor) = h2
+              +ds = Hp.Cx.ds(x)
+              +app = Bk.Term.App{q, g, a}
+              +ct = SS.CallTerm(k, A.Ag.args(rdp.ys(q, g, a)))
+              +A2 = rdp.after(Lg.St.regs(sd), st2)
+              +bd = SS.Bound.fin{kk, S, cap}
+              +eret = Equal.sym(U32, Lg.St.reg(A2, Mc.R.n()), Lg.St.reg(st2, 6n), rdp.reg_after_n(Lg.St.regs(sd), st2, hlen))
+              +ets = Equal.sym(Bk.Term, A.AS.term(s0), A.AF.plugs(fs, app), et)
+              +cgu = SS.CgH(x, meta, nregs, st2, L2, [Hp.Rt{Lg.St.reg(st2, 6n), 0n, u}], Lg.St.reg(sd, Mc.R.sp()), fs, [])
+              +mo = SS.MemOk(x, rdp.callee(sd, nregs), st2, L2, bd)
+              +hk0 = rdp.hk(x, meta, nregs, sd, st2, L2, [Hp.Rt{Lg.St.reg(st2, 6n), 0n, u}], fs, kk, S, cap, mp, rm, hic, hlen, hsf,
+                K.bool.and_l(cgu, mo, hb), K.bool.and_r(cgu, mo, hb))
+              +hk : {Hp.H(x, A2, L2, [Hp.Rt{Lg.St.reg(A2, Mc.R.n()), 0n, u}], fs, []) && Mv.Disp.keep(x, sd, A2, L2, cap) == True{} : Bool} =
+                (%eret : {Hp.H(x, A2, L2, [Hp.Rt{_, 0n, u}], fs, []) && Mv.Disp.keep(x, sd, A2, L2, cap) == True{} : Bool}; hk0)
+              +hcan = rdp.canon_root(x, A2, L2, Lg.St.reg(A2, Mc.R.n()), u, fs, [],
+                K.bool.and_l(Hp.H(x, A2, L2, [Hp.Rt{Lg.St.reg(A2, Mc.R.n()), 0n, u}], fs, []), Mv.Disp.keep(x, sd, A2, L2, cap), hk))
+              (L2, (u, (hk,
+                rdp.code2.or(ds, s0, fs, app, u, ct, kk, S, cap, et, ok, hfs, ect, hcan, hor))))
+            case 1n+c3:
+              match c3:
+                case 0n:
+                  (_, h1) = hpo
+                  (_, hst) = h1
+                  +ds = Hp.Cx.ds(x)
+                  +app = Bk.Term.App{q, g, a}
+                  +ct = SS.CallTerm(k, A.Ag.args(rdp.ys(q, g, a)))
+                  +A2 = rdp.after(Lg.St.regs(sd), st2)
+                  +bd = SS.Bound.fin{kk, S, cap}
+                  +eret = Equal.sym(U32, Lg.St.reg(A2, Mc.R.n()), Lg.St.reg(st2, 6n), rdp.reg_after_n(Lg.St.regs(sd), st2, hlen))
+                  +ets = Equal.sym(Bk.Term, A.AS.term(s0), A.AF.plugs(fs, app), et)
+                  rdp.halt2(ds, s0, ok, (%ets : Mv.Stuck(ds, _); rdp.stuck_plugs(ds, fs, app, hfs, (%ect : SS.Eval.stuck(ds, _); hst))))
+                case 1n+c4:
+                  match c4:
+                    case 0n:
+                      ?TODO
+                    case 1n+c5:
+                      Empty.absurd(Mv.Disp.post.of(1n+1n+1n+1n+1n+c5, x, s0, cap, sd, L, fs, q, g, a, k, A2), hpo)
+
+# =============================================================================
+# 5. Dispatch: DispatchOk gives Mv.Dispatch
+# =============================================================================
+
+# the static facts of the image: a Ref meta with an id names k's codegen info
+# (its id, arity and mask), with an arity of at most 4
+def rdp.MetaCg(+meta: Mc.Img.Trie, +cg: Mc.Img.Trie) -> Type:
+  @+k:List<&2, Word(8n)> ->
+  @+hi:{U32.is_ne(Mv.Disp.id(Mc.Img.trie.find(meta, k)), 0) == True{} : Bool} ->
+  {U32.is_eq(Mv.Disp.id(Mc.Img.trie.find(meta, k)), Cg.Cg.info.id(Mc.Img.trie.find(cg, k))) &&
+    Nat.is_eq(U32.to_nat(Mv.Disp.ar(Mc.Img.trie.find(meta, k))), Cg.Cg.info.arity(Mc.Img.trie.find(cg, k))) &&
+    U32.is_eq(Mv.Disp.qm(Mc.Img.trie.find(meta, k)), Cg.Cg.info.qmask(Mc.Img.trie.find(cg, k))) &&
+    U32.is_le(Mv.Disp.ar(Mc.Img.trie.find(meta, k)), 4) == True{} : Bool}
+
+# the image's Ref cells keep their codegen meta (Hp.ImgOK gives RefMetaOk)
+def rdp.ImgRm(+x: Hp.Cx, +meta: Mc.Img.Trie) -> Type:
+  @+m:Cr.Cir.Cells -> @+h:{Hp.ImgOK(x, m) == True{} : Bool} -> VM.RefMetaOk(x, meta, m)
+
+# room for the codegen's frames at each redex of s0 (the bound tb passes through)
+def rdp.FR(+x: Hp.Cx, +s0: A.AS, +kk: Nat, +S: Nat, +cap: Nat) -> Type:
+  @+fs:List<&2, A.AF> -> @+t:Bk.Term -> @+et:{A.AS.term(s0) == A.AF.plugs(fs, t) : Bk.Term} ->
+  SS.TermBound(Hp.Cx.ds(x), A.AS.term(s0), SS.Bound.fin{kk, S, cap}) ->
+  SS.FRoom(x, [], fs, SS.Bound.fin{kk, S, cap}) & SS.TermBound(Hp.Cx.ds(x), A.AS.term(s0), SS.Bound.fin{kk, S, cap})
+
+def rdp.le_refl(a: Nat) -> {Nat.is_le(a, a) == True{} : Bool}:
+  match a:
+    case 0n:
+      {==}
+    case 1n+p:
+      rdp.le_refl(p)
+
+# a Ref cell's field 3 with an id is k's meta
+def rdp.f3_eq(+meta: Mc.Img.Trie, +cm: U32, +k: List<&2, Word(8n)>,
+  +hm: {SS.V.ref.meta(meta, cm, k) == True{} : Bool},
+  +hi: {U32.is_ne(Mv.Disp.id(cm), 0) == True{} : Bool}) -> {cm == Mc.Img.trie.find(meta, k) : U32}:
+  ST.st.bool_case_r(U32.is_zero(cm), Unit, Unit{}, {cm == Mc.Img.trie.find(meta, k) : U32},
+    _ => hz =>
+      +e0 = K.u32.is_zero_t(cm, hz)
+      K.bool.ff({cm == Mc.Img.trie.find(meta, k) : U32},
+        (%e0 : {U32.is_ne(Mv.Disp.id(_), 0) == True{} : Bool}; hi)),
+    _ => hnz =>
+      VM.vm.u32_eq_ok(cm, Mc.Img.trie.find(meta, k),
+        (%hnz : {_ || U32.is_eq(cm, Mc.Img.trie.find(meta, k)) == True{} : Bool}; hm)))
+
+def rdp.small(+x: Hp.Cx, +meta: Mc.Img.Trie, +cg: Mc.Img.Trie, +mc: rdp.MetaCg(meta, cg), +imf: rdp.ImgRm(x, meta)) ->
+  Mv.Disp.Small(x):
+  +sd => +L => +rs => +fs => +chs => +cr => +k => +hh => +hr => +hi =>
+    +m = Lg.St.cells(sd)
+    +cm = Hp.Fd(3n, m, cr)
+    +rm = imf(m, rdp.fix_img(x, sd, rdp.h_fix(x, sd, L, rs, fs, chs, hh)))
+    +ef = rdp.f3_eq(meta, cm, k, VD.vmd.ref_f3(x, meta, sd, L, rs, fs, chs, cr, k, rm, hh, hr), hi)
+    +fm = Mc.Img.trie.find(meta, k)
+    +hs = mc(k, (%ef : {U32.is_ne(Mv.Disp.id(_), 0) == True{} : Bool}; hi))
+    %Equal.sym(U32, cm, fm, ef) : {U32.is_le(Mv.Disp.ar(_), 4) == True{} : Bool}
+    K.bool.and_r(U32.is_eq(Mv.Disp.id(fm), Cg.Cg.info.id(Mc.Img.trie.find(cg, k))) &&
+      Nat.is_eq(U32.to_nat(Mv.Disp.ar(fm)), Cg.Cg.info.arity(Mc.Img.trie.find(cg, k))) &&
+      U32.is_eq(Mv.Disp.qm(fm), Cg.Cg.info.qmask(Mc.Img.trie.find(cg, k))), U32.is_le(Mv.Disp.ar(fm), 4), hs)
+
+# CallTerm of the redex's arguments is the redex
+def rdp.ect(+q: Bk.Quan, +g: Bk.Term, +a: Bk.Term, +k: List<&2, Word(8n)>,
+  +eh: {El.Term.head(g) == Bk.Term.Ref{k} : Bk.Term}) ->
+  {SS.CallTerm(k, A.Ag.args(rdp.ys(q, g, a))) == Bk.Term.App{q, g, a} : Bk.Term}:
+  (%eh : {El.Term.spine(A.Ag.args(rdp.ys(q, g, a)), _) == Bk.Term.App{q, g, a} : Bk.Term};
+    rdp.spine(g, [A.Ag{q, El.Quan.live(q), a}]))
+
+# ParamsOk of the redex's arguments, with the arity and mask of the Ref meta
+def rdp.params(+ds: List<&2, Bk.Def>, +q: Bk.Quan, +g: Bk.Term, +a: Bk.Term, +cm: U32, +ar: Nat, +qm: U32,
+  +hv: {El.Eval.vals(ds, g, False{}) == True{} : Bool},
+  +ha: {Bool.not(El.Quan.live(q)) || El.Eval.vals(ds, a, False{}) == True{} : Bool},
+  +hcd: {U32.is_eq(Mv.Disp.cd(g, 1), Mv.Disp.ar(cm)) == True{} : Bool},
+  +hck: {U32.is_eq(Mv.Disp.ck(g, Bool.to_u32(U32.is_ne(Mc.Img.quan(q), 0))), Mv.Disp.qm(cm)) == True{} : Bool},
+  +hl: {Nat.is_le(List.length(&2, A.Ag, rdp.ys(q, g, a)), 4n) == True{} : Bool},
+  +har: {Nat.is_eq(U32.to_nat(Mv.Disp.ar(cm)), ar) == True{} : Bool},
+  +hqm: {U32.is_eq(Mv.Disp.qm(cm), qm) == True{} : Bool}) ->
+  {SS.ParamsOk(ds, ar, qm, A.Ag.args(rdp.ys(q, g, a))) == True{} : Bool}:
+  +ys = rdp.ys(q, g, a)
+  +y1 = [A.Ag{q, El.Quan.live(q), a}]
+  +args = A.Ag.args(ys)
+  +hb = rdp.bits(ys, hl)
+  +hlen0 = K.bool.and_l(Nat.is_eq(List.length(&2, El.Arg, args), U32.to_nat(rdp.cnt(ys))), rdp.Bits(args, rdp.mask(ys), 0n), hb)
+  +hbits0 = K.bool.and_r(Nat.is_eq(List.length(&2, El.Arg, args), U32.to_nat(rdp.cnt(ys))), rdp.Bits(args, rdp.mask(ys), 0n), hb)
+  +ecnt : {rdp.cnt(ys) == Mv.Disp.ar(cm) : U32} =
+    Equal.trans(U32, rdp.cnt(ys), Mv.Disp.cd(g, 1), Mv.Disp.ar(cm),
+      Equal.sym(U32, Mv.Disp.cd(g, rdp.cnt(y1)), rdp.cnt(ys), rdp.cd_cnt(g, y1)),
+      VM.vm.u32_eq_ok(Mv.Disp.cd(g, 1), Mv.Disp.ar(cm), hcd))
+  +ear = K.nat.is_eq_ok(U32.to_nat(Mv.Disp.ar(cm)), ar, har)
+  +hlen : {Nat.is_eq(List.length(&2, El.Arg, args), ar) == True{} : Bool} =
+    %ear : {Nat.is_eq(List.length(&2, El.Arg, args), _) == True{} : Bool}
+    %ecnt : {Nat.is_eq(List.length(&2, El.Arg, args), U32.to_nat(_)) == True{} : Bool}
+    hlen0
+  +emask : {rdp.mask(ys) == qm : U32} =
+    Equal.trans(U32, rdp.mask(ys), Mv.Disp.ck(g, rdp.mask(y1)), qm,
+      Equal.sym(U32, Mv.Disp.ck(g, rdp.mask(y1)), rdp.mask(ys), rdp.ck_mask(g, y1)),
+      Equal.trans(U32, Mv.Disp.ck(g, rdp.mask(y1)), Mv.Disp.ck(g, Bool.to_u32(U32.is_ne(Mc.Img.quan(q), 0))), qm,
+        Equal.cong(U32, U32, z => Mv.Disp.ck(g, z), rdp.mask(y1), Bool.to_u32(U32.is_ne(Mc.Img.quan(q), 0)), rdp.mask1(q, a)),
+        Equal.trans(U32, Mv.Disp.ck(g, Bool.to_u32(U32.is_ne(Mc.Img.quan(q), 0))), Mv.Disp.qm(cm), qm,
+          VM.vm.u32_eq_ok(Mv.Disp.ck(g, Bool.to_u32(U32.is_ne(Mc.Img.quan(q), 0))), Mv.Disp.qm(cm), hck),
+          VM.vm.u32_eq_ok(Mv.Disp.qm(cm), qm, hqm))))
+  +hbits : {rdp.Bits(args, qm, 0n) == True{} : Bool} =
+    (%emask : {rdp.Bits(args, _, 0n) == True{} : Bool}; hbits0)
+  K.bool.and_i(Nat.is_eq(List.length(&2, El.Arg, args), ar), SS.ArgsMatchMask(ds, args, qm, 0n), hlen,
+    rdp.amm(ds, args, qm, 0n, hbits, rdp.lv(ds, q, g, a, hv, ha)))
+
+# from is_zero(v) == False, the status code to_nat(v) is not 0
+def rdp.nz_code(+v: U32, +hnz: {U32.is_zero(v) == False{} : Bool}) -> {Nat.is_eq(U32.to_nat(v), 0n) == False{} : Bool}:
+  ST.st.bool_case_r(Nat.is_eq(U32.to_nat(v), 0n), Unit, Unit{}, {Nat.is_eq(U32.to_nat(v), 0n) == False{} : Bool},
+    _ => h0 =>
+      K.bool.ff({Nat.is_eq(U32.to_nat(v), 0n) == False{} : Bool},
+        Equal.trans(Bool, False{}, U32.is_zero(v), True{}, Equal.sym(Bool, U32.is_zero(v), False{}, hnz),
+          rdp.u32_to_nat_zero_ok(v, K.nat.is_eq_ok(U32.to_nat(v), 0n, h0)))),
+    _ => h1 => h1)
+
+def rdp.run.at(+extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +meta: Mc.Img.Trie, +cg: Mc.Img.Trie, +s0: A.AS,
+  +kk: Nat, +S: Nat, +cap: Nat,
+  sd: Cr.Cir.State,
+  hd: SS.DispatchOk(x, meta, extra, cg),
+  +mp: VM.MetaPrimOk(x, meta), +mc: rdp.MetaCg(meta, cg), +imf: rdp.ImgRm(x, meta), +hfr: rdp.FR(x, s0, kk, S, cap),
+  +ok: {A.AS.ok0(Hp.Cx.ds(x), s0) == True{} : Bool},
+  tb: SS.TermBound(Hp.Cx.ds(x), A.AS.term(s0), SS.Bound.fin{kk, S, cap}),
+  +L: List<&2, U32>, +fs: List<&2, A.AF>, +q: Bk.Quan, +g: Bk.Term, +a: Bk.Term, +k: List<&2, Word(8n)>, +cr: U32,
+  +et: {A.AS.term(s0) == A.AF.plugs(fs, Bk.Term.App{q, g, a}) : Bk.Term},
+  +eh: {El.Term.head(g) == Bk.Term.Ref{k} : Bk.Term},
+  +hfs: {A.AFs.ok(Hp.Cx.ds(x), fs) == True{} : Bool},
+  +hv: {El.Eval.vals(Hp.Cx.ds(x), g, False{}) == True{} : Bool},
+  +ha: {Bool.not(El.Quan.live(q)) || El.Eval.vals(Hp.Cx.ds(x), a, False{}) == True{} : Bool},
+  +hr: {Hp.V.at(x, sd, cr, 0n) == Some{Bk.Term.Ref{k}} : Maybe<&2, Bk.Term>},
+  +hdat: {Mv.Disp.at(x, sd, L, fs, q, g, a, Hp.Fd(3n, Lg.St.cells(sd), cr)) == True{} : Bool}) ->
+  Lg.Tot.with(R.Funcs(extra), Mv.Disp.call(), sd, I.Cells.bytes(Hp.Cx.fi(x), cap),
+    sd2 => Mv.Disp.post.of(U32.to_nat(Lg.St.reg(sd2, Mc.R.wok())), x, s0, cap, sd, L, fs, q, g, a, k, sd2), Lg.No):
+  match sd:
+    case Cr.Cir.State{+rg, +cl, +fr, +nx, +fi, +im, +pg, +lm, +inp, +ou, +on}:
+      (+df, hdp) = hd
+      (+hget, hspec) = hdp
+      match df:
+        case Cr.Cir.Func{+p, +nregs, +body, +ret, +oom}:
+          (+hpn, h1) = hspec
+          (+hret, h2) = h1
+          (+hoom, F) = h2
+          +s : Cr.Cir.State = Cr.Cir.State{rg, cl, fr, nx, fi, im, pg, lm, inp, ou, on}
+          +ds = Hp.Cx.ds(x)
+          +funcs = R.Funcs(extra)
+          +app = Bk.Term.App{q, g, a}
+          +ys = rdp.ys(q, g, a)
+          +args = A.Ag.args(ys)
+          +cm = Hp.Fd(3n, cl, cr)
+          +B = I.Cells.bytes(Hp.Cx.fi(x), cap)
+          +bd = SS.Bound.fin{kk, S, cap}
+          +sp0 = Lg.St.reg(s, Mc.R.sp())
+          +hp5 = K.nat.is_eq_ok(p, 5n, K.bool.and_l(Nat.is_eq(p, 5n), Nat.is_le(7n, nregs), hpn))
+          +hn7 = K.bool.and_r(Nat.is_eq(p, 5n), Nat.is_le(7n, nregs), hpn)
+          +hfn : {List.get(&2, Cr.Cir.Func, funcs, U32.to_nat(Mc.FN.cg_dispatch())) == Some{Cr.Cir.Func{5n, nregs, body, [Mc.M.g(5n), Mc.M.g(6n)], [0, 0]}} : Maybe<&2, Cr.Cir.Func>} =
+            %Equal.sym(Nat, p, 5n, hp5) : {List.get(&2, Cr.Cir.Func, funcs, U32.to_nat(Mc.FN.cg_dispatch())) == Some{Cr.Cir.Func{_, nregs, body, [Mc.M.g(5n), Mc.M.g(6n)], [0, 0]}} : Maybe<&2, Cr.Cir.Func>}
+            %Equal.sym(List<&2, Cr.Cir.Expr>, ret, [Mc.M.g(5n), Mc.M.g(6n)], hret) : {List.get(&2, Cr.Cir.Func, funcs, U32.to_nat(Mc.FN.cg_dispatch())) == Some{Cr.Cir.Func{p, nregs, body, _, [0, 0]}} : Maybe<&2, Cr.Cir.Func>}
+            %Equal.sym(List<&2, U32>, oom, [0, 0], hoom) : {List.get(&2, Cr.Cir.Func, funcs, U32.to_nat(Mc.FN.cg_dispatch())) == Some{Cr.Cir.Func{p, nregs, body, ret, _}} : Maybe<&2, Cr.Cir.Func>}
+            hget
+          # the facts at the call (Disp.at)
+          +hH0 = Hp.H(x, s, L, Mv.Disp.rts(s, ys, 0n), fs, [])
+          +c2 = U32.is_eq(Lg.St.reg(s, Mc.R.t1()), Mv.Disp.id(cm))
+          +c3 = U32.is_ne(Mv.Disp.id(cm), 0)
+          +c4 = U32.is_eq(Mv.Disp.cd(g, 1), Mv.Disp.ar(cm))
+          +c5 = U32.is_eq(Mv.Disp.ck(g, Bool.to_u32(U32.is_ne(Mc.Img.quan(q), 0))), Mv.Disp.qm(cm))
+          +c6 = Nat.is_le(List.length(&2, A.Ag, ys), 4n)
+          +d5 = K.bool.and_l(hH0 && c2 && c3 && c4 && c5, c6, hdat)
+          +hl = K.bool.and_r(hH0 && c2 && c3 && c4 && c5, c6, hdat)
+          +d4 = K.bool.and_l(hH0 && c2 && c3 && c4, c5, d5)
+          +hck = K.bool.and_r(hH0 && c2 && c3 && c4, c5, d5)
+          +d3 = K.bool.and_l(hH0 && c2 && c3, c4, d4)
+          +hcd = K.bool.and_r(hH0 && c2 && c3, c4, d4)
+          +d2 = K.bool.and_l(hH0 && c2, c3, d3)
+          +hid = K.bool.and_r(hH0 && c2, c3, d3)
+          +hH = K.bool.and_l(hH0, c2, d2)
+          +ht1 = K.bool.and_r(hH0, c2, d2)
+          # heap and image facts
+          +hfx = rdp.h_fix(x, s, L, Mv.Disp.rts(s, ys, 0n), fs, [], hH)
+          +himg = rdp.fix_img(x, s, hfx)
+          +rm = imf(cl, himg)
+          +hic = rdp.img_cg(x, cl, himg)
+          +hsd = K.nat.is_eq_ok(Lg.St.nregs(s), Mc.Mach.regs(), rdp.fix_nregs(x, s, hfx))
+          # the meta of the Ref cell
+          +fm = Mc.Img.trie.find(meta, k)
+          +fc = Mc.Img.trie.find(cg, k)
+          +ef = rdp.f3_eq(meta, cm, k, VD.vmd.ref_f3(x, meta, s, L, Mv.Disp.rts(s, ys, 0n), fs, [], cr, k, rm, hH, hr), hid)
+          +efs = Equal.sym(U32, cm, fm, ef)
+          +ar = Cg.Cg.info.arity(fc)
+          +qmk = Cg.Cg.info.qmask(fc)
+          +mA = U32.is_eq(Mv.Disp.id(fm), Cg.Cg.info.id(fc))
+          +mB = Nat.is_eq(U32.to_nat(Mv.Disp.ar(fm)), ar)
+          +mC = U32.is_eq(Mv.Disp.qm(fm), qmk)
+          +mD = U32.is_le(Mv.Disp.ar(fm), 4)
+          +hs = mc(k, (%ef : {U32.is_ne(Mv.Disp.id(_), 0) == True{} : Bool}; hid))
+          +hABC = K.bool.and_l(mA && mB && mC, mD, hs)
+          +hAB = K.bool.and_l(mA && mB, mC, hABC)
+          +hA = (%efs : {U32.is_eq(Mv.Disp.id(_), Cg.Cg.info.id(fc)) == True{} : Bool}; K.bool.and_l(mA, mB, hAB))
+          +hB = (%efs : {Nat.is_eq(U32.to_nat(Mv.Disp.ar(_)), ar) == True{} : Bool}; K.bool.and_r(mA, mB, hAB))
+          +hC = (%efs : {U32.is_eq(Mv.Disp.qm(_), qmk) == True{} : Bool}; K.bool.and_r(mA && mB, mC, hABC))
+          +cid = Mv.Disp.id(cm)
+          +callee = rdp.callee(s, nregs)
+          +P1 = U32.is_ne(cid, 0)
+          +P2 = U32.is_eq(cid, Cg.Cg.info.id(fc))
+          +P3 = Nat.is_eq(ar, ar)
+          +P4 = U32.is_eq(qmk, qmk)
+          +P5 = U32.is_eq(Lg.St.reg(callee, 0n), cid)
+          +P6 = SS.ParamsOk(ds, ar, qmk, args)
+          +hpre = K.bool.and_i(P1 && P2 && P3 && P4 && P5, P6,
+            K.bool.and_i(P1 && P2 && P3 && P4, P5,
+              K.bool.and_i(P1 && P2 && P3, P4,
+                K.bool.and_i(P1 && P2, P3, K.bool.and_i(P1, P2, hid, hA), K.nat.is_eq_refl(ar)),
+                VM.vm.u32_eq_refl(qmk)),
+              ht1),
+            rdp.params(ds, q, g, a, cm, ar, qmk, hv, ha, hcd, hck, hl, hB, hC))
+          # CgH at the callee's first state
+          +cregs = rdp.cregs(s, nregs)
+          +h5 : {Nat.is_le(5n, nregs) == True{} : Bool} = ST.st.nat_le_trans(5n, 7n, nregs, {==}, hn7)
+          +elen = ST.st.cal_regs_len(rdp.vals(s), 5n, nregs, {==}, h5)
+          +hn : {Nat.is_le(nregs, List.length(&2, U32, cregs)) == True{} : Bool} =
+            (%Equal.sym(Nat, List.length(&2, U32, cregs), nregs, elen) : {Nat.is_le(nregs, _) == True{} : Bool}; rdp.le_refl(nregs))
+          +hto = VD.vmd.cgh.to_ss(x, meta, nregs, s, cregs, L, Mv.Disp.rts(s, ys, 0n), fs, [], rm, hn, hH)
+          +erts = rdp.rts(s, nregs, ys, hl)
+          +prts = List.append(&2, Hp.Rt, SS.ParamRts.go(callee, args, 1n), [])
+          +hcgh : {SS.CgH(x, meta, nregs, callee, L, prts, sp0, fs, []) == True{} : Bool} =
+            (%Equal.sym(List<&2, Hp.Rt>, prts, Mv.Disp.rts(s, ys, 0n), erts) : {SS.CgH(x, meta, nregs, callee, L, _, sp0, fs, []) == True{} : Bool}; hto)
+          # the call term's bound
+          +ect = rdp.ect(q, g, a, k, eh)
+          (hfrm, tb0) = hfr(fs, app, et, tb)
+          +tb1 = (%et : SS.TermBound(ds, _, bd); tb0)
+          +tb2 = SR.sr.tb.plugs(ds, fs, app, kk, S, cap, hfs, tb1)
+          +tb3 = (%Equal.sym(Bk.Term, SS.CallTerm(k, args), app, ect) : SS.TermBound(ds, _, bd); tb2)
+          +exec = F(callee, L, k, cid, ar, qmk, args, [], sp0, fs, bd, hpre, hcgh, tb3, hfrm)
+          rdp.call(funcs, s, B,
+            sd2 => Mv.Disp.post.of(U32.to_nat(Lg.St.reg(sd2, Mc.R.wok())), x, s0, cap, s, L, fs, q, g, a, k, sd2),
+            nregs, body,
+            st2 => {SS.SameFixed(callee, st2) && I.ImgOK.agree(x, Lg.St.cells(callee), Lg.St.cells(st2)) == True{} : Bool} &
+              SS.DispatchPost.of(U32.to_nat(Lg.St.reg(st2, 5n)), x, meta, nregs, k, Lg.St.reg(st2, 6n), callee, args, [], sp0, fs, bd, st2),
+            hfn, hn7, hsd, exec,
+            +st2 => hq =>
+              (+hsf, hpo) = hq
+              +v0 = Lg.St.reg(st2, 5n)
+              +A2 = rdp.after(rg, st2)
+              +Gq = Mv.Disp.post.of(U32.to_nat(Lg.St.reg(A2, Mc.R.wok())), x, s0, cap, s, L, fs, q, g, a, k, A2)
+              ST.st.bool_case_r(U32.is_zero(v0),
+                SS.DispatchPost.of(U32.to_nat(v0), x, meta, nregs, k, Lg.St.reg(st2, 6n), callee, args, [], sp0, fs, bd, st2), hpo,
+                ST.st.With(U32.is_zero(v0), {Nat.is_lt(Lg.Lim(s), B) == True{} : Bool}, Gq),
+                hpo0 => hz =>
+                  %Equal.sym(Bool, U32.is_zero(v0), True{}, hz) : ST.st.With(_, {Nat.is_lt(Lg.Lim(s), B) == True{} : Bool}, Gq)
+                  (%K.u32.is_zero_t(v0, hz) : SS.DispatchPost.of(U32.to_nat(_), x, meta, nregs, k, Lg.St.reg(st2, 6n), callee, args, [], sp0, fs, bd, st2); hpo0),
+                hpo1 => hnz =>
+                  %Equal.sym(Bool, U32.is_zero(v0), False{}, hnz) : ST.st.With(_, {Nat.is_lt(Lg.Lim(s), B) == True{} : Bool}, Gq)
+                  %Equal.sym(U32, Lg.St.reg(A2, Mc.R.wok()), v0, rdp.reg_after_wok(rg, st2, hsd)) :
+                    Mv.Disp.post.of(U32.to_nat(_), x, s0, cap, s, L, fs, q, g, a, k, A2)
+                  rdp.post.map(U32.to_nat(v0), x, meta, nregs, s0, kk, S, cap, s, L, fs, q, g, a, k, st2, mp, rm, hic, hsd,
+                    ok, et, hfs, ect, hsf, rdp.nz_code(v0, hnz), hpo1)))
+
+def rdp.run(+extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +meta: Mc.Img.Trie, +cg: Mc.Img.Trie, +s0: A.AS,
+  +kk: Nat, +S: Nat, +cap: Nat,
+  hd: SS.DispatchOk(x, meta, extra, cg),
+  +mp: VM.MetaPrimOk(x, meta), +mc: rdp.MetaCg(meta, cg), +imf: rdp.ImgRm(x, meta), +hfr: rdp.FR(x, s0, kk, S, cap),
+  +ok: {A.AS.ok0(Hp.Cx.ds(x), s0) == True{} : Bool},
+  tb: SS.TermBound(Hp.Cx.ds(x), A.AS.term(s0), SS.Bound.fin{kk, S, cap})) -> Mv.Disp.Run(extra, x, s0, cap):
+  +sd => +L => +fs => +q => +g => +a => +k => +cr => +et => _ => +eh => +hfs => +hv => +ha => +hr => +hdat =>
+    rdp.run.at(extra, x, meta, cg, s0, kk, S, cap, sd, hd, mp, mc, imf, hfr, ok, tb, L, fs, q, g, a, k, cr, et, eh, hfs, hv, ha, hr, hdat)
+
+# THEOREM: the codegen's dispatch contract gives the VM round's dispatch premise
+def rdp.disp(+extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +meta: Mc.Img.Trie, +cg: Mc.Img.Trie, +s0: A.AS,
+  +kk: Nat, +S: Nat, +cap: Nat,
+  hd: SS.DispatchOk(x, meta, extra, cg),
+  +mp: VM.MetaPrimOk(x, meta), +mc: rdp.MetaCg(meta, cg), +imf: rdp.ImgRm(x, meta), +hfr: rdp.FR(x, s0, kk, S, cap),
+  +ok: {A.AS.ok0(Hp.Cx.ds(x), s0) == True{} : Bool},
+  tb: SS.TermBound(Hp.Cx.ds(x), A.AS.term(s0), SS.Bound.fin{kk, S, cap})) -> Mv.Dispatch(extra, x, s0, cap):
+  (rdp.small(x, meta, cg, mc, imf), rdp.run(extra, x, meta, cg, s0, kk, S, cap, hd, mp, mc, imf, hfr, ok, tb))
+
+# =============================================================================
+# 6. On the codegen's book (runs_as_eval's cg.round.disp)
+# =============================================================================
+
+# OPEN (image, from SIC.static): the static facts of the book's image
+def rdp.st.mp(+p: List<&2, Word(8n)>, +ds: List<&2, Bk.Def>, +k: U32, +first: U32,
+  +rd: {Bk.Book.read(p) == Some{ds} : Maybe<List<&2, Bk.Def>>},
+  +small: {Mc.Img.small(p, 0) == True{} : Bool}) -> VM.MetaPrimOk(I.Cx.of(ds, k, first), Img.SI.meta(ds)):
+  ?TODO
+
+def rdp.st.mc(+p: List<&2, Word(8n)>, +ds: List<&2, Bk.Def>,
+  +rd: {Bk.Book.read(p) == Some{ds} : Maybe<List<&2, Bk.Def>>},
+  +small: {Mc.Img.small(p, 0) == True{} : Bool}) -> rdp.MetaCg(Img.SI.meta(ds), SL.sl.cg(ds)):
+  ?TODO
+
+def rdp.st.imf(+p: List<&2, Word(8n)>, +ds: List<&2, Bk.Def>, +i: List<&2, Word(8n)>,
+  +m: U32, +k: U32, +len: U32, +pg: U32, +lim: U32, +first: U32,
+  +rd: {Bk.Book.read(p) == Some{ds} : Maybe<List<&2, Bk.Def>>},
+  +small: {Mc.Img.small(p, 0) == True{} : Bool},
+  +hs: {I.Start(CgS.Result.cells(Cg.Cg.compile(ds)), i, m, k, len, pg, lim, first) == True{} : Bool}) ->
+  rdp.ImgRm(I.Cx.of(ds, k, first), Img.SI.meta(ds)):
+  ?TODO
+
+# OPEN (memroom): MR.mr.froom.disp, with FrsSize(fs) <= S from the bound
+def rdp.st.fr(+ds: List<&2, Bk.Def>, +k: U32, +first: U32, +s: A.AS, +kk: Nat, +S: Nat, +cap: Nat,
+  +hpk: {Nat.is_le(Me.Peak(ds, 6144n, S), cap) == True{} : Bool}) ->
+  rdp.FR(I.Cx.of(ds, k, first), s, kk, S, cap):
+  ?TODO
+
+# cg.round.disp, with its premises
+def rdp.round_disp(
+  +p: List<&2, Word(8n)>, +ds: List<&2, Bk.Def>, +i: List<&2, Word(8n)>,
+  +m: U32, +k: U32, +len: U32, +pg: U32, +lim: U32, +first: U32,
+  +rd: {Bk.Book.read(p) == Some{ds} : Maybe<List<&2, Bk.Def>>},
+  +small: {Mc.Img.small(p, 0) == True{} : Bool},
+  +hs: {I.Start(CgS.Result.cells(Cg.Cg.compile(ds)), i, m, k, len, pg, lim, first) == True{} : Bool},
+  hd: SS.DispatchOk(I.Cx.of(ds, k, first), Img.SI.meta(ds), SL.sl.extra(ds), SL.sl.cg(ds)),
+  +s: A.AS, +kk: Nat, +S: Nat, +cap: Nat,
+  +ok: {A.AS.ok0(ds, s) == True{} : Bool},
+  tb: SS.TermBound(ds, A.AS.term(s), SS.Bound.fin{kk, S, cap}),
+  +hpk: {Nat.is_le(Me.Peak(ds, 6144n, S), cap) == True{} : Bool}
+) -> Mv.Dispatch(SL.sl.extra(ds), I.Cx.of(ds, k, first), s, cap):
+  rdp.disp(SL.sl.extra(ds), I.Cx.of(ds, k, first), Img.SI.meta(ds), SL.sl.cg(ds), s, kk, S, cap, hd,
+    rdp.st.mp(p, ds, k, first, rd, small), rdp.st.mc(p, ds, rd, small),
+    rdp.st.imf(p, ds, i, m, k, len, pg, lim, first, rd, small, hs),
+    rdp.st.fr(ds, k, first, s, kk, S, cap, hpk), ok, tb)

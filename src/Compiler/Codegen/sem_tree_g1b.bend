@@ -1,0 +1,373 @@
+# compiler: tree cases (helper treeG1b) for sem_tree_main.bend
+# =============================================================
+#
+# Case defs of stm.case.* (same statements), prefixed tg1b., for tree to paste in.
+
+import Base
+import ../../Shared/shared.bend as Sd
+import ../../Book/impl.bend as Bk
+import ../../Eval/impl.bend as El
+import ../../Program/impl.bend as Pg
+import ../need_big.bend as N
+import ../Cir/impl.bend as Cr
+import ../Machine/impl.bend as Mc
+import ../Machine/shared.bend as K
+import ../Machine/logic/spec.bend as Lg
+import ../Machine/logic/impl.bend as LgP
+import ../Machine/canon/spec.bend as C
+import ../Machine/canon/impl.bend as CP
+import ../Machine/am/spec.bend as A
+import ../Machine/heap/spec.bend as Hp
+import ../Machine/image/spec.bend as I
+import ../Machine/image/impl.bend as IP
+import ../Machine/prims/spec.bend as Pr
+import ../Machine/routines/spec.bend as R
+import ./impl.bend as Cg
+import ./spec.bend as CgS
+import ./proof.bend as Prf
+import ./sem_spec.bend as SS
+import ./sem_tree.bend as ST
+import ./sem_expr.bend as SE
+import ./sem_expr_main.bend as SX
+import ./sem_tree_main.bend as STM
+import ./sem_tree_exit.bend as STX
+import ./sem_tree_eval.bend as STE
+
+# =============================================================================
+# 1. Small lemmas
+# =============================================================================
+
+def tg1b.idx(n: Nat, i: Nat) -> Nat:
+  match n:
+    case 0n:
+      i
+    case 1n+p:
+      tg1b.idx(p, 1n+i)
+
+def tg1b.idx_succ(n: Nat, +i: Nat) -> {tg1b.idx(n, 1n+i) == 1n+tg1b.idx(n, i) : Nat}:
+  match n:
+    case 0n:
+      {==}
+    case 1n+p:
+      tg1b.idx_succ(p, 1n+i)
+
+def tg1b.idx_zero(+n: Nat) -> {tg1b.idx(n, 0n) == n : Nat}:
+  match n:
+    case 0n:
+      {==}
+    case 1n+p:
+      Equal.trans(Nat, tg1b.idx(p, 1n), 1n+tg1b.idx(p, 0n), 1n+p, tg1b.idx_succ(p, 0n),
+        Equal.cong(Nat, Nat, z => 1n+z, tg1b.idx(p, 0n), p, tg1b.idx_zero(p)))
+
+def tg1b.is_nil(xs: List<&2, Cg.Cg.Scrut>) -> Bool:
+  match xs:
+    case Nil{}:
+      True{}
+    case Con{_, _}:
+      False{}
+
+def tg1b.scs_nil(ss: List<&2, STM.STM.Sc>, +e: {STM.stm.scs(ss) == Nil{} : List<&2, Cg.Cg.Scrut>}) -> {ss == Nil{} : List<&2, STM.STM.Sc>}:
+  match ss:
+    case Nil{}:
+      {==}
+    case Con{STM.STM.Sc{+s, +q, +v}, +rest}:
+      K.bool.ff({Con{STM.STM.Sc{s, q, v}, rest} == Nil{} : List<&2, STM.STM.Sc>},
+        Equal.cong(List<&2, Cg.Cg.Scrut>, Bool, z => tg1b.is_nil(z), STM.stm.scs(Con{STM.STM.Sc{s, q, v}, rest}), Nil{}, e))
+
+# the param n of xs: its root in ParamRts, its place in ArgsDrop, and its value fact
+def tg1b.Split(+ds: List<&2, Bk.Def>, +st: Cr.Cir.State, +xs: List<&2, El.Arg>, +i: Nat, +n: Nat) -> Type:
+  &pre:List<&2, Hp.Rt> -> &q:Bk.Quan -> &v:Bk.Term -> &suf:List<&2, Hp.Rt> ->
+    {SS.ParamRts.go(st, xs, i) == List.append(&2, Hp.Rt, pre, Con{Hp.Rt{Lg.St.reg(st, tg1b.idx(n, i)), 0n, v}, suf}) : List<&2, Hp.Rt>} &
+    {SS.ArgsDrop(n, xs) == Con{El.Arg{q, v}, SS.ArgsDrop(1n+n, xs)} : List<&2, El.Arg>} &
+    {Bool.not(El.Quan.live(q)) || El.Eval.vals(ds, v, False{}) == True{} : Bool}
+
+def tg1b.split.cons(+ds: List<&2, Bk.Def>, +st: Cr.Cir.State, +q: Bk.Quan, +v: Bk.Term, +rest: List<&2, El.Arg>, +i: Nat, +p: Nat,
+  r: tg1b.Split(ds, st, rest, 1n+i, p)) -> tg1b.Split(ds, st, Con{El.Arg{q, v}, rest}, i, 1n+p):
+  (+pre, r1) = r
+  (+q2, r2) = r1
+  (+v2, r3) = r2
+  (+suf, r4) = r3
+  (+e1, r5) = r4
+  (+e2, e3) = r5
+  +hd : Hp.Rt = Hp.Rt{Lg.St.reg(st, i), 0n, v}
+  (Con{hd, pre}, (q2, (v2, (suf,
+    (Equal.cong(List<&2, Hp.Rt>, List<&2, Hp.Rt>, z => Con{hd, z}, SS.ParamRts.go(st, rest, 1n+i),
+      List.append(&2, Hp.Rt, pre, Con{Hp.Rt{Lg.St.reg(st, tg1b.idx(p, 1n+i)), 0n, v2}, suf}), e1),
+     (e2, e3))))))
+
+def tg1b.split(+ds: List<&2, Bk.Def>, +st: Cr.Cir.State, xs: List<&2, El.Arg>, +qm: U32, +i: Nat, +n: Nat,
+  +hl: {Nat.is_lt(n, List.length(&2, El.Arg, xs)) == True{} : Bool},
+  +hm: {SS.ArgsMatchMask(ds, xs, qm, i) == True{} : Bool}) -> tg1b.Split(ds, st, xs, i, n):
+  match xs n:
+    case Nil{} 0n:
+      K.bool.ff(tg1b.Split(ds, st, Nil{}, i, 0n), hl)
+    case Nil{} 1n+p:
+      K.bool.ff(tg1b.Split(ds, st, Nil{}, i, 1n+p), hl)
+    case Con{El.Arg{+q, +v}, +rest} 0n:
+      +a = Bool.and(Hp.V.beq(El.Quan.live(q), U32.is_ne(U32.and(U32.shrn(qm, i), 1), 0)),
+        Bool.or(Bool.not(El.Quan.live(q)), El.Eval.vals(ds, v, False{})))
+      +h1 = K.bool.and_l(a, SS.ArgsMatchMask(ds, rest, qm, 1n+i), hm)
+      +hv = K.bool.and_r(Hp.V.beq(El.Quan.live(q), U32.is_ne(U32.and(U32.shrn(qm, i), 1), 0)),
+        Bool.or(Bool.not(El.Quan.live(q)), El.Eval.vals(ds, v, False{})), h1)
+      (Nil{}, (q, (v, (SS.ParamRts.go(st, rest, 1n+i), ({==}, ({==}, hv))))))
+    case Con{El.Arg{+q, +v}, +rest} 1n+p:
+      +a = Bool.and(Hp.V.beq(El.Quan.live(q), U32.is_ne(U32.and(U32.shrn(qm, i), 1), 0)),
+        Bool.or(Bool.not(El.Quan.live(q)), El.Eval.vals(ds, v, False{})))
+      +h2 = K.bool.and_r(a, SS.ArgsMatchMask(ds, rest, qm, 1n+i), hm)
+      tg1b.split.cons(ds, st, q, v, rest, i, p, tg1b.split(ds, st, rest, qm, 1n+i, p, hl, h2))
+
+# projections of the expression precondition (ctx as a constructor)
+def tg1b.sx_ep(+x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +m0: Cr.Cir.Cells, +ctx: Cg.Cg.Ctx, +nr: Nat, +mr: Nat,
+  +loop_in: Bool, +st: Cr.Cir.State, +L: List<&2, U32>, +es: List<&2, SS.EnvItem>, +os: List<&2, SS.OwnItem>,
+  +p_args: List<&2, El.Arg>, +rs_caller: List<&2, Hp.Rt>, +sp: U32, +fs: List<&2, A.AF>, +bd: SS.Bound,
+  +h: {SX.sx.Pre(x, meta, nregs, m0, ctx, nr, mr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, bd) == True{} : Bool}) ->
+  {SE.ExprPre(x, meta, nregs, ctx, nr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs) == True{} : Bool}:
+  +p1 = SE.ExprPre(x, meta, nregs, ctx, nr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs)
+  +p2 = Nat.is_le(mr, nregs)
+  +p3 = I.ImgOK.agree(x, m0, Lg.St.cells(st))
+  +p4 = U32.is_le(307, Hp.Cx.im(x))
+  +p5 = SX.sx.Room(os, Cg.Cg.ctx.arity(ctx), rs_caller, nregs, nr)
+  +p6 = SS.MemOk(x, st, st, L, bd)
+  +p7 = SX.sx.VmF(x, meta, st)
+  +h6 = K.bool.and_l(p1 && p2 && p3 && p4 && p5 && p6, p7, h)
+  +h5 = K.bool.and_l(p1 && p2 && p3 && p4 && p5, p6, h6)
+  +h4 = K.bool.and_l(p1 && p2 && p3 && p4, p5, h5)
+  +h3 = K.bool.and_l(p1 && p2 && p3, p4, h4)
+  +h2 = K.bool.and_l(p1 && p2, p3, h3)
+  K.bool.and_l(p1, p2, h2)
+
+def tg1b.ep_po_cgh(+x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat,
+  +sk: List<&2, Word(8n)>, +sat: U32, +smeta: U32, +ar: Nat, +qm: U32,
+  +ids: Mc.Img.Trie, +refs: Mc.Img.Trie, +rc: Mc.Img.Trie, +cmeta: Mc.Img.Trie, +consts: Mc.Img.Trie, +cg: Mc.Img.Trie,
+  +nr: Nat, +loop_in: Bool, +st: Cr.Cir.State, +L: List<&2, U32>, +es: List<&2, SS.EnvItem>, +os: List<&2, SS.OwnItem>,
+  +p_args: List<&2, El.Arg>, +rs_caller: List<&2, Hp.Rt>, +sp: U32, +fs: List<&2, A.AF>,
+  +h: {SE.ExprPre(x, meta, nregs, Cg.Cg.Ctx{sk, sat, smeta, ar, qm, ids, refs, rc, cmeta, consts, cg}, nr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs) == True{} : Bool}) ->
+  {SS.ParamsOk(Hp.Cx.ds(x), ar, qm, p_args) &&
+   SS.CgH(x, meta, nregs, st, L,
+     List.append(&2, Hp.Rt, SS.OwnItems.rts(st, os), List.append(&2, Hp.Rt, SS.ParamRts(st, p_args), rs_caller)), sp, fs, []) == True{} : Bool}:
+  +a1 = Nat.is_le(Cg.Cg.r.first(ar), nr)
+  +a2 = Nat.is_le(nr, nregs)
+  +a3 = U32.is_zero(Lg.St.reg(st, Cg.Cg.r.st(ar)))
+  +a4 = U32.is_eq(Lg.St.reg(st, Cg.Cg.r.loop(ar)), Bool.pick(U32, loop_in, 1, 0))
+  +a5 = SS.LoopRefOk(loop_in, Cg.Cg.Ctx{sk, sat, smeta, ar, qm, ids, refs, rc, cmeta, consts, cg})
+  +a6 = SS.ParamsOk(Hp.Cx.ds(x), ar, qm, p_args)
+  +a7 = SS.OwnedOk(ar, nr, os)
+  +a8 = SS.EnvOk(x, meta, ar, nr, st, L, es)
+  +a9 = SS.CgH(x, meta, nregs, st, L,
+     List.append(&2, Hp.Rt, SS.OwnItems.rts(st, os), List.append(&2, Hp.Rt, SS.ParamRts(st, p_args), rs_caller)), sp, fs, [])
+  +g9 = K.bool.and_r(a1 && a2 && a3 && a4 && a5 && a6 && a7 && a8, a9, h)
+  +h8 = K.bool.and_l(a1 && a2 && a3 && a4 && a5 && a6 && a7 && a8, a9, h)
+  +h7 = K.bool.and_l(a1 && a2 && a3 && a4 && a5 && a6 && a7, a8, h8)
+  +h6 = K.bool.and_l(a1 && a2 && a3 && a4 && a5 && a6, a7, h7)
+  +g6 = K.bool.and_r(a1 && a2 && a3 && a4 && a5, a6, h6)
+  K.bool.and_i(a6, a9, g6, g9)
+
+# =============================================================================
+# 2. A node with no scrutinee takes the next param as a cell scrutinee
+# =============================================================================
+
+def tg1b.push.fin(+x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +nregs: Nat,
+  +sk: List<&2, Word(8n)>, +sat: U32, +smeta: U32, +ar: Nat, +qm: U32,
+  +ids: Mc.Img.Trie, +refs: Mc.Img.Trie, +rc: Mc.Img.Trie, +cmeta: Mc.Img.Trie, +consts: Mc.Img.Trie, +cg: Mc.Img.Trie,
+  +sbody: Bk.Term, +env: List<&2, Nat>, +owned: List<&2, Nat>, +next_p: Nat, +nr: Nat,
+  +t: Bk.Term, +s: Cr.Cir.Stmt, +mr: Nat, +ul: Bool,
+  hs: STM.stm.SOk(x, meta, extra, nregs, Cg.Cg.Ctx{sk, sat, smeta, ar, qm, ids, refs, rc, cmeta, consts, cg}, sbody, env,
+    Con{Cg.Cg.Scrut.cell{next_p}, Nil{}}, owned, 1n+next_p, nr, t, s, mr, ul, False{}),
+  +st: Cr.Cir.State, +L: List<&2, U32>, +es: List<&2, SS.EnvItem>, +os: List<&2, SS.OwnItem>, +p_args: List<&2, El.Arg>,
+  +rs_caller: List<&2, Hp.Rt>, +sp: U32, +fs: List<&2, A.AF>, +bd: SS.Bound, +loop_in: Bool,
+  +eenv: {SS.EnvItems.regs(es) == env : List<&2, Nat>},
+  +eown: {SS.OwnItems.regs(os) == owned : List<&2, Nat>},
+  +hlt: {Nat.is_lt(next_p, ar) == True{} : Bool},
+  +hsx: {SX.sx.Pre(x, meta, nregs, Lg.St.cells(st), Cg.Cg.Ctx{sk, sat, smeta, ar, qm, ids, refs, rc, cmeta, consts, cg},
+    nr, mr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, bd) == True{} : Bool},
+  +hlv: {SS.LiveVarsOk(es, t, 0n) == True{} : Bool},
+  +hnm: {STM.stm.NamesOk(Hp.Cx.ks(x), t) == True{} : Bool},
+  +hcg: {SS.CgH(x, meta, nregs, st, L,
+     List.append(&2, Hp.Rt, SS.OwnItems.rts(st, os), List.append(&2, Hp.Rt, SS.ParamRts(st, p_args), rs_caller)), sp, fs, []) == True{} : Bool},
+  hw: STM.stm.W(Hp.Cx.ds(x), t, es, Nil{}, next_p, p_args, sbody),
+  tb: SS.TermBound(Hp.Cx.ds(x), SS.CallTerm(sk, p_args), bd),
+  hfr: SS.FRoom(x, rs_caller, fs, bd),
+  her: SS.ERoom(L, t, bd),
+  spl: tg1b.Split(Hp.Cx.ds(x), st, p_args, 0n, next_p)) ->
+  SS.Exec(x, bd, R.Funcs(extra), s, st,
+    st2 => ST.TreePost(x, meta, nregs, sk, ar, qm, ul, loop_in, st, p_args, rs_caller, sp, fs, bd, st2)):
+  (+pre, r1) = spl
+  (+q, r2) = r1
+  (+v, r3) = r2
+  (+suf, r4) = r3
+  (+e1, r5) = r4
+  (+e2, e3) = r5
+  +OR = SS.OwnItems.rts(st, os)
+  +a : Hp.Rt = Hp.Rt{Lg.St.reg(st, tg1b.idx(next_p, 0n)), 0n, v}
+  +h1 : {SS.CgH(x, meta, nregs, st, L,
+     List.append(&2, Hp.Rt, OR, List.append(&2, Hp.Rt, List.append(&2, Hp.Rt, pre, Con{a, suf}), rs_caller)), sp, fs, []) == True{} : Bool} =
+    (%e1 : {SS.CgH(x, meta, nregs, st, L, List.append(&2, Hp.Rt, OR, List.append(&2, Hp.Rt, _, rs_caller)), sp, fs, []) == True{} : Bool}; hcg)
+  +h2 : {SS.CgH(x, meta, nregs, st, L,
+     List.append(&2, Hp.Rt, OR, List.append(&2, Hp.Rt, pre, Con{a, List.append(&2, Hp.Rt, suf, rs_caller)})), sp, fs, []) == True{} : Bool} =
+    (%SE.se.list_app_assoc(Hp.Rt, pre, Con{a, suf}, rs_caller) :
+      {SS.CgH(x, meta, nregs, st, L, List.append(&2, Hp.Rt, OR, _), sp, fs, []) == True{} : Bool}; h1)
+  +h3 : {SS.CgH(x, meta, nregs, st, L,
+     List.append(&2, Hp.Rt, List.append(&2, Hp.Rt, OR, pre), Con{a, List.append(&2, Hp.Rt, suf, rs_caller)}), sp, fs, []) == True{} : Bool} =
+    (%Equal.sym(List<&2, Hp.Rt>,
+        List.append(&2, Hp.Rt, List.append(&2, Hp.Rt, OR, pre), Con{a, List.append(&2, Hp.Rt, suf, rs_caller)}),
+        List.append(&2, Hp.Rt, OR, List.append(&2, Hp.Rt, pre, Con{a, List.append(&2, Hp.Rt, suf, rs_caller)})),
+        SE.se.list_app_assoc(Hp.Rt, OR, pre, Con{a, List.append(&2, Hp.Rt, suf, rs_caller)})) :
+      {SS.CgH(x, meta, nregs, st, L, _, sp, fs, []) == True{} : Bool}; h2)
+  +RS = List.append(&2, Hp.Rt, List.append(&2, Hp.Rt, OR, pre), List.append(&2, Hp.Rt, suf, rs_caller))
+  +h4 = SE.se.cgh_pull_mid(x, meta, nregs, st, L, List.append(&2, Hp.Rt, OR, pre), Nil{}, a,
+    List.append(&2, Hp.Rt, suf, rs_caller), sp, fs, [], h3)
+  +h5 : {SS.CgH(x, meta, nregs, st, L, Con{Hp.Rt{Lg.St.reg(st, next_p), 0n, v}, RS}, sp, fs, []) == True{} : Bool} =
+    (%tg1b.idx_zero(next_p) : {SS.CgH(x, meta, nregs, st, L, Con{Hp.Rt{Lg.St.reg(st, _), 0n, v}, RS}, sp, fs, []) == True{} : Bool}; h4)
+  +hrv : {SS.EnvRegValid(ar, nr, next_p) == True{} : Bool} =
+    K.bool.or_l(Nat.is_lt(next_p, ar), Nat.is_le(Cg.Cg.r.first(ar), next_p) && Nat.is_lt(next_p, nr), hlt)
+  +henv = SE.se.op.env_ok_cons(x, meta, nregs, ar, nr, next_p, El.Quan.live(q), v, st, L, Nil{}, RS, sp, fs, hrv, e3, {==}, h5)
+  +hsc : {STM.stm.ScOk(x, meta, ar, nr, st, L, Cg.Cg.Scrut.cell{next_p}, q, v) == True{} : Bool} =
+    K.bool.and_l(STM.stm.ScOk(x, meta, ar, nr, st, L, Cg.Cg.Scrut.cell{next_p}, q, v), SS.EnvOk(x, meta, ar, nr, st, L, Nil{}), henv)
+  +ss2 : List<&2, STM.STM.Sc> = Con{STM.STM.Sc{Cg.Cg.Scrut.cell{next_p}, q, v}, Nil{}}
+  +C : Cg.Cg.Ctx = Cg.Cg.Ctx{sk, sat, smeta, ar, qm, ids, refs, rc, cmeta, consts, cg}
+  +b1 = SX.sx.Pre(x, meta, nregs, Lg.St.cells(st), C, nr, mr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, bd)
+  +b2 = STM.stm.ScsOk(x, meta, ar, nr, st, L, ss2)
+  +b3 = Nat.is_le(1n+next_p, ar)
+  +b4 = SS.LiveVarsOk(es, t, 0n)
+  +b5 = STM.stm.NamesOk(Hp.Cx.ks(x), t)
+  +k2 : {b2 == True{} : Bool} = K.bool.and_i(STM.stm.ScOk(x, meta, ar, nr, st, L, Cg.Cg.Scrut.cell{next_p}, q, v), True{}, hsc, {==})
+  +k3 : {b3 == True{} : Bool} = SE.se.nat_succ_le_of_lt(next_p, ar, hlt)
+  +hpre2 = K.bool.and_i(b1 && b2 && b3 && b4, b5, K.bool.and_i(b1 && b2 && b3, b4, K.bool.and_i(b1 && b2, b3, K.bool.and_i(b1, b2, hsx, k2), k3), hlv), hnm)
+  hw2 : STM.stm.W(Hp.Cx.ds(x), t, es, ss2, 1n+next_p, p_args, sbody) =
+    (%e2 : STM.stm.Rch(Hp.Cx.ds(x), El.Eval.walk(sbody, Nil{}, p_args), El.Eval.walk(t, SS.EnvItems.terms(es), _)); hw)
+  hs(st, L, es, ss2, os, p_args, rs_caller, sp, fs, bd, loop_in, eenv, {==}, eown, hpre2, {==}, hw2, tb, hfr, her)
+
+def tg1b.push(+x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +nregs: Nat, +ctx: Cg.Cg.Ctx,
+  +sbody: Bk.Term, +env: List<&2, Nat>, +owned: List<&2, Nat>, +next_p: Nat, +nr: Nat,
+  +t: Bk.Term, +s: Cr.Cir.Stmt, +mr: Nat, +ul: Bool,
+  +hlt: {Nat.is_lt(next_p, Cg.Cg.ctx.arity(ctx)) == True{} : Bool},
+  hs: STM.stm.SOk(x, meta, extra, nregs, ctx, sbody, env, Con{Cg.Cg.Scrut.cell{next_p}, Nil{}}, owned, 1n+next_p, nr, t, s, mr, ul, False{})) ->
+  STM.stm.SOk(x, meta, extra, nregs, ctx, sbody, env, Nil{}, owned, next_p, nr, t, s, mr, ul, False{}):
+  match ctx:
+    case Cg.Cg.Ctx{+sk, +sat, +smeta, +ar, +qm, +ids, +refs, +rc, +cmeta, +consts, +cg}:
+      +st => +L => +es => +ss => +os => +p_args => +rs_caller => +sp => +fs => +bd => +loop_in =>
+      +eenv => +escr => +eown => +hpre => +hhd => hw => tb => hfr => her =>
+        +C : Cg.Cg.Ctx = Cg.Cg.Ctx{sk, sat, smeta, ar, qm, ids, refs, rc, cmeta, consts, cg}
+        +ess = tg1b.scs_nil(ss, escr)
+        +hpre0 : {STM.stm.Pre(x, meta, nregs, C, nr, mr, next_p, loop_in, st, L, es, Nil{}, os, p_args, rs_caller, sp, fs, bd, t) == True{} : Bool} =
+          (%ess : {STM.stm.Pre(x, meta, nregs, C, nr, mr, next_p, loop_in, st, L, es, _, os, p_args, rs_caller, sp, fs, bd, t) == True{} : Bool}; hpre)
+        hw0 : STM.stm.W(Hp.Cx.ds(x), t, es, Nil{}, next_p, p_args, sbody) =
+          (%ess : STM.stm.W(Hp.Cx.ds(x), t, es, _, next_p, p_args, sbody); hw)
+        +b1 = SX.sx.Pre(x, meta, nregs, Lg.St.cells(st), C, nr, mr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, bd)
+        +b3 = Nat.is_le(next_p, ar)
+        +b4 = SS.LiveVarsOk(es, t, 0n)
+        +b5 = STM.stm.NamesOk(Hp.Cx.ks(x), t)
+        +g4 = K.bool.and_l(b1 && True{} && b3 && b4, b5, hpre0)
+        +hnm = K.bool.and_r(b1 && True{} && b3 && b4, b5, hpre0)
+        +g3 = K.bool.and_l(b1 && True{} && b3, b4, g4)
+        +hlv = K.bool.and_r(b1 && True{} && b3, b4, g4)
+        +g2 = K.bool.and_l(b1 && True{}, b3, g3)
+        +hsx = K.bool.and_l(b1, True{}, g2)
+        +hep = tg1b.sx_ep(x, meta, nregs, Lg.St.cells(st), C, nr, mr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, bd, hsx)
+        +hpc = tg1b.ep_po_cgh(x, meta, nregs, sk, sat, smeta, ar, qm, ids, refs, rc, cmeta, consts, cg, nr, loop_in, st, L, es, os,
+          p_args, rs_caller, sp, fs, hep)
+        +hpo = K.bool.and_l(SS.ParamsOk(Hp.Cx.ds(x), ar, qm, p_args), SS.CgH(x, meta, nregs, st, L,
+          List.append(&2, Hp.Rt, SS.OwnItems.rts(st, os), List.append(&2, Hp.Rt, SS.ParamRts(st, p_args), rs_caller)), sp, fs, []), hpc)
+        +hcg = K.bool.and_r(SS.ParamsOk(Hp.Cx.ds(x), ar, qm, p_args), SS.CgH(x, meta, nregs, st, L,
+          List.append(&2, Hp.Rt, SS.OwnItems.rts(st, os), List.append(&2, Hp.Rt, SS.ParamRts(st, p_args), rs_caller)), sp, fs, []), hpc)
+        +hlen = K.nat.is_eq_ok(List.length(&2, El.Arg, p_args), ar,
+          K.bool.and_l(Nat.is_eq(List.length(&2, El.Arg, p_args), ar), SS.ArgsMatchMask(Hp.Cx.ds(x), p_args, qm, 0n), hpo))
+        +hamm = K.bool.and_r(Nat.is_eq(List.length(&2, El.Arg, p_args), ar), SS.ArgsMatchMask(Hp.Cx.ds(x), p_args, qm, 0n), hpo)
+        +hl : {Nat.is_lt(next_p, List.length(&2, El.Arg, p_args)) == True{} : Bool} =
+          (%Equal.sym(Nat, List.length(&2, El.Arg, p_args), ar, hlen) : {Nat.is_lt(next_p, _) == True{} : Bool}; hlt)
+        tg1b.push.fin(x, meta, extra, nregs, sk, sat, smeta, ar, qm, ids, refs, rc, cmeta, consts, cg, sbody, env, owned, next_p, nr,
+          t, s, mr, ul, hs, st, L, es, os, p_args, rs_caller, sp, fs, bd, loop_in, eenv, eown, hlt, hsx, hlv, hnm, hcg, hw0, tb, hfr, her,
+          tg1b.split(Hp.Cx.ds(x), st, p_args, qm, 0n, next_p, hl, hamm))
+
+def tg1b.push_m(+x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +nregs: Nat, +ctx: Cg.Cg.Ctx,
+  +sbody: Bk.Term, +env: List<&2, Nat>, +owned: List<&2, Nat>, +next_p: Nat, +nr: Nat, +t: Bk.Term,
+  +hlt: {Nat.is_lt(next_p, Cg.Cg.ctx.arity(ctx)) == True{} : Bool},
+  m: Maybe<&2, Cg.Cg.Out>,
+  hm: STM.stm.MOk(x, meta, extra, nregs, ctx, sbody, env, Con{Cg.Cg.Scrut.cell{next_p}, Nil{}}, owned, 1n+next_p, nr, t, False{}, m)) ->
+  STM.stm.MOk(x, meta, extra, nregs, ctx, sbody, env, Nil{}, owned, next_p, nr, t, False{}, m):
+  match m:
+    case None{}:
+      Unit{}
+    case Some{Cg.Cg.Out{+s, +mr, _, _, _, +ul, _}}:
+      tg1b.push(x, meta, extra, nregs, ctx, sbody, env, owned, next_p, nr, t, s, mr, ul, hlt, hm)
+
+def tg1b.nil_bool(+x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +nregs: Nat, +ctx: Cg.Cg.Ctx,
+  +sbody: Bk.Term, +env: List<&2, Nat>, +owned: List<&2, Nat>, +next_p: Nat, +nr: Nat, +t: Bk.Term,
+  b: Bool, +hb: {Nat.is_lt(next_p, Cg.Cg.ctx.arity(ctx)) == b : Bool},
+  m: Maybe<&2, Cg.Cg.Out>,
+  hm: STM.stm.MOk(x, meta, extra, nregs, ctx, sbody, env, Con{Cg.Cg.Scrut.cell{next_p}, Nil{}}, owned, 1n+next_p, nr, t, False{}, m)) ->
+  STM.stm.MOk(x, meta, extra, nregs, ctx, sbody, env, Nil{}, owned, next_p, nr, t, False{}, Cg.Cg.tbr.bool(b, _ => m, _ => None{})):
+  match b:
+    case True{}:
+      tg1b.push_m(x, meta, extra, nregs, ctx, sbody, env, owned, next_p, nr, t, hb, m, hm)
+    case False{}:
+      Unit{}
+
+# =============================================================================
+# 3. The cases
+# =============================================================================
+
+def tg1b.case.prj(
+  +x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +nregs: Nat, +ctx: Cg.Cg.Ctx, +sbody: Bk.Term,
+  +fx: STM.STM.Fx<x, meta, extra, ctx, sbody>, +f: Nat,
+  +env: List<&2, Nat>, +scruts: List<&2, Cg.Cg.Scrut>, +owned: List<&2, Nat>, +next_p: Nat, +nr: Nat,
+  +body: Bk.Term,
+  +ih: STM.STM.IH<x, meta, extra, nregs, ctx, sbody, f>
+) -> STM.stm.TaskOk(x, meta, extra, nregs, ctx, sbody, env, scruts, owned, next_p, nr, Cg.Cg.TTask.tree{Bk.Term.Prj{body}},
+    Cg.Cg.tree(1n+f, ctx, env, scruts, owned, next_p, nr, Cg.Cg.TTask.tree{Bk.Term.Prj{body}})):
+  match scruts:
+    case Nil{}:
+      match ih:
+        case STM.STM.IH{fn}:
+          +m = Cg.Cg.tres.out(Cg.Cg.tree(f, ctx, env, Nil{}, owned, 1n+next_p, nr, Cg.Cg.TTask.prj{Cg.Cg.Scrut.cell{next_p}, body}))
+          tg1b.nil_bool(x, meta, extra, nregs, ctx, sbody, env, owned, next_p, nr, Bk.Term.Prj{body},
+            Nat.is_lt(next_p, Cg.Cg.ctx.arity(ctx)), {==}, m,
+            fn(env, Nil{}, owned, 1n+next_p, nr, Cg.Cg.TTask.prj{Cg.Cg.Scrut.cell{next_p}, body}))
+    case Con{+s, +rest}:
+      match ih:
+        case STM.STM.IH{fn}:
+          fn(env, rest, owned, next_p, nr, Cg.Cg.TTask.prj{s, body})
+
+# a bail node (Cg.bail, mr = nr, ul = False) satisfies any node statement
+def tg1b.bail_sok(+x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +nregs: Nat, +ctx: Cg.Cg.Ctx, +sbody: Bk.Term,
+  +fx: STM.STM.Fx<x, meta, extra, ctx, sbody>,
+  +env: List<&2, Nat>, +scruts: List<&2, Cg.Cg.Scrut>, +owned: List<&2, Nat>, +next_p: Nat, +nr: Nat, +t: Bk.Term, +hb: Bool) ->
+  STM.stm.SOk(x, meta, extra, nregs, ctx, sbody, env, scruts, owned, next_p, nr, t, Cg.Cg.bail(ctx, owned), nr, False{}, hb):
+  +st => +L => +es => +ss => +os => +p_args => +rs_caller => +sp => +fs => +bd => +loop_in =>
+  +eenv => +escr => +eown => +hpre => +hhd => hw => tb => hfr => her =>
+    STM.stm.node_bail(x, meta, extra, nregs, ctx, sbody, fx, nr, nr, next_p, owned, loop_in, False{}, st, L, es, ss, os, p_args,
+      rs_caller, sp, fs, bd, t, eown, hpre, her)
+
+def tg1b.case.prj_nat_rem(
+  +x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +nregs: Nat, +ctx: Cg.Cg.Ctx, +sbody: Bk.Term,
+  +fx: STM.STM.Fx<x, meta, extra, ctx, sbody>, +f: Nat,
+  +env: List<&2, Nat>, +scruts: List<&2, Cg.Cg.Scrut>, +owned: List<&2, Nat>, +next_p: Nat, +nr: Nat,
+  +r: Nat,
+  +sub: U32,
+  +body: Bk.Term,
+  +ih: STM.STM.IH<x, meta, extra, nregs, ctx, sbody, f>
+) -> STM.stm.TaskOk(x, meta, extra, nregs, ctx, sbody, env, scruts, owned, next_p, nr, Cg.Cg.TTask.prj{Cg.Cg.Scrut.nat_rem{r, sub}, body},
+    Cg.Cg.tree(1n+f, ctx, env, scruts, owned, next_p, nr, Cg.Cg.TTask.prj{Cg.Cg.Scrut.nat_rem{r, sub}, body})):
+  tg1b.bail_sok(x, meta, extra, nregs, ctx, sbody, fx, env, Con{Cg.Cg.Scrut.nat_rem{r, sub}, scruts}, owned, next_p, nr, Bk.Term.Prj{body}, False{})
+
+def tg1b.case.prj_unit(
+  +x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +nregs: Nat, +ctx: Cg.Cg.Ctx, +sbody: Bk.Term,
+  +fx: STM.STM.Fx<x, meta, extra, ctx, sbody>, +f: Nat,
+  +env: List<&2, Nat>, +scruts: List<&2, Cg.Cg.Scrut>, +owned: List<&2, Nat>, +next_p: Nat, +nr: Nat,
+  +body: Bk.Term,
+  +ih: STM.STM.IH<x, meta, extra, nregs, ctx, sbody, f>
+) -> STM.stm.TaskOk(x, meta, extra, nregs, ctx, sbody, env, scruts, owned, next_p, nr, Cg.Cg.TTask.prj{Cg.Cg.Scrut.unit{}, body},
+    Cg.Cg.tree(1n+f, ctx, env, scruts, owned, next_p, nr, Cg.Cg.TTask.prj{Cg.Cg.Scrut.unit{}, body})):
+  tg1b.bail_sok(x, meta, extra, nregs, ctx, sbody, fx, env, Con{Cg.Cg.Scrut.unit{}, scruts}, owned, next_p, nr, Bk.Term.Prj{body}, False{})
+
+def tg1b.case.prj_word_val(
+  +x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +nregs: Nat, +ctx: Cg.Cg.Ctx, +sbody: Bk.Term,
+  +fx: STM.STM.Fx<x, meta, extra, ctx, sbody>, +f: Nat,
+  +env: List<&2, Nat>, +scruts: List<&2, Cg.Cg.Scrut>, +owned: List<&2, Nat>, +next_p: Nat, +nr: Nat,
+  +r: Nat,
+  +sh: U32,
+  +body: Bk.Term,
+  +ih: STM.STM.IH<x, meta, extra, nregs, ctx, sbody, f>
+) -> STM.stm.TaskOk(x, meta, extra, nregs, ctx, sbody, env, scruts, owned, next_p, nr, Cg.Cg.TTask.prj{Cg.Cg.Scrut.word_val{r, sh}, body},
+    Cg.Cg.tree(1n+f, ctx, env, scruts, owned, next_p, nr, Cg.Cg.TTask.prj{Cg.Cg.Scrut.word_val{r, sh}, body})):
+  tg1b.bail_sok(x, meta, extra, nregs, ctx, sbody, fx, env, Con{Cg.Cg.Scrut.word_val{r, sh}, scruts}, owned, next_p, nr, Bk.Term.Prj{body}, False{})

@@ -615,6 +615,12 @@ def cr.switch() -> Cr.Cir.Stmt:
             Mc.M.need(Mc.M.ne(Mc.M.g(Mc.R.wt()), Mc.M.c(0)), Mc.M.call(Mc.M.halt(2), Mc.M.nop()))])],
           Mc.M.halt(2))
 
+# the prefix of the guarded block before the call, then c
+def cr.dpre_stmt(+c: Cr.Cir.Stmt) -> Cr.Cir.Stmt:
+  Cr.Cir.Stmt.seq{Mc.M.inc(Mc.R.cs()), Cr.Cir.Stmt.seq{Mc.M.inc(Mc.R.csrc()), Cr.Cir.Stmt.seq{Mc.M.inc(Mc.R.cnew()),
+    Cr.Cir.Stmt.seq{Mc.M.inc(Mc.R.cj()), Cr.Cir.Stmt.seq{Mc.M.set(Mc.R.wt(), Mc.M.f(2n, Mc.M.g(Mc.R.wh()))),
+      Cr.Cir.Stmt.seq{Mc.M.dec(Mc.R.y()), Cr.Cir.Stmt.seq{Mc.M.dec(Mc.R.x()), c}}}}}}}
+
 def cr.gen_do() -> Cr.Cir.Stmt:
   Mc.M.do([
       Mc.M.inc(Mc.R.y()),
@@ -1375,16 +1381,7 @@ def cr.ref_go(+extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +st: Cr.Cir.State, +q: B
   Or(Lg.Tot.with(R.Funcs(extra), cr.ref_blk(), u, b, PP.pp.Fail(x, st, q, g, a, fs, Lr, cx, cy), H), cr.RefGo(x, st, q, g, a, fs, Lr, cx, cy)(u)):
   match u:
     case Cr.Cir.State{+regs, +cells, +free, +next, +first, +image, +pages, +limit, +input, +out, +outn}:
-      +u1 = {Cr.Cir.State{regs, cells, free, next, first, image, pages, limit, input, out, outn} : Cr.Cir.State}
-      +funcs = R.Funcs(extra)
-      +rs = {[Hp.Rt{cx, 0n, g}, Hp.Rt{cy, 0n, a}] : List<&2, Hp.Rt>}
-      +ys = cr.ys(q, g, a)
-      +n = List.length(&2, A.Ag, ys)
-      +D = Mv.Disp.cd(g, 1)
-      +KK = Mv.Disp.ck(g, cr.ck0(q))
       (fl, ex) = p
-      (+cw, ex1) = ex
-      (+hrwh, +hli) = ex1
       (+hwok, f1) = fl
       (+ef, f2) = f1
       (+enx, f3) = f2
@@ -1392,6 +1389,15 @@ def cr.ref_go(+extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +st: Cr.Cir.State, +q: B
       (+hrx, f5) = f4
       (+hry, f6) = f5
       (+hrq, hH0) = f6
+      (+cw, ex1) = ex
+      (+hrwh, +hli) = ex1
+      +u1 = {Cr.Cir.State{regs, cells, free, next, first, image, pages, limit, input, out, outn} : Cr.Cir.State}
+      +funcs = R.Funcs(extra)
+      +rs = {[Hp.Rt{cx, 0n, g}, Hp.Rt{cy, 0n, a}] : List<&2, Hp.Rt>}
+      +ys = cr.ys(q, g, a)
+      +n = List.length(&2, A.Ag, ys)
+      +D = Mv.Disp.cd(g, 1)
+      +KK = Mv.Disp.ck(g, cr.ck0(q))
       +hH : {Hp.H(x, u1, Lr, rs, fs, []) == True{} : Bool} = hH0
       +A1 = cr.Held(x, u1, Lr, cw, El.Term.head(g))
       +E1 = U32.is_eq(Lg.St.reg(u1, Mc.R.cd()), D)
@@ -1540,13 +1546,13 @@ def cr.ref_go(+extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +st: Cr.Cir.State, +q: B
             +hy => K.bool.tf2(Lg.Tot.with(funcs, body0, u1, b, PP.pp.Fail(x, st, q, g, a, fs, Lr, cx, cy), H), U32.is_eq(tg, Mc.T.ref()), hy, hf0),
             +_ => {(hwok, (ef, (enx, (hstat, (hrx, (hry, (hrq, hH))))))) : PP.pp.Fail(x, st, q, g, a, fs, Lr, cx, cy)(u1)})})
 
-# the state sd right before FN.cg_dispatch's call: the arguments owned
-# (Disp.at), the head Ref k in the cell crc, wt its field 2, cd and ck the
-# spine's count and mask, the image and memory facts against st
-def cr.AtCall(+x: Hp.Cx, +st: Cr.Cir.State, +q: Bk.Quan, +g: Bk.Term, +a: Bk.Term, +fs: List<&2, A.AF>,
-  +Lr: List<&2, U32>) -> Cr.Cir.State -> Type:
-  sd => &L:List<&2, U32> -> &k:List<&2, Word(8n)> -> &crc:U32 ->
-    {El.Term.head(g) == Bk.Term.Ref{k} : Bk.Term} &
+# the state sd right before FN.cg_dispatch's call, with the live cells L, the
+# head Ref k in the cell crc: the arguments owned (Disp.at), wt the head's
+# field 2, cd and ck the spine's count and mask, first/next/Stat against st,
+# L no longer than Lr
+def cr.AtF(+x: Hp.Cx, +st: Cr.Cir.State, +q: Bk.Quan, +g: Bk.Term, +a: Bk.Term, +fs: List<&2, A.AF>,
+  +Lr: List<&2, U32>, +L: List<&2, U32>, +k: List<&2, Word(8n)>, +crc: U32) -> Cr.Cir.State -> Type:
+  sd => {El.Term.head(g) == Bk.Term.Ref{k} : Bk.Term} &
     {Hp.V.at(x, sd, crc, 0n) == Some{Bk.Term.Ref{k}} : Maybe<&2, Bk.Term>} &
     {Lg.Reg(sd, Mc.R.wt()) == Some{Hp.Fd(2n, Lg.St.cells(sd), crc)} : Maybe<&2, U32>} &
     {Lg.Reg(sd, Mc.R.cd()) == Some{Mv.Disp.cd(g, 1)} : Maybe<&2, U32>} &
@@ -1555,32 +1561,21 @@ def cr.AtCall(+x: Hp.Cx, +st: Cr.Cir.State, +q: Bk.Quan, +g: Bk.Term, +a: Bk.Ter
       U32.is_eq(Lg.St.first(sd), Lg.St.first(st)) && U32.is_eq(Lg.St.next(sd), Lg.St.next(st)) &&
       Nat.is_le(Me.Stat(sd), Me.Stat(st)) && Nat.is_le(List.length(&2, U32, L), List.length(&2, U32, Lr)) == True{} : Bool}
 
-# the prefix of the guarded block before the call, then c
-def cr.dpre_stmt(+c: Cr.Cir.Stmt) -> Cr.Cir.Stmt:
-  Cr.Cir.Stmt.seq{Mc.M.inc(Mc.R.cs()), Cr.Cir.Stmt.seq{Mc.M.inc(Mc.R.csrc()), Cr.Cir.Stmt.seq{Mc.M.inc(Mc.R.cnew()),
-    Cr.Cir.Stmt.seq{Mc.M.inc(Mc.R.cj()), Cr.Cir.Stmt.seq{Mc.M.set(Mc.R.wt(), Mc.M.f(2n, Mc.M.g(Mc.R.wh()))),
-      Cr.Cir.Stmt.seq{Mc.M.dec(Mc.R.y()), Cr.Cir.Stmt.seq{Mc.M.dec(Mc.R.x()), c}}}}}}}
+def cr.AtCall(+x: Hp.Cx, +st: Cr.Cir.State, +q: Bk.Quan, +g: Bk.Term, +a: Bk.Term, +fs: List<&2, A.AF>,
+  +Lr: List<&2, U32>) -> Cr.Cir.State -> Type:
+  sd => &L:List<&2, U32> -> &k:List<&2, Word(8n)> -> &crc:U32 -> cr.AtF(x, st, q, g, a, fs, Lr, L, k, crc)(sd)
 
-# the ref block's guard holds (tag Ref, cm and t1 set, id/arity/mask match):
-# the 4 incs, set wt, dec y, dec x reach AtCall (CPS: then c)
-def cr.dpre(+extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +st: Cr.Cir.State, +s0: A.AS, +q: Bk.Quan, +g: Bk.Term, +a: Bk.Term, +fs: List<&2, A.AF>,
+# the ref block's guarded body, from Pre: the 4 incs, set wt, dec y, dec x
+# reach AtCall (CPS: then c)
+def cr.dpre(+extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +st: Cr.Cir.State, +q: Bk.Quan, +g: Bk.Term, +a: Bk.Term, +fs: List<&2, A.AF>,
   +Lr: List<&2, U32>, +cx: U32, +cy: U32, +s: Cr.Cir.State, +cw: U32, +k: List<&2, Word(8n)>,
-  hf: PP.pp.Fail(x, st, q, g, a, fs, Lr, cx, cy)(s),
-  +hrwh: {Lg.Reg(s, Mc.R.wh()) == Some{cw} : Maybe<&2, U32>},
-  +hli: {cr.LoopI(x, q, g, a, Lr, s, cw) == True{} : Bool},
-  +eh: {El.Term.head(g) == Bk.Term.Ref{k} : Bk.Term},
-  +hid: {U32.is_ne(Mv.Disp.id(Hp.Fd(3n, Lg.St.cells(s), cw)), 0) == True{} : Bool},
-  +hrt1: {Lg.Reg(s, Mc.R.t1()) == Some{Mv.Disp.id(Hp.Fd(3n, Lg.St.cells(s), cw))} : Maybe<&2, U32>},
-  +har: {U32.is_eq(Lg.St.reg(s, Mc.R.cd()), Mv.Disp.ar(Hp.Fd(3n, Lg.St.cells(s), cw))) == True{} : Bool},
-  +hqm: {U32.is_eq(Lg.St.reg(s, Mc.R.ck()), Mv.Disp.qm(Hp.Fd(3n, Lg.St.cells(s), cw))) == True{} : Bool},
-  +hsm: {U32.is_le(Mv.Disp.ar(Hp.Fd(3n, Lg.St.cells(s), cw)), 4) == True{} : Bool},
+  pre: cr.Pre(x, st, q, g, a, fs, Lr, cx, cy, cw, k)(s),
   +c: Cr.Cir.Stmt, +b: Nat, -Q: Cr.Cir.State -> Type, -H: U32 -> Cr.Cir.State -> Type,
   kc: @+sd: Cr.Cir.State -> cr.AtCall(x, st, q, g, a, fs, Lr)(sd) -> Lg.Tot.with(R.Funcs(extra), c, sd, b, Q, H)) ->
   Lg.Tot.with(R.Funcs(extra), cr.dpre_stmt(c), s, b, Q, H):
   ?TODO
 
-# the switch after the call, at sd2, from the call's outcome; the memory
-# facts (|L2| <= cap, Hw, and for code 4 |L2| <= |L|) are separate premises
+# the switch after the call, at sd2, from the call's outcome
 def cr.sw(+extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +st: Cr.Cir.State, +s0: A.AS, +q: Bk.Quan, +g: Bk.Term, +a: Bk.Term, +fs: List<&2, A.AF>,
   +Lr: List<&2, U32>, +cx: U32, +cy: U32, +cap: Nat,
   +iv: {R.MInv(x, st, s0) == True{} : Bool},
@@ -1590,13 +1585,115 @@ def cr.sw(+extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +st: Cr.Cir.State, +s0: A.AS
   +ef1: {Hp.Cx.fi(x) == Lg.St.first(st) : U32},
   +hlr: {Nat.is_le(List.length(&2, U32, Lr), List.length(&2, U32, Hp.V.Live(st))) == True{} : Bool},
   +hfs: {A.AFs.ok(Hp.Cx.ds(x), fs) == True{} : Bool},
-  +sd: Cr.Cir.State, hat: cr.AtCall(x, st, q, g, a, fs, Lr)(sd),
-  +sd2: Cr.Cir.State, +w: U32,
-  +hw: {Lg.Reg(sd2, Mc.R.wok()) == Some{w} : Maybe<&2, U32>},
-  hpost: @+L:List<&2, U32> -> @+k:List<&2, Word(8n)> -> Mv.Disp.post.of(U32.to_nat(w), x, s0, cap, sd, L, fs, q, g, a, k, sd2)) ->
+  +sd: Cr.Cir.State, +L: List<&2, U32>, +k: List<&2, Word(8n)>, +crc: U32,
+  +eh: {El.Term.head(g) == Bk.Term.Ref{k} : Bk.Term},
+  +hr: {Hp.V.at(x, sd, crc, 0n) == Some{Bk.Term.Ref{k}} : Maybe<&2, Bk.Term>},
+  +hrwt: {Lg.Reg(sd, Mc.R.wt()) == Some{Hp.Fd(2n, Lg.St.cells(sd), crc)} : Maybe<&2, U32>},
+  +hrcd: {Lg.Reg(sd, Mc.R.cd()) == Some{Mv.Disp.cd(g, 1)} : Maybe<&2, U32>},
+  +hrck: {Lg.Reg(sd, Mc.R.ck()) == Some{Mv.Disp.ck(g, cr.ck0(q))} : Maybe<&2, U32>},
+  +hb: {Mv.Disp.at(x, sd, L, fs, q, g, a, Hp.Fd(3n, Lg.St.cells(sd), crc)) &&
+    U32.is_eq(Lg.St.first(sd), Lg.St.first(st)) && U32.is_eq(Lg.St.next(sd), Lg.St.next(st)) &&
+    Nat.is_le(Me.Stat(sd), Me.Stat(st)) && Nat.is_le(List.length(&2, U32, L), List.length(&2, U32, Lr)) == True{} : Bool},
+  +sd2: Cr.Cir.State,
+  hpost: Mv.Disp.post.of(U32.to_nat(Lg.St.reg(sd2, Mc.R.wok())), x, s0, cap, sd, L, fs, q, g, a, k, sd2)) ->
   Lg.Tot.with(R.Funcs(extra), Cr.Cir.Stmt.seq{cr.switch(), Cr.Cir.Stmt.nop{}}, sd2, Mv.Budget.c(x, st, s0, cap),
     cr.P2(x, st, s0, q, g, a, fs, Lr, cx, cy, cap), Mv.HaltM(x, s0)):
   ?TODO
+
+# from AtCall: FN.cg_dispatch's call (Disp.Run), then the switch
+def cr.callsw(+extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +st: Cr.Cir.State, +s0: A.AS, +q: Bk.Quan, +g: Bk.Term, +a: Bk.Term, +fs: List<&2, A.AF>,
+  +Lr: List<&2, U32>, +cx: U32, +cy: U32, +cap: Nat,
+  +iv: {R.MInv(x, st, s0) == True{} : Bool},
+  +ok: {A.AS.ok0(Hp.Cx.ds(x), s0) == True{} : Bool},
+  +eterm: {A.AS.term(s0) == A.AF.plugs(fs, Bk.Term.App{q, g, a}) : Bk.Term},
+  +emove0: {A.AM.move(Hp.Cx.ds(x), False{}, s0) == A.AM.redex(Hp.Cx.ds(x), q, g, a, fs) : A.AO},
+  +ef1: {Hp.Cx.fi(x) == Lg.St.first(st) : U32},
+  +hlr: {Nat.is_le(List.length(&2, U32, Lr), List.length(&2, U32, Hp.V.Live(st))) == True{} : Bool},
+  +hfs: {A.AFs.ok(Hp.Cx.ds(x), fs) == True{} : Bool},
+  +hv: {El.Eval.vals(Hp.Cx.ds(x), g, False{}) == True{} : Bool},
+  +ha: {Bool.not(El.Quan.live(q)) || El.Eval.vals(Hp.Cx.ds(x), a, False{}) == True{} : Bool},
+  run: Mv.Disp.Run(extra, x, s0, cap),
+  +sd: Cr.Cir.State, at: cr.AtCall(x, st, q, g, a, fs, Lr)(sd)) ->
+  Lg.Tot.with(R.Funcs(extra), Cr.Cir.Stmt.seq{Mv.Disp.call(), Cr.Cir.Stmt.seq{cr.switch(), Cr.Cir.Stmt.nop{}}}, sd,
+    Mv.Budget.c(x, st, s0, cap), cr.P2(x, st, s0, q, g, a, fs, Lr, cx, cy, cap), Mv.HaltM(x, s0)):
+  (+L, a1) = at
+  (+k, a2) = a1
+  (+crc, af) = a2
+  (+eh, a3) = af
+  (+hr, a4) = a3
+  (+hrwt, a5) = a4
+  (+hrcd, a6) = a5
+  (+hrck, +hb) = a6
+  +f3 = Hp.Fd(3n, Lg.St.cells(sd), crc)
+  +B1 = Mv.Disp.at(x, sd, L, fs, q, g, a, f3)
+  +B2 = U32.is_eq(Lg.St.first(sd), Lg.St.first(st))
+  +B3 = U32.is_eq(Lg.St.next(sd), Lg.St.next(st))
+  +B4 = Nat.is_le(Me.Stat(sd), Me.Stat(st))
+  +B5 = Nat.is_le(List.length(&2, U32, L), List.length(&2, U32, Lr))
+  +hdat = K.bool.and_l(B1, B2, K.bool.and_l(B1 && B2, B3, K.bool.and_l(B1 && B2 && B3, B4, K.bool.and_l(B1 && B2 && B3 && B4, B5, hb))))
+  +bc = Mv.Budget.c(x, st, s0, cap)
+  MvC.cl.tot_bind_dup(R.Funcs(extra), Mv.Disp.call(), Cr.Cir.Stmt.seq{cr.switch(), Cr.Cir.Stmt.nop{}}, sd,
+    I.Cells.bytes(Hp.Cx.fi(x), cap), bc,
+    sd2 => Mv.Disp.post.of(U32.to_nat(Lg.St.reg(sd2, Mc.R.wok())), x, s0, cap, sd, L, fs, q, g, a, k, sd2),
+    cr.P2(x, st, s0, q, g, a, fs, Lr, cx, cy, cap), Mv.HaltM(x, s0),
+    MvC.cl.le_max_l(I.Cells.bytes(Hp.Cx.fi(x), cap), Me.Budget(x, st, s0)),
+    run(sd, L, fs, q, g, a, k, crc, eterm, emove0, eh, hfs, hv, ha, hr, hdat),
+    +sd2 => hp => cr.sw(extra, x, st, s0, q, g, a, fs, Lr, cx, cy, cap, iv, ok, eterm, emove0, ef1, hlr, hfs,
+      sd, L, k, crc, eh, hr, hrwt, hrcd, hrck, hb, sd2, hp))
+
+# refb, from ref_go's answer
+def cr.refb.go(+extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +st: Cr.Cir.State, +s0: A.AS, +q: Bk.Quan, +g: Bk.Term, +a: Bk.Term, +fs: List<&2, A.AF>,
+  +Lr: List<&2, U32>, +cx: U32, +cy: U32, +cap: Nat, +u: Cr.Cir.State,
+  r: Or(Lg.Tot.with(R.Funcs(extra), cr.ref_blk(), u, Mv.Budget.c(x, st, s0, cap), PP.pp.Fail(x, st, q, g, a, fs, Lr, cx, cy), Mv.HaltM(x, s0)),
+    cr.RefGo(x, st, q, g, a, fs, Lr, cx, cy)(u)),
+  +iv: {R.MInv(x, st, s0) == True{} : Bool},
+  +ok: {A.AS.ok0(Hp.Cx.ds(x), s0) == True{} : Bool},
+  +eterm: {A.AS.term(s0) == A.AF.plugs(fs, Bk.Term.App{q, g, a}) : Bk.Term},
+  +emove0: {A.AM.move(Hp.Cx.ds(x), False{}, s0) == A.AM.redex(Hp.Cx.ds(x), q, g, a, fs) : A.AO},
+  +ef1: {Hp.Cx.fi(x) == Lg.St.first(st) : U32},
+  +hlr: {Nat.is_le(List.length(&2, U32, Lr), List.length(&2, U32, Hp.V.Live(st))) == True{} : Bool},
+  +hfs: {A.AFs.ok(Hp.Cx.ds(x), fs) == True{} : Bool},
+  +hv: {El.Eval.vals(Hp.Cx.ds(x), g, False{}) == True{} : Bool},
+  +ha: {Bool.not(El.Quan.live(q)) || El.Eval.vals(Hp.Cx.ds(x), a, False{}) == True{} : Bool},
+  run: Mv.Disp.Run(extra, x, s0, cap)) ->
+  Lg.Tot.with(R.Funcs(extra), cr.ref_blk(), u, Mv.Budget.c(x, st, s0, cap), cr.P2(x, st, s0, q, g, a, fs, Lr, cx, cy, cap), Mv.HaltM(x, s0)):
+  match r:
+    case Inl{t}:
+      Lg.tot.wk.go(R.Funcs(extra), False{}, cr.ref_blk(), u, Mv.Budget.c(x, st, s0, cap), Mv.Budget.c(x, st, s0, cap),
+        PP.pp.Fail(x, st, q, g, a, fs, Lr, cx, cy), cr.P2(x, st, s0, q, g, a, fs, Lr, cx, cy, cap), Mv.HaltM(x, s0), Mv.HaltM(x, s0),
+        MvC.cl.le_refl(Mv.Budget.c(x, st, s0, cap)), v => f => Inl{f}, k => v => h => h, t)
+    case Inr{go}:
+      (+cw, g1) = go
+      (+k, g2) = g1
+      (+v1, g3) = g2
+      (+v2, g4) = g3
+      (+he_tag1, g5) = g4
+      (+he_f3, g6) = g5
+      (+lt_cm, g7) = g6
+      (+he_t1, g8) = g7
+      (+lt_t1, g9) = g8
+      (+he_g1, pre) = g9
+      +funcs = R.Funcs(extra)
+      +bc = Mv.Budget.c(x, st, s0, cap)
+      +s1 = Lg.St.set(u, Mc.R.cm(), v1)
+      +s2 = Lg.St.set(s1, Mc.R.t1(), v2)
+      +cc = {Cr.Cir.Stmt.seq{Mv.Disp.call(), Cr.Cir.Stmt.seq{cr.switch(), Cr.Cir.Stmt.nop{}}} : Cr.Cir.Stmt}
+      +wg = Mc.M.when(cr.guard(), cr.dpre_stmt(cc))
+      +et1 = Mc.M.and(Mc.M.shr(Mc.M.g(Mc.R.cm()), Mc.M.c(8)), Mc.M.c(8191))
+      MvC.cl.tot_if_t(funcs, Mc.M.eq(Mc.M.tag(Mc.M.g(Mc.R.wh())), Mc.M.c(Mc.T.ref())),
+        Mc.M.do([Mc.M.set(Mc.R.cm(), Mc.M.f(3n, Mc.M.g(Mc.R.wh()))), Mc.M.set(Mc.R.t1(), et1), wg]), Cr.Cir.Stmt.nop{},
+        u, bc, cr.P2(x, st, s0, q, g, a, fs, Lr, cx, cy, cap), Mv.HaltM(x, s0), 1, he_tag1, {==},
+        MvC.cl.tot_seq_set(funcs, Mc.R.cm(), Mc.M.f(3n, Mc.M.g(Mc.R.wh())), Mc.M.do([Mc.M.set(Mc.R.t1(), et1), wg]),
+          u, bc, cr.P2(x, st, s0, q, g, a, fs, Lr, cx, cy, cap), Mv.HaltM(x, s0), v1, he_f3, lt_cm,
+          MvC.cl.tot_seq_set(funcs, Mc.R.t1(), et1, Mc.M.do([wg]),
+            s1, bc, cr.P2(x, st, s0, q, g, a, fs, Lr, cx, cy, cap), Mv.HaltM(x, s0), v2, he_t1, lt_t1,
+            MvC.cl.tot_seq_nop(funcs, wg, s2, bc, cr.P2(x, st, s0, q, g, a, fs, Lr, cx, cy, cap), Mv.HaltM(x, s0),
+              MvC.cl.tot_if_t(funcs, cr.guard(), cr.dpre_stmt(cc), Cr.Cir.Stmt.nop{}, s2, bc,
+                cr.P2(x, st, s0, q, g, a, fs, Lr, cx, cy, cap), Mv.HaltM(x, s0), 1, he_g1, {==},
+                cr.dpre(extra, x, st, q, g, a, fs, Lr, cx, cy, s2, cw, k, pre, cc, bc,
+                  cr.P2(x, st, s0, q, g, a, fs, Lr, cx, cy, cap), Mv.HaltM(x, s0),
+                  +sd => at => cr.callsw(extra, x, st, s0, q, g, a, fs, Lr, cx, cy, cap, iv, ok, eterm, emove0, ef1, hlr, hfs, hv, ha,
+                    run, sd, at)))))))
 
 # the ref block of the dispatch block, after the spine loop
 def cr.refb(+extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +st: Cr.Cir.State, +s0: A.AS, +q: Bk.Quan, +g: Bk.Term, +a: Bk.Term, +fs: List<&2, A.AF>,
@@ -1616,7 +1713,10 @@ def cr.refb(+extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +st: Cr.Cir.State, +s0: A.
   +hv: {El.Eval.vals(Hp.Cx.ds(x), g, False{}) == True{} : Bool},
   +ha: {Bool.not(El.Quan.live(q)) || El.Eval.vals(Hp.Cx.ds(x), a, False{}) == True{} : Bool}) ->
   Lg.Tot.with(R.Funcs(extra), cr.ref_blk(), u, Mv.Budget.c(x, st, s0, cap), cr.P2(x, st, s0, q, g, a, fs, Lr, cx, cy, cap), Mv.HaltM(x, s0)):
-  ?TODO
+  (sm, run) = hd
+  cr.refb.go(extra, x, st, s0, q, g, a, fs, Lr, cx, cy, cap, u,
+    cr.ref_go(extra, x, st, q, g, a, fs, Lr, cx, cy, sm, u, p, Mv.Budget.c(x, st, s0, cap), Mv.HaltM(x, s0)),
+    iv, ok, eterm, emove0, ef1, hlr, hfs, hv, ha, run)
 
 def cr.rest(+extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +st: Cr.Cir.State, +s0: A.AS, +q: Bk.Quan, +g: Bk.Term, +a: Bk.Term, +fs: List<&2, A.AF>,
   +Lr: List<&2, U32>, +cx: U32, +cy: U32,

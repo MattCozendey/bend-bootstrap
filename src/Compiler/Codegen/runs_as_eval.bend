@@ -51,6 +51,7 @@ import ./sem_loop.bend as SL
 import ./sem_round.bend as SR
 import ./sem_wire.bend as Wr
 import ../Machine/moves/round_any.bend as RA
+import ./sem_imgcg.bend as SIC
 
 # =============================================================================
 # 1. Definitions & Invariants
@@ -2067,13 +2068,15 @@ def cg.in.iv(+ds: List<&2, Bk.Def>, +i: List<&2, Word(8n)>, +k: U32, +first: U32
   +s0 = {A.AS{False{}, Pg.Program.start(i), []} : A.AS}
   K.bool.and_l(CgMInv(I.Cx.of(ds, k, first), CgMeta(ds), R.Mode0(st), s0), Nat.is_eq(R.Stat(R.Mode0(st)), 0n),
     K.bool.and_l(CgMInv(I.Cx.of(ds, k, first), CgMeta(ds), R.Mode0(st), s0) && Nat.is_eq(R.Stat(R.Mode0(st)), 0n),
-      U32.is_zero(Lg.St.free(st)), h))
+      U32.is_zero(Lg.St.free(st)),
+      K.bool.and_l(CgMInv(I.Cx.of(ds, k, first), CgMeta(ds), R.Mode0(st), s0) && Nat.is_eq(R.Stat(R.Mode0(st)), 0n) &&
+        U32.is_zero(Lg.St.free(st)), Img.SI.CgIn.img(I.Cx.of(ds, k, first), R.Mode0(st)), h)))
 
 # The VM invariant at the start, on the real state (open: SI.CgIn must give it)
 def cg.in.vminv(+ds: List<&2, Bk.Def>, +i: List<&2, Word(8n)>, +k: U32, +first: U32, +st: Cr.Cir.State,
   +h: {CgIn(ds, i, k, first, st) == True{} : Bool}) ->
   {R.MInv(I.Cx.of(ds, k, first), R.Mode0(st), A.AS{False{}, Pg.Program.start(i), []}) == True{} : Bool}:
-  ?TODO
+  SIC.SIC.cgin.minv(ds, i, k, first, st, h)
 
 def cg.j0(+ds: List<&2, Bk.Def>, +i: List<&2, Word(8n)>, +k: U32, +first: U32, +st: Cr.Cir.State,
   +h: {CgIn(ds, i, k, first, st) == True{} : Bool}) ->

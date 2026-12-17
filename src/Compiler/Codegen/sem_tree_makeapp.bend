@@ -107,7 +107,7 @@ def sma.make_q(+extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +meta: Mc.Img.Trie, +nr
   +cf = Lg.St.reg(st, dst)
   +ca = Lg.St.reg(st, rb)
   +crg = VM.CallerRegs(sp)
-  +ps = [Hp.Rt{cf, 0n, ta}, Hp.Rt{ca, 0n, tb}]
+  +ps : List<&2, Hp.Rt> = [Hp.Rt{cf, 0n, ta}, Hp.Rt{ca, 0n, tb}]
   +prs = List.append(&2, Hp.Rt, ps, rs)
   +hH = VD.vmd.cgh.fwd(x, meta, nregs, crg, st, L, prs, sp, fs, [], mp, hic, VM.vm.caller_regs_len(sp), VK.vmk.hst_reg_sp(sp, st), hh)
   +hnr = VM.vm.cgh_room(x, meta, nregs, st, L, prs, sp, fs, [], hh,
@@ -120,17 +120,21 @@ def sma.make_q(+extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +meta: Mc.Img.Trie, +nr
   +v : Cr.Cir.Cell = Cr.Cir.Cell{hv, 1, cf, ca}
   +edst = RP.pr.reg_some(st, dst, hd)
   +erb = RP.pr.reg_some(st, rb, hb)
-  +G = Lg.Tot.go(R.Funcs(extra), True{},
+  SP.sp.p_elim({Hp.V.held.at(x, sv, cf, 0n, ta) == True{} : Bool},
+    {Hp.V.all.in(Hp.V.cells(U32.to_nat(Lg.St.next(sv)), Lg.St.cells(sv), cf), x, sv, L) == True{} : Bool}, Lg.Tot.go(R.Funcs(extra), True{},
     Mc.M.make(dst, Mc.M.or(Mc.M.c(U32.or(Mc.T.app(), U32.shln(Mc.Img.quan(q), 6n))),
       Mc.M.shl(Mc.M.max(Mc.M.fv(Mc.M.g(dst)), Mc.M.fv(Mc.M.g(rb))), Mc.M.c(13))), Mc.M.g(dst), Mc.M.g(rb)),
     st, I.Cells.bytes(Hp.Cx.fi(x), 1n+List.length(&2, U32, L)),
     s1 => SE.MakePost(x, meta, nregs, st, L, rs, sp, fs, dst, 0, 0, 0,
-      Bk.Term.App{q, ta, tb}, R.Alloc.cell(st), s1), Lg.No)
-  SP.sp.p_elim({Hp.V.held.at(x, sv, cf, 0n, ta) == True{} : Bool},
-    {Hp.V.all.in(Hp.V.cells(U32.to_nat(Lg.St.next(sv)), Lg.St.cells(sv), cf), x, sv, L) == True{} : Bool}, G,
+      Bk.Term.App{q, ta, tb}, R.Alloc.cell(st), s1), Lg.No),
     SP.sp.h_rts_head_in(x, sv, L, cf, ta, Con{Hp.Rt{ca, 0n, tb}, rs}, fs, [], hH), +_ => +hf_in =>
     SP.sp.p_elim({Hp.V.held.at(x, sv, ca, 0n, tb) == True{} : Bool},
-      {Hp.V.all.in(Hp.V.cells(U32.to_nat(Lg.St.next(sv)), Lg.St.cells(sv), ca), x, sv, L) == True{} : Bool}, G,
+      {Hp.V.all.in(Hp.V.cells(U32.to_nat(Lg.St.next(sv)), Lg.St.cells(sv), ca), x, sv, L) == True{} : Bool}, Lg.Tot.go(R.Funcs(extra), True{},
+    Mc.M.make(dst, Mc.M.or(Mc.M.c(U32.or(Mc.T.app(), U32.shln(Mc.Img.quan(q), 6n))),
+      Mc.M.shl(Mc.M.max(Mc.M.fv(Mc.M.g(dst)), Mc.M.fv(Mc.M.g(rb))), Mc.M.c(13))), Mc.M.g(dst), Mc.M.g(rb)),
+    st, I.Cells.bytes(Hp.Cx.fi(x), 1n+List.length(&2, U32, L)),
+    s1 => SE.MakePost(x, meta, nregs, st, L, rs, sp, fs, dst, 0, 0, 0,
+      Bk.Term.App{q, ta, tb}, R.Alloc.cell(st), s1), Lg.No),
       SP.sp.h_rts_head_in(x, sv, L, ca, tb, Con{Hp.Rt{cf, 0n, ta}, rs}, fs, [],
         Hp.h.rts_swap(x, sv, L, [], Hp.Rt{cf, 0n, ta}, Hp.Rt{ca, 0n, tb}, rs, fs, [], hH)), +_ => +ha_in =>
       +hicf_sv = RP.pr.in_is_cell(x, sv, L, cf, hroom, RP.pr.all_in_mem(Hp.V.cells(U32.to_nat(Lg.St.next(sv)), Lg.St.cells(sv), cf), x, sv, L, cf, hf_in,
