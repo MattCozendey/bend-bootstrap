@@ -46,6 +46,7 @@ import ./cr_dpre.bend as CD
 import ./cr_loop.bend as LP
 import ./prim2.bend as P2
 import ./call_bail.bend as CB
+import ../memory/bail_live.bend as BL
 
 # (a local def, so that chkdefs finds this file's law fills)
 def cr.file() -> Unit:
@@ -2901,18 +2902,100 @@ def cr.BailCap(+x: Hp.Cx, +st: Cr.Cir.State, +s0: A.AS, +q: Bk.Quan, +g: Bk.Term
 def cr.BailX(+x: Hp.Cx, +st: Cr.Cir.State, +s0: A.AS, +q: Bk.Quan, +g: Bk.Term, +a: Bk.Term, +cap: Nat, +N: Nat) -> Nat:
   Nat.max(I.Cells.bytes(Hp.Cx.fi(x), cap), Nat.max(I.Cells.bytes(Hp.Cx.fi(x), cr.BailK(x, q, g, a, N)), Mv.Budget.c(x, st, s0, cap)))
 
-# BailK with the live cells of st is within Need
+# the live cells' bound of a round from st of s0 (memory's live.le): the
+# BAILOUT's live cells are within it (BL.bl.live)
+def cr.NB(+st: Cr.Cir.State, +s0: A.AS) -> Nat:
+  Nat.add(Me.Stat(st), Me.Half(Nat.mul(3n, Pg.Term.size(A.AS.term(s0)))))
+
+# cl.live_plus_need for any N0 within live.le's bound
+def cr.n_plus_need(+x: Hp.Cx, +st: Cr.Cir.State, +s: A.AS, +N0: Nat, +c: Nat, +extra_sz: Nat, +extra_bg: Nat,
+  hN: N.Le(N0, Nat.add(Me.Stat(st), Me.Half(Nat.mul(3n, Pg.Term.size(A.AS.term(s)))))),
+  hc: N.Le(c, 16n),
+  hsz: N.Le(extra_sz, Nat.mul(2n, Pg.Term.size(A.AS.term(s)))),
+  hbg: N.Le(extra_bg, Nat.mul(4n, Me.Defs.big(Hp.Cx.ds(x))))) ->
+  N.Le(Nat.add(N0, Nat.add(c, Nat.add(extra_sz, extra_bg))), Me.Need(Hp.Cx.ds(x), st, s)):
+  +sz = Pg.Term.size(A.AS.term(s))
+  +hsz_half = Me.Half(sz)
+  +bg = Me.Defs.big(Hp.Cx.ds(x))
+  +S = Me.Stat(st)
+  +hlive = N.le_rw_r(N0, Nat.add(S, Me.Half(Nat.mul(3n, sz))), Nat.add(S, Nat.add(sz, hsz_half)),
+    Equal.cong(Nat, Nat, z => Nat.add(S, z), Me.Half(Nat.mul(3n, sz)), Nat.add(sz, hsz_half), MvC.cl.half_3n(sz)),
+    hN)
+  +h1 = N.add_mono(N0, Nat.add(S, Nat.add(sz, hsz_half)),
+    Nat.add(c, Nat.add(extra_sz, extra_bg)), Nat.add(c, Nat.add(Nat.mul(2n, sz), Nat.mul(4n, bg))),
+    hlive, N.add_mono(c, c, Nat.add(extra_sz, extra_bg), Nat.add(Nat.mul(2n, sz), Nat.mul(4n, bg)),
+      N.le_refl(c), N.add_mono(extra_sz, Nat.mul(2n, sz), extra_bg, Nat.mul(4n, bg), hsz, hbg)))
+  # (S + (sz + H)) + (c + (2*sz + 4*bg)) == S + (c + ((3*sz + H) + 4*bg))
+  +e_mid = Equal.trans(Nat,
+    Nat.add(Nat.add(sz, hsz_half), Nat.add(c, Nat.add(Nat.mul(2n, sz), Nat.mul(4n, bg)))),
+    Nat.add(Nat.add(Nat.add(sz, hsz_half), c), Nat.add(Nat.mul(2n, sz), Nat.mul(4n, bg))),
+    Nat.add(c, Nat.add(Nat.add(Nat.mul(3n, sz), hsz_half), Nat.mul(4n, bg))),
+    Equal.sym(Nat, Nat.add(Nat.add(Nat.add(sz, hsz_half), c), Nat.add(Nat.mul(2n, sz), Nat.mul(4n, bg))),
+      Nat.add(Nat.add(sz, hsz_half), Nat.add(c, Nat.add(Nat.mul(2n, sz), Nat.mul(4n, bg)))),
+      MvC.cl.add_assoc(Nat.add(sz, hsz_half), c, Nat.add(Nat.mul(2n, sz), Nat.mul(4n, bg)))),
+    Equal.trans(Nat,
+      Nat.add(Nat.add(Nat.add(sz, hsz_half), c), Nat.add(Nat.mul(2n, sz), Nat.mul(4n, bg))),
+      Nat.add(Nat.add(c, Nat.add(sz, hsz_half)), Nat.add(Nat.mul(2n, sz), Nat.mul(4n, bg))),
+      Nat.add(c, Nat.add(Nat.add(Nat.mul(3n, sz), hsz_half), Nat.mul(4n, bg))),
+      Equal.cong(Nat, Nat, z => Nat.add(z, Nat.add(Nat.mul(2n, sz), Nat.mul(4n, bg))),
+        Nat.add(Nat.add(sz, hsz_half), c), Nat.add(c, Nat.add(sz, hsz_half)), MvC.cl.add_comm(Nat.add(sz, hsz_half), c)),
+      Equal.trans(Nat,
+        Nat.add(Nat.add(c, Nat.add(sz, hsz_half)), Nat.add(Nat.mul(2n, sz), Nat.mul(4n, bg))),
+        Nat.add(c, Nat.add(Nat.add(sz, hsz_half), Nat.add(Nat.mul(2n, sz), Nat.mul(4n, bg)))),
+        Nat.add(c, Nat.add(Nat.add(Nat.mul(3n, sz), hsz_half), Nat.mul(4n, bg))),
+        MvC.cl.add_assoc(c, Nat.add(sz, hsz_half), Nat.add(Nat.mul(2n, sz), Nat.mul(4n, bg))),
+        Equal.cong(Nat, Nat, z => Nat.add(c, z),
+          Nat.add(Nat.add(sz, hsz_half), Nat.add(Nat.mul(2n, sz), Nat.mul(4n, bg))),
+          Nat.add(Nat.add(Nat.mul(3n, sz), hsz_half), Nat.mul(4n, bg)),
+          Equal.trans(Nat,
+            Nat.add(Nat.add(sz, hsz_half), Nat.add(Nat.mul(2n, sz), Nat.mul(4n, bg))),
+            Nat.add(Nat.add(Nat.add(sz, hsz_half), Nat.mul(2n, sz)), Nat.mul(4n, bg)),
+            Nat.add(Nat.add(Nat.mul(3n, sz), hsz_half), Nat.mul(4n, bg)),
+            Equal.sym(Nat, Nat.add(Nat.add(Nat.add(sz, hsz_half), Nat.mul(2n, sz)), Nat.mul(4n, bg)),
+              Nat.add(Nat.add(sz, hsz_half), Nat.add(Nat.mul(2n, sz), Nat.mul(4n, bg))),
+              MvC.cl.add_assoc(Nat.add(sz, hsz_half), Nat.mul(2n, sz), Nat.mul(4n, bg))),
+            Equal.cong(Nat, Nat, z => Nat.add(z, Nat.mul(4n, bg)),
+              Nat.add(Nat.add(sz, hsz_half), Nat.mul(2n, sz)),
+              Nat.add(Nat.mul(3n, sz), hsz_half),
+              Equal.trans(Nat, Nat.add(Nat.add(sz, hsz_half), Nat.mul(2n, sz)),
+                Nat.add(sz, Nat.add(hsz_half, Nat.mul(2n, sz))),
+                Nat.add(Nat.mul(3n, sz), hsz_half),
+                MvC.cl.add_assoc(sz, hsz_half, Nat.mul(2n, sz)),
+                Equal.trans(Nat, Nat.add(sz, Nat.add(hsz_half, Nat.mul(2n, sz))),
+                  Nat.add(sz, Nat.add(Nat.mul(2n, sz), hsz_half)),
+                  Nat.add(Nat.mul(3n, sz), hsz_half),
+                  Equal.cong(Nat, Nat, z => Nat.add(sz, z),
+                    Nat.add(hsz_half, Nat.mul(2n, sz)), Nat.add(Nat.mul(2n, sz), hsz_half), MvC.cl.add_comm(hsz_half, Nat.mul(2n, sz))),
+                  Equal.sym(Nat, Nat.add(Nat.add(sz, Nat.mul(2n, sz)), hsz_half),
+                    Nat.add(sz, Nat.add(Nat.mul(2n, sz), hsz_half)),
+                    MvC.cl.add_assoc(sz, Nat.mul(2n, sz), hsz_half))))))))))
+  +e1 = Equal.trans(Nat,
+    Nat.add(Nat.add(S, Nat.add(sz, hsz_half)), Nat.add(c, Nat.add(Nat.mul(2n, sz), Nat.mul(4n, bg)))),
+    Nat.add(S, Nat.add(Nat.add(sz, hsz_half), Nat.add(c, Nat.add(Nat.mul(2n, sz), Nat.mul(4n, bg))))),
+    Nat.add(S, Nat.add(c, Nat.add(Nat.add(Nat.mul(3n, sz), hsz_half), Nat.mul(4n, bg)))),
+    MvC.cl.add_assoc(S, Nat.add(sz, hsz_half), Nat.add(c, Nat.add(Nat.mul(2n, sz), Nat.mul(4n, bg)))),
+    Equal.cong(Nat, Nat, z => Nat.add(S, z),
+      Nat.add(Nat.add(sz, hsz_half), Nat.add(c, Nat.add(Nat.mul(2n, sz), Nat.mul(4n, bg)))),
+      Nat.add(c, Nat.add(Nat.add(Nat.mul(3n, sz), hsz_half), Nat.mul(4n, bg))), e_mid))
+  N.le_trans(Nat.add(N0, Nat.add(c, Nat.add(extra_sz, extra_bg))),
+    Nat.add(S, Nat.add(c, Nat.add(Nat.add(Nat.mul(3n, sz), hsz_half), Nat.mul(4n, bg)))), Me.Need(Hp.Cx.ds(x), st, s),
+    N.le_rw_r(Nat.add(N0, Nat.add(c, Nat.add(extra_sz, extra_bg))),
+      Nat.add(Nat.add(S, Nat.add(sz, hsz_half)), Nat.add(c, Nat.add(Nat.mul(2n, sz), Nat.mul(4n, bg)))),
+      Nat.add(S, Nat.add(c, Nat.add(Nat.add(Nat.mul(3n, sz), hsz_half), Nat.mul(4n, bg)))), e1, h1),
+    MvC.cl.need_ge_formula(x, st, s, c, 3n, 4n, hc, Unit{}, Unit{}))
+
+# BailK with NB is within Need
 def cr.bailk_need(+x: Hp.Cx, +st: Cr.Cir.State, +s0: A.AS, +q: Bk.Quan, +g: Bk.Term, +a: Bk.Term, +fs: List<&2, A.AF>,
   +iv: {R.MInv(x, st, s0) == True{} : Bool},
   +eterm: {A.AS.term(s0) == A.AF.plugs(fs, Bk.Term.App{q, g, a}) : Bk.Term}) ->
-  N.Le(cr.BailK(x, q, g, a, List.length(&2, U32, Hp.V.Live(st))), Me.Need(Hp.Cx.ds(x), st, s0)):
+  N.Le(cr.BailK(x, q, g, a, cr.NB(st, s0)), Me.Need(Hp.Cx.ds(x), st, s0)):
   +sz_app = Pg.Term.size(Bk.Term.App{q, g, a})
   +hsz_1 = N.le_rw_r(sz_app, Pg.Term.size(A.AF.plugs(fs, Bk.Term.App{q, g, a})), Pg.Term.size(A.AS.term(s0)),
     Equal.cong(Bk.Term, Nat, z => Pg.Term.size(z), A.AF.plugs(fs, Bk.Term.App{q, g, a}), A.AS.term(s0), Equal.sym(Bk.Term, A.AS.term(s0), A.AF.plugs(fs, Bk.Term.App{q, g, a}), eterm)),
     MvC.cl.plugs_size_ge(fs, Bk.Term.App{q, g, a}))
   +hsz_le = N.le_trans(sz_app, Pg.Term.size(A.AS.term(s0)), Nat.mul(2n, Pg.Term.size(A.AS.term(s0))), hsz_1,
     N.le_add_r(Pg.Term.size(A.AS.term(s0)), Nat.add(Pg.Term.size(A.AS.term(s0)), 0n)))
-  MvC.cl.live_plus_need(x, st, s0, 1n, sz_app, Nat.mul(4n, Me.Defs.big(Hp.Cx.ds(x))), iv, N.toLe(1n, 16n, {==}), hsz_le,
+  cr.n_plus_need(x, st, s0, cr.NB(st, s0), 1n, sz_app, Nat.mul(4n, Me.Defs.big(Hp.Cx.ds(x))), N.le_refl(cr.NB(st, s0)), N.toLe(1n, 16n, {==}), hsz_le,
     N.le_refl(Nat.mul(4n, Me.Defs.big(Hp.Cx.ds(x)))))
 
 # BAILOUT rebuild: the header of an argument cell from its quantity bit in t2
@@ -4393,14 +4476,41 @@ def cr.nextmc_wk(+x: Hp.Cx, +st: Cr.Cir.State, +s0: A.AS, +c1: Nat, +c2: Nat, +y
         K.bool.and_i(Nat.is_le(Me.Stat(y), Me.Stat(st)), Nat.is_le(Me.Mem.cells(y), Nat.max(C0, c2)), hs,
           MvC.cl.le_trans(Me.Mem.cells(y), Nat.max(C0, c1), Nat.max(C0, c2), hc, hle))), p2))}
 
+# the BAILOUT's live cells are within NB: H with the arguments as roots (BL.bl.live),
+# Stat not up from st
+def cr.bail_nl(+x: Hp.Cx, +st: Cr.Cir.State, +s0: A.AS, +q: Bk.Quan, +g: Bk.Term, +a: Bk.Term, +fs: List<&2, A.AF>, +cap: Nat,
+  +eterm: {A.AS.term(s0) == A.AF.plugs(fs, Bk.Term.App{q, g, a}) : Bk.Term},
+  +sd: Cr.Cir.State, +sd2: Cr.Cir.State, +L2: List<&2, U32>,
+  +hsd: {Nat.is_le(Me.Stat(sd), Me.Stat(st)) == True{} : Bool},
+  +hH: {Hp.H(x, sd2, L2, Mv.Disp.rts(sd, A.AM.args(g, [A.Ag{q, El.Quan.live(q), a}]), 0n), fs, []) == True{} : Bool},
+  +hkp: {Mv.Disp.keep(x, sd, sd2, L2, cap) == True{} : Bool}) ->
+  {Nat.is_le(List.length(&2, U32, L2), cr.NB(st, s0)) == True{} : Bool}:
+  +P1 = R.Same(sd, sd2, [Mc.R.wok(), Mc.R.n()])
+  +P2 = I.ImgOK.agree(x, Lg.St.cells(sd), Lg.St.cells(sd2))
+  +P3 = Nat.is_le(List.length(&2, U32, L2), cap)
+  +P4 = R.Hw(sd, sd2, Hp.Cx.fi(x), cap)
+  +P5 = Nat.is_le(R.Stat(sd2), R.Stat(sd))
+  +hst2 = N.toLe(R.Stat(sd2), R.Stat(sd), K.bool.and_r(P1 && P2 && P3 && P4, P5, hkp))
+  +hst = N.le_trans(R.Stat(sd2), R.Stat(sd), Me.Stat(st), hst2, N.toLe(Me.Stat(sd), Me.Stat(st), hsd))
+  +H1 = Me.Half(Nat.mul(3n, Pg.Term.size(A.AF.plugs(fs, Bk.Term.App{q, g, a}))))
+  +H0 = Me.Half(Nat.mul(3n, Pg.Term.size(A.AS.term(s0))))
+  +eH = Equal.cong(Bk.Term, Nat, z => Me.Half(Nat.mul(3n, Pg.Term.size(z))), A.AF.plugs(fs, Bk.Term.App{q, g, a}), A.AS.term(s0),
+    Equal.sym(Bk.Term, A.AS.term(s0), A.AF.plugs(fs, Bk.Term.App{q, g, a}), eterm))
+  +hl = BL.bl.live(x, sd, sd2, L2, q, g, a, fs, hH)
+  MvC.cl.fromT(Nat.is_le(List.length(&2, U32, L2), cr.NB(st, s0)),
+    N.le_trans(List.length(&2, U32, L2), Nat.add(R.Stat(sd2), H1), Nat.add(Me.Stat(st), H0), hl,
+      N.le_rw_r(Nat.add(R.Stat(sd2), H1), Nat.add(Me.Stat(st), H1), Nat.add(Me.Stat(st), H0),
+        Equal.cong(Nat, Nat, z => Nat.add(Me.Stat(st), z), H1, H0, eH),
+        N.add_mono(R.Stat(sd2), Me.Stat(st), H1, H1, hst, N.le_refl(H1)))))
+
 # with at most the live cells of st, the BAILOUT's budget is within Budget.c,
 # and its cap's memory within cap's
 def cr.bail_bud(+x: Hp.Cx, +st: Cr.Cir.State, +s0: A.AS, +q: Bk.Quan, +g: Bk.Term, +a: Bk.Term, +fs: List<&2, A.AF>, +cap: Nat,
   +iv: {R.MInv(x, st, s0) == True{} : Bool},
   +eterm: {A.AS.term(s0) == A.AF.plugs(fs, Bk.Term.App{q, g, a}) : Bk.Term}) ->
-  {Nat.is_le(cr.BailX(x, st, s0, q, g, a, cap, List.length(&2, U32, Hp.V.Live(st))), Mv.Budget.c(x, st, s0, cap)) == True{} : Bool}:
+  {Nat.is_le(cr.BailX(x, st, s0, q, g, a, cap, cr.NB(st, s0)), Mv.Budget.c(x, st, s0, cap)) == True{} : Bool}:
   +bc = Mv.Budget.c(x, st, s0, cap)
-  +K = cr.BailK(x, q, g, a, List.length(&2, U32, Hp.V.Live(st)))
+  +K = cr.BailK(x, q, g, a, cr.NB(st, s0))
   +fi = Hp.Cx.fi(x)
   MvC.cl.max_le(I.Cells.bytes(fi, cap), Nat.max(I.Cells.bytes(fi, K), bc), bc,
     MvC.cl.le_max_l(I.Cells.bytes(fi, cap), Me.Budget(x, st, s0)),
@@ -4413,14 +4523,14 @@ def cr.bail_bud(+x: Hp.Cx, +st: Cr.Cir.State, +s0: A.AS, +q: Bk.Quan, +g: Bk.Ter
 def cr.bail_done(+x: Hp.Cx, +st: Cr.Cir.State, +s0: A.AS, +q: Bk.Quan, +g: Bk.Term, +a: Bk.Term, +fs: List<&2, A.AF>, +cap: Nat,
   +iv: {R.MInv(x, st, s0) == True{} : Bool},
   +eterm: {A.AS.term(s0) == A.AF.plugs(fs, Bk.Term.App{q, g, a}) : Bk.Term},
-  +y: Cr.Cir.State, d: cr.DoneC(x, st, s0, cr.BailCap(x, st, s0, q, g, a, cap, List.length(&2, U32, Hp.V.Live(st))))(y)) ->
+  +y: Cr.Cir.State, d: cr.DoneC(x, st, s0, cr.BailCap(x, st, s0, q, g, a, cap, cr.NB(st, s0)))(y)) ->
   cr.DoneC(x, st, s0, cap)(y):
   (+w, d1) = d
   (+hw, d2) = d1
   (+hz, nx) = d2
   +Nd = Me.Need(Hp.Cx.ds(x), st, s0)
   +C0 = Nat.max(Me.Mem.cells(st), Nd)
-  +K = cr.BailK(x, q, g, a, List.length(&2, U32, Hp.V.Live(st)))
+  +K = cr.BailK(x, q, g, a, cr.NB(st, s0))
   +M = Nat.max(C0, cap)
   +hK = MvC.cl.le_trans(K, Nd, M, MvC.cl.fromT(Nat.is_le(K, Nd), cr.bailk_need(x, st, s0, q, g, a, fs, iv, eterm)),
     MvC.cl.le_trans(Nd, C0, M, MvC.cl.le_max_r(Me.Mem.cells(st), Nd), MvC.cl.le_max_l(C0, cap)))
@@ -4515,13 +4625,10 @@ def cr.sw.go(+extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +st: Cr.Cir.State, +s0: A
       +bc = Mv.Budget.c(x, st, s0, cap)
       +HB = Hp.H(x, sd2, L2, Mv.Disp.rts(sd, A.AM.args(g, [A.Ag{q, El.Quan.live(q), a}]), 0n), fs, [])
       +KP = Mv.Disp.keep(x, sd, sd2, L2, cap)
-      +LL = Nat.is_le(List.length(&2, U32, L2), List.length(&2, U32, L))
-      +h12 = K.bool.and_l(HB && KP, LL, hHk)
-      +hll = K.bool.and_r(HB && KP, LL, hHk)
+      +h12 = hHk
       +hH = K.bool.and_l(HB, KP, h12)
-      +NL = List.length(&2, U32, Hp.V.Live(st))
-      +hlN = MvC.cl.le_trans(List.length(&2, U32, L2), List.length(&2, U32, L), NL, hll,
-        MvC.cl.le_trans(List.length(&2, U32, L), List.length(&2, U32, Lr), NL, hLL, hlr))
+      +NL = cr.NB(st, s0)
+      +hlN = cr.bail_nl(x, st, s0, q, g, a, fs, cap, eterm, sd, sd2, L2, hsd, K.bool.and_l(HB, KP, h12), K.bool.and_r(HB, KP, h12))
       +hw = cr.reg_code(sd2, Mc.R.wok(), 4, ew, {==})
       cr.keep_split(x, sd, sd2, L2, cap, K.bool.and_r(HB, KP, h12),
         Lg.Tot.with(R.Funcs(extra), Cr.Cir.Stmt.seq{cr.switch(), Cr.Cir.Stmt.nop{}}, sd2, bc, cr.P2(x, st, s0, q, g, a, fs, Lr, cx, cy, cap), Mv.HaltM(x, s0)),

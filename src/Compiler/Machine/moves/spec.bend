@@ -240,8 +240,8 @@ def Disp.keep(+x: Hp.Cx, +sd: Cr.Cir.State, +sd2: Cr.Cir.State, +L2: List<&2, U3
 # the outcome of the call, by its status in wok: 1 a value v in n, a step or
 # more from s0; 2 a term u in n to evaluate, a step or more from s0, or both
 # stuck (Bound.any; the codegen's TermBound excludes it for Bound.fin); 3 stuck
-# (s0 halts with 2); 4 BAILOUT: the arguments are owned again, no more live
-# cells, and M.call on them as the mask rebuilds them moves as s0 does
+# (s0 halts with 2); 4 BAILOUT: the arguments are owned again, and M.call
+# on them as the mask rebuilds them moves as s0 does
 def Disp.post.of(code: Nat, +x: Hp.Cx, +s0: A.AS, +cap: Nat, +sd: Cr.Cir.State, +L: List<&2, U32>,
   +fs: List<&2, A.AF>, +q: Bk.Quan, +g: Bk.Term, +a: Bk.Term, +k: List<&2, Word(8n)>, +sd2: Cr.Cir.State) -> Type:
   match code:
@@ -258,8 +258,7 @@ def Disp.post.of(code: Nat, +x: Hp.Cx, +s0: A.AS, +cap: Nat, +sd: Cr.Cir.State, 
       A.AO.ok_multi(Hp.Cx.ds(x), s0, A.AO.halt{2, []})
     case 4n:
       &L2:List<&2, U32> ->
-        {Hp.H(x, sd2, L2, Disp.rts(sd, A.AM.args(g, [A.Ag{q, El.Quan.live(q), a}]), 0n), fs, []) && Disp.keep(x, sd, sd2, L2, cap) &&
-          Nat.is_le(List.length(&2, U32, L2), List.length(&2, U32, L)) == True{} : Bool} &
+        {Hp.H(x, sd2, L2, Disp.rts(sd, A.AM.args(g, [A.Ag{q, El.Quan.live(q), a}]), 0n), fs, []) && Disp.keep(x, sd, sd2, L2, cap) == True{} : Bool} &
         Disp.bail(Hp.Cx.ds(x), El.Book.get(Hp.Cx.ds(x), k), Disp.ags(A.AM.args(g, [A.Ag{q, El.Quan.live(q), a}])),
           A.AS{True{}, Bk.Term.App{q, g, a}, fs}, fs, A.AM.redex(Hp.Cx.ds(x), q, g, a, fs))
     case _:

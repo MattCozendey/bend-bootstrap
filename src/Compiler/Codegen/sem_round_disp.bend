@@ -1873,12 +1873,6 @@ def rdp.bail_at(+ds: List<&2, Bk.Def>, +q: Bk.Quan, +g: Bk.Term, +a: Bk.Term, +f
     Mv.Disp.bail(ds, El.Book.get(ds, k), Mv.Disp.ags(rdp.ys(q, g, a)), A.AS{True{}, Bk.Term.App{q, g, a}, fs}, fs, _); h)
 
 
-# OPEN (contract): a BAILOUT's live cells are at most the caller's. Not provable:
-# SS.DispatchPost.of's code 4 does not carry it (it has no L); see the report
-def rdp.ll4(+L: List<&2, U32>, +L2: List<&2, U32>) ->
-  {Nat.is_le(List.length(&2, U32, L2), List.length(&2, U32, L)) == True{} : Bool}:
-  ?TODO
-
 # the post of the codegen, for the status code != 0, gives Disp.post.of
 def rdp.post.map(code: Nat, +x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +s0: A.AS, +kk: Nat, +S: Nat, +cap: Nat,
   +sd: Cr.Cir.State, +L: List<&2, U32>, +fs: List<&2, A.AF>, +q: Bk.Quan, +g: Bk.Term, +a: Bk.Term,
@@ -1980,9 +1974,7 @@ def rdp.post.map(code: Nat, +x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +s0: A.A
                       +hcg : {SS.CgH(x, meta, nregs, st2, L2, rs, sp0, fs, []) == True{} : Bool} =
                         (%rdp.rts(sd, nregs, ys, hl) : {SS.CgH(x, meta, nregs, st2, L2, _, sp0, fs, []) == True{} : Bool}; K.bool.and_l(cg4, mo, hb))
                       +hk0 = rdp.hk(x, meta, nregs, sd, st2, L2, rs, fs, kk, S, cap, mp, rm, hic, hlen, hsf, hcg, K.bool.and_r(cg4, mo, hb))
-                      # OPEN: |L2| <= |L| is not in SS.DispatchPost.of's code 4
-                      +HK = Hp.H(x, A2, L2, rs, fs, []) && Mv.Disp.keep(x, sd, A2, L2, cap)
-                      (L2, (K.bool.and_i(HK, Nat.is_le(List.length(&2, U32, L2), List.length(&2, U32, L)), hk0, rdp.ll4(L, L2)), hbl))
+                      (L2, (hk0, hbl))
                     case 1n+c5:
                       Empty.absurd(Mv.Disp.post.of(1n+1n+1n+1n+1n+c5, x, s0, cap, sd, L, fs, q, g, a, k, rdp.after(Lg.St.regs(sd), st2)), hpo)
 

@@ -1548,12 +1548,12 @@ def wfw.cb_fin(dec_fn: Wk.wk.DecSpec(),
       +hzq = {(%eqn : {U32.is_zero(_) == False{} : Bool}; hzF) : {U32.is_zero(Mc.Img.quan(q)) == False{} : Bool}}
       +hlive = WP.wp.live_of(q, hzq)
       +WB = A.AM.walk(Hp.Cx.ds(x), body, Con{A.Ag{q, k, Hp.V.word(U32.to_nat(U32.sub(r13, 1)), U32.shrn(v, 1n))}, Con{A.Ag{q, k, Pg.Program.bit(U32.is_ne(U32.and(v, 1), 0))}, e}}, rest)
-      +EQ = Equal.trans(A.AW, W0, AWR(Bk.Term.Prj{Bk.Term.Lam{p1, Bk.Term.Prj{Bk.Term.Lam{p2, Bk.Term.Mat{k0, body, mm}}}}}), WB, E03,
+      +EQw = Equal.trans(A.AW, W0, AWR(Bk.Term.Prj{Bk.Term.Lam{p1, Bk.Term.Prj{Bk.Term.Lam{p2, Bk.Term.Mat{k0, body, mm}}}}}), WB, E03,
         wfw.am5(Hp.Cx.ds(x), p1, p2, k0, body, mm, e, q, k, bv, Hp.V.word(U32.to_nat(U32.sub(r13, 1)), U32.shrn(v, 1n)), rest, hlive, hp1, hp2, hk0, wfw.word_data(U32.to_nat(w1), U32.shrn(v, 1n))))
       +P = Wk.wk.pot(Con{ag, rest})
       +hB1 = wfw.cb_hB(L, N, h, P, p1, p2, k0, body, mm, hn, hleh)
       +hB2 = wfw.cb_hB2(L, L2, N, h, P, p1, p2, k0, body, mm, hn, hleh, hl2)
-      +ihB = wfw.ih_down(extra, x, cregs, rs, fs, chs, st0, N, Bk.Term.Prj{h}, Bk.Term.Prj{body}, ih, wfw.cb_hle(h, p1, p2, k0, body, mm, hleh))
+      ihB = wfw.ih_down(extra, x, cregs, rs, fs, chs, st0, N, Bk.Term.Prj{h}, Bk.Term.Prj{body}, ih, wfw.cb_hle(h, p1, p2, k0, body, mm, hleh))
       +hhwY = Wk.wk.hw_trans(st0, s, Y2, Hp.Cx.fi(x), N, 1n+List.length(&2, U32, L), N, hhw, hhw2, N.le_refl(N), N.toLe(1n+List.length(&2, U32, L), N, hB1))
       +hstY = Wk.wk.nat_le_trans(R.Stat(Y2), R.Stat(s), R.Stat(st0), hstat, hst)
       +hfxY = Equal.trans(Lg.St.Fixed, Lg.St.fixed(Y2), Lg.St.fixed(s), Lg.St.fixed(st0), hfx2, hfx)
@@ -1579,7 +1579,7 @@ def wfw.cb_fin(dec_fn: Wk.wk.DecSpec(),
           h307, himgf, hatf, hwinf, hB2,
           l4 => hl4 => wfw.cb_hn4(L, L2, N, h, P, Wk.wk.pot(rest), p1, p2, k0, body, mm, hn, hleh, hl2, Wk.wk.pot_le2(rest), l4, hl4),
           hhwY, hstY, hfxY, houtY, houtnY, KPX,
-          s4 => hg => t => {(%Equal.sym(A.AW, W0, WB, EQ) :
+          s4 => hg => t => {(%Equal.sym(A.AW, W0, WB, EQw) :
             Lg.Tot.go(funcs, True{}, Mc.M.do([WP.wp.prj_when_u()]), s4, b,
               s2 => Lg.Tot.go(funcs, True{}, Wk.wk.floop(), s2, b, s3 => Wk.wk.Q(x, cregs, rs, fs, chs, st0, N, _, s3), Lg.No), Lg.No); t) :
             KPX(s4)})))
