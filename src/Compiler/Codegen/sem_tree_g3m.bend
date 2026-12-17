@@ -897,7 +897,8 @@ def tg3m.word(
 ) -> tg3m.CSOk(x, meta, extra, nregs, ctx, sbody, env, Con{Cg.Cg.Scrut.cell{r}, scruts}, owned, next_p, nr,
     tg3m.node(mk, mh, mm), tg3m.tag_c(r, Mc.T.word()), False{}, tg3m.word_s(r, nr, sn, sc),
     Cg.Cg.nat_max(mrn, Cg.Cg.nat_max(mrc, 1n+nr)), uln || ulc):
-  ?TODO
+  TG3MC.tg3mc.word(x, meta, extra, nregs, ctx, sbody, fx, env, scruts, owned, next_p, nr, r, mk, mh, mm, arms, miss, hcm,
+    bnil, bcon2, hfn, hfw, sn, mrn, uln, sc, mrc, ulc, hn, hc)
 
 # =============================================================================
 # 3. Assembly
