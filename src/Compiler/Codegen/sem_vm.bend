@@ -11029,90 +11029,54 @@ def vm.same_fixed_of(+crg1: List<&2, U32>, +crg2: List<&2, U32>, st: Cr.Cir.Stat
           vm.and_r(k0 && a && b && c && d, e, h5)),
         vm.and_r(k0 && a && b && c && d && e, f, h))
 
+
 # =============================================================================
-# 4.8 Tests
+# 4.8 CgH-level spec of M.dec (types; proof open)
 # =============================================================================
+#
+# The VM post of R.dec.spec, from S0: the head root goes, the kept cells keep
+# their fields 0, 2 and 3, L shrinks to L2, the image agrees and the state
+# does not grow or gain STATIC cells.
+def DecB(+x: Hp.Cx, +L: List<&2, U32>, +rs: List<&2, Hp.Rt>, +fs: List<&2, A.AF>, +chs: List<&2, Hp.Ch>,
+  +S0: Cr.Cir.State, +st2: Cr.Cir.State) -> Type:
+  &L2:List<&2, U32> -> {Hp.H(x, st2, L2, rs, fs, chs) && R.Kept(S0, st2, L2, []) && R.Shrunk(L2, L) &&
+    U32.is_eq(Lg.St.next(st2), Lg.St.next(S0)) && Nat.is_le(R.Stat(st2), R.Stat(S0)) &&
+    I.ImgOK.agree(x, Lg.St.cells(S0), Lg.St.cells(st2)) == True{} : Bool}
 
-def vm.fc_get(+extra: List<&2, Cr.Cir.Func>) ->
-  {List.get(&2, Cr.Cir.Func, R.Funcs(extra), U32.to_nat(Mc.FN.free_cascade())) == Some{Mc.Fn.free_cascade()} : Maybe<&2, Cr.Cir.Func>}:
-  {==}
+# R.dec.spec, as a premise (its proof is in Machine/routines/dec.bend)
+def VmDecLaw(+extra: List<&2, Cr.Cir.Func>) -> Type:
+  @+x:Hp.Cx -> @+st:Cr.Cir.State -> @+L:List<&2, U32> -> @+rs:List<&2, Hp.Rt> -> @+fs:List<&2, A.AF> ->
+  @+chs:List<&2, Hp.Ch> -> @+r:Nat -> @+c:U32 -> @+d:Nat -> @+t:Bk.Term ->
+  @+hs:{Hp.H(x, st, L, Con{Hp.Rt{c, d, t}, rs}, fs, chs) == True{} : Bool} ->
+  @+hr:{Lg.Reg(st, r) == Some{c} : Maybe<&2, U32>} ->
+  Lg.Tot.with(R.Funcs(extra), Mc.M.dec(r), st, 0n, st2 => DecB(x, L, rs, fs, chs, st, st2), Lg.No)
 
-def vm.dec_get(+extra: List<&2, Cr.Cir.Func>) ->
-  {List.get(&2, Cr.Cir.Func, R.Funcs(extra), U32.to_nat(Mc.FN.dec())) == Some{Mc.Fn.dec()} : Maybe<&2, Cr.Cir.Func>}:
-  {==}
+# the real-state CgH post of M.dec (same fields as sem_expr.DecB, plus
+# RefMetaOk on the new state)
+def DecCgB(+x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +st: Cr.Cir.State, +L: List<&2, U32>, +L2: List<&2, U32>,
+  +rs: List<&2, Hp.Rt>, +sp: U32, +fs: List<&2, A.AF>, +chs: List<&2, Hp.Ch>, +s1: Cr.Cir.State) -> Bool:
+  SS.CgH(x, meta, nregs, s1, L2, rs, sp, fs, chs) && SS.SameFixed(st, s1) &&
+    I.ImgOK.agree(x, Lg.St.cells(st), Lg.St.cells(s1)) && R.Shrunk(L2, L) &&
+    U32.is_eq(Lg.St.next(s1), Lg.St.next(st)) && Nat.is_le(R.Stat(s1), R.Stat(st))
 
-def vm.dec.rn(+r: Nat, +b: Nat) -> {RnS([RnPair{r, b}], Mc.M.dec(r)) == Mc.M.dec(b) : Cr.Cir.Stmt}:
-  Equal.cong(Nat, Cr.Cir.Stmt, z => Mc.M.dec(z), Rn([RnPair{r, b}], r), b, vm.rn1(r, b))
+def CgDecPost(+x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +st: Cr.Cir.State,
+  +L: List<&2, U32>, +rs: List<&2, Hp.Rt>, +sp: U32, +fs: List<&2, A.AF>, +chs: List<&2, Hp.Ch>,
+  s1: Cr.Cir.State) -> Type:
+  &L2:List<&2, U32> -> ({DecCgB(x, meta, nregs, st, L, L2, rs, sp, fs, chs, s1) == True{} : Bool} &
+    RefMetaOk(x, meta, Lg.St.cells(s1))) & {Lg.St.regs(s1) == Lg.St.regs(st) : List<&2, U32>}
 
-def RsStmt(s: Cr.Cir.Stmt) -> Bool:
-  match s:
-    case Cr.Cir.Stmt.nop{}:
-      True{}
-    case Cr.Cir.Stmt.set{_, e}:
-      SafeExpr(e)
-    case Cr.Cir.Stmt.store{1n, c, v}:
-      SafeExpr(c) && SafeExpr(v)
-    case Cr.Cir.Stmt.store{2n, c, v}:
-      SafeExpr(c) && SafeExpr(v)
-    case Cr.Cir.Stmt.release{c}:
-      SafeExpr(c)
-    case Cr.Cir.Stmt.seq{a, b}:
-      RsStmt(a) && RsStmt(b)
-    case Cr.Cir.Stmt.if{c, t, e}:
-      SafeExpr(c) && RsStmt(t) && RsStmt(e)
-    case Cr.Cir.Stmt.while{c, body}:
-      SafeExpr(c) && RsStmt(body)
-    case Cr.Cir.Stmt.call{fn, args, Nil{}, False{}}:
-      U32.is_eq(fn, Mc.FN.free_cascade()) && SafeExprs(args)
-    case _:
-      False{}
-
-def vm.strip_call_done_empty(r: Cr.Cir.Out, +caller_regs: List<&2, U32>) ->
-  {StripOut(Cr.Cir.exec.call.done(r, [], [], caller_regs, [], False{})) ==
-    Cr.Cir.exec.call.done(StripOut(r), [], [], caller_regs, [], False{}) : Cr.Cir.Out}:
-  match r:
-    case Cr.Cir.Out.next{_}:
-      {==}
-    case Cr.Cir.Out.br{_, _}:
-      {==}
-    case Cr.Cir.Out.halt{_, _}:
-      {==}
-    case Cr.Cir.Out.out_of_memory{}:
-      {==}
-    case Cr.Cir.Out.trap{}:
-      {==}
-    case Cr.Cir.Out.not_done{}:
-      {==}
-
-def vm.fn_body(f: Cr.Cir.Func) -> Cr.Cir.Stmt:
-  match f:
-    case Cr.Cir.Func{_, _, +body, _, _}:
-      body
-
-def vm.test_rs_dec() ->
-  {RsStmt(vm.fn_body(Mc.Fn.dec())) == True{} : Bool}:
-  {==}
-
-def vm.test_rs_p() ->
-  {RsStmt(Mc.Fn.dec.part(2n, 1)) == True{} : Bool}:
-  {==}
-
-def vm.test_rs_set() ->
-  {RsStmt(Mc.M.set(4n, Mc.M.g(0n))) == True{} : Bool}:
-  {==}
-
-def vm.test_rs_while() ->
-  {RsStmt(Mc.M.while(Mc.M.ne(Mc.M.g(4n), Mc.M.c(0)),
-    Mc.M.do([Mc.M.set(2n, Mc.M.g(4n)), Mc.M.set(4n, Mc.M.f(1n, Mc.M.g(2n))),
-      Mc.M.set(3n, Mc.M.entry(1n, Mc.M.g(2n))), Mc.Fn.dec.part(2n, 1), Mc.Fn.dec.part(3n, 2),
-      Mc.M.release(2n)]))) == True{} : Bool}:
-  {==}
-
-def vm.test_rs_seq() ->
-  {RsStmt(Mc.M.do([Mc.M.set(4n, Mc.M.g(0n)),
-    Mc.M.while(Mc.M.ne(Mc.M.g(4n), Mc.M.c(0)), Mc.M.set(2n, Mc.M.g(4n)))])) == True{} : Bool}:
-  {==}
-
-def vm.test_rs_fc() ->
-  {RsStmt(vm.fn_body(Mc.Fn.free_cascade())) == True{} : Bool}:
-  {==}
+# the lift of R.dec.spec: what sem_expr takes as a premise for M.dec
+def CgDecOk(+extra: List<&2, Cr.Cir.Func>) -> Type:
+  @+x:Hp.Cx -> @+meta:Mc.Img.Trie -> @+nregs:Nat -> @+st:Cr.Cir.State -> @+crg:List<&2, U32> ->
+  @+L:List<&2, U32> -> @+rs:List<&2, Hp.Rt> -> @+sp:U32 -> @+fs:List<&2, A.AF> -> @+chs:List<&2, Hp.Ch> ->
+  @+dst:Nat -> @+c:U32 -> @+d:Nat -> @+t:Bk.Term ->
+  @+mp:MetaPrimOk(x, meta) ->
+  @+rm:RefMetaOk(x, meta, Lg.St.cells(st)) ->
+  @+hnr:{Nat.is_le(nregs, Lg.St.nregs(st)) == True{} : Bool} ->
+  @+hcg:{SS.CgH(x, meta, nregs, st, L, Con{Hp.Rt{c, d, t}, rs}, sp, fs, chs) == True{} : Bool} ->
+  @+hlen:{List.length(&2, U32, crg) == Mc.Mach.regs() : Nat} ->
+  @+hsp:{List.get(&2, U32, crg, Mc.R.sp()) == Some{sp} : Maybe<&2, U32>} ->
+  @+hc0:{List.get(&2, U32, crg, 0n) == Some{c} : Maybe<&2, U32>} ->
+  @+hr:{Lg.Reg(st, dst) == Some{c} : Maybe<&2, U32>} ->
+  Lg.Tot.go(R.Funcs(extra), True{}, Mc.M.dec(dst), st, 0n,
+    s1 => CgDecPost(x, meta, nregs, st, L, rs, sp, fs, chs, s1), Lg.No)

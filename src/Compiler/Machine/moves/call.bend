@@ -13779,12 +13779,12 @@ def cl.redex_prj(+x: Hp.Cx, +st: Cr.Cir.State, +s0: A.AS, +h: Bk.Term, +q: Bk.Qu
           Mc.M.do([
             Mc.M.inc(Mc.R.y()),
             Mc.M.make(Mc.R.wa(), Mc.M.header(Mc.K.arg(), Mc.M.g(Mc.R.q()), Mc.M.and(Mc.M.c(Mc.F.known()), Mc.M.sub(Mc.M.c(0), Mc.M.ne(Mc.M.g(Mc.R.q()), Mc.M.c(0))))),
-              Mc.M.g(Mc.R.y()), Mc.M.c(0), Mc.M.c(0)),
+              Mc.M.g(Mc.R.y()), Mc.M.c(0)),
             Mc.M.st(1n, Mc.M.g(Mc.R.wa()), Mc.M.c(0)), Mc.M.set(Mc.R.wargs(), Mc.M.g(Mc.R.wa())), Mc.M.set(Mc.R.wh(), Mc.M.g(Mc.R.x())),
             Mc.M.while(Mc.M.eq(Mc.M.tag(Mc.M.g(Mc.R.wh())), Mc.M.c(Mc.T.app())), Mc.M.do([
               Mc.M.set(Mc.R.t1(), Mc.M.f(3n, Mc.M.g(Mc.R.wh()))), Mc.M.inc(Mc.R.t1()),
               Mc.M.make(Mc.R.wa(), Mc.M.header(Mc.K.arg(), Mc.M.q(Mc.M.g(Mc.R.wh())),
-                Mc.M.and(Mc.M.c(Mc.F.known()), Mc.M.sub(Mc.M.c(0), Mc.M.ne(Mc.M.q(Mc.M.g(Mc.R.wh())), Mc.M.c(0))))), Mc.M.g(Mc.R.t1()), Mc.M.c(0), Mc.M.c(0)),
+                Mc.M.and(Mc.M.c(Mc.F.known()), Mc.M.sub(Mc.M.c(0), Mc.M.ne(Mc.M.q(Mc.M.g(Mc.R.wh())), Mc.M.c(0))))), Mc.M.g(Mc.R.t1()), Mc.M.c(0)),
               Mc.M.st(1n, Mc.M.g(Mc.R.wa()), Mc.M.g(Mc.R.wargs())), Mc.M.set(Mc.R.wargs(), Mc.M.g(Mc.R.wa())), Mc.M.set(Mc.R.wh(), Mc.M.f(2n, Mc.M.g(Mc.R.wh())))])),
             Mc.M.need(Mc.M.eq(Mc.M.tag(Mc.M.g(Mc.R.wh())), Mc.M.c(Mc.T.ref())), Mc.M.do([
               Mc.M.set(Mc.R.wt(), Mc.M.f(2n, Mc.M.g(Mc.R.wh()))),
@@ -13792,7 +13792,7 @@ def cl.redex_prj(+x: Hp.Cx, +st: Cr.Cir.State, +s0: A.AS, +h: Bk.Term, +q: Bk.Qu
                 Mc.M.call(
                   Mc.M.do([
                     Mc.M.make(Mc.R.n(), Mc.M.or(Mc.M.header(Mc.T.app(), Mc.M.g(Mc.R.q()), Mc.M.c(Mc.F.value())),
-                      Mc.M.shl(Mc.M.max(Mc.M.fv(Mc.M.g(Mc.R.x())), Mc.M.fv(Mc.M.g(Mc.R.y()))), Mc.M.c(13))), Mc.M.g(Mc.R.x()), Mc.M.g(Mc.R.y()), Mc.M.c(0)),
+                      Mc.M.shl(Mc.M.max(Mc.M.fv(Mc.M.g(Mc.R.x())), Mc.M.fv(Mc.M.g(Mc.R.y()))), Mc.M.c(13))), Mc.M.g(Mc.R.x()), Mc.M.g(Mc.R.y())),
                     Mc.M.set(Mc.R.focus(), Mc.M.g(Mc.R.n())), Mc.M.set(Mc.R.mode(), Mc.M.c(1))]),
                   Mc.M.do([Mc.M.dec(Mc.R.y()), Mc.M.dec(Mc.R.x())])))]))])),
           sr, bud, Mv.Next(x, st, s0, o), Mv.Halt(o), 1, he_eq, {==},
@@ -17021,7 +17021,7 @@ def cl.call_spec(+x: Hp.Cx, +st: Cr.Cir.State, +s0: A.AS, +sc: Cr.Cir.State, +Lc
   +hbud_wk = cl.bytes_le_budget(x, st, s0, Nat.add(List.length(&2, U32, Lc), Nat.mul(2n, Pg.Term.size(v))),
     N.le_trans(Nat.add(List.length(&2, U32, Lc), Nat.mul(2n, Pg.Term.size(v))), Kpk, Me.Need(Hp.Cx.ds(x), st, s0), hwk_le, hK_need))
   twalk = R.walk.spec(x, sc, Lc, rs, fs, [], cwt, v, ca, xs, hHc, hwk, hrs_le)
-  cl.tot_bind_ex3(Mc.M.walk(),
+  cl.tot_bind_ex3(R.Walk.call(),
     Cr.Cir.Stmt.seq{Mc.M.if(Mc.M.eq(Mc.M.g(Mc.R.wres()), Mc.M.c(1)),
       Mc.M.do([
         Mc.M.set(Mc.R.cenv(), Mc.M.g(Mc.R.wenv())),
@@ -17069,14 +17069,10 @@ def cl.tm_ref_f2(+g: Nat, +x: Hp.Cx, +m: Cr.Cir.Cells, +c: U32, +k: List<&2, Wor
   +hat: {Hp.V.tm(g, x, m, c, 0n) == Some{Bk.Term.Ref{k}} : Maybe<&2, Bk.Term>}) ->
   {Hp.Fd(2n, m, c) == Mc.Img.ref(Mc.Img.defs(Hp.Cx.ds(x), Mc.I.book()), k) : U32}:
   +hchk = Hp.view.chk(g, x, m, c, 0n, Bk.Term.Ref{k}, hat)
-  +t = {Bk.Term.Ref{k} : Bk.Term}
-  +p1 = Bool.not(Hp.Fl(m, c, Mc.F.build())) && Hp.V.beq(Hp.Fl(m, c, Mc.F.data()), El.Term.is_data(t)) &&
-    (Bool.not(Hp.Fl(m, c, Mc.F.value())) || El.Eval.vals(Hp.Cx.ds(x), t, False{})) && Hp.V.q.ok(Hp.Qn(m, c), t)
-  +p2 = p1 && Hp.V.leaf.ok(x, U32.is_zero(Hp.Fv(m, c)), Hp.Fd(2n, m, c), 0n, t)
-  +p3 = p2 && Hp.V.fv.ok(m, c)
-  +hleaf = K.bool.and_r(p1, Hp.V.leaf.ok(x, U32.is_zero(Hp.Fv(m, c)), Hp.Fd(2n, m, c), 0n, t),
-    K.bool.and_l(p2, Hp.V.fv.ok(m, c), K.bool.and_l(p3, Hp.V.st.ok(m, c), hchk)))
-  cl.u32_eq_ok(Hp.Fd(2n, m, c), Mc.Img.ref(Mc.Img.defs(Hp.Cx.ds(x), Mc.I.book()), k), hleaf)
+  +hleaf = cl.chk_leaf_ok(x, m, c, 0n, Bk.Term.Ref{k}, hchk)
+  +hfirst = K.bool.and_l(U32.is_eq(Hp.Fd(2n, m, c), Mc.Img.ref(Mc.Img.defs(Hp.Cx.ds(x), Mc.I.book()), k)),
+    Hp.V.ref.prim(x, Hp.Fd(3n, m, c), k), hleaf)
+  cl.u32_eq_ok(Hp.Fd(2n, m, c), Mc.Img.ref(Mc.Img.defs(Hp.Cx.ds(x), Mc.I.book()), k), hfirst)
 
 def cl.ev_ref_body(r: Maybe<Bk.Def>, +x: Hp.Cx, +st: Cr.Cir.State, +k: List<&2, Word(8n)>, +fs: List<&2, A.AF>,
   +s3: Cr.Cir.State, +c: U32, +cwt: U32,
@@ -17379,50 +17375,11 @@ def Mv.mv.ev.ref(x, st, k, fs, iv, ok, hv):
 # Section 9a: Make.st, View, Size, and Head.calls helpers
 # -------------------------------------------------------
 
-def cl.alloc_put_cells(st: Cr.Cir.State, +c: U32, v: Cr.Cir.Cell) ->
-  {Lg.St.cells(R.Alloc.put(st, c, v)) == Cr.Cir.Cells.set(Lg.St.cells(st), c, v) : Cr.Cir.Cells}:
-  match st:
-    case Cr.Cir.State{_, _, _, _, _, _, _, _, _, _, _}:
-      {==}
-
-def cl.alloc_put_next(st: Cr.Cir.State, +c: U32, v: Cr.Cir.Cell) ->
-  {Lg.St.next(R.Alloc.put(st, c, v)) == Lg.St.next(st) : U32}:
-  match st:
-    case Cr.Cir.State{_, _, _, _, _, _, _, _, _, _, _}:
-      {==}
-
-def cl.alloc_put_first(st: Cr.Cir.State, +c: U32, v: Cr.Cir.Cell) ->
-  {Lg.St.first(R.Alloc.put(st, c, v)) == Lg.St.first(st) : U32}:
-  match st:
-    case Cr.Cir.State{_, _, _, _, _, _, _, _, _, _, _}:
-      {==}
-
-def cl.alloc_put_image(st: Cr.Cir.State, +c: U32, v: Cr.Cir.Cell) ->
-  {Lg.St.image(R.Alloc.put(st, c, v)) == Lg.St.image(st) : U32}:
-  match st:
-    case Cr.Cir.State{_, _, _, _, _, _, _, _, _, _, _}:
-      {==}
-
-def cl.alloc_put_nregs(st: Cr.Cir.State, +c: U32, v: Cr.Cir.Cell) ->
-  {Lg.St.nregs(R.Alloc.put(st, c, v)) == Lg.St.nregs(st) : Nat}:
-  match st:
-    case Cr.Cir.State{_, _, _, _, _, _, _, _, _, _, _}:
-      {==}
-
 def cl.make_st_is_cell_alloc(+x: Hp.Cx, +st: Cr.Cir.State, +L: List<&2, U32>, +r: Nat, +v: Cr.Cir.Cell,
   +hs: {Hp.Room(x, st, L) == True{} : Bool},
   +hr: {Nat.is_lt(r, Mc.Mach.regs()) && Bool.not(Nat.is_eq(r, Mc.R.free())) == True{} : Bool}) ->
   {Lg.St.is_cell(R.Make.st(st, r, v), R.Alloc.cell(st)) == True{} : Bool}:
-  +sa = R.Alloc.st(st, r)
-  +c = R.Alloc.cell(st)
-  +hc = R.alloc.cell(x, st, L, r, hs, hr)
-  %Equal.sym(U32, Lg.St.image(R.Make.st(st, r, v)), Lg.St.image(sa), cl.alloc_put_image(sa, c, v)) :
-    {Cr.Cir.is_cell(c, _, Lg.St.first(R.Make.st(st, r, v)), Lg.St.next(R.Make.st(st, r, v))) == True{} : Bool}
-  %Equal.sym(U32, Lg.St.first(R.Make.st(st, r, v)), Lg.St.first(sa), cl.alloc_put_first(sa, c, v)) :
-    {Cr.Cir.is_cell(c, Lg.St.image(sa), _, Lg.St.next(R.Make.st(st, r, v))) == True{} : Bool}
-  %Equal.sym(U32, Lg.St.next(R.Make.st(st, r, v)), Lg.St.next(sa), cl.alloc_put_next(sa, c, v)) :
-    {Cr.Cir.is_cell(c, Lg.St.image(sa), Lg.St.first(sa), _) == True{} : Bool}
-  hc
+  R.make.cell(x, st, L, r, v, hs, K.bool.and_l(Nat.is_lt(r, Mc.Mach.regs()), Bool.not(Nat.is_eq(r, Mc.R.free())), hr))
 
 def cl.make_st_agree(+cs: List<&2, U32>, +st: Cr.Cir.State, +r: Nat, +v: Cr.Cir.Cell,
   +hn: {K.Mem(cs, R.Alloc.cell(st)) == False{} : Bool}) ->
@@ -17904,7 +17861,7 @@ def cl.arg_push_step(+x: Hp.Cx, +st: Cr.Cir.State, +s0: A.AS, +s: Cr.Cir.State, 
     @+hstat4: {Nat.is_le(Me.Stat(s4), Me.Stat(s)) == True{} : Bool} ->
     Lg.Tot(rest, s4, Me.Budget(x, st, s0), Q, H)) ->
   Lg.Tot(Cr.Cir.Stmt.seq{Mc.M.inc(r_arg),
-      Cr.Cir.Stmt.seq{Mc.M.make(Mc.R.wa(), hdr_e, Mc.M.g(r_arg), Mc.M.c(0), Mc.M.c(0)),
+      Cr.Cir.Stmt.seq{Mc.M.make(Mc.R.wa(), hdr_e, Mc.M.g(r_arg), Mc.M.c(0)),
         Cr.Cir.Stmt.seq{Mc.M.st(1n, Mc.M.g(Mc.R.wa()), ln_e),
           Cr.Cir.Stmt.seq{Mc.M.set(Mc.R.wargs(), Mc.M.g(Mc.R.wa())), rest}}}},
     s, Me.Budget(x, st, s0), Q, H):
@@ -17925,7 +17882,7 @@ def cl.arg_push_step(+x: Hp.Cx, +st: Cr.Cir.State, +s0: A.AS, +s: Cr.Cir.State, 
     R.inc.spec(x, s, L, rs, fs, [Hp.Ch{ln, ys}], r_arg, c_arg, 0n, t_arg, hH, hr_arg, harg_held, hrs_le),
     cl.inc_st_tot(r_arg, s, c_arg, hr_arg, harg_cell, harg_nz))
   cl.tot_bind_pr(Mc.M.inc(r_arg),
-    Cr.Cir.Stmt.seq{Mc.M.make(Mc.R.wa(), hdr_e, Mc.M.g(r_arg), Mc.M.c(0), Mc.M.c(0)),
+    Cr.Cir.Stmt.seq{Mc.M.make(Mc.R.wa(), hdr_e, Mc.M.g(r_arg), Mc.M.c(0)),
       Cr.Cir.Stmt.seq{Mc.M.st(1n, Mc.M.g(Mc.R.wa()), ln_e),
         Cr.Cir.Stmt.seq{Mc.M.set(Mc.R.wargs(), Mc.M.g(Mc.R.wa())), rest}}},
     s, 0n, bud,
@@ -17974,7 +17931,7 @@ def cl.arg_push_step(+x: Hp.Cx, +st: Cr.Cir.State, +s0: A.AS, +s: Cr.Cir.State, 
         {R.Evs([hdr_e, Mc.M.g(r_arg), Mc.M.c(0), Mc.M.c(0)], x, s1, L, [Mc.R.wa(), Mc.R.free()]) == Some{[hdr, c_arg, 0, 0]} : Maybe<&2, List<&2, U32>>}}
       +vcell = {Cr.Cir.Cell{hdr, 1, c_arg, 0} : Cr.Cir.Cell}
       tmake = R.make.spec(x, s1, L, Mc.R.wa(), hdr_e, Mc.M.g(r_arg), Mc.M.c(0), Mc.M.c(0), hdr, c_arg, 0, 0, hroom1, {==}, hevs)
-      cl.tot_bind_pr(Mc.M.make(Mc.R.wa(), hdr_e, Mc.M.g(r_arg), Mc.M.c(0), Mc.M.c(0)),
+      cl.tot_bind_pr(Mc.M.make(Mc.R.wa(), hdr_e, Mc.M.g(r_arg), Mc.M.c(0)),
         Cr.Cir.Stmt.seq{Mc.M.st(1n, Mc.M.g(Mc.R.wa()), ln_e), Cr.Cir.Stmt.seq{Mc.M.set(Mc.R.wargs(), Mc.M.g(Mc.R.wa())), rest}},
         s1, I.Cells.bytes(Hp.Cx.fi(x), 1n+List.length(&2, U32, L)), bud,
         s2 => {s2 == R.Make.st(s1, Mc.R.wa(), vcell) : Cr.Cir.State},
@@ -18069,7 +18026,7 @@ def cl.spine_body() -> Cr.Cir.Stmt:
     Mc.M.set(Mc.R.t1(), Mc.M.f(3n, Mc.M.g(Mc.R.wh()))),
     Mc.M.inc(Mc.R.t1()),
     Mc.M.make(Mc.R.wa(), Mc.M.header(Mc.K.arg(), Mc.M.q(Mc.M.g(Mc.R.wh())),
-      Mc.M.and(Mc.M.c(Mc.F.known()), Mc.M.sub(Mc.M.c(0), Mc.M.ne(Mc.M.q(Mc.M.g(Mc.R.wh())), Mc.M.c(0))))), Mc.M.g(Mc.R.t1()), Mc.M.c(0), Mc.M.c(0)),
+      Mc.M.and(Mc.M.c(Mc.F.known()), Mc.M.sub(Mc.M.c(0), Mc.M.ne(Mc.M.q(Mc.M.g(Mc.R.wh())), Mc.M.c(0))))), Mc.M.g(Mc.R.t1()), Mc.M.c(0)),
     Mc.M.st(1n, Mc.M.g(Mc.R.wa()), Mc.M.g(Mc.R.wargs())),
     Mc.M.set(Mc.R.wargs(), Mc.M.g(Mc.R.wa())),
     Mc.M.set(Mc.R.wh(), Mc.M.f(2n, Mc.M.g(Mc.R.wh())))])
@@ -18241,7 +18198,7 @@ def cl.redex_spine_app(+p: Bk.Quan, +f: Bk.Term, +arg: Bk.Term, +x: Hp.Cx, +st: 
   +hdr_e = {Mc.M.header(Mc.K.arg(), Mc.M.q(Mc.M.g(Mc.R.wh())), Mc.M.and(Mc.M.c(Mc.F.known()), Mc.M.sub(Mc.M.c(0), Mc.M.ne(Mc.M.q(Mc.M.g(Mc.R.wh())), Mc.M.c(0))))) : Cr.Cir.Expr}
   tstep = cl.tot_seq_set(Mc.R.t1(), Mc.M.f(3n, Mc.M.g(Mc.R.wh())),
     Cr.Cir.Stmt.seq{Mc.M.inc(Mc.R.t1()),
-      Cr.Cir.Stmt.seq{Mc.M.make(Mc.R.wa(), hdr_e, Mc.M.g(Mc.R.t1()), Mc.M.c(0), Mc.M.c(0)),
+      Cr.Cir.Stmt.seq{Mc.M.make(Mc.R.wa(), hdr_e, Mc.M.g(Mc.R.t1()), Mc.M.c(0)),
         Cr.Cir.Stmt.seq{Mc.M.st(1n, Mc.M.g(Mc.R.wa()), Mc.M.g(Mc.R.wargs())),
           Cr.Cir.Stmt.seq{Mc.M.set(Mc.R.wargs(), Mc.M.g(Mc.R.wa())),
             Cr.Cir.Stmt.seq{Mc.M.set(Mc.R.wh(), Mc.M.f(2n, Mc.M.g(Mc.R.wh()))), Cr.Cir.Stmt.nop{}}}}}},
@@ -20464,7 +20421,7 @@ def cl.app_partial_ok(+x: Hp.Cx, +st: Cr.Cir.State, +s0: A.AS, +s4: Cr.Cir.State
   +hH4: {Hp.H(x, s4, L4, [Hp.Rt{cx, 0n, g}, Hp.Rt{cy, 0n, a}], fs, []) == True{} : Bool}) ->
   Lg.Tot(Mc.M.do([
       Mc.M.make(Mc.R.n(), Mc.M.or(Mc.M.header(Mc.T.app(), Mc.M.g(Mc.R.q()), Mc.M.c(Mc.F.value())),
-        Mc.M.shl(Mc.M.max(Mc.M.fv(Mc.M.g(Mc.R.x())), Mc.M.fv(Mc.M.g(Mc.R.y()))), Mc.M.c(13))), Mc.M.g(Mc.R.x()), Mc.M.g(Mc.R.y()), Mc.M.c(0)),
+        Mc.M.shl(Mc.M.max(Mc.M.fv(Mc.M.g(Mc.R.x())), Mc.M.fv(Mc.M.g(Mc.R.y()))), Mc.M.c(13))), Mc.M.g(Mc.R.x()), Mc.M.g(Mc.R.y())),
       Mc.M.set(Mc.R.focus(), Mc.M.g(Mc.R.n())),
       Mc.M.set(Mc.R.mode(), Mc.M.c(1))]),
     s4, Me.Budget(x, st, s0),
@@ -20481,14 +20438,14 @@ def cl.app_partial_ok(+x: Hp.Cx, +st: Cr.Cir.State, +s0: A.AS, +s4: Cr.Cir.State
   cl.rt_head_elim(x, s4, L4, cx, 0n, g, [Hp.Rt{cy, 0n, a}], fs, [], hH4,
     Lg.Tot(Mc.M.do([
       Mc.M.make(Mc.R.n(), Mc.M.or(Mc.M.header(Mc.T.app(), Mc.M.g(Mc.R.q()), Mc.M.c(Mc.F.value())),
-        Mc.M.shl(Mc.M.max(Mc.M.fv(Mc.M.g(Mc.R.x())), Mc.M.fv(Mc.M.g(Mc.R.y()))), Mc.M.c(13))), Mc.M.g(Mc.R.x()), Mc.M.g(Mc.R.y()), Mc.M.c(0)),
+        Mc.M.shl(Mc.M.max(Mc.M.fv(Mc.M.g(Mc.R.x())), Mc.M.fv(Mc.M.g(Mc.R.y()))), Mc.M.c(13))), Mc.M.g(Mc.R.x()), Mc.M.g(Mc.R.y())),
       Mc.M.set(Mc.R.focus(), Mc.M.g(Mc.R.n())),
       Mc.M.set(Mc.R.mode(), Mc.M.c(1))]), s4, bud, Mv.Next(x, st, s0, out), Mv.Halt(out)),
     +_ => +etx => +_ => +hain_x =>
       cl.rt_head_elim(x, s4, L4, cy, 0n, a, [Hp.Rt{cx, 0n, g}], fs, [], hH4s,
         Lg.Tot(Mc.M.do([
           Mc.M.make(Mc.R.n(), Mc.M.or(Mc.M.header(Mc.T.app(), Mc.M.g(Mc.R.q()), Mc.M.c(Mc.F.value())),
-            Mc.M.shl(Mc.M.max(Mc.M.fv(Mc.M.g(Mc.R.x())), Mc.M.fv(Mc.M.g(Mc.R.y()))), Mc.M.c(13))), Mc.M.g(Mc.R.x()), Mc.M.g(Mc.R.y()), Mc.M.c(0)),
+            Mc.M.shl(Mc.M.max(Mc.M.fv(Mc.M.g(Mc.R.x())), Mc.M.fv(Mc.M.g(Mc.R.y()))), Mc.M.c(13))), Mc.M.g(Mc.R.x()), Mc.M.g(Mc.R.y())),
           Mc.M.set(Mc.R.focus(), Mc.M.g(Mc.R.n())),
           Mc.M.set(Mc.R.mode(), Mc.M.c(1))]), s4, bud, Mv.Next(x, st, s0, out), Mv.Halt(out)),
         +_ => +ety => +_ => +hain_y =>
@@ -20551,7 +20508,7 @@ def cl.app_partial_ok(+x: Hp.Cx, +st: Cr.Cir.State, +s0: A.AS, +s4: Cr.Cir.State
           +hKpk_need = cl.live_plus_need(x, st, s0, 1n, sz_app, Nat.mul(3n, bg), iv, N.toLe(1n, 16n, {==}), hsz_le, N.le_refl(Nat.mul(3n, bg)))
           +hbud_mk = cl.bytes_le_budget(x, st, s0, 1n+List.length(&2, U32, L4), N.le_trans(1n+List.length(&2, U32, L4), Kpk, Me.Need(Hp.Cx.ds(x), st, s0), hL4_Kpk, hKpk_need))
           tmk = R.make.spec(x, s4, L4, Mc.R.n(), h_expr, Mc.M.g(Mc.R.x()), Mc.M.g(Mc.R.y()), Mc.M.c(0), hdr, cx, cy, 0, hroom4, {==}, hevs)
-          cl.tot_bind_pr(Mc.M.make(Mc.R.n(), h_expr, Mc.M.g(Mc.R.x()), Mc.M.g(Mc.R.y()), Mc.M.c(0)),
+          cl.tot_bind_pr(Mc.M.make(Mc.R.n(), h_expr, Mc.M.g(Mc.R.x()), Mc.M.g(Mc.R.y())),
             Mc.M.do([Mc.M.set(Mc.R.focus(), Mc.M.g(Mc.R.n())), Mc.M.set(Mc.R.mode(), Mc.M.c(1))]),
             s4, I.Cells.bytes(Hp.Cx.fi(x), 1n+List.length(&2, U32, L4)), bud,
             s5 => {s5 == R.Make.st(s4, Mc.R.n(), Cr.Cir.Cell{hdr, 1, cx, cy}) : Cr.Cir.State},
@@ -20686,7 +20643,7 @@ def cl.redex_ref_body(r: Maybe<Bk.Def>, +x: Hp.Cx, +st: Cr.Cir.State, +s0: A.AS,
       Mc.M.call(
         Mc.M.do([
           Mc.M.make(Mc.R.n(), Mc.M.or(Mc.M.header(Mc.T.app(), Mc.M.g(Mc.R.q()), Mc.M.c(Mc.F.value())),
-            Mc.M.shl(Mc.M.max(Mc.M.fv(Mc.M.g(Mc.R.x())), Mc.M.fv(Mc.M.g(Mc.R.y()))), Mc.M.c(13))), Mc.M.g(Mc.R.x()), Mc.M.g(Mc.R.y()), Mc.M.c(0)),
+            Mc.M.shl(Mc.M.max(Mc.M.fv(Mc.M.g(Mc.R.x())), Mc.M.fv(Mc.M.g(Mc.R.y()))), Mc.M.c(13))), Mc.M.g(Mc.R.x()), Mc.M.g(Mc.R.y())),
           Mc.M.set(Mc.R.focus(), Mc.M.g(Mc.R.n())), Mc.M.set(Mc.R.mode(), Mc.M.c(1))]),
         Mc.M.do([Mc.M.dec(Mc.R.y()), Mc.M.dec(Mc.R.x())]))),
     sc, Me.Budget(x, st, s0),
@@ -20698,7 +20655,7 @@ def cl.redex_ref_body(r: Maybe<Bk.Def>, +x: Hp.Cx, +st: Cr.Cir.State, +s0: A.AS,
       +st_call = {Mc.M.call(
         Mc.M.do([
           Mc.M.make(Mc.R.n(), Mc.M.or(Mc.M.header(Mc.T.app(), Mc.M.g(Mc.R.q()), Mc.M.c(Mc.F.value())),
-            Mc.M.shl(Mc.M.max(Mc.M.fv(Mc.M.g(Mc.R.x())), Mc.M.fv(Mc.M.g(Mc.R.y()))), Mc.M.c(13))), Mc.M.g(Mc.R.x()), Mc.M.g(Mc.R.y()), Mc.M.c(0)),
+            Mc.M.shl(Mc.M.max(Mc.M.fv(Mc.M.g(Mc.R.x())), Mc.M.fv(Mc.M.g(Mc.R.y()))), Mc.M.c(13))), Mc.M.g(Mc.R.x()), Mc.M.g(Mc.R.y())),
           Mc.M.set(Mc.R.focus(), Mc.M.g(Mc.R.n())), Mc.M.set(Mc.R.mode(), Mc.M.c(1))]),
         Mc.M.do([Mc.M.dec(Mc.R.y()), Mc.M.dec(Mc.R.x())])) : Cr.Cir.Stmt}
       +ez = cl.u32_eq_ok(cwt, 0, href)
@@ -20760,7 +20717,7 @@ def cl.redex_ref_body(r: Maybe<Bk.Def>, +x: Hp.Cx, +st: Cr.Cir.State, +s0: A.AS,
       +hv_bg = cl.book_get_size_le(Hp.Cx.ds(x), k, nm, ty, v, ax, er)
       +st_part = {Mc.M.do([
         Mc.M.make(Mc.R.n(), Mc.M.or(Mc.M.header(Mc.T.app(), Mc.M.g(Mc.R.q()), Mc.M.c(Mc.F.value())),
-          Mc.M.shl(Mc.M.max(Mc.M.fv(Mc.M.g(Mc.R.x())), Mc.M.fv(Mc.M.g(Mc.R.y()))), Mc.M.c(13))), Mc.M.g(Mc.R.x()), Mc.M.g(Mc.R.y()), Mc.M.c(0)),
+          Mc.M.shl(Mc.M.max(Mc.M.fv(Mc.M.g(Mc.R.x())), Mc.M.fv(Mc.M.g(Mc.R.y()))), Mc.M.c(13))), Mc.M.g(Mc.R.x()), Mc.M.g(Mc.R.y())),
         Mc.M.set(Mc.R.focus(), Mc.M.g(Mc.R.n())), Mc.M.set(Mc.R.mode(), Mc.M.c(1))]) : Cr.Cir.Stmt}
       +st_done = {Mc.M.do([Mc.M.dec(Mc.R.y()), Mc.M.dec(Mc.R.x())]) : Cr.Cir.Stmt}
       tcall = cl.call_spec(x, st, s0, sc, Lc, [Hp.Rt{cx, 0n, g}, Hp.Rt{cy, 0n, a}], fs, cwt, v, cwa, xs, p_as, sz_app, st_part, st_done,
@@ -20809,7 +20766,7 @@ def cl.redex_head_ref(+x: Hp.Cx, +st: Cr.Cir.State, +s0: A.AS, +se: Cr.Cir.State
         Mc.M.call(
           Mc.M.do([
             Mc.M.make(Mc.R.n(), Mc.M.or(Mc.M.header(Mc.T.app(), Mc.M.g(Mc.R.q()), Mc.M.c(Mc.F.value())),
-              Mc.M.shl(Mc.M.max(Mc.M.fv(Mc.M.g(Mc.R.x())), Mc.M.fv(Mc.M.g(Mc.R.y()))), Mc.M.c(13))), Mc.M.g(Mc.R.x()), Mc.M.g(Mc.R.y()), Mc.M.c(0)),
+              Mc.M.shl(Mc.M.max(Mc.M.fv(Mc.M.g(Mc.R.x())), Mc.M.fv(Mc.M.g(Mc.R.y()))), Mc.M.c(13))), Mc.M.g(Mc.R.x()), Mc.M.g(Mc.R.y())),
             Mc.M.set(Mc.R.focus(), Mc.M.g(Mc.R.n())), Mc.M.set(Mc.R.mode(), Mc.M.c(1))]),
           Mc.M.do([Mc.M.dec(Mc.R.y()), Mc.M.dec(Mc.R.x())])))])),
     se, Me.Budget(x, st, s0),
@@ -20826,7 +20783,7 @@ def cl.redex_head_ref(+x: Hp.Cx, +st: Cr.Cir.State, +s0: A.AS, +se: Cr.Cir.State
       Mc.M.call(
         Mc.M.do([
           Mc.M.make(Mc.R.n(), Mc.M.or(Mc.M.header(Mc.T.app(), Mc.M.g(Mc.R.q()), Mc.M.c(Mc.F.value())),
-            Mc.M.shl(Mc.M.max(Mc.M.fv(Mc.M.g(Mc.R.x())), Mc.M.fv(Mc.M.g(Mc.R.y()))), Mc.M.c(13))), Mc.M.g(Mc.R.x()), Mc.M.g(Mc.R.y()), Mc.M.c(0)),
+            Mc.M.shl(Mc.M.max(Mc.M.fv(Mc.M.g(Mc.R.x())), Mc.M.fv(Mc.M.g(Mc.R.y()))), Mc.M.c(13))), Mc.M.g(Mc.R.x()), Mc.M.g(Mc.R.y())),
           Mc.M.set(Mc.R.focus(), Mc.M.g(Mc.R.n())), Mc.M.set(Mc.R.mode(), Mc.M.c(1))]),
         Mc.M.do([Mc.M.dec(Mc.R.y()), Mc.M.dec(Mc.R.x())])))]) : Cr.Cir.Stmt}
   +hwh_hh = K.bool.and_l(Hp.V.Held(x, se, Le, cwh, 0n, h), Hp.V.rc(U32.to_nat(Lg.St.next(se)), Lg.St.cells(se), cwh, 0n),
@@ -20879,7 +20836,7 @@ def cl.redex_head_ref(+x: Hp.Cx, +st: Cr.Cir.State, +s0: A.AS, +se: Cr.Cir.State
             Mc.M.call(
               Mc.M.do([
                 Mc.M.make(Mc.R.n(), Mc.M.or(Mc.M.header(Mc.T.app(), Mc.M.g(Mc.R.q()), Mc.M.c(Mc.F.value())),
-                  Mc.M.shl(Mc.M.max(Mc.M.fv(Mc.M.g(Mc.R.x())), Mc.M.fv(Mc.M.g(Mc.R.y()))), Mc.M.c(13))), Mc.M.g(Mc.R.x()), Mc.M.g(Mc.R.y()), Mc.M.c(0)),
+                  Mc.M.shl(Mc.M.max(Mc.M.fv(Mc.M.g(Mc.R.x())), Mc.M.fv(Mc.M.g(Mc.R.y()))), Mc.M.c(13))), Mc.M.g(Mc.R.x()), Mc.M.g(Mc.R.y())),
                 Mc.M.set(Mc.R.focus(), Mc.M.g(Mc.R.n())), Mc.M.set(Mc.R.mode(), Mc.M.c(1))]),
               Mc.M.do([Mc.M.dec(Mc.R.y()), Mc.M.dec(Mc.R.x())]))), Cr.Cir.Stmt.nop{}},
           se, bud, Mv.Next(x, st, s0, A.AM.body(Hp.Cx.ds(x), El.Book.get(Hp.Cx.ds(x), k), xs, p_as, fs)),
@@ -20888,7 +20845,7 @@ def cl.redex_head_ref(+x: Hp.Cx, +st: Cr.Cir.State, +s0: A.AS, +se: Cr.Cir.State
             Mc.M.call(
               Mc.M.do([
                 Mc.M.make(Mc.R.n(), Mc.M.or(Mc.M.header(Mc.T.app(), Mc.M.g(Mc.R.q()), Mc.M.c(Mc.F.value())),
-                  Mc.M.shl(Mc.M.max(Mc.M.fv(Mc.M.g(Mc.R.x())), Mc.M.fv(Mc.M.g(Mc.R.y()))), Mc.M.c(13))), Mc.M.g(Mc.R.x()), Mc.M.g(Mc.R.y()), Mc.M.c(0)),
+                  Mc.M.shl(Mc.M.max(Mc.M.fv(Mc.M.g(Mc.R.x())), Mc.M.fv(Mc.M.g(Mc.R.y()))), Mc.M.c(13))), Mc.M.g(Mc.R.x()), Mc.M.g(Mc.R.y())),
                 Mc.M.set(Mc.R.focus(), Mc.M.g(Mc.R.n())), Mc.M.set(Mc.R.mode(), Mc.M.c(1))]),
               Mc.M.do([Mc.M.dec(Mc.R.y()), Mc.M.dec(Mc.R.x())]))),
             sc, bud, Mv.Next(x, st, s0, A.AM.body(Hp.Cx.ds(x), El.Book.get(Hp.Cx.ds(x), k), xs, p_as, fs)),
@@ -20979,7 +20936,7 @@ def cl.redex_call(+x: Hp.Cx, +st: Cr.Cir.State, +s0: A.AS, +q: Bk.Quan, +g: Bk.T
         Mc.M.call(
           Mc.M.do([
             Mc.M.make(Mc.R.n(), Mc.M.or(Mc.M.header(Mc.T.app(), Mc.M.g(Mc.R.q()), Mc.M.c(Mc.F.value())),
-              Mc.M.shl(Mc.M.max(Mc.M.fv(Mc.M.g(Mc.R.x())), Mc.M.fv(Mc.M.g(Mc.R.y()))), Mc.M.c(13))), Mc.M.g(Mc.R.x()), Mc.M.g(Mc.R.y()), Mc.M.c(0)),
+              Mc.M.shl(Mc.M.max(Mc.M.fv(Mc.M.g(Mc.R.x())), Mc.M.fv(Mc.M.g(Mc.R.y()))), Mc.M.c(13))), Mc.M.g(Mc.R.x()), Mc.M.g(Mc.R.y())),
             Mc.M.set(Mc.R.focus(), Mc.M.g(Mc.R.n())), Mc.M.set(Mc.R.mode(), Mc.M.c(1))]),
           Mc.M.do([Mc.M.dec(Mc.R.y()), Mc.M.dec(Mc.R.x())])))])), Cr.Cir.Stmt.nop{}} : Cr.Cir.Stmt}
   cl.head_calls_elim(g, Hp.Cx.ds(x), q, a, fs, hc, Lg.Tot(Mc.M.redex(), sr, bud, Mv.Next(x, st, s0, o), Mv.Halt(o)),
@@ -21044,7 +21001,7 @@ def cl.redex_call(+x: Hp.Cx, +st: Cr.Cir.State, +s0: A.AS, +q: Bk.Quan, +g: Bk.T
                           Mc.M.call(
                             Mc.M.do([
                               Mc.M.make(Mc.R.n(), Mc.M.or(Mc.M.header(Mc.T.app(), Mc.M.g(Mc.R.q()), Mc.M.c(Mc.F.value())),
-                                Mc.M.shl(Mc.M.max(Mc.M.fv(Mc.M.g(Mc.R.x())), Mc.M.fv(Mc.M.g(Mc.R.y()))), Mc.M.c(13))), Mc.M.g(Mc.R.x()), Mc.M.g(Mc.R.y()), Mc.M.c(0)),
+                                Mc.M.shl(Mc.M.max(Mc.M.fv(Mc.M.g(Mc.R.x())), Mc.M.fv(Mc.M.g(Mc.R.y()))), Mc.M.c(13))), Mc.M.g(Mc.R.x()), Mc.M.g(Mc.R.y())),
                               Mc.M.set(Mc.R.focus(), Mc.M.g(Mc.R.n())), Mc.M.set(Mc.R.mode(), Mc.M.c(1))]),
                             Mc.M.do([Mc.M.dec(Mc.R.y()), Mc.M.dec(Mc.R.x())])))])),
                       se, bud, Mv.Next(x, st, s0, o_hd), Mv.Halt(o_hd),
