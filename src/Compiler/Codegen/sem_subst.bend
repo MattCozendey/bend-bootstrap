@@ -352,31 +352,31 @@ def ssb.shsub(+u: Bk.Term, +x: Bk.Term, +c: Nat, +d: Nat) ->
 
 def ssb.es_lo(+x: Bk.Term, +e: List<&2, Bk.Term>, +k: Nat, +i: Nat, +h: {Nat.is_lt(i, 1n+k) == True{} : Bool}) ->
   {El.Env.sub(Con{x, Nil{}}, Nat.sub(i, k)) == El.Env.sub(Con{x, e}, Nat.sub(i, k)) : Bk.Term}:
-  match i k:
+  match k i:
     case 0n 0n:
       {==}
-    case 0n 1n+kp:
+    case 1n+kp 0n:
       {==}
-    case 1n+ip 0n:
+    case 0n 1n+ip:
       K.bool.ff({El.Env.sub(Con{x, Nil{}}, 1n+ip) == El.Env.sub(Con{x, e}, 1n+ip) : Bk.Term},
         Equal.trans(Bool, False{}, Nat.is_lt(ip, 0n), True{}, Equal.sym(Bool, Nat.is_lt(ip, 0n), False{}, ssb.lt_zero(ip)), h))
-    case 1n+ip 1n+kp:
+    case 1n+kp 1n+ip:
       ssb.es_lo(x, e, kp, ip, h)
 
 def ssb.es_hi(+x: Bk.Term, +e: List<&2, Bk.Term>, +k: Nat, +i: Nat, +h: {Nat.is_lt(i, 1n+k) == False{} : Bool}) ->
   {El.Env.sub(Con{x, e}, Nat.sub(i, k)) == El.Env.sub(e, Nat.sub(i, 1n+k)) : Bk.Term}:
-  match i k:
+  match k i:
     case 0n 0n:
       K.bool.tf({El.Env.sub(Con{x, e}, 0n) == El.Env.sub(e, 0n) : Bk.Term}, h)
-    case 0n 1n+kp:
+    case 1n+kp 0n:
       K.bool.tf({El.Env.sub(Con{x, e}, 0n) == El.Env.sub(e, 0n) : Bk.Term}, h)
-    case 1n+ip 0n:
+    case 0n 1n+ip:
       match ip:
         case 0n:
           {==}
         case 1n+q:
           {==}
-    case 1n+ip 1n+kp:
+    case 1n+kp 1n+ip:
       ssb.es_hi(x, e, kp, ip, h)
 
 def ssb.sc.lo(+x: Bk.Term, +e: List<&2, Bk.Term>, +d: Nat, +i: Nat, +h: {Nat.is_lt(i, 1n+d) == True{} : Bool}) ->
@@ -427,8 +427,8 @@ def ssb.sc.var(lt: Bool, +x: Bk.Term, +e: List<&2, Bk.Term>, +d: Nat, +i: Nat, +
       %Equal.sym(Bool, Nat.is_lt(i, 1n+d), False{}, h) :
         {El.Term.subst(El.Term.lift.at(_, i, El.Term.shift(El.Env.sub(e, Nat.sub(i, 1n+d)), 1n+d, 0n)), Con{x, Nil{}}, d) ==
           El.Term.lift(Con{x, e}, d, i) : Bk.Term}
-      %Equal.sym(Bk.Term, El.Term.shift(El.Env.sub(e, Nat.sub(i, 1n+d)), d, 0n),
-        El.Term.subst(El.Term.shift(El.Env.sub(e, Nat.sub(i, 1n+d)), 1n+d, 0n), Con{x, Nil{}}, d),
+      %Equal.sym(Bk.Term, El.Term.subst(El.Term.shift(El.Env.sub(e, Nat.sub(i, 1n+d)), 1n+d, 0n), Con{x, Nil{}}, d),
+        El.Term.shift(El.Env.sub(e, Nat.sub(i, 1n+d)), d, 0n),
         ssb.shsub(El.Env.sub(e, Nat.sub(i, 1n+d)), x, 0n, d)) :
         {_ == El.Term.lift(Con{x, e}, d, i) : Bk.Term}
       ssb.sc.hi(x, e, d, i, h)
