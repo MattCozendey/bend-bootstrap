@@ -230,3 +230,35 @@ premise types (`VmIncLaw`, …), and the top level gives them.
    the real state, and `ImgOK.agree` on the real cells. Carry `hb` (`len rs ≤ 64`) to the top.
 5. Part B: lift `Mach.round` (`round.sim`) through `StripState` step by step. The dispatch
    branch (t1 ≠ 0) goes through `SS.DispatchOk`/`FuncOk`. `cg.round.*` needs it.
+
+## 7. Orchestration (2026-12-17 session; updated at each event)
+
+- **Checks need WSL.** On Windows, Git Bash loses the drive letter in import paths (`LOADFAIL: no such
+  file /Users/...`). Run every tool inside WSL: `wsl -e bash -lc 'cd /mnt/c/Users/mathe/source/repos/bend-bootstrap && bun run chkdefs ...'`.
+  WSL has 15 GB: a whole-file `chkdefs` of `sem_image.bend` was OOM-killed (11 GB) while other checks ran.
+  Serialize heavy checks with `flock /tmp/bend-bk.lock`.
+- **Commits.** A loop commits `src/` every 5 minutes as `WIP: auto-checkpoint (unchecked ...)`. Those commits
+  are NOT checked. A commit without "auto-checkpoint" was checked with `chkdefs`.
+- **Agents and the files they own** (one owner per file; no agent commits):
+
+| Agent | Model | Files | Goal |
+|---|---|---|---|
+| unpack | DeepSeek flash (opencode) | `routines/unpack.bend` | `up.ret_regs`, then `unpack.spec` |
+| ret | DeepSeek flash | `moves/ret.bend` | `rt.tp.bt_split`, then `Mv.mv.ret.tupa` |
+| semvm | DeepSeek flash | `Codegen/sem_vm.bend`, `sem_bridge.bend` | restate `StripCell` (mask f3 of FREE cells), `CgDecOk`, other routines, Part B |
+| semloop | DeepSeek flash | `Codegen/sem_loop.bend` | `cg.dispatch.ok` with the body proof as premise |
+| semimage | DeepSeek flash | `Codegen/sem_image.bend` | `cg.input.spec`, `cg.input.mem` |
+| o_walk_measure | Opus | `routines/walk.bend`, `walk_prj.bend`, `walk_go.bend` (new), `Walk.budget`/`walk.spec` in `routines/spec.bend` | measure fix, Prj, dispatcher, `R.walk.spec` fill |
+| o_walk_cases | Opus | `routines/walk_cases.bend`, `walk_app.bend` | Mat, App (Lam is proven) |
+| o_copy | Opus | `routines/copy.bend`, `copy_slow.bend` | `R.copy.spec` |
+| o_call | Opus | `moves/call.bend` | the 7 open laws |
+| o_semexpr | Opus | `Codegen/sem_expr.bend` | `se.op.*`, main theorem |
+
+- **Proven this session (checked):** `wc.walk_lam` (walk Lam case, `walk_cases.bend`). `sem_vm.bend` gained the
+  inc adapter (`sem_bridge.bend`, `IncSSB`) and the `Stmt.call` case of `vm.rr_exec` (agent report: fail=0).
+- **Open finding:** the walk measure `|L| + 2·size(sub) + pot ≤ 2 + N` in `wk.Rec` may be too weak for Prj:
+  `R.unpack.spec` needs a budget of `3 + |L|` (short by 1), and the IH after unpack+make is short by 2 to 4 cells.
+  `Walk.budget` is `2·size` in 9b26ed3 too; the old Prj unpacked inline. o_walk_measure checks and fixes it.
+- **sem_expr warning:** a DeepSeek edit removed many defs (`se.out.*`, `se.ao.*`, ...). If they are lost, restore
+  them from `git show e377617:src/Compiler/Codegen/sem_expr.bend`.
+- **Line endings:** agents' edits turned some files to CRLF; git stores LF (`.gitattributes`), so this is harmless.
