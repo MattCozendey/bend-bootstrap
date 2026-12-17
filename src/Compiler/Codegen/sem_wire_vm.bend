@@ -22,6 +22,8 @@ import ../Machine/routines/dec.bend as RD
 import ./sem_spec.bend as SS
 import ./sem_vm.bend as VM
 import ./sem_bridge.bend as SBr
+import ./sem_vm_dec.bend as VD
+import ./sem_vm_make.bend as VK
 
 # =============================================================================
 # 1. The routine laws, in sem_vm's premise forms
@@ -72,7 +74,10 @@ def wr.inc_ssb(+extra: List<&2, Cr.Cir.Func>) -> SBr.IncSSB(extra):
 
 # sem_vm has no proof of CgDecOk yet (agent semvm); its premise form is VmDecLaw
 def wr.cg.dec(+extra: List<&2, Cr.Cir.Func>) -> VM.CgDecOk(extra):
-  ?TODO
+  VD.vmd.dec.cg_ok(extra, wr.vm.dec(extra))
 
 def wr.dec_ssb(+extra: List<&2, Cr.Cir.Func>) -> SBr.DecSSB(extra):
   SBr.sb.dec_ss_of_cg(extra, wr.cg.dec(extra))
+
+def wr.make_ssb(+extra: List<&2, Cr.Cir.Func>) -> VK.MakeSSB(extra):
+  VK.vmk.make_ss_b(extra)
