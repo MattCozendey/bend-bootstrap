@@ -775,7 +775,7 @@ def tg2.w2_inl(+ds: List<&2, Bk.Def>, +sk: List<&2, Word(8n)>, +n: List<&2, Word
   +ar: Nat, +qm: U32, +p_args: List<&2, El.Arg>,
   +hg: {El.Book.get(ds, sk) == Some{Bk.Def{n, T, sbody, o}} : Maybe<Bk.Def>},
   +hpo: {SS.ParamsOk(ds, ar, qm, p_args) == True{} : Bool},
-  lv: Bool, +A: Bool, +efp: Bool, +efc: Bool, +r: Maybe<Maybe<Bk.Term>>, +rc: Maybe<Maybe<Bk.Term>>,
+  lv: Bool, +A: Bool, +efp: Bool, +efc: Bool, r: Maybe<Maybe<Bk.Term>>, rc: Maybe<Maybe<Bk.Term>>,
   +er: {r == rc : Maybe<Maybe<Bk.Term>>},
   +hef: {Bool.or(Bool.not(efp), efc) == True{} : Bool},
   +hal: {(lv && A) || efp == True{} : Bool},
@@ -791,7 +791,7 @@ def tg2.w2_mat(+ds: List<&2, Bk.Def>, +sk: List<&2, Word(8n)>, +n: List<&2, Word
   +ar: Nat, +qm: U32, +p_args: List<&2, El.Arg>,
   +hg: {El.Book.get(ds, sk) == Some{Bk.Def{n, T, sbody, o}} : Maybe<Bk.Def>},
   +hpo: {SS.ParamsOk(ds, ar, qm, p_args) == True{} : Bool},
-  +lv: Bool, +A: Bool, +efp: Bool, +efc: Bool, +r: Maybe<Maybe<Bk.Term>>, +rc: Maybe<Maybe<Bk.Term>>,
+  +lv: Bool, +A: Bool, +efp: Bool, +efc: Bool, r: Maybe<Maybe<Bk.Term>>, rc: Maybe<Maybe<Bk.Term>>,
   +er: {r == rc : Maybe<Maybe<Bk.Term>>},
   +hef: {Bool.or(Bool.not(efp), efc) == True{} : Bool},
   +hal: {(lv && A) || efp == True{} : Bool},
@@ -802,13 +802,13 @@ def tg2.w2_mat(+ds: List<&2, Bk.Def>, +sk: List<&2, Word(8n)>, +n: List<&2, Word
     case Inl{w}:
       tg2.w2_inl(ds, sk, n, T, sbody, o, ar, qm, p_args, hg, hpo, lv, A, efp, efc, r, rc, er, hef, hal, w)
     case Inr{p}:
-      (stk, +he) = p
+      (stk, he) = p
       Inr{(stk, tg2.mp(efp, efc, he, hef))}
 
 def tg2.w2_fx(+x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +ctx: Cg.Cg.Ctx, +sbody: Bk.Term,
   +fx: STM.STM.Fx<x, meta, extra, ctx, sbody>, +p_args: List<&2, El.Arg>,
   +hpo: {SS.ParamsOk(Hp.Cx.ds(x), Cg.Cg.ctx.arity(ctx), SE.se.ctx.qmask(ctx), p_args) == True{} : Bool},
-  +lv: Bool, +A: Bool, +efp: Bool, +efc: Bool, +r: Maybe<Maybe<Bk.Term>>, +rc: Maybe<Maybe<Bk.Term>>,
+  +lv: Bool, +A: Bool, +efp: Bool, +efc: Bool, r: Maybe<Maybe<Bk.Term>>, rc: Maybe<Maybe<Bk.Term>>,
   +er: {r == rc : Maybe<Maybe<Bk.Term>>},
   +hef: {Bool.or(Bool.not(efp), efc) == True{} : Bool},
   +hal: {(lv && A) || efp == True{} : Bool},

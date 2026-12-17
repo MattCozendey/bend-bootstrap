@@ -747,6 +747,7 @@ def ops2.ntp(+x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +self_k: List<&2, Word(
   +ecode: {U32.to_nat(Lg.St.reg(s2, ar)) == 0n : Nat},
   +hvt: {El.Eval.vals(Hp.Cx.ds(x), t, False{}) == True{} : Bool},
   +hm: {SS.MemOk(x, st, s2, L2, bd) == True{} : Bool},
+  +hkp: {SS.Kept(st, s2, List.append(&2, Hp.Rt, SS.OwnItems.rts(st, os), List.append(&2, Hp.Rt, SS.ParamRts(st, p_args), rs_caller))) == True{} : Bool},
   hs: SS.Steps0B(Hp.Cx.ds(x), target, t, bd)) ->
   SS.NonTailPost(x, meta, nregs, self_k, ar, nr, dst, False{}, loop_in, st, os, p_args, rs_caller, sp, fs, target, bd, s2):
   +RR = List.append(&2, Hp.Rt, SS.OwnItems.rts(st, os), List.append(&2, Hp.Rt, SS.ParamRts(st, p_args), rs_caller))
@@ -758,7 +759,7 @@ def ops2.ntp(+x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +self_k: List<&2, Word(
   +hfb = K.bool.and_i(SS.RegsKeptBelow(Lg.St.regs(st), Lg.St.regs(s2), nr, ws, 0n), SS.SameFixed(st, s2), hkb, hsf)
   post0 : SS.NonTailPost.of(0n, x, meta, nregs, self_k, ar, nr, dst, False{}, loop_in,
       st, os, p_args, rs_caller, sp, fs, target, bd, s2) =
-    (L2, (t, (K.bool.and_i(g1 && gf && gv, gm, K.bool.and_i(g1 && gf, gv, K.bool.and_i(g1, gf, hcg, hfb), hvt), hm), hs)))
+    (L2, (t, (K.bool.and_i(g1 && gf && gv, gm, K.bool.and_i(g1 && gf, gv, K.bool.and_i(g1, gf, hcg, hfb), hvt), hm), (hs, hkp))))
   (K.bool.and_i(SS.SameFixed(st, s2), I.ImgOK.agree(x, Lg.St.cells(st), Lg.St.cells(s2)), hsf, hag),
     (%Equal.sym(Nat, U32.to_nat(Lg.St.reg(s2, ar)), 0n, ecode) :
       SS.NonTailPost.of(_, x, meta, nregs, self_k, ar, nr, dst, False{}, loop_in,
@@ -802,6 +803,8 @@ def ops2.sc.nat_post(+x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +self_k: List<&
   +hrd: {U32.is_eq(Lg.St.reg(s1, dst), A) == True{} : Bool},
   +hst1: {Nat.is_le(R.Stat(s1), R.Stat(st)) == True{} : Bool},
   +hw1: {R.Hw(st, s1, Hp.Cx.fi(x), 1n+List.length(&2, U32, L)) == True{} : Bool},
+  +hkm: {SS.Kept(st, s1, List.append(&2, Hp.Rt, SS.OwnItems.rts(st, os), List.append(&2, Hp.Rt, SS.ParamRts(st, p_args), rs_caller))) == True{} : Bool},
+  +hrts: {SS.Rts(List.append(&2, Hp.Rt, SS.OwnItems.rts(st, os), List.append(&2, Hp.Rt, SS.ParamRts(st, p_args), rs_caller)), x, meta, st) == True{} : Bool},
   dp: SE.se.DecPost(x, meta, nregs, s1, Con{A, L}, Con{Hp.Rt{A, 0n, t}, List.append(&2, Hp.Rt, SS.OwnItems.rts(st, os), List.append(&2, Hp.Rt, SS.ParamRts(st, p_args), rs_caller))}, sp, fs, s2)) ->
   SS.NonTailPost(x, meta, nregs, self_k, ar, nr, dst, False{}, loop_in, st, os, p_args, rs_caller, sp, fs, target, bd, s2):
   match dp:
@@ -841,7 +844,10 @@ def ops2.sc.nat_post(+x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +self_k: List<&
         SE.se.u32_to_nat_zero(Lg.St.reg(st, ar), hz))
       +hm = ops2.memok_dec(x, st, s1, s2, L, L2, bd, hr2, hst1, hw1, hst2, hnx, hlen)
       ops2.ntp(x, meta, nregs, self_k, ar, nr, dst, loop_in, st, os, p_args, rs_caller, sp, fs, target, bd, s2, L2, t,
-        hcg2, hsf, hag, hkb, ecode, hvt, hm, hs)
+        hcg2, hsf, hag, hkb, ecode, hvt, hm,
+        SE.se.kept.trans_r(x, meta, st, s1, s2, RR, hrts, hkm,
+          SE.se.kept.tail(s1, s2, Hp.Rt{A, 0n, t}, RR,
+            SE.se.gap.dec_kept(x, meta, nregs, s1, L1, L2, Con{Hp.Rt{A, 0n, t}, RR}, sp, fs, s2, hdb))), hs)
 
 # the nat branch of make_succ: a nat cell of field 2 + 1, then the dec of rn
 def ops2.sc.natb(+x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +nregs: Nat, +self_k: List<&2, Word(8n)>,
@@ -905,7 +911,7 @@ def ops2.sc.natb(+x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +
       s1 => SE.MakePost(x, meta, nregs, st, L, rs1, sp, fs, dst, Mc.M.h.nat(), pv, 0, T, A, s1),
       s1 => SS.Exec(x, bd, F, S2, s1, st2 => SS.NonTailPost(x, meta, nregs, self_k, ar, nr, dst, False{}, loop_in, st, os, p_args, rs_caller, sp, fs, target, bd, st2)),
       +s1 => mk0 => SE.se.mk.tt_k(SE.MakeB(x, meta, nregs, st, L, rs1, sp, fs, dst, Mc.M.h.nat(), pv, 0, T, A, s1), mk0,
-        SS.Exec(x, bd, F, S2, s1, st2 => SS.NonTailPost(x, meta, nregs, self_k, ar, nr, dst, False{}, loop_in, st, os, p_args, rs_caller, sp, fs, target, bd, st2)), +mk1 => +_ =>
+        SS.Exec(x, bd, F, S2, s1, st2 => SS.NonTailPost(x, meta, nregs, self_k, ar, nr, dst, False{}, loop_in, st, os, p_args, rs_caller, sp, fs, target, bd, st2)), +mk1 => +mk1b =>
           +c1 = SS.CgH(x, meta, nregs, s1, Con{A, L}, Con{Hp.Rt{A, 0n, T}, rs1}, sp, fs, [])
           +c2 = SS.SameFixed(st, s1)
           +c3 = I.ImgOK.agree(x, m, Lg.St.cells(s1))
@@ -938,7 +944,11 @@ def ops2.sc.natb(+x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +
                 s2 => SS.Exec(x, bd, F, Cr.Cir.Stmt.nop{}, s2, st2 => SS.NonTailPost(x, meta, nregs, self_k, ar, nr, dst, False{}, loop_in, st, os, p_args, rs_caller, sp, fs, target, bd, st2)),
                 +s2 => dp => SE.se.exec.nop(x, bd, F, s2, st2 => SS.NonTailPost(x, meta, nregs, self_k, ar, nr, dst, False{}, loop_in, st, os, p_args, rs_caller, sp, fs, target, bd, st2),
                   ops2.sc.nat_post(x, meta, nregs, self_k, ar, nr, dst, loop_in, st, L, os, p_args, rs_caller, sp, fs, target, bd, T, A,
-                    s1, s2, hr2, hne, hz, hvT, hs, hsf1, hag1, hk1, hrd, hst1, hw1, dp)))))),
+                    s1, s2, hr2, hne, hz, hvT, hs, hsf1, hag1, hk1, hrd, hst1, hw1,
+                    SE.se.kept.tail(st, s1, Hp.Rt{cn, 0n, vn}, RR,
+                      SE.se.gap.make_kept(x, meta, nregs, st, L, rs1, sp, fs, dst, Mc.M.h.nat(), pv, 0, T, s1, mk1b)),
+                    SE.se.rts.tail(Hp.Rt{cn, 0n, vn}, RR, x, meta, st, SE.se.cgh.rts(x, meta, nregs, st, L, rs1, sp, fs, [], hh)),
+                    dp)))))),
       ex1))
 
 # the header of a Tup{Q1, .., ..} make whose DATA and fv come from register r
@@ -1101,6 +1111,8 @@ def ops2.sc.tup_post(+x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func
   +hk1: {Lg.St.kept(st, s1, [Cg.Cg.r.ta(ar)]) == True{} : Bool},
   +hst1: {Nat.is_le(R.Stat(s1), R.Stat(st)) == True{} : Bool},
   +hw1: {R.Hw(st, s1, Hp.Cx.fi(x), 1n+List.length(&2, U32, L)) == True{} : Bool},
+  +hkm: {SS.Kept(st, s1, List.append(&2, Hp.Rt, SS.OwnItems.rts(st, os), List.append(&2, Hp.Rt, SS.ParamRts(st, p_args), rs_caller))) == True{} : Bool},
+  +hrts: {SS.Rts(List.append(&2, Hp.Rt, SS.OwnItems.rts(st, os), List.append(&2, Hp.Rt, SS.ParamRts(st, p_args), rs_caller)), x, meta, st) == True{} : Bool},
   +mk2: {SE.MakeB(x, meta, nregs, s1, Con{A1, L}, List.append(&2, Hp.Rt, SS.OwnItems.rts(st, os), List.append(&2, Hp.Rt, SS.ParamRts(st, p_args), rs_caller)), sp, fs, dst, hv2, av2, bv2, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Mc.Img.name.succ()}, Bk.Term.Tup{Bk.Quan.Q1{}, vn, Bk.Term.Lab{Pg.Program.name.unit()}}}, R.Alloc.cell(s1), s2) == True{} : Bool}) ->
   SS.NonTailPost(x, meta, nregs, self_k, ar, nr, dst, False{}, loop_in, st, os, p_args, rs_caller, sp, fs, target, bd, s2):
   +RR = List.append(&2, Hp.Rt, SS.OwnItems.rts(st, os), List.append(&2, Hp.Rt, SS.ParamRts(st, p_args), rs_caller))
@@ -1140,7 +1152,9 @@ def ops2.sc.tup_post(+x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func
     SE.se.u32_to_nat_zero(Lg.St.reg(st, ar), hz))
   +hm = ops2.memok2(x, st, s1, s2, L, A1, A2, bd, hrm, hst1, hw1, hst2, hw2)
   ops2.ntp(x, meta, nregs, self_k, ar, nr, dst, loop_in, st, os, p_args, rs_caller, sp, fs, target, bd, s2, Con{A2, L1}, T,
-    hcg2, hsf, hag, hkb, ecode, hvt, hm, hs)
+    hcg2, hsf, hag, hkb, ecode, hvt, hm,
+    SE.se.kept.trans_r(x, meta, st, s1, s2, RR, hrts, hkm,
+      SE.se.gap.make_kept(x, meta, nregs, s1, L1, RR, sp, fs, dst, hv2, av2, bv2, T, s2, mk2)), hs)
 
 # the second make of the tup branch, at s1
 def ops2.sc.tup_mid(+x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +nregs: Nat, +self_k: List<&2, Word(8n)>,
@@ -1159,6 +1173,7 @@ def ops2.sc.tup_mid(+x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>
   +hdn: {Nat.is_lt(dst, nregs) == True{} : Bool},
   +hvt1: {El.Eval.vals(Hp.Cx.ds(x), Bk.Term.Tup{Bk.Quan.Q1{}, vn, Bk.Term.Lab{Pg.Program.name.unit()}}, False{}) == True{} : Bool},
   hs: SS.Steps0B(Hp.Cx.ds(x), target, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Mc.Img.name.succ()}, Bk.Term.Tup{Bk.Quan.Q1{}, vn, Bk.Term.Lab{Pg.Program.name.unit()}}}, bd),
+  +hrts: {SS.Rts(List.append(&2, Hp.Rt, SS.OwnItems.rts(st, os), List.append(&2, Hp.Rt, SS.ParamRts(st, p_args), rs_caller)), x, meta, st) == True{} : Bool},
   +mk1: {SE.MakeB(x, meta, nregs, st, L, Con{Hp.Rt{Mc.I.lab(Mc.N.succ()), 0n, Bk.Term.Lab{Mc.Img.name.succ()}}, List.append(&2, Hp.Rt, SS.OwnItems.rts(st, os), List.append(&2, Hp.Rt, SS.ParamRts(st, p_args), rs_caller))}, sp, fs, Cg.Cg.r.ta(ar), hv1, av1, bv1, Bk.Term.Tup{Bk.Quan.Q1{}, vn, Bk.Term.Lab{Pg.Program.name.unit()}}, R.Alloc.cell(st), s1) == True{} : Bool}) ->
   SS.Exec(x, bd, R.Funcs(extra), Cr.Cir.Stmt.seq{Mc.M.make(dst, ops2.hE(Cg.Cg.r.ta(ar)), Mc.M.c(Mc.I.lab(Mc.N.succ())), Mc.M.g(Cg.Cg.r.ta(ar))), Cr.Cir.Stmt.nop{}}, s1, st2 => SS.NonTailPost(x, meta, nregs, self_k, ar, nr, dst, False{}, loop_in, st, os, p_args, rs_caller, sp, fs, target, bd, st2)):
   +RR = List.append(&2, Hp.Rt, SS.OwnItems.rts(st, os), List.append(&2, Hp.Rt, SS.ParamRts(st, p_args), rs_caller))
@@ -1246,7 +1261,10 @@ def ops2.sc.tup_mid(+x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>
         s2 => SS.Exec(x, bd, F, Cr.Cir.Stmt.nop{}, s2, st2 => SS.NonTailPost(x, meta, nregs, self_k, ar, nr, dst, False{}, loop_in, st, os, p_args, rs_caller, sp, fs, target, bd, st2)),
         +s2 => mq => SE.se.exec.nop(x, bd, F, s2, st2 => SS.NonTailPost(x, meta, nregs, self_k, ar, nr, dst, False{}, loop_in, st, os, p_args, rs_caller, sp, fs, target, bd, st2),
           ops2.sc.tup_post(x, meta, extra, nregs, self_k, ar, nr, rn, dst, vn, target, loop_in, st, L, os, p_args, rs_caller, sp, fs, bd, A1, s1, s2, hdr2, ls, A1, hrB, hne, hta_ne, hz, hvT, hs,
-            hsf1, hag1, hk1, hst1, hw1, mq)),
+            hsf1, hag1, hk1, hst1, hw1,
+            SE.se.kept.tail(st, s1, Hp.Rt{ls, 0n, tsu}, RR,
+              SE.se.gap.make_kept(x, meta, nregs, st, L, rs1, sp, fs, ta, hv1, av1, bv1, t1, s1, mk1)),
+            hrts, mq)),
         ex2)))
 
 # the other branch of make_succ: Tup{Q1, vn, Lab unit} into ta, then Tup{Q1, Lab succ, ta} into dst
@@ -1335,7 +1353,9 @@ def ops2.sc.tupb(+x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +
         s1 => SE.MakePost(x, meta, nregs, st, L, rs1, sp, fs, ta, hdr1, cn, lu, t1, R.Alloc.cell(st), s1),
         s1 => SS.Exec(x, bd, F, S2, s1, st2 => SS.NonTailPost(x, meta, nregs, self_k, ar, nr, dst, False{}, loop_in, st, os, p_args, rs_caller, sp, fs, target, bd, st2)),
         +s1 => mk1 => ops2.sc.tup_mid(x, meta, extra, nregs, self_k, ar, nr, rn, dst, vn, target, loop_in, st, L, os, p_args, rs_caller, sp, fs, bd, s1, hdr1, cn, lu, hrA, hrB, hmk2, mp, rm, hic, hne, hta_ne, hz, hta_n, hdn,
-          hvt1, hs, mk1),
+          hvt1, hs,
+          SE.se.rts.tail(Hp.Rt{cn, 0n, vn}, RR, x, meta, st,
+            SE.se.cgh.rts(x, meta, nregs, st, L, Con{Hp.Rt{cn, 0n, vn}, RR}, sp, fs, [], hh)), mk1),
         ex1))))
 
 # Fills

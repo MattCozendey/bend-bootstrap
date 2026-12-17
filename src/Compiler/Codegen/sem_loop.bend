@@ -136,7 +136,7 @@ def sl.collect.built(
       +wrapped = Cg.Cg.wrap_body(ar, ul, body)
       +bud1 = Cg.Cg.spend.stmt(wrapped, Cg.Cg.spend.nat(15n, bud))
       +info = Cg.Cg.pack_info(cid, ar, qm, dp, Bool.not(ue), hnt)
-      sl.collect.commit(U32.is_ne(bud1, 0),
+      sl.collect.commit(U32.is_ne(bud1, 0) && Nat.is_le(Cg.Cg.nat_max(mr, Cg.Cg.r.first(ar)), 64n),
         SL.Req{cid, k, ar, Cg.Cg.info.qmask(info), ul, body, mr}, reqs)
 
 def sl.collect.sig(
@@ -418,7 +418,7 @@ def sl.collect.built.prefix(
       +wrapped = Cg.Cg.wrap_body(ar, ul, body)
       +bud1 = Cg.Cg.spend.stmt(wrapped, Cg.Cg.spend.nat(15n, bud))
       +info = Cg.Cg.pack_info(cid, ar, qm, dp, Bool.not(ue), hnt)
-      sl.collect.commit.prefix(U32.is_ne(bud1, 0),
+      sl.collect.commit.prefix(U32.is_ne(bud1, 0) && Nat.is_le(Cg.Cg.nat_max(mr, Cg.Cg.r.first(ar)), 64n),
         SL.Req{cid, k, ar, Cg.Cg.info.qmask(info), ul, body, mr}, reqs)
 
 def sl.collect.sig.prefix(
@@ -1019,7 +1019,7 @@ def sl.compile_def.built.ok(
         sl.info_nz_false(cid, ar, qm, dp, Bool.not(ue), hnt, hid8192, hnz_cid)
       +hfn : {sl.req.fn(SL.Req{cid, k, ar, Cg.Cg.info.qmask(info), ul, body, mr}) == fn : Cr.Cir.Func} =
         {==}
-      sl.compile_def.commit.ok(U32.is_ne(bud1, 0), cid, bud, bud1, seen, cg, meta, funcs,
+      sl.compile_def.commit.ok(U32.is_ne(bud1, 0) && Nat.is_le(Cg.Cg.nat_max(mr, Cg.Cg.r.first(ar)), 64n), cid, bud, bud1, seen, cg, meta, funcs,
         k, info, smeta, fn, ar, qm, dp, Bool.not(ue), hnt, ul, body, mr, reqs, finalReqs,
         hcid, hfuncs, hcg, hlt, h1, h4, h_id, h_ar, hnz_info, hfn, hp)
 
@@ -1548,25 +1548,91 @@ def sl.BodyOks(
     case Con{r, rest}:
       sl.BodyOk(x, meta, extra, r) & sl.BodyOks(x, meta, extra, rest)
 
+# a request's body has at most 64 registers (Cg.compile_def.built commits only then)
+def sl.RegsOk(r: SL.Req) -> Bool:
+  match r:
+    case SL.Req{_, _, +ar, _, _, _, +mr}:
+      Nat.is_le(Cg.Cg.nat_max(mr, Cg.Cg.r.first(ar)), 64n)
+
+def sl.AllRegs(rs: List<&2, SL.Req>) -> Bool:
+  match rs:
+    case Nil{}:
+      True{}
+    case Con{r, rest}:
+      sl.RegsOk(r) && sl.AllRegs(rest)
+
+def sl.allregs.snoc(rs: List<&2, SL.Req>, +r: SL.Req,
+  +h: {sl.AllRegs(rs) == True{} : Bool}, +hr: {sl.RegsOk(r) == True{} : Bool}) ->
+  {sl.AllRegs(List.append(&2, SL.Req, rs, Con{r, Nil{}})) == True{} : Bool}:
+  ?TODO
+
+def sl.allregs.commit(a: Bool, +r: SL.Req, +reqs: List<&2, SL.Req>, +h: {sl.AllRegs(reqs) == True{} : Bool}) ->
+  {sl.AllRegs(sl.collect.commit(a && sl.RegsOk(r), r, reqs)) == True{} : Bool}:
+  ?TODO
+
+def sl.allregs.built(
+  res: Maybe<&2, Cg.Cg.Out>, +k: List<&2, Word(8n)>, +ar: Nat, +qm: U32,
+  +cid: U32, +bud: U32, +reqs: List<&2, SL.Req>, +h: {sl.AllRegs(reqs) == True{} : Bool}) ->
+  {sl.AllRegs(sl.collect.built(res, k, ar, qm, cid, bud, reqs)) == True{} : Bool}:
+  ?TODO
+
+def sl.allregs.sig(
+  sr: Cg.Cg.SigRes, +k: List<&2, Word(8n)>, +v: Bk.Term, +at: U32,
+  +ids: Mc.Img.Trie, +refs: Mc.Img.Trie, +rc: Mc.Img.Trie, +consts: Mc.Img.Trie,
+  +cid: U32, +bud: U32, +seen: Mc.Img.Trie, +cg: Mc.Img.Trie, +meta: Mc.Img.Trie,
+  +funcs: List<&2, Cg.Cg.Compiled>, +reqs: List<&2, SL.Req>, +h: {sl.AllRegs(reqs) == True{} : Bool}) ->
+  {sl.AllRegs(sl.collect.sig(sr, k, v, at, ids, refs, rc, consts, cid, bud, seen, cg, meta, funcs, reqs)) == True{} : Bool}:
+  ?TODO
+
+def sl.allregs.if(
+  ok: Bool, +k: List<&2, Word(8n)>, +v: Bk.Term, +at: U32,
+  +ids: Mc.Img.Trie, +refs: Mc.Img.Trie, +rc: Mc.Img.Trie, +consts: Mc.Img.Trie,
+  +cid: U32, +bud: U32, +seen: Mc.Img.Trie, +cg: Mc.Img.Trie, +meta: Mc.Img.Trie,
+  +funcs: List<&2, Cg.Cg.Compiled>, +reqs: List<&2, SL.Req>, +h: {sl.AllRegs(reqs) == True{} : Bool}) ->
+  {sl.AllRegs(sl.collect.if(ok, k, v, at, ids, refs, rc, consts, cid, bud, seen, cg, meta, funcs, reqs)) == True{} : Bool}:
+  ?TODO
+
+def sl.allregs.def(
+  +k: List<&2, Word(8n)>, +v: Bk.Term, +at: U32, +sz: U32,
+  +ids: Mc.Img.Trie, +refs: Mc.Img.Trie, +rc: Mc.Img.Trie, +consts: Mc.Img.Trie,
+  acc: Cg.Cg.LoopAcc, +reqs: List<&2, SL.Req>, +h: {sl.AllRegs(reqs) == True{} : Bool}) ->
+  {sl.AllRegs(sl.collect.def(k, v, at, sz, ids, refs, rc, consts, acc, reqs)) == True{} : Bool}:
+  ?TODO
+
+def sl.allregs.fwd(
+  dl: List<&2, Bk.Def>, el: List<&2, Mc.Img.Def>,
+  +ids: Mc.Img.Trie, +refs: Mc.Img.Trie, +rc: Mc.Img.Trie, +consts: Mc.Img.Trie,
+  +acc: Cg.Cg.LoopAcc, +reqs: List<&2, SL.Req>, +h: {sl.AllRegs(reqs) == True{} : Bool}) ->
+  {sl.AllRegs(sl.collect.fwd(dl, el, ids, refs, rc, consts, acc, reqs)) == True{} : Bool}:
+  ?TODO
+
+def sl.allregs.reqs(+ds: List<&2, Bk.Def>) -> {sl.AllRegs(sl.reqs(ds)) == True{} : Bool}:
+  sl.allregs.fwd(ds, sl.es(ds), sl.ids(ds), sl.refs(ds), sl.rc(ds), sl.consts(ds), sl.init(ds), Nil{}, {==})
+
+def sl.allregs.get(rs: List<&2, SL.Req>, +j: Nat, +r: SL.Req, +h: {sl.AllRegs(rs) == True{} : Bool},
+  +hget: {List.get(&2, SL.Req, rs, j) == Some{r} : Maybe<&2, SL.Req>}) -> {sl.RegsOk(r) == True{} : Bool}:
+  ?TODO
+
 def sl.reqok.of_body(
   +x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, r: SL.Req,
-  hb: sl.BodyOk(x, meta, extra, r)
+  hb: sl.BodyOk(x, meta, extra, r), +hrg: {sl.RegsOk(r) == True{} : Bool}
 ) -> sl.ReqOk(x, meta, extra, r):
   match r:
     case SL.Req{+cid, +k, +ar, +qm, +ul, +body, +mr}:
       ST.st.wrap_body_ok(x, meta, extra, Cg.Cg.nat_max(mr, Cg.Cg.r.first(ar)), k, ar, qm, ul, body,
-        VS.le_to_bool(Cg.Cg.r.first(ar), Cg.Cg.nat_max(mr, Cg.Cg.r.first(ar)), VS.nat_max.le_r(mr, Cg.Cg.r.first(ar))), hb)
+        VS.le_to_bool(Cg.Cg.r.first(ar), Cg.Cg.nat_max(mr, Cg.Cg.r.first(ar)), VS.nat_max.le_r(mr, Cg.Cg.r.first(ar))), hrg, hb)
 
 def sl.reqoks.of_bodies(
   +x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, rs: List<&2, SL.Req>,
-  hbs: sl.BodyOks(x, meta, extra, rs)
+  hbs: sl.BodyOks(x, meta, extra, rs), +hall: {sl.AllRegs(rs) == True{} : Bool}
 ) -> sl.ReqOks(x, meta, extra, rs):
   match rs:
     case Nil{}:
       Unit{}
     case Con{r, rest}:
       (hb, hrest) = hbs
-      (sl.reqok.of_body(x, meta, extra, r, hb), sl.reqoks.of_bodies(x, meta, extra, rest, hrest))
+      (sl.reqok.of_body(x, meta, extra, r, hb, K.bool.and_l(sl.RegsOk(r), sl.AllRegs(rest), hall)),
+        sl.reqoks.of_bodies(x, meta, extra, rest, hrest, K.bool.and_r(sl.RegsOk(r), sl.AllRegs(rest), hall)))
 
 def sl.dispatch.ok(
   +p: List<&2, Word(8n)>, +ds: List<&2, Bk.Def>, +i: List<&2, Word(8n)>,
@@ -1586,6 +1652,6 @@ def sl.dispatch.ok(
   +reqsF = sl.collect.fwd(ds, es, ids, refs, rc, consts, acc0, Nil{})
   +hacc0 = sl.init.sem(ds)
   +hres = sl.defs.ok(ds, es, ids, refs, rc, consts, acc0, Nil{}, hacc0)
-  reqProofs = sl.reqoks.of_bodies(x, meta, sl.extra(ds), sl.reqs(ds), hbodies)
+  reqProofs = sl.reqoks.of_bodies(x, meta, sl.extra(ds), sl.reqs(ds), hbodies, sl.allregs.reqs(ds))
   hmap = sl.finish(x, meta, sl.fs(ds), reqsF, sl.acc(ds), hres, {==}, reqProofs)
   ST.st.make_dispatch_ok(x, meta, sl.cg(ds), sl.fs(ds), hmap)

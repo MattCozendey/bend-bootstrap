@@ -7761,7 +7761,7 @@ def u.rem.compile_def.built(+R: Nat, res: Maybe<&2, Cg.Cg.Out>, +k: List<&2, Wor
       +wrapped = Cg.Cg.wrap_body(ar, ul, body)
       +bud1 = Cg.Cg.spend.stmt(wrapped, Cg.Cg.spend.nat(15n, bud))
       +info = Cg.Cg.pack_info(cid, ar, qm, dp, Bool.not(ue), hnt)
-      u.rem.compile_def.commit(R, U32.is_ne(bud1, 0), cid, bud, bud1, seen, cg, meta, funcs, k, info, smeta,
+      u.rem.compile_def.commit(R, U32.is_ne(bud1, 0) && Nat.is_le(Cg.Cg.nat_max(mr, Cg.Cg.r.first(ar)), 64n), cid, bud, bud1, seen, cg, meta, funcs, k, info, smeta,
         ar, Cg.Cg.nat_max(mr, Cg.Cg.r.first(ar)), wrapped, [Mc.M.g(Cg.Cg.r.st(ar)), Mc.M.g(Cg.Cg.r.res(ar))], [0, 0], ar,
         u.rem.wrap_body(R, ar, ul, body, hres), hfs)
 

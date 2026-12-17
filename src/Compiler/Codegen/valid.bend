@@ -457,7 +457,7 @@ def compile_def.built.suffix(
       +fn : Cr.Cir.Func = Cr.Cir.Func{ar, C.Cg.nat_max(mr, C.Cg.r.first(ar)), wrapped,
         [Mc.M.g(C.Cg.r.st(ar)), Mc.M.g(C.Cg.r.res(ar))], [0, 0]}
       +info = C.Cg.pack_info(cid, ar, qm, dp, Bool.not(ue), hnt)
-      compile_def.commit.suffix(U32.is_ne(bud1, 0), cid, bud, bud1, seen, cg, meta, funcs, k, info, smeta, fn, ar)
+      compile_def.commit.suffix(U32.is_ne(bud1, 0) && Nat.is_le(C.Cg.nat_max(mr, C.Cg.r.first(ar)), 64n), cid, bud, bud1, seen, cg, meta, funcs, k, info, smeta, fn, ar)
 
 def compile_def.sig.suffix(
   sr: C.Cg.SigRes, +k: List<&2, Word(8n)>, +v: Bk.Term, +at: U32,
@@ -847,7 +847,7 @@ def compile_def.built.valid(
       +fn : Cr.Cir.Func = Cr.Cir.Func{ar, C.Cg.nat_max(mr, C.Cg.r.first(ar)), wrapped,
         [Mc.M.g(C.Cg.r.st(ar)), Mc.M.g(C.Cg.r.res(ar))], [0, 0]}
       +hfn = ok.compiled_func(all_fs, ar, ul, body, mr, h1, h4, hres)
-      compile_def.commit.valid(u, T10, L, E, S16, hb, final_rev, U32.is_ne(bud1, 0), cid, bud, bud1, seen, cg, meta, funcs,
+      compile_def.commit.valid(u, T10, L, E, S16, hb, final_rev, U32.is_ne(bud1, 0) && Nat.is_le(C.Cg.nat_max(mr, C.Cg.r.first(ar)), 64n), cid, bud, bud1, seen, cg, meta, funcs,
         k, ar, qm, dp, Bool.not(ue), hnt, smeta, fn, ecid, hle, hlt, hcg, hfs, hfn, hsuf)
 
 def compile_def.sig.valid(

@@ -151,15 +151,16 @@ def tg1a.ep_mk(+x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +ctx: Cg.Cg.Ctx, +nr:
                   K.bool.and_i(c1 && c2, c3, K.bool.and_i(c1, c2, g1, g2), g3), g4), g5), g6), g7), g8), g9)
 
 # the Sg of a bind node's body
-def tg1a.sg_lam0(q: Bk.Quan, +b: Bk.Term, +s: Nat, +ps: List<&2, El.Arg>,
+def tg1a.sg_lam0(+q: Bk.Quan, +b: Bk.Term, +s: Nat, +ps: List<&2, El.Arg>,
   +h: {SG.tg5.Sg(Bk.Term.Lam{q, b}, 1n+s, ps) == True{} : Bool}) -> {SG.tg5.Sg(b, s, ps) == True{} : Bool}:
   +ef = SG.tg5.Ef(b, s)
   +sg1 = SG.tg5.Sg1(b, s, ps)
-  RP.pr.or_elim(El.Quan.live(q) && ef, El.Quan.live(q) && (ef || sg1), {ef || sg1 == True{} : Bool}, h,
-    h1 => K.bool.or_l(ef, sg1, K.bool.and_r(El.Quan.live(q), ef, h1)),
-    h2 => K.bool.and_r(El.Quan.live(q), ef || sg1, h2))
+  +lq = El.Quan.live(q) || Bool.not(Cg.Cg.free_in(b, 0n))
+  RP.pr.or_elim(lq && ef, lq && (ef || sg1), {ef || sg1 == True{} : Bool}, h,
+    h1 => K.bool.or_l(ef, sg1, K.bool.and_r(lq, ef, h1)),
+    h2 => K.bool.and_r(lq, ef || sg1, h2))
 
-def tg1a.sg_lam(q: Bk.Quan, +b: Bk.Term, +s: Nat, +ps: List<&2, El.Arg>, +P: Bool,
+def tg1a.sg_lam(+q: Bk.Quan, +b: Bk.Term, +s: Nat, +ps: List<&2, El.Arg>, +P: Bool,
   +h: {SG.tg5.Sg(Bk.Term.Lam{q, b}, 1n+s, ps) || P == True{} : Bool}) -> {SG.tg5.Sg(b, s, ps) || P == True{} : Bool}:
   RP.pr.or_elim(SG.tg5.Sg(Bk.Term.Lam{q, b}, 1n+s, ps), P, {SG.tg5.Sg(b, s, ps) || P == True{} : Bool}, h,
     h1 => K.bool.or_l(SG.tg5.Sg(b, s, ps), P, tg1a.sg_lam0(q, b, s, ps, h1)),
@@ -1053,6 +1054,234 @@ def tg1a.bu.m(+x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +nre
 # =============================================================================
 # The cases
 # =============================================================================
+
+# U32 minus 0
+def tg1a.word_sub0(k: Nat, w: Word(k)) -> {Word.adc(k, w, Word.zero(k), True{}, True{}) == w : Word(k)}:
+  match k:
+    case 0n:
+      match w:
+        case WNil{}:
+          {==}
+    case 1n+p:
+      match w:
+        case WCon{False{}, +r}:
+          Equal.cong(Word(p), Word(1n+p), z => WCon{False{}, z},
+            Word.adc(p, r, Word.zero(p), True{}, True{}), r, tg1a.word_sub0(p, r))
+        case WCon{True{}, +r}:
+          Equal.cong(Word(p), Word(1n+p), z => WCon{True{}, z},
+            Word.adc(p, r, Word.zero(p), True{}, True{}), r, tg1a.word_sub0(p, r))
+
+def tg1a.u32_sub0(a: U32) -> {U32.sub(a, 0) == a : U32}:
+  match a:
+    case U32{+w}:
+      Equal.cong(Word(32n), U32, z => U32{z}, Word.adc(32n, w, Word.zero(32n), True{}, True{}), w, tg1a.word_sub0(32n, w))
+
+# the head facts of a bind on nat_rem{r, 0}: r holds v itself
+def tg1a.nr.head(+x: Hp.Cx, +meta: Mc.Img.Trie, +k: Nat, +nr: Nat, +st: Cr.Cir.State, +L: List<&2, U32>,
+  +r: Nat, +q2: Bk.Quan, +v: Bk.Term,
+  +h: {STM.stm.ScOk(x, meta, k, nr, st, L, Cg.Cg.Scrut.nat_rem{r, 0}, q2, v) == True{} : Bool}) ->
+  {SS.EnvRegValid(k, nr, r) && Hp.V.in(x, st, L, Lg.St.reg(st, r)) &&
+    SS.V.held.at(x, meta, st, Lg.St.reg(st, r), 0n, v) &&
+    Hp.V.all.in(Hp.V.cells(U32.to_nat(Lg.St.next(st)), Lg.St.cells(st), Lg.St.reg(st, r)), x, st, L) &&
+    (Bool.not(El.Quan.live(q2)) || El.Eval.vals(Hp.Cx.ds(x), v, False{})) == True{} : Bool}:
+  +c = Lg.St.reg(st, r)
+  +m = Lg.St.cells(st)
+  +fd = Hp.Fd(2n, m, c)
+  +n = Hp.V.nat(U32.to_nat(fd))
+  +a = SS.EnvRegValid(k, nr, r)
+  +b = Hp.V.in(x, st, L, c)
+  +t = U32.is_eq(Hp.Tg(m, c), Mc.T.nat())
+  +le = U32.is_le(0, fd)
+  +e = C.Term.is_eq(v, Hp.V.nat(U32.to_nat(U32.sub(fd, 0))))
+  +lv = El.Quan.live(q2)
+  +hn = SS.V.held.at(x, meta, st, c, 0n, n)
+  +ai = Hp.V.all.in(Hp.V.cells(U32.to_nat(Lg.St.next(st)), m, c), x, st, L)
+  +h1 = K.bool.and_l(((a && b && t && le && e) && lv) && hn, ai, h)
+  +hai = K.bool.and_r(((a && b && t && le && e) && lv) && hn, ai, h)
+  +h2 = K.bool.and_l((a && b && t && le && e) && lv, hn, h1)
+  +hhn = K.bool.and_r((a && b && t && le && e) && lv, hn, h1)
+  +h3 = K.bool.and_l(a && b && t && le && e, lv, h2)
+  +hlv = K.bool.and_r(a && b && t && le && e, lv, h2)
+  +he = K.bool.and_r(a && b && t && le, e, h3)
+  +hab = K.bool.and_l(a && b, t, K.bool.and_l(a && b && t, le, K.bool.and_l(a && b && t && le, e, h3)))
+  +ev0 : {v == Hp.V.nat(U32.to_nat(U32.sub(fd, 0))) : Bk.Term} = C.term.is_eq_ok(v, Hp.V.nat(U32.to_nat(U32.sub(fd, 0))), he)
+  +ev : {v == n : Bk.Term} =
+    (%tg1a.u32_sub0(fd) : {v == Hp.V.nat(U32.to_nat(_)) : Bk.Term}; ev0)
+  +evs : {n == v : Bk.Term} = Equal.sym(Bk.Term, v, n, ev)
+  +hh : {SS.V.held.at(x, meta, st, c, 0n, v) == True{} : Bool} =
+    (%evs : {SS.V.held.at(x, meta, st, c, 0n, _) == True{} : Bool}; hhn)
+  +hvl : {El.Eval.vals(Hp.Cx.ds(x), v, False{}) == True{} : Bool} =
+    (%evs : {El.Eval.vals(Hp.Cx.ds(x), _, False{}) == True{} : Bool}; IP.st.vnat.vals(Hp.Cx.ds(x), U32.to_nat(fd)))
+  K.bool.and_i(((a && b) && SS.V.held.at(x, meta, st, c, 0n, v)) && ai, Bool.not(lv) || El.Eval.vals(Hp.Cx.ds(x), v, False{}),
+    K.bool.and_i((a && b) && SS.V.held.at(x, meta, st, c, 0n, v), ai,
+      K.bool.and_i(a && b, SS.V.held.at(x, meta, st, c, 0n, v), hab, hh), hai),
+    K.bool.or_r(Bool.not(lv), El.Eval.vals(Hp.Cx.ds(x), v, False{}), hvl))
+
+# a nat is data
+def tg1a.fits_nat(q: Bk.Quan, +v: Bk.Term, +n: Bk.Term, +ev: {v == n : Bk.Term},
+  +hd: {El.Term.is_data(n) == True{} : Bool}) -> {El.Quan.fits(q, v) == True{} : Bool}:
+  match q:
+    case Bk.Quan.Q0{}:
+      {==}
+    case Bk.Quan.Q1{}:
+      {==}
+    case Bk.Quan.Q2{}:
+      (%Equal.sym(Bk.Term, v, n, ev) : {El.Term.is_data(_) == True{} : Bool}; hd)
+
+# a && False is False
+def tg1a.and_ff(a: Bool) -> {a && False{} == False{} : Bool}:
+  match a:
+    case True{}:
+      {==}
+    case False{}:
+      {==}
+
+# OPEN (spec gap, reported to tree): a live binder on a dead (Q0) scrutinee whose body uses it
+def tg1a.gap.dead_head(+q: Bk.Quan, +X: Bool, +hq: {El.Quan.live(q) == True{} : Bool}) -> {X == True{} : Bool}:
+  ?TODO
+
+# the child's head liveness, from the Ef side
+def tg1a.kid.lq(q: Bk.Quan, q2: Bk.Quan, +X: Bool, +h: {El.Quan.live(q) || X == True{} : Bool}) ->
+  {El.Quan.live(q2) || X == True{} : Bool}:
+  match q:
+    case Bk.Quan.Q0{}:
+      match q2:
+        case Bk.Quan.Q0{}:
+          h
+        case Bk.Quan.Q1{}:
+          {==}
+        case Bk.Quan.Q2{}:
+          {==}
+    case Bk.Quan.Q1{}:
+      match q2:
+        case Bk.Quan.Q0{}:
+          tg1a.gap.dead_head(Bk.Quan.Q1{}, X, {==})
+        case Bk.Quan.Q1{}:
+          {==}
+        case Bk.Quan.Q2{}:
+          {==}
+    case Bk.Quan.Q2{}:
+      match q2:
+        case Bk.Quan.Q0{}:
+          tg1a.gap.dead_head(Bk.Quan.Q2{}, X, {==})
+        case Bk.Quan.Q1{}:
+          {==}
+        case Bk.Quan.Q2{}:
+          {==}
+
+# what a bind node's hhd gives its child
+def tg1a.KH(+q: Bk.Quan, +q2: Bk.Quan, +body: Bk.Term, +ss2: List<&2, STM.STM.Sc>) -> Type:
+  {El.Quan.live(q2) || Bool.not(Cg.Cg.free_in(body, 0n)) == True{} : Bool} &
+    ({STM.stm.AllLive(ss2) || SG.tg5.Ef(body, List.length(&2, STM.STM.Sc, ss2)) == True{} : Bool} &
+      {El.Quan.lives_as(q, q2) || SG.tg5.Ef(body, List.length(&2, STM.STM.Sc, ss2)) == True{} : Bool})
+
+def tg1a.kid.h(+q: Bk.Quan, +q2: Bk.Quan, +v: Bk.Term, +body: Bk.Term, +s: Cg.Cg.Scrut, +ss2: List<&2, STM.STM.Sc>,
+  +hhd: {Bool.pick(Bool, True{}, STM.stm.BindOk(Bk.Term.Lam{q, body}, Con{STM.STM.Sc{s, q2, v}, ss2}),
+    STM.stm.HeadOk(Bk.Term.Lam{q, body}, Con{STM.STM.Sc{s, q2, v}, ss2})) ||
+    SG.tg5.Ef(Bk.Term.Lam{q, body}, List.length(&2, STM.STM.Sc, Con{STM.STM.Sc{s, q2, v}, ss2})) == True{} : Bool}) ->
+  tg1a.KH(q, q2, body, ss2):
+  +X = Bool.not(Cg.Cg.free_in(body, 0n))
+  +ef = SG.tg5.Ef(body, List.length(&2, STM.STM.Sc, ss2))
+  +la = El.Quan.lives_as(q, q2)
+  +lq = El.Quan.live(q) || X
+  +al = STM.stm.AllLive(ss2)
+  RP.pr.or_elim((la && lq) && al, lq && ef, tg1a.KH(q, q2, body, ss2), hhd,
+    h1 => (tg1a.lv_head(q, q2, X, K.bool.and_l(la && lq, al, h1)),
+      (K.bool.or_l(al, ef, K.bool.and_r(la && lq, al, h1)), K.bool.or_l(la, ef, K.bool.and_l(la, lq, K.bool.and_l(la && lq, al, h1))))),
+    h2 => (tg1a.kid.lq(q, q2, X, K.bool.and_l(lq, ef, h2)),
+      (K.bool.or_r(al, ef, K.bool.and_r(lq, ef, h2)), K.bool.or_r(la, ef, K.bool.and_r(lq, ef, h2)))))
+
+# the child's walk premise
+def tg1a.kid.w(la: Bool, +ds: List<&2, Bk.Def>, +sk: List<&2, Word(8n)>, +sbody: Bk.Term, +p_args: List<&2, El.Arg>, +next_p: Nat,
+  +q: Bk.Quan, +q2: Bk.Quan, +v: Bk.Term, +body: Bk.Term, +r: Nat, +s: Cg.Cg.Scrut, +es: List<&2, SS.EnvItem>, +ss2: List<&2, STM.STM.Sc>,
+  +ela: {El.Quan.lives_as(q, q2) == la : Bool},
+  +hfit: {El.Quan.fits(q, v) == True{} : Bool},
+  +hef: {la || SG.tg5.Ef(body, List.length(&2, STM.STM.Sc, ss2)) == True{} : Bool},
+  stkf: STM.stm.Rch(ds, El.Eval.walk(sbody, Nil{}, p_args), None{}) -> SS.Eval.stuck(ds, SS.CallTerm(sk, p_args)),
+  hw: STM.stm.W2(ds, Bk.Term.Lam{q, body}, es, Con{STM.STM.Sc{s, q2, v}, ss2}, next_p, p_args, sbody, sk)) ->
+  STM.stm.W2(ds, body, Con{SS.EnvItem{r, El.Quan.live(q2), v}, es}, ss2, next_p, p_args, sbody, sk):
+  match la:
+    case True{}:
+      match hw:
+        case Inl{w}:
+          +E = SS.EnvItems.terms(es)
+          +rest = List.append(&2, El.Arg, STM.stm.args(ss2), SS.ArgsDrop(next_p, p_args))
+          +hbd : {El.Quan.binds(q, q2, v) == True{} : Bool} = K.bool.and_i(El.Quan.lives_as(q, q2), El.Quan.fits(q, v), ela, hfit)
+          Inl{(%hbd : STM.stm.Rch(ds, El.Eval.walk(sbody, Nil{}, p_args), El.Eval.walk.if(_, El.Eval.walk(body, Con{v, E}, rest))); w)}
+        case Inr{p}:
+          (stk, +hel) = p
+          Inr{(stk, K.bool.and_r(El.Quan.live(q) || Bool.not(Cg.Cg.free_in(body, 0n)), SG.tg5.Ef(body, List.length(&2, STM.STM.Sc, ss2)), hel))}
+    case False{}:
+      match hw:
+        case Inl{w}:
+          +E = SS.EnvItems.terms(es)
+          +rest = List.append(&2, El.Arg, STM.stm.args(ss2), SS.ArgsDrop(next_p, p_args))
+          +e2 : {El.Quan.lives_as(q, q2) && El.Quan.fits(q, v) == False{} : Bool} =
+            (%Equal.sym(Bool, El.Quan.lives_as(q, q2), False{}, ela) : {_ && El.Quan.fits(q, v) == False{} : Bool}; {==})
+          Inr{(stkf((%e2 : STM.stm.Rch(ds, El.Eval.walk(sbody, Nil{}, p_args), El.Eval.walk.if(_, El.Eval.walk(body, Con{v, E}, rest))); w)), hef)}
+        case Inr{p}:
+          (stk, _) = p
+          Inr{(stk, hef)}
+
+# a bind node whose head value does not fit: the call is stuck
+def tg1a.w2_ff(+ds: List<&2, Bk.Def>, +sk: List<&2, Word(8n)>, +sbody: Bk.Term, +p_args: List<&2, El.Arg>, +next_p: Nat,
+  +q: Bk.Quan, +q2: Bk.Quan, +v: Bk.Term, +body: Bk.Term, +s: Cg.Cg.Scrut, +es: List<&2, SS.EnvItem>, +ss2: List<&2, STM.STM.Sc>,
+  +hf: {El.Quan.fits(q, v) == False{} : Bool},
+  stkf: STM.stm.Rch(ds, El.Eval.walk(sbody, Nil{}, p_args), None{}) -> SS.Eval.stuck(ds, SS.CallTerm(sk, p_args)),
+  hw: STM.stm.W2(ds, Bk.Term.Lam{q, body}, es, Con{STM.STM.Sc{s, q2, v}, ss2}, next_p, p_args, sbody, sk)) ->
+  SS.Eval.stuck(ds, SS.CallTerm(sk, p_args)):
+  match hw:
+    case Inl{w}:
+      +E = SS.EnvItems.terms(es)
+      +rest = List.append(&2, El.Arg, STM.stm.args(ss2), SS.ArgsDrop(next_p, p_args))
+      +e2 : {El.Quan.lives_as(q, q2) && El.Quan.fits(q, v) == False{} : Bool} =
+        (%Equal.sym(Bool, El.Quan.fits(q, v), False{}, hf) : {El.Quan.lives_as(q, q2) && _ == False{} : Bool}; tg1a.and_ff(El.Quan.lives_as(q, q2)))
+      stkf((%e2 : STM.stm.Rch(ds, El.Eval.walk(sbody, Nil{}, p_args), El.Eval.walk.if(_, El.Eval.walk(body, Con{v, E}, rest))); w))
+    case Inr{p}:
+      (stk, _) = p
+      stk
+
+# the walk reaches no walk: the call is stuck
+def tg1a.stk_ctx(+x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +ctx: Cg.Cg.Ctx, +sbody: Bk.Term,
+  +fx: STM.STM.Fx<x, meta, extra, ctx, sbody>, +p_args: List<&2, El.Arg>,
+  +hpo: {SS.ParamsOk(Hp.Cx.ds(x), Cg.Cg.ctx.arity(ctx), SE.se.ctx.qmask(ctx), p_args) == True{} : Bool},
+  hw: STM.stm.Rch(Hp.Cx.ds(x), El.Eval.walk(sbody, Nil{}, p_args), None{})) ->
+  SS.Eval.stuck(Hp.Cx.ds(x), SS.CallTerm(SE.se.ctx.self_k(ctx), p_args)):
+  match fx:
+    case STM.STM.Fx{+fn, +fT, +fo, +hdef, _, _, _}:
+      tg1a.stk_none(Hp.Cx.ds(x), SE.se.ctx.self_k(ctx), fn, fT, sbody, fo, Cg.Cg.ctx.arity(ctx), SE.se.ctx.qmask(ctx), p_args, hdef, hpo, hw)
+
+# the child's premises: head liveness, HeadOk-or-Ef, walk
+def tg1a.Kid(+ds: List<&2, Bk.Def>, +sk: List<&2, Word(8n)>, +sbody: Bk.Term, +p_args: List<&2, El.Arg>, +next_p: Nat,
+  +q2: Bk.Quan, +v: Bk.Term, +body: Bk.Term, +r: Nat, +es: List<&2, SS.EnvItem>, +ss2: List<&2, STM.STM.Sc>) -> Type:
+  {El.Quan.live(q2) || Bool.not(Cg.Cg.free_in(body, 0n)) == True{} : Bool} &
+    ({STM.stm.AllLive(ss2) || SG.tg5.Ef(body, List.length(&2, STM.STM.Sc, ss2)) == True{} : Bool} &
+      STM.stm.W2(ds, body, Con{SS.EnvItem{r, El.Quan.live(q2), v}, es}, ss2, next_p, p_args, sbody, sk))
+
+def tg1a.kid.go(+ds: List<&2, Bk.Def>, +sk: List<&2, Word(8n)>, +sbody: Bk.Term, +p_args: List<&2, El.Arg>, +next_p: Nat,
+  +q: Bk.Quan, +q2: Bk.Quan, +v: Bk.Term, +body: Bk.Term, +r: Nat, +s: Cg.Cg.Scrut, +es: List<&2, SS.EnvItem>, +ss2: List<&2, STM.STM.Sc>,
+  +hhd: {Bool.pick(Bool, True{}, STM.stm.BindOk(Bk.Term.Lam{q, body}, Con{STM.STM.Sc{s, q2, v}, ss2}),
+    STM.stm.HeadOk(Bk.Term.Lam{q, body}, Con{STM.STM.Sc{s, q2, v}, ss2})) ||
+    SG.tg5.Ef(Bk.Term.Lam{q, body}, List.length(&2, STM.STM.Sc, Con{STM.STM.Sc{s, q2, v}, ss2})) == True{} : Bool},
+  kp: tg1a.KH(q, q2, body, ss2),
+  +hfit: {El.Quan.fits(q, v) == True{} : Bool},
+  stkf: STM.stm.Rch(ds, El.Eval.walk(sbody, Nil{}, p_args), None{}) -> SS.Eval.stuck(ds, SS.CallTerm(sk, p_args)),
+  hw: STM.stm.W2(ds, Bk.Term.Lam{q, body}, es, Con{STM.STM.Sc{s, q2, v}, ss2}, next_p, p_args, sbody, sk)) ->
+  tg1a.Kid(ds, sk, sbody, p_args, next_p, q2, v, body, r, es, ss2):
+  (+hlq, p1) = kp
+  (+hhc, +hla) = p1
+  (hlq, (hhc, tg1a.kid.w(El.Quan.lives_as(q, q2), ds, sk, sbody, p_args, next_p, q, q2, v, body, r, s, es, ss2, {==}, hfit, hla, stkf, hw)))
+
+def tg1a.kid(+ds: List<&2, Bk.Def>, +sk: List<&2, Word(8n)>, +sbody: Bk.Term, +p_args: List<&2, El.Arg>, +next_p: Nat,
+  +q: Bk.Quan, +q2: Bk.Quan, +v: Bk.Term, +body: Bk.Term, +r: Nat, +s: Cg.Cg.Scrut, +es: List<&2, SS.EnvItem>, +ss2: List<&2, STM.STM.Sc>,
+  +hhd: {Bool.pick(Bool, True{}, STM.stm.BindOk(Bk.Term.Lam{q, body}, Con{STM.STM.Sc{s, q2, v}, ss2}),
+    STM.stm.HeadOk(Bk.Term.Lam{q, body}, Con{STM.STM.Sc{s, q2, v}, ss2})) ||
+    SG.tg5.Ef(Bk.Term.Lam{q, body}, List.length(&2, STM.STM.Sc, Con{STM.STM.Sc{s, q2, v}, ss2})) == True{} : Bool},
+  +hfit: {El.Quan.fits(q, v) == True{} : Bool},
+  stkf: STM.stm.Rch(ds, El.Eval.walk(sbody, Nil{}, p_args), None{}) -> SS.Eval.stuck(ds, SS.CallTerm(sk, p_args)),
+  hw: STM.stm.W2(ds, Bk.Term.Lam{q, body}, es, Con{STM.STM.Sc{s, q2, v}, ss2}, next_p, p_args, sbody, sk)) ->
+  tg1a.Kid(ds, sk, sbody, p_args, next_p, q2, v, body, r, es, ss2):
+  tg1a.kid.go(ds, sk, sbody, p_args, next_p, q, q2, v, body, r, s, es, ss2, hhd, tg1a.kid.h(q, q2, v, body, s, ss2, hhd), hfit, stkf, hw)
 
 def tg1a.case.bind_cell(
   +x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +nregs: Nat, +ctx: Cg.Cg.Ctx, +sbody: Bk.Term,

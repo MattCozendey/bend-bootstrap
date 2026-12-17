@@ -649,7 +649,7 @@ def compile_def.commit.size(
   ok: Bool, +cid: U32, +bud0: U32, +bud1: U32, +seen: Mc.Img.Trie,
   +cg: Mc.Img.Trie, +meta: Mc.Img.Trie, +funcs: List<&2, C.Cg.Compiled>,
   +k: List<&2, Word(8n)>, +info: U32, +smeta: U32, +wrapped: Cr.Cir.Stmt, +regs: Nat, +ar: Nat,
-  hok: {ok == U32.is_ne(bud1, 0) : Bool},
+  hok: {ok == U32.is_ne(bud1, 0) && Nat.is_le(regs, 64n) : Bool},
   +ebud: {bud1 == C.Cg.spend.stmt(wrapped, C.Cg.spend.nat(15n, bud0)) : U32},
   +hcid: {U32.is_lt(cid, L) == True{} : Bool},
   hacc: AccSize(L, D19, C.Cg.LoopAcc{cid, bud0, seen, cg, meta, funcs})
@@ -660,7 +660,8 @@ def compile_def.commit.size(
       hacc
     case True{}:
       (hsz, (hoom, (ecid, hcid_le))) = hacc
-      +hne : {U32.is_ne(bud1, 0) == True{} : Bool} = Equal.sym(Bool, True{}, U32.is_ne(bud1, 0), hok)
+      +hne : {U32.is_ne(bud1, 0) == True{} : Bool} =
+        P.and.l(U32.is_ne(bud1, 0), Nat.is_le(regs, 64n), Equal.sym(Bool, True{}, U32.is_ne(bud1, 0) && Nat.is_le(regs, 64n), hok))
       +hz1 : {U32.is_zero(bud1) == False{} : Bool} = u32.ne_zero_not_zero.of(bud1, U32.is_zero(bud1), {==}, hne)
       +hz_w : {U32.is_zero(C.Cg.spend.stmt(wrapped, C.Cg.spend.nat(15n, bud0))) == False{} : Bool} =
         %ebud : {U32.is_zero(_) == False{} : Bool}
@@ -708,7 +709,7 @@ def compile_def.built.size(
       +wrapped = C.Cg.wrap_body(ar, ul, body)
       +bud1 = C.Cg.spend.stmt(wrapped, C.Cg.spend.nat(15n, bud))
       +info = C.Cg.pack_info(cid, ar, qm, dp, Bool.not(ue), hnt)
-      compile_def.commit.size(L, D19, U32.is_ne(bud1, 0), cid, bud, bud1, seen, cg, meta, funcs, k, info, smeta,
+      compile_def.commit.size(L, D19, U32.is_ne(bud1, 0) && Nat.is_le(C.Cg.nat_max(mr, C.Cg.r.first(ar)), 64n), cid, bud, bud1, seen, cg, meta, funcs, k, info, smeta,
         wrapped, C.Cg.nat_max(mr, C.Cg.r.first(ar)), ar, {==}, {==}, hcid, hacc)
 
 def compile_def.sig.size(

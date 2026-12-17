@@ -1923,7 +1923,7 @@ def Cg.compile_def.built(
         wrapped,
         [Mc.M.g(Cg.r.st(ar)), Mc.M.g(Cg.r.res(ar))], [0, 0]}
       +info = Cg.pack_info(cid, ar, qm, dp, Bool.not(ue), hnt)
-      Cg.compile_def.commit(U32.is_ne(bud1, 0), cid, bud, bud1, seen, cg, meta, funcs, k, info, smeta, fn, ar)
+      Cg.compile_def.commit(U32.is_ne(bud1, 0) && Nat.is_le(Cg.nat_max(mr, Cg.r.first(ar)), 64n), cid, bud, bud1, seen, cg, meta, funcs, k, info, smeta, fn, ar)
 
 def Cg.compile_def.sig(
   sr: Cg.SigRes, +k: List<&2, Word(8n)>, +v: Bk.Term, +at: U32,

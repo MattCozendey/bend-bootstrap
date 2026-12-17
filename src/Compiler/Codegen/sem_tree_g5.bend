@@ -138,7 +138,7 @@ def tg5.top.pre(
       +f1 = SX.sx.Pre(x, meta, N, Lg.St.cells(st), ctx, F, mr, lp, st, L, Nil{}, Nil{}, p_args, rs_caller, sp, fs, bd)
       +f2 = STM.stm.ScsOk(x, meta, ar, F, st, L, Nil{})
       +f3 = Nat.is_le(0n, ar)
-      +f4 = SS.LiveVarsOk(Nil{}, sbody, 0n)
+      +f4 = (SS.LiveVarsOk(Nil{}, sbody, 0n) && STM.stm.ScVals(Hp.Cx.ds(x), Nil{})) || SG.tg5.Ef(sbody, 0n)
       +f5 = STM.stm.NamesOk(Hp.Cx.ks(x), sbody)
       +f6 = SG.tg5.Sg(sbody, 0n, p_args) || Nat.is_le(ar, 0n)
       +f7 = STM.stm.ScRt(Nil{}, st, SX.sx.Roots(st, Nil{}, p_args, rs_caller))
@@ -266,5 +266,5 @@ def tg5.top(
                     sok(st, L, Nil{}, Nil{}, Nil{}, p_args, rs_caller, sp, fs, bd, lp, {==}, {==}, {==},
                       tg5.top.pre(x, meta, extra, ctx, sbody, fx2, mr, ul, st, L, p_args, rs_caller, sp, fs, bd,
                         hpar, hh, hst, hloop, hl01, hul, hroom, tg5.cap_of_eroom(L, sbody, bd, her1), hvm, hsig),
-                      {==}, Inl{Inl{{==}}}, Unit{}, tb2, hfr2, her2))))
+                      {==}, Inl{(Inl{Inl{{==}}}, {==})}, Unit{}, tb2, hfr2, her2))))
 

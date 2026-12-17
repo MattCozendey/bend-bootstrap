@@ -321,7 +321,7 @@ def SI.meta_low.built(
       +fn : Cr.Cir.Func = Cr.Cir.Func{ar, Cg.Cg.nat_max(mr, Cg.Cg.r.first(ar)),
         wrapped, [Mc.M.g(Cg.Cg.r.st(ar)), Mc.M.g(Cg.Cg.r.res(ar))], [0, 0]}
       +info = Cg.Cg.pack_info(cid, ar, qm, dp, Bool.not(ue), hnt)
-      SI.meta_low.commit(U32.is_ne(bud1, 0), prims, ds, cid, bud, bud1, seen, cg, meta, funcs, k, info, ar, qm, fn, hm, hprim,
+      SI.meta_low.commit(U32.is_ne(bud1, 0) && Nat.is_le(Cg.Cg.nat_max(mr, Cg.Cg.r.first(ar)), 64n), prims, ds, cid, bud, bud1, seen, cg, meta, funcs, k, info, ar, qm, fn, hm, hprim,
         si.pack_meta.lo_zero(cid, ar, qm))
 
 def SI.meta_low.sig(
@@ -4824,7 +4824,7 @@ def si.prims_meta.built(
       +fn : Cr.Cir.Func = Cr.Cir.Func{ar, Cg.Cg.nat_max(mr, Cg.Cg.r.first(ar)),
         wrapped, [Mc.M.g(Cg.Cg.r.st(ar)), Mc.M.g(Cg.Cg.r.res(ar))], [0, 0]}
       +info = Cg.Cg.pack_info(cid, ar, qm, dp, Bool.not(ue), hnt)
-      si.prims_meta.commit(U32.is_ne(bud1, 0), ds, cid, bud, bud1, seen, cg, meta, funcs, k, info, ar, qm, fn, hm)
+      si.prims_meta.commit(U32.is_ne(bud1, 0) && Nat.is_le(Cg.Cg.nat_max(mr, Cg.Cg.r.first(ar)), 64n), ds, cid, bud, bud1, seen, cg, meta, funcs, k, info, ar, qm, fn, hm)
 
 def si.prims_meta.sig(
   sr: Cg.Cg.SigRes, +ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +v: Bk.Term, +at: U32,

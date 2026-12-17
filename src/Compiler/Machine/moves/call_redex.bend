@@ -3053,6 +3053,680 @@ def cr.bpush(+extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +s: Cr.Cir.State, +L: Lis
         MvC.cl.tot_seq_set(funcs, Mc.R.wargs(), Mc.M.g(Mc.R.wa()), rest, s2m, b, Q, H, wa, hrwa_m, lt_wargs3,
           cont(s4, wa, hH4, hsame4, hrwa4, hhw4, hstat4))))
 
+# the bit i (i > 0) of ck, and bit 0
+def cr.bbit(+i: U32) -> Cr.Cir.Expr:
+  Mc.M.and(Mc.M.shr(Mc.M.g(Mc.R.ck()), Mc.M.c(i)), Mc.M.c(1))
+
+def cr.bbit0() -> Cr.Cir.Expr:
+  Mc.M.and(Mc.M.g(Mc.R.ck()), Mc.M.c(1))
+
+def cr.ebit(+s: Cr.Cir.State, +i: U32, +ckv: U32, +v: U32,
+  +hrck: {Lg.Reg(s, Mc.R.ck()) == Some{ckv} : Maybe<&2, U32>},
+  +e: {Cr.Cir.op.eval(Cr.Cir.Op.and{}, Cr.Cir.op.eval(Cr.Cir.Op.shr_u{}, ckv, i), 1) == v : U32}) ->
+  {Cr.Cir.eval(cr.bbit(i), s) == Some{v} : Maybe<&2, U32>}:
+  Equal.trans(Maybe<&2, U32>, Cr.Cir.eval(cr.bbit(i), s), Some{Cr.Cir.op.eval(Cr.Cir.Op.and{}, Cr.Cir.op.eval(Cr.Cir.Op.shr_u{}, ckv, i), 1)}, Some{v},
+    MvC.cl.eval_op(Cr.Cir.Op.and{}, Mc.M.shr(Mc.M.g(Mc.R.ck()), Mc.M.c(i)), Mc.M.c(1), s, Cr.Cir.op.eval(Cr.Cir.Op.shr_u{}, ckv, i), 1,
+      MvC.cl.eval_op(Cr.Cir.Op.shr_u{}, Mc.M.g(Mc.R.ck()), Mc.M.c(i), s, ckv, i, hrck, {==}), {==}),
+    Equal.cong(U32, Maybe<&2, U32>, z => Some{z}, Cr.Cir.op.eval(Cr.Cir.Op.and{}, Cr.Cir.op.eval(Cr.Cir.Op.shr_u{}, ckv, i), 1), v, e))
+
+def cr.ebit0(+s: Cr.Cir.State, +ckv: U32, +v: U32,
+  +hrck: {Lg.Reg(s, Mc.R.ck()) == Some{ckv} : Maybe<&2, U32>},
+  +e: {Cr.Cir.op.eval(Cr.Cir.Op.and{}, ckv, 1) == v : U32}) ->
+  {Cr.Cir.eval(cr.bbit0(), s) == Some{v} : Maybe<&2, U32>}:
+  Equal.trans(Maybe<&2, U32>, Cr.Cir.eval(cr.bbit0(), s), Some{Cr.Cir.op.eval(Cr.Cir.Op.and{}, ckv, 1)}, Some{v},
+    MvC.cl.eval_op(Cr.Cir.Op.and{}, Mc.M.g(Mc.R.ck()), Mc.M.c(1), s, ckv, 1, hrck, {==}),
+    Equal.cong(U32, Maybe<&2, U32>, z => Some{z}, Cr.Cir.op.eval(Cr.Cir.Op.and{}, ckv, 1), v, e))
+
+def cr.bguard(+j: U32) -> Cr.Cir.Expr:
+  Mc.M.ge(Mc.M.g(Mc.R.cd()), Mc.M.c(j))
+
+def cr.eguard(+s: Cr.Cir.State, +j: U32, +cdv: U32,
+  +hrcd: {Lg.Reg(s, Mc.R.cd()) == Some{cdv} : Maybe<&2, U32>}) ->
+  {Cr.Cir.eval(cr.bguard(j), s) == Some{Cr.Cir.op.eval(Cr.Cir.Op.ge_u{}, cdv, j)} : Maybe<&2, U32>}:
+  MvC.cl.eval_op(Cr.Cir.Op.ge_u{}, Mc.M.g(Mc.R.cd()), Mc.M.c(j), s, cdv, j, hrcd, {==})
+
+def cr.when_t(+funcs: List<&2, Cr.Cir.Func>, +c: Cr.Cir.Expr, +blk: Cr.Cir.Stmt, +rest: Cr.Cir.Stmt, +s: Cr.Cir.State, +b: Nat,
+  -Q: Cr.Cir.State -> Type, -H: U32 -> Cr.Cir.State -> Type, +v: U32,
+  +he: {Cr.Cir.eval(c, s) == Some{v} : Maybe<&2, U32>}, +hz: {U32.is_zero(v) == False{} : Bool},
+  tb: Lg.Tot.with(funcs, blk, s, b, u => Lg.Tot.with(funcs, rest, u, b, Q, H), H)) ->
+  Lg.Tot.with(funcs, Cr.Cir.Stmt.seq{Mc.M.when(c, blk), rest}, s, b, Q, H):
+  Lg.tot.seq.go(funcs, False{}, Mc.M.when(c, blk), rest, s, b, Q, H,
+    MvC.cl.tot_if_t(funcs, c, blk, Cr.Cir.Stmt.nop{}, s, b, u => Lg.Tot.with(funcs, rest, u, b, Q, H), H, v, he, hz, tb))
+
+def cr.when_f(+funcs: List<&2, Cr.Cir.Func>, +c: Cr.Cir.Expr, +blk: Cr.Cir.Stmt, +rest: Cr.Cir.Stmt, +s: Cr.Cir.State, +b: Nat,
+  -Q: Cr.Cir.State -> Type, -H: U32 -> Cr.Cir.State -> Type, +v: U32,
+  +he: {Cr.Cir.eval(c, s) == Some{v} : Maybe<&2, U32>}, +hz: {U32.is_zero(v) == True{} : Bool},
+  tr: Lg.Tot.with(funcs, rest, s, b, Q, H)) ->
+  Lg.Tot.with(funcs, Cr.Cir.Stmt.seq{Mc.M.when(c, blk), rest}, s, b, Q, H):
+  Lg.tot.seq.go(funcs, False{}, Mc.M.when(c, blk), rest, s, b, Q, H,
+    MvC.cl.tot_if_f(funcs, c, blk, Cr.Cir.Stmt.nop{}, s, b, u => Lg.Tot.with(funcs, rest, u, b, Q, H), H, v, he, hz,
+      MvC.cl.tot_nop(funcs, s, b, u => Lg.Tot.with(funcs, rest, u, b, Q, H), H, tr)))
+
+def cr.bytes_le(+x: Hp.Cx, +k: Nat, +K: Nat, +b: Nat, hk: N.Le(k, K),
+  +hb: {Nat.is_le(I.Cells.bytes(Hp.Cx.fi(x), K), b) == True{} : Bool}) ->
+  {Nat.is_le(I.Cells.bytes(Hp.Cx.fi(x), k), b) == True{} : Bool}:
+  +fi = U32.to_nat(Hp.Cx.fi(x))
+  MvC.cl.le_trans(I.Cells.bytes(Hp.Cx.fi(x), k), I.Cells.bytes(Hp.Cx.fi(x), K), b,
+    MvC.cl.fromT(Nat.is_le(I.Cells.bytes(Hp.Cx.fi(x), k), I.Cells.bytes(Hp.Cx.fi(x), K)),
+      N.mul_mono_r(16n, Nat.add(fi, k), Nat.add(fi, K), N.add_mono(fi, fi, k, K, N.le_refl(fi), hk))), hb)
+
+# the guarded pushes of the rebuild, and its last push, then rest
+def cr.bwhen(+j: U32, +i: U32, +r: Nat) -> Cr.Cir.Stmt:
+  Mc.M.when(cr.bguard(j), Mc.M.do([
+    Mc.M.set(Mc.R.t2(), cr.bbit(i)),
+    Cr.Cir.Stmt.make{Mc.R.wa(), cr.bhdr_e(), Mc.M.g(Mc.R.wargs()), Mc.M.g(r), Mc.M.c(0)},
+    Mc.M.set(Mc.R.wargs(), Mc.M.g(Mc.R.wa()))]))
+
+def cr.rbs1(+rest: Cr.Cir.Stmt) -> Cr.Cir.Stmt:
+  Cr.Cir.Stmt.seq{Mc.M.set(Mc.R.t2(), cr.bbit0()),
+    Cr.Cir.Stmt.seq{Cr.Cir.Stmt.make{Mc.R.wa(), cr.bhdr_e(), Mc.M.g(Mc.R.wargs()), Mc.M.g(Mc.R.cs()), Mc.M.c(0)},
+      Cr.Cir.Stmt.seq{Mc.M.set(Mc.R.wargs(), Mc.M.g(Mc.R.wa())), rest}}}
+
+def cr.rbs2(+rest: Cr.Cir.Stmt) -> Cr.Cir.Stmt:
+  Cr.Cir.Stmt.seq{cr.bwhen(2, 1, Mc.R.csrc()), cr.rbs1(rest)}
+
+def cr.rbs3(+rest: Cr.Cir.Stmt) -> Cr.Cir.Stmt:
+  Cr.Cir.Stmt.seq{cr.bwhen(3, 2, Mc.R.cnew()), cr.rbs2(rest)}
+
+def cr.rbs4(+rest: Cr.Cir.Stmt) -> Cr.Cir.Stmt:
+  Cr.Cir.Stmt.seq{cr.bwhen(4, 3, Mc.R.cj()), cr.rbs3(rest)}
+
+def cr.bneed() -> Cr.Cir.Stmt:
+  Mc.M.do([Mc.M.need(Mc.M.ne(Mc.M.g(Mc.R.wt()), Mc.M.c(0)), Mc.M.call(Mc.M.halt(2), Mc.M.nop()))])
+
+# sw_bail is the set of wargs, then the rebuild
+def cr.sw_bail_eq() -> {cr.sw_bail() == Cr.Cir.Stmt.seq{Mc.M.set(Mc.R.wargs(), Mc.M.c(0)), cr.rbs4(cr.bneed())} : Cr.Cir.Stmt}:
+  {==}
+
+# what the rebuild leaves for the rest: the arguments xs in a chain from wa
+def cr.FinK(+extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +fs: List<&2, A.AF>, +xs: List<&2, A.Ag>, +L: List<&2, U32>, +n: Nat,
+  +s: Cr.Cir.State, +b: Nat, +rest: Cr.Cir.Stmt, -Q: Cr.Cir.State -> Type, -H: U32 -> Cr.Cir.State -> Type) -> Type:
+  @+sc: Cr.Cir.State -> @+Lc: List<&2, U32> -> @+wa: U32 ->
+    @+hHc: {Hp.H(x, sc, Lc, [], fs, [Hp.Ch{wa, xs}]) == True{} : Bool} ->
+    @+hlc: {Nat.is_le(List.length(&2, U32, Lc), Nat.add(n, List.length(&2, U32, L))) == True{} : Bool} ->
+    @+hrwa: {Lg.Reg(sc, Mc.R.wargs()) == Some{wa} : Maybe<&2, U32>} ->
+    @+hsame: {R.Same(s, sc, cr.bW()) == True{} : Bool} ->
+    @+hhw: {R.Hw(s, sc, Hp.Cx.fi(x), Nat.add(n, List.length(&2, U32, L))) == True{} : Bool} ->
+    @+hstat: {Nat.is_le(Me.Stat(sc), Me.Stat(s)) == True{} : Bool} ->
+    Lg.Tot.with(R.Funcs(extra), rest, sc, b, Q, H)
+
+# the rebuild's bits, by brute force on the quantity bits
+
+def cr.bit1_0(c0: Bool) -> {Cr.Cir.op.eval(Cr.Cir.Op.and{}, Bool.to_u32(c0), 1) == Bool.to_u32(c0) : U32}:
+  match c0:
+    case True{}:
+      {==}
+    case False{}:
+      {==}
+
+def cr.bit2_0(c0: Bool, c1: Bool) -> {Cr.Cir.op.eval(Cr.Cir.Op.and{}, U32.or(U32.shln(Bool.to_u32(c1), 1n), Bool.to_u32(c0)), 1) == Bool.to_u32(c0) : U32}:
+  match c0:
+    case True{}:
+      match c1:
+        case True{}:
+          {==}
+        case False{}:
+          {==}
+    case False{}:
+      match c1:
+        case True{}:
+          {==}
+        case False{}:
+          {==}
+
+def cr.bit2_1(c0: Bool, c1: Bool) -> {Cr.Cir.op.eval(Cr.Cir.Op.and{}, Cr.Cir.op.eval(Cr.Cir.Op.shr_u{}, U32.or(U32.shln(Bool.to_u32(c1), 1n), Bool.to_u32(c0)), 1), 1) == Bool.to_u32(c1) : U32}:
+  match c0:
+    case True{}:
+      match c1:
+        case True{}:
+          {==}
+        case False{}:
+          {==}
+    case False{}:
+      match c1:
+        case True{}:
+          {==}
+        case False{}:
+          {==}
+
+def cr.bit3_0(c0: Bool, c1: Bool, c2: Bool) -> {Cr.Cir.op.eval(Cr.Cir.Op.and{}, U32.or(U32.shln(U32.or(U32.shln(Bool.to_u32(c2), 1n), Bool.to_u32(c1)), 1n), Bool.to_u32(c0)), 1) == Bool.to_u32(c0) : U32}:
+  match c0:
+    case True{}:
+      match c1:
+        case True{}:
+          match c2:
+            case True{}:
+              {==}
+            case False{}:
+              {==}
+        case False{}:
+          match c2:
+            case True{}:
+              {==}
+            case False{}:
+              {==}
+    case False{}:
+      match c1:
+        case True{}:
+          match c2:
+            case True{}:
+              {==}
+            case False{}:
+              {==}
+        case False{}:
+          match c2:
+            case True{}:
+              {==}
+            case False{}:
+              {==}
+
+def cr.bit3_1(c0: Bool, c1: Bool, c2: Bool) -> {Cr.Cir.op.eval(Cr.Cir.Op.and{}, Cr.Cir.op.eval(Cr.Cir.Op.shr_u{}, U32.or(U32.shln(U32.or(U32.shln(Bool.to_u32(c2), 1n), Bool.to_u32(c1)), 1n), Bool.to_u32(c0)), 1), 1) == Bool.to_u32(c1) : U32}:
+  match c0:
+    case True{}:
+      match c1:
+        case True{}:
+          match c2:
+            case True{}:
+              {==}
+            case False{}:
+              {==}
+        case False{}:
+          match c2:
+            case True{}:
+              {==}
+            case False{}:
+              {==}
+    case False{}:
+      match c1:
+        case True{}:
+          match c2:
+            case True{}:
+              {==}
+            case False{}:
+              {==}
+        case False{}:
+          match c2:
+            case True{}:
+              {==}
+            case False{}:
+              {==}
+
+def cr.bit3_2(c0: Bool, c1: Bool, c2: Bool) -> {Cr.Cir.op.eval(Cr.Cir.Op.and{}, Cr.Cir.op.eval(Cr.Cir.Op.shr_u{}, U32.or(U32.shln(U32.or(U32.shln(Bool.to_u32(c2), 1n), Bool.to_u32(c1)), 1n), Bool.to_u32(c0)), 2), 1) == Bool.to_u32(c2) : U32}:
+  match c0:
+    case True{}:
+      match c1:
+        case True{}:
+          match c2:
+            case True{}:
+              {==}
+            case False{}:
+              {==}
+        case False{}:
+          match c2:
+            case True{}:
+              {==}
+            case False{}:
+              {==}
+    case False{}:
+      match c1:
+        case True{}:
+          match c2:
+            case True{}:
+              {==}
+            case False{}:
+              {==}
+        case False{}:
+          match c2:
+            case True{}:
+              {==}
+            case False{}:
+              {==}
+
+def cr.bit4_0(c0: Bool, c1: Bool, c2: Bool, c3: Bool) -> {Cr.Cir.op.eval(Cr.Cir.Op.and{}, U32.or(U32.shln(U32.or(U32.shln(U32.or(U32.shln(Bool.to_u32(c3), 1n), Bool.to_u32(c2)), 1n), Bool.to_u32(c1)), 1n), Bool.to_u32(c0)), 1) == Bool.to_u32(c0) : U32}:
+  match c0:
+    case True{}:
+      match c1:
+        case True{}:
+          match c2:
+            case True{}:
+              match c3:
+                case True{}:
+                  {==}
+                case False{}:
+                  {==}
+            case False{}:
+              match c3:
+                case True{}:
+                  {==}
+                case False{}:
+                  {==}
+        case False{}:
+          match c2:
+            case True{}:
+              match c3:
+                case True{}:
+                  {==}
+                case False{}:
+                  {==}
+            case False{}:
+              match c3:
+                case True{}:
+                  {==}
+                case False{}:
+                  {==}
+    case False{}:
+      match c1:
+        case True{}:
+          match c2:
+            case True{}:
+              match c3:
+                case True{}:
+                  {==}
+                case False{}:
+                  {==}
+            case False{}:
+              match c3:
+                case True{}:
+                  {==}
+                case False{}:
+                  {==}
+        case False{}:
+          match c2:
+            case True{}:
+              match c3:
+                case True{}:
+                  {==}
+                case False{}:
+                  {==}
+            case False{}:
+              match c3:
+                case True{}:
+                  {==}
+                case False{}:
+                  {==}
+
+def cr.bit4_1(c0: Bool, c1: Bool, c2: Bool, c3: Bool) -> {Cr.Cir.op.eval(Cr.Cir.Op.and{}, Cr.Cir.op.eval(Cr.Cir.Op.shr_u{}, U32.or(U32.shln(U32.or(U32.shln(U32.or(U32.shln(Bool.to_u32(c3), 1n), Bool.to_u32(c2)), 1n), Bool.to_u32(c1)), 1n), Bool.to_u32(c0)), 1), 1) == Bool.to_u32(c1) : U32}:
+  match c0:
+    case True{}:
+      match c1:
+        case True{}:
+          match c2:
+            case True{}:
+              match c3:
+                case True{}:
+                  {==}
+                case False{}:
+                  {==}
+            case False{}:
+              match c3:
+                case True{}:
+                  {==}
+                case False{}:
+                  {==}
+        case False{}:
+          match c2:
+            case True{}:
+              match c3:
+                case True{}:
+                  {==}
+                case False{}:
+                  {==}
+            case False{}:
+              match c3:
+                case True{}:
+                  {==}
+                case False{}:
+                  {==}
+    case False{}:
+      match c1:
+        case True{}:
+          match c2:
+            case True{}:
+              match c3:
+                case True{}:
+                  {==}
+                case False{}:
+                  {==}
+            case False{}:
+              match c3:
+                case True{}:
+                  {==}
+                case False{}:
+                  {==}
+        case False{}:
+          match c2:
+            case True{}:
+              match c3:
+                case True{}:
+                  {==}
+                case False{}:
+                  {==}
+            case False{}:
+              match c3:
+                case True{}:
+                  {==}
+                case False{}:
+                  {==}
+
+def cr.bit4_2(c0: Bool, c1: Bool, c2: Bool, c3: Bool) -> {Cr.Cir.op.eval(Cr.Cir.Op.and{}, Cr.Cir.op.eval(Cr.Cir.Op.shr_u{}, U32.or(U32.shln(U32.or(U32.shln(U32.or(U32.shln(Bool.to_u32(c3), 1n), Bool.to_u32(c2)), 1n), Bool.to_u32(c1)), 1n), Bool.to_u32(c0)), 2), 1) == Bool.to_u32(c2) : U32}:
+  match c0:
+    case True{}:
+      match c1:
+        case True{}:
+          match c2:
+            case True{}:
+              match c3:
+                case True{}:
+                  {==}
+                case False{}:
+                  {==}
+            case False{}:
+              match c3:
+                case True{}:
+                  {==}
+                case False{}:
+                  {==}
+        case False{}:
+          match c2:
+            case True{}:
+              match c3:
+                case True{}:
+                  {==}
+                case False{}:
+                  {==}
+            case False{}:
+              match c3:
+                case True{}:
+                  {==}
+                case False{}:
+                  {==}
+    case False{}:
+      match c1:
+        case True{}:
+          match c2:
+            case True{}:
+              match c3:
+                case True{}:
+                  {==}
+                case False{}:
+                  {==}
+            case False{}:
+              match c3:
+                case True{}:
+                  {==}
+                case False{}:
+                  {==}
+        case False{}:
+          match c2:
+            case True{}:
+              match c3:
+                case True{}:
+                  {==}
+                case False{}:
+                  {==}
+            case False{}:
+              match c3:
+                case True{}:
+                  {==}
+                case False{}:
+                  {==}
+
+def cr.bit4_3(c0: Bool, c1: Bool, c2: Bool, c3: Bool) -> {Cr.Cir.op.eval(Cr.Cir.Op.and{}, Cr.Cir.op.eval(Cr.Cir.Op.shr_u{}, U32.or(U32.shln(U32.or(U32.shln(U32.or(U32.shln(Bool.to_u32(c3), 1n), Bool.to_u32(c2)), 1n), Bool.to_u32(c1)), 1n), Bool.to_u32(c0)), 3), 1) == Bool.to_u32(c3) : U32}:
+  match c0:
+    case True{}:
+      match c1:
+        case True{}:
+          match c2:
+            case True{}:
+              match c3:
+                case True{}:
+                  {==}
+                case False{}:
+                  {==}
+            case False{}:
+              match c3:
+                case True{}:
+                  {==}
+                case False{}:
+                  {==}
+        case False{}:
+          match c2:
+            case True{}:
+              match c3:
+                case True{}:
+                  {==}
+                case False{}:
+                  {==}
+            case False{}:
+              match c3:
+                case True{}:
+                  {==}
+                case False{}:
+                  {==}
+    case False{}:
+      match c1:
+        case True{}:
+          match c2:
+            case True{}:
+              match c3:
+                case True{}:
+                  {==}
+                case False{}:
+                  {==}
+            case False{}:
+              match c3:
+                case True{}:
+                  {==}
+                case False{}:
+                  {==}
+        case False{}:
+          match c2:
+            case True{}:
+              match c3:
+                case True{}:
+                  {==}
+                case False{}:
+                  {==}
+            case False{}:
+              match c3:
+                case True{}:
+                  {==}
+                case False{}:
+                  {==}
+
+
+# a register outside cr.bW is kept
+def cr.bsreg(+s: Cr.Cir.State, +u: Cr.Cir.State, +r: Nat, +v: U32,
+  +hs: {R.Same(s, u, cr.bW()) == True{} : Bool}, +hn: {K.Has(cr.bW(), r) == False{} : Bool},
+  +hr: {Lg.Reg(s, r) == Some{v} : Maybe<&2, U32>}) -> {Lg.Reg(u, r) == Some{v} : Maybe<&2, U32>}:
+  Equal.trans(Maybe<&2, U32>, Lg.Reg(u, r), Lg.Reg(s, r), Some{v}, MvC.cl.same_reg(s, u, cr.bW(), r, hs, hn), hr)
+
+# the rebuild of 1 arguments
+def cr.rb1(+extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +s: Cr.Cir.State, +L: List<&2, U32>, +fs: List<&2, A.AF>,
+  +p0: Bk.Quan, +t0: Bk.Term, +c0: U32,
+  +ckv: U32, +cdv: U32, +b: Nat, +rest: Cr.Cir.Stmt, -Q: Cr.Cir.State -> Type, -H: U32 -> Cr.Cir.State -> Type,
+  +hH: {Hp.H(x, s, L, [Hp.Rt{c0, 0n, t0}], fs, [Hp.Ch{0, []}]) == True{} : Bool},
+  +hr0: {Lg.Reg(s, Mc.R.cs()) == Some{c0} : Maybe<&2, U32>},
+  +hrck: {Lg.Reg(s, Mc.R.ck()) == Some{ckv} : Maybe<&2, U32>},
+  +hrcd: {Lg.Reg(s, Mc.R.cd()) == Some{cdv} : Maybe<&2, U32>},
+  +hrwa: {Lg.Reg(s, Mc.R.wargs()) == Some{0} : Maybe<&2, U32>},
+  +hb0: {Cr.Cir.op.eval(Cr.Cir.Op.and{}, ckv, 1) == Mc.Img.quan(Mv.Disp.q(p0)) : U32},
+  +hg4: {U32.is_zero(Cr.Cir.op.eval(Cr.Cir.Op.ge_u{}, cdv, 4)) == True{} : Bool},
+  +hg3: {U32.is_zero(Cr.Cir.op.eval(Cr.Cir.Op.ge_u{}, cdv, 3)) == True{} : Bool},
+  +hg2: {U32.is_zero(Cr.Cir.op.eval(Cr.Cir.Op.ge_u{}, cdv, 2)) == True{} : Bool},
+  +hbud: {Nat.is_le(I.Cells.bytes(Hp.Cx.fi(x), Nat.add(1n, List.length(&2, U32, L))), b) == True{} : Bool},
+  k: cr.FinK(extra, x, fs, [A.Ag{Mv.Disp.q(p0), El.Quan.live(p0), t0}], L, 1n, s, b, rest, Q, H)) ->
+  Lg.Tot.with(R.Funcs(extra), cr.rbs4(rest), s, b, Q, H):
+  +funcs = R.Funcs(extra)
+  cr.when_f(funcs, cr.bguard(4), Mc.M.do([Mc.M.set(Mc.R.t2(), cr.bbit(3)), Cr.Cir.Stmt.make{Mc.R.wa(), cr.bhdr_e(), Mc.M.g(Mc.R.wargs()), Mc.M.g(Mc.R.cj()), Mc.M.c(0)}, Mc.M.set(Mc.R.wargs(), Mc.M.g(Mc.R.wa()))]), cr.rbs3(rest), s, b, Q, H, Cr.Cir.op.eval(Cr.Cir.Op.ge_u{}, cdv, 4), cr.eguard(s, 4, cdv, hrcd), hg4,
+    cr.when_f(funcs, cr.bguard(3), Mc.M.do([Mc.M.set(Mc.R.t2(), cr.bbit(2)), Cr.Cir.Stmt.make{Mc.R.wa(), cr.bhdr_e(), Mc.M.g(Mc.R.wargs()), Mc.M.g(Mc.R.cnew()), Mc.M.c(0)}, Mc.M.set(Mc.R.wargs(), Mc.M.g(Mc.R.wa()))]), cr.rbs2(rest), s, b, Q, H, Cr.Cir.op.eval(Cr.Cir.Op.ge_u{}, cdv, 3), cr.eguard(s, 3, cdv, hrcd), hg3,
+      cr.when_f(funcs, cr.bguard(2), Mc.M.do([Mc.M.set(Mc.R.t2(), cr.bbit(1)), Cr.Cir.Stmt.make{Mc.R.wa(), cr.bhdr_e(), Mc.M.g(Mc.R.wargs()), Mc.M.g(Mc.R.csrc()), Mc.M.c(0)}, Mc.M.set(Mc.R.wargs(), Mc.M.g(Mc.R.wa()))]), cr.rbs1(rest), s, b, Q, H, Cr.Cir.op.eval(Cr.Cir.Op.ge_u{}, cdv, 2), cr.eguard(s, 2, cdv, hrcd), hg2,
+        cr.bpush(extra, x, s, L, [], fs, 0, [], Mc.R.cs(), c0, p0, t0, cr.bbit0(), b, rest, Q, H, {==},
+          cr.bytes_le(x, 1n+List.length(&2, U32, L), Nat.add(1n, List.length(&2, U32, L)), b, {N.le_add_l(0n, List.length(&2, U32, L)) : N.Le(1n+List.length(&2, U32, L), Nat.add(1n, List.length(&2, U32, L)))}, hbud),
+          hH, hr0, hrwa, cr.ebit0(s, ckv, Mc.Img.quan(Mv.Disp.q(p0)), hrck, hb0),
+          +z0 => +w0 => +hH0 => +hs0 => +hrwa0 => +hhw0 => +hst0 =>
+            +HS0 = MvC.cl.same_trans(s, s, z0, cr.bW(), MvC.cl.same_refl(s, cr.bW()), hs0)
+            +HW0 = MvC.cl.hw_trans(s, s, z0, Hp.Cx.fi(x), Nat.add(1n, List.length(&2, U32, L)), 1n+List.length(&2, U32, L), Nat.add(1n, List.length(&2, U32, L)), MvC.cl.hw_refl(s, Hp.Cx.fi(x), Nat.add(1n, List.length(&2, U32, L))), hhw0, MvC.cl.le_refl(Nat.add(1n, List.length(&2, U32, L))),
+              MvC.cl.fromT(Nat.is_le(1n+List.length(&2, U32, L), Nat.add(1n, List.length(&2, U32, L))), N.le_add_l(0n, List.length(&2, U32, L))))
+            +ST0 = MvC.cl.le_trans(Me.Stat(z0), Me.Stat(s), Me.Stat(s), hst0, MvC.cl.le_refl(Me.Stat(s)))
+            k(z0, Con{w0, L}, w0, hH0, {MvC.cl.le_refl(List.length(&2, U32, Con{w0, L})) : {Nat.is_le(List.length(&2, U32, Con{w0, L}), Nat.add(1n, List.length(&2, U32, L))) == True{} : Bool}}, hrwa0, HS0, HW0, ST0)))))
+
+# the rebuild of 2 arguments
+def cr.rb2(+extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +s: Cr.Cir.State, +L: List<&2, U32>, +fs: List<&2, A.AF>,
+  +p0: Bk.Quan, +p1: Bk.Quan, +t0: Bk.Term, +t1: Bk.Term, +c0: U32, +c1: U32,
+  +ckv: U32, +cdv: U32, +b: Nat, +rest: Cr.Cir.Stmt, -Q: Cr.Cir.State -> Type, -H: U32 -> Cr.Cir.State -> Type,
+  +hH: {Hp.H(x, s, L, [Hp.Rt{c0, 0n, t0}, Hp.Rt{c1, 0n, t1}], fs, [Hp.Ch{0, []}]) == True{} : Bool},
+  +hr0: {Lg.Reg(s, Mc.R.cs()) == Some{c0} : Maybe<&2, U32>},
+  +hr1: {Lg.Reg(s, Mc.R.csrc()) == Some{c1} : Maybe<&2, U32>},
+  +hrck: {Lg.Reg(s, Mc.R.ck()) == Some{ckv} : Maybe<&2, U32>},
+  +hrcd: {Lg.Reg(s, Mc.R.cd()) == Some{cdv} : Maybe<&2, U32>},
+  +hrwa: {Lg.Reg(s, Mc.R.wargs()) == Some{0} : Maybe<&2, U32>},
+  +hb0: {Cr.Cir.op.eval(Cr.Cir.Op.and{}, ckv, 1) == Mc.Img.quan(Mv.Disp.q(p0)) : U32},
+  +hb1: {Cr.Cir.op.eval(Cr.Cir.Op.and{}, Cr.Cir.op.eval(Cr.Cir.Op.shr_u{}, ckv, 1), 1) == Mc.Img.quan(Mv.Disp.q(p1)) : U32},
+  +hg4: {U32.is_zero(Cr.Cir.op.eval(Cr.Cir.Op.ge_u{}, cdv, 4)) == True{} : Bool},
+  +hg3: {U32.is_zero(Cr.Cir.op.eval(Cr.Cir.Op.ge_u{}, cdv, 3)) == True{} : Bool},
+  +hg2: {U32.is_zero(Cr.Cir.op.eval(Cr.Cir.Op.ge_u{}, cdv, 2)) == False{} : Bool},
+  +hbud: {Nat.is_le(I.Cells.bytes(Hp.Cx.fi(x), Nat.add(2n, List.length(&2, U32, L))), b) == True{} : Bool},
+  k: cr.FinK(extra, x, fs, [A.Ag{Mv.Disp.q(p0), El.Quan.live(p0), t0}, A.Ag{Mv.Disp.q(p1), El.Quan.live(p1), t1}], L, 2n, s, b, rest, Q, H)) ->
+  Lg.Tot.with(R.Funcs(extra), cr.rbs4(rest), s, b, Q, H):
+  +funcs = R.Funcs(extra)
+  cr.when_f(funcs, cr.bguard(4), Mc.M.do([Mc.M.set(Mc.R.t2(), cr.bbit(3)), Cr.Cir.Stmt.make{Mc.R.wa(), cr.bhdr_e(), Mc.M.g(Mc.R.wargs()), Mc.M.g(Mc.R.cj()), Mc.M.c(0)}, Mc.M.set(Mc.R.wargs(), Mc.M.g(Mc.R.wa()))]), cr.rbs3(rest), s, b, Q, H, Cr.Cir.op.eval(Cr.Cir.Op.ge_u{}, cdv, 4), cr.eguard(s, 4, cdv, hrcd), hg4,
+    cr.when_f(funcs, cr.bguard(3), Mc.M.do([Mc.M.set(Mc.R.t2(), cr.bbit(2)), Cr.Cir.Stmt.make{Mc.R.wa(), cr.bhdr_e(), Mc.M.g(Mc.R.wargs()), Mc.M.g(Mc.R.cnew()), Mc.M.c(0)}, Mc.M.set(Mc.R.wargs(), Mc.M.g(Mc.R.wa()))]), cr.rbs2(rest), s, b, Q, H, Cr.Cir.op.eval(Cr.Cir.Op.ge_u{}, cdv, 3), cr.eguard(s, 3, cdv, hrcd), hg3,
+      cr.when_t(funcs, cr.bguard(2), Mc.M.do([Mc.M.set(Mc.R.t2(), cr.bbit(1)), Cr.Cir.Stmt.make{Mc.R.wa(), cr.bhdr_e(), Mc.M.g(Mc.R.wargs()), Mc.M.g(Mc.R.csrc()), Mc.M.c(0)}, Mc.M.set(Mc.R.wargs(), Mc.M.g(Mc.R.wa()))]), cr.rbs1(rest), s, b, Q, H, Cr.Cir.op.eval(Cr.Cir.Op.ge_u{}, cdv, 2), cr.eguard(s, 2, cdv, hrcd), hg2,
+        cr.bpush(extra, x, s, L, [Hp.Rt{c0, 0n, t0}], fs, 0, [], Mc.R.csrc(), c1, p1, t1, cr.bbit(1), b, Cr.Cir.Stmt.nop{}, (uu => Lg.Tot.with(funcs, cr.rbs1(rest), uu, b, Q, H)), H, {==},
+          cr.bytes_le(x, 1n+List.length(&2, U32, L), Nat.add(2n, List.length(&2, U32, L)), b, {N.le_add_l(1n, List.length(&2, U32, L)) : N.Le(1n+List.length(&2, U32, L), Nat.add(2n, List.length(&2, U32, L)))}, hbud),
+          {CD.cd.rot([Hp.Rt{c1, 0n, t1}], x, s, L, [], Hp.Rt{c0, 0n, t0}, fs, [Hp.Ch{0, []}], hH) : {Hp.H(x, s, L, [Hp.Rt{c1, 0n, t1}, Hp.Rt{c0, 0n, t0}], fs, [Hp.Ch{0, []}]) == True{} : Bool}}, hr1, hrwa, cr.ebit(s, 1, ckv, Mc.Img.quan(Mv.Disp.q(p1)), hrck, hb1),
+          +z1 => +w1 => +hH1 => +hs1 => +hrwa1 => +hhw1 => +hst1 =>
+            +HS1 = MvC.cl.same_trans(s, s, z1, cr.bW(), MvC.cl.same_refl(s, cr.bW()), hs1)
+            +HW1 = MvC.cl.hw_trans(s, s, z1, Hp.Cx.fi(x), Nat.add(2n, List.length(&2, U32, L)), 1n+List.length(&2, U32, L), Nat.add(2n, List.length(&2, U32, L)), MvC.cl.hw_refl(s, Hp.Cx.fi(x), Nat.add(2n, List.length(&2, U32, L))), hhw1, MvC.cl.le_refl(Nat.add(2n, List.length(&2, U32, L))),
+              MvC.cl.fromT(Nat.is_le(1n+List.length(&2, U32, L), Nat.add(2n, List.length(&2, U32, L))), N.le_add_l(1n, List.length(&2, U32, L))))
+            +ST1 = MvC.cl.le_trans(Me.Stat(z1), Me.Stat(s), Me.Stat(s), hst1, MvC.cl.le_refl(Me.Stat(s)))
+            MvC.cl.tot_nop(funcs, z1, b, (uu => Lg.Tot.with(funcs, cr.rbs1(rest), uu, b, Q, H)), H,
+              cr.bpush(extra, x, z1, Con{w1, L}, [], fs, w1, [A.Ag{Mv.Disp.q(p1), El.Quan.live(p1), t1}], Mc.R.cs(), c0, p0, t0, cr.bbit0(), b, rest, Q, H, {==},
+                cr.bytes_le(x, 1n+List.length(&2, U32, Con{w1, L}), Nat.add(2n, List.length(&2, U32, L)), b, {N.le_add_l(0n, List.length(&2, U32, L)) : N.Le(1n+List.length(&2, U32, Con{w1, L}), Nat.add(2n, List.length(&2, U32, L)))}, hbud),
+                hH1, cr.bsreg(s, z1, Mc.R.cs(), c0, HS1, {==}, hr0), hrwa1, cr.ebit0(z1, ckv, Mc.Img.quan(Mv.Disp.q(p0)), cr.bsreg(s, z1, Mc.R.ck(), ckv, HS1, {==}, hrck), hb0),
+                +z0 => +w0 => +hH0 => +hs0 => +hrwa0 => +hhw0 => +hst0 =>
+                  +HS0 = MvC.cl.same_trans(s, z1, z0, cr.bW(), HS1, hs0)
+                  +HW0 = MvC.cl.hw_trans(s, z1, z0, Hp.Cx.fi(x), Nat.add(2n, List.length(&2, U32, L)), 1n+List.length(&2, U32, Con{w1, L}), Nat.add(2n, List.length(&2, U32, L)), HW1, hhw0, MvC.cl.le_refl(Nat.add(2n, List.length(&2, U32, L))),
+                    MvC.cl.fromT(Nat.is_le(1n+List.length(&2, U32, Con{w1, L}), Nat.add(2n, List.length(&2, U32, L))), N.le_add_l(0n, List.length(&2, U32, L))))
+                  +ST0 = MvC.cl.le_trans(Me.Stat(z0), Me.Stat(z1), Me.Stat(s), hst0, ST1)
+                  k(z0, Con{w0, Con{w1, L}}, w0, hH0, {MvC.cl.le_refl(List.length(&2, U32, Con{w0, Con{w1, L}})) : {Nat.is_le(List.length(&2, U32, Con{w0, Con{w1, L}}), Nat.add(2n, List.length(&2, U32, L))) == True{} : Bool}}, hrwa0, HS0, HW0, ST0)))))))
+
+# the rebuild of 3 arguments
+def cr.rb3(+extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +s: Cr.Cir.State, +L: List<&2, U32>, +fs: List<&2, A.AF>,
+  +p0: Bk.Quan, +p1: Bk.Quan, +p2: Bk.Quan, +t0: Bk.Term, +t1: Bk.Term, +t2: Bk.Term, +c0: U32, +c1: U32, +c2: U32,
+  +ckv: U32, +cdv: U32, +b: Nat, +rest: Cr.Cir.Stmt, -Q: Cr.Cir.State -> Type, -H: U32 -> Cr.Cir.State -> Type,
+  +hH: {Hp.H(x, s, L, [Hp.Rt{c0, 0n, t0}, Hp.Rt{c1, 0n, t1}, Hp.Rt{c2, 0n, t2}], fs, [Hp.Ch{0, []}]) == True{} : Bool},
+  +hr0: {Lg.Reg(s, Mc.R.cs()) == Some{c0} : Maybe<&2, U32>},
+  +hr1: {Lg.Reg(s, Mc.R.csrc()) == Some{c1} : Maybe<&2, U32>},
+  +hr2: {Lg.Reg(s, Mc.R.cnew()) == Some{c2} : Maybe<&2, U32>},
+  +hrck: {Lg.Reg(s, Mc.R.ck()) == Some{ckv} : Maybe<&2, U32>},
+  +hrcd: {Lg.Reg(s, Mc.R.cd()) == Some{cdv} : Maybe<&2, U32>},
+  +hrwa: {Lg.Reg(s, Mc.R.wargs()) == Some{0} : Maybe<&2, U32>},
+  +hb0: {Cr.Cir.op.eval(Cr.Cir.Op.and{}, ckv, 1) == Mc.Img.quan(Mv.Disp.q(p0)) : U32},
+  +hb1: {Cr.Cir.op.eval(Cr.Cir.Op.and{}, Cr.Cir.op.eval(Cr.Cir.Op.shr_u{}, ckv, 1), 1) == Mc.Img.quan(Mv.Disp.q(p1)) : U32},
+  +hb2: {Cr.Cir.op.eval(Cr.Cir.Op.and{}, Cr.Cir.op.eval(Cr.Cir.Op.shr_u{}, ckv, 2), 1) == Mc.Img.quan(Mv.Disp.q(p2)) : U32},
+  +hg4: {U32.is_zero(Cr.Cir.op.eval(Cr.Cir.Op.ge_u{}, cdv, 4)) == True{} : Bool},
+  +hg3: {U32.is_zero(Cr.Cir.op.eval(Cr.Cir.Op.ge_u{}, cdv, 3)) == False{} : Bool},
+  +hg2: {U32.is_zero(Cr.Cir.op.eval(Cr.Cir.Op.ge_u{}, cdv, 2)) == False{} : Bool},
+  +hbud: {Nat.is_le(I.Cells.bytes(Hp.Cx.fi(x), Nat.add(3n, List.length(&2, U32, L))), b) == True{} : Bool},
+  k: cr.FinK(extra, x, fs, [A.Ag{Mv.Disp.q(p0), El.Quan.live(p0), t0}, A.Ag{Mv.Disp.q(p1), El.Quan.live(p1), t1}, A.Ag{Mv.Disp.q(p2), El.Quan.live(p2), t2}], L, 3n, s, b, rest, Q, H)) ->
+  Lg.Tot.with(R.Funcs(extra), cr.rbs4(rest), s, b, Q, H):
+  +funcs = R.Funcs(extra)
+  cr.when_f(funcs, cr.bguard(4), Mc.M.do([Mc.M.set(Mc.R.t2(), cr.bbit(3)), Cr.Cir.Stmt.make{Mc.R.wa(), cr.bhdr_e(), Mc.M.g(Mc.R.wargs()), Mc.M.g(Mc.R.cj()), Mc.M.c(0)}, Mc.M.set(Mc.R.wargs(), Mc.M.g(Mc.R.wa()))]), cr.rbs3(rest), s, b, Q, H, Cr.Cir.op.eval(Cr.Cir.Op.ge_u{}, cdv, 4), cr.eguard(s, 4, cdv, hrcd), hg4,
+    cr.when_t(funcs, cr.bguard(3), Mc.M.do([Mc.M.set(Mc.R.t2(), cr.bbit(2)), Cr.Cir.Stmt.make{Mc.R.wa(), cr.bhdr_e(), Mc.M.g(Mc.R.wargs()), Mc.M.g(Mc.R.cnew()), Mc.M.c(0)}, Mc.M.set(Mc.R.wargs(), Mc.M.g(Mc.R.wa()))]), cr.rbs2(rest), s, b, Q, H, Cr.Cir.op.eval(Cr.Cir.Op.ge_u{}, cdv, 3), cr.eguard(s, 3, cdv, hrcd), hg3,
+      cr.bpush(extra, x, s, L, [Hp.Rt{c0, 0n, t0}, Hp.Rt{c1, 0n, t1}], fs, 0, [], Mc.R.cnew(), c2, p2, t2, cr.bbit(2), b, Cr.Cir.Stmt.nop{}, (uu => Lg.Tot.with(funcs, cr.rbs2(rest), uu, b, Q, H)), H, {==},
+        cr.bytes_le(x, 1n+List.length(&2, U32, L), Nat.add(3n, List.length(&2, U32, L)), b, {N.le_add_l(2n, List.length(&2, U32, L)) : N.Le(1n+List.length(&2, U32, L), Nat.add(3n, List.length(&2, U32, L)))}, hbud),
+        {CD.cd.rot([Hp.Rt{c2, 0n, t2}, Hp.Rt{c0, 0n, t0}], x, s, L, [], Hp.Rt{c1, 0n, t1}, fs, [Hp.Ch{0, []}], {CD.cd.rot([Hp.Rt{c1, 0n, t1}, Hp.Rt{c2, 0n, t2}], x, s, L, [], Hp.Rt{c0, 0n, t0}, fs, [Hp.Ch{0, []}], hH) : {Hp.H(x, s, L, [Hp.Rt{c1, 0n, t1}, Hp.Rt{c2, 0n, t2}, Hp.Rt{c0, 0n, t0}], fs, [Hp.Ch{0, []}]) == True{} : Bool}}) : {Hp.H(x, s, L, [Hp.Rt{c2, 0n, t2}, Hp.Rt{c0, 0n, t0}, Hp.Rt{c1, 0n, t1}], fs, [Hp.Ch{0, []}]) == True{} : Bool}}, hr2, hrwa, cr.ebit(s, 2, ckv, Mc.Img.quan(Mv.Disp.q(p2)), hrck, hb2),
+        +z2 => +w2 => +hH2 => +hs2 => +hrwa2 => +hhw2 => +hst2 =>
+          +HS2 = MvC.cl.same_trans(s, s, z2, cr.bW(), MvC.cl.same_refl(s, cr.bW()), hs2)
+          +HW2 = MvC.cl.hw_trans(s, s, z2, Hp.Cx.fi(x), Nat.add(3n, List.length(&2, U32, L)), 1n+List.length(&2, U32, L), Nat.add(3n, List.length(&2, U32, L)), MvC.cl.hw_refl(s, Hp.Cx.fi(x), Nat.add(3n, List.length(&2, U32, L))), hhw2, MvC.cl.le_refl(Nat.add(3n, List.length(&2, U32, L))),
+            MvC.cl.fromT(Nat.is_le(1n+List.length(&2, U32, L), Nat.add(3n, List.length(&2, U32, L))), N.le_add_l(2n, List.length(&2, U32, L))))
+          +ST2 = MvC.cl.le_trans(Me.Stat(z2), Me.Stat(s), Me.Stat(s), hst2, MvC.cl.le_refl(Me.Stat(s)))
+          MvC.cl.tot_nop(funcs, z2, b, (uu => Lg.Tot.with(funcs, cr.rbs2(rest), uu, b, Q, H)), H,
+            cr.when_t(funcs, cr.bguard(2), Mc.M.do([Mc.M.set(Mc.R.t2(), cr.bbit(1)), Cr.Cir.Stmt.make{Mc.R.wa(), cr.bhdr_e(), Mc.M.g(Mc.R.wargs()), Mc.M.g(Mc.R.csrc()), Mc.M.c(0)}, Mc.M.set(Mc.R.wargs(), Mc.M.g(Mc.R.wa()))]), cr.rbs1(rest), z2, b, Q, H, Cr.Cir.op.eval(Cr.Cir.Op.ge_u{}, cdv, 2), cr.eguard(z2, 2, cdv, cr.bsreg(s, z2, Mc.R.cd(), cdv, HS2, {==}, hrcd)), hg2,
+              cr.bpush(extra, x, z2, Con{w2, L}, [Hp.Rt{c0, 0n, t0}], fs, w2, [A.Ag{Mv.Disp.q(p2), El.Quan.live(p2), t2}], Mc.R.csrc(), c1, p1, t1, cr.bbit(1), b, Cr.Cir.Stmt.nop{}, (uu => Lg.Tot.with(funcs, cr.rbs1(rest), uu, b, Q, H)), H, {==},
+                cr.bytes_le(x, 1n+List.length(&2, U32, Con{w2, L}), Nat.add(3n, List.length(&2, U32, L)), b, {N.le_add_l(1n, List.length(&2, U32, L)) : N.Le(1n+List.length(&2, U32, Con{w2, L}), Nat.add(3n, List.length(&2, U32, L)))}, hbud),
+                {CD.cd.rot([Hp.Rt{c1, 0n, t1}], x, z2, Con{w2, L}, [], Hp.Rt{c0, 0n, t0}, fs, [Hp.Ch{w2, [A.Ag{Mv.Disp.q(p2), El.Quan.live(p2), t2}]}], hH2) : {Hp.H(x, z2, Con{w2, L}, [Hp.Rt{c1, 0n, t1}, Hp.Rt{c0, 0n, t0}], fs, [Hp.Ch{w2, [A.Ag{Mv.Disp.q(p2), El.Quan.live(p2), t2}]}]) == True{} : Bool}}, cr.bsreg(s, z2, Mc.R.csrc(), c1, HS2, {==}, hr1), hrwa2, cr.ebit(z2, 1, ckv, Mc.Img.quan(Mv.Disp.q(p1)), cr.bsreg(s, z2, Mc.R.ck(), ckv, HS2, {==}, hrck), hb1),
+                +z1 => +w1 => +hH1 => +hs1 => +hrwa1 => +hhw1 => +hst1 =>
+                  +HS1 = MvC.cl.same_trans(s, z2, z1, cr.bW(), HS2, hs1)
+                  +HW1 = MvC.cl.hw_trans(s, z2, z1, Hp.Cx.fi(x), Nat.add(3n, List.length(&2, U32, L)), 1n+List.length(&2, U32, Con{w2, L}), Nat.add(3n, List.length(&2, U32, L)), HW2, hhw1, MvC.cl.le_refl(Nat.add(3n, List.length(&2, U32, L))),
+                    MvC.cl.fromT(Nat.is_le(1n+List.length(&2, U32, Con{w2, L}), Nat.add(3n, List.length(&2, U32, L))), N.le_add_l(1n, List.length(&2, U32, L))))
+                  +ST1 = MvC.cl.le_trans(Me.Stat(z1), Me.Stat(z2), Me.Stat(s), hst1, ST2)
+                  MvC.cl.tot_nop(funcs, z1, b, (uu => Lg.Tot.with(funcs, cr.rbs1(rest), uu, b, Q, H)), H,
+                    cr.bpush(extra, x, z1, Con{w1, Con{w2, L}}, [], fs, w1, [A.Ag{Mv.Disp.q(p1), El.Quan.live(p1), t1}, A.Ag{Mv.Disp.q(p2), El.Quan.live(p2), t2}], Mc.R.cs(), c0, p0, t0, cr.bbit0(), b, rest, Q, H, {==},
+                      cr.bytes_le(x, 1n+List.length(&2, U32, Con{w1, Con{w2, L}}), Nat.add(3n, List.length(&2, U32, L)), b, {N.le_add_l(0n, List.length(&2, U32, L)) : N.Le(1n+List.length(&2, U32, Con{w1, Con{w2, L}}), Nat.add(3n, List.length(&2, U32, L)))}, hbud),
+                      hH1, cr.bsreg(s, z1, Mc.R.cs(), c0, HS1, {==}, hr0), hrwa1, cr.ebit0(z1, ckv, Mc.Img.quan(Mv.Disp.q(p0)), cr.bsreg(s, z1, Mc.R.ck(), ckv, HS1, {==}, hrck), hb0),
+                      +z0 => +w0 => +hH0 => +hs0 => +hrwa0 => +hhw0 => +hst0 =>
+                        +HS0 = MvC.cl.same_trans(s, z1, z0, cr.bW(), HS1, hs0)
+                        +HW0 = MvC.cl.hw_trans(s, z1, z0, Hp.Cx.fi(x), Nat.add(3n, List.length(&2, U32, L)), 1n+List.length(&2, U32, Con{w1, Con{w2, L}}), Nat.add(3n, List.length(&2, U32, L)), HW1, hhw0, MvC.cl.le_refl(Nat.add(3n, List.length(&2, U32, L))),
+                          MvC.cl.fromT(Nat.is_le(1n+List.length(&2, U32, Con{w1, Con{w2, L}}), Nat.add(3n, List.length(&2, U32, L))), N.le_add_l(0n, List.length(&2, U32, L))))
+                        +ST0 = MvC.cl.le_trans(Me.Stat(z0), Me.Stat(z1), Me.Stat(s), hst0, ST1)
+                        k(z0, Con{w0, Con{w1, Con{w2, L}}}, w0, hH0, {MvC.cl.le_refl(List.length(&2, U32, Con{w0, Con{w1, Con{w2, L}}})) : {Nat.is_le(List.length(&2, U32, Con{w0, Con{w1, Con{w2, L}}}), Nat.add(3n, List.length(&2, U32, L))) == True{} : Bool}}, hrwa0, HS0, HW0, ST0)))))))))
+
+# the rebuild of 4 arguments
+def cr.rb4(+extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +s: Cr.Cir.State, +L: List<&2, U32>, +fs: List<&2, A.AF>,
+  +p0: Bk.Quan, +p1: Bk.Quan, +p2: Bk.Quan, +p3: Bk.Quan, +t0: Bk.Term, +t1: Bk.Term, +t2: Bk.Term, +t3: Bk.Term, +c0: U32, +c1: U32, +c2: U32, +c3: U32,
+  +ckv: U32, +cdv: U32, +b: Nat, +rest: Cr.Cir.Stmt, -Q: Cr.Cir.State -> Type, -H: U32 -> Cr.Cir.State -> Type,
+  +hH: {Hp.H(x, s, L, [Hp.Rt{c0, 0n, t0}, Hp.Rt{c1, 0n, t1}, Hp.Rt{c2, 0n, t2}, Hp.Rt{c3, 0n, t3}], fs, [Hp.Ch{0, []}]) == True{} : Bool},
+  +hr0: {Lg.Reg(s, Mc.R.cs()) == Some{c0} : Maybe<&2, U32>},
+  +hr1: {Lg.Reg(s, Mc.R.csrc()) == Some{c1} : Maybe<&2, U32>},
+  +hr2: {Lg.Reg(s, Mc.R.cnew()) == Some{c2} : Maybe<&2, U32>},
+  +hr3: {Lg.Reg(s, Mc.R.cj()) == Some{c3} : Maybe<&2, U32>},
+  +hrck: {Lg.Reg(s, Mc.R.ck()) == Some{ckv} : Maybe<&2, U32>},
+  +hrcd: {Lg.Reg(s, Mc.R.cd()) == Some{cdv} : Maybe<&2, U32>},
+  +hrwa: {Lg.Reg(s, Mc.R.wargs()) == Some{0} : Maybe<&2, U32>},
+  +hb0: {Cr.Cir.op.eval(Cr.Cir.Op.and{}, ckv, 1) == Mc.Img.quan(Mv.Disp.q(p0)) : U32},
+  +hb1: {Cr.Cir.op.eval(Cr.Cir.Op.and{}, Cr.Cir.op.eval(Cr.Cir.Op.shr_u{}, ckv, 1), 1) == Mc.Img.quan(Mv.Disp.q(p1)) : U32},
+  +hb2: {Cr.Cir.op.eval(Cr.Cir.Op.and{}, Cr.Cir.op.eval(Cr.Cir.Op.shr_u{}, ckv, 2), 1) == Mc.Img.quan(Mv.Disp.q(p2)) : U32},
+  +hb3: {Cr.Cir.op.eval(Cr.Cir.Op.and{}, Cr.Cir.op.eval(Cr.Cir.Op.shr_u{}, ckv, 3), 1) == Mc.Img.quan(Mv.Disp.q(p3)) : U32},
+  +hg4: {U32.is_zero(Cr.Cir.op.eval(Cr.Cir.Op.ge_u{}, cdv, 4)) == False{} : Bool},
+  +hg3: {U32.is_zero(Cr.Cir.op.eval(Cr.Cir.Op.ge_u{}, cdv, 3)) == False{} : Bool},
+  +hg2: {U32.is_zero(Cr.Cir.op.eval(Cr.Cir.Op.ge_u{}, cdv, 2)) == False{} : Bool},
+  +hbud: {Nat.is_le(I.Cells.bytes(Hp.Cx.fi(x), Nat.add(4n, List.length(&2, U32, L))), b) == True{} : Bool},
+  k: cr.FinK(extra, x, fs, [A.Ag{Mv.Disp.q(p0), El.Quan.live(p0), t0}, A.Ag{Mv.Disp.q(p1), El.Quan.live(p1), t1}, A.Ag{Mv.Disp.q(p2), El.Quan.live(p2), t2}, A.Ag{Mv.Disp.q(p3), El.Quan.live(p3), t3}], L, 4n, s, b, rest, Q, H)) ->
+  Lg.Tot.with(R.Funcs(extra), cr.rbs4(rest), s, b, Q, H):
+  +funcs = R.Funcs(extra)
+  cr.when_t(funcs, cr.bguard(4), Mc.M.do([Mc.M.set(Mc.R.t2(), cr.bbit(3)), Cr.Cir.Stmt.make{Mc.R.wa(), cr.bhdr_e(), Mc.M.g(Mc.R.wargs()), Mc.M.g(Mc.R.cj()), Mc.M.c(0)}, Mc.M.set(Mc.R.wargs(), Mc.M.g(Mc.R.wa()))]), cr.rbs3(rest), s, b, Q, H, Cr.Cir.op.eval(Cr.Cir.Op.ge_u{}, cdv, 4), cr.eguard(s, 4, cdv, hrcd), hg4,
+    cr.bpush(extra, x, s, L, [Hp.Rt{c0, 0n, t0}, Hp.Rt{c1, 0n, t1}, Hp.Rt{c2, 0n, t2}], fs, 0, [], Mc.R.cj(), c3, p3, t3, cr.bbit(3), b, Cr.Cir.Stmt.nop{}, (uu => Lg.Tot.with(funcs, cr.rbs3(rest), uu, b, Q, H)), H, {==},
+      cr.bytes_le(x, 1n+List.length(&2, U32, L), Nat.add(4n, List.length(&2, U32, L)), b, {N.le_add_l(3n, List.length(&2, U32, L)) : N.Le(1n+List.length(&2, U32, L), Nat.add(4n, List.length(&2, U32, L)))}, hbud),
+      {CD.cd.rot([Hp.Rt{c3, 0n, t3}, Hp.Rt{c0, 0n, t0}, Hp.Rt{c1, 0n, t1}], x, s, L, [], Hp.Rt{c2, 0n, t2}, fs, [Hp.Ch{0, []}], {CD.cd.rot([Hp.Rt{c2, 0n, t2}, Hp.Rt{c3, 0n, t3}, Hp.Rt{c0, 0n, t0}], x, s, L, [], Hp.Rt{c1, 0n, t1}, fs, [Hp.Ch{0, []}], {CD.cd.rot([Hp.Rt{c1, 0n, t1}, Hp.Rt{c2, 0n, t2}, Hp.Rt{c3, 0n, t3}], x, s, L, [], Hp.Rt{c0, 0n, t0}, fs, [Hp.Ch{0, []}], hH) : {Hp.H(x, s, L, [Hp.Rt{c1, 0n, t1}, Hp.Rt{c2, 0n, t2}, Hp.Rt{c3, 0n, t3}, Hp.Rt{c0, 0n, t0}], fs, [Hp.Ch{0, []}]) == True{} : Bool}}) : {Hp.H(x, s, L, [Hp.Rt{c2, 0n, t2}, Hp.Rt{c3, 0n, t3}, Hp.Rt{c0, 0n, t0}, Hp.Rt{c1, 0n, t1}], fs, [Hp.Ch{0, []}]) == True{} : Bool}}) : {Hp.H(x, s, L, [Hp.Rt{c3, 0n, t3}, Hp.Rt{c0, 0n, t0}, Hp.Rt{c1, 0n, t1}, Hp.Rt{c2, 0n, t2}], fs, [Hp.Ch{0, []}]) == True{} : Bool}}, hr3, hrwa, cr.ebit(s, 3, ckv, Mc.Img.quan(Mv.Disp.q(p3)), hrck, hb3),
+      +z3 => +w3 => +hH3 => +hs3 => +hrwa3 => +hhw3 => +hst3 =>
+        +HS3 = MvC.cl.same_trans(s, s, z3, cr.bW(), MvC.cl.same_refl(s, cr.bW()), hs3)
+        +HW3 = MvC.cl.hw_trans(s, s, z3, Hp.Cx.fi(x), Nat.add(4n, List.length(&2, U32, L)), 1n+List.length(&2, U32, L), Nat.add(4n, List.length(&2, U32, L)), MvC.cl.hw_refl(s, Hp.Cx.fi(x), Nat.add(4n, List.length(&2, U32, L))), hhw3, MvC.cl.le_refl(Nat.add(4n, List.length(&2, U32, L))),
+          MvC.cl.fromT(Nat.is_le(1n+List.length(&2, U32, L), Nat.add(4n, List.length(&2, U32, L))), N.le_add_l(3n, List.length(&2, U32, L))))
+        +ST3 = MvC.cl.le_trans(Me.Stat(z3), Me.Stat(s), Me.Stat(s), hst3, MvC.cl.le_refl(Me.Stat(s)))
+        MvC.cl.tot_nop(funcs, z3, b, (uu => Lg.Tot.with(funcs, cr.rbs3(rest), uu, b, Q, H)), H,
+          cr.when_t(funcs, cr.bguard(3), Mc.M.do([Mc.M.set(Mc.R.t2(), cr.bbit(2)), Cr.Cir.Stmt.make{Mc.R.wa(), cr.bhdr_e(), Mc.M.g(Mc.R.wargs()), Mc.M.g(Mc.R.cnew()), Mc.M.c(0)}, Mc.M.set(Mc.R.wargs(), Mc.M.g(Mc.R.wa()))]), cr.rbs2(rest), z3, b, Q, H, Cr.Cir.op.eval(Cr.Cir.Op.ge_u{}, cdv, 3), cr.eguard(z3, 3, cdv, cr.bsreg(s, z3, Mc.R.cd(), cdv, HS3, {==}, hrcd)), hg3,
+            cr.bpush(extra, x, z3, Con{w3, L}, [Hp.Rt{c0, 0n, t0}, Hp.Rt{c1, 0n, t1}], fs, w3, [A.Ag{Mv.Disp.q(p3), El.Quan.live(p3), t3}], Mc.R.cnew(), c2, p2, t2, cr.bbit(2), b, Cr.Cir.Stmt.nop{}, (uu => Lg.Tot.with(funcs, cr.rbs2(rest), uu, b, Q, H)), H, {==},
+              cr.bytes_le(x, 1n+List.length(&2, U32, Con{w3, L}), Nat.add(4n, List.length(&2, U32, L)), b, {N.le_add_l(2n, List.length(&2, U32, L)) : N.Le(1n+List.length(&2, U32, Con{w3, L}), Nat.add(4n, List.length(&2, U32, L)))}, hbud),
+              {CD.cd.rot([Hp.Rt{c2, 0n, t2}, Hp.Rt{c0, 0n, t0}], x, z3, Con{w3, L}, [], Hp.Rt{c1, 0n, t1}, fs, [Hp.Ch{w3, [A.Ag{Mv.Disp.q(p3), El.Quan.live(p3), t3}]}], {CD.cd.rot([Hp.Rt{c1, 0n, t1}, Hp.Rt{c2, 0n, t2}], x, z3, Con{w3, L}, [], Hp.Rt{c0, 0n, t0}, fs, [Hp.Ch{w3, [A.Ag{Mv.Disp.q(p3), El.Quan.live(p3), t3}]}], hH3) : {Hp.H(x, z3, Con{w3, L}, [Hp.Rt{c1, 0n, t1}, Hp.Rt{c2, 0n, t2}, Hp.Rt{c0, 0n, t0}], fs, [Hp.Ch{w3, [A.Ag{Mv.Disp.q(p3), El.Quan.live(p3), t3}]}]) == True{} : Bool}}) : {Hp.H(x, z3, Con{w3, L}, [Hp.Rt{c2, 0n, t2}, Hp.Rt{c0, 0n, t0}, Hp.Rt{c1, 0n, t1}], fs, [Hp.Ch{w3, [A.Ag{Mv.Disp.q(p3), El.Quan.live(p3), t3}]}]) == True{} : Bool}}, cr.bsreg(s, z3, Mc.R.cnew(), c2, HS3, {==}, hr2), hrwa3, cr.ebit(z3, 2, ckv, Mc.Img.quan(Mv.Disp.q(p2)), cr.bsreg(s, z3, Mc.R.ck(), ckv, HS3, {==}, hrck), hb2),
+              +z2 => +w2 => +hH2 => +hs2 => +hrwa2 => +hhw2 => +hst2 =>
+                +HS2 = MvC.cl.same_trans(s, z3, z2, cr.bW(), HS3, hs2)
+                +HW2 = MvC.cl.hw_trans(s, z3, z2, Hp.Cx.fi(x), Nat.add(4n, List.length(&2, U32, L)), 1n+List.length(&2, U32, Con{w3, L}), Nat.add(4n, List.length(&2, U32, L)), HW3, hhw2, MvC.cl.le_refl(Nat.add(4n, List.length(&2, U32, L))),
+                  MvC.cl.fromT(Nat.is_le(1n+List.length(&2, U32, Con{w3, L}), Nat.add(4n, List.length(&2, U32, L))), N.le_add_l(2n, List.length(&2, U32, L))))
+                +ST2 = MvC.cl.le_trans(Me.Stat(z2), Me.Stat(z3), Me.Stat(s), hst2, ST3)
+                MvC.cl.tot_nop(funcs, z2, b, (uu => Lg.Tot.with(funcs, cr.rbs2(rest), uu, b, Q, H)), H,
+                  cr.when_t(funcs, cr.bguard(2), Mc.M.do([Mc.M.set(Mc.R.t2(), cr.bbit(1)), Cr.Cir.Stmt.make{Mc.R.wa(), cr.bhdr_e(), Mc.M.g(Mc.R.wargs()), Mc.M.g(Mc.R.csrc()), Mc.M.c(0)}, Mc.M.set(Mc.R.wargs(), Mc.M.g(Mc.R.wa()))]), cr.rbs1(rest), z2, b, Q, H, Cr.Cir.op.eval(Cr.Cir.Op.ge_u{}, cdv, 2), cr.eguard(z2, 2, cdv, cr.bsreg(s, z2, Mc.R.cd(), cdv, HS2, {==}, hrcd)), hg2,
+                    cr.bpush(extra, x, z2, Con{w2, Con{w3, L}}, [Hp.Rt{c0, 0n, t0}], fs, w2, [A.Ag{Mv.Disp.q(p2), El.Quan.live(p2), t2}, A.Ag{Mv.Disp.q(p3), El.Quan.live(p3), t3}], Mc.R.csrc(), c1, p1, t1, cr.bbit(1), b, Cr.Cir.Stmt.nop{}, (uu => Lg.Tot.with(funcs, cr.rbs1(rest), uu, b, Q, H)), H, {==},
+                      cr.bytes_le(x, 1n+List.length(&2, U32, Con{w2, Con{w3, L}}), Nat.add(4n, List.length(&2, U32, L)), b, {N.le_add_l(1n, List.length(&2, U32, L)) : N.Le(1n+List.length(&2, U32, Con{w2, Con{w3, L}}), Nat.add(4n, List.length(&2, U32, L)))}, hbud),
+                      {CD.cd.rot([Hp.Rt{c1, 0n, t1}], x, z2, Con{w2, Con{w3, L}}, [], Hp.Rt{c0, 0n, t0}, fs, [Hp.Ch{w2, [A.Ag{Mv.Disp.q(p2), El.Quan.live(p2), t2}, A.Ag{Mv.Disp.q(p3), El.Quan.live(p3), t3}]}], hH2) : {Hp.H(x, z2, Con{w2, Con{w3, L}}, [Hp.Rt{c1, 0n, t1}, Hp.Rt{c0, 0n, t0}], fs, [Hp.Ch{w2, [A.Ag{Mv.Disp.q(p2), El.Quan.live(p2), t2}, A.Ag{Mv.Disp.q(p3), El.Quan.live(p3), t3}]}]) == True{} : Bool}}, cr.bsreg(s, z2, Mc.R.csrc(), c1, HS2, {==}, hr1), hrwa2, cr.ebit(z2, 1, ckv, Mc.Img.quan(Mv.Disp.q(p1)), cr.bsreg(s, z2, Mc.R.ck(), ckv, HS2, {==}, hrck), hb1),
+                      +z1 => +w1 => +hH1 => +hs1 => +hrwa1 => +hhw1 => +hst1 =>
+                        +HS1 = MvC.cl.same_trans(s, z2, z1, cr.bW(), HS2, hs1)
+                        +HW1 = MvC.cl.hw_trans(s, z2, z1, Hp.Cx.fi(x), Nat.add(4n, List.length(&2, U32, L)), 1n+List.length(&2, U32, Con{w2, Con{w3, L}}), Nat.add(4n, List.length(&2, U32, L)), HW2, hhw1, MvC.cl.le_refl(Nat.add(4n, List.length(&2, U32, L))),
+                          MvC.cl.fromT(Nat.is_le(1n+List.length(&2, U32, Con{w2, Con{w3, L}}), Nat.add(4n, List.length(&2, U32, L))), N.le_add_l(1n, List.length(&2, U32, L))))
+                        +ST1 = MvC.cl.le_trans(Me.Stat(z1), Me.Stat(z2), Me.Stat(s), hst1, ST2)
+                        MvC.cl.tot_nop(funcs, z1, b, (uu => Lg.Tot.with(funcs, cr.rbs1(rest), uu, b, Q, H)), H,
+                          cr.bpush(extra, x, z1, Con{w1, Con{w2, Con{w3, L}}}, [], fs, w1, [A.Ag{Mv.Disp.q(p1), El.Quan.live(p1), t1}, A.Ag{Mv.Disp.q(p2), El.Quan.live(p2), t2}, A.Ag{Mv.Disp.q(p3), El.Quan.live(p3), t3}], Mc.R.cs(), c0, p0, t0, cr.bbit0(), b, rest, Q, H, {==},
+                            cr.bytes_le(x, 1n+List.length(&2, U32, Con{w1, Con{w2, Con{w3, L}}}), Nat.add(4n, List.length(&2, U32, L)), b, {N.le_add_l(0n, List.length(&2, U32, L)) : N.Le(1n+List.length(&2, U32, Con{w1, Con{w2, Con{w3, L}}}), Nat.add(4n, List.length(&2, U32, L)))}, hbud),
+                            hH1, cr.bsreg(s, z1, Mc.R.cs(), c0, HS1, {==}, hr0), hrwa1, cr.ebit0(z1, ckv, Mc.Img.quan(Mv.Disp.q(p0)), cr.bsreg(s, z1, Mc.R.ck(), ckv, HS1, {==}, hrck), hb0),
+                            +z0 => +w0 => +hH0 => +hs0 => +hrwa0 => +hhw0 => +hst0 =>
+                              +HS0 = MvC.cl.same_trans(s, z1, z0, cr.bW(), HS1, hs0)
+                              +HW0 = MvC.cl.hw_trans(s, z1, z0, Hp.Cx.fi(x), Nat.add(4n, List.length(&2, U32, L)), 1n+List.length(&2, U32, Con{w1, Con{w2, Con{w3, L}}}), Nat.add(4n, List.length(&2, U32, L)), HW1, hhw0, MvC.cl.le_refl(Nat.add(4n, List.length(&2, U32, L))),
+                                MvC.cl.fromT(Nat.is_le(1n+List.length(&2, U32, Con{w1, Con{w2, Con{w3, L}}}), Nat.add(4n, List.length(&2, U32, L))), N.le_add_l(0n, List.length(&2, U32, L))))
+                              +ST0 = MvC.cl.le_trans(Me.Stat(z0), Me.Stat(z1), Me.Stat(s), hst0, ST1)
+                              k(z0, Con{w0, Con{w1, Con{w2, Con{w3, L}}}}, w0, hH0, {MvC.cl.le_refl(List.length(&2, U32, Con{w0, Con{w1, Con{w2, Con{w3, L}}}})) : {Nat.is_le(List.length(&2, U32, Con{w0, Con{w1, Con{w2, Con{w3, L}}}}), Nat.add(4n, List.length(&2, U32, L))) == True{} : Bool}}, hrwa0, HS0, HW0, ST0)))))))))))
+
 # arm 4 (BAILOUT): the arguments rebuilt, then M.call
 def cr.sw_b(+extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +st: Cr.Cir.State, +s0: A.AS, +q: Bk.Quan, +g: Bk.Term, +a: Bk.Term, +fs: List<&2, A.AF>,
   +Lr: List<&2, U32>, +cap: Nat, +b: Nat,

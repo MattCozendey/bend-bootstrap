@@ -73,8 +73,7 @@ def stm.ScOk(+x: Hp.Cx, +meta: Mc.Img.Trie, +k: Nat, +nr: Nat, +st: Cr.Cir.State
       +c = Lg.St.reg(st, r)
       SS.EnvRegValid(k, nr, r) && Hp.V.in(x, st, L, c) &&
         SS.V.held.at(x, meta, st, c, 0n, v) &&
-        Hp.V.all.in(Hp.V.cells(U32.to_nat(Lg.St.next(st)), Lg.St.cells(st), c), x, st, L) &&
-        (Bool.not(El.Quan.live(q)) || El.Eval.vals(Hp.Cx.ds(x), v, False{}))
+        Hp.V.all.in(Hp.V.cells(U32.to_nat(Lg.St.next(st)), Lg.St.cells(st), c), x, st, L)
     case Cg.Cg.Scrut.nat_rem{+r, +sub}:
       +c = Lg.St.reg(st, r)
       SS.ScrutValOk(x, meta, k, nr, st, L, Cg.Cg.Scrut.nat_rem{r, sub}, v) && El.Quan.live(q) &&
@@ -128,6 +127,10 @@ def stm.ScRt1(s: Cg.Cg.Scrut, +st: Cr.Cir.State, +rs: List<&2, Hp.Rt>) -> Bool:
       stm.RtInB(rs, st, Lg.St.reg(st, r))
     case Cg.Cg.Scrut.nat_rem{+r, _}:
       stm.RtInB(rs, st, Lg.St.reg(st, r))
+    case Cg.Cg.Scrut.con_pair{+rh, +rt}:
+      stm.RtInB(rs, st, Lg.St.reg(st, rh)) && stm.RtInB(rs, st, Lg.St.reg(st, rt))
+    case Cg.Cg.Scrut.con_tail{+rt}:
+      stm.RtInB(rs, st, Lg.St.reg(st, rt))
     case _:
       True{}
 
@@ -137,6 +140,36 @@ def stm.ScRt(ss: List<&2, STM.Sc>, +st: Cr.Cir.State, +rs: List<&2, Hp.Rt>) -> B
       True{}
     case Con{STM.Sc{s, _, _}, rest}:
       stm.ScRt1(s, st, rs) && stm.ScRt(rest, st, rs)
+
+# RtIn back to its Bool form
+def stm.rtinb_of(rs: List<&2, Hp.Rt>, +st: Cr.Cir.State, +c: U32, h: SE.se.RtIn(rs, st, c)) ->
+  {stm.RtInB(rs, st, c) == True{} : Bool}:
+  match rs:
+    case Nil{}:
+      Empty.absurd({stm.RtInB(Nil{}, st, c) == True{} : Bool}, h)
+    case Con{Hp.Rt{+c0, +d0, +t0}, +rest}:
+      match h:
+        case Inl{e}:
+          K.bool.or_l(SE.se.Sub(Hp.V.cells(U32.to_nat(Lg.St.next(st)), Lg.St.cells(st), c),
+            Hp.V.cells(U32.to_nat(Lg.St.next(st)), Lg.St.cells(st), c0)), stm.RtInB(rest, st, c), e)
+        case Inr{h2}:
+          K.bool.or_r(SE.se.Sub(Hp.V.cells(U32.to_nat(Lg.St.next(st)), Lg.St.cells(st), c),
+            Hp.V.cells(U32.to_nat(Lg.St.next(st)), Lg.St.cells(st), c0)), stm.RtInB(rest, st, c), stm.rtinb_of(rest, st, c, h2))
+
+# a live cell scrutinee holds a value (a cell may stand for a dead param)
+def stm.ScVal1(+ds: List<&2, Bk.Def>, s: Cg.Cg.Scrut, +q: Bk.Quan, +v: Bk.Term) -> Bool:
+  match s:
+    case Cg.Cg.Scrut.cell{_}:
+      Bool.not(El.Quan.live(q)) || El.Eval.vals(ds, v, False{})
+    case _:
+      True{}
+
+def stm.ScVals(+ds: List<&2, Bk.Def>, ss: List<&2, STM.Sc>) -> Bool:
+  match ss:
+    case Nil{}:
+      True{}
+    case Con{STM.Sc{s, +q, +v}, rest}:
+      stm.ScVal1(ds, s, q, v) && stm.ScVals(ds, rest)
 
 # the names of a case tree (ExprNamesOk at the leaves, and the labels of the Mat keys)
 def stm.NamesOk(+ks: List<&2, List<&2, Word(8n)>>, t: Bk.Term) -> Bool:
@@ -167,18 +200,22 @@ def stm.Pre(
   SX.sx.Pre(x, meta, nregs, Lg.St.cells(st), ctx, nr, mr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, bd) &&
     stm.ScsOk(x, meta, Cg.Cg.ctx.arity(ctx), nr, st, L, ss) &&
     Nat.is_le(next_p, Cg.Cg.ctx.arity(ctx)) &&
-    SS.LiveVarsOk(es, t, 0n) && stm.NamesOk(Hp.Cx.ks(x), t) &&
+    ((SS.LiveVarsOk(es, t, 0n) && stm.ScVals(Hp.Cx.ds(x), ss)) || SG.tg5.Ef(t, List.length(&2, STM.Sc, ss))) &&
+    stm.NamesOk(Hp.Cx.ks(x), t) &&
     (SG.tg5.Sg(t, List.length(&2, STM.Sc, ss), SS.ArgsDrop(next_p, p_args)) || Nat.is_le(Cg.Cg.ctx.arity(ctx), next_p)) &&
     stm.ScRt(ss, st, SX.sx.Roots(st, os, p_args, rs_caller))
 
 # r2 (a node's walk) is r1 (the body's walk), or r1's leaf runs on (>= 1 Eval step) to r2's
-# leaf, or gets stuck where r2 has no walk (the leaf Ann/Let of a walk is a node of Cg.tree)
+# leaf, or gets stuck where r2 has no walk (the leaf Ann/Let of a walk is a node of Cg.tree);
+# a waiting r2 (below an Ann) asks nothing: no leaf of Cg.tree has a waiting walk
 def stm.Rch1(+ds: List<&2, Bk.Def>, r1: Maybe<Maybe<Bk.Term>>, r2: Maybe<Maybe<Bk.Term>>) -> Type:
   match r1 r2:
     case Some{Some{+u1}} Some{Some{+u2}}:
       Pr.Steps(ds, u1, u2)
     case Some{Some{+u1}} None{}:
       SS.Eval.stuck(ds, u1)
+    case Some{Some{_}} Some{None{}}:
+      Unit
     case _ _:
       Empty
 
@@ -191,10 +228,19 @@ def stm.W(+ds: List<&2, Bk.Def>, +t: Bk.Term, +es: List<&2, SS.EnvItem>, +ss: Li
   stm.Rch(ds, El.Eval.walk(sbody, Nil{}, p_args),
     El.Eval.walk(t, SS.EnvItems.terms(es), List.append(&2, El.Arg, stm.args(ss), SS.ArgsDrop(next_p, p_args))))
 
-# a node's walk premise: W, or (in a sub-tree that sig.go reads as `any`) the call is stuck
+# the call runs (>= 1 Eval step) to the node's own term (below an Ann, a Let or an App that
+# Cg.tree goes on into, where the walk has stopped)
+def stm.Fwd(+ds: List<&2, Bk.Def>, +t: Bk.Term, +es: List<&2, SS.EnvItem>, +ss: List<&2, STM.Sc>, +next_p: Nat,
+  +p_args: List<&2, El.Arg>, +sk: List<&2, Word(8n)>) -> Type:
+  Pr.Steps(ds, SS.CallTerm(sk, p_args),
+    El.Term.spine(List.append(&2, El.Arg, stm.args(ss), SS.ArgsDrop(next_p, p_args)), El.Term.subst(t, SS.EnvItems.terms(es), 0n)))
+
+# a node's walk premise: W or Fwd, with the Eval facts of the env and scrutinees (LiveVarsOk, ScVals);
+# or (in a sub-tree that sig.go reads as `any`) the call is stuck
 def stm.W2(+ds: List<&2, Bk.Def>, +t: Bk.Term, +es: List<&2, SS.EnvItem>, +ss: List<&2, STM.Sc>, +next_p: Nat,
   +p_args: List<&2, El.Arg>, +sbody: Bk.Term, +sk: List<&2, Word(8n)>) -> Type:
-  Or(stm.W(ds, t, es, ss, next_p, p_args, sbody),
+  Or(Or(stm.W(ds, t, es, ss, next_p, p_args, sbody), stm.Fwd(ds, t, es, ss, next_p, p_args, sk)) &
+      {SS.LiveVarsOk(es, t, 0n) && stm.ScVals(ds, ss) == True{} : Bool},
     SS.Eval.stuck(ds, SS.CallTerm(sk, p_args)) & {SG.tg5.Ef(t, List.length(&2, STM.Sc, ss)) == True{} : Bool})
 
 # =============================================================================
@@ -480,7 +526,7 @@ type STM.NP<+x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +ctx: Cg.Cg.Ctx, +nr: Na
     pp: STM.PP<x, meta, nregs, ctx, nr, mr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, bd>,
     hss: {stm.ScsOk(x, meta, Cg.Cg.ctx.arity(ctx), nr, st, L, ss) == True{} : Bool},
     hnp: {Nat.is_le(next_p, Cg.Cg.ctx.arity(ctx)) == True{} : Bool},
-    hlv: {SS.LiveVarsOk(es, t, 0n) == True{} : Bool},
+    hlv: {(SS.LiveVarsOk(es, t, 0n) && stm.ScVals(Hp.Cx.ds(x), ss)) || SG.tg5.Ef(t, List.length(&2, STM.Sc, ss)) == True{} : Bool},
     hnm: {stm.NamesOk(Hp.Cx.ks(x), t) == True{} : Bool},
     hsg: {SG.tg5.Sg(t, List.length(&2, STM.Sc, ss), SS.ArgsDrop(next_p, p_args)) || Nat.is_le(Cg.Cg.ctx.arity(ctx), next_p) == True{} : Bool},
     hsr: {stm.ScRt(ss, st, SX.sx.Roots(st, os, p_args, rs_caller)) == True{} : Bool}}
@@ -503,7 +549,7 @@ def stm.np(
   +p1 = SX.sx.Pre(x, meta, nregs, Lg.St.cells(st), ctx, nr, mr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, bd)
   +p2 = stm.ScsOk(x, meta, ar, nr, st, L, ss)
   +p3 = Nat.is_le(next_p, ar)
-  +p4 = SS.LiveVarsOk(es, t, 0n)
+  +p4 = (SS.LiveVarsOk(es, t, 0n) && stm.ScVals(Hp.Cx.ds(x), ss)) || SG.tg5.Ef(t, List.length(&2, STM.Sc, ss))
   +p5 = stm.NamesOk(Hp.Cx.ks(x), t)
   +p6 = SG.tg5.Sg(t, List.length(&2, STM.Sc, ss), SS.ArgsDrop(next_p, p_args)) || Nat.is_le(ar, next_p)
   +p7 = stm.ScRt(ss, st, SX.sx.Roots(st, os, p_args, rs_caller))

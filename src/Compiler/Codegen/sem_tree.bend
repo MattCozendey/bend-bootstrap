@@ -3410,16 +3410,11 @@ def st.vmf_keep(+x: Hp.Cx, +meta: Mc.Img.Trie, +st0: Cr.Cir.State, +s: Cr.Cir.St
     K.bool.and_i(VM.MetaPrimOkB(x, meta), VM.RefMetaOkB(x, meta, Lg.St.cells(s)), hmp, rm1),
     st.cg_agree(x, Lg.St.cells(st0), Lg.St.cells(s), st.im307(x, meta, Lg.St.cells(st0), rm0), ic0, hag))
 
-# OPEN (sxroom): a compiled body has at most 64 registers. Cg sets no such limit
-# yet (proposed: Cg.compile_def.built commits only if nat_max(mr, first(ar)) <= 64).
-def st.funcok_nregs(+nregs: Nat) -> {Nat.is_le(nregs, 64n) == True{} : Bool}:
-  ?TODO
-
 # BodyOk's Room premise: FRoom gives no caller roots
 def st.funcok_room(+x: Hp.Cx, +nregs: Nat, +ar: Nat, +rs_caller: List<&2, Hp.Rt>, +fs: List<&2, A.AF>, bd: SS.Bound,
-  hfr: SS.FRoom(x, rs_caller, fs, bd)) ->
+  hfr: SS.FRoom(x, rs_caller, fs, bd), +hn: {Nat.is_le(nregs, 64n) == True{} : Bool}) ->
   {Nat.is_le(Nat.add(Nat.add(Nat.add(List.length(&2, SS.OwnItem, Nil{}), ar), List.length(&2, Hp.Rt, rs_caller)), nregs), Nat.add(64n, Cg.Cg.r.first(ar))) == True{} : Bool}:
-  SS.FRoom.room(x, ar, rs_caller, fs, bd, nregs, hfr, st.funcok_nregs(nregs))
+  SS.FRoom.room(x, ar, rs_caller, fs, bd, nregs, hfr, hn)
 
 # VmF only reads the cells, which st.with_regs keeps
 def st.vmf_with_regs(+x: Hp.Cx, +meta: Mc.Img.Trie, st: Cr.Cir.State, +regs2: List<&2, U32>,
@@ -4961,6 +4956,7 @@ def st.wrap_body_ok(
   +x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>,
   +nregs: Nat, +sk: List<&2, Word(8n)>, +ar: Nat, +qm: U32, ul: Bool, +body: Cr.Cir.Stmt,
   +hnregs: {Nat.is_le(Cg.Cg.r.first(ar), nregs) == True{} : Bool},
+  +hn64: {Nat.is_le(nregs, 64n) == True{} : Bool},
   hboks: @+n:Nat -> st.Copies(BodyOk(x, meta, extra, nregs, sk, ar, qm, ul, body), n)
 ) -> SS.FuncOk(x, meta, extra,
        Cr.Cir.Func{ar, nregs, Cg.Cg.wrap_body(ar, ul, body), [Mc.M.g(Cg.Cg.r.st(ar)), Mc.M.g(Cg.Cg.r.res(ar))], [0, 0]},
@@ -4979,7 +4975,7 @@ def st.wrap_body_ok(
             hfr => hfr2 =>
           st.wrap_body_noloop(x, meta, extra, nregs, sk, ar, qm, body, hnregs,
             st.copies_one(BodyOk(x, meta, extra, nregs, sk, ar, qm, False{}, body), hboks(1n)), st, L, p_args, rs_caller, sp, fs, bd, hpar, hh0, tb0, hfr,
-            st.funcok_room(x, nregs, ar, rs_caller, fs, bd, hfr2), hvmf)))))
+            st.funcok_room(x, nregs, ar, rs_caller, fs, bd, hfr2, hn64), hvmf)))))
     case True{}:
       +hhead : {Nat.is_eq(ar, ar) && Nat.is_le(Cg.Cg.r.first(ar), nregs) && Nat.is_eq(2n, 2n) && True{} == True{} : Bool} =
         K.bool.and_i(Nat.is_eq(ar, ar) && Nat.is_le(Cg.Cg.r.first(ar), nregs) && True{}, True{},
@@ -4992,7 +4988,7 @@ def st.wrap_body_ok(
               st2 => SS.FuncPost(x, meta, nregs, sk, ar, st, p_args, rs_caller, sp, fs, bd, st2)),
             hfr => hfr2 =>
           st.wrap_body_loop(x, meta, extra, nregs, sk, ar, qm, body, hnregs, hboks, st, L, p_args, rs_caller, sp, fs, bd, hpar, hh0, tb0, hfr,
-            st.funcok_room(x, nregs, ar, rs_caller, fs, bd, hfr2), hvmf)))))
+            st.funcok_room(x, nregs, ar, rs_caller, fs, bd, hfr2, hn64), hvmf)))))
 
 # =============================================================================
 # Section 4: Cg.make_dispatch -> SS.DispatchSpec & SS.DispatchOk

@@ -365,11 +365,11 @@ def sb.com.built(
       +bud1 = Cg.Cg.spend.stmt(wrapped, Cg.Cg.spend.nat(15n, bud))
       +info = Cg.Cg.pack_info(cid, ar, qm, dp, Bool.not(ue), hnt)
       +r : SL.SL.Req = SL.SL.Req{cid, k, ar, Cg.Cg.info.qmask(info), ul, body, mr}
-      ST.st.or_elim({SL.sl.collect.commit(U32.is_ne(bud1, 0), r, reqs) == reqs : List<&2, SL.SL.Req>},
-        {SL.sl.collect.commit(U32.is_ne(bud1, 0), r, reqs) == List.append(&2, SL.SL.Req, reqs, Con{r, Nil{}}) : List<&2, SL.SL.Req>},
-        Or({SL.sl.collect.commit(U32.is_ne(bud1, 0), r, reqs) == reqs : List<&2, SL.SL.Req>},
-          SBT.Com<k, v, at, ids, refs, rc, consts, cid, seen, cg, meta, reqs, SL.sl.collect.commit(U32.is_ne(bud1, 0), r, reqs)>),
-        sb.com.commit(U32.is_ne(bud1, 0), r, reqs),
+      ST.st.or_elim({SL.sl.collect.commit(U32.is_ne(bud1, 0) && Nat.is_le(Cg.Cg.nat_max(mr, Cg.Cg.r.first(ar)), 64n), r, reqs) == reqs : List<&2, SL.SL.Req>},
+        {SL.sl.collect.commit(U32.is_ne(bud1, 0) && Nat.is_le(Cg.Cg.nat_max(mr, Cg.Cg.r.first(ar)), 64n), r, reqs) == List.append(&2, SL.SL.Req, reqs, Con{r, Nil{}}) : List<&2, SL.SL.Req>},
+        Or({SL.sl.collect.commit(U32.is_ne(bud1, 0) && Nat.is_le(Cg.Cg.nat_max(mr, Cg.Cg.r.first(ar)), 64n), r, reqs) == reqs : List<&2, SL.SL.Req>},
+          SBT.Com<k, v, at, ids, refs, rc, consts, cid, seen, cg, meta, reqs, SL.sl.collect.commit(U32.is_ne(bud1, 0) && Nat.is_le(Cg.Cg.nat_max(mr, Cg.Cg.r.first(ar)), 64n), r, reqs)>),
+        sb.com.commit(U32.is_ne(bud1, 0) && Nat.is_le(Cg.Cg.nat_max(mr, Cg.Cg.r.first(ar)), 64n), r, reqs),
         e => Inl{e},
         e => Inr{SBT.Com{ar, qm, dp, cf, ue, ul, hnt, body, mr, hsig, htree, hnd, hlt, htk, e}})
 
@@ -470,7 +470,7 @@ def sb.seen.built(
       +fn : Cr.Cir.Func = Cr.Cir.Func{ar, Cg.Cg.nat_max(mr, Cg.Cg.r.first(ar)), wrapped,
         [Mc.M.g(Cg.Cg.r.st(ar)), Mc.M.g(Cg.Cg.r.res(ar))], [0, 0]}
       +info = Cg.Cg.pack_info(cid, ar, qm, dp, Bool.not(ue), hnt)
-      sb.seen.commit(U32.is_ne(bud1, 0), cid, bud, bud1, seen, cg, meta, funcs, k, info, smeta, fn, ar)
+      sb.seen.commit(U32.is_ne(bud1, 0) && Nat.is_le(Cg.Cg.nat_max(mr, Cg.Cg.r.first(ar)), 64n), cid, bud, bud1, seen, cg, meta, funcs, k, info, smeta, fn, ar)
 
 def sb.seen.sig(
   sr: Cg.Cg.SigRes, +k: List<&2, Word(8n)>, +v: Bk.Term, +at: U32,
@@ -868,7 +868,7 @@ def sb.cgkey(
       +hlt : {Nat.is_lt(j, i) == True{} : Bool} = (%elen : {Nat.is_lt(j, _) == True{} : Bool}; hlt0)
       +hgF = sb.prefix.get(reqs, FIN, hpf, j, r2, a7)
       +hfF : SL.sl.Facts(FIN, k, info, r2) = (a1, (a2, (a3, (a4, (a5, (a6, (hgF, a8)))))))
-      hrok = SL.sl.reqok.of_body(x, meta, SL.sl.extra(ds), r2, g(j, r2, hgF, hlt))
+      hrok = SL.sl.reqok.of_body(x, meta, SL.sl.extra(ds), r2, g(j, r2, hgF, hlt), SL.sl.allregs.get(FIN, j, r2, SL.sl.allregs.reqs(ds), hgF))
       da = sb.perkey.f(x, meta, SL.sl.fs(ds), Mc.Img.Trie.none{}, FIN, sb.efs(ds), k, Cg.Cg.info.id(info),
         Cg.Cg.info.arity(info), Cg.Cg.info.qmask(info), info, {==}, K.nat.is_eq_refl(Cg.Cg.info.arity(info)),
         ST.st.u32_eq_refl(Cg.Cg.info.qmask(info)), r2, hfF, hrok)

@@ -4081,7 +4081,7 @@ law se.op.dec_one:
       {SS.SameFixed(st, st2) && I.ImgOK.agree(x, Lg.St.cells(st), Lg.St.cells(st2)) == True{} : Bool} &
       (&L2:List<&2, U32> ->
         {SS.CgH(x, meta, nregs, st2, L2, rs, sp, fs, []) &&
-          SS.FrameBelow(st, st2, nr, []) && SS.MemOk(x, st, st2, L2, bd) == True{} : Bool}))
+          SS.FrameBelow(st, st2, nr, []) && SS.MemOk(x, st, st2, L2, bd) && SS.Kept(st, st2, rs) == True{} : Bool}))
 
 law se.op.check_q2:
   for +x: Hp.Cx
@@ -4124,7 +4124,8 @@ law se.op.check_q2:
              Con{Hp.Rt{Lg.St.reg(st2, rv), 0n, vv},
                List.append(&2, Hp.Rt, SS.OwnItems.rts(st, os), List.append(&2, Hp.Rt, SS.ParamRts(st, p_args), rs_caller))},
              sp, fs, []) &&
-           SS.FrameBelow(st, st2, nr, []) && SS.MemOk(x, st, st2, L, bd) == True{} : Bool},
+           SS.FrameBelow(st, st2, nr, []) && SS.MemOk(x, st, st2, L, bd) &&
+           SS.Kept(st, st2, List.append(&2, Hp.Rt, SS.OwnItems.rts(st, os), List.append(&2, Hp.Rt, SS.ParamRts(st, p_args), rs_caller))) == True{} : Bool},
          &L2:List<&2, U32> ->
            {U32.is_eq(Lg.St.reg(st2, Cg.Cg.r.st(ar)), 3) && U32.is_zero(Lg.St.reg(st2, Cg.Cg.r.cont(ar))) &&
              Bool.not(El.Term.is_data(vv)) &&
@@ -6386,6 +6387,38 @@ def se.kept.trans(+x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +st1: Cr.Cir.State
     (%Er : {Hp.Agree(_, k2, k3) == True{} : Bool}; a23)
   K.bool.and_i(Hp.Agree(Hp.Rts.cells(rs, st1), k1, k3), U32.is_le(n1, n3),
     Hp.agree.trans(Hp.Rts.cells(rs, st1), k1, k2, k3, a12, a23b), LgP.lg.u32.le_trans(n1, n2, n3, l12, l23))
+
+# kept.trans with the Rts of the roots at st1 given directly
+def se.kept.trans_r(+x: Hp.Cx, +meta: Mc.Img.Trie, +st1: Cr.Cir.State, +st2: Cr.Cir.State, +st3: Cr.Cir.State,
+  +rs: List<&2, Hp.Rt>,
+  +hrts: {SS.Rts(rs, x, meta, st1) == True{} : Bool},
+  +h12: {SS.Kept(st1, st2, rs) == True{} : Bool},
+  +h23: {SS.Kept(st2, st3, rs) == True{} : Bool}) -> {SS.Kept(st1, st3, rs) == True{} : Bool}:
+  +hle = se.kept.hle(st1, st2, rs, h12)
+  +k1 = SS.KCells(Lg.St.cells(st1))
+  +k2 = SS.KCells(Lg.St.cells(st2))
+  +k3 = SS.KCells(Lg.St.cells(st3))
+  +n1 = Lg.St.next(st1)
+  +n2 = Lg.St.next(st2)
+  +n3 = Lg.St.next(st3)
+  +a12 = K.bool.and_l(Hp.Agree(Hp.Rts.cells(rs, st1), k1, k2), U32.is_le(n1, n2), h12)
+  +l12 = K.bool.and_r(Hp.Agree(Hp.Rts.cells(rs, st1), k1, k2), U32.is_le(n1, n2), h12)
+  +a23 = K.bool.and_l(Hp.Agree(Hp.Rts.cells(rs, st2), k2, k3), U32.is_le(n2, n3), h23)
+  +l23 = K.bool.and_r(Hp.Agree(Hp.Rts.cells(rs, st2), k2, k3), U32.is_le(n2, n3), h23)
+  +Er = se.rts_cells.kept(rs, x, meta, st1, st2, hle, a12, hrts)
+  +a23b : {Hp.Agree(Hp.Rts.cells(rs, st1), k2, k3) == True{} : Bool} =
+    (%Er : {Hp.Agree(_, k2, k3) == True{} : Bool}; a23)
+  K.bool.and_i(Hp.Agree(Hp.Rts.cells(rs, st1), k1, k3), U32.is_le(n1, n3),
+    Hp.agree.trans(Hp.Rts.cells(rs, st1), k1, k2, k3, a12, a23b), LgP.lg.u32.le_trans(n1, n2, n3, l12, l23))
+
+# the Rts of the tail of the roots
+def se.rts.tail(rt: Hp.Rt, +rs: List<&2, Hp.Rt>, +x: Hp.Cx, +meta: Mc.Img.Trie, +st: Cr.Cir.State,
+  +h: {SS.Rts(Con{rt, rs}, x, meta, st) == True{} : Bool}) -> {SS.Rts(rs, x, meta, st) == True{} : Bool}:
+  match rt:
+    case Hp.Rt{+c, +d, +t}:
+      K.bool.and_r((Hp.V.own(x, st, c) || Hp.V.img(x, Lg.St.cells(st), c)) &&
+        Cr.Cir.is_cell(c, Lg.St.image(st), Lg.St.first(st), Lg.St.next(st)) && SS.V.held.at(x, meta, st, c, d, t),
+        SS.Rts(rs, x, meta, st), h)
 
 def se.tr.regs_set_len(+rs: List<&2, U32>, +i: Nat, +v: U32) ->
   {List.length(&2, U32, List.set(&2, U32, rs, i, v)) == List.length(&2, U32, rs) : Nat}:
@@ -9802,21 +9835,31 @@ def se.dec_acc.refl(+x: Hp.Cx, +meta: Mc.Img.Trie, +st: Cr.Cir.State, +L: List<&
   (K.bool.and_i(SS.SameFixed(st, st), I.ImgOK.agree(x, Lg.St.cells(st), Lg.St.cells(st)),
     se.same_fixed.refl(st), se.op.img_agree_refl(x, Lg.St.cells(st))), hmem)
 
+# KEPT GAP (dec). DecB does not yet say that dec keeps the cells of the other roots, so this is
+# NOT provable from h. It closes when DecB / SBr.DecPostSS (VM.DecCgB) get {SS.Kept(st, s1, rs)}.
+def se.gap.dec_kept(+x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +st: Cr.Cir.State, +L: List<&2, U32>,
+  +L2: List<&2, U32>, +rs: List<&2, Hp.Rt>, +sp: U32, +fs: List<&2, A.AF>, +s1: Cr.Cir.State,
+  +h: {DecB(x, meta, nregs, st, L, rs, sp, fs, s1, L2) == True{} : Bool}) -> {SS.Kept(st, s1, rs) == True{} : Bool}:
+  ?TODO
+
 def se.dec_one.fin(+x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +nr: Nat, +st: Cr.Cir.State, +L: List<&2, U32>,
   +L2: List<&2, U32>, +rs: List<&2, Hp.Rt>, +sp: U32, +fs: List<&2, A.AF>, +bd: SS.Bound, +s1: Cr.Cir.State,
   hacc: se.DecAcc(x, meta, st, s1, L2, bd),
   +hcg: {SS.CgH(x, meta, nregs, s1, L2, rs, sp, fs, []) == True{} : Bool},
-  +hregs1: {Lg.St.regs(s1) == Lg.St.regs(st) : List<&2, U32>}) ->
+  +hregs1: {Lg.St.regs(s1) == Lg.St.regs(st) : List<&2, U32>},
+  +hk: {SS.Kept(st, s1, rs) == True{} : Bool}) ->
   {SS.SameFixed(st, s1) && I.ImgOK.agree(x, Lg.St.cells(st), Lg.St.cells(s1)) == True{} : Bool} &
     (&L2:List<&2, U32> ->
       {SS.CgH(x, meta, nregs, s1, L2, rs, sp, fs, []) &&
-        SS.FrameBelow(st, s1, nr, []) && SS.MemOk(x, st, s1, L2, bd) == True{} : Bool}):
+        SS.FrameBelow(st, s1, nr, []) && SS.MemOk(x, st, s1, L2, bd) && SS.Kept(st, s1, rs) == True{} : Bool}):
   (+hfa, +hm) = hacc
   +hfb = se.frame_below.of_regs(st, s1, nr, [], hregs1,
     K.bool.and_l(SS.SameFixed(st, s1), I.ImgOK.agree(x, Lg.St.cells(st), Lg.St.cells(s1)), hfa))
-  (hfa, (L2, K.bool.and_i(SS.CgH(x, meta, nregs, s1, L2, rs, sp, fs, []) && SS.FrameBelow(st, s1, nr, []),
-    SS.MemOk(x, st, s1, L2, bd),
-    K.bool.and_i(SS.CgH(x, meta, nregs, s1, L2, rs, sp, fs, []), SS.FrameBelow(st, s1, nr, []), hcg, hfb), hm)))
+  (hfa, (L2, K.bool.and_i(SS.CgH(x, meta, nregs, s1, L2, rs, sp, fs, []) && SS.FrameBelow(st, s1, nr, []) && SS.MemOk(x, st, s1, L2, bd),
+    SS.Kept(st, s1, rs),
+    K.bool.and_i(SS.CgH(x, meta, nregs, s1, L2, rs, sp, fs, []) && SS.FrameBelow(st, s1, nr, []),
+      SS.MemOk(x, st, s1, L2, bd),
+      K.bool.and_i(SS.CgH(x, meta, nregs, s1, L2, rs, sp, fs, []), SS.FrameBelow(st, s1, nr, []), hcg, hfb), hm), hk)))
 
 def se.dec_one.post(+x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +nr: Nat, +st: Cr.Cir.State, +L: List<&2, U32>,
   +rs: List<&2, Hp.Rt>, +sp: U32, +fs: List<&2, A.AF>, +bd: SS.Bound,
@@ -9825,12 +9868,13 @@ def se.dec_one.post(+x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +nr: Nat, +st: C
   {SS.SameFixed(st, s1) && I.ImgOK.agree(x, Lg.St.cells(st), Lg.St.cells(s1)) == True{} : Bool} &
     (&L2:List<&2, U32> ->
       {SS.CgH(x, meta, nregs, s1, L2, rs, sp, fs, []) &&
-        SS.FrameBelow(st, s1, nr, []) && SS.MemOk(x, st, s1, L2, bd) == True{} : Bool}):
+        SS.FrameBelow(st, s1, nr, []) && SS.MemOk(x, st, s1, L2, bd) && SS.Kept(st, s1, rs) == True{} : Bool}):
   (+L2, (+hdb, +hregs1)) = q1
   se.dec_one.fin(x, meta, nregs, nr, st, L, L2, rs, sp, fs, bd, s1,
     se.dec_acc.step(x, meta, nregs, st, st, s1, L, L2, rs, sp, fs, bd,
       se.dec_acc.refl(x, meta, st, L, bd, hmem), hdb),
-    se.decb.cgh(x, meta, nregs, st, s1, L, L2, rs, sp, fs, hdb), hregs1)
+    se.decb.cgh(x, meta, nregs, st, s1, L, L2, rs, sp, fs, hdb), hregs1,
+    se.gap.dec_kept(x, meta, nregs, st, L, L2, rs, sp, fs, s1, hdb))
 
 def se.op.dec_one(x, meta, extra, nregs, nr, rv, tv, st, L, rs, sp, fs, bd, hrv, hh, hmem, hdec, mp, rm, hic):
   +hnregs = se.op.cgh_nregs(x, meta, nregs, st, L, Con{Hp.Rt{Lg.St.reg(st, rv), 0n, tv}, rs}, sp, fs, hh)
@@ -9840,7 +9884,7 @@ def se.op.dec_one(x, meta, extra, nregs, nr, rv, tv, st, L, rs, sp, fs, bd, hrv,
     s1 => {SS.SameFixed(st, s1) && I.ImgOK.agree(x, Lg.St.cells(st), Lg.St.cells(s1)) == True{} : Bool} &
       (&L2:List<&2, U32> ->
         {SS.CgH(x, meta, nregs, s1, L2, rs, sp, fs, []) &&
-          SS.FrameBelow(st, s1, nr, []) && SS.MemOk(x, st, s1, L2, bd) == True{} : Bool}),
+          SS.FrameBelow(st, s1, nr, []) && SS.MemOk(x, st, s1, L2, bd) && SS.Kept(st, s1, rs) == True{} : Bool}),
     +s1 => q1 => se.dec_one.post(x, meta, nregs, nr, st, L, rs, sp, fs, bd, hmem, s1, q1))
 
 # =============================================================================
@@ -10265,14 +10309,13 @@ def se.mk.room2_k(+x: Hp.Cx, +n: Nat, +L: List<&2, U32>, bd: SS.Bound, hr: BdRoo
       se.mk.tt_k(Nat.is_le(Nat.add(n, List.length(&2, U32, L)), cap), hr, G, k)
 
 # KEPT GAP (make). MakeB (the post of VMK.MakeSSB) does not say that make keeps the cells of the
-# roots, so this is NOT provable from h. It closes when the MakeSSB post (sem_vm_make) gets the
-# conjunct {SS.Kept(st, s1, List.append(ps, rs)) == True}: then it is that conjunct. Make writes
-# only the new cell.
+# roots rs, so this is NOT provable from h. It closes when MakeB and the MakeSSB post get the
+# conjunct {SS.Kept(st, s1, rs) == True}: then it is that conjunct. Make writes only the new cell.
 def se.gap.make_kept(+x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +st: Cr.Cir.State, +L: List<&2, U32>,
-  +rs: List<&2, Hp.Rt>, +ps: List<&2, Hp.Rt>, +sp: U32, +fs: List<&2, A.AF>, +dst: Nat, +hv: U32, +av: U32, +bv: U32,
+  +rs: List<&2, Hp.Rt>, +sp: U32, +fs: List<&2, A.AF>, +dst: Nat, +hv: U32, +av: U32, +bv: U32,
   +t: Bk.Term, +s1: Cr.Cir.State,
   +h: {MakeB(x, meta, nregs, st, L, rs, sp, fs, dst, hv, av, bv, t, R.Alloc.cell(st), s1) == True{} : Bool}) ->
-  {SS.Kept(st, s1, List.append(&2, Hp.Rt, ps, rs)) == True{} : Bool}:
+  {SS.Kept(st, s1, rs) == True{} : Bool}:
   ?TODO
 
 # MakeB of a make into dst (roots RR after the new one) gives NonTailPost
@@ -10378,7 +10421,7 @@ def se.mk.exec2(+x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +n
       SS.NonTailPost(x, meta, nregs, self_k, ar, nr, dst, False{}, loop_in, st, os, p_args, rs_caller, sp, fs, target, bd, s1),
       mp => mq => se.mk.post(x, meta, nregs, self_k, ar, nr, dst, loop_in, st, L, os, p_args, rs_caller, sp, fs, bd,
         hv, av, bv, t, target, hr2, hne, hz, hvt, hs, s1,
-        se.kept.app_r(st, s1, ps, RR, se.gap.make_kept(x, meta, nregs, st, L, RR, ps, sp, fs, dst, hv, av, bv, t, s1, mq)), mp)),
+        se.gap.make_kept(x, meta, nregs, st, L, RR, sp, fs, dst, hv, av, bv, t, s1, mq), mp)),
     ex1)
 
 # a make into dst through MakeSS, read as NonTailPost
@@ -10867,7 +10910,8 @@ def se.cq.Post(+x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +ar: Nat, +nr: Nat, +
          Con{Hp.Rt{Lg.St.reg(st2, rv), 0n, vv},
            List.append(&2, Hp.Rt, SS.OwnItems.rts(st, os), List.append(&2, Hp.Rt, SS.ParamRts(st, p_args), rs_caller))},
          sp, fs, []) &&
-       SS.FrameBelow(st, st2, nr, []) && SS.MemOk(x, st, st2, L, bd) == True{} : Bool},
+       SS.FrameBelow(st, st2, nr, []) && SS.MemOk(x, st, st2, L, bd) &&
+       SS.Kept(st, st2, List.append(&2, Hp.Rt, SS.OwnItems.rts(st, os), List.append(&2, Hp.Rt, SS.ParamRts(st, p_args), rs_caller))) == True{} : Bool},
      &L2:List<&2, U32> ->
        {U32.is_eq(Lg.St.reg(st2, Cg.Cg.r.st(ar)), 3) && U32.is_zero(Lg.St.reg(st2, Cg.Cg.r.cont(ar))) &&
          Bool.not(El.Term.is_data(vv)) &&
@@ -10988,9 +11032,11 @@ def se.cq.go(b: Bool, +x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Fun
         sp, fs, [])
       +bD = SS.FrameBelow(st, st, nr, [])
       +bE = SS.MemOk(x, st, st, L, bd)
-      +left = K.bool.and_i(bA && bB && bC && bD, bE,
-        K.bool.and_i(bA && bB && bC, bD, K.bool.and_i(bA && bB, bC, K.bool.and_i(bA, bB, h0, hd), hh),
-          se.frame_below.refl(st, nr, [])), hmem)
+      +RRk : List<&2, Hp.Rt> = List.append(&2, Hp.Rt, SS.OwnItems.rts(st, os), List.append(&2, Hp.Rt, SS.ParamRts(st, p_args), rs_caller))
+      +left = K.bool.and_i(bA && bB && bC && bD && bE, SS.Kept(st, st, RRk),
+        K.bool.and_i(bA && bB && bC && bD, bE,
+          K.bool.and_i(bA && bB && bC, bD, K.bool.and_i(bA && bB, bC, K.bool.and_i(bA, bB, h0, hd), hh),
+            se.frame_below.refl(st, nr, [])), hmem), se.kept.refl(st, RRk))
       q0 : Qp(st) = (hsa, Inl{left})
       se.exec.when(x, bd, R.Funcs(extra), cond, body, st, Bool.to_u32(U32.is_zero(Bool.to_u32(True{}))), Qp, he, q0)
     case False{}:
