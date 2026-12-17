@@ -33,10 +33,22 @@ Checked counts (`chkdefs FILE --quick --keep-going`, working tree of the last co
 ret 693+7/0, unpack 679/0, sem_loop 114/0, runs_as_eval 215/0, call 902/6,
 walk_go 8/0, walk_app 88/0, walk_prj 71/0. sem_expr 417/3 (NOT committed, see below).
 
-`?TODO` holes (16): ret 2 (`pack_con`, `pack_wcon` in `rt.tp.dispatch_j`), unpack 4
-(`up.tot_word/u32/nat/con_case`), walk_prj 4 (`wp.after_unpack`, `wp.fast_con/nat/word`),
+`?TODO` holes (15): ret 2 (`pack_con`, `pack_wcon` in `rt.tp.dispatch_j`), unpack 3
+(`up.tot_word/nat/con_case`), walk_prj 4 (`wp.after_unpack`, `wp.fast_con/nat/word`),
 walk_go 1 (App case of `wg.go`), copy_slow 1 (build loop), runs_as_eval 3 (`cg.bodies.ok`,
 `cg.round.safe`, `cg.round.tot`). Plus 14 unfilled `se.op.*` laws and 6 failing call defs.
+unpack.bend: 684/0 after `1860766`.
+
+Largest remaining work, by size: (1) `cg.round.*` (strip lift of the whole round, see 7 below);
+(2) `cl.redex_call` (NextM/HaltM restatement, 36 prim fast paths); (3) sem_expr main theorem;
+(4) copy build loop. The compact arms are the most common but cheapest.
+
+Pattern for compact arms (u32 done in `up.tot_u32_run`): sets, `up.tot_make_word_in`/`nat_in`,
+`up.img_lab_root` + `Hp.h.rts_swap` for the unit root, `up.tot_make_pair_in` (generic 842 make
+over two roots; kid reads via `SP.sp.make_kid_ready`), then a tail like `up.tot_u32_after_make4`.
+Make lemmas now pass `est: st2 == R.Make.st(cst, r, cell)` to their continuation, so register
+facts come from `up.reg_make_same/ne`. The nat arm needs a nat version of the tail (label succ,
+static I.zero when the predecessor is 0) and a zero branch with two static label roots.
 
 Most shared cause: compact values (word, u32, nat, con). 9 of the holes are their arms.
 `Hp.view.word/u32/nat/con` (heap laws) give the term from the tag.
