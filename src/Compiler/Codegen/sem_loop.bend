@@ -31,6 +31,7 @@ import ./proof.bend as Prf
 import ./sem_spec.bend as SS
 import ./sem_tree.bend as ST
 import ./valid.bend as VL
+import ./valid_stmt.bend as VS
 
 # =============================================================================
 # 1. Compile projections (same definitions as CgAcc / CgMeta / CgExtra / CgTrie)
@@ -1526,14 +1527,55 @@ def sl.finish(
             sl.comps(reqsF), eR, eRR))
       sl.map.ok(x, meta, fs, cg, reqsF, efs, hcg, reqProofs)
 
+# The requests that the compile loop commits, in order
+def sl.reqs(+ds: List<&2, Bk.Def>) -> List<&2, SL.Req>:
+  sl.collect.fwd(ds, sl.es(ds), sl.ids(ds), sl.refs(ds), sl.rc(ds), sl.consts(ds), sl.init(ds), Nil{})
+
+# Body premise of one request: its compiled body follows ST.BodyOk, in as many copies as asked
+def sl.BodyOk(
+  +x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, r: SL.Req
+) -> Type:
+  match r:
+    case SL.Req{_, +k, +ar, +qm, +ul, +body, +mr}:
+      @+n:Nat -> ST.st.Copies(ST.BodyOk(x, meta, extra, Cg.Cg.nat_max(mr, Cg.Cg.r.first(ar)), k, ar, qm, ul, body), n)
+
+def sl.BodyOks(
+  +x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, rs: List<&2, SL.Req>
+) -> Type:
+  match rs:
+    case Nil{}:
+      Unit
+    case Con{r, rest}:
+      sl.BodyOk(x, meta, extra, r) & sl.BodyOks(x, meta, extra, rest)
+
+def sl.reqok.of_body(
+  +x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, r: SL.Req,
+  hb: sl.BodyOk(x, meta, extra, r)
+) -> sl.ReqOk(x, meta, extra, r):
+  match r:
+    case SL.Req{+cid, +k, +ar, +qm, +ul, +body, +mr}:
+      ST.st.wrap_body_ok(x, meta, extra, Cg.Cg.nat_max(mr, Cg.Cg.r.first(ar)), k, ar, qm, ul, body,
+        VS.le_to_bool(Cg.Cg.r.first(ar), Cg.Cg.nat_max(mr, Cg.Cg.r.first(ar)), VS.nat_max.le_r(mr, Cg.Cg.r.first(ar))), hb)
+
+def sl.reqoks.of_bodies(
+  +x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, rs: List<&2, SL.Req>,
+  hbs: sl.BodyOks(x, meta, extra, rs)
+) -> sl.ReqOks(x, meta, extra, rs):
+  match rs:
+    case Nil{}:
+      Unit{}
+    case Con{r, rest}:
+      (hb, hrest) = hbs
+      (sl.reqok.of_body(x, meta, extra, r, hb), sl.reqoks.of_bodies(x, meta, extra, rest, hrest))
+
 def sl.dispatch.ok(
   +p: List<&2, Word(8n)>, +ds: List<&2, Bk.Def>, +i: List<&2, Word(8n)>,
-  +m: U32, +k: U32, +len: U32, +pg: U32, +lim: U32, +first: U32,
-  hreqs: @+hx:Hp.Cx -> @+hm:Mc.Img.Trie -> @+he:List<&2, Cr.Cir.Func> -> @+hrs:List<&2, SL.Req> -> sl.ReqOks(hx, hm, he, hrs),
+  +m: U32, +k: U32, +len: U32, +pg: U32, +lim: U32, +first: U32, +meta: Mc.Img.Trie,
+  hbodies: sl.BodyOks(I.Cx.of(ds, k, first), meta, sl.extra(ds), sl.reqs(ds)),
   +rd: {Bk.Book.read(p) == Some{ds} : Maybe<List<&2, Bk.Def>>},
   +small: {Mc.Img.small(p, 0) == True{} : Bool},
   +s: {I.Start(sl.cells(ds), i, m, k, len, pg, lim, first) == True{} : Bool}
-) -> SS.DispatchOk(I.Cx.of(ds, k, first), sl.meta(ds), sl.extra(ds), sl.cg(ds)):
+) -> SS.DispatchOk(I.Cx.of(ds, k, first), meta, sl.extra(ds), sl.cg(ds)):
   +x = I.Cx.of(ds, k, first)
   +acc0 = sl.init(ds)
   +es = sl.es(ds)
@@ -1544,7 +1586,6 @@ def sl.dispatch.ok(
   +reqsF = sl.collect.fwd(ds, es, ids, refs, rc, consts, acc0, Nil{})
   +hacc0 = sl.init.sem(ds)
   +hres = sl.defs.ok(ds, es, ids, refs, rc, consts, acc0, Nil{}, hacc0)
-  reqProofs = hreqs(x, sl.meta(ds), sl.extra(ds), reqsF)
-  hmap = sl.finish(x, sl.meta(ds), sl.fs(ds), reqsF, sl.acc(ds), hres, {==}, reqProofs)
-  ST.st.make_dispatch_ok(x, sl.meta(ds), sl.cg(ds), sl.fs(ds), hmap)
-
+  reqProofs = sl.reqoks.of_bodies(x, meta, sl.extra(ds), sl.reqs(ds), hbodies)
+  hmap = sl.finish(x, meta, sl.fs(ds), reqsF, sl.acc(ds), hres, {==}, reqProofs)
+  ST.st.make_dispatch_ok(x, meta, sl.cg(ds), sl.fs(ds), hmap)

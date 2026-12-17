@@ -19803,7 +19803,14 @@ def cl.redex_call(+extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +st: Cr.Cir.State, +
       +o_hd = A.AM.head(Hp.Cx.ds(x), El.Term.head(g), A.AM.args(g, [A.Ag{q, El.Quan.live(q), a}]), A.AS{True{}, Bk.Term.App{q, g, a}, fs}, fs)
       +emove_hd = Equal.trans(A.AO, A.AM.move(Hp.Cx.ds(x), False{}, s0), o, o_hd, emove0, er)
       %Equal.sym(A.AO, o, o_hd, er) : Lg.Tot.with(R.Funcs(extra), Mc.M.redex(), sr, bud, Mv.Next(x, st, s0, _), Mv.Halt(_))
-      cl.redex_skip_mat(sr, bud, Mv.Next(x, st, s0, o_hd), Mv.Halt(o_hd), cx, Hp.V.tag(g), hrx, hcell_x, etg_x, hne1, hne2, hne3,
+      +tg0 = Hp.Tg(Lg.St.cells(sr), cx)
+      +hne1r = Equal.trans(Bool, U32.is_eq(tg0, Mc.T.lam()), U32.is_eq(Hp.V.tag(g), Mc.T.lam()), False{},
+        cl.vtag_eq(Mc.T.lam(), {==}, {==}, tg0, g, etg_x), hne1)
+      +hne2r = Equal.trans(Bool, U32.is_eq(tg0, Mc.T.prj()), U32.is_eq(Hp.V.tag(g), Mc.T.prj()), False{},
+        cl.vtag_eq(Mc.T.prj(), {==}, {==}, tg0, g, etg_x), hne2)
+      +hne3r = Equal.trans(Bool, U32.is_eq(tg0, Mc.T.mat()), U32.is_eq(Hp.V.tag(g), Mc.T.mat()), False{},
+        cl.vtag_eq(Mc.T.mat(), {==}, {==}, tg0, g, etg_x), hne3)
+      cl.redex_skip_mat(R.Funcs(extra), sr, bud, Mv.Next(x, st, s0, o_hd), Mv.Halt(o_hd), cx, tg0, hrx, hcell_x, {==}, hne1r, hne2r, hne3r,
         cl.arg_push_step(extra, x, st, s0, sr, Lr, [Hp.Rt{cx, 0n, g}, Hp.Rt{cy, 0n, a}], fs, 0, [], Mc.R.y(), cy, q, a, hdr0_e, Mc.M.c(0),
           cx, g, cx, cy, Mc.Img.quan(q), cwh0, cwa0,
           Cr.Cir.Stmt.seq{Mc.M.set(Mc.R.wh(), Mc.M.g(Mc.R.x())), Cr.Cir.Stmt.seq{cl.spine_stmt(), st_after_sp}},

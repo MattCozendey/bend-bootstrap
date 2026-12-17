@@ -24,37 +24,63 @@ from the checker. No unsafe code, axioms, weakened guarantees or bypassing check
 5. Save frequent focused checkpoints. Record actual checker counts, remaining holes
    and the next useful proof here. No runtime benchmarks.
 
-## Current checkpoint (2026-12-17)
+## Current checkpoint (2026-12-17, session 3)
 
-- `f9d65f7` shares cleanup for `ret_eval` and `ret_val` (8/8 checked).
-  Both need register capacity, parameter length and decrement premises.
-  14 `se.op.*` bodies remain. Environment framing still needs evidence that
-  non-image roots survive.
-- `543c42a` connects slow variable copy (3/3). The remaining copy hole is
-  the non-variable build loop in `copy_slow.bend`. `a1448c3` proves the pair
-  guard and fallback (7/7). Four successful packing cases remain.
-- `4b196ab` shares `R.Unpack.cost` and fills `wg.unpack_fn`.
-  Changed checks passed for unpack (8), walk_go (2), walk_prj (6).
-  The unpack law body and App case are still open. Source search counts 14 explicit holes.
-- Connecting Machine proofs gave 0 bodyless declarations in the first main
-  import check. Round passed 39/39, Compiler/proof 42/42 and ev 223/223
-  after importing slow copy in `3ebc49e`. Recheck main after the import changes.
-  These local checks trust imports and accept holes. No verdict.
-- Latest full local `moves/call.bend` check at the working tree after `3ebc49e`
-  passed 894 and failed 11 (53.3 s, WSL log `/tmp/bb-fix2`). Previously
-  885 passed and 59 failed. Reuse of `Ret.rt.sp` removed stale five-field
-  helpers. Both return-call wrappers, spine, argument push and partial App
-  check. The wrappers depend on the failing `cl.redex_call`.
-  Moving the lift lemmas into call also checked 8 changed round defs.
-- Next repair the four shared state mismatches in `cl.call_rev_store_room`,
-  `cl.call_leaf_after_frames`, `cl.call_leaf_run`, `cl.call_waits_run`.
-  Use `Lg.free.store`, empty release scratch, and only register n for copy.
-- Five projection failures remain in `cl.redex_prj` and its helpers
-  `after_push2`, `body`, `halt`, `tup_run`. Replace raw tuple decoding with
-  `R.unpack.spec` and allow its allocation before both pushes.
-  `mv.ev.ref` needs the takes and closed-value paths. `cl.redex_call`
-  needs primitive and codegen dispatch ahead of the interpreter fallback.
-  No runtime or compiler law changes.
+User decision: any route that keeps the compiler proven is fine. Small runtime changes are
+allowed when they make a proof possible (no major rewrites). Laws of 3.6 stay fixed.
+
+Checked counts (`chkdefs FILE --quick --keep-going`, working tree of the last commit):
+ret 693+7/0, unpack 679/0, sem_loop 114/0, runs_as_eval 215/0, call 902/6,
+walk_go 8/0, walk_app 88/0, walk_prj 71/0. sem_expr 417/3 (NOT committed, see below).
+
+`?TODO` holes (16): ret 2 (`pack_con`, `pack_wcon` in `rt.tp.dispatch_j`), unpack 4
+(`up.tot_word/u32/nat/con_case`), walk_prj 4 (`wp.after_unpack`, `wp.fast_con/nat/word`),
+walk_go 1 (App case of `wg.go`), copy_slow 1 (build loop), runs_as_eval 3 (`cg.bodies.ok`,
+`cg.round.safe`, `cg.round.tot`). Plus 14 unfilled `se.op.*` laws and 6 failing call defs.
+
+Most shared cause: compact values (word, u32, nat, con). 9 of the holes are their arms.
+`Hp.view.word/u32/nat/con` (heap laws) give the term from the tag.
+
+Done this session:
+- ret: `rt.tp.arm_u32` and `rt.tp.arm_succ` (copy of arm_u32; helpers `rt.tp.decs_make`,
+  `mk_node_nat`, `succ_tgt`, `u32_add1_nat`). Pattern for one-make arms: `decs_make` + a node lemma.
+- unpack: `R.unpack.spec` body checks (`up.body_ok` dispatch by tag, fail and tuple arms done).
+  It rests on the 4 compact arms.
+- codegen: `cg.dispatch.ok` = `SL.sl.dispatch.ok(..., cg.bodies.ok(...))`. `sl.dispatch.ok`
+  restated to take `sl.BodyOks` (the old `hreqs` was unprovable). `CgTrie/CgExtra` are
+  `SL.sl.cg/extra` by name (never compare images definitionally).
+
+Next steps, by value:
+1. unpack u32 arm (`up.tot_u32_case`): set 2, set 3, `up.tot_make_word_in` (reg 5, width 32,
+   bits f2(g0), `up.word_ok_32`), `Hp.h.rts_swap` after `up.img_lab_root` (unit root), then
+   `up.tot_make_tup842_in` (reg 4, ca = alloc5, cb = lab unit), then `up.tot_u32_after_make4`.
+   V.u32(v) = Tup{Q1, Lab u32, Tup{Q1, word(32,v), unit}}, so cost_fst = 3. The kid reads of the
+   842 make (ha_tm, hb_tm, ha_rc, hb_rc) come from the roots: Held at the pre-make state, then
+   `view.frame` with `up.agree_make_only`. Nat/word arms follow with `up.tot_make_nat_in`.
+2. ret `pack_wcon` (make path: `decs_make` + word node near ret.bend:11533; cache path ends
+   with set focus 27+k) and `pack_con` (needs a con node lemma).
+3. walk App (plan from agent): `wa.walk_app` matches the arg; Var goes to `wa.walk_app_var`,
+   others to `wa.walk_app_leaf`. In-range path: `R.nth.spec`, `wk.inc_in_64`, `wk.make4_in`,
+   `wa.var_tail`; needs a chain lemma (j-th element gives `AM.local(e,q,j)` with KNOWN flag;
+   model `cp.nth_chain_elem`, copy.bend:4648). Out of range: poison make + `hn_new` for L+2.
+4. call: (a) register lemma: `R.unpack.spec` with in_func=False gives H on
+   `Regs.with(st2, regs(sr))`; apply `Hp.h.set` for regs 29,20,15,19 and `Regs.kept`
+   (`cl.regs_kept_get/set`). Then rewrite `cl.redex_prj*` on `R.unpack.spec` (non-pair or q=0
+   halts with 2; raise constant in `after_push2` from 2 to 5). (b) `mv.ev.ref`: prove the takes
+   path and the closed-value path (`am.ok_val`). (c) `cl.redex_call`: restate as NextM/HaltM; the
+   36 prim fast paths need machine proofs against `eval.*` laws; cg_dispatch unreachable via
+   `Hp.V.ref.prim` ((f3>>8)&8191 == 0).
+5. copy build loop: aux pair cells (tags 23, 24) and Con cells carry no Bk.Term, so the old
+   invariant needs a piece type (`Pc.t{term} | Pc.p{tg,a,b}`). `Inv` reads H at
+   `cp.with_regs(st, regs st0)`, regs 10=croot, 4=cs, 6=cd, 1=ce, 2=cl, nregs 14. Use
+   `cp.SameIn`/`SameF1(outer_nodes)`.
+6. sem_expr (uncommitted work in the tree; backup of the committed file is in git): `MakeSS`/`MakeB`
+   restated to match `CgMakeOk`; new `se.mk.*` helpers, 3 fail. Laws `lab/rfl/expr_fold/make_*/
+   build_apps_ret` need `hmk: MakeSS` and a `BdRoom(x, n, L, bd)` premise (fin mode: n+|L| <= cap);
+   `check_q2/self_call` need `DecSSs`; `env_ok_frame` needs env cells held at st2.
+7. cg.round.*: the round reads f3 without the 255 mask, so strip does not commute. Cheapest route
+   (allowed by the user): a small runtime change that masks those f3 reads (or keep meta out of
+   reads the VM does), then lift `round.sim` through `StripState`. Else generalize move laws over meta.
 
 ## Previous checkpoints (2026-12-17, after section 7.1)
 

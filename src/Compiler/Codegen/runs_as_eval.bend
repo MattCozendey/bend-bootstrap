@@ -7,7 +7,7 @@
 # Machine/memory/impl.bend to Cir.result.with and Eval/impl.bend.
 #
 # Structure:
-#   1. Definitions: CgAcc/CgMeta/CgExtra/CgFuncs/CgCells, closed CgResult
+#   1. Definitions: CgTrie/CgMeta/CgExtra/CgFuncs/CgCells, closed CgResult
 #      wrapper, CgMInv/CgJ/CgIn, round & loop postconditions (partial + total).
 #   2. Lower-level obligations (5 interfaces for sem_image / sem_dispatch /
 #      sem_round: cg.dispatch.ok, cg.input.spec, cg.input.mem, cg.round.safe,
@@ -46,42 +46,22 @@ import ./spec.bend as CgS
 import ./proof.bend as CgP
 import ./sem_spec.bend as SS
 import ./sem_image.bend as Img
+import ./sem_loop.bend as SL
 
 # =============================================================================
 # 1. Definitions & Invariants
 # =============================================================================
 
-# The Cg.LoopAcc built by Cg.compile(ds)
-def CgAcc(+ds: List<&2, Bk.Def>) -> Cg.Cg.LoopAcc:
-  +es = Mc.Img.defs(ds, Mc.I.book())
-  +ids = Mc.Img.ids(Mc.Img.known(Mc.Img.names.defs(ds)), 0, Mc.Img.Trie.none{})
-  +refs = Mc.Img.refs(es, Mc.Img.Trie.none{})
-  +rc = Cg.Cg.ref_scan.defs(ds, es, Mc.Img.Trie.none{})
-  +prims = Mc.Img.prims(ds, refs)
-  +consts = Cg.Cg.consts.go(ds, es, Mc.Img.Trie.none{})
-  Cg.Cg.compile_defs(ds, es, ids, refs, rc, consts,
-    Cg.Cg.LoopAcc{1, 524288, Mc.Img.Trie.none{}, Mc.Img.Trie.none{}, prims, Nil{}})
-
-def CgAcc.cg(acc: Cg.Cg.LoopAcc) -> Mc.Img.Trie:
-  match acc:
-    case Cg.Cg.LoopAcc{_, _, _, cg, _, _}:
-      cg
-
-
-def CgAcc.extra(acc: Cg.Cg.LoopAcc) -> List<&2, Cr.Cir.Func>:
-  match acc:
-    case Cg.Cg.LoopAcc{_, _, _, _, _, rev_fs}:
-      +fs = List.reverse(&2, Cg.Cg.Compiled, rev_fs)
-      Con{Cg.Cg.make_dispatch(fs), Cg.Cg.extract_funcs(fs)}
-
+# The compile-loop projections are sem_loop's, by name: comparing two unreduced
+# copies of them makes the kernel evaluate Mc.Img.prims
 def CgTrie(+ds: List<&2, Bk.Def>) -> Mc.Img.Trie:
-  CgAcc.cg(CgAcc(ds))
+  SL.sl.cg(ds)
 
 def CgMeta(+ds: List<&2, Bk.Def>) -> Mc.Img.Trie:
   Img.SI.meta(ds)
 
 def CgExtra(+ds: List<&2, Bk.Def>) -> List<&2, Cr.Cir.Func>:
-  CgAcc.extra(CgAcc(ds))
+  SL.sl.extra(ds)
 
 def CgFuncs(+ds: List<&2, Bk.Def>) -> List<&2, Cr.Cir.Func>:
   CgS.Result.funcs(Cg.Cg.compile(ds))
@@ -275,6 +255,12 @@ def CgMs(
 # =============================================================================
 
 # Obligation 1 (sem_tree + sem_dispatch): Cg.compile(ds) builds a valid DispatchOk
+# The body of every def that the compile loop commits follows ST.BodyOk
+# (sem_expr's main theorem, for the final meta and the final function table)
+def cg.bodies.ok(+ds: List<&2, Bk.Def>, +k: U32, +first: U32) ->
+  SL.sl.BodyOks(I.Cx.of(ds, k, first), CgMeta(ds), CgExtra(ds), SL.sl.reqs(ds)):
+  ?TODO
+
 def cg.dispatch.ok(
   +p: List<&2, Word(8n)>, +ds: List<&2, Bk.Def>, +i: List<&2, Word(8n)>,
   +m: U32, +k: U32, +len: U32, +pg: U32, +lim: U32, +first: U32,
@@ -282,7 +268,7 @@ def cg.dispatch.ok(
   +small: {Mc.Img.small(p, 0) == True{} : Bool},
   +s: {I.Start(CgCells(ds), i, m, k, len, pg, lim, first) == True{} : Bool}
 ) -> SS.DispatchOk(I.Cx.of(ds, k, first), CgMeta(ds), CgExtra(ds), CgTrie(ds)):
-  ?TODO
+  SL.sl.dispatch.ok(p, ds, i, m, k, len, pg, lim, first, CgMeta(ds), cg.bodies.ok(ds, k, first), rd, small, s)
 
 # Obligation 2 (sem_image + routines/input): M.input establishes CgIn on CgCells/CgFuncs
 def cg.input.spec(
@@ -1140,16 +1126,15 @@ def cg.term_bound(
 # CgFuncs(ds) == R.Funcs(CgExtra(ds))
 def cg.funcs.done(
   ds: List<&2, Bk.Def>, es: List<&2, Mc.Img.Def>, +ids: Mc.Img.Trie, +refs: Mc.Img.Trie, acc: Cg.Cg.LoopAcc
-) -> {CgS.Result.funcs(Cg.Cg.compile.done(ds, es, ids, refs, acc)) == R.Funcs(CgAcc.extra(acc)) : List<&2, Cr.Cir.Func>}:
+) -> {CgS.Result.funcs(Cg.Cg.compile.done(ds, es, ids, refs, acc)) ==
+      R.Funcs(Con{Cg.Cg.make_dispatch(List.reverse(&2, Cg.Cg.Compiled, SL.sl.acc.funcs(acc))),
+        Cg.Cg.extract_funcs(List.reverse(&2, Cg.Cg.Compiled, SL.sl.acc.funcs(acc)))}) : List<&2, Cr.Cir.Func>}:
   match acc:
     case Cg.Cg.LoopAcc{_, _, _, _, _, _}:
       {==}
 
 def cg.funcs.eq(+ds: List<&2, Bk.Def>) -> {CgFuncs(ds) == R.Funcs(CgExtra(ds)) : List<&2, Cr.Cir.Func>}:
-  +es = Mc.Img.defs(ds, Mc.I.book())
-  +ids = Mc.Img.ids(Mc.Img.known(Mc.Img.names.defs(ds)), 0, Mc.Img.Trie.none{})
-  +refs = Mc.Img.refs(es, Mc.Img.Trie.none{})
-  cg.funcs.done(ds, es, ids, refs, CgAcc(ds))
+  cg.funcs.done(ds, SL.sl.es(ds), SL.sl.ids(ds), SL.sl.refs(ds), SL.sl.acc(ds))
 
 # 8-unrolled Nat counter matching Wasm.encode.len.go exactly (zero Word arithmetic)
 def CgCount(k: Nat, +n: U32) -> U32:
