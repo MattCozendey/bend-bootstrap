@@ -245,8 +245,8 @@ premise types (`VmIncLaw`, …), and the top level gives them.
 |---|---|---|---|
 | unpack | DeepSeek flash (opencode) | `routines/unpack.bend` | `up.ret_regs`, then `unpack.spec` |
 | ret | DeepSeek flash | `moves/ret.bend` | `rt.tp.bt_split`, then `Mv.mv.ret.tupa` |
-| semvm | DeepSeek flash | `Codegen/sem_vm.bend`, `sem_bridge.bend` | restate `StripCell` (mask f3 of FREE cells), `CgDecOk`, other routines, Part B |
-| semloop | DeepSeek flash | `Codegen/sem_loop.bend` | `cg.dispatch.ok` with the body proof as premise |
+| semvm | DeepSeek flash | `Codegen/sem_vm.bend`, `sem_bridge.bend` | `CgDecOk` (with `DecSSB` in sem_bridge), then copy/one/nth/out/walk/push/pop/swap, then Part B |
+| semloop2 | DeepSeek flash | `Codegen/sem_loop.bend`, `runs_as_eval.bend`, `Codegen/proof.bend` | `qmask(pack_info ..) == qm` lemma; alias `CgMeta/CgExtra/CgTrie/CgCells` to `sl.*`; fill `cg.dispatch.ok` from `sl.dispatch.ok`, restated to take the per-def premise |
 | semimage | DeepSeek flash | `Codegen/sem_image.bend` | `cg.input.spec`, `cg.input.mem` |
 | o_walk_measure | Opus | `routines/walk.bend`, `walk_prj.bend`, `walk_go.bend` (new), `Walk.budget`/`walk.spec` in `routines/spec.bend` | measure fix, Prj, dispatcher, `R.walk.spec` fill |
 | o_walk_cases | Opus | `routines/walk_cases.bend`, `walk_app.bend` | Mat, App (Lam is proven) |
@@ -256,6 +256,12 @@ premise types (`VmIncLaw`, …), and the top level gives them.
 
 - **Proven this session (checked):** `wc.walk_lam` (walk Lam case, `walk_cases.bend`). `sem_vm.bend` gained the
   inc adapter (`sem_bridge.bend`, `IncSSB`) and the `Stmt.call` case of `vm.rr_exec` (agent report: fail=0).
+- **sem_loop.bend (agent report, no `?TODO`):** `sl.dispatch.ok` proves `SS.DispatchOk(I.Cx.of(ds, k, first),
+  sl.meta(ds), sl.extra(ds), sl.cg(ds))` from a premise `hreqs` (each committed def's `SS.FuncOk`). Do NOT compare
+  `sl.meta` with `CgMeta` by definitional equality: the kernel then evaluates `Mc.Img.prims` (over 60 s, 12 GB, WSL crash).
+- **sem_vm restated `StripCell`:** it now also masks f3 of FREE cells. `CgReleaseOk`/`ReleasePost` use
+  `StripState(R.Release.st(...))`; `CgMakeOk`/`CgMake4Ok` and `strip_cell_non_ref` take a new not-FREE premise. This
+  breaks `si.cell_pair.same.strip` in `sem_image.bend` (it must pass the not-FREE proof: image cells are not FREE).
 - **Open finding:** the walk measure `|L| + 2·size(sub) + pot ≤ 2 + N` in `wk.Rec` may be too weak for Prj:
   `R.unpack.spec` needs a budget of `3 + |L|` (short by 1), and the IH after unpack+make is short by 2 to 4 cells.
   `Walk.budget` is `2·size` in 9b26ed3 too; the old Prj unpacked inline. o_walk_measure checks and fixes it.
