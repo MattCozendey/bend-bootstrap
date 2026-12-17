@@ -1,6 +1,62 @@
 # HANDOFF: re-proving the fast runtime
 
-## Latest checkpoints (2026-12-17, after section 7.1)
+## Start here. Prove as much as possible as fast as possible.
+
+The user wants proof work only. Skip linting, polishing, review sweeps and unrelated
+cleanup. Keep the four laws fixed. Change runtime code only for a real counterexample
+from the checker. No unsafe code, axioms, weakened guarantees or bypassing checks.
+
+1. Group failures by shared cause. Read the first mismatch in each group. Fix the
+   shared lemma, missing premise, import or rewrite, then recheck the group together.
+   Check for an existing proof before writing a new one. Reuse it across callers.
+2. In WSL, use preflight and synth first. Run `bun run chkdefs FILE REGEX --quick
+   --keep-going` during repairs. Check that the names and counts match your intent.
+   Drop REGEX for the file check. Use `--changed` before committing to isolate edits.
+   A passing local check trusts imports and accepts holes. Keep the final gates in §5.
+3. If a check stalls, read the last CHECK line. Isolate that definition with a timeout.
+   Check for accidental reduction of large terms or mismatched types. Keep working
+   on independent proofs while a long check runs. Stop stale jobs you started.
+4. If using subagents, give each a disjoint set of files and a specific proof goal.
+   One coordinator owns shared interfaces, imports, checkpoints and the check queue.
+   Serialize heavy checks with `flock /tmp/bend-bk.lock` in WSL. Monitor progress,
+   memory, the last CHECK line and blockers. Reassign stalled work promptly. Verify
+   each agent's results against the current checkout before merging or committing.
+5. Save frequent focused checkpoints. Record actual checker counts, remaining holes
+   and the next useful proof here. No runtime benchmarks.
+
+## Current checkpoint (2026-12-17)
+
+- `f9d65f7` shares cleanup for `ret_eval` and `ret_val` (8/8 checked).
+  Both need register capacity, parameter length and decrement premises.
+  14 `se.op.*` bodies remain. Environment framing still needs evidence that
+  non-image roots survive.
+- `543c42a` connects slow variable copy (3/3). The remaining copy hole is
+  the non-variable build loop in `copy_slow.bend`. `a1448c3` proves the pair
+  guard and fallback (7/7). Four successful packing cases remain.
+- `4b196ab` shares `R.Unpack.cost` and fills `wg.unpack_fn`.
+  Changed checks passed for unpack (8), walk_go (2), walk_prj (6).
+  The unpack law body and App case are still open. Source search counts 14 explicit holes.
+- Connecting Machine proofs gave 0 bodyless declarations in the first main
+  import check. Round passed 39/39, Compiler/proof 42/42 and ev 223/223
+  after importing slow copy in `3ebc49e`. Recheck main after the import changes.
+  These local checks trust imports and accept holes. No verdict.
+- Latest full local `moves/call.bend` check at the working tree after `3ebc49e`
+  passed 894 and failed 11 (53.3 s, WSL log `/tmp/bb-fix2`). Previously
+  885 passed and 59 failed. Reuse of `Ret.rt.sp` removed stale five-field
+  helpers. Both return-call wrappers, spine, argument push and partial App
+  check. The wrappers depend on the failing `cl.redex_call`.
+  Moving the lift lemmas into call also checked 8 changed round defs.
+- Next repair the four shared state mismatches in `cl.call_rev_store_room`,
+  `cl.call_leaf_after_frames`, `cl.call_leaf_run`, `cl.call_waits_run`.
+  Use `Lg.free.store`, empty release scratch, and only register n for copy.
+- Five projection failures remain in `cl.redex_prj` and its helpers
+  `after_push2`, `body`, `halt`, `tup_run`. Replace raw tuple decoding with
+  `R.unpack.spec` and allow its allocation before both pushes.
+  `mv.ev.ref` needs the takes and closed-value paths. `cl.redex_call`
+  needs primitive and codegen dispatch ahead of the interpreter fallback.
+  No runtime or compiler law changes.
+
+## Previous checkpoints (2026-12-17, after section 7.1)
 
 This section supersedes the older progress reports below. The compiler still needs
 a full check. No runtime changes, no changes to the four laws, no `--verdict`.
