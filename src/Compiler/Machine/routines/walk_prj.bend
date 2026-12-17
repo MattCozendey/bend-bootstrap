@@ -566,6 +566,59 @@ def wp.wx_hn_of(+x: Hp.Cx, +st: Cr.Cir.State, +L: List<&2, U32>, +ca: U32, +ax: 
       K.bool.and_i(A1 && A2 && A3, A4,
         K.bool.and_i(A1 && A2, A3, K.bool.and_i(A1, A2, h4, K.bool.and_l(A2, A3, h2)), K.bool.and_r(A2, A3, h2)), h3)
 
+# Registers after FN.unpack_pair: the kept ones, and four new ones
+def wp.lhd(b: List<&2, U32>, +d: U32) -> U32:
+  match b:
+    case Nil{}:
+      d
+    case Con{y, _}:
+      y
+
+def wp.ltl(b: List<&2, U32>) -> List<&2, U32>:
+  match b:
+    case Nil{}:
+      Nil{}
+    case Con{_, yr}:
+      yr
+
+def wp.kfix(a: List<&2, U32>, +b: List<&2, U32>, +ws: List<&2, Nat>, +i: Nat) -> List<&2, U32>:
+  match a:
+    case Nil{}:
+      Nil{}
+    case Con{+x, xr}:
+      Con{Bool.pick(U32, K.Has(ws, i), wp.lhd(b, x), x), wp.kfix(xr, wp.ltl(b), ws, 1n+i)}
+
+def wp.kfix_eq(+a: List<&2, U32>, +b: List<&2, U32>, +ws: List<&2, Nat>, +i: Nat,
+  +h: {Lg.Regs.kept(a, b, ws, i) == True{} : Bool}) -> {b == wp.kfix(a, b, ws, i) : List<&2, U32>}:
+  match a b:
+    case Nil{} Nil{}:
+      {==}
+    case Con{+x, +xr} Con{+y, +yr}:
+      +h1 = K.bool.and_l(K.Has(ws, i) || U32.is_eq(x, y), Lg.Regs.kept(xr, yr, ws, 1n+i), h)
+      +ih = wp.kfix_eq(xr, yr, ws, 1n+i, K.bool.and_r(K.Has(ws, i) || U32.is_eq(x, y), Lg.Regs.kept(xr, yr, ws, 1n+i), h))
+      K.bool.case(K.Has(ws, i),
+        {Con{y, yr} == Con{Bool.pick(U32, K.Has(ws, i), y, x), wp.kfix(xr, yr, ws, 1n+i)} : List<&2, U32>},
+        ht => (
+          %Equal.sym(Bool, K.Has(ws, i), True{}, ht) :
+            {Con{y, yr} == Con{Bool.pick(U32, _, y, x), wp.kfix(xr, yr, ws, 1n+i)} : List<&2, U32>}
+          Equal.cong(List<&2, U32>, List<&2, U32>, z => Con{y, z}, yr, wp.kfix(xr, yr, ws, 1n+i), ih)),
+        hf => (
+          +heq = {(%hf : {Bool.or(_, U32.is_eq(x, y)) == True{} : Bool}; h1) : {U32.is_eq(x, y) == True{} : Bool}}
+          +exy = Wk.wk.u32_eq_ok(x, y, heq)
+          %Equal.sym(Bool, K.Has(ws, i), False{}, hf) :
+            {Con{y, yr} == Con{Bool.pick(U32, _, y, x), wp.kfix(xr, yr, ws, 1n+i)} : List<&2, U32>}
+          %Equal.sym(U32, x, y, exy) : {Con{y, yr} == Con{_, wp.kfix(xr, yr, ws, 1n+i)} : List<&2, U32>}
+          Equal.cong(List<&2, U32>, List<&2, U32>, z => Con{y, z}, yr, wp.kfix(xr, yr, ws, 1n+i), ih)))
+    case Nil{} Con{_, _}:
+      K.bool.ff({b == wp.kfix(a, b, ws, i) : List<&2, U32>}, h)
+    case Con{_, _} Nil{}:
+      K.bool.ff({b == wp.kfix(a, b, ws, i) : List<&2, U32>}, h)
+
+def wp.regs_k(+a: List<&2, U32>, +ry: List<&2, U32>, +ws: List<&2, Nat>, -G: List<&2, U32> -> Type,
+  +h: {Lg.Regs.kept(a, ry, ws, 0n) == True{} : Bool}, k: G(wp.kfix(a, ry, ws, 0n))) -> G(ry):
+  %Equal.sym(List<&2, U32>, ry, wp.kfix(a, ry, ws, 0n), wp.kfix_eq(a, ry, ws, 0n, h)) : G(_)
+  k
+
 # the end of the general path: after FN.unpack_pair
 def wp.after_unpack(dec_fn: Wk.wk.DecSpec(), rel_fn: Wk.wk.RelSpec(),
   +extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +cregs: List<&2, U32>, +rs: List<&2, Hp.Rt>, +fs: List<&2, A.AF>,

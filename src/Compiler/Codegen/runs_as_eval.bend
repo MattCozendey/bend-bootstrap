@@ -41,6 +41,7 @@ import ../Machine/image/spec.bend as I
 import ../Machine/routines/spec.bend as R
 import ../Machine/memory/spec.bend as Me
 import ../Machine/memory/impl.bend as MeI
+import ../Machine/moves/spec.bend as Mv
 import ./impl.bend as Cg
 import ./spec.bend as CgS
 import ./proof.bend as CgP
@@ -293,31 +294,6 @@ def cg.input.mem(
 ) -> {Nat.is_le(Me.Stat(R.Mode0(st)), 6144n) &&
   Nat.is_le(Me.Mem.cells(R.Mode0(st)), Me.Peak(ds, Me.Stat(R.Mode0(st)), Pg.Program.largest(p, i, n))) == True{} : Bool}:
   Img.cg.input.mem(p, ds, i, m, k, len, pg, lim, first, n, rd, small, s, f, st, e)
-
-# Obligation 4 (sem_round, Bound.any): partial correctness of Mach.round() at any fuel p
-def cg.round.safe(
-  +p: Nat, +x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +cg: Mc.Img.Trie,
-  +st: Cr.Cir.State, +s: A.AS,
-  hd: SS.DispatchOk(x, meta, extra, cg),
-  +j: {CgJ(x, meta, st, s) == True{} : Bool}
-) -> CgRoundOut(Cr.Cir.exec.with(p, R.Funcs(extra), Mc.Mach.round(), st),
-  u => CgRnd.any(x, meta, s, u),
-  k => st2 => CgHR(Hp.Cx.ds(x), A.AS.term(s), k, st2)):
-  ?TODO
-
-# Obligation 5 (sem_round, Bound.fin): total termination + memory cap of Mach.round()
-def cg.round.tot(
-  +x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +cg: Mc.Img.Trie,
-  +st: Cr.Cir.State, +s: A.AS, +kk: Nat, +S: Nat, +cap: Nat,
-  hd: SS.DispatchOk(x, meta, extra, cg),
-  +j: {CgJ(x, meta, st, s) == True{} : Bool},
-  tb: SS.TermBound(Hp.Cx.ds(x), A.AS.term(s), SS.Bound.fin{kk, S, cap}),
-  +hnd: {Nat.is_le(Me.Need(Hp.Cx.ds(x), st, s), cap) == True{} : Bool},
-  +hm: {Nat.is_le(Me.Mem.cells(st), cap) == True{} : Bool}
-) -> Lg.Tot.with(R.Funcs(extra), Mc.Mach.round(), st, CgBudget(x, st, s, cap),
-  u => CgRnd.fin(x, meta, st, s, cap, u),
-  k => st2 => CgHR(Hp.Cx.ds(x), A.AS.term(s), k, st2)):
-  ?TODO
 
 # =============================================================================
 # 3. Basic Nat / Bool / CSteps / Eval / TermBound / Eval.stuck Proofs
@@ -1118,6 +1094,328 @@ def cg.term_bound(
   +ht: {C.Tm.is(C.CSteps(jj, ds, Some{Pg.Program.start(i)}), t) == True{} : Bool}
 ) -> SS.TermBound(ds, t, SS.Bound.fin{kk, Pg.Program.largest(p, i, n), cap}):
   cg.term_bound.of(p, ds, i, n, jj, kk, o, t, cap, rd, he, hjk, MeI.mb.csteps_eval(jj, ds, i, t, ht))
+
+# 2b. Round plumbing: from the VM round law's NextM / HaltM to CgRnd / CgHR
+# -------------------------------------------------------------------------
+
+def cg.le.max_r(a: Nat, b: Nat) -> {Nat.is_le(b, Nat.max(a, b)) == True{} : Bool}:
+  match a b:
+    case 0n 0n:
+      {==}
+    case 0n 1n+q:
+      cg.le.max_r(0n, q)
+    case 1n+_ 0n:
+      {==}
+    case 1n+p 1n+q:
+      cg.le.max_r(p, q)
+
+def cg.le.max_l(a: Nat, b: Nat) -> {Nat.is_le(a, Nat.max(a, b)) == True{} : Bool}:
+  match a b:
+    case 0n 0n:
+      {==}
+    case 0n 1n+_:
+      {==}
+    case 1n+p 0n:
+      LgP.lg.le_refl(1n+p)
+    case 1n+p 1n+q:
+      cg.le.max_l(p, q)
+
+# Next.mem with Need <= cap gives CgNext.mem
+def cg.rnd.mem(+x: Hp.Cx, +st: Cr.Cir.State, +s: A.AS, +cap: Nat, +u: Cr.Cir.State,
+  +hnd: {Nat.is_le(Me.Need(Hp.Cx.ds(x), st, s), cap) == True{} : Bool},
+  +rm: {Mv.Next.mem(x, st, s, u) == True{} : Bool}) -> {CgNext.mem(st, cap, u) == True{} : Bool}:
+  +cs = Me.Mem.cells(st)
+  +nd = Me.Need(Hp.Cx.ds(x), st, s)
+  +h1 = K.bool.and_l(Nat.is_le(Me.Stat(u), Me.Stat(st)), Nat.is_le(Me.Mem.cells(u), Nat.max(cs, nd)), rm)
+  +h2 = K.bool.and_r(Nat.is_le(Me.Stat(u), Me.Stat(st)), Nat.is_le(Me.Mem.cells(u), Nat.max(cs, nd)), rm)
+  +hmx = cg.max.le(cs, nd, Nat.max(cs, cap), cg.le.max_l(cs, cap),
+    cg.le.trans(nd, cap, Nat.max(cs, cap), hnd, cg.le.max_r(cs, cap)))
+  K.bool.and_i(Nat.is_le(Me.Stat(u), Me.Stat(st)), Nat.is_le(Me.Mem.cells(u), Nat.max(cs, cap)), h1,
+    cg.le.trans(Me.Mem.cells(u), Nat.max(cs, nd), Nat.max(cs, cap), h2, hmx))
+
+def cg.rnd.or(a: Bool, -b: Bool, +h: {Bool.or(a, b) == True{} : Bool}) -> Or({a == True{} : Bool}, {b == True{} : Bool}):
+  match a:
+    case True{}:
+      Inl{{==}}
+    case False{}:
+      Inr{h}
+
+def cg.rnd.pick.any(+x: Hp.Cx, +meta: Mc.Img.Trie, +s: A.AS, +s2: A.AS, +u: Cr.Cir.State, +m: Nat,
+  +j2: {CgJ(x, meta, u, s2) == True{} : Bool},
+  c: Or({A.AO.adm(s, s2) == True{} : Bool}, {C.Tm.is(C.CSteps(1n+m, Hp.Cx.ds(x), Some{A.AS.term(s)}), A.AS.term(s2)) == True{} : Bool})) ->
+  CgRnd.any(x, meta, s, u):
+  match c:
+    case Inl{+ha}:
+      +eq = C.term.is_eq_ok(A.AS.term(s2), A.AS.term(s),
+        K.bool.and_l(C.Term.is_eq(A.AS.term(s2), A.AS.term(s)), Nat.is_lt(A.AS.w(s2), A.AS.w(s)), ha))
+      Inl{(s2, (j2, (eq, K.bool.and_r(C.Term.is_eq(A.AS.term(s2), A.AS.term(s)), Nat.is_lt(A.AS.w(s2), A.AS.w(s)), ha))))}
+    case Inr{+hb}:
+      Inr{Inl{(s2, (j2, (m, cg.tm.is(C.CSteps(1n+m, Hp.Cx.ds(x), Some{A.AS.term(s)}), A.AS.term(s2), hb))))}}
+
+def cg.rnd.pick.fin(+x: Hp.Cx, +meta: Mc.Img.Trie, +st: Cr.Cir.State, +s: A.AS, +cap: Nat, +s2: A.AS, +u: Cr.Cir.State, +m: Nat,
+  +j2: {CgJ(x, meta, u, s2) == True{} : Bool},
+  +rm: {CgNext.mem(st, cap, u) == True{} : Bool},
+  c: Or({A.AO.adm(s, s2) == True{} : Bool}, {C.Tm.is(C.CSteps(1n+m, Hp.Cx.ds(x), Some{A.AS.term(s)}), A.AS.term(s2)) == True{} : Bool})) ->
+  CgRnd.fin(x, meta, st, s, cap, u):
+  match c:
+    case Inl{+ha}:
+      +eq = C.term.is_eq_ok(A.AS.term(s2), A.AS.term(s),
+        K.bool.and_l(C.Term.is_eq(A.AS.term(s2), A.AS.term(s)), Nat.is_lt(A.AS.w(s2), A.AS.w(s)), ha))
+      Inl{(s2, (j2, (rm, (eq, K.bool.and_r(C.Term.is_eq(A.AS.term(s2), A.AS.term(s)), Nat.is_lt(A.AS.w(s2), A.AS.w(s)), ha)))))}
+    case Inr{+hb}:
+      Inr{(s2, (j2, (rm, (m, cg.tm.is(C.CSteps(1n+m, Hp.Cx.ds(x), Some{A.AS.term(s)}), A.AS.term(s2), hb)))))}
+
+# the converter from the VM invariant after a round to CgJ (the open bridge)
+def CgConv(+x: Hp.Cx, +meta: Mc.Img.Trie, +st: Cr.Cir.State, +s: A.AS) -> Type:
+  @+u:Cr.Cir.State -> @+s2:A.AS ->
+    {R.MInv(x, u, s2) && Mv.Next.mem(x, st, s, u) == True{} : Bool} ->
+    {A.AS.ok0(Hp.Cx.ds(x), s2) == True{} : Bool} ->
+    {CgJ(x, meta, u, s2) == True{} : Bool}
+
+def cg.rnd.next.any.go(+x: Hp.Cx, +meta: Mc.Img.Trie, +st: Cr.Cir.State, +s: A.AS, cv: CgConv(x, meta, st, s),
+  +u: Cr.Cir.State, +s2: A.AS, +m: Nat,
+  +ok2: {A.AO.ok_at(m, Hp.Cx.ds(x), s, A.AO.next{s2}) == True{} : Bool},
+  +hm2: {R.MInv(x, u, s2) && Mv.Next.mem(x, st, s, u) == True{} : Bool}) -> CgRnd.any(x, meta, s, u):
+  +ds = Hp.Cx.ds(x)
+  +rel = Bool.or(A.AO.adm(s, s2), C.Tm.is(C.CSteps(1n+m, ds, Some{A.AS.term(s)}), A.AS.term(s2)))
+  +hok = K.bool.and_l(A.AS.ok0(ds, s2), rel, ok2)
+  +hr = K.bool.and_r(A.AS.ok0(ds, s2), rel, ok2)
+  cg.rnd.pick.any(x, meta, s, s2, u, m, cv(u, s2, hm2, hok),
+    cg.rnd.or(A.AO.adm(s, s2), C.Tm.is(C.CSteps(1n+m, ds, Some{A.AS.term(s)}), A.AS.term(s2)), hr))
+
+def cg.rnd.next.any.p2(+x: Hp.Cx, +meta: Mc.Img.Trie, +st: Cr.Cir.State, +s: A.AS, cv: CgConv(x, meta, st, s),
+  +u: Cr.Cir.State, +s2: A.AS,
+  p2: A.AO.ok_multi(Hp.Cx.ds(x), s, A.AO.next{s2}) & {R.MInv(x, u, s2) && Mv.Next.mem(x, st, s, u) == True{} : Bool}) ->
+  CgRnd.any(x, meta, s, u):
+  match p2:
+    case Tuple{Tuple{m0, ok0}, hm}:
+      cg.nat.bang(m => {A.AO.ok_at(m, Hp.Cx.ds(x), s, A.AO.next{s2}) == True{} : Bool} ->
+        {R.MInv(x, u, s2) && Mv.Next.mem(x, st, s, u) == True{} : Bool} -> CgRnd.any(x, meta, s, u),
+        m0, m => ok1 => hm1 =>
+          cg.eq.bang(Bool, A.AO.ok_at(m, Hp.Cx.ds(x), s, A.AO.next{s2}), True{}, CgRnd.any(x, meta, s, u), ok1)(ok2 =>
+          cg.eq.bang(Bool, R.MInv(x, u, s2) && Mv.Next.mem(x, st, s, u), True{}, CgRnd.any(x, meta, s, u), hm1)(hm2 =>
+            cg.rnd.next.any.go(x, meta, st, s, cv, u, s2, m, ok2, hm2))))(ok0, hm)
+
+def cg.rnd.next.any(+x: Hp.Cx, +meta: Mc.Img.Trie, +st: Cr.Cir.State, +s: A.AS, cv: CgConv(x, meta, st, s),
+  +u: Cr.Cir.State, h: Mv.NextM(x, st, s, u)) -> CgRnd.any(x, meta, s, u):
+  match h:
+    case Tuple{s2_0, p1}:
+      cg.as.bang(s2 => (A.AO.ok_multi(Hp.Cx.ds(x), s, A.AO.next{s2}) & {R.MInv(x, u, s2) && Mv.Next.mem(x, st, s, u) == True{} : Bool}) ->
+        CgRnd.any(x, meta, s, u), s2_0, s2 => p2 => cg.rnd.next.any.p2(x, meta, st, s, cv, u, s2, p2))(p1)
+
+def cg.rnd.next.fin.go(+x: Hp.Cx, +meta: Mc.Img.Trie, +st: Cr.Cir.State, +s: A.AS, +cap: Nat, cv: CgConv(x, meta, st, s),
+  +hnd: {Nat.is_le(Me.Need(Hp.Cx.ds(x), st, s), cap) == True{} : Bool},
+  +u: Cr.Cir.State, +s2: A.AS, +m: Nat,
+  +ok2: {A.AO.ok_at(m, Hp.Cx.ds(x), s, A.AO.next{s2}) == True{} : Bool},
+  +hm2: {R.MInv(x, u, s2) && Mv.Next.mem(x, st, s, u) == True{} : Bool}) -> CgRnd.fin(x, meta, st, s, cap, u):
+  +ds = Hp.Cx.ds(x)
+  +rel = Bool.or(A.AO.adm(s, s2), C.Tm.is(C.CSteps(1n+m, ds, Some{A.AS.term(s)}), A.AS.term(s2)))
+  +hok = K.bool.and_l(A.AS.ok0(ds, s2), rel, ok2)
+  +hr = K.bool.and_r(A.AS.ok0(ds, s2), rel, ok2)
+  +rm = K.bool.and_r(R.MInv(x, u, s2), Mv.Next.mem(x, st, s, u), hm2)
+  cg.rnd.pick.fin(x, meta, st, s, cap, s2, u, m, cv(u, s2, hm2, hok), cg.rnd.mem(x, st, s, cap, u, hnd, rm),
+    cg.rnd.or(A.AO.adm(s, s2), C.Tm.is(C.CSteps(1n+m, ds, Some{A.AS.term(s)}), A.AS.term(s2)), hr))
+
+def cg.rnd.next.fin.p2(+x: Hp.Cx, +meta: Mc.Img.Trie, +st: Cr.Cir.State, +s: A.AS, +cap: Nat, cv: CgConv(x, meta, st, s),
+  +hnd: {Nat.is_le(Me.Need(Hp.Cx.ds(x), st, s), cap) == True{} : Bool},
+  +u: Cr.Cir.State, +s2: A.AS,
+  p2: A.AO.ok_multi(Hp.Cx.ds(x), s, A.AO.next{s2}) & {R.MInv(x, u, s2) && Mv.Next.mem(x, st, s, u) == True{} : Bool}) ->
+  CgRnd.fin(x, meta, st, s, cap, u):
+  match p2:
+    case Tuple{Tuple{m0, ok0}, hm}:
+      cg.nat.bang(m => {A.AO.ok_at(m, Hp.Cx.ds(x), s, A.AO.next{s2}) == True{} : Bool} ->
+        {R.MInv(x, u, s2) && Mv.Next.mem(x, st, s, u) == True{} : Bool} -> CgRnd.fin(x, meta, st, s, cap, u),
+        m0, m => ok1 => hm1 =>
+          cg.eq.bang(Bool, A.AO.ok_at(m, Hp.Cx.ds(x), s, A.AO.next{s2}), True{}, CgRnd.fin(x, meta, st, s, cap, u), ok1)(ok2 =>
+          cg.eq.bang(Bool, R.MInv(x, u, s2) && Mv.Next.mem(x, st, s, u), True{}, CgRnd.fin(x, meta, st, s, cap, u), hm1)(hm2 =>
+            cg.rnd.next.fin.go(x, meta, st, s, cap, cv, hnd, u, s2, m, ok2, hm2))))(ok0, hm)
+
+def cg.rnd.next.fin(+x: Hp.Cx, +meta: Mc.Img.Trie, +st: Cr.Cir.State, +s: A.AS, +cap: Nat, cv: CgConv(x, meta, st, s),
+  +hnd: {Nat.is_le(Me.Need(Hp.Cx.ds(x), st, s), cap) == True{} : Bool},
+  +u: Cr.Cir.State, h: Mv.NextM(x, st, s, u)) -> CgRnd.fin(x, meta, st, s, cap, u):
+  match h:
+    case Tuple{s2_0, p1}:
+      cg.as.bang(s2 => (A.AO.ok_multi(Hp.Cx.ds(x), s, A.AO.next{s2}) & {R.MInv(x, u, s2) && Mv.Next.mem(x, st, s, u) == True{} : Bool}) ->
+        CgRnd.fin(x, meta, st, s, cap, u), s2_0, s2 => p2 => cg.rnd.next.fin.p2(x, meta, st, s, cap, cv, hnd, u, s2, p2))(p1)
+
+def cg.rnd.tm.none(r: Maybe<Bk.Term>, +h: {C.Tm.none(r) == True{} : Bool}) -> {r == None{} : Maybe<Bk.Term>}:
+  match r:
+    case Some{_}:
+      K.bool.ff({r == None{} : Maybe<Bk.Term>}, h)
+    case None{}:
+      {==}
+
+def cg.rnd.name.ok(a: List<&2, Word(8n)>, +b: List<&2, Word(8n)>, +e: {Sd.Name.is_eq(a, b) == True{} : Bool}) ->
+  {a == b : List<&2, Word(8n)>}:
+  match a b:
+    case Nil{} Nil{}:
+      {==}
+    case Con{+x, +xs} Con{+y, +ys}:
+      +ex = SB.W.eq(8n, x, y, K.bool.and_l(Sd.Byte.is_eq(x, y), Sd.Name.is_eq(xs, ys), e))
+      +er = cg.rnd.name.ok(xs, ys, K.bool.and_r(Sd.Byte.is_eq(x, y), Sd.Name.is_eq(xs, ys), e))
+      %ex : {Con{x, xs} == Con{_, ys} : List<&2, Word(8n)>}
+      %er : {Con{x, xs} == Con{x, _} : List<&2, Word(8n)>}
+      {==}
+    case Nil{} Con{_, _}:
+      K.bool.ff({a == b : List<&2, Word(8n)>}, e)
+    case Con{_, _} Nil{}:
+      K.bool.ff({a == b : List<&2, Word(8n)>}, e)
+
+def cg.rnd.hr0(r: Maybe<&2, List<&2, Word(8n)>>, +ds: List<&2, Bk.Def>, +u: Bk.Term, +k: U32, +out: List<&2, Word(8n)>,
+  +st2: Cr.Cir.State, +er: {Pg.Program.result(ds, Some{u}) == r : Maybe<&2, List<&2, Word(8n)>>},
+  +cn: {C.CStep(ds, u) == None{} : Maybe<Bk.Term>}, +ar: {A.AO.res(k, r, out) == True{} : Bool},
+  +hr: {Bool.or(Bool.not(U32.is_eq(k, 0)), Sd.Name.is_eq(List.reverse(&2, Word(8n), Lg.St.out(st2)), out)) == True{} : Bool}) ->
+  CgHR0(ds, u, k, st2):
+  match r:
+    case Some{+bs}:
+      +e0 = SB.U32.eq(k, 0, K.bool.and_l(U32.is_eq(k, 0), Sd.Name.is_eq(bs, out), ar))
+      +eb = cg.rnd.name.ok(bs, out, K.bool.and_r(U32.is_eq(k, 0), Sd.Name.is_eq(bs, out), ar))
+      +hn = {(%e0 : {Bool.or(Bool.not(U32.is_eq(_, 0)), Sd.Name.is_eq(List.reverse(&2, Word(8n), Lg.St.out(st2)), out)) == True{} : Bool}; hr) :
+        {Sd.Name.is_eq(List.reverse(&2, Word(8n), Lg.St.out(st2)), out) == True{} : Bool}}
+      +eo = cg.rnd.name.ok(List.reverse(&2, Word(8n), Lg.St.out(st2)), out, hn)
+      +ex = Equal.trans(List<&2, Word(8n)>, bs, out, List.reverse(&2, Word(8n), Lg.St.out(st2)), eb,
+        Equal.sym(List<&2, Word(8n)>, List.reverse(&2, Word(8n), Lg.St.out(st2)), out, eo))
+      Inl{(e0, (cn, Equal.trans(Maybe<&2, List<&2, Word(8n)>>, Pg.Program.result(ds, Some{u}), Some{bs},
+        Some{List.reverse(&2, Word(8n), Lg.St.out(st2))}, er,
+        Equal.cong(List<&2, Word(8n)>, Maybe<&2, List<&2, Word(8n)>>, z => Some{z}, bs, List.reverse(&2, Word(8n), Lg.St.out(st2)), ex))))}
+    case None{}:
+      Inr{(SB.U32.eq(k, 2, ar), (cn, er))}
+
+def cg.rnd.halt.at(r: Maybe<Bk.Term>, +ds: List<&2, Bk.Def>, +t: Bk.Term, +m: Nat, +k: U32, +out: List<&2, Word(8n)>, +st2: Cr.Cir.State,
+  +er: {C.CSteps(m, ds, Some{t}) == r : Maybe<Bk.Term>},
+  +ok: {A.AO.halt_at(ds, k, out, r) == True{} : Bool},
+  +hh: {Mv.Halt.is(A.AO.halt{k, out}, k, st2) == True{} : Bool}) -> CgHR(ds, t, k, st2):
+  match r:
+    case None{}:
+      K.bool.ff(CgHR(ds, t, k, st2), ok)
+    case Some{+u}:
+      +ho = Bool.or(Bool.not(U32.is_eq(k, 0)), Sd.Name.is_eq(List.reverse(&2, Word(8n), Lg.St.out(st2)), out))
+      +rs = A.AO.res(k, Pg.Program.result(ds, Some{u}), out)
+      (m, (u, (er, cg.rnd.hr0(Pg.Program.result(ds, Some{u}), ds, u, k, out, st2, {==},
+        cg.rnd.tm.none(C.CStep(ds, u), K.bool.and_l(C.Tm.none(C.CStep(ds, u)), rs, ok)),
+        K.bool.and_r(C.Tm.none(C.CStep(ds, u)), rs, ok),
+        K.bool.and_r(U32.is_eq(k, k), ho, hh)))))
+
+def cg.rnd.halt.p2(+ds: List<&2, Bk.Def>, +s: A.AS, +k: U32, +st2: Cr.Cir.State, +out: List<&2, Word(8n)>,
+  p2: A.AO.ok_multi(ds, s, A.AO.halt{k, out}) & {Mv.Halt.is(A.AO.halt{k, out}, k, st2) == True{} : Bool}) ->
+  CgHR(ds, A.AS.term(s), k, st2):
+  match p2:
+    case Tuple{Tuple{m0, ok0}, hh}:
+      cg.nat.bang(m => {A.AO.ok_at(m, ds, s, A.AO.halt{k, out}) == True{} : Bool} ->
+        {Mv.Halt.is(A.AO.halt{k, out}, k, st2) == True{} : Bool} -> CgHR(ds, A.AS.term(s), k, st2),
+        m0, m => ok1 => hh1 =>
+          cg.eq.bang(Bool, A.AO.ok_at(m, ds, s, A.AO.halt{k, out}), True{}, CgHR(ds, A.AS.term(s), k, st2), ok1)(ok2 =>
+          cg.eq.bang(Bool, Mv.Halt.is(A.AO.halt{k, out}, k, st2), True{}, CgHR(ds, A.AS.term(s), k, st2), hh1)(hh2 =>
+            cg.rnd.halt.at(C.CSteps(m, ds, Some{A.AS.term(s)}), ds, A.AS.term(s), m, k, out, st2, {==}, ok2, hh2))))(ok0, hh)
+
+def cg.rnd.halt(+x: Hp.Cx, +s: A.AS, +k: U32, +st2: Cr.Cir.State, h: Mv.HaltM(x, s, k, st2)) ->
+  CgHR(Hp.Cx.ds(x), A.AS.term(s), k, st2):
+  match h:
+    case Tuple{out0, p1}:
+      cg.name.bang(out => (A.AO.ok_multi(Hp.Cx.ds(x), s, A.AO.halt{k, out}) & {Mv.Halt.is(A.AO.halt{k, out}, k, st2) == True{} : Bool}) ->
+        CgHR(Hp.Cx.ds(x), A.AS.term(s), k, st2), out0, out => p2 => cg.rnd.halt.p2(Hp.Cx.ds(x), s, k, st2, out, p2))(p1)
+
+# a Tot.with run seen at any fuel p
+def cg.rnd.nd(-o: Cr.Cir.Out, +d: {Lg.Out.done(o) == True{} : Bool}, e: {o == Cr.Cir.Out.not_done{} : Cr.Cir.Out}) -> Empty:
+  K.bool.ff(Empty, (%e : {Lg.Out.done(_) == True{} : Bool}; d))
+
+def cg.rnd.out.of(r: Cr.Cir.Out, +lim: Nat, +b: Nat, -Q: Cr.Cir.State -> Type, -H: U32 -> Cr.Cir.State -> Type,
+  h: Or({r == Cr.Cir.Out.not_done{} : Cr.Cir.Out}, Lg.Ok(r, lim, b, Q, H))) -> CgRoundOut(r, Q, H):
+  match r:
+    case Cr.Cir.Out.not_done{}:
+      Unit{}
+    case Cr.Cir.Out.out_of_memory{}:
+      Unit{}
+    case Cr.Cir.Out.next{+u}:
+      match h:
+        case Inl{ez}:
+          Empty.absurd(Q(u), cg.rnd.nd(Cr.Cir.Out.next{u}, {==}, ez))
+        case Inr{ok}:
+          ok
+    case Cr.Cir.Out.halt{+k, +st2}:
+      match h:
+        case Inl{ez}:
+          Empty.absurd(H(k, st2), cg.rnd.nd(Cr.Cir.Out.halt{k, st2}, {==}, ez))
+        case Inr{ok}:
+          ok
+    case Cr.Cir.Out.br{+d, +st2}:
+      match h:
+        case Inl{ez}:
+          cg.rnd.nd(Cr.Cir.Out.br{d, st2}, {==}, ez)
+        case Inr{ok}:
+          ok
+    case Cr.Cir.Out.trap{}:
+      match h:
+        case Inl{ez}:
+          cg.rnd.nd(Cr.Cir.Out.trap{}, {==}, ez)
+        case Inr{ok}:
+          ok
+
+def cg.rnd.out(+p: Nat, +funcs: List<&2, Cr.Cir.Func>, +s: Cr.Cir.Stmt, +st: Cr.Cir.State, +b: Nat,
+  -Q: Cr.Cir.State -> Type, -H: U32 -> Cr.Cir.State -> Type,
+  t: Lg.Tot.with(funcs, s, st, b, Q, H)) -> CgRoundOut(Cr.Cir.exec.with(p, funcs, s, st), Q, H):
+  match t:
+    case Tuple{+f, ok}:
+      cg.rnd.out.of(Cr.Cir.exec.go(p, funcs, False{}, s, st), Lg.Lim(st), b, Q, H,
+        LgP.lg.tot.any_go(Cr.Cir.exec.go(p, funcs, False{}, s, st), f, p, funcs, False{}, s, st, b, Q, H, {==}, ok))
+
+# The VM round law on the codegen state (open: needs CgJ => R.MInv and the
+# cg_dispatch premise of round.sim from hd)
+def cg.round.vm(
+  +x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +cg: Mc.Img.Trie,
+  +st: Cr.Cir.State, +s: A.AS,
+  hd: SS.DispatchOk(x, meta, extra, cg),
+  +j: {CgJ(x, meta, st, s) == True{} : Bool}
+) -> Lg.Tot.with(R.Funcs(extra), Mc.Mach.round(), st, Me.Budget(x, st, s), Mv.NextM(x, st, s), Mv.HaltM(x, s)):
+  ?TODO
+
+# Back from the VM invariant after the round to CgJ (open: needs RefMetaOk of
+# the state after the round)
+def cg.round.conv(
+  +x: Hp.Cx, +meta: Mc.Img.Trie, +st: Cr.Cir.State, +s: A.AS,
+  +j: {CgJ(x, meta, st, s) == True{} : Bool}
+) -> CgConv(x, meta, st, s):
+  ?TODO
+
+# Obligation 4 (sem_round, Bound.any): partial correctness of Mach.round() at any fuel p
+def cg.round.safe(
+  +p: Nat, +x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +cg: Mc.Img.Trie,
+  +st: Cr.Cir.State, +s: A.AS,
+  hd: SS.DispatchOk(x, meta, extra, cg),
+  +j: {CgJ(x, meta, st, s) == True{} : Bool}
+) -> CgRoundOut(Cr.Cir.exec.with(p, R.Funcs(extra), Mc.Mach.round(), st),
+  u => CgRnd.any(x, meta, s, u),
+  k => st2 => CgHR(Hp.Cx.ds(x), A.AS.term(s), k, st2)):
+  +funcs = R.Funcs(extra)
+  cg.rnd.out(p, funcs, Mc.Mach.round(), st, Me.Budget(x, st, s),
+    u => CgRnd.any(x, meta, s, u), k => st2 => CgHR(Hp.Cx.ds(x), A.AS.term(s), k, st2),
+    Lg.tot.wk.go(funcs, False{}, Mc.Mach.round(), st, Me.Budget(x, st, s), Me.Budget(x, st, s),
+      Mv.NextM(x, st, s), u => CgRnd.any(x, meta, s, u),
+      Mv.HaltM(x, s), k => st2 => CgHR(Hp.Cx.ds(x), A.AS.term(s), k, st2), LgP.lg.le_refl(Me.Budget(x, st, s)),
+      +u => h => cg.rnd.next.any(x, meta, st, s, cg.round.conv(x, meta, st, s, j), u, h),
+      +k => +st2 => h => cg.rnd.halt(x, s, k, st2, h),
+      cg.round.vm(x, meta, extra, cg, st, s, hd, j)))
+
+# Obligation 5 (sem_round, Bound.fin): total termination + memory cap of Mach.round()
+def cg.round.tot(
+  +x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +cg: Mc.Img.Trie,
+  +st: Cr.Cir.State, +s: A.AS, +kk: Nat, +S: Nat, +cap: Nat,
+  hd: SS.DispatchOk(x, meta, extra, cg),
+  +j: {CgJ(x, meta, st, s) == True{} : Bool},
+  tb: SS.TermBound(Hp.Cx.ds(x), A.AS.term(s), SS.Bound.fin{kk, S, cap}),
+  +hnd: {Nat.is_le(Me.Need(Hp.Cx.ds(x), st, s), cap) == True{} : Bool},
+  +hm: {Nat.is_le(Me.Mem.cells(st), cap) == True{} : Bool}
+) -> Lg.Tot.with(R.Funcs(extra), Mc.Mach.round(), st, CgBudget(x, st, s, cap),
+  u => CgRnd.fin(x, meta, st, s, cap, u),
+  k => st2 => CgHR(Hp.Cx.ds(x), A.AS.term(s), k, st2)):
+  +funcs = R.Funcs(extra)
+  Lg.tot.wk.go(funcs, False{}, Mc.Mach.round(), st, Me.Budget(x, st, s), CgBudget(x, st, s, cap),
+    Mv.NextM(x, st, s), u => CgRnd.fin(x, meta, st, s, cap, u),
+    Mv.HaltM(x, s), k => st2 => CgHR(Hp.Cx.ds(x), A.AS.term(s), k, st2),
+    cg.le.max_r(I.Cells.bytes(Hp.Cx.fi(x), cap), Me.Budget(x, st, s)),
+    +u => h => cg.rnd.next.fin(x, meta, st, s, cap, cg.round.conv(x, meta, st, s, j), hnd, u, h),
+    +k => +st2 => h => cg.rnd.halt(x, s, k, st2, h),
+    cg.round.vm(x, meta, extra, cg, st, s, hd, j))
 
 # =============================================================================
 # 4. Image Length, Start, and Memory Budget Bridges (All Proved)
