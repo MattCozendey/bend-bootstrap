@@ -32,6 +32,7 @@ import ./img_small.bend as PI
 import ./Cir/halt.bend as H
 import ./Cir/runs_as_cir.bend as R
 import ./Codegen/runs_as_eval.bend as CgR
+import ./Machine/moves/round.bend as Round
 
 # the image of a book of fewer than 2^26 bytes has fewer than 2^26 cells
 def img.small(

@@ -36,50 +36,12 @@ import ./call.bend as MvC
 # Kit
 # ---
 
-def rd.le_refl(a: Nat) -> {Nat.is_le(a, a) == True{} : Bool}:
-  match a:
-    case 0n:
-      {==}
-    case 1n+p:
-      rd.le_refl(p)
-
-def rd.and_l(a: Bool, -b: Bool, +h: {Bool.and(a, b) == True{} : Bool}) -> {a == True{} : Bool}:
-  match a:
-    case True{}:
-      {==}
-    case False{}:
-      h
-
 def rd.or_f_r(a: Bool, -b: Bool, +h: {Bool.or(a, b) == False{} : Bool}) -> {b == False{} : Bool}:
   match a:
     case False{}:
       h
     case True{}:
       K.bool.tf({b == False{} : Bool}, h)
-
-def rd.bool.bang(-P: Bool -> Type, b: Bool, f: @+x: Bool -> P(x)) -> P(b):
-  match b:
-    case False{}:
-      f(False{})
-    case True{}:
-      f(True{})
-
-def rd.word.bang(+n: Nat, -P: Word(n) -> Type, w: Word(n), f: @+x: Word(n) -> P(x)) -> P(w):
-  match n:
-    case 0n:
-      match w:
-        case WNil{}:
-          f(WNil{})
-    case 1n+p:
-      match w:
-        case WCon{b, r}:
-          rd.bool.bang(b1 => (@+x: Word(1n+p) -> P(x)) -> P(WCon{b1, r}), b, b1 => f1 =>
-            rd.word.bang(p, r1 => (@+x: Word(1n+p) -> P(x)) -> P(WCon{b1, r1}), r, r1 => f2 => f2(WCon{b1, r1}))(f1))(f)
-
-def rd.u32.bang(-P: U32 -> Type, u: U32, f: @+x: U32 -> P(x)) -> P(u):
-  match u:
-    case U32{w}:
-      rd.word.bang(32n, w1 => (@+x: U32 -> P(x)) -> P(U32{w1}), w, w1 => f1 => f1(U32{w1}))(f)
 
 # Mb.is says the register's value
 def rd.mb(r: Maybe<&2, U32>, +v: U32, +h: {I.Mb.is(r, v) == True{} : Bool}) -> {r == Some{v} : Maybe<&2, U32>}:
@@ -444,50 +406,6 @@ def rd.former_false(+x: Hp.Cx, +st: Cr.Cir.State, +t: Bk.Term, +fs: List<&2, A.A
   +hf2 = {(%et : {Hs.Tbl.former(_) == False{} : Bool}; hf) : {Hs.Tbl.former(Hp.V.tag(t)) == False{} : Bool}}
   rd.former_not_tbl(t, hf2)
 
-# Lifting single-step moves to NextM / HaltM
-# ------------------------------------------
-
-def rd.eq.bang(-A: Type, -a: A, -b: A, -G: Type, h: {a == b : A}) -> (@+e: {a == b : A} -> G) -> G:
-  %h : (@+e: {a == _ : A} -> G) -> G
-  f => f({==})
-
-def rd.lift_next(+x: Hp.Cx, +st: Cr.Cir.State, +s: A.AS, o: A.AO,
-  +hok: {A.AO.ok(Hp.Cx.ds(x), s, o) == True{} : Bool},
-  -st2: Cr.Cir.State, h: Mv.Next(x, st, s, o, st2)) -> Mv.NextM(x, st, s, st2):
-  match o:
-    case A.AO.next{+s2}:
-      (s2, (A.am.ok_to_multi(Hp.Cx.ds(x), s, A.AO.next{s2}, hok), h))
-    case A.AO.halt{_, _}:
-      rd.eq.bang(Bool, False{}, True{}, Mv.NextM(x, st, s, st2), h)(h1 => K.bool.ff(Mv.NextM(x, st, s, st2), h1))
-
-def rd.lift_halt(+x: Hp.Cx, +s: A.AS, o: A.AO,
-  +hok: {A.AO.ok(Hp.Cx.ds(x), s, o) == True{} : Bool},
-  +k: U32, -st2: Cr.Cir.State, h: Mv.Halt(o, k, st2)) -> Mv.HaltM(x, s, k, st2):
-  match o:
-    case A.AO.next{_}:
-      rd.eq.bang(Bool, False{}, True{}, Mv.HaltM(x, s, k, st2), h)(h1 => K.bool.ff(Mv.HaltM(x, s, k, st2), h1))
-    case A.AO.halt{+j, +out}:
-      rd.eq.bang(Bool, Mv.Halt.is(A.AO.halt{j, out}, k, st2), True{}, Mv.HaltM(x, s, k, st2), h)(h1 => (
-        +ekj = SB.U32.eq(k, j, rd.and_l(U32.is_eq(k, j),
-          Bool.not(U32.is_eq(j, 0)) || Sd.Name.is_eq(List.reverse(&2, Word(8n), Lg.St.out(st2)), out), h1))
-        +ejk = Equal.sym(U32, k, j, ekj)
-        +hok2 = {(%ejk : {A.AO.ok(Hp.Cx.ds(x), s, A.AO.halt{_, out}) == True{} : Bool}; hok) :
-          {A.AO.ok(Hp.Cx.ds(x), s, A.AO.halt{k, out}) == True{} : Bool}}
-        +h2 = {(%ejk : {Mv.Halt.is(A.AO.halt{_, out}, k, st2) == True{} : Bool}; h1) :
-          {Mv.Halt.is(A.AO.halt{k, out}, k, st2) == True{} : Bool}}
-        (out, (A.am.ok_to_multi(Hp.Cx.ds(x), s, A.AO.halt{k, out}, hok2), h2))))
-
-def rd.lift(+extra: List<&2, Cr.Cir.Func>, +stmt: Cr.Cir.Stmt, +x: Hp.Cx, +st: Cr.Cir.State, +s: A.AS, +o: A.AO,
-  +hok: {A.AO.ok(Hp.Cx.ds(x), s, o) == True{} : Bool},
-  t: Lg.Tot.with(R.Funcs(extra), stmt, st, Me.Budget(x, st, s), Mv.Next(x, st, s, o), Mv.Halt(o))) ->
-  Lg.Tot.with(R.Funcs(extra), stmt, st, Me.Budget(x, st, s), Mv.NextM(x, st, s), Mv.HaltM(x, s)):
-  Lg.tot.wk.go(R.Funcs(extra), False{}, stmt, st, Me.Budget(x, st, s), Me.Budget(x, st, s),
-    Mv.Next(x, st, s, o), Mv.NextM(x, st, s), Mv.Halt(o), Mv.HaltM(x, s),
-    rd.le_refl(Me.Budget(x, st, s)),
-    st2 => h => rd.lift_next(x, st, s, o, hok, st2, h),
-    k => st2 => h => rd.u32.bang(k1 => Mv.Halt(o, k1, st2) -> Mv.HaltM(x, s, k1, st2), k,
-      k1 => h1 => rd.lift_halt(x, s, o, hok, k1, st2, h1))(h), t)
-
 # Mode 0
 # ------
 
@@ -502,32 +420,32 @@ def rd.ev.t(t: Bk.Term, +extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +st: Cr.Cir.St
     Mv.NextM(x, st, A.AS{False{}, t, fs}), Mv.HaltM(x, A.AS{False{}, t, fs})):
   match t:
     case Bk.Term.Var{+i}:
-      rd.lift(extra, Mc.M.ev(), x, st, A.AS{False{}, Bk.Term.Var{i}, fs}, A.AO.halt{2, []}, hok,
+      MvC.rd.lift(extra, Mc.M.ev(), x, st, A.AS{False{}, Bk.Term.Var{i}, fs}, A.AO.halt{2, []}, hok,
         Mv.mv.ev.var(extra, x, st, i, fs, iv, hv))
     case Bk.Term.Ref{+k0}:
       Mv.mv.ev.ref(extra, x, st, k0, fs, iv, ok, hv)
     case Bk.Term.Ann{+a0, +b0}:
-      rd.lift(extra, Mc.M.ev(), x, st, A.AS{False{}, Bk.Term.Ann{a0, b0}, fs}, A.AO.next{A.AS{False{}, a0, fs}}, hok,
+      MvC.rd.lift(extra, Mc.M.ev(), x, st, A.AS{False{}, Bk.Term.Ann{a0, b0}, fs}, A.AO.next{A.AS{False{}, a0, fs}}, hok,
         Mv.mv.ev.ann(extra, x, st, a0, b0, fs, iv, hv))
     case Bk.Term.Let{+q0, +v0, +f0}:
       match q0:
         case Bk.Quan.Q0{}:
-          rd.lift(extra, Mc.M.ev(), x, st, A.AS{False{}, Bk.Term.Let{Bk.Quan.Q0{}, v0, f0}, fs},
+          MvC.rd.lift(extra, Mc.M.ev(), x, st, A.AS{False{}, Bk.Term.Let{Bk.Quan.Q0{}, v0, f0}, fs},
             A.AO.next{A.AS{False{}, A.AM.copy(f0, [A.Ag{Bk.Quan.Q0{}, False{}, v0}]), fs}}, hok,
             Mv.mv.ev.unlet(extra, x, st, Bk.Quan.Q0{}, v0, f0, fs, iv, hv, {==}))
         case Bk.Quan.Q1{}:
-          rd.lift(extra, Mc.M.ev(), x, st, A.AS{False{}, Bk.Term.Let{Bk.Quan.Q1{}, v0, f0}, fs},
+          MvC.rd.lift(extra, Mc.M.ev(), x, st, A.AS{False{}, Bk.Term.Let{Bk.Quan.Q1{}, v0, f0}, fs},
             A.AO.next{A.AS{False{}, v0, Con{A.AF{A.FK.let{}, Bk.Quan.Q1{}, False{}, f0, f0}, fs}}}, hok,
             Mv.mv.ev.let(extra, x, st, Bk.Quan.Q1{}, v0, f0, fs, iv, hv, {==}))
         case Bk.Quan.Q2{}:
-          rd.lift(extra, Mc.M.ev(), x, st, A.AS{False{}, Bk.Term.Let{Bk.Quan.Q2{}, v0, f0}, fs},
+          MvC.rd.lift(extra, Mc.M.ev(), x, st, A.AS{False{}, Bk.Term.Let{Bk.Quan.Q2{}, v0, f0}, fs},
             A.AO.next{A.AS{False{}, v0, Con{A.AF{A.FK.let{}, Bk.Quan.Q2{}, False{}, f0, f0}, fs}}}, hok,
             Mv.mv.ev.let(extra, x, st, Bk.Quan.Q2{}, v0, f0, fs, iv, hv, {==}))
     case Bk.Term.Typ{+a0}:
       K.bool.tf(Lg.Tot.with(R.Funcs(extra), Mc.M.ev(), st, Me.Budget(x, st, A.AS{False{}, Bk.Term.Typ{a0}, fs}),
         Mv.NextM(x, st, A.AS{False{}, Bk.Term.Typ{a0}, fs}), Mv.HaltM(x, A.AS{False{}, Bk.Term.Typ{a0}, fs})), hf)
     case Bk.Term.Min{+a0, +b0}:
-      rd.lift(extra, Mc.M.ev(), x, st, A.AS{False{}, Bk.Term.Min{a0, b0}, fs},
+      MvC.rd.lift(extra, Mc.M.ev(), x, st, A.AS{False{}, Bk.Term.Min{a0, b0}, fs},
         A.AO.next{A.AS{False{}, a0, Con{A.AF{A.FK.minb{}, Bk.Quan.Q0{}, False{}, b0, b0}, fs}}}, hok,
         Mv.mv.ev.min(extra, x, st, a0, b0, fs, iv, hv))
     case Bk.Term.All{+q0, +a0, +b0}:
@@ -537,7 +455,7 @@ def rd.ev.t(t: Bk.Term, +extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +st: Cr.Cir.St
       K.bool.tf(Lg.Tot.with(R.Funcs(extra), Mc.M.ev(), st, Me.Budget(x, st, A.AS{False{}, Bk.Term.Lam{p0, f0}, fs}),
         Mv.NextM(x, st, A.AS{False{}, Bk.Term.Lam{p0, f0}, fs}), Mv.HaltM(x, A.AS{False{}, Bk.Term.Lam{p0, f0}, fs})), hf)
     case Bk.Term.App{+q0, +f0, +a0}:
-      rd.lift(extra, Mc.M.ev(), x, st, A.AS{False{}, Bk.Term.App{q0, f0, a0}, fs},
+      MvC.rd.lift(extra, Mc.M.ev(), x, st, A.AS{False{}, Bk.Term.App{q0, f0, a0}, fs},
         A.AO.next{A.AS{False{}, f0, Con{A.AF{A.FK.arg{}, q0, False{}, a0, a0}, fs}}}, hok,
         Mv.mv.ev.app(extra, x, st, q0, f0, a0, fs, iv, hv))
     case Bk.Term.Sig{+q0, +a0, +b0}:
@@ -546,15 +464,15 @@ def rd.ev.t(t: Bk.Term, +extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +st: Cr.Cir.St
     case Bk.Term.Tup{+q0, +a0, +b0}:
       match q0:
         case Bk.Quan.Q0{}:
-          rd.lift(extra, Mc.M.ev(), x, st, A.AS{False{}, Bk.Term.Tup{Bk.Quan.Q0{}, a0, b0}, fs},
+          MvC.rd.lift(extra, Mc.M.ev(), x, st, A.AS{False{}, Bk.Term.Tup{Bk.Quan.Q0{}, a0, b0}, fs},
             A.AO.next{A.AS{False{}, b0, Con{A.AF{A.FK.tupa{}, Bk.Quan.Q0{}, False{}, a0, a0}, fs}}}, hok,
             Mv.mv.ev.tup0(extra, x, st, Bk.Quan.Q0{}, a0, b0, fs, iv, hv, {==}))
         case Bk.Quan.Q1{}:
-          rd.lift(extra, Mc.M.ev(), x, st, A.AS{False{}, Bk.Term.Tup{Bk.Quan.Q1{}, a0, b0}, fs},
+          MvC.rd.lift(extra, Mc.M.ev(), x, st, A.AS{False{}, Bk.Term.Tup{Bk.Quan.Q1{}, a0, b0}, fs},
             A.AO.next{A.AS{False{}, a0, Con{A.AF{A.FK.tupb{}, Bk.Quan.Q1{}, False{}, b0, b0}, fs}}}, hok,
             Mv.mv.ev.tup(extra, x, st, Bk.Quan.Q1{}, a0, b0, fs, iv, hv, {==}))
         case Bk.Quan.Q2{}:
-          rd.lift(extra, Mc.M.ev(), x, st, A.AS{False{}, Bk.Term.Tup{Bk.Quan.Q2{}, a0, b0}, fs},
+          MvC.rd.lift(extra, Mc.M.ev(), x, st, A.AS{False{}, Bk.Term.Tup{Bk.Quan.Q2{}, a0, b0}, fs},
             A.AO.next{A.AS{False{}, a0, Con{A.AF{A.FK.tupb{}, Bk.Quan.Q2{}, False{}, b0, b0}, fs}}}, hok,
             Mv.mv.ev.tup(extra, x, st, Bk.Quan.Q2{}, a0, b0, fs, iv, hv, {==}))
     case Bk.Term.Prj{+h0}:
@@ -579,7 +497,7 @@ def rd.ev.t(t: Bk.Term, +extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +st: Cr.Cir.St
       K.bool.tf(Lg.Tot.with(R.Funcs(extra), Mc.M.ev(), st, Me.Budget(x, st, A.AS{False{}, Bk.Term.Rfl{}, fs}),
         Mv.NextM(x, st, A.AS{False{}, Bk.Term.Rfl{}, fs}), Mv.HaltM(x, A.AS{False{}, Bk.Term.Rfl{}, fs})), hf)
     case Bk.Term.Rwt{+e0, +p0, +f0}:
-      rd.lift(extra, Mc.M.ev(), x, st, A.AS{False{}, Bk.Term.Rwt{e0, p0, f0}, fs},
+      MvC.rd.lift(extra, Mc.M.ev(), x, st, A.AS{False{}, Bk.Term.Rwt{e0, p0, f0}, fs},
         A.AO.next{A.AS{False{}, e0, Con{A.AF{A.FK.rwt{}, Bk.Quan.Q0{}, False{}, p0, f0}, fs}}}, hok,
         Mv.mv.ev.rwt(extra, x, st, e0, p0, f0, fs, iv, hv))
 
@@ -598,7 +516,7 @@ def rd.ev(b: Bool, +extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +st: Cr.Cir.State, 
         {El.Eval.vals(Hp.Cx.ds(x), t, False{}) == True{} : Bool}}
       +hok = A.am.ok(Hp.Cx.ds(x), True{}, s,
         K.bool.and_i(A.AS.ok0(Hp.Cx.ds(x), s), Bool.not(True{}) || El.Eval.vals(Hp.Cx.ds(x), t, False{}), ok, hval))
-      rd.lift(extra, Mc.M.ev(), x, st, s, A.AO.next{A.AS{True{}, t, fs}}, hok,
+      MvC.rd.lift(extra, Mc.M.ev(), x, st, s, A.AO.next{A.AS{True{}, t, fs}}, hok,
         Mv.mv.ev.val(extra, x, st, t, fs, iv, eb))
     case False{}:
       +s = {A.AS{False{}, t, fs} : A.AS}
@@ -634,7 +552,7 @@ def rd.redex(v: Bk.Term, +extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +st: Cr.Cir.S
     case Bk.Term.All{+q0, +a0, +b0}:
       Mv.mv.ret.app.call(extra, x, st, Bk.Term.All{q0, a0, b0}, kind, q, k, a, b, fs, iv, ok, hk, hs, {==})
     case Bk.Term.Lam{+p0, +f0}:
-      rd.lift(extra, Mc.M.ret(), x, st, A.AS{True{}, Bk.Term.Lam{p0, f0}, Con{A.AF{kind, q, k, a, b}, fs}},
+      MvC.rd.lift(extra, Mc.M.ret(), x, st, A.AS{True{}, Bk.Term.Lam{p0, f0}, Con{A.AF{kind, q, k, a, b}, fs}},
         A.AM.need(El.Quan.binds(p0, q, a), A.AS{False{}, A.AM.copy(f0, [A.Ag{Bk.Quan.Q0{}, False{}, a}]), fs}), hok,
         Mv.mv.ret.app.lam(extra, x, st, p0, f0, kind, q, k, a, b, fs, iv, hk, hs))
     case Bk.Term.App{+q0, +f0, +a0}:
@@ -644,7 +562,7 @@ def rd.redex(v: Bk.Term, +extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +st: Cr.Cir.S
     case Bk.Term.Tup{+q0, +a0, +b0}:
       Mv.mv.ret.app.call(extra, x, st, Bk.Term.Tup{q0, a0, b0}, kind, q, k, a, b, fs, iv, ok, hk, hs, {==})
     case Bk.Term.Prj{+h0}:
-      rd.lift(extra, Mc.M.ret(), x, st, A.AS{True{}, Bk.Term.Prj{h0}, Con{A.AF{kind, q, k, a, b}, fs}},
+      MvC.rd.lift(extra, Mc.M.ret(), x, st, A.AS{True{}, Bk.Term.Prj{h0}, Con{A.AF{kind, q, k, a, b}, fs}},
         A.AM.redex(Hp.Cx.ds(x), q, Bk.Term.Prj{h0}, a, fs), hok,
         Mv.mv.ret.app.prj(extra, x, st, h0, kind, q, k, a, b, fs, iv, hk, hs))
     case Bk.Term.Enu{+e0}:
@@ -652,7 +570,7 @@ def rd.redex(v: Bk.Term, +extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +st: Cr.Cir.S
     case Bk.Term.Lab{+k0}:
       Mv.mv.ret.app.call(extra, x, st, Bk.Term.Lab{k0}, kind, q, k, a, b, fs, iv, ok, hk, hs, {==})
     case Bk.Term.Mat{+j0, +h0, +m0}:
-      rd.lift(extra, Mc.M.ret(), x, st, A.AS{True{}, Bk.Term.Mat{j0, h0, m0}, Con{A.AF{kind, q, k, a, b}, fs}},
+      MvC.rd.lift(extra, Mc.M.ret(), x, st, A.AS{True{}, Bk.Term.Mat{j0, h0, m0}, Con{A.AF{kind, q, k, a, b}, fs}},
         A.AM.redex(Hp.Cx.ds(x), q, Bk.Term.Mat{j0, h0, m0}, a, fs), hok,
         Mv.mv.ret.app.mat(extra, x, st, j0, h0, m0, kind, q, k, a, b, fs, iv, hk, hs))
     case Bk.Term.Efq{}:
@@ -677,7 +595,7 @@ def rd.app(sw: Bool, +extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +st: Cr.Cir.State
     Mv.HaltM(x, A.AS{True{}, v, Con{A.AF{kind, q, k, a, b}, fs}})):
   match sw:
     case True{}:
-      rd.lift(extra, Mc.M.ret(), x, st, A.AS{True{}, v, Con{A.AF{kind, q, k, a, b}, fs}},
+      MvC.rd.lift(extra, Mc.M.ret(), x, st, A.AS{True{}, v, Con{A.AF{kind, q, k, a, b}, fs}},
         A.AO.next{A.AS{False{}, a, Con{A.AF{A.FK.fun{}, q, False{}, v, v}, fs}}}, hok,
         Mv.mv.ret.swap(extra, x, st, v, kind, q, k, a, b, fs, iv, hk, hs))
     case False{}:
@@ -709,7 +627,7 @@ def rd.fun(g: Bk.Term, +extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +st: Cr.Cir.Sta
     case Bk.Term.All{+q0, +a0, +b0}:
       Mv.mv.ret.fun.call(extra, x, st, v, q, k, Bk.Term.All{q0, a0, b0}, b, fs, iv, ok, {==})
     case Bk.Term.Lam{+p0, +f0}:
-      rd.lift(extra, Mc.M.ret(), x, st, A.AS{True{}, v, Con{A.AF{A.FK.fun{}, q, k, Bk.Term.Lam{p0, f0}, b}, fs}},
+      MvC.rd.lift(extra, Mc.M.ret(), x, st, A.AS{True{}, v, Con{A.AF{A.FK.fun{}, q, k, Bk.Term.Lam{p0, f0}, b}, fs}},
         A.AM.need(El.Quan.binds(p0, q, v), A.AS{False{}, A.AM.copy(f0, [A.Ag{Bk.Quan.Q0{}, False{}, v}]), fs}), hok,
         Mv.mv.ret.fun.lam(extra, x, st, v, q, k, p0, f0, b, fs, iv))
     case Bk.Term.App{+q0, +f0, +a0}:
@@ -719,7 +637,7 @@ def rd.fun(g: Bk.Term, +extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +st: Cr.Cir.Sta
     case Bk.Term.Tup{+q0, +a0, +b0}:
       Mv.mv.ret.fun.call(extra, x, st, v, q, k, Bk.Term.Tup{q0, a0, b0}, b, fs, iv, ok, {==})
     case Bk.Term.Prj{+h0}:
-      rd.lift(extra, Mc.M.ret(), x, st, A.AS{True{}, v, Con{A.AF{A.FK.fun{}, q, k, Bk.Term.Prj{h0}, b}, fs}},
+      MvC.rd.lift(extra, Mc.M.ret(), x, st, A.AS{True{}, v, Con{A.AF{A.FK.fun{}, q, k, Bk.Term.Prj{h0}, b}, fs}},
         A.AM.redex(Hp.Cx.ds(x), q, Bk.Term.Prj{h0}, v, fs), hok,
         Mv.mv.ret.fun.prj(extra, x, st, v, q, k, h0, b, fs, iv))
     case Bk.Term.Enu{+e0}:
@@ -727,7 +645,7 @@ def rd.fun(g: Bk.Term, +extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +st: Cr.Cir.Sta
     case Bk.Term.Lab{+k0}:
       Mv.mv.ret.fun.call(extra, x, st, v, q, k, Bk.Term.Lab{k0}, b, fs, iv, ok, {==})
     case Bk.Term.Mat{+j0, +h0, +m0}:
-      rd.lift(extra, Mc.M.ret(), x, st, A.AS{True{}, v, Con{A.AF{A.FK.fun{}, q, k, Bk.Term.Mat{j0, h0, m0}, b}, fs}},
+      MvC.rd.lift(extra, Mc.M.ret(), x, st, A.AS{True{}, v, Con{A.AF{A.FK.fun{}, q, k, Bk.Term.Mat{j0, h0, m0}, b}, fs}},
         A.AM.redex(Hp.Cx.ds(x), q, Bk.Term.Mat{j0, h0, m0}, v, fs), hok,
         Mv.mv.ret.fun.mat(extra, x, st, v, q, k, j0, h0, m0, b, fs, iv))
     case Bk.Term.Efq{}:
@@ -748,7 +666,7 @@ def rd.ret(fs: List<&2, A.AF>, +extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +st: Cr
     Mv.NextM(x, st, A.AS{True{}, v, fs}), Mv.HaltM(x, A.AS{True{}, v, fs})):
   match fs:
     case Nil{}:
-      rd.lift(extra, Mc.M.ret(), x, st, A.AS{True{}, v, []}, A.AM.out(Pg.Program.unbytes(v)), hok,
+      MvC.rd.lift(extra, Mc.M.ret(), x, st, A.AS{True{}, v, []}, A.AM.out(Pg.Program.unbytes(v)), hok,
         Mv.mv.out(extra, x, st, v, iv))
     case Con{A.AF{+kind, +q, +k, +a, +b}, +rest}:
       match kind:
@@ -759,27 +677,27 @@ def rd.ret(fs: List<&2, A.AF>, +extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +st: Cr
         case A.FK.fun{}:
           rd.fun(a, extra, x, st, v, q, k, b, rest, iv, ok, hok)
         case A.FK.let{}:
-          rd.lift(extra, Mc.M.ret(), x, st, A.AS{True{}, v, Con{A.AF{A.FK.let{}, q, k, a, b}, rest}},
+          MvC.rd.lift(extra, Mc.M.ret(), x, st, A.AS{True{}, v, Con{A.AF{A.FK.let{}, q, k, a, b}, rest}},
             A.AM.need(El.Quan.fits(q, v), A.AS{False{}, A.AM.copy(a, [A.Ag{Bk.Quan.Q0{}, False{}, v}]), rest}), hok,
             Mv.mv.ret.let(extra, x, st, v, q, k, a, b, rest, iv))
         case A.FK.tupb{}:
-          rd.lift(extra, Mc.M.ret(), x, st, A.AS{True{}, v, Con{A.AF{A.FK.tupb{}, q, k, a, b}, rest}},
+          MvC.rd.lift(extra, Mc.M.ret(), x, st, A.AS{True{}, v, Con{A.AF{A.FK.tupb{}, q, k, a, b}, rest}},
             A.AO.next{A.AS{False{}, a, Con{A.AF{A.FK.tupa{}, q, False{}, v, v}, rest}}}, hok,
             Mv.mv.ret.tupb(extra, x, st, v, q, k, a, b, rest, iv))
         case A.FK.tupa{}:
-          rd.lift(extra, Mc.M.ret(), x, st, A.AS{True{}, v, Con{A.AF{A.FK.tupa{}, q, k, a, b}, rest}},
+          MvC.rd.lift(extra, Mc.M.ret(), x, st, A.AS{True{}, v, Con{A.AF{A.FK.tupa{}, q, k, a, b}, rest}},
             A.AO.next{A.AS{True{}, Bk.Term.Tup{q, a, v}, rest}}, hok,
             Mv.mv.ret.tupa(extra, x, st, v, q, k, a, b, rest, iv, ok))
         case A.FK.rwt{}:
-          rd.lift(extra, Mc.M.ret(), x, st, A.AS{True{}, v, Con{A.AF{A.FK.rwt{}, q, k, a, b}, rest}},
+          MvC.rd.lift(extra, Mc.M.ret(), x, st, A.AS{True{}, v, Con{A.AF{A.FK.rwt{}, q, k, a, b}, rest}},
             A.AM.need(A.AM.is_rfl(v), A.AS{False{}, b, rest}), hok,
             Mv.mv.ret.rwt(extra, x, st, v, q, k, a, b, rest, iv))
         case A.FK.minb{}:
-          rd.lift(extra, Mc.M.ret(), x, st, A.AS{True{}, v, Con{A.AF{A.FK.minb{}, q, k, a, b}, rest}},
+          MvC.rd.lift(extra, Mc.M.ret(), x, st, A.AS{True{}, v, Con{A.AF{A.FK.minb{}, q, k, a, b}, rest}},
             A.AO.next{A.AS{False{}, a, Con{A.AF{A.FK.mina{}, Bk.Quan.Q0{}, False{}, v, v}, rest}}}, hok,
             Mv.mv.ret.minb(extra, x, st, v, q, k, a, b, rest, iv))
         case A.FK.mina{}:
-          rd.lift(extra, Mc.M.ret(), x, st, A.AS{True{}, v, Con{A.AF{A.FK.mina{}, q, k, a, b}, rest}},
+          MvC.rd.lift(extra, Mc.M.ret(), x, st, A.AS{True{}, v, Con{A.AF{A.FK.mina{}, q, k, a, b}, rest}},
             A.AM.meet(El.Eval.meet(a, v), rest), hok,
             Mv.mv.ret.mina(extra, x, st, v, q, k, a, b, rest, iv))
 
