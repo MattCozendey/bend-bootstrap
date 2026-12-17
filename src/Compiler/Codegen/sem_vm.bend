@@ -11049,16 +11049,20 @@ def vm.same_fixed_of(+crg1: List<&2, U32>, +crg2: List<&2, U32>, st: Cr.Cir.Stat
 # 4.8 CgH-level spec of M.dec (types; proof: sem_vm_dec.bend vmd.dec.cg_ok)
 # =============================================================================
 #
-# The VM post of R.dec.spec, from S0: the head root goes, the kept cells keep
-# their fields 0, 2 and 3, L shrinks to L2, the image agrees and the state
-# does not grow or gain STATIC cells.
+# the image agrees, and every image cell keeps its fields 0, 2 and 3
+def DecIm(+x: Hp.Cx, +m: Cr.Cir.Cells, +m2: Cr.Cir.Cells) -> Bool:
+  I.ImgOK.agree(x, m, m2) && R.ImSame(Hp.Cx.im(x), m, m2)
+
+# The VM post of R.dec.spec (dec.dec_spec_im), from S0: the head root goes, the
+# kept cells keep their fields 0, 2 and 3, L shrinks to L2, the image agrees
+# (DecIm) and the state does not grow or gain STATIC cells.
 def DecB(+x: Hp.Cx, +L: List<&2, U32>, +rs: List<&2, Hp.Rt>, +fs: List<&2, A.AF>, +chs: List<&2, Hp.Ch>,
   +S0: Cr.Cir.State, +st2: Cr.Cir.State) -> Type:
   &L2:List<&2, U32> -> {Hp.H(x, st2, L2, rs, fs, chs) && R.Kept(S0, st2, L2, []) && R.Shrunk(L2, L) &&
     U32.is_eq(Lg.St.next(st2), Lg.St.next(S0)) && Nat.is_le(R.Stat(st2), R.Stat(S0)) &&
-    I.ImgOK.agree(x, Lg.St.cells(S0), Lg.St.cells(st2)) == True{} : Bool}
+    DecIm(x, Lg.St.cells(S0), Lg.St.cells(st2)) == True{} : Bool}
 
-# R.dec.spec, as a premise (its proof is in Machine/routines/dec.bend)
+# dec.dec_spec_im, as a premise (its proof is in Machine/routines/dec.bend)
 def VmDecLaw(+extra: List<&2, Cr.Cir.Func>) -> Type:
   @+x:Hp.Cx -> @+st:Cr.Cir.State -> @+L:List<&2, U32> -> @+rs:List<&2, Hp.Rt> -> @+fs:List<&2, A.AF> ->
   @+chs:List<&2, Hp.Ch> -> @+r:Nat -> @+c:U32 -> @+d:Nat -> @+t:Bk.Term ->
@@ -11067,12 +11071,12 @@ def VmDecLaw(+extra: List<&2, Cr.Cir.Func>) -> Type:
   Lg.Tot.with(R.Funcs(extra), Mc.M.dec(r), st, 0n, st2 => DecB(x, L, rs, fs, chs, st, st2), Lg.No)
 
 # the real-state CgH post of M.dec (same fields as sem_expr.DecB, plus
-# RefMetaOk on the new state)
+# RefMetaOk on the new state); the roots keep their cells (SS.Kept)
 def DecCgB(+x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +st: Cr.Cir.State, +L: List<&2, U32>, +L2: List<&2, U32>,
   +rs: List<&2, Hp.Rt>, +sp: U32, +fs: List<&2, A.AF>, +chs: List<&2, Hp.Ch>, +s1: Cr.Cir.State) -> Bool:
   SS.CgH(x, meta, nregs, s1, L2, rs, sp, fs, chs) && SS.SameFixed(st, s1) &&
     I.ImgOK.agree(x, Lg.St.cells(st), Lg.St.cells(s1)) && R.Shrunk(L2, L) &&
-    U32.is_eq(Lg.St.next(s1), Lg.St.next(st)) && Nat.is_le(R.Stat(s1), R.Stat(st))
+    U32.is_eq(Lg.St.next(s1), Lg.St.next(st)) && Nat.is_le(R.Stat(s1), R.Stat(st)) && SS.Kept(st, s1, rs)
 
 def CgDecPost(+x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +st: Cr.Cir.State,
   +L: List<&2, U32>, +rs: List<&2, Hp.Rt>, +sp: U32, +fs: List<&2, A.AF>, +chs: List<&2, Hp.Ch>,

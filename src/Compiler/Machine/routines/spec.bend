@@ -562,6 +562,18 @@ law inc.spec:
       I.ImgOK.agree(x, Lg.St.cells(st), Lg.St.cells(st2)) == True{} : Bool},
     Lg.No)
 
+# the cells c, c - 1, ..., down n cells, keep their fields 0, 2 and 3
+def ImSame.go(n: Nat, +c: U32, +m: Cr.Cir.Cells, +m2: Cr.Cir.Cells) -> Bool:
+  match n:
+    case 0n:
+      True{}
+    case 1n+k:
+      Hp.V.same(m, m2, c) && ImSame.go(k, U32.sub(c, 1), m, m2)
+
+# every image cell (1 to im) keeps its fields 0, 2 and 3 (dec keeps it: dec.dec_spec_im)
+def ImSame(+im: U32, +m: Cr.Cir.Cells, +m2: Cr.Cir.Cells) -> Bool:
+  ImSame.go(U32.to_nat(im), im, m, m2)
+
 # LAW: M.dec(r): the root of r loses its pointer; each cell that then has
 # none is freed, at once and in cascade; no cell is taken; no caller register
 # is written (FN.dec runs in its own frame)

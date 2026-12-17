@@ -11548,6 +11548,15 @@ def dec.while_body(+extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +st0: Cr.Cir.State,
                   Lg.tot.seq.go(F, True{}, Mc.Fn.dec.part(2n, 1), Cr.Cir.Stmt.seq{Mc.Fn.dec.part(3n, 2), Cr.Cir.Stmt.seq{Mc.M.release(2n), Cr.Cir.Stmt.nop{}}}, st3, 0n,
                     st2 => &L2:List<&2, U32> -> &D2:List<&2, U32> -> dec.LoopInv<x, st0, L0, D_ext, c, rs, fs, chs, st2, L2, D2> & {List.length(&2, U32, List.append(&2, U32, L2, D2)) == n : Nat}, Lg.No, t_rest)))))))
 
+# what dec keeps of the image: ImgOK.agree, and every image cell (1 to im) keeps fields 0, 2 and 3
+def dec.IAg(+x: Hp.Cx, +m: Cr.Cir.Cells, +m2: Cr.Cir.Cells) -> Bool:
+  I.ImgOK.agree(x, m, m2) && dec.ImAgree(Hp.Cx.im(x), m, m2)
+
+def dec.iag_drop(+b: Bool, +x: Hp.Cx, +m: Cr.Cir.Cells, +m2: Cr.Cir.Cells,
+  +h: {b && dec.IAg(x, m, m2) == True{} : Bool}) -> {b && I.ImgOK.agree(x, m, m2) == True{} : Bool}:
+  K.bool.and_i(b, I.ImgOK.agree(x, m, m2), K.bool.and_l(b, dec.IAg(x, m, m2), h),
+    K.bool.and_l(I.ImgOK.agree(x, m, m2), dec.ImAgree(Hp.Cx.im(x), m, m2), K.bool.and_r(b, dec.IAg(x, m, m2), h)))
+
 def dec.loop_exit_post(+x: Hp.Cx, +st0: Cr.Cir.State, +L0: List<&2, U32>, +D_ext: List<&2, U32>,
   +c: U32, +d: Nat, +t_c: Bk.Term, +rs: List<&2, Hp.Rt>, +fs: List<&2, A.AF>, +chs: List<&2, Hp.Ch>,
   +st: Cr.Cir.State, +L: List<&2, U32>,
@@ -11557,7 +11566,7 @@ def dec.loop_exit_post(+x: Hp.Cx, +st0: Cr.Cir.State, +L0: List<&2, U32>, +D_ext
   inv: dec.LoopInv<x, st0, L0, D_ext, c, rs, fs, chs, st, L, []>) ->
   {dec.HD(x, dec.with_regs(Lg.St.regs(st0), st), L, D_ext, rs, fs, chs) && R.Kept(st0, dec.with_regs(Lg.St.regs(st0), st), L, []) && R.Shrunk(L, L0) &&
     U32.is_eq(Lg.St.next(dec.with_regs(Lg.St.regs(st0), st)), Lg.St.next(st0)) && Nat.is_le(R.Stat(dec.with_regs(Lg.St.regs(st0), st)), R.Stat(st0)) &&
-    I.ImgOK.agree(x, Lg.St.cells(st0), Lg.St.cells(dec.with_regs(Lg.St.regs(st0), st))) == True{} : Bool}:
+    dec.IAg(x, Lg.St.cells(st0), Lg.St.cells(dec.with_regs(Lg.St.regs(st0), st))) == True{} : Bool}:
   match inv:
     case dec.LoopInv{+hnr, +hrm, +hfl, +hact, +hd_cells, +hnoref, +hcnt, +hap, +hclo,
       +hrts, +hfrs, +hchs, +hai, +hnbf, +hnbc, +eheld, +hsub, +hlen, +hagr, +him, +himga, +hsame, +enx, +hstat, +hvstat}:
@@ -11593,13 +11602,14 @@ def dec.loop_exit_post(+x: Hp.Cx, +st0: Cr.Cir.State, +L0: List<&2, U32>, +D_ext
       +hnxeq = Equal.trans(Bool, U32.is_eq(Lg.St.next(stv), Lg.St.next(st0)), U32.is_eq(Lg.St.next(st0), Lg.St.next(st0)), True{},
         Equal.cong(U32, Bool, z => U32.is_eq(z, Lg.St.next(st0)), Lg.St.next(stv), Lg.St.next(st0), enx), dec.u32_eq_refl(Lg.St.next(st0)))
       K.bool.and_i(dec.HD(x, stv, L, D_ext, rs, fs, chs) && R.Kept(st0, stv, L, []) && R.Shrunk(L, L0) &&
-        U32.is_eq(Lg.St.next(stv), Lg.St.next(st0)) && Nat.is_le(R.Stat(stv), R.Stat(st0)), I.ImgOK.agree(x, Lg.St.cells(st0), Lg.St.cells(stv)),
+        U32.is_eq(Lg.St.next(stv), Lg.St.next(st0)) && Nat.is_le(R.Stat(stv), R.Stat(st0)), dec.IAg(x, Lg.St.cells(st0), Lg.St.cells(stv)),
         K.bool.and_i(dec.HD(x, stv, L, D_ext, rs, fs, chs) && R.Kept(st0, stv, L, []) && R.Shrunk(L, L0) &&
           U32.is_eq(Lg.St.next(stv), Lg.St.next(st0)), Nat.is_le(R.Stat(stv), R.Stat(st0)),
           K.bool.and_i(dec.HD(x, stv, L, D_ext, rs, fs, chs) && R.Kept(st0, stv, L, []) && R.Shrunk(L, L0),
             U32.is_eq(Lg.St.next(stv), Lg.St.next(st0)),
             K.bool.and_i(dec.HD(x, stv, L, D_ext, rs, fs, chs) && R.Kept(st0, stv, L, []), R.Shrunk(L, L0),
-              K.bool.and_i(dec.HD(x, stv, L, D_ext, rs, fs, chs), R.Kept(st0, stv, L, []), hhd, hkept), hshr), hnxeq), hstat), himga)
+              K.bool.and_i(dec.HD(x, stv, L, D_ext, rs, fs, chs), R.Kept(st0, stv, L, []), hhd, hkept), hshr), hnxeq), hstat),
+        K.bool.and_i(I.ImgOK.agree(x, Lg.St.cells(st0), Lg.St.cells(stv)), dec.ImAgree(Hp.Cx.im(x), Lg.St.cells(st0), Lg.St.cells(stv)), himga, him))
 
 def dec.unpack_loop_res(+x: Hp.Cx, +st0: Cr.Cir.State, +L0: List<&2, U32>, +D_ext: List<&2, U32>,
   +c: U32, +rs: List<&2, Hp.Rt>, +fs: List<&2, A.AF>, +chs: List<&2, Hp.Ch>, +m_n: Nat, -st2: Cr.Cir.State,
@@ -11621,7 +11631,7 @@ def dec.while_done(+extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +st0: Cr.Cir.State,
   Lg.Tot.go(R.Funcs(extra), True{}, dec.fc_while(), st, 0n,
     st2 => &L2:List<&2, U32> -> {dec.HD(x, dec.with_regs(Lg.St.regs(st0), st2), L2, D_ext, rs, fs, chs) && R.Kept(st0, dec.with_regs(Lg.St.regs(st0), st2), L2, []) && R.Shrunk(L2, L0) &&
       U32.is_eq(Lg.St.next(dec.with_regs(Lg.St.regs(st0), st2)), Lg.St.next(st0)) && Nat.is_le(R.Stat(dec.with_regs(Lg.St.regs(st0), st2)), R.Stat(st0)) &&
-      I.ImgOK.agree(x, Lg.St.cells(st0), Lg.St.cells(dec.with_regs(Lg.St.regs(st0), st2))) == True{} : Bool}, Lg.No):
+      dec.IAg(x, Lg.St.cells(st0), Lg.St.cells(dec.with_regs(Lg.St.regs(st0), st2))) == True{} : Bool}, Lg.No):
   +fl_v = Lg.St.reg(st, 4n)
   +hnr = dec.loop_inv_hnr(x, st0, L0, D_ext, c, rs, fs, chs, st, L, [], inv)
   +hr_fl = Lg.reg.some(st, 4n, Equal.trans(Bool, Nat.is_lt(4n, Lg.St.nregs(st)), Nat.is_lt(4n, 6n), True{},
@@ -11633,7 +11643,7 @@ def dec.while_done(+extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +st0: Cr.Cir.State,
   Lg.tot.while.done.go(R.Funcs(extra), True{}, Mc.M.ne(Mc.M.g(4n), Mc.M.c(0)), dec.fc_body(), st, 0n,
     st2 => &L2:List<&2, U32> -> {dec.HD(x, dec.with_regs(Lg.St.regs(st0), st2), L2, D_ext, rs, fs, chs) && R.Kept(st0, dec.with_regs(Lg.St.regs(st0), st2), L2, []) && R.Shrunk(L2, L0) &&
       U32.is_eq(Lg.St.next(dec.with_regs(Lg.St.regs(st0), st2)), Lg.St.next(st0)) && Nat.is_le(R.Stat(dec.with_regs(Lg.St.regs(st0), st2)), R.Stat(st0)) &&
-      I.ImgOK.agree(x, Lg.St.cells(st0), Lg.St.cells(dec.with_regs(Lg.St.regs(st0), st2))) == True{} : Bool}, Lg.No,
+      dec.IAg(x, Lg.St.cells(st0), Lg.St.cells(dec.with_regs(Lg.St.regs(st0), st2))) == True{} : Bool}, Lg.No,
     Bool.to_u32(U32.is_ne(fl_v, 0)), ev_c, hz,
     (L, dec.loop_exit_post(x, st0, L0, D_ext, c, d, t_c, rs, fs, chs, st, L, hfx0, he_c, hcg0, inv)))
 
@@ -11648,7 +11658,7 @@ def dec.while_loop(+extra: List<&2, Cr.Cir.Func>, n: Nat, +x: Hp.Cx, +st0: Cr.Ci
   Lg.Tot.go(R.Funcs(extra), True{}, dec.fc_while(), st, 0n,
     st2 => &L2:List<&2, U32> -> {dec.HD(x, dec.with_regs(Lg.St.regs(st0), st2), L2, D_ext, rs, fs, chs) && R.Kept(st0, dec.with_regs(Lg.St.regs(st0), st2), L2, []) && R.Shrunk(L2, L0) &&
       U32.is_eq(Lg.St.next(dec.with_regs(Lg.St.regs(st0), st2)), Lg.St.next(st0)) && Nat.is_le(R.Stat(dec.with_regs(Lg.St.regs(st0), st2)), R.Stat(st0)) &&
-      I.ImgOK.agree(x, Lg.St.cells(st0), Lg.St.cells(dec.with_regs(Lg.St.regs(st0), st2))) == True{} : Bool}, Lg.No):
+      dec.IAg(x, Lg.St.cells(st0), Lg.St.cells(dec.with_regs(Lg.St.regs(st0), st2))) == True{} : Bool}, Lg.No):
   match n:
     case 0n:
       match D:
@@ -11660,7 +11670,7 @@ def dec.while_loop(+extra: List<&2, Cr.Cir.Func>, n: Nat, +x: Hp.Cx, +st0: Cr.Ci
           Empty.absurd(Lg.Tot.go(R.Funcs(extra), True{}, dec.fc_while(), st, 0n,
             st2 => &L2:List<&2, U32> -> {dec.HD(x, dec.with_regs(Lg.St.regs(st0), st2), L2, D_ext, rs, fs, chs) && R.Kept(st0, dec.with_regs(Lg.St.regs(st0), st2), L2, []) && R.Shrunk(L2, L0) &&
               U32.is_eq(Lg.St.next(dec.with_regs(Lg.St.regs(st0), st2)), Lg.St.next(st0)) && Nat.is_le(R.Stat(dec.with_regs(Lg.St.regs(st0), st2)), R.Stat(st0)) &&
-              I.ImgOK.agree(x, Lg.St.cells(st0), Lg.St.cells(dec.with_regs(Lg.St.regs(st0), st2))) == True{} : Bool}, Lg.No),
+              dec.IAg(x, Lg.St.cells(st0), Lg.St.cells(dec.with_regs(Lg.St.regs(st0), st2))) == True{} : Bool}, Lg.No),
             N.not_succ_le(0n, N.le_rw_r(1n, 1n+List.length(&2, U32, List.append(&2, U32, L, Dr)), 0n, elen, N.le_zero(List.length(&2, U32, List.append(&2, U32, L, Dr))))))
     case 1n++m_n:
       match D:
@@ -11681,20 +11691,20 @@ def dec.while_loop(+extra: List<&2, Cr.Cir.Func>, n: Nat, +x: Hp.Cx, +st0: Cr.Ci
           Lg.tot.while.step.go(F, True{}, Mc.M.ne(Mc.M.g(4n), Mc.M.c(0)), dec.fc_body(), st, 0n,
             st2 => &L2:List<&2, U32> -> {dec.HD(x, dec.with_regs(Lg.St.regs(st0), st2), L2, D_ext, rs, fs, chs) && R.Kept(st0, dec.with_regs(Lg.St.regs(st0), st2), L2, []) && R.Shrunk(L2, L0) &&
               U32.is_eq(Lg.St.next(dec.with_regs(Lg.St.regs(st0), st2)), Lg.St.next(st0)) && Nat.is_le(R.Stat(dec.with_regs(Lg.St.regs(st0), st2)), R.Stat(st0)) &&
-              I.ImgOK.agree(x, Lg.St.cells(st0), Lg.St.cells(dec.with_regs(Lg.St.regs(st0), st2))) == True{} : Bool}, Lg.No,
+              dec.IAg(x, Lg.St.cells(st0), Lg.St.cells(dec.with_regs(Lg.St.regs(st0), st2))) == True{} : Bool}, Lg.No,
             Bool.to_u32(U32.is_ne(fl_v, 0)), ev_c, hnz,
             Lg.tot.wk.go(F, True{}, dec.fc_body(), st, 0n, 0n,
               st2 => &L2:List<&2, U32> -> &D2:List<&2, U32> -> dec.LoopInv<x, st0, L0, D_ext, c, rs, fs, chs, st2, L2, D2> & {List.length(&2, U32, List.append(&2, U32, L2, D2)) == m_n : Nat},
               st2 => Lg.Tot.go(F, True{}, dec.fc_while(), st2, 0n,
                 st3 => &L3:List<&2, U32> -> {dec.HD(x, dec.with_regs(Lg.St.regs(st0), st3), L3, D_ext, rs, fs, chs) && R.Kept(st0, dec.with_regs(Lg.St.regs(st0), st3), L3, []) && R.Shrunk(L3, L0) &&
                   U32.is_eq(Lg.St.next(dec.with_regs(Lg.St.regs(st0), st3)), Lg.St.next(st0)) && Nat.is_le(R.Stat(dec.with_regs(Lg.St.regs(st0), st3)), R.Stat(st0)) &&
-                  I.ImgOK.agree(x, Lg.St.cells(st0), Lg.St.cells(dec.with_regs(Lg.St.regs(st0), st3))) == True{} : Bool}, Lg.No),
+                  dec.IAg(x, Lg.St.cells(st0), Lg.St.cells(dec.with_regs(Lg.St.regs(st0), st3))) == True{} : Bool}, Lg.No),
               Lg.No, Lg.No, {==},
               st2 => q2 => dec.unpack_loop_res(x, st0, L0, D_ext, c, rs, fs, chs, m_n, st2, q2,
                 Lg.Tot.go(F, True{}, dec.fc_while(), st2, 0n,
                   st3 => &L3:List<&2, U32> -> {dec.HD(x, dec.with_regs(Lg.St.regs(st0), st3), L3, D_ext, rs, fs, chs) && R.Kept(st0, dec.with_regs(Lg.St.regs(st0), st3), L3, []) && R.Shrunk(L3, L0) &&
                     U32.is_eq(Lg.St.next(dec.with_regs(Lg.St.regs(st0), st3)), Lg.St.next(st0)) && Nat.is_le(R.Stat(dec.with_regs(Lg.St.regs(st0), st3)), R.Stat(st0)) &&
-                    I.ImgOK.agree(x, Lg.St.cells(st0), Lg.St.cells(dec.with_regs(Lg.St.regs(st0), st3))) == True{} : Bool}, Lg.No),
+                    dec.IAg(x, Lg.St.cells(st0), Lg.St.cells(dec.with_regs(Lg.St.regs(st0), st3))) == True{} : Bool}, Lg.No),
                 L2 => D2 => inv2 => em2 => dec.while_loop(extra, m_n, x, st0, L0, D_ext, c, d, t_c, rs, fs, chs, st2, L2, D2, hfx0, he_c, hcg0, inv2, em2)),
               k => t => h => h, t_b))
 
@@ -11705,11 +11715,11 @@ def dec.dec_hd_static(+x: Hp.Cx, +st: Cr.Cir.State, +L: List<&2, U32>, +D_ext: L
   +hst: {Hp.Fl(Lg.St.cells(st), c, Mc.F.static()) == True{} : Bool}) ->
   {dec.HD(x, st, L, D_ext, rs, fs, chs) && R.Kept(st, st, L, []) && R.Shrunk(L, L) &&
     U32.is_eq(Lg.St.next(st), Lg.St.next(st)) && Nat.is_le(R.Stat(st), R.Stat(st)) &&
-    I.ImgOK.agree(x, Lg.St.cells(st), Lg.St.cells(st)) == True{} : Bool}:
+    dec.IAg(x, Lg.St.cells(st), Lg.St.cells(st)) == True{} : Bool}:
   dec.hd_elim(x, st, L, D_ext, Con{Hp.Rt{c, d, t}, rs}, fs, chs, hs,
     {dec.HD(x, st, L, D_ext, rs, fs, chs) && R.Kept(st, st, L, []) && R.Shrunk(L, L) &&
       U32.is_eq(Lg.St.next(st), Lg.St.next(st)) && Nat.is_le(R.Stat(st), R.Stat(st)) &&
-      I.ImgOK.agree(x, Lg.St.cells(st), Lg.St.cells(st)) == True{} : Bool},
+      dec.IAg(x, Lg.St.cells(st), Lg.St.cells(st)) == True{} : Bool},
     hrm => hcnt => hclo => hrts => hfrs => hchs => hcov => (
       +m = Lg.St.cells(st)
       +g = U32.to_nat(Lg.St.next(st))
@@ -11736,7 +11746,7 @@ def dec.dec_hd_static(+x: Hp.Cx, +st: Cr.Cir.State, +L: List<&2, U32>, +D_ext: L
         dec.and3_i(Hp.Cov.go(L, m, hs2), Hp.V.all.in(hs2, x, st, L), Nat.is_le(Hp.V.stat(L, m), 6144n), hcg2, hai2, hvst))
       +hkept = K.bool.and_i(Hp.Agree(L, m, m), R.Same(st, st, []), Hp.agree.refl(L, m), dec.same_refl(st, []))
       K.bool.and_i(dec.HD(x, st, L, D_ext, rs, fs, chs) && R.Kept(st, st, L, []) && R.Shrunk(L, L) &&
-        U32.is_eq(Lg.St.next(st), Lg.St.next(st)) && Nat.is_le(R.Stat(st), R.Stat(st)), I.ImgOK.agree(x, m, m),
+        U32.is_eq(Lg.St.next(st), Lg.St.next(st)) && Nat.is_le(R.Stat(st), R.Stat(st)), dec.IAg(x, m, m),
         K.bool.and_i(dec.HD(x, st, L, D_ext, rs, fs, chs) && R.Kept(st, st, L, []) && R.Shrunk(L, L) &&
           U32.is_eq(Lg.St.next(st), Lg.St.next(st)), Nat.is_le(R.Stat(st), R.Stat(st)),
           K.bool.and_i(dec.HD(x, st, L, D_ext, rs, fs, chs) && R.Kept(st, st, L, []) && R.Shrunk(L, L),
@@ -11744,7 +11754,7 @@ def dec.dec_hd_static(+x: Hp.Cx, +st: Cr.Cir.State, +L: List<&2, U32>, +D_ext: L
             K.bool.and_i(dec.HD(x, st, L, D_ext, rs, fs, chs) && R.Kept(st, st, L, []), R.Shrunk(L, L),
               K.bool.and_i(dec.HD(x, st, L, D_ext, rs, fs, chs), R.Kept(st, st, L, []), hhd, hkept), dec.shrunk_refl(L)),
             dec.u32_eq_refl(Lg.St.next(st))), dec.fromT(Nat.is_le(R.Stat(st), R.Stat(st)), N.le_refl(R.Stat(st)))),
-        dec.img_agree_refl(x, m))))
+        K.bool.and_i(I.ImgOK.agree(x, m, m), dec.ImAgree(Hp.Cx.im(x), m, m), dec.img_agree_refl(x, m), dec.im_agree_refl(Hp.Cx.im(x), m)))))
 
 def dec.dec_hd_pos(+x: Hp.Cx, +st: Cr.Cir.State, +L: List<&2, U32>, +D_ext: List<&2, U32>,
   +rs: List<&2, Hp.Rt>, +fs: List<&2, A.AF>, +chs: List<&2, Hp.Ch>, +c: U32, +d: Nat, +t: Bk.Term, +t2: Bk.Term, +rc: U32,
@@ -11758,13 +11768,13 @@ def dec.dec_hd_pos(+x: Hp.Cx, +st: Cr.Cir.State, +L: List<&2, U32>, +D_ext: List
     R.Kept(st, Lg.St.store(st, 1n, c, rc), L, []) && R.Shrunk(L, L) &&
     U32.is_eq(Lg.St.next(Lg.St.store(st, 1n, c, rc)), Lg.St.next(st)) &&
     Nat.is_le(R.Stat(Lg.St.store(st, 1n, c, rc)), R.Stat(st)) &&
-    I.ImgOK.agree(x, Lg.St.cells(st), Lg.St.cells(Lg.St.store(st, 1n, c, rc))) == True{} : Bool}:
+    dec.IAg(x, Lg.St.cells(st), Lg.St.cells(Lg.St.store(st, 1n, c, rc))) == True{} : Bool}:
   dec.hd_elim(x, st, L, D_ext, Con{Hp.Rt{c, d, t}, rs}, fs, chs, hs,
     {dec.HD(x, Lg.St.store(st, 1n, c, rc), L, D_ext, rs, fs, chs) &&
       R.Kept(st, Lg.St.store(st, 1n, c, rc), L, []) && R.Shrunk(L, L) &&
       U32.is_eq(Lg.St.next(Lg.St.store(st, 1n, c, rc)), Lg.St.next(st)) &&
       Nat.is_le(R.Stat(Lg.St.store(st, 1n, c, rc)), R.Stat(st)) &&
-      I.ImgOK.agree(x, Lg.St.cells(st), Lg.St.cells(Lg.St.store(st, 1n, c, rc))) == True{} : Bool},
+      dec.IAg(x, Lg.St.cells(st), Lg.St.cells(Lg.St.store(st, 1n, c, rc))) == True{} : Bool},
     hrm => hcnt => hclo => hrts => hfrs => hchs => hcov => (
       +m = Lg.St.cells(st)
       +g = U32.to_nat(Lg.St.next(st))
@@ -11844,7 +11854,7 @@ def dec.dec_hd_pos(+x: Hp.Cx, +st: Cr.Cir.State, +L: List<&2, U32>, +D_ext: List
       dec.rfc_store1_lt25(x, st, L, rs, fs, chs, c, rc, hlt_c, hrts_rs, hfrs, hchs, hnbf0, hnbc0, hai_rs,
         {dec.HD(x, st_b, L, D_ext, rs, fs, chs) && R.Kept(st, st_b, L, []) && R.Shrunk(L, L) &&
           U32.is_eq(Lg.St.next(st_b), Lg.St.next(st)) && Nat.is_le(R.Stat(st_b), R.Stat(st)) &&
-          I.ImgOK.agree(x, m, Lg.St.cells(st_b)) == True{} : Bool},
+          dec.IAg(x, m, Lg.St.cells(st_b)) == True{} : Bool},
         hr_b => hf_b => hc_b => eh_b => hnbf_b => hnbc_b => hai_b => (
           +hcg_b = dec.cov_go_of_no_orphan(L, x, st, st_b, L, L, c, d, t2, rs, fs, chs, enx_b, hfx, he_c,
             hcg1, dec.live_sub_refl(L), dec.live_sub_refl(L), hagr_b, him_b, hclo_b, hcnt_b, hap_b, hr_b, hf_b, hc_b, hnbf_b, hnbc_b, eh_b)
@@ -11853,14 +11863,15 @@ def dec.dec_hd_pos(+x: Hp.Cx, +st: Cr.Cir.State, +L: List<&2, U32>, +D_ext: List
               Nat.is_le(Hp.V.stat(L, Lg.St.cells(st_b)), 6144n), hcg_b, hai_b, hvstat_b))
           +hkept_b = K.bool.and_i(Hp.Agree(L, m, Lg.St.cells(st_b)), R.Same(st, st_b, []), hagr_b, hsame_b)
           K.bool.and_i(dec.HD(x, st_b, L, D_ext, rs, fs, chs) && R.Kept(st, st_b, L, []) && R.Shrunk(L, L) &&
-            U32.is_eq(Lg.St.next(st_b), Lg.St.next(st)) && Nat.is_le(R.Stat(st_b), R.Stat(st)), I.ImgOK.agree(x, m, Lg.St.cells(st_b)),
+            U32.is_eq(Lg.St.next(st_b), Lg.St.next(st)) && Nat.is_le(R.Stat(st_b), R.Stat(st)), dec.IAg(x, m, Lg.St.cells(st_b)),
             K.bool.and_i(dec.HD(x, st_b, L, D_ext, rs, fs, chs) && R.Kept(st, st_b, L, []) && R.Shrunk(L, L) &&
               U32.is_eq(Lg.St.next(st_b), Lg.St.next(st)), Nat.is_le(R.Stat(st_b), R.Stat(st)),
               K.bool.and_i(dec.HD(x, st_b, L, D_ext, rs, fs, chs) && R.Kept(st, st_b, L, []) && R.Shrunk(L, L),
                 U32.is_eq(Lg.St.next(st_b), Lg.St.next(st)),
                 K.bool.and_i(dec.HD(x, st_b, L, D_ext, rs, fs, chs) && R.Kept(st, st_b, L, []), R.Shrunk(L, L),
                   K.bool.and_i(dec.HD(x, st_b, L, D_ext, rs, fs, chs), R.Kept(st, st_b, L, []), hhd_b, hkept_b),
-                  dec.shrunk_refl(L)), hnxeq_b), hstat_b), himga_b)))))
+                  dec.shrunk_refl(L)), hnxeq_b), hstat_b),
+              K.bool.and_i(I.ImgOK.agree(x, m, Lg.St.cells(st_b)), dec.ImAgree(Hp.Cx.im(x), m, Lg.St.cells(st_b)), himga_b, him_b))))))
 
 def dec.loop_inv_init.step(+x: Hp.Cx, +st: Cr.Cir.State, +st_fc: Cr.Cir.State, +L: List<&2, U32>, +D_ext: List<&2, U32>,
   +rs: List<&2, Hp.Rt>, +fs: List<&2, A.AF>, +chs: List<&2, Hp.Ch>, +c: U32, +d: Nat, +t: Bk.Term, +t2: Bk.Term,
@@ -12065,14 +12076,14 @@ def dec.fn_dec_body_nonstatic(+extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +st: Cr.
       R.Kept(st, dec.with_regs(Lg.St.regs(st), st2), L2, []) && R.Shrunk(L2, L) &&
       U32.is_eq(Lg.St.next(dec.with_regs(Lg.St.regs(st), st2)), Lg.St.next(st)) &&
       Nat.is_le(R.Stat(dec.with_regs(Lg.St.regs(st), st2)), R.Stat(st)) &&
-      I.ImgOK.agree(x, Lg.St.cells(st), Lg.St.cells(dec.with_regs(Lg.St.regs(st), st2))) == True{} : Bool}, Lg.No):
+      dec.IAg(x, Lg.St.cells(st), Lg.St.cells(dec.with_regs(Lg.St.regs(st), st2))) == True{} : Bool}, Lg.No):
   dec.hd_elim(x, st, L, D_ext, Con{Hp.Rt{c, d, t}, rs}, fs, chs, hs,
     Lg.Tot.go(R.Funcs(extra), True{}, dec.fn_dec_nonstatic_body(), dec.with_regs([c, 0], st), 0n,
       st2 => &L2:List<&2, U32> -> {dec.HD(x, dec.with_regs(Lg.St.regs(st), st2), L2, D_ext, rs, fs, chs) &&
         R.Kept(st, dec.with_regs(Lg.St.regs(st), st2), L2, []) && R.Shrunk(L2, L) &&
         U32.is_eq(Lg.St.next(dec.with_regs(Lg.St.regs(st), st2)), Lg.St.next(st)) &&
         Nat.is_le(R.Stat(dec.with_regs(Lg.St.regs(st), st2)), R.Stat(st)) &&
-        I.ImgOK.agree(x, Lg.St.cells(st), Lg.St.cells(dec.with_regs(Lg.St.regs(st), st2))) == True{} : Bool}, Lg.No),
+        dec.IAg(x, Lg.St.cells(st), Lg.St.cells(dec.with_regs(Lg.St.regs(st), st2))) == True{} : Bool}, Lg.No),
     hrm => hcnt => hclo => hrts => hfrs => hchs => hcov => (
       +F = R.Funcs(extra)
       +rs0 = Lg.St.regs(st)
@@ -12146,7 +12157,7 @@ def dec.fn_dec_body_nonstatic(+extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +st: Cr.
         Lg.Tot.go(F, True{}, Mc.M.when(Mc.M.eq(Mc.M.g(1n), Mc.M.c(0)), Mc.M.fn_call(Mc.FN.free_cascade(), [Mc.M.g(0n)], [], False{})), st_b, 0n,
           st2 => &L2:List<&2, U32> -> {dec.HD(x, dec.with_regs(rs0, st2), L2, D_ext, rs, fs, chs) && R.Kept(st, dec.with_regs(rs0, st2), L2, []) && R.Shrunk(L2, L) &&
             U32.is_eq(Lg.St.next(dec.with_regs(rs0, st2)), Lg.St.next(st)) && Nat.is_le(R.Stat(dec.with_regs(rs0, st2)), R.Stat(st)) &&
-            I.ImgOK.agree(x, m, Lg.St.cells(dec.with_regs(rs0, st2))) == True{} : Bool}, Lg.No),
+            dec.IAg(x, m, Lg.St.cells(dec.with_regs(rs0, st2))) == True{} : Bool}, Lg.No),
         hz => (
           +ez_rc = K.u32.is_zero_t(rc, hz)
           +ez_tot = Equal.trans(Nat, Nat.add(Hp.V.refs(L, m, c), Hp.Rt.count(rs, c)), U32.to_nat(rc), 0n,
@@ -12169,65 +12180,65 @@ def dec.fn_dec_body_nonstatic(+extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +st: Cr.
           t_fc_body = Lg.tot.seq.go(F, True{}, Mc.M.set(4n, Mc.M.g(0n)), Cr.Cir.Stmt.seq{dec.fc_while(), Cr.Cir.Stmt.nop{}}, st_fc0, 0n,
             st2 => &L2:List<&2, U32> -> {dec.HD(x, dec.with_regs(rs0, st2), L2, D_ext, rs, fs, chs) && R.Kept(st, dec.with_regs(rs0, st2), L2, []) && R.Shrunk(L2, L) &&
               U32.is_eq(Lg.St.next(dec.with_regs(rs0, st2)), Lg.St.next(st)) && Nat.is_le(R.Stat(dec.with_regs(rs0, st2)), R.Stat(st)) &&
-              I.ImgOK.agree(x, m, Lg.St.cells(dec.with_regs(rs0, st2))) == True{} : Bool}, Lg.No,
+              dec.IAg(x, m, Lg.St.cells(dec.with_regs(rs0, st2))) == True{} : Bool}, Lg.No,
             dec.tot_set(F, True{}, 4n, Mc.M.g(0n), st_fc0,
               t_s => Lg.Tot.go(F, True{}, Cr.Cir.Stmt.seq{dec.fc_while(), Cr.Cir.Stmt.nop{}}, t_s, 0n,
                 st2 => &L2:List<&2, U32> -> {dec.HD(x, dec.with_regs(rs0, st2), L2, D_ext, rs, fs, chs) && R.Kept(st, dec.with_regs(rs0, st2), L2, []) && R.Shrunk(L2, L) &&
                   U32.is_eq(Lg.St.next(dec.with_regs(rs0, st2)), Lg.St.next(st)) && Nat.is_le(R.Stat(dec.with_regs(rs0, st2)), R.Stat(st)) &&
-                  I.ImgOK.agree(x, m, Lg.St.cells(dec.with_regs(rs0, st2))) == True{} : Bool}, Lg.No),
+                  dec.IAg(x, m, Lg.St.cells(dec.with_regs(rs0, st2))) == True{} : Bool}, Lg.No),
               c, hr_0_fc0, h4_lt_fc0,
               Lg.tot.seq.go(F, True{}, dec.fc_while(), Cr.Cir.Stmt.nop{}, st_fc1, 0n,
                 st2 => &L2:List<&2, U32> -> {dec.HD(x, dec.with_regs(rs0, st2), L2, D_ext, rs, fs, chs) && R.Kept(st, dec.with_regs(rs0, st2), L2, []) && R.Shrunk(L2, L) &&
                   U32.is_eq(Lg.St.next(dec.with_regs(rs0, st2)), Lg.St.next(st)) && Nat.is_le(R.Stat(dec.with_regs(rs0, st2)), R.Stat(st)) &&
-                  I.ImgOK.agree(x, m, Lg.St.cells(dec.with_regs(rs0, st2))) == True{} : Bool}, Lg.No,
+                  dec.IAg(x, m, Lg.St.cells(dec.with_regs(rs0, st2))) == True{} : Bool}, Lg.No,
                 Lg.tot.wk.go(F, True{}, dec.fc_while(), st_fc1, 0n, 0n,
                   st2 => &L2:List<&2, U32> -> {dec.HD(x, dec.with_regs(rs0, st2), L2, D_ext, rs, fs, chs) && R.Kept(st, dec.with_regs(rs0, st2), L2, []) && R.Shrunk(L2, L) &&
                     U32.is_eq(Lg.St.next(dec.with_regs(rs0, st2)), Lg.St.next(st)) && Nat.is_le(R.Stat(dec.with_regs(rs0, st2)), R.Stat(st)) &&
-                    I.ImgOK.agree(x, m, Lg.St.cells(dec.with_regs(rs0, st2))) == True{} : Bool},
+                    dec.IAg(x, m, Lg.St.cells(dec.with_regs(rs0, st2))) == True{} : Bool},
                   t_s => Lg.Tot.go(F, True{}, Cr.Cir.Stmt.nop{}, t_s, 0n,
                     st2 => &L2:List<&2, U32> -> {dec.HD(x, dec.with_regs(rs0, st2), L2, D_ext, rs, fs, chs) && R.Kept(st, dec.with_regs(rs0, st2), L2, []) && R.Shrunk(L2, L) &&
                       U32.is_eq(Lg.St.next(dec.with_regs(rs0, st2)), Lg.St.next(st)) && Nat.is_le(R.Stat(dec.with_regs(rs0, st2)), R.Stat(st)) &&
-                      I.ImgOK.agree(x, m, Lg.St.cells(dec.with_regs(rs0, st2))) == True{} : Bool}, Lg.No),
+                      dec.IAg(x, m, Lg.St.cells(dec.with_regs(rs0, st2))) == True{} : Bool}, Lg.No),
                   Lg.No, Lg.No, {==},
                   t_s => q => dec.tot_nop(F, True{}, t_s,
                     st2 => &L2:List<&2, U32> -> {dec.HD(x, dec.with_regs(rs0, st2), L2, D_ext, rs, fs, chs) && R.Kept(st, dec.with_regs(rs0, st2), L2, []) && R.Shrunk(L2, L) &&
                       U32.is_eq(Lg.St.next(dec.with_regs(rs0, st2)), Lg.St.next(st)) && Nat.is_le(R.Stat(dec.with_regs(rs0, st2)), R.Stat(st)) &&
-                      I.ImgOK.agree(x, m, Lg.St.cells(dec.with_regs(rs0, st2))) == True{} : Bool}, q),
+                      dec.IAg(x, m, Lg.St.cells(dec.with_regs(rs0, st2))) == True{} : Bool}, q),
                   k => t_s => h => h,
                   dec.while_loop(extra, List.length(&2, U32, List.append(&2, U32, dec.rm(L, c), [c])), x, st, L, D_ext, c, d, t2, rs, fs, chs,
                     st_fc1, dec.rm(L, c), [c], hfx, he_c, hcg1, inv_init, {==})))))
           t_fc_wrapped = Lg.tot.wk.go(F, True{}, dec.fc_full_body(), st_fc0, 0n, 0n,
             st2 => &L2:List<&2, U32> -> {dec.HD(x, dec.with_regs(rs0, st2), L2, D_ext, rs, fs, chs) && R.Kept(st, dec.with_regs(rs0, st2), L2, []) && R.Shrunk(L2, L) &&
               U32.is_eq(Lg.St.next(dec.with_regs(rs0, st2)), Lg.St.next(st)) && Nat.is_le(R.Stat(dec.with_regs(rs0, st2)), R.Stat(st)) &&
-              I.ImgOK.agree(x, m, Lg.St.cells(dec.with_regs(rs0, st2))) == True{} : Bool},
+              dec.IAg(x, m, Lg.St.cells(dec.with_regs(rs0, st2))) == True{} : Bool},
             st2 => &L2:List<&2, U32> -> {dec.HD(x, dec.with_regs(rs0, dec.with_regs(Lg.St.regs(st_b), st2)), L2, D_ext, rs, fs, chs) &&
               R.Kept(st, dec.with_regs(rs0, dec.with_regs(Lg.St.regs(st_b), st2)), L2, []) && R.Shrunk(L2, L) &&
               U32.is_eq(Lg.St.next(dec.with_regs(rs0, dec.with_regs(Lg.St.regs(st_b), st2))), Lg.St.next(st)) &&
               Nat.is_le(R.Stat(dec.with_regs(rs0, dec.with_regs(Lg.St.regs(st_b), st2))), R.Stat(st)) &&
-              I.ImgOK.agree(x, m, Lg.St.cells(dec.with_regs(rs0, dec.with_regs(Lg.St.regs(st_b), st2)))) == True{} : Bool},
+              dec.IAg(x, m, Lg.St.cells(dec.with_regs(rs0, dec.with_regs(Lg.St.regs(st_b), st2)))) == True{} : Bool},
             Lg.No, Lg.No, {==},
             st2 => q => (
               %Equal.sym(Cr.Cir.State, dec.with_regs(rs0, dec.with_regs(Lg.St.regs(st_b), st2)), dec.with_regs(rs0, st2), dec.with_regs_nested(rs0, Lg.St.regs(st_b), st2)) :
                 &L2:List<&2, U32> -> {dec.HD(x, _, L2, D_ext, rs, fs, chs) && R.Kept(st, _, L2, []) && R.Shrunk(L2, L) &&
-                  U32.is_eq(Lg.St.next(_), Lg.St.next(st)) && Nat.is_le(R.Stat(_), R.Stat(st)) && I.ImgOK.agree(x, m, Lg.St.cells(_)) == True{} : Bool}
+                  U32.is_eq(Lg.St.next(_), Lg.St.next(st)) && Nat.is_le(R.Stat(_), R.Stat(st)) && dec.IAg(x, m, Lg.St.cells(_)) == True{} : Bool}
               q),
             k => t_s => h => h, t_fc_body)
           dec.tot_when_t(F, True{}, Mc.M.eq(Mc.M.g(1n), Mc.M.c(0)), Mc.M.fn_call(Mc.FN.free_cascade(), [Mc.M.g(0n)], [], False{}), st_b,
             st2 => &L2:List<&2, U32> -> {dec.HD(x, dec.with_regs(rs0, st2), L2, D_ext, rs, fs, chs) && R.Kept(st, dec.with_regs(rs0, st2), L2, []) && R.Shrunk(L2, L) &&
               U32.is_eq(Lg.St.next(dec.with_regs(rs0, st2)), Lg.St.next(st)) && Nat.is_le(R.Stat(dec.with_regs(rs0, st2)), R.Stat(st)) &&
-              I.ImgOK.agree(x, m, Lg.St.cells(dec.with_regs(rs0, st2))) == True{} : Bool},
+              dec.IAg(x, m, Lg.St.cells(dec.with_regs(rs0, st2))) == True{} : Bool},
             Bool.to_u32(U32.is_eq(rc, 0)), ev_eq0,
             Equal.trans(Bool, U32.is_zero(Bool.to_u32(U32.is_zero(rc))), Bool.not(U32.is_zero(rc)), False{},
               dec.u32_zero_to_u32(U32.is_zero(rc)), Equal.cong(Bool, Bool, z => Bool.not(z), U32.is_zero(rc), True{}, hz)),
             dec.tot_call_void1(F, True{}, Mc.FN.free_cascade(), Mc.M.g(0n), st_b,
               st2 => &L2:List<&2, U32> -> {dec.HD(x, dec.with_regs(rs0, st2), L2, D_ext, rs, fs, chs) && R.Kept(st, dec.with_regs(rs0, st2), L2, []) && R.Shrunk(L2, L) &&
                 U32.is_eq(Lg.St.next(dec.with_regs(rs0, st2)), Lg.St.next(st)) && Nat.is_le(R.Stat(dec.with_regs(rs0, st2)), R.Stat(st)) &&
-                I.ImgOK.agree(x, m, Lg.St.cells(dec.with_regs(rs0, st2))) == True{} : Bool},
+                dec.IAg(x, m, Lg.St.cells(dec.with_regs(rs0, st2))) == True{} : Bool},
               6n, dec.fc_full_body(), c, {==}, {==}, hr_0_b, t_fc_wrapped))),
         hnz => dec.tot_when_f(F, True{}, Mc.M.eq(Mc.M.g(1n), Mc.M.c(0)), Mc.M.fn_call(Mc.FN.free_cascade(), [Mc.M.g(0n)], [], False{}), st_b,
           st2 => &L2:List<&2, U32> -> {dec.HD(x, dec.with_regs(rs0, st2), L2, D_ext, rs, fs, chs) && R.Kept(st, dec.with_regs(rs0, st2), L2, []) && R.Shrunk(L2, L) &&
             U32.is_eq(Lg.St.next(dec.with_regs(rs0, st2)), Lg.St.next(st)) && Nat.is_le(R.Stat(dec.with_regs(rs0, st2)), R.Stat(st)) &&
-            I.ImgOK.agree(x, m, Lg.St.cells(dec.with_regs(rs0, st2))) == True{} : Bool},
+            dec.IAg(x, m, Lg.St.cells(dec.with_regs(rs0, st2))) == True{} : Bool},
           Bool.to_u32(U32.is_eq(rc, 0)), ev_eq0,
           Equal.trans(Bool, U32.is_zero(Bool.to_u32(U32.is_zero(rc))), Bool.not(U32.is_zero(rc)), True{},
             dec.u32_zero_to_u32(U32.is_zero(rc)), Equal.cong(Bool, Bool, z => Bool.not(z), U32.is_zero(rc), False{}, hnz)),
@@ -12235,49 +12246,49 @@ def dec.fn_dec_body_nonstatic(+extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +st: Cr.
             %Equal.sym(Cr.Cir.State, dec.with_regs(rs0, st_b), Lg.St.store(st, 1n, c, rc), estv_b) :
               {dec.HD(x, _, L, D_ext, rs, fs, chs) && R.Kept(st, _, L, []) && R.Shrunk(L, L) &&
                 U32.is_eq(Lg.St.next(_), Lg.St.next(st)) && Nat.is_le(R.Stat(_), R.Stat(st)) &&
-                I.ImgOK.agree(x, m, Lg.St.cells(_)) == True{} : Bool}
+                dec.IAg(x, m, Lg.St.cells(_)) == True{} : Bool}
             dec.dec_hd_pos(x, st, L, D_ext, rs, fs, chs, c, d, t, t2, rc, hs, he_c, hmem_c, hlt_c, erc, hnz)))))
       Lg.tot.seq.go(F, True{}, Mc.M.set(1n, Mc.M.sub(Mc.M.f(1n, Mc.M.g(0n)), Mc.M.c(1))),
         Cr.Cir.Stmt.seq{Mc.M.st(1n, Mc.M.g(0n), Mc.M.g(1n)),
           Cr.Cir.Stmt.seq{Mc.M.when(Mc.M.eq(Mc.M.g(1n), Mc.M.c(0)), Mc.M.fn_call(Mc.FN.free_cascade(), [Mc.M.g(0n)], [], False{})), Cr.Cir.Stmt.nop{}}}, st_d0, 0n,
         st2 => &L2:List<&2, U32> -> {dec.HD(x, dec.with_regs(rs0, st2), L2, D_ext, rs, fs, chs) && R.Kept(st, dec.with_regs(rs0, st2), L2, []) && R.Shrunk(L2, L) &&
           U32.is_eq(Lg.St.next(dec.with_regs(rs0, st2)), Lg.St.next(st)) && Nat.is_le(R.Stat(dec.with_regs(rs0, st2)), R.Stat(st)) &&
-          I.ImgOK.agree(x, m, Lg.St.cells(dec.with_regs(rs0, st2))) == True{} : Bool}, Lg.No,
+          dec.IAg(x, m, Lg.St.cells(dec.with_regs(rs0, st2))) == True{} : Bool}, Lg.No,
         dec.tot_set(F, True{}, 1n, Mc.M.sub(Mc.M.f(1n, Mc.M.g(0n)), Mc.M.c(1)), st_d0,
           t_s => Lg.Tot.go(F, True{}, Cr.Cir.Stmt.seq{Mc.M.st(1n, Mc.M.g(0n), Mc.M.g(1n)),
             Cr.Cir.Stmt.seq{Mc.M.when(Mc.M.eq(Mc.M.g(1n), Mc.M.c(0)), Mc.M.fn_call(Mc.FN.free_cascade(), [Mc.M.g(0n)], [], False{})), Cr.Cir.Stmt.nop{}}}, t_s, 0n,
             st2 => &L2:List<&2, U32> -> {dec.HD(x, dec.with_regs(rs0, st2), L2, D_ext, rs, fs, chs) && R.Kept(st, dec.with_regs(rs0, st2), L2, []) && R.Shrunk(L2, L) &&
               U32.is_eq(Lg.St.next(dec.with_regs(rs0, st2)), Lg.St.next(st)) && Nat.is_le(R.Stat(dec.with_regs(rs0, st2)), R.Stat(st)) &&
-              I.ImgOK.agree(x, m, Lg.St.cells(dec.with_regs(rs0, st2))) == True{} : Bool}, Lg.No),
+              dec.IAg(x, m, Lg.St.cells(dec.with_regs(rs0, st2))) == True{} : Bool}, Lg.No),
           rc, ev_sub, h1_lt,
           Lg.tot.seq.go(F, True{}, Mc.M.st(1n, Mc.M.g(0n), Mc.M.g(1n)),
             Cr.Cir.Stmt.seq{Mc.M.when(Mc.M.eq(Mc.M.g(1n), Mc.M.c(0)), Mc.M.fn_call(Mc.FN.free_cascade(), [Mc.M.g(0n)], [], False{})), Cr.Cir.Stmt.nop{}}, st_a, 0n,
             st2 => &L2:List<&2, U32> -> {dec.HD(x, dec.with_regs(rs0, st2), L2, D_ext, rs, fs, chs) && R.Kept(st, dec.with_regs(rs0, st2), L2, []) && R.Shrunk(L2, L) &&
               U32.is_eq(Lg.St.next(dec.with_regs(rs0, st2)), Lg.St.next(st)) && Nat.is_le(R.Stat(dec.with_regs(rs0, st2)), R.Stat(st)) &&
-              I.ImgOK.agree(x, m, Lg.St.cells(dec.with_regs(rs0, st2))) == True{} : Bool}, Lg.No,
+              dec.IAg(x, m, Lg.St.cells(dec.with_regs(rs0, st2))) == True{} : Bool}, Lg.No,
             dec.tot_store(F, True{}, 1n, Mc.M.g(0n), Mc.M.g(1n), st_a,
               t_s => Lg.Tot.go(F, True{}, Cr.Cir.Stmt.seq{Mc.M.when(Mc.M.eq(Mc.M.g(1n), Mc.M.c(0)), Mc.M.fn_call(Mc.FN.free_cascade(), [Mc.M.g(0n)], [], False{})), Cr.Cir.Stmt.nop{}}, t_s, 0n,
                 st2 => &L2:List<&2, U32> -> {dec.HD(x, dec.with_regs(rs0, st2), L2, D_ext, rs, fs, chs) && R.Kept(st, dec.with_regs(rs0, st2), L2, []) && R.Shrunk(L2, L) &&
                   U32.is_eq(Lg.St.next(dec.with_regs(rs0, st2)), Lg.St.next(st)) && Nat.is_le(R.Stat(dec.with_regs(rs0, st2)), R.Stat(st)) &&
-                  I.ImgOK.agree(x, m, Lg.St.cells(dec.with_regs(rs0, st2))) == True{} : Bool}, Lg.No),
+                  dec.IAg(x, m, Lg.St.cells(dec.with_regs(rs0, st2))) == True{} : Bool}, Lg.No),
               c, rc, hr_0_a, hr_1_a, hc_c_a,
               Lg.tot.seq.go(F, True{}, Mc.M.when(Mc.M.eq(Mc.M.g(1n), Mc.M.c(0)), Mc.M.fn_call(Mc.FN.free_cascade(), [Mc.M.g(0n)], [], False{})), Cr.Cir.Stmt.nop{}, st_b, 0n,
                 st2 => &L2:List<&2, U32> -> {dec.HD(x, dec.with_regs(rs0, st2), L2, D_ext, rs, fs, chs) && R.Kept(st, dec.with_regs(rs0, st2), L2, []) && R.Shrunk(L2, L) &&
                   U32.is_eq(Lg.St.next(dec.with_regs(rs0, st2)), Lg.St.next(st)) && Nat.is_le(R.Stat(dec.with_regs(rs0, st2)), R.Stat(st)) &&
-                  I.ImgOK.agree(x, m, Lg.St.cells(dec.with_regs(rs0, st2))) == True{} : Bool}, Lg.No,
+                  dec.IAg(x, m, Lg.St.cells(dec.with_regs(rs0, st2))) == True{} : Bool}, Lg.No,
                 Lg.tot.wk.go(F, True{}, Mc.M.when(Mc.M.eq(Mc.M.g(1n), Mc.M.c(0)), Mc.M.fn_call(Mc.FN.free_cascade(), [Mc.M.g(0n)], [], False{})), st_b, 0n, 0n,
                   st2 => &L2:List<&2, U32> -> {dec.HD(x, dec.with_regs(rs0, st2), L2, D_ext, rs, fs, chs) && R.Kept(st, dec.with_regs(rs0, st2), L2, []) && R.Shrunk(L2, L) &&
                     U32.is_eq(Lg.St.next(dec.with_regs(rs0, st2)), Lg.St.next(st)) && Nat.is_le(R.Stat(dec.with_regs(rs0, st2)), R.Stat(st)) &&
-                    I.ImgOK.agree(x, m, Lg.St.cells(dec.with_regs(rs0, st2))) == True{} : Bool},
+                    dec.IAg(x, m, Lg.St.cells(dec.with_regs(rs0, st2))) == True{} : Bool},
                   t_s => Lg.Tot.go(F, True{}, Cr.Cir.Stmt.nop{}, t_s, 0n,
                     st2 => &L2:List<&2, U32> -> {dec.HD(x, dec.with_regs(rs0, st2), L2, D_ext, rs, fs, chs) && R.Kept(st, dec.with_regs(rs0, st2), L2, []) && R.Shrunk(L2, L) &&
                       U32.is_eq(Lg.St.next(dec.with_regs(rs0, st2)), Lg.St.next(st)) && Nat.is_le(R.Stat(dec.with_regs(rs0, st2)), R.Stat(st)) &&
-                      I.ImgOK.agree(x, m, Lg.St.cells(dec.with_regs(rs0, st2))) == True{} : Bool}, Lg.No),
+                      dec.IAg(x, m, Lg.St.cells(dec.with_regs(rs0, st2))) == True{} : Bool}, Lg.No),
                   Lg.No, Lg.No, {==},
                   t_s => q => dec.tot_nop(F, True{}, t_s,
                     st2 => &L2:List<&2, U32> -> {dec.HD(x, dec.with_regs(rs0, st2), L2, D_ext, rs, fs, chs) && R.Kept(st, dec.with_regs(rs0, st2), L2, []) && R.Shrunk(L2, L) &&
                       U32.is_eq(Lg.St.next(dec.with_regs(rs0, st2)), Lg.St.next(st)) && Nat.is_le(R.Stat(dec.with_regs(rs0, st2)), R.Stat(st)) &&
-                      I.ImgOK.agree(x, m, Lg.St.cells(dec.with_regs(rs0, st2))) == True{} : Bool}, q),
+                      dec.IAg(x, m, Lg.St.cells(dec.with_regs(rs0, st2))) == True{} : Bool}, q),
                   k => t_s => h => h, hw_rc))))))))
 
 def dec.fn_dec_body_hd(+extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +st: Cr.Cir.State, +L: List<&2, U32>, +D_ext: List<&2, U32>,
@@ -12288,14 +12299,14 @@ def dec.fn_dec_body_hd(+extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +st: Cr.Cir.Sta
       R.Kept(st, dec.with_regs(Lg.St.regs(st), st2), L2, []) && R.Shrunk(L2, L) &&
       U32.is_eq(Lg.St.next(dec.with_regs(Lg.St.regs(st), st2)), Lg.St.next(st)) &&
       Nat.is_le(R.Stat(dec.with_regs(Lg.St.regs(st), st2)), R.Stat(st)) &&
-      I.ImgOK.agree(x, Lg.St.cells(st), Lg.St.cells(dec.with_regs(Lg.St.regs(st), st2))) == True{} : Bool}, Lg.No):
+      dec.IAg(x, Lg.St.cells(st), Lg.St.cells(dec.with_regs(Lg.St.regs(st), st2))) == True{} : Bool}, Lg.No):
   dec.hd_elim(x, st, L, D_ext, Con{Hp.Rt{c, d, t}, rs}, fs, chs, hs,
     Lg.Tot.go(R.Funcs(extra), True{}, dec.fn_dec_body(), dec.with_regs([c, 0], st), 0n,
       st2 => &L2:List<&2, U32> -> {dec.HD(x, dec.with_regs(Lg.St.regs(st), st2), L2, D_ext, rs, fs, chs) &&
         R.Kept(st, dec.with_regs(Lg.St.regs(st), st2), L2, []) && R.Shrunk(L2, L) &&
         U32.is_eq(Lg.St.next(dec.with_regs(Lg.St.regs(st), st2)), Lg.St.next(st)) &&
         Nat.is_le(R.Stat(dec.with_regs(Lg.St.regs(st), st2)), R.Stat(st)) &&
-        I.ImgOK.agree(x, Lg.St.cells(st), Lg.St.cells(dec.with_regs(Lg.St.regs(st), st2))) == True{} : Bool}, Lg.No),
+        dec.IAg(x, Lg.St.cells(st), Lg.St.cells(dec.with_regs(Lg.St.regs(st), st2))) == True{} : Bool}, Lg.No),
     _ => _ => _ => hrts => _ => _ => _ => (
       +F = R.Funcs(extra)
       +rs0 = Lg.St.regs(st)
@@ -12312,7 +12323,7 @@ def dec.fn_dec_body_hd(+extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +st: Cr.Cir.Sta
             R.Kept(st, dec.with_regs(rs0, st2), L2, []) && R.Shrunk(L2, L) &&
             U32.is_eq(Lg.St.next(dec.with_regs(rs0, st2)), Lg.St.next(st)) &&
             Nat.is_le(R.Stat(dec.with_regs(rs0, st2)), R.Stat(st)) &&
-            I.ImgOK.agree(x, m, Lg.St.cells(dec.with_regs(rs0, st2))) == True{} : Bool}, Lg.No),
+            dec.IAg(x, m, Lg.St.cells(dec.with_regs(rs0, st2))) == True{} : Bool}, Lg.No),
         t2 => he_c => (
           +hnz_c = dec.v_tm_some_nz(U32.to_nat(Lg.St.next(st)), x, m, c, d, t2, he_c)
           +hr_0 = dec.with_regs_reg([c, 0], st, 0n)
@@ -12332,27 +12343,27 @@ def dec.fn_dec_body_hd(+extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +st: Cr.Cir.Sta
                 R.Kept(st, dec.with_regs(rs0, st2), L2, []) && R.Shrunk(L2, L) &&
                 U32.is_eq(Lg.St.next(dec.with_regs(rs0, st2)), Lg.St.next(st)) &&
                 Nat.is_le(R.Stat(dec.with_regs(rs0, st2)), R.Stat(st)) &&
-                I.ImgOK.agree(x, m, Lg.St.cells(dec.with_regs(rs0, st2))) == True{} : Bool}, Lg.No),
+                dec.IAg(x, m, Lg.St.cells(dec.with_regs(rs0, st2))) == True{} : Bool}, Lg.No),
             hst => dec.tot_when_f(F, True{}, Mc.M.not(Mc.M.flag(Mc.M.g(0n), Mc.F.static())), dec.fn_dec_nonstatic_body(), st_d0,
               st2 => &L2:List<&2, U32> -> {dec.HD(x, dec.with_regs(rs0, st2), L2, D_ext, rs, fs, chs) &&
                 R.Kept(st, dec.with_regs(rs0, st2), L2, []) && R.Shrunk(L2, L) &&
                 U32.is_eq(Lg.St.next(dec.with_regs(rs0, st2)), Lg.St.next(st)) &&
                 Nat.is_le(R.Stat(dec.with_regs(rs0, st2)), R.Stat(st)) &&
-                I.ImgOK.agree(x, m, Lg.St.cells(dec.with_regs(rs0, st2))) == True{} : Bool},
+                dec.IAg(x, m, Lg.St.cells(dec.with_regs(rs0, st2))) == True{} : Bool},
               Bool.to_u32(U32.is_zero(Bool.to_u32(Hp.Fl(m, c, Mc.F.static())))), ev_nst,
               Equal.cong(Bool, Bool, z => U32.is_zero(Bool.to_u32(U32.is_zero(Bool.to_u32(z)))), Hp.Fl(m, c, Mc.F.static()), True{}, hst),
               (L, (
                 %Equal.sym(Cr.Cir.State, dec.with_regs(rs0, st_d0), st, estv_d0) :
                   {dec.HD(x, _, L, D_ext, rs, fs, chs) && R.Kept(st, _, L, []) && R.Shrunk(L, L) &&
                     U32.is_eq(Lg.St.next(_), Lg.St.next(st)) && Nat.is_le(R.Stat(_), R.Stat(st)) &&
-                    I.ImgOK.agree(x, m, Lg.St.cells(_)) == True{} : Bool}
+                    dec.IAg(x, m, Lg.St.cells(_)) == True{} : Bool}
                 dec.dec_hd_static(x, st, L, D_ext, rs, fs, chs, c, d, t, t2, hs, he_c, hst)))),
             hnst => dec.tot_when_t(F, True{}, Mc.M.not(Mc.M.flag(Mc.M.g(0n), Mc.F.static())), dec.fn_dec_nonstatic_body(), st_d0,
               st2 => &L2:List<&2, U32> -> {dec.HD(x, dec.with_regs(rs0, st2), L2, D_ext, rs, fs, chs) &&
                 R.Kept(st, dec.with_regs(rs0, st2), L2, []) && R.Shrunk(L2, L) &&
                 U32.is_eq(Lg.St.next(dec.with_regs(rs0, st2)), Lg.St.next(st)) &&
                 Nat.is_le(R.Stat(dec.with_regs(rs0, st2)), R.Stat(st)) &&
-                I.ImgOK.agree(x, m, Lg.St.cells(dec.with_regs(rs0, st2))) == True{} : Bool},
+                dec.IAg(x, m, Lg.St.cells(dec.with_regs(rs0, st2))) == True{} : Bool},
               Bool.to_u32(U32.is_zero(Bool.to_u32(Hp.Fl(m, c, Mc.F.static())))), ev_nst,
               Equal.cong(Bool, Bool, z => U32.is_zero(Bool.to_u32(U32.is_zero(Bool.to_u32(z)))), Hp.Fl(m, c, Mc.F.static()), False{}, hnst),
               dec.fn_dec_body_nonstatic(extra, x, st, L, D_ext, rs, fs, chs, c, d, t, t2, hs, he_c, hnst)))
@@ -12362,7 +12373,7 @@ def dec.fn_dec_body_hd(+extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +st: Cr.Cir.Sta
               R.Kept(st, dec.with_regs(rs0, st2), L2, []) && R.Shrunk(L2, L) &&
               U32.is_eq(Lg.St.next(dec.with_regs(rs0, st2)), Lg.St.next(st)) &&
               Nat.is_le(R.Stat(dec.with_regs(rs0, st2)), R.Stat(st)) &&
-              I.ImgOK.agree(x, m, Lg.St.cells(dec.with_regs(rs0, st2))) == True{} : Bool},
+              dec.IAg(x, m, Lg.St.cells(dec.with_regs(rs0, st2))) == True{} : Bool},
             Bool.to_u32(U32.is_ne(c, 0)), ev_ne0,
             Equal.trans(Bool, U32.is_zero(Bool.to_u32(Bool.not(U32.is_zero(c)))), Bool.not(Bool.not(U32.is_zero(c))), False{},
               dec.u32_zero_to_u32(Bool.not(U32.is_zero(c))), Equal.cong(Bool, Bool, z => Bool.not(Bool.not(z)), U32.is_zero(c), False{}, hnz_c)),
@@ -12379,7 +12390,7 @@ def dec.dec_hd_in(+extra: List<&2, Cr.Cir.Func>, +in_func: Bool, +x: Hp.Cx, +rs0
         R.Kept(dec.with_regs(rs0, st), dec.with_regs(rs0, st2), L2, []) && R.Shrunk(L2, L) &&
         U32.is_eq(Lg.St.next(dec.with_regs(rs0, st2)), Lg.St.next(dec.with_regs(rs0, st))) &&
         Nat.is_le(R.Stat(dec.with_regs(rs0, st2)), R.Stat(dec.with_regs(rs0, st))) &&
-        I.ImgOK.agree(x, Lg.St.cells(dec.with_regs(rs0, st)), Lg.St.cells(dec.with_regs(rs0, st2))) == True{} : Bool}), Lg.No):
+        dec.IAg(x, Lg.St.cells(dec.with_regs(rs0, st)), Lg.St.cells(dec.with_regs(rs0, st2))) == True{} : Bool}), Lg.No):
   +F = R.Funcs(extra)
   +stv = dec.with_regs(rs0, st)
   +est_in = dec.with_regs_nested([c, 0], rs0, st)
@@ -12390,30 +12401,30 @@ def dec.dec_hd_in(+extra: List<&2, Cr.Cir.Func>, +in_func: Bool, +x: Hp.Cx, +rs0
       R.Kept(stv, dec.with_regs(Lg.St.regs(stv), st2), L2, []) && R.Shrunk(L2, L) &&
       U32.is_eq(Lg.St.next(dec.with_regs(Lg.St.regs(stv), st2)), Lg.St.next(stv)) &&
       Nat.is_le(R.Stat(dec.with_regs(Lg.St.regs(stv), st2)), R.Stat(stv)) &&
-      I.ImgOK.agree(x, Lg.St.cells(stv), Lg.St.cells(dec.with_regs(Lg.St.regs(stv), st2))) == True{} : Bool},
+      dec.IAg(x, Lg.St.cells(stv), Lg.St.cells(dec.with_regs(Lg.St.regs(stv), st2))) == True{} : Bool},
     st2 => {Lg.St.regs(dec.with_regs(Lg.St.regs(st), st2)) == Lg.St.regs(st) : List<&2, U32>} &
       (&L2:List<&2, U32> -> {dec.HD(x, dec.with_regs(rs0, dec.with_regs(Lg.St.regs(st), st2)), L2, D_ext, rs, fs, chs) &&
         R.Kept(stv, dec.with_regs(rs0, dec.with_regs(Lg.St.regs(st), st2)), L2, []) && R.Shrunk(L2, L) &&
         U32.is_eq(Lg.St.next(dec.with_regs(rs0, dec.with_regs(Lg.St.regs(st), st2))), Lg.St.next(stv)) &&
         Nat.is_le(R.Stat(dec.with_regs(rs0, dec.with_regs(Lg.St.regs(st), st2))), R.Stat(stv)) &&
-        I.ImgOK.agree(x, Lg.St.cells(stv), Lg.St.cells(dec.with_regs(rs0, dec.with_regs(Lg.St.regs(st), st2)))) == True{} : Bool}),
+        dec.IAg(x, Lg.St.cells(stv), Lg.St.cells(dec.with_regs(rs0, dec.with_regs(Lg.St.regs(st), st2)))) == True{} : Bool}),
     Lg.No, Lg.No, {==},
     st2 => q0 => dec.st_bang(st2 => (&L2:List<&2, U32> -> {dec.HD(x, dec.with_regs(Lg.St.regs(stv), st2), L2, D_ext, rs, fs, chs) &&
       R.Kept(stv, dec.with_regs(Lg.St.regs(stv), st2), L2, []) && R.Shrunk(L2, L) &&
       U32.is_eq(Lg.St.next(dec.with_regs(Lg.St.regs(stv), st2)), Lg.St.next(stv)) &&
       Nat.is_le(R.Stat(dec.with_regs(Lg.St.regs(stv), st2)), R.Stat(stv)) &&
-      I.ImgOK.agree(x, Lg.St.cells(stv), Lg.St.cells(dec.with_regs(Lg.St.regs(stv), st2))) == True{} : Bool}) -> {Lg.St.regs(dec.with_regs(Lg.St.regs(st), st2)) == Lg.St.regs(st) : List<&2, U32>} &
+      dec.IAg(x, Lg.St.cells(stv), Lg.St.cells(dec.with_regs(Lg.St.regs(stv), st2))) == True{} : Bool}) -> {Lg.St.regs(dec.with_regs(Lg.St.regs(st), st2)) == Lg.St.regs(st) : List<&2, U32>} &
       (&L2:List<&2, U32> -> {dec.HD(x, dec.with_regs(rs0, dec.with_regs(Lg.St.regs(st), st2)), L2, D_ext, rs, fs, chs) &&
         R.Kept(stv, dec.with_regs(rs0, dec.with_regs(Lg.St.regs(st), st2)), L2, []) && R.Shrunk(L2, L) &&
         U32.is_eq(Lg.St.next(dec.with_regs(rs0, dec.with_regs(Lg.St.regs(st), st2))), Lg.St.next(stv)) &&
         Nat.is_le(R.Stat(dec.with_regs(rs0, dec.with_regs(Lg.St.regs(st), st2))), R.Stat(stv)) &&
-        I.ImgOK.agree(x, Lg.St.cells(stv), Lg.St.cells(dec.with_regs(rs0, dec.with_regs(Lg.St.regs(st), st2)))) == True{} : Bool}), st2, st2 => q => (dec.with_regs_regs(Lg.St.regs(st), st2), (
+        dec.IAg(x, Lg.St.cells(stv), Lg.St.cells(dec.with_regs(rs0, dec.with_regs(Lg.St.regs(st), st2)))) == True{} : Bool}), st2, st2 => q => (dec.with_regs_regs(Lg.St.regs(st), st2), (
       %Equal.sym(Cr.Cir.State, dec.with_regs(rs0, dec.with_regs(Lg.St.regs(st), st2)), dec.with_regs(Lg.St.regs(stv), st2),
         Equal.trans(Cr.Cir.State, dec.with_regs(rs0, dec.with_regs(Lg.St.regs(st), st2)), dec.with_regs(rs0, st2), dec.with_regs(Lg.St.regs(stv), st2),
           dec.with_regs_nested(rs0, Lg.St.regs(st), st2),
           Equal.cong(List<&2, U32>, Cr.Cir.State, z => dec.with_regs(z, st2), rs0, Lg.St.regs(stv), Equal.sym(List<&2, U32>, Lg.St.regs(stv), rs0, ers_v)))) :
         &L2:List<&2, U32> -> {dec.HD(x, _, L2, D_ext, rs, fs, chs) && R.Kept(stv, _, L2, []) && R.Shrunk(L2, L) &&
-          U32.is_eq(Lg.St.next(_), Lg.St.next(stv)) && Nat.is_le(R.Stat(_), R.Stat(stv)) && I.ImgOK.agree(x, Lg.St.cells(stv), Lg.St.cells(_)) == True{} : Bool}
+          U32.is_eq(Lg.St.next(_), Lg.St.next(stv)) && Nat.is_le(R.Stat(_), R.Stat(stv)) && dec.IAg(x, Lg.St.cells(stv), Lg.St.cells(_)) == True{} : Bool}
       q)))(q0),
     k => t_s => h => h,
     (%est_in : Lg.Tot.go(F, True{}, dec.fn_dec_body(), _, 0n,
@@ -12421,7 +12432,7 @@ def dec.dec_hd_in(+extra: List<&2, Cr.Cir.Func>, +in_func: Bool, +x: Hp.Cx, +rs0
         R.Kept(stv, dec.with_regs(Lg.St.regs(stv), st2), L2, []) && R.Shrunk(L2, L) &&
         U32.is_eq(Lg.St.next(dec.with_regs(Lg.St.regs(stv), st2)), Lg.St.next(stv)) &&
         Nat.is_le(R.Stat(dec.with_regs(Lg.St.regs(stv), st2)), R.Stat(stv)) &&
-        I.ImgOK.agree(x, Lg.St.cells(stv), Lg.St.cells(dec.with_regs(Lg.St.regs(stv), st2))) == True{} : Bool}, Lg.No)
+        dec.IAg(x, Lg.St.cells(stv), Lg.St.cells(dec.with_regs(Lg.St.regs(stv), st2))) == True{} : Bool}, Lg.No)
       t_raw))
   dec.tot_call_void1(F, in_func, Mc.FN.dec(), Mc.M.g(r), st,
     st2 => {Lg.St.regs(st2) == Lg.St.regs(st) : List<&2, U32>} &
@@ -12429,7 +12440,7 @@ def dec.dec_hd_in(+extra: List<&2, Cr.Cir.Func>, +in_func: Bool, +x: Hp.Cx, +rs0
         R.Kept(stv, dec.with_regs(rs0, st2), L2, []) && R.Shrunk(L2, L) &&
         U32.is_eq(Lg.St.next(dec.with_regs(rs0, st2)), Lg.St.next(stv)) &&
         Nat.is_le(R.Stat(dec.with_regs(rs0, st2)), R.Stat(stv)) &&
-        I.ImgOK.agree(x, Lg.St.cells(stv), Lg.St.cells(dec.with_regs(rs0, st2))) == True{} : Bool}),
+        dec.IAg(x, Lg.St.cells(stv), Lg.St.cells(dec.with_regs(rs0, st2))) == True{} : Bool}),
     2n, dec.fn_dec_body(), c, {==}, {==}, hr, t_body)
 
 def dec.dec_hd_unwrap(+x: Hp.Cx, +st: Cr.Cir.State, +st2: Cr.Cir.State, +L: List<&2, U32>, +D_ext: List<&2, U32>,
@@ -12439,10 +12450,10 @@ def dec.dec_hd_unwrap(+x: Hp.Cx, +st: Cr.Cir.State, +st2: Cr.Cir.State, +L: List
       R.Kept(dec.with_regs(Lg.St.regs(st), st), dec.with_regs(Lg.St.regs(st), st2), L2, []) && R.Shrunk(L2, L) &&
       U32.is_eq(Lg.St.next(dec.with_regs(Lg.St.regs(st), st2)), Lg.St.next(dec.with_regs(Lg.St.regs(st), st))) &&
       Nat.is_le(R.Stat(dec.with_regs(Lg.St.regs(st), st2)), R.Stat(dec.with_regs(Lg.St.regs(st), st))) &&
-      I.ImgOK.agree(x, Lg.St.cells(dec.with_regs(Lg.St.regs(st), st)), Lg.St.cells(dec.with_regs(Lg.St.regs(st), st2))) == True{} : Bool})) ->
+      dec.IAg(x, Lg.St.cells(dec.with_regs(Lg.St.regs(st), st)), Lg.St.cells(dec.with_regs(Lg.St.regs(st), st2))) == True{} : Bool})) ->
   &L2:List<&2, U32> -> {dec.HD(x, st2, L2, D_ext, rs, fs, chs) && R.Kept(st, st2, L2, []) && R.Shrunk(L2, L) &&
     U32.is_eq(Lg.St.next(st2), Lg.St.next(st)) && Nat.is_le(R.Stat(st2), R.Stat(st)) &&
-    I.ImgOK.agree(x, Lg.St.cells(st), Lg.St.cells(st2)) == True{} : Bool}:
+    dec.IAg(x, Lg.St.cells(st), Lg.St.cells(st2)) == True{} : Bool}:
   match p:
     case (+ers, q):
       +e1 = dec.with_regs_self(st)
@@ -12451,10 +12462,10 @@ def dec.dec_hd_unwrap(+x: Hp.Cx, +st: Cr.Cir.State, +st2: Cr.Cir.State, +L: List
           Equal.sym(List<&2, U32>, Lg.St.regs(st2), Lg.St.regs(st), ers)),
         dec.with_regs_self(st2))
       %e1 : &L2:List<&2, U32> -> {dec.HD(x, st2, L2, D_ext, rs, fs, chs) && R.Kept(_, st2, L2, []) && R.Shrunk(L2, L) &&
-        U32.is_eq(Lg.St.next(st2), Lg.St.next(_)) && Nat.is_le(R.Stat(st2), R.Stat(_)) && I.ImgOK.agree(x, Lg.St.cells(_), Lg.St.cells(st2)) == True{} : Bool}
+        U32.is_eq(Lg.St.next(st2), Lg.St.next(_)) && Nat.is_le(R.Stat(st2), R.Stat(_)) && dec.IAg(x, Lg.St.cells(_), Lg.St.cells(st2)) == True{} : Bool}
       %e2 : &L2:List<&2, U32> -> {dec.HD(x, _, L2, D_ext, rs, fs, chs) && R.Kept(dec.with_regs(Lg.St.regs(st), st), _, L2, []) && R.Shrunk(L2, L) &&
         U32.is_eq(Lg.St.next(_), Lg.St.next(dec.with_regs(Lg.St.regs(st), st))) && Nat.is_le(R.Stat(_), R.Stat(dec.with_regs(Lg.St.regs(st), st))) &&
-        I.ImgOK.agree(x, Lg.St.cells(dec.with_regs(Lg.St.regs(st), st)), Lg.St.cells(_)) == True{} : Bool}
+        dec.IAg(x, Lg.St.cells(dec.with_regs(Lg.St.regs(st), st)), Lg.St.cells(_)) == True{} : Bool}
       q
 
 def dec.dec_hd(+extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +st: Cr.Cir.State, +L: List<&2, U32>, +D_ext: List<&2, U32>,
@@ -12464,7 +12475,7 @@ def dec.dec_hd(+extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +st: Cr.Cir.State, +L: 
   Lg.Tot.with(R.Funcs(extra), Mc.M.dec(r), st, 0n,
     st2 => &L2:List<&2, U32> -> {dec.HD(x, st2, L2, D_ext, rs, fs, chs) && R.Kept(st, st2, L2, []) && R.Shrunk(L2, L) &&
       U32.is_eq(Lg.St.next(st2), Lg.St.next(st)) && Nat.is_le(R.Stat(st2), R.Stat(st)) &&
-      I.ImgOK.agree(x, Lg.St.cells(st), Lg.St.cells(st2)) == True{} : Bool}, Lg.No):
+      dec.IAg(x, Lg.St.cells(st), Lg.St.cells(st2)) == True{} : Bool}, Lg.No):
   +hs_v = Equal.trans(Bool, dec.HD(x, dec.with_regs(Lg.St.regs(st), st), L, D_ext, Con{Hp.Rt{c, d, t}, rs}, fs, chs),
     dec.HD(x, st, L, D_ext, Con{Hp.Rt{c, d, t}, rs}, fs, chs), True{},
     Equal.cong(Cr.Cir.State, Bool, z => dec.HD(x, z, L, D_ext, Con{Hp.Rt{c, d, t}, rs}, fs, chs),
@@ -12475,28 +12486,40 @@ def dec.dec_hd(+extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +st: Cr.Cir.State, +L: 
         R.Kept(dec.with_regs(Lg.St.regs(st), st), dec.with_regs(Lg.St.regs(st), st2), L2, []) && R.Shrunk(L2, L) &&
         U32.is_eq(Lg.St.next(dec.with_regs(Lg.St.regs(st), st2)), Lg.St.next(dec.with_regs(Lg.St.regs(st), st))) &&
         Nat.is_le(R.Stat(dec.with_regs(Lg.St.regs(st), st2)), R.Stat(dec.with_regs(Lg.St.regs(st), st))) &&
-        I.ImgOK.agree(x, Lg.St.cells(dec.with_regs(Lg.St.regs(st), st)), Lg.St.cells(dec.with_regs(Lg.St.regs(st), st2))) == True{} : Bool}),
+        dec.IAg(x, Lg.St.cells(dec.with_regs(Lg.St.regs(st), st)), Lg.St.cells(dec.with_regs(Lg.St.regs(st), st2))) == True{} : Bool}),
     st2 => &L2:List<&2, U32> -> {dec.HD(x, st2, L2, D_ext, rs, fs, chs) && R.Kept(st, st2, L2, []) && R.Shrunk(L2, L) &&
       U32.is_eq(Lg.St.next(st2), Lg.St.next(st)) && Nat.is_le(R.Stat(st2), R.Stat(st)) &&
-      I.ImgOK.agree(x, Lg.St.cells(st), Lg.St.cells(st2)) == True{} : Bool},
+      dec.IAg(x, Lg.St.cells(st), Lg.St.cells(st2)) == True{} : Bool},
     Lg.No, Lg.No, {==},
     st2 => p => dec.dec_hd_unwrap(x, st, st2, L, D_ext, rs, fs, chs, p),
     k => t_s => h => h,
     dec.dec_hd_in(extra, False{}, x, Lg.St.regs(st), st, L, D_ext, rs, fs, chs, r, c, d, t, hs_v, hr))
+
+# dec.ImAgree is R.ImSame
+def dec.im_same_of(n: Nat, +c: U32, +m1: Cr.Cir.Cells, +m2: Cr.Cir.Cells,
+  +h: {dec.im_agree_go(n, c, m1, m2) == True{} : Bool}) -> {R.ImSame.go(n, c, m1, m2) == True{} : Bool}:
+  match n:
+    case 0n:
+      {==}
+    case 1n+k:
+      K.bool.and_i(Hp.V.same(m1, m2, c), R.ImSame.go(k, U32.sub(c, 1), m1, m2),
+        K.bool.and_l(Hp.V.same(m1, m2, c), dec.im_agree_go(k, U32.sub(c, 1), m1, m2), h),
+        dec.im_same_of(k, U32.sub(c, 1), m1, m2, K.bool.and_r(Hp.V.same(m1, m2, c), dec.im_agree_go(k, U32.sub(c, 1), m1, m2), h)))
 
 def dec.dec_spec_post_go(
   +x: Hp.Cx, +st: Cr.Cir.State, +st2: Cr.Cir.State, +L: List<&2, U32>, +L2: List<&2, U32>,
   +rs: List<&2, Hp.Rt>, +fs: List<&2, A.AF>, +chs: List<&2, Hp.Ch>,
   +hq: {dec.HD(x, st2, L2, [], rs, fs, chs) && R.Kept(st, st2, L2, []) && R.Shrunk(L2, L) &&
     U32.is_eq(Lg.St.next(st2), Lg.St.next(st)) && Nat.is_le(R.Stat(st2), R.Stat(st)) &&
-    I.ImgOK.agree(x, Lg.St.cells(st), Lg.St.cells(st2)) == True{} : Bool}
+    dec.IAg(x, Lg.St.cells(st), Lg.St.cells(st2)) == True{} : Bool}
 ) -> &L2:List<&2, U32> -> {Hp.H(x, st2, L2, rs, fs, chs) && R.Kept(st, st2, L2, []) && R.Shrunk(L2, L) &&
   U32.is_eq(Lg.St.next(st2), Lg.St.next(st)) && Nat.is_le(R.Stat(st2), R.Stat(st)) &&
-  I.ImgOK.agree(x, Lg.St.cells(st), Lg.St.cells(st2)) == True{} : Bool}:
+  I.ImgOK.agree(x, Lg.St.cells(st), Lg.St.cells(st2)) &&
+  R.ImSame(Hp.Cx.im(x), Lg.St.cells(st), Lg.St.cells(st2)) == True{} : Bool}:
   +h15 = K.bool.and_l(dec.HD(x, st2, L2, [], rs, fs, chs) && R.Kept(st, st2, L2, []) && R.Shrunk(L2, L) &&
-    U32.is_eq(Lg.St.next(st2), Lg.St.next(st)) && Nat.is_le(R.Stat(st2), R.Stat(st)), I.ImgOK.agree(x, Lg.St.cells(st), Lg.St.cells(st2)), hq)
+    U32.is_eq(Lg.St.next(st2), Lg.St.next(st)) && Nat.is_le(R.Stat(st2), R.Stat(st)), dec.IAg(x, Lg.St.cells(st), Lg.St.cells(st2)), hq)
   +h6 = K.bool.and_r(dec.HD(x, st2, L2, [], rs, fs, chs) && R.Kept(st, st2, L2, []) && R.Shrunk(L2, L) &&
-    U32.is_eq(Lg.St.next(st2), Lg.St.next(st)) && Nat.is_le(R.Stat(st2), R.Stat(st)), I.ImgOK.agree(x, Lg.St.cells(st), Lg.St.cells(st2)), hq)
+    U32.is_eq(Lg.St.next(st2), Lg.St.next(st)) && Nat.is_le(R.Stat(st2), R.Stat(st)), dec.IAg(x, Lg.St.cells(st), Lg.St.cells(st2)), hq)
   +h14 = K.bool.and_l(dec.HD(x, st2, L2, [], rs, fs, chs) && R.Kept(st, st2, L2, []) && R.Shrunk(L2, L) &&
     U32.is_eq(Lg.St.next(st2), Lg.St.next(st)), Nat.is_le(R.Stat(st2), R.Stat(st)), h15)
   +h5 = K.bool.and_r(dec.HD(x, st2, L2, [], rs, fs, chs) && R.Kept(st, st2, L2, []) && R.Shrunk(L2, L) &&
@@ -12510,6 +12533,9 @@ def dec.dec_spec_post_go(
   +h1 = K.bool.and_l(dec.HD(x, st2, L2, [], rs, fs, chs), R.Kept(st, st2, L2, []), h12)
   +h2 = K.bool.and_r(dec.HD(x, st2, L2, [], rs, fs, chs), R.Kept(st, st2, L2, []), h12)
   (L2, K.bool.and_i(Hp.H(x, st2, L2, rs, fs, chs) && R.Kept(st, st2, L2, []) && R.Shrunk(L2, L) &&
+    U32.is_eq(Lg.St.next(st2), Lg.St.next(st)) && Nat.is_le(R.Stat(st2), R.Stat(st)) && I.ImgOK.agree(x, Lg.St.cells(st), Lg.St.cells(st2)),
+    R.ImSame(Hp.Cx.im(x), Lg.St.cells(st), Lg.St.cells(st2)),
+   K.bool.and_i(Hp.H(x, st2, L2, rs, fs, chs) && R.Kept(st, st2, L2, []) && R.Shrunk(L2, L) &&
     U32.is_eq(Lg.St.next(st2), Lg.St.next(st)) && Nat.is_le(R.Stat(st2), R.Stat(st)), I.ImgOK.agree(x, Lg.St.cells(st), Lg.St.cells(st2)),
     K.bool.and_i(Hp.H(x, st2, L2, rs, fs, chs) && R.Kept(st, st2, L2, []) && R.Shrunk(L2, L) &&
       U32.is_eq(Lg.St.next(st2), Lg.St.next(st)), Nat.is_le(R.Stat(st2), R.Stat(st)),
@@ -12517,33 +12543,77 @@ def dec.dec_spec_post_go(
         U32.is_eq(Lg.St.next(st2), Lg.St.next(st)),
         K.bool.and_i(Hp.H(x, st2, L2, rs, fs, chs) && R.Kept(st, st2, L2, []), R.Shrunk(L2, L),
           K.bool.and_i(Hp.H(x, st2, L2, rs, fs, chs), R.Kept(st, st2, L2, []),
-            dec.hd_to_h(x, st2, L2, rs, fs, chs, h1), h2), h3), h4), h5), h6))
+            dec.hd_to_h(x, st2, L2, rs, fs, chs, h1), h2), h3), h4), h5),
+    K.bool.and_l(I.ImgOK.agree(x, Lg.St.cells(st), Lg.St.cells(st2)), dec.ImAgree(Hp.Cx.im(x), Lg.St.cells(st), Lg.St.cells(st2)), h6)),
+    dec.im_same_of(U32.to_nat(Hp.Cx.im(x)), Hp.Cx.im(x), Lg.St.cells(st), Lg.St.cells(st2),
+      K.bool.and_r(I.ImgOK.agree(x, Lg.St.cells(st), Lg.St.cells(st2)), dec.ImAgree(Hp.Cx.im(x), Lg.St.cells(st), Lg.St.cells(st2)), h6))))
 
 def dec.dec_spec_post(
   +x: Hp.Cx, +st: Cr.Cir.State, +st2: Cr.Cir.State, +L: List<&2, U32>,
   +rs: List<&2, Hp.Rt>, +fs: List<&2, A.AF>, +chs: List<&2, Hp.Ch>,
   q: &L2:List<&2, U32> -> {dec.HD(x, st2, L2, [], rs, fs, chs) && R.Kept(st, st2, L2, []) && R.Shrunk(L2, L) &&
     U32.is_eq(Lg.St.next(st2), Lg.St.next(st)) && Nat.is_le(R.Stat(st2), R.Stat(st)) &&
-    I.ImgOK.agree(x, Lg.St.cells(st), Lg.St.cells(st2)) == True{} : Bool}
+    dec.IAg(x, Lg.St.cells(st), Lg.St.cells(st2)) == True{} : Bool}
 ) -> &L2:List<&2, U32> -> {Hp.H(x, st2, L2, rs, fs, chs) && R.Kept(st, st2, L2, []) && R.Shrunk(L2, L) &&
   U32.is_eq(Lg.St.next(st2), Lg.St.next(st)) && Nat.is_le(R.Stat(st2), R.Stat(st)) &&
-  I.ImgOK.agree(x, Lg.St.cells(st), Lg.St.cells(st2)) == True{} : Bool}:
+  I.ImgOK.agree(x, Lg.St.cells(st), Lg.St.cells(st2)) &&
+  R.ImSame(Hp.Cx.im(x), Lg.St.cells(st), Lg.St.cells(st2)) == True{} : Bool}:
   match q:
     case (+L2, hq):
       dec.dec_spec_post_go(x, st, st2, L, L2, rs, fs, chs, hq)
 
-def R.dec.spec(extra, x, st, L, rs, fs, chs, r, c, d, t, hs, hr):
+def dec.dec_spec_weak(+x: Hp.Cx, +st: Cr.Cir.State, +st2: Cr.Cir.State, +L: List<&2, U32>,
+  +rs: List<&2, Hp.Rt>, +fs: List<&2, A.AF>, +chs: List<&2, Hp.Ch>,
+  q: &L2:List<&2, U32> -> {Hp.H(x, st2, L2, rs, fs, chs) && R.Kept(st, st2, L2, []) && R.Shrunk(L2, L) &&
+      U32.is_eq(Lg.St.next(st2), Lg.St.next(st)) && Nat.is_le(R.Stat(st2), R.Stat(st)) &&
+      I.ImgOK.agree(x, Lg.St.cells(st), Lg.St.cells(st2)) &&
+      R.ImSame(Hp.Cx.im(x), Lg.St.cells(st), Lg.St.cells(st2)) == True{} : Bool}) ->
+  &L2:List<&2, U32> -> {Hp.H(x, st2, L2, rs, fs, chs) && R.Kept(st, st2, L2, []) && R.Shrunk(L2, L) &&
+      U32.is_eq(Lg.St.next(st2), Lg.St.next(st)) && Nat.is_le(R.Stat(st2), R.Stat(st)) &&
+      I.ImgOK.agree(x, Lg.St.cells(st), Lg.St.cells(st2)) == True{} : Bool}:
+  match q:
+    case (+L2, hq):
+      (L2, K.bool.and_l(Hp.H(x, st2, L2, rs, fs, chs) && R.Kept(st, st2, L2, []) && R.Shrunk(L2, L) &&
+      U32.is_eq(Lg.St.next(st2), Lg.St.next(st)) && Nat.is_le(R.Stat(st2), R.Stat(st)) &&
+      I.ImgOK.agree(x, Lg.St.cells(st), Lg.St.cells(st2)),
+        R.ImSame(Hp.Cx.im(x), Lg.St.cells(st), Lg.St.cells(st2)), hq))
+
+# R.dec.spec, and every image cell (1 to im) keeps its fields 0, 2 and 3 (R.ImSame)
+def dec.dec_spec_im(+extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +st: Cr.Cir.State, +L: List<&2, U32>,
+  +rs: List<&2, Hp.Rt>, +fs: List<&2, A.AF>, +chs: List<&2, Hp.Ch>, +r: Nat, +c: U32, +d: Nat, +t: Bk.Term,
+  +hs: {Hp.H(x, st, L, Con{Hp.Rt{c, d, t}, rs}, fs, chs) == True{} : Bool},
+  +hr: {Lg.Reg(st, r) == Some{c} : Maybe<&2, U32>}) ->
+  Lg.Tot.with(R.Funcs(extra), Mc.M.dec(r), st, 0n,
+    st2 => &L2:List<&2, U32> -> {Hp.H(x, st2, L2, rs, fs, chs) && R.Kept(st, st2, L2, []) && R.Shrunk(L2, L) &&
+      U32.is_eq(Lg.St.next(st2), Lg.St.next(st)) && Nat.is_le(R.Stat(st2), R.Stat(st)) &&
+      I.ImgOK.agree(x, Lg.St.cells(st), Lg.St.cells(st2)) &&
+      R.ImSame(Hp.Cx.im(x), Lg.St.cells(st), Lg.St.cells(st2)) == True{} : Bool}, Lg.No):
   Lg.tot.wk.go(R.Funcs(extra), False{}, Mc.M.dec(r), st, 0n, 0n,
     st2 => &L2:List<&2, U32> -> {dec.HD(x, st2, L2, [], rs, fs, chs) && R.Kept(st, st2, L2, []) && R.Shrunk(L2, L) &&
       U32.is_eq(Lg.St.next(st2), Lg.St.next(st)) && Nat.is_le(R.Stat(st2), R.Stat(st)) &&
-      I.ImgOK.agree(x, Lg.St.cells(st), Lg.St.cells(st2)) == True{} : Bool},
+      dec.IAg(x, Lg.St.cells(st), Lg.St.cells(st2)) == True{} : Bool},
     st2 => &L2:List<&2, U32> -> {Hp.H(x, st2, L2, rs, fs, chs) && R.Kept(st, st2, L2, []) && R.Shrunk(L2, L) &&
       U32.is_eq(Lg.St.next(st2), Lg.St.next(st)) && Nat.is_le(R.Stat(st2), R.Stat(st)) &&
-      I.ImgOK.agree(x, Lg.St.cells(st), Lg.St.cells(st2)) == True{} : Bool},
+      I.ImgOK.agree(x, Lg.St.cells(st), Lg.St.cells(st2)) &&
+  R.ImSame(Hp.Cx.im(x), Lg.St.cells(st), Lg.St.cells(st2)) == True{} : Bool},
     Lg.No, Lg.No, {==},
     st2 => q => dec.dec_spec_post(x, st, st2, L, rs, fs, chs, q),
     k => t_s => h => h,
     dec.dec_hd(extra, x, st, L, [], rs, fs, chs, r, c, d, t, dec.h_to_hd(x, st, L, Con{Hp.Rt{c, d, t}, rs}, fs, chs, hs), hr))
+
+def R.dec.spec(extra, x, st, L, rs, fs, chs, r, c, d, t, hs, hr):
+  Lg.tot.wk.go(R.Funcs(extra), False{}, Mc.M.dec(r), st, 0n, 0n,
+    st2 => &L2:List<&2, U32> -> {Hp.H(x, st2, L2, rs, fs, chs) && R.Kept(st, st2, L2, []) && R.Shrunk(L2, L) &&
+      U32.is_eq(Lg.St.next(st2), Lg.St.next(st)) && Nat.is_le(R.Stat(st2), R.Stat(st)) &&
+      I.ImgOK.agree(x, Lg.St.cells(st), Lg.St.cells(st2)) &&
+      R.ImSame(Hp.Cx.im(x), Lg.St.cells(st), Lg.St.cells(st2)) == True{} : Bool},
+    st2 => &L2:List<&2, U32> -> {Hp.H(x, st2, L2, rs, fs, chs) && R.Kept(st, st2, L2, []) && R.Shrunk(L2, L) &&
+      U32.is_eq(Lg.St.next(st2), Lg.St.next(st)) && Nat.is_le(R.Stat(st2), R.Stat(st)) &&
+      I.ImgOK.agree(x, Lg.St.cells(st), Lg.St.cells(st2)) == True{} : Bool},
+    Lg.No, Lg.No, {==},
+    st2 => q => dec.dec_spec_weak(x, st, st2, L, rs, fs, chs, q),
+    k => t_s => h => h,
+    dec.dec_spec_im(extra, x, st, L, rs, fs, chs, r, c, d, t, hs, hr))
 
 # ==============================================================================
 # Section 4A: R.release_arg.spec
@@ -13814,14 +13884,16 @@ def dec.release_arg_after_dec_go(+extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +st: 
   +rs: List<&2, Hp.Rt>, +fs: List<&2, A.AF>, +chs1: List<&2, Hp.Ch>,
   +est1: {st1 == Lg.St.set(st, Mc.R.dx(), Hp.Fd(2n, Lg.St.cells(st), c)) : Cr.Cir.State},
   +hr1: {Lg.Reg(st1, a) == Some{c} : Maybe<&2, U32>},
-  +hq: {dec.HD(x, st2, L2, [c], rs, fs, chs1) && R.Kept(st1, st2, L2, []) && R.Shrunk(L2, dec.rm(L, c)) &&
+  +hq1: {dec.HD(x, st2, L2, [c], rs, fs, chs1) && R.Kept(st1, st2, L2, []) && R.Shrunk(L2, dec.rm(L, c)) &&
     U32.is_eq(Lg.St.next(st2), Lg.St.next(st1)) && Nat.is_le(R.Stat(st2), R.Stat(st1)) &&
-    I.ImgOK.agree(x, Lg.St.cells(st1), Lg.St.cells(st2)) == True{} : Bool}) ->
+    dec.IAg(x, Lg.St.cells(st1), Lg.St.cells(st2)) == True{} : Bool}) ->
   Lg.Tot.with(R.Funcs(extra), Cr.Cir.Stmt.seq{Mc.M.release(a), Cr.Cir.Stmt.nop{}}, st2, 0n,
     st3 => &L3:List<&2, U32> -> {Hp.H(x, st3, L3, rs, fs, chs1) && R.Kept(st, st3, L3, R.Release_arg.scr()) &&
       R.Shrunk(L3, L) && U32.is_eq(Lg.St.next(st3), Lg.St.next(st)) && Nat.is_le(R.Stat(st3), R.Stat(st)) &&
       I.ImgOK.agree(x, Lg.St.cells(st), Lg.St.cells(st3)) == True{} : Bool}, Lg.No):
   +F = R.Funcs(extra)
+  +hq = dec.iag_drop(dec.HD(x, st2, L2, [c], rs, fs, chs1) && R.Kept(st1, st2, L2, []) && R.Shrunk(L2, dec.rm(L, c)) &&
+    U32.is_eq(Lg.St.next(st2), Lg.St.next(st1)) && Nat.is_le(R.Stat(st2), R.Stat(st1)), x, Lg.St.cells(st1), Lg.St.cells(st2), hq1)
   +h15 = K.bool.and_l(dec.HD(x, st2, L2, [c], rs, fs, chs1) && R.Kept(st1, st2, L2, []) && R.Shrunk(L2, dec.rm(L, c)) &&
     U32.is_eq(Lg.St.next(st2), Lg.St.next(st1)) && Nat.is_le(R.Stat(st2), R.Stat(st1)), I.ImgOK.agree(x, Lg.St.cells(st1), Lg.St.cells(st2)), hq)
   +h14 = K.bool.and_l(dec.HD(x, st2, L2, [c], rs, fs, chs1) && R.Kept(st1, st2, L2, []) && R.Shrunk(L2, dec.rm(L, c)) &&
@@ -13862,7 +13934,7 @@ def dec.release_arg_after_dec(+extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +st: Cr.
   +hr1: {Lg.Reg(st1, a) == Some{c} : Maybe<&2, U32>},
   q: &L2:List<&2, U32> -> {dec.HD(x, st2, L2, [c], rs, fs, chs1) && R.Kept(st1, st2, L2, []) && R.Shrunk(L2, dec.rm(L, c)) &&
     U32.is_eq(Lg.St.next(st2), Lg.St.next(st1)) && Nat.is_le(R.Stat(st2), R.Stat(st1)) &&
-    I.ImgOK.agree(x, Lg.St.cells(st1), Lg.St.cells(st2)) == True{} : Bool}) ->
+    dec.IAg(x, Lg.St.cells(st1), Lg.St.cells(st2)) == True{} : Bool}) ->
   Lg.Tot.with(R.Funcs(extra), Cr.Cir.Stmt.seq{Mc.M.release(a), Cr.Cir.Stmt.nop{}}, st2, 0n,
     st3 => &L3:List<&2, U32> -> {Hp.H(x, st3, L3, rs, fs, chs1) && R.Kept(st, st3, L3, R.Release_arg.scr()) &&
       R.Shrunk(L3, L) && U32.is_eq(Lg.St.next(st3), Lg.St.next(st)) && Nat.is_le(R.Stat(st3), R.Stat(st)) &&
@@ -13923,7 +13995,7 @@ def R.release_arg.spec(extra, x, st, L, rs, fs, chs, a, c, ag, as, hs, hr, hw):
             Lg.tot.wk.go(F, False{}, Mc.M.dec(Mc.R.dx()), st1, 0n, 0n,
               st2 => &L2:List<&2, U32> -> {dec.HD(x, st2, L2, [c], rs, fs, chs1) && R.Kept(st1, st2, L2, []) && R.Shrunk(L2, dec.rm(L, c)) &&
                 U32.is_eq(Lg.St.next(st2), Lg.St.next(st1)) && Nat.is_le(R.Stat(st2), R.Stat(st1)) &&
-                I.ImgOK.agree(x, Lg.St.cells(st1), Lg.St.cells(st2)) == True{} : Bool},
+                dec.IAg(x, Lg.St.cells(st1), Lg.St.cells(st2)) == True{} : Bool},
               st2 => Lg.Tot.go(F, False{}, Cr.Cir.Stmt.seq{Mc.M.release(a), Cr.Cir.Stmt.nop{}}, st2, 0n,
                 st3 => &L3:List<&2, U32> -> {Hp.H(x, st3, L3, rs, fs, chs1) && R.Kept(st, st3, L3, R.Release_arg.scr()) && R.Shrunk(L3, L) &&
                   U32.is_eq(Lg.St.next(st3), Lg.St.next(st)) && Nat.is_le(R.Stat(st3), R.Stat(st)) &&
