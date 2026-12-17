@@ -110,8 +110,8 @@ location in the error.
 | `Machine/routines/unpack.bend` (new) + `routines/spec.bend` | in progress | New internal law `unpack.spec` for `FN.unpack_pair` (used by Prj and walk) |
 | `Machine/moves/ret.bend` | 462/463 | `Mv.mv.ret.tupa`: the skeleton checks, with one `?TODO` (plan in 6). `rt.let.after_one` fails only because the copy/walk imports are commented out (`# TEMP`). Turn them back on when copy and walk check |
 | `Machine/moves/call.bend` | loads; first part checks | 3 of 10 laws proven (`call.frames`, `ret.app.lam`, `ret.fun.lam`). Plan in 6 |
-| `Codegen/sem_vm.bend` | 500/500 | Section 4: `CgIncOk` and `CgReleaseOk` done. Plan in 6 |
-| `Codegen/sem_expr.bend` | 274/275 | 21 of the 27 `se.op.*` laws are open. They take the routine specs as premises (`Cg*Ok` from sem_vm). `env_ok_frame`/`ctx_ok_frame` have no caller yet. Then the main theorem |
+| `Codegen/sem_vm.bend` | all defs check | Section 4: `CgIncOk`, `CgReleaseOk`, `CgMakeOk` and `CgMake4Ok` are done (crg/`StripStateRegs` form). Next: adapters to sem_expr's `IncSS`/`DecSS`/`MakeSS`, then `CgDecOk` and the other routines, then Part B |
+| `Codegen/sem_expr.bend` | 335/336 | 9 of the 27 `se.op.*` laws are proven (`img_agree_refl/trans`, `mem_ok_trans`, `frame_below_trans`, `cgh_nregs`, `env_ok_cons`, `static_root`, `var`, `q0_var`). Next: `ret_val` (it unblocks the last failing def, `tail_zero`), then the laws that use `make`, then the main theorem. Routine behaviour enters as premise types in CgH form (real state, `chs = []`, no crg) defined here: `IncSS` exists; `DecSS` and `MakeSS` are planned. All open `se.op` laws take `hmem: MemOk(x, st, st, L, bd)` |
 | `Codegen/sem_loop.bend` (new) | in progress | Compile-loop invariant → `DispatchMapOk` → `cg.dispatch.ok`, with the per-def body proof as a premise |
 | `Codegen/sem_image.bend` | being repaired | What `cg.input.*` needs |
 | `Codegen/runs_as_eval.bend` | checks apart from holes | The 5 `?TODO`: `cg.dispatch.ok`, `cg.input.spec`, `cg.input.mem`, `cg.round.safe`, `cg.round.tot` |
@@ -171,13 +171,14 @@ helpers check: `rt.tp.w1/w2` (copies of the two `when`s of `M.ret.tup`), `rt.tot
 
 ### sem_vm Section 4
 
-Done (section 4.0): `CgIncOk`/`IncPost`/`VmIncLaw` + `vm.inc.cg_ok`, and `CgReleaseOk` +
-`vm.release.cg_ok`. Also done: the renaming transfer `vm.rr_exec` (4.1), the generic lift
+Done (section 4.0): `CgIncOk`/`IncPost`/`VmIncLaw` + `vm.inc.cg_ok`, `CgReleaseOk` +
+`vm.release.cg_ok`, and `CgMakeOk`/`CgMake4Ok` (post `Make4Post`, at the end of the file). Also done: the renaming transfer `vm.rr_exec` (4.1), the generic lift
 `vm.cg_lift`, `vm.cg_post0`, and `vm.make_inv_exec` (4.5). The lifted laws take the VM laws as
 premise types (`VmIncLaw`, …), and the top level gives them.
 
-1. make/make4: they need the eval of the header expression on `WR(crg, st)` as a premise of
-   `vm.strip_exec_make`.
+1. Adapters from the `Cg*Ok` form to sem_expr's CgH form (`IncSS` is in sem_expr.bend, before
+   `law se.op.var`). Missing: `Hp.V.Held` ↔ `SS.V.held.at && V.in`, `ImgOK.agree` on the real
+   cells, and `RefMetaOk` threading.
 2. Add the `Stmt.call` case to `vm.rr_exec` (dec, copy, one and walk run as calls). If strip
    commutation fails when a Ref cell with meta is freed (release keeps f3), restate `StripCell` so
    that it also masks f3 of FREE cells.

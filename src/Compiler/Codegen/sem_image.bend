@@ -2553,15 +2553,14 @@ def SI.cells_of.list_rel(+ds: List<&2, Bk.Def>, +meta: Mc.Img.Trie) ->
     Mc.Img.bodies(ds, SI.es(ds), ids, refs, prims), Mc.Img.bodies(ds, SI.es(ds), ids, refs, meta),
     I.Cx.terms(ds), meta, hb2)
 
-# Build a CellRel of two loaded lists
-def si.crel.mk(+x: Hp.Cx, +meta: Mc.Img.Trie, +cs0: List<&2, Cr.Cir.Cell>, +cs1: List<&2, Cr.Cir.Cell>,
-  +ts: List<&2, Bk.Term>, +M: U32,
-  +hlr: SI.ListRel(cs0, cs1, ts, meta),
-  +hd: {List.drop(&2, Bk.Term, Hp.Cx.img(x), 0n) == ts : List<&2, Bk.Term>},
-  +hb: N.Le(Nat.add(U32.to_nat(1), List.length(&2, Cr.Cir.Cell, cs0)), 1n+U32.to_nat(Hp.Cx.im(x))),
-  +hM: N.Le(1n+U32.to_nat(Hp.Cx.im(x)), U32.to_nat(M))
-) -> SI.CellRel<x, meta, Cr.Cir.load(cs0, 1, Cr.Cir.Cells.none{}), Cr.Cir.load(cs1, 1, Cr.Cir.Cells.none{})>:
-  SI.CellRel{cs0, cs1, ts, M, {==}, {==}, hlr, hd, hb, hM}
+# Build a CellRel of two loaded lists over the context of a book
+def si.crel.mk(+ds: List<&2, Bk.Def>, +k: U32, +first: U32, +meta: Mc.Img.Trie,
+  +cs0: List<&2, Cr.Cir.Cell>, +cs1: List<&2, Cr.Cir.Cell>, +M: U32,
+  +hlr: SI.ListRel(cs0, cs1, I.Cx.terms(ds), meta),
+  +hb: N.Le(Nat.add(U32.to_nat(1), List.length(&2, Cr.Cir.Cell, cs0)), 1n+U32.to_nat(k)),
+  +hM: N.Le(1n+U32.to_nat(k), U32.to_nat(M))
+) -> SI.CellRel<I.Cx.of(ds, k, first), meta, Cr.Cir.load(cs0, 1, Cr.Cir.Cells.none{}), Cr.Cir.load(cs1, 1, Cr.Cir.Cells.none{})>:
+  SI.CellRel{cs0, cs1, I.Cx.terms(ds), M, {==}, {==}, hlr, IP.st.drop0(I.Cx.terms(ds)), hb, hM}
 
 def SI.cells_of.cell_rel(
   +p: List<&2, Word(8n)>, +ds: List<&2, Bk.Def>, +meta: Mc.Img.Trie, +k: U32, +first: U32,
@@ -2571,18 +2570,15 @@ def SI.cells_of.cell_rel(
 ) -> SI.CellRel<I.Cx.of(ds, k, first), meta,
        Cr.Cir.load(Mc.Img.cells(ds), 1, Cr.Cir.Cells.none{}),
        Cr.Cir.load(SI.cells_of(ds, meta), 1, Cr.Cir.Cells.none{})>:
-  +x = I.Cx.of(ds, k, first)
   +hsm = IP.st.hsm(p, ds, rd, small)
   +ekn = IP.st.k_nat(ds, k, ek, hsm)
   +l = List.length(&2, Cr.Cir.Cell, Mc.Img.cells(ds))
-  +hkM = N.le_rw_l(1n+l, 1n+U32.to_nat(k), U32.to_nat(67108864),
+  +hkM : N.Le(1n+U32.to_nat(k), U32.to_nat(67108864)) = N.le_rw_l(1n+l, 1n+U32.to_nat(k), U32.to_nat(67108864),
     Equal.cong(Nat, Nat, z => 1n+z, l, U32.to_nat(k), Equal.sym(Nat, U32.to_nat(k), l, ekn)), hsm)
   +hb : N.Le(Nat.add(U32.to_nat(1), l), 1n+U32.to_nat(k)) =
     N.le_rw_r(1n+l, 1n+l, 1n+U32.to_nat(k),
       Equal.cong(Nat, Nat, z => 1n+z, l, U32.to_nat(k), Equal.sym(Nat, U32.to_nat(k), l, ekn)), N.le_refl(1n+l))
-  +hlr = SI.cells_of.list_rel(ds, meta)
-  +hd : {List.drop(&2, Bk.Term, Hp.Cx.img(x), 0n) == I.Cx.terms(ds) : List<&2, Bk.Term>} = IP.st.drop0(I.Cx.terms(ds))
-  si.crel.mk(x, meta, Mc.Img.cells(ds), SI.cells_of(ds, meta), I.Cx.terms(ds), 67108864, hlr, hd, hb, hkM)
+  si.crel.mk(ds, k, first, meta, Mc.Img.cells(ds), SI.cells_of(ds, meta), 67108864, SI.cells_of.list_rel(ds, meta), hb, hkM)
 
 # Layout of SI.cells_of(ds, meta) and its table / bodies projections
 def si.drop.bytes(n: Nat, +i: U32, +acc: List<&2, Cr.Cir.Cell>) ->
@@ -4221,13 +4217,13 @@ def si.up.to_nat(n: Nat, +a: U32, +M: U32, +h: N.Le(Nat.add(U32.to_nat(a), n), U
 
 def si.consts_go.ok(
   dl: List<&2, Bk.Def>, +x: Hp.Cx, +meta: Mc.Img.Trie, +m: Cr.Cir.Cells, +t: Mc.Img.Trie,
-  +at: U32, +k: List<&2, Word(8n)>,
+  +at: U32, +k: List<&2, Word(8n)>, +M: U32,
   +hget: {El.Book.get(Hp.Cx.ds(x), k) == El.Book.get(dl, k) : Maybe<Bk.Def>},
   +hn: {Mc.Img.trie.get(k, t) == None{} : Maybe<&2, U32>},
   +hbod: {SS.ImgOK.bodies(dl, U32.to_nat(Hp.Cx.im(x)), x, meta, m, at) == True{} : Bool},
   +h308: N.Le(308n, U32.to_nat(at)),
   +hrem: N.Le(Nat.add(U32.to_nat(at), IP.st.Fl(dl, 0n)), 1n+U32.to_nat(Hp.Cx.im(x))),
-  +hkM: N.Le(1n+U32.to_nat(Hp.Cx.im(x)), U32.to_nat(67108864))
+  +hkM: N.Le(1n+U32.to_nat(Hp.Cx.im(x)), U32.to_nat(M))
 ) -> SS.ConstsOk.at(x, meta, m, k, Mc.Img.trie.find(Cg.Cg.consts.go(dl, Mc.Img.defs(dl, at), t), k)):
   match dl:
     case Nil{}:
@@ -4267,7 +4263,7 @@ def si.consts_go.ok(
             hget, si.book_get.tail(dk, dT, dv, dop, rds, k, hne))
           +hn_r = Equal.trans(Maybe<&2, U32>, Mc.Img.trie.get(k, Mc.Img.trie.add(t, dk, val)),
             Mc.Img.trie.get(k, t), None{}, si.trie.get_add_other(dk, k, t, val, hne), hn)
-          +e_fsz = IP.st.Fsz.add(dv, IP.st.Fl(rds, 0n))
+          +e_fsz = Equal.sym(Nat, Nat.add(IP.st.Fsz(dv, 0n), IP.st.Fl(rds, 0n)), IP.st.Fsz(dv, IP.st.Fl(rds, 0n)), IP.st.Fsz.dec_r(dv, IP.st.Fl(rds, 0n)))
           +hsum_all = N.le_rw_l(Nat.add(U32.to_nat(at), IP.st.Fsz(dv, IP.st.Fl(rds, 0n))),
             Nat.add(Nat.add(U32.to_nat(at), IP.st.Fsz(dv, 0n)), IP.st.Fl(rds, 0n)),
             1n+U32.to_nat(Hp.Cx.im(x)),
@@ -4287,8 +4283,8 @@ def si.consts_go.ok(
           +e_upto : {U32.to_nat(upto) == Nat.add(U32.to_nat(at), IP.st.Fsz(dv, 0n)) : Nat} =
             Equal.trans(Nat, U32.to_nat(upto), U32.to_nat(IP.img.up(IP.st.Fsz(dv, 0n), at)), Nat.add(U32.to_nat(at), IP.st.Fsz(dv, 0n)),
               Equal.cong(U32, Nat, U32.to_nat, upto, IP.img.up(IP.st.Fsz(dv, 0n), at), IP.st.size.up(dv, at)),
-              si.up.to_nat(IP.st.Fsz(dv, 0n), at, 67108864,
-                N.le_trans(Nat.add(U32.to_nat(at), IP.st.Fsz(dv, 0n)), 1n+U32.to_nat(Hp.Cx.im(x)), U32.to_nat(67108864), hsum_v, hkM)))
+              si.up.to_nat(IP.st.Fsz(dv, 0n), at, M,
+                N.le_trans(Nat.add(U32.to_nat(at), IP.st.Fsz(dv, 0n)), 1n+U32.to_nat(Hp.Cx.im(x)), U32.to_nat(M), hsum_v, hkM)))
           +h308_u = N.le_rw_r(308n, Nat.add(U32.to_nat(at), IP.st.Fsz(dv, 0n)), U32.to_nat(upto),
             Equal.sym(Nat, U32.to_nat(upto), Nat.add(U32.to_nat(at), IP.st.Fsz(dv, 0n)), e_upto),
             N.le_trans(308n, U32.to_nat(at), Nat.add(U32.to_nat(at), IP.st.Fsz(dv, 0n)), h308, N.le_add_r(U32.to_nat(at), IP.st.Fsz(dv, 0n))))
@@ -4297,7 +4293,14 @@ def si.consts_go.ok(
             Equal.cong(Nat, Nat, z => Nat.add(z, IP.st.Fl(rds, 0n)), Nat.add(U32.to_nat(at), IP.st.Fsz(dv, 0n)), U32.to_nat(upto),
               Equal.sym(Nat, U32.to_nat(upto), Nat.add(U32.to_nat(at), IP.st.Fsz(dv, 0n)), e_upto)),
             hsum_all)
-          si.consts_go.ok(rds, x, meta, m, Mc.Img.trie.add(t, dk, val), upto, k, hget_r, hn_r, hrbod, h308_u, hrem_u, hkM))
+          si.consts_go.ok(rds, x, meta, m, Mc.Img.trie.add(t, dk, val), upto, k, M, hget_r, hn_r, hrbod, h308_u, hrem_u, hkM))
+
+def si.consts.top(+ds: List<&2, Bk.Def>, +meta: Mc.Img.Trie, +k: U32, +first: U32, +m: Cr.Cir.Cells, +M: U32,
+  +hbod: {SS.ImgOK.bodies(ds, U32.to_nat(k), I.Cx.of(ds, k, first), meta, m, Mc.I.book()) == True{} : Bool},
+  +hrem: N.Le(Nat.add(U32.to_nat(Mc.I.book()), IP.st.Fl(ds, 0n)), 1n+U32.to_nat(k)),
+  +hkM: N.Le(1n+U32.to_nat(k), U32.to_nat(M))
+) -> SS.ConstsOk(I.Cx.of(ds, k, first), meta, m, SI.consts(ds)):
+  +rk => si.consts_go.ok(ds, I.Cx.of(ds, k, first), meta, m, Mc.Img.Trie.none{}, Mc.I.book(), rk, M, {==}, {==}, hbod, Unit{}, hrem, hkM)
 
 # Theorem 3: ConstsOk for any heap m satisfying SS.ImgOK(x, meta, m)
 def SI.consts.ok(
@@ -4310,7 +4313,7 @@ def SI.consts.ok(
   +x = I.Cx.of(ds, k, first)
   +hsm = IP.st.hsm(p, ds, rd, small)
   +ekn = IP.st.k_nat(ds, k, ek, hsm)
-  +hkM = N.le_rw_l(1n+List.length(&2, Cr.Cir.Cell, Mc.Img.cells(ds)), 1n+U32.to_nat(k), U32.to_nat(67108864),
+  +hkM : N.Le(1n+U32.to_nat(k), U32.to_nat(67108864)) = N.le_rw_l(1n+List.length(&2, Cr.Cir.Cell, Mc.Img.cells(ds)), 1n+U32.to_nat(k), U32.to_nat(67108864),
     Equal.cong(Nat, Nat, z => 1n+z, List.length(&2, Cr.Cir.Cell, Mc.Img.cells(ds)), U32.to_nat(k),
       Equal.sym(Nat, U32.to_nat(k), List.length(&2, Cr.Cir.Cell, Mc.Img.cells(ds)), ekn)), hsm)
   +ecl = Equal.trans(Nat, Nat.add(307n, IP.st.Fl(ds, 0n)), List.length(&2, Cr.Cir.Cell, Mc.Img.cells(ds)), U32.to_nat(k),
@@ -4320,10 +4323,10 @@ def SI.consts.ok(
     N.le_rw_r(1n+Nat.add(307n, IP.st.Fl(ds, 0n)), 1n+Nat.add(307n, IP.st.Fl(ds, 0n)), 1n+U32.to_nat(k),
       Equal.cong(Nat, Nat, z => 1n+z, Nat.add(307n, IP.st.Fl(ds, 0n)), U32.to_nat(k), ecl),
       N.le_refl(1n+Nat.add(307n, IP.st.Fl(ds, 0n))))
-  +hbod = IP.img.bool.and5_5(U32.is_le(307, k), SS.ImgOK.fixed(U32.to_nat(k), x, meta, m),
+  +hbod : {SS.ImgOK.bodies(ds, U32.to_nat(k), x, meta, m, Mc.I.book()) == True{} : Bool} = IP.img.bool.and5_5(U32.is_le(307, k), SS.ImgOK.fixed(U32.to_nat(k), x, meta, m),
     Hp.ImgOK.bytes(256n, 0, m), Hp.ImgOK.table(Mc.Img.table([]), m, Mc.I.table()),
     SS.ImgOK.bodies(ds, U32.to_nat(k), x, meta, m, Mc.I.book()), him)
-  +rk => si.consts_go.ok(ds, x, meta, m, Mc.Img.Trie.none{}, Mc.I.book(), rk, {==}, {==}, hbod, Unit{}, hrem, hkM)
+  si.consts.top(ds, meta, k, first, m, 67108864, hbod, hrem, hkM)
 
 def SI.consts.compile(
   +p: List<&2, Word(8n)>, +ds: List<&2, Bk.Def>, +i: List<&2, Word(8n)>,

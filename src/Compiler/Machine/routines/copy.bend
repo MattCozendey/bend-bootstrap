@@ -7926,7 +7926,10 @@ def cp.copy_fn(+funcs: List<&2, Cr.Cir.Func>, +x: Hp.Cx, st: Cr.Cir.State, +L: L
       U32.from_nat(List.length(&2, A.Ag, es)))) == False{} : Bool} ->
     Lg.Tot.go(funcs, True{}, cp.fc.B(), cp.with_regs(st, [c, ce, U32.from_nat(List.length(&2, A.Ag, es)), 0]), b,
       st2 => cp.FPost(x, st, L, rs, fs, chs, t, ce, es, st2), Lg.No),
-  hC: Lg.Tot.go(funcs, True{}, cp.fc.C(), cp.with_regs(st, [c, ce, U32.from_nat(List.length(&2, A.Ag, es)), 0]), b,
+  hC: @+hfv: {U32.is_eq(Hp.Fv(Lg.St.cells(st), c), 0) == False{} : Bool} ->
+    @+hv: {U32.is_zero(cp.fc.v2(Hp.Fd(0n, Lg.St.cells(st), c), Hp.Fd(2n, Lg.St.cells(st), c),
+      U32.from_nat(List.length(&2, A.Ag, es)))) == True{} : Bool} ->
+    Lg.Tot.go(funcs, True{}, cp.fc.C(), cp.with_regs(st, [c, ce, U32.from_nat(List.length(&2, A.Ag, es)), 0]), b,
       st2 => cp.FPost(x, st, L, rs, fs, chs, t, ce, es, st2), Lg.No)) ->
   Lg.Tot.go(funcs, True{}, cp.fn_body(Mc.Fn.copy()), cp.with_regs(st, [c, ce, U32.from_nat(List.length(&2, A.Ag, es)), 0]), b,
     st2 => cp.FPost(x, st, L, rs, fs, chs, t, ce, es, st2), Lg.No):
@@ -7962,7 +7965,9 @@ def cp.copy_fn(+funcs: List<&2, Cr.Cir.Func>, +x: Hp.Cx, st: Cr.Cir.State, +L: L
         @kB: (@+hfv: {U32.is_eq(Hp.Fv(cells, c), 0) == False{} : Bool} ->
           @+hv: {U32.is_zero(v2) == False{} : Bool} ->
           Lg.Tot.go(funcs, True{}, cp.fc.B(), s0, b, st2 => cp.FPost(x, s, L, rs, fs, chs, t, ce, es, st2), Lg.No)) ->
-        @kC: Lg.Tot.go(funcs, True{}, cp.fc.C(), s0, b, st2 => cp.FPost(x, s, L, rs, fs, chs, t, ce, es, st2), Lg.No) ->
+        @kC: (@+hfv: {U32.is_eq(Hp.Fv(cells, c), 0) == False{} : Bool} ->
+          @+hv: {U32.is_zero(v2) == True{} : Bool} ->
+          Lg.Tot.go(funcs, True{}, cp.fc.C(), s0, b, st2 => cp.FPost(x, s, L, rs, fs, chs, t, ce, es, st2), Lg.No)) ->
         Lg.Tot.go(funcs, True{}, Bool.pick(Cr.Cir.Stmt, U32.is_zero(v1), Cr.Cir.Stmt.if{cp.fc.c2(), cp.fc.B(), cp.fc.C()}, cp.fc.A()), s0, b,
           st2 => cp.FPost(x, s, L, rs, fs, chs, t, ce, es, st2), Lg.No),
         h1 => kB => kC => (
@@ -7979,21 +7984,24 @@ def cp.copy_fn(+funcs: List<&2, Cr.Cir.Func>, +x: Hp.Cx, st: Cr.Cir.State, +L: L
             @kB2: (@+hfv: {U32.is_eq(Hp.Fv(cells, c), 0) == False{} : Bool} ->
               @+hv: {U32.is_zero(v2) == False{} : Bool} ->
               Lg.Tot.go(funcs, True{}, cp.fc.B(), s0, b, st2 => cp.FPost(x, s, L, rs, fs, chs, t, ce, es, st2), Lg.No)) ->
-            @kC2: Lg.Tot.go(funcs, True{}, cp.fc.C(), s0, b, st2 => cp.FPost(x, s, L, rs, fs, chs, t, ce, es, st2), Lg.No) ->
+            @kC2: (@+hfv: {U32.is_eq(Hp.Fv(cells, c), 0) == False{} : Bool} ->
+              @+hv: {U32.is_zero(v2) == True{} : Bool} ->
+              Lg.Tot.go(funcs, True{}, cp.fc.C(), s0, b, st2 => cp.FPost(x, s, L, rs, fs, chs, t, ce, es, st2), Lg.No)) ->
+            @hh1: {U32.is_eq(Hp.Fv(cells, c), 0) == False{} : Bool} ->
             Lg.Tot.go(funcs, True{}, Bool.pick(Cr.Cir.Stmt, U32.is_zero(v2), cp.fc.C(), cp.fc.B()), s0, b,
               st2 => cp.FPost(x, s, L, rs, fs, chs, t, ce, es, st2), Lg.No),
-            h2 => kB2 => kC2 => (
+            h2 => kB2 => kC2 => hh1 => (
               %Equal.sym(Bool, U32.is_zero(v2), True{}, h2) :
                 Lg.Tot.go(funcs, True{}, Bool.pick(Cr.Cir.Stmt, _, cp.fc.C(), cp.fc.B()), s0, b,
                   st2 => cp.FPost(x, s, L, rs, fs, chs, t, ce, es, st2), Lg.No)
-              kC2),
-            h2 => kB2 => kC2 => (
+              kC2(hh1, h2)),
+            h2 => kB2 => kC2 => hh1 => (
               %Equal.sym(Bool, U32.is_zero(v2), False{}, h2) :
                 Lg.Tot.go(funcs, True{}, Bool.pick(Cr.Cir.Stmt, _, cp.fc.C(), cp.fc.B()), s0, b,
                   st2 => cp.FPost(x, s, L, rs, fs, chs, t, ce, es, st2), Lg.No)
-              kB2(h1, h2)))
+              kB2(hh1, h2)))
           Lg.tot.if.go(funcs, True{}, cp.fc.c2(), cp.fc.B(), cp.fc.C(), s0, b,
-            st2 => cp.FPost(x, s, L, rs, fs, chs, t, ce, es, st2), Lg.No, v2, e2, t2(kB, kC))))
+            st2 => cp.FPost(x, s, L, rs, fs, chs, t, ce, es, st2), Lg.No, v2, e2, t2(kB, kC, h1))))
       Lg.tot.if.go(funcs, True{}, cp.fc.c1(), cp.fc.A(), Cr.Cir.Stmt.if{cp.fc.c2(), cp.fc.B(), cp.fc.C()}, s0, b,
         st2 => cp.FPost(x, s, L, rs, fs, chs, t, ce, es, st2), Lg.No, v1, e1, t1(hB, hC))
 
@@ -8039,9 +8047,15 @@ def cp.fc_C_ret(+x: Hp.Cx, +st: Cr.Cir.State, st2: Cr.Cir.State, +L: List<&2, U3
 # FN.copy's third case: the call of FN.copy_slow, from its body's run
 def cp.fc_C(+extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, st: Cr.Cir.State, +L: List<&2, U32>, +rs: List<&2, Hp.Rt>,
   +fs: List<&2, A.AF>, +chs: List<&2, Hp.Ch>, +t: Bk.Term, +ce: U32, +es: List<&2, A.Ag>, +c: U32, +b: Nat,
-  hslow: Lg.Tot.go(R.Funcs(extra), True{}, cp.fn_body(Mc.Fn.copy_slow()),
+  hslow: @+hfv: {U32.is_eq(Hp.Fv(Lg.St.cells(st), c), 0) == False{} : Bool} ->
+    @+hv: {U32.is_zero(cp.fc.v2(Hp.Fd(0n, Lg.St.cells(st), c), Hp.Fd(2n, Lg.St.cells(st), c),
+      U32.from_nat(List.length(&2, A.Ag, es)))) == True{} : Bool} ->
+    Lg.Tot.go(R.Funcs(extra), True{}, cp.fn_body(Mc.Fn.copy_slow()),
     cp.with_regs(st, [c, ce, U32.from_nat(List.length(&2, A.Ag, es)), 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]), b,
-    st2 => cp.FPost(x, st, L, rs, fs, chs, t, ce, es, st2), Lg.No)) ->
+    st2 => cp.FPost(x, st, L, rs, fs, chs, t, ce, es, st2), Lg.No),
+  +hfv: {U32.is_eq(Hp.Fv(Lg.St.cells(st), c), 0) == False{} : Bool},
+  +hv: {U32.is_zero(cp.fc.v2(Hp.Fd(0n, Lg.St.cells(st), c), Hp.Fd(2n, Lg.St.cells(st), c),
+      U32.from_nat(List.length(&2, A.Ag, es)))) == True{} : Bool}) ->
   Lg.Tot.go(R.Funcs(extra), True{}, cp.fc.C(), cp.with_regs(st, [c, ce, U32.from_nat(List.length(&2, A.Ag, es)), 0]), b,
     st2 => cp.FPost(x, st, L, rs, fs, chs, t, ce, es, st2), Lg.No):
   match st:
@@ -8053,7 +8067,7 @@ def cp.fc_C(+extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, st: Cr.Cir.State, +L: List
       cp.tot_call(R.Funcs(extra), True{}, Mc.FN.copy_slow(), [Mc.M.g(0n), Mc.M.g(1n), Mc.M.g(2n)], [3n], True{}, s0, b,
         3n, 14n, cp.fn_body(Mc.Fn.copy_slow()), [Mc.M.g(3n)], [0], [c, ce, cl],
         st2 => cp.FPost(x, s, L, rs, fs, chs, t, ce, es, st2), st2 => cp.FPost(x, s, L, rs, fs, chs, t, ce, es, st2),
-        {==}, {==}, {==}, {==}, hslow,
+        {==}, {==}, {==}, {==}, hslow(hfv, hv),
         st2 => q => cp.fc_C_ret(x, s, st2, L, rs, fs, chs, t, ce, es, c, q))
 
 
@@ -8201,6 +8215,16 @@ def cp.fpost_local(+x: Hp.Cx, st: Cr.Cir.State, s1: Cr.Cir.State, +L: List<&2, U
             hhw, hst)
           (c, (L, (hreg, (efix, (eout, (eoutn, ok))))))))
 
+def cp.local_end(+funcs: List<&2, Cr.Cir.Func>, +x: Hp.Cx, st: Cr.Cir.State, +s1: Cr.Cir.State, +b: Nat,
+  +L: List<&2, U32>, +rs: List<&2, Hp.Rt>, +fs: List<&2, A.AF>, +chs: List<&2, Hp.Ch>, +t: Bk.Term, +ce: U32,
+  +es: List<&2, A.Ag>, +c: U32, +R2: List<&2, U32>,
+  +hr3: {List.get(&2, U32, R2, 3n) == Some{c} : Maybe<&2, U32>},
+  +hnz: {U32.is_zero(c) == False{} : Bool},
+  p: cp.IncPost(x, Lg.St.regs(st), cp.with_regs(st, R2), L, rs, fs, Con{Hp.Ch{ce, es}, chs}, c, 0n, A.AM.copy(t, es), s1)) ->
+  Lg.Tot.go(funcs, True{}, Cr.Cir.Stmt.nop{}, s1, b, st2 => cp.FPost(x, st, L, rs, fs, chs, t, ce, es, st2), Lg.No):
+  cp.tot_nop(funcs, True{}, s1, b, st2 => cp.FPost(x, st, L, rs, fs, chs, t, ce, es, st2),
+    cp.fpost_local(x, st, s1, L, rs, fs, chs, t, ce, es, c, R2, hr3, hnz, p))
+
 # FN.copy's second case, from the facts of the first local
 def cp.fn_local0.k(+funcs: List<&2, Cr.Cir.Func>, +x: Hp.Cx, st: Cr.Cir.State, +L: List<&2, U32>, +rs: List<&2, Hp.Rt>,
   +fs: List<&2, A.AF>, +chs: List<&2, Hp.Ch>, +t: Bk.Term, +ce: U32, es: List<&2, A.Ag>, +c: U32, +d0: Nat, +b: Nat,
@@ -8281,8 +8305,7 @@ def cp.fn_local0.k(+funcs: List<&2, Cr.Cir.Func>, +x: Hp.Cx, st: Cr.Cir.State, +
                           st2 => cp.FPost(x, s, L, rs, fs, chs, t, ce, es2, st2), Lg.No,
                           cp.tot_inc_in(funcs, x, r0, sv, b, L, rs, fs, chs2, 3n, loc, 0n, A.AM.copy(t, es2), hs, {==}, hn, hb,
                             y => Lg.Tot.go(funcs, True{}, Cr.Cir.Stmt.nop{}, y, b, st2 => cp.FPost(x, s, L, rs, fs, chs, t, ce, es2, st2), Lg.No),
-                            s1 => p => cp.tot_nop(funcs, True{}, s1, b, st2 => cp.FPost(x, s, L, rs, fs, chs, t, ce, es2, st2),
-                              cp.fpost_local(x, s, s1, L, rs, fs, chs, t, ce, es2, loc, R2, {==}, hnz, p)))))))))))
+                            s1 => p => cp.local_end(funcs, x, s, s1, b, L, rs, fs, chs, t, ce, es2, loc, R2, {==}, hnz, p))))))))))
 
 # FN.copy's second case: the source is the variable 0, and there is a local:
 # its first local is shared
@@ -8319,8 +8342,7 @@ def cp.mb_eq(r: Maybe<&2, U32>, +v: U32, +h: {I.Mb.is(r, v) == True{} : Bool}) -
     case None{}:
       K.bool.ff({None{} == Some{v} : Maybe<&2, U32>}, h)
 
-# the law, from FN.copy's two open cases: B (the variable 0, with a local) and
-# the run of FN.copy_slow's body
+# the law, from the run of FN.copy_slow's body
 def cp.copy_spec_of(+extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +st: Cr.Cir.State, +L: List<&2, U32>,
   +rs: List<&2, Hp.Rt>, +fs: List<&2, A.AF>, +chs: List<&2, Hp.Ch>, +wt: Bool, +c: U32, +t: Bk.Term, +ce: U32,
   +es: List<&2, A.Ag>,
@@ -8331,12 +8353,10 @@ def cp.copy_spec_of(+extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +st: Cr.Cir.State,
   +he: {I.Mb.is(Lg.Reg(st, Mc.R.cenv()), ce) && I.Mb.is(Lg.Reg(st, Mc.R.clen()), U32.from_nat(List.length(&2, A.Ag, es))) ==
     True{} : Bool},
   +hb: {Nat.is_le(List.length(&2, Hp.Rt, rs), 64n) == True{} : Bool},
-  hB: @+hfv: {U32.is_eq(Hp.Fv(Lg.St.cells(st), c), 0) == False{} : Bool} ->
+  hslow: @+hfv: {U32.is_eq(Hp.Fv(Lg.St.cells(st), c), 0) == False{} : Bool} ->
     @+hv: {U32.is_zero(cp.fc.v2(Hp.Fd(0n, Lg.St.cells(st), c), Hp.Fd(2n, Lg.St.cells(st), c),
-      U32.from_nat(List.length(&2, A.Ag, es)))) == False{} : Bool} ->
-    Lg.Tot.go(R.Funcs(extra), True{}, cp.fc.B(), cp.with_regs(st, [c, ce, U32.from_nat(List.length(&2, A.Ag, es)), 0]),
-      R.Copy.budget(x, L, t, es), st2 => cp.FPost(x, st, L, rs, fs, chs, t, ce, es, st2), Lg.No),
-  hslow: Lg.Tot.go(R.Funcs(extra), True{}, cp.fn_body(Mc.Fn.copy_slow()),
+      U32.from_nat(List.length(&2, A.Ag, es)))) == True{} : Bool} ->
+    Lg.Tot.go(R.Funcs(extra), True{}, cp.fn_body(Mc.Fn.copy_slow()),
     cp.with_regs(st, [c, ce, U32.from_nat(List.length(&2, A.Ag, es)), 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]),
     R.Copy.budget(x, L, t, es), st2 => cp.FPost(x, st, L, rs, fs, chs, t, ce, es, st2), Lg.No)) ->
   Lg.Tot.with(R.Funcs(extra), Mc.M.copy(Mc.R.n(), R.Copy.src(wt)), st, R.Copy.budget(x, L, t, es),
@@ -8360,7 +8380,8 @@ def cp.copy_spec_of(+extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +st: Cr.Cir.State,
     cp.mb_eq(Lg.Reg(st, R.Copy.src(wt)), c, hmc), cp.mb_eq(Lg.Reg(st, Mc.R.cenv()), ce, hce),
     cp.mb_eq(Lg.Reg(st, Mc.R.clen()), U32.from_nat(List.length(&2, A.Ag, es)), hcl),
     cp.copy_fn(R.Funcs(extra), x, st, L, rs, fs, chs, t, ce, es, c, d0, R.Copy.budget(x, L, t, es), hs, hheld, hall, hds, hb,
-      hB, cp.fc_C(extra, x, st, L, rs, fs, chs, t, ce, es, c, R.Copy.budget(x, L, t, es), hslow)))
+      hfv => hv => cp.fn_local0(R.Funcs(extra), x, st, L, rs, fs, chs, t, ce, es, c, d0, R.Copy.budget(x, L, t, es), hs, hheld, hb, hfv, hv),
+      hfv => hv => cp.fc_C(extra, x, st, L, rs, fs, chs, t, ce, es, c, R.Copy.budget(x, L, t, es), hslow, hfv, hv)))
 
 def R.copy.spec(extra, x, st, L, rs, fs, chs, wt, c, t, ce, es, hs, hc, he, hb):
   ?TODO

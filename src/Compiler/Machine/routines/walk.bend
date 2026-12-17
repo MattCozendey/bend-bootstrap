@@ -10128,6 +10128,120 @@ def wk.res_leaf(+x: Hp.Cx, +M: Cr.Cir.State, +RS: List<&2, U32>, +tc: U32, +u: B
       K.bool.and_i(True{} && b2 && b3, b4,
         K.bool.and_i(True{} && b2, b3, K.bool.and_i(True{}, b2, {==}, wk.ags_eq_refl(e)), wk.ags_eq_refl(ys)), himg), hat), hwin)
 
+def wk.chs_nil_zero(+x: Hp.Cx, +st: Cr.Cir.State, +L: List<&2, U32>, +rs: List<&2, Hp.Rt>, +fs: List<&2, A.AF>,
+  +chs: List<&2, Hp.Ch>, +ce: U32, +e: List<&2, A.Ag>, +ca: U32,
+  +hs: {Hp.H(x, st, L, rs, fs, Con{Hp.Ch{ce, e}, Con{Hp.Ch{ca, []}, chs}}) == True{} : Bool}) ->
+  {U32.is_zero(ca) == True{} : Bool}:
+  +hchs = wk.h_chs(x, st, L, rs, fs, Con{Hp.Ch{ce, e}, Con{Hp.Ch{ca, []}, chs}}, hs)
+  +hall = K.bool.and_l(Hp.Chs.all(Con{Hp.Ch{ce, e}, Con{Hp.Ch{ca, []}, chs}}, x, st),
+    Hp.V.nodup(Hp.Chs.nodes(Con{Hp.Ch{ce, e}, Con{Hp.Ch{ca, []}, chs}}, Lg.St.cells(st))), hchs)
+  +hall2 = K.bool.and_r(Hp.Chs.go(e, x, st, ce), Hp.Chs.all(Con{Hp.Ch{ca, []}, chs}, x, st), hall)
+  K.bool.and_l(U32.is_zero(ca), Hp.Chs.all(chs, x, st), hall2)
+
+def wk.chs_con_nz(+x: Hp.Cx, +st: Cr.Cir.State, +L: List<&2, U32>, +rs: List<&2, Hp.Rt>, +fs: List<&2, A.AF>,
+  +chs: List<&2, Hp.Ch>, +ce: U32, +e: List<&2, A.Ag>, +ca: U32, +ag: A.Ag, +rest: List<&2, A.Ag>,
+  +hs: {Hp.H(x, st, L, rs, fs, Con{Hp.Ch{ce, e}, Con{Hp.Ch{ca, Con{ag, rest}}, chs}}) == True{} : Bool}) ->
+  {U32.is_zero(ca) == False{} : Bool}:
+  +chs_f = {Con{Hp.Ch{ce, e}, Con{Hp.Ch{ca, Con{ag, rest}}, chs}} : List<&2, Hp.Ch>}
+  +hchs = wk.h_chs(x, st, L, rs, fs, chs_f, hs)
+  +hall = K.bool.and_l(Hp.Chs.all(chs_f, x, st), Hp.V.nodup(Hp.Chs.nodes(chs_f, Lg.St.cells(st))), hchs)
+  +hall2 = K.bool.and_r(Hp.Chs.go(e, x, st, ce), Hp.Chs.all(Con{Hp.Ch{ca, Con{ag, rest}}, chs}, x, st), hall)
+  +hgo = K.bool.and_l(Hp.Chs.go(Con{ag, rest}, x, st, ca), Hp.Chs.all(chs, x, st), hall2)
+  wk.own_nz(x, st, ca, wk.h_fix(x, st, L, rs, fs, chs_f, hs), wk.chs_con_own(x, st, ag, rest, ca, hgo))
+
+# a case that sets wres to wr (not 0), by the expression ex: the walk ends as w
+def wk.walk_set4(+extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +cregs: List<&2, U32>, +rs: List<&2, Hp.Rt>, +fs: List<&2, A.AF>,
+  +chs: List<&2, Hp.Ch>, +st0: Cr.Cir.State, +N: Nat, +sub: Bk.Term, +tg: U32, +w: A.AW, +ex: Cr.Cir.Expr, +wr: U32,
+  +M: Cr.Cir.State, +L: List<&2, U32>, +tc: U32, +ce: U32, +e: List<&2, A.Ag>, +ca: U32, +ys: List<&2, A.Ag>, +sc: List<&2, U32>,
+  +hs: {Hp.H(x, wk.with_regs(M, cregs), L, rs, fs, Con{Hp.Ch{ce, e}, Con{Hp.Ch{ca, ys}, chs}}) == True{} : Bool},
+  +hsc: {List.length(&2, U32, sc) == 12n : Nat},
+  +himg: {Hp.V.img(x, Lg.St.cells(M), tc) == True{} : Bool},
+  +hn: {Nat.is_le(Nat.add(List.length(&2, U32, L), Nat.add(Nat.mul(2n, Pg.Term.size(sub)), wk.pot(Lg.St.cells(M), ca))), 2n+N) == True{} : Bool},
+  +hhw: {R.Hw(st0, M, Hp.Cx.fi(x), N) == True{} : Bool},
+  +hst: {Nat.is_le(R.Stat(M), R.Stat(st0)) == True{} : Bool},
+  +hfx: {Lg.St.fixed(M) == Lg.St.fixed(st0) : Lg.St.Fixed},
+  +hout: {Lg.St.out(M) == Lg.St.out(st0) : List<&2, Word(8n)>},
+  +houtn: {Lg.St.outn(M) == Lg.St.outn(st0) : U32},
+  +etg: {Hp.Tg(Lg.St.cells(M), tc) == tg : U32},
+  +hpick: {wk.switch_pick(wk.cases(), wk.leaf(), Cr.Cir.br_table.target(9n, U32.sub(tg, 7), 0n)) == Mc.M.set(4n, ex) : Cr.Cir.Stmt},
+  +he: {Cr.Cir.eval.in(True{}, ex, wk.with_regs(M, wk.RS(tc, ca, ce, List.length(&2, A.Ag, e), 0, sc))) == Some{wr} : Maybe<&2, U32>},
+  +hz: {U32.is_zero(Cr.Cir.op.eval(Cr.Cir.Op.eq{}, wr, 0)) == True{} : Bool},
+  +hres: {wk.Res(x, wk.with_regs(M, wk.RS(tc, ca, ce, List.length(&2, A.Ag, e), wr, sc)), e, ys, w) == True{} : Bool}) ->
+  Lg.Tot.go(R.Funcs(extra), True{}, wk.floop(), wk.with_regs(M, wk.RS(tc, ca, ce, List.length(&2, A.Ag, e), 0, sc)),
+    I.Cells.bytes(Hp.Cx.fi(x), N), s2 => wk.Q(x, cregs, rs, fs, chs, st0, N, w, s2), Lg.No):
+  +funcs = R.Funcs(extra)
+  +b = I.Cells.bytes(Hp.Cx.fi(x), N)
+  +n = List.length(&2, A.Ag, e)
+  +RS0 = wk.RS(tc, ca, ce, n, 0, sc)
+  +RS1 = wk.RS(tc, ca, ce, n, wr, sc)
+  -Q = {s2 => wk.Q(x, cregs, rs, fs, chs, st0, N, w, s2) : Cr.Cir.State -> Type}
+  +hL = wk.le_of_hn(List.length(&2, U32, L), Pg.Term.size(sub), wk.pot(Lg.St.cells(M), ca), N, hn, wk.size_pos(sub))
+  q = wk.fin(x, cregs, rs, fs, chs, st0, N, w, M, L, tc, ce, e, ca, ys, sc, wr, hs, hsc, hL, hhw, hst, hfx, hout, houtn, hres)
+  tdone = wk.loop_done(funcs, M, RS1, b, Q, wr, {==}, hz, q)
+  tset = wk.set_wr1(funcs, True{}, 4n, ex, M, RS0, b, s => Lg.Tot.go(funcs, True{}, wk.floop(), s, b, Q, Lg.No), wr, he, {==}, tdone)
+  wk.loop_step(funcs, M, RS0, b, Q, tc, tg, {==}, {==},
+    wk.hic(x, M, cregs, L, rs, fs, Con{Hp.Ch{ce, e}, Con{Hp.Ch{ca, ys}, chs}}, tc, hs, himg), etg,
+    (%Equal.sym(Cr.Cir.Stmt, wk.switch_pick(wk.cases(), wk.leaf(), Cr.Cir.br_table.target(9n, U32.sub(tg, 7), 0n)), Mc.M.set(4n, ex), hpick) :
+      Lg.Tot.go(funcs, True{}, _, wk.with_regs(M, RS0), b, s => Lg.Tot.go(funcs, True{}, wk.floop(), s, b, Q, Lg.No), Lg.No);
+     tset))
+
+# the Efq case: the walk waits (no argument) or has none
+def wk.walk_efq(+extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +cregs: List<&2, U32>, +rs: List<&2, Hp.Rt>, +fs: List<&2, A.AF>,
+  +chs: List<&2, Hp.Ch>, +st0: Cr.Cir.State, +N: Nat,
+  +M: Cr.Cir.State, +L: List<&2, U32>, +tc: U32, +ce: U32, +e: List<&2, A.Ag>, +ca: U32, ys: List<&2, A.Ag>, +sc: List<&2, U32>,
+  +hs: {Hp.H(x, wk.with_regs(M, cregs), L, rs, fs, Con{Hp.Ch{ce, e}, Con{Hp.Ch{ca, ys}, chs}}) == True{} : Bool},
+  +hsc: {List.length(&2, U32, sc) == 12n : Nat},
+  +himg: {Hp.V.img(x, Lg.St.cells(M), tc) == True{} : Bool},
+  +hat: {Hp.V.is(Hp.V.at(x, M, tc, 0n), Bk.Term.Efq{}) == True{} : Bool},
+  +hn: {Nat.is_le(Nat.add(List.length(&2, U32, L), Nat.add(Nat.mul(2n, Pg.Term.size(Bk.Term.Efq{})), wk.pot(Lg.St.cells(M), ca))), 2n+N) == True{} : Bool},
+  +hhw: {R.Hw(st0, M, Hp.Cx.fi(x), N) == True{} : Bool},
+  +hst: {Nat.is_le(R.Stat(M), R.Stat(st0)) == True{} : Bool},
+  +hfx: {Lg.St.fixed(M) == Lg.St.fixed(st0) : Lg.St.Fixed},
+  +hout: {Lg.St.out(M) == Lg.St.out(st0) : List<&2, Word(8n)>},
+  +houtn: {Lg.St.outn(M) == Lg.St.outn(st0) : U32}) ->
+  Lg.Tot.go(R.Funcs(extra), True{}, wk.floop(), wk.with_regs(M, wk.RS(tc, ca, ce, List.length(&2, A.Ag, e), 0, sc)),
+    I.Cells.bytes(Hp.Cx.fi(x), N), s2 => wk.Q(x, cregs, rs, fs, chs, st0, N, A.AM.walk(Hp.Cx.ds(x), Bk.Term.Efq{}, e, ys), s2), Lg.No):
+  match ys:
+    case Nil{}:
+      +n = List.length(&2, A.Ag, e)
+      +RS0 = wk.RS(tc, ca, ce, n, 0, sc)
+      +S0 = wk.with_regs(M, RS0)
+      +etg = wk.tag_of(x, M, tc, Bk.Term.Efq{}, 15, {==}, hat, {==})
+      +ex = Mc.M.pick(Mc.M.eq(Mc.M.g(1n), Mc.M.c(0)), Mc.M.c(2), Mc.M.c(3))
+      +hca = Equal.trans(Maybe<&2, U32>, Cr.Cir.eval.in(True{}, Mc.M.g(1n), S0), List.get(&2, U32, RS0, 1n), Some{ca}, wk.wr_g(True{}, M, RS0, 1n), {==})
+      +heq0 = wk.eval_op(True{}, Cr.Cir.Op.eq{}, Mc.M.g(1n), Mc.M.c(0), S0, ca, 0, hca, {==})
+      +hz = wk.chs_nil_zero(x, wk.with_regs(M, cregs), L, rs, fs, chs, ce, e, ca, hs)
+      +heq = Equal.trans(Maybe<&2, U32>, Cr.Cir.eval.in(True{}, Mc.M.eq(Mc.M.g(1n), Mc.M.c(0)), S0),
+        Some{Bool.to_u32(U32.is_eq(ca, 0))}, Some{1}, heq0,
+        Equal.cong(Bool, Maybe<&2, U32>, z => Some{Bool.to_u32(z)}, U32.is_eq(ca, 0), True{}, hz))
+      +hev = wk.eval_pick(True{}, Mc.M.eq(Mc.M.g(1n), Mc.M.c(0)), Mc.M.c(2), Mc.M.c(3), S0, True{}, 2, 3, heq, {==}, {==})
+      +S1 = wk.with_regs(M, wk.RS(tc, ca, ce, n, 2, sc))
+      +hres = {(%Equal.sym(Maybe<&2, U32>, Lg.Reg(S1, 4n), Some{2}, wk.wr_reg(M, wk.RS(tc, ca, ce, n, 2, sc), 4n)) :
+          {I.Mb.is(_, 2) && U32.is_zero(Lg.St.reg(S1, 1n)) == True{} : Bool};
+        %Equal.sym(U32, Lg.St.reg(S1, 1n), ca, wk.wr_sreg(M, wk.RS(tc, ca, ce, n, 2, sc), 1n)) :
+          {I.Mb.is(Some{2}, 2) && U32.is_zero(_) == True{} : Bool};
+        hz) : {wk.Res(x, S1, e, [], A.AW.waits{}) == True{} : Bool}}
+      wk.walk_set4(extra, x, cregs, rs, fs, chs, st0, N, Bk.Term.Efq{}, 15, A.AW.waits{}, ex, 2, M, L, tc, ce, e, ca, [], sc,
+        hs, hsc, himg, hn, hhw, hst, hfx, hout, houtn, etg, {==}, hev, {==}, hres)
+    case Con{+ag, +rest}:
+      +n = List.length(&2, A.Ag, e)
+      +RS0 = wk.RS(tc, ca, ce, n, 0, sc)
+      +S0 = wk.with_regs(M, RS0)
+      +etg = wk.tag_of(x, M, tc, Bk.Term.Efq{}, 15, {==}, hat, {==})
+      +ex = Mc.M.pick(Mc.M.eq(Mc.M.g(1n), Mc.M.c(0)), Mc.M.c(2), Mc.M.c(3))
+      +hca = Equal.trans(Maybe<&2, U32>, Cr.Cir.eval.in(True{}, Mc.M.g(1n), S0), List.get(&2, U32, RS0, 1n), Some{ca}, wk.wr_g(True{}, M, RS0, 1n), {==})
+      +heq0 = wk.eval_op(True{}, Cr.Cir.Op.eq{}, Mc.M.g(1n), Mc.M.c(0), S0, ca, 0, hca, {==})
+      +hnz = wk.chs_con_nz(x, wk.with_regs(M, cregs), L, rs, fs, chs, ce, e, ca, ag, rest, hs)
+      +heq = Equal.trans(Maybe<&2, U32>, Cr.Cir.eval.in(True{}, Mc.M.eq(Mc.M.g(1n), Mc.M.c(0)), S0),
+        Some{Bool.to_u32(U32.is_eq(ca, 0))}, Some{0}, heq0,
+        Equal.cong(Bool, Maybe<&2, U32>, z => Some{Bool.to_u32(z)}, U32.is_eq(ca, 0), False{}, hnz))
+      +hev = wk.eval_pick(True{}, Mc.M.eq(Mc.M.g(1n), Mc.M.c(0)), Mc.M.c(2), Mc.M.c(3), S0, False{}, 2, 3, heq, {==}, {==})
+      +S1 = wk.with_regs(M, wk.RS(tc, ca, ce, n, 3, sc))
+      +hres = {(%Equal.sym(Maybe<&2, U32>, Lg.Reg(S1, 4n), Some{3}, wk.wr_reg(M, wk.RS(tc, ca, ce, n, 3, sc), 4n)) :
+          {I.Mb.is(_, 3) == True{} : Bool}; {==}) : {wk.Res(x, S1, e, Con{ag, rest}, A.AW.none{}) == True{} : Bool}}
+      wk.walk_set4(extra, x, cregs, rs, fs, chs, st0, N, Bk.Term.Efq{}, 15, A.AW.none{}, ex, 3, M, L, tc, ce, e, ca, Con{ag, rest}, sc,
+        hs, hsc, himg, hn, hhw, hst, hfx, hout, houtn, etg, {==}, hev, {==}, hres)
+
 # a case cell that the switch sends to the leaf: the walk ends at it
 def wk.walk_leaf(+extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +cregs: List<&2, U32>, +rs: List<&2, Hp.Rt>, +fs: List<&2, A.AF>,
   +chs: List<&2, Hp.Ch>, +st0: Cr.Cir.State, +N: Nat, +sub: Bk.Term, +tg: U32,
@@ -10147,22 +10261,62 @@ def wk.walk_leaf(+extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +cregs: List<&2, U32>
   +hpick: {wk.switch_pick(wk.cases(), wk.leaf(), Cr.Cir.br_table.target(9n, U32.sub(tg, 7), 0n)) == wk.leaf() : Cr.Cir.Stmt}) ->
   Lg.Tot.go(R.Funcs(extra), True{}, wk.floop(), wk.with_regs(M, wk.RS(tc, ca, ce, List.length(&2, A.Ag, e), 0, sc)),
     I.Cells.bytes(Hp.Cx.fi(x), N), s2 => wk.Q(x, cregs, rs, fs, chs, st0, N, A.AW.leaf{sub, e, ys}, s2), Lg.No):
-  +funcs = R.Funcs(extra)
-  +b = I.Cells.bytes(Hp.Cx.fi(x), N)
-  +n = List.length(&2, A.Ag, e)
-  +RS0 = wk.RS(tc, ca, ce, n, 0, sc)
-  +RS1 = wk.RS(tc, ca, ce, n, 1, sc)
-  -Q = {s2 => wk.Q(x, cregs, rs, fs, chs, st0, N, A.AW.leaf{sub, e, ys}, s2) : Cr.Cir.State -> Type}
-  +hL = wk.le_of_hn(List.length(&2, U32, L), Pg.Term.size(sub), wk.pot(Lg.St.cells(M), ca), N, hn, wk.size_pos(sub))
-  +hres = wk.res_leaf(x, M, RS1, tc, sub, e, ys, {==}, {==}, himg, hat, hwin)
-  q = wk.fin(x, cregs, rs, fs, chs, st0, N, A.AW.leaf{sub, e, ys}, M, L, tc, ce, e, ca, ys, sc, 1, hs, hsc, hL, hhw, hst, hfx, hout, houtn, hres)
-  tdone = wk.loop_done(funcs, M, RS1, b, Q, 1, {==}, {==}, q)
-  tset = wk.set_wr1(funcs, True{}, 4n, Mc.M.c(1), M, RS0, b, s => Lg.Tot.go(funcs, True{}, wk.floop(), s, b, Q, Lg.No), 1, {==}, {==}, tdone)
-  wk.loop_step(funcs, M, RS0, b, Q, tc, tg, {==}, {==},
-    wk.hic(x, M, cregs, L, rs, fs, Con{Hp.Ch{ce, e}, Con{Hp.Ch{ca, ys}, chs}}, tc, hs, himg), etg,
-    (%Equal.sym(Cr.Cir.Stmt, wk.switch_pick(wk.cases(), wk.leaf(), Cr.Cir.br_table.target(9n, U32.sub(tg, 7), 0n)), wk.leaf(), hpick) :
-      Lg.Tot.go(funcs, True{}, _, wk.with_regs(M, RS0), b, s => Lg.Tot.go(funcs, True{}, wk.floop(), s, b, Q, Lg.No), Lg.No);
-     tset))
+  wk.walk_set4(extra, x, cregs, rs, fs, chs, st0, N, sub, tg, A.AW.leaf{sub, e, ys}, Mc.M.c(1), 1, M, L, tc, ce, e, ca, ys, sc,
+    hs, hsc, himg, hn, hhw, hst, hfx, hout, houtn, etg, hpick, {==}, {==},
+    wk.res_leaf(x, M, wk.RS(tc, ca, ce, List.length(&2, A.Ag, e), 1, sc), tc, sub, e, ys, {==}, {==}, himg, hat, hwin))
+
+# the walk's induction: each term smaller than sub
+def wk.IH(+extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +cregs: List<&2, U32>, +rs: List<&2, Hp.Rt>, +fs: List<&2, A.AF>,
+  +chs: List<&2, Hp.Ch>, +st0: Cr.Cir.State, +N: Nat, +sub: Bk.Term) -> Type:
+  @+s: Bk.Term -> @+h: {Nat.is_lt(Pg.Term.size(s), Pg.Term.size(sub)) == True{} : Bool} ->
+    wk.Rec(extra, x, cregs, rs, fs, chs, st0, N, s)
+
+# a leaf case of a term whose former has the tag k (not a Tup)
+def wk.walk_tag(+extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +cregs: List<&2, U32>, +rs: List<&2, Hp.Rt>, +fs: List<&2, A.AF>,
+  +chs: List<&2, Hp.Ch>, +st0: Cr.Cir.State, +N: Nat, +sub: Bk.Term, +k: U32,
+  +hk: {U32.is_eq(k, 10) == False{} : Bool}, +hk2: {Hp.V.tag(sub) == k : U32},
+  +hpick: {wk.switch_pick(wk.cases(), wk.leaf(), Cr.Cir.br_table.target(9n, U32.sub(k, 7), 0n)) == wk.leaf() : Cr.Cir.Stmt}) ->
+  @+M: Cr.Cir.State -> @+L: List<&2, U32> -> @+tc: U32 -> @+ce: U32 -> @+e: List<&2, A.Ag> -> @+ca: U32 ->
+  @+ys: List<&2, A.Ag> -> @+sc: List<&2, U32> ->
+  @+hs: {Hp.H(x, wk.with_regs(M, cregs), L, rs, fs, Con{Hp.Ch{ce, e}, Con{Hp.Ch{ca, ys}, chs}}) == True{} : Bool} ->
+  @+hsc: {List.length(&2, U32, sc) == 12n : Nat} ->
+  @+himg: {Hp.V.img(x, Lg.St.cells(M), tc) == True{} : Bool} ->
+  @+hat: {Hp.V.is(Hp.V.at(x, M, tc, 0n), sub) == True{} : Bool} ->
+  @+hwin: {Hp.ImgOK.within(Hp.V.cells(U32.to_nat(Lg.St.next(M)), Lg.St.cells(M), tc), x) == True{} : Bool} ->
+  @+hn: {Nat.is_le(Nat.add(List.length(&2, U32, L), Nat.add(Nat.mul(2n, Pg.Term.size(sub)), wk.pot(Lg.St.cells(M), ca))), 2n+N) == True{} : Bool} ->
+  @+hhw: {R.Hw(st0, M, Hp.Cx.fi(x), N) == True{} : Bool} ->
+  @+hst: {Nat.is_le(R.Stat(M), R.Stat(st0)) == True{} : Bool} ->
+  @+hfx: {Lg.St.fixed(M) == Lg.St.fixed(st0) : Lg.St.Fixed} ->
+  @+hout: {Lg.St.out(M) == Lg.St.out(st0) : List<&2, Word(8n)>} ->
+  @+houtn: {Lg.St.outn(M) == Lg.St.outn(st0) : U32} ->
+  Lg.Tot.go(R.Funcs(extra), True{}, wk.floop(), wk.with_regs(M, wk.RS(tc, ca, ce, List.length(&2, A.Ag, e), 0, sc)),
+    I.Cells.bytes(Hp.Cx.fi(x), N), s2 => wk.Q(x, cregs, rs, fs, chs, st0, N, A.AW.leaf{sub, e, ys}, s2), Lg.No):
+  M => L => tc => ce => e => ca => ys => sc => hs => hsc => himg => hat => hwin => hn => hhw => hst => hfx => hout => houtn =>
+    wk.walk_leaf(extra, x, cregs, rs, fs, chs, st0, N, sub, k, M, L, tc, ce, e, ca, ys, sc, hs, hsc, himg, hat, hwin, hn, hhw, hst,
+      hfx, hout, houtn, wk.tag_of(x, M, tc, sub, k, hk, hat, hk2), hpick)
+
+# the Tup case: its cell is a T.tup (10) or a compact value (19 to 22)
+def wk.walk_tup(+extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +cregs: List<&2, U32>, +rs: List<&2, Hp.Rt>, +fs: List<&2, A.AF>,
+  +chs: List<&2, Hp.Ch>, +st0: Cr.Cir.State, +N: Nat, +q: Bk.Quan, +a: Bk.Term, +b: Bk.Term) ->
+  wk.Rec(extra, x, cregs, rs, fs, chs, st0, N, Bk.Term.Tup{q, a, b}):
+  M => L => tc => ce => e => ca => ys => sc => hs => hsc => himg => hat => hwin => hn => hhw => hst => hfx => hout => houtn => (
+    +sub = {Bk.Term.Tup{q, a, b} : Bk.Term}
+    +tg = Hp.Tg(Lg.St.cells(M), tc)
+    +ht = Hp.view.tag(U32.to_nat(Lg.St.next(M)), x, Lg.St.cells(M), tc, 0n, sub, wk.v_is_some(Hp.V.at(x, M, tc, 0n), sub, hat))
+    -G = Lg.Tot.go(R.Funcs(extra), True{}, wk.floop(), wk.with_regs(M, wk.RS(tc, ca, ce, List.length(&2, A.Ag, e), 0, sc)),
+      I.Cells.bytes(Hp.Cx.fi(x), N), s2 => wk.Q(x, cregs, rs, fs, chs, st0, N, A.AW.leaf{sub, e, ys}, s2), Lg.No)
+    K.bool.case(U32.is_le(19, tg) && U32.is_le(tg, 22), G,
+      hc => K.bool.case(U32.is_eq(tg, 19), G, h19 => wk.walk_leaf(extra, x, cregs, rs, fs, chs, st0, N, sub, 19, M, L, tc, ce, e, ca, ys, sc,
+          hs, hsc, himg, hat, hwin, hn, hhw, hst, hfx, hout, houtn, wk.u32_eq_ok(tg, 19, h19), {==}),
+        n19 => K.bool.case(U32.is_eq(tg, 20), G, h20 => wk.walk_leaf(extra, x, cregs, rs, fs, chs, st0, N, sub, 20, M, L, tc, ce, e, ca, ys, sc,
+            hs, hsc, himg, hat, hwin, hn, hhw, hst, hfx, hout, houtn, wk.u32_eq_ok(tg, 20, h20), {==}),
+          n20 => K.bool.case(U32.is_eq(tg, 21), G, h21 => wk.walk_leaf(extra, x, cregs, rs, fs, chs, st0, N, sub, 21, M, L, tc, ce, e, ca, ys, sc,
+              hs, hsc, himg, hat, hwin, hn, hhw, hst, hfx, hout, houtn, wk.u32_eq_ok(tg, 21, h21), {==}),
+            n21 => K.bool.case(U32.is_eq(tg, 22), G, h22 => wk.walk_leaf(extra, x, cregs, rs, fs, chs, st0, N, sub, 22, M, L, tc, ce, e, ca, ys, sc,
+                hs, hsc, himg, hat, hwin, hn, hhw, hst, hfx, hout, houtn, wk.u32_eq_ok(tg, 22, h22), {==}),
+              n22 => Empty.absurd(G, wk.u32_not_19_22(tg, hc, n19, n20, n21, n22)))))),
+      hf => wk.walk_leaf(extra, x, cregs, rs, fs, chs, st0, N, sub, 10, M, L, tc, ce, e, ca, ys, sc, hs, hsc, himg, hat, hwin, hn, hhw, hst,
+        hfx, hout, houtn, {(%hf : {Bool.pick(U32, _, 10, tg) == 10 : U32}; ht) : {tg == 10 : U32}}, {==})))
 
 # Placeholder for incremental verification
 def R.walk.spec(extra, x, st, L, rs, fs, chs, tc, tt, ca, xs, hs, hw, hb):
