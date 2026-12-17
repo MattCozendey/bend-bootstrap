@@ -41,6 +41,7 @@ import ./sem_loop.bend as SL
 import ./sem_mem_room.bend as MR
 import ./spec.bend as CgS
 import ./sem_imgcg.bend as SIC
+import ./sem_bail_sig.bend as BSG
 import ../Machine/moves/round_any.bend as RA
 
 # =============================================================================
@@ -2310,7 +2311,9 @@ def rdp.st.imf(+p: List<&2, Word(8n)>, +ds: List<&2, Bk.Def>, +i: List<&2, Word(
 def rdp.st.bail(+p: List<&2, Word(8n)>, +ds: List<&2, Bk.Def>,
   +rd: {Bk.Book.read(p) == Some{ds} : Maybe<List<&2, Bk.Def>>},
   +small: {Mc.Img.small(p, 0) == True{} : Bool}) -> rdp.BailOk(ds, Img.SI.meta(ds), SL.sl.cg(ds)):
-  ?TODO
+  +k => +ys => +pp => +fs => +hi => +hp =>
+    mc = SIC.SIC.mc(ds)
+    BSG.bsg.bail(ds, k, Mc.Img.trie.find(Img.SI.meta(ds), k), ys, pp, fs, hi, mc(k, hi), hp)
 
 # the room of the frames at a redex; the bound is copied, one copy for each
 def rdp.st.fr.go(+x: Hp.Cx, +s0: A.AS, +kk: Nat, +S: Nat, +cap: Nat,

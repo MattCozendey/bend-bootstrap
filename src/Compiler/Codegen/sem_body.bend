@@ -33,6 +33,7 @@ import ./proof.bend as Prf
 import ./sem_spec.bend as SS
 import ./sem_tree.bend as ST
 import ./sem_loop.bend as SL
+import ./sem_bail_sig.bend as BSG
 import ./sem_expr.bend as SE
 import ./sem_expr_main.bend as SX
 import ./sem_image.bend as Img
@@ -847,12 +848,14 @@ def sb.cgkey.out(
   +x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>,
   +cg: Mc.Img.Trie, +fs: List<&2, Cg.Cg.Compiled>,
   +k: List<&2, Word(8n)>, +cid: U32, +ar: Nat, +qm: U32,
-  da: SL.sl.DispatchAt(x, meta, extra, cg, fs, k, cid, ar, qm)
+  da: SL.sl.DispatchAt(x, meta, extra, cg, fs, k, cid, ar, qm),
+  hd: &v:Bk.Term -> Pr.HasDef(Hp.Cx.ds(x), k, v) & {Cg.Cg.sig.go(v, 0n, 0n, 0) == Cg.Cg.SigRes.ok{ar, qm} : Cg.Cg.SigRes}
 ) -> &fn:Cr.Cir.Func ->
     {List.get(&2, Cr.Cir.Func, R.Funcs(extra), U32.to_nat(U32.add(7, cid))) == Some{fn} : Maybe<&2, Cr.Cir.Func>} &
-    SS.FuncOk(x, meta, extra, fn, k, ar, qm):
+    SS.FuncOk(x, meta, extra, fn, k, ar, qm) &
+    (&v:Bk.Term -> Pr.HasDef(Hp.Cx.ds(x), k, v) & {Cg.Cg.sig.go(v, 0n, 0n, 0) == Cg.Cg.SigRes.ok{ar, qm} : Cg.Cg.SigRes}):
   (+fn, (_, (_, (+hx, (_, hf))))) = da
-  (fn, (hx, hf))
+  (fn, (hx, (hf, hd)))
 
 def sb.cgkey(
   +ds: List<&2, Bk.Def>, +im: U32, +first: U32, +meta: Mc.Img.Trie, +i: Nat, +r: SL.SL.Req,
@@ -863,7 +866,9 @@ def sb.cgkey(
   +k: List<&2, Word(8n)>, +info: U32, +r2: SL.SL.Req, +hf: SL.sl.Facts(reqs, k, info, r2)
 ) -> &fn:Cr.Cir.Func ->
     {List.get(&2, Cr.Cir.Func, R.Funcs(SL.sl.extra(ds)), U32.to_nat(U32.add(7, Cg.Cg.info.id(info)))) == Some{fn} : Maybe<&2, Cr.Cir.Func>} &
-    SS.FuncOk(I.Cx.of(ds, im, first), meta, SL.sl.extra(ds), fn, k, Cg.Cg.info.arity(info), Cg.Cg.info.qmask(info)):
+    SS.FuncOk(I.Cx.of(ds, im, first), meta, SL.sl.extra(ds), fn, k, Cg.Cg.info.arity(info), Cg.Cg.info.qmask(info)) &
+    (&v:Bk.Term -> Pr.HasDef(Hp.Cx.ds(I.Cx.of(ds, im, first)), k, v) &
+      {Cg.Cg.sig.go(v, 0n, 0n, 0) == Cg.Cg.SigRes.ok{Cg.Cg.info.arity(info), Cg.Cg.info.qmask(info)} : Cg.Cg.SigRes}):
   match cb:
     case SBT.Cb{g}:
       (+a1, (+a2, (+a3, (+a4, (+a5, (+a6, (+a7, +a8))))))) = hf
@@ -881,7 +886,7 @@ def sb.cgkey(
         Cg.Cg.info.arity(info), Cg.Cg.info.qmask(info), info, {==}, K.nat.is_eq_refl(Cg.Cg.info.arity(info)),
         ST.st.u32_eq_refl(Cg.Cg.info.qmask(info)), r2, hfF, hrok)
       sb.cgkey.out(x, meta, SL.sl.extra(ds), Mc.Img.Trie.none{}, SL.sl.fs(ds), k, Cg.Cg.info.id(info),
-        Cg.Cg.info.arity(info), Cg.Cg.info.qmask(info), da)
+        Cg.Cg.info.arity(info), Cg.Cg.info.qmask(info), da, BSG.bsg.cgkey(ds, k, info, r2, j, hgF, a2, a3, a6))
 
 def sb.cgtrie(
   +ds: List<&2, Bk.Def>, +im: U32, +first: U32, +meta: Mc.Img.Trie, +i: Nat, +r: SL.SL.Req,
@@ -900,7 +905,9 @@ def sb.cgtrie(
     SL.sl.entrydata.elim(
       &fn:Cr.Cir.Func ->
         {List.get(&2, Cr.Cir.Func, R.Funcs(SL.sl.extra(ds)), U32.to_nat(U32.add(7, Cg.Cg.info.id(info)))) == Some{fn} : Maybe<&2, Cr.Cir.Func>} &
-        SS.FuncOk(I.Cx.of(ds, im, first), meta, SL.sl.extra(ds), fn, k, Cg.Cg.info.arity(info), Cg.Cg.info.qmask(info)),
+        SS.FuncOk(I.Cx.of(ds, im, first), meta, SL.sl.extra(ds), fn, k, Cg.Cg.info.arity(info), Cg.Cg.info.qmask(info)) &
+        (&v:Bk.Term -> Pr.HasDef(Hp.Cx.ds(I.Cx.of(ds, im, first)), k, v) &
+          {Cg.Cg.sig.go(v, 0n, 0n, 0) == Cg.Cg.SigRes.ok{Cg.Cg.info.arity(info), Cg.Cg.info.qmask(info)} : Cg.Cg.SigRes}),
       reqs, k, info, hd, +r2 => hf => sb.cgkey(ds, im, first, meta, i, r, reqs, elen, hp, cb, k, info, r2, hf))
 
 def sb.ctxok(

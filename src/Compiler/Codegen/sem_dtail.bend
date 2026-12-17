@@ -1390,7 +1390,9 @@ def dt.callee.pk(+x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +
   +cid: U32, +info: U32, +ecid: {cid == Cg.Cg.info.id(info) : U32},
   p: &fn:Cr.Cir.Func ->
     {List.get(&2, Cr.Cir.Func, R.Funcs(extra), U32.to_nat(U32.add(7, Cg.Cg.info.id(info)))) == Some{fn} : Maybe<&2, Cr.Cir.Func>} &
-    SS.FuncOk(x, meta, extra, fn, hk, Cg.Cg.info.arity(info), Cg.Cg.info.qmask(info)),
+    SS.FuncOk(x, meta, extra, fn, hk, Cg.Cg.info.arity(info), Cg.Cg.info.qmask(info)) &
+    (&v:Bk.Term -> Pr.HasDef(Hp.Cx.ds(x), hk, v) &
+      {Cg.Cg.sig.go(v, 0n, 0n, 0) == Cg.Cg.SigRes.ok{Cg.Cg.info.arity(info), Cg.Cg.info.qmask(info)} : Cg.Cg.SigRes}),
   -G: Type,
   k: @+fnregs:Nat -> @+fbody:Cr.Cir.Stmt ->
     @+hget:{List.get(&2, Cr.Cir.Func, R.Funcs(extra), U32.to_nat(U32.add(7, cid))) ==
@@ -1405,7 +1407,8 @@ def dt.callee.pk(+x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +
     {SS.MetaPrimOkB(x, meta) && SS.RefMetaOkB(x, meta, Lg.St.cells(st0)) && Hp.ImgOK.cg(x, Lg.St.cells(st0)) == True{} : Bool} ->
     SS.Exec(x, bd0, R.Funcs(extra), fbody, st0, st2 => SS.FuncPost(x, meta, fnregs, hk, Cg.Cg.info.arity(info), st0, pa0, rc0, sp0, fs0, bd0, st2))) -> G) -> G:
   (+fn, q) = p
-  (+hget0, hfok) = q
+  (+hget0, q2) = q
+  (hfok, _) = q2
   +hget2 : {List.get(&2, Cr.Cir.Func, R.Funcs(extra), U32.to_nat(U32.add(7, cid))) == Some{fn} : Maybe<&2, Cr.Cir.Func>} =
     %Equal.sym(U32, cid, Cg.Cg.info.id(info), ecid) :
       {List.get(&2, Cr.Cir.Func, R.Funcs(extra), U32.to_nat(U32.add(7, _))) == Some{fn} : Maybe<&2, Cr.Cir.Func>}

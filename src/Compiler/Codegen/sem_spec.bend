@@ -1804,7 +1804,9 @@ def CgTrieOk.at(+x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +k
   {U32.is_ne(Cg.Cg.info.id(info), 0) == True{} : Bool} ->
   &fn:Cr.Cir.Func ->
     {List.get(&2, Cr.Cir.Func, R.Funcs(extra), U32.to_nat(U32.add(7, Cg.Cg.info.id(info)))) == Some{fn} : Maybe<&2, Cr.Cir.Func>} &
-    FuncOk(x, meta, extra, fn, k, Cg.Cg.info.arity(info), Cg.Cg.info.qmask(info))
+    FuncOk(x, meta, extra, fn, k, Cg.Cg.info.arity(info), Cg.Cg.info.qmask(info)) &
+    (&v:Bk.Term -> Pr.HasDef(Hp.Cx.ds(x), k, v) &
+      {Cg.Cg.sig.go(v, 0n, 0n, 0) == Cg.Cg.SigRes.ok{Cg.Cg.info.arity(info), Cg.Cg.info.qmask(info)} : Cg.Cg.SigRes})
 
 # Every compiled entry in cg has a valid FuncOk function in R.Funcs(extra)
 def CgTrieOk(+x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +cg: Mc.Img.Trie) -> Type:
