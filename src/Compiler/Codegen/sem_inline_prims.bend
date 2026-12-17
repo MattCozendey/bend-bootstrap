@@ -2638,13 +2638,7 @@ def ip.stat_go_snoc_ns(n: Nat, +m: Cr.Cir.Cells, +c: U32, +o: U32, +v: Cr.Cir.Ce
         {Nat.is_le(Nat.add(Bool.pick(Nat, _, 1n, 0n), 0n), 0n) == True{} : Bool}
       {==}
     case 1n++k eo:
-      +eo2 : {Z.incn(k, U32.inc(c)) == o : U32} =
-        Equal.trans(U32, Z.incn(k, U32.inc(c)), U32.inc(Z.incn(k, c)), o,
-          Equal.trans(U32, Z.incn(k, U32.inc(c)), U32.add(U32.from_nat(k), U32.inc(c)), U32.inc(Z.incn(k, c)),
-            Z.incn.add(k, U32.inc(c)),
-            Equal.trans(U32, U32.add(U32.from_nat(k), U32.inc(c)), U32.inc(U32.add(U32.from_nat(k), c)), U32.inc(Z.incn(k, c)),
-              Z.add.inc(U32.from_nat(k), c), Equal.cong(U32, U32, U32.inc, U32.add(U32.from_nat(k), c), Z.incn(k, c), Equal.sym(U32, Z.incn(k, c), U32.add(U32.from_nat(k), c), Z.incn.add(k, c))))),
-          eo)
+      +eo2 : {Z.incn(k, U32.inc(c)) == o : U32} = eo
       +hbit = ip.stat_go_set_ns(1n, m, c, o, v, hns)
       +hb1 : {Nat.is_le(Bool.pick(Nat, Hp.Fl(Cr.Cir.Cells.set(m, o, v), c, Mc.F.static()), 1n, 0n),
           Bool.pick(Nat, Hp.Fl(m, c, Mc.F.static()), 1n, 0n)) == True{} : Bool} =
@@ -2730,7 +2724,7 @@ def ip.alloc_post_make(+x: Hp.Cx, +crg: List<&2, U32>, +st: Cr.Cir.State, +L: Li
       +estat_sv2 = Equal.trans(Nat, R.Stat(st2), R.Stat(HSt(crg, st2)), R.Stat(sv2),
         Equal.sym(Nat, R.Stat(HSt(crg, st2)), R.Stat(st2), ip.hst_stat(crg, st2)),
         Equal.trans(Nat, R.Stat(HSt(crg, st2)), R.Stat(Lg.St.set(sv2, Mc.R.n(), Lg.St.reg(sv, Mc.R.n()))), R.Stat(sv2),
-          Equal.cong(Cr.Cir.State, Nat, R.Stat, HSt(crg, st2), Lg.St.set(sv2, Mc.R.n(), Lg.St.reg(sv, Mc.R.n())), em),
+          Equal.cong(Cr.Cir.State, Nat, s => R.Stat(s), HSt(crg, st2), Lg.St.set(sv2, Mc.R.n(), Lg.St.reg(sv, Mc.R.n())), em),
           ip.stat_set(sv2, Mc.R.n(), Lg.St.reg(sv, Mc.R.n()))))
       +hstat2 : {Nat.is_le(R.Stat(st2), R.Stat(st)) == True{} : Bool} =
         %Equal.sym(Nat, R.Stat(st2), R.Stat(sv2), estat_sv2) : {Nat.is_le(_, R.Stat(st)) == True{} : Bool}
