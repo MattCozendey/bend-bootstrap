@@ -549,7 +549,15 @@ def wp.arith_cost(+a: Nat, +s: Nat, +p: Nat, +n: Nat, +c: Nat,
   +hs: {Nat.is_le(1n, s) == True{} : Bool},
   +hc: {Nat.is_le(c, 2n+p) == True{} : Bool}) ->
   {Nat.is_le(Nat.add(c, a), n) == True{} : Bool}:
-  ?TODO
+  +size = Nat.mul(2n, 1n+s)
+  +four = Wk.wk.nat_mul_le_r(2n, 2n, 1n+s, N.toT(Nat.is_le(1n, s), hs))
+  +cost = N.le_trans(2n+c, 4n+p, Nat.add(size, p),
+    N.toT(Nat.is_le(c, 2n+p), hc), N.add_mono(4n, size, p, p, four, N.le_refl(p)))
+  +bound = N.le_trans(Nat.add(a, 2n+c), Nat.add(a, Nat.add(size, p)), 2n+n,
+    N.add_mono(a, a, 2n+c, Nat.add(size, p), N.le_refl(a), cost),
+    N.toT(Nat.is_le(Nat.add(a, Nat.add(size, p)), 2n+n), hn))
+  Wk.wk.fromT(Nat.is_le(Nat.add(c, a), n),
+    N.le_rw_l(Nat.add(a, 2n+c), 2n+Nat.add(c, a), 2n+n, Wk.wk.nat_add_comm(a, 2n+c), bound))
 
 def wp.bytes_le(+fi: U32, +a: Nat, +b: Nat, +h: {Nat.is_le(a, b) == True{} : Bool}) ->
   {Nat.is_le(I.Cells.bytes(fi, a), I.Cells.bytes(fi, b)) == True{} : Bool}:
