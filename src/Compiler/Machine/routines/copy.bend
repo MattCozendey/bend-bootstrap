@@ -8375,7 +8375,10 @@ def cp.copy_spec_of(+extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +st: Cr.Cir.State,
   +he: {I.Mb.is(Lg.Reg(st, Mc.R.cenv()), ce) && I.Mb.is(Lg.Reg(st, Mc.R.clen()), U32.from_nat(List.length(&2, A.Ag, es))) ==
     True{} : Bool},
   +hb: {Nat.is_le(List.length(&2, Hp.Rt, rs), 64n) == True{} : Bool},
-  hslow: @+hfv: {U32.is_eq(Hp.Fv(Lg.St.cells(st), c), 0) == False{} : Bool} ->
+  hslow: @+hheld: {Hp.V.Held(x, st, L, c, R.Copy.depth(wt), t) == True{} : Bool} ->
+    @+hall: {Hp.V.all.in(Hp.V.cells(U32.to_nat(Lg.St.next(st)), Lg.St.cells(st), c), x, st, L) == True{} : Bool} ->
+    @+hds: {Nat.is_le(List.length(&2, A.Ag, es), R.Copy.depth(wt)) || Hp.Fl(Lg.St.cells(st), c, Mc.F.static()) == True{} : Bool} ->
+    @+hfv: {U32.is_eq(Hp.Fv(Lg.St.cells(st), c), 0) == False{} : Bool} ->
     @+hv: {U32.is_zero(cp.fc.v2(Hp.Fd(0n, Lg.St.cells(st), c), Hp.Fd(2n, Lg.St.cells(st), c),
       U32.from_nat(List.length(&2, A.Ag, es)))) == True{} : Bool} ->
     Lg.Tot.go(R.Funcs(extra), True{}, cp.fn_body(Mc.Fn.copy_slow()),
@@ -8403,7 +8406,5 @@ def cp.copy_spec_of(+extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +st: Cr.Cir.State,
     cp.mb_eq(Lg.Reg(st, Mc.R.clen()), U32.from_nat(List.length(&2, A.Ag, es)), hcl),
     cp.copy_fn(R.Funcs(extra), x, st, L, rs, fs, chs, t, ce, es, c, d0, R.Copy.budget(x, L, t, es), hs, hheld, hall, hds, hb,
       hfv => hv => cp.fn_local0(R.Funcs(extra), x, st, L, rs, fs, chs, t, ce, es, c, d0, R.Copy.budget(x, L, t, es), hs, hheld, hb, hfv, hv),
-      hfv => hv => cp.fc_C(extra, x, st, L, rs, fs, chs, t, ce, es, c, R.Copy.budget(x, L, t, es), hslow, hfv, hv)))
-
-def R.copy.spec(extra, x, st, L, rs, fs, chs, wt, c, t, ce, es, hs, hc, he, hb):
-  ?TODO
+      hfv => hv => cp.fc_C(extra, x, st, L, rs, fs, chs, t, ce, es, c, R.Copy.budget(x, L, t, es),
+        hslow(hheld, hall, hds), hfv, hv)))

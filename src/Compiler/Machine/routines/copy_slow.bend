@@ -1536,7 +1536,7 @@ def s.var_body_proof(+funcs: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +st: Cr.Cir.State
           s.var_if(funcs, x, st, L, rs, fs, chs, t, ce, es, c, d0, b, hs, hheld, hcell, hall, hb, hfv, htg, hbytes)))))
 
 
-def s.slow_var_true(+funcs: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +st: Cr.Cir.State,
+def s.slow_dispatch(+funcs: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +st: Cr.Cir.State,
   +L: List<&2, U32>, +rs: List<&2, Hp.Rt>, +fs: List<&2, A.AF>, +chs: List<&2, Hp.Ch>,
   +t: Bk.Term, +ce: U32, +es: List<&2, A.Ag>, +c: U32, +d0: Nat, +b: Nat,
   +hs: {Hp.H(x, st, L, rs, fs, Con{Hp.Ch{ce, es}, chs}) == True{} : Bool},
@@ -1545,8 +1545,10 @@ def s.slow_var_true(+funcs: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +st: Cr.Cir.State,
   +hall: {Hp.V.all.in(Hp.V.cells(U32.to_nat(Lg.St.next(st)), Lg.St.cells(st), c), x, st, L) == True{} : Bool},
   +hb: {Nat.is_le(List.length(&2, Hp.Rt, rs), 64n) == True{} : Bool},
   +hfv: {U32.is_eq(Hp.Fv(Lg.St.cells(st), c), 0) == False{} : Bool},
-  +htag: {Hp.Tg(Lg.St.cells(st), c) == 0 : U32},
-  +hbytes: {Nat.is_le(I.Cells.bytes(Hp.Cx.fi(x), 1n+List.length(&2, U32, L)), b) == True{} : Bool}) ->
+  +hbytes: {Nat.is_le(I.Cells.bytes(Hp.Cx.fi(x), 1n+List.length(&2, U32, L)), b) == True{} : Bool},
+  build: @+hf: {U32.is_eq(Hp.Tg(Lg.St.cells(st), c), Mc.T.var()) == False{} : Bool} ->
+    Lg.Tot.go(funcs, True{}, s.build_body(), s.S0(st, c, ce, U32.from_nat(List.length(&2, A.Ag, es))), b,
+      st2 => P.cp.FPost(x, st, L, rs, fs, chs, t, ce, es, st2), Lg.No)) ->
   Lg.Tot.go(funcs, True{}, s.slow_body(), s.S0(st, c, ce, U32.from_nat(List.length(&2, A.Ag, es))), b,
     st2 => P.cp.FPost(x, st, L, rs, fs, chs, t, ce, es, st2), Lg.No):
   +cl = U32.from_nat(List.length(&2, A.Ag, es))
@@ -1563,14 +1565,35 @@ def s.slow_var_true(+funcs: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +st: Cr.Cir.State,
       Hp.Tg(Lg.St.cells(st), c), Mc.T.var(), etag, {==})
   +bt = U32.is_eq(Hp.Tg(Lg.St.cells(st), c), Mc.T.var())
   +v = Bool.to_u32(bt)
-  +heqT = P.cp.u32_is_eq_of(Hp.Tg(Lg.St.cells(st), c), Mc.T.var(), htag)
   +hbz = P.cp.bool_to_u32_is_zero(bt)
-  +hv1 = Equal.trans(Bool, U32.is_zero(v), Bool.not(bt), False{},
-    Equal.trans(Bool, U32.is_zero(v), U32.is_zero(Bool.to_u32(bt)), Bool.not(bt), {==}, hbz),
-    Equal.trans(Bool, Bool.not(bt), Bool.not(True{}), False{}, Equal.cong(Bool, Bool, z => Bool.not(z), bt, True{}, heqT), {==}))
   -Qf = {sx => P.cp.FPost(x, st, L, rs, fs, chs, t, ce, es, sx) : Cr.Cir.State -> Type}
-  body = s.var_body_proof(funcs, x, st, L, rs, fs, chs, t, ce, es, c, d0, b, hs, hheld, hcell, hall, hb, hfv, htag, hbytes)
   Lg.tot.if.go(funcs, True{}, s.c1(), s.var_body(), s.build_body(), S0, b, Qf, Lg.No, v, hcond,
-    (%Equal.sym(Bool, U32.is_zero(v), False{}, hv1) :
-      Lg.Tot.go(funcs, True{}, Bool.pick(Cr.Cir.Stmt, _, s.build_body(), s.var_body()), S0, b, Qf, Lg.No)
-    body))
+    K.bool.case(bt, Lg.Tot.go(funcs, True{}, Bool.pick(Cr.Cir.Stmt, U32.is_zero(v), s.build_body(), s.var_body()), S0, b, Qf, Lg.No),
+      ht => (
+        +hz = Equal.trans(Bool, U32.is_zero(v), Bool.not(bt), False{}, hbz,
+          Equal.cong(Bool, Bool, z => Bool.not(z), bt, True{}, ht))
+        %Equal.sym(Bool, U32.is_zero(v), False{}, hz) :
+          Lg.Tot.go(funcs, True{}, Bool.pick(Cr.Cir.Stmt, _, s.build_body(), s.var_body()), S0, b, Qf, Lg.No)
+        s.var_body_proof(funcs, x, st, L, rs, fs, chs, t, ce, es, c, d0, b, hs, hheld, hcell, hall, hb, hfv,
+          HpV.agree.u32.cmp.eq(Hp.Tg(Lg.St.cells(st), c), Mc.T.var(), ht), hbytes)),
+      hf => (
+        +hz = Equal.trans(Bool, U32.is_zero(v), Bool.not(bt), True{}, hbz,
+          Equal.cong(Bool, Bool, z => Bool.not(z), bt, False{}, hf))
+        %Equal.sym(Bool, U32.is_zero(v), True{}, hz) :
+          Lg.Tot.go(funcs, True{}, Bool.pick(Cr.Cir.Stmt, _, s.build_body(), s.var_body()), S0, b, Qf, Lg.No)
+        build(hf))))
+
+def R.copy.spec(extra, x, st, L, rs, fs, chs, wt, c, t, ce, es, hs, hc, he, hb):
+  +funcs = R.Funcs(extra)
+  +d = R.Copy.depth(wt)
+  +b = R.Copy.budget(x, L, t, es)
+  +S0 = s.S0(st, c, ce, U32.from_nat(List.length(&2, A.Ag, es)))
+  -Qf = {sx => P.cp.FPost(x, st, L, rs, fs, chs, t, ce, es, sx) : Cr.Cir.State -> Type}
+  P.cp.copy_spec_of(extra, x, st, L, rs, fs, chs, wt, c, t, ce, es, hs, hc, he, hb,
+    hheld => hall => hds => hfv => hv =>
+      +hroom = PR.pr.h_room(x, st, L, rs, fs, Con{Hp.Ch{ce, es}, chs}, hs)
+      +hcell = PR.pr.in_is_cell(x, st, L, c, hroom, s.held_in(x, st, L, c, d, t, hheld))
+      %Equal.sym(Cr.Cir.Stmt, P.cp.fn_body(Mc.Fn.copy_slow()), s.slow_body(), s.body_eq()) :
+        Lg.Tot.go(funcs, True{}, _, S0, b, Qf, Lg.No)
+      s.slow_dispatch(funcs, x, st, L, rs, fs, chs, t, ce, es, c, d, b, hs, hheld, hcell, hall, hb, hfv,
+        s.bytes_budget_le(x, L, t, es), hf => ?TODO))
