@@ -52,6 +52,18 @@ const getSpanFile = (t: unknown, depth = 0): unknown => {
 
 const getErrText = (e: unknown): string => {
   try {
+    // err_show normalizes the entire context, including concrete compiler images.
+    if (QUICK && (e as { $?: string })?.$ === "Err") {
+      const err = e as B.Err;
+      const span = err.spn;
+      const names = B.ctx_scope(err.ctx);
+      const line = span?.file.str.slice(0, span.beg).split("\n").length;
+      const show = (x: B.Expr) => typeof x === "string" ? x :
+        B.term_show(B.term_lower(x, names.length), -1, names, span?.file).slice(0, 1200);
+      return [line && `${line}>| ${span?.file.str.split("\n")[line - 1]}`,
+        "expected " + show(err.exp), err.obs !== undefined && "observed " + show(err.obs)]
+        .filter(Boolean).join("\n");
+    }
     return (e as { $?: string })?.$ === "Err" ? B.err_show(e) : String((e as Error)?.stack ?? e);
   } catch {
     return String(e);
