@@ -5,6 +5,8 @@
 //   REGEX  checks only the defs whose name matches.
 //   --all  also checks imported defs (with REGEX, to pick some).
 //   --quick  print each name before checking it and exit on the first failure.
+//   --keep-going  report all failures with --quick.
+//   --open  list bodyless declarations in the loaded book without checking it.
 //   --changed  select edited definitions since HEAD. Callers still need a full check.
 
 // imports
@@ -86,6 +88,15 @@ const loadBook = async (entry: string): Promise<{ book: Book; nbase: number }> =
 // Mirrors Bend's book_valid: each def is checked against the defs before it, so a later def's
 // body is hidden (v: null) until its turn.
 const checkBook = (book: Book, nbase: number): void => {
+  if (ARGS.includes("--open")) {
+    const open = [...new Set(book.order.slice(nbase))].filter((name) => {
+      const def = book.tlds[name] as (Tld & { b?: boolean; i?: string[] }) | undefined;
+      return def?.$ === "Def" && def.v === null && !def.b && !def.i;
+    });
+    open.forEach((name) => console.log(`OPEN ${name}`));
+    console.log(`Bodyless declarations: ${open.length}. Run preflight for explicit holes.`);
+    return;
+  }
   const changed = ARGS.includes("--changed") ? getChanged(FILE!) : undefined;
   const tlds = book.tlds;
   const last = new Map(book.order.map((k, i) => [k, i]));
@@ -120,7 +131,7 @@ const checkBook = (book: Book, nbase: number): void => {
     console.error("No definitions selected. Check the file without filters.");
     process.exit(2);
   }
-  if (changed !== undefined && counts.fail > 0) process.exit(1);
+  if ((QUICK || changed !== undefined) && counts.fail > 0) process.exit(1);
 };
 
 const checkDef = (
@@ -138,7 +149,7 @@ const checkDef = (
     return { ...acc, ok: acc.ok + 1 };
   } catch (e) {
     console.log(`==== FAIL ${k}\n${getErrText(e).split("\n").slice(0, 200).join("\n")}`);
-    if (QUICK) process.exit(1);
+    if (QUICK && !ARGS.includes("--keep-going")) process.exit(1);
     return { ...acc, fail: acc.fail + 1 };
   }
 };
