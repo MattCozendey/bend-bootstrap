@@ -3,10 +3,12 @@
 // src/Shared/scripts/Verdict.lean on that book: the kernel's Book.check, with all defs checked at
 // once (Book.checkAll). Each failure shows as soon as its def ends, and a status line every
 // STATUS_MS says how far it is and which defs run, longest first. WORK/verdict.log has each event
-// with its time.
+// with its time, and WORK/bend2.log each line of bend -o.
 //
 // A run without FRESH=1 keeps WORK/main.bendtt from an earlier run when what `bend -o` reads
-// (src's .bend files and bend2's) is the same, by WORK/main.bendtt.sha256.
+// (src's .bend files and bend2's) is the same, by WORK/main.bendtt.sha256. Else it lowers by
+// src/Shared/progress.ts, so that its status line names the def that bend2 checks, and the
+// slowest so far.
 //
 //   [THREADS=n] [FRESH=1] bun src/verdict.ts WORK
 //
@@ -88,6 +90,28 @@ const getStatus = (log: string, now: number, since: number): string => {
   );
 };
 
+// how far bend -o is, from its log: what bend2 does now and for how long, and the slowest defs
+const getLowerStatus = (log: string, now: number, since: number): string => {
+  const events = getEvents(log).filter(({ words }) => words[0] === "bend2");
+  const defs = events.filter(({ words }) => words[1] === "def");
+  const last = events.at(-1);
+  const slowest = defs
+    .slice(0, -1)
+    .map(({ at, words }, j) => ({ name: words[4], ms: (defs[j + 1]?.at ?? at) - at }))
+    .sort((a, b) => b.ms - a.ms)
+    .slice(0, SHOWN)
+    .map(({ name, ms }) => `${name} ${getClock(ms)}`)
+    .join(", ");
+  const doing =
+    last === undefined
+      ? "runs (it says nothing on its own)"
+      : last.words[1] === "load"
+        ? `loads file ${events.length}, ${last.words[2]?.replace(/^.*[\\/]/, "")}`
+        : `checks ${Number(last.words[2]) + 1}/${last.words[3]} ${last.words[4]} for ` +
+          getClock(now - last.at);
+  return `[${getClock(now - since)}] bend2 ${doing}${slowest === "" ? "" : `; slowest: ${slowest}`}`;
+};
+
 // the lines of a child's stream, as they come
 const getLines = (stream: ReadableStream<Uint8Array>) =>
   createInterface({ input: Readable.fromWeb(stream as never), crlfDelay: Infinity });
@@ -103,22 +127,28 @@ const getInputsHash = (): string =>
     )
     .digest("hex");
 
-// runs `bend -o`, saying every STATUS_MS that it still runs (it says nothing on its own); gives
-// whether it lowered the whole book
-const lowerBook = async (book: string): Promise<boolean> => {
+// runs `bend -o` (by src/Shared/progress.ts for a forecast): each line of its stderr goes to the
+// log, the ones that progress.ts adds aside also to the screen, and a status line every STATUS_MS;
+// gives whether it lowered the whole book
+const lowerBook = async (book: string, log: string): Promise<boolean> => {
   const since = Date.now();
-  const { cmd, ...options } = getBend(join(REPO, "src/main.bend"), book);
+  writeFileSync(log, "");
+  const cli = FRESH ? undefined : join(REPO, "src/Shared/progress.ts");
+  const { cmd, ...options } = getBend(join(REPO, "src/main.bend"), book, cli);
   const child = Bun.spawn(cmd, { ...options, stderr: "pipe" });
   const timer = setInterval(
-    () => console.log(`[${getClock(Date.now() - since)}] bend -o still runs (bend2's check)`),
+    () => console.log(getLowerStatus(readFileSync(log, "utf8"), Date.now(), since)),
     STATUS_MS,
   );
-  const said = await new Response(child.stderr).text();
+  for await (const line of getLines(child.stderr)) {
+    appendFileSync(log, `${Date.now()} ${line}\n`);
+    if (!line.startsWith("bend2 ")) console.error(line);
+  }
   const code = await child.exited;
   clearInterval(timer);
-  process.stderr.write(said);
+  console.log(getLowerStatus(readFileSync(log, "utf8"), Date.now(), since));
   console.log(`[${getClock(Date.now() - since)}] bend -o ended (${code})`);
-  return code === 0 && !said.includes(OUT_OF_SCOPE);
+  return code === 0 && !readFileSync(log, "utf8").includes(OUT_OF_SCOPE);
 };
 
 // runs Verdict.lean on the book: its events go to the log (and an ok def's key to the cache) as
@@ -165,7 +195,7 @@ const stamp = `${book}.sha256`;
 const kept = !FRESH && existsSync(stamp) && readFileSync(stamp, "utf8") === inputs;
 if (kept) console.log(`bend -o: kept ${book}, whose inputs are the same`);
 if (!kept) rmSync(stamp, { force: true });
-if (!kept && !(await lowerBook(book))) process.exit(1);
+if (!kept && !(await lowerBook(book, join(work, "bend2.log")))) process.exit(1);
 if (!kept) writeFileSync(stamp, inputs);
 const { cmd: checkCmd, ...checkOptions } = getBendCheck(join(REPO, "src/main.bend"));
 const bend2 = FRESH
