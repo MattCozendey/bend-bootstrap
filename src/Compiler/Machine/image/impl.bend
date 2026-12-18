@@ -9951,6 +9951,65 @@ def st.start.k(+cs: List<&2, Cr.Cir.Cell>, +i: List<&2, Word(8n)>, +m: U32, +k: 
   +h1 = K.bool.and_l(p1, U32.is_le(Cr.Cir.pages(Cr.Cir.input.at(k)), m), h2)
   img.u32.eq_ok(k, Cr.Wasm.encode.len(Cr.Cir.Cell, cs), h1)
 
+# the bodies' fact of img.start (I.img.start), alone so that the kernel checks it apart
+def st.start.bod(+p: List<&2, Word(8n)>, +ds: List<&2, Bk.Def>, +k: U32, +first: U32,
+  +rd: {Bk.Book.read(p) == Some{ds} : Maybe<List<&2, Bk.Def>>},
+  +small: {Mc.Img.small(p, 0) == True{} : Bool},
+  +hkm: N.Le(1n+U32.to_nat(k), U32.to_nat(67108864)),
+  +hrem: N.Le(st.Fl(ds, 0n), U32.to_nat(k)),
+  lay0: st.Lay(Mc.Img.cells(ds), I.Cx.terms(ds), Cr.Cir.load(Mc.Img.cells(ds), 1, Cr.Cir.Cells.none{}), I.Cx.terms(ds), k, 1)) ->
+  {Hp.ImgOK.bodies(ds, U32.to_nat(k), I.Cx.of(ds, k, first), Cr.Cir.load(Mc.Img.cells(ds), 1, Cr.Cir.Cells.none{}), Mc.I.book()) == True{} : Bool}:
+  +mem = Cr.Cir.load(Mc.Img.cells(ds), 1, Cr.Cir.Cells.none{})
+  +hsm = st.hsm(p, ds, rd, small)
+  +lay_b0 = st.lay.drop(307n, Mc.Img.cells(ds), I.Cx.terms(ds), mem, I.Cx.terms(ds), k, 1, lay0)
+  # the image's cells as CgMeta writes them (each step a kernel-cheap rewrite), so that
+  # no conversion compares Mc.Img.bodies at two spellings of its ids/refs/prims
+  +ids = Hp.CgMeta.ids(ds)
+  +refs = Hp.CgMeta.refs(ds)
+  +prims = Hp.CgMeta.prims(ds)
+  +terms = I.Cx.terms(ds)
+  +lay1 = {(%Hp.CgMeta.cells.eq(ds) : st.Lay(st.Drop(Cr.Cir.Cell, 307n, _), st.Drop(Bk.Term, 307n, terms), mem, terms, k, img.up(307n, 1)); lay_b0) :
+    st.Lay(st.Drop(Cr.Cir.Cell, 307n, Mc.Img.prefix(Mc.Img.trie.find(refs, Pg.Program.name.main()), Mc.Img.bodies(ds, Hp.CgMeta.es(ds), ids, refs, prims))),
+      st.Drop(Bk.Term, 307n, terms), mem, terms, k, img.up(307n, 1))}
+  +lay2 : st.Lay(Mc.Img.bodies(ds, Hp.CgMeta.es(ds), ids, refs, prims), I.Cx.bodies(ds), mem, terms, k, Mc.I.book()) = lay1
+  +lay3 = {(%Hp.CgMeta.es.eq(ds) : st.Lay(Mc.Img.bodies(ds, _, ids, refs, prims), I.Cx.bodies(ds), mem, terms, k, Mc.I.book()); lay2) :
+    st.Lay(Mc.Img.bodies(ds, Mc.Img.defs(ds, Mc.I.book()), ids, refs, prims), I.Cx.bodies(ds), mem, terms, k, Mc.I.book())}
+  +lay_b = {(%st.bodies.eq(ds, ids, refs, prims, Mc.I.book()) : st.Lay(_, I.Cx.bodies(ds), mem, terms, k, Mc.I.book()); lay3) :
+    st.Lay(st.bodies.rec(ds, ids, refs, prims, Mc.I.book(), Nil{}), I.Cx.bodies(ds), mem, terms, k, Mc.I.book())}
+  +refs0 = Mc.Img.refs(Mc.Img.defs(ds, Mc.I.book()), Mc.Img.Trie.none{})
+  +erefs : {refs == refs0 : Mc.Img.Trie} =
+    Equal.trans(Mc.Img.Trie, refs, Mc.Img.refs(Hp.CgMeta.es(ds), Mc.Img.Trie.none{}), refs0, Hp.CgMeta.refs.eq(ds),
+      Equal.cong(List<&2, Mc.Img.Def>, Mc.Img.Trie, z => Mc.Img.refs(z, Mc.Img.Trie.none{}), Hp.CgMeta.es(ds),
+        Mc.Img.defs(ds, Mc.I.book()), Hp.CgMeta.es.eq(ds)))
+  +eprims : {prims == Mc.Img.prims(ds, refs0) : Mc.Img.Trie} =
+    Equal.trans(Mc.Img.Trie, prims, Mc.Img.prims(ds, refs), Mc.Img.prims(ds, refs0), Hp.CgMeta.prims.eq(ds),
+      Equal.cong(Mc.Img.Trie, Mc.Img.Trie, z => Mc.Img.prims(ds, z), refs, refs0, erefs))
+  st.bodies(ds, ds, ids, refs, prims, Hp.CgMeta.ids.eq(ds), erefs, eprims, k, first, mem, 67108864, 67108863, hkm,
+    st.nlen.known(ds, hsm), Mc.I.book(), lay_b, Unit{}, hrem, st.allin.known(Mc.Img.names.defs(ds)), st.vb.read(p, ds, rd, small),
+    img.cg.start(ds, k, first))
+
+# img.start's ImgOK from its five facts (I.img.start), alone for the kernel
+def st.start.fin(+ds: List<&2, Bk.Def>, +k: U32, +first: U32,
+  +h307b: {U32.is_le(307, k) == True{} : Bool},
+  +hfix: {Hp.ImgOK.fixed(U32.to_nat(k), I.Cx.of(ds, k, first), Cr.Cir.load(Mc.Img.cells(ds), 1, Cr.Cir.Cells.none{})) == True{} : Bool},
+  +hbyt: {Hp.ImgOK.bytes(256n, 0, Cr.Cir.load(Mc.Img.cells(ds), 1, Cr.Cir.Cells.none{})) == True{} : Bool},
+  +htbl: {Hp.ImgOK.table(Mc.Img.table([]), Cr.Cir.load(Mc.Img.cells(ds), 1, Cr.Cir.Cells.none{}), Mc.I.table()) == True{} : Bool},
+  +hbod: {Hp.ImgOK.bodies(ds, U32.to_nat(k), I.Cx.of(ds, k, first), Cr.Cir.load(Mc.Img.cells(ds), 1, Cr.Cir.Cells.none{}), Mc.I.book()) == True{} : Bool}) ->
+  {Hp.ImgOK(I.Cx.of(ds, k, first), Cr.Cir.load(Mc.Img.cells(ds), 1, Cr.Cir.Cells.none{})) == True{} : Bool}:
+  +mem = Cr.Cir.load(Mc.Img.cells(ds), 1, Cr.Cir.Cells.none{})
+  +x = I.Cx.of(ds, k, first)
+  +eim : {k == Hp.Cx.im(x) : U32} = {==}
+  +eds : {ds == Hp.Cx.ds(x) : List<&2, Bk.Def>} = {==}
+  Hp.ImgOK.fold(x, mem,
+    (%eim : {U32.is_le(307, _) && Hp.ImgOK.fixed(U32.to_nat(_), x, mem) && Hp.ImgOK.bytes(256n, 0, mem) &&
+        Hp.ImgOK.table(Mc.Img.table([]), mem, Mc.I.table()) && Hp.ImgOK.bodies(Hp.Cx.ds(x), U32.to_nat(_), x, mem, Mc.I.book()) == True{} : Bool};
+     %eds : {U32.is_le(307, k) && Hp.ImgOK.fixed(U32.to_nat(k), x, mem) && Hp.ImgOK.bytes(256n, 0, mem) &&
+        Hp.ImgOK.table(Mc.Img.table([]), mem, Mc.I.table()) && Hp.ImgOK.bodies(_, U32.to_nat(k), x, mem, Mc.I.book()) == True{} : Bool};
+     img.bool.and5_i(U32.is_le(307, k), Hp.ImgOK.fixed(U32.to_nat(k), x, mem),
+       Hp.ImgOK.bytes(256n, 0, mem),
+       Hp.ImgOK.table(Mc.Img.table([]), mem, Mc.I.table()), Hp.ImgOK.bodies(ds, U32.to_nat(k), x, mem, Mc.I.book()),
+       h307b, hfix, hbyt, htbl, hbod)))
+
 def I.img.start(p, ds, i, m, k, len, pg, lim, first, rd, small, s):
   +mem = Cr.Cir.load(Mc.Img.cells(ds), 1, Cr.Cir.Cells.none{})
   +x = I.Cx.of(ds, k, first)
@@ -9971,24 +10030,8 @@ def I.img.start(p, ds, i, m, k, len, pg, lim, first, rd, small, s):
   +hfix = st.fixed(ds, k, first, mem, h307, st.tr.find.refs(Mc.Img.defs(ds, Mc.I.book()), Pg.Program.name.main()), lay0)
   +hbyt = st.bytes(ds, mem, k, lay0)
   +htbl = st.table(ds, mem, k, lay0)
-  +lay_b0 = st.lay.drop(307n, Mc.Img.cells(ds), I.Cx.terms(ds), mem, I.Cx.terms(ds), k, 1, lay0)
-  +lay_b = {(%st.bodies.eq(ds, st.ids(ds), st.refs(ds), st.prims(ds), Mc.I.book()) :
-    st.Lay(_, I.Cx.bodies(ds), mem, I.Cx.terms(ds), k, Mc.I.book()); lay_b0) :
-    st.Lay(st.bodies.rec(ds, st.ids(ds), st.refs(ds), st.prims(ds), Mc.I.book(), Nil{}), I.Cx.bodies(ds), mem, I.Cx.terms(ds), k, Mc.I.book())}
-  +hbod = st.bodies(ds, ds, st.ids(ds), st.refs(ds), st.prims(ds), {==}, {==}, {==}, k, first, mem, 67108864, 67108863, hkm, st.nlen.known(ds, hsm), Mc.I.book(), lay_b,
-    Unit{}, hrem, st.allin.known(Mc.Img.names.defs(ds)), st.vb.read(p, ds, rd, small),
-    img.cg.start(ds, k, first))
-  +eim : {k == Hp.Cx.im(x) : U32} = {==}
-  +eds : {ds == Hp.Cx.ds(x) : List<&2, Bk.Def>} = {==}
-  Hp.ImgOK.fold(x, mem,
-    (%eim : {U32.is_le(307, _) && Hp.ImgOK.fixed(U32.to_nat(_), x, mem) && Hp.ImgOK.bytes(256n, 0, mem) &&
-        Hp.ImgOK.table(Mc.Img.table([]), mem, Mc.I.table()) && Hp.ImgOK.bodies(Hp.Cx.ds(x), U32.to_nat(_), x, mem, Mc.I.book()) == True{} : Bool};
-     %eds : {U32.is_le(307, k) && Hp.ImgOK.fixed(U32.to_nat(k), x, mem) && Hp.ImgOK.bytes(256n, 0, mem) &&
-        Hp.ImgOK.table(Mc.Img.table([]), mem, Mc.I.table()) && Hp.ImgOK.bodies(_, U32.to_nat(k), x, mem, Mc.I.book()) == True{} : Bool};
-     img.bool.and5_i(U32.is_le(307, k), Hp.ImgOK.fixed(U32.to_nat(k), x, mem),
-       Hp.ImgOK.bytes(256n, 0, mem),
-       Hp.ImgOK.table(Mc.Img.table([]), mem, Mc.I.table()), Hp.ImgOK.bodies(ds, U32.to_nat(k), x, mem, Mc.I.book()),
-       h307b, hfix, hbyt, htbl, hbod)))
+  +hbod = st.start.bod(p, ds, k, first, rd, small, hkm, hrem, lay0)
+  st.start.fin(ds, k, first, h307b, hfix, hbyt, htbl, hbod)
 
 # n registers of 0
 def img.rep_len(n: Nat) -> {List.length(&2, U32, List.replicate(U32, n, 0)) == n : Nat}:
