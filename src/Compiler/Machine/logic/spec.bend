@@ -112,9 +112,17 @@ def St.is_cell(+st: Cr.Cir.State, +c: U32) -> Bool:
 
 # the memory limit of st, in bytes: 2^16 x its pages, up to 2^16 pages, as
 # Program.memory counts them (N.mul_D relates the two); 2^16 is N.D(16, 1),
-# so that no check counts to it
+# so that no check counts to it. It matches on st first, so that it stays one
+# stuck term for an abstract st (Lim.unf gives its body)
 def Lim(st: Cr.Cir.State) -> Nat:
-  N.D(16n, U32.to_nat(Wa.Wasm.min(St.limit(st), 65536)))
+  match st:
+    case Cr.Cir.State{_, _, _, _, _, _, _, limit, _, _, _}:
+      N.D(16n, U32.to_nat(Wa.Wasm.min(limit, 65536)))
+
+def Lim.unf(st: Cr.Cir.State) -> {Lim(st) == N.D(16n, U32.to_nat(Wa.Wasm.min(St.limit(st), 65536))) : Nat}:
+  match st:
+    case Cr.Cir.State{_, _, _, _, _, _, _, _, _, _, _}:
+      {==}
 
 # what a run never changes: the limit, the input, first and the image
 type St.Fixed is Data:

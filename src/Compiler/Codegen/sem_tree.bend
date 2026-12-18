@@ -898,7 +898,12 @@ def st.same_fixed_lim(+s1: Cr.Cir.State, +s2: Cr.Cir.State, +h: {SS.SameFixed(s1
     U32.is_eq(Lg.St.first(s2), Lg.St.first(s1)), c)
   +el = st.u32_eq_ok(Lg.St.limit(s2), Lg.St.limit(s1),
     K.bool.and_l(U32.is_eq(Lg.St.limit(s2), Lg.St.limit(s1)), Sd.Name.is_eq(Lg.St.input(s2), Lg.St.input(s1)), g))
-  Equal.cong(U32, Nat, z => N.D(16n, U32.to_nat(Wa.Wasm.min(z, 65536))), Lg.St.limit(s2), Lg.St.limit(s1), el)
+  +L2 = N.D(16n, U32.to_nat(Wa.Wasm.min(Lg.St.limit(s2), 65536)))
+  +L1 = N.D(16n, U32.to_nat(Wa.Wasm.min(Lg.St.limit(s1), 65536)))
+  Equal.trans(Nat, Lg.Lim(s2), L2, Lg.Lim(s1), Lg.Lim.unf(s2),
+    Equal.trans(Nat, L2, L1, Lg.Lim(s1),
+      Equal.cong(U32, Nat, z => N.D(16n, U32.to_nat(Wa.Wasm.min(z, 65536))), Lg.St.limit(s2), Lg.St.limit(s1), el),
+      Equal.sym(Nat, Lg.Lim(s1), L1, Lg.Lim.unf(s1))))
 
 def st.v_same_refl(+m: Cr.Cir.Cells, +c: U32) -> {Hp.V.same(m, m, c) == True{} : Bool}:
   K.bool.and_i(U32.is_eq(Hp.Fd(0n, m, c), Hp.Fd(0n, m, c)) && U32.is_eq(Hp.Fd(2n, m, c), Hp.Fd(2n, m, c)),
