@@ -3645,7 +3645,7 @@ def pr.next_pos(+x: Hp.Cx, +st: Cr.Cir.State, +hfix: {Hp.Fix(x, st) == True{} : 
   +himg = pr.fix_img(x, st, hfix)
   +h4 = K.bool.and_l(U32.is_le(307, Hp.Cx.im(x)) && Hp.ImgOK.fixed(U32.to_nat(Hp.Cx.im(x)), x, Lg.St.cells(st)) &&
     Hp.ImgOK.bytes(256n, 0, Lg.St.cells(st)) && Hp.ImgOK.table(Mc.Img.table([]), Lg.St.cells(st), Mc.I.table()),
-    Hp.ImgOK.bodies(Hp.Cx.ds(x), U32.to_nat(Hp.Cx.im(x)), x, Lg.St.cells(st), Mc.I.book()), himg)
+    Hp.ImgOK.bodies(Hp.Cx.ds(x), U32.to_nat(Hp.Cx.im(x)), x, Lg.St.cells(st), Mc.I.book()), Hp.ImgOK.unf(x, Lg.St.cells(st), himg))
   +h3 = K.bool.and_l(U32.is_le(307, Hp.Cx.im(x)) && Hp.ImgOK.fixed(U32.to_nat(Hp.Cx.im(x)), x, Lg.St.cells(st)) &&
     Hp.ImgOK.bytes(256n, 0, Lg.St.cells(st)),
     Hp.ImgOK.table(Mc.Img.table([]), Lg.St.cells(st), Mc.I.table()), h4)

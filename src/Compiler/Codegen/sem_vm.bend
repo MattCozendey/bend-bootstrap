@@ -4622,9 +4622,9 @@ def vm.img_ok.to_strip(+x: Hp.Cx, +meta: Mc.Img.Trie, +m: Cr.Cir.Cells,
   +q3 = Hp.ImgOK.bytes(256n, 0, ms)
   +q4 = Hp.ImgOK.table(Mc.Img.table([]), ms, Mc.I.table())
   +q5 = Hp.ImgOK.bodies(Hp.Cx.ds(x), g, x, ms, Mc.I.book())
-  vm.and_i(p1 && q2 && q3 && q4, q5,
+  Hp.ImgOK.fold(x, ms, vm.and_i(p1 && q2 && q3 && q4, q5,
     vm.and_i(p1 && q2 && q3, q4,
-      vm.and_i(p1 && q2, q3, vm.and_i(p1, q2, h1, g2), g3), g4), g5)
+      vm.and_i(p1 && q2, q3, vm.and_i(p1, q2, h1, g2), g3), g4), g5))
 
 def vm.img_ok.from_strip(+x: Hp.Cx, +meta: Mc.Img.Trie, +m: Cr.Cir.Cells,
   +rm: RefMetaOk(x, meta, m),
@@ -4637,8 +4637,9 @@ def vm.img_ok.from_strip(+x: Hp.Cx, +meta: Mc.Img.Trie, +m: Cr.Cir.Cells,
   +p3 = Hp.ImgOK.bytes(256n, 0, ms)
   +p4 = Hp.ImgOK.table(Mc.Img.table([]), ms, Mc.I.table())
   +p5 = Hp.ImgOK.bodies(Hp.Cx.ds(x), g, x, ms, Mc.I.book())
-  +h1234 = vm.and_l(p1 && p2 && p3 && p4, p5, h)
-  +h5 = vm.and_r(p1 && p2 && p3 && p4, p5, h)
+  +hu = Hp.ImgOK.unf(x, ms, h)
+  +h1234 = vm.and_l(p1 && p2 && p3 && p4, p5, hu)
+  +h5 = vm.and_r(p1 && p2 && p3 && p4, p5, hu)
   +h123 = vm.and_l(p1 && p2 && p3, p4, h1234)
   +h4 = vm.and_r(p1 && p2 && p3, p4, h1234)
   +h12 = vm.and_l(p1 && p2, p3, h123)

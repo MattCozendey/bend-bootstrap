@@ -846,7 +846,7 @@ def in.img_307(+x: Hp.Cx, +m: Cr.Cir.Cells, +h: {Hp.ImgOK(x, m) == True{} : Bool
   +a3 = Hp.ImgOK.bytes(256n, 0, m)
   +a4 = Hp.ImgOK.table(Mc.Img.table([]), m, Mc.I.table())
   +a5 = Hp.ImgOK.bodies(Hp.Cx.ds(x), U32.to_nat(Hp.Cx.im(x)), x, m, Mc.I.book())
-  K.bool.and_l(a1, a2, K.bool.and_l(a1 && a2, a3, K.bool.and_l(a1 && a2 && a3, a4, K.bool.and_l(a1 && a2 && a3 && a4, a5, h))))
+  K.bool.and_l(a1, a2, K.bool.and_l(a1 && a2, a3, K.bool.and_l(a1 && a2 && a3, a4, K.bool.and_l(a1 && a2 && a3 && a4, a5, Hp.ImgOK.unf(x, m, h)))))
 
 def in.img_fixed(+x: Hp.Cx, +m: Cr.Cir.Cells, +h: {Hp.ImgOK(x, m) == True{} : Bool}) ->
   {Hp.ImgOK.fixed(U32.to_nat(Hp.Cx.im(x)), x, m) == True{} : Bool}:
@@ -855,7 +855,7 @@ def in.img_fixed(+x: Hp.Cx, +m: Cr.Cir.Cells, +h: {Hp.ImgOK(x, m) == True{} : Bo
   +a3 = Hp.ImgOK.bytes(256n, 0, m)
   +a4 = Hp.ImgOK.table(Mc.Img.table([]), m, Mc.I.table())
   +a5 = Hp.ImgOK.bodies(Hp.Cx.ds(x), U32.to_nat(Hp.Cx.im(x)), x, m, Mc.I.book())
-  K.bool.and_r(a1, a2, K.bool.and_l(a1 && a2, a3, K.bool.and_l(a1 && a2 && a3, a4, K.bool.and_l(a1 && a2 && a3 && a4, a5, h))))
+  K.bool.and_r(a1, a2, K.bool.and_l(a1 && a2, a3, K.bool.and_l(a1 && a2 && a3, a4, K.bool.and_l(a1 && a2 && a3 && a4, a5, Hp.ImgOK.unf(x, m, h)))))
 
 def in.img_bytes(+x: Hp.Cx, +m: Cr.Cir.Cells, +h: {Hp.ImgOK(x, m) == True{} : Bool}) ->
   {Hp.ImgOK.bytes(256n, 0, m) == True{} : Bool}:
@@ -864,7 +864,7 @@ def in.img_bytes(+x: Hp.Cx, +m: Cr.Cir.Cells, +h: {Hp.ImgOK(x, m) == True{} : Bo
   +a3 = Hp.ImgOK.bytes(256n, 0, m)
   +a4 = Hp.ImgOK.table(Mc.Img.table([]), m, Mc.I.table())
   +a5 = Hp.ImgOK.bodies(Hp.Cx.ds(x), U32.to_nat(Hp.Cx.im(x)), x, m, Mc.I.book())
-  K.bool.and_r(a1 && a2, a3, K.bool.and_l(a1 && a2 && a3, a4, K.bool.and_l(a1 && a2 && a3 && a4, a5, h)))
+  K.bool.and_r(a1 && a2, a3, K.bool.and_l(a1 && a2 && a3, a4, K.bool.and_l(a1 && a2 && a3 && a4, a5, Hp.ImgOK.unf(x, m, h))))
 
 def in.img_fixed_nil(+g: Nat, +x: Hp.Cx, +m: Cr.Cir.Cells, +h: {Hp.ImgOK.fixed(g, x, m) == True{} : Bool}) ->
   {Hp.ImgOK.at(g, x, m, Mc.I.nil(), Pg.Program.bytes([])) == True{} : Bool}:

@@ -4178,7 +4178,7 @@ def cl.imgok_im_le(+x: Hp.Cx, +m: Cr.Cir.Cells, +h: {Hp.ImgOK(x, m) == True{} : 
   +a2 = Hp.ImgOK.fixed(U32.to_nat(Hp.Cx.im(x)), x, m)
   +a3 = Hp.ImgOK.bytes(256n, 0, m)
   +a4 = Hp.ImgOK.table(Mc.Img.table([]), m, Mc.I.table())
-  +h1 = K.bool.and_l(a1 && a2 && a3 && a4, Hp.ImgOK.bodies(Hp.Cx.ds(x), U32.to_nat(Hp.Cx.im(x)), x, m, Mc.I.book()), h)
+  +h1 = K.bool.and_l(a1 && a2 && a3 && a4, Hp.ImgOK.bodies(Hp.Cx.ds(x), U32.to_nat(Hp.Cx.im(x)), x, m, Mc.I.book()), Hp.ImgOK.unf(x, m, h))
   +h2 = K.bool.and_l(a1 && a2 && a3, a4, h1)
   +h3 = K.bool.and_l(a1 && a2, a3, h2)
   K.bool.and_l(a1, a2, h3)
@@ -11495,7 +11495,7 @@ def cl.imgok_fixed(+x: Hp.Cx, +m: Cr.Cir.Cells, +h: {Hp.ImgOK(x, m) == True{} : 
       K.bool.and_l(U32.is_le(307, Hp.Cx.im(x)) && Hp.ImgOK.fixed(U32.to_nat(Hp.Cx.im(x)), x, m) && Hp.ImgOK.bytes(256n, 0, m),
         Hp.ImgOK.table(Mc.Img.table([]), m, Mc.I.table()),
         K.bool.and_l(U32.is_le(307, Hp.Cx.im(x)) && Hp.ImgOK.fixed(U32.to_nat(Hp.Cx.im(x)), x, m) && Hp.ImgOK.bytes(256n, 0, m) &&
-          Hp.ImgOK.table(Mc.Img.table([]), m, Mc.I.table()), Hp.ImgOK.bodies(Hp.Cx.ds(x), U32.to_nat(Hp.Cx.im(x)), x, m, Mc.I.book()), h))))
+          Hp.ImgOK.table(Mc.Img.table([]), m, Mc.I.table()), Hp.ImgOK.bodies(Hp.Cx.ds(x), U32.to_nat(Hp.Cx.im(x)), x, m, Mc.I.book()), Hp.ImgOK.unf(x, m, h)))))
 
 def cl.imgok_bytes(+x: Hp.Cx, +m: Cr.Cir.Cells, +h: {Hp.ImgOK(x, m) == True{} : Bool}) ->
   {Hp.ImgOK.bytes(256n, 0, m) == True{} : Bool}:
@@ -11503,7 +11503,7 @@ def cl.imgok_bytes(+x: Hp.Cx, +m: Cr.Cir.Cells, +h: {Hp.ImgOK(x, m) == True{} : 
     K.bool.and_l(U32.is_le(307, Hp.Cx.im(x)) && Hp.ImgOK.fixed(U32.to_nat(Hp.Cx.im(x)), x, m) && Hp.ImgOK.bytes(256n, 0, m),
       Hp.ImgOK.table(Mc.Img.table([]), m, Mc.I.table()),
       K.bool.and_l(U32.is_le(307, Hp.Cx.im(x)) && Hp.ImgOK.fixed(U32.to_nat(Hp.Cx.im(x)), x, m) && Hp.ImgOK.bytes(256n, 0, m) &&
-        Hp.ImgOK.table(Mc.Img.table([]), m, Mc.I.table()), Hp.ImgOK.bodies(Hp.Cx.ds(x), U32.to_nat(Hp.Cx.im(x)), x, m, Mc.I.book()), h)))
+        Hp.ImgOK.table(Mc.Img.table([]), m, Mc.I.table()), Hp.ImgOK.bodies(Hp.Cx.ds(x), U32.to_nat(Hp.Cx.im(x)), x, m, Mc.I.book()), Hp.ImgOK.unf(x, m, h))))
 
 def cl.img_in_nz_le(+x: Hp.Cx, +c: U32, +h307: {U32.is_le(307, Hp.Cx.im(x)) == True{} : Bool},
   +hin: {Hp.ImgOK.in(x, c) == True{} : Bool}) ->

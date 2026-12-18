@@ -2140,7 +2140,7 @@ def dec.imgok_307(+x: Hp.Cx, +m: Cr.Cir.Cells, +h: {Hp.ImgOK(x, m) == True{} : B
   +p3 = Hp.ImgOK.bytes(256n, 0, m)
   +p4 = Hp.ImgOK.table(Mc.Img.table([]), m, Mc.I.table())
   +p5 = Hp.ImgOK.bodies(Hp.Cx.ds(x), U32.to_nat(Hp.Cx.im(x)), x, m, Mc.I.book())
-  +a = K.bool.and_l(p1 && p2 && p3 && p4, p5, h)
+  +a = K.bool.and_l(p1 && p2 && p3 && p4, p5, Hp.ImgOK.unf(x, m, h))
   +b = K.bool.and_l(p1 && p2 && p3, p4, a)
   +c = K.bool.and_l(p1 && p2, p3, b)
   K.bool.and_l(p1, p2, c)

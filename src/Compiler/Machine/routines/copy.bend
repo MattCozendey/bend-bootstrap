@@ -4017,7 +4017,7 @@ def cp.fix_im_ge_307(+x: Hp.Cx, +st: Cr.Cir.State, +h: {Hp.Fix(x, st) == True{} 
         Hp.ImgOK.bytes(256n, 0, Lg.St.cells(st)), Hp.ImgOK.table(Mc.Img.table([]), Lg.St.cells(st), Mc.I.table()),
         K.bool.and_l(U32.is_le(307, Hp.Cx.im(x)) && Hp.ImgOK.fixed(U32.to_nat(Hp.Cx.im(x)), x, Lg.St.cells(st)) &&
           Hp.ImgOK.bytes(256n, 0, Lg.St.cells(st)) && Hp.ImgOK.table(Mc.Img.table([]), Lg.St.cells(st), Mc.I.table()),
-          Hp.ImgOK.bodies(Hp.Cx.ds(x), U32.to_nat(Hp.Cx.im(x)), x, Lg.St.cells(st), Mc.I.book()), him))))
+          Hp.ImgOK.bodies(Hp.Cx.ds(x), U32.to_nat(Hp.Cx.im(x)), x, Lg.St.cells(st), Mc.I.book()), Hp.ImgOK.unf(x, Lg.St.cells(st), him)))))
 
 def cp.cmp_ne_of_gt(c: Cmp, +h: {Cmp.is_gt(c) == True{} : Bool}) -> {Cmp.is_eq(c) == False{} : Bool}:
   match c:

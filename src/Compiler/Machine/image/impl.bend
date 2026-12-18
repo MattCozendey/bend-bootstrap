@@ -778,7 +778,7 @@ def img.table.of(+m: Cr.Cir.Cells, +t: U32, +ht: {U32.is_lt(t, 25) == True{} : B
 def I.img.table(x, m, t, h, ht):
   +htbl = img.bool.and5_4(U32.is_le(307, Hp.Cx.im(x)), Hp.ImgOK.fixed(U32.to_nat(Hp.Cx.im(x)), x, m),
     Hp.ImgOK.bytes(256n, 0, m), Hp.ImgOK.table(Mc.Img.table([]), m, Mc.I.table()),
-    Hp.ImgOK.bodies(Hp.Cx.ds(x), U32.to_nat(Hp.Cx.im(x)), x, m, Mc.I.book()), h)
+    Hp.ImgOK.bodies(Hp.Cx.ds(x), U32.to_nat(Hp.Cx.im(x)), x, m, Mc.I.book()), Hp.ImgOK.unf(x, m, h))
   +hn = img.u32.lt_le(t, 25, ht)
   img.table.of(m, t, ht, img.table.get(Mc.Img.table([]), U32.to_nat(t), m, Mc.I.table(), htbl, hn))
 
@@ -828,7 +828,7 @@ def I.img.ref(x, m, k, h):
   img.ref.go(Hp.Cx.ds(x), x, m, k, Mc.I.book(),
     img.bool.and5_5(U32.is_le(307, Hp.Cx.im(x)), Hp.ImgOK.fixed(U32.to_nat(Hp.Cx.im(x)), x, m),
       Hp.ImgOK.bytes(256n, 0, m), Hp.ImgOK.table(Mc.Img.table([]), m, Mc.I.table()),
-      Hp.ImgOK.bodies(Hp.Cx.ds(x), U32.to_nat(Hp.Cx.im(x)), x, m, Mc.I.book()), h))
+      Hp.ImgOK.bodies(Hp.Cx.ds(x), U32.to_nat(Hp.Cx.im(x)), x, m, Mc.I.book()), Hp.ImgOK.unf(x, m, h)))
 
 # The image's cg facts (Hp.ImgOK.cg)
 # ---------------------------------
@@ -1895,7 +1895,7 @@ def I.img.frame(x, m, m2, h, a):
   +im = Hp.Cx.im(x)
   +g = U32.to_nat(im)
   +h307b = img.bool.and5_1(U32.is_le(307, im), Hp.ImgOK.fixed(g, x, m), Hp.ImgOK.bytes(256n, 0, m),
-    Hp.ImgOK.table(Mc.Img.table([]), m, Mc.I.table()), Hp.ImgOK.bodies(Hp.Cx.ds(x), g, x, m, Mc.I.book()), h)
+    Hp.ImgOK.table(Mc.Img.table([]), m, Mc.I.table()), Hp.ImgOK.bodies(Hp.Cx.ds(x), g, x, m, Mc.I.book()), Hp.ImgOK.unf(x, m, h))
   +h307 = img.u32.le_le(307, im, h307b)
   +hg = N.le_trans(1n, 307n, g, Unit{}, h307)
   +hnlt = img.u32.nlt_of_le(im, 307, h307)
@@ -1910,20 +1910,20 @@ def I.img.frame(x, m, m2, h, a):
   +ha2 = img.bool.and3_3(I.ImgOK.agree.go(282n, 1, m, m2), I.ImgOK.agree.tbl(25n, Mc.I.table(), m, m2),
     I.ImgOK.agree.go(Nat.sub(g, 307n), Mc.I.book(), m, m2), ha)
   +hf = img.bool.and5_2(U32.is_le(307, im), Hp.ImgOK.fixed(g, x, m), Hp.ImgOK.bytes(256n, 0, m),
-    Hp.ImgOK.table(Mc.Img.table([]), m, Mc.I.table()), Hp.ImgOK.bodies(Hp.Cx.ds(x), g, x, m, Mc.I.book()), h)
+    Hp.ImgOK.table(Mc.Img.table([]), m, Mc.I.table()), Hp.ImgOK.bodies(Hp.Cx.ds(x), g, x, m, Mc.I.book()), Hp.ImgOK.unf(x, m, h))
   +hby = img.bool.and5_3(U32.is_le(307, im), Hp.ImgOK.fixed(g, x, m), Hp.ImgOK.bytes(256n, 0, m),
-    Hp.ImgOK.table(Mc.Img.table([]), m, Mc.I.table()), Hp.ImgOK.bodies(Hp.Cx.ds(x), g, x, m, Mc.I.book()), h)
+    Hp.ImgOK.table(Mc.Img.table([]), m, Mc.I.table()), Hp.ImgOK.bodies(Hp.Cx.ds(x), g, x, m, Mc.I.book()), Hp.ImgOK.unf(x, m, h))
   +ht = img.bool.and5_4(U32.is_le(307, im), Hp.ImgOK.fixed(g, x, m), Hp.ImgOK.bytes(256n, 0, m),
-    Hp.ImgOK.table(Mc.Img.table([]), m, Mc.I.table()), Hp.ImgOK.bodies(Hp.Cx.ds(x), g, x, m, Mc.I.book()), h)
+    Hp.ImgOK.table(Mc.Img.table([]), m, Mc.I.table()), Hp.ImgOK.bodies(Hp.Cx.ds(x), g, x, m, Mc.I.book()), Hp.ImgOK.unf(x, m, h))
   +hb = img.bool.and5_5(U32.is_le(307, im), Hp.ImgOK.fixed(g, x, m), Hp.ImgOK.bytes(256n, 0, m),
-    Hp.ImgOK.table(Mc.Img.table([]), m, Mc.I.table()), Hp.ImgOK.bodies(Hp.Cx.ds(x), g, x, m, Mc.I.book()), h)
-  img.bool.and5_i(U32.is_le(307, im), Hp.ImgOK.fixed(g, x, m2), Hp.ImgOK.bytes(256n, 0, m2),
+    Hp.ImgOK.table(Mc.Img.table([]), m, Mc.I.table()), Hp.ImgOK.bodies(Hp.Cx.ds(x), g, x, m, Mc.I.book()), Hp.ImgOK.unf(x, m, h))
+  Hp.ImgOK.fold(x, m2, img.bool.and5_i(U32.is_le(307, im), Hp.ImgOK.fixed(g, x, m2), Hp.ImgOK.bytes(256n, 0, m2),
     Hp.ImgOK.table(Mc.Img.table([]), m2, Mc.I.table()), Hp.ImgOK.bodies(Hp.Cx.ds(x), g, x, m2, Mc.I.book()),
     h307b,
     img.frame.fixed(g, x, m, m2, h307, hg, ha1, ha2, hf),
     img.frame.bytes(256n, 0, Mc.I.cache(), m, m2, {==}, img.agree.go.drop(26n, 256n, 1, m, m2, ha1), hby),
     img.frame.table(Mc.Img.table([]), m, m2, Mc.I.table(), hat, ht),
-    img.frame.bodies(Hp.Cx.ds(x), g, x, m, m2, Mc.I.book(), h307, hg, ha1, ha2, hb))
+    img.frame.bodies(Hp.Cx.ds(x), g, x, m, m2, Mc.I.book(), h307, hg, ha1, ha2, hb)))
 
 # Proof of img.start
 # ------------------
@@ -10066,4 +10066,4 @@ def img.cg.of_imgok(+x: Hp.Cx, +m: Cr.Cir.Cells, +h: {Hp.ImgOK(x, m) == True{} :
   +g = U32.to_nat(Hp.Cx.im(x))
   img.cg.of_bodies(Hp.Cx.ds(x), g, x, m, Mc.I.book(),
     img.bool.and5_5(U32.is_le(307, Hp.Cx.im(x)), Hp.ImgOK.fixed(g, x, m), Hp.ImgOK.bytes(256n, 0, m),
-      Hp.ImgOK.table(Mc.Img.table([]), m, Mc.I.table()), Hp.ImgOK.bodies(Hp.Cx.ds(x), g, x, m, Mc.I.book()), h))
+      Hp.ImgOK.table(Mc.Img.table([]), m, Mc.I.table()), Hp.ImgOK.bodies(Hp.Cx.ds(x), g, x, m, Mc.I.book()), Hp.ImgOK.unf(x, m, h)))

@@ -2059,16 +2059,16 @@ def SI.img_ok.lift(+x: Hp.Cx, +meta: Mc.Img.Trie, +m0: Cr.Cir.Cells, +m1: Cr.Cir
   +g = U32.to_nat(Hp.Cx.im(x))
   +h1 = IP.img.bool.and5_1(U32.is_le(307, Hp.Cx.im(x)), Hp.ImgOK.fixed(g, x, m0),
     Hp.ImgOK.bytes(256n, 0, m0), Hp.ImgOK.table(Mc.Img.table([]), m0, Mc.I.table()),
-    Hp.ImgOK.bodies(Hp.Cx.ds(x), g, x, m0, Mc.I.book()), him0)
+    Hp.ImgOK.bodies(Hp.Cx.ds(x), g, x, m0, Mc.I.book()), Hp.ImgOK.unf(x, m0, him0))
   +h2 = IP.img.bool.and5_2(U32.is_le(307, Hp.Cx.im(x)), Hp.ImgOK.fixed(g, x, m0),
     Hp.ImgOK.bytes(256n, 0, m0), Hp.ImgOK.table(Mc.Img.table([]), m0, Mc.I.table()),
-    Hp.ImgOK.bodies(Hp.Cx.ds(x), g, x, m0, Mc.I.book()), him0)
+    Hp.ImgOK.bodies(Hp.Cx.ds(x), g, x, m0, Mc.I.book()), Hp.ImgOK.unf(x, m0, him0))
   +h3 = IP.img.bool.and5_3(U32.is_le(307, Hp.Cx.im(x)), Hp.ImgOK.fixed(g, x, m0),
     Hp.ImgOK.bytes(256n, 0, m0), Hp.ImgOK.table(Mc.Img.table([]), m0, Mc.I.table()),
-    Hp.ImgOK.bodies(Hp.Cx.ds(x), g, x, m0, Mc.I.book()), him0)
+    Hp.ImgOK.bodies(Hp.Cx.ds(x), g, x, m0, Mc.I.book()), Hp.ImgOK.unf(x, m0, him0))
   +h5 = IP.img.bool.and5_5(U32.is_le(307, Hp.Cx.im(x)), Hp.ImgOK.fixed(g, x, m0),
     Hp.ImgOK.bytes(256n, 0, m0), Hp.ImgOK.table(Mc.Img.table([]), m0, Mc.I.table()),
-    Hp.ImgOK.bodies(Hp.Cx.ds(x), g, x, m0, Mc.I.book()), him0)
+    Hp.ImgOK.bodies(Hp.Cx.ds(x), g, x, m0, Mc.I.book()), Hp.ImgOK.unf(x, m0, him0))
   IP.img.bool.and5_i(U32.is_le(307, Hp.Cx.im(x)), SS.ImgOK.fixed(g, x, meta, m1),
     Hp.ImgOK.bytes(256n, 0, m1), Hp.ImgOK.table(Mc.Img.table([]), m1, Mc.I.table()),
     SS.ImgOK.bodies(Hp.Cx.ds(x), g, x, meta, m1, Mc.I.book()),

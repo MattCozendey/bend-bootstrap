@@ -788,10 +788,29 @@ def ImgOK.bodies(dl: List<&2, Bk.Def>, +g: Nat, +x: Cx, +m: Cr.Cir.Cells, +at: U
       Bool.not(U32.is_zero(at)) && U32.is_le(at, Cx.im(x)) && ImgOK.at(g, x, m, at, v) &&
         ImgOK.bodies(rest, g, x, m, U32.add(at, Mc.Img.size(v)))
 
-# the image is intact
+# the image is intact. It matches on x first, as ImgOK.cgw does: a proof
+# projects or builds it by ImgOK.unf and ImgOK.fold
 def ImgOK(+x: Cx, +m: Cr.Cir.Cells) -> Bool:
-  U32.is_le(307, Cx.im(x)) && ImgOK.fixed(U32.to_nat(Cx.im(x)), x, m) && ImgOK.bytes(256n, 0, m) &&
-    ImgOK.table(Mc.Img.table([]), m, Mc.I.table()) && ImgOK.bodies(Cx.ds(x), U32.to_nat(Cx.im(x)), x, m, Mc.I.book())
+  match x:
+    case Cx{_, _, _, _, _}:
+      U32.is_le(307, Cx.im(x)) && ImgOK.fixed(U32.to_nat(Cx.im(x)), x, m) && ImgOK.bytes(256n, 0, m) &&
+        ImgOK.table(Mc.Img.table([]), m, Mc.I.table()) && ImgOK.bodies(Cx.ds(x), U32.to_nat(Cx.im(x)), x, m, Mc.I.book())
+
+def ImgOK.unf(+x: Cx, +m: Cr.Cir.Cells, +h: {ImgOK(x, m) == True{} : Bool}) ->
+  {U32.is_le(307, Cx.im(x)) && ImgOK.fixed(U32.to_nat(Cx.im(x)), x, m) && ImgOK.bytes(256n, 0, m) &&
+    ImgOK.table(Mc.Img.table([]), m, Mc.I.table()) && ImgOK.bodies(Cx.ds(x), U32.to_nat(Cx.im(x)), x, m, Mc.I.book()) ==
+    True{} : Bool}:
+  match x:
+    case Cx{_, _, _, _, _}:
+      h
+
+def ImgOK.fold(+x: Cx, +m: Cr.Cir.Cells,
+  +h: {U32.is_le(307, Cx.im(x)) && ImgOK.fixed(U32.to_nat(Cx.im(x)), x, m) && ImgOK.bytes(256n, 0, m) &&
+    ImgOK.table(Mc.Img.table([]), m, Mc.I.table()) && ImgOK.bodies(Cx.ds(x), U32.to_nat(Cx.im(x)), x, m, Mc.I.book()) ==
+    True{} : Bool}) -> {ImgOK(x, m) == True{} : Bool}:
+  match x:
+    case Cx{_, _, _, _, _}:
+      h
 
 # The heap invariant
 # ------------------
