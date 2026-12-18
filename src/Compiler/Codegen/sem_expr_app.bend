@@ -39,6 +39,7 @@ import ./sem_expr_app_eval.bend as SXPE
 import ../Machine/canon/impl.bend as CP
 import ./sem_expr_app_prim.bend as SP
 import ./sem_dtail.bend as DT
+import ./sem_expr_app_gen.bend as SXPG
 
 # split Cg.ebr.spine, keeping the spine's equation
 def sxp.spine(+x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +nregs: Nat, +m0: Cr.Cir.Cells, +ctx: Cg.Cg.Ctx, +env: List<&2, Nat>, +owned: List<&2, Nat>, +nr: Nat, tail: Bool, +e: Bk.Term, +dst: Nat, sp: Cg.Cg.Spine,
@@ -2453,7 +2454,7 @@ def sxp.gen(+x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +nregs
             Cg.Cg.bind_out(Cg.Cg.bind_args(Cg.Cg.eres.args(Cg.Cg.expr(f, ctx, env, Con{nr, owned}, 1n+nr, Cg.Cg.ETask.args{args})),
               ao => Cg.Cg.ebr.gen_args(Cg.Cg.ctx.arity(ctx), owned, nr, args, dst, ao)), oa =>
               Cg.Cg.out.seq_pair(Cg.Cg.ctx.arity(ctx), oh, oa)))):
-  ?TODO
+  SXPG.sxpg.gen(x, meta, extra, nregs, m0, ctx, env, owned, nr, aq, af, ax, dst, f, res, head, args, hsp)
 
 def sxp.case.app(
   +x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +nregs: Nat, +m0: Cr.Cir.Cells, +ctx: Cg.Cg.Ctx, +env: List<&2, Nat>, +owned: List<&2, Nat>, +nr: Nat, +tail: Bool, +aq: Bk.Quan, +af: Bk.Term, +ax: Bk.Term, +dst: Nat, +f: Nat, rec1: SX.sx.Rec(f, x, meta, extra, nregs, m0, ctx), rec2: SX.sx.Rec(f, x, meta, extra, nregs, m0, ctx), kit: @+n:Nat -> SX.sx.Kit(n, x, meta, extra, m0, ctx)
