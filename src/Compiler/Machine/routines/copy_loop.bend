@@ -13746,8 +13746,33 @@ def lp.t.tail(+funcs: List<&2, Cr.Cir.Func>, +e: lp.E, +cj: Nat, +a5: U32, +a7: 
 def lp.t.c2(+M: Cr.Cir.Cells, +r: U32, +fr: U32) -> Cr.Cir.Cell:
   Cr.Cir.Cell.set(1n, Cr.Cir.Cell.set(0n, Cr.Cir.Cells.get(M, r), 46), fr)
 
+# the cells at the end: it matches on e first, so that it stays one stuck term
+# for an abstract e (lp.t.mF.unf gives its body)
 def lp.t.mF(+e: lp.E, +m: Cr.Cir.Cells, +a12: U32, +a13: U32, +fr: U32) -> Cr.Cir.Cells:
-  Cr.Cir.Cells.set(lp.f.Mf(m, lp.croot(e), a12, a13), lp.croot(e), lp.t.c2(lp.f.Mf(m, lp.croot(e), a12, a13), lp.croot(e), fr))
+  match e:
+    case lp.E{_, _, _, _, _, _, _, _, _, _, _, _}:
+      Cr.Cir.Cells.set(lp.f.Mf(m, lp.croot(e), a12, a13), lp.croot(e), lp.t.c2(lp.f.Mf(m, lp.croot(e), a12, a13), lp.croot(e), fr))
+
+def lp.t.mF.unf(+e: lp.E, +m: Cr.Cir.Cells, +a12: U32, +a13: U32, +fr: U32) ->
+  {lp.t.mF(e, m, a12, a13, fr) ==
+    Cr.Cir.Cells.set(lp.f.Mf(m, lp.croot(e), a12, a13), lp.croot(e), lp.t.c2(lp.f.Mf(m, lp.croot(e), a12, a13), lp.croot(e), fr)) : Cr.Cir.Cells}:
+  match e:
+    case lp.E{_, _, _, _, _, _, _, _, _, _, _, _}:
+      {==}
+
+# the root's release, at any cells M: under the machine's registers, and in the
+# form of the end of the copy
+def lp.t.rel(+e: lp.E, +M: Cr.Cir.Cells, +fr: U32, +nx: U32, +pg: U32) ->
+  {Lg.St.release(lp.Sv(e, M, fr, nx, pg), lp.croot(e)) ==
+    lp.Sv(e, Cr.Cir.Cells.set(M, lp.croot(e), lp.t.c2(M, lp.croot(e), fr)), lp.croot(e), nx, pg) : Cr.Cir.State}:
+  {==}
+
+def lp.t.rel2(+e: lp.E, +M: Cr.Cir.Cells, +v: U32, +cj: Nat, +q5: U32, +q7: U32, +q8: U32, +q9: U32, +q11: U32, +q12: U32,
+  +q13: U32, +fr: U32, +nx: U32, +pg: U32) ->
+  {Lg.St.release(Lg.St.set(lp.St(e, 0, cj, q5, q7, q8, q9, q11, q12, q13, M, fr, nx, pg), 3n, v), lp.croot(e)) ==
+    lp.S(e, List.set(&2, U32, lp.R(e, 0, q5, U32.from_nat(cj), q7, q8, q9, q11, q12, q13), 3n, v),
+      Cr.Cir.Cells.set(M, lp.croot(e), lp.t.c2(M, lp.croot(e), fr)), lp.croot(e), nx, pg) : Cr.Cir.State}:
+  {==}
 
 # only the root changes
 def lp.t.gne(+e: lp.E, +m: Cr.Cir.Cells, +a12: U32, +a13: U32, +fr: U32, +z: U32,
@@ -13755,7 +13780,10 @@ def lp.t.gne(+e: lp.E, +m: Cr.Cir.Cells, +a12: U32, +a13: U32, +fr: U32, +z: U32
   {Cr.Cir.Cells.get(lp.t.mF(e, m, a12, a13, fr), z) == Cr.Cir.Cells.get(m, z) : Cr.Cir.Cell}:
   +r = lp.croot(e)
   +Mf = lp.f.Mf(m, r, a12, a13)
-  Equal.trans(Cr.Cir.Cell, Cr.Cir.Cells.get(lp.t.mF(e, m, a12, a13, fr), z), Cr.Cir.Cells.get(Mf, z), Cr.Cir.Cells.get(m, z),
+  +B = Cr.Cir.Cells.set(Mf, r, lp.t.c2(Mf, r, fr))
+  %Equal.sym(Cr.Cir.Cells, lp.t.mF(e, m, a12, a13, fr), B, lp.t.mF.unf(e, m, a12, a13, fr)) :
+    {Cr.Cir.Cells.get(_, z) == Cr.Cir.Cells.get(m, z) : Cr.Cir.Cell}
+  Equal.trans(Cr.Cir.Cell, Cr.Cir.Cells.get(B, z), Cr.Cir.Cells.get(Mf, z), Cr.Cir.Cells.get(m, z),
     PR.pr.cells_get_set_ne(Mf, r, lp.t.c2(Mf, r, fr), z, hne), lp.f.get_ne(m, r, a12, a13, z, hne))
 
 def lp.t.ne_head(+c: U32, rest: List<&2, U32>, +r: U32, +h: {K.Mem(Con{c, rest}, r) == False{} : Bool}) ->
@@ -13782,7 +13810,9 @@ def lp.t.sf1(+ns: List<&2, U32>, +e: lp.E, +m: Cr.Cir.Cells, +a12: U32, +a13: U3
   +r = lp.croot(e)
   +M1 = lp.f.M1(m, r)
   +Mf = lp.f.Mf(m, r, a12, a13)
-  P.cp.same_f1_trans(ns, m, Mf, lp.t.mF(e, m, a12, a13, fr),
+  +B = Cr.Cir.Cells.set(Mf, r, lp.t.c2(Mf, r, fr))
+  %Equal.sym(Cr.Cir.Cells, lp.t.mF(e, m, a12, a13, fr), B, lp.t.mF.unf(e, m, a12, a13, fr)) : P.cp.SameF1(ns, m, _)
+  P.cp.same_f1_trans(ns, m, Mf, B,
     P.cp.same_f1_trans(ns, m, M1, Mf, P.cp.same_f1_put_not_mem(ns, m, r, Cr.Cir.Cell.set(1n, Cr.Cir.Cells.get(m, r), 1), hn),
       P.cp.same_f1_put_not_mem(ns, M1, r, Cr.Cir.Cell.set(0n, Cr.Cir.Cells.get(M1, r), lp.f.HDR(M1, r, lp.f.V11(m, r, a12, a13))), hn)),
     P.cp.same_f1_put_not_mem(ns, Mf, r, lp.t.c2(Mf, r, fr), hn))
@@ -14282,8 +14312,19 @@ def lp.t.hfin(+e: lp.E, +m: Cr.Cir.Cells, +a12: U32, +a13: U32, +fr: U32, +nx: U
   -AgT = {Hp.Agree(HpC.cnt.rem(LA, r), Mf, mF) == True{} : Bool}
   -StT = {Nat.is_le(R.Stat(sH), R.Stat(svf)) == True{} : Bool}
   +erem = lp.t.rem_la(W, e, hnw)
-  +hroomR : RmT = Pair.fst(RmT, Pair(AgT, StT), P.cp.room_release(x, svf, LA, r, hrf, hmr))
-  +hstR : StT = Pair.snd(AgT, StT, Pair.snd(RmT, Pair(AgT, StT), P.cp.room_release(x, svf, LA, r, hrf, hmr)))
+  # the release's state is sH
+  +BF = Cr.Cir.Cells.set(Mf, r, lp.t.c2(Mf, r, fr))
+  +SR = Lg.St.release(svf, r)
+  +eSB : {SR == lp.Sv(e, BF, r, nx, pg) : Cr.Cir.State} = lp.t.rel(e, Mf, fr, nx, pg)
+  +eSR : {SR == sH : Cr.Cir.State} =
+    (%Equal.sym(Cr.Cir.Cells, mF, BF, lp.t.mF.unf(e, m, a12, a13, fr)) : {SR == lp.Sv(e, _, r, nx, pg) : Cr.Cir.State}; eSB)
+  -RmR = {Hp.Room(x, SR, HpC.cnt.rem(LA, r)) == True{} : Bool}
+  -AgR = {Hp.Agree(HpC.cnt.rem(LA, r), Lg.St.cells(svf), Lg.St.cells(SR)) == True{} : Bool}
+  -StR = {Nat.is_le(R.Stat(SR), R.Stat(svf)) == True{} : Bool}
+  +hroomR : RmT = (%eSR : {Hp.Room(x, _, HpC.cnt.rem(LA, r)) == True{} : Bool};
+    Pair.fst(RmR, Pair(AgR, StR), P.cp.room_release(x, svf, LA, r, hrf, hmr)))
+  +hstR : StT = (%eSR : {Nat.is_le(R.Stat(_), R.Stat(svf)) == True{} : Bool};
+    Pair.snd(AgR, StR, Pair.snd(RmR, Pair(AgR, StR), P.cp.room_release(x, svf, LA, r, hrf, hmr))))
   +hroomF : {Hp.Room(x, sH, Lx) == True{} : Bool} = (%Equal.sym(List<&2, U32>, Lx, HpC.cnt.rem(LA, r), Equal.sym(List<&2, U32>, HpC.cnt.rem(LA, r), Lx, erem)) :
     {Hp.Room(x, sH, _) == True{} : Bool}; hroomR)
   +hfixF = K.bool.and_r(Hp.Part(x, sH, Lx), Hp.Fix(x, sH), hroomF)
@@ -14388,6 +14429,14 @@ def lp.t.hfin(+e: lp.E, +m: Cr.Cir.Cells, +a12: U32, +a13: U32, +fr: U32, +nx: U
     N.le_trans(R.Stat(sH), R.Stat(svf), R.Stat(st0), N.toLe(R.Stat(sH), R.Stat(svf), hstR),
       N.le_trans(R.Stat(svf), R.Stat(sv), R.Stat(st0), lp.f.stat(e, m, fr, nx, pg, r, a12, a13, lp.t.M0(), 0, hhd),
         N.toLe(R.Stat(sv), R.Stat(st0), hst))))
+  # the goal's state, with the cells mF
+  +V2 = Hp.Fd(2n, Mf, r)
+  +RG = List.set(&2, U32, lp.R(e, 0, q5, U32.from_nat(cj), q7, q8, q9, q11, q12, q13), 3n, V2)
+  +RL = Lg.St.release(Lg.St.set(lp.St(e, 0, cj, q5, q7, q8, q9, q11, q12, q13, Mf, fr, nx, pg), 3n, V2), r)
+  %Equal.sym(Cr.Cir.State, RL, lp.S(e, RG, BF, r, nx, pg), lp.t.rel2(e, Mf, V2, cj, q5, q7, q8, q9, q11, q12, q13, fr, nx, pg)) :
+    {P.cp.FOk(x, st0, _, o, L0, Lx, rs, fs, lp.chs(e), lp.t(e), lp.ce(e), lp.es(e)) == True{} : Bool}
+  %lp.t.mF.unf(e, m, a12, a13, fr) :
+    {P.cp.FOk(x, st0, lp.S(e, RG, _, r, nx, pg), o, L0, Lx, rs, fs, lp.chs(e), lp.t(e), lp.ce(e), lp.es(e)) == True{} : Bool}
   P.cp.and6_i(Bool.not(U32.is_zero(o)), Hp.H(x, sH, Lx, rts, fs, chf), Hp.Agree(L0, m0, mF),
     Nat.is_le(List.length(&2, U32, Lx), Nat.add(lL, CC)), R.Hw(st0, sH, Hp.Cx.fi(x), lp.Bmax(e)), Nat.is_le(R.Stat(sH), R.Stat(st0)),
     hnzo, hHF, P.cp.agree_L0_of_same_in(L0, x, m0, mF, hs), hlen, hw, hstF)
