@@ -1080,6 +1080,8 @@ def cp.lit_524288() -> {524288 == U32{N.bit(32n, 19n)} : U32}:
 
 def cp.val_524288() -> {U32.to_nat(524288) == N.D(19n, 1n) : Nat}:
   %Equal.sym(U32, 524288, U32{N.bit(32n, 19n)}, cp.lit_524288()) : {U32.to_nat(_) == N.D(19n, 1n) : Nat}
+  %Equal.sym(Nat, U32.to_nat(U32{N.bit(32n, 19n)}), Word.to_nat(32n, N.bit(32n, 19n)), N.u32_to_nat(N.bit(32n, 19n))) :
+    {_ == N.D(19n, 1n) : Nat}
   N.bit_val(32n, 19n, Unit{})
 
 def cp.u32_shrn_13_lt_w(+w: Word(19n)) -> N.Le(1n+Word.to_nat(32n,
@@ -1116,12 +1118,29 @@ def cp.u32_shrn_13_lt_w(+w: Word(19n)) -> N.Le(1n+Word.to_nat(32n,
     Equal.cong(Nat, Nat, z => 1n+z, Word.to_nat(19n, w), Word.to_nat(32n, w13), Equal.sym(Nat, Word.to_nat(32n, w13), Word.to_nat(19n, w), e)),
     Z.word.lt(19n, w))
 
+# U32.shrn(_, 13n) of a word with 13 high zeros, at an abstract w (on N.Le a
+# conversion would count to 2^19)
+def cp.shrn13.eq(+w: Word(19n)) ->
+  {U32.to_nat(U32.shrn(U32{WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, w}}}}}}}}}}}}}}, 13n)) == Word.to_nat(32n, Word.shr.pad(31n, Word.shr.pad(30n, Word.shr.pad(29n, Word.shr.pad(28n, Word.shr.pad(27n,
+  Word.shr.pad(26n, Word.shr.pad(25n, Word.shr.pad(24n, Word.shr.pad(23n, Word.shr.pad(22n,
+  Word.shr.pad(21n, Word.shr.pad(20n, Word.shr.pad(19n, w)))))))))))))) : Nat}:
+  {==}
+
 def cp.u32_shrn_13_lt(+h: U32) -> {U32.is_lt(U32.shrn(h, 13n), 524288) == True{} : Bool}:
   match h:
     case U32{WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, +w}}}}}}}}}}}}}}:
       +hl = cp.u32_shrn_13_lt_w(w)
       +h2 = N.le_rw_r(1n+U32.to_nat(U32.shrn(U32{WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, w}}}}}}}}}}}}}}, 13n)),
-        N.D(19n, 1n), U32.to_nat(524288), Equal.sym(Nat, U32.to_nat(524288), N.D(19n, 1n), cp.val_524288()), hl)
+        N.D(19n, 1n), U32.to_nat(524288), Equal.sym(Nat, U32.to_nat(524288), N.D(19n, 1n), cp.val_524288()),
+        N.le_rw_l(1n+Word.to_nat(32n, Word.shr.pad(31n, Word.shr.pad(30n, Word.shr.pad(29n, Word.shr.pad(28n, Word.shr.pad(27n,
+  Word.shr.pad(26n, Word.shr.pad(25n, Word.shr.pad(24n, Word.shr.pad(23n, Word.shr.pad(22n,
+  Word.shr.pad(21n, Word.shr.pad(20n, Word.shr.pad(19n, w)))))))))))))), 1n+U32.to_nat(U32.shrn(U32{WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, w}}}}}}}}}}}}}}, 13n)), N.D(19n, 1n),
+          Equal.cong(Nat, Nat, z => 1n+z, Word.to_nat(32n, Word.shr.pad(31n, Word.shr.pad(30n, Word.shr.pad(29n, Word.shr.pad(28n, Word.shr.pad(27n,
+  Word.shr.pad(26n, Word.shr.pad(25n, Word.shr.pad(24n, Word.shr.pad(23n, Word.shr.pad(22n,
+  Word.shr.pad(21n, Word.shr.pad(20n, Word.shr.pad(19n, w)))))))))))))), U32.to_nat(U32.shrn(U32{WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, w}}}}}}}}}}}}}}, 13n)),
+            Equal.sym(Nat, U32.to_nat(U32.shrn(U32{WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, w}}}}}}}}}}}}}}, 13n)), Word.to_nat(32n, Word.shr.pad(31n, Word.shr.pad(30n, Word.shr.pad(29n, Word.shr.pad(28n, Word.shr.pad(27n,
+  Word.shr.pad(26n, Word.shr.pad(25n, Word.shr.pad(24n, Word.shr.pad(23n, Word.shr.pad(22n,
+  Word.shr.pad(21n, Word.shr.pad(20n, Word.shr.pad(19n, w)))))))))))))), cp.shrn13.eq(w))), hl))
       Z.lt.to(U32.shrn(U32{WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, w}}}}}}}}}}}}}}, 13n), 524288, h2)
 
 def cp.lt_inc_le(+a: U32, +b: U32, +h1: {U32.is_lt(a, U32.inc(b)) == True{} : Bool},
