@@ -3919,18 +3919,24 @@ def si.input.comm(+fuel: Nat, +funcs: List<&2, Cr.Cir.Func>, +st: Cr.Cir.State) 
 
 # --- VM MetaPrimOk from MetaLow ---
 
+# MetaPrimOk.entry of a Ref, at an abstract context: its prims are read
+# through CgMeta.prims (Hp.V.prims.eq), so no conversion hashes the prim names
+def si.metaprim.ref(+x: Hp.Cx, +meta: Mc.Img.Trie, +nm: List<&2, Word(8n)>,
+  +e: {U32.and(Mc.Img.trie.find(meta, nm), 255) == Mc.Img.trie.find(Hp.CgMeta.prims(Hp.Cx.ds(x)), nm) : U32}) ->
+  {VM.MetaPrimOk.entry(x, meta, Bk.Term.Ref{nm}) == True{} : Bool}:
+  %Hp.V.prims.eq(Hp.Cx.ds(x)) :
+    {U32.is_zero(U32.and(Mc.Img.trie.find(meta, nm), 255)) ||
+      U32.is_eq(U32.and(Mc.Img.trie.find(meta, nm), 255), Mc.Img.trie.find(_, nm)) == True{} : Bool}
+  K.bool.or_r(U32.is_zero(U32.and(Mc.Img.trie.find(meta, nm), 255)),
+    U32.is_eq(U32.and(Mc.Img.trie.find(meta, nm), 255), Mc.Img.trie.find(Hp.CgMeta.prims(Hp.Cx.ds(x)), nm)),
+    IP.img.u32.eq_of(U32.and(Mc.Img.trie.find(meta, nm), 255), Mc.Img.trie.find(Hp.CgMeta.prims(Hp.Cx.ds(x)), nm), e))
+
 def si.metaprim.entry(+ds: List<&2, Bk.Def>, +meta: Mc.Img.Trie, +k: U32, +first: U32, t: Bk.Term,
   +hlow: SI.MetaLow(SI.prims(ds), meta)) ->
   {VM.MetaPrimOk.entry(I.Cx.of(ds, k, first), meta, t) == True{} : Bool}:
   match t:
     case Bk.Term.Ref{+nm}:
-      +e = IP.img.u32.eq_of(U32.and(Mc.Img.trie.find(meta, nm), 255), Mc.Img.trie.find(SI.prims(ds), nm), si.metalow.at(SI.prims(ds), meta, hlow, nm))
-      +raw = Mc.Img.prims(ds, Mc.Img.refs(Mc.Img.defs(ds, Mc.I.book()), Mc.Img.Trie.none{}))
-      %Equal.sym(Mc.Img.Trie, raw, Hp.CgMeta.prims(ds), Equal.sym(Mc.Img.Trie, Hp.CgMeta.prims(ds), raw, Hp.CgMeta.prims.eq(ds))) :
-        {U32.is_zero(U32.and(Mc.Img.trie.find(meta, nm), 255)) ||
-          U32.is_eq(U32.and(Mc.Img.trie.find(meta, nm), 255), Mc.Img.trie.find(_, nm)) == True{} : Bool}
-      K.bool.or_r(U32.is_zero(U32.and(Mc.Img.trie.find(meta, nm), 255)),
-        U32.is_eq(U32.and(Mc.Img.trie.find(meta, nm), 255), Mc.Img.trie.find(SI.prims(ds), nm)), e)
+      si.metaprim.ref(I.Cx.of(ds, k, first), meta, nm, si.metalow.at(SI.prims(ds), meta, hlow, nm))
     case Bk.Term.Var{_}:
       {==}
     case Bk.Term.Ann{_, _}:
