@@ -80,8 +80,9 @@ def sl.fs(+ds: List<&2, Bk.Def>) -> List<&2, Cg.Cg.Compiled>:
 def sl.extra(+ds: List<&2, Bk.Def>) -> List<&2, Cr.Cir.Func>:
   Con{Cg.Cg.make_dispatch(sl.fs(ds)), Cg.Cg.extract_funcs(sl.fs(ds))}
 
+# Cg.compile's cells as the CgMeta wrappers write it
 def sl.cells(+ds: List<&2, Bk.Def>) -> List<&2, Cr.Cir.Cell>:
-  CgS.Result.cells(Cg.Cg.compile(ds))
+  CgS.Result.cells(Cg.Cg.compile.done(ds, Hp.CgMeta.es(ds), Hp.CgMeta.ids(ds), Hp.CgMeta.refs(ds), Hp.CgMeta.accum(ds)))
 
 # =============================================================================
 # 2. Requests: the data of one committed compiled definition

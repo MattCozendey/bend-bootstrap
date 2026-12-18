@@ -69,35 +69,24 @@ def CgMeta(+ds: List<&2, Bk.Def>) -> Mc.Img.Trie:
 def CgExtra(+ds: List<&2, Bk.Def>) -> List<&2, Cr.Cir.Func>:
   SL.sl.extra(ds)
 
-# CgFuncs and CgCells match on the book first: on a variable book a conversion
-# stops at the call and never unfolds Cg.compile (.eq gives the content)
+# CgFuncs and CgCells are Cg.compile's as the CgMeta wrappers write it: on a
+# variable book a conversion stops at the wrappers and never evaluates the
+# image's tries (.eq rewrites by CgMeta.compile.eq)
 def CgFuncs(+ds: List<&2, Bk.Def>) -> List<&2, Cr.Cir.Func>:
-  match ds:
-    case Nil{}:
-      CgS.Result.funcs(Cg.Cg.compile([]))
-    case Con{+d, +rest}:
-      CgS.Result.funcs(Cg.Cg.compile(Con{d, rest}))
+  CgS.Result.funcs(Cg.Cg.compile.done(ds, Hp.CgMeta.es(ds), Hp.CgMeta.ids(ds), Hp.CgMeta.refs(ds), Hp.CgMeta.accum(ds)))
 
 def CgFuncs.eq(+ds: List<&2, Bk.Def>) -> {CgFuncs(ds) == CgS.Result.funcs(Cg.Cg.compile(ds)) : List<&2, Cr.Cir.Func>}:
-  match ds:
-    case Nil{}:
-      {==}
-    case Con{+d, +rest}:
-      {==}
+  %Equal.sym(Cg.Cg.Result, Cg.Cg.compile(ds), Cg.Cg.compile.done(ds, Hp.CgMeta.es(ds), Hp.CgMeta.ids(ds), Hp.CgMeta.refs(ds), Hp.CgMeta.accum(ds)), Hp.CgMeta.compile.eq(ds)) :
+    {CgFuncs(ds) == CgS.Result.funcs(_) : List<&2, Cr.Cir.Func>}
+  {==}
 
 def CgCells(+ds: List<&2, Bk.Def>) -> List<&2, Cr.Cir.Cell>:
-  match ds:
-    case Nil{}:
-      CgS.Result.cells(Cg.Cg.compile([]))
-    case Con{+d, +rest}:
-      CgS.Result.cells(Cg.Cg.compile(Con{d, rest}))
+  CgS.Result.cells(Cg.Cg.compile.done(ds, Hp.CgMeta.es(ds), Hp.CgMeta.ids(ds), Hp.CgMeta.refs(ds), Hp.CgMeta.accum(ds)))
 
 def CgCells.eq(+ds: List<&2, Bk.Def>) -> {CgCells(ds) == CgS.Result.cells(Cg.Cg.compile(ds)) : List<&2, Cr.Cir.Cell>}:
-  match ds:
-    case Nil{}:
-      {==}
-    case Con{+d, +rest}:
-      {==}
+  %Equal.sym(Cg.Cg.Result, Cg.Cg.compile(ds), Cg.Cg.compile.done(ds, Hp.CgMeta.es(ds), Hp.CgMeta.ids(ds), Hp.CgMeta.refs(ds), Hp.CgMeta.accum(ds)), Hp.CgMeta.compile.eq(ds)) :
+    {CgCells(ds) == CgS.Result.cells(_) : List<&2, Cr.Cir.Cell>}
+  {==}
 
 # Closed 1-arg Cir.result.with wrapper on Cg.Result (keeps checking O(1))
 def CgResult.of(r: Cg.Cg.Result) -> Nat -> List<&2, Word(8n)> -> U32 -> Wa.Wasm.Outcome:
@@ -125,11 +114,7 @@ def CgSt0.eq(+cells: List<&2, Cr.Cir.Cell>, +first: U32, +k: U32, +pg: U32, +lim
   {==}
 
 def cg.cells.sl(+ds: List<&2, Bk.Def>) -> {CgCells(ds) == SL.sl.cells(ds) : List<&2, Cr.Cir.Cell>}:
-  match ds:
-    case Nil{}:
-      {==}
-    case Con{+d, +rest}:
-      {==}
+  {==}
 
 # I.Start on CgCells(ds), moved to an equal cell list
 def cg.start.to(
@@ -1732,13 +1717,19 @@ def cg.encode_len.count(xs: List<&2, Cr.Cir.Cell>, +n: U32) ->
     case Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, rest}}}}}}}}:
       cg.encode_len.count(rest, U32.add(n, 8))
 
+# the same from 0, as Wasm.encode.len writes it (at abstract cells, so that a use
+# never evaluates them)
+def cg.encode_len.count0(+xs: List<&2, Cr.Cir.Cell>) ->
+  {Cr.Wasm.encode.len(Cr.Cir.Cell, xs) == CgCount(List.length(&2, Cr.Cir.Cell, xs), 0) : U32}:
+  cg.encode_len.count(xs, 0)
+
 def cg.encode_len.eq(+ds: List<&2, Bk.Def>) ->
   {Cr.Wasm.encode.len(Cr.Cir.Cell, CgCells(ds)) == Cr.Wasm.encode.len(Cr.Cir.Cell, Mc.Img.cells(ds)) : U32}:
   +c1 = CgCells(ds)
   +c2 = Mc.Img.cells(ds)
   Equal.trans(U32, Cr.Wasm.encode.len(Cr.Cir.Cell, c1), CgCount(List.length(&2, Cr.Cir.Cell, c1), 0),
     Cr.Wasm.encode.len(Cr.Cir.Cell, c2),
-    cg.encode_len.count(c1, 0),
+    cg.encode_len.count0(c1),
     Equal.trans(U32, CgCount(List.length(&2, Cr.Cir.Cell, c1), 0), CgCount(List.length(&2, Cr.Cir.Cell, c2), 0),
       Cr.Wasm.encode.len(Cr.Cir.Cell, c2),
       Equal.cong(Nat, U32, z => CgCount(z, 0), List.length(&2, Cr.Cir.Cell, c1), List.length(&2, Cr.Cir.Cell, c2),
@@ -1746,17 +1737,26 @@ def cg.encode_len.eq(+ds: List<&2, Bk.Def>) ->
           List.length(&2, Cr.Cir.Cell, c2),
           Equal.cong(List<&2, Cr.Cir.Cell>, Nat, z => List.length(&2, Cr.Cir.Cell, z), c1, CgS.Result.cells(Cg.Cg.compile(ds)), CgCells.eq(ds)),
           CgP.cg.cells.len(ds))),
-      Equal.sym(U32, Cr.Wasm.encode.len(Cr.Cir.Cell, c2), CgCount(List.length(&2, Cr.Cir.Cell, c2), 0), cg.encode_len.count(c2, 0))))
+      Equal.sym(U32, Cr.Wasm.encode.len(Cr.Cir.Cell, c2), CgCount(List.length(&2, Cr.Cir.Cell, c2), 0), cg.encode_len.count0(c2))))
+
+# Start reads its cells only by their encoded length (at abstract cells, so that a
+# use never evaluates them)
+def cg.start.len(+c1: List<&2, Cr.Cir.Cell>, +c2: List<&2, Cr.Cir.Cell>, +i: List<&2, Word(8n)>, +m: U32, +k: U32, +len: U32,
+  +pg: U32, +lim: U32, +first: U32,
+  e: {Cr.Wasm.encode.len(Cr.Cir.Cell, c1) == Cr.Wasm.encode.len(Cr.Cir.Cell, c2) : U32},
+  s: {I.Start(c1, i, m, k, len, pg, lim, first) == True{} : Bool}) ->
+  {I.Start(c2, i, m, k, len, pg, lim, first) == True{} : Bool}:
+  %e : {U32.is_eq(k, _) && U32.is_le(Cr.Cir.pages(Cr.Cir.input.at(k)), m) &&
+    U32.is_eq(lim, Wa.Wasm.min(m, 65536)) && I.Mb.is(Wa.Wasm.length32(i), len) &&
+    I.Mb.is(Cr.Cir.alloc.pages(k, len, Cr.Cir.pages(Cr.Cir.input.at(k)), lim), pg) &&
+    U32.is_eq(first, Cr.Cir.first(k, U32.add(Cr.Cir.input.at(k), len))) == True{} : Bool}
+  s
 
 def cg.start.of(
   +ds: List<&2, Bk.Def>, +i: List<&2, Word(8n)>, +m: U32, +k: U32, +len: U32, +pg: U32, +lim: U32, +first: U32,
   s: {I.Start(CgCells(ds), i, m, k, len, pg, lim, first) == True{} : Bool}
 ) -> {I.Start(Mc.Img.cells(ds), i, m, k, len, pg, lim, first) == True{} : Bool}:
-  %cg.encode_len.eq(ds) : {U32.is_eq(k, _) && U32.is_le(Cr.Cir.pages(Cr.Cir.input.at(k)), m) &&
-    U32.is_eq(lim, Wa.Wasm.min(m, 65536)) && I.Mb.is(Wa.Wasm.length32(i), len) &&
-    I.Mb.is(Cr.Cir.alloc.pages(k, len, Cr.Cir.pages(Cr.Cir.input.at(k)), lim), pg) &&
-    U32.is_eq(first, Cr.Cir.first(k, U32.add(Cr.Cir.input.at(k), len))) == True{} : Bool}
-  s
+  cg.start.len(CgCells(ds), Mc.Img.cells(ds), i, m, k, len, pg, lim, first, cg.encode_len.eq(ds), s)
 
 def cg.start.ok(
   +p: List<&2, Word(8n)>, +ds: List<&2, Bk.Def>, +i: List<&2, Word(8n)>, +m: U32, +n: Nat,

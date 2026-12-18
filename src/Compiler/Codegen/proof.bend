@@ -17,6 +17,7 @@ import ../Cir/impl.bend as Cr
 import ../Machine/impl.bend as Mc
 import ../Machine/header/spec.bend as Hs
 import ../Machine/header/impl.bend as Hi
+import ../Machine/heap/spec.bend as Hp
 import ../img_small.bend as ImgS
 import ./impl.bend as C
 import ./spec.bend as S
@@ -447,13 +448,18 @@ def compile.done.cells_len(
 def cg.cells.len(+ds: List<&2, Bk.Def>) ->
   {List.length(&2, Cr.Cir.Cell, S.Result.cells(C.Cg.compile(ds))) ==
    List.length(&2, Cr.Cir.Cell, Mc.Img.cells(ds)) : Nat}:
-  +es = Mc.Img.defs(ds, Mc.I.book())
-  +ids = Mc.Img.ids(Mc.Img.known(Mc.Img.names.defs(ds)), 0, Mc.Img.Trie.none{})
-  +refs = Mc.Img.refs(es, Mc.Img.Trie.none{})
-  +rc = C.Cg.ref_scan.defs(ds, es, Mc.Img.Trie.none{})
-  +prims = Mc.Img.prims(ds, refs)
-  +consts = C.Cg.consts.go(ds, es, Mc.Img.Trie.none{})
-  +res = C.Cg.compile_defs(ds, es, ids, refs, rc, consts, C.Cg.LoopAcc{1, 524288, Mc.Img.Trie.none{}, Mc.Img.Trie.none{}, prims, Nil{}})
+  # by Cg.compile and the image's cells as the CgMeta wrappers write them, so
+  # that no check evaluates the image's tries
+  +es = Hp.CgMeta.es(ds)
+  +ids = Hp.CgMeta.ids(ds)
+  +refs = Hp.CgMeta.refs(ds)
+  +prims = Hp.CgMeta.prims(ds)
+  +res = Hp.CgMeta.accum(ds)
+  +pf = Mc.Img.prefix(Mc.Img.trie.find(refs, Pg.Program.name.main()), Mc.Img.bodies(ds, es, ids, refs, prims))
+  %Equal.sym(C.Cg.Result, C.Cg.compile(ds), C.Cg.compile.done(ds, es, ids, refs, res), Hp.CgMeta.compile.eq(ds)) :
+    {List.length(&2, Cr.Cir.Cell, S.Result.cells(_)) == List.length(&2, Cr.Cir.Cell, Mc.Img.cells(ds)) : Nat}
+  %Equal.sym(List<&2, Cr.Cir.Cell>, Mc.Img.cells(ds), pf, Hp.CgMeta.cells.eq(ds)) :
+    {List.length(&2, Cr.Cir.Cell, S.Result.cells(C.Cg.compile.done(ds, es, ids, refs, res))) == List.length(&2, Cr.Cir.Cell, _) : Nat}
   compile.done.cells_len(ds, es, ids, refs, prims, res)
 
 # Corollary: Codegen's image cells also satisfy img.small.nat (< 2^26 cells)
