@@ -7138,7 +7138,10 @@ def se.hic.agree_w(+x: Hp.Cx, +meta: Mc.Img.Trie, +m: Cr.Cir.Cells, +m2: Cr.Cir.
   +m0 = Hp.ImgOK.img0(x)
   +n2 = Nat.sub(U32.to_nat(Hp.Cx.im(x)), 307n)
   +p = I.ImgOK.agree.go(282n, 1, m, m2) && I.ImgOK.agree.tbl(25n, Mc.I.table(), m, m2) && I.ImgOK.agree.go(n2, Mc.I.book(), m, m2)
-  se.dc.or_elim(U32.is_lt(Hp.Cx.im(x), 307), p, {Hp.ImgOK.cgw(x, meta, m2) == True{} : Bool}, hag,
+  +hag2 = {(%I.ImgOK.agree.eq(x, m, m2) : {_ == True{} : Bool}; hag) : {U32.is_lt(Hp.Cx.im(x), 307) || p == True{} : Bool}}
+  +hic2 = {(%Hp.ImgOK.cgw.eq(x, meta, m) : {_ == True{} : Bool}; hic) :
+    {Hp.ImgOK.snap.go(282n, 1, True{}, x, meta, m0, m) && Hp.ImgOK.snap.go(n2, Mc.I.book(), True{}, x, meta, m0, m) == True{} : Bool}}
+  se.dc.or_elim(U32.is_lt(Hp.Cx.im(x), 307), p, {Hp.ImgOK.cgw(x, meta, m2) == True{} : Bool}, hag2,
     hlt => K.bool.ff({Hp.ImgOK.cgw(x, meta, m2) == True{} : Bool},
       Equal.trans(Bool, False{}, U32.is_le(307, Hp.Cx.im(x)), True{},
         Equal.sym(Bool, U32.is_le(307, Hp.Cx.im(x)), False{}, RP.pr.u32_lt_not_le(Hp.Cx.im(x), 307, hlt)), h307)),
@@ -7146,18 +7149,23 @@ def se.hic.agree_w(+x: Hp.Cx, +meta: Mc.Img.Trie, +m: Cr.Cir.Cells, +m2: Cr.Cir.
       +ha12 = K.bool.and_l(I.ImgOK.agree.go(282n, 1, m, m2) && I.ImgOK.agree.tbl(25n, Mc.I.table(), m, m2), I.ImgOK.agree.go(n2, Mc.I.book(), m, m2), ha)
       +ha3 = K.bool.and_r(I.ImgOK.agree.go(282n, 1, m, m2) && I.ImgOK.agree.tbl(25n, Mc.I.table(), m, m2), I.ImgOK.agree.go(n2, Mc.I.book(), m, m2), ha)
       +ha1 = K.bool.and_l(I.ImgOK.agree.go(282n, 1, m, m2), I.ImgOK.agree.tbl(25n, Mc.I.table(), m, m2), ha12)
-      +s1 = K.bool.and_l(Hp.ImgOK.snap.go(282n, 1, True{}, x, meta, m0, m), Hp.ImgOK.snap.go(n2, Mc.I.book(), True{}, x, meta, m0, m), hic)
-      +s2 = K.bool.and_r(Hp.ImgOK.snap.go(282n, 1, True{}, x, meta, m0, m), Hp.ImgOK.snap.go(n2, Mc.I.book(), True{}, x, meta, m0, m), hic)
-      K.bool.and_i(Hp.ImgOK.snap.go(282n, 1, True{}, x, meta, m0, m2), Hp.ImgOK.snap.go(n2, Mc.I.book(), True{}, x, meta, m0, m2),
-        se.hic.go(282n, 1, True{}, x, meta, m0, m, m2, s1, ha1),
-        se.hic.go(n2, Mc.I.book(), True{}, x, meta, m0, m, m2, s2, ha3))))
+      +s1 = K.bool.and_l(Hp.ImgOK.snap.go(282n, 1, True{}, x, meta, m0, m), Hp.ImgOK.snap.go(n2, Mc.I.book(), True{}, x, meta, m0, m), hic2)
+      +s2 = K.bool.and_r(Hp.ImgOK.snap.go(282n, 1, True{}, x, meta, m0, m), Hp.ImgOK.snap.go(n2, Mc.I.book(), True{}, x, meta, m0, m), hic2)
+      {(%Equal.sym(Bool, Hp.ImgOK.cgw(x, meta, m2),
+          Hp.ImgOK.snap.go(282n, 1, True{}, x, meta, m0, m2) && Hp.ImgOK.snap.go(n2, Mc.I.book(), True{}, x, meta, m0, m2),
+          Hp.ImgOK.cgw.eq(x, meta, m2)) : {_ == True{} : Bool};
+        K.bool.and_i(Hp.ImgOK.snap.go(282n, 1, True{}, x, meta, m0, m2), Hp.ImgOK.snap.go(n2, Mc.I.book(), True{}, x, meta, m0, m2),
+          se.hic.go(282n, 1, True{}, x, meta, m0, m, m2, s1, ha1),
+          se.hic.go(n2, Mc.I.book(), True{}, x, meta, m0, m, m2, s2, ha3))) : {Hp.ImgOK.cgw(x, meta, m2) == True{} : Bool}}))
 
 def se.hic.agree(+x: Hp.Cx, +m: Cr.Cir.Cells, +m2: Cr.Cir.Cells,
   +h307: {U32.is_le(307, Hp.Cx.im(x)) == True{} : Bool},
   +hic: {Hp.ImgOK.cg(x, m) == True{} : Bool},
   +hag: {I.ImgOK.agree(x, m, m2) == True{} : Bool}) ->
   {Hp.ImgOK.cg(x, m2) == True{} : Bool}:
-  se.hic.agree_w(x, Hp.CgMeta(Hp.Cx.ds(x)), m, m2, h307, hic, hag)
+  %Equal.sym(Bool, Hp.ImgOK.cg(x, m2), Hp.ImgOK.cgw(x, Hp.CgMeta(Hp.Cx.ds(x)), m2), Hp.ImgOK.cg.eq(x, m2)) : {_ == True{} : Bool}
+  se.hic.agree_w(x, Hp.CgMeta(Hp.Cx.ds(x)), m, m2, h307,
+    {(%Hp.ImgOK.cg.eq(x, m) : {_ == True{} : Bool}; hic) : {Hp.ImgOK.cgw(x, Hp.CgMeta(Hp.Cx.ds(x)), m) == True{} : Bool}}, hag)
 
 # the three facts, moved from m to m2
 def se.g.move(+x: Hp.Cx, +meta: Mc.Img.Trie, +m: Cr.Cir.Cells, +m2: Cr.Cir.Cells,

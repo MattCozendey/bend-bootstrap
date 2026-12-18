@@ -152,6 +152,14 @@ def ImgOK.agree(+x: Hp.Cx, +m: Cr.Cir.Cells, +m2: Cr.Cir.Cells) -> Bool:
     (ImgOK.agree.go(282n, 1, m, m2) && ImgOK.agree.tbl(25n, Mc.I.table(), m, m2) &&
       ImgOK.agree.go(Nat.sub(U32.to_nat(Hp.Cx.im(x)), 307n), Mc.I.book(), m, m2))
 
+# ImgOK.agree as an equation: a proof rewrites by it instead of converting its chains
+def ImgOK.agree.eq(+x: Hp.Cx, +m: Cr.Cir.Cells, +m2: Cr.Cir.Cells) ->
+  {ImgOK.agree(x, m, m2) ==
+    (U32.is_lt(Hp.Cx.im(x), 307) ||
+      (ImgOK.agree.go(282n, 1, m, m2) && ImgOK.agree.tbl(25n, Mc.I.table(), m, m2) &&
+        ImgOK.agree.go(Nat.sub(U32.to_nat(Hp.Cx.im(x)), 307n), Mc.I.book(), m, m2))) : Bool}:
+  {==}
+
 # a store to the field k of the cell o is outside what ImgOK reads: a cell
 # past the image, or a count (field 1) outside the table (283 to 307)
 def ImgOK.out(+x: Hp.Cx, +o: U32, +k: Nat) -> Bool:

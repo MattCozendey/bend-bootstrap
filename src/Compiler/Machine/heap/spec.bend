@@ -755,6 +755,17 @@ def ImgOK.low(+x: Cx, +m: Cr.Cir.Cells) -> Bool:
 def ImgOK.cg(+x: Cx, +m: Cr.Cir.Cells) -> Bool:
   ImgOK.cgw(x, CgMeta(Cx.ds(x)), m)
 
+# ImgOK.cg and ImgOK.cgw as equations: a proof rewrites by these, so that no check
+# converts the 282-cell snapshot chain on both sides
+def ImgOK.cg.eq(+x: Cx, +m: Cr.Cir.Cells) -> {ImgOK.cg(x, m) == ImgOK.cgw(x, CgMeta(Cx.ds(x)), m) : Bool}:
+  {==}
+
+def ImgOK.cgw.eq(+x: Cx, +meta: Mc.Img.Trie, +m: Cr.Cir.Cells) ->
+  {ImgOK.cgw(x, meta, m) ==
+    (ImgOK.snap.go(282n, 1, True{}, x, meta, ImgOK.img0(x), m) &&
+      ImgOK.snap.go(Nat.sub(U32.to_nat(Cx.im(x)), 307n), Mc.I.book(), True{}, x, meta, ImgOK.img0(x), m)) : Bool}:
+  {==}
+
 # the body of each def of dl, from the cell at on (Img.defs): a cell of the
 # image that reads as it; at the end, the image cells as the book's (cg)
 def ImgOK.bodies(dl: List<&2, Bk.Def>, +g: Nat, +x: Cx, +m: Cr.Cir.Cells, +at: U32) -> Bool:
