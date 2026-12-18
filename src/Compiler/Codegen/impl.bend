@@ -878,7 +878,7 @@ def Cg.ref_call.direct(
     case True{}:
       +k = Cg.ctx.arity(ctx)
       +ta = Cg.r.ta(k)
-      +call_s = Mc.M.fn_call(U32.add(7, cid), Cg.expr_list(rs), [ta, dst], True{})
+      +call_s = Mc.M.fn_call(U32.add(8, cid), Cg.expr_list(rs), [ta, dst], True{})
       +s = Mc.M.do([
         Cg.dec_list(owned),
         Cg.dec_params(k),
@@ -898,7 +898,7 @@ def Cg.ref_call.direct(
     case False{}:
       +k = Cg.ctx.arity(ctx)
       +ta = Cg.r.ta(k)
-      +call_s = Mc.M.fn_call(U32.add(7, cid), Cg.expr_list(rs), [ta, dst], True{})
+      +call_s = Mc.M.fn_call(U32.add(8, cid), Cg.expr_list(rs), [ta, dst], True{})
       +s = Mc.M.do([
         call_s,
         Mc.M.if(Mc.M.eq(Mc.M.g(ta), Mc.M.c(1)), Mc.M.nop(),
@@ -908,14 +908,39 @@ def Cg.ref_call.direct(
                 Mc.M.do([Cg.dec_list(rs), Cg.bail(ctx, owned)])))))])
       Some{Cg.Out{s, Cg.nat_max(nr, 1n+dst), U32.inc(cdp), True{}, False{}, False{}, True{}}}
 
+# PROTOTYPE: dst holds an owned term; the callable machine (Mc.FN.eval) puts
+# its value in dst, or the function is stuck
+def Cg.eval_into(+k: Nat, +owned: List<&2, Nat>, +dst: Nat) -> Cr.Cir.Stmt:
+  +ta = Cg.r.ta(k)
+  Mc.M.do([
+    Mc.M.fn_call(Mc.FN.eval(), [Mc.M.g(dst)], [ta, dst], True{}),
+    Mc.M.when(Mc.M.ne(Mc.M.g(ta), Mc.M.c(1)), Cg.stuck(k, owned))])
+
+# PROTOTYPE: the call term of the Ref cell rat on the arg registers rs, in dst
+def Cg.call_term(+rat: U32, +args: List<&2, Cg.Arg>, +rs: List<&2, Nat>, +dst: Nat) -> Cr.Cir.Stmt:
+  Mc.M.do([Mc.M.set(dst, Mc.M.c(rat)), Cg.build_apps_regs(args, rs, dst)])
+
+# PROTOTYPE: a non-tail call of the compiled function fid on rs, its value in dst;
+# a term (2) or a bailout (4) of the callee is evaluated by the callable machine
+def Cg.call_nontail(+k: Nat, +owned: List<&2, Nat>, +fid: U32, +rat: U32,
+  +args: List<&2, Cg.Arg>, +rs: List<&2, Nat>, +dst: Nat) -> Cr.Cir.Stmt:
+  +ta = Cg.r.ta(k)
+  Mc.M.do([
+    Mc.M.fn_call(fid, Cg.expr_list(rs), [ta, dst], True{}),
+    Mc.M.switch(Mc.M.sub(Mc.M.g(ta), Mc.M.c(1)), [
+      Mc.M.nop(),
+      Cg.eval_into(k, owned, dst),
+      Cg.stuck(k, owned),
+      Mc.M.do([Cg.call_term(rat, args, rs, dst), Cg.eval_into(k, owned, dst)])],
+      Mc.M.nop())])
+
 def Cg.ref_call.fallback(
   tail: Bool, +k: Nat, +owned: List<&2, Nat>, +rat: U32, +cat: U32,
-  +args: List<&2, Cg.Arg>, rs: List<&2, Nat>, +dst: Nat, +nr: Nat
+  +args: List<&2, Cg.Arg>, +rs: List<&2, Nat>, +dst: Nat, +nr: Nat
 ) -> Maybe<&2, Cg.Out>:
   match tail:
     case True{}:
-      Mc.Img.maybe_if(Cg.Out, Cg.args_all_live(args) && U32.is_ne(rat, 0) &&
-        Nat.is_eq(List.length(&2, Cg.Arg, args), 1n) && U32.is_eq(cat, 1),
+      Mc.Img.maybe_if(Cg.Out, U32.is_ne(rat, 0),
         _ =>
           +s = Mc.M.do([
             Mc.M.set(dst, Mc.M.c(rat)),
@@ -924,7 +949,11 @@ def Cg.ref_call.fallback(
           Some{Cg.Out{s, Cg.nat_max(nr, 1n+dst), 0, False{}, True{}, False{}, False{}}},
         _ => None{})
     case False{}:
-      None{}
+      Mc.Img.maybe_if(Cg.Out, U32.is_ne(rat, 0),
+        _ =>
+          +s = Mc.M.do([Cg.call_term(rat, args, rs, dst), Cg.eval_into(k, owned, dst)])
+          Some{Cg.Out{s, Cg.nat_max(nr, 1n+dst), 0, True{}, False{}, False{}, True{}}},
+        _ => None{})
 
 def Cg.ref_call.other(
   can_direct: Bool, +tail: Bool, +ctx: Cg.Ctx, +owned: List<&2, Nat>, +rat: U32, +cat: U32,
@@ -951,7 +980,8 @@ def Cg.ref_call.prim(
         Cg.finish_val(tail, Cg.ctx.arity(ctx), owned, dst, Cg.Out{s, Cg.nat_max(nr, 1n+dst), 0, True{}, False{}, False{}, False{}}))
     case _ _ +rs_all:
       match ctx:
-        case Cg.Ctx{_, _, _, _, _, _, _, +rc, _, +consts, +cg}:
+        case Cg.Ctx{+sk, _, +smeta, +sar, +sqm, _, _, +rc, _, +consts, +cg}:
+          +is_self = Sd.Name.is_eq(hk, sk) && Nat.is_eq(nargs, sar) && U32.is_eq(aqm, sqm)
           +cinfo = Mc.Img.trie.find(cg, hk)
           +cid = Cg.info.id(cinfo)
           +car = Cg.info.arity(cinfo)
@@ -962,9 +992,26 @@ def Cg.ref_call.prim(
           +rat = Mc.Img.trie.find(rc, hk)
           +cat = Mc.Img.trie.find(consts, hk)
           +can_direct = U32.is_ne(cid, 0) && Nat.is_eq(nargs, car) && U32.is_eq(aqm, cqm) &&
-            U32.is_lt(cdp, 10) && U32.is_ne(rat, 0) && tail
-          Cg.ref_call.other(can_direct, tail, ctx, owned, rat, cat,
-            args, rs_all, dst, nr, cid, cdp, cpure, chnt)
+            U32.is_lt(cdp, 10) && U32.is_ne(rat, 0)
+          +k = Cg.ctx.arity(ctx)
+          Mc.Img.maybe_if(Cg.Out, tail,
+            _ => Cg.ref_call.other(can_direct, True{}, ctx, owned, rat, cat,
+              args, rs_all, dst, nr, cid, cdp, cpure, chnt),
+            _ => Mc.Img.maybe_if(Cg.Out, is_self && U32.is_ne(rat, 0),
+                _ =>
+                  +self_fid = U32.add(8, U32.and(U32.shrn(smeta, 8n), 8191))
+                  +s = Mc.M.if(Mc.M.lt(Mc.M.depth(), Mc.M.c(Mc.Mach.depth.max())),
+                    Mc.M.do([
+                      Mc.M.st(0n, Mc.M.c(0), Mc.M.add(Mc.M.depth(), Mc.M.c(1))),
+                      Cg.call_nontail(k, owned, self_fid, rat, args, rs_all, dst),
+                      Mc.M.st(0n, Mc.M.c(0), Mc.M.sub(Mc.M.depth(), Mc.M.c(1)))]),
+                    Mc.M.do([Cg.call_term(rat, args, rs_all, dst), Cg.eval_into(k, owned, dst)]))
+                  Some{Cg.Out{s, Cg.nat_max(nr, 1n+dst), 0, True{}, False{}, False{}, True{}}},
+                _ => Mc.Img.maybe_if(Cg.Out, can_direct,
+                  _ =>
+                    +s = Cg.call_nontail(k, owned, U32.add(8, cid), rat, args, rs_all, dst)
+                    Some{Cg.Out{s, Cg.nat_max(nr, 1n+dst), U32.inc(cdp), True{}, False{}, False{}, True{}}},
+                  _ => Cg.ref_call.fallback(False{}, k, owned, rat, cat, args, rs_all, dst, nr))))
 
 def Cg.ref_call.self(
   is_self: Bool, +tail: Bool, +ctx: Cg.Ctx, +owned: List<&2, Nat>, +hk: List<&2, Word(8n)>,
@@ -1007,7 +1054,7 @@ def Cg.expr.var(m: Maybe<&2, Nat>, tail: Bool, +k: Nat, owned: List<&2, Nat>, +d
       +s = Mc.M.do([Mc.M.set(dst, Mc.M.g(r)), Mc.M.inc(dst)])
       Cg.finish_val(tail, k, owned, dst, Cg.Out{s, Cg.nat_max(nr, 1n+dst), 0, False{}, False{}, False{}, False{}})
 
-def Cg.expr.ref.tail(tail: Bool, +k: Nat, owned: List<&2, Nat>, +rat: U32, +dst: Nat, +nr: Nat) -> Maybe<&2, Cg.Out>:
+def Cg.expr.ref.tail(tail: Bool, +k: Nat, +owned: List<&2, Nat>, +rat: U32, +dst: Nat, +nr: Nat) -> Maybe<&2, Cg.Out>:
   match tail:
     case True{}:
       Mc.Img.maybe_if(Cg.Out, U32.is_ne(rat, 0),
@@ -1018,7 +1065,11 @@ def Cg.expr.ref.tail(tail: Bool, +k: Nat, owned: List<&2, Nat>, +rat: U32, +dst:
           Some{Cg.Out{s, Cg.nat_max(nr, 1n+dst), 0, False{}, True{}, False{}, False{}}},
         _ => None{})
     case False{}:
-      None{}
+      Mc.Img.maybe_if(Cg.Out, U32.is_ne(rat, 0),
+        _ =>
+          +s = Mc.M.do([Mc.M.set(dst, Mc.M.c(rat)), Cg.eval_into(k, owned, dst)])
+          Some{Cg.Out{s, Cg.nat_max(nr, 1n+dst), 0, True{}, False{}, False{}, True{}}},
+        _ => None{})
 
 def Cg.expr.ref.const(is_c: Bool, is_t: Bool, +cat: U32, tail: Bool, +ctx: Cg.Ctx, owned: List<&2, Nat>, +rk: List<&2, Word(8n)>, +dst: Nat, +nr: Nat) -> Maybe<&2, Cg.Out>:
   match is_c is_t:
@@ -1175,10 +1226,8 @@ def Cg.ebr.spine(
   match sp tail:
     case Cg.Spine{Bk.Term.Ref{hk}, args} _:
       on_ref(hk, args)
-    case Cg.Spine{head, args} True{}:
+    case Cg.Spine{head, args} _:
       on_gen(head, args)
-    case _ False{}:
-      None{}
 
 def Cg.ebr.args_one(m1: Maybe<&2, Cg.Out>, on_s: Cg.Out -> Maybe<&2, Cg.ArgsOut>) -> Maybe<&2, Cg.ArgsOut>:
   match m1:
@@ -1197,19 +1246,23 @@ def Cg.ebr.ref_args(
         Cg.expr.ref_call(tail, ctx, owned, hk, args, rs, dst, nr2))
 
 def Cg.ebr.gen_args(
-  +k: Nat, +owned: List<&2, Nat>, +rh: Nat, +args: List<&2, Cg.Arg>, +dst: Nat, ao: Cg.ArgsOut
+  tail: Bool, +k: Nat, +owned: List<&2, Nat>, +rh: Nat, +args: List<&2, Cg.Arg>, +dst: Nat, ao: Cg.ArgsOut
 ) -> Maybe<&2, Cg.Out>:
-  match ao:
-    case Cg.ArgsOut{sa, +rs, +nr2, mra, dpa, +cfa, hnta}:
-      Mc.Img.maybe_if(Cg.Out, Cg.args_all_live(args) && Nat.is_eq(List.length(&2, Cg.Arg, args), 1n),
-        _ =>
-          +s = Mc.M.do([
-            Mc.M.set(dst, Mc.M.g(rh)),
-            Cg.build_apps_regs(args, rs, dst),
-            Cg.ret_eval(k, owned, dst)])
-          Cg.args_out.then(k, Cg.ArgsOut{sa, rs, nr2, mra, dpa, cfa, hnta},
-            Some{Cg.Out{s, Cg.nat_max(nr2, 1n+dst), 0, False{}, True{}, False{}, False{}}}),
-        _ => None{})
+  match tail ao:
+    case True{} Cg.ArgsOut{sa, +rs, +nr2, mra, dpa, +cfa, hnta}:
+      +s = Mc.M.do([
+        Mc.M.set(dst, Mc.M.g(rh)),
+        Cg.build_apps_regs(args, rs, dst),
+        Cg.ret_eval(k, owned, dst)])
+      Cg.args_out.then(k, Cg.ArgsOut{sa, rs, nr2, mra, dpa, cfa, hnta},
+        Some{Cg.Out{s, Cg.nat_max(nr2, 1n+dst), 0, False{}, True{}, False{}, False{}}})
+    case False{} Cg.ArgsOut{sa, +rs, +nr2, mra, dpa, +cfa, hnta}:
+      +s = Mc.M.do([
+        Mc.M.set(dst, Mc.M.g(rh)),
+        Cg.build_apps_regs(args, rs, dst),
+        Cg.eval_into(k, owned, dst)])
+      Cg.args_out.then(k, Cg.ArgsOut{sa, rs, nr2, mra, dpa, cfa, hnta},
+        Some{Cg.Out{s, Cg.nat_max(nr2, 1n+dst), 0, True{}, False{}, False{}, True{}}})
 
 def Cg.tbr.con_parts(cp: Cg.ConParts, f: Bk.Term -> Bk.Term -> Maybe<&2, Cg.Out>) -> Maybe<&2, Cg.Out>:
   match cp:
@@ -1217,13 +1270,18 @@ def Cg.tbr.con_parts(cp: Cg.ConParts, f: Bk.Term -> Bk.Term -> Maybe<&2, Cg.Out>
       f(h, t)
 
 def Cg.expr.q0_arg(
-  t: Bk.Term, +k: Nat, +env: List<&2, Nat>, +owned: List<&2, Nat>, +r: Nat, +nr1: Nat
+  t: Bk.Term, +ctx: Cg.Ctx, +env: List<&2, Nat>, +owned: List<&2, Nat>, +r: Nat, +nr1: Nat
 ) -> Maybe<&2, Cg.Out>:
   match t:
     case Bk.Term.Var{i}:
-      Cg.expr.var(Cg.env.get(env, i), False{}, k, owned, r, nr1)
+      Cg.expr.var(Cg.env.get(env, i), False{}, Cg.ctx.arity(ctx), owned, r, nr1)
+    case Bk.Term.Ref{+rk}:
+      +rat = Mc.Img.trie.find(Cg.ctx.ref_cells(ctx), rk)
+      Mc.Img.maybe_if(Cg.Out, U32.is_ne(rat, 0),
+        _ => Some{Cg.Out{Mc.M.set(r, Mc.M.c(rat)), Cg.nat_max(nr1, 1n+r), 0, False{}, False{}, False{}, False{}}},
+        _ => None{})
     case _:
-      None{}
+      Some{Cg.Out{Mc.M.set(r, Mc.M.c(Mc.I.nil())), Cg.nat_max(nr1, 1n+r), 0, False{}, False{}, False{}, False{}}}
 
 def Cg.expr(
   +fuel: Nat, +ctx: Cg.Ctx, +env: List<&2, Nat>, +owned: List<&2, Nat>, +nr: Nat, +task: Cg.ETask
@@ -1238,7 +1296,7 @@ def Cg.expr(
     case 1n+f Cg.ETask.args{Con{Cg.Arg{Bk.Quan.Q0{}, t}, rest}}:
       +r = nr
       Cg.ERes.args{Cg.ebr.args_one(
-        Cg.expr.q0_arg(t, Cg.ctx.arity(ctx), env, owned, r, 1n+nr),
+        Cg.expr.q0_arg(t, ctx, env, owned, r, 1n+nr),
         o1 => Cg.args_out.cons(Cg.ctx.arity(ctx), r, o1,
           Cg.eres.args(Cg.expr(f, ctx, env, Con{r, owned}, 1n+nr, Cg.ETask.args{rest}))))}
     case 1n+f Cg.ETask.args{Con{Cg.Arg{_, t}, rest}}:
@@ -1307,7 +1365,7 @@ def Cg.expr(
           +rh = nr
           Cg.bind_out(Cg.eres.out(Cg.expr(f, ctx, env, owned, 1n+nr, Cg.ETask.expr{False{}, head, rh})), oh =>
             Cg.bind_out(Cg.bind_args(Cg.eres.args(Cg.expr(f, ctx, env, Con{rh, owned}, 1n+nr, Cg.ETask.args{args})),
-              ao => Cg.ebr.gen_args(k, owned, rh, args, dst, ao)), oa =>
+              ao => Cg.ebr.gen_args(tail, k, owned, rh, args, dst, ao)), oa =>
               Cg.out.seq_pair(k, oh, oa))))}
     case 1n+f Cg.ETask.expr{_, _, _}:
       Cg.ERes.one{None{}}
@@ -2019,7 +2077,7 @@ def Cg.make_dispatch(fs: List<&2, Cg.Compiled>) -> Cr.Cir.Func:
       Mc.Fn.cg_dispatch.empty()
     case _:
       Cr.Cir.Func{5n, 7n,
-        Mc.M.switch(Mc.M.sub(Mc.M.g(0n), Mc.M.c(1)), Cg.dispatch_cases(fs, 8), Mc.M.set(5n, Mc.M.c(4))),
+        Mc.M.switch(Mc.M.sub(Mc.M.g(0n), Mc.M.c(1)), Cg.dispatch_cases(fs, 9), Mc.M.set(5n, Mc.M.c(4))),
         [Mc.M.g(5n), Mc.M.g(6n)], [0, 0]}
 
 def Cg.compile.done(
