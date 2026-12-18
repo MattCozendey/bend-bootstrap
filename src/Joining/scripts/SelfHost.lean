@@ -7,8 +7,9 @@ import Joining.SelfHost
 --
 -- AGENTS.md 3.8.7 in one process, on one book B: it reads the .bendtt file of
 -- main.bend that BOOK names once, and on that B runs the kernel's checker
--- (Book.check B, which --verdict runs, as Book.checkAll B: on many threads, each
--- def's start and end on stderr), the Trusted check (Trusted.missing),
+-- (Book.check B, which --verdict runs, as Book.checkAll B, each def's start and
+-- end on stderr; on one thread, -j 1: threads sharing the book slow each def
+-- ~30 times), the Trusted check (Trusted.missing),
 -- the pruning and the writer (write (prune B)), and the interpreter on those
 -- bytes. So the premises hc, hB and hs of trusted_binary (SelfHost.lean) are
 -- about the same B. It writes the binary wc to OUTPUT, and prints the SHA-256
@@ -16,7 +17,7 @@ import Joining.SelfHost
 --
 --   bend src/main.bend -o main.bendtt
 --   BOOK=main.bendtt OUTPUT=wc.wasm [FUEL=n] lake lean src/Joining/scripts/SelfHost.lean -- \
---     --tstack=4194304
+--     -j 1 --tstack=4194304
 --
 -- The .bendtt file must come from `bend -o` (AGENTS.md 3.7.3), and the run is
 -- fresh: it uses no cache (3.10.2). FUEL is 2^40 when it is not set.
