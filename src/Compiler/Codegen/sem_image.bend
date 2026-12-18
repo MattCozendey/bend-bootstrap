@@ -1185,6 +1185,12 @@ def si.drop.add(a: Nat, +b: Nat, -A: Data, +xs: List<&2, A>) ->
     case 1n+p:
       si.drop.add(p, b, A, List.tail(&2, A, xs))
 
+# nine tails first (at an abstract count, so that a use never unrolls the drop)
+def si.drop.tail9(+n: Nat, -A: Data, +xs: List<&2, A>) ->
+  {IP.st.Drop(A, Nat.add(9n, n), xs) == IP.st.Drop(A, n, List.tail(&2, A, List.tail(&2, A, List.tail(&2, A, List.tail(&2, A,
+    List.tail(&2, A, List.tail(&2, A, List.tail(&2, A, List.tail(&2, A, List.tail(&2, A, xs)))))))))) : List<&2, A>}:
+  si.drop.add(9n, n, A, xs)
+
 def si.prefix.list_rel(+main: U32, +r0: List<&2, Cr.Cir.Cell>, +r1: List<&2, Cr.Cir.Cell>,
   +ts: List<&2, Bk.Term>, +meta: Mc.Img.Trie,
   +hr: SI.ListRel(r0, r1, IP.st.Drop(Bk.Term, 307n, ts), meta)) ->
@@ -1200,10 +1206,20 @@ def si.prefix.list_rel(+main: U32, +r0: List<&2, Cr.Cir.Cell>, +r1: List<&2, Cr.
   +t25 = List.tail(&2, Bk.Term, t24)
   +t26 = List.tail(&2, Bk.Term, t25)
   +t282 = IP.st.Drop(Bk.Term, 256n, t26)
+  # each drop split by a lemma, its count rewritten alone, so that no check
+  # unrolls a drop of hundreds of tails on both sides
+  +n307 : {Nat.add(17n, 290n) == 307n : Nat} = {==}
+  +n290 : {Nat.add(9n, 281n) == 290n : Nat} = {==}
+  +n281 : {Nat.add(256n, 25n) == 281n : Nat} = {==}
+  +eA : {IP.st.Drop(Bk.Term, 307n, ts) == IP.st.Drop(Bk.Term, 290n, t17) : List<&2, Bk.Term>} =
+    (%n307 : {IP.st.Drop(Bk.Term, _, ts) == IP.st.Drop(Bk.Term, 290n, t17) : List<&2, Bk.Term>}; si.drop.add(17n, 290n, Bk.Term, ts))
+  +eB : {IP.st.Drop(Bk.Term, 290n, t17) == IP.st.Drop(Bk.Term, 281n, t26) : List<&2, Bk.Term>} =
+    (%n290 : {IP.st.Drop(Bk.Term, _, t17) == IP.st.Drop(Bk.Term, 281n, t26) : List<&2, Bk.Term>}; si.drop.tail9(281n, Bk.Term, t17))
+  +eC : {IP.st.Drop(Bk.Term, 281n, t26) == IP.st.Drop(Bk.Term, 25n, t282) : List<&2, Bk.Term>} =
+    (%n281 : {IP.st.Drop(Bk.Term, _, t26) == IP.st.Drop(Bk.Term, 25n, t282) : List<&2, Bk.Term>}; si.drop.add(256n, 25n, Bk.Term, t26))
   +e282 : {IP.st.Drop(Bk.Term, 307n, ts) == IP.st.Drop(Bk.Term, 25n, t282) : List<&2, Bk.Term>} =
-    Equal.trans(List<&2, Bk.Term>, IP.st.Drop(Bk.Term, 307n, ts), IP.st.Drop(Bk.Term, 290n, t17), IP.st.Drop(Bk.Term, 25n, t282),
-      si.drop.add(17n, 290n, Bk.Term, ts),
-      si.drop.add(256n, 25n, Bk.Term, t26))
+    Equal.trans(List<&2, Bk.Term>, IP.st.Drop(Bk.Term, 307n, ts), IP.st.Drop(Bk.Term, 290n, t17), IP.st.Drop(Bk.Term, 25n, t282), eA,
+      Equal.trans(List<&2, Bk.Term>, IP.st.Drop(Bk.Term, 290n, t17), IP.st.Drop(Bk.Term, 281n, t26), IP.st.Drop(Bk.Term, 25n, t282), eB, eC))
   +hr2 : SI.ListRel(r0, r1, IP.st.Drop(Bk.Term, 25n, t282), meta) =
     (%e282 : SI.ListRel(r0, r1, _, meta); hr)
   +tail0 = Mc.Img.pair(Mc.I.lab(Mc.N.nil()), Mc.I.lab(Mc.N.unit()),
@@ -1224,6 +1240,11 @@ def si.prefix.list_rel(+main: U32, +r0: List<&2, Cr.Cir.Cell>, +r1: List<&2, Cr.
     Mc.Img.pair(Mc.I.lab(Mc.N.eq()), Mc.I.lab(Mc.N.unit()),
     Mc.Img.pair(Mc.I.lab(Mc.N.gt()), Mc.I.lab(Mc.N.unit()),
     Mc.Img.cell(1025, main, 0, Mc.Img.bytes(256n, 0, Mc.Img.table(r1)))))))))))
+  # Img.prefix unfolded once on each side alone, so that no check walks the drops
+  +ep0 : {Mc.Img.labels(17n, 0, tail0) == Mc.Img.prefix(main, r0) : List<&2, Cr.Cir.Cell>} = {==}
+  +ep1 : {Mc.Img.labels(17n, 0, tail1) == Mc.Img.prefix(main, r1) : List<&2, Cr.Cir.Cell>} = {==}
+  %ep0 : SI.ListRel(_, Mc.Img.prefix(main, r1), ts, meta)
+  %ep1 : SI.ListRel(Mc.Img.labels(17n, 0, tail0), _, ts, meta)
   si.labels.list_rel(17n, 0, tail0, tail1, ts, meta,
     SI.And{si.cell_pair.same(Cr.Cir.Cell{1866, 0, Mc.I.lab(Mc.N.nil()), Mc.I.lab(Mc.N.unit())}, t17, meta, {==}, {==}),
     SI.And{si.cell_pair.same(Cr.Cir.Cell{1866, 0, Mc.I.lab(Mc.N.true()), Mc.I.lab(Mc.N.unit())}, t18, meta, {==}, {==}),
