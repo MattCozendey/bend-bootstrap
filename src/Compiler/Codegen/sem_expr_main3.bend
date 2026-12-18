@@ -1323,7 +1323,7 @@ def sx3.kb(
           SX.sx.vm.mp(x, meta, st, hvm), SX.sx.vm.rm(x, meta, stA, SX.sx.vm.frame(x, meta, st, stA, hfaA, hvm)), SX.sx.ep.cgh(x, meta, nregs, ctx, nr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, hep),
           sx3.fr.weak(st, stA, nr, Con{nr, SS.Scratch(Cg.Cg.ctx.arity(ctx))}, K.bool.and_r(SS.CgH(x, meta, nregs, stA, LA, Con{Hp.Rt{Lg.St.reg(stA, nr), 0n, va}, SX.sx.Roots(st, os, p_args, rs_caller)}, sp, fs, []), SS.FrameBelow(st, stA, 2n+nr, Con{nr, SS.Scratch(Cg.Cg.ctx.arity(ctx))}), K.bool.and_l(SS.CgH(x, meta, nregs, stA, LA, Con{Hp.Rt{Lg.St.reg(stA, nr), 0n, va}, SX.sx.Roots(st, os, p_args, rs_caller)}, sp, fs, []) && SS.FrameBelow(st, stA, 2n+nr, Con{nr, SS.Scratch(Cg.Cg.ctx.arity(ctx))}), El.Eval.vals(Hp.Cx.ds(x), va, False{}), K.bool.and_l(SS.CgH(x, meta, nregs, stA, LA, Con{Hp.Rt{Lg.St.reg(stA, nr), 0n, va}, SX.sx.Roots(st, os, p_args, rs_caller)}, sp, fs, []) && SS.FrameBelow(st, stA, 2n+nr, Con{nr, SS.Scratch(Cg.Cg.ctx.arity(ctx))}) && El.Eval.vals(Hp.Cx.ds(x), va, False{}), SS.MemOk(x, st, stA, LA, bd), hbA)))),
           sx3.env_disj(es, x, meta, Cg.Cg.ctx.arity(ctx), nr, st, L, nr, SE.se.nat_le_refl(nr), hfn, henv),
-          sx3.env_lt(es, x, meta, Cg.Cg.ctx.arity(ctx), nr, st, L, hfn, henv), hkA, hU, hroot))))
+          sx3.env_lt(es, x, meta, Cg.Cg.ctx.arity(ctx), nr, st, L, hfn, henv), hkA, hU, K.bool.and_r(SS.SameFixed(st, stA), I.ImgOK.agree(x, Lg.St.cells(st), Lg.St.cells(stA)), hfaA), hroot))))
 
 # two children (into nr, then 1+nr with nr owned), then a make: Cg.out.join_tup / join_con
 def sx3.pair(

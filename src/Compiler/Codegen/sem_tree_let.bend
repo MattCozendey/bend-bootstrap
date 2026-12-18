@@ -35,6 +35,7 @@ import ./sem_tree_eval.bend as STE
 import ./sem_tree_exit.bend as STX
 import ./sem_tree_g5s.bend as SG
 import ./sem_tree_main.bend as STM
+import ./sem_bit_root.bend as SBR
 import ./sem_tree_ann.bend as TANN
 import ./sem_tree_g2.bend as G2
 import ./sem_tree_g4.bend as G4
@@ -297,9 +298,10 @@ def tlet.scs.frame(ss: List<&2, STM.STM.Sc>, +x: Hp.Cx, +meta: Mc.Img.Trie, +nre
   +hk01: {SS.Kept(st, st1, SX.sx.Roots(st, os, p_args, rs_caller)) == True{} : Bool},
   +hA: {SS.CgH(x, meta, nregs, st1, L1, Con{Hp.Rt{Lg.St.reg(st1, nr), 0n, v1}, SX.sx.Roots(st1, os, p_args, rs_caller)}, sp, fs, []) == True{} : Bool},
   +hss: {STM.stm.ScsOk(x, meta, ar, nr, st, L, ss) == True{} : Bool},
-  +hsr: {STM.stm.ScRt(ss, st, SX.sx.Roots(st, os, p_args, rs_caller)) == True{} : Bool}) ->
+  +hsr: {STM.stm.ScRt(ss, st, SX.sx.Roots(st, os, p_args, rs_caller)) == True{} : Bool},
+  +hag: {I.ImgOK.agree(x, Lg.St.cells(st), Lg.St.cells(st1)) == True{} : Bool}) ->
   {STM.stm.ScsOk(x, meta, ar, 1n+nr, st1, L1, ss) && STM.stm.ScRt(ss, st1, SX.sx.Roots(st1, Con{SS.OwnItem{nr, v1}, os}, p_args, rs_caller)) == True{} : Bool}:
-  TMK.tmk.scs.frame(ss, x, meta, nregs, ar, nr, st, st1, L, L1, os, p_args, rs_caller, sp, fs, v1, hfn, hin, hpl, hF01, mp, rm1, hh0, hk01, hA, hss, hsr)
+  TMK.tmk.scs.frame(ss, x, meta, nregs, ar, nr, st, st1, L, L1, os, p_args, rs_caller, sp, fs, v1, hfn, hin, hpl, hF01, mp, rm1, hh0, hk01, hA, hss, hsr, hag)
 
 def tlet.k0(
   +x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +nregs: Nat, +ctx: Cg.Cg.Ctx, +sbody: Bk.Term,
@@ -380,7 +382,7 @@ def tlet.k0(
   +es1 : List<&2, SS.EnvItem> = Con{SS.EnvItem{nr, True{}, v1}, es}
   +os1 : List<&2, SS.OwnItem> = Con{SS.OwnItem{nr, v1}, os}
   +RS1 = SX.sx.Roots(st1, os1, p_args, rs_caller)
-  +hfr2 = tlet.scs.frame(ss, x, meta, nregs, ar, nr, st, st1, L, L1, os, p_args, rs_caller, sp, fs, v1, har, hin, hpl, hF01, mp, rm1, hcgh, hk01, hA, hscs, hrt)
+  +hfr2 = tlet.scs.frame(ss, x, meta, nregs, ar, nr, st, st1, L, L1, os, p_args, rs_caller, sp, fs, v1, har, hin, hpl, hF01, mp, rm1, hcgh, hk01, hA, hscs, hrt, K.bool.and_r(SS.SameFixed(st, st1), I.ImgOK.agree(x, Lg.St.cells(st), Lg.St.cells(st1)), hfa01))
   +hscs1 = K.bool.and_l(STM.stm.ScsOk(x, meta, ar, 1n+nr, st1, L1, ss), STM.stm.ScRt(ss, st1, RS1), hfr2)
   +hrt1 = K.bool.and_r(STM.stm.ScsOk(x, meta, ar, 1n+nr, st1, L1, ss), STM.stm.ScRt(ss, st1, RS1), hfr2)
   +hlv1 : {SS.LiveVarsOk(es1, body, 0n) == True{} : Bool} = hlvb
@@ -396,7 +398,7 @@ def tlet.k0(
       st2 => ST.TreePost(x, meta, nregs, sk, ar, qm, ulb, loop_in, st, p_args, rs_caller, sp, fs, bd, st2)),
     SX.sx.er.dup(es1, st1, RS1, x, meta,
       SX.sx.er.child(es, x, meta, nregs, ar, nr, st, st1, L, L1, os, p_args, rs_caller, sp, fs, v1, hF01, har, hin, hpl,
-        henv, mp, rm1, hcgh, hk01, hA, hroot)),
+        henv, mp, rm1, hcgh, hk01, hA, K.bool.and_r(SS.SameFixed(st, st1), I.ImgOK.agree(x, Lg.St.cells(st), Lg.St.cells(st1)), hfa01), hroot)),
     ra => rb =>
       +hpb = tlet.bpre(x, meta, nregs, Lg.St.cells(st), ctx, nr, mr, mrb, loop_in, st, st1, L, L1, es, os, p_args, rs_caller, sp, fs, bd, nr, q, v, body, v1,
         hp1, hlvb, hmrb, h1n, hfa01, hz1, hA, hF01, hC, hD, ra)
@@ -1158,7 +1160,7 @@ def tapp.rt(+st1: Cr.Cir.State, +nr: Nat, +aq: Bk.Quan, +v1: Bk.Term, +os: List<
   +c = Lg.St.reg(st1, nr)
   +cs = Hp.V.cells(U32.to_nat(Lg.St.next(st1)), Lg.St.cells(st1), c)
   +RS1 = SX.sx.Roots(st1, Con{SS.OwnItem{nr, v1}, os}, p_args, rs_caller)
-  +LUe = U32.is_eq(c, Mc.I.lab(Mc.N.unit()))
+  +LUe = STM.stm.StB(st1, c)
   +h1 = K.bool.or_l(SE.se.Sub(cs, cs), STM.stm.RtInB(SX.sx.Roots(st1, os, p_args, rs_caller), st1, c), SE.se.sub.refl(cs))
   K.bool.and_i(STM.stm.RtInB(RS1, st1, c) || LUe, True{}, K.bool.or_l(STM.stm.RtInB(RS1, st1, c), LUe, h1), {==})
 
@@ -1250,7 +1252,7 @@ def tapp.k0(
     SX.sx.er.dup(es, st1, RS1, x, meta,
       tapp.er.tl(nr, True{}, v1, es, st1, RS1, x, meta,
         SX.sx.er.child(es, x, meta, nregs, ar, nr, st, st1, L, L1, os, p_args, rs_caller, sp, fs, v1, hF01, har, hin, hpl,
-          henv, mp, rm1, hcgh, hk01, hA, hroot))),
+          henv, mp, rm1, hcgh, hk01, hA, K.bool.and_r(SS.SameFixed(st, st1), I.ImgOK.agree(x, Lg.St.cells(st), Lg.St.cells(st1)), hfa01), hroot))),
     ra => rb =>
       +hpbe = tapp.bpre(x, meta, nregs, Lg.St.cells(st), ctx, nr, mr, mrb, loop_in, st, st1, L, L1, es, os, p_args, rs_caller, sp, fs, bd, v1,
         hp1, hmrb, h1n, hfa01, hz1, hA, hF01, hC, hD, ra)

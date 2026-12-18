@@ -30,6 +30,7 @@ import ./sem_tree.bend as ST
 import ./sem_expr.bend as SE
 import ./sem_expr_main.bend as SX
 import ./sem_tree_main.bend as STM
+import ./sem_bit_root.bend as SBR
 import ./sem_tree_exit.bend as STX
 import ./sem_tree_eval.bend as STE
 import ./sem_tree_g5s.bend as SG
@@ -345,7 +346,7 @@ def tg1b.push.fin(+x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, 
   +A1 = SS.ArgsDrop(1n+next_p, p_args)
   +b6 = SG.tg5.Sg(t, 1n, A1) || Nat.is_le(ar, 1n+next_p)
   +RR = SX.sx.Roots(st, os, p_args, rs_caller)
-  +LUe = U32.is_eq(Lg.St.reg(st, next_p), Mc.I.lab(Mc.N.unit()))
+  +LUe = STM.stm.StB(st, Lg.St.reg(st, next_p))
   +b7 = (STM.stm.RtInB(RR, st, Lg.St.reg(st, next_p)) || LUe) && True{}
   +c0 = Lg.St.reg(st, tg1b.idx(next_p, 0n))
   +hr0 : {STM.stm.RtInB(List.append(&2, Hp.Rt, OR, List.append(&2, Hp.Rt, List.append(&2, Hp.Rt, pre, Con{a, suf}), rs_caller)), st, c0)
@@ -1176,7 +1177,7 @@ def tg1b.pcp.mh(+x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +n
           tg1b.prj_core(x, meta, extra, nregs, ctx, sbody, env, scruts, owned, next_p, nr, body, s, mr, ul, Cg.Cg.Scrut.con_pair{rh, rt}, Cg.Cg.Scrut.cell{rh}, Cg.Cg.Scrut.con_tail{rt}, hs, st, L, es, vh, Bk.Term.Tup{Bk.Quan.Q1{}, vt, Bk.Term.Lab{Pg.Program.name.unit()}}, q, rest, os, p_args, rs_caller, sp, fs, bd, loop_in,
         eenv, erest, eown, hsx, hscs, hnp, hlv, hnm, hsg, hrtr, hrt0, hc1, hc2,
         K.bool.and_i(Bool.not(El.Quan.live(Bk.Quan.Q1{})) || El.Eval.vals(Hp.Cx.ds(x), vh, False{}), El.Eval.vals(Hp.Cx.ds(x), Bk.Term.Tup{Bk.Quan.Q1{}, vt, Bk.Term.Lab{Pg.Program.name.unit()}}, False{}), K.bool.or_r(Bool.not(El.Quan.live(Bk.Quan.Q1{})), El.Eval.vals(Hp.Cx.ds(x), vh, False{}), hr3), K.bool.and_i(Bool.not(El.Quan.live(Bk.Quan.Q1{})) || El.Eval.vals(Hp.Cx.ds(x), vt, False{}), El.Eval.vals(Hp.Cx.ds(x), Bk.Term.Lab{Pg.Program.name.unit()}, False{}), K.bool.or_r(Bool.not(El.Quan.live(Bk.Quan.Q1{})), El.Eval.vals(Hp.Cx.ds(x), vt, False{}), hr4), {==})),
-        hv1, {==}, K.bool.or_l(STM.stm.RtInB(SX.sx.Roots(st, os, p_args, rs_caller), st, Lg.St.reg(st, rh)), U32.is_eq(Lg.St.reg(st, rh), Mc.I.lab(Mc.N.unit())), hq1), hq2, hq, hhd, hw2, er, tb, hfr, her)
+        hv1, {==}, K.bool.or_l(STM.stm.RtInB(SX.sx.Roots(st, os, p_args, rs_caller), st, Lg.St.reg(st, rh)), STM.stm.StB(st, Lg.St.reg(st, rh)), hq1), hq2, hq, hhd, hw2, er, tb, hfr, her)
 
 def tg1b.pcp.fin(+x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +nregs: Nat, +ctx: Cg.Cg.Ctx, +sbody: Bk.Term,
   +env: List<&2, Nat>, +scruts: List<&2, Cg.Cg.Scrut>, +owned: List<&2, Nat>, +next_p: Nat, +nr: Nat,
@@ -1388,7 +1389,7 @@ def tg1b.pct.mt(+x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +n
       tg1b.prj_core(x, meta, extra, nregs, ctx, sbody, env, scruts, owned, next_p, nr, body, s, mr, ul, Cg.Cg.Scrut.con_tail{rt}, Cg.Cg.Scrut.cell{rt}, Cg.Cg.Scrut.unit{}, hs, st, L, es, vt, Bk.Term.Lab{Pg.Program.name.unit()}, q, rest, os, p_args, rs_caller, sp, fs, bd, loop_in,
         eenv, erest, eown, hsx, hscs, hnp, hlv, hnm, hsg, hrtr, hrt0, hc1, hc2,
         K.bool.and_i(Bool.not(El.Quan.live(Bk.Quan.Q1{})) || El.Eval.vals(Hp.Cx.ds(x), vt, False{}), El.Eval.vals(Hp.Cx.ds(x), Bk.Term.Lab{Pg.Program.name.unit()}, False{}), K.bool.or_r(Bool.not(El.Quan.live(Bk.Quan.Q1{})), El.Eval.vals(Hp.Cx.ds(x), vt, False{}), hr2), {==}),
-        hv1, {==}, K.bool.or_l(STM.stm.RtInB(SX.sx.Roots(st, os, p_args, rs_caller), st, Lg.St.reg(st, rt)), U32.is_eq(Lg.St.reg(st, rt), Mc.I.lab(Mc.N.unit())), hrt0), {==}, hq, hhd, hw2, er, tb, hfr, her)
+        hv1, {==}, K.bool.or_l(STM.stm.RtInB(SX.sx.Roots(st, os, p_args, rs_caller), st, Lg.St.reg(st, rt)), STM.stm.StB(st, Lg.St.reg(st, rt)), hrt0), {==}, hq, hhd, hw2, er, tb, hfr, her)
 
 def tg1b.pct.fin(+x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +nregs: Nat, +ctx: Cg.Cg.Ctx, +sbody: Bk.Term,
   +env: List<&2, Nat>, +scruts: List<&2, Cg.Cg.Scrut>, +owned: List<&2, Nat>, +next_p: Nat, +nr: Nat,

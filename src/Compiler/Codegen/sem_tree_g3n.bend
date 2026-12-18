@@ -41,6 +41,7 @@ import ./sem_vm_make.bend as VMK
 import ./sem_tree_bail.bend as STB
 import ./sem_tree_makeapp.bend as SMA
 import ./sem_tree_main.bend as STM
+import ./sem_bit_root.bend as SBR
 import ./sem_tree_g1a.bend as TG1A
 import ./sem_tree_g2.bend as TG2
 import ./sem_tree_g5s.bend as SG
@@ -2115,7 +2116,8 @@ def tg3n.rest_fin(
             K.bool.and_i(RB, STM.stm.ScRt(tg3n.USc(q1, U32.to_nat(cnt), ss2), st, SX.sx.Roots(st, os, p_args, rs_caller)),
               STM.stm.rtinb_tup(RB, SX.sx.Roots(st, os, p_args, rs_caller), st, c, Hp.V.nat(N), x, meta, nregs, L,
                 List.append(&2, Hp.Rt, SS.OwnItems.rts(st, os), List.append(&2, Hp.Rt, SS.ParamRts(st, p_args), rs_caller)), sp, fs, g9, hheld0,
-                STM.stm.nat_tup(N), {==}, K.bool.and_l(STM.stm.ScRt1(Cg.Cg.Scrut.cell{r}, st, SX.sx.Roots(st, os, p_args, rs_caller)), STM.stm.ScRt(ss2, st, SX.sx.Roots(st, os, p_args, rs_caller)), hsr)),
+                STM.stm.nat_tup(N), SX.sx.vm.mp(x, meta, st, STM.stm.pre_vm(x, meta, nregs, ctx, nr, Cg.Cg.nat_max(mra, mrr), next_p, loop_in, st, L, es,
+                  Con{STM.STM.Sc{Cg.Cg.Scrut.cell{r}, q, Hp.V.nat(N)}, ss2}, os, p_args, rs_caller, sp, fs, bd, Bk.Term.Prj{body}, hp)), SBR.sbr.bs_nat(N), {==}, K.bool.and_l(STM.stm.ScRt1(Cg.Cg.Scrut.cell{r}, st, SX.sx.Roots(st, os, p_args, rs_caller)), STM.stm.ScRt(ss2, st, SX.sx.Roots(st, os, p_args, rs_caller)), hsr)),
               (%Equal.sym(Bool, STM.stm.ScRt(tg3n.USc(q1, U32.to_nat(cnt), ss2), st, SX.sx.Roots(st, os, p_args, rs_caller)), STM.stm.ScRt(ss2, st, SX.sx.Roots(st, os, p_args, rs_caller)), tg3n.usc_rt(q1, U32.to_nat(cnt), ss2, st, SX.sx.Roots(st, os, p_args, rs_caller))) :
                 {_ == True{} : Bool}; K.bool.and_r(STM.stm.ScRt1(Cg.Cg.Scrut.cell{r}, st, SX.sx.Roots(st, os, p_args, rs_caller)), STM.stm.ScRt(ss2, st, SX.sx.Roots(st, os, p_args, rs_caller)), hsr)))
           +ea : {Nat.add(Nat.add(List.length(&2, Bk.Term, A), 0n), List.length(&2, STM.STM.Sc, ss2)) == Nat.add(U32.to_nat(cnt), List.length(&2, STM.STM.Sc, ss2)) : Nat} =

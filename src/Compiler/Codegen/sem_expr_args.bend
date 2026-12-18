@@ -534,7 +534,7 @@ def sxa.k0(+x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +nregs:
           SX.sx.ep.cgh(x, meta, nregs, ctx, nr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, hep),
           S3.sx3.fr.weak1(st, st1, nr, Con{nr, SS.Scratch(Cg.Cg.ctx.arity(ctx))}, hFR1),
           S3.sx3.env_disj(es, x, meta, Cg.Cg.ctx.arity(ctx), nr, st, L, nr, SE.se.nat_le_refl(nr), hfirst, henv),
-          S3.sx3.env_lt(es, x, meta, Cg.Cg.ctx.arity(ctx), nr, st, L, hfirst, henv), hk1, hU, hrB))))
+          S3.sx3.env_lt(es, x, meta, Cg.Cg.ctx.arity(ctx), nr, st, L, hfirst, henv), hk1, hU, K.bool.and_r(SS.SameFixed(st, st1), I.ImgOK.agree(x, Lg.St.cells(st), Lg.St.cells(st1)), hfa01), hrB))))
 
 # =============================================================================
 # The first argument, then the rest
@@ -1013,7 +1013,7 @@ def sxa.q0.k0(+x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +nre
           SX.sx.ep.cgh(x, meta, nregs, ctx, nr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, hep),
           S3.sx3.fr.weak1(st, st1, nr, Con{nr, SS.Scratch(Cg.Cg.ctx.arity(ctx))}, hFR1),
           S3.sx3.env_disj(es, x, meta, Cg.Cg.ctx.arity(ctx), nr, st, L, nr, SE.se.nat_le_refl(nr), hfirst, henv),
-          S3.sx3.env_lt(es, x, meta, Cg.Cg.ctx.arity(ctx), nr, st, L, hfirst, henv), hk1, hU, hrB))))
+          S3.sx3.env_lt(es, x, meta, Cg.Cg.ctx.arity(ctx), nr, st, L, hfirst, henv), hk1, hU, K.bool.and_r(SS.SameFixed(st, st1), I.ImgOK.agree(x, Lg.St.cells(st), Lg.St.cells(st1)), hfa01), hrB))))
 
 # the copy under BdShrink(bd, rest's room), then the rest
 def sxa.q0.go(+x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +nregs: Nat, +m0: Cr.Cir.Cells, +ctx: Cg.Cg.Ctx, +env: List<&2, Nat>, +owned: List<&2, Nat>, +nr: Nat, +i: Nat, +rest: List<&2, Cg.Cg.Arg>, +r: Nat, +hm: {Cg.Cg.env.get(env, i) == Some{r} : Maybe<&2, Nat>},

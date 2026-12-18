@@ -33,6 +33,7 @@ import ./sem_tree_eval.bend as STE
 import ./sem_tree_exit.bend as STX
 import ./sem_tree_g5s.bend as SG
 import ./sem_tree_main.bend as STM
+import ./sem_bit_root.bend as SBR
 
 # =============================================================================
 # 1. Small facts
@@ -1015,31 +1016,45 @@ def tg4.ERL(rs: List<&2, Hp.Rt>, +st: Cr.Cir.State, m: Maybe<&2, Nat>) -> Type:
     case None{}:
       Unit
     case Some{+r}:
-      {STM.stm.RtInB(rs, st, Lg.St.reg(st, r)) || U32.is_eq(Lg.St.reg(st, r), Mc.I.lab(Mc.N.unit())) == True{} : Bool}
+      {STM.stm.RtInB(rs, st, Lg.St.reg(st, r)) || STM.stm.StB(st, Lg.St.reg(st, r)) == True{} : Bool}
 
 def tg4.rtor_l(rs: List<&2, Hp.Rt>, +st: Cr.Cir.State, +c: U32, +t: Bk.Term,
   pr: {STM.stm.RtInB(rs, st, c) == True{} : Bool} & SE.se.RtIn(rs, st, c)) ->
-  {STM.stm.RtInB(rs, st, c) || U32.is_eq(c, Mc.I.lab(Mc.N.unit())) == True{} : Bool} & SE.se.RtOr(rs, st, c, t):
+  {STM.stm.RtInB(rs, st, c) || STM.stm.StB(st, c) == True{} : Bool} & SE.se.RtOr(rs, st, c, t):
   (+bb, r2) = pr
-  (K.bool.or_l(STM.stm.RtInB(rs, st, c), U32.is_eq(c, Mc.I.lab(Mc.N.unit())), bb), Inl{r2})
+  (K.bool.or_l(STM.stm.RtInB(rs, st, c), STM.stm.StB(st, c), bb), Inl{r2})
 
-def tg4.rtor_dup(+rs: List<&2, Hp.Rt>, +st: Cr.Cir.State, +c: U32, +t: Bk.Term, h: SE.se.RtOr(rs, st, c, t)) ->
-  {STM.stm.RtInB(rs, st, c) || U32.is_eq(c, Mc.I.lab(Mc.N.unit())) == True{} : Bool} & SE.se.RtOr(rs, st, c, t):
+def tg4.rtor_b(rs: List<&2, Hp.Rt>, +st: Cr.Cir.State, +c: U32, +t: Bk.Term,
+  pr: {STM.stm.RtInB(SBR.sbr.Rts(), st, c) == True{} : Bool} & SE.se.RtIn(SBR.sbr.Rts(), st, c)) ->
+  {STM.stm.RtInB(rs, st, c) || STM.stm.StB(st, c) == True{} : Bool} & SE.se.RtOr(rs, st, c, t):
+  (+bb, r2) = pr
+  (tg4.or_r(STM.stm.RtInB(rs, st, c), STM.stm.StB(st, c), K.bool.or_r(U32.is_eq(c, Mc.I.lab(Mc.N.unit())), STM.stm.RtInB(SBR.sbr.Rts(), st, c), bb)), Inr{Inr{r2}})
+
+def tg4.rtor_dup.u(+rs: List<&2, Hp.Rt>, +st: Cr.Cir.State, +c: U32, +t: Bk.Term, h: Or(SE.se.RtU(c, t), SE.se.RtB(st, c))) ->
+  {STM.stm.RtInB(rs, st, c) || STM.stm.StB(st, c) == True{} : Bool} & SE.se.RtOr(rs, st, c, t):
   match h:
-    case Inl{r}:
-      tg4.rtor_l(rs, st, c, t, tg4.rtin_dup(rs, st, c, r))
-    case Inr{u}:
+    case Inr{bb}:
+      tg4.rtor_b(rs, st, c, t, tg4.rtin_dup(SBR.sbr.Rts(), st, c, bb))
+    case Inl{u}:
       (+e0, et) = u
       u2 : SE.se.RtU(c, t) = (e0, et)
       +hq : {U32.is_eq(c, Mc.I.lab(Mc.N.unit())) == True{} : Bool} =
         (%Equal.sym(U32, c, Mc.I.lab(Mc.N.unit()), e0) : {U32.is_eq(_, Mc.I.lab(Mc.N.unit())) == True{} : Bool}; ST.st.u32_eq_refl(Mc.I.lab(Mc.N.unit())))
-      (tg4.or_r(STM.stm.RtInB(rs, st, c), U32.is_eq(c, Mc.I.lab(Mc.N.unit())), hq), Inr{u2})
+      (tg4.or_r(STM.stm.RtInB(rs, st, c), STM.stm.StB(st, c), K.bool.or_l(U32.is_eq(c, Mc.I.lab(Mc.N.unit())), STM.stm.RtInB(SBR.sbr.Rts(), st, c), hq)), Inr{Inl{u2}})
+
+def tg4.rtor_dup(+rs: List<&2, Hp.Rt>, +st: Cr.Cir.State, +c: U32, +t: Bk.Term, h: SE.se.RtOr(rs, st, c, t)) ->
+  {STM.stm.RtInB(rs, st, c) || STM.stm.StB(st, c) == True{} : Bool} & SE.se.RtOr(rs, st, c, t):
+  match h:
+    case Inl{r}:
+      tg4.rtor_l(rs, st, c, t, tg4.rtin_dup(rs, st, c, r))
+    case Inr{bu}:
+      tg4.rtor_dup.u(rs, st, c, t, bu)
 
 def tg4.er_look.hd(+r: Nat, +lv: Bool, +t: Bk.Term, +rest: List<&2, SS.EnvItem>, +st: Cr.Cir.State, +rs: List<&2, Hp.Rt>,
   +x: Hp.Cx, +meta: Mc.Img.Trie,
-  pr: {STM.stm.RtInB(rs, st, Lg.St.reg(st, r)) || U32.is_eq(Lg.St.reg(st, r), Mc.I.lab(Mc.N.unit())) == True{} : Bool} & SE.se.RtOr(rs, st, Lg.St.reg(st, r), t),
+  pr: {STM.stm.RtInB(rs, st, Lg.St.reg(st, r)) || STM.stm.StB(st, Lg.St.reg(st, r)) == True{} : Bool} & SE.se.RtOr(rs, st, Lg.St.reg(st, r), t),
   p: {SS.V.held.at(x, meta, st, Lg.St.reg(st, r), 0n, t) == True{} : Bool} & SE.se.EnvRooted(rest, st, rs, x, meta)) ->
-  {STM.stm.RtInB(rs, st, Lg.St.reg(st, r)) || U32.is_eq(Lg.St.reg(st, r), Mc.I.lab(Mc.N.unit())) == True{} : Bool} & SE.se.EnvRooted(Con{SS.EnvItem{r, lv, t}, rest}, st, rs, x, meta):
+  {STM.stm.RtInB(rs, st, Lg.St.reg(st, r)) || STM.stm.StB(st, Lg.St.reg(st, r)) == True{} : Bool} & SE.se.EnvRooted(Con{SS.EnvItem{r, lv, t}, rest}, st, rs, x, meta):
   (bb, h2) = pr
   (bb, (h2, p))
 
@@ -1280,7 +1295,7 @@ def tg4.appv.run(
   +q5 = STM.stm.NamesOk(ks, fn)
   +hnmf = K.bool.and_l(q5, SE.ExprNamesOk(ks, Bk.Term.Var{vi}), hnm)
   +q6 = SG.tg5.Sg(fn, 1n+n, D) || Nat.is_le(ar, next_p)
-  +hbl : {STM.stm.RtInB(RT, st, c) || U32.is_eq(c, Mc.I.lab(Mc.N.unit())) == True{} : Bool} =
+  +hbl : {STM.stm.RtInB(RT, st, c) || STM.stm.StB(st, c) == True{} : Bool} =
     (%Equal.sym(Maybe<&2, Nat>, Some{rv}, Cg.Cg.env.get(env, vi), hm) : tg4.ERL(RT, st, _);
       (%ee : tg4.ERL(RT, st, Cg.Cg.env.get(_, vi)); hbl0))
   +hpre2 : {STM.stm.Pre(x, meta, nregs, ctx, nr, mr, next_p, loop_in, st, L, es, ss2, os, p_args, rs_caller, sp, fs, bd, fn) == True{} : Bool} =
@@ -1289,7 +1304,7 @@ def tg4.appv.run(
       K.bool.and_i(p1 && q2 && p3 && q4, q5, K.bool.and_i(p1 && q2 && p3, q4, K.bool.and_i(p1 && q2, p3, K.bool.and_i(p1, q2, hp1, hscs2), hnp), hq4), hnmf),
       tg4.sg_app2(Cg.Cg.app_takes(fn), El.Quan.live(aq), SG.tg5.Ef(fn, 1n+n), SG.tg5.Sg1(fn, 1n+n, D), SG.tg5.Sg.leaf(n, D),
         Nat.is_le(ar, next_p), hta, hlive, hsgp)),
-    K.bool.and_i(STM.stm.RtInB(RT, st, c) || U32.is_eq(c, Mc.I.lab(Mc.N.unit())), p7, hbl, hsr))
+    K.bool.and_i(STM.stm.RtInB(RT, st, c) || STM.stm.StB(st, c), p7, hbl, hsr))
   +esc2 : {STM.stm.scs(ss2) == Con{Cg.Cg.Scrut.cell{rv}, scruts} : List<&2, Cg.Cg.Scrut>} =
     Equal.cong(List<&2, Cg.Cg.Scrut>, List<&2, Cg.Cg.Scrut>, z => Con{Cg.Cg.Scrut.cell{rv}, z}, STM.stm.scs(ss), scruts, esc)
   +hhd2 : {Bool.pick(Bool, False{}, STM.stm.BindOk(fn, ss2), STM.stm.HeadOk(fn, ss2)) || SG.tg5.Ef(fn, 1n+n) == True{} : Bool} =

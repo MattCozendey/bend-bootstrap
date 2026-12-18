@@ -29,6 +29,7 @@ import ./sem_tree.bend as ST
 import ./sem_expr.bend as SE
 import ./sem_expr_main.bend as SX
 import ./sem_tree_main.bend as STM
+import ./sem_bit_root.bend as SBR
 import ./sem_tree_g2.bend as G2
 import ./sem_tree_g3.bend as G3
 import ./sem_tree_g5s.bend as SG
@@ -1155,7 +1156,8 @@ def tg3mc.con.fin(
                     +h => +tl => +ev => +vh => +vt => +h2 => +h3 =>
                       +htup : {STM.stm.is_tup(v) == True{} : Bool} =
                         (%Equal.sym(Bk.Term, v, Hp.V.con(h, tl), ev) : {STM.stm.is_tup(_) == True{} : Bool}; {==})
-                      +hR = STM.stm.rtinb_tup(STM.stm.RtInB(R0, st, c), R0, st, c, v, x, meta, nregs, L, rs0, sp, fs, g9, hheld, htup, {==}, hR1)
+                      +hR = STM.stm.rtinb_tup(STM.stm.RtInB(R0, st, c), R0, st, c, v, x, meta, nregs, L, rs0, sp, fs, g9, hheld, htup, mp,
+                        (%Equal.sym(Bk.Term, v, Hp.V.con(h, tl), ev) : {SBR.sbr.BS(_) == False{} : Bool}; SBR.sbr.bs_con(h, tl)), {==}, hR1)
                       tg3mc.con_hw(q2, x, meta, extra, ctx, sbody, fx, es, ss2, next_p, p_args, mk, mh, mm, bcon, r, nr, 1n+nr, v, h, tl, ev,
                         hfind, sb, g6, hhd1, hw1, Gx,
                         +hhdC => hwC =>
@@ -1673,13 +1675,35 @@ def tg3mc.word_s(+r: Nat, +nr: Nat, +sn: Cr.Cir.Stmt, +sc: Cr.Cir.Stmt) -> Cr.Ci
       Mc.M.set(nr, Mc.M.pick(Mc.M.and(Mc.M.f(3n, Mc.M.g(r)), Mc.M.c(1)), Mc.M.c(Mc.I.true()), Mc.M.c(Mc.I.false()))),
       sc]))
 
+# a bit image cell lies in the bit roots
+def tg3mc.bit_rt.b(bb: Bool, +st: Cr.Cir.State) ->
+  {STM.stm.RtInB(SBR.sbr.Rts(), st, Bool.pick(U32, bb, Mc.I.true(), Mc.I.false())) == True{} : Bool}:
+  match bb:
+    case True{}:
+      +g = U32.to_nat(Lg.St.next(st))
+      +m = Lg.St.cells(st)
+      +ST = SE.se.Sub(Hp.V.cells(g, m, Mc.I.true()), Hp.V.cells(g, m, Mc.I.true()))
+      K.bool.or_l(ST, STM.stm.RtInB([Hp.Rt{Mc.I.false(), 0n, Pg.Program.bit(False{})}], st, Mc.I.true()),
+        SE.se.sub.refl(Hp.V.cells(g, m, Mc.I.true())))
+    case False{}:
+      +g = U32.to_nat(Lg.St.next(st))
+      +m = Lg.St.cells(st)
+      +SF = SE.se.Sub(Hp.V.cells(g, m, Mc.I.false()), Hp.V.cells(g, m, Mc.I.false()))
+      K.bool.or_r(SE.se.Sub(Hp.V.cells(g, m, Mc.I.false()), Hp.V.cells(g, m, Mc.I.true())),
+        STM.stm.RtInB([Hp.Rt{Mc.I.false(), 0n, Pg.Program.bit(False{})}], st, Mc.I.false()),
+        K.bool.or_l(SF, False{}, SE.se.sub.refl(Hp.V.cells(g, m, Mc.I.false()))))
+
 # the bit cell of a WCon is a static image cell (I.true or I.false): its scrutinee root fact.
 # Open: with the V7e ScRt1 (RtInB, or the unit cell) this is false; V7f (ScRt1 also takes I.true and
 # I.false) makes it K.bool.or_r of an is_eq.
 def tg3mc.bit_rt(+rs: List<&2, Hp.Rt>, +st: Cr.Cir.State, +n: Nat, +bb: Bool,
   +hc: {Lg.St.reg(st, n) == Bool.pick(U32, bb, Mc.I.true(), Mc.I.false()) : U32}) ->
   {STM.stm.ScRt1(Cg.Cg.Scrut.cell{n}, st, rs) == True{} : Bool}:
-  ?TODO
+  (%Equal.sym(U32, Lg.St.reg(st, n), Bool.pick(U32, bb, Mc.I.true(), Mc.I.false()), hc) :
+    {STM.stm.RtInB(rs, st, _) || STM.stm.StB(st, _) == True{} : Bool};
+    K.bool.or_r(STM.stm.RtInB(rs, st, Bool.pick(U32, bb, Mc.I.true(), Mc.I.false())), STM.stm.StB(st, Bool.pick(U32, bb, Mc.I.true(), Mc.I.false())),
+      K.bool.or_r(U32.is_eq(Bool.pick(U32, bb, Mc.I.true(), Mc.I.false()), Mc.I.lab(Mc.N.unit())),
+        STM.stm.RtInB(SBR.sbr.Rts(), st, Bool.pick(U32, bb, Mc.I.true(), Mc.I.false())), tg3mc.bit_rt.b(bb, st))))
 
 # a Bool selection, each side with its branch fact
 def tg3mc.sel2(b: Bool, -P: Cr.Cir.Stmt -> Type, +e: Cr.Cir.Stmt, +t: Cr.Cir.Stmt,
@@ -1927,7 +1951,10 @@ def tg3mc.word.cons(st: Cr.Cir.State,
       +htup : {STM.stm.is_tup(v) == True{} : Bool} =
         (%Equal.sym(Bk.Term, v, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Pg.Program.name.wcon()}, P}, ev2) : {STM.stm.is_tup(_) == True{} : Bool}; {==})
       +R0 = SX.sx.Roots(S, os, p_args, rs_caller)
-      +hR = STM.stm.rtinb_tup(STM.stm.RtInB(R0, S, c), R0, S, c, v, x, meta, nregs, L, rsH, sp, fs, hh, hheld, htup, {==}, hR1)
+      +hR = STM.stm.rtinb_tup(STM.stm.RtInB(R0, S, c), R0, S, c, v, x, meta, nregs, L, rsH, sp, fs, hh, hheld, htup,
+        SX.sx.vm.mp(x, meta, S, STM.stm.pre_vm(x, meta, nregs, ctx, nr, Cg.Cg.nat_max(mrn, Cg.Cg.nat_max(mrc, 1n+nr)), next_p, loop_in, S, L, es,
+          Con{STM.STM.Sc{Cg.Cg.Scrut.cell{r}, q2, v}, ss2}, os, p_args, rs_caller, sp, fs, bd, Bk.Term.Prj{Bk.Term.Mat{mk, mh, mm}}, hpre1)),
+        (%Equal.sym(Bk.Term, v, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Pg.Program.name.wcon()}, P}, ev2) : {SBR.sbr.BS(_) == False{} : Bool}; {==}), {==}, hR1)
       +sbP = G3N.tg3n.sub_trans(Bk.Term.Prj{bcon2}, M, t, G3N.tg3n.find_sub(M, Pg.Program.name.wcon(), Bk.Term.Prj{bcon2}, hfind), G3N.tg3n.sub_prj(M))
       +sbW = G3N.tg3n.sub_trans(bcon2, Bk.Term.Prj{bcon2}, t, G3N.tg3n.sub_prj(bcon2), sbP)
       +hvP : {El.Eval.vals(ds, P, False{}) == True{} : Bool} = UP.up.word_vals(ds, 1n+p, W3)

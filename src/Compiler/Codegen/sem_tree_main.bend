@@ -42,6 +42,8 @@ import ./sem_tree_makeapp.bend as SMA
 import ./sem_img_root.bend as SIR
 import ./sem_tree_g5s.bend as SG
 import ./sem_unit_root.bend as UR
+import ./sem_bit_root.bend as SBR
+import ./sem_vm.bend as VM
 
 # =============================================================================
 # 1. Scrutinee items, names, the node precondition
@@ -122,10 +124,14 @@ def stm.rtin_of_b(rs: List<&2, Hp.Rt>, +st: Cr.Cir.State, +c: U32,
         hb => stm.rtin_of_b(rest, st, c, hb))
 
 # the registers that a bind node puts in the env (cell and nat_rem heads) hold rooted cells
+# V7f: a cell outside the roots is the unit image cell LU, or lies under a bit image cell (sbr.Rts)
+def stm.StB(+st: Cr.Cir.State, +c: U32) -> Bool:
+  U32.is_eq(c, Mc.I.lab(Mc.N.unit())) || stm.RtInB(SBR.sbr.Rts(), st, c)
+
 def stm.ScRt1(s: Cg.Cg.Scrut, +st: Cr.Cir.State, +rs: List<&2, Hp.Rt>) -> Bool:
   match s:
     case Cg.Cg.Scrut.cell{+r}:
-      stm.RtInB(rs, st, Lg.St.reg(st, r)) || U32.is_eq(Lg.St.reg(st, r), Mc.I.lab(Mc.N.unit()))
+      stm.RtInB(rs, st, Lg.St.reg(st, r)) || stm.StB(st, Lg.St.reg(st, r))
     case Cg.Cg.Scrut.nat_rem{+r, _}:
       stm.RtInB(rs, st, Lg.St.reg(st, r))
     case Cg.Cg.Scrut.con_pair{+rh, +rt}:
@@ -193,18 +199,31 @@ def stm.lu_term(+x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +st: Cr.Cir.State, +
   stm.held_det(x, meta, st, LU, 0n, v, LTm, hv2, hu)
 
 # the Bool of ScRt1(cell r) back to the env item's RtOr (for a node that binds the cell)
+def stm.rtor_of.f(u: Bool, +rs: List<&2, Hp.Rt>, +st: Cr.Cir.State, +c: U32, +v: Bk.Term,
+  +x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +L: List<&2, U32>, +rsH: List<&2, Hp.Rt>, +sp: U32, +fs: List<&2, A.AF>,
+  +hh: {SS.CgH(x, meta, nregs, st, L, rsH, sp, fs, []) == True{} : Bool},
+  +hv: {SS.V.held.at(x, meta, st, c, 0n, v) == True{} : Bool},
+  +eu: {u == U32.is_eq(c, Mc.I.lab(Mc.N.unit())) : Bool},
+  +h: {u || stm.RtInB(SBR.sbr.Rts(), st, c) == True{} : Bool}) -> SE.se.RtOr(rs, st, c, v):
+  match u:
+    case True{}:
+      +hc = Equal.sym(Bool, True{}, U32.is_eq(c, Mc.I.lab(Mc.N.unit())), eu)
+      q : SE.se.RtU(c, v) = (SG.tg5.u32_eq_ok(c, Mc.I.lab(Mc.N.unit()), hc), stm.lu_term(x, meta, nregs, st, L, rsH, sp, fs, c, v, hh, hc, hv))
+      Inr{Inl{q}}
+    case False{}:
+      Inr{Inr{stm.rtin_of_b(SBR.sbr.Rts(), st, c, h)}}
+
 def stm.rtor_of(b: Bool, +rs: List<&2, Hp.Rt>, +st: Cr.Cir.State, +c: U32, +v: Bk.Term,
   +x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +L: List<&2, U32>, +rsH: List<&2, Hp.Rt>, +sp: U32, +fs: List<&2, A.AF>,
   +hh: {SS.CgH(x, meta, nregs, st, L, rsH, sp, fs, []) == True{} : Bool},
   +hv: {SS.V.held.at(x, meta, st, c, 0n, v) == True{} : Bool},
   +eb: {b == stm.RtInB(rs, st, c) : Bool},
-  +h: {b || U32.is_eq(c, Mc.I.lab(Mc.N.unit())) == True{} : Bool}) -> SE.se.RtOr(rs, st, c, v):
+  +h: {b || stm.StB(st, c) == True{} : Bool}) -> SE.se.RtOr(rs, st, c, v):
   match b:
     case True{}:
       Inl{stm.rtin_of_b(rs, st, c, Equal.sym(Bool, True{}, stm.RtInB(rs, st, c), eb))}
     case False{}:
-      u : SE.se.RtU(c, v) = (SG.tg5.u32_eq_ok(c, Mc.I.lab(Mc.N.unit()), h), stm.lu_term(x, meta, nregs, st, L, rsH, sp, fs, c, v, hh, h, hv))
-      Inr{u}
+      stm.rtor_of.f(U32.is_eq(c, Mc.I.lab(Mc.N.unit())), rs, st, c, v, x, meta, nregs, L, rsH, sp, fs, hh, hv, {==}, h)
 
 # a Tup is not a Lab (rules out the LU case on a tuple-tagged cell)
 def stm.is_tup(t: Bk.Term) -> Bool:
@@ -218,20 +237,86 @@ def stm.tup_lab(+q: Bk.Quan, +a: Bk.Term, +b: Bk.Term, +k: List<&2, Word(8n)>, -
   e: {Bk.Term.Tup{q, a, b} == Bk.Term.Lab{k} : Bk.Term}) -> G:
   K.bool.ff(G, Equal.sym(Bool, True{}, False{}, Equal.cong(Bk.Term, Bool, t => stm.is_tup(t), Bk.Term.Tup{q, a, b}, Bk.Term.Lab{k}, e)))
 
-# V7e: a cell that holds a Tup is not LU, so the ScRt1 cell disjunction gives RtInB
-def stm.rtinb_tup(b: Bool, +rs: List<&2, Hp.Rt>, +st: Cr.Cir.State, +c: U32, +v: Bk.Term,
+# V7f: a cell that holds a Tup is not LU, so the ScRt1 cell disjunction gives RtInB of the roots or of the bit roots
+def stm.rtinb_tup2.f(u: Bool, +rs: List<&2, Hp.Rt>, +st: Cr.Cir.State, +c: U32, +v: Bk.Term,
+  +x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +L: List<&2, U32>, +rsH: List<&2, Hp.Rt>, +sp: U32, +fs: List<&2, A.AF>,
+  +hh: {SS.CgH(x, meta, nregs, st, L, rsH, sp, fs, []) == True{} : Bool},
+  +hv: {SS.V.held.at(x, meta, st, c, 0n, v) == True{} : Bool},
+  +ht: {stm.is_tup(v) == True{} : Bool},
+  +eu: {u == U32.is_eq(c, Mc.I.lab(Mc.N.unit())) : Bool},
+  +h: {u || stm.RtInB(SBR.sbr.Rts(), st, c) == True{} : Bool}) ->
+  {stm.RtInB(rs, st, c) || stm.RtInB(SBR.sbr.Rts(), st, c) == True{} : Bool}:
+  match u:
+    case True{}:
+      +hc = Equal.sym(Bool, True{}, U32.is_eq(c, Mc.I.lab(Mc.N.unit())), eu)
+      +e2 = stm.lu_term(x, meta, nregs, st, L, rsH, sp, fs, c, v, hh, hc, hv)
+      K.bool.ff({stm.RtInB(rs, st, c) || stm.RtInB(SBR.sbr.Rts(), st, c) == True{} : Bool}, (%e2 : {stm.is_tup(_) == True{} : Bool}; ht))
+    case False{}:
+      K.bool.or_r(stm.RtInB(rs, st, c), stm.RtInB(SBR.sbr.Rts(), st, c), h)
+
+def stm.rtinb_tup2(b: Bool, +rs: List<&2, Hp.Rt>, +st: Cr.Cir.State, +c: U32, +v: Bk.Term,
   +x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +L: List<&2, U32>, +rsH: List<&2, Hp.Rt>, +sp: U32, +fs: List<&2, A.AF>,
   +hh: {SS.CgH(x, meta, nregs, st, L, rsH, sp, fs, []) == True{} : Bool},
   +hv: {SS.V.held.at(x, meta, st, c, 0n, v) == True{} : Bool},
   +ht: {stm.is_tup(v) == True{} : Bool},
   +eb: {b == stm.RtInB(rs, st, c) : Bool},
-  +h: {b || U32.is_eq(c, Mc.I.lab(Mc.N.unit())) == True{} : Bool}) -> {stm.RtInB(rs, st, c) == True{} : Bool}:
+  +h: {b || stm.StB(st, c) == True{} : Bool}) ->
+  {stm.RtInB(rs, st, c) || stm.RtInB(SBR.sbr.Rts(), st, c) == True{} : Bool}:
   match b:
     case True{}:
-      Equal.sym(Bool, True{}, stm.RtInB(rs, st, c), eb)
+      K.bool.or_l(stm.RtInB(rs, st, c), stm.RtInB(SBR.sbr.Rts(), st, c), Equal.sym(Bool, True{}, stm.RtInB(rs, st, c), eb))
     case False{}:
-      +e2 = stm.lu_term(x, meta, nregs, st, L, rsH, sp, fs, c, v, hh, h, hv)
-      K.bool.ff({stm.RtInB(rs, st, c) == True{} : Bool}, (%e2 : {stm.is_tup(_) == True{} : Bool}; ht))
+      stm.rtinb_tup2.f(U32.is_eq(c, Mc.I.lab(Mc.N.unit())), rs, st, c, v, x, meta, nregs, L, rsH, sp, fs, hh, hv, ht, {==}, h)
+
+# a cell whose cells lie inside ys is in ys (at gas >= 1)
+def stm.mem_of_sub(g: Nat, +m: Cr.Cir.Cells, +c: U32, +ys: List<&2, U32>, hg: N.Le(1n, g),
+  +h: {SE.se.Sub(Hp.V.cells(g, m, c), ys) == True{} : Bool}) -> {K.Mem(ys, c) == True{} : Bool}:
+  match g hg:
+    case 0n h0:
+      Empty.absurd({K.Mem(ys, c) == True{} : Bool}, h0)
+    case 1n+f _:
+      K.bool.and_l(K.Mem(ys, c), SE.se.Sub(Hp.V.app(U32.and(Hp.V.mask(m, c), 1), Hp.V.cells(f, m, Hp.Fd(2n, m, c)),
+        Hp.V.app(U32.and(Hp.V.mask(m, c), 2), Hp.V.cells(f, m, Hp.Fd(3n, m, c)), [])), ys), h)
+
+# a cell under a bit root holds a bit or a Lab (sbr.BS)
+def stm.bs_of_rtinb(+x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +st: Cr.Cir.State, +L: List<&2, U32>,
+  +rsH: List<&2, Hp.Rt>, +sp: U32, +fs: List<&2, A.AF>, +c: U32, +v: Bk.Term,
+  +hh: {SS.CgH(x, meta, nregs, st, L, rsH, sp, fs, []) == True{} : Bool},
+  +mp: VM.MetaPrimOk(x, meta),
+  +hv: {SS.V.held.at(x, meta, st, c, 0n, v) == True{} : Bool},
+  +h: {stm.RtInB(SBR.sbr.Rts(), st, c) == True{} : Bool}) -> {SBR.sbr.BS(v) == True{} : Bool}:
+  +g = U32.to_nat(Lg.St.next(st))
+  +m = Lg.St.cells(st)
+  +hg = SBR.sbr.le1(x, meta, nregs, st, L, rsH, sp, fs, hh)
+  +sT = SE.se.Sub(Hp.V.cells(g, m, c), Hp.V.cells(g, m, Mc.I.true()))
+  +sF = SE.se.Sub(Hp.V.cells(g, m, c), Hp.V.cells(g, m, Mc.I.false()))
+  K.bool.case(sT, {SBR.sbr.BS(v) == True{} : Bool},
+    hT => SBR.sbr.mem_bs(x, meta, nregs, st, L, rsH, sp, fs, True{}, c, v, hh, mp, hv,
+      stm.mem_of_sub(g, m, c, Hp.V.cells(g, m, Mc.I.true()), hg, hT)),
+    nT =>
+      +h1 = {(%nT : {_ || (sF || False{}) == True{} : Bool}; h) : {sF || False{} == True{} : Bool}}
+      K.bool.case(sF, {SBR.sbr.BS(v) == True{} : Bool},
+        hF => SBR.sbr.mem_bs(x, meta, nregs, st, L, rsH, sp, fs, False{}, c, v, hh, mp, hv,
+          stm.mem_of_sub(g, m, c, Hp.V.cells(g, m, Mc.I.false()), hg, hF)),
+        nF => K.bool.ff({SBR.sbr.BS(v) == True{} : Bool}, (%nF : {_ || False{} == True{} : Bool}; h1))))
+
+# a cell that holds a non-BS Tup (a Nat, a List.Con, a Word.Con) is in the roots
+def stm.rtinb_tup(b: Bool, +rs: List<&2, Hp.Rt>, +st: Cr.Cir.State, +c: U32, +v: Bk.Term,
+  +x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +L: List<&2, U32>, +rsH: List<&2, Hp.Rt>, +sp: U32, +fs: List<&2, A.AF>,
+  +hh: {SS.CgH(x, meta, nregs, st, L, rsH, sp, fs, []) == True{} : Bool},
+  +hv: {SS.V.held.at(x, meta, st, c, 0n, v) == True{} : Bool},
+  +ht: {stm.is_tup(v) == True{} : Bool},
+  +mp: VM.MetaPrimOk(x, meta),
+  +hnb: {SBR.sbr.BS(v) == False{} : Bool},
+  +eb: {b == stm.RtInB(rs, st, c) : Bool},
+  +h: {b || stm.StB(st, c) == True{} : Bool}) -> {stm.RtInB(rs, st, c) == True{} : Bool}:
+  +h2 = stm.rtinb_tup2(b, rs, st, c, v, x, meta, nregs, L, rsH, sp, fs, hh, hv, ht, eb, h)
+  K.bool.case(stm.RtInB(rs, st, c), {stm.RtInB(rs, st, c) == True{} : Bool},
+    hr => hr,
+    nr =>
+      +hb = {(%nr : {_ || stm.RtInB(SBR.sbr.Rts(), st, c) == True{} : Bool}; h2) : {stm.RtInB(SBR.sbr.Rts(), st, c) == True{} : Bool}}
+      +hbs = stm.bs_of_rtinb(x, meta, nregs, st, L, rsH, sp, fs, c, v, hh, mp, hv, hb)
+      K.bool.ff({stm.RtInB(rs, st, c) == True{} : Bool}, (%hnb : {_ == True{} : Bool}; hbs)))
 
 def stm.nat_tup(n: Nat) -> {stm.is_tup(Hp.V.nat(n)) == True{} : Bool}:
   match n:
@@ -292,6 +377,26 @@ def stm.Pre(
 # r2 (a node's walk) is r1 (the body's walk), or r1's leaf runs on (>= 1 Eval step) to r2's
 # leaf, or gets stuck where r2 has no walk (the leaf Ann/Let of a walk is a node of Cg.tree);
 # a waiting r2 (below an Ann) asks nothing: no leaf of Cg.tree has a waiting walk
+
+# VmF out of Pre
+def stm.pre_vm(+x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +ctx: Cg.Cg.Ctx, +nr: Nat, +mr: Nat, +next_p: Nat,
+  +loop_in: Bool, +st: Cr.Cir.State, +L: List<&2, U32>, +es: List<&2, SS.EnvItem>, +ss: List<&2, STM.Sc>,
+  +os: List<&2, SS.OwnItem>, +p_args: List<&2, El.Arg>, +rs_caller: List<&2, Hp.Rt>, +sp: U32, +fs: List<&2, A.AF>,
+  +bd: SS.Bound, +t: Bk.Term,
+  +hp: {stm.Pre(x, meta, nregs, ctx, nr, mr, next_p, loop_in, st, L, es, ss, os, p_args, rs_caller, sp, fs, bd, t) == True{} : Bool}) ->
+  {SX.sx.VmF(x, meta, st) == True{} : Bool}:
+  +P1 = SX.sx.Pre(x, meta, nregs, Lg.St.cells(st), ctx, nr, mr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, bd)
+  +P2 = stm.ScsOk(x, meta, Cg.Cg.ctx.arity(ctx), nr, st, L, ss)
+  +P3 = Nat.is_le(next_p, Cg.Cg.ctx.arity(ctx))
+  +P4 = (SS.LiveVarsOk(es, t, 0n) && stm.ScVals(Hp.Cx.ds(x), ss)) || SG.tg5.Ef(t, List.length(&2, STM.Sc, ss))
+  +P5 = stm.NamesOk(Hp.Cx.ks(x), t)
+  +P6 = SG.tg5.Sg(t, List.length(&2, STM.Sc, ss), SS.ArgsDrop(next_p, p_args)) || Nat.is_le(Cg.Cg.ctx.arity(ctx), next_p)
+  +P7 = stm.ScRt(ss, st, SX.sx.Roots(st, os, p_args, rs_caller))
+  +hsx = K.bool.and_l(P1, P2, K.bool.and_l(P1 && P2, P3, K.bool.and_l(P1 && P2 && P3, P4,
+    K.bool.and_l(P1 && P2 && P3 && P4, P5, K.bool.and_l(P1 && P2 && P3 && P4 && P5, P6,
+      K.bool.and_l(P1 && P2 && P3 && P4 && P5 && P6, P7, hp))))))
+  SX.sx.pp.vm(x, meta, nregs, Lg.St.cells(st), ctx, nr, mr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, bd, hsx)
+
 def stm.Rch1(+ds: List<&2, Bk.Def>, r1: Maybe<Maybe<Bk.Term>>, r2: Maybe<Maybe<Bk.Term>>) -> Type:
   match r1 r2:
     case Some{Some{+u1}} Some{Some{+u2}}:

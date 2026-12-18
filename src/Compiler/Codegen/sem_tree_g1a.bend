@@ -27,6 +27,7 @@ import ./sem_tree.bend as ST
 import ./sem_expr.bend as SE
 import ./sem_expr_main.bend as SX
 import ./sem_tree_main.bend as STM
+import ./sem_bit_root.bend as SBR
 import ./sem_tree_g3p.bend as G3P
 import ./sem_img_root.bend as SIR
 import ./sem_tree_g5s.bend as SG
@@ -1054,7 +1055,7 @@ def tg1a.own(+x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +nreg
               +sok0 = STM.stm.ScOk(x, meta, ar, nr, st, L, s, q2, v)
               +hss2 = K.bool.and_r(sok0, STM.stm.ScsOk(x, meta, ar, nr, st, L, ss2), hss)
               +hsr2 = K.bool.and_r(STM.stm.ScRt1(s, st, Rs), STM.stm.ScRt(ss2, st, Rs), hsr)
-              +hfr2 = TMK.tmk.scs.frame(ss2, x, meta, nregs, ar, nr, st, st1, L, L1, os, p_args, rs_caller, sp, fs, v, g1, hin, hpl, hF01, mp, rm1, g9, hk01, hA, hss2, hsr2)
+              +hfr2 = TMK.tmk.scs.frame(ss2, x, meta, nregs, ar, nr, st, st1, L, L1, os, p_args, rs_caller, sp, fs, v, g1, hin, hpl, hF01, mp, rm1, g9, hk01, hA, hss2, hsr2, K.bool.and_r(SS.SameFixed(st, st1), I.ImgOK.agree(x, Lg.St.cells(st), Lg.St.cells(st1)), hfa01))
               +hss1 = K.bool.and_l(STM.stm.ScsOk(x, meta, ar, 1n+nr, st1, L1, ss2), STM.stm.ScRt(ss2, st1, RS1), hfr2)
               +hsr1 = K.bool.and_r(STM.stm.ScsOk(x, meta, ar, 1n+nr, st1, L1, ss2), STM.stm.ScRt(ss2, st1, RS1), hfr2)
               +hsc4 = TMK.tmk.head(x, meta, nregs, ar, nr, st1, L1, R1, sp, fs, v, g1, hA)
@@ -1067,7 +1068,7 @@ def tg1a.own(+x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +nreg
                   st2 => ST.TreePost(x, meta, nregs, sk, ar, qm, ulb, loop_in, st, p_args, rs_caller, sp, fs, bd, st2)),
                 SX.sx.er.dup(es, st1, RS1, x, meta,
                   TMK.tmk.er1(es, x, meta, nregs, ar, nr, st, st1, L, L1, os, p_args, rs_caller, sp, fs, v, hF01, g1, hin, hpl,
-                    g8, mp, rm1, g9, hk01, hA, er)),
+                    g8, mp, rm1, g9, hk01, hA, K.bool.and_r(SS.SameFixed(st, st1), I.ImgOK.agree(x, Lg.St.cells(st), Lg.St.cells(st1)), hfa01), er)),
                 ra => rb =>
                   +pp1 = TMK.tmk.pp1(x, meta, nregs, ctx, nr, mrb, loop_in, st, st1, L, L1, es, os, p_args, rs_caller, sp, fs, bd, v,
                     STM.STM.EP{g1, g2, g3, g4, g5, g6, g7, g8, g9}, him, hrm, hvm, hmrb, h1n, hfa01, hz1, hA, hF01, hM, ra)
@@ -1554,7 +1555,7 @@ def tg1a.bu.fin(+x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +n
               ex_in : SS.Exec(x, bd, R.Funcs(extra), sb, st1, Q1) =
                 tg1a.bind.fin(x, meta, extra, nregs, ctx, sbody, fx, env, scruts, owned, next_p, 1n+nr, q, nr, Cg.Cg.Scrut.unit{}, body, sb, mrb, ulb, hs,
                   st1, L, es, os, p_args, rs_caller, sp, fs, bd, loop_in, eenv, eown, q2, v, ss2, escr2, hhd,
-                  _ => hfit, _ => H2, _ => _ => hvv, _ => _ => _ => Inr{qu},
+                  _ => hfit, _ => H2, _ => _ => hvv, _ => _ => _ => Inr{Inl{qu}},
                   hw, er1, tb, hfr, her, np2)
               +hlen = tg1a.plen(x, ctx, p_args, nr, hpo, har)
               ex_w : SS.Exec(x, bd, R.Funcs(extra), sb, st1, Q) =

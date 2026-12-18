@@ -35,6 +35,7 @@ import ./sem_expr.bend as SE
 import ./sem_expr_main.bend as SX
 import ./sem_vm.bend as VM
 import ./sem_tree_main.bend as STM
+import ./sem_bit_root.bend as SBR
 import ./sem_tree_g3.bend as G3
 import ./sem_tree_g5s.bend as SG
 import ./sem_tree_eval.bend as STE
@@ -1060,10 +1061,15 @@ def tg3p.rtor_set(s: Cr.Cir.State, rs: List<&2, Hp.Rt>, +c: U32, +c1: U32, +t: B
     case Inl{r}:
       in1 = tg3p.rtin_set(s, rs, c, k, w, r)
       Inl{(%Equal.sym(U32, c1, c, ec) : SE.se.RtIn(rs, Lg.St.set(s, k, w), _); in1)}
-    case Inr{u}:
-      (+e0, et) = u
-      u2 : SE.se.RtU(c1, t) = (Equal.trans(U32, c1, c, Mc.I.lab(Mc.N.unit()), ec, e0), et)
-      Inr{u2}
+    case Inr{bu}:
+      match bu:
+        case Inl{u}:
+          (+e0, et) = u
+          u2 : SE.se.RtU(c1, t) = (Equal.trans(U32, c1, c, Mc.I.lab(Mc.N.unit()), ec, e0), et)
+          Inr{Inl{u2}}
+        case Inr{bb}:
+          in1 = tg3p.rtin_set(s, SBR.sbr.Rts(), c, k, w, bb)
+          Inr{Inr{(%Equal.sym(U32, c1, c, ec) : SE.se.RtIn(SBR.sbr.Rts(), Lg.St.set(s, k, w), _); in1)}}
 
 # V7e: a cell that holds a Tup is not LU, so its ScRt1 disjunction gives RtInB
 def tg3p.rt_cell(b: Bool, +rs: List<&2, Hp.Rt>, +st: Cr.Cir.State, +c: U32, +v: Bk.Term,
@@ -1738,6 +1744,67 @@ def tg3p.hw2(q2: Bk.Quan, +x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir
         case Inr{p}:
           Inr{p}
 
+# V7f: the two field cells of a rooted Tup cell are rooted in the same root list, after the two register sets
+def tg3p.kid_b(+RR: List<&2, Hp.Rt>, +S: Cr.Cir.State, +nr: Nat, +c: U32,
+  +hrc: {Hp.V.rc(U32.to_nat(Lg.St.next(S)), Lg.St.cells(S), c, 0n) == True{} : Bool},
+  +hb2: {U32.is_zero(U32.and(Hp.V.mask(Lg.St.cells(S), c), Hp.V.bit(2n))) == False{} : Bool},
+  +hb3: {U32.is_zero(U32.and(Hp.V.mask(Lg.St.cells(S), c), Hp.V.bit(3n))) == False{} : Bool},
+  +h: {STM.stm.RtInB(RR, S, c) == True{} : Bool}) ->
+  {STM.stm.RtInB(RR, Lg.St.set(Lg.St.set(S, nr, Hp.Fd(2n, Lg.St.cells(S), c)), 1n+nr, Hp.Fd(3n, Lg.St.cells(S), c)), Hp.Fd(2n, Lg.St.cells(S), c)) &&
+    STM.stm.RtInB(RR, Lg.St.set(Lg.St.set(S, nr, Hp.Fd(2n, Lg.St.cells(S), c)), 1n+nr, Hp.Fd(3n, Lg.St.cells(S), c)), Hp.Fd(3n, Lg.St.cells(S), c)) == True{} : Bool}:
+  +c2 = Hp.Fd(2n, Lg.St.cells(S), c)
+  +c3 = Hp.Fd(3n, Lg.St.cells(S), c)
+  +S1 = Lg.St.set(S, nr, c2)
+  +S2 = Lg.St.set(S1, 1n+nr, c3)
+  K.bool.and_i(STM.stm.RtInB(RR, S2, c2), STM.stm.RtInB(RR, S2, c3),
+    tg3p.rtinb_set(S1, RR, c2, 1n+nr, c3, tg3p.rtinb_set(S, RR, c2, nr, c2,
+      tg3p.b_of_rtin(RR, S, c2, SE.se.rtin.field(RR, S, c, 0n, 2n, hrc, hb2, STM.stm.rtin_of_b(RR, S, c, h))))),
+    tg3p.rtinb_set(S1, RR, c3, 1n+nr, c3, tg3p.rtinb_set(S, RR, c3, nr, c2,
+      tg3p.b_of_rtin(RR, S, c3, SE.se.rtin.field(RR, S, c, 0n, 3n, hrc, hb3, STM.stm.rtin_of_b(RR, S, c, h))))))
+
+def tg3p.kids_rt(+S: Cr.Cir.State, +nr: Nat, +c: U32, +R0: List<&2, Hp.Rt>, +R2: List<&2, Hp.Rt>,
+  +eR: {R2 == R0 : List<&2, Hp.Rt>},
+  +hrc: {Hp.V.rc(U32.to_nat(Lg.St.next(S)), Lg.St.cells(S), c, 0n) == True{} : Bool},
+  +hb2: {U32.is_zero(U32.and(Hp.V.mask(Lg.St.cells(S), c), Hp.V.bit(2n))) == False{} : Bool},
+  +hb3: {U32.is_zero(U32.and(Hp.V.mask(Lg.St.cells(S), c), Hp.V.bit(3n))) == False{} : Bool},
+  +hcA: {Lg.St.reg(Lg.St.set(Lg.St.set(S, nr, Hp.Fd(2n, Lg.St.cells(S), c)), 1n+nr, Hp.Fd(3n, Lg.St.cells(S), c)), nr) == Hp.Fd(2n, Lg.St.cells(S), c) : U32},
+  +hcB: {Lg.St.reg(Lg.St.set(Lg.St.set(S, nr, Hp.Fd(2n, Lg.St.cells(S), c)), 1n+nr, Hp.Fd(3n, Lg.St.cells(S), c)), 1n+nr) == Hp.Fd(3n, Lg.St.cells(S), c) : U32},
+  +hR: {STM.stm.RtInB(R0, S, c) || STM.stm.RtInB(SBR.sbr.Rts(), S, c) == True{} : Bool}) ->
+  {STM.stm.ScRt1(Cg.Cg.Scrut.cell{nr}, Lg.St.set(Lg.St.set(S, nr, Hp.Fd(2n, Lg.St.cells(S), c)), 1n+nr, Hp.Fd(3n, Lg.St.cells(S), c)), R2) &&
+    STM.stm.ScRt1(Cg.Cg.Scrut.cell{1n+nr}, Lg.St.set(Lg.St.set(S, nr, Hp.Fd(2n, Lg.St.cells(S), c)), 1n+nr, Hp.Fd(3n, Lg.St.cells(S), c)), R2) == True{} : Bool}:
+  +c2 = Hp.Fd(2n, Lg.St.cells(S), c)
+  +c3 = Hp.Fd(3n, Lg.St.cells(S), c)
+  +S2 = Lg.St.set(Lg.St.set(S, nr, c2), 1n+nr, c3)
+  +SR = SBR.sbr.Rts()
+  +rA = Lg.St.reg(S2, nr)
+  +rB = Lg.St.reg(S2, 1n+nr)
+  +GA = STM.stm.ScRt1(Cg.Cg.Scrut.cell{nr}, S2, R2)
+  +GB = STM.stm.ScRt1(Cg.Cg.Scrut.cell{1n+nr}, S2, R2)
+  K.bool.case(STM.stm.RtInB(R0, S, c), {GA && GB == True{} : Bool},
+    h0 =>
+      +p = tg3p.kid_b(R0, S, nr, c, hrc, hb2, hb3, h0)
+      +bA = K.bool.and_l(STM.stm.RtInB(R0, S2, c2), STM.stm.RtInB(R0, S2, c3), p)
+      +bB = K.bool.and_r(STM.stm.RtInB(R0, S2, c2), STM.stm.RtInB(R0, S2, c3), p)
+      K.bool.and_i(GA, GB,
+        K.bool.or_l(STM.stm.RtInB(R2, S2, rA), STM.stm.StB(S2, rA),
+          (%Equal.sym(U32, rA, c2, hcA) : {STM.stm.RtInB(R2, S2, _) == True{} : Bool};
+            (%Equal.sym(List<&2, Hp.Rt>, R2, R0, eR) : {STM.stm.RtInB(_, S2, c2) == True{} : Bool}; bA))),
+        K.bool.or_l(STM.stm.RtInB(R2, S2, rB), STM.stm.StB(S2, rB),
+          (%Equal.sym(U32, rB, c3, hcB) : {STM.stm.RtInB(R2, S2, _) == True{} : Bool};
+            (%Equal.sym(List<&2, Hp.Rt>, R2, R0, eR) : {STM.stm.RtInB(_, S2, c3) == True{} : Bool}; bB)))),
+    n0 =>
+      +h1 = {(%n0 : {_ || STM.stm.RtInB(SBR.sbr.Rts(), S, c) == True{} : Bool}; hR) : {STM.stm.RtInB(SBR.sbr.Rts(), S, c) == True{} : Bool}}
+      +p = tg3p.kid_b(SR, S, nr, c, hrc, hb2, hb3, h1)
+      +bA = K.bool.and_l(STM.stm.RtInB(SR, S2, c2), STM.stm.RtInB(SR, S2, c3), p)
+      +bB = K.bool.and_r(STM.stm.RtInB(SR, S2, c2), STM.stm.RtInB(SR, S2, c3), p)
+      K.bool.and_i(GA, GB,
+        K.bool.or_r(STM.stm.RtInB(R2, S2, rA), STM.stm.StB(S2, rA),
+          K.bool.or_r(U32.is_eq(rA, Mc.I.lab(Mc.N.unit())), STM.stm.RtInB(SR, S2, rA),
+            (%Equal.sym(U32, rA, c2, hcA) : {STM.stm.RtInB(SR, S2, _) == True{} : Bool}; bA))),
+        K.bool.or_r(STM.stm.RtInB(R2, S2, rB), STM.stm.StB(S2, rB),
+          K.bool.or_r(U32.is_eq(rB, Mc.I.lab(Mc.N.unit())), STM.stm.RtInB(SR, S2, rB),
+            (%Equal.sym(U32, rB, c3, hcB) : {STM.stm.RtInB(SR, S2, _) == True{} : Bool}; bB)))))
+
 # the then branch: two field sets, then the child
 def tg3p.then_kids(st: Cr.Cir.State,
   +x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +nregs: Nat, +ctx: Cg.Cg.Ctx, +sbody: Bk.Term,
@@ -1770,7 +1837,7 @@ def tg3p.then_kids(st: Cr.Cir.State,
   +har: {Nat.is_le(Cg.Cg.r.first(Cg.Cg.ctx.arity(ctx)), nr) == True{} : Bool},
   +hpo: {SS.ParamsOk(Hp.Cx.ds(x), Cg.Cg.ctx.arity(ctx), SE.se.ctx.qmask(ctx), p_args) == True{} : Bool},
   +hos: {SS.OwnedOk(Cg.Cg.ctx.arity(ctx), nr, os) == True{} : Bool},
-  +hR: {STM.stm.RtInB(SX.sx.Roots(st, os, p_args, rs_caller), st, c) == True{} : Bool},
+  +hR: {STM.stm.RtInB(SX.sx.Roots(st, os, p_args, rs_caller), st, c) || STM.stm.RtInB(SBR.sbr.Rts(), st, c) == True{} : Bool},
   +hrc: {Hp.V.rc(U32.to_nat(Lg.St.next(st)), Lg.St.cells(st), c, 0n) == True{} : Bool},
   +hmk: {Hp.V.mask(Lg.St.cells(st), c) == Hs.Tbl.mask(10) : U32},
   +qt: Bk.Quan, +a: Bk.Term, +b: Bk.Term,
@@ -1849,21 +1916,13 @@ def tg3p.then_kids(st: Cr.Cir.State,
       +eR : {R2 == R0 : List<&2, Hp.Rt>} = Equal.trans(List<&2, Hp.Rt>, R2, SX.sx.Roots(S1, os, p_args, rs_caller), R0,
         tg3p.roots_set(S1, 1n+nr, c3, ar, nr, os, p_args, rs_caller, har, SE.se.nat_le_succ_r(nr, nr, SE.se.nat_le_refl(nr)), hos, hpl),
         tg3p.roots_set(S, nr, c2, ar, nr, os, p_args, rs_caller, har, SE.se.nat_le_refl(nr), hos, hpl))
-      rt0 = STM.stm.rtin_of_b(R0, S, c, hR)
       +hb2 : {U32.is_zero(U32.and(Hp.V.mask(cells, c), Hp.V.bit(2n))) == False{} : Bool} =
         (%Equal.sym(U32, Hp.V.mask(cells, c), Hs.Tbl.mask(10), hmk) : {U32.is_zero(U32.and(_, Hp.V.bit(2n))) == False{} : Bool}; {==})
       +hb3 : {U32.is_zero(U32.and(Hp.V.mask(cells, c), Hp.V.bit(3n))) == False{} : Bool} =
         (%Equal.sym(U32, Hp.V.mask(cells, c), Hs.Tbl.mask(10), hmk) : {U32.is_zero(U32.and(_, Hp.V.bit(3n))) == False{} : Bool}; {==})
-      +bA = tg3p.rtinb_set(S1, R0, c2, 1n+nr, c3, tg3p.rtinb_set(S, R0, c2, nr, c2,
-        tg3p.b_of_rtin(R0, S, c2, SE.se.rtin.field(R0, S, c, 0n, 2n, hrc, hb2, rt0))))
-      +bB = tg3p.rtinb_set(S1, R0, c3, 1n+nr, c3, tg3p.rtinb_set(S, R0, c3, nr, c2,
-        tg3p.b_of_rtin(R0, S, c3, SE.se.rtin.field(R0, S, c, 0n, 3n, hrc, hb3, STM.stm.rtin_of_b(R0, S, c, hR)))))
-      +hRA : {STM.stm.ScRt1(Cg.Cg.Scrut.cell{nr}, S2, R2) == True{} : Bool} =
-        (%Equal.sym(U32, Lg.St.reg(S2, nr), c2, hcA) : {STM.stm.RtInB(R2, S2, _) || U32.is_eq(_, Mc.I.lab(Mc.N.unit())) == True{} : Bool};
-          K.bool.or_l(STM.stm.RtInB(R2, S2, c2), U32.is_eq(c2, Mc.I.lab(Mc.N.unit())), (%Equal.sym(List<&2, Hp.Rt>, R2, R0, eR) : {STM.stm.RtInB(_, S2, c2) == True{} : Bool}; bA)))
-      +hRB : {STM.stm.ScRt1(Cg.Cg.Scrut.cell{1n+nr}, S2, R2) == True{} : Bool} =
-        (%Equal.sym(U32, Lg.St.reg(S2, 1n+nr), c3, hcB) : {STM.stm.RtInB(R2, S2, _) || U32.is_eq(_, Mc.I.lab(Mc.N.unit())) == True{} : Bool};
-          K.bool.or_l(STM.stm.RtInB(R2, S2, c3), U32.is_eq(c3, Mc.I.lab(Mc.N.unit())), (%Equal.sym(List<&2, Hp.Rt>, R2, R0, eR) : {STM.stm.RtInB(_, S2, c3) == True{} : Bool}; bB)))
+      +hRAB = tg3p.kids_rt(S, nr, c, R0, R2, eR, hrc, hb2, hb3, hcA, hcB, hR)
+      +hRA = K.bool.and_l(STM.stm.ScRt1(Cg.Cg.Scrut.cell{nr}, S2, R2), STM.stm.ScRt1(Cg.Cg.Scrut.cell{1n+nr}, S2, R2), hRAB)
+      +hRB = K.bool.and_r(STM.stm.ScRt1(Cg.Cg.Scrut.cell{nr}, S2, R2), STM.stm.ScRt1(Cg.Cg.Scrut.cell{1n+nr}, S2, R2), hRAB)
       +hpre2 = tg3p.prj_pre(x, meta, nregs, ctx, 2n+nr, mrb, next_p, loop_in, S2, L, es, Cg.Cg.Scrut.cell{r}, q2, v, ss2, os, p_args,
         rs_caller, sp, fs, bd, body, Cg.Cg.Scrut.cell{nr}, fqa, a, Cg.Cg.Scrut.cell{1n+nr}, q2, b, sc1, sc2, hRA, hRB, hVAB, P2)
       hER1 = tg3p.er_pre(x, meta, nregs, ctx, nr, mr, next_p, loop_in, S, L, es, ss0, os, p_args, rs_caller, sp, fs, bd,
@@ -2002,7 +2061,7 @@ def tg3p.fin(
                     +qt => +a => +b => +ev => +eqq => +h2 => +h3 =>
                       tg3p.then_kids(st, x, meta, extra, nregs, ctx, sbody, fx, env, scruts, owned, next_p, nr, r, body, sb, mrb, ulb, hih,
                         L, es, os, p_args, rs_caller, sp, fs, bd, loop_in, eenv, eown, q2, v, ss2, escr2, hpre1, hhd1, hw1, hER, tb, hfr, hy,
-                        c, hreg, hic, hrlt, hn, hmr, g1, g6, g7, tg3p.rt_cell(STM.stm.RtInB(R0, st, c), R0, st, c, v, x, meta, nregs, L, rs0, sp, fs, g9, hheld, qt, a, b, ev, {==}, hR), hrc, hmk, qt, a, b, ev,
+                        c, hreg, hic, hrlt, hn, hmr, g1, g6, g7, STM.stm.rtinb_tup2(STM.stm.RtInB(R0, st, c), R0, st, c, v, x, meta, nregs, L, rs0, sp, fs, g9, hheld, (%Equal.sym(Bk.Term, v, Bk.Term.Tup{qt, a, b}, ev) : {STM.stm.is_tup(_) == True{} : Bool}; {==}), {==}, hR), hrc, hmk, qt, a, b, ev,
                         tg3p.qt_live(qt, Qn, eqq, e_q), h2, h3))
               tg3p.er_dup(L, Bk.Term.Prj{body}, bd, her, SS.Exec(x, bd, funcs, Mc.M.if(cond, tst, bst), st, Q),
                 herA => herB => SE.se.exec.if(x, bd, funcs, cond, tst, bst, st,
