@@ -1564,6 +1564,18 @@ def len.vec_bound(+n: U32, +bs: List<&2, Word(8n)>, +B: Nat, h: N.Le(List.length
       Nat.add(List.length(&2, Word(8n), u), List.length(&2, Word(8n), bs)), M.len.app(Word(8n), u, bs)),
     N.add_mono(List.length(&2, Word(8n), u), 5n, List.length(&2, Word(8n), bs), B, M.len.u(n), h))
 
+# at abstract arguments, so no conversion unfolds Cg.compile or the machine code
+def v.add5.eq(+x: Nat) -> {Nat.add(5n, x) == 5n+x : Nat}:
+  {==}
+
+def v.D.succ(+k: Nat, +x: Nat) -> {Nat.double(N.D(k, x)) == N.D(1n+k, x) : Nat}:
+  {==}
+
+def v.len.mod_with_fs(+prog: Cr.Cir.Stmt, +regs: Nat, +funcs: List<&2, Cr.Cir.Func>, +k: U32) ->
+  {List.length(&2, Wa.Wasm.Func, M.mod.with.fs(prog, regs, funcs, k)) ==
+    5n+List.length(&2, Wa.Wasm.Func, Cr.Cir.func.all(funcs, 5, U32.add(5, Cr.Wasm.encode.len(Cr.Cir.Func, funcs)))) : Nat}:
+  {==}
+
 def cg.round.of(
   +p: List<&2, Word(8n)>, +ds: List<&2, Bk.Def>,
   +u: Nat, +T10: U32, +L: U32, +E: U32, +S16: U32,
@@ -1617,9 +1629,12 @@ def cg.round.of(
     N.le_rw_l(5n+Nat.double(List.length(&2, Cr.Cir.Func, funcs)), List.length(&2, Wa.Wasm.Type, ts), N.D(16n, u),
       Equal.sym(Nat, List.length(&2, Wa.Wasm.Type, ts), 5n+Nat.double(List.length(&2, Cr.Cir.Func, funcs)), len.mod_with_ts(funcs)),
       N.le_rw_r(5n+Nat.double(List.length(&2, Cr.Cir.Func, funcs)), Nat.add(N.D(15n, u), N.D(15n, u)), N.D(16n, u), d_plus_d(u, 15n),
-        N.add_mono(5n, N.D(15n, u), Nat.double(List.length(&2, Cr.Cir.Func, funcs)), N.D(15n, u),
-          le_small_d(u, eu, 5n, 15n, 12n, Unit{}, {==}),
-          N.double_mono(List.length(&2, Cr.Cir.Func, funcs), N.D(14n, u), hlen_d14))))
+        N.le_rw_l(Nat.add(5n, Nat.double(List.length(&2, Cr.Cir.Func, funcs))), 5n+Nat.double(List.length(&2, Cr.Cir.Func, funcs)),
+          Nat.add(N.D(15n, u), N.D(15n, u)), v.add5.eq(Nat.double(List.length(&2, Cr.Cir.Func, funcs))),
+          N.add_mono(5n, N.D(15n, u), Nat.double(List.length(&2, Cr.Cir.Func, funcs)), N.D(15n, u),
+            le_small_d(u, eu, 5n, 15n, 12n, Unit{}, {==}),
+            N.le_rw_r(Nat.double(List.length(&2, Cr.Cir.Func, funcs)), Nat.double(N.D(14n, u)), N.D(15n, u), v.D.succ(14n, u),
+              N.double_mono(List.length(&2, Cr.Cir.Func, funcs), N.D(14n, u), hlen_d14))))))
   +hft_d21 : N.Le(List.length(&2, Word(8n), Cr.Wasm.encode.functypes(ts)), N.D(21n, u)) =
     N.le_rw_r(List.length(&2, Word(8n), Cr.Wasm.encode.functypes(ts)), N.D(5n, N.D(16n, u)), N.D(21n, u),
       N.D_add(5n, 16n, 21n, u, {==}),
@@ -1638,13 +1653,19 @@ def cg.round.of(
           d_le_d(u, 22n, 31n, 9n, {==})), l31))
   +hwfs_len : N.Le(List.length(&2, Wa.Wasm.Func, wfs), N.D(15n, u)) =
     N.le_rw_l(5n+List.length(&2, Cr.Cir.Func, funcs), List.length(&2, Wa.Wasm.Func, wfs), N.D(15n, u),
-      Equal.cong(Nat, Nat, v => 5n+v, List.length(&2, Cr.Cir.Func, funcs),
-        List.length(&2, Wa.Wasm.Func, Cr.Cir.func.all(funcs, 5, U32.add(5, Cr.Wasm.encode.len(Cr.Cir.Func, funcs)))),
-        Equal.sym(Nat, List.length(&2, Wa.Wasm.Func, Cr.Cir.func.all(funcs, 5, U32.add(5, Cr.Wasm.encode.len(Cr.Cir.Func, funcs)))),
-          List.length(&2, Cr.Cir.Func, funcs), len.func_all(funcs, 5, U32.add(5, Cr.Wasm.encode.len(Cr.Cir.Func, funcs))))),
+      Equal.trans(Nat, 5n+List.length(&2, Cr.Cir.Func, funcs), 5n+List.length(&2, Wa.Wasm.Func, Cr.Cir.func.all(funcs, 5, U32.add(5, Cr.Wasm.encode.len(Cr.Cir.Func, funcs)))),
+        List.length(&2, Wa.Wasm.Func, wfs),
+        Equal.cong(Nat, Nat, v => 5n+v, List.length(&2, Cr.Cir.Func, funcs),
+          List.length(&2, Wa.Wasm.Func, Cr.Cir.func.all(funcs, 5, U32.add(5, Cr.Wasm.encode.len(Cr.Cir.Func, funcs)))),
+          Equal.sym(Nat, List.length(&2, Wa.Wasm.Func, Cr.Cir.func.all(funcs, 5, U32.add(5, Cr.Wasm.encode.len(Cr.Cir.Func, funcs)))),
+            List.length(&2, Cr.Cir.Func, funcs), len.func_all(funcs, 5, U32.add(5, Cr.Wasm.encode.len(Cr.Cir.Func, funcs))))),
+        Equal.sym(Nat, List.length(&2, Wa.Wasm.Func, wfs), 5n+List.length(&2, Wa.Wasm.Func, Cr.Cir.func.all(funcs, 5, U32.add(5, Cr.Wasm.encode.len(Cr.Cir.Func, funcs)))),
+          v.len.mod_with_fs(Mc.Mach.code(), Mc.Mach.regs(), funcs, k))),
       N.le_rw_r(5n+List.length(&2, Cr.Cir.Func, funcs), Nat.add(N.D(14n, u), N.D(14n, u)), N.D(15n, u), d_plus_d(u, 14n),
-        N.add_mono(5n, N.D(14n, u), List.length(&2, Cr.Cir.Func, funcs), N.D(14n, u),
-          le_small_d(u, eu, 5n, 14n, 11n, Unit{}, {==}), hlen_d14)))
+        N.le_rw_l(Nat.add(5n, List.length(&2, Cr.Cir.Func, funcs)), 5n+List.length(&2, Cr.Cir.Func, funcs),
+          Nat.add(N.D(14n, u), N.D(14n, u)), v.add5.eq(List.length(&2, Cr.Cir.Func, funcs)),
+          N.add_mono(5n, N.D(14n, u), List.length(&2, Cr.Cir.Func, funcs), N.D(14n, u),
+            le_small_d(u, eu, 5n, 14n, 11n, Unit{}, {==}), hlen_d14))))
   +hind_d18 : N.Le(List.length(&2, Word(8n), Cr.Wasm.encode.indices(wfs)), N.D(18n, u)) =
     N.le_rw_r(List.length(&2, Word(8n), Cr.Wasm.encode.indices(wfs)), N.D(3n, N.D(15n, u)), N.D(18n, u),
       N.D_add(3n, 15n, 18n, u, {==}),
