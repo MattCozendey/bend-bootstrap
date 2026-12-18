@@ -4747,6 +4747,15 @@ def si.firstbounds.lt(+k: U32, +first: U32,
     case (+hkf, +hf28):
       hkf
 
+# a RefMetaOk as its Bool, and the start state's cells, at abstract arguments
+def si.rm.b(+x: Hp.Cx, +meta: Mc.Img.Trie, +m: Cr.Cir.Cells, +h: VM.RefMetaOk(x, meta, m)) ->
+  {VM.RefMetaOkB(x, meta, m) == True{} : Bool}:
+  h
+
+def si.st0.cells(+regs: Nat, +cs: List<&2, Cr.Cir.Cell>, +first: U32, +k: U32, +pg: U32, +lim: U32, +i: List<&2, Word(8n)>) ->
+  {Lg.St.cells(I.St0(regs, cs, first, k, pg, lim, i)) == Cr.Cir.load(cs, 1, Cr.Cir.Cells.none{}) : Cr.Cir.Cells}:
+  {==}
+
 def si.input.safe_start(
   +p: List<&2, Word(8n)>, +ds: List<&2, Bk.Def>, +i: List<&2, Word(8n)>,
   +m: U32, +k: U32, +len: U32, +pg: U32, +lim: U32, +first: U32,
@@ -4767,7 +4776,12 @@ def si.input.safe_start(
   fb = RI.in.start_first_bounds(p, ds, i, m, k, len, pg, lim, first, rd, small, s0)
   +hkf = si.firstbounds.lt(k, first, fb)
   +hfree : {U32.is_zero(0) == True{} : Bool} = {==}
-  si.safe.of(x, SI.meta(ds), st0, rm, hkf, hfree)
+  +L = Cr.Cir.load(CS.Result.cells(Cg.Cg.compile(ds)), 1, Cr.Cir.Cells.none{})
+  +hrm = {(%Equal.sym(Cr.Cir.Cells, Lg.St.cells(st0), L,
+      si.st0.cells(Mc.Mach.regs(), CS.Result.cells(Cg.Cg.compile(ds)), first, k, pg, lim, i)) :
+      {VM.RefMetaOkB(x, SI.meta(ds), _) == True{} : Bool};
+    si.rm.b(x, SI.meta(ds), L, rm)) : {VM.RefMetaOkB(x, SI.meta(ds), Lg.St.cells(st0)) == True{} : Bool}}
+  si.safe.of(x, SI.meta(ds), st0, hrm, hkf, hfree)
 
 # (image) the image facts that the VM invariant gives: the image is cg, Mach.regs registers
 def si.minv.fix(+x: Hp.Cx, +sts: Cr.Cir.State, s: A.AS, +h: {R.MInv(x, sts, s) == True{} : Bool}) ->

@@ -1348,7 +1348,7 @@ def sb.bodies.ok(
   +m: U32, +k: U32, +len: U32, +pg: U32, +lim: U32, +first: U32, +meta: Mc.Img.Trie,
   +rd: {Bk.Book.read(p) == Some{ds} : Maybe<List<&2, Bk.Def>>},
   +small: {Mc.Img.small(p, 0) == True{} : Bool},
-  +s: {I.Start(SL.sl.cells(ds), inp, m, k, len, pg, lim, first) == True{} : Bool}
+  +s: {I.Start(CgS.Result.cells(Cg.Cg.compile(ds)), inp, m, k, len, pg, lim, first) == True{} : Bool}
 ) -> SL.sl.BodyOks(I.Cx.of(ds, k, first), meta, SL.sl.extra(ds), SL.sl.reqs(ds)):
   +ec = Img.SI.compile.cells_eq(ds)
   +s1 : {I.Start(Img.SI.cells_of(ds, Img.SI.meta(ds)), inp, m, k, len, pg, lim, first) == True{} : Bool} =
