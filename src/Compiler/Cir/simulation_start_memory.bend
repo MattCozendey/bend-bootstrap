@@ -76,12 +76,18 @@ def val.P() -> {U32.to_nat(268435456) == N.D(28n, 1n) : Nat}:
   %Equal.sym(Nat, U32.to_nat(U32{N.bit(32n, 28n)}), Word.to_nat(32n, N.bit(32n, 28n)), N.u32_to_nat(N.bit(32n, 28n))) : {_ == N.D(28n, 1n) : Nat}
   N.bit_val(32n, 28n, Unit{})
 
-def P.le(+P: Nat, +W: Nat, +hW: {W == Z.H.W(32n) : Nat}, +hP: {N.D(4n, P) == W : Nat}) -> N.Le(U32.to_nat(268435456), P):
-  +e1 = Equal.trans(Nat, N.D(4n, U32.to_nat(268435456)), N.D(4n, N.D(28n, 1n)), N.D(4n, P),
-    Equal.cong(Nat, Nat, z => N.D(4n, z), U32.to_nat(268435456), N.D(28n, 1n), val.P()),
+# P.le at an abstract c = 2^28: no proof term has a closed Le(2^30, 2^30)
+# type, which BendTT's translation would evaluate (Nat.is_le, one step per unit)
+def P.le.of(+c: Nat, +P: Nat, +W: Nat, +hW: {W == Z.H.W(32n) : Nat}, +hP: {N.D(4n, P) == W : Nat},
+  +ec: {c == N.D(28n, 1n) : Nat}) -> N.Le(c, P):
+  +e1 = Equal.trans(Nat, N.D(4n, c), N.D(4n, N.D(28n, 1n)), N.D(4n, P),
+    Equal.cong(Nat, Nat, z => N.D(4n, z), c, N.D(28n, 1n), ec),
     Equal.trans(Nat, N.D(4n, N.D(28n, 1n)), N.D(32n, 1n), N.D(4n, P), N.D_add(4n, 28n, 32n, 1n, {==}),
       Equal.trans(Nat, N.D(32n, 1n), W, N.D(4n, P), Z.d32.w(W, hW), Equal.sym(Nat, N.D(4n, P), W, hP))))
-  Z.dle(4n, U32.to_nat(268435456), P, N.le_rw_r(N.D(4n, U32.to_nat(268435456)), N.D(4n, U32.to_nat(268435456)), N.D(4n, P), e1, N.le_refl(N.D(4n, U32.to_nat(268435456)))))
+  Z.dle(4n, c, P, N.le_rw_r(N.D(4n, c), N.D(4n, c), N.D(4n, P), e1, N.le_refl(N.D(4n, c))))
+
+def P.le(+P: Nat, +W: Nat, +hW: {W == Z.H.W(32n) : Nat}, +hP: {N.D(4n, P) == W : Nat}) -> N.Le(U32.to_nat(268435456), P):
+  P.le.of(U32.to_nat(268435456), P, W, hW, hP, val.P())
 
 def le.P.W(+x: Nat, +P: Nat, +W: Nat, +hP: {N.D(4n, P) == W : Nat}, h: N.Le(x, P)) -> N.Le(x, W):
   N.le_trans(x, P, W, h,
