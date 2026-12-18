@@ -68,7 +68,7 @@ def tgo.plain(
   +env: List<&2, Nat>, +scruts: List<&2, Cg.Cg.Scrut>, +owned: List<&2, Nat>, +next_p: Nat, +nr: Nat,
   +r: Nat,
   +body: Bk.Term,
-  +ih: STM.STM.IH<x, meta, extra, nregs, ctx, sbody, f>
+  ih: STM.STM.IH<x, meta, extra, nregs, ctx, sbody, f>
 ) -> STM.stm.MOk(x, meta, extra, nregs, ctx, sbody, env, Con{Cg.Cg.Scrut.cell{r}, scruts}, owned, next_p, nr, Bk.Term.Prj{body}, False{},
     Cg.Cg.bind_out(Cg.Cg.tres.out(Cg.Cg.tree(f, ctx, env, Con{Cg.Cg.Scrut.cell{nr}, Con{Cg.Cg.Scrut.cell{1n+nr}, scruts}},
       owned, next_p, 2n+nr, Cg.Cg.TTask.tree{body})), ob => Cg.Cg.out.plain_prj(ctx, owned, r, nr, 1n+nr, nr, ob))):
@@ -84,7 +84,7 @@ def tgo.other(
   +env: List<&2, Nat>, +scruts: List<&2, Cg.Cg.Scrut>, +owned: List<&2, Nat>, +next_p: Nat, +nr: Nat,
   +r: Nat,
   +body: Bk.Term,
-  +ih: STM.STM.IH<x, meta, extra, nregs, ctx, sbody, f>
+  ih: STM.STM.IH<x, meta, extra, nregs, ctx, sbody, f>
 ) -> G3.tg3.G(x, meta, extra, nregs, ctx, sbody, f, env, scruts, owned, next_p, nr, r, body, None{}):
   match body:
     case Bk.Term.Mat{+mk, +mh, +mm}:
@@ -132,7 +132,7 @@ def tgo.split(
   +env: List<&2, Nat>, +scruts: List<&2, Cg.Cg.Scrut>, +owned: List<&2, Nat>, +next_p: Nat, +nr: Nat,
   +r: Nat,
   +body: Bk.Term,
-  +ih: STM.STM.IH<x, meta, extra, nregs, ctx, sbody, f>,
+  ih: STM.STM.IH<x, meta, extra, nregs, ctx, sbody, f>,
   m: Maybe<&2, Cg.Cg.NatMatch>,
   +hm: {Cg.Cg.peel_nat(16n, Bk.Term.Prj{body}, 0n, Nil{}) == m : Maybe<&2, Cg.Cg.NatMatch>}
 ) -> G3.tg3.G(x, meta, extra, nregs, ctx, sbody, f, env, scruts, owned, next_p, nr, r, body, m):
@@ -149,7 +149,7 @@ def tgo.case.prj_cell(
   +env: List<&2, Nat>, +scruts: List<&2, Cg.Cg.Scrut>, +owned: List<&2, Nat>, +next_p: Nat, +nr: Nat,
   +r: Nat,
   +body: Bk.Term,
-  +ih: STM.STM.IH<x, meta, extra, nregs, ctx, sbody, f>
+  ih: STM.STM.IH<x, meta, extra, nregs, ctx, sbody, f>
 ) -> STM.stm.TaskOk(x, meta, extra, nregs, ctx, sbody, env, scruts, owned, next_p, nr, Cg.Cg.TTask.prj{Cg.Cg.Scrut.cell{r}, body},
     Cg.Cg.tree(1n+f, ctx, env, scruts, owned, next_p, nr, Cg.Cg.TTask.prj{Cg.Cg.Scrut.cell{r}, body})):
   tgo.split(x, meta, extra, nregs, ctx, sbody, fx, f, env, scruts, owned, next_p, nr, r, body, ih, Cg.Cg.peel_nat(16n, Bk.Term.Prj{body}, 0n, Nil{}), {==})

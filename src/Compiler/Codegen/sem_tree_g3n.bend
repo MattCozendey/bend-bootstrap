@@ -2488,7 +2488,7 @@ def tg3n.nat(
   +env: List<&2, Nat>, +scruts: List<&2, Cg.Cg.Scrut>, +owned: List<&2, Nat>, +next_p: Nat, +nr: Nat,
   +r: Nat,
   +body: Bk.Term,
-  +ih: STM.STM.IH<x, meta, extra, nregs, ctx, sbody, f>,
+  ih: STM.STM.IH<x, meta, extra, nregs, ctx, sbody, f>,
   +nm: Cg.Cg.NatMatch,
   +hm: {Cg.Cg.peel_nat(16n, Bk.Term.Prj{body}, 0n, Nil{}) == Some{nm} : Maybe<&2, Cg.Cg.NatMatch>}
 ) -> G3.tg3.G(x, meta, extra, nregs, ctx, sbody, f, env, scruts, owned, next_p, nr, r, body, Some{nm}):

@@ -720,7 +720,7 @@ def tg2m.sc(
   +x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +nregs: Nat, +ctx: Cg.Cg.Ctx, +sbody: Bk.Term,
   +fx: STM.STM.Fx<x, meta, extra, ctx, sbody>, +f: Nat,
   +env: List<&2, Nat>, scruts: List<&2, Cg.Cg.Scrut>, +owned: List<&2, Nat>, +next_p: Nat, +nr: Nat,
-  +mk: List<&2, Word(8n)>, +h: Bk.Term, +m: Bk.Term, +ih: STM.STM.IH<x, meta, extra, nregs, ctx, sbody, f>
+  +mk: List<&2, Word(8n)>, +h: Bk.Term, +m: Bk.Term, ih: STM.STM.IH<x, meta, extra, nregs, ctx, sbody, f>
 ) -> STM.stm.TaskOk(x, meta, extra, nregs, ctx, sbody, env, scruts, owned, next_p, nr, Cg.Cg.TTask.tree{Bk.Term.Mat{mk, h, m}},
     Cg.Cg.tree(1n+f, ctx, env, scruts, owned, next_p, nr, Cg.Cg.TTask.tree{Bk.Term.Mat{mk, h, m}})):
   match scruts:
@@ -749,7 +749,7 @@ def tg2.case.mat(
   +mk: List<&2, Word(8n)>,
   +h: Bk.Term,
   +m: Bk.Term,
-  +ih: STM.STM.IH<x, meta, extra, nregs, ctx, sbody, f>
+  ih: STM.STM.IH<x, meta, extra, nregs, ctx, sbody, f>
 ) -> STM.stm.TaskOk(x, meta, extra, nregs, ctx, sbody, env, scruts, owned, next_p, nr, Cg.Cg.TTask.tree{Bk.Term.Mat{mk, h, m}},
     Cg.Cg.tree(1n+f, ctx, env, scruts, owned, next_p, nr, Cg.Cg.TTask.tree{Bk.Term.Mat{mk, h, m}})):
   tg2m.sc(x, meta, extra, nregs, ctx, sbody, fx, f, env, scruts, owned, next_p, nr, mk, h, m, ih)

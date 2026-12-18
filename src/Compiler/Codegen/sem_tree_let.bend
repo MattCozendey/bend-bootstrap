@@ -875,12 +875,12 @@ def tlet.mok.b(m2: Maybe<&2, Cg.Cg.Out>,
         sv, mrv, dpv, cfv, uev, ulv, heqv, sb, mrb, dpb, cfb, ueb, ulb, hntb, hm2, hl)
 
 def tlet.ihb(+x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +nregs: Nat, +ctx: Cg.Cg.Ctx, +sbody: Bk.Term, +f: Nat,
-  +ih: STM.STM.IH<x, meta, extra, nregs, ctx, sbody, f>,
+  ih: STM.STM.IH<x, meta, extra, nregs, ctx, sbody, f>,
   +env: List<&2, Nat>, +scruts: List<&2, Cg.Cg.Scrut>, +owned: List<&2, Nat>, +next_p: Nat, +nr: Nat, +t: Bk.Term) ->
   STM.stm.MOk(x, meta, extra, nregs, ctx, sbody, env, scruts, owned, next_p, nr, t, False{},
     Cg.Cg.tres.out(Cg.Cg.tree(f, ctx, env, scruts, owned, next_p, nr, Cg.Cg.TTask.tree{t}))):
   match ih:
-    case STM.STM.IH{+g}:
+    case STM.STM.IH{g}:
       g(env, scruts, owned, next_p, nr, Cg.Cg.TTask.tree{t})
 
 def tlet.mok.v(m1: Maybe<&2, Cg.Cg.Out>,
@@ -890,7 +890,7 @@ def tlet.mok.v(m1: Maybe<&2, Cg.Cg.Out>,
   kb: STM.STM.Kit<x, meta, extra, ctx>, +f: Nat,
   +env: List<&2, Nat>, +scruts: List<&2, Cg.Cg.Scrut>, +owned: List<&2, Nat>, +next_p: Nat, +nr: Nat,
   +q: Bk.Quan, +v: Bk.Term, +body: Bk.Term,
-  +ih: STM.STM.IH<x, meta, extra, nregs, ctx, sbody, f>,
+  ih: STM.STM.IH<x, meta, extra, nregs, ctx, sbody, f>,
   +e1: {m1 == Cg.Cg.eres.out(Cg.Cg.expr(128n, ctx, env, owned, 1n+nr, Cg.Cg.ETask.expr{False{}, v, nr})) : Maybe<&2, Cg.Cg.Out>},
   +hl: {El.Quan.live(q) == True{} : Bool}
 ) -> STM.stm.MOk(x, meta, extra, nregs, ctx, sbody, env, scruts, owned, next_p, nr, Bk.Term.Let{q, v, body}, False{},
@@ -913,7 +913,7 @@ def tlet.mok.l(lq: Bool,
   kb: STM.STM.Kit<x, meta, extra, ctx>, +f: Nat,
   +env: List<&2, Nat>, +scruts: List<&2, Cg.Cg.Scrut>, +owned: List<&2, Nat>, +next_p: Nat, +nr: Nat,
   +q: Bk.Quan, +v: Bk.Term, +body: Bk.Term,
-  +ih: STM.STM.IH<x, meta, extra, nregs, ctx, sbody, f>,
+  ih: STM.STM.IH<x, meta, extra, nregs, ctx, sbody, f>,
   +hlq: {lq == El.Quan.live(q) : Bool}
 ) -> STM.stm.MOk(x, meta, extra, nregs, ctx, sbody, env, scruts, owned, next_p, nr, Bk.Term.Let{q, v, body}, False{},
     Cg.Cg.ebr.live(lq, _ =>
@@ -935,7 +935,7 @@ def tlet.case.let(
   +q: Bk.Quan,
   +v: Bk.Term,
   +body: Bk.Term,
-  +ih: STM.STM.IH<x, meta, extra, nregs, ctx, sbody, f>
+  ih: STM.STM.IH<x, meta, extra, nregs, ctx, sbody, f>
 ) -> STM.stm.TaskOk(x, meta, extra, nregs, ctx, sbody, env, scruts, owned, next_p, nr, Cg.Cg.TTask.tree{Bk.Term.Let{q, v, body}},
     Cg.Cg.tree(1n+f, ctx, env, scruts, owned, next_p, nr, Cg.Cg.TTask.tree{Bk.Term.Let{q, v, body}})):
   match fx:
@@ -1603,7 +1603,7 @@ def tapp.mok.v(m1: Maybe<&2, Cg.Cg.Out>,
   kb: STM.STM.Kit<x, meta, extra, ctx>, +f: Nat,
   +env: List<&2, Nat>, +scruts: List<&2, Cg.Cg.Scrut>, +owned: List<&2, Nat>, +next_p: Nat, +nr: Nat,
   +aq: Bk.Quan, +fn: Bk.Term, +arg: Bk.Term, +hnv: {STM.stm.is_var(arg) == False{} : Bool},
-  +ih: STM.STM.IH<x, meta, extra, nregs, ctx, sbody, f>,
+  ih: STM.STM.IH<x, meta, extra, nregs, ctx, sbody, f>,
   +e1: {m1 == Cg.Cg.eres.out(Cg.Cg.expr(128n, ctx, env, owned, 1n+nr, Cg.Cg.ETask.expr{False{}, arg, nr})) : Maybe<&2, Cg.Cg.Out>},
   +hl: {El.Quan.live(aq) == True{} : Bool},
   +ht: {Cg.Cg.takes_term(fn) == True{} : Bool},
@@ -1629,7 +1629,7 @@ def tapp.app.inner(
   +f: Nat, +env: List<&2, Nat>, +scruts: List<&2, Cg.Cg.Scrut>, +owned: List<&2, Nat>, +next_p: Nat, +nr: Nat,
   +aq: Bk.Quan, +fn: Bk.Term, +arg: Bk.Term,
   +hnv: {STM.stm.is_var(arg) == False{} : Bool},
-  +ih: STM.STM.IH<x, meta, extra, nregs, ctx, sbody, f>,
+  ih: STM.STM.IH<x, meta, extra, nregs, ctx, sbody, f>,
   c: Bool
 ) -> {c == El.Quan.live(aq) && Cg.Cg.takes_term(fn) : Bool} -> {List.is_empty(&2, Cg.Cg.Scrut, scruts) && Nat.is_eq(next_p, Cg.Cg.ctx.arity(ctx)) == True{} : Bool} ->
   STM.stm.MOk(x, meta, extra, nregs, ctx, sbody, env, scruts, owned, next_p, nr, Bk.Term.App{aq, fn, arg}, False{},
@@ -1654,7 +1654,7 @@ def tapp.app.sel(
   +f: Nat, +env: List<&2, Nat>, +scruts: List<&2, Cg.Cg.Scrut>, +owned: List<&2, Nat>, +next_p: Nat, +nr: Nat,
   +aq: Bk.Quan, +fn: Bk.Term, +arg: Bk.Term,
   +hnv: {STM.stm.is_var(arg) == False{} : Bool},
-  +ih: STM.STM.IH<x, meta, extra, nregs, ctx, sbody, f>,
+  ih: STM.STM.IH<x, meta, extra, nregs, ctx, sbody, f>,
   b: Bool
 ) -> {b == List.is_empty(&2, Cg.Cg.Scrut, scruts) && Nat.is_eq(next_p, Cg.Cg.ctx.arity(ctx)) : Bool} ->
   STM.stm.MOk(x, meta, extra, nregs, ctx, sbody, env, scruts, owned, next_p, nr, Bk.Term.App{aq, fn, arg}, False{},
@@ -1675,7 +1675,7 @@ def tapp.app.go(
   +f: Nat, +env: List<&2, Nat>, +scruts: List<&2, Cg.Cg.Scrut>, +owned: List<&2, Nat>, +next_p: Nat, +nr: Nat,
   +aq: Bk.Quan, +fn: Bk.Term, arg: Bk.Term,
   +hnv: {STM.stm.is_var(arg) == False{} : Bool},
-  +ih: STM.STM.IH<x, meta, extra, nregs, ctx, sbody, f>
+  ih: STM.STM.IH<x, meta, extra, nregs, ctx, sbody, f>
 ) -> STM.stm.TaskOk(x, meta, extra, nregs, ctx, sbody, env, scruts, owned, next_p, nr, Cg.Cg.TTask.tree{Bk.Term.App{aq, fn, arg}},
       Cg.Cg.tree(1n+f, ctx, env, scruts, owned, next_p, nr, Cg.Cg.TTask.tree{Bk.Term.App{aq, fn, arg}})):
   match arg:
@@ -1724,7 +1724,7 @@ def tapp.app.fx(
   +f: Nat, +env: List<&2, Nat>, +scruts: List<&2, Cg.Cg.Scrut>, +owned: List<&2, Nat>, +next_p: Nat, +nr: Nat,
   +aq: Bk.Quan, +fn: Bk.Term, +arg: Bk.Term,
   +hnv: {STM.stm.is_var(arg) == False{} : Bool},
-  +ih: STM.STM.IH<x, meta, extra, nregs, ctx, sbody, f>,
+  ih: STM.STM.IH<x, meta, extra, nregs, ctx, sbody, f>,
   fx: STM.STM.Fx<x, meta, extra, ctx, sbody>
 ) -> STM.stm.TaskOk(x, meta, extra, nregs, ctx, sbody, env, scruts, owned, next_p, nr, Cg.Cg.TTask.tree{Bk.Term.App{aq, fn, arg}},
       Cg.Cg.tree(1n+f, ctx, env, scruts, owned, next_p, nr, Cg.Cg.TTask.tree{Bk.Term.App{aq, fn, arg}})):
@@ -1740,7 +1740,7 @@ def tapp.case.app(
   +fn: Bk.Term,
   +arg: Bk.Term,
   +hnv: {STM.stm.is_var(arg) == False{} : Bool},
-  +ih: STM.STM.IH<x, meta, extra, nregs, ctx, sbody, f>
+  ih: STM.STM.IH<x, meta, extra, nregs, ctx, sbody, f>
 ) -> STM.stm.TaskOk(x, meta, extra, nregs, ctx, sbody, env, scruts, owned, next_p, nr, Cg.Cg.TTask.tree{Bk.Term.App{aq, fn, arg}},
     Cg.Cg.tree(1n+f, ctx, env, scruts, owned, next_p, nr, Cg.Cg.TTask.tree{Bk.Term.App{aq, fn, arg}})):
   tapp.app.fx(x, meta, extra, nregs, ctx, sbody, f, env, scruts, owned, next_p, nr, aq, fn, arg, hnv, ih, fx)

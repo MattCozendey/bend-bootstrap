@@ -597,7 +597,7 @@ type STM.Fx<+x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +ctx: 
     kb: STM.Kit<x, meta, extra, ctx>}
 
 type STM.IH<+x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +nregs: Nat, +ctx: Cg.Cg.Ctx,
-  +sbody: Bk.Term, +f: Nat> is Data:
+  +sbody: Bk.Term, +f: Nat> is Type:
   STM.IH{fn: @+env:List<&2, Nat> -> @+scruts:List<&2, Cg.Cg.Scrut> -> @+owned:List<&2, Nat> -> @+next_p:Nat ->
     @+nr:Nat -> @+task:Cg.Cg.TTask ->
     stm.TaskOk(x, meta, extra, nregs, ctx, sbody, env, scruts, owned, next_p, nr, task,
@@ -883,5 +883,5 @@ def stm.node_bail(
 # =============================================================================
 # 4. The cases (one per Cg.tree branch). All share these parameters:
 #    +x +meta +extra +nregs +ctx +sbody +fx +f +env +scruts +owned +next_p +nr, the task's
-#    fields, +ih: STM.IH<x, meta, extra, nregs, ctx, sbody, f>
+#    fields, ih: STM.IH<x, meta, extra, nregs, ctx, sbody, f>
 # =============================================================================

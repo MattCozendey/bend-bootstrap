@@ -1929,12 +1929,12 @@ def tg1a.nr.make(+x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +
   +sbody: Bk.Term, +fx: STM.STM.Fx<x, meta, extra, ctx, sbody>,
   +env: List<&2, Nat>, +scruts: List<&2, Cg.Cg.Scrut>, +owned: List<&2, Nat>, +next_p: Nat, +nr: Nat, +f: Nat,
   +q: Bk.Quan, +r: Nat, +sub: U32, +hz: {U32.is_zero(sub) == False{} : Bool}, +body: Bk.Term,
-  +ih: STM.STM.IH<x, meta, extra, nregs, ctx, sbody, f>) ->
+  ih: STM.STM.IH<x, meta, extra, nregs, ctx, sbody, f>) ->
   STM.stm.MOk(x, meta, extra, nregs, ctx, sbody, env, Con{Cg.Cg.Scrut.nat_rem{r, sub}, scruts}, owned, next_p, nr, Bk.Term.Lam{q, body}, True{},
     Cg.Cg.bind_out(Cg.Cg.tres.out(Cg.Cg.tree(f, ctx, Con{nr, env}, scruts, Con{nr, owned}, next_p, 1n+nr, Cg.Cg.TTask.tree{body})),
       o => Cg.Cg.out.bind_nat(Cg.Cg.ctx.arity(ctx), r, sub, nr, nr, o))):
   match ih:
-    case STM.STM.IH{+fn}:
+    case STM.STM.IH{fn}:
       tg1a.nm.m(x, meta, extra, nregs, ctx, sbody, fx, env, scruts, owned, next_p, nr, q, r, sub, body,
         Cg.Cg.tres.out(Cg.Cg.tree(f, ctx, Con{nr, env}, scruts, Con{nr, owned}, next_p, 1n+nr, Cg.Cg.TTask.tree{body})),
         fn(Con{nr, env}, scruts, Con{nr, owned}, next_p, 1n+nr, Cg.Cg.TTask.tree{body}))
@@ -1944,7 +1944,7 @@ def tg1a.nr.top(z: Bool, +x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.
   +sbody: Bk.Term, +fx: STM.STM.Fx<x, meta, extra, ctx, sbody>,
   +env: List<&2, Nat>, +scruts: List<&2, Cg.Cg.Scrut>, +owned: List<&2, Nat>, +next_p: Nat, +nr: Nat, +f: Nat,
   +q: Bk.Quan, +r: Nat, +sub: U32, +ez: {U32.is_zero(sub) == z : Bool}, +body: Bk.Term,
-  +ih: STM.STM.IH<x, meta, extra, nregs, ctx, sbody, f>,
+  ih: STM.STM.IH<x, meta, extra, nregs, ctx, sbody, f>,
   hma: STM.stm.MOk(x, meta, extra, nregs, ctx, sbody, Con{r, env}, scruts, owned, next_p, nr, body, False{}, Cg.Cg.tres.out(Cg.Cg.tree(f, ctx, Con{r, env}, scruts, owned, next_p, nr, Cg.Cg.TTask.tree{body})))) ->
   STM.stm.MOk(x, meta, extra, nregs, ctx, sbody, env, Con{Cg.Cg.Scrut.nat_rem{r, sub}, scruts}, owned, next_p, nr, Bk.Term.Lam{q, body}, True{},
     Cg.Cg.tbr.bool(U32.is_zero(sub), u => Cg.Cg.tres.out(Cg.Cg.tree(f, ctx, Con{r, env}, scruts, owned, next_p, nr, Cg.Cg.TTask.tree{body})), u => Cg.Cg.bind_out(Cg.Cg.tres.out(Cg.Cg.tree(f, ctx, Con{nr, env}, scruts, Con{nr, owned}, next_p, 1n+nr, Cg.Cg.TTask.tree{body})),
@@ -2476,11 +2476,11 @@ def tg1a.case.bind_cell(
   +q: Bk.Quan,
   +r: Nat,
   +body: Bk.Term,
-  +ih: STM.STM.IH<x, meta, extra, nregs, ctx, sbody, f>
+  ih: STM.STM.IH<x, meta, extra, nregs, ctx, sbody, f>
 ) -> STM.stm.TaskOk(x, meta, extra, nregs, ctx, sbody, env, scruts, owned, next_p, nr, Cg.Cg.TTask.bind{q, Cg.Cg.Scrut.cell{r}, body},
     Cg.Cg.tree(1n+f, ctx, env, scruts, owned, next_p, nr, Cg.Cg.TTask.bind{q, Cg.Cg.Scrut.cell{r}, body})):
   match ih:
-    case STM.STM.IH{+fn}:
+    case STM.STM.IH{fn}:
       tg1a.bc.m(x, meta, extra, nregs, ctx, sbody, fx, env, scruts, owned, next_p, nr, q, r, body,
         Cg.Cg.tres.out(Cg.Cg.tree(f, ctx, Con{r, env}, scruts, owned, next_p, nr, Cg.Cg.TTask.tree{body})),
         fn(Con{r, env}, scruts, owned, next_p, nr, Cg.Cg.TTask.tree{body}))
@@ -2493,11 +2493,11 @@ def tg1a.case.bind_nat_rem(
   +r: Nat,
   +sub: U32,
   +body: Bk.Term,
-  +ih: STM.STM.IH<x, meta, extra, nregs, ctx, sbody, f>
+  ih: STM.STM.IH<x, meta, extra, nregs, ctx, sbody, f>
 ) -> STM.stm.TaskOk(x, meta, extra, nregs, ctx, sbody, env, scruts, owned, next_p, nr, Cg.Cg.TTask.bind{q, Cg.Cg.Scrut.nat_rem{r, sub}, body},
     Cg.Cg.tree(1n+f, ctx, env, scruts, owned, next_p, nr, Cg.Cg.TTask.bind{q, Cg.Cg.Scrut.nat_rem{r, sub}, body})):
   match ih:
-    case STM.STM.IH{+fn}:
+    case STM.STM.IH{fn}:
       tg1a.nr.top(U32.is_zero(sub), x, meta, extra, nregs, ctx, sbody, fx, env, scruts, owned, next_p, nr, f, q, r, sub, {==}, body,
         STM.STM.IH{fn}, fn(Con{r, env}, scruts, owned, next_p, nr, Cg.Cg.TTask.tree{body}))
 
@@ -2507,11 +2507,11 @@ def tg1a.case.bind_unit(
   +env: List<&2, Nat>, +scruts: List<&2, Cg.Cg.Scrut>, +owned: List<&2, Nat>, +next_p: Nat, +nr: Nat,
   +q: Bk.Quan,
   +body: Bk.Term,
-  +ih: STM.STM.IH<x, meta, extra, nregs, ctx, sbody, f>
+  ih: STM.STM.IH<x, meta, extra, nregs, ctx, sbody, f>
 ) -> STM.stm.TaskOk(x, meta, extra, nregs, ctx, sbody, env, scruts, owned, next_p, nr, Cg.Cg.TTask.bind{q, Cg.Cg.Scrut.unit{}, body},
     Cg.Cg.tree(1n+f, ctx, env, scruts, owned, next_p, nr, Cg.Cg.TTask.bind{q, Cg.Cg.Scrut.unit{}, body})):
   match ih:
-    case STM.STM.IH{+fn}:
+    case STM.STM.IH{fn}:
       tg1a.bu.m(x, meta, extra, nregs, ctx, sbody, fx, env, scruts, owned, next_p, nr, q, body,
         Cg.Cg.tres.out(Cg.Cg.tree(f, ctx, Con{nr, env}, scruts, owned, next_p, 1n+nr, Cg.Cg.TTask.tree{body})),
         fn(Con{nr, env}, scruts, owned, next_p, 1n+nr, Cg.Cg.TTask.tree{body}))
@@ -2523,11 +2523,11 @@ def tg1a.case.bind_con_tail(
   +q: Bk.Quan,
   +rt: Nat,
   +body: Bk.Term,
-  +ih: STM.STM.IH<x, meta, extra, nregs, ctx, sbody, f>
+  ih: STM.STM.IH<x, meta, extra, nregs, ctx, sbody, f>
 ) -> STM.stm.TaskOk(x, meta, extra, nregs, ctx, sbody, env, scruts, owned, next_p, nr, Cg.Cg.TTask.bind{q, Cg.Cg.Scrut.con_tail{rt}, body},
     Cg.Cg.tree(1n+f, ctx, env, scruts, owned, next_p, nr, Cg.Cg.TTask.bind{q, Cg.Cg.Scrut.con_tail{rt}, body})):
   match ih:
-    case STM.STM.IH{+fn}:
+    case STM.STM.IH{fn}:
       tg1a.ct.m(x, meta, extra, nregs, ctx, sbody, fx, env, scruts, owned, next_p, nr, q, rt, body,
         Cg.Cg.tres.out(Cg.Cg.tree(f, ctx, Con{nr, env}, scruts, Con{nr, owned}, next_p, 1n+nr, Cg.Cg.TTask.tree{body})),
         fn(Con{nr, env}, scruts, Con{nr, owned}, next_p, 1n+nr, Cg.Cg.TTask.tree{body}))
@@ -2540,11 +2540,11 @@ def tg1a.case.bind_word_val(
   +r: Nat,
   +sh: U32,
   +body: Bk.Term,
-  +ih: STM.STM.IH<x, meta, extra, nregs, ctx, sbody, f>
+  ih: STM.STM.IH<x, meta, extra, nregs, ctx, sbody, f>
 ) -> STM.stm.TaskOk(x, meta, extra, nregs, ctx, sbody, env, scruts, owned, next_p, nr, Cg.Cg.TTask.bind{q, Cg.Cg.Scrut.word_val{r, sh}, body},
     Cg.Cg.tree(1n+f, ctx, env, scruts, owned, next_p, nr, Cg.Cg.TTask.bind{q, Cg.Cg.Scrut.word_val{r, sh}, body})):
   match ih:
-    case STM.STM.IH{+fn}:
+    case STM.STM.IH{fn}:
       tg1a.wv.m(x, meta, extra, nregs, ctx, sbody, fx, env, scruts, owned, next_p, nr, q, r, sh, body,
         Cg.Cg.tres.out(Cg.Cg.tree(f, ctx, Con{nr, env}, scruts, Con{nr, owned}, next_p, 1n+nr, Cg.Cg.TTask.tree{body})),
         fn(Con{nr, env}, scruts, Con{nr, owned}, next_p, 1n+nr, Cg.Cg.TTask.tree{body}))
@@ -2557,7 +2557,7 @@ def tg1a.case.bind_word_tail(
   +r: Nat,
   +sh: U32,
   +body: Bk.Term,
-  +ih: STM.STM.IH<x, meta, extra, nregs, ctx, sbody, f>
+  ih: STM.STM.IH<x, meta, extra, nregs, ctx, sbody, f>
 ) -> STM.stm.TaskOk(x, meta, extra, nregs, ctx, sbody, env, scruts, owned, next_p, nr, Cg.Cg.TTask.bind{q, Cg.Cg.Scrut.word_tail{r, sh}, body},
     Cg.Cg.tree(1n+f, ctx, env, scruts, owned, next_p, nr, Cg.Cg.TTask.bind{q, Cg.Cg.Scrut.word_tail{r, sh}, body})):
   +st => +L => +es => +ss => +os => +p_args => +rs_caller => +sp => +fs => +bd => +loop_in =>
@@ -2573,7 +2573,7 @@ def tg1a.case.bind_con_pair(
   +rh: Nat,
   +rt: Nat,
   +body: Bk.Term,
-  +ih: STM.STM.IH<x, meta, extra, nregs, ctx, sbody, f>
+  ih: STM.STM.IH<x, meta, extra, nregs, ctx, sbody, f>
 ) -> STM.stm.TaskOk(x, meta, extra, nregs, ctx, sbody, env, scruts, owned, next_p, nr, Cg.Cg.TTask.bind{q, Cg.Cg.Scrut.con_pair{rh, rt}, body},
     Cg.Cg.tree(1n+f, ctx, env, scruts, owned, next_p, nr, Cg.Cg.TTask.bind{q, Cg.Cg.Scrut.con_pair{rh, rt}, body})):
   +st => +L => +es => +ss => +os => +p_args => +rs_caller => +sp => +fs => +bd => +loop_in =>

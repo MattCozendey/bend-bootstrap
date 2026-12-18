@@ -876,7 +876,7 @@ def tg4.IHFn(+x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +nreg
       Cg.Cg.tree(f, ctx, env, scruts, owned, next_p, nr, task))
 
 def tg4.ihfn(+x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +nregs: Nat, +ctx: Cg.Cg.Ctx,
-  +sbody: Bk.Term, +f: Nat, +ih: STM.STM.IH<x, meta, extra, nregs, ctx, sbody, f>) -> tg4.IHFn(x, meta, extra, nregs, ctx, sbody, f):
+  +sbody: Bk.Term, +f: Nat, ih: STM.STM.IH<x, meta, extra, nregs, ctx, sbody, f>) -> tg4.IHFn(x, meta, extra, nregs, ctx, sbody, f):
   match ih:
     case STM.STM.IH{fn}:
       fn
@@ -1242,7 +1242,7 @@ def tg4.appv.get(
   +x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +nregs: Nat, +ctx: Cg.Cg.Ctx, +sbody: Bk.Term,
   +f: Nat, +env: List<&2, Nat>, +scruts: List<&2, Cg.Cg.Scrut>, +owned: List<&2, Nat>, +next_p: Nat, +nr: Nat,
   +aq: Bk.Quan, +fn: Bk.Term, +vi: Nat,
-  +ih: STM.STM.IH<x, meta, extra, nregs, ctx, sbody, f>,
+  ih: STM.STM.IH<x, meta, extra, nregs, ctx, sbody, f>,
   +hlive: {El.Quan.live(aq) == True{} : Bool}, +ht: {El.Term.takes(El.Term.head(fn)) == True{} : Bool},
   m: Maybe<&2, Nat>
 ) -> {m == Cg.Cg.env.get(env, vi) : Maybe<&2, Nat>} ->
@@ -1259,7 +1259,7 @@ def tg4.appv.live(
   +x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +nregs: Nat, +ctx: Cg.Cg.Ctx, +sbody: Bk.Term,
   +f: Nat, +env: List<&2, Nat>, +scruts: List<&2, Cg.Cg.Scrut>, +owned: List<&2, Nat>, +next_p: Nat, +nr: Nat,
   +aq: Bk.Quan, +fn: Bk.Term, +vi: Nat,
-  +ih: STM.STM.IH<x, meta, extra, nregs, ctx, sbody, f>,
+  ih: STM.STM.IH<x, meta, extra, nregs, ctx, sbody, f>,
   +ht: {El.Term.takes(El.Term.head(fn)) == True{} : Bool},
   b: Bool
 ) -> {b == El.Quan.live(aq) : Bool} ->
@@ -1280,7 +1280,7 @@ def tg4.appv.rec(
   kb: STM.STM.Kit<x, meta, extra, ctx>,
   +f: Nat, +env: List<&2, Nat>, +scruts: List<&2, Cg.Cg.Scrut>, +owned: List<&2, Nat>, +next_p: Nat, +nr: Nat,
   +aq: Bk.Quan, +fn: Bk.Term, +vi: Nat,
-  +ih: STM.STM.IH<x, meta, extra, nregs, ctx, sbody, f>,
+  ih: STM.STM.IH<x, meta, extra, nregs, ctx, sbody, f>,
   +ht: {El.Term.takes(El.Term.head(fn)) == True{} : Bool}
 ) -> STM.stm.MOk(x, meta, extra, nregs, ctx, sbody, env, scruts, owned, next_p, nr, Bk.Term.App{aq, fn, Bk.Term.Var{vi}}, False{},
     Cg.Cg.tbr.bool(El.Quan.live(aq),
@@ -1296,7 +1296,7 @@ def tg4.appv.sel(
   kb: STM.STM.Kit<x, meta, extra, ctx>,
   +f: Nat, +env: List<&2, Nat>, +scruts: List<&2, Cg.Cg.Scrut>, +owned: List<&2, Nat>, +next_p: Nat, +nr: Nat,
   +aq: Bk.Quan, +fn: Bk.Term, +vi: Nat,
-  +ih: STM.STM.IH<x, meta, extra, nregs, ctx, sbody, f>,
+  ih: STM.STM.IH<x, meta, extra, nregs, ctx, sbody, f>,
   b: Bool
 ) -> {b == Cg.Cg.app_takes(fn) : Bool} ->
   STM.stm.MOk(x, meta, extra, nregs, ctx, sbody, env, scruts, owned, next_p, nr, Bk.Term.App{aq, fn, Bk.Term.Var{vi}}, False{},
@@ -1323,7 +1323,7 @@ def tg4.appv.fx(
   +x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +nregs: Nat, +ctx: Cg.Cg.Ctx, +sbody: Bk.Term,
   +f: Nat, +env: List<&2, Nat>, +scruts: List<&2, Cg.Cg.Scrut>, +owned: List<&2, Nat>, +next_p: Nat, +nr: Nat,
   +aq: Bk.Quan, +fn: Bk.Term, +vi: Nat,
-  +ih: STM.STM.IH<x, meta, extra, nregs, ctx, sbody, f>,
+  ih: STM.STM.IH<x, meta, extra, nregs, ctx, sbody, f>,
   fx: STM.STM.Fx<x, meta, extra, ctx, sbody>
 ) -> STM.stm.TaskOk(x, meta, extra, nregs, ctx, sbody, env, scruts, owned, next_p, nr, Cg.Cg.TTask.tree{Bk.Term.App{aq, fn, Bk.Term.Var{vi}}},
       Cg.Cg.tree(1n+f, ctx, env, scruts, owned, next_p, nr, Cg.Cg.TTask.tree{Bk.Term.App{aq, fn, Bk.Term.Var{vi}}})):
@@ -1344,7 +1344,7 @@ def tg4.case.app_var(
   +aq: Bk.Quan,
   +fn: Bk.Term,
   +vi: Nat,
-  +ih: STM.STM.IH<x, meta, extra, nregs, ctx, sbody, f>
+  ih: STM.STM.IH<x, meta, extra, nregs, ctx, sbody, f>
 ) -> STM.stm.TaskOk(x, meta, extra, nregs, ctx, sbody, env, scruts, owned, next_p, nr, Cg.Cg.TTask.tree{Bk.Term.App{aq, fn, Bk.Term.Var{vi}}},
     Cg.Cg.tree(1n+f, ctx, env, scruts, owned, next_p, nr, Cg.Cg.TTask.tree{Bk.Term.App{aq, fn, Bk.Term.Var{vi}}})):
   tg4.appv.fx(x, meta, extra, nregs, ctx, sbody, f, env, scruts, owned, next_p, nr, aq, fn, vi, ih, fx)
@@ -1356,7 +1356,7 @@ def tg4.case.leaf(
   +env: List<&2, Nat>, +scruts: List<&2, Cg.Cg.Scrut>, +owned: List<&2, Nat>, +next_p: Nat, +nr: Nat,
   +t: Bk.Term,
   +hlf: {STM.stm.is_leaf(t) == True{} : Bool},
-  +ih: STM.STM.IH<x, meta, extra, nregs, ctx, sbody, f>
+  ih: STM.STM.IH<x, meta, extra, nregs, ctx, sbody, f>
 ) -> STM.stm.TaskOk(x, meta, extra, nregs, ctx, sbody, env, scruts, owned, next_p, nr, Cg.Cg.TTask.tree{t},
     Cg.Cg.tree(1n+f, ctx, env, scruts, owned, next_p, nr, Cg.Cg.TTask.tree{t})):
   tg4.leaf.fx(x, meta, extra, nregs, ctx, sbody, f, env, scruts, owned, next_p, nr, t, hlf, fx)

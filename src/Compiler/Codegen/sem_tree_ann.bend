@@ -309,11 +309,11 @@ def tann.case.ann(
   +env: List<&2, Nat>, +scruts: List<&2, Cg.Cg.Scrut>, +owned: List<&2, Nat>, +next_p: Nat, +nr: Nat,
   +a: Bk.Term,
   +aT: Bk.Term,
-  +ih: STM.STM.IH<x, meta, extra, nregs, ctx, sbody, f>
+  ih: STM.STM.IH<x, meta, extra, nregs, ctx, sbody, f>
 ) -> STM.stm.TaskOk(x, meta, extra, nregs, ctx, sbody, env, scruts, owned, next_p, nr, Cg.Cg.TTask.tree{Bk.Term.Ann{a, aT}},
     Cg.Cg.tree(1n+f, ctx, env, scruts, owned, next_p, nr, Cg.Cg.TTask.tree{Bk.Term.Ann{a, aT}})):
   match ih:
-    case STM.STM.IH{+g}:
+    case STM.STM.IH{g}:
       tann.mok(x, meta, extra, nregs, ctx, sbody, fx, env, scruts, owned, next_p, nr, a, aT,
         Cg.Cg.tres.out(Cg.Cg.tree(f, ctx, env, scruts, owned, next_p, nr, Cg.Cg.TTask.tree{a})),
         g(env, scruts, owned, next_p, nr, Cg.Cg.TTask.tree{a}))
