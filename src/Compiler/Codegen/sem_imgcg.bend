@@ -335,10 +335,11 @@ def SIC.ent_zero(+a: U32, +h: {U32.is_eq(Mv.Disp.id(a), 0) || SIC.Ent(a, 0) == T
       r)
 
 # the prims trie has the id 0
-def SIC.id_prim(+ds: List<&2, Bk.Def>, +refs: Mc.Img.Trie, +k: List<&2, Word(8n)>) ->
-  {U32.is_eq(Mv.Disp.id(Mc.Img.trie.find(Mc.Img.prims(ds, refs), k)), 0) == True{} : Bool}:
-  +p = Mc.Img.trie.find(Mc.Img.prims(ds, refs), k)
-  +eb : {U32.and(p, 255) == p : U32} = IP.st.prims.byte(ds, refs, k)
+# the SIC lemmas at an abstract prims trie P: only its all-byte fact is used,
+# so no conversion hashes the prim names of Img.prims
+def SIC.id_prim.gen(+P: Mc.Img.Trie, +k: List<&2, Word(8n)>, +eb: {U32.and(Mc.Img.trie.find(P, k), 255) == Mc.Img.trie.find(P, k) : U32}) ->
+  {U32.is_eq(Mv.Disp.id(Mc.Img.trie.find(P, k)), 0) == True{} : Bool}:
+  +p = Mc.Img.trie.find(P, k)
   +e1 = Hs.mask.shr_and(p, 255, 8n)
   +e2 : {U32.and(U32.shrn(p, 8n), U32.shrn(255, 8n)) == 0 : U32} = Hs.mask.and_zero(U32.shrn(p, 8n))
   +e = Equal.trans(U32, U32.shrn(U32.and(p, 255), 8n), U32.and(U32.shrn(p, 8n), U32.shrn(255, 8n)), 0, e1, e2)
@@ -350,6 +351,10 @@ def SIC.id_prim(+ds: List<&2, Bk.Def>, +refs: Mc.Img.Trie, +k: List<&2, Word(8n)
 
 # the cg trie has k only if seen has it; seen's values are not 0; the meta's
 # dispatch fields match the cg's; a prim's meta is its prim id
+
+def SIC.id_prim(+ds: List<&2, Bk.Def>, +refs: Mc.Img.Trie, +k: List<&2, Word(8n)>) ->
+  {U32.is_eq(Mv.Disp.id(Mc.Img.trie.find(Mc.Img.prims(ds, refs), k)), 0) == True{} : Bool}:
+  SIC.id_prim.gen(Mc.Img.prims(ds, refs), k, IP.st.tr.all_byte.unf(Mc.Img.prims(ds, refs), k, IP.st.prims.byte(ds, refs, k)))
 def SIC.Jg(+prims: Mc.Img.Trie, +seen: Mc.Img.Trie, +k: List<&2, Word(8n)>, +gm: Maybe<&2, U32>, +gc: Maybe<&2, U32>) -> Bool:
   (SIC.none(gc) || SIC.nz(seen, k)) &&
     (SIC.none(Mc.Img.trie.get(k, seen)) || SIC.nz(seen, k)) &&
@@ -513,9 +518,8 @@ def SIC.w.pred(n: Nat) -> Nat:
 def SIC.succ_inj(+p: Nat, +n0: Nat, +e: {1n+p == 1n+n0 : Nat}) -> {n0 == p : Nat}:
   Equal.sym(Nat, p, n0, Equal.cong(Nat, Nat, z => SIC.w.pred(z), 1n+p, 1n+n0, e))
 
-def SIC.init.at(+ds: List<&2, Bk.Def>, +prefs: Mc.Img.Trie, +k: List<&2, Word(8n)>) ->
-  {SIC.J(Mc.Img.prims(ds, prefs), Mc.Img.Trie.none{}, Mc.Img.prims(ds, prefs), Mc.Img.Trie.none{}, k) == True{} : Bool}:
-  +P = Mc.Img.prims(ds, prefs)
+def SIC.init.at.gen(+P: Mc.Img.Trie, +k: List<&2, Word(8n)>, +eb: {U32.and(Mc.Img.trie.find(P, k), 255) == Mc.Img.trie.find(P, k) : U32}) ->
+  {SIC.J(P, Mc.Img.Trie.none{}, P, Mc.Img.Trie.none{}, k) == True{} : Bool}:
   +gm = Mc.Img.trie.get(k, P)
   IP.img.bool.and4_i(SIC.none(Mc.Img.trie.get(k, Mc.Img.Trie.none{})) || SIC.nz(Mc.Img.Trie.none{}, k),
     SIC.none(Mc.Img.trie.get(k, Mc.Img.Trie.none{})) || SIC.nz(Mc.Img.Trie.none{}, k),
@@ -524,9 +528,13 @@ def SIC.init.at(+ds: List<&2, Bk.Def>, +prefs: Mc.Img.Trie, +k: List<&2, Word(8n
     {==}, {==},
     K.bool.or_l(U32.is_eq(Mv.Disp.id(Mc.Img.trie.find.of(gm)), 0),
       SIC.Ent(Mc.Img.trie.find.of(gm), Mc.Img.trie.find.of(Mc.Img.trie.get(k, Mc.Img.Trie.none{}))),
-      SIC.id_prim(ds, prefs, k)),
+      SIC.id_prim.gen(P, k, eb)),
     K.bool.or_r(U32.is_zero(Mc.Img.trie.find(P, k)), U32.is_eq(Mc.Img.trie.find.of(gm), Mc.Img.trie.find(P, k)),
       IP.img.u32.eq_refl(Mc.Img.trie.find(P, k))))
+
+def SIC.init.at(+ds: List<&2, Bk.Def>, +prefs: Mc.Img.Trie, +k: List<&2, Word(8n)>) ->
+  {SIC.J(Mc.Img.prims(ds, prefs), Mc.Img.Trie.none{}, Mc.Img.prims(ds, prefs), Mc.Img.Trie.none{}, k) == True{} : Bool}:
+  SIC.init.at.gen(Mc.Img.prims(ds, prefs), k, IP.st.tr.all_byte.unf(Mc.Img.prims(ds, prefs), k, IP.st.prims.byte(ds, prefs, k)))
 
 def SIC.init.ok(+ds: List<&2, Bk.Def>, +prefs: Mc.Img.Trie, +prims: Mc.Img.Trie, +seen: Mc.Img.Trie, +meta: Mc.Img.Trie, +cg: Mc.Img.Trie, +k: List<&2, Word(8n)>,
   +ep: {prims == Mc.Img.prims(ds, prefs) : Mc.Img.Trie}, +es: {seen == Mc.Img.Trie.none{} : Mc.Img.Trie},
@@ -687,13 +695,13 @@ def SIC.not_false(b: Bool, +h: {Bool.not(b) == False{} : Bool}) -> {b == True{} 
     case False{}:
       K.bool.tf({False{} == True{} : Bool}, h)
 
-def SIC.inv.step(+ds: List<&2, Bk.Def>, +prefs: Mc.Img.Trie, +k: List<&2, Word(8n)>, +v: Bk.Term, +at: U32, +sz: U32,
+def SIC.inv.step.gen(+prims: Mc.Img.Trie, +k: List<&2, Word(8n)>, +v: Bk.Term, +at: U32, +sz: U32,
   +ids: Mc.Img.Trie, +refs: Mc.Img.Trie, +rc: Mc.Img.Trie, +consts: Mc.Img.Trie, acc: Cg.Cg.LoopAcc,
-  +inv: SIC.Inv(Mc.Img.prims(ds, prefs), acc)) ->
-  SIC.Inv(Mc.Img.prims(ds, prefs), Cg.Cg.compile_def(k, v, at, sz, ids, refs, rc, consts, acc)):
+  +eb: {U32.and(Mc.Img.trie.find(prims, k), 255) == Mc.Img.trie.find(prims, k) : U32},
+  +inv: SIC.Inv(prims, acc)) ->
+  SIC.Inv(prims, Cg.Cg.compile_def(k, v, at, sz, ids, refs, rc, consts, acc)):
   match acc:
     case Cg.Cg.LoopAcc{+cid, +bud, +seen, +cg, +meta, +funcs}:
-      +prims = Mc.Img.prims(ds, prefs)
       +seen1 = Mc.Img.trie.add(seen, k, 1)
       +is_dup = U32.is_ne(Mc.Img.trie.find(seen, k), 0)
       +is_prim = U32.is_ne(U32.and(Mc.Img.trie.find(meta, k), 255), 0)
@@ -729,21 +737,38 @@ def SIC.inv.step(+ds: List<&2, Bk.Def>, +prefs: Mc.Img.Trie, +k: List<&2, Word(8
           +hs1 = SIC.nz_add_self(seen, k, hb)
           IP.img.bool.and4_i(SIC.none(gc), SIC.nz(seen1, k), U32.is_lt(cid, 8192),
             U32.is_eq(U32.and(Mc.Img.trie.find(meta, k), 255), 0), hcg0, hs1, hid, hprim)),
-        IP.st.prims.byte(ds, prefs, k))
+        eb)
+
+def SIC.inv.step(+ds: List<&2, Bk.Def>, +prefs: Mc.Img.Trie, +k: List<&2, Word(8n)>, +v: Bk.Term, +at: U32, +sz: U32,
+  +ids: Mc.Img.Trie, +refs: Mc.Img.Trie, +rc: Mc.Img.Trie, +consts: Mc.Img.Trie, acc: Cg.Cg.LoopAcc,
+  +inv: SIC.Inv(Mc.Img.prims(ds, prefs), acc)) ->
+  SIC.Inv(Mc.Img.prims(ds, prefs), Cg.Cg.compile_def(k, v, at, sz, ids, refs, rc, consts, acc)):
+  SIC.inv.step.gen(Mc.Img.prims(ds, prefs), k, v, at, sz, ids, refs, rc, consts, acc,
+    IP.st.tr.all_byte.unf(Mc.Img.prims(ds, prefs), k, IP.st.prims.byte(ds, prefs, k)), inv)
+
+def SIC.inv.defs.gen(dl: List<&2, Bk.Def>, el: List<&2, Mc.Img.Def>, +ds: List<&2, Bk.Def>, +prefs: Mc.Img.Trie, +P: Mc.Img.Trie,
+  +eP: {Mc.Img.prims(ds, prefs) == P : Mc.Img.Trie},
+  +ids: Mc.Img.Trie, +refs: Mc.Img.Trie, +rc: Mc.Img.Trie, +consts: Mc.Img.Trie, +acc: Cg.Cg.LoopAcc,
+  +inv: SIC.Inv(P, acc)) ->
+  SIC.Inv(P, Cg.Cg.compile_defs(dl, el, ids, refs, rc, consts, acc)):
+  match dl el:
+    case Con{Bk.Def{+k, _, +v, _}, rds} Con{Mc.Img.Def{_, +at, +upto}, res}:
+      +acc1 = Cg.Cg.compile_def(k, v, at, U32.sub(upto, at), ids, refs, rc, consts, acc)
+      +hb = {(%eP : {U32.and(Mc.Img.trie.find(_, k), 255) == Mc.Img.trie.find(_, k) : U32};
+        IP.st.tr.all_byte.unf(Mc.Img.prims(ds, prefs), k, IP.st.prims.byte(ds, prefs, k))) :
+        {U32.and(Mc.Img.trie.find(P, k), 255) == Mc.Img.trie.find(P, k) : U32}}
+      SIC.inv.defs.gen(rds, res, ds, prefs, P, eP, ids, refs, rc, consts, acc1,
+        SIC.inv.step.gen(P, k, v, at, U32.sub(upto, at), ids, refs, rc, consts, acc, hb, inv))
+    case Nil{} _:
+      inv
+    case Con{_, _} Nil{}:
+      inv
 
 def SIC.inv.defs(dl: List<&2, Bk.Def>, el: List<&2, Mc.Img.Def>, +ds: List<&2, Bk.Def>, +prefs: Mc.Img.Trie,
   +ids: Mc.Img.Trie, +refs: Mc.Img.Trie, +rc: Mc.Img.Trie, +consts: Mc.Img.Trie, +acc: Cg.Cg.LoopAcc,
   +inv: SIC.Inv(Mc.Img.prims(ds, prefs), acc)) ->
   SIC.Inv(Mc.Img.prims(ds, prefs), Cg.Cg.compile_defs(dl, el, ids, refs, rc, consts, acc)):
-  match dl el:
-    case Con{Bk.Def{+k, _, +v, _}, rds} Con{Mc.Img.Def{_, +at, +upto}, res}:
-      +acc1 = Cg.Cg.compile_def(k, v, at, U32.sub(upto, at), ids, refs, rc, consts, acc)
-      SIC.inv.defs(rds, res, ds, prefs, ids, refs, rc, consts, acc1,
-        SIC.inv.step(ds, prefs, k, v, at, U32.sub(upto, at), ids, refs, rc, consts, acc, inv))
-    case Nil{} _:
-      inv
-    case Con{_, _} Nil{}:
-      inv
+  SIC.inv.defs.gen(dl, el, ds, prefs, Mc.Img.prims(ds, prefs), {==}, ids, refs, rc, consts, acc, inv)
 
 def SIC.inv.init(+ds: List<&2, Bk.Def>, +prefs: Mc.Img.Trie) ->
   SIC.InvT<Mc.Img.prims(ds, prefs), Mc.Img.Trie.none{}, Mc.Img.prims(ds, prefs), Mc.Img.Trie.none{}>:
