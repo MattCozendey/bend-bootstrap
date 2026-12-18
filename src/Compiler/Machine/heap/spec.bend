@@ -359,11 +359,69 @@ def V.q.ok(+q: U32, t: Bk.Term) -> Bool:
     case _:
       True{}
 
+# the codegen meta of the book ds: the meta trie that Cg.compile builds (its
+# compile_defs loop, from Img.prims)
+def CgMeta.es(+ds: List<&2, Bk.Def>) -> List<&2, Mc.Img.Def>:
+  Mc.Img.defs(ds, Mc.I.book())
+
+# CgMeta.ids and CgMeta.prims match on the book first: on an abstract book a
+# conversion stops at the call instead of hashing the known and prim names
+# (CgMeta.ids.eq and CgMeta.prims.eq unfold them)
+def CgMeta.ids(+ds: List<&2, Bk.Def>) -> Mc.Img.Trie:
+  match ds:
+    case Nil{}:
+      Mc.Img.ids(Mc.Img.known(Mc.Img.names.defs([])), 0, Mc.Img.Trie.none{})
+    case Con{+d, +rest}:
+      Mc.Img.ids(Mc.Img.known(Mc.Img.names.defs(Con{d, rest})), 0, Mc.Img.Trie.none{})
+
+def CgMeta.ids.eq(+ds: List<&2, Bk.Def>) ->
+  {CgMeta.ids(ds) == Mc.Img.ids(Mc.Img.known(Mc.Img.names.defs(ds)), 0, Mc.Img.Trie.none{}) : Mc.Img.Trie}:
+  match ds:
+    case Nil{}:
+      {==}
+    case Con{+d, +rest}:
+      {==}
+
+def CgMeta.refs(+ds: List<&2, Bk.Def>) -> Mc.Img.Trie:
+  Mc.Img.refs(CgMeta.es(ds), Mc.Img.Trie.none{})
+
+def CgMeta.rc(+ds: List<&2, Bk.Def>) -> Mc.Img.Trie:
+  Cg.Cg.ref_scan.defs(ds, CgMeta.es(ds), Mc.Img.Trie.none{})
+
+def CgMeta.prims(+ds: List<&2, Bk.Def>) -> Mc.Img.Trie:
+  match ds:
+    case Nil{}:
+      Mc.Img.prims([], CgMeta.refs([]))
+    case Con{+d, +rest}:
+      Mc.Img.prims(Con{d, rest}, CgMeta.refs(Con{d, rest}))
+
+def CgMeta.prims.eq(+ds: List<&2, Bk.Def>) -> {CgMeta.prims(ds) == Mc.Img.prims(ds, CgMeta.refs(ds)) : Mc.Img.Trie}:
+  match ds:
+    case Nil{}:
+      {==}
+    case Con{+d, +rest}:
+      {==}
+
 # field 3 of a Ref{k} cell: low 8 bits are 0 or Img.prims' id for k; the bits
 # above them (codegen meta) are free
+# It reads the prims through CgMeta.prims, which matches on the book first: on
+# an abstract book a conversion never hashes the prim names (V.ref.prim.unf
+# gives the Img.prims form)
 def V.ref.prim(+x: Cx, +n3: U32, k: List<&2, Word(8n)>) -> Bool:
   +p = U32.and(n3, 255)
-  U32.is_zero(p) || U32.is_eq(p, Mc.Img.trie.find(Mc.Img.prims(Cx.ds(x), Mc.Img.refs(Mc.Img.defs(Cx.ds(x), Mc.I.book()), Mc.Img.Trie.none{})), k))
+  U32.is_zero(p) || U32.is_eq(p, Mc.Img.trie.find(CgMeta.prims(Cx.ds(x)), k))
+
+def V.prims.eq(+ds: List<&2, Bk.Def>) ->
+  {CgMeta.prims(ds) == Mc.Img.prims(ds, Mc.Img.refs(Mc.Img.defs(ds, Mc.I.book()), Mc.Img.Trie.none{})) : Mc.Img.Trie}:
+  +e2 : {CgMeta.refs(ds) == Mc.Img.refs(Mc.Img.defs(ds, Mc.I.book()), Mc.Img.Trie.none{}) : Mc.Img.Trie} = {==}
+  %e2 : {CgMeta.prims(ds) == Mc.Img.prims(ds, _) : Mc.Img.Trie}
+  CgMeta.prims.eq(ds)
+
+def V.ref.prim.unf(+x: Cx, +n3: U32, +k: List<&2, Word(8n)>) ->
+  {V.ref.prim(x, n3, k) == (U32.is_zero(U32.and(n3, 255)) || U32.is_eq(U32.and(n3, 255),
+    Mc.Img.trie.find(Mc.Img.prims(Cx.ds(x), Mc.Img.refs(Mc.Img.defs(Cx.ds(x), Mc.I.book()), Mc.Img.Trie.none{})), k))) : Bool}:
+  %V.prims.eq(Cx.ds(x)) : {V.ref.prim(x, n3, k) == (U32.is_zero(U32.and(n3, 255)) || U32.is_eq(U32.and(n3, 255), Mc.Img.trie.find(_, k))) : Bool}
+  {==}
 
 # fields 2 (n) and 3 (n3) of a cell of the term t at the depth d: a real Var's
 # index (a poison's term is Var{d}); a Ref's body and prim id; the number of a
@@ -686,49 +744,6 @@ def ImgOK.table(cs: List<&2, Cr.Cir.Cell>, +m: Cr.Cir.Cells, +at: U32) -> Bool:
     case Con{Cr.Cir.Cell{_, a, b, c}, rest}:
       U32.is_eq(Fd(1n, m, at), a) && U32.is_eq(Fd(2n, m, at), b) && U32.is_eq(Fd(3n, m, at), c) &&
         ImgOK.table(rest, m, U32.inc(at))
-
-# the codegen meta of the book ds: the meta trie that Cg.compile builds (its
-# compile_defs loop, from Img.prims)
-def CgMeta.es(+ds: List<&2, Bk.Def>) -> List<&2, Mc.Img.Def>:
-  Mc.Img.defs(ds, Mc.I.book())
-
-# CgMeta.ids and CgMeta.prims match on the book first: on an abstract book a
-# conversion stops at the call instead of hashing the known and prim names
-# (CgMeta.ids.eq and CgMeta.prims.eq unfold them)
-def CgMeta.ids(+ds: List<&2, Bk.Def>) -> Mc.Img.Trie:
-  match ds:
-    case Nil{}:
-      Mc.Img.ids(Mc.Img.known(Mc.Img.names.defs([])), 0, Mc.Img.Trie.none{})
-    case Con{+d, +rest}:
-      Mc.Img.ids(Mc.Img.known(Mc.Img.names.defs(Con{d, rest})), 0, Mc.Img.Trie.none{})
-
-def CgMeta.ids.eq(+ds: List<&2, Bk.Def>) ->
-  {CgMeta.ids(ds) == Mc.Img.ids(Mc.Img.known(Mc.Img.names.defs(ds)), 0, Mc.Img.Trie.none{}) : Mc.Img.Trie}:
-  match ds:
-    case Nil{}:
-      {==}
-    case Con{+d, +rest}:
-      {==}
-
-def CgMeta.refs(+ds: List<&2, Bk.Def>) -> Mc.Img.Trie:
-  Mc.Img.refs(CgMeta.es(ds), Mc.Img.Trie.none{})
-
-def CgMeta.rc(+ds: List<&2, Bk.Def>) -> Mc.Img.Trie:
-  Cg.Cg.ref_scan.defs(ds, CgMeta.es(ds), Mc.Img.Trie.none{})
-
-def CgMeta.prims(+ds: List<&2, Bk.Def>) -> Mc.Img.Trie:
-  match ds:
-    case Nil{}:
-      Mc.Img.prims([], CgMeta.refs([]))
-    case Con{+d, +rest}:
-      Mc.Img.prims(Con{d, rest}, CgMeta.refs(Con{d, rest}))
-
-def CgMeta.prims.eq(+ds: List<&2, Bk.Def>) -> {CgMeta.prims(ds) == Mc.Img.prims(ds, CgMeta.refs(ds)) : Mc.Img.Trie}:
-  match ds:
-    case Nil{}:
-      {==}
-    case Con{+d, +rest}:
-      {==}
 
 def CgMeta.consts(+ds: List<&2, Bk.Def>) -> Mc.Img.Trie:
   Cg.Cg.consts.go(ds, CgMeta.es(ds), Mc.Img.Trie.none{})

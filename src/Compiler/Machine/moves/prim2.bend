@@ -1839,7 +1839,10 @@ def pp2.prim2_impl(+extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +st: Cr.Cir.State, 
             +k => +ef =>
               +tmk = RO.out.tr(Bk.Term, t => {Hp.V.tm(gp, x, m, cf, 0n) == Some{t} : Maybe<&2, Bk.Term>}, f, Bk.Term.Ref{k}, ef, tmf)
               +hleaf = HpV.view.chk.leaf(x, m, cf, 0n, Bk.Term.Ref{k}, Hp.view.chk(gp, x, m, cf, 0n, Bk.Term.Ref{k}, tmk))
-              +href = K.bool.and_r(U32.is_eq(Hp.Fd(2n, m, cf), Mc.Img.ref(Mc.Img.defs(ds, Mc.I.book()), k)), Hp.V.ref.prim(x, Hp.Fd(3n, m, cf), k), hleaf)
+              +href : {U32.is_zero(U32.and(Hp.Fd(3n, m, cf), 255)) || U32.is_eq(U32.and(Hp.Fd(3n, m, cf), 255),
+                  Mc.Img.trie.find(Mc.Img.prims(Hp.Cx.ds(x), Mc.Img.refs(Mc.Img.defs(Hp.Cx.ds(x), Mc.I.book()), Mc.Img.Trie.none{})), k)) == True{} : Bool} =
+                (%Hp.V.ref.prim.unf(x, Hp.Fd(3n, m, cf), k) : {_ == True{} : Bool};
+                K.bool.and_r(U32.is_eq(Hp.Fd(2n, m, cf), Mc.Img.ref(Mc.Img.defs(ds, Mc.I.book()), k)), Hp.V.ref.prim(x, Hp.Fd(3n, m, cf), k), hleaf))
               +pv = U32.and(Hp.Fd(3n, m, cf), 255)
               +eg : {g == Bk.Term.App{q1, Bk.Term.Ref{k}, zt} : Bk.Term} = Equal.trans(Bk.Term, g, Bk.Term.App{q1, f, zt}, Bk.Term.App{q1, Bk.Term.Ref{k}, zt}, e,
                 Equal.cong(Bk.Term, Bk.Term, t => Bk.Term.App{q1, t, zt}, f, Bk.Term.Ref{k}, ef))

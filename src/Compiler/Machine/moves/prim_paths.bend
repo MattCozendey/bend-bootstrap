@@ -3773,7 +3773,8 @@ def pp.prim1(+extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +st: Cr.Cir.State, +s0: A
           +pv = U32.and(Hp.Fd(3n, m, cx), 255)
           +refs = Mc.Img.refs(Mc.Img.defs(ds, Mc.I.book()), Mc.Img.Trie.none{})
           +fnd = Mc.Img.trie.find(Mc.Img.prims(ds, refs), k)
-          +heq = MvC.cl.or_elim_f(U32.is_zero(pv), U32.is_eq(pv, fnd), hp0, href)
+          +heq = MvC.cl.or_elim_f(U32.is_zero(pv), U32.is_eq(pv, fnd), hp0,
+            (%Hp.V.ref.prim.unf(x, Hp.Fd(3n, m, cx), k) : {_ == True{} : Bool}; href))
           okp = Pr.prims.body_ok(ds, refs, k, pv, Equal.sym(U32, pv, fnd, MvC.cl.u32_eq_ok(pv, fnd, heq)), hp0)
           +etk : {A.AS.term(s0) == A.AF.plugs(fs, Bk.Term.App{q, Bk.Term.Ref{k}, a}) : Bk.Term} =
             (%e : {A.AS.term(s0) == A.AF.plugs(fs, Bk.Term.App{q, _, a}) : Bk.Term}; eterm)

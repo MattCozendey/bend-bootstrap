@@ -1766,6 +1766,8 @@ def vm.ref_meta_to_prim(+x: Hp.Cx, +meta: Mc.Img.Trie, +c: U32, +n3: U32, +k: Li
   +hat: {Hp.V.img.at(Hp.Cx.img(x), c) == Some{Bk.Term.Ref{k}} : Maybe<&2, Bk.Term>},
   +hm: {SS.V.ref.meta(meta, n3, k) == True{} : Bool}) ->
   {Hp.V.ref.prim(x, U32.and(n3, 255), k) == True{} : Bool}:
+  %Equal.sym(Bool, Hp.V.ref.prim(x, U32.and(n3, 255), k), U32.is_zero(U32.and(U32.and(n3, 255), 255)) || U32.is_eq(U32.and(U32.and(n3, 255), 255), Mc.Img.trie.find(Mc.Img.prims(Hp.Cx.ds(x), Mc.Img.refs(Mc.Img.defs(Hp.Cx.ds(x), Mc.I.book()), Mc.Img.Trie.none{})), k)),
+    Hp.V.ref.prim.unf(x, U32.and(n3, 255), k)) : {_ == True{} : Bool}
   +p = U32.and(U32.and(n3, 255), 255)
   +ep = vm.u32_and_idemp(n3, 255)
   +pr = Mc.Img.trie.find(Mc.Img.prims(Hp.Cx.ds(x), Mc.Img.refs(Mc.Img.defs(Hp.Cx.ds(x), Mc.I.book()), Mc.Img.Trie.none{})), k)

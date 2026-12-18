@@ -9174,10 +9174,22 @@ def st.ref.prim.of(+n3: U32, +p: U32, +e3: {n3 == p : U32}, +ep: {U32.and(p, 255
     K.bool.or_r(U32.is_zero(U32.and(n3, 255)), U32.is_eq(U32.and(n3, 255), p),
       img.u32.eq_of(U32.and(n3, 255), p, e3b)))
 
+# Hp.V.ref.prim at the start's context, with Img.prims written out
+def st.ref.prim.unf(+ds: List<&2, Bk.Def>, +k: U32, +first: U32, +n3: U32, +nm: List<&2, Word(8n)>) ->
+  {Hp.V.ref.prim(I.Cx.of(ds, k, first), n3, nm) == (U32.is_zero(U32.and(n3, 255)) || U32.is_eq(U32.and(n3, 255),
+    Mc.Img.trie.find(Mc.Img.prims(ds, Mc.Img.refs(Mc.Img.defs(ds, Mc.I.book()), Mc.Img.Trie.none{})), nm))) : Bool}:
+  %Hp.V.prims.eq(ds) :
+    {Hp.V.ref.prim(I.Cx.of(ds, k, first), n3, nm) == (U32.is_zero(U32.and(n3, 255)) || U32.is_eq(U32.and(n3, 255), Mc.Img.trie.find(_, nm))) : Bool}
+  {==}
+
 def st.ref.prim.ok(+ds: List<&2, Bk.Def>, +k: U32, +first: U32, +prims: Mc.Img.Trie,
   +e_prims: {prims == Mc.Img.prims(ds, Mc.Img.refs(Mc.Img.defs(ds, Mc.I.book()), Mc.Img.Trie.none{})) : Mc.Img.Trie},
   +n3: U32, +nm: List<&2, Word(8n)>, +e3: {n3 == Mc.Img.trie.find(prims, nm) : U32}) ->
   {Hp.V.ref.prim(I.Cx.of(ds, k, first), n3, nm) == True{} : Bool}:
+  %Equal.sym(Bool, Hp.V.ref.prim(I.Cx.of(ds, k, first), n3, nm),
+    U32.is_zero(U32.and(n3, 255)) || U32.is_eq(U32.and(n3, 255),
+      Mc.Img.trie.find(Mc.Img.prims(ds, Mc.Img.refs(Mc.Img.defs(ds, Mc.I.book()), Mc.Img.Trie.none{})), nm)),
+    st.ref.prim.unf(ds, k, first, n3, nm)) : {_ == True{} : Bool}
   %e_prims : {U32.is_zero(U32.and(n3, 255)) || U32.is_eq(U32.and(n3, 255), Mc.Img.trie.find(_, nm)) == True{} : Bool}
   +ep = {(%Equal.sym(Mc.Img.Trie, prims, Mc.Img.prims(ds, Mc.Img.refs(Mc.Img.defs(ds, Mc.I.book()), Mc.Img.Trie.none{})), e_prims) :
     {U32.and(Mc.Img.trie.find(_, nm), 255) == Mc.Img.trie.find(_, nm) : U32};

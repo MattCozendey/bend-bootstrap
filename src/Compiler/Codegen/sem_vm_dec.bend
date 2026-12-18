@@ -59,6 +59,7 @@ def vmd.prim_of_meta(+x: Hp.Cx, +meta: Mc.Img.Trie, +c: U32, +n3: U32, +k: List<
   +hat: {Hp.V.img.at(Hp.Cx.img(x), c) == Some{Bk.Term.Ref{k}} : Maybe<&2, Bk.Term>},
   +hm: {SS.V.ref.meta(meta, n3, k) == True{} : Bool}) ->
   {Hp.V.ref.prim(x, n3, k) == True{} : Bool}:
+  %Equal.sym(Bool, Hp.V.ref.prim(x, n3, k), U32.is_zero(U32.and(n3, 255)) || U32.is_eq(U32.and(n3, 255), Mc.Img.trie.find(Mc.Img.prims(Hp.Cx.ds(x), Mc.Img.refs(Mc.Img.defs(Hp.Cx.ds(x), Mc.I.book()), Mc.Img.Trie.none{})), k)), Hp.V.ref.prim.unf(x, n3, k)) : {_ == True{} : Bool}
   +pr = Mc.Img.trie.find(Mc.Img.prims(Hp.Cx.ds(x), Mc.Img.refs(Mc.Img.defs(Hp.Cx.ds(x), Mc.I.book()), Mc.Img.Trie.none{})), k)
   K.bool.case(U32.is_zero(n3),
     {U32.is_zero(U32.and(n3, 255)) || U32.is_eq(U32.and(n3, 255), pr) == True{} : Bool},
