@@ -815,6 +815,9 @@ def I.img.ref(x, m, k, h):
 
 def img.cg.img0_eq(+ds: List<&2, Bk.Def>, +k: U32, +first: U32) ->
   {Hp.ImgOK.img0(I.Cx.of(ds, k, first)) == Cr.Cir.load(Mc.Img.cells(ds), 1, Cr.Cir.Cells.none{}) : Cr.Cir.Cells}:
+  # rewritten at the left side only, so that no check loads the image twice
+  +e : {Hp.ImgOK.img0.of(ds) == Hp.ImgOK.img0(I.Cx.of(ds, k, first)) : Cr.Cir.Cells} = {==}
+  %e : {_ == Cr.Cir.load(Mc.Img.cells(ds), 1, Cr.Cir.Cells.none{}) : Cr.Cir.Cells}
   Hp.ImgOK.img0.eq(ds)
 
 def img.cg.bool_and_idemp(a: Bool, b: Bool) -> {Bool.and(Bool.and(a, b), b) == Bool.and(a, b) : Bool}:
@@ -5290,6 +5293,12 @@ def st.nlen.defs(ds: List<&2, Bk.Def>) ->
       N.le_trans(List.length(&2, List<&2, Word(8n)>, Mc.Img.names(v, Mc.Img.names.defs(rest))),
         st.Fsz(v, List.length(&2, List<&2, Word(8n)>, Mc.Img.names.defs(rest))), st.Fsz(v, st.Fl(rest, 0n)), h1, h2)
 
+# the known names come first: 17 of them (at an abstract tail, so that a use
+# never evaluates the book's names)
+def st.known.len(+ks: List<&2, List<&2, Word(8n)>>) ->
+  {List.length(&2, List<&2, Word(8n)>, Mc.Img.known(ks)) == Nat.add(17n, List.length(&2, List<&2, Word(8n)>, ks)) : Nat}:
+  {==}
+
 def st.nlen.known(+ds: List<&2, Bk.Def>,
   hsm: N.Le(1n+List.length(&2, Cr.Cir.Cell, Mc.Img.cells(ds)), U32.to_nat(67108864))) ->
   N.Le(List.length(&2, List<&2, Word(8n)>, Mc.Img.known(Mc.Img.names.defs(ds))), U32.to_nat(67108864)):
@@ -5297,8 +5306,13 @@ def st.nlen.known(+ds: List<&2, Bk.Def>,
   +h2 = N.le_rw_r(Nat.add(17n, List.length(&2, List<&2, Word(8n)>, Mc.Img.names.defs(ds))),
     Nat.add(307n, st.Fl(ds, 0n)), List.length(&2, Cr.Cir.Cell, Mc.Img.cells(ds)),
     Equal.sym(Nat, List.length(&2, Cr.Cir.Cell, Mc.Img.cells(ds)), Nat.add(307n, st.Fl(ds, 0n)), st.cells.len(ds)), h1)
+  +h3 : N.Le(List.length(&2, List<&2, Word(8n)>, Mc.Img.known(Mc.Img.names.defs(ds))), List.length(&2, Cr.Cir.Cell, Mc.Img.cells(ds))) =
+    (%Equal.sym(Nat, List.length(&2, List<&2, Word(8n)>, Mc.Img.known(Mc.Img.names.defs(ds))),
+        Nat.add(17n, List.length(&2, List<&2, Word(8n)>, Mc.Img.names.defs(ds))), st.known.len(Mc.Img.names.defs(ds))) :
+       N.Le(_, List.length(&2, Cr.Cir.Cell, Mc.Img.cells(ds)));
+     h2)
   N.le_trans(List.length(&2, List<&2, Word(8n)>, Mc.Img.known(Mc.Img.names.defs(ds))),
-    List.length(&2, Cr.Cir.Cell, Mc.Img.cells(ds)), U32.to_nat(67108864), h2,
+    List.length(&2, Cr.Cir.Cell, Mc.Img.cells(ds)), U32.to_nat(67108864), h3,
     N.weaken(List.length(&2, Cr.Cir.Cell, Mc.Img.cells(ds)), U32.to_nat(67108864), hsm))
 
 # Stage 5: Var index bound from Book.read(p) == Some{ds} and Img.small(p, 0) == True{}

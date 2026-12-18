@@ -820,21 +820,14 @@ def CgMeta.acc(a: Cg.Cg.LoopAcc) -> Mc.Img.Trie:
     case Cg.Cg.LoopAcc{_, _, _, _, meta, _}:
       meta
 
-# It matches on the book first: on an abstract book a conversion stops at the
-# call instead of building the meta of the prims (CgMeta.eq unfolds it)
+# On an abstract book it stops at Cg.compile_defs, whose arguments are the
+# CgMeta wrappers (each stuck too), so a conversion never builds the meta of
+# the prims
 def CgMeta(+ds: List<&2, Bk.Def>) -> Mc.Img.Trie:
-  match ds:
-    case Nil{}:
-      CgMeta.acc(CgMeta.accum([]))
-    case Con{+d, +rest}:
-      CgMeta.acc(CgMeta.accum(Con{d, rest}))
+  CgMeta.acc(CgMeta.accum(ds))
 
 def CgMeta.eq(+ds: List<&2, Bk.Def>) -> {CgMeta(ds) == CgMeta.acc(CgMeta.accum(ds)) : Mc.Img.Trie}:
-  match ds:
-    case Nil{}:
-      {==}
-    case Con{+d, +rest}:
-      {==}
+  {==}
 
 # a Ref{k} cell's field 3 under the meta trie: 0, or the meta of k
 def ImgOK.term.refmeta(+meta: Mc.Img.Trie, +v: U32, t: Bk.Term) -> Bool:
