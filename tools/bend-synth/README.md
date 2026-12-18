@@ -23,6 +23,35 @@ found through `--bend-path`, then `$BEND_PATH`, then the nearest `bend2/` (or si
 above the file, then this checkout, then the Bend that bend-lint pins (downloaded once). It runs on
 Windows and on Linux/WSL.
 
+## Checking tools
+
+These find what fails, fast. `bun run bendcheck FILE` (Bend's own full check) and `--verdict` stay the
+judges.
+
+```sh
+bun run chkdefs FILE [REGEX] [--all] [--quick] [--keep-going] [--changed] [--types] [--open]
+tools/bend-synth/chk.sh FILE [REGEX] [chkdefs flags...]
+tools/bend-synth/remaining.sh [ROOT_FILE]
+```
+
+- **chkdefs** checks each def of one file (Bend's `term_check` and `def_check`) and each `type`
+  declaration (Bend's own declaration check: the kind, and every field against it). It trusts what the
+  file imports, and it prints every failure instead of stopping at the first. `REGEX` selects names;
+  `--changed` selects the defs and types edited since `HEAD` (their callers still need a check);
+  `--types` checks only type declarations, so `chkdefs src/main.bend --all --types` checks every
+  declaration of the build in seconds; `--open` lists bodyless declarations. A def that passes here can
+  still fail the full check: a law used without its fill imported, or a resource limit.
+- **chk.sh** runs chkdefs with `--quick --keep-going` through a few shared slots, so many callers
+  (agents, shells) never run more checks than the machine has room for. It waits for free memory, and
+  it kills a check whose memory passes `CHK_MAXRSS` (usually a type mismatch that forces a huge
+  normalization; the last `CHECK` line names the def). A load-only check: `chk.sh FILE '^NOMATCH$'`.
+  Settings: `CHK_SLOTS` (4), `CHK_DIR` (`$TMPDIR/bend-chk`), `CHK_MAXRSS` (KB, 7000000),
+  `CHK_MINFREE` (KB, 5000000), `CHK_TIMEOUT` (s, 1500), `CHK_NICE` (0).
+- **remaining.sh** says what is left to prove from a root file (default `src/main.bend`), in
+  `$OUT` (default `.cache/remaining/`): `REMAINING.txt` (the `?TODO` defs and unfilled laws, by file),
+  `CRITICAL.txt` (the ones the root reaches), `LAWS.txt` (each law, its fill and its uses) and
+  `WIRING.txt` (unreachable files, import cycles, laws used without their fill imported, double fills).
+
 ## How it works
 
 **The checker makes the goals.** Bend's `term_check` reaches every `?TODO` with its exact type,

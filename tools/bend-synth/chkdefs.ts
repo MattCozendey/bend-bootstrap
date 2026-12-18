@@ -1,5 +1,6 @@
-// Per-def checker: runs Bend's own term_check + def_check on each def of one file, trusting the
-// defs it imports, and prints every failure instead of stopping at the first.
+// Per-def checker: runs Bend's own term_check + def_check on each def of one file, and Bend's own
+// declaration check on each type (book_valid's ADT branch: kind, and each field against it),
+// trusting what it imports, and prints every failure instead of stopping at the first.
 // `bend --check-only` stays the judge; this only makes the repair loop fast.
 // Usage: bun run chkdefs <file.bend> [REGEX] [--all]
 //   REGEX  checks only the defs whose name matches.
@@ -7,7 +8,8 @@
 //   --quick  print each name before checking it and exit on the first failure.
 //   --keep-going  report all failures with --quick.
 //   --open  list bodyless declarations in the loaded book without checking it.
-//   --changed  select edited definitions since HEAD. Callers still need a full check.
+//   --changed  select edited definitions and types since HEAD. Callers still need a full check.
+//   --types  check only type declarations.
 
 // imports
 import * as fs from "node:fs";
@@ -17,11 +19,15 @@ import * as B from "../../bend/bend2/bend.ts";
 // types
 type Tld = { $: string; v: unknown; T: unknown; u: unknown; e?: unknown };
 type Book = { order: string[]; tlds: Record<string, Tld> };
+type Ctr = { k: string; n: number; T: B.HTerm };
+type Adt = { $: "ADT"; n: number; T: B.HTerm; c: Ctr[] };
+type Counts = { ok: number; fail: number; trusted: number };
 
 // constants
 const ARGS = process.argv.slice(2);
 const [FILE, PATTERN] = ARGS.filter((a) => !a.startsWith("--"));
 const ALL = ARGS.includes("--all");
+const TYPES = ARGS.includes("--types");
 const QUICK = ARGS.includes("--quick");
 const FILTER = PATTERN === undefined ? undefined : new RegExp(PATTERN);
 const SLOW_MS = 5000;
@@ -36,7 +42,7 @@ const getChanged = (file: string): Set<string> => {
   const ranges = [...diff.matchAll(/^@@ -[\d,]+ \+(\d+)(?:,(\d+))? @@/gm)].map(([, start, count]) =>
     [Number(start), Number(start) + Math.max(1, Number(count ?? 1))] as const);
   const defs = fs.readFileSync(file, "utf8").split("\n").flatMap((line, i) => {
-    const name = /^def\s+([^\s(:]+)/.exec(line)?.[1];
+    const name = /^(?:def|type)\s+([^\s(:<]+)/.exec(line)?.[1];
     return name === undefined ? [] : [{ name, line: i + 1 }];
   });
   return new Set(defs.filter(({ line }, i) =>
@@ -117,10 +123,12 @@ const checkBook = (book: Book, nbase: number): void => {
     (acc, k, i) => {
       const tld = tlds[k];
       const isFinal = last.get(k) === i;
-      const isDef = isFinal && tld.$ === "Def" && tld.v !== null;
+      const isDef = isFinal && tld.$ === "Def" && tld.v !== null && !TYPES;
+      const isAdt = isFinal && tld.$ === "ADT";
       const isMine = i >= nbase && (ALL || isHere(k, tld)) && (FILTER?.test(k) ?? true)
         && (changed === undefined || changed.has(k.slice(k.lastIndexOf(":") + 1)));
-      const next = !isDef ? acc : !isMine ? { ...acc, trusted: acc.trusted + 1 } : checkDef(book, k, tld, acc);
+      const next = !isDef && !isAdt ? acc : !isMine ? { ...acc, trusted: acc.trusted + 1 }
+        : isAdt ? checkAdt(book, k, tld as unknown as Adt, acc) : checkDef(book, k, tld, acc);
       if (isFinal) book.tlds[k] = tld;
       return next;
     },
@@ -134,12 +142,46 @@ const checkBook = (book: Book, nbase: number): void => {
   if ((QUICK || changed !== undefined) && counts.fail > 0) process.exit(1);
 };
 
+// Mirrors book_valid's ADT branch: the signature against Type, the kind off its tip, then each
+// constructor's parameters and fields (a live field against the kind), and the tip's shape.
+const checkAdt = (book: Book, k: string, adt: Adt, acc: Counts): Counts => {
+  if (QUICK) console.log(`CHECK type ${k}`);
+  try {
+    B.term_check(book, { t: B.Ref(k), n: 0, def: k, qs: [] }, adt.T, B.None(), B.Typ(B.Qua(B.Lone())), B.ctx_nil(), 0);
+    const { doms, ret: kind } = B.tele_unbind(book, adt.T);
+    if (kind.$ !== "Typ") {
+      const ctx = doms.reduce((c, [q, x, A], d) => B.ctx_bind(c, d, q, x, A), B.ctx_nil());
+      throw B.Err(book, ctx, `a kind (type ${B.name_key(k)}<..> is Kind(g))`, kind, kind.s ?? adt.T.s, k);
+    }
+    adt.c.forEach((ctr) => checkCtr(book, k, adt, kind, ctr));
+    return { ...acc, ok: acc.ok + 1 };
+  } catch (e) {
+    console.log(`==== FAIL type ${k}\n${getErrText(e).split("\n").slice(0, 200).join("\n")}`);
+    if (QUICK && !ARGS.includes("--keep-going")) process.exit(1);
+    return { ...acc, fail: acc.fail + 1 };
+  }
+};
+
+const checkCtr = (book: Book, k: string, adt: Adt, kind: B.HTerm, ctr: Ctr): void => {
+  const { tel, ctx } = Array.from({ length: adt.n + ctr.n }).reduce<{ tel: B.HTerm; ctx: B.Ctx }>(({ tel, ctx }, _, d) => {
+    const all = B.tele_head(book, tel, ctx, ctr.k);
+    const goal = d >= adt.n && all.q.$ === "Lone" ? kind : B.Typ(B.Qua(all.q));
+    B.term_check(book, { t: B.Ref(ctr.k), n: 0, def: ctr.k, qs: [] }, all.A, B.None(), goal, ctx, d);
+    return { tel: all.B(B.Var(all.k, d)), ctx: B.ctx_bind(ctx, d, all.q, all.k, all.A) };
+  }, { tel: ctr.T, ctx: B.ctx_nil() });
+  const exp = `a telescope tipped at ${B.name_key(k)} applied to its own parameters`;
+  const tip = B.term_wnf(book, tel);
+  const isOwn = tip.$ === "ADT" && tip.k === k && tip.x.length === adt.n && tip.r.length === 0
+    && tip.x.every((x, d) => { const w = B.term_wnf(book, x); return w.$ === "Var" && w.i === d; });
+  if (!isOwn) throw B.Err(book, ctx, exp, tip, undefined, ctr.k);
+};
+
 const checkDef = (
   book: Book,
   k: string,
   tld: Tld,
-  acc: { ok: number; fail: number; trusted: number },
-): { ok: number; fail: number; trusted: number } => {
+  acc: Counts,
+): Counts => {
   const ts = Date.now();
   if (QUICK) console.log(`CHECK ${k}`);
   try {

@@ -697,7 +697,7 @@ type SI.CellPair<+c0: Cr.Cir.Cell, +c1: Cr.Cir.Cell, +ts: List<&2, Bk.Term>, +me
   }
 
 # Product of two Data relations
-type SI.And<+A: Data, +B: Data> is Data:
+type SI.And<A: Data, B: Data> is Data:
   SI.And{fst: A, snd: B}
 
 def SI.ListRel(cs0: List<&2, Cr.Cir.Cell>, cs1: List<&2, Cr.Cir.Cell>, +ts: List<&2, Bk.Term>, +meta: Mc.Img.Trie) -> Data:
