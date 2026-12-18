@@ -3236,16 +3236,24 @@ def st.cells.table(+ds: List<&2, Bk.Def>) ->
     List<&2, Cr.Cir.Cell>}:
   {==}
 
+# a layout moved to equal cells and an equal start, at abstract arguments (on the
+# image's cells a conversion would rebuild them)
+def st.lay.re(+cs: List<&2, Cr.Cir.Cell>, +cs2: List<&2, Cr.Cir.Cell>, +ts: List<&2, Bk.Term>, +m: Cr.Cir.Cells,
+  +img: List<&2, Bk.Term>, +im: U32, +at: U32, +at2: U32,
+  +ec: {cs == cs2 : List<&2, Cr.Cir.Cell>}, +ea: {at == at2 : U32}, h: st.Lay(cs, ts, m, img, im, at)) ->
+  st.Lay(cs2, ts, m, img, im, at2):
+  %ec : st.Lay(_, ts, m, img, im, at2)
+  %ea : st.Lay(cs, ts, m, img, im, _)
+  h
+
 def st.table(+ds: List<&2, Bk.Def>, +m: Cr.Cir.Cells, +im: U32,
   h: st.Lay(Mc.Img.cells(ds), I.Cx.terms(ds), m, I.Cx.terms(ds), im, 1)) ->
   {Hp.ImgOK.table(Mc.Img.table([]), m, Mc.I.table()) == True{} : Bool}:
   +ts = st.Drop(Bk.Term, 282n, I.Cx.terms(ds))
   +ys = st.Drop(Cr.Cir.Cell, 307n, Mc.Img.cells(ds))
   +r = st.lay.drop(282n, Mc.Img.cells(ds), I.Cx.terms(ds), m, I.Cx.terms(ds), im, 1, h)
-  +r2 = {(%Equal.sym(List<&2, Cr.Cir.Cell>, st.Drop(Cr.Cir.Cell, 282n, Mc.Img.cells(ds)),
-      List.append(&2, Cr.Cir.Cell, Mc.Img.table([]), ys), st.cells.table(ds)) :
-    st.Lay(_, ts, m, I.Cx.terms(ds), im, Mc.I.table()); r) :
-    st.Lay(List.append(&2, Cr.Cir.Cell, Mc.Img.table([]), ys), ts, m, I.Cx.terms(ds), im, Mc.I.table())}
+  +r2 = st.lay.re(st.Drop(Cr.Cir.Cell, 282n, Mc.Img.cells(ds)), List.append(&2, Cr.Cir.Cell, Mc.Img.table([]), ys), ts, m,
+    I.Cx.terms(ds), im, img.up(282n, 1), Mc.I.table(), st.cells.table(ds), {==}, r)
   st.lay.tbl(Mc.Img.table([]), ys, ts, m, I.Cx.terms(ds), im, Mc.I.table(), r2)
 
 def st.lay.bytes.go(n: Nat, +i: U32, +at: U32, +ys: List<&2, Cr.Cir.Cell>, +ts: List<&2, Bk.Term>, +m: Cr.Cir.Cells,
@@ -3294,10 +3302,8 @@ def st.bytes(+ds: List<&2, Bk.Def>, +m: Cr.Cir.Cells, +im: U32,
   +ts = st.Drop(Bk.Term, 26n, I.Cx.terms(ds))
   +ys = st.Drop(Cr.Cir.Cell, 282n, Mc.Img.cells(ds))
   +r = st.lay.drop(26n, Mc.Img.cells(ds), I.Cx.terms(ds), m, I.Cx.terms(ds), im, 1, h)
-  +r2 = {(%Equal.sym(List<&2, Cr.Cir.Cell>, st.Drop(Cr.Cir.Cell, 26n, Mc.Img.cells(ds)),
-      Mc.Img.bytes(256n, 0, ys), st.cells.bytes(ds)) :
-    st.Lay(_, ts, m, I.Cx.terms(ds), im, Mc.I.cache()); r) :
-    st.Lay(Mc.Img.bytes(256n, 0, ys), ts, m, I.Cx.terms(ds), im, Mc.I.cache())}
+  +r2 = st.lay.re(st.Drop(Cr.Cir.Cell, 26n, Mc.Img.cells(ds)), Mc.Img.bytes(256n, 0, ys), ts, m,
+    I.Cx.terms(ds), im, img.up(26n, 1), Mc.I.cache(), st.cells.bytes(ds), {==}, r)
   st.lay.bytes(256n, 0, Mc.I.cache(), ys, ts, m, I.Cx.terms(ds), im, {==}, r2)
 
 # Node verification kit (shared by fixed cells and body terms)
@@ -10046,10 +10052,17 @@ def I.img.start(p, ds, i, m, k, len, pg, lim, first, rd, small, s):
   +hbod = st.bodies(ds, ds, st.ids(ds), st.refs(ds), st.prims(ds), {==}, {==}, {==}, k, first, mem, 67108864, 67108863, hkm, st.nlen.known(ds, hsm), Mc.I.book(), lay_b,
     Unit{}, hrem, st.allin.known(Mc.Img.names.defs(ds)), st.vb.read(p, ds, rd, small),
     img.cg.start(ds, k, first))
-  img.bool.and5_i(U32.is_le(307, k), Hp.ImgOK.fixed(U32.to_nat(k), x, mem),
-    Hp.ImgOK.bytes(256n, 0, mem),
-    Hp.ImgOK.table(Mc.Img.table([]), mem, Mc.I.table()), Hp.ImgOK.bodies(ds, U32.to_nat(k), x, mem, Mc.I.book()),
-    h307b, hfix, hbyt, htbl, hbod)
+  +eim : {k == Hp.Cx.im(x) : U32} = {==}
+  +eds : {ds == Hp.Cx.ds(x) : List<&2, Bk.Def>} = {==}
+  Hp.ImgOK.fold(x, mem,
+    (%eim : {U32.is_le(307, _) && Hp.ImgOK.fixed(U32.to_nat(_), x, mem) && Hp.ImgOK.bytes(256n, 0, mem) &&
+        Hp.ImgOK.table(Mc.Img.table([]), mem, Mc.I.table()) && Hp.ImgOK.bodies(Hp.Cx.ds(x), U32.to_nat(_), x, mem, Mc.I.book()) == True{} : Bool};
+     %eds : {U32.is_le(307, k) && Hp.ImgOK.fixed(U32.to_nat(k), x, mem) && Hp.ImgOK.bytes(256n, 0, mem) &&
+        Hp.ImgOK.table(Mc.Img.table([]), mem, Mc.I.table()) && Hp.ImgOK.bodies(_, U32.to_nat(k), x, mem, Mc.I.book()) == True{} : Bool};
+     img.bool.and5_i(U32.is_le(307, k), Hp.ImgOK.fixed(U32.to_nat(k), x, mem),
+       Hp.ImgOK.bytes(256n, 0, mem),
+       Hp.ImgOK.table(Mc.Img.table([]), mem, Mc.I.table()), Hp.ImgOK.bodies(ds, U32.to_nat(k), x, mem, Mc.I.book()),
+       h307b, hfix, hbyt, htbl, hbod)))
 
 # n registers of 0
 def img.rep_len(n: Nat) -> {List.length(&2, U32, List.replicate(U32, n, 0)) == n : Nat}:
