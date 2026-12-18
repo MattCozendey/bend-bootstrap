@@ -19,7 +19,7 @@ mkdirSync(work, { recursive: true });
 
 run(getBend(join(REPO, "src/main.bend"), join(work, "main.bendtt")));
 run(
-  getLake(["lean", "src/Joining/scripts/SelfHost.lean"], {
+  getLake(["lean", "src/Joining/scripts/SelfHost.lean", "--", "-j", "1", "--tstack=4194304"], {
     BOOK: join(work, "main.bendtt"),
     OUTPUT: join(REPO, "src/main.wasm"),
   }),

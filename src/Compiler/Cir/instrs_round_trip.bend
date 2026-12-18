@@ -231,6 +231,86 @@ def has.uleb(+v: U32, +L: List<&2, Word(8n)>, +w: U32,
   {Wa.Wasm.has(List.append(&2, Word(8n), Cr.Wasm.encode.uleb(v), L), U32.inc(w)) == True{} : Bool}:
   has.leb(U32.is_zero(U32.shrn(v, 7n)), U32.and(v, 127), u => Cr.Wasm.encode.uleb.go(4n, U32.shrn(v, 7n)), L, w, hz, h)
 
+def has0(xs: List<&2, Word(8n)>) -> {Wa.Wasm.has(xs, 0) == True{} : Bool}:
+  match xs:
+    case Nil{}:
+      {==}
+    case Con{_, _}:
+      {==}
+
+# each suffix of ls has a length, plus one, that is not 0 in a U32
+def fits.u32s(ls: List<&2, U32>) -> Bool:
+  match ls:
+    case Nil{}:
+      True{}
+    case Con{_, +rest}:
+      Bool.and(Bool.not(U32.is_zero(U32.inc(Cr.Wasm.encode.len(U32, rest)))), fits.u32s(rest))
+
+# every br_table label vector in xs fits in a U32
+def fits.instrs(xs: List<&2, Wa.Wasm.Instr>) -> Bool:
+  match xs:
+    case Nil{}:
+      True{}
+    case Con{x, rest}:
+      match x:
+        case Wa.Wasm.Instr.block{_, body}:
+          Bool.and(fits.instrs(body), fits.instrs(rest))
+        case Wa.Wasm.Instr.loop{_, body}:
+          Bool.and(fits.instrs(body), fits.instrs(rest))
+        case Wa.Wasm.Instr.br_table{ls, _}:
+          Bool.and(fits.u32s(ls), fits.instrs(rest))
+        case _:
+          fits.instrs(rest)
+
+def u32s.nat(ls: List<&2, U32>, +h: {fits.u32s(ls) == True{} : Bool}) ->
+  {List.length(&2, U32, ls) == U32.to_nat(Cr.Wasm.encode.len(U32, ls)) : Nat}:
+  match ls:
+    case Nil{}:
+      {==}
+    case Con{x, +rest}:
+      +z = U32.is_zero(U32.inc(Cr.Wasm.encode.len(U32, rest)))
+      +ih = u32s.nat(rest, and.r(Bool.not(z), fits.u32s(rest), h))
+      +e = U32.inc_nat(Cr.Wasm.encode.len(U32, rest), not.t(z, and.l(Bool.not(z), fits.u32s(rest), h)))
+      +lc = Equal.cong(U32, Nat, v => U32.to_nat(v), Cr.Wasm.encode.len(U32, Con{x, rest}),
+        U32.inc(Cr.Wasm.encode.len(U32, rest)), L.len.cons(U32, x, rest))
+      Equal.trans(Nat, 1n+List.length(&2, U32, rest), 1n+U32.to_nat(Cr.Wasm.encode.len(U32, rest)),
+        U32.to_nat(Cr.Wasm.encode.len(U32, Con{x, rest})),
+        Equal.cong(Nat, Nat, n => 1n+n, List.length(&2, U32, rest), U32.to_nat(Cr.Wasm.encode.len(U32, rest)), ih),
+        Equal.trans(Nat, 1n+U32.to_nat(Cr.Wasm.encode.len(U32, rest)), U32.to_nat(U32.inc(Cr.Wasm.encode.len(U32, rest))),
+          U32.to_nat(Cr.Wasm.encode.len(U32, Con{x, rest})),
+          Equal.sym(Nat, U32.to_nat(U32.inc(Cr.Wasm.encode.len(U32, rest))), 1n+U32.to_nat(Cr.Wasm.encode.len(U32, rest)), e),
+          Equal.sym(Nat, U32.to_nat(Cr.Wasm.encode.len(U32, Con{x, rest})), U32.to_nat(U32.inc(Cr.Wasm.encode.len(U32, rest))), lc)))
+
+def has.ulebs(ls: List<&2, U32>, +acc: List<&2, Word(8n)>, +h: {fits.u32s(ls) == True{} : Bool}) ->
+  {Wa.Wasm.has(Cr.Wasm.encode.ulebs(ls, acc), Cr.Wasm.encode.len(U32, ls)) == True{} : Bool}:
+  match ls:
+    case Nil{}:
+      has0(acc)
+    case Con{+l, +rest}:
+      +z = U32.is_zero(U32.inc(Cr.Wasm.encode.len(U32, rest)))
+      %Equal.sym(U32, Cr.Wasm.encode.len(U32, Con{l, rest}), U32.inc(Cr.Wasm.encode.len(U32, rest)), L.len.cons(U32, l, rest)) :
+        {Wa.Wasm.has(List.append(&2, Word(8n), Cr.Wasm.encode.uleb(l), Cr.Wasm.encode.ulebs(rest, acc)), _) == True{} : Bool}
+      has.uleb(l, Cr.Wasm.encode.ulebs(rest, acc), Cr.Wasm.encode.len(U32, rest),
+        not.t(z, and.l(Bool.not(z), fits.u32s(rest), h)),
+        has.ulebs(rest, acc, and.r(Bool.not(z), fits.u32s(rest), h)))
+
+def ulebs.app(ls: List<&2, U32>, +acc: List<&2, Word(8n)>, +E: List<&2, Word(8n)>) ->
+  {List.append(&2, Word(8n), Cr.Wasm.encode.ulebs(ls, acc), E) ==
+    Cr.Wasm.encode.ulebs(ls, List.append(&2, Word(8n), acc, E)) : List<&2, Word(8n)>}:
+  match ls:
+    case Nil{}:
+      {==}
+    case Con{+l, +rest}:
+      +u = Cr.Wasm.encode.uleb(l)
+      Equal.trans(List<&2, Word(8n)>,
+        List.append(&2, Word(8n), List.append(&2, Word(8n), u, Cr.Wasm.encode.ulebs(rest, acc)), E),
+        List.append(&2, Word(8n), u, List.append(&2, Word(8n), Cr.Wasm.encode.ulebs(rest, acc), E)),
+        List.append(&2, Word(8n), u, Cr.Wasm.encode.ulebs(rest, List.append(&2, Word(8n), acc, E))),
+        L.app.assoc.b(u, Cr.Wasm.encode.ulebs(rest, acc), E),
+        Equal.cong(List<&2, Word(8n)>, List<&2, Word(8n)>, r => List.append(&2, Word(8n), u, r),
+          List.append(&2, Word(8n), Cr.Wasm.encode.ulebs(rest, acc), E),
+          Cr.Wasm.encode.ulebs(rest, List.append(&2, Word(8n), acc, E)), ulebs.app(rest, acc, E)))
+
 # Heads
 # -----
 
@@ -263,6 +343,63 @@ def tok.memarg(k: U32 -> Wa.Wasm.Instr, +o: U32, +E: List<&2, Word(8n)>) ->
     Some{Wa.Wasm.Decoded{Wa.Wasm.Token.instr{k(o)}, E}} : Maybe<&2, Wa.Wasm.Decoded<Wa.Wasm.Token>>}:
   %uleb.back(o, E) : {Wa.Wasm.decode.bind(U32, Wa.Wasm.Token, _, j => r => Wa.Wasm.decode.as(k(j), r)) ==
     Some{Wa.Wasm.Decoded{Wa.Wasm.Token.instr{k(o)}, E}} : Maybe<&2, Wa.Wasm.Decoded<Wa.Wasm.Token>>}
+  {==}
+
+def items.ulebs(ls: List<&2, U32>, +acc: List<&2, Word(8n)>) ->
+  {Wa.Wasm.decode.items(~U32, ~Wa.Wasm.decode.u32, List.length(&2, U32, ls), Cr.Wasm.encode.ulebs(ls, acc)) ==
+    Some{Wa.Wasm.Decoded{ls, acc}} : Maybe<&2, Wa.Wasm.Decoded<List<&2, U32>>>}:
+  match ls:
+    case Nil{}:
+      {==}
+    case Con{+l, +rest}:
+      %uleb.back(l, Cr.Wasm.encode.ulebs(rest, acc)) :
+        {Wa.Wasm.decode.bind(U32, List<&2, U32>, _, x => r => Wa.Wasm.decode.cons(U32, x, Wa.Wasm.decode.items(~U32, ~Wa.Wasm.decode.u32, List.length(&2, U32, rest), r))) ==
+          Some{Wa.Wasm.Decoded{Con{l, rest}, acc}} : Maybe<&2, Wa.Wasm.Decoded<List<&2, U32>>>}
+      %Equal.sym(Maybe<&2, Wa.Wasm.Decoded<List<&2, U32>>>,
+        Wa.Wasm.decode.items(~U32, ~Wa.Wasm.decode.u32, List.length(&2, U32, rest), Cr.Wasm.encode.ulebs(rest, acc)),
+        Some{Wa.Wasm.Decoded{rest, acc}}, items.ulebs(rest, acc)) :
+        {Wa.Wasm.decode.cons(U32, l, _) == Some{Wa.Wasm.Decoded{Con{l, rest}, acc}} : Maybe<&2, Wa.Wasm.Decoded<List<&2, U32>>>}
+      {==}
+
+def tok.br_table(+ls: List<&2, U32>, +d: U32, +E: List<&2, Word(8n)>, +h: {fits.u32s(ls) == True{} : Bool}) ->
+  {Wa.Wasm.decode.br_table(List.append(&2, Word(8n), List.append(&2, Word(8n), Cr.Wasm.encode.uleb(Cr.Wasm.encode.len(U32, ls)),
+    Cr.Wasm.encode.ulebs(ls, Cr.Wasm.encode.uleb(d))), E)) ==
+    Some{Wa.Wasm.Decoded{Wa.Wasm.Token.instr{Wa.Wasm.Instr.br_table{ls, d}}, E}} : Maybe<&2, Wa.Wasm.Decoded<Wa.Wasm.Token>>}:
+  +n = Cr.Wasm.encode.len(U32, ls)
+  +u = Cr.Wasm.encode.uleb(n)
+  +ud = Cr.Wasm.encode.uleb(d)
+  +de = List.append(&2, Word(8n), ud, E)
+  +M = Cr.Wasm.encode.ulebs(ls, de)
+  %Equal.sym(List<&2, Word(8n)>, List.append(&2, Word(8n), List.append(&2, Word(8n), u, Cr.Wasm.encode.ulebs(ls, ud)), E),
+    List.append(&2, Word(8n), u, List.append(&2, Word(8n), Cr.Wasm.encode.ulebs(ls, ud), E)),
+    L.app.assoc.b(u, Cr.Wasm.encode.ulebs(ls, ud), E)) :
+    {Wa.Wasm.decode.br_table(_) == Some{Wa.Wasm.Decoded{Wa.Wasm.Token.instr{Wa.Wasm.Instr.br_table{ls, d}}, E}} : Maybe<&2, Wa.Wasm.Decoded<Wa.Wasm.Token>>}
+  %Equal.sym(List<&2, Word(8n)>, List.append(&2, Word(8n), Cr.Wasm.encode.ulebs(ls, ud), E), M, ulebs.app(ls, ud, E)) :
+    {Wa.Wasm.decode.br_table(List.append(&2, Word(8n), u, _)) == Some{Wa.Wasm.Decoded{Wa.Wasm.Token.instr{Wa.Wasm.Instr.br_table{ls, d}}, E}} : Maybe<&2, Wa.Wasm.Decoded<Wa.Wasm.Token>>}
+  %uleb.back(n, M) :
+    {Wa.Wasm.decode.bind(List<&2, U32>, Wa.Wasm.Token,
+      Wa.Wasm.decode.bind(Nat, List<&2, U32>, Wa.Wasm.decode.bind(U32, Nat, _, +m => +r => Wa.Wasm.decode.count.if(Wa.Wasm.has(r, m), m, r)),
+        k => r => Wa.Wasm.decode.items(~U32, ~Wa.Wasm.decode.u32, k, r)),
+      ls2 => r => Wa.Wasm.decode.bind(U32, Wa.Wasm.Token, Wa.Wasm.decode.u32(r), d2 => r2 => Wa.Wasm.decode.as(Wa.Wasm.Instr.br_table{ls2, d2}, r2))) ==
+      Some{Wa.Wasm.Decoded{Wa.Wasm.Token.instr{Wa.Wasm.Instr.br_table{ls, d}}, E}} : Maybe<&2, Wa.Wasm.Decoded<Wa.Wasm.Token>>}
+  %Equal.sym(Bool, Wa.Wasm.has(M, n), True{}, has.ulebs(ls, de, h)) :
+    {Wa.Wasm.decode.bind(List<&2, U32>, Wa.Wasm.Token,
+      Wa.Wasm.decode.bind(Nat, List<&2, U32>, Wa.Wasm.decode.count.if(_, n, M), k => r => Wa.Wasm.decode.items(~U32, ~Wa.Wasm.decode.u32, k, r)),
+      ls2 => r => Wa.Wasm.decode.bind(U32, Wa.Wasm.Token, Wa.Wasm.decode.u32(r), d2 => r2 => Wa.Wasm.decode.as(Wa.Wasm.Instr.br_table{ls2, d2}, r2))) ==
+      Some{Wa.Wasm.Decoded{Wa.Wasm.Token.instr{Wa.Wasm.Instr.br_table{ls, d}}, E}} : Maybe<&2, Wa.Wasm.Decoded<Wa.Wasm.Token>>}
+  %u32s.nat(ls, h) :
+    {Wa.Wasm.decode.bind(List<&2, U32>, Wa.Wasm.Token, Wa.Wasm.decode.items(~U32, ~Wa.Wasm.decode.u32, _, M),
+      ls2 => r => Wa.Wasm.decode.bind(U32, Wa.Wasm.Token, Wa.Wasm.decode.u32(r), d2 => r2 => Wa.Wasm.decode.as(Wa.Wasm.Instr.br_table{ls2, d2}, r2))) ==
+      Some{Wa.Wasm.Decoded{Wa.Wasm.Token.instr{Wa.Wasm.Instr.br_table{ls, d}}, E}} : Maybe<&2, Wa.Wasm.Decoded<Wa.Wasm.Token>>}
+  %Equal.sym(Maybe<&2, Wa.Wasm.Decoded<List<&2, U32>>>,
+    Wa.Wasm.decode.items(~U32, ~Wa.Wasm.decode.u32, List.length(&2, U32, ls), M),
+    Some{Wa.Wasm.Decoded{ls, de}}, items.ulebs(ls, de)) :
+    {Wa.Wasm.decode.bind(List<&2, U32>, Wa.Wasm.Token, _,
+      ls2 => r => Wa.Wasm.decode.bind(U32, Wa.Wasm.Token, Wa.Wasm.decode.u32(r), d2 => r2 => Wa.Wasm.decode.as(Wa.Wasm.Instr.br_table{ls2, d2}, r2))) ==
+      Some{Wa.Wasm.Decoded{Wa.Wasm.Token.instr{Wa.Wasm.Instr.br_table{ls, d}}, E}} : Maybe<&2, Wa.Wasm.Decoded<Wa.Wasm.Token>>}
+  %uleb.back(d, E) :
+    {Wa.Wasm.decode.bind(U32, Wa.Wasm.Token, _, d2 => r2 => Wa.Wasm.decode.as(Wa.Wasm.Instr.br_table{ls, d2}, r2)) ==
+      Some{Wa.Wasm.Decoded{Wa.Wasm.Token.instr{Wa.Wasm.Instr.br_table{ls, d}}, E}} : Maybe<&2, Wa.Wasm.Decoded<Wa.Wasm.Token>>}
   {==}
 
 def tok.op(o: Wa.Wasm.Op, +E: List<&2, Word(8n)>) ->
@@ -416,6 +553,11 @@ def left(xs: List<&2, Wa.Wasm.Instr>, k: Nat) -> Nat:
           left(rest, Nat.add(List.length(&2, Word(8n), Cr.Wasm.encode.uleb(l)), k))
         case Wa.Wasm.Instr.br_if{l}:
           left(rest, Nat.add(List.length(&2, Word(8n), Cr.Wasm.encode.uleb(l)), k))
+        case Wa.Wasm.Instr.br_table{+ls, d}:
+          left(rest, Nat.add(List.length(&2, Word(8n), List.append(&2, Word(8n), Cr.Wasm.encode.uleb(Cr.Wasm.encode.len(U32, ls)),
+            Cr.Wasm.encode.ulebs(ls, Cr.Wasm.encode.uleb(d)))), k))
+        case Wa.Wasm.Instr.call{idx}:
+          left(rest, Nat.add(List.length(&2, Word(8n), Cr.Wasm.encode.uleb(idx)), k))
 
 # The decoder's steps
 # -------------------
@@ -460,7 +602,7 @@ def simple(+op: U32, +I: List<&2, Word(8n)>, +rest: List<&2, Wa.Wasm.Instr>, +mo
 # the bytes of xs, then more, read with ys and the open blocks st so far:
 # the decoder reads the heads of xs, one fuel each, and goes on at more
 def run(xs: List<&2, Wa.Wasm.Instr>, +more: List<&2, Word(8n)>, +k: Nat, +ys: List<&2, Wa.Wasm.Instr>,
-  +st: List<&2, Wa.Wasm.Open>) ->
+  +st: List<&2, Wa.Wasm.Open>, +hf: {fits.instrs(xs) == True{} : Bool}) ->
   {Wa.Wasm.decode.instrs.go(Nat.add(List.length(&2, Word(8n), Cr.Wasm.encode.instrs(xs, more)), k), Cr.Wasm.encode.instrs(xs, more), ys, st) ==
     Wa.Wasm.decode.instrs.go(Nat.add(List.length(&2, Word(8n), more), left(xs, k)), more, List.reverse.go(&2, Wa.Wasm.Instr, xs, ys), st) : Maybe<&2, Wa.Wasm.Decoded<List<&2, Wa.Wasm.Instr>>>}:
   match xs:
@@ -470,44 +612,44 @@ def run(xs: List<&2, Wa.Wasm.Instr>, +more: List<&2, Word(8n)>, +k: Nat, +ys: Li
       match x:
         case Wa.Wasm.Instr.const{+n}:
           simple(65, Cr.Wasm.encode.sleb(n), rest, more, Wa.Wasm.Instr.const{n}, k, ys, st, tok.const(n, Cr.Wasm.encode.instrs(rest, more)),
-            run(rest, more, Nat.add(List.length(&2, Word(8n), Cr.Wasm.encode.sleb(n)), k), Con{Wa.Wasm.Instr.const{n}, ys}, st))
+            run(rest, more, Nat.add(List.length(&2, Word(8n), Cr.Wasm.encode.sleb(n)), k), Con{Wa.Wasm.Instr.const{n}, ys}, st, hf))
         case Wa.Wasm.Instr.local_get{+i}:
           simple(32, Cr.Wasm.encode.uleb(i), rest, more, Wa.Wasm.Instr.local_get{i}, k, ys, st, tok.index(j => Wa.Wasm.Instr.local_get{j}, i, Cr.Wasm.encode.instrs(rest, more)),
-            run(rest, more, Nat.add(List.length(&2, Word(8n), Cr.Wasm.encode.uleb(i)), k), Con{Wa.Wasm.Instr.local_get{i}, ys}, st))
+            run(rest, more, Nat.add(List.length(&2, Word(8n), Cr.Wasm.encode.uleb(i)), k), Con{Wa.Wasm.Instr.local_get{i}, ys}, st, hf))
         case Wa.Wasm.Instr.local_set{+i}:
           simple(33, Cr.Wasm.encode.uleb(i), rest, more, Wa.Wasm.Instr.local_set{i}, k, ys, st, tok.index(j => Wa.Wasm.Instr.local_set{j}, i, Cr.Wasm.encode.instrs(rest, more)),
-            run(rest, more, Nat.add(List.length(&2, Word(8n), Cr.Wasm.encode.uleb(i)), k), Con{Wa.Wasm.Instr.local_set{i}, ys}, st))
+            run(rest, more, Nat.add(List.length(&2, Word(8n), Cr.Wasm.encode.uleb(i)), k), Con{Wa.Wasm.Instr.local_set{i}, ys}, st, hf))
         case Wa.Wasm.Instr.local_tee{+i}:
           simple(34, Cr.Wasm.encode.uleb(i), rest, more, Wa.Wasm.Instr.local_tee{i}, k, ys, st, tok.index(j => Wa.Wasm.Instr.local_tee{j}, i, Cr.Wasm.encode.instrs(rest, more)),
-            run(rest, more, Nat.add(List.length(&2, Word(8n), Cr.Wasm.encode.uleb(i)), k), Con{Wa.Wasm.Instr.local_tee{i}, ys}, st))
+            run(rest, more, Nat.add(List.length(&2, Word(8n), Cr.Wasm.encode.uleb(i)), k), Con{Wa.Wasm.Instr.local_tee{i}, ys}, st, hf))
         case Wa.Wasm.Instr.op{+o}:
           simple(Cr.Wasm.encode.opcode(o), [], rest, more, Wa.Wasm.Instr.op{o}, k, ys, st,
-            tok.op(o, Cr.Wasm.encode.instrs(rest, more)), run(rest, more, k, Con{Wa.Wasm.Instr.op{o}, ys}, st))
+            tok.op(o, Cr.Wasm.encode.instrs(rest, more)), run(rest, more, k, Con{Wa.Wasm.Instr.op{o}, ys}, st, hf))
         case Wa.Wasm.Instr.eqz{}:
           simple(69, [], rest, more, Wa.Wasm.Instr.eqz{}, k, ys, st, {==},
-            run(rest, more, Nat.add(List.length(&2, Word(8n), []), k), Con{Wa.Wasm.Instr.eqz{}, ys}, st))
+            run(rest, more, Nat.add(List.length(&2, Word(8n), []), k), Con{Wa.Wasm.Instr.eqz{}, ys}, st, hf))
         case Wa.Wasm.Instr.load{+o}:
           simple(40, Con{Sd.Byte.from_u32(2), Cr.Wasm.encode.uleb(o)}, rest, more, Wa.Wasm.Instr.load{o}, k, ys, st,
             tok.memarg(j => Wa.Wasm.Instr.load{j}, o, Cr.Wasm.encode.instrs(rest, more)),
-            run(rest, more, Nat.add(List.length(&2, Word(8n), Con{Sd.Byte.from_u32(2), Cr.Wasm.encode.uleb(o)}), k), Con{Wa.Wasm.Instr.load{o}, ys}, st))
+            run(rest, more, Nat.add(List.length(&2, Word(8n), Con{Sd.Byte.from_u32(2), Cr.Wasm.encode.uleb(o)}), k), Con{Wa.Wasm.Instr.load{o}, ys}, st, hf))
         case Wa.Wasm.Instr.load8_u{+o}:
           simple(45, Con{Sd.Byte.from_u32(0), Cr.Wasm.encode.uleb(o)}, rest, more, Wa.Wasm.Instr.load8_u{o}, k, ys, st,
             tok.memarg(j => Wa.Wasm.Instr.load8_u{j}, o, Cr.Wasm.encode.instrs(rest, more)),
-            run(rest, more, Nat.add(List.length(&2, Word(8n), Con{Sd.Byte.from_u32(0), Cr.Wasm.encode.uleb(o)}), k), Con{Wa.Wasm.Instr.load8_u{o}, ys}, st))
+            run(rest, more, Nat.add(List.length(&2, Word(8n), Con{Sd.Byte.from_u32(0), Cr.Wasm.encode.uleb(o)}), k), Con{Wa.Wasm.Instr.load8_u{o}, ys}, st, hf))
         case Wa.Wasm.Instr.store{+o}:
           simple(54, Con{Sd.Byte.from_u32(2), Cr.Wasm.encode.uleb(o)}, rest, more, Wa.Wasm.Instr.store{o}, k, ys, st,
             tok.memarg(j => Wa.Wasm.Instr.store{j}, o, Cr.Wasm.encode.instrs(rest, more)),
-            run(rest, more, Nat.add(List.length(&2, Word(8n), Con{Sd.Byte.from_u32(2), Cr.Wasm.encode.uleb(o)}), k), Con{Wa.Wasm.Instr.store{o}, ys}, st))
+            run(rest, more, Nat.add(List.length(&2, Word(8n), Con{Sd.Byte.from_u32(2), Cr.Wasm.encode.uleb(o)}), k), Con{Wa.Wasm.Instr.store{o}, ys}, st, hf))
         case Wa.Wasm.Instr.store8{+o}:
           simple(58, Con{Sd.Byte.from_u32(0), Cr.Wasm.encode.uleb(o)}, rest, more, Wa.Wasm.Instr.store8{o}, k, ys, st,
             tok.memarg(j => Wa.Wasm.Instr.store8{j}, o, Cr.Wasm.encode.instrs(rest, more)),
-            run(rest, more, Nat.add(List.length(&2, Word(8n), Con{Sd.Byte.from_u32(0), Cr.Wasm.encode.uleb(o)}), k), Con{Wa.Wasm.Instr.store8{o}, ys}, st))
+            run(rest, more, Nat.add(List.length(&2, Word(8n), Con{Sd.Byte.from_u32(0), Cr.Wasm.encode.uleb(o)}), k), Con{Wa.Wasm.Instr.store8{o}, ys}, st, hf))
         case Wa.Wasm.Instr.memory_size{}:
           simple(63, [Sd.Byte.from_u32(0)], rest, more, Wa.Wasm.Instr.memory_size{}, k, ys, st, {==},
-            run(rest, more, Nat.add(List.length(&2, Word(8n), [Sd.Byte.from_u32(0)]), k), Con{Wa.Wasm.Instr.memory_size{}, ys}, st))
+            run(rest, more, Nat.add(List.length(&2, Word(8n), [Sd.Byte.from_u32(0)]), k), Con{Wa.Wasm.Instr.memory_size{}, ys}, st, hf))
         case Wa.Wasm.Instr.memory_grow{}:
           simple(64, [Sd.Byte.from_u32(0)], rest, more, Wa.Wasm.Instr.memory_grow{}, k, ys, st, {==},
-            run(rest, more, Nat.add(List.length(&2, Word(8n), [Sd.Byte.from_u32(0)]), k), Con{Wa.Wasm.Instr.memory_grow{}, ys}, st))
+            run(rest, more, Nat.add(List.length(&2, Word(8n), [Sd.Byte.from_u32(0)]), k), Con{Wa.Wasm.Instr.memory_grow{}, ys}, st, hf))
         case Wa.Wasm.Instr.block{+bt, +body}:
           +R = Cr.Wasm.encode.instrs(rest, more)
           +B = Cr.Wasm.encode.instrs(body, Con{Sd.Byte.from_u32(11), R})
@@ -516,6 +658,8 @@ def run(xs: List<&2, Wa.Wasm.Instr>, +more: List<&2, Word(8n)>, +k: Nat, +ys: Li
           +k1 = left(body, k0)
           +os = {Con{Wa.Wasm.Open{False{}, bt, ys}, st} : List<&2, Wa.Wasm.Open>}
           +g = after(rest, more, k1, Wa.Wasm.Instr.block{bt, body}, ys, st)
+          +hb = and.l(fits.instrs(body), fits.instrs(rest), hf)
+          +hr = and.r(fits.instrs(body), fits.instrs(rest), hf)
           %Equal.sym(Maybe<&2, Wa.Wasm.Decoded<Wa.Wasm.Blocktype>>, Wa.Wasm.decode.blocktype(List.append(&2, Word(8n), T, B)), Some{Wa.Wasm.Decoded{bt, B}}, bt.round(bt, B)) :
             {Wa.Wasm.decode.instrs.then(Wa.Wasm.decode.bind(Wa.Wasm.Blocktype, Wa.Wasm.Token, _, b => r => Some{Wa.Wasm.Decoded{Wa.Wasm.Token.start{False{}, b}, r}}), ys, st,
               r => zs => st2 => Wa.Wasm.decode.instrs.go(Nat.add(List.length(&2, Word(8n), List.append(&2, Word(8n), T, B)), k), r, zs, st2)) == g : Maybe<&2, Wa.Wasm.Decoded<List<&2, Wa.Wasm.Instr>>>}
@@ -523,9 +667,9 @@ def run(xs: List<&2, Wa.Wasm.Instr>, +more: List<&2, Word(8n)>, +k: Nat, +ys: Li
             {Wa.Wasm.decode.instrs.go(_, B, [], os) == g : Maybe<&2, Wa.Wasm.Decoded<List<&2, Wa.Wasm.Instr>>>}
           %Equal.sym(Maybe<&2, Wa.Wasm.Decoded<List<&2, Wa.Wasm.Instr>>>, Wa.Wasm.decode.instrs.go(Nat.add(List.length(&2, Word(8n), B), k0), B, [], os),
             Wa.Wasm.decode.instrs.go(Nat.add(List.length(&2, Word(8n), Con{Sd.Byte.from_u32(11), R}), k1), Con{Sd.Byte.from_u32(11), R}, List.reverse.go(&2, Wa.Wasm.Instr, body, []), os),
-            run(body, Con{Sd.Byte.from_u32(11), R}, k0, [], os)) : {_ == g : Maybe<&2, Wa.Wasm.Decoded<List<&2, Wa.Wasm.Instr>>>}
+            run(body, Con{Sd.Byte.from_u32(11), R}, k0, [], os, hb)) : {_ == g : Maybe<&2, Wa.Wasm.Decoded<List<&2, Wa.Wasm.Instr>>>}
           %rev2(body) : {Wa.Wasm.decode.instrs.go(Nat.add(List.length(&2, Word(8n), R), k1), R, Con{Wa.Wasm.Instr.block{bt, _}, ys}, st) == g : Maybe<&2, Wa.Wasm.Decoded<List<&2, Wa.Wasm.Instr>>>}
-          run(rest, more, k1, Con{Wa.Wasm.Instr.block{bt, body}, ys}, st)
+          run(rest, more, k1, Con{Wa.Wasm.Instr.block{bt, body}, ys}, st, hr)
         case Wa.Wasm.Instr.loop{+bt, +body}:
           +R = Cr.Wasm.encode.instrs(rest, more)
           +B = Cr.Wasm.encode.instrs(body, Con{Sd.Byte.from_u32(11), R})
@@ -534,6 +678,8 @@ def run(xs: List<&2, Wa.Wasm.Instr>, +more: List<&2, Word(8n)>, +k: Nat, +ys: Li
           +k1 = left(body, k0)
           +os = {Con{Wa.Wasm.Open{True{}, bt, ys}, st} : List<&2, Wa.Wasm.Open>}
           +g = after(rest, more, k1, Wa.Wasm.Instr.loop{bt, body}, ys, st)
+          +hb = and.l(fits.instrs(body), fits.instrs(rest), hf)
+          +hr = and.r(fits.instrs(body), fits.instrs(rest), hf)
           %Equal.sym(Maybe<&2, Wa.Wasm.Decoded<Wa.Wasm.Blocktype>>, Wa.Wasm.decode.blocktype(List.append(&2, Word(8n), T, B)), Some{Wa.Wasm.Decoded{bt, B}}, bt.round(bt, B)) :
             {Wa.Wasm.decode.instrs.then(Wa.Wasm.decode.bind(Wa.Wasm.Blocktype, Wa.Wasm.Token, _, b => r => Some{Wa.Wasm.Decoded{Wa.Wasm.Token.start{True{}, b}, r}}), ys, st,
               r => zs => st2 => Wa.Wasm.decode.instrs.go(Nat.add(List.length(&2, Word(8n), List.append(&2, Word(8n), T, B)), k), r, zs, st2)) == g : Maybe<&2, Wa.Wasm.Decoded<List<&2, Wa.Wasm.Instr>>>}
@@ -541,19 +687,29 @@ def run(xs: List<&2, Wa.Wasm.Instr>, +more: List<&2, Word(8n)>, +k: Nat, +ys: Li
             {Wa.Wasm.decode.instrs.go(_, B, [], os) == g : Maybe<&2, Wa.Wasm.Decoded<List<&2, Wa.Wasm.Instr>>>}
           %Equal.sym(Maybe<&2, Wa.Wasm.Decoded<List<&2, Wa.Wasm.Instr>>>, Wa.Wasm.decode.instrs.go(Nat.add(List.length(&2, Word(8n), B), k0), B, [], os),
             Wa.Wasm.decode.instrs.go(Nat.add(List.length(&2, Word(8n), Con{Sd.Byte.from_u32(11), R}), k1), Con{Sd.Byte.from_u32(11), R}, List.reverse.go(&2, Wa.Wasm.Instr, body, []), os),
-            run(body, Con{Sd.Byte.from_u32(11), R}, k0, [], os)) : {_ == g : Maybe<&2, Wa.Wasm.Decoded<List<&2, Wa.Wasm.Instr>>>}
+            run(body, Con{Sd.Byte.from_u32(11), R}, k0, [], os, hb)) : {_ == g : Maybe<&2, Wa.Wasm.Decoded<List<&2, Wa.Wasm.Instr>>>}
           %rev2(body) : {Wa.Wasm.decode.instrs.go(Nat.add(List.length(&2, Word(8n), R), k1), R, Con{Wa.Wasm.Instr.loop{bt, _}, ys}, st) == g : Maybe<&2, Wa.Wasm.Decoded<List<&2, Wa.Wasm.Instr>>>}
-          run(rest, more, k1, Con{Wa.Wasm.Instr.loop{bt, body}, ys}, st)
+          run(rest, more, k1, Con{Wa.Wasm.Instr.loop{bt, body}, ys}, st, hr)
         case Wa.Wasm.Instr.br{+l}:
           simple(12, Cr.Wasm.encode.uleb(l), rest, more, Wa.Wasm.Instr.br{l}, k, ys, st, tok.index(j => Wa.Wasm.Instr.br{j}, l, Cr.Wasm.encode.instrs(rest, more)),
-            run(rest, more, Nat.add(List.length(&2, Word(8n), Cr.Wasm.encode.uleb(l)), k), Con{Wa.Wasm.Instr.br{l}, ys}, st))
+            run(rest, more, Nat.add(List.length(&2, Word(8n), Cr.Wasm.encode.uleb(l)), k), Con{Wa.Wasm.Instr.br{l}, ys}, st, hf))
         case Wa.Wasm.Instr.br_if{+l}:
           simple(13, Cr.Wasm.encode.uleb(l), rest, more, Wa.Wasm.Instr.br_if{l}, k, ys, st, tok.index(j => Wa.Wasm.Instr.br_if{j}, l, Cr.Wasm.encode.instrs(rest, more)),
-            run(rest, more, Nat.add(List.length(&2, Word(8n), Cr.Wasm.encode.uleb(l)), k), Con{Wa.Wasm.Instr.br_if{l}, ys}, st))
+            run(rest, more, Nat.add(List.length(&2, Word(8n), Cr.Wasm.encode.uleb(l)), k), Con{Wa.Wasm.Instr.br_if{l}, ys}, st, hf))
+        case Wa.Wasm.Instr.br_table{+ls, +d}:
+          +imm = List.append(&2, Word(8n), Cr.Wasm.encode.uleb(Cr.Wasm.encode.len(U32, ls)), Cr.Wasm.encode.ulebs(ls, Cr.Wasm.encode.uleb(d)))
+          +hl = and.l(fits.u32s(ls), fits.instrs(rest), hf)
+          +hr = and.r(fits.u32s(ls), fits.instrs(rest), hf)
+          simple(14, imm, rest, more, Wa.Wasm.Instr.br_table{ls, d}, k, ys, st,
+            tok.br_table(ls, d, Cr.Wasm.encode.instrs(rest, more), hl),
+            run(rest, more, Nat.add(List.length(&2, Word(8n), imm), k), Con{Wa.Wasm.Instr.br_table{ls, d}, ys}, st, hr))
+        case Wa.Wasm.Instr.call{+idx}:
+          simple(16, Cr.Wasm.encode.uleb(idx), rest, more, Wa.Wasm.Instr.call{idx}, k, ys, st, tok.index(j => Wa.Wasm.Instr.call{j}, idx, Cr.Wasm.encode.instrs(rest, more)),
+            run(rest, more, Nat.add(List.length(&2, Word(8n), Cr.Wasm.encode.uleb(idx)), k), Con{Wa.Wasm.Instr.call{idx}, ys}, st, hf))
 
 # a function body's instructions, encoded then decoded as
-# Wasm.decode.func.body does, are themselves
-def instrs.round(+xs: List<&2, Wa.Wasm.Instr>) ->
+# Wasm.decode.func.body does, are themselves (when every br_table fits a U32)
+def instrs.round(+xs: List<&2, Wa.Wasm.Instr>, +hf: {fits.instrs(xs) == True{} : Bool}) ->
   {Wa.Wasm.decode.instrs(1n+List.length(&2, Word(8n), Cr.Wasm.encode.instrs(xs, [Sd.Byte.from_u32(11)])), Cr.Wasm.encode.instrs(xs, [Sd.Byte.from_u32(11)])) ==
     Some{Wa.Wasm.Decoded{xs, []}} : Maybe<&2, Wa.Wasm.Decoded<List<&2, Wa.Wasm.Instr>>>}:
   +bs = Cr.Wasm.encode.instrs(xs, [Sd.Byte.from_u32(11)])
@@ -562,7 +718,7 @@ def instrs.round(+xs: List<&2, Wa.Wasm.Instr>) ->
   %Equal.sym(Maybe<&2, Wa.Wasm.Decoded<List<&2, Wa.Wasm.Instr>>>,
     Wa.Wasm.decode.instrs.go(Nat.add(List.length(&2, Word(8n), bs), 1n), bs, [], []),
     Wa.Wasm.decode.instrs.go(Nat.add(List.length(&2, Word(8n), [Sd.Byte.from_u32(11)]), left(xs, 1n)), [Sd.Byte.from_u32(11)], List.reverse.go(&2, Wa.Wasm.Instr, xs, []), []),
-    run(xs, [Sd.Byte.from_u32(11)], 1n, [], [])) :
+    run(xs, [Sd.Byte.from_u32(11)], 1n, [], [], hf)) :
     {_ == Some{Wa.Wasm.Decoded{xs, []}} : Maybe<&2, Wa.Wasm.Decoded<List<&2, Wa.Wasm.Instr>>>}
   %rev2(xs) : {Some{Wa.Wasm.Decoded{_, []}} == Some{Wa.Wasm.Decoded{xs, []}} : Maybe<&2, Wa.Wasm.Decoded<List<&2, Wa.Wasm.Instr>>>}
   {==}

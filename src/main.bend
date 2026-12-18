@@ -9,6 +9,8 @@
 import Base
 import ./Compiler/impl.bend as C
 import ./Compiler/proof.bend as P
+import ./Compiler/Codegen/sem_bapps.bend as LawFillBapps
+import ./Compiler/Codegen/sem_dtail.bend as LawFillDtail
 
 def main(+p: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
   C.Compiler.compile(p)

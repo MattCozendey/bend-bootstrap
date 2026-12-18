@@ -4,15 +4,15 @@
 # The only layer with 32-bit bit-blasting. A cell's field 0 (Machine/impl.bend's
 # header) holds its tag (bits 0 to 5), its quantity (bits 6 and 7), its flags
 # (bits 8 to 12: VALUE, DATA, STATIC, KNOWN, BUILD) and fv (bits 13 up); while
-# BUILD, bits 13 to 15 are the todo bits of fields 2 to 4. Hd.* read the parts;
+# BUILD, bits 13 to 14 are the todo bits of fields 2 and 3. Hd.* read the parts;
 # the image's encoder Img.header writes them (hd.*_of read them back); the
 # mask laws (mask.*), each proven once by its 32 bits, rewrite every other
 # header that the machine makes.
 #
 # The table by tag (Tbl.*): which fields of a cell hold counted pointers, the
 # binders above each, and whether a term of the tag is a value by its form.
-# For a term (tags 0 to 18) it is what the image's table (Img.table, cells
-# 272 to 290) holds; for the machine's own cells, the fields that hold terms.
+# For a term (tags 0 to 24) it is what the image's table (Img.table, cells
+# 283 to 307) holds; for the machine's own cells, the fields that hold terms.
 
 import Base
 import ../shared.bend as K
@@ -35,9 +35,9 @@ def Hd.has(h: U32, +bit: U32) -> Bool:
 def Hd.fv(h: U32) -> U32:
   U32.shrn(h, 13n)
 
-# the todo bits of a BUILD header (8192, 16384, 32768 for fields 2, 3, 4)
+# the todo bits of a BUILD header (8192, 16384 for fields 2 and 3)
 def Hd.todo(h: U32) -> U32:
-  U32.and(h, 57344)
+  U32.and(h, 24576)
 
 # bit is one flag: VALUE, DATA, STATIC, KNOWN or BUILD
 def Hd.flag_bit(+bit: U32) -> Bool:
@@ -51,30 +51,30 @@ def Hd.fits(+t: U32, +q: U32, +fl: U32, +fv: U32) -> Bool:
 # The table
 # ---------
 
-# the cell of the image's table for the term tag t (below 19), as Img.table
-# writes it: the mask of its pointers in field 2, the binders above each in
-# field 3 (2 bits a field, field 2's lowest), 1 in field 4 for a former; all
+# the cell of the image's table for the term tag t (below 25), as Img.table
+# writes it: the mask of its pointers in field 1, the binders above each in
+# field 2 (2 bits a field, field 2's lowest), 1 in field 3 for a former; all
 # zeros for any other tag
 def Tbl.cell(+t: U32) -> Cr.Cir.Cell:
-  Bool.pick(Cr.Cir.Cell, U32.is_lt(t, 19),
+  Bool.pick(Cr.Cir.Cell, U32.is_lt(t, 25),
     Maybe.default(&2, Cr.Cir.Cell, List.get(&2, Cr.Cir.Cell, Mc.Img.table([]), U32.to_nat(t)), Cr.Cir.Cell.zero()),
     Cr.Cir.Cell.zero())
 
 # the fields of a cell of tag t that hold counted pointers: 1 field 2, 2
-# field 3, 4 field 4. A term: as the image's table; a frame and an argument
-# cell: field 2 (Rwt's frame: fields 2 and 3); a FREE cell and any other: none
+# field 3. A term: as the image's table; a frame and an argument cell: field 2
+# (Rwt's frame: fields 2 and 3); a FREE cell and any other: none
 def Tbl.mask(+t: U32) -> U32:
-  Bool.pick(U32, U32.is_lt(t, 19), Cr.Cir.Cell.get(2n, Tbl.cell(t)),
+  Bool.pick(U32, U32.is_lt(t, 25), Cr.Cir.Cell.get(1n, Tbl.cell(t)),
     Bool.pick(U32, U32.is_eq(t, Mc.K.rwt()), 3,
       Bool.pick(U32, U32.is_le(Mc.K.app_arg(), t) && U32.is_le(t, Mc.K.arg()), 1, 0)))
 
-# the binders above field k (2, 3 or 4) of a term of tag t
+# the binders above field k (2 or 3) of a term of tag t
 def Tbl.bind(+t: U32, +k: Nat) -> Nat:
-  U32.to_nat(U32.and(U32.shrn(Cr.Cir.Cell.get(3n, Tbl.cell(t)), Nat.mul(2n, Nat.sub(k, 2n))), 3))
+  U32.to_nat(U32.and(U32.shrn(Cr.Cir.Cell.get(2n, Tbl.cell(t)), Nat.mul(2n, Nat.sub(k, 2n))), 3))
 
 # a term of tag t is a value by its form (a Tup is not: its parts decide)
 def Tbl.former(+t: U32) -> Bool:
-  U32.is_ne(Cr.Cir.Cell.get(4n, Tbl.cell(t)), 0)
+  U32.is_ne(Cr.Cir.Cell.get(3n, Tbl.cell(t)), 0)
 
 # Laws: the header's parts
 # ------------------------
@@ -117,14 +117,14 @@ law hd.has_of:
   for +hb: {Hd.flag_bit(bit) == True{} : Bool}
   {Hd.has(Mc.Img.header(t, q, fl, fv), bit) == Hd.has(fl, bit) : Bool}
 
-# LAW: the todo bits of a header are the bits 13 to 15 of fv's place
+# LAW: the todo bits of a header are the bits 13 to 14 of fv's place
 law hd.todo_of:
   for +t: U32
   for +q: U32
   for +fl: U32
   for +fv: U32
   for +h: {Hd.fits(t, q, fl, fv) == True{} : Bool}
-  {Hd.todo(Mc.Img.header(t, q, fl, fv)) == U32.shln(U32.and(fv, 7), 13n) : U32}
+  {Hd.todo(Mc.Img.header(t, q, fl, fv)) == U32.shln(U32.and(fv, 3), 13n) : U32}
 
 # Laws: masks
 # -----------

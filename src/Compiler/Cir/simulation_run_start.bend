@@ -1,369 +1,361 @@
 # compiler: the start of run
 # ==========================
 #
-# run(a, n) sets the status to 2, addr to the input's end a + n and next to
-# the book's k + 1, then its first loop counts next up until 20 × next >= the
-# end (pr.loop: d rounds of 16 steps and an exit of 11, by induction on d),
-# which stops at Cir.first(k, end) (pr.first: no round when 20 (k + 1) is at
-# or past the end; else the rounds up to (end + 19) / 20, by div.twenty); then
-# it enters the block of the program's code, with the label RL (pr.go).
+# run(a, n) sets status = 2, writes mem[8] = 0 (free), computes
+# next = (a + n + 15) >> 4 = Cir.first(k, a + n), writes mem[12] = next,
+# and enters the block of the program's code with the label RL, in 17 steps
+# (pr.go), for any module types ts and functions fns.
 
 import Base
 import ../../Wasm/impl.bend as Wa
 import ./impl.bend as Cr
 import ../need_big.bend as N
-import ./halt.bend as PH
 import ./module_round_trip.bend as M
 import ./simulation_steps.bend as S
+import ./simulation_memory_bytes.bend as Y
 import ./simulation_numbers.bend as Z
 import ./simulation_relation.bend as Q
-import ./simulation_write_frame.bend as F
-import ./simulation_alloc_emit.bend as A
-import ./simulation_first_cell_division.bend as DV
-import ./simulation_stmt.bend as T
+import ./simulation_start_memory.bend as IN
 
-# The loop
-# --------
+# Shift-right decomposition
+# -------------------------
 
-def pr.R1() -> List<&2, Wa.Wasm.Instr>:
-  [Cr.Cir.i.get(Cr.Cir.l.next()), Cr.Cir.i.const(1), Cr.Cir.i.op(Wa.Wasm.Op.add{}), Cr.Cir.i.set(Cr.Cir.l.next()), Wa.Wasm.Instr.br{0}]
+def bit.nat(b: Bool) -> Nat:
+  match b:
+    case False{}: 0n
+    case True{}: 1n
 
-def pr.LP() -> List<&2, Wa.Wasm.Instr>:
-  Con{Cr.Cir.i.get(Cr.Cir.l.next()), Cr.Cir.code.at(
-    [Cr.Cir.i.get(Cr.Cir.l.addr()), Cr.Cir.i.op(Wa.Wasm.Op.ge_u{}), Wa.Wasm.Instr.br_if{1},
-     Cr.Cir.i.get(Cr.Cir.l.next()), Cr.Cir.i.const(1), Cr.Cir.i.op(Wa.Wasm.Op.add{}), Cr.Cir.i.set(Cr.Cir.l.next()),
-     Wa.Wasm.Instr.br{0}])}
-
-def pr.LLp() -> Wa.Wasm.Label:
-  Wa.Wasm.Label{0n, Some{pr.LP()}, [], 0n}
-
-def pr.LBk(+X: List<&2, Wa.Wasm.Instr>) -> Wa.Wasm.Label:
-  Wa.Wasm.Label{0n, None{}, [Cr.Cir.i.block(X), Cr.Cir.i.get(Cr.Cir.l.status())], 0n}
-
-# the loop's start, with next = nx and tmp = t
-def pr.LC(+X: List<&2, Wa.Wasm.Instr>, +a: U32, +n: U32, +nx: U32, +t: U32, +ad: U32, +rg: List<&2, U32>, +mm: Wa.Wasm.Memory) -> Wa.Wasm.Step:
-  Q.Cfg(pr.LP(), [pr.LLp(), pr.LBk(X)], [], Q.Loc(a, n, 2, nx, 0, t, 0, ad, rg), mm)
-
-# the loop's test
-def pr.TC(+X: List<&2, Wa.Wasm.Instr>, +a: U32, +n: U32, +nx: U32, +ad: U32, +rg: List<&2, U32>, +mm: Wa.Wasm.Memory) -> Wa.Wasm.Step:
-  Q.Cfg(Con{Wa.Wasm.Instr.br_if{1}, pr.R1()}, [pr.LLp(), pr.LBk(X)], [Bool.to_u32(U32.is_ge(Cr.Cir.at(nx), ad))],
-    Q.Loc(a, n, 2, nx, 0, nx, 0, ad, rg), mm)
-
-# after the loop
-def pr.XC(+X: List<&2, Wa.Wasm.Instr>, +a: U32, +n: U32, +ad: U32, +rg: List<&2, U32>, +mm: Wa.Wasm.Memory, +x: U32) -> Wa.Wasm.Step:
-  Q.Cfg([Cr.Cir.i.block(X), Cr.Cir.i.get(Cr.Cir.l.status())], [], [], Q.Loc(a, n, 2, x, 0, x, 0, ad, rg), mm)
-
-def pr.test(+X: List<&2, Wa.Wasm.Instr>, +a: U32, +n: U32, +nx: U32, +t: U32, +ad: U32, +rg: List<&2, U32>, +mm: Wa.Wasm.Memory) ->
-  {PH.H.steps(10n, pr.LC(X, a, n, nx, t, ad, rg, mm)) == pr.TC(X, a, n, nx, ad, rg, mm) : Wa.Wasm.Step}:
-  {==}
-
-def pr.exit(+X: List<&2, Wa.Wasm.Instr>, +a: U32, +n: U32, +nx: U32, +ad: U32, +rg: List<&2, U32>, +mm: Wa.Wasm.Memory,
-  e: {U32.is_ge(Cr.Cir.at(nx), ad) == True{} : Bool}) ->
-  {PH.H.steps(1n, pr.TC(X, a, n, nx, ad, rg, mm)) == pr.XC(X, a, n, ad, rg, mm, nx) : Wa.Wasm.Step}:
-  %Equal.sym(Bool, U32.is_ge(Cr.Cir.at(nx), ad), True{}, e) :
-    {PH.H.steps(1n, Q.Cfg(Con{Wa.Wasm.Instr.br_if{1}, pr.R1()}, [pr.LLp(), pr.LBk(X)], [Bool.to_u32(_)],
-      Q.Loc(a, n, 2, nx, 0, nx, 0, ad, rg), mm)) == pr.XC(X, a, n, ad, rg, mm, nx) : Wa.Wasm.Step}
-  {==}
-
-def pr.more(+X: List<&2, Wa.Wasm.Instr>, +a: U32, +n: U32, +nx: U32, +ad: U32, +rg: List<&2, U32>, +mm: Wa.Wasm.Memory,
-  e: {U32.is_ge(Cr.Cir.at(nx), ad) == False{} : Bool}) ->
-  {PH.H.steps(6n, pr.TC(X, a, n, nx, ad, rg, mm)) == pr.LC(X, a, n, U32.add(nx, 1), nx, ad, rg, mm) : Wa.Wasm.Step}:
-  %Equal.sym(Bool, U32.is_ge(Cr.Cir.at(nx), ad), False{}, e) :
-    {PH.H.steps(6n, Q.Cfg(Con{Wa.Wasm.Instr.br_if{1}, pr.R1()}, [pr.LLp(), pr.LBk(X)], [Bool.to_u32(_)],
-      Q.Loc(a, n, 2, nx, 0, nx, 0, ad, rg), mm)) == pr.LC(X, a, n, U32.add(nx, 1), nx, ad, rg, mm) : Wa.Wasm.Step}
-  {==}
-
-# 16 d
-def s16(d: Nat) -> Nat:
-  match d:
-    case 0n:
-      0n
-    case 1n+p:
-      16n+s16(p)
-
-# x + d, by steps of 1
-def addn(d: Nat, +x: U32) -> U32:
-  match d:
-    case 0n:
-      x
-    case 1n+p:
-      addn(p, U32.add(x, 1))
-
-# before the last round, 20 (X + d - 1) is below the end E
-def LL(d: Nat, +X: Nat, +E: Nat) -> Data:
-  match d:
-    case 0n:
-      Unit
-    case 1n+p:
-      N.Le(1n+PH.H.t20(Nat.add(X, p)), E)
-
-# a >= b is false when a < b
-def nge.rel(c: Cmp, +x: Nat, +y: Nat, r: N.Rel(c, x, y), h: N.Le(1n+x, y)) -> {Cmp.is_ge(c) == False{} : Bool}:
-  match c:
-    case LT{}:
-      {==}
-    case EQ{}:
-      Empty.absurd({True{} == False{} : Bool}, N.not_succ_le(y, (%r : N.Le(1n+_, y); h)))
-    case GT{}:
-      Empty.absurd({True{} == False{} : Bool}, N.not_succ_le(y, N.le_trans(1n+y, x, y, r, N.weaken(x, y, h))))
-
-def nge.of(+a: U32, +b: U32, h: N.Le(1n+U32.to_nat(a), U32.to_nat(b))) -> {U32.is_ge(a, b) == False{} : Bool}:
-  nge.rel(U32.cmp(a, b), U32.to_nat(a), U32.to_nat(b), N.U32.rel(a, b), h)
-
-# the bound before the last round, from nx + 1
-def pr.ll(p: Nat, +Xn: Nat, +E: Nat, hl: LL(1n+p, Xn, E)) -> LL(p, 1n+Xn, E):
-  match p:
-    case 0n:
-      Unit{}
-    case 1n+q:
-      N.le_rw_l(1n+PH.H.t20(Nat.add(Xn, 1n+q)), 1n+PH.H.t20(Nat.add(1n+Xn, q)), E,
-        Equal.cong(Nat, Nat, z => 1n+PH.H.t20(z), Nat.add(Xn, 1n+q), Nat.add(1n+Xn, q), N.add_succ_r(Xn, q)), hl)
-
-# the loop's d rounds and its exit, from next = nx
-def pr.loop(d: Nat, +X: List<&2, Wa.Wasm.Instr>, +a: U32, +n: U32, +nx: U32, +t: U32, +ad: U32, +rg: List<&2, U32>, +mm: Wa.Wasm.Memory,
-  +Xn: Nat, +eX: {U32.to_nat(nx) == Xn : Nat}, +P: Nat, +hP: {Nat.add(PH.H.W(4n), PH.H.t20(P)) == PH.H.W(32n) : Nat},
-  +W: Nat, +hW: {W == PH.H.W(32n) : Nat},
-  +hx: N.Le(Nat.add(Xn, d), P), +hl: LL(d, Xn, U32.to_nat(ad)), +hf: N.Le(U32.to_nat(ad), PH.H.t20(Nat.add(Xn, d)))) ->
-  {PH.H.steps(Nat.add(s16(d), 11n), pr.LC(X, a, n, nx, t, ad, rg, mm)) == pr.XC(X, a, n, ad, rg, mm, addn(d, nx)) : Wa.Wasm.Step}:
-  match d:
-    case 0n:
-      +AD = U32.to_nat(ad)
-      +hX = N.le_rw_l(Nat.add(Xn, 0n), U32.to_nat(nx), P, Equal.trans(Nat, Nat.add(Xn, 0n), Xn, U32.to_nat(nx), N.add_zero(Xn), Equal.sym(Nat, U32.to_nat(nx), Xn, eX)), hx)
-      +eA = Equal.trans(Nat, U32.to_nat(Cr.Cir.at(nx)), PH.H.t20(U32.to_nat(nx)), PH.H.t20(Nat.add(Xn, 0n)), F.at.nat(nx, P, hP, hX),
-        Equal.cong(Nat, Nat, z => PH.H.t20(z), U32.to_nat(nx), Nat.add(Xn, 0n), Equal.trans(Nat, U32.to_nat(nx), Xn, Nat.add(Xn, 0n), eX,
-          Equal.sym(Nat, Nat.add(Xn, 0n), Xn, N.add_zero(Xn)))))
-      +ge = A.ge.of(Cr.Cir.at(nx), ad, N.le_rw_r(AD, PH.H.t20(Nat.add(Xn, 0n)), U32.to_nat(Cr.Cir.at(nx)),
-        Equal.sym(Nat, U32.to_nat(Cr.Cir.at(nx)), PH.H.t20(Nat.add(Xn, 0n)), eA), hf))
-      S.steps.then(10n, 1n, pr.LC(X, a, n, nx, t, ad, rg, mm), pr.TC(X, a, n, nx, ad, rg, mm), pr.XC(X, a, n, ad, rg, mm, nx),
-        pr.test(X, a, n, nx, t, ad, rg, mm), pr.exit(X, a, n, nx, ad, rg, mm, ge))
-    case 1n+(+p):
-      +AD = U32.to_nat(ad)
-      # this round goes on: 20 Xn <= 20 (Xn + p) < E
-      +e1 = Equal.trans(Nat, Nat.add(Xn, 1n+p), 1n+Nat.add(Xn, p), Nat.add(1n+Xn, p), N.add_succ_r(Xn, p), {==})
-      +hX1 = N.le_rw_l(Nat.add(Xn, 1n+p), Nat.add(1n+Xn, p), P, e1, hx)
-      +hXP = N.le_trans(1n+Xn, Nat.add(1n+Xn, p), P, N.le_add_r(1n+Xn, p), hX1)
-      +hX = N.le_trans(U32.to_nat(nx), 1n+U32.to_nat(nx), P, N.le_succ(U32.to_nat(nx), U32.to_nat(nx), N.le_refl(U32.to_nat(nx))),
-        N.le_rw_l(1n+Xn, 1n+U32.to_nat(nx), P, Equal.cong(Nat, Nat, z => 1n+z, Xn, U32.to_nat(nx), Equal.sym(Nat, U32.to_nat(nx), Xn, eX)), hXP))
-      +eA = Equal.trans(Nat, U32.to_nat(Cr.Cir.at(nx)), PH.H.t20(U32.to_nat(nx)), PH.H.t20(Xn), F.at.nat(nx, P, hP, hX),
-        Equal.cong(Nat, Nat, z => PH.H.t20(z), U32.to_nat(nx), Xn, eX))
-      +hlt = N.le_trans(1n+PH.H.t20(Xn), 1n+PH.H.t20(Nat.add(Xn, p)), AD, PH.H.t20_mono(Xn, Nat.add(Xn, p), N.le_add_r(Xn, p)), hl)
-      +nge = nge.of(Cr.Cir.at(nx), ad, N.le_rw_l(1n+PH.H.t20(Xn), 1n+U32.to_nat(Cr.Cir.at(nx)), AD,
-        Equal.cong(Nat, Nat, z => 1n+z, PH.H.t20(Xn), U32.to_nat(Cr.Cir.at(nx)), Equal.sym(Nat, U32.to_nat(Cr.Cir.at(nx)), PH.H.t20(Xn), eA)), hlt))
-      # the next round, from nx + 1
-      +eX1 = Equal.trans(Nat, U32.to_nat(U32.add(nx, 1)), U32.to_nat(U32.inc(nx)), 1n+Xn,
-        Equal.cong(U32, Nat, z => U32.to_nat(z), U32.add(nx, 1), U32.inc(nx), F.inc.add1(nx)),
-        F.inc.eq(nx, Xn, eX, W, hW, N.le_rw_r(2n+Xn, PH.H.W(32n), W, Equal.sym(Nat, W, PH.H.W(32n), hW), PH.H.small(32n, Xn, P, hP, hXP))))
-      +hl1 = pr.ll(p, Xn, AD, hl)
-      +hf1 = N.le_rw_r(AD, PH.H.t20(Nat.add(Xn, 1n+p)), PH.H.t20(Nat.add(1n+Xn, p)),
-        Equal.cong(Nat, Nat, z => PH.H.t20(z), Nat.add(Xn, 1n+p), Nat.add(1n+Xn, p), e1), hf)
-      +LC1 = pr.LC(X, a, n, U32.add(nx, 1), nx, ad, rg, mm)
-      S.steps.then(16n, Nat.add(s16(p), 11n), pr.LC(X, a, n, nx, t, ad, rg, mm), LC1, pr.XC(X, a, n, ad, rg, mm, addn(1n+p, nx)),
-        S.steps.then(10n, 6n, pr.LC(X, a, n, nx, t, ad, rg, mm), pr.TC(X, a, n, nx, ad, rg, mm), LC1,
-          pr.test(X, a, n, nx, t, ad, rg, mm), pr.more(X, a, n, nx, ad, rg, mm, nge)),
-        pr.loop(p, X, a, n, U32.add(nx, 1), nx, ad, rg, mm, 1n+Xn, eX1, P, hP, W, hW, hX1, hl1, hf1))
-
-# x + d after d steps of 1, below P
-def addn.nat(d: Nat, +x: U32, +Xn: Nat, +eX: {U32.to_nat(x) == Xn : Nat}, +P: Nat, +hP: {Nat.add(PH.H.W(4n), PH.H.t20(P)) == PH.H.W(32n) : Nat},
-  +W: Nat, +hW: {W == PH.H.W(32n) : Nat}, +hx: N.Le(Nat.add(Xn, d), P)) -> {U32.to_nat(addn(d, x)) == Nat.add(Xn, d) : Nat}:
-  match d:
-    case 0n:
-      Equal.trans(Nat, U32.to_nat(x), Xn, Nat.add(Xn, 0n), eX, Equal.sym(Nat, Nat.add(Xn, 0n), Xn, N.add_zero(Xn)))
-    case 1n+(+p):
-      +e1 = Equal.trans(Nat, Nat.add(Xn, 1n+p), 1n+Nat.add(Xn, p), Nat.add(1n+Xn, p), N.add_succ_r(Xn, p), {==})
-      +hX1 = N.le_rw_l(Nat.add(Xn, 1n+p), Nat.add(1n+Xn, p), P, e1, hx)
-      +hXP = N.le_trans(1n+Xn, Nat.add(1n+Xn, p), P, N.le_add_r(1n+Xn, p), hX1)
-      +eX1 = Equal.trans(Nat, U32.to_nat(U32.add(x, 1)), U32.to_nat(U32.inc(x)), 1n+Xn,
-        Equal.cong(U32, Nat, z => U32.to_nat(z), U32.add(x, 1), U32.inc(x), F.inc.add1(x)),
-        F.inc.eq(x, Xn, eX, W, hW, N.le_rw_r(2n+Xn, PH.H.W(32n), W, Equal.sym(Nat, W, PH.H.W(32n), hW), PH.H.small(32n, Xn, P, hP, hXP))))
-      Equal.trans(Nat, U32.to_nat(addn(p, U32.add(x, 1))), Nat.add(1n+Xn, p), Nat.add(Xn, 1n+p),
-        addn.nat(p, U32.add(x, 1), 1n+Xn, eX1, P, hP, W, hW, hX1), Equal.sym(Nat, Nat.add(Xn, 1n+p), Nat.add(1n+Xn, p), e1))
-
-# 20 q as a product
-def mul20(+q: Nat) -> {Nat.mul(q, 20n) == PH.H.t20(q) : Nat}:
-  match q:
-    case 0n:
-      {==}
-    case 1n+p:
-      Equal.cong(Nat, Nat, z => 20n+z, Nat.mul(p, 20n), PH.H.t20(p), mul20(p))
-
-# 20 q <= 19 + 20 p gives q <= p
-def t20.le19(+q: Nat, +p: Nat, h: N.Le(PH.H.t20(q), 19n+PH.H.t20(p))) -> N.Le(q, p):
-  match q p:
-    case 0n _:
-      N.le_zero(p)
-    case 1n+a 0n:
-      Empty.absurd(N.Le(1n+a, 0n), N.not_succ_le(19n, N.le_trans(20n, 20n+PH.H.t20(a), 19n, N.le_add_r(20n, PH.H.t20(a)), h)))
-    case 1n+a 1n+b:
-      t20.le19(a, b, h)
-
-# a quotient and a remainder by 20
-def div.ex(+x: U32) -> Sigma<&2, &2, Nat, Qn => Sigma<&2, &2, Nat, Rn =>
-  S.P2({Nat.add(Nat.mul(Qn, 20n), Rn) == U32.to_nat(x) : Nat}, N.Le(1n+Rn, 20n))>>:
+def shr1.lo(x: U32) -> Bool:
   match x:
-    case U32{+xw}:
-      (Word.to_nat(32n, DV.dq(32n, U32.divmod.go(32n, xw, 20))), (U32.to_nat(DV.dr(32n, U32.divmod.go(32n, xw, 20))),
-        DV.dm(32n, xw, 20, N.D(32n, 1n), Equal.cong(Nat, Nat, z => N.D(32n, z), PH.H.bn(True{}), 1n, {==}), N.D(31n, 1n),
-          Equal.sym(Nat, N.D(32n, 1n), Nat.double(N.D(31n, 1n)), DV.dsucc(31n, 1n)), Unit{}, Unit{})))
+    case U32{WCon{b, _}}: b
 
-# a >= b false gives a < b
-def nge.to(c: Cmp, +x: Nat, +y: Nat, r: N.Rel(c, x, y), e: {Cmp.is_ge(c) == False{} : Bool}) -> N.Le(1n+x, y):
-  match c:
-    case LT{}:
-      r
-    case EQ{}:
-      Empty.absurd(N.Le(1n+x, y), N.true_ne_false(e))
-    case GT{}:
-      Empty.absurd(N.Le(1n+x, y), N.true_ne_false(e))
+def shr1.eq(x: U32) -> {U32.to_nat(x) == Nat.add(bit.nat(shr1.lo(x)), Nat.double(U32.to_nat(U32.shr(x)))) : Nat}:
+  match x:
+    case U32{WCon{False{}, +t}}:
+      Equal.cong(Nat, Nat, z => Nat.double(z), Word.to_nat(31n, t), Word.to_nat(32n, Word.shr.pad(31n, t)),
+        Equal.sym(Nat, Word.to_nat(32n, Word.shr.pad(31n, t)), Word.to_nat(31n, t), Z.pad.val(31n, t)))
+    case U32{WCon{True{}, +t}}:
+      Equal.cong(Nat, Nat, z => 1n+Nat.double(z), Word.to_nat(31n, t), Word.to_nat(32n, Word.shr.pad(31n, t)),
+        Equal.sym(Nat, Word.to_nat(32n, Word.shr.pad(31n, t)), Word.to_nat(31n, t), Z.pad.val(31n, t)))
 
-# The start of run
-# ----------------
+def le.antisym(a: Nat, b: Nat, h1: N.Le(a, b), h2: N.Le(b, a)) -> {a == b : Nat}:
+  match a b:
+    case 0n 0n: {==}
+    case 0n 1n+q: Empty.absurd({0n == 1n+q : Nat}, h2)
+    case 1n+p 0n: Empty.absurd({1n+p == 0n : Nat}, h1)
+    case 1n+p 1n+q: Equal.cong(Nat, Nat, z => 1n+z, p, q, le.antisym(p, q, h1, h2))
 
-# run's frame as a call makes it, with the input's address a and length n
+def nat.tri.up(+p: Nat, +q: Nat, r: Either<&2, &2, N.Le(1n+p, q), Either<&2, &2, {p == q : Nat}, N.Le(1n+q, p)>>) ->
+  Either<&2, &2, N.Le(2n+p, 1n+q), Either<&2, &2, {1n+p == 1n+q : Nat}, N.Le(2n+q, 1n+p)>>:
+  match r:
+    case Inl{h}: Inl{h}
+    case Inr{Inl{e}}: Inr{Inl{Equal.cong(Nat, Nat, z => 1n+z, p, q, e)}}
+    case Inr{Inr{h}}: Inr{Inr{h}}
+
+def nat.tri(a: Nat, b: Nat) -> Either<&2, &2, N.Le(1n+a, b), Either<&2, &2, {a == b : Nat}, N.Le(1n+b, a)>>:
+  match a b:
+    case 0n 0n: Inr{Inl{{==}}}
+    case 0n 1n+q: Inl{N.le_zero(q)}
+    case 1n+p 0n: Inr{Inr{N.le_zero(p)}}
+    case 1n+(+p) 1n+(+q): nat.tri.up(p, q, nat.tri(p, q))
+
+def shrn.step.b(b: Bool, +p: Nat, +x: U32, +r1: Nat,
+  eq: {U32.to_nat(x) == Nat.add(Nat.add(bit.nat(b), Nat.double(r1)), N.D(1n+p, U32.to_nat(U32.shrn(x, 1n+p)))) : Nat},
+  hd: N.Le(Nat.double(1n+r1), Nat.double(Z.H.W(p)))) ->
+  Sigma<&2, &2, Nat, r => S.P2({U32.to_nat(x) == Nat.add(r, N.D(1n+p, U32.to_nat(U32.shrn(x, 1n+p)))) : Nat}, N.Le(1n+r, Z.H.W(1n+p)))>:
+  match b:
+    case False{}:
+      (Nat.double(r1), (eq, N.le_trans(1n+Nat.double(r1), 2n+Nat.double(r1), Nat.double(Z.H.W(p)), N.le_succ(1n+Nat.double(r1), 1n+Nat.double(r1), N.le_refl(1n+Nat.double(r1))), hd)))
+    case True{}:
+      (1n+Nat.double(r1), (eq, hd))
+
+def shrn.comm(p: Nat, +x: U32) -> {U32.shrn(U32.shr(x), p) == U32.shr(U32.shrn(x, p)) : U32}:
+  match p:
+    case 0n: {==}
+    case 1n+q: Equal.cong(U32, U32, z => U32.shr(z), U32.shrn(U32.shr(x), q), U32.shr(U32.shrn(x, q)), shrn.comm(q, x))
+
+def shrn.step(+b: Bool, +p: Nat, +x: U32, +r1: Nat,
+  eb: {shr1.lo(x) == b : Bool},
+  ih: S.P2({U32.to_nat(U32.shr(x)) == Nat.add(r1, N.D(p, U32.to_nat(U32.shrn(U32.shr(x), p)))) : Nat}, N.Le(1n+r1, Z.H.W(p)))) ->
+  Sigma<&2, &2, Nat, r => S.P2({U32.to_nat(x) == Nat.add(r, N.D(1n+p, U32.to_nat(U32.shrn(x, 1n+p)))) : Nat}, N.Le(1n+r, Z.H.W(1n+p)))>:
+  (e1, h1) = ih
+  +Q = U32.to_nat(U32.shrn(U32.shr(x), p))
+  +r = Nat.add(bit.nat(b), Nat.double(r1))
+  +e0 = Equal.trans(Nat, U32.to_nat(x), Nat.add(bit.nat(shr1.lo(x)), Nat.double(U32.to_nat(U32.shr(x)))),
+    Nat.add(bit.nat(b), Nat.double(U32.to_nat(U32.shr(x)))), shr1.eq(x),
+    Equal.cong(Bool, Nat, z => Nat.add(bit.nat(z), Nat.double(U32.to_nat(U32.shr(x)))), shr1.lo(x), b, eb))
+  +eq0 = Equal.trans(Nat, U32.to_nat(x), Nat.add(bit.nat(b), Nat.double(Nat.add(r1, N.D(p, Q)))), Nat.add(r, Nat.double(N.D(p, Q))),
+    Equal.trans(Nat, U32.to_nat(x), Nat.add(bit.nat(b), Nat.double(U32.to_nat(U32.shr(x)))), Nat.add(bit.nat(b), Nat.double(Nat.add(r1, N.D(p, Q)))),
+      e0, Equal.cong(Nat, Nat, z => Nat.add(bit.nat(b), Nat.double(z)), U32.to_nat(U32.shr(x)), Nat.add(r1, N.D(p, Q)), e1)),
+    Equal.trans(Nat, Nat.add(bit.nat(b), Nat.double(Nat.add(r1, N.D(p, Q)))),
+      Nat.add(bit.nat(b), Nat.add(Nat.double(r1), Nat.double(N.D(p, Q)))), Nat.add(r, Nat.double(N.D(p, Q))),
+      Equal.cong(Nat, Nat, z => Nat.add(bit.nat(b), z), Nat.double(Nat.add(r1, N.D(p, Q))), Nat.add(Nat.double(r1), Nat.double(N.D(p, Q))),
+        N.double_add(r1, N.D(p, Q))),
+      Equal.sym(Nat, Nat.add(r, Nat.double(N.D(p, Q))), Nat.add(bit.nat(b), Nat.add(Nat.double(r1), Nat.double(N.D(p, Q)))),
+        Z.add.assoc(bit.nat(b), Nat.double(r1), Nat.double(N.D(p, Q))))))
+  +eq = Equal.trans(Nat, U32.to_nat(x), Nat.add(r, Nat.double(N.D(p, Q))),
+    Nat.add(r, Nat.double(N.D(p, U32.to_nat(U32.shr(U32.shrn(x, p)))))), eq0,
+    Equal.cong(U32, Nat, z => Nat.add(r, Nat.double(N.D(p, U32.to_nat(z)))), U32.shrn(U32.shr(x), p), U32.shr(U32.shrn(x, p)), shrn.comm(p, x)))
+  shrn.step.b(b, p, x, r1, eq, M.D_mono(1n, 1n+r1, Z.H.W(p), h1))
+
+def shrn.unpack(+p: Nat, +x: U32,
+  q: Sigma<&2, &2, Nat, r1 => S.P2({U32.to_nat(U32.shr(x)) == Nat.add(r1, N.D(p, U32.to_nat(U32.shrn(U32.shr(x), p)))) : Nat}, N.Le(1n+r1, Z.H.W(p)))>) ->
+  Sigma<&2, &2, Nat, r => S.P2({U32.to_nat(x) == Nat.add(r, N.D(1n+p, U32.to_nat(U32.shrn(x, 1n+p)))) : Nat}, N.Le(1n+r, Z.H.W(1n+p)))>:
+  (+r1, ih) = q
+  shrn.step(shr1.lo(x), p, x, r1, {==}, ih)
+
+def shrn.decomp(j: Nat, +x: U32) ->
+  Sigma<&2, &2, Nat, r => S.P2({U32.to_nat(x) == Nat.add(r, N.D(j, U32.to_nat(U32.shrn(x, j)))) : Nat}, N.Le(1n+r, Z.H.W(j)))>:
+  match j:
+    case 0n:
+      (0n, ({==}, Unit{}))
+    case 1n+(+p):
+      shrn.unpack(p, x, shrn.decomp(p, U32.shr(x)))
+
+# uniqueness of quotient mod 16
+def div16.lt(+r1: Nat, +q1: Nat, +r2: Nat, +q2: Nat, h1: N.Le(1n+r1, 16n), hlt: N.Le(1n+q1, q2),
+  e: {Nat.add(r1, N.D(4n, q1)) == Nat.add(r2, N.D(4n, q2)) : Nat}) -> Empty:
+  +hA = N.le_trans(1n+Nat.add(r1, N.D(4n, q1)), 16n+N.D(4n, q1), N.D(4n, q2),
+    Z.le.add_r(1n+r1, 16n, N.D(4n, q1), h1), M.D_mono(4n, 1n+q1, q2, hlt))
+  +hB = N.le_trans(1n+Nat.add(r1, N.D(4n, q1)), N.D(4n, q2), Nat.add(r2, N.D(4n, q2)), hA, N.le_add_l(r2, N.D(4n, q2)))
+  N.not_succ_le(Nat.add(r2, N.D(4n, q2)), N.le_rw_l(1n+Nat.add(r1, N.D(4n, q1)), 1n+Nat.add(r2, N.D(4n, q2)), Nat.add(r2, N.D(4n, q2)),
+    Equal.cong(Nat, Nat, z => 1n+z, Nat.add(r1, N.D(4n, q1)), Nat.add(r2, N.D(4n, q2)), e), hB))
+
+def div16.uniq.tri(+r1: Nat, +q1: Nat, +r2: Nat, +q2: Nat,
+  t: Either<&2, &2, N.Le(1n+q1, q2), Either<&2, &2, {q1 == q2 : Nat}, N.Le(1n+q2, q1)>>,
+  h1: N.Le(1n+r1, 16n), h2: N.Le(1n+r2, 16n),
+  e: {Nat.add(r1, N.D(4n, q1)) == Nat.add(r2, N.D(4n, q2)) : Nat}) -> {q1 == q2 : Nat}:
+  match t:
+    case Inl{h}:
+      Empty.absurd({q1 == q2 : Nat}, div16.lt(r1, q1, r2, q2, h1, h, e))
+    case Inr{Inl{eq}}:
+      eq
+    case Inr{Inr{h}}:
+      Empty.absurd({q1 == q2 : Nat}, div16.lt(r2, q2, r1, q1, h2, h, Equal.sym(Nat, Nat.add(r1, N.D(4n, q1)), Nat.add(r2, N.D(4n, q2)), e)))
+
+def div16.uniq(+r1: Nat, +q1: Nat, +r2: Nat, +q2: Nat, h1: N.Le(1n+r1, 16n), h2: N.Le(1n+r2, 16n),
+  e: {Nat.add(r1, N.D(4n, q1)) == Nat.add(r2, N.D(4n, q2)) : Nat}) -> {q1 == q2 : Nat}:
+  div16.uniq.tri(r1, q1, r2, q2, nat.tri(q1, q2), h1, h2, e)
+
+# (end + 15) >> 4 equals Cir.first(k, end) and satisfies bounds
+# -------------------------------------------------------------
+
+def nx.pick(b: Bool, +k: U32, +ad: U32, +nx: U32, +rE: Nat,
+  +eE: {U32.to_nat(U32.add(ad, 15)) == Nat.add(rE, N.D(4n, U32.to_nat(nx))) : Nat}, +hrE: N.Le(1n+rE, 16n),
+  +e15: {U32.to_nat(U32.add(ad, 15)) == 15n+U32.to_nat(ad) : Nat},
+  +eAt: {U32.to_nat(Cr.Cir.at(U32.inc(k))) == N.D(4n, 1n+U32.to_nat(k)) : Nat},
+  +ei: {U32.to_nat(U32.inc(k)) == 1n+U32.to_nat(k) : Nat},
+  +hA: N.Le(U32.to_nat(Cr.Cir.at(U32.inc(k))), U32.to_nat(ad)),
+  +enxQ: {nx == U32.inc(U32.shrn(U32.sub(ad, 1), 4n)) : U32},
+  eb: {U32.is_ge(Cr.Cir.at(U32.inc(k)), ad) == b : Bool}) ->
+  {nx == Bool.pick(U32, b, U32.inc(k), U32.inc(U32.shrn(U32.sub(ad, 1), 4n))) : U32}:
+  match b:
+    case False{}:
+      enxQ
+    case True{}:
+      +hEA = Z.ge.to(Cr.Cir.at(U32.inc(k)), ad, eb)
+      +eEA = le.antisym(U32.to_nat(ad), U32.to_nat(Cr.Cir.at(U32.inc(k))), hEA, hA)
+      +eEq = Equal.trans(Nat, Nat.add(rE, N.D(4n, U32.to_nat(nx))), 15n+U32.to_nat(ad), 15n+N.D(4n, 1n+U32.to_nat(k)),
+        Equal.trans(Nat, Nat.add(rE, N.D(4n, U32.to_nat(nx))), U32.to_nat(U32.add(ad, 15)), 15n+U32.to_nat(ad),
+          Equal.sym(Nat, U32.to_nat(U32.add(ad, 15)), Nat.add(rE, N.D(4n, U32.to_nat(nx))), eE), e15),
+        Equal.cong(Nat, Nat, z => 15n+z, U32.to_nat(ad), N.D(4n, 1n+U32.to_nat(k)),
+          Equal.trans(Nat, U32.to_nat(ad), U32.to_nat(Cr.Cir.at(U32.inc(k))), N.D(4n, 1n+U32.to_nat(k)), eEA, eAt)))
+      +eqN = div16.uniq(rE, U32.to_nat(nx), 15n, 1n+U32.to_nat(k), hrE, Unit{}, eEq)
+      IN.u32.inj(nx, U32.inc(k), Equal.trans(Nat, U32.to_nat(nx), 1n+U32.to_nat(k), U32.to_nat(U32.inc(k)), eqN, Equal.sym(Nat, U32.to_nat(U32.inc(k)), 1n+U32.to_nat(k), ei)))
+
+def nx.arith.go(+k: U32, +ad: U32, +P: Nat, +W: Nat, +hW: {W == Z.H.W(32n) : Nat}, +hP: {N.D(4n, P) == W : Nat},
+  +hK: N.Le(2n+U32.to_nat(k), P), +hA: N.Le(U32.to_nat(Cr.Cir.at(U32.inc(k))), U32.to_nat(ad)),
+  +hE: N.Le(Nat.add(16n, U32.to_nat(ad)), N.D(4n, P)),
+  +rE: Nat, +eE: {U32.to_nat(U32.add(ad, 15)) == Nat.add(rE, N.D(4n, U32.to_nat(U32.shrn(U32.add(ad, 15), 4n)))) : Nat}, +hrE: N.Le(1n+rE, 16n),
+  +rD: Nat, +eD: {U32.to_nat(U32.sub(ad, 1)) == Nat.add(rD, N.D(4n, U32.to_nat(U32.shrn(U32.sub(ad, 1), 4n)))) : Nat}, +hrD: N.Le(1n+rD, 16n)) ->
+  S.P2({U32.shrn(U32.add(ad, 15), 4n) == Cr.Cir.first(k, ad) : U32},
+    S.P2(N.Le(U32.to_nat(ad), N.D(4n, U32.to_nat(U32.shrn(U32.add(ad, 15), 4n)))),
+      N.Le(U32.to_nat(U32.shrn(U32.add(ad, 15), 4n)), P))):
+  +E = U32.to_nat(ad)
+  +nx = U32.shrn(U32.add(ad, 15), 4n)
+  +NX = U32.to_nat(nx)
+  +q = U32.shrn(U32.sub(ad, 1), 4n)
+  +Q = U32.to_nat(q)
+  +K = U32.to_nat(k)
+  # 1 + K < P, so 16 <= A = 16*(1+K) <= E
+  +ei = IN.inc.eq(k, K, {==}, W, hW, IN.le.P.W(2n+K, P, W, hP, hK))
+  +hK1 = N.le_rw_l(2n+K, 1n+U32.to_nat(U32.inc(k)), P, Equal.cong(Nat, Nat, z => 1n+z, 1n+K, U32.to_nat(U32.inc(k)), Equal.sym(Nat, U32.to_nat(U32.inc(k)), 1n+K, ei)), hK)
+  +eAt = Equal.trans(Nat, U32.to_nat(Cr.Cir.at(U32.inc(k))), N.D(4n, U32.to_nat(U32.inc(k))), N.D(4n, 1n+K),
+    Q.at.nat(U32.inc(k), P, W, hW, hP, hK1), Equal.cong(Nat, Nat, z => N.D(4n, z), U32.to_nat(U32.inc(k)), 1n+K, ei))
+  +h16E = N.le_trans(16n, U32.to_nat(Cr.Cir.at(U32.inc(k))), E,
+    N.le_rw_r(16n, 16n+N.D(4n, K), U32.to_nat(Cr.Cir.at(U32.inc(k))), Equal.sym(Nat, U32.to_nat(Cr.Cir.at(U32.inc(k))), 16n+N.D(4n, K), eAt), N.le_add_r(16n, N.D(4n, K))), hA)
+  +h1E = N.le_trans(1n, 16n, E, Unit{}, h16E)
+  # E + 15 does not wrap
+  +e15 = Equal.trans(Nat, U32.to_nat(U32.add(ad, 15)), Nat.add(E, 15n), 15n+E,
+    Z.u32.add_ex(ad, 15, W, hW, N.le_rw_l(16n+E, 1n+Nat.add(E, 15n), W,
+      Equal.cong(Nat, Nat, z => 1n+z, 15n+E, Nat.add(E, 15n), Z.add.comm(15n, E)),
+      N.le_rw_r(16n+E, N.D(4n, P), W, hP, hE))), Z.add.comm(E, 15n))
+  # 1 + (rD + 16*Q) = E
+  +eEd = Equal.trans(Nat, 1n+Nat.add(rD, N.D(4n, Q)), 1n+U32.to_nat(U32.sub(ad, 1)), E,
+    Equal.cong(Nat, Nat, z => 1n+z, Nat.add(rD, N.D(4n, Q)), U32.to_nat(U32.sub(ad, 1)), Equal.sym(Nat, U32.to_nat(U32.sub(ad, 1)), Nat.add(rD, N.D(4n, Q)), eD)),
+    Z.dec.nat(ad, h1E))
+  # rE + 16*NX = 15 + E = rD + 16*(1+Q)
+  +e15d = Equal.trans(Nat, Nat.add(rE, N.D(4n, NX)), 15n+E, Nat.add(rD, N.D(4n, 1n+Q)),
+    Equal.trans(Nat, Nat.add(rE, N.D(4n, NX)), U32.to_nat(U32.add(ad, 15)), 15n+E,
+      Equal.sym(Nat, U32.to_nat(U32.add(ad, 15)), Nat.add(rE, N.D(4n, NX)), eE), e15),
+    Equal.trans(Nat, 15n+E, 16n+Nat.add(rD, N.D(4n, Q)), Nat.add(rD, 16n+N.D(4n, Q)),
+      Equal.cong(Nat, Nat, z => 15n+z, E, 1n+Nat.add(rD, N.D(4n, Q)), Equal.sym(Nat, 1n+Nat.add(rD, N.D(4n, Q)), E, eEd)),
+      Equal.trans(Nat, 16n+Nat.add(rD, N.D(4n, Q)), Nat.add(Nat.add(16n, rD), N.D(4n, Q)), Nat.add(rD, 16n+N.D(4n, Q)),
+        Equal.sym(Nat, Nat.add(Nat.add(16n, rD), N.D(4n, Q)), 16n+Nat.add(rD, N.D(4n, Q)), Z.add.assoc(16n, rD, N.D(4n, Q))),
+        Equal.trans(Nat, Nat.add(Nat.add(16n, rD), N.D(4n, Q)), Nat.add(Nat.add(rD, 16n), N.D(4n, Q)), Nat.add(rD, 16n+N.D(4n, Q)),
+          Equal.cong(Nat, Nat, z => Nat.add(z, N.D(4n, Q)), Nat.add(16n, rD), Nat.add(rD, 16n), Z.add.comm(16n, rD)),
+          Z.add.assoc(rD, 16n, N.D(4n, Q))))))
+  +eNX = div16.uniq(rE, NX, rD, 1n+Q, hrE, hrD, e15d)
+  # E <= 16*(1+Q) = 16*NX
+  +hENX = N.le_rw_r(E, N.D(4n, 1n+Q), N.D(4n, NX), Equal.cong(Nat, Nat, z => N.D(4n, z), 1n+Q, NX, Equal.sym(Nat, NX, 1n+Q, eNX)),
+    N.le_rw_l(1n+Nat.add(rD, N.D(4n, Q)), E, 16n+N.D(4n, Q), eEd, Z.le.add_r(1n+rD, 16n, N.D(4n, Q), hrD)))
+  # 16*NX <= 15 + E <= 16 + E <= 16*P, so NX <= P
+  +hNXP = Z.dle(4n, NX, P, N.le_trans(N.D(4n, NX), 15n+E, N.D(4n, P),
+    N.le_rw_r(N.D(4n, NX), Nat.add(rE, N.D(4n, NX)), 15n+E,
+      Equal.trans(Nat, Nat.add(rE, N.D(4n, NX)), U32.to_nat(U32.add(ad, 15)), 15n+E,
+        Equal.sym(Nat, U32.to_nat(U32.add(ad, 15)), Nat.add(rE, N.D(4n, NX)), eE), e15),
+      N.le_add_l(rE, N.D(4n, NX))),
+    N.le_trans(15n+E, 16n+E, N.D(4n, P), Z.le.add_r(15n, 16n, E, Unit{}), hE)))
+  # nx == inc(q)
+  +eIncQ = IN.inc.eq(q, Q, {==}, W, hW, N.le_trans(2n+Q, 16n+N.D(4n, Q), W,
+    N.le_trans(2n+Q, 2n+N.D(4n, Q), 16n+N.D(4n, Q), IN.le.P.W(Q, Q, N.D(4n, Q), {==}, N.le_refl(Q)), Z.le.add_r(2n, 16n, N.D(4n, Q), Unit{})),
+    IN.le.D4.W(1n+Q, P, W, hP, N.le_rw_l(NX, 1n+Q, P, eNX, hNXP))))
+  +enxQ = IN.u32.inj(nx, U32.inc(q), Equal.trans(Nat, NX, 1n+Q, U32.to_nat(U32.inc(q)), eNX, Equal.sym(Nat, U32.to_nat(U32.inc(q)), 1n+Q, eIncQ)))
+  (nx.pick(U32.is_ge(Cr.Cir.at(U32.inc(k)), ad), k, ad, nx, rE, eE, hrE, e15, eAt, ei, hA, enxQ, {==}), (hENX, hNXP))
+
+def nx.arith.u2(+k: U32, +ad: U32, +P: Nat, +W: Nat, +hW: {W == Z.H.W(32n) : Nat}, +hP: {N.D(4n, P) == W : Nat},
+  +hK: N.Le(2n+U32.to_nat(k), P), +hA: N.Le(U32.to_nat(Cr.Cir.at(U32.inc(k))), U32.to_nat(ad)),
+  +hE: N.Le(Nat.add(16n, U32.to_nat(ad)), N.D(4n, P)),
+  +rE: Nat, +eE: {U32.to_nat(U32.add(ad, 15)) == Nat.add(rE, N.D(4n, U32.to_nat(U32.shrn(U32.add(ad, 15), 4n)))) : Nat}, +hrE: N.Le(1n+rE, 16n),
+  qD: Sigma<&2, &2, Nat, rD => S.P2({U32.to_nat(U32.sub(ad, 1)) == Nat.add(rD, N.D(4n, U32.to_nat(U32.shrn(U32.sub(ad, 1), 4n)))) : Nat}, N.Le(1n+rD, 16n))>) ->
+  S.P2({U32.shrn(U32.add(ad, 15), 4n) == Cr.Cir.first(k, ad) : U32},
+    S.P2(N.Le(U32.to_nat(ad), N.D(4n, U32.to_nat(U32.shrn(U32.add(ad, 15), 4n)))),
+      N.Le(U32.to_nat(U32.shrn(U32.add(ad, 15), 4n)), P))):
+  (+rD, pD) = qD
+  (+eD, +hrD) = pD
+  nx.arith.go(k, ad, P, W, hW, hP, hK, hA, hE, rE, eE, hrE, rD, eD, hrD)
+
+def nx.arith.u1(+k: U32, +ad: U32, +P: Nat, +W: Nat, +hW: {W == Z.H.W(32n) : Nat}, +hP: {N.D(4n, P) == W : Nat},
+  +hK: N.Le(2n+U32.to_nat(k), P), +hA: N.Le(U32.to_nat(Cr.Cir.at(U32.inc(k))), U32.to_nat(ad)),
+  +hE: N.Le(Nat.add(16n, U32.to_nat(ad)), N.D(4n, P)),
+  qE: Sigma<&2, &2, Nat, rE => S.P2({U32.to_nat(U32.add(ad, 15)) == Nat.add(rE, N.D(4n, U32.to_nat(U32.shrn(U32.add(ad, 15), 4n)))) : Nat}, N.Le(1n+rE, 16n))>) ->
+  S.P2({U32.shrn(U32.add(ad, 15), 4n) == Cr.Cir.first(k, ad) : U32},
+    S.P2(N.Le(U32.to_nat(ad), N.D(4n, U32.to_nat(U32.shrn(U32.add(ad, 15), 4n)))),
+      N.Le(U32.to_nat(U32.shrn(U32.add(ad, 15), 4n)), P))):
+  (+rE, pE) = qE
+  (+eE, +hrE) = pE
+  nx.arith.u2(k, ad, P, W, hW, hP, hK, hA, hE, rE, eE, hrE, shrn.decomp(4n, U32.sub(ad, 1)))
+
+def nx.arith(+k: U32, +ad: U32, +P: Nat, +W: Nat, +hW: {W == Z.H.W(32n) : Nat}, +hP: {N.D(4n, P) == W : Nat},
+  +hK: N.Le(2n+U32.to_nat(k), P), +hA: N.Le(U32.to_nat(Cr.Cir.at(U32.inc(k))), U32.to_nat(ad)),
+  +hE: N.Le(Nat.add(16n, U32.to_nat(ad)), N.D(4n, P))) ->
+  S.P2({U32.shrn(U32.add(ad, 15), 4n) == Cr.Cir.first(k, ad) : U32},
+    S.P2(N.Le(U32.to_nat(ad), N.D(4n, U32.to_nat(U32.shrn(U32.add(ad, 15), 4n)))),
+      N.Le(U32.to_nat(U32.shrn(U32.add(ad, 15), 4n)), P))):
+  nx.arith.u1(k, ad, P, W, hW, hP, hK, hA, hE, shrn.decomp(4n, U32.add(ad, 15)))
+
+# The start of run (17 straight-line steps)
+# -----------------------------------------
+
+def pr.RL() -> Wa.Wasm.Label:
+  Wa.Wasm.Label{0n, None{}, [Wa.Wasm.Instr.local_get{2}], 0n}
+
 def pr.fr(+prog: Cr.Cir.Stmt, +regs: Nat, +k: U32, +a: U32, +n: U32) -> Wa.Wasm.Frame:
   Wa.Wasm.Frame{M.body(Cr.Cir.run(prog, regs, k)), [], 1n, [], List.append(&2, U32, [a, n], List.replicate(U32, 6n+regs, 0))}
 
 def pr.code(+prog: Cr.Cir.Stmt) -> List<&2, Wa.Wasm.Instr>:
-  Cr.Cir.code.stmt(prog, 0n, [])
+  Cr.Cir.code.stmt(8, [], prog, 0n, [])
 
 def pr.rg(+regs: Nat) -> List<&2, U32>:
   List.replicate(U32, regs, 0)
 
-def pr.pre(+prog: Cr.Cir.Stmt, +regs: Nat, +k: U32, +a: U32, +n: U32, +mm: Wa.Wasm.Memory) ->
-  {PH.H.steps(10n, Wa.Wasm.Step.next{pr.fr(prog, regs, k, a, n), mm}) ==
-    pr.LC(pr.code(prog), a, n, U32.inc(k), 0, U32.add(a, n), pr.rg(regs), mm) : Wa.Wasm.Step}:
+def pr.nx(+a: U32, +n: U32) -> U32:
+  U32.shrn(U32.add(U32.add(a, n), 15), 4n)
+
+def pr.rest1(+prog: Cr.Cir.Stmt) -> List<&2, Wa.Wasm.Instr>:
+  [Cr.Cir.i.get(0), Cr.Cir.i.get(1), Cr.Cir.i.op(Wa.Wasm.Op.add{}), Cr.Cir.i.const(15), Cr.Cir.i.op(Wa.Wasm.Op.add{}),
+    Cr.Cir.i.const(4), Cr.Cir.i.op(Wa.Wasm.Op.shr_u{}), Cr.Cir.i.set(Cr.Cir.l.next()),
+    Cr.Cir.i.const(0), Cr.Cir.i.get(Cr.Cir.l.next()), Wa.Wasm.Instr.store{12},
+    Cr.Cir.i.block(pr.code(prog)), Cr.Cir.i.get(Cr.Cir.l.status())]
+
+def pr.rest2(+prog: Cr.Cir.Stmt) -> List<&2, Wa.Wasm.Instr>:
+  [Cr.Cir.i.block(pr.code(prog)), Cr.Cir.i.get(Cr.Cir.l.status())]
+
+# the program's configuration after run's preamble, with mem[8] = 0 and mem[12] = x
+def pr.PC(+prog: Cr.Cir.Stmt, +regs: Nat, +a: U32, +n: U32, +p: U32, +lim: U32, +gs: List<&2, Bool>, +B: Wa.Wasm.Bytes, +x: U32) -> S.MStep:
+  Q.Cfg(pr.code(prog), [pr.RL()], 1n, [], Q.Loc(a, n, 2, x, 0, 0, 0, 0, pr.rg(regs)), [],
+    Wa.Wasm.Memory{p, lim, gs, Wa.Wasm.write32(Wa.Wasm.write32(B, 8, 0), 12, x)})
+
+def pr.step5(+ts: List<&2, Wa.Wasm.Type>, +fns: List<&2, Wa.Wasm.Func>, +prog: Cr.Cir.Stmt, +regs: Nat, +k: U32, +a: U32, +n: U32,
+  +p: U32, +lim: U32, +gs: List<&2, Bool>, +B: Wa.Wasm.Bytes, hp: {U32.is_lt(0, p) == True{} : Bool}) ->
+  {S.msteps(5n, ts, fns, S.MStep.next{[pr.fr(prog, regs, k, a, n)], Wa.Wasm.Memory{p, lim, gs, B}}) ==
+    Q.Cfg(pr.rest1(prog), [], 1n, [], Q.Loc(a, n, 2, 0, 0, 0, 0, 0, pr.rg(regs)), [],
+      Wa.Wasm.Memory{p, lim, gs, Wa.Wasm.write32(B, 8, 0)}) : S.MStep}:
+  %Equal.sym(Bool, U32.is_lt(0, p), True{}, hp) :
+    {S.mstep.of(Wa.Wasm.step.stored(_, True{}, 8, 0, pr.rest1(prog), [], 1n, [], Q.Loc(a, n, 2, 0, 0, 0, 0, 0, pr.rg(regs)),
+      Wa.Wasm.Memory{p, lim, gs, B}), []) ==
+      Q.Cfg(pr.rest1(prog), [], 1n, [], Q.Loc(a, n, 2, 0, 0, 0, 0, 0, pr.rg(regs)), [],
+        Wa.Wasm.Memory{p, lim, gs, Wa.Wasm.write32(B, 8, 0)}) : S.MStep}
   {==}
 
-def pr.post(+X: List<&2, Wa.Wasm.Instr>, +a: U32, +n: U32, +ad: U32, +rg: List<&2, U32>, +mm: Wa.Wasm.Memory, +x: U32) ->
-  {PH.H.steps(1n, pr.XC(X, a, n, ad, rg, mm, x)) == Q.Cfg(X, [T.RL()], [], Q.Loc(a, n, 2, x, 0, x, 0, ad, rg), mm) : Wa.Wasm.Step}:
+def pr.step12(+ts: List<&2, Wa.Wasm.Type>, +fns: List<&2, Wa.Wasm.Func>, +prog: Cr.Cir.Stmt, +regs: Nat, +a: U32, +n: U32,
+  +p: U32, +lim: U32, +gs: List<&2, Bool>, +B1: Wa.Wasm.Bytes, hp: {U32.is_lt(0, p) == True{} : Bool}) ->
+  {S.msteps(11n, ts, fns, Q.Cfg(pr.rest1(prog), [], 1n, [], Q.Loc(a, n, 2, 0, 0, 0, 0, 0, pr.rg(regs)), [], Wa.Wasm.Memory{p, lim, gs, B1})) ==
+    Q.Cfg(pr.rest2(prog), [], 1n, [], Q.Loc(a, n, 2, pr.nx(a, n), 0, 0, 0, 0, pr.rg(regs)), [],
+      Wa.Wasm.Memory{p, lim, gs, Wa.Wasm.write32(B1, 12, pr.nx(a, n))}) : S.MStep}:
+  +x = pr.nx(a, n)
+  %Equal.sym(Bool, U32.is_lt(0, p), True{}, hp) :
+    {S.mstep.of(Wa.Wasm.step.stored(_, True{}, 12, x, pr.rest2(prog), [], 1n, [], Q.Loc(a, n, 2, x, 0, 0, 0, 0, pr.rg(regs)),
+      Wa.Wasm.Memory{p, lim, gs, B1}), []) ==
+      Q.Cfg(pr.rest2(prog), [], 1n, [], Q.Loc(a, n, 2, x, 0, 0, 0, 0, pr.rg(regs)), [],
+        Wa.Wasm.Memory{p, lim, gs, Wa.Wasm.write32(B1, 12, x)}) : S.MStep}
   {==}
 
-# the program's configuration, with next = first
-def pr.PC(+prog: Cr.Cir.Stmt, +regs: Nat, +a: U32, +n: U32, +mm: Wa.Wasm.Memory, +x: U32) -> Wa.Wasm.Step:
-  Q.Cfg(pr.code(prog), [T.RL()], [], Q.Loc(a, n, 2, x, 0, x, 0, U32.add(a, n), pr.rg(regs)), mm)
-
-# run's start, its loop of d rounds, and the program's block
-def pr.all(+d: Nat, +prog: Cr.Cir.Stmt, +regs: Nat, +k: U32, +a: U32, +n: U32, +mm: Wa.Wasm.Memory,
-  +P: Nat, +hP: {Nat.add(PH.H.W(4n), PH.H.t20(P)) == PH.H.W(32n) : Nat}, +W: Nat, +hW: {W == PH.H.W(32n) : Nat},
-  +hx: N.Le(Nat.add(U32.to_nat(U32.inc(k)), d), P), +hl: LL(d, U32.to_nat(U32.inc(k)), U32.to_nat(U32.add(a, n))),
-  +hf: N.Le(U32.to_nat(U32.add(a, n)), PH.H.t20(Nat.add(U32.to_nat(U32.inc(k)), d)))) ->
-  {PH.H.steps(Nat.add(10n, Nat.add(Nat.add(s16(d), 11n), 1n)), Wa.Wasm.Step.next{pr.fr(prog, regs, k, a, n), mm}) ==
-    pr.PC(prog, regs, a, n, mm, addn(d, U32.inc(k))) : Wa.Wasm.Step}:
-  +X = pr.code(prog)
-  +ad = U32.add(a, n)
-  +L0 = pr.LC(X, a, n, U32.inc(k), 0, ad, pr.rg(regs), mm)
-  +XF = pr.XC(X, a, n, ad, pr.rg(regs), mm, addn(d, U32.inc(k)))
-  S.steps.then(10n, Nat.add(Nat.add(s16(d), 11n), 1n), Wa.Wasm.Step.next{pr.fr(prog, regs, k, a, n), mm}, L0,
-    pr.PC(prog, regs, a, n, mm, addn(d, U32.inc(k))), pr.pre(prog, regs, k, a, n, mm),
-    S.steps.then(Nat.add(s16(d), 11n), 1n, L0, XF, pr.PC(prog, regs, a, n, mm, addn(d, U32.inc(k))),
-      pr.loop(d, X, a, n, U32.inc(k), 0, ad, pr.rg(regs), mm, U32.to_nat(U32.inc(k)), {==}, P, hP, W, hW, hx, hl, hf),
-      pr.post(X, a, n, ad, pr.rg(regs), mm, addn(d, U32.inc(k)))))
+def pr.steps17(+ts: List<&2, Wa.Wasm.Type>, +fns: List<&2, Wa.Wasm.Func>, +prog: Cr.Cir.Stmt, +regs: Nat, +k: U32, +a: U32, +n: U32,
+  +p: U32, +lim: U32, +gs: List<&2, Bool>, +B: Wa.Wasm.Bytes, +hp: {U32.is_lt(0, p) == True{} : Bool}) ->
+  {S.msteps(17n, ts, fns, S.MStep.next{[pr.fr(prog, regs, k, a, n)], Wa.Wasm.Memory{p, lim, gs, B}}) ==
+    pr.PC(prog, regs, a, n, p, lim, gs, B, pr.nx(a, n)) : S.MStep}:
+  +B1 = Wa.Wasm.write32(B, 8, 0)
+  +C1 = Q.Cfg(pr.rest1(prog), [], 1n, [], Q.Loc(a, n, 2, 0, 0, 0, 0, 0, pr.rg(regs)), [], Wa.Wasm.Memory{p, lim, gs, B1})
+  +C2 = Q.Cfg(pr.rest2(prog), [], 1n, [], Q.Loc(a, n, 2, pr.nx(a, n), 0, 0, 0, 0, pr.rg(regs)), [],
+    Wa.Wasm.Memory{p, lim, gs, Wa.Wasm.write32(B1, 12, pr.nx(a, n))})
+  S.steps.then(5n, 12n, ts, fns, S.MStep.next{[pr.fr(prog, regs, k, a, n)], Wa.Wasm.Memory{p, lim, gs, B}}, C1,
+    pr.PC(prog, regs, a, n, p, lim, gs, B, pr.nx(a, n)),
+    pr.step5(ts, fns, prog, regs, k, a, n, p, lim, gs, B, hp),
+    S.steps.then(11n, 1n, ts, fns, C1, C2, pr.PC(prog, regs, a, n, p, lim, gs, B, pr.nx(a, n)),
+      pr.step12(ts, fns, prog, regs, a, n, p, lim, gs, B1, hp), {==}))
 
 # a run of run's start that reaches the program's block with next = x
-def PRE(+prog: Cr.Cir.Stmt, +regs: Nat, +k: U32, +a: U32, +n: U32, +mm: Wa.Wasm.Memory, +x: U32, +P: Nat) -> Data:
-  S.P2(S.EX(N2 => {PH.H.steps(N2, Wa.Wasm.Step.next{pr.fr(prog, regs, k, a, n), mm}) == pr.PC(prog, regs, a, n, mm, x) : Wa.Wasm.Step}),
-    S.P2(N.Le(U32.to_nat(U32.add(a, n)), PH.H.t20(U32.to_nat(x))), N.Le(U32.to_nat(x), P)))
+def PRE(+ts: List<&2, Wa.Wasm.Type>, +fns: List<&2, Wa.Wasm.Func>, +prog: Cr.Cir.Stmt, +regs: Nat, +k: U32, +a: U32, +n: U32,
+  +p: U32, +lim: U32, +gs: List<&2, Bool>, +B: Wa.Wasm.Bytes, +x: U32, +P: Nat) -> Data:
+  S.P2(S.EX(N2 => {S.msteps(N2, ts, fns, S.MStep.next{[pr.fr(prog, regs, k, a, n)], Wa.Wasm.Memory{p, lim, gs, B}}) ==
+      pr.PC(prog, regs, a, n, p, lim, gs, B, x) : S.MStep}),
+    S.P2(N.Le(U32.to_nat(U32.add(a, n)), N.D(4n, U32.to_nat(x))), N.Le(U32.to_nat(x), P)))
 
-# 20 (k + 1) is at or past the end: no round
-def pr.at(+prog: Cr.Cir.Stmt, +regs: Nat, +k: U32, +a: U32, +n: U32, +mm: Wa.Wasm.Memory,
-  +P: Nat, +hP: {Nat.add(PH.H.W(4n), PH.H.t20(P)) == PH.H.W(32n) : Nat}, +W: Nat, +hW: {W == PH.H.W(32n) : Nat},
-  +hX0: N.Le(U32.to_nat(U32.inc(k)), P), e: {U32.is_ge(Cr.Cir.at(U32.inc(k)), U32.add(a, n)) == True{} : Bool}) ->
-  PRE(prog, regs, k, a, n, mm, U32.inc(k), P):
-  +X0 = U32.to_nat(U32.inc(k))
-  +E = U32.to_nat(U32.add(a, n))
-  +hx = N.le_rw_l(X0, Nat.add(X0, 0n), P, Equal.sym(Nat, Nat.add(X0, 0n), X0, N.add_zero(X0)), hX0)
-  +hge = Z.ge.le(U32.cmp(Cr.Cir.at(U32.inc(k)), U32.add(a, n)), U32.to_nat(Cr.Cir.at(U32.inc(k))), E, N.U32.rel(Cr.Cir.at(U32.inc(k)), U32.add(a, n)), e)
-  +eA = Equal.trans(Nat, U32.to_nat(Cr.Cir.at(U32.inc(k))), PH.H.t20(X0), PH.H.t20(Nat.add(X0, 0n)), F.at.nat(U32.inc(k), P, hP, hX0),
-    Equal.cong(Nat, Nat, z => PH.H.t20(z), X0, Nat.add(X0, 0n), Equal.sym(Nat, Nat.add(X0, 0n), X0, N.add_zero(X0))))
-  +hf = N.le_rw_r(E, U32.to_nat(Cr.Cir.at(U32.inc(k))), PH.H.t20(Nat.add(X0, 0n)), eA, hge)
-  +hf0 = N.le_rw_r(E, U32.to_nat(Cr.Cir.at(U32.inc(k))), PH.H.t20(X0), F.at.nat(U32.inc(k), P, hP, hX0), hge)
-  ((Nat.add(10n, Nat.add(Nat.add(s16(0n), 11n), 1n)), pr.all(0n, prog, regs, k, a, n, mm, P, hP, W, hW, hx, Unit{}, hf)), (hf0, hX0))
-
-# 20 (k + 1) is before the end E, and E - 1 = 20 Qn + Rn: the rounds up to Qn + 1
-def pr.q(+prog: Cr.Cir.Stmt, +regs: Nat, +k: U32, +a: U32, +n: U32, +mm: Wa.Wasm.Memory,
-  +P: Nat, +hP: {Nat.add(PH.H.W(4n), PH.H.t20(P)) == PH.H.W(32n) : Nat}, +W: Nat, +hW: {W == PH.H.W(32n) : Nat},
-  +hX0: N.Le(U32.to_nat(U32.inc(k)), P), +hE: N.Le(U32.to_nat(U32.add(a, n)), PH.H.t20(P)),
-  +hlt0: N.Le(1n+PH.H.t20(U32.to_nat(U32.inc(k))), U32.to_nat(U32.add(a, n))),
-  +Qn: Nat, +Rn: Nat, +eQ: {Nat.add(Nat.mul(Qn, 20n), Rn) == U32.to_nat(U32.sub(U32.add(a, n), 1)) : Nat}, +hR: N.Le(1n+Rn, 20n)) ->
-  PRE(prog, regs, k, a, n, mm, U32.inc(U32.div(U32.sub(U32.add(a, n), 1), 20)), P):
-  +X0 = U32.to_nat(U32.inc(k))
-  +ad = U32.add(a, n)
-  +E = U32.to_nat(ad)
-  +TQ = PH.H.t20(Qn)
-  # 1 + 20 Qn + Rn = E
-  +h1E = N.le_trans(1n, 1n+PH.H.t20(X0), E, N.le_add_r(1n, PH.H.t20(X0)), hlt0)
-  +eT = Equal.trans(Nat, 1n+Nat.add(TQ, Rn), 1n+U32.to_nat(U32.sub(ad, 1)), E,
-    Equal.cong(Nat, Nat, z => 1n+z, Nat.add(TQ, Rn), U32.to_nat(U32.sub(ad, 1)),
-      Equal.trans(Nat, Nat.add(TQ, Rn), Nat.add(Nat.mul(Qn, 20n), Rn), U32.to_nat(U32.sub(ad, 1)),
-        Equal.cong(Nat, Nat, z => Nat.add(z, Rn), TQ, Nat.mul(Qn, 20n), Equal.sym(Nat, Nat.mul(Qn, 20n), TQ, mul20(Qn))), eQ)),
-    Z.dec.nat(ad, h1E))
-  # 1 + 20 Qn <= E <= 20 (Qn + 1)
-  +hl0 = N.le_rw_r(1n+TQ, 1n+Nat.add(TQ, Rn), E, eT, N.le_add_r(1n+TQ, Rn))
-  +hEQ = N.le_rw_l(1n+Nat.add(TQ, Rn), E, 20n+TQ, eT,
-    N.le_rw_r(1n+Nat.add(TQ, Rn), 1n+Nat.add(TQ, 19n), 20n+TQ,
-      Equal.cong(Nat, Nat, z => 1n+z, Nat.add(TQ, 19n), Nat.add(19n, TQ), Z.add.comm(TQ, 19n)),
-      N.add_mono(TQ, TQ, Rn, 19n, N.le_refl(TQ), hR)))
-  # X0 <= Qn < P
-  +hXQ = PH.H.t20_lt(X0, 1n+Qn, N.le_trans(1n+PH.H.t20(X0), E, 20n+TQ, hlt0, hEQ))
-  +hQP = PH.H.t20_lt(Qn, P, N.le_trans(1n+TQ, E, PH.H.t20(P), hl0, hE))
-  +d1 = Nat.sub(Qn, X0)
-  +eQd = Equal.trans(Nat, Nat.add(X0, d1), Nat.add(d1, X0), Qn, Z.add.comm(X0, d1), Z.sub.add(Qn, X0, hXQ))
-  +eQd2 = Equal.trans(Nat, Nat.add(X0, 1n+d1), 1n+Nat.add(X0, d1), 1n+Qn, N.add_succ_r(X0, d1),
-    Equal.cong(Nat, Nat, z => 1n+z, Nat.add(X0, d1), Qn, eQd))
-  +hx = N.le_rw_l(1n+Qn, Nat.add(X0, 1n+d1), P, Equal.sym(Nat, Nat.add(X0, 1n+d1), 1n+Qn, eQd2), hQP)
-  +hl = N.le_rw_l(1n+TQ, 1n+PH.H.t20(Nat.add(X0, d1)), E,
-    Equal.cong(Nat, Nat, z => 1n+PH.H.t20(z), Qn, Nat.add(X0, d1), Equal.sym(Nat, Nat.add(X0, d1), Qn, eQd)), hl0)
-  +hf = N.le_rw_r(E, 20n+TQ, PH.H.t20(Nat.add(X0, 1n+d1)),
-    Equal.cong(Nat, Nat, z => PH.H.t20(z), 1n+Qn, Nat.add(X0, 1n+d1), Equal.sym(Nat, Nat.add(X0, 1n+d1), 1n+Qn, eQd2)), hEQ)
-  # the loop stops at Qn + 1, which is (E - 1) / 20 + 1
-  +F1 = addn(1n+d1, U32.inc(k))
-  +eN = Equal.trans(Nat, U32.to_nat(F1), Nat.add(X0, 1n+d1), 1n+Qn, addn.nat(1n+d1, U32.inc(k), X0, {==}, P, hP, W, hW, hx), eQd2)
-  +eF = Equal.trans(U32, F1, U32.from_nat(U32.to_nat(F1)), U32.inc(U32.div(U32.sub(ad, 1), 20)),
-    Equal.sym(U32, U32.from_nat(U32.to_nat(F1)), F1, Z.from.to(F1)),
-    Equal.trans(U32, U32.from_nat(U32.to_nat(F1)), U32.from_nat(1n+Qn), U32.inc(U32.div(U32.sub(ad, 1), 20)),
-      Equal.cong(Nat, U32, z => U32.from_nat(z), U32.to_nat(F1), 1n+Qn, eN),
-      Equal.cong(U32, U32, z => U32.inc(z), U32.from_nat(Qn), U32.div(U32.sub(ad, 1), 20),
-        Equal.sym(U32, U32.div(U32.sub(ad, 1), 20), U32.from_nat(Qn), DV.div.twenty(U32.sub(ad, 1), Qn, Rn, eQ, hR)))))
-  +N2 = Nat.add(10n, Nat.add(Nat.add(s16(1n+d1), 11n), 1n))
-  +x = U32.inc(U32.div(U32.sub(ad, 1), 20))
-  +ex = Equal.trans(Nat, U32.to_nat(x), U32.to_nat(F1), 1n+Qn, Equal.cong(U32, Nat, z => U32.to_nat(z), x, F1, Equal.sym(U32, F1, x, eF)), eN)
-  +hEx = N.le_rw_r(E, 20n+TQ, PH.H.t20(U32.to_nat(x)), Equal.cong(Nat, Nat, z => PH.H.t20(z), 1n+Qn, U32.to_nat(x), Equal.sym(Nat, U32.to_nat(x), 1n+Qn, ex)), hEQ)
-  +hxP = N.le_rw_l(1n+Qn, U32.to_nat(x), P, Equal.sym(Nat, U32.to_nat(x), 1n+Qn, ex), hQP)
-  ((N2, (%eF : {PH.H.steps(N2, Wa.Wasm.Step.next{pr.fr(prog, regs, k, a, n), mm}) == pr.PC(prog, regs, a, n, mm, _) : Wa.Wasm.Step};
-    pr.all(1n+d1, prog, regs, k, a, n, mm, P, hP, W, hW, hx, hl, hf))), (hEx, hxP))
-
-def pr.qr(+prog: Cr.Cir.Stmt, +regs: Nat, +k: U32, +a: U32, +n: U32, +mm: Wa.Wasm.Memory,
-  +P: Nat, +hP: {Nat.add(PH.H.W(4n), PH.H.t20(P)) == PH.H.W(32n) : Nat}, +W: Nat, +hW: {W == PH.H.W(32n) : Nat},
-  +hX0: N.Le(U32.to_nat(U32.inc(k)), P), +hE: N.Le(U32.to_nat(U32.add(a, n)), PH.H.t20(P)),
-  +hlt0: N.Le(1n+PH.H.t20(U32.to_nat(U32.inc(k))), U32.to_nat(U32.add(a, n))),
-  qr: Sigma<&2, &2, Nat, Qn => Sigma<&2, &2, Nat, Rn =>
-    S.P2({Nat.add(Nat.mul(Qn, 20n), Rn) == U32.to_nat(U32.sub(U32.add(a, n), 1)) : Nat}, N.Le(1n+Rn, 20n))>>) ->
-  PRE(prog, regs, k, a, n, mm, U32.inc(U32.div(U32.sub(U32.add(a, n), 1), 20)), P):
-  (+Qn, q1) = qr
-  (+Rn, q2) = q1
-  (+eQ, +hR) = q2
-  pr.q(prog, regs, k, a, n, mm, P, hP, W, hW, hX0, hE, hlt0, Qn, Rn, eQ, hR)
-
-# by the test of 20 (k + 1) against the end
-def pr.cs(b: Bool, +prog: Cr.Cir.Stmt, +regs: Nat, +k: U32, +a: U32, +n: U32, +mm: Wa.Wasm.Memory,
-  +P: Nat, +hP: {Nat.add(PH.H.W(4n), PH.H.t20(P)) == PH.H.W(32n) : Nat}, +W: Nat, +hW: {W == PH.H.W(32n) : Nat},
-  +hX0: N.Le(U32.to_nat(U32.inc(k)), P), +hE: N.Le(U32.to_nat(U32.add(a, n)), PH.H.t20(P)),
-  e: {U32.is_ge(Cr.Cir.at(U32.inc(k)), U32.add(a, n)) == b : Bool}) ->
-  PRE(prog, regs, k, a, n, mm, Bool.pick(U32, b, U32.inc(k), U32.inc(U32.div(U32.sub(U32.add(a, n), 1), 20))), P):
-  match b:
-    case True{}:
-      pr.at(prog, regs, k, a, n, mm, P, hP, W, hW, hX0, e)
-    case False{}:
-      +ad = U32.add(a, n)
-      +E = U32.to_nat(ad)
-      +X0 = U32.to_nat(U32.inc(k))
-      +hlt0 = N.le_rw_l(1n+U32.to_nat(Cr.Cir.at(U32.inc(k))), 1n+PH.H.t20(X0), E,
-        Equal.cong(Nat, Nat, z => 1n+z, U32.to_nat(Cr.Cir.at(U32.inc(k))), PH.H.t20(X0), F.at.nat(U32.inc(k), P, hP, hX0)),
-        nge.to(U32.cmp(Cr.Cir.at(U32.inc(k)), ad), U32.to_nat(Cr.Cir.at(U32.inc(k))), E, N.U32.rel(Cr.Cir.at(U32.inc(k)), ad), e))
-      pr.qr(prog, regs, k, a, n, mm, P, hP, W, hW, hX0, hE, hlt0, div.ex(U32.sub(ad, 1)))
+def pr.go.of(+ts: List<&2, Wa.Wasm.Type>, +fns: List<&2, Wa.Wasm.Func>, +prog: Cr.Cir.Stmt, +regs: Nat, +k: U32, +a: U32, +n: U32,
+  +p: U32, +lim: U32, +gs: List<&2, Bool>, +B: Wa.Wasm.Bytes, +P: Nat, +hp: {U32.is_lt(0, p) == True{} : Bool},
+  q: S.P2({pr.nx(a, n) == Cr.Cir.first(k, U32.add(a, n)) : U32},
+    S.P2(N.Le(U32.to_nat(U32.add(a, n)), N.D(4n, U32.to_nat(pr.nx(a, n)))), N.Le(U32.to_nat(pr.nx(a, n)), P)))) ->
+  PRE(ts, fns, prog, regs, k, a, n, p, lim, gs, B, Cr.Cir.first(k, U32.add(a, n)), P):
+  (+ef, hb) = q
+  (h1, h2) = hb
+  +es = Equal.trans(S.MStep, S.msteps(17n, ts, fns, S.MStep.next{[pr.fr(prog, regs, k, a, n)], Wa.Wasm.Memory{p, lim, gs, B}}),
+    pr.PC(prog, regs, a, n, p, lim, gs, B, pr.nx(a, n)),
+    pr.PC(prog, regs, a, n, p, lim, gs, B, Cr.Cir.first(k, U32.add(a, n))),
+    pr.steps17(ts, fns, prog, regs, k, a, n, p, lim, gs, B, hp),
+    Equal.cong(U32, S.MStep, z => pr.PC(prog, regs, a, n, p, lim, gs, B, z), pr.nx(a, n), Cr.Cir.first(k, U32.add(a, n)), ef))
+  +eN = Equal.cong(U32, Nat, z => U32.to_nat(z), pr.nx(a, n), Cr.Cir.first(k, U32.add(a, n)), ef)
+  ((17n, es),
+   (N.le_rw_r(U32.to_nat(U32.add(a, n)), N.D(4n, U32.to_nat(pr.nx(a, n))), N.D(4n, U32.to_nat(Cr.Cir.first(k, U32.add(a, n)))),
+      Equal.cong(Nat, Nat, z => N.D(4n, z), U32.to_nat(pr.nx(a, n)), U32.to_nat(Cr.Cir.first(k, U32.add(a, n))), eN), h1),
+    N.le_rw_l(U32.to_nat(pr.nx(a, n)), U32.to_nat(Cr.Cir.first(k, U32.add(a, n))), P, eN, h2)))
 
 # run's start reaches the program's block with next = Cir.first(k, a + n)
-def pr.go(+prog: Cr.Cir.Stmt, +regs: Nat, +k: U32, +a: U32, +n: U32, +mm: Wa.Wasm.Memory,
-  +P: Nat, +hP: {Nat.add(PH.H.W(4n), PH.H.t20(P)) == PH.H.W(32n) : Nat}, +W: Nat, +hW: {W == PH.H.W(32n) : Nat},
-  +hX0: N.Le(U32.to_nat(U32.inc(k)), P), +hE: N.Le(U32.to_nat(U32.add(a, n)), PH.H.t20(P))) ->
-  PRE(prog, regs, k, a, n, mm, Cr.Cir.first(k, U32.add(a, n)), P):
-  pr.cs(U32.is_ge(Cr.Cir.at(U32.inc(k)), U32.add(a, n)), prog, regs, k, a, n, mm, P, hP, W, hW, hX0, hE, {==})
+def pr.go(+ts: List<&2, Wa.Wasm.Type>, +fns: List<&2, Wa.Wasm.Func>, +prog: Cr.Cir.Stmt, +regs: Nat, +k: U32, +a: U32, +n: U32,
+  +p: U32, +lim: U32, +gs: List<&2, Bool>, +B: Wa.Wasm.Bytes, +P: Nat, +W: Nat, +hW: {W == Z.H.W(32n) : Nat},
+  +hP: {N.D(4n, P) == W : Nat}, +hK: N.Le(2n+U32.to_nat(k), P),
+  +hA: N.Le(U32.to_nat(Cr.Cir.at(U32.inc(k))), U32.to_nat(U32.add(a, n))),
+  +hE: N.Le(Nat.add(16n, U32.to_nat(U32.add(a, n))), N.D(4n, P)),
+  +hp: {U32.is_lt(0, p) == True{} : Bool}) ->
+  PRE(ts, fns, prog, regs, k, a, n, p, lim, gs, B, Cr.Cir.first(k, U32.add(a, n)), P):
+  pr.go.of(ts, fns, prog, regs, k, a, n, p, lim, gs, B, P, hp, nx.arith(k, U32.add(a, n), P, W, hW, hP, hK, hA, hE))

@@ -180,16 +180,6 @@ def has.ne(e: Bool, +x: Nat, +ys: List<&2, Nat>, +r: Nat, +he: {Nat.is_eq(x, r) 
       bool.tf2({True{} == False{} : Bool}, Has(ys, r), h,
         Equal.trans(Bool, Has(ys, r), Has(ys, x), False{}, Equal.cong(Nat, Bool, z => Has(ys, z), r, x, Equal.sym(Nat, x, r, xr)), hx))
 
-# a register that ys has is not one of xs, when xs and ys are disjoint
-def disj.has(+xs: List<&2, Nat>, +ys: List<&2, Nat>, +r: Nat, +d: {Disj(xs, ys) == True{} : Bool},
-  +h: {Has(ys, r) == True{} : Bool}) -> {Has(xs, r) == False{} : Bool}:
-  match xs:
-    case Nil{}:
-      {==}
-    case Con{x, rest}:
-      bool.or_f(Nat.is_eq(x, r), Has(rest, r),
-        has.ne(Nat.is_eq(x, r), x, ys, r, {==}, bool.not_t(Has(ys, x), bool.and_l(Bool.not(Has(ys, x)), Disj(rest, ys), d)), h),
-        disj.has(rest, ys, r, bool.and_r(Bool.not(Has(ys, x)), Disj(rest, ys), d), h))
 
 # a register that ys does not have is not one of xs, when ys holds each of xs
 def sub.has(+xs: List<&2, Nat>, +ys: List<&2, Nat>, +r: Nat, +s: {Sub(xs, ys) == True{} : Bool},
@@ -203,15 +193,6 @@ def sub.has(+xs: List<&2, Nat>, +ys: List<&2, Nat>, +r: Nat, +s: {Sub(xs, ys) ==
           bool.and_l(Has(ys, x), Sub(rest, ys), s)),
         sub.has(rest, ys, r, bool.and_r(Has(ys, x), Sub(rest, ys), s), h))
 
-# Sub with one more register in ys
-def sub.con(+xs: List<&2, Nat>, +y: Nat, +ys: List<&2, Nat>, +s: {Sub(xs, ys) == True{} : Bool}) ->
-  {Sub(xs, Con{y, ys}) == True{} : Bool}:
-  match xs:
-    case Nil{}:
-      {==}
-    case Con{x, rest}:
-      bool.and_i(Has(Con{y, ys}, x), Sub(rest, Con{y, ys}), bool.or_r(Nat.is_eq(y, x), Has(ys, x), bool.and_l(Has(ys, x), Sub(rest, ys), s)),
-        sub.con(rest, y, ys, bool.and_r(Has(ys, x), Sub(rest, ys), s)))
 
 # Lists
 # -----

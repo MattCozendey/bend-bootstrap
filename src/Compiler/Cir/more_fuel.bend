@@ -139,74 +139,93 @@ def CB.plus(+k: Nat, c: Wa.Wasm.Call, h: CB(k, c)) -> CB(1n+k, Wa.Wasm.call.plus
     case Wa.Wasm.Call.not_done{}:
       h
 
+# the return after done, with the fuel k and k + g
+def return.more(+k: Nat, +g: Nat, +ts: List<&2, Wa.Wasm.Type>, +fs: List<&2, Wa.Wasm.Func>, +rs: List<&2, U32>,
+  callers: List<&2, Wa.Wasm.Frame>, +m: Wa.Wasm.Memory,
+  ih: @frs: List<&2, Wa.Wasm.Frame> -> @mm: Wa.Wasm.Memory -> CM(Wa.Wasm.call.go(k, ts, fs, frs, mm), Wa.Wasm.call.go(Nat.add(k, g), ts, fs, frs, mm))
+) -> CM(Wa.Wasm.call.return(rs, callers, m, frs => mm => Wa.Wasm.call.go(k, ts, fs, frs, mm)),
+        Wa.Wasm.call.return(rs, callers, m, frs => mm => Wa.Wasm.call.go(Nat.add(k, g), ts, fs, frs, mm))):
+  match callers:
+    case Nil{}:
+      {==}
+    case Con{Wa.Wasm.Frame{+code, +labels, +results, +stack, +locals}, +rest}:
+      +frs = {Con{Wa.Wasm.Frame{code, labels, results, List.append(&2, U32, List.reverse(&2, U32, rs), stack), locals}, rest} : List<&2, Wa.Wasm.Frame>}
+      CM.plus(Wa.Wasm.call.go(k, ts, fs, frs, m), Wa.Wasm.call.go(Nat.add(k, g), ts, fs, frs, m), ih(frs, m))
+
 # the steps after st, with the fuel k and k + g
-def go.st(+k: Nat, +g: Nat, +ts: List<&2, Wa.Wasm.Type>, st: Wa.Wasm.Step) ->
-  CM(Wa.Wasm.call.stepped(st, fr => mm => Wa.Wasm.call.go(k, ts, fr, mm)),
-     Wa.Wasm.call.stepped(st, fr => mm => Wa.Wasm.call.go(Nat.add(k, g), ts, fr, mm))):
-  match k:
-    case 0n:
-      match st:
-        case Wa.Wasm.Step.next{+fr, +m}:
-          Unit{}
-        case Wa.Wasm.Step.done{+rs, +m}:
-          {==}
-        case Wa.Wasm.Step.trap{+m}:
-          {==}
-    case 1n+p:
-      match st:
-        case Wa.Wasm.Step.next{+fr, +m}:
-          CM.plus(Wa.Wasm.call.go(1n+p, ts, fr, m), Wa.Wasm.call.go(Nat.add(1n+p, g), ts, fr, m), go.st(p, g, ts, Wa.Wasm.step(ts, fr, m)))
-        case Wa.Wasm.Step.done{+rs, +m}:
-          {==}
-        case Wa.Wasm.Step.trap{+m}:
-          {==}
+def stepped.more(+k: Nat, +g: Nat, +ts: List<&2, Wa.Wasm.Type>, +fs: List<&2, Wa.Wasm.Func>, st: Wa.Wasm.Step,
+  +callers: List<&2, Wa.Wasm.Frame>,
+  ih: @frs: List<&2, Wa.Wasm.Frame> -> @mm: Wa.Wasm.Memory -> CM(Wa.Wasm.call.go(k, ts, fs, frs, mm), Wa.Wasm.call.go(Nat.add(k, g), ts, fs, frs, mm))
+) -> CM(Wa.Wasm.call.stepped(st, callers, frs => mm => Wa.Wasm.call.go(k, ts, fs, frs, mm)),
+        Wa.Wasm.call.stepped(st, callers, frs => mm => Wa.Wasm.call.go(Nat.add(k, g), ts, fs, frs, mm))):
+  match st:
+    case Wa.Wasm.Step.next{+fr, +m}:
+      CM.plus(Wa.Wasm.call.go(k, ts, fs, Con{fr, callers}, m), Wa.Wasm.call.go(Nat.add(k, g), ts, fs, Con{fr, callers}, m), ih(Con{fr, callers}, m))
+    case Wa.Wasm.Step.call{+callee, +caller, +m}:
+      +frs = {Con{callee, Con{caller, callers}} : List<&2, Wa.Wasm.Frame>}
+      CM.plus(Wa.Wasm.call.go(k, ts, fs, frs, m), Wa.Wasm.call.go(Nat.add(k, g), ts, fs, frs, m), ih(frs, m))
+    case Wa.Wasm.Step.done{+rs, +m}:
+      return.more(k, g, ts, fs, rs, callers, m, ih)
+    case Wa.Wasm.Step.trap{+m}:
+      {==}
 
-def go.more(+k: Nat, +g: Nat, +ts: List<&2, Wa.Wasm.Type>, +f: Wa.Wasm.Frame, +mem: Wa.Wasm.Memory) ->
-  CM(Wa.Wasm.call.go(k, ts, f, mem), Wa.Wasm.call.go(Nat.add(k, g), ts, f, mem)):
-  match k:
-    case 0n:
+def go.more(k: Nat, +g: Nat, +ts: List<&2, Wa.Wasm.Type>, +fs: List<&2, Wa.Wasm.Func>, frames: List<&2, Wa.Wasm.Frame>, +mem: Wa.Wasm.Memory) ->
+  CM(Wa.Wasm.call.go(k, ts, fs, frames, mem), Wa.Wasm.call.go(Nat.add(k, g), ts, fs, frames, mem)):
+  match k frames:
+    case 0n _:
       Unit{}
-    case 1n+p:
-      go.st(p, g, ts, Wa.Wasm.step(ts, f, mem))
+    case 1n+p Nil{}:
+      {==}
+    case 1n+(+p) Con{f, +callers}:
+      stepped.more(p, g, ts, fs, Wa.Wasm.step(ts, fs, f, mem), callers, frs => mm => go.more(p, g, ts, fs, frs, mm))
 
-def go.st.bound(+k: Nat, +ts: List<&2, Wa.Wasm.Type>, st: Wa.Wasm.Step) ->
-  CB(1n+k, Wa.Wasm.call.stepped(st, fr => mm => Wa.Wasm.call.go(k, ts, fr, mm))):
-  match k:
-    case 0n:
-      match st:
-        case Wa.Wasm.Step.next{+fr, +m}:
-          Unit{}
-        case Wa.Wasm.Step.done{rs, m}:
-          Unit{}
-        case Wa.Wasm.Step.trap{m}:
-          Unit{}
-    case 1n+p:
-      match st:
-        case Wa.Wasm.Step.next{+fr, +m}:
-          CB.plus(1n+p, Wa.Wasm.call.go(1n+p, ts, fr, m), go.st.bound(p, ts, Wa.Wasm.step(ts, fr, m)))
-        case Wa.Wasm.Step.done{rs, m}:
-          Unit{}
-        case Wa.Wasm.Step.trap{m}:
-          Unit{}
+def return.bound(+k: Nat, +ts: List<&2, Wa.Wasm.Type>, +fs: List<&2, Wa.Wasm.Func>, +rs: List<&2, U32>,
+  callers: List<&2, Wa.Wasm.Frame>, +m: Wa.Wasm.Memory,
+  ih: @frs: List<&2, Wa.Wasm.Frame> -> @mm: Wa.Wasm.Memory -> CB(k, Wa.Wasm.call.go(k, ts, fs, frs, mm))
+) -> CB(1n+k, Wa.Wasm.call.return(rs, callers, m, frs => mm => Wa.Wasm.call.go(k, ts, fs, frs, mm))):
+  match callers:
+    case Nil{}:
+      PN.le_zero(k)
+    case Con{Wa.Wasm.Frame{+code, +labels, +results, +stack, +locals}, +rest}:
+      +frs = {Con{Wa.Wasm.Frame{code, labels, results, List.append(&2, U32, List.reverse(&2, U32, rs), stack), locals}, rest} : List<&2, Wa.Wasm.Frame>}
+      CB.plus(k, Wa.Wasm.call.go(k, ts, fs, frs, m), ih(frs, m))
 
-def go.bound(+k: Nat, +ts: List<&2, Wa.Wasm.Type>, +f: Wa.Wasm.Frame, +mem: Wa.Wasm.Memory) -> CB(k, Wa.Wasm.call.go(k, ts, f, mem)):
-  match k:
-    case 0n:
+def stepped.bound(+k: Nat, +ts: List<&2, Wa.Wasm.Type>, +fs: List<&2, Wa.Wasm.Func>, st: Wa.Wasm.Step,
+  +callers: List<&2, Wa.Wasm.Frame>,
+  ih: @frs: List<&2, Wa.Wasm.Frame> -> @mm: Wa.Wasm.Memory -> CB(k, Wa.Wasm.call.go(k, ts, fs, frs, mm))
+) -> CB(1n+k, Wa.Wasm.call.stepped(st, callers, frs => mm => Wa.Wasm.call.go(k, ts, fs, frs, mm))):
+  match st:
+    case Wa.Wasm.Step.next{+fr, +m}:
+      CB.plus(k, Wa.Wasm.call.go(k, ts, fs, Con{fr, callers}, m), ih(Con{fr, callers}, m))
+    case Wa.Wasm.Step.call{+callee, +caller, +m}:
+      +frs = {Con{callee, Con{caller, callers}} : List<&2, Wa.Wasm.Frame>}
+      CB.plus(k, Wa.Wasm.call.go(k, ts, fs, frs, m), ih(frs, m))
+    case Wa.Wasm.Step.done{+rs, +m}:
+      return.bound(k, ts, fs, rs, callers, m, ih)
+    case Wa.Wasm.Step.trap{+m}:
       Unit{}
-    case 1n+p:
-      go.st.bound(p, ts, Wa.Wasm.step(ts, f, mem))
 
-def call.more(+k: Nat, +g: Nat, +ts: List<&2, Wa.Wasm.Type>, +q: Nat, func: Wa.Wasm.Func, +args: List<&2, U32>, +mem: Wa.Wasm.Memory) ->
-  CM(Wa.Wasm.call(k, ts, q, func, args, mem), Wa.Wasm.call(Nat.add(k, g), ts, q, func, args, mem)):
+def go.bound(k: Nat, +ts: List<&2, Wa.Wasm.Type>, +fs: List<&2, Wa.Wasm.Func>, frames: List<&2, Wa.Wasm.Frame>, +mem: Wa.Wasm.Memory) ->
+  CB(k, Wa.Wasm.call.go(k, ts, fs, frames, mem)):
+  match k frames:
+    case 0n _:
+      Unit{}
+    case 1n+p Nil{}:
+      Unit{}
+    case 1n+(+p) Con{f, +callers}:
+      stepped.bound(p, ts, fs, Wa.Wasm.step(ts, fs, f, mem), callers, frs => mm => go.bound(p, ts, fs, frs, mm))
+
+def call.more(+k: Nat, +g: Nat, +ts: List<&2, Wa.Wasm.Type>, +fs: List<&2, Wa.Wasm.Func>, +q: Nat, func: Wa.Wasm.Func, +args: List<&2, U32>, +mem: Wa.Wasm.Memory) ->
+  CM(Wa.Wasm.call(k, ts, fs, q, func, args, mem), Wa.Wasm.call(Nat.add(k, g), ts, fs, q, func, args, mem)):
   match func:
     case Wa.Wasm.Func{a, +n, +body}:
-      go.more(k, g, ts, Wa.Wasm.Frame{body, Nil{}, q, Nil{}, List.append(&2, U32, args, List.replicate(U32, n, 0))}, mem)
+      go.more(k, g, ts, fs, [Wa.Wasm.Frame{body, Nil{}, q, Nil{}, List.append(&2, U32, args, List.replicate(U32, n, 0))}], mem)
 
-def call.bound(+k: Nat, +ts: List<&2, Wa.Wasm.Type>, +q: Nat, func: Wa.Wasm.Func, +args: List<&2, U32>, +mem: Wa.Wasm.Memory) ->
-  CB(k, Wa.Wasm.call(k, ts, q, func, args, mem)):
+def call.bound(+k: Nat, +ts: List<&2, Wa.Wasm.Type>, +fs: List<&2, Wa.Wasm.Func>, +q: Nat, func: Wa.Wasm.Func, +args: List<&2, U32>, +mem: Wa.Wasm.Memory) ->
+  CB(k, Wa.Wasm.call(k, ts, fs, q, func, args, mem)):
   match func:
     case Wa.Wasm.Func{a, +n, +body}:
-      go.bound(k, ts, Wa.Wasm.Frame{body, Nil{}, q, Nil{}, List.append(&2, U32, args, List.replicate(U32, n, 0))}, mem)
+      go.bound(k, ts, fs, [Wa.Wasm.Frame{body, Nil{}, q, Nil{}, List.append(&2, U32, args, List.replicate(U32, n, 0))}], mem)
 
 # Invocations
 # -----------
@@ -233,57 +252,57 @@ def invoked.bound(-k: Nat, c: Wa.Wasm.Call, h: CB(k, c), -module: Wa.Wasm.Module
     case Wa.Wasm.Call.not_done{}:
       h
 
-def arity.more(ok: Bool, +ts: List<&2, Wa.Wasm.Type>, +q: Nat, +fn: Wa.Wasm.Func, +k: Nat, +g: Nat, +args: List<&2, U32>, +mem: Wa.Wasm.Memory, +module: Wa.Wasm.Module) ->
-  IM(Wa.Wasm.invoke.arity(ok, ts, q, fn, k, args, mem, module), Wa.Wasm.invoke.arity(ok, ts, q, fn, Nat.add(k, g), args, mem, module)):
+def arity.more(ok: Bool, +ts: List<&2, Wa.Wasm.Type>, +fs: List<&2, Wa.Wasm.Func>, +q: Nat, +fn: Wa.Wasm.Func, +k: Nat, +g: Nat, +args: List<&2, U32>, +mem: Wa.Wasm.Memory, +module: Wa.Wasm.Module) ->
+  IM(Wa.Wasm.invoke.arity(ok, ts, fs, q, fn, k, args, mem, module), Wa.Wasm.invoke.arity(ok, ts, fs, q, fn, Nat.add(k, g), args, mem, module)):
   match ok:
     case True{}:
-      invoked.more(Wa.Wasm.call(k, ts, q, fn, args, mem), Wa.Wasm.call(Nat.add(k, g), ts, q, fn, args, mem), call.more(k, g, ts, q, fn, args, mem), module)
+      invoked.more(Wa.Wasm.call(k, ts, fs, q, fn, args, mem), Wa.Wasm.call(Nat.add(k, g), ts, fs, q, fn, args, mem), call.more(k, g, ts, fs, q, fn, args, mem), module)
     case False{}:
       {==}
 
-def arity.bound(ok: Bool, +ts: List<&2, Wa.Wasm.Type>, +q: Nat, +fn: Wa.Wasm.Func, +k: Nat, +args: List<&2, U32>, +mem: Wa.Wasm.Memory, +module: Wa.Wasm.Module) ->
-  IB(k, Wa.Wasm.invoke.arity(ok, ts, q, fn, k, args, mem, module)):
+def arity.bound(ok: Bool, +ts: List<&2, Wa.Wasm.Type>, +fs: List<&2, Wa.Wasm.Func>, +q: Nat, +fn: Wa.Wasm.Func, +k: Nat, +args: List<&2, U32>, +mem: Wa.Wasm.Memory, +module: Wa.Wasm.Module) ->
+  IB(k, Wa.Wasm.invoke.arity(ok, ts, fs, q, fn, k, args, mem, module)):
   match ok:
     case True{}:
-      invoked.bound(k, Wa.Wasm.call(k, ts, q, fn, args, mem), call.bound(k, ts, q, fn, args, mem), module)
+      invoked.bound(k, Wa.Wasm.call(k, ts, fs, q, fn, args, mem), call.bound(k, ts, fs, q, fn, args, mem), module)
     case False{}:
       Unit{}
 
-def typed.more(t: Maybe<&2, Wa.Wasm.Type>, +ts: List<&2, Wa.Wasm.Type>, +fn: Wa.Wasm.Func, +k: Nat, +g: Nat, +args: List<&2, U32>, +mem: Wa.Wasm.Memory, +module: Wa.Wasm.Module) ->
-  IM(Wa.Wasm.invoke.typed(t, ts, fn, k, args, mem, module), Wa.Wasm.invoke.typed(t, ts, fn, Nat.add(k, g), args, mem, module)):
+def typed.more(t: Maybe<&2, Wa.Wasm.Type>, +ts: List<&2, Wa.Wasm.Type>, +fs: List<&2, Wa.Wasm.Func>, +fn: Wa.Wasm.Func, +k: Nat, +g: Nat, +args: List<&2, U32>, +mem: Wa.Wasm.Memory, +module: Wa.Wasm.Module) ->
+  IM(Wa.Wasm.invoke.typed(t, ts, fs, fn, k, args, mem, module), Wa.Wasm.invoke.typed(t, ts, fs, fn, Nat.add(k, g), args, mem, module)):
   match t:
     case None{}:
       {==}
     case Some{Wa.Wasm.Type{+p, +q}}:
-      arity.more(Nat.is_eq(p, List.length(&2, U32, args)), ts, q, fn, k, g, args, mem, module)
+      arity.more(Nat.is_eq(p, List.length(&2, U32, args)), ts, fs, q, fn, k, g, args, mem, module)
 
-def found.more(fm: Maybe<&2, Wa.Wasm.Func>, +ts: List<&2, Wa.Wasm.Type>, +k: Nat, +g: Nat, +args: List<&2, U32>, +mem: Wa.Wasm.Memory, +module: Wa.Wasm.Module) ->
-  IM(Wa.Wasm.invoke.found(fm, ts, k, args, mem, module), Wa.Wasm.invoke.found(fm, ts, Nat.add(k, g), args, mem, module)):
+def found.more(fm: Maybe<&2, Wa.Wasm.Func>, +ts: List<&2, Wa.Wasm.Type>, +fs: List<&2, Wa.Wasm.Func>, +k: Nat, +g: Nat, +args: List<&2, U32>, +mem: Wa.Wasm.Memory, +module: Wa.Wasm.Module) ->
+  IM(Wa.Wasm.invoke.found(fm, ts, fs, k, args, mem, module), Wa.Wasm.invoke.found(fm, ts, fs, Nat.add(k, g), args, mem, module)):
   match fm:
     case None{}:
       {==}
     case Some{fn}:
       match fn:
         case Wa.Wasm.Func{+x, +n, +body}:
-          typed.more(Wa.Wasm.type.at(ts, x), ts, Wa.Wasm.Func{x, n, body}, k, g, args, mem, module)
+          typed.more(Wa.Wasm.type.at(ts, x), ts, fs, Wa.Wasm.Func{x, n, body}, k, g, args, mem, module)
 
-def typed.bound(t: Maybe<&2, Wa.Wasm.Type>, +ts: List<&2, Wa.Wasm.Type>, +fn: Wa.Wasm.Func, +k: Nat, +args: List<&2, U32>, +mem: Wa.Wasm.Memory, +module: Wa.Wasm.Module) ->
-  IB(k, Wa.Wasm.invoke.typed(t, ts, fn, k, args, mem, module)):
+def typed.bound(t: Maybe<&2, Wa.Wasm.Type>, +ts: List<&2, Wa.Wasm.Type>, +fs: List<&2, Wa.Wasm.Func>, +fn: Wa.Wasm.Func, +k: Nat, +args: List<&2, U32>, +mem: Wa.Wasm.Memory, +module: Wa.Wasm.Module) ->
+  IB(k, Wa.Wasm.invoke.typed(t, ts, fs, fn, k, args, mem, module)):
   match t:
     case None{}:
       Unit{}
     case Some{Wa.Wasm.Type{+p, +q}}:
-      arity.bound(Nat.is_eq(p, List.length(&2, U32, args)), ts, q, fn, k, args, mem, module)
+      arity.bound(Nat.is_eq(p, List.length(&2, U32, args)), ts, fs, q, fn, k, args, mem, module)
 
-def found.bound(fm: Maybe<&2, Wa.Wasm.Func>, +ts: List<&2, Wa.Wasm.Type>, +k: Nat, +args: List<&2, U32>, +mem: Wa.Wasm.Memory, +module: Wa.Wasm.Module) ->
-  IB(k, Wa.Wasm.invoke.found(fm, ts, k, args, mem, module)):
+def found.bound(fm: Maybe<&2, Wa.Wasm.Func>, +ts: List<&2, Wa.Wasm.Type>, +fs: List<&2, Wa.Wasm.Func>, +k: Nat, +args: List<&2, U32>, +mem: Wa.Wasm.Memory, +module: Wa.Wasm.Module) ->
+  IB(k, Wa.Wasm.invoke.found(fm, ts, fs, k, args, mem, module)):
   match fm:
     case None{}:
       Unit{}
     case Some{fn}:
       match fn:
         case Wa.Wasm.Func{+x, +n, +body}:
-          typed.bound(Wa.Wasm.type.at(ts, x), ts, Wa.Wasm.Func{x, n, body}, k, args, mem, module)
+          typed.bound(Wa.Wasm.type.at(ts, x), ts, fs, Wa.Wasm.Func{x, n, body}, k, args, mem, module)
 
 def invoke.more(+k: Nat, +g: Nat, inst: Wa.Wasm.Instance, +name: List<&2, Word(8n)>, +args: List<&2, U32>) ->
   IM(Wa.Wasm.invoke(k, inst, name, args), Wa.Wasm.invoke(Nat.add(k, g), inst, name, args)):
@@ -291,7 +310,7 @@ def invoke.more(+k: Nat, +g: Nat, inst: Wa.Wasm.Instance, +name: List<&2, Word(8
     case Wa.Wasm.Instance{module, +mem}:
       match module:
         case Wa.Wasm.Module{+ts, +fs, +memory, +es, +seg}:
-          found.more(Wa.Wasm.export.func(fs, es, name), ts, k, g, args, mem, Wa.Wasm.Module{ts, fs, memory, es, seg})
+          found.more(Wa.Wasm.export.func(fs, es, name), ts, fs, k, g, args, mem, Wa.Wasm.Module{ts, fs, memory, es, seg})
 
 def invoke.bound(+k: Nat, inst: Wa.Wasm.Instance, +name: List<&2, Word(8n)>, +args: List<&2, U32>) ->
   IB(k, Wa.Wasm.invoke(k, inst, name, args)):
@@ -299,7 +318,7 @@ def invoke.bound(+k: Nat, inst: Wa.Wasm.Instance, +name: List<&2, Word(8n)>, +ar
     case Wa.Wasm.Instance{module, +mem}:
       match module:
         case Wa.Wasm.Module{+ts, +fs, +memory, +es, +seg}:
-          found.bound(Wa.Wasm.export.func(fs, es, name), ts, k, args, mem, Wa.Wasm.Module{ts, fs, memory, es, seg})
+          found.bound(Wa.Wasm.export.func(fs, es, name), ts, fs, k, args, mem, Wa.Wasm.Module{ts, fs, memory, es, seg})
 
 # The host
 # --------

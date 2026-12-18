@@ -1,28 +1,30 @@
 # compiler: layer B3, the heap of the machine
 # ===========================================
 #
-# What the cells of a run (Machine/impl.bend) hold, in terms: one view, one
-# footprint, one heap invariant. The view V.tm reads a cell as a term at a
-# binder depth d, and checks each node as it reads it: a term's tag, no BUILD
-# bit, fv as its parts give it, DATA iff Term.is_data, VALUE only on a value,
+# The cells of a run (Machine/impl.bend) hold terms in 4-field cells (f0..f3):
+# one view, one footprint, one heap invariant. The view V.tm reads a cell as a
+# term at a binder depth d, and checks each node as it reads it: a term's tag
+# (0..22; 19..22 are compact Word/U32/Nat/Con values; Mat/Eql/Rwt use a second
+# auxiliary cell of tag 23 T.pair or 24 T.rwt_pf), no BUILD bit, fv as its parts
+# give it, DATA iff Term.is_data, VALUE only on a value (and always on T.con),
 # the parts of a STATIC cell STATIC and no poison among them, the name of a
-# label or a λ-match as the first of its number in the image's names, the
-# body of a Ref where the image places it. A poison cell (a Var whose fv is 0)
-# reads as Var{d}: the canonical free variable (canon/spec.bend), so that a
-# copy may share it at any depth. Its footprint V.cells is the cells that it
-# reads; a heap that agrees on their fields 0, 2, 3 and 4 gives the same view
+# label or a λ-match as the first of its number in the image's names, the body
+# and prim id of a Ref where the image places it. A poison cell (a Var whose fv
+# is 0) reads as Var{d}: the canonical free variable (canon/spec.bend), so that
+# a copy may share it at any depth. Its footprint V.cells is the cells that it
+# reads; a heap that agrees on their fields 0, 2 and 3 gives the same view
 # (view.frame).
 #
 # The heap invariant H says, of the live cells L, the owned roots rs (a cell,
 # its depth, its term), the frames fs (from the register sp) and the chains
-# of argument cells chs: the own cells are L and the free list, each once;
-# each live term cell counts its pointers exactly (from the live cells' fields
-# of the table's mask, and from the roots); each pointer of a live cell goes
-# to a live cell or to a STATIC cell of the image; each root, frame and chain
-# reads as its terms, at their depths, with no real variable free there; each
-# live cell is STATIC or a node of what they hold; the image is intact
-# (ImgOK); and the run has no output yet. Ownership is physical: it follows
-# the pointers in the cells, never the lists rs, fs or chs.
+# of argument cells chs: the own cells are L and the free list (from St.free),
+# each once; each live term/aux cell (tags 0..24) counts its pointers exactly
+# (from the live cells' fields of the table's mask, and from the roots); each
+# pointer of a live cell goes to a live cell or to a STATIC cell of the image;
+# each root, frame and chain reads as its terms, at their depths, with no real
+# variable free there; each live cell is STATIC or a node of what they hold;
+# the image is intact (ImgOK); and the run has no output yet. Ownership is
+# physical: it follows the pointers in the cells, never the lists rs, fs or chs.
 
 import Base
 import ../../../Shared/shared.bend as Sd
@@ -36,6 +38,7 @@ import ../logic/spec.bend as Lg
 import ../header/spec.bend as Hs
 import ../canon/spec.bend as C
 import ../am/spec.bend as A
+import ../../Codegen/impl.bend as Cg
 
 # Types
 # -----
@@ -114,7 +117,7 @@ def V.img(x: Cx, +m: Cr.Cir.Cells, +c: U32) -> Bool:
 # (Tbl.mask), less the fields still to copy while it is BUILD
 def V.mask(+m: Cr.Cir.Cells, +c: U32) -> U32:
   Bool.pick(U32, Fl(m, c, Mc.F.build()),
-    U32.and(Hs.Tbl.mask(Tg(m, c)), U32.not(U32.shrn(U32.and(Fd(0n, m, c), 57344), 13n))), Hs.Tbl.mask(Tg(m, c)))
+    U32.and(Hs.Tbl.mask(Tg(m, c)), U32.not(U32.shrn(U32.and(Fd(0n, m, c), 24576), 13n))), Hs.Tbl.mask(Tg(m, c)))
 
 def V.opt(+b: U32, v: U32, +rest: List<&2, U32>) -> List<&2, U32>:
   Bool.pick(List<&2, U32>, U32.is_zero(b), rest, Con{v, rest})
@@ -122,17 +125,15 @@ def V.opt(+b: U32, v: U32, +rest: List<&2, U32>) -> List<&2, U32>:
 # the counted pointers of the cell c, in the order of its fields
 def Ptrs(+m: Cr.Cir.Cells, +c: U32) -> List<&2, U32>:
   +mk = V.mask(m, c)
-  V.opt(U32.and(mk, 1), Fd(2n, m, c), V.opt(U32.and(mk, 2), Fd(3n, m, c), V.opt(U32.and(mk, 4), Fd(4n, m, c), [])))
+  V.opt(U32.and(mk, 1), Fd(2n, m, c), V.opt(U32.and(mk, 2), Fd(3n, m, c), []))
 
-# the mask's bit of the field k (2, 3 or 4); 0 for any other field
+# the mask's bit of the field k (2 or 3); 0 for any other field
 def V.bit(k: Nat) -> U32:
   match k:
     case 2n:
       1
     case 3n:
       2
-    case 4n:
-      4
     case _:
       0
 
@@ -202,11 +203,48 @@ def V.enu(inside: Bool, r: Maybe<&2, Bk.Term>) -> Maybe<&2, Bk.Term>:
     case _ _:
       None{}
 
-# the term of the cell c by its tag tag and quantity q, at the depth d; r2,
-# r3 and r4 read the parts in fields 2, 3 and 4 at a depth; none for a cell
-# that is no term
+# a Word(n) term from the n lowest bits of v (LSB-first), matching Pg.Program.word
+def V.word(n: Nat, +v: U32) -> Bk.Term:
+  match n:
+    case 0n:
+      Pg.Program.ctor(Pg.Program.name.wnil(), [])
+    case 1n+p:
+      Pg.Program.ctor(Pg.Program.name.wcon(), [Pg.Program.bit(U32.is_ne(U32.and(v, 1), 0)), V.word(p, U32.shrn(v, 1n))])
+
+# a U32 term from its 32-bit value v
+def V.u32(+v: U32) -> Bk.Term:
+  Pg.Program.ctor(Mc.Img.name.u32(), [V.word(32n, v)])
+
+# a Nat term from n
+def V.nat(n: Nat) -> Bk.Term:
+  match n:
+    case 0n:
+      Pg.Program.ctor(Mc.Img.name.zero(), [])
+    case 1n+p:
+      Pg.Program.ctor(Mc.Img.name.succ(), [V.nat(p)])
+
+# a List.Con term from head h and tail tl
+def V.con(h: Bk.Term, tl: Bk.Term) -> Bk.Term:
+  Pg.Program.ctor(Pg.Program.name.con(), [h, tl])
+
+# a T.word cell's width w and bits v are valid: w <= 32 and all bits above w are 0
+def V.word.ok(+w: U32, +v: U32) -> Bool:
+  U32.is_le(w, 32) && U32.is_zero(U32.shrn(v, U32.to_nat(w)))
+
+def V.bind(r: Maybe<&2, Bk.Term>, k: Bk.Term -> Maybe<&2, Bk.Term>) -> Maybe<&2, Bk.Term>:
+  match r:
+    case Some{a}:
+      k(a)
+    case None{}:
+      None{}
+
+# the term of the cell c by its tag tag and quantity q, at the depth d; r2 and
+# r3 read the parts in fields 2 and 3 at a depth; r3p reads the auxiliary pair
+# cell in field 3 (T.pair for Mat/Eql, T.rwt_pf for Rwt); none for a cell that
+# is no term
 def V.build(tag: Nat, +x: Cx, +m: Cr.Cir.Cells, +c: U32, +d: Nat, q: Bk.Quan, r2: Nat -> Maybe<&2, Bk.Term>,
-  r3: Nat -> Maybe<&2, Bk.Term>, r4: Nat -> Maybe<&2, Bk.Term>) -> Maybe<&2, Bk.Term>:
+  r3: Nat -> Maybe<&2, Bk.Term>,
+  r3p: U32 -> Nat -> Nat -> (Bk.Term -> Bk.Term -> Maybe<&2, Bk.Term>) -> Maybe<&2, Bk.Term>) -> Maybe<&2, Bk.Term>:
   match tag:
     case 0n:
       Some{Bk.Term.Var{Bool.pick(Nat, U32.is_zero(Fv(m, c)), d, U32.to_nat(Fd(2n, m, c)))}}
@@ -237,15 +275,24 @@ def V.build(tag: Nat, +x: Cx, +m: Cr.Cir.Cells, +c: U32, +d: Nat, q: Bk.Quan, r2
     case 13n:
       V.lab(V.name(Cx.ks(x), Fd(2n, m, c)))
     case 14n:
-      V.mat(V.name(Cx.ks(x), Fd(2n, m, c)), r3(d), r4(d))
+      r3p(Mc.T.pair(), d, d, h => ml => V.mat(V.name(Cx.ks(x), Fd(2n, m, c)), Some{h}, Some{ml}))
     case 15n:
       Some{Bk.Term.Efq{}}
     case 16n:
-      V.mk3(a => b => t => Bk.Term.Eql{a, b, t}, r2(d), r3(d), r4(d))
+      V.bind(r2(d), a => r3p(Mc.T.pair(), d, d, b => u => Some{Bk.Term.Eql{a, b, u}}))
     case 17n:
       Some{Bk.Term.Rfl{}}
     case 18n:
-      V.mk3(a => b => t => Bk.Term.Rwt{a, b, t}, r2(d), r3(2n+d), r4(d))
+      V.bind(r2(d), e => r3p(Mc.T.rwt_pf(), 2n+d, d, P => f => Some{Bk.Term.Rwt{e, P, f}}))
+    case 19n:
+      Bool.pick(Maybe<&2, Bk.Term>, V.word.ok(Fd(2n, m, c), Fd(3n, m, c)),
+        Some{V.word(U32.to_nat(Fd(2n, m, c)), Fd(3n, m, c))}, None{})
+    case 20n:
+      Some{V.u32(Fd(2n, m, c))}
+    case 21n:
+      Some{V.nat(U32.to_nat(Fd(2n, m, c)))}
+    case 22n:
+      V.mk2(h => tl => V.con(h, tl), r2(d), r3(d))
     case _:
       None{}
 
@@ -258,9 +305,9 @@ def V.fv.kid(+m: Cr.Cir.Cells, +c: U32, +k: Nat, +bit: U32) -> U32:
   Bool.pick(U32, U32.is_zero(U32.and(Hs.Tbl.mask(Tg(m, c)), bit)), 0,
     Mc.Img.down(Fv(m, Fd(k, m, c)), U32.from_nat(Hs.Tbl.bind(Tg(m, c), k))))
 
-# fv as the parts of the cell c give it (M.finish, Img.go)
+# fv as the parts of the cell c give it (Fn.copy.finish, Img.go)
 def V.fv.kids(+m: Cr.Cir.Cells, +c: U32) -> U32:
-  U32.max(V.fv.kid(m, c, 2n, 1), U32.max(V.fv.kid(m, c, 3n, 2), V.fv.kid(m, c, 4n, 4)))
+  U32.max(V.fv.kid(m, c, 2n, 1), V.fv.kid(m, c, 3n, 2))
 
 # the fv of the cell c is right: a poison cell has 0, a real Var its index's,
 # any other cell its parts'
@@ -281,6 +328,19 @@ def V.st.ok(+m: Cr.Cir.Cells, +c: U32) -> Bool:
   Bool.not(Fl(m, c, Mc.F.static())) ||
     (V.all.static(Ptrs(m, c), m) && (Bool.not(U32.is_zero(Tg(m, c))) || Bool.not(U32.is_zero(Fv(m, c)))))
 
+# checks of an auxiliary pair cell p (T.pair for Mat/Eql, T.rwt_pf for Rwt)
+def V.aux.chk(+m: Cr.Cir.Cells, +p: U32, +tg: U32) -> Bool:
+  Bool.not(U32.is_zero(p)) && U32.is_eq(Tg(m, p), tg) && Bool.not(Fl(m, p, Mc.F.build())) &&
+    V.fv.ok(m, p) && V.st.ok(m, p)
+
+def V.aux(+m: Cr.Cir.Cells, +p: U32, +tg: U32, r1: Maybe<&2, Bk.Term>, r2: Maybe<&2, Bk.Term>,
+  k: Bk.Term -> Bk.Term -> Maybe<&2, Bk.Term>) -> Maybe<&2, Bk.Term>:
+  match r1 r2:
+    case Some{a} Some{b}:
+      Bool.pick(Maybe<&2, Bk.Term>, V.aux.chk(m, p, tg), k(a, b), None{})
+    case _ _:
+      None{}
+
 # the quantity bits of a cell of the term t are its quantity's
 def V.q.ok(+q: U32, t: Bk.Term) -> Bool:
   match t:
@@ -299,15 +359,79 @@ def V.q.ok(+q: U32, t: Bk.Term) -> Bool:
     case _:
       True{}
 
-# field 2 of a cell of the term t at the depth d (n): a real Var's index (a
-# poison's term is Var{d}); a Ref's body, as the image places it; the number
-# of a label's or a λ-match's name, its first in the image's names
-def V.leaf.ok(+x: Cx, +z: Bool, +n: U32, +d: Nat, t: Bk.Term) -> Bool:
+# the codegen meta of the book ds: the meta trie that Cg.compile builds (its
+# compile_defs loop, from Img.prims)
+def CgMeta.es(+ds: List<&2, Bk.Def>) -> List<&2, Mc.Img.Def>:
+  Mc.Img.defs(ds, Mc.I.book())
+
+# CgMeta.ids and CgMeta.prims match on the book first: on an abstract book a
+# conversion stops at the call instead of hashing the known and prim names
+# (CgMeta.ids.eq and CgMeta.prims.eq unfold them)
+def CgMeta.ids(+ds: List<&2, Bk.Def>) -> Mc.Img.Trie:
+  match ds:
+    case Nil{}:
+      Mc.Img.ids(Mc.Img.known(Mc.Img.names.defs([])), 0, Mc.Img.Trie.none{})
+    case Con{+d, +rest}:
+      Mc.Img.ids(Mc.Img.known(Mc.Img.names.defs(Con{d, rest})), 0, Mc.Img.Trie.none{})
+
+def CgMeta.ids.eq(+ds: List<&2, Bk.Def>) ->
+  {CgMeta.ids(ds) == Mc.Img.ids(Mc.Img.known(Mc.Img.names.defs(ds)), 0, Mc.Img.Trie.none{}) : Mc.Img.Trie}:
+  match ds:
+    case Nil{}:
+      {==}
+    case Con{+d, +rest}:
+      {==}
+
+def CgMeta.refs(+ds: List<&2, Bk.Def>) -> Mc.Img.Trie:
+  Mc.Img.refs(CgMeta.es(ds), Mc.Img.Trie.none{})
+
+def CgMeta.rc(+ds: List<&2, Bk.Def>) -> Mc.Img.Trie:
+  Cg.Cg.ref_scan.defs(ds, CgMeta.es(ds), Mc.Img.Trie.none{})
+
+def CgMeta.prims(+ds: List<&2, Bk.Def>) -> Mc.Img.Trie:
+  match ds:
+    case Nil{}:
+      Mc.Img.prims([], CgMeta.refs([]))
+    case Con{+d, +rest}:
+      Mc.Img.prims(Con{d, rest}, CgMeta.refs(Con{d, rest}))
+
+def CgMeta.prims.eq(+ds: List<&2, Bk.Def>) -> {CgMeta.prims(ds) == Mc.Img.prims(ds, CgMeta.refs(ds)) : Mc.Img.Trie}:
+  match ds:
+    case Nil{}:
+      {==}
+    case Con{+d, +rest}:
+      {==}
+
+# field 3 of a Ref{k} cell: low 8 bits are 0 or Img.prims' id for k; the bits
+# above them (codegen meta) are free
+# It reads the prims through CgMeta.prims, which matches on the book first: on
+# an abstract book a conversion never hashes the prim names (V.ref.prim.unf
+# gives the Img.prims form)
+def V.ref.prim(+x: Cx, +n3: U32, k: List<&2, Word(8n)>) -> Bool:
+  +p = U32.and(n3, 255)
+  U32.is_zero(p) || U32.is_eq(p, Mc.Img.trie.find(CgMeta.prims(Cx.ds(x)), k))
+
+def V.prims.eq(+ds: List<&2, Bk.Def>) ->
+  {CgMeta.prims(ds) == Mc.Img.prims(ds, Mc.Img.refs(Mc.Img.defs(ds, Mc.I.book()), Mc.Img.Trie.none{})) : Mc.Img.Trie}:
+  +e2 : {CgMeta.refs(ds) == Mc.Img.refs(Mc.Img.defs(ds, Mc.I.book()), Mc.Img.Trie.none{}) : Mc.Img.Trie} = {==}
+  %e2 : {CgMeta.prims(ds) == Mc.Img.prims(ds, _) : Mc.Img.Trie}
+  CgMeta.prims.eq(ds)
+
+def V.ref.prim.unf(+x: Cx, +n3: U32, +k: List<&2, Word(8n)>) ->
+  {V.ref.prim(x, n3, k) == (U32.is_zero(U32.and(n3, 255)) || U32.is_eq(U32.and(n3, 255),
+    Mc.Img.trie.find(Mc.Img.prims(Cx.ds(x), Mc.Img.refs(Mc.Img.defs(Cx.ds(x), Mc.I.book()), Mc.Img.Trie.none{})), k))) : Bool}:
+  %V.prims.eq(Cx.ds(x)) : {V.ref.prim(x, n3, k) == (U32.is_zero(U32.and(n3, 255)) || U32.is_eq(U32.and(n3, 255), Mc.Img.trie.find(_, k))) : Bool}
+  {==}
+
+# fields 2 (n) and 3 (n3) of a cell of the term t at the depth d: a real Var's
+# index (a poison's term is Var{d}); a Ref's body and prim id; the number of a
+# label's or a λ-match's name, its first in the image's names
+def V.leaf.ok(+x: Cx, +z: Bool, +n: U32, +n3: U32, +d: Nat, t: Bk.Term) -> Bool:
   match t:
     case Bk.Term.Var{+i}:
       Bool.pick(Bool, z, Nat.is_eq(i, d), Nat.is_eq(i, U32.to_nat(n)))
-    case Bk.Term.Ref{k}:
-      U32.is_eq(n, Mc.Img.ref(Mc.Img.defs(Cx.ds(x), Mc.I.book()), k))
+    case Bk.Term.Ref{+k}:
+      U32.is_eq(n, Mc.Img.ref(Mc.Img.defs(Cx.ds(x), Mc.I.book()), k)) && V.ref.prim(x, n3, k)
     case Bk.Term.Lab{k}:
       U32.is_eq(n, Mc.Img.id(Cx.ks(x), k, 0))
     case Bk.Term.Mat{k, _, _}:
@@ -318,8 +442,9 @@ def V.leaf.ok(+x: Cx, +z: Bool, +n: U32, +d: Nat, t: Bk.Term) -> Bool:
 # the checks of the cell c as a node of the term t, read at the depth d
 def V.chk(+x: Cx, +m: Cr.Cir.Cells, +c: U32, +d: Nat, +t: Bk.Term) -> Bool:
   Bool.not(Fl(m, c, Mc.F.build())) && V.beq(Fl(m, c, Mc.F.data()), El.Term.is_data(t)) &&
-    (Bool.not(Fl(m, c, Mc.F.value())) || El.Eval.vals(Cx.ds(x), t, False{})) && V.q.ok(Qn(m, c), t) &&
-    V.leaf.ok(x, U32.is_zero(Fv(m, c)), Fd(2n, m, c), d, t) && V.fv.ok(m, c) && V.st.ok(m, c)
+    (Bool.not(Fl(m, c, Mc.F.value())) || El.Eval.vals(Cx.ds(x), t, False{})) &&
+    (Bool.not(U32.is_eq(Tg(m, c), Mc.T.con())) || Fl(m, c, Mc.F.value())) && V.q.ok(Qn(m, c), t) &&
+    V.leaf.ok(x, U32.is_zero(Fv(m, c)), Fd(2n, m, c), Fd(3n, m, c), d, t) && V.fv.ok(m, c) && V.st.ok(m, c)
 
 def V.keep(zero: Bool, r: Maybe<&2, Bk.Term>, +x: Cx, +m: Cr.Cir.Cells, +c: U32, +d: Nat) -> Maybe<&2, Bk.Term>:
   match zero r:
@@ -335,10 +460,20 @@ def V.tm(g: Nat, +x: Cx, +m: Cr.Cir.Cells, +c: U32, +d: Nat) -> Maybe<&2, Bk.Ter
   match g:
     case 0n:
       None{}
-    case 1n++f:
+    case 1n:
       V.keep(U32.is_zero(c),
-        V.build(U32.to_nat(Tg(m, c)), x, m, c, d, V.quan(Qn(m, c)), e => V.tm(f, x, m, Fd(2n, m, c), e),
-          e => V.tm(f, x, m, Fd(3n, m, c), e), e => V.tm(f, x, m, Fd(4n, m, c), e)),
+        V.build(U32.to_nat(Tg(m, c)), x, m, c, d, V.quan(Qn(m, c)),
+          e => None{},
+          e => None{},
+          tg => d1 => d2 => k => None{}),
+        x, m, c, d)
+    case 2n++f2:
+      +p = Fd(3n, m, c)
+      V.keep(U32.is_zero(c),
+        V.build(U32.to_nat(Tg(m, c)), x, m, c, d, V.quan(Qn(m, c)),
+          e => V.tm(1n+f2, x, m, Fd(2n, m, c), e),
+          e => V.tm(1n+f2, x, m, p, e),
+          tg => d1 => d2 => k => V.aux(m, p, tg, V.tm(f2, x, m, Fd(2n, m, p), d1), V.tm(f2, x, m, Fd(3n, m, p), d2), k)),
         x, m, c, d)
 
 # V.tm with the levels of the state: next is enough, as the cells that a
@@ -365,9 +500,9 @@ def V.cells(g: Nat, +m: Cr.Cir.Cells, +c: U32) -> List<&2, U32>:
     case 1n++f:
       +mk = V.mask(m, c)
       Con{c, V.app(U32.and(mk, 1), V.cells(f, m, Fd(2n, m, c)),
-        V.app(U32.and(mk, 2), V.cells(f, m, Fd(3n, m, c)), V.app(U32.and(mk, 4), V.cells(f, m, Fd(4n, m, c)), [])))}
+        V.app(U32.and(mk, 2), V.cells(f, m, Fd(3n, m, c)), []))}
 
-# the term of the field k of the term t (as V.tm reads it there)
+# the term of the direct field k of the term t (excluding T.con and field 3 of Mat/Eql/Rwt)
 def V.kid(t: Bk.Term, k: Nat) -> Maybe<&2, Bk.Term>:
   match t k:
     case Bk.Term.Ann{a, _} 2n:
@@ -404,24 +539,52 @@ def V.kid(t: Bk.Term, k: Nat) -> Maybe<&2, Bk.Term>:
       Some{b}
     case Bk.Term.Prj{a} 2n:
       Some{a}
-    case Bk.Term.Mat{_, a, _} 3n:
-      Some{a}
-    case Bk.Term.Mat{_, _, b} 4n:
-      Some{b}
     case Bk.Term.Eql{a, _, _} 2n:
       Some{a}
-    case Bk.Term.Eql{_, b, _} 3n:
-      Some{b}
-    case Bk.Term.Eql{_, _, c} 4n:
-      Some{c}
     case Bk.Term.Rwt{a, _, _} 2n:
       Some{a}
-    case Bk.Term.Rwt{_, b, _} 3n:
-      Some{b}
-    case Bk.Term.Rwt{_, _, c} 4n:
-      Some{c}
     case _ _:
       None{}
+
+# tag uses an auxiliary pair cell in field 3 (Mat, Eql, Rwt)
+def V.has_aux(+tg: U32) -> Bool:
+  U32.is_eq(tg, 14) || U32.is_eq(tg, 16) || U32.is_eq(tg, 18)
+
+# the auxiliary cell tag of a term with an auxiliary cell
+def V.aux.tag(t: Bk.Term) -> U32:
+  match t:
+    case Bk.Term.Rwt{_, _, _}:
+      Mc.T.rwt_pf()
+    case _:
+      Mc.T.pair()
+
+# the first subterm stored in the auxiliary cell (field 2)
+def V.aux.a(t: Bk.Term) -> Maybe<&2, Bk.Term>:
+  match t:
+    case Bk.Term.Mat{_, h, _}:
+      Some{h}
+    case Bk.Term.Eql{_, b, _}:
+      Some{b}
+    case Bk.Term.Rwt{_, P, _}:
+      Some{P}
+    case _:
+      None{}
+
+# the second subterm stored in the auxiliary cell (field 3)
+def V.aux.b(t: Bk.Term) -> Maybe<&2, Bk.Term>:
+  match t:
+    case Bk.Term.Mat{_, _, m}:
+      Some{m}
+    case Bk.Term.Eql{_, _, T}:
+      Some{T}
+    case Bk.Term.Rwt{_, _, f}:
+      Some{f}
+    case _:
+      None{}
+
+# normalize compact value tags (19..22) to Tup (10)
+def V.tag.of(+tg: U32) -> U32:
+  Bool.pick(U32, U32.is_le(19, tg) && U32.is_le(tg, 22), 10, tg)
 
 # the tag of the former of t (the cells' tags 0 to 18)
 def V.tag(t: Bk.Term) -> U32:
@@ -465,12 +628,12 @@ def V.tag(t: Bk.Term) -> U32:
     case Bk.Term.Rwt{_, _, _}:
       18
 
-# the cells c and the same cell of m2 have the same fields 0, 2, 3 and 4
+# the cells c and the same cell of m2 have the same fields 0, 2 and 3
 def V.same(+m: Cr.Cir.Cells, +m2: Cr.Cir.Cells, +c: U32) -> Bool:
   U32.is_eq(Fd(0n, m2, c), Fd(0n, m, c)) && U32.is_eq(Fd(2n, m2, c), Fd(2n, m, c)) &&
-    U32.is_eq(Fd(3n, m2, c), Fd(3n, m, c)) && U32.is_eq(Fd(4n, m2, c), Fd(4n, m, c))
+    U32.is_eq(Fd(3n, m2, c), Fd(3n, m, c))
 
-# m and m2 agree on the fields 0, 2, 3 and 4 of each cell of cs
+# m and m2 agree on the fields 0, 2 and 3 of each cell of cs
 def Agree(cs: List<&2, U32>, +m: Cr.Cir.Cells, +m2: Cr.Cir.Cells) -> Bool:
   match cs:
     case Nil{}:
@@ -493,22 +656,21 @@ def V.rc(g: Nat, +m: Cr.Cir.Cells, +c: U32, +d: Nat) -> Bool:
       +mk = V.mask(m, c)
       Bool.pick(Bool, U32.is_zero(Tg(m, c)), U32.is_zero(Fv(m, c)) || Nat.is_lt(U32.to_nat(Fd(2n, m, c)), d),
         V.rc.kid(U32.and(mk, 1), V.rc(f, m, Fd(2n, m, c), Nat.add(d, Hs.Tbl.bind(Tg(m, c), 2n)))) &&
-          V.rc.kid(U32.and(mk, 2), V.rc(f, m, Fd(3n, m, c), Nat.add(d, Hs.Tbl.bind(Tg(m, c), 3n)))) &&
-          V.rc.kid(U32.and(mk, 4), V.rc(f, m, Fd(4n, m, c), Nat.add(d, Hs.Tbl.bind(Tg(m, c), 4n)))))
+          V.rc.kid(U32.and(mk, 2), V.rc(f, m, Fd(3n, m, c), Nat.add(d, Hs.Tbl.bind(Tg(m, c), 3n)))))
 
 # The image
 # ---------
 #
 # What the machine reads of the image (Mc.Img.cells) for the whole run: the
-# labels of the names 0 to 9 and the constant terms of cells 1 to 15, STATIC;
-# the table by tag (cells 272 to 290); each def's body, STATIC, at its place
-# (Img.defs), read at the depth 0. Not the cache of the input's bytes (cells
-# 16 to 271): only M.input reads it, and changes it.
+# labels of the names 0 to 16 and the constant terms of cells 1 to 26, STATIC;
+# the 256 static byte cache cells (27 to 282); the table by tag (cells 283 to
+# 307); each def's body, STATIC, at its place (Img.defs, from 308), read at
+# the depth 0.
 
-# c is a cell of the image that a term of it may use: a fixed one (1 to 15)
-# or one of the bodies' (from 291)
+# c is a cell of the image that a term of it may use: a fixed/byte cell (1 to
+# 282) or one of the bodies' (from 308)
 def ImgOK.in(+x: Cx, +c: U32) -> Bool:
-  (U32.is_le(1, c) && U32.is_le(c, 15)) || (U32.is_le(Mc.I.book(), c) && U32.is_le(c, Cx.im(x)))
+  (U32.is_le(1, c) && U32.is_le(c, 282)) || (U32.is_le(Mc.I.book(), c) && U32.is_le(c, Cx.im(x)))
 
 def ImgOK.within(cs: List<&2, U32>, +x: Cx) -> Bool:
   match cs:
@@ -525,42 +687,298 @@ def ImgOK.at(+g: Nat, +x: Cx, +m: Cr.Cir.Cells, +c: U32, +t: Bk.Term) -> Bool:
 def ImgOK.lab(+g: Nat, +x: Cx, +m: Cr.Cir.Cells, +i: U32, +k: List<&2, Word(8n)>) -> Bool:
   U32.is_eq(Fd(2n, m, Mc.I.lab(i)), i) && ImgOK.at(g, x, m, Mc.I.lab(i), Bk.Term.Lab{k})
 
-# the cells 1 to 15 (Img.prefix): the labels of the machine's names 0 to 9,
-# the constants Nil, True, False and WNil, and the Ref of main
+# the cells 1 to 26 (Img.prefix): the labels of the machine's names 0 to 16,
+# the constants Nil, True, False, WNil, Zero, LT, EQ, GT, and the Ref of main
 def ImgOK.fixed(+g: Nat, +x: Cx, +m: Cr.Cir.Cells) -> Bool:
   ImgOK.lab(g, x, m, Mc.N.unit(), Pg.Program.name.unit()) && ImgOK.lab(g, x, m, Mc.N.nil(), Pg.Program.name.nil()) &&
     ImgOK.lab(g, x, m, Mc.N.con(), Pg.Program.name.con()) && ImgOK.lab(g, x, m, Mc.N.wnil(), Pg.Program.name.wnil()) &&
     ImgOK.lab(g, x, m, Mc.N.wcon(), Pg.Program.name.wcon()) && ImgOK.lab(g, x, m, Mc.N.true(), Pg.Program.name.true()) &&
     ImgOK.lab(g, x, m, Mc.N.false(), Pg.Program.name.false()) &&
     ImgOK.lab(g, x, m, Mc.N.q0(), El.Quan.name(Bk.Quan.Q0{})) && ImgOK.lab(g, x, m, Mc.N.q1(), El.Quan.name(Bk.Quan.Q1{})) &&
-    ImgOK.lab(g, x, m, Mc.N.q2(), El.Quan.name(Bk.Quan.Q2{})) && ImgOK.at(g, x, m, Mc.I.nil(), Pg.Program.bytes([])) &&
-    ImgOK.at(g, x, m, Mc.I.true(), Pg.Program.bit(True{})) && ImgOK.at(g, x, m, Mc.I.false(), Pg.Program.bit(False{})) &&
-    ImgOK.at(g, x, m, Mc.I.wnil(), Pg.Program.word(0n, WNil{})) &&
+    ImgOK.lab(g, x, m, Mc.N.q2(), El.Quan.name(Bk.Quan.Q2{})) && ImgOK.lab(g, x, m, Mc.N.main(), Pg.Program.name.main()) &&
+    ImgOK.lab(g, x, m, Mc.N.u32(), Mc.Img.name.u32()) && ImgOK.lab(g, x, m, Mc.N.zero(), Mc.Img.name.zero()) &&
+    ImgOK.lab(g, x, m, Mc.N.succ(), Mc.Img.name.succ()) && ImgOK.lab(g, x, m, Mc.N.lt(), Mc.Img.name.lt()) &&
+    ImgOK.lab(g, x, m, Mc.N.eq(), Mc.Img.name.eq()) && ImgOK.lab(g, x, m, Mc.N.gt(), Mc.Img.name.gt()) &&
+    ImgOK.at(g, x, m, Mc.I.nil(), Pg.Program.bytes([])) && ImgOK.at(g, x, m, Mc.I.true(), Pg.Program.bit(True{})) &&
+    ImgOK.at(g, x, m, Mc.I.false(), Pg.Program.bit(False{})) && ImgOK.at(g, x, m, Mc.I.wnil(), Pg.Program.word(0n, WNil{})) &&
+    ImgOK.at(g, x, m, Mc.I.zero(), V.nat(0n)) && ImgOK.at(g, x, m, Mc.I.lt(), Pg.Program.ctor(Mc.Img.name.lt(), [])) &&
+    ImgOK.at(g, x, m, Mc.I.eq(), Pg.Program.ctor(Mc.Img.name.eq(), [])) &&
+    ImgOK.at(g, x, m, Mc.I.gt(), Pg.Program.ctor(Mc.Img.name.gt(), [])) &&
     ImgOK.at(g, x, m, Mc.I.ref_main(), Bk.Term.Ref{Pg.Program.name.main()})
 
-# the cells from at hold the fields 2, 3 and 4 of cs (the table)
+# the 256 static byte cache cells (27 to 282): T.word(8, i) with header 1875
+def ImgOK.bytes.go(n: Nat, +i: U32, +m: Cr.Cir.Cells) -> Bool:
+  match n:
+    case 0n:
+      True{}
+    case 1n+j:
+      +c = U32.add(Mc.I.cache(), i)
+      U32.is_eq(Fd(0n, m, c), Mc.M.h.word_static()) && U32.is_eq(Fd(2n, m, c), 8) && U32.is_eq(Fd(3n, m, c), i) &&
+        ImgOK.bytes.go(j, U32.inc(i), m)
+
+# It matches on the memory first: on an abstract memory a conversion stops at
+# the call instead of reading the 256 cells (ImgOK.bytes.eq unfolds it)
+def ImgOK.bytes(n: Nat, +i: U32, +m: Cr.Cir.Cells) -> Bool:
+  match m:
+    case Cr.Cir.Cells.none{}:
+      ImgOK.bytes.go(n, i, Cr.Cir.Cells.none{})
+    case Cr.Cir.Cells.one{+c}:
+      ImgOK.bytes.go(n, i, Cr.Cir.Cells.one{c})
+    case Cr.Cir.Cells.node{+lo, +hi}:
+      ImgOK.bytes.go(n, i, Cr.Cir.Cells.node{lo, hi})
+
+def ImgOK.bytes.eq(-n: Nat, +i: U32, +m: Cr.Cir.Cells) -> {ImgOK.bytes(n, i, m) == ImgOK.bytes.go(n, i, m) : Bool}:
+  match m:
+    case Cr.Cir.Cells.none{}:
+      {==}
+    case Cr.Cir.Cells.one{+c}:
+      {==}
+    case Cr.Cir.Cells.node{+lo, +hi}:
+      {==}
+
+# the cells from at hold the fields 1, 2 and 3 of cs (the table)
 def ImgOK.table(cs: List<&2, Cr.Cir.Cell>, +m: Cr.Cir.Cells, +at: U32) -> Bool:
   match cs:
     case Nil{}:
       True{}
-    case Con{Cr.Cir.Cell{_, _, a, b, c}, rest}:
-      U32.is_eq(Fd(2n, m, at), a) && U32.is_eq(Fd(3n, m, at), b) && U32.is_eq(Fd(4n, m, at), c) &&
+    case Con{Cr.Cir.Cell{_, a, b, c}, rest}:
+      U32.is_eq(Fd(1n, m, at), a) && U32.is_eq(Fd(2n, m, at), b) && U32.is_eq(Fd(3n, m, at), c) &&
         ImgOK.table(rest, m, U32.inc(at))
 
+def CgMeta.consts(+ds: List<&2, Bk.Def>) -> Mc.Img.Trie:
+  Cg.Cg.consts.go(ds, CgMeta.es(ds), Mc.Img.Trie.none{})
+
+def CgMeta.accum(+ds: List<&2, Bk.Def>) -> Cg.Cg.LoopAcc:
+  Cg.Cg.compile_defs(ds, CgMeta.es(ds), CgMeta.ids(ds), CgMeta.refs(ds), CgMeta.rc(ds), CgMeta.consts(ds),
+    Cg.Cg.LoopAcc{1, 524288, Mc.Img.Trie.none{}, Mc.Img.Trie.none{}, CgMeta.prims(ds), Nil{}})
+
+# CgMeta's projections unfolded once: each RHS is the def's body as written, so
+# the kernel checks it in one step; the bridges below rewrite by them one at a time
+def CgMeta.es.eq(+ds: List<&2, Bk.Def>) -> {CgMeta.es(ds) == Mc.Img.defs(ds, Mc.I.book()) : List<&2, Mc.Img.Def>}:
+  {==}
+
+def CgMeta.refs.eq(+ds: List<&2, Bk.Def>) -> {CgMeta.refs(ds) == Mc.Img.refs(CgMeta.es(ds), Mc.Img.Trie.none{}) : Mc.Img.Trie}:
+  {==}
+
+def CgMeta.rc.eq(+ds: List<&2, Bk.Def>) -> {CgMeta.rc(ds) == Cg.Cg.ref_scan.defs(ds, CgMeta.es(ds), Mc.Img.Trie.none{}) : Mc.Img.Trie}:
+  {==}
+
+def CgMeta.consts.eq(+ds: List<&2, Bk.Def>) -> {CgMeta.consts(ds) == Cg.Cg.consts.go(ds, CgMeta.es(ds), Mc.Img.Trie.none{}) : Mc.Img.Trie}:
+  {==}
+
+# Cg.compile as the CgMeta wrappers write it: each rewrite swaps one wrapper for
+# its body, and the last step is Cg.compile's own body (the kernel checks each in
+# one unfolding)
+def CgMeta.compile.eq(+ds: List<&2, Bk.Def>) ->
+  {Cg.Cg.compile(ds) == Cg.Cg.compile.done(ds, CgMeta.es(ds), CgMeta.ids(ds), CgMeta.refs(ds), CgMeta.accum(ds)) : Cg.Cg.Result}:
+  %Equal.sym(Mc.Img.Trie, CgMeta.ids(ds), Mc.Img.ids(Mc.Img.known(Mc.Img.names.defs(ds)), 0, Mc.Img.Trie.none{}), CgMeta.ids.eq(ds)) :
+    {Cg.Cg.compile(ds) == Cg.Cg.compile.done(ds, CgMeta.es(ds), _, CgMeta.refs(ds),
+        Cg.Cg.compile_defs(ds, CgMeta.es(ds), _, CgMeta.refs(ds), CgMeta.rc(ds), CgMeta.consts(ds),
+          Cg.Cg.LoopAcc{1, 524288, Mc.Img.Trie.none{}, Mc.Img.Trie.none{}, CgMeta.prims(ds), Nil{}})) : Cg.Cg.Result}
+  %Equal.sym(Mc.Img.Trie, CgMeta.prims(ds), Mc.Img.prims(ds, CgMeta.refs(ds)), CgMeta.prims.eq(ds)) :
+    {Cg.Cg.compile(ds) == Cg.Cg.compile.done(ds, CgMeta.es(ds), Mc.Img.ids(Mc.Img.known(Mc.Img.names.defs(ds)), 0, Mc.Img.Trie.none{}), CgMeta.refs(ds),
+        Cg.Cg.compile_defs(ds, CgMeta.es(ds), Mc.Img.ids(Mc.Img.known(Mc.Img.names.defs(ds)), 0, Mc.Img.Trie.none{}), CgMeta.refs(ds), CgMeta.rc(ds), CgMeta.consts(ds),
+          Cg.Cg.LoopAcc{1, 524288, Mc.Img.Trie.none{}, Mc.Img.Trie.none{}, _, Nil{}})) : Cg.Cg.Result}
+  %Equal.sym(Mc.Img.Trie, CgMeta.rc(ds), Cg.Cg.ref_scan.defs(ds, CgMeta.es(ds), Mc.Img.Trie.none{}), CgMeta.rc.eq(ds)) :
+    {Cg.Cg.compile(ds) == Cg.Cg.compile.done(ds, CgMeta.es(ds), Mc.Img.ids(Mc.Img.known(Mc.Img.names.defs(ds)), 0, Mc.Img.Trie.none{}), CgMeta.refs(ds),
+        Cg.Cg.compile_defs(ds, CgMeta.es(ds), Mc.Img.ids(Mc.Img.known(Mc.Img.names.defs(ds)), 0, Mc.Img.Trie.none{}), CgMeta.refs(ds), _, CgMeta.consts(ds),
+          Cg.Cg.LoopAcc{1, 524288, Mc.Img.Trie.none{}, Mc.Img.Trie.none{}, Mc.Img.prims(ds, CgMeta.refs(ds)), Nil{}})) : Cg.Cg.Result}
+  %Equal.sym(Mc.Img.Trie, CgMeta.consts(ds), Cg.Cg.consts.go(ds, CgMeta.es(ds), Mc.Img.Trie.none{}), CgMeta.consts.eq(ds)) :
+    {Cg.Cg.compile(ds) == Cg.Cg.compile.done(ds, CgMeta.es(ds), Mc.Img.ids(Mc.Img.known(Mc.Img.names.defs(ds)), 0, Mc.Img.Trie.none{}), CgMeta.refs(ds),
+        Cg.Cg.compile_defs(ds, CgMeta.es(ds), Mc.Img.ids(Mc.Img.known(Mc.Img.names.defs(ds)), 0, Mc.Img.Trie.none{}), CgMeta.refs(ds), Cg.Cg.ref_scan.defs(ds, CgMeta.es(ds), Mc.Img.Trie.none{}), _,
+          Cg.Cg.LoopAcc{1, 524288, Mc.Img.Trie.none{}, Mc.Img.Trie.none{}, Mc.Img.prims(ds, CgMeta.refs(ds)), Nil{}})) : Cg.Cg.Result}
+  %Equal.sym(Mc.Img.Trie, CgMeta.refs(ds), Mc.Img.refs(CgMeta.es(ds), Mc.Img.Trie.none{}), CgMeta.refs.eq(ds)) :
+    {Cg.Cg.compile(ds) == Cg.Cg.compile.done(ds, CgMeta.es(ds), Mc.Img.ids(Mc.Img.known(Mc.Img.names.defs(ds)), 0, Mc.Img.Trie.none{}), _,
+        Cg.Cg.compile_defs(ds, CgMeta.es(ds), Mc.Img.ids(Mc.Img.known(Mc.Img.names.defs(ds)), 0, Mc.Img.Trie.none{}), _, Cg.Cg.ref_scan.defs(ds, CgMeta.es(ds), Mc.Img.Trie.none{}), Cg.Cg.consts.go(ds, CgMeta.es(ds), Mc.Img.Trie.none{}),
+          Cg.Cg.LoopAcc{1, 524288, Mc.Img.Trie.none{}, Mc.Img.Trie.none{}, Mc.Img.prims(ds, _), Nil{}})) : Cg.Cg.Result}
+  %Equal.sym(List<&2, Mc.Img.Def>, CgMeta.es(ds), Mc.Img.defs(ds, Mc.I.book()), CgMeta.es.eq(ds)) :
+    {Cg.Cg.compile(ds) == Cg.Cg.compile.done(ds, _, Mc.Img.ids(Mc.Img.known(Mc.Img.names.defs(ds)), 0, Mc.Img.Trie.none{}), Mc.Img.refs(_, Mc.Img.Trie.none{}),
+        Cg.Cg.compile_defs(ds, _, Mc.Img.ids(Mc.Img.known(Mc.Img.names.defs(ds)), 0, Mc.Img.Trie.none{}), Mc.Img.refs(_, Mc.Img.Trie.none{}), Cg.Cg.ref_scan.defs(ds, _, Mc.Img.Trie.none{}), Cg.Cg.consts.go(ds, _, Mc.Img.Trie.none{}),
+          Cg.Cg.LoopAcc{1, 524288, Mc.Img.Trie.none{}, Mc.Img.Trie.none{}, Mc.Img.prims(ds, Mc.Img.refs(_, Mc.Img.Trie.none{})), Nil{}})) : Cg.Cg.Result}
+  {==}
+
+# Mc.Img.cells as the CgMeta wrappers write it (as CgMeta.compile.eq)
+def CgMeta.cells.eq(+ds: List<&2, Bk.Def>) ->
+  {Mc.Img.cells(ds) == Mc.Img.prefix(Mc.Img.trie.find(CgMeta.refs(ds), Pg.Program.name.main()),
+    Mc.Img.bodies(ds, CgMeta.es(ds), CgMeta.ids(ds), CgMeta.refs(ds), CgMeta.prims(ds))) : List<&2, Cr.Cir.Cell>}:
+  %Equal.sym(Mc.Img.Trie, CgMeta.ids(ds), Mc.Img.ids(Mc.Img.known(Mc.Img.names.defs(ds)), 0, Mc.Img.Trie.none{}), CgMeta.ids.eq(ds)) :
+    {Mc.Img.cells(ds) == Mc.Img.prefix(Mc.Img.trie.find(CgMeta.refs(ds), Pg.Program.name.main()),
+        Mc.Img.bodies(ds, CgMeta.es(ds), _, CgMeta.refs(ds), CgMeta.prims(ds))) : List<&2, Cr.Cir.Cell>}
+  %Equal.sym(Mc.Img.Trie, CgMeta.prims(ds), Mc.Img.prims(ds, CgMeta.refs(ds)), CgMeta.prims.eq(ds)) :
+    {Mc.Img.cells(ds) == Mc.Img.prefix(Mc.Img.trie.find(CgMeta.refs(ds), Pg.Program.name.main()),
+        Mc.Img.bodies(ds, CgMeta.es(ds), Mc.Img.ids(Mc.Img.known(Mc.Img.names.defs(ds)), 0, Mc.Img.Trie.none{}), CgMeta.refs(ds), _)) : List<&2, Cr.Cir.Cell>}
+  %Equal.sym(Mc.Img.Trie, CgMeta.refs(ds), Mc.Img.refs(CgMeta.es(ds), Mc.Img.Trie.none{}), CgMeta.refs.eq(ds)) :
+    {Mc.Img.cells(ds) == Mc.Img.prefix(Mc.Img.trie.find(_, Pg.Program.name.main()),
+        Mc.Img.bodies(ds, CgMeta.es(ds), Mc.Img.ids(Mc.Img.known(Mc.Img.names.defs(ds)), 0, Mc.Img.Trie.none{}), _, Mc.Img.prims(ds, _))) : List<&2, Cr.Cir.Cell>}
+  %Equal.sym(List<&2, Mc.Img.Def>, CgMeta.es(ds), Mc.Img.defs(ds, Mc.I.book()), CgMeta.es.eq(ds)) :
+    {Mc.Img.cells(ds) == Mc.Img.prefix(Mc.Img.trie.find(Mc.Img.refs(_, Mc.Img.Trie.none{}), Pg.Program.name.main()),
+        Mc.Img.bodies(ds, _, Mc.Img.ids(Mc.Img.known(Mc.Img.names.defs(ds)), 0, Mc.Img.Trie.none{}), Mc.Img.refs(_, Mc.Img.Trie.none{}), Mc.Img.prims(ds, Mc.Img.refs(_, Mc.Img.Trie.none{})))) : List<&2, Cr.Cir.Cell>}
+  {==}
+
+def CgMeta.acc(a: Cg.Cg.LoopAcc) -> Mc.Img.Trie:
+  match a:
+    case Cg.Cg.LoopAcc{_, _, _, _, meta, _}:
+      meta
+
+# On an abstract book it stops at Cg.compile_defs, whose arguments are the
+# CgMeta wrappers (each stuck too), so a conversion never builds the meta of
+# the prims
+def CgMeta(+ds: List<&2, Bk.Def>) -> Mc.Img.Trie:
+  CgMeta.acc(CgMeta.accum(ds))
+
+def CgMeta.eq(+ds: List<&2, Bk.Def>) -> {CgMeta(ds) == CgMeta.acc(CgMeta.accum(ds)) : Mc.Img.Trie}:
+  {==}
+
+# a Ref{k} cell's field 3 under the meta trie: 0, or the meta of k
+def ImgOK.term.refmeta(+meta: Mc.Img.Trie, +v: U32, t: Bk.Term) -> Bool:
+  match t:
+    case Bk.Term.Ref{k}:
+      U32.is_zero(v) || U32.is_eq(v, Mc.Img.trie.find(meta, k))
+    case _:
+      True{}
+
+def ImgOK.mb.refmeta(+meta: Mc.Img.Trie, +v: U32, mt: Maybe<&2, Bk.Term>) -> Bool:
+  match mt:
+    case None{}:
+      True{}
+    case Some{t}:
+      ImgOK.term.refmeta(meta, v, t)
+
+# field 3 (a) of an image cell, against the book's image (b): the same; or, on
+# a Ref/free cell (st), its low 8 bits, or the same low 8 bits with the meta
+# of the cell's term above them (on a Ref cell, rt)
+def ImgOK.snap.f3(st: Bool, +rt: Bool, +meta: Mc.Img.Trie, +a: U32, +b: U32, +mt: Maybe<&2, Bk.Term>) -> Bool:
+  match st:
+    case True{}:
+      U32.is_eq(a, b) || U32.is_eq(a, U32.and(b, 255)) ||
+        (U32.is_eq(U32.and(a, 255), U32.and(b, 255)) && (Bool.not(rt) || ImgOK.mb.refmeta(meta, a, mt)))
+    case False{}:
+      U32.is_eq(a, b)
+
+def ImgOK.snap.cell(+rq: Bool, +x: Cx, +meta: Mc.Img.Trie, +m0: Cr.Cir.Cells, +m: Cr.Cir.Cells, +c: U32) -> Bool:
+  U32.is_eq(Fd(0n, m, c), Fd(0n, m0, c)) && U32.is_eq(Fd(2n, m, c), Fd(2n, m0, c)) &&
+    ImgOK.snap.f3(U32.is_eq(Tg(m0, c), Mc.T.ref()) || U32.is_eq(Tg(m0, c), Mc.K.free()), rq && U32.is_eq(Tg(m0, c), Mc.T.ref()),
+      meta, Fd(3n, m, c), Fd(3n, m0, c), V.img.at(Cx.img(x), c))
+
+def ImgOK.snap.go(n: Nat, +c: U32, +rq: Bool, +x: Cx, +meta: Mc.Img.Trie, +m0: Cr.Cir.Cells, +m: Cr.Cir.Cells) -> Bool:
+  match n:
+    case 0n:
+      True{}
+    case 1n+j:
+      ImgOK.snap.cell(rq, x, meta, m0, m, c) && ImgOK.snap.go(j, U32.inc(c), rq, x, meta, m0, m)
+
+# the book's image, as Cir.result loads it
+# It matches on the book first: on an abstract book a conversion stops at the
+# call instead of loading the image's fixed cells (ImgOK.img0.eq unfolds it)
+def ImgOK.img0.of(+ds: List<&2, Bk.Def>) -> Cr.Cir.Cells:
+  match ds:
+    case Nil{}:
+      Cr.Cir.load(Mc.Img.cells([]), 1, Cr.Cir.Cells.none{})
+    case Con{+d, +rest}:
+      Cr.Cir.load(Mc.Img.cells(Con{d, rest}), 1, Cr.Cir.Cells.none{})
+
+def ImgOK.img0.eq(+ds: List<&2, Bk.Def>) -> {ImgOK.img0.of(ds) == Cr.Cir.load(Mc.Img.cells(ds), 1, Cr.Cir.Cells.none{}) : Cr.Cir.Cells}:
+  match ds:
+    case Nil{}:
+      {==}
+    case Con{+d, +rest}:
+      {==}
+
+def ImgOK.img0(+x: Cx) -> Cr.Cir.Cells:
+  ImgOK.img0.of(Cx.ds(x))
+
+# the image cells of m (1 to 282, 308 to im) snap to m0 (ImgOK.snap.cell), a Ref
+# cell's codegen meta (under meta, when rq) aside
+# It matches on m0 first: m0 is the book's loaded image (img0), which stays
+# stuck on an abstract book, so a conversion stops at the call and compares its
+# arguments, never the 282-cell chain (ImgOK.pair.unf unfolds it).
+def ImgOK.pair(+rq: Bool, +x: Cx, +meta: Mc.Img.Trie, +m0: Cr.Cir.Cells, +m: Cr.Cir.Cells) -> Bool:
+  match m0:
+    case Cr.Cir.Cells.none{}:
+      ImgOK.snap.go(282n, 1, rq, x, meta, m0, m) &&
+        ImgOK.snap.go(Nat.sub(U32.to_nat(Cx.im(x)), 307n), Mc.I.book(), rq, x, meta, m0, m)
+    case Cr.Cir.Cells.one{_}:
+      ImgOK.snap.go(282n, 1, rq, x, meta, m0, m) &&
+        ImgOK.snap.go(Nat.sub(U32.to_nat(Cx.im(x)), 307n), Mc.I.book(), rq, x, meta, m0, m)
+    case Cr.Cir.Cells.node{_, _}:
+      ImgOK.snap.go(282n, 1, rq, x, meta, m0, m) &&
+        ImgOK.snap.go(Nat.sub(U32.to_nat(Cx.im(x)), 307n), Mc.I.book(), rq, x, meta, m0, m)
+
+def ImgOK.pair.unf(+rq: Bool, +x: Cx, +meta: Mc.Img.Trie, +m0: Cr.Cir.Cells, +m: Cr.Cir.Cells) ->
+  {ImgOK.pair(rq, x, meta, m0, m) ==
+    (ImgOK.snap.go(282n, 1, rq, x, meta, m0, m) &&
+      ImgOK.snap.go(Nat.sub(U32.to_nat(Cx.im(x)), 307n), Mc.I.book(), rq, x, meta, m0, m)) : Bool}:
+  match m0:
+    case Cr.Cir.Cells.none{}:
+      {==}
+    case Cr.Cir.Cells.one{_}:
+      {==}
+    case Cr.Cir.Cells.node{_, _}:
+      {==}
+
+# the image cells of m hold what the book's image holds, a Ref cell's codegen
+# meta (under meta) aside
+def ImgOK.cgw(+x: Cx, +meta: Mc.Img.Trie, +m: Cr.Cir.Cells) -> Bool:
+  ImgOK.pair(True{}, x, meta, ImgOK.img0(x), m)
+
+# the same, the meta aside: a Ref/free cell's field 3 only by its low 8 bits
+def ImgOK.low(+x: Cx, +m: Cr.Cir.Cells) -> Bool:
+  ImgOK.pair(False{}, x, Mc.Img.Trie.none{}, ImgOK.img0(x), m)
+
+def ImgOK.cg(+x: Cx, +m: Cr.Cir.Cells) -> Bool:
+  match x:
+    case Cx{_, _, _, _, _}:
+      ImgOK.cgw(x, CgMeta(Cx.ds(x)), m)
+
+# ImgOK.cg and ImgOK.cgw as equations: a proof rewrites by these, so that no check
+# converts the 282-cell snapshot chain on both sides
+def ImgOK.cg.eq(+x: Cx, +m: Cr.Cir.Cells) -> {ImgOK.cg(x, m) == ImgOK.cgw(x, CgMeta(Cx.ds(x)), m) : Bool}:
+  match x:
+    case Cx{_, _, _, _, _}:
+      {==}
+
+def ImgOK.cgw.eq(+x: Cx, +meta: Mc.Img.Trie, +m: Cr.Cir.Cells) ->
+  {ImgOK.cgw(x, meta, m) ==
+    (ImgOK.snap.go(282n, 1, True{}, x, meta, ImgOK.img0(x), m) &&
+      ImgOK.snap.go(Nat.sub(U32.to_nat(Cx.im(x)), 307n), Mc.I.book(), True{}, x, meta, ImgOK.img0(x), m)) : Bool}:
+  +e : {ImgOK.pair(True{}, x, meta, ImgOK.img0(x), m) == ImgOK.cgw(x, meta, m) : Bool} = {==}
+  %e : {_ == (ImgOK.snap.go(282n, 1, True{}, x, meta, ImgOK.img0(x), m) &&
+    ImgOK.snap.go(Nat.sub(U32.to_nat(Cx.im(x)), 307n), Mc.I.book(), True{}, x, meta, ImgOK.img0(x), m)) : Bool}
+  ImgOK.pair.unf(True{}, x, meta, ImgOK.img0(x), m)
+
 # the body of each def of dl, from the cell at on (Img.defs): a cell of the
-# image that reads as it
+# image that reads as it; at the end, the image cells as the book's (cg)
 def ImgOK.bodies(dl: List<&2, Bk.Def>, +g: Nat, +x: Cx, +m: Cr.Cir.Cells, +at: U32) -> Bool:
   match dl:
     case Nil{}:
-      True{}
+      ImgOK.cg(x, m)
     case Con{Bk.Def{_, _, +v, _}, rest}:
       Bool.not(U32.is_zero(at)) && U32.is_le(at, Cx.im(x)) && ImgOK.at(g, x, m, at, v) &&
         ImgOK.bodies(rest, g, x, m, U32.add(at, Mc.Img.size(v)))
 
-# the image is intact
+# the image is intact. It matches on x first, as ImgOK.cgw does: a proof
+# projects or builds it by ImgOK.unf and ImgOK.fold
 def ImgOK(+x: Cx, +m: Cr.Cir.Cells) -> Bool:
-  U32.is_le(290, Cx.im(x)) && ImgOK.fixed(U32.to_nat(Cx.im(x)), x, m) && ImgOK.table(Mc.Img.table([]), m, Mc.I.table()) &&
-    ImgOK.bodies(Cx.ds(x), U32.to_nat(Cx.im(x)), x, m, Mc.I.book())
+  match x:
+    case Cx{_, _, _, _, _}:
+      U32.is_le(307, Cx.im(x)) && ImgOK.fixed(U32.to_nat(Cx.im(x)), x, m) && ImgOK.bytes(256n, 0, m) &&
+        ImgOK.table(Mc.Img.table([]), m, Mc.I.table()) && ImgOK.bodies(Cx.ds(x), U32.to_nat(Cx.im(x)), x, m, Mc.I.book())
+
+def ImgOK.unf(+x: Cx, +m: Cr.Cir.Cells, +h: {ImgOK(x, m) == True{} : Bool}) ->
+  {U32.is_le(307, Cx.im(x)) && ImgOK.fixed(U32.to_nat(Cx.im(x)), x, m) && ImgOK.bytes(256n, 0, m) &&
+    ImgOK.table(Mc.Img.table([]), m, Mc.I.table()) && ImgOK.bodies(Cx.ds(x), U32.to_nat(Cx.im(x)), x, m, Mc.I.book()) ==
+    True{} : Bool}:
+  match x:
+    case Cx{_, _, _, _, _}:
+      h
+
+def ImgOK.fold(+x: Cx, +m: Cr.Cir.Cells,
+  +h: {U32.is_le(307, Cx.im(x)) && ImgOK.fixed(U32.to_nat(Cx.im(x)), x, m) && ImgOK.bytes(256n, 0, m) &&
+    ImgOK.table(Mc.Img.table([]), m, Mc.I.table()) && ImgOK.bodies(Cx.ds(x), U32.to_nat(Cx.im(x)), x, m, Mc.I.book()) ==
+    True{} : Bool}) -> {ImgOK(x, m) == True{} : Bool}:
+  match x:
+    case Cx{_, _, _, _, _}:
+      h
 
 # The heap invariant
 # ------------------
@@ -594,9 +1012,9 @@ def Free.list(n: Nat, +m: Cr.Cir.Cells, +c: U32) -> Maybe<&2, List<&2, U32>>:
     case 1n+k:
       V.free.step(U32.is_zero(c), U32.is_eq(Tg(m, c), Mc.K.free()), c, Free.list(k, m, Fd(1n, m, c)))
 
-# the free list of the state, from the register free
+# the free list of the state, from St.free
 def V.free(+st: Cr.Cir.State) -> Maybe<&2, List<&2, U32>>:
-  Free.list(U32.to_nat(Lg.St.next(st)), Lg.St.cells(st), Lg.St.reg(st, Mc.R.free()))
+  Free.list(U32.to_nat(Lg.St.next(st)), Lg.St.cells(st), Lg.St.free(st))
 
 # no cell is twice in cs
 def V.nodup(cs: List<&2, U32>) -> Bool:
@@ -635,15 +1053,15 @@ def V.no_out(out: List<&2, Word(8n)>) -> Bool:
       False{}
 
 # the run's fixed parts: the image is intact and is the state's; first is past
-# it; next is at most 214748364 (the last that Cir.Stmt.alloc gives); the
+# it; next is at most 268435456 (the last that Cir.Stmt.alloc/make gives); the
 # registers of Mach.regs(); no output yet; the free list's head is 0 or a cell
 # that Cir reads (Part's free list is own cells: written out for the steppers)
 def Fix(+x: Cx, +st: Cr.Cir.State) -> Bool:
   ImgOK(x, Lg.St.cells(st)) && U32.is_eq(Cx.im(x), Lg.St.image(st)) && U32.is_eq(Cx.fi(x), Lg.St.first(st)) &&
-    U32.is_lt(Cx.im(x), Cx.fi(x)) && U32.is_le(Cx.fi(x), Lg.St.next(st)) && U32.is_le(Lg.St.next(st), 214748364) &&
+    U32.is_lt(Cx.im(x), Cx.fi(x)) && U32.is_le(Cx.fi(x), Lg.St.next(st)) && U32.is_le(Lg.St.next(st), 268435456) &&
     Nat.is_eq(Lg.St.nregs(st), Mc.Mach.regs()) && U32.is_zero(Lg.St.outn(st)) && V.no_out(Lg.St.out(st)) &&
-    (U32.is_zero(Lg.St.reg(st, Mc.R.free())) ||
-      Cr.Cir.is_cell(Lg.St.reg(st, Mc.R.free()), Lg.St.image(st), Lg.St.first(st), Lg.St.next(st)))
+    (U32.is_zero(Lg.St.free(st)) ||
+      Cr.Cir.is_cell(Lg.St.free(st), Lg.St.image(st), Lg.St.first(st), Lg.St.next(st)))
 
 # room to take a cell: Part and Fix (all that M.alloc needs)
 def Room(+x: Cx, +st: Cr.Cir.State, +L: List<&2, U32>) -> Bool:
@@ -673,9 +1091,9 @@ def Rt.count(rs: List<&2, Rt>, +c: U32) -> Nat:
     case Con{Rt{r, _, _}, rest}:
       Nat.add(Bool.pick(Nat, U32.is_eq(r, c), 1n, 0n), Rt.count(rest, c))
 
-# the cell c counts its pointers: a term cell, neither STATIC nor BUILD
+# the cell c counts its pointers: a term/aux cell (0..24), neither STATIC nor BUILD
 def V.counted(+m: Cr.Cir.Cells, +c: U32) -> Bool:
-  U32.is_lt(Tg(m, c), 19) && Bool.not(Fl(m, c, Mc.F.static())) && Bool.not(Fl(m, c, Mc.F.build()))
+  U32.is_lt(Tg(m, c), 25) && Bool.not(Fl(m, c, Mc.F.static())) && Bool.not(Fl(m, c, Mc.F.build()))
 
 def Cnt.go(cs: List<&2, U32>, +m: Cr.Cir.Cells, +L: List<&2, U32>, +rs: List<&2, Rt>) -> Bool:
   match cs:
@@ -1065,7 +1483,7 @@ law view.chk:
   for +e: {V.tm(g, x, m, c, d) == Some{t} : Maybe<&2, Bk.Term>}
   {V.chk(x, m, c, d, t) == True{} : Bool}
 
-# LAW: a read's tag is its term's former
+# LAW: a read's tag (normalized for compact values 19..22 -> 10) is its term's former
 law view.tag:
   for +g: Nat
   for +x: Cx
@@ -1074,10 +1492,11 @@ law view.tag:
   for +d: Nat
   for +t: Bk.Term
   for +e: {V.tm(g, x, m, c, d) == Some{t} : Maybe<&2, Bk.Term>}
-  {Tg(m, c) == V.tag(t) : U32}
+  {V.tag.of(Tg(m, c)) == V.tag(t) : U32}
 
-# LAW: a read's part in field k (a field of its tag's mask) reads, one level
-# less deep and under the binders above it, as its term's part there
+# LAW: a read's direct part in field k (excluding T.con and field 3 of
+# Mat/Eql/Rwt) reads, one level less deep and under the binders above it, as
+# its term's part there
 law view.kid:
   for +g: Nat
   for +x: Cx
@@ -1088,7 +1507,86 @@ law view.kid:
   for +t: Bk.Term
   for +e: {V.tm(1n+g, x, m, c, d) == Some{t} : Maybe<&2, Bk.Term>}
   for +hk: {U32.is_zero(U32.and(Hs.Tbl.mask(Tg(m, c)), V.bit(k))) == False{} : Bool}
+  for +hd: {Bool.not(U32.is_eq(Tg(m, c), Mc.T.con())) && Bool.not(Nat.is_eq(k, 3n) && V.has_aux(Tg(m, c))) == True{} : Bool}
   {V.tm(g, x, m, Fd(k, m, c), Nat.add(d, Hs.Tbl.bind(Tg(m, c), k))) == V.kid(t, k) : Maybe<&2, Bk.Term>}
+
+# LAW: a Mat/Eql/Rwt cell cannot read at depth 1 (it needs its auxiliary cell)
+law view.aux_deep:
+  for +x: Cx
+  for +m: Cr.Cir.Cells
+  for +c: U32
+  for +d: Nat
+  for +t: Bk.Term
+  for +e: {V.tm(1n, x, m, c, d) == Some{t} : Maybe<&2, Bk.Term>}
+  for +ha: {V.has_aux(Tg(m, c)) == True{} : Bool}
+  Empty
+
+# LAW: a Mat/Eql/Rwt cell's auxiliary cell (field 3) passes V.aux.chk and its
+# two subterms read at two levels less deep
+law view.aux:
+  for +g: Nat
+  for +x: Cx
+  for +m: Cr.Cir.Cells
+  for +c: U32
+  for +d: Nat
+  for +t: Bk.Term
+  for +e: {V.tm(2n+g, x, m, c, d) == Some{t} : Maybe<&2, Bk.Term>}
+  for +ha: {V.has_aux(Tg(m, c)) == True{} : Bool}
+  Pair({V.aux.chk(m, Fd(3n, m, c), V.aux.tag(t)) == True{} : Bool},
+    Pair({V.tm(g, x, m, Fd(2n, m, Fd(3n, m, c)), Nat.add(d, Hs.Tbl.bind(V.aux.tag(t), 2n))) == V.aux.a(t) : Maybe<&2, Bk.Term>},
+      {V.tm(g, x, m, Fd(3n, m, Fd(3n, m, c)), d) == V.aux.b(t) : Maybe<&2, Bk.Term>}))
+
+# LAW: a T.con cell reads as V.con(h, tl) where its fields 2 and 3 read as h and tl
+law view.con:
+  for +g: Nat
+  for +x: Cx
+  for +m: Cr.Cir.Cells
+  for +c: U32
+  for +d: Nat
+  for +t: Bk.Term
+  for +e: {V.tm(1n+g, x, m, c, d) == Some{t} : Maybe<&2, Bk.Term>}
+  for +ht: {Tg(m, c) == Mc.T.con() : U32}
+  (&h:Bk.Term -> &tl:Bk.Term ->
+    Pair({t == V.con(h, tl) : Bk.Term},
+      Pair({V.tm(g, x, m, Fd(2n, m, c), d) == Some{h} : Maybe<&2, Bk.Term>},
+        {V.tm(g, x, m, Fd(3n, m, c), d) == Some{tl} : Maybe<&2, Bk.Term>})))
+
+# LAW: a T.word cell has valid width/bits and reads as V.word
+law view.word:
+  for +g: Nat
+  for +x: Cx
+  for +m: Cr.Cir.Cells
+  for +c: U32
+  for +d: Nat
+  for +t: Bk.Term
+  for +e: {V.tm(g, x, m, c, d) == Some{t} : Maybe<&2, Bk.Term>}
+  for +ht: {Tg(m, c) == Mc.T.word() : U32}
+  Pair({V.word.ok(Fd(2n, m, c), Fd(3n, m, c)) == True{} : Bool},
+    {t == V.word(U32.to_nat(Fd(2n, m, c)), Fd(3n, m, c)) : Bk.Term})
+
+# LAW: a T.u32 cell reads as V.u32
+law view.u32:
+  for +g: Nat
+  for +x: Cx
+  for +m: Cr.Cir.Cells
+  for +c: U32
+  for +d: Nat
+  for +t: Bk.Term
+  for +e: {V.tm(g, x, m, c, d) == Some{t} : Maybe<&2, Bk.Term>}
+  for +ht: {Tg(m, c) == Mc.T.u32() : U32}
+  {t == V.u32(Fd(2n, m, c)) : Bk.Term}
+
+# LAW: a T.nat cell reads as V.nat
+law view.nat:
+  for +g: Nat
+  for +x: Cx
+  for +m: Cr.Cir.Cells
+  for +c: U32
+  for +d: Nat
+  for +t: Bk.Term
+  for +e: {V.tm(g, x, m, c, d) == Some{t} : Maybe<&2, Bk.Term>}
+  for +ht: {Tg(m, c) == Mc.T.nat() : U32}
+  {t == V.nat(U32.to_nat(Fd(2n, m, c))) : Bk.Term}
 
 # LAW: a store to a cell outside cs keeps Agree
 law agree.store:
@@ -1133,7 +1631,7 @@ law agree.trans:
   for +b: {Agree(cs, m2, m3) == True{} : Bool}
   {Agree(cs, m, m3) == True{} : Bool}
 
-# LAW: H does not see a register but free and sp
+# LAW: H does not see any register but sp
 law h.set:
   for +x: Cx
   for +st: Cr.Cir.State
@@ -1144,7 +1642,7 @@ law h.set:
   for +r: Nat
   for +v: U32
   for +h: {H(x, st, L, rs, fs, chs) == True{} : Bool}
-  for +hr: {Nat.is_lt(r, Mc.Mach.regs()) && Bool.not(Nat.is_eq(r, Mc.R.free())) && Bool.not(Nat.is_eq(r, Mc.R.sp())) == True{} : Bool}
+  for +hr: {Nat.is_lt(r, Mc.Mach.regs()) && Bool.not(Nat.is_eq(r, Mc.R.sp())) == True{} : Bool}
   {H(x, Lg.St.set(st, r, v), L, rs, fs, chs) == True{} : Bool}
 
 # LAW: the live cells of H are the state's (V.Live), up to their order
@@ -1205,8 +1703,8 @@ law h.static_root:
   {H(x, st, L, Con{Rt{c, d, t}, rs}, fs, chs) == True{} : Bool}
 
 # LAW: with at most 64 roots, a live counted cell's count is below 2^31 (its
-# pointers from the cells are at most 3 a live cell, and the live cells are
-# below 214748364): an inc cannot wrap
+# pointers from the cells are at most 2 a live cell, and the live cells are
+# at most 268435456): an inc cannot wrap
 law h.count:
   for +x: Cx
   for +st: Cr.Cir.State

@@ -932,12 +932,6 @@ def hd.and_shl_zero(+a: U32, +n: Nat, +m: U32, +ez: {U32.shrn(m, n) == 0 : U32})
     Equal.trans(U32, U32.shln(U32.and(a, U32.shrn(m, n)), n), U32.shln(U32.and(a, 0), n), 0,
       e2, Equal.trans(U32, U32.shln(U32.and(a, 0), n), U32.shln(0, n), 0, e3, e4)))
 
-def hd.shrn_zero(+n: Nat) -> {U32.shrn(0, n) == 0 : U32}:
-  match n:
-    case 0n:
-      {==}
-    case 1n+p:
-      Equal.cong(U32, U32, x => U32.shr(x), U32.shrn(0, p), 0, hd.shrn_zero(p))
 
 def hd.and_sub_zero(+fl: U32, +m: U32, +hfl: {U32.and(fl, 4294959359) == 0 : U32}, +hm: {U32.and(4294959359, m) == m : U32}) ->
   {U32.and(fl, m) == 0 : U32}:
@@ -1322,31 +1316,31 @@ def Hd.hd.todo_of(t, q, fl, fv, h):
   +ht = hd.fits_t(t, q, fl, fv, h)
   +hq = hd.fits_q(t, q, fl, fv, h)
   +hfl = hd.fits_fl(t, q, fl, fv, h)
-  +et = Equal.trans(U32, U32.and(t, 57344), U32.and(U32.and(t, 63), 57344), 0,
-    Equal.cong(U32, U32, x => U32.and(x, 57344), t, U32.and(t, 63), Equal.sym(U32, U32.and(t, 63), t, Hd.mask.and_low(t, 6n, ht))),
-    Equal.trans(U32, U32.and(U32.and(t, 63), 57344), U32.and(t, 0), 0,
-      Hd.mask.and_and(t, 63, 57344), Hd.mask.and_zero(t)))
-  +eq = Equal.trans(U32, U32.and(U32.shln(q, 6n), 57344), U32.shln(U32.and(q, 896), 6n), 0,
-    Hd.mask.and_shl(q, 6n, 57344),
-    Equal.trans(U32, U32.shln(U32.and(q, 896), 6n), U32.shln(0, 6n), 0,
-      Equal.cong(U32, U32, x => U32.shln(x, 6n), U32.and(q, 896), 0,
-        Equal.trans(U32, U32.and(q, 896), U32.and(U32.and(q, 3), 896), 0,
-          Equal.cong(U32, U32, x => U32.and(x, 896), q, U32.and(q, 3), Equal.sym(U32, U32.and(q, 3), q, Hd.mask.and_low(q, 2n, hq))),
-          Equal.trans(U32, U32.and(U32.and(q, 3), 896), U32.and(q, 0), 0,
-            Hd.mask.and_and(q, 3, 896), Hd.mask.and_zero(q)))),
+  +et = Equal.trans(U32, U32.and(t, 24576), U32.and(U32.and(t, 63), 24576), 0,
+    Equal.cong(U32, U32, x => U32.and(x, 24576), t, U32.and(t, 63), Equal.sym(U32, U32.and(t, 63), t, Hd.mask.and_low(t, 6n, ht))),
+    Equal.trans(U32, U32.and(U32.and(t, 63), 24576), U32.and(t, 0), 0,
+      Hd.mask.and_and(t, 63, 24576), Hd.mask.and_zero(t)))
+  +eq = Equal.trans(U32, U32.and(U32.shln(q, 6n), 24576), U32.shln(U32.and(q, 384), 6n), 0,
+    Hd.mask.and_shl(q, 6n, 24576),
+    Equal.trans(U32, U32.shln(U32.and(q, 384), 6n), U32.shln(0, 6n), 0,
+      Equal.cong(U32, U32, x => U32.shln(x, 6n), U32.and(q, 384), 0,
+        Equal.trans(U32, U32.and(q, 384), U32.and(U32.and(q, 3), 384), 0,
+          Equal.cong(U32, U32, x => U32.and(x, 384), q, U32.and(q, 3), Equal.sym(U32, U32.and(q, 3), q, Hd.mask.and_low(q, 2n, hq))),
+          Equal.trans(U32, U32.and(U32.and(q, 3), 384), U32.and(q, 0), 0,
+            Hd.mask.and_and(q, 3, 384), Hd.mask.and_zero(q)))),
       {==}))
-  +efl = hd.and_sub_zero(fl, 57344, hfl, {==})
-  +efv = Hd.mask.and_shl(fv, 13n, 57344)
-  %Equal.sym(U32, U32.and(Mc.Img.header(t, q, fl, fv), 57344),
-    U32.or(U32.or(U32.or(U32.and(t, 57344), U32.and(U32.shln(q, 6n), 57344)), U32.and(fl, 57344)), U32.and(U32.shln(fv, 13n), 57344)),
-    hd.and_header(t, q, fl, fv, 57344)) : {_ == U32.shln(U32.and(fv, 7), 13n) : U32}
-  %Equal.sym(U32, U32.and(t, 57344), 0, et) :
-    {U32.or(U32.or(U32.or(_, U32.and(U32.shln(q, 6n), 57344)), U32.and(fl, 57344)), U32.and(U32.shln(fv, 13n), 57344)) == U32.shln(U32.and(fv, 7), 13n) : U32}
-  %Equal.sym(U32, U32.and(U32.shln(q, 6n), 57344), 0, eq) :
-    {U32.or(U32.or(U32.or(0, _), U32.and(fl, 57344)), U32.and(U32.shln(fv, 13n), 57344)) == U32.shln(U32.and(fv, 7), 13n) : U32}
-  %Equal.sym(U32, U32.and(fl, 57344), 0, efl) :
-    {U32.or(U32.or(0, _), U32.and(U32.shln(fv, 13n), 57344)) == U32.shln(U32.and(fv, 7), 13n) : U32}
-  %Equal.sym(U32, U32.and(U32.shln(fv, 13n), 57344), U32.shln(U32.and(fv, 7), 13n), efv) :
-    {U32.or(0, _) == U32.shln(U32.and(fv, 7), 13n) : U32}
-  Hd.mask.zero_or(U32.shln(U32.and(fv, 7), 13n))
+  +efl = hd.and_sub_zero(fl, 24576, hfl, {==})
+  +efv = Hd.mask.and_shl(fv, 13n, 24576)
+  %Equal.sym(U32, U32.and(Mc.Img.header(t, q, fl, fv), 24576),
+    U32.or(U32.or(U32.or(U32.and(t, 24576), U32.and(U32.shln(q, 6n), 24576)), U32.and(fl, 24576)), U32.and(U32.shln(fv, 13n), 24576)),
+    hd.and_header(t, q, fl, fv, 24576)) : {_ == U32.shln(U32.and(fv, 3), 13n) : U32}
+  %Equal.sym(U32, U32.and(t, 24576), 0, et) :
+    {U32.or(U32.or(U32.or(_, U32.and(U32.shln(q, 6n), 24576)), U32.and(fl, 24576)), U32.and(U32.shln(fv, 13n), 24576)) == U32.shln(U32.and(fv, 3), 13n) : U32}
+  %Equal.sym(U32, U32.and(U32.shln(q, 6n), 24576), 0, eq) :
+    {U32.or(U32.or(U32.or(0, _), U32.and(fl, 24576)), U32.and(U32.shln(fv, 13n), 24576)) == U32.shln(U32.and(fv, 3), 13n) : U32}
+  %Equal.sym(U32, U32.and(fl, 24576), 0, efl) :
+    {U32.or(U32.or(0, _), U32.and(U32.shln(fv, 13n), 24576)) == U32.shln(U32.and(fv, 3), 13n) : U32}
+  %Equal.sym(U32, U32.and(U32.shln(fv, 13n), 24576), U32.shln(U32.and(fv, 3), 13n), efv) :
+    {U32.or(0, _) == U32.shln(U32.and(fv, 3), 13n) : U32}
+  Hd.mask.zero_or(U32.shln(U32.and(fv, 3), 13n))
 

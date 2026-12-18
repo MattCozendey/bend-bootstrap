@@ -111,7 +111,12 @@ The kernel fixes these. We cannot change them.
 - **3.2.4** `Eval`: the kernel's rules for running a term, one step at a time. It is the meaning of
   Bend. `Eval` does not check types: it runs any term until it reaches a value or gets stuck.
 - **3.2.5** `--verdict`: runs the kernel's checker on a Book. Only "ALL PROOFS CHECK" is an
-  acceptance. Anything else, a run out of fuel included, proves nothing.
+  acceptance. Anything else, a run out of fuel included, proves nothing. For `src/main.bend`,
+  `FRESH=1 bun src/verdict.ts WORK` is the same run: `bend -o`, `bend --check-only`, and the
+  kernel's `Def.check` on every def, split into n shards (`Book.shard`) that n processes check
+  with no cache. It accepts only if each shard 0..n-1 prints its acceptance line for the same
+  `.bendtt` text, which `checkAll_shards` (`src/Shared/Check.lean`) proves to be `Book.check`. A
+  run that uses the cache only forecasts.
 
 ### 3.3 Words we chose
 

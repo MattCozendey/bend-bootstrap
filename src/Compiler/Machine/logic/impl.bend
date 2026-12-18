@@ -24,6 +24,8 @@ def lg.Ends(o: Cr.Cir.Out) -> Data:
   match o:
     case Cr.Cir.Out.next{_}:
       Unit
+    case Cr.Cir.Out.br{_, _}:
+      Unit
     case Cr.Cir.Out.halt{_, _}:
       Unit
     case Cr.Cir.Out.out_of_memory{}:
@@ -36,6 +38,8 @@ def lg.Ends(o: Cr.Cir.Out) -> Data:
 def lg.ends.of(o: Cr.Cir.Out, +d: {Lg.Out.done(o) == True{} : Bool}) -> lg.Ends(o):
   match o:
     case Cr.Cir.Out.next{_}:
+      Unit{}
+    case Cr.Cir.Out.br{_, _}:
       Unit{}
     case Cr.Cir.Out.halt{_, _}:
       Unit{}
@@ -79,6 +83,8 @@ def lg.ok.wk(o: Cr.Cir.Out, +lim: Nat, +b: Nat, +b2: Nat, -Q: Cr.Cir.State -> Ty
   match o:
     case Cr.Cir.Out.next{st}:
       hq(st, ok)
+    case Cr.Cir.Out.br{_, _}:
+      ok
     case Cr.Cir.Out.halt{s, st}:
       hh(s, st, ok)
     case Cr.Cir.Out.out_of_memory{}:
@@ -103,6 +109,8 @@ def lg.ok.done(o: Cr.Cir.Out, +lim: Nat, +b: Nat, -Q: Cr.Cir.State -> Type, -H: 
   match o:
     case Cr.Cir.Out.next{_}:
       ({==}, ok)
+    case Cr.Cir.Out.br{_, _}:
+      match ok:
     case Cr.Cir.Out.halt{_, _}:
       ({==}, ok)
     case Cr.Cir.Out.out_of_memory{}:
@@ -113,8 +121,9 @@ def lg.ok.done(o: Cr.Cir.Out, +lim: Nat, +b: Nat, -Q: Cr.Cir.State -> Type, -H: 
       match ok:
 
 # a sequence's run, at any fuel
-def lg.exec.seq(+f: Nat, +a: Cr.Cir.Stmt, +c: Cr.Cir.Stmt, +st: Cr.Cir.State) ->
-  {Cr.Cir.exec(f, Cr.Cir.Stmt.seq{a, c}, st) == Cr.Cir.exec.then(Cr.Cir.exec(f, a, st), t => Cr.Cir.exec(f, c, t)) : Cr.Cir.Out}:
+def lg.exec.seq.go(+f: Nat, +funcs: List<&2, Cr.Cir.Func>, +in_func: Bool, +a: Cr.Cir.Stmt, +c: Cr.Cir.Stmt, +st: Cr.Cir.State) ->
+  {Cr.Cir.exec.go(f, funcs, in_func, Cr.Cir.Stmt.seq{a, c}, st) ==
+    Cr.Cir.exec.then(Cr.Cir.exec.go(f, funcs, in_func, a, st), t => Cr.Cir.exec.go(f, funcs, in_func, c, t)) : Cr.Cir.Out}:
   match f:
     case 0n:
       {==}
@@ -129,7 +138,7 @@ def lg.limf(x: Lg.St.Fixed) -> Nat:
 
 def lg.lim.fixed(st: Cr.Cir.State) -> {Lg.Lim(st) == lg.limf(Lg.St.fixed(st)) : Nat}:
   match st:
-    case Cr.Cir.State{regs, cells, next, first, image, pages, limit, input, out, outn}:
+    case Cr.Cir.State{regs, cells, free, next, first, image, pages, limit, input, out, outn}:
       {==}
 
 # two states with the same fixed parts have the same limit
@@ -149,6 +158,8 @@ def lg.ends.then(o: Cr.Cir.Out, -k: Cr.Cir.State -> Cr.Cir.Out, d: lg.Ends(Cr.Ci
   match o:
     case Cr.Cir.Out.next{st}:
       Unit{}
+    case Cr.Cir.Out.br{_, _}:
+      Unit{}
     case Cr.Cir.Out.halt{s, st}:
       Unit{}
     case Cr.Cir.Out.out_of_memory{}:
@@ -158,13 +169,109 @@ def lg.ends.then(o: Cr.Cir.Out, -k: Cr.Cir.State -> Cr.Cir.Out, d: lg.Ends(Cr.Ci
     case Cr.Cir.Out.not_done{}:
       d
 
+def lg.ends.no_br(o: Cr.Cir.Out, d: lg.Ends(Cr.Cir.exec.no_br(o))) -> lg.Ends(o):
+  match o:
+    case Cr.Cir.Out.next{_}:
+      Unit{}
+    case Cr.Cir.Out.br{_, _}:
+      Unit{}
+    case Cr.Cir.Out.halt{_, _}:
+      Unit{}
+    case Cr.Cir.Out.out_of_memory{}:
+      Unit{}
+    case Cr.Cir.Out.trap{}:
+      Unit{}
+    case Cr.Cir.Out.not_done{}:
+      d
+
+def lg.ends.exit_block(o: Cr.Cir.Out, d: lg.Ends(Cr.Cir.exec.exit_block(o))) -> lg.Ends(o):
+  match o:
+    case Cr.Cir.Out.next{_}:
+      Unit{}
+    case Cr.Cir.Out.br{_, _}:
+      Unit{}
+    case Cr.Cir.Out.halt{_, _}:
+      Unit{}
+    case Cr.Cir.Out.out_of_memory{}:
+      Unit{}
+    case Cr.Cir.Out.trap{}:
+      Unit{}
+    case Cr.Cir.Out.not_done{}:
+      d
+
+def lg.ends.arm_after(o: Cr.Cir.Out, -rem: Nat, d: lg.Ends(Cr.Cir.exec.arm.after(o, rem))) -> lg.Ends(o):
+  match o:
+    case Cr.Cir.Out.next{_}:
+      Unit{}
+    case Cr.Cir.Out.br{_, _}:
+      Unit{}
+    case Cr.Cir.Out.halt{_, _}:
+      Unit{}
+    case Cr.Cir.Out.out_of_memory{}:
+      Unit{}
+    case Cr.Cir.Out.trap{}:
+      Unit{}
+    case Cr.Cir.Out.not_done{}:
+      d
+
+def lg.ends.arm(o: Cr.Cir.Out, -rem: Nat, -k: Cr.Cir.State -> Cr.Cir.Out, d: lg.Ends(Cr.Cir.exec.arm(o, rem, k))) -> lg.Ends(o):
+  match o:
+    case Cr.Cir.Out.next{_}:
+      Unit{}
+    case Cr.Cir.Out.br{_, _}:
+      Unit{}
+    case Cr.Cir.Out.halt{_, _}:
+      Unit{}
+    case Cr.Cir.Out.out_of_memory{}:
+      Unit{}
+    case Cr.Cir.Out.trap{}:
+      Unit{}
+    case Cr.Cir.Out.not_done{}:
+      d
+
+def lg.ends.switch_end(o: Cr.Cir.Out, -k: Cr.Cir.State -> Cr.Cir.Out, d: lg.Ends(Cr.Cir.exec.switch_end(o, k))) -> lg.Ends(o):
+  match o:
+    case Cr.Cir.Out.next{_}:
+      Unit{}
+    case Cr.Cir.Out.br{_, _}:
+      Unit{}
+    case Cr.Cir.Out.halt{_, _}:
+      Unit{}
+    case Cr.Cir.Out.out_of_memory{}:
+      Unit{}
+    case Cr.Cir.Out.trap{}:
+      Unit{}
+    case Cr.Cir.Out.not_done{}:
+      d
+
+def lg.ends.call_done(o: Cr.Cir.Out, -ret: List<&2, Cr.Cir.Expr>, -oom: List<&2, U32>, -cr: List<&2, U32>,
+  -dsts: List<&2, Nat>, -oz: Bool, d: lg.Ends(Cr.Cir.exec.call.done(o, ret, oom, cr, dsts, oz))) -> lg.Ends(o):
+  match o:
+    case Cr.Cir.Out.next{_}:
+      Unit{}
+    case Cr.Cir.Out.br{_, _}:
+      Unit{}
+    case Cr.Cir.Out.halt{_, _}:
+      Unit{}
+    case Cr.Cir.Out.out_of_memory{}:
+      Unit{}
+    case Cr.Cir.Out.trap{}:
+      Unit{}
+    case Cr.Cir.Out.not_done{}:
+      d
+
 # the rest of a seq, after the same outcome o
-def lg.mono.then(o: Cr.Cir.Out, -f: Nat, -g: Nat, -b: Cr.Cir.Stmt, d: lg.Ends(Cr.Cir.exec.then(o, t => Cr.Cir.exec(f, b, t))),
-  ih: @t: Cr.Cir.State -> lg.Ends(Cr.Cir.exec(f, b, t)) -> {Cr.Cir.exec(f, b, t) == Cr.Cir.exec(g, b, t) : Cr.Cir.Out}) ->
-  {Cr.Cir.exec.then(o, t => Cr.Cir.exec(f, b, t)) == Cr.Cir.exec.then(o, t => Cr.Cir.exec(g, b, t)) : Cr.Cir.Out}:
+def lg.mono.then(o: Cr.Cir.Out, -f: Nat, -g: Nat, -funcs: List<&2, Cr.Cir.Func>, -in_func: Bool, -b: Cr.Cir.Stmt,
+  d: lg.Ends(Cr.Cir.exec.then(o, t => Cr.Cir.exec.go(f, funcs, in_func, b, t))),
+  ih: @t: Cr.Cir.State -> lg.Ends(Cr.Cir.exec.go(f, funcs, in_func, b, t)) ->
+    {Cr.Cir.exec.go(f, funcs, in_func, b, t) == Cr.Cir.exec.go(g, funcs, in_func, b, t) : Cr.Cir.Out}) ->
+  {Cr.Cir.exec.then(o, t => Cr.Cir.exec.go(f, funcs, in_func, b, t)) ==
+    Cr.Cir.exec.then(o, t => Cr.Cir.exec.go(g, funcs, in_func, b, t)) : Cr.Cir.Out}:
   match o:
     case Cr.Cir.Out.next{st}:
       ih(st, d)
+    case Cr.Cir.Out.br{_, _}:
+      {==}
     case Cr.Cir.Out.halt{s, st}:
       {==}
     case Cr.Cir.Out.out_of_memory{}:
@@ -174,79 +281,221 @@ def lg.mono.then(o: Cr.Cir.Out, -f: Nat, -g: Nat, -b: Cr.Cir.Stmt, d: lg.Ends(Cr
     case Cr.Cir.Out.not_done{}:
       {==}
 
-# a seq: its first part by ha, then the rest by ih
-def lg.mono.seq(+f: Nat, -g: Nat, +a: Cr.Cir.Stmt, -b: Cr.Cir.Stmt, +st: Cr.Cir.State,
-  +d: lg.Ends(Cr.Cir.exec.then(Cr.Cir.exec(f, a, st), t => Cr.Cir.exec(f, b, t))),
-  ha: lg.Ends(Cr.Cir.exec(f, a, st)) -> {Cr.Cir.exec(f, a, st) == Cr.Cir.exec(g, a, st) : Cr.Cir.Out},
-  ih: @t: Cr.Cir.State -> lg.Ends(Cr.Cir.exec(f, b, t)) -> {Cr.Cir.exec(f, b, t) == Cr.Cir.exec(g, b, t) : Cr.Cir.Out}) ->
-  {Cr.Cir.exec.then(Cr.Cir.exec(f, a, st), t => Cr.Cir.exec(f, b, t)) ==
-    Cr.Cir.exec.then(Cr.Cir.exec(g, a, st), t => Cr.Cir.exec(g, b, t)) : Cr.Cir.Out}:
-  +e = ha(lg.ends.then(Cr.Cir.exec(f, a, st), t => Cr.Cir.exec(f, b, t), d))
-  %e : {Cr.Cir.exec.then(Cr.Cir.exec(f, a, st), t => Cr.Cir.exec(f, b, t)) ==
-    Cr.Cir.exec.then(_, t => Cr.Cir.exec(g, b, t)) : Cr.Cir.Out}
-  lg.mono.then(Cr.Cir.exec(f, a, st), f, g, b, d, ih)
+def lg.mono.seq(+f: Nat, -g: Nat, +funcs: List<&2, Cr.Cir.Func>, +in_func: Bool, +a: Cr.Cir.Stmt, -b: Cr.Cir.Stmt, +st: Cr.Cir.State,
+  +d: lg.Ends(Cr.Cir.exec.then(Cr.Cir.exec.go(f, funcs, in_func, a, st), t => Cr.Cir.exec.go(f, funcs, in_func, b, t))),
+  ha: lg.Ends(Cr.Cir.exec.go(f, funcs, in_func, a, st)) ->
+    {Cr.Cir.exec.go(f, funcs, in_func, a, st) == Cr.Cir.exec.go(g, funcs, in_func, a, st) : Cr.Cir.Out},
+  ih: @t: Cr.Cir.State -> lg.Ends(Cr.Cir.exec.go(f, funcs, in_func, b, t)) ->
+    {Cr.Cir.exec.go(f, funcs, in_func, b, t) == Cr.Cir.exec.go(g, funcs, in_func, b, t) : Cr.Cir.Out}) ->
+  {Cr.Cir.exec.then(Cr.Cir.exec.go(f, funcs, in_func, a, st), t => Cr.Cir.exec.go(f, funcs, in_func, b, t)) ==
+    Cr.Cir.exec.then(Cr.Cir.exec.go(g, funcs, in_func, a, st), t => Cr.Cir.exec.go(g, funcs, in_func, b, t)) : Cr.Cir.Out}:
+  +e = ha(lg.ends.then(Cr.Cir.exec.go(f, funcs, in_func, a, st), t => Cr.Cir.exec.go(f, funcs, in_func, b, t), d))
+  %e : {Cr.Cir.exec.then(Cr.Cir.exec.go(f, funcs, in_func, a, st), t => Cr.Cir.exec.go(f, funcs, in_func, b, t)) ==
+    Cr.Cir.exec.then(_, t => Cr.Cir.exec.go(g, funcs, in_func, b, t)) : Cr.Cir.Out}
+  lg.mono.then(Cr.Cir.exec.go(f, funcs, in_func, a, st), f, g, funcs, in_func, b, d, ih)
 
-def lg.mono.if.of(z: Bool, -f: Nat, -g: Nat, -t: Cr.Cir.Stmt, -e: Cr.Cir.Stmt, -st: Cr.Cir.State,
-  d: lg.Ends(Cr.Cir.exec.if.of(z, u => Cr.Cir.exec(f, t, st), u => Cr.Cir.exec(f, e, st))),
-  ht: lg.Ends(Cr.Cir.exec(f, t, st)) -> {Cr.Cir.exec(f, t, st) == Cr.Cir.exec(g, t, st) : Cr.Cir.Out},
-  he: lg.Ends(Cr.Cir.exec(f, e, st)) -> {Cr.Cir.exec(f, e, st) == Cr.Cir.exec(g, e, st) : Cr.Cir.Out}) ->
-  {Cr.Cir.exec.if.of(z, u => Cr.Cir.exec(f, t, st), u => Cr.Cir.exec(f, e, st)) ==
-    Cr.Cir.exec.if.of(z, u => Cr.Cir.exec(g, t, st), u => Cr.Cir.exec(g, e, st)) : Cr.Cir.Out}:
+def lg.mono.if.of(z: Bool, -f: Nat, -g: Nat, -funcs: List<&2, Cr.Cir.Func>, -in_func: Bool, -t: Cr.Cir.Stmt, -e: Cr.Cir.Stmt, -st: Cr.Cir.State,
+  d: lg.Ends(Cr.Cir.exec.if.of(z, u => Cr.Cir.exec.go(f, funcs, in_func, t, st), u => Cr.Cir.exec.go(f, funcs, in_func, e, st))),
+  ht: lg.Ends(Cr.Cir.exec.go(f, funcs, in_func, t, st)) ->
+    {Cr.Cir.exec.go(f, funcs, in_func, t, st) == Cr.Cir.exec.go(g, funcs, in_func, t, st) : Cr.Cir.Out},
+  he: lg.Ends(Cr.Cir.exec.go(f, funcs, in_func, e, st)) ->
+    {Cr.Cir.exec.go(f, funcs, in_func, e, st) == Cr.Cir.exec.go(g, funcs, in_func, e, st) : Cr.Cir.Out}) ->
+  {Cr.Cir.exec.if.of(z, u => Cr.Cir.exec.go(f, funcs, in_func, t, st), u => Cr.Cir.exec.go(f, funcs, in_func, e, st)) ==
+    Cr.Cir.exec.if.of(z, u => Cr.Cir.exec.go(g, funcs, in_func, t, st), u => Cr.Cir.exec.go(g, funcs, in_func, e, st)) : Cr.Cir.Out}:
   match z:
     case False{}:
       ht(d)
     case True{}:
       he(d)
 
-# an if: the branch that its condition takes
-def lg.mono.if(c: Maybe<&2, U32>, -f: Nat, -g: Nat, -t: Cr.Cir.Stmt, -e: Cr.Cir.Stmt, -st: Cr.Cir.State,
-  d: lg.Ends(Cr.Cir.exec.if(c, u => Cr.Cir.exec(f, t, st), u => Cr.Cir.exec(f, e, st))),
-  ht: lg.Ends(Cr.Cir.exec(f, t, st)) -> {Cr.Cir.exec(f, t, st) == Cr.Cir.exec(g, t, st) : Cr.Cir.Out},
-  he: lg.Ends(Cr.Cir.exec(f, e, st)) -> {Cr.Cir.exec(f, e, st) == Cr.Cir.exec(g, e, st) : Cr.Cir.Out}) ->
-  {Cr.Cir.exec.if(c, u => Cr.Cir.exec(f, t, st), u => Cr.Cir.exec(f, e, st)) ==
-    Cr.Cir.exec.if(c, u => Cr.Cir.exec(g, t, st), u => Cr.Cir.exec(g, e, st)) : Cr.Cir.Out}:
+def lg.mono.if(c: Maybe<&2, U32>, +f: Nat, -g: Nat, +funcs: List<&2, Cr.Cir.Func>, +in_func: Bool, +t: Cr.Cir.Stmt, +e: Cr.Cir.Stmt, +st: Cr.Cir.State,
+  d: lg.Ends(Cr.Cir.exec.no_br(Cr.Cir.exec.if(c, u => Cr.Cir.exec.go(f, funcs, in_func, t, st), u => Cr.Cir.exec.go(f, funcs, in_func, e, st)))),
+  ht: lg.Ends(Cr.Cir.exec.go(f, funcs, in_func, t, st)) ->
+    {Cr.Cir.exec.go(f, funcs, in_func, t, st) == Cr.Cir.exec.go(g, funcs, in_func, t, st) : Cr.Cir.Out},
+  he: lg.Ends(Cr.Cir.exec.go(f, funcs, in_func, e, st)) ->
+    {Cr.Cir.exec.go(f, funcs, in_func, e, st) == Cr.Cir.exec.go(g, funcs, in_func, e, st) : Cr.Cir.Out}) ->
+  {Cr.Cir.exec.no_br(Cr.Cir.exec.if(c, u => Cr.Cir.exec.go(f, funcs, in_func, t, st), u => Cr.Cir.exec.go(f, funcs, in_func, e, st))) ==
+    Cr.Cir.exec.no_br(Cr.Cir.exec.if(c, u => Cr.Cir.exec.go(g, funcs, in_func, t, st), u => Cr.Cir.exec.go(g, funcs, in_func, e, st))) : Cr.Cir.Out}:
   match c:
-    case Some{x}:
-      lg.mono.if.of(U32.is_zero(x), f, g, t, e, st, d, ht, he)
+    case Some{+x}:
+      +d2 = lg.ends.no_br(Cr.Cir.exec.if.of(U32.is_zero(x), u => Cr.Cir.exec.go(f, funcs, in_func, t, st), u => Cr.Cir.exec.go(f, funcs, in_func, e, st)), d)
+      Equal.cong(Cr.Cir.Out, Cr.Cir.Out, o => Cr.Cir.exec.no_br(o),
+        Cr.Cir.exec.if.of(U32.is_zero(x), u => Cr.Cir.exec.go(f, funcs, in_func, t, st), u => Cr.Cir.exec.go(f, funcs, in_func, e, st)),
+        Cr.Cir.exec.if.of(U32.is_zero(x), u => Cr.Cir.exec.go(g, funcs, in_func, t, st), u => Cr.Cir.exec.go(g, funcs, in_func, e, st)),
+        lg.mono.if.of(U32.is_zero(x), f, g, funcs, in_func, t, e, st, d2, ht, he))
     case None{}:
       {==}
 
-def lg.mono.wh.of(z: Bool, -f: Nat, -g: Nat, -c: Cr.Cir.Expr, -body: Cr.Cir.Stmt, -st: Cr.Cir.State,
-  d: lg.Ends(Cr.Cir.exec.if.of(z, u => Cr.Cir.exec.then(Cr.Cir.exec(f, body, st), t => Cr.Cir.exec(f, Cr.Cir.Stmt.while{c, body}, t)),
+def lg.mono.arm.of(o: Cr.Cir.Out, +f: Nat, -g: Nat, +funcs: List<&2, Cr.Cir.Func>, +in_func: Bool, +body: Cr.Cir.Stmt, +rem: Nat,
+  d: lg.Ends(Cr.Cir.exec.arm(o, rem, t => Cr.Cir.exec.go(f, funcs, in_func, body, t))),
+  ih: @t: Cr.Cir.State -> lg.Ends(Cr.Cir.exec.go(f, funcs, in_func, body, t)) ->
+    {Cr.Cir.exec.go(f, funcs, in_func, body, t) == Cr.Cir.exec.go(g, funcs, in_func, body, t) : Cr.Cir.Out}) ->
+  {Cr.Cir.exec.arm(o, rem, t => Cr.Cir.exec.go(f, funcs, in_func, body, t)) ==
+    Cr.Cir.exec.arm(o, rem, t => Cr.Cir.exec.go(g, funcs, in_func, body, t)) : Cr.Cir.Out}:
+  match o:
+    case Cr.Cir.Out.next{+st}:
+      Equal.cong(Cr.Cir.Out, Cr.Cir.Out, z => Cr.Cir.exec.arm.after(z, rem),
+        Cr.Cir.exec.go(f, funcs, in_func, body, st), Cr.Cir.exec.go(g, funcs, in_func, body, st),
+        ih(st, lg.ends.arm_after(Cr.Cir.exec.go(f, funcs, in_func, body, st), rem, d)))
+    case Cr.Cir.Out.br{0n, _}:
+      {==}
+    case Cr.Cir.Out.br{1n+_, _}:
+      {==}
+    case Cr.Cir.Out.halt{_, _}:
+      {==}
+    case Cr.Cir.Out.out_of_memory{}:
+      {==}
+    case Cr.Cir.Out.trap{}:
+      {==}
+    case Cr.Cir.Out.not_done{}:
+      {==}
+
+def lg.mono.arm(+f: Nat, -g: Nat, +funcs: List<&2, Cr.Cir.Func>, +in_func: Bool, +inner: Cr.Cir.Stmt, +body: Cr.Cir.Stmt, +rem: Nat, +st: Cr.Cir.State,
+  +d: lg.Ends(Cr.Cir.exec.arm(Cr.Cir.exec.go(f, funcs, in_func, inner, st), rem, t => Cr.Cir.exec.go(f, funcs, in_func, body, t))),
+  hi: lg.Ends(Cr.Cir.exec.go(f, funcs, in_func, inner, st)) ->
+    {Cr.Cir.exec.go(f, funcs, in_func, inner, st) == Cr.Cir.exec.go(g, funcs, in_func, inner, st) : Cr.Cir.Out},
+  hb: @t: Cr.Cir.State -> lg.Ends(Cr.Cir.exec.go(f, funcs, in_func, body, t)) ->
+    {Cr.Cir.exec.go(f, funcs, in_func, body, t) == Cr.Cir.exec.go(g, funcs, in_func, body, t) : Cr.Cir.Out}) ->
+  {Cr.Cir.exec.arm(Cr.Cir.exec.go(f, funcs, in_func, inner, st), rem, t => Cr.Cir.exec.go(f, funcs, in_func, body, t)) ==
+    Cr.Cir.exec.arm(Cr.Cir.exec.go(g, funcs, in_func, inner, st), rem, t => Cr.Cir.exec.go(g, funcs, in_func, body, t)) : Cr.Cir.Out}:
+  +e = hi(lg.ends.arm(Cr.Cir.exec.go(f, funcs, in_func, inner, st), rem, t => Cr.Cir.exec.go(f, funcs, in_func, body, t), d))
+  %e : {Cr.Cir.exec.arm(Cr.Cir.exec.go(f, funcs, in_func, inner, st), rem, t => Cr.Cir.exec.go(f, funcs, in_func, body, t)) ==
+    Cr.Cir.exec.arm(_, rem, t => Cr.Cir.exec.go(g, funcs, in_func, body, t)) : Cr.Cir.Out}
+  lg.mono.arm.of(Cr.Cir.exec.go(f, funcs, in_func, inner, st), f, g, funcs, in_func, body, rem, d, hb)
+
+def lg.mono.sw.of(o: Cr.Cir.Out, +f: Nat, -g: Nat, +funcs: List<&2, Cr.Cir.Func>, +in_func: Bool, +other: Cr.Cir.Stmt,
+  d: lg.Ends(Cr.Cir.exec.switch_end(o, t => Cr.Cir.exec.go(f, funcs, in_func, other, t))),
+  ih: @t: Cr.Cir.State -> lg.Ends(Cr.Cir.exec.go(f, funcs, in_func, other, t)) ->
+    {Cr.Cir.exec.go(f, funcs, in_func, other, t) == Cr.Cir.exec.go(g, funcs, in_func, other, t) : Cr.Cir.Out}) ->
+  {Cr.Cir.exec.switch_end(o, t => Cr.Cir.exec.go(f, funcs, in_func, other, t)) ==
+    Cr.Cir.exec.switch_end(o, t => Cr.Cir.exec.go(g, funcs, in_func, other, t)) : Cr.Cir.Out}:
+  match o:
+    case Cr.Cir.Out.next{+st}:
+      Equal.cong(Cr.Cir.Out, Cr.Cir.Out, z => Cr.Cir.exec.exit_block(z),
+        Cr.Cir.exec.go(f, funcs, in_func, other, st), Cr.Cir.exec.go(g, funcs, in_func, other, st),
+        ih(st, lg.ends.exit_block(Cr.Cir.exec.go(f, funcs, in_func, other, st), d)))
+    case Cr.Cir.Out.br{0n, _}:
+      {==}
+    case Cr.Cir.Out.br{1n+_, _}:
+      {==}
+    case Cr.Cir.Out.halt{_, _}:
+      {==}
+    case Cr.Cir.Out.out_of_memory{}:
+      {==}
+    case Cr.Cir.Out.trap{}:
+      {==}
+    case Cr.Cir.Out.not_done{}:
+      {==}
+
+def lg.mono.sw(+f: Nat, -g: Nat, +funcs: List<&2, Cr.Cir.Func>, +in_func: Bool, +inner: Cr.Cir.Stmt, +other: Cr.Cir.Stmt, +st: Cr.Cir.State,
+  +d: lg.Ends(Cr.Cir.exec.switch_end(Cr.Cir.exec.go(f, funcs, in_func, inner, st), t => Cr.Cir.exec.go(f, funcs, in_func, other, t))),
+  hi: lg.Ends(Cr.Cir.exec.go(f, funcs, in_func, inner, st)) ->
+    {Cr.Cir.exec.go(f, funcs, in_func, inner, st) == Cr.Cir.exec.go(g, funcs, in_func, inner, st) : Cr.Cir.Out},
+  ho: @t: Cr.Cir.State -> lg.Ends(Cr.Cir.exec.go(f, funcs, in_func, other, t)) ->
+    {Cr.Cir.exec.go(f, funcs, in_func, other, t) == Cr.Cir.exec.go(g, funcs, in_func, other, t) : Cr.Cir.Out}) ->
+  {Cr.Cir.exec.switch_end(Cr.Cir.exec.go(f, funcs, in_func, inner, st), t => Cr.Cir.exec.go(f, funcs, in_func, other, t)) ==
+    Cr.Cir.exec.switch_end(Cr.Cir.exec.go(g, funcs, in_func, inner, st), t => Cr.Cir.exec.go(g, funcs, in_func, other, t)) : Cr.Cir.Out}:
+  +e = hi(lg.ends.switch_end(Cr.Cir.exec.go(f, funcs, in_func, inner, st), t => Cr.Cir.exec.go(f, funcs, in_func, other, t), d))
+  %e : {Cr.Cir.exec.switch_end(Cr.Cir.exec.go(f, funcs, in_func, inner, st), t => Cr.Cir.exec.go(f, funcs, in_func, other, t)) ==
+    Cr.Cir.exec.switch_end(_, t => Cr.Cir.exec.go(g, funcs, in_func, other, t)) : Cr.Cir.Out}
+  lg.mono.sw.of(Cr.Cir.exec.go(f, funcs, in_func, inner, st), f, g, funcs, in_func, other, d, ho)
+
+def lg.mono.wh.body(+f: Nat, -g: Nat, +funcs: List<&2, Cr.Cir.Func>, +in_func: Bool, +c: Cr.Cir.Expr, +body: Cr.Cir.Stmt, +st: Cr.Cir.State,
+  +d: lg.Ends(Cr.Cir.exec.then(Cr.Cir.exec.no_br(Cr.Cir.exec.go(f, funcs, in_func, body, st)),
+    t => Cr.Cir.exec.go(f, funcs, in_func, Cr.Cir.Stmt.while{c, body}, t))),
+  hb: lg.Ends(Cr.Cir.exec.go(f, funcs, in_func, body, st)) ->
+    {Cr.Cir.exec.go(f, funcs, in_func, body, st) == Cr.Cir.exec.go(g, funcs, in_func, body, st) : Cr.Cir.Out},
+  hw: @t: Cr.Cir.State -> lg.Ends(Cr.Cir.exec.go(f, funcs, in_func, Cr.Cir.Stmt.while{c, body}, t)) ->
+    {Cr.Cir.exec.go(f, funcs, in_func, Cr.Cir.Stmt.while{c, body}, t) ==
+      Cr.Cir.exec.go(g, funcs, in_func, Cr.Cir.Stmt.while{c, body}, t) : Cr.Cir.Out}) ->
+  {Cr.Cir.exec.then(Cr.Cir.exec.no_br(Cr.Cir.exec.go(f, funcs, in_func, body, st)),
+      t => Cr.Cir.exec.go(f, funcs, in_func, Cr.Cir.Stmt.while{c, body}, t)) ==
+    Cr.Cir.exec.then(Cr.Cir.exec.no_br(Cr.Cir.exec.go(g, funcs, in_func, body, st)),
+      t => Cr.Cir.exec.go(g, funcs, in_func, Cr.Cir.Stmt.while{c, body}, t)) : Cr.Cir.Out}:
+  +eb = hb(lg.ends.no_br(Cr.Cir.exec.go(f, funcs, in_func, body, st),
+    lg.ends.then(Cr.Cir.exec.no_br(Cr.Cir.exec.go(f, funcs, in_func, body, st)),
+      t => Cr.Cir.exec.go(f, funcs, in_func, Cr.Cir.Stmt.while{c, body}, t), d)))
+  %eb : {Cr.Cir.exec.then(Cr.Cir.exec.no_br(Cr.Cir.exec.go(f, funcs, in_func, body, st)),
+      t => Cr.Cir.exec.go(f, funcs, in_func, Cr.Cir.Stmt.while{c, body}, t)) ==
+    Cr.Cir.exec.then(Cr.Cir.exec.no_br(_), t => Cr.Cir.exec.go(g, funcs, in_func, Cr.Cir.Stmt.while{c, body}, t)) : Cr.Cir.Out}
+  lg.mono.then(Cr.Cir.exec.no_br(Cr.Cir.exec.go(f, funcs, in_func, body, st)), f, g, funcs, in_func, Cr.Cir.Stmt.while{c, body}, d, hw)
+
+def lg.mono.wh.of(z: Bool, -f: Nat, -g: Nat, -funcs: List<&2, Cr.Cir.Func>, -in_func: Bool, -c: Cr.Cir.Expr, -body: Cr.Cir.Stmt, -st: Cr.Cir.State,
+  d: lg.Ends(Cr.Cir.exec.if.of(z,
+    u => Cr.Cir.exec.then(Cr.Cir.exec.no_br(Cr.Cir.exec.go(f, funcs, in_func, body, st)), t => Cr.Cir.exec.go(f, funcs, in_func, Cr.Cir.Stmt.while{c, body}, t)),
     u => Cr.Cir.Out.next{st})),
-  h: lg.Ends(Cr.Cir.exec.then(Cr.Cir.exec(f, body, st), t => Cr.Cir.exec(f, Cr.Cir.Stmt.while{c, body}, t))) ->
-    {Cr.Cir.exec.then(Cr.Cir.exec(f, body, st), t => Cr.Cir.exec(f, Cr.Cir.Stmt.while{c, body}, t)) ==
-      Cr.Cir.exec.then(Cr.Cir.exec(g, body, st), t => Cr.Cir.exec(g, Cr.Cir.Stmt.while{c, body}, t)) : Cr.Cir.Out}) ->
-  {Cr.Cir.exec.if.of(z, u => Cr.Cir.exec.then(Cr.Cir.exec(f, body, st), t => Cr.Cir.exec(f, Cr.Cir.Stmt.while{c, body}, t)),
-    u => Cr.Cir.Out.next{st}) ==
-   Cr.Cir.exec.if.of(z, u => Cr.Cir.exec.then(Cr.Cir.exec(g, body, st), t => Cr.Cir.exec(g, Cr.Cir.Stmt.while{c, body}, t)),
-    u => Cr.Cir.Out.next{st}) : Cr.Cir.Out}:
+  h: lg.Ends(Cr.Cir.exec.then(Cr.Cir.exec.no_br(Cr.Cir.exec.go(f, funcs, in_func, body, st)), t => Cr.Cir.exec.go(f, funcs, in_func, Cr.Cir.Stmt.while{c, body}, t))) ->
+    {Cr.Cir.exec.then(Cr.Cir.exec.no_br(Cr.Cir.exec.go(f, funcs, in_func, body, st)), t => Cr.Cir.exec.go(f, funcs, in_func, Cr.Cir.Stmt.while{c, body}, t)) ==
+      Cr.Cir.exec.then(Cr.Cir.exec.no_br(Cr.Cir.exec.go(g, funcs, in_func, body, st)), t => Cr.Cir.exec.go(g, funcs, in_func, Cr.Cir.Stmt.while{c, body}, t)) : Cr.Cir.Out}) ->
+  {Cr.Cir.exec.if.of(z,
+      u => Cr.Cir.exec.then(Cr.Cir.exec.no_br(Cr.Cir.exec.go(f, funcs, in_func, body, st)), t => Cr.Cir.exec.go(f, funcs, in_func, Cr.Cir.Stmt.while{c, body}, t)),
+      u => Cr.Cir.Out.next{st}) ==
+    Cr.Cir.exec.if.of(z,
+      u => Cr.Cir.exec.then(Cr.Cir.exec.no_br(Cr.Cir.exec.go(g, funcs, in_func, body, st)), t => Cr.Cir.exec.go(g, funcs, in_func, Cr.Cir.Stmt.while{c, body}, t)),
+      u => Cr.Cir.Out.next{st}) : Cr.Cir.Out}:
   match z:
     case False{}:
       h(d)
     case True{}:
       {==}
 
-# a round of a while: its body, then the while again
-def lg.mono.wh(v: Maybe<&2, U32>, -f: Nat, -g: Nat, -c: Cr.Cir.Expr, -body: Cr.Cir.Stmt, -st: Cr.Cir.State,
-  d: lg.Ends(Cr.Cir.exec.if(v, u => Cr.Cir.exec.then(Cr.Cir.exec(f, body, st), t => Cr.Cir.exec(f, Cr.Cir.Stmt.while{c, body}, t)),
+def lg.mono.wh(v: Maybe<&2, U32>, -f: Nat, -g: Nat, -funcs: List<&2, Cr.Cir.Func>, -in_func: Bool, -c: Cr.Cir.Expr, -body: Cr.Cir.Stmt, -st: Cr.Cir.State,
+  d: lg.Ends(Cr.Cir.exec.if(v,
+    u => Cr.Cir.exec.then(Cr.Cir.exec.no_br(Cr.Cir.exec.go(f, funcs, in_func, body, st)), t => Cr.Cir.exec.go(f, funcs, in_func, Cr.Cir.Stmt.while{c, body}, t)),
     u => Cr.Cir.Out.next{st})),
-  h: lg.Ends(Cr.Cir.exec.then(Cr.Cir.exec(f, body, st), t => Cr.Cir.exec(f, Cr.Cir.Stmt.while{c, body}, t))) ->
-    {Cr.Cir.exec.then(Cr.Cir.exec(f, body, st), t => Cr.Cir.exec(f, Cr.Cir.Stmt.while{c, body}, t)) ==
-      Cr.Cir.exec.then(Cr.Cir.exec(g, body, st), t => Cr.Cir.exec(g, Cr.Cir.Stmt.while{c, body}, t)) : Cr.Cir.Out}) ->
-  {Cr.Cir.exec.if(v, u => Cr.Cir.exec.then(Cr.Cir.exec(f, body, st), t => Cr.Cir.exec(f, Cr.Cir.Stmt.while{c, body}, t)),
-    u => Cr.Cir.Out.next{st}) ==
-   Cr.Cir.exec.if(v, u => Cr.Cir.exec.then(Cr.Cir.exec(g, body, st), t => Cr.Cir.exec(g, Cr.Cir.Stmt.while{c, body}, t)),
-    u => Cr.Cir.Out.next{st}) : Cr.Cir.Out}:
+  h: lg.Ends(Cr.Cir.exec.then(Cr.Cir.exec.no_br(Cr.Cir.exec.go(f, funcs, in_func, body, st)), t => Cr.Cir.exec.go(f, funcs, in_func, Cr.Cir.Stmt.while{c, body}, t))) ->
+    {Cr.Cir.exec.then(Cr.Cir.exec.no_br(Cr.Cir.exec.go(f, funcs, in_func, body, st)), t => Cr.Cir.exec.go(f, funcs, in_func, Cr.Cir.Stmt.while{c, body}, t)) ==
+      Cr.Cir.exec.then(Cr.Cir.exec.no_br(Cr.Cir.exec.go(g, funcs, in_func, body, st)), t => Cr.Cir.exec.go(g, funcs, in_func, Cr.Cir.Stmt.while{c, body}, t)) : Cr.Cir.Out}) ->
+  {Cr.Cir.exec.if(v,
+      u => Cr.Cir.exec.then(Cr.Cir.exec.no_br(Cr.Cir.exec.go(f, funcs, in_func, body, st)), t => Cr.Cir.exec.go(f, funcs, in_func, Cr.Cir.Stmt.while{c, body}, t)),
+      u => Cr.Cir.Out.next{st}) ==
+    Cr.Cir.exec.if(v,
+      u => Cr.Cir.exec.then(Cr.Cir.exec.no_br(Cr.Cir.exec.go(g, funcs, in_func, body, st)), t => Cr.Cir.exec.go(g, funcs, in_func, Cr.Cir.Stmt.while{c, body}, t)),
+      u => Cr.Cir.Out.next{st}) : Cr.Cir.Out}:
   match v:
     case Some{x}:
-      lg.mono.wh.of(U32.is_zero(x), f, g, c, body, st, d, h)
+      lg.mono.wh.of(U32.is_zero(x), f, g, funcs, in_func, c, body, st, d, h)
     case None{}:
       {==}
 
+def lg.mono.call.run(ok: Bool, +p: Nat, +regs: Nat, +body: Cr.Cir.Stmt, +ret: List<&2, Cr.Cir.Expr>, +oom: List<&2, U32>,
+  +vals: List<&2, U32>, +dsts: List<&2, Nat>, +oz: Bool, st: Cr.Cir.State, +f: Nat, +g: Nat, +funcs: List<&2, Cr.Cir.Func>,
+  d: lg.Ends(Cr.Cir.exec.call.run(ok, p, regs, body, ret, oom, vals, dsts, oz, st, b => cst => Cr.Cir.exec.go(f, funcs, True{}, b, cst))),
+  ih: @b: Cr.Cir.Stmt -> @cst: Cr.Cir.State -> lg.Ends(Cr.Cir.exec.go(f, funcs, True{}, b, cst)) ->
+    {Cr.Cir.exec.go(f, funcs, True{}, b, cst) == Cr.Cir.exec.go(g, funcs, True{}, b, cst) : Cr.Cir.Out}) ->
+  {Cr.Cir.exec.call.run(ok, p, regs, body, ret, oom, vals, dsts, oz, st, b => cst => Cr.Cir.exec.go(f, funcs, True{}, b, cst)) ==
+    Cr.Cir.exec.call.run(ok, p, regs, body, ret, oom, vals, dsts, oz, st, b => cst => Cr.Cir.exec.go(g, funcs, True{}, b, cst)) : Cr.Cir.Out}:
+  match ok st:
+    case True{} Cr.Cir.State{+cr, +cells, +free, +next, +first, +image, +pages, +limit, +input, +out, +outn}:
+      +cregs = List.append(&2, U32, vals, List.replicate(U32, Nat.sub(regs, p), 0))
+      +cst : Cr.Cir.State = Cr.Cir.State{cregs, cells, free, next, first, image, pages, limit, input, out, outn}
+      Equal.cong(Cr.Cir.Out, Cr.Cir.Out, z => Cr.Cir.exec.call.done(z, ret, oom, cr, dsts, oz),
+        Cr.Cir.exec.go(f, funcs, True{}, body, cst), Cr.Cir.exec.go(g, funcs, True{}, body, cst),
+        ih(body, cst, lg.ends.call_done(Cr.Cir.exec.go(f, funcs, True{}, body, cst), ret, oom, cr, dsts, oz, d)))
+    case False{} _:
+      {==}
+
+def lg.mono.call.of(mf: Maybe<&2, Cr.Cir.Func>, mvals: Maybe<&2, List<&2, U32>>, +dsts: List<&2, Nat>, +oz: Bool,
+  +st: Cr.Cir.State, +f: Nat, +g: Nat, +funcs: List<&2, Cr.Cir.Func>,
+  d: lg.Ends(Cr.Cir.exec.call.of(mf, mvals, dsts, oz, st, b => cst => Cr.Cir.exec.go(f, funcs, True{}, b, cst))),
+  ih: @b: Cr.Cir.Stmt -> @cst: Cr.Cir.State -> lg.Ends(Cr.Cir.exec.go(f, funcs, True{}, b, cst)) ->
+    {Cr.Cir.exec.go(f, funcs, True{}, b, cst) == Cr.Cir.exec.go(g, funcs, True{}, b, cst) : Cr.Cir.Out}) ->
+  {Cr.Cir.exec.call.of(mf, mvals, dsts, oz, st, b => cst => Cr.Cir.exec.go(f, funcs, True{}, b, cst)) ==
+    Cr.Cir.exec.call.of(mf, mvals, dsts, oz, st, b => cst => Cr.Cir.exec.go(g, funcs, True{}, b, cst)) : Cr.Cir.Out}:
+  match mf mvals:
+    case Some{Cr.Cir.Func{+p, +regs, +body, +ret, +oom}} Some{+vals}:
+      +ok = Nat.is_eq(List.length(&2, U32, vals), p) && Nat.is_le(p, regs) &&
+            Nat.is_eq(List.length(&2, Cr.Cir.Expr, ret), List.length(&2, Nat, dsts))
+      lg.mono.call.run(ok, p, regs, body, ret, oom, vals, dsts, oz, st, f, g, funcs, d, ih)
+    case Some{_} None{}:
+      {==}
+    case None{} _:
+      {==}
+
 # more fuel keeps a run that ends
-def lg.mono(+f: Nat, +g: Nat, +s: Cr.Cir.Stmt, +st: Cr.Cir.State, +le: N.Le(f, g), +d: lg.Ends(Cr.Cir.exec(f, s, st))) ->
-  {Cr.Cir.exec(f, s, st) == Cr.Cir.exec(g, s, st) : Cr.Cir.Out}:
+def lg.mono.go(+f: Nat, +g: Nat, +funcs: List<&2, Cr.Cir.Func>, +in_func: Bool, +s: Cr.Cir.Stmt, +st: Cr.Cir.State,
+  +le: N.Le(f, g), +d: lg.Ends(Cr.Cir.exec.go(f, funcs, in_func, s, st))) ->
+  {Cr.Cir.exec.go(f, funcs, in_func, s, st) == Cr.Cir.exec.go(g, funcs, in_func, s, st) : Cr.Cir.Out}:
   match f g:
     case 0n 0n:
       {==}
@@ -260,19 +509,40 @@ def lg.mono(+f: Nat, +g: Nat, +s: Cr.Cir.Stmt, +st: Cr.Cir.State, +le: N.Le(f, g
           {==}
         case Cr.Cir.Stmt.alloc{r}:
           {==}
+        case Cr.Cir.Stmt.make{_, _, _, _, _}:
+          {==}
+        case Cr.Cir.Stmt.release{_}:
+          {==}
         case Cr.Cir.Stmt.emit{v}:
           {==}
         case Cr.Cir.Stmt.seq{+a, +b}:
-          lg.mono.seq(0n, 1n+h, a, b, st, d, x => lg.mono(0n, 1n+h, a, st, le, x), t => x => lg.mono(0n, 1n+h, b, t, le, x))
+          lg.mono.seq(0n, 1n+h, funcs, in_func, a, b, st, d,
+            x => lg.mono.go(0n, 1n+h, funcs, in_func, a, st, le, x),
+            t => x => lg.mono.go(0n, 1n+h, funcs, in_func, b, t, le, x))
         case Cr.Cir.Stmt.if{c, +t, +e}:
-          lg.mono.if(Cr.Cir.eval(c, st), 0n, 1n+h, t, e, st, d, x => lg.mono(0n, 1n+h, t, st, le, x),
-            x => lg.mono(0n, 1n+h, e, st, le, x))
+          lg.mono.if(Cr.Cir.eval.in(in_func, c, st), 0n, 1n+h, funcs, in_func, t, e, st, d,
+            x => lg.mono.go(0n, 1n+h, funcs, in_func, t, st, le, x),
+            x => lg.mono.go(0n, 1n+h, funcs, in_func, e, st, le, x))
+        case Cr.Cir.Stmt.br_table{_, _}:
+          {==}
+        case Cr.Cir.Stmt.arm{+inner, +body, +rem}:
+          lg.mono.arm(0n, 1n+h, funcs, in_func, inner, body, rem, st, d,
+            x => lg.mono.go(0n, 1n+h, funcs, in_func, inner, st, le, x),
+            t => x => lg.mono.go(0n, 1n+h, funcs, in_func, body, t, le, x))
+        case Cr.Cir.Stmt.switch_end{+inner, +other}:
+          lg.mono.sw(0n, 1n+h, funcs, in_func, inner, other, st, d,
+            x => lg.mono.go(0n, 1n+h, funcs, in_func, inner, st, le, x),
+            t => x => lg.mono.go(0n, 1n+h, funcs, in_func, other, t, le, x))
         case Cr.Cir.Stmt.while{c, body}:
-          Empty.absurd({Cr.Cir.exec(0n, Cr.Cir.Stmt.while{c, body}, st) == Cr.Cir.exec(1n+h, Cr.Cir.Stmt.while{c, body}, st) : Cr.Cir.Out}, d)
+          Empty.absurd({Cr.Cir.exec.go(0n, funcs, in_func, Cr.Cir.Stmt.while{c, body}, st) ==
+            Cr.Cir.exec.go(1n+h, funcs, in_func, Cr.Cir.Stmt.while{c, body}, st) : Cr.Cir.Out}, d)
+        case Cr.Cir.Stmt.call{fn, args, dsts, oz}:
+          Empty.absurd({Cr.Cir.exec.go(0n, funcs, in_func, Cr.Cir.Stmt.call{fn, args, dsts, oz}, st) ==
+            Cr.Cir.exec.go(1n+h, funcs, in_func, Cr.Cir.Stmt.call{fn, args, dsts, oz}, st) : Cr.Cir.Out}, d)
         case Cr.Cir.Stmt.halt{x}:
           {==}
     case 1n+p 0n:
-      Empty.absurd({Cr.Cir.exec(1n+p, s, st) == Cr.Cir.exec(0n, s, st) : Cr.Cir.Out}, le)
+      Empty.absurd({Cr.Cir.exec.go(1n+p, funcs, in_func, s, st) == Cr.Cir.exec.go(0n, funcs, in_func, s, st) : Cr.Cir.Out}, le)
     case 1n+p 1n+h:
       match s:
         case Cr.Cir.Stmt.nop{}:
@@ -283,95 +553,140 @@ def lg.mono(+f: Nat, +g: Nat, +s: Cr.Cir.Stmt, +st: Cr.Cir.State, +le: N.Le(f, g
           {==}
         case Cr.Cir.Stmt.alloc{r}:
           {==}
+        case Cr.Cir.Stmt.make{_, _, _, _, _}:
+          {==}
+        case Cr.Cir.Stmt.release{_}:
+          {==}
         case Cr.Cir.Stmt.emit{v}:
           {==}
         case Cr.Cir.Stmt.seq{+a, +b}:
-          lg.mono.seq(1n+p, 1n+h, a, b, st, d, x => lg.mono(1n+p, 1n+h, a, st, le, x), t => x => lg.mono(1n+p, 1n+h, b, t, le, x))
+          lg.mono.seq(1n+p, 1n+h, funcs, in_func, a, b, st, d,
+            x => lg.mono.go(1n+p, 1n+h, funcs, in_func, a, st, le, x),
+            t => x => lg.mono.go(1n+p, 1n+h, funcs, in_func, b, t, le, x))
         case Cr.Cir.Stmt.if{c, +t, +e}:
-          lg.mono.if(Cr.Cir.eval(c, st), 1n+p, 1n+h, t, e, st, d, x => lg.mono(1n+p, 1n+h, t, st, le, x),
-            x => lg.mono(1n+p, 1n+h, e, st, le, x))
+          lg.mono.if(Cr.Cir.eval.in(in_func, c, st), 1n+p, 1n+h, funcs, in_func, t, e, st, d,
+            x => lg.mono.go(1n+p, 1n+h, funcs, in_func, t, st, le, x),
+            x => lg.mono.go(1n+p, 1n+h, funcs, in_func, e, st, le, x))
+        case Cr.Cir.Stmt.br_table{_, _}:
+          {==}
+        case Cr.Cir.Stmt.arm{+inner, +body, +rem}:
+          lg.mono.arm(1n+p, 1n+h, funcs, in_func, inner, body, rem, st, d,
+            x => lg.mono.go(1n+p, 1n+h, funcs, in_func, inner, st, le, x),
+            t => x => lg.mono.go(1n+p, 1n+h, funcs, in_func, body, t, le, x))
+        case Cr.Cir.Stmt.switch_end{+inner, +other}:
+          lg.mono.sw(1n+p, 1n+h, funcs, in_func, inner, other, st, d,
+            x => lg.mono.go(1n+p, 1n+h, funcs, in_func, inner, st, le, x),
+            t => x => lg.mono.go(1n+p, 1n+h, funcs, in_func, other, t, le, x))
         case Cr.Cir.Stmt.while{+c, +body}:
-          lg.mono.wh(Cr.Cir.eval(c, st), p, h, c, body, st, d,
-            x => lg.mono.seq(p, h, body, Cr.Cir.Stmt.while{c, body}, st, x, y => lg.mono(p, h, body, st, le, y),
-              t => y => lg.mono(p, h, Cr.Cir.Stmt.while{c, body}, t, le, y)))
+          lg.mono.wh(Cr.Cir.eval.in(in_func, c, st), p, h, funcs, in_func, c, body, st, d,
+            x => lg.mono.wh.body(p, h, funcs, in_func, c, body, st, x,
+              y => lg.mono.go(p, h, funcs, in_func, body, st, le, y),
+              t => y => lg.mono.go(p, h, funcs, in_func, Cr.Cir.Stmt.while{c, body}, t, le, y)))
+        case Cr.Cir.Stmt.call{fn, args, dsts, oz}:
+          lg.mono.call.of(List.get(&2, Cr.Cir.Func, funcs, U32.to_nat(fn)), Cr.Cir.eval.many(in_func, args, st),
+            dsts, oz, st, p, h, funcs, d,
+            b => cst => x => lg.mono.go(p, h, funcs, True{}, b, cst, le, x))
         case Cr.Cir.Stmt.halt{x}:
           {==}
 
 # Laws
 # ----
 
+def Lg.exec.more.go(f, g, funcs, in_func, s, st, d):
+  Equal.sym(Cr.Cir.Out, Cr.Cir.exec.go(f, funcs, in_func, s, st), Cr.Cir.exec.go(Nat.add(f, g), funcs, in_func, s, st),
+    lg.mono.go(f, Nat.add(f, g), funcs, in_func, s, st, N.le_add_r(f, g), lg.ends.of(Cr.Cir.exec.go(f, funcs, in_func, s, st), d)))
+
 def Lg.exec.more(f, g, s, st, d):
-  Equal.sym(Cr.Cir.Out, Cr.Cir.exec(f, s, st), Cr.Cir.exec(Nat.add(f, g), s, st),
-    lg.mono(f, Nat.add(f, g), s, st, N.le_add_r(f, g), lg.ends.of(Cr.Cir.exec(f, s, st), d)))
+  Lg.exec.more.go(f, g, [], False{}, s, st, d)
 
 def Lg.reg.set(st, r, v, q, hr):
   match st:
-    case Cr.Cir.State{regs, cells, next, first, image, pages, limit, input, out, outn}:
+    case Cr.Cir.State{regs, cells, free, next, first, image, pages, limit, input, out, outn}:
       K.list.get_set(U32, regs, r, v, q, hr)
 
 def Lg.reg.some(st, q, hq):
   match st:
-    case Cr.Cir.State{+regs, cells, next, first, image, pages, limit, input, out, outn}:
+    case Cr.Cir.State{+regs, cells, free, next, first, image, pages, limit, input, out, outn}:
       K.list.get_lt(U32, regs, q, 0, hq)
 
 def Lg.reg.lt(st, q, c, hq):
   match st:
-    case Cr.Cir.State{+regs, cells, next, first, image, pages, limit, input, out, outn}:
+    case Cr.Cir.State{+regs, cells, free, next, first, image, pages, limit, input, out, outn}:
       K.list.lt_get(U32, regs, q, c, hq)
 
 def Lg.reg.store(st, k, c, v, q):
   match st:
-    case Cr.Cir.State{regs, cells, next, first, image, pages, limit, input, out, outn}:
+    case Cr.Cir.State{regs, cells, free, next, first, image, pages, limit, input, out, outn}:
       {==}
 
 def Lg.reg.alloc(st, r, p, q, hr):
   match st:
-    case Cr.Cir.State{regs, cells, +next, first, image, pages, limit, input, out, outn}:
+    case Cr.Cir.State{regs, cells, free, +next, first, image, pages, limit, input, out, outn}:
       K.list.get_set(U32, regs, r, next, q, hr)
 
 def Lg.reg.emit(st, v, p, q):
   match st:
-    case Cr.Cir.State{regs, cells, next, first, image, pages, limit, input, out, outn}:
+    case Cr.Cir.State{regs, cells, free, next, first, image, pages, limit, input, out, outn}:
       {==}
 
 def Lg.nregs.set(st, r, v):
   match st:
-    case Cr.Cir.State{regs, cells, next, first, image, pages, limit, input, out, outn}:
+    case Cr.Cir.State{regs, cells, free, next, first, image, pages, limit, input, out, outn}:
       K.list.length_set(U32, regs, r, v)
 
 def Lg.nregs.store(st, k, c, v):
   match st:
-    case Cr.Cir.State{regs, cells, next, first, image, pages, limit, input, out, outn}:
+    case Cr.Cir.State{regs, cells, free, next, first, image, pages, limit, input, out, outn}:
       {==}
 
 def Lg.nregs.alloc(st, r, p):
   match st:
-    case Cr.Cir.State{regs, cells, +next, first, image, pages, limit, input, out, outn}:
+    case Cr.Cir.State{regs, cells, free, +next, first, image, pages, limit, input, out, outn}:
       K.list.length_set(U32, regs, r, next)
 
 def Lg.nregs.emit(st, v, p):
   match st:
-    case Cr.Cir.State{regs, cells, next, first, image, pages, limit, input, out, outn}:
+    case Cr.Cir.State{regs, cells, free, next, first, image, pages, limit, input, out, outn}:
       {==}
 
 def Lg.cells.set(st, r, v):
   match st:
-    case Cr.Cir.State{regs, cells, next, first, image, pages, limit, input, out, outn}:
+    case Cr.Cir.State{regs, cells, free, next, first, image, pages, limit, input, out, outn}:
       {==}
 
 def Lg.cells.store(st, k, c, v):
   match st:
-    case Cr.Cir.State{regs, cells, next, first, image, pages, limit, input, out, outn}:
+    case Cr.Cir.State{regs, cells, free, next, first, image, pages, limit, input, out, outn}:
       {==}
 
 def Lg.cells.alloc(st, r, p):
   match st:
-    case Cr.Cir.State{regs, cells, next, first, image, pages, limit, input, out, outn}:
+    case Cr.Cir.State{regs, cells, free, next, first, image, pages, limit, input, out, outn}:
       {==}
 
 def Lg.cells.emit(st, v, p):
   match st:
-    case Cr.Cir.State{regs, cells, next, first, image, pages, limit, input, out, outn}:
+    case Cr.Cir.State{regs, cells, free, next, first, image, pages, limit, input, out, outn}:
+      {==}
+
+def Lg.free.set(st, r, v):
+  match st:
+    case Cr.Cir.State{regs, cells, free, next, first, image, pages, limit, input, out, outn}:
+      {==}
+
+def Lg.free.store(st, k, c, v):
+  match st:
+    case Cr.Cir.State{regs, cells, free, next, first, image, pages, limit, input, out, outn}:
+      {==}
+
+def Lg.free.alloc(st, r, p):
+  match st:
+    case Cr.Cir.State{regs, cells, free, next, first, image, pages, limit, input, out, outn}:
+      {==}
+
+def Lg.free.emit(st, v, p):
+  match st:
+    case Cr.Cir.State{regs, cells, free, next, first, image, pages, limit, input, out, outn}:
       {==}
 
 def cells.get_set.i12(+x: Cr.Cir.Cell, +g: Cmp, +g1: Cr.Cir.Cell) ->
@@ -401,7 +716,7 @@ def cells.get_set.i10(+x: Cr.Cir.Cell, +g: Cmp, +g1: Cr.Cir.Cell) ->
   {==}
 
 def cells.get_set.i5(+p: Nat, +x: Cr.Cir.Cell, +jwt: Word(p), +g: Cmp) ->
-  {Bool.pick(Cr.Cir.Cell, Cmp.is_eq(g), x, Cr.Cir.Cells.get.at(p, jwt, Cr.Cir.Cells.none{})) == Bool.pick(Cr.Cir.Cell, Cmp.is_eq(Word.cmp.fin(True{}, True{}, g)), x, Cr.Cir.Cell{0, 0, 0, 0, 0}) : Cr.Cir.Cell}:
+  {Bool.pick(Cr.Cir.Cell, Cmp.is_eq(g), x, Cr.Cir.Cells.get.at(p, jwt, Cr.Cir.Cells.none{})) == Bool.pick(Cr.Cir.Cell, Cmp.is_eq(Word.cmp.fin(True{}, True{}, g)), x, Cr.Cir.Cell{0, 0, 0, 0}) : Cr.Cir.Cell}:
   match p:
     case 0n:
       match jwt g:
@@ -427,25 +742,25 @@ def cells.get_set.i5(+p: Nat, +x: Cr.Cir.Cell, +jwt: Word(p), +g: Cmp) ->
           {==}
 
 def cells.get_set.i4(+p: Nat, +iwt: Word(p), +x: Cr.Cir.Cell, +jwt: Word(p), +g: Cmp, +hg: {g == Word.cmp(p, iwt, jwt) : Cmp}) ->
-  {Cr.Cir.Cells.get.at(p, jwt, Cr.Cir.Cells.none{}) == Bool.pick(Cr.Cir.Cell, Cmp.is_eq(Word.cmp.fin(True{}, False{}, g)), x, Cr.Cir.Cell{0, 0, 0, 0, 0}) : Cr.Cir.Cell}:
+  {Cr.Cir.Cells.get.at(p, jwt, Cr.Cir.Cells.none{}) == Bool.pick(Cr.Cir.Cell, Cmp.is_eq(Word.cmp.fin(True{}, False{}, g)), x, Cr.Cir.Cell{0, 0, 0, 0}) : Cr.Cir.Cell}:
   match p:
     case 0n:
       match iwt jwt:
         case WNil{} WNil{}:
-          (%Equal.sym(Cmp, g, Word.cmp(0n, WNil{}, WNil{}), hg) : {Cr.Cir.Cell{0, 0, 0, 0, 0} == Bool.pick(Cr.Cir.Cell, Cmp.is_eq(Word.cmp.fin(True{}, False{}, _)), x, Cr.Cir.Cell{0, 0, 0, 0, 0}) : Cr.Cir.Cell}; {==})
+          (%Equal.sym(Cmp, g, Word.cmp(0n, WNil{}, WNil{}), hg) : {Cr.Cir.Cell{0, 0, 0, 0} == Bool.pick(Cr.Cir.Cell, Cmp.is_eq(Word.cmp.fin(True{}, False{}, _)), x, Cr.Cir.Cell{0, 0, 0, 0}) : Cr.Cir.Cell}; {==})
     case 1n+p1:
       match iwt jwt:
         case WCon{False{}, iwtt} WCon{False{}, jwtt}:
-          (%Equal.sym(Bool, Cmp.is_eq(Word.cmp.fin(True{}, False{}, g)), False{}, K.cmp.fin_tf(g)) : {Cr.Cir.Cell{0, 0, 0, 0, 0} == Bool.pick(Cr.Cir.Cell, _, x, Cr.Cir.Cell{0, 0, 0, 0, 0}) : Cr.Cir.Cell}; {==})
+          (%Equal.sym(Bool, Cmp.is_eq(Word.cmp.fin(True{}, False{}, g)), False{}, K.cmp.fin_tf(g)) : {Cr.Cir.Cell{0, 0, 0, 0} == Bool.pick(Cr.Cir.Cell, _, x, Cr.Cir.Cell{0, 0, 0, 0}) : Cr.Cir.Cell}; {==})
         case WCon{False{}, iwtt} WCon{True{}, jwtt}:
-          (%Equal.sym(Bool, Cmp.is_eq(Word.cmp.fin(True{}, False{}, g)), False{}, K.cmp.fin_tf(g)) : {Cr.Cir.Cell{0, 0, 0, 0, 0} == Bool.pick(Cr.Cir.Cell, _, x, Cr.Cir.Cell{0, 0, 0, 0, 0}) : Cr.Cir.Cell}; {==})
+          (%Equal.sym(Bool, Cmp.is_eq(Word.cmp.fin(True{}, False{}, g)), False{}, K.cmp.fin_tf(g)) : {Cr.Cir.Cell{0, 0, 0, 0} == Bool.pick(Cr.Cir.Cell, _, x, Cr.Cir.Cell{0, 0, 0, 0}) : Cr.Cir.Cell}; {==})
         case WCon{True{}, iwtt} WCon{False{}, jwtt}:
-          (%Equal.sym(Bool, Cmp.is_eq(Word.cmp.fin(True{}, False{}, g)), False{}, K.cmp.fin_tf(g)) : {Cr.Cir.Cell{0, 0, 0, 0, 0} == Bool.pick(Cr.Cir.Cell, _, x, Cr.Cir.Cell{0, 0, 0, 0, 0}) : Cr.Cir.Cell}; {==})
+          (%Equal.sym(Bool, Cmp.is_eq(Word.cmp.fin(True{}, False{}, g)), False{}, K.cmp.fin_tf(g)) : {Cr.Cir.Cell{0, 0, 0, 0} == Bool.pick(Cr.Cir.Cell, _, x, Cr.Cir.Cell{0, 0, 0, 0}) : Cr.Cir.Cell}; {==})
         case WCon{True{}, iwtt} WCon{True{}, jwtt}:
-          (%Equal.sym(Bool, Cmp.is_eq(Word.cmp.fin(True{}, False{}, g)), False{}, K.cmp.fin_tf(g)) : {Cr.Cir.Cell{0, 0, 0, 0, 0} == Bool.pick(Cr.Cir.Cell, _, x, Cr.Cir.Cell{0, 0, 0, 0, 0}) : Cr.Cir.Cell}; {==})
+          (%Equal.sym(Bool, Cmp.is_eq(Word.cmp.fin(True{}, False{}, g)), False{}, K.cmp.fin_tf(g)) : {Cr.Cir.Cell{0, 0, 0, 0} == Bool.pick(Cr.Cir.Cell, _, x, Cr.Cir.Cell{0, 0, 0, 0}) : Cr.Cir.Cell}; {==})
 
 def cells.get_set.i3(+p: Nat, +iwt: Word(p), +x: Cr.Cir.Cell, +jwt: Word(p), +g: Cmp, +hg: {g == Word.cmp(p, iwt, jwt) : Cmp}) ->
-  {Cr.Cir.Cells.get.at(p, jwt, Cr.Cir.Cells.none{}) == Bool.pick(Cr.Cir.Cell, Cmp.is_eq(Word.cmp.fin(False{}, True{}, g)), x, Cr.Cir.Cell{0, 0, 0, 0, 0}) : Cr.Cir.Cell}:
+  {Cr.Cir.Cells.get.at(p, jwt, Cr.Cir.Cells.none{}) == Bool.pick(Cr.Cir.Cell, Cmp.is_eq(Word.cmp.fin(False{}, True{}, g)), x, Cr.Cir.Cell{0, 0, 0, 0}) : Cr.Cir.Cell}:
   match p:
     case 0n:
       match iwt jwt g:
@@ -483,18 +798,18 @@ def cells.get_set.i3(+p: Nat, +iwt: Word(p), +x: Cr.Cir.Cell, +jwt: Word(p), +g:
           {==}
 
 def cells.get_set.i2(+p: Nat, +x: Cr.Cir.Cell, +jwt: Word(p), +g: Cmp) ->
-  {Bool.pick(Cr.Cir.Cell, Cmp.is_eq(g), x, Cr.Cir.Cells.get.at(p, jwt, Cr.Cir.Cells.none{})) == Bool.pick(Cr.Cir.Cell, Cmp.is_eq(Word.cmp.fin(False{}, False{}, g)), x, Cr.Cir.Cell{0, 0, 0, 0, 0}) : Cr.Cir.Cell}:
+  {Bool.pick(Cr.Cir.Cell, Cmp.is_eq(g), x, Cr.Cir.Cells.get.at(p, jwt, Cr.Cir.Cells.none{})) == Bool.pick(Cr.Cir.Cell, Cmp.is_eq(Word.cmp.fin(False{}, False{}, g)), x, Cr.Cir.Cell{0, 0, 0, 0}) : Cr.Cir.Cell}:
   match p:
     case 0n:
       match jwt:
         case WNil{}:
-          (%K.cmp.fin_ff(g) : {Bool.pick(Cr.Cir.Cell, _, x, Cr.Cir.Cell{0, 0, 0, 0, 0}) == Bool.pick(Cr.Cir.Cell, Cmp.is_eq(Word.cmp.fin(False{}, False{}, g)), x, Cr.Cir.Cell{0, 0, 0, 0, 0}) : Cr.Cir.Cell}; {==})
+          (%K.cmp.fin_ff(g) : {Bool.pick(Cr.Cir.Cell, _, x, Cr.Cir.Cell{0, 0, 0, 0}) == Bool.pick(Cr.Cir.Cell, Cmp.is_eq(Word.cmp.fin(False{}, False{}, g)), x, Cr.Cir.Cell{0, 0, 0, 0}) : Cr.Cir.Cell}; {==})
     case 1n+p1:
       match jwt:
         case WCon{False{}, jwtt}:
-          (%K.cmp.fin_ff(g) : {Bool.pick(Cr.Cir.Cell, _, x, Cr.Cir.Cell{0, 0, 0, 0, 0}) == Bool.pick(Cr.Cir.Cell, Cmp.is_eq(Word.cmp.fin(False{}, False{}, g)), x, Cr.Cir.Cell{0, 0, 0, 0, 0}) : Cr.Cir.Cell}; {==})
+          (%K.cmp.fin_ff(g) : {Bool.pick(Cr.Cir.Cell, _, x, Cr.Cir.Cell{0, 0, 0, 0}) == Bool.pick(Cr.Cir.Cell, Cmp.is_eq(Word.cmp.fin(False{}, False{}, g)), x, Cr.Cir.Cell{0, 0, 0, 0}) : Cr.Cir.Cell}; {==})
         case WCon{True{}, jwtt}:
-          (%K.cmp.fin_ff(g) : {Bool.pick(Cr.Cir.Cell, _, x, Cr.Cir.Cell{0, 0, 0, 0, 0}) == Bool.pick(Cr.Cir.Cell, Cmp.is_eq(Word.cmp.fin(False{}, False{}, g)), x, Cr.Cir.Cell{0, 0, 0, 0, 0}) : Cr.Cir.Cell}; {==})
+          (%K.cmp.fin_ff(g) : {Bool.pick(Cr.Cir.Cell, _, x, Cr.Cir.Cell{0, 0, 0, 0}) == Bool.pick(Cr.Cir.Cell, Cmp.is_eq(Word.cmp.fin(False{}, False{}, g)), x, Cr.Cir.Cell{0, 0, 0, 0}) : Cr.Cir.Cell}; {==})
 
 def cells.get_set.i1(+n: Nat, +m: Cr.Cir.Cells, +iw: Word(n), +x: Cr.Cir.Cell, +jw: Word(n)) ->
   {Cr.Cir.Cells.get.at(n, jw, Cr.Cir.Cells.set.at(n, iw, m, x)) == Bool.pick(Cr.Cir.Cell, Cmp.is_eq(Word.cmp(n, iw, jw)), x, Cr.Cir.Cells.get.at(n, jw, m)) : Cr.Cir.Cell}:
@@ -510,21 +825,21 @@ def cells.get_set.i1(+n: Nat, +m: Cr.Cir.Cells, +iw: Word(n), +x: Cr.Cir.Cell, +
     case 1n+p:
       match m iw jw:
         case Cr.Cir.Cells.none{} WCon{False{}, iwt} WCon{False{}, jwt}:
-          (%Equal.sym(Cr.Cir.Cell, Cr.Cir.Cells.get.at(p, jwt, Cr.Cir.Cells.set.at(p, iwt, Cr.Cir.Cells.none{}, x)), Bool.pick(Cr.Cir.Cell, Cmp.is_eq(Word.cmp(p, iwt, jwt)), x, Cr.Cir.Cells.get.at(p, jwt, Cr.Cir.Cells.none{})), cells.get_set.i1(p, Cr.Cir.Cells.none{}, iwt, x, jwt)) : {_ == Bool.pick(Cr.Cir.Cell, Cmp.is_eq(Word.cmp.fin(False{}, False{}, Word.cmp(p, iwt, jwt))), x, Cr.Cir.Cell{0, 0, 0, 0, 0}) : Cr.Cir.Cell}; cells.get_set.i2(p, x, jwt, Word.cmp(p, iwt, jwt)))
+          (%Equal.sym(Cr.Cir.Cell, Cr.Cir.Cells.get.at(p, jwt, Cr.Cir.Cells.set.at(p, iwt, Cr.Cir.Cells.none{}, x)), Bool.pick(Cr.Cir.Cell, Cmp.is_eq(Word.cmp(p, iwt, jwt)), x, Cr.Cir.Cells.get.at(p, jwt, Cr.Cir.Cells.none{})), cells.get_set.i1(p, Cr.Cir.Cells.none{}, iwt, x, jwt)) : {_ == Bool.pick(Cr.Cir.Cell, Cmp.is_eq(Word.cmp.fin(False{}, False{}, Word.cmp(p, iwt, jwt))), x, Cr.Cir.Cell{0, 0, 0, 0}) : Cr.Cir.Cell}; cells.get_set.i2(p, x, jwt, Word.cmp(p, iwt, jwt)))
         case Cr.Cir.Cells.none{} WCon{False{}, iwt} WCon{True{}, jwt}:
           cells.get_set.i3(p, iwt, x, jwt, Word.cmp(p, iwt, jwt), {==})
         case Cr.Cir.Cells.none{} WCon{True{}, iwt} WCon{False{}, jwt}:
           cells.get_set.i4(p, iwt, x, jwt, Word.cmp(p, iwt, jwt), {==})
         case Cr.Cir.Cells.none{} WCon{True{}, iwt} WCon{True{}, jwt}:
-          (%Equal.sym(Cr.Cir.Cell, Cr.Cir.Cells.get.at(p, jwt, Cr.Cir.Cells.set.at(p, iwt, Cr.Cir.Cells.none{}, x)), Bool.pick(Cr.Cir.Cell, Cmp.is_eq(Word.cmp(p, iwt, jwt)), x, Cr.Cir.Cells.get.at(p, jwt, Cr.Cir.Cells.none{})), cells.get_set.i1(p, Cr.Cir.Cells.none{}, iwt, x, jwt)) : {_ == Bool.pick(Cr.Cir.Cell, Cmp.is_eq(Word.cmp.fin(True{}, True{}, Word.cmp(p, iwt, jwt))), x, Cr.Cir.Cell{0, 0, 0, 0, 0}) : Cr.Cir.Cell}; cells.get_set.i5(p, x, jwt, Word.cmp(p, iwt, jwt)))
+          (%Equal.sym(Cr.Cir.Cell, Cr.Cir.Cells.get.at(p, jwt, Cr.Cir.Cells.set.at(p, iwt, Cr.Cir.Cells.none{}, x)), Bool.pick(Cr.Cir.Cell, Cmp.is_eq(Word.cmp(p, iwt, jwt)), x, Cr.Cir.Cells.get.at(p, jwt, Cr.Cir.Cells.none{})), cells.get_set.i1(p, Cr.Cir.Cells.none{}, iwt, x, jwt)) : {_ == Bool.pick(Cr.Cir.Cell, Cmp.is_eq(Word.cmp.fin(True{}, True{}, Word.cmp(p, iwt, jwt))), x, Cr.Cir.Cell{0, 0, 0, 0}) : Cr.Cir.Cell}; cells.get_set.i5(p, x, jwt, Word.cmp(p, iwt, jwt)))
         case Cr.Cir.Cells.one{m0} WCon{False{}, iwt} WCon{False{}, jwt}:
-          (%Equal.sym(Cr.Cir.Cell, Cr.Cir.Cells.get.at(p, jwt, Cr.Cir.Cells.set.at(p, iwt, Cr.Cir.Cells.none{}, x)), Bool.pick(Cr.Cir.Cell, Cmp.is_eq(Word.cmp(p, iwt, jwt)), x, Cr.Cir.Cells.get.at(p, jwt, Cr.Cir.Cells.none{})), cells.get_set.i1(p, Cr.Cir.Cells.none{}, iwt, x, jwt)) : {_ == Bool.pick(Cr.Cir.Cell, Cmp.is_eq(Word.cmp.fin(False{}, False{}, Word.cmp(p, iwt, jwt))), x, Cr.Cir.Cell{0, 0, 0, 0, 0}) : Cr.Cir.Cell}; cells.get_set.i2(p, x, jwt, Word.cmp(p, iwt, jwt)))
+          (%Equal.sym(Cr.Cir.Cell, Cr.Cir.Cells.get.at(p, jwt, Cr.Cir.Cells.set.at(p, iwt, Cr.Cir.Cells.none{}, x)), Bool.pick(Cr.Cir.Cell, Cmp.is_eq(Word.cmp(p, iwt, jwt)), x, Cr.Cir.Cells.get.at(p, jwt, Cr.Cir.Cells.none{})), cells.get_set.i1(p, Cr.Cir.Cells.none{}, iwt, x, jwt)) : {_ == Bool.pick(Cr.Cir.Cell, Cmp.is_eq(Word.cmp.fin(False{}, False{}, Word.cmp(p, iwt, jwt))), x, Cr.Cir.Cell{0, 0, 0, 0}) : Cr.Cir.Cell}; cells.get_set.i2(p, x, jwt, Word.cmp(p, iwt, jwt)))
         case Cr.Cir.Cells.one{m0} WCon{False{}, iwt} WCon{True{}, jwt}:
           cells.get_set.i3(p, iwt, x, jwt, Word.cmp(p, iwt, jwt), {==})
         case Cr.Cir.Cells.one{m0} WCon{True{}, iwt} WCon{False{}, jwt}:
           cells.get_set.i4(p, iwt, x, jwt, Word.cmp(p, iwt, jwt), {==})
         case Cr.Cir.Cells.one{m0} WCon{True{}, iwt} WCon{True{}, jwt}:
-          (%Equal.sym(Cr.Cir.Cell, Cr.Cir.Cells.get.at(p, jwt, Cr.Cir.Cells.set.at(p, iwt, Cr.Cir.Cells.none{}, x)), Bool.pick(Cr.Cir.Cell, Cmp.is_eq(Word.cmp(p, iwt, jwt)), x, Cr.Cir.Cells.get.at(p, jwt, Cr.Cir.Cells.none{})), cells.get_set.i1(p, Cr.Cir.Cells.none{}, iwt, x, jwt)) : {_ == Bool.pick(Cr.Cir.Cell, Cmp.is_eq(Word.cmp.fin(True{}, True{}, Word.cmp(p, iwt, jwt))), x, Cr.Cir.Cell{0, 0, 0, 0, 0}) : Cr.Cir.Cell}; cells.get_set.i5(p, x, jwt, Word.cmp(p, iwt, jwt)))
+          (%Equal.sym(Cr.Cir.Cell, Cr.Cir.Cells.get.at(p, jwt, Cr.Cir.Cells.set.at(p, iwt, Cr.Cir.Cells.none{}, x)), Bool.pick(Cr.Cir.Cell, Cmp.is_eq(Word.cmp(p, iwt, jwt)), x, Cr.Cir.Cells.get.at(p, jwt, Cr.Cir.Cells.none{})), cells.get_set.i1(p, Cr.Cir.Cells.none{}, iwt, x, jwt)) : {_ == Bool.pick(Cr.Cir.Cell, Cmp.is_eq(Word.cmp.fin(True{}, True{}, Word.cmp(p, iwt, jwt))), x, Cr.Cir.Cell{0, 0, 0, 0}) : Cr.Cir.Cell}; cells.get_set.i5(p, x, jwt, Word.cmp(p, iwt, jwt)))
         case Cr.Cir.Cells.node{m01, m1} WCon{False{}, iwt} WCon{False{}, jwt}:
           (%Equal.sym(Cr.Cir.Cell, Cr.Cir.Cells.get.at(p, jwt, Cr.Cir.Cells.set.at(p, iwt, m01, x)), Bool.pick(Cr.Cir.Cell, Cmp.is_eq(Word.cmp(p, iwt, jwt)), x, Cr.Cir.Cells.get.at(p, jwt, m01)), cells.get_set.i1(p, m01, iwt, x, jwt)) : {_ == Bool.pick(Cr.Cir.Cell, Cmp.is_eq(Word.cmp.fin(False{}, False{}, Word.cmp(p, iwt, jwt))), x, Cr.Cir.Cells.get.at(p, jwt, m01)) : Cr.Cir.Cell}; cells.get_set.i10(x, Word.cmp(p, iwt, jwt), Cr.Cir.Cells.get.at(p, jwt, m01)))
         case Cr.Cir.Cells.node{m01, m1} WCon{False{}, iwt} WCon{True{}, jwt}:
@@ -541,175 +856,140 @@ def Lg.cells.get_set(m, i, x, j):
 
 def Lg.cell.get_set(k, x, v, j, hk, hj):
   match k x j:
-    case 0n Cr.Cir.Cell{x0, x1, x2, x3, x4} 0n:
+    case 0n Cr.Cir.Cell{x0, x1, x2, x3} 0n:
       {==}
-    case 0n Cr.Cir.Cell{x0, x1, x2, x3, x4} 1n:
+    case 0n Cr.Cir.Cell{x0, x1, x2, x3} 1n:
       {==}
-    case 0n Cr.Cir.Cell{x0, x1, x2, x3, x4} 2n:
+    case 0n Cr.Cir.Cell{x0, x1, x2, x3} 2n:
       {==}
-    case 0n Cr.Cir.Cell{x0, x1, x2, x3, x4} 3n:
+    case 0n Cr.Cir.Cell{x0, x1, x2, x3} 3n:
       {==}
-    case 0n Cr.Cir.Cell{x0, x1, x2, x3, x4} 4n:
+    case 0n Cr.Cir.Cell{x0, x1, x2, x3} 4n+jp:
       {==}
-    case 0n Cr.Cir.Cell{x0, x1, x2, x3, x4} 5n+jp:
+    case 1n Cr.Cir.Cell{x0, x1, x2, x3} 0n:
       {==}
-    case 1n Cr.Cir.Cell{x0, x1, x2, x3, x4} 0n:
+    case 1n Cr.Cir.Cell{x0, x1, x2, x3} 1n:
       {==}
-    case 1n Cr.Cir.Cell{x0, x1, x2, x3, x4} 1n:
+    case 1n Cr.Cir.Cell{x0, x1, x2, x3} 2n:
       {==}
-    case 1n Cr.Cir.Cell{x0, x1, x2, x3, x4} 2n:
+    case 1n Cr.Cir.Cell{x0, x1, x2, x3} 3n:
       {==}
-    case 1n Cr.Cir.Cell{x0, x1, x2, x3, x4} 3n:
+    case 1n Cr.Cir.Cell{x0, x1, x2, x3} 4n+jp:
       {==}
-    case 1n Cr.Cir.Cell{x0, x1, x2, x3, x4} 4n:
+    case 2n Cr.Cir.Cell{x0, x1, x2, x3} 0n:
       {==}
-    case 1n Cr.Cir.Cell{x0, x1, x2, x3, x4} 5n+jp:
+    case 2n Cr.Cir.Cell{x0, x1, x2, x3} 1n:
       {==}
-    case 2n Cr.Cir.Cell{x0, x1, x2, x3, x4} 0n:
+    case 2n Cr.Cir.Cell{x0, x1, x2, x3} 2n:
       {==}
-    case 2n Cr.Cir.Cell{x0, x1, x2, x3, x4} 1n:
+    case 2n Cr.Cir.Cell{x0, x1, x2, x3} 3n:
       {==}
-    case 2n Cr.Cir.Cell{x0, x1, x2, x3, x4} 2n:
+    case 2n Cr.Cir.Cell{x0, x1, x2, x3} 4n+jp:
       {==}
-    case 2n Cr.Cir.Cell{x0, x1, x2, x3, x4} 3n:
+    case 3n Cr.Cir.Cell{x0, x1, x2, x3} 0n:
       {==}
-    case 2n Cr.Cir.Cell{x0, x1, x2, x3, x4} 4n:
+    case 3n Cr.Cir.Cell{x0, x1, x2, x3} 1n:
       {==}
-    case 2n Cr.Cir.Cell{x0, x1, x2, x3, x4} 5n+jp:
+    case 3n Cr.Cir.Cell{x0, x1, x2, x3} 2n:
       {==}
-    case 3n Cr.Cir.Cell{x0, x1, x2, x3, x4} 0n:
+    case 3n Cr.Cir.Cell{x0, x1, x2, x3} 3n:
       {==}
-    case 3n Cr.Cir.Cell{x0, x1, x2, x3, x4} 1n:
+    case 3n Cr.Cir.Cell{x0, x1, x2, x3} 4n+jp:
+      K.bool.tf2({Cr.Cir.Cell.get(4n+jp, Cr.Cir.Cell.set(3n, Cr.Cir.Cell{x0, x1, x2, x3}, v)) == Bool.pick(U32, Nat.is_eq(3n, 4n+jp), v, Cr.Cir.Cell.get(4n+jp, Cr.Cir.Cell{x0, x1, x2, x3})) : U32}, Nat.is_le(4n+jp, 3n), hj, {==})
+    case 4n+kp Cr.Cir.Cell{x0, x1, x2, x3} 0n:
       {==}
-    case 3n Cr.Cir.Cell{x0, x1, x2, x3, x4} 2n:
+    case 4n+kp Cr.Cir.Cell{x0, x1, x2, x3} 1n:
       {==}
-    case 3n Cr.Cir.Cell{x0, x1, x2, x3, x4} 3n:
+    case 4n+kp Cr.Cir.Cell{x0, x1, x2, x3} 2n:
       {==}
-    case 3n Cr.Cir.Cell{x0, x1, x2, x3, x4} 4n:
-      {==}
-    case 3n Cr.Cir.Cell{x0, x1, x2, x3, x4} 5n+jp:
-      {==}
-    case 4n Cr.Cir.Cell{x0, x1, x2, x3, x4} 0n:
-      {==}
-    case 4n Cr.Cir.Cell{x0, x1, x2, x3, x4} 1n:
-      {==}
-    case 4n Cr.Cir.Cell{x0, x1, x2, x3, x4} 2n:
-      {==}
-    case 4n Cr.Cir.Cell{x0, x1, x2, x3, x4} 3n:
-      {==}
-    case 4n Cr.Cir.Cell{x0, x1, x2, x3, x4} 4n:
-      {==}
-    case 4n Cr.Cir.Cell{x0, x1, x2, x3, x4} 5n+jp:
-      K.bool.tf2({Cr.Cir.Cell.get(5n+jp, Cr.Cir.Cell.set(4n, Cr.Cir.Cell{x0, x1, x2, x3, x4}, v)) == Bool.pick(U32, Nat.is_eq(4n, 5n+jp), v, Cr.Cir.Cell.get(5n+jp, Cr.Cir.Cell{x0, x1, x2, x3, x4})) : U32}, Nat.is_le(5n+jp, 4n), hj, {==})
-    case 5n+kp Cr.Cir.Cell{x0, x1, x2, x3, x4} 0n:
-      {==}
-    case 5n+kp Cr.Cir.Cell{x0, x1, x2, x3, x4} 1n:
-      {==}
-    case 5n+kp Cr.Cir.Cell{x0, x1, x2, x3, x4} 2n:
-      {==}
-    case 5n+kp Cr.Cir.Cell{x0, x1, x2, x3, x4} 3n:
-      {==}
-    case 5n+kp Cr.Cir.Cell{x0, x1, x2, x3, x4} 4n:
-      K.bool.ff({Cr.Cir.Cell.get(4n, Cr.Cir.Cell.set(5n+kp, Cr.Cir.Cell{x0, x1, x2, x3, x4}, v)) == Bool.pick(U32, Nat.is_eq(5n+kp, 4n), v, Cr.Cir.Cell.get(4n, Cr.Cir.Cell{x0, x1, x2, x3, x4})) : U32}, hk)
-    case 5n+kp Cr.Cir.Cell{x0, x1, x2, x3, x4} 5n+jp:
-      K.bool.tf2({Cr.Cir.Cell.get(5n+jp, Cr.Cir.Cell.set(5n+kp, Cr.Cir.Cell{x0, x1, x2, x3, x4}, v)) == Bool.pick(U32, Nat.is_eq(5n+kp, 5n+jp), v, Cr.Cir.Cell.get(5n+jp, Cr.Cir.Cell{x0, x1, x2, x3, x4})) : U32}, Nat.is_le(5n+jp, 4n), hj, {==})
+    case 4n+kp Cr.Cir.Cell{x0, x1, x2, x3} 3n:
+      K.bool.ff({Cr.Cir.Cell.get(3n, Cr.Cir.Cell.set(4n+kp, Cr.Cir.Cell{x0, x1, x2, x3}, v)) == Bool.pick(U32, Nat.is_eq(4n+kp, 3n), v, Cr.Cir.Cell.get(3n, Cr.Cir.Cell{x0, x1, x2, x3})) : U32}, hk)
+    case 4n+kp Cr.Cir.Cell{x0, x1, x2, x3} 4n+jp:
+      K.bool.tf2({Cr.Cir.Cell.get(4n+jp, Cr.Cir.Cell.set(4n+kp, Cr.Cir.Cell{x0, x1, x2, x3}, v)) == Bool.pick(U32, Nat.is_eq(4n+kp, 4n+jp), v, Cr.Cir.Cell.get(4n+jp, Cr.Cir.Cell{x0, x1, x2, x3})) : U32}, Nat.is_le(4n+jp, 3n), hj, {==})
 
 def Lg.next.set(st, r, v):
   match st:
-    case Cr.Cir.State{regs, cells, next, first, image, pages, limit, input, out, outn}:
+    case Cr.Cir.State{regs, cells, free, next, first, image, pages, limit, input, out, outn}:
       {==}
 
 def Lg.next.store(st, k, c, v):
   match st:
-    case Cr.Cir.State{regs, cells, next, first, image, pages, limit, input, out, outn}:
+    case Cr.Cir.State{regs, cells, free, next, first, image, pages, limit, input, out, outn}:
       {==}
 
 def Lg.next.alloc(st, r, p):
   match st:
-    case Cr.Cir.State{regs, cells, next, first, image, pages, limit, input, out, outn}:
+    case Cr.Cir.State{regs, cells, free, next, first, image, pages, limit, input, out, outn}:
       {==}
 
 def Lg.next.emit(st, v, p):
   match st:
-    case Cr.Cir.State{regs, cells, next, first, image, pages, limit, input, out, outn}:
+    case Cr.Cir.State{regs, cells, free, next, first, image, pages, limit, input, out, outn}:
       {==}
 
 def Lg.outn.set(st, r, v):
   match st:
-    case Cr.Cir.State{regs, cells, next, first, image, pages, limit, input, out, outn}:
+    case Cr.Cir.State{regs, cells, free, next, first, image, pages, limit, input, out, outn}:
       {==}
 
 def Lg.outn.store(st, k, c, v):
   match st:
-    case Cr.Cir.State{regs, cells, next, first, image, pages, limit, input, out, outn}:
+    case Cr.Cir.State{regs, cells, free, next, first, image, pages, limit, input, out, outn}:
       {==}
 
 def Lg.outn.alloc(st, r, p):
   match st:
-    case Cr.Cir.State{regs, cells, next, first, image, pages, limit, input, out, outn}:
+    case Cr.Cir.State{regs, cells, free, next, first, image, pages, limit, input, out, outn}:
       {==}
 
 def Lg.outn.emit(st, v, p):
   match st:
-    case Cr.Cir.State{regs, cells, next, first, image, pages, limit, input, out, outn}:
+    case Cr.Cir.State{regs, cells, free, next, first, image, pages, limit, input, out, outn}:
       {==}
 
 def Lg.fixed.set(st, r, v):
   match st:
-    case Cr.Cir.State{regs, cells, next, first, image, pages, limit, input, out, outn}:
+    case Cr.Cir.State{regs, cells, free, next, first, image, pages, limit, input, out, outn}:
       {==}
 
 def Lg.fixed.store(st, k, c, v):
   match st:
-    case Cr.Cir.State{regs, cells, next, first, image, pages, limit, input, out, outn}:
+    case Cr.Cir.State{regs, cells, free, next, first, image, pages, limit, input, out, outn}:
       {==}
 
 def Lg.fixed.alloc(st, r, p):
   match st:
-    case Cr.Cir.State{regs, cells, next, first, image, pages, limit, input, out, outn}:
+    case Cr.Cir.State{regs, cells, free, next, first, image, pages, limit, input, out, outn}:
       {==}
 
 def Lg.fixed.emit(st, v, p):
   match st:
-    case Cr.Cir.State{regs, cells, next, first, image, pages, limit, input, out, outn}:
+    case Cr.Cir.State{regs, cells, free, next, first, image, pages, limit, input, out, outn}:
       {==}
 
 def Lg.lim.set(st, r, v):
   match st:
-    case Cr.Cir.State{regs, cells, next, first, image, pages, limit, input, out, outn}:
+    case Cr.Cir.State{regs, cells, free, next, first, image, pages, limit, input, out, outn}:
       {==}
 
 def Lg.lim.store(st, k, c, v):
   match st:
-    case Cr.Cir.State{regs, cells, next, first, image, pages, limit, input, out, outn}:
+    case Cr.Cir.State{regs, cells, free, next, first, image, pages, limit, input, out, outn}:
       {==}
 
 def Lg.lim.alloc(st, r, p):
   match st:
-    case Cr.Cir.State{regs, cells, next, first, image, pages, limit, input, out, outn}:
+    case Cr.Cir.State{regs, cells, free, next, first, image, pages, limit, input, out, outn}:
       {==}
 
 def Lg.lim.emit(st, v, p):
   match st:
-    case Cr.Cir.State{regs, cells, next, first, image, pages, limit, input, out, outn}:
+    case Cr.Cir.State{regs, cells, free, next, first, image, pages, limit, input, out, outn}:
       {==}
 
 # Frame helpers (U32, Cir.Out, Cir.exec inversion, Regs.kept, St.kept)
 # --------------------------------------------------------------------
 
-def lg.or_fl(a: Bool, -b: Bool, +h: {Bool.or(a, b) == False{} : Bool}) -> {a == False{} : Bool}:
-  match a:
-    case False{}:
-      {==}
-    case True{}:
-      K.bool.tf({True{} == False{} : Bool}, h)
-
-def lg.or_fr(a: Bool, -b: Bool, +h: {Bool.or(a, b) == False{} : Bool}) -> {b == False{} : Bool}:
-  match a:
-    case False{}:
-      h
-    case True{}:
-      K.bool.tf({b == False{} : Bool}, h)
 
 def lg.word.cmp_refl(+n: Nat, w: Word(n)) -> {Word.cmp(n, w, w) == EQ{} : Cmp}:
   match n:
@@ -862,176 +1142,123 @@ def lg.u32.le_inc_lt(+a: U32, +b: U32, +h: {U32.is_lt(a, b) == True{} : Bool}) -
         {Cmp.is_le(_) == True{} : Bool}
       {==}
 
-def lg.out.is_next(o: Cr.Cir.Out) -> Type:
+def lg.out.st(o: Cr.Cir.Out, P: Cr.Cir.State -> Type) -> Type:
+  match o:
+    case Cr.Cir.Out.next{st2}:
+      P(st2)
+    case Cr.Cir.Out.br{_, st2}:
+      P(st2)
+    case _:
+      Unit
+
+def lg.out.st_map(o: Cr.Cir.Out, -P: Cr.Cir.State -> Type, -Q: Cr.Cir.State -> Type,
+  f: @+x: Cr.Cir.State -> P(x) -> Q(x), h: lg.out.st(o, P)) -> lg.out.st(o, Q):
+  match o:
+    case Cr.Cir.Out.next{+st2}:
+      f(st2, h)
+    case Cr.Cir.Out.br{_, +st2}:
+      f(st2, h)
+    case Cr.Cir.Out.halt{_, _}:
+      Unit{}
+    case Cr.Cir.Out.out_of_memory{}:
+      Unit{}
+    case Cr.Cir.Out.trap{}:
+      Unit{}
+    case Cr.Cir.Out.not_done{}:
+      Unit{}
+
+def lg.out.st_no_br(o: Cr.Cir.Out, -P: Cr.Cir.State -> Type, h: lg.out.st(o, P)) -> lg.out.st(Cr.Cir.exec.no_br(o), P):
   match o:
     case Cr.Cir.Out.next{_}:
-      Unit
-    case _:
-      Empty
-
-def lg.out.val(o: Cr.Cir.Out, d: Cr.Cir.State) -> Cr.Cir.State:
-  match o:
-    case Cr.Cir.Out.next{x}:
-      x
-    case _:
-      d
-
-def lg.out.next_inj(+a: Cr.Cir.State, +b: Cr.Cir.State, +e: {Cr.Cir.Out.next{a} == Cr.Cir.Out.next{b} : Cr.Cir.Out}) ->
-  {a == b : Cr.Cir.State}:
-  Equal.cong(Cr.Cir.Out, Cr.Cir.State, o => lg.out.val(o, a), Cr.Cir.Out.next{a}, Cr.Cir.Out.next{b}, e)
-
-def lg.inv.set_if(ok: Bool, +regs: List<&2, U32>, +r: Nat, +x: U32, +cells: Cr.Cir.Cells, +next: U32, +first: U32,
-  +image: U32, +pages: U32, +limit: U32, +input: List<&2, Word(8n)>, +out: List<&2, Word(8n)>, +outn: U32, +st2: Cr.Cir.State,
-  +e: {Cr.Cir.exec.set.of(Cr.Cir.regs.set.if(ok, regs, r, x), Cr.Cir.State{regs, cells, next, first, image, pages, limit, input, out, outn}) == Cr.Cir.Out.next{st2} : Cr.Cir.Out}) ->
-  {st2 == Lg.St.set(Cr.Cir.State{regs, cells, next, first, image, pages, limit, input, out, outn}, r, x) : Cr.Cir.State}:
-  match ok:
-    case True{}:
-      Equal.sym(Cr.Cir.State, Lg.St.set(Cr.Cir.State{regs, cells, next, first, image, pages, limit, input, out, outn}, r, x), st2,
-        lg.out.next_inj(Lg.St.set(Cr.Cir.State{regs, cells, next, first, image, pages, limit, input, out, outn}, r, x), st2, e))
-    case False{}:
-      Empty.absurd({st2 == Lg.St.set(Cr.Cir.State{regs, cells, next, first, image, pages, limit, input, out, outn}, r, x) : Cr.Cir.State},
-        (%Equal.sym(Cr.Cir.Out, Cr.Cir.Out.trap{}, Cr.Cir.Out.next{st2}, e) : lg.out.is_next(_); Unit{}))
-
-def lg.inv.set(+r: Nat, v: Maybe<&2, U32>, +st: Cr.Cir.State, +st2: Cr.Cir.State,
-  +e: {Cr.Cir.exec.set(r, v, st) == Cr.Cir.Out.next{st2} : Cr.Cir.Out}, -G: Type,
-  k: @+x: U32 -> @+eq: {st2 == Lg.St.set(st, r, x) : Cr.Cir.State} -> G) -> G:
-  match v st:
-    case Some{+x} Cr.Cir.State{+regs, +cells, +next, +first, +image, +pages, +limit, +input, +out, +outn}:
-      k(x, lg.inv.set_if(Nat.is_lt(r, List.length(&2, U32, regs)), regs, r, x, cells, next, first, image, pages, limit, input, out, outn, st2, e))
-    case None{} _:
-      Empty.absurd(G, (%Equal.sym(Cr.Cir.Out, Cr.Cir.Out.trap{}, Cr.Cir.Out.next{st2}, e) : lg.out.is_next(_); Unit{}))
-
-def lg.inv.store_if(ok: Bool, +k: Nat, +i: U32, +x: U32, +st: Cr.Cir.State, +st2: Cr.Cir.State,
-  +e: {Cr.Cir.exec.store.if(ok, k, i, x, st) == Cr.Cir.Out.next{st2} : Cr.Cir.Out}) ->
-  {st2 == Lg.St.store(st, k, i, x) : Cr.Cir.State}:
-  match ok st:
-    case True{} Cr.Cir.State{+regs, +cells, +next, +first, +image, +pages, +limit, +input, +out, +outn}:
-      Equal.sym(Cr.Cir.State, Lg.St.store(Cr.Cir.State{regs, cells, next, first, image, pages, limit, input, out, outn}, k, i, x), st2,
-        lg.out.next_inj(Lg.St.store(Cr.Cir.State{regs, cells, next, first, image, pages, limit, input, out, outn}, k, i, x), st2, e))
-    case False{} _:
-      Empty.absurd({st2 == Lg.St.store(st, k, i, x) : Cr.Cir.State},
-        (%Equal.sym(Cr.Cir.Out, Cr.Cir.Out.trap{}, Cr.Cir.Out.next{st2}, e) : lg.out.is_next(_); Unit{}))
-
-def lg.inv.store(+k: Nat, c: Maybe<&2, U32>, v: Maybe<&2, U32>, +st: Cr.Cir.State, +st2: Cr.Cir.State,
-  +e: {Cr.Cir.exec.store(k, c, v, st) == Cr.Cir.Out.next{st2} : Cr.Cir.Out}, -G: Type,
-  cont: @+i: U32 -> @+x: U32 -> @+eq: {st2 == Lg.St.store(st, k, i, x) : Cr.Cir.State} -> G) -> G:
-  match c v st:
-    case Some{+i} Some{+x} Cr.Cir.State{+regs, +cells, +next, +first, +image, +pages, +limit, +input, +out, +outn}:
-      cont(i, x, lg.inv.store_if(Cr.Cir.is_cell(i, image, first, next), k, i, x,
-        Cr.Cir.State{regs, cells, next, first, image, pages, limit, input, out, outn}, st2, e))
-    case Some{_} None{} _:
-      Empty.absurd(G, (%Equal.sym(Cr.Cir.Out, Cr.Cir.Out.trap{}, Cr.Cir.Out.next{st2}, e) : lg.out.is_next(_); Unit{}))
-    case None{} _ _:
-      Empty.absurd(G, (%Equal.sym(Cr.Cir.Out, Cr.Cir.Out.trap{}, Cr.Cir.Out.next{st2}, e) : lg.out.is_next(_); Unit{}))
-
-def lg.inv.alloc_of(ps: Maybe<&2, U32>, +r: Nat, +regs: List<&2, U32>, +cells: Cr.Cir.Cells, +next: U32, +first: U32,
-  +image: U32, +pages: U32, +limit: U32, +input: List<&2, Word(8n)>, +out: List<&2, Word(8n)>, +outn: U32, +st2: Cr.Cir.State,
-  +e: {Cr.Cir.exec.bump.of(r, next, Cr.Cir.State{regs, cells, next, first, image, pages, limit, input, out, outn}, ps) == Cr.Cir.Out.next{st2} : Cr.Cir.Out},
-  -G: Type,
-  cont: @+p: U32 -> @+eq: {st2 == Lg.St.alloc(Cr.Cir.State{regs, cells, next, first, image, pages, limit, input, out, outn}, r, p) : Cr.Cir.State} -> G) -> G:
-  match ps:
-    case Some{+p}:
-      cont(p, lg.inv.set_if(Nat.is_lt(r, List.length(&2, U32, regs)), regs, r, next,
-        Cr.Cir.Cells.set(cells, next, Cr.Cir.Cell.zero()), U32.inc(next), first, image, p, limit, input, out, outn, st2, e))
-    case None{}:
-      Empty.absurd(G, (%Equal.sym(Cr.Cir.Out, Cr.Cir.Out.out_of_memory{}, Cr.Cir.Out.next{st2}, e) : lg.out.is_next(_); Unit{}))
-
-def lg.inv.alloc_bump(fits: Bool, +next: U32, +hf: {U32.is_lt(next, 214748364) == fits : Bool}, +r: Nat, +regs: List<&2, U32>,
-  +cells: Cr.Cir.Cells, +first: U32, +image: U32, +pages: U32, +limit: U32, +input: List<&2, Word(8n)>,
-  +out: List<&2, Word(8n)>, +outn: U32, +st2: Cr.Cir.State,
-  +e: {Cr.Cir.exec.bump.if(fits, r, next, pages, limit, Cr.Cir.State{regs, cells, next, first, image, pages, limit, input, out, outn}) == Cr.Cir.Out.next{st2} : Cr.Cir.Out},
-  -G: Type,
-  cont: @+p: U32 -> @+hlt: {U32.is_lt(next, 214748364) == True{} : Bool} ->
-    @+eq: {st2 == Lg.St.alloc(Cr.Cir.State{regs, cells, next, first, image, pages, limit, input, out, outn}, r, p) : Cr.Cir.State} -> G) -> G:
-  match fits:
-    case True{}:
-      lg.inv.alloc_of(Cr.Cir.room(U32.add(Cr.Cir.at(next), 19), pages, limit), r, regs, cells, next,
-        first, image, pages, limit, input, out, outn, st2, e, G, p => eq => cont(p, hf, eq))
-    case False{}:
-      Empty.absurd(G, (%Equal.sym(Cr.Cir.Out, Cr.Cir.Out.out_of_memory{}, Cr.Cir.Out.next{st2}, e) : lg.out.is_next(_); Unit{}))
-
-def lg.inv.alloc_if(no_out: Bool, +r: Nat, +st: Cr.Cir.State, +st2: Cr.Cir.State,
-  +e: {Cr.Cir.exec.alloc.if(no_out, r, st) == Cr.Cir.Out.next{st2} : Cr.Cir.Out}, -G: Type,
-  cont: @+p: U32 -> @+hlt: {U32.is_lt(Lg.St.next(st), 214748364) == True{} : Bool} ->
-    @+eq: {st2 == Lg.St.alloc(st, r, p) : Cr.Cir.State} -> G) -> G:
-  match no_out st:
-    case True{} Cr.Cir.State{+regs, +cells, +next, +first, +image, +pages, +limit, +input, +out, +outn}:
-      lg.inv.alloc_bump(U32.is_lt(next, 214748364), next, {==}, r, regs, cells, first, image, pages, limit, input, out, outn, st2, e, G, cont)
-    case False{} _:
-      Empty.absurd(G, (%Equal.sym(Cr.Cir.Out, Cr.Cir.Out.trap{}, Cr.Cir.Out.next{st2}, e) : lg.out.is_next(_); Unit{}))
-
-def lg.inv.alloc(+r: Nat, +st: Cr.Cir.State, +st2: Cr.Cir.State,
-  +e: {Cr.Cir.exec.alloc(r, st) == Cr.Cir.Out.next{st2} : Cr.Cir.Out}, -G: Type,
-  cont: @+p: U32 -> @+hlt: {U32.is_lt(Lg.St.next(st), 214748364) == True{} : Bool} ->
-    @+eq: {st2 == Lg.St.alloc(st, r, p) : Cr.Cir.State} -> G) -> G:
-  match st:
-    case Cr.Cir.State{+regs, +cells, +next, +first, +image, +pages, +limit, +input, +out, +outn}:
-      lg.inv.alloc_if(U32.is_zero(outn), r, Cr.Cir.State{regs, cells, next, first, image, pages, limit, input, out, outn}, st2, e, G, cont)
-
-def lg.inv.emit_of(ps: Maybe<&2, U32>, +x: U32, +st: Cr.Cir.State, +st2: Cr.Cir.State,
-  +e: {Cr.Cir.exec.emit.of(ps, x, st) == Cr.Cir.Out.next{st2} : Cr.Cir.Out}, -G: Type,
-  cont: @+p: U32 -> @+eq: {st2 == Lg.St.emit(st, x, p) : Cr.Cir.State} -> G) -> G:
-  match ps st:
-    case Some{+p} Cr.Cir.State{+regs, +cells, +next, +first, +image, +pages, +limit, +input, +out, +outn}:
-      cont(p, Equal.sym(Cr.Cir.State, Lg.St.emit(Cr.Cir.State{regs, cells, next, first, image, pages, limit, input, out, outn}, x, p), st2,
-        lg.out.next_inj(Lg.St.emit(Cr.Cir.State{regs, cells, next, first, image, pages, limit, input, out, outn}, x, p), st2, e)))
-    case None{} _:
-      Empty.absurd(G, (%Equal.sym(Cr.Cir.Out, Cr.Cir.Out.out_of_memory{}, Cr.Cir.Out.next{st2}, e) : lg.out.is_next(_); Unit{}))
-
-def lg.inv.emit_if(ok: Bool, +b: U32, +x: U32, +st: Cr.Cir.State, +st2: Cr.Cir.State,
-  +e: {Cr.Cir.exec.emit.if(ok, b, x, st) == Cr.Cir.Out.next{st2} : Cr.Cir.Out}, -G: Type,
-  cont: @+p: U32 -> @+eq: {st2 == Lg.St.emit(st, x, p) : Cr.Cir.State} -> G) -> G:
-  match ok st:
-    case True{} Cr.Cir.State{+regs, +cells, +next, +first, +image, +pages, +limit, +input, +out, +outn}:
-      lg.inv.emit_of(Cr.Cir.room(b, pages, limit), x, Cr.Cir.State{regs, cells, next, first, image, pages, limit, input, out, outn}, st2, e, G, cont)
-    case False{} _:
-      Empty.absurd(G, (%Equal.sym(Cr.Cir.Out, Cr.Cir.Out.out_of_memory{}, Cr.Cir.Out.next{st2}, e) : lg.out.is_next(_); Unit{}))
-
-def lg.inv.emit(v: Maybe<&2, U32>, +st: Cr.Cir.State, +st2: Cr.Cir.State,
-  +e: {Cr.Cir.exec.emit(v, st) == Cr.Cir.Out.next{st2} : Cr.Cir.Out}, -G: Type,
-  cont: @+x: U32 -> @+p: U32 -> @+eq: {st2 == Lg.St.emit(st, x, p) : Cr.Cir.State} -> G) -> G:
-  match v st:
-    case Some{+x} Cr.Cir.State{+regs, +cells, +next, +first, +image, +pages, +limit, +input, +out, +outn}:
-      +b = U32.add(Cr.Cir.at(next), outn)
-      lg.inv.emit_if(U32.is_lt(next, 214748365) && U32.is_ge(b, outn), b, x,
-        Cr.Cir.State{regs, cells, next, first, image, pages, limit, input, out, outn}, st2, e, G, p => eq => cont(x, p, eq))
-    case None{} _:
-      Empty.absurd(G, (%Equal.sym(Cr.Cir.Out, Cr.Cir.Out.trap{}, Cr.Cir.Out.next{st2}, e) : lg.out.is_next(_); Unit{}))
-
-def lg.inv.then(o: Cr.Cir.Out, -k: Cr.Cir.State -> Cr.Cir.Out, +st2: Cr.Cir.State,
-  +e: {Cr.Cir.exec.then(o, k) == Cr.Cir.Out.next{st2} : Cr.Cir.Out}, -G: Type,
-  cont: @+x: Cr.Cir.State -> @+h1: {o == Cr.Cir.Out.next{x} : Cr.Cir.Out} -> @+h2: {k(x) == Cr.Cir.Out.next{st2} : Cr.Cir.Out} -> G) -> G:
-  match o:
-    case Cr.Cir.Out.next{+x}:
-      cont(x, {==}, e)
+      h
+    case Cr.Cir.Out.br{_, _}:
+      Unit{}
     case Cr.Cir.Out.halt{_, _}:
-      Empty.absurd(G, (%Equal.sym(Cr.Cir.Out, o, Cr.Cir.Out.next{st2}, e) : lg.out.is_next(_); Unit{}))
+      Unit{}
     case Cr.Cir.Out.out_of_memory{}:
-      Empty.absurd(G, (%Equal.sym(Cr.Cir.Out, o, Cr.Cir.Out.next{st2}, e) : lg.out.is_next(_); Unit{}))
+      Unit{}
     case Cr.Cir.Out.trap{}:
-      Empty.absurd(G, (%Equal.sym(Cr.Cir.Out, o, Cr.Cir.Out.next{st2}, e) : lg.out.is_next(_); Unit{}))
+      Unit{}
     case Cr.Cir.Out.not_done{}:
-      Empty.absurd(G, (%Equal.sym(Cr.Cir.Out, o, Cr.Cir.Out.next{st2}, e) : lg.out.is_next(_); Unit{}))
+      Unit{}
 
-def lg.inv.if_of(z: Bool, -y: Unit -> Cr.Cir.Out, -n: Unit -> Cr.Cir.Out, +st2: Cr.Cir.State,
-  +e: {Cr.Cir.exec.if.of(z, y, n) == Cr.Cir.Out.next{st2} : Cr.Cir.Out}, -G: Type,
-  ky: @+h: {y(Unit{}) == Cr.Cir.Out.next{st2} : Cr.Cir.Out} -> G,
-  kn: @+h: {n(Unit{}) == Cr.Cir.Out.next{st2} : Cr.Cir.Out} -> G) -> G:
-  match z:
-    case False{}:
-      ky(e)
-    case True{}:
-      kn(e)
+def lg.out.st_exit_block(o: Cr.Cir.Out, -P: Cr.Cir.State -> Type, h: lg.out.st(o, P)) -> lg.out.st(Cr.Cir.exec.exit_block(o), P):
+  match o:
+    case Cr.Cir.Out.next{_}:
+      h
+    case Cr.Cir.Out.br{0n, _}:
+      h
+    case Cr.Cir.Out.br{1n+_, _}:
+      h
+    case Cr.Cir.Out.halt{_, _}:
+      Unit{}
+    case Cr.Cir.Out.out_of_memory{}:
+      Unit{}
+    case Cr.Cir.Out.trap{}:
+      Unit{}
+    case Cr.Cir.Out.not_done{}:
+      Unit{}
 
-def lg.inv.if(v: Maybe<&2, U32>, -y: Unit -> Cr.Cir.Out, -n: Unit -> Cr.Cir.Out, +st2: Cr.Cir.State,
-  +e: {Cr.Cir.exec.if(v, y, n) == Cr.Cir.Out.next{st2} : Cr.Cir.Out}, -G: Type,
-  ky: @+h: {y(Unit{}) == Cr.Cir.Out.next{st2} : Cr.Cir.Out} -> G,
-  kn: @+h: {n(Unit{}) == Cr.Cir.Out.next{st2} : Cr.Cir.Out} -> G) -> G:
-  match v:
-    case Some{x}:
-      lg.inv.if_of(U32.is_zero(x), y, n, st2, e, G, ky, kn)
-    case None{}:
-      Empty.absurd(G, (%Equal.sym(Cr.Cir.Out, Cr.Cir.Out.trap{}, Cr.Cir.Out.next{st2}, e) : lg.out.is_next(_); Unit{}))
+def lg.out.st_br_depth(d: Nat, +st: Cr.Cir.State, -P: Cr.Cir.State -> Type, h: P(st)) -> lg.out.st(Cr.Cir.exec.br_depth(d, st), P):
+  match d:
+    case 0n:
+      h
+    case 1n+_:
+      h
+
+def lg.out.st_arm_after(o: Cr.Cir.Out, +rem: Nat, -P: Cr.Cir.State -> Type, h: lg.out.st(o, P)) ->
+  lg.out.st(Cr.Cir.exec.arm.after(o, rem), P):
+  match o:
+    case Cr.Cir.Out.next{+st}:
+      lg.out.st_br_depth(rem, st, P, h)
+    case Cr.Cir.Out.br{0n, _}:
+      h
+    case Cr.Cir.Out.br{1n+_, _}:
+      h
+    case Cr.Cir.Out.halt{_, _}:
+      Unit{}
+    case Cr.Cir.Out.out_of_memory{}:
+      Unit{}
+    case Cr.Cir.Out.trap{}:
+      Unit{}
+    case Cr.Cir.Out.not_done{}:
+      Unit{}
+
+def lg.out.st_next(+o: Cr.Cir.Out, +st2: Cr.Cir.State, -P: Cr.Cir.State -> Type,
+  +e: {o == Cr.Cir.Out.next{st2} : Cr.Cir.Out}, h: lg.out.st(o, P)) -> P(st2):
+  (%e : lg.out.st(_, P); h)
+
+def lg.out.no_br_ok(o: Cr.Cir.Out, +lim: Nat, +b: Nat, -Q: Cr.Cir.State -> Type, -H: U32 -> Cr.Cir.State -> Type,
+  ok: Lg.Ok(o, lim, b, Q, H)) -> Lg.Ok(Cr.Cir.exec.no_br(o), lim, b, Q, H):
+  match o:
+    case Cr.Cir.Out.next{_}:
+      ok
+    case Cr.Cir.Out.br{_, _}:
+      ok
+    case Cr.Cir.Out.halt{_, _}:
+      ok
+    case Cr.Cir.Out.out_of_memory{}:
+      ok
+    case Cr.Cir.Out.trap{}:
+      ok
+    case Cr.Cir.Out.not_done{}:
+      ok
+
+def lg.out.no_br_back(o: Cr.Cir.Out, +lim: Nat, +b: Nat, -Q: Cr.Cir.State -> Type, -H: U32 -> Cr.Cir.State -> Type,
+  ok: Lg.Ok(Cr.Cir.exec.no_br(o), lim, b, Q, H)) -> Lg.Ok(o, lim, b, Q, H):
+  match o:
+    case Cr.Cir.Out.next{_}:
+      ok
+    case Cr.Cir.Out.br{_, _}:
+      ok
+    case Cr.Cir.Out.halt{_, _}:
+      ok
+    case Cr.Cir.Out.out_of_memory{}:
+      ok
+    case Cr.Cir.Out.trap{}:
+      ok
+    case Cr.Cir.Out.not_done{}:
+      ok
 
 # Regs.kept and St.kept lemmas
 def lg.has.app_l(+xs: List<&2, Nat>, +ys: List<&2, Nat>, +r: Nat, +h: {K.Has(xs, r) == True{} : Bool}) ->
@@ -1203,527 +1430,974 @@ def lg.st.kept_trans(+st1: Cr.Cir.State, +st2: Cr.Cir.State, +st3: Cr.Cir.State,
       K.bool.and_r(Lg.Regs.kept(Lg.St.regs(st1), Lg.St.regs(st2), ws, 0n), U32.is_le(Lg.St.next(st1), Lg.St.next(st2)), h1),
       K.bool.and_r(Lg.Regs.kept(Lg.St.regs(st2), Lg.St.regs(st3), ws, 0n), U32.is_le(Lg.St.next(st2), Lg.St.next(st3)), h2)))
 
-def lg.kept.set(+r: Nat, +e1: Cr.Cir.Expr, +st: Cr.Cir.State, +st2: Cr.Cir.State,
-  +e: {Cr.Cir.exec.set(r, Cr.Cir.eval(e1, st), st) == Cr.Cir.Out.next{st2} : Cr.Cir.Out}) ->
-  {Lg.St.kept(st, st2, [r]) == True{} : Bool}:
-  match st:
-    case Cr.Cir.State{+regs, +cells, +next, +first, +image, +pages, +limit, +input, +out, +outn}:
-      +s0 = {Cr.Cir.State{regs, cells, next, first, image, pages, limit, input, out, outn} : Cr.Cir.State}
-      lg.inv.set(r, Cr.Cir.eval(e1, s0), s0, st2, e, {Lg.St.kept(s0, st2, [r]) == True{} : Bool},
-        x => eq =>
-          %Equal.sym(Cr.Cir.State, st2, Lg.St.set(s0, r, x), eq) : {Lg.St.kept(s0, _, [r]) == True{} : Bool}
-          K.bool.and_i(Lg.Regs.kept(regs, List.set(&2, U32, regs, r, x), [r], 0n), U32.is_le(next, next),
-            lg.regs.kept_set(regs, r, x, 0n), lg.u32.le_refl(next)))
+def lg.Frame(+st: Cr.Cir.State, +st2: Cr.Cir.State, +ws: List<&2, Nat>, +no_em: Bool) -> Type:
+  {Lg.St.kept(st, st2, ws) == True{} : Bool} &
+  ({Lg.St.fixed(st2) == Lg.St.fixed(st) : Lg.St.Fixed} &
+   Bool.pick(Type, no_em,
+     {Lg.St.out(st2) == Lg.St.out(st) : List<&2, Word(8n)>} & {Lg.St.outn(st2) == Lg.St.outn(st) : U32},
+     Unit))
 
-def lg.kept.store(+k: Nat, +c: Cr.Cir.Expr, +v: Cr.Cir.Expr, +st: Cr.Cir.State, +st2: Cr.Cir.State,
-  +e: {Cr.Cir.exec.store(k, Cr.Cir.eval(c, st), Cr.Cir.eval(v, st), st) == Cr.Cir.Out.next{st2} : Cr.Cir.Out}) ->
-  {Lg.St.kept(st, st2, []) == True{} : Bool}:
-  match st:
-    case Cr.Cir.State{+regs, +cells, +next, +first, +image, +pages, +limit, +input, +out, +outn}:
-      +s0 = {Cr.Cir.State{regs, cells, next, first, image, pages, limit, input, out, outn} : Cr.Cir.State}
-      lg.inv.store(k, Cr.Cir.eval(c, s0), Cr.Cir.eval(v, s0), s0, st2, e, {Lg.St.kept(s0, st2, []) == True{} : Bool},
-        i => x => eq =>
-          %Equal.sym(Cr.Cir.State, st2, Lg.St.store(s0, k, i, x), eq) : {Lg.St.kept(s0, _, []) == True{} : Bool}
-          K.bool.and_i(Lg.Regs.kept(regs, regs, [], 0n), U32.is_le(next, next),
-            lg.regs.kept_refl(regs, [], 0n), lg.u32.le_refl(next)))
+def lg.pick_imp(b1: Bool, b2: Bool, imp: {b2 == True{} : Bool} -> {b1 == True{} : Bool}, -P: Type,
+  x: Bool.pick(Type, b1, P, Unit)) -> Bool.pick(Type, b2, P, Unit):
+  match b2:
+    case False{}:
+      Unit{}
+    case True{}:
+      (%imp({==}) : Bool.pick(Type, _, P, Unit); x)
 
-def lg.kept.alloc(+r: Nat, +st: Cr.Cir.State, +st2: Cr.Cir.State,
-  +e: {Cr.Cir.exec.alloc(r, st) == Cr.Cir.Out.next{st2} : Cr.Cir.Out}) ->
-  {Lg.St.kept(st, st2, [r]) == True{} : Bool}:
-  match st:
-    case Cr.Cir.State{+regs, +cells, +next, +first, +image, +pages, +limit, +input, +out, +outn}:
-      +s0 = {Cr.Cir.State{regs, cells, next, first, image, pages, limit, input, out, outn} : Cr.Cir.State}
-      lg.inv.alloc(r, s0, st2, e, {Lg.St.kept(s0, st2, [r]) == True{} : Bool},
-        p => hlt => eq =>
-          %Equal.sym(Cr.Cir.State, st2, Lg.St.alloc(s0, r, p), eq) : {Lg.St.kept(s0, _, [r]) == True{} : Bool}
-          K.bool.and_i(Lg.Regs.kept(regs, List.set(&2, U32, regs, r, next), [r], 0n), U32.is_le(next, U32.inc(next)),
-            lg.regs.kept_set(regs, r, next, 0n), lg.u32.le_inc_lt(next, 214748364, hlt)))
+def lg.no_em_l(a: Bool, b: Bool, inf: Bool, +h: {Bool.not(a || b) || inf == True{} : Bool}) ->
+  {Bool.not(a) || inf == True{} : Bool}:
+  match a b inf:
+    case False{} _ _:
+      {==}
+    case True{} _ True{}:
+      {==}
+    case True{} False{} False{}:
+      h
+    case True{} True{} False{}:
+      h
 
-def lg.kept.emit(+v: Cr.Cir.Expr, +st: Cr.Cir.State, +st2: Cr.Cir.State,
-  +e: {Cr.Cir.exec.emit(Cr.Cir.eval(v, st), st) == Cr.Cir.Out.next{st2} : Cr.Cir.Out}) ->
-  {Lg.St.kept(st, st2, []) == True{} : Bool}:
-  match st:
-    case Cr.Cir.State{+regs, +cells, +next, +first, +image, +pages, +limit, +input, +out, +outn}:
-      +s0 = {Cr.Cir.State{regs, cells, next, first, image, pages, limit, input, out, outn} : Cr.Cir.State}
-      lg.inv.emit(Cr.Cir.eval(v, s0), s0, st2, e, {Lg.St.kept(s0, st2, []) == True{} : Bool},
-        x => p => eq =>
-          %Equal.sym(Cr.Cir.State, st2, Lg.St.emit(s0, x, p), eq) : {Lg.St.kept(s0, _, []) == True{} : Bool}
-          K.bool.and_i(Lg.Regs.kept(regs, regs, [], 0n), U32.is_le(next, next),
-            lg.regs.kept_refl(regs, [], 0n), lg.u32.le_refl(next)))
+def lg.no_em_r(a: Bool, b: Bool, inf: Bool, +h: {Bool.not(a || b) || inf == True{} : Bool}) ->
+  {Bool.not(b) || inf == True{} : Bool}:
+  match a b inf:
+    case _ False{} _:
+      {==}
+    case _ True{} True{}:
+      {==}
+    case False{} True{} False{}:
+      h
+    case True{} True{} False{}:
+      h
 
-# a run keeps the registers outside Cir.writes(s) and does not move next back
-def lg.frame.kept(+f: Nat, +s: Cr.Cir.Stmt, +st: Cr.Cir.State, +st2: Cr.Cir.State,
-  +e: {Cr.Cir.exec(f, s, st) == Cr.Cir.Out.next{st2} : Cr.Cir.Out}) ->
-  {Lg.St.kept(st, st2, Lg.Cir.writes(s)) == True{} : Bool}:
+def lg.no_em_true(a: Bool) -> {a || True{} == True{} : Bool}:
+  match a:
+    case False{}:
+      {==}
+    case True{}:
+      {==}
+
+def lg.out_eq_refl(+st: Cr.Cir.State, +no_em: Bool) ->
+  Bool.pick(Type, no_em,
+    {Lg.St.out(st) == Lg.St.out(st) : List<&2, Word(8n)>} & {Lg.St.outn(st) == Lg.St.outn(st) : U32},
+    Unit):
+  match no_em:
+    case False{}:
+      Unit{}
+    case True{}:
+      ({==}, {==})
+
+def lg.out_eq_trans(+st1: Cr.Cir.State, +st2: Cr.Cir.State, +st3: Cr.Cir.State, +no_em: Bool,
+  p1: Bool.pick(Type, no_em, {Lg.St.out(st2) == Lg.St.out(st1) : List<&2, Word(8n)>} & {Lg.St.outn(st2) == Lg.St.outn(st1) : U32}, Unit),
+  p2: Bool.pick(Type, no_em, {Lg.St.out(st3) == Lg.St.out(st2) : List<&2, Word(8n)>} & {Lg.St.outn(st3) == Lg.St.outn(st2) : U32}, Unit)) ->
+  Bool.pick(Type, no_em, {Lg.St.out(st3) == Lg.St.out(st1) : List<&2, Word(8n)>} & {Lg.St.outn(st3) == Lg.St.outn(st1) : U32}, Unit):
+  match no_em:
+    case False{}:
+      Unit{}
+    case True{}:
+      match p1 p2:
+        case Tuple{o1, n1} Tuple{o2, n2}:
+          (Equal.trans(List<&2, Word(8n)>, Lg.St.out(st3), Lg.St.out(st2), Lg.St.out(st1), o2, o1),
+            Equal.trans(U32, Lg.St.outn(st3), Lg.St.outn(st2), Lg.St.outn(st1), n2, n1))
+
+def lg.Frame.refl(+st: Cr.Cir.State, +ws: List<&2, Nat>, +no_em: Bool) -> lg.Frame(st, st, ws, no_em):
+  (lg.st.kept_refl(st, ws), ({==}, lg.out_eq_refl(st, no_em)))
+
+def lg.Frame.trans(+st1: Cr.Cir.State, +st2: Cr.Cir.State, +st3: Cr.Cir.State, +ws: List<&2, Nat>, +no_em: Bool,
+  h1: lg.Frame(st1, st2, ws, no_em), h2: lg.Frame(st2, st3, ws, no_em)) -> lg.Frame(st1, st3, ws, no_em):
+  match h1 h2:
+    case Tuple{k1, Tuple{f1, o1}} Tuple{k2, Tuple{f2, o2}}:
+      (lg.st.kept_trans(st1, st2, st3, ws, k1, k2),
+        (Equal.trans(Lg.St.Fixed, Lg.St.fixed(st3), Lg.St.fixed(st2), Lg.St.fixed(st1), f2, f1),
+          lg.out_eq_trans(st1, st2, st3, no_em, o1, o2)))
+
+def lg.Frame.app_l(+st: Cr.Cir.State, +st2: Cr.Cir.State, +ws1: List<&2, Nat>, +ws2: List<&2, Nat>, +e1: Bool, +e2: Bool, +inf: Bool,
+  h: lg.Frame(st, st2, ws1, Bool.not(e1) || inf)) -> lg.Frame(st, st2, List.append(&2, Nat, ws1, ws2), Bool.not(e1 || e2) || inf):
+  match h:
+    case Tuple{k, Tuple{fx, o}}:
+      (lg.st.kept_app_l(st, st2, ws1, ws2, k),
+        (fx, lg.pick_imp(Bool.not(e1) || inf, Bool.not(e1 || e2) || inf, h2 => lg.no_em_l(e1, e2, inf, h2),
+          {Lg.St.out(st2) == Lg.St.out(st) : List<&2, Word(8n)>} & {Lg.St.outn(st2) == Lg.St.outn(st) : U32}, o)))
+
+def lg.Frame.app_r(+st: Cr.Cir.State, +st2: Cr.Cir.State, +ws1: List<&2, Nat>, +ws2: List<&2, Nat>, +e1: Bool, +e2: Bool, +inf: Bool,
+  h: lg.Frame(st, st2, ws2, Bool.not(e2) || inf)) -> lg.Frame(st, st2, List.append(&2, Nat, ws1, ws2), Bool.not(e1 || e2) || inf):
+  match h:
+    case Tuple{k, Tuple{fx, o}}:
+      (lg.st.kept_app_r(st, st2, ws1, ws2, k),
+        (fx, lg.pick_imp(Bool.not(e2) || inf, Bool.not(e1 || e2) || inf, h2 => lg.no_em_r(e1, e2, inf, h2),
+          {Lg.St.out(st2) == Lg.St.out(st) : List<&2, Word(8n)>} & {Lg.St.outn(st2) == Lg.St.outn(st) : U32}, o)))
+
+def lg.regs.kept_maybe(m: Maybe<&2, List<&2, U32>>, +rs: List<&2, U32>, +ws: List<&2, Nat>) -> Type:
+  match m:
+    case Some{rs2}:
+      {Lg.Regs.kept(rs, rs2, ws, 0n) == True{} : Bool}
+    case None{}:
+      Unit
+
+def lg.regs.kept_set_many_if(ok: Bool, +rs: List<&2, U32>, +rs1: List<&2, U32>, +r: Nat, +v: U32, +dr: List<&2, Nat>,
+  +hk: {Lg.Regs.kept(rs, rs1, dr, 0n) == True{} : Bool}) ->
+  lg.regs.kept_maybe(Cr.Cir.regs.set.if(ok, rs1, r, v), rs, Con{r, dr}):
+  match ok:
+    case False{}:
+      Unit{}
+    case True{}:
+      lg.regs.kept_trans(rs, rs1, List.set(&2, U32, rs1, r, v), Con{r, dr}, 0n,
+        lg.regs.kept_app_r(rs, rs1, [r], dr, 0n, hk),
+        lg.regs.kept_app_l(rs1, List.set(&2, U32, rs1, r, v), [r], dr, 0n, lg.regs.kept_set(rs1, r, v, 0n)))
+
+def lg.regs.kept_set_many_then(m: Maybe<&2, List<&2, U32>>, +rs: List<&2, U32>, +r: Nat, +v: U32, +dr: List<&2, Nat>,
+  h: lg.regs.kept_maybe(m, rs, dr)) ->
+  lg.regs.kept_maybe(Cr.Cir.regs.set_many.then(m, r, v), rs, Con{r, dr}):
+  match m:
+    case None{}:
+      Unit{}
+    case Some{+rs1}:
+      lg.regs.kept_set_many_if(Nat.is_lt(r, List.length(&2, U32, rs1)), rs, rs1, r, v, dr, h)
+
+def lg.regs.kept_set_many(+rs: List<&2, U32>, dsts: List<&2, Nat>, vals: List<&2, U32>) ->
+  lg.regs.kept_maybe(Cr.Cir.regs.set_many(rs, dsts, vals), rs, dsts):
+  match dsts vals:
+    case Nil{} Nil{}:
+      lg.regs.kept_refl(rs, [], 0n)
+    case Con{+r, +dr} Con{+v, +vr}:
+      lg.regs.kept_set_many_then(Cr.Cir.regs.set_many(rs, dr, vr), rs, r, v, dr, lg.regs.kept_set_many(rs, dr, vr))
+    case Nil{} Con{_, _}:
+      Unit{}
+    case Con{_, _} Nil{}:
+      Unit{}
+
+def lg.frame.set_if(ok: Bool, +r: Nat, +v: U32, +regs: List<&2, U32>, +cells: Cr.Cir.Cells, +free: U32, +next: U32,
+  +first: U32, +image: U32, +pages: U32, +limit: U32, +input: List<&2, Word(8n)>, +out: List<&2, Word(8n)>, +outn: U32) ->
+  lg.out.st(Cr.Cir.exec.set.of(Cr.Cir.regs.set.if(ok, regs, r, v),
+      Cr.Cir.State{regs, cells, free, next, first, image, pages, limit, input, out, outn}),
+    st2 => lg.Frame(Cr.Cir.State{regs, cells, free, next, first, image, pages, limit, input, out, outn}, st2, [r], True{})):
+  match ok:
+    case False{}:
+      Unit{}
+    case True{}:
+      (K.bool.and_i(Lg.Regs.kept(regs, List.set(&2, U32, regs, r, v), [r], 0n), U32.is_le(next, next),
+        lg.regs.kept_set(regs, r, v, 0n), lg.u32.le_refl(next)),
+       ({==}, ({==}, {==})))
+
+def lg.frame.set(+r: Nat, v: Maybe<&2, U32>, st: Cr.Cir.State) ->
+  lg.out.st(Cr.Cir.exec.set(r, v, st), st2 => lg.Frame(st, st2, [r], True{})):
+  match v st:
+    case Some{+x} Cr.Cir.State{+regs, +cells, +free, +next, +first, +image, +pages, +limit, +input, +out, +outn}:
+      lg.frame.set_if(Nat.is_lt(r, List.length(&2, U32, regs)), r, x, regs, cells, free, next, first, image, pages, limit, input, out, outn)
+    case None{} _:
+      Unit{}
+
+def lg.frame.store_if(ok: Bool, +k: Nat, +i: U32, +x: U32, st: Cr.Cir.State) ->
+  lg.out.st(Cr.Cir.exec.store.if(ok, k, i, x, st), st2 => lg.Frame(st, st2, [], True{})):
+  match ok st:
+    case False{} _:
+      Unit{}
+    case True{} Cr.Cir.State{+regs, +cells, +free, +next, +first, +image, +pages, +limit, +input, +out, +outn}:
+      (K.bool.and_i(Lg.Regs.kept(regs, regs, [], 0n), U32.is_le(next, next),
+        lg.regs.kept_refl(regs, [], 0n), lg.u32.le_refl(next)),
+       ({==}, ({==}, {==})))
+
+def lg.frame.store(+k: Nat, c: Maybe<&2, U32>, v: Maybe<&2, U32>, st: Cr.Cir.State) ->
+  lg.out.st(Cr.Cir.exec.store(k, c, v, st), st2 => lg.Frame(st, st2, [], True{})):
+  match c v st:
+    case Some{+i} Some{+x} Cr.Cir.State{+regs, +cells, +free, +next, +first, +image, +pages, +limit, +input, +out, +outn}:
+      lg.frame.store_if(Cr.Cir.is_cell(i, image, first, next), k, i, x,
+        Cr.Cir.State{regs, cells, free, next, first, image, pages, limit, input, out, outn})
+    case Some{_} None{} _:
+      Unit{}
+    case None{} _ _:
+      Unit{}
+
+def lg.frame.release_if(ok: Bool, +i: U32, st: Cr.Cir.State) ->
+  lg.out.st(Cr.Cir.exec.release.if(ok, i, st), st2 => lg.Frame(st, st2, [], True{})):
+  match ok st:
+    case False{} _:
+      Unit{}
+    case True{} Cr.Cir.State{+regs, +cells, +free, +next, +first, +image, +pages, +limit, +input, +out, +outn}:
+      (K.bool.and_i(Lg.Regs.kept(regs, regs, [], 0n), U32.is_le(next, next),
+        lg.regs.kept_refl(regs, [], 0n), lg.u32.le_refl(next)),
+       ({==}, ({==}, {==})))
+
+def lg.frame.release(c: Maybe<&2, U32>, st: Cr.Cir.State) ->
+  lg.out.st(Cr.Cir.exec.release(c, st), st2 => lg.Frame(st, st2, [], True{})):
+  match c st:
+    case Some{+i} Cr.Cir.State{+regs, +cells, +free, +next, +first, +image, +pages, +limit, +input, +out, +outn}:
+      lg.frame.release_if(Bool.not(U32.is_zero(i)) && Cr.Cir.is_cell(i, image, first, next), i,
+        Cr.Cir.State{regs, cells, free, next, first, image, pages, limit, input, out, outn})
+    case None{} _:
+      Unit{}
+
+def lg.frame.took_lift(+r: Nat, +regs: List<&2, U32>, +cells: Cr.Cir.Cells, +free: U32, +next: U32,
+  +cells2: Cr.Cir.Cells, +free2: U32, +next2: U32, +pages: U32, +pages2: U32,
+  +first: U32, +image: U32, +limit: U32, +input: List<&2, Word(8n)>, +out: List<&2, Word(8n)>, +outn: U32,
+  +st2: Cr.Cir.State, +hle: {U32.is_le(next, next2) == True{} : Bool},
+  h: lg.Frame(Cr.Cir.State{regs, cells2, free2, next2, first, image, pages2, limit, input, out, outn}, st2, [r], True{})) ->
+  lg.Frame(Cr.Cir.State{regs, cells, free, next, first, image, pages, limit, input, out, outn}, st2, [r], True{}):
+  match h:
+    case Tuple{+hk, Tuple{hf, ho}}:
+      (K.bool.and_i(Lg.Regs.kept(regs, Lg.St.regs(st2), [r], 0n), U32.is_le(next, Lg.St.next(st2)),
+        K.bool.and_l(Lg.Regs.kept(regs, Lg.St.regs(st2), [r], 0n), U32.is_le(next2, Lg.St.next(st2)), hk),
+        lg.u32.le_trans(next, next2, Lg.St.next(st2), hle,
+          K.bool.and_r(Lg.Regs.kept(regs, Lg.St.regs(st2), [r], 0n), U32.is_le(next2, Lg.St.next(st2)), hk))),
+       (hf, ho))
+
+def lg.frame.took(+r: Nat, +i: U32, init: Maybe<&2, Cr.Cir.Cell>, st: Cr.Cir.State, +free2: U32, +next2: U32, +pages2: U32,
+  +hle: {U32.is_le(Lg.St.next(st), next2) == True{} : Bool}) ->
+  lg.out.st(Cr.Cir.exec.took(r, i, init, st, free2, next2, pages2), st2 => lg.Frame(st, st2, [r], True{})):
+  match init st:
+    case Some{+val} Cr.Cir.State{+regs, +cells, +free, +next, +first, +image, +pages, +limit, +input, +out, +outn}:
+      +cells2 = Cr.Cir.Cells.set(cells, i, val)
+      +s1 : Cr.Cir.State = Cr.Cir.State{regs, cells2, free2, next2, first, image, pages2, limit, input, out, outn}
+      lg.out.st_map(Cr.Cir.exec.set(r, Some{i}, s1),
+        st2 => lg.Frame(s1, st2, [r], True{}),
+        st2 => lg.Frame(Cr.Cir.State{regs, cells, free, next, first, image, pages, limit, input, out, outn}, st2, [r], True{}),
+        st2 => h => lg.frame.took_lift(r, regs, cells, free, next, cells2, free2, next2, pages, pages2,
+          first, image, limit, input, out, outn, st2, hle, h),
+        lg.frame.set(r, Some{i}, s1))
+    case None{} Cr.Cir.State{+regs, +cells, +free, +next, +first, +image, +pages, +limit, +input, +out, +outn}:
+      +s1 : Cr.Cir.State = Cr.Cir.State{regs, cells, free2, next2, first, image, pages2, limit, input, out, outn}
+      lg.out.st_map(Cr.Cir.exec.set(r, Some{i}, s1),
+        st2 => lg.Frame(s1, st2, [r], True{}),
+        st2 => lg.Frame(Cr.Cir.State{regs, cells, free, next, first, image, pages, limit, input, out, outn}, st2, [r], True{}),
+        st2 => h => lg.frame.took_lift(r, regs, cells, free, next, cells, free2, next2, pages, pages2,
+          first, image, limit, input, out, outn, st2, hle, h),
+        lg.frame.set(r, Some{i}, s1))
+
+def lg.frame.bump_of(ps: Maybe<&2, U32>, +r: Nat, +init: Cr.Cir.Cell, +next: U32, +st: Cr.Cir.State,
+  +hle: {U32.is_le(Lg.St.next(st), U32.inc(next)) == True{} : Bool}) ->
+  lg.out.st(Cr.Cir.exec.bump.of(r, init, next, st, ps), st2 => lg.Frame(st, st2, [r], True{})):
+  match ps:
+    case None{}:
+      Unit{}
+    case Some{+p}:
+      lg.frame.took(r, next, Some{init}, st, 0, U32.inc(next), p, hle)
+
+def lg.frame.bump_if(fits: Bool, +r: Nat, +init: Cr.Cir.Cell, +next: U32, +pages: U32, +lim: U32, +st: Cr.Cir.State,
+  +en: {Lg.St.next(st) == next : U32}, +hf: {U32.is_lt(next, 268435456) == fits : Bool}) ->
+  lg.out.st(Cr.Cir.exec.bump.if(fits, r, init, next, pages, lim, st), st2 => lg.Frame(st, st2, [r], True{})):
+  match fits:
+    case False{}:
+      Unit{}
+    case True{}:
+      lg.frame.bump_of(Cr.Cir.room(U32.add(Cr.Cir.at(next), 15), pages, lim), r, init, next, st,
+        (%Equal.sym(U32, Lg.St.next(st), next, en) : {U32.is_le(_, U32.inc(next)) == True{} : Bool};
+          lg.u32.le_inc_lt(next, 268435456, hf)))
+
+def lg.frame.bump(ok: Bool, +r: Nat, +init: Cr.Cir.Cell, st: Cr.Cir.State) ->
+  lg.out.st(Cr.Cir.exec.bump(ok, r, init, st), st2 => lg.Frame(st, st2, [r], True{})):
+  match ok st:
+    case False{} _:
+      Unit{}
+    case True{} Cr.Cir.State{+regs, +cells, +free, +next, +first, +image, +pages, +lim, +input, +out, +outn}:
+      lg.frame.bump_if(U32.is_lt(next, 268435456), r, init, next, pages, lim,
+        Cr.Cir.State{regs, cells, free, next, first, image, pages, lim, input, out, outn}, {==}, {==})
+
+def lg.frame.pop_if(ok: Bool, +r: Nat, init: Maybe<&2, Cr.Cir.Cell>, +free: U32, st: Cr.Cir.State) ->
+  lg.out.st(Cr.Cir.exec.pop.if(ok, r, init, free, st), st2 => lg.Frame(st, st2, [r], True{})):
+  match ok st:
+    case False{} _:
+      Unit{}
+    case True{} Cr.Cir.State{+regs, +cells, +free0, +next, +first, +image, +pages, +lim, +input, +out, +outn}:
+      +nf = Cr.Cir.Cell.get(1n, Cr.Cir.Cells.get(cells, free))
+      lg.frame.took(r, free, init,
+        Cr.Cir.State{regs, cells, free0, next, first, image, pages, lim, input, out, outn},
+        nf, next, pages, lg.u32.le_refl(next))
+
+def lg.frame.take(is_empty: Bool, +r: Nat, +bump_init: Cr.Cir.Cell, reuse_init: Maybe<&2, Cr.Cir.Cell>, st: Cr.Cir.State) ->
+  lg.out.st(Cr.Cir.exec.take(is_empty, r, bump_init, reuse_init, st), st2 => lg.Frame(st, st2, [r], True{})):
+  match is_empty st:
+    case True{} Cr.Cir.State{+regs, +cells, +free, +next, +first, +image, +pages, +lim, +input, +out, +outn}:
+      lg.frame.bump(U32.is_zero(outn) && Bool.not(U32.is_zero(next)), r, bump_init,
+        Cr.Cir.State{regs, cells, free, next, first, image, pages, lim, input, out, outn})
+    case False{} Cr.Cir.State{+regs, +cells, +free, +next, +first, +image, +pages, +lim, +input, +out, +outn}:
+      lg.frame.pop_if(Cr.Cir.is_cell(free, image, first, next), r, reuse_init, free,
+        Cr.Cir.State{regs, cells, free, next, first, image, pages, lim, input, out, outn})
+
+def lg.frame.alloc(+r: Nat, st: Cr.Cir.State) ->
+  lg.out.st(Cr.Cir.exec.alloc(r, st), st2 => lg.Frame(st, st2, [r], True{})):
+  match st:
+    case Cr.Cir.State{+regs, +cells, +free, +next, +first, +image, +pages, +lim, +input, +out, +outn}:
+      lg.frame.take(U32.is_zero(free), r, Cr.Cir.Cell.zero(), None{},
+        Cr.Cir.State{regs, cells, free, next, first, image, pages, lim, input, out, outn})
+
+def lg.frame.make(+r: Nat, f0: Maybe<&2, U32>, f1: Maybe<&2, U32>, f2: Maybe<&2, U32>, f3: Maybe<&2, U32>, st: Cr.Cir.State) ->
+  lg.out.st(Cr.Cir.exec.make(r, f0, f1, f2, f3, st), st2 => lg.Frame(st, st2, [r], True{})):
+  match f0 f1 f2 f3 st:
+    case Some{v0} Some{v1} Some{v2} Some{v3} Cr.Cir.State{+regs, +cells, +free, +next, +first, +image, +pages, +lim, +input, +out, +outn}:
+      +cell : Cr.Cir.Cell = Cr.Cir.Cell{v0, v1, v2, v3}
+      lg.frame.take(U32.is_zero(free), r, cell, Some{cell},
+        Cr.Cir.State{regs, cells, free, next, first, image, pages, lim, input, out, outn})
+    case Some{_} Some{_} Some{_} None{} _:
+      Unit{}
+    case Some{_} Some{_} None{} _ _:
+      Unit{}
+    case Some{_} None{} _ _ _:
+      Unit{}
+    case None{} _ _ _ _:
+      Unit{}
+
+def lg.frame.emit_of(ps: Maybe<&2, U32>, +v: U32, st: Cr.Cir.State) ->
+  lg.out.st(Cr.Cir.exec.emit.of(ps, v, st), st2 => lg.Frame(st, st2, [], False{})):
+  match ps st:
+    case None{} _:
+      Unit{}
+    case Some{+p} Cr.Cir.State{+regs, +cells, +free, +next, +first, +image, +pages, +lim, +input, +out, +outn}:
+      (K.bool.and_i(Lg.Regs.kept(regs, regs, [], 0n), U32.is_le(next, next),
+        lg.regs.kept_refl(regs, [], 0n), lg.u32.le_refl(next)),
+       ({==}, Unit{}))
+
+def lg.frame.emit_if(ok: Bool, +b: U32, +v: U32, st: Cr.Cir.State) ->
+  lg.out.st(Cr.Cir.exec.emit.if(ok, b, v, st), st2 => lg.Frame(st, st2, [], False{})):
+  match ok st:
+    case False{} _:
+      Unit{}
+    case True{} Cr.Cir.State{+regs, +cells, +free, +next, +first, +image, +pages, +lim, +input, +out, +outn}:
+      lg.frame.emit_of(Cr.Cir.room(b, pages, lim), v,
+        Cr.Cir.State{regs, cells, free, next, first, image, pages, lim, input, out, outn})
+
+def lg.frame.emit_v(v: Maybe<&2, U32>, st: Cr.Cir.State) ->
+  lg.out.st(Cr.Cir.exec.emit(v, st), st2 => lg.Frame(st, st2, [], False{})):
+  match v st:
+    case None{} _:
+      Unit{}
+    case Some{+x} Cr.Cir.State{+regs, +cells, +free, +next, +first, +image, +pages, +lim, +input, +out, +outn}:
+      +b = U32.add(Cr.Cir.at(next), outn)
+      lg.frame.emit_if(U32.is_lt(next, 268435456) && U32.is_ge(b, outn), b, x,
+        Cr.Cir.State{regs, cells, free, next, first, image, pages, lim, input, out, outn})
+
+def lg.frame.emit_in(in_func: Bool, +v: Cr.Cir.Expr, +st: Cr.Cir.State) ->
+  lg.out.st(Cr.Cir.exec.emit.in(in_func, v, st), st2 => lg.Frame(st, st2, [], in_func)):
+  match in_func:
+    case True{}:
+      Unit{}
+    case False{}:
+      lg.frame.emit_v(Cr.Cir.eval.in(False{}, v, st), st)
+
+def lg.frame.halt_in(in_func: Bool, +s: U32, +st: Cr.Cir.State) ->
+  lg.out.st(Cr.Cir.exec.halt.in(in_func, s, st), st2 => lg.Frame(st, st2, [], True{})):
+  match in_func:
+    case True{}:
+      Unit{}
+    case False{}:
+      Unit{}
+
+def lg.frame.br_table(v: Maybe<&2, U32>, +n: Nat, +st: Cr.Cir.State) ->
+  lg.out.st(Cr.Cir.exec.br_table(v, n, st), st2 => lg.Frame(st, st2, [], True{})):
+  match v:
+    case None{}:
+      Unit{}
+    case Some{x}:
+      lg.out.st_br_depth(Cr.Cir.br_table.target(n, x, 0n), st, st2 => lg.Frame(st, st2, [], True{}), lg.Frame.refl(st, [], True{}))
+
+def lg.frame.then(o: Cr.Cir.Out, k: Cr.Cir.State -> Cr.Cir.Out, +st: Cr.Cir.State, +ws: List<&2, Nat>, +no_em: Bool,
+  h1: lg.out.st(o, x => lg.Frame(st, x, ws, no_em)),
+  h2: @+x: Cr.Cir.State -> lg.out.st(k(x), st2 => lg.Frame(x, st2, ws, no_em))) ->
+  lg.out.st(Cr.Cir.exec.then(o, k), st2 => lg.Frame(st, st2, ws, no_em)):
+  match o:
+    case Cr.Cir.Out.next{+x}:
+      lg.out.st_map(k(x), st2 => lg.Frame(x, st2, ws, no_em), st2 => lg.Frame(st, st2, ws, no_em),
+        st2 => hx => lg.Frame.trans(st, x, st2, ws, no_em, h1, hx), h2(x))
+    case Cr.Cir.Out.br{_, _}:
+      h1
+    case Cr.Cir.Out.halt{_, _}:
+      Unit{}
+    case Cr.Cir.Out.out_of_memory{}:
+      Unit{}
+    case Cr.Cir.Out.trap{}:
+      Unit{}
+    case Cr.Cir.Out.not_done{}:
+      Unit{}
+
+def lg.frame.if_of(z: Bool, -y: Unit -> Cr.Cir.Out, -n: Unit -> Cr.Cir.Out, +st: Cr.Cir.State, +ws: List<&2, Nat>, +no_em: Bool,
+  hy: lg.out.st(y(Unit{}), st2 => lg.Frame(st, st2, ws, no_em)),
+  hn: lg.out.st(n(Unit{}), st2 => lg.Frame(st, st2, ws, no_em))) ->
+  lg.out.st(Cr.Cir.exec.if.of(z, y, n), st2 => lg.Frame(st, st2, ws, no_em)):
+  match z:
+    case False{}:
+      hy
+    case True{}:
+      hn
+
+def lg.frame.if(v: Maybe<&2, U32>, -y: Unit -> Cr.Cir.Out, -n: Unit -> Cr.Cir.Out, +st: Cr.Cir.State, +ws: List<&2, Nat>, +no_em: Bool,
+  hy: lg.out.st(y(Unit{}), st2 => lg.Frame(st, st2, ws, no_em)),
+  hn: lg.out.st(n(Unit{}), st2 => lg.Frame(st, st2, ws, no_em))) ->
+  lg.out.st(Cr.Cir.exec.if(v, y, n), st2 => lg.Frame(st, st2, ws, no_em)):
+  match v:
+    case Some{x}:
+      lg.frame.if_of(U32.is_zero(x), y, n, st, ws, no_em, hy, hn)
+    case None{}:
+      Unit{}
+
+def lg.frame.arm(o: Cr.Cir.Out, +rem: Nat, k: Cr.Cir.State -> Cr.Cir.Out, +st: Cr.Cir.State, +ws: List<&2, Nat>, +no_em: Bool,
+  h1: lg.out.st(o, x => lg.Frame(st, x, ws, no_em)),
+  h2: @+x: Cr.Cir.State -> lg.out.st(k(x), st2 => lg.Frame(x, st2, ws, no_em))) ->
+  lg.out.st(Cr.Cir.exec.arm(o, rem, k), st2 => lg.Frame(st, st2, ws, no_em)):
+  match o:
+    case Cr.Cir.Out.next{+x}:
+      +ox : Cr.Cir.Out = k(x)
+      lg.out.st_arm_after(ox, rem, st2 => lg.Frame(st, st2, ws, no_em),
+        lg.out.st_map(ox, st2 => lg.Frame(x, st2, ws, no_em), st2 => lg.Frame(st, st2, ws, no_em),
+          st2 => hx => lg.Frame.trans(st, x, st2, ws, no_em, h1, hx), h2(x)))
+    case Cr.Cir.Out.br{0n, _}:
+      h1
+    case Cr.Cir.Out.br{1n+_, _}:
+      h1
+    case Cr.Cir.Out.halt{_, _}:
+      Unit{}
+    case Cr.Cir.Out.out_of_memory{}:
+      Unit{}
+    case Cr.Cir.Out.trap{}:
+      Unit{}
+    case Cr.Cir.Out.not_done{}:
+      Unit{}
+
+def lg.frame.sw(o: Cr.Cir.Out, k: Cr.Cir.State -> Cr.Cir.Out, +st: Cr.Cir.State, +ws: List<&2, Nat>, +no_em: Bool,
+  h1: lg.out.st(o, x => lg.Frame(st, x, ws, no_em)),
+  h2: @+x: Cr.Cir.State -> lg.out.st(k(x), st2 => lg.Frame(x, st2, ws, no_em))) ->
+  lg.out.st(Cr.Cir.exec.switch_end(o, k), st2 => lg.Frame(st, st2, ws, no_em)):
+  match o:
+    case Cr.Cir.Out.next{+x}:
+      +ox : Cr.Cir.Out = k(x)
+      lg.out.st_exit_block(ox, st2 => lg.Frame(st, st2, ws, no_em),
+        lg.out.st_map(ox, st2 => lg.Frame(x, st2, ws, no_em), st2 => lg.Frame(st, st2, ws, no_em),
+          st2 => hx => lg.Frame.trans(st, x, st2, ws, no_em, h1, hx), h2(x)))
+    case Cr.Cir.Out.br{0n, _}:
+      h1
+    case Cr.Cir.Out.br{1n+_, _}:
+      h1
+    case Cr.Cir.Out.halt{_, _}:
+      Unit{}
+    case Cr.Cir.Out.out_of_memory{}:
+      Unit{}
+    case Cr.Cir.Out.trap{}:
+      Unit{}
+    case Cr.Cir.Out.not_done{}:
+      Unit{}
+
+def lg.frame.call_oom(is_oom: Bool, +st: Cr.Cir.State, +st2: Cr.Cir.State, +dsts: List<&2, Nat>,
+  h: lg.Frame(st, st2, dsts, True{})) ->
+  lg.out.st(Cr.Cir.exec.call.oom_check(is_oom, st2), x => lg.Frame(st, x, dsts, True{})):
+  match is_oom:
+    case True{}:
+      Unit{}
+    case False{}:
+      h
+
+def lg.frame.call_store(rs: Maybe<&2, List<&2, U32>>, +oz: Bool, +rvals: List<&2, U32>, st2: Cr.Cir.State,
+  +st: Cr.Cir.State, +cr: List<&2, U32>, +dsts: List<&2, Nat>,
+  +ecr: {Lg.St.regs(st) == cr : List<&2, U32>},
+  hr: lg.regs.kept_maybe(rs, cr, dsts),
+  +hnx: {U32.is_le(Lg.St.next(st), Lg.St.next(st2)) == True{} : Bool},
+  +hfx: {Lg.St.fixed(st2) == Lg.St.fixed(st) : Lg.St.Fixed},
+  ho: {Lg.St.out(st2) == Lg.St.out(st) : List<&2, Word(8n)>} & {Lg.St.outn(st2) == Lg.St.outn(st) : U32}) ->
+  lg.out.st(Cr.Cir.exec.call.store(rs, oz, rvals, st2), x => lg.Frame(st, x, dsts, True{})):
+  match rs st2:
+    case Some{+regs2} Cr.Cir.State{_, +cells2, +free2, +next2, +first2, +image2, +pages2, +limit2, +input2, +out2, +outn2}:
+      +sfin : Cr.Cir.State = Cr.Cir.State{regs2, cells2, free2, next2, first2, image2, pages2, limit2, input2, out2, outn2}
+      +hk = K.bool.and_i(Lg.Regs.kept(Lg.St.regs(st), regs2, dsts, 0n), U32.is_le(Lg.St.next(st), next2),
+        (%Equal.sym(List<&2, U32>, Lg.St.regs(st), cr, ecr) : {Lg.Regs.kept(_, regs2, dsts, 0n) == True{} : Bool}; hr), hnx)
+      lg.frame.call_oom(Cr.Cir.call.is_oom_vals(oz, rvals), st, sfin, dsts, (hk, (hfx, ho)))
+    case None{} _:
+      Unit{}
+
+def lg.frame.call_ret(rvals: Maybe<&2, List<&2, U32>>, +cr: List<&2, U32>, +dsts: List<&2, Nat>, +oz: Bool, +st2: Cr.Cir.State,
+  +st: Cr.Cir.State, +ecr: {Lg.St.regs(st) == cr : List<&2, U32>},
+  +hnx: {U32.is_le(Lg.St.next(st), Lg.St.next(st2)) == True{} : Bool},
+  +hfx: {Lg.St.fixed(st2) == Lg.St.fixed(st) : Lg.St.Fixed},
+  ho: {Lg.St.out(st2) == Lg.St.out(st) : List<&2, Word(8n)>} & {Lg.St.outn(st2) == Lg.St.outn(st) : U32}) ->
+  lg.out.st(Cr.Cir.exec.call.ret(rvals, cr, dsts, oz, st2), x => lg.Frame(st, x, dsts, True{})):
+  match rvals:
+    case None{}:
+      Unit{}
+    case Some{+vs}:
+      lg.frame.call_store(Cr.Cir.regs.set_many(cr, dsts, vs), oz, vs, st2, st, cr, dsts, ecr,
+        lg.regs.kept_set_many(cr, dsts, vs), hnx, hfx, ho)
+
+def lg.out.st_oom_ok(ok: Bool, -P: Cr.Cir.State -> Type) -> lg.out.st(Cr.Cir.exec.call.oom_ok(ok), P):
+  match ok:
+    case True{}:
+      Unit{}
+    case False{}:
+      Unit{}
+
+def lg.frame.call_done(o: Cr.Cir.Out, +ret: List<&2, Cr.Cir.Expr>, +oom: List<&2, U32>, +cr: List<&2, U32>,
+  +dsts: List<&2, Nat>, +oz: Bool, +st: Cr.Cir.State, +cst: Cr.Cir.State, +bws: List<&2, Nat>,
+  +ecr: {Lg.St.regs(st) == cr : List<&2, U32>},
+  +enx: {Lg.St.next(cst) == Lg.St.next(st) : U32},
+  +efx: {Lg.St.fixed(cst) == Lg.St.fixed(st) : Lg.St.Fixed},
+  +eout: {Lg.St.out(cst) == Lg.St.out(st) : List<&2, Word(8n)>},
+  +eoutn: {Lg.St.outn(cst) == Lg.St.outn(st) : U32},
+  hb: lg.out.st(o, st2 => lg.Frame(cst, st2, bws, True{}))) ->
+  lg.out.st(Cr.Cir.exec.call.done(o, ret, oom, cr, dsts, oz), x => lg.Frame(st, x, dsts, True{})):
+  match o:
+    case Cr.Cir.Out.next{+st2}:
+      match hb:
+        case Tuple{hk, Tuple{hfx, Tuple{ho, hon}}}:
+          +hnx0 = K.bool.and_r(Lg.Regs.kept(Lg.St.regs(cst), Lg.St.regs(st2), bws, 0n), U32.is_le(Lg.St.next(cst), Lg.St.next(st2)), hk)
+          +hnx : {U32.is_le(Lg.St.next(st), Lg.St.next(st2)) == True{} : Bool} = (%enx : {U32.is_le(_, Lg.St.next(st2)) == True{} : Bool}; hnx0)
+          +hfx2 = Equal.trans(Lg.St.Fixed, Lg.St.fixed(st2), Lg.St.fixed(cst), Lg.St.fixed(st), hfx, efx)
+          +ho2 = Equal.trans(List<&2, Word(8n)>, Lg.St.out(st2), Lg.St.out(cst), Lg.St.out(st), ho, eout)
+          +hon2 = Equal.trans(U32, Lg.St.outn(st2), Lg.St.outn(cst), Lg.St.outn(st), hon, eoutn)
+          lg.frame.call_ret(Cr.Cir.eval.many(True{}, ret, st2), cr, dsts, oz, st2, st, ecr, hnx, hfx2, (ho2, hon2))
+    case Cr.Cir.Out.out_of_memory{}:
+      lg.out.st_oom_ok(oz && Nat.is_eq(List.length(&2, U32, oom), List.length(&2, Nat, dsts)) &&
+        Cr.Cir.call.is_oom_vals(True{}, oom) && Cr.Cir.regs.all_in(List.length(&2, U32, cr), dsts),
+        x => lg.Frame(st, x, dsts, True{}))
+    case Cr.Cir.Out.not_done{}:
+      Unit{}
+    case Cr.Cir.Out.halt{_, _}:
+      Unit{}
+    case Cr.Cir.Out.br{_, _}:
+      Unit{}
+    case Cr.Cir.Out.trap{}:
+      Unit{}
+
+def lg.frame.call_run(ok: Bool, +p: Nat, +regs: Nat, +body: Cr.Cir.Stmt, +ret: List<&2, Cr.Cir.Expr>, +oom: List<&2, U32>,
+  +vals: List<&2, U32>, +dsts: List<&2, Nat>, +oz: Bool, st: Cr.Cir.State, +fp: Nat, +funcs: List<&2, Cr.Cir.Func>,
+  ih: @+b: Cr.Cir.Stmt -> @+cst: Cr.Cir.State ->
+    lg.out.st(Cr.Cir.exec.go(fp, funcs, True{}, b, cst), st2 => lg.Frame(cst, st2, Lg.Cir.writes(b), True{}))) ->
+  lg.out.st(Cr.Cir.exec.call.run(ok, p, regs, body, ret, oom, vals, dsts, oz, st, b => cst => Cr.Cir.exec.go(fp, funcs, True{}, b, cst)),
+    x => lg.Frame(st, x, dsts, True{})):
+  match ok st:
+    case False{} _:
+      Unit{}
+    case True{} Cr.Cir.State{+cr, +cells, +free, +next, +first, +image, +pages, +limit, +input, +out, +outn}:
+      +cregs = List.append(&2, U32, vals, List.replicate(U32, Nat.sub(regs, p), 0))
+      +cst : Cr.Cir.State = Cr.Cir.State{cregs, cells, free, next, first, image, pages, limit, input, out, outn}
+      +s0 : Cr.Cir.State = Cr.Cir.State{cr, cells, free, next, first, image, pages, limit, input, out, outn}
+      lg.frame.call_done(Cr.Cir.exec.go(fp, funcs, True{}, body, cst), ret, oom, cr, dsts, oz, s0, cst, Lg.Cir.writes(body),
+        {==}, {==}, {==}, {==}, {==}, ih(body, cst))
+
+def lg.frame.call_of(mf: Maybe<&2, Cr.Cir.Func>, mvals: Maybe<&2, List<&2, U32>>, +dsts: List<&2, Nat>, +oz: Bool,
+  +st: Cr.Cir.State, +fp: Nat, +funcs: List<&2, Cr.Cir.Func>,
+  ih: @+b: Cr.Cir.Stmt -> @+cst: Cr.Cir.State ->
+    lg.out.st(Cr.Cir.exec.go(fp, funcs, True{}, b, cst), st2 => lg.Frame(cst, st2, Lg.Cir.writes(b), True{}))) ->
+  lg.out.st(Cr.Cir.exec.call.of(mf, mvals, dsts, oz, st, b => cst => Cr.Cir.exec.go(fp, funcs, True{}, b, cst)),
+    x => lg.Frame(st, x, dsts, True{})):
+  match mf mvals:
+    case Some{Cr.Cir.Func{+p, +regs, +body, +ret, +oom}} Some{+vals}:
+      +ok = Nat.is_eq(List.length(&2, U32, vals), p) && Nat.is_le(p, regs) &&
+            Nat.is_eq(List.length(&2, Cr.Cir.Expr, ret), List.length(&2, Nat, dsts))
+      lg.frame.call_run(ok, p, regs, body, ret, oom, vals, dsts, oz, st, fp, funcs, ih)
+    case Some{_} None{}:
+      Unit{}
+    case None{} _:
+      Unit{}
+
+def lg.frame.go(+f: Nat, +funcs: List<&2, Cr.Cir.Func>, +in_func: Bool, +s: Cr.Cir.Stmt, +st: Cr.Cir.State) ->
+  lg.out.st(Cr.Cir.exec.go(f, funcs, in_func, s, st),
+    st2 => lg.Frame(st, st2, Lg.Cir.writes(s), Bool.not(Lg.Cir.emits(s)) || in_func)):
   match f s:
     case 0n Cr.Cir.Stmt.nop{}:
-      %lg.out.next_inj(st, st2, e) : {Lg.St.kept(st, _, []) == True{} : Bool}
-      lg.st.kept_refl(st, [])
+      lg.Frame.refl(st, [], True{})
     case 0n Cr.Cir.Stmt.set{r, e1}:
-      lg.kept.set(r, e1, st, st2, e)
+      lg.frame.set(r, Cr.Cir.eval.in(in_func, e1, st), st)
     case 0n Cr.Cir.Stmt.store{k, c, v}:
-      lg.kept.store(k, c, v, st, st2, e)
+      lg.frame.store(k, Cr.Cir.eval.in(in_func, c, st), Cr.Cir.eval.in(in_func, v, st), st)
     case 0n Cr.Cir.Stmt.alloc{r}:
-      lg.kept.alloc(r, st, st2, e)
+      lg.frame.alloc(r, st)
+    case 0n Cr.Cir.Stmt.make{r, f0, f1, f2, f3}:
+      lg.frame.make(r, Cr.Cir.eval.in(in_func, f0, st), Cr.Cir.eval.in(in_func, f1, st),
+        Cr.Cir.eval.in(in_func, f2, st), Cr.Cir.eval.in(in_func, f3, st), st)
+    case 0n Cr.Cir.Stmt.release{c}:
+      lg.frame.release(Cr.Cir.eval.in(in_func, c, st), st)
     case 0n Cr.Cir.Stmt.emit{v}:
-      lg.kept.emit(v, st, st2, e)
+      lg.frame.emit_in(in_func, v, st)
     case 0n Cr.Cir.Stmt.seq{+a, +b}:
-      lg.inv.then(Cr.Cir.exec(0n, a, st), t => Cr.Cir.exec(0n, b, t), st2, e,
-        {Lg.St.kept(st, st2, List.append(&2, Nat, Lg.Cir.writes(a), Lg.Cir.writes(b))) == True{} : Bool},
-        x => h1 => h2 =>
-          lg.st.kept_trans(st, x, st2, List.append(&2, Nat, Lg.Cir.writes(a), Lg.Cir.writes(b)),
-            lg.st.kept_app_l(st, x, Lg.Cir.writes(a), Lg.Cir.writes(b), lg.frame.kept(0n, a, st, x, h1)),
-            lg.st.kept_app_r(x, st2, Lg.Cir.writes(a), Lg.Cir.writes(b), lg.frame.kept(0n, b, x, st2, h2))))
+      +ws = List.append(&2, Nat, Lg.Cir.writes(a), Lg.Cir.writes(b))
+      +ne = Bool.not(Lg.Cir.emits(a) || Lg.Cir.emits(b)) || in_func
+      lg.frame.then(Cr.Cir.exec.go(0n, funcs, in_func, a, st), t => Cr.Cir.exec.go(0n, funcs, in_func, b, t), st, ws, ne,
+        lg.out.st_map(Cr.Cir.exec.go(0n, funcs, in_func, a, st),
+          x => lg.Frame(st, x, Lg.Cir.writes(a), Bool.not(Lg.Cir.emits(a)) || in_func),
+          x => lg.Frame(st, x, ws, ne),
+          x => h => lg.Frame.app_l(st, x, Lg.Cir.writes(a), Lg.Cir.writes(b), Lg.Cir.emits(a), Lg.Cir.emits(b), in_func, h),
+          lg.frame.go(0n, funcs, in_func, a, st)),
+        x => lg.out.st_map(Cr.Cir.exec.go(0n, funcs, in_func, b, x),
+          y => lg.Frame(x, y, Lg.Cir.writes(b), Bool.not(Lg.Cir.emits(b)) || in_func),
+          y => lg.Frame(x, y, ws, ne),
+          y => h => lg.Frame.app_r(x, y, Lg.Cir.writes(a), Lg.Cir.writes(b), Lg.Cir.emits(a), Lg.Cir.emits(b), in_func, h),
+          lg.frame.go(0n, funcs, in_func, b, x)))
     case 0n Cr.Cir.Stmt.if{c, +t, +e1}:
-      lg.inv.if(Cr.Cir.eval(c, st), u => Cr.Cir.exec(0n, t, st), u => Cr.Cir.exec(0n, e1, st), st2, e,
-        {Lg.St.kept(st, st2, List.append(&2, Nat, Lg.Cir.writes(t), Lg.Cir.writes(e1))) == True{} : Bool},
-        h => lg.st.kept_app_l(st, st2, Lg.Cir.writes(t), Lg.Cir.writes(e1), lg.frame.kept(0n, t, st, st2, h)),
-        h => lg.st.kept_app_r(st, st2, Lg.Cir.writes(t), Lg.Cir.writes(e1), lg.frame.kept(0n, e1, st, st2, h)))
-    case 0n Cr.Cir.Stmt.while{c, body}:
-      Empty.absurd({Lg.St.kept(st, st2, Lg.Cir.writes(body)) == True{} : Bool},
-        (%Equal.sym(Cr.Cir.Out, Cr.Cir.Out.not_done{}, Cr.Cir.Out.next{st2}, e) : lg.out.is_next(_); Unit{}))
+      +ws = List.append(&2, Nat, Lg.Cir.writes(t), Lg.Cir.writes(e1))
+      +ne = Bool.not(Lg.Cir.emits(t) || Lg.Cir.emits(e1)) || in_func
+      lg.out.st_no_br(Cr.Cir.exec.if(Cr.Cir.eval.in(in_func, c, st),
+          u => Cr.Cir.exec.go(0n, funcs, in_func, t, st), u => Cr.Cir.exec.go(0n, funcs, in_func, e1, st)),
+        st2 => lg.Frame(st, st2, ws, ne),
+        lg.frame.if(Cr.Cir.eval.in(in_func, c, st),
+          u => Cr.Cir.exec.go(0n, funcs, in_func, t, st), u => Cr.Cir.exec.go(0n, funcs, in_func, e1, st), st, ws, ne,
+          lg.out.st_map(Cr.Cir.exec.go(0n, funcs, in_func, t, st),
+            x => lg.Frame(st, x, Lg.Cir.writes(t), Bool.not(Lg.Cir.emits(t)) || in_func),
+            x => lg.Frame(st, x, ws, ne),
+            x => h => lg.Frame.app_l(st, x, Lg.Cir.writes(t), Lg.Cir.writes(e1), Lg.Cir.emits(t), Lg.Cir.emits(e1), in_func, h),
+            lg.frame.go(0n, funcs, in_func, t, st)),
+          lg.out.st_map(Cr.Cir.exec.go(0n, funcs, in_func, e1, st),
+            x => lg.Frame(st, x, Lg.Cir.writes(e1), Bool.not(Lg.Cir.emits(e1)) || in_func),
+            x => lg.Frame(st, x, ws, ne),
+            x => h => lg.Frame.app_r(st, x, Lg.Cir.writes(t), Lg.Cir.writes(e1), Lg.Cir.emits(t), Lg.Cir.emits(e1), in_func, h),
+            lg.frame.go(0n, funcs, in_func, e1, st))))
+    case 0n Cr.Cir.Stmt.br_table{e1, n}:
+      lg.frame.br_table(Cr.Cir.eval.in(in_func, e1, st), n, st)
+    case 0n Cr.Cir.Stmt.arm{+inner, +body, +rem}:
+      +ws = List.append(&2, Nat, Lg.Cir.writes(inner), Lg.Cir.writes(body))
+      +ne = Bool.not(Lg.Cir.emits(inner) || Lg.Cir.emits(body)) || in_func
+      lg.frame.arm(Cr.Cir.exec.go(0n, funcs, in_func, inner, st), rem, t => Cr.Cir.exec.go(0n, funcs, in_func, body, t), st, ws, ne,
+        lg.out.st_map(Cr.Cir.exec.go(0n, funcs, in_func, inner, st),
+          x => lg.Frame(st, x, Lg.Cir.writes(inner), Bool.not(Lg.Cir.emits(inner)) || in_func),
+          x => lg.Frame(st, x, ws, ne),
+          x => h => lg.Frame.app_l(st, x, Lg.Cir.writes(inner), Lg.Cir.writes(body), Lg.Cir.emits(inner), Lg.Cir.emits(body), in_func, h),
+          lg.frame.go(0n, funcs, in_func, inner, st)),
+        x => lg.out.st_map(Cr.Cir.exec.go(0n, funcs, in_func, body, x),
+          y => lg.Frame(x, y, Lg.Cir.writes(body), Bool.not(Lg.Cir.emits(body)) || in_func),
+          y => lg.Frame(x, y, ws, ne),
+          y => h => lg.Frame.app_r(x, y, Lg.Cir.writes(inner), Lg.Cir.writes(body), Lg.Cir.emits(inner), Lg.Cir.emits(body), in_func, h),
+          lg.frame.go(0n, funcs, in_func, body, x)))
+    case 0n Cr.Cir.Stmt.switch_end{+inner, +other}:
+      +ws = List.append(&2, Nat, Lg.Cir.writes(inner), Lg.Cir.writes(other))
+      +ne = Bool.not(Lg.Cir.emits(inner) || Lg.Cir.emits(other)) || in_func
+      lg.frame.sw(Cr.Cir.exec.go(0n, funcs, in_func, inner, st), t => Cr.Cir.exec.go(0n, funcs, in_func, other, t), st, ws, ne,
+        lg.out.st_map(Cr.Cir.exec.go(0n, funcs, in_func, inner, st),
+          x => lg.Frame(st, x, Lg.Cir.writes(inner), Bool.not(Lg.Cir.emits(inner)) || in_func),
+          x => lg.Frame(st, x, ws, ne),
+          x => h => lg.Frame.app_l(st, x, Lg.Cir.writes(inner), Lg.Cir.writes(other), Lg.Cir.emits(inner), Lg.Cir.emits(other), in_func, h),
+          lg.frame.go(0n, funcs, in_func, inner, st)),
+        x => lg.out.st_map(Cr.Cir.exec.go(0n, funcs, in_func, other, x),
+          y => lg.Frame(x, y, Lg.Cir.writes(other), Bool.not(Lg.Cir.emits(other)) || in_func),
+          y => lg.Frame(x, y, ws, ne),
+          y => h => lg.Frame.app_r(x, y, Lg.Cir.writes(inner), Lg.Cir.writes(other), Lg.Cir.emits(inner), Lg.Cir.emits(other), in_func, h),
+          lg.frame.go(0n, funcs, in_func, other, x)))
+    case 0n Cr.Cir.Stmt.while{_, _}:
+      Unit{}
+    case 0n Cr.Cir.Stmt.call{_, _, _, _}:
+      Unit{}
     case 0n Cr.Cir.Stmt.halt{k}:
-      Empty.absurd({Lg.St.kept(st, st2, []) == True{} : Bool},
-        (%Equal.sym(Cr.Cir.Out, Cr.Cir.Out.halt{k, st}, Cr.Cir.Out.next{st2}, e) : lg.out.is_next(_); Unit{}))
+      lg.frame.halt_in(in_func, k, st)
     case 1n+fp Cr.Cir.Stmt.nop{}:
-      %lg.out.next_inj(st, st2, e) : {Lg.St.kept(st, _, []) == True{} : Bool}
-      lg.st.kept_refl(st, [])
+      lg.Frame.refl(st, [], True{})
     case 1n+fp Cr.Cir.Stmt.set{r, e1}:
-      lg.kept.set(r, e1, st, st2, e)
+      lg.frame.set(r, Cr.Cir.eval.in(in_func, e1, st), st)
     case 1n+fp Cr.Cir.Stmt.store{k, c, v}:
-      lg.kept.store(k, c, v, st, st2, e)
+      lg.frame.store(k, Cr.Cir.eval.in(in_func, c, st), Cr.Cir.eval.in(in_func, v, st), st)
     case 1n+fp Cr.Cir.Stmt.alloc{r}:
-      lg.kept.alloc(r, st, st2, e)
+      lg.frame.alloc(r, st)
+    case 1n+fp Cr.Cir.Stmt.make{r, f0, f1, f2, f3}:
+      lg.frame.make(r, Cr.Cir.eval.in(in_func, f0, st), Cr.Cir.eval.in(in_func, f1, st),
+        Cr.Cir.eval.in(in_func, f2, st), Cr.Cir.eval.in(in_func, f3, st), st)
+    case 1n+fp Cr.Cir.Stmt.release{c}:
+      lg.frame.release(Cr.Cir.eval.in(in_func, c, st), st)
     case 1n+fp Cr.Cir.Stmt.emit{v}:
-      lg.kept.emit(v, st, st2, e)
+      lg.frame.emit_in(in_func, v, st)
     case 1n+fp Cr.Cir.Stmt.seq{+a, +b}:
-      lg.inv.then(Cr.Cir.exec(1n+fp, a, st), t => Cr.Cir.exec(1n+fp, b, t), st2, e,
-        {Lg.St.kept(st, st2, List.append(&2, Nat, Lg.Cir.writes(a), Lg.Cir.writes(b))) == True{} : Bool},
-        x => h1 => h2 =>
-          lg.st.kept_trans(st, x, st2, List.append(&2, Nat, Lg.Cir.writes(a), Lg.Cir.writes(b)),
-            lg.st.kept_app_l(st, x, Lg.Cir.writes(a), Lg.Cir.writes(b), lg.frame.kept(1n+fp, a, st, x, h1)),
-            lg.st.kept_app_r(x, st2, Lg.Cir.writes(a), Lg.Cir.writes(b), lg.frame.kept(1n+fp, b, x, st2, h2))))
+      +ws = List.append(&2, Nat, Lg.Cir.writes(a), Lg.Cir.writes(b))
+      +ne = Bool.not(Lg.Cir.emits(a) || Lg.Cir.emits(b)) || in_func
+      lg.frame.then(Cr.Cir.exec.go(1n+fp, funcs, in_func, a, st), t => Cr.Cir.exec.go(1n+fp, funcs, in_func, b, t), st, ws, ne,
+        lg.out.st_map(Cr.Cir.exec.go(1n+fp, funcs, in_func, a, st),
+          x => lg.Frame(st, x, Lg.Cir.writes(a), Bool.not(Lg.Cir.emits(a)) || in_func),
+          x => lg.Frame(st, x, ws, ne),
+          x => h => lg.Frame.app_l(st, x, Lg.Cir.writes(a), Lg.Cir.writes(b), Lg.Cir.emits(a), Lg.Cir.emits(b), in_func, h),
+          lg.frame.go(1n+fp, funcs, in_func, a, st)),
+        x => lg.out.st_map(Cr.Cir.exec.go(1n+fp, funcs, in_func, b, x),
+          y => lg.Frame(x, y, Lg.Cir.writes(b), Bool.not(Lg.Cir.emits(b)) || in_func),
+          y => lg.Frame(x, y, ws, ne),
+          y => h => lg.Frame.app_r(x, y, Lg.Cir.writes(a), Lg.Cir.writes(b), Lg.Cir.emits(a), Lg.Cir.emits(b), in_func, h),
+          lg.frame.go(1n+fp, funcs, in_func, b, x)))
     case 1n+fp Cr.Cir.Stmt.if{c, +t, +e1}:
-      lg.inv.if(Cr.Cir.eval(c, st), u => Cr.Cir.exec(1n+fp, t, st), u => Cr.Cir.exec(1n+fp, e1, st), st2, e,
-        {Lg.St.kept(st, st2, List.append(&2, Nat, Lg.Cir.writes(t), Lg.Cir.writes(e1))) == True{} : Bool},
-        h => lg.st.kept_app_l(st, st2, Lg.Cir.writes(t), Lg.Cir.writes(e1), lg.frame.kept(1n+fp, t, st, st2, h)),
-        h => lg.st.kept_app_r(st, st2, Lg.Cir.writes(t), Lg.Cir.writes(e1), lg.frame.kept(1n+fp, e1, st, st2, h)))
+      +ws = List.append(&2, Nat, Lg.Cir.writes(t), Lg.Cir.writes(e1))
+      +ne = Bool.not(Lg.Cir.emits(t) || Lg.Cir.emits(e1)) || in_func
+      lg.out.st_no_br(Cr.Cir.exec.if(Cr.Cir.eval.in(in_func, c, st),
+          u => Cr.Cir.exec.go(1n+fp, funcs, in_func, t, st), u => Cr.Cir.exec.go(1n+fp, funcs, in_func, e1, st)),
+        st2 => lg.Frame(st, st2, ws, ne),
+        lg.frame.if(Cr.Cir.eval.in(in_func, c, st),
+          u => Cr.Cir.exec.go(1n+fp, funcs, in_func, t, st), u => Cr.Cir.exec.go(1n+fp, funcs, in_func, e1, st), st, ws, ne,
+          lg.out.st_map(Cr.Cir.exec.go(1n+fp, funcs, in_func, t, st),
+            x => lg.Frame(st, x, Lg.Cir.writes(t), Bool.not(Lg.Cir.emits(t)) || in_func),
+            x => lg.Frame(st, x, ws, ne),
+            x => h => lg.Frame.app_l(st, x, Lg.Cir.writes(t), Lg.Cir.writes(e1), Lg.Cir.emits(t), Lg.Cir.emits(e1), in_func, h),
+            lg.frame.go(1n+fp, funcs, in_func, t, st)),
+          lg.out.st_map(Cr.Cir.exec.go(1n+fp, funcs, in_func, e1, st),
+            x => lg.Frame(st, x, Lg.Cir.writes(e1), Bool.not(Lg.Cir.emits(e1)) || in_func),
+            x => lg.Frame(st, x, ws, ne),
+            x => h => lg.Frame.app_r(st, x, Lg.Cir.writes(t), Lg.Cir.writes(e1), Lg.Cir.emits(t), Lg.Cir.emits(e1), in_func, h),
+            lg.frame.go(1n+fp, funcs, in_func, e1, st))))
+    case 1n+fp Cr.Cir.Stmt.br_table{e1, n}:
+      lg.frame.br_table(Cr.Cir.eval.in(in_func, e1, st), n, st)
+    case 1n+fp Cr.Cir.Stmt.arm{+inner, +body, +rem}:
+      +ws = List.append(&2, Nat, Lg.Cir.writes(inner), Lg.Cir.writes(body))
+      +ne = Bool.not(Lg.Cir.emits(inner) || Lg.Cir.emits(body)) || in_func
+      lg.frame.arm(Cr.Cir.exec.go(1n+fp, funcs, in_func, inner, st), rem, t => Cr.Cir.exec.go(1n+fp, funcs, in_func, body, t), st, ws, ne,
+        lg.out.st_map(Cr.Cir.exec.go(1n+fp, funcs, in_func, inner, st),
+          x => lg.Frame(st, x, Lg.Cir.writes(inner), Bool.not(Lg.Cir.emits(inner)) || in_func),
+          x => lg.Frame(st, x, ws, ne),
+          x => h => lg.Frame.app_l(st, x, Lg.Cir.writes(inner), Lg.Cir.writes(body), Lg.Cir.emits(inner), Lg.Cir.emits(body), in_func, h),
+          lg.frame.go(1n+fp, funcs, in_func, inner, st)),
+        x => lg.out.st_map(Cr.Cir.exec.go(1n+fp, funcs, in_func, body, x),
+          y => lg.Frame(x, y, Lg.Cir.writes(body), Bool.not(Lg.Cir.emits(body)) || in_func),
+          y => lg.Frame(x, y, ws, ne),
+          y => h => lg.Frame.app_r(x, y, Lg.Cir.writes(inner), Lg.Cir.writes(body), Lg.Cir.emits(inner), Lg.Cir.emits(body), in_func, h),
+          lg.frame.go(1n+fp, funcs, in_func, body, x)))
+    case 1n+fp Cr.Cir.Stmt.switch_end{+inner, +other}:
+      +ws = List.append(&2, Nat, Lg.Cir.writes(inner), Lg.Cir.writes(other))
+      +ne = Bool.not(Lg.Cir.emits(inner) || Lg.Cir.emits(other)) || in_func
+      lg.frame.sw(Cr.Cir.exec.go(1n+fp, funcs, in_func, inner, st), t => Cr.Cir.exec.go(1n+fp, funcs, in_func, other, t), st, ws, ne,
+        lg.out.st_map(Cr.Cir.exec.go(1n+fp, funcs, in_func, inner, st),
+          x => lg.Frame(st, x, Lg.Cir.writes(inner), Bool.not(Lg.Cir.emits(inner)) || in_func),
+          x => lg.Frame(st, x, ws, ne),
+          x => h => lg.Frame.app_l(st, x, Lg.Cir.writes(inner), Lg.Cir.writes(other), Lg.Cir.emits(inner), Lg.Cir.emits(other), in_func, h),
+          lg.frame.go(1n+fp, funcs, in_func, inner, st)),
+        x => lg.out.st_map(Cr.Cir.exec.go(1n+fp, funcs, in_func, other, x),
+          y => lg.Frame(x, y, Lg.Cir.writes(other), Bool.not(Lg.Cir.emits(other)) || in_func),
+          y => lg.Frame(x, y, ws, ne),
+          y => h => lg.Frame.app_r(x, y, Lg.Cir.writes(inner), Lg.Cir.writes(other), Lg.Cir.emits(inner), Lg.Cir.emits(other), in_func, h),
+          lg.frame.go(1n+fp, funcs, in_func, other, x)))
     case 1n+fp Cr.Cir.Stmt.while{+c, +body}:
-      lg.inv.if(Cr.Cir.eval(c, st),
-        u => Cr.Cir.exec.then(Cr.Cir.exec(fp, body, st), t => Cr.Cir.exec(fp, Cr.Cir.Stmt.while{c, body}, t)),
-        u => Cr.Cir.Out.next{st}, st2, e,
-        {Lg.St.kept(st, st2, Lg.Cir.writes(body)) == True{} : Bool},
-        h => lg.inv.then(Cr.Cir.exec(fp, body, st), t => Cr.Cir.exec(fp, Cr.Cir.Stmt.while{c, body}, t), st2, h,
-          {Lg.St.kept(st, st2, Lg.Cir.writes(body)) == True{} : Bool},
-          x => h1 => h2 => lg.st.kept_trans(st, x, st2, Lg.Cir.writes(body),
-            lg.frame.kept(fp, body, st, x, h1), lg.frame.kept(fp, Cr.Cir.Stmt.while{c, body}, x, st2, h2))),
-        h =>
-          (%lg.out.next_inj(st, st2, h) : {Lg.St.kept(st, _, Lg.Cir.writes(body)) == True{} : Bool};
-          lg.st.kept_refl(st, Lg.Cir.writes(body))))
+      +ws = Lg.Cir.writes(body)
+      +ne = Bool.not(Lg.Cir.emits(body)) || in_func
+      lg.frame.if(Cr.Cir.eval.in(in_func, c, st),
+        u => Cr.Cir.exec.then(Cr.Cir.exec.no_br(Cr.Cir.exec.go(fp, funcs, in_func, body, st)),
+          t => Cr.Cir.exec.go(fp, funcs, in_func, Cr.Cir.Stmt.while{c, body}, t)),
+        u => Cr.Cir.Out.next{st}, st, ws, ne,
+        lg.frame.then(Cr.Cir.exec.no_br(Cr.Cir.exec.go(fp, funcs, in_func, body, st)),
+          t => Cr.Cir.exec.go(fp, funcs, in_func, Cr.Cir.Stmt.while{c, body}, t), st, ws, ne,
+          lg.out.st_no_br(Cr.Cir.exec.go(fp, funcs, in_func, body, st),
+            x => lg.Frame(st, x, ws, ne), lg.frame.go(fp, funcs, in_func, body, st)),
+          x => lg.frame.go(fp, funcs, in_func, Cr.Cir.Stmt.while{c, body}, x)),
+        lg.Frame.refl(st, ws, ne))
+    case 1n+fp Cr.Cir.Stmt.call{fn, args, +dsts, +oz}:
+      lg.frame.call_of(List.get(&2, Cr.Cir.Func, funcs, U32.to_nat(fn)), Cr.Cir.eval.many(in_func, args, st),
+        dsts, oz, st, fp, funcs,
+        b => cst =>
+          (%lg.no_em_true(Bool.not(Lg.Cir.emits(b))) :
+            lg.out.st(Cr.Cir.exec.go(fp, funcs, True{}, b, cst), st2 => lg.Frame(cst, st2, Lg.Cir.writes(b), _));
+            lg.frame.go(fp, funcs, True{}, b, cst)))
     case 1n+fp Cr.Cir.Stmt.halt{k}:
-      Empty.absurd({Lg.St.kept(st, st2, []) == True{} : Bool},
-        (%Equal.sym(Cr.Cir.Out, Cr.Cir.Out.halt{k, st}, Cr.Cir.Out.next{st2}, e) : lg.out.is_next(_); Unit{}))
+      lg.frame.halt_in(in_func, k, st)
 
-def Lg.frame.regs(f, s, st, st2, r, e, w):
+def lg.Frame.kept(-st: Cr.Cir.State, -st2: Cr.Cir.State, -ws: List<&2, Nat>, -no_em: Bool, h: lg.Frame(st, st2, ws, no_em)) ->
+  {Lg.St.kept(st, st2, ws) == True{} : Bool}:
+  match h:
+    case Tuple{hk, _}:
+      hk
+
+def lg.Frame.fixed(-st: Cr.Cir.State, -st2: Cr.Cir.State, -ws: List<&2, Nat>, -no_em: Bool, h: lg.Frame(st, st2, ws, no_em)) ->
+  {Lg.St.fixed(st2) == Lg.St.fixed(st) : Lg.St.Fixed}:
+  match h:
+    case Tuple{_, Tuple{hf, _}}:
+      hf
+
+def lg.Frame.out(-st: Cr.Cir.State, -st2: Cr.Cir.State, -ws: List<&2, Nat>, +no_em: Bool, h: lg.Frame(st, st2, ws, no_em)) ->
+  Bool.pick(Type, no_em, {Lg.St.out(st2) == Lg.St.out(st) : List<&2, Word(8n)>} & {Lg.St.outn(st2) == Lg.St.outn(st) : U32}, Unit):
+  match h:
+    case Tuple{_, Tuple{_, ho}}:
+      ho
+
+def lg.frame.kept.go(+f: Nat, +funcs: List<&2, Cr.Cir.Func>, +in_func: Bool, +s: Cr.Cir.Stmt, +st: Cr.Cir.State, +st2: Cr.Cir.State,
+  +e: {Cr.Cir.exec.go(f, funcs, in_func, s, st) == Cr.Cir.Out.next{st2} : Cr.Cir.Out}) ->
+  {Lg.St.kept(st, st2, Lg.Cir.writes(s)) == True{} : Bool}:
+  lg.Frame.kept(st, st2, Lg.Cir.writes(s), Bool.not(Lg.Cir.emits(s)) || in_func,
+    lg.out.st_next(Cr.Cir.exec.go(f, funcs, in_func, s, st), st2,
+      x => lg.Frame(st, x, Lg.Cir.writes(s), Bool.not(Lg.Cir.emits(s)) || in_func), e, lg.frame.go(f, funcs, in_func, s, st)))
+
+def Lg.frame.regs.go(f, funcs, in_func, s, st, st2, r, e, w):
   match st st2:
-    case Cr.Cir.State{+regs1, +c1, +n1, +f1, +i1, +p1, +l1, +in1, +o1, +on1} Cr.Cir.State{+regs2, +c2, +n2, +f2, +i2, +p2, +l2, +in2, +o2, +on2}:
-      +s1 = {Cr.Cir.State{regs1, c1, n1, f1, i1, p1, l1, in1, o1, on1} : Cr.Cir.State}
-      +s2 = {Cr.Cir.State{regs2, c2, n2, f2, i2, p2, l2, in2, o2, on2} : Cr.Cir.State}
+    case Cr.Cir.State{+regs1, +c1, +fr1, +n1, +f1, +i1, +p1, +l1, +in1, +o1, +on1} Cr.Cir.State{+regs2, +c2, +fr2, +n2, +f2, +i2, +p2, +l2, +in2, +o2, +on2}:
+      +s1 : Cr.Cir.State = Cr.Cir.State{regs1, c1, fr1, n1, f1, i1, p1, l1, in1, o1, on1}
+      +s2 : Cr.Cir.State = Cr.Cir.State{regs2, c2, fr2, n2, f2, i2, p2, l2, in2, o2, on2}
       +hk = K.bool.and_l(Lg.Regs.kept(regs1, regs2, Lg.Cir.writes(s), 0n),
-        U32.is_le(n1, n2), lg.frame.kept(f, s, s1, s2, e))
+        U32.is_le(n1, n2), lg.frame.kept.go(f, funcs, in_func, s, s1, s2, e))
       lg.regs.kept_get(regs1, regs2, Lg.Cir.writes(s), 0n, r, hk, w)
 
-def frame.fixed.is_next_1(z: Cr.Cir.Out) -> Type:
-  match z:
-    case Cr.Cir.Out.next{f0}:
-      Unit
-    case _:
-      Empty
+def Lg.frame.regs(f, s, st, st2, r, e, w):
+  Lg.frame.regs.go(f, [], False{}, s, st, st2, r, e, w)
 
-def frame.fixed.inv69(+st2: Cr.Cir.State, +Sta0: List<&2, U32>, +Sta1: Cr.Cir.Cells, +Sta2: U32, +Sta3: U32, +Sta4: U32, +Sta6: U32, +Sta7: List<&2, Word(8n)>, +Sta8: List<&2, Word(8n)>, +Sta9: U32, +h2: {Cmp.is_eq(U32.cmp(Sta9, 0)) == True{} : Bool}, +h4: {Cmp.is_lt(U32.cmp(Sta2, 214748364)) == True{} : Bool}, +Som0: U32, +r: Maybe<&2, List<&2, U32>>, +h: {Cr.Cir.exec.set.of(r, Cr.Cir.State{Sta0, Cr.Cir.Cells.set(Sta1, Sta2, Cr.Cir.Cell{0, 0, 0, 0, 0}), U32.inc(Sta2), Sta3, Sta4, Som0, Sta6, Sta7, Sta8, Sta9}) == Cr.Cir.Out.next{st2} : Cr.Cir.Out}, -G: Type, k: @+x_0: List<&2, U32> -> @+h1: {r == Some{x_0} : Maybe<&2, List<&2, U32>>} -> @+h2: {Cr.Cir.exec.set.of(Some{x_0}, Cr.Cir.State{Sta0, Cr.Cir.Cells.set(Sta1, Sta2, Cr.Cir.Cell{0, 0, 0, 0, 0}), U32.inc(Sta2), Sta3, Sta4, Som0, Sta6, Sta7, Sta8, Sta9}) == Cr.Cir.Out.next{st2} : Cr.Cir.Out} -> G) -> G:
-  match r:
-    case None{}:
-      Empty.absurd(G, (%Equal.sym(Cr.Cir.Out, Cr.Cir.exec.set.of(None{}, Cr.Cir.State{Sta0, Cr.Cir.Cells.set(Sta1, Sta2, Cr.Cir.Cell{0, 0, 0, 0, 0}), U32.inc(Sta2), Sta3, Sta4, Som0, Sta6, Sta7, Sta8, Sta9}), Cr.Cir.Out.next{st2}, h) : frame.fixed.is_next_1(_); Unit{}))
-    case Some{x_0}:
-      k(x_0, {==}, h)
-
-def frame.fixed.inv61(+st2: Cr.Cir.State, +Som0: U32, +Sta0: List<&2, U32>, +Sta1: Cr.Cir.Cells, +Sta2: U32, +Sta3: U32, +Sta4: U32, +Sta5: U32, +Sta6: U32, +Sta7: List<&2, Word(8n)>, +Sta8: List<&2, Word(8n)>, +Sta9: U32, +h3: {Cr.Cir.exec.emit(Some{Som0}, Cr.Cir.State{Sta0, Sta1, Sta2, Sta3, Sta4, Sta5, Sta6, Sta7, Sta8, Sta9}) == Cr.Cir.Out.next{st2} : Cr.Cir.Out}, +h4: {Bool.and(Cmp.is_lt(U32.cmp(Sta2, 214748365)), Cmp.is_ge(U32.cmp(U32.add(U32.add(U32.shl(U32.shl(U32.shl(U32.shl(Sta2)))), U32.shl(U32.shl(Sta2))), Sta9), Sta9))) == True{} : Bool}, +h5: {Cr.Cir.exec.emit.if(True{}, U32.add(U32.add(U32.shl(U32.shl(U32.shl(U32.shl(Sta2)))), U32.shl(U32.shl(Sta2))), Sta9), Som0, Cr.Cir.State{Sta0, Sta1, Sta2, Sta3, Sta4, Sta5, Sta6, Sta7, Sta8, Sta9}) == Cr.Cir.Out.next{st2} : Cr.Cir.Out}, +r: Maybe<&2, U32>, +h: {Cr.Cir.exec.emit.of(r, Som0, Cr.Cir.State{Sta0, Sta1, Sta2, Sta3, Sta4, Sta5, Sta6, Sta7, Sta8, Sta9}) == Cr.Cir.Out.next{st2} : Cr.Cir.Out}, -G: Type, k: @+x_0: U32 -> @+h1: {r == Some{x_0} : Maybe<&2, U32>} -> @+h2: {Cr.Cir.exec.emit.of(Some{x_0}, Som0, Cr.Cir.State{Sta0, Sta1, Sta2, Sta3, Sta4, Sta5, Sta6, Sta7, Sta8, Sta9}) == Cr.Cir.Out.next{st2} : Cr.Cir.Out} -> G) -> G:
-  match r:
-    case None{}:
-      Empty.absurd(G, (%Equal.sym(Cr.Cir.Out, Cr.Cir.exec.emit.of(None{}, Som0, Cr.Cir.State{Sta0, Sta1, Sta2, Sta3, Sta4, Sta5, Sta6, Sta7, Sta8, Sta9}), Cr.Cir.Out.next{st2}, h) : frame.fixed.is_next_1(_); Unit{}))
-    case Some{x_0}:
-      k(x_0, {==}, h)
-
-def frame.fixed.inv59(+s02: Nat, +st2: Cr.Cir.State, +Sta0: List<&2, U32>, +Sta1: Cr.Cir.Cells, +Sta2: U32, +Sta3: U32, +Sta4: U32, +Sta5: U32, +Sta6: U32, +Sta7: List<&2, Word(8n)>, +Sta8: List<&2, Word(8n)>, +Sta9: U32, +h1: {Cr.Cir.exec.alloc(s02, Cr.Cir.State{Sta0, Sta1, Sta2, Sta3, Sta4, Sta5, Sta6, Sta7, Sta8, Sta9}) == Cr.Cir.Out.next{st2} : Cr.Cir.Out}, +h2: {Cmp.is_eq(U32.cmp(Sta9, 0)) == True{} : Bool}, +h3: {Cr.Cir.exec.alloc.if(True{}, s02, Cr.Cir.State{Sta0, Sta1, Sta2, Sta3, Sta4, Sta5, Sta6, Sta7, Sta8, Sta9}) == Cr.Cir.Out.next{st2} : Cr.Cir.Out}, +h4: {Cmp.is_lt(U32.cmp(Sta2, 214748364)) == True{} : Bool}, +h5: {Cr.Cir.exec.bump.if(True{}, s02, Sta2, Sta5, Sta6, Cr.Cir.State{Sta0, Sta1, Sta2, Sta3, Sta4, Sta5, Sta6, Sta7, Sta8, Sta9}) == Cr.Cir.Out.next{st2} : Cr.Cir.Out}, +r: Maybe<&2, U32>, +h: {Cr.Cir.exec.bump.of(s02, Sta2, Cr.Cir.State{Sta0, Sta1, Sta2, Sta3, Sta4, Sta5, Sta6, Sta7, Sta8, Sta9}, r) == Cr.Cir.Out.next{st2} : Cr.Cir.Out}, -G: Type, k: @+x_0: U32 -> @+h1: {r == Some{x_0} : Maybe<&2, U32>} -> @+h2: {Cr.Cir.exec.bump.of(s02, Sta2, Cr.Cir.State{Sta0, Sta1, Sta2, Sta3, Sta4, Sta5, Sta6, Sta7, Sta8, Sta9}, Some{x_0}) == Cr.Cir.Out.next{st2} : Cr.Cir.Out} -> G) -> G:
-  match r:
-    case None{}:
-      Empty.absurd(G, (%Equal.sym(Cr.Cir.Out, Cr.Cir.exec.bump.of(s02, Sta2, Cr.Cir.State{Sta0, Sta1, Sta2, Sta3, Sta4, Sta5, Sta6, Sta7, Sta8, Sta9}, None{}), Cr.Cir.Out.next{st2}, h) : frame.fixed.is_next_1(_); Unit{}))
-    case Some{x_0}:
-      k(x_0, {==}, h)
-
-def frame.fixed.inv57(+s01: Nat, +st2: Cr.Cir.State, +Som0: U32, +Som01: U32, +Sta0: List<&2, U32>, +Sta1: Cr.Cir.Cells, +Sta2: U32, +Sta3: U32, +Sta4: U32, +Sta5: U32, +Sta6: U32, +Sta7: List<&2, Word(8n)>, +Sta8: List<&2, Word(8n)>, +Sta9: U32, +h5: {Cr.Cir.exec.store(s01, Some{Som0}, Some{Som01}, Cr.Cir.State{Sta0, Sta1, Sta2, Sta3, Sta4, Sta5, Sta6, Sta7, Sta8, Sta9}) == Cr.Cir.Out.next{st2} : Cr.Cir.Out}, +r: Bool, +h: {Cr.Cir.exec.store.if(r, s01, Som0, Som01, Cr.Cir.State{Sta0, Sta1, Sta2, Sta3, Sta4, Sta5, Sta6, Sta7, Sta8, Sta9}) == Cr.Cir.Out.next{st2} : Cr.Cir.Out}, -G: Type, k: @+h1: {r == True{} : Bool} -> @+h2: {Cr.Cir.exec.store.if(True{}, s01, Som0, Som01, Cr.Cir.State{Sta0, Sta1, Sta2, Sta3, Sta4, Sta5, Sta6, Sta7, Sta8, Sta9}) == Cr.Cir.Out.next{st2} : Cr.Cir.Out} -> G) -> G:
-  match r:
-    case False{}:
-      Empty.absurd(G, (%Equal.sym(Cr.Cir.Out, Cr.Cir.exec.store.if(False{}, s01, Som0, Som01, Cr.Cir.State{Sta0, Sta1, Sta2, Sta3, Sta4, Sta5, Sta6, Sta7, Sta8, Sta9}), Cr.Cir.Out.next{st2}, h) : frame.fixed.is_next_1(_); Unit{}))
-    case True{}:
-      k({==}, h)
-
-def frame.fixed.inv55(+fp: Nat, +s06: Cr.Cir.Expr, +s14: Cr.Cir.Stmt, +st2: Cr.Cir.State, +r: Cr.Cir.Out, +h: {Cr.Cir.exec.then(r, t => Cr.Cir.exec(fp, Cr.Cir.Stmt.while{s06, s14}, t)) == Cr.Cir.Out.next{st2} : Cr.Cir.Out}, -G: Type, k: @+x_0: Cr.Cir.State -> @+h1: {r == Cr.Cir.Out.next{x_0} : Cr.Cir.Out} -> @+h2: {Cr.Cir.exec.then(Cr.Cir.Out.next{x_0}, t => Cr.Cir.exec(fp, Cr.Cir.Stmt.while{s06, s14}, t)) == Cr.Cir.Out.next{st2} : Cr.Cir.Out} -> G) -> G:
-  match r:
-    case Cr.Cir.Out.next{x_0}:
-      k(x_0, {==}, h)
-    case Cr.Cir.Out.halt{y_0, y_1}:
-      Empty.absurd(G, (%Equal.sym(Cr.Cir.Out, Cr.Cir.exec.then(Cr.Cir.Out.halt{y_0, y_1}, t => Cr.Cir.exec(fp, Cr.Cir.Stmt.while{s06, s14}, t)), Cr.Cir.Out.next{st2}, h) : frame.fixed.is_next_1(_); Unit{}))
-    case Cr.Cir.Out.out_of_memory{}:
-      Empty.absurd(G, (%Equal.sym(Cr.Cir.Out, Cr.Cir.exec.then(Cr.Cir.Out.out_of_memory{}, t => Cr.Cir.exec(fp, Cr.Cir.Stmt.while{s06, s14}, t)), Cr.Cir.Out.next{st2}, h) : frame.fixed.is_next_1(_); Unit{}))
-    case Cr.Cir.Out.trap{}:
-      Empty.absurd(G, (%Equal.sym(Cr.Cir.Out, Cr.Cir.exec.then(Cr.Cir.Out.trap{}, t => Cr.Cir.exec(fp, Cr.Cir.Stmt.while{s06, s14}, t)), Cr.Cir.Out.next{st2}, h) : frame.fixed.is_next_1(_); Unit{}))
-    case Cr.Cir.Out.not_done{}:
-      Empty.absurd(G, (%Equal.sym(Cr.Cir.Out, Cr.Cir.exec.then(Cr.Cir.Out.not_done{}, t => Cr.Cir.exec(fp, Cr.Cir.Stmt.while{s06, s14}, t)), Cr.Cir.Out.next{st2}, h) : frame.fixed.is_next_1(_); Unit{}))
-
-def frame.fixed.inv47(+st2: Cr.Cir.State, +Som0: U32, +Sta0: List<&2, U32>, +Sta1: Cr.Cir.Cells, +Sta2: U32, +Sta3: U32, +Sta4: U32, +Sta5: U32, +Sta6: U32, +Sta7: List<&2, Word(8n)>, +Sta8: List<&2, Word(8n)>, +Sta9: U32, +h3: {Cr.Cir.exec.emit(Some{Som0}, Cr.Cir.State{Sta0, Sta1, Sta2, Sta3, Sta4, Sta5, Sta6, Sta7, Sta8, Sta9}) == Cr.Cir.Out.next{st2} : Cr.Cir.Out}, +r: Bool, +h: {Cr.Cir.exec.emit.if(r, U32.add(U32.add(U32.shl(U32.shl(U32.shl(U32.shl(Sta2)))), U32.shl(U32.shl(Sta2))), Sta9), Som0, Cr.Cir.State{Sta0, Sta1, Sta2, Sta3, Sta4, Sta5, Sta6, Sta7, Sta8, Sta9}) == Cr.Cir.Out.next{st2} : Cr.Cir.Out}, -G: Type, k: @+h1: {r == True{} : Bool} -> @+h2: {Cr.Cir.exec.emit.if(True{}, U32.add(U32.add(U32.shl(U32.shl(U32.shl(U32.shl(Sta2)))), U32.shl(U32.shl(Sta2))), Sta9), Som0, Cr.Cir.State{Sta0, Sta1, Sta2, Sta3, Sta4, Sta5, Sta6, Sta7, Sta8, Sta9}) == Cr.Cir.Out.next{st2} : Cr.Cir.Out} -> G) -> G:
-  match r:
-    case False{}:
-      Empty.absurd(G, (%Equal.sym(Cr.Cir.Out, Cr.Cir.exec.emit.if(False{}, U32.add(U32.add(U32.shl(U32.shl(U32.shl(U32.shl(Sta2)))), U32.shl(U32.shl(Sta2))), Sta9), Som0, Cr.Cir.State{Sta0, Sta1, Sta2, Sta3, Sta4, Sta5, Sta6, Sta7, Sta8, Sta9}), Cr.Cir.Out.next{st2}, h) : frame.fixed.is_next_1(_); Unit{}))
-    case True{}:
-      k({==}, h)
-
-def frame.fixed.inv45(+s02: Nat, +st2: Cr.Cir.State, +Sta0: List<&2, U32>, +Sta1: Cr.Cir.Cells, +Sta2: U32, +Sta3: U32, +Sta4: U32, +Sta5: U32, +Sta6: U32, +Sta7: List<&2, Word(8n)>, +Sta8: List<&2, Word(8n)>, +Sta9: U32, +h1: {Cr.Cir.exec.alloc(s02, Cr.Cir.State{Sta0, Sta1, Sta2, Sta3, Sta4, Sta5, Sta6, Sta7, Sta8, Sta9}) == Cr.Cir.Out.next{st2} : Cr.Cir.Out}, +h2: {Cmp.is_eq(U32.cmp(Sta9, 0)) == True{} : Bool}, +h3: {Cr.Cir.exec.alloc.if(True{}, s02, Cr.Cir.State{Sta0, Sta1, Sta2, Sta3, Sta4, Sta5, Sta6, Sta7, Sta8, Sta9}) == Cr.Cir.Out.next{st2} : Cr.Cir.Out}, +r: Bool, +h: {Cr.Cir.exec.bump.if(r, s02, Sta2, Sta5, Sta6, Cr.Cir.State{Sta0, Sta1, Sta2, Sta3, Sta4, Sta5, Sta6, Sta7, Sta8, Sta9}) == Cr.Cir.Out.next{st2} : Cr.Cir.Out}, -G: Type, k: @+h1: {r == True{} : Bool} -> @+h2: {Cr.Cir.exec.bump.if(True{}, s02, Sta2, Sta5, Sta6, Cr.Cir.State{Sta0, Sta1, Sta2, Sta3, Sta4, Sta5, Sta6, Sta7, Sta8, Sta9}) == Cr.Cir.Out.next{st2} : Cr.Cir.Out} -> G) -> G:
-  match r:
-    case False{}:
-      Empty.absurd(G, (%Equal.sym(Cr.Cir.Out, Cr.Cir.exec.bump.if(False{}, s02, Sta2, Sta5, Sta6, Cr.Cir.State{Sta0, Sta1, Sta2, Sta3, Sta4, Sta5, Sta6, Sta7, Sta8, Sta9}), Cr.Cir.Out.next{st2}, h) : frame.fixed.is_next_1(_); Unit{}))
-    case True{}:
-      k({==}, h)
-
-def frame.fixed.inv43(+s01: Nat, +st2: Cr.Cir.State, +Som0: U32, +Som01: U32, +r: Cr.Cir.State, +h: {Cr.Cir.exec.store(s01, Some{Som0}, Some{Som01}, r) == Cr.Cir.Out.next{st2} : Cr.Cir.Out}, -G: Type, k: @+x_0: List<&2, U32> -> @+x_1: Cr.Cir.Cells -> @+x_2: U32 -> @+x_3: U32 -> @+x_4: U32 -> @+x_5: U32 -> @+x_6: U32 -> @+x_7: List<&2, Word(8n)> -> @+x_8: List<&2, Word(8n)> -> @+x_9: U32 -> @+h1: {r == Cr.Cir.State{x_0, x_1, x_2, x_3, x_4, x_5, x_6, x_7, x_8, x_9} : Cr.Cir.State} -> @+h2: {Cr.Cir.exec.store(s01, Some{Som0}, Some{Som01}, Cr.Cir.State{x_0, x_1, x_2, x_3, x_4, x_5, x_6, x_7, x_8, x_9}) == Cr.Cir.Out.next{st2} : Cr.Cir.Out} -> G) -> G:
-  match r:
-    case Cr.Cir.State{x_0, x_1, x_2, x_3, x_4, x_5, x_6, x_7, x_8, x_9}:
-      k(x_0, x_1, x_2, x_3, x_4, x_5, x_6, x_7, x_8, x_9, {==}, h)
-
-def frame.fixed.inv42(+st2: Cr.Cir.State, +Sta0: List<&2, U32>, +Sta1: Cr.Cir.Cells, +Sta2: U32, +Sta3: U32, +Sta4: U32, +Sta5: U32, +Sta6: U32, +Sta7: List<&2, Word(8n)>, +Sta8: List<&2, Word(8n)>, +Sta9: U32, +r: Maybe<&2, List<&2, U32>>, +h: {Cr.Cir.exec.set.of(r, Cr.Cir.State{Sta0, Sta1, Sta2, Sta3, Sta4, Sta5, Sta6, Sta7, Sta8, Sta9}) == Cr.Cir.Out.next{st2} : Cr.Cir.Out}, -G: Type, k: @+x_0: List<&2, U32> -> @+h1: {r == Some{x_0} : Maybe<&2, List<&2, U32>>} -> @+h2: {Cr.Cir.exec.set.of(Some{x_0}, Cr.Cir.State{Sta0, Sta1, Sta2, Sta3, Sta4, Sta5, Sta6, Sta7, Sta8, Sta9}) == Cr.Cir.Out.next{st2} : Cr.Cir.Out} -> G) -> G:
-  match r:
-    case None{}:
-      Empty.absurd(G, (%Equal.sym(Cr.Cir.Out, Cr.Cir.exec.set.of(None{}, Cr.Cir.State{Sta0, Sta1, Sta2, Sta3, Sta4, Sta5, Sta6, Sta7, Sta8, Sta9}), Cr.Cir.Out.next{st2}, h) : frame.fixed.is_next_1(_); Unit{}))
-    case Some{x_0}:
-      k(x_0, {==}, h)
-
-def frame.fixed.case3(+fp: Nat, +s06: Cr.Cir.Expr, +s14: Cr.Cir.Stmt, +st: Cr.Cir.State, +st2: Cr.Cir.State, +e: {Cr.Cir.exec(1n+fp, Cr.Cir.Stmt.while{s06, s14}, st) == Cr.Cir.Out.next{st2} : Cr.Cir.Out}, +r: Bool, +h: {Cr.Cir.exec.if.of(r, u => Cr.Cir.exec.then(Cr.Cir.exec(fp, s14, st), t => Cr.Cir.exec(fp, Cr.Cir.Stmt.while{s06, s14}, t)), u => Cr.Cir.Out.next{st}) == Cr.Cir.Out.next{st2} : Cr.Cir.Out}, -G: Type, k0: @+h1: {r == False{} : Bool} -> @+h2: {Cr.Cir.exec.if.of(False{}, u => Cr.Cir.exec.then(Cr.Cir.exec(fp, s14, st), t => Cr.Cir.exec(fp, Cr.Cir.Stmt.while{s06, s14}, t)), u => Cr.Cir.Out.next{st}) == Cr.Cir.Out.next{st2} : Cr.Cir.Out} -> G, k1: @+h1: {r == True{} : Bool} -> @+h2: {Cr.Cir.exec.if.of(True{}, u => Cr.Cir.exec.then(Cr.Cir.exec(fp, s14, st), t => Cr.Cir.exec(fp, Cr.Cir.Stmt.while{s06, s14}, t)), u => Cr.Cir.Out.next{st}) == Cr.Cir.Out.next{st2} : Cr.Cir.Out} -> G) -> G:
-  match r:
-    case False{}:
-      k0({==}, h)
-    case True{}:
-      k1({==}, h)
-
-def frame.fixed.case2(+fp: Nat, +s13: Cr.Cir.Stmt, +s21: Cr.Cir.Stmt, +st: Cr.Cir.State, +st2: Cr.Cir.State, +r: Bool, +h: {Cr.Cir.exec.if.of(r, u => Cr.Cir.exec(1n+fp, s13, st), u => Cr.Cir.exec(1n+fp, s21, st)) == Cr.Cir.Out.next{st2} : Cr.Cir.Out}, -G: Type, k0: @+h1: {r == False{} : Bool} -> @+h2: {Cr.Cir.exec.if.of(False{}, u => Cr.Cir.exec(1n+fp, s13, st), u => Cr.Cir.exec(1n+fp, s21, st)) == Cr.Cir.Out.next{st2} : Cr.Cir.Out} -> G, k1: @+h1: {r == True{} : Bool} -> @+h2: {Cr.Cir.exec.if.of(True{}, u => Cr.Cir.exec(1n+fp, s13, st), u => Cr.Cir.exec(1n+fp, s21, st)) == Cr.Cir.Out.next{st2} : Cr.Cir.Out} -> G) -> G:
-  match r:
-    case False{}:
-      k0({==}, h)
-    case True{}:
-      k1({==}, h)
-
-def frame.fixed.case1(+s13: Cr.Cir.Stmt, +s21: Cr.Cir.Stmt, +st: Cr.Cir.State, +st2: Cr.Cir.State, +r: Bool, +h: {Cr.Cir.exec.if.of(r, u => Cr.Cir.exec(0n, s13, st), u => Cr.Cir.exec(0n, s21, st)) == Cr.Cir.Out.next{st2} : Cr.Cir.Out}, -G: Type, k0: @+h1: {r == False{} : Bool} -> @+h2: {Cr.Cir.exec.if.of(False{}, u => Cr.Cir.exec(0n, s13, st), u => Cr.Cir.exec(0n, s21, st)) == Cr.Cir.Out.next{st2} : Cr.Cir.Out} -> G, k1: @+h1: {r == True{} : Bool} -> @+h2: {Cr.Cir.exec.if.of(True{}, u => Cr.Cir.exec(0n, s13, st), u => Cr.Cir.exec(0n, s21, st)) == Cr.Cir.Out.next{st2} : Cr.Cir.Out} -> G) -> G:
-  match r:
-    case False{}:
-      k0({==}, h)
-    case True{}:
-      k1({==}, h)
-
-def frame.fixed.inv28(+st2: Cr.Cir.State, +Som0: U32, +r: Cr.Cir.State, +h: {Cr.Cir.exec.emit(Some{Som0}, r) == Cr.Cir.Out.next{st2} : Cr.Cir.Out}, -G: Type, k: @+x_0: List<&2, U32> -> @+x_1: Cr.Cir.Cells -> @+x_2: U32 -> @+x_3: U32 -> @+x_4: U32 -> @+x_5: U32 -> @+x_6: U32 -> @+x_7: List<&2, Word(8n)> -> @+x_8: List<&2, Word(8n)> -> @+x_9: U32 -> @+h1: {r == Cr.Cir.State{x_0, x_1, x_2, x_3, x_4, x_5, x_6, x_7, x_8, x_9} : Cr.Cir.State} -> @+h2: {Cr.Cir.exec.emit(Some{Som0}, Cr.Cir.State{x_0, x_1, x_2, x_3, x_4, x_5, x_6, x_7, x_8, x_9}) == Cr.Cir.Out.next{st2} : Cr.Cir.Out} -> G) -> G:
-  match r:
-    case Cr.Cir.State{x_0, x_1, x_2, x_3, x_4, x_5, x_6, x_7, x_8, x_9}:
-      k(x_0, x_1, x_2, x_3, x_4, x_5, x_6, x_7, x_8, x_9, {==}, h)
-
-def frame.fixed.inv27(+s02: Nat, +st2: Cr.Cir.State, +Sta0: List<&2, U32>, +Sta1: Cr.Cir.Cells, +Sta2: U32, +Sta3: U32, +Sta4: U32, +Sta5: U32, +Sta6: U32, +Sta7: List<&2, Word(8n)>, +Sta8: List<&2, Word(8n)>, +Sta9: U32, +h1: {Cr.Cir.exec.alloc(s02, Cr.Cir.State{Sta0, Sta1, Sta2, Sta3, Sta4, Sta5, Sta6, Sta7, Sta8, Sta9}) == Cr.Cir.Out.next{st2} : Cr.Cir.Out}, +r: Bool, +h: {Cr.Cir.exec.alloc.if(r, s02, Cr.Cir.State{Sta0, Sta1, Sta2, Sta3, Sta4, Sta5, Sta6, Sta7, Sta8, Sta9}) == Cr.Cir.Out.next{st2} : Cr.Cir.Out}, -G: Type, k: @+h1: {r == True{} : Bool} -> @+h2: {Cr.Cir.exec.alloc.if(True{}, s02, Cr.Cir.State{Sta0, Sta1, Sta2, Sta3, Sta4, Sta5, Sta6, Sta7, Sta8, Sta9}) == Cr.Cir.Out.next{st2} : Cr.Cir.Out} -> G) -> G:
-  match r:
-    case False{}:
-      Empty.absurd(G, (%Equal.sym(Cr.Cir.Out, Cr.Cir.exec.alloc.if(False{}, s02, Cr.Cir.State{Sta0, Sta1, Sta2, Sta3, Sta4, Sta5, Sta6, Sta7, Sta8, Sta9}), Cr.Cir.Out.next{st2}, h) : frame.fixed.is_next_1(_); Unit{}))
-    case True{}:
-      k({==}, h)
-
-def frame.fixed.inv25(+s01: Nat, +st: Cr.Cir.State, +st2: Cr.Cir.State, +Som0: U32, +r: Maybe<&2, U32>, +h: {Cr.Cir.exec.store(s01, Some{Som0}, r, st) == Cr.Cir.Out.next{st2} : Cr.Cir.Out}, -G: Type, k: @+x_0: U32 -> @+h1: {r == Some{x_0} : Maybe<&2, U32>} -> @+h2: {Cr.Cir.exec.store(s01, Some{Som0}, Some{x_0}, st) == Cr.Cir.Out.next{st2} : Cr.Cir.Out} -> G) -> G:
-  match r:
-    case None{}:
-      Empty.absurd(G, (%Equal.sym(Cr.Cir.Out, Cr.Cir.exec.store(s01, Some{Som0}, None{}, st), Cr.Cir.Out.next{st2}, h) : frame.fixed.is_next_1(_); Unit{}))
-    case Some{x_0}:
-      k(x_0, {==}, h)
-
-def frame.fixed.inv23(+s0: Nat, +st2: Cr.Cir.State, +Som0: U32, +r: Cr.Cir.State, +h: {Cr.Cir.exec.set(s0, Some{Som0}, r) == Cr.Cir.Out.next{st2} : Cr.Cir.Out}, -G: Type, k: @+x_0: List<&2, U32> -> @+x_1: Cr.Cir.Cells -> @+x_2: U32 -> @+x_3: U32 -> @+x_4: U32 -> @+x_5: U32 -> @+x_6: U32 -> @+x_7: List<&2, Word(8n)> -> @+x_8: List<&2, Word(8n)> -> @+x_9: U32 -> @+h1: {r == Cr.Cir.State{x_0, x_1, x_2, x_3, x_4, x_5, x_6, x_7, x_8, x_9} : Cr.Cir.State} -> @+h2: {Cr.Cir.exec.set(s0, Some{Som0}, Cr.Cir.State{x_0, x_1, x_2, x_3, x_4, x_5, x_6, x_7, x_8, x_9}) == Cr.Cir.Out.next{st2} : Cr.Cir.Out} -> G) -> G:
-  match r:
-    case Cr.Cir.State{x_0, x_1, x_2, x_3, x_4, x_5, x_6, x_7, x_8, x_9}:
-      k(x_0, x_1, x_2, x_3, x_4, x_5, x_6, x_7, x_8, x_9, {==}, h)
-
-def frame.fixed.inv22(+fp: Nat, +s06: Cr.Cir.Expr, +s14: Cr.Cir.Stmt, +st: Cr.Cir.State, +st2: Cr.Cir.State, +e: {Cr.Cir.exec(1n+fp, Cr.Cir.Stmt.while{s06, s14}, st) == Cr.Cir.Out.next{st2} : Cr.Cir.Out}, +r: Maybe<&2, U32>, +h: {Cr.Cir.exec.if(r, u => Cr.Cir.exec.then(Cr.Cir.exec(fp, s14, st), t => Cr.Cir.exec(fp, Cr.Cir.Stmt.while{s06, s14}, t)), u => Cr.Cir.Out.next{st}) == Cr.Cir.Out.next{st2} : Cr.Cir.Out}, -G: Type, k: @+x_0: U32 -> @+h1: {r == Some{x_0} : Maybe<&2, U32>} -> @+h2: {Cr.Cir.exec.if(Some{x_0}, u => Cr.Cir.exec.then(Cr.Cir.exec(fp, s14, st), t => Cr.Cir.exec(fp, Cr.Cir.Stmt.while{s06, s14}, t)), u => Cr.Cir.Out.next{st}) == Cr.Cir.Out.next{st2} : Cr.Cir.Out} -> G) -> G:
-  match r:
-    case None{}:
-      Empty.absurd(G, (%Equal.sym(Cr.Cir.Out, Cr.Cir.exec.if(None{}, u => Cr.Cir.exec.then(Cr.Cir.exec(fp, s14, st), t => Cr.Cir.exec(fp, Cr.Cir.Stmt.while{s06, s14}, t)), u => Cr.Cir.Out.next{st}), Cr.Cir.Out.next{st2}, h) : frame.fixed.is_next_1(_); Unit{}))
-    case Some{x_0}:
-      k(x_0, {==}, h)
-
-def frame.fixed.inv20(+fp: Nat, +s13: Cr.Cir.Stmt, +s21: Cr.Cir.Stmt, +st: Cr.Cir.State, +st2: Cr.Cir.State, +r: Maybe<&2, U32>, +h: {Cr.Cir.exec.if(r, u => Cr.Cir.exec(1n+fp, s13, st), u => Cr.Cir.exec(1n+fp, s21, st)) == Cr.Cir.Out.next{st2} : Cr.Cir.Out}, -G: Type, k: @+x_0: U32 -> @+h1: {r == Some{x_0} : Maybe<&2, U32>} -> @+h2: {Cr.Cir.exec.if(Some{x_0}, u => Cr.Cir.exec(1n+fp, s13, st), u => Cr.Cir.exec(1n+fp, s21, st)) == Cr.Cir.Out.next{st2} : Cr.Cir.Out} -> G) -> G:
-  match r:
-    case None{}:
-      Empty.absurd(G, (%Equal.sym(Cr.Cir.Out, Cr.Cir.exec.if(None{}, u => Cr.Cir.exec(1n+fp, s13, st), u => Cr.Cir.exec(1n+fp, s21, st)), Cr.Cir.Out.next{st2}, h) : frame.fixed.is_next_1(_); Unit{}))
-    case Some{x_0}:
-      k(x_0, {==}, h)
-
-def frame.fixed.inv18(+fp: Nat, +s12: Cr.Cir.Stmt, +st2: Cr.Cir.State, +r: Cr.Cir.Out, +h: {Cr.Cir.exec.then(r, t => Cr.Cir.exec(1n+fp, s12, t)) == Cr.Cir.Out.next{st2} : Cr.Cir.Out}, -G: Type, k: @+x_0: Cr.Cir.State -> @+h1: {r == Cr.Cir.Out.next{x_0} : Cr.Cir.Out} -> @+h2: {Cr.Cir.exec.then(Cr.Cir.Out.next{x_0}, t => Cr.Cir.exec(1n+fp, s12, t)) == Cr.Cir.Out.next{st2} : Cr.Cir.Out} -> G) -> G:
-  match r:
-    case Cr.Cir.Out.next{x_0}:
-      k(x_0, {==}, h)
-    case Cr.Cir.Out.halt{y_0, y_1}:
-      Empty.absurd(G, (%Equal.sym(Cr.Cir.Out, Cr.Cir.exec.then(Cr.Cir.Out.halt{y_0, y_1}, t => Cr.Cir.exec(1n+fp, s12, t)), Cr.Cir.Out.next{st2}, h) : frame.fixed.is_next_1(_); Unit{}))
-    case Cr.Cir.Out.out_of_memory{}:
-      Empty.absurd(G, (%Equal.sym(Cr.Cir.Out, Cr.Cir.exec.then(Cr.Cir.Out.out_of_memory{}, t => Cr.Cir.exec(1n+fp, s12, t)), Cr.Cir.Out.next{st2}, h) : frame.fixed.is_next_1(_); Unit{}))
-    case Cr.Cir.Out.trap{}:
-      Empty.absurd(G, (%Equal.sym(Cr.Cir.Out, Cr.Cir.exec.then(Cr.Cir.Out.trap{}, t => Cr.Cir.exec(1n+fp, s12, t)), Cr.Cir.Out.next{st2}, h) : frame.fixed.is_next_1(_); Unit{}))
-    case Cr.Cir.Out.not_done{}:
-      Empty.absurd(G, (%Equal.sym(Cr.Cir.Out, Cr.Cir.exec.then(Cr.Cir.Out.not_done{}, t => Cr.Cir.exec(1n+fp, s12, t)), Cr.Cir.Out.next{st2}, h) : frame.fixed.is_next_1(_); Unit{}))
-
-def frame.fixed.inv10(+s13: Cr.Cir.Stmt, +s21: Cr.Cir.Stmt, +st: Cr.Cir.State, +st2: Cr.Cir.State, +r: Maybe<&2, U32>, +h: {Cr.Cir.exec.if(r, u => Cr.Cir.exec(0n, s13, st), u => Cr.Cir.exec(0n, s21, st)) == Cr.Cir.Out.next{st2} : Cr.Cir.Out}, -G: Type, k: @+x_0: U32 -> @+h1: {r == Some{x_0} : Maybe<&2, U32>} -> @+h2: {Cr.Cir.exec.if(Some{x_0}, u => Cr.Cir.exec(0n, s13, st), u => Cr.Cir.exec(0n, s21, st)) == Cr.Cir.Out.next{st2} : Cr.Cir.Out} -> G) -> G:
-  match r:
-    case None{}:
-      Empty.absurd(G, (%Equal.sym(Cr.Cir.Out, Cr.Cir.exec.if(None{}, u => Cr.Cir.exec(0n, s13, st), u => Cr.Cir.exec(0n, s21, st)), Cr.Cir.Out.next{st2}, h) : frame.fixed.is_next_1(_); Unit{}))
-    case Some{x_0}:
-      k(x_0, {==}, h)
-
-def frame.fixed.inv8(+s12: Cr.Cir.Stmt, +st2: Cr.Cir.State, +r: Cr.Cir.Out, +h: {Cr.Cir.exec.then(r, t => Cr.Cir.exec(0n, s12, t)) == Cr.Cir.Out.next{st2} : Cr.Cir.Out}, -G: Type, k: @+x_0: Cr.Cir.State -> @+h1: {r == Cr.Cir.Out.next{x_0} : Cr.Cir.Out} -> @+h2: {Cr.Cir.exec.then(Cr.Cir.Out.next{x_0}, t => Cr.Cir.exec(0n, s12, t)) == Cr.Cir.Out.next{st2} : Cr.Cir.Out} -> G) -> G:
-  match r:
-    case Cr.Cir.Out.next{x_0}:
-      k(x_0, {==}, h)
-    case Cr.Cir.Out.halt{y_0, y_1}:
-      Empty.absurd(G, (%Equal.sym(Cr.Cir.Out, Cr.Cir.exec.then(Cr.Cir.Out.halt{y_0, y_1}, t => Cr.Cir.exec(0n, s12, t)), Cr.Cir.Out.next{st2}, h) : frame.fixed.is_next_1(_); Unit{}))
-    case Cr.Cir.Out.out_of_memory{}:
-      Empty.absurd(G, (%Equal.sym(Cr.Cir.Out, Cr.Cir.exec.then(Cr.Cir.Out.out_of_memory{}, t => Cr.Cir.exec(0n, s12, t)), Cr.Cir.Out.next{st2}, h) : frame.fixed.is_next_1(_); Unit{}))
-    case Cr.Cir.Out.trap{}:
-      Empty.absurd(G, (%Equal.sym(Cr.Cir.Out, Cr.Cir.exec.then(Cr.Cir.Out.trap{}, t => Cr.Cir.exec(0n, s12, t)), Cr.Cir.Out.next{st2}, h) : frame.fixed.is_next_1(_); Unit{}))
-    case Cr.Cir.Out.not_done{}:
-      Empty.absurd(G, (%Equal.sym(Cr.Cir.Out, Cr.Cir.exec.then(Cr.Cir.Out.not_done{}, t => Cr.Cir.exec(0n, s12, t)), Cr.Cir.Out.next{st2}, h) : frame.fixed.is_next_1(_); Unit{}))
-
-def frame.fixed.inv7(+st: Cr.Cir.State, +st2: Cr.Cir.State, +r: Maybe<&2, U32>, +h: {Cr.Cir.exec.emit(r, st) == Cr.Cir.Out.next{st2} : Cr.Cir.Out}, -G: Type, k: @+x_0: U32 -> @+h1: {r == Some{x_0} : Maybe<&2, U32>} -> @+h2: {Cr.Cir.exec.emit(Some{x_0}, st) == Cr.Cir.Out.next{st2} : Cr.Cir.Out} -> G) -> G:
-  match r:
-    case None{}:
-      Empty.absurd(G, (%Equal.sym(Cr.Cir.Out, Cr.Cir.exec.emit(None{}, st), Cr.Cir.Out.next{st2}, h) : frame.fixed.is_next_1(_); Unit{}))
-    case Some{x_0}:
-      k(x_0, {==}, h)
-
-def frame.fixed.inv5(+s02: Nat, +st2: Cr.Cir.State, +r: Cr.Cir.State, +h: {Cr.Cir.exec.alloc(s02, r) == Cr.Cir.Out.next{st2} : Cr.Cir.Out}, -G: Type, k: @+x_0: List<&2, U32> -> @+x_1: Cr.Cir.Cells -> @+x_2: U32 -> @+x_3: U32 -> @+x_4: U32 -> @+x_5: U32 -> @+x_6: U32 -> @+x_7: List<&2, Word(8n)> -> @+x_8: List<&2, Word(8n)> -> @+x_9: U32 -> @+h1: {r == Cr.Cir.State{x_0, x_1, x_2, x_3, x_4, x_5, x_6, x_7, x_8, x_9} : Cr.Cir.State} -> @+h2: {Cr.Cir.exec.alloc(s02, Cr.Cir.State{x_0, x_1, x_2, x_3, x_4, x_5, x_6, x_7, x_8, x_9}) == Cr.Cir.Out.next{st2} : Cr.Cir.Out} -> G) -> G:
-  match r:
-    case Cr.Cir.State{x_0, x_1, x_2, x_3, x_4, x_5, x_6, x_7, x_8, x_9}:
-      k(x_0, x_1, x_2, x_3, x_4, x_5, x_6, x_7, x_8, x_9, {==}, h)
-
-def frame.fixed.inv4(+s01: Nat, +s2: Cr.Cir.Expr, +st: Cr.Cir.State, +st2: Cr.Cir.State, +r: Maybe<&2, U32>, +h: {Cr.Cir.exec.store(s01, r, Cr.Cir.eval(s2, st), st) == Cr.Cir.Out.next{st2} : Cr.Cir.Out}, -G: Type, k: @+x_0: U32 -> @+h1: {r == Some{x_0} : Maybe<&2, U32>} -> @+h2: {Cr.Cir.exec.store(s01, Some{x_0}, Cr.Cir.eval(s2, st), st) == Cr.Cir.Out.next{st2} : Cr.Cir.Out} -> G) -> G:
-  match r:
-    case None{}:
-      Empty.absurd(G, (%Equal.sym(Cr.Cir.Out, Cr.Cir.exec.store(s01, None{}, Cr.Cir.eval(s2, st), st), Cr.Cir.Out.next{st2}, h) : frame.fixed.is_next_1(_); Unit{}))
-    case Some{x_0}:
-      k(x_0, {==}, h)
-
-def frame.fixed.inv2(+s0: Nat, +st: Cr.Cir.State, +st2: Cr.Cir.State, +r: Maybe<&2, U32>, +h: {Cr.Cir.exec.set(s0, r, st) == Cr.Cir.Out.next{st2} : Cr.Cir.Out}, -G: Type, k: @+x_0: U32 -> @+h1: {r == Some{x_0} : Maybe<&2, U32>} -> @+h2: {Cr.Cir.exec.set(s0, Some{x_0}, st) == Cr.Cir.Out.next{st2} : Cr.Cir.Out} -> G) -> G:
-  match r:
-    case None{}:
-      Empty.absurd(G, (%Equal.sym(Cr.Cir.Out, Cr.Cir.exec.set(s0, None{}, st), Cr.Cir.Out.next{st2}, h) : frame.fixed.is_next_1(_); Unit{}))
-    case Some{x_0}:
-      k(x_0, {==}, h)
-
-def frame.fixed.next_0_1(z: Cr.Cir.Out, d: Cr.Cir.State) -> Cr.Cir.State:
-  match z:
-    case Cr.Cir.Out.next{f0}:
-      f0
-    case _:
-      d
+def Lg.frame.fixed.go(f, funcs, in_func, s, st, st2, e):
+  lg.Frame.fixed(st, st2, Lg.Cir.writes(s), Bool.not(Lg.Cir.emits(s)) || in_func,
+    lg.out.st_next(Cr.Cir.exec.go(f, funcs, in_func, s, st), st2,
+      x => lg.Frame(st, x, Lg.Cir.writes(s), Bool.not(Lg.Cir.emits(s)) || in_func), e, lg.frame.go(f, funcs, in_func, s, st)))
 
 def Lg.frame.fixed(f, s, st, st2, e):
-  match f s:
-    case 0n Cr.Cir.Stmt.nop{}:
-      (%Equal.cong(Cr.Cir.Out, Cr.Cir.State, z => frame.fixed.next_0_1(z, st), Cr.Cir.Out.next{st}, Cr.Cir.Out.next{st2}, e) : {Lg.St.fixed(_) == Lg.St.fixed(st) : Lg.St.Fixed}; {==})
-    case 0n Cr.Cir.Stmt.set{s0, s1}:
-      frame.fixed.inv2(s0, st, st2, Cr.Cir.eval(s1, st), e, {Lg.St.fixed(st2) == Lg.St.fixed(st) : Lg.St.Fixed}, Som0 => h => h1 => frame.fixed.inv23(s0, st2, Som0, st, h1, {Lg.St.fixed(st2) == Lg.St.fixed(st) : Lg.St.Fixed}, Sta0 => Sta1 => Sta2 => Sta3 => Sta4 => Sta5 => Sta6 => Sta7 => Sta8 => Sta9 => h2 => h3 => frame.fixed.inv42(st2, Sta0, Sta1, Sta2, Sta3, Sta4, Sta5, Sta6, Sta7, Sta8, Sta9, Cr.Cir.regs.set.if(Cmp.is_lt(Nat.cmp(s0, List.length(&2, U32, Sta0))), Sta0, s0, Som0), h3, {Lg.St.fixed(st2) == Lg.St.fixed(st) : Lg.St.Fixed}, Som01 => h4 => h5 => (%Equal.cong(Cr.Cir.Out, Cr.Cir.State, z => frame.fixed.next_0_1(z, Cr.Cir.State{Som01, Sta1, Sta2, Sta3, Sta4, Sta5, Sta6, Sta7, Sta8, Sta9}), Cr.Cir.Out.next{Cr.Cir.State{Som01, Sta1, Sta2, Sta3, Sta4, Sta5, Sta6, Sta7, Sta8, Sta9}}, Cr.Cir.Out.next{st2}, h5) : {Lg.St.fixed(_) == Lg.St.fixed(st) : Lg.St.Fixed}; (%Equal.sym(Cr.Cir.State, st, Cr.Cir.State{Sta0, Sta1, Sta2, Sta3, Sta4, Sta5, Sta6, Sta7, Sta8, Sta9}, h2) : {Lg.St.Fixed{Sta6, Sta7, Sta3, Sta4} == Lg.St.fixed(_) : Lg.St.Fixed}; {==})))))
-    case 0n Cr.Cir.Stmt.store{s01, s11, s2}:
-      frame.fixed.inv4(s01, s2, st, st2, Cr.Cir.eval(s11, st), e, {Lg.St.fixed(st2) == Lg.St.fixed(st) : Lg.St.Fixed}, Som0 => h => h1 => frame.fixed.inv25(s01, st, st2, Som0, Cr.Cir.eval(s2, st), h1, {Lg.St.fixed(st2) == Lg.St.fixed(st) : Lg.St.Fixed}, Som01 => h2 => h3 => frame.fixed.inv43(s01, st2, Som0, Som01, st, h3, {Lg.St.fixed(st2) == Lg.St.fixed(st) : Lg.St.Fixed}, Sta0 => Sta1 => Sta2 => Sta3 => Sta4 => Sta5 => Sta6 => Sta7 => Sta8 => Sta9 => h4 => h5 => frame.fixed.inv57(s01, st2, Som0, Som01, Sta0, Sta1, Sta2, Sta3, Sta4, Sta5, Sta6, Sta7, Sta8, Sta9, h5, Bool.or(Bool.and(Bool.not(Cmp.is_eq(U32.cmp(Som0, 0))), Cmp.is_le(U32.cmp(Som0, Sta4))), Bool.and(Cmp.is_le(U32.cmp(Sta3, Som0)), Cmp.is_lt(U32.cmp(Som0, Sta2)))), h5, {Lg.St.fixed(st2) == Lg.St.fixed(st) : Lg.St.Fixed}, h6 => h7 => (%Equal.cong(Cr.Cir.Out, Cr.Cir.State, z => frame.fixed.next_0_1(z, Cr.Cir.State{Sta0, Cr.Cir.Cells.set(Sta1, Som0, Cr.Cir.Cell.set(s01, Cr.Cir.Cells.get(Sta1, Som0), Som01)), Sta2, Sta3, Sta4, Sta5, Sta6, Sta7, Sta8, Sta9}), Cr.Cir.Out.next{Cr.Cir.State{Sta0, Cr.Cir.Cells.set(Sta1, Som0, Cr.Cir.Cell.set(s01, Cr.Cir.Cells.get(Sta1, Som0), Som01)), Sta2, Sta3, Sta4, Sta5, Sta6, Sta7, Sta8, Sta9}}, Cr.Cir.Out.next{st2}, h7) : {Lg.St.fixed(_) == Lg.St.fixed(st) : Lg.St.Fixed}; (%Equal.sym(Cr.Cir.State, st, Cr.Cir.State{Sta0, Sta1, Sta2, Sta3, Sta4, Sta5, Sta6, Sta7, Sta8, Sta9}, h4) : {Lg.St.Fixed{Sta6, Sta7, Sta3, Sta4} == Lg.St.fixed(_) : Lg.St.Fixed}; {==}))))))
-    case 0n Cr.Cir.Stmt.alloc{s02}:
-      frame.fixed.inv5(s02, st2, st, e, {Lg.St.fixed(st2) == Lg.St.fixed(st) : Lg.St.Fixed}, Sta0 => Sta1 => Sta2 => Sta3 => Sta4 => Sta5 => Sta6 => Sta7 => Sta8 => Sta9 => h => h1 => frame.fixed.inv27(s02, st2, Sta0, Sta1, Sta2, Sta3, Sta4, Sta5, Sta6, Sta7, Sta8, Sta9, h1, Cmp.is_eq(U32.cmp(Sta9, 0)), h1, {Lg.St.fixed(st2) == Lg.St.fixed(st) : Lg.St.Fixed}, h2 => h3 => frame.fixed.inv45(s02, st2, Sta0, Sta1, Sta2, Sta3, Sta4, Sta5, Sta6, Sta7, Sta8, Sta9, h1, h2, h3, Cmp.is_lt(U32.cmp(Sta2, 214748364)), h3, {Lg.St.fixed(st2) == Lg.St.fixed(st) : Lg.St.Fixed}, h4 => h5 => frame.fixed.inv59(s02, st2, Sta0, Sta1, Sta2, Sta3, Sta4, Sta5, Sta6, Sta7, Sta8, Sta9, h1, h2, h3, h4, h5, Cr.Cir.room.if(Cmp.is_le(U32.cmp(U32.inc(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.add(U32.add(U32.shl(U32.shl(U32.shl(U32.shl(Sta2)))), U32.shl(U32.shl(Sta2))), 19)))))))))))))))))), Sta5)), Cmp.is_le(U32.cmp(U32.inc(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.add(U32.add(U32.shl(U32.shl(U32.shl(U32.shl(Sta2)))), U32.shl(U32.shl(Sta2))), 19)))))))))))))))))), Sta6)), Sta5, U32.inc(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.add(U32.add(U32.shl(U32.shl(U32.shl(U32.shl(Sta2)))), U32.shl(U32.shl(Sta2))), 19))))))))))))))))))), h5, {Lg.St.fixed(st2) == Lg.St.fixed(st) : Lg.St.Fixed}, Som0 => h6 => h7 => frame.fixed.inv69(st2, Sta0, Sta1, Sta2, Sta3, Sta4, Sta6, Sta7, Sta8, Sta9, h2, h4, Som0, Cr.Cir.regs.set.if(Cmp.is_lt(Nat.cmp(s02, List.length(&2, U32, Sta0))), Sta0, s02, Sta2), h7, {Lg.St.fixed(st2) == Lg.St.fixed(st) : Lg.St.Fixed}, Som01 => h8 => h9 => (%Equal.cong(Cr.Cir.Out, Cr.Cir.State, z => frame.fixed.next_0_1(z, Cr.Cir.State{Som01, Cr.Cir.Cells.set(Sta1, Sta2, Cr.Cir.Cell{0, 0, 0, 0, 0}), U32.inc(Sta2), Sta3, Sta4, Som0, Sta6, Sta7, Sta8, Sta9}), Cr.Cir.Out.next{Cr.Cir.State{Som01, Cr.Cir.Cells.set(Sta1, Sta2, Cr.Cir.Cell{0, 0, 0, 0, 0}), U32.inc(Sta2), Sta3, Sta4, Som0, Sta6, Sta7, Sta8, Sta9}}, Cr.Cir.Out.next{st2}, h9) : {Lg.St.fixed(_) == Lg.St.fixed(st) : Lg.St.Fixed}; (%Equal.sym(Cr.Cir.State, st, Cr.Cir.State{Sta0, Sta1, Sta2, Sta3, Sta4, Sta5, Sta6, Sta7, Sta8, Sta9}, h) : {Lg.St.Fixed{Sta6, Sta7, Sta3, Sta4} == Lg.St.fixed(_) : Lg.St.Fixed}; {==})))))))
-    case 0n Cr.Cir.Stmt.emit{s03}:
-      frame.fixed.inv7(st, st2, Cr.Cir.eval(s03, st), e, {Lg.St.fixed(st2) == Lg.St.fixed(st) : Lg.St.Fixed}, Som0 => h => h1 => frame.fixed.inv28(st2, Som0, st, h1, {Lg.St.fixed(st2) == Lg.St.fixed(st) : Lg.St.Fixed}, Sta0 => Sta1 => Sta2 => Sta3 => Sta4 => Sta5 => Sta6 => Sta7 => Sta8 => Sta9 => h2 => h3 => frame.fixed.inv47(st2, Som0, Sta0, Sta1, Sta2, Sta3, Sta4, Sta5, Sta6, Sta7, Sta8, Sta9, h3, Bool.and(Cmp.is_lt(U32.cmp(Sta2, 214748365)), Cmp.is_ge(U32.cmp(U32.add(U32.add(U32.shl(U32.shl(U32.shl(U32.shl(Sta2)))), U32.shl(U32.shl(Sta2))), Sta9), Sta9))), h3, {Lg.St.fixed(st2) == Lg.St.fixed(st) : Lg.St.Fixed}, h4 => h5 => frame.fixed.inv61(st2, Som0, Sta0, Sta1, Sta2, Sta3, Sta4, Sta5, Sta6, Sta7, Sta8, Sta9, h3, h4, h5, Cr.Cir.room.if(Cmp.is_le(U32.cmp(U32.inc(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.add(U32.add(U32.shl(U32.shl(U32.shl(U32.shl(Sta2)))), U32.shl(U32.shl(Sta2))), Sta9)))))))))))))))))), Sta5)), Cmp.is_le(U32.cmp(U32.inc(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.add(U32.add(U32.shl(U32.shl(U32.shl(U32.shl(Sta2)))), U32.shl(U32.shl(Sta2))), Sta9)))))))))))))))))), Sta6)), Sta5, U32.inc(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.add(U32.add(U32.shl(U32.shl(U32.shl(U32.shl(Sta2)))), U32.shl(U32.shl(Sta2))), Sta9))))))))))))))))))), h5, {Lg.St.fixed(st2) == Lg.St.fixed(st) : Lg.St.Fixed}, Som01 => h6 => h7 => (%Equal.cong(Cr.Cir.Out, Cr.Cir.State, z => frame.fixed.next_0_1(z, Cr.Cir.State{Sta0, Sta1, Sta2, Sta3, Sta4, Som01, Sta6, Sta7, Sd.Byte.from_u32(Som0) <> Sta8, U32.inc(Sta9)}), Cr.Cir.Out.next{Cr.Cir.State{Sta0, Sta1, Sta2, Sta3, Sta4, Som01, Sta6, Sta7, Sd.Byte.from_u32(Som0) <> Sta8, U32.inc(Sta9)}}, Cr.Cir.Out.next{st2}, h7) : {Lg.St.fixed(_) == Lg.St.fixed(st) : Lg.St.Fixed}; (%Equal.sym(Cr.Cir.State, st, Cr.Cir.State{Sta0, Sta1, Sta2, Sta3, Sta4, Sta5, Sta6, Sta7, Sta8, Sta9}, h2) : {Lg.St.Fixed{Sta6, Sta7, Sta3, Sta4} == Lg.St.fixed(_) : Lg.St.Fixed}; {==}))))))
-    case 0n Cr.Cir.Stmt.seq{s04, s12}:
-      frame.fixed.inv8(s12, st2, Cr.Cir.exec(0n, s04, st), e, {Lg.St.fixed(st2) == Lg.St.fixed(st) : Lg.St.Fixed}, nex0 => h => h1 => Equal.trans(Lg.St.Fixed, Lg.St.fixed(st2), Lg.St.fixed(nex0), Lg.St.fixed(st), Lg.frame.fixed(0n, s12, nex0, st2, h1), Lg.frame.fixed(0n, s04, st, nex0, h)))
-    case 0n Cr.Cir.Stmt.if{s05, s13, s21}:
-      frame.fixed.inv10(s13, s21, st, st2, Cr.Cir.eval(s05, st), e, {Lg.St.fixed(st2) == Lg.St.fixed(st) : Lg.St.Fixed}, Som0 => h => h1 => frame.fixed.case1(s13, s21, st, st2, Cmp.is_eq(U32.cmp(Som0, 0)), h1, {Lg.St.fixed(st2) == Lg.St.fixed(st) : Lg.St.Fixed}, h2 => h3 => Lg.frame.fixed(0n, s13, st, st2, h3), h2 => h3 => Lg.frame.fixed(0n, s21, st, st2, h3)))
-    case 0n Cr.Cir.Stmt.while{s06, s14}:
-      Empty.absurd({Lg.St.fixed(st2) == Lg.St.fixed(st) : Lg.St.Fixed}, (%Equal.sym(Cr.Cir.Out, Cr.Cir.Out.not_done{}, Cr.Cir.Out.next{st2}, e) : lg.Ends(_); Unit{}))
-    case 0n Cr.Cir.Stmt.halt{s07}:
-      Empty.absurd({Lg.St.fixed(st2) == Lg.St.fixed(st) : Lg.St.Fixed}, (%Equal.sym(Cr.Cir.Out, Cr.Cir.Out.halt{s07, st}, Cr.Cir.Out.next{st2}, e) : frame.fixed.is_next_1(_); Unit{}))
-    case 1n+fp Cr.Cir.Stmt.nop{}:
-      (%Equal.cong(Cr.Cir.Out, Cr.Cir.State, z => frame.fixed.next_0_1(z, st), Cr.Cir.Out.next{st}, Cr.Cir.Out.next{st2}, e) : {Lg.St.fixed(_) == Lg.St.fixed(st) : Lg.St.Fixed}; {==})
-    case 1n+fp Cr.Cir.Stmt.set{s0, s1}:
-      frame.fixed.inv2(s0, st, st2, Cr.Cir.eval(s1, st), e, {Lg.St.fixed(st2) == Lg.St.fixed(st) : Lg.St.Fixed}, Som0 => h => h1 => frame.fixed.inv23(s0, st2, Som0, st, h1, {Lg.St.fixed(st2) == Lg.St.fixed(st) : Lg.St.Fixed}, Sta0 => Sta1 => Sta2 => Sta3 => Sta4 => Sta5 => Sta6 => Sta7 => Sta8 => Sta9 => h2 => h3 => frame.fixed.inv42(st2, Sta0, Sta1, Sta2, Sta3, Sta4, Sta5, Sta6, Sta7, Sta8, Sta9, Cr.Cir.regs.set.if(Cmp.is_lt(Nat.cmp(s0, List.length(&2, U32, Sta0))), Sta0, s0, Som0), h3, {Lg.St.fixed(st2) == Lg.St.fixed(st) : Lg.St.Fixed}, Som01 => h4 => h5 => (%Equal.cong(Cr.Cir.Out, Cr.Cir.State, z => frame.fixed.next_0_1(z, Cr.Cir.State{Som01, Sta1, Sta2, Sta3, Sta4, Sta5, Sta6, Sta7, Sta8, Sta9}), Cr.Cir.Out.next{Cr.Cir.State{Som01, Sta1, Sta2, Sta3, Sta4, Sta5, Sta6, Sta7, Sta8, Sta9}}, Cr.Cir.Out.next{st2}, h5) : {Lg.St.fixed(_) == Lg.St.fixed(st) : Lg.St.Fixed}; (%Equal.sym(Cr.Cir.State, st, Cr.Cir.State{Sta0, Sta1, Sta2, Sta3, Sta4, Sta5, Sta6, Sta7, Sta8, Sta9}, h2) : {Lg.St.Fixed{Sta6, Sta7, Sta3, Sta4} == Lg.St.fixed(_) : Lg.St.Fixed}; {==})))))
-    case 1n+fp Cr.Cir.Stmt.store{s01, s11, s2}:
-      frame.fixed.inv4(s01, s2, st, st2, Cr.Cir.eval(s11, st), e, {Lg.St.fixed(st2) == Lg.St.fixed(st) : Lg.St.Fixed}, Som0 => h => h1 => frame.fixed.inv25(s01, st, st2, Som0, Cr.Cir.eval(s2, st), h1, {Lg.St.fixed(st2) == Lg.St.fixed(st) : Lg.St.Fixed}, Som01 => h2 => h3 => frame.fixed.inv43(s01, st2, Som0, Som01, st, h3, {Lg.St.fixed(st2) == Lg.St.fixed(st) : Lg.St.Fixed}, Sta0 => Sta1 => Sta2 => Sta3 => Sta4 => Sta5 => Sta6 => Sta7 => Sta8 => Sta9 => h4 => h5 => frame.fixed.inv57(s01, st2, Som0, Som01, Sta0, Sta1, Sta2, Sta3, Sta4, Sta5, Sta6, Sta7, Sta8, Sta9, h5, Bool.or(Bool.and(Bool.not(Cmp.is_eq(U32.cmp(Som0, 0))), Cmp.is_le(U32.cmp(Som0, Sta4))), Bool.and(Cmp.is_le(U32.cmp(Sta3, Som0)), Cmp.is_lt(U32.cmp(Som0, Sta2)))), h5, {Lg.St.fixed(st2) == Lg.St.fixed(st) : Lg.St.Fixed}, h6 => h7 => (%Equal.cong(Cr.Cir.Out, Cr.Cir.State, z => frame.fixed.next_0_1(z, Cr.Cir.State{Sta0, Cr.Cir.Cells.set(Sta1, Som0, Cr.Cir.Cell.set(s01, Cr.Cir.Cells.get(Sta1, Som0), Som01)), Sta2, Sta3, Sta4, Sta5, Sta6, Sta7, Sta8, Sta9}), Cr.Cir.Out.next{Cr.Cir.State{Sta0, Cr.Cir.Cells.set(Sta1, Som0, Cr.Cir.Cell.set(s01, Cr.Cir.Cells.get(Sta1, Som0), Som01)), Sta2, Sta3, Sta4, Sta5, Sta6, Sta7, Sta8, Sta9}}, Cr.Cir.Out.next{st2}, h7) : {Lg.St.fixed(_) == Lg.St.fixed(st) : Lg.St.Fixed}; (%Equal.sym(Cr.Cir.State, st, Cr.Cir.State{Sta0, Sta1, Sta2, Sta3, Sta4, Sta5, Sta6, Sta7, Sta8, Sta9}, h4) : {Lg.St.Fixed{Sta6, Sta7, Sta3, Sta4} == Lg.St.fixed(_) : Lg.St.Fixed}; {==}))))))
-    case 1n+fp Cr.Cir.Stmt.alloc{s02}:
-      frame.fixed.inv5(s02, st2, st, e, {Lg.St.fixed(st2) == Lg.St.fixed(st) : Lg.St.Fixed}, Sta0 => Sta1 => Sta2 => Sta3 => Sta4 => Sta5 => Sta6 => Sta7 => Sta8 => Sta9 => h => h1 => frame.fixed.inv27(s02, st2, Sta0, Sta1, Sta2, Sta3, Sta4, Sta5, Sta6, Sta7, Sta8, Sta9, h1, Cmp.is_eq(U32.cmp(Sta9, 0)), h1, {Lg.St.fixed(st2) == Lg.St.fixed(st) : Lg.St.Fixed}, h2 => h3 => frame.fixed.inv45(s02, st2, Sta0, Sta1, Sta2, Sta3, Sta4, Sta5, Sta6, Sta7, Sta8, Sta9, h1, h2, h3, Cmp.is_lt(U32.cmp(Sta2, 214748364)), h3, {Lg.St.fixed(st2) == Lg.St.fixed(st) : Lg.St.Fixed}, h4 => h5 => frame.fixed.inv59(s02, st2, Sta0, Sta1, Sta2, Sta3, Sta4, Sta5, Sta6, Sta7, Sta8, Sta9, h1, h2, h3, h4, h5, Cr.Cir.room.if(Cmp.is_le(U32.cmp(U32.inc(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.add(U32.add(U32.shl(U32.shl(U32.shl(U32.shl(Sta2)))), U32.shl(U32.shl(Sta2))), 19)))))))))))))))))), Sta5)), Cmp.is_le(U32.cmp(U32.inc(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.add(U32.add(U32.shl(U32.shl(U32.shl(U32.shl(Sta2)))), U32.shl(U32.shl(Sta2))), 19)))))))))))))))))), Sta6)), Sta5, U32.inc(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.add(U32.add(U32.shl(U32.shl(U32.shl(U32.shl(Sta2)))), U32.shl(U32.shl(Sta2))), 19))))))))))))))))))), h5, {Lg.St.fixed(st2) == Lg.St.fixed(st) : Lg.St.Fixed}, Som0 => h6 => h7 => frame.fixed.inv69(st2, Sta0, Sta1, Sta2, Sta3, Sta4, Sta6, Sta7, Sta8, Sta9, h2, h4, Som0, Cr.Cir.regs.set.if(Cmp.is_lt(Nat.cmp(s02, List.length(&2, U32, Sta0))), Sta0, s02, Sta2), h7, {Lg.St.fixed(st2) == Lg.St.fixed(st) : Lg.St.Fixed}, Som01 => h8 => h9 => (%Equal.cong(Cr.Cir.Out, Cr.Cir.State, z => frame.fixed.next_0_1(z, Cr.Cir.State{Som01, Cr.Cir.Cells.set(Sta1, Sta2, Cr.Cir.Cell{0, 0, 0, 0, 0}), U32.inc(Sta2), Sta3, Sta4, Som0, Sta6, Sta7, Sta8, Sta9}), Cr.Cir.Out.next{Cr.Cir.State{Som01, Cr.Cir.Cells.set(Sta1, Sta2, Cr.Cir.Cell{0, 0, 0, 0, 0}), U32.inc(Sta2), Sta3, Sta4, Som0, Sta6, Sta7, Sta8, Sta9}}, Cr.Cir.Out.next{st2}, h9) : {Lg.St.fixed(_) == Lg.St.fixed(st) : Lg.St.Fixed}; (%Equal.sym(Cr.Cir.State, st, Cr.Cir.State{Sta0, Sta1, Sta2, Sta3, Sta4, Sta5, Sta6, Sta7, Sta8, Sta9}, h) : {Lg.St.Fixed{Sta6, Sta7, Sta3, Sta4} == Lg.St.fixed(_) : Lg.St.Fixed}; {==})))))))
-    case 1n+fp Cr.Cir.Stmt.emit{s03}:
-      frame.fixed.inv7(st, st2, Cr.Cir.eval(s03, st), e, {Lg.St.fixed(st2) == Lg.St.fixed(st) : Lg.St.Fixed}, Som0 => h => h1 => frame.fixed.inv28(st2, Som0, st, h1, {Lg.St.fixed(st2) == Lg.St.fixed(st) : Lg.St.Fixed}, Sta0 => Sta1 => Sta2 => Sta3 => Sta4 => Sta5 => Sta6 => Sta7 => Sta8 => Sta9 => h2 => h3 => frame.fixed.inv47(st2, Som0, Sta0, Sta1, Sta2, Sta3, Sta4, Sta5, Sta6, Sta7, Sta8, Sta9, h3, Bool.and(Cmp.is_lt(U32.cmp(Sta2, 214748365)), Cmp.is_ge(U32.cmp(U32.add(U32.add(U32.shl(U32.shl(U32.shl(U32.shl(Sta2)))), U32.shl(U32.shl(Sta2))), Sta9), Sta9))), h3, {Lg.St.fixed(st2) == Lg.St.fixed(st) : Lg.St.Fixed}, h4 => h5 => frame.fixed.inv61(st2, Som0, Sta0, Sta1, Sta2, Sta3, Sta4, Sta5, Sta6, Sta7, Sta8, Sta9, h3, h4, h5, Cr.Cir.room.if(Cmp.is_le(U32.cmp(U32.inc(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.add(U32.add(U32.shl(U32.shl(U32.shl(U32.shl(Sta2)))), U32.shl(U32.shl(Sta2))), Sta9)))))))))))))))))), Sta5)), Cmp.is_le(U32.cmp(U32.inc(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.add(U32.add(U32.shl(U32.shl(U32.shl(U32.shl(Sta2)))), U32.shl(U32.shl(Sta2))), Sta9)))))))))))))))))), Sta6)), Sta5, U32.inc(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.add(U32.add(U32.shl(U32.shl(U32.shl(U32.shl(Sta2)))), U32.shl(U32.shl(Sta2))), Sta9))))))))))))))))))), h5, {Lg.St.fixed(st2) == Lg.St.fixed(st) : Lg.St.Fixed}, Som01 => h6 => h7 => (%Equal.cong(Cr.Cir.Out, Cr.Cir.State, z => frame.fixed.next_0_1(z, Cr.Cir.State{Sta0, Sta1, Sta2, Sta3, Sta4, Som01, Sta6, Sta7, Sd.Byte.from_u32(Som0) <> Sta8, U32.inc(Sta9)}), Cr.Cir.Out.next{Cr.Cir.State{Sta0, Sta1, Sta2, Sta3, Sta4, Som01, Sta6, Sta7, Sd.Byte.from_u32(Som0) <> Sta8, U32.inc(Sta9)}}, Cr.Cir.Out.next{st2}, h7) : {Lg.St.fixed(_) == Lg.St.fixed(st) : Lg.St.Fixed}; (%Equal.sym(Cr.Cir.State, st, Cr.Cir.State{Sta0, Sta1, Sta2, Sta3, Sta4, Sta5, Sta6, Sta7, Sta8, Sta9}, h2) : {Lg.St.Fixed{Sta6, Sta7, Sta3, Sta4} == Lg.St.fixed(_) : Lg.St.Fixed}; {==}))))))
-    case 1n+fp Cr.Cir.Stmt.seq{s04, s12}:
-      frame.fixed.inv18(fp, s12, st2, Cr.Cir.exec(1n+fp, s04, st), e, {Lg.St.fixed(st2) == Lg.St.fixed(st) : Lg.St.Fixed}, nex0 => h => h1 => Equal.trans(Lg.St.Fixed, Lg.St.fixed(st2), Lg.St.fixed(nex0), Lg.St.fixed(st), Lg.frame.fixed(1n+fp, s12, nex0, st2, h1), Lg.frame.fixed(1n+fp, s04, st, nex0, h)))
-    case 1n+fp Cr.Cir.Stmt.if{s05, s13, s21}:
-      frame.fixed.inv20(fp, s13, s21, st, st2, Cr.Cir.eval(s05, st), e, {Lg.St.fixed(st2) == Lg.St.fixed(st) : Lg.St.Fixed}, Som0 => h => h1 => frame.fixed.case2(fp, s13, s21, st, st2, Cmp.is_eq(U32.cmp(Som0, 0)), h1, {Lg.St.fixed(st2) == Lg.St.fixed(st) : Lg.St.Fixed}, h2 => h3 => Lg.frame.fixed(1n+fp, s13, st, st2, h3), h2 => h3 => Lg.frame.fixed(1n+fp, s21, st, st2, h3)))
-    case 1n+fp Cr.Cir.Stmt.while{s06, s14}:
-      frame.fixed.inv22(fp, s06, s14, st, st2, e, Cr.Cir.eval(s06, st), e, {Lg.St.fixed(st2) == Lg.St.fixed(st) : Lg.St.Fixed}, Som0 => h => h1 => frame.fixed.case3(fp, s06, s14, st, st2, e, Cmp.is_eq(U32.cmp(Som0, 0)), h1, {Lg.St.fixed(st2) == Lg.St.fixed(st) : Lg.St.Fixed}, h2 => h3 => frame.fixed.inv55(fp, s06, s14, st2, Cr.Cir.exec(fp, s14, st), h3, {Lg.St.fixed(st2) == Lg.St.fixed(st) : Lg.St.Fixed}, nex0 => h4 => h5 => Equal.trans(Lg.St.Fixed, Lg.St.fixed(st2), Lg.St.fixed(nex0), Lg.St.fixed(st), Lg.frame.fixed(fp, Cr.Cir.Stmt.while{s06, s14}, nex0, st2, h5), Lg.frame.fixed(fp, s14, st, nex0, h4))), h2 => h3 => (%Equal.cong(Cr.Cir.Out, Cr.Cir.State, z => frame.fixed.next_0_1(z, st), Cr.Cir.Out.next{st}, Cr.Cir.Out.next{st2}, h3) : {Lg.St.fixed(_) == Lg.St.fixed(st) : Lg.St.Fixed}; {==})))
-    case 1n+fp Cr.Cir.Stmt.halt{s07}:
-      Empty.absurd({Lg.St.fixed(st2) == Lg.St.fixed(st) : Lg.St.Fixed}, (%Equal.sym(Cr.Cir.Out, Cr.Cir.Out.halt{s07, st}, Cr.Cir.Out.next{st2}, e) : frame.fixed.is_next_1(_); Unit{}))
+  Lg.frame.fixed.go(f, [], False{}, s, st, st2, e)
+
+def lg.frame.out.go(+f: Nat, +funcs: List<&2, Cr.Cir.Func>, +in_func: Bool, +s: Cr.Cir.Stmt, +st: Cr.Cir.State, +st2: Cr.Cir.State,
+  +e: {Cr.Cir.exec.go(f, funcs, in_func, s, st) == Cr.Cir.Out.next{st2} : Cr.Cir.Out}, +ne: {Lg.Cir.emits(s) == False{} : Bool}) ->
+  {Lg.St.out(st2) == Lg.St.out(st) : List<&2, Word(8n)>} & {Lg.St.outn(st2) == Lg.St.outn(st) : U32}:
+  %ne : Bool.pick(Type, Bool.not(_) || in_func,
+    {Lg.St.out(st2) == Lg.St.out(st) : List<&2, Word(8n)>} & {Lg.St.outn(st2) == Lg.St.outn(st) : U32}, Unit)
+  lg.Frame.out(st, st2, Lg.Cir.writes(s), Bool.not(Lg.Cir.emits(s)) || in_func,
+    lg.out.st_next(Cr.Cir.exec.go(f, funcs, in_func, s, st), st2,
+      x => lg.Frame(st, x, Lg.Cir.writes(s), Bool.not(Lg.Cir.emits(s)) || in_func), e, lg.frame.go(f, funcs, in_func, s, st)))
 
 # an if's branch, by z = U32.is_zero of its condition
-def lg.if.of(z: Bool, +f: Nat, -y: Cr.Cir.Stmt, -n: Cr.Cir.Stmt, +st: Cr.Cir.State, +b: Nat, -Q: Cr.Cir.State -> Type,
-  -H: U32 -> Cr.Cir.State -> Type, ok: Lg.Ok(Cr.Cir.exec(f, Bool.pick(Cr.Cir.Stmt, z, n, y), st), Lg.Lim(st), b, Q, H)) ->
-  Lg.Ok(Cr.Cir.exec.if.of(z, u => Cr.Cir.exec(f, y, st), u => Cr.Cir.exec(f, n, st)), Lg.Lim(st), b, Q, H):
+def lg.if.of(z: Bool, +f: Nat, +funcs: List<&2, Cr.Cir.Func>, +in_func: Bool, +y: Cr.Cir.Stmt, +n: Cr.Cir.Stmt,
+  +st: Cr.Cir.State, +b: Nat, -Q: Cr.Cir.State -> Type, -H: U32 -> Cr.Cir.State -> Type,
+  ok: Lg.Ok(Cr.Cir.exec.go(f, funcs, in_func, Bool.pick(Cr.Cir.Stmt, z, n, y), st), Lg.Lim(st), b, Q, H)) ->
+  Lg.Ok(Cr.Cir.exec.no_br(Cr.Cir.exec.if.of(z, u => Cr.Cir.exec.go(f, funcs, in_func, y, st), u => Cr.Cir.exec.go(f, funcs, in_func, n, st))), Lg.Lim(st), b, Q, H):
   match z:
     case False{}:
-      ok
+      lg.out.no_br_ok(Cr.Cir.exec.go(f, funcs, in_func, y, st), Lg.Lim(st), b, Q, H, ok)
     case True{}:
-      ok
+      lg.out.no_br_ok(Cr.Cir.exec.go(f, funcs, in_func, n, st), Lg.Lim(st), b, Q, H, ok)
 
-# an if whose condition has the value v
-def lg.if.ok(+f: Nat, -c: Cr.Cir.Expr, -y: Cr.Cir.Stmt, -n: Cr.Cir.Stmt, +st: Cr.Cir.State, +b: Nat, -Q: Cr.Cir.State -> Type,
-  -H: U32 -> Cr.Cir.State -> Type, +v: U32, +e: {Cr.Cir.eval(c, st) == Some{v} : Maybe<&2, U32>},
-  ok: Lg.Ok(Cr.Cir.exec(f, Bool.pick(Cr.Cir.Stmt, U32.is_zero(v), n, y), st), Lg.Lim(st), b, Q, H)) ->
-  Lg.Ok(Cr.Cir.exec(f, Cr.Cir.Stmt.if{c, y, n}, st), Lg.Lim(st), b, Q, H):
+def lg.if.ok(+f: Nat, +funcs: List<&2, Cr.Cir.Func>, +in_func: Bool, -c: Cr.Cir.Expr, +y: Cr.Cir.Stmt, +n: Cr.Cir.Stmt,
+  +st: Cr.Cir.State, +b: Nat, -Q: Cr.Cir.State -> Type, -H: U32 -> Cr.Cir.State -> Type,
+  +v: U32, +e: {Cr.Cir.eval.in(in_func, c, st) == Some{v} : Maybe<&2, U32>},
+  ok: Lg.Ok(Cr.Cir.exec.go(f, funcs, in_func, Bool.pick(Cr.Cir.Stmt, U32.is_zero(v), n, y), st), Lg.Lim(st), b, Q, H)) ->
+  Lg.Ok(Cr.Cir.exec.go(f, funcs, in_func, Cr.Cir.Stmt.if{c, y, n}, st), Lg.Lim(st), b, Q, H):
   match f:
     case 0n:
-      %Equal.sym(Maybe<&2, U32>, Cr.Cir.eval(c, st), Some{v}, e) :
-        Lg.Ok(Cr.Cir.exec.if(_, u => Cr.Cir.exec(0n, y, st), u => Cr.Cir.exec(0n, n, st)), Lg.Lim(st), b, Q, H)
-      lg.if.of(U32.is_zero(v), 0n, y, n, st, b, Q, H, ok)
+      %Equal.sym(Maybe<&2, U32>, Cr.Cir.eval.in(in_func, c, st), Some{v}, e) :
+        Lg.Ok(Cr.Cir.exec.no_br(Cr.Cir.exec.if(_, u => Cr.Cir.exec.go(0n, funcs, in_func, y, st), u => Cr.Cir.exec.go(0n, funcs, in_func, n, st))), Lg.Lim(st), b, Q, H)
+      lg.if.of(U32.is_zero(v), 0n, funcs, in_func, y, n, st, b, Q, H, ok)
     case 1n+p:
-      %Equal.sym(Maybe<&2, U32>, Cr.Cir.eval(c, st), Some{v}, e) :
-        Lg.Ok(Cr.Cir.exec.if(_, u => Cr.Cir.exec(1n+p, y, st), u => Cr.Cir.exec(1n+p, n, st)), Lg.Lim(st), b, Q, H)
-      lg.if.of(U32.is_zero(v), 1n+p, y, n, st, b, Q, H, ok)
+      %Equal.sym(Maybe<&2, U32>, Cr.Cir.eval.in(in_func, c, st), Some{v}, e) :
+        Lg.Ok(Cr.Cir.exec.no_br(Cr.Cir.exec.if(_, u => Cr.Cir.exec.go(1n+p, funcs, in_func, y, st), u => Cr.Cir.exec.go(1n+p, funcs, in_func, n, st))), Lg.Lim(st), b, Q, H)
+      lg.if.of(U32.is_zero(v), 1n+p, funcs, in_func, y, n, st, b, Q, H, ok)
+
+def Lg.tot.if.go(funcs, in_func, c, y, n, st, b, Q, H, v, e, t):
+  match t:
+    case Tuple{+f, ok}:
+      (f, lg.if.ok(f, funcs, in_func, c, y, n, st, b, Q, H, v, e, ok))
 
 def Lg.tot.if(c, y, n, st, b, Q, H, v, e, t):
+  Lg.tot.if.go([], False{}, c, y, n, st, b, Q, H, v, e, t)
+
+def Lg.tot.wk.go(funcs, in_func, s, st, b, b2, Q, Q2, H, H2, hb, hq, hh, t):
   match t:
     case Tuple{+f, ok}:
-      (f, lg.if.ok(f, c, y, n, st, b, Q, H, v, e, ok))
+      (f, lg.ok.wk(Cr.Cir.exec.go(f, funcs, in_func, s, st), Lg.Lim(st), b, b2, Q, Q2, H, H2, hb, hq, hh, ok))
 
 def Lg.tot.wk(s, st, b, b2, Q, Q2, H, H2, hb, hq, hh, t):
-  match t:
-    case Tuple{+f, ok}:
-      (f, lg.ok.wk(Cr.Cir.exec(f, s, st), Lg.Lim(st), b, b2, Q, Q2, H, H2, hb, hq, hh, ok))
+  Lg.tot.wk.go([], False{}, s, st, b, b2, Q, Q2, H, H2, hb, hq, hh, t)
 
-# a sequence whose first part ends at x with the fuel f1, and whose second
-# ends from x with the fuel f2, ends so with the fuel f1 + f2
-def lg.seq.eq(+f1: Nat, +f2: Nat, +a: Cr.Cir.Stmt, +c: Cr.Cir.Stmt, +st: Cr.Cir.State, +x: Cr.Cir.State,
-  +eq: {Cr.Cir.exec(f1, a, st) == Cr.Cir.Out.next{x} : Cr.Cir.Out}, +d2: {Lg.Out.done(Cr.Cir.exec(f2, c, x)) == True{} : Bool}) ->
-  {Cr.Cir.exec(Nat.add(f1, f2), Cr.Cir.Stmt.seq{a, c}, st) == Cr.Cir.exec(f2, c, x) : Cr.Cir.Out}:
-  +ea = Equal.trans(Cr.Cir.Out, Cr.Cir.exec(Nat.add(f1, f2), a, st), Cr.Cir.exec(f1, a, st), Cr.Cir.Out.next{x},
-    Lg.exec.more(f1, f2, a, st, Equal.cong(Cr.Cir.Out, Bool, o => Lg.Out.done(o), Cr.Cir.exec(f1, a, st), Cr.Cir.Out.next{x}, eq)), eq)
-  +e2 = Equal.cong(Cr.Cir.Out, Cr.Cir.Out, o => Cr.Cir.exec.then(o, t => Cr.Cir.exec(Nat.add(f1, f2), c, t)),
-    Cr.Cir.exec(Nat.add(f1, f2), a, st), Cr.Cir.Out.next{x}, ea)
-  +e3 = Equal.trans(Cr.Cir.Out, Cr.Cir.exec(Nat.add(f1, f2), c, x), Cr.Cir.exec(Nat.add(f2, f1), c, x), Cr.Cir.exec(f2, c, x),
-    Equal.cong(Nat, Cr.Cir.Out, g => Cr.Cir.exec(g, c, x), Nat.add(f1, f2), Nat.add(f2, f1), lg.add_comm(f1, f2)),
-    Lg.exec.more(f2, f1, c, x, d2))
-  Equal.trans(Cr.Cir.Out, Cr.Cir.exec(Nat.add(f1, f2), Cr.Cir.Stmt.seq{a, c}, st), Cr.Cir.exec(Nat.add(f1, f2), c, x), Cr.Cir.exec(f2, c, x),
-    Equal.trans(Cr.Cir.Out, Cr.Cir.exec(Nat.add(f1, f2), Cr.Cir.Stmt.seq{a, c}, st),
-      Cr.Cir.exec.then(Cr.Cir.exec(Nat.add(f1, f2), a, st), t => Cr.Cir.exec(Nat.add(f1, f2), c, t)), Cr.Cir.exec(Nat.add(f1, f2), c, x),
-      lg.exec.seq(Nat.add(f1, f2), a, c, st), e2),
+def lg.seq.eq(+f1: Nat, +f2: Nat, +funcs: List<&2, Cr.Cir.Func>, +in_func: Bool, +a: Cr.Cir.Stmt, +c: Cr.Cir.Stmt, +st: Cr.Cir.State, +x: Cr.Cir.State,
+  +eq: {Cr.Cir.exec.go(f1, funcs, in_func, a, st) == Cr.Cir.Out.next{x} : Cr.Cir.Out},
+  +d2: {Lg.Out.done(Cr.Cir.exec.go(f2, funcs, in_func, c, x)) == True{} : Bool}) ->
+  {Cr.Cir.exec.go(Nat.add(f1, f2), funcs, in_func, Cr.Cir.Stmt.seq{a, c}, st) == Cr.Cir.exec.go(f2, funcs, in_func, c, x) : Cr.Cir.Out}:
+  +ea = Equal.trans(Cr.Cir.Out, Cr.Cir.exec.go(Nat.add(f1, f2), funcs, in_func, a, st), Cr.Cir.exec.go(f1, funcs, in_func, a, st), Cr.Cir.Out.next{x},
+    Lg.exec.more.go(f1, f2, funcs, in_func, a, st,
+      Equal.cong(Cr.Cir.Out, Bool, o => Lg.Out.done(o), Cr.Cir.exec.go(f1, funcs, in_func, a, st), Cr.Cir.Out.next{x}, eq)), eq)
+  +e2 = Equal.cong(Cr.Cir.Out, Cr.Cir.Out, o => Cr.Cir.exec.then(o, t => Cr.Cir.exec.go(Nat.add(f1, f2), funcs, in_func, c, t)),
+    Cr.Cir.exec.go(Nat.add(f1, f2), funcs, in_func, a, st), Cr.Cir.Out.next{x}, ea)
+  +e3 = Equal.trans(Cr.Cir.Out, Cr.Cir.exec.go(Nat.add(f1, f2), funcs, in_func, c, x), Cr.Cir.exec.go(Nat.add(f2, f1), funcs, in_func, c, x), Cr.Cir.exec.go(f2, funcs, in_func, c, x),
+    Equal.cong(Nat, Cr.Cir.Out, g => Cr.Cir.exec.go(g, funcs, in_func, c, x), Nat.add(f1, f2), Nat.add(f2, f1), lg.add_comm(f1, f2)),
+    Lg.exec.more.go(f2, f1, funcs, in_func, c, x, d2))
+  Equal.trans(Cr.Cir.Out, Cr.Cir.exec.go(Nat.add(f1, f2), funcs, in_func, Cr.Cir.Stmt.seq{a, c}, st),
+    Cr.Cir.exec.go(Nat.add(f1, f2), funcs, in_func, c, x), Cr.Cir.exec.go(f2, funcs, in_func, c, x),
+    Equal.trans(Cr.Cir.Out, Cr.Cir.exec.go(Nat.add(f1, f2), funcs, in_func, Cr.Cir.Stmt.seq{a, c}, st),
+      Cr.Cir.exec.then(Cr.Cir.exec.go(Nat.add(f1, f2), funcs, in_func, a, st), t => Cr.Cir.exec.go(Nat.add(f1, f2), funcs, in_func, c, t)),
+      Cr.Cir.exec.go(Nat.add(f1, f2), funcs, in_func, c, x),
+      lg.exec.seq.go(Nat.add(f1, f2), funcs, in_func, a, c, st), e2),
     e3)
 
-# a sequence whose first part stops (a halt, out of memory) with the fuel f1
-def lg.seq.stop(+f1: Nat, +a: Cr.Cir.Stmt, +c: Cr.Cir.Stmt, +st: Cr.Cir.State, +o: Cr.Cir.Out,
-  +eq: {Cr.Cir.exec(f1, a, st) == o : Cr.Cir.Out}) ->
-  {Cr.Cir.exec(f1, Cr.Cir.Stmt.seq{a, c}, st) == Cr.Cir.exec.then(o, t => Cr.Cir.exec(f1, c, t)) : Cr.Cir.Out}:
-  Equal.trans(Cr.Cir.Out, Cr.Cir.exec(f1, Cr.Cir.Stmt.seq{a, c}, st), Cr.Cir.exec.then(Cr.Cir.exec(f1, a, st), t => Cr.Cir.exec(f1, c, t)),
-    Cr.Cir.exec.then(o, t => Cr.Cir.exec(f1, c, t)), lg.exec.seq(f1, a, c, st),
-    Equal.cong(Cr.Cir.Out, Cr.Cir.Out, p => Cr.Cir.exec.then(p, t => Cr.Cir.exec(f1, c, t)), Cr.Cir.exec(f1, a, st), o, eq))
+def lg.seq.stop(+f1: Nat, +funcs: List<&2, Cr.Cir.Func>, +in_func: Bool, +a: Cr.Cir.Stmt, +c: Cr.Cir.Stmt, +st: Cr.Cir.State, +o: Cr.Cir.Out,
+  +eq: {Cr.Cir.exec.go(f1, funcs, in_func, a, st) == o : Cr.Cir.Out}) ->
+  {Cr.Cir.exec.go(f1, funcs, in_func, Cr.Cir.Stmt.seq{a, c}, st) == Cr.Cir.exec.then(o, t => Cr.Cir.exec.go(f1, funcs, in_func, c, t)) : Cr.Cir.Out}:
+  Equal.trans(Cr.Cir.Out, Cr.Cir.exec.go(f1, funcs, in_func, Cr.Cir.Stmt.seq{a, c}, st),
+    Cr.Cir.exec.then(Cr.Cir.exec.go(f1, funcs, in_func, a, st), t => Cr.Cir.exec.go(f1, funcs, in_func, c, t)),
+    Cr.Cir.exec.then(o, t => Cr.Cir.exec.go(f1, funcs, in_func, c, t)), lg.exec.seq.go(f1, funcs, in_func, a, c, st),
+    Equal.cong(Cr.Cir.Out, Cr.Cir.Out, p => Cr.Cir.exec.then(p, t => Cr.Cir.exec.go(f1, funcs, in_func, c, t)),
+      Cr.Cir.exec.go(f1, funcs, in_func, a, st), o, eq))
 
-def lg.seq.next(+f1: Nat, +f2: Nat, +a: Cr.Cir.Stmt, +c: Cr.Cir.Stmt, +st: Cr.Cir.State, +x: Cr.Cir.State, +b: Nat,
-  -Q: Cr.Cir.State -> Type, -H: U32 -> Cr.Cir.State -> Type, +eq: {Cr.Cir.exec(f1, a, st) == Cr.Cir.Out.next{x} : Cr.Cir.Out},
-  +d2: {Lg.Out.done(Cr.Cir.exec(f2, c, x)) == True{} : Bool}, ok2: Lg.Ok(Cr.Cir.exec(f2, c, x), Lg.Lim(x), b, Q, H)) ->
-  Lg.Ok(Cr.Cir.exec(Nat.add(f1, f2), Cr.Cir.Stmt.seq{a, c}, st), Lg.Lim(st), b, Q, H):
-  %Equal.sym(Cr.Cir.Out, Cr.Cir.exec(Nat.add(f1, f2), Cr.Cir.Stmt.seq{a, c}, st), Cr.Cir.exec(f2, c, x), lg.seq.eq(f1, f2, a, c, st, x, eq, d2)) :
+def lg.seq.next(+f1: Nat, +f2: Nat, +funcs: List<&2, Cr.Cir.Func>, +in_func: Bool, +a: Cr.Cir.Stmt, +c: Cr.Cir.Stmt,
+  +st: Cr.Cir.State, +x: Cr.Cir.State, +b: Nat, -Q: Cr.Cir.State -> Type, -H: U32 -> Cr.Cir.State -> Type,
+  +eq: {Cr.Cir.exec.go(f1, funcs, in_func, a, st) == Cr.Cir.Out.next{x} : Cr.Cir.Out},
+  +d2: {Lg.Out.done(Cr.Cir.exec.go(f2, funcs, in_func, c, x)) == True{} : Bool},
+  ok2: Lg.Ok(Cr.Cir.exec.go(f2, funcs, in_func, c, x), Lg.Lim(x), b, Q, H)) ->
+  Lg.Ok(Cr.Cir.exec.go(Nat.add(f1, f2), funcs, in_func, Cr.Cir.Stmt.seq{a, c}, st), Lg.Lim(st), b, Q, H):
+  %Equal.sym(Cr.Cir.Out, Cr.Cir.exec.go(Nat.add(f1, f2), funcs, in_func, Cr.Cir.Stmt.seq{a, c}, st),
+    Cr.Cir.exec.go(f2, funcs, in_func, c, x), lg.seq.eq(f1, f2, funcs, in_func, a, c, st, x, eq, d2)) :
     Lg.Ok(_, Lg.Lim(st), b, Q, H)
-  %lg.lim.eq(x, st, Lg.frame.fixed(f1, a, st, x, eq)) : Lg.Ok(Cr.Cir.exec(f2, c, x), _, b, Q, H)
+  %lg.lim.eq(x, st, Lg.frame.fixed.go(f1, funcs, in_func, a, st, x, eq)) : Lg.Ok(Cr.Cir.exec.go(f2, funcs, in_func, c, x), _, b, Q, H)
   ok2
 
-def lg.seq.halt(+f1: Nat, +a: Cr.Cir.Stmt, +c: Cr.Cir.Stmt, +st: Cr.Cir.State, +b: Nat, -Q: Cr.Cir.State -> Type,
-  -H: U32 -> Cr.Cir.State -> Type, +k: U32, +x: Cr.Cir.State, +eq: {Cr.Cir.exec(f1, a, st) == Cr.Cir.Out.halt{k, x} : Cr.Cir.Out},
-  ok: H(k, x)) -> Lg.Ok(Cr.Cir.exec(f1, Cr.Cir.Stmt.seq{a, c}, st), Lg.Lim(st), b, Q, H):
-  %Equal.sym(Cr.Cir.Out, Cr.Cir.exec(f1, Cr.Cir.Stmt.seq{a, c}, st), Cr.Cir.exec.then(Cr.Cir.Out.halt{k, x}, t => Cr.Cir.exec(f1, c, t)),
-    lg.seq.stop(f1, a, c, st, Cr.Cir.Out.halt{k, x}, eq)) : Lg.Ok(_, Lg.Lim(st), b, Q, H)
+def lg.seq.halt(+f1: Nat, +funcs: List<&2, Cr.Cir.Func>, +in_func: Bool, +a: Cr.Cir.Stmt, +c: Cr.Cir.Stmt,
+  +st: Cr.Cir.State, +b: Nat, -Q: Cr.Cir.State -> Type, -H: U32 -> Cr.Cir.State -> Type, +k: U32, +x: Cr.Cir.State,
+  +eq: {Cr.Cir.exec.go(f1, funcs, in_func, a, st) == Cr.Cir.Out.halt{k, x} : Cr.Cir.Out}, ok: H(k, x)) ->
+  Lg.Ok(Cr.Cir.exec.go(f1, funcs, in_func, Cr.Cir.Stmt.seq{a, c}, st), Lg.Lim(st), b, Q, H):
+  %Equal.sym(Cr.Cir.Out, Cr.Cir.exec.go(f1, funcs, in_func, Cr.Cir.Stmt.seq{a, c}, st),
+    Cr.Cir.exec.then(Cr.Cir.Out.halt{k, x}, t => Cr.Cir.exec.go(f1, funcs, in_func, c, t)),
+    lg.seq.stop(f1, funcs, in_func, a, c, st, Cr.Cir.Out.halt{k, x}, eq)) : Lg.Ok(_, Lg.Lim(st), b, Q, H)
   ok
 
-def lg.seq.oom(+f1: Nat, +a: Cr.Cir.Stmt, +c: Cr.Cir.Stmt, +st: Cr.Cir.State, +b: Nat, -Q: Cr.Cir.State -> Type,
-  -H: U32 -> Cr.Cir.State -> Type, +eq: {Cr.Cir.exec(f1, a, st) == Cr.Cir.Out.out_of_memory{} : Cr.Cir.Out},
-  +ok: {Nat.is_lt(Lg.Lim(st), b) == True{} : Bool}) -> Lg.Ok(Cr.Cir.exec(f1, Cr.Cir.Stmt.seq{a, c}, st), Lg.Lim(st), b, Q, H):
-  %Equal.sym(Cr.Cir.Out, Cr.Cir.exec(f1, Cr.Cir.Stmt.seq{a, c}, st), Cr.Cir.exec.then(Cr.Cir.Out.out_of_memory{}, t => Cr.Cir.exec(f1, c, t)),
-    lg.seq.stop(f1, a, c, st, Cr.Cir.Out.out_of_memory{}, eq)) : Lg.Ok(_, Lg.Lim(st), b, Q, H)
+def lg.seq.oom(+f1: Nat, +funcs: List<&2, Cr.Cir.Func>, +in_func: Bool, +a: Cr.Cir.Stmt, +c: Cr.Cir.Stmt,
+  +st: Cr.Cir.State, +b: Nat, -Q: Cr.Cir.State -> Type, -H: U32 -> Cr.Cir.State -> Type,
+  +eq: {Cr.Cir.exec.go(f1, funcs, in_func, a, st) == Cr.Cir.Out.out_of_memory{} : Cr.Cir.Out},
+  +ok: {Nat.is_lt(Lg.Lim(st), b) == True{} : Bool}) ->
+  Lg.Ok(Cr.Cir.exec.go(f1, funcs, in_func, Cr.Cir.Stmt.seq{a, c}, st), Lg.Lim(st), b, Q, H):
+  %Equal.sym(Cr.Cir.Out, Cr.Cir.exec.go(f1, funcs, in_func, Cr.Cir.Stmt.seq{a, c}, st),
+    Cr.Cir.exec.then(Cr.Cir.Out.out_of_memory{}, t => Cr.Cir.exec.go(f1, funcs, in_func, c, t)),
+    lg.seq.stop(f1, funcs, in_func, a, c, st, Cr.Cir.Out.out_of_memory{}, eq)) : Lg.Ok(_, Lg.Lim(st), b, Q, H)
   ok
 
-# the next case of tot.seq, with the second part's run ended
-def lg.seq.pair(+f1: Nat, +f2: Nat, +a: Cr.Cir.Stmt, +c: Cr.Cir.Stmt, +st: Cr.Cir.State, +x: Cr.Cir.State, +b: Nat,
-  -Q: Cr.Cir.State -> Type, -H: U32 -> Cr.Cir.State -> Type, +eq: {Cr.Cir.exec(f1, a, st) == Cr.Cir.Out.next{x} : Cr.Cir.Out},
-  p: {Lg.Out.done(Cr.Cir.exec(f2, c, x)) == True{} : Bool} & Lg.Ok(Cr.Cir.exec(f2, c, x), Lg.Lim(x), b, Q, H)) ->
-  Lg.Tot(Cr.Cir.Stmt.seq{a, c}, st, b, Q, H):
+def lg.seq.pair(+f1: Nat, +f2: Nat, +funcs: List<&2, Cr.Cir.Func>, +in_func: Bool, +a: Cr.Cir.Stmt, +c: Cr.Cir.Stmt,
+  +st: Cr.Cir.State, +x: Cr.Cir.State, +b: Nat, -Q: Cr.Cir.State -> Type, -H: U32 -> Cr.Cir.State -> Type,
+  +eq: {Cr.Cir.exec.go(f1, funcs, in_func, a, st) == Cr.Cir.Out.next{x} : Cr.Cir.Out},
+  p: {Lg.Out.done(Cr.Cir.exec.go(f2, funcs, in_func, c, x)) == True{} : Bool} & Lg.Ok(Cr.Cir.exec.go(f2, funcs, in_func, c, x), Lg.Lim(x), b, Q, H)) ->
+  Lg.Tot.go(funcs, in_func, Cr.Cir.Stmt.seq{a, c}, st, b, Q, H):
   match p:
     case Tuple{+d2, ok2}:
-      (Nat.add(f1, f2), lg.seq.next(f1, f2, a, c, st, x, b, Q, H, eq, d2, ok2))
+      (Nat.add(f1, f2), lg.seq.next(f1, f2, funcs, in_func, a, c, st, x, b, Q, H, eq, d2, ok2))
 
-# tot.seq by the outcome o of the first part with its fuel f1
-def lg.seq.go(o: Cr.Cir.Out, +f1: Nat, +a: Cr.Cir.Stmt, +c: Cr.Cir.Stmt, +st: Cr.Cir.State, +b: Nat, -Q: Cr.Cir.State -> Type,
-  -H: U32 -> Cr.Cir.State -> Type, +eq: {Cr.Cir.exec(f1, a, st) == o : Cr.Cir.Out},
-  ok: Lg.Ok(o, Lg.Lim(st), b, x => Lg.Tot(c, x, b, Q, H), H)) -> Lg.Tot(Cr.Cir.Stmt.seq{a, c}, st, b, Q, H):
+def lg.seq.go(o: Cr.Cir.Out, +f1: Nat, +funcs: List<&2, Cr.Cir.Func>, +in_func: Bool, +a: Cr.Cir.Stmt, +c: Cr.Cir.Stmt,
+  +st: Cr.Cir.State, +b: Nat, -Q: Cr.Cir.State -> Type, -H: U32 -> Cr.Cir.State -> Type,
+  +eq: {Cr.Cir.exec.go(f1, funcs, in_func, a, st) == o : Cr.Cir.Out},
+  ok: Lg.Ok(o, Lg.Lim(st), b, x => Lg.Tot.go(funcs, in_func, c, x, b, Q, H), H)) ->
+  Lg.Tot.go(funcs, in_func, Cr.Cir.Stmt.seq{a, c}, st, b, Q, H):
   match o:
     case Cr.Cir.Out.next{+x}:
       match ok:
         case Tuple{+f2, ok2}:
-          lg.seq.pair(f1, f2, a, c, st, x, b, Q, H, eq, lg.ok.done(Cr.Cir.exec(f2, c, x), Lg.Lim(x), b, Q, H, ok2))
+          lg.seq.pair(f1, f2, funcs, in_func, a, c, st, x, b, Q, H, eq,
+            lg.ok.done(Cr.Cir.exec.go(f2, funcs, in_func, c, x), Lg.Lim(x), b, Q, H, ok2))
+    case Cr.Cir.Out.br{_, _}:
+      match ok:
     case Cr.Cir.Out.halt{+k, +x}:
-      (f1, lg.seq.halt(f1, a, c, st, b, Q, H, k, x, eq, ok))
+      (f1, lg.seq.halt(f1, funcs, in_func, a, c, st, b, Q, H, k, x, eq, ok))
     case Cr.Cir.Out.out_of_memory{}:
-      (f1, lg.seq.oom(f1, a, c, st, b, Q, H, eq, ok))
+      (f1, lg.seq.oom(f1, funcs, in_func, a, c, st, b, Q, H, eq, ok))
     case Cr.Cir.Out.trap{}:
       match ok:
     case Cr.Cir.Out.not_done{}:
       match ok:
 
-def Lg.tot.seq(a, c, st, b, Q, H, t):
+def Lg.tot.seq.go(funcs, in_func, a, c, st, b, Q, H, t):
   match t:
     case Tuple{+f1, ok1}:
-      lg.seq.go(Cr.Cir.exec(f1, a, st), f1, a, c, st, b, Q, H, {==}, ok1)
+      lg.seq.go(Cr.Cir.exec.go(f1, funcs, in_func, a, st), f1, funcs, in_func, a, c, st, b, Q, H, {==}, ok1)
 
-# a store's run, once its fuel is known: as Cir.exec.store
+def Lg.tot.seq(a, c, st, b, Q, H, t):
+  Lg.tot.seq.go([], False{}, a, c, st, b, Q, H, t)
+
 def lg.store.go(+f: Nat, +k: Nat, +c: Cr.Cir.Expr, +e: Cr.Cir.Expr, +st: Cr.Cir.State, +i: U32, +v: U32,
   +hc: {Cr.Cir.eval(c, st) == Some{i} : Maybe<&2, U32>}, +he: {Cr.Cir.eval(e, st) == Some{v} : Maybe<&2, U32>},
   +hi: {Lg.St.is_cell(st, i) == True{} : Bool}) ->
   {Cr.Cir.exec.store(k, Cr.Cir.eval(c, st), Cr.Cir.eval(e, st), st) == Cr.Cir.Out.next{Lg.St.store(st, k, i, v)} : Cr.Cir.Out}:
   match st:
-    case Cr.Cir.State{+regs, +cells, +next, +first, +image, +pages, +limit, +input, +out, +outn}:
-      %Equal.sym(Maybe<&2, U32>, Cr.Cir.eval(c, Cr.Cir.State{regs, cells, next, first, image, pages, limit, input, out, outn}), Some{i}, hc) :
-        {Cr.Cir.exec.store(k, _, Cr.Cir.eval(e, Cr.Cir.State{regs, cells, next, first, image, pages, limit, input, out, outn}), Cr.Cir.State{regs, cells, next, first, image, pages, limit, input, out, outn}) == Cr.Cir.Out.next{Lg.St.store(Cr.Cir.State{regs, cells, next, first, image, pages, limit, input, out, outn}, k, i, v)} : Cr.Cir.Out}
-      %Equal.sym(Maybe<&2, U32>, Cr.Cir.eval(e, Cr.Cir.State{regs, cells, next, first, image, pages, limit, input, out, outn}), Some{v}, he) :
-        {Cr.Cir.exec.store(k, Some{i}, _, Cr.Cir.State{regs, cells, next, first, image, pages, limit, input, out, outn}) == Cr.Cir.Out.next{Lg.St.store(Cr.Cir.State{regs, cells, next, first, image, pages, limit, input, out, outn}, k, i, v)} : Cr.Cir.Out}
+    case Cr.Cir.State{+regs, +cells, +free, +next, +first, +image, +pages, +limit, +input, +out, +outn}:
+      +s0 : Cr.Cir.State = Cr.Cir.State{regs, cells, free, next, first, image, pages, limit, input, out, outn}
+      %Equal.sym(Maybe<&2, U32>, Cr.Cir.eval(c, s0), Some{i}, hc) :
+        {Cr.Cir.exec.store(k, _, Cr.Cir.eval(e, s0), s0) == Cr.Cir.Out.next{Lg.St.store(s0, k, i, v)} : Cr.Cir.Out}
+      %Equal.sym(Maybe<&2, U32>, Cr.Cir.eval(e, s0), Some{v}, he) :
+        {Cr.Cir.exec.store(k, Some{i}, _, s0) == Cr.Cir.Out.next{Lg.St.store(s0, k, i, v)} : Cr.Cir.Out}
       %Equal.sym(Bool, Cr.Cir.is_cell(i, image, first, next), True{}, hi) :
-        {Cr.Cir.exec.store.if(_, k, i, v, Cr.Cir.State{regs, cells, next, first, image, pages, limit, input, out, outn}) == Cr.Cir.Out.next{Lg.St.store(Cr.Cir.State{regs, cells, next, first, image, pages, limit, input, out, outn}, k, i, v)} : Cr.Cir.Out}
+        {Cr.Cir.exec.store.if(_, k, i, v, s0) == Cr.Cir.Out.next{Lg.St.store(s0, k, i, v)} : Cr.Cir.Out}
+      {==}
+
+def lg.set.go(+r: Nat, +e: Cr.Cir.Expr, +st: Cr.Cir.State, +v: U32,
+  +he: {Cr.Cir.eval(e, st) == Some{v} : Maybe<&2, U32>}, +hr: {Nat.is_lt(r, Lg.St.nregs(st)) == True{} : Bool}) ->
+  {Cr.Cir.exec.set(r, Cr.Cir.eval(e, st), st) == Cr.Cir.Out.next{Lg.St.set(st, r, v)} : Cr.Cir.Out}:
+  match st:
+    case Cr.Cir.State{+regs, cells, free, next, first, image, pages, limit, input, out, outn}:
+      +s0 : Cr.Cir.State = Cr.Cir.State{regs, cells, free, next, first, image, pages, limit, input, out, outn}
+      %Equal.sym(Maybe<&2, U32>, Cr.Cir.eval(e, s0), Some{v}, he) :
+        {Cr.Cir.exec.set(r, _, s0) == Cr.Cir.Out.next{Lg.St.set(s0, r, v)} : Cr.Cir.Out}
+      %Equal.sym(Bool, Nat.is_lt(r, List.length(&2, U32, regs)), True{}, hr) :
+        {Cr.Cir.exec.set.of(Cr.Cir.regs.set.if(_, regs, r, v), s0) == Cr.Cir.Out.next{Lg.St.set(s0, r, v)} : Cr.Cir.Out}
       {==}
 
 def Lg.exec.set(f, r, e, st, v, he, hr):
   match f:
     case 0n:
-      match st:
-        case Cr.Cir.State{+regs, cells, next, first, image, pages, limit, input, out, outn}:
-          %Equal.sym(Maybe<&2, U32>, Cr.Cir.eval(e, Cr.Cir.State{regs, cells, next, first, image, pages, limit, input, out, outn}), Some{v}, he) :
-            {Cr.Cir.exec.set(r, _, Cr.Cir.State{regs, cells, next, first, image, pages, limit, input, out, outn}) ==
-              Cr.Cir.Out.next{Cr.Cir.State{List.set(&2, U32, regs, r, v), cells, next, first, image, pages, limit, input, out, outn}} : Cr.Cir.Out}
-          %Equal.sym(Bool, Nat.is_lt(r, List.length(&2, U32, regs)), True{}, hr) :
-            {Cr.Cir.exec.set.of(Cr.Cir.regs.set.if(_, regs, r, v), Cr.Cir.State{regs, cells, next, first, image, pages, limit, input, out, outn}) ==
-              Cr.Cir.Out.next{Cr.Cir.State{List.set(&2, U32, regs, r, v), cells, next, first, image, pages, limit, input, out, outn}} : Cr.Cir.Out}
-          {==}
+      lg.set.go(r, e, st, v, he, hr)
     case 1n+p:
-      match st:
-        case Cr.Cir.State{+regs, cells, next, first, image, pages, limit, input, out, outn}:
-          %Equal.sym(Maybe<&2, U32>, Cr.Cir.eval(e, Cr.Cir.State{regs, cells, next, first, image, pages, limit, input, out, outn}), Some{v}, he) :
-            {Cr.Cir.exec.set(r, _, Cr.Cir.State{regs, cells, next, first, image, pages, limit, input, out, outn}) ==
-              Cr.Cir.Out.next{Cr.Cir.State{List.set(&2, U32, regs, r, v), cells, next, first, image, pages, limit, input, out, outn}} : Cr.Cir.Out}
-          %Equal.sym(Bool, Nat.is_lt(r, List.length(&2, U32, regs)), True{}, hr) :
-            {Cr.Cir.exec.set.of(Cr.Cir.regs.set.if(_, regs, r, v), Cr.Cir.State{regs, cells, next, first, image, pages, limit, input, out, outn}) ==
-              Cr.Cir.Out.next{Cr.Cir.State{List.set(&2, U32, regs, r, v), cells, next, first, image, pages, limit, input, out, outn}} : Cr.Cir.Out}
-          {==}
+      lg.set.go(r, e, st, v, he, hr)
 
 def Lg.exec.store(f, k, c, e, st, i, v, hc, he, hi):
   match f:
@@ -1777,8 +2451,6 @@ def lg.Le.trans(+a: Nat, +b: Nat, +c: Nat, h1: lg.Le(a, b), h2: lg.Le(b, c)) -> 
             N.add_assoc(d2, d1, a), Equal.cong(Nat, Nat, z => Nat.add(d2, z), Nat.add(d1, a), b, e1)),
           e2))
 
-def lg.Le.add_r(+a: Nat, +b: Nat) -> lg.Le(a, Nat.add(a, b)):
-  (b, lg.add_comm(b, a))
 
 def lg.Le.add_l(+b: Nat, +a: Nat) -> lg.Le(a, Nat.add(b, a)):
   (b, {==})
@@ -2242,305 +2914,172 @@ def lg.u32.add_ov(+a: U32, +b: U32, +h: {U32.is_ge(U32.add(a, b), b) == False{} 
         lg.Le(N.D(32n, 1n), Nat.add(Word.to_nat(32n, aw), _))
       lg.word.add_ov(32n, aw, bw, lg.u32.rel_lt(U32.add(U32{aw}, U32{bw}), U32{bw}, h))
 
-def lg.at_le(+c: U32) -> lg.Le(U32.to_nat(Cr.Cir.at(c)), Nat.mul(20n, U32.to_nat(c))):
-  h4 = lg.Le.of_N(U32.to_nat(U32.shln(c, 4n)), Nat.mul(16n, U32.to_nat(c)),
+def lg.at_le(+c: U32) -> lg.Le(U32.to_nat(Cr.Cir.at(c)), Nat.mul(16n, U32.to_nat(c))):
+  lg.Le.of_N(U32.to_nat(U32.shln(c, 4n)), Nat.mul(16n, U32.to_nat(c)),
     N.le_rw_r(U32.to_nat(U32.shln(c, 4n)), N.D(4n, U32.to_nat(c)), Nat.mul(16n, U32.to_nat(c)),
       Equal.sym(Nat, Nat.mul(16n, U32.to_nat(c)), N.D(4n, U32.to_nat(c)), N.mul_D(4n, U32.to_nat(c))), lg.u32.shln_le(4n, c)))
-  h2 = lg.Le.of_N(U32.to_nat(U32.shln(c, 2n)), Nat.mul(4n, U32.to_nat(c)),
-    N.le_rw_r(U32.to_nat(U32.shln(c, 2n)), N.D(2n, U32.to_nat(c)), Nat.mul(4n, U32.to_nat(c)),
-      Equal.sym(Nat, Nat.mul(4n, U32.to_nat(c)), N.D(2n, U32.to_nat(c)), N.mul_D(2n, U32.to_nat(c))), lg.u32.shln_le(2n, c)))
-  hsum = lg.Le.add_mono(U32.to_nat(U32.shln(c, 4n)), Nat.mul(16n, U32.to_nat(c)),
-    U32.to_nat(U32.shln(c, 2n)), Nat.mul(4n, U32.to_nat(c)), h4, h2)
-  lg.Le.rw_r(U32.to_nat(Cr.Cir.at(c)), Nat.add(Nat.mul(16n, U32.to_nat(c)), Nat.mul(4n, U32.to_nat(c))), Nat.mul(20n, U32.to_nat(c)),
-    lg.mul_add_l(16n, 4n, U32.to_nat(c)),
-    lg.Le.trans(U32.to_nat(Cr.Cir.at(c)), Nat.add(U32.to_nat(U32.shln(c, 4n)), U32.to_nat(U32.shln(c, 2n))),
-      Nat.add(Nat.mul(16n, U32.to_nat(c)), Nat.mul(4n, U32.to_nat(c))), lg.u32.add_le(U32.shln(c, 4n), U32.shln(c, 2n)), hsum))
 
-# 214748364 = 0x0CCCCCCC: 7 nibbles of 0xC (F,F,T,T) then 4 zero bits
-def lg.c_word(k: Nat, n: Nat) -> Word(n):
+def lg.z_word(k: Nat) -> Word(k):
   match k:
     case 0n:
-      N.ones(n, 0n)
+      WNil{}
     case 1n+p:
-      match n:
-        case 4n+q:
-          WCon{False{}, WCon{False{}, WCon{True{}, WCon{True{}, lg.c_word(p, q)}}}}
-        case 0n:
-          WNil{}
-        case 1n:
-          N.ones(1n, 0n)
-        case 2n:
-          N.ones(2n, 0n)
-        case 3n:
-          N.ones(3n, 0n)
+      WCon{False{}, lg.z_word(p)}
 
-def lg.c_tail() -> Word(31n):
-  WCon{False{}, WCon{True{}, WCon{True{}, lg.c_word(6n, 28n)}}}
-
-def lg.c_lit4() -> {214748364 == U32{lg.c_word(7n, 32n)} : U32}:
-  {==}
-
-def lg.c_lit4b() -> {214748364 == U32{WCon{False{}, lg.c_tail()}} : U32}:
-  {==}
-
-def lg.c_lit5() -> {214748365 == U32{WCon{True{}, lg.c_tail()}} : U32}:
-  {==}
-
-def lg.word.flip0(+p: Nat, +t: Word(p)) ->
-  {Word.to_nat(1n+p, WCon{True{}, t}) == 1n+Word.to_nat(1n+p, WCon{False{}, t}) : Nat}:
-  {==}
-
-def lg.c_214_5() -> {U32.to_nat(214748365) == 1n+U32.to_nat(214748364) : Nat}:
-  %Equal.sym(U32, 214748365, U32{WCon{True{}, lg.c_tail()}}, lg.c_lit5()) :
-    {U32.to_nat(_) == 1n+U32.to_nat(214748364) : Nat}
-  %Equal.sym(Nat, U32.to_nat(U32{WCon{True{}, lg.c_tail()}}), Word.to_nat(32n, WCon{True{}, lg.c_tail()}),
-    N.u32_to_nat(WCon{True{}, lg.c_tail()})) :
-    {_ == 1n+U32.to_nat(214748364) : Nat}
-  %Equal.sym(U32, 214748364, U32{WCon{False{}, lg.c_tail()}}, lg.c_lit4b()) :
-    {Word.to_nat(32n, WCon{True{}, lg.c_tail()}) == 1n+U32.to_nat(_) : Nat}
-  %Equal.sym(Nat, U32.to_nat(U32{WCon{False{}, lg.c_tail()}}), Word.to_nat(32n, WCon{False{}, lg.c_tail()}),
-    N.u32_to_nat(WCon{False{}, lg.c_tail()})) :
-    {Word.to_nat(32n, WCon{True{}, lg.c_tail()}) == 1n+_ : Nat}
-  lg.word.flip0(31n, lg.c_tail())
-
-def lg.mul_double_r(+a: Nat, +x: Nat) -> {Nat.mul(a, Nat.double(x)) == Nat.double(Nat.mul(a, x)) : Nat}:
-  match a:
-    case 0n:
-      {==}
-    case 1n+p:
-      %Equal.sym(Nat, Nat.mul(p, Nat.double(x)), Nat.double(Nat.mul(p, x)), lg.mul_double_r(p, x)) :
-        {Nat.add(Nat.double(x), _) == Nat.double(Nat.add(x, Nat.mul(p, x))) : Nat}
-      Equal.sym(Nat, Nat.double(Nat.add(x, Nat.mul(p, x))), Nat.add(Nat.double(x), Nat.double(Nat.mul(p, x))),
-        N.double_add(x, Nat.mul(p, x)))
-
-def lg.mul_D_r(+a: Nat, +k: Nat, +x: Nat) -> {Nat.mul(a, N.D(k, x)) == N.D(k, Nat.mul(a, x)) : Nat}:
+def lg.z_word_nat(+k: Nat) -> {Word.to_nat(k, lg.z_word(k)) == 0n : Nat}:
   match k:
     case 0n:
       {==}
     case 1n+p:
-      Equal.trans(Nat, Nat.mul(a, Nat.double(N.D(p, x))), Nat.double(Nat.mul(a, N.D(p, x))), Nat.double(N.D(p, Nat.mul(a, x))),
-        lg.mul_double_r(a, N.D(p, x)),
-        Equal.cong(Nat, Nat, z => Nat.double(z), Nat.mul(a, N.D(p, x)), N.D(p, Nat.mul(a, x)), lg.mul_D_r(a, p, x)))
-
-# 5 * (12 + 16*x) + 4 = 16 * (5*x + 4)
-def lg.c_step_alg(+x: Nat) ->
-  {Nat.add(Nat.mul(5n, Nat.double(Nat.double(1n+Nat.double(1n+Nat.double(x))))), 4n) == N.D(4n, Nat.add(Nat.mul(5n, x), 4n)) : Nat}:
-  +e1 = Equal.trans(Nat, Nat.mul(5n, Nat.add(12n, N.D(4n, x))),
-    Nat.add(60n, Nat.mul(5n, N.D(4n, x))), Nat.add(60n, N.D(4n, Nat.mul(5n, x))),
-    lg.mul_add_r(5n, 12n, N.D(4n, x)),
-    Equal.cong(Nat, Nat, z => Nat.add(60n, z), Nat.mul(5n, N.D(4n, x)), N.D(4n, Nat.mul(5n, x)), lg.mul_D_r(5n, 4n, x)))
-  +e2 = Equal.trans(Nat, Nat.add(Nat.add(60n, N.D(4n, Nat.mul(5n, x))), 4n),
-    Nat.add(60n, Nat.add(N.D(4n, Nat.mul(5n, x)), 4n)), Nat.add(N.D(4n, Nat.mul(5n, x)), 64n),
-    N.add_assoc(60n, N.D(4n, Nat.mul(5n, x)), 4n),
-    N.add_swap(60n, N.D(4n, Nat.mul(5n, x)), 4n))
-  +e3 = Equal.sym(Nat, N.D(4n, Nat.add(Nat.mul(5n, x), 4n)), Nat.add(N.D(4n, Nat.mul(5n, x)), 64n),
-    Equal.trans(Nat, N.D(4n, Nat.add(Nat.mul(5n, x), 4n)),
-      Nat.mul(16n, Nat.add(Nat.mul(5n, x), 4n)),
-      Nat.add(N.D(4n, Nat.mul(5n, x)), 64n),
-      Equal.sym(Nat, Nat.mul(16n, Nat.add(Nat.mul(5n, x), 4n)), N.D(4n, Nat.add(Nat.mul(5n, x), 4n)),
-        N.mul_D(4n, Nat.add(Nat.mul(5n, x), 4n))),
-      Equal.trans(Nat, Nat.mul(16n, Nat.add(Nat.mul(5n, x), 4n)),
-        Nat.add(Nat.mul(16n, Nat.mul(5n, x)), 64n),
-        Nat.add(N.D(4n, Nat.mul(5n, x)), 64n),
-        lg.mul_add_r(16n, Nat.mul(5n, x), 4n),
-        Equal.cong(Nat, Nat, z => Nat.add(z, 64n), Nat.mul(16n, Nat.mul(5n, x)), N.D(4n, Nat.mul(5n, x)),
-          N.mul_D(4n, Nat.mul(5n, x))))))
-  Equal.trans(Nat, Nat.add(Nat.mul(5n, Nat.add(12n, N.D(4n, x))), 4n),
-    Nat.add(N.D(4n, Nat.mul(5n, x)), 64n), N.D(4n, Nat.add(Nat.mul(5n, x), 4n)),
-    Equal.trans(Nat, Nat.add(Nat.mul(5n, Nat.add(12n, N.D(4n, x))), 4n),
-      Nat.add(Nat.add(60n, N.D(4n, Nat.mul(5n, x))), 4n), Nat.add(N.D(4n, Nat.mul(5n, x)), 64n),
-      Equal.cong(Nat, Nat, z => Nat.add(z, 4n), Nat.mul(5n, Nat.add(12n, N.D(4n, x))), Nat.add(60n, N.D(4n, Nat.mul(5n, x))), e1),
-      e2), e3)
-
-def lg.c_val(+k: Nat, +n: Nat, +m: Nat, h: N.Le(Nat.mul(k, 4n), n), +hm: {Nat.add(Nat.mul(k, 4n), 2n) == m : Nat}) ->
-  {Nat.add(Nat.mul(5n, Word.to_nat(n, lg.c_word(k, n))), 4n) == N.D(m, 1n) : Nat}:
-  match k:
-    case 0n:
-      %hm : {Nat.add(Nat.mul(5n, Word.to_nat(n, N.ones(n, 0n))), 4n) == N.D(_, 1n) : Nat}
-      %Equal.sym(Nat, Word.to_nat(n, N.ones(n, 0n)), 0n, N.ones_zero(n)) : {Nat.add(Nat.mul(5n, _), 4n) == 4n : Nat}
+      %Equal.sym(Nat, Word.to_nat(p, lg.z_word(p)), 0n, lg.z_word_nat(p)) : {Nat.double(_) == 0n : Nat}
       {==}
-    case 1n+p:
-      match n:
-        case 4n+q:
-          +x = Word.to_nat(q, lg.c_word(p, q))
-          +mp = Nat.add(Nat.mul(p, 4n), 2n)
-          +ih = lg.c_val(p, q, mp, h, {==})
-          Equal.trans(Nat, Nat.add(Nat.mul(5n, Nat.double(Nat.double(1n+Nat.double(1n+Nat.double(x))))), 4n),
-            N.D(4n, N.D(mp, 1n)), N.D(m, 1n),
-            Equal.trans(Nat, Nat.add(Nat.mul(5n, Nat.double(Nat.double(1n+Nat.double(1n+Nat.double(x))))), 4n),
-              N.D(4n, Nat.add(Nat.mul(5n, x), 4n)), N.D(4n, N.D(mp, 1n)),
-              lg.c_step_alg(x),
-              Equal.cong(Nat, Nat, z => N.D(4n, z), Nat.add(Nat.mul(5n, x), 4n), N.D(mp, 1n), ih)),
-            N.D_add(4n, mp, m, 1n, hm))
-        case 0n:
-          Empty.absurd({Nat.add(Nat.mul(5n, Word.to_nat(0n, lg.c_word(1n+p, 0n))), 4n) == N.D(m, 1n) : Nat}, h)
-        case 1n:
-          Empty.absurd({Nat.add(Nat.mul(5n, Word.to_nat(1n, lg.c_word(1n+p, 1n))), 4n) == N.D(m, 1n) : Nat}, h)
-        case 2n:
-          Empty.absurd({Nat.add(Nat.mul(5n, Word.to_nat(2n, lg.c_word(1n+p, 2n))), 4n) == N.D(m, 1n) : Nat}, h)
-        case 3n:
-          Empty.absurd({Nat.add(Nat.mul(5n, Word.to_nat(3n, lg.c_word(1n+p, 3n))), 4n) == N.D(m, 1n) : Nat}, h)
 
-def lg.c_214_val() -> {Nat.add(Nat.mul(5n, U32.to_nat(214748364)), 4n) == N.D(30n, 1n) : Nat}:
-  %Equal.sym(U32, 214748364, U32{lg.c_word(7n, 32n)}, lg.c_lit4()) : {Nat.add(Nat.mul(5n, U32.to_nat(_)), 4n) == N.D(30n, 1n) : Nat}
-  %Equal.sym(Nat, U32.to_nat(U32{lg.c_word(7n, 32n)}), Word.to_nat(32n, lg.c_word(7n, 32n)), N.u32_to_nat(lg.c_word(7n, 32n))) :
-    {Nat.add(Nat.mul(5n, _), 4n) == N.D(30n, 1n) : Nat}
-  lg.c_val(7n, 32n, 30n, Unit{}, {==})
+def lg.p2_word(k: Nat, n: Nat) -> Word(n):
+  match k n:
+    case 0n 0n:
+      WNil{}
+    case 0n 1n+q:
+      WCon{True{}, lg.z_word(q)}
+    case 1n+p 0n:
+      WNil{}
+    case 1n+p 1n+q:
+      WCon{False{}, lg.p2_word(p, q)}
 
-# 5*x + 4 = d30 and 4*d30 = d32 imply 20 * (x + 1) = d32 + 4
-def lg.mul20_214_var(+x: Nat, +d30: Nat, +d32: Nat, +h: {Nat.add(Nat.mul(5n, x), 4n) == d30 : Nat},
-  +hd: {N.D(2n, d30) == d32 : Nat}) -> {Nat.mul(20n, Nat.add(x, 1n)) == Nat.add(d32, 4n) : Nat}:
-  +e1 = Equal.trans(Nat, Nat.mul(20n, Nat.add(x, 1n)), Nat.add(Nat.mul(20n, x), 20n),
-    Nat.add(N.D(2n, Nat.mul(5n, x)), 20n),
-    lg.mul_add_r(20n, x, 1n),
-    Equal.cong(Nat, Nat, z => Nat.add(z, 20n), Nat.mul(20n, x), N.D(2n, Nat.mul(5n, x)),
-      Equal.trans(Nat, Nat.mul(20n, x), Nat.mul(5n, N.D(2n, x)), N.D(2n, Nat.mul(5n, x)),
-        Equal.trans(Nat, Nat.mul(20n, x), Nat.mul(5n, Nat.mul(4n, x)), Nat.mul(5n, N.D(2n, x)),
-          Equal.sym(Nat, Nat.mul(5n, Nat.mul(4n, x)), Nat.mul(20n, x),
-            Equal.trans(Nat, Nat.mul(5n, Nat.mul(4n, x)),
-              Nat.add(Nat.mul(4n, x), Nat.add(Nat.mul(4n, x), Nat.add(Nat.mul(4n, x), Nat.add(Nat.mul(4n, x), Nat.mul(4n, x))))),
-              Nat.mul(20n, x),
-              Equal.cong(Nat, Nat, z => Nat.add(Nat.mul(4n, x), Nat.add(Nat.mul(4n, x), Nat.add(Nat.mul(4n, x), Nat.add(Nat.mul(4n, x), z)))),
-                Nat.add(Nat.mul(4n, x), 0n), Nat.mul(4n, x), N.add_zero(Nat.mul(4n, x))),
-              Equal.trans(Nat, Nat.add(Nat.mul(4n, x), Nat.add(Nat.mul(4n, x), Nat.add(Nat.mul(4n, x), Nat.add(Nat.mul(4n, x), Nat.mul(4n, x))))),
-                Nat.add(Nat.mul(4n, x), Nat.mul(16n, x)), Nat.mul(20n, x),
-                Equal.cong(Nat, Nat, z => Nat.add(Nat.mul(4n, x), z),
-                  Nat.add(Nat.mul(4n, x), Nat.add(Nat.mul(4n, x), Nat.add(Nat.mul(4n, x), Nat.mul(4n, x)))), Nat.mul(16n, x),
-                  Equal.trans(Nat, Nat.add(Nat.mul(4n, x), Nat.add(Nat.mul(4n, x), Nat.add(Nat.mul(4n, x), Nat.mul(4n, x)))),
-                    Nat.add(Nat.mul(4n, x), Nat.mul(12n, x)), Nat.mul(16n, x),
-                    Equal.cong(Nat, Nat, z => Nat.add(Nat.mul(4n, x), z),
-                      Nat.add(Nat.mul(4n, x), Nat.add(Nat.mul(4n, x), Nat.mul(4n, x))), Nat.mul(12n, x),
-                      Equal.trans(Nat, Nat.add(Nat.mul(4n, x), Nat.add(Nat.mul(4n, x), Nat.mul(4n, x))),
-                        Nat.add(Nat.mul(4n, x), Nat.mul(8n, x)), Nat.mul(12n, x),
-                        Equal.cong(Nat, Nat, z => Nat.add(Nat.mul(4n, x), z),
-                          Nat.add(Nat.mul(4n, x), Nat.mul(4n, x)), Nat.mul(8n, x), lg.mul_add_l(4n, 4n, x)),
-                        lg.mul_add_l(4n, 8n, x))),
-                    lg.mul_add_l(4n, 12n, x))),
-                lg.mul_add_l(4n, 16n, x)))),
-          Equal.cong(Nat, Nat, z => Nat.mul(5n, z), Nat.mul(4n, x), N.D(2n, x), N.mul_D(2n, x))),
-        lg.mul_D_r(5n, 2n, x))))
-  +e2 = Equal.trans(Nat, Nat.add(N.D(2n, Nat.mul(5n, x)), 20n),
-    Nat.add(Nat.add(N.D(2n, Nat.mul(5n, x)), 16n), 4n),
-    Nat.add(N.D(2n, Nat.add(Nat.mul(5n, x), 4n)), 4n),
-    Equal.sym(Nat, Nat.add(Nat.add(N.D(2n, Nat.mul(5n, x)), 16n), 4n), Nat.add(N.D(2n, Nat.mul(5n, x)), 20n),
-      N.add_assoc(N.D(2n, Nat.mul(5n, x)), 16n, 4n)),
-    Equal.cong(Nat, Nat, z => Nat.add(z, 4n), Nat.add(N.D(2n, Nat.mul(5n, x)), 16n), N.D(2n, Nat.add(Nat.mul(5n, x), 4n)),
-      Equal.sym(Nat, N.D(2n, Nat.add(Nat.mul(5n, x), 4n)), Nat.add(N.D(2n, Nat.mul(5n, x)), 16n),
-        Equal.trans(Nat, N.D(2n, Nat.add(Nat.mul(5n, x), 4n)), Nat.mul(4n, Nat.add(Nat.mul(5n, x), 4n)),
-          Nat.add(N.D(2n, Nat.mul(5n, x)), 16n),
-          Equal.sym(Nat, Nat.mul(4n, Nat.add(Nat.mul(5n, x), 4n)), N.D(2n, Nat.add(Nat.mul(5n, x), 4n)),
-            N.mul_D(2n, Nat.add(Nat.mul(5n, x), 4n))),
-          Equal.trans(Nat, Nat.mul(4n, Nat.add(Nat.mul(5n, x), 4n)), Nat.add(Nat.mul(4n, Nat.mul(5n, x)), 16n),
-            Nat.add(N.D(2n, Nat.mul(5n, x)), 16n),
-            lg.mul_add_r(4n, Nat.mul(5n, x), 4n),
-            Equal.cong(Nat, Nat, z => Nat.add(z, 16n), Nat.mul(4n, Nat.mul(5n, x)), N.D(2n, Nat.mul(5n, x)),
-              N.mul_D(2n, Nat.mul(5n, x))))))))
-  Equal.trans(Nat, Nat.mul(20n, Nat.add(x, 1n)), Nat.add(N.D(2n, d30), 4n), Nat.add(d32, 4n),
-    Equal.trans(Nat, Nat.mul(20n, Nat.add(x, 1n)), Nat.add(N.D(2n, Nat.add(Nat.mul(5n, x), 4n)), 4n),
-      Nat.add(N.D(2n, d30), 4n),
-      Equal.trans(Nat, Nat.mul(20n, Nat.add(x, 1n)), Nat.add(N.D(2n, Nat.mul(5n, x)), 20n),
-        Nat.add(N.D(2n, Nat.add(Nat.mul(5n, x), 4n)), 4n), e1, e2),
-      Equal.cong(Nat, Nat, z => Nat.add(N.D(2n, z), 4n), Nat.add(Nat.mul(5n, x), 4n), d30, h)),
-    Equal.cong(Nat, Nat, z => Nat.add(z, 4n), N.D(2n, d30), d32, hd))
+def lg.p2_word_nat(+k: Nat, +n: Nat, h: N.Le(1n+k, n)) -> {Word.to_nat(n, lg.p2_word(k, n)) == N.D(k, 1n) : Nat}:
+  match k n:
+    case 0n 0n:
+      Empty.absurd({Word.to_nat(0n, lg.p2_word(0n, 0n)) == N.D(0n, 1n) : Nat}, h)
+    case 0n 1n+q:
+      %Equal.sym(Nat, Word.to_nat(q, lg.z_word(q)), 0n, lg.z_word_nat(q)) : {1n+Nat.double(_) == 1n : Nat}
+      {==}
+    case 1n+p 0n:
+      Empty.absurd({Word.to_nat(0n, lg.p2_word(1n+p, 0n)) == N.D(1n+p, 1n) : Nat}, h)
+    case 1n+p 1n+q:
+      Equal.cong(Nat, Nat, z => Nat.double(z), Word.to_nat(q, lg.p2_word(p, q)), N.D(p, 1n), lg.p2_word_nat(p, q, h))
 
-def lg.mul20_214() -> {Nat.mul(20n, Nat.add(U32.to_nat(214748364), 1n)) == Nat.add(N.D(32n, 1n), 4n) : Nat}:
-  lg.mul20_214_var(U32.to_nat(214748364), N.D(30n, 1n), N.D(32n, 1n), lg.c_214_val(), N.D_add(2n, 30n, 32n, 1n, {==}))
+def lg.p2_lit() -> {268435456 == U32{lg.p2_word(28n, 32n)} : U32}:
+  {==}
 
-def lg.mul20_215_var(+x: Nat, +y: Nat, +d32: Nat, +hxy: {y == 1n+x : Nat},
-  +h20: {Nat.mul(20n, Nat.add(x, 1n)) == Nat.add(d32, 4n) : Nat}) -> {Nat.mul(20n, y) == Nat.add(d32, 4n) : Nat}:
-  +e = Equal.trans(Nat, y, 1n+x, Nat.add(x, 1n), hxy, lg.add_comm(1n, x))
-  Equal.trans(Nat, Nat.mul(20n, y), Nat.mul(20n, Nat.add(x, 1n)), Nat.add(d32, 4n),
-    Equal.cong(Nat, Nat, z => Nat.mul(20n, z), y, Nat.add(x, 1n), e), h20)
+def lg.val_268() -> {U32.to_nat(268435456) == N.D(28n, 1n) : Nat}:
+  %Equal.sym(U32, 268435456, U32{lg.p2_word(28n, 32n)}, lg.p2_lit()) : {U32.to_nat(_) == N.D(28n, 1n) : Nat}
+  %Equal.sym(Nat, U32.to_nat(U32{lg.p2_word(28n, 32n)}), Word.to_nat(32n, lg.p2_word(28n, 32n)), N.u32_to_nat(lg.p2_word(28n, 32n))) :
+    {_ == N.D(28n, 1n) : Nat}
+  lg.p2_word_nat(28n, 32n, Unit{})
 
-def lg.mul20_215() -> {Nat.mul(20n, U32.to_nat(214748365)) == Nat.add(N.D(32n, 1n), 4n) : Nat}:
-  lg.mul20_215_var(U32.to_nat(214748364), U32.to_nat(214748365), N.D(32n, 1n), lg.c_214_5(), lg.mul20_214())
+def lg.mul16_268_var(+x: Nat, +d28: Nat, +d32: Nat, +hx: {x == d28 : Nat}, +hd: {N.D(4n, d28) == d32 : Nat}) ->
+  {Nat.mul(16n, x) == d32 : Nat}:
+  Equal.trans(Nat, Nat.mul(16n, x), N.D(4n, x), d32, N.mul_D(4n, x),
+    Equal.trans(Nat, N.D(4n, x), N.D(4n, d28), d32, Equal.cong(Nat, Nat, z => N.D(4n, z), x, d28, hx), hd))
 
-def lg.lt_via_d32(+a: Nat, +d: Nat, +y: Nat, +z: Nat, h1: lg.Le(a, d), h2: lg.Le(y, z),
-  +ey: {y == Nat.add(d, 4n) : Nat}) -> lg.Le(1n+a, z):
-  h4 = lg.Le.rw_r(1n+d, Nat.add(3n, 1n+d), Nat.add(d, 4n),
-    Equal.trans(Nat, Nat.add(3n, 1n+d), 4n+d, Nat.add(d, 4n),
-      Equal.cong(Nat, Nat, u => 3n+u, 1n+d, 1n+d, {==}), lg.add_comm(4n, d)),
-    (3n, {==}))
-  lg.Le.trans(1n+a, y, z,
-    lg.Le.rw_r(1n+a, Nat.add(d, 4n), y, Equal.sym(Nat, y, Nat.add(d, 4n), ey),
-      lg.Le.trans(1n+a, 1n+d, Nat.add(d, 4n), lg.Le.succ_both(a, d, h1), h4)),
-    h2)
+def lg.mul16_268() -> {Nat.mul(16n, U32.to_nat(268435456)) == N.D(32n, 1n) : Nat}:
+  lg.mul16_268_var(U32.to_nat(268435456), N.D(28n, 1n), N.D(32n, 1n), lg.val_268(), N.D_add(4n, 28n, 32n, 1n, {==}))
 
-# alloc: either next{St.alloc(st, r, p)} or out_of_memory below 20 * (next + 1)
-def lg.alloc.of(ps: Maybe<&2, U32>, +r: Nat, +regs: List<&2, U32>, +cells: Cr.Cir.Cells, +next: U32, +first: U32,
-  +image: U32, +pages: U32, +limit: U32, +input: List<&2, Word(8n)>, +out: List<&2, Word(8n)>, +outn: U32,
+# bump alloc / make.bump: either next{St.make.bump(st, r, init, p)} or out_of_memory below 16 * (next + 1)
+def lg.alloc.of(ps: Maybe<&2, U32>, +r: Nat, +init: Cr.Cir.Cell, +regs: List<&2, U32>, +cells: Cr.Cir.Cells, +free: U32,
+  +next: U32, +first: U32, +image: U32, +pages: U32, +limit: U32, +input: List<&2, Word(8n)>, +out: List<&2, Word(8n)>, +outn: U32,
   +hr: {Nat.is_lt(r, List.length(&2, U32, regs)) == True{} : Bool},
-  +eps: {Cr.Cir.room(U32.add(Cr.Cir.at(next), 19), pages, limit) == ps : Maybe<&2, U32>}) ->
-  Or(&p:U32 -> {Cr.Cir.exec.bump.of(r, next, Cr.Cir.State{regs, cells, next, first, image, pages, limit, input, out, outn}, ps) ==
-      Cr.Cir.Out.next{Lg.St.alloc(Cr.Cir.State{regs, cells, next, first, image, pages, limit, input, out, outn}, r, p)} : Cr.Cir.Out},
-    {Cr.Cir.exec.bump.of(r, next, Cr.Cir.State{regs, cells, next, first, image, pages, limit, input, out, outn}, ps) == Cr.Cir.Out.out_of_memory{} : Cr.Cir.Out} &
-    {Nat.is_lt(N.D(16n, U32.to_nat(Wa.Wasm.min(limit, 65536))), Nat.mul(20n, Nat.add(U32.to_nat(next), 1n))) == True{} : Bool}):
+  +eps: {Cr.Cir.room(U32.add(Cr.Cir.at(next), 15), pages, limit) == ps : Maybe<&2, U32>}) ->
+  Or(&p:U32 -> {Cr.Cir.exec.bump.of(r, init, next, Cr.Cir.State{regs, cells, free, next, first, image, pages, limit, input, out, outn}, ps) ==
+      Cr.Cir.Out.next{Lg.St.make.bump(Cr.Cir.State{regs, cells, free, next, first, image, pages, limit, input, out, outn}, r, init, p)} : Cr.Cir.Out},
+    {Cr.Cir.exec.bump.of(r, init, next, Cr.Cir.State{regs, cells, free, next, first, image, pages, limit, input, out, outn}, ps) == Cr.Cir.Out.out_of_memory{} : Cr.Cir.Out} &
+    {Nat.is_lt(N.D(16n, U32.to_nat(Wa.Wasm.min(limit, 65536))), Nat.mul(16n, Nat.add(U32.to_nat(next), 1n))) == True{} : Bool}):
   match ps:
     case Some{+p}:
       Inl{(p,
         (%Equal.sym(Bool, Nat.is_lt(r, List.length(&2, U32, regs)), True{}, hr) :
           {Cr.Cir.exec.set.of(Cr.Cir.regs.set.if(_, regs, r, next),
-            Cr.Cir.State{regs, Cr.Cir.Cells.set(cells, next, Cr.Cir.Cell.zero()), U32.inc(next), first, image, p, limit, input, out, outn}) ==
-            Cr.Cir.Out.next{Lg.St.alloc(Cr.Cir.State{regs, cells, next, first, image, pages, limit, input, out, outn}, r, p)} : Cr.Cir.Out};
+            Cr.Cir.State{regs, Cr.Cir.Cells.set(cells, next, init), 0, U32.inc(next), first, image, p, limit, input, out, outn}) ==
+            Cr.Cir.Out.next{Lg.St.make.bump(Cr.Cir.State{regs, cells, free, next, first, image, pages, limit, input, out, outn}, r, init, p)} : Cr.Cir.Out};
           {==}))}
     case None{}:
-      h1 = lg.room.none(U32.add(Cr.Cir.at(next), 19), pages, limit, eps)
-      h2 = lg.Le.trans(N.D(16n, U32.to_nat(Wa.Wasm.min(limit, 65536))), U32.to_nat(U32.add(Cr.Cir.at(next), 19)),
-        Nat.add(U32.to_nat(Cr.Cir.at(next)), 19n), h1, lg.u32.add_le(Cr.Cir.at(next), 19))
-      h3 = lg.Le.trans(N.D(16n, U32.to_nat(Wa.Wasm.min(limit, 65536))), Nat.add(U32.to_nat(Cr.Cir.at(next)), 19n),
-        Nat.add(Nat.mul(20n, U32.to_nat(next)), 19n), h2,
-        lg.Le.add_mono(U32.to_nat(Cr.Cir.at(next)), Nat.mul(20n, U32.to_nat(next)), 19n, 19n, lg.at_le(next), lg.Le.refl(19n)))
-      +e20 = Equal.trans(Nat, 1n+Nat.add(Nat.mul(20n, U32.to_nat(next)), 19n),
-        Nat.add(Nat.mul(20n, U32.to_nat(next)), 20n),
-        Nat.mul(20n, Nat.add(U32.to_nat(next), 1n)),
-        Equal.sym(Nat, Nat.add(Nat.mul(20n, U32.to_nat(next)), 20n), 1n+Nat.add(Nat.mul(20n, U32.to_nat(next)), 19n),
-          N.add_succ_r(Nat.mul(20n, U32.to_nat(next)), 19n)),
-        Equal.sym(Nat, Nat.mul(20n, Nat.add(U32.to_nat(next), 1n)), Nat.add(Nat.mul(20n, U32.to_nat(next)), 20n),
-          lg.mul_add_r(20n, U32.to_nat(next), 1n)))
+      h1 = lg.room.none(U32.add(Cr.Cir.at(next), 15), pages, limit, eps)
+      h2 = lg.Le.trans(N.D(16n, U32.to_nat(Wa.Wasm.min(limit, 65536))), U32.to_nat(U32.add(Cr.Cir.at(next), 15)),
+        Nat.add(U32.to_nat(Cr.Cir.at(next)), 15n), h1, lg.u32.add_le(Cr.Cir.at(next), 15))
+      h3 = lg.Le.trans(N.D(16n, U32.to_nat(Wa.Wasm.min(limit, 65536))), Nat.add(U32.to_nat(Cr.Cir.at(next)), 15n),
+        Nat.add(Nat.mul(16n, U32.to_nat(next)), 15n), h2,
+        lg.Le.add_mono(U32.to_nat(Cr.Cir.at(next)), Nat.mul(16n, U32.to_nat(next)), 15n, 15n, lg.at_le(next), lg.Le.refl(15n)))
+      +e16 = Equal.trans(Nat, 1n+Nat.add(Nat.mul(16n, U32.to_nat(next)), 15n),
+        Nat.add(Nat.mul(16n, U32.to_nat(next)), 16n),
+        Nat.mul(16n, Nat.add(U32.to_nat(next), 1n)),
+        Equal.sym(Nat, Nat.add(Nat.mul(16n, U32.to_nat(next)), 16n), 1n+Nat.add(Nat.mul(16n, U32.to_nat(next)), 15n),
+          N.add_succ_r(Nat.mul(16n, U32.to_nat(next)), 15n)),
+        Equal.sym(Nat, Nat.mul(16n, Nat.add(U32.to_nat(next), 1n)), Nat.add(Nat.mul(16n, U32.to_nat(next)), 16n),
+          lg.mul_add_r(16n, U32.to_nat(next), 1n)))
       hlt = lg.Le.rw_r(1n+N.D(16n, U32.to_nat(Wa.Wasm.min(limit, 65536))),
-        1n+Nat.add(Nat.mul(20n, U32.to_nat(next)), 19n), Nat.mul(20n, Nat.add(U32.to_nat(next), 1n)), e20,
-        lg.Le.succ_both(N.D(16n, U32.to_nat(Wa.Wasm.min(limit, 65536))), Nat.add(Nat.mul(20n, U32.to_nat(next)), 19n), h3))
-      Inr{({==}, lg.Le.to_lt(N.D(16n, U32.to_nat(Wa.Wasm.min(limit, 65536))), Nat.mul(20n, Nat.add(U32.to_nat(next), 1n)), hlt))}
+        1n+Nat.add(Nat.mul(16n, U32.to_nat(next)), 15n), Nat.mul(16n, Nat.add(U32.to_nat(next), 1n)), e16,
+        lg.Le.succ_both(N.D(16n, U32.to_nat(Wa.Wasm.min(limit, 65536))), Nat.add(Nat.mul(16n, U32.to_nat(next)), 15n), h3))
+      Inr{({==}, lg.Le.to_lt(N.D(16n, U32.to_nat(Wa.Wasm.min(limit, 65536))), Nat.mul(16n, Nat.add(U32.to_nat(next), 1n)), hlt))}
 
-def lg.alloc.bump(fits: Bool, +r: Nat, +regs: List<&2, U32>, +cells: Cr.Cir.Cells, +next: U32, +first: U32,
-  +image: U32, +pages: U32, +limit: U32, +input: List<&2, Word(8n)>, +out: List<&2, Word(8n)>, +outn: U32,
+def lg.alloc.bump(fits: Bool, +r: Nat, +init: Cr.Cir.Cell, +regs: List<&2, U32>, +cells: Cr.Cir.Cells, +free: U32,
+  +next: U32, +first: U32, +image: U32, +pages: U32, +limit: U32, +input: List<&2, Word(8n)>, +out: List<&2, Word(8n)>, +outn: U32,
   +hr: {Nat.is_lt(r, List.length(&2, U32, regs)) == True{} : Bool},
-  +hf: {U32.is_lt(next, 214748364) == fits : Bool}) ->
-  Or(&p:U32 -> {Cr.Cir.exec.bump.if(fits, r, next, pages, limit, Cr.Cir.State{regs, cells, next, first, image, pages, limit, input, out, outn}) ==
-      Cr.Cir.Out.next{Lg.St.alloc(Cr.Cir.State{regs, cells, next, first, image, pages, limit, input, out, outn}, r, p)} : Cr.Cir.Out},
-    {Cr.Cir.exec.bump.if(fits, r, next, pages, limit, Cr.Cir.State{regs, cells, next, first, image, pages, limit, input, out, outn}) == Cr.Cir.Out.out_of_memory{} : Cr.Cir.Out} &
-    {Nat.is_lt(N.D(16n, U32.to_nat(Wa.Wasm.min(limit, 65536))), Nat.mul(20n, Nat.add(U32.to_nat(next), 1n))) == True{} : Bool}):
+  +hf: {U32.is_lt(next, 268435456) == fits : Bool}) ->
+  Or(&p:U32 -> {Cr.Cir.exec.bump.if(fits, r, init, next, pages, limit, Cr.Cir.State{regs, cells, free, next, first, image, pages, limit, input, out, outn}) ==
+      Cr.Cir.Out.next{Lg.St.make.bump(Cr.Cir.State{regs, cells, free, next, first, image, pages, limit, input, out, outn}, r, init, p)} : Cr.Cir.Out},
+    {Cr.Cir.exec.bump.if(fits, r, init, next, pages, limit, Cr.Cir.State{regs, cells, free, next, first, image, pages, limit, input, out, outn}) == Cr.Cir.Out.out_of_memory{} : Cr.Cir.Out} &
+    {Nat.is_lt(N.D(16n, U32.to_nat(Wa.Wasm.min(limit, 65536))), Nat.mul(16n, Nat.add(U32.to_nat(next), 1n))) == True{} : Bool}):
   match fits:
     case True{}:
-      lg.alloc.of(Cr.Cir.room(U32.add(Cr.Cir.at(next), 19), pages, limit), r, regs, cells, next, first, image, pages, limit, input, out, outn, hr, {==})
+      lg.alloc.of(Cr.Cir.room(U32.add(Cr.Cir.at(next), 15), pages, limit), r, init, regs, cells, free, next, first, image, pages, limit, input, out, outn, hr, {==})
     case False{}:
-      h2 = lg.Le.mul_mono_r(20n, Nat.add(U32.to_nat(214748364), 1n), Nat.add(U32.to_nat(next), 1n),
-        lg.Le.add_mono(U32.to_nat(214748364), U32.to_nat(next), 1n, 1n, lg.u32.rel_ge(next, 214748364, hf), lg.Le.refl(1n)))
-      hlt = lg.lt_via_d32(N.D(16n, U32.to_nat(Wa.Wasm.min(limit, 65536))), N.D(32n, 1n),
-        Nat.mul(20n, Nat.add(U32.to_nat(214748364), 1n)), Nat.mul(20n, Nat.add(U32.to_nat(next), 1n)),
-        lg.lim_le_d32(limit), h2, lg.mul20_214())
-      Inr{({==}, lg.Le.to_lt(N.D(16n, U32.to_nat(Wa.Wasm.min(limit, 65536))), Nat.mul(20n, Nat.add(U32.to_nat(next), 1n)), hlt))}
+      h1 = lg.Le.rw_l(Nat.mul(16n, U32.to_nat(268435456)), N.D(32n, 1n), Nat.mul(16n, U32.to_nat(next)), lg.mul16_268(),
+        lg.Le.mul_mono_r(16n, U32.to_nat(268435456), U32.to_nat(next), lg.u32.rel_ge(next, 268435456, hf)))
+      h2 = lg.Le.trans(N.D(16n, U32.to_nat(Wa.Wasm.min(limit, 65536))), N.D(32n, 1n), Nat.mul(16n, U32.to_nat(next)),
+        lg.lim_le_d32(limit), h1)
+      h3 = lg.Le.rw_r(1n+Nat.mul(16n, U32.to_nat(next)), Nat.add(15n, 1n+Nat.mul(16n, U32.to_nat(next))),
+        Nat.mul(16n, Nat.add(U32.to_nat(next), 1n)),
+        Equal.trans(Nat, Nat.add(15n, 1n+Nat.mul(16n, U32.to_nat(next))), Nat.add(Nat.mul(16n, U32.to_nat(next)), 16n),
+          Nat.mul(16n, Nat.add(U32.to_nat(next), 1n)),
+          Equal.trans(Nat, Nat.add(15n, 1n+Nat.mul(16n, U32.to_nat(next))), Nat.add(16n, Nat.mul(16n, U32.to_nat(next))),
+            Nat.add(Nat.mul(16n, U32.to_nat(next)), 16n),
+            N.add_succ_r(15n, Nat.mul(16n, U32.to_nat(next))), lg.add_comm(16n, Nat.mul(16n, U32.to_nat(next)))),
+          Equal.sym(Nat, Nat.mul(16n, Nat.add(U32.to_nat(next), 1n)), Nat.add(Nat.mul(16n, U32.to_nat(next)), 16n),
+            lg.mul_add_r(16n, U32.to_nat(next), 1n))),
+        (15n, {==}))
+      hlt = lg.Le.trans(1n+N.D(16n, U32.to_nat(Wa.Wasm.min(limit, 65536))), 1n+Nat.mul(16n, U32.to_nat(next)),
+        Nat.mul(16n, Nat.add(U32.to_nat(next), 1n)),
+        lg.Le.succ_both(N.D(16n, U32.to_nat(Wa.Wasm.min(limit, 65536))), Nat.mul(16n, U32.to_nat(next)), h2), h3)
+      Inr{({==}, lg.Le.to_lt(N.D(16n, U32.to_nat(Wa.Wasm.min(limit, 65536))), Nat.mul(16n, Nat.add(U32.to_nat(next), 1n)), hlt))}
+
+def lg.take.bump(+r: Nat, +init: Cr.Cir.Cell, -ri: Maybe<&2, Cr.Cir.Cell>, +st: Cr.Cir.State,
+  +hr: {Nat.is_lt(r, Lg.St.nregs(st)) == True{} : Bool}, +hf: {Lg.St.free(st) == 0 : U32},
+  +hn: {U32.is_zero(Lg.St.next(st)) == False{} : Bool}, +ho: {Lg.St.outn(st) == 0 : U32}) ->
+  Or(&p:U32 -> {Cr.Cir.exec.take(U32.is_zero(Lg.St.free(st)), r, init, ri, st) == Cr.Cir.Out.next{Lg.St.make.bump(st, r, init, p)} : Cr.Cir.Out},
+    {Cr.Cir.exec.take(U32.is_zero(Lg.St.free(st)), r, init, ri, st) == Cr.Cir.Out.out_of_memory{} : Cr.Cir.Out} &
+    {Nat.is_lt(Lg.Lim(st), Nat.mul(16n, Nat.add(U32.to_nat(Lg.St.next(st)), 1n))) == True{} : Bool}):
+  match st:
+    case Cr.Cir.State{+regs, +cells, +free, +next, +first, +image, +pages, +limit, +input, +out, +outn}:
+      +s0 : Cr.Cir.State = Cr.Cir.State{regs, cells, free, next, first, image, pages, limit, input, out, outn}
+      %Equal.sym(U32, free, 0, hf) :
+        Or(&p:U32 -> {Cr.Cir.exec.take(U32.is_zero(_), r, init, ri, s0) == Cr.Cir.Out.next{Lg.St.make.bump(s0, r, init, p)} : Cr.Cir.Out},
+          {Cr.Cir.exec.take(U32.is_zero(_), r, init, ri, s0) == Cr.Cir.Out.out_of_memory{} : Cr.Cir.Out} &
+          {Nat.is_lt(N.D(16n, U32.to_nat(Wa.Wasm.min(limit, 65536))), Nat.mul(16n, Nat.add(U32.to_nat(next), 1n))) == True{} : Bool})
+      %Equal.sym(U32, outn, 0, ho) :
+        Or(&p:U32 -> {Cr.Cir.exec.bump(U32.is_zero(_) && Bool.not(U32.is_zero(next)), r, init, s0) == Cr.Cir.Out.next{Lg.St.make.bump(s0, r, init, p)} : Cr.Cir.Out},
+          {Cr.Cir.exec.bump(U32.is_zero(_) && Bool.not(U32.is_zero(next)), r, init, s0) == Cr.Cir.Out.out_of_memory{} : Cr.Cir.Out} &
+          {Nat.is_lt(N.D(16n, U32.to_nat(Wa.Wasm.min(limit, 65536))), Nat.mul(16n, Nat.add(U32.to_nat(next), 1n))) == True{} : Bool})
+      %Equal.sym(Bool, U32.is_zero(next), False{}, hn) :
+        Or(&p:U32 -> {Cr.Cir.exec.bump(Bool.not(_), r, init, s0) == Cr.Cir.Out.next{Lg.St.make.bump(s0, r, init, p)} : Cr.Cir.Out},
+          {Cr.Cir.exec.bump(Bool.not(_), r, init, s0) == Cr.Cir.Out.out_of_memory{} : Cr.Cir.Out} &
+          {Nat.is_lt(N.D(16n, U32.to_nat(Wa.Wasm.min(limit, 65536))), Nat.mul(16n, Nat.add(U32.to_nat(next), 1n))) == True{} : Bool})
+      lg.alloc.bump(U32.is_lt(next, 268435456), r, init, regs, cells, free, next, first, image, pages, limit, input, out, outn, hr, {==})
 
 def lg.exec.alloc_go(+r: Nat, +st: Cr.Cir.State, +hr: {Nat.is_lt(r, Lg.St.nregs(st)) == True{} : Bool},
-  +ho: {Lg.St.outn(st) == 0 : U32}) ->
+  +hf: {Lg.St.free(st) == 0 : U32}, +hn: {U32.is_zero(Lg.St.next(st)) == False{} : Bool}, +ho: {Lg.St.outn(st) == 0 : U32}) ->
   Or(&p:U32 -> {Cr.Cir.exec.alloc(r, st) == Cr.Cir.Out.next{Lg.St.alloc(st, r, p)} : Cr.Cir.Out},
     {Cr.Cir.exec.alloc(r, st) == Cr.Cir.Out.out_of_memory{} : Cr.Cir.Out} &
-    {Nat.is_lt(Lg.Lim(st), Nat.mul(20n, Nat.add(U32.to_nat(Lg.St.next(st)), 1n))) == True{} : Bool}):
+    {Nat.is_lt(Lg.Lim(st), Nat.mul(16n, Nat.add(U32.to_nat(Lg.St.next(st)), 1n))) == True{} : Bool}):
   match st:
-    case Cr.Cir.State{+regs, +cells, +next, +first, +image, +pages, +limit, +input, +out, +outn}:
-      %Equal.sym(U32, outn, 0, ho) :
-        Or(&p:U32 -> {Cr.Cir.exec.alloc.if(U32.is_zero(_), r, Cr.Cir.State{regs, cells, next, first, image, pages, limit, input, out, outn}) ==
-            Cr.Cir.Out.next{Lg.St.alloc(Cr.Cir.State{regs, cells, next, first, image, pages, limit, input, out, outn}, r, p)} : Cr.Cir.Out},
-          {Cr.Cir.exec.alloc.if(U32.is_zero(_), r, Cr.Cir.State{regs, cells, next, first, image, pages, limit, input, out, outn}) == Cr.Cir.Out.out_of_memory{} : Cr.Cir.Out} &
-          {Nat.is_lt(N.D(16n, U32.to_nat(Wa.Wasm.min(limit, 65536))), Nat.mul(20n, Nat.add(U32.to_nat(next), 1n))) == True{} : Bool})
-      lg.alloc.bump(U32.is_lt(next, 214748364), r, regs, cells, next, first, image, pages, limit, input, out, outn, hr, {==})
+    case Cr.Cir.State{+regs, +cells, +free, +next, +first, +image, +pages, +limit, +input, +out, +outn}:
+      lg.take.bump(r, Cr.Cir.Cell.zero(), None{},
+        Cr.Cir.State{regs, cells, free, next, first, image, pages, limit, input, out, outn}, hr, hf, hn, ho)
 
-def Lg.exec.alloc(f, r, st, hr, ho):
+def Lg.exec.alloc(f, r, st, hr, hf, hn, ho):
   match f:
     case 0n:
-      lg.exec.alloc_go(r, st, hr, ho)
+      lg.exec.alloc_go(r, st, hr, hf, hn, ho)
     case 1n+p:
-      lg.exec.alloc_go(r, st, hr, ho)
+      lg.exec.alloc_go(r, st, hr, hf, hn, ho)
 
 def Lg.wp.set(r, e, st, b, K, H, v, he, hr, q):
   %Equal.sym(Cr.Cir.Out, Cr.Cir.exec(0n, Cr.Cir.Stmt.set{r, e}, st), Cr.Cir.Out.next{Lg.St.set(st, r, v)}, Lg.exec.set(0n, r, e, st, v, he, hr)) :
@@ -2552,56 +3091,128 @@ def Lg.wp.store(k, c, e, st, b, K, H, i, v, hc, he, hi, q):
     Lg.WP.ok(_, Lg.Lim(st), b, K, H)
   q
 
-def lg.Alloc.ok(r: Nat, st: Cr.Cir.State) -> Type:
-  &p:U32 -> {Cr.Cir.exec(0n, Cr.Cir.Stmt.alloc{r}, st) == Cr.Cir.Out.next{Lg.St.alloc(st, r, p)} : Cr.Cir.Out}
-
-def lg.wp.alloc_next(+r: Nat, +st: Cr.Cir.State, +b: Nat,
+def lg.wp.bump_next(+o: Cr.Cir.Out, +r: Nat, +init: Cr.Cir.Cell, +st: Cr.Cir.State, +b: Nat,
   -K: (U32 -> Cr.Cir.State -> Type) -> Cr.Cir.State -> Type, -H: U32 -> Cr.Cir.State -> Type,
-  q: @+p: U32 -> K(H, Lg.St.alloc(st, r, p)), t: lg.Alloc.ok(r, st)) ->
-  Lg.WP(Cr.Cir.Stmt.alloc{r}, b, K, H, st):
+  q: @+p: U32 -> K(H, Lg.St.make.bump(st, r, init, p)),
+  t: &p:U32 -> {o == Cr.Cir.Out.next{Lg.St.make.bump(st, r, init, p)} : Cr.Cir.Out}) ->
+  Lg.WP.ok(o, Lg.Lim(st), b, K, H):
   match t:
     case Tuple{+p, eq}:
-      %Equal.sym(Cr.Cir.Out, Cr.Cir.exec(0n, Cr.Cir.Stmt.alloc{r}, st), Cr.Cir.Out.next{Lg.St.alloc(st, r, p)}, eq) :
-        Lg.WP.ok(_, Lg.Lim(st), b, K, H)
+      %Equal.sym(Cr.Cir.Out, o, Cr.Cir.Out.next{Lg.St.make.bump(st, r, init, p)}, eq) : Lg.WP.ok(_, Lg.Lim(st), b, K, H)
       q(p)
 
-def lg.wp.alloc_oom(+r: Nat, +st: Cr.Cir.State, +b: Nat,
+def lg.wp.bump_oom(+o: Cr.Cir.Out, +st: Cr.Cir.State, +b: Nat,
   -K: (U32 -> Cr.Cir.State -> Type) -> Cr.Cir.State -> Type, -H: U32 -> Cr.Cir.State -> Type,
-  +hb: {Nat.is_le(Nat.mul(20n, Nat.add(U32.to_nat(Lg.St.next(st)), 1n)), b) == True{} : Bool},
-  t: {Cr.Cir.exec(0n, Cr.Cir.Stmt.alloc{r}, st) == Cr.Cir.Out.out_of_memory{} : Cr.Cir.Out} &
-    {Nat.is_lt(Lg.Lim(st), Nat.mul(20n, Nat.add(U32.to_nat(Lg.St.next(st)), 1n))) == True{} : Bool}) ->
-  Lg.WP(Cr.Cir.Stmt.alloc{r}, b, K, H, st):
+  +hb: {Nat.is_le(Nat.mul(16n, Nat.add(U32.to_nat(Lg.St.next(st)), 1n)), b) == True{} : Bool},
+  t: {o == Cr.Cir.Out.out_of_memory{} : Cr.Cir.Out} &
+    {Nat.is_lt(Lg.Lim(st), Nat.mul(16n, Nat.add(U32.to_nat(Lg.St.next(st)), 1n))) == True{} : Bool}) ->
+  Lg.WP.ok(o, Lg.Lim(st), b, K, H):
   match t:
     case Tuple{eq, hlt}:
-      %Equal.sym(Cr.Cir.Out, Cr.Cir.exec(0n, Cr.Cir.Stmt.alloc{r}, st), Cr.Cir.Out.out_of_memory{}, eq) :
-        Lg.WP.ok(_, Lg.Lim(st), b, K, H)
-      lg.lt_le(Lg.Lim(st), Nat.mul(20n, Nat.add(U32.to_nat(Lg.St.next(st)), 1n)), b, hlt, hb)
+      %Equal.sym(Cr.Cir.Out, o, Cr.Cir.Out.out_of_memory{}, eq) : Lg.WP.ok(_, Lg.Lim(st), b, K, H)
+      lg.lt_le(Lg.Lim(st), Nat.mul(16n, Nat.add(U32.to_nat(Lg.St.next(st)), 1n)), b, hlt, hb)
 
-def lg.wp.alloc_go(+r: Nat, +st: Cr.Cir.State, +b: Nat,
+def lg.wp.bump_go(+o: Cr.Cir.Out, +r: Nat, +init: Cr.Cir.Cell, +st: Cr.Cir.State, +b: Nat,
   -K: (U32 -> Cr.Cir.State -> Type) -> Cr.Cir.State -> Type, -H: U32 -> Cr.Cir.State -> Type,
-  +hb: {Nat.is_le(Nat.mul(20n, Nat.add(U32.to_nat(Lg.St.next(st)), 1n)), b) == True{} : Bool},
-  q: @+p: U32 -> K(H, Lg.St.alloc(st, r, p)),
-  or: Or(lg.Alloc.ok(r, st),
-    {Cr.Cir.exec(0n, Cr.Cir.Stmt.alloc{r}, st) == Cr.Cir.Out.out_of_memory{} : Cr.Cir.Out} &
-    {Nat.is_lt(Lg.Lim(st), Nat.mul(20n, Nat.add(U32.to_nat(Lg.St.next(st)), 1n))) == True{} : Bool})) ->
-  Lg.WP(Cr.Cir.Stmt.alloc{r}, b, K, H, st):
+  +hb: {Nat.is_le(Nat.mul(16n, Nat.add(U32.to_nat(Lg.St.next(st)), 1n)), b) == True{} : Bool},
+  q: @+p: U32 -> K(H, Lg.St.make.bump(st, r, init, p)),
+  or: Or(&p:U32 -> {o == Cr.Cir.Out.next{Lg.St.make.bump(st, r, init, p)} : Cr.Cir.Out},
+    {o == Cr.Cir.Out.out_of_memory{} : Cr.Cir.Out} &
+    {Nat.is_lt(Lg.Lim(st), Nat.mul(16n, Nat.add(U32.to_nat(Lg.St.next(st)), 1n))) == True{} : Bool})) ->
+  Lg.WP.ok(o, Lg.Lim(st), b, K, H):
   match or:
     case Inl{t}:
-      lg.wp.alloc_next(r, st, b, K, H, q, t)
+      lg.wp.bump_next(o, r, init, st, b, K, H, q, t)
     case Inr{t}:
-      lg.wp.alloc_oom(r, st, b, K, H, hb, t)
+      lg.wp.bump_oom(o, st, b, K, H, hb, t)
 
-def Lg.wp.alloc(r, st, b, K, H, hr, ho, hb, q):
-  lg.wp.alloc_go(r, st, b, K, H, hb, q, Lg.exec.alloc(0n, r, st, hr, ho))
+def Lg.wp.alloc(r, st, b, K, H, hr, hf, hn, ho, hb, q):
+  lg.wp.bump_go(Cr.Cir.exec(0n, Cr.Cir.Stmt.alloc{r}, st), r, Cr.Cir.Cell.zero(), st, b, K, H, hb, q,
+    Lg.exec.alloc(0n, r, st, hr, hf, hn, ho))
 
-# emit: either next{St.emit(st, v, p)} or out_of_memory below 20*next + outn + 1
-def lg.emit.of(ps: Maybe<&2, U32>, +v: U32, +regs: List<&2, U32>, +cells: Cr.Cir.Cells, +next: U32, +first: U32,
+def lg.make.bump_go(+r: Nat, +v0: U32, +v1: U32, +v2: U32, +v3: U32, +st: Cr.Cir.State,
+  +hr: {Nat.is_lt(r, Lg.St.nregs(st)) == True{} : Bool}, +hf: {Lg.St.free(st) == 0 : U32},
+  +hn: {U32.is_zero(Lg.St.next(st)) == False{} : Bool}, +ho: {Lg.St.outn(st) == 0 : U32}) ->
+  Or(&p:U32 -> {Cr.Cir.exec.make(r, Some{v0}, Some{v1}, Some{v2}, Some{v3}, st) == Cr.Cir.Out.next{Lg.St.make.bump(st, r, Cr.Cir.Cell{v0, v1, v2, v3}, p)} : Cr.Cir.Out},
+    {Cr.Cir.exec.make(r, Some{v0}, Some{v1}, Some{v2}, Some{v3}, st) == Cr.Cir.Out.out_of_memory{} : Cr.Cir.Out} &
+    {Nat.is_lt(Lg.Lim(st), Nat.mul(16n, Nat.add(U32.to_nat(Lg.St.next(st)), 1n))) == True{} : Bool}):
+  match st:
+    case Cr.Cir.State{+regs, +cells, +free, +next, +first, +image, +pages, +limit, +input, +out, +outn}:
+      +cell : Cr.Cir.Cell = Cr.Cir.Cell{v0, v1, v2, v3}
+      lg.take.bump(r, cell, Some{cell}, Cr.Cir.State{regs, cells, free, next, first, image, pages, limit, input, out, outn}, hr, hf, hn, ho)
+
+def Lg.wp.make.bump(funcs, in_func, r, f0, f1, f2, f3, st, b, K, H, v0, v1, v2, v3, h0, h1, h2, h3, hr, hf, hn, ho, hb, q):
+  %Equal.sym(Maybe<&2, U32>, Cr.Cir.eval.in(in_func, f0, st), Some{v0}, h0) :
+    Lg.WP.ok(Cr.Cir.exec.make(r, _, Cr.Cir.eval.in(in_func, f1, st), Cr.Cir.eval.in(in_func, f2, st), Cr.Cir.eval.in(in_func, f3, st), st), Lg.Lim(st), b, K, H)
+  %Equal.sym(Maybe<&2, U32>, Cr.Cir.eval.in(in_func, f1, st), Some{v1}, h1) :
+    Lg.WP.ok(Cr.Cir.exec.make(r, Some{v0}, _, Cr.Cir.eval.in(in_func, f2, st), Cr.Cir.eval.in(in_func, f3, st), st), Lg.Lim(st), b, K, H)
+  %Equal.sym(Maybe<&2, U32>, Cr.Cir.eval.in(in_func, f2, st), Some{v2}, h2) :
+    Lg.WP.ok(Cr.Cir.exec.make(r, Some{v0}, Some{v1}, _, Cr.Cir.eval.in(in_func, f3, st), st), Lg.Lim(st), b, K, H)
+  %Equal.sym(Maybe<&2, U32>, Cr.Cir.eval.in(in_func, f3, st), Some{v3}, h3) :
+    Lg.WP.ok(Cr.Cir.exec.make(r, Some{v0}, Some{v1}, Some{v2}, _, st), Lg.Lim(st), b, K, H)
+  lg.wp.bump_go(Cr.Cir.exec.make(r, Some{v0}, Some{v1}, Some{v2}, Some{v3}, st), r, Cr.Cir.Cell{v0, v1, v2, v3}, st, b, K, H, hb, q,
+    lg.make.bump_go(r, v0, v1, v2, v3, st, hr, hf, hn, ho))
+
+def lg.make.pop_eq(+r: Nat, +v0: U32, +v1: U32, +v2: U32, +v3: U32, +st: Cr.Cir.State,
+  +hr: {Nat.is_lt(r, Lg.St.nregs(st)) == True{} : Bool}, +hf: {U32.is_zero(Lg.St.free(st)) == False{} : Bool},
+  +hi: {Lg.St.is_cell(st, Lg.St.free(st)) == True{} : Bool}) ->
+  {Cr.Cir.exec.make(r, Some{v0}, Some{v1}, Some{v2}, Some{v3}, st) == Cr.Cir.Out.next{Lg.St.make.pop(st, r, Cr.Cir.Cell{v0, v1, v2, v3})} : Cr.Cir.Out}:
+  match st:
+    case Cr.Cir.State{+regs, +cells, +free, +next, +first, +image, +pages, +limit, +input, +out, +outn}:
+      +s0 : Cr.Cir.State = Cr.Cir.State{regs, cells, free, next, first, image, pages, limit, input, out, outn}
+      +cell : Cr.Cir.Cell = Cr.Cir.Cell{v0, v1, v2, v3}
+      +nf = Cr.Cir.Cell.get(1n, Cr.Cir.Cells.get(cells, free))
+      %Equal.sym(Bool, U32.is_zero(free), False{}, hf) :
+        {Cr.Cir.exec.take(_, r, cell, Some{cell}, s0) == Cr.Cir.Out.next{Lg.St.make.pop(s0, r, cell)} : Cr.Cir.Out}
+      %Equal.sym(Bool, Cr.Cir.is_cell(free, image, first, next), True{}, hi) :
+        {Cr.Cir.exec.pop.if(_, r, Some{cell}, free, s0) == Cr.Cir.Out.next{Lg.St.make.pop(s0, r, cell)} : Cr.Cir.Out}
+      %Equal.sym(Bool, Nat.is_lt(r, List.length(&2, U32, regs)), True{}, hr) :
+        {Cr.Cir.exec.set.of(Cr.Cir.regs.set.if(_, regs, r, free),
+          Cr.Cir.State{regs, Cr.Cir.Cells.set(cells, free, cell), nf, next, first, image, pages, limit, input, out, outn}) ==
+          Cr.Cir.Out.next{Lg.St.make.pop(s0, r, cell)} : Cr.Cir.Out}
+      {==}
+
+def Lg.wp.make.pop(funcs, in_func, r, f0, f1, f2, f3, st, b, K, H, v0, v1, v2, v3, h0, h1, h2, h3, hr, hf, hi, q):
+  %Equal.sym(Maybe<&2, U32>, Cr.Cir.eval.in(in_func, f0, st), Some{v0}, h0) :
+    Lg.WP.ok(Cr.Cir.exec.make(r, _, Cr.Cir.eval.in(in_func, f1, st), Cr.Cir.eval.in(in_func, f2, st), Cr.Cir.eval.in(in_func, f3, st), st), Lg.Lim(st), b, K, H)
+  %Equal.sym(Maybe<&2, U32>, Cr.Cir.eval.in(in_func, f1, st), Some{v1}, h1) :
+    Lg.WP.ok(Cr.Cir.exec.make(r, Some{v0}, _, Cr.Cir.eval.in(in_func, f2, st), Cr.Cir.eval.in(in_func, f3, st), st), Lg.Lim(st), b, K, H)
+  %Equal.sym(Maybe<&2, U32>, Cr.Cir.eval.in(in_func, f2, st), Some{v2}, h2) :
+    Lg.WP.ok(Cr.Cir.exec.make(r, Some{v0}, Some{v1}, _, Cr.Cir.eval.in(in_func, f3, st), st), Lg.Lim(st), b, K, H)
+  %Equal.sym(Maybe<&2, U32>, Cr.Cir.eval.in(in_func, f3, st), Some{v3}, h3) :
+    Lg.WP.ok(Cr.Cir.exec.make(r, Some{v0}, Some{v1}, Some{v2}, _, st), Lg.Lim(st), b, K, H)
+  %Equal.sym(Cr.Cir.Out, Cr.Cir.exec.make(r, Some{v0}, Some{v1}, Some{v2}, Some{v3}, st),
+    Cr.Cir.Out.next{Lg.St.make.pop(st, r, Cr.Cir.Cell{v0, v1, v2, v3})},
+    lg.make.pop_eq(r, v0, v1, v2, v3, st, hr, hf, hi)) : Lg.WP.ok(_, Lg.Lim(st), b, K, H)
+  q
+
+def lg.release_eq(+i: U32, +st: Cr.Cir.State, +hnz: {U32.is_zero(i) == False{} : Bool},
+  +hi: {Lg.St.is_cell(st, i) == True{} : Bool}) ->
+  {Cr.Cir.exec.release(Some{i}, st) == Cr.Cir.Out.next{Lg.St.release(st, i)} : Cr.Cir.Out}:
+  match st:
+    case Cr.Cir.State{+regs, +cells, +free, +next, +first, +image, +pages, +limit, +input, +out, +outn}:
+      +s0 : Cr.Cir.State = Cr.Cir.State{regs, cells, free, next, first, image, pages, limit, input, out, outn}
+      %Equal.sym(Bool, U32.is_zero(i), False{}, hnz) :
+        {Cr.Cir.exec.release.if(Bool.not(_) && Cr.Cir.is_cell(i, image, first, next), i, s0) == Cr.Cir.Out.next{Lg.St.release(s0, i)} : Cr.Cir.Out}
+      %Equal.sym(Bool, Cr.Cir.is_cell(i, image, first, next), True{}, hi) :
+        {Cr.Cir.exec.release.if(_, i, s0) == Cr.Cir.Out.next{Lg.St.release(s0, i)} : Cr.Cir.Out}
+      {==}
+
+def Lg.wp.release(funcs, in_func, c, st, b, K, H, i, hc, hnz, hi, q):
+  %Equal.sym(Maybe<&2, U32>, Cr.Cir.eval.in(in_func, c, st), Some{i}, hc) :
+    Lg.WP.ok(Cr.Cir.exec.release(_, st), Lg.Lim(st), b, K, H)
+  %Equal.sym(Cr.Cir.Out, Cr.Cir.exec.release(Some{i}, st), Cr.Cir.Out.next{Lg.St.release(st, i)}, lg.release_eq(i, st, hnz, hi)) :
+    Lg.WP.ok(_, Lg.Lim(st), b, K, H)
+  q
+
+# emit: either next{St.emit(st, v, p)} or out_of_memory below 16*next + outn + 1
+def lg.emit.of(ps: Maybe<&2, U32>, +v: U32, +regs: List<&2, U32>, +cells: Cr.Cir.Cells, +free: U32, +next: U32, +first: U32,
   +image: U32, +pages: U32, +limit: U32, +input: List<&2, Word(8n)>, +out: List<&2, Word(8n)>, +outn: U32,
   +eps: {Cr.Cir.room(U32.add(Cr.Cir.at(next), outn), pages, limit) == ps : Maybe<&2, U32>}) ->
-  Or(&p:U32 -> {Cr.Cir.exec.emit.of(ps, v, Cr.Cir.State{regs, cells, next, first, image, pages, limit, input, out, outn}) ==
-      Cr.Cir.Out.next{Lg.St.emit(Cr.Cir.State{regs, cells, next, first, image, pages, limit, input, out, outn}, v, p)} : Cr.Cir.Out},
-    {Cr.Cir.exec.emit.of(ps, v, Cr.Cir.State{regs, cells, next, first, image, pages, limit, input, out, outn}) == Cr.Cir.Out.out_of_memory{} : Cr.Cir.Out} &
-    {Nat.is_lt(N.D(16n, U32.to_nat(Wa.Wasm.min(limit, 65536))), Nat.add(Nat.mul(20n, U32.to_nat(next)), Nat.add(U32.to_nat(outn), 1n))) == True{} : Bool}):
+  Or(&p:U32 -> {Cr.Cir.exec.emit.of(ps, v, Cr.Cir.State{regs, cells, free, next, first, image, pages, limit, input, out, outn}) ==
+      Cr.Cir.Out.next{Lg.St.emit(Cr.Cir.State{regs, cells, free, next, first, image, pages, limit, input, out, outn}, v, p)} : Cr.Cir.Out},
+    {Cr.Cir.exec.emit.of(ps, v, Cr.Cir.State{regs, cells, free, next, first, image, pages, limit, input, out, outn}) == Cr.Cir.Out.out_of_memory{} : Cr.Cir.Out} &
+    {Nat.is_lt(N.D(16n, U32.to_nat(Wa.Wasm.min(limit, 65536))), Nat.add(Nat.mul(16n, U32.to_nat(next)), Nat.add(U32.to_nat(outn), 1n))) == True{} : Bool}):
   match ps:
     case Some{+p}:
       Inl{(p, {==})}
@@ -2610,77 +3221,82 @@ def lg.emit.of(ps: Maybe<&2, U32>, +v: U32, +regs: List<&2, U32>, +cells: Cr.Cir
       h2 = lg.Le.trans(N.D(16n, U32.to_nat(Wa.Wasm.min(limit, 65536))), U32.to_nat(U32.add(Cr.Cir.at(next), outn)),
         Nat.add(U32.to_nat(Cr.Cir.at(next)), U32.to_nat(outn)), h1, lg.u32.add_le(Cr.Cir.at(next), outn))
       h3 = lg.Le.trans(N.D(16n, U32.to_nat(Wa.Wasm.min(limit, 65536))), Nat.add(U32.to_nat(Cr.Cir.at(next)), U32.to_nat(outn)),
-        Nat.add(Nat.mul(20n, U32.to_nat(next)), U32.to_nat(outn)), h2,
-        lg.Le.add_mono(U32.to_nat(Cr.Cir.at(next)), Nat.mul(20n, U32.to_nat(next)), U32.to_nat(outn), U32.to_nat(outn),
+        Nat.add(Nat.mul(16n, U32.to_nat(next)), U32.to_nat(outn)), h2,
+        lg.Le.add_mono(U32.to_nat(Cr.Cir.at(next)), Nat.mul(16n, U32.to_nat(next)), U32.to_nat(outn), U32.to_nat(outn),
           lg.at_le(next), lg.Le.refl(U32.to_nat(outn))))
-      +es = Equal.trans(Nat, 1n+Nat.add(Nat.mul(20n, U32.to_nat(next)), U32.to_nat(outn)),
-        Nat.add(Nat.mul(20n, U32.to_nat(next)), 1n+U32.to_nat(outn)),
-        Nat.add(Nat.mul(20n, U32.to_nat(next)), Nat.add(U32.to_nat(outn), 1n)),
-        Equal.sym(Nat, Nat.add(Nat.mul(20n, U32.to_nat(next)), 1n+U32.to_nat(outn)),
-          1n+Nat.add(Nat.mul(20n, U32.to_nat(next)), U32.to_nat(outn)), N.add_succ_r(Nat.mul(20n, U32.to_nat(next)), U32.to_nat(outn))),
-        Equal.cong(Nat, Nat, z => Nat.add(Nat.mul(20n, U32.to_nat(next)), z),
+      +es = Equal.trans(Nat, 1n+Nat.add(Nat.mul(16n, U32.to_nat(next)), U32.to_nat(outn)),
+        Nat.add(Nat.mul(16n, U32.to_nat(next)), 1n+U32.to_nat(outn)),
+        Nat.add(Nat.mul(16n, U32.to_nat(next)), Nat.add(U32.to_nat(outn), 1n)),
+        Equal.sym(Nat, Nat.add(Nat.mul(16n, U32.to_nat(next)), 1n+U32.to_nat(outn)),
+          1n+Nat.add(Nat.mul(16n, U32.to_nat(next)), U32.to_nat(outn)), N.add_succ_r(Nat.mul(16n, U32.to_nat(next)), U32.to_nat(outn))),
+        Equal.cong(Nat, Nat, z => Nat.add(Nat.mul(16n, U32.to_nat(next)), z),
           1n+U32.to_nat(outn), Nat.add(U32.to_nat(outn), 1n), lg.add_comm(1n, U32.to_nat(outn))))
       hlt = lg.Le.rw_r(1n+N.D(16n, U32.to_nat(Wa.Wasm.min(limit, 65536))),
-        1n+Nat.add(Nat.mul(20n, U32.to_nat(next)), U32.to_nat(outn)),
-        Nat.add(Nat.mul(20n, U32.to_nat(next)), Nat.add(U32.to_nat(outn), 1n)), es,
-        lg.Le.succ_both(N.D(16n, U32.to_nat(Wa.Wasm.min(limit, 65536))), Nat.add(Nat.mul(20n, U32.to_nat(next)), U32.to_nat(outn)), h3))
+        1n+Nat.add(Nat.mul(16n, U32.to_nat(next)), U32.to_nat(outn)),
+        Nat.add(Nat.mul(16n, U32.to_nat(next)), Nat.add(U32.to_nat(outn), 1n)), es,
+        lg.Le.succ_both(N.D(16n, U32.to_nat(Wa.Wasm.min(limit, 65536))), Nat.add(Nat.mul(16n, U32.to_nat(next)), U32.to_nat(outn)), h3))
       Inr{({==}, lg.Le.to_lt(N.D(16n, U32.to_nat(Wa.Wasm.min(limit, 65536))),
-        Nat.add(Nat.mul(20n, U32.to_nat(next)), Nat.add(U32.to_nat(outn), 1n)), hlt))}
+        Nat.add(Nat.mul(16n, U32.to_nat(next)), Nat.add(U32.to_nat(outn), 1n)), hlt))}
 
-def lg.emit.chk(lt: Bool, ge: Bool, +v: U32, +regs: List<&2, U32>, +cells: Cr.Cir.Cells, +next: U32, +first: U32,
+def lg.emit.chk(lt: Bool, ge: Bool, +v: U32, +regs: List<&2, U32>, +cells: Cr.Cir.Cells, +free: U32, +next: U32, +first: U32,
   +image: U32, +pages: U32, +limit: U32, +input: List<&2, Word(8n)>, +out: List<&2, Word(8n)>, +outn: U32,
-  +hlt_e: {U32.is_lt(next, 214748365) == lt : Bool},
+  +hlt_e: {U32.is_lt(next, 268435456) == lt : Bool},
   +hge_e: {U32.is_ge(U32.add(Cr.Cir.at(next), outn), outn) == ge : Bool}) ->
   Or(&p:U32 -> {Cr.Cir.exec.emit.if(lt && ge, U32.add(Cr.Cir.at(next), outn), v,
-        Cr.Cir.State{regs, cells, next, first, image, pages, limit, input, out, outn}) ==
-      Cr.Cir.Out.next{Lg.St.emit(Cr.Cir.State{regs, cells, next, first, image, pages, limit, input, out, outn}, v, p)} : Cr.Cir.Out},
+        Cr.Cir.State{regs, cells, free, next, first, image, pages, limit, input, out, outn}) ==
+      Cr.Cir.Out.next{Lg.St.emit(Cr.Cir.State{regs, cells, free, next, first, image, pages, limit, input, out, outn}, v, p)} : Cr.Cir.Out},
     {Cr.Cir.exec.emit.if(lt && ge, U32.add(Cr.Cir.at(next), outn), v,
-        Cr.Cir.State{regs, cells, next, first, image, pages, limit, input, out, outn}) == Cr.Cir.Out.out_of_memory{} : Cr.Cir.Out} &
-    {Nat.is_lt(N.D(16n, U32.to_nat(Wa.Wasm.min(limit, 65536))), Nat.add(Nat.mul(20n, U32.to_nat(next)), Nat.add(U32.to_nat(outn), 1n))) == True{} : Bool}):
+        Cr.Cir.State{regs, cells, free, next, first, image, pages, limit, input, out, outn}) == Cr.Cir.Out.out_of_memory{} : Cr.Cir.Out} &
+    {Nat.is_lt(N.D(16n, U32.to_nat(Wa.Wasm.min(limit, 65536))), Nat.add(Nat.mul(16n, U32.to_nat(next)), Nat.add(U32.to_nat(outn), 1n))) == True{} : Bool}):
   match lt ge:
     case True{} True{}:
-      lg.emit.of(Cr.Cir.room(U32.add(Cr.Cir.at(next), outn), pages, limit), v, regs, cells, next, first, image, pages, limit, input, out, outn, {==})
+      lg.emit.of(Cr.Cir.room(U32.add(Cr.Cir.at(next), outn), pages, limit), v, regs, cells, free, next, first, image, pages, limit, input, out, outn, {==})
     case True{} False{}:
       h1 = lg.lim_le_d32(limit)
       h2 = lg.u32.add_ov(Cr.Cir.at(next), outn, hge_e)
       h3 = lg.Le.trans(N.D(16n, U32.to_nat(Wa.Wasm.min(limit, 65536))), N.D(32n, 1n),
-        Nat.add(Nat.mul(20n, U32.to_nat(next)), U32.to_nat(outn)), h1,
+        Nat.add(Nat.mul(16n, U32.to_nat(next)), U32.to_nat(outn)), h1,
         lg.Le.trans(N.D(32n, 1n), Nat.add(U32.to_nat(Cr.Cir.at(next)), U32.to_nat(outn)),
-          Nat.add(Nat.mul(20n, U32.to_nat(next)), U32.to_nat(outn)), h2,
-          lg.Le.add_mono(U32.to_nat(Cr.Cir.at(next)), Nat.mul(20n, U32.to_nat(next)), U32.to_nat(outn), U32.to_nat(outn),
+          Nat.add(Nat.mul(16n, U32.to_nat(next)), U32.to_nat(outn)), h2,
+          lg.Le.add_mono(U32.to_nat(Cr.Cir.at(next)), Nat.mul(16n, U32.to_nat(next)), U32.to_nat(outn), U32.to_nat(outn),
             lg.at_le(next), lg.Le.refl(U32.to_nat(outn)))))
-      +es = Equal.trans(Nat, 1n+Nat.add(Nat.mul(20n, U32.to_nat(next)), U32.to_nat(outn)),
-        Nat.add(Nat.mul(20n, U32.to_nat(next)), 1n+U32.to_nat(outn)),
-        Nat.add(Nat.mul(20n, U32.to_nat(next)), Nat.add(U32.to_nat(outn), 1n)),
-        Equal.sym(Nat, Nat.add(Nat.mul(20n, U32.to_nat(next)), 1n+U32.to_nat(outn)),
-          1n+Nat.add(Nat.mul(20n, U32.to_nat(next)), U32.to_nat(outn)), N.add_succ_r(Nat.mul(20n, U32.to_nat(next)), U32.to_nat(outn))),
-        Equal.cong(Nat, Nat, z => Nat.add(Nat.mul(20n, U32.to_nat(next)), z),
+      +es = Equal.trans(Nat, 1n+Nat.add(Nat.mul(16n, U32.to_nat(next)), U32.to_nat(outn)),
+        Nat.add(Nat.mul(16n, U32.to_nat(next)), 1n+U32.to_nat(outn)),
+        Nat.add(Nat.mul(16n, U32.to_nat(next)), Nat.add(U32.to_nat(outn), 1n)),
+        Equal.sym(Nat, Nat.add(Nat.mul(16n, U32.to_nat(next)), 1n+U32.to_nat(outn)),
+          1n+Nat.add(Nat.mul(16n, U32.to_nat(next)), U32.to_nat(outn)), N.add_succ_r(Nat.mul(16n, U32.to_nat(next)), U32.to_nat(outn))),
+        Equal.cong(Nat, Nat, z => Nat.add(Nat.mul(16n, U32.to_nat(next)), z),
           1n+U32.to_nat(outn), Nat.add(U32.to_nat(outn), 1n), lg.add_comm(1n, U32.to_nat(outn))))
       hlt = lg.Le.rw_r(1n+N.D(16n, U32.to_nat(Wa.Wasm.min(limit, 65536))),
-        1n+Nat.add(Nat.mul(20n, U32.to_nat(next)), U32.to_nat(outn)),
-        Nat.add(Nat.mul(20n, U32.to_nat(next)), Nat.add(U32.to_nat(outn), 1n)), es,
-        lg.Le.succ_both(N.D(16n, U32.to_nat(Wa.Wasm.min(limit, 65536))), Nat.add(Nat.mul(20n, U32.to_nat(next)), U32.to_nat(outn)), h3))
+        1n+Nat.add(Nat.mul(16n, U32.to_nat(next)), U32.to_nat(outn)),
+        Nat.add(Nat.mul(16n, U32.to_nat(next)), Nat.add(U32.to_nat(outn), 1n)), es,
+        lg.Le.succ_both(N.D(16n, U32.to_nat(Wa.Wasm.min(limit, 65536))), Nat.add(Nat.mul(16n, U32.to_nat(next)), U32.to_nat(outn)), h3))
       Inr{({==}, lg.Le.to_lt(N.D(16n, U32.to_nat(Wa.Wasm.min(limit, 65536))),
-        Nat.add(Nat.mul(20n, U32.to_nat(next)), Nat.add(U32.to_nat(outn), 1n)), hlt))}
+        Nat.add(Nat.mul(16n, U32.to_nat(next)), Nat.add(U32.to_nat(outn), 1n)), hlt))}
     case False{} _:
-      h2 = lg.Le.mul_mono_r(20n, U32.to_nat(214748365), U32.to_nat(next), lg.u32.rel_ge(next, 214748365, hlt_e))
-      h3 = lg.lt_via_d32(N.D(16n, U32.to_nat(Wa.Wasm.min(limit, 65536))), N.D(32n, 1n),
-        Nat.mul(20n, U32.to_nat(214748365)), Nat.mul(20n, U32.to_nat(next)),
-        lg.lim_le_d32(limit), h2, lg.mul20_215())
-      hlt = lg.Le.trans(1n+N.D(16n, U32.to_nat(Wa.Wasm.min(limit, 65536))), Nat.mul(20n, U32.to_nat(next)),
-        Nat.add(Nat.mul(20n, U32.to_nat(next)), Nat.add(U32.to_nat(outn), 1n)),
-        h3, lg.Le.add_r(Nat.mul(20n, U32.to_nat(next)), Nat.add(U32.to_nat(outn), 1n)))
+      h1 = lg.Le.rw_l(Nat.mul(16n, U32.to_nat(268435456)), N.D(32n, 1n), Nat.mul(16n, U32.to_nat(next)), lg.mul16_268(),
+        lg.Le.mul_mono_r(16n, U32.to_nat(268435456), U32.to_nat(next), lg.u32.rel_ge(next, 268435456, hlt_e)))
+      h2 = lg.Le.trans(N.D(16n, U32.to_nat(Wa.Wasm.min(limit, 65536))), N.D(32n, 1n), Nat.mul(16n, U32.to_nat(next)),
+        lg.lim_le_d32(limit), h1)
+      h3 = lg.Le.rw_l(Nat.add(Nat.mul(16n, U32.to_nat(next)), 1n), 1n+Nat.mul(16n, U32.to_nat(next)),
+        Nat.add(Nat.mul(16n, U32.to_nat(next)), Nat.add(U32.to_nat(outn), 1n)),
+        lg.add_comm(Nat.mul(16n, U32.to_nat(next)), 1n),
+        lg.Le.add_mono(Nat.mul(16n, U32.to_nat(next)), Nat.mul(16n, U32.to_nat(next)), 1n, Nat.add(U32.to_nat(outn), 1n),
+          lg.Le.refl(Nat.mul(16n, U32.to_nat(next))), lg.Le.add_l(U32.to_nat(outn), 1n)))
+      hlt = lg.Le.trans(1n+N.D(16n, U32.to_nat(Wa.Wasm.min(limit, 65536))), 1n+Nat.mul(16n, U32.to_nat(next)),
+        Nat.add(Nat.mul(16n, U32.to_nat(next)), Nat.add(U32.to_nat(outn), 1n)),
+        lg.Le.succ_both(N.D(16n, U32.to_nat(Wa.Wasm.min(limit, 65536))), Nat.mul(16n, U32.to_nat(next)), h2), h3)
       Inr{({==}, lg.Le.to_lt(N.D(16n, U32.to_nat(Wa.Wasm.min(limit, 65536))),
-        Nat.add(Nat.mul(20n, U32.to_nat(next)), Nat.add(U32.to_nat(outn), 1n)), hlt))}
+        Nat.add(Nat.mul(16n, U32.to_nat(next)), Nat.add(U32.to_nat(outn), 1n)), hlt))}
 
 def lg.exec.emit_go(+v: U32, +st: Cr.Cir.State) ->
   Or(&p:U32 -> {Cr.Cir.exec.emit(Some{v}, st) == Cr.Cir.Out.next{Lg.St.emit(st, v, p)} : Cr.Cir.Out},
     {Cr.Cir.exec.emit(Some{v}, st) == Cr.Cir.Out.out_of_memory{} : Cr.Cir.Out} &
-    {Nat.is_lt(Lg.Lim(st), Nat.add(Nat.mul(20n, U32.to_nat(Lg.St.next(st))), Nat.add(U32.to_nat(Lg.St.outn(st)), 1n))) == True{} : Bool}):
+    {Nat.is_lt(Lg.Lim(st), Nat.add(Nat.mul(16n, U32.to_nat(Lg.St.next(st))), Nat.add(U32.to_nat(Lg.St.outn(st)), 1n))) == True{} : Bool}):
   match st:
-    case Cr.Cir.State{+regs, +cells, +next, +first, +image, +pages, +limit, +input, +out, +outn}:
-      lg.emit.chk(U32.is_lt(next, 214748365), U32.is_ge(U32.add(Cr.Cir.at(next), outn), outn),
-        v, regs, cells, next, first, image, pages, limit, input, out, outn, {==}, {==})
+    case Cr.Cir.State{+regs, +cells, +free, +next, +first, +image, +pages, +limit, +input, +out, +outn}:
+      lg.emit.chk(U32.is_lt(next, 268435456), U32.is_ge(U32.add(Cr.Cir.at(next), outn), outn),
+        v, regs, cells, free, next, first, image, pages, limit, input, out, outn, {==}, {==})
 
 def lg.Emit.ok(v: U32, st: Cr.Cir.State) -> Type:
   &p:U32 -> {Cr.Cir.exec.emit(Some{v}, st) == Cr.Cir.Out.next{Lg.St.emit(st, v, p)} : Cr.Cir.Out}
@@ -2697,23 +3313,23 @@ def lg.wp.emit_next(+v: U32, +st: Cr.Cir.State, +b: Nat,
 
 def lg.wp.emit_oom(+v: U32, +st: Cr.Cir.State, +b: Nat,
   -K: (U32 -> Cr.Cir.State -> Type) -> Cr.Cir.State -> Type, -H: U32 -> Cr.Cir.State -> Type,
-  +hb: {Nat.is_le(Nat.add(Nat.mul(20n, U32.to_nat(Lg.St.next(st))), Nat.add(U32.to_nat(Lg.St.outn(st)), 1n)), b) == True{} : Bool},
+  +hb: {Nat.is_le(Nat.add(Nat.mul(16n, U32.to_nat(Lg.St.next(st))), Nat.add(U32.to_nat(Lg.St.outn(st)), 1n)), b) == True{} : Bool},
   t: {Cr.Cir.exec.emit(Some{v}, st) == Cr.Cir.Out.out_of_memory{} : Cr.Cir.Out} &
-    {Nat.is_lt(Lg.Lim(st), Nat.add(Nat.mul(20n, U32.to_nat(Lg.St.next(st))), Nat.add(U32.to_nat(Lg.St.outn(st)), 1n))) == True{} : Bool}) ->
+    {Nat.is_lt(Lg.Lim(st), Nat.add(Nat.mul(16n, U32.to_nat(Lg.St.next(st))), Nat.add(U32.to_nat(Lg.St.outn(st)), 1n))) == True{} : Bool}) ->
   Lg.WP.ok(Cr.Cir.exec.emit(Some{v}, st), Lg.Lim(st), b, K, H):
   match t:
     case Tuple{eq, hlt}:
       %Equal.sym(Cr.Cir.Out, Cr.Cir.exec.emit(Some{v}, st), Cr.Cir.Out.out_of_memory{}, eq) :
         Lg.WP.ok(_, Lg.Lim(st), b, K, H)
-      lg.lt_le(Lg.Lim(st), Nat.add(Nat.mul(20n, U32.to_nat(Lg.St.next(st))), Nat.add(U32.to_nat(Lg.St.outn(st)), 1n)), b, hlt, hb)
+      lg.lt_le(Lg.Lim(st), Nat.add(Nat.mul(16n, U32.to_nat(Lg.St.next(st))), Nat.add(U32.to_nat(Lg.St.outn(st)), 1n)), b, hlt, hb)
 
 def lg.wp.emit_go(+v: U32, +st: Cr.Cir.State, +b: Nat,
   -K: (U32 -> Cr.Cir.State -> Type) -> Cr.Cir.State -> Type, -H: U32 -> Cr.Cir.State -> Type,
-  +hb: {Nat.is_le(Nat.add(Nat.mul(20n, U32.to_nat(Lg.St.next(st))), Nat.add(U32.to_nat(Lg.St.outn(st)), 1n)), b) == True{} : Bool},
+  +hb: {Nat.is_le(Nat.add(Nat.mul(16n, U32.to_nat(Lg.St.next(st))), Nat.add(U32.to_nat(Lg.St.outn(st)), 1n)), b) == True{} : Bool},
   q: @+p: U32 -> K(H, Lg.St.emit(st, v, p)),
   or: Or(lg.Emit.ok(v, st),
     {Cr.Cir.exec.emit(Some{v}, st) == Cr.Cir.Out.out_of_memory{} : Cr.Cir.Out} &
-    {Nat.is_lt(Lg.Lim(st), Nat.add(Nat.mul(20n, U32.to_nat(Lg.St.next(st))), Nat.add(U32.to_nat(Lg.St.outn(st)), 1n))) == True{} : Bool})) ->
+    {Nat.is_lt(Lg.Lim(st), Nat.add(Nat.mul(16n, U32.to_nat(Lg.St.next(st))), Nat.add(U32.to_nat(Lg.St.outn(st)), 1n))) == True{} : Bool})) ->
   Lg.WP.ok(Cr.Cir.exec.emit(Some{v}, st), Lg.Lim(st), b, K, H):
   match or:
     case Inl{t}:
@@ -2727,95 +3343,139 @@ def Lg.wp.emit(e, st, b, K, H, v, he, hb, q):
   lg.wp.emit_go(v, st, b, K, H, hb, q, lg.exec.emit_go(v, st))
 
 # two ended runs at fuels f and g give the same outcome (both match f + g)
-def lg.exec.same(+f: Nat, +g: Nat, +s: Cr.Cir.Stmt, +st: Cr.Cir.State,
-  +df: {Lg.Out.done(Cr.Cir.exec(f, s, st)) == True{} : Bool}, +dg: {Lg.Out.done(Cr.Cir.exec(g, s, st)) == True{} : Bool}) ->
-  {Cr.Cir.exec(f, s, st) == Cr.Cir.exec(g, s, st) : Cr.Cir.Out}:
-  +e1 = Equal.sym(Cr.Cir.Out, Cr.Cir.exec(Nat.add(f, g), s, st), Cr.Cir.exec(f, s, st), Lg.exec.more(f, g, s, st, df))
-  +e2 = Equal.cong(Nat, Cr.Cir.Out, n => Cr.Cir.exec(n, s, st), Nat.add(f, g), Nat.add(g, f), lg.add_comm(f, g))
-  +e3 = Lg.exec.more(g, f, s, st, dg)
-  Equal.trans(Cr.Cir.Out, Cr.Cir.exec(f, s, st), Cr.Cir.exec(Nat.add(g, f), s, st), Cr.Cir.exec(g, s, st),
-    Equal.trans(Cr.Cir.Out, Cr.Cir.exec(f, s, st), Cr.Cir.exec(Nat.add(f, g), s, st), Cr.Cir.exec(Nat.add(g, f), s, st), e1, e2), e3)
+def lg.exec.same.go(+f: Nat, +g: Nat, +funcs: List<&2, Cr.Cir.Func>, +in_func: Bool, +s: Cr.Cir.Stmt, +st: Cr.Cir.State,
+  +df: {Lg.Out.done(Cr.Cir.exec.go(f, funcs, in_func, s, st)) == True{} : Bool},
+  +dg: {Lg.Out.done(Cr.Cir.exec.go(g, funcs, in_func, s, st)) == True{} : Bool}) ->
+  {Cr.Cir.exec.go(f, funcs, in_func, s, st) == Cr.Cir.exec.go(g, funcs, in_func, s, st) : Cr.Cir.Out}:
+  +e1 = Equal.sym(Cr.Cir.Out, Cr.Cir.exec.go(Nat.add(f, g), funcs, in_func, s, st), Cr.Cir.exec.go(f, funcs, in_func, s, st),
+    Lg.exec.more.go(f, g, funcs, in_func, s, st, df))
+  +e2 = Equal.cong(Nat, Cr.Cir.Out, n => Cr.Cir.exec.go(n, funcs, in_func, s, st), Nat.add(f, g), Nat.add(g, f), lg.add_comm(f, g))
+  +e3 = Lg.exec.more.go(g, f, funcs, in_func, s, st, dg)
+  Equal.trans(Cr.Cir.Out, Cr.Cir.exec.go(f, funcs, in_func, s, st), Cr.Cir.exec.go(Nat.add(g, f), funcs, in_func, s, st),
+    Cr.Cir.exec.go(g, funcs, in_func, s, st),
+    Equal.trans(Cr.Cir.Out, Cr.Cir.exec.go(f, funcs, in_func, s, st), Cr.Cir.exec.go(Nat.add(f, g), funcs, in_func, s, st),
+      Cr.Cir.exec.go(Nat.add(g, f), funcs, in_func, s, st), e1, e2), e3)
 
-def lg.tot.any_done(+f: Nat, +g: Nat, +s: Cr.Cir.Stmt, +st: Cr.Cir.State, +b: Nat, -Q: Cr.Cir.State -> Type,
-  -H: U32 -> Cr.Cir.State -> Type, +dg: {Lg.Out.done(Cr.Cir.exec(g, s, st)) == True{} : Bool},
-  p: {Lg.Out.done(Cr.Cir.exec(f, s, st)) == True{} : Bool} & Lg.Ok(Cr.Cir.exec(f, s, st), Lg.Lim(st), b, Q, H)) ->
-  Lg.Ok(Cr.Cir.exec(g, s, st), Lg.Lim(st), b, Q, H):
+def lg.tot.any_done(+f: Nat, +g: Nat, +funcs: List<&2, Cr.Cir.Func>, +in_func: Bool, +s: Cr.Cir.Stmt, +st: Cr.Cir.State, +b: Nat,
+  -Q: Cr.Cir.State -> Type, -H: U32 -> Cr.Cir.State -> Type,
+  +dg: {Lg.Out.done(Cr.Cir.exec.go(g, funcs, in_func, s, st)) == True{} : Bool},
+  p: {Lg.Out.done(Cr.Cir.exec.go(f, funcs, in_func, s, st)) == True{} : Bool} & Lg.Ok(Cr.Cir.exec.go(f, funcs, in_func, s, st), Lg.Lim(st), b, Q, H)) ->
+  Lg.Ok(Cr.Cir.exec.go(g, funcs, in_func, s, st), Lg.Lim(st), b, Q, H):
   match p:
     case Tuple{+df, ok}:
-      %lg.exec.same(f, g, s, st, df, dg) : Lg.Ok(_, Lg.Lim(st), b, Q, H)
+      %lg.exec.same.go(f, g, funcs, in_func, s, st, df, dg) : Lg.Ok(_, Lg.Lim(st), b, Q, H)
       ok
 
-def lg.tot.any_go(o: Cr.Cir.Out, +f: Nat, +g: Nat, +s: Cr.Cir.Stmt, +st: Cr.Cir.State, +b: Nat, -Q: Cr.Cir.State -> Type,
-  -H: U32 -> Cr.Cir.State -> Type, +eg: {Cr.Cir.exec(g, s, st) == o : Cr.Cir.Out},
-  ok: Lg.Ok(Cr.Cir.exec(f, s, st), Lg.Lim(st), b, Q, H)) ->
-  Or({Cr.Cir.exec(g, s, st) == Cr.Cir.Out.not_done{} : Cr.Cir.Out}, Lg.Ok(Cr.Cir.exec(g, s, st), Lg.Lim(st), b, Q, H)):
+def lg.tot.any_go(o: Cr.Cir.Out, +f: Nat, +g: Nat, +funcs: List<&2, Cr.Cir.Func>, +in_func: Bool, +s: Cr.Cir.Stmt, +st: Cr.Cir.State, +b: Nat,
+  -Q: Cr.Cir.State -> Type, -H: U32 -> Cr.Cir.State -> Type,
+  +eg: {Cr.Cir.exec.go(g, funcs, in_func, s, st) == o : Cr.Cir.Out},
+  ok: Lg.Ok(Cr.Cir.exec.go(f, funcs, in_func, s, st), Lg.Lim(st), b, Q, H)) ->
+  Or({Cr.Cir.exec.go(g, funcs, in_func, s, st) == Cr.Cir.Out.not_done{} : Cr.Cir.Out}, Lg.Ok(Cr.Cir.exec.go(g, funcs, in_func, s, st), Lg.Lim(st), b, Q, H)):
   match o:
     case Cr.Cir.Out.not_done{}:
       Inl{eg}
     case Cr.Cir.Out.next{_}:
-      Inr{lg.tot.any_done(f, g, s, st, b, Q, H,
-        Equal.cong(Cr.Cir.Out, Bool, x => Lg.Out.done(x), Cr.Cir.exec(g, s, st), o, eg),
-        lg.ok.done(Cr.Cir.exec(f, s, st), Lg.Lim(st), b, Q, H, ok))}
+      Inr{lg.tot.any_done(f, g, funcs, in_func, s, st, b, Q, H,
+        Equal.cong(Cr.Cir.Out, Bool, x => Lg.Out.done(x), Cr.Cir.exec.go(g, funcs, in_func, s, st), o, eg),
+        lg.ok.done(Cr.Cir.exec.go(f, funcs, in_func, s, st), Lg.Lim(st), b, Q, H, ok))}
+    case Cr.Cir.Out.br{_, _}:
+      Inr{lg.tot.any_done(f, g, funcs, in_func, s, st, b, Q, H,
+        Equal.cong(Cr.Cir.Out, Bool, x => Lg.Out.done(x), Cr.Cir.exec.go(g, funcs, in_func, s, st), o, eg),
+        lg.ok.done(Cr.Cir.exec.go(f, funcs, in_func, s, st), Lg.Lim(st), b, Q, H, ok))}
     case Cr.Cir.Out.halt{_, _}:
-      Inr{lg.tot.any_done(f, g, s, st, b, Q, H,
-        Equal.cong(Cr.Cir.Out, Bool, x => Lg.Out.done(x), Cr.Cir.exec(g, s, st), o, eg),
-        lg.ok.done(Cr.Cir.exec(f, s, st), Lg.Lim(st), b, Q, H, ok))}
+      Inr{lg.tot.any_done(f, g, funcs, in_func, s, st, b, Q, H,
+        Equal.cong(Cr.Cir.Out, Bool, x => Lg.Out.done(x), Cr.Cir.exec.go(g, funcs, in_func, s, st), o, eg),
+        lg.ok.done(Cr.Cir.exec.go(f, funcs, in_func, s, st), Lg.Lim(st), b, Q, H, ok))}
     case Cr.Cir.Out.out_of_memory{}:
-      Inr{lg.tot.any_done(f, g, s, st, b, Q, H,
-        Equal.cong(Cr.Cir.Out, Bool, x => Lg.Out.done(x), Cr.Cir.exec(g, s, st), o, eg),
-        lg.ok.done(Cr.Cir.exec(f, s, st), Lg.Lim(st), b, Q, H, ok))}
+      Inr{lg.tot.any_done(f, g, funcs, in_func, s, st, b, Q, H,
+        Equal.cong(Cr.Cir.Out, Bool, x => Lg.Out.done(x), Cr.Cir.exec.go(g, funcs, in_func, s, st), o, eg),
+        lg.ok.done(Cr.Cir.exec.go(f, funcs, in_func, s, st), Lg.Lim(st), b, Q, H, ok))}
     case Cr.Cir.Out.trap{}:
-      Inr{lg.tot.any_done(f, g, s, st, b, Q, H,
-        Equal.cong(Cr.Cir.Out, Bool, x => Lg.Out.done(x), Cr.Cir.exec(g, s, st), o, eg),
-        lg.ok.done(Cr.Cir.exec(f, s, st), Lg.Lim(st), b, Q, H, ok))}
+      Inr{lg.tot.any_done(f, g, funcs, in_func, s, st, b, Q, H,
+        Equal.cong(Cr.Cir.Out, Bool, x => Lg.Out.done(x), Cr.Cir.exec.go(g, funcs, in_func, s, st), o, eg),
+        lg.ok.done(Cr.Cir.exec.go(f, funcs, in_func, s, st), Lg.Lim(st), b, Q, H, ok))}
 
-def Lg.tot.any(s, st, b, Q, H, t, g):
+def Lg.tot.any.go(funcs, in_func, s, st, b, Q, H, t, g):
   match t:
     case Tuple{+f, ok}:
-      lg.tot.any_go(Cr.Cir.exec(g, s, st), f, g, s, st, b, Q, H, {==}, ok)
+      lg.tot.any_go(Cr.Cir.exec.go(g, funcs, in_func, s, st), f, g, funcs, in_func, s, st, b, Q, H, {==}, ok)
 
-def lg.while.done_ok(+c: Cr.Cir.Expr, +body: Cr.Cir.Stmt, +st: Cr.Cir.State, +b: Nat,
+def Lg.tot.any(s, st, b, Q, H, t, g):
+  Lg.tot.any.go([], False{}, s, st, b, Q, H, t, g)
+
+def lg.while.done_ok(+funcs: List<&2, Cr.Cir.Func>, +in_func: Bool, +c: Cr.Cir.Expr, +body: Cr.Cir.Stmt, +st: Cr.Cir.State, +b: Nat,
   -Q: Cr.Cir.State -> Type, -H: U32 -> Cr.Cir.State -> Type, +v: U32,
-  +he: {Cr.Cir.eval(c, st) == Some{v} : Maybe<&2, U32>}, +hz: {U32.is_zero(v) == True{} : Bool}, q: Q(st)) ->
-  Lg.Ok(Cr.Cir.exec(1n, Cr.Cir.Stmt.while{c, body}, st), Lg.Lim(st), b, Q, H):
-  %Equal.sym(Maybe<&2, U32>, Cr.Cir.eval(c, st), Some{v}, he) :
-    Lg.Ok(Cr.Cir.exec.if(_, u => Cr.Cir.exec.then(Cr.Cir.exec(0n, body, st), t => Cr.Cir.exec(0n, Cr.Cir.Stmt.while{c, body}, t)), u => Cr.Cir.Out.next{st}), Lg.Lim(st), b, Q, H)
+  +he: {Cr.Cir.eval.in(in_func, c, st) == Some{v} : Maybe<&2, U32>}, +hz: {U32.is_zero(v) == True{} : Bool}, q: Q(st)) ->
+  Lg.Ok(Cr.Cir.exec.go(1n, funcs, in_func, Cr.Cir.Stmt.while{c, body}, st), Lg.Lim(st), b, Q, H):
+  %Equal.sym(Maybe<&2, U32>, Cr.Cir.eval.in(in_func, c, st), Some{v}, he) :
+    Lg.Ok(Cr.Cir.exec.if(_, u => Cr.Cir.exec.then(Cr.Cir.exec.no_br(Cr.Cir.exec.go(0n, funcs, in_func, body, st)),
+      t => Cr.Cir.exec.go(0n, funcs, in_func, Cr.Cir.Stmt.while{c, body}, t)), u => Cr.Cir.Out.next{st}), Lg.Lim(st), b, Q, H)
   %Equal.sym(Bool, U32.is_zero(v), True{}, hz) :
-    Lg.Ok(Cr.Cir.exec.if.of(_, u => Cr.Cir.exec.then(Cr.Cir.exec(0n, body, st), t => Cr.Cir.exec(0n, Cr.Cir.Stmt.while{c, body}, t)), u => Cr.Cir.Out.next{st}), Lg.Lim(st), b, Q, H)
+    Lg.Ok(Cr.Cir.exec.if.of(_, u => Cr.Cir.exec.then(Cr.Cir.exec.no_br(Cr.Cir.exec.go(0n, funcs, in_func, body, st)),
+      t => Cr.Cir.exec.go(0n, funcs, in_func, Cr.Cir.Stmt.while{c, body}, t)), u => Cr.Cir.Out.next{st}), Lg.Lim(st), b, Q, H)
   q
 
+def Lg.tot.while.done.go(funcs, in_func, c, body, st, b, Q, H, v, he, hz, q):
+  (1n, lg.while.done_ok(funcs, in_func, c, body, st, b, Q, H, v, he, hz, q))
+
 def Lg.tot.while.done(c, body, st, b, Q, H, v, he, hz, q):
-  (1n, lg.while.done_ok(c, body, st, b, Q, H, v, he, hz, q))
+  Lg.tot.while.done.go([], False{}, c, body, st, b, Q, H, v, he, hz, q)
 
-def lg.while.step_ok(+f: Nat, +c: Cr.Cir.Expr, +body: Cr.Cir.Stmt, +st: Cr.Cir.State, +b: Nat,
+def lg.then_no_br_ok(o: Cr.Cir.Out, -k: Cr.Cir.State -> Cr.Cir.Out, +lim: Nat, +b: Nat,
+  -Q: Cr.Cir.State -> Type, -H: U32 -> Cr.Cir.State -> Type,
+  ok: Lg.Ok(Cr.Cir.exec.then(o, k), lim, b, Q, H)) -> Lg.Ok(Cr.Cir.exec.then(Cr.Cir.exec.no_br(o), k), lim, b, Q, H):
+  match o:
+    case Cr.Cir.Out.next{_}:
+      ok
+    case Cr.Cir.Out.br{_, _}:
+      ok
+    case Cr.Cir.Out.halt{_, _}:
+      ok
+    case Cr.Cir.Out.out_of_memory{}:
+      ok
+    case Cr.Cir.Out.trap{}:
+      ok
+    case Cr.Cir.Out.not_done{}:
+      ok
+
+def lg.while.step_ok(+f: Nat, +funcs: List<&2, Cr.Cir.Func>, +in_func: Bool, +c: Cr.Cir.Expr, +body: Cr.Cir.Stmt, +st: Cr.Cir.State, +b: Nat,
   -Q: Cr.Cir.State -> Type, -H: U32 -> Cr.Cir.State -> Type, +v: U32,
-  +he: {Cr.Cir.eval(c, st) == Some{v} : Maybe<&2, U32>}, +hz: {U32.is_zero(v) == False{} : Bool},
-  ok: Lg.Ok(Cr.Cir.exec(f, Cr.Cir.Stmt.seq{body, Cr.Cir.Stmt.while{c, body}}, st), Lg.Lim(st), b, Q, H)) ->
-  Lg.Ok(Cr.Cir.exec(1n+f, Cr.Cir.Stmt.while{c, body}, st), Lg.Lim(st), b, Q, H):
-  %Equal.sym(Maybe<&2, U32>, Cr.Cir.eval(c, st), Some{v}, he) :
-    Lg.Ok(Cr.Cir.exec.if(_, u => Cr.Cir.exec.then(Cr.Cir.exec(f, body, st), t => Cr.Cir.exec(f, Cr.Cir.Stmt.while{c, body}, t)), u => Cr.Cir.Out.next{st}), Lg.Lim(st), b, Q, H)
+  +he: {Cr.Cir.eval.in(in_func, c, st) == Some{v} : Maybe<&2, U32>}, +hz: {U32.is_zero(v) == False{} : Bool},
+  ok: Lg.Ok(Cr.Cir.exec.go(f, funcs, in_func, Cr.Cir.Stmt.seq{body, Cr.Cir.Stmt.while{c, body}}, st), Lg.Lim(st), b, Q, H)) ->
+  Lg.Ok(Cr.Cir.exec.go(1n+f, funcs, in_func, Cr.Cir.Stmt.while{c, body}, st), Lg.Lim(st), b, Q, H):
+  %Equal.sym(Maybe<&2, U32>, Cr.Cir.eval.in(in_func, c, st), Some{v}, he) :
+    Lg.Ok(Cr.Cir.exec.if(_, u => Cr.Cir.exec.then(Cr.Cir.exec.no_br(Cr.Cir.exec.go(f, funcs, in_func, body, st)),
+      t => Cr.Cir.exec.go(f, funcs, in_func, Cr.Cir.Stmt.while{c, body}, t)), u => Cr.Cir.Out.next{st}), Lg.Lim(st), b, Q, H)
   %Equal.sym(Bool, U32.is_zero(v), False{}, hz) :
-    Lg.Ok(Cr.Cir.exec.if.of(_, u => Cr.Cir.exec.then(Cr.Cir.exec(f, body, st), t => Cr.Cir.exec(f, Cr.Cir.Stmt.while{c, body}, t)), u => Cr.Cir.Out.next{st}), Lg.Lim(st), b, Q, H)
-  %lg.exec.seq(f, body, Cr.Cir.Stmt.while{c, body}, st) : Lg.Ok(_, Lg.Lim(st), b, Q, H)
-  ok
+    Lg.Ok(Cr.Cir.exec.if.of(_, u => Cr.Cir.exec.then(Cr.Cir.exec.no_br(Cr.Cir.exec.go(f, funcs, in_func, body, st)),
+      t => Cr.Cir.exec.go(f, funcs, in_func, Cr.Cir.Stmt.while{c, body}, t)), u => Cr.Cir.Out.next{st}), Lg.Lim(st), b, Q, H)
+  lg.then_no_br_ok(Cr.Cir.exec.go(f, funcs, in_func, body, st), t => Cr.Cir.exec.go(f, funcs, in_func, Cr.Cir.Stmt.while{c, body}, t),
+    Lg.Lim(st), b, Q, H,
+    (%lg.exec.seq.go(f, funcs, in_func, body, Cr.Cir.Stmt.while{c, body}, st) : Lg.Ok(_, Lg.Lim(st), b, Q, H); ok))
 
-def lg.while.step_go(+c: Cr.Cir.Expr, +body: Cr.Cir.Stmt, +st: Cr.Cir.State, +b: Nat,
+def lg.while.step_go(+funcs: List<&2, Cr.Cir.Func>, +in_func: Bool, +c: Cr.Cir.Expr, +body: Cr.Cir.Stmt, +st: Cr.Cir.State, +b: Nat,
   -Q: Cr.Cir.State -> Type, -H: U32 -> Cr.Cir.State -> Type, +v: U32,
-  +he: {Cr.Cir.eval(c, st) == Some{v} : Maybe<&2, U32>}, +hz: {U32.is_zero(v) == False{} : Bool},
-  ts: Lg.Tot(Cr.Cir.Stmt.seq{body, Cr.Cir.Stmt.while{c, body}}, st, b, Q, H)) ->
-  Lg.Tot(Cr.Cir.Stmt.while{c, body}, st, b, Q, H):
+  +he: {Cr.Cir.eval.in(in_func, c, st) == Some{v} : Maybe<&2, U32>}, +hz: {U32.is_zero(v) == False{} : Bool},
+  ts: Lg.Tot.go(funcs, in_func, Cr.Cir.Stmt.seq{body, Cr.Cir.Stmt.while{c, body}}, st, b, Q, H)) ->
+  Lg.Tot.go(funcs, in_func, Cr.Cir.Stmt.while{c, body}, st, b, Q, H):
   match ts:
     case Tuple{+f, ok}:
-      (1n+f, lg.while.step_ok(f, c, body, st, b, Q, H, v, he, hz, ok))
+      (1n+f, lg.while.step_ok(f, funcs, in_func, c, body, st, b, Q, H, v, he, hz, ok))
+
+def Lg.tot.while.step.go(funcs, in_func, c, body, st, b, Q, H, v, he, hz, t):
+  lg.while.step_go(funcs, in_func, c, body, st, b, Q, H, v, he, hz,
+    Lg.tot.seq.go(funcs, in_func, body, Cr.Cir.Stmt.while{c, body}, st, b, Q, H, t))
 
 def Lg.tot.while.step(c, body, st, b, Q, H, v, he, hz, t):
-  lg.while.step_go(c, body, st, b, Q, H, v, he, hz, Lg.tot.seq(body, Cr.Cir.Stmt.while{c, body}, st, b, Q, H, t))
+  Lg.tot.while.step.go([], False{}, c, body, st, b, Q, H, v, he, hz, t)
 
 # a primitive's WP.ok is its Ok
 def lg.wpok(o: Cr.Cir.Out, +lim: Nat, +b: Nat, -K: (U32 -> Cr.Cir.State -> Type) -> Cr.Cir.State -> Type,
   -H: U32 -> Cr.Cir.State -> Type, w: Lg.WP.ok(o, lim, b, K, H)) -> Lg.Ok(o, lim, b, x => K(H, x), H):
   match o:
     case Cr.Cir.Out.next{x}:
+      w
+    case Cr.Cir.Out.br{_, _}:
       w
     case Cr.Cir.Out.halt{k, x}:
       w
@@ -2827,80 +3487,106 @@ def lg.wpok(o: Cr.Cir.Out, +lim: Nat, +b: Nat, -K: (U32 -> Cr.Cir.State -> Type)
       w
 
 # tot.of_wp for an if, by z = U32.is_zero of its condition's value x
-def lg.ofwp.pick(z: Bool, +x: U32, +hz: {U32.is_zero(x) == z : Bool}, +c: Cr.Cir.Expr, +t: Cr.Cir.Stmt, +e: Cr.Cir.Stmt,
-  +st: Cr.Cir.State, +b: Nat, -K: (U32 -> Cr.Cir.State -> Type) -> Cr.Cir.State -> Type, -H: U32 -> Cr.Cir.State -> Type,
-  +ev: {Cr.Cir.eval(c, st) == Some{x} : Maybe<&2, U32>},
-  w: Lg.WP.pick(z, k => h => Lg.WP(t, b, q => y => k(q, y), j => y => h(j, y), st),
-    k => h => Lg.WP(e, b, q => y => k(q, y), j => y => h(j, y), st), K, H),
-  iht: Lg.WP(t, b, q => y => K(q, y), j => y => H(j, y), st) -> Lg.Tot(t, st, b, y => K(H, y), H),
-  ihe: Lg.WP(e, b, q => y => K(q, y), j => y => H(j, y), st) -> Lg.Tot(e, st, b, y => K(H, y), H)) ->
-  Lg.Tot(Cr.Cir.Stmt.if{c, t, e}, st, b, y => K(H, y), H):
+def lg.ofwp.pick(z: Bool, +x: U32, +hz: {U32.is_zero(x) == z : Bool}, +funcs: List<&2, Cr.Cir.Func>, +in_func: Bool,
+  +c: Cr.Cir.Expr, +t: Cr.Cir.Stmt, +e: Cr.Cir.Stmt, +st: Cr.Cir.State, +b: Nat,
+  -K: (U32 -> Cr.Cir.State -> Type) -> Cr.Cir.State -> Type, -H: U32 -> Cr.Cir.State -> Type,
+  +ev: {Cr.Cir.eval.in(in_func, c, st) == Some{x} : Maybe<&2, U32>},
+  w: Lg.WP.pick(z, k => h => Lg.WP.go(funcs, in_func, t, b, q => y => k(q, y), j => y => h(j, y), st),
+    k => h => Lg.WP.go(funcs, in_func, e, b, q => y => k(q, y), j => y => h(j, y), st), K, H),
+  iht: Lg.WP.go(funcs, in_func, t, b, q => y => K(q, y), j => y => H(j, y), st) -> Lg.Tot.go(funcs, in_func, t, st, b, y => K(H, y), H),
+  ihe: Lg.WP.go(funcs, in_func, e, b, q => y => K(q, y), j => y => H(j, y), st) -> Lg.Tot.go(funcs, in_func, e, st, b, y => K(H, y), H)) ->
+  Lg.Tot.go(funcs, in_func, Cr.Cir.Stmt.if{c, t, e}, st, b, y => K(H, y), H):
   match z:
     case False{}:
-      Lg.tot.if(c, t, e, st, b, y => K(H, y), H, x, ev,
-        (%Equal.sym(Bool, U32.is_zero(x), False{}, hz) : Lg.Tot(Bool.pick(Cr.Cir.Stmt, _, e, t), st, b, y => K(H, y), H); iht(w)))
+      Lg.tot.if.go(funcs, in_func, c, t, e, st, b, y => K(H, y), H, x, ev,
+        (%Equal.sym(Bool, U32.is_zero(x), False{}, hz) : Lg.Tot.go(funcs, in_func, Bool.pick(Cr.Cir.Stmt, _, e, t), st, b, y => K(H, y), H); iht(w)))
     case True{}:
-      Lg.tot.if(c, t, e, st, b, y => K(H, y), H, x, ev,
-        (%Equal.sym(Bool, U32.is_zero(x), True{}, hz) : Lg.Tot(Bool.pick(Cr.Cir.Stmt, _, e, t), st, b, y => K(H, y), H); ihe(w)))
+      Lg.tot.if.go(funcs, in_func, c, t, e, st, b, y => K(H, y), H, x, ev,
+        (%Equal.sym(Bool, U32.is_zero(x), True{}, hz) : Lg.Tot.go(funcs, in_func, Bool.pick(Cr.Cir.Stmt, _, e, t), st, b, y => K(H, y), H); ihe(w)))
 
 # tot.of_wp for an if, by its condition's value v
-def lg.ofwp.if(v: Maybe<&2, U32>, +c: Cr.Cir.Expr, +t: Cr.Cir.Stmt, +e: Cr.Cir.Stmt, +st: Cr.Cir.State, +b: Nat,
-  -K: (U32 -> Cr.Cir.State -> Type) -> Cr.Cir.State -> Type, -H: U32 -> Cr.Cir.State -> Type,
-  +ev: {Cr.Cir.eval(c, st) == v : Maybe<&2, U32>},
-  w: Lg.WP.if(v, k => h => Lg.WP(t, b, q => y => k(q, y), j => y => h(j, y), st),
-    k => h => Lg.WP(e, b, q => y => k(q, y), j => y => h(j, y), st), K, H),
-  iht: Lg.WP(t, b, q => y => K(q, y), j => y => H(j, y), st) -> Lg.Tot(t, st, b, y => K(H, y), H),
-  ihe: Lg.WP(e, b, q => y => K(q, y), j => y => H(j, y), st) -> Lg.Tot(e, st, b, y => K(H, y), H)) ->
-  Lg.Tot(Cr.Cir.Stmt.if{c, t, e}, st, b, y => K(H, y), H):
+def lg.ofwp.if(v: Maybe<&2, U32>, +funcs: List<&2, Cr.Cir.Func>, +in_func: Bool, +c: Cr.Cir.Expr, +t: Cr.Cir.Stmt, +e: Cr.Cir.Stmt,
+  +st: Cr.Cir.State, +b: Nat, -K: (U32 -> Cr.Cir.State -> Type) -> Cr.Cir.State -> Type, -H: U32 -> Cr.Cir.State -> Type,
+  +ev: {Cr.Cir.eval.in(in_func, c, st) == v : Maybe<&2, U32>},
+  w: Lg.WP.if(v, k => h => Lg.WP.go(funcs, in_func, t, b, q => y => k(q, y), j => y => h(j, y), st),
+    k => h => Lg.WP.go(funcs, in_func, e, b, q => y => k(q, y), j => y => h(j, y), st), K, H),
+  iht: Lg.WP.go(funcs, in_func, t, b, q => y => K(q, y), j => y => H(j, y), st) -> Lg.Tot.go(funcs, in_func, t, st, b, y => K(H, y), H),
+  ihe: Lg.WP.go(funcs, in_func, e, b, q => y => K(q, y), j => y => H(j, y), st) -> Lg.Tot.go(funcs, in_func, e, st, b, y => K(H, y), H)) ->
+  Lg.Tot.go(funcs, in_func, Cr.Cir.Stmt.if{c, t, e}, st, b, y => K(H, y), H):
   match v:
     case Some{+x}:
-      lg.ofwp.pick(U32.is_zero(x), x, {==}, c, t, e, st, b, K, H, ev, w, iht, ihe)
+      lg.ofwp.pick(U32.is_zero(x), x, {==}, funcs, in_func, c, t, e, st, b, K, H, ev, w, iht, ihe)
     case None{}:
       match w:
 
-def Lg.tot.of_wp(s, st, b, K, H, w):
+def Lg.tot.of_wp.go(funcs, in_func, s, st, b, K, H, w):
   match s:
     case Cr.Cir.Stmt.nop{}:
       (0n, w)
     case Cr.Cir.Stmt.set{r, e}:
-      (0n, lg.wpok(Cr.Cir.exec(0n, Cr.Cir.Stmt.set{r, e}, st), Lg.Lim(st), b, K, H, w))
+      (0n, lg.wpok(Cr.Cir.exec.go(0n, funcs, in_func, Cr.Cir.Stmt.set{r, e}, st), Lg.Lim(st), b, K, H, w))
     case Cr.Cir.Stmt.store{k, c, v}:
-      (0n, lg.wpok(Cr.Cir.exec(0n, Cr.Cir.Stmt.store{k, c, v}, st), Lg.Lim(st), b, K, H, w))
+      (0n, lg.wpok(Cr.Cir.exec.go(0n, funcs, in_func, Cr.Cir.Stmt.store{k, c, v}, st), Lg.Lim(st), b, K, H, w))
     case Cr.Cir.Stmt.alloc{r}:
-      (0n, lg.wpok(Cr.Cir.exec(0n, Cr.Cir.Stmt.alloc{r}, st), Lg.Lim(st), b, K, H, w))
+      (0n, lg.wpok(Cr.Cir.exec.go(0n, funcs, in_func, Cr.Cir.Stmt.alloc{r}, st), Lg.Lim(st), b, K, H, w))
+    case Cr.Cir.Stmt.make{r, f0, f1, f2, f3}:
+      (0n, lg.wpok(Cr.Cir.exec.go(0n, funcs, in_func, Cr.Cir.Stmt.make{r, f0, f1, f2, f3}, st), Lg.Lim(st), b, K, H, w))
+    case Cr.Cir.Stmt.release{c}:
+      (0n, lg.wpok(Cr.Cir.exec.go(0n, funcs, in_func, Cr.Cir.Stmt.release{c}, st), Lg.Lim(st), b, K, H, w))
     case Cr.Cir.Stmt.emit{v}:
-      (0n, lg.wpok(Cr.Cir.exec(0n, Cr.Cir.Stmt.emit{v}, st), Lg.Lim(st), b, K, H, w))
+      (0n, lg.wpok(Cr.Cir.exec.go(0n, funcs, in_func, Cr.Cir.Stmt.emit{v}, st), Lg.Lim(st), b, K, H, w))
     case Cr.Cir.Stmt.seq{+a, +c}:
-      Lg.tot.seq(a, c, st, b, y => K(H, y), H,
-        Lg.tot.wk(a, st, b, b, x => Lg.WP(c, b, k => y => K(k, y), j => y => H(j, y), x), x => Lg.Tot(c, x, b, y => K(H, y), H),
+      Lg.tot.seq.go(funcs, in_func, a, c, st, b, y => K(H, y), H,
+        Lg.tot.wk.go(funcs, in_func, a, st, b, b, x => Lg.WP.go(funcs, in_func, c, b, k => y => K(k, y), j => y => H(j, y), x),
+          x => Lg.Tot.go(funcs, in_func, c, x, b, y => K(H, y), H),
           j => y => H(j, y), H, lg.le_refl(b),
-          x => wx => Lg.tot.of_wp(c, x, b, k => y => K(k, y), j => y => H(j, y), wx), k => x => hx => hx,
-          Lg.tot.of_wp(a, st, b, h => x => Lg.WP(c, b, k => y => K(k, y), j => y => h(j, y), x), j => y => H(j, y), w)))
+          x => wx => Lg.tot.of_wp.go(funcs, in_func, c, x, b, k => y => K(k, y), j => y => H(j, y), wx), k => x => hx => hx,
+          Lg.tot.of_wp.go(funcs, in_func, a, st, b, h => x => Lg.WP.go(funcs, in_func, c, b, k => y => K(k, y), j => y => h(j, y), x), j => y => H(j, y), w)))
     case Cr.Cir.Stmt.if{+c, +t, +e}:
-      lg.ofwp.if(Cr.Cir.eval(c, st), c, t, e, st, b, K, H, {==}, w,
-        wt => Lg.tot.of_wp(t, st, b, q => y => K(q, y), j => y => H(j, y), wt),
-        we => Lg.tot.of_wp(e, st, b, q => y => K(q, y), j => y => H(j, y), we))
+      lg.ofwp.if(Cr.Cir.eval.in(in_func, c, st), funcs, in_func, c, t, e, st, b, K, H, {==}, w,
+        wt => Lg.tot.of_wp.go(funcs, in_func, t, st, b, q => y => K(q, y), j => y => H(j, y), wt),
+        we => Lg.tot.of_wp.go(funcs, in_func, e, st, b, q => y => K(q, y), j => y => H(j, y), we))
+    case Cr.Cir.Stmt.br_table{e, n}:
+      w
+    case Cr.Cir.Stmt.arm{inner, body, rem}:
+      w
+    case Cr.Cir.Stmt.switch_end{inner, other}:
+      w
     case Cr.Cir.Stmt.while{c, body}:
       w
+    case Cr.Cir.Stmt.call{fn, args, dsts, oz}:
+      w
     case Cr.Cir.Stmt.halt{k}:
-      (0n, w)
+      (0n, lg.wpok(Cr.Cir.exec.go(0n, funcs, in_func, Cr.Cir.Stmt.halt{k}, st), Lg.Lim(st), b, K, H, w))
 
-# s has no seq, if or while
+def Lg.tot.of_wp(s, st, b, K, H, w):
+  Lg.tot.of_wp.go([], False{}, s, st, b, K, H, w)
+
+# s is a primitive (runs the same at any fuel)
 def lg.is_prim(s: Cr.Cir.Stmt) -> Bool:
   match s:
     case Cr.Cir.Stmt.seq{_, _}:
       False{}
     case Cr.Cir.Stmt.if{_, _, _}:
       False{}
+    case Cr.Cir.Stmt.br_table{_, _}:
+      False{}
+    case Cr.Cir.Stmt.arm{_, _, _}:
+      False{}
+    case Cr.Cir.Stmt.switch_end{_, _}:
+      False{}
     case Cr.Cir.Stmt.while{_, _}:
+      False{}
+    case Cr.Cir.Stmt.call{_, _, _, _}:
       False{}
     case _:
       True{}
 
 # a primitive runs the same with any fuel
-def lg.prim.ok(+f: Nat, +s: Cr.Cir.Stmt, +st: Cr.Cir.State, +lim: Nat, +b: Nat, -Q: Cr.Cir.State -> Type,
-  -H: U32 -> Cr.Cir.State -> Type, +np: {lg.is_prim(s) == True{} : Bool}, ok: Lg.Ok(Cr.Cir.exec(f, s, st), lim, b, Q, H)) ->
-  Lg.Ok(Cr.Cir.exec(0n, s, st), lim, b, Q, H):
+def lg.prim.ok(+f: Nat, +funcs: List<&2, Cr.Cir.Func>, +in_func: Bool, +s: Cr.Cir.Stmt, +st: Cr.Cir.State, +lim: Nat, +b: Nat,
+  -Q: Cr.Cir.State -> Type, -H: U32 -> Cr.Cir.State -> Type,
+  +np: {lg.is_prim(s) == True{} : Bool}, ok: Lg.Ok(Cr.Cir.exec.go(f, funcs, in_func, s, st), lim, b, Q, H)) ->
+  Lg.Ok(Cr.Cir.exec.go(0n, funcs, in_func, s, st), lim, b, Q, H):
   match f:
     case 0n:
       ok
@@ -2914,14 +3600,26 @@ def lg.prim.ok(+f: Nat, +s: Cr.Cir.Stmt, +st: Cr.Cir.State, +lim: Nat, +b: Nat, 
           ok
         case Cr.Cir.Stmt.alloc{r}:
           ok
+        case Cr.Cir.Stmt.make{r, f0, f1, f2, f3}:
+          ok
+        case Cr.Cir.Stmt.release{c}:
+          ok
         case Cr.Cir.Stmt.emit{v}:
           ok
         case Cr.Cir.Stmt.seq{a, c}:
-          K.bool.ff(Lg.Ok(Cr.Cir.exec(0n, Cr.Cir.Stmt.seq{a, c}, st), lim, b, Q, H), np)
+          K.bool.ff(Lg.Ok(Cr.Cir.exec.go(0n, funcs, in_func, Cr.Cir.Stmt.seq{a, c}, st), lim, b, Q, H), np)
         case Cr.Cir.Stmt.if{c, t, e}:
-          K.bool.ff(Lg.Ok(Cr.Cir.exec(0n, Cr.Cir.Stmt.if{c, t, e}, st), lim, b, Q, H), np)
+          K.bool.ff(Lg.Ok(Cr.Cir.exec.go(0n, funcs, in_func, Cr.Cir.Stmt.if{c, t, e}, st), lim, b, Q, H), np)
+        case Cr.Cir.Stmt.br_table{e, n}:
+          K.bool.ff(Lg.Ok(Cr.Cir.exec.go(0n, funcs, in_func, Cr.Cir.Stmt.br_table{e, n}, st), lim, b, Q, H), np)
+        case Cr.Cir.Stmt.arm{inner, body, rem}:
+          K.bool.ff(Lg.Ok(Cr.Cir.exec.go(0n, funcs, in_func, Cr.Cir.Stmt.arm{inner, body, rem}, st), lim, b, Q, H), np)
+        case Cr.Cir.Stmt.switch_end{inner, other}:
+          K.bool.ff(Lg.Ok(Cr.Cir.exec.go(0n, funcs, in_func, Cr.Cir.Stmt.switch_end{inner, other}, st), lim, b, Q, H), np)
         case Cr.Cir.Stmt.while{c, body}:
-          K.bool.ff(Lg.Ok(Cr.Cir.exec(0n, Cr.Cir.Stmt.while{c, body}, st), lim, b, Q, H), np)
+          K.bool.ff(Lg.Ok(Cr.Cir.exec.go(0n, funcs, in_func, Cr.Cir.Stmt.while{c, body}, st), lim, b, Q, H), np)
+        case Cr.Cir.Stmt.call{fn, args, dsts, oz}:
+          K.bool.ff(Lg.Ok(Cr.Cir.exec.go(0n, funcs, in_func, Cr.Cir.Stmt.call{fn, args, dsts, oz}, st), lim, b, Q, H), np)
         case Cr.Cir.Stmt.halt{k}:
           ok
 
@@ -2930,6 +3628,8 @@ def lg.okwp(o: Cr.Cir.Out, +lim: Nat, +b: Nat, -K: (U32 -> Cr.Cir.State -> Type)
   -H: U32 -> Cr.Cir.State -> Type, w: Lg.Ok(o, lim, b, x => K(H, x), H)) -> Lg.WP.ok(o, lim, b, K, H):
   match o:
     case Cr.Cir.Out.next{x}:
+      w
+    case Cr.Cir.Out.br{_, _}:
       w
     case Cr.Cir.Out.halt{k, x}:
       w
@@ -2941,22 +3641,27 @@ def lg.okwp(o: Cr.Cir.Out, +lim: Nat, +b: Nat, -K: (U32 -> Cr.Cir.State -> Type)
       w
 
 # the WP.ok of a primitive from its Tot
-def lg.prim.wp(+s: Cr.Cir.Stmt, +st: Cr.Cir.State, +b: Nat, -K: (U32 -> Cr.Cir.State -> Type) -> Cr.Cir.State -> Type,
-  -H: U32 -> Cr.Cir.State -> Type, +np: {lg.is_prim(s) == True{} : Bool}, t: Lg.Tot(s, st, b, x => K(H, x), H)) ->
-  Lg.WP.ok(Cr.Cir.exec(0n, s, st), Lg.Lim(st), b, K, H):
+def lg.prim.wp(+funcs: List<&2, Cr.Cir.Func>, +in_func: Bool, +s: Cr.Cir.Stmt, +st: Cr.Cir.State, +b: Nat,
+  -K: (U32 -> Cr.Cir.State -> Type) -> Cr.Cir.State -> Type, -H: U32 -> Cr.Cir.State -> Type,
+  +np: {lg.is_prim(s) == True{} : Bool}, t: Lg.Tot.go(funcs, in_func, s, st, b, x => K(H, x), H)) ->
+  Lg.WP.ok(Cr.Cir.exec.go(0n, funcs, in_func, s, st), Lg.Lim(st), b, K, H):
   match t:
     case Tuple{+f, ok}:
-      lg.okwp(Cr.Cir.exec(0n, s, st), Lg.Lim(st), b, K, H, lg.prim.ok(f, s, st, Lg.Lim(st), b, x => K(H, x), H, np, ok))
+      lg.okwp(Cr.Cir.exec.go(0n, funcs, in_func, s, st), Lg.Lim(st), b, K, H,
+        lg.prim.ok(f, funcs, in_func, s, st, Lg.Lim(st), b, x => K(H, x), H, np, ok))
 
 # a sequence's first part, by its outcome o with the fuel f
-def lg.split.go(o: Cr.Cir.Out, +f: Nat, +a: Cr.Cir.Stmt, +c: Cr.Cir.Stmt, +st: Cr.Cir.State, +b: Nat, -Q: Cr.Cir.State -> Type,
-  -H: U32 -> Cr.Cir.State -> Type, +eq: {Cr.Cir.exec(f, a, st) == o : Cr.Cir.Out},
-  ok: Lg.Ok(Cr.Cir.exec.then(o, t => Cr.Cir.exec(f, c, t)), Lg.Lim(st), b, Q, H)) ->
-  Lg.Ok(o, Lg.Lim(st), b, x => Lg.Tot(c, x, b, Q, H), H):
+def lg.split.go(o: Cr.Cir.Out, +f: Nat, +funcs: List<&2, Cr.Cir.Func>, +in_func: Bool, +a: Cr.Cir.Stmt, +c: Cr.Cir.Stmt,
+  +st: Cr.Cir.State, +b: Nat, -Q: Cr.Cir.State -> Type, -H: U32 -> Cr.Cir.State -> Type,
+  +eq: {Cr.Cir.exec.go(f, funcs, in_func, a, st) == o : Cr.Cir.Out},
+  ok: Lg.Ok(Cr.Cir.exec.then(o, t => Cr.Cir.exec.go(f, funcs, in_func, c, t)), Lg.Lim(st), b, Q, H)) ->
+  Lg.Ok(o, Lg.Lim(st), b, x => Lg.Tot.go(funcs, in_func, c, x, b, Q, H), H):
   match o:
     case Cr.Cir.Out.next{+x}:
-      (f, (%Equal.sym(Nat, Lg.Lim(x), Lg.Lim(st), lg.lim.eq(x, st, Lg.frame.fixed(f, a, st, x, eq))) :
-        Lg.Ok(Cr.Cir.exec(f, c, x), _, b, Q, H); ok))
+      (f, (%Equal.sym(Nat, Lg.Lim(x), Lg.Lim(st), lg.lim.eq(x, st, Lg.frame.fixed.go(f, funcs, in_func, a, st, x, eq))) :
+        Lg.Ok(Cr.Cir.exec.go(f, funcs, in_func, c, x), _, b, Q, H); ok))
+    case Cr.Cir.Out.br{_, _}:
+      ok
     case Cr.Cir.Out.halt{k, x}:
       ok
     case Cr.Cir.Out.out_of_memory{}:
@@ -2966,20 +3671,21 @@ def lg.split.go(o: Cr.Cir.Out, +f: Nat, +a: Cr.Cir.Stmt, +c: Cr.Cir.Stmt, +st: C
     case Cr.Cir.Out.not_done{}:
       ok
 
-# the Tot of a sequence gives its first part's, to a state from which the
-# second runs
-def lg.seq.split(+a: Cr.Cir.Stmt, +c: Cr.Cir.Stmt, +st: Cr.Cir.State, +b: Nat, -Q: Cr.Cir.State -> Type,
-  -H: U32 -> Cr.Cir.State -> Type, t: Lg.Tot(Cr.Cir.Stmt.seq{a, c}, st, b, Q, H)) ->
-  Lg.Tot(a, st, b, x => Lg.Tot(c, x, b, Q, H), H):
+# the Tot of a sequence gives its first part's, to a state from which the second runs
+def lg.seq.split(+funcs: List<&2, Cr.Cir.Func>, +in_func: Bool, +a: Cr.Cir.Stmt, +c: Cr.Cir.Stmt, +st: Cr.Cir.State, +b: Nat,
+  -Q: Cr.Cir.State -> Type, -H: U32 -> Cr.Cir.State -> Type,
+  t: Lg.Tot.go(funcs, in_func, Cr.Cir.Stmt.seq{a, c}, st, b, Q, H)) ->
+  Lg.Tot.go(funcs, in_func, a, st, b, x => Lg.Tot.go(funcs, in_func, c, x, b, Q, H), H):
   match t:
     case Tuple{+f, ok}:
-      (f, lg.split.go(Cr.Cir.exec(f, a, st), f, a, c, st, b, Q, H, {==},
-        (%lg.exec.seq(f, a, c, st) : Lg.Ok(_, Lg.Lim(st), b, Q, H); ok)))
+      (f, lg.split.go(Cr.Cir.exec.go(f, funcs, in_func, a, st), f, funcs, in_func, a, c, st, b, Q, H, {==},
+        (%lg.exec.seq.go(f, funcs, in_func, a, c, st) : Lg.Ok(_, Lg.Lim(st), b, Q, H); ok)))
 
 # an if's run by z = U32.is_zero of its condition's value: its branch's run
-def lg.if.of.back(z: Bool, +f: Nat, -t: Cr.Cir.Stmt, -e: Cr.Cir.Stmt, +st: Cr.Cir.State, +b: Nat, -Q: Cr.Cir.State -> Type,
-  -H: U32 -> Cr.Cir.State -> Type, ok: Lg.Ok(Cr.Cir.exec.if.of(z, u => Cr.Cir.exec(f, t, st), u => Cr.Cir.exec(f, e, st)), Lg.Lim(st), b, Q, H)) ->
-  Lg.Ok(Cr.Cir.exec(f, Bool.pick(Cr.Cir.Stmt, z, e, t), st), Lg.Lim(st), b, Q, H):
+def lg.if.of.back(z: Bool, +f: Nat, +funcs: List<&2, Cr.Cir.Func>, +in_func: Bool, -t: Cr.Cir.Stmt, -e: Cr.Cir.Stmt,
+  +st: Cr.Cir.State, +b: Nat, -Q: Cr.Cir.State -> Type, -H: U32 -> Cr.Cir.State -> Type,
+  ok: Lg.Ok(Cr.Cir.exec.if.of(z, u => Cr.Cir.exec.go(f, funcs, in_func, t, st), u => Cr.Cir.exec.go(f, funcs, in_func, e, st)), Lg.Lim(st), b, Q, H)) ->
+  Lg.Ok(Cr.Cir.exec.go(f, funcs, in_func, Bool.pick(Cr.Cir.Stmt, z, e, t), st), Lg.Lim(st), b, Q, H):
   match z:
     case False{}:
       ok
@@ -2987,102 +3693,137 @@ def lg.if.of.back(z: Bool, +f: Nat, -t: Cr.Cir.Stmt, -e: Cr.Cir.Stmt, +st: Cr.Ci
       ok
 
 # the run of an if whose condition has the value x is its branch's
-def lg.if.back(+f: Nat, -c: Cr.Cir.Expr, -t: Cr.Cir.Stmt, -e: Cr.Cir.Stmt, +st: Cr.Cir.State, +b: Nat, -Q: Cr.Cir.State -> Type,
-  -H: U32 -> Cr.Cir.State -> Type, +x: U32, +ev: {Cr.Cir.eval(c, st) == Some{x} : Maybe<&2, U32>},
-  ok: Lg.Ok(Cr.Cir.exec(f, Cr.Cir.Stmt.if{c, t, e}, st), Lg.Lim(st), b, Q, H)) ->
-  Lg.Ok(Cr.Cir.exec(f, Bool.pick(Cr.Cir.Stmt, U32.is_zero(x), e, t), st), Lg.Lim(st), b, Q, H):
+def lg.if.back(+f: Nat, +funcs: List<&2, Cr.Cir.Func>, +in_func: Bool, +c: Cr.Cir.Expr, +t: Cr.Cir.Stmt, +e: Cr.Cir.Stmt,
+  +st: Cr.Cir.State, +b: Nat, -Q: Cr.Cir.State -> Type, -H: U32 -> Cr.Cir.State -> Type,
+  +x: U32, +ev: {Cr.Cir.eval.in(in_func, c, st) == Some{x} : Maybe<&2, U32>},
+  ok: Lg.Ok(Cr.Cir.exec.go(f, funcs, in_func, Cr.Cir.Stmt.if{c, t, e}, st), Lg.Lim(st), b, Q, H)) ->
+  Lg.Ok(Cr.Cir.exec.go(f, funcs, in_func, Bool.pick(Cr.Cir.Stmt, U32.is_zero(x), e, t), st), Lg.Lim(st), b, Q, H):
   match f:
     case 0n:
-      lg.if.of.back(U32.is_zero(x), 0n, t, e, st, b, Q, H,
-        (%ev : Lg.Ok(Cr.Cir.exec.if(_, u => Cr.Cir.exec(0n, t, st), u => Cr.Cir.exec(0n, e, st)), Lg.Lim(st), b, Q, H); ok))
+      lg.if.of.back(U32.is_zero(x), 0n, funcs, in_func, t, e, st, b, Q, H,
+        (%ev : Lg.Ok(Cr.Cir.exec.if(_, u => Cr.Cir.exec.go(0n, funcs, in_func, t, st), u => Cr.Cir.exec.go(0n, funcs, in_func, e, st)), Lg.Lim(st), b, Q, H);
+          lg.out.no_br_back(Cr.Cir.exec.if(Cr.Cir.eval.in(in_func, c, st), u => Cr.Cir.exec.go(0n, funcs, in_func, t, st), u => Cr.Cir.exec.go(0n, funcs, in_func, e, st)),
+            Lg.Lim(st), b, Q, H, ok)))
     case 1n+p:
-      lg.if.of.back(U32.is_zero(x), 1n+p, t, e, st, b, Q, H,
-        (%ev : Lg.Ok(Cr.Cir.exec.if(_, u => Cr.Cir.exec(1n+p, t, st), u => Cr.Cir.exec(1n+p, e, st)), Lg.Lim(st), b, Q, H); ok))
+      lg.if.of.back(U32.is_zero(x), 1n+p, funcs, in_func, t, e, st, b, Q, H,
+        (%ev : Lg.Ok(Cr.Cir.exec.if(_, u => Cr.Cir.exec.go(1n+p, funcs, in_func, t, st), u => Cr.Cir.exec.go(1n+p, funcs, in_func, e, st)), Lg.Lim(st), b, Q, H);
+          lg.out.no_br_back(Cr.Cir.exec.if(Cr.Cir.eval.in(in_func, c, st), u => Cr.Cir.exec.go(1n+p, funcs, in_func, t, st), u => Cr.Cir.exec.go(1n+p, funcs, in_func, e, st)),
+            Lg.Lim(st), b, Q, H, ok)))
 
 # an if whose condition has no value traps: no Tot holds of it
-def lg.if.none(-c: Cr.Cir.Expr, -t: Cr.Cir.Stmt, -e: Cr.Cir.Stmt, +st: Cr.Cir.State, +b: Nat, -Q: Cr.Cir.State -> Type,
-  -H: U32 -> Cr.Cir.State -> Type, +ev: {Cr.Cir.eval(c, st) == None{} : Maybe<&2, U32>},
-  tt: Lg.Tot(Cr.Cir.Stmt.if{c, t, e}, st, b, Q, H)) -> Empty:
+def lg.if.none(+funcs: List<&2, Cr.Cir.Func>, +in_func: Bool, -c: Cr.Cir.Expr, -t: Cr.Cir.Stmt, -e: Cr.Cir.Stmt,
+  +st: Cr.Cir.State, +b: Nat, -Q: Cr.Cir.State -> Type, -H: U32 -> Cr.Cir.State -> Type,
+  +ev: {Cr.Cir.eval.in(in_func, c, st) == None{} : Maybe<&2, U32>},
+  tt: Lg.Tot.go(funcs, in_func, Cr.Cir.Stmt.if{c, t, e}, st, b, Q, H)) -> Empty:
   match tt:
     case Tuple{+f, ok}:
       match f:
         case 0n:
-          (%ev : Lg.Ok(Cr.Cir.exec.if(_, u => Cr.Cir.exec(0n, t, st), u => Cr.Cir.exec(0n, e, st)), Lg.Lim(st), b, Q, H); ok)
+          (%ev : Lg.Ok(Cr.Cir.exec.no_br(Cr.Cir.exec.if(_, u => Cr.Cir.exec.go(0n, funcs, in_func, t, st), u => Cr.Cir.exec.go(0n, funcs, in_func, e, st))), Lg.Lim(st), b, Q, H); ok)
         case 1n+p:
-          (%ev : Lg.Ok(Cr.Cir.exec.if(_, u => Cr.Cir.exec(1n+p, t, st), u => Cr.Cir.exec(1n+p, e, st)), Lg.Lim(st), b, Q, H); ok)
+          (%ev : Lg.Ok(Cr.Cir.exec.no_br(Cr.Cir.exec.if(_, u => Cr.Cir.exec.go(1n+p, funcs, in_func, t, st), u => Cr.Cir.exec.go(1n+p, funcs, in_func, e, st))), Lg.Lim(st), b, Q, H); ok)
 
 # the Tot of an if whose condition has the value x gives its branch's
-def lg.if.split(+c: Cr.Cir.Expr, +t: Cr.Cir.Stmt, +e: Cr.Cir.Stmt, +st: Cr.Cir.State, +b: Nat, -Q: Cr.Cir.State -> Type,
-  -H: U32 -> Cr.Cir.State -> Type, +x: U32, +ev: {Cr.Cir.eval(c, st) == Some{x} : Maybe<&2, U32>},
-  tt: Lg.Tot(Cr.Cir.Stmt.if{c, t, e}, st, b, Q, H)) -> Lg.Tot(Bool.pick(Cr.Cir.Stmt, U32.is_zero(x), e, t), st, b, Q, H):
+def lg.if.split(+funcs: List<&2, Cr.Cir.Func>, +in_func: Bool, +c: Cr.Cir.Expr, +t: Cr.Cir.Stmt, +e: Cr.Cir.Stmt,
+  +st: Cr.Cir.State, +b: Nat, -Q: Cr.Cir.State -> Type, -H: U32 -> Cr.Cir.State -> Type,
+  +x: U32, +ev: {Cr.Cir.eval.in(in_func, c, st) == Some{x} : Maybe<&2, U32>},
+  tt: Lg.Tot.go(funcs, in_func, Cr.Cir.Stmt.if{c, t, e}, st, b, Q, H)) ->
+  Lg.Tot.go(funcs, in_func, Bool.pick(Cr.Cir.Stmt, U32.is_zero(x), e, t), st, b, Q, H):
   match tt:
     case Tuple{+f, ok}:
-      (f, lg.if.back(f, c, t, e, st, b, Q, H, x, ev, ok))
+      (f, lg.if.back(f, funcs, in_func, c, t, e, st, b, Q, H, x, ev, ok))
 
 # tot.of_wp's converse for an if, by z = U32.is_zero of its condition's value
-def lg.oftot.pick(z: Bool, +x: U32, +hz: {U32.is_zero(x) == z : Bool}, +c: Cr.Cir.Expr, +t: Cr.Cir.Stmt, +e: Cr.Cir.Stmt,
-  +st: Cr.Cir.State, +b: Nat, -K: (U32 -> Cr.Cir.State -> Type) -> Cr.Cir.State -> Type, -H: U32 -> Cr.Cir.State -> Type,
-  tp: Lg.Tot(Bool.pick(Cr.Cir.Stmt, U32.is_zero(x), e, t), st, b, y => K(H, y), H),
-  iht: Lg.Tot(t, st, b, y => K(H, y), H) -> Lg.WP(t, b, q => y => K(q, y), j => y => H(j, y), st),
-  ihe: Lg.Tot(e, st, b, y => K(H, y), H) -> Lg.WP(e, b, q => y => K(q, y), j => y => H(j, y), st)) ->
-  Lg.WP.pick(z, k => h => Lg.WP(t, b, q => y => k(q, y), j => y => h(j, y), st),
-    k => h => Lg.WP(e, b, q => y => k(q, y), j => y => h(j, y), st), K, H):
+def lg.oftot.pick(z: Bool, +x: U32, +hz: {U32.is_zero(x) == z : Bool}, +funcs: List<&2, Cr.Cir.Func>, +in_func: Bool,
+  +c: Cr.Cir.Expr, +t: Cr.Cir.Stmt, +e: Cr.Cir.Stmt, +st: Cr.Cir.State, +b: Nat,
+  -K: (U32 -> Cr.Cir.State -> Type) -> Cr.Cir.State -> Type, -H: U32 -> Cr.Cir.State -> Type,
+  tp: Lg.Tot.go(funcs, in_func, Bool.pick(Cr.Cir.Stmt, U32.is_zero(x), e, t), st, b, y => K(H, y), H),
+  iht: Lg.Tot.go(funcs, in_func, t, st, b, y => K(H, y), H) -> Lg.WP.go(funcs, in_func, t, b, q => y => K(q, y), j => y => H(j, y), st),
+  ihe: Lg.Tot.go(funcs, in_func, e, st, b, y => K(H, y), H) -> Lg.WP.go(funcs, in_func, e, b, q => y => K(q, y), j => y => H(j, y), st)) ->
+  Lg.WP.pick(z, k => h => Lg.WP.go(funcs, in_func, t, b, q => y => k(q, y), j => y => h(j, y), st),
+    k => h => Lg.WP.go(funcs, in_func, e, b, q => y => k(q, y), j => y => h(j, y), st), K, H):
   match z:
     case False{}:
-      iht((%hz : Lg.Tot(Bool.pick(Cr.Cir.Stmt, _, e, t), st, b, y => K(H, y), H); tp))
+      iht((%hz : Lg.Tot.go(funcs, in_func, Bool.pick(Cr.Cir.Stmt, _, e, t), st, b, y => K(H, y), H); tp))
     case True{}:
-      ihe((%hz : Lg.Tot(Bool.pick(Cr.Cir.Stmt, _, e, t), st, b, y => K(H, y), H); tp))
+      ihe((%hz : Lg.Tot.go(funcs, in_func, Bool.pick(Cr.Cir.Stmt, _, e, t), st, b, y => K(H, y), H); tp))
 
 # tot.of_wp's converse for an if, by its condition's value v
-def lg.oftot.if(v: Maybe<&2, U32>, +c: Cr.Cir.Expr, +t: Cr.Cir.Stmt, +e: Cr.Cir.Stmt, +st: Cr.Cir.State, +b: Nat,
-  -K: (U32 -> Cr.Cir.State -> Type) -> Cr.Cir.State -> Type, -H: U32 -> Cr.Cir.State -> Type,
-  +ev: {Cr.Cir.eval(c, st) == v : Maybe<&2, U32>}, tt: Lg.Tot(Cr.Cir.Stmt.if{c, t, e}, st, b, y => K(H, y), H),
-  iht: Lg.Tot(t, st, b, y => K(H, y), H) -> Lg.WP(t, b, q => y => K(q, y), j => y => H(j, y), st),
-  ihe: Lg.Tot(e, st, b, y => K(H, y), H) -> Lg.WP(e, b, q => y => K(q, y), j => y => H(j, y), st)) ->
-  Lg.WP.if(v, k => h => Lg.WP(t, b, q => y => k(q, y), j => y => h(j, y), st),
-    k => h => Lg.WP(e, b, q => y => k(q, y), j => y => h(j, y), st), K, H):
+def lg.oftot.if(v: Maybe<&2, U32>, +funcs: List<&2, Cr.Cir.Func>, +in_func: Bool, +c: Cr.Cir.Expr, +t: Cr.Cir.Stmt, +e: Cr.Cir.Stmt,
+  +st: Cr.Cir.State, +b: Nat, -K: (U32 -> Cr.Cir.State -> Type) -> Cr.Cir.State -> Type, -H: U32 -> Cr.Cir.State -> Type,
+  +ev: {Cr.Cir.eval.in(in_func, c, st) == v : Maybe<&2, U32>},
+  tt: Lg.Tot.go(funcs, in_func, Cr.Cir.Stmt.if{c, t, e}, st, b, y => K(H, y), H),
+  iht: Lg.Tot.go(funcs, in_func, t, st, b, y => K(H, y), H) -> Lg.WP.go(funcs, in_func, t, b, q => y => K(q, y), j => y => H(j, y), st),
+  ihe: Lg.Tot.go(funcs, in_func, e, st, b, y => K(H, y), H) -> Lg.WP.go(funcs, in_func, e, b, q => y => K(q, y), j => y => H(j, y), st)) ->
+  Lg.WP.if(v, k => h => Lg.WP.go(funcs, in_func, t, b, q => y => k(q, y), j => y => h(j, y), st),
+    k => h => Lg.WP.go(funcs, in_func, e, b, q => y => k(q, y), j => y => h(j, y), st), K, H):
   match v:
     case Some{+x}:
-      lg.oftot.pick(U32.is_zero(x), x, {==}, c, t, e, st, b, K, H, lg.if.split(c, t, e, st, b, y => K(H, y), H, x, ev, tt), iht, ihe)
+      lg.oftot.pick(U32.is_zero(x), x, {==}, funcs, in_func, c, t, e, st, b, K, H,
+        lg.if.split(funcs, in_func, c, t, e, st, b, y => K(H, y), H, x, ev, tt), iht, ihe)
     case None{}:
-      lg.if.none(c, t, e, st, b, y => K(H, y), H, ev, tt)
+      lg.if.none(funcs, in_func, c, t, e, st, b, y => K(H, y), H, ev, tt)
 
-def Lg.wp.of_tot(s, st, b, K, H, t):
+def Lg.wp.of_tot.go(funcs, in_func, s, st, b, K, H, t):
   match s:
     case Cr.Cir.Stmt.nop{}:
-      lg.prim.wp(Cr.Cir.Stmt.nop{}, st, b, K, H, {==}, t)
+      lg.prim.wp(funcs, in_func, Cr.Cir.Stmt.nop{}, st, b, K, H, {==}, t)
     case Cr.Cir.Stmt.set{+r, +e}:
-      lg.prim.wp(Cr.Cir.Stmt.set{r, e}, st, b, K, H, {==}, t)
+      lg.prim.wp(funcs, in_func, Cr.Cir.Stmt.set{r, e}, st, b, K, H, {==}, t)
     case Cr.Cir.Stmt.store{+k, +c, +v}:
-      lg.prim.wp(Cr.Cir.Stmt.store{k, c, v}, st, b, K, H, {==}, t)
+      lg.prim.wp(funcs, in_func, Cr.Cir.Stmt.store{k, c, v}, st, b, K, H, {==}, t)
     case Cr.Cir.Stmt.alloc{+r}:
-      lg.prim.wp(Cr.Cir.Stmt.alloc{r}, st, b, K, H, {==}, t)
+      lg.prim.wp(funcs, in_func, Cr.Cir.Stmt.alloc{r}, st, b, K, H, {==}, t)
+    case Cr.Cir.Stmt.make{+r, +f0, +f1, +f2, +f3}:
+      lg.prim.wp(funcs, in_func, Cr.Cir.Stmt.make{r, f0, f1, f2, f3}, st, b, K, H, {==}, t)
+    case Cr.Cir.Stmt.release{+c}:
+      lg.prim.wp(funcs, in_func, Cr.Cir.Stmt.release{c}, st, b, K, H, {==}, t)
     case Cr.Cir.Stmt.emit{+v}:
-      lg.prim.wp(Cr.Cir.Stmt.emit{v}, st, b, K, H, {==}, t)
+      lg.prim.wp(funcs, in_func, Cr.Cir.Stmt.emit{v}, st, b, K, H, {==}, t)
     case Cr.Cir.Stmt.seq{+a, +c}:
-      Lg.wp.of_tot(a, st, b, h => x => Lg.WP(c, b, k => y => K(k, y), j => y => h(j, y), x), j => y => H(j, y),
-        Lg.tot.wk(a, st, b, b, x => Lg.Tot(c, x, b, y => K(H, y), H), x => Lg.WP(c, b, k => y => K(k, y), j => y => H(j, y), x),
+      Lg.wp.of_tot.go(funcs, in_func, a, st, b, h => x => Lg.WP.go(funcs, in_func, c, b, k => y => K(k, y), j => y => h(j, y), x), j => y => H(j, y),
+        Lg.tot.wk.go(funcs, in_func, a, st, b, b, x => Lg.Tot.go(funcs, in_func, c, x, b, y => K(H, y), H),
+          x => Lg.WP.go(funcs, in_func, c, b, k => y => K(k, y), j => y => H(j, y), x),
           H, j => y => H(j, y), lg.le_refl(b),
-          x => tc => Lg.wp.of_tot(c, x, b, k => y => K(k, y), j => y => H(j, y), tc), k => x => hx => hx,
-          lg.seq.split(a, c, st, b, y => K(H, y), H, t)))
+          x => tc => Lg.wp.of_tot.go(funcs, in_func, c, x, b, k => y => K(k, y), j => y => H(j, y), tc), k => x => hx => hx,
+          lg.seq.split(funcs, in_func, a, c, st, b, y => K(H, y), H, t)))
     case Cr.Cir.Stmt.if{+c, +t2, +e}:
-      lg.oftot.if(Cr.Cir.eval(c, st), c, t2, e, st, b, K, H, {==}, t,
-        tt => Lg.wp.of_tot(t2, st, b, q => y => K(q, y), j => y => H(j, y), tt),
-        te => Lg.wp.of_tot(e, st, b, q => y => K(q, y), j => y => H(j, y), te))
+      lg.oftot.if(Cr.Cir.eval.in(in_func, c, st), funcs, in_func, c, t2, e, st, b, K, H, {==}, t,
+        tt => Lg.wp.of_tot.go(funcs, in_func, t2, st, b, q => y => K(q, y), j => y => H(j, y), tt),
+        te => Lg.wp.of_tot.go(funcs, in_func, e, st, b, q => y => K(q, y), j => y => H(j, y), te))
+    case Cr.Cir.Stmt.br_table{e, n}:
+      t
+    case Cr.Cir.Stmt.arm{inner, body, rem}:
+      t
+    case Cr.Cir.Stmt.switch_end{inner, other}:
+      t
     case Cr.Cir.Stmt.while{c, body}:
       t
+    case Cr.Cir.Stmt.call{fn, args, dsts, oz}:
+      t
     case Cr.Cir.Stmt.halt{+k}:
-      lg.prim.wp(Cr.Cir.Stmt.halt{k}, st, b, K, H, {==}, t)
+      lg.prim.wp(funcs, in_func, Cr.Cir.Stmt.halt{k}, st, b, K, H, {==}, t)
+
+def Lg.wp.of_tot(s, st, b, K, H, t):
+  Lg.wp.of_tot.go([], False{}, s, st, b, K, H, t)
+
+def Lg.wp.wk.go(funcs, in_func, s, st, b, b2, K, K2, H, H2, hb, hk, hh, w):
+  Lg.wp.of_tot.go(funcs, in_func, s, st, b2, K2, H2,
+    Lg.tot.wk.go(funcs, in_func, s, st, b, b2, x => K(H, x), x => K2(H2, x), H, H2, hb, hk, hh,
+      Lg.tot.of_wp.go(funcs, in_func, s, st, b, K, H, w)))
 
 def Lg.wp.wk(s, st, b, b2, K, K2, H, H2, hb, hk, hh, w):
-  Lg.wp.of_tot(s, st, b2, K2, H2, Lg.tot.wk(s, st, b, b2, x => K(H, x), x => K2(H2, x), H, H2, hb, hk, hh, Lg.tot.of_wp(s, st, b, K, H, w)))
+  Lg.wp.wk.go([], False{}, s, st, b, b2, K, K2, H, H2, hb, hk, hh, w)
 
-def lg.tot.frame_go(o: Cr.Cir.Out, +f: Nat, +s: Cr.Cir.Stmt, +st: Cr.Cir.State, +b: Nat, -Q: Cr.Cir.State -> Type,
-  -H: U32 -> Cr.Cir.State -> Type, +eq: {Cr.Cir.exec(f, s, st) == o : Cr.Cir.Out}, ok: Lg.Ok(o, Lg.Lim(st), b, Q, H)) ->
+def lg.tot.frame_go(o: Cr.Cir.Out, +f: Nat, +funcs: List<&2, Cr.Cir.Func>, +in_func: Bool, +s: Cr.Cir.Stmt, +st: Cr.Cir.State, +b: Nat,
+  -Q: Cr.Cir.State -> Type, -H: U32 -> Cr.Cir.State -> Type, +eq: {Cr.Cir.exec.go(f, funcs, in_func, s, st) == o : Cr.Cir.Out},
+  ok: Lg.Ok(o, Lg.Lim(st), b, Q, H)) ->
   Lg.Ok(o, Lg.Lim(st), b, x => Q(x) & ({Lg.St.kept(st, x, Lg.Cir.writes(s)) == True{} : Bool} & {Lg.St.fixed(x) == Lg.St.fixed(st) : Lg.St.Fixed}), H):
   match o:
     case Cr.Cir.Out.next{+x}:
-      (ok, (lg.frame.kept(f, s, st, x, eq), Lg.frame.fixed(f, s, st, x, eq)))
+      (ok, (lg.frame.kept.go(f, funcs, in_func, s, st, x, eq), Lg.frame.fixed.go(f, funcs, in_func, s, st, x, eq)))
+    case Cr.Cir.Out.br{_, _}:
+      ok
     case Cr.Cir.Out.halt{_, _}:
       ok
     case Cr.Cir.Out.out_of_memory{}:
@@ -3092,140 +3833,23 @@ def lg.tot.frame_go(o: Cr.Cir.Out, +f: Nat, +s: Cr.Cir.Stmt, +st: Cr.Cir.State, 
     case Cr.Cir.Out.not_done{}:
       ok
 
-def Lg.tot.frame(s, st, b, Q, H, t):
+def Lg.tot.frame.go(funcs, in_func, s, st, b, Q, H, t):
   match t:
     case Tuple{+f, ok}:
-      (f, lg.tot.frame_go(Cr.Cir.exec(f, s, st), f, s, st, b, Q, H, {==}, ok))
+      (f, lg.tot.frame_go(Cr.Cir.exec.go(f, funcs, in_func, s, st), f, funcs, in_func, s, st, b, Q, H, {==}, ok))
 
-def lg.out.set(+r: Nat, +e1: Cr.Cir.Expr, +st: Cr.Cir.State, +st2: Cr.Cir.State,
-  +e: {Cr.Cir.exec.set(r, Cr.Cir.eval(e1, st), st) == Cr.Cir.Out.next{st2} : Cr.Cir.Out}) ->
-  {Lg.St.out(st2) == Lg.St.out(st) : List<&2, Word(8n)>} & {Lg.St.outn(st2) == Lg.St.outn(st) : U32}:
-  match st:
-    case Cr.Cir.State{+regs, +cells, +next, +first, +image, +pages, +limit, +input, +out, +outn}:
-      +s0 = {Cr.Cir.State{regs, cells, next, first, image, pages, limit, input, out, outn} : Cr.Cir.State}
-      lg.inv.set(r, Cr.Cir.eval(e1, s0), s0, st2, e,
-        {Lg.St.out(st2) == Lg.St.out(s0) : List<&2, Word(8n)>} & {Lg.St.outn(st2) == Lg.St.outn(s0) : U32},
-        x => eq =>
-          %Equal.sym(Cr.Cir.State, st2, Lg.St.set(s0, r, x), eq) :
-            {Lg.St.out(_) == Lg.St.out(s0) : List<&2, Word(8n)>} & {Lg.St.outn(_) == Lg.St.outn(s0) : U32}
-          ({==}, {==}))
+def Lg.tot.frame(s, st, b, Q, H, t):
+  Lg.tot.frame.go([], False{}, s, st, b, Q, H, t)
 
-def lg.out.store(+k: Nat, +c: Cr.Cir.Expr, +v: Cr.Cir.Expr, +st: Cr.Cir.State, +st2: Cr.Cir.State,
-  +e: {Cr.Cir.exec.store(k, Cr.Cir.eval(c, st), Cr.Cir.eval(v, st), st) == Cr.Cir.Out.next{st2} : Cr.Cir.Out}) ->
-  {Lg.St.out(st2) == Lg.St.out(st) : List<&2, Word(8n)>} & {Lg.St.outn(st2) == Lg.St.outn(st) : U32}:
-  match st:
-    case Cr.Cir.State{+regs, +cells, +next, +first, +image, +pages, +limit, +input, +out, +outn}:
-      +s0 = {Cr.Cir.State{regs, cells, next, first, image, pages, limit, input, out, outn} : Cr.Cir.State}
-      lg.inv.store(k, Cr.Cir.eval(c, s0), Cr.Cir.eval(v, s0), s0, st2, e,
-        {Lg.St.out(st2) == Lg.St.out(s0) : List<&2, Word(8n)>} & {Lg.St.outn(st2) == Lg.St.outn(s0) : U32},
-        i => x => eq =>
-          %Equal.sym(Cr.Cir.State, st2, Lg.St.store(s0, k, i, x), eq) :
-            {Lg.St.out(_) == Lg.St.out(s0) : List<&2, Word(8n)>} & {Lg.St.outn(_) == Lg.St.outn(s0) : U32}
-          ({==}, {==}))
-
-def lg.out.alloc(+r: Nat, +st: Cr.Cir.State, +st2: Cr.Cir.State,
-  +e: {Cr.Cir.exec.alloc(r, st) == Cr.Cir.Out.next{st2} : Cr.Cir.Out}) ->
-  {Lg.St.out(st2) == Lg.St.out(st) : List<&2, Word(8n)>} & {Lg.St.outn(st2) == Lg.St.outn(st) : U32}:
-  match st:
-    case Cr.Cir.State{+regs, +cells, +next, +first, +image, +pages, +limit, +input, +out, +outn}:
-      +s0 = {Cr.Cir.State{regs, cells, next, first, image, pages, limit, input, out, outn} : Cr.Cir.State}
-      lg.inv.alloc(r, s0, st2, e,
-        {Lg.St.out(st2) == Lg.St.out(s0) : List<&2, Word(8n)>} & {Lg.St.outn(st2) == Lg.St.outn(s0) : U32},
-        p => hlt => eq =>
-          %Equal.sym(Cr.Cir.State, st2, Lg.St.alloc(s0, r, p), eq) :
-            {Lg.St.out(_) == Lg.St.out(s0) : List<&2, Word(8n)>} & {Lg.St.outn(_) == Lg.St.outn(s0) : U32}
-          ({==}, {==}))
-
-def lg.out.trans(+st1: Cr.Cir.State, +st2: Cr.Cir.State, +st3: Cr.Cir.State,
-  p1: {Lg.St.out(st2) == Lg.St.out(st1) : List<&2, Word(8n)>} & {Lg.St.outn(st2) == Lg.St.outn(st1) : U32},
-  p2: {Lg.St.out(st3) == Lg.St.out(st2) : List<&2, Word(8n)>} & {Lg.St.outn(st3) == Lg.St.outn(st2) : U32}) ->
-  {Lg.St.out(st3) == Lg.St.out(st1) : List<&2, Word(8n)>} & {Lg.St.outn(st3) == Lg.St.outn(st1) : U32}:
-  match p1 p2:
-    case Tuple{o1, n1} Tuple{o2, n2}:
-      (Equal.trans(List<&2, Word(8n)>, Lg.St.out(st3), Lg.St.out(st2), Lg.St.out(st1), o2, o1),
-        Equal.trans(U32, Lg.St.outn(st3), Lg.St.outn(st2), Lg.St.outn(st1), n2, n1))
-
-# a run with no emit keeps the output and its length
-def lg.frame.out(+f: Nat, +s: Cr.Cir.Stmt, +st: Cr.Cir.State, +st2: Cr.Cir.State,
-  +e: {Cr.Cir.exec(f, s, st) == Cr.Cir.Out.next{st2} : Cr.Cir.Out}, +ne: {Lg.Cir.emits(s) == False{} : Bool}) ->
-  {Lg.St.out(st2) == Lg.St.out(st) : List<&2, Word(8n)>} & {Lg.St.outn(st2) == Lg.St.outn(st) : U32}:
-  match f s:
-    case 0n Cr.Cir.Stmt.nop{}:
-      %lg.out.next_inj(st, st2, e) :
-        {Lg.St.out(_) == Lg.St.out(st) : List<&2, Word(8n)>} & {Lg.St.outn(_) == Lg.St.outn(st) : U32}
-      ({==}, {==})
-    case 0n Cr.Cir.Stmt.set{r, e1}:
-      lg.out.set(r, e1, st, st2, e)
-    case 0n Cr.Cir.Stmt.store{k, c, v}:
-      lg.out.store(k, c, v, st, st2, e)
-    case 0n Cr.Cir.Stmt.alloc{r}:
-      lg.out.alloc(r, st, st2, e)
-    case 0n Cr.Cir.Stmt.emit{_}:
-      K.bool.tf({Lg.St.out(st2) == Lg.St.out(st) : List<&2, Word(8n)>} & {Lg.St.outn(st2) == Lg.St.outn(st) : U32}, ne)
-    case 0n Cr.Cir.Stmt.seq{+a, +b}:
-      lg.inv.then(Cr.Cir.exec(0n, a, st), t => Cr.Cir.exec(0n, b, t), st2, e,
-        {Lg.St.out(st2) == Lg.St.out(st) : List<&2, Word(8n)>} & {Lg.St.outn(st2) == Lg.St.outn(st) : U32},
-        x => h1 => h2 => lg.out.trans(st, x, st2,
-          lg.frame.out(0n, a, st, x, h1, lg.or_fl(Lg.Cir.emits(a), Lg.Cir.emits(b), ne)),
-          lg.frame.out(0n, b, x, st2, h2, lg.or_fr(Lg.Cir.emits(a), Lg.Cir.emits(b), ne))))
-    case 0n Cr.Cir.Stmt.if{c, +t, +e1}:
-      lg.inv.if(Cr.Cir.eval(c, st), u => Cr.Cir.exec(0n, t, st), u => Cr.Cir.exec(0n, e1, st), st2, e,
-        {Lg.St.out(st2) == Lg.St.out(st) : List<&2, Word(8n)>} & {Lg.St.outn(st2) == Lg.St.outn(st) : U32},
-        h => lg.frame.out(0n, t, st, st2, h, lg.or_fl(Lg.Cir.emits(t), Lg.Cir.emits(e1), ne)),
-        h => lg.frame.out(0n, e1, st, st2, h, lg.or_fr(Lg.Cir.emits(t), Lg.Cir.emits(e1), ne)))
-    case 0n Cr.Cir.Stmt.while{c, body}:
-      Empty.absurd({Lg.St.out(st2) == Lg.St.out(st) : List<&2, Word(8n)>} & {Lg.St.outn(st2) == Lg.St.outn(st) : U32},
-        (%Equal.sym(Cr.Cir.Out, Cr.Cir.Out.not_done{}, Cr.Cir.Out.next{st2}, e) : lg.out.is_next(_); Unit{}))
-    case 0n Cr.Cir.Stmt.halt{k}:
-      Empty.absurd({Lg.St.out(st2) == Lg.St.out(st) : List<&2, Word(8n)>} & {Lg.St.outn(st2) == Lg.St.outn(st) : U32},
-        (%Equal.sym(Cr.Cir.Out, Cr.Cir.Out.halt{k, st}, Cr.Cir.Out.next{st2}, e) : lg.out.is_next(_); Unit{}))
-    case 1n+fp Cr.Cir.Stmt.nop{}:
-      %lg.out.next_inj(st, st2, e) :
-        {Lg.St.out(_) == Lg.St.out(st) : List<&2, Word(8n)>} & {Lg.St.outn(_) == Lg.St.outn(st) : U32}
-      ({==}, {==})
-    case 1n+fp Cr.Cir.Stmt.set{r, e1}:
-      lg.out.set(r, e1, st, st2, e)
-    case 1n+fp Cr.Cir.Stmt.store{k, c, v}:
-      lg.out.store(k, c, v, st, st2, e)
-    case 1n+fp Cr.Cir.Stmt.alloc{r}:
-      lg.out.alloc(r, st, st2, e)
-    case 1n+fp Cr.Cir.Stmt.emit{_}:
-      K.bool.tf({Lg.St.out(st2) == Lg.St.out(st) : List<&2, Word(8n)>} & {Lg.St.outn(st2) == Lg.St.outn(st) : U32}, ne)
-    case 1n+fp Cr.Cir.Stmt.seq{+a, +b}:
-      lg.inv.then(Cr.Cir.exec(1n+fp, a, st), t => Cr.Cir.exec(1n+fp, b, t), st2, e,
-        {Lg.St.out(st2) == Lg.St.out(st) : List<&2, Word(8n)>} & {Lg.St.outn(st2) == Lg.St.outn(st) : U32},
-        x => h1 => h2 => lg.out.trans(st, x, st2,
-          lg.frame.out(1n+fp, a, st, x, h1, lg.or_fl(Lg.Cir.emits(a), Lg.Cir.emits(b), ne)),
-          lg.frame.out(1n+fp, b, x, st2, h2, lg.or_fr(Lg.Cir.emits(a), Lg.Cir.emits(b), ne))))
-    case 1n+fp Cr.Cir.Stmt.if{c, +t, +e1}:
-      lg.inv.if(Cr.Cir.eval(c, st), u => Cr.Cir.exec(1n+fp, t, st), u => Cr.Cir.exec(1n+fp, e1, st), st2, e,
-        {Lg.St.out(st2) == Lg.St.out(st) : List<&2, Word(8n)>} & {Lg.St.outn(st2) == Lg.St.outn(st) : U32},
-        h => lg.frame.out(1n+fp, t, st, st2, h, lg.or_fl(Lg.Cir.emits(t), Lg.Cir.emits(e1), ne)),
-        h => lg.frame.out(1n+fp, e1, st, st2, h, lg.or_fr(Lg.Cir.emits(t), Lg.Cir.emits(e1), ne)))
-    case 1n+fp Cr.Cir.Stmt.while{+c, +body}:
-      lg.inv.if(Cr.Cir.eval(c, st),
-        u => Cr.Cir.exec.then(Cr.Cir.exec(fp, body, st), t => Cr.Cir.exec(fp, Cr.Cir.Stmt.while{c, body}, t)),
-        u => Cr.Cir.Out.next{st}, st2, e,
-        {Lg.St.out(st2) == Lg.St.out(st) : List<&2, Word(8n)>} & {Lg.St.outn(st2) == Lg.St.outn(st) : U32},
-        h => lg.inv.then(Cr.Cir.exec(fp, body, st), t => Cr.Cir.exec(fp, Cr.Cir.Stmt.while{c, body}, t), st2, h,
-          {Lg.St.out(st2) == Lg.St.out(st) : List<&2, Word(8n)>} & {Lg.St.outn(st2) == Lg.St.outn(st) : U32},
-          x => h1 => h2 => lg.out.trans(st, x, st2,
-            lg.frame.out(fp, body, st, x, h1, ne), lg.frame.out(fp, Cr.Cir.Stmt.while{c, body}, x, st2, h2, ne))),
-        h =>
-          (%lg.out.next_inj(st, st2, h) :
-            {Lg.St.out(_) == Lg.St.out(st) : List<&2, Word(8n)>} & {Lg.St.outn(_) == Lg.St.outn(st) : U32};
-          ({==}, {==})))
-    case 1n+fp Cr.Cir.Stmt.halt{k}:
-      Empty.absurd({Lg.St.out(st2) == Lg.St.out(st) : List<&2, Word(8n)>} & {Lg.St.outn(st2) == Lg.St.outn(st) : U32},
-        (%Equal.sym(Cr.Cir.Out, Cr.Cir.Out.halt{k, st}, Cr.Cir.Out.next{st2}, e) : lg.out.is_next(_); Unit{}))
-
-def lg.tot.frame_out_go(o: Cr.Cir.Out, +f: Nat, +s: Cr.Cir.Stmt, +st: Cr.Cir.State, +b: Nat, -Q: Cr.Cir.State -> Type,
-  -H: U32 -> Cr.Cir.State -> Type, +ne: {Lg.Cir.emits(s) == False{} : Bool}, +eq: {Cr.Cir.exec(f, s, st) == o : Cr.Cir.Out},
-  ok: Lg.Ok(o, Lg.Lim(st), b, Q, H)) ->
+def lg.tot.frame_out_go(o: Cr.Cir.Out, +f: Nat, +funcs: List<&2, Cr.Cir.Func>, +in_func: Bool, +s: Cr.Cir.Stmt, +st: Cr.Cir.State, +b: Nat,
+  -Q: Cr.Cir.State -> Type, -H: U32 -> Cr.Cir.State -> Type, +ne: {Lg.Cir.emits(s) == False{} : Bool},
+  +eq: {Cr.Cir.exec.go(f, funcs, in_func, s, st) == o : Cr.Cir.Out}, ok: Lg.Ok(o, Lg.Lim(st), b, Q, H)) ->
   Lg.Ok(o, Lg.Lim(st), b, x => Q(x) & ({Lg.St.out(x) == Lg.St.out(st) : List<&2, Word(8n)>} & {Lg.St.outn(x) == Lg.St.outn(st) : U32}), H):
   match o:
     case Cr.Cir.Out.next{+x}:
-      (ok, lg.frame.out(f, s, st, x, eq, ne))
+      (ok, lg.frame.out.go(f, funcs, in_func, s, st, x, eq, ne))
+    case Cr.Cir.Out.br{_, _}:
+      ok
     case Cr.Cir.Out.halt{_, _}:
       ok
     case Cr.Cir.Out.out_of_memory{}:
@@ -3235,7 +3859,10 @@ def lg.tot.frame_out_go(o: Cr.Cir.Out, +f: Nat, +s: Cr.Cir.Stmt, +st: Cr.Cir.Sta
     case Cr.Cir.Out.not_done{}:
       ok
 
-def Lg.tot.frame_out(s, st, b, Q, H, ne, t):
+def Lg.tot.frame_out.go(funcs, in_func, s, st, b, Q, H, ne, t):
   match t:
     case Tuple{+f, ok}:
-      (f, lg.tot.frame_out_go(Cr.Cir.exec(f, s, st), f, s, st, b, Q, H, ne, {==}, ok))
+      (f, lg.tot.frame_out_go(Cr.Cir.exec.go(f, funcs, in_func, s, st), f, funcs, in_func, s, st, b, Q, H, ne, {==}, ok))
+
+def Lg.tot.frame_out(s, st, b, Q, H, ne, t):
+  Lg.tot.frame_out.go([], False{}, s, st, b, Q, H, ne, t)

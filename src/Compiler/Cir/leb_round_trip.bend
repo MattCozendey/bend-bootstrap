@@ -647,3 +647,304 @@ def s33.round(+v: U32, +rest: List<&2, Word(8n)>) ->
     s33.step(3n, 18n, v1, rest,
       s33.step(2n, 11n, v2, rest,
         s33.step(1n, 4n, v3, rest, s33.last(v, rest)))))
+
+# Encode length (8x unrolled) and single-pass data section
+# --------------------------------------------------------
+
+def Word.adc_zero_r(n: Nat, a: Word(n)) -> {Word.adc(n, a, Word.zero(n), False{}, False{}) == a : Word(n)}:
+  match n:
+    case 0n:
+      match a:
+        case WNil{}:
+          {==}
+    case 1n+p:
+      match a:
+        case WCon{False{}, r}:
+          Equal.cong(Word(p), Word(1n+p), w => WCon{False{}, w}, Word.adc(p, r, Word.zero(p), False{}, False{}), r, Word.adc_zero_r(p, r))
+        case WCon{True{}, r}:
+          Equal.cong(Word(p), Word(1n+p), w => WCon{True{}, w}, Word.adc(p, r, Word.zero(p), False{}, False{}), r, Word.adc_zero_r(p, r))
+
+def Word.adc_zero_l(n: Nat, b: Word(n)) -> {Word.adc(n, Word.zero(n), b, False{}, False{}) == b : Word(n)}:
+  match n:
+    case 0n:
+      match b:
+        case WNil{}:
+          {==}
+    case 1n+p:
+      match b:
+        case WCon{False{}, r}:
+          Equal.cong(Word(p), Word(1n+p), w => WCon{False{}, w}, Word.adc(p, Word.zero(p), r, False{}, False{}), r, Word.adc_zero_l(p, r))
+        case WCon{True{}, r}:
+          Equal.cong(Word(p), Word(1n+p), w => WCon{True{}, w}, Word.adc(p, Word.zero(p), r, False{}, False{}), r, Word.adc_zero_l(p, r))
+
+def Word.adc_carry(n: Nat, a: Word(n), b: Word(n)) ->
+  {Word.adc(n, a, b, False{}, True{}) == Word.inc(n, Word.adc(n, a, b, False{}, False{})) : Word(n)}:
+  match n:
+    case 0n:
+      match a b:
+        case WNil{} WNil{}:
+          {==}
+    case 1n+p:
+      match a b:
+        case WCon{False{}, ra} WCon{False{}, rb}:
+          {==}
+        case WCon{False{}, ra} WCon{True{}, rb}:
+          Equal.cong(Word(p), Word(1n+p), w => WCon{False{}, w},
+            Word.adc(p, ra, rb, False{}, True{}), Word.inc(p, Word.adc(p, ra, rb, False{}, False{})), Word.adc_carry(p, ra, rb))
+        case WCon{True{}, ra} WCon{False{}, rb}:
+          Equal.cong(Word(p), Word(1n+p), w => WCon{False{}, w},
+            Word.adc(p, ra, rb, False{}, True{}), Word.inc(p, Word.adc(p, ra, rb, False{}, False{})), Word.adc_carry(p, ra, rb))
+        case WCon{True{}, ra} WCon{True{}, rb}:
+          {==}
+
+def Word.adc_inc_l(n: Nat, a: Word(n), b: Word(n)) ->
+  {Word.adc(n, Word.inc(n, a), b, False{}, False{}) == Word.inc(n, Word.adc(n, a, b, False{}, False{})) : Word(n)}:
+  match n:
+    case 0n:
+      match a b:
+        case WNil{} WNil{}:
+          {==}
+    case 1n+(+p):
+      match a b:
+        case WCon{False{}, ra} WCon{False{}, rb}:
+          {==}
+        case WCon{False{}, ra} WCon{True{}, rb}:
+          Equal.cong(Word(p), Word(1n+p), w => WCon{False{}, w},
+            Word.adc(p, ra, rb, False{}, True{}), Word.inc(p, Word.adc(p, ra, rb, False{}, False{})), Word.adc_carry(p, ra, rb))
+        case WCon{True{}, ra} WCon{False{}, rb}:
+          Equal.cong(Word(p), Word(1n+p), w => WCon{False{}, w},
+            Word.adc(p, Word.inc(p, ra), rb, False{}, False{}), Word.inc(p, Word.adc(p, ra, rb, False{}, False{})), Word.adc_inc_l(p, ra, rb))
+        case WCon{True{}, +ra} WCon{True{}, +rb}:
+          Equal.cong(Word(p), Word(1n+p), w => WCon{True{}, w},
+            Word.adc(p, Word.inc(p, ra), rb, False{}, False{}), Word.adc(p, ra, rb, False{}, True{}),
+            Equal.trans(Word(p), Word.adc(p, Word.inc(p, ra), rb, False{}, False{}),
+              Word.inc(p, Word.adc(p, ra, rb, False{}, False{})), Word.adc(p, ra, rb, False{}, True{}),
+              Word.adc_inc_l(p, ra, rb),
+              Equal.sym(Word(p), Word.adc(p, ra, rb, False{}, True{}), Word.inc(p, Word.adc(p, ra, rb, False{}, False{})), Word.adc_carry(p, ra, rb))))
+
+def Word.adc_inc_r(n: Nat, a: Word(n), b: Word(n)) ->
+  {Word.adc(n, a, Word.inc(n, b), False{}, False{}) == Word.inc(n, Word.adc(n, a, b, False{}, False{})) : Word(n)}:
+  match n:
+    case 0n:
+      match a b:
+        case WNil{} WNil{}:
+          {==}
+    case 1n+(+p):
+      match a b:
+        case WCon{False{}, ra} WCon{False{}, rb}:
+          {==}
+        case WCon{True{}, ra} WCon{False{}, rb}:
+          Equal.cong(Word(p), Word(1n+p), w => WCon{False{}, w},
+            Word.adc(p, ra, rb, False{}, True{}), Word.inc(p, Word.adc(p, ra, rb, False{}, False{})), Word.adc_carry(p, ra, rb))
+        case WCon{False{}, ra} WCon{True{}, rb}:
+          Equal.cong(Word(p), Word(1n+p), w => WCon{False{}, w},
+            Word.adc(p, ra, Word.inc(p, rb), False{}, False{}), Word.inc(p, Word.adc(p, ra, rb, False{}, False{})), Word.adc_inc_r(p, ra, rb))
+        case WCon{True{}, +ra} WCon{True{}, +rb}:
+          Equal.cong(Word(p), Word(1n+p), w => WCon{True{}, w},
+            Word.adc(p, ra, Word.inc(p, rb), False{}, False{}), Word.adc(p, ra, rb, False{}, True{}),
+            Equal.trans(Word(p), Word.adc(p, ra, Word.inc(p, rb), False{}, False{}),
+              Word.inc(p, Word.adc(p, ra, rb, False{}, False{})), Word.adc(p, ra, rb, False{}, True{}),
+              Word.adc_inc_r(p, ra, rb),
+              Equal.sym(Word(p), Word.adc(p, ra, rb, False{}, True{}), Word.inc(p, Word.adc(p, ra, rb, False{}, False{})), Word.adc_carry(p, ra, rb))))
+
+def U32.add_zero_r(a: U32) -> {U32.add(a, 0) == a : U32}:
+  match a:
+    case U32{wa}:
+      Equal.cong(Word(32n), U32, w => U32{w}, Word.adc(32n, wa, Word.zero(32n), False{}, False{}), wa, Word.adc_zero_r(32n, wa))
+
+def U32.add_zero_l(b: U32) -> {U32.add(0, b) == b : U32}:
+  match b:
+    case U32{wb}:
+      Equal.cong(Word(32n), U32, w => U32{w}, Word.adc(32n, Word.zero(32n), wb, False{}, False{}), wb, Word.adc_zero_l(32n, wb))
+
+def U32.add_inc_l(a: U32, b: U32) -> {U32.add(U32.inc(a), b) == U32.inc(U32.add(a, b)) : U32}:
+  match a b:
+    case U32{wa} U32{wb}:
+      Equal.cong(Word(32n), U32, w => U32{w},
+        Word.adc(32n, Word.inc(32n, wa), wb, False{}, False{}),
+        Word.inc(32n, Word.adc(32n, wa, wb, False{}, False{})), Word.adc_inc_l(32n, wa, wb))
+
+def U32.add_inc_r(a: U32, b: U32) -> {U32.add(a, U32.inc(b)) == U32.inc(U32.add(a, b)) : U32}:
+  match a b:
+    case U32{wa} U32{wb}:
+      Equal.cong(Word(32n), U32, w => U32{w},
+        Word.adc(32n, wa, Word.inc(32n, wb), False{}, False{}),
+        Word.inc(32n, Word.adc(32n, wa, wb, False{}, False{})), Word.adc_inc_r(32n, wa, wb))
+
+def U32.add4_inc4(+n: U32) -> {U32.add(4, n) == U32.inc(U32.inc(U32.inc(U32.inc(n)))) : U32}:
+  +e4 = U32.add_inc_l(3, n)
+  +e3 = Equal.cong(U32, U32, x => U32.inc(x), U32.add(3, n), U32.inc(U32.add(2, n)), U32.add_inc_l(2, n))
+  +e2 = Equal.cong(U32, U32, x => U32.inc(U32.inc(x)), U32.add(2, n), U32.inc(U32.add(1, n)), U32.add_inc_l(1, n))
+  +e1 = Equal.cong(U32, U32, x => U32.inc(U32.inc(U32.inc(x))), U32.add(1, n), U32.inc(U32.add(0, n)), U32.add_inc_l(0, n))
+  +e0 = Equal.cong(U32, U32, x => U32.inc(U32.inc(U32.inc(U32.inc(x)))), U32.add(0, n), n, U32.add_zero_l(n))
+  Equal.trans(U32, U32.add(4, n), U32.inc(U32.add(3, n)), U32.inc(U32.inc(U32.inc(U32.inc(n)))), e4,
+    Equal.trans(U32, U32.inc(U32.add(3, n)), U32.inc(U32.inc(U32.add(2, n))), U32.inc(U32.inc(U32.inc(U32.inc(n)))), e3,
+      Equal.trans(U32, U32.inc(U32.inc(U32.add(2, n))), U32.inc(U32.inc(U32.inc(U32.add(1, n)))), U32.inc(U32.inc(U32.inc(U32.inc(n)))), e2,
+        Equal.trans(U32, U32.inc(U32.inc(U32.inc(U32.add(1, n)))), U32.inc(U32.inc(U32.inc(U32.inc(U32.add(0, n))))), U32.inc(U32.inc(U32.inc(U32.inc(n)))), e1, e0))))
+
+def U32.add8_inc8(+n: U32) ->
+  {U32.add(n, 8) == U32.inc(U32.inc(U32.inc(U32.inc(U32.inc(U32.inc(U32.inc(U32.inc(n)))))))) : U32}:
+  +e8 = U32.add_inc_r(n, 7)
+  +e7 = Equal.cong(U32, U32, x => U32.inc(x), U32.add(n, 7), U32.inc(U32.add(n, 6)), U32.add_inc_r(n, 6))
+  +e6 = Equal.cong(U32, U32, x => U32.inc(U32.inc(x)), U32.add(n, 6), U32.inc(U32.add(n, 5)), U32.add_inc_r(n, 5))
+  +e5 = Equal.cong(U32, U32, x => U32.inc(U32.inc(U32.inc(x))), U32.add(n, 5), U32.inc(U32.add(n, 4)), U32.add_inc_r(n, 4))
+  +e4 = Equal.cong(U32, U32, x => U32.inc(U32.inc(U32.inc(U32.inc(x)))), U32.add(n, 4), U32.inc(U32.add(n, 3)), U32.add_inc_r(n, 3))
+  +e3 = Equal.cong(U32, U32, x => U32.inc(U32.inc(U32.inc(U32.inc(U32.inc(x))))), U32.add(n, 3), U32.inc(U32.add(n, 2)), U32.add_inc_r(n, 2))
+  +e2 = Equal.cong(U32, U32, x => U32.inc(U32.inc(U32.inc(U32.inc(U32.inc(U32.inc(x)))))), U32.add(n, 2), U32.inc(U32.add(n, 1)), U32.add_inc_r(n, 1))
+  +e1 = Equal.cong(U32, U32, x => U32.inc(U32.inc(U32.inc(U32.inc(U32.inc(U32.inc(U32.inc(x))))))), U32.add(n, 1), U32.inc(U32.add(n, 0)), U32.add_inc_r(n, 0))
+  +e0 = Equal.cong(U32, U32, x => U32.inc(U32.inc(U32.inc(U32.inc(U32.inc(U32.inc(U32.inc(U32.inc(x)))))))), U32.add(n, 0), n, U32.add_zero_r(n))
+  Equal.trans(U32, U32.add(n, 8), U32.inc(U32.add(n, 7)), U32.inc(U32.inc(U32.inc(U32.inc(U32.inc(U32.inc(U32.inc(U32.inc(n)))))))), e8,
+    Equal.trans(U32, U32.inc(U32.add(n, 7)), U32.inc(U32.inc(U32.add(n, 6))), U32.inc(U32.inc(U32.inc(U32.inc(U32.inc(U32.inc(U32.inc(U32.inc(n)))))))), e7,
+      Equal.trans(U32, U32.inc(U32.inc(U32.add(n, 6))), U32.inc(U32.inc(U32.inc(U32.add(n, 5)))), U32.inc(U32.inc(U32.inc(U32.inc(U32.inc(U32.inc(U32.inc(U32.inc(n)))))))), e6,
+        Equal.trans(U32, U32.inc(U32.inc(U32.inc(U32.add(n, 5)))), U32.inc(U32.inc(U32.inc(U32.inc(U32.add(n, 4))))), U32.inc(U32.inc(U32.inc(U32.inc(U32.inc(U32.inc(U32.inc(U32.inc(n)))))))), e5,
+          Equal.trans(U32, U32.inc(U32.inc(U32.inc(U32.inc(U32.add(n, 4))))), U32.inc(U32.inc(U32.inc(U32.inc(U32.inc(U32.add(n, 3)))))), U32.inc(U32.inc(U32.inc(U32.inc(U32.inc(U32.inc(U32.inc(U32.inc(n)))))))), e4,
+            Equal.trans(U32, U32.inc(U32.inc(U32.inc(U32.inc(U32.inc(U32.add(n, 3)))))), U32.inc(U32.inc(U32.inc(U32.inc(U32.inc(U32.inc(U32.add(n, 2))))))), U32.inc(U32.inc(U32.inc(U32.inc(U32.inc(U32.inc(U32.inc(U32.inc(n)))))))), e3,
+              Equal.trans(U32, U32.inc(U32.inc(U32.inc(U32.inc(U32.inc(U32.inc(U32.add(n, 2))))))), U32.inc(U32.inc(U32.inc(U32.inc(U32.inc(U32.inc(U32.inc(U32.add(n, 1)))))))), U32.inc(U32.inc(U32.inc(U32.inc(U32.inc(U32.inc(U32.inc(U32.inc(n)))))))), e2,
+                Equal.trans(U32, U32.inc(U32.inc(U32.inc(U32.inc(U32.inc(U32.inc(U32.inc(U32.add(n, 1)))))))), U32.inc(U32.inc(U32.inc(U32.inc(U32.inc(U32.inc(U32.inc(U32.inc(U32.add(n, 0))))))))), U32.inc(U32.inc(U32.inc(U32.inc(U32.inc(U32.inc(U32.inc(U32.inc(n)))))))), e1, e0))))))))
+
+def len.go.inc(-A: Data, xs: List<&2, A>, +n: U32) ->
+  {Cr.Wasm.encode.len.go(A, xs, U32.inc(n)) == U32.inc(Cr.Wasm.encode.len.go(A, xs, n)) : U32}:
+  match xs:
+    case Nil{}:
+      {==}
+    case Con{_, Nil{}}:
+      {==}
+    case Con{_, Con{_, Nil{}}}:
+      {==}
+    case Con{_, Con{_, Con{_, Nil{}}}}:
+      {==}
+    case Con{_, Con{_, Con{_, Con{_, Nil{}}}}}:
+      {==}
+    case Con{_, Con{_, Con{_, Con{_, Con{_, Nil{}}}}}}:
+      {==}
+    case Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Nil{}}}}}}}:
+      {==}
+    case Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Nil{}}}}}}}}:
+      {==}
+    case Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, +rest}}}}}}}}:
+      %Equal.sym(U32, U32.add(U32.inc(n), 8), U32.inc(U32.add(n, 8)), U32.add_inc_l(n, 8)) :
+        {Cr.Wasm.encode.len.go(A, rest, _) == U32.inc(Cr.Wasm.encode.len.go(A, rest, U32.add(n, 8))) : U32}
+      len.go.inc(A, rest, U32.add(n, 8))
+
+def len.go.cons(-A: Data, xs: List<&2, A>, x: A, +n: U32) ->
+  {Cr.Wasm.encode.len.go(A, Con{x, xs}, n) == Cr.Wasm.encode.len.go(A, xs, U32.inc(n)) : U32}:
+  match xs:
+    case Nil{}:
+      {==}
+    case Con{_, Nil{}}:
+      {==}
+    case Con{_, Con{_, Nil{}}}:
+      {==}
+    case Con{_, Con{_, Con{_, Nil{}}}}:
+      {==}
+    case Con{_, Con{_, Con{_, Con{_, Nil{}}}}}:
+      {==}
+    case Con{_, Con{_, Con{_, Con{_, Con{_, Nil{}}}}}}:
+      {==}
+    case Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Nil{}}}}}}}:
+      {==}
+    case Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Nil{}}}}}}}}:
+      U32.add8_inc8(n)
+    case Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{x8, +rest2}}}}}}}}:
+      Equal.trans(U32,
+        Cr.Wasm.encode.len.go(A, Con{x8, rest2}, U32.add(n, 8)),
+        Cr.Wasm.encode.len.go(A, rest2, U32.inc(U32.add(n, 8))),
+        Cr.Wasm.encode.len.go(A, rest2, U32.add(U32.inc(n), 8)),
+        len.go.cons(A, rest2, x8, U32.add(n, 8)),
+        Equal.cong(U32, U32, k => Cr.Wasm.encode.len.go(A, rest2, k),
+          U32.inc(U32.add(n, 8)), U32.add(U32.inc(n), 8),
+          Equal.sym(U32, U32.add(U32.inc(n), 8), U32.inc(U32.add(n, 8)), U32.add_inc_l(n, 8))))
+
+def len.cons(-A: Data, x: A, +xs: List<&2, A>) ->
+  {Cr.Wasm.encode.len(A, Con{x, xs}) == U32.inc(Cr.Wasm.encode.len(A, xs)) : U32}:
+  Equal.trans(U32, Cr.Wasm.encode.len.go(A, Con{x, xs}, 0), Cr.Wasm.encode.len.go(A, xs, 1), U32.inc(Cr.Wasm.encode.len.go(A, xs, 0)),
+    len.go.cons(A, xs, x, 0), len.go.inc(A, xs, 0))
+
+def len.app(-A: Data, xs: List<&2, A>, +ys: List<&2, A>) ->
+  {Cr.Wasm.encode.len(A, List.append(&2, A, xs, ys)) == U32.add(Cr.Wasm.encode.len(A, xs), Cr.Wasm.encode.len(A, ys)) : U32}:
+  match xs:
+    case Nil{}:
+      Equal.sym(U32, U32.add(0, Cr.Wasm.encode.len(A, ys)), Cr.Wasm.encode.len(A, ys), U32.add_zero_l(Cr.Wasm.encode.len(A, ys)))
+    case Con{+x, +t}:
+      +ly = Cr.Wasm.encode.len(A, ys)
+      +lt = Cr.Wasm.encode.len(A, t)
+      +l1 = len.cons(A, x, List.append(&2, A, t, ys))
+      +l2 = Equal.cong(U32, U32, v => U32.inc(v), Cr.Wasm.encode.len(A, List.append(&2, A, t, ys)), U32.add(lt, ly), len.app(A, t, ys))
+      +l3 = Equal.sym(U32, U32.add(U32.inc(lt), ly), U32.inc(U32.add(lt, ly)), U32.add_inc_l(lt, ly))
+      +l4 = Equal.cong(U32, U32, v => U32.add(v, ly), U32.inc(lt), Cr.Wasm.encode.len(A, Con{x, t}), Equal.sym(U32, Cr.Wasm.encode.len(A, Con{x, t}), U32.inc(lt), len.cons(A, x, t)))
+      Equal.trans(U32, Cr.Wasm.encode.len(A, Con{x, List.append(&2, A, t, ys)}), U32.inc(Cr.Wasm.encode.len(A, List.append(&2, A, t, ys))), U32.add(Cr.Wasm.encode.len(A, Con{x, t}), ly), l1,
+        Equal.trans(U32, U32.inc(Cr.Wasm.encode.len(A, List.append(&2, A, t, ys))), U32.inc(U32.add(lt, ly)), U32.add(Cr.Wasm.encode.len(A, Con{x, t}), ly), l2,
+          Equal.trans(U32, U32.inc(U32.add(lt, ly)), U32.add(U32.inc(lt), ly), U32.add(Cr.Wasm.encode.len(A, Con{x, t}), ly), l3, l4)))
+
+def app.nil.b(xs: List<&2, Word(8n)>) -> {List.append(&2, Word(8n), xs, []) == xs : List<&2, Word(8n)>}:
+  match xs:
+    case Nil{}:
+      {==}
+    case Con{+x, t}:
+      Equal.cong(List<&2, Word(8n)>, List<&2, Word(8n)>, l => Con{x, l}, List.append(&2, Word(8n), t, []), t, app.nil.b(t))
+
+def app.assoc.b(xs: List<&2, Word(8n)>, +ys: List<&2, Word(8n)>, +zs: List<&2, Word(8n)>) ->
+  {List.append(&2, Word(8n), List.append(&2, Word(8n), xs, ys), zs) == List.append(&2, Word(8n), xs, List.append(&2, Word(8n), ys, zs)) : List<&2, Word(8n)>}:
+  match xs:
+    case Nil{}:
+      {==}
+    case Con{+x, t}:
+      Equal.cong(List<&2, Word(8n)>, List<&2, Word(8n)>, l => Con{x, l},
+        List.append(&2, Word(8n), List.append(&2, Word(8n), t, ys), zs), List.append(&2, Word(8n), t, List.append(&2, Word(8n), ys, zs)), app.assoc.b(t, ys, zs))
+
+# Wasm.encode.data equals Wasm.encode.section(11, ..., [])
+def data.eq(+o: U32, +bs: List<&2, Word(8n)>) ->
+  {Cr.Wasm.encode.data(Some{Wa.Wasm.Segment{o, bs}}) ==
+    Cr.Wasm.encode.section(11, Con{Sd.Byte.from_u32(1), Con{Sd.Byte.from_u32(0), Con{Sd.Byte.from_u32(65),
+      List.append(&2, Word(8n), Cr.Wasm.encode.sleb(o), Con{Sd.Byte.from_u32(11), Cr.Wasm.encode.sized(bs)})}}}, []) : List<&2, Word(8n)>}:
+  +blen = Cr.Wasm.encode.len(Word(8n), bs)
+  +bsize = Cr.Wasm.encode.uleb(blen)
+  +osleb = Cr.Wasm.encode.sleb(o)
+  +sz = List.append(&2, Word(8n), bsize, bs)
+  +c_sz = {Con{Sd.Byte.from_u32(11), sz} : List<&2, Word(8n)>}
+  +c_mid = List.append(&2, Word(8n), osleb, c_sz)
+  +c65 = {Con{Sd.Byte.from_u32(65), c_mid} : List<&2, Word(8n)>}
+  +c0 = {Con{Sd.Byte.from_u32(0), c65} : List<&2, Word(8n)>}
+  +c1 = {Con{Sd.Byte.from_u32(1), c0} : List<&2, Word(8n)>}
+  +slen = U32.add(4, U32.add(Cr.Wasm.encode.len(Word(8n), osleb), U32.add(Cr.Wasm.encode.len(Word(8n), bsize), blen)))
+  +l_sz = len.app(Word(8n), bsize, bs)
+  +l_csz = Equal.trans(U32, Cr.Wasm.encode.len(Word(8n), c_sz), U32.inc(Cr.Wasm.encode.len(Word(8n), sz)),
+    U32.inc(U32.add(Cr.Wasm.encode.len(Word(8n), bsize), blen)),
+    len.cons(Word(8n), Sd.Byte.from_u32(11), sz),
+    Equal.cong(U32, U32, v => U32.inc(v), Cr.Wasm.encode.len(Word(8n), sz), U32.add(Cr.Wasm.encode.len(Word(8n), bsize), blen), l_sz))
+  +l_mid = Equal.trans(U32, Cr.Wasm.encode.len(Word(8n), c_mid),
+    U32.add(Cr.Wasm.encode.len(Word(8n), osleb), Cr.Wasm.encode.len(Word(8n), c_sz)),
+    U32.inc(U32.add(Cr.Wasm.encode.len(Word(8n), osleb), U32.add(Cr.Wasm.encode.len(Word(8n), bsize), blen))),
+    len.app(Word(8n), osleb, c_sz),
+    Equal.trans(U32, U32.add(Cr.Wasm.encode.len(Word(8n), osleb), Cr.Wasm.encode.len(Word(8n), c_sz)),
+      U32.add(Cr.Wasm.encode.len(Word(8n), osleb), U32.inc(U32.add(Cr.Wasm.encode.len(Word(8n), bsize), blen))),
+      U32.inc(U32.add(Cr.Wasm.encode.len(Word(8n), osleb), U32.add(Cr.Wasm.encode.len(Word(8n), bsize), blen))),
+      Equal.cong(U32, U32, v => U32.add(Cr.Wasm.encode.len(Word(8n), osleb), v), Cr.Wasm.encode.len(Word(8n), c_sz), U32.inc(U32.add(Cr.Wasm.encode.len(Word(8n), bsize), blen)), l_csz),
+      U32.add_inc_r(Cr.Wasm.encode.len(Word(8n), osleb), U32.add(Cr.Wasm.encode.len(Word(8n), bsize), blen))))
+  +l_c65 = Equal.trans(U32, Cr.Wasm.encode.len(Word(8n), c65), U32.inc(Cr.Wasm.encode.len(Word(8n), c_mid)),
+    U32.inc(U32.inc(U32.add(Cr.Wasm.encode.len(Word(8n), osleb), U32.add(Cr.Wasm.encode.len(Word(8n), bsize), blen)))),
+    len.cons(Word(8n), Sd.Byte.from_u32(65), c_mid),
+    Equal.cong(U32, U32, v => U32.inc(v), Cr.Wasm.encode.len(Word(8n), c_mid), U32.inc(U32.add(Cr.Wasm.encode.len(Word(8n), osleb), U32.add(Cr.Wasm.encode.len(Word(8n), bsize), blen))), l_mid))
+  +l_c0 = Equal.trans(U32, Cr.Wasm.encode.len(Word(8n), c0), U32.inc(Cr.Wasm.encode.len(Word(8n), c65)),
+    U32.inc(U32.inc(U32.inc(U32.add(Cr.Wasm.encode.len(Word(8n), osleb), U32.add(Cr.Wasm.encode.len(Word(8n), bsize), blen))))),
+    len.cons(Word(8n), Sd.Byte.from_u32(0), c65),
+    Equal.cong(U32, U32, v => U32.inc(v), Cr.Wasm.encode.len(Word(8n), c65), U32.inc(U32.inc(U32.add(Cr.Wasm.encode.len(Word(8n), osleb), U32.add(Cr.Wasm.encode.len(Word(8n), bsize), blen)))), l_c65))
+  +l_c1 = Equal.trans(U32, Cr.Wasm.encode.len(Word(8n), c1), U32.inc(Cr.Wasm.encode.len(Word(8n), c0)), slen,
+    len.cons(Word(8n), Sd.Byte.from_u32(1), c0),
+    Equal.trans(U32, U32.inc(Cr.Wasm.encode.len(Word(8n), c0)),
+      U32.inc(U32.inc(U32.inc(U32.inc(U32.add(Cr.Wasm.encode.len(Word(8n), osleb), U32.add(Cr.Wasm.encode.len(Word(8n), bsize), blen)))))), slen,
+      Equal.cong(U32, U32, v => U32.inc(v), Cr.Wasm.encode.len(Word(8n), c0), U32.inc(U32.inc(U32.inc(U32.add(Cr.Wasm.encode.len(Word(8n), osleb), U32.add(Cr.Wasm.encode.len(Word(8n), bsize), blen))))), l_c0),
+      Equal.sym(U32, slen, U32.inc(U32.inc(U32.inc(U32.inc(U32.add(Cr.Wasm.encode.len(Word(8n), osleb), U32.add(Cr.Wasm.encode.len(Word(8n), bsize), blen)))))),
+        U32.add4_inc4(U32.add(Cr.Wasm.encode.len(Word(8n), osleb), U32.add(Cr.Wasm.encode.len(Word(8n), bsize), blen))))))
+  +e_len = Equal.cong(U32, List<&2, Word(8n)>, v => Con{Sd.Byte.from_u32(11), List.append(&2, Word(8n), Cr.Wasm.encode.uleb(v), c1)},
+    slen, Cr.Wasm.encode.len(Word(8n), c1), Equal.sym(U32, Cr.Wasm.encode.len(Word(8n), c1), slen, l_c1))
+  +e_nil = Equal.cong(List<&2, Word(8n)>, List<&2, Word(8n)>, xs => Con{Sd.Byte.from_u32(11), xs},
+    List.append(&2, Word(8n), Cr.Wasm.encode.uleb(Cr.Wasm.encode.len(Word(8n), c1)), c1),
+    List.append(&2, Word(8n), List.append(&2, Word(8n), Cr.Wasm.encode.uleb(Cr.Wasm.encode.len(Word(8n), c1)), c1), []),
+    Equal.sym(List<&2, Word(8n)>, List.append(&2, Word(8n), List.append(&2, Word(8n), Cr.Wasm.encode.uleb(Cr.Wasm.encode.len(Word(8n), c1)), c1), []),
+      List.append(&2, Word(8n), Cr.Wasm.encode.uleb(Cr.Wasm.encode.len(Word(8n), c1)), c1),
+      app.nil.b(List.append(&2, Word(8n), Cr.Wasm.encode.uleb(Cr.Wasm.encode.len(Word(8n), c1)), c1))))
+  Equal.trans(List<&2, Word(8n)>,
+    Con{Sd.Byte.from_u32(11), List.append(&2, Word(8n), Cr.Wasm.encode.uleb(slen), c1)},
+    Con{Sd.Byte.from_u32(11), List.append(&2, Word(8n), Cr.Wasm.encode.uleb(Cr.Wasm.encode.len(Word(8n), c1)), c1)},
+    Cr.Wasm.encode.section(11, c1, []), e_len, e_nil)

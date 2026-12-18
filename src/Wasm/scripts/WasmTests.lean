@@ -275,12 +275,13 @@ def vec (what : String) (bs : List UInt8) (item : List UInt8 → Option (α × L
 
 -- the immediates of an instruction of the subset (spec 5.4)
 inductive Imm where
-  | none | label | local | value | memarg | memory | blocktype
+  | none | label | br_table | func | local | value | memarg | memory | blocktype
 
 -- the instructions of the subset, by opcode
 def opcodes : List (UInt8 × String × Imm) := [
   (0x02, "block", .blocktype), (0x03, "loop", .blocktype),
-  (0x0C, "br", .label), (0x0D, "br_if", .label),
+  (0x0C, "br", .label), (0x0D, "br_if", .label), (0x0E, "br_table", .br_table),
+  (0x10, "call", .func),
   (0x20, "local.get", .local), (0x21, "local.set", .local), (0x22, "local.tee", .local),
   (0x28, "i32.load", .memarg), (0x2D, "i32.load8_u", .memarg),
   (0x36, "i32.store", .memarg), (0x3A, "i32.store8", .memarg),
@@ -302,6 +303,13 @@ def instrForms (x : String) (ls : List String) (bs : List UInt8) : Imm → Optio
   | .none => some ([.part x], bs)
   | .label => (leb s!"{x} label" bs).map fun (l, bs) =>
     ([.part s!"{x} depth {if l.value == 0 then "0" else ">0"} to {ls.getD l.value "?"}", l], bs)
+  | .br_table => do
+    let (n, bs) ← leb s!"{x} count" bs
+    let (ts, bs) ← items n.value bs (leb s!"{x} label")
+    let (d, bs) ← leb s!"{x} default" bs
+    let target (l : Form) := Form.part s!"{x} depth {if l.value == 0 then "0" else ">0"} to {ls.getD l.value "?"}"
+    pure ([.part x, n] ++ ts.flatMap (fun l => [target l, l]) ++ [target d, d], bs)
+  | .func => (leb s!"{x} index" bs).map fun (f, bs) => ([.part x, f], bs)
   | .local => (leb s!"{x} index" bs).map fun (f, bs) => ([.part x, f], bs)
   | .value => (leb s!"{x} immediate" bs).map fun (f, bs) => ([.part x, f], bs)
   | .memory => (leb s!"{x} memory index" bs).map fun (f, bs) => ([.part x, f], bs)
@@ -728,14 +736,14 @@ def runFile (c : Cfg) (h : IO.FS.Handle) (path : String) : IO St := do
     pure s
 
 -- the modules that the compiler emits: the machine's for no cells and for a
--- page of them (2^16 / 20 cells of 20 bytes, so that the input starts past
+-- page of them (2^16 / 16 cells of 16 bytes, so that the input starts past
 -- the first page), and those that end at once with the status 1 or 2. The
 -- machine's code is the same for every program: the first two differ only
 -- where the program's image decides
 def compilerModules (M : Book) : List (List UInt8) :=
   let cells (k : Nat) := list (List.replicate k (Ref "Compiler_2f_Cir_2f_impl_3a_Cir.Cell.zero"))
   [App Q1 (Ref "Compiler_2f_impl_3a_Compiler.module") (cells 0),
-   App Q1 (Ref "Compiler_2f_impl_3a_Compiler.module") (cells (2 ^ 16 / 20)),
+   App Q1 (Ref "Compiler_2f_impl_3a_Compiler.module") (cells (2 ^ 16 / 16)),
    App Q1 (Ref "Compiler_2f_impl_3a_Compiler.halt") (u32 1),
    App Q1 (Ref "Compiler_2f_impl_3a_Compiler.halt") (u32 2)].map fun t =>
     let (w, _) := steps M 4000000000 t 0

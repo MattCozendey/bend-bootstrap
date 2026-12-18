@@ -6,7 +6,7 @@
 (cut 0 "\74\79\70\65\2d\70\61\72\61\6d\2d\66\36\34" "non-i32 values")
 (cut 0 "\74\79\70\65\2d\6d\69\78\65\64" "non-i32 values" "instruction i64.eqz" "instruction drop" "instruction f32.neg" "instruction f64.neg")
 (cut 0 "\72\65\61\64" "non-i32 values" "instruction f32.const" "instruction i64.const" "instruction f64.const" "instruction f64.convert_i64_u" "instruction f64.promote_f32" "instruction f64.convert_i32_u" "instruction f64.convert_i32_s" "instruction f64.add")
-(cut 0 "\61\73\2d\62\72\5f\74\61\62\6c\65\2d\76\61\6c\75\65" "instruction br_table" "instruction return")
+(cut 0 "\61\73\2d\62\72\5f\74\61\62\6c\65\2d\76\61\6c\75\65" "an instruction after br" "instruction return")
 (cut 0 "\61\73\2d\72\65\74\75\72\6e\2d\76\61\6c\75\65" "instruction return")
 (cut 0 "\61\73\2d\69\66\2d\74\68\65\6e" "instruction if")
 (cut 0 "\61\73\2d\69\66\2d\65\6c\73\65" "instruction if")

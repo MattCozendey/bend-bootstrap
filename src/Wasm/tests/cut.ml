@@ -66,22 +66,25 @@ let blocktype_why (m : module_) = function
   | VarBlockType x -> if functype m x = None then ["non-i32 values"] else []
 
 (* why the instructions of a block are outside the subset, which has none
-   after a br *)
-let rec instrs_why m es =
+   after a br or br_table *)
+let rec instrs_why seen m es =
   match es with
   | [] -> []
   | e :: rest ->
-    instr_why m e
+    instr_why seen m e
     @ (match e.it, rest with
-       | Br _, _ :: _ -> ["an instruction after br"]
-       | _ -> instrs_why m rest)
+       | (Br _ | BrTable _), _ :: _ -> ["an instruction after br"]
+       | _ -> instrs_why seen m rest)
 
 (* why an instruction is outside the subset: the instructions that the
    compiler emits take these forms *)
-and instr_why m (e : instr) =
+and instr_why seen m (e : instr) =
   match e.it with
-  | Block (bt, es) | Loop (bt, es) -> blocktype_why m bt @ instrs_why m es
-  | Br _ | BrIf _ | LocalGet _ | LocalSet _ | LocalTee _ -> []
+  | Block (bt, es) | Loop (bt, es) -> blocktype_why m bt @ instrs_why seen m es
+  | Br _ | BrIf _ | BrTable _ | LocalGet _ | LocalSet _ | LocalTee _ -> []
+  | Call x ->
+    if m.it.imports <> [] then []
+    else func_idx_why_seen seen m (Int32.to_int x.it)
   | Load (x, {ty = I32T; pack = None | Some (Pack.Pack8, Pack.U); _})
   | Store (x, {ty = I32T; pack = None | Some Pack.Pack8; _})
   | MemorySize x | MemoryGrow x -> memory_why x
@@ -93,21 +96,33 @@ and instr_why m (e : instr) =
                       | I32Op.Shr Pack.U)) -> []
   | _ -> ["instruction " ^ mnemonic e]
 
+and func_idx_why_seen seen (m : module_) (i : int) =
+  if List.mem i !seen then [] else begin
+    seen := i :: !seen;
+    match List.nth_opt m.it.funcs i with
+    | None -> ["unknown function"]
+    | Some f -> func_why_seen seen m f
+  end
+
 (* why a function is outside the subset *)
-let func_why (m : module_) (f : func) =
+and func_why_seen seen (m : module_) (f : func) =
   let Func (x, ls, body) = f.it in
   distinct
     ((if functype m x = None
       || not (List.for_all (fun (l : local) -> let Local t = l.it in is_i32 t) ls)
       then ["non-i32 values"] else [])
-     @ instrs_why m body)
+     @ instrs_why seen m body)
+
+let func_idx_why (m : module_) (i : int) = func_idx_why_seen (ref []) m i
+
+let func_why (m : module_) (f : func) = func_why_seen (ref []) m f
 
 (* why an export is outside the subset *)
 let export_why (m : module_) (e : export) =
   let Export (n, xx) = e.it in
   if not (is_ascii n) then ["non-ASCII names"] else
   match xx.it with
-  | FuncX x -> func_why m (List.nth m.it.funcs (Int32.to_int x.it))
+  | FuncX x -> func_idx_why m (Int32.to_int x.it)
   | MemoryX _ -> []
   | TableX _ -> ["tables"]
   | GlobalX _ -> ["globals"]
@@ -177,7 +192,10 @@ let rec block_types es =
 let cut (m : module_) : module_ =
   if is_whole m then m else
   let kept =
-    List.filter (fun (_, f) -> func_why m f = []) (List.mapi (fun i f -> (i, f)) m.it.funcs) in
+    List.filter (fun (i, _) -> func_idx_why m i = []) (List.mapi (fun i f -> (i, f)) m.it.funcs) in
+  let kept_ids = List.map fst kept in
+  let refunc (x : idx) =
+    Int32.of_int (Option.get (index_of (Int32.to_int x.it) kept_ids)) @@ x.at in
   let used = List.concat_map (fun (_, (f : func)) ->
       let Func (x, _, body) = f.it in x :: block_types body) kept in
   let tys = List.sort_uniq compare (List.filter_map (functype m) used) in
@@ -188,6 +206,7 @@ let cut (m : module_) : module_ =
       match e.it with
       | Block (bt, es) -> Block (reblocktype bt, reblock es) @@ e.at
       | Loop (bt, es) -> Loop (reblocktype bt, reblock es) @@ e.at
+      | Call x -> Call (refunc x) @@ e.at
       | _ -> e) es
   and reblocktype = function VarBlockType x -> VarBlockType (retype x) | bt -> bt in
   let funcs = List.map (fun (_, (f : func)) ->
@@ -198,7 +217,7 @@ let cut (m : module_) : module_ =
       match xx.it, export_why m e with
       | FuncX x, [] ->
         Option.map (fun j -> Export (n, FuncX (Int32.of_int j @@ x.at) @@ xx.at) @@ e.at)
-          (index_of (Int32.to_int x.it) (List.map fst kept))
+          (index_of (Int32.to_int x.it) kept_ids)
       | MemoryX _, [] -> Some e
       | _ -> None) m.it.exports in
   {m with it = {m.it with types; funcs; exports; tables = []; elems = []; globals = []}}

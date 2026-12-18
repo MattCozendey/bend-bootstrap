@@ -2,6 +2,7 @@ import Joining.GivesRun
 import Joining.Values
 import Program.Generated.Need
 import Joining.Generated.Trusted
+import Shared.Nodes
 
 -- NeedRun
 -- =======
@@ -18,14 +19,6 @@ open EvalVersion (wc cmpForm value_cmp word_cmp)
 
 set_option linter.unusedSimpArgs false
 set_option maxRecDepth 20000
-
--- the nodes of a term, as src/Program/impl.bend's Term.size counts them
-def Term.nodes : Term → Nat
-  | Var _ | Ref _ | Enu _ | Lab _ | Efq | Rfl => 1
-  | Ann a b | Let _ a b | Term.Min a b | All _ a b | App _ a b | Sig _ a b | Tup _ a b | Mat _ a b =>
-    a.nodes + b.nodes + 1
-  | Typ a | Lam _ a | Prj a => a.nodes + 1
-  | Eql a b c | Rwt a b c => a.nodes + (b.nodes + c.nodes) + 1
 
 -- the most nodes of a term that the run from t reaches within n steps of
 -- Eval (through step, Shared/Interp.lean), t included

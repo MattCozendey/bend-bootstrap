@@ -12,8 +12,6 @@ import Base
 import ../../Shared/shared.bend as Sd
 import ../../Wasm/impl.bend as Wa
 import ../need_big.bend as N
-import ./instrs_round_trip.bend as I
-import ./halt.bend as PH
 
 # a pair of two Data types, itself Data
 def P2(-A: Data, -B: Data) -> Data:
@@ -407,11 +405,25 @@ def U32.add_cancel(+a: U32, +x: U32, +y: U32, e: {U32.add(a, x) == U32.add(a, y)
     Equal.trans(U32, U32.sub(U32.add(x, a), a), U32.sub(U32.add(y, a), a), y,
       Equal.cong(U32, U32, z => U32.sub(z, a), U32.add(x, a), U32.add(y, a), exy), U32.add_sub(y, a)))
 
+# w + 0 = w on n-bit words
+def W.z0(+n: Nat, +w: Word(n)) -> {Word.adc(n, w, Word.zero(n), False{}, False{}) == w : Word(n)}:
+  match n:
+    case 0n:
+      match w:
+        case WNil{}:
+          {==}
+    case 1n+p:
+      match w:
+        case WCon{False{}, +t}:
+          Equal.cong(Word(p), Word(1n+p), z => WCon{False{}, z}, Word.adc(p, t, Word.zero(p), False{}, False{}), t, W.z0(p, t))
+        case WCon{True{}, +t}:
+          Equal.cong(Word(p), Word(1n+p), z => WCon{True{}, z}, Word.adc(p, t, Word.zero(p), False{}, False{}), t, W.z0(p, t))
+
 # a + 0 = a
 def U32.add_zero(+a: U32) -> {U32.add(a, 0) == a : U32}:
   match a:
     case U32{+w}:
-      Equal.cong(Word(32n), U32, z => U32{z}, Word.adc(32n, w, Word.zero(32n), False{}, False{}), w, PH.H.z0(32n, w))
+      Equal.cong(Word(32n), U32, z => U32{z}, Word.adc(32n, w, Word.zero(32n), False{}, False{}), w, W.z0(32n, w))
 
 def ne.if(b: Bool, +x: U32, +y: U32, e: {U32.is_eq(x, y) == b : Bool}, k: {x == y : U32} -> Empty) -> {U32.is_eq(x, y) == False{} : Bool}:
   match b:

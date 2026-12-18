@@ -6,9 +6,9 @@
 # what it computed), and the context Cx.of of a book: its names, the terms of
 # the image's cells, and the first own cell. The image is intact at the start
 # (img.start: ImgOK, heap/spec.bend), and stays so through every store that
-# the machine makes (img.frame, img.store, img.put: to its own cells, to the
-# input's cache, or to a count). What the machine reads of it: the table by
-# tag (img.table) and the body of the def that a Ref names (img.ref).
+# the machine makes (img.frame, img.store, img.put: to its own cells, or to a
+# count outside the table). What the machine reads of it: the table by tag
+# (img.table) and the body of the def that a Ref names (img.ref).
 
 import Base
 import ../../../Shared/shared.bend as Sd
@@ -25,7 +25,16 @@ import ../heap/spec.bend as Hp
 # The context
 # -----------
 
-# the nodes of t in pre-order, as Img.go lays out their cells, then acc
+def Cx.pre.tup(m: Maybe<&2, Cr.Cir.Cell>, +t: Bk.Term, acc: List<&2, Bk.Term>,
+  more: List<&2, Bk.Term> -> List<&2, Bk.Term>) -> List<&2, Bk.Term>:
+  match m:
+    case Some{_}:
+      Con{t, acc}
+    case None{}:
+      more(acc)
+
+# the nodes of t in pre-order, as Img.go lays out their cells (including folded
+# literals and T.pair/T.rwt_pf auxiliary cells), then acc
 def Cx.pre(+t: Bk.Term, acc: List<&2, Bk.Term>) -> List<&2, Bk.Term>:
   match t:
     case Bk.Term.Var{_}:
@@ -49,7 +58,7 @@ def Cx.pre(+t: Bk.Term, acc: List<&2, Bk.Term>) -> List<&2, Bk.Term>:
     case Bk.Term.Sig{_, +a, +b}:
       Con{t, Cx.pre(a, Cx.pre(b, acc))}
     case Bk.Term.Tup{_, +a, +b}:
-      Con{t, Cx.pre(a, Cx.pre(b, acc))}
+      Cx.pre.tup(Mc.Img.fold(t), t, acc, ac => Con{t, Cx.pre(a, Cx.pre(b, ac))})
     case Bk.Term.Prj{+a}:
       Con{t, Cx.pre(a, acc)}
     case Bk.Term.Enu{_}:
@@ -57,15 +66,15 @@ def Cx.pre(+t: Bk.Term, acc: List<&2, Bk.Term>) -> List<&2, Bk.Term>:
     case Bk.Term.Lab{_}:
       Con{t, acc}
     case Bk.Term.Mat{_, +a, +b}:
-      Con{t, Cx.pre(a, Cx.pre(b, acc))}
+      Con{t, Con{Bk.Term.Efq{}, Cx.pre(a, Cx.pre(b, acc))}}
     case Bk.Term.Efq{}:
       Con{t, acc}
     case Bk.Term.Eql{+a, +b, +c}:
-      Con{t, Cx.pre(a, Cx.pre(b, Cx.pre(c, acc)))}
+      Con{t, Cx.pre(a, Con{Bk.Term.Efq{}, Cx.pre(b, Cx.pre(c, acc))})}
     case Bk.Term.Rfl{}:
       Con{t, acc}
     case Bk.Term.Rwt{+a, +b, +c}:
-      Con{t, Cx.pre(a, Cx.pre(b, Cx.pre(c, acc)))}
+      Con{t, Cx.pre(a, Con{Bk.Term.Efq{}, Cx.pre(b, Cx.pre(c, acc))})}
 
 def Cx.bodies(ds: List<&2, Bk.Def>) -> List<&2, Bk.Term>:
   match ds:
@@ -75,12 +84,12 @@ def Cx.bodies(ds: List<&2, Bk.Def>) -> List<&2, Bk.Term>:
       Cx.pre(v, Cx.bodies(rest))
 
 # the terms of the image's cells, from cell 1: the fixed cells (of which only
-# the Ref of main, cell 15, is read here: V.tm reads only a Ref or an Enu
+# the Ref of main, cell 26, is read here: V.tm reads only a Ref or an Enu
 # from this list), then the nodes of the bodies, as Img.cells lays them out
 def Cx.terms(ds: List<&2, Bk.Def>) -> List<&2, Bk.Term>:
-  List.append(&2, Bk.Term, List.replicate(Bk.Term, 14n, Bk.Term.Efq{}),
+  List.append(&2, Bk.Term, List.replicate(Bk.Term, 25n, Bk.Term.Efq{}),
     Con{Bk.Term.Ref{Pg.Program.name.main()},
-      List.append(&2, Bk.Term, List.replicate(Bk.Term, 275n, Bk.Term.Efq{}), Cx.bodies(ds))})
+      List.append(&2, Bk.Term, List.replicate(Bk.Term, 281n, Bk.Term.Efq{}), Cx.bodies(ds))})
 
 # the context of a run of the book ds: its names (the machine's first, then
 # the bodies', as Img.cells numbers them), the terms of the image's k cells,
@@ -93,12 +102,12 @@ def Cx.of(+ds: List<&2, Bk.Def>, +k: U32, +first: U32) -> Hp.Cx:
 
 # the bytes of the cells up to fi + n
 def Cells.bytes(+fi: U32, n: Nat) -> Nat:
-  Nat.mul(20n, Nat.add(U32.to_nat(fi), n))
+  Nat.mul(16n, Nat.add(U32.to_nat(fi), n))
 
 # the state from which Cir.result runs the program
 def St0(+regs: Nat, cells: List<&2, Cr.Cir.Cell>, +first: U32, +k: U32, +p: U32, +lim: U32, i: List<&2, Word(8n)>) ->
   Cr.Cir.State:
-  Cr.Cir.State{List.replicate(U32, regs, 0), Cr.Cir.load(cells, 1, Cr.Cir.Cells.none{}), first, first, k, p, lim, i, Nil{}, 0}
+  Cr.Cir.State{List.replicate(U32, regs, 0), Cr.Cir.load(cells, 1, Cr.Cir.Cells.none{}), 0, first, first, k, p, lim, i, Nil{}, 0}
 
 def Mb.is(r: Maybe<&2, U32>, +v: U32) -> Bool:
   match r:
@@ -127,27 +136,68 @@ def ImgOK.agree.go(n: Nat, +c: U32, +m: Cr.Cir.Cells, +m2: Cr.Cir.Cells) -> Bool
     case 1n+j:
       Hp.V.same(m, m2, c) && ImgOK.agree.go(j, U32.inc(c), m, m2)
 
-# m and m2 agree on what ImgOK reads: the fields 0, 2, 3 and 4 of the cells 1
-# to 15 and 272 to im (vacuous when im < 15, since ImgOK requires 290 <= im)
-def ImgOK.agree(+x: Hp.Cx, +m: Cr.Cir.Cells, +m2: Cr.Cir.Cells) -> Bool:
-  U32.is_lt(Hp.Cx.im(x), 15) ||
-    (ImgOK.agree.go(15n, 1, m, m2) && ImgOK.agree.go(Nat.sub(U32.to_nat(Hp.Cx.im(x)), 271n), Mc.I.table(), m, m2))
+def ImgOK.agree.tbl(n: Nat, +c: U32, +m: Cr.Cir.Cells, +m2: Cr.Cir.Cells) -> Bool:
+  match n:
+    case 0n:
+      True{}
+    case 1n+j:
+      U32.is_eq(Hp.Fd(1n, m2, c), Hp.Fd(1n, m, c)) && U32.is_eq(Hp.Fd(2n, m2, c), Hp.Fd(2n, m, c)) &&
+        U32.is_eq(Hp.Fd(3n, m2, c), Hp.Fd(3n, m, c)) && ImgOK.agree.tbl(j, U32.inc(c), m, m2)
 
-# a store to the field k of the cell o is outside what ImgOK reads: a count
-# (field 1), a cell past the image, or a cell of the input's cache
+# m and m2 agree on what ImgOK reads: fields 0, 2 and 3 of cells 1 to 282 and
+# 308 to im, and fields 1, 2 and 3 of the table cells 283 to 307 (vacuous when
+# im < 307, since ImgOK requires 307 <= im)
+# It matches on x first (as Hp.ImgOK does): a proof projects or builds it by
+# ImgOK.agree.unf and ImgOK.agree.fold
+def ImgOK.agree(+x: Hp.Cx, +m: Cr.Cir.Cells, +m2: Cr.Cir.Cells) -> Bool:
+  match x:
+    case Hp.Cx{_, _, _, _, _}:
+      U32.is_lt(Hp.Cx.im(x), 307) ||
+        (ImgOK.agree.go(282n, 1, m, m2) && ImgOK.agree.tbl(25n, Mc.I.table(), m, m2) &&
+          ImgOK.agree.go(Nat.sub(U32.to_nat(Hp.Cx.im(x)), 307n), Mc.I.book(), m, m2))
+
+# ImgOK.agree as an equation: a proof rewrites by it instead of converting its chains
+def ImgOK.agree.eq(+x: Hp.Cx, +m: Cr.Cir.Cells, +m2: Cr.Cir.Cells) ->
+  {ImgOK.agree(x, m, m2) ==
+    (U32.is_lt(Hp.Cx.im(x), 307) ||
+      (ImgOK.agree.go(282n, 1, m, m2) && ImgOK.agree.tbl(25n, Mc.I.table(), m, m2) &&
+        ImgOK.agree.go(Nat.sub(U32.to_nat(Hp.Cx.im(x)), 307n), Mc.I.book(), m, m2))) : Bool}:
+  match x:
+    case Hp.Cx{_, _, _, _, _}:
+      {==}
+
+def ImgOK.agree.unf(+x: Hp.Cx, +m: Cr.Cir.Cells, +m2: Cr.Cir.Cells, +h: {ImgOK.agree(x, m, m2) == True{} : Bool}) ->
+  {U32.is_lt(Hp.Cx.im(x), 307) ||
+    (ImgOK.agree.go(282n, 1, m, m2) && ImgOK.agree.tbl(25n, Mc.I.table(), m, m2) &&
+      ImgOK.agree.go(Nat.sub(U32.to_nat(Hp.Cx.im(x)), 307n), Mc.I.book(), m, m2)) == True{} : Bool}:
+  match x:
+    case Hp.Cx{_, _, _, _, _}:
+      h
+
+def ImgOK.agree.fold(+x: Hp.Cx, +m: Cr.Cir.Cells, +m2: Cr.Cir.Cells,
+  +h: {U32.is_lt(Hp.Cx.im(x), 307) ||
+    (ImgOK.agree.go(282n, 1, m, m2) && ImgOK.agree.tbl(25n, Mc.I.table(), m, m2) &&
+      ImgOK.agree.go(Nat.sub(U32.to_nat(Hp.Cx.im(x)), 307n), Mc.I.book(), m, m2)) == True{} : Bool}) ->
+  {ImgOK.agree(x, m, m2) == True{} : Bool}:
+  match x:
+    case Hp.Cx{_, _, _, _, _}:
+      h
+
+# a store to the field k of the cell o is outside what ImgOK reads: a cell
+# past the image, or a count (field 1) outside the table (283 to 307)
 def ImgOK.out(+x: Hp.Cx, +o: U32, +k: Nat) -> Bool:
-  Nat.is_eq(k, 1n) || U32.is_lt(Hp.Cx.im(x), o) || (U32.is_le(Mc.I.cache(), o) && U32.is_lt(o, Mc.I.table()))
+  U32.is_lt(Hp.Cx.im(x), o) ||
+    (Nat.is_eq(k, 1n) && (U32.is_lt(o, Mc.I.table()) || U32.is_le(Mc.I.book(), o)))
 
 # the table's cell of the tag t holds what Tbl.mask, Tbl.bind and Tbl.former
-# give: the mask in field 2, the binders above fields 2, 3 and 4 in field 3
-# (2 bits each, field 2's lowest, as M.bump reads them), and in field 4 not 0
+# give: the mask in field 1, the binders above fields 2 and 3 in field 2
+# (2 bits each, field 2's lowest, as M.bump reads them), and in field 3 not 0
 # for a former
 def ImgOK.tbl(+m: Cr.Cir.Cells, +t: U32) -> Bool:
   +c = U32.add(Mc.I.table(), t)
-  U32.is_eq(Hp.Fd(2n, m, c), Hs.Tbl.mask(t)) && Nat.is_eq(U32.to_nat(U32.and(Hp.Fd(3n, m, c), 3)), Hs.Tbl.bind(t, 2n)) &&
-    Nat.is_eq(U32.to_nat(U32.and(U32.shrn(Hp.Fd(3n, m, c), 2n), 3)), Hs.Tbl.bind(t, 3n)) &&
-    Nat.is_eq(U32.to_nat(U32.and(U32.shrn(Hp.Fd(3n, m, c), 4n), 3)), Hs.Tbl.bind(t, 4n)) &&
-    Hp.V.beq(U32.is_ne(Hp.Fd(4n, m, c), 0), Hs.Tbl.former(t))
+  U32.is_eq(Hp.Fd(1n, m, c), Hs.Tbl.mask(t)) && Nat.is_eq(U32.to_nat(U32.and(Hp.Fd(2n, m, c), 3)), Hs.Tbl.bind(t, 2n)) &&
+    Nat.is_eq(U32.to_nat(U32.and(U32.shrn(Hp.Fd(2n, m, c), 2n), 3)), Hs.Tbl.bind(t, 3n)) &&
+    Hp.V.beq(U32.is_ne(Hp.Fd(3n, m, c), 0), Hs.Tbl.former(t))
 
 def ImgOK.ref.of(r: Maybe<Bk.Def>, +x: Hp.Cx, +m: Cr.Cir.Cells, +c: U32) -> Bool:
   match r:
@@ -216,7 +266,7 @@ law img.table:
   for +m: Cr.Cir.Cells
   for +t: U32
   for +h: {Hp.ImgOK(x, m) == True{} : Bool}
-  for +ht: {U32.is_lt(t, 19) == True{} : Bool}
+  for +ht: {U32.is_lt(t, 25) == True{} : Bool}
   {ImgOK.tbl(m, t) == True{} : Bool}
 
 # LAW: a Ref's cell holds its def's body

@@ -66,6 +66,8 @@ type Wasm.Instr is Data:
   Wasm.Instr.loop{bt: Wasm.Blocktype, body: List<&2, Wasm.Instr>}
   Wasm.Instr.br{l: U32}
   Wasm.Instr.br_if{l: U32}
+  Wasm.Instr.br_table{ls: List<&2, U32>, d: U32}
+  Wasm.Instr.call{x: U32}
 
 # a function type: its numbers of i32 parameters and results
 type Wasm.Type is Data:
@@ -478,6 +480,12 @@ def Wasm.decode.memory(x: Wasm.Instr, bs: List<&2, Word(8n)>) -> Maybe<&2, Wasm.
 def Wasm.decode.const(bs: List<&2, Word(8n)>) -> Maybe<&2, Wasm.Decoded<Wasm.Token>>:
   Wasm.decode.bind(U32, Wasm.Token, Wasm.decode.sleb(32n, bs), n => r => Wasm.decode.as(Wasm.Instr.const{n}, r))
 
+# br_table (spec 5.4.1): vector of label indices, then default label index
+def Wasm.decode.br_table(bs: List<&2, Word(8n)>) -> Maybe<&2, Wasm.Decoded<Wasm.Token>>:
+  Wasm.decode.bind(List<&2, U32>, Wasm.Token, Wasm.decode.vec(~U32, ~Wasm.decode.u32, bs), ls => r =>
+    Wasm.decode.bind(U32, Wasm.Token, Wasm.decode.u32(r), d => r2 =>
+      Wasm.decode.as(Wasm.Instr.br_table{ls, d}, r2)))
+
 # the head of the instruction of opcode op (spec 5.4), with its immediates
 def Wasm.decode.token(op: Nat, bs: List<&2, Word(8n)>) -> Maybe<&2, Wasm.Decoded<Wasm.Token>>:
   match op:
@@ -491,6 +499,10 @@ def Wasm.decode.token(op: Nat, bs: List<&2, Word(8n)>) -> Maybe<&2, Wasm.Decoded
       Wasm.decode.index(l => Wasm.Instr.br{l}, bs)
     case 13n:
       Wasm.decode.index(l => Wasm.Instr.br_if{l}, bs)
+    case 14n:
+      Wasm.decode.br_table(bs)
+    case 16n:
+      Wasm.decode.index(x => Wasm.Instr.call{x}, bs)
     case 32n:
       Wasm.decode.index(i => Wasm.Instr.local_get{i}, bs)
     case 33n:
@@ -943,78 +955,139 @@ def Wasm.valid.br_if(a: Maybe<&2, Nat>, h: Nat) -> Bool:
     case Some{k}:
       Nat.is_ge(h, 1n+k)
 
+def Wasm.func.at.if(zero: Bool, f: Wasm.Func, more: Unit -> Maybe<&2, Wasm.Func>) -> Maybe<&2, Wasm.Func>:
+  match zero:
+    case True{}:
+      Some{f}
+    case False{}:
+      more(Unit{})
+
+# the function of index i
+def Wasm.func.at(fs: List<&2, Wasm.Func>, +i: U32) -> Maybe<&2, Wasm.Func>:
+  match fs:
+    case Nil{}:
+      None{}
+    case Con{f, rest}:
+      Wasm.func.at.if(U32.is_zero(i), f, u => Wasm.func.at(rest, U32.sub(i, 1)))
+
+def Wasm.func.type.of(ts: List<&2, Wasm.Type>, f: Wasm.Func) -> Maybe<&2, Wasm.Type>:
+  match f:
+    case Wasm.Func{ti, _, _}:
+      Wasm.type.at(ts, ti)
+
+# the function type of function index x
+def Wasm.func.type(ts: List<&2, Wasm.Type>, fs: List<&2, Wasm.Func>, x: U32) -> Maybe<&2, Wasm.Type>:
+  Maybe.bind(&2, Wasm.Func, Wasm.Type, Wasm.func.at(fs, x), f => Wasm.func.type.of(ts, f))
+
+def Wasm.valid.same_arity(a: Maybe<&2, Nat>, +k: Nat) -> Bool:
+  match a:
+    case None{}:
+      False{}
+    case Some{n}:
+      Nat.is_eq(n, k)
+
+def Wasm.valid.labels_eq(ls: List<&2, U32>, +labels: List<&2, Nat>, +k: Nat) -> Bool:
+  match ls:
+    case Nil{}:
+      True{}
+    case Con{l, rest}:
+      Wasm.valid.same_arity(Wasm.valid.label(labels, l), k) && Wasm.valid.labels_eq(rest, labels, k)
+
+def Wasm.valid.br_table(ls: List<&2, U32>, +labels: List<&2, Nat>, d: Maybe<&2, Nat>, h: Nat) -> Bool:
+  match d:
+    case None{}:
+      False{}
+    case Some{+k}:
+      Nat.is_ge(h, 1n+k) && Wasm.valid.labels_eq(ls, labels, k)
+
+def Wasm.valid.call(t: Maybe<&2, Wasm.Type>, +h: Nat, more: Nat -> Maybe<&2, Wasm.Height>) -> Maybe<&2, Wasm.Height>:
+  match t:
+    case None{}:
+      None{}
+    case Some{Wasm.Type{+p, +q}}:
+      Wasm.valid.if(Nat.is_ge(h, p), u => more(Nat.add(Nat.sub(h, p), q)))
+
 # the instructions xs from the height h: the height at their end, or None
 # when they are invalid; labels holds the labels' types, innermost first,
-# locals the number of locals, types the module's types, and mem says the
-# module has a memory. The subset takes no instruction after br in its block.
+# locals the number of locals, types the module's types, funcs its functions,
+# and mem says the module has a memory. The subset takes no instruction after
+# br or br_table in its block.
 def Wasm.valid.go(
-  xs: List<&2, Wasm.Instr>, +h: Nat, +labels: List<&2, Nat>, +locals: U32, +types: List<&2, Wasm.Type>, +mem: Bool
+  xs: List<&2, Wasm.Instr>, +h: Nat, +labels: List<&2, Nat>, +locals: U32, +types: List<&2, Wasm.Type>,
+  +funcs: List<&2, Wasm.Func>, +mem: Bool
 ) -> Maybe<&2, Wasm.Height>:
   match xs:
     case Nil{}:
       Some{Wasm.Height.at{h}}
     case Con{Wasm.Instr.const{_}, rest}:
-      Wasm.valid.go(rest, 1n+h, labels, locals, types, mem)
+      Wasm.valid.go(rest, 1n+h, labels, locals, types, funcs, mem)
     case Con{Wasm.Instr.local_get{i}, rest}:
-      Wasm.valid.if(U32.is_lt(i, locals), u => Wasm.valid.go(rest, 1n+h, labels, locals, types, mem))
+      Wasm.valid.if(U32.is_lt(i, locals), u => Wasm.valid.go(rest, 1n+h, labels, locals, types, funcs, mem))
     case Con{Wasm.Instr.local_set{i}, rest}:
-      Wasm.valid.if(U32.is_lt(i, locals) && Nat.is_ge(h, 1n), u => Wasm.valid.go(rest, Nat.sub(h, 1n), labels, locals, types, mem))
+      Wasm.valid.if(U32.is_lt(i, locals) && Nat.is_ge(h, 1n), u => Wasm.valid.go(rest, Nat.sub(h, 1n), labels, locals, types, funcs, mem))
     case Con{Wasm.Instr.local_tee{i}, rest}:
-      Wasm.valid.if(U32.is_lt(i, locals) && Nat.is_ge(h, 1n), u => Wasm.valid.go(rest, h, labels, locals, types, mem))
+      Wasm.valid.if(U32.is_lt(i, locals) && Nat.is_ge(h, 1n), u => Wasm.valid.go(rest, h, labels, locals, types, funcs, mem))
     case Con{Wasm.Instr.op{_}, rest}:
-      Wasm.valid.if(Nat.is_ge(h, 2n), u => Wasm.valid.go(rest, Nat.sub(h, 1n), labels, locals, types, mem))
+      Wasm.valid.if(Nat.is_ge(h, 2n), u => Wasm.valid.go(rest, Nat.sub(h, 1n), labels, locals, types, funcs, mem))
     case Con{Wasm.Instr.eqz{}, rest}:
-      Wasm.valid.if(Nat.is_ge(h, 1n), u => Wasm.valid.go(rest, h, labels, locals, types, mem))
+      Wasm.valid.if(Nat.is_ge(h, 1n), u => Wasm.valid.go(rest, h, labels, locals, types, funcs, mem))
     case Con{Wasm.Instr.load{_}, rest}:
-      Wasm.valid.if(mem && Nat.is_ge(h, 1n), u => Wasm.valid.go(rest, h, labels, locals, types, mem))
+      Wasm.valid.if(mem && Nat.is_ge(h, 1n), u => Wasm.valid.go(rest, h, labels, locals, types, funcs, mem))
     case Con{Wasm.Instr.load8_u{_}, rest}:
-      Wasm.valid.if(mem && Nat.is_ge(h, 1n), u => Wasm.valid.go(rest, h, labels, locals, types, mem))
+      Wasm.valid.if(mem && Nat.is_ge(h, 1n), u => Wasm.valid.go(rest, h, labels, locals, types, funcs, mem))
     case Con{Wasm.Instr.store{_}, rest}:
-      Wasm.valid.if(mem && Nat.is_ge(h, 2n), u => Wasm.valid.go(rest, Nat.sub(h, 2n), labels, locals, types, mem))
+      Wasm.valid.if(mem && Nat.is_ge(h, 2n), u => Wasm.valid.go(rest, Nat.sub(h, 2n), labels, locals, types, funcs, mem))
     case Con{Wasm.Instr.store8{_}, rest}:
-      Wasm.valid.if(mem && Nat.is_ge(h, 2n), u => Wasm.valid.go(rest, Nat.sub(h, 2n), labels, locals, types, mem))
+      Wasm.valid.if(mem && Nat.is_ge(h, 2n), u => Wasm.valid.go(rest, Nat.sub(h, 2n), labels, locals, types, funcs, mem))
     case Con{Wasm.Instr.memory_size{}, rest}:
-      Wasm.valid.if(mem, u => Wasm.valid.go(rest, 1n+h, labels, locals, types, mem))
+      Wasm.valid.if(mem, u => Wasm.valid.go(rest, 1n+h, labels, locals, types, funcs, mem))
     case Con{Wasm.Instr.memory_grow{}, rest}:
-      Wasm.valid.if(mem && Nat.is_ge(h, 1n), u => Wasm.valid.go(rest, h, labels, locals, types, mem))
+      Wasm.valid.if(mem && Nat.is_ge(h, 1n), u => Wasm.valid.go(rest, h, labels, locals, types, funcs, mem))
     case Con{Wasm.Instr.block{bt, body}, rest}:
       Wasm.valid.block(Wasm.blocktype(types, bt), h, False{},
-        p => a => Wasm.valid.go(body, p, Con{a, labels}, locals, types, mem),
-        g => Wasm.valid.go(rest, g, labels, locals, types, mem))
+        p => a => Wasm.valid.go(body, p, Con{a, labels}, locals, types, funcs, mem),
+        g => Wasm.valid.go(rest, g, labels, locals, types, funcs, mem))
     case Con{Wasm.Instr.loop{bt, body}, rest}:
       Wasm.valid.block(Wasm.blocktype(types, bt), h, True{},
-        p => a => Wasm.valid.go(body, p, Con{a, labels}, locals, types, mem),
-        g => Wasm.valid.go(rest, g, labels, locals, types, mem))
+        p => a => Wasm.valid.go(body, p, Con{a, labels}, locals, types, funcs, mem),
+        g => Wasm.valid.go(rest, g, labels, locals, types, funcs, mem))
     case Con{Wasm.Instr.br{l}, rest}:
       Wasm.valid.if(Wasm.valid.br(Wasm.valid.label(labels, l), h) && List.is_empty(&2, Wasm.Instr, rest),
         u => Some{Wasm.Height.any{}})
     case Con{Wasm.Instr.br_if{l}, rest}:
       Wasm.valid.if(Wasm.valid.br_if(Wasm.valid.label(labels, l), h),
-        u => Wasm.valid.go(rest, Nat.sub(h, 1n), labels, locals, types, mem))
+        u => Wasm.valid.go(rest, Nat.sub(h, 1n), labels, locals, types, funcs, mem))
+    case Con{Wasm.Instr.br_table{ls, d}, rest}:
+      Wasm.valid.if(Wasm.valid.br_table(ls, labels, Wasm.valid.label(labels, d), h) && List.is_empty(&2, Wasm.Instr, rest),
+        u => Some{Wasm.Height.any{}})
+    case Con{Wasm.Instr.call{x}, rest}:
+      Wasm.valid.call(Wasm.func.type(types, funcs, x), h,
+        g => Wasm.valid.go(rest, g, labels, locals, types, funcs, mem))
 
 # a function of the type t (spec 3.5): its locals are its parameters, then
 # its n locals; its body's label, and its end, take its results
 def Wasm.valid.func.of(
-  t: Maybe<&2, Wasm.Type>, n: Nat, body: List<&2, Wasm.Instr>, +types: List<&2, Wasm.Type>, +mem: Bool
+  t: Maybe<&2, Wasm.Type>, n: Nat, body: List<&2, Wasm.Instr>, +types: List<&2, Wasm.Type>,
+  +funcs: List<&2, Wasm.Func>, +mem: Bool
 ) -> Bool:
   match t:
     case None{}:
       False{}
     case Some{Wasm.Type{p, +q}}:
-      Wasm.valid.is_results(Wasm.valid.go(body, 0n, [q], U32.from_nat(Nat.add(p, n)), types, mem), q)
+      Wasm.valid.is_results(Wasm.valid.go(body, 0n, [q], U32.from_nat(Nat.add(p, n)), types, funcs, mem), q)
 
 # a function (spec 3.5), of the type of its index
-def Wasm.valid.func(+types: List<&2, Wasm.Type>, +mem: Bool, f: Wasm.Func) -> Bool:
+def Wasm.valid.func(+types: List<&2, Wasm.Type>, +funcs: List<&2, Wasm.Func>, +mem: Bool, f: Wasm.Func) -> Bool:
   match f:
     case Wasm.Func{x, n, body}:
-      Wasm.valid.func.of(Wasm.type.at(types, x), n, body, types, mem)
+      Wasm.valid.func.of(Wasm.type.at(types, x), n, body, types, funcs, mem)
 
-def Wasm.valid.funcs(+types: List<&2, Wasm.Type>, +mem: Bool, fs: List<&2, Wasm.Func>) -> Bool:
+def Wasm.valid.funcs(+types: List<&2, Wasm.Type>, +all_fs: List<&2, Wasm.Func>, +mem: Bool, fs: List<&2, Wasm.Func>) -> Bool:
   match fs:
     case Nil{}:
       True{}
     case Con{f, rest}:
-      Wasm.valid.func(types, mem, f) && Wasm.valid.funcs(types, mem, rest)
+      Wasm.valid.func(types, all_fs, mem, f) && Wasm.valid.funcs(types, all_fs, mem, rest)
 
 # memory limits (spec 3.2): at most 2^16 pages
 def Wasm.valid.memory(m: Maybe<&2, Wasm.Limits>) -> Bool:
@@ -1063,7 +1136,7 @@ def Wasm.valid.module(m: Wasm.Module) -> Bool:
   match m:
     case Wasm.Module{ts, +fs, +memory, es, seg}:
       +mem = Maybe.is_some(&2, Wasm.Limits, memory)
-      Wasm.valid.memory(memory) && Wasm.valid.funcs(ts, mem, fs) &&
+      Wasm.valid.memory(memory) && Wasm.valid.funcs(ts, fs, mem, fs) &&
         Wasm.valid.exports(es, U32.from_nat(List.length(&2, Wasm.Func, fs)), mem) && Wasm.valid.data(seg, mem)
 
 # Running
@@ -1290,6 +1363,7 @@ type Wasm.Frame is Data:
 # with the memory's state
 type Wasm.Step is Data:
   Wasm.Step.next{f: Wasm.Frame, mem: Wasm.Memory}
+  Wasm.Step.call{callee: Wasm.Frame, caller: Wasm.Frame, mem: Wasm.Memory}
   Wasm.Step.done{results: List<&2, U32>, mem: Wasm.Memory}
   Wasm.Step.trap{mem: Wasm.Memory}
 
@@ -1558,10 +1632,55 @@ def Wasm.step.block(
       Wasm.Step.next{Wasm.Frame{body,
         Con{Wasm.label.of(loop, p, q, rest, Nat.sub(List.length(&2, U32, stack), p)), labels}, results, stack, locals}, mem}
 
+def Wasm.br_table.target(ls: List<&2, U32>, +i: U32, +d: U32) -> U32:
+  match ls:
+    case Nil{}:
+      d
+    case Con{l, rest}:
+      Bool.pick(U32, U32.is_zero(i), l, Wasm.br_table.target(rest, U32.sub(i, 1), d))
+
+# br_table ls d (spec 4.6.2): branch to ls[i] if i < len(ls), else d
+def Wasm.step.br_table(
+  ls: List<&2, U32>, d: U32, labels: List<&2, Wasm.Label>, results: Nat, stack: List<&2, U32>,
+  locals: List<&2, U32>, mem: Wasm.Memory
+) -> Wasm.Step:
+  match stack:
+    case Con{i, s}:
+      Wasm.step.br(List.drop(&2, Wasm.Label, labels, U32.to_nat(Wasm.br_table.target(ls, i, d))), results, s, locals, mem)
+    case Nil{}:
+      Wasm.Step.trap{mem}
+
+def Wasm.step.call.of(
+  t: Maybe<&2, Wasm.Type>, n: Nat, body: List<&2, Wasm.Instr>,
+  rest: List<&2, Wasm.Instr>, labels: List<&2, Wasm.Label>, results: Nat,
+  +stack: List<&2, U32>, locals: List<&2, U32>, mem: Wasm.Memory
+) -> Wasm.Step:
+  match t:
+    case None{}:
+      Wasm.Step.trap{mem}
+    case Some{Wasm.Type{+p, q}}:
+      +args = List.reverse(&2, U32, List.take(&2, U32, stack, p))
+      +s2 = List.drop(&2, U32, stack, p)
+      Wasm.Step.call{
+        Wasm.Frame{body, Nil{}, q, Nil{}, List.append(&2, U32, args, List.replicate(U32, n, 0))},
+        Wasm.Frame{rest, labels, results, s2, locals},
+        mem}
+
+def Wasm.step.call(
+  types: List<&2, Wasm.Type>, f: Maybe<&2, Wasm.Func>,
+  rest: List<&2, Wasm.Instr>, labels: List<&2, Wasm.Label>, results: Nat,
+  stack: List<&2, U32>, locals: List<&2, U32>, mem: Wasm.Memory
+) -> Wasm.Step:
+  match f:
+    case None{}:
+      Wasm.Step.trap{mem}
+    case Some{Wasm.Func{tx, n, body}}:
+      Wasm.step.call.of(Wasm.type.at(types, tx), n, body, rest, labels, results, stack, locals, mem)
+
 # one step of the instruction x, with the instructions rest after it in its
-# block, in a module of the types types (spec 4.6)
+# block, in a module of the types types and functions funcs (spec 4.6)
 def Wasm.step.instr(
-  types: List<&2, Wasm.Type>, x: Wasm.Instr, rest: List<&2, Wasm.Instr>, labels: List<&2, Wasm.Label>, results: Nat,
+  types: List<&2, Wasm.Type>, funcs: List<&2, Wasm.Func>, x: Wasm.Instr, rest: List<&2, Wasm.Instr>, labels: List<&2, Wasm.Label>, results: Nat,
   +stack: List<&2, U32>, +locals: List<&2, U32>, mem: Wasm.Memory
 ) -> Wasm.Step:
   match x:
@@ -1598,16 +1717,20 @@ def Wasm.step.instr(
       Wasm.step.br(List.drop(&2, Wasm.Label, labels, U32.to_nat(l)), results, stack, locals, mem)
     case Wasm.Instr.br_if{l}:
       Wasm.step.br_if(l, rest, labels, results, stack, locals, mem)
+    case Wasm.Instr.br_table{ls, d}:
+      Wasm.step.br_table(ls, d, labels, results, stack, locals, mem)
+    case Wasm.Instr.call{idx}:
+      Wasm.step.call(types, Wasm.func.at(funcs, idx), rest, labels, results, stack, locals, mem)
 
-# one step of a running function, of a module of the types types
-def Wasm.step(types: List<&2, Wasm.Type>, f: Wasm.Frame, mem: Wasm.Memory) -> Wasm.Step:
+# one step of a running function, of a module of types and funcs
+def Wasm.step(types: List<&2, Wasm.Type>, funcs: List<&2, Wasm.Func>, f: Wasm.Frame, mem: Wasm.Memory) -> Wasm.Step:
   match f:
     case Wasm.Frame{code, labels, results, stack, locals}:
       match code:
         case Nil{}:
           Wasm.step.end(labels, results, stack, locals, mem)
         case Con{x, rest}:
-          Wasm.step.instr(types, x, rest, labels, results, stack, locals, mem)
+          Wasm.step.instr(types, funcs, x, rest, labels, results, stack, locals, mem)
 
 # how a call ends: its results, the memory, and the steps that it took; a
 # trap, with the memory; or no end within the fuel
@@ -1626,32 +1749,49 @@ def Wasm.call.plus(c: Wasm.Call) -> Wasm.Call:
     case Wasm.Call.not_done{}:
       Wasm.Call.not_done{}
 
-def Wasm.call.stepped(s: Wasm.Step, more: Wasm.Frame -> Wasm.Memory -> Wasm.Call) -> Wasm.Call:
+def Wasm.call.return(
+  rs: List<&2, U32>, callers: List<&2, Wasm.Frame>, mem: Wasm.Memory,
+  more: List<&2, Wasm.Frame> -> Wasm.Memory -> Wasm.Call
+) -> Wasm.Call:
+  match callers:
+    case Nil{}:
+      Wasm.Call.done{rs, mem, 1n}
+    case Con{Wasm.Frame{code, labels, results, stack, locals}, rest}:
+      Wasm.call.plus(more(Con{Wasm.Frame{code, labels, results, List.append(&2, U32, List.reverse(&2, U32, rs), stack), locals}, rest}, mem))
+
+def Wasm.call.stepped(
+  s: Wasm.Step, callers: List<&2, Wasm.Frame>,
+  more: List<&2, Wasm.Frame> -> Wasm.Memory -> Wasm.Call
+) -> Wasm.Call:
   match s:
     case Wasm.Step.next{f, m}:
-      Wasm.call.plus(more(f, m))
+      Wasm.call.plus(more(Con{f, callers}, m))
+    case Wasm.Step.call{callee, caller, m}:
+      Wasm.call.plus(more(Con{callee, Con{caller, callers}}, m))
     case Wasm.Step.done{rs, m}:
-      Wasm.Call.done{rs, m, 1n}
+      Wasm.call.return(rs, callers, m, more)
     case Wasm.Step.trap{m}:
       Wasm.Call.trap{m}
 
-# the steps of a running function, one per unit of fuel
-def Wasm.call.go(fuel: Nat, +types: List<&2, Wasm.Type>, f: Wasm.Frame, mem: Wasm.Memory) -> Wasm.Call:
-  match fuel:
-    case 0n:
+# the steps of a running call stack, one per unit of fuel
+def Wasm.call.go(fuel: Nat, +types: List<&2, Wasm.Type>, +funcs: List<&2, Wasm.Func>, frames: List<&2, Wasm.Frame>, mem: Wasm.Memory) -> Wasm.Call:
+  match fuel frames:
+    case 0n _:
       Wasm.Call.not_done{}
-    case 1n+k:
-      Wasm.call.stepped(Wasm.step(types, f, mem), g => m => Wasm.call.go(k, types, g, m))
+    case 1n+k Nil{}:
+      Wasm.Call.trap{mem}
+    case 1n+k Con{f, callers}:
+      Wasm.call.stepped(Wasm.step(types, funcs, f, mem), callers, fs => m => Wasm.call.go(k, types, funcs, fs, m))
 
 # a call of the function, of q results, to the arguments, in order (spec
-# 4.4.10), in a module of the types types: its locals are the arguments,
+# 4.4.10), in a module of types and funcs: its locals are the arguments,
 # then its own locals at 0
 def Wasm.call(
-  fuel: Nat, types: List<&2, Wasm.Type>, q: Nat, func: Wasm.Func, args: List<&2, U32>, mem: Wasm.Memory
+  fuel: Nat, types: List<&2, Wasm.Type>, funcs: List<&2, Wasm.Func>, q: Nat, func: Wasm.Func, args: List<&2, U32>, mem: Wasm.Memory
 ) -> Wasm.Call:
   match func:
     case Wasm.Func{_, n, body}:
-      Wasm.call.go(fuel, types, Wasm.Frame{body, Nil{}, q, Nil{}, List.append(&2, U32, args, List.replicate(U32, n, 0))}, mem)
+      Wasm.call.go(fuel, types, funcs, [Wasm.Frame{body, Nil{}, q, Nil{}, List.append(&2, U32, args, List.replicate(U32, n, 0))}], mem)
 
 # Instances
 # ---------
@@ -1785,21 +1925,6 @@ def Wasm.export.has_memory(es: List<&2, Wasm.Export>, +name: List<&2, Word(8n)>)
     case Con{Wasm.Export.func{_, _}, rest}:
       Wasm.export.has_memory(rest, name)
 
-def Wasm.func.at.if(zero: Bool, f: Wasm.Func, more: Unit -> Maybe<&2, Wasm.Func>) -> Maybe<&2, Wasm.Func>:
-  match zero:
-    case True{}:
-      Some{f}
-    case False{}:
-      more(Unit{})
-
-# the function of index i
-def Wasm.func.at(fs: List<&2, Wasm.Func>, +i: U32) -> Maybe<&2, Wasm.Func>:
-  match fs:
-    case Nil{}:
-      None{}
-    case Con{f, rest}:
-      Wasm.func.at.if(U32.is_zero(i), f, u => Wasm.func.at(rest, U32.sub(i, 1)))
-
 # the function exported as name, if any
 def Wasm.export.func(+fs: List<&2, Wasm.Func>, es: List<&2, Wasm.Export>, name: List<&2, Word(8n)>) -> Maybe<&2, Wasm.Func>:
   Maybe.bind(&2, U32, Wasm.Func, Wasm.export.find(es, name), i => Wasm.func.at(fs, i))
@@ -1840,35 +1965,35 @@ def Wasm.invoked(c: Wasm.Call, module: Wasm.Module) -> Wasm.Invoked:
       Wasm.Invoked.not_done{}
 
 def Wasm.invoke.arity(
-  ok: Bool, types: List<&2, Wasm.Type>, q: Nat, f: Wasm.Func, fuel: Nat, args: List<&2, U32>, mem: Wasm.Memory,
+  ok: Bool, types: List<&2, Wasm.Type>, funcs: List<&2, Wasm.Func>, q: Nat, f: Wasm.Func, fuel: Nat, args: List<&2, U32>, mem: Wasm.Memory,
   module: Wasm.Module
 ) -> Wasm.Invoked:
   match ok:
     case True{}:
-      Wasm.invoked(Wasm.call(fuel, types, q, f, args, mem), module)
+      Wasm.invoked(Wasm.call(fuel, types, funcs, q, f, args, mem), module)
     case False{}:
       Wasm.Invoked.unsupported{}
 
 # a call of the function f, of the type t
 def Wasm.invoke.typed(
-  t: Maybe<&2, Wasm.Type>, types: List<&2, Wasm.Type>, f: Wasm.Func, fuel: Nat, +args: List<&2, U32>,
+  t: Maybe<&2, Wasm.Type>, types: List<&2, Wasm.Type>, funcs: List<&2, Wasm.Func>, f: Wasm.Func, fuel: Nat, +args: List<&2, U32>,
   mem: Wasm.Memory, module: Wasm.Module
 ) -> Wasm.Invoked:
   match t:
     case None{}:
       Wasm.Invoked.unsupported{}
     case Some{Wasm.Type{p, q}}:
-      Wasm.invoke.arity(Nat.is_eq(p, List.length(&2, U32, args)), types, q, f, fuel, args, mem, module)
+      Wasm.invoke.arity(Nat.is_eq(p, List.length(&2, U32, args)), types, funcs, q, f, fuel, args, mem, module)
 
 def Wasm.invoke.found(
-  f: Maybe<&2, Wasm.Func>, +types: List<&2, Wasm.Type>, fuel: Nat, args: List<&2, U32>, mem: Wasm.Memory,
+  f: Maybe<&2, Wasm.Func>, +types: List<&2, Wasm.Type>, funcs: List<&2, Wasm.Func>, fuel: Nat, args: List<&2, U32>, mem: Wasm.Memory,
   module: Wasm.Module
 ) -> Wasm.Invoked:
   match f:
     case None{}:
       Wasm.Invoked.unsupported{}
     case Some{Wasm.Func{+x, n, body}}:
-      Wasm.invoke.typed(Wasm.type.at(types, x), types, Wasm.Func{x, n, body}, fuel, args, mem, module)
+      Wasm.invoke.typed(Wasm.type.at(types, x), types, funcs, Wasm.Func{x, n, body}, fuel, args, mem, module)
 
 # a call of the function exported as name, with the arguments in order, in at
 # most fuel steps; unsupported when no such function takes as many arguments
@@ -1877,7 +2002,7 @@ def Wasm.invoke(fuel: Nat, inst: Wasm.Instance, name: List<&2, Word(8n)>, args: 
     case Wasm.Instance{module, mem}:
       match module:
         case Wasm.Module{+ts, +fs, memory, +es, seg}:
-          Wasm.invoke.found(Wasm.export.func(fs, es, name), ts, fuel, args, mem, Wasm.Module{ts, fs, memory, es, seg})
+          Wasm.invoke.found(Wasm.export.func(fs, es, name), ts, fs, fuel, args, mem, Wasm.Module{ts, fs, memory, es, seg})
 
 # Host
 # ----

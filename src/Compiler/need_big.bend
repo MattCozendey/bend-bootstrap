@@ -503,6 +503,27 @@ def rel_eq(c: Cmp, -x: Nat, -y: Nat, h: Rel(c, x, y), e: T(Cmp.is_eq(c))) -> {x 
     case GT{}:
       Empty.absurd({x == y : Nat}, e)
 
+# a comparison LT gives 1 + x <= y
+def rel_lt(c: Cmp, +x: Nat, +y: Nat, h: Rel(c, x, y), e: {Cmp.is_lt(c) == True{} : Bool}) -> Le(1n+x, y):
+  match c:
+    case LT{}:
+      h
+    case EQ{}:
+      Empty.absurd(Le(1n+x, y), false_ne_true(e))
+    case GT{}:
+      Empty.absurd(Le(1n+x, y), false_ne_true(e))
+
+# a comparison not LT gives y <= x
+def rel_ge(c: Cmp, +x: Nat, +y: Nat, h: Rel(c, x, y), e: {Cmp.is_lt(c) == False{} : Bool}) -> Le(y, x):
+  match c:
+    case LT{}:
+      Empty.absurd(Le(y, x), true_ne_false(e))
+    case EQ{}:
+      %h : Le(_, x)
+      le_refl(x)
+    case GT{}:
+      weaken(y, x, h)
+
 # the minimum of m and k, by the branch of U32.is_le(m, k)
 def min.case(b: Bool, +m: U32, +k: U32, e: {U32.is_le(m, k) == b : Bool}) -> Le(U32.to_nat(Wa.Wasm.min.if(b, m, k)), U32.to_nat(k)):
   match b:
@@ -511,45 +532,168 @@ def min.case(b: Bool, +m: U32, +k: U32, e: {U32.is_le(m, k) == b : Bool}) -> Le(
     case False{}:
       le_refl(U32.to_nat(k))
 
-# Length of a big image
-# ---------------------
+# Adding 8 to a U32
+# -----------------
 
-# 0 + x = x, with the 0 of a U32
-def zero_add(+x: Nat) -> {Nat.add(U32.to_nat(0), x) == x : Nat}:
+def bnat(b: Bool, x: Nat) -> Nat:
+  match b:
+    case False{}:
+      Nat.double(x)
+    case True{}:
+      1n+Nat.double(x)
+
+def bnat_mono(b: Bool, +x: Nat, +y: Nat, h: Le(x, y)) -> Le(bnat(b, x), bnat(b, y)):
+  match b:
+    case False{}:
+      double_mono(x, y, h)
+    case True{}:
+      double_mono(x, y, h)
+
+def bnat_add(b: Bool, +k: Nat, +x: Nat) -> {bnat(b, Nat.add(k, x)) == Nat.add(Nat.double(k), bnat(b, x)) : Nat}:
+  match b:
+    case False{}:
+      double_add(k, x)
+    case True{}:
+      %Equal.sym(Nat, Nat.double(Nat.add(k, x)), Nat.add(Nat.double(k), Nat.double(x)), double_add(k, x)) : {1n+_ == Nat.add(Nat.double(k), 1n+Nat.double(x)) : Nat}
+      Equal.sym(Nat, Nat.add(Nat.double(k), 1n+Nat.double(x)), 1n+Nat.add(Nat.double(k), Nat.double(x)), add_succ_r(Nat.double(k), Nat.double(x)))
+
+def to_nat_wcon(+p: Nat, b: Bool, +t: Word(p)) -> {Word.to_nat(1n+p, WCon{b, t}) == bnat(b, Word.to_nat(p, t)) : Nat}:
+  match b:
+    case False{}:
+      {==}
+    case True{}:
+      {==}
+
+def Word.adc_zero_f(+n: Nat, w: Word(n)) -> {Word.adc(n, w, ones(n, 0n), False{}, False{}) == w : Word(n)}:
+  match n:
+    case 0n:
+      match w:
+        case WNil{}:
+          {==}
+    case 1n+p:
+      match w:
+        case WCon{False{}, +t}:
+          %Word.adc_zero_f(p, t) : {WCon{False{}, Word.adc(p, t, ones(p, 0n), False{}, False{})} == WCon{False{}, _} : Word(1n+p)}
+          {==}
+        case WCon{True{}, +t}:
+          %Word.adc_zero_f(p, t) : {WCon{True{}, Word.adc(p, t, ones(p, 0n), False{}, False{})} == WCon{True{}, _} : Word(1n+p)}
+          {==}
+
+def Word.adc_zero_t(+n: Nat, w: Word(n)) -> {Word.adc(n, w, ones(n, 0n), False{}, True{}) == Word.inc(n, w) : Word(n)}:
+  match n:
+    case 0n:
+      match w:
+        case WNil{}:
+          {==}
+    case 1n+p:
+      match w:
+        case WCon{False{}, +t}:
+          %Word.adc_zero_f(p, t) : {WCon{True{}, Word.adc(p, t, ones(p, 0n), False{}, False{})} == WCon{True{}, _} : Word(1n+p)}
+          {==}
+        case WCon{True{}, +t}:
+          %Word.adc_zero_t(p, t) : {WCon{False{}, Word.adc(p, t, ones(p, 0n), False{}, True{})} == WCon{False{}, _} : Word(1n+p)}
+          {==}
+
+def Word.add_bit0(+n: Nat, w: Word(1n+n)) -> {Word.adc(1n+n, w, bit(1n+n, 0n), False{}, False{}) == Word.inc(1n+n, w) : Word(1n+n)}:
+  match w:
+    case WCon{False{}, +t}:
+      %Word.adc_zero_f(n, t) : {WCon{True{}, Word.adc(n, t, ones(n, 0n), False{}, False{})} == WCon{True{}, _} : Word(1n+n)}
+      {==}
+    case WCon{True{}, +t}:
+      %Word.adc_zero_t(n, t) : {WCon{False{}, Word.adc(n, t, ones(n, 0n), False{}, True{})} == WCon{False{}, _} : Word(1n+n)}
+      {==}
+
+def Word.adc_f0(+n: Nat, b: Bool, +t: Word(n), +bt: Word(n)) ->
+  {Word.adc(1n+n, WCon{b, t}, WCon{False{}, bt}, False{}, False{}) == WCon{b, Word.adc(n, t, bt, False{}, False{})} : Word(1n+n)}:
+  match b:
+    case False{}:
+      {==}
+    case True{}:
+      {==}
+
+def add8_word(w: Word(32n)) -> Word(32n):
+  match w:
+    case WCon{b0, WCon{b1, WCon{b2, t}}}:
+      WCon{b0, WCon{b1, WCon{b2, Word.inc(29n, t)}}}
+
+def lit_8() -> {8 == U32{bit(32n, 3n)} : U32}:
   {==}
 
-# one step of Img.small, for any limit M, by the branch of U32.is_eq(n, M)
-def small.step(
-  b: Bool, +n: U32, +M: U32, +h: Word(8n), +rest: List<&2, Word(8n)>,
-  eb: {U32.is_eq(n, M) == b : Bool},
-  e: {Mc.Img.small.if(b, u => Mc.Img.small(rest, U32.inc(n))) == False{} : Bool},
-  ih: {Mc.Img.small(rest, U32.inc(n)) == False{} : Bool} ->
-    Le(1n+U32.to_nat(M), Nat.add(U32.to_nat(U32.inc(n)), List.length(&2, Word(8n), rest)))
-) -> Le(1n+U32.to_nat(M), Nat.add(U32.to_nat(n), List.length(&2, Word(8n), Con{h, rest}))):
-  match b:
-    case True{}:
-      +nm = rel_eq(U32.cmp(n, M), U32.to_nat(n), U32.to_nat(M), U32.rel(n, M), toT(U32.is_eq(n, M), eb))
-      %Equal.sym(Nat, U32.to_nat(n), U32.to_nat(M), nm) : Le(1n+U32.to_nat(M), Nat.add(_, 1n+List.length(&2, Word(8n), rest)))
-      lt_add(U32.to_nat(M), List.length(&2, Word(8n), rest))
-    case False{}:
-      %Equal.sym(Nat, Nat.add(U32.to_nat(n), 1n+List.length(&2, Word(8n), rest)), 1n+Nat.add(U32.to_nat(n), List.length(&2, Word(8n), rest)), add_succ_r(U32.to_nat(n), List.length(&2, Word(8n), rest))) : Le(1n+U32.to_nat(M), _)
-      le_trans(1n+U32.to_nat(M), Nat.add(U32.to_nat(U32.inc(n)), List.length(&2, Word(8n), rest)), 1n+Nat.add(U32.to_nat(n), List.length(&2, Word(8n), rest)), ih(e),
-        add_mono(U32.to_nat(U32.inc(n)), 1n+U32.to_nat(n), List.length(&2, Word(8n), rest), List.length(&2, Word(8n), rest), U32.inc_le(n), le_refl(List.length(&2, Word(8n), rest))))
+def Word.add8_eq(w: Word(32n)) -> {Word.add(32n, w, bit(32n, 3n)) == add8_word(w) : Word(32n)}:
+  match w:
+    case WCon{+b0, WCon{+b1, WCon{+b2, +t}}}:
+      +e0 = Word.adc_f0(31n, b0, WCon{b1, WCon{b2, t}}, bit(31n, 2n))
+      +e1 = Word.adc_f0(30n, b1, WCon{b2, t}, bit(30n, 1n))
+      +e2 = Word.adc_f0(29n, b2, t, bit(29n, 0n))
+      +e3 = Word.add_bit0(28n, t)
+      %Equal.sym(Word(32n), Word.adc(32n, WCon{b0, WCon{b1, WCon{b2, t}}}, bit(32n, 3n), False{}, False{}),
+        WCon{b0, Word.adc(31n, WCon{b1, WCon{b2, t}}, bit(31n, 2n), False{}, False{})}, e0) : {_ == WCon{b0, WCon{b1, WCon{b2, Word.inc(29n, t)}}} : Word(32n)}
+      %Equal.sym(Word(31n), Word.adc(31n, WCon{b1, WCon{b2, t}}, bit(31n, 2n), False{}, False{}),
+        WCon{b1, Word.adc(30n, WCon{b2, t}, bit(30n, 1n), False{}, False{})}, e1) : {WCon{b0, _} == WCon{b0, WCon{b1, WCon{b2, Word.inc(29n, t)}}} : Word(32n)}
+      %Equal.sym(Word(30n), Word.adc(30n, WCon{b2, t}, bit(30n, 1n), False{}, False{}),
+        WCon{b2, Word.adc(29n, t, bit(29n, 0n), False{}, False{})}, e2) : {WCon{b0, WCon{b1, _}} == WCon{b0, WCon{b1, WCon{b2, Word.inc(29n, t)}}} : Word(32n)}
+      %Equal.sym(Word(29n), Word.adc(29n, t, bit(29n, 0n), False{}, False{}), Word.inc(29n, t), e3) : {WCon{b0, WCon{b1, WCon{b2, _}}} == WCon{b0, WCon{b1, WCon{b2, Word.inc(29n, t)}}} : Word(32n)}
+      {==}
 
-# Img.small(xs, n) false: n + |xs| > 67108863
-def small.len(xs: List<&2, Word(8n)>, +n: U32, e: {Mc.Img.small(xs, n) == False{} : Bool}) ->
-  Le(1n+U32.to_nat(67108863), Nat.add(U32.to_nat(n), List.length(&2, Word(8n), xs))):
-  match xs:
-    case Nil{}:
-      Empty.absurd(Le(1n+U32.to_nat(67108863), Nat.add(U32.to_nat(n), List.length(&2, Word(8n), Nil{}))), true_ne_false(e))
-    case Con{+h, +rest}:
-      small.step(U32.is_eq(n, 67108863), n, 67108863, h, rest, {==}, e, e2 => small.len(rest, U32.inc(n), e2))
+def add8_u32(a: U32) -> U32:
+  match a:
+    case U32{w}:
+      U32{add8_word(w)}
+
+def U32.add8_eq(a: U32) -> {U32.add(a, 8) == add8_u32(a) : U32}:
+  match a:
+    case U32{+w}:
+      %Equal.sym(U32, 8, U32{bit(32n, 3n)}, lit_8()) : {U32.add(U32{w}, _) == U32{add8_word(w)} : U32}
+      %Equal.sym(Word(32n), Word.add(32n, w, bit(32n, 3n)), add8_word(w), Word.add8_eq(w)) : {U32{_} == U32{add8_word(w)} : U32}
+      {==}
+
+def Word.to_nat_3(+b0: Bool, +b1: Bool, +b2: Bool, +t: Word(29n)) ->
+  {Word.to_nat(32n, WCon{b0, WCon{b1, WCon{b2, t}}}) == bnat(b0, bnat(b1, bnat(b2, Word.to_nat(29n, t)))) : Nat}:
+  %to_nat_wcon(29n, b2, t) : {Word.to_nat(32n, WCon{b0, WCon{b1, WCon{b2, t}}}) == bnat(b0, bnat(b1, _)) : Nat}
+  %to_nat_wcon(30n, b1, WCon{b2, t}) : {Word.to_nat(32n, WCon{b0, WCon{b1, WCon{b2, t}}}) == bnat(b0, _) : Nat}
+  %to_nat_wcon(31n, b0, WCon{b1, WCon{b2, t}}) : {Word.to_nat(32n, WCon{b0, WCon{b1, WCon{b2, t}}}) == _ : Nat}
+  {==}
+
+def bnat3_le(+b0: Bool, +b1: Bool, +b2: Bool, +x: Nat, +y: Nat, h: Le(x, 1n+y)) ->
+  Le(bnat(b0, bnat(b1, bnat(b2, x))), 8n+bnat(b0, bnat(b1, bnat(b2, y)))):
+  +h2 = le_rw_r(bnat(b2, x), bnat(b2, 1n+y), 2n+bnat(b2, y), bnat_add(b2, 1n, y), bnat_mono(b2, x, 1n+y, h))
+  +h1 = le_rw_r(bnat(b1, bnat(b2, x)), bnat(b1, 2n+bnat(b2, y)), 4n+bnat(b1, bnat(b2, y)), bnat_add(b1, 2n, bnat(b2, y)),
+    bnat_mono(b1, bnat(b2, x), 2n+bnat(b2, y), h2))
+  le_rw_r(bnat(b0, bnat(b1, bnat(b2, x))), bnat(b0, 4n+bnat(b1, bnat(b2, y))), 8n+bnat(b0, bnat(b1, bnat(b2, y))),
+    bnat_add(b0, 4n, bnat(b1, bnat(b2, y))), bnat_mono(b0, bnat(b1, bnat(b2, x)), 4n+bnat(b1, bnat(b2, y)), h1))
+
+def U32.add8_le(+a: U32) -> Le(U32.to_nat(U32.add(a, 8)), 8n+U32.to_nat(a)):
+  match a:
+    case U32{WCon{+b0, WCon{+b1, WCon{+b2, +t}}}}:
+      +w = {WCon{b0, WCon{b1, WCon{b2, t}}} : Word(32n)}
+      %Equal.sym(U32, U32.add(U32{w}, 8), U32{add8_word(w)}, U32.add8_eq(U32{w})) : Le(U32.to_nat(_), 8n+U32.to_nat(U32{w}))
+      %Equal.sym(Nat, Word.to_nat(32n, WCon{b0, WCon{b1, WCon{b2, Word.inc(29n, t)}}}),
+        bnat(b0, bnat(b1, bnat(b2, Word.to_nat(29n, Word.inc(29n, t))))), Word.to_nat_3(b0, b1, b2, Word.inc(29n, t))) : Le(_, 8n+Word.to_nat(32n, w))
+      %Equal.sym(Nat, Word.to_nat(32n, w),
+        bnat(b0, bnat(b1, bnat(b2, Word.to_nat(29n, t)))), Word.to_nat_3(b0, b1, b2, t)) : Le(bnat(b0, bnat(b1, bnat(b2, Word.to_nat(29n, Word.inc(29n, t))))), 8n+_)
+      bnat3_le(b0, b1, b2, Word.to_nat(29n, Word.inc(29n, t)), Word.to_nat(29n, t), Word.inc_le(29n, t))
 
 # The literals
 # ------------
 
 # 67108863 is the word of 26 set bits
 def lit_M() -> {67108863 == U32{ones(32n, 26n)} : U32}:
+  {==}
+
+# 3 low zero bits, then k set bits, in 3 + n bits
+def shl3_ones(n: Nat, k: Nat) -> Word(3n+n):
+  WCon{False{}, WCon{False{}, WCon{False{}, ones(n, k)}}}
+
+# 8 + 8 * (2^k - 1) = 2^(3 + k)
+def shl3_ones_val(+n: Nat, +k: Nat, -c: Nat, ec: {3n+k == c : Nat}, h: Le(k, n)) ->
+  {8n+Word.to_nat(3n+n, shl3_ones(n, k)) == D(c, 1n) : Nat}:
+  %ec : {8n+Word.to_nat(3n+n, shl3_ones(n, k)) == D(_, 1n) : Nat}
+  +y = Word.to_nat(n, ones(n, k))
+  %ones_val(n, k, h) : {Nat.double(Nat.double(Nat.double(1n+y))) == Nat.double(Nat.double(Nat.double(_))) : Nat}
+  {==}
+
+# 67108856 is 8 * (2^23 - 1)
+def lit_M8() -> {67108856 == U32{shl3_ones(29n, 23n)} : U32}:
   {==}
 
 # 65536 is the word of bit 16
@@ -561,6 +705,122 @@ def val_M() -> {1n+U32.to_nat(67108863) == D(26n, 1n) : Nat}:
   %Equal.sym(U32, 67108863, U32{ones(32n, 26n)}, lit_M()) : {1n+U32.to_nat(_) == D(26n, 1n) : Nat}
   %Equal.sym(Nat, U32.to_nat(U32{ones(32n, 26n)}), Word.to_nat(32n, ones(32n, 26n)), u32_to_nat(ones(32n, 26n))) : {1n+_ == D(26n, 1n) : Nat}
   ones_val(32n, 26n, Unit{})
+
+# 8 + 67108856 = 2^26
+def val_M8() -> {8n+U32.to_nat(67108856) == D(26n, 1n) : Nat}:
+  %Equal.sym(U32, 67108856, U32{shl3_ones(29n, 23n)}, lit_M8()) : {8n+U32.to_nat(_) == D(26n, 1n) : Nat}
+  %Equal.sym(Nat, U32.to_nat(U32{shl3_ones(29n, 23n)}), Word.to_nat(32n, shl3_ones(29n, 23n)), u32_to_nat(shl3_ones(29n, 23n))) : {8n+_ == D(26n, 1n) : Nat}
+  shl3_ones_val(29n, 23n, 26n, {==}, Unit{})
+
+# Length of a big image
+# ---------------------
+
+# 0 + x = x, with the 0 of a U32
+def zero_add(+x: Nat) -> {Nat.add(U32.to_nat(0), x) == x : Nat}:
+  {==}
+
+# 8 + (a + l) = a + (8 + l)
+def add_8_r(a: Nat, +l: Nat) -> {8n+Nat.add(a, l) == Nat.add(a, 8n+l) : Nat}:
+  match a:
+    case 0n:
+      {==}
+    case 1n+p:
+      %add_8_r(p, l) : {9n+Nat.add(p, l) == 1n+_ : Nat}
+      {==}
+
+# one 1-byte step of Img.small.go
+def small.step1(
+  b: Bool, +n: U32, +M1: U32, +B: Nat, +rest: List<&2, Word(8n)>,
+  eb: {U32.is_lt(n, M1) == b : Bool},
+  v1: {1n+U32.to_nat(M1) == B : Nat},
+  e: {Mc.Img.small.go(rest, b, U32.inc(n)) == False{} : Bool},
+  ih: {Mc.Img.small.go(rest, True{}, U32.inc(n)) == False{} : Bool} ->
+    Le(B, Nat.add(U32.to_nat(U32.inc(n)), List.length(&2, Word(8n), rest)))
+) -> Le(B, Nat.add(U32.to_nat(n), 1n+List.length(&2, Word(8n), rest))):
+  match b:
+    case False{}:
+      +l = List.length(&2, Word(8n), rest)
+      +ge = rel_ge(U32.cmp(n, M1), U32.to_nat(n), U32.to_nat(M1), U32.rel(n, M1), eb)
+      +h1 = le_rw_l(1n+U32.to_nat(M1), B, 1n+U32.to_nat(n), v1, ge)
+      +h2 = le_trans(B, 1n+U32.to_nat(n), 1n+Nat.add(U32.to_nat(n), l), h1, le_add_r(U32.to_nat(n), l))
+      le_rw_r(B, 1n+Nat.add(U32.to_nat(n), l), Nat.add(U32.to_nat(n), 1n+l),
+        Equal.sym(Nat, Nat.add(U32.to_nat(n), 1n+l), 1n+Nat.add(U32.to_nat(n), l), add_succ_r(U32.to_nat(n), l)), h2)
+    case True{}:
+      +l = List.length(&2, Word(8n), rest)
+      le_rw_r(B, 1n+Nat.add(U32.to_nat(n), l), Nat.add(U32.to_nat(n), 1n+l),
+        Equal.sym(Nat, Nat.add(U32.to_nat(n), 1n+l), 1n+Nat.add(U32.to_nat(n), l), add_succ_r(U32.to_nat(n), l)),
+        le_trans(B, Nat.add(U32.to_nat(U32.inc(n)), l), 1n+Nat.add(U32.to_nat(n), l), ih(e),
+          add_mono(U32.to_nat(U32.inc(n)), 1n+U32.to_nat(n), l, l, U32.inc_le(n), le_refl(l))))
+
+# one 8-byte step of Img.small.go
+def small.step8(
+  b: Bool, +n: U32, +M8: U32, +B: Nat, +rest: List<&2, Word(8n)>,
+  eb: {U32.is_lt(n, M8) == b : Bool},
+  v8: {8n+U32.to_nat(M8) == B : Nat},
+  e: {Mc.Img.small.go(rest, b, U32.add(n, 8)) == False{} : Bool},
+  ih: {Mc.Img.small.go(rest, True{}, U32.add(n, 8)) == False{} : Bool} ->
+    Le(B, Nat.add(U32.to_nat(U32.add(n, 8)), List.length(&2, Word(8n), rest)))
+) -> Le(B, Nat.add(U32.to_nat(n), 8n+List.length(&2, Word(8n), rest))):
+  match b:
+    case False{}:
+      +l = List.length(&2, Word(8n), rest)
+      +ge = rel_ge(U32.cmp(n, M8), U32.to_nat(n), U32.to_nat(M8), U32.rel(n, M8), eb)
+      +h1 = le_rw_l(8n+U32.to_nat(M8), B, 8n+U32.to_nat(n), v8, ge)
+      +h2 = le_trans(B, 8n+U32.to_nat(n), 8n+Nat.add(U32.to_nat(n), l), h1, le_add_r(U32.to_nat(n), l))
+      le_rw_r(B, 8n+Nat.add(U32.to_nat(n), l), Nat.add(U32.to_nat(n), 8n+l), add_8_r(U32.to_nat(n), l), h2)
+    case True{}:
+      +l = List.length(&2, Word(8n), rest)
+      le_rw_r(B, 8n+Nat.add(U32.to_nat(n), l), Nat.add(U32.to_nat(n), 8n+l), add_8_r(U32.to_nat(n), l),
+        le_trans(B, Nat.add(U32.to_nat(U32.add(n, 8)), l), 8n+Nat.add(U32.to_nat(n), l), ih(e),
+          add_mono(U32.to_nat(U32.add(n, 8)), 8n+U32.to_nat(n), l, l, U32.add8_le(n), le_refl(l))))
+
+# Img.small.go(xs, True, n) false: n + |xs| >= B (symbolic M1, M8, B)
+def small.go.len(
+  xs: List<&2, Word(8n)>, +n: U32,
+  +M1: U32, +eM1: {M1 == 67108863 : U32},
+  +M8: U32, +eM8: {M8 == 67108856 : U32},
+  +B: Nat, +v1: {1n+U32.to_nat(M1) == B : Nat}, +v8: {8n+U32.to_nat(M8) == B : Nat},
+  e: {Mc.Img.small.go(xs, True{}, n) == False{} : Bool}
+) -> Le(B, Nat.add(U32.to_nat(n), List.length(&2, Word(8n), xs))):
+  match xs:
+    case Nil{}:
+      Empty.absurd(Le(B, Nat.add(U32.to_nat(n), 0n)), true_ne_false(e))
+    case Con{_, Nil{}}:
+      +rest = {Nil{} : List<&2, Word(8n)>}
+      +eb = Equal.cong(U32, Bool, u => U32.is_lt(n, u), M1, 67108863, eM1)
+      small.step1(U32.is_lt(n, 67108863), n, M1, B, rest, eb, v1, e, e2 => small.go.len(rest, U32.inc(n), M1, eM1, M8, eM8, B, v1, v8, e2))
+    case Con{_, Con{+a, Nil{}}}:
+      +rest = {Con{a, Nil{}} : List<&2, Word(8n)>}
+      +eb = Equal.cong(U32, Bool, u => U32.is_lt(n, u), M1, 67108863, eM1)
+      small.step1(U32.is_lt(n, 67108863), n, M1, B, rest, eb, v1, e, e2 => small.go.len(rest, U32.inc(n), M1, eM1, M8, eM8, B, v1, v8, e2))
+    case Con{_, Con{+a, Con{+b, Nil{}}}}:
+      +rest = {Con{a, Con{b, Nil{}}} : List<&2, Word(8n)>}
+      +eb = Equal.cong(U32, Bool, u => U32.is_lt(n, u), M1, 67108863, eM1)
+      small.step1(U32.is_lt(n, 67108863), n, M1, B, rest, eb, v1, e, e2 => small.go.len(rest, U32.inc(n), M1, eM1, M8, eM8, B, v1, v8, e2))
+    case Con{_, Con{+a, Con{+b, Con{+c, Nil{}}}}}:
+      +rest = {Con{a, Con{b, Con{c, Nil{}}}} : List<&2, Word(8n)>}
+      +eb = Equal.cong(U32, Bool, u => U32.is_lt(n, u), M1, 67108863, eM1)
+      small.step1(U32.is_lt(n, 67108863), n, M1, B, rest, eb, v1, e, e2 => small.go.len(rest, U32.inc(n), M1, eM1, M8, eM8, B, v1, v8, e2))
+    case Con{_, Con{+a, Con{+b, Con{+c, Con{+d, Nil{}}}}}}:
+      +rest = {Con{a, Con{b, Con{c, Con{d, Nil{}}}}} : List<&2, Word(8n)>}
+      +eb = Equal.cong(U32, Bool, u => U32.is_lt(n, u), M1, 67108863, eM1)
+      small.step1(U32.is_lt(n, 67108863), n, M1, B, rest, eb, v1, e, e2 => small.go.len(rest, U32.inc(n), M1, eM1, M8, eM8, B, v1, v8, e2))
+    case Con{_, Con{+a, Con{+b, Con{+c, Con{+d, Con{+f, Nil{}}}}}}}:
+      +rest = {Con{a, Con{b, Con{c, Con{d, Con{f, Nil{}}}}}} : List<&2, Word(8n)>}
+      +eb = Equal.cong(U32, Bool, u => U32.is_lt(n, u), M1, 67108863, eM1)
+      small.step1(U32.is_lt(n, 67108863), n, M1, B, rest, eb, v1, e, e2 => small.go.len(rest, U32.inc(n), M1, eM1, M8, eM8, B, v1, v8, e2))
+    case Con{_, Con{+a, Con{+b, Con{+c, Con{+d, Con{+f, Con{+g, Nil{}}}}}}}}:
+      +rest = {Con{a, Con{b, Con{c, Con{d, Con{f, Con{g, Nil{}}}}}}} : List<&2, Word(8n)>}
+      +eb = Equal.cong(U32, Bool, u => U32.is_lt(n, u), M1, 67108863, eM1)
+      small.step1(U32.is_lt(n, 67108863), n, M1, B, rest, eb, v1, e, e2 => small.go.len(rest, U32.inc(n), M1, eM1, M8, eM8, B, v1, v8, e2))
+    case Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, +rest}}}}}}}}:
+      +eb = Equal.cong(U32, Bool, u => U32.is_lt(n, u), M8, 67108856, eM8)
+      small.step8(U32.is_lt(n, 67108856), n, M8, B, rest, eb, v8, e, e2 => small.go.len(rest, U32.add(n, 8), M1, eM1, M8, eM8, B, v1, v8, e2))
+
+# Img.small.go(xs, True, n) false: n + |xs| >= 2^26
+def small.len(xs: List<&2, Word(8n)>, +n: U32, e: {Mc.Img.small.go(xs, True{}, n) == False{} : Bool}) ->
+  Le(D(26n, 1n), Nat.add(U32.to_nat(n), List.length(&2, Word(8n), xs))):
+  small.go.len(xs, n, 67108863, {==}, 67108856, {==}, D(26n, 1n), val_M(), val_M8(), e)
 
 # 65536 = 2^16
 def val_65536() -> {U32.to_nat(65536) == D(16n, 1n) : Nat}:
@@ -2080,8 +2340,7 @@ def need_ge(+z: Nat, +s: Nat) ->
 def len_ge(+p: List<&2, Word(8n)>, small: {Mc.Img.small(p, 0) == False{} : Bool}) ->
   Le(D(32n, 1n), Nat.mul(64n, List.length(&2, Word(8n), p))):
   +l = List.length(&2, Word(8n), p)
-  +h1 = le_rw_r(1n+U32.to_nat(67108863), Nat.add(U32.to_nat(0), l), l, zero_add(l), small.len(p, 0, small))
-  +h2 = le_rw_l(1n+U32.to_nat(67108863), D(26n, 1n), l, val_M(), h1)
+  +h2 = le_rw_r(D(26n, 1n), Nat.add(U32.to_nat(0), l), l, zero_add(l), small.len(p, 0, small))
   le_rw_l(Nat.mul(64n, D(26n, 1n)), D(32n, 1n), Nat.mul(64n, l), mul_64(), mul_mono_r(64n, D(26n, 1n), l, h2))
 
 # a book of 2^26 bytes or more needs more memory than a module can have
