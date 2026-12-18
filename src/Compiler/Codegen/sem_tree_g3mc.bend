@@ -917,142 +917,141 @@ def tg3mc.con.kids2(st: Cr.Cir.State,
       st, p_args, rs_caller, sp, fs, bd, st2)):
   match st:
     case Cr.Cir.State{+regs, +cells, +free, +next, +first, +image, +pages, +limit, +input, +out, +outn}:
-      match sb:
-        case G3N.tg3n.Sub{_, hsn, +hz}:
-          +S : Cr.Cir.State = Cr.Cir.State{regs, cells, free, next, first, image, pages, limit, input, out, outn}
-          +ar = Cg.Cg.ctx.arity(ctx)
-          +sk = SE.se.ctx.self_k(ctx)
-          +qm = SE.se.ctx.qmask(ctx)
-          +ds = Hp.Cx.ds(x)
-          +ks = Hp.Cx.ks(x)
-          +funcs = R.Funcs(extra)
-          +M : Bk.Term = Bk.Term.Mat{mk, mh, mm}
-          +t : Bk.Term = Bk.Term.Prj{M}
-          Q : Cr.Cir.State -> Type = st2 => ST.TreePost(x, meta, nregs, sk, ar, qm, ulc, loop_in, S, p_args, rs_caller, sp, fs, bd, st2)
-          +mr = Cg.Cg.nat_max(mrc, 2n+nr)
-          +c2 = Hp.Fd(2n, cells, c)
-          +c3 = Hp.Fd(3n, cells, c)
-          +S1 = Lg.St.set(S, nr, c2)
-          +S2 = Lg.St.set(S1, 1n+nr, c3)
-          +sc0 : STM.STM.Sc = STM.STM.Sc{Cg.Cg.Scrut.cell{r}, q2, v}
-          +ss0 : List<&2, STM.STM.Sc> = Con{sc0, ss2}
-          +qC = tg3mc.gq(q2)
-          +FT = tg3mc.F(h, tl)
-          +ssC : List<&2, STM.STM.Sc> = Con{STM.STM.Sc{Cg.Cg.Scrut.con_pair{nr, 1n+nr}, qC, FT}, ss2}
-          +hnr2 = SE.se.nat_max_le_r(mrc, 2n+nr, nregs, hmr)
-          +hmrc = SE.se.nat_max_le_l(mrc, 2n+nr, nregs, hmr)
-          +h01 : {Nat.is_le(1n+nr, 2n+nr) == True{} : Bool} = SE.se.nat_le_succ_r(1n+nr, 1n+nr, SE.se.nat_le_refl(1n+nr))
-          +hk1lt : {Nat.is_lt(nr, nregs) == True{} : Bool} = SE.se.nat_lt_of_succ_le(nr, nregs, SE.se.nat_le_trans(1n+nr, 2n+nr, nregs, h01, hnr2))
-          +hk2lt : {Nat.is_lt(1n+nr, nregs) == True{} : Bool} = SE.se.nat_lt_of_succ_le(1n+nr, nregs, hnr2)
-          +hltS : {Nat.is_lt(nr, Lg.St.nregs(S)) == True{} : Bool} = SE.se.nat_lt_via(nr, nregs, Lg.St.nregs(S), hk1lt, hn)
-          +eN1 = SE.se.tr.st_set_nregs(S, nr, c2)
-          +hltS1 : {Nat.is_lt(1n+nr, Lg.St.nregs(S1)) == True{} : Bool} =
-            (%Equal.sym(Nat, Lg.St.nregs(S1), Lg.St.nregs(S), eN1) : {Nat.is_lt(1n+nr, _) == True{} : Bool};
-              SE.se.nat_lt_via(1n+nr, nregs, Lg.St.nregs(S), hk2lt, hn))
-          +ev2 = UP.up.eval_field(True{}, 2n, Mc.M.g(r), S, c, hreg, hic)
-          +hne_r : {Nat.is_eq(nr, r) == False{} : Bool} = SE.se.nat_ne_gt(nr, r, hrlt)
-          +hreg1 : {Lg.Reg(S1, r) == Some{c} : Maybe<&2, U32>} =
-            Equal.trans(Maybe<&2, U32>, Lg.Reg(S1, r), Lg.Reg(S, r), Some{c}, UP.up.reg_set_ne(S, nr, c2, r, hltS, hne_r), hreg)
-          +hic1 : {Lg.St.is_cell(S1, c) == True{} : Bool} = hic
-          +ev3 = UP.up.eval_field(True{}, 3n, Mc.M.g(r), S1, c, hreg1, hic1)
-          +hne_s : {Nat.is_eq(1n+nr, nr) == False{} : Bool} = SE.se.nat_ne_gt(1n+nr, nr, SX.sx.nat.lt_succ(nr))
-          +hcA : {Lg.St.reg(S2, nr) == c2 : U32} = Equal.trans(U32, Lg.St.reg(S2, nr), Lg.St.reg(S1, nr), c2,
-            SE.se.tr.st_set_reg_miss(S1, 1n+nr, nr, c3, hne_s), SE.se.tr.st_set_reg_hit(S, nr, c2, hltS))
-          +hcB : {Lg.St.reg(S2, 1n+nr) == c3 : U32} = SE.se.tr.st_set_reg_hit(S1, 1n+nr, c3, hltS1)
-          +F0 = Cg.Cg.r.first(ar)
-          +ltA : {Nat.is_lt(nr, 2n+nr) == True{} : Bool} = SE.se.nat_lt_of_succ_le(nr, 2n+nr, h01)
-          +herv1 : {SS.EnvRegValid(ar, 2n+nr, nr) == True{} : Bool} =
-            K.bool.or_r(Nat.is_lt(nr, ar), Nat.is_le(F0, nr) && Nat.is_lt(nr, 2n+nr), K.bool.and_i(Nat.is_le(F0, nr), Nat.is_lt(nr, 2n+nr), har, ltA))
-          +herv2 : {SS.EnvRegValid(ar, 2n+nr, 1n+nr) == True{} : Bool} =
-            K.bool.or_r(Nat.is_lt(1n+nr, ar), Nat.is_le(F0, 1n+nr) && Nat.is_lt(1n+nr, 2n+nr),
-              K.bool.and_i(Nat.is_le(F0, 1n+nr), Nat.is_lt(1n+nr, 2n+nr), SE.se.nat_le_succ_r(F0, nr, har), SX.sx.nat.lt_succ(1n+nr)))
-          +sc1 = TG3P.tg3p.kid_sc(S, x, meta, ar, 2n+nr, L, nr, c2, 1n+nr, c3, nr, c2, Bk.Quan.Q1{}, h, herv1, hcA, h2)
-          +sc2 = TG3P.tg3p.kid_sc(S, x, meta, ar, 2n+nr, L, nr, c2, 1n+nr, c3, 1n+nr, c3, Bk.Quan.Q1{}, tl, herv2, hcB, h3)
-          +hpair = tg3mc.pair_ok(x, meta, ar, 2n+nr, S2, L, nr, 1n+nr, Bk.Quan.Q1{}, Bk.Quan.Q1{}, h, tl, qC, tg3mc.gq_live(q2), sc1, sc2, vh, vt)
-          +P1 = TG3P.tg3p.pre_set(x, meta, nregs, ctx, nr, mr, mr, next_p, loop_in, S, L, es, ss0, os, p_args, rs_caller, sp, fs, bd,
-            t, nr, c2, SE.se.nat_le_refl(nr), hk1lt, hmr, hpre1)
-          +P2 = TG3P.tg3p.pre_set(x, meta, nregs, ctx, 1n+nr, mr, mr, next_p, loop_in, S1, L, es, ss0, os, p_args, rs_caller, sp, fs, bd,
-            t, 1n+nr, c3, SE.se.nat_le_refl(1n+nr), hk2lt, hmr, P1)
-          +hss2 = K.bool.and_r(STM.stm.ScOk(x, meta, ar, 2n+nr, S2, L, Cg.Cg.Scrut.cell{r}, q2, v), STM.stm.ScsOk(x, meta, ar, 2n+nr, S2, L, ss2),
-            tg3mc.pre_ss(x, meta, nregs, ctx, 2n+nr, mr, next_p, loop_in, S2, L, es, ss0, os, p_args, rs_caller, sp, fs, bd, t, P2))
-          +hssC = K.bool.and_i(STM.stm.ScOk(x, meta, ar, 2n+nr, S2, L, Cg.Cg.Scrut.con_pair{nr, 1n+nr}, qC, FT), STM.stm.ScsOk(x, meta, ar, 2n+nr, S2, L, ss2),
-            hpair, hss2)
-          +len = List.length(&2, El.Arg, p_args)
-          +hpl = K.bool.and_l(Nat.is_eq(len, ar), SS.ArgsMatchMask(ds, p_args, qm, 0n), hpo)
-          +R0 = SX.sx.Roots(S, os, p_args, rs_caller)
-          +R2 = SX.sx.Roots(S2, os, p_args, rs_caller)
-          +eR : {R2 == R0 : List<&2, Hp.Rt>} = Equal.trans(List<&2, Hp.Rt>, R2, SX.sx.Roots(S1, os, p_args, rs_caller), R0,
-            TG3P.tg3p.roots_set(S1, 1n+nr, c3, ar, nr, os, p_args, rs_caller, har, SE.se.nat_le_succ_r(nr, nr, SE.se.nat_le_refl(nr)), hos, hpl),
-            TG3P.tg3p.roots_set(S, nr, c2, ar, nr, os, p_args, rs_caller, har, SE.se.nat_le_refl(nr), hos, hpl))
-          +hb2 : {U32.is_zero(U32.and(Hp.V.mask(cells, c), Hp.V.bit(2n))) == False{} : Bool} =
-            (%Equal.sym(U32, Hp.V.mask(cells, c), Hs.Tbl.mask(Mc.T.con()), hmk) : {U32.is_zero(U32.and(_, Hp.V.bit(2n))) == False{} : Bool}; {==})
-          +hb3 : {U32.is_zero(U32.and(Hp.V.mask(cells, c), Hp.V.bit(3n))) == False{} : Bool} =
-            (%Equal.sym(U32, Hp.V.mask(cells, c), Hs.Tbl.mask(Mc.T.con()), hmk) : {U32.is_zero(U32.and(_, Hp.V.bit(3n))) == False{} : Bool}; {==})
-          +bA = TG3P.tg3p.rtinb_set(S1, R0, c2, 1n+nr, c3, TG3P.tg3p.rtinb_set(S, R0, c2, nr, c2,
-            TG3P.tg3p.b_of_rtin(R0, S, c2, SE.se.rtin.field(R0, S, c, 0n, 2n, hrc, hb2, STM.stm.rtin_of_b(R0, S, c, hR)))))
-          +bB = TG3P.tg3p.rtinb_set(S1, R0, c3, 1n+nr, c3, TG3P.tg3p.rtinb_set(S, R0, c3, nr, c2,
-            TG3P.tg3p.b_of_rtin(R0, S, c3, SE.se.rtin.field(R0, S, c, 0n, 3n, hrc, hb3, STM.stm.rtin_of_b(R0, S, c, hR)))))
-          +hRA : {STM.stm.RtInB(R2, S2, Lg.St.reg(S2, nr)) == True{} : Bool} =
-            (%Equal.sym(U32, Lg.St.reg(S2, nr), c2, hcA) : {STM.stm.RtInB(R2, S2, _) == True{} : Bool};
-              (%Equal.sym(List<&2, Hp.Rt>, R2, R0, eR) : {STM.stm.RtInB(_, S2, c2) == True{} : Bool}; bA))
-          +hRB : {STM.stm.RtInB(R2, S2, Lg.St.reg(S2, 1n+nr)) == True{} : Bool} =
-            (%Equal.sym(U32, Lg.St.reg(S2, 1n+nr), c3, hcB) : {STM.stm.RtInB(R2, S2, _) == True{} : Bool};
-              (%Equal.sym(List<&2, Hp.Rt>, R2, R0, eR) : {STM.stm.RtInB(_, S2, c3) == True{} : Bool}; bB))
-          +hrt2 = K.bool.and_r(STM.stm.ScRt1(Cg.Cg.Scrut.cell{r}, S2, R2), STM.stm.ScRt(ss2, S2, R2),
-            tg3mc.pre_rt(x, meta, nregs, ctx, 2n+nr, mr, next_p, loop_in, S2, L, es, ss0, os, p_args, rs_caller, sp, fs, bd, t, P2))
-          +hsrC : {STM.stm.ScRt(ssC, S2, R2) == True{} : Bool} =
-            K.bool.and_i(STM.stm.RtInB(R2, S2, Lg.St.reg(S2, nr)) && STM.stm.RtInB(R2, S2, Lg.St.reg(S2, 1n+nr)), STM.stm.ScRt(ss2, S2, R2),
-              K.bool.and_i(STM.stm.RtInB(R2, S2, Lg.St.reg(S2, nr)), STM.stm.RtInB(R2, S2, Lg.St.reg(S2, 1n+nr)), hRA, hRB), hrt2)
-          +n = List.length(&2, STM.STM.Sc, ss2)
-          +ps = SS.ArgsDrop(next_p, p_args)
-          +LVP = SS.LiveVarsOk(es, t, 0n) && (STM.stm.ScVal1(ds, Cg.Cg.Scrut.cell{r}, q2, v) && STM.stm.ScVals(ds, ss2))
-          +LVC = SS.LiveVarsOk(es, bcon, 0n) && STM.stm.ScVals(ds, ss2)
-          +hlvi = G3N.tg3n.b_lv(SS.LiveVarsOk(es, t, 0n), SS.LiveVarsOk(es, bcon, 0n), STM.stm.ScVal1(ds, Cg.Cg.Scrut.cell{r}, q2, v),
-            STM.stm.ScVals(ds, ss2), G3N.tg3n.lv_sub(es, bcon, t, 0n, sb))
-          +EP = SG.tg5.Ef(t, 1n+n)
-          +EC = SG.tg5.Ef(bcon, 1n+n)
-          +hie = G3N.tg3n.imp_trans(EP, SG.tg5.Ef(M, 2n+n), EC, G3N.tg3n.pp_prj(True{}, M, n, ps),
-            G3N.tg3n.find_p(M, Pg.Program.name.con(), bcon, hfind, True{}, 1n+n, ps))
-          +hlv2 = G3N.tg3n.mp(LVP || EP, LVC || EC, G3N.tg3n.b_lvef(LVP, LVC, EP, EC, hlvi, hie), hlv)
-          +hnm2 = G3N.tg3n.mp(STM.stm.NamesOk(ks, t), STM.stm.NamesOk(ks, bcon), hsn(ks), hnm)
-          +SP0 = SG.tg5.Sg(t, 1n+n, ps)
-          +SC0 = SG.tg5.Sg(bcon, 1n+n, ps)
-          +hsi = G3N.tg3n.imp_trans(SP0, SG.tg5.Sg(M, 2n+n, ps), SC0, G3N.tg3n.pp_prj(False{}, M, n, ps),
-            G3N.tg3n.find_p(M, Pg.Program.name.con(), bcon, hfind, False{}, 1n+n, ps))
-          +hsg2 = G3N.tg3n.mp(SP0 || Nat.is_le(ar, next_p), SC0 || Nat.is_le(ar, next_p), G3N.tg3n.b_orx(SP0, SC0, Nat.is_le(ar, next_p), hsi), hsg)
-          +hpreC = G3N.tg3n.pre_swap(x, meta, nregs, ctx, 2n+nr, mr, mrc, next_p, loop_in, S2, L, es, ss0, ssC, os, p_args, rs_caller, sp, fs, bd,
-            t, bcon, P2, hmrc, hssC, hlv2, hnm2, hsg2, hsrC)
-          hER1 = TG3P.tg3p.er_pre(x, meta, nregs, ctx, nr, mr, next_p, loop_in, S, L, es, ss0, os, p_args, rs_caller, sp, fs, bd,
-            t, nr, c2, SE.se.nat_le_refl(nr), hpre1, hER)
-          hER2 = TG3P.tg3p.er_pre(x, meta, nregs, ctx, 1n+nr, mr, next_p, loop_in, S1, L, es, ss0, os, p_args, rs_caller, sp, fs, bd,
-            t, 1n+nr, c3, SE.se.nat_le_refl(1n+nr), P1, hER1)
-          herC = G2.tg2.eroom_le(L, t, bcon, bd, hz, her)
-          +escrC : {STM.stm.scs(ssC) == Con{Cg.Cg.Scrut.con_pair{nr, 1n+nr}, scruts} : List<&2, Cg.Cg.Scrut>} =
-            Equal.cong(List<&2, Cg.Cg.Scrut>, List<&2, Cg.Cg.Scrut>, z => Con{Cg.Cg.Scrut.con_pair{nr, 1n+nr}, z}, STM.stm.scs(ss2), scruts, escr2)
-          E2 = hc(S2, L, es, ssC, os, p_args, rs_caller, sp, fs, bd, loop_in, eenv, escrC, eown, hpreC, hhdC, hwC, hER2, tb, hfr, herC)
-          +el = K.nat.is_eq_ok(len, ar, hpl)
-          +hlen0 : {Nat.is_le(len, nr) == True{} : Bool} =
-            (%Equal.sym(Nat, len, ar, el) : {Nat.is_le(_, nr) == True{} : Bool};
-              SE.se.nat_le_trans(ar, F0, nr, SE.se.nat_le_add_l(7n, ar), har))
-          +hlen1 : {Nat.is_le(len, 1n+nr) == True{} : Bool} = SE.se.nat_le_succ_r(len, nr, hlen0)
-          Q2 : Cr.Cir.State -> Type = st2 => ST.TreePost(x, meta, nregs, sk, ar, qm, ulc, loop_in, S2, p_args, rs_caller, sp, fs, bd, st2)
-          +nop : Cr.Cir.Stmt = Cr.Cir.Stmt.nop{}
-          E3 : SS.Exec(x, bd, funcs, Cr.Cir.Stmt.seq{sc, nop}, S2, Q) =
-            ST.st.exec.seq(x, bd, funcs, sc, nop, S2, Q,
-              ST.st.exec.wk(x, bd, funcs, sc, S2, Q2, s4 => SS.Exec(x, bd, funcs, nop, s4, Q),
-                +s4 => hp => ST.st.exec.nop(x, bd, funcs, s4, Q,
-                  TG3P.tg3p.post_set(x, meta, nregs, sk, ar, qm, ulc, loop_in, S, nr, c2, p_args, rs_caller, sp, fs, bd, s4, hlen0,
-                    TG3P.tg3p.post_set(x, meta, nregs, sk, ar, qm, ulc, loop_in, S1, 1n+nr, c3, p_args, rs_caller, sp, fs, bd, s4, hlen1, hp))),
-                E2))
-          +set2 : Cr.Cir.Stmt = Mc.M.set(1n+nr, Mc.M.f(3n, Mc.M.g(r)))
-          +rest2 : Cr.Cir.Stmt = Cr.Cir.Stmt.seq{sc, nop}
-          E1 : SS.Exec(x, bd, funcs, Cr.Cir.Stmt.seq{set2, rest2}, S1, Q) =
-            ST.st.exec.seq(x, bd, funcs, set2, rest2, S1, Q,
-              ST.st.exec.set(x, bd, funcs, 1n+nr, Mc.M.f(3n, Mc.M.g(r)), S1, c3, s => SS.Exec(x, bd, funcs, rest2, s, Q),
-                ev3, hltS1, E3))
-          ST.st.exec.seq(x, bd, funcs, Mc.M.set(nr, Mc.M.f(2n, Mc.M.g(r))), Cr.Cir.Stmt.seq{set2, rest2}, S, Q,
-            ST.st.exec.set(x, bd, funcs, nr, Mc.M.f(2n, Mc.M.g(r)), S, c2,
-              s => SS.Exec(x, bd, funcs, Cr.Cir.Stmt.seq{set2, rest2}, s, Q), ev2, hltS, E1))
+      +hz = G3N.tg3n.sub_hz(bcon, Bk.Term.Prj{Bk.Term.Mat{mk, mh, mm}}, sb)
+      +S : Cr.Cir.State = Cr.Cir.State{regs, cells, free, next, first, image, pages, limit, input, out, outn}
+      +ar = Cg.Cg.ctx.arity(ctx)
+      +sk = SE.se.ctx.self_k(ctx)
+      +qm = SE.se.ctx.qmask(ctx)
+      +ds = Hp.Cx.ds(x)
+      +ks = Hp.Cx.ks(x)
+      +funcs = R.Funcs(extra)
+      +M : Bk.Term = Bk.Term.Mat{mk, mh, mm}
+      +t : Bk.Term = Bk.Term.Prj{M}
+      Q : Cr.Cir.State -> Type = st2 => ST.TreePost(x, meta, nregs, sk, ar, qm, ulc, loop_in, S, p_args, rs_caller, sp, fs, bd, st2)
+      +mr = Cg.Cg.nat_max(mrc, 2n+nr)
+      +c2 = Hp.Fd(2n, cells, c)
+      +c3 = Hp.Fd(3n, cells, c)
+      +S1 = Lg.St.set(S, nr, c2)
+      +S2 = Lg.St.set(S1, 1n+nr, c3)
+      +sc0 : STM.STM.Sc = STM.STM.Sc{Cg.Cg.Scrut.cell{r}, q2, v}
+      +ss0 : List<&2, STM.STM.Sc> = Con{sc0, ss2}
+      +qC = tg3mc.gq(q2)
+      +FT = tg3mc.F(h, tl)
+      +ssC : List<&2, STM.STM.Sc> = Con{STM.STM.Sc{Cg.Cg.Scrut.con_pair{nr, 1n+nr}, qC, FT}, ss2}
+      +hnr2 = SE.se.nat_max_le_r(mrc, 2n+nr, nregs, hmr)
+      +hmrc = SE.se.nat_max_le_l(mrc, 2n+nr, nregs, hmr)
+      +h01 : {Nat.is_le(1n+nr, 2n+nr) == True{} : Bool} = SE.se.nat_le_succ_r(1n+nr, 1n+nr, SE.se.nat_le_refl(1n+nr))
+      +hk1lt : {Nat.is_lt(nr, nregs) == True{} : Bool} = SE.se.nat_lt_of_succ_le(nr, nregs, SE.se.nat_le_trans(1n+nr, 2n+nr, nregs, h01, hnr2))
+      +hk2lt : {Nat.is_lt(1n+nr, nregs) == True{} : Bool} = SE.se.nat_lt_of_succ_le(1n+nr, nregs, hnr2)
+      +hltS : {Nat.is_lt(nr, Lg.St.nregs(S)) == True{} : Bool} = SE.se.nat_lt_via(nr, nregs, Lg.St.nregs(S), hk1lt, hn)
+      +eN1 = SE.se.tr.st_set_nregs(S, nr, c2)
+      +hltS1 : {Nat.is_lt(1n+nr, Lg.St.nregs(S1)) == True{} : Bool} =
+        (%Equal.sym(Nat, Lg.St.nregs(S1), Lg.St.nregs(S), eN1) : {Nat.is_lt(1n+nr, _) == True{} : Bool};
+          SE.se.nat_lt_via(1n+nr, nregs, Lg.St.nregs(S), hk2lt, hn))
+      +ev2 = UP.up.eval_field(True{}, 2n, Mc.M.g(r), S, c, hreg, hic)
+      +hne_r : {Nat.is_eq(nr, r) == False{} : Bool} = SE.se.nat_ne_gt(nr, r, hrlt)
+      +hreg1 : {Lg.Reg(S1, r) == Some{c} : Maybe<&2, U32>} =
+        Equal.trans(Maybe<&2, U32>, Lg.Reg(S1, r), Lg.Reg(S, r), Some{c}, UP.up.reg_set_ne(S, nr, c2, r, hltS, hne_r), hreg)
+      +hic1 : {Lg.St.is_cell(S1, c) == True{} : Bool} = hic
+      +ev3 = UP.up.eval_field(True{}, 3n, Mc.M.g(r), S1, c, hreg1, hic1)
+      +hne_s : {Nat.is_eq(1n+nr, nr) == False{} : Bool} = SE.se.nat_ne_gt(1n+nr, nr, SX.sx.nat.lt_succ(nr))
+      +hcA : {Lg.St.reg(S2, nr) == c2 : U32} = Equal.trans(U32, Lg.St.reg(S2, nr), Lg.St.reg(S1, nr), c2,
+        SE.se.tr.st_set_reg_miss(S1, 1n+nr, nr, c3, hne_s), SE.se.tr.st_set_reg_hit(S, nr, c2, hltS))
+      +hcB : {Lg.St.reg(S2, 1n+nr) == c3 : U32} = SE.se.tr.st_set_reg_hit(S1, 1n+nr, c3, hltS1)
+      +F0 = Cg.Cg.r.first(ar)
+      +ltA : {Nat.is_lt(nr, 2n+nr) == True{} : Bool} = SE.se.nat_lt_of_succ_le(nr, 2n+nr, h01)
+      +herv1 : {SS.EnvRegValid(ar, 2n+nr, nr) == True{} : Bool} =
+        K.bool.or_r(Nat.is_lt(nr, ar), Nat.is_le(F0, nr) && Nat.is_lt(nr, 2n+nr), K.bool.and_i(Nat.is_le(F0, nr), Nat.is_lt(nr, 2n+nr), har, ltA))
+      +herv2 : {SS.EnvRegValid(ar, 2n+nr, 1n+nr) == True{} : Bool} =
+        K.bool.or_r(Nat.is_lt(1n+nr, ar), Nat.is_le(F0, 1n+nr) && Nat.is_lt(1n+nr, 2n+nr),
+          K.bool.and_i(Nat.is_le(F0, 1n+nr), Nat.is_lt(1n+nr, 2n+nr), SE.se.nat_le_succ_r(F0, nr, har), SX.sx.nat.lt_succ(1n+nr)))
+      +sc1 = TG3P.tg3p.kid_sc(S, x, meta, ar, 2n+nr, L, nr, c2, 1n+nr, c3, nr, c2, Bk.Quan.Q1{}, h, herv1, hcA, h2)
+      +sc2 = TG3P.tg3p.kid_sc(S, x, meta, ar, 2n+nr, L, nr, c2, 1n+nr, c3, 1n+nr, c3, Bk.Quan.Q1{}, tl, herv2, hcB, h3)
+      +hpair = tg3mc.pair_ok(x, meta, ar, 2n+nr, S2, L, nr, 1n+nr, Bk.Quan.Q1{}, Bk.Quan.Q1{}, h, tl, qC, tg3mc.gq_live(q2), sc1, sc2, vh, vt)
+      +P1 = TG3P.tg3p.pre_set(x, meta, nregs, ctx, nr, mr, mr, next_p, loop_in, S, L, es, ss0, os, p_args, rs_caller, sp, fs, bd,
+        t, nr, c2, SE.se.nat_le_refl(nr), hk1lt, hmr, hpre1)
+      +P2 = TG3P.tg3p.pre_set(x, meta, nregs, ctx, 1n+nr, mr, mr, next_p, loop_in, S1, L, es, ss0, os, p_args, rs_caller, sp, fs, bd,
+        t, 1n+nr, c3, SE.se.nat_le_refl(1n+nr), hk2lt, hmr, P1)
+      +hss2 = K.bool.and_r(STM.stm.ScOk(x, meta, ar, 2n+nr, S2, L, Cg.Cg.Scrut.cell{r}, q2, v), STM.stm.ScsOk(x, meta, ar, 2n+nr, S2, L, ss2),
+        tg3mc.pre_ss(x, meta, nregs, ctx, 2n+nr, mr, next_p, loop_in, S2, L, es, ss0, os, p_args, rs_caller, sp, fs, bd, t, P2))
+      +hssC = K.bool.and_i(STM.stm.ScOk(x, meta, ar, 2n+nr, S2, L, Cg.Cg.Scrut.con_pair{nr, 1n+nr}, qC, FT), STM.stm.ScsOk(x, meta, ar, 2n+nr, S2, L, ss2),
+        hpair, hss2)
+      +len = List.length(&2, El.Arg, p_args)
+      +hpl = K.bool.and_l(Nat.is_eq(len, ar), SS.ArgsMatchMask(ds, p_args, qm, 0n), hpo)
+      +R0 = SX.sx.Roots(S, os, p_args, rs_caller)
+      +R2 = SX.sx.Roots(S2, os, p_args, rs_caller)
+      +eR : {R2 == R0 : List<&2, Hp.Rt>} = Equal.trans(List<&2, Hp.Rt>, R2, SX.sx.Roots(S1, os, p_args, rs_caller), R0,
+        TG3P.tg3p.roots_set(S1, 1n+nr, c3, ar, nr, os, p_args, rs_caller, har, SE.se.nat_le_succ_r(nr, nr, SE.se.nat_le_refl(nr)), hos, hpl),
+        TG3P.tg3p.roots_set(S, nr, c2, ar, nr, os, p_args, rs_caller, har, SE.se.nat_le_refl(nr), hos, hpl))
+      +hb2 : {U32.is_zero(U32.and(Hp.V.mask(cells, c), Hp.V.bit(2n))) == False{} : Bool} =
+        (%Equal.sym(U32, Hp.V.mask(cells, c), Hs.Tbl.mask(Mc.T.con()), hmk) : {U32.is_zero(U32.and(_, Hp.V.bit(2n))) == False{} : Bool}; {==})
+      +hb3 : {U32.is_zero(U32.and(Hp.V.mask(cells, c), Hp.V.bit(3n))) == False{} : Bool} =
+        (%Equal.sym(U32, Hp.V.mask(cells, c), Hs.Tbl.mask(Mc.T.con()), hmk) : {U32.is_zero(U32.and(_, Hp.V.bit(3n))) == False{} : Bool}; {==})
+      +bA = TG3P.tg3p.rtinb_set(S1, R0, c2, 1n+nr, c3, TG3P.tg3p.rtinb_set(S, R0, c2, nr, c2,
+        TG3P.tg3p.b_of_rtin(R0, S, c2, SE.se.rtin.field(R0, S, c, 0n, 2n, hrc, hb2, STM.stm.rtin_of_b(R0, S, c, hR)))))
+      +bB = TG3P.tg3p.rtinb_set(S1, R0, c3, 1n+nr, c3, TG3P.tg3p.rtinb_set(S, R0, c3, nr, c2,
+        TG3P.tg3p.b_of_rtin(R0, S, c3, SE.se.rtin.field(R0, S, c, 0n, 3n, hrc, hb3, STM.stm.rtin_of_b(R0, S, c, hR)))))
+      +hRA : {STM.stm.RtInB(R2, S2, Lg.St.reg(S2, nr)) == True{} : Bool} =
+        (%Equal.sym(U32, Lg.St.reg(S2, nr), c2, hcA) : {STM.stm.RtInB(R2, S2, _) == True{} : Bool};
+          (%Equal.sym(List<&2, Hp.Rt>, R2, R0, eR) : {STM.stm.RtInB(_, S2, c2) == True{} : Bool}; bA))
+      +hRB : {STM.stm.RtInB(R2, S2, Lg.St.reg(S2, 1n+nr)) == True{} : Bool} =
+        (%Equal.sym(U32, Lg.St.reg(S2, 1n+nr), c3, hcB) : {STM.stm.RtInB(R2, S2, _) == True{} : Bool};
+          (%Equal.sym(List<&2, Hp.Rt>, R2, R0, eR) : {STM.stm.RtInB(_, S2, c3) == True{} : Bool}; bB))
+      +hrt2 = K.bool.and_r(STM.stm.ScRt1(Cg.Cg.Scrut.cell{r}, S2, R2), STM.stm.ScRt(ss2, S2, R2),
+        tg3mc.pre_rt(x, meta, nregs, ctx, 2n+nr, mr, next_p, loop_in, S2, L, es, ss0, os, p_args, rs_caller, sp, fs, bd, t, P2))
+      +hsrC : {STM.stm.ScRt(ssC, S2, R2) == True{} : Bool} =
+        K.bool.and_i(STM.stm.RtInB(R2, S2, Lg.St.reg(S2, nr)) && STM.stm.RtInB(R2, S2, Lg.St.reg(S2, 1n+nr)), STM.stm.ScRt(ss2, S2, R2),
+          K.bool.and_i(STM.stm.RtInB(R2, S2, Lg.St.reg(S2, nr)), STM.stm.RtInB(R2, S2, Lg.St.reg(S2, 1n+nr)), hRA, hRB), hrt2)
+      +n = List.length(&2, STM.STM.Sc, ss2)
+      +ps = SS.ArgsDrop(next_p, p_args)
+      +LVP = SS.LiveVarsOk(es, t, 0n) && (STM.stm.ScVal1(ds, Cg.Cg.Scrut.cell{r}, q2, v) && STM.stm.ScVals(ds, ss2))
+      +LVC = SS.LiveVarsOk(es, bcon, 0n) && STM.stm.ScVals(ds, ss2)
+      +hlvi = G3N.tg3n.b_lv(SS.LiveVarsOk(es, t, 0n), SS.LiveVarsOk(es, bcon, 0n), STM.stm.ScVal1(ds, Cg.Cg.Scrut.cell{r}, q2, v),
+        STM.stm.ScVals(ds, ss2), G3N.tg3n.lv_sub(es, bcon, t, 0n, sb))
+      +EP = SG.tg5.Ef(t, 1n+n)
+      +EC = SG.tg5.Ef(bcon, 1n+n)
+      +hie = G3N.tg3n.imp_trans(EP, SG.tg5.Ef(M, 2n+n), EC, G3N.tg3n.pp_prj(True{}, M, n, ps),
+        G3N.tg3n.find_p(M, Pg.Program.name.con(), bcon, hfind, True{}, 1n+n, ps))
+      +hlv2 = G3N.tg3n.mp(LVP || EP, LVC || EC, G3N.tg3n.b_lvef(LVP, LVC, EP, EC, hlvi, hie), hlv)
+      +hnm2 = G3N.tg3n.mp(STM.stm.NamesOk(ks, t), STM.stm.NamesOk(ks, bcon), G3N.tg3n.sub_hn(bcon, Bk.Term.Prj{Bk.Term.Mat{mk, mh, mm}}, sb, ks), hnm)
+      +SP0 = SG.tg5.Sg(t, 1n+n, ps)
+      +SC0 = SG.tg5.Sg(bcon, 1n+n, ps)
+      +hsi = G3N.tg3n.imp_trans(SP0, SG.tg5.Sg(M, 2n+n, ps), SC0, G3N.tg3n.pp_prj(False{}, M, n, ps),
+        G3N.tg3n.find_p(M, Pg.Program.name.con(), bcon, hfind, False{}, 1n+n, ps))
+      +hsg2 = G3N.tg3n.mp(SP0 || Nat.is_le(ar, next_p), SC0 || Nat.is_le(ar, next_p), G3N.tg3n.b_orx(SP0, SC0, Nat.is_le(ar, next_p), hsi), hsg)
+      +hpreC = G3N.tg3n.pre_swap(x, meta, nregs, ctx, 2n+nr, mr, mrc, next_p, loop_in, S2, L, es, ss0, ssC, os, p_args, rs_caller, sp, fs, bd,
+        t, bcon, P2, hmrc, hssC, hlv2, hnm2, hsg2, hsrC)
+      hER1 = TG3P.tg3p.er_pre(x, meta, nregs, ctx, nr, mr, next_p, loop_in, S, L, es, ss0, os, p_args, rs_caller, sp, fs, bd,
+        t, nr, c2, SE.se.nat_le_refl(nr), hpre1, hER)
+      hER2 = TG3P.tg3p.er_pre(x, meta, nregs, ctx, 1n+nr, mr, next_p, loop_in, S1, L, es, ss0, os, p_args, rs_caller, sp, fs, bd,
+        t, 1n+nr, c3, SE.se.nat_le_refl(1n+nr), P1, hER1)
+      herC = G2.tg2.eroom_le(L, t, bcon, bd, hz, her)
+      +escrC : {STM.stm.scs(ssC) == Con{Cg.Cg.Scrut.con_pair{nr, 1n+nr}, scruts} : List<&2, Cg.Cg.Scrut>} =
+        Equal.cong(List<&2, Cg.Cg.Scrut>, List<&2, Cg.Cg.Scrut>, z => Con{Cg.Cg.Scrut.con_pair{nr, 1n+nr}, z}, STM.stm.scs(ss2), scruts, escr2)
+      E2 = hc(S2, L, es, ssC, os, p_args, rs_caller, sp, fs, bd, loop_in, eenv, escrC, eown, hpreC, hhdC, hwC, hER2, tb, hfr, herC)
+      +el = K.nat.is_eq_ok(len, ar, hpl)
+      +hlen0 : {Nat.is_le(len, nr) == True{} : Bool} =
+        (%Equal.sym(Nat, len, ar, el) : {Nat.is_le(_, nr) == True{} : Bool};
+          SE.se.nat_le_trans(ar, F0, nr, SE.se.nat_le_add_l(7n, ar), har))
+      +hlen1 : {Nat.is_le(len, 1n+nr) == True{} : Bool} = SE.se.nat_le_succ_r(len, nr, hlen0)
+      Q2 : Cr.Cir.State -> Type = st2 => ST.TreePost(x, meta, nregs, sk, ar, qm, ulc, loop_in, S2, p_args, rs_caller, sp, fs, bd, st2)
+      +nop : Cr.Cir.Stmt = Cr.Cir.Stmt.nop{}
+      E3 : SS.Exec(x, bd, funcs, Cr.Cir.Stmt.seq{sc, nop}, S2, Q) =
+        ST.st.exec.seq(x, bd, funcs, sc, nop, S2, Q,
+          ST.st.exec.wk(x, bd, funcs, sc, S2, Q2, s4 => SS.Exec(x, bd, funcs, nop, s4, Q),
+            +s4 => hp => ST.st.exec.nop(x, bd, funcs, s4, Q,
+              TG3P.tg3p.post_set(x, meta, nregs, sk, ar, qm, ulc, loop_in, S, nr, c2, p_args, rs_caller, sp, fs, bd, s4, hlen0,
+                TG3P.tg3p.post_set(x, meta, nregs, sk, ar, qm, ulc, loop_in, S1, 1n+nr, c3, p_args, rs_caller, sp, fs, bd, s4, hlen1, hp))),
+            E2))
+      +set2 : Cr.Cir.Stmt = Mc.M.set(1n+nr, Mc.M.f(3n, Mc.M.g(r)))
+      +rest2 : Cr.Cir.Stmt = Cr.Cir.Stmt.seq{sc, nop}
+      E1 : SS.Exec(x, bd, funcs, Cr.Cir.Stmt.seq{set2, rest2}, S1, Q) =
+        ST.st.exec.seq(x, bd, funcs, set2, rest2, S1, Q,
+          ST.st.exec.set(x, bd, funcs, 1n+nr, Mc.M.f(3n, Mc.M.g(r)), S1, c3, s => SS.Exec(x, bd, funcs, rest2, s, Q),
+            ev3, hltS1, E3))
+      ST.st.exec.seq(x, bd, funcs, Mc.M.set(nr, Mc.M.f(2n, Mc.M.g(r))), Cr.Cir.Stmt.seq{set2, rest2}, S, Q,
+        ST.st.exec.set(x, bd, funcs, nr, Mc.M.f(2n, Mc.M.g(r)), S, c2,
+          s => SS.Exec(x, bd, funcs, Cr.Cir.Stmt.seq{set2, rest2}, s, Q), ev2, hltS, E1))
 
 # the con path at a cell scrutinee whose tag test passed
 def tg3mc.con.fin(
@@ -1725,15 +1724,11 @@ def tg3mc.b_lv2(+lt: Bool, +la: Bool, +v1: Bool, +v2: Bool, +vs: Bool,
 
 def tg3mc.sub_n(+a: Bk.Term, +t: Bk.Term, +sb: G3N.tg3n.Sub<a, t>, +ks: List<&2, List<&2, Word(8n)>>) ->
   {Bool.or(Bool.not(STM.stm.NamesOk(ks, t)), STM.stm.NamesOk(ks, a)) == True{} : Bool}:
-  match sb:
-    case G3N.tg3n.Sub{_, hn, _}:
-      hn(ks)
+  G3N.tg3n.sub_hn(a, t, sb, ks)
 
 def tg3mc.sub_z(+a: Bk.Term, +t: Bk.Term, +sb: G3N.tg3n.Sub<a, t>) ->
   {Nat.is_le(Pg.Term.size(a), Pg.Term.size(t)) == True{} : Bool}:
-  match sb:
-    case G3N.tg3n.Sub{_, _, hz}:
-      hz
+  G3N.tg3n.sub_hz(a, t, sb)
 
 # a new cell scrutinee after one set: a held image cell
 def tg3mc.kid_sc1(st: Cr.Cir.State, +x: Hp.Cx, +meta: Mc.Img.Trie, +ar: Nat, +nr2: Nat, +L: List<&2, U32>,
