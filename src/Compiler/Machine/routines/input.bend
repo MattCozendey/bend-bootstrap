@@ -921,8 +921,8 @@ def in.img_fixed_main(+g: Nat, +x: Hp.Cx, +m: Cr.Cir.Cells, +h: {Hp.ImgOK.fixed(
 def in.DP(-A: Data, -B: Data) -> Data:
   Sigma<&2, &2, A, _ => B>
 
-def in.img_bytes_get(n: Nat, +start: U32, +off: Nat, +m: Cr.Cir.Cells,
-  +hb: {Hp.ImgOK.bytes(n, start, m) == True{} : Bool},
+def in.img_bytes_get.go(n: Nat, +start: U32, +off: Nat, +m: Cr.Cir.Cells,
+  +hb: {Hp.ImgOK.bytes.go(n, start, m) == True{} : Bool},
   +ho: N.Le(1n+off, n)) ->
   in.DP({Hp.Fd(0n, m, U32.add(Mc.I.cache(), Z.incn(off, start))) == Mc.M.h.word_static() : U32},
   in.DP({Hp.Fd(2n, m, U32.add(Mc.I.cache(), Z.incn(off, start))) == 8 : U32},
@@ -936,7 +936,7 @@ def in.img_bytes_get(n: Nat, +start: U32, +off: Nat, +m: Cr.Cir.Cells,
     case 1n+j 0n:
       +c = U32.add(Mc.I.cache(), start)
       +h123 = K.bool.and_l(U32.is_eq(Hp.Fd(0n, m, c), Mc.M.h.word_static()) && U32.is_eq(Hp.Fd(2n, m, c), 8) &&
-        U32.is_eq(Hp.Fd(3n, m, c), start), Hp.ImgOK.bytes(j, U32.inc(start), m), hb)
+        U32.is_eq(Hp.Fd(3n, m, c), start), Hp.ImgOK.bytes.go(j, U32.inc(start), m), hb)
       +h12 = K.bool.and_l(U32.is_eq(Hp.Fd(0n, m, c), Mc.M.h.word_static()) && U32.is_eq(Hp.Fd(2n, m, c), 8),
         U32.is_eq(Hp.Fd(3n, m, c), start), h123)
       (in.u32_is_eq_ok(Hp.Fd(0n, m, c), Mc.M.h.word_static(), K.bool.and_l(U32.is_eq(Hp.Fd(0n, m, c), Mc.M.h.word_static()), U32.is_eq(Hp.Fd(2n, m, c), 8), h12)),
@@ -945,8 +945,16 @@ def in.img_bytes_get(n: Nat, +start: U32, +off: Nat, +m: Cr.Cir.Cells,
     case 1n+j 1n+q:
       +c = U32.add(Mc.I.cache(), start)
       +hrest = K.bool.and_r(U32.is_eq(Hp.Fd(0n, m, c), Mc.M.h.word_static()) && U32.is_eq(Hp.Fd(2n, m, c), 8) &&
-        U32.is_eq(Hp.Fd(3n, m, c), start), Hp.ImgOK.bytes(j, U32.inc(start), m), hb)
-      in.img_bytes_get(j, U32.inc(start), q, m, hrest, ho)
+        U32.is_eq(Hp.Fd(3n, m, c), start), Hp.ImgOK.bytes.go(j, U32.inc(start), m), hb)
+      in.img_bytes_get.go(j, U32.inc(start), q, m, hrest, ho)
+
+def in.img_bytes_get(n: Nat, +start: U32, +off: Nat, +m: Cr.Cir.Cells,
+  +hb: {Hp.ImgOK.bytes(n, start, m) == True{} : Bool},
+  +ho: N.Le(1n+off, n)) ->
+  in.DP({Hp.Fd(0n, m, U32.add(Mc.I.cache(), Z.incn(off, start))) == Mc.M.h.word_static() : U32},
+  in.DP({Hp.Fd(2n, m, U32.add(Mc.I.cache(), Z.incn(off, start))) == 8 : U32},
+   {Hp.Fd(3n, m, U32.add(Mc.I.cache(), Z.incn(off, start))) == Z.incn(off, start) : U32})):
+  in.img_bytes_get.go(n, start, off, m, (%Hp.ImgOK.bytes.eq(n, start, m) : {_ == True{} : Bool}; hb), ho)
 
 # Extract Room/Fix facts from Hp.H
 def in.h_room(+x: Hp.Cx, +st: Cr.Cir.State, +L: List<&2, U32>, +rs: List<&2, Hp.Rt>,

@@ -4059,8 +4059,8 @@ def vm.ref_meta.agree(+x: Hp.Cx, +meta: Mc.Img.Trie, +m1: Cr.Cir.Cells, +m2: Cr.
     vm.ref_meta_go.agree(Hp.Cx.img(x), x, meta, m1, m2, 0n, h307, hgo, hag))
 
 # ImgOK.bytes and ImgOK.table are invariant under StripCells
-def vm.strip_img_bytes(n: Nat, +i: U32, +m: Cr.Cir.Cells) ->
-  {Hp.ImgOK.bytes(n, i, StripCells(m)) == Hp.ImgOK.bytes(n, i, m) : Bool}:
+def vm.strip_img_bytes.go(n: Nat, +i: U32, +m: Cr.Cir.Cells) ->
+  {Hp.ImgOK.bytes.go(n, i, StripCells(m)) == Hp.ImgOK.bytes.go(n, i, m) : Bool}:
   match n:
     case 0n:
       {==}
@@ -4068,14 +4068,14 @@ def vm.strip_img_bytes(n: Nat, +i: U32, +m: Cr.Cir.Cells) ->
       +c = U32.add(Mc.I.cache(), i)
       +e0 = vm.strip_fd0(m, c)
       +e2 = vm.strip_fd2(m, c)
-      +er = vm.strip_img_bytes(k, U32.inc(i), m)
+      +er = vm.strip_img_bytes.go(k, U32.inc(i), m)
       +ht : {U32.is_eq(Hp.Fd(0n, StripCells(m), c), U32.or(Mc.M.h.word(), Mc.F.static())) ==
         U32.is_eq(Hp.Fd(0n, m, c), U32.or(Mc.M.h.word(), Mc.F.static())) : Bool} =
         Equal.cong(U32, Bool, z => U32.is_eq(z, U32.or(Mc.M.h.word(), Mc.F.static())), Hp.Fd(0n, StripCells(m), c), Hp.Fd(0n, m, c), e0)
       +h2 : {U32.is_eq(Hp.Fd(2n, StripCells(m), c), 8) == U32.is_eq(Hp.Fd(2n, m, c), 8) : Bool} =
         Equal.cong(U32, Bool, z => U32.is_eq(z, 8), Hp.Fd(2n, StripCells(m), c), Hp.Fd(2n, m, c), e2)
       K.bool.case(U32.is_eq(Hp.Fd(0n, m, c), U32.or(Mc.M.h.word(), Mc.F.static())),
-        {Hp.ImgOK.bytes(1n+k, i, StripCells(m)) == Hp.ImgOK.bytes(1n+k, i, m) : Bool},
+        {Hp.ImgOK.bytes.go(1n+k, i, StripCells(m)) == Hp.ImgOK.bytes.go(1n+k, i, m) : Bool},
         +h0 =>
           +ef0 = vm.u32_eq_ok(Hp.Fd(0n, m, c), U32.or(Mc.M.h.word(), Mc.F.static()), h0)
           +hnr : {U32.is_eq(Hp.Tg(m, c), Mc.T.ref()) == False{} : Bool} =
@@ -4088,24 +4088,32 @@ def vm.strip_img_bytes(n: Nat, +i: U32, +m: Cr.Cir.Cells) ->
           %Equal.sym(Bool, U32.is_eq(Hp.Fd(0n, StripCells(m), c), U32.or(Mc.M.h.word(), Mc.F.static())),
             U32.is_eq(Hp.Fd(0n, m, c), U32.or(Mc.M.h.word(), Mc.F.static())), ht) :
             {_ && U32.is_eq(Hp.Fd(2n, StripCells(m), c), 8) && U32.is_eq(Hp.Fd(3n, StripCells(m), c), i) &&
-              Hp.ImgOK.bytes(k, U32.inc(i), StripCells(m)) == Hp.ImgOK.bytes(1n+k, i, m) : Bool}
+              Hp.ImgOK.bytes.go(k, U32.inc(i), StripCells(m)) == Hp.ImgOK.bytes.go(1n+k, i, m) : Bool}
           %Equal.sym(Bool, U32.is_eq(Hp.Fd(2n, StripCells(m), c), 8), U32.is_eq(Hp.Fd(2n, m, c), 8), h2) :
             {U32.is_eq(Hp.Fd(0n, m, c), U32.or(Mc.M.h.word(), Mc.F.static())) && _ && U32.is_eq(Hp.Fd(3n, StripCells(m), c), i) &&
-              Hp.ImgOK.bytes(k, U32.inc(i), StripCells(m)) == Hp.ImgOK.bytes(1n+k, i, m) : Bool}
+              Hp.ImgOK.bytes.go(k, U32.inc(i), StripCells(m)) == Hp.ImgOK.bytes.go(1n+k, i, m) : Bool}
           %Equal.sym(U32, Hp.Fd(3n, StripCells(m), c), Hp.Fd(3n, m, c), e3) :
             {U32.is_eq(Hp.Fd(0n, m, c), U32.or(Mc.M.h.word(), Mc.F.static())) && U32.is_eq(Hp.Fd(2n, m, c), 8) && U32.is_eq(_, i) &&
-              Hp.ImgOK.bytes(k, U32.inc(i), StripCells(m)) == Hp.ImgOK.bytes(1n+k, i, m) : Bool}
+              Hp.ImgOK.bytes.go(k, U32.inc(i), StripCells(m)) == Hp.ImgOK.bytes.go(1n+k, i, m) : Bool}
           Equal.cong(Bool, Bool, z => U32.is_eq(Hp.Fd(0n, m, c), U32.or(Mc.M.h.word(), Mc.F.static())) && U32.is_eq(Hp.Fd(2n, m, c), 8) && U32.is_eq(Hp.Fd(3n, m, c), i) && z,
-            Hp.ImgOK.bytes(k, U32.inc(i), StripCells(m)), Hp.ImgOK.bytes(k, U32.inc(i), m), er),
+            Hp.ImgOK.bytes.go(k, U32.inc(i), StripCells(m)), Hp.ImgOK.bytes.go(k, U32.inc(i), m), er),
         +hf =>
           +hfs = Equal.trans(Bool, U32.is_eq(Hp.Fd(0n, StripCells(m), c), U32.or(Mc.M.h.word(), Mc.F.static())),
             U32.is_eq(Hp.Fd(0n, m, c), U32.or(Mc.M.h.word(), Mc.F.static())), False{}, ht, hf)
           %Equal.sym(Bool, U32.is_eq(Hp.Fd(0n, StripCells(m), c), U32.or(Mc.M.h.word(), Mc.F.static())), False{}, hfs) :
             {_ && U32.is_eq(Hp.Fd(2n, StripCells(m), c), 8) && U32.is_eq(Hp.Fd(3n, StripCells(m), c), i) &&
-              Hp.ImgOK.bytes(k, U32.inc(i), StripCells(m)) == Hp.ImgOK.bytes(1n+k, i, m) : Bool}
+              Hp.ImgOK.bytes.go(k, U32.inc(i), StripCells(m)) == Hp.ImgOK.bytes.go(1n+k, i, m) : Bool}
           %Equal.sym(Bool, U32.is_eq(Hp.Fd(0n, m, c), U32.or(Mc.M.h.word(), Mc.F.static())), False{}, hf) :
-            {False{} == (_ && U32.is_eq(Hp.Fd(2n, m, c), 8) && U32.is_eq(Hp.Fd(3n, m, c), i) && Hp.ImgOK.bytes(k, U32.inc(i), m)) : Bool}
+            {False{} == (_ && U32.is_eq(Hp.Fd(2n, m, c), 8) && U32.is_eq(Hp.Fd(3n, m, c), i) && Hp.ImgOK.bytes.go(k, U32.inc(i), m)) : Bool}
           {==})
+
+def vm.strip_img_bytes(n: Nat, +i: U32, +m: Cr.Cir.Cells) ->
+  {Hp.ImgOK.bytes(n, i, StripCells(m)) == Hp.ImgOK.bytes(n, i, m) : Bool}:
+  Equal.trans(Bool, Hp.ImgOK.bytes(n, i, StripCells(m)), Hp.ImgOK.bytes.go(n, i, StripCells(m)), Hp.ImgOK.bytes(n, i, m),
+    Hp.ImgOK.bytes.eq(n, i, StripCells(m)),
+    Equal.trans(Bool, Hp.ImgOK.bytes.go(n, i, StripCells(m)), Hp.ImgOK.bytes.go(n, i, m), Hp.ImgOK.bytes(n, i, m),
+      vm.strip_img_bytes.go(n, i, m),
+      Equal.sym(Bool, Hp.ImgOK.bytes(n, i, m), Hp.ImgOK.bytes.go(n, i, m), Hp.ImgOK.bytes.eq(n, i, m))))
 
 def vm.strip_fd3_of_low(+m: Cr.Cir.Cells, +c: U32,
   +hlow: {U32.is_eq(U32.and(Hp.Fd(3n, m, c), 255), Hp.Fd(3n, m, c)) == True{} : Bool}) ->

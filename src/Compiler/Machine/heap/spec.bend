@@ -649,14 +649,34 @@ def ImgOK.fixed(+g: Nat, +x: Cx, +m: Cr.Cir.Cells) -> Bool:
     ImgOK.at(g, x, m, Mc.I.ref_main(), Bk.Term.Ref{Pg.Program.name.main()})
 
 # the 256 static byte cache cells (27 to 282): T.word(8, i) with header 1875
-def ImgOK.bytes(n: Nat, +i: U32, +m: Cr.Cir.Cells) -> Bool:
+def ImgOK.bytes.go(n: Nat, +i: U32, +m: Cr.Cir.Cells) -> Bool:
   match n:
     case 0n:
       True{}
     case 1n+j:
       +c = U32.add(Mc.I.cache(), i)
       U32.is_eq(Fd(0n, m, c), Mc.M.h.word_static()) && U32.is_eq(Fd(2n, m, c), 8) && U32.is_eq(Fd(3n, m, c), i) &&
-        ImgOK.bytes(j, U32.inc(i), m)
+        ImgOK.bytes.go(j, U32.inc(i), m)
+
+# It matches on the memory first: on an abstract memory a conversion stops at
+# the call instead of reading the 256 cells (ImgOK.bytes.eq unfolds it)
+def ImgOK.bytes(n: Nat, +i: U32, +m: Cr.Cir.Cells) -> Bool:
+  match m:
+    case Cr.Cir.Cells.none{}:
+      ImgOK.bytes.go(n, i, Cr.Cir.Cells.none{})
+    case Cr.Cir.Cells.one{+c}:
+      ImgOK.bytes.go(n, i, Cr.Cir.Cells.one{c})
+    case Cr.Cir.Cells.node{+lo, +hi}:
+      ImgOK.bytes.go(n, i, Cr.Cir.Cells.node{lo, hi})
+
+def ImgOK.bytes.eq(-n: Nat, +i: U32, +m: Cr.Cir.Cells) -> {ImgOK.bytes(n, i, m) == ImgOK.bytes.go(n, i, m) : Bool}:
+  match m:
+    case Cr.Cir.Cells.none{}:
+      {==}
+    case Cr.Cir.Cells.one{+c}:
+      {==}
+    case Cr.Cir.Cells.node{+lo, +hi}:
+      {==}
 
 # the cells from at hold the fields 1, 2 and 3 of cs (the table)
 def ImgOK.table(cs: List<&2, Cr.Cir.Cell>, +m: Cr.Cir.Cells, +at: U32) -> Bool:

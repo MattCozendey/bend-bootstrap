@@ -1676,8 +1676,8 @@ def ops3.BytesAt(+m: Cr.Cir.Cells, +u: U32) -> Bool:
     U32.is_eq(Hp.Fd(3n, m, U32.add(Mc.I.cache(), u)), u)
 
 # the k-th cell of the byte cache table
-def ops3.bytes_at(n: Nat, k: Nat, +i: U32, +m: Cr.Cir.Cells, +u: U32,
-  +hb: {Hp.ImgOK.bytes(n, i, m) == True{} : Bool},
+def ops3.bytes_at.go(n: Nat, k: Nat, +i: U32, +m: Cr.Cir.Cells, +u: U32,
+  +hb: {Hp.ImgOK.bytes.go(n, i, m) == True{} : Bool},
   hkn: N.Le(1n+k, n),
   +he: {U32.to_nat(u) == Nat.add(k, U32.to_nat(i)) : Nat},
   +hov: N.Le(Nat.add(k, U32.to_nat(i)), 255n)) -> {ops3.BytesAt(m, u) == True{} : Bool}:
@@ -1691,7 +1691,7 @@ def ops3.bytes_at(n: Nat, k: Nat, +i: U32, +m: Cr.Cir.Cells, +u: U32,
           +A = U32.is_eq(Hp.Fd(0n, m, c), Mc.M.h.word_static()) && U32.is_eq(Hp.Fd(2n, m, c), 8) && U32.is_eq(Hp.Fd(3n, m, c), i)
           +eu = IP.img.u32.to_nat_inj(u, i, he)
           %Equal.sym(U32, u, i, eu) : {ops3.BytesAt(m, _) == True{} : Bool}
-          K.bool.and_l(A, Hp.ImgOK.bytes(j, U32.inc(i), m), hb)
+          K.bool.and_l(A, Hp.ImgOK.bytes.go(j, U32.inc(i), m), hb)
         case 1n+(+kp):
           +c = U32.add(Mc.I.cache(), i)
           +A = U32.is_eq(Hp.Fd(0n, m, c), Mc.M.h.word_static()) && U32.is_eq(Hp.Fd(2n, m, c), 8) && U32.is_eq(Hp.Fd(3n, m, c), i)
@@ -1704,9 +1704,16 @@ def ops3.bytes_at(n: Nat, k: Nat, +i: U32, +m: Cr.Cir.Cells, +u: U32,
             Equal.trans(Nat, 1n+Nat.add(kp, ni), Nat.add(kp, 1n+ni), Nat.add(kp, U32.to_nat(U32.inc(i))),
               Equal.sym(Nat, Nat.add(kp, 1n+ni), 1n+Nat.add(kp, ni), N.add_succ_r(kp, ni)),
               Equal.cong(Nat, Nat, z => Nat.add(kp, z), 1n+ni, U32.to_nat(U32.inc(i)), Equal.sym(Nat, U32.to_nat(U32.inc(i)), 1n+ni, ei)))
-          ops3.bytes_at(j, kp, U32.inc(i), m, u, K.bool.and_r(A, Hp.ImgOK.bytes(j, U32.inc(i), m), hb), hkn,
+          ops3.bytes_at.go(j, kp, U32.inc(i), m, u, K.bool.and_r(A, Hp.ImgOK.bytes.go(j, U32.inc(i), m), hb), hkn,
             Equal.trans(Nat, U32.to_nat(u), 1n+Nat.add(kp, ni), Nat.add(kp, U32.to_nat(U32.inc(i))), he, E),
             (%E : N.Le(_, 255n); hov))
+
+def ops3.bytes_at(n: Nat, k: Nat, +i: U32, +m: Cr.Cir.Cells, +u: U32,
+  +hb: {Hp.ImgOK.bytes(n, i, m) == True{} : Bool},
+  hkn: N.Le(1n+k, n),
+  +he: {U32.to_nat(u) == Nat.add(k, U32.to_nat(i)) : Nat},
+  +hov: N.Le(Nat.add(k, U32.to_nat(i)), 255n)) -> {ops3.BytesAt(m, u) == True{} : Bool}:
+  ops3.bytes_at.go(n, k, i, m, u, (%Hp.ImgOK.bytes.eq(n, i, m) : {_ == True{} : Bool}; hb), hkn, he, hov)
 
 def ops3.fuel19(+n: Nat, hn: N.Le(1n, n), +x: Hp.Cx, +meta: Mc.Img.Trie, +m: Cr.Cir.Cells, +c: U32,
   +et: {Hp.Tg(m, c) == 19 : U32}) ->

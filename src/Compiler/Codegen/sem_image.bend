@@ -1239,22 +1239,22 @@ def si.snr.vcells(g: Nat, +m0: Cr.Cir.Cells, +m1: Cr.Cir.Cells, +c: U32, +h: SI.
               Hp.V.app(U32.and(Hp.V.mask(m0, c), 2), _, []))} == Hp.V.cells(1n+f, m0, c) : List<&2, U32>}
           {==})
 
-def si.snr.bytes(n: Nat, +i: U32, +m0: Cr.Cir.Cells, +m1: Cr.Cir.Cells, +h: SI.SameNonRef<m0, m1>,
-  +hb: {Hp.ImgOK.bytes(n, i, m0) == True{} : Bool}) ->
-  {Hp.ImgOK.bytes(n, i, m1) == True{} : Bool}:
+def si.snr.bytes.go(n: Nat, +i: U32, +m0: Cr.Cir.Cells, +m1: Cr.Cir.Cells, +h: SI.SameNonRef<m0, m1>,
+  +hb: {Hp.ImgOK.bytes.go(n, i, m0) == True{} : Bool}) ->
+  {Hp.ImgOK.bytes.go(n, i, m1) == True{} : Bool}:
   match n:
     case 0n:
       {==}
     case 1n+p:
       +c = U32.add(Mc.I.cache(), i)
       +h1 = IP.img.bool.and4_1(U32.is_eq(Hp.Fd(0n, m0, c), 1875), U32.is_eq(Hp.Fd(2n, m0, c), 8),
-        U32.is_eq(Hp.Fd(3n, m0, c), i), Hp.ImgOK.bytes(p, U32.inc(i), m0), hb)
+        U32.is_eq(Hp.Fd(3n, m0, c), i), Hp.ImgOK.bytes.go(p, U32.inc(i), m0), hb)
       +h2 = IP.img.bool.and4_2(U32.is_eq(Hp.Fd(0n, m0, c), 1875), U32.is_eq(Hp.Fd(2n, m0, c), 8),
-        U32.is_eq(Hp.Fd(3n, m0, c), i), Hp.ImgOK.bytes(p, U32.inc(i), m0), hb)
+        U32.is_eq(Hp.Fd(3n, m0, c), i), Hp.ImgOK.bytes.go(p, U32.inc(i), m0), hb)
       +h3 = IP.img.bool.and4_3(U32.is_eq(Hp.Fd(0n, m0, c), 1875), U32.is_eq(Hp.Fd(2n, m0, c), 8),
-        U32.is_eq(Hp.Fd(3n, m0, c), i), Hp.ImgOK.bytes(p, U32.inc(i), m0), hb)
+        U32.is_eq(Hp.Fd(3n, m0, c), i), Hp.ImgOK.bytes.go(p, U32.inc(i), m0), hb)
       +hr = IP.img.bool.and4_4(U32.is_eq(Hp.Fd(0n, m0, c), 1875), U32.is_eq(Hp.Fd(2n, m0, c), 8),
-        U32.is_eq(Hp.Fd(3n, m0, c), i), Hp.ImgOK.bytes(p, U32.inc(i), m0), hb)
+        U32.is_eq(Hp.Fd(3n, m0, c), i), Hp.ImgOK.bytes.go(p, U32.inc(i), m0), hb)
       +ef0 = SB.U32.eq(Hp.Fd(0n, m0, c), 1875, h1)
       +hnt : {U32.is_eq(Hp.Tg(m0, c), Mc.T.ref()) == False{} : Bool} =
         (%Equal.sym(U32, Hp.Fd(0n, m0, c), 1875, ef0) : {U32.is_eq(U32.and(_, 63), Mc.T.ref()) == False{} : Bool}; {==})
@@ -1265,8 +1265,14 @@ def si.snr.bytes(n: Nat, +i: U32, +m0: Cr.Cir.Cells, +m1: Cr.Cir.Cells, +h: SI.S
       +g3 : {U32.is_eq(Hp.Fd(3n, m1, c), i) == True{} : Bool} =
         (%Equal.sym(U32, Hp.Fd(3n, m1, c), Hp.Fd(3n, m0, c), si.snr.f3(m0, m1, c, h, hnt)) : {U32.is_eq(_, i) == True{} : Bool}; h3)
       IP.img.bool.and4_i(U32.is_eq(Hp.Fd(0n, m1, c), 1875), U32.is_eq(Hp.Fd(2n, m1, c), 8),
-        U32.is_eq(Hp.Fd(3n, m1, c), i), Hp.ImgOK.bytes(p, U32.inc(i), m1),
-        g1, g2, g3, si.snr.bytes(p, U32.inc(i), m0, m1, h, hr))
+        U32.is_eq(Hp.Fd(3n, m1, c), i), Hp.ImgOK.bytes.go(p, U32.inc(i), m1),
+        g1, g2, g3, si.snr.bytes.go(p, U32.inc(i), m0, m1, h, hr))
+
+def si.snr.bytes(n: Nat, +i: U32, +m0: Cr.Cir.Cells, +m1: Cr.Cir.Cells, +h: SI.SameNonRef<m0, m1>,
+  +hb: {Hp.ImgOK.bytes(n, i, m0) == True{} : Bool}) ->
+  {Hp.ImgOK.bytes(n, i, m1) == True{} : Bool}:
+  %Equal.sym(Bool, Hp.ImgOK.bytes(n, i, m1), Hp.ImgOK.bytes.go(n, i, m1), Hp.ImgOK.bytes.eq(n, i, m1)) : {_ == True{} : Bool}
+  si.snr.bytes.go(n, i, m0, m1, h, (%Hp.ImgOK.bytes.eq(n, i, m0) : {_ == True{} : Bool}; hb))
 
 # Direct table equality when m0 and m1 agree on all 4 fields at every table cell 283..307
 def si.table.agree(xs: List<&2, Cr.Cir.Cell>, +m0: Cr.Cir.Cells, +m1: Cr.Cir.Cells, +at: U32,

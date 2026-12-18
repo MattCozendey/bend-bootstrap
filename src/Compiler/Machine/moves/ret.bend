@@ -11125,8 +11125,8 @@ def rt.u.bit_vals(+ds: List<&2, Bk.Def>, b: Bool) -> {El.Eval.vals(ds, Pg.Progra
 def rt.u.word_ok_byte(+i: U32, +hlt: {U32.is_lt(i, 256) == True{} : Bool}) -> {Hp.V.word.ok(8, i) == True{} : Bool}:
   Equal.cong(U32, Bool, z => U32.is_zero(z), U32.shrn(i, 8n), 0, Hs.mask.shr_low(i, 8n, hlt))
 
-def rt.u.img_bytes_at(+n: Nat, +start: U32, +i: U32, +m: Cr.Cir.Cells,
-  +hb: {Hp.ImgOK.bytes(n, start, m) == True{} : Bool},
+def rt.u.img_bytes_at.go(+n: Nat, +start: U32, +i: U32, +m: Cr.Cir.Cells,
+  +hb: {Hp.ImgOK.bytes.go(n, start, m) == True{} : Bool},
   +hle: N.Le(U32.to_nat(start), U32.to_nat(i)),
   +hlt: N.Le(1n+U32.to_nat(i), Nat.add(U32.to_nat(start), n))) ->
   {Hp.Fd(0n, m, U32.add(Mc.I.cache(), i)) == Mc.M.h.word_static() : U32} &
@@ -11141,9 +11141,9 @@ def rt.u.img_bytes_at(+n: Nat, +start: U32, +i: U32, +m: Cr.Cir.Cells,
     case 1n+j:
       +c = U32.add(Mc.I.cache(), start)
       +h012 = K.bool.and_l(U32.is_eq(Hp.Fd(0n, m, c), Mc.M.h.word_static()) && U32.is_eq(Hp.Fd(2n, m, c), 8) && U32.is_eq(Hp.Fd(3n, m, c), start),
-        Hp.ImgOK.bytes(j, U32.inc(start), m), hb)
+        Hp.ImgOK.bytes.go(j, U32.inc(start), m), hb)
       +hrest = K.bool.and_r(U32.is_eq(Hp.Fd(0n, m, c), Mc.M.h.word_static()) && U32.is_eq(Hp.Fd(2n, m, c), 8) && U32.is_eq(Hp.Fd(3n, m, c), start),
-        Hp.ImgOK.bytes(j, U32.inc(start), m), hb)
+        Hp.ImgOK.bytes.go(j, U32.inc(start), m), hb)
       K.bool.case(U32.is_eq(start, i),
         {Hp.Fd(0n, m, U32.add(Mc.I.cache(), i)) == Mc.M.h.word_static() : U32} &
         ({Hp.Fd(2n, m, U32.add(Mc.I.cache(), i)) == 8 : U32} & {Hp.Fd(3n, m, U32.add(Mc.I.cache(), i)) == i : U32}),
@@ -11166,7 +11166,15 @@ def rt.u.img_bytes_at(+n: Nat, +start: U32, +i: U32, +m: Cr.Cir.Cells,
               N.add_succ_r(U32.to_nat(start), j),
               Equal.cong(Nat, Nat, z => Nat.add(z, j), 1n+U32.to_nat(start), U32.to_nat(U32.inc(start)),
                 Equal.sym(Nat, U32.to_nat(U32.inc(start)), 1n+U32.to_nat(start), einc))), hlt)
-          rt.u.img_bytes_at(j, U32.inc(start), i, m, hrest, hle2, hlt2)))
+          rt.u.img_bytes_at.go(j, U32.inc(start), i, m, hrest, hle2, hlt2)))
+
+def rt.u.img_bytes_at(+n: Nat, +start: U32, +i: U32, +m: Cr.Cir.Cells,
+  +hb: {Hp.ImgOK.bytes(n, start, m) == True{} : Bool},
+  +hle: N.Le(U32.to_nat(start), U32.to_nat(i)),
+  +hlt: N.Le(1n+U32.to_nat(i), Nat.add(U32.to_nat(start), n))) ->
+  {Hp.Fd(0n, m, U32.add(Mc.I.cache(), i)) == Mc.M.h.word_static() : U32} &
+  ({Hp.Fd(2n, m, U32.add(Mc.I.cache(), i)) == 8 : U32} & {Hp.Fd(3n, m, U32.add(Mc.I.cache(), i)) == i : U32}):
+  rt.u.img_bytes_at.go(n, start, i, m, (%Hp.ImgOK.bytes.eq(n, start, m) : {_ == True{} : Bool}; hb), hle, hlt)
 
 def rt.u.img_bytes_at.elim(+i: U32, +m: Cr.Cir.Cells, -R: Type,
   p: {Hp.Fd(0n, m, U32.add(Mc.I.cache(), i)) == Mc.M.h.word_static() : U32} &

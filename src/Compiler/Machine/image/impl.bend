@@ -1797,10 +1797,10 @@ def img.frame.add_inc(+a: U32, +b: U32) -> {U32.add(a, U32.inc(b)) == U32.inc(U3
       Equal.cong(Word(32n), U32, z => U32{z}, Word.adc(32n, x, Word.inc(32n, y), False{}, False{}), Word.inc(32n, Word.adc(32n, x, y, False{}, False{})),
         img.frame.W1(32n, x, y, False{}))
 
-def img.frame.bytes(n: Nat, +i: U32, +c: U32, +m: Cr.Cir.Cells, +m2: Cr.Cir.Cells,
+def img.frame.bytes.go(n: Nat, +i: U32, +c: U32, +m: Cr.Cir.Cells, +m2: Cr.Cir.Cells,
   +ec: {U32.add(Mc.I.cache(), i) == c : U32},
   +ha: {I.ImgOK.agree.go(n, c, m, m2) == True{} : Bool},
-  +hb: {Hp.ImgOK.bytes(n, i, m) == True{} : Bool}) -> {Hp.ImgOK.bytes(n, i, m2) == True{} : Bool}:
+  +hb: {Hp.ImgOK.bytes.go(n, i, m) == True{} : Bool}) -> {Hp.ImgOK.bytes.go(n, i, m2) == True{} : Bool}:
   match n:
     case 0n:
       {==}
@@ -1815,22 +1815,29 @@ def img.frame.bytes(n: Nat, +i: U32, +c: U32, +m: Cr.Cir.Cells, +m2: Cr.Cir.Cell
       +q0 = Equal.trans(Bool, U32.is_eq(Hp.Fd(0n, m2, ca), Mc.M.h.word_static()), U32.is_eq(Hp.Fd(0n, m, ca), Mc.M.h.word_static()), True{},
         Equal.cong(U32, Bool, z => U32.is_eq(z, Mc.M.h.word_static()), Hp.Fd(0n, m2, ca), Hp.Fd(0n, m, ca), e0),
         img.bool.and4_1(U32.is_eq(Hp.Fd(0n, m, ca), Mc.M.h.word_static()), U32.is_eq(Hp.Fd(2n, m, ca), 8),
-          U32.is_eq(Hp.Fd(3n, m, ca), i), Hp.ImgOK.bytes(j, U32.inc(i), m), hb))
+          U32.is_eq(Hp.Fd(3n, m, ca), i), Hp.ImgOK.bytes.go(j, U32.inc(i), m), hb))
       +q2 = Equal.trans(Bool, U32.is_eq(Hp.Fd(2n, m2, ca), 8), U32.is_eq(Hp.Fd(2n, m, ca), 8), True{},
         Equal.cong(U32, Bool, z => U32.is_eq(z, 8), Hp.Fd(2n, m2, ca), Hp.Fd(2n, m, ca), e2),
         img.bool.and4_2(U32.is_eq(Hp.Fd(0n, m, ca), Mc.M.h.word_static()), U32.is_eq(Hp.Fd(2n, m, ca), 8),
-          U32.is_eq(Hp.Fd(3n, m, ca), i), Hp.ImgOK.bytes(j, U32.inc(i), m), hb))
+          U32.is_eq(Hp.Fd(3n, m, ca), i), Hp.ImgOK.bytes.go(j, U32.inc(i), m), hb))
       +q3 = Equal.trans(Bool, U32.is_eq(Hp.Fd(3n, m2, ca), i), U32.is_eq(Hp.Fd(3n, m, ca), i), True{},
         Equal.cong(U32, Bool, z => U32.is_eq(z, i), Hp.Fd(3n, m2, ca), Hp.Fd(3n, m, ca), e3),
         img.bool.and4_3(U32.is_eq(Hp.Fd(0n, m, ca), Mc.M.h.word_static()), U32.is_eq(Hp.Fd(2n, m, ca), 8),
-          U32.is_eq(Hp.Fd(3n, m, ca), i), Hp.ImgOK.bytes(j, U32.inc(i), m), hb))
+          U32.is_eq(Hp.Fd(3n, m, ca), i), Hp.ImgOK.bytes.go(j, U32.inc(i), m), hb))
       +hbr = img.bool.and4_4(U32.is_eq(Hp.Fd(0n, m, ca), Mc.M.h.word_static()), U32.is_eq(Hp.Fd(2n, m, ca), 8),
-        U32.is_eq(Hp.Fd(3n, m, ca), i), Hp.ImgOK.bytes(j, U32.inc(i), m), hb)
+        U32.is_eq(Hp.Fd(3n, m, ca), i), Hp.ImgOK.bytes.go(j, U32.inc(i), m), hb)
       +ec2 = Equal.trans(U32, U32.add(Mc.I.cache(), U32.inc(i)), U32.inc(ca), U32.inc(c),
         img.frame.add_inc(Mc.I.cache(), i), Equal.cong(U32, U32, z => U32.inc(z), ca, c, ec))
       img.bool.and4_i(U32.is_eq(Hp.Fd(0n, m2, ca), Mc.M.h.word_static()), U32.is_eq(Hp.Fd(2n, m2, ca), 8),
-        U32.is_eq(Hp.Fd(3n, m2, ca), i), Hp.ImgOK.bytes(j, U32.inc(i), m2),
-        q0, q2, q3, img.frame.bytes(j, U32.inc(i), U32.inc(c), m, m2, ec2, har, hbr))
+        U32.is_eq(Hp.Fd(3n, m2, ca), i), Hp.ImgOK.bytes.go(j, U32.inc(i), m2),
+        q0, q2, q3, img.frame.bytes.go(j, U32.inc(i), U32.inc(c), m, m2, ec2, har, hbr))
+
+def img.frame.bytes(n: Nat, +i: U32, +c: U32, +m: Cr.Cir.Cells, +m2: Cr.Cir.Cells,
+  +ec: {U32.add(Mc.I.cache(), i) == c : U32},
+  +ha: {I.ImgOK.agree.go(n, c, m, m2) == True{} : Bool},
+  +hb: {Hp.ImgOK.bytes(n, i, m) == True{} : Bool}) -> {Hp.ImgOK.bytes(n, i, m2) == True{} : Bool}:
+  %Equal.sym(Bool, Hp.ImgOK.bytes(n, i, m2), Hp.ImgOK.bytes.go(n, i, m2), Hp.ImgOK.bytes.eq(n, i, m2)) : {_ == True{} : Bool}
+  img.frame.bytes.go(n, i, c, m, m2, ec, ha, (%Hp.ImgOK.bytes.eq(n, i, m) : {_ == True{} : Bool}; hb))
 
 def img.frame.table(cs: List<&2, Cr.Cir.Cell>, +m: Cr.Cir.Cells, +m2: Cr.Cir.Cells, +at: U32,
   +ha: {I.ImgOK.agree.tbl(List.length(&2, Cr.Cir.Cell, cs), at, m, m2) == True{} : Bool},
@@ -3233,10 +3240,10 @@ def st.table(+ds: List<&2, Bk.Def>, +m: Cr.Cir.Cells, +im: U32,
     st.Lay(List.append(&2, Cr.Cir.Cell, Mc.Img.table([]), ys), ts, m, I.Cx.terms(ds), im, Mc.I.table())}
   st.lay.tbl(Mc.Img.table([]), ys, ts, m, I.Cx.terms(ds), im, Mc.I.table(), r2)
 
-def st.lay.bytes(n: Nat, +i: U32, +at: U32, +ys: List<&2, Cr.Cir.Cell>, +ts: List<&2, Bk.Term>, +m: Cr.Cir.Cells,
+def st.lay.bytes.go(n: Nat, +i: U32, +at: U32, +ys: List<&2, Cr.Cir.Cell>, +ts: List<&2, Bk.Term>, +m: Cr.Cir.Cells,
   +img: List<&2, Bk.Term>, +im: U32, +eat: {at == U32.add(Mc.I.cache(), i) : U32},
   h: st.Lay(Mc.Img.bytes(n, i, ys), ts, m, img, im, at)) ->
-  {Hp.ImgOK.bytes(n, i, m) == True{} : Bool}:
+  {Hp.ImgOK.bytes.go(n, i, m) == True{} : Bool}:
   match n:
     case 0n:
       {==}
@@ -3258,8 +3265,15 @@ def st.lay.bytes(n: Nat, +i: U32, +at: U32, +ys: List<&2, Cr.Cir.Cell>, +ts: Lis
         Equal.cong(U32, U32, z => U32.inc(z), at, c, eat),
         Equal.sym(U32, U32.add(Mc.I.cache(), U32.inc(i)), U32.inc(c), st.add.inc(Mc.I.cache(), i)))
       img.bool.and4_i(U32.is_eq(Hp.Fd(0n, m, c), Mc.M.h.word_static()), U32.is_eq(Hp.Fd(2n, m, c), 8),
-        U32.is_eq(Hp.Fd(3n, m, c), i), Hp.ImgOK.bytes(j, U32.inc(i), m), e0, e2, e3,
-        st.lay.bytes(j, U32.inc(i), U32.inc(at), ys, List.tail(&2, Bk.Term, ts), m, img, im, eat2, r3))
+        U32.is_eq(Hp.Fd(3n, m, c), i), Hp.ImgOK.bytes.go(j, U32.inc(i), m), e0, e2, e3,
+        st.lay.bytes.go(j, U32.inc(i), U32.inc(at), ys, List.tail(&2, Bk.Term, ts), m, img, im, eat2, r3))
+
+def st.lay.bytes(n: Nat, +i: U32, +at: U32, +ys: List<&2, Cr.Cir.Cell>, +ts: List<&2, Bk.Term>, +m: Cr.Cir.Cells,
+  +img: List<&2, Bk.Term>, +im: U32, +eat: {at == U32.add(Mc.I.cache(), i) : U32},
+  h: st.Lay(Mc.Img.bytes(n, i, ys), ts, m, img, im, at)) ->
+  {Hp.ImgOK.bytes(n, i, m) == True{} : Bool}:
+  %Equal.sym(Bool, Hp.ImgOK.bytes(n, i, m), Hp.ImgOK.bytes.go(n, i, m), Hp.ImgOK.bytes.eq(n, i, m)) : {_ == True{} : Bool}
+  st.lay.bytes.go(n, i, at, ys, ts, m, img, im, eat, h)
 
 def st.cells.bytes(+ds: List<&2, Bk.Def>) ->
   {st.Drop(Cr.Cir.Cell, 26n, Mc.Img.cells(ds)) == Mc.Img.bytes(256n, 0, st.Drop(Cr.Cir.Cell, 282n, Mc.Img.cells(ds))) :
