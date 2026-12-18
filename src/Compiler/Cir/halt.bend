@@ -400,18 +400,6 @@ def H.bn(b: Bool) -> Nat:
 def H.W(n: Nat) -> Nat:
   PN.D(n, H.bn(True{}))
 
-# a word is below 2^n
-def H.bound(+n: Nat, w: Word(n)) -> PN.Le(1n+Word.to_nat(n, w), H.W(n)):
-  match n:
-    case 0n:
-      Unit{}
-    case 1n+p:
-      match w:
-        case WCon{False{}, +t}:
-          PN.weaken(1n+Nat.double(Word.to_nat(p, t)), Nat.double(H.W(p)),
-            PN.double_mono(1n+Word.to_nat(p, t), H.W(p), H.bound(p, t)))
-        case WCon{True{}, +t}:
-          PN.double_mono(1n+Word.to_nat(p, t), H.W(p), H.bound(p, t))
 
 # the carry of a full adder
 def H.carry(a: Bool, +b: Bool, +c: Bool) -> Bool:
@@ -545,12 +533,6 @@ def H.add_ex(+n: Nat, +a: Word(n), +b: Word(n), h: PN.Le(1n+Nat.add(Word.to_nat(
   H.noc(H.cout(n, a, b, False{}), n, Word.to_nat(n, Word.add(n, a, b)), Nat.add(Word.to_nat(n, a), Word.to_nat(n, b)),
     H.adc(n, a, b, False{}), h)
 
-# an addition is at most the sum
-def H.add_le(+n: Nat, +a: Word(n), +b: Word(n)) ->
-  PN.Le(Word.to_nat(n, Word.add(n, a, b)), Nat.add(Word.to_nat(n, a), Word.to_nat(n, b))):
-  +V = Word.to_nat(n, Word.add(n, a, b))
-  +Dc = PN.D(n, H.bn(H.cout(n, a, b, False{})))
-  PN.le_rw_r(V, Nat.add(V, Dc), Nat.add(Word.to_nat(n, a), Word.to_nat(n, b)), H.adc(n, a, b, False{}), PN.le_add_r(V, Dc))
 
 # the bit that a shift left pushes out of the top
 def H.pout(n: Nat, c: Bool, w: Word(n)) -> Bool:
@@ -634,19 +616,6 @@ def H.one(n: Nat) -> Word(n):
     case 1n+p:
       WCon{True{}, Word.zero(p)}
 
-def H.and_l(a: Bool, b: Bool, h: {Bool.and(a, b) == True{} : Bool}) -> {a == True{} : Bool}:
-  match a:
-    case True{}:
-      {==}
-    case False{}:
-      L.ft({False{} == True{} : Bool}, h)
-
-def H.and_r(a: Bool, b: Bool, h: {Bool.and(a, b) == True{} : Bool}) -> {b == True{} : Bool}:
-  match a:
-    case True{}:
-      h
-    case False{}:
-      L.ft({b == True{} : Bool}, h)
 
 def H.and_t(a: Bool, h: {Bool.and(a, True{}) == False{} : Bool}) -> {a == False{} : Bool}:
   match a:
@@ -711,33 +680,6 @@ def H.inc(+n: Nat, +w: Word(n), ok: {H.is_ones(n, w) == False{} : Bool}) ->
             {Nat.double(_) == 2n+Nat.double(Word.to_nat(p, r)) : Nat}
           {==}
 
-# a word of all ones is 2^n - 1
-def H.ones_val(+n: Nat, +w: Word(n), e: {H.is_ones(n, w) == True{} : Bool}) -> {1n+Word.to_nat(n, w) == H.W(n) : Nat}:
-  match n:
-    case 0n:
-      {==}
-    case 1n+p:
-      match w:
-        case WCon{False{}, +r}:
-          L.ft({1n+Word.to_nat(1n+p, WCon{False{}, r}) == H.W(1n+p) : Nat}, H.and_r(H.is_ones(p, r), False{}, e))
-        case WCon{True{}, +r}:
-          %H.ones_val(p, r, H.and_l(H.is_ones(p, r), True{}, e)) :
-            {2n+Nat.double(Word.to_nat(p, r)) == Nat.double(_) : Nat}
-          {==}
-
-def H.not_ones.if(b: Bool, +n: Nat, +w: Word(n), e: {H.is_ones(n, w) == b : Bool},
-  h: PN.Le(2n+Word.to_nat(n, w), H.W(n))) -> {H.is_ones(n, w) == False{} : Bool}:
-  match b:
-    case False{}:
-      e
-    case True{}:
-      Empty.absurd({H.is_ones(n, w) == False{} : Bool}, PN.not_succ_le(1n+Word.to_nat(n, w),
-        PN.le_rw_r(2n+Word.to_nat(n, w), H.W(n), 1n+Word.to_nat(n, w),
-          Equal.sym(Nat, 1n+Word.to_nat(n, w), H.W(n), H.ones_val(n, w, e)), h)))
-
-# a word 2 below 2^n is not all ones
-def H.not_ones(+n: Nat, +w: Word(n), h: PN.Le(2n+Word.to_nat(n, w), H.W(n))) -> {H.is_ones(n, w) == False{} : Bool}:
-  H.not_ones.if(H.is_ones(n, w), n, w, {==}, h)
 
 # a shift right leaves the top bit clear
 def H.pad_top(+p: Nat, +t: Word(p)) -> {H.is_ones(1n+p, Word.shr.pad(p, t)) == False{} : Bool}:
@@ -758,50 +700,6 @@ def H.shr_top(+n: Nat, +w: Word(1n+n)) -> {H.is_ones(1n+n, Word.shr(1n+n, w)) ==
 # Nat
 # ---
 
-# 20 × x
-def H.t20(x: Nat) -> Nat:
-  match x:
-    case 0n:
-      0n
-    case 1n+p:
-      20n+H.t20(p)
-
-def H.t20_mono(+x: Nat, +y: Nat, h: PN.Le(x, y)) -> PN.Le(H.t20(x), H.t20(y)):
-  match x:
-    case 0n:
-      PN.le_zero(H.t20(y))
-    case 1n+p:
-      match y:
-        case 0n:
-          Empty.absurd(PN.Le(H.t20(1n+p), 0n), h)
-        case 1n+q:
-          H.t20_mono(p, q, h)
-
-# 20x < 20y gives x < y
-def H.t20_lt(+x: Nat, +y: Nat, h: PN.Le(1n+H.t20(x), H.t20(y))) -> PN.Le(1n+x, y):
-  match x y:
-    case _ 0n:
-      Empty.absurd(PN.Le(1n+x, 0n), h)
-    case 0n 1n+q:
-      PN.le_zero(q)
-    case 1n+p 1n+q:
-      H.t20_lt(p, q, h)
-
-def H.le_t20(+x: Nat) -> PN.Le(x, H.t20(x)):
-  match x:
-    case 0n:
-      Unit{}
-    case 1n+p:
-      PN.le_trans(p, H.t20(p), 19n+H.t20(p), H.le_t20(p), PN.le_add_l(19n, H.t20(p)))
-
-# 20 × 2x = 2 × 20x
-def H.t20_double(+x: Nat) -> {H.t20(Nat.double(x)) == Nat.double(H.t20(x)) : Nat}:
-  match x:
-    case 0n:
-      {==}
-    case 1n+p:
-      %H.t20_double(p) : {40n+H.t20(Nat.double(p)) == 40n+_ : Nat}
-      {==}
 
 # a + (k + b) = k + (a + b)
 def H.add_k(+a: Nat, +k: Nat, +b: Nat) -> {Nat.add(a, Nat.add(k, b)) == Nat.add(k, Nat.add(a, b)) : Nat}:
@@ -812,16 +710,6 @@ def H.add_k(+a: Nat, +k: Nat, +b: Nat) -> {Nat.add(a, Nat.add(k, b)) == Nat.add(
       %H.add_k(a, q, b) : {Nat.add(a, 1n+Nat.add(q, b)) == 1n+_ : Nat}
       PN.add_succ_r(a, Nat.add(q, b))
 
-# 16x + 4x = 20x
-def H.t20_shifts(+x: Nat) -> {Nat.add(PN.D(4n, x), PN.D(2n, x)) == H.t20(x) : Nat}:
-  match x:
-    case 0n:
-      {==}
-    case 1n+p:
-      %Equal.sym(Nat, Nat.add(PN.D(4n, p), Nat.add(4n, PN.D(2n, p))), Nat.add(4n, Nat.add(PN.D(4n, p), PN.D(2n, p))),
-        H.add_k(PN.D(4n, p), 4n, PN.D(2n, p))) : {16n+_ == 20n+H.t20(p) : Nat}
-      %Equal.sym(Nat, Nat.add(PN.D(4n, p), PN.D(2n, p)), H.t20(p), H.t20_shifts(p)) : {20n+_ == 20n+H.t20(p) : Nat}
-      {==}
 
 # n + m <= F gives m <= F - n
 def H.le_sub_add(+n: Nat, +m: Nat, +F: Nat, h: PN.Le(Nat.add(n, m), F)) -> PN.Le(m, Nat.sub(F, n)):
@@ -874,36 +762,6 @@ def H.shlj_ex(+j: Nat, +n: Nat, +w: Word(n), +h: PN.Le(1n+PN.D(j, Word.to_nat(n,
           Equal.cong(Nat, Nat, z => 1n+Nat.double(z), Y, Word.to_nat(n, sq), Equal.sym(Nat, Word.to_nat(n, sq), Y, ih)), h)),
         Equal.cong(Nat, Nat, z => Nat.double(z), Word.to_nat(n, sq), Y, ih))
 
-# 20x below 2^n, for x <= P where 2^4 + 20P = 2^n
-def H.t20_bound(+n: Nat, +X: Nat, +P: Nat, +hP: {Nat.add(H.W(4n), H.t20(P)) == H.W(n) : Nat}, +hx: PN.Le(X, P)) ->
-  PN.Le(1n+H.t20(X), H.W(n)):
-  PN.le_trans(1n+H.t20(X), 1n+H.t20(P), H.W(n), H.t20_mono(X, P, hx),
-    PN.le_rw_r(1n+H.t20(P), Nat.add(H.W(4n), H.t20(P)), H.W(n), hP, PN.le_add_l(15n, H.t20(P))))
-
-# 16x + 4x, the module's 20 × x, is exact for x <= P
-def H.tex_w(+n: Nat, +w: Word(n), +P: Nat, +hP: {Nat.add(H.W(4n), H.t20(P)) == H.W(n) : Nat},
-  +hx: PN.Le(Word.to_nat(n, w), P)) ->
-  {Word.to_nat(n, Word.add(n, H.shlj(4n, n, w), H.shlj(2n, n, w))) == H.t20(Word.to_nat(n, w)) : Nat}:
-  +X = Word.to_nat(n, w)
-  +b0 = H.t20_bound(n, X, P, hP, hx)
-  +D4 = PN.D(4n, X)
-  +D2 = PN.D(2n, X)
-  +ts = H.t20_shifts(X)
-  +s4 = H.shlj(4n, n, w)
-  +s2 = H.shlj(2n, n, w)
-  +bsum = PN.le_rw_l(1n+H.t20(X), 1n+Nat.add(D4, D2), H.W(n), Equal.cong(Nat, Nat, z => 1n+z, H.t20(X), Nat.add(D4, D2), Equal.sym(Nat, Nat.add(D4, D2), H.t20(X), ts)), b0)
-  +e4 = H.shlj_ex(4n, n, w, PN.le_trans(1n+D4, 1n+Nat.add(D4, D2), H.W(n), PN.le_add_r(D4, D2), bsum))
-  +e2 = H.shlj_ex(2n, n, w, PN.le_trans(1n+D2, 1n+Nat.add(D4, D2), H.W(n), PN.le_add_l(D4, D2), bsum))
-  +esum = Equal.trans(Nat, Nat.add(Word.to_nat(n, s4), Word.to_nat(n, s2)), Nat.add(D4, Word.to_nat(n, s2)), Nat.add(D4, D2),
-    Equal.cong(Nat, Nat, z => Nat.add(z, Word.to_nat(n, s2)), Word.to_nat(n, s4), D4, e4),
-    Equal.cong(Nat, Nat, z => Nat.add(D4, z), Word.to_nat(n, s2), D2, e2))
-  +ha = PN.le_rw_l(1n+Nat.add(D4, D2), 1n+Nat.add(Word.to_nat(n, s4), Word.to_nat(n, s2)), H.W(n),
-    Equal.cong(Nat, Nat, z => 1n+z, Nat.add(D4, D2), Nat.add(Word.to_nat(n, s4), Word.to_nat(n, s2)),
-      Equal.sym(Nat, Nat.add(Word.to_nat(n, s4), Word.to_nat(n, s2)), Nat.add(D4, D2), esum)), bsum)
-  Equal.trans(Nat, Word.to_nat(n, Word.add(n, s4, s2)), Nat.add(D4, D2), H.t20(X),
-    Equal.trans(Nat, Word.to_nat(n, Word.add(n, s4, s2)), Nat.add(Word.to_nat(n, s4), Word.to_nat(n, s2)), Nat.add(D4, D2),
-      H.add_ex(n, s4, s2, ha), esum),
-    ts)
 
 # Comparisons
 # -----------
@@ -1015,11 +873,6 @@ def H.extO(n: Nat, +st: Wa.Wasm.Step, +F: Nat, hF: PN.Le(n, F), g: H.GO(Nat.sub(
         case Wa.Wasm.Step.trap{m}:
           g
 
-# x < P gives x + 2 <= 2^n
-def H.small(+n: Nat, +X: Nat, +P: Nat, +hP: {Nat.add(H.W(4n), H.t20(P)) == H.W(n) : Nat}, h: PN.Le(1n+X, P)) ->
-  PN.Le(2n+X, H.W(n)):
-  PN.le_trans(2n+X, 1n+H.t20(P), H.W(n), PN.le_trans(1n+X, P, H.t20(P), h, H.le_t20(P)),
-    PN.le_rw_r(1n+H.t20(P), Nat.add(H.W(4n), H.t20(P)), H.W(n), hP, PN.le_add_l(15n, H.t20(P))))
 
 # Identities of words
 # -------------------
@@ -1262,88 +1115,10 @@ def H.pred(z: Nat) -> Nat:
     case 1n+q:
       q
 
-# a + x = a + y gives x = y
-def H.lcancel(+a: Nat, -x: Nat, -y: Nat, e: {Nat.add(a, x) == Nat.add(a, y) : Nat}) -> {x == y : Nat}:
-  match a:
-    case 0n:
-      e
-    case 1n+p:
-      H.lcancel(p, x, y, Equal.cong(Nat, Nat, z => H.pred(z), 1n+Nat.add(p, x), 1n+Nat.add(p, y), e))
-
-def H.cancel(-E: Nat, -Fu: Nat, -Fv: Nat, +A: Nat, -Pt: Nat, -W: Nat, e1: {Fu == Fv : Nat},
-  e2: {Nat.add(A, Fv) == W : Nat}, e3: {Nat.add(A, Pt) == W : Nat}, h: PN.Le(E, Fu)) -> PN.Le(E, Pt):
-  PN.le_rw_r(E, Fu, Pt, Equal.trans(Nat, Fu, Fv, Pt, e1,
-    H.lcancel(A, Fv, Pt, Equal.trans(Nat, Nat.add(A, Fv), W, Nat.add(A, Pt), e2, Equal.sym(Nat, Nat.add(A, Pt), W, e3)))), h)
 
 def H.lit_fw() -> {4294967280 == U32{H.fwc(32n, 4n)} : U32}:
   {==}
 
-# a + n <= 2^32 - 16 = 20P
-def H.hE(+kw: Word(32n), -P: Nat, hP: {Nat.add(H.W(4n), H.t20(P)) == H.W(32n) : Nat},
-  c2: {U32.is_gt(U32.add(20, U32{kw}), 4294967280) == False{} : Bool}) -> PN.Le(U32.to_nat(U32.add(20, U32{kw})), H.t20(P)):
-  +E = U32.add(20, U32{kw})
-  +fw = H.fwc(32n, 4n)
-  +c2w = Equal.trans(Bool, U32.is_gt(E, U32{fw}), U32.is_gt(E, 4294967280), False{},
-    Equal.cong(U32, Bool, z => U32.is_gt(E, z), U32{fw}, 4294967280, Equal.sym(U32, 4294967280, U32{fw}, H.lit_fw())), c2)
-  +ngt = H.rel_ngt(U32.cmp(E, U32{fw}), U32.to_nat(E), U32.to_nat(U32{fw}), PN.U32.rel(E, U32{fw}), c2w)
-  H.cancel(U32.to_nat(E), U32.to_nat(U32{fw}), Word.to_nat(32n, fw), H.W(4n), H.t20(P), H.W(32n), PN.u32_to_nat(fw),
-    H.fwc_val(32n, 4n, Unit{}), hP, ngt)
-
-# 20 × t20(2^4 x) = 2^4 × 20x
-def H.t20_D4(+x: Nat) -> {H.t20(PN.D(4n, x)) == PN.D(4n, H.t20(x)) : Nat}:
-  +x1 = Nat.double(x)
-  +x2 = Nat.double(x1)
-  +x3 = Nat.double(x2)
-  Equal.trans(Nat, H.t20(Nat.double(x3)), Nat.double(H.t20(x3)), Nat.double(Nat.double(Nat.double(Nat.double(H.t20(x))))),
-    H.t20_double(x3),
-    Equal.cong(Nat, Nat, z => Nat.double(z), H.t20(x3), Nat.double(Nat.double(Nat.double(H.t20(x)))),
-      Equal.trans(Nat, H.t20(x3), Nat.double(H.t20(x2)), Nat.double(Nat.double(Nat.double(H.t20(x)))),
-        H.t20_double(x2),
-        Equal.cong(Nat, Nat, z => Nat.double(z), H.t20(x2), Nat.double(Nat.double(H.t20(x))),
-          Equal.trans(Nat, H.t20(x2), Nat.double(H.t20(x1)), Nat.double(Nat.double(H.t20(x))),
-            H.t20_double(x1),
-            Equal.cong(Nat, Nat, z => Nat.double(z), H.t20(x1), Nat.double(H.t20(x)), H.t20_double(x)))))))
-
-# 0x0CCC...C, nibble by nibble: 12 + 16 × the rest
-def H.pat(j: Nat) -> Nat:
-  match j:
-    case 0n:
-      0n
-    case 1n+q:
-      Nat.add(12n, PN.D(4n, H.pat(q)))
-
-def H.e4(j: Nat) -> Nat:
-  match j:
-    case 0n:
-      4n
-    case 1n+q:
-      4n+H.e4(q)
-
-# 2^4 + 20 × pat(j) = 2^(4 + 4j)
-def H.pat_val(+j: Nat) -> {Nat.add(H.W(4n), H.t20(H.pat(j))) == H.W(H.e4(j)) : Nat}:
-  match j:
-    case 0n:
-      {==}
-    case 1n+q:
-      %H.pat_val(q) : {256n+H.t20(PN.D(4n, H.pat(q))) == PN.D(4n, _) : Nat}
-      %Equal.sym(Nat, H.t20(PN.D(4n, H.pat(q))), PN.D(4n, H.t20(H.pat(q))), H.t20_D4(H.pat(q))) :
-        {256n+_ == 256n+PN.D(4n, H.t20(H.pat(q))) : Nat}
-      {==}
-
-# 2^4 + 20 × 214748364 = 2^32
-def H.hP() -> {Nat.add(H.W(4n), H.t20(H.pat(7n))) == H.W(32n) : Nat}:
-  %{{==} : {H.e4(7n) == 32n : Nat}} : {Nat.add(H.W(4n), H.t20(H.pat(7n))) == H.W(_) : Nat}
-  H.pat_val(7n)
-
-def H.h1g(j: Nat, h: PN.Le(1n, j)) -> PN.Le(U32.to_nat(1), H.pat(j)):
-  match j:
-    case 0n:
-      Empty.absurd(PN.Le(U32.to_nat(1), H.pat(0n)), h)
-    case 1n+q:
-      Unit{}
-
-def H.h1() -> PN.Le(U32.to_nat(1), H.pat(7n)):
-  H.h1g(7n, Unit{})
 
 # The function alloc
 # ------------------

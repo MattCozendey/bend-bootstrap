@@ -1048,12 +1048,6 @@ def cg.size.all.sym(
           C.Cg.compile_defs(ds, es, ids, refs, rc, consts, C.Cg.LoopAcc{1, _, Mc.Img.Trie.none{}, Mc.Img.Trie.none{}, prims, Nil{}})))), 8n+U32.to_nat(L))>>
   compile.done.info(L, ds, es, ids, refs, resB, hresB)
 
-def cg.size.all(+ds: List<&2, Bk.Def>) ->
-  Sigma<&2, &2,
-    N.Le(Nat.add(CS.NS(Mc.Mach.code()), CS.NFs(S.Result.funcs(C.Cg.compile(ds)))), N.D(20n, 1n)), _ =>
-    Sigma<&2, &2, CS.OomsOk(S.Result.funcs(C.Cg.compile(ds))), _ =>
-      N.Le(List.length(&2, Cr.Cir.Func, S.Result.funcs(C.Cg.compile(ds))), 8n+U32.to_nat(8000))>>:
-  cg.size.all.sym(ds, 524288, 8000, {==}, {==}, val_B(), {==})
 
 def cg.with.size.of(
   +ds: List<&2, Bk.Def>, +L: U32,

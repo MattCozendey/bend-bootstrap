@@ -2391,35 +2391,10 @@ def regs.le(+regs: Nat, +W: U32, hr: N.Le(6n+regs, U32.to_nat(W)),
     Equal.cong(Nat, Nat, v => 1n+v, U32.to_nat(W1), 1n+U32.to_nat(W), I.U32.inc_nat(W, z1)))
   N.le_rw_r(8n+regs, 2n+U32.to_nat(W), U32.to_nat(W2), Equal.sym(Nat, U32.to_nat(W2), 2n+U32.to_nat(W), e), hr)
 
-def le.inc2(+W: U32, z1: {False{} == U32.is_zero(U32.inc(W)) : Bool}, z2: {False{} == U32.is_zero(U32.inc(U32.inc(W))) : Bool}) ->
-  N.Le(U32.to_nat(W), U32.to_nat(U32.inc(U32.inc(W)))):
-  +W1 = U32.inc(W)
-  +W2 = U32.inc(W1)
-  +e = Equal.trans(Nat, U32.to_nat(W2), 1n+U32.to_nat(W1), 2n+U32.to_nat(W), I.U32.inc_nat(W1, z2),
-    Equal.cong(Nat, Nat, v => 1n+v, U32.to_nat(W1), 1n+U32.to_nat(W), I.U32.inc_nat(W, z1)))
-  N.le_rw_r(U32.to_nat(W), 2n+U32.to_nat(W), U32.to_nat(W2), Equal.sym(Nat, U32.to_nat(W2), 2n+U32.to_nat(W), e),
-    N.le_add_l(2n, U32.to_nat(W)))
 
 # The validity of the modules
 # ---------------------------
 
-# Wasm.valid.module accepts Cir.module.with when prog and funcs are well-formed
-# (ok.stmt.with, ok.funcs) and their local/type counts stay within 50000
-def valid.module.with(
-  +prog: Cr.Cir.Stmt, +regs: Nat, +funcs: List<&2, Cr.Cir.Func>, +cells: List<&2, Cr.Cir.Cell>,
-  okp: {ok.stmt.with(funcs, prog, regs) == True{} : Bool},
-  okf: {ok.funcs(funcs, funcs) == True{} : Bool},
-  hr: {Nat.is_le(6n+regs, U32.to_nat(50000)) == True{} : Bool},
-  hfr: {funcs.regs.le(funcs, U32.to_nat(50000)) == True{} : Bool},
-  hfn: {Nat.is_le(5n+Nat.double(List.length(&2, Cr.Cir.Func, funcs)), U32.to_nat(50000)) == True{} : Bool}
-) -> {Wa.Wasm.valid.module(Cr.Cir.module.with(prog, regs, funcs, cells)) == True{} : Bool}:
-  +M = U32.inc(U32.inc(50000))
-  +hm = le.inc2(50000, {==}, {==})
-  module.with.sized(prog, regs, funcs, cells, M, okp, okf,
-    regs.le(regs, 50000, N.toLe(6n+regs, U32.to_nat(50000), hr), {==}, {==}),
-    funcs.le.mono(funcs, 50000, M, hm, funcs.le.of(funcs, 50000, hfr)),
-    N.le_trans(5n+Nat.double(List.length(&2, Cr.Cir.Func, funcs)), U32.to_nat(50000), U32.to_nat(M),
-      N.toLe(5n+Nat.double(List.length(&2, Cr.Cir.Func, funcs)), U32.to_nat(50000), hfn), hm))
 
 # Wasm.valid.module accepts the module of Cir.module when every register of
 # the program is below regs, every field is at most 3 (ok.stmt), and run has
@@ -2440,9 +2415,6 @@ def mach.ok() -> {ok.stmt.with(Mc.Mach.funcs(), Mc.Mach.code(), Mc.Mach.regs()) 
 def mach.funcs.ok() -> {ok.funcs(Mc.Mach.funcs(), Mc.Mach.funcs()) == True{} : Bool}:
   {==}
 
-# halt uses no register
-def halt.regs(+s: U32) -> {ok.stmt(Cr.Cir.Stmt.halt{s}, 0n) == True{} : Bool}:
-  {==}
 
 # the machine's module is valid, for every image
 def valid.machine(+cells: List<&2, Cr.Cir.Cell>) ->
@@ -2451,6 +2423,3 @@ def valid.machine(+cells: List<&2, Cr.Cir.Cell>) ->
     mach.ok(), mach.funcs.ok(), Unit{},
     funcs.le.of(Mc.Mach.funcs(), 64, {==}), Unit{})
 
-# the module of halt is valid
-def valid.halt(+s: U32) -> {Wa.Wasm.valid.module(Cr.Cir.module(Cr.Cir.Stmt.halt{s}, 0n, [])) == True{} : Bool}:
-  valid.module(Cr.Cir.Stmt.halt{s}, 0n, [], halt.regs(s), {==})

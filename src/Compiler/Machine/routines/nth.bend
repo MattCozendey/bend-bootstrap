@@ -24,12 +24,6 @@ import ../logic/impl.bend as LgP
 # Helpers: Nat and Bool
 # ---------------------
 
-def nth.lt_succ(k: Nat) -> {Nat.is_lt(k, 1n+k) == True{} : Bool}:
-  match k:
-    case 0n:
-      {==}
-    case 1n+p:
-      nth.lt_succ(p)
 
 def nth.lt_of_le_succ(a: Nat, b: Nat, h: N.Le(1n+a, b)) -> {Nat.is_lt(a, b) == True{} : Bool}:
   match a b:
@@ -53,12 +47,6 @@ def nth.le_succ_of_lt(a: Nat, b: Nat, +h: {Nat.is_lt(a, b) == True{} : Bool}) ->
     case 1n+p 1n+q:
       nth.le_succ_of_lt(p, q, h)
 
-def nth.fromT(b: Bool, h: N.T(b)) -> {b == True{} : Bool}:
-  match b:
-    case True{}:
-      {==}
-    case False{}:
-      Empty.absurd({False{} == True{} : Bool}, h)
 
 def nth.some_eq(-A: Data, +a: A, +b: A, +e: {Some{a} == Some{b} : Maybe<&2, A>}) -> {a == b : A}:
   Equal.cong(Maybe<&2, A>, A, m => Maybe.default(&2, A, m, a), Some{a}, Some{b}, e)

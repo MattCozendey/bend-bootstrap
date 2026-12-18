@@ -34,21 +34,6 @@ def pm.last(+a: Bool, +x: Hp.Cx, +st: Cr.Cir.State, +st2: Cr.Cir.State, +L2: Lis
     K.bool.and_l(a, SS.MemOk(x, st, st2, L2, SS.BdShrink(bd, k)), h),
     MR.mr.mem.wk(x, st, st2, L2, bd, k, K.bool.and_r(a, SS.MemOk(x, st, st2, L2, SS.BdShrink(bd, k)), h)))
 
-def pm.or_s0(+ds: List<&2, Bk.Def>, +t: Bk.Term, +u: Bk.Term, +bd: SS.Bound, +k: Nat, -B: Type,
-  h: Or(SS.Steps0B(ds, t, u, SS.BdShrink(bd, k)), B)) -> Or(SS.Steps0B(ds, t, u, bd), B):
-  match h:
-    case Inl{s}:
-      Inl{MR.mr.s0.wk(ds, t, u, bd, k, s)}
-    case Inr{b}:
-      Inr{b}
-
-def pm.or2_s0(+ds: List<&2, Bk.Def>, +t: Bk.Term, +u: Bk.Term, +bd: SS.Bound, +k: Nat, -B: Type, -D: Type,
-  h: Or(Or(SS.Steps0B(ds, t, u, SS.BdShrink(bd, k)), B), D)) -> Or(Or(SS.Steps0B(ds, t, u, bd), B), D):
-  match h:
-    case Inl{o1}:
-      Inl{pm.or_s0(ds, t, u, bd, k, B, o1)}
-    case Inr{o2}:
-      Inr{o2}
 
 # NonTailPost
 # -----------
@@ -109,123 +94,14 @@ def pm.ntp.of(
                     case 1n+_:
                       h
 
-def pm.ntp(
-  +x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +self_k: List<&2, Word(8n)>, +ar: Nat, +nr: Nat,
-  +dst: Nat, +can_fail: Bool, +loop_in: Bool,
-  +st: Cr.Cir.State, +os: List<&2, SS.OwnItem>, +p_args: List<&2, El.Arg>,
-  +rs_caller: List<&2, Hp.Rt>, +sp: U32, +fs: List<&2, A.AF>,
-  +target: Bk.Term, +bd: SS.Bound, +k: Nat, +st2: Cr.Cir.State,
-  h: SS.NonTailPost(x, meta, nregs, self_k, ar, nr, dst, can_fail, loop_in, st, os, p_args, rs_caller, sp, fs,
-    target, SS.BdShrink(bd, k), st2)
-) -> SS.NonTailPost(x, meta, nregs, self_k, ar, nr, dst, can_fail, loop_in, st, os, p_args, rs_caller, sp, fs,
-    target, bd, st2):
-  (hf, ho) = h
-  (hf, pm.ntp.of(U32.to_nat(Lg.St.reg(st2, Cg.Cg.r.st(ar))), x, meta, nregs, self_k, ar, nr, dst, can_fail, loop_in,
-    st, os, p_args, rs_caller, sp, fs, target, bd, k, st2, ho))
 
 # TailPost
 # --------
 
-def pm.tp.of(
-  code_n: Nat, +x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +self_k: List<&2, Word(8n)>, +ar: Nat, +qm: U32,
-  +uses_loop: Bool, +loop_in: Bool,
-  +st: Cr.Cir.State, +p_args: List<&2, El.Arg>,
-  +rs_caller: List<&2, Hp.Rt>, +sp: U32, +fs: List<&2, A.AF>,
-  +target: Bk.Term, +bd: SS.Bound, +k: Nat, +st2: Cr.Cir.State,
-  h: SS.TailPost.of(code_n, x, meta, nregs, self_k, ar, qm, uses_loop, loop_in, st, p_args, rs_caller, sp, fs,
-    target, SS.BdShrink(bd, k), st2)
-) -> SS.TailPost.of(code_n, x, meta, nregs, self_k, ar, qm, uses_loop, loop_in, st, p_args, rs_caller, sp, fs,
-    target, bd, st2):
-  match code_n:
-    case 0n:
-      (+L2, h1) = h
-      (+p_args2, h2) = h1
-      (hb, ho) = h2
-      (L2, (p_args2, (pm.last(
-        uses_loop && U32.is_eq(Lg.St.reg(st2, Cg.Cg.r.cont(ar)), 1) &&
-          SS.LoopOk(True{}, Lg.St.reg(st2, Cg.Cg.r.loop(ar)), p_args2) &&
-          SS.ParamsOk(Hp.Cx.ds(x), ar, qm, p_args2) &&
-          SS.CgH(x, meta, nregs, st2, L2, List.append(&2, Hp.Rt, SS.ParamRts(st2, p_args2), rs_caller), sp, fs, []),
-        x, st, st2, L2, bd, k, hb),
-        pm.or_s0(Hp.Cx.ds(x), target, SS.CallTerm(self_k, p_args2), bd, k,
-          SS.Eval.stuck(Hp.Cx.ds(x), target) & SS.Eval.stuck(Hp.Cx.ds(x), SS.CallTerm(self_k, p_args2)), ho))))
-    case 1n+c1:
-      match c1:
-        case 0n:
-          (+L2, h1) = h
-          (+v, h2) = h1
-          (hb, hs) = h2
-          (L2, (v, (pm.last(
-            U32.is_zero(Lg.St.reg(st2, Cg.Cg.r.cont(ar))) &&
-              SS.CgH(x, meta, nregs, st2, L2, Con{Hp.Rt{Lg.St.reg(st2, Cg.Cg.r.res(ar)), 0n, v}, rs_caller}, sp, fs, []) &&
-              El.Eval.vals(Hp.Cx.ds(x), v, False{}),
-            x, st, st2, L2, bd, k, hb),
-            MR.mr.s0.wk(Hp.Cx.ds(x), target, v, bd, k, hs))))
-        case 1n+c2:
-          match c2:
-            case 0n:
-              (+L2, h1) = h
-              (+u, h2) = h1
-              (hb, ho) = h2
-              ho2 = pm.or2_s0(Hp.Cx.ds(x), target, u, bd, k,
-                SS.Eval.stuck(Hp.Cx.ds(x), target) & SS.Eval.stuck(Hp.Cx.ds(x), u),
-                {loop_in && C.Term.is_eq(u, SS.CallTerm(self_k, p_args)) == True{} : Bool}, ho)
-              (L2, (u, (pm.last(
-                U32.is_zero(Lg.St.reg(st2, Cg.Cg.r.cont(ar))) &&
-                  SS.CgH(x, meta, nregs, st2, L2, Con{Hp.Rt{Lg.St.reg(st2, Cg.Cg.r.res(ar)), 0n, u}, rs_caller}, sp, fs, []),
-                x, st, st2, L2, bd, k, hb), ho2)))
-            case 1n+c3:
-              match c3:
-                case 0n:
-                  (+L2, h1) = h
-                  (hb, hs) = h1
-                  (L2, (pm.last(
-                    U32.is_zero(Lg.St.reg(st2, Cg.Cg.r.cont(ar))) &&
-                      SS.CgH(x, meta, nregs, st2, L2, rs_caller, sp, fs, []),
-                    x, st, st2, L2, bd, k, hb), hs))
-                case 1n+c4:
-                  match c4:
-                    case 0n:
-                      (+L2, hb) = h
-                      (L2, pm.last(
-                        Bool.not(loop_in) && U32.is_zero(Lg.St.reg(st2, Cg.Cg.r.cont(ar))) &&
-                          SS.CgH(x, meta, nregs, st2, L2, List.append(&2, Hp.Rt, SS.ParamRts(st, p_args), rs_caller), sp, fs, []),
-                        x, st, st2, L2, bd, k, hb))
-                    case 1n+_:
-                      h
-
-def pm.tp(
-  +x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +self_k: List<&2, Word(8n)>, +ar: Nat, +qm: U32,
-  +uses_loop: Bool, +loop_in: Bool,
-  +st: Cr.Cir.State, +p_args: List<&2, El.Arg>,
-  +rs_caller: List<&2, Hp.Rt>, +sp: U32, +fs: List<&2, A.AF>,
-  +target: Bk.Term, +bd: SS.Bound, +k: Nat, +st2: Cr.Cir.State,
-  h: SS.TailPost(x, meta, nregs, self_k, ar, qm, uses_loop, loop_in, st, p_args, rs_caller, sp, fs,
-    target, SS.BdShrink(bd, k), st2)
-) -> SS.TailPost(x, meta, nregs, self_k, ar, qm, uses_loop, loop_in, st, p_args, rs_caller, sp, fs,
-    target, bd, st2):
-  (hf, ho) = h
-  (hf, pm.tp.of(U32.to_nat(Lg.St.reg(st2, Cg.Cg.r.st(ar))), x, meta, nregs, self_k, ar, qm, uses_loop, loop_in,
-    st, p_args, rs_caller, sp, fs, target, bd, k, st2, ho))
 
 # ExprPost
 # --------
 
-def pm.ep(
-  tail: Bool, +x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +self_k: List<&2, Word(8n)>, +ar: Nat, +qm: U32,
-  +nr: Nat, +dst: Nat, +can_fail: Bool, +uses_loop: Bool, +loop_in: Bool,
-  +st: Cr.Cir.State, +os: List<&2, SS.OwnItem>, +p_args: List<&2, El.Arg>,
-  +rs_caller: List<&2, Hp.Rt>, +sp: U32, +fs: List<&2, A.AF>,
-  +target: Bk.Term, +bd: SS.Bound, +k: Nat, +st2: Cr.Cir.State,
-  h: SE.ExprPost(tail, x, meta, nregs, self_k, ar, qm, nr, dst, can_fail, uses_loop, loop_in, st, os, p_args,
-    rs_caller, sp, fs, target, SS.BdShrink(bd, k), st2)
-) -> SE.ExprPost(tail, x, meta, nregs, self_k, ar, qm, nr, dst, can_fail, uses_loop, loop_in, st, os, p_args,
-    rs_caller, sp, fs, target, bd, st2):
-  match tail:
-    case False{}:
-      pm.ntp(x, meta, nregs, self_k, ar, nr, dst, can_fail, loop_in, st, os, p_args, rs_caller, sp, fs, target, bd, k, st2, h)
-    case True{}:
-      pm.tp(x, meta, nregs, self_k, ar, qm, uses_loop, loop_in, st, p_args, rs_caller, sp, fs, target, bd, k, st2, h)
 
 # ArgsPost
 # --------

@@ -40,8 +40,6 @@ import ../Machine/moves/prim_paths.bend as PP
 import ./sem_read_bool.bend as RB
 import ./sem_eprim_name.bend as EPN
 
-def ep2.file() -> Unit:
-  Unit{}
 
 # =============================================================================
 # Section 1: small facts
@@ -821,28 +819,6 @@ def ops3c.node_nat(+x: Hp.Cx, +st2: Cr.Cir.State, +n: U32, +k: U32,
     IP.st.vnat.leaf(x, True{}, k, 0, 0n, U32.to_nat(k)),
     Equal.cong(U32, Maybe<&2, Bk.Term>, z => Some{Hp.V.nat(U32.to_nat(z))}, Hp.Fd(2n, m, n), k, e2))
 
-def ops3c.node_word(+x: Hp.Cx, +st2: Cr.Cir.State, +n: U32, +w: U32, +v: U32,
-  +hok: {Hp.V.word.ok(w, v) == True{} : Bool},
-  +hn0: {U32.is_zero(n) == False{} : Bool},
-  +hnpos: N.Le(1n, U32.to_nat(Lg.St.next(st2))),
-  +hc: {Cr.Cir.Cells.get(Lg.St.cells(st2), n) == Cr.Cir.Cell{851, 1, w, v} : Cr.Cir.Cell}) ->
-  {R.Node.ok(x, st2, n, [], Hp.V.word(U32.to_nat(w), v)) == True{} : Bool}:
-  +m = Lg.St.cells(st2)
-  +t = Hp.V.word(U32.to_nat(w), v)
-  +e2 = IP.st.fd2(m, n, 851, 1, w, v, hc)
-  +e3 = IP.st.fd3(m, n, 851, 1, w, v, hc)
-  +eb : {Bool.pick(Maybe<&2, Bk.Term>, Hp.V.word.ok(Hp.Fd(2n, m, n), Hp.Fd(3n, m, n)),
-      Some{Hp.V.word(U32.to_nat(Hp.Fd(2n, m, n)), Hp.Fd(3n, m, n))}, None{}) == Some{t} : Maybe<&2, Bk.Term>} =
-    (%Equal.sym(U32, Hp.Fd(2n, m, n), w, e2) :
-      {Bool.pick(Maybe<&2, Bk.Term>, Hp.V.word.ok(_, Hp.Fd(3n, m, n)), Some{Hp.V.word(U32.to_nat(_), Hp.Fd(3n, m, n))}, None{}) == Some{t} : Maybe<&2, Bk.Term>}
-     %Equal.sym(U32, Hp.Fd(3n, m, n), v, e3) :
-      {Bool.pick(Maybe<&2, Bk.Term>, Hp.V.word.ok(w, _), Some{Hp.V.word(U32.to_nat(w), _)}, None{}) == Some{t} : Maybe<&2, Bk.Term>}
-     %Equal.sym(Bool, Hp.V.word.ok(w, v), True{}, hok) :
-      {Bool.pick(Maybe<&2, Bk.Term>, _, Some{t}, None{}) == Some{t} : Maybe<&2, Bk.Term>}
-     {==})
-  ops3c.node_lit(x, st2, n, 19, w, v, t, hn0, hnpos, hc, {==}, {==}, {==}, {==},
-    IP.st.vword.data(U32.to_nat(w), v), IP.st.vword.vals(Hp.Cx.ds(x), U32.to_nat(w), v), IP.st.vword.qok(U32.to_nat(w), v),
-    IP.st.vword.leaf(x, True{}, w, v, 0n, U32.to_nat(w), v), eb)
 
 # the make facts of a leaf result cell {H, 1, w, 0} that reads as t
 def ep2.node(+x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +s: Cr.Cir.State, +L: List<&2, U32>,

@@ -1573,8 +1573,6 @@ def rdp.multi_f(+ds: List<&2, Bk.Def>, +s0: A.AS, +fs: List<&2, A.AF>, +u: Bk.Te
 def rdp.ys(+q: Bk.Quan, +g: Bk.Term, +a: Bk.Term) -> List<&2, A.Ag>:
   A.AM.args(g, [A.Ag{q, El.Quan.live(q), a}])
 
-def rdp.fin(+kk: Nat, +S: Nat, +cap: Nat) -> SS.Bound:
-  SS.Bound.fin{kk, S, cap}
 
 # H after the call, and Disp.keep, from the codegen's CgH and MemOk
 def rdp.hk(+x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, sd: Cr.Cir.State, st2: Cr.Cir.State, +L2: List<&2, U32>,

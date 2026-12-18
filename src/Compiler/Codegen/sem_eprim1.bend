@@ -43,8 +43,6 @@ import ../Machine/routines/input.bend as RIn
 import ../Machine/moves/prim_paths.bend as PP
 import ./sem_read_bool.bend as RB
 
-def ep1.file() -> Unit:
-  Unit{}
 
 # Section 1: small facts
 # ----------------------
@@ -80,24 +78,6 @@ def ep1.sem(+ds: List<&2, Bk.Def>, +target: Bk.Term, +tm: Bk.Term, +r: Bk.Term, 
       (_, hsk) = h2
       Empty.absurd(SS.Steps0B(ds, target, r, bd), ep1.stuck_contra(ds, tm, r, hsk, hs, hvr))
 
-def ep1.agree_refl(cs: List<&2, U32>, +m: Cr.Cir.Cells) -> {Hp.Agree(cs, m, m) == True{} : Bool}:
-  match cs:
-    case Nil{}:
-      {==}
-    case Con{+c, +rest}:
-      K.bool.and_i(Hp.V.same(m, m, c), Hp.Agree(rest, m, m), HpV.agree.same.refl(m, c), ep1.agree_refl(rest, m))
-
-def ep1.kept_refl(+st: Cr.Cir.State, +rs: List<&2, Hp.Rt>) -> {SS.Kept(st, st, rs) == True{} : Bool}:
-  K.bool.and_i(Hp.Agree(Hp.Rts.cells(rs, st), SS.KCells(Lg.St.cells(st)), SS.KCells(Lg.St.cells(st))),
-    U32.is_le(Lg.St.next(st), Lg.St.next(st)),
-    ep1.agree_refl(Hp.Rts.cells(rs, st), SS.KCells(Lg.St.cells(st))), LgP.lg.u32.le_refl(Lg.St.next(st)))
-
-# a register set keeps Kept
-def ep1.kept_set(+st: Cr.Cir.State, s1: Cr.Cir.State, +r: Nat, +v: U32, +rs: List<&2, Hp.Rt>,
-  +h: {SS.Kept(st, s1, rs) == True{} : Bool}) -> {SS.Kept(st, Lg.St.set(s1, r, v), rs) == True{} : Bool}:
-  match s1:
-    case Cr.Cir.State{_, _, _, _, _, _, _, _, _, _, _}:
-      h
 
 def ep1.reg_get(st: Cr.Cir.State, +r: Nat) -> {Lg.Reg(st, r) == List.get(&2, U32, Lg.St.regs(st), r) : Maybe<&2, U32>}:
   match st:

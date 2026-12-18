@@ -64,10 +64,6 @@ def sl.acc.cg(a: Cg.Cg.LoopAcc) -> Mc.Img.Trie:
     case Cg.Cg.LoopAcc{_, _, _, cg, _, _}:
       cg
 
-def sl.acc.meta(a: Cg.Cg.LoopAcc) -> Mc.Img.Trie:
-  match a:
-    case Cg.Cg.LoopAcc{_, _, _, _, meta, _}:
-      meta
 
 def sl.acc.funcs(a: Cg.Cg.LoopAcc) -> List<&2, Cg.Cg.Compiled>:
   match a:
@@ -77,8 +73,6 @@ def sl.acc.funcs(a: Cg.Cg.LoopAcc) -> List<&2, Cg.Cg.Compiled>:
 def sl.cg(+ds: List<&2, Bk.Def>) -> Mc.Img.Trie:
   sl.acc.cg(sl.acc(ds))
 
-def sl.meta(+ds: List<&2, Bk.Def>) -> Mc.Img.Trie:
-  sl.acc.meta(sl.acc(ds))
 
 def sl.fs(+ds: List<&2, Bk.Def>) -> List<&2, Cg.Cg.Compiled>:
   List.reverse(&2, Cg.Cg.Compiled, sl.acc.funcs(sl.acc(ds)))
@@ -289,22 +283,6 @@ def sl.rev_app(-A: Data, xs: List<&2, A>, +ys: List<&2, A>) ->
             List.append(&2, A, List.reverse(&2, A, ys), List.append(&2, A, List.reverse(&2, A, rest), Con{x, Nil{}})),
             List.append(&2, A, List.reverse(&2, A, ys), List.reverse(&2, A, Con{x, rest})), e3, e4)))
 
-def sl.rev_len_go(-A: Data, xs: List<&2, A>, +acc: List<&2, A>) ->
-  {List.length(&2, A, List.reverse.go(&2, A, xs, acc)) == Nat.add(List.length(&2, A, xs), List.length(&2, A, acc)) : Nat}:
-  match xs:
-    case Nil{}:
-      {==}
-    case Con{+x, +rest}:
-      Equal.trans(Nat, List.length(&2, A, List.reverse.go(&2, A, rest, Con{x, acc})),
-        Nat.add(List.length(&2, A, rest), 1n+List.length(&2, A, acc)),
-        1n+Nat.add(List.length(&2, A, rest), List.length(&2, A, acc)),
-        sl.rev_len_go(A, rest, Con{x, acc}),
-        N.add_succ_r(List.length(&2, A, rest), List.length(&2, A, acc)))
-
-def sl.rev_len(-A: Data, +xs: List<&2, A>) ->
-  {List.length(&2, A, List.reverse(&2, A, xs)) == List.length(&2, A, xs) : Nat}:
-  Equal.trans(Nat, List.length(&2, A, List.reverse(&2, A, xs)), Nat.add(List.length(&2, A, xs), 0n), List.length(&2, A, xs),
-    sl.rev_len_go(A, xs, Nil{}), N.add_zero(List.length(&2, A, xs)))
 
 def sl.rev_snoc(-A: Data, xs: List<&2, A>, +x: A) ->
   {List.reverse(&2, A, List.append(&2, A, xs, Con{x, Nil{}})) == Con{x, List.reverse(&2, A, xs)} : List<&2, A>}:
@@ -353,14 +331,6 @@ def sl.comps_app(xs: List<&2, SL.Req>, +ys: List<&2, SL.Req>) ->
         List.append(&2, Cg.Cg.Compiled, sl.comps(rest), sl.comps(ys)),
         sl.comps_app(rest, ys))
 
-def sl.comps_len(rs: List<&2, SL.Req>) ->
-  {List.length(&2, Cg.Cg.Compiled, sl.comps(rs)) == List.length(&2, SL.Req, rs) : Nat}:
-  match rs:
-    case Nil{}:
-      {==}
-    case Con{_, rest}:
-      Equal.cong(Nat, Nat, z => 1n+z,
-        List.length(&2, Cg.Cg.Compiled, sl.comps(rest)), List.length(&2, SL.Req, rest), sl.comps_len(rest))
 
 # =============================================================================
 # 5. Prefix of requests

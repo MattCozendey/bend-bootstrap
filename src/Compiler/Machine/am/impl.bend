@@ -2769,13 +2769,6 @@ def am.nat.add_comm(+a: Nat, +b: Nat) -> {Nat.add(a, b) == Nat.add(b, a) : Nat}:
         Equal.cong(Nat, Nat, n => 1n+n, Nat.add(p, b), Nat.add(b, p), am.nat.add_comm(p, b)),
         Equal.sym(Nat, Nat.add(b, 1n+p), 1n+Nat.add(b, p), am.nat.add_succ(b, p)))
 
-def am.nat.lt_add_l(+k: Nat, +a: Nat, +b: Nat, h: {Nat.is_lt(a, b) == True{} : Bool}) ->
-  {Nat.is_lt(Nat.add(k, a), Nat.add(k, b)) == True{} : Bool}:
-  match k:
-    case 0n:
-      h
-    case 1n+p:
-      am.nat.lt_add_l(p, a, b, h)
 
 def am.nat.lt_add_r_both(+a: Nat, +b: Nat, +k: Nat, h: {Nat.is_lt(a, b) == True{} : Bool}) ->
   {Nat.is_lt(Nat.add(a, k), Nat.add(b, k)) == True{} : Bool}:
@@ -2788,10 +2781,6 @@ def am.nat.lt_succ(+a: Nat) -> {Nat.is_lt(a, 1n+a) == True{} : Bool}:
     case 1n+p:
       am.nat.lt_succ(p)
 
-def am.nat.lt_plus_l(+a: Nat, +b: Nat, +k: Nat, h: {Nat.is_lt(a, b) == True{} : Bool}) ->
-  {Nat.is_lt(a, Nat.add(k, b)) == True{} : Bool}:
-  %Equal.sym(Nat, Nat.add(k, b), Nat.add(b, k), am.nat.add_comm(k, b)) : {Nat.is_lt(a, _) == True{} : Bool}
-  am.nat.lt_add_r(a, b, k, h)
 
 def am.nat.size_pos(t: Bk.Term) -> {Nat.is_lt(0n, Pg.Term.size(t)) == True{} : Bool}:
   match t:

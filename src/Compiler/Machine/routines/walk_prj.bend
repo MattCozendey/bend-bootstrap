@@ -27,8 +27,6 @@ import ./prims.bend as RP
 import ./nth.bend as RN
 import ./walk.bend as Wk
 
-def wp.hpick() -> {Wk.wk.switch_pick(Wk.wk.cases(), Wk.wk.leaf(), Cr.Cir.br_table.target(9n, U32.sub(11, 7), 0n)) == Mc.Fn.walk.prj() : Cr.Cir.Stmt}:
-  {==}
 
 def wp.UnpackSpec() -> Type:
   @+extra: List<&2, Cr.Cir.Func> -> @+in_func: Bool -> @+x: Hp.Cx -> @+st: Cr.Cir.State -> @+sv: List<&2, U32> ->
@@ -170,14 +168,6 @@ def wp.lt_lenRS(+k: Nat, +tc: U32, +ca: U32, +ce: U32, +n: Nat, +sc: List<&2, U3
     (%Equal.sym(Nat, List.length(&2, U32, sc), 12n, hsc) : {Nat.is_lt(k, 5n+_) == True{} : Bool};
       hk))
 
-def wp.lt_nregsRS(+k: Nat, +M: Cr.Cir.State, +tc: U32, +ca: U32, +ce: U32, +n: Nat, +sc: List<&2, U32>,
-  +hsc: {List.length(&2, U32, sc) == 12n : Nat},
-  +hk: {Nat.is_lt(k, 17n) == True{} : Bool}) ->
-  {Nat.is_lt(k, Lg.St.nregs(Wk.wk.with_regs(M, Wk.wk.RS(tc, ca, ce, n, 0, sc)))) == True{} : Bool}:
-  (%Equal.sym(Nat, Lg.St.nregs(Wk.wk.with_regs(M, Wk.wk.RS(tc, ca, ce, n, 0, sc))), 5n+List.length(&2, U32, sc),
-      wp.pnregs2(M, tc, ca, ce, n, sc)) : {Nat.is_lt(k, _) == True{} : Bool};
-    (%Equal.sym(Nat, List.length(&2, U32, sc), 12n, hsc) : {Nat.is_lt(k, 5n+_) == True{} : Bool};
-      hk))
 
 def wp.set_seq_wr(+funcs: List<&2, Cr.Cir.Func>, +in_func: Bool, +r: Nat, +e: Cr.Cir.Expr, +rest: Cr.Cir.Stmt,
   +st: Cr.Cir.State, +RS: List<&2, U32>, +b: Nat, -Q: Cr.Cir.State -> Type,
@@ -254,22 +244,6 @@ def wp.fin_gen(+x: Hp.Cx, +cregs: List<&2, U32>, +rs: List<&2, Hp.Rt>, +fs: List
           K.bool.and_i(B1 && B2, B3, K.bool.and_i(B1, B2, hs, h17), hL), hhw), hst), hwn), hres)
   (L, (e2, (ys2, (post, (hfx, (hout, houtn))))))
 
-def wp.h_chain_regs(+x: Hp.Cx, +s2: Cr.Cir.State, +cregs: List<&2, U32>, +L: List<&2, U32>,
-  +rs: List<&2, Hp.Rt>, +fs: List<&2, A.AF>, +chs: List<&2, Hp.Ch>, +ce: U32, +e2: List<&2, A.Ag>,
-  +ca: U32, +ys2: List<&2, A.Ag>,
-  +hs: {Hp.H(x, Wk.wk.with_regs(s2, cregs), L, rs, fs,
-    Con{Hp.Ch{ce, e2}, Con{Hp.Ch{ca, ys2}, chs}}) == True{} : Bool},
-  +hreg2: {Lg.St.reg(s2, 2n) == ce : U32},
-  +hreg1: {Lg.St.reg(s2, 1n) == ca : U32}) ->
-  {Hp.H(x, Wk.wk.with_regs(s2, cregs), L, rs, fs,
-    Con{Hp.Ch{Lg.St.reg(s2, 2n), e2}, Con{Hp.Ch{Lg.St.reg(s2, 1n), ys2}, chs}}) == True{} : Bool}:
-  %Equal.sym(U32, Lg.St.reg(s2, 2n), ce, hreg2) :
-    {Hp.H(x, Wk.wk.with_regs(s2, cregs), L, rs, fs,
-      Con{Hp.Ch{_, e2}, Con{Hp.Ch{Lg.St.reg(s2, 1n), ys2}, chs}}) == True{} : Bool}
-  %Equal.sym(U32, Lg.St.reg(s2, 1n), ca, hreg1) :
-    {Hp.H(x, Wk.wk.with_regs(s2, cregs), L, rs, fs,
-      Con{Hp.Ch{ce, e2}, Con{Hp.Ch{_, ys2}, chs}}) == True{} : Bool}
-  hs
 
 def wp.q_zero(+q: Bk.Quan, +hz: {U32.is_zero(Mc.Img.quan(q)) == True{} : Bool}) -> {q == Bk.Quan.Q0{} : Bk.Quan}:
   match q:
@@ -327,11 +301,6 @@ def wp.case_tup(+ds: List<&2, Bk.Def>, +h: Bk.Term, +e: List<&2, A.Ag>,
     case Bk.Term.Rwt{_, _, _}:
       on_other({==}, {==})
 
-def wp.len12_set(+sc: List<&2, U32>, +r: Nat, +v: U32,
-  +hsc: {List.length(&2, U32, sc) == 12n : Nat}) ->
-  {List.length(&2, U32, List.set(&2, U32, sc, r, v)) == 12n : Nat}:
-  Equal.trans(Nat, List.length(&2, U32, List.set(&2, U32, sc, r, v)), List.length(&2, U32, sc), 12n,
-    Wk.wk.list_len_set(U32, sc, r, v), hsc)
 
 def wp.lenRS_17(+tc: U32, +ca: U32, +ce: U32, +n: Nat, +sc: List<&2, U32>,
   +hsc: {List.length(&2, U32, sc) == 12n : Nat}) ->
@@ -409,14 +378,6 @@ def wp.outn_wr(+M: Cr.Cir.State, +RS: List<&2, U32>, +st0: Cr.Cir.State,
   Equal.trans(U32, Lg.St.outn(Wk.wk.with_regs(M, RS)), Lg.St.outn(M), Lg.St.outn(st0),
     Wk.wk.with_regs_outn(M, RS), h)
 
-def wp.h_shift(+x: Hp.Cx, +M: Cr.Cir.State, +RS: List<&2, U32>, +cregs: List<&2, U32>,
-  +L: List<&2, U32>, +rs: List<&2, Hp.Rt>, +fs: List<&2, A.AF>, +chs: List<&2, Hp.Ch>,
-  +hs: {Hp.H(x, Wk.wk.with_regs(M, cregs), L, rs, fs, chs) == True{} : Bool}) ->
-  {Hp.H(x, Wk.wk.with_regs(Wk.wk.with_regs(M, RS), cregs), L, rs, fs, chs) == True{} : Bool}:
-  %Equal.sym(Cr.Cir.State, Wk.wk.with_regs(Wk.wk.with_regs(M, RS), cregs), Wk.wk.with_regs(M, cregs),
-    Wk.wk.with_regs_idem(M, RS, cregs)) :
-    {Hp.H(x, _, L, rs, fs, chs) == True{} : Bool}
-  hs
 
 def wp.h_chain_at(+x: Hp.Cx, +M: Cr.Cir.State, +RS: List<&2, U32>, +cregs: List<&2, U32>,
   +L: List<&2, U32>, +rs: List<&2, Hp.Rt>, +fs: List<&2, A.AF>, +chs: List<&2, Hp.Ch>,

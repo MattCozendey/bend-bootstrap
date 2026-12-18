@@ -346,50 +346,6 @@ def wfn.rd_prj.go(+g: Nat, +x: Hp.Cx, +m: Cr.Cir.Cells, +c: U32, +a: Bk.Term,
         {Hp.V.tm(g2, x, m, Hp.Fd(2n, m, c), 0n) == Some{a} : Maybe<&2, Bk.Term>}}
       k(g2, {==}, ek2)
 
-def wfn.rd_prj(+g: Nat, +x: Hp.Cx, +m: Cr.Cir.Cells, +c: U32, +t: Bk.Term,
-  +er: {Hp.V.tm(g, x, m, c, 0n) == Some{t} : Maybe<&2, Bk.Term>},
-  +htg: {Hp.Tg(m, c) == 11 : U32}, -G: Type,
-  k: @+a: Bk.Term -> @+g2: Nat -> @+et: {t == Bk.Term.Prj{a} : Bk.Term} -> @+eg: {g == 1n+g2 : Nat} ->
-    @+er2: {Hp.V.tm(g2, x, m, Hp.Fd(2n, m, c), 0n) == Some{a} : Maybe<&2, Bk.Term>} -> G) -> G:
-  +ev = Hp.view.tag(g, x, m, c, 0n, t, er)
-  +ev2 = {(%htg : {Hp.V.tag.of(_) == Hp.V.tag(t) : U32}; ev) : {Hp.V.tag.of(11) == Hp.V.tag(t) : U32}}
-  wfn.tinv_prj(t, Equal.sym(U32, Hp.V.tag.of(11), Hp.V.tag(t), ev2), G,
-    a => et => (
-      +er1 = {(%et : {Hp.V.tm(g, x, m, c, 0n) == Some{_} : Maybe<&2, Bk.Term>}; er) : {Hp.V.tm(g, x, m, c, 0n) == Some{Bk.Term.Prj{a}} : Maybe<&2, Bk.Term>}}
-      wfn.rd_prj.go(g, x, m, c, a, er1, htg, G, g2 => eg => er2 => k(a, g2, et, eg, er2))))
-
-# the cell c reads as t with g levels, and its tag is 7: a λ, whose body reads one level less deep in field 2
-def wfn.rd_lam.go(+g: Nat, +x: Hp.Cx, +m: Cr.Cir.Cells, +c: U32, +p: Bk.Quan, +f: Bk.Term,
-  +er: {Hp.V.tm(g, x, m, c, 0n) == Some{Bk.Term.Lam{p, f}} : Maybe<&2, Bk.Term>},
-  +htg: {Hp.Tg(m, c) == 7 : U32},
-  +hst: {Hp.Fl(m, Hp.Fd(2n, m, c), Mc.F.static()) == True{} : Bool}, -G: Type,
-  k: @+g2: Nat -> @+eg: {g == 1n+g2 : Nat} ->
-    @+er2: {Hp.V.tm(g2, x, m, Hp.Fd(2n, m, c), 0n) == Some{f} : Maybe<&2, Bk.Term>} -> G) -> G:
-  match g:
-    case 0n:
-      Wk.wk.none_ne_some(Bk.Term, G, Bk.Term.Lam{p, f}, er)
-    case 1n+(+g2):
-      +hk = {(%Equal.sym(U32, Hp.Tg(m, c), 7, htg) : {U32.is_zero(U32.and(Hs.Tbl.mask(_), Hp.V.bit(2n))) == False{} : Bool}; {==}) :
-        {U32.is_zero(U32.and(Hs.Tbl.mask(Hp.Tg(m, c)), Hp.V.bit(2n))) == False{} : Bool}}
-      +hd = {(%Equal.sym(U32, Hp.Tg(m, c), 7, htg) : {Bool.not(U32.is_eq(_, Mc.T.con())) && Bool.not(Nat.is_eq(2n, 3n) && Hp.V.has_aux(_)) == True{} : Bool}; {==}) :
-        {Bool.not(U32.is_eq(Hp.Tg(m, c), Mc.T.con())) && Bool.not(Nat.is_eq(2n, 3n) && Hp.V.has_aux(Hp.Tg(m, c))) == True{} : Bool}}
-      +ek = Hp.view.kid(g2, x, m, c, 0n, 2n, Bk.Term.Lam{p, f}, er, hk, hd)
-      +ek2 = {(%htg : {Hp.V.tm(g2, x, m, Hp.Fd(2n, m, c), Nat.add(0n, Hs.Tbl.bind(_, 2n))) == Some{f} : Maybe<&2, Bk.Term>}; ek) :
-        {Hp.V.tm(g2, x, m, Hp.Fd(2n, m, c), 1n) == Some{f} : Maybe<&2, Bk.Term>}}
-      k(g2, {==}, Hp.view.static(g2, x, m, Hp.Fd(2n, m, c), 1n, 0n, f, hst, ek2))
-
-def wfn.rd_lam(+g: Nat, +x: Hp.Cx, +m: Cr.Cir.Cells, +c: U32, +t: Bk.Term,
-  +er: {Hp.V.tm(g, x, m, c, 0n) == Some{t} : Maybe<&2, Bk.Term>},
-  +htg: {Hp.Tg(m, c) == 7 : U32},
-  +hst: {Hp.Fl(m, Hp.Fd(2n, m, c), Mc.F.static()) == True{} : Bool}, -G: Type,
-  k: @+p: Bk.Quan -> @+f: Bk.Term -> @+g2: Nat -> @+et: {t == Bk.Term.Lam{p, f} : Bk.Term} -> @+eg: {g == 1n+g2 : Nat} ->
-    @+er2: {Hp.V.tm(g2, x, m, Hp.Fd(2n, m, c), 0n) == Some{f} : Maybe<&2, Bk.Term>} -> G) -> G:
-  +ev = Hp.view.tag(g, x, m, c, 0n, t, er)
-  +ev2 = {(%htg : {Hp.V.tag.of(_) == Hp.V.tag(t) : U32}; ev) : {Hp.V.tag.of(7) == Hp.V.tag(t) : U32}}
-  wfn.tinv_lam(t, Equal.sym(U32, Hp.V.tag.of(7), Hp.V.tag(t), ev2), G,
-    p => f => et => (
-      +er1 = {(%et : {Hp.V.tm(g, x, m, c, 0n) == Some{_} : Maybe<&2, Bk.Term>}; er) : {Hp.V.tm(g, x, m, c, 0n) == Some{Bk.Term.Lam{p, f}} : Maybe<&2, Bk.Term>}}
-      wfn.rd_lam.go(g, x, m, c, p, f, er1, htg, hst, G, g2 => eg => er2 => k(p, f, g2, et, eg, er2))))
 
 # the cell c reads as t with g levels, and its tag is 14: a Mat, whose parts read two levels less deep in its aux cell
 def wfn.rd_mat.go(+g: Nat, +x: Hp.Cx, +m: Cr.Cir.Cells, +c: U32, +kk: List<&2, Word(8n)>, +h: Bk.Term, +ml: Bk.Term,
@@ -414,20 +370,6 @@ def wfn.rd_mat.go(+g: Nat, +x: Hp.Cx, +m: Cr.Cir.Cells, +c: U32, +kk: List<&2, W
           RP.pr.p_eq_elim(Maybe<&2, Bk.Term>, Hp.V.tm(g2, x, m, Hp.Fd(2n, m, Hp.Fd(3n, m, c)), Nat.add(0n, Hs.Tbl.bind(Mc.T.pair(), 2n))), Some{h},
             {Hp.V.tm(g2, x, m, Hp.Fd(3n, m, Hp.Fd(3n, m, c)), 0n) == Some{ml} : Maybe<&2, Bk.Term>}, G, p2,
             eh => em => k(g2, {==}, eh, em)))
-
-def wfn.rd_mat(+g: Nat, +x: Hp.Cx, +m: Cr.Cir.Cells, +c: U32, +t: Bk.Term,
-  +er: {Hp.V.tm(g, x, m, c, 0n) == Some{t} : Maybe<&2, Bk.Term>},
-  +htg: {Hp.Tg(m, c) == 14 : U32}, -G: Type,
-  k: @+kk: List<&2, Word(8n)> -> @+h: Bk.Term -> @+ml: Bk.Term -> @+g2: Nat ->
-    @+et: {t == Bk.Term.Mat{kk, h, ml} : Bk.Term} -> @+eg: {g == 2n+g2 : Nat} ->
-    @+erh: {Hp.V.tm(g2, x, m, Hp.Fd(2n, m, Hp.Fd(3n, m, c)), 0n) == Some{h} : Maybe<&2, Bk.Term>} ->
-    @+erm: {Hp.V.tm(g2, x, m, Hp.Fd(3n, m, Hp.Fd(3n, m, c)), 0n) == Some{ml} : Maybe<&2, Bk.Term>} -> G) -> G:
-  +ev = Hp.view.tag(g, x, m, c, 0n, t, er)
-  +ev2 = {(%htg : {Hp.V.tag.of(_) == Hp.V.tag(t) : U32}; ev) : {Hp.V.tag.of(14) == Hp.V.tag(t) : U32}}
-  wfn.tinv_mat(t, Equal.sym(U32, Hp.V.tag.of(14), Hp.V.tag(t), ev2), G,
-    kk => h => ml => et => (
-      +er1 = {(%et : {Hp.V.tm(g, x, m, c, 0n) == Some{_} : Maybe<&2, Bk.Term>}; er) : {Hp.V.tm(g, x, m, c, 0n) == Some{Bk.Term.Mat{kk, h, ml}} : Maybe<&2, Bk.Term>}}
-      wfn.rd_mat.go(g, x, m, c, kk, h, ml, er1, htg, G, g2 => eg => erh => erm => k(kk, h, ml, g2, et, eg, erh, erm))))
 
 
 # Machine helpers
@@ -468,25 +410,6 @@ def wfn.eqn(s: Cr.Cir.State, +RS: List<&2, U32>, +ec: Cr.Cir.Expr, +c: U32,
     case Cr.Cir.State{_, +cells, +free, +next, +first, +image, +pages, +limit, +input, +out, +outn}:
       Wk.wk.eval_q(True{}, ec, Cr.Cir.State{RS, cells, free, next, first, image, pages, limit, input, out, outn}, c, he, hi)
 
-# a lone set
-def wfn.set1(+funcs: List<&2, Cr.Cir.Func>, +r: Nat, +e: Cr.Cir.Expr, s: Cr.Cir.State, +RS: List<&2, U32>, +b: Nat,
-  -Q: Cr.Cir.State -> Type, +v: U32,
-  +he: {Cr.Cir.eval.in(True{}, e, Wk.wk.with_regs(s, RS)) == Some{v} : Maybe<&2, U32>},
-  +hr: {Nat.is_lt(r, List.length(&2, U32, RS)) == True{} : Bool},
-  q: Q(Wk.wk.with_regs(s, List.set(&2, U32, RS, r, v)))) ->
-  Lg.Tot.go(funcs, True{}, Cr.Cir.Stmt.set{r, e}, Wk.wk.with_regs(s, RS), b, Q, Lg.No):
-  match s:
-    case Cr.Cir.State{_, +cells, +free, +next, +first, +image, +pages, +limit, +input, +out, +outn}:
-      Wk.wk.tot_set(funcs, True{}, r, e, Cr.Cir.State{RS, cells, free, next, first, image, pages, limit, input, out, outn}, b, Q, Lg.No,
-        v, he, hr, q)
-
-# a cell of the image is a cell
-def wfn.icell(+x: Hp.Cx, s: Cr.Cir.State, +cregs: List<&2, U32>, +c: U32,
-  +hf: {Hp.Fix(x, Wk.wk.with_regs(s, cregs)) == True{} : Bool},
-  +himg: {Hp.V.img(x, Lg.St.cells(s), c) == True{} : Bool}) -> {Lg.St.is_cell(s, c) == True{} : Bool}:
-  match s:
-    case Cr.Cir.State{_, +cells, +free, +next, +first, +image, +pages, +limit, +input, +out, +outn}:
-      Wk.wk.fix_is_cell_img(x, Cr.Cir.State{cregs, cells, free, next, first, image, pages, limit, input, out, outn}, c, hf, himg)
 
 # the parts of a Prj, λ and Mat cell of the image
 def wfn.ch_prj(+x: Hp.Cx, +s: Cr.Cir.State, +c: U32, +a: Bk.Term,
@@ -2326,7 +2249,6 @@ def wfn.skip2(unpack_fn: WP.wp.UnpackSpec(), dec_fn: Wk.wk.DecSpec(), rel_fn: Wk
       v, he, hz,
       Wk.wk.tot_nop(R.Funcs(extra), True{}, Wk.wk.with_regs(Wk.wk.with_regs(M, cregs), [tc, ca, ce, U32.from_nat(List.length(&2, A.Ag, e)), 0, ca, Hp.Fd(2n, Lg.St.cells(M), ca), Hp.Qn(Lg.St.cells(M), ca), b8, b9, b10, r11, r12, r13, r14, r15, 0]), I.Cells.bytes(Hp.Cx.fi(x), N), z => Lg.Tot.go(R.Funcs(extra), True{}, Cr.Cir.Stmt.nop{}, z, I.Cells.bytes(Hp.Cx.fi(x), N), wfn.K4(extra, x, cregs, rs, fs, chs, st0, N, h, e, q, k, ax, rest), Lg.No), Lg.No,
         Wk.wk.tot_nop(R.Funcs(extra), True{}, Wk.wk.with_regs(Wk.wk.with_regs(M, cregs), [tc, ca, ce, U32.from_nat(List.length(&2, A.Ag, e)), 0, ca, Hp.Fd(2n, Lg.St.cells(M), ca), Hp.Qn(Lg.St.cells(M), ca), b8, b9, b10, r11, r12, r13, r14, r15, 0]), I.Cells.bytes(Hp.Cx.fi(x), N), wfn.K4(extra, x, cregs, rs, fs, chs, st0, N, h, e, q, k, ax, rest), Lg.No, wfn.fbk(unpack_fn, dec_fn, rel_fn, extra, x, cregs, rs, fs, chs, st0, N, h, ih, hb, q, k, ax, rest, ca, M, L, tc, ce, e, b8, b9, b10, b11, b12, b13, b14, hs, himg, hat, hwin, hn, hhw, hst, hfx, hout, houtn, hzF, r11, r12, r13, r14, r15)))))
-
 
 
 def wfn.tri_elim(-A: Data, -B: Data, -C: Data, -G: Type, p: A & (B & C), k: @+a: A -> @+b: B -> @+c: C -> G) -> G:

@@ -802,20 +802,6 @@ def view.mk2.tag(k: Bk.Term -> Bk.Term -> Bk.Term, +tg: U32, r: Maybe<&2, Bk.Ter
     case None{} _:
       view.maybe.absurd(Bk.Term, {tg == Hp.V.tag(t) : U32}, t, e)
 
-def view.mk3.tag(k: Bk.Term -> Bk.Term -> Bk.Term -> Bk.Term, +tg: U32, r: Maybe<&2, Bk.Term>, s: Maybe<&2, Bk.Term>,
-  u: Maybe<&2, Bk.Term>, +t: Bk.Term,
-  hk: @a: Bk.Term -> @b: Bk.Term -> @c: Bk.Term -> {Hp.V.tag(k(a, b, c)) == tg : U32},
-  +e: {Hp.V.mk3(k, r, s, u) == Some{t} : Maybe<&2, Bk.Term>}) -> {tg == Hp.V.tag(t) : U32}:
-  match r s u:
-    case Some{+a} Some{+b} Some{+c}:
-      %view.maybe.inj(Bk.Term, k(a, b, c), t, e) : {tg == Hp.V.tag(_) : U32}
-      Equal.sym(U32, Hp.V.tag(k(a, b, c)), tg, hk(a, b, c))
-    case Some{_} Some{_} None{}:
-      view.maybe.absurd(Bk.Term, {tg == Hp.V.tag(t) : U32}, t, e)
-    case Some{_} None{} _:
-      view.maybe.absurd(Bk.Term, {tg == Hp.V.tag(t) : U32}, t, e)
-    case None{} _ _:
-      view.maybe.absurd(Bk.Term, {tg == Hp.V.tag(t) : U32}, t, e)
 
 def view.ref.elim(inside: Bool, r: Maybe<&2, Bk.Term>, +t: Bk.Term, -G: Type,
   +e: {Hp.V.ref(inside, r) == Some{t} : Maybe<&2, Bk.Term>},
@@ -3275,48 +3261,6 @@ def view.q_ok_shift(+q: U32, t: Bk.Term, +k: Nat, +d: Nat) ->
     case Bk.Term.Rwt{_, _, _}:
       {==}
 
-def view.leaf.shift(+x: Hp.Cx, +z: Bool, +n: U32, +n3: U32, +d: Nat, +k: Nat, t: Bk.Term,
-  +hr: {U32.is_eq(Hp.V.tag(t), 0) == False{} : Bool}) ->
-  {Hp.V.leaf.ok(x, z, n, n3, Nat.add(d, k), El.Term.shift(t, k, d)) == Hp.V.leaf.ok(x, z, n, n3, d, t) : Bool}:
-  match t:
-    case Bk.Term.Var{i}:
-      K.bool.tf({Hp.V.leaf.ok(x, z, n, n3, Nat.add(d, k), El.Term.shift(Bk.Term.Var{i}, k, d)) == Hp.V.leaf.ok(x, z, n, n3, d, Bk.Term.Var{i}) : Bool}, hr)
-    case Bk.Term.Ref{_}:
-      {==}
-    case Bk.Term.Ann{_, _}:
-      {==}
-    case Bk.Term.Let{_, _, _}:
-      {==}
-    case Bk.Term.Typ{_}:
-      {==}
-    case Bk.Term.Min{_, _}:
-      {==}
-    case Bk.Term.All{_, _, _}:
-      {==}
-    case Bk.Term.Lam{_, _}:
-      {==}
-    case Bk.Term.App{_, _, _}:
-      {==}
-    case Bk.Term.Sig{_, _, _}:
-      {==}
-    case Bk.Term.Tup{_, _, _}:
-      {==}
-    case Bk.Term.Prj{_}:
-      {==}
-    case Bk.Term.Enu{_}:
-      {==}
-    case Bk.Term.Lab{_}:
-      {==}
-    case Bk.Term.Mat{_, _, _}:
-      {==}
-    case Bk.Term.Efq{}:
-      {==}
-    case Bk.Term.Eql{_, _, _}:
-      {==}
-    case Bk.Term.Rfl{}:
-      {==}
-    case Bk.Term.Rwt{_, _, _}:
-      {==}
 
 def view.rc.var(+f: Nat, +m: Cr.Cir.Cells, +c: U32, +d: Nat,
   +eg: {Hp.Tg(m, c) == 0 : U32}, +hr: {Hp.V.rc(1n+f, m, c, d) == True{} : Bool}) ->
@@ -4566,12 +4510,6 @@ def view.nat.le_double_succ_cancel(a: Nat, b: Nat, h: N.Le(1n+Nat.double(a), Nat
     case 1n+p 1n+q:
       view.nat.le_double_succ_cancel(p, q, h)
 
-def view.nat.le_D_cancel(+k: Nat, +a: Nat, +b: Nat, h: N.Le(N.D(k, a), N.D(k, b))) -> N.Le(a, b):
-  match k:
-    case 0n:
-      h
-    case 1n+p:
-      view.nat.le_D_cancel(p, a, b, view.nat.le_double_cancel(N.D(p, a), N.D(p, b), h))
 
 def view.nat.le_D_cancel_lt(+k: Nat, +a: Nat, +b: Nat, h: N.Le(1n+N.D(k, a), N.D(k, b))) -> N.Le(1n+a, b):
   match k:

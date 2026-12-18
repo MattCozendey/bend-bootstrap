@@ -38,12 +38,6 @@ import ../image/impl.bend as IP
 # Section 1: Basic Bool, Nat, U32, List helpers
 # ---------------------------------------------
 
-def in.fromT(b: Bool, h: N.T(b)) -> {b == True{} : Bool}:
-  match b:
-    case True{}:
-      {==}
-    case False{}:
-      Empty.absurd({False{} == True{} : Bool}, h)
 
 def in.some_eq(-A: Data, +a: A, +b: A, +e: {Some{a} == Some{b} : Maybe<&2, A>}) -> {a == b : A}:
   Equal.cong(Maybe<&2, A>, A, m => Maybe.default(&2, A, m, a), Some{a}, Some{b}, e)
@@ -65,14 +59,6 @@ def in.nat_sub_zero(x: Nat) -> {Nat.sub(x, 0n) == x : Nat}:
     case 1n+_:
       {==}
 
-def in.nat_sub_succ_r(+a: Nat, +b: Nat, h: N.Le(1n+b, a)) -> {1n+Nat.sub(a, 1n+b) == Nat.sub(a, b) : Nat}:
-  match a b:
-    case 0n _:
-      Empty.absurd({1n == 0n : Nat}, h)
-    case 1n+p 0n:
-      Equal.cong(Nat, Nat, z => 1n+z, Nat.sub(p, 0n), p, in.nat_sub_zero(p))
-    case 1n+p 1n+q:
-      in.nat_sub_succ_r(p, q, h)
 
 def in.nat_le_is_le(+a: Nat, +b: Nat, h: N.Le(a, b)) -> {Nat.is_le(a, b) == True{} : Bool}:
   match a b:
@@ -85,27 +71,6 @@ def in.nat_le_is_le(+a: Nat, +b: Nat, h: N.Le(a, b)) -> {Nat.is_le(a, b) == True
     case 1n+p 1n+q:
       in.nat_le_is_le(p, q, h)
 
-def in.le_succ_of_lt(a: Nat, b: Nat, +h: {Nat.is_lt(a, b) == True{} : Bool}) -> N.Le(1n+a, b):
-  match a b:
-    case 0n 0n:
-      K.bool.ff(N.Le(1n, 0n), h)
-    case 0n 1n+q:
-      N.le_zero(q)
-    case 1n+p 0n:
-      K.bool.ff(N.Le(2n+p, 0n), h)
-    case 1n+p 1n+q:
-      in.le_succ_of_lt(p, q, h)
-
-def in.lt_of_le_succ(a: Nat, b: Nat, h: N.Le(1n+a, b)) -> {Nat.is_lt(a, b) == True{} : Bool}:
-  match a b:
-    case 0n 0n:
-      Empty.absurd({False{} == True{} : Bool}, h)
-    case 0n 1n+_:
-      {==}
-    case 1n+p 0n:
-      Empty.absurd({False{} == True{} : Bool}, h)
-    case 1n+p 1n+q:
-      in.lt_of_le_succ(p, q, h)
 
 def in.u32_eq_of_nat(+a: U32, +b: U32, +e: {U32.to_nat(a) == U32.to_nat(b) : Nat}) -> {a == b : U32}:
   Equal.trans(U32, a, U32.from_nat(U32.to_nat(a)), b,
@@ -296,16 +261,6 @@ def in.wp_set.with(+funcs: List<&2, Cr.Cir.Func>, +r: Nat, +e: Cr.Cir.Expr, st: 
         Lg.WP.ok(Cr.Cir.exec.set.of(Cr.Cir.regs.set.if(_, regs, r, v), s), Lg.Lim(s), b, K0, H0)
       q
 
-def in.enc_len_from(-A: Data, xs: List<&2, A>) -> {U32.from_nat(List.length(&2, A, xs)) == Cr.Wasm.encode.len(A, xs) : U32}:
-  match xs:
-    case Nil{}:
-      {==}
-    case Con{x, +rest}:
-      Equal.trans(U32, U32.inc(U32.from_nat(List.length(&2, A, rest))), U32.inc(Cr.Wasm.encode.len(A, rest)),
-        Cr.Wasm.encode.len(A, Con{x, rest}),
-        Equal.cong(U32, U32, z => U32.inc(z), U32.from_nat(List.length(&2, A, rest)), Cr.Wasm.encode.len(A, rest),
-          in.enc_len_from(A, rest)),
-        Equal.sym(U32, Cr.Wasm.encode.len(A, Con{x, rest}), U32.inc(Cr.Wasm.encode.len(A, rest)), LB.len.cons(A, x, rest)))
 
 def in.pred(n: Nat) -> Nat:
   match n:

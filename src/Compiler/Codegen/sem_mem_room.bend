@@ -465,18 +465,6 @@ def mr.sub_le(+a: Nat, +k: Nat) -> N.Le(Nat.sub(a, k), a):
     case 1n+p 1n+q:
       N.le_succ(Nat.sub(p, q), p, mr.sub_le(p, q))
 
-def mr.lt_le(a: Nat, b: Nat, c: Nat, +h: {Nat.is_lt(a, b) == True{} : Bool}, h2: N.Le(b, c)) -> {Nat.is_lt(a, c) == True{} : Bool}:
-  match a b c:
-    case _ 0n _:
-      K.bool.ff({Nat.is_lt(a, c) == True{} : Bool}, h)
-    case 0n 1n+q 0n:
-      Empty.absurd({Nat.is_lt(0n, 0n) == True{} : Bool}, h2)
-    case 0n 1n+q 1n+r:
-      {==}
-    case 1n+p 1n+q 0n:
-      Empty.absurd({Nat.is_lt(1n+p, 0n) == True{} : Bool}, h2)
-    case 1n+p 1n+q 1n+r:
-      mr.lt_le(p, q, r, h, h2)
 
 def mr.bytes.le(+fi: U32, +a: Nat, +b: Nat, h: N.Le(a, b)) -> N.Le(I.Cells.bytes(fi, a), I.Cells.bytes(fi, b)):
   N.mul_mono_r(16n, Nat.add(U32.to_nat(fi), a), Nat.add(U32.to_nat(fi), b),
@@ -529,21 +517,6 @@ def mr.s0.wk(+ds: List<&2, Bk.Def>, +t: Bk.Term, +u: Bk.Term, bd: SS.Bound, +k: 
     case SS.Bound.fin{_, _, _}:
       h
 
-def mr.s1.wk(+ds: List<&2, Bk.Def>, +t: Bk.Term, +u: Bk.Term, bd: SS.Bound, +k: Nat, h: SS.Steps1B(ds, t, u, SS.BdShrink(bd, k))) ->
-  SS.Steps1B(ds, t, u, bd):
-  match bd:
-    case SS.Bound.any{}:
-      h
-    case SS.Bound.fin{_, _, _}:
-      h
-
-def mr.oom.wk(+x: Hp.Cx, +st: Cr.Cir.State, bd: SS.Bound, +k: Nat, h: SS.OomOk(x, st, SS.BdShrink(bd, k))) -> SS.OomOk(x, st, bd):
-  match bd:
-    case SS.Bound.any{}:
-      Unit{}
-    case SS.Bound.fin{_, _, +cap}:
-      mr.lt_le(Lg.Lim(st), I.Cells.bytes(Hp.Cx.fi(x), Nat.sub(cap, k)), I.Cells.bytes(Hp.Cx.fi(x), cap), h,
-        mr.bytes.le(Hp.Cx.fi(x), Nat.sub(cap, k), cap, mr.sub_le(cap, k)))
 
 def mr.mem.wk(+x: Hp.Cx, +st: Cr.Cir.State, +st2: Cr.Cir.State, +L2: List<&2, U32>, bd: SS.Bound, +k: Nat,
   +h: {SS.MemOk(x, st, st2, L2, SS.BdShrink(bd, k)) == True{} : Bool}) -> {SS.MemOk(x, st, st2, L2, bd) == True{} : Bool}:

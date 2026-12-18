@@ -157,12 +157,6 @@ def evf.and.r(a: Bool, -b: Bool, h: {Bool.and(a, b) == True{} : Bool}) -> {b == 
     case False{}:
       evf.bool.ft({b == True{} : Bool}, h)
 
-def evf.and.f(a: Bool, -b: Bool, h: {b == False{} : Bool}) -> {Bool.and(a, b) == False{} : Bool}:
-  match a:
-    case True{}:
-      h
-    case False{}:
-      {==}
 
 # a step is not none
 def evf.sm.ne(-u: Bk.Term, e: {Some{u} == None{} : Maybe<Bk.Term>}) -> Empty:
@@ -494,13 +488,6 @@ def evf.args.app(t: Bk.Term, xs: List<&2, El.Arg>, +ys: List<&2, El.Arg>) ->
     case Bk.Term.Rwt{+z0, +z1, +z2}:
       {==}
 
-# a call's walk that does not wait does not wait with one more argument
-def evf.cw.app(+ds: List<&2, Bk.Def>, +u: Bk.Term, +q: Bk.Quan, +a: Bk.Term,
-  h: {El.Eval.waits(El.Eval.callWalk(ds, u)) == False{} : Bool}) ->
-  {El.Eval.waits(El.Eval.callWalk(ds, Bk.Term.App{q, u, a})) == False{} : Bool}:
-  %Equal.sym(List<&2, El.Arg>, El.Term.args(u, List.append(&2, El.Arg, Nil{}, [El.Arg{q, a}])), List.append(&2, El.Arg, El.Term.args(u, Nil{}), [El.Arg{q, a}]),
-    evf.args.app(u, Nil{}, [El.Arg{q, a}])) : {El.Eval.waits(El.Eval.callWalk.head(ds, El.Term.head(u), _)) == False{} : Bool}
-  evf.cwh.more(ds, El.Term.head(u), El.Term.args(u, Nil{}), [El.Arg{q, a}], h)
 
 def evf.cw.acc(+ds: List<&2, Bk.Def>, +f: Bk.Term, +acc: List<&2, El.Arg>,
   hw: {El.Eval.waits(El.Eval.callWalk.head(ds, El.Term.head(f), El.Term.args(f, acc))) == True{} : Bool}) ->
@@ -520,50 +507,6 @@ def evf.cw.back(+ds: List<&2, Bk.Def>, +f: Bk.Term, +acc: List<&2, El.Arg>,
 # Values
 # ------
 
-# a spine of a def on arguments that are values is a value when its walk waits
-def evf.vals.tf(+ds: List<&2, Bk.Def>, u: Bk.Term, ht: {El.Eval.vals(ds, u, True{}) == True{} : Bool}) ->
-  {El.Eval.vals(ds, u, False{}) == El.Eval.waits(El.Eval.callWalk(ds, u)) : Bool}:
-  match u:
-    case Bk.Term.Var{+z0}:
-      evf.bool.ft({El.Eval.vals(ds, Bk.Term.Var{z0}, False{}) == El.Eval.waits(El.Eval.callWalk(ds, Bk.Term.Var{z0})) : Bool}, ht)
-    case Bk.Term.Ref{+z0}:
-      {==}
-    case Bk.Term.Ann{+z0, +z1}:
-      evf.bool.ft({El.Eval.vals(ds, Bk.Term.Ann{z0, z1}, False{}) == El.Eval.waits(El.Eval.callWalk(ds, Bk.Term.Ann{z0, z1})) : Bool}, ht)
-    case Bk.Term.Let{+z0, +z1, +z2}:
-      evf.bool.ft({El.Eval.vals(ds, Bk.Term.Let{z0, z1, z2}, False{}) == El.Eval.waits(El.Eval.callWalk(ds, Bk.Term.Let{z0, z1, z2})) : Bool}, ht)
-    case Bk.Term.Typ{+z0}:
-      evf.bool.ft({El.Eval.vals(ds, Bk.Term.Typ{z0}, False{}) == El.Eval.waits(El.Eval.callWalk(ds, Bk.Term.Typ{z0})) : Bool}, ht)
-    case Bk.Term.Min{+z0, +z1}:
-      evf.bool.ft({El.Eval.vals(ds, Bk.Term.Min{z0, z1}, False{}) == El.Eval.waits(El.Eval.callWalk(ds, Bk.Term.Min{z0, z1})) : Bool}, ht)
-    case Bk.Term.All{+z0, +z1, +z2}:
-      evf.bool.ft({El.Eval.vals(ds, Bk.Term.All{z0, z1, z2}, False{}) == El.Eval.waits(El.Eval.callWalk(ds, Bk.Term.All{z0, z1, z2})) : Bool}, ht)
-    case Bk.Term.Lam{+z0, +z1}:
-      evf.bool.ft({El.Eval.vals(ds, Bk.Term.Lam{z0, z1}, False{}) == El.Eval.waits(El.Eval.callWalk(ds, Bk.Term.Lam{z0, z1})) : Bool}, ht)
-    case Bk.Term.App{+z0, +z1, +z2}:
-      %Equal.sym(Bool, Bool.and(El.Eval.vals(ds, z1, True{}), Bool.or(Bool.not(El.Quan.live(z0)), El.Eval.vals(ds, z2, False{}))), True{}, ht) :
-        {Bool.and(_, El.Eval.waits(El.Eval.callWalk(ds, Bk.Term.App{z0, z1, z2}))) == El.Eval.waits(El.Eval.callWalk(ds, Bk.Term.App{z0, z1, z2})) : Bool}
-      {==}
-    case Bk.Term.Sig{+z0, +z1, +z2}:
-      evf.bool.ft({El.Eval.vals(ds, Bk.Term.Sig{z0, z1, z2}, False{}) == El.Eval.waits(El.Eval.callWalk(ds, Bk.Term.Sig{z0, z1, z2})) : Bool}, ht)
-    case Bk.Term.Tup{+z0, +z1, +z2}:
-      evf.bool.ft({El.Eval.vals(ds, Bk.Term.Tup{z0, z1, z2}, False{}) == El.Eval.waits(El.Eval.callWalk(ds, Bk.Term.Tup{z0, z1, z2})) : Bool}, ht)
-    case Bk.Term.Prj{+z0}:
-      evf.bool.ft({El.Eval.vals(ds, Bk.Term.Prj{z0}, False{}) == El.Eval.waits(El.Eval.callWalk(ds, Bk.Term.Prj{z0})) : Bool}, ht)
-    case Bk.Term.Enu{+z0}:
-      evf.bool.ft({El.Eval.vals(ds, Bk.Term.Enu{z0}, False{}) == El.Eval.waits(El.Eval.callWalk(ds, Bk.Term.Enu{z0})) : Bool}, ht)
-    case Bk.Term.Lab{+z0}:
-      evf.bool.ft({El.Eval.vals(ds, Bk.Term.Lab{z0}, False{}) == El.Eval.waits(El.Eval.callWalk(ds, Bk.Term.Lab{z0})) : Bool}, ht)
-    case Bk.Term.Mat{+z0, +z1, +z2}:
-      evf.bool.ft({El.Eval.vals(ds, Bk.Term.Mat{z0, z1, z2}, False{}) == El.Eval.waits(El.Eval.callWalk(ds, Bk.Term.Mat{z0, z1, z2})) : Bool}, ht)
-    case Bk.Term.Efq{}:
-      evf.bool.ft({El.Eval.vals(ds, Bk.Term.Efq{}, False{}) == El.Eval.waits(El.Eval.callWalk(ds, Bk.Term.Efq{})) : Bool}, ht)
-    case Bk.Term.Eql{+z0, +z1, +z2}:
-      evf.bool.ft({El.Eval.vals(ds, Bk.Term.Eql{z0, z1, z2}, False{}) == El.Eval.waits(El.Eval.callWalk(ds, Bk.Term.Eql{z0, z1, z2})) : Bool}, ht)
-    case Bk.Term.Rfl{}:
-      evf.bool.ft({El.Eval.vals(ds, Bk.Term.Rfl{}, False{}) == El.Eval.waits(El.Eval.callWalk(ds, Bk.Term.Rfl{})) : Bool}, ht)
-    case Bk.Term.Rwt{+z0, +z1, +z2}:
-      evf.bool.ft({El.Eval.vals(ds, Bk.Term.Rwt{z0, z1, z2}, False{}) == El.Eval.waits(El.Eval.callWalk(ds, Bk.Term.Rwt{z0, z1, z2})) : Bool}, ht)
 
 # the call of a walk that waits is none
 def evf.call.none(ok: Bool, r: Maybe<Maybe<Bk.Term>>, h: {El.Eval.waits(r) == True{} : Bool}) -> {El.Eval.call.if(ok, r) == None{} : Maybe<Bk.Term>}:
@@ -2572,15 +2515,6 @@ def lv.mb_tm_ne(-u: Bk.Term, e: {None{} == Some{u} : Maybe<&2, Bk.Term>}) -> Emp
   %e : lv.mb_tm_T(_)
   Unit{}
 
-def lv.mb_tm_get(r: Maybe<&2, Bk.Term>, d: Bk.Term) -> Bk.Term:
-  match r:
-    case Some{x}:
-      x
-    case None{}:
-      d
-
-def lv.mb_tm_inj(-a: Bk.Term, -b: Bk.Term, e: {Some{a} == Some{b} : Maybe<&2, Bk.Term>}) -> {a == b : Bk.Term}:
-  Equal.cong(Maybe<&2, Bk.Term>, Bk.Term, z => lv.mb_tm_get(z, a), Some{a}, Some{b}, e)
 
 def lv.vis_some(r: Maybe<&2, Bk.Term>, +t: Bk.Term, h: {Hp.V.is(r, t) == True{} : Bool}) ->
   {r == Some{t} : Maybe<&2, Bk.Term>}:
@@ -3624,12 +3558,6 @@ def mb.sub_add(+n: Nat, +j: Nat, h: N.Le(j, n)) -> {Nat.add(j, Nat.sub(n, j)) ==
     case 1n+q 1n+p:
       Equal.cong(Nat, Nat, x => 1n+x, Nat.add(p, Nat.sub(q, p)), q, mb.sub_add(q, p, h))
 
-def mb.sub0(q: Nat) -> {Nat.sub(q, 0n) == q : Nat}:
-  match q:
-    case 0n:
-      {==}
-    case 1n+p:
-      {==}
 
 def mb.tget(m: Maybe<Bk.Term>, d: Bk.Term) -> Bk.Term:
   match m:

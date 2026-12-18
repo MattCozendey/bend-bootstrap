@@ -932,12 +932,6 @@ def hd.and_shl_zero(+a: U32, +n: Nat, +m: U32, +ez: {U32.shrn(m, n) == 0 : U32})
     Equal.trans(U32, U32.shln(U32.and(a, U32.shrn(m, n)), n), U32.shln(U32.and(a, 0), n), 0,
       e2, Equal.trans(U32, U32.shln(U32.and(a, 0), n), U32.shln(0, n), 0, e3, e4)))
 
-def hd.shrn_zero(+n: Nat) -> {U32.shrn(0, n) == 0 : U32}:
-  match n:
-    case 0n:
-      {==}
-    case 1n+p:
-      Equal.cong(U32, U32, x => U32.shr(x), U32.shrn(0, p), 0, hd.shrn_zero(p))
 
 def hd.and_sub_zero(+fl: U32, +m: U32, +hfl: {U32.and(fl, 4294959359) == 0 : U32}, +hm: {U32.and(4294959359, m) == m : U32}) ->
   {U32.and(fl, m) == 0 : U32}:

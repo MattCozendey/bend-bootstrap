@@ -1856,8 +1856,6 @@ def cnt.val_2147483648() -> {U32.to_nat(2147483648) == N.D(31n, 1n) : Nat}:
     {_ == N.D(31n, 1n) : Nat}
   N.bit_val(32n, 31n, Unit{})
 
-def cnt.lt_214748364_268435456() -> {U32.is_lt(214748364, 268435456) == True{} : Bool}:
-  {==}
 
 def cnt.le_65_128() -> N.Le(65n, N.D(7n, 1n)):
   Unit{}
@@ -1866,12 +1864,6 @@ def cnt.add_succ_r_le(+a: Nat, +b: Nat, +c: Nat, +d: Nat, h1: N.Le(a, c), h2: N.
   N.Le(1n+Nat.add(a, b), Nat.add(c, d)):
   N.le_rw_l(Nat.add(a, 1n+b), 1n+Nat.add(a, b), Nat.add(c, d), N.add_succ_r(a, b), N.add_mono(a, c, 1n+b, d, h1, h2))
 
-def cnt.u32.le_lt_trans(+x: U32, +a: U32, +b: U32,
-  +h1: {U32.is_le(x, a) == True{} : Bool}, +h2: {U32.is_lt(a, b) == True{} : Bool}) ->
-  N.Le(U32.to_nat(x), U32.to_nat(b)):
-  N.le_trans(U32.to_nat(x), U32.to_nat(a), U32.to_nat(b),
-    HpV.view.u32.le_to_nat(x, a, h1),
-    N.weaken(U32.to_nat(a), U32.to_nat(b), HpV.view.u32.lt_to_nat(a, b, h2)))
 
 def cnt.le_to_D(+r: Nat, +k: Nat, hr: N.Le(r, 64n), hk: N.Le(7n, k)) -> N.Le(1n+r, N.D(k, 1n)):
   N.le_trans(1n+r, 65n, N.D(k, 1n),

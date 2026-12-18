@@ -601,30 +601,6 @@ def add_self(+x: Nat) -> {Nat.add(x, x) == Nat.double(x) : Nat}:
       %add_self(p) : {2n+Nat.add(p, p) == 2n+_ : Nat}
       {==}
 
-# 1 + Nsz(t, n) = Nsz(t, 1 + n)
-def Nsz_succ(+t: Bk.Term, +n: Nat) -> {1n+Nsz(t, n) == Nsz(t, 1n+n) : Nat}:
-  %dec_r(t, n) : {1n+_ == Nsz(t, 1n+n) : Nat}
-  %dec_r(t, 1n+n) : {1n+Nat.add(Nsz(t, 0n), n) == _ : Nat}
-  Equal.sym(Nat, Nat.add(Nsz(t, 0n), 1n+n), 1n+Nat.add(Nsz(t, 0n), n), N.add_succ_r(Nsz(t, 0n), n))
-
-# Nsz is monotone in its addend
-def Nsz_mono(+t: Bk.Term, +a: Nat, +b: Nat, h: N.Le(a, b)) -> N.Le(Nsz(t, a), Nsz(t, b)):
-  %dec_r(t, a) : N.Le(_, Nsz(t, b))
-  %dec_r(t, b) : N.Le(Nat.add(Nsz(t, 0n), a), _)
-  N.add_mono(Nsz(t, 0n), Nsz(t, 0n), a, b, N.le_refl(Nsz(t, 0n)), h)
-
-# the addend is at most Nsz
-def Nsz_ge(+t: Bk.Term, +m: Nat) -> N.Le(m, Nsz(t, m)):
-  %dec_r(t, m) : N.Le(m, _)
-  N.le_add_l(Nsz(t, 0n), m)
-
-# two Nsz commute
-def Nsz_swap(+v: Bk.Term, +w: Bk.Term, +m: Nat) -> {Nsz(w, Nsz(v, m)) == Nsz(v, Nsz(w, m)) : Nat}:
-  %dec_r(v, m) : {Nsz(w, _) == Nsz(v, Nsz(w, m)) : Nat}
-  %dec_r(w, Nat.add(Nsz(v, 0n), m)) : {_ == Nsz(v, Nsz(w, m)) : Nat}
-  %dec_r(w, m) : {Nat.add(Nsz(w, 0n), Nat.add(Nsz(v, 0n), m)) == Nsz(v, _) : Nat}
-  %dec_r(v, Nat.add(Nsz(w, 0n), m)) : {Nat.add(Nsz(w, 0n), Nat.add(Nsz(v, 0n), m)) == _ : Nat}
-  add_swap(Nsz(w, 0n), Nsz(v, 0n), m)
 
 # The reader's stack
 # ------------------
@@ -1910,15 +1886,6 @@ def Bl(ds: List<&2, Bk.Def>, n: Nat) -> Nat:
     case Con{Bk.Def{_, _, v, _}, rest}:
       Nsz(v, Bl(rest, n))
 
-# a node of a body moves through the bodies
-def bl_swap(ds: List<&2, Bk.Def>, +v: Bk.Term, +a: Nat) -> {Bl(ds, Nsz(v, a)) == Nsz(v, Bl(ds, a)) : Nat}:
-  match ds:
-    case Nil{}:
-      {==}
-    case Con{Bk.Def{_, _, +w, _}, +rest}:
-      %Nsz_swap(v, w, Bl(rest, a)) : {Nsz(w, Bl(rest, Nsz(v, a))) == _ : Nat}
-      %bl_swap(rest, v, a) : {Nsz(w, Bl(rest, Nsz(v, a))) == Nsz(w, _) : Nat}
-      {==}
 
 # the cell-bound of the bodies of ds, plus n
 def Cl(ds: List<&2, Bk.Def>, n: Nat) -> Nat:
@@ -2347,18 +2314,11 @@ def lt_true(c: Cmp, +x: Nat, +y: Nat, r: N.Rel(c, x, y), h: N.Le(1n+x, y)) -> {C
     case GT{}:
       Empty.absurd({False{} == True{} : Bool}, N.not_succ_le(y, N.le_trans(1n+y, x, y, r, N.weaken(x, y, h))))
 
-# a < c rewritten on the left
-def lt_rw_l(-a: Nat, -b: Nat, -c: Nat, e: {a == b : Nat}, h: N.Le(1n+a, c)) -> N.Le(1n+b, c):
-  %e : N.Le(1n+_, c)
-  h
 
 # 0 is at most every U32
 def le_zero_u32(+M: U32) -> N.Le(U32.to_nat(0), U32.to_nat(M)):
   N.le_zero(U32.to_nat(M))
 
-# 2^(1 + q) x = 2 (2^q x)
-def D_succ(+q: Nat, +x: Nat) -> {N.D(1n+q, x) == Nat.double(N.D(q, x)) : Nat}:
-  {==}
 
 # 2^2 x = 4x
 def D_2(+x: Nat) -> {N.D(2n, x) == Nat.double(Nat.double(x)) : Nat}:

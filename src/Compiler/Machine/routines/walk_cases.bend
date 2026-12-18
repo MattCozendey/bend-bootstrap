@@ -791,54 +791,6 @@ def wc.walk_lam(+extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +cregs: List<&2, U32>,
       hs, hsc, himg, hat, hwin, hn, hhw, hst, hfx, hout, houtn)
 
 
-
-def wc.mat_aux_h(+x: Hp.Cx, +st: Cr.Cir.State, +c: U32, +k0: List<&2, Word(8n)>, +h: Bk.Term, +m: Bk.Term,
-  p: {Hp.V.img(x, Lg.St.cells(st), Hp.Fd(3n, Lg.St.cells(st), c)) == True{} : Bool} &
-     (({Hp.V.img(x, Lg.St.cells(st), Hp.Fd(2n, Lg.St.cells(st), Hp.Fd(3n, Lg.St.cells(st), c))) == True{} : Bool} &
-       ({Hp.V.is(Hp.V.at(x, st, Hp.Fd(2n, Lg.St.cells(st), Hp.Fd(3n, Lg.St.cells(st), c)), 0n), h) == True{} : Bool} &
-        {Hp.ImgOK.within(Hp.V.cells(U32.to_nat(Lg.St.next(st)), Lg.St.cells(st), Hp.Fd(2n, Lg.St.cells(st), Hp.Fd(3n, Lg.St.cells(st), c))), x) == True{} : Bool})) &
-      ({Hp.V.img(x, Lg.St.cells(st), Hp.Fd(3n, Lg.St.cells(st), Hp.Fd(3n, Lg.St.cells(st), c))) == True{} : Bool} &
-       ({Hp.V.is(Hp.V.at(x, st, Hp.Fd(3n, Lg.St.cells(st), Hp.Fd(3n, Lg.St.cells(st), c)), 0n), m) == True{} : Bool} &
-        {Hp.ImgOK.within(Hp.V.cells(U32.to_nat(Lg.St.next(st)), Lg.St.cells(st), Hp.Fd(3n, Lg.St.cells(st), Hp.Fd(3n, Lg.St.cells(st), c))), x) == True{} : Bool})))) ->
-  {Hp.V.img(x, Lg.St.cells(st), Hp.Fd(2n, Lg.St.cells(st), Hp.Fd(3n, Lg.St.cells(st), c))) == True{} : Bool} &
-  ({Hp.V.is(Hp.V.at(x, st, Hp.Fd(2n, Lg.St.cells(st), Hp.Fd(3n, Lg.St.cells(st), c)), 0n), h) == True{} : Bool} &
-   {Hp.ImgOK.within(Hp.V.cells(U32.to_nat(Lg.St.next(st)), Lg.St.cells(st), Hp.Fd(2n, Lg.St.cells(st), Hp.Fd(3n, Lg.St.cells(st), c))), x) == True{} : Bool}):
-  match p:
-    case Tuple{_, q}:
-      match q:
-        case Tuple{rh, _}:
-          rh
-
-def wc.mat_aux_m(+x: Hp.Cx, +st: Cr.Cir.State, +c: U32, +k0: List<&2, Word(8n)>, +h: Bk.Term, +m: Bk.Term,
-  p: {Hp.V.img(x, Lg.St.cells(st), Hp.Fd(3n, Lg.St.cells(st), c)) == True{} : Bool} &
-     (({Hp.V.img(x, Lg.St.cells(st), Hp.Fd(2n, Lg.St.cells(st), Hp.Fd(3n, Lg.St.cells(st), c))) == True{} : Bool} &
-       ({Hp.V.is(Hp.V.at(x, st, Hp.Fd(2n, Lg.St.cells(st), Hp.Fd(3n, Lg.St.cells(st), c)), 0n), h) == True{} : Bool} &
-        {Hp.ImgOK.within(Hp.V.cells(U32.to_nat(Lg.St.next(st)), Lg.St.cells(st), Hp.Fd(2n, Lg.St.cells(st), Hp.Fd(3n, Lg.St.cells(st), c))), x) == True{} : Bool})) &
-      ({Hp.V.img(x, Lg.St.cells(st), Hp.Fd(3n, Lg.St.cells(st), Hp.Fd(3n, Lg.St.cells(st), c))) == True{} : Bool} &
-       ({Hp.V.is(Hp.V.at(x, st, Hp.Fd(3n, Lg.St.cells(st), Hp.Fd(3n, Lg.St.cells(st), c)), 0n), m) == True{} : Bool} &
-        {Hp.ImgOK.within(Hp.V.cells(U32.to_nat(Lg.St.next(st)), Lg.St.cells(st), Hp.Fd(3n, Lg.St.cells(st), Hp.Fd(3n, Lg.St.cells(st), c))), x) == True{} : Bool})))) ->
-  {Hp.V.img(x, Lg.St.cells(st), Hp.Fd(3n, Lg.St.cells(st), Hp.Fd(3n, Lg.St.cells(st), c))) == True{} : Bool} &
-  ({Hp.V.is(Hp.V.at(x, st, Hp.Fd(3n, Lg.St.cells(st), Hp.Fd(3n, Lg.St.cells(st), c)), 0n), m) == True{} : Bool} &
-   {Hp.ImgOK.within(Hp.V.cells(U32.to_nat(Lg.St.next(st)), Lg.St.cells(st), Hp.Fd(3n, Lg.St.cells(st), Hp.Fd(3n, Lg.St.cells(st), c))), x) == True{} : Bool}):
-  match p:
-    case Tuple{_, q}:
-      match q:
-        case Tuple{_, rm}:
-          rm
-
-def wc.mat_aux_p(+x: Hp.Cx, +st: Cr.Cir.State, +c: U32, +k0: List<&2, Word(8n)>, +h: Bk.Term, +m: Bk.Term,
-  p: {Hp.V.img(x, Lg.St.cells(st), Hp.Fd(3n, Lg.St.cells(st), c)) == True{} : Bool} &
-     (({Hp.V.img(x, Lg.St.cells(st), Hp.Fd(2n, Lg.St.cells(st), Hp.Fd(3n, Lg.St.cells(st), c))) == True{} : Bool} &
-       ({Hp.V.is(Hp.V.at(x, st, Hp.Fd(2n, Lg.St.cells(st), Hp.Fd(3n, Lg.St.cells(st), c)), 0n), h) == True{} : Bool} &
-        {Hp.ImgOK.within(Hp.V.cells(U32.to_nat(Lg.St.next(st)), Lg.St.cells(st), Hp.Fd(2n, Lg.St.cells(st), Hp.Fd(3n, Lg.St.cells(st), c))), x) == True{} : Bool})) &
-      ({Hp.V.img(x, Lg.St.cells(st), Hp.Fd(3n, Lg.St.cells(st), Hp.Fd(3n, Lg.St.cells(st), c))) == True{} : Bool} &
-       ({Hp.V.is(Hp.V.at(x, st, Hp.Fd(3n, Lg.St.cells(st), Hp.Fd(3n, Lg.St.cells(st), c)), 0n), m) == True{} : Bool} &
-        {Hp.ImgOK.within(Hp.V.cells(U32.to_nat(Lg.St.next(st)), Lg.St.cells(st), Hp.Fd(3n, Lg.St.cells(st), Hp.Fd(3n, Lg.St.cells(st), c))), x) == True{} : Bool})))) ->
-  {Hp.V.img(x, Lg.St.cells(st), Hp.Fd(3n, Lg.St.cells(st), c)) == True{} : Bool}:
-  match p:
-    case Tuple{hp, _}:
-      hp
-
 def wc.case_lab(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +h: Bk.Term, +m: Bk.Term, +e: List<&2, A.Ag>,
   +q: Bk.Quan, +kn: Bool, ax: Bk.Term, +rest: List<&2, A.Ag>, R: Type,
   on_lab: @+j: List<&2, Word(8n)> -> @+eq: {ax == Bk.Term.Lab{j} : Bk.Term} ->
@@ -1014,19 +966,6 @@ def wc.mat_hn_h(+a: Nat, +sh: Nat, +sm: Nat, +p: Nat, +q: Nat, +n: Nat,
     N.toLe(Nat.add(a, Nat.add(mh, q)), 2n+n, hn))
   Wk.wk.fromT(Nat.is_le(Nat.add(a, Nat.add(ms, p)), 2n+n), hJ)
 
-def wc.tot_coerce_stmt(+funcs: List<&2, Cr.Cir.Func>, +in_func: Bool, +s1: Cr.Cir.Stmt, +s2: Cr.Cir.Stmt,
-  +st: Cr.Cir.State, +b: Nat, -Q: Cr.Cir.State -> Type, -H: U32 -> Cr.Cir.State -> Type,
-  +e: {s1 == s2 : Cr.Cir.Stmt}, t: Lg.Tot.go(funcs, in_func, s1, st, b, Q, H)) ->
-  Lg.Tot.go(funcs, in_func, s2, st, b, Q, H):
-  %e : Lg.Tot.go(funcs, in_func, _, st, b, Q, H)
-  t
-
-def wc.tot_coerce_state(+funcs: List<&2, Cr.Cir.Func>, +in_func: Bool, +s: Cr.Cir.Stmt,
-  +st1: Cr.Cir.State, +st2: Cr.Cir.State, +b: Nat, -Q: Cr.Cir.State -> Type, -H: U32 -> Cr.Cir.State -> Type,
-  +e: {st1 == st2 : Cr.Cir.State}, t: Lg.Tot.go(funcs, in_func, s, st2, b, Q, H)) ->
-  Lg.Tot.go(funcs, in_func, s, st1, b, Q, H):
-  %Equal.sym(Cr.Cir.State, st1, st2, e) : Lg.Tot.go(funcs, in_func, s, _, b, Q, H)
-  t
 
 def wc.then_assoc(o: Cr.Cir.Out, -k1: Cr.Cir.State -> Cr.Cir.Out, -k2: Cr.Cir.State -> Cr.Cir.Out) ->
   {Cr.Cir.exec.then(Cr.Cir.exec.then(o, k1), k2) == Cr.Cir.exec.then(o, t => Cr.Cir.exec.then(k1(t), k2)) : Cr.Cir.Out}:

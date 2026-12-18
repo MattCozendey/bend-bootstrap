@@ -310,19 +310,6 @@ def sx3.pick.f(b: Bool, -A: Type, -B: Type, +h: {b == False{} : Bool}, v: B) -> 
     case False{}:
       v
 
-def sx3.pick.te(b: Bool, -A: Type, -B: Type, +h: {b == True{} : Bool}, v: Bool.pick(Type, b, A, B)) -> A:
-  match b:
-    case True{}:
-      v
-    case False{}:
-      K.bool.ff(A, h)
-
-def sx3.pick.fe(b: Bool, -A: Type, -B: Type, +h: {b == False{} : Bool}, v: Bool.pick(Type, b, A, B)) -> B:
-  match b:
-    case True{}:
-      K.bool.tf(B, h)
-    case False{}:
-      v
 
 # a register's code is 0 exactly when the register is 0
 def sx3.nz(+v: U32, +h: {Nat.is_eq(U32.to_nat(v), 0n) == False{} : Bool}) -> {U32.is_zero(v) == False{} : Bool}:

@@ -46,13 +46,6 @@ def sb.inc_regs_len(+sp: U32, +c: U32) ->
     List.length(&2, U32, VM.CallerRegs(sp)), Mc.Mach.regs(),
     K.list.length_set(U32, VM.CallerRegs(sp), 0n, c), VM.vm.caller_regs_len(sp))
 
-def sb.inc_regs_c0(+sp: U32, +c: U32) ->
-  {List.get(&2, U32, sb.inc_regs(sp, c), 0n) == Some{c} : Maybe<&2, U32>}:
-  +hlt : {Nat.is_lt(0n, List.length(&2, U32, VM.CallerRegs(sp))) == True{} : Bool} =
-    %Equal.sym(Nat, List.length(&2, U32, VM.CallerRegs(sp)), Mc.Mach.regs(), VM.vm.caller_regs_len(sp)) :
-      {Nat.is_lt(0n, _) == True{} : Bool}
-    {==}
-  K.list.get_set(U32, VM.CallerRegs(sp), 0n, c, 0n, hlt)
 
 def sb.inc_regs_sp(+sp: U32, +c: U32) ->
   {List.get(&2, U32, sb.inc_regs(sp, c), Mc.R.sp()) == Some{sp} : Maybe<&2, U32>}:
@@ -88,120 +81,6 @@ def IncSSB(+extra: List<&2, Cr.Cir.Func>) -> Type:
   Lg.Tot.go(R.Funcs(extra), True{}, Mc.M.inc(r), st, 0n,
     s1 => IncPostSS(x, meta, nregs, st, L, rs, sp, fs, c, d, t, s1), Lg.No)
 
-# the stripped-state next and Stat facts, moved back to the real states
-def sb.next_eq_strip(+crg: List<&2, U32>, +st: Cr.Cir.State, +s1: Cr.Cir.State,
-  +h: {U32.is_eq(Lg.St.next(VM.StripStateRegs(crg, s1)), Lg.St.next(VM.StripStateRegs(crg, st))) == True{} : Bool}) ->
-  {U32.is_eq(Lg.St.next(s1), Lg.St.next(st)) == True{} : Bool}:
-  +e0 = VM.vm.u32_eq_ok(Lg.St.next(VM.StripStateRegs(crg, s1)), Lg.St.next(VM.StripStateRegs(crg, st)), h)
-  +es1 = VM.vm.strip_st_next(crg, s1)
-  +est = VM.vm.strip_st_next(crg, st)
-  +e : {Lg.St.next(s1) == Lg.St.next(st) : U32} =
-    Equal.trans(U32, Lg.St.next(s1), Lg.St.next(VM.StripStateRegs(crg, s1)), Lg.St.next(st),
-      Equal.sym(U32, Lg.St.next(VM.StripStateRegs(crg, s1)), Lg.St.next(s1), es1),
-      Equal.trans(U32, Lg.St.next(VM.StripStateRegs(crg, s1)), Lg.St.next(VM.StripStateRegs(crg, st)), Lg.St.next(st), e0, est))
-  VM.vm.u32_eq_of(Lg.St.next(s1), Lg.St.next(st), e)
-
-def sb.stat_le_strip(+crg: List<&2, U32>, +st: Cr.Cir.State, +s1: Cr.Cir.State,
-  +h: {Nat.is_le(R.Stat(VM.StripStateRegs(crg, s1)), R.Stat(VM.StripStateRegs(crg, st))) == True{} : Bool}) ->
-  {Nat.is_le(R.Stat(s1), R.Stat(st)) == True{} : Bool}:
-  +es1 = VM.vm.strip_stat(crg, s1)
-  +est = VM.vm.strip_stat(crg, st)
-  +e : {Nat.is_le(R.Stat(VM.StripStateRegs(crg, s1)), R.Stat(VM.StripStateRegs(crg, st))) ==
-    Nat.is_le(R.Stat(s1), R.Stat(st)) : Bool} =
-    Equal.trans(Bool,
-      Nat.is_le(R.Stat(VM.StripStateRegs(crg, s1)), R.Stat(VM.StripStateRegs(crg, st))),
-      Nat.is_le(R.Stat(s1), R.Stat(VM.StripStateRegs(crg, st))),
-      Nat.is_le(R.Stat(s1), R.Stat(st)),
-      Equal.cong(Nat, Bool, z => Nat.is_le(z, R.Stat(VM.StripStateRegs(crg, st))),
-        R.Stat(VM.StripStateRegs(crg, s1)), R.Stat(s1), es1),
-      Equal.cong(Nat, Bool, z => Nat.is_le(R.Stat(s1), z),
-        R.Stat(VM.StripStateRegs(crg, st)), R.Stat(st), est))
-  %e : {_ == True{} : Bool}
-  h
-
-def sb.test_one(+a: U32) -> {a == a : U32}:
-  {==}
-
-# the real-state Held/rc/all.in premise of IncSSB gives the stripped premise
-# of CgIncOk
-def sb.inc_hn(+x: Hp.Cx, +meta: Mc.Img.Trie, +crg: List<&2, U32>, +st: Cr.Cir.State, +L: List<&2, U32>,
-  +c: U32, +d: Nat, +t: Bk.Term,
-  +mp: VM.MetaPrimOk(x, meta),
-  +hv: {SS.V.held.at(x, meta, st, c, d, t) && Hp.V.in(x, st, L, c) &&
-    Hp.V.all.in(Hp.V.cells(U32.to_nat(Lg.St.next(st)), Lg.St.cells(st), c), x, st, L) == True{} : Bool}) ->
-  {Hp.V.Held(x, VM.StripStateRegs(crg, st), L, c, d, t) &&
-    Hp.V.rc(U32.to_nat(Lg.St.next(VM.StripStateRegs(crg, st))), Lg.St.cells(VM.StripStateRegs(crg, st)), c, d) &&
-    Hp.V.all.in(Hp.V.cells(U32.to_nat(Lg.St.next(VM.StripStateRegs(crg, st))),
-      Lg.St.cells(VM.StripStateRegs(crg, st)), c), x, VM.StripStateRegs(crg, st), L) == True{} : Bool}:
-  +h12 = VM.vm.and_l(SS.V.held.at(x, meta, st, c, d, t) && Hp.V.in(x, st, L, c),
-    Hp.V.all.in(Hp.V.cells(U32.to_nat(Lg.St.next(st)), Lg.St.cells(st), c), x, st, L), hv)
-  +hall = VM.vm.and_r(SS.V.held.at(x, meta, st, c, d, t) && Hp.V.in(x, st, L, c),
-    Hp.V.all.in(Hp.V.cells(U32.to_nat(Lg.St.next(st)), Lg.St.cells(st), c), x, st, L), hv)
-  +hheld = VM.vm.and_l(SS.V.held.at(x, meta, st, c, d, t), Hp.V.in(x, st, L, c), h12)
-  +hin = VM.vm.and_r(SS.V.held.at(x, meta, st, c, d, t), Hp.V.in(x, st, L, c), h12)
-  +hst = VM.vm.v_held_at.to_strip(x, meta, crg, st, c, d, t, mp, hheld)
-  +his = VM.vm.and_l(Hp.V.is(Hp.V.at(x, VM.StripStateRegs(crg, st), c, d), t),
-    Hp.V.rc(U32.to_nat(Lg.St.next(VM.StripStateRegs(crg, st))), Lg.St.cells(VM.StripStateRegs(crg, st)), c, d), hst)
-  +hrc = VM.vm.and_r(Hp.V.is(Hp.V.at(x, VM.StripStateRegs(crg, st), c, d), t),
-    Hp.V.rc(U32.to_nat(Lg.St.next(VM.StripStateRegs(crg, st))), Lg.St.cells(VM.StripStateRegs(crg, st)), c, d), hst)
-  +ein = VM.vm.strip_v_in(x, crg, st, L, c)
-  +einr = Equal.sym(Bool, Hp.V.in(x, VM.StripStateRegs(crg, st), L, c), Hp.V.in(x, st, L, c), ein)
-  +hinS : {Hp.V.in(x, VM.StripStateRegs(crg, st), L, c) == True{} : Bool} =
-    %einr : {_ == True{} : Bool}
-    hin
-  +enx = VM.vm.strip_st_next(crg, st)
-  +em = VM.vm.strip_st_cells(crg, st)
-  +enxnat = Equal.cong(U32, Nat, U32.to_nat, Lg.St.next(VM.StripStateRegs(crg, st)), Lg.St.next(st), enx)
-  +eps1 = Equal.cong(Nat, List<&2, U32>, z => Hp.V.cells(z, Lg.St.cells(VM.StripStateRegs(crg, st)), c),
-    U32.to_nat(Lg.St.next(VM.StripStateRegs(crg, st))), U32.to_nat(Lg.St.next(st)), enxnat)
-  +eps2 = Equal.cong(Cr.Cir.Cells, List<&2, U32>,
-    z => Hp.V.cells(U32.to_nat(Lg.St.next(st)), z, c),
-    Lg.St.cells(VM.StripStateRegs(crg, st)), VM.StripCells(Lg.St.cells(st)), em)
-  +eps3 = VM.vm.strip_v_cells(U32.to_nat(Lg.St.next(st)), Lg.St.cells(st), c)
-  +eps23 = Equal.trans(List<&2, U32>,
-    Hp.V.cells(U32.to_nat(Lg.St.next(st)), Lg.St.cells(VM.StripStateRegs(crg, st)), c),
-    Hp.V.cells(U32.to_nat(Lg.St.next(st)), VM.StripCells(Lg.St.cells(st)), c),
-    Hp.V.cells(U32.to_nat(Lg.St.next(st)), Lg.St.cells(st), c), eps2, eps3)
-  +eps = Equal.trans(List<&2, U32>,
-    Hp.V.cells(U32.to_nat(Lg.St.next(VM.StripStateRegs(crg, st))), Lg.St.cells(VM.StripStateRegs(crg, st)), c),
-    Hp.V.cells(U32.to_nat(Lg.St.next(st)), Lg.St.cells(VM.StripStateRegs(crg, st)), c),
-    Hp.V.cells(U32.to_nat(Lg.St.next(st)), Lg.St.cells(st), c), eps1, eps23)
-  +eall0 = VM.vm.strip_v_all_in(Hp.V.cells(U32.to_nat(Lg.St.next(VM.StripStateRegs(crg, st))),
-    Lg.St.cells(VM.StripStateRegs(crg, st)), c), x, crg, st, L)
-  +eall1 = Equal.cong(List<&2, U32>, Bool, z => Hp.V.all.in(z, x, st, L),
-    Hp.V.cells(U32.to_nat(Lg.St.next(VM.StripStateRegs(crg, st))), Lg.St.cells(VM.StripStateRegs(crg, st)), c),
-    Hp.V.cells(U32.to_nat(Lg.St.next(st)), Lg.St.cells(st), c), eps)
-  +eall = Equal.trans(Bool,
-    Hp.V.all.in(Hp.V.cells(U32.to_nat(Lg.St.next(VM.StripStateRegs(crg, st))),
-      Lg.St.cells(VM.StripStateRegs(crg, st)), c), x, VM.StripStateRegs(crg, st), L),
-    Hp.V.all.in(Hp.V.cells(U32.to_nat(Lg.St.next(VM.StripStateRegs(crg, st))),
-      Lg.St.cells(VM.StripStateRegs(crg, st)), c), x, st, L),
-    Hp.V.all.in(Hp.V.cells(U32.to_nat(Lg.St.next(st)), Lg.St.cells(st), c), x, st, L), eall0, eall1)
-  +eallr = Equal.sym(Bool,
-    Hp.V.all.in(Hp.V.cells(U32.to_nat(Lg.St.next(VM.StripStateRegs(crg, st))),
-      Lg.St.cells(VM.StripStateRegs(crg, st)), c), x, VM.StripStateRegs(crg, st), L),
-    Hp.V.all.in(Hp.V.cells(U32.to_nat(Lg.St.next(st)), Lg.St.cells(st), c), x, st, L), eall)
-  +hallS : {Hp.V.all.in(Hp.V.cells(U32.to_nat(Lg.St.next(VM.StripStateRegs(crg, st))),
-    Lg.St.cells(VM.StripStateRegs(crg, st)), c), x, VM.StripStateRegs(crg, st), L) == True{} : Bool} =
-    %eallr : {_ == True{} : Bool}
-    hall
-  +hHeld = VM.vm.and_i(Hp.V.in(x, VM.StripStateRegs(crg, st), L, c),
-    Hp.V.is(Hp.V.at(x, VM.StripStateRegs(crg, st), c, d), t), hinS, his)
-  +hHR = VM.vm.and_i(Hp.V.Held(x, VM.StripStateRegs(crg, st), L, c, d, t),
-    Hp.V.rc(U32.to_nat(Lg.St.next(VM.StripStateRegs(crg, st))), Lg.St.cells(VM.StripStateRegs(crg, st)), c, d),
-    hHeld, hrc)
-  VM.vm.and_i(Hp.V.Held(x, VM.StripStateRegs(crg, st), L, c, d, t) &&
-    Hp.V.rc(U32.to_nat(Lg.St.next(VM.StripStateRegs(crg, st))), Lg.St.cells(VM.StripStateRegs(crg, st)), c, d),
-    Hp.V.all.in(Hp.V.cells(U32.to_nat(Lg.St.next(VM.StripStateRegs(crg, st))),
-      Lg.St.cells(VM.StripStateRegs(crg, st)), c), x, VM.StripStateRegs(crg, st), L), hHR, hallS)
-
-# The room facts of CgH needed by the lift
-def sb.inc_part(+x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +st: Cr.Cir.State, +L: List<&2, U32>,
-  +rs: List<&2, Hp.Rt>, +sp: U32, +fs: List<&2, A.AF>,
-  +h: {SS.CgH(x, meta, nregs, st, L, rs, sp, fs, []) == True{} : Bool}) ->
-  {Hp.Part(x, st, L) == True{} : Bool}:
-  VM.vm.cgh_room(x, meta, nregs, st, L, rs, sp, fs, [], h,
-    {Hp.Part(x, st, L) == True{} : Bool}, hp => _ => _ => hp)
 
 def sb.inc_hnr(+x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +st: Cr.Cir.State, +L: List<&2, U32>,
   +rs: List<&2, Hp.Rt>, +sp: U32, +fs: List<&2, A.AF>,
@@ -210,19 +89,6 @@ def sb.inc_hnr(+x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +st: Cr.Cir.State, +L
   VM.vm.cgh_room(x, meta, nregs, st, L, rs, sp, fs, [], h,
     {Nat.is_le(nregs, Lg.St.nregs(st)) == True{} : Bool}, _ => hnr => _ => hnr)
 
-def sb.inc_imfi(+x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +st: Cr.Cir.State, +L: List<&2, U32>,
-  +rs: List<&2, Hp.Rt>, +sp: U32, +fs: List<&2, A.AF>,
-  +h: {SS.CgH(x, meta, nregs, st, L, rs, sp, fs, []) == True{} : Bool}) ->
-  {U32.is_lt(Hp.Cx.im(x), Hp.Cx.fi(x)) == True{} : Bool}:
-  VM.vm.cgh_room(x, meta, nregs, st, L, rs, sp, fs, [], h,
-    {U32.is_lt(Hp.Cx.im(x), Hp.Cx.fi(x)) == True{} : Bool}, _ => _ => himfi => himfi)
-
-def sb.img_post(+x: Hp.Cx, +st: Cr.Cir.State, z: Cr.Cir.State) -> Type:
-  {I.ImgOK.agree(x, Lg.St.cells(st), Lg.St.cells(z)) == True{} : Bool}
-
-# the real proof of CgIncOk from the VM law R.inc.spec
-def sb.inc_cg_ok(+extra: List<&2, Cr.Cir.Func>, hlaw: VM.VmIncLaw(R.Funcs(extra))) -> VM.CgIncOk(R.Funcs(extra)):
-  VM.vm.inc.cg_ok(R.Funcs(extra), hlaw)
 
 # =============================================================================
 # 2. The CgH form of R.dec.spec (sem_expr.DecSS, plus MetaPrimOk and

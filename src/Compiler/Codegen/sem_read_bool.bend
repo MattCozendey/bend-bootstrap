@@ -30,8 +30,6 @@ import ./sem_vm_dec.bend as VD
 import ./sem_vm_make.bend as VMK
 import ./sem_prims.bend as SP
 
-def rb.file() -> Unit:
-  Unit{}
 
 # read_bool runs the same inside a helper function
 def rb.flip(+f: Nat, +funcs: List<&2, Cr.Cir.Func>, +r: Nat, +dst: Nat, +st: Cr.Cir.State) ->

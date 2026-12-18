@@ -1357,23 +1357,6 @@ def LiveVarsOk(es: List<&2, EnvItem>, +t: Bk.Term, +d: Nat) -> Bool:
     case Con{EnvItem{_, live, _}, rest}:
       (live || Bool.not(Cg.Cg.free_in(t, d))) && LiveVarsOk(rest, t, 1n+d)
 
-# scrutinee item (syntactic Scrut paired with the live value term it denotes)
-type ScrutItem is Data:
-  ScrutItem{s: Cg.Cg.Scrut, val: Bk.Term}
-
-def ScrutItems.scruts(ss: List<&2, ScrutItem>) -> List<&2, Cg.Cg.Scrut>:
-  match ss:
-    case Nil{}:
-      Nil{}
-    case Con{ScrutItem{s, _}, rest}:
-      Con{s, ScrutItems.scruts(rest)}
-
-def ScrutItems.args(ss: List<&2, ScrutItem>) -> List<&2, El.Arg>:
-  match ss:
-    case Nil{}:
-      Nil{}
-    case Con{ScrutItem{_, v}, rest}:
-      Con{El.Arg{Bk.Quan.Q1{}, v}, ScrutItems.args(rest)}
 
 def ScrutValOk.con_tail(
   m_vt: Maybe<&2, Bk.Term>, +ds: List<&2, Bk.Def>, +st: Cr.Cir.State, +ct: U32, +v: Bk.Term
@@ -1448,13 +1431,6 @@ def ScrutValOk(+x: Hp.Cx, +meta: Mc.Img.Trie, +k: Nat, +nr: Nat, +st: Cr.Cir.Sta
         U32.is_eq(Hp.Tg(m, c), Mc.T.word()) && Hp.V.word.ok(w, bits) && U32.is_le(sh, w) &&
         C.Term.is_eq(v, Hp.V.word(U32.to_nat(U32.sub(w, sh)), U32.shrn(bits, U32.to_nat(sh))))
 
-def ScrutsOk(+x: Hp.Cx, +meta: Mc.Img.Trie, +k: Nat, +nr: Nat, +st: Cr.Cir.State, +L: List<&2, U32>,
-  ss: List<&2, ScrutItem>) -> Bool:
-  match ss:
-    case Nil{}:
-      True{}
-    case Con{ScrutItem{s, v}, rest}:
-      ScrutValOk(x, meta, k, nr, st, L, s, v) && ScrutsOk(x, meta, k, nr, st, L, rest)
 
 # drop the first n elements of a list (for remaining unconsumed params p_{next_p}..p_{ar-1})
 def ArgsDrop(n: Nat, xs: List<&2, El.Arg>) -> List<&2, El.Arg>:
@@ -1793,9 +1769,6 @@ def LoopRefOk(+loop_in: Bool, +ctx: Cg.Cg.Ctx) -> Bool:
     case Cg.Cg.Ctx{sk, _, _, _, _, _, _, rc, _, _, _}:
       Bool.not(loop_in) || U32.is_ne(Mc.Img.trie.find(rc, sk), 0)
 
-# Semantic target term of a Cg.tree state: t under env_ts applied to scruts ++ remaining params
-def TreeTarget(t: Bk.Term, +env_ts: List<&2, Bk.Term>, ss: List<&2, ScrutItem>, rem_p: List<&2, El.Arg>) -> Bk.Term:
-  El.Term.spine(List.append(&2, El.Arg, ScrutItems.args(ss), rem_p), El.Term.subst(t, env_ts, 0n))
 
 # 5. Compilation context invariant (CtxOk) & dispatch contract (DispatchOk)
 # -------------------------------------------------------------------------
@@ -1977,10 +1950,3 @@ def Q2Mask.of_val(+ds: List<&2, Bk.Def>, args: List<&2, Cg.Cg.Arg>, vargs: List<
       K.bool.ff({Cg.Cg.args_q2mask(Con{Cg.Cg.Arg{aq, at}, ar2}, i, acc) == Q2Mask(Nil{}, i, acc) : U32},
         (%ValArgsOk.con_nil(ds, aq, at, ar2) : {_ == True{} : Bool}; h))
 
-# the loop register value of Cg.ref_call.self is LoopOk for the semantic args
-def LoopOk.of_call(+ds: List<&2, Bk.Def>, +args: List<&2, Cg.Cg.Arg>, +vargs: List<&2, El.Arg>,
-  +hv: {ValArgsOk(ds, args, vargs) == True{} : Bool},
-  +hl: {Nat.is_le(List.length(&2, El.Arg, vargs), 4n) == True{} : Bool}) ->
-  {LoopOk(True{}, U32.or(1, U32.shln(Cg.Cg.args_q2mask(args, 0n, 0), 1n)), vargs) == True{} : Bool}:
-  %Equal.sym(U32, Cg.Cg.args_q2mask(args, 0n, 0), Q2Mask(vargs, 0n, 0), Q2Mask.of_val(ds, args, vargs, 0n, 0, hv)) : {LoopOk(True{}, U32.or(1, U32.shln(_, 1n)), vargs) == True{} : Bool}
-  LoopOk.init(vargs, hl)

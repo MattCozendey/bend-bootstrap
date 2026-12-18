@@ -31,8 +31,6 @@ import ./sem_vm_make.bend as VMK
 import ./sem_prims.bend as SP
 import ./sem_read_bool.bend as RB
 
-def epn.file() -> Unit:
-  Unit{}
 
 # Section 1: the scratch registers and their writes
 # -------------------------------------------------

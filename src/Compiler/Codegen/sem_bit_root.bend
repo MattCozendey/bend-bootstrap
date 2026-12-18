@@ -415,12 +415,6 @@ def sbr.MBS(r: Maybe<&2, Bk.Term>) -> Bool:
     case None{}:
       False{}
 
-def sbr.bs_bit(b: Bool) -> {sbr.BS(Pg.Program.bit(b)) == True{} : Bool}:
-  match b:
-    case True{}:
-      {==}
-    case False{}:
-      {==}
 
 def sbr.bs_nat(n: Nat) -> {sbr.BS(Hp.V.nat(n)) == False{} : Bool}:
   match n:

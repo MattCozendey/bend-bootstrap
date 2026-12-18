@@ -102,16 +102,6 @@ def img.bool.beq_refl(a: Bool) -> {Hp.V.beq(a, a) == True{} : Bool}:
 def img.nat.le_succ_inv(a: Nat, b: Nat, h: N.Le(1n+a, 1n+b)) -> N.Le(a, b):
   h
 
-def img.nat.le_add_l(+a: Nat, +b: Nat, +c: Nat, h: N.Le(a, b)) -> N.Le(Nat.add(a, c), Nat.add(b, c)):
-  match a b:
-    case 0n 0n:
-      N.le_refl(c)
-    case 0n 1n+bp:
-      N.le_trans(c, Nat.add(bp, c), 1n+Nat.add(bp, c), img.nat.le_add_l(0n, bp, c, N.le_zero(bp)), N.le_succ(Nat.add(bp, c), Nat.add(bp, c), N.le_refl(Nat.add(bp, c))))
-    case 1n+ap 0n:
-      Empty.absurd(N.Le(1n+Nat.add(ap, c), c), h)
-    case 1n+ap 1n+bp:
-      img.nat.le_add_l(ap, bp, c, h)
 
 def img.nat.add_sub(a: Nat, b: Nat, h: N.Le(b, a)) -> {Nat.add(b, Nat.sub(a, b)) == a : Nat}:
   match a b:
@@ -134,16 +124,6 @@ def img.nat.sub_zero(a: Nat, b: Nat, h: N.Le(a, b)) -> {Nat.sub(a, b) == 0n : Na
     case 1n+ap 1n+bp:
       img.nat.sub_zero(ap, bp, h)
 
-def img.nat.le_bool(a: Nat, b: Nat, h: N.Le(a, b)) -> {Nat.is_le(a, b) == True{} : Bool}:
-  match a b:
-    case 0n 0n:
-      {==}
-    case 0n 1n+_:
-      {==}
-    case 1n+ap 0n:
-      Empty.absurd({False{} == True{} : Bool}, h)
-    case 1n+ap 1n+bp:
-      img.nat.le_bool(ap, bp, h)
 
 def img.nat.le_of_t(a: Nat, b: Nat, +h: {Nat.is_le(a, b) == True{} : Bool}) -> N.Le(a, b):
   match a b:
@@ -4405,8 +4385,6 @@ def st.tr.get.put_at.other(+k1: List<&2, Word(8n)>, +k2: List<&2, Word(8n)>, +t:
   {Mc.Img.trie.get(k2, Mc.Img.trie.put_at(5n, Mc.Img.hash(k1, 5381), t, k1, v)) == Mc.Img.trie.get(k2, t) : Maybe<&2, U32>}:
   st.tr.at.put_at.other(5n, Mc.Img.hash(k1, 5381), Mc.Img.hash(k2, 5381), t, k1, k2, v, hb)
 
-def st.tr.get.none(+k: List<&2, Word(8n)>) -> {Mc.Img.trie.get(k, Mc.Img.Trie.none{}) == None{} : Maybe<&2, U32>}:
-  {==}
 
 def st.tr.maybe.of(r: Maybe<&2, U32>, d: U32) -> U32:
   match r:
@@ -5155,9 +5133,6 @@ def st.in.sub(xs: List<&2, List<&2, Word(8n)>>, ks: List<&2, List<&2, Word(8n)>>
   @+k: List<&2, Word(8n)> -> {st.tr.first(xs, k) == Some{k} : Maybe<&2, List<&2, Word(8n)>>} ->
     {st.tr.first(ks, k) == Some{k} : Maybe<&2, List<&2, Word(8n)>>}
 
-def st.in.comp(+xs: List<&2, List<&2, Word(8n)>>, +ys: List<&2, List<&2, Word(8n)>>, +zs: List<&2, List<&2, Word(8n)>>,
-  f: st.in.sub(xs, ys), g: st.in.sub(ys, zs)) -> st.in.sub(xs, zs):
-  +k => h => g(k, f(k, h))
 
 def st.in.hd(+n: List<&2, Word(8n)>, +xs: List<&2, List<&2, Word(8n)>>) ->
   {st.tr.first(Con{n, xs}, n) == Some{n} : Maybe<&2, List<&2, Word(8n)>>}:
@@ -5176,108 +5151,6 @@ def st.in.tl(+n: List<&2, Word(8n)>, +xs: List<&2, List<&2, Word(8n)>>) -> st.in
           st.tr.pick.false(Maybe<&2, List<&2, Word(8n)>>, Sd.Name.is_eq(n, k), Some{n}, st.tr.first(xs, k), hb),
           h))
 
-def st.in.known(+xs: List<&2, List<&2, Word(8n)>>) -> st.in.sub(xs, Mc.Img.known(xs)):
-  +k => h =>
-    +l1 = {Con{Mc.Img.name.gt(), xs} : List<&2, List<&2, Word(8n)>>}
-    +l2 = {Con{Mc.Img.name.eq(), l1} : List<&2, List<&2, Word(8n)>>}
-    +l3 = {Con{Mc.Img.name.lt(), l2} : List<&2, List<&2, Word(8n)>>}
-    +l4 = {Con{Mc.Img.name.succ(), l3} : List<&2, List<&2, Word(8n)>>}
-    +l5 = {Con{Mc.Img.name.zero(), l4} : List<&2, List<&2, Word(8n)>>}
-    +l6 = {Con{Mc.Img.name.u32(), l5} : List<&2, List<&2, Word(8n)>>}
-    +l7 = {Con{Pg.Program.name.main(), l6} : List<&2, List<&2, Word(8n)>>}
-    +l8 = {Con{El.Quan.name(Bk.Quan.Q2{}), l7} : List<&2, List<&2, Word(8n)>>}
-    +l9 = {Con{El.Quan.name(Bk.Quan.Q1{}), l8} : List<&2, List<&2, Word(8n)>>}
-    +l10 = {Con{El.Quan.name(Bk.Quan.Q0{}), l9} : List<&2, List<&2, Word(8n)>>}
-    +l11 = {Con{Pg.Program.name.false(), l10} : List<&2, List<&2, Word(8n)>>}
-    +l12 = {Con{Pg.Program.name.true(), l11} : List<&2, List<&2, Word(8n)>>}
-    +l13 = {Con{Pg.Program.name.wcon(), l12} : List<&2, List<&2, Word(8n)>>}
-    +l14 = {Con{Pg.Program.name.wnil(), l13} : List<&2, List<&2, Word(8n)>>}
-    +l15 = {Con{Pg.Program.name.con(), l14} : List<&2, List<&2, Word(8n)>>}
-    +l16 = {Con{Pg.Program.name.nil(), l15} : List<&2, List<&2, Word(8n)>>}
-    +h1 = st.in.tl(Mc.Img.name.gt(), xs)(k, h)
-    +h2 = st.in.tl(Mc.Img.name.eq(), l1)(k, h1)
-    +h3 = st.in.tl(Mc.Img.name.lt(), l2)(k, h2)
-    +h4 = st.in.tl(Mc.Img.name.succ(), l3)(k, h3)
-    +h5 = st.in.tl(Mc.Img.name.zero(), l4)(k, h4)
-    +h6 = st.in.tl(Mc.Img.name.u32(), l5)(k, h5)
-    +h7 = st.in.tl(Pg.Program.name.main(), l6)(k, h6)
-    +h8 = st.in.tl(El.Quan.name(Bk.Quan.Q2{}), l7)(k, h7)
-    +h9 = st.in.tl(El.Quan.name(Bk.Quan.Q1{}), l8)(k, h8)
-    +h10 = st.in.tl(El.Quan.name(Bk.Quan.Q0{}), l9)(k, h9)
-    +h11 = st.in.tl(Pg.Program.name.false(), l10)(k, h10)
-    +h12 = st.in.tl(Pg.Program.name.true(), l11)(k, h11)
-    +h13 = st.in.tl(Pg.Program.name.wcon(), l12)(k, h12)
-    +h14 = st.in.tl(Pg.Program.name.wnil(), l13)(k, h13)
-    +h15 = st.in.tl(Pg.Program.name.con(), l14)(k, h14)
-    +h16 = st.in.tl(Pg.Program.name.nil(), l15)(k, h15)
-    st.in.tl(Pg.Program.name.unit(), l16)(k, h16)
-
-def st.in.names.tup(m: Maybe<&2, Cr.Cir.Cell>, +acc: List<&2, List<&2, Word(8n)>>,
-  -more: List<&2, List<&2, Word(8n)>> -> List<&2, List<&2, Word(8n)>>,
-  hm: st.in.sub(acc, more(acc))) -> st.in.sub(acc, Mc.Img.names.tup(m, acc, more)):
-  match m:
-    case Some{_}:
-      +k => h => h
-    case None{}:
-      hm
-
-def st.in.names(+t: Bk.Term, +acc: List<&2, List<&2, Word(8n)>>) -> st.in.sub(acc, Mc.Img.names(t, acc)):
-  match t:
-    case Bk.Term.Var{_}:
-      +k => h => h
-    case Bk.Term.Ref{_}:
-      +k => h => h
-    case Bk.Term.Ann{+x, +T}:
-      st.in.comp(acc, Mc.Img.names(T, acc), Mc.Img.names(x, Mc.Img.names(T, acc)),
-        st.in.names(T, acc), st.in.names(x, Mc.Img.names(T, acc)))
-    case Bk.Term.Let{_, +v, +f}:
-      st.in.comp(acc, Mc.Img.names(f, acc), Mc.Img.names(v, Mc.Img.names(f, acc)),
-        st.in.names(f, acc), st.in.names(v, Mc.Img.names(f, acc)))
-    case Bk.Term.Typ{+q}:
-      st.in.names(q, acc)
-    case Bk.Term.Min{+a, +b}:
-      st.in.comp(acc, Mc.Img.names(b, acc), Mc.Img.names(a, Mc.Img.names(b, acc)),
-        st.in.names(b, acc), st.in.names(a, Mc.Img.names(b, acc)))
-    case Bk.Term.All{_, +A, +B}:
-      st.in.comp(acc, Mc.Img.names(B, acc), Mc.Img.names(A, Mc.Img.names(B, acc)),
-        st.in.names(B, acc), st.in.names(A, Mc.Img.names(B, acc)))
-    case Bk.Term.Lam{_, +f}:
-      st.in.names(f, acc)
-    case Bk.Term.App{_, +f, +x}:
-      st.in.comp(acc, Mc.Img.names(x, acc), Mc.Img.names(f, Mc.Img.names(x, acc)),
-        st.in.names(x, acc), st.in.names(f, Mc.Img.names(x, acc)))
-    case Bk.Term.Sig{_, +A, +B}:
-      st.in.comp(acc, Mc.Img.names(B, acc), Mc.Img.names(A, Mc.Img.names(B, acc)),
-        st.in.names(B, acc), st.in.names(A, Mc.Img.names(B, acc)))
-    case Bk.Term.Tup{+q, +a, +b}:
-      st.in.names.tup(Mc.Img.fold(Bk.Term.Tup{q, a, b}), acc, ac => Mc.Img.names(a, Mc.Img.names(b, ac)),
-        st.in.comp(acc, Mc.Img.names(b, acc), Mc.Img.names(a, Mc.Img.names(b, acc)),
-          st.in.names(b, acc), st.in.names(a, Mc.Img.names(b, acc))))
-    case Bk.Term.Prj{+h}:
-      st.in.names(h, acc)
-    case Bk.Term.Enu{_}:
-      +k => h => h
-    case Bk.Term.Lab{+k}:
-      st.in.tl(k, acc)
-    case Bk.Term.Mat{+k, +h, +m}:
-      st.in.comp(acc, Mc.Img.names(h, Mc.Img.names(m, acc)), Con{k, Mc.Img.names(h, Mc.Img.names(m, acc))},
-        st.in.comp(acc, Mc.Img.names(m, acc), Mc.Img.names(h, Mc.Img.names(m, acc)),
-          st.in.names(m, acc), st.in.names(h, Mc.Img.names(m, acc))),
-        st.in.tl(k, Mc.Img.names(h, Mc.Img.names(m, acc))))
-    case Bk.Term.Efq{}:
-      +k => h => h
-    case Bk.Term.Eql{+a, +b, +T}:
-      st.in.comp(acc, Mc.Img.names(b, Mc.Img.names(T, acc)), Mc.Img.names(a, Mc.Img.names(b, Mc.Img.names(T, acc))),
-        st.in.comp(acc, Mc.Img.names(T, acc), Mc.Img.names(b, Mc.Img.names(T, acc)),
-          st.in.names(T, acc), st.in.names(b, Mc.Img.names(T, acc))),
-        st.in.names(a, Mc.Img.names(b, Mc.Img.names(T, acc))))
-    case Bk.Term.Rfl{}:
-      +k => h => h
-    case Bk.Term.Rwt{+e, +P, +f}:
-      st.in.comp(acc, Mc.Img.names(P, Mc.Img.names(f, acc)), Mc.Img.names(e, Mc.Img.names(P, Mc.Img.names(f, acc))),
-        st.in.comp(acc, Mc.Img.names(f, acc), Mc.Img.names(P, Mc.Img.names(f, acc)),
-          st.in.names(f, acc), st.in.names(P, Mc.Img.names(f, acc))),
-        st.in.names(e, Mc.Img.names(P, Mc.Img.names(f, acc))))
 
 # Length of Mc.Img.known(Mc.Img.names.defs(ds)) <= List.length(Mc.Img.cells(ds)) < 2^26
 

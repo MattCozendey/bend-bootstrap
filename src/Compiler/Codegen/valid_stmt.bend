@@ -150,17 +150,6 @@ def nat_sub1_le(+rem: Nat, +d: Nat, +hd: N.Le(1n, d), +h: N.Le(rem, d)) -> N.Le(
       %Equal.sym(Nat, Nat.sub(p, 0n), p, nat_sub_zero(p)) : N.Le(1n+_, d)
       h
 
-def list_get.app_l(-A: Data, xs: List<&2, A>, +ys: List<&2, A>, +i: Nat, +x: A,
-  +h: {List.get(&2, A, xs, i) == Some{x} : Maybe<&2, A>}
-) -> {List.get(&2, A, List.append(&2, A, xs, ys), i) == Some{x} : Maybe<&2, A>}:
-  match xs i:
-    case Nil{} _:
-      P.ft({List.get(&2, A, ys, i) == Some{x} : Maybe<&2, A>},
-        Equal.cong(Maybe<&2, A>, Bool, m => Maybe.is_some(&2, A, m), None{}, Some{x}, h))
-    case Con{a, rest} 0n:
-      h
-    case Con{a, rest} 1n+p:
-      list_get.app_l(A, rest, ys, p, x, h)
 
 # Monotonicity of V.ok.* in regs and depth
 # ----------------------------------------
@@ -655,12 +644,6 @@ def ok.e_data_of(+a: Cr.Cir.Expr, +b: Cr.Cir.Expr, +q: Cr.Cir.Expr, +R: Nat,
         ha, P.and.both(V.ok.expr.in(True{}, q, R), True{}, hq, {==}))),
     {==})
 
-def ok.e_header(+k: U32, +q: Cr.Cir.Expr, +fl: Cr.Cir.Expr, +R: Nat,
-  +hq: {V.ok.expr.in(True{}, q, R) == True{} : Bool},
-  +hf: {V.ok.expr.in(True{}, fl, R) == True{} : Bool}
-) -> {V.ok.expr.in(True{}, Mc.M.header(k, q, fl), R) == True{} : Bool}:
-  P.and.both(V.ok.expr.in(True{}, Mc.M.shl(q, Mc.M.c(6)), R), V.ok.expr.in(True{}, fl, R),
-    P.and.both(V.ok.expr.in(True{}, q, R), True{}, hq, {==}), hf)
 
 def ok.e_tag(+e: Cr.Cir.Expr, +R: Nat, +he: {V.ok.expr.in(True{}, e, R) == True{} : Bool}) ->
   {V.ok.expr.in(True{}, Mc.M.tag(e), R) == True{} : Bool}:

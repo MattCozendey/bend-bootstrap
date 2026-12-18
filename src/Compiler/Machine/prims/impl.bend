@@ -2001,12 +2001,6 @@ def e.callWalk_head(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +b: Bk.Term, 
 # Steps / Steps0 combinators
 # --------------------------
 
-def e.add_succ_r(n: Nat, m: Nat) -> {Nat.add(n, 1n+m) == 1n+Nat.add(n, m) : Nat}:
-  match n:
-    case 0n:
-      {==}
-    case 1n+p:
-      Equal.cong(Nat, Nat, z => 1n+z, Nat.add(p, 1n+m), 1n+Nat.add(p, m), e.add_succ_r(p, m))
 
 def e.run_none(m: Nat, +ds: List<&2, Bk.Def>) -> {El.Eval.run(m, ds, None{}) == None{} : Maybe<Bk.Term>}:
   match m:
@@ -2084,21 +2078,6 @@ def e.steps.trans0(+ds: List<&2, Bk.Def>, +a: Bk.Term, +b: Bk.Term, +c: Bk.Term,
           Equal.cong(Maybe<Bk.Term>, Maybe<Bk.Term>, r => El.Eval.run(m, ds, r), El.Eval.run(1n+k, ds, Some{a}), Some{b}, e1),
           e2)))))
 
-def e.steps.trans0_r(+ds: List<&2, Bk.Def>, +a: Bk.Term, +b: Bk.Term, +c: Bk.Term,
-  h1: Pr.Steps0(ds, a, b), h2: Pr.Steps(ds, b, c)) -> Pr.Steps(ds, a, c):
-  e.steps0_elim(ds, a, b, Pr.Steps(ds, a, c), h1, n => e1 =>
-    e.steps_elim(ds, b, c, Pr.Steps(ds, a, c), h2, m => e2 =>
-      (Nat.add(n, m), Equal.trans(Maybe<Bk.Term>, El.Eval.run(1n+Nat.add(n, m), ds, Some{a}),
-        El.Eval.run(Nat.add(n, 1n+m), ds, Some{a}), Some{c},
-        Equal.cong(Nat, Maybe<Bk.Term>, j => El.Eval.run(j, ds, Some{a}), 1n+Nat.add(n, m), Nat.add(n, 1n+m),
-          Equal.sym(Nat, Nat.add(n, 1n+m), 1n+Nat.add(n, m), e.add_succ_r(n, m))),
-        Equal.trans(Maybe<Bk.Term>, El.Eval.run(Nat.add(n, 1n+m), ds, Some{a}),
-          El.Eval.run(1n+m, ds, El.Eval.run(n, ds, Some{a})), Some{c},
-          e.run_add(n, 1n+m, ds, Some{a}),
-          Equal.trans(Maybe<Bk.Term>, El.Eval.run(1n+m, ds, El.Eval.run(n, ds, Some{a})),
-            El.Eval.run(1n+m, ds, Some{b}), Some{c},
-            Equal.cong(Maybe<Bk.Term>, Maybe<Bk.Term>, r => El.Eval.run(1n+m, ds, r), El.Eval.run(n, ds, Some{a}), Some{b}, e1),
-            e2))))))
 
 def e.steps.step_then(+ds: List<&2, Bk.Def>, +a: Bk.Term, +b: Bk.Term, +c: Bk.Term,
   +h1: {El.Eval.step(ds, a) == Some{b} : Maybe<Bk.Term>}, h2: Pr.Steps0(ds, b, c)) -> Pr.Steps(ds, a, c):
@@ -2121,8 +2100,6 @@ def e.val_elim(-ds: List<&2, Bk.Def>, -t: Bk.Term, -G: Type, h: Pr.IsVal(ds, t),
   p.eq_bang(Maybe<Bk.Term>, El.Eval.step(ds, t), None{}, G, hs)(hs2 =>
     p.eq_bang(Bool, El.Eval.vals(ds, t, False{}), True{}, G, hv)(hv2 => f(hs2, hv2)))
 
-def e.val_dup(+ds: List<&2, Bk.Def>, +t: Bk.Term, h: Pr.IsVal(ds, t)) -> Pr.IsVal(ds, t) & Pr.IsVal(ds, t):
-  e.val_elim(ds, t, Pr.IsVal(ds, t) & Pr.IsVal(ds, t), h, hs => hv => ((hs, hv), (hs, hv)))
 
 def e.val.lab(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>) -> Pr.IsVal(ds, Bk.Term.Lab{k}):
   ({==}, {==})
@@ -2248,9 +2225,6 @@ def e.data.u32(+u: U32) -> {El.Term.is_data(Pr.T.u32(u)) == True{} : Bool}:
 # Step & Steps0 congruence lemmas
 # -------------------------------
 
-def e.step.ann(+ds: List<&2, Bk.Def>, +x: Bk.Term, +T: Bk.Term) ->
-  {El.Eval.step(ds, Bk.Term.Ann{x, T}) == Some{x} : Maybe<Bk.Term>}:
-  {==}
 
 def e.maybe_term_elim(-G: Type, m: Maybe<Bk.Term>,
   on_n: @+e: {m == None{} : Maybe<Bk.Term>} -> G,
@@ -2882,17 +2856,6 @@ def e.walk.m_u32_2(+h: Bk.Term, +e: List<&2, Bk.Term>, q: Bk.Quan, +w: Word(32n)
         {El.Eval.walk.if(_, El.Eval.walk(h, Con{Pr.T.word(32n, w), e}, rest)) == El.Eval.walk(h, Con{Pr.T.word(32n, w), e}, rest) : Maybe<Maybe<Bk.Term>>}
       {==}
 
-def e.walk.m_wcon(+h: Bk.Term, +e: List<&2, Bk.Term>, q: Bk.Quan, +n: Nat, +b: Bool, +r: Word(n), +rest: List<&2, El.Arg>,
-  +hq: {El.Quan.live(q) == True{} : Bool}) ->
-  {El.Eval.walk(Mc.Pt.m_wcon(h), e, Con{El.Arg{q, Pr.T.word(1n+n, WCon{b, r})}, rest}) ==
-    El.Eval.walk(h, Con{Pr.T.word(n, r), Con{Pr.T.bool(b), e}}, rest) : Maybe<Maybe<Bk.Term>>}:
-  match q:
-    case Bk.Quan.Q0{}:
-      K.bool.ff({El.Eval.walk(Mc.Pt.m_wcon(h), e, Con{El.Arg{Bk.Quan.Q0{}, Pr.T.word(1n+n, WCon{b, r})}, rest}) == El.Eval.walk(h, Con{Pr.T.word(n, r), Con{Pr.T.bool(b), e}}, rest) : Maybe<Maybe<Bk.Term>>}, hq)
-    case Bk.Quan.Q1{}:
-      {==}
-    case Bk.Quan.Q2{}:
-      {==}
 
 def e.walk.m_wcon2(+h: Bk.Term, +e: List<&2, Bk.Term>, q: Bk.Quan, +n: Nat, +b: Bool, +r: Word(n), +rest: List<&2, El.Arg>,
   +hq: {El.Quan.live(q) == True{} : Bool}) ->

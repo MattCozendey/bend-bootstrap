@@ -1318,37 +1318,6 @@ def compile.ok.sym(
 # Top-level ok.stmt, ok.funcs, and valid.module
 # ---------------------------------------------
 
-def compile_ok.stmt(+T10: U32, +L: U32, +funcs: List<&2, Cr.Cir.Func>, h: CompileOk(T10, L, funcs)) ->
-  {V.ok.stmt.with(funcs, Mc.Mach.code(), Mc.Mach.regs()) == True{} : Bool}:
-  (hokp, _) = h
-  hokp
-
-def compile_ok.funcs(+T10: U32, +L: U32, +funcs: List<&2, Cr.Cir.Func>, h: CompileOk(T10, L, funcs)) ->
-  {V.ok.funcs(funcs, funcs) == True{} : Bool}:
-  (_, (hokf, _)) = h
-  hokf
-
-def cg.ok.stmt.sym(
-  +ds: List<&2, Bk.Def>, +u: Nat, +T10: U32, +L: U32, +E: U32, +S16: U32,
-  +hb: BigOk(u, T10, L, E, S16)
-) -> {V.ok.stmt.with(S.Result.funcs(C.Cg.compile(ds)), Mc.Mach.code(), Mc.Mach.regs()) == True{} : Bool}:
-  compile_ok.stmt(T10, L, S.Result.funcs(C.Cg.compile(ds)), compile.ok.sym(ds, u, T10, L, E, S16, hb))
-
-def cg.ok.funcs.sym(
-  +ds: List<&2, Bk.Def>, +u: Nat, +T10: U32, +L: U32, +E: U32, +S16: U32,
-  +hb: BigOk(u, T10, L, E, S16)
-) -> {V.ok.funcs(S.Result.funcs(C.Cg.compile(ds)), S.Result.funcs(C.Cg.compile(ds))) == True{} : Bool}:
-  compile_ok.funcs(T10, L, S.Result.funcs(C.Cg.compile(ds)), compile.ok.sym(ds, u, T10, L, E, S16, hb))
-
-def cg.ok.stmt(+ds: List<&2, Bk.Def>) ->
-  {V.ok.stmt.with(S.Result.funcs(C.Cg.compile(ds)), Mc.Mach.code(), Mc.Mach.regs()) == True{} : Bool}:
-  cg.ok.stmt.sym(ds, 1n, 1024, 8000, 8192, 65536,
-    ({==}, ({==}, (val_1024(), ({==}, ({==}, (val_8192(), N.val_65536())))))))
-
-def cg.ok.funcs(+ds: List<&2, Bk.Def>) ->
-  {V.ok.funcs(S.Result.funcs(C.Cg.compile(ds)), S.Result.funcs(C.Cg.compile(ds))) == True{} : Bool}:
-  cg.ok.funcs.sym(ds, 1n, 1024, 8000, 8192, 65536,
-    ({==}, ({==}, (val_1024(), ({==}, ({==}, (val_8192(), N.val_65536())))))))
 
 def cg.valid.module.of(
   +funcs: List<&2, Cr.Cir.Func>, +cells: List<&2, Cr.Cir.Cell>,

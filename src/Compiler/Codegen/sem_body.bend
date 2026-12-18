@@ -215,9 +215,6 @@ def sb.seen.step.ne(
   (hg1, (hb1, Equal.trans(U32, Mc.Img.ref(SL.sl.es(ds), k), Mc.Img.ref(Mc.Img.defs(Con{Bk.Def{k0, T0, v0, o0}, rds}, a), k),
     Mc.Img.ref(Mc.Img.defs(rds, upto), k), hr, er)))
 
-def sb.fst3(-A: Type, -B: Type, -C: Type, p: A & B & C) -> A:
-  (x, _) = p
-  x
 
 def sb.snd3(-A: Type, -B: Type, -C: Type, p: A & B & C) -> B:
   (_, q) = p

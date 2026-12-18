@@ -68,13 +68,6 @@ def wfw.tag_is(+x: Hp.Cx, +S: Cr.Cir.State, +c: U32, +t: Bk.Term, +kk: U32,
     Equal.trans(U32, Hp.V.tag.of(Hp.Tg(Lg.St.cells(S), c)), Hp.V.tag.of(kk), kk,
       Equal.cong(U32, U32, z => Hp.V.tag.of(z), Hp.Tg(Lg.St.cells(S), c), kk, htg), hk))
 
-def wfw.lam_qn(+x: Hp.Cx, +S: Cr.Cir.State, +c: U32, +p: Bk.Quan, +f: Bk.Term,
-  +hat: {Hp.V.is(Hp.V.at(x, S, c, 0n), Bk.Term.Lam{p, f}) == True{} : Bool}) ->
-  {Hp.Qn(Lg.St.cells(S), c) == Mc.Img.quan(p) : U32}:
-  Wk.wk.u32_eq_ok(Hp.Qn(Lg.St.cells(S), c), Mc.Img.quan(p),
-    Wk.wk.chk_q(x, Lg.St.cells(S), c, 0n, Bk.Term.Lam{p, f},
-      Hp.view.chk(U32.to_nat(Lg.St.next(S)), x, Lg.St.cells(S), c, 0n, Bk.Term.Lam{p, f},
-        Wk.wk.v_is_some(Hp.V.at(x, S, c, 0n), Bk.Term.Lam{p, f}, hat))))
 
 # AM steps
 # --------
@@ -124,107 +117,6 @@ def wfw.am_lam(+ds: List<&2, Bk.Def>, +p: Bk.Quan, +f: Bk.Term, +e: List<&2, A.A
     {A.AM.walk.if(_, A.AM.walk(ds, f, Con{A.Ag{q, k, x0}, e}, rest)) == A.AM.walk(ds, f, Con{A.Ag{q, k, x0}, e}, rest) : A.AW}
   {==}
 
-def wfw.binds(p: Bk.Quan, q: Bk.Quan, +x0: Bk.Term, +hp: {U32.is_zero(Mc.Img.quan(p)) == False{} : Bool},
-  +hq: {El.Quan.live(q) == True{} : Bool}, +hd: {El.Term.is_data(x0) == True{} : Bool}) ->
-  {El.Quan.binds(p, q, x0) == True{} : Bool}:
-  match p q:
-    case Bk.Quan.Q0{} _:
-      K.bool.ff({El.Quan.binds(Bk.Quan.Q0{}, q, x0) == True{} : Bool}, Equal.sym(Bool, True{}, False{}, hp))
-    case _ Bk.Quan.Q0{}:
-      K.bool.ff({El.Quan.binds(p, Bk.Quan.Q0{}, x0) == True{} : Bool}, hq)
-    case Bk.Quan.Q1{} Bk.Quan.Q1{}:
-      {==}
-    case Bk.Quan.Q1{} Bk.Quan.Q2{}:
-      {==}
-    case Bk.Quan.Q2{} Bk.Quan.Q1{}:
-      hd
-    case Bk.Quan.Q2{} Bk.Quan.Q2{}:
-      hd
-
-
-def wfw.prj_of(t: Bk.Term, +ht: {Hp.V.tag(t) == 11 : U32}, -G: Type,
-  k: @+a: Bk.Term -> @+e: {t == Bk.Term.Prj{a} : Bk.Term} -> G) -> G:
-  match t:
-    case Bk.Term.Var{_}:
-      wfw.ne_absurd(G, 0, 11, {==}, ht)
-    case Bk.Term.Ref{_}:
-      wfw.ne_absurd(G, 1, 11, {==}, ht)
-    case Bk.Term.Ann{_, _}:
-      wfw.ne_absurd(G, 2, 11, {==}, ht)
-    case Bk.Term.Let{_, _, _}:
-      wfw.ne_absurd(G, 3, 11, {==}, ht)
-    case Bk.Term.Typ{_}:
-      wfw.ne_absurd(G, 4, 11, {==}, ht)
-    case Bk.Term.Min{_, _}:
-      wfw.ne_absurd(G, 5, 11, {==}, ht)
-    case Bk.Term.All{_, _, _}:
-      wfw.ne_absurd(G, 6, 11, {==}, ht)
-    case Bk.Term.Lam{_, _}:
-      wfw.ne_absurd(G, 7, 11, {==}, ht)
-    case Bk.Term.App{_, _, _}:
-      wfw.ne_absurd(G, 8, 11, {==}, ht)
-    case Bk.Term.Sig{_, _, _}:
-      wfw.ne_absurd(G, 9, 11, {==}, ht)
-    case Bk.Term.Tup{_, _, _}:
-      wfw.ne_absurd(G, 10, 11, {==}, ht)
-    case Bk.Term.Prj{+a}:
-      k(a, {==})
-    case Bk.Term.Enu{_}:
-      wfw.ne_absurd(G, 12, 11, {==}, ht)
-    case Bk.Term.Lab{_}:
-      wfw.ne_absurd(G, 13, 11, {==}, ht)
-    case Bk.Term.Mat{_, _, _}:
-      wfw.ne_absurd(G, 14, 11, {==}, ht)
-    case Bk.Term.Efq{}:
-      wfw.ne_absurd(G, 15, 11, {==}, ht)
-    case Bk.Term.Eql{_, _, _}:
-      wfw.ne_absurd(G, 16, 11, {==}, ht)
-    case Bk.Term.Rfl{}:
-      wfw.ne_absurd(G, 17, 11, {==}, ht)
-    case Bk.Term.Rwt{_, _, _}:
-      wfw.ne_absurd(G, 18, 11, {==}, ht)
-
-def wfw.lam_of(t: Bk.Term, +ht: {Hp.V.tag(t) == 7 : U32}, -G: Type,
-  k: @+a: Bk.Quan -> @+b: Bk.Term -> @+e: {t == Bk.Term.Lam{a, b} : Bk.Term} -> G) -> G:
-  match t:
-    case Bk.Term.Var{_}:
-      wfw.ne_absurd(G, 0, 7, {==}, ht)
-    case Bk.Term.Ref{_}:
-      wfw.ne_absurd(G, 1, 7, {==}, ht)
-    case Bk.Term.Ann{_, _}:
-      wfw.ne_absurd(G, 2, 7, {==}, ht)
-    case Bk.Term.Let{_, _, _}:
-      wfw.ne_absurd(G, 3, 7, {==}, ht)
-    case Bk.Term.Typ{_}:
-      wfw.ne_absurd(G, 4, 7, {==}, ht)
-    case Bk.Term.Min{_, _}:
-      wfw.ne_absurd(G, 5, 7, {==}, ht)
-    case Bk.Term.All{_, _, _}:
-      wfw.ne_absurd(G, 6, 7, {==}, ht)
-    case Bk.Term.Lam{+a, +b}:
-      k(a, b, {==})
-    case Bk.Term.App{_, _, _}:
-      wfw.ne_absurd(G, 8, 7, {==}, ht)
-    case Bk.Term.Sig{_, _, _}:
-      wfw.ne_absurd(G, 9, 7, {==}, ht)
-    case Bk.Term.Tup{_, _, _}:
-      wfw.ne_absurd(G, 10, 7, {==}, ht)
-    case Bk.Term.Prj{_}:
-      wfw.ne_absurd(G, 11, 7, {==}, ht)
-    case Bk.Term.Enu{_}:
-      wfw.ne_absurd(G, 12, 7, {==}, ht)
-    case Bk.Term.Lab{_}:
-      wfw.ne_absurd(G, 13, 7, {==}, ht)
-    case Bk.Term.Mat{_, _, _}:
-      wfw.ne_absurd(G, 14, 7, {==}, ht)
-    case Bk.Term.Efq{}:
-      wfw.ne_absurd(G, 15, 7, {==}, ht)
-    case Bk.Term.Eql{_, _, _}:
-      wfw.ne_absurd(G, 16, 7, {==}, ht)
-    case Bk.Term.Rfl{}:
-      wfw.ne_absurd(G, 17, 7, {==}, ht)
-    case Bk.Term.Rwt{_, _, _}:
-      wfw.ne_absurd(G, 18, 7, {==}, ht)
 
 def wfw.mat_of(t: Bk.Term, +ht: {Hp.V.tag(t) == 14 : U32}, -G: Type,
   k: @+a: List<&2, Word(8n)> -> @+b: Bk.Term -> @+c: Bk.Term -> @+e: {t == Bk.Term.Mat{a, b, c} : Bk.Term} -> G) -> G:
@@ -269,8 +161,6 @@ def wfw.mat_of(t: Bk.Term, +ht: {Hp.V.tag(t) == 14 : U32}, -G: Type,
       wfw.ne_absurd(G, 18, 14, {==}, ht)
 
 
-
-
 def wfw.tri_elim(-A: Data, -B: Data, -C: Data, -G: Type, p: A & (B & C), k: @+a: A -> @+b: B -> @+c: C -> G) -> G:
   match p:
     case Tuple{+a, q}:
@@ -304,7 +194,6 @@ def wfw.bcase(+b: Bool, -A: Type, -G: Type, a: A, t: @+h: {b == True{} : Bool} -
       t({==}, a)
     case False{}:
       f({==}, a)
-
 
 
 # The search loop over a Mat chain (register 11)
@@ -1357,9 +1246,6 @@ def wfw.cb1() -> Cr.Cir.Stmt:
     Mc.M.set(14n, Mc.M.f(2n, Mc.M.g(11n))),
     Mc.M.when(Mc.M.eq(Mc.M.tag(Mc.M.g(14n)), Mc.M.c(Mc.T.prj())), wfw.cb2())])
 
-def wfw.cprj_eq() -> {wfw.s_cprj() == Mc.M.do([Mc.M.set(11n, Mc.M.f(2n, Mc.M.g(12n))),
-    Mc.M.when(Mc.M.and(Mc.M.eq(Mc.M.tag(Mc.M.g(11n)), Mc.M.c(Mc.T.lam())), Mc.M.ne(Mc.M.q(Mc.M.g(11n)), Mc.M.c(0))), wfw.cb1())]) : Cr.Cir.Stmt}:
-  {==}
 
 # the end of the fast step at a Prj: the general path, then the loop
 def wfw.KP(+extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +cregs: List<&2, U32>, +rs: List<&2, Hp.Rt>, +fs: List<&2, A.AF>,

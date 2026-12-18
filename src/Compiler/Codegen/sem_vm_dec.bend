@@ -449,8 +449,6 @@ def vmd.strip_st_next(+crg: List<&2, U32>, st: Cr.Cir.State) ->
     case Cr.Cir.State{_, _, _, _, _, _, _, _, _, _, _}:
       {==}
 
-def vmd.strip_fd0(+m: Cr.Cir.Cells, +c: U32) -> {Hp.Fd(0n, m, c) == Hp.Fd(0n, m, c) : U32}:
-  {==}
 
 def vmd.strip_fd1(+m: Cr.Cir.Cells, +c: U32) -> {Hp.Fd(1n, m, c) == Hp.Fd(1n, m, c) : U32}:
   {==}
@@ -473,39 +471,10 @@ def vmd.strip_qn(+m: Cr.Cir.Cells, +c: U32) -> {Hp.Qn(m, c) == Hp.Qn(m, c) : U32
 def vmd.strip_fl(+m: Cr.Cir.Cells, +c: U32, +bit: U32) -> {Hp.Fl(m, c, bit) == Hp.Fl(m, c, bit) : Bool}:
   {==}
 
-def vmd.strip_fv(+m: Cr.Cir.Cells, +c: U32) -> {Hp.Fv(m, c) == Hp.Fv(m, c) : U32}:
-  {==}
-
-def vmd.strip_mask(+m: Cr.Cir.Cells, +c: U32) -> {Hp.V.mask(m, c) == Hp.V.mask(m, c) : U32}:
-  {==}
 
 def vmd.strip_ptrs(+m: Cr.Cir.Cells, +c: U32) -> {Hp.Ptrs(m, c) == Hp.Ptrs(m, c) : List<&2, U32>}:
   {==}
 
-def vmd.strip_fv_kid2(+m: Cr.Cir.Cells, +c: U32) ->
-  {Hp.V.fv.kid(m, c, 2n, 1) == Hp.V.fv.kid(m, c, 2n, 1) : U32}:
-  {==}
-
-def vmd.strip_fv_kid3(+m: Cr.Cir.Cells, +c: U32) ->
-  {Hp.V.fv.kid(m, c, 3n, 2) == Hp.V.fv.kid(m, c, 3n, 2) : U32}:
-  {==}
-
-def vmd.strip_v_fv_kids(+m: Cr.Cir.Cells, +c: U32) -> {Hp.V.fv.kids(m, c) == Hp.V.fv.kids(m, c) : U32}:
-  {==}
-
-def vmd.strip_v_fv_ok(+m: Cr.Cir.Cells, +c: U32) -> {Hp.V.fv.ok(m, c) == Hp.V.fv.ok(m, c) : Bool}:
-  {==}
-
-def vmd.strip_all_static(cs: List<&2, U32>, +m: Cr.Cir.Cells) ->
-  {Hp.V.all.static(cs, m) == Hp.V.all.static(cs, m) : Bool}:
-  {==}
-
-def vmd.strip_v_st_ok(+m: Cr.Cir.Cells, +c: U32) -> {Hp.V.st.ok(m, c) == Hp.V.st.ok(m, c) : Bool}:
-  {==}
-
-def vmd.strip_v_aux_chk(+m: Cr.Cir.Cells, +p: U32, +tg: U32) ->
-  {Hp.V.aux.chk(m, p, tg) == Hp.V.aux.chk(m, p, tg) : Bool}:
-  {==}
 
 def vmd.strip_v_cells(g: Nat, +m: Cr.Cir.Cells, +c: U32) ->
   {Hp.V.cells(g, m, c) == Hp.V.cells(g, m, c) : List<&2, U32>}:
@@ -582,17 +551,6 @@ def vmd.strip_part(+x: Hp.Cx, +crg: List<&2, U32>, st: Cr.Cir.State, +L: List<&2
           vmd.strip_free_list(U32.to_nat(nx), m, fr)),
         vmd.strip_part_of(Hp.Free.list(U32.to_nat(nx), m, fr), x, crg, s0, L))
 
-def vmd.strip_v_refs(L: List<&2, U32>, +m: Cr.Cir.Cells, +c: U32) ->
-  {Hp.V.refs(L, m, c) == Hp.V.refs(L, m, c) : Nat}:
-  {==}
-
-def vmd.strip_v_counted(+m: Cr.Cir.Cells, +c: U32) ->
-  {Hp.V.counted(m, c) == Hp.V.counted(m, c) : Bool}:
-  {==}
-
-def vmd.strip_cnt_go(cs: List<&2, U32>, +m: Cr.Cir.Cells, +L: List<&2, U32>, +rs: List<&2, Hp.Rt>) ->
-  {Hp.Cnt.go(cs, m, L, rs) == Hp.Cnt.go(cs, m, L, rs) : Bool}:
-  {==}
 
 def vmd.strip_cnt(+m: Cr.Cir.Cells, +L: List<&2, U32>, +rs: List<&2, Hp.Rt>) ->
   {Hp.Cnt(m, L, rs) == Hp.Cnt(m, L, rs) : Bool}:
@@ -657,9 +615,6 @@ def vmd.strip_frs_nodes(fs: List<&2, A.AF>, +m: Cr.Cir.Cells, +c: U32) ->
   {Hp.Frs.nodes(fs, m, c) == Hp.Frs.nodes(fs, m, c) : List<&2, U32>}:
   {==}
 
-def vmd.strip_chs_nodes_go(as: List<&2, A.Ag>, +m: Cr.Cir.Cells, +c: U32) ->
-  {Hp.Chs.nodes.go(as, m, c) == Hp.Chs.nodes.go(as, m, c) : List<&2, U32>}:
-  {==}
 
 def vmd.strip_chs_nodes(chs: List<&2, Hp.Ch>, +m: Cr.Cir.Cells) ->
   {Hp.Chs.nodes(chs, m) == Hp.Chs.nodes(chs, m) : List<&2, U32>}:
@@ -856,25 +811,6 @@ def vmd.strip_cov(+x: Hp.Cx, +crg: List<&2, U32>, +sp: U32, +st: Cr.Cir.State, +
   %Equal.sym(Bool, Nat.is_le(Hp.V.stat(L, Lg.St.cells(st0)), 6144n), Nat.is_le(Hp.V.stat(L, m), 6144n), es) :
     {Hp.Cov.go(L, m, hs) && Hp.V.all.in(hs, x, st, L) && _ == SS.Cov(x, st, L, rs, sp, fs, chs) : Bool}
   {==}
-
-def vmd.strip_stat_go(n: Nat, +m: Cr.Cir.Cells, +c: U32) ->
-  {R.Stat.go(n, m, c) == R.Stat.go(n, m, c) : Nat}:
-  {==}
-
-def vmd.strip_stat(+crg: List<&2, U32>, st: Cr.Cir.State) ->
-  {R.Stat(SP.HSt(crg, st)) == R.Stat(st) : Nat}:
-  match st:
-    case Cr.Cir.State{_, +m, _, +nx, +fi, _, _, _, _, _, _}:
-      vmd.strip_stat_go(Nat.sub(U32.to_nat(nx), U32.to_nat(fi)), m, fi)
-
-def vmd.strip_live(+crg: List<&2, U32>, st: Cr.Cir.State) ->
-  {Hp.V.Live(SP.HSt(crg, st)) == Hp.V.Live(st) : List<&2, U32>}:
-  match st:
-    case Cr.Cir.State{_, +m, +fr, +nx, +fi, _, _, _, _, _, _}:
-      Equal.cong(Maybe<&2, List<&2, U32>>, List<&2, U32>,
-        r => Hp.V.live.go(Nat.sub(U32.to_nat(nx), U32.to_nat(fi)), fi, Hp.V.free.or(r)),
-        Hp.Free.list(U32.to_nat(nx), m, fr), Hp.Free.list(U32.to_nat(nx), m, fr),
-        vmd.strip_free_list(U32.to_nat(nx), m, fr))
 
 
 # =============================================================================
@@ -2783,9 +2719,6 @@ def vmd.inc.ssh(+extra: List<&2, Cr.Cir.Func>) -> SB.IncSSB(extra):
       s1 => SB.IncPostSS(x, meta, nregs, st, L, rs, sp, fs, c, d, t, s1), Lg.No, t1,
       +s1 => h => vmd.inc.post_k(x, meta, nregs, st, crg, L, rs, sp, fs, c, d, t, rm, hnr, hsp, s1, h))
 
-# sem_bridge's DecSSB from R.dec.spec
-def vmd.dec_ssb(+extra: List<&2, Cr.Cir.Func>, hlaw: VM.VmDecLaw(extra), hk: vmd.DecKeptOk()) -> SB.DecSSB(extra):
-  SB.sb.dec_ss_of_cg(extra, vmd.dec.cg_ok(extra, hlaw, hk))
 
 # =============================================================================
 # 6. A cell that reads as Ref{k} has the codegen meta of k in its field 3

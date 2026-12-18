@@ -682,64 +682,6 @@ def code.round(+X: List<&2, Word(8n)>, +rest: List<&2, Word(8n)>, -Cd: Wa.Wasm.C
     {Wa.Wasm.decode.whole(Wa.Wasm.Code, _, rest) == Some{Wa.Wasm.Decoded{Cd, rest}} : Maybe<&2, Wa.Wasm.Decoded<Wa.Wasm.Code>>}
   {==}
 
-# two entries hold 2 bytes
-def has.two(+X: List<&2, Word(8n)>, +Z: List<&2, Word(8n)>) ->
-  {Wa.Wasm.has(List.append(&2, Word(8n), Cr.Wasm.encode.sized(X), List.append(&2, Word(8n), Cr.Wasm.encode.sized(Z), [])), 2) == True{} : Bool}:
-  +ux = Cr.Wasm.encode.uleb(Cr.Wasm.encode.len(Word(8n), X))
-  +uz = Cr.Wasm.encode.uleb(Cr.Wasm.encode.len(Word(8n), Z))
-  +ZR = List.append(&2, Word(8n), Cr.Wasm.encode.sized(Z), [])
-  +hz = {(%Equal.sym(List<&2, Word(8n)>, List.append(&2, Word(8n), List.append(&2, Word(8n), uz, Z), []), List.append(&2, Word(8n), uz, List.append(&2, Word(8n), Z, [])),
-      app.assoc(Word(8n), uz, Z, [])) : {Wa.Wasm.has(_, 1) == True{} : Bool};
-    I.has.uleb(Cr.Wasm.encode.len(Word(8n), Z), List.append(&2, Word(8n), Z, []), 0, {==}, has0(List.append(&2, Word(8n), Z, [])))) :
-    {Wa.Wasm.has(ZR, 1) == True{} : Bool}}
-  %Equal.sym(List<&2, Word(8n)>, List.append(&2, Word(8n), List.append(&2, Word(8n), ux, X), ZR), List.append(&2, Word(8n), ux, List.append(&2, Word(8n), X, ZR)),
-    app.assoc(Word(8n), ux, X, ZR)) : {Wa.Wasm.has(_, 2) == True{} : Bool}
-  I.has.uleb(Cr.Wasm.encode.len(Word(8n), X), List.append(&2, Word(8n), X, ZR), 1, {==}, I.has.append(X, ZR, 1, hz))
-
-# the code section's content, of two functions, decodes to their codes
-def part.code.of(+xa: U32, +na: Nat, +ba: List<&2, Wa.Wasm.Instr>, +xr: U32, +nr: Nat, +br: List<&2, Wa.Wasm.Instr>,
-  +hA: {fits.bytes(List.append(&2, Word(8n), Cr.Wasm.encode.locals(na), Cr.Wasm.encode.instrs(ba, [Sd.Byte.from_u32(11)]))) == True{} : Bool}, +hR: {fits.bytes(List.append(&2, Word(8n), Cr.Wasm.encode.locals(nr), Cr.Wasm.encode.instrs(br, [Sd.Byte.from_u32(11)]))) == True{} : Bool},
-  dA: {Wa.Wasm.decode.func(List.append(&2, Word(8n), Cr.Wasm.encode.locals(na), Cr.Wasm.encode.instrs(ba, [Sd.Byte.from_u32(11)]))) == Some{Wa.Wasm.Decoded{Wa.Wasm.Code{na, ba}, []}} : Maybe<&2, Wa.Wasm.Decoded<Wa.Wasm.Code>>},
-  dR: {Wa.Wasm.decode.func(List.append(&2, Word(8n), Cr.Wasm.encode.locals(nr), Cr.Wasm.encode.instrs(br, [Sd.Byte.from_u32(11)]))) == Some{Wa.Wasm.Decoded{Wa.Wasm.Code{nr, br}, []}} : Maybe<&2, Wa.Wasm.Decoded<Wa.Wasm.Code>>}) ->
-  {Wa.Wasm.decode.part(~Wa.Wasm.Code, ~Wa.Wasm.decode.code, Some{Con{Sd.Byte.from_u32(2), List.append(&2, Word(8n), Cr.Wasm.encode.sized(List.append(&2, Word(8n), Cr.Wasm.encode.locals(na), Cr.Wasm.encode.instrs(ba, [Sd.Byte.from_u32(11)]))), List.append(&2, Word(8n), Cr.Wasm.encode.sized(List.append(&2, Word(8n), Cr.Wasm.encode.locals(nr), Cr.Wasm.encode.instrs(br, [Sd.Byte.from_u32(11)]))), []))}}) ==
-    Some{[Wa.Wasm.Code{na, ba}, Wa.Wasm.Code{nr, br}]} : Maybe<&2, List<&2, Wa.Wasm.Code>>}:
-  +ZR = List.append(&2, Word(8n), Cr.Wasm.encode.sized(List.append(&2, Word(8n), Cr.Wasm.encode.locals(nr), Cr.Wasm.encode.instrs(br, [Sd.Byte.from_u32(11)]))), [])
-  +Y = List.append(&2, Word(8n), Cr.Wasm.encode.sized(List.append(&2, Word(8n), Cr.Wasm.encode.locals(na), Cr.Wasm.encode.instrs(ba, [Sd.Byte.from_u32(11)]))), ZR)
-  %Equal.sym(Bool, Wa.Wasm.has(Y, 2), True{}, has.two(List.append(&2, Word(8n), Cr.Wasm.encode.locals(na), Cr.Wasm.encode.instrs(ba, [Sd.Byte.from_u32(11)])), List.append(&2, Word(8n), Cr.Wasm.encode.locals(nr), Cr.Wasm.encode.instrs(br, [Sd.Byte.from_u32(11)])))) :
-    {Wa.Wasm.decode.done(List<&2, Wa.Wasm.Code>, Wa.Wasm.decode.bind(Nat, List<&2, Wa.Wasm.Code>, Wa.Wasm.decode.count.if(_, 2, Y), n => r =>
-      Wa.Wasm.decode.items(~Wa.Wasm.Code, ~Wa.Wasm.decode.code, n, r))) == Some{[Wa.Wasm.Code{na, ba}, Wa.Wasm.Code{nr, br}]} : Maybe<&2, List<&2, Wa.Wasm.Code>>}
-  %Equal.sym(Maybe<&2, Wa.Wasm.Decoded<Wa.Wasm.Code>>, Wa.Wasm.decode.code(Y), Some{Wa.Wasm.Decoded{Wa.Wasm.Code{na, ba}, ZR}}, code.round(List.append(&2, Word(8n), Cr.Wasm.encode.locals(na), Cr.Wasm.encode.instrs(ba, [Sd.Byte.from_u32(11)])), ZR, Wa.Wasm.Code{na, ba}, hA, dA)) :
-    {Wa.Wasm.decode.done(List<&2, Wa.Wasm.Code>, Wa.Wasm.decode.bind(Wa.Wasm.Code, List<&2, Wa.Wasm.Code>, _, x => r =>
-      Wa.Wasm.decode.cons(Wa.Wasm.Code, x, Wa.Wasm.decode.items(~Wa.Wasm.Code, ~Wa.Wasm.decode.code, 1n, r)))) == Some{[Wa.Wasm.Code{na, ba}, Wa.Wasm.Code{nr, br}]} : Maybe<&2, List<&2, Wa.Wasm.Code>>}
-  %Equal.sym(Maybe<&2, Wa.Wasm.Decoded<Wa.Wasm.Code>>, Wa.Wasm.decode.code(ZR), Some{Wa.Wasm.Decoded{Wa.Wasm.Code{nr, br}, []}}, code.round(List.append(&2, Word(8n), Cr.Wasm.encode.locals(nr), Cr.Wasm.encode.instrs(br, [Sd.Byte.from_u32(11)])), [], Wa.Wasm.Code{nr, br}, hR, dR)) :
-    {Wa.Wasm.decode.done(List<&2, Wa.Wasm.Code>, Wa.Wasm.decode.cons(Wa.Wasm.Code, Wa.Wasm.Code{na, ba}, Wa.Wasm.decode.bind(Wa.Wasm.Code, List<&2, Wa.Wasm.Code>, _, x => r =>
-      Wa.Wasm.decode.cons(Wa.Wasm.Code, x, Wa.Wasm.decode.items(~Wa.Wasm.Code, ~Wa.Wasm.decode.code, 0n, r))))) == Some{[Wa.Wasm.Code{na, ba}, Wa.Wasm.Code{nr, br}]} : Maybe<&2, List<&2, Wa.Wasm.Code>>}
-  {==}
-
-# the codes of two functions: a vector of 2, then the code of each
-def codes.two(+xa: U32, +na: Nat, +ba: List<&2, Wa.Wasm.Instr>, +xr: U32, +nr: Nat, +br: List<&2, Wa.Wasm.Instr>) ->
-  {Cr.Wasm.encode.vec(Cr.Wasm.encode.len(Wa.Wasm.Func, [Wa.Wasm.Func{xa, na, ba}, Wa.Wasm.Func{xr, nr, br}]), Cr.Wasm.encode.codes([Wa.Wasm.Func{xa, na, ba}, Wa.Wasm.Func{xr, nr, br}])) == Con{Sd.Byte.from_u32(2), List.append(&2, Word(8n), Cr.Wasm.encode.sized(List.append(&2, Word(8n), Cr.Wasm.encode.locals(na), Cr.Wasm.encode.instrs(ba, [Sd.Byte.from_u32(11)]))), List.append(&2, Word(8n), Cr.Wasm.encode.sized(List.append(&2, Word(8n), Cr.Wasm.encode.locals(nr), Cr.Wasm.encode.instrs(br, [Sd.Byte.from_u32(11)]))), []))} : List<&2, Word(8n)>}:
-  {==}
-
-# the code section's content of the functions FA and FR, of the locals na
-# and nr and the bodies ba and br, decodes to their codes
-def part.code(+FA: Wa.Wasm.Func, +FR: Wa.Wasm.Func, +xa: U32, +na: Nat, +ba: List<&2, Wa.Wasm.Instr>, +xr: U32, +nr: Nat, +br: List<&2, Wa.Wasm.Instr>,
-  eA: {FA == Wa.Wasm.Func{xa, na, ba} : Wa.Wasm.Func}, eR: {FR == Wa.Wasm.Func{xr, nr, br} : Wa.Wasm.Func},
-  +hA: {fits.bytes(List.append(&2, Word(8n), Cr.Wasm.encode.locals(na), Cr.Wasm.encode.instrs(ba, [Sd.Byte.from_u32(11)]))) == True{} : Bool}, +hR: {fits.bytes(List.append(&2, Word(8n), Cr.Wasm.encode.locals(nr), Cr.Wasm.encode.instrs(br, [Sd.Byte.from_u32(11)]))) == True{} : Bool},
-  dA: {Wa.Wasm.decode.func(List.append(&2, Word(8n), Cr.Wasm.encode.locals(na), Cr.Wasm.encode.instrs(ba, [Sd.Byte.from_u32(11)]))) == Some{Wa.Wasm.Decoded{Wa.Wasm.Code{na, ba}, []}} : Maybe<&2, Wa.Wasm.Decoded<Wa.Wasm.Code>>},
-  dR: {Wa.Wasm.decode.func(List.append(&2, Word(8n), Cr.Wasm.encode.locals(nr), Cr.Wasm.encode.instrs(br, [Sd.Byte.from_u32(11)]))) == Some{Wa.Wasm.Decoded{Wa.Wasm.Code{nr, br}, []}} : Maybe<&2, Wa.Wasm.Decoded<Wa.Wasm.Code>>}) ->
-  {Wa.Wasm.decode.part(~Wa.Wasm.Code, ~Wa.Wasm.decode.code, Some{Cr.Wasm.encode.vec(Cr.Wasm.encode.len(Wa.Wasm.Func, [FA, FR]), Cr.Wasm.encode.codes([FA, FR]))}) ==
-    Some{[Wa.Wasm.Code{na, ba}, Wa.Wasm.Code{nr, br}]} : Maybe<&2, List<&2, Wa.Wasm.Code>>}:
-  %Equal.sym(Wa.Wasm.Func, FA, Wa.Wasm.Func{xa, na, ba}, eA) :
-    {Wa.Wasm.decode.part(~Wa.Wasm.Code, ~Wa.Wasm.decode.code, Some{Cr.Wasm.encode.vec(Cr.Wasm.encode.len(Wa.Wasm.Func, [_, FR]), Cr.Wasm.encode.codes([_, FR]))}) ==
-      Some{[Wa.Wasm.Code{na, ba}, Wa.Wasm.Code{nr, br}]} : Maybe<&2, List<&2, Wa.Wasm.Code>>}
-  %Equal.sym(Wa.Wasm.Func, FR, Wa.Wasm.Func{xr, nr, br}, eR) :
-    {Wa.Wasm.decode.part(~Wa.Wasm.Code, ~Wa.Wasm.decode.code, Some{Cr.Wasm.encode.vec(Cr.Wasm.encode.len(Wa.Wasm.Func, [Wa.Wasm.Func{xa, na, ba}, _]), Cr.Wasm.encode.codes([Wa.Wasm.Func{xa, na, ba}, _]))}) ==
-      Some{[Wa.Wasm.Code{na, ba}, Wa.Wasm.Code{nr, br}]} : Maybe<&2, List<&2, Wa.Wasm.Code>>}
-  %Equal.sym(List<&2, Word(8n)>, Cr.Wasm.encode.vec(Cr.Wasm.encode.len(Wa.Wasm.Func, [Wa.Wasm.Func{xa, na, ba}, Wa.Wasm.Func{xr, nr, br}]), Cr.Wasm.encode.codes([Wa.Wasm.Func{xa, na, ba}, Wa.Wasm.Func{xr, nr, br}])), Con{Sd.Byte.from_u32(2), List.append(&2, Word(8n), Cr.Wasm.encode.sized(List.append(&2, Word(8n), Cr.Wasm.encode.locals(na), Cr.Wasm.encode.instrs(ba, [Sd.Byte.from_u32(11)]))), List.append(&2, Word(8n), Cr.Wasm.encode.sized(List.append(&2, Word(8n), Cr.Wasm.encode.locals(nr), Cr.Wasm.encode.instrs(br, [Sd.Byte.from_u32(11)]))), []))},
-    codes.two(xa, na, ba, xr, nr, br)) :
-    {Wa.Wasm.decode.part(~Wa.Wasm.Code, ~Wa.Wasm.decode.code, Some{_}) == Some{[Wa.Wasm.Code{na, ba}, Wa.Wasm.Code{nr, br}]} : Maybe<&2, List<&2, Wa.Wasm.Code>>}
-  part.code.of(xa, na, ba, xr, nr, br, hA, hR, dA, dR)
 
 # 0 + w = w
 def Word.add0(n: Nat, w: Word(n)) -> {Word.adc(n, Word.zero(n), w, False{}, False{}) == w : Word(n)}:
@@ -760,15 +702,6 @@ def U32.add0(x: U32) -> {U32.add(0, x) == x : U32}:
     case U32{w}:
       Equal.cong(Word(32n), U32, y => U32{y}, Word.adc(32n, Word.zero(32n), w, False{}, False{}), w, Word.add0(32n, w))
 
-# a function's code of 3 locals, whose body decodes to b
-def func.three(+bs: List<&2, Word(8n)>, -b: List<&2, Wa.Wasm.Instr>,
-  h: {Wa.Wasm.decode.instrs(1n+List.length(&2, Word(8n), bs), bs) == Some{Wa.Wasm.Decoded{b, []}} : Maybe<&2, Wa.Wasm.Decoded<List<&2, Wa.Wasm.Instr>>>}) ->
-  {Wa.Wasm.decode.func(List.append(&2, Word(8n), Cr.Wasm.encode.locals(3n), bs)) == Some{Wa.Wasm.Decoded{Wa.Wasm.Code{3n, b}, []}} : Maybe<&2, Wa.Wasm.Decoded<Wa.Wasm.Code>>}:
-  %Equal.sym(Maybe<&2, Wa.Wasm.Decoded<List<&2, Wa.Wasm.Instr>>>, Wa.Wasm.decode.instrs(1n+List.length(&2, Word(8n), bs), bs),
-    Some{Wa.Wasm.Decoded{b, []}}, h) :
-    {Wa.Wasm.decode.bind(List<&2, Wa.Wasm.Instr>, Wa.Wasm.Code, _, x => r => Some{Wa.Wasm.Decoded{Wa.Wasm.Code{U32.to_nat(3), x}, r}}) ==
-      Some{Wa.Wasm.Decoded{Wa.Wasm.Code{3n, b}, []}} : Maybe<&2, Wa.Wasm.Decoded<Wa.Wasm.Code>>}
-  {==}
 
 # one group of N locals, then the bytes IR
 def has.locals(+N: U32, +IR: List<&2, Word(8n)>) ->
@@ -1510,19 +1443,6 @@ def round.with.sized(+prog: Cr.Cir.Stmt, +regs: Nat, +funcs: List<&2, Cr.Cir.Fun
     fits.of_le(Con{Sd.Byte.from_u32(1), Con{Sd.Byte.from_u32(0), Con{Sd.Byte.from_u32(65), List.append(&2, Word(8n), Cr.Wasm.encode.sleb(16), Con{Sd.Byte.from_u32(11), Cr.Wasm.encode.sized(B)})}}}, M, h11),
     fits.B(cells, M, h11), hl)
 
-def module.with.round(+prog: Cr.Cir.Stmt, +regs: Nat, +funcs: List<&2, Cr.Cir.Func>, +cells: List<&2, Cr.Cir.Cell>,
-  hc: {Nat.is_lt(List.length(&2, Cr.Cir.Cell, cells), U32.to_nat(67108864)) == True{} : Bool},
-  hl: all.locals(mod.with.fs(prog, regs, funcs, Cr.Wasm.encode.len(Cr.Cir.Cell, cells)), 50000),
-  ht: {Nat.is_le(List.length(&2, Word(8n), Cr.Wasm.encode.vec(Cr.Wasm.encode.len(Wa.Wasm.Type, mod.with.ts(funcs)), Cr.Wasm.encode.functypes(mod.with.ts(funcs)))), U32.to_nat(4294967295)) == True{} : Bool},
-  h3: {Nat.is_le(List.length(&2, Word(8n), Cr.Wasm.encode.vec(Cr.Wasm.encode.len(Wa.Wasm.Func, mod.with.fs(prog, regs, funcs, Cr.Wasm.encode.len(Cr.Cir.Cell, cells))), Cr.Wasm.encode.indices(mod.with.fs(prog, regs, funcs, Cr.Wasm.encode.len(Cr.Cir.Cell, cells))))), U32.to_nat(4294967295)) == True{} : Bool},
-  h10: {Nat.is_le(List.length(&2, Word(8n), Cr.Wasm.encode.vec(Cr.Wasm.encode.len(Wa.Wasm.Func, mod.with.fs(prog, regs, funcs, Cr.Wasm.encode.len(Cr.Cir.Cell, cells))), Cr.Wasm.encode.codes(mod.with.fs(prog, regs, funcs, Cr.Wasm.encode.len(Cr.Cir.Cell, cells))))), U32.to_nat(4294967295)) == True{} : Bool}
-) -> {Wa.Wasm.decode.module(Cr.Wasm.encode(Cr.Cir.module.with(prog, regs, funcs, cells))) == Some{Cr.Cir.module.with(prog, regs, funcs, cells)} : Maybe<&2, Wa.Wasm.Module>}:
-  +k = Cr.Wasm.encode.len(Cr.Cir.Cell, cells)
-  round.with.sized(prog, regs, funcs, cells, 67108864, 4294967295, 50000, G.val_M2(), val_MAX(), {==},
-    lt_le(List.length(&2, Cr.Cir.Cell, cells), U32.to_nat(67108864), hc), hl,
-    N.toLe(List.length(&2, Word(8n), Cr.Wasm.encode.vec(Cr.Wasm.encode.len(Wa.Wasm.Type, mod.with.ts(funcs)), Cr.Wasm.encode.functypes(mod.with.ts(funcs)))), U32.to_nat(4294967295), ht),
-    N.toLe(List.length(&2, Word(8n), Cr.Wasm.encode.vec(Cr.Wasm.encode.len(Wa.Wasm.Func, mod.with.fs(prog, regs, funcs, k)), Cr.Wasm.encode.indices(mod.with.fs(prog, regs, funcs, k)))), U32.to_nat(4294967295), h3),
-    N.toLe(List.length(&2, Word(8n), Cr.Wasm.encode.vec(Cr.Wasm.encode.len(Wa.Wasm.Func, mod.with.fs(prog, regs, funcs, k)), Cr.Wasm.encode.codes(mod.with.fs(prog, regs, funcs, k)))), U32.to_nat(4294967295), h10))
 
 # small bound helper for Cir.module (funcs = []): 256 <= M when 1 + M = 2^32
 def le.p256(+M: U32, vM: {1n+U32.to_nat(M) == N.D(32n, 1n) : Nat}) -> N.Le(256n, U32.to_nat(M)):
@@ -1557,16 +1477,6 @@ def round.sized(+prog: Cr.Cir.Stmt, +regs: Nat, +cells: List<&2, Cr.Cir.Cell>, +
   +h3 = N.le_trans(List.length(&2, Word(8n), Cr.Wasm.encode.vec(Cr.Wasm.encode.len(Wa.Wasm.Func, mod.with.fs(prog, regs, [], Cr.Wasm.encode.len(Cr.Cir.Cell, cells))), Cr.Wasm.encode.indices(mod.with.fs(prog, regs, [], Cr.Wasm.encode.len(Cr.Cir.Cell, cells))))), 256n, U32.to_nat(M), Unit{}, h256)
   round.with.sized(prog, regs, [], cells, K, M, W, vK, vM, eW, hc, hl, ht, h3, hs)
 
-# The round trip for Cir.module (funcs = [])
-def module.round(+prog: Cr.Cir.Stmt, +regs: Nat, +cells: List<&2, Cr.Cir.Cell>,
-  hc: {Nat.is_lt(List.length(&2, Cr.Cir.Cell, cells), U32.to_nat(67108864)) == True{} : Bool},
-  +hr: {Nat.is_le(6n+regs, U32.to_nat(50000)) == True{} : Bool},
-  hs: {Nat.is_lt(List.length(&2, Word(8n), Cr.Wasm.encode.codes(mod.with.fs(prog, regs, [], Cr.Wasm.encode.len(Cr.Cir.Cell, cells)))), U32.to_nat(4294967295)) == True{} : Bool}
-) -> {Wa.Wasm.decode.module(Cr.Wasm.encode(Cr.Cir.module(prog, regs, cells))) == Some{Cr.Cir.module(prog, regs, cells)} : Maybe<&2, Wa.Wasm.Module>}:
-  round.sized(prog, regs, cells, 67108864, 4294967295, 50000, G.val_M2(), val_MAX(), {==},
-    lt_le(List.length(&2, Cr.Cir.Cell, cells), U32.to_nat(67108864), hc),
-    N.toLe(6n+regs, U32.to_nat(50000), hr),
-    lt_le(List.length(&2, Word(8n), Cr.Wasm.encode.codes(mod.with.fs(prog, regs, [], Cr.Wasm.encode.len(Cr.Cir.Cell, cells)))), U32.to_nat(4294967295), hs))
 
 # Sizes of code
 # -------------
@@ -1813,7 +1723,3 @@ def codes.list.len(fs: List<&2, Wa.Wasm.Func>) ->
         Equal.sym(Nat, List.length(&2, Word(8n), List.append(&2, Word(8n), c, R)), Nat.add(List.length(&2, Word(8n), c), List.length(&2, Word(8n), R)), len.app(Word(8n), c, R)),
         N.add_mono(List.length(&2, Word(8n), c), bf, List.length(&2, Word(8n), R), codes.bound(rest), code.len(f), codes.list.len(rest)))
 
-# the codes of two functions
-def codes.len(+f1: Wa.Wasm.Func, +f2: Wa.Wasm.Func) -> N.Le(List.length(&2, Word(8n), Cr.Wasm.encode.codes([f1, f2])),
-  Nat.add(12n+Nat.add(ib(body(f1)), 1n), Nat.add(12n+Nat.add(ib(body(f2)), 1n), 0n))):
-  codes.list.len([f1, f2])

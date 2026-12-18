@@ -338,14 +338,6 @@ def out.cmp_eq_ff(c: Cmp) -> {Cmp.is_eq(c) == Cmp.is_eq(Word.cmp.fin(False{}, Fa
     case GT{}:
       {==}
 
-def out.pair_bits.b7(b7: Bool) ->
-  {Cmp.is_eq(Word.cmp.fin(Bool.and(b7, True{}), False{}, EQ{})) == Cmp.is_eq(Word.cmp.fin(Bool.and(b7, True{}), False{}, EQ{})) : Bool}:
-  {==}
-
-def out.pair_bits.b6(b6: Bool, +b7: Bool) ->
-  {Cmp.is_eq(Word.cmp.fin(Bool.and(b6, True{}), True{}, Bool.cmp(Bool.and(b7, True{}), False{}))) ==
-    Cmp.is_eq(Word.cmp.fin(Bool.and(b6, True{}), True{}, Bool.cmp(Bool.and(b7, True{}), False{}))) : Bool}:
-  {==}
 
 def out.pair_bits.b5(b5: Bool, +b6: Bool, +b7: Bool) ->
   {Cmp.is_eq(Word.cmp.fin(Bool.and(b5, True{}), False{}, Word.cmp.fin(Bool.and(b6, True{}), True{}, Bool.cmp(Bool.and(b7, True{}), False{})))) ==
@@ -636,12 +628,6 @@ def out.nat_add_le_r(a: Nat, +b: Nat, +c: Nat, +h: {Nat.is_le(b, c) == True{} : 
     case 1n+p:
       out.nat_add_le_r(p, b, c, h)
 
-def out.nat_add_0_r(a: Nat) -> {Nat.add(a, 0n) == a : Nat}:
-  match a:
-    case 0n:
-      {==}
-    case 1n+p:
-      Equal.cong(Nat, Nat, z => 1n+z, Nat.add(p, 0n), p, out.nat_add_0_r(p))
 
 def out.nat_add_succ_r(a: Nat, b: Nat) -> {Nat.add(a, 1n+b) == 1n+Nat.add(a, b) : Nat}:
   match a:

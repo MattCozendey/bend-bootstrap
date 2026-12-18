@@ -33,9 +33,6 @@ import ./sem_vm_make.bend as VK
 # 1. The routine laws, in sem_vm's premise forms
 # =============================================================================
 
-def wr.vm.inc(+funcs: List<&2, Cr.Cir.Func>) -> VM.VmIncLaw(funcs):
-  x => st => L => rs => fs => chs => r => c => d => t => +hs => +hr => +hn => +hb =>
-    R.inc.spec(funcs, x, st, L, rs, fs, chs, r, c, d, t, hs, hr, hn, hb)
 
 # dec.dec_spec_im's post, with its image part read as VM.DecIm
 def wr.dec_im(+x: Hp.Cx, +st: Cr.Cir.State, +st2: Cr.Cir.State, +L: List<&2, U32>, +rs: List<&2, Hp.Rt>,
@@ -166,37 +163,11 @@ def wr.dec_kept() -> VD.vmd.DecKeptOk():
       U32.is_le(Lg.St.next(st), Lg.St.next(s1)),
       VD.vmd.k.agree(Hp.Rts.cells(rs, st), Lg.St.cells(st), Lg.St.cells(s1), ha), hle)
 
-def wr.vm.release(+funcs: List<&2, Cr.Cir.Func>) -> VM.VmReleaseLaw(funcs):
-  st => r => c => +hr => +hc =>
-    R.release.spec(funcs, st, r, c, hr, hc)
-
-def wr.vm.make4(+funcs: List<&2, Cr.Cir.Func>) -> VM.VmMake4Law(funcs):
-  x => st => L => r => f0 => f1 => f2 => f3 => v0 => v1 => v2 => v3 => +hs => +hr => +he =>
-    R.make4.spec(funcs, x, st, L, r, f0, f1, f2, f3, v0, v1, v2, v3, hs, hr, he)
-
-def wr.vm.node() -> VM.VmNodeLaw():
-  x => st => L => rs => fs => chs => r => v => ps => t => +hs => +hr => +hn => +hc =>
-    R.h.node(x, st, L, rs, fs, chs, r, v, ps, t, hs, hr, hn, hc)
-
-def wr.img_put() -> VM.ImgPutLaw():
-  x => m => o => v => +n =>
-    I.img.put(x, m, o, v, n)
 
 # =============================================================================
 # 2. The lifted routines (sem_vm's Cg*Ok) and sem_bridge's CgH forms
 # =============================================================================
 
-def wr.cg.inc(+funcs: List<&2, Cr.Cir.Func>) -> VM.CgIncOk(funcs):
-  VM.vm.inc.cg_ok(funcs, wr.vm.inc(funcs))
-
-def wr.cg.release(+funcs: List<&2, Cr.Cir.Func>) -> VM.CgReleaseOk(funcs):
-  VM.vm.release.cg_ok(funcs, wr.vm.release(funcs), wr.img_put())
-
-def wr.cg.make4(+funcs: List<&2, Cr.Cir.Func>) -> VM.CgMake4Ok(funcs):
-  VM.vm.make4.cg_ok(funcs, wr.vm.make4(funcs), wr.img_put())
-
-def wr.cg.make(+funcs: List<&2, Cr.Cir.Func>) -> VM.CgMakeOk(funcs):
-  VM.vm.make.cg_ok(funcs, wr.vm.make4(funcs), wr.vm.node(), wr.img_put())
 
 def wr.inc_ssb(+extra: List<&2, Cr.Cir.Func>) -> SBr.IncSSB(extra):
   VD.vmd.inc.ssh(extra)

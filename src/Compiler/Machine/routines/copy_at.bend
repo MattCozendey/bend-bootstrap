@@ -277,17 +277,6 @@ def ca.rem_len(cs: List<&2, U32>, +c: U32, +hm: {K.Mem(cs, c) == True{} : Bool})
           +hmr = {(%hnac : {Bool.or(_, K.Mem(rest, c)) == True{} : Bool}; hm) : {K.Mem(rest, c) == True{} : Bool}}
           Equal.cong(Nat, Nat, z => 1n+z, 1n+List.length(&2, U32, ca.rem(rest, c)), List.length(&2, U32, rest), ca.rem_len(rest, c, hmr))))
 
-def ca.sub_mem(xs: List<&2, U32>, +ys: List<&2, U32>, +v: U32, +hs: {ca.sub(xs, ys) == True{} : Bool},
-  +hm: {K.Mem(xs, v) == True{} : Bool}) -> {K.Mem(ys, v) == True{} : Bool}:
-  match xs:
-    case Nil{}:
-      K.bool.ff({K.Mem(ys, v) == True{} : Bool}, hm)
-    case Con{+a, +rest}:
-      +ha = K.bool.and_l(K.Mem(ys, a), ca.sub(rest, ys), hs)
-      +hr = K.bool.and_r(K.Mem(ys, a), ca.sub(rest, ys), hs)
-      ca.or_elim(U32.is_eq(a, v), K.Mem(rest, v), {K.Mem(ys, v) == True{} : Bool}, hm,
-        hev => (%HpV.agree.u32.cmp.eq(a, v, hev) : {K.Mem(ys, _) == True{} : Bool}; ha),
-        hmr => ca.sub_mem(rest, ys, v, hr, hmr))
 
 def ca.sub_app_l(xs: List<&2, U32>, +ys: List<&2, U32>, +zs: List<&2, U32>,
   +h: {ca.sub(List.append(&2, U32, xs, ys), zs) == True{} : Bool}) -> {ca.sub(xs, zs) == True{} : Bool}:

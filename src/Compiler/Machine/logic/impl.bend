@@ -990,19 +990,6 @@ def Lg.lim.emit(st, v, p):
 # Frame helpers (U32, Cir.Out, Cir.exec inversion, Regs.kept, St.kept)
 # --------------------------------------------------------------------
 
-def lg.or_fl(a: Bool, -b: Bool, +h: {Bool.or(a, b) == False{} : Bool}) -> {a == False{} : Bool}:
-  match a:
-    case False{}:
-      {==}
-    case True{}:
-      K.bool.tf({True{} == False{} : Bool}, h)
-
-def lg.or_fr(a: Bool, -b: Bool, +h: {Bool.or(a, b) == False{} : Bool}) -> {b == False{} : Bool}:
-  match a:
-    case False{}:
-      h
-    case True{}:
-      K.bool.tf({b == False{} : Bool}, h)
 
 def lg.word.cmp_refl(+n: Nat, w: Word(n)) -> {Word.cmp(n, w, w) == EQ{} : Cmp}:
   match n:
@@ -2464,8 +2451,6 @@ def lg.Le.trans(+a: Nat, +b: Nat, +c: Nat, h1: lg.Le(a, b), h2: lg.Le(b, c)) -> 
             N.add_assoc(d2, d1, a), Equal.cong(Nat, Nat, z => Nat.add(d2, z), Nat.add(d1, a), b, e1)),
           e2))
 
-def lg.Le.add_r(+a: Nat, +b: Nat) -> lg.Le(a, Nat.add(a, b)):
-  (b, lg.add_comm(b, a))
 
 def lg.Le.add_l(+b: Nat, +a: Nat) -> lg.Le(a, Nat.add(b, a)):
   (b, {==})
