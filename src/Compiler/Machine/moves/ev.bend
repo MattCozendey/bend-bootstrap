@@ -3779,8 +3779,6 @@ def ev.unlet_one_cont(+extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +st: Cr.Cir.Stat
           +s = {A.AS{False{}, t, fs} : A.AS}
           +B = Me.Budget(x, st, s)
           +o = {A.AO.next{A.AS{False{}, u, fs}} : A.AO}
-          -Q = Mv.Next(x, st, s, o)
-          -H = Mv.Halt(o)
           +L = Hp.V.Live(st)
           +q3 = I.Mb.is(Lg.Reg(st5, Mc.R.wa()), na) && I.Mb.is(Lg.Reg(st5, Mc.R.cenv()), na) && I.Mb.is(Lg.Reg(st5, Mc.R.clen()), 1)
           +q4 = q3 && Hp.H(x, st5, L2, [Hp.Rt{c, 0n, t}], fs, [Hp.Ch{na, es}])
@@ -3857,12 +3855,12 @@ def ev.unlet_one_cont(+extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +st: Cr.Cir.Stat
               R.Kept(st6, st7, L2, [Mc.R.n()]) &&
               Nat.is_le(List.length(&2, U32, L3), Nat.add(List.length(&2, U32, L2), R.Copy.cells(f))) &&
               R.Hw(st6, st7, Hp.Cx.fi(x), kcopy) && Nat.is_le(R.Stat(st7), R.Stat(st6)) == True{} : Bool},
-            Q, H, ev.bytes_le_budget(x, st, s, kcopy, hk2), tcopy,
+            (Mv.Next(x, st, s, o)), (Mv.Halt(o)), ev.bytes_le_budget(x, st, s, kcopy, hk2), tcopy,
             +st7 => pcopy => ev.unlet_copy_cont(extra, x, st, s, st5, st7, L, L2, c, t, v, f, fs, na, cf, ef1, ef_5, erc6, ewa6, erm6, hhw5, hk1, hk2, hstat5_0, pcopy))
           ev.tot_seq_set(funcs, Mc.R.z(), Mc.M.f(3n, Mc.M.g(Mc.R.c())),
             Cr.Cir.Stmt.seq{Mc.M.copy(Mc.R.n(), Mc.R.z()), Cr.Cir.Stmt.seq{Mc.M.release.arg(Mc.R.wa()),
               Cr.Cir.Stmt.seq{Mc.M.dec(Mc.R.c()), Cr.Cir.Stmt.seq{Mc.M.set(Mc.R.focus(), Mc.M.g(Mc.R.n())), Cr.Cir.Stmt.nop{}}}}},
-            st5, B, Q, H, cf, ef3_5, hlz5, tail_copy)
+            st5, B, (Mv.Next(x, st, s, o)), (Mv.Halt(o)), cf, ef3_5, hlz5, tail_copy)
 
 def Mv.mv.ev.unlet(extra, x, st, q, v, f, fs, iv, hv, hq):
   +funcs = R.Funcs(extra)

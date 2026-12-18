@@ -1947,15 +1947,14 @@ def ppb.pair_tup(+funcs: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +u: Cr.Cir.State, +r:
   +nx = Lg.St.next(u)
   +fi = Lg.St.first(u)
   +im = Lg.St.image(u)
-  -G = Pair(P(u), Pair(ppb.CL(dst, P), ppb.KT(u, r, dst, c, t, Q, P))) -> Lg.Tot.with(funcs, Mc.M.if(ppb.c_lab(r), ppb.s_lab(r, dst), Mc.M.set(dst, Mc.M.c(2))), u, b, Q, H)
-  RO.out.ok_tup_kids(x, m, nx, fi, im, gl, c, q, a1, a2, hoT, etg, G, +f => +eg => +hoa => +hob =>
+  RO.out.ok_tup_kids(x, m, nx, fi, im, gl, c, q, a1, a2, hoT, etg, (Pair(P(u), Pair(ppb.CL(dst, P), ppb.KT(u, r, dst, c, t, Q, P))) -> Lg.Tot.with(funcs, Mc.M.if(ppb.c_lab(r), ppb.s_lab(r, dst), Mc.M.set(dst, Mc.M.c(2))), u, b, Q, H)), +f => +eg => +hoa => +hob =>
     +c2 = Hp.Fd(2n, m, c)
     +c3 = Hp.Fd(3n, m, c)
     +hc2 : {Lg.St.is_cell(u, c2) == True{} : Bool} = RO.out.ok_is_cell(x, m, nx, fi, im, f, c2, a1, hoa)
     +htm1 = RO.out.ok_tm(x, m, nx, fi, im, f, c2, a1, hoa)
     +ef2 = MvC.cl.eval_field(2n, Mc.M.g(r), u, c, hr, hcell)
     +ef3 = MvC.cl.eval_field(3n, Mc.M.g(r), u, c, hr, hcell)
-    Ret.rt.tp.img_fixed(x, m, hi, G, h307 => h_unit_l => h_con_l => h_wnil_l => h_wcon_l => h_true_l => h_false_l => h_u32_l => h_zero_l => h_succ_l => h_wnil_a => h_zero_a =>
+    Ret.rt.tp.img_fixed(x, m, hi, (Pair(P(u), Pair(ppb.CL(dst, P), ppb.KT(u, r, dst, c, t, Q, P))) -> Lg.Tot.with(funcs, Mc.M.if(ppb.c_lab(r), ppb.s_lab(r, dst), Mc.M.set(dst, Mc.M.c(2))), u, b, Q, H)), h307 => h_unit_l => h_con_l => h_wnil_l => h_wcon_l => h_true_l => h_false_l => h_u32_l => h_zero_l => h_succ_l => h_wnil_a => h_zero_a =>
       +gi = U32.to_nat(Hp.Cx.im(x))
       +ku = RO.out.klab_of(gi, x, m, Mc.N.unit(), Pg.Program.name.unit(), h_unit_l)
       +kt = RO.out.klab_of(gi, x, m, Mc.N.true(), Pg.Program.name.true(), h_true_l)
@@ -1996,11 +1995,10 @@ def ppb.pair(+funcs: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +u: Cr.Cir.State, +r: Nat
     U32.and(Hp.Fd(0n, m, c), 255), 74, eand, {==})
   +ep = RO.out.tr(Bool, bq => {Cr.Cir.eval(Mc.M.pair(r), u) == Some{Bool.to_u32(bq)} : Maybe<&2, U32>},
     U32.is_eq(U32.and(Hp.Fd(0n, m, c), 255), 74), RO.out.is_tup_cell(m, c), RO.out.pair_eq(Hp.Fd(0n, m, c)), eeq)
-  -G = Pair(P(u), Pair(ppb.CL(dst, P), ppb.KT(u, r, dst, c, t, Q, P))) -> Lg.Tot.with(funcs, Mc.M.if(ppb.c_lab(r), ppb.s_lab(r, dst), Mc.M.set(dst, Mc.M.c(2))), u, b, Q, H)
   pp.if_bf(funcs, Mc.M.pair(r), Mc.M.if(ppb.c_lab(r), ppb.s_lab(r, dst), Mc.M.set(dst, Mc.M.c(2))), Mc.M.set(dst, Mc.M.c(2)), u, b, Q, H,
     RO.out.is_tup_cell(m, c), ep, Pair(P(u), Pair(ppb.CL(dst, P), ppb.KT(u, r, dst, c, t, Q, P))),
-    +ht => pk1 => RO.out.pair_true(x, m, gl, c, t, htm, ht, G, +etg => +hq1 =>
-      ppb.tup_elim(t, hq1, G, +q => +a1 => +a2 => +et => +hq => pk2 =>
+    +ht => pk1 => RO.out.pair_true(x, m, gl, c, t, htm, ht, (Pair(P(u), Pair(ppb.CL(dst, P), ppb.KT(u, r, dst, c, t, Q, P))) -> Lg.Tot.with(funcs, Mc.M.if(ppb.c_lab(r), ppb.s_lab(r, dst), Mc.M.set(dst, Mc.M.c(2))), u, b, Q, H)), +etg => +hq1 =>
+      ppb.tup_elim(t, hq1, (Pair(P(u), Pair(ppb.CL(dst, P), ppb.KT(u, r, dst, c, t, Q, P))) -> Lg.Tot.with(funcs, Mc.M.if(ppb.c_lab(r), ppb.s_lab(r, dst), Mc.M.set(dst, Mc.M.c(2))), u, b, Q, H)), +q => +a1 => +a2 => +et => +hq => pk2 =>
         ppb.pair_tup(funcs, x, u, r, dst, c, t, gl, b, Q, H, P, hr, hne, hlt, hi, q, a1, a2, et, hq, etg, hcell,
           RO.out.tr(Bk.Term, z => RO.Out.OkCell(x, m, nx, fi, im, gl, c, z), t, Bk.Term.Tup{q, a1, a2}, et, ho), pk2)))(pk1),
     +_ => pk1 => ppb.fin(funcs, u, u, r, dst, c, t, b, Q, H, P, 2, hr, hne, hlt, {==}, {==}, pk1, Inl{{==}}), pk)

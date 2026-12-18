@@ -18839,16 +18839,14 @@ def cl.er_slowp(+extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +st: Cr.Cir.State, +k:
   +funcs = R.Funcs(extra)
   +hok = cl.er_hok0(x, k, fs, Some{Bk.Def{nm, ty, v, ax}}, er, ok)
   +ob = {A.AM.body(Hp.Cx.ds(x), Some{Bk.Def{nm, ty, v, ax}}, [], A.AS{True{}, Bk.Term.Ref{k}, fs}, fs) : A.AO}
-  -Q = Mv.Next(x, st, s0, ob)
-  -H = Mv.Halt(ob)
-  (hok, cl.tot_if_t(funcs, cl.er_ne(), cl.er_sthen(), Mc.M.halt(2), s3, bud, Q, H, 1, he_ne, {==},
-    K.bool.case(U32.is_zero(cl.er_tk(tg)), Lg.Tot.with(funcs, cl.er_sthen(), s3, bud, Q, H),
+  (hok, cl.tot_if_t(funcs, cl.er_ne(), cl.er_sthen(), Mc.M.halt(2), s3, bud, (Mv.Next(x, st, s0, ob)), (Mv.Halt(ob)), 1, he_ne, {==},
+    K.bool.case(U32.is_zero(cl.er_tk(tg)), Lg.Tot.with(funcs, cl.er_sthen(), s3, bud, (Mv.Next(x, st, s0, ob)), (Mv.Halt(ob))),
       +htkz =>
         +hn2 = {(%htkz : {_ && Bool.not(U32.is_zero(cl.er_cl(m3, cwt))) == False{} : Bool}; hnf) :
           {Bool.not(U32.is_zero(cl.er_cl(m3, cwt))) == False{} : Bool}}
         +hclz = cl.er_not_f(U32.is_zero(cl.er_cl(m3, cwt)), hn2)
-        cl.tot_if_f(funcs, cl.er_ctk(), Mc.M.set(Mc.R.mode(), Mc.M.c(1)), cl.er_sin(), s3, bud, Q, H, cl.er_tk(tg), he_tk, htkz,
-          cl.tot_if_f(funcs, cl.er_ccl(), cl.er_sfast(), cl.er_scall(), s3, bud, Q, H, cl.er_cl(m3, cwt), he_cl, hclz,
+        cl.tot_if_f(funcs, cl.er_ctk(), Mc.M.set(Mc.R.mode(), Mc.M.c(1)), cl.er_sin(), s3, bud, (Mv.Next(x, st, s0, ob)), (Mv.Halt(ob)), cl.er_tk(tg), he_tk, htkz,
+          cl.tot_if_f(funcs, cl.er_ccl(), cl.er_sfast(), cl.er_scall(), s3, bud, (Mv.Next(x, st, s0, ob)), (Mv.Halt(ob)), cl.er_cl(m3, cwt), he_cl, hclz,
             cl.er_call(extra, x, st, k, fs, nm, ty, v, ax, er, iv, s3, c, cwt, ef1, ef3, enx3, estat3, hrc3, hrfoc3, hrwt3, hH3, href))),
       +htkf =>
         +htkb = cl.er_not_f(cl.er_tkb(tg), Equal.trans(Bool, Bool.not(cl.er_tkb(tg)), U32.is_zero(cl.er_tk(tg)), False{},
@@ -18878,8 +18876,8 @@ def cl.er_slowp(+extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +st: Cr.Cir.State, +k:
             hnm))
         tset2 = {(%Equal.sym(A.AW, A.AM.walk(ds, v, [], []), A.AW.waits{}, ewalk) :
           Lg.Tot.with(funcs, Mc.M.set(Mc.R.mode(), Mc.M.c(1)), s3, bud, Mv.Next(x, st, s0, A.AM.call(_, p_as, fs)), Mv.Halt(A.AM.call(_, p_as, fs))); tset) :
-          Lg.Tot.with(funcs, Mc.M.set(Mc.R.mode(), Mc.M.c(1)), s3, bud, Q, H)}
-        cl.tot_if_t(funcs, cl.er_ctk(), Mc.M.set(Mc.R.mode(), Mc.M.c(1)), cl.er_sin(), s3, bud, Q, H, cl.er_tk(tg), he_tk, htkf, tset2))))
+          Lg.Tot.with(funcs, Mc.M.set(Mc.R.mode(), Mc.M.c(1)), s3, bud, (Mv.Next(x, st, s0, ob)), (Mv.Halt(ob)))}
+        cl.tot_if_t(funcs, cl.er_ctk(), Mc.M.set(Mc.R.mode(), Mc.M.c(1)), cl.er_sin(), s3, bud, (Mv.Next(x, st, s0, ob)), (Mv.Halt(ob)), cl.er_tk(tg), he_tk, htkf, tset2))))
 
 def cl.er_some(+extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +st: Cr.Cir.State, +k: List<&2, Word(8n)>, +fs: List<&2, A.AF>,
   +nm: List<&2, Word(8n)>, +ty: Bk.Term, +v: Bk.Term, +ax: Bool,

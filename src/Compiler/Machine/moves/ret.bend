@@ -3922,15 +3922,9 @@ def rt.let.after_one(+extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +st: Cr.Cir.State
     {==})
   +he7 = K.bool.and_i(I.Mb.is(Lg.Reg(s7, Mc.R.cenv()), na), I.Mb.is(Lg.Reg(s7, Mc.R.clen()), 1), hcenv7, hclen7)
   tcopy = R.copy.spec(extra, x, s7, L7, [Hp.Rt{cf, 1n, f}], fs, [], False{}, cf, f, na, es, hH7, hc7, he7, {==})
-  -Qc = {s8 => &nr:U32 -> &L8:List<&2, U32> -> {I.Mb.is(Lg.Reg(s8, Mc.R.n()), nr) &&
-    Hp.H(x, s8, L8, [Hp.Rt{nr, 0n, u}, Hp.Rt{cf, 1n, f}], fs, [Hp.Ch{na, es}]) &&
-    R.Kept(s7, s8, L7, [Mc.R.n()]) &&
-    Nat.is_le(List.length(&2, U32, L8), Nat.add(List.length(&2, U32, L7), R.Copy.cells(f))) &&
-    R.Hw(s7, s8, Hp.Cx.fi(x), Nat.add(List.length(&2, U32, L7), Nat.add(1n, R.Copy.cells(f)))) &&
-    Nat.is_le(R.Stat(s8), R.Stat(s7)) == True{} : Bool} : Cr.Cir.State -> Type}
   rt.tot_bind(funcs, Mc.M.copy(Mc.R.n(), Mc.R.z()),
     Mc.M.do([Mc.M.release.arg(Mc.R.wa()), Mc.M.dec(Mc.R.z()), Mc.M.set(Mc.R.focus(), Mc.M.g(Mc.R.n())), Mc.M.set(Mc.R.mode(), Mc.M.c(0))]),
-    s7, R.Copy.budget(x, L7, f, es), bud, Qc, Mv.Next(x, st, s0, A.AO.next{A.AS{False{}, u, fs}}), Mv.Halt(A.AO.next{A.AS{False{}, u, fs}}),
+    s7, R.Copy.budget(x, L7, f, es), bud, ({s8 => &nr:U32 -> &L8:List<&2, U32> -> {I.Mb.is(Lg.Reg(s8, Mc.R.n()), nr) && Hp.H(x, s8, L8, [Hp.Rt{nr, 0n, u}, Hp.Rt{cf, 1n, f}], fs, [Hp.Ch{na, es}]) && R.Kept(s7, s8, L7, [Mc.R.n()]) && Nat.is_le(List.length(&2, U32, L8), Nat.add(List.length(&2, U32, L7), R.Copy.cells(f))) && R.Hw(s7, s8, Hp.Cx.fi(x), Nat.add(List.length(&2, U32, L7), Nat.add(1n, R.Copy.cells(f)))) && Nat.is_le(R.Stat(s8), R.Stat(s7)) == True{} : Bool} : Cr.Cir.State -> Type}), Mv.Next(x, st, s0, A.AO.next{A.AS{False{}, u, fs}}), Mv.Halt(A.AO.next{A.AS{False{}, u, fs}}),
     hbud_copy, tcopy,
     s8 => q0 => rt.ex_elim(U32,
       nr => &L8:List<&2, U32> -> {I.Mb.is(Lg.Reg(s8, Mc.R.n()), nr) &&
@@ -3978,14 +3972,10 @@ def rt.let.after_pop(+extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +st: Cr.Cir.State
     N.toLe(1n+List.length(&2, U32, L6), 1n+List.length(&2, U32, Hp.V.Live(st)), hl6), rt.need_ge_1(x, st, s0, iv))
   +hbud_one = rt.bytes_le_budget(x, st, s0, 1n+List.length(&2, U32, L6), hk1)
   tone = R.one.spec(funcs, x, s6, L6, [Hp.Rt{cf, 1n, f}], fs, [], Mc.R.focus(), foc, v, hH6s, hrfoc6, {==})
-  -Qo = {s7 => &na:U32 -> &L7:List<&2, U32> -> {I.Mb.is(Lg.Reg(s7, Mc.R.wa()), na) && I.Mb.is(Lg.Reg(s7, Mc.R.cenv()), na) &&
-    I.Mb.is(Lg.Reg(s7, Mc.R.clen()), 1) && Hp.H(x, s7, L7, [Hp.Rt{cf, 1n, f}], fs, [Hp.Ch{na, [A.Ag{Bk.Quan.Q0{}, False{}, v}]}]) &&
-    R.Kept(s6, s7, L6, R.One.scr()) && Nat.is_le(List.length(&2, U32, L7), 1n+List.length(&2, U32, L6)) &&
-    R.Hw(s6, s7, Hp.Cx.fi(x), 1n+List.length(&2, U32, L6)) && Nat.is_le(R.Stat(s7), R.Stat(s6)) == True{} : Bool} : Cr.Cir.State -> Type}
   rt.tot_bind(funcs, Mc.M.one(Mc.R.focus()),
     Mc.M.do([Mc.M.copy(Mc.R.n(), Mc.R.z()), Mc.M.release.arg(Mc.R.wa()), Mc.M.dec(Mc.R.z()),
       Mc.M.set(Mc.R.focus(), Mc.M.g(Mc.R.n())), Mc.M.set(Mc.R.mode(), Mc.M.c(0))]),
-    s6, I.Cells.bytes(Hp.Cx.fi(x), 1n+List.length(&2, U32, L6)), bud, Qo,
+    s6, I.Cells.bytes(Hp.Cx.fi(x), 1n+List.length(&2, U32, L6)), bud, ({s7 => &na:U32 -> &L7:List<&2, U32> -> {I.Mb.is(Lg.Reg(s7, Mc.R.wa()), na) && I.Mb.is(Lg.Reg(s7, Mc.R.cenv()), na) && I.Mb.is(Lg.Reg(s7, Mc.R.clen()), 1) && Hp.H(x, s7, L7, [Hp.Rt{cf, 1n, f}], fs, [Hp.Ch{na, [A.Ag{Bk.Quan.Q0{}, False{}, v}]}]) && R.Kept(s6, s7, L6, R.One.scr()) && Nat.is_le(List.length(&2, U32, L7), 1n+List.length(&2, U32, L6)) && R.Hw(s6, s7, Hp.Cx.fi(x), 1n+List.length(&2, U32, L6)) && Nat.is_le(R.Stat(s7), R.Stat(s6)) == True{} : Bool} : Cr.Cir.State -> Type}),
     Mv.Next(x, st, s0, A.AO.next{A.AS{False{}, u, fs}}), Mv.Halt(A.AO.next{A.AS{False{}, u, fs}}),
     hbud_one, tone,
     s7 => q0 => rt.ex_elim(U32,
@@ -4070,12 +4060,10 @@ def rt.let.after_when(+extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +st: Cr.Cir.Stat
         +hfiz = Equal.trans(U32, Lg.St.first(sz), Lg.St.first(sw), Lg.St.first(st), rt.first.set(sw, Mc.R.z(), cf), hfiw)
         +hstatz = Equal.trans(Nat, Me.Stat(sz), Me.Stat(sw), Me.Stat(st), rt.stat.set(sw, Mc.R.z(), cf), hstatw)
         pp = R.pop.spec(funcs, x, sz, L, [Hp.Rt{foc, 0n, v}], fr, fs, [], hHz)
-        -Qp = {s6 => &L6:List<&2, U32> -> {Hp.H(x, s6, L6, R.Push.rts(fr, Hp.Fd(2n, Lg.St.cells(sz), Lg.St.reg(sz, Mc.R.sp())), Hp.Fd(3n, Lg.St.cells(sz), Lg.St.reg(sz, Mc.R.sp())), [Hp.Rt{foc, 0n, v}]), fs, []) &&
-          R.Kept(sz, s6, L6, R.Pop.scr()) && R.Shrunk(L6, L) && U32.is_eq(Lg.St.next(s6), Lg.St.next(sz)) && Nat.is_le(R.Stat(s6), R.Stat(sz)) == True{} : Bool} : Cr.Cir.State -> Type}
         tpop = rt.tot_bind(funcs, Mc.M.pop(),
           Mc.M.do([Mc.M.one(Mc.R.focus()), Mc.M.copy(Mc.R.n(), Mc.R.z()), Mc.M.release.arg(Mc.R.wa()), Mc.M.dec(Mc.R.z()),
             Mc.M.set(Mc.R.focus(), Mc.M.g(Mc.R.n())), Mc.M.set(Mc.R.mode(), Mc.M.c(0))]),
-          sz, 0n, bud, Qp, Mv.Next(x, st, s0, A.AO.next{A.AS{False{}, u, fs}}), Mv.Halt(A.AO.next{A.AS{False{}, u, fs}}),
+          sz, 0n, bud, ({s6 => &L6:List<&2, U32> -> {Hp.H(x, s6, L6, R.Push.rts(fr, Hp.Fd(2n, Lg.St.cells(sz), Lg.St.reg(sz, Mc.R.sp())), Hp.Fd(3n, Lg.St.cells(sz), Lg.St.reg(sz, Mc.R.sp())), [Hp.Rt{foc, 0n, v}]), fs, []) && R.Kept(sz, s6, L6, R.Pop.scr()) && R.Shrunk(L6, L) && U32.is_eq(Lg.St.next(s6), Lg.St.next(sz)) && Nat.is_le(R.Stat(s6), R.Stat(sz)) == True{} : Bool} : Cr.Cir.State -> Type}), Mv.Next(x, st, s0, A.AO.next{A.AS{False{}, u, fs}}), Mv.Halt(A.AO.next{A.AS{False{}, u, fs}}),
           rt.nat.le_0(bud), pp,
           s6 => q0 => rt.ex_elim(List<&2, U32>,
             L6 => {Hp.H(x, s6, L6, R.Push.rts(fr, Hp.Fd(2n, Lg.St.cells(sz), Lg.St.reg(sz, Mc.R.sp())), Hp.Fd(3n, Lg.St.cells(sz), Lg.St.reg(sz, Mc.R.sp())), [Hp.Rt{foc, 0n, v}]), fs, []) &&

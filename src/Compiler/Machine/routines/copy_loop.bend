@@ -10386,9 +10386,7 @@ def lp.f.w11(+funcs: List<&2, Cr.Cir.Func>, +e: lp.E, +p: U32, +cj: Nat, +a5: U3
   q: Q(lp.St(e, p, cj, a5, a7, n, a9, Bool.pick(U32, U32.is_zero(v), a11, w), a12, a13, m, fr, nx, pg))) ->
   Lg.Tot.go(funcs, True{}, Mc.M.when(c, Mc.M.set(11n, ex)), lp.St(e, p, cj, a5, a7, n, a9, a11, a12, a13, m, fr, nx, pg), b, Q, H):
   +S = lp.St(e, p, cj, a5, a7, n, a9, a11, a12, a13, m, fr, nx, pg)
-  -G = Q(lp.St(e, p, cj, a5, a7, n, a9, Bool.pick(U32, U32.is_zero(v), a11, w), a12, a13, m, fr, nx, pg)) ->
-    Lg.Tot.go(funcs, True{}, Mc.M.when(c, Mc.M.set(11n, ex)), S, b, Q, H)
-  K.bool.case(U32.is_zero(v), G,
+  K.bool.case(U32.is_zero(v), (Q(lp.St(e, p, cj, a5, a7, n, a9, Bool.pick(U32, U32.is_zero(v), a11, w), a12, a13, m, fr, nx, pg)) -> Lg.Tot.go(funcs, True{}, Mc.M.when(c, Mc.M.set(11n, ex)), S, b, Q, H)),
     hz => q => lp.p.tif_f(funcs, c, Mc.M.set(11n, ex), Cr.Cir.Stmt.nop{}, S, b, Q, H, v, he, hz,
       lp.p.tnop(funcs, S, b, Q, H,
         (%hz : Q(lp.St(e, p, cj, a5, a7, n, a9, Bool.pick(U32, _, a11, w), a12, a13, m, fr, nx, pg)); q))),
@@ -10409,10 +10407,8 @@ def lp.f.w12(+funcs: List<&2, Cr.Cir.Func>, +e: lp.E, +p: U32, +cj: Nat, +a5: U3
     lp.St(e, p, cj, a5, a7, n, a9, a11, a12, a13, m, fr, nx, pg), b, Q, H):
   +S = lp.St(e, p, cj, a5, a7, n, a9, a11, a12, a13, m, fr, nx, pg)
   -Q2 : Cr.Cir.State -> Type = x => Lg.Tot.go(funcs, True{}, rest, x, b, Q, H)
-  -G = Lg.Tot.go(funcs, True{}, rest, lp.St(e, p, cj, a5, a7, n, a9, a11, Bool.pick(U32, U32.is_zero(v), a12, w), a13, m, fr, nx, pg), b, Q, H) ->
-    Lg.Tot.go(funcs, True{}, Mc.M.when(c, Mc.M.set(12n, ex)), S, b, Q2, H)
   Lg.tot.seq.go(funcs, True{}, Mc.M.when(c, Mc.M.set(12n, ex)), rest, S, b, Q, H,
-    K.bool.case(U32.is_zero(v), G,
+    K.bool.case(U32.is_zero(v), (Lg.Tot.go(funcs, True{}, rest, lp.St(e, p, cj, a5, a7, n, a9, a11, Bool.pick(U32, U32.is_zero(v), a12, w), a13, m, fr, nx, pg), b, Q, H) -> Lg.Tot.go(funcs, True{}, Mc.M.when(c, Mc.M.set(12n, ex)), S, b, Q2, H)),
       hz => t => lp.p.tif_f(funcs, c, Mc.M.set(12n, ex), Cr.Cir.Stmt.nop{}, S, b, Q2, H, v, he, hz,
         lp.p.tnop(funcs, S, b, Q2, H,
           (%hz : Lg.Tot.go(funcs, True{}, rest, lp.St(e, p, cj, a5, a7, n, a9, a11, Bool.pick(U32, _, a12, w), a13, m, fr, nx, pg), b, Q, H); t))),
@@ -10454,8 +10450,7 @@ def lp.f.w2(+funcs: List<&2, Cr.Cir.Func>, +e: lp.E, +p: U32, +cj: Nat, +a5: U32
   +S = lp.St(e, p, cj, a5, a7, n, a9, c, t1, t2, m, fr, nx, pg)
   +v2 = Bool.to_u32(U32.is_gt(t1, t2))
   +v3 = Bool.to_u32(U32.is_gt(U32.sub(t1, t2), c))
-  -G = Q(lp.St(e, p, cj, a5, a7, n, a9, lp.f.e2(c, t1, t2), t1, t2, m, fr, nx, pg)) -> Lg.Tot.go(funcs, True{}, lp.f.X2(), S, b, Q, H)
-  K.bool.case(U32.is_zero(v2), G,
+  K.bool.case(U32.is_zero(v2), (Q(lp.St(e, p, cj, a5, a7, n, a9, lp.f.e2(c, t1, t2), t1, t2, m, fr, nx, pg)) -> Lg.Tot.go(funcs, True{}, lp.f.X2(), S, b, Q, H)),
     hz2 => q => lp.p.tif_f(funcs, Mc.M.gt(Mc.M.g(12n), Mc.M.g(13n)), lp.f.X3(), Cr.Cir.Stmt.nop{}, S, b, Q, H, v2, {==}, hz2,
       lp.p.tnop(funcs, S, b, Q, H,
         (%hz2 : Q(lp.St(e, p, cj, a5, a7, n, a9, Bool.pick(U32, _, c, lp.f.e3(c, t1, t2)), t1, t2, m, fr, nx, pg)); q))),
@@ -10486,8 +10481,7 @@ def lp.f.ifx(+funcs: List<&2, Cr.Cir.Func>, +e: lp.E, +p: U32, +cj: Nat, +a5: U3
   +v2 = Bool.to_u32(U32.is_gt(t1, t2))
   +v3 = Bool.to_u32(U32.is_gt(U32.sub(t1, t2), c))
   +v4 = Bool.to_u32(U32.is_ne(c, 524287))
-  -G = Q(lp.St(e, p, cj, a5, a7, n, a9, lp.f.st11(c, t1, t2), t1, t2, m, fr, nx, pg)) -> Lg.Tot.go(funcs, True{}, lp.f.X1(), S, b, Q, H)
-  K.bool.case(U32.is_zero(v1), G,
+  K.bool.case(U32.is_zero(v1), (Q(lp.St(e, p, cj, a5, a7, n, a9, lp.f.st11(c, t1, t2), t1, t2, m, fr, nx, pg)) -> Lg.Tot.go(funcs, True{}, lp.f.X1(), S, b, Q, H)),
     hz1 => q => (
       q2 : Q(lp.St(e, p, cj, a5, a7, n, a9, lp.f.e2(c, t1, t2), t1, t2, m, fr, nx, pg)) =
         (%hz1 : Q(lp.St(e, p, cj, a5, a7, n, a9, Bool.pick(U32, _, lp.f.e2(c, t1, t2), 524287), t1, t2, m, fr, nx, pg)); q)
@@ -10557,10 +10551,8 @@ def lp.f.fvp(+funcs: List<&2, Cr.Cir.Func>, +e: lp.E, +p: U32, +cj: Nat, +a5: U3
       +eand = P.cp.eval_op(True{}, Cr.Cir.Op.and{}, Mc.M.entry(1n, g8), Mc.M.c(bit), S, Hp.Fd(1n, m, lp.f.tc(m, n)), bit, ee1, {==})
       +ev0 = P.cp.eval_op(True{}, Cr.Cir.Op.ne{}, Mc.M.and(Mc.M.entry(1n, g8), Mc.M.c(bit)), Mc.M.c(0), S,
         U32.and(Hp.Fd(1n, m, lp.f.tc(m, n)), bit), 0, eand, {==})
-      -G = Lg.Tot.go(funcs, True{}, rest, lp.f.S3(e, p, cj, a5, a7, n, a9, lp.f.fvb(U32.is_zero(v0), m, n, k, shift, lp.f.R3{a11, a12, a13}), m, fr, nx, pg), b, Q, H) ->
-        Lg.Tot.go(funcs, True{}, Mc.M.when(cnd, bdy), S, b, Q2, H)
       Lg.tot.seq.go(funcs, True{}, Mc.M.when(cnd, bdy), rest, S, b, Q, H,
-        K.bool.case(U32.is_zero(v0), G,
+        K.bool.case(U32.is_zero(v0), (Lg.Tot.go(funcs, True{}, rest, lp.f.S3(e, p, cj, a5, a7, n, a9, lp.f.fvb(U32.is_zero(v0), m, n, k, shift, lp.f.R3{a11, a12, a13}), m, fr, nx, pg), b, Q, H) -> Lg.Tot.go(funcs, True{}, Mc.M.when(cnd, bdy), S, b, Q2, H)),
           hz => t => lp.p.tif_f(funcs, cnd, bdy, Cr.Cir.Stmt.nop{}, S, b, Q2, H, v0, ev0, hz,
             lp.p.tnop(funcs, S, b, Q2, H,
               (%hz : Lg.Tot.go(funcs, True{}, rest, lp.f.S3(e, p, cj, a5, a7, n, a9, lp.f.fvb(_, m, n, k, shift, lp.f.R3{a11, a12, a13}), m, fr, nx, pg), b, Q, H); t))),
@@ -13250,8 +13242,7 @@ def lp.f.go2(+funcs: List<&2, Cr.Cir.Func>, +e: lp.E, +f: Nat, +P: lp.Pc, +s: U3
   +hag = lp.f.ag(e, f, P, s, n, p, cj, m, fr, nx, pg, nw0, N2, N3, a12, a13, hgi, hgd, hsrc, hmk, hin, hds, hhd, hf1, hpm, hkd2, hkd3)
   +hio = lp.gi_io(e, Mf, fr, nx, pg, nwA, hgi2)
   +eA = Equal.sym(List<&2, U32>, List.append(&2, U32, List.append(&2, U32, N3, N2), Con{n, nw0}), nwA, lp.app_assoc(N3, N2, Con{n, nw0}))
-  -G = lp.TW(funcs, e, lp.St(e, n, cj, a5, a7, a8, a9, a11, a12, a13, m, fr, nx, pg))
-  lp.u2({U32.sub(U32.from_nat(cj), lp.BL(Mf, p)) == U32.from_nat(cjp) : U32}, {U32.is_lt(Hp.Tg(Mf, p), 25) == True{} : Bool}, G,
+  lp.u2({U32.sub(U32.from_nat(cj), lp.BL(Mf, p)) == U32.from_nat(cjp) : U32}, {U32.is_lt(Hp.Tg(Mf, p), 25) == True{} : Bool}, (lp.TW(funcs, e, lp.St(e, n, cj, a5, a7, a8, a9, a11, a12, a13, m, fr, nx, pg))),
     hpb(Mf, hag, hio), +hpb1 => +hptg =>
     lp.f.run(funcs, e, n, p, cj, cjp, a5, a7, a8, a9, a11, a12, a13, m, fr, nx, pg, hcn, hnz, htd0, hf1, htc,
       h => lp.f.hk2(e, f, P, s, n, p, cj, m, fr, nx, pg, nw0, N2, N3, a12, a13, hgi, hgd, hsrc, hmk, hin, hds, hhd, hf1, hpm, hkd2, hkd3, h), h => lp.f.hk3(e, f, P, s, n, p, cj, m, fr, nx, pg, nw0, N2, N3, a12, a13, hgi, hgd, hsrc, hmk, hin, hds, hhd, hf1, hpm, hkd2, hkd3, h), h => lp.f.hd2(e, f, P, s, n, p, cj, m, fr, nx, pg, nw0, N2, N3, a12, a13, hgi, hgd, hsrc, hmk, hin, hds, hhd, hf1, hpm, hkd2, hkd3, h), h => lp.f.hd3(e, f, P, s, n, p, cj, m, fr, nx, pg, nw0, N2, N3, a12, a13, hgi, hgd, hsrc, hmk, hin, hds, hhd, hf1, hpm, hkd2, hkd3, h),
@@ -13348,10 +13339,7 @@ def lp.nf3(+funcs: List<&2, Cr.Cir.Func>, +e: lp.E, +f: Nat, ih: lp.NT(funcs, e,
   +P3 = lp.kpP(P, U32.to_nat(tg), 3n)
   +cj3 = lp.dk(lp.bk(U32.to_nat(tg), 3n), cj)
   +nw = List.append(&2, U32, N2, Con{n, nw0})
-  -G = lp.TW(funcs, e, lp.St(e, n, cj, a5, a7, a8, a9, a11, a12, a13, m, fr, nx, pg))
-  -G3 = lp.PB(e, p, cj, cjp, nw0, me) -> lp.Kid(U32.is_zero(U32.and(mk, 1)), e, lp.kpP(P, U32.to_nat(tg), 2n), 2n, f, s, n, cj, m, N2) ->
-    lp.KT(funcs, e, 1n+f, P, n, p, cj, cjp, me, nw0, rsv) -> lp.NT(funcs, e, f) -> G
-  K.bool.case(z3, G3,
+  K.bool.case(z3, (lp.PB(e, p, cj, cjp, nw0, me) -> lp.Kid(U32.is_zero(U32.and(mk, 1)), e, lp.kpP(P, U32.to_nat(tg), 2n), 2n, f, s, n, cj, m, N2) -> lp.KT(funcs, e, 1n+f, P, n, p, cj, cjp, me, nw0, rsv) -> lp.NT(funcs, e, f) -> (lp.TW(funcs, e, lp.St(e, n, cj, a5, a7, a8, a9, a11, a12, a13, m, fr, nx, pg)))),
     hz => hpb => hk2 => k => ih => (
       +e3 = K.u32.is_zero_t(U32.and(mk, 2), hz)
       lp.nfin(funcs, e, f, P, s, n, p, cj, cjp, me, m, fr, nx, pg, nw0, N2, Nil{}, rsv, a5, a7, a8, a9, a11, a12, a13,
@@ -13510,9 +13498,7 @@ def lp.node1(+funcs: List<&2, Cr.Cir.Func>, +e: lp.E, +f: Nat, ih: lp.NT(funcs, 
   +z3 = U32.is_zero(U32.and(mk, 2))
   +P2 = lp.kpP(P, U32.to_nat(tg), 2n)
   +P3 = lp.kpP(P, U32.to_nat(tg), 3n)
-  -G = lp.TW(funcs, e, lp.St(e, n, cj, a5, a7, a8, a9, a11, a12, a13, m, fr, nx, pg))
-  -G2 = lp.PB(e, p, cj, cjp, nw0, m) -> lp.KT(funcs, e, 1n+f, P, n, p, cj, cjp, m, nw0, rsv) -> lp.NT(funcs, e, f) -> lp.NT(funcs, e, f) -> G
-  K.bool.case(z2, G2,
+  K.bool.case(z2, (lp.PB(e, p, cj, cjp, nw0, m) -> lp.KT(funcs, e, 1n+f, P, n, p, cj, cjp, m, nw0, rsv) -> lp.NT(funcs, e, f) -> lp.NT(funcs, e, f) -> (lp.TW(funcs, e, lp.St(e, n, cj, a5, a7, a8, a9, a11, a12, a13, m, fr, nx, pg)))),
     hz2 => hpb => k => ih => ih3 => lp.nf3(funcs, e, f, ih, P, s, n, p, cj, cjp, m, m, fr, nx, pg, nw0, Nil{}, rsv, a5, a7, a8, a9, a11, a12, a13,
       hgi, hgd, hsrc, hmk, hin, hds,
       (%lp.and1z(mk, hz2, lp.mask_pm(tg)) : {Hp.Fd(0n, m, n) == lp.Hd(lp.m0(e), s, _) : U32}; hhd),
