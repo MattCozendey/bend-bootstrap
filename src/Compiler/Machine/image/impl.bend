@@ -9957,7 +9957,7 @@ def I.st0.reg(n, cells, first, k, p, lim, i, q, hq):
 
 # the meta of each Ref cell (up to im) of m, against the tags of m0
 type img.cg.RBox<+x: Hp.Cx, +meta: Mc.Img.Trie, +m0: Cr.Cir.Cells, +m: Cr.Cir.Cells> is Data:
-  img.cg.RBox{fn: @+c:U32 -> @hlo:N.Le(1n, U32.to_nat(c)) -> @+hle:{U32.is_le(c, Hp.Cx.im(x)) == True{} : Bool} ->
+  img.cg.RBox{fn: @+c:U32 -> @+hnz0:{U32.is_zero(c) == False{} : Bool} -> @+hle:{U32.is_le(c, Hp.Cx.im(x)) == True{} : Bool} ->
     @+e0:{Hp.Fd(0n, m, c) == Hp.Fd(0n, m0, c) : U32} ->
     {Bool.not(U32.is_eq(Hp.Tg(m0, c), Mc.T.ref())) || Hp.ImgOK.mb.refmeta(meta, Hp.Fd(3n, m, c), Hp.V.img.at(Hp.Cx.img(x), c)) == True{} : Bool}}
 
@@ -9986,7 +9986,7 @@ def img.cg.go_meta(n: Nat, +c: U32, +x: Hp.Cx, +meta: Mc.Img.Trie, +meta0: Mc.Im
                 Hp.ImgOK.snap.f3(U32.is_eq(Hp.Tg(m0, c), Mc.T.ref()) || U32.is_eq(Hp.Tg(m0, c), Mc.K.free()), False{} && U32.is_eq(Hp.Tg(m0, c), Mc.T.ref()),
                   meta0, Hp.Fd(3n, m, c), Hp.Fd(3n, m0, c), Hp.V.img.at(Hp.Cx.img(x), c)), hc))
               K.bool.and_i(Hp.ImgOK.snap.cell(True{}, x, meta, m0, m, c), Hp.ImgOK.snap.go(0n, U32.inc(c), True{}, x, meta, m0, m),
-                img.cg.cell_meta(x, meta, meta0, m0, m, c, hc, f(c, hlo, hle, e0)), {==})
+                img.cg.cell_meta(x, meta, meta0, m0, m, c, hc, f(c, st.nz.to(c, hlo), hle, e0)), {==})
         case 1n+(+j2):
           match rb:
             case img.cg.RBox{f}:
@@ -10009,7 +10009,7 @@ def img.cg.go_meta(n: Nat, +c: U32, +x: Hp.Cx, +meta: Mc.Img.Trie, +meta0: Mc.Im
                   meta0, Hp.Fd(3n, m, c), Hp.Fd(3n, m0, c), Hp.V.img.at(Hp.Cx.img(x), c)), hc))
               +hlo2 = {(%Equal.sym(Nat, U32.to_nat(U32.inc(c)), 1n+a, einc) : N.Le(1n, _); N.le_add_r(1n, a)) : N.Le(1n, U32.to_nat(U32.inc(c)))}
               K.bool.and_i(Hp.ImgOK.snap.cell(True{}, x, meta, m0, m, c), Hp.ImgOK.snap.go(1n+j2, U32.inc(c), True{}, x, meta, m0, m),
-                img.cg.cell_meta(x, meta, meta0, m0, m, c, hc, f(c, hlo, hle, e0)),
+                img.cg.cell_meta(x, meta, meta0, m0, m, c, hc, f(c, st.nz.to(c, hlo), hle, e0)),
                 img.cg.go_meta(1n+j2, U32.inc(c), x, meta, meta0, m0, m, img.cg.RBox{f}, hlo2, hhi2, hrest))
 
 def img.cg.pair_meta(+x: Hp.Cx, +meta: Mc.Img.Trie, +meta0: Mc.Img.Trie, +m0: Cr.Cir.Cells, +m: Cr.Cir.Cells,

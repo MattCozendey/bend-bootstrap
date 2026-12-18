@@ -3019,7 +3019,7 @@ def si.cg.mb_ref(+x: Hp.Cx, +meta: Mc.Img.Trie, +m: Cr.Cir.Cells, +c: U32, mt: M
 
 def si.cg.rbox.rm(+x: Hp.Cx, +meta: Mc.Img.Trie, +m0: Cr.Cir.Cells, +m: Cr.Cir.Cells, +rm: VM.RefMetaOk(x, meta, m)) ->
   IP.img.cg.RBox<x, meta, m0, m>:
-  IP.img.cg.RBox{+c => hlo => +hle => +e0 =>
+  IP.img.cg.RBox{+c => +hnz0 => +hle => +e0 =>
     +mt = Hp.V.img.at(Hp.Cx.img(x), c)
     +etg = Equal.cong(U32, U32, z => U32.and(z, 63), Hp.Fd(0n, m, c), Hp.Fd(0n, m0, c), e0)
     K.bool.case(U32.is_eq(Hp.Tg(m0, c), Mc.T.ref()),
@@ -3027,7 +3027,7 @@ def si.cg.rbox.rm(+x: Hp.Cx, +meta: Mc.Img.Trie, +m0: Cr.Cir.Cells, +m: Cr.Cir.C
       +hr0 =>
         +hr = {(%Equal.sym(U32, Hp.Tg(m, c), Hp.Tg(m0, c), etg) : {U32.is_eq(_, Mc.T.ref()) == True{} : Bool}; hr0) :
           {U32.is_eq(Hp.Tg(m, c), Mc.T.ref()) == True{} : Bool}}
-        +hnz = K.bool.not_f(U32.is_zero(c), IP.st.nz.to(c, hlo))
+        +hnz = K.bool.not_f(U32.is_zero(c), hnz0)
         %Equal.sym(Bool, U32.is_eq(Hp.Tg(m0, c), Mc.T.ref()), True{}, hr0) :
           {Bool.not(_) || Hp.ImgOK.mb.refmeta(meta, Hp.Fd(3n, m, c), mt) == True{} : Bool}
         si.cg.mb_ref(x, meta, m, c, mt, {==}, rm, hnz, hle, hr),
