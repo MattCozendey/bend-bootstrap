@@ -888,13 +888,19 @@ def dispatch.ooms.cons(fs: List<&2, C.Cg.Compiled>, rest: List<&2, Cr.Cir.Func>,
 def core.nodes() -> N.Le(Nat.add(CS.NS(Mc.Mach.code()), CS.NFs(Mc.Mach.funcs.core())), N.D(16n, 1n)):
   Unit{}
 
+# at an abstract x, so that a use at a power of 2 does not expand it in unary
+def D.one(+x: Nat) -> {Nat.double(x) == N.D(1n, x) : Nat}:
+  {==}
+
 def le_d16_20_d19() -> N.Le(Nat.add(N.D(16n, 1n), 20n), N.D(19n, 1n)):
   +h20 : N.Le(20n, N.D(16n, 1n)) =
     N.le_trans(20n, N.D(5n, 1n), N.D(16n, 1n), Unit{},
       N.le_rw_r(N.D(5n, 1n), N.D(11n, N.D(5n, 1n)), N.D(16n, 1n), N.D_add(11n, 5n, 16n, 1n, {==}), CS.D.ge(11n, N.D(5n, 1n))))
   +h17 = N.le_rw_r(Nat.add(N.D(16n, 1n), 20n), Nat.add(N.D(16n, 1n), N.D(16n, 1n)), N.D(17n, 1n),
     Equal.trans(Nat, Nat.add(N.D(16n, 1n), N.D(16n, 1n)), N.D(1n, N.D(16n, 1n)), N.D(17n, 1n),
-      CS.add.self(N.D(16n, 1n)), N.D_add(1n, 16n, 17n, 1n, {==})),
+      Equal.trans(Nat, Nat.add(N.D(16n, 1n), N.D(16n, 1n)), Nat.double(N.D(16n, 1n)), N.D(1n, N.D(16n, 1n)),
+        CS.add.self(N.D(16n, 1n)), D.one(N.D(16n, 1n))),
+      N.D_add(1n, 16n, 17n, 1n, {==})),
     N.add_mono(N.D(16n, 1n), N.D(16n, 1n), 20n, N.D(16n, 1n), N.le_refl(N.D(16n, 1n)), h20))
   N.le_trans(Nat.add(N.D(16n, 1n), 20n), N.D(17n, 1n), N.D(19n, 1n), h17,
     N.le_rw_r(N.D(17n, 1n), N.D(2n, N.D(17n, 1n)), N.D(19n, 1n), N.D_add(2n, 17n, 19n, 1n, {==}), CS.D.ge(2n, N.D(17n, 1n))))
