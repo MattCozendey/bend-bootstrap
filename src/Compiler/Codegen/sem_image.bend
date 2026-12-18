@@ -3925,13 +3925,10 @@ def si.input.comm(+fuel: Nat, +funcs: List<&2, Cr.Cir.Func>, +st: Cr.Cir.State) 
 # --- VM MetaPrimOk from MetaLow ---
 
 # MetaPrimOk.entry of a Ref, at an abstract context: its prims are read
-# through CgMeta.prims (Hp.V.prims.eq), so no conversion hashes the prim names
+# through CgMeta.prims (Hp.V.ref.prim), so no conversion hashes the prim names
 def si.metaprim.ref(+x: Hp.Cx, +meta: Mc.Img.Trie, +nm: List<&2, Word(8n)>,
   +e: {U32.and(Mc.Img.trie.find(meta, nm), 255) == Mc.Img.trie.find(Hp.CgMeta.prims(Hp.Cx.ds(x)), nm) : U32}) ->
   {VM.MetaPrimOk.entry(x, meta, Bk.Term.Ref{nm}) == True{} : Bool}:
-  %Hp.V.prims.eq(Hp.Cx.ds(x)) :
-    {U32.is_zero(U32.and(Mc.Img.trie.find(meta, nm), 255)) ||
-      U32.is_eq(U32.and(Mc.Img.trie.find(meta, nm), 255), Mc.Img.trie.find(_, nm)) == True{} : Bool}
   K.bool.or_r(U32.is_zero(U32.and(Mc.Img.trie.find(meta, nm), 255)),
     U32.is_eq(U32.and(Mc.Img.trie.find(meta, nm), 255), Mc.Img.trie.find(Hp.CgMeta.prims(Hp.Cx.ds(x)), nm)),
     IP.img.u32.eq_of(U32.and(Mc.Img.trie.find(meta, nm), 255), Mc.Img.trie.find(Hp.CgMeta.prims(Hp.Cx.ds(x)), nm), e))

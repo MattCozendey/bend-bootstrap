@@ -1491,9 +1491,7 @@ def FuncPost(
 def MetaPrimOk.entry(+x: Hp.Cx, +meta: Mc.Img.Trie, t: Bk.Term) -> Bool:
   match t:
     case Bk.Term.Ref{+k}:
-      U32.is_zero(U32.and(Mc.Img.trie.find(meta, k), 255)) ||
-        U32.is_eq(U32.and(Mc.Img.trie.find(meta, k), 255),
-          Mc.Img.trie.find(Mc.Img.prims(Hp.Cx.ds(x), Mc.Img.refs(Mc.Img.defs(Hp.Cx.ds(x), Mc.I.book()), Mc.Img.Trie.none{})), k))
+      Hp.V.ref.prim(x, Mc.Img.trie.find(meta, k), k)
     case _:
       True{}
 

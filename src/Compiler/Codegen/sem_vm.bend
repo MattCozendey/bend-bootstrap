@@ -1664,12 +1664,12 @@ def vm.meta_prim_go_at(ts: List<&2, Bk.Term>, +x: Hp.Cx, +meta: Mc.Img.Trie, i: 
   +hat: {List.get(&2, Bk.Term, ts, i) == Some{Bk.Term.Ref{k}} : Maybe<&2, Bk.Term>}) ->
   {U32.is_zero(U32.and(Mc.Img.trie.find(meta, k), 255)) ||
     U32.is_eq(U32.and(Mc.Img.trie.find(meta, k), 255),
-      Mc.Img.trie.find(Mc.Img.prims(Hp.Cx.ds(x), Mc.Img.refs(Mc.Img.defs(Hp.Cx.ds(x), Mc.I.book()), Mc.Img.Trie.none{})), k)) == True{} : Bool}:
+      Mc.Img.trie.find(Hp.CgMeta.prims(Hp.Cx.ds(x)), k)) == True{} : Bool}:
   match ts i:
     case Nil{} _:
       K.bool.ff({U32.is_zero(U32.and(Mc.Img.trie.find(meta, k), 255)) ||
         U32.is_eq(U32.and(Mc.Img.trie.find(meta, k), 255),
-          Mc.Img.trie.find(Mc.Img.prims(Hp.Cx.ds(x), Mc.Img.refs(Mc.Img.defs(Hp.Cx.ds(x), Mc.I.book()), Mc.Img.Trie.none{})), k)) == True{} : Bool},
+          Mc.Img.trie.find(Hp.CgMeta.prims(Hp.Cx.ds(x)), k)) == True{} : Bool},
         Equal.cong(Maybe<&2, Bk.Term>, Bool, mb => Maybe.is_some(&2, Bk.Term, mb), None{}, Some{Bk.Term.Ref{k}}, hat))
     case Con{+t, +rest} 0n:
       +he = vm.and_l(MetaPrimOk.entry(x, meta, t), MetaPrimOk.go(rest, x, meta), hgo)
@@ -1684,7 +1684,7 @@ def vm.meta_prim_at(+x: Hp.Cx, +meta: Mc.Img.Trie, +c: U32, +k: List<&2, Word(8n
   +hat: {Hp.V.img.at(Hp.Cx.img(x), c) == Some{Bk.Term.Ref{k}} : Maybe<&2, Bk.Term>}) ->
   {U32.is_zero(U32.and(Mc.Img.trie.find(meta, k), 255)) ||
     U32.is_eq(U32.and(Mc.Img.trie.find(meta, k), 255),
-      Mc.Img.trie.find(Mc.Img.prims(Hp.Cx.ds(x), Mc.Img.refs(Mc.Img.defs(Hp.Cx.ds(x), Mc.I.book()), Mc.Img.Trie.none{})), k)) == True{} : Bool}:
+      Mc.Img.trie.find(Hp.CgMeta.prims(Hp.Cx.ds(x)), k)) == True{} : Bool}:
   vm.meta_prim_go_at(Hp.Cx.img(x), x, meta, U32.to_nat(U32.sub(c, 1)), k, mp, hat)
 
 def vm.ref_meta_go_at(ts: List<&2, Bk.Term>, +x: Hp.Cx, +meta: Mc.Img.Trie, +m: Cr.Cir.Cells,
@@ -1766,11 +1766,9 @@ def vm.ref_meta_to_prim(+x: Hp.Cx, +meta: Mc.Img.Trie, +c: U32, +n3: U32, +k: Li
   +hat: {Hp.V.img.at(Hp.Cx.img(x), c) == Some{Bk.Term.Ref{k}} : Maybe<&2, Bk.Term>},
   +hm: {SS.V.ref.meta(meta, n3, k) == True{} : Bool}) ->
   {Hp.V.ref.prim(x, U32.and(n3, 255), k) == True{} : Bool}:
-  %Equal.sym(Bool, Hp.V.ref.prim(x, U32.and(n3, 255), k), U32.is_zero(U32.and(U32.and(n3, 255), 255)) || U32.is_eq(U32.and(U32.and(n3, 255), 255), Mc.Img.trie.find(Mc.Img.prims(Hp.Cx.ds(x), Mc.Img.refs(Mc.Img.defs(Hp.Cx.ds(x), Mc.I.book()), Mc.Img.Trie.none{})), k)),
-    Hp.V.ref.prim.unf(x, U32.and(n3, 255), k)) : {_ == True{} : Bool}
   +p = U32.and(U32.and(n3, 255), 255)
   +ep = vm.u32_and_idemp(n3, 255)
-  +pr = Mc.Img.trie.find(Mc.Img.prims(Hp.Cx.ds(x), Mc.Img.refs(Mc.Img.defs(Hp.Cx.ds(x), Mc.I.book()), Mc.Img.Trie.none{})), k)
+  +pr = Mc.Img.trie.find(Hp.CgMeta.prims(Hp.Cx.ds(x)), k)
   +hlow : {U32.is_zero(p) || U32.is_eq(p, pr) == True{} : Bool} =
     %Equal.sym(U32, p, U32.and(n3, 255), ep) : {U32.is_zero(_) || U32.is_eq(_, pr) == True{} : Bool}
     K.bool.case(U32.is_zero(n3),
