@@ -51,15 +51,6 @@ def need.big(
 ) -> Empty:
   PN.need.big.proof(p, ds, i, n, m, rd, small, big)
 
-# Cir result of a compiled Codegen result: delegates to Cir/runs_as_cir.bend's
-# closed 1-arg def so Bend's pointer-equality short-circuit avoids unfolding
-# Mach.code or duplicating Cg.compile(ds) during typechecking
-def cg.result.of(r: Cg.Cg.Result) -> Nat -> List<&2, Word(8n)> -> U32 -> Wa.Wasm.Outcome:
-  R.cg.result.of(r)
-
-def cg.result(+n: Nat, r: Cg.Cg.Result, +i: List<&2, Word(8n)>, +m: U32) -> Wa.Wasm.Outcome:
-  R.cg.result(n, r, i, m)
-
 # Layer A obligations (proved in Cir/runs_as_cir.bend)
 # ----------------------------------------------------
 
@@ -68,9 +59,9 @@ def cg_wasm.sound(
   +gs: List<&2, Bool>, +o: List<&2, Word(8n)>,
   rd: {Bk.Book.read(p) == Some{ds} : Maybe<List<&2, Bk.Def>>},
   small: {Mc.Img.small(p, 0) == True{} : Bool},
-  safe: @+n:Nat -> {cg.result(n, Cg.Cg.compile(ds), i, m) != Wa.Wasm.Outcome.trap{} : Wa.Wasm.Outcome},
+  safe: @+n:Nat -> {R.cg.result(n, Cg.Cg.compile(ds), i, m) != Wa.Wasm.Outcome.trap{} : Wa.Wasm.Outcome},
   e: {Wa.Wasm.run(f, C.Compiler.module.cg(Cg.Cg.compile(ds)), i, Wa.Wasm.Engine{m, gs}) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome}
-) -> &n:Nat -> {cg.result(n, Cg.Cg.compile(ds), i, m) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome}:
+) -> &n:Nat -> {R.cg.result(n, Cg.Cg.compile(ds), i, m) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome}:
   R.cg_wasm.sound(f, p, ds, i, m, gs, o, rd, small, safe, e)
 
 def cg_wasm.result(
@@ -78,7 +69,7 @@ def cg_wasm.result(
   +o: List<&2, Word(8n)>,
   rd: {Bk.Book.read(p) == Some{ds} : Maybe<List<&2, Bk.Def>>},
   small: {Mc.Img.small(p, 0) == True{} : Bool},
-  e: {cg.result(n, Cg.Cg.compile(ds), i, m) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome}
+  e: {R.cg.result(n, Cg.Cg.compile(ds), i, m) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome}
 ) -> &f:Nat -> @+gs:List<&2, Bool> ->
   Or({Wa.Wasm.run(f, C.Compiler.module.cg(Cg.Cg.compile(ds)), i, Wa.Wasm.Engine{m, gs}) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome},
     {Wa.Wasm.run(f, C.Compiler.module.cg(Cg.Cg.compile(ds)), i, Wa.Wasm.Engine{m, gs}) == Wa.Wasm.Outcome.out_of_memory{} : Wa.Wasm.Outcome}):
@@ -88,7 +79,7 @@ def cg_wasm.oom(
   +n: Nat, +p: List<&2, Word(8n)>, +ds: List<&2, Bk.Def>, +i: List<&2, Word(8n)>, +m: U32,
   rd: {Bk.Book.read(p) == Some{ds} : Maybe<List<&2, Bk.Def>>},
   small: {Mc.Img.small(p, 0) == True{} : Bool},
-  e: {cg.result(n, Cg.Cg.compile(ds), i, m) == Wa.Wasm.Outcome.out_of_memory{} : Wa.Wasm.Outcome}
+  e: {R.cg.result(n, Cg.Cg.compile(ds), i, m) == Wa.Wasm.Outcome.out_of_memory{} : Wa.Wasm.Outcome}
 ) -> &f:Nat -> @+gs:List<&2, Bool> ->
   {Wa.Wasm.run(f, C.Compiler.module.cg(Cg.Cg.compile(ds)), i, Wa.Wasm.Engine{m, gs}) == Wa.Wasm.Outcome.out_of_memory{} : Wa.Wasm.Outcome}:
   R.cg_wasm.oom(n, p, ds, i, m, rd, small, e)
@@ -98,7 +89,7 @@ def cg_wasm.result.all(
   +o: List<&2, Word(8n)>,
   rd: {Bk.Book.read(p) == Some{ds} : Maybe<List<&2, Bk.Def>>},
   small: {Mc.Img.small(p, 0) == True{} : Bool},
-  e: {cg.result(n, Cg.Cg.compile(ds), i, m) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome}
+  e: {R.cg.result(n, Cg.Cg.compile(ds), i, m) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome}
 ) -> &f:Nat -> {Wa.Wasm.run(f, C.Compiler.module.cg(Cg.Cg.compile(ds)), i, Wa.Wasm.Engine{m, []}) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome}:
   R.cg_wasm.result.all(n, p, ds, i, m, o, rd, small, e)
 
@@ -107,7 +98,7 @@ def cg_wasm.in_subset(
   +gs: List<&2, Bool>,
   rd: {Bk.Book.read(p) == Some{ds} : Maybe<List<&2, Bk.Def>>},
   small: {Mc.Img.small(p, 0) == True{} : Bool},
-  safe: @+n:Nat -> {cg.result(n, Cg.Cg.compile(ds), i, m) != Wa.Wasm.Outcome.trap{} : Wa.Wasm.Outcome}
+  safe: @+n:Nat -> {R.cg.result(n, Cg.Cg.compile(ds), i, m) != Wa.Wasm.Outcome.trap{} : Wa.Wasm.Outcome}
 ) -> {Wa.Wasm.run(f, C.Compiler.module.cg(Cg.Cg.compile(ds)), i, Wa.Wasm.Engine{m, gs}) != Wa.Wasm.Outcome.unsupported{} : Wa.Wasm.Outcome}:
   R.cg_wasm.in_subset(f, p, ds, i, m, gs, rd, small, safe)
 
@@ -115,7 +106,7 @@ def cg_wasm.in_subset(
 # --------------------------------------------------------
 
 def cg.result.eq(+n: Nat, r: Cg.Cg.Result, +i: List<&2, Word(8n)>, +m: U32) ->
-  {CgR.CgResult(n, r, i, m) == cg.result(n, r, i, m) : Wa.Wasm.Outcome}:
+  {CgR.CgResult(n, r, i, m) == R.cg.result(n, r, i, m) : Wa.Wasm.Outcome}:
   match r:
     case Cg.Cg.Result{_, _}:
       {==}
@@ -124,11 +115,11 @@ def cg.safe(
   +p: List<&2, Word(8n)>, +ds: List<&2, Bk.Def>, +i: List<&2, Word(8n)>, +m: U32, +n: Nat,
   rd: {Bk.Book.read(p) == Some{ds} : Maybe<List<&2, Bk.Def>>},
   small: {Mc.Img.small(p, 0) == True{} : Bool}
-) -> {cg.result(n, Cg.Cg.compile(ds), i, m) != Wa.Wasm.Outcome.trap{} : Wa.Wasm.Outcome}:
+) -> {R.cg.result(n, Cg.Cg.compile(ds), i, m) != Wa.Wasm.Outcome.trap{} : Wa.Wasm.Outcome}:
   CgR.cg.eq.bang(Maybe<List<&2, Bk.Def>>, Bk.Book.read(p), Some{ds},
-    {cg.result(n, Cg.Cg.compile(ds), i, m) != Wa.Wasm.Outcome.trap{} : Wa.Wasm.Outcome}, rd)(+rd2 =>
+    {R.cg.result(n, Cg.Cg.compile(ds), i, m) != Wa.Wasm.Outcome.trap{} : Wa.Wasm.Outcome}, rd)(+rd2 =>
     CgR.cg.eq.bang(Bool, Mc.Img.small(p, 0), True{},
-      {cg.result(n, Cg.Cg.compile(ds), i, m) != Wa.Wasm.Outcome.trap{} : Wa.Wasm.Outcome}, small)(+sm2 =>
+      {R.cg.result(n, Cg.Cg.compile(ds), i, m) != Wa.Wasm.Outcome.trap{} : Wa.Wasm.Outcome}, small)(+sm2 =>
       %cg.result.eq(n, Cg.Cg.compile(ds), i, m) : {_ != Wa.Wasm.Outcome.trap{} : Wa.Wasm.Outcome}
       CgR.cg.safe.proof(p, ds, i, m, n, rd2, sm2)))
 
@@ -137,22 +128,22 @@ def cg.sound(
   +o: List<&2, Word(8n)>,
   rd: {Bk.Book.read(p) == Some{ds} : Maybe<List<&2, Bk.Def>>},
   small: {Mc.Img.small(p, 0) == True{} : Bool},
-  e: {cg.result(n, Cg.Cg.compile(ds), i, m) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome}
+  e: {R.cg.result(n, Cg.Cg.compile(ds), i, m) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome}
 ) -> &k:Nat -> {Pg.Program.result(ds, El.Eval.steps(k, ds, Pg.Program.start(i))) == Some{o} : Maybe<&2, List<&2, Word(8n)>>}:
   CgR.cg.eq.bang(Maybe<List<&2, Bk.Def>>, Bk.Book.read(p), Some{ds},
     &k:Nat -> {Pg.Program.result(ds, El.Eval.steps(k, ds, Pg.Program.start(i))) == Some{o} : Maybe<&2, List<&2, Word(8n)>>}, rd)(+rd2 =>
     CgR.cg.eq.bang(Bool, Mc.Img.small(p, 0), True{},
       &k:Nat -> {Pg.Program.result(ds, El.Eval.steps(k, ds, Pg.Program.start(i))) == Some{o} : Maybe<&2, List<&2, Word(8n)>>}, small)(+sm2 =>
       CgR.cg.sound.proof(p, ds, i, m, n, o, rd2, sm2,
-        Equal.trans(Wa.Wasm.Outcome, CgR.CgResult(n, Cg.Cg.compile(ds), i, m), cg.result(n, Cg.Cg.compile(ds), i, m),
+        Equal.trans(Wa.Wasm.Outcome, CgR.CgResult(n, Cg.Cg.compile(ds), i, m), R.cg.result(n, Cg.Cg.compile(ds), i, m),
           Wa.Wasm.Outcome.result{o}, cg.result.eq(n, Cg.Cg.compile(ds), i, m), e))))
 
 def cg.complete.rw(
   +ds: List<&2, Bk.Def>, +i: List<&2, Word(8n)>, +m: U32, +o: List<&2, Word(8n)>,
   s: &n:Nat -> Or({CgR.CgResult(n, Cg.Cg.compile(ds), i, m) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome},
     {CgR.CgResult(n, Cg.Cg.compile(ds), i, m) == Wa.Wasm.Outcome.out_of_memory{} : Wa.Wasm.Outcome})
-) -> &n:Nat -> Or({cg.result(n, Cg.Cg.compile(ds), i, m) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome},
-  {cg.result(n, Cg.Cg.compile(ds), i, m) == Wa.Wasm.Outcome.out_of_memory{} : Wa.Wasm.Outcome}):
+) -> &n:Nat -> Or({R.cg.result(n, Cg.Cg.compile(ds), i, m) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome},
+  {R.cg.result(n, Cg.Cg.compile(ds), i, m) == Wa.Wasm.Outcome.out_of_memory{} : Wa.Wasm.Outcome}):
   (+n, c) = s
   match c:
     case Inl{a}:
@@ -166,23 +157,23 @@ def cg.complete(
   rd: {Bk.Book.read(p) == Some{ds} : Maybe<List<&2, Bk.Def>>},
   small: {Mc.Img.small(p, 0) == True{} : Bool},
   e: {Pg.Program.result(ds, El.Eval.steps(k, ds, Pg.Program.start(i))) == Some{o} : Maybe<&2, List<&2, Word(8n)>>}
-) -> &n:Nat -> Or({cg.result(n, Cg.Cg.compile(ds), i, m) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome},
-  {cg.result(n, Cg.Cg.compile(ds), i, m) == Wa.Wasm.Outcome.out_of_memory{} : Wa.Wasm.Outcome}):
+) -> &n:Nat -> Or({R.cg.result(n, Cg.Cg.compile(ds), i, m) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome},
+  {R.cg.result(n, Cg.Cg.compile(ds), i, m) == Wa.Wasm.Outcome.out_of_memory{} : Wa.Wasm.Outcome}):
   CgR.cg.eq.bang(Maybe<List<&2, Bk.Def>>, Bk.Book.read(p), Some{ds},
-    &n:Nat -> Or({cg.result(n, Cg.Cg.compile(ds), i, m) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome},
-      {cg.result(n, Cg.Cg.compile(ds), i, m) == Wa.Wasm.Outcome.out_of_memory{} : Wa.Wasm.Outcome}), rd)(+rd2 =>
+    &n:Nat -> Or({R.cg.result(n, Cg.Cg.compile(ds), i, m) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome},
+      {R.cg.result(n, Cg.Cg.compile(ds), i, m) == Wa.Wasm.Outcome.out_of_memory{} : Wa.Wasm.Outcome}), rd)(+rd2 =>
     CgR.cg.eq.bang(Bool, Mc.Img.small(p, 0), True{},
-      &n:Nat -> Or({cg.result(n, Cg.Cg.compile(ds), i, m) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome},
-        {cg.result(n, Cg.Cg.compile(ds), i, m) == Wa.Wasm.Outcome.out_of_memory{} : Wa.Wasm.Outcome}), small)(+sm2 =>
+      &n:Nat -> Or({R.cg.result(n, Cg.Cg.compile(ds), i, m) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome},
+        {R.cg.result(n, Cg.Cg.compile(ds), i, m) == Wa.Wasm.Outcome.out_of_memory{} : Wa.Wasm.Outcome}), small)(+sm2 =>
       CgR.cg.eq.bang(Maybe<&2, List<&2, Word(8n)>>, Pg.Program.result(ds, El.Eval.steps(k, ds, Pg.Program.start(i))), Some{o},
-        &n:Nat -> Or({cg.result(n, Cg.Cg.compile(ds), i, m) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome},
-          {cg.result(n, Cg.Cg.compile(ds), i, m) == Wa.Wasm.Outcome.out_of_memory{} : Wa.Wasm.Outcome}), e)(+e2 =>
+        &n:Nat -> Or({R.cg.result(n, Cg.Cg.compile(ds), i, m) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome},
+          {R.cg.result(n, Cg.Cg.compile(ds), i, m) == Wa.Wasm.Outcome.out_of_memory{} : Wa.Wasm.Outcome}), e)(+e2 =>
         cg.complete.rw(ds, i, m, o, CgR.cg.complete.proof(p, ds, i, m, k, o, rd2, sm2, e2)))))
 
 def cg.memory.rw(
   +ds: List<&2, Bk.Def>, +i: List<&2, Word(8n)>, +m: U32, +o: List<&2, Word(8n)>,
   s: &n:Nat -> {CgR.CgResult(n, Cg.Cg.compile(ds), i, m) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome}
-) -> &n:Nat -> {cg.result(n, Cg.Cg.compile(ds), i, m) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome}:
+) -> &n:Nat -> {R.cg.result(n, Cg.Cg.compile(ds), i, m) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome}:
   (+n, a) = s
   (n, (%cg.result.eq(n, Cg.Cg.compile(ds), i, m) : {_ == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome}; a))
 
@@ -193,15 +184,15 @@ def cg.memory(
   small: {Mc.Img.small(p, 0) == True{} : Bool},
   e: {Pg.Program.result(ds, El.Eval.steps(k, ds, Pg.Program.start(i))) == Some{o} : Maybe<&2, List<&2, Word(8n)>>},
   big: {Nat.is_le(Pg.Program.need(p, i, k), Pg.Program.memory(m)) == True{} : Bool}
-) -> &n:Nat -> {cg.result(n, Cg.Cg.compile(ds), i, m) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome}:
+) -> &n:Nat -> {R.cg.result(n, Cg.Cg.compile(ds), i, m) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome}:
   CgR.cg.eq.bang(Maybe<List<&2, Bk.Def>>, Bk.Book.read(p), Some{ds},
-    &n:Nat -> {cg.result(n, Cg.Cg.compile(ds), i, m) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome}, rd)(+rd2 =>
+    &n:Nat -> {R.cg.result(n, Cg.Cg.compile(ds), i, m) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome}, rd)(+rd2 =>
     CgR.cg.eq.bang(Bool, Mc.Img.small(p, 0), True{},
-      &n:Nat -> {cg.result(n, Cg.Cg.compile(ds), i, m) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome}, small)(+sm2 =>
+      &n:Nat -> {R.cg.result(n, Cg.Cg.compile(ds), i, m) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome}, small)(+sm2 =>
       CgR.cg.eq.bang(Maybe<&2, List<&2, Word(8n)>>, Pg.Program.result(ds, El.Eval.steps(k, ds, Pg.Program.start(i))), Some{o},
-        &n:Nat -> {cg.result(n, Cg.Cg.compile(ds), i, m) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome}, e)(+e2 =>
+        &n:Nat -> {R.cg.result(n, Cg.Cg.compile(ds), i, m) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome}, e)(+e2 =>
         CgR.cg.eq.bang(Bool, Nat.is_le(Pg.Program.need(p, i, k), Pg.Program.memory(m)), True{},
-          &n:Nat -> {cg.result(n, Cg.Cg.compile(ds), i, m) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome}, big)(+big2 =>
+          &n:Nat -> {R.cg.result(n, Cg.Cg.compile(ds), i, m) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome}, big)(+big2 =>
           cg.memory.rw(ds, i, m, o, CgR.cg.memory.proof(p, ds, i, m, k, o, rd2, sm2, e2, big2))))))
 
 # The laws
@@ -252,7 +243,7 @@ def nwr.machine(
   +p: List<&2, Word(8n)>, +ds: List<&2, Bk.Def>, +i: List<&2, Word(8n)>, +m: U32, +o: List<&2, Word(8n)>,
   +er: {Bk.Book.read(p) == Some{ds} : Maybe<List<&2, Bk.Def>>},
   +es: {Mc.Img.small(p, 0) == True{} : Bool},
-  s: &n:Nat -> {cg.result(n, Cg.Cg.compile(ds), i, m) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome}
+  s: &n:Nat -> {R.cg.result(n, Cg.Cg.compile(ds), i, m) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome}
 ) -> &k:Nat -> {Pg.Program.gives(p, i, k) == Some{o} : Maybe<&2, List<&2, Word(8n)>>}:
   (+n, en) = s
   gives.read(p, ds, i, o, er, cg.sound(p, ds, i, m, n, o, er, es, en))
@@ -340,8 +331,8 @@ def nof.oom(+ds: List<&2, Bk.Def>, +i: List<&2, Word(8n)>, +m: U32, -o: List<&2,
 def nof.machine(+p: List<&2, Word(8n)>, +ds: List<&2, Bk.Def>, +i: List<&2, Word(8n)>, +m: U32, +o: List<&2, Word(8n)>,
   +er: {Bk.Book.read(p) == Some{ds} : Maybe<List<&2, Bk.Def>>},
   +es: {Mc.Img.small(p, 0) == True{} : Bool},
-  s: &n:Nat -> Or({cg.result(n, Cg.Cg.compile(ds), i, m) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome},
-    {cg.result(n, Cg.Cg.compile(ds), i, m) == Wa.Wasm.Outcome.out_of_memory{} : Wa.Wasm.Outcome})) ->
+  s: &n:Nat -> Or({R.cg.result(n, Cg.Cg.compile(ds), i, m) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome},
+    {R.cg.result(n, Cg.Cg.compile(ds), i, m) == Wa.Wasm.Outcome.out_of_memory{} : Wa.Wasm.Outcome})) ->
   &f:Nat -> @+gs:List<&2, Bool> -> Or({Wa.Wasm.run(f, C.Compiler.compile.of(True{}, Some{ds}), i, Wa.Wasm.Engine{m, gs}) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome},
     {Wa.Wasm.run(f, C.Compiler.compile.of(True{}, Some{ds}), i, Wa.Wasm.Engine{m, gs}) == Wa.Wasm.Outcome.out_of_memory{} : Wa.Wasm.Outcome}):
   (+n, c) = s
@@ -393,7 +384,7 @@ def em.result(+ds: List<&2, Bk.Def>, +i: List<&2, Word(8n)>, +m: U32, +o: List<&
 def em.machine(+p: List<&2, Word(8n)>, +ds: List<&2, Bk.Def>, +i: List<&2, Word(8n)>, +m: U32, +o: List<&2, Word(8n)>,
   +er: {Bk.Book.read(p) == Some{ds} : Maybe<List<&2, Bk.Def>>},
   +es: {Mc.Img.small(p, 0) == True{} : Bool},
-  s: &n:Nat -> {cg.result(n, Cg.Cg.compile(ds), i, m) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome}) ->
+  s: &n:Nat -> {R.cg.result(n, Cg.Cg.compile(ds), i, m) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome}) ->
   &f:Nat -> {Wa.Wasm.run(f, C.Compiler.compile.of(True{}, Some{ds}), i, Wa.Wasm.Engine{m, []}) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome}:
   (+n, en) = s
   em.result(ds, i, m, o, cg_wasm.result.all(n, p, ds, i, m, o, er, es, en))
