@@ -75,25 +75,35 @@ def sx.Room(+os: List<&2, SS.OwnItem>, +ar: Nat, +rs_caller: List<&2, Hp.Rt>, +n
 def sx.VmF(+x: Hp.Cx, +meta: Mc.Img.Trie, +st: Cr.Cir.State) -> Bool:
   VM.MetaPrimOkB(x, meta) && VM.RefMetaOkB(x, meta, Lg.St.cells(st)) && Hp.ImgOK.cg(x, Lg.St.cells(st))
 
+# sx.VmF unfolded and folded once: the lemmas below convert against these, not sx.VmF
+def sx.vm.unf(+x: Hp.Cx, +meta: Mc.Img.Trie, +st: Cr.Cir.State, +h: {sx.VmF(x, meta, st) == True{} : Bool}) ->
+  {VM.MetaPrimOkB(x, meta) && VM.RefMetaOkB(x, meta, Lg.St.cells(st)) && Hp.ImgOK.cg(x, Lg.St.cells(st)) == True{} : Bool}:
+  h
+
+def sx.vm.fold(+x: Hp.Cx, +meta: Mc.Img.Trie, +st: Cr.Cir.State,
+  +h: {VM.MetaPrimOkB(x, meta) && VM.RefMetaOkB(x, meta, Lg.St.cells(st)) && Hp.ImgOK.cg(x, Lg.St.cells(st)) == True{} : Bool}) ->
+  {sx.VmF(x, meta, st) == True{} : Bool}:
+  h
+
 def sx.vm.mp(+x: Hp.Cx, +meta: Mc.Img.Trie, +st: Cr.Cir.State, +h: {sx.VmF(x, meta, st) == True{} : Bool}) -> VM.MetaPrimOk(x, meta):
   K.bool.and_l(VM.MetaPrimOkB(x, meta), VM.RefMetaOkB(x, meta, Lg.St.cells(st)),
-    K.bool.and_l(VM.MetaPrimOkB(x, meta) && VM.RefMetaOkB(x, meta, Lg.St.cells(st)), Hp.ImgOK.cg(x, Lg.St.cells(st)), h))
+    K.bool.and_l(VM.MetaPrimOkB(x, meta) && VM.RefMetaOkB(x, meta, Lg.St.cells(st)), Hp.ImgOK.cg(x, Lg.St.cells(st)), sx.vm.unf(x, meta, st, h)))
 
 def sx.vm.rm(+x: Hp.Cx, +meta: Mc.Img.Trie, +st: Cr.Cir.State, +h: {sx.VmF(x, meta, st) == True{} : Bool}) -> VM.RefMetaOk(x, meta, Lg.St.cells(st)):
   K.bool.and_r(VM.MetaPrimOkB(x, meta), VM.RefMetaOkB(x, meta, Lg.St.cells(st)),
-    K.bool.and_l(VM.MetaPrimOkB(x, meta) && VM.RefMetaOkB(x, meta, Lg.St.cells(st)), Hp.ImgOK.cg(x, Lg.St.cells(st)), h))
+    K.bool.and_l(VM.MetaPrimOkB(x, meta) && VM.RefMetaOkB(x, meta, Lg.St.cells(st)), Hp.ImgOK.cg(x, Lg.St.cells(st)), sx.vm.unf(x, meta, st, h)))
 
 def sx.vm.ic(+x: Hp.Cx, +meta: Mc.Img.Trie, +st: Cr.Cir.State, +h: {sx.VmF(x, meta, st) == True{} : Bool}) -> {Hp.ImgOK.cg(x, Lg.St.cells(st)) == True{} : Bool}:
-  K.bool.and_r(VM.MetaPrimOkB(x, meta) && VM.RefMetaOkB(x, meta, Lg.St.cells(st)), Hp.ImgOK.cg(x, Lg.St.cells(st)), h)
+  K.bool.and_r(VM.MetaPrimOkB(x, meta) && VM.RefMetaOkB(x, meta, Lg.St.cells(st)), Hp.ImgOK.cg(x, Lg.St.cells(st)), sx.vm.unf(x, meta, st, h))
 
 # the facts hold on after a statement that keeps the image
 def sx.vm.frame(+x: Hp.Cx, +meta: Mc.Img.Trie, +st: Cr.Cir.State, +st1: Cr.Cir.State,
   +hfa: {SS.SameFixed(st, st1) && I.ImgOK.agree(x, Lg.St.cells(st), Lg.St.cells(st1)) == True{} : Bool},
   +h: {sx.VmF(x, meta, st) == True{} : Bool}) -> {sx.VmF(x, meta, st1) == True{} : Bool}:
   +rm1 = SE.se.g.rm(x, meta, st, st1, sx.vm.rm(x, meta, st, h), hfa)
-  K.bool.and_i(VM.MetaPrimOkB(x, meta) && VM.RefMetaOkB(x, meta, Lg.St.cells(st1)), Hp.ImgOK.cg(x, Lg.St.cells(st1)),
+  sx.vm.fold(x, meta, st1, K.bool.and_i(VM.MetaPrimOkB(x, meta) && VM.RefMetaOkB(x, meta, Lg.St.cells(st1)), Hp.ImgOK.cg(x, Lg.St.cells(st1)),
     K.bool.and_i(VM.MetaPrimOkB(x, meta), VM.RefMetaOkB(x, meta, Lg.St.cells(st1)), sx.vm.mp(x, meta, st, h), rm1),
-    SE.se.g.ic(x, meta, st, st1, sx.vm.rm(x, meta, st, h), sx.vm.ic(x, meta, st, h), hfa))
+    SE.se.g.ic(x, meta, st, st1, sx.vm.rm(x, meta, st, h), sx.vm.ic(x, meta, st, h), hfa)))
 
 # the facts (all Bool) shared by expression and argument tasks
 def sx.Pre(
@@ -106,6 +116,23 @@ def sx.Pre(
     I.ImgOK.agree(x, m0, Lg.St.cells(st)) && U32.is_le(307, Hp.Cx.im(x)) &&
     sx.Room(os, Cg.Cg.ctx.arity(ctx), rs_caller, nregs, nr) &&
     SS.MemOk(x, st, st, L, bd) && sx.VmF(x, meta, st)
+
+# sx.Pre unfolded and folded once: the lemmas below convert against these, not sx.Pre
+def sx.pre.unf(
+  +x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +m0: Cr.Cir.Cells, +ctx: Cg.Cg.Ctx, +nr: Nat, +mr: Nat,
+  +loop_in: Bool, +st: Cr.Cir.State, +L: List<&2, U32>, +es: List<&2, SS.EnvItem>, +os: List<&2, SS.OwnItem>,
+  +p_args: List<&2, El.Arg>, +rs_caller: List<&2, Hp.Rt>, +sp: U32, +fs: List<&2, A.AF>, +bd: SS.Bound,
+  +h: {sx.Pre(x, meta, nregs, m0, ctx, nr, mr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, bd) == True{} : Bool}
+) -> {SE.ExprPre(x, meta, nregs, ctx, nr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs) && Nat.is_le(mr, nregs) && I.ImgOK.agree(x, m0, Lg.St.cells(st)) && U32.is_le(307, Hp.Cx.im(x)) && sx.Room(os, Cg.Cg.ctx.arity(ctx), rs_caller, nregs, nr) && SS.MemOk(x, st, st, L, bd) && sx.VmF(x, meta, st) == True{} : Bool}:
+  h
+
+def sx.pre.fold(
+  +x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +m0: Cr.Cir.Cells, +ctx: Cg.Cg.Ctx, +nr: Nat, +mr: Nat,
+  +loop_in: Bool, +st: Cr.Cir.State, +L: List<&2, U32>, +es: List<&2, SS.EnvItem>, +os: List<&2, SS.OwnItem>,
+  +p_args: List<&2, El.Arg>, +rs_caller: List<&2, Hp.Rt>, +sp: U32, +fs: List<&2, A.AF>, +bd: SS.Bound,
+  +h: {SE.ExprPre(x, meta, nregs, ctx, nr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs) && Nat.is_le(mr, nregs) && I.ImgOK.agree(x, m0, Lg.St.cells(st)) && U32.is_le(307, Hp.Cx.im(x)) && sx.Room(os, Cg.Cg.ctx.arity(ctx), rs_caller, nregs, nr) && SS.MemOk(x, st, st, L, bd) && sx.VmF(x, meta, st) == True{} : Bool}
+) -> {sx.Pre(x, meta, nregs, m0, ctx, nr, mr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, bd) == True{} : Bool}:
+  h
 
 # Pre under BdShrink(bd, k), for a child c with its ERoom there
 def sx.pre.shrink(
@@ -120,12 +147,12 @@ def sx.pre.shrink(
     I.ImgOK.agree(x, m0, Lg.St.cells(st)) && U32.is_le(307, Hp.Cx.im(x)) &&
     sx.Room(os, Cg.Cg.ctx.arity(ctx), rs_caller, nregs, nr)
   +v = sx.VmF(x, meta, st)
-  +h1 = K.bool.and_l(a && SS.MemOk(x, st, st, L, bd), v, hpre)
-  +hv = K.bool.and_r(a && SS.MemOk(x, st, st, L, bd), v, hpre)
+  +h1 = K.bool.and_l(a && SS.MemOk(x, st, st, L, bd), v, sx.pre.unf(x, meta, nregs, m0, ctx, nr, mr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, bd, hpre))
+  +hv = K.bool.and_r(a && SS.MemOk(x, st, st, L, bd), v, sx.pre.unf(x, meta, nregs, m0, ctx, nr, mr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, bd, hpre))
   +ha = K.bool.and_l(a, SS.MemOk(x, st, st, L, bd), h1)
   +hm = K.bool.and_r(a, SS.MemOk(x, st, st, L, bd), h1)
-  K.bool.and_i(a && SS.MemOk(x, st, st, L, SS.BdShrink(bd, k)), v,
-    K.bool.and_i(a, SS.MemOk(x, st, st, L, SS.BdShrink(bd, k)), ha, XR.xr.mem.shrink(x, st, L, c, bd, k, hm, her)), hv)
+  sx.pre.fold(x, meta, nregs, m0, ctx, nr, mr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, SS.BdShrink(bd, k), K.bool.and_i(a && SS.MemOk(x, st, st, L, SS.BdShrink(bd, k)), v,
+    K.bool.and_i(a, SS.MemOk(x, st, st, L, SS.BdShrink(bd, k)), ha, XR.xr.mem.shrink(x, st, L, c, bd, k, hm, her)), hv))
 
 # the target of an expression task: the term under the environment's terms
 def sx.Tgt(+es: List<&2, SS.EnvItem>, +e: Bk.Term) -> Bk.Term:
@@ -519,15 +546,6 @@ def sx.pa.lvo(
   +h: {sx.Pre(x, meta, nregs, m0, ctx, nr, mr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, bd) && SE.ArgsNamesOk(Hp.Cx.ks(x), args) && SE.ArgsLiveVarsOk(es, args) == True{} : Bool}
 ) -> {SE.ArgsLiveVarsOk(es, args) == True{} : Bool}:
   K.bool.and_r(sx.Pre(x, meta, nregs, m0, ctx, nr, mr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, bd) && SE.ArgsNamesOk(Hp.Cx.ks(x), args), SE.ArgsLiveVarsOk(es, args), h)
-
-# sx.Pre unfolded once: each projection below converts against this, not sx.Pre
-def sx.pre.unf(
-  +x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +m0: Cr.Cir.Cells, +ctx: Cg.Cg.Ctx, +nr: Nat, +mr: Nat,
-  +loop_in: Bool, +st: Cr.Cir.State, +L: List<&2, U32>, +es: List<&2, SS.EnvItem>, +os: List<&2, SS.OwnItem>,
-  +p_args: List<&2, El.Arg>, +rs_caller: List<&2, Hp.Rt>, +sp: U32, +fs: List<&2, A.AF>, +bd: SS.Bound,
-  +h: {sx.Pre(x, meta, nregs, m0, ctx, nr, mr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, bd) == True{} : Bool}
-) -> {SE.ExprPre(x, meta, nregs, ctx, nr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs) && Nat.is_le(mr, nregs) && I.ImgOK.agree(x, m0, Lg.St.cells(st)) && U32.is_le(307, Hp.Cx.im(x)) && sx.Room(os, Cg.Cg.ctx.arity(ctx), rs_caller, nregs, nr) && SS.MemOk(x, st, st, L, bd) && sx.VmF(x, meta, st) == True{} : Bool}:
-  h
 
 def sx.pp.ep(
   +x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +m0: Cr.Cir.Cells, +ctx: Cg.Cg.Ctx, +nr: Nat, +mr: Nat,
