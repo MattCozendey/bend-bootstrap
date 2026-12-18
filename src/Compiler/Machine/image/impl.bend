@@ -1002,8 +1002,7 @@ def img.cg.go_frame(n: Nat, +c: U32, +rq: Bool, +x: Hp.Cx, +meta: Mc.Img.Trie, +
 
 # the two ranges of the image (1 to 282, 308 to im) snap to m0 in m
 def img.cg.Pair(+rq: Bool, +x: Hp.Cx, +meta: Mc.Img.Trie, +m0: Cr.Cir.Cells, +m: Cr.Cir.Cells) -> Bool:
-  Hp.ImgOK.snap.go(282n, 1, rq, x, meta, m0, m) &&
-    Hp.ImgOK.snap.go(Nat.sub(U32.to_nat(Hp.Cx.im(x)), 307n), Mc.I.book(), rq, x, meta, m0, m)
+  Hp.ImgOK.pair(rq, x, meta, m0, m)
 
 # Pair, cgw, low and cg as equations: the lemmas below rewrite by these instead of
 # converting, which expanded the 282-cell chains on both sides
@@ -1011,7 +1010,10 @@ def img.cg.Pair.eq(+rq: Bool, +x: Hp.Cx, +meta: Mc.Img.Trie, +m0: Cr.Cir.Cells, 
   {img.cg.Pair(rq, x, meta, m0, m) ==
     (Hp.ImgOK.snap.go(282n, 1, rq, x, meta, m0, m) &&
       Hp.ImgOK.snap.go(Nat.sub(U32.to_nat(Hp.Cx.im(x)), 307n), Mc.I.book(), rq, x, meta, m0, m)) : Bool}:
-  {==}
+  +e : {Hp.ImgOK.pair(rq, x, meta, m0, m) == img.cg.Pair(rq, x, meta, m0, m) : Bool} = {==}
+  %e : {_ == (Hp.ImgOK.snap.go(282n, 1, rq, x, meta, m0, m) &&
+    Hp.ImgOK.snap.go(Nat.sub(U32.to_nat(Hp.Cx.im(x)), 307n), Mc.I.book(), rq, x, meta, m0, m)) : Bool}
+  Hp.ImgOK.pair.unf(rq, x, meta, m0, m)
 
 def img.cg.cgw.eq(+x: Hp.Cx, +meta: Mc.Img.Trie, +m: Cr.Cir.Cells) ->
   {Hp.ImgOK.cgw(x, meta, m) == img.cg.Pair(True{}, x, meta, Hp.ImgOK.img0(x), m) : Bool}:
@@ -1033,15 +1035,7 @@ def img.cg.cg.eq(+x: Hp.Cx, +m: Cr.Cir.Cells) ->
 
 def img.cg.low.eq(+x: Hp.Cx, +m: Cr.Cir.Cells) ->
   {Hp.ImgOK.low(x, m) == img.cg.Pair(False{}, x, Mc.Img.Trie.none{}, Hp.ImgOK.img0(x), m) : Bool}:
-  match x:
-    case Hp.Cx{_, _, _, _, _}:
-      match m:
-        case Cr.Cir.Cells.none{}:
-          {==}
-        case Cr.Cir.Cells.one{_}:
-          {==}
-        case Cr.Cir.Cells.node{_, _}:
-          {==}
+  {==}
 
 def img.cg.pair_frame(+rq: Bool, +x: Hp.Cx, +meta: Mc.Img.Trie, +m0: Cr.Cir.Cells, +m: Cr.Cir.Cells, +m2: Cr.Cir.Cells,
   +ha1: {I.ImgOK.agree.go(282n, 1, m, m2) == True{} : Bool},
