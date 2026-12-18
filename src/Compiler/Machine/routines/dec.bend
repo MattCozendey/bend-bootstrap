@@ -14329,7 +14329,7 @@ def dec.release_all_after_dec(+extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +rs0: Li
       R.Kept(dec.with_regs(rs0, st3), dec.with_regs(rs0, st4), L4, []) && R.Shrunk(L4, dec.rm(L, c)) &&
       U32.is_eq(Lg.St.next(dec.with_regs(rs0, st4)), Lg.St.next(dec.with_regs(rs0, st3))) &&
       Nat.is_le(R.Stat(dec.with_regs(rs0, st4)), R.Stat(dec.with_regs(rs0, st3))) &&
-      I.ImgOK.agree(x, Lg.St.cells(dec.with_regs(rs0, st3)), Lg.St.cells(dec.with_regs(rs0, st4))) == True{} : Bool}),
+      dec.IAg(x, Lg.St.cells(dec.with_regs(rs0, st3)), Lg.St.cells(dec.with_regs(rs0, st4))) == True{} : Bool}),
   rec: @+s5:Cr.Cir.State -> @+L5:List<&2, U32> ->
        @+hnr5:{Lg.St.nregs(s5) == 3n : Nat} ->
        @+hs5:{Hp.H(x, dec.with_regs(rs0, s5), L5, rs, fs, Con{Hp.Ch{c1, rest}, chs}) == True{} : Bool} ->
@@ -14348,7 +14348,12 @@ def dec.release_all_after_dec(+extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +rs0: Li
   match p4:
     case (+ers4, q4):
       match q4:
-        case (+L4, hq4_raw):
+        case (+L4, hq4_iag):
+          +hq4_raw = dec.iag_drop(dec.HD(x, dec.with_regs(rs0, st4), L4, [c], rs, fs, Con{Hp.Ch{c1, rest}, chs}) &&
+            R.Kept(dec.with_regs(rs0, st3), dec.with_regs(rs0, st4), L4, []) && R.Shrunk(L4, dec.rm(L, c)) &&
+            U32.is_eq(Lg.St.next(dec.with_regs(rs0, st4)), Lg.St.next(dec.with_regs(rs0, st3))) &&
+            Nat.is_le(R.Stat(dec.with_regs(rs0, st4)), R.Stat(dec.with_regs(rs0, st3))),
+            x, Lg.St.cells(dec.with_regs(rs0, st3)), Lg.St.cells(dec.with_regs(rs0, st4)), hq4_iag)
           dec.release_all_after_dec_go(extra, x, rs0, stv, st3, st4, L, L4, rs, fs, chs, c, c1, rest, estv3, hnr3, hr_0_3, hr_1_3, ers4, hq4_raw, rec)
 
 def dec.release_all_go(as: List<&2, A.Ag>, +extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +rs0: List<&2, U32>, +st: Cr.Cir.State, +L: List<&2, U32>,
@@ -14524,7 +14529,7 @@ def dec.release_all_go(as: List<&2, A.Ag>, +extra: List<&2, Cr.Cir.Func>, +x: Hp
                                 R.Kept(dec.with_regs(rs0, st3), dec.with_regs(rs0, st4), L4, []) && R.Shrunk(L4, dec.rm(L, c)) &&
                                 U32.is_eq(Lg.St.next(dec.with_regs(rs0, st4)), Lg.St.next(dec.with_regs(rs0, st3))) &&
                                 Nat.is_le(R.Stat(dec.with_regs(rs0, st4)), R.Stat(dec.with_regs(rs0, st3))) &&
-                                I.ImgOK.agree(x, Lg.St.cells(dec.with_regs(rs0, st3)), Lg.St.cells(dec.with_regs(rs0, st4))) == True{} : Bool}),
+                                dec.IAg(x, Lg.St.cells(dec.with_regs(rs0, st3)), Lg.St.cells(dec.with_regs(rs0, st4))) == True{} : Bool}),
                             st4 => Lg.Tot.go(F, True{}, Cr.Cir.Stmt.seq{Mc.M.release(1n), Cr.Cir.Stmt.nop{}}, st4, 0n,
                               s5 => Lg.Tot.go(F, True{}, dec.fn_rel_all_body(), s5, 0n,
                                 st6 => &L6:List<&2, U32> -> {Hp.H(x, dec.with_regs(rs0, st6), L6, rs, fs, chs) &&
