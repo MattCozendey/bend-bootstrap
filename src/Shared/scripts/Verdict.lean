@@ -10,14 +10,18 @@ import Shared.Script
 -- check starts (`start I KEY NAME`) and ends (`ok I KEY NAME`, or `fail I KEY NAME REASON`).
 --
 --   bend src/main.bend -o main.bendtt
---   BOOK=main.bendtt [CACHE=file] lake lean src/Shared/scripts/Verdict.lean -- -j THREADS \
---     --tstack=4194304
+--   BOOK=main.bendtt [CACHE=file] [SHARD=k/n] lake lean src/Shared/scripts/Verdict.lean -- \
+--     -j THREADS --tstack=4194304
 --
 -- CACHE  a file of the keys of the defs that checked, one a line: a def whose key is in it is
 --        skipped. A key covers what Def.check reads: the kernel's source, the def, where each
 --        name of its body is in the book relative to it, and each def that its names reach
 --        through types and bodies. A cache is a file that anyone can change, so it is not trusted
 --        (AGENTS.md 3.10.2): a run that skips a def is not a verdict
+-- SHARD  k/n: check only the k-th of n shards, so that n processes check the book together: the
+--        defs ranked by size, dealt out in turn, so that each shard gets as much work. Threads of
+--        one process share the book, whose reference counts then become atomic: 20 threads check a
+--        def ~30 times slower than 1 (measured on Machine/moves/call)
 --
 -- `-j` is the number of threads; `--tstack` gives each one the 4 GB stack that the kernel needs
 -- (bendtt.lean's FUEL).
@@ -149,8 +153,15 @@ def verdict : IO Unit := do
     | some p => if ← System.FilePath.pathExists p then
         pure (Std.HashSet.ofList (← IO.FS.lines p).toList) else pure {}
     | none => pure {}
+  let (k, n) := match ((← IO.getEnv "SHARD").getD "0/1").splitOn "/" with
+    | [k, n] => (k.toNat!, max 1 n.toNat!)
+    | _ => (0, 1)
+  -- each def's place when the defs are ranked by size, largest first
+  let rank := ((List.range defs.size).toArray.qsort fun a b =>
+      defs[a]!.T.nodes + defs[a]!.v.nodes > defs[b]!.T.nodes + defs[b]!.v.nodes).zipIdx.foldl
+    (fun r (i, j) => r.set! i j) (Array.replicate defs.size 0)
   let plan i :=
-    if cached.contains (toString ks[i]!) then none
+    if rank[i]! % n != k || cached.contains (toString ks[i]!) then none
     else some (defs[i]!.priority, s!"{i} {ks[i]!} {defs[i]!.k}")
   let skipped := (List.range defs.size).filter (plan · |>.isNone) |>.length
   -- in a task: #eval holds back the main thread's stderr until it ends
@@ -164,6 +175,6 @@ def verdict : IO Unit := do
     -- checkAll_iff: with no def skipped, this is Book.check's acceptance
     IO.println "ALL PROOFS CHECK"
   else
-    IO.println s!"ALL DEFS CHECK, {skipped} of them by the cache: not a verdict"
+    IO.println s!"ALL DEFS CHECK, {skipped} of them by the cache or the shard {k}/{n}: not a verdict"
 
 #eval verdict

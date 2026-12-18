@@ -49,6 +49,9 @@ const STATUS_MS = 30_000;
 const SHOWN = 5;
 const FRESH = process.env.FRESH === "1";
 const THREADS = process.env.THREADS ?? String(availableParallelism());
+// a forecast's kernel processes (measured: one thread per process is ~30 times faster per def
+// than 20 threads sharing one book)
+const SHARDS = Number(process.env.SHARDS ?? "8");
 // what `bend -o` reads: bend2, and the source that src/main.bend can import
 const INPUTS = ["bend/bend2/*.{bend,ts}", "src/**/*.bend"];
 
@@ -72,7 +75,9 @@ const getEvents = (log: string): Event[] =>
 // how far the check is, from the log: done of planned, failures, and the defs that run
 const getStatus = (log: string, now: number, since: number): string => {
   const events = getEvents(log);
-  const planned = events.find(({ words }) => words[0] === "plan")?.words[2] ?? "?";
+  const planned = events
+    .filter(({ words }) => words[0] === "plan")
+    .reduce((sum, { words }) => sum + Number(words[2]), 0);
   const ended = new Set(
     events.filter(({ words }) => words[0] === "ok" || words[0] === "fail").map(({ words }) => words[1]),
   );
@@ -164,29 +169,39 @@ const lowerBook = async (book: string, log: string): Promise<boolean> => {
 const checkBook = async (book: string, log: string, keys: string): Promise<boolean> => {
   const since = Date.now();
   writeFileSync(log, "");
-  const { cmd, ...options } = getLake(
-    ["lean", "src/Shared/scripts/Verdict.lean", "--", "-j", THREADS, "--tstack=4194304"],
-    { BOOK: book, ...(FRESH ? {} : { CACHE: keys }) },
-  );
-  const child = Bun.spawn(cmd, { ...options, stdout: "inherit", stderr: "pipe" });
+  // a fresh run is one process, as AGENTS.md 3.2.5 says; a forecast splits the book in SHARDS
+  // processes of one thread each
+  const shards = FRESH ? [undefined] : [...Array(SHARDS).keys()].map((k) => `${k}/${SHARDS}`);
+  const threads = FRESH ? THREADS : "1";
   const timer = setInterval(
     () => console.log(getStatus(readFileSync(log, "utf8"), Date.now(), since)),
     STATUS_MS,
   );
-  for await (const line of getLines(child.stderr)) {
-    const [kind, , key, name, ...why] = line.split(" ");
-    if (["plan", "start", "ok", "fail"].includes(kind ?? "")) {
-      appendFileSync(log, `${Date.now()} ${line}\n`);
-    } else {
-      console.error(line);
-    }
-    if (kind === "ok") appendFileSync(keys, `${key}\n`);
-    if (kind === "fail") console.log(`FAIL ${name}:\n${why.join(" ").replaceAll("\\n", "\n")}\n`);
-  }
-  const code = await child.exited;
+  const codes = await Promise.all(
+    shards.map(async (shard) => {
+      const { cmd, ...options } = getLake(
+        ["lean", "src/Shared/scripts/Verdict.lean", "--", "-j", threads, "--tstack=4194304"],
+        { BOOK: book, ...(FRESH ? {} : { CACHE: keys }), ...(shard ? { SHARD: shard } : {}) },
+      );
+      const child = Bun.spawn(cmd, { ...options, stdout: "inherit", stderr: "pipe" });
+      for await (const line of getLines(child.stderr)) {
+        const [kind, , key, name, ...why] = line.split(" ");
+        if (["plan", "start", "ok", "fail"].includes(kind ?? "")) {
+          appendFileSync(log, `${Date.now()} ${line}\n`);
+        } else {
+          console.error(line);
+        }
+        if (kind === "ok") appendFileSync(keys, `${key}\n`);
+        if (kind === "fail") {
+          console.log(`FAIL ${name}:\n${why.join(" ").replaceAll("\\n", "\n")}\n`);
+        }
+      }
+      return child.exited;
+    }),
+  );
   clearInterval(timer);
   console.log(getStatus(readFileSync(log, "utf8"), Date.now(), since));
-  return code === 0;
+  return codes.every((code) => code === 0);
 };
 
 // side effects
