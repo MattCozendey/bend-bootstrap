@@ -3223,10 +3223,20 @@ def st.lay.tbl(xs: List<&2, Cr.Cir.Cell>, +ys: List<&2, Cr.Cir.Cell>, +ts: List<
         Hp.ImgOK.table(rest, m, U32.inc(at)), e1, e2, e3,
         st.lay.tbl(rest, ys, List.tail(&2, Bk.Term, ts), m, img, im, U32.inc(at), r3))
 
+def st.prefix.table(+main: U32, +acc: List<&2, Cr.Cir.Cell>) ->
+  {st.Drop(Cr.Cir.Cell, 282n, Mc.Img.prefix(main, acc)) ==
+    List.append(&2, Cr.Cir.Cell, Mc.Img.table([]), st.Drop(Cr.Cir.Cell, 307n, Mc.Img.prefix(main, acc))) : List<&2, Cr.Cir.Cell>}:
+  {==}
+
 def st.cells.table(+ds: List<&2, Bk.Def>) ->
   {st.Drop(Cr.Cir.Cell, 282n, Mc.Img.cells(ds)) == List.append(&2, Cr.Cir.Cell, Mc.Img.table([]), st.Drop(Cr.Cir.Cell, 307n, Mc.Img.cells(ds))) :
     List<&2, Cr.Cir.Cell>}:
-  {==}
+  +pre = Mc.Img.prefix(Mc.Img.trie.find(Hp.CgMeta.refs(ds), Pg.Program.name.main()),
+    Mc.Img.bodies(ds, Hp.CgMeta.es(ds), Hp.CgMeta.ids(ds), Hp.CgMeta.refs(ds), Hp.CgMeta.prims(ds)))
+  %Equal.sym(List<&2, Cr.Cir.Cell>, Mc.Img.cells(ds), pre, Hp.CgMeta.cells.eq(ds)) :
+    {st.Drop(Cr.Cir.Cell, 282n, _) == List.append(&2, Cr.Cir.Cell, Mc.Img.table([]), st.Drop(Cr.Cir.Cell, 307n, _)) : List<&2, Cr.Cir.Cell>}
+  st.prefix.table(Mc.Img.trie.find(Hp.CgMeta.refs(ds), Pg.Program.name.main()),
+    Mc.Img.bodies(ds, Hp.CgMeta.es(ds), Hp.CgMeta.ids(ds), Hp.CgMeta.refs(ds), Hp.CgMeta.prims(ds)))
 
 # a layout moved to equal cells and an equal start, at abstract arguments (on the
 # image's cells a conversion would rebuild them)
@@ -3283,10 +3293,21 @@ def st.lay.bytes(n: Nat, +i: U32, +at: U32, +ys: List<&2, Cr.Cir.Cell>, +ts: Lis
   %Equal.sym(Bool, Hp.ImgOK.bytes(n, i, m), Hp.ImgOK.bytes.go(n, i, m), Hp.ImgOK.bytes.eq(n, i, m)) : {_ == True{} : Bool}
   st.lay.bytes.go(n, i, at, ys, ts, m, img, im, eat, h)
 
+# the prefix's byte cache, at an abstract main id and bodies
+def st.prefix.bytes(+main: U32, +acc: List<&2, Cr.Cir.Cell>) ->
+  {st.Drop(Cr.Cir.Cell, 26n, Mc.Img.prefix(main, acc)) == Mc.Img.bytes(256n, 0, st.Drop(Cr.Cir.Cell, 282n, Mc.Img.prefix(main, acc))) :
+    List<&2, Cr.Cir.Cell>}:
+  {==}
+
 def st.cells.bytes(+ds: List<&2, Bk.Def>) ->
   {st.Drop(Cr.Cir.Cell, 26n, Mc.Img.cells(ds)) == Mc.Img.bytes(256n, 0, st.Drop(Cr.Cir.Cell, 282n, Mc.Img.cells(ds))) :
     List<&2, Cr.Cir.Cell>}:
-  {==}
+  +pre = Mc.Img.prefix(Mc.Img.trie.find(Hp.CgMeta.refs(ds), Pg.Program.name.main()),
+    Mc.Img.bodies(ds, Hp.CgMeta.es(ds), Hp.CgMeta.ids(ds), Hp.CgMeta.refs(ds), Hp.CgMeta.prims(ds)))
+  %Equal.sym(List<&2, Cr.Cir.Cell>, Mc.Img.cells(ds), pre, Hp.CgMeta.cells.eq(ds)) :
+    {st.Drop(Cr.Cir.Cell, 26n, _) == Mc.Img.bytes(256n, 0, st.Drop(Cr.Cir.Cell, 282n, _)) : List<&2, Cr.Cir.Cell>}
+  st.prefix.bytes(Mc.Img.trie.find(Hp.CgMeta.refs(ds), Pg.Program.name.main()),
+    Mc.Img.bodies(ds, Hp.CgMeta.es(ds), Hp.CgMeta.ids(ds), Hp.CgMeta.refs(ds), Hp.CgMeta.prims(ds)))
 
 def st.bytes(+ds: List<&2, Bk.Def>, +m: Cr.Cir.Cells, +im: U32,
   h: st.Lay(Mc.Img.cells(ds), I.Cx.terms(ds), m, I.Cx.terms(ds), im, 1)) ->
