@@ -221,8 +221,8 @@ type SI.MLW<+prims: Mc.Img.Trie> is Data:
 
 def SI.mlw.meta(+prims: Mc.Img.Trie, w: SI.MLW<prims>) -> Mc.Img.Trie:
   match w:
-    case SI.MLW.base{+ds, +refs, _}:
-      Mc.Img.prims(ds, refs)
+    case SI.MLW.base{_, _, _}:
+      prims
     case SI.MLW.add{w0, +k0, +v0, _, _}:
       Mc.Img.trie.add(SI.mlw.meta(prims, w0), k0, v0)
 
@@ -254,15 +254,18 @@ def si.metalow.add_at(+prims: Mc.Img.Trie, +meta: Mc.Img.Trie, +k0: List<&2, Wor
       Equal.trans(U32, U32.and(p, 255), 0, Mc.Img.trie.find(prims, k),
         epv, Equal.sym(U32, Mc.Img.trie.find(prims, k), 0, hpk))
 
+# the base meta is the prims trie itself, at an abstract trie
+def si.mlw.meta.base(+P: Mc.Img.Trie, +ds: List<&2, Bk.Def>, +refs: Mc.Img.Trie, +ep: {P == Mc.Img.prims(ds, refs) : Mc.Img.Trie}) ->
+  {SI.mlw.meta(P, SI.MLW.base{ds, refs, ep}) == P : Mc.Img.Trie}:
+  {==}
+
 def si.mlw.at(+prims: Mc.Img.Trie, +w: SI.MLW<prims>, +k: List<&2, Word(8n)>) ->
   {U32.and(Mc.Img.trie.find(SI.mlw.meta(prims, w), k), 255) == Mc.Img.trie.find(prims, k) : U32}:
   match w:
     case SI.MLW.base{+ds, +refs, +ep}:
-      Equal.trans(U32, U32.and(Mc.Img.trie.find(Mc.Img.prims(ds, refs), k), 255), Mc.Img.trie.find(Mc.Img.prims(ds, refs), k),
-        Mc.Img.trie.find(prims, k),
-        IP.st.prims.byte(ds, refs, k),
-        Equal.cong(Mc.Img.Trie, U32, z => Mc.Img.trie.find(z, k), Mc.Img.prims(ds, refs), prims,
-          Equal.sym(Mc.Img.Trie, prims, Mc.Img.prims(ds, refs), ep)))
+      %Equal.sym(Mc.Img.Trie, prims, Mc.Img.prims(ds, refs), ep) :
+        {U32.and(Mc.Img.trie.find(_, k), 255) == Mc.Img.trie.find(_, k) : U32}
+      IP.st.tr.all_byte.unf(Mc.Img.prims(ds, refs), k, IP.st.prims.byte(ds, refs, k))
     case SI.MLW.add{+w0, +k0, +v0, +hp0, +hv0}:
       +m0 = SI.mlw.meta(prims, w0)
       +p = Mc.Img.trie.find(Mc.Img.trie.add(m0, k0, v0), k)
@@ -279,7 +282,9 @@ def si.metalow.at(+prims: Mc.Img.Trie, +meta: Mc.Img.Trie, +h: SI.MetaLow(prims,
 
 def SI.meta_low.init(+ds: List<&2, Bk.Def>, +refs: Mc.Img.Trie) ->
   SI.MetaLow(Mc.Img.prims(ds, refs), Mc.Img.prims(ds, refs)):
-  SI.MetaLowT{SI.MLW.base{ds, refs, {==}}, {==}}
+  SI.MetaLowT{SI.MLW.base{ds, refs, {==}},
+    Equal.sym(Mc.Img.Trie, SI.mlw.meta(Mc.Img.prims(ds, refs), SI.MLW.base{ds, refs, {==}}), Mc.Img.prims(ds, refs),
+      si.mlw.meta.base(Mc.Img.prims(ds, refs), ds, refs, {==}))}
 
 
 def SI.meta_low.add_meta(+prims: Mc.Img.Trie, +meta: Mc.Img.Trie, +k0: List<&2, Word(8n)>, +v0: U32,
