@@ -1859,6 +1859,11 @@ def img.frame.table(cs: List<&2, Cr.Cir.Cell>, +m: Cr.Cir.Cells, +m2: Cr.Cir.Cel
       img.bool.and4_i(U32.is_eq(Hp.Fd(1n, m2, at), a), U32.is_eq(Hp.Fd(2n, m2, at), b), U32.is_eq(Hp.Fd(3n, m2, at), d),
         Hp.ImgOK.table(rest, m2, U32.inc(at)), q1, q2, q3, img.frame.table(rest, m, m2, U32.inc(at), har, htr))
 
+# the empty bodies' fact as the image fact it reduces to (img.frame.bodies rewrites by it)
+def img.bodies_nil.eq(+g: Nat, +x: Hp.Cx, +m: Cr.Cir.Cells, +at: U32) ->
+  {Hp.ImgOK.bodies([], g, x, m, at) == Hp.ImgOK.cgw(x, Hp.CgMeta(Hp.Cx.ds(x)), m) : Bool}:
+  {==}
+
 def img.frame.bodies(dl: List<&2, Bk.Def>, +g: Nat, +x: Hp.Cx, +m: Cr.Cir.Cells, +m2: Cr.Cir.Cells, +at: U32,
   +h307: N.Le(307n, U32.to_nat(Hp.Cx.im(x))), +hg: N.Le(1n, g),
   +ha1: {I.ImgOK.agree.go(282n, 1, m, m2) == True{} : Bool},
@@ -1866,7 +1871,10 @@ def img.frame.bodies(dl: List<&2, Bk.Def>, +g: Nat, +x: Hp.Cx, +m: Cr.Cir.Cells,
   +hb: {Hp.ImgOK.bodies(dl, g, x, m, at) == True{} : Bool}) -> {Hp.ImgOK.bodies(dl, g, x, m2, at) == True{} : Bool}:
   match dl:
     case Nil{}:
-      img.cg.wframe(x, Hp.CgMeta(Hp.Cx.ds(x)), m, m2, ha1, ha2, hb)
+      %Equal.sym(Bool, Hp.ImgOK.bodies([], g, x, m2, at), Hp.ImgOK.cgw(x, Hp.CgMeta(Hp.Cx.ds(x)), m2), img.bodies_nil.eq(g, x, m2, at)) :
+        {_ == True{} : Bool}
+      img.cg.wframe(x, Hp.CgMeta(Hp.Cx.ds(x)), m, m2, ha1, ha2,
+        {(%img.bodies_nil.eq(g, x, m, at) : {_ == True{} : Bool}; hb) : {Hp.ImgOK.cgw(x, Hp.CgMeta(Hp.Cx.ds(x)), m) == True{} : Bool}})
     case Con{Bk.Def{_, _, +v, _}, +rest}:
       img.bool.and4_i(Bool.not(U32.is_zero(at)), U32.is_le(at, Hp.Cx.im(x)), Hp.ImgOK.at(g, x, m2, at, v),
         Hp.ImgOK.bodies(rest, g, x, m2, U32.add(at, Mc.Img.size(v))),

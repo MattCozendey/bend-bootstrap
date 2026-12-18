@@ -3391,11 +3391,16 @@ def st.cg_agree(+x: Hp.Cx, +m: Cr.Cir.Cells, +m2: Cr.Cir.Cells,
     hf => (
       +ha = st.or_ff(U32.is_lt(Hp.Cx.im(x), 307),
         I.ImgOK.agree.go(282n, 1, m, m2) && I.ImgOK.agree.tbl(25n, Mc.I.table(), m, m2) && I.ImgOK.agree.go(Nat.sub(U32.to_nat(Hp.Cx.im(x)), 307n), Mc.I.book(), m, m2),
-        hf, hag)
+        hf, {(%I.ImgOK.agree.eq(x, m, m2) : {_ == True{} : Bool}; hag) :
+          {U32.is_lt(Hp.Cx.im(x), 307) || (I.ImgOK.agree.go(282n, 1, m, m2) && I.ImgOK.agree.tbl(25n, Mc.I.table(), m, m2) &&
+            I.ImgOK.agree.go(Nat.sub(U32.to_nat(Hp.Cx.im(x)), 307n), Mc.I.book(), m, m2)) == True{} : Bool}})
       +ha12 = K.bool.and_l(I.ImgOK.agree.go(282n, 1, m, m2) && I.ImgOK.agree.tbl(25n, Mc.I.table(), m, m2), I.ImgOK.agree.go(Nat.sub(U32.to_nat(Hp.Cx.im(x)), 307n), Mc.I.book(), m, m2), ha)
       +ha3 = K.bool.and_r(I.ImgOK.agree.go(282n, 1, m, m2) && I.ImgOK.agree.tbl(25n, Mc.I.table(), m, m2), I.ImgOK.agree.go(Nat.sub(U32.to_nat(Hp.Cx.im(x)), 307n), Mc.I.book(), m, m2), ha)
       +ha1 = K.bool.and_l(I.ImgOK.agree.go(282n, 1, m, m2), I.ImgOK.agree.tbl(25n, Mc.I.table(), m, m2), ha12)
-      IP.img.cg.wframe(x, Hp.CgMeta(Hp.Cx.ds(x)), m, m2, ha1, ha3, hic)))
+      {(%Equal.sym(Bool, Hp.ImgOK.cg(x, m2), Hp.ImgOK.cgw(x, Hp.CgMeta(Hp.Cx.ds(x)), m2), Hp.ImgOK.cg.eq(x, m2)) : {_ == True{} : Bool};
+        IP.img.cg.wframe(x, Hp.CgMeta(Hp.Cx.ds(x)), m, m2, ha1, ha3,
+          {(%Hp.ImgOK.cg.eq(x, m) : {_ == True{} : Bool}; hic) : {Hp.ImgOK.cgw(x, Hp.CgMeta(Hp.Cx.ds(x)), m) == True{} : Bool}})) :
+        {Hp.ImgOK.cg(x, m2) == True{} : Bool}}))
 
 # sx.VmF (sem_expr_main) moves along I.ImgOK.agree (as sx.vm.frame; its proof needs se.hic.agree_w of sem_expr)
 def st.vmf_keep(+x: Hp.Cx, +meta: Mc.Img.Trie, +st0: Cr.Cir.State, +s: Cr.Cir.State,
