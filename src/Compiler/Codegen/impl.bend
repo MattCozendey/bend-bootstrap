@@ -1993,7 +1993,7 @@ def Cg.compile_def.built(
         wrapped,
         [Mc.M.g(Cg.r.st(ar)), Mc.M.g(Cg.r.res(ar))], [0, 0]}
       +info = Cg.pack_info(cid, ar, qm, dp, Bool.not(ue), hnt)
-      Cg.compile_def.commit(U32.is_ne(bud1, 0) && Nat.is_le(Cg.nat_max(mr, Cg.r.first(ar)), 64n), cid, bud, bud1, seen, cg, meta, funcs, k, info, smeta, fn, ar)
+      Cg.compile_def.commit(U32.is_ne(bud1, 0) && Nat.is_le(Cg.nat_max(mr, Cg.r.first(ar)), 200n), cid, bud, bud1, seen, cg, meta, funcs, k, info, smeta, fn, ar)
 
 def Cg.compile_def.sig(
   sr: Cg.SigRes, +k: List<&2, Word(8n)>, +v: Bk.Term, +at: U32,
@@ -2005,7 +2005,7 @@ def Cg.compile_def.sig(
       +smeta = Cg.pack_meta(cid, ar, qm)
       +ctx : Cg.Ctx = Cg.Ctx{k, at, smeta, ar, qm, ids, refs, rc, meta, consts, cg}
       Cg.compile_def.built(
-        Cg.tres.out(Cg.tree(128n, ctx, Nil{}, Nil{}, Nil{}, 0n, Cg.r.first(ar), Cg.TTask.tree{v})),
+        Cg.tres.out(Cg.tree(512n, ctx, Nil{}, Nil{}, Nil{}, 0n, Cg.r.first(ar), Cg.TTask.tree{v})),
         k, ar, qm, smeta, cid, bud, seen, cg, meta, funcs)
     case _:
       Cg.LoopAcc{cid, bud, seen, cg, meta, funcs}
@@ -2030,7 +2030,7 @@ def Cg.compile_def(
       +is_dup = U32.is_ne(Mc.Img.trie.find(seen, k), 0)
       +seen1 = Mc.Img.trie.add(seen, k, 1)
       +is_prim = U32.is_ne(U32.and(Mc.Img.trie.find(meta, k), 255), 0)
-      +ok_size = U32.is_le(sz, 640) && U32.is_lt(cid, 8000)
+      +ok_size = U32.is_le(sz, 4000) && U32.is_lt(cid, 8000)
       Cg.compile_def.if(Bool.not(is_dup) && Bool.not(is_prim) && ok_size && Cg.takes_term(v),
         k, v, at, ids, refs, rc, consts, cid, bud, seen1, cg, meta, funcs)
 
@@ -2100,4 +2100,4 @@ def Cg.compile(+ds: List<&2, Bk.Def>) -> Cg.Result:
   +prims = Mc.Img.prims(ds, refs)
   +consts = Cg.consts.go(ds, es, Mc.Img.Trie.none{})
   Cg.compile.done(ds, es, ids, refs,
-    Cg.compile_defs(ds, es, ids, refs, rc, consts, Cg.LoopAcc{1, 524288, Mc.Img.Trie.none{}, Mc.Img.Trie.none{}, prims, Nil{}}))
+    Cg.compile_defs(ds, es, ids, refs, rc, consts, Cg.LoopAcc{1, 4194304, Mc.Img.Trie.none{}, Mc.Img.Trie.none{}, prims, Nil{}}))

@@ -327,7 +327,7 @@ def R.stop() -> Nat:
   55n
 
 def Mach.depth.max() -> U32:
-  200
+  2000
 
 def M.depth() -> Cr.Cir.Expr:
   Cr.Cir.Expr.field{0n, Cr.Cir.Expr.const{0}}
@@ -2129,6 +2129,8 @@ def M.has_halt(s: Cr.Cir.Stmt) -> Bool:
   match s:
     case Cr.Cir.Stmt.halt{_}:
       True{}
+    case Cr.Cir.Stmt.emit{_}:
+      True{}
     case Cr.Cir.Stmt.seq{a, b}:
       M.has_halt(a) || M.has_halt(b)
     case Cr.Cir.Stmt.if{_, t, e}:
@@ -2145,14 +2147,21 @@ def M.has_halt(s: Cr.Cir.Stmt) -> Bool:
 def M.guard(s: Cr.Cir.Stmt) -> Cr.Cir.Stmt:
   M.if(M.not(M.g(R.stop())), s, M.nop())
 
+def M.unhalt.seq(h: Bool, a: Cr.Cir.Stmt, b: Cr.Cir.Stmt, ua: Unit -> Cr.Cir.Stmt) -> Cr.Cir.Stmt:
+  match h:
+    case True{}:
+      Cr.Cir.Stmt.seq{ua(Unit{}), M.guard(b)}
+    case False{}:
+      Cr.Cir.Stmt.seq{a, b}
+
 def M.unhalt(s: Cr.Cir.Stmt) -> Cr.Cir.Stmt:
   match s:
     case Cr.Cir.Stmt.halt{_}:
       M.set(R.stop(), M.c(1))
-    case Cr.Cir.Stmt.seq{+a, +b}:
-      Bool.pick(Cr.Cir.Stmt, M.has_halt(a),
-        Cr.Cir.Stmt.seq{M.unhalt(a), M.guard(M.unhalt(b))},
-        Cr.Cir.Stmt.seq{a, M.unhalt(b)})
+    case Cr.Cir.Stmt.emit{_}:
+      M.set(R.stop(), M.c(1))
+    case Cr.Cir.Stmt.seq{+a, b}:
+      M.unhalt.seq(M.has_halt(a), a, M.unhalt(b), _ => M.unhalt(a))
     case Cr.Cir.Stmt.if{c, t, e}:
       Cr.Cir.Stmt.if{c, M.unhalt(t), M.unhalt(e)}
     case Cr.Cir.Stmt.while{c, b}:
