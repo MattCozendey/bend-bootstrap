@@ -840,7 +840,7 @@ def tg2.w2_inl(+ds: List<&2, Bk.Def>, +sk: List<&2, Word(8n)>, +n: List<&2, Word
   +ar: Nat, +qm: U32, +p_args: List<&2, El.Arg>,
   +hg: {El.Book.get(ds, sk) == Some{Bk.Def{n, T, sbody, o}} : Maybe<Bk.Def>},
   +hpo: {SS.ParamsOk(ds, ar, qm, p_args) == True{} : Bool},
-  lv: Bool, +A: Bool, +efp: Bool, +efc: Bool, r: Maybe<Maybe<Bk.Term>>, rc: Maybe<Maybe<Bk.Term>>, +P0: Bk.Term, +Pc: Bk.Term,
+  lv: Bool, +A: Bool, +efp: Bool, +efc: Bool, -r: Maybe<Maybe<Bk.Term>>, -rc: Maybe<Maybe<Bk.Term>>, +P0: Bk.Term, +Pc: Bk.Term,
   +er: {r == rc : Maybe<Maybe<Bk.Term>>},
   +hef: {Bool.or(Bool.not(efp), efc) == True{} : Bool},
   +hal: {(lv && A) || efp == True{} : Bool},
@@ -856,7 +856,7 @@ def tg2.w2_inl(+ds: List<&2, Bk.Def>, +sk: List<&2, Word(8n)>, +n: List<&2, Word
       Inr{(tg2.stk_none(ds, sk, n, T, sbody, o, ar, qm, p_args, hg, hpo, w), tg2.mp(efp, efc, hal, hef))}
 
 def tg2.w2_fwd(+ds: List<&2, Bk.Def>, +sk: List<&2, Word(8n)>, +sbody: Bk.Term, +p_args: List<&2, El.Arg>,
-  lv: Bool, +A: Bool, +efp: Bool, +efc: Bool, r: Maybe<Maybe<Bk.Term>>, rc: Maybe<Maybe<Bk.Term>>, +P0: Bk.Term, +Pc: Bk.Term,
+  lv: Bool, +A: Bool, +efp: Bool, +efc: Bool, -r: Maybe<Maybe<Bk.Term>>, -rc: Maybe<Maybe<Bk.Term>>, +P0: Bk.Term, +Pc: Bk.Term,
   +er: {r == rc : Maybe<Maybe<Bk.Term>>},
   +hef: {Bool.or(Bool.not(efp), efc) == True{} : Bool},
   +hal: {(lv && A) || efp == True{} : Bool},
@@ -877,7 +877,7 @@ def tg2.w2_l(+ds: List<&2, Bk.Def>, +sk: List<&2, Word(8n)>, +n: List<&2, Word(8
   +ar: Nat, +qm: U32, +p_args: List<&2, El.Arg>,
   +hg: {El.Book.get(ds, sk) == Some{Bk.Def{n, T, sbody, o}} : Maybe<Bk.Def>},
   +hpo: {SS.ParamsOk(ds, ar, qm, p_args) == True{} : Bool},
-  +lv: Bool, +A: Bool, +efp: Bool, +efc: Bool, r: Maybe<Maybe<Bk.Term>>, rc: Maybe<Maybe<Bk.Term>>, +P0: Bk.Term, +Pc: Bk.Term,
+  +lv: Bool, +A: Bool, +efp: Bool, +efc: Bool, -r: Maybe<Maybe<Bk.Term>>, -rc: Maybe<Maybe<Bk.Term>>, +P0: Bk.Term, +Pc: Bk.Term,
   +er: {r == rc : Maybe<Maybe<Bk.Term>>},
   +hef: {Bool.or(Bool.not(efp), efc) == True{} : Bool},
   +hal: {(lv && A) || efp == True{} : Bool},
