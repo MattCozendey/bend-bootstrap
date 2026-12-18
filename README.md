@@ -18,7 +18,7 @@ A proven Bend2 compiler, written in proven Bend2.
 
    1.4: Lean's checker, compiler (and its bundled C compiler) and runtime to be sound.
 
-   1.5: `bend -o` to faithfully write a .bendtt text file that means what a .bend file (and its resolved import chain) writes.
+   1.5: `bend -o` to faithfully write a .bendtt text file that means what a .bend file (and its resolved import chain) semantically "says".
 
    1.6: The `--verdict` parameter to be sound. When it says "ALL PROOFS CHECK", they do.
 
