@@ -4538,8 +4538,10 @@ def mb.top.need(+C: Nat, +W: Nat, +I0: Nat, +S0: Nat, +z: Nat, +G: Nat,
       Equal.cong(Nat, Nat, x => N.D(11n, x), Nat.add(1n, 3n), N.D(2n, 1n), {==}), N.D_add(11n, 2n, 13n, 1n, {==})))
   +hc1 = N.le_rw_r(A0, Nat.add(N.D(11n, 1n), N.D(11n, 3n)), N.D(13n, 1n), e13, hc0)
   +hc2 = N.mul_mono_r(16n, A0, N.D(13n, 1n), hc1)
-  +e17 = Equal.trans(Nat, Nat.mul(N.D(4n, 1n), N.D(13n, 1n)), N.D(4n, N.D(13n, 1n)), N.D(17n, 1n), N.mul_D(4n, N.D(13n, 1n)),
-    N.D_add(4n, 13n, 17n, 1n, {==}))
+  +e17 = Equal.trans(Nat, Nat.mul(16n, N.D(13n, 1n)), Nat.mul(N.D(4n, 1n), N.D(13n, 1n)), N.D(17n, 1n),
+    Equal.cong(Nat, Nat, x => Nat.mul(x, N.D(13n, 1n)), 16n, N.D(4n, 1n), {==}),
+    Equal.trans(Nat, Nat.mul(N.D(4n, 1n), N.D(13n, 1n)), N.D(4n, N.D(13n, 1n)), N.D(17n, 1n), N.mul_D(4n, N.D(13n, 1n)),
+      N.D_add(4n, 13n, 17n, 1n, {==})))
   +hA = N.le_trans(Aa, N.D(17n, 1n), G, N.le_rw_r(Aa, Nat.mul(16n, N.D(13n, 1n)), N.D(17n, 1n), e17, hc2), hG)
   +hB = N.le_trans(Bw, Nat.mul(64n, Nat.mul(3n, W)), Z64,
     N.le_rw_l(Nat.mul(Nat.mul(16n, 6n), W), Bw, Nat.mul(64n, Nat.mul(3n, W)), mb.mul_assoc(16n, 6n, W),
