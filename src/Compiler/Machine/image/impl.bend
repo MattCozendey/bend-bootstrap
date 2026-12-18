@@ -3009,20 +3009,26 @@ def st.prefix.len(+main: U32, +acc: List<&2, Cr.Cir.Cell>) ->
 
 def st.cells.len(+ds: List<&2, Bk.Def>) ->
   {List.length(&2, Cr.Cir.Cell, Mc.Img.cells(ds)) == Nat.add(307n, st.Fl(ds, 0n)) : Nat}:
-  +es = Mc.Img.defs(ds, Mc.I.book())
-  +ids = Mc.Img.ids(Mc.Img.known(Mc.Img.names.defs(ds)), 0, Mc.Img.Trie.none{})
-  +refs = Mc.Img.refs(es, Mc.Img.Trie.none{})
-  +prims = Mc.Img.prims(ds, refs)
+  +ids = Hp.CgMeta.ids(ds)
+  +refs = Hp.CgMeta.refs(ds)
+  +prims = Hp.CgMeta.prims(ds)
   +main = Mc.Img.trie.find(refs, Pg.Program.name.main())
-  +bd = Mc.Img.bodies(ds, es, ids, refs, prims)
+  +bd = Mc.Img.bodies(ds, Hp.CgMeta.es(ds), ids, refs, prims)
+  +rec = st.bodies.rec(ds, ids, refs, prims, Mc.I.book(), Nil{})
+  +ebd : {bd == Mc.Img.bodies(ds, Mc.Img.defs(ds, Mc.I.book()), ids, refs, prims) : List<&2, Cr.Cir.Cell>} = {==}
+  +el0 : {List.length(&2, Cr.Cir.Cell, Nil{}) == 0n : Nat} = {==}
+  %Equal.sym(List<&2, Cr.Cir.Cell>, Mc.Img.cells(ds), Mc.Img.prefix(main, bd), Hp.CgMeta.cells.eq(ds)) :
+    {List.length(&2, Cr.Cir.Cell, _) == Nat.add(307n, st.Fl(ds, 0n)) : Nat}
+  %el0 : {List.length(&2, Cr.Cir.Cell, Mc.Img.prefix(main, bd)) == Nat.add(307n, st.Fl(ds, _)) : Nat}
   Equal.trans(Nat, List.length(&2, Cr.Cir.Cell, Mc.Img.prefix(main, bd)),
-    Nat.add(307n, List.length(&2, Cr.Cir.Cell, bd)), Nat.add(307n, st.Fl(ds, 0n)),
+    Nat.add(307n, List.length(&2, Cr.Cir.Cell, bd)), Nat.add(307n, st.Fl(ds, List.length(&2, Cr.Cir.Cell, Nil{}))),
     st.prefix.len(main, bd),
-    Equal.cong(Nat, Nat, z => Nat.add(307n, z), List.length(&2, Cr.Cir.Cell, bd), st.Fl(ds, 0n),
-      Equal.trans(Nat, List.length(&2, Cr.Cir.Cell, bd), List.length(&2, Cr.Cir.Cell, st.bodies.rec(ds, ids, refs, prims, Mc.I.book(), Nil{})),
-        st.Fl(ds, 0n),
-        Equal.cong(List<&2, Cr.Cir.Cell>, Nat, cs => List.length(&2, Cr.Cir.Cell, cs), bd,
-          st.bodies.rec(ds, ids, refs, prims, Mc.I.book(), Nil{}), st.bodies.eq(ds, ids, refs, prims, Mc.I.book())),
+    Equal.cong(Nat, Nat, z => Nat.add(307n, z), List.length(&2, Cr.Cir.Cell, bd), st.Fl(ds, List.length(&2, Cr.Cir.Cell, Nil{})),
+      Equal.trans(Nat, List.length(&2, Cr.Cir.Cell, bd), List.length(&2, Cr.Cir.Cell, rec),
+        st.Fl(ds, List.length(&2, Cr.Cir.Cell, Nil{})),
+        Equal.cong(List<&2, Cr.Cir.Cell>, Nat, cs => List.length(&2, Cr.Cir.Cell, cs), bd, rec,
+          Equal.trans(List<&2, Cr.Cir.Cell>, bd, Mc.Img.bodies(ds, Mc.Img.defs(ds, Mc.I.book()), ids, refs, prims), rec,
+            ebd, st.bodies.eq(ds, ids, refs, prims, Mc.I.book()))),
         st.bodies.len(ds, ids, refs, prims, Mc.I.book(), Nil{}))))
 
 def st.drop0(xs: List<&2, Bk.Term>) -> {List.drop(&2, Bk.Term, xs, 0n) == xs : List<&2, Bk.Term>}:
