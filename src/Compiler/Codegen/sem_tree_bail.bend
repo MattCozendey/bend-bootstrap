@@ -32,32 +32,23 @@ import ./sem_spec.bend as SS
 import ./sem_image.bend as Img
 import ./sem_vm.bend as VM
 import ./sem_expr.bend as SE
+import ./sem_wire_vm.bend as WR
+import ./sem_tree_makeapp.bend as SMA
 
 # Types
 # -----
 
 # The routine contracts that bail uses, in a copyable Data box
-type stb.Kit<+extra: List<&2, Cr.Cir.Func>> is Data:
-  stb.Kit{dec: SE.DecSS(extra), mk: stb.MakeAppSS(extra)}
+type stb.Kit<+extra: List<&2, Cr.Cir.Func>> is Type:
+  stb.Kit{dec: SE.DecSS(extra), mk: SMA.sma.MakeAppSS(extra)}
 
 # Functions
 # ---------
 
-def stb.kdec(+extra: List<&2, Cr.Cir.Func>, +b: stb.Kit<extra>) -> SE.DecSS(extra):
-  match b:
-    case stb.Kit{d, _}:
-      d
-
-def stb.kmk(+extra: List<&2, Cr.Cir.Func>, +b: stb.Kit<extra>) -> stb.MakeAppSS(extra):
-  match b:
-    case stb.Kit{_, m}:
-      m
+def stb.kdec(+extra: List<&2, Cr.Cir.Func>, -b: stb.Kit<extra>) -> SE.DecSS(extra):
+  WR.wr.dec_ssb(extra)
 
 # the App node that build_self_apps makes: ta := App{q, ta, rb}
-def stb.app_make(+dst: Nat, +rb: Nat, +q: Bk.Quan) -> Cr.Cir.Stmt:
-  Mc.M.make(dst, Mc.M.or(Mc.M.c(U32.or(Mc.T.app(), U32.shln(Mc.Img.quan(q), 6n))),
-    Mc.M.shl(Mc.M.max(Mc.M.fv(Mc.M.g(dst)), Mc.M.fv(Mc.M.g(rb))), Mc.M.c(13))), Mc.M.g(dst), Mc.M.g(rb))
-
 # the App node of the else arm, with the quantity value a
 def stb.app_make_a(+dst: Nat, +rb: Nat, +a: U32) -> Cr.Cir.Stmt:
   Mc.M.make(dst, Mc.M.or(Mc.M.c(U32.or(Mc.T.app(), U32.shln(a, 6n))),
@@ -66,27 +57,11 @@ def stb.app_make_a(+dst: Nat, +rb: Nat, +a: U32) -> Cr.Cir.Stmt:
 # the step of build_self_apps for param p: loop := loop >> 1, then App{Q2} if bit 0, else App{qmask bit p}
 def stb.stp(+ar: Nat, +qm: U32, +p: Nat) -> Cr.Cir.Stmt:
   Cr.Cir.Stmt.seq{Mc.M.set(Cg.Cg.r.loop(ar), Mc.M.shr(Mc.M.g(Cg.Cg.r.loop(ar)), Mc.M.c(1))),
-    Mc.M.if(Mc.M.and(Mc.M.g(Cg.Cg.r.loop(ar)), Mc.M.c(1)), stb.app_make(Cg.Cg.r.ta(ar), p, Bk.Quan.Q2{}),
+    Mc.M.if(Mc.M.and(Mc.M.g(Cg.Cg.r.loop(ar)), Mc.M.c(1)), SMA.sma.app_make(Cg.Cg.r.ta(ar), p, Bk.Quan.Q2{}),
       stb.app_make_a(Cg.Cg.r.ta(ar), p, U32.and(U32.shrn(qm, p), 1)))}
 
 # The CgH-level form of R.make.spec for an App node over two owned roots (the
 # roots of dst and rb at the head of the roots become the node's children)
-def stb.MakeAppSS(+extra: List<&2, Cr.Cir.Func>) -> Type:
-  @+x:Hp.Cx -> @+meta:Mc.Img.Trie -> @+nregs:Nat -> @+st:Cr.Cir.State -> @+L:List<&2, U32> ->
-  @+rs:List<&2, Hp.Rt> -> @+sp:U32 -> @+fs:List<&2, A.AF> -> @+dst:Nat -> @+rb:Nat -> @+q:Bk.Quan ->
-  @+ta:Bk.Term -> @+tb:Bk.Term ->
-  @+mp:VM.MetaPrimOk(x, meta) ->
-  @+rm:VM.RefMetaOk(x, meta, Lg.St.cells(st)) ->
-  @+hic:{Hp.ImgOK.cg(x, Lg.St.cells(st)) == True{} : Bool} ->
-  @+hd:{Nat.is_lt(dst, Lg.St.nregs(st)) == True{} : Bool} ->
-  @+hb:{Nat.is_lt(rb, Lg.St.nregs(st)) == True{} : Bool} ->
-  @+hne:{Nat.is_eq(dst, rb) == False{} : Bool} ->
-  @+hh:{SS.CgH(x, meta, nregs, st, L,
-    Con{Hp.Rt{Lg.St.reg(st, dst), 0n, ta}, Con{Hp.Rt{Lg.St.reg(st, rb), 0n, tb}, rs}}, sp, fs, []) == True{} : Bool} ->
-  Lg.Tot.go(R.Funcs(extra), True{}, stb.app_make(dst, rb, q), st, I.Cells.bytes(Hp.Cx.fi(x), 1n+List.length(&2, U32, L)),
-    s1 => SE.MakePost(x, meta, nregs, st, L, rs, sp, fs, dst, 0, 0, 0,
-      Bk.Term.App{q, ta, tb}, R.Alloc.cell(st), s1), Lg.No)
-
 # A static image cell that reads as Ref{k} can be added as a root (sem_expr_main2's
 # sx2.img.root, for v = Ref{k})
 def stb.RootSS() -> Type:
@@ -310,7 +285,7 @@ def stb.da.own(+os: List<&2, SS.OwnItem>, +x: Hp.Cx, +meta: Mc.Img.Trie, +extra:
   +hle: {Nat.is_le(List.length(&2, U32, L), List.length(&2, U32, L0)) == True{} : Bool},
   +hreg: {Lg.St.regs(st) == Lg.St.regs(st0) : List<&2, U32>},
   +hin: {SE.se.RegsLt(SS.OwnItems.regs(os), Lg.St.nregs(st0)) == True{} : Bool},
-  +hk: stb.Kit<extra>,
+  -hk: stb.Kit<extra>,
   +nxt: Cr.Cir.Stmt, -Q: Cr.Cir.State -> Type,
   k: @+s:Cr.Cir.State -> @+L2:List<&2, U32> ->
     @+hcg:{SS.CgH(x, meta, nregs, s, L2, tail, sp, fs, []) == True{} : Bool} ->
@@ -523,42 +498,42 @@ def stb.step.br(q1: Bk.Quan, +b: U32, +a: U32, +x: Hp.Cx, +bd: SS.Bound, +funcs:
   +hcond: {Cr.Cir.eval.in(True{}, Mc.M.and(Mc.M.g(lp), Mc.M.c(1)), s1) == Some{b} : Maybe<&2, U32>},
   +hA1: {Hp.V.beq(El.Quan.live(q1), U32.is_ne(a, 0)) == True{} : Bool},
   +hB1: {Hp.V.beq(SS.IsQ2(q1), U32.is_ne(b, 0)) == True{} : Bool},
-  ex: SS.Exec(x, bd, funcs, stb.app_make(dst, rb, q1), s1, Q)) ->
-  SS.Exec(x, bd, funcs, Mc.M.if(Mc.M.and(Mc.M.g(lp), Mc.M.c(1)), stb.app_make(dst, rb, Bk.Quan.Q2{}), stb.app_make_a(dst, rb, a)), s1, Q):
+  ex: SS.Exec(x, bd, funcs, SMA.sma.app_make(dst, rb, q1), s1, Q)) ->
+  SS.Exec(x, bd, funcs, Mc.M.if(Mc.M.and(Mc.M.g(lp), Mc.M.c(1)), SMA.sma.app_make(dst, rb, Bk.Quan.Q2{}), stb.app_make_a(dst, rb, a)), s1, Q):
   match q1 ob oa:
     case Bk.Quan.Q2{} Inl{+eb} _:
-      K.bool.ff(SS.Exec(x, bd, funcs, Mc.M.if(Mc.M.and(Mc.M.g(lp), Mc.M.c(1)), stb.app_make(dst, rb, Bk.Quan.Q2{}), stb.app_make_a(dst, rb, a)), s1, Q),
+      K.bool.ff(SS.Exec(x, bd, funcs, Mc.M.if(Mc.M.and(Mc.M.g(lp), Mc.M.c(1)), SMA.sma.app_make(dst, rb, Bk.Quan.Q2{}), stb.app_make_a(dst, rb, a)), s1, Q),
         (%eb : {Hp.V.beq(SS.IsQ2(Bk.Quan.Q2{}), U32.is_ne(_, 0)) == True{} : Bool}; hB1))
     case Bk.Quan.Q2{} Inr{+eb} _:
       +hc1 : {Cr.Cir.eval.in(True{}, Mc.M.and(Mc.M.g(lp), Mc.M.c(1)), s1) == Some{1} : Maybe<&2, U32>} =
         (%eb : {Cr.Cir.eval.in(True{}, Mc.M.and(Mc.M.g(lp), Mc.M.c(1)), s1) == Some{_} : Maybe<&2, U32>}; hcond)
-      SE.se.exec.if(x, bd, funcs, Mc.M.and(Mc.M.g(lp), Mc.M.c(1)), stb.app_make(dst, rb, Bk.Quan.Q2{}), stb.app_make_a(dst, rb, a),
+      SE.se.exec.if(x, bd, funcs, Mc.M.and(Mc.M.g(lp), Mc.M.c(1)), SMA.sma.app_make(dst, rb, Bk.Quan.Q2{}), stb.app_make_a(dst, rb, a),
         s1, 1, Q, hc1, ex)
     case Bk.Quan.Q0{} Inr{+eb} _:
-      K.bool.ff(SS.Exec(x, bd, funcs, Mc.M.if(Mc.M.and(Mc.M.g(lp), Mc.M.c(1)), stb.app_make(dst, rb, Bk.Quan.Q2{}), stb.app_make_a(dst, rb, a)), s1, Q),
+      K.bool.ff(SS.Exec(x, bd, funcs, Mc.M.if(Mc.M.and(Mc.M.g(lp), Mc.M.c(1)), SMA.sma.app_make(dst, rb, Bk.Quan.Q2{}), stb.app_make_a(dst, rb, a)), s1, Q),
         (%eb : {Hp.V.beq(SS.IsQ2(Bk.Quan.Q0{}), U32.is_ne(_, 0)) == True{} : Bool}; hB1))
     case Bk.Quan.Q1{} Inr{+eb} _:
-      K.bool.ff(SS.Exec(x, bd, funcs, Mc.M.if(Mc.M.and(Mc.M.g(lp), Mc.M.c(1)), stb.app_make(dst, rb, Bk.Quan.Q2{}), stb.app_make_a(dst, rb, a)), s1, Q),
+      K.bool.ff(SS.Exec(x, bd, funcs, Mc.M.if(Mc.M.and(Mc.M.g(lp), Mc.M.c(1)), SMA.sma.app_make(dst, rb, Bk.Quan.Q2{}), stb.app_make_a(dst, rb, a)), s1, Q),
         (%eb : {Hp.V.beq(SS.IsQ2(Bk.Quan.Q1{}), U32.is_ne(_, 0)) == True{} : Bool}; hB1))
     case Bk.Quan.Q0{} Inl{_} Inr{+ea}:
-      K.bool.ff(SS.Exec(x, bd, funcs, Mc.M.if(Mc.M.and(Mc.M.g(lp), Mc.M.c(1)), stb.app_make(dst, rb, Bk.Quan.Q2{}), stb.app_make_a(dst, rb, a)), s1, Q),
+      K.bool.ff(SS.Exec(x, bd, funcs, Mc.M.if(Mc.M.and(Mc.M.g(lp), Mc.M.c(1)), SMA.sma.app_make(dst, rb, Bk.Quan.Q2{}), stb.app_make_a(dst, rb, a)), s1, Q),
         (%ea : {Hp.V.beq(El.Quan.live(Bk.Quan.Q0{}), U32.is_ne(_, 0)) == True{} : Bool}; hA1))
     case Bk.Quan.Q1{} Inl{_} Inl{+ea}:
-      K.bool.ff(SS.Exec(x, bd, funcs, Mc.M.if(Mc.M.and(Mc.M.g(lp), Mc.M.c(1)), stb.app_make(dst, rb, Bk.Quan.Q2{}), stb.app_make_a(dst, rb, a)), s1, Q),
+      K.bool.ff(SS.Exec(x, bd, funcs, Mc.M.if(Mc.M.and(Mc.M.g(lp), Mc.M.c(1)), SMA.sma.app_make(dst, rb, Bk.Quan.Q2{}), stb.app_make_a(dst, rb, a)), s1, Q),
         (%ea : {Hp.V.beq(El.Quan.live(Bk.Quan.Q1{}), U32.is_ne(_, 0)) == True{} : Bool}; hA1))
     case Bk.Quan.Q0{} Inl{+eb} Inl{+ea}:
       +hc0 : {Cr.Cir.eval.in(True{}, Mc.M.and(Mc.M.g(lp), Mc.M.c(1)), s1) == Some{0} : Maybe<&2, U32>} =
         (%eb : {Cr.Cir.eval.in(True{}, Mc.M.and(Mc.M.g(lp), Mc.M.c(1)), s1) == Some{_} : Maybe<&2, U32>}; hcond)
       ex2 : SS.Exec(x, bd, funcs, stb.app_make_a(dst, rb, a), s1, Q) =
         (%Equal.sym(U32, a, 0, ea) : SS.Exec(x, bd, funcs, stb.app_make_a(dst, rb, _), s1, Q); ex)
-      SE.se.exec.if(x, bd, funcs, Mc.M.and(Mc.M.g(lp), Mc.M.c(1)), stb.app_make(dst, rb, Bk.Quan.Q2{}), stb.app_make_a(dst, rb, a),
+      SE.se.exec.if(x, bd, funcs, Mc.M.and(Mc.M.g(lp), Mc.M.c(1)), SMA.sma.app_make(dst, rb, Bk.Quan.Q2{}), stb.app_make_a(dst, rb, a),
         s1, 0, Q, hc0, ex2)
     case Bk.Quan.Q1{} Inl{+eb} Inr{+ea}:
       +hc0 : {Cr.Cir.eval.in(True{}, Mc.M.and(Mc.M.g(lp), Mc.M.c(1)), s1) == Some{0} : Maybe<&2, U32>} =
         (%eb : {Cr.Cir.eval.in(True{}, Mc.M.and(Mc.M.g(lp), Mc.M.c(1)), s1) == Some{_} : Maybe<&2, U32>}; hcond)
       ex2 : SS.Exec(x, bd, funcs, stb.app_make_a(dst, rb, a), s1, Q) =
         (%Equal.sym(U32, a, 1, ea) : SS.Exec(x, bd, funcs, stb.app_make_a(dst, rb, _), s1, Q); ex)
-      SE.se.exec.if(x, bd, funcs, Mc.M.and(Mc.M.g(lp), Mc.M.c(1)), stb.app_make(dst, rb, Bk.Quan.Q2{}), stb.app_make_a(dst, rb, a),
+      SE.se.exec.if(x, bd, funcs, Mc.M.and(Mc.M.g(lp), Mc.M.c(1)), SMA.sma.app_make(dst, rb, Bk.Quan.Q2{}), stb.app_make_a(dst, rb, a),
         s1, 0, Q, hc0, ex2)
 
 # the make of a step, from the state after the loop register shift
@@ -570,7 +545,7 @@ def stb.step.mk(+x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +n
   +mp: VM.MetaPrimOk(x, meta),
   +rm: VM.RefMetaOk(x, meta, Lg.St.cells(st)),
   +hic: {Hp.ImgOK.cg(x, Lg.St.cells(st)) == True{} : Bool},
-  +hk: stb.Kit<extra>,
+  -hk: stb.Kit<extra>,
   +hp: {Nat.is_lt(p, ar) == True{} : Bool},
   +h7s: {Nat.is_le(Cg.Cg.r.first(ar), Lg.St.nregs(s)) == True{} : Bool},
   +e1: {El.Term.spine(rest2, Bk.Term.App{q1, acc, t}) == SS.CallTerm(sk, p_args) : Bk.Term},
@@ -582,7 +557,7 @@ def stb.step.mk(+x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +n
   +hm: {SS.MemOk(x, st, s, Lj, bd) == True{} : Bool},
   hr: SE.BdRoom(x, 1n+List.length(&2, El.Arg, rest2), Lj, bd),
   +hbr: {SS.ArgsMatchMask(Hp.Cx.ds(x), rest2, qm, 1n+p) && SS.LoopBits(rest2, Lg.St.reg(s, Cg.Cg.r.loop(ar))) == True{} : Bool}) ->
-  SS.Exec(x, bd, R.Funcs(extra), stb.app_make(Cg.Cg.r.ta(ar), p, q1), s,
+  SS.Exec(x, bd, R.Funcs(extra), SMA.sma.app_make(Cg.Cg.r.ta(ar), p, q1), s,
     s1 => stb.Inv(x, meta, nregs, sk, ar, qm, p_args, rs_caller, sp, fs, bd, st, s0, 1n+p, s1)):
   +ta = Cg.Cg.r.ta(ar)
   +RS = List.append(&2, Hp.Rt, SS.ParamRts.go(s0, rest2, 1n+p), rs_caller)
@@ -592,18 +567,18 @@ def stb.step.mk(+x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +n
   +hp_lt : {Nat.is_lt(p, Lg.St.nregs(s)) == True{} : Bool} =
     SE.se.nat_lt_via(p, 4n+ar, Lg.St.nregs(s), hpa, SE.se.nat_le_of_lt(4n+ar, Lg.St.nregs(s), hta_lt))
   +hne : {Nat.is_eq(ta, p) == False{} : Bool} = SE.se.nat_ne_gt(4n+ar, p, hpa)
-  mk = stb.kmk(extra, hk)
+  mk = SMA.sma.make_app(extra)
   t0 = mk(x, meta, nregs, s, Lj, RS, sp, fs, ta, p, q1, acc, t,
     mp, SE.se.g.rm(x, meta, st, s, rm, hsa), SE.se.g.ic(x, meta, st, s, rm, hic, hsa), hta_lt, hp_lt, hne, hc2)
   +tq : Bk.Term = Bk.Term.App{q1, acc, t}
   Pm : Cr.Cir.State -> Type = s1 => SE.MakePost(x, meta, nregs, s, Lj, RS, sp, fs, ta, 0, 0, 0, tq, R.Alloc.cell(s), s1)
   Pi : Cr.Cir.State -> Type = s1 => stb.Inv(x, meta, nregs, sk, ar, qm, p_args, rs_caller, sp, fs, bd, st, s0, 1n+p, s1)
   stb.room_split(x, List.length(&2, El.Arg, rest2), Lj, R.Alloc.cell(s), bd, hr,
-    SS.Exec(x, bd, R.Funcs(extra), stb.app_make(ta, p, q1), s, Pi),
+    SS.Exec(x, bd, R.Funcs(extra), SMA.sma.app_make(ta, p, q1), s, Pi),
     r1a => r1b => r2 =>
-      ex1 = SE.se.exec.of_tot(x, bd, R.Funcs(extra), stb.app_make(ta, p, q1), s,
+      ex1 = SE.se.exec.of_tot(x, bd, R.Funcs(extra), SMA.sma.app_make(ta, p, q1), s,
         I.Cells.bytes(Hp.Cx.fi(x), 1n+List.length(&2, U32, Lj)), Pm, SE.se.mk.bdle(x, Lj, bd, r1a), t0)
-      SE.se.exec.wk(x, bd, R.Funcs(extra), stb.app_make(ta, p, q1), s, Pm, Pi,
+      SE.se.exec.wk(x, bd, R.Funcs(extra), SMA.sma.app_make(ta, p, q1), s, Pm, Pi,
         +s1 => mp => stb.step.post(x, meta, nregs, sk, ar, qm, p_args, rs_caller, sp, fs, bd, st, s0, p, q1, rest2, acc, t,
           Lj, s, s1, e1, e2b, hk0, hsa, hm, r1b, r2, hbr, mp),
         ex1))
@@ -615,7 +590,7 @@ def stb.step.go(rest: List<&2, El.Arg>, +x: Hp.Cx, +meta: Mc.Img.Trie, +extra: L
   +mp: VM.MetaPrimOk(x, meta),
   +rm: VM.RefMetaOk(x, meta, Lg.St.cells(st)),
   +hic: {Hp.ImgOK.cg(x, Lg.St.cells(st)) == True{} : Bool},
-  +hk: stb.Kit<extra>,
+  -hk: stb.Kit<extra>,
   +hp: {Nat.is_lt(p, ar) == True{} : Bool},
   +h7: {Nat.is_le(Cg.Cg.r.first(ar), Lg.St.nregs(s0)) == True{} : Bool},
   +e1: {El.Term.spine(rest, acc) == SS.CallTerm(sk, p_args) : Bk.Term},
@@ -722,7 +697,7 @@ def stb.step.go(rest: List<&2, El.Arg>, +x: Hp.Cx, +meta: Mc.Img.Trie, +extra: L
         mp, rm, hic, hk, hp, h7s1, e1, e2b, hc2, hk1, hsa1, hm1, hr, hbr)
       exIf = stb.step.br(q1, U32.and(v1, 1), U32.and(U32.shrn(qm, p), 1), x, bd, R.Funcs(extra), lp, ta, p, s1, Pi,
         stb.bit(v1), stb.bit(U32.shrn(qm, p)), hcond, hA1, hB1, exMk)
-      +ifs : Cr.Cir.Stmt = Mc.M.if(Mc.M.and(Mc.M.g(lp), Mc.M.c(1)), stb.app_make(ta, p, Bk.Quan.Q2{}),
+      +ifs : Cr.Cir.Stmt = Mc.M.if(Mc.M.and(Mc.M.g(lp), Mc.M.c(1)), SMA.sma.app_make(ta, p, Bk.Quan.Q2{}),
         stb.app_make_a(ta, p, U32.and(U32.shrn(qm, p), 1)))
       exSet = SE.se.exec.set(x, bd, R.Funcs(extra), lp, Mc.M.shr(Mc.M.g(lp), Mc.M.c(1)), s, v1,
         z => SS.Exec(x, bd, R.Funcs(extra), ifs, z, Pi), hev1, hlp_lt, exIf)
@@ -735,7 +710,7 @@ def stb.step(+p: Nat, +x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Fun
   +mp: VM.MetaPrimOk(x, meta),
   +rm: VM.RefMetaOk(x, meta, Lg.St.cells(st)),
   +hic: {Hp.ImgOK.cg(x, Lg.St.cells(st)) == True{} : Bool},
-  +hk: stb.Kit<extra>,
+  -hk: stb.Kit<extra>,
   +hp: {Nat.is_lt(p, ar) == True{} : Bool},
   +h7: {Nat.is_le(Cg.Cg.r.first(ar), Lg.St.nregs(s0)) == True{} : Bool},
   q: stb.Inv(x, meta, nregs, sk, ar, qm, p_args, rs_caller, sp, fs, bd, st, s0, p, s)) ->
@@ -754,7 +729,7 @@ def stb.bsa(i: Nat, +x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>
   +mp: VM.MetaPrimOk(x, meta),
   +rm: VM.RefMetaOk(x, meta, Lg.St.cells(st)),
   +hic: {Hp.ImgOK.cg(x, Lg.St.cells(st)) == True{} : Bool},
-  +hk: stb.Kit<extra>,
+  -hk: stb.Kit<extra>,
   +hi: {Nat.is_le(i, ar) == True{} : Bool},
   +h7: {Nat.is_le(Cg.Cg.r.first(ar), Lg.St.nregs(s0)) == True{} : Bool},
   q0: stb.Inv(x, meta, nregs, sk, ar, qm, p_args, rs_caller, sp, fs, bd, st, s0, 0n, s0)) ->
@@ -908,7 +883,7 @@ def stb.els(+x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +nregs
   +hic: {Hp.ImgOK.cg(x, Lg.St.cells(st)) == True{} : Bool},
   hrc: SS.RefCellsOk(x, meta, Lg.St.cells(st), rc),
   hroom: SE.BdRoom(x, ar, L, bd),
-  +hk: stb.Kit<extra>,
+  -hk: stb.Kit<extra>,
   hroot: stb.RootSS()) ->
   SS.Exec(x, bd, R.Funcs(extra), stb.s_else(ar, qm, Mc.Img.trie.find(rc, sk)), s,
     s1 => SS.Exec(x, bd, R.Funcs(extra), Mc.M.nop(), s1,
@@ -1008,7 +983,7 @@ def stb.branch(loop_in: Bool, +x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr
   +hic: {Hp.ImgOK.cg(x, Lg.St.cells(st)) == True{} : Bool},
   hrc: SS.RefCellsOk(x, meta, Lg.St.cells(st), rc),
   hroom: SE.BdRoom(x, ar, L, bd),
-  +hk: stb.Kit<extra>,
+  -hk: stb.Kit<extra>,
   hroot: stb.RootSS()) ->
   SS.Exec(x, bd, R.Funcs(extra), Cr.Cir.Stmt.if{stb.cond(ar), stb.s_then(ar), stb.s_else(ar, qm, Mc.Img.trie.find(rc, sk))}, s,
     s1 => SS.Exec(x, bd, R.Funcs(extra), Mc.M.nop(), s1,
@@ -1055,7 +1030,7 @@ def stb.bail(+x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +nreg
   +hic: {Hp.ImgOK.cg(x, Lg.St.cells(st)) == True{} : Bool},
   hrc: SS.RefCellsOk(x, meta, Lg.St.cells(st), rc),
   hroom: SE.BdRoom(x, ar, L, bd),
-  +hk: stb.Kit<extra>,
+  -hk: stb.Kit<extra>,
   hroot: stb.RootSS()) ->
   SS.Exec(x, bd, R.Funcs(extra), Cg.Cg.bail(Cg.Cg.Ctx{sk, sat, smeta, ar, qm, ids, refs, rc, cmeta, consts, cg}, owned), st,
     st2 => stb.Post(x, meta, nregs, sk, ar, qm, loop_in, st, p_args, rs_caller, sp, fs, bd, st2)):

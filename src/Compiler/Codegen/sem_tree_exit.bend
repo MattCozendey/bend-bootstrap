@@ -26,23 +26,22 @@ import ./impl.bend as Cg
 import ./sem_spec.bend as SS
 import ./sem_expr.bend as SE
 import ./sem_vm.bend as VM
+import ./sem_wire_vm.bend as WR
 
 # Types
 # -----
 
 # A copyable DecSS premise (a Data box around the function)
-type stx.DBox<+extra: List<&2, Cr.Cir.Func>> is Data:
+type stx.DBox<+extra: List<&2, Cr.Cir.Func>> is Type:
   stx.DBox{fn: SE.DecSS(extra)}
 
 # Functions
 # ---------
 
-def stx.dfn(+extra: List<&2, Cr.Cir.Func>, +b: stx.DBox<extra>) -> SE.DecSS(extra):
-  match b:
-    case stx.DBox{f}:
-      f
+def stx.dfn(+extra: List<&2, Cr.Cir.Func>, -b: stx.DBox<extra>) -> SE.DecSS(extra):
+  WR.wr.dec_ssb(extra)
 
-def stx.decs(n: Nat, +extra: List<&2, Cr.Cir.Func>, +b: stx.DBox<extra>) -> SE.DecSSs(n, extra):
+def stx.decs(n: Nat, +extra: List<&2, Cr.Cir.Func>, -b: stx.DBox<extra>) -> SE.DecSSs(n, extra):
   match n:
     case 0n:
       Unit{}
@@ -138,7 +137,7 @@ def stx.stuck(+x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +nre
     sp, fs, []) == True{} : Bool},
   +hmem: {SS.MemOk(x, st, st, L, bd) == True{} : Bool},
   +hvm: {VM.MetaPrimOkB(x, meta) && VM.RefMetaOkB(x, meta, Lg.St.cells(st)) && Hp.ImgOK.cg(x, Lg.St.cells(st)) == True{} : Bool},
-  +hd: stx.DBox<extra>) ->
+  -hd: stx.DBox<extra>) ->
   SS.Exec(x, bd, R.Funcs(extra), Cg.Cg.stuck(ar, owned), st,
     st2 => stx.Post(x, meta, nregs, ar, st, rs_caller, sp, fs, bd, st2)):
   Qp : Cr.Cir.State -> Type = st2 => stx.Post(x, meta, nregs, ar, st, rs_caller, sp, fs, bd, st2)

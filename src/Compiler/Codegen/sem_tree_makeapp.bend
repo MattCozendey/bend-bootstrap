@@ -1,4 +1,4 @@
-# compiler: stb.MakeAppSS (the App node of build_self_apps) from VK.MakeSSB
+# compiler: sma.MakeAppSS (the App node of build_self_apps) from VK.MakeSSB
 # =========================================================================
 #
 # The make of App{quan(w & 1), ta, tb} over the roots of dst and rb is MakeSSB
@@ -31,7 +31,6 @@ import ./sem_vm.bend as VM
 import ./sem_vm_dec.bend as VD
 import ./sem_vm_make.bend as VK
 import ./sem_expr.bend as SE
-import ./sem_tree_bail.bend as STB
 
 # Functions
 # ---------
@@ -86,6 +85,27 @@ def sma.app_tag(+q: Bk.Quan, +m: Cr.Cir.Cells, +cf: U32, +ca: U32) ->
   Equal.trans(U32, Hs.Hd.tag(hv), Hs.Hd.tag(Mc.Img.header(Mc.T.app(), qv, 0, fv)), Mc.T.app(),
     Equal.cong(U32, U32, z => Hs.Hd.tag(z), hv, Mc.Img.header(Mc.T.app(), qv, 0, fv), ehv),
     Hs.hd.tag_of(Mc.T.app(), qv, 0, fv, hfits))
+
+# the App node made by build_self_apps
+def sma.app_make(+dst: Nat, +rb: Nat, +q: Bk.Quan) -> Cr.Cir.Stmt:
+  Mc.M.make(dst, Mc.M.or(Mc.M.c(U32.or(Mc.T.app(), U32.shln(Mc.Img.quan(q), 6n))),
+    Mc.M.shl(Mc.M.max(Mc.M.fv(Mc.M.g(dst)), Mc.M.fv(Mc.M.g(rb))), Mc.M.c(13))), Mc.M.g(dst), Mc.M.g(rb))
+
+def sma.MakeAppSS(+extra: List<&2, Cr.Cir.Func>) -> Type:
+  @+x:Hp.Cx -> @+meta:Mc.Img.Trie -> @+nregs:Nat -> @+st:Cr.Cir.State -> @+L:List<&2, U32> ->
+  @+rs:List<&2, Hp.Rt> -> @+sp:U32 -> @+fs:List<&2, A.AF> -> @+dst:Nat -> @+rb:Nat -> @+q:Bk.Quan ->
+  @+ta:Bk.Term -> @+tb:Bk.Term ->
+  @+mp:VM.MetaPrimOk(x, meta) ->
+  @+rm:VM.RefMetaOk(x, meta, Lg.St.cells(st)) ->
+  @+hic:{Hp.ImgOK.cg(x, Lg.St.cells(st)) == True{} : Bool} ->
+  @+hd:{Nat.is_lt(dst, Lg.St.nregs(st)) == True{} : Bool} ->
+  @+hb:{Nat.is_lt(rb, Lg.St.nregs(st)) == True{} : Bool} ->
+  @+hne:{Nat.is_eq(dst, rb) == False{} : Bool} ->
+  @+hh:{SS.CgH(x, meta, nregs, st, L,
+    Con{Hp.Rt{Lg.St.reg(st, dst), 0n, ta}, Con{Hp.Rt{Lg.St.reg(st, rb), 0n, tb}, rs}}, sp, fs, []) == True{} : Bool} ->
+  Lg.Tot.go(R.Funcs(extra), True{}, sma.app_make(dst, rb, q), st, I.Cells.bytes(Hp.Cx.fi(x), 1n+List.length(&2, U32, L)),
+    s1 => SE.MakePost(x, meta, nregs, st, L, rs, sp, fs, dst, 0, 0, 0,
+      Bk.Term.App{q, ta, tb}, R.Alloc.cell(st), s1), Lg.No)
 
 # MakeAppSS at the quantity value Img.quan(q), before the rewrite to w & 1
 def sma.make_q(+extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +st: Cr.Cir.State, +L: List<&2, U32>,
@@ -164,7 +184,7 @@ def sma.make_q(+extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +meta: Mc.Img.Trie, +nr
         Mc.M.g(dst), Mc.M.g(rb), hv, cf, ca, t,
         mp, rm, hic, hd, hnr, hh, ehd, egf, ega, hnref, hnfree, hnode)))
 
-def sma.make_app(+extra: List<&2, Cr.Cir.Func>) -> STB.stb.MakeAppSS(extra):
+def sma.make_app(+extra: List<&2, Cr.Cir.Func>) -> sma.MakeAppSS(extra):
   x => meta => nregs => st => L => rs => sp => fs => dst => rb => q => ta => tb =>
   +mp => +rm => +hic => +hd => +hb => +_ => +hh =>
     sma.make_q(extra, x, meta, nregs, st, L, rs, sp, fs, dst, rb, q, ta, tb, mp, rm, hic, hd, hb, hh)

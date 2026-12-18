@@ -2205,7 +2205,7 @@ def ops3.dec1(+x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +nre
   +mp: VM.MetaPrimOk(x, meta),
   +rm0: VM.RefMetaOk(x, meta, Lg.St.cells(st0)),
   +hic0: {Hp.ImgOK.cg(x, Lg.St.cells(st0)) == True{} : Bool},
-  +kit: STB.stb.Kit<extra>,
+  -kit: STB.stb.Kit<extra>,
   -Q: Cr.Cir.State -> Type,
   k: @+s1:Cr.Cir.State -> @+L2:List<&2, U32> -> @+hcg:{SS.CgH(x, meta, nregs, s1, L2, rs, sp, fs, []) == True{} : Bool} ->
     @hacc2:SE.se.DecAcc(x, meta, st0, s1, L2, bd) -> @+hreg2:{Lg.St.regs(s1) == Lg.St.regs(st0) : List<&2, U32>} ->
@@ -2408,7 +2408,7 @@ def ops3.bail.go(+x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +
     List.append(&2, Hp.Rt, SS.OwnItems.rts(st, os), List.append(&2, Hp.Rt, SS.ParamRts(st, p_args), rs_caller)),
     sp, fs, []) == True{} : Bool},
   hctx: SS.CtxOk(x, meta, extra, Lg.St.cells(st), Cg.Cg.Ctx{sk, sat, smeta, ar, qm, ids, refs, rc, cmeta, consts, cg}),
-  +kit: STB.stb.Kit<extra>,
+  -kit: STB.stb.Kit<extra>,
   hroom: SE.BdRoom(x, ar, L1, bd),
   +mp: VM.MetaPrimOk(x, meta),
   +rm: VM.RefMetaOk(x, meta, Lg.St.cells(st)),
@@ -2474,7 +2474,7 @@ def ops3.pbail1.go(+x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>,
     sp, fs, []) == True{} : Bool},
   +hmem: {SS.MemOk(x, st, st, L, bd) == True{} : Bool},
   hctx: SS.CtxOk(x, meta, extra, Lg.St.cells(st), Cg.Cg.Ctx{sk, sat, smeta, ar, qm, ids, refs, rc, cmeta, consts, cg}),
-  +kit: STB.stb.Kit<extra>,
+  -kit: STB.stb.Kit<extra>,
   hroom: SE.BdRoom(x, ar, L, bd),
   +mp: VM.MetaPrimOk(x, meta),
   +rm: VM.RefMetaOk(x, meta, Lg.St.cells(st)),
@@ -2520,7 +2520,7 @@ def ops3.pbail2.go(+x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>,
     sp, fs, []) == True{} : Bool},
   +hmem: {SS.MemOk(x, st, st, L, bd) == True{} : Bool},
   hctx: SS.CtxOk(x, meta, extra, Lg.St.cells(st), Cg.Cg.Ctx{sk, sat, smeta, ar, qm, ids, refs, rc, cmeta, consts, cg}),
-  +kit: STB.stb.Kit<extra>,
+  -kit: STB.stb.Kit<extra>,
   hroom: SE.BdRoom(x, ar, L, bd),
   +mp: VM.MetaPrimOk(x, meta),
   +rm: VM.RefMetaOk(x, meta, Lg.St.cells(st)),
@@ -2593,7 +2593,7 @@ def ops3.pbail1(+x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +n
       +har = K.bool.and_r(b1 && b2, b3, hpar)
       +hpo = K.bool.and_l(b1, b2, g)
       +hos = K.bool.and_r(b1, b2, g)
-      +kit : STB.stb.Kit<extra> = STB.stb.Kit{hdec, SMA.sma.make_app(extra)}
+      kit : STB.stb.Kit<extra> = STB.stb.Kit{hdec, SMA.sma.make_app(extra)}
       ops3.pbail1.go(x, meta, extra, nregs, sk, sat, smeta, ar, qm, ids, refs, rc, cmeta, consts, cg, nr, dst, r0, v0, loop_in,
         st, L, os, p_args, rs_caller, sp, fs, target, bd, hloop, hlr, hpo, hos, har, hr0, hh, hmem, hctx, kit, hroom, mp, rm, hic)
 
@@ -2637,7 +2637,7 @@ def ops3.pbail2(+x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +n
       +har = K.bool.and_r(b1 && b2, b3, hpar)
       +hpo = K.bool.and_l(b1, b2, g)
       +hos = K.bool.and_r(b1, b2, g)
-      +kit : STB.stb.Kit<extra> = STB.stb.Kit{hdec, SMA.sma.make_app(extra)}
+      kit : STB.stb.Kit<extra> = STB.stb.Kit{hdec, SMA.sma.make_app(extra)}
       ops3.pbail2.go(x, meta, extra, nregs, sk, sat, smeta, ar, qm, ids, refs, rc, cmeta, consts, cg, nr, dst, r0, r1, v0, v1,
         loop_in, st, L, os, p_args, rs_caller, sp, fs, target, bd, hloop, hlr, hpo, hos, har, hr0, hr1, hh, hmem, hctx, kit,
         hroom, mp, rm, hic)
@@ -2682,7 +2682,7 @@ def ops3.pbail1.at.go(+x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Fun
   +hpr0: {SS.ParamRts.go(s0, p_args, 0n) == SS.ParamRts.go(st, p_args, 0n) : List<&2, Hp.Rt>},
   +hlp0: {Lg.St.reg(s0, Cg.Cg.r.loop(ar)) == Lg.St.reg(st, Cg.Cg.r.loop(ar)) : U32},
   hctx: SS.CtxOk(x, meta, extra, Lg.St.cells(st), Cg.Cg.Ctx{sk, sat, smeta, ar, qm, ids, refs, rc, cmeta, consts, cg}),
-  +kit: STB.stb.Kit<extra>,
+  -kit: STB.stb.Kit<extra>,
   hroom: SE.BdRoom(x, ar, L, bd),
   +mp: VM.MetaPrimOk(x, meta),
   +rm: VM.RefMetaOk(x, meta, Lg.St.cells(st)),
@@ -2755,7 +2755,7 @@ def ops3.pbail1.at(+x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>,
       +har = K.bool.and_r(b1 && b2, b3, hpar)
       +hpo = K.bool.and_l(b1, b2, g)
       +hos = K.bool.and_r(b1, b2, g)
-      +kit : STB.stb.Kit<extra> = STB.stb.Kit{hdec, SMA.sma.make_app(extra)}
+      kit : STB.stb.Kit<extra> = STB.stb.Kit{hdec, SMA.sma.make_app(extra)}
       ops3.pbail1.at.go(x, meta, extra, nregs, sk, sat, smeta, ar, qm, ids, refs, rc, cmeta, consts, cg, nr, dst, r0, v0, loop_in,
         st, s0, L, os, p_args, rs_caller, sp, fs, target, bd, hloop, hlr, hpo, hos, har, hr0, hh, hsa0, hm0, hor0, hpr0, hlp0, hctx, kit, hroom, mp, rm, hic)
 
@@ -2782,7 +2782,7 @@ def ops3.pbail2.at.go(+x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Fun
   +hpr0: {SS.ParamRts.go(s0, p_args, 0n) == SS.ParamRts.go(st, p_args, 0n) : List<&2, Hp.Rt>},
   +hlp0: {Lg.St.reg(s0, Cg.Cg.r.loop(ar)) == Lg.St.reg(st, Cg.Cg.r.loop(ar)) : U32},
   hctx: SS.CtxOk(x, meta, extra, Lg.St.cells(st), Cg.Cg.Ctx{sk, sat, smeta, ar, qm, ids, refs, rc, cmeta, consts, cg}),
-  +kit: STB.stb.Kit<extra>,
+  -kit: STB.stb.Kit<extra>,
   hroom: SE.BdRoom(x, ar, L, bd),
   +mp: VM.MetaPrimOk(x, meta),
   +rm: VM.RefMetaOk(x, meta, Lg.St.cells(st)),
@@ -2863,7 +2863,7 @@ def ops3.pbail2.at(+x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>,
       +har = K.bool.and_r(b1 && b2, b3, hpar)
       +hpo = K.bool.and_l(b1, b2, g)
       +hos = K.bool.and_r(b1, b2, g)
-      +kit : STB.stb.Kit<extra> = STB.stb.Kit{hdec, SMA.sma.make_app(extra)}
+      kit : STB.stb.Kit<extra> = STB.stb.Kit{hdec, SMA.sma.make_app(extra)}
       ops3.pbail2.at.go(x, meta, extra, nregs, sk, sat, smeta, ar, qm, ids, refs, rc, cmeta, consts, cg, nr, dst, r0, r1, v0, v1,
         loop_in, st, s0, L, os, p_args, rs_caller, sp, fs, target, bd, hloop, hlr, hpo, hos, har, hr0, hr1, hh, hsa0, hm0, hor0, hpr0, hlp0, hctx, kit,
         hroom, mp, rm, hic)
@@ -3366,7 +3366,7 @@ def SE.se.op.emit_prim2(x, meta, extra, nregs, ctx, nr, dst, r0, r1, hk, pid, v0
         ops3.scr.hf(Cg.Cg.r.first(ar), dst, nr, nregs, r0, r1, hregs))
       +hf1 = Pair.snd({Nat.is_le(Cg.Cg.r.first(ar), r0) == True{} : Bool}, {Nat.is_le(Cg.Cg.r.first(ar), r1) == True{} : Bool},
         ops3.scr.hf(Cg.Cg.r.first(ar), dst, nr, nregs, r0, r1, hregs))
-      +kit : STB.stb.Kit<extra> = STB.stb.Kit{hd2, SMA.sma.make_app(extra)}
+      kit : STB.stb.Kit<extra> = STB.stb.Kit{hd2, SMA.sma.make_app(extra)}
       EP2.ep2.go(U32.to_nat(U32.sub(pid, 12)), x, meta, extra, nregs, sk, ar, nr, dst, r0, r1, v0, v1, loop_in, st, L,
         os, p_args, rs_caller, sp, fs, target, bd, hk, pid, s_prim,
         Mc.M.do([Mc.M.dec(r0), Mc.M.dec(r1), Cg.Cg.bail(c0, SS.OwnItems.regs(os))]), {==}, hp, hep, hv, hz, hh, hmem, hfn,
