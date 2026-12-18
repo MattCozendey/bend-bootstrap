@@ -13,6 +13,7 @@ import ../../Book/impl.bend as Bk
 import ../../Wasm/impl.bend as Wa
 import ../Cir/impl.bend as Cr
 import ../Machine/impl.bend as Mc
+import ../Machine/heap/spec.bend as Hp
 import ../need_big.bend as N
 import ../Cir/instrs_round_trip.bend as I
 import ../Cir/module_round_trip.bend as M
@@ -898,9 +899,18 @@ def le_d16_20_d19() -> N.Le(Nat.add(N.D(16n, 1n), 20n), N.D(19n, 1n)):
   N.le_trans(Nat.add(N.D(16n, 1n), 20n), N.D(17n, 1n), N.D(19n, 1n), h17,
     N.le_rw_r(N.D(17n, 1n), N.D(2n, N.D(17n, 1n)), N.D(19n, 1n), N.D_add(2n, 17n, 19n, 1n, {==}), CS.D.ge(2n, N.D(17n, 1n))))
 
+# at an abstract x, so no conversion expands D(19n, 1n)
+def double.D1(+x: Nat) -> {Nat.double(x) == N.D(1n, x) : Nat}:
+  {==}
+
+def add20.assoc(+a: Nat, +x: Nat) -> {Nat.add(20n, Nat.add(a, x)) == Nat.add(20n+a, x) : Nat}:
+  Equal.sym(Nat, Nat.add(Nat.add(20n, a), x), Nat.add(20n, Nat.add(a, x)), Z.add.assoc(20n, a, x))
+
 def d19_plus_d19() -> {Nat.add(N.D(19n, 1n), N.D(19n, 1n)) == N.D(20n, 1n) : Nat}:
   Equal.trans(Nat, Nat.add(N.D(19n, 1n), N.D(19n, 1n)), N.D(1n, N.D(19n, 1n)), N.D(20n, 1n),
-    CS.add.self(N.D(19n, 1n)), N.D_add(1n, 19n, 20n, 1n, {==}))
+    Equal.trans(Nat, Nat.add(N.D(19n, 1n), N.D(19n, 1n)), Nat.double(N.D(19n, 1n)), N.D(1n, N.D(19n, 1n)),
+      CS.add.self(N.D(19n, 1n)), double.D1(N.D(19n, 1n))),
+    N.D_add(1n, 19n, 20n, 1n, {==}))
 
 # Main theorems for Cg.compile(ds)
 # --------------------------------
@@ -914,7 +924,7 @@ def compile.done.info(
   Sigma<&2, &2, CS.OomsOk(S.Result.funcs(C.Cg.compile.done(ds, es, ids, refs, res))), _ =>
     N.Le(List.length(&2, Cr.Cir.Func, S.Result.funcs(C.Cg.compile.done(ds, es, ids, refs, res))), 8n+U32.to_nat(L))>>:
   match res:
-    case C.Cg.LoopAcc{+cid, +bud, _, _, _, +rev_fs}:
+    case C.Cg.LoopAcc{+cid, +bud, +a2, +a3, +a4, +rev_fs}:
       (hsz, (hoom, (ecid, hcid_le))) = hres
       +fs = List.reverse(&2, C.Cg.Compiled, rev_fs)
       +ext = C.Cg.extract_funcs(fs)
@@ -958,19 +968,19 @@ def compile.done.info(
                 CS.NFs(C.Cg.extract_funcs(rev_fs)), CS.NFs(ext),
                 Equal.sym(Nat, CS.NFs(ext), CS.NFs(C.Cg.extract_funcs(rev_fs)), rev.nfs(rev_fs))))),
           hsz_nobud)
-      +hrest : N.Le(CS.NFs(rest), 20n+N.D(19n, 1n)) =
-        N.le_trans(Nat.add(CS.NF(C.Cg.make_dispatch(fs)), CS.NFs(ext)),
-          Nat.add(20n+Nat.mul(List.length(&2, C.Cg.Compiled, fs), 12n), CS.NFs(ext)),
-          20n+N.D(19n, 1n),
-          N.add_mono(CS.NF(C.Cg.make_dispatch(fs)), 20n+Nat.mul(List.length(&2, C.Cg.Compiled, fs), 12n),
-            CS.NFs(ext), CS.NFs(ext), make_dispatch.nf.le(fs), N.le_refl(CS.NFs(ext))),
-          N.le_rw_l(20n+Nat.add(Nat.mul(List.length(&2, C.Cg.Compiled, fs), 12n), CS.NFs(ext)),
+      +enfs : {Nat.add(CS.NF(C.Cg.make_dispatch(fs)), CS.NFs(ext)) == CS.NFs(rest) : Nat} = {==}
+      +hrest : N.Le(CS.NFs(rest), Nat.add(20n, N.D(19n, 1n))) =
+        N.le_rw_l(Nat.add(CS.NF(C.Cg.make_dispatch(fs)), CS.NFs(ext)), CS.NFs(rest), Nat.add(20n, N.D(19n, 1n)), enfs,
+          N.le_trans(Nat.add(CS.NF(C.Cg.make_dispatch(fs)), CS.NFs(ext)),
             Nat.add(20n+Nat.mul(List.length(&2, C.Cg.Compiled, fs), 12n), CS.NFs(ext)),
-            20n+N.D(19n, 1n),
-            Equal.sym(Nat, Nat.add(20n+Nat.mul(List.length(&2, C.Cg.Compiled, fs), 12n), CS.NFs(ext)),
-              20n+Nat.add(Nat.mul(List.length(&2, C.Cg.Compiled, fs), 12n), CS.NFs(ext)),
-              Z.add.assoc(20n, Nat.mul(List.length(&2, C.Cg.Compiled, fs), 12n), CS.NFs(ext))),
-            le.add_l(20n, Nat.add(Nat.mul(List.length(&2, C.Cg.Compiled, fs), 12n), CS.NFs(ext)), N.D(19n, 1n), hfs_sz)))
+            Nat.add(20n, N.D(19n, 1n)),
+            N.add_mono(CS.NF(C.Cg.make_dispatch(fs)), 20n+Nat.mul(List.length(&2, C.Cg.Compiled, fs), 12n),
+              CS.NFs(ext), CS.NFs(ext), make_dispatch.nf.le(fs), N.le_refl(CS.NFs(ext))),
+            N.le_rw_l(Nat.add(20n, Nat.add(Nat.mul(List.length(&2, C.Cg.Compiled, fs), 12n), CS.NFs(ext))),
+              Nat.add(20n+Nat.mul(List.length(&2, C.Cg.Compiled, fs), 12n), CS.NFs(ext)),
+              Nat.add(20n, N.D(19n, 1n)),
+              add20.assoc(Nat.mul(List.length(&2, C.Cg.Compiled, fs), 12n), CS.NFs(ext)),
+              le.add_l(20n, Nat.add(Nat.mul(List.length(&2, C.Cg.Compiled, fs), 12n), CS.NFs(ext)), N.D(19n, 1n), hfs_sz))))
       +C0 = Nat.add(CS.NS(Mc.Mach.code()), CS.NFs(Mc.Mach.funcs.core()))
       +e_tot : {Nat.add(CS.NS(Mc.Mach.code()), CS.NFs(all_fs)) == Nat.add(C0, CS.NFs(rest)) : Nat} =
         Equal.trans(Nat, Nat.add(CS.NS(Mc.Mach.code()), CS.NFs(all_fs)),
@@ -981,14 +991,19 @@ def compile.done.info(
           Equal.sym(Nat, Nat.add(C0, CS.NFs(rest)),
             Nat.add(CS.NS(Mc.Mach.code()), Nat.add(CS.NFs(Mc.Mach.funcs.core()), CS.NFs(rest))),
             Z.add.assoc(CS.NS(Mc.Mach.code()), CS.NFs(Mc.Mach.funcs.core()), CS.NFs(rest))))
-      +h_tot1 = N.le_trans(Nat.add(C0, CS.NFs(rest)), Nat.add(N.D(16n, 1n), 20n+N.D(19n, 1n)), N.D(20n, 1n),
-        N.add_mono(C0, N.D(16n, 1n), CS.NFs(rest), 20n+N.D(19n, 1n), core.nodes(), hrest),
-        N.le_rw_r(Nat.add(N.D(16n, 1n), 20n+N.D(19n, 1n)), Nat.add(N.D(19n, 1n), N.D(19n, 1n)), N.D(20n, 1n), d19_plus_d19(),
-          N.le_rw_l(Nat.add(Nat.add(N.D(16n, 1n), 20n), N.D(19n, 1n)), Nat.add(N.D(16n, 1n), 20n+N.D(19n, 1n)),
+      +h_tot1 = N.le_trans(Nat.add(C0, CS.NFs(rest)), Nat.add(N.D(16n, 1n), Nat.add(20n, N.D(19n, 1n))), N.D(20n, 1n),
+        N.add_mono(C0, N.D(16n, 1n), CS.NFs(rest), Nat.add(20n, N.D(19n, 1n)), core.nodes(), hrest),
+        N.le_rw_r(Nat.add(N.D(16n, 1n), Nat.add(20n, N.D(19n, 1n))), Nat.add(N.D(19n, 1n), N.D(19n, 1n)), N.D(20n, 1n), d19_plus_d19(),
+          N.le_rw_l(Nat.add(Nat.add(N.D(16n, 1n), 20n), N.D(19n, 1n)), Nat.add(N.D(16n, 1n), Nat.add(20n, N.D(19n, 1n))),
             Nat.add(N.D(19n, 1n), N.D(19n, 1n)), Z.add.assoc(N.D(16n, 1n), 20n, N.D(19n, 1n)),
             N.add_mono(Nat.add(N.D(16n, 1n), 20n), N.D(19n, 1n), N.D(19n, 1n), N.D(19n, 1n), le_d16_20_d19(), N.le_refl(N.D(19n, 1n))))))
       +h_tot = N.le_rw_l(Nat.add(C0, CS.NFs(rest)), Nat.add(CS.NS(Mc.Mach.code()), CS.NFs(all_fs)), N.D(20n, 1n),
         Equal.sym(Nat, Nat.add(CS.NS(Mc.Mach.code()), CS.NFs(all_fs)), Nat.add(C0, CS.NFs(rest)), e_tot), h_tot1)
+      +RF = S.Result.funcs(C.Cg.compile.done(ds, es, ids, refs, C.Cg.LoopAcc{cid, bud, a2, a3, a4, rev_fs}))
+      +eF : {RF == all_fs : List<&2, Cr.Cir.Func>} = {==}
+      %Equal.sym(List<&2, Cr.Cir.Func>, RF, all_fs, eF) :
+        Sigma<&2, &2, N.Le(Nat.add(CS.NS(Mc.Mach.code()), CS.NFs(_)), N.D(20n, 1n)), _ =>
+        Sigma<&2, &2, CS.OomsOk(_), _ => N.Le(List.length(&2, Cr.Cir.Func, _), 8n+U32.to_nat(L))>>
       (h_tot, (hoom_all, hlen_all))
 
 def cg.size.all.sym(
@@ -1000,17 +1015,29 @@ def cg.size.all.sym(
     N.Le(Nat.add(CS.NS(Mc.Mach.code()), CS.NFs(S.Result.funcs(C.Cg.compile(ds)))), N.D(20n, 1n)), _ =>
     Sigma<&2, &2, CS.OomsOk(S.Result.funcs(C.Cg.compile(ds))), _ =>
       N.Le(List.length(&2, Cr.Cir.Func, S.Result.funcs(C.Cg.compile(ds))), 8n+U32.to_nat(L))>>:
-  +es = Mc.Img.defs(ds, Mc.I.book())
-  +ids = Mc.Img.ids(Mc.Img.known(Mc.Img.names.defs(ds)), 0, Mc.Img.Trie.none{})
-  +refs = Mc.Img.refs(es, Mc.Img.Trie.none{})
-  +rc = C.Cg.ref_scan.defs(ds, es, Mc.Img.Trie.none{})
-  +prims = Mc.Img.prims(ds, refs)
-  +consts = C.Cg.consts.go(ds, es, Mc.Img.Trie.none{})
+  +es = Hp.CgMeta.es(ds)
+  +ids = Hp.CgMeta.ids(ds)
+  +refs = Hp.CgMeta.refs(ds)
+  +rc = Hp.CgMeta.rc(ds)
+  +prims = Hp.CgMeta.prims(ds)
+  +consts = Hp.CgMeta.consts(ds)
+  +sz0 = Nat.add(CS.NFs(C.Cg.extract_funcs(Nil{})), Nat.add(Nat.mul(List.length(&2, C.Cg.Compiled, Nil{}), 12n), U32.to_nat(B)))
+  +e0 : {U32.to_nat(B) == sz0 : Nat} = {==}
   +h0 : AccSize(L, N.D(19n, 1n), C.Cg.LoopAcc{1, B, Mc.Img.Trie.none{}, Mc.Img.Trie.none{}, prims, Nil{}}) =
-    (N.le_rw_l(N.D(19n, 1n), U32.to_nat(B), N.D(19n, 1n), Equal.sym(Nat, U32.to_nat(B), N.D(19n, 1n), vB), N.le_refl(N.D(19n, 1n))),
+    (N.le_rw_l(U32.to_nat(B), sz0, N.D(19n, 1n), e0,
+       N.le_rw_l(N.D(19n, 1n), U32.to_nat(B), N.D(19n, 1n), Equal.sym(Nat, U32.to_nat(B), N.D(19n, 1n), vB), N.le_refl(N.D(19n, 1n)))),
      (Unit{}, ({==}, u32.lt_to_le_succ(0, L, h0L))))
   +resB = C.Cg.compile_defs(ds, es, ids, refs, rc, consts, C.Cg.LoopAcc{1, B, Mc.Img.Trie.none{}, Mc.Img.Trie.none{}, prims, Nil{}})
   +hresB = compile_defs.size(L, eL, N.D(19n, 1n), ds, es, ids, refs, rc, consts, C.Cg.LoopAcc{1, B, Mc.Img.Trie.none{}, Mc.Img.Trie.none{}, prims, Nil{}}, h0)
+  +acc = Hp.CgMeta.accum(ds)
+  +eacc : {C.Cg.compile_defs(ds, es, ids, refs, rc, consts, C.Cg.LoopAcc{1, 524288, Mc.Img.Trie.none{}, Mc.Img.Trie.none{}, prims, Nil{}}) == acc : C.Cg.LoopAcc} = {==}
+  %Equal.sym(C.Cg.Result, C.Cg.compile(ds), C.Cg.compile.done(ds, es, ids, refs, acc), Hp.CgMeta.compile.eq(ds)) :
+    Sigma<&2, &2, N.Le(Nat.add(CS.NS(Mc.Mach.code()), CS.NFs(S.Result.funcs(_))), N.D(20n, 1n)), _ =>
+    Sigma<&2, &2, CS.OomsOk(S.Result.funcs(_)), _ => N.Le(List.length(&2, Cr.Cir.Func, S.Result.funcs(_)), 8n+U32.to_nat(L))>>
+  %eacc :
+    Sigma<&2, &2, N.Le(Nat.add(CS.NS(Mc.Mach.code()), CS.NFs(S.Result.funcs(C.Cg.compile.done(ds, es, ids, refs, _)))), N.D(20n, 1n)), _ =>
+    Sigma<&2, &2, CS.OomsOk(S.Result.funcs(C.Cg.compile.done(ds, es, ids, refs, _))), _ =>
+      N.Le(List.length(&2, Cr.Cir.Func, S.Result.funcs(C.Cg.compile.done(ds, es, ids, refs, _))), 8n+U32.to_nat(L))>>
   %eB :
     Sigma<&2, &2,
       N.Le(Nat.add(CS.NS(Mc.Mach.code()), CS.NFs(S.Result.funcs(C.Cg.compile.done(ds, es, ids, refs,

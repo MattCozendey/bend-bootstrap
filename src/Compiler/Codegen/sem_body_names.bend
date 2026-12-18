@@ -81,15 +81,50 @@ def sbn.lab.succ(+xs: List<&2, List<&2, Word(8n)>>, +M: U32,
   {SE.LabOk(Mc.Img.known(xs), Mc.Img.name.succ()) == True{} : Bool}:
   sbn.lab(xs, Mc.Img.name.succ(), M, hlen, {==})
 
+# ExprNamesOk of a folded literal, one level down, at an abstract name list (on
+# Img.known a conversion would search the known names)
+def sbn.bit.t.eq(+ks: List<&2, List<&2, Word(8n)>>) ->
+  {SE.ExprNamesOk(ks, Pg.Program.bit(True{})) == (SE.LabOk(ks, Pg.Program.name.true()) && SE.LabOk(ks, Pg.Program.name.unit())) : Bool}:
+  {==}
+
+def sbn.bit.f.eq(+ks: List<&2, List<&2, Word(8n)>>) ->
+  {SE.ExprNamesOk(ks, Pg.Program.bit(False{})) == (SE.LabOk(ks, Pg.Program.name.false()) && SE.LabOk(ks, Pg.Program.name.unit())) : Bool}:
+  {==}
+
+def sbn.word.z.eq(+ks: List<&2, List<&2, Word(8n)>>, +v: U32) ->
+  {SE.ExprNamesOk(ks, Hp.V.word(0n, v)) == (SE.LabOk(ks, Pg.Program.name.wnil()) && SE.LabOk(ks, Pg.Program.name.unit())) : Bool}:
+  {==}
+
+def sbn.word.s.eq(+ks: List<&2, List<&2, Word(8n)>>, +p: Nat, +v: U32) ->
+  {SE.ExprNamesOk(ks, Hp.V.word(1n+p, v)) ==
+    (SE.LabOk(ks, Pg.Program.name.wcon()) && (SE.ExprNamesOk(ks, Pg.Program.bit(U32.is_ne(U32.and(v, 1), 0))) &&
+      (SE.ExprNamesOk(ks, Hp.V.word(p, U32.shrn(v, 1n))) && SE.LabOk(ks, Pg.Program.name.unit())))) : Bool}:
+  {==}
+
+def sbn.nat.z.eq(+ks: List<&2, List<&2, Word(8n)>>) ->
+  {SE.ExprNamesOk(ks, Hp.V.nat(0n)) == (SE.LabOk(ks, Mc.Img.name.zero()) && SE.LabOk(ks, Pg.Program.name.unit())) : Bool}:
+  {==}
+
+def sbn.nat.s.eq(+ks: List<&2, List<&2, Word(8n)>>, +p: Nat) ->
+  {SE.ExprNamesOk(ks, Hp.V.nat(1n+p)) ==
+    (SE.LabOk(ks, Mc.Img.name.succ()) && (SE.ExprNamesOk(ks, Hp.V.nat(p)) && SE.LabOk(ks, Pg.Program.name.unit()))) : Bool}:
+  {==}
+
 # the folded literals
 def sbn.bit(b: Bool, +xs: List<&2, List<&2, Word(8n)>>, +M: U32,
   +hlen: N.Le(List.length(&2, List<&2, Word(8n)>, Mc.Img.known(xs)), U32.to_nat(M))) ->
   {SE.ExprNamesOk(Mc.Img.known(xs), Pg.Program.bit(b)) == True{} : Bool}:
   match b:
     case True{}:
+      %Equal.sym(Bool, SE.ExprNamesOk(Mc.Img.known(xs), Pg.Program.bit(True{})),
+        SE.LabOk(Mc.Img.known(xs), Pg.Program.name.true()) && SE.LabOk(Mc.Img.known(xs), Pg.Program.name.unit()),
+        sbn.bit.t.eq(Mc.Img.known(xs))) : {_ == True{} : Bool}
       K.bool.and_i(SE.LabOk(Mc.Img.known(xs), Pg.Program.name.true()), SE.LabOk(Mc.Img.known(xs), Pg.Program.name.unit()),
         sbn.lab.true(xs, M, hlen), sbn.lab.unit(xs, M, hlen))
     case False{}:
+      %Equal.sym(Bool, SE.ExprNamesOk(Mc.Img.known(xs), Pg.Program.bit(False{})),
+        SE.LabOk(Mc.Img.known(xs), Pg.Program.name.false()) && SE.LabOk(Mc.Img.known(xs), Pg.Program.name.unit()),
+        sbn.bit.f.eq(Mc.Img.known(xs))) : {_ == True{} : Bool}
       K.bool.and_i(SE.LabOk(Mc.Img.known(xs), Pg.Program.name.false()), SE.LabOk(Mc.Img.known(xs), Pg.Program.name.unit()),
         sbn.lab.false(xs, M, hlen), sbn.lab.unit(xs, M, hlen))
 
@@ -98,11 +133,18 @@ def sbn.word(n: Nat, +v: U32, +xs: List<&2, List<&2, Word(8n)>>, +M: U32,
   {SE.ExprNamesOk(Mc.Img.known(xs), Hp.V.word(n, v)) == True{} : Bool}:
   match n:
     case 0n:
+      %Equal.sym(Bool, SE.ExprNamesOk(Mc.Img.known(xs), Hp.V.word(0n, v)),
+        SE.LabOk(Mc.Img.known(xs), Pg.Program.name.wnil()) && SE.LabOk(Mc.Img.known(xs), Pg.Program.name.unit()),
+        sbn.word.z.eq(Mc.Img.known(xs), v)) : {_ == True{} : Bool}
       K.bool.and_i(SE.LabOk(Mc.Img.known(xs), Pg.Program.name.wnil()), SE.LabOk(Mc.Img.known(xs), Pg.Program.name.unit()),
         sbn.lab.wnil(xs, M, hlen), sbn.lab.unit(xs, M, hlen))
     case 1n++p:
       +b = U32.is_ne(U32.and(v, 1), 0)
       +wt = Hp.V.word(p, U32.shrn(v, 1n))
+      %Equal.sym(Bool, SE.ExprNamesOk(Mc.Img.known(xs), Hp.V.word(1n+p, v)),
+        SE.LabOk(Mc.Img.known(xs), Pg.Program.name.wcon()) &&
+          (SE.ExprNamesOk(Mc.Img.known(xs), Pg.Program.bit(b)) && (SE.ExprNamesOk(Mc.Img.known(xs), wt) && SE.LabOk(Mc.Img.known(xs), Pg.Program.name.unit()))),
+        sbn.word.s.eq(Mc.Img.known(xs), p, v)) : {_ == True{} : Bool}
       K.bool.and_i(SE.LabOk(Mc.Img.known(xs), Pg.Program.name.wcon()),
         SE.ExprNamesOk(Mc.Img.known(xs), Pg.Program.bit(b)) && (SE.ExprNamesOk(Mc.Img.known(xs), wt) && SE.LabOk(Mc.Img.known(xs), Pg.Program.name.unit())),
         sbn.lab.wcon(xs, M, hlen),
@@ -111,11 +153,21 @@ def sbn.word(n: Nat, +v: U32, +xs: List<&2, List<&2, Word(8n)>>, +M: U32,
           K.bool.and_i(SE.ExprNamesOk(Mc.Img.known(xs), wt), SE.LabOk(Mc.Img.known(xs), Pg.Program.name.unit()),
             sbn.word(p, U32.shrn(v, 1n), xs, M, hlen), sbn.lab.unit(xs, M, hlen))))
 
+# ExprNamesOk of a U32 literal, one level down, at an abstract name list (on
+# Img.known a conversion would search the known names)
+def sbn.u32.eq(+ks: List<&2, List<&2, Word(8n)>>, +v: U32) ->
+  {SE.ExprNamesOk(ks, Hp.V.u32(v)) ==
+    (SE.LabOk(ks, Mc.Img.name.u32()) && (SE.ExprNamesOk(ks, Hp.V.word(32n, v)) && SE.LabOk(ks, Pg.Program.name.unit()))) : Bool}:
+  {==}
+
 def sbn.u32(+v: U32, +xs: List<&2, List<&2, Word(8n)>>, +M: U32,
   +hlen: N.Le(List.length(&2, List<&2, Word(8n)>, Mc.Img.known(xs)), U32.to_nat(M))) ->
   {SE.ExprNamesOk(Mc.Img.known(xs), Hp.V.u32(v)) == True{} : Bool}:
   +ks = Mc.Img.known(xs)
   +wt = Hp.V.word(32n, v)
+  %Equal.sym(Bool, SE.ExprNamesOk(ks, Hp.V.u32(v)),
+    SE.LabOk(ks, Mc.Img.name.u32()) && (SE.ExprNamesOk(ks, wt) && SE.LabOk(ks, Pg.Program.name.unit())), sbn.u32.eq(ks, v)) :
+    {_ == True{} : Bool}
   K.bool.and_i(SE.LabOk(ks, Mc.Img.name.u32()), SE.ExprNamesOk(ks, wt) && SE.LabOk(ks, Pg.Program.name.unit()),
     sbn.lab.u32(xs, M, hlen),
     K.bool.and_i(SE.ExprNamesOk(ks, wt), SE.LabOk(ks, Pg.Program.name.unit()),
@@ -126,10 +178,16 @@ def sbn.nat(n: Nat, +xs: List<&2, List<&2, Word(8n)>>, +M: U32,
   {SE.ExprNamesOk(Mc.Img.known(xs), Hp.V.nat(n)) == True{} : Bool}:
   match n:
     case 0n:
+      %Equal.sym(Bool, SE.ExprNamesOk(Mc.Img.known(xs), Hp.V.nat(0n)),
+        SE.LabOk(Mc.Img.known(xs), Mc.Img.name.zero()) && SE.LabOk(Mc.Img.known(xs), Pg.Program.name.unit()),
+        sbn.nat.z.eq(Mc.Img.known(xs))) : {_ == True{} : Bool}
       K.bool.and_i(SE.LabOk(Mc.Img.known(xs), Mc.Img.name.zero()), SE.LabOk(Mc.Img.known(xs), Pg.Program.name.unit()),
         sbn.lab.zero(xs, M, hlen), sbn.lab.unit(xs, M, hlen))
     case 1n++p:
       +nt = Hp.V.nat(p)
+      %Equal.sym(Bool, SE.ExprNamesOk(Mc.Img.known(xs), Hp.V.nat(1n+p)),
+        SE.LabOk(Mc.Img.known(xs), Mc.Img.name.succ()) && (SE.ExprNamesOk(Mc.Img.known(xs), nt) && SE.LabOk(Mc.Img.known(xs), Pg.Program.name.unit())),
+        sbn.nat.s.eq(Mc.Img.known(xs), p)) : {_ == True{} : Bool}
       K.bool.and_i(SE.LabOk(Mc.Img.known(xs), Mc.Img.name.succ()), SE.ExprNamesOk(Mc.Img.known(xs), nt) && SE.LabOk(Mc.Img.known(xs), Pg.Program.name.unit()),
         sbn.lab.succ(xs, M, hlen),
         K.bool.and_i(SE.ExprNamesOk(Mc.Img.known(xs), nt), SE.LabOk(Mc.Img.known(xs), Pg.Program.name.unit()),
