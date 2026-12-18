@@ -5105,6 +5105,16 @@ def so.start.go(+k: U32, +i: List<&2, Word(8n)>, +m: U32,
     N.le_trans(Nat.add(16n+N.D(4n, 1n+K0), I0), L, W, hlim, hLW))
   so.start.of(k, i, m, hlim, W, hW, G, eG, hG, C429, eC429, hC429, so.length32.go(i, 0, W, hW, hIW))
 
+# at an abstract x and cells, so no conversion counts the image's cells
+def so.mul16(+x: Nat) -> {Nat.mul(16n, 2n+x) == 16n+N.D(4n, 1n+x) : Nat}:
+  Equal.trans(Nat, Nat.mul(16n, 2n+x), N.D(4n, 2n+x), 16n+N.D(4n, 1n+x), N.mul_D(4n, 2n+x), {==})
+
+def so.ok.unf(+cells: List<&2, Cr.Cir.Cell>, +i: List<&2, Word(8n)>, +m: U32) ->
+  {(U32.is_le(Cr.Cir.pages(Cr.Cir.input.at(Cr.Wasm.encode.len(Cr.Cir.Cell, cells))), m) &&
+    Me.Start.len(Wa.Wasm.length32(i), Cr.Wasm.encode.len(Cr.Cir.Cell, cells), Cr.Cir.pages(Cr.Cir.input.at(Cr.Wasm.encode.len(Cr.Cir.Cell, cells))),
+      Wa.Wasm.min(m, 65536))) == Me.Start.ok(cells, i, m) : Bool}:
+  {==}
+
 def so.start.ok(+p: List<&2, Word(8n)>, +ds: List<&2, Bk.Def>, +i: List<&2, Word(8n)>, +m: U32, +n: Nat,
   rd: {Bk.Book.read(p) == Some{ds} : Maybe<List<&2, Bk.Def>>},
   big: {Nat.is_le(Pg.Program.need(p, i, n), Pg.Program.memory(m)) == True{} : Bool}) ->
@@ -5120,10 +5130,10 @@ def so.start.ok(+p: List<&2, Word(8n)>, +ds: List<&2, Bk.Def>, +i: List<&2, Word
     N.toLe(Pg.Program.need(p, i, n), Pg.Program.memory(m), big),
     N.le_trans(Pg.Program.memory(m), L0, L, me.memory.le(m, lim, {==}), me.D_mono(16n, U32.to_nat(Wa.Wasm.min(lim, 65536)), U32.to_nat(lim), cf.min.le_p(lim))))
   +h1 = N.le_trans(Nat.add(Nat.mul(16n, 2n+K0), I0), Pg.Program.need(p, i, n), L, hsn, hmem)
-  +e16 = Equal.trans(Nat, Nat.mul(16n, 2n+K0), N.D(4n, 2n+K0), 16n+N.D(4n, 1n+K0),
-    N.mul_D(4n, 2n+K0), {==})
+  +e16 = so.mul16(K0)
   +hlim = N.le_rw_l(Nat.add(Nat.mul(16n, 2n+K0), I0), Nat.add(16n+N.D(4n, 1n+K0), I0), L,
     Equal.cong(Nat, Nat, z => Nat.add(z, I0), Nat.mul(16n, 2n+K0), 16n+N.D(4n, 1n+K0), e16), h1)
+  %so.ok.unf(Mc.Img.cells(ds), i, m) : {_ == True{} : Bool}
   so.start.go(k, i, m, hlim, Z.H.W(32n), {==}, U32.to_nat(65536), {==}, cf.w32(), U32.to_nat(4294967280), {==}, so.lit_4294967280_add())
 
 def me.need.peak.of(+ds: List<&2, Bk.Def>, +st: Cr.Cir.State, +s: A.AS, +C: Nat, +S0: Nat,

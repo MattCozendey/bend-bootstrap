@@ -1145,7 +1145,7 @@ def img.cg.start(+ds: List<&2, Bk.Def>, +k: U32, +first: U32) ->
   %Equal.sym(Bool, Hp.ImgOK.cg(x, m0), P, img.cg.cg.eq(x, m0)) : {_ == True{} : Bool}
   %Equal.sym(Cr.Cir.Cells, Hp.ImgOK.img0(x), m0, img.cg.img0_eq(ds, k, first)) :
     {img.cg.Pair(True{}, x, Hp.CgMeta(Hp.Cx.ds(x)), _, m0) == True{} : Bool}
-  img.cg.pair_refl(True{}, x, Hp.CgMeta(ds), m0)
+  img.cg.pair_refl(True{}, x, Hp.CgMeta(Hp.Cx.ds(x)), m0)
 
 # m2 is m with a Ref/free cell's field 3 cut to its low 8 bits, or kept (a strip)
 def img.cg.st(+m: Cr.Cir.Cells, +c: U32) -> Bool:
@@ -2128,6 +2128,10 @@ def st.img.down0(+f: U32) -> {Mc.Img.down(f, 0) == f : U32}:
           Equal.trans(U32, Bool.pick(U32, U32.is_gt(f, 0), U32.sub(f, 0), 0), 0, f,
             Equal.cong(Bool, U32, b => Bool.pick(U32, b, U32.sub(f, 0), 0), U32.is_gt(f, 0), False{}, hngt), ez)))
 
+# a <= b gives 1+a <= 1+b, at abstract a and b (no conversion counts them)
+def st.le.succ(+a: Nat, +b: Nat, h: N.Le(a, b)) -> N.Le(1n+a, 1n+b):
+  h
+
 def st.fv.var_lt(+u: U32) -> {U32.is_lt(Hp.V.fv.var(u), 524288) == True{} : Bool}:
   K.bool.case(U32.is_lt(u, 524286), {U32.is_lt(Hp.V.fv.var(u), 524288) == True{} : Bool},
     ht =>
@@ -2137,7 +2141,8 @@ def st.fv.var_lt(+u: U32) -> {U32.is_lt(Hp.V.fv.var(u), 524288) == True{} : Bool
       +h2 = img.u32.lt_le(524286, 524288, {==})
       st.lt.to(U32.inc(u), 524288,
         N.le_trans(1n+U32.to_nat(U32.inc(u)), 1n+U32.to_nat(524286), U32.to_nat(524288),
-          (%Equal.sym(Nat, U32.to_nat(U32.inc(u)), 1n+U32.to_nat(u), ei) : N.Le(1n+_, 1n+U32.to_nat(524286)); h1), h2)),
+          (%Equal.sym(Nat, U32.to_nat(U32.inc(u)), 1n+U32.to_nat(u), ei) : N.Le(1n+_, 1n+U32.to_nat(524286));
+            st.le.succ(1n+U32.to_nat(u), U32.to_nat(524286), h1)), h2)),
     hf =>
       %Equal.sym(Bool, U32.is_lt(u, 524286), False{}, hf) : {U32.is_lt(Bool.pick(U32, _, U32.inc(u), 524287), 524288) == True{} : Bool}
       {==})
@@ -3186,6 +3191,9 @@ def st.lay.drop(n: Nat, +cs: List<&2, Cr.Cir.Cell>, +ts: List<&2, Bk.Term>, +m: 
       st.lay.drop(p, List.tail(&2, Cr.Cir.Cell, cs), List.tail(&2, Bk.Term, ts), m, img, im, U32.inc(at),
         st.lay.tl(cs, ts, m, img, im, at, h))
 
+def st.add1.le(+l: Nat) -> N.Le(Nat.add(U32.to_nat(1), l), 1n+l):
+  N.le_refl(1n+l)
+
 def st.lay.img(+ds: List<&2, Bk.Def>, +k: U32, +M: U32,
   +hk: {U32.to_nat(k) == List.length(&2, Cr.Cir.Cell, Mc.Img.cells(ds)) : Nat},
   +hM: N.Le(1n+U32.to_nat(k), U32.to_nat(M))) ->
@@ -3194,7 +3202,7 @@ def st.lay.img(+ds: List<&2, Bk.Def>, +k: U32, +M: U32,
   st.load.lay(Mc.Img.cells(ds), I.Cx.terms(ds), 1, Cr.Cir.Cells.none{}, I.Cx.terms(ds), k, M, 0n, st.drop0(I.Cx.terms(ds)), {==},
     N.le_rw_r(Nat.add(U32.to_nat(1), l), 1n+l, 1n+U32.to_nat(k),
       Equal.cong(Nat, Nat, z => 1n+z, l, U32.to_nat(k), Equal.sym(Nat, U32.to_nat(k), l, hk)),
-      {N.le_refl(1n+l) : N.Le(Nat.add(U32.to_nat(1), l), 1n+l)}),
+      st.add1.le(l)),
     hM)
 
 # Stage 3: table, byte cache, and fixed cells
