@@ -5159,8 +5159,16 @@ def Me.input.mem.with(funcs, p, ds, i, m, k, len, pg, lim, first, n, rd, small, 
   im.input_mem.of(funcs, p, ds, i, m, k, len, pg, lim, first, n, rd, f, st, e,
     R.input.spec(funcs, p, ds, i, m, k, len, pg, lim, first, rd, small, s))
 
+# a run with no helper functions, at an abstract start: bend2 then reads both
+# sides as the same Cr.Cir.exec.go call, without unfolding the start
+def im.exec.nil(+f: Nat, s: Cr.Cir.Stmt, +st0: Cr.Cir.State, +st: Cr.Cir.State,
+  e: {Cr.Cir.exec(f, s, st0) == Cr.Cir.Out.next{st} : Cr.Cir.Out}) ->
+  {Cr.Cir.exec.with(f, [], s, st0) == Cr.Cir.Out.next{st} : Cr.Cir.Out}:
+  e
+
 def Me.input.mem(p, ds, i, m, k, len, pg, lim, first, n, rd, small, s, f, st, e):
-  im.input_mem.of([], p, ds, i, m, k, len, pg, lim, first, n, rd, f, st, e,
+  im.input_mem.of([], p, ds, i, m, k, len, pg, lim, first, n, rd, f, st,
+    im.exec.nil(f, Mc.M.input(), I.St0(Mc.Mach.regs(), Mc.Img.cells(ds), first, k, pg, lim, i), st, e),
     R.input.spec([], p, ds, i, m, k, len, pg, lim, first, rd, small, s))
 
 def Me.need.peak(p, ds, i, n, j, o, C, st, s, rd, he, hj, ht, hst):
