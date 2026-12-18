@@ -17,6 +17,7 @@ import ../Program/impl.bend as Pg
 import ./Cir/impl.bend as Cr
 import ./Machine/impl.bend as Mc
 import ./need_big.bend as N
+import ./Machine/heap/spec.bend as Hp
 
 # Counting nodes
 # --------------
@@ -700,6 +701,11 @@ def Ws_3(+rest: List<&2, Bk.Item>, +x: Nat) -> {Ws(rest, 3n+x) == 3n+Ws(rest, x)
 # x <= 1 + x
 def le_up(+x: Nat) -> N.Le(x, 1n+x):
   N.le_succ(x, x, N.le_refl(x))
+
+# a <= b gives 1+a <= 1+b (at abstract a and b, so that a use never evaluates
+# them)
+def le_ss(+a: Nat, +b: Nat, h: N.Le(a, b)) -> N.Le(1n+a, 1n+b):
+  h
 
 def le_up2(+x: Nat) -> N.Le(x, 2n+x):
   N.le_succ(x, 1n+x, le_up(x))
@@ -1972,15 +1978,21 @@ def bodies_len(+ds: List<&2, Bk.Def>, +es: List<&2, Mc.Img.Def>, +ids: Mc.Img.Tr
 
 # the cells of the image: at most 307 + Cl(ds, 0)
 def cells_len(+ds: List<&2, Bk.Def>) -> N.Le(List.length(&2, Cr.Cir.Cell, Mc.Img.cells(ds)), Nat.add(307n, Cl(ds, 0n))):
-  +es = Mc.Img.defs(ds, Mc.I.book())
-  +ids = Mc.Img.ids(Mc.Img.known(Mc.Img.names.defs(ds)), 0, Mc.Img.Trie.none{})
-  +refs = Mc.Img.refs(es, Mc.Img.Trie.none{})
-  +prims = Mc.Img.prims(ds, refs)
+  # by the image's cells as the CgMeta wrappers write them, so that no check
+  # evaluates the image's tries
+  +es = Hp.CgMeta.es(ds)
+  +ids = Hp.CgMeta.ids(ds)
+  +refs = Hp.CgMeta.refs(ds)
+  +prims = Hp.CgMeta.prims(ds)
   +bd = Mc.Img.bodies(ds, es, ids, refs, prims)
+  +pf = Mc.Img.prefix(Mc.Img.trie.find(refs, Pg.Program.name.main()), bd)
   +h1 = bodies_len(ds, es, ids, refs, prims)
+  +el : {List.length(&2, Cr.Cir.Cell, Mc.Img.cells(ds)) == Nat.add(307n, List.length(&2, Cr.Cir.Cell, bd)) : Nat} =
+    (%Equal.sym(List<&2, Cr.Cir.Cell>, Mc.Img.cells(ds), pf, Hp.CgMeta.cells.eq(ds)) :
+      {List.length(&2, Cr.Cir.Cell, _) == Nat.add(307n, List.length(&2, Cr.Cir.Cell, bd)) : Nat};
+     prefix_len(Mc.Img.trie.find(refs, Pg.Program.name.main()), bd))
   N.le_rw_l(Nat.add(307n, List.length(&2, Cr.Cir.Cell, bd)), List.length(&2, Cr.Cir.Cell, Mc.Img.cells(ds)), Nat.add(307n, Cl(ds, 0n)),
-    Equal.sym(Nat, List.length(&2, Cr.Cir.Cell, Mc.Img.cells(ds)), Nat.add(307n, List.length(&2, Cr.Cir.Cell, bd)),
-      prefix_len(Mc.Img.trie.find(refs, Pg.Program.name.main()), bd)),
+    Equal.sym(Nat, List.length(&2, Cr.Cir.Cell, Mc.Img.cells(ds)), Nat.add(307n, List.length(&2, Cr.Cir.Cell, bd)), el),
     N.add_mono(307n, 307n, List.length(&2, Cr.Cir.Cell, bd), Cl(ds, 0n), N.le_refl(307n), h1))
 
 # twice the cell-bound of the bodies is at most Wd
@@ -2315,6 +2327,10 @@ def lt_true(c: Cmp, +x: Nat, +y: Nat, r: N.Rel(c, x, y), h: N.Le(1n+x, y)) -> {C
       Empty.absurd({False{} == True{} : Bool}, N.not_succ_le(y, N.le_trans(1n+y, x, y, r, N.weaken(x, y, h))))
 
 
+# U32.is_lt as written (at abstract a and b, so that a use never evaluates them)
+def lt_true_u32(+a: U32, +b: U32, h: N.Le(1n+U32.to_nat(a), U32.to_nat(b))) -> {U32.is_lt(a, b) == True{} : Bool}:
+  lt_true(U32.cmp(a, b), U32.to_nat(a), U32.to_nat(b), N.U32.rel(a, b), h)
+
 # 0 is at most every U32
 def le_zero_u32(+M: U32) -> N.Le(U32.to_nat(0), U32.to_nat(M)):
   N.le_zero(U32.to_nat(M))
@@ -2384,7 +2400,8 @@ def core.len(+p: List<&2, Word(8n)>, +ds: List<&2, Bk.Def>, +m: Nat, +h24: Nat,
   +h6 = N.add_mono(307n, h24, 1n+b, Nat.mul(3n, h24), h307, h5)
   +h7 = N.le_rw_r(Nat.add(307n, 1n+b), Nat.add(h24, Nat.mul(3n, h24)), Nat.double(Nat.double(h24)), add_mul3(h24), h6)
   +h8 = N.le_rw_l(Nat.add(307n, 1n+b), 1n+Nat.add(307n, b), Nat.double(Nat.double(h24)), N.add_succ_r(307n, b), h7)
-  N.le_trans(1n+List.length(&2, Cr.Cir.Cell, cells), 1n+Nat.add(307n, b), Nat.double(Nat.double(h24)), cells_len(ds), h8)
+  N.le_trans(1n+List.length(&2, Cr.Cir.Cell, cells), 1n+Nat.add(307n, b), Nat.double(Nat.double(h24)),
+    le_ss(List.length(&2, Cr.Cir.Cell, cells), Nat.add(307n, b), cells_len(ds)), h8)
 
 # the same, for the U32 count of the cells
 def core(+p: List<&2, Word(8n)>, +ds: List<&2, Bk.Def>, +m: Nat, +h24: Nat,
@@ -2395,7 +2412,8 @@ def core(+p: List<&2, Word(8n)>, +ds: List<&2, Bk.Def>, +m: Nat, +h24: Nat,
 ) -> N.Le(1n+U32.to_nat(Cr.Wasm.encode.len(Cr.Cir.Cell, Mc.Img.cells(ds))), Nat.double(Nat.double(h24))):
   +cells = Mc.Img.cells(ds)
   +len = Cr.Wasm.encode.len(Cr.Cir.Cell, cells)
-  N.le_trans(1n+U32.to_nat(len), 1n+List.length(&2, Cr.Cir.Cell, cells), Nat.double(Nat.double(h24)), enc_len_le(cells),
+  N.le_trans(1n+U32.to_nat(len), 1n+List.length(&2, Cr.Cir.Cell, cells), Nat.double(Nat.double(h24)),
+    le_ss(U32.to_nat(len), List.length(&2, Cr.Cir.Cell, cells), enc_len_le(cells)),
     core.len(p, ds, m, h24, rd, hl, vm, h307))
 
 # the image of a book of fewer than 2^26 bytes has fewer than 2^26 cells
@@ -2421,7 +2439,7 @@ def img.small.proof(
   +e = Equal.trans(Nat, Nat.double(Nat.double(h24)), h26, U32.to_nat(67108864),
     Equal.sym(Nat, h26, Nat.double(Nat.double(h24)), eq26), Equal.sym(Nat, U32.to_nat(67108864), h26, val_M2()))
   +h11 = N.le_rw_r(1n+U32.to_nat(len), Nat.double(Nat.double(h24)), U32.to_nat(67108864), e, h10)
-  lt_true(U32.cmp(len, 67108864), U32.to_nat(len), U32.to_nat(67108864), N.U32.rel(len, 67108864), h11)
+  lt_true_u32(len, 67108864, h11)
 
 # 1 + a <= b makes a < b
 def lt_nat(+a: Nat, +b: Nat, h: N.Le(1n+a, b)) -> {Nat.is_lt(a, b) == True{} : Bool}:
