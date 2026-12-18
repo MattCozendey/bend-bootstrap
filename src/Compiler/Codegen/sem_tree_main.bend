@@ -582,7 +582,7 @@ def stm.TaskOk(
 # =============================================================================
 
 # the per-state resources of the expression theorem, for any CgH state of the body
-type STM.Kit<+x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +ctx: Cg.Cg.Ctx> is Data:
+type STM.Kit<+x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +ctx: Cg.Cg.Ctx> is Type:
   STM.Kit{fn: @+st0:Cr.Cir.State -> @+nregs:Nat -> @+L:List<&2, U32> -> @+rs:List<&2, Hp.Rt> -> @+sp:U32 ->
     @+fs:List<&2, A.AF> -> @+hh:{SS.CgH(x, meta, nregs, st0, L, rs, sp, fs, []) == True{} : Bool} ->
     @+hvm:{SX.sx.VmF(x, meta, st0) == True{} : Bool} ->

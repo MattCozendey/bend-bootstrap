@@ -359,7 +359,7 @@ def SIC.Jg(+prims: Mc.Img.Trie, +seen: Mc.Img.Trie, +k: List<&2, Word(8n)>, +gm:
 def SIC.J(+prims: Mc.Img.Trie, +seen: Mc.Img.Trie, +meta: Mc.Img.Trie, +cg: Mc.Img.Trie, +k: List<&2, Word(8n)>) -> Bool:
   SIC.Jg(prims, seen, k, Mc.Img.trie.get(k, meta), Mc.Img.trie.get(k, cg))
 
-type SIC.InvT<+prims: Mc.Img.Trie, +seen: Mc.Img.Trie, +meta: Mc.Img.Trie, +cg: Mc.Img.Trie> is Data:
+type SIC.InvT<+prims: Mc.Img.Trie, +seen: Mc.Img.Trie, +meta: Mc.Img.Trie, +cg: Mc.Img.Trie> is Type:
   SIC.InvT{fn: @+k:List<&2, Word(8n)> -> {SIC.J(prims, seen, meta, cg, k) == True{} : Bool}}
 
 def SIC.inv.at(+prims: Mc.Img.Trie, +seen: Mc.Img.Trie, +meta: Mc.Img.Trie, +cg: Mc.Img.Trie,
@@ -368,7 +368,7 @@ def SIC.inv.at(+prims: Mc.Img.Trie, +seen: Mc.Img.Trie, +meta: Mc.Img.Trie, +cg:
     case SIC.InvT{fn}:
       fn(k)
 
-def SIC.Inv(+prims: Mc.Img.Trie, acc: Cg.Cg.LoopAcc) -> Data:
+def SIC.Inv(+prims: Mc.Img.Trie, acc: Cg.Cg.LoopAcc) -> Type:
   match acc:
     case Cg.Cg.LoopAcc{_, _, +seen, +cg, +meta, _}:
       SIC.InvT<prims, seen, meta, cg>
@@ -600,7 +600,7 @@ def SIC.not_false(b: Bool, +h: {Bool.not(b) == False{} : Bool}) -> {b == True{} 
 
 def SIC.inv.step(+ds: List<&2, Bk.Def>, +prefs: Mc.Img.Trie, +k: List<&2, Word(8n)>, +v: Bk.Term, +at: U32, +sz: U32,
   +ids: Mc.Img.Trie, +refs: Mc.Img.Trie, +rc: Mc.Img.Trie, +consts: Mc.Img.Trie, acc: Cg.Cg.LoopAcc,
-  +inv: SIC.Inv(Mc.Img.prims(ds, prefs), acc)) ->
+  inv: SIC.Inv(Mc.Img.prims(ds, prefs), acc)) ->
   SIC.Inv(Mc.Img.prims(ds, prefs), Cg.Cg.compile_def(k, v, at, sz, ids, refs, rc, consts, acc)):
   match acc:
     case Cg.Cg.LoopAcc{+cid, +bud, +seen, +cg, +meta, +funcs}:

@@ -291,7 +291,7 @@ def tg3n.find_walk(t: Bk.Term, +name: List<&2, Word(8n)>, +h: Bk.Term, +e: List<
 # 3. Subterms
 # =============================================================================
 
-type tg3n.Sub<+a: Bk.Term, +t: Bk.Term> is Data:
+type tg3n.Sub<+a: Bk.Term, +t: Bk.Term> is Type:
   tg3n.Sub{
     hf: @+d:Nat -> {Bool.or(Bool.not(Cg.Cg.free_in(a, d)), Cg.Cg.free_in(t, d)) == True{} : Bool},
     hn: @+ks:List<&2, List<&2, Word(8n)>> -> {Bool.or(Bool.not(STM.stm.NamesOk(ks, t)), STM.stm.NamesOk(ks, a)) == True{} : Bool},
@@ -301,7 +301,7 @@ def tg3n.sub_refl(+t: Bk.Term) -> tg3n.Sub<t, t>:
   tg3n.Sub{+d => TG2.tg2.imp_or_self(Cg.Cg.free_in(t, d)),
    +ks => TG2.tg2.imp_or_self(STM.stm.NamesOk(ks, t)), SE.se.nat_le_refl(Pg.Term.size(t))}
 
-def tg3n.sub_trans(+a: Bk.Term, +b: Bk.Term, +t: Bk.Term, +h1: tg3n.Sub<a, b>, +h2: tg3n.Sub<b, t>) -> tg3n.Sub<a, t>:
+def tg3n.sub_trans(+a: Bk.Term, +b: Bk.Term, +t: Bk.Term, h1: tg3n.Sub<a, b>, h2: tg3n.Sub<b, t>) -> tg3n.Sub<a, t>:
   match h1:
     case tg3n.Sub{f1, n1, z1}:
       match h2:
@@ -332,7 +332,7 @@ def tg3n.AllSub(a2: List<&2, Bk.Term>, +t: Bk.Term) -> Type:
     case Con{+a, rest}:
       tg3n.Sub<a, t> & tg3n.AllSub(rest, t)
 
-def tg3n.allsub_trans(a2: List<&2, Bk.Term>, +b: Bk.Term, +t: Bk.Term, h: tg3n.AllSub(a2, b), +hb: tg3n.Sub<b, t>) -> tg3n.AllSub(a2, t):
+def tg3n.allsub_trans(a2: List<&2, Bk.Term>, +b: Bk.Term, +t: Bk.Term, h: tg3n.AllSub(a2, b), hb: tg3n.Sub<b, t>) -> tg3n.AllSub(a2, t):
   match a2:
     case Nil{}:
       Unit{}
@@ -1089,7 +1089,7 @@ def tg3n.Push(a2: List<&2, Bk.Term>, acc: List<&2, Bk.Term>) -> List<&2, Bk.Term
 
 # what peel_nat(lim, t, depth, acc) == Some{NatMatch{A, R, c}} says: the arms a2 found at t,
 # their walks, and their subterm facts
-type tg3n.PO<+t: Bk.Term, +depth: Nat, +acc: List<&2, Bk.Term>, +A: List<&2, Bk.Term>, +R: Bk.Term, +c: U32> is Data:
+type tg3n.PO<+t: Bk.Term, +depth: Nat, +acc: List<&2, Bk.Term>, +A: List<&2, Bk.Term>, +R: Bk.Term, +c: U32> is Type:
   tg3n.PO{a2: List<&2, Bk.Term>,
     ha: {A == List.reverse(&2, Bk.Term, tg3n.Push(a2, acc)) : List<&2, Bk.Term>},
     hc: {c == U32.from_nat(Nat.add(List.length(&2, Bk.Term, a2), depth)) : U32},
@@ -1245,14 +1245,14 @@ def tg3n.po_step3(+hz: Bk.Term, +body: Bk.Term, +next: Bk.Term, +depth: Nat, +ac
   +ez: {Cg.Cg.nat_find_mat(body, Mc.Img.name.zero()) == Some{hz} : Maybe<&2, Bk.Term>},
   +es: {Cg.Cg.nat_find_mat(body, Mc.Img.name.succ()) == Some{Bk.Term.Prj{next}} : Maybe<&2, Bk.Term>},
   +eS: {Cg.Cg.strip_units(1n+depth, hz) == Some{arm} : Maybe<&2, Bk.Term>},
-  +po2: tg3n.PO<next, 1n+depth, Con{arm, acc}, A, R, c>
+  po2: tg3n.PO<next, 1n+depth, Con{arm, acc}, A, R, c>
 ) -> tg3n.PO<Bk.Term.Prj{body}, depth, acc, A, R, c>:
   match po2:
     case tg3n.PO{+a2, +ha, +hc, hs, +hr, hP, hw, hf}:
       +T : Bk.Term = Bk.Term.Prj{body}
-      +sn : tg3n.Sub<next, Bk.Term.Prj{body}> = tg3n.sub_trans(next, Bk.Term.Prj{next}, T, tg3n.sub_prj(next),
+      sn : tg3n.Sub<next, Bk.Term.Prj{body}> = tg3n.sub_trans(next, Bk.Term.Prj{next}, T, tg3n.sub_prj(next),
         tg3n.sub_trans(Bk.Term.Prj{next}, body, T, tg3n.find_sub(body, Mc.Img.name.succ(), Bk.Term.Prj{next}, es), tg3n.sub_prj(body)))
-      +sa : tg3n.Sub<arm, Bk.Term.Prj{body}> = tg3n.sub_trans(arm, hz, T, tg3n.strip_sub(1n+depth, hz, arm, eS),
+      sa : tg3n.Sub<arm, Bk.Term.Prj{body}> = tg3n.sub_trans(arm, hz, T, tg3n.strip_sub(1n+depth, hz, arm, eS),
         tg3n.sub_trans(hz, body, T, tg3n.find_sub(body, Mc.Img.name.zero(), hz, ez), tg3n.sub_prj(body)))
       +hc2 : {c == U32.from_nat(1n+Nat.add(List.length(&2, Bk.Term, a2), depth)) : U32} =
         (%N.add_succ_r(List.length(&2, Bk.Term, a2), depth) : {c == U32.from_nat(_) : U32}; hc)
@@ -1632,11 +1632,11 @@ def tg3n.walk_dead(n: Nat, +h: Bk.Term, +e: List<&2, Bk.Term>, +q: Bk.Quan, +ys:
         {El.Eval.walk.if(_, El.Eval.walk(h, e, Con{El.Arg{El.Quan.fld(Bk.Quan.Q1{}, q), Bk.Term.Lab{Mc.Img.name.succ()}},
           Con{El.Arg{q, Bk.Term.Tup{Bk.Quan.Q1{}, Hp.V.nat(m), UN}}, ys}})) == None{} : Maybe<Maybe<Bk.Term>>}; {==})
 
-type tg3n.HP<+A: List<&2, Bk.Term>, +R: Bk.Term, +t: Bk.Term> is Data:
+type tg3n.HP<+A: List<&2, Bk.Term>, +R: Bk.Term, +t: Bk.Term> is Type:
   tg3n.HP{f: @+b:Bool -> @+s:Nat -> @+ps:List<&2, El.Arg> -> tg3n.AllI(b, A, t, 1n+Nat.add(0n, s), s, ps) &
     {Bool.or(Bool.not(tg3n.P(b, t, 1n+Nat.add(0n, s), ps)), tg3n.P(b, R, 1n+Nat.add(Nat.add(List.length(&2, Bk.Term, A), 0n), s), ps)) == True{} : Bool}}
 
-def tg3n.hp_at(+A: List<&2, Bk.Term>, +R: Bk.Term, +t: Bk.Term, +w: tg3n.HP<A, R, t>, +b: Bool, +s: Nat, +ps: List<&2, El.Arg>) ->
+def tg3n.hp_at(+A: List<&2, Bk.Term>, +R: Bk.Term, +t: Bk.Term, w: tg3n.HP<A, R, t>, +b: Bool, +s: Nat, +ps: List<&2, El.Arg>) ->
   tg3n.AllI(b, A, t, 1n+Nat.add(0n, s), s, ps) &
     {Bool.or(Bool.not(tg3n.P(b, t, 1n+Nat.add(0n, s), ps)), tg3n.P(b, R, 1n+Nat.add(Nat.add(List.length(&2, Bk.Term, A), 0n), s), ps)) == True{} : Bool}:
   match w:
@@ -1822,7 +1822,7 @@ def tg3n.held_nat(+x: Hp.Cx, +meta: Mc.Img.Trie, st: Cr.Cir.State, +c: U32, +v: 
       +en = Hp.view.nat(g, x, Sm, c, 0n, v, e0, etg0)
       (%VM.vm.strip_fd2(cells, c) : {v == Hp.V.nat(U32.to_nat(_)) : Bk.Term}; en)
 
-def tg3n.lv_sub(es: List<&2, SS.EnvItem>, +a: Bk.Term, +t: Bk.Term, +d: Nat, +sb: tg3n.Sub<a, t>) ->
+def tg3n.lv_sub(es: List<&2, SS.EnvItem>, +a: Bk.Term, +t: Bk.Term, +d: Nat, sb: tg3n.Sub<a, t>) ->
   {Bool.or(Bool.not(SS.LiveVarsOk(es, t, d)), SS.LiveVarsOk(es, a, d)) == True{} : Bool}:
   match es:
     case Nil{}:
@@ -1973,7 +1973,7 @@ def tg3n.arm_fin(
   er: SX.sx.ER(es, st, SX.sx.Roots(st, os, p_args, rs_caller), x, meta), htb: SS.TermBound(Hp.Cx.ds(x), SS.CallTerm(SE.se.ctx.self_k(ctx), p_args), bd), hfr: SS.FRoom(x, rs_caller, fs, bd), her: SS.ERoom(L, Bk.Term.Prj{body}, bd),
   hF: @+ct:Bk.Term -> @+e:List<&2, Bk.Term> -> @+q:Bk.Quan -> @+n:Nat -> @+ys:List<&2, El.Arg> -> @+hl:{El.Quan.live(q) == True{} : Bool} -> Pr.Steps(Hp.Cx.ds(x), ct, El.Term.spine(Con{El.Arg{q, Hp.V.nat(n)}, ys}, El.Term.subst(Bk.Term.Prj{body}, e, 0n))) -> Pr.Steps(Hp.Cx.ds(x), ct, tg3n.NT(A, n, R, e, q, 0n, ys)),
   +a: Bk.Term, +s0: Cr.Cir.Stmt,
-  +sb: tg3n.Sub<a, Bk.Term.Prj{body}>,
+  sb: tg3n.Sub<a, Bk.Term.Prj{body}>,
   +hie: {Bool.or(Bool.not(tg3n.P(True{}, Bk.Term.Prj{body}, 1n+List.length(&2, STM.STM.Sc, ss2), SS.ArgsDrop(next_p, p_args))), tg3n.P(True{}, a, List.length(&2, STM.STM.Sc, ss2), SS.ArgsDrop(next_p, p_args))) == True{} : Bool},
   +his: {Bool.or(Bool.not(tg3n.P(False{}, Bk.Term.Prj{body}, 1n+List.length(&2, STM.STM.Sc, ss2), SS.ArgsDrop(next_p, p_args))), tg3n.P(False{}, a, List.length(&2, STM.STM.Sc, ss2), SS.ArgsDrop(next_p, p_args))) == True{} : Bool},
   hwl: @+h:{El.Quan.live(q) == True{} : Bool} -> {El.Eval.walk(Bk.Term.Prj{body}, SS.EnvItems.terms(es), Con{El.Arg{q, Hp.V.nat(N)}, List.append(&2, El.Arg, STM.stm.args(ss2), SS.ArgsDrop(next_p, p_args))}) == El.Eval.walk(a, SS.EnvItems.terms(es), List.append(&2, El.Arg, STM.stm.args(ss2), SS.ArgsDrop(next_p, p_args))) : Maybe<Maybe<Bk.Term>>},
@@ -2023,7 +2023,7 @@ def tg3n.arm_go(+x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +n
   his: tg3n.AllI(False{}, A, Bk.Term.Prj{body}, 1n+List.length(&2, STM.STM.Sc, ss2), List.length(&2, STM.STM.Sc, ss2), SS.ArgsDrop(next_p, p_args)),
   +ew: {tg3n.NW(A0, N0, R, SS.EnvItems.terms(es), q, 0n, List.append(&2, El.Arg, STM.stm.args(ss2), SS.ArgsDrop(next_p, p_args))) == tg3n.NW(A, n, R, SS.EnvItems.terms(es), q, k, List.append(&2, El.Arg, STM.stm.args(ss2), SS.ArgsDrop(next_p, p_args))) : Maybe<Maybe<Bk.Term>>},
   +et: {tg3n.NT(A0, N0, R, SS.EnvItems.terms(es), q, 0n, List.append(&2, El.Arg, STM.stm.args(ss2), SS.ArgsDrop(next_p, p_args))) == tg3n.NT(A, n, R, SS.EnvItems.terms(es), q, k, List.append(&2, El.Arg, STM.stm.args(ss2), SS.ArgsDrop(next_p, p_args))) : Bk.Term},
-  fin: @+a:Bk.Term -> @+s0:Cr.Cir.Stmt -> @+sb:tg3n.Sub<a, Bk.Term.Prj{body}> -> @+hie:{Bool.or(Bool.not(tg3n.P(True{}, Bk.Term.Prj{body}, 1n+List.length(&2, STM.STM.Sc, ss2), SS.ArgsDrop(next_p, p_args))), tg3n.P(True{}, a, List.length(&2, STM.STM.Sc, ss2), SS.ArgsDrop(next_p, p_args))) == True{} : Bool} -> @+his:{Bool.or(Bool.not(tg3n.P(False{}, Bk.Term.Prj{body}, 1n+List.length(&2, STM.STM.Sc, ss2), SS.ArgsDrop(next_p, p_args))), tg3n.P(False{}, a, List.length(&2, STM.STM.Sc, ss2), SS.ArgsDrop(next_p, p_args))) == True{} : Bool} -> @+ew:{tg3n.NW(A0, N0, R, SS.EnvItems.terms(es), q, 0n, List.append(&2, El.Arg, STM.stm.args(ss2), SS.ArgsDrop(next_p, p_args))) == El.Eval.walk(a, SS.EnvItems.terms(es), List.append(&2, El.Arg, STM.stm.args(ss2), SS.ArgsDrop(next_p, p_args))) : Maybe<Maybe<Bk.Term>>} -> @+et:{tg3n.NT(A0, N0, R, SS.EnvItems.terms(es), q, 0n, List.append(&2, El.Arg, STM.stm.args(ss2), SS.ArgsDrop(next_p, p_args))) == El.Term.spine(List.append(&2, El.Arg, STM.stm.args(ss2), SS.ArgsDrop(next_p, p_args)), El.Term.subst(a, SS.EnvItems.terms(es), 0n)) : Bk.Term} -> STM.stm.SOk(x, meta, extra, nregs, ctx, sbody, env, scruts, owned, next_p, nr, a, s0, mra, ula, False{}) -> SS.Exec(x, bd, R.Funcs(extra), s0, st, st2 => ST.TreePost(x, meta, nregs, SE.se.ctx.self_k(ctx), Cg.Cg.ctx.arity(ctx), SE.se.ctx.qmask(ctx), ula, loop_in, st, p_args, rs_caller, sp, fs, bd, st2))
+  fin: @+a:Bk.Term -> @+s0:Cr.Cir.Stmt -> @sb:tg3n.Sub<a, Bk.Term.Prj{body}> -> @+hie:{Bool.or(Bool.not(tg3n.P(True{}, Bk.Term.Prj{body}, 1n+List.length(&2, STM.STM.Sc, ss2), SS.ArgsDrop(next_p, p_args))), tg3n.P(True{}, a, List.length(&2, STM.STM.Sc, ss2), SS.ArgsDrop(next_p, p_args))) == True{} : Bool} -> @+his:{Bool.or(Bool.not(tg3n.P(False{}, Bk.Term.Prj{body}, 1n+List.length(&2, STM.STM.Sc, ss2), SS.ArgsDrop(next_p, p_args))), tg3n.P(False{}, a, List.length(&2, STM.STM.Sc, ss2), SS.ArgsDrop(next_p, p_args))) == True{} : Bool} -> @+ew:{tg3n.NW(A0, N0, R, SS.EnvItems.terms(es), q, 0n, List.append(&2, El.Arg, STM.stm.args(ss2), SS.ArgsDrop(next_p, p_args))) == El.Eval.walk(a, SS.EnvItems.terms(es), List.append(&2, El.Arg, STM.stm.args(ss2), SS.ArgsDrop(next_p, p_args))) : Maybe<Maybe<Bk.Term>>} -> @+et:{tg3n.NT(A0, N0, R, SS.EnvItems.terms(es), q, 0n, List.append(&2, El.Arg, STM.stm.args(ss2), SS.ArgsDrop(next_p, p_args))) == El.Term.spine(List.append(&2, El.Arg, STM.stm.args(ss2), SS.ArgsDrop(next_p, p_args)), El.Term.subst(a, SS.EnvItems.terms(es), 0n)) : Bk.Term} -> STM.stm.SOk(x, meta, extra, nregs, ctx, sbody, env, scruts, owned, next_p, nr, a, s0, mra, ula, False{}) -> SS.Exec(x, bd, R.Funcs(extra), s0, st, st2 => ST.TreePost(x, meta, nregs, SE.se.ctx.self_k(ctx), Cg.Cg.ctx.arity(ctx), SE.se.ctx.qmask(ctx), ula, loop_in, st, p_args, rs_caller, sp, fs, bd, st2))
 ) -> SS.Exec(x, bd, R.Funcs(extra), ST.st.switch_pick(Ss, n, sr), st, st2 => ST.TreePost(x, meta, nregs, SE.se.ctx.self_k(ctx), Cg.Cg.ctx.arity(ctx), SE.se.ctx.qmask(ctx), ula, loop_in, st, p_args, rs_caller, sp, fs, bd, st2)):
   match A Ss n:
     case Con{+a, ra} Con{+s0, rs} 0n:
@@ -2066,7 +2066,7 @@ def tg3n.rest_fin(
   +ebq: {U32.is_eq(Hp.Tg(Lg.St.cells(st), Lg.St.reg(st, r)), Mc.T.nat()) == True{} : Bool}, +eN: {U32.to_nat(Hp.Fd(2n, Lg.St.cells(st), Lg.St.reg(st, r))) == N : Nat},
   +hK: {U32.to_nat(cnt) == List.length(&2, Bk.Term, A) : Nat}, +hleA: {Nat.is_le(List.length(&2, Bk.Term, A), N) == True{} : Bool},
   +hcle: {U32.is_le(cnt, Hp.Fd(2n, Lg.St.cells(st), Lg.St.reg(st, r))) == True{} : Bool}, +esub: {U32.to_nat(U32.sub(Hp.Fd(2n, Lg.St.cells(st), Lg.St.reg(st, r)), cnt)) == Nat.sub(N, List.length(&2, Bk.Term, A)) : Nat},
-  +hr: tg3n.Sub<R, Bk.Term.Prj{body}>,
+  hr: tg3n.Sub<R, Bk.Term.Prj{body}>,
   +hre: {Bool.or(Bool.not(tg3n.P(True{}, Bk.Term.Prj{body}, 1n+List.length(&2, STM.STM.Sc, ss2), SS.ArgsDrop(next_p, p_args))), tg3n.P(True{}, R, 1n+Nat.add(Nat.add(List.length(&2, Bk.Term, A), 0n), List.length(&2, STM.STM.Sc, ss2)), SS.ArgsDrop(next_p, p_args))) == True{} : Bool},
   +hrs: {Bool.or(Bool.not(tg3n.P(False{}, Bk.Term.Prj{body}, 1n+List.length(&2, STM.STM.Sc, ss2), SS.ArgsDrop(next_p, p_args))), tg3n.P(False{}, R, 1n+Nat.add(Nat.add(List.length(&2, Bk.Term, A), 0n), List.length(&2, STM.STM.Sc, ss2)), SS.ArgsDrop(next_p, p_args))) == True{} : Bool},
   hrok: STM.stm.SOk(x, meta, extra, nregs, ctx, sbody, env, Con{Cg.Cg.Scrut.nat_rem{r, cnt}, Cg.Cg.push_units(U32.to_nat(cnt), scruts)}, owned, next_p, nr, R, sr, mrr, ulr, False{}),
@@ -2181,7 +2181,7 @@ def tg3n.rest_go(
   +ebq: {U32.is_eq(Hp.Tg(Lg.St.cells(st), Lg.St.reg(st, r)), Mc.T.nat()) == True{} : Bool}, +eN: {U32.to_nat(Hp.Fd(2n, Lg.St.cells(st), Lg.St.reg(st, r))) == N : Nat},
   +hK: {U32.to_nat(cnt) == List.length(&2, Bk.Term, A) : Nat}, +hleA: {Nat.is_le(List.length(&2, Bk.Term, A), N) == True{} : Bool},
   +hcle: {U32.is_le(cnt, Hp.Fd(2n, Lg.St.cells(st), Lg.St.reg(st, r))) == True{} : Bool}, +esub: {U32.to_nat(U32.sub(Hp.Fd(2n, Lg.St.cells(st), Lg.St.reg(st, r)), cnt)) == Nat.sub(N, List.length(&2, Bk.Term, A)) : Nat},
-  +hr: tg3n.Sub<R, Bk.Term.Prj{body}>,
+  hr: tg3n.Sub<R, Bk.Term.Prj{body}>,
   +hre: {Bool.or(Bool.not(tg3n.P(True{}, Bk.Term.Prj{body}, 1n+List.length(&2, STM.STM.Sc, ss2), SS.ArgsDrop(next_p, p_args))), tg3n.P(True{}, R, 1n+Nat.add(Nat.add(List.length(&2, Bk.Term, A), 0n), List.length(&2, STM.STM.Sc, ss2)), SS.ArgsDrop(next_p, p_args))) == True{} : Bool},
   +hrs: {Bool.or(Bool.not(tg3n.P(False{}, Bk.Term.Prj{body}, 1n+List.length(&2, STM.STM.Sc, ss2), SS.ArgsDrop(next_p, p_args))), tg3n.P(False{}, R, 1n+Nat.add(Nat.add(List.length(&2, Bk.Term, A), 0n), List.length(&2, STM.STM.Sc, ss2)), SS.ArgsDrop(next_p, p_args))) == True{} : Bool},
   hw: @+hl:{El.Quan.live(q) == True{} : Bool} -> {El.Eval.walk(Bk.Term.Prj{body}, SS.EnvItems.terms(es), Con{El.Arg{q, Hp.V.nat(N)}, List.append(&2, El.Arg, STM.stm.args(ss2), SS.ArgsDrop(next_p, p_args))}) == tg3n.NW(A, N, R, SS.EnvItems.terms(es), q, 0n, List.append(&2, El.Arg, STM.stm.args(ss2), SS.ArgsDrop(next_p, p_args))) : Maybe<Maybe<Bk.Term>>},
@@ -2243,7 +2243,7 @@ def tg3n.sw_pick(
   +ebq: {U32.is_eq(Hp.Tg(Lg.St.cells(st), Lg.St.reg(st, r)), Mc.T.nat()) == True{} : Bool}, +eN: {U32.to_nat(Hp.Fd(2n, Lg.St.cells(st), Lg.St.reg(st, r))) == N : Nat},
   haok: STM.stm.AOk(x, meta, extra, nregs, ctx, sbody, env, scruts, owned, next_p, nr, A, Ss, mra, ula),
   +hlen: {List.length(&2, Bk.Term, A) == List.length(&2, Cr.Cir.Stmt, Ss) : Nat},
-  hs: tg3n.AllSub(A, Bk.Term.Prj{body}), +hr: tg3n.Sub<R, Bk.Term.Prj{body}>, +hPw: tg3n.HP<A, R, Bk.Term.Prj{body}>, hw: @+e:List<&2, Bk.Term> -> @+q:Bk.Quan -> @+n:Nat -> @+ys:List<&2, El.Arg> -> @+hl:{El.Quan.live(q) == True{} : Bool} -> {El.Eval.walk(Bk.Term.Prj{body}, e, Con{El.Arg{q, Hp.V.nat(n)}, tg3n.U(q, 0n, ys)}) == tg3n.NW(A, n, R, e, q, 0n, ys) : Maybe<Maybe<Bk.Term>>}, +hc: {cnt == U32.from_nat(Nat.add(List.length(&2, Bk.Term, A), 0n)) : U32},
+  hs: tg3n.AllSub(A, Bk.Term.Prj{body}), hr: tg3n.Sub<R, Bk.Term.Prj{body}>, +hPw: tg3n.HP<A, R, Bk.Term.Prj{body}>, hw: @+e:List<&2, Bk.Term> -> @+q:Bk.Quan -> @+n:Nat -> @+ys:List<&2, El.Arg> -> @+hl:{El.Quan.live(q) == True{} : Bool} -> {El.Eval.walk(Bk.Term.Prj{body}, e, Con{El.Arg{q, Hp.V.nat(n)}, tg3n.U(q, 0n, ys)}) == tg3n.NW(A, n, R, e, q, 0n, ys) : Maybe<Maybe<Bk.Term>>}, +hc: {cnt == U32.from_nat(Nat.add(List.length(&2, Bk.Term, A), 0n)) : U32},
   hrok: STM.stm.SOk(x, meta, extra, nregs, ctx, sbody, env, Con{Cg.Cg.Scrut.nat_rem{r, cnt}, Cg.Cg.push_units(U32.to_nat(cnt), scruts)}, owned, next_p, nr, R, sr, mrr, ulr, False{}),
   bl: Bool, +ebl: {Nat.is_lt(N, List.length(&2, Cr.Cir.Stmt, Ss)) == bl : Bool}
 ) -> SS.Exec(x, bd, R.Funcs(extra), ST.st.switch_pick(Ss, Cr.Cir.br_table.target(List.length(&2, Cr.Cir.Stmt, Ss), Hp.Fd(2n, Lg.St.cells(st), Lg.St.reg(st, r)), 0n), sr), st, st2 => ST.TreePost(x, meta, nregs, SE.se.ctx.self_k(ctx), Cg.Cg.ctx.arity(ctx), SE.se.ctx.qmask(ctx), ula || ulr, loop_in, st, p_args, rs_caller, sp, fs, bd, st2)):
@@ -2310,7 +2310,7 @@ def tg3n.br(
   +ef2: {Cr.Cir.eval.in(True{}, Mc.M.f(2n, Mc.M.g(r)), st) == Some{Hp.Fd(2n, Lg.St.cells(st), Lg.St.reg(st, r))} : Maybe<&2, U32>},
   haok: STM.stm.AOk(x, meta, extra, nregs, ctx, sbody, env, scruts, owned, next_p, nr, A, Ss, mra, ula),
   +hlen: {List.length(&2, Bk.Term, A) == List.length(&2, Cr.Cir.Stmt, Ss) : Nat},
-  hs: tg3n.AllSub(A, Bk.Term.Prj{body}), +hr: tg3n.Sub<R, Bk.Term.Prj{body}>, +hPw: tg3n.HP<A, R, Bk.Term.Prj{body}>, hw: @+e:List<&2, Bk.Term> -> @+q:Bk.Quan -> @+n:Nat -> @+ys:List<&2, El.Arg> -> @+hl:{El.Quan.live(q) == True{} : Bool} -> {El.Eval.walk(Bk.Term.Prj{body}, e, Con{El.Arg{q, Hp.V.nat(n)}, tg3n.U(q, 0n, ys)}) == tg3n.NW(A, n, R, e, q, 0n, ys) : Maybe<Maybe<Bk.Term>>}, +hc: {cnt == U32.from_nat(Nat.add(List.length(&2, Bk.Term, A), 0n)) : U32},
+  hs: tg3n.AllSub(A, Bk.Term.Prj{body}), hr: tg3n.Sub<R, Bk.Term.Prj{body}>, +hPw: tg3n.HP<A, R, Bk.Term.Prj{body}>, hw: @+e:List<&2, Bk.Term> -> @+q:Bk.Quan -> @+n:Nat -> @+ys:List<&2, El.Arg> -> @+hl:{El.Quan.live(q) == True{} : Bool} -> {El.Eval.walk(Bk.Term.Prj{body}, e, Con{El.Arg{q, Hp.V.nat(n)}, tg3n.U(q, 0n, ys)}) == tg3n.NW(A, n, R, e, q, 0n, ys) : Maybe<Maybe<Bk.Term>>}, +hc: {cnt == U32.from_nat(Nat.add(List.length(&2, Bk.Term, A), 0n)) : U32},
   hrok: STM.stm.SOk(x, meta, extra, nregs, ctx, sbody, env, Con{Cg.Cg.Scrut.nat_rem{r, cnt}, Cg.Cg.push_units(U32.to_nat(cnt), scruts)}, owned, next_p, nr, R, sr, mrr, ulr, False{}),
   b: Bool, +ebq: {U32.is_eq(Hp.Tg(Lg.St.cells(st), Lg.St.reg(st, r)), Mc.T.nat()) == b : Bool}
 ) -> SS.Exec(x, bd, R.Funcs(extra), Bool.pick(Cr.Cir.Stmt, U32.is_zero(Bool.to_u32(b)), Cg.Cg.bail(ctx, owned), Mc.M.switch(Mc.M.f(2n, Mc.M.g(r)), Ss, sr)), st, st2 => ST.TreePost(x, meta, nregs, SE.se.ctx.self_k(ctx), Cg.Cg.ctx.arity(ctx), SE.se.ctx.qmask(ctx), ula || ulr, loop_in, st, p_args, rs_caller, sp, fs, bd, st2)):
@@ -2343,7 +2343,7 @@ def tg3n.node_c(
   hF: @+ct:Bk.Term -> @+e:List<&2, Bk.Term> -> @+q:Bk.Quan -> @+n:Nat -> @+ys:List<&2, El.Arg> -> @+hl:{El.Quan.live(q) == True{} : Bool} -> Pr.Steps(Hp.Cx.ds(x), ct, El.Term.spine(Con{El.Arg{q, Hp.V.nat(n)}, ys}, El.Term.subst(Bk.Term.Prj{body}, e, 0n))) -> Pr.Steps(Hp.Cx.ds(x), ct, tg3n.NT(A, n, R, e, q, 0n, ys)),
   haok: STM.stm.AOk(x, meta, extra, nregs, ctx, sbody, env, scruts, owned, next_p, nr, A, Ss, mra, ula),
   +hlen: {List.length(&2, Bk.Term, A) == List.length(&2, Cr.Cir.Stmt, Ss) : Nat},
-  hs: tg3n.AllSub(A, Bk.Term.Prj{body}), +hr: tg3n.Sub<R, Bk.Term.Prj{body}>, +hPw: tg3n.HP<A, R, Bk.Term.Prj{body}>, hw: @+e:List<&2, Bk.Term> -> @+q:Bk.Quan -> @+n:Nat -> @+ys:List<&2, El.Arg> -> @+hl:{El.Quan.live(q) == True{} : Bool} -> {El.Eval.walk(Bk.Term.Prj{body}, e, Con{El.Arg{q, Hp.V.nat(n)}, tg3n.U(q, 0n, ys)}) == tg3n.NW(A, n, R, e, q, 0n, ys) : Maybe<Maybe<Bk.Term>>}, +hc: {cnt == U32.from_nat(Nat.add(List.length(&2, Bk.Term, A), 0n)) : U32},
+  hs: tg3n.AllSub(A, Bk.Term.Prj{body}), hr: tg3n.Sub<R, Bk.Term.Prj{body}>, +hPw: tg3n.HP<A, R, Bk.Term.Prj{body}>, hw: @+e:List<&2, Bk.Term> -> @+q:Bk.Quan -> @+n:Nat -> @+ys:List<&2, El.Arg> -> @+hl:{El.Quan.live(q) == True{} : Bool} -> {El.Eval.walk(Bk.Term.Prj{body}, e, Con{El.Arg{q, Hp.V.nat(n)}, tg3n.U(q, 0n, ys)}) == tg3n.NW(A, n, R, e, q, 0n, ys) : Maybe<Maybe<Bk.Term>>}, +hc: {cnt == U32.from_nat(Nat.add(List.length(&2, Bk.Term, A), 0n)) : U32},
   hrok: STM.stm.SOk(x, meta, extra, nregs, ctx, sbody, env, Con{Cg.Cg.Scrut.nat_rem{r, cnt}, Cg.Cg.push_units(U32.to_nat(cnt), scruts)}, owned, next_p, nr, R, sr, mrr, ulr, False{}),
   +np: STM.STM.NP<x, meta, nregs, ctx, nr, Cg.Cg.nat_max(mra, mrr), next_p, loop_in, st, L, es, Con{STM.STM.Sc{Cg.Cg.Scrut.cell{r}, q, v}, ss2}, os, p_args, rs_caller, sp, fs, bd, Bk.Term.Prj{body}>
 ) -> SS.Exec(x, bd, R.Funcs(extra), Mc.M.if(Mc.M.eq(Mc.M.tag(Mc.M.g(r)), Mc.M.c(Mc.T.nat())), Mc.M.switch(Mc.M.f(2n, Mc.M.g(r)), Ss, sr), Cg.Cg.bail(ctx, owned)), st, st2 => ST.TreePost(x, meta, nregs, SE.se.ctx.self_k(ctx), Cg.Cg.ctx.arity(ctx), SE.se.ctx.qmask(ctx), ula || ulr, loop_in, st, p_args, rs_caller, sp, fs, bd, st2)):
@@ -2391,7 +2391,7 @@ def tg3n.node_s(
   er: SX.sx.ER(es, st, SX.sx.Roots(st, os, p_args, rs_caller), x, meta), htb: SS.TermBound(Hp.Cx.ds(x), SS.CallTerm(SE.se.ctx.self_k(ctx), p_args), bd), hfr: SS.FRoom(x, rs_caller, fs, bd), her: SS.ERoom(L, Bk.Term.Prj{body}, bd), hF: @+ct:Bk.Term -> @+e:List<&2, Bk.Term> -> @+q:Bk.Quan -> @+n:Nat -> @+ys:List<&2, El.Arg> -> @+hl:{El.Quan.live(q) == True{} : Bool} -> Pr.Steps(Hp.Cx.ds(x), ct, El.Term.spine(Con{El.Arg{q, Hp.V.nat(n)}, ys}, El.Term.subst(Bk.Term.Prj{body}, e, 0n))) -> Pr.Steps(Hp.Cx.ds(x), ct, tg3n.NT(A, n, R, e, q, 0n, ys)),
   haok: STM.stm.AOk(x, meta, extra, nregs, ctx, sbody, env, scruts, owned, next_p, nr, A, Ss, mra, ula),
   +hlen: {List.length(&2, Bk.Term, A) == List.length(&2, Cr.Cir.Stmt, Ss) : Nat},
-  hs: tg3n.AllSub(A, Bk.Term.Prj{body}), +hr: tg3n.Sub<R, Bk.Term.Prj{body}>, +hPw: tg3n.HP<A, R, Bk.Term.Prj{body}>, hw: @+e:List<&2, Bk.Term> -> @+q:Bk.Quan -> @+n:Nat -> @+ys:List<&2, El.Arg> -> @+hl:{El.Quan.live(q) == True{} : Bool} -> {El.Eval.walk(Bk.Term.Prj{body}, e, Con{El.Arg{q, Hp.V.nat(n)}, tg3n.U(q, 0n, ys)}) == tg3n.NW(A, n, R, e, q, 0n, ys) : Maybe<Maybe<Bk.Term>>}, +hc: {cnt == U32.from_nat(Nat.add(List.length(&2, Bk.Term, A), 0n)) : U32},
+  hs: tg3n.AllSub(A, Bk.Term.Prj{body}), hr: tg3n.Sub<R, Bk.Term.Prj{body}>, +hPw: tg3n.HP<A, R, Bk.Term.Prj{body}>, hw: @+e:List<&2, Bk.Term> -> @+q:Bk.Quan -> @+n:Nat -> @+ys:List<&2, El.Arg> -> @+hl:{El.Quan.live(q) == True{} : Bool} -> {El.Eval.walk(Bk.Term.Prj{body}, e, Con{El.Arg{q, Hp.V.nat(n)}, tg3n.U(q, 0n, ys)}) == tg3n.NW(A, n, R, e, q, 0n, ys) : Maybe<Maybe<Bk.Term>>}, +hc: {cnt == U32.from_nat(Nat.add(List.length(&2, Bk.Term, A), 0n)) : U32},
   hrok: STM.stm.SOk(x, meta, extra, nregs, ctx, sbody, env, Con{Cg.Cg.Scrut.nat_rem{r, cnt}, Cg.Cg.push_units(U32.to_nat(cnt), scruts)}, owned, next_p, nr, R, sr, mrr, ulr, False{})
 ) -> SS.Exec(x, bd, R.Funcs(extra), Mc.M.if(Mc.M.eq(Mc.M.tag(Mc.M.g(r)), Mc.M.c(Mc.T.nat())), Mc.M.switch(Mc.M.f(2n, Mc.M.g(r)), Ss, sr), Cg.Cg.bail(ctx, owned)), st, st2 => ST.TreePost(x, meta, nregs, SE.se.ctx.self_k(ctx), Cg.Cg.ctx.arity(ctx), SE.se.ctx.qmask(ctx), ula || ulr, loop_in, st, p_args, rs_caller, sp, fs, bd, st2)):
   (+q, r1) = shp
@@ -2410,7 +2410,7 @@ def tg3n.node(
   hF: @+ct:Bk.Term -> @+e:List<&2, Bk.Term> -> @+q:Bk.Quan -> @+n:Nat -> @+ys:List<&2, El.Arg> -> @+hl:{El.Quan.live(q) == True{} : Bool} -> Pr.Steps(Hp.Cx.ds(x), ct, El.Term.spine(Con{El.Arg{q, Hp.V.nat(n)}, ys}, El.Term.subst(Bk.Term.Prj{body}, e, 0n))) -> Pr.Steps(Hp.Cx.ds(x), ct, tg3n.NT(A, n, R, e, q, 0n, ys)),
   haok: STM.stm.AOk(x, meta, extra, nregs, ctx, sbody, env, scruts, owned, next_p, nr, A, Ss, mra, ula),
   +hlen: {List.length(&2, Bk.Term, A) == List.length(&2, Cr.Cir.Stmt, Ss) : Nat},
-  hs: tg3n.AllSub(A, Bk.Term.Prj{body}), +hr: tg3n.Sub<R, Bk.Term.Prj{body}>, +hPw: tg3n.HP<A, R, Bk.Term.Prj{body}>, hw: @+e:List<&2, Bk.Term> -> @+q:Bk.Quan -> @+n:Nat -> @+ys:List<&2, El.Arg> -> @+hl:{El.Quan.live(q) == True{} : Bool} -> {El.Eval.walk(Bk.Term.Prj{body}, e, Con{El.Arg{q, Hp.V.nat(n)}, tg3n.U(q, 0n, ys)}) == tg3n.NW(A, n, R, e, q, 0n, ys) : Maybe<Maybe<Bk.Term>>}, +hc: {cnt == U32.from_nat(Nat.add(List.length(&2, Bk.Term, A), 0n)) : U32},
+  hs: tg3n.AllSub(A, Bk.Term.Prj{body}), hr: tg3n.Sub<R, Bk.Term.Prj{body}>, +hPw: tg3n.HP<A, R, Bk.Term.Prj{body}>, hw: @+e:List<&2, Bk.Term> -> @+q:Bk.Quan -> @+n:Nat -> @+ys:List<&2, El.Arg> -> @+hl:{El.Quan.live(q) == True{} : Bool} -> {El.Eval.walk(Bk.Term.Prj{body}, e, Con{El.Arg{q, Hp.V.nat(n)}, tg3n.U(q, 0n, ys)}) == tg3n.NW(A, n, R, e, q, 0n, ys) : Maybe<Maybe<Bk.Term>>}, +hc: {cnt == U32.from_nat(Nat.add(List.length(&2, Bk.Term, A), 0n)) : U32},
   hrok: STM.stm.SOk(x, meta, extra, nregs, ctx, sbody, env, Con{Cg.Cg.Scrut.nat_rem{r, cnt}, Cg.Cg.push_units(U32.to_nat(cnt), scruts)}, owned, next_p, nr, R, sr, mrr, ulr, False{})
 ) -> STM.stm.SOk(x, meta, extra, nregs, ctx, sbody, env, Con{Cg.Cg.Scrut.cell{r}, scruts}, owned, next_p, nr, Bk.Term.Prj{body}, Mc.M.if(Mc.M.eq(Mc.M.tag(Mc.M.g(r)), Mc.M.c(Mc.T.nat())), Mc.M.switch(Mc.M.f(2n, Mc.M.g(r)), Ss, sr), Cg.Cg.bail(ctx, owned)), Cg.Cg.nat_max(mra, mrr), ula || ulr, False{}):
   +st => +L => +es => +ss => +os => +p_args => +rs_caller => +sp => +fs => +bd => +loop_in => +e1 => +e2 => +e3 => +hp => +hhd => hw2 => er => htb => hfr => her =>
@@ -2457,7 +2457,7 @@ def tg3n.fin(
   haa: STM.stm.AMOk(x, meta, extra, nregs, ctx, sbody, env, scruts, owned, next_p, nr, A, m_a),
   hla: tg3n.ALenM(A, m_a),
   hrr: STM.stm.MOk(x, meta, extra, nregs, ctx, sbody, env, Con{Cg.Cg.Scrut.nat_rem{r, cnt}, Cg.Cg.push_units(U32.to_nat(cnt), scruts)}, owned, next_p, nr, R, False{}, m_r),
-  +po: tg3n.PO<Bk.Term.Prj{body}, 0n, Nil{}, A, R, cnt>
+  po: tg3n.PO<Bk.Term.Prj{body}, 0n, Nil{}, A, R, cnt>
 ) -> STM.stm.MOk(x, meta, extra, nregs, ctx, sbody, env, Con{Cg.Cg.Scrut.cell{r}, scruts}, owned, next_p, nr, Bk.Term.Prj{body}, False{},
     Cg.Cg.bind_arms(m_a, ao => Cg.Cg.bind_out(m_r, or => Cg.Cg.out.nat_sw(ctx, owned, r, ao, or)))):
   match m_a:

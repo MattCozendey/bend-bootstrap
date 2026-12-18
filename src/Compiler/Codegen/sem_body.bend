@@ -150,7 +150,7 @@ def sb.u32_one_ne_zero(+e: {1 == 0 : U32}) -> Empty:
 # 3. The seen trie: an unseen name has no earlier def
 # =============================================================================
 
-type SBT.Seen<+ds: List<&2, Bk.Def>, +seen: Mc.Img.Trie, +dl: List<&2, Bk.Def>, +a: U32> is Data:
+type SBT.Seen<+ds: List<&2, Bk.Def>, +seen: Mc.Img.Trie, +dl: List<&2, Bk.Def>, +a: U32> is Type:
   SBT.Seen{fn: @+k:List<&2, Word(8n)> -> @+hz:{Mc.Img.trie.find(seen, k) == 0 : U32} ->
     {Mc.Img.trie.get(k, seen) == None{} : Maybe<&2, U32>} &
     {El.Book.get(ds, k) == El.Book.get(dl, k) : Maybe<Bk.Def>} &
@@ -224,7 +224,7 @@ def sb.thd3(-A: Type, -B: Type, -C: Type, p: A & B & C) -> C:
 def sb.seen.step(
   +ds: List<&2, Bk.Def>, +seen: Mc.Img.Trie, +k0: List<&2, Word(8n)>, +T0: Bk.Term, +v0: Bk.Term, +o0: Bool,
   +rds: List<&2, Bk.Def>, +a: U32,
-  +hs: SBT.Seen<ds, seen, Con{Bk.Def{k0, T0, v0, o0}, rds}, a>
+  hs: SBT.Seen<ds, seen, Con{Bk.Def{k0, T0, v0, o0}, rds}, a>
 ) -> SBT.Seen<ds, Mc.Img.trie.add(seen, k0, 1), rds, U32.add(a, Mc.Img.size(v0))>:
   match hs:
     case SBT.Seen{f}:
@@ -571,8 +571,8 @@ def sb.com.step(
   +reqs: List<&2, SL.SL.Req>, +reqs1: List<&2, SL.SL.Req>,
   c: SBT.Com<k, v, a, SL.sl.ids(ds), SL.sl.refs(ds), SL.sl.rc(ds), SL.sl.consts(ds), cid, seen, cg, meta, reqs, reqs1>,
   +hacc: SL.SL.AccSem(reqs, Cg.Cg.LoopAcc{cid, bud, seen, cg, meta, funcs}, reqs),
-  +hseen: SBT.Seen<ds, seen, Con{Bk.Def{k, T, v, o}, rds}, a>,
-  +hml: Img.SI.MetaLow(SL.sl.prims(ds), meta),
+  hseen: SBT.Seen<ds, seen, Con{Bk.Def{k, T, v, o}, rds}, a>,
+  hml: Img.SI.MetaLow(SL.sl.prims(ds), meta),
   +hfp: SL.sl.IsPrefix(reqs1, SL.sl.reqs(ds)),
   +hget: {List.get(&2, SL.SL.Req, SL.sl.reqs(ds), i) == Some{r} : Maybe<&2, SL.SL.Req>},
   +hle: {Nat.is_le(List.length(&2, SL.SL.Req, reqs), i) == True{} : Bool},
@@ -628,8 +628,8 @@ def sb.find(
   dl: List<&2, Bk.Def>, +a: U32, +ds: List<&2, Bk.Def>, +acc: Cg.Cg.LoopAcc, +reqs: List<&2, SL.SL.Req>,
   +i: Nat, +r: SL.SL.Req,
   +hacc: SL.SL.AccSem(reqs, acc, reqs),
-  +hseen: SBT.Seen<ds, sb.acc.seen(acc), dl, a>,
-  +hml: Img.SI.MetaLow(SL.sl.prims(ds), Img.SI.acc.meta(acc)),
+  hseen: SBT.Seen<ds, sb.acc.seen(acc), dl, a>,
+  hml: Img.SI.MetaLow(SL.sl.prims(ds), Img.SI.acc.meta(acc)),
   +hfin: {SL.sl.collect.fwd(dl, Mc.Img.defs(dl, a), SL.sl.ids(ds), SL.sl.refs(ds), SL.sl.rc(ds), SL.sl.consts(ds), acc, reqs) ==
           SL.sl.reqs(ds) : List<&2, SL.SL.Req>},
   +hget: {List.get(&2, SL.SL.Req, SL.sl.reqs(ds), i) == Some{r} : Maybe<&2, SL.SL.Req>},
@@ -658,7 +658,7 @@ def sb.find(
       +hacc1 : SL.SL.AccSem(reqs1, acc1, reqs1) =
         SL.sl.compile_def.ok(k, v, a, sz, ids, refs, rc, consts, acc0, reqs, reqs1,
           sb.accsem.ext(reqs, reqs1, hpre1, acc0, reqs, hacc), SL.sl.prefix.refl(reqs1))
-      +hseen1 : SBT.Seen<ds, sb.acc.seen(acc1), rds, upto> =
+      hseen1 : SBT.Seen<ds, sb.acc.seen(acc1), rds, upto> =
         %Equal.sym(Mc.Img.Trie, sb.acc.seen(acc1), Mc.Img.trie.add(seen, k, 1),
           sb.seen.def(k, v, a, sz, ids, refs, rc, consts, cid, bud, seen, cg, meta, funcs)) :
           SBT.Seen<ds, _, rds, upto>
@@ -688,7 +688,7 @@ def sb.origin(+ds: List<&2, Bk.Def>, +i: Nat, +r: SL.SL.Req,
 # =============================================================================
 
 # boxes: the bodies of the requests before index i, and the BodyOk of one request
-type SBT.Cb<+ds: List<&2, Bk.Def>, +im: U32, +first: U32, +meta: Mc.Img.Trie, +i: Nat> is Data:
+type SBT.Cb<+ds: List<&2, Bk.Def>, +im: U32, +first: U32, +meta: Mc.Img.Trie, +i: Nat> is Type:
   SBT.Cb{fn: @+j:Nat -> @+r:SL.SL.Req ->
     @+hg:{List.get(&2, SL.SL.Req, SL.sl.reqs(ds), j) == Some{r} : Maybe<&2, SL.SL.Req>} ->
     @+hl:{Nat.is_lt(j, i) == True{} : Bool} ->
@@ -732,7 +732,7 @@ def sb.cgh_img(+x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +st: Cr.Cir.State, +L
   +h2 = K.bool.and_l(f1 && f2, f3, h3)
   K.bool.and_l(f1, f2, h2)
 
-def sb.prims_meta(+ds: List<&2, Bk.Def>, +meta: Mc.Img.Trie, +hml: Img.SI.MetaLow(SL.sl.prims(ds), meta)) ->
+def sb.prims_meta(+ds: List<&2, Bk.Def>, +meta: Mc.Img.Trie, hml: Img.SI.MetaLow(SL.sl.prims(ds), meta)) ->
   SS.PrimsMetaOk(ds, meta):
   +k => +hnz =>
     +e : {U32.and(Mc.Img.trie.find(meta, k), 255) == Mc.Img.trie.find(SL.sl.prims(ds), k) : U32} =
@@ -862,7 +862,7 @@ def sb.cgkey(
   +reqs: List<&2, SL.SL.Req>,
   +elen: {List.length(&2, SL.SL.Req, reqs) == i : Nat},
   +hp: SL.sl.IsPrefix(List.append(&2, SL.SL.Req, reqs, Con{r, Nil{}}), SL.sl.reqs(ds)),
-  +cb: SBT.Cb<ds, im, first, meta, i>,
+  cb: SBT.Cb<ds, im, first, meta, i>,
   +k: List<&2, Word(8n)>, +info: U32, +r2: SL.SL.Req, +hf: SL.sl.Facts(reqs, k, info, r2)
 ) -> &fn:Cr.Cir.Func ->
     {List.get(&2, Cr.Cir.Func, R.Funcs(SL.sl.extra(ds)), U32.to_nat(U32.add(7, Cg.Cg.info.id(info)))) == Some{fn} : Maybe<&2, Cr.Cir.Func>} &
@@ -894,7 +894,7 @@ def sb.cgtrie(
   +elen: {List.length(&2, SL.SL.Req, reqs) == i : Nat},
   +hp: SL.sl.IsPrefix(List.append(&2, SL.SL.Req, reqs, Con{r, Nil{}}), SL.sl.reqs(ds)),
   +hcg: SL.sl.trie.allk(sb.edp(reqs), cg),
-  +cb: SBT.Cb<ds, im, first, meta, i>
+  cb: SBT.Cb<ds, im, first, meta, i>
 ) -> SS.CgTrieOk(I.Cx.of(ds, im, first), meta, SL.sl.extra(ds), cg):
   +k => +hid =>
     +info = Mc.Img.trie.find(cg, k)
@@ -925,8 +925,8 @@ def sb.ctxok(
   +htk: {Cg.Cg.takes_term(v) == True{} : Bool},
   +hdef: {El.Book.get(ds, k) == Some{Bk.Def{k, T, v, o}} : Maybe<Bk.Def>},
   +href: {Mc.Img.ref(SL.sl.es(ds), k) == at : U32},
-  +hml: Img.SI.MetaLow(SL.sl.prims(ds), cmeta),
-  +cb: SBT.Cb<ds, im, first, meta, i>,
+  hml: Img.SI.MetaLow(SL.sl.prims(ds), cmeta),
+  cb: SBT.Cb<ds, im, first, meta, i>,
   +st0: Cr.Cir.State, +nregs: Nat, +L: List<&2, U32>, +rs: List<&2, Hp.Rt>, +sp: U32, +fs: List<&2, A.AF>,
   +hh: {SS.CgH(I.Cx.of(ds, im, first), meta, nregs, st0, L, rs, sp, fs, []) == True{} : Bool},
   +hvm: {SX.sx.VmF(I.Cx.of(ds, im, first), meta, st0) == True{} : Bool}
@@ -1035,7 +1035,7 @@ def sb.req.bodyok(
   +rd: {Bk.Book.read(p) == Some{ds} : Maybe<List<&2, Bk.Def>>},
   +small: {Mc.Img.small(p, 0) == True{} : Bool},
   +ek: {im == Cr.Wasm.encode.len(Cr.Cir.Cell, Mc.Img.cells(ds)) : U32},
-  +i: Nat, +r: SL.SL.Req, +o: SBT.O<ds, i, r>, +cb: SBT.Cb<ds, im, first, meta, i>
+  +i: Nat, +r: SL.SL.Req, +o: SBT.O<ds, i, r>, cb: SBT.Cb<ds, im, first, meta, i>
 ) -> SL.sl.BodyOk(I.Cx.of(ds, im, first), meta, SL.sl.extra(ds), r):
   match o:
     case SBT.O{+k, +T, +oo, +v, +at, +cid, +bud, +seen, +cg, +cmeta, +funcs, +reqs, +ar, +qm, +dp, +cf, +ue, +ul, +hnt,
@@ -1053,7 +1053,7 @@ def sb.req.bodyok(
         Prf.pack_info.qmask(cid, ar, qm, dp, Bool.not(ue), hnt, SL.sl.cid_lt8192(cid, hlt), h4, hqm)
       +ctx : Cg.Cg.Ctx = Cg.Cg.Ctx{k, at, Cg.Cg.pack_meta(cid, ar, qm), ar, qm, SL.sl.ids(ds), SL.sl.refs(ds), SL.sl.rc(ds),
         cmeta, SL.sl.consts(ds), cg}
-      +kb : STM.STM.Kit<x, meta, extra, ctx> = STM.STM.Kit{st0 => nregs => L => rs => sp => fs => +hh => +hvm =>
+      kb : STM.STM.Kit<x, meta, extra, ctx> = STM.STM.Kit{st0 => nregs => L => rs => sp => fs => +hh => +hvm =>
         (sb.inc_ss(extra), (sb.dec_ss(extra), (sb.make_ss(extra),
           sb.ctxok(p, ds, im, first, meta, rd, small, ek, i, r, k, T, oo, v, at, cid, cg, cmeta, reqs, ar, qm,
             elen, hp, hcg, hsig, htk, hdef, href, hml, cb, st0, nregs, L, rs, sp, fs, hh, hvm))))}

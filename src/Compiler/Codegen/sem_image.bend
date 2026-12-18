@@ -236,10 +236,10 @@ def si.pack_meta.lo_zero(+id: U32, +ar: Nat, +qm: U32) ->
 
 # --- Meta low-byte invariant: low 8 bits of meta = Img.prims(ds, refs) ---
 
-type SI.MetaLowT<+prims: Mc.Img.Trie, +meta: Mc.Img.Trie> is Data:
+type SI.MetaLowT<+prims: Mc.Img.Trie, +meta: Mc.Img.Trie> is Type:
   SI.MetaLowT{fn: @+k:List<&2, Word(8n)> -> {U32.and(Mc.Img.trie.find(meta, k), 255) == Mc.Img.trie.find(prims, k) : U32}}
 
-def SI.MetaLow(+prims: Mc.Img.Trie, +meta: Mc.Img.Trie) -> Data:
+def SI.MetaLow(+prims: Mc.Img.Trie, +meta: Mc.Img.Trie) -> Type:
   SI.MetaLowT<prims, meta>
 
 def si.metalow.at(+prims: Mc.Img.Trie, +meta: Mc.Img.Trie, h: SI.MetaLow(prims, meta), +k: List<&2, Word(8n)>) ->
@@ -2447,7 +2447,7 @@ def SI.GoR(+ids: Mc.Img.Trie, +refs: Mc.Img.Trie, +prims: Mc.Img.Trie, +meta: Mc
 
 def si.go.rel(
   t: Bk.Term, +ids: Mc.Img.Trie, +refs: Mc.Img.Trie, +prims: Mc.Img.Trie, +meta: Mc.Img.Trie,
-  +hlow: SI.MetaLow(prims, meta),
+  hlow: SI.MetaLow(prims, meta),
   +upto0: U32, +upto1: U32, +eu: {upto1 == upto0 : U32},
   +acc0: List<&2, Cr.Cir.Cell>, +acc1: List<&2, Cr.Cir.Cell>, +tail: List<&2, Bk.Term>,
   +hacc: SI.ListRel(acc0, acc1, tail, meta)
@@ -2764,7 +2764,7 @@ def si.go.rel.cells(
       hlr
 
 def si.bodies.list_rel(dl: List<&2, Bk.Def>, +ids: Mc.Img.Trie, +refs: Mc.Img.Trie, +prims: Mc.Img.Trie, +meta: Mc.Img.Trie,
-  +hlow: SI.MetaLow(prims, meta), +at: U32) ->
+  hlow: SI.MetaLow(prims, meta), +at: U32) ->
   SI.ListRel(IP.st.bodies.rec(dl, ids, refs, prims, at, Nil{}), IP.st.bodies.rec(dl, ids, refs, meta, at, Nil{}), I.Cx.bodies(dl), meta):
   match dl:
     case Nil{}:
@@ -2797,7 +2797,7 @@ def si.drop307.terms(+ds: List<&2, Bk.Def>) ->
     IP.st.Drop(Bk.Term, 281n, List.append(&2, Bk.Term, List.replicate(Bk.Term, 281n, Bk.Term.Efq{}), I.Cx.bodies(ds))),
     I.Cx.bodies(ds), e1, si.drop.rep(281n, Bk.Term, Bk.Term.Efq{}, I.Cx.bodies(ds)))
 
-def SI.cells_of.list_rel(+ds: List<&2, Bk.Def>, +meta: Mc.Img.Trie, +hlow: SI.MetaLow(SI.prims(ds), meta)) ->
+def SI.cells_of.list_rel(+ds: List<&2, Bk.Def>, +meta: Mc.Img.Trie, hlow: SI.MetaLow(SI.prims(ds), meta)) ->
   SI.ListRel(Mc.Img.cells(ds), SI.cells_of(ds, meta), I.Cx.terms(ds), meta):
   +ids = SI.ids(ds)
   +refs = SI.refs(ds)
@@ -2832,7 +2832,7 @@ def SI.cells_of.cell_rel(
   +rd: {Bk.Book.read(p) == Some{ds} : Maybe<List<&2, Bk.Def>>},
   +small: {Mc.Img.small(p, 0) == True{} : Bool},
   +ek: {k == Cr.Wasm.encode.len(Cr.Cir.Cell, Mc.Img.cells(ds)) : U32},
-  +hlow: SI.MetaLow(SI.prims(ds), meta)
+  hlow: SI.MetaLow(SI.prims(ds), meta)
 ) -> SI.CellRel<I.Cx.of(ds, k, first), meta,
        Cr.Cir.load(Mc.Img.cells(ds), 1, Cr.Cir.Cells.none{}),
        Cr.Cir.load(SI.cells_of(ds, meta), 1, Cr.Cir.Cells.none{})>:
@@ -2964,7 +2964,7 @@ def si.vmstrip.load(cs: List<&2, Cr.Cir.Cell>, +i: U32, +m: Cr.Cir.Cells) ->
         es)
 
 # the codegen image is low (Hp.ImgOK.low): its strip is the book's image
-def si.low.start(+ds: List<&2, Bk.Def>, +meta: Mc.Img.Trie, +k: U32, +first: U32, +hlow: SI.MetaLow(SI.prims(ds), meta)) ->
+def si.low.start(+ds: List<&2, Bk.Def>, +meta: Mc.Img.Trie, +k: U32, +first: U32, hlow: SI.MetaLow(SI.prims(ds), meta)) ->
   {Hp.ImgOK.low(I.Cx.of(ds, k, first), Cr.Cir.load(SI.cells_of(ds, meta), 1, Cr.Cir.Cells.none{})) == True{} : Bool}:
   +x = I.Cx.of(ds, k, first)
   +m1 = Cr.Cir.load(SI.cells_of(ds, meta), 1, Cr.Cir.Cells.none{})
@@ -3017,24 +3017,86 @@ def si.cg.mb_ref(+x: Hp.Cx, +meta: Mc.Img.Trie, +m: Cr.Cir.Cells, +c: U32, mt: M
         case Bk.Term.Rfl{}: {==}
         case Bk.Term.Rwt{_, _, _}: {==}
 
-def si.cg.rbox.rm(+x: Hp.Cx, +meta: Mc.Img.Trie, +m0: Cr.Cir.Cells, +m: Cr.Cir.Cells, +rm: VM.RefMetaOk(x, meta, m)) ->
-  IP.img.cg.RBox<x, meta, m0, m>:
-  IP.img.cg.RBox{+c => +hnz0 => +hle => +e0 =>
-    +mt = Hp.V.img.at(Hp.Cx.img(x), c)
-    +etg = Equal.cong(U32, U32, z => U32.and(z, 63), Hp.Fd(0n, m, c), Hp.Fd(0n, m0, c), e0)
-    K.bool.case(U32.is_eq(Hp.Tg(m0, c), Mc.T.ref()),
-      {Bool.not(U32.is_eq(Hp.Tg(m0, c), Mc.T.ref())) || Hp.ImgOK.mb.refmeta(meta, Hp.Fd(3n, m, c), mt) == True{} : Bool},
-      +hr0 =>
-        +hr = {(%Equal.sym(U32, Hp.Tg(m, c), Hp.Tg(m0, c), etg) : {U32.is_eq(_, Mc.T.ref()) == True{} : Bool}; hr0) :
-          {U32.is_eq(Hp.Tg(m, c), Mc.T.ref()) == True{} : Bool}}
-        +hnz = K.bool.not_f(U32.is_zero(c), hnz0)
-        %Equal.sym(Bool, U32.is_eq(Hp.Tg(m0, c), Mc.T.ref()), True{}, hr0) :
-          {Bool.not(_) || Hp.ImgOK.mb.refmeta(meta, Hp.Fd(3n, m, c), mt) == True{} : Bool}
-        si.cg.mb_ref(x, meta, m, c, mt, {==}, rm, hnz, hle, hr),
-      +hn0 =>
-        %Equal.sym(Bool, U32.is_eq(Hp.Tg(m0, c), Mc.T.ref()), False{}, hn0) :
-          {Bool.not(_) || Hp.ImgOK.mb.refmeta(meta, Hp.Fd(3n, m, c), mt) == True{} : Bool}
-        {==})}
+def si.cg.rbox.at(+x: Hp.Cx, +meta: Mc.Img.Trie, +m0: Cr.Cir.Cells, +m: Cr.Cir.Cells, +rm: VM.RefMetaOk(x, meta, m),
+  +c: U32, +hnz0: {U32.is_zero(c) == False{} : Bool}, +hle: {U32.is_le(c, Hp.Cx.im(x)) == True{} : Bool},
+  +e0: {Hp.Fd(0n, m, c) == Hp.Fd(0n, m0, c) : U32}) ->
+  {Bool.not(U32.is_eq(Hp.Tg(m0, c), Mc.T.ref())) || Hp.ImgOK.mb.refmeta(meta, Hp.Fd(3n, m, c), Hp.V.img.at(Hp.Cx.img(x), c)) == True{} : Bool}:
+  +mt = Hp.V.img.at(Hp.Cx.img(x), c)
+  +etg = Equal.cong(U32, U32, z => U32.and(z, 63), Hp.Fd(0n, m, c), Hp.Fd(0n, m0, c), e0)
+  K.bool.case(U32.is_eq(Hp.Tg(m0, c), Mc.T.ref()),
+    {Bool.not(U32.is_eq(Hp.Tg(m0, c), Mc.T.ref())) || Hp.ImgOK.mb.refmeta(meta, Hp.Fd(3n, m, c), mt) == True{} : Bool},
+    +hr0 =>
+      +hr = {(%Equal.sym(U32, Hp.Tg(m, c), Hp.Tg(m0, c), etg) : {U32.is_eq(_, Mc.T.ref()) == True{} : Bool}; hr0) :
+        {U32.is_eq(Hp.Tg(m, c), Mc.T.ref()) == True{} : Bool}}
+      +hnz = K.bool.not_f(U32.is_zero(c), hnz0)
+      %Equal.sym(Bool, U32.is_eq(Hp.Tg(m0, c), Mc.T.ref()), True{}, hr0) :
+        {Bool.not(_) || Hp.ImgOK.mb.refmeta(meta, Hp.Fd(3n, m, c), mt) == True{} : Bool}
+      si.cg.mb_ref(x, meta, m, c, mt, {==}, rm, hnz, hle, hr),
+    +hn0 =>
+      %Equal.sym(Bool, U32.is_eq(Hp.Tg(m0, c), Mc.T.ref()), False{}, hn0) :
+        {Bool.not(_) || Hp.ImgOK.mb.refmeta(meta, Hp.Fd(3n, m, c), mt) == True{} : Bool}
+      {==})
+
+def si.cg.go_meta(n: Nat, +c: U32, +x: Hp.Cx, +meta: Mc.Img.Trie, +meta0: Mc.Img.Trie, +m0: Cr.Cir.Cells, +m: Cr.Cir.Cells,
+  +rm: VM.RefMetaOk(x, meta, m),
+  +hlo: N.Le(1n, U32.to_nat(c)),
+  hhi: N.Le(Nat.add(U32.to_nat(c), n), 1n+U32.to_nat(Hp.Cx.im(x))),
+  +h: {Hp.ImgOK.snap.go(n, c, False{}, x, meta0, m0, m) == True{} : Bool}) ->
+  {Hp.ImgOK.snap.go(n, c, True{}, x, meta, m0, m) == True{} : Bool}:
+  match n:
+    case 0n:
+      {==}
+    case 1n+j:
+      match j:
+        case 0n:
+          +a = U32.to_nat(c)
+          +I = U32.to_nat(Hp.Cx.im(x))
+          +hhi1 : N.Le(1n+Nat.add(a, 0n), 1n+I) = (%N.add_succ_r(a, 0n) : N.Le(_, 1n+I); hhi)
+          +hle = IP.st.le.to(c, Hp.Cx.im(x), N.le_trans(a, Nat.add(a, 0n), I, N.le_add_r(a, 0n), hhi1))
+          +hc = K.bool.and_l(Hp.ImgOK.snap.cell(False{}, x, meta0, m0, m, c),
+            Hp.ImgOK.snap.go(0n, U32.inc(c), False{}, x, meta0, m0, m), h)
+          +e0 = IP.img.u32.eq_ok(Hp.Fd(0n, m, c), Hp.Fd(0n, m0, c), IP.img.bool.and3_1(U32.is_eq(Hp.Fd(0n, m, c), Hp.Fd(0n, m0, c)),
+            U32.is_eq(Hp.Fd(2n, m, c), Hp.Fd(2n, m0, c)),
+            Hp.ImgOK.snap.f3(U32.is_eq(Hp.Tg(m0, c), Mc.T.ref()) || U32.is_eq(Hp.Tg(m0, c), Mc.K.free()), False{} && U32.is_eq(Hp.Tg(m0, c), Mc.T.ref()),
+              meta0, Hp.Fd(3n, m, c), Hp.Fd(3n, m0, c), Hp.V.img.at(Hp.Cx.img(x), c)), hc))
+          K.bool.and_i(Hp.ImgOK.snap.cell(True{}, x, meta, m0, m, c), Hp.ImgOK.snap.go(0n, U32.inc(c), True{}, x, meta, m0, m),
+            IP.img.cg.cell_meta(x, meta, meta0, m0, m, c, hc, si.cg.rbox.at(x, meta, m0, m, rm, c, IP.st.nz.to(c, hlo), hle, e0)), {==})
+        case 1n+(+j2):
+          +a = U32.to_nat(c)
+          +I = U32.to_nat(Hp.Cx.im(x))
+          +hhi1 : N.Le(1n+Nat.add(a, 1n+j2), 1n+I) = (%N.add_succ_r(a, 1n+j2) : N.Le(_, 1n+I); hhi)
+          +hle = IP.st.le.to(c, Hp.Cx.im(x), N.le_trans(a, Nat.add(a, 1n+j2), I, N.le_add_r(a, 1n+j2), hhi1))
+          +h2 : N.Le(1n+Nat.add(a, j2), I) = (%N.add_succ_r(a, j2) : N.Le(_, I); hhi1)
+          +hlt = N.le_trans(1n+a, 1n+Nat.add(a, j2), I, N.le_add_r(a, j2), h2)
+          +einc = IP.img.u32.inc_nat(c, Hp.Cx.im(x), hlt)
+          +hhi2 = {(%Equal.sym(Nat, U32.to_nat(U32.inc(c)), 1n+a, einc) : N.Le(Nat.add(_, 1n+j2), 1n+I); hhi1) :
+            N.Le(Nat.add(U32.to_nat(U32.inc(c)), 1n+j2), 1n+I)}
+          +hc = K.bool.and_l(Hp.ImgOK.snap.cell(False{}, x, meta0, m0, m, c),
+            Hp.ImgOK.snap.go(1n+j2, U32.inc(c), False{}, x, meta0, m0, m), h)
+          +hrest = K.bool.and_r(Hp.ImgOK.snap.cell(False{}, x, meta0, m0, m, c),
+            Hp.ImgOK.snap.go(1n+j2, U32.inc(c), False{}, x, meta0, m0, m), h)
+          +e0 = IP.img.u32.eq_ok(Hp.Fd(0n, m, c), Hp.Fd(0n, m0, c), IP.img.bool.and3_1(U32.is_eq(Hp.Fd(0n, m, c), Hp.Fd(0n, m0, c)),
+            U32.is_eq(Hp.Fd(2n, m, c), Hp.Fd(2n, m0, c)),
+            Hp.ImgOK.snap.f3(U32.is_eq(Hp.Tg(m0, c), Mc.T.ref()) || U32.is_eq(Hp.Tg(m0, c), Mc.K.free()), False{} && U32.is_eq(Hp.Tg(m0, c), Mc.T.ref()),
+              meta0, Hp.Fd(3n, m, c), Hp.Fd(3n, m0, c), Hp.V.img.at(Hp.Cx.img(x), c)), hc))
+          +hlo2 = {(%Equal.sym(Nat, U32.to_nat(U32.inc(c)), 1n+a, einc) : N.Le(1n, _); N.le_add_r(1n, a)) : N.Le(1n, U32.to_nat(U32.inc(c)))}
+          K.bool.and_i(Hp.ImgOK.snap.cell(True{}, x, meta, m0, m, c), Hp.ImgOK.snap.go(1n+j2, U32.inc(c), True{}, x, meta, m0, m),
+            IP.img.cg.cell_meta(x, meta, meta0, m0, m, c, hc, si.cg.rbox.at(x, meta, m0, m, rm, c, IP.st.nz.to(c, hlo), hle, e0)),
+            si.cg.go_meta(1n+j2, U32.inc(c), x, meta, meta0, m0, m, rm, hlo2, hhi2, hrest))
+
+def si.cg.pair_meta(+x: Hp.Cx, +meta: Mc.Img.Trie, +meta0: Mc.Img.Trie, +m0: Cr.Cir.Cells, +m: Cr.Cir.Cells,
+  +rm: VM.RefMetaOk(x, meta, m),
+  +h307: N.Le(307n, U32.to_nat(Hp.Cx.im(x))),
+  +h: {IP.img.cg.Pair(False{}, x, meta0, m0, m) == True{} : Bool}) ->
+  {IP.img.cg.Pair(True{}, x, meta, m0, m) == True{} : Bool}:
+  +n2 = Nat.sub(U32.to_nat(Hp.Cx.im(x)), 307n)
+  +hi1 : N.Le(283n, 1n+U32.to_nat(Hp.Cx.im(x))) =
+    N.le_trans(283n, 307n, 1n+U32.to_nat(Hp.Cx.im(x)), Unit{}, N.le_succ(307n, U32.to_nat(Hp.Cx.im(x)), h307))
+  K.bool.and_i(Hp.ImgOK.snap.go(282n, 1, True{}, x, meta, m0, m), Hp.ImgOK.snap.go(n2, Mc.I.book(), True{}, x, meta, m0, m),
+    si.cg.go_meta(282n, 1, x, meta, meta0, m0, m, rm, Unit{}, hi1,
+      K.bool.and_l(Hp.ImgOK.snap.go(282n, 1, False{}, x, meta0, m0, m), Hp.ImgOK.snap.go(n2, Mc.I.book(), False{}, x, meta0, m0, m), h)),
+    si.cg.go_meta(n2, Mc.I.book(), x, meta, meta0, m0, m, rm, Unit{}, IP.img.cg.book_hi(x, h307),
+      K.bool.and_r(Hp.ImgOK.snap.go(282n, 1, False{}, x, meta0, m0, m), Hp.ImgOK.snap.go(n2, Mc.I.book(), False{}, x, meta0, m0, m), h)))
 
 # low, and the Ref cells' meta (CgMeta), give cg
 def si.cg.of_rm(+x: Hp.Cx, +m: Cr.Cir.Cells,
@@ -3045,8 +3107,8 @@ def si.cg.of_rm(+x: Hp.Cx, +m: Cr.Cir.Cells,
   +p2 = VM.TblF3Low(25n, Mc.I.table(), m)
   +p3 = VM.RefMetaOk.go(Hp.Cx.img(x), x, Hp.CgMeta(Hp.Cx.ds(x)), m, 0n)
   +h307 = IP.img.u32.le_le(307, Hp.Cx.im(x), K.bool.and_l(p1, p2, K.bool.and_l(p1 && p2, p3, rm2)))
-  IP.img.cg.pair_meta(x, Hp.CgMeta(Hp.Cx.ds(x)), Mc.Img.Trie.none{}, Hp.ImgOK.img0(x), m,
-    si.cg.rbox.rm(x, Hp.CgMeta(Hp.Cx.ds(x)), Hp.ImgOK.img0(x), m, rm), h307, hl)
+  si.cg.pair_meta(x, Hp.CgMeta(Hp.Cx.ds(x)), Mc.Img.Trie.none{}, Hp.ImgOK.img0(x), m,
+    rm, h307, hl)
 
 # Theorem 1a: SS.ImgOK at initial load of SI.cells_of(ds, meta)
 def SI.img_ok.start(
@@ -3055,7 +3117,7 @@ def SI.img_ok.start(
   +rd: {Bk.Book.read(p) == Some{ds} : Maybe<List<&2, Bk.Def>>},
   +small: {Mc.Img.small(p, 0) == True{} : Bool},
   +s: {I.Start(SI.cells_of(ds, meta), i, m, k, len, pg, lim, first) == True{} : Bool},
-  +hlow: SI.MetaLow(SI.prims(ds), meta)
+  hlow: SI.MetaLow(SI.prims(ds), meta)
 ) -> {SS.ImgOK(I.Cx.of(ds, k, first), meta, Cr.Cir.load(SI.cells_of(ds, meta), 1, Cr.Cir.Cells.none{})) == True{} : Bool}:
   +s0 : {I.Start(Mc.Img.cells(ds), i, m, k, len, pg, lim, first) == True{} : Bool} =
     (%SI.start.equiv(ds, meta, i, m, k, len, pg, lim, first) : {_ == True{} : Bool}; s)
@@ -6424,7 +6486,7 @@ def si.input.comm(+fuel: Nat, +funcs: List<&2, Cr.Cir.Func>, +st: Cr.Cir.State) 
 # --- VM MetaPrimOk from MetaLow ---
 
 def si.metaprim.entry(+ds: List<&2, Bk.Def>, +meta: Mc.Img.Trie, +k: U32, +first: U32, t: Bk.Term,
-  +hlow: SI.MetaLow(SI.prims(ds), meta)) ->
+  hlow: SI.MetaLow(SI.prims(ds), meta)) ->
   {VM.MetaPrimOk.entry(I.Cx.of(ds, k, first), meta, t) == True{} : Bool}:
   match t:
     case Bk.Term.Ref{+nm}:
@@ -6469,7 +6531,7 @@ def si.metaprim.entry(+ds: List<&2, Bk.Def>, +meta: Mc.Img.Trie, +k: U32, +first
       {==}
 
 def si.metaprim.go(ts: List<&2, Bk.Term>, +ds: List<&2, Bk.Def>, +meta: Mc.Img.Trie, +k: U32, +first: U32,
-  +hlow: SI.MetaLow(SI.prims(ds), meta)) ->
+  hlow: SI.MetaLow(SI.prims(ds), meta)) ->
   {VM.MetaPrimOk.go(ts, I.Cx.of(ds, k, first), meta) == True{} : Bool}:
   match ts:
     case Nil{}:
