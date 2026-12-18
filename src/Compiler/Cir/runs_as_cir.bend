@@ -5674,6 +5674,26 @@ def u.sound.nd(+f: Nat, +w: List<&2, Word(8n)>, +i: List<&2, Word(8n)>, +m: U32,
         Equal.trans(Wa.Wasm.Outcome, Wa.Wasm.Outcome.result{o}, Wa.Wasm.run(Nat.add(41n, f), w, i, eng), Wa.Wasm.Outcome.out_of_memory{},
           Equal.sym(Wa.Wasm.Outcome, Wa.Wasm.run(Nat.add(41n, f), w, i, eng), Wa.Wasm.Outcome.result{o}, ew2), e1))
 
+# the module, as Compiler.module.of names it: one unfolding, checked here at an
+# abstract program, so that no use compares the two by encoding the module
+def u.mod.of.eq(+prog: Cr.Cir.Stmt, +regs: Nat, +funcs: List<&2, Cr.Cir.Func>, +cells: List<&2, Cr.Cir.Cell>) ->
+  {Cr.Wasm.encode(Cr.Cir.module.with(prog, regs, funcs, cells)) == C.Compiler.module.of(prog, regs, funcs, cells) : List<&2, Word(8n)>}:
+  {==}
+
+def u.ho.of(+y: Wa.Wasm.Outcome, +gs: List<&2, Bool>, +prog: Cr.Cir.Stmt, +regs: Nat, +funcs: List<&2, Cr.Cir.Func>,
+  +cells: List<&2, Cr.Cir.Cell>, +i: List<&2, Word(8n)>, +m: U32,
+  q: &f:Nat -> H.HO(y, gs, Wa.Wasm.run(f, Cr.Wasm.encode(Cr.Cir.module.with(prog, regs, funcs, cells)), i, Wa.Wasm.Engine{m, gs}))) ->
+  &f:Nat -> H.HO(y, gs, Wa.Wasm.run(f, C.Compiler.module.of(prog, regs, funcs, cells), i, Wa.Wasm.Engine{m, gs})):
+  %u.mod.of.eq(prog, regs, funcs, cells) : &f:Nat -> H.HO(y, gs, Wa.Wasm.run(f, _, i, Wa.Wasm.Engine{m, gs}))
+  q
+
+def u.ho.of1(+y: Wa.Wasm.Outcome, +gs: List<&2, Bool>, +f: Nat, +prog: Cr.Cir.Stmt, +regs: Nat, +funcs: List<&2, Cr.Cir.Func>,
+  +cells: List<&2, Cr.Cir.Cell>, +i: List<&2, Word(8n)>, +m: U32,
+  q: H.HO(y, gs, Wa.Wasm.run(f, Cr.Wasm.encode(Cr.Cir.module.with(prog, regs, funcs, cells)), i, Wa.Wasm.Engine{m, gs}))) ->
+  H.HO(y, gs, Wa.Wasm.run(f, C.Compiler.module.of(prog, regs, funcs, cells), i, Wa.Wasm.Engine{m, gs})):
+  %u.mod.of.eq(prog, regs, funcs, cells) : H.HO(y, gs, Wa.Wasm.run(f, _, i, Wa.Wasm.Engine{m, gs}))
+  q
+
 def u.sound.case(y: Wa.Wasm.Outcome, +f: Nat, +prog: Cr.Cir.Stmt, +regs: Nat, +funcs: List<&2, Cr.Cir.Func>, +cells: List<&2, Cr.Cir.Cell>,
   +i: List<&2, Word(8n)>, +m: U32, +gs: List<&2, Bool>, +o: List<&2, Word(8n)>, +MX: U32, +MD: U32,
   +small: {Nat.is_lt(List.length(&2, Cr.Cir.Cell, cells), U32.to_nat(67108864)) == True{} : Bool},
@@ -5690,15 +5710,18 @@ def u.sound.case(y: Wa.Wasm.Outcome, +f: Nat, +prog: Cr.Cir.Stmt, +regs: Nat, +f
     case Wa.Wasm.Outcome.result{+o2}:
       +N0 = {Nat.add(41n, f) : Nat}
       u.sound.ro(f, N0, prog, regs, funcs, cells, i, m, gs, o, Wa.Wasm.Outcome.result{o2}, Unit{}, ey, ew,
-        H.run.all(N0, prog, regs, funcs, cells, i, m, Wa.Wasm.Outcome.result{o2}, gs, MX, MD, small, ok, hFS, hR, hd, Unit{}, rd, val, ey))
+        u.ho.of(Wa.Wasm.Outcome.result{o2}, gs, prog, regs, funcs, cells, i, m,
+          H.run.all(N0, prog, regs, funcs, cells, i, m, Wa.Wasm.Outcome.result{o2}, gs, MX, MD, small, ok, hFS, hR, hd, Unit{}, rd, val, ey)))
     case Wa.Wasm.Outcome.out_of_memory{}:
       +N0 = {Nat.add(41n, f) : Nat}
       u.sound.ro(f, N0, prog, regs, funcs, cells, i, m, gs, o, Wa.Wasm.Outcome.out_of_memory{}, Unit{}, ey, ew,
-        H.run.all(N0, prog, regs, funcs, cells, i, m, Wa.Wasm.Outcome.out_of_memory{}, gs, MX, MD, small, ok, hFS, hR, hd, Unit{}, rd, val, ey))
+        u.ho.of(Wa.Wasm.Outcome.out_of_memory{}, gs, prog, regs, funcs, cells, i, m,
+          H.run.all(N0, prog, regs, funcs, cells, i, m, Wa.Wasm.Outcome.out_of_memory{}, gs, MX, MD, small, ok, hFS, hR, hd, Unit{}, rd, val, ey)))
     case Wa.Wasm.Outcome.no_result{}:
       +N0 = {Nat.add(41n, f) : Nat}
       u.sound.ro(f, N0, prog, regs, funcs, cells, i, m, gs, o, Wa.Wasm.Outcome.no_result{}, Unit{}, ey, ew,
-        H.run.all(N0, prog, regs, funcs, cells, i, m, Wa.Wasm.Outcome.no_result{}, gs, MX, MD, small, ok, hFS, hR, hd, Unit{}, rd, val, ey))
+        u.ho.of(Wa.Wasm.Outcome.no_result{}, gs, prog, regs, funcs, cells, i, m,
+          H.run.all(N0, prog, regs, funcs, cells, i, m, Wa.Wasm.Outcome.no_result{}, gs, MX, MD, small, ok, hFS, hR, hd, Unit{}, rd, val, ey)))
     case Wa.Wasm.Outcome.unsupported{}:
       +N0 = {Nat.add(41n, f) : Nat}
       Empty.absurd(&n:Nat -> {Cr.Cir.result.with(n, prog, regs, funcs, cells, i, m) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome},
@@ -5711,7 +5734,8 @@ def u.sound.case(y: Wa.Wasm.Outcome, +f: Nat, +prog: Cr.Cir.Stmt, +regs: Nat, +f
       +N0 = {Nat.add(41n, f) : Nat}
       Empty.absurd(&n:Nat -> {Cr.Cir.result.with(n, prog, regs, funcs, cells, i, m) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome},
         u.sound.nd(f, C.Compiler.module.of(prog, regs, funcs, cells), i, m, gs, o, ew,
-          H.run.all.nd(N0, prog, regs, funcs, cells, i, m, gs, MX, MD, small, ok, hFS, hR, hd, N0, N.le_add_r(41n, f), N.le_refl(N0), rd, val, ey)))
+          u.ho.of1(Wa.Wasm.Outcome.not_done{}, gs, N0, prog, regs, funcs, cells, i, m,
+            H.run.all.nd(N0, prog, regs, funcs, cells, i, m, gs, MX, MD, small, ok, hFS, hR, hd, N0, N.le_add_r(41n, f), N.le_refl(N0), rd, val, ey))))
 
 def prog_wasm.sound(+f: Nat, +prog: Cr.Cir.Stmt, +regs: Nat, +funcs: List<&2, Cr.Cir.Func>, +cells: List<&2, Cr.Cir.Cell>,
   +i: List<&2, Word(8n)>, +m: U32, +gs: List<&2, Bool>, +o: List<&2, Word(8n)>, +MX: U32, +MD: U32,
@@ -5780,17 +5804,20 @@ def u.insub.case(y: Wa.Wasm.Outcome, +f: Nat, +prog: Cr.Cir.Stmt, +regs: Nat, +f
       +N0 = {Nat.add(41n, f) : Nat}
       +w = C.Compiler.module.of(prog, regs, funcs, cells)
       u.insub.ro(f, w, i, m, gs, Wa.Wasm.Outcome.result{o2}, Unit{}, z => z, ew,
-        H.run.all(N0, prog, regs, funcs, cells, i, m, Wa.Wasm.Outcome.result{o2}, gs, MX, MD, small, ok, hFS, hR, hd, Unit{}, rd, val, ey))
+        u.ho.of(Wa.Wasm.Outcome.result{o2}, gs, prog, regs, funcs, cells, i, m,
+          H.run.all(N0, prog, regs, funcs, cells, i, m, Wa.Wasm.Outcome.result{o2}, gs, MX, MD, small, ok, hFS, hR, hd, Unit{}, rd, val, ey)))
     case Wa.Wasm.Outcome.out_of_memory{}:
       +N0 = {Nat.add(41n, f) : Nat}
       +w = C.Compiler.module.of(prog, regs, funcs, cells)
       u.insub.ro(f, w, i, m, gs, Wa.Wasm.Outcome.out_of_memory{}, Unit{}, z => z, ew,
-        H.run.all(N0, prog, regs, funcs, cells, i, m, Wa.Wasm.Outcome.out_of_memory{}, gs, MX, MD, small, ok, hFS, hR, hd, Unit{}, rd, val, ey))
+        u.ho.of(Wa.Wasm.Outcome.out_of_memory{}, gs, prog, regs, funcs, cells, i, m,
+          H.run.all(N0, prog, regs, funcs, cells, i, m, Wa.Wasm.Outcome.out_of_memory{}, gs, MX, MD, small, ok, hFS, hR, hd, Unit{}, rd, val, ey)))
     case Wa.Wasm.Outcome.no_result{}:
       +N0 = {Nat.add(41n, f) : Nat}
       +w = C.Compiler.module.of(prog, regs, funcs, cells)
       u.insub.ro(f, w, i, m, gs, Wa.Wasm.Outcome.no_result{}, Unit{}, z => z, ew,
-        H.run.all(N0, prog, regs, funcs, cells, i, m, Wa.Wasm.Outcome.no_result{}, gs, MX, MD, small, ok, hFS, hR, hd, Unit{}, rd, val, ey))
+        u.ho.of(Wa.Wasm.Outcome.no_result{}, gs, prog, regs, funcs, cells, i, m,
+          H.run.all(N0, prog, regs, funcs, cells, i, m, Wa.Wasm.Outcome.no_result{}, gs, MX, MD, small, ok, hFS, hR, hd, Unit{}, rd, val, ey)))
     case Wa.Wasm.Outcome.unsupported{}:
       +N0 = {Nat.add(41n, f) : Nat}
       %ey : H.is.cir(_)
@@ -5802,7 +5829,8 @@ def u.insub.case(y: Wa.Wasm.Outcome, +f: Nat, +prog: Cr.Cir.Stmt, +regs: Nat, +f
       +N0 = {Nat.add(41n, f) : Nat}
       +w = C.Compiler.module.of(prog, regs, funcs, cells)
       u.insub.nd(f, w, i, m, gs, ew,
-        H.run.all.nd(N0, prog, regs, funcs, cells, i, m, gs, MX, MD, small, ok, hFS, hR, hd, N0, N.le_add_r(41n, f), N.le_refl(N0), rd, val, ey))
+        u.ho.of1(Wa.Wasm.Outcome.not_done{}, gs, N0, prog, regs, funcs, cells, i, m,
+            H.run.all.nd(N0, prog, regs, funcs, cells, i, m, gs, MX, MD, small, ok, hFS, hR, hd, N0, N.le_add_r(41n, f), N.le_refl(N0), rd, val, ey)))
 
 def prog_wasm.in_subset(+f: Nat, +prog: Cr.Cir.Stmt, +regs: Nat, +funcs: List<&2, Cr.Cir.Func>, +cells: List<&2, Cr.Cir.Cell>,
   +i: List<&2, Word(8n)>, +m: U32, +gs: List<&2, Bool>, +MX: U32, +MD: U32,
