@@ -696,8 +696,21 @@ def CgMeta.acc(a: Cg.Cg.LoopAcc) -> Mc.Img.Trie:
     case Cg.Cg.LoopAcc{_, _, _, _, meta, _}:
       meta
 
+# It matches on the book first: on an abstract book a conversion stops at the
+# call instead of building the meta of the prims (CgMeta.eq unfolds it)
 def CgMeta(+ds: List<&2, Bk.Def>) -> Mc.Img.Trie:
-  CgMeta.acc(CgMeta.accum(ds))
+  match ds:
+    case Nil{}:
+      CgMeta.acc(CgMeta.accum([]))
+    case Con{+d, +rest}:
+      CgMeta.acc(CgMeta.accum(Con{d, rest}))
+
+def CgMeta.eq(+ds: List<&2, Bk.Def>) -> {CgMeta(ds) == CgMeta.acc(CgMeta.accum(ds)) : Mc.Img.Trie}:
+  match ds:
+    case Nil{}:
+      {==}
+    case Con{+d, +rest}:
+      {==}
 
 # a Ref{k} cell's field 3 under the meta trie: 0, or the meta of k
 def ImgOK.term.refmeta(+meta: Mc.Img.Trie, +v: U32, t: Bk.Term) -> Bool:
@@ -738,8 +751,24 @@ def ImgOK.snap.go(n: Nat, +c: U32, +rq: Bool, +x: Cx, +meta: Mc.Img.Trie, +m0: C
       ImgOK.snap.cell(rq, x, meta, m0, m, c) && ImgOK.snap.go(j, U32.inc(c), rq, x, meta, m0, m)
 
 # the book's image, as Cir.result loads it
+# It matches on the book first: on an abstract book a conversion stops at the
+# call instead of loading the image's fixed cells (ImgOK.img0.eq unfolds it)
+def ImgOK.img0.of(+ds: List<&2, Bk.Def>) -> Cr.Cir.Cells:
+  match ds:
+    case Nil{}:
+      Cr.Cir.load(Mc.Img.cells([]), 1, Cr.Cir.Cells.none{})
+    case Con{+d, +rest}:
+      Cr.Cir.load(Mc.Img.cells(Con{d, rest}), 1, Cr.Cir.Cells.none{})
+
+def ImgOK.img0.eq(+ds: List<&2, Bk.Def>) -> {ImgOK.img0.of(ds) == Cr.Cir.load(Mc.Img.cells(ds), 1, Cr.Cir.Cells.none{}) : Cr.Cir.Cells}:
+  match ds:
+    case Nil{}:
+      {==}
+    case Con{+d, +rest}:
+      {==}
+
 def ImgOK.img0(+x: Cx) -> Cr.Cir.Cells:
-  Cr.Cir.load(Mc.Img.cells(Cx.ds(x)), 1, Cr.Cir.Cells.none{})
+  ImgOK.img0.of(Cx.ds(x))
 
 # the image cells of m (1 to 282, 308 to im) hold what the book's image holds
 # (ImgOK.snap.cell), a Ref cell's codegen meta (under meta) aside

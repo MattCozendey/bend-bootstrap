@@ -807,7 +807,7 @@ def SIC.inv.pl2(+prims: Mc.Img.Trie, +acc: Cg.Cg.LoopAcc, +inv: SIC.Inv(prims, a
   SIC.inv.pl(prims, acc, inv, k)
 
 def SIC.eq.meta(+ds: List<&2, Bk.Def>) -> {SIC.acc.meta(Hp.CgMeta.accum(ds)) == Img.SI.meta(ds) : Mc.Img.Trie}:
-  {==}
+  Equal.sym(Mc.Img.Trie, Hp.CgMeta(ds), Hp.CgMeta.acc(Hp.CgMeta.accum(ds)), Hp.CgMeta.eq(ds))
 
 def SIC.eq.cg(+ds: List<&2, Bk.Def>) -> {SIC.acc.cg(Hp.CgMeta.accum(ds)) == SL.sl.cg(ds) : Mc.Img.Trie}:
   {==}
@@ -1126,7 +1126,7 @@ def SIC.ref_meta(+p: List<&2, Word(8n)>, +ds: List<&2, Bk.Def>, +i: List<&2, Wor
     VM.RefMetaOk.go(I.Cx.terms(ds), x, meta, m1, 0n), rm1)
   +hrl = Img.SI.cells_of.list_rel(ds, meta, Img.SI.meta_low.ok(ds))
   +estrip = Img.si.list_rel.strip(Mc.Img.cells(ds), Img.SI.cells_of(ds, meta), I.Cx.terms(ds), meta, hrl)
-  +ecells : {VM.StripCells(m1) == m0 : Cr.Cir.Cells} =
+  +ecells0 : {VM.StripCells(m1) == m0 : Cr.Cir.Cells} =
     Equal.trans(Cr.Cir.Cells,
       VM.StripCells(m1),
       Cr.Cir.load(Img.si.vmstrip.list(Img.SI.cells_of(ds, meta)), 1, VM.StripCells(Cr.Cir.Cells.none{})),
@@ -1134,6 +1134,9 @@ def SIC.ref_meta(+p: List<&2, Word(8n)>, +ds: List<&2, Bk.Def>, +i: List<&2, Wor
       Img.si.vmstrip.load(Img.SI.cells_of(ds, meta), 1, Cr.Cir.Cells.none{}),
       Equal.cong(List<&2, Cr.Cir.Cell>, Cr.Cir.Cells, z => Cr.Cir.load(z, 1, VM.StripCells(Cr.Cir.Cells.none{})),
         Img.si.vmstrip.list(Img.SI.cells_of(ds, meta)), Mc.Img.cells(ds), estrip))
+  +ecells : {VM.StripCells(m1) == Hp.ImgOK.img0(x) : Cr.Cir.Cells} =
+    Equal.trans(Cr.Cir.Cells, VM.StripCells(m1), m0, Hp.ImgOK.img0(x), ecells0,
+      Equal.sym(Cr.Cir.Cells, Hp.ImgOK.img0.of(ds), m0, Hp.ImgOK.img0.eq(ds)))
   +lay = Img.si.lay.cells_of(p, ds, meta, k, rd, small, ek)
   +hlen = Img.si.terms.cells.len(ds, meta)
   +hcg = IP.img.cg.of_imgok(x, m, h)
@@ -1189,12 +1192,13 @@ def SIC.stf3(+m: Cr.Cir.Cells, +c: U32,
 # the codegen image's strip
 def SIC.ecells(+ds: List<&2, Bk.Def>) ->
   {VM.StripCells(Cr.Cir.load(Img.SI.cells_of(ds, Img.SI.meta(ds)), 1, Cr.Cir.Cells.none{})) ==
-    Cr.Cir.load(Mc.Img.cells(ds), 1, Cr.Cir.Cells.none{}) : Cr.Cir.Cells}:
+    Hp.ImgOK.img0.of(ds) : Cr.Cir.Cells}:
   +meta = Img.SI.meta(ds)
   +m1 = Cr.Cir.load(Img.SI.cells_of(ds, meta), 1, Cr.Cir.Cells.none{})
   +m0 = Cr.Cir.load(Mc.Img.cells(ds), 1, Cr.Cir.Cells.none{})
   +hrl = Img.SI.cells_of.list_rel(ds, meta, Img.SI.meta_low.ok(ds))
   +estrip = Img.si.list_rel.strip(Mc.Img.cells(ds), Img.SI.cells_of(ds, meta), I.Cx.terms(ds), meta, hrl)
+  %Equal.sym(Cr.Cir.Cells, Hp.ImgOK.img0.of(ds), m0, Hp.ImgOK.img0.eq(ds)) : {VM.StripCells(m1) == _ : Cr.Cir.Cells}
   Equal.trans(Cr.Cir.Cells,
     VM.StripCells(m1),
     Cr.Cir.load(Img.si.vmstrip.list(Img.SI.cells_of(ds, meta)), 1, VM.StripCells(Cr.Cir.Cells.none{})),

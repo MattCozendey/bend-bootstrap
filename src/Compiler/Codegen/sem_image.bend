@@ -114,6 +114,8 @@ def SI.compile.done.cells(
 
 def SI.compile.cells_eq(+ds: List<&2, Bk.Def>) ->
   {CS.Result.cells(Cg.Cg.compile(ds)) == SI.cells_of(ds, SI.meta(ds)) : List<&2, Cr.Cir.Cell>}:
+  %Equal.sym(Mc.Img.Trie, Hp.CgMeta(ds), Hp.CgMeta.acc(Hp.CgMeta.accum(ds)), Hp.CgMeta.eq(ds)) :
+    {CS.Result.cells(Cg.Cg.compile(ds)) == SI.cells_of(ds, _) : List<&2, Cr.Cir.Cell>}
   SI.compile.done.cells(ds, SI.es(ds), SI.ids(ds), SI.refs(ds), SI.acc(ds))
 
 def SI.compile.done.funcs(
@@ -451,6 +453,7 @@ def SI.meta_low.defs(
       hm
 
 def SI.meta_low.ok(+ds: List<&2, Bk.Def>) -> SI.MetaLow(SI.prims(ds), SI.meta(ds)):
+  %Equal.sym(Mc.Img.Trie, Hp.CgMeta(ds), Hp.CgMeta.acc(Hp.CgMeta.accum(ds)), Hp.CgMeta.eq(ds)) : SI.MetaLow(SI.prims(ds), _)
   SI.meta_low.defs(ds, SI.es(ds), ds, SI.prims(ds), SI.ids(ds), SI.refs(ds), SI.rc(ds), SI.consts(ds),
     Cg.Cg.LoopAcc{1, 524288, Mc.Img.Trie.none{}, Mc.Img.Trie.none{}, SI.prims(ds), Nil{}},
     SI.meta_low.init(ds, SI.refs(ds)))
@@ -5012,6 +5015,7 @@ def SI.prims_meta.defs(
 
 # Theorem 4: PrimsMetaOk for the final compiled meta trie of Cg.compile(ds)
 def SI.prims_meta.ok(+ds: List<&2, Bk.Def>) -> SS.PrimsMetaOk(ds, SI.meta(ds)):
+  %Equal.sym(Mc.Img.Trie, Hp.CgMeta(ds), Hp.CgMeta.acc(Hp.CgMeta.accum(ds)), Hp.CgMeta.eq(ds)) : SS.PrimsMetaOk(ds, _)
   SI.prims_meta.defs(ds, SI.es(ds), ds, SI.ids(ds), SI.refs(ds), SI.rc(ds), SI.consts(ds),
     Cg.Cg.LoopAcc{1, 524288, Mc.Img.Trie.none{}, Mc.Img.Trie.none{}, SI.prims(ds), Nil{}},
     SI.prims_meta.init(ds, SI.refs(ds)))

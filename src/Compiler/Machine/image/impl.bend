@@ -835,7 +835,7 @@ def I.img.ref(x, m, k, h):
 
 def img.cg.img0_eq(+ds: List<&2, Bk.Def>, +k: U32, +first: U32) ->
   {Hp.ImgOK.img0(I.Cx.of(ds, k, first)) == Cr.Cir.load(Mc.Img.cells(ds), 1, Cr.Cir.Cells.none{}) : Cr.Cir.Cells}:
-  {==}
+  Hp.ImgOK.img0.eq(ds)
 
 def img.cg.bool_and_idemp(a: Bool, b: Bool) -> {Bool.and(Bool.and(a, b), b) == Bool.and(a, b) : Bool}:
   match a b:
@@ -1139,7 +1139,13 @@ def img.cg.low_of_cg(+x: Hp.Cx, +m: Cr.Cir.Cells, +h: {Hp.ImgOK.cg(x, m) == True
 
 def img.cg.start(+ds: List<&2, Bk.Def>, +k: U32, +first: U32) ->
   {Hp.ImgOK.cg(I.Cx.of(ds, k, first), Cr.Cir.load(Mc.Img.cells(ds), 1, Cr.Cir.Cells.none{})) == True{} : Bool}:
-  img.cg.pair_refl(True{}, I.Cx.of(ds, k, first), Hp.CgMeta(ds), Cr.Cir.load(Mc.Img.cells(ds), 1, Cr.Cir.Cells.none{}))
+  +x = I.Cx.of(ds, k, first)
+  +m0 = Cr.Cir.load(Mc.Img.cells(ds), 1, Cr.Cir.Cells.none{})
+  +P = img.cg.Pair(True{}, x, Hp.CgMeta(Hp.Cx.ds(x)), Hp.ImgOK.img0(x), m0)
+  %Equal.sym(Bool, Hp.ImgOK.cg(x, m0), P, img.cg.cg.eq(x, m0)) : {_ == True{} : Bool}
+  %Equal.sym(Cr.Cir.Cells, Hp.ImgOK.img0(x), m0, img.cg.img0_eq(ds, k, first)) :
+    {img.cg.Pair(True{}, x, Hp.CgMeta(Hp.Cx.ds(x)), _, m0) == True{} : Bool}
+  img.cg.pair_refl(True{}, x, Hp.CgMeta(ds), m0)
 
 # m2 is m with a Ref/free cell's field 3 cut to its low 8 bits, or kept (a strip)
 def img.cg.st(+m: Cr.Cir.Cells, +c: U32) -> Bool:
