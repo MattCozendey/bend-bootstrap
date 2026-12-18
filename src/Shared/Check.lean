@@ -118,10 +118,10 @@ theorem checkAll_cover (bk : Book) (plans : List (Nat → Option (Task.Priority 
 
 -- each def's place when the defs are ranked by size, largest first
 def Book.rank (bk : Book) : Array Nat :=
-  let defs := bk.defs.toArray
-  ((List.range defs.size).toArray.qsort fun a b =>
-      defs[a]!.T.nodes + defs[a]!.v.nodes > defs[b]!.T.nodes + defs[b]!.v.nodes).zipIdx.foldl
-    (fun r (i, j) => r.set! i j) (Array.replicate defs.size 0)
+  -- each size once: a sort compares each def many times
+  let size := bk.defs.toArray.map fun d => d.T.nodes + d.v.nodes
+  ((List.range size.size).toArray.qsort fun a b => size[a]! > size[b]!).zipIdx.foldl
+    (fun r (i, j) => r.set! i j) (Array.replicate size.size 0)
 
 -- the k-th of n shards: the defs ranked by size, dealt out in turn, so that each shard gets as
 -- much work; label gives a def's task priority and the words of its lines
