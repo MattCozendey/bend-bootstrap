@@ -69,11 +69,35 @@ def CgMeta(+ds: List<&2, Bk.Def>) -> Mc.Img.Trie:
 def CgExtra(+ds: List<&2, Bk.Def>) -> List<&2, Cr.Cir.Func>:
   SL.sl.extra(ds)
 
+# CgFuncs and CgCells match on the book first: on a variable book a conversion
+# stops at the call and never unfolds Cg.compile (.eq gives the content)
 def CgFuncs(+ds: List<&2, Bk.Def>) -> List<&2, Cr.Cir.Func>:
-  CgS.Result.funcs(Cg.Cg.compile(ds))
+  match ds:
+    case Nil{}:
+      CgS.Result.funcs(Cg.Cg.compile([]))
+    case Con{+d, +rest}:
+      CgS.Result.funcs(Cg.Cg.compile(Con{d, rest}))
+
+def CgFuncs.eq(+ds: List<&2, Bk.Def>) -> {CgFuncs(ds) == CgS.Result.funcs(Cg.Cg.compile(ds)) : List<&2, Cr.Cir.Func>}:
+  match ds:
+    case Nil{}:
+      {==}
+    case Con{+d, +rest}:
+      {==}
 
 def CgCells(+ds: List<&2, Bk.Def>) -> List<&2, Cr.Cir.Cell>:
-  CgS.Result.cells(Cg.Cg.compile(ds))
+  match ds:
+    case Nil{}:
+      CgS.Result.cells(Cg.Cg.compile([]))
+    case Con{+d, +rest}:
+      CgS.Result.cells(Cg.Cg.compile(Con{d, rest}))
+
+def CgCells.eq(+ds: List<&2, Bk.Def>) -> {CgCells(ds) == CgS.Result.cells(Cg.Cg.compile(ds)) : List<&2, Cr.Cir.Cell>}:
+  match ds:
+    case Nil{}:
+      {==}
+    case Con{+d, +rest}:
+      {==}
 
 # Closed 1-arg Cir.result.with wrapper on Cg.Result (keeps checking O(1))
 def CgResult.of(r: Cg.Cg.Result) -> Nat -> List<&2, Word(8n)> -> U32 -> Wa.Wasm.Outcome:
@@ -95,6 +119,42 @@ def CgTail() -> Cr.Cir.Stmt:
 
 def CgSt0(+cells: List<&2, Cr.Cir.Cell>, +first: U32, +k: U32, +pg: U32, +lim: U32, +i: List<&2, Word(8n)>) -> Cr.Cir.State:
   I.St0(Mc.Mach.regs(), cells, first, k, pg, lim, i)
+
+def CgSt0.eq(+cells: List<&2, Cr.Cir.Cell>, +first: U32, +k: U32, +pg: U32, +lim: U32, +i: List<&2, Word(8n)>) ->
+  {I.St0(Mc.Mach.regs(), cells, first, k, pg, lim, i) == CgSt0(cells, first, k, pg, lim, i) : Cr.Cir.State}:
+  {==}
+
+def cg.cells.sl(+ds: List<&2, Bk.Def>) -> {CgCells(ds) == SL.sl.cells(ds) : List<&2, Cr.Cir.Cell>}:
+  match ds:
+    case Nil{}:
+      {==}
+    case Con{+d, +rest}:
+      {==}
+
+# I.Start on CgCells(ds), moved to an equal cell list
+def cg.start.to(
+  +ds: List<&2, Bk.Def>, +cells: List<&2, Cr.Cir.Cell>, +i: List<&2, Word(8n)>,
+  +m: U32, +k: U32, +len: U32, +pg: U32, +lim: U32, +first: U32,
+  +e: {CgCells(ds) == cells : List<&2, Cr.Cir.Cell>},
+  +s: {I.Start(CgCells(ds), i, m, k, len, pg, lim, first) == True{} : Bool}
+) -> {I.Start(cells, i, m, k, len, pg, lim, first) == True{} : Bool}:
+  %e : {I.Start(_, i, m, k, len, pg, lim, first) == True{} : Bool}
+  s
+
+def cg.start.unf(
+  +ds: List<&2, Bk.Def>, +i: List<&2, Word(8n)>, +m: U32, +k: U32, +len: U32, +pg: U32, +lim: U32, +first: U32,
+  +s: {I.Start(CgCells(ds), i, m, k, len, pg, lim, first) == True{} : Bool}
+) -> {I.Start(CgS.Result.cells(Cg.Cg.compile(ds)), i, m, k, len, pg, lim, first) == True{} : Bool}:
+  cg.start.to(ds, CgS.Result.cells(Cg.Cg.compile(ds)), i, m, k, len, pg, lim, first, CgCells.eq(ds), s)
+
+# The equations of cg.res.split, on CgFuncs and CgCells
+def cg.ef(+ds: List<&2, Bk.Def>, +funcs: List<&2, Cr.Cir.Func>,
+  +ef: {CgS.Result.funcs(Cg.Cg.compile(ds)) == funcs : List<&2, Cr.Cir.Func>}) -> {CgFuncs(ds) == funcs : List<&2, Cr.Cir.Func>}:
+  Equal.trans(List<&2, Cr.Cir.Func>, CgFuncs(ds), CgS.Result.funcs(Cg.Cg.compile(ds)), funcs, CgFuncs.eq(ds), ef)
+
+def cg.ec(+ds: List<&2, Bk.Def>, +cells: List<&2, Cr.Cir.Cell>,
+  +ec: {CgS.Result.cells(Cg.Cg.compile(ds)) == cells : List<&2, Cr.Cir.Cell>}) -> {CgCells(ds) == cells : List<&2, Cr.Cir.Cell>}:
+  Equal.trans(List<&2, Cr.Cir.Cell>, CgCells(ds), CgS.Result.cells(Cg.Cg.compile(ds)), cells, CgCells.eq(ds), ec)
 
 # Codegen-aware machine state invariant (mirrors R.MInv with SS.CgH)
 def CgMInv(+x: Hp.Cx, +meta: Mc.Img.Trie, +st: Cr.Cir.State, s: A.AS) -> Bool:
@@ -270,9 +330,9 @@ def cg.bodies.ok(
   +m: U32, +k: U32, +len: U32, +pg: U32, +lim: U32, +first: U32,
   +rd: {Bk.Book.read(p) == Some{ds} : Maybe<List<&2, Bk.Def>>},
   +small: {Mc.Img.small(p, 0) == True{} : Bool},
-  +s: {I.Start(CgS.Result.cells(Cg.Cg.compile(ds)), i, m, k, len, pg, lim, first) == True{} : Bool}
+  +s: {I.Start(CgCells(ds), i, m, k, len, pg, lim, first) == True{} : Bool}
 ) -> SL.sl.BodyOks(I.Cx.of(ds, k, first), Img.SI.meta(ds), SL.sl.extra(ds), SL.sl.reqs(ds)):
-  Wr.wr.bodies.ok(p, ds, i, m, k, len, pg, lim, first, rd, small, s)
+  Wr.wr.bodies.ok(p, ds, i, m, k, len, pg, lim, first, rd, small, cg.start.unf(ds, i, m, k, len, pg, lim, first, s))
 
 def cg.dispatch.ok(
   +p: List<&2, Word(8n)>, +ds: List<&2, Bk.Def>, +i: List<&2, Word(8n)>,
@@ -281,7 +341,8 @@ def cg.dispatch.ok(
   +small: {Mc.Img.small(p, 0) == True{} : Bool},
   +s: {I.Start(CgCells(ds), i, m, k, len, pg, lim, first) == True{} : Bool}
 ) -> SS.DispatchOk(I.Cx.of(ds, k, first), CgMeta(ds), CgExtra(ds), CgTrie(ds)):
-  SL.sl.dispatch.ok(p, ds, i, m, k, len, pg, lim, first, CgMeta(ds), cg.bodies.ok(p, ds, i, m, k, len, pg, lim, first, rd, small, s), rd, small, s)
+  SL.sl.dispatch.ok(p, ds, i, m, k, len, pg, lim, first, CgMeta(ds), cg.bodies.ok(p, ds, i, m, k, len, pg, lim, first, rd, small, s), rd, small,
+    cg.start.to(ds, SL.sl.cells(ds), i, m, k, len, pg, lim, first, cg.cells.sl(ds), s))
 
 # Obligation 2 (sem_image + routines/input): M.input establishes CgIn on CgCells/CgFuncs
 def cg.input.spec(
@@ -292,7 +353,15 @@ def cg.input.spec(
   +s: {I.Start(CgCells(ds), i, m, k, len, pg, lim, first) == True{} : Bool}
 ) -> Lg.Tot.with(CgFuncs(ds), Mc.M.input(), CgSt0(CgCells(ds), first, k, pg, lim, i),
   R.Input.budget(first, i), st => {CgIn(ds, i, k, first, st) == True{} : Bool}, Lg.No):
-  Img.cg.input.spec(p, ds, i, m, k, len, pg, lim, first, rd, small, s)
+  +RF = CgS.Result.funcs(Cg.Cg.compile(ds))
+  +RC = CgS.Result.cells(Cg.Cg.compile(ds))
+  %Equal.sym(List<&2, Cr.Cir.Func>, CgFuncs(ds), RF, CgFuncs.eq(ds)) : Lg.Tot.with(_, Mc.M.input(), CgSt0(CgCells(ds), first, k, pg, lim, i),
+    R.Input.budget(first, i), st => {Img.SI.CgIn(ds, i, k, first, st) == True{} : Bool}, Lg.No)
+  %Equal.sym(List<&2, Cr.Cir.Cell>, CgCells(ds), RC, CgCells.eq(ds)) : Lg.Tot.with(RF, Mc.M.input(), CgSt0(_, first, k, pg, lim, i),
+    R.Input.budget(first, i), st => {Img.SI.CgIn(ds, i, k, first, st) == True{} : Bool}, Lg.No)
+  %CgSt0.eq(RC, first, k, pg, lim, i) : Lg.Tot.with(RF, Mc.M.input(), _,
+    R.Input.budget(first, i), st => {Img.SI.CgIn(ds, i, k, first, st) == True{} : Bool}, Lg.No)
+  Img.cg.input.spec(p, ds, i, m, k, len, pg, lim, first, rd, small, cg.start.unf(ds, i, m, k, len, pg, lim, first, s))
 
 # Obligation 3 (sem_image + memory): M.input keeps cache <= 6144 and own cells <= Peak
 def cg.input.mem(
@@ -305,7 +374,16 @@ def cg.input.mem(
   +e: {Cr.Cir.exec.with(f, CgFuncs(ds), Mc.M.input(), CgSt0(CgCells(ds), first, k, pg, lim, i)) == Cr.Cir.Out.next{st} : Cr.Cir.Out}
 ) -> {Nat.is_le(Me.Stat(R.Mode0(st)), 6144n) &&
   Nat.is_le(Me.Mem.cells(R.Mode0(st)), Me.Peak(ds, Me.Stat(R.Mode0(st)), Pg.Program.largest(p, i, n))) == True{} : Bool}:
-  Img.cg.input.mem(p, ds, i, m, k, len, pg, lim, first, n, rd, small, s, f, st, e)
+  +RF = CgS.Result.funcs(Cg.Cg.compile(ds))
+  +RC = CgS.Result.cells(Cg.Cg.compile(ds))
+  +e1 = {(%CgFuncs.eq(ds) : {Cr.Cir.exec.with(f, _, Mc.M.input(), CgSt0(CgCells(ds), first, k, pg, lim, i)) == Cr.Cir.Out.next{st} : Cr.Cir.Out}; e) :
+    {Cr.Cir.exec.with(f, RF, Mc.M.input(), CgSt0(CgCells(ds), first, k, pg, lim, i)) == Cr.Cir.Out.next{st} : Cr.Cir.Out}}
+  +e2 = {(%CgCells.eq(ds) : {Cr.Cir.exec.with(f, RF, Mc.M.input(), CgSt0(_, first, k, pg, lim, i)) == Cr.Cir.Out.next{st} : Cr.Cir.Out}; e1) :
+    {Cr.Cir.exec.with(f, RF, Mc.M.input(), CgSt0(RC, first, k, pg, lim, i)) == Cr.Cir.Out.next{st} : Cr.Cir.Out}}
+  +e3 = {(%Equal.sym(Cr.Cir.State, I.St0(Mc.Mach.regs(), RC, first, k, pg, lim, i), CgSt0(RC, first, k, pg, lim, i), CgSt0.eq(RC, first, k, pg, lim, i)) :
+      {Cr.Cir.exec.with(f, RF, Mc.M.input(), _) == Cr.Cir.Out.next{st} : Cr.Cir.Out}; e2) :
+    {Cr.Cir.exec.with(f, RF, Mc.M.input(), I.St0(Mc.Mach.regs(), RC, first, k, pg, lim, i)) == Cr.Cir.Out.next{st} : Cr.Cir.Out}}
+  Img.cg.input.mem(p, ds, i, m, k, len, pg, lim, first, n, rd, small, cg.start.unf(ds, i, m, k, len, pg, lim, first, s), f, st, e3)
 
 # =============================================================================
 # 3. Basic Nat / Bool / CSteps / Eval / TermBound / Eval.stuck Proofs
@@ -1602,7 +1680,7 @@ def cg.round.disp(
   tb: SS.TermBound(ds, A.AS.term(s), SS.Bound.fin{kk, S, cap}),
   +hpk: {Nat.is_le(Me.Peak(ds, 6144n, S), cap) == True{} : Bool}
 ) -> Mv.Dispatch(CgExtra(ds), I.Cx.of(ds, k, first), s, cap):
-  RD.rdp.round_disp(p, ds, i, m, k, len, pg, lim, first, rd, small, hs, hd, s, kk, S, cap, ok, tb, hpk)
+  RD.rdp.round_disp(p, ds, i, m, k, len, pg, lim, first, rd, small, cg.start.unf(ds, i, m, k, len, pg, lim, first, hs), hd, s, kk, S, cap, ok, tb, hpk)
 
 # The per-fuel dispatch premise of round_any on a codegen state (open: agent
 # disp, sem_round_disp.bend)
@@ -1616,7 +1694,7 @@ def cg.round.dispa(
   +s: A.AS,
   +ok: {A.AS.ok0(ds, s) == True{} : Bool}
 ) -> RA.ra.DispatchA(CgExtra(ds), I.Cx.of(ds, k, first), s):
-  RD.rdp.round_dispa(p, ds, i, m, k, len, pg, lim, first, rd, small, hs, hd, s, ok)
+  RD.rdp.round_dispa(p, ds, i, m, k, len, pg, lim, first, rd, small, cg.start.unf(ds, i, m, k, len, pg, lim, first, hs), hd, s, ok)
 
 # The per-fuel VM round on a codegen state (Bound.any)
 def cg.round.any(
@@ -1653,6 +1731,8 @@ def cg.funcs.done(
       {==}
 
 def cg.funcs.eq(+ds: List<&2, Bk.Def>) -> {CgFuncs(ds) == R.Funcs(CgExtra(ds)) : List<&2, Cr.Cir.Func>}:
+  %Equal.sym(List<&2, Cr.Cir.Func>, CgFuncs(ds), CgS.Result.funcs(Cg.Cg.compile(ds)), CgFuncs.eq(ds)) :
+    {_ == R.Funcs(CgExtra(ds)) : List<&2, Cr.Cir.Func>}
   %Equal.sym(Cg.Cg.Result, Cg.Cg.compile(ds),
     Cg.Cg.compile.done(ds, Hp.CgMeta.es(ds), Hp.CgMeta.ids(ds), Hp.CgMeta.refs(ds), Hp.CgMeta.accum(ds)), Hp.CgMeta.compile.eq(ds)) :
     {CgS.Result.funcs(_) == R.Funcs(CgExtra(ds)) : List<&2, Cr.Cir.Func>}
@@ -1711,7 +1791,11 @@ def cg.encode_len.eq(+ds: List<&2, Bk.Def>) ->
     cg.encode_len.count(c1, 0),
     Equal.trans(U32, CgCount(List.length(&2, Cr.Cir.Cell, c1), 0), CgCount(List.length(&2, Cr.Cir.Cell, c2), 0),
       Cr.Wasm.encode.len(Cr.Cir.Cell, c2),
-      Equal.cong(Nat, U32, z => CgCount(z, 0), List.length(&2, Cr.Cir.Cell, c1), List.length(&2, Cr.Cir.Cell, c2), CgP.cg.cells.len(ds)),
+      Equal.cong(Nat, U32, z => CgCount(z, 0), List.length(&2, Cr.Cir.Cell, c1), List.length(&2, Cr.Cir.Cell, c2),
+        Equal.trans(Nat, List.length(&2, Cr.Cir.Cell, c1), List.length(&2, Cr.Cir.Cell, CgS.Result.cells(Cg.Cg.compile(ds))),
+          List.length(&2, Cr.Cir.Cell, c2),
+          Equal.cong(List<&2, Cr.Cir.Cell>, Nat, z => List.length(&2, Cr.Cir.Cell, z), c1, CgS.Result.cells(Cg.Cg.compile(ds)), CgCells.eq(ds)),
+          CgP.cg.cells.len(ds))),
       Equal.sym(U32, Cr.Wasm.encode.len(Cr.Cir.Cell, c2), CgCount(List.length(&2, Cr.Cir.Cell, c2), 0), cg.encode_len.count(c2, 0))))
 
 def cg.start.of(
@@ -3291,14 +3375,14 @@ def cg.safe.proof(
       cg.res.on(n, Mc.Mach.code(), Mc.Mach.regs(), funcs, cells, i, m, x => {x != Wa.Wasm.Outcome.trap{} : Wa.Wasm.Outcome},
         e => (%e : CgNt(_); Unit{}),
         +k => +len => +pg => +lim => +first => +s => (
-          +s0 = {(%Equal.sym(List<&2, Cr.Cir.Cell>, CgCells(ds), cells, ec) : {I.Start(_, i, m, k, len, pg, lim, first) == True{} : Bool}; s) :
+          +s0 = {(%Equal.sym(List<&2, Cr.Cir.Cell>, CgCells(ds), cells, cg.ec(ds, cells, ec)) : {I.Start(_, i, m, k, len, pg, lim, first) == True{} : Bool}; s) :
             {I.Start(CgCells(ds), i, m, k, len, pg, lim, first) == True{} : Bool}}
           hp0 = cg.run.post(n, p, ds, i, m, k, len, pg, lim, first, rd, small, s0)
-          hp1 = {(%ef : CgPs(Cr.Cir.exec.with(n, _, Mc.Mach.code(), CgSt0(CgCells(ds), first, k, pg, lim, i)),
+          hp1 = {(%cg.ef(ds, funcs, ef) : CgPs(Cr.Cir.exec.with(n, _, Mc.Mach.code(), CgSt0(CgCells(ds), first, k, pg, lim, i)),
             q => st2 => CgHE(ds, Pg.Program.start(i), q, st2)); hp0) :
             CgPs(Cr.Cir.exec.with(n, funcs, Mc.Mach.code(), CgSt0(CgCells(ds), first, k, pg, lim, i)),
               q => st2 => CgHE(ds, Pg.Program.start(i), q, st2))}
-          hp = {(%ec : CgPs(Cr.Cir.exec.with(n, funcs, Mc.Mach.code(), CgSt0(_, first, k, pg, lim, i)),
+          hp = {(%cg.ec(ds, cells, ec) : CgPs(Cr.Cir.exec.with(n, funcs, Mc.Mach.code(), CgSt0(_, first, k, pg, lim, i)),
             q => st2 => CgHE(ds, Pg.Program.start(i), q, st2)); hp1) :
             CgPs(Cr.Cir.exec.with(n, funcs, Mc.Mach.code(), CgSt0(cells, first, k, pg, lim, i)),
               q => st2 => CgHE(ds, Pg.Program.start(i), q, st2))}
@@ -3321,14 +3405,14 @@ def cg.sound.proof(
         e2 => Empty.absurd(&k:Nat -> {Pg.Program.result(ds, El.Eval.steps(k, ds, Pg.Program.start(i))) == Some{o} : Maybe<&2, List<&2, Word(8n)>>},
           (%e2 : CgNr(_); Unit{})),
         +k => +len => +pg => +lim => +first => +s => e2 => (
-          +s0 = {(%Equal.sym(List<&2, Cr.Cir.Cell>, CgCells(ds), cells, ec) : {I.Start(_, i, m, k, len, pg, lim, first) == True{} : Bool}; s) :
+          +s0 = {(%Equal.sym(List<&2, Cr.Cir.Cell>, CgCells(ds), cells, cg.ec(ds, cells, ec)) : {I.Start(_, i, m, k, len, pg, lim, first) == True{} : Bool}; s) :
             {I.Start(CgCells(ds), i, m, k, len, pg, lim, first) == True{} : Bool}}
           hp0 = cg.run.post(n, p, ds, i, m, k, len, pg, lim, first, rd, small, s0)
-          hp1 = {(%ef : CgPs(Cr.Cir.exec.with(n, _, Mc.Mach.code(), CgSt0(CgCells(ds), first, k, pg, lim, i)),
+          hp1 = {(%cg.ef(ds, funcs, ef) : CgPs(Cr.Cir.exec.with(n, _, Mc.Mach.code(), CgSt0(CgCells(ds), first, k, pg, lim, i)),
             q => st2 => CgHE(ds, Pg.Program.start(i), q, st2)); hp0) :
             CgPs(Cr.Cir.exec.with(n, funcs, Mc.Mach.code(), CgSt0(CgCells(ds), first, k, pg, lim, i)),
               q => st2 => CgHE(ds, Pg.Program.start(i), q, st2))}
-          hp = {(%ec : CgPs(Cr.Cir.exec.with(n, funcs, Mc.Mach.code(), CgSt0(_, first, k, pg, lim, i)),
+          hp = {(%cg.ec(ds, cells, ec) : CgPs(Cr.Cir.exec.with(n, funcs, Mc.Mach.code(), CgSt0(_, first, k, pg, lim, i)),
             q => st2 => CgHE(ds, Pg.Program.start(i), q, st2)); hp1) :
             CgPs(Cr.Cir.exec.with(n, funcs, Mc.Mach.code(), CgSt0(cells, first, k, pg, lim, i)),
               q => st2 => CgHE(ds, Pg.Program.start(i), q, st2))}
@@ -3348,9 +3432,9 @@ def cg.complete.proof(
         x => Or({x == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome}, {x == Wa.Wasm.Outcome.out_of_memory{} : Wa.Wasm.Outcome}),
         Inr{{==}},
         +k => +len => +pg => +lim => +first => +s => (
-          +s0 = {(%Equal.sym(List<&2, Cr.Cir.Cell>, CgCells(ds), cells, ec) : {I.Start(_, i, m, k, len, pg, lim, first) == True{} : Bool}; s) :
+          +s0 = {(%Equal.sym(List<&2, Cr.Cir.Cell>, CgCells(ds), cells, cg.ec(ds, cells, ec)) : {I.Start(_, i, m, k, len, pg, lim, first) == True{} : Bool}; s) :
             {I.Start(CgCells(ds), i, m, k, len, pg, lim, first) == True{} : Bool}}
-          cg.comp.wrap(ds, funcs, cells, i, o, k, pg, lim, first, ef, ec,
+          cg.comp.wrap(ds, funcs, cells, i, o, k, pg, lim, first, cg.ef(ds, funcs, ef), cg.ec(ds, cells, ec),
             cg.run.done(kk, p, ds, i, m, o, k, len, pg, lim, first, rd, small, s0, e)))))
 
 def cg.memory.proof(
@@ -3363,9 +3447,9 @@ def cg.memory.proof(
   cg.res.split.ex(Cg.Cg.compile(ds), i, m, x => {x == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome},
     +funcs => +cells => +ef => +ec =>
       cg.rok.ex(Mc.Mach.code(), Mc.Mach.regs(), funcs, cells, i, m, x => {x == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome},
-        (%ec : {Me.Start.ok(_, i, m) == True{} : Bool}; cg.start.ok(p, ds, i, m, kk, rd, big)),
+        (%cg.ec(ds, cells, ec) : {Me.Start.ok(_, i, m) == True{} : Bool}; cg.start.ok(p, ds, i, m, kk, rd, big)),
         +k => +len => +pg => +lim => +first => +s => (
-          +s0 = {(%Equal.sym(List<&2, Cr.Cir.Cell>, CgCells(ds), cells, ec) : {I.Start(_, i, m, k, len, pg, lim, first) == True{} : Bool}; s) :
+          +s0 = {(%Equal.sym(List<&2, Cr.Cir.Cell>, CgCells(ds), cells, cg.ec(ds, cells, ec)) : {I.Start(_, i, m, k, len, pg, lim, first) == True{} : Bool}; s) :
             {I.Start(CgCells(ds), i, m, k, len, pg, lim, first) == True{} : Bool}}
-          cg.memo.wrap(ds, funcs, cells, i, o, k, pg, lim, first, ef, ec,
+          cg.memo.wrap(ds, funcs, cells, i, o, k, pg, lim, first, cg.ef(ds, funcs, ef), cg.ec(ds, cells, ec),
             cg.run.mem(kk, p, ds, i, m, o, k, len, pg, lim, first, rd, small, s0, e, big)))))
