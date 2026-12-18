@@ -10180,6 +10180,12 @@ def rt.u.node_word(+x: Hp.Cx, +st2: Cr.Cir.State, +n: U32, +w: U32, +v: U32,
       rt.u.v_is_of(Hp.V.tm(1n+p, x, m, n, 0n), t, htm), rt.u.v_rc_leaf(p, m, n, 0n, htg0, hmk))) : {Hp.V.held.at(x, st2, n, 0n, t) == True{} : Bool}}
   K.bool.and_i(Hp.V.held.at(x, st2, n, 0n, t), R.Cells.is_eq([], Hp.Ptrs(m, n)), hheld, hptrs)
 
+# a kept Some is the check's pick; stated at an abstract t, so that a use at a
+# concrete term (Hp.V.u32(k), Hp.V.nat(..)) does not evaluate Hp.V.chk on it
+def rt.keep.pick(+x: Hp.Cx, +m: Cr.Cir.Cells, +c: U32, +d: Nat, +t: Bk.Term) ->
+  {Bool.pick(Maybe<&2, Bk.Term>, Hp.V.chk(x, m, c, d, t), Some{t}, None{}) == Hp.V.keep(False{}, Some{t}, x, m, c, d) : Maybe<&2, Bk.Term>}:
+  {==}
+
 def rt.u.node_nat.tm(+p: Nat, +x: Hp.Cx, +m: Cr.Cir.Cells, +n: U32, +k: U32,
   +hn0: {U32.is_zero(n) == False{} : Bool},
   +h0: {Hp.Fd(0n, m, n) == Mc.M.h.nat() : U32},
@@ -10195,6 +10201,8 @@ def rt.u.node_nat.tm(+p: Nat, +x: Hp.Cx, +m: Cr.Cir.Cells, +n: U32, +k: U32,
         {Hp.V.keep(False{}, Hp.V.build(U32.to_nat(U32.and(_, 63)), x, m, n, 0n, Hp.V.quan(U32.and(U32.shrn(_, 6n), 3)), e => None{}, e => None{}, tg => d1 => d2 => k => None{}), x, m, n, 0n) == Some{t} : Maybe<&2, Bk.Term>}
       %Equal.sym(U32, Hp.Fd(2n, m, n), k, h2) :
         {Hp.V.keep(False{}, Some{Hp.V.nat(U32.to_nat(_))}, x, m, n, 0n) == Some{t} : Maybe<&2, Bk.Term>}
+      %rt.keep.pick(x, m, n, 0n, t) :
+        {_ == Some{t} : Maybe<&2, Bk.Term>}
       %Equal.sym(Bool, Hp.V.chk(x, m, n, 0n, t), True{}, hchk) :
         {Bool.pick(Maybe<&2, Bk.Term>, _, Some{t}, None{}) == Some{t} : Maybe<&2, Bk.Term>}
       {==}
@@ -10210,6 +10218,8 @@ def rt.u.node_nat.tm(+p: Nat, +x: Hp.Cx, +m: Cr.Cir.Cells, +n: U32, +k: U32,
           tg => d1 => d2 => k => Hp.V.aux(m, Hp.Fd(3n, m, n), tg, Hp.V.tm(f2, x, m, Hp.Fd(2n, m, Hp.Fd(3n, m, n)), d1), Hp.V.tm(f2, x, m, Hp.Fd(3n, m, Hp.Fd(3n, m, n)), d2), k)), x, m, n, 0n) == Some{t} : Maybe<&2, Bk.Term>}
       %Equal.sym(U32, Hp.Fd(2n, m, n), k, h2) :
         {Hp.V.keep(False{}, Some{Hp.V.nat(U32.to_nat(_))}, x, m, n, 0n) == Some{t} : Maybe<&2, Bk.Term>}
+      %rt.keep.pick(x, m, n, 0n, t) :
+        {_ == Some{t} : Maybe<&2, Bk.Term>}
       %Equal.sym(Bool, Hp.V.chk(x, m, n, 0n, t), True{}, hchk) :
         {Bool.pick(Maybe<&2, Bk.Term>, _, Some{t}, None{}) == Some{t} : Maybe<&2, Bk.Term>}
       {==}
@@ -10296,6 +10306,8 @@ def rt.tp.node_u32.tm(+p: Nat, +x: Hp.Cx, +m: Cr.Cir.Cells, +n: U32, +k: U32,
         {Hp.V.keep(False{}, Hp.V.build(U32.to_nat(U32.and(_, 63)), x, m, n, 0n, Hp.V.quan(U32.and(U32.shrn(_, 6n), 3)), e => None{}, e => None{}, tg => d1 => d2 => k => None{}), x, m, n, 0n) == Some{t} : Maybe<&2, Bk.Term>}
       %Equal.sym(U32, Hp.Fd(2n, m, n), k, h2) :
         {Hp.V.keep(False{}, Some{Hp.V.u32(_)}, x, m, n, 0n) == Some{t} : Maybe<&2, Bk.Term>}
+      %rt.keep.pick(x, m, n, 0n, t) :
+        {_ == Some{t} : Maybe<&2, Bk.Term>}
       %Equal.sym(Bool, Hp.V.chk(x, m, n, 0n, t), True{}, hchk) :
         {Bool.pick(Maybe<&2, Bk.Term>, _, Some{t}, None{}) == Some{t} : Maybe<&2, Bk.Term>}
       {==}
@@ -10311,6 +10323,8 @@ def rt.tp.node_u32.tm(+p: Nat, +x: Hp.Cx, +m: Cr.Cir.Cells, +n: U32, +k: U32,
           tg => d1 => d2 => k => Hp.V.aux(m, Hp.Fd(3n, m, n), tg, Hp.V.tm(f2, x, m, Hp.Fd(2n, m, Hp.Fd(3n, m, n)), d1), Hp.V.tm(f2, x, m, Hp.Fd(3n, m, Hp.Fd(3n, m, n)), d2), k)), x, m, n, 0n) == Some{t} : Maybe<&2, Bk.Term>}
       %Equal.sym(U32, Hp.Fd(2n, m, n), k, h2) :
         {Hp.V.keep(False{}, Some{Hp.V.u32(_)}, x, m, n, 0n) == Some{t} : Maybe<&2, Bk.Term>}
+      %rt.keep.pick(x, m, n, 0n, t) :
+        {_ == Some{t} : Maybe<&2, Bk.Term>}
       %Equal.sym(Bool, Hp.V.chk(x, m, n, 0n, t), True{}, hchk) :
         {Bool.pick(Maybe<&2, Bk.Term>, _, Some{t}, None{}) == Some{t} : Maybe<&2, Bk.Term>}
       {==}
