@@ -2493,13 +2493,13 @@ def tg1a.case.bind_nat_rem(
   +r: Nat,
   +sub: U32,
   +body: Bk.Term,
-  ih: STM.STM.IH<x, meta, extra, nregs, ctx, sbody, f>
+  ih: STM.STM.IH<x, meta, extra, nregs, ctx, sbody, f>, ih2: STM.STM.IH<x, meta, extra, nregs, ctx, sbody, f>
 ) -> STM.stm.TaskOk(x, meta, extra, nregs, ctx, sbody, env, scruts, owned, next_p, nr, Cg.Cg.TTask.bind{q, Cg.Cg.Scrut.nat_rem{r, sub}, body},
     Cg.Cg.tree(1n+f, ctx, env, scruts, owned, next_p, nr, Cg.Cg.TTask.bind{q, Cg.Cg.Scrut.nat_rem{r, sub}, body})):
   match ih:
     case STM.STM.IH{fn}:
       tg1a.nr.top(U32.is_zero(sub), x, meta, extra, nregs, ctx, sbody, fx, env, scruts, owned, next_p, nr, f, q, r, sub, {==}, body,
-        STM.STM.IH{fn}, fn(Con{r, env}, scruts, owned, next_p, nr, Cg.Cg.TTask.tree{body}))
+        ih2, fn(Con{r, env}, scruts, owned, next_p, nr, Cg.Cg.TTask.tree{body}))
 
 def tg1a.case.bind_unit(
   +x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +nregs: Nat, +ctx: Cg.Cg.Ctx, +sbody: Bk.Term,

@@ -720,7 +720,7 @@ def tg2m.sc(
   +x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +nregs: Nat, +ctx: Cg.Cg.Ctx, +sbody: Bk.Term,
   +fx: STM.STM.Fx<x, meta, extra, ctx, sbody>, +f: Nat,
   +env: List<&2, Nat>, scruts: List<&2, Cg.Cg.Scrut>, +owned: List<&2, Nat>, +next_p: Nat, +nr: Nat,
-  +mk: List<&2, Word(8n)>, +h: Bk.Term, +m: Bk.Term, ih: STM.STM.IH<x, meta, extra, nregs, ctx, sbody, f>
+  +mk: List<&2, Word(8n)>, +h: Bk.Term, +m: Bk.Term, ih: STM.STM.IH<x, meta, extra, nregs, ctx, sbody, f>, ih2: STM.STM.IH<x, meta, extra, nregs, ctx, sbody, f>
 ) -> STM.stm.TaskOk(x, meta, extra, nregs, ctx, sbody, env, scruts, owned, next_p, nr, Cg.Cg.TTask.tree{Bk.Term.Mat{mk, h, m}},
     Cg.Cg.tree(1n+f, ctx, env, scruts, owned, next_p, nr, Cg.Cg.TTask.tree{Bk.Term.Mat{mk, h, m}})):
   match scruts:
@@ -728,9 +728,9 @@ def tg2m.sc(
       Unit{}
     case Con{Cg.Cg.Scrut.unit{}, +rest}:
       tg2m.unit_b(x, meta, extra, nregs, ctx, sbody, env, rest, owned, next_p, nr, fx, mk, h, m, U32.is_eq(Mc.Img.trie.find(Cg.Cg.ctx.ids(ctx), mk), Mc.N.unit()), {==},
-        Cg.Cg.tres.out(Cg.Cg.tree(f, ctx, env, rest, owned, next_p, nr, Cg.Cg.TTask.tree{h})), Cg.Cg.tres.out(Cg.Cg.tree(f, ctx, env, Con{Cg.Cg.Scrut.unit{}, rest}, owned, next_p, nr, Cg.Cg.TTask.tree{m})), G2.tg2.ihf(x, meta, extra, nregs, ctx, sbody, f, ih, env, rest, owned, next_p, nr, Cg.Cg.TTask.tree{h}), G2.tg2.ihf(x, meta, extra, nregs, ctx, sbody, f, ih, env, Con{Cg.Cg.Scrut.unit{}, rest}, owned, next_p, nr, Cg.Cg.TTask.tree{m}))
+        Cg.Cg.tres.out(Cg.Cg.tree(f, ctx, env, rest, owned, next_p, nr, Cg.Cg.TTask.tree{h})), Cg.Cg.tres.out(Cg.Cg.tree(f, ctx, env, Con{Cg.Cg.Scrut.unit{}, rest}, owned, next_p, nr, Cg.Cg.TTask.tree{m})), G2.tg2.ihf(x, meta, extra, nregs, ctx, sbody, f, ih, env, rest, owned, next_p, nr, Cg.Cg.TTask.tree{h}), G2.tg2.ihf(x, meta, extra, nregs, ctx, sbody, f, ih2, env, Con{Cg.Cg.Scrut.unit{}, rest}, owned, next_p, nr, Cg.Cg.TTask.tree{m}))
     case Con{Cg.Cg.Scrut.cell{+r}, +rest}:
-      tg2m.cell(x, meta, extra, nregs, ctx, sbody, env, rest, owned, next_p, nr, fx, r, mk, h, m, Cg.Cg.tres.out(Cg.Cg.tree(f, ctx, env, rest, owned, next_p, nr, Cg.Cg.TTask.tree{h})), Cg.Cg.tres.out(Cg.Cg.tree(f, ctx, env, Con{Cg.Cg.Scrut.cell{r}, rest}, owned, next_p, nr, Cg.Cg.TTask.tree{m})), G2.tg2.ihf(x, meta, extra, nregs, ctx, sbody, f, ih, env, rest, owned, next_p, nr, Cg.Cg.TTask.tree{h}), G2.tg2.ihf(x, meta, extra, nregs, ctx, sbody, f, ih, env, Con{Cg.Cg.Scrut.cell{r}, rest}, owned, next_p, nr, Cg.Cg.TTask.tree{m}))
+      tg2m.cell(x, meta, extra, nregs, ctx, sbody, env, rest, owned, next_p, nr, fx, r, mk, h, m, Cg.Cg.tres.out(Cg.Cg.tree(f, ctx, env, rest, owned, next_p, nr, Cg.Cg.TTask.tree{h})), Cg.Cg.tres.out(Cg.Cg.tree(f, ctx, env, Con{Cg.Cg.Scrut.cell{r}, rest}, owned, next_p, nr, Cg.Cg.TTask.tree{m})), G2.tg2.ihf(x, meta, extra, nregs, ctx, sbody, f, ih, env, rest, owned, next_p, nr, Cg.Cg.TTask.tree{h}), G2.tg2.ihf(x, meta, extra, nregs, ctx, sbody, f, ih2, env, Con{Cg.Cg.Scrut.cell{r}, rest}, owned, next_p, nr, Cg.Cg.TTask.tree{m}))
     case Con{Cg.Cg.Scrut.nat_rem{+a, +b}, +rest}:
       tg2m.bail(x, meta, extra, nregs, ctx, sbody, env, Con{Cg.Cg.Scrut.nat_rem{a, b}, rest}, owned, next_p, nr, fx, Bk.Term.Mat{mk, h, m})
     case Con{Cg.Cg.Scrut.con_tail{+a}, +rest}:
@@ -749,7 +749,7 @@ def tg2.case.mat(
   +mk: List<&2, Word(8n)>,
   +h: Bk.Term,
   +m: Bk.Term,
-  ih: STM.STM.IH<x, meta, extra, nregs, ctx, sbody, f>
+  ih: STM.STM.IH<x, meta, extra, nregs, ctx, sbody, f>, ih2: STM.STM.IH<x, meta, extra, nregs, ctx, sbody, f>
 ) -> STM.stm.TaskOk(x, meta, extra, nregs, ctx, sbody, env, scruts, owned, next_p, nr, Cg.Cg.TTask.tree{Bk.Term.Mat{mk, h, m}},
     Cg.Cg.tree(1n+f, ctx, env, scruts, owned, next_p, nr, Cg.Cg.TTask.tree{Bk.Term.Mat{mk, h, m}})):
-  tg2m.sc(x, meta, extra, nregs, ctx, sbody, fx, f, env, scruts, owned, next_p, nr, mk, h, m, ih)
+  tg2m.sc(x, meta, extra, nregs, ctx, sbody, fx, f, env, scruts, owned, next_p, nr, mk, h, m, ih, ih2)

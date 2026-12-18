@@ -84,11 +84,11 @@ def tgo.other(
   +env: List<&2, Nat>, +scruts: List<&2, Cg.Cg.Scrut>, +owned: List<&2, Nat>, +next_p: Nat, +nr: Nat,
   +r: Nat,
   +body: Bk.Term,
-  ih: STM.STM.IH<x, meta, extra, nregs, ctx, sbody, f>
+  ih: STM.STM.IH<x, meta, extra, nregs, ctx, sbody, f>, ih2: STM.STM.IH<x, meta, extra, nregs, ctx, sbody, f>, ih3: STM.STM.IH<x, meta, extra, nregs, ctx, sbody, f>
 ) -> G3.tg3.G(x, meta, extra, nregs, ctx, sbody, f, env, scruts, owned, next_p, nr, r, body, None{}):
   match body:
     case Bk.Term.Mat{+mk, +mh, +mm}:
-      G3M.tg3m.mat(x, meta, extra, nregs, ctx, sbody, fx, f, env, scruts, owned, next_p, nr, r, mk, mh, mm, ih)
+      G3M.tg3m.mat(x, meta, extra, nregs, ctx, sbody, fx, f, env, scruts, owned, next_p, nr, r, mk, mh, mm, ih, ih2, ih3)
     case Bk.Term.Var{+z}:
       tgo.plain(x, meta, extra, nregs, ctx, sbody, fx, f, env, scruts, owned, next_p, nr, r, Bk.Term.Var{z}, ih)
     case Bk.Term.Ref{+z}:
@@ -132,15 +132,15 @@ def tgo.split(
   +env: List<&2, Nat>, +scruts: List<&2, Cg.Cg.Scrut>, +owned: List<&2, Nat>, +next_p: Nat, +nr: Nat,
   +r: Nat,
   +body: Bk.Term,
-  ih: STM.STM.IH<x, meta, extra, nregs, ctx, sbody, f>,
+  ih: STM.STM.IH<x, meta, extra, nregs, ctx, sbody, f>, ih2: STM.STM.IH<x, meta, extra, nregs, ctx, sbody, f>, ih3: STM.STM.IH<x, meta, extra, nregs, ctx, sbody, f>,
   m: Maybe<&2, Cg.Cg.NatMatch>,
   +hm: {Cg.Cg.peel_nat(16n, Bk.Term.Prj{body}, 0n, Nil{}) == m : Maybe<&2, Cg.Cg.NatMatch>}
 ) -> G3.tg3.G(x, meta, extra, nregs, ctx, sbody, f, env, scruts, owned, next_p, nr, r, body, m):
   match m:
     case Some{+nm}:
-      G3N.tg3n.nat(x, meta, extra, nregs, ctx, sbody, fx, f, env, scruts, owned, next_p, nr, r, body, ih, nm, hm)
+      G3N.tg3n.nat(x, meta, extra, nregs, ctx, sbody, fx, f, env, scruts, owned, next_p, nr, r, body, ih, ih2, nm, hm)
     case None{}:
-      tgo.other(x, meta, extra, nregs, ctx, sbody, fx, f, env, scruts, owned, next_p, nr, r, body, ih)
+      tgo.other(x, meta, extra, nregs, ctx, sbody, fx, f, env, scruts, owned, next_p, nr, r, body, ih, ih2, ih3)
 
 # the case (same statement as STM.stm.case.prj_cell)
 def tgo.case.prj_cell(
@@ -149,10 +149,10 @@ def tgo.case.prj_cell(
   +env: List<&2, Nat>, +scruts: List<&2, Cg.Cg.Scrut>, +owned: List<&2, Nat>, +next_p: Nat, +nr: Nat,
   +r: Nat,
   +body: Bk.Term,
-  ih: STM.STM.IH<x, meta, extra, nregs, ctx, sbody, f>
+  ih: STM.STM.IH<x, meta, extra, nregs, ctx, sbody, f>, ih2: STM.STM.IH<x, meta, extra, nregs, ctx, sbody, f>, ih3: STM.STM.IH<x, meta, extra, nregs, ctx, sbody, f>
 ) -> STM.stm.TaskOk(x, meta, extra, nregs, ctx, sbody, env, scruts, owned, next_p, nr, Cg.Cg.TTask.prj{Cg.Cg.Scrut.cell{r}, body},
     Cg.Cg.tree(1n+f, ctx, env, scruts, owned, next_p, nr, Cg.Cg.TTask.prj{Cg.Cg.Scrut.cell{r}, body})):
-  tgo.split(x, meta, extra, nregs, ctx, sbody, fx, f, env, scruts, owned, next_p, nr, r, body, ih, Cg.Cg.peel_nat(16n, Bk.Term.Prj{body}, 0n, Nil{}), {==})
+  tgo.split(x, meta, extra, nregs, ctx, sbody, fx, f, env, scruts, owned, next_p, nr, r, body, ih, ih2, ih3, Cg.Cg.peel_nat(16n, Bk.Term.Prj{body}, 0n, Nil{}), {==})
 
 def tgo.go(
   +fuel: Nat, +x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +nregs: Nat, +ctx: Cg.Cg.Ctx, +sbody: Bk.Term,
@@ -174,15 +174,15 @@ def tgo.go(
     case 1n+f Cg.Cg.TTask.nat_arms{Nil{}}:
       Unit{}
     case 1n+f Cg.Cg.TTask.nat_arms{Con{+arm, +rest}}:
-      G2.tg2.case.nat_arms_cons(x, meta, extra, nregs, ctx, sbody, fx, f, env, scruts, owned, next_p, nr, arm, rest, STM.STM.IH{e2 => s2 => o2 => n2 => r2 => t2 => tgo.go(f, x, meta, extra, nregs, ctx, sbody, fx, e2, s2, o2, n2, r2, t2)})
+      G2.tg2.case.nat_arms_cons(x, meta, extra, nregs, ctx, sbody, fx, f, env, scruts, owned, next_p, nr, arm, rest, STM.STM.IH{e2 => s2 => o2 => n2 => r2 => t2 => tgo.go(f, x, meta, extra, nregs, ctx, sbody, fx, e2, s2, o2, n2, r2, t2)}, STM.STM.IH{e2 => s2 => o2 => n2 => r2 => t2 => tgo.go(f, x, meta, extra, nregs, ctx, sbody, fx, e2, s2, o2, n2, r2, t2)})
     case 1n+f Cg.Cg.TTask.mat_chain{+rlab, +rpay, +rlid, +sm, Nil{}, +miss}:
       G2.tg2.case.mat_chain_nil(x, meta, extra, nregs, ctx, sbody, fx, f, env, scruts, owned, next_p, nr, rlab, rpay, rlid, sm, miss, STM.STM.IH{e2 => s2 => o2 => n2 => r2 => t2 => tgo.go(f, x, meta, extra, nregs, ctx, sbody, fx, e2, s2, o2, n2, r2, t2)})
     case 1n+f Cg.Cg.TTask.mat_chain{+rlab, +rpay, +rlid, +sm, Con{Cg.Cg.MatArm{+aid, +body}, +rest}, +miss}:
-      G2.tg2.case.mat_chain_cons(x, meta, extra, nregs, ctx, sbody, fx, f, env, scruts, owned, next_p, nr, rlab, rpay, rlid, sm, aid, body, rest, miss, STM.STM.IH{e2 => s2 => o2 => n2 => r2 => t2 => tgo.go(f, x, meta, extra, nregs, ctx, sbody, fx, e2, s2, o2, n2, r2, t2)})
+      G2.tg2.case.mat_chain_cons(x, meta, extra, nregs, ctx, sbody, fx, f, env, scruts, owned, next_p, nr, rlab, rpay, rlid, sm, aid, body, rest, miss, STM.STM.IH{e2 => s2 => o2 => n2 => r2 => t2 => tgo.go(f, x, meta, extra, nregs, ctx, sbody, fx, e2, s2, o2, n2, r2, t2)}, STM.STM.IH{e2 => s2 => o2 => n2 => r2 => t2 => tgo.go(f, x, meta, extra, nregs, ctx, sbody, fx, e2, s2, o2, n2, r2, t2)})
     case 1n+f Cg.Cg.TTask.bind{+q, Cg.Cg.Scrut.cell{+r}, +body}:
       G1A.tg1a.case.bind_cell(x, meta, extra, nregs, ctx, sbody, fx, f, env, scruts, owned, next_p, nr, q, r, body, STM.STM.IH{e2 => s2 => o2 => n2 => r2 => t2 => tgo.go(f, x, meta, extra, nregs, ctx, sbody, fx, e2, s2, o2, n2, r2, t2)})
     case 1n+f Cg.Cg.TTask.bind{+q, Cg.Cg.Scrut.nat_rem{+r, +sub}, +body}:
-      G1A.tg1a.case.bind_nat_rem(x, meta, extra, nregs, ctx, sbody, fx, f, env, scruts, owned, next_p, nr, q, r, sub, body, STM.STM.IH{e2 => s2 => o2 => n2 => r2 => t2 => tgo.go(f, x, meta, extra, nregs, ctx, sbody, fx, e2, s2, o2, n2, r2, t2)})
+      G1A.tg1a.case.bind_nat_rem(x, meta, extra, nregs, ctx, sbody, fx, f, env, scruts, owned, next_p, nr, q, r, sub, body, STM.STM.IH{e2 => s2 => o2 => n2 => r2 => t2 => tgo.go(f, x, meta, extra, nregs, ctx, sbody, fx, e2, s2, o2, n2, r2, t2)}, STM.STM.IH{e2 => s2 => o2 => n2 => r2 => t2 => tgo.go(f, x, meta, extra, nregs, ctx, sbody, fx, e2, s2, o2, n2, r2, t2)})
     case 1n+f Cg.Cg.TTask.bind{+q, Cg.Cg.Scrut.unit{}, +body}:
       G1A.tg1a.case.bind_unit(x, meta, extra, nregs, ctx, sbody, fx, f, env, scruts, owned, next_p, nr, q, body, STM.STM.IH{e2 => s2 => o2 => n2 => r2 => t2 => tgo.go(f, x, meta, extra, nregs, ctx, sbody, fx, e2, s2, o2, n2, r2, t2)})
     case 1n+f Cg.Cg.TTask.bind{+q, Cg.Cg.Scrut.con_tail{+rt}, +body}:
@@ -200,7 +200,7 @@ def tgo.go(
     case 1n+f Cg.Cg.TTask.prj{Cg.Cg.Scrut.word_tail{+r, +sh}, +body}:
       G1B.tg1b.case.prj_word_tail(x, meta, extra, nregs, ctx, sbody, fx, f, env, scruts, owned, next_p, nr, r, sh, body, STM.STM.IH{e2 => s2 => o2 => n2 => r2 => t2 => tgo.go(f, x, meta, extra, nregs, ctx, sbody, fx, e2, s2, o2, n2, r2, t2)})
     case 1n+f Cg.Cg.TTask.prj{Cg.Cg.Scrut.cell{+r}, +body}:
-      tgo.case.prj_cell(x, meta, extra, nregs, ctx, sbody, fx, f, env, scruts, owned, next_p, nr, r, body, STM.STM.IH{e2 => s2 => o2 => n2 => r2 => t2 => tgo.go(f, x, meta, extra, nregs, ctx, sbody, fx, e2, s2, o2, n2, r2, t2)})
+      tgo.case.prj_cell(x, meta, extra, nregs, ctx, sbody, fx, f, env, scruts, owned, next_p, nr, r, body, STM.STM.IH{e2 => s2 => o2 => n2 => r2 => t2 => tgo.go(f, x, meta, extra, nregs, ctx, sbody, fx, e2, s2, o2, n2, r2, t2)}, STM.STM.IH{e2 => s2 => o2 => n2 => r2 => t2 => tgo.go(f, x, meta, extra, nregs, ctx, sbody, fx, e2, s2, o2, n2, r2, t2)}, STM.STM.IH{e2 => s2 => o2 => n2 => r2 => t2 => tgo.go(f, x, meta, extra, nregs, ctx, sbody, fx, e2, s2, o2, n2, r2, t2)})
     case 1n+f Cg.Cg.TTask.prj{Cg.Cg.Scrut.nat_rem{+r, +sub}, +body}:
       G1B.tg1b.case.prj_nat_rem(x, meta, extra, nregs, ctx, sbody, fx, f, env, scruts, owned, next_p, nr, r, sub, body, STM.STM.IH{e2 => s2 => o2 => n2 => r2 => t2 => tgo.go(f, x, meta, extra, nregs, ctx, sbody, fx, e2, s2, o2, n2, r2, t2)})
     case 1n+f Cg.Cg.TTask.prj{Cg.Cg.Scrut.unit{}, +body}:
@@ -212,7 +212,7 @@ def tgo.go(
     case 1n+f Cg.Cg.TTask.tree{Bk.Term.Prj{+body}}:
       G1B.tg1b.case.prj(x, meta, extra, nregs, ctx, sbody, fx, f, env, scruts, owned, next_p, nr, body, STM.STM.IH{e2 => s2 => o2 => n2 => r2 => t2 => tgo.go(f, x, meta, extra, nregs, ctx, sbody, fx, e2, s2, o2, n2, r2, t2)})
     case 1n+f Cg.Cg.TTask.tree{Bk.Term.Mat{+mk, +h, +m}}:
-      G2M.tg2.case.mat(x, meta, extra, nregs, ctx, sbody, fx, f, env, scruts, owned, next_p, nr, mk, h, m, STM.STM.IH{e2 => s2 => o2 => n2 => r2 => t2 => tgo.go(f, x, meta, extra, nregs, ctx, sbody, fx, e2, s2, o2, n2, r2, t2)})
+      G2M.tg2.case.mat(x, meta, extra, nregs, ctx, sbody, fx, f, env, scruts, owned, next_p, nr, mk, h, m, STM.STM.IH{e2 => s2 => o2 => n2 => r2 => t2 => tgo.go(f, x, meta, extra, nregs, ctx, sbody, fx, e2, s2, o2, n2, r2, t2)}, STM.STM.IH{e2 => s2 => o2 => n2 => r2 => t2 => tgo.go(f, x, meta, extra, nregs, ctx, sbody, fx, e2, s2, o2, n2, r2, t2)})
     case 1n+f Cg.Cg.TTask.tree{Bk.Term.Efq{}}:
       G1B.tg1b.case.efq(x, meta, extra, nregs, ctx, sbody, fx, f, env, scruts, owned, next_p, nr, STM.STM.IH{e2 => s2 => o2 => n2 => r2 => t2 => tgo.go(f, x, meta, extra, nregs, ctx, sbody, fx, e2, s2, o2, n2, r2, t2)})
     case 1n+f Cg.Cg.TTask.tree{Bk.Term.Ann{+a, +aT}}:

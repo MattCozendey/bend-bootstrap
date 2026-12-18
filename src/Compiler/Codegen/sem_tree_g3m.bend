@@ -1026,7 +1026,7 @@ def tg3m.cw(
   +fx: STM.STM.Fx<x, meta, extra, ctx, sbody>, +f: Nat,
   +env: List<&2, Nat>, +scruts: List<&2, Cg.Cg.Scrut>, +owned: List<&2, Nat>, +next_p: Nat, +nr: Nat,
   +r: Nat, +mk: List<&2, Word(8n)>, +mh: Bk.Term, +mm: Bk.Term,
-  ih: STM.STM.IH<x, meta, extra, nregs, ctx, sbody, f>,
+  ih: STM.STM.IH<x, meta, extra, nregs, ctx, sbody, f>, ih2: STM.STM.IH<x, meta, extra, nregs, ctx, sbody, f>, ih3: STM.STM.IH<x, meta, extra, nregs, ctx, sbody, f>,
   +arms: List<&2, Cg.Cg.MatArm>, +miss: Bk.Term,
   +hcm: {Cg.Cg.collect_mats(Bk.Term.Mat{mk, mh, mm}, Cg.Cg.ctx.ids(ctx)) == Cg.Cg.Mats{arms, miss} : Cg.Cg.Mats},
   m1: Maybe<&2, Bk.Term>, m2: Maybe<&2, Bk.Term>, m3: Maybe<&2, Bk.Term>,
@@ -1060,17 +1060,17 @@ def tg3m.cw(
         Cg.Cg.tres.out(Cg.Cg.tree(f, ctx, env, scruts, owned, next_p, 3n+nr, Cg.Cg.TTask.mat_chain{nr, 1n+nr, 2n+nr, 1, arms, miss})),
         tg3m.ih_chain(x, meta, extra, nregs, ctx, sbody, f, ih, env, scruts, owned, next_p, nr, 1, arms, miss),
         Cg.Cg.tres.out(Cg.Cg.tree(f, ctx, env, Con{Cg.Cg.Scrut.con_pair{nr, 1n+nr}, scruts}, owned, next_p, 2n+nr, Cg.Cg.TTask.tree{bcon})),
-        tg3m.ih_tree(x, meta, extra, nregs, ctx, sbody, f, ih, env, Con{Cg.Cg.Scrut.con_pair{nr, 1n+nr}, scruts}, owned, next_p, 2n+nr, bcon))
+        tg3m.ih_tree(x, meta, extra, nregs, ctx, sbody, f, ih2, env, Con{Cg.Cg.Scrut.con_pair{nr, 1n+nr}, scruts}, owned, next_p, 2n+nr, bcon))
     case None{} Some{+bnil} Some{Bk.Term.Prj{+bcon2}}:
       tg3m.word_b(x, meta, extra, nregs, ctx, sbody, fx, env, scruts, owned, next_p, nr, r, mk, mh, mm, arms, miss, hcm,
         bnil, bcon2, h2, h3,
         Cg.Cg.tres.out(Cg.Cg.tree(f, ctx, env, scruts, owned, next_p, 3n+nr, Cg.Cg.TTask.mat_chain{nr, 1n+nr, 2n+nr, 2, arms, miss})),
         tg3m.ih_chain(x, meta, extra, nregs, ctx, sbody, f, ih, env, scruts, owned, next_p, nr, 2, arms, miss),
         Cg.Cg.tres.out(Cg.Cg.tree(f, ctx, env, Con{Cg.Cg.Scrut.unit{}, scruts}, owned, next_p, nr, Cg.Cg.TTask.tree{bnil})),
-        tg3m.ih_tree(x, meta, extra, nregs, ctx, sbody, f, ih, env, Con{Cg.Cg.Scrut.unit{}, scruts}, owned, next_p, nr, bnil),
+        tg3m.ih_tree(x, meta, extra, nregs, ctx, sbody, f, ih2, env, Con{Cg.Cg.Scrut.unit{}, scruts}, owned, next_p, nr, bnil),
         Cg.Cg.tres.out(Cg.Cg.tree(f, ctx, env, Con{Cg.Cg.Scrut.cell{nr}, Con{Cg.Cg.Scrut.word_tail{r, 1}, scruts}},
           owned, next_p, 1n+nr, Cg.Cg.TTask.tree{bcon2})),
-        tg3m.ih_tree(x, meta, extra, nregs, ctx, sbody, f, ih, env, Con{Cg.Cg.Scrut.cell{nr}, Con{Cg.Cg.Scrut.word_tail{r, 1}, scruts}},
+        tg3m.ih_tree(x, meta, extra, nregs, ctx, sbody, f, ih3, env, Con{Cg.Cg.Scrut.cell{nr}, Con{Cg.Cg.Scrut.word_tail{r, 1}, scruts}},
           owned, next_p, 1n+nr, bcon2))
     case None{} None{} _:
       tg3m.none_b(x, meta, extra, nregs, ctx, sbody, fx, env, scruts, owned, next_p, nr, r, mk, mh, mm, arms, miss, hcm,
@@ -1159,7 +1159,7 @@ def tg3m.ms(
   +fx: STM.STM.Fx<x, meta, extra, ctx, sbody>, +f: Nat,
   +env: List<&2, Nat>, +scruts: List<&2, Cg.Cg.Scrut>, +owned: List<&2, Nat>, +next_p: Nat, +nr: Nat,
   +r: Nat, +mk: List<&2, Word(8n)>, +mh: Bk.Term, +mm: Bk.Term,
-  ih: STM.STM.IH<x, meta, extra, nregs, ctx, sbody, f>,
+  ih: STM.STM.IH<x, meta, extra, nregs, ctx, sbody, f>, ih2: STM.STM.IH<x, meta, extra, nregs, ctx, sbody, f>, ih3: STM.STM.IH<x, meta, extra, nregs, ctx, sbody, f>,
   ms: Cg.Cg.Mats,
   +hms: {Cg.Cg.collect_mats(Bk.Term.Mat{mk, mh, mm}, Cg.Cg.ctx.ids(ctx)) == ms : Cg.Cg.Mats}
 ) -> STM.stm.MOk(x, meta, extra, nregs, ctx, sbody, env, Con{Cg.Cg.Scrut.cell{r}, scruts}, owned, next_p, nr,
@@ -1186,7 +1186,7 @@ def tg3m.ms(
             Some{Cg.Cg.out.tup_mat(ctx, owned, r, nr, 1n+nr, 2n+nr, nr, otup)})))):
   match ms:
     case Cg.Cg.Mats{+arms, +miss}:
-      tg3m.cw(x, meta, extra, nregs, ctx, sbody, fx, f, env, scruts, owned, next_p, nr, r, mk, mh, mm, ih, arms, miss, hms,
+      tg3m.cw(x, meta, extra, nregs, ctx, sbody, fx, f, env, scruts, owned, next_p, nr, r, mk, mh, mm, ih, ih2, ih3, arms, miss, hms,
         Cg.Cg.find_arm(arms, Mc.N.con()), Cg.Cg.find_arm(arms, Mc.N.wnil()), Cg.Cg.find_arm(arms, Mc.N.wcon()), {==}, {==}, {==})
 
 # the case (same statement as G3.tg3.mat)
@@ -1196,7 +1196,7 @@ def tg3m.mat(
   +env: List<&2, Nat>, +scruts: List<&2, Cg.Cg.Scrut>, +owned: List<&2, Nat>, +next_p: Nat, +nr: Nat,
   +r: Nat,
   +mk: List<&2, Word(8n)>, +mh: Bk.Term, +mm: Bk.Term,
-  ih: STM.STM.IH<x, meta, extra, nregs, ctx, sbody, f>
+  ih: STM.STM.IH<x, meta, extra, nregs, ctx, sbody, f>, ih2: STM.STM.IH<x, meta, extra, nregs, ctx, sbody, f>, ih3: STM.STM.IH<x, meta, extra, nregs, ctx, sbody, f>
 ) -> G3.tg3.G(x, meta, extra, nregs, ctx, sbody, f, env, scruts, owned, next_p, nr, r, Bk.Term.Mat{mk, mh, mm}, None{}):
-  tg3m.ms(x, meta, extra, nregs, ctx, sbody, fx, f, env, scruts, owned, next_p, nr, r, mk, mh, mm, ih,
+  tg3m.ms(x, meta, extra, nregs, ctx, sbody, fx, f, env, scruts, owned, next_p, nr, r, mk, mh, mm, ih, ih2, ih3,
     Cg.Cg.collect_mats(Bk.Term.Mat{mk, mh, mm}, Cg.Cg.ctx.ids(ctx)), {==})

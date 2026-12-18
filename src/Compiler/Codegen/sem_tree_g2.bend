@@ -322,14 +322,14 @@ def tg2.case.nat_arms_cons(
   +env: List<&2, Nat>, +scruts: List<&2, Cg.Cg.Scrut>, +owned: List<&2, Nat>, +next_p: Nat, +nr: Nat,
   +arm: Bk.Term,
   +rest: List<&2, Bk.Term>,
-  ih: STM.STM.IH<x, meta, extra, nregs, ctx, sbody, f>
+  ih: STM.STM.IH<x, meta, extra, nregs, ctx, sbody, f>, ih2: STM.STM.IH<x, meta, extra, nregs, ctx, sbody, f>
 ) -> STM.stm.TaskOk(x, meta, extra, nregs, ctx, sbody, env, scruts, owned, next_p, nr, Cg.Cg.TTask.nat_arms{Con{arm, rest}},
     Cg.Cg.tree(1n+f, ctx, env, scruts, owned, next_p, nr, Cg.Cg.TTask.nat_arms{Con{arm, rest}})):
   tg2.arms_cons(x, meta, extra, nregs, ctx, sbody, env, scruts, owned, next_p, nr, arm, rest,
     Cg.Cg.tres.out(Cg.Cg.tree(f, ctx, env, scruts, owned, next_p, nr, Cg.Cg.TTask.tree{arm})),
     Cg.Cg.tres.arms(Cg.Cg.tree(f, ctx, env, scruts, owned, next_p, nr, Cg.Cg.TTask.nat_arms{rest})),
     tg2.ihf(x, meta, extra, nregs, ctx, sbody, f, ih, env, scruts, owned, next_p, nr, Cg.Cg.TTask.tree{arm}),
-    tg2.ihf(x, meta, extra, nregs, ctx, sbody, f, ih, env, scruts, owned, next_p, nr, Cg.Cg.TTask.nat_arms{rest}))
+    tg2.ihf(x, meta, extra, nregs, ctx, sbody, f, ih2, env, scruts, owned, next_p, nr, Cg.Cg.TTask.nat_arms{rest}))
 
 def tg2.case.mat_chain_nil(
   +x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +nregs: Nat, +ctx: Cg.Cg.Ctx, +sbody: Bk.Term,
@@ -2006,11 +2006,11 @@ def tg2.case.mat_chain_cons(
   +body: Bk.Term,
   +rest: List<&2, Cg.Cg.MatArm>,
   +miss: Bk.Term,
-  ih: STM.STM.IH<x, meta, extra, nregs, ctx, sbody, f>
+  ih: STM.STM.IH<x, meta, extra, nregs, ctx, sbody, f>, ih2: STM.STM.IH<x, meta, extra, nregs, ctx, sbody, f>
 ) -> STM.stm.TaskOk(x, meta, extra, nregs, ctx, sbody, env, scruts, owned, next_p, nr, Cg.Cg.TTask.mat_chain{rlab, rpay, rlid, sm, Con{Cg.Cg.MatArm{aid, body}, rest}, miss},
     Cg.Cg.tree(1n+f, ctx, env, scruts, owned, next_p, nr, Cg.Cg.TTask.mat_chain{rlab, rpay, rlid, sm, Con{Cg.Cg.MatArm{aid, body}, rest}, miss})):
   tg2.chain_cons(x, meta, extra, nregs, ctx, sbody, env, scruts, owned, next_p, nr, fx, rlab, rpay, rlid, aid, body, rest, miss,
     Cg.Cg.tbr.bool(((U32.is_eq(sm, 1) && U32.is_eq(aid, Mc.N.con())) || (U32.is_eq(sm, 2) && (U32.is_eq(aid, Mc.N.wnil()) || U32.is_eq(aid, Mc.N.wcon())))), _ => Some{Cg.Cg.Out{Cg.Cg.bail(ctx, owned), nr, 0, True{}, False{}, False{}, False{}}}, _ => Cg.Cg.tres.out(Cg.Cg.tree(f, ctx, env, Con{Cg.Cg.Scrut.cell{rpay}, scruts}, owned, next_p, nr, Cg.Cg.TTask.tree{body}))), Cg.Cg.tres.out(Cg.Cg.tree(f, ctx, env, scruts, owned, next_p, nr, Cg.Cg.TTask.mat_chain{rlab, rpay, rlid, sm, rest, miss})),
     tg2.hd_ok(x, meta, extra, nregs, ctx, sbody, env, scruts, owned, next_p, nr, fx, rlab, rpay, rlid, body, ((U32.is_eq(sm, 1) && U32.is_eq(aid, Mc.N.con())) || (U32.is_eq(sm, 2) && (U32.is_eq(aid, Mc.N.wnil()) || U32.is_eq(aid, Mc.N.wcon())))), Cg.Cg.tres.out(Cg.Cg.tree(f, ctx, env, Con{Cg.Cg.Scrut.cell{rpay}, scruts}, owned, next_p, nr, Cg.Cg.TTask.tree{body})),
       tg2.ihf(x, meta, extra, nregs, ctx, sbody, f, ih, env, Con{Cg.Cg.Scrut.cell{rpay}, scruts}, owned, next_p, nr, Cg.Cg.TTask.tree{body})),
-    tg2.ihf(x, meta, extra, nregs, ctx, sbody, f, ih, env, scruts, owned, next_p, nr, Cg.Cg.TTask.mat_chain{rlab, rpay, rlid, sm, rest, miss}))
+    tg2.ihf(x, meta, extra, nregs, ctx, sbody, f, ih2, env, scruts, owned, next_p, nr, Cg.Cg.TTask.mat_chain{rlab, rpay, rlid, sm, rest, miss}))
