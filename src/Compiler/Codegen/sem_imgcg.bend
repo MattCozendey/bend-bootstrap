@@ -775,14 +775,24 @@ def SIC.inv.init(+ds: List<&2, Bk.Def>, +prefs: Mc.Img.Trie) ->
   SIC.InvT{0n, SIC.W.init{ds, prefs, {==}, {==}, {==}, {==}}}
 
 # the invariant at the end of Cg.compile's loop
+# an InvT is the Inv of a loop accumulator that holds its tries, at abstract tries
+def SIC.inv.of(+prims: Mc.Img.Trie, +cid: U32, +bud: U32, +seen: Mc.Img.Trie, +cg: Mc.Img.Trie, +meta: Mc.Img.Trie,
+  +funcs: List<&2, Cg.Cg.Compiled>, +h: SIC.InvT<prims, seen, meta, cg>) ->
+  SIC.Inv(prims, Cg.Cg.LoopAcc{cid, bud, seen, cg, meta, funcs}):
+  h
+
 def SIC.inv.ok(+ds: List<&2, Bk.Def>) -> SIC.Inv(Hp.CgMeta.prims(ds), Hp.CgMeta.accum(ds)):
   +prims0 = Mc.Img.prims(ds, Hp.CgMeta.refs(ds))
+  +acc0 : Cg.Cg.LoopAcc = Cg.Cg.LoopAcc{1, 524288, Mc.Img.Trie.none{}, Mc.Img.Trie.none{}, Hp.CgMeta.prims(ds), Nil{}}
+  +eacc : {Cg.Cg.compile_defs(ds, Hp.CgMeta.es(ds), Hp.CgMeta.ids(ds), Hp.CgMeta.refs(ds), Hp.CgMeta.rc(ds), Hp.CgMeta.consts(ds), acc0) ==
+    Hp.CgMeta.accum(ds) : Cg.Cg.LoopAcc} = {==}
   %Equal.sym(Mc.Img.Trie, Hp.CgMeta.prims(ds), prims0, Hp.CgMeta.prims.eq(ds)) : SIC.Inv(_, Hp.CgMeta.accum(ds))
+  %eacc : SIC.Inv(prims0, _)
   SIC.inv.defs(ds, Hp.CgMeta.es(ds), ds, Hp.CgMeta.refs(ds), Hp.CgMeta.ids(ds), Hp.CgMeta.refs(ds), Hp.CgMeta.rc(ds),
-    Hp.CgMeta.consts(ds),
-    Cg.Cg.LoopAcc{1, 524288, Mc.Img.Trie.none{}, Mc.Img.Trie.none{}, Hp.CgMeta.prims(ds), Nil{}},
-    (%Equal.sym(Mc.Img.Trie, Hp.CgMeta.prims(ds), prims0, Hp.CgMeta.prims.eq(ds)) :
-      SIC.InvT<prims0, Mc.Img.Trie.none{}, _, Mc.Img.Trie.none{}>; SIC.inv.init(ds, Hp.CgMeta.refs(ds))))
+    Hp.CgMeta.consts(ds), acc0,
+    SIC.inv.of(prims0, 1, 524288, Mc.Img.Trie.none{}, Mc.Img.Trie.none{}, Hp.CgMeta.prims(ds), Nil{},
+      (%Equal.sym(Mc.Img.Trie, Hp.CgMeta.prims(ds), prims0, Hp.CgMeta.prims.eq(ds)) :
+        SIC.InvT<prims0, Mc.Img.Trie.none{}, _, Mc.Img.Trie.none{}>; SIC.inv.init(ds, Hp.CgMeta.refs(ds)))))
 
 def SIC.mc.of(+prims: Mc.Img.Trie, +seen: Mc.Img.Trie, +meta: Mc.Img.Trie, +cg: Mc.Img.Trie,
   +inv: SIC.InvT<prims, seen, meta, cg>) -> SIC.MetaCg(meta, cg):
