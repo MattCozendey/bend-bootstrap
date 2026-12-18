@@ -400,435 +400,395 @@ def ops3.pre24(+g: Nat, +x: Hp.Cx, +meta: Mc.Img.Trie, +m: Cr.Cir.Cells) -> Bool
 def ops3.pre25(+g: Nat, +x: Hp.Cx, +meta: Mc.Img.Trie, +m: Cr.Cir.Cells) -> Bool:
   ops3.pre24(g, x, meta, m) && SS.ImgOK.at(g, x, meta, m, Mc.I.ref_main(), Bk.Term.Ref{Pg.Program.name.main()})
 
+# the chain pre25 peeled one step at a time: each step is stated at abstract
+# arguments, so that each fact of the chain is one rigid call (no check
+# re-peels the chain from pre25)
+def ops3.peel1(+g: Nat, +x: Hp.Cx, +meta: Mc.Img.Trie, +m: Cr.Cir.Cells,
+  +h: {ops3.pre1(g, x, meta, m) == True{} : Bool}) -> {ops3.pre0(g, x, meta, m) == True{} : Bool}:
+  K.bool.and_l(ops3.pre0(g, x, meta, m), SS.ImgOK.lab(g, x, meta, m, Mc.N.nil(), Pg.Program.name.nil()), h)
+
+def ops3.take1(+g: Nat, +x: Hp.Cx, +meta: Mc.Img.Trie, +m: Cr.Cir.Cells,
+  +h: {ops3.pre1(g, x, meta, m) == True{} : Bool}) -> {SS.ImgOK.lab(g, x, meta, m, Mc.N.nil(), Pg.Program.name.nil()) == True{} : Bool}:
+  K.bool.and_r(ops3.pre0(g, x, meta, m), SS.ImgOK.lab(g, x, meta, m, Mc.N.nil(), Pg.Program.name.nil()), h)
+
+def ops3.peel2(+g: Nat, +x: Hp.Cx, +meta: Mc.Img.Trie, +m: Cr.Cir.Cells,
+  +h: {ops3.pre2(g, x, meta, m) == True{} : Bool}) -> {ops3.pre1(g, x, meta, m) == True{} : Bool}:
+  K.bool.and_l(ops3.pre1(g, x, meta, m), SS.ImgOK.lab(g, x, meta, m, Mc.N.con(), Pg.Program.name.con()), h)
+
+def ops3.take2(+g: Nat, +x: Hp.Cx, +meta: Mc.Img.Trie, +m: Cr.Cir.Cells,
+  +h: {ops3.pre2(g, x, meta, m) == True{} : Bool}) -> {SS.ImgOK.lab(g, x, meta, m, Mc.N.con(), Pg.Program.name.con()) == True{} : Bool}:
+  K.bool.and_r(ops3.pre1(g, x, meta, m), SS.ImgOK.lab(g, x, meta, m, Mc.N.con(), Pg.Program.name.con()), h)
+
+def ops3.peel3(+g: Nat, +x: Hp.Cx, +meta: Mc.Img.Trie, +m: Cr.Cir.Cells,
+  +h: {ops3.pre3(g, x, meta, m) == True{} : Bool}) -> {ops3.pre2(g, x, meta, m) == True{} : Bool}:
+  K.bool.and_l(ops3.pre2(g, x, meta, m), SS.ImgOK.lab(g, x, meta, m, Mc.N.wnil(), Pg.Program.name.wnil()), h)
+
+def ops3.take3(+g: Nat, +x: Hp.Cx, +meta: Mc.Img.Trie, +m: Cr.Cir.Cells,
+  +h: {ops3.pre3(g, x, meta, m) == True{} : Bool}) -> {SS.ImgOK.lab(g, x, meta, m, Mc.N.wnil(), Pg.Program.name.wnil()) == True{} : Bool}:
+  K.bool.and_r(ops3.pre2(g, x, meta, m), SS.ImgOK.lab(g, x, meta, m, Mc.N.wnil(), Pg.Program.name.wnil()), h)
+
+def ops3.peel4(+g: Nat, +x: Hp.Cx, +meta: Mc.Img.Trie, +m: Cr.Cir.Cells,
+  +h: {ops3.pre4(g, x, meta, m) == True{} : Bool}) -> {ops3.pre3(g, x, meta, m) == True{} : Bool}:
+  K.bool.and_l(ops3.pre3(g, x, meta, m), SS.ImgOK.lab(g, x, meta, m, Mc.N.wcon(), Pg.Program.name.wcon()), h)
+
+def ops3.take4(+g: Nat, +x: Hp.Cx, +meta: Mc.Img.Trie, +m: Cr.Cir.Cells,
+  +h: {ops3.pre4(g, x, meta, m) == True{} : Bool}) -> {SS.ImgOK.lab(g, x, meta, m, Mc.N.wcon(), Pg.Program.name.wcon()) == True{} : Bool}:
+  K.bool.and_r(ops3.pre3(g, x, meta, m), SS.ImgOK.lab(g, x, meta, m, Mc.N.wcon(), Pg.Program.name.wcon()), h)
+
+def ops3.peel5(+g: Nat, +x: Hp.Cx, +meta: Mc.Img.Trie, +m: Cr.Cir.Cells,
+  +h: {ops3.pre5(g, x, meta, m) == True{} : Bool}) -> {ops3.pre4(g, x, meta, m) == True{} : Bool}:
+  K.bool.and_l(ops3.pre4(g, x, meta, m), SS.ImgOK.lab(g, x, meta, m, Mc.N.true(), Pg.Program.name.true()), h)
+
+def ops3.take5(+g: Nat, +x: Hp.Cx, +meta: Mc.Img.Trie, +m: Cr.Cir.Cells,
+  +h: {ops3.pre5(g, x, meta, m) == True{} : Bool}) -> {SS.ImgOK.lab(g, x, meta, m, Mc.N.true(), Pg.Program.name.true()) == True{} : Bool}:
+  K.bool.and_r(ops3.pre4(g, x, meta, m), SS.ImgOK.lab(g, x, meta, m, Mc.N.true(), Pg.Program.name.true()), h)
+
+def ops3.peel6(+g: Nat, +x: Hp.Cx, +meta: Mc.Img.Trie, +m: Cr.Cir.Cells,
+  +h: {ops3.pre6(g, x, meta, m) == True{} : Bool}) -> {ops3.pre5(g, x, meta, m) == True{} : Bool}:
+  K.bool.and_l(ops3.pre5(g, x, meta, m), SS.ImgOK.lab(g, x, meta, m, Mc.N.false(), Pg.Program.name.false()), h)
+
+def ops3.take6(+g: Nat, +x: Hp.Cx, +meta: Mc.Img.Trie, +m: Cr.Cir.Cells,
+  +h: {ops3.pre6(g, x, meta, m) == True{} : Bool}) -> {SS.ImgOK.lab(g, x, meta, m, Mc.N.false(), Pg.Program.name.false()) == True{} : Bool}:
+  K.bool.and_r(ops3.pre5(g, x, meta, m), SS.ImgOK.lab(g, x, meta, m, Mc.N.false(), Pg.Program.name.false()), h)
+
+def ops3.peel7(+g: Nat, +x: Hp.Cx, +meta: Mc.Img.Trie, +m: Cr.Cir.Cells,
+  +h: {ops3.pre7(g, x, meta, m) == True{} : Bool}) -> {ops3.pre6(g, x, meta, m) == True{} : Bool}:
+  K.bool.and_l(ops3.pre6(g, x, meta, m), SS.ImgOK.lab(g, x, meta, m, Mc.N.q0(), El.Quan.name(Bk.Quan.Q0{})), h)
+
+def ops3.take7(+g: Nat, +x: Hp.Cx, +meta: Mc.Img.Trie, +m: Cr.Cir.Cells,
+  +h: {ops3.pre7(g, x, meta, m) == True{} : Bool}) -> {SS.ImgOK.lab(g, x, meta, m, Mc.N.q0(), El.Quan.name(Bk.Quan.Q0{})) == True{} : Bool}:
+  K.bool.and_r(ops3.pre6(g, x, meta, m), SS.ImgOK.lab(g, x, meta, m, Mc.N.q0(), El.Quan.name(Bk.Quan.Q0{})), h)
+
+def ops3.peel8(+g: Nat, +x: Hp.Cx, +meta: Mc.Img.Trie, +m: Cr.Cir.Cells,
+  +h: {ops3.pre8(g, x, meta, m) == True{} : Bool}) -> {ops3.pre7(g, x, meta, m) == True{} : Bool}:
+  K.bool.and_l(ops3.pre7(g, x, meta, m), SS.ImgOK.lab(g, x, meta, m, Mc.N.q1(), El.Quan.name(Bk.Quan.Q1{})), h)
+
+def ops3.take8(+g: Nat, +x: Hp.Cx, +meta: Mc.Img.Trie, +m: Cr.Cir.Cells,
+  +h: {ops3.pre8(g, x, meta, m) == True{} : Bool}) -> {SS.ImgOK.lab(g, x, meta, m, Mc.N.q1(), El.Quan.name(Bk.Quan.Q1{})) == True{} : Bool}:
+  K.bool.and_r(ops3.pre7(g, x, meta, m), SS.ImgOK.lab(g, x, meta, m, Mc.N.q1(), El.Quan.name(Bk.Quan.Q1{})), h)
+
+def ops3.peel9(+g: Nat, +x: Hp.Cx, +meta: Mc.Img.Trie, +m: Cr.Cir.Cells,
+  +h: {ops3.pre9(g, x, meta, m) == True{} : Bool}) -> {ops3.pre8(g, x, meta, m) == True{} : Bool}:
+  K.bool.and_l(ops3.pre8(g, x, meta, m), SS.ImgOK.lab(g, x, meta, m, Mc.N.q2(), El.Quan.name(Bk.Quan.Q2{})), h)
+
+def ops3.take9(+g: Nat, +x: Hp.Cx, +meta: Mc.Img.Trie, +m: Cr.Cir.Cells,
+  +h: {ops3.pre9(g, x, meta, m) == True{} : Bool}) -> {SS.ImgOK.lab(g, x, meta, m, Mc.N.q2(), El.Quan.name(Bk.Quan.Q2{})) == True{} : Bool}:
+  K.bool.and_r(ops3.pre8(g, x, meta, m), SS.ImgOK.lab(g, x, meta, m, Mc.N.q2(), El.Quan.name(Bk.Quan.Q2{})), h)
+
+def ops3.peel10(+g: Nat, +x: Hp.Cx, +meta: Mc.Img.Trie, +m: Cr.Cir.Cells,
+  +h: {ops3.pre10(g, x, meta, m) == True{} : Bool}) -> {ops3.pre9(g, x, meta, m) == True{} : Bool}:
+  K.bool.and_l(ops3.pre9(g, x, meta, m), SS.ImgOK.lab(g, x, meta, m, Mc.N.main(), Pg.Program.name.main()), h)
+
+def ops3.take10(+g: Nat, +x: Hp.Cx, +meta: Mc.Img.Trie, +m: Cr.Cir.Cells,
+  +h: {ops3.pre10(g, x, meta, m) == True{} : Bool}) -> {SS.ImgOK.lab(g, x, meta, m, Mc.N.main(), Pg.Program.name.main()) == True{} : Bool}:
+  K.bool.and_r(ops3.pre9(g, x, meta, m), SS.ImgOK.lab(g, x, meta, m, Mc.N.main(), Pg.Program.name.main()), h)
+
+def ops3.peel11(+g: Nat, +x: Hp.Cx, +meta: Mc.Img.Trie, +m: Cr.Cir.Cells,
+  +h: {ops3.pre11(g, x, meta, m) == True{} : Bool}) -> {ops3.pre10(g, x, meta, m) == True{} : Bool}:
+  K.bool.and_l(ops3.pre10(g, x, meta, m), SS.ImgOK.lab(g, x, meta, m, Mc.N.u32(), Mc.Img.name.u32()), h)
+
+def ops3.take11(+g: Nat, +x: Hp.Cx, +meta: Mc.Img.Trie, +m: Cr.Cir.Cells,
+  +h: {ops3.pre11(g, x, meta, m) == True{} : Bool}) -> {SS.ImgOK.lab(g, x, meta, m, Mc.N.u32(), Mc.Img.name.u32()) == True{} : Bool}:
+  K.bool.and_r(ops3.pre10(g, x, meta, m), SS.ImgOK.lab(g, x, meta, m, Mc.N.u32(), Mc.Img.name.u32()), h)
+
+def ops3.peel12(+g: Nat, +x: Hp.Cx, +meta: Mc.Img.Trie, +m: Cr.Cir.Cells,
+  +h: {ops3.pre12(g, x, meta, m) == True{} : Bool}) -> {ops3.pre11(g, x, meta, m) == True{} : Bool}:
+  K.bool.and_l(ops3.pre11(g, x, meta, m), SS.ImgOK.lab(g, x, meta, m, Mc.N.zero(), Mc.Img.name.zero()), h)
+
+def ops3.take12(+g: Nat, +x: Hp.Cx, +meta: Mc.Img.Trie, +m: Cr.Cir.Cells,
+  +h: {ops3.pre12(g, x, meta, m) == True{} : Bool}) -> {SS.ImgOK.lab(g, x, meta, m, Mc.N.zero(), Mc.Img.name.zero()) == True{} : Bool}:
+  K.bool.and_r(ops3.pre11(g, x, meta, m), SS.ImgOK.lab(g, x, meta, m, Mc.N.zero(), Mc.Img.name.zero()), h)
+
+def ops3.peel13(+g: Nat, +x: Hp.Cx, +meta: Mc.Img.Trie, +m: Cr.Cir.Cells,
+  +h: {ops3.pre13(g, x, meta, m) == True{} : Bool}) -> {ops3.pre12(g, x, meta, m) == True{} : Bool}:
+  K.bool.and_l(ops3.pre12(g, x, meta, m), SS.ImgOK.lab(g, x, meta, m, Mc.N.succ(), Mc.Img.name.succ()), h)
+
+def ops3.take13(+g: Nat, +x: Hp.Cx, +meta: Mc.Img.Trie, +m: Cr.Cir.Cells,
+  +h: {ops3.pre13(g, x, meta, m) == True{} : Bool}) -> {SS.ImgOK.lab(g, x, meta, m, Mc.N.succ(), Mc.Img.name.succ()) == True{} : Bool}:
+  K.bool.and_r(ops3.pre12(g, x, meta, m), SS.ImgOK.lab(g, x, meta, m, Mc.N.succ(), Mc.Img.name.succ()), h)
+
+def ops3.peel14(+g: Nat, +x: Hp.Cx, +meta: Mc.Img.Trie, +m: Cr.Cir.Cells,
+  +h: {ops3.pre14(g, x, meta, m) == True{} : Bool}) -> {ops3.pre13(g, x, meta, m) == True{} : Bool}:
+  K.bool.and_l(ops3.pre13(g, x, meta, m), SS.ImgOK.lab(g, x, meta, m, Mc.N.lt(), Mc.Img.name.lt()), h)
+
+def ops3.take14(+g: Nat, +x: Hp.Cx, +meta: Mc.Img.Trie, +m: Cr.Cir.Cells,
+  +h: {ops3.pre14(g, x, meta, m) == True{} : Bool}) -> {SS.ImgOK.lab(g, x, meta, m, Mc.N.lt(), Mc.Img.name.lt()) == True{} : Bool}:
+  K.bool.and_r(ops3.pre13(g, x, meta, m), SS.ImgOK.lab(g, x, meta, m, Mc.N.lt(), Mc.Img.name.lt()), h)
+
+def ops3.peel15(+g: Nat, +x: Hp.Cx, +meta: Mc.Img.Trie, +m: Cr.Cir.Cells,
+  +h: {ops3.pre15(g, x, meta, m) == True{} : Bool}) -> {ops3.pre14(g, x, meta, m) == True{} : Bool}:
+  K.bool.and_l(ops3.pre14(g, x, meta, m), SS.ImgOK.lab(g, x, meta, m, Mc.N.eq(), Mc.Img.name.eq()), h)
+
+def ops3.take15(+g: Nat, +x: Hp.Cx, +meta: Mc.Img.Trie, +m: Cr.Cir.Cells,
+  +h: {ops3.pre15(g, x, meta, m) == True{} : Bool}) -> {SS.ImgOK.lab(g, x, meta, m, Mc.N.eq(), Mc.Img.name.eq()) == True{} : Bool}:
+  K.bool.and_r(ops3.pre14(g, x, meta, m), SS.ImgOK.lab(g, x, meta, m, Mc.N.eq(), Mc.Img.name.eq()), h)
+
+def ops3.peel16(+g: Nat, +x: Hp.Cx, +meta: Mc.Img.Trie, +m: Cr.Cir.Cells,
+  +h: {ops3.pre16(g, x, meta, m) == True{} : Bool}) -> {ops3.pre15(g, x, meta, m) == True{} : Bool}:
+  K.bool.and_l(ops3.pre15(g, x, meta, m), SS.ImgOK.lab(g, x, meta, m, Mc.N.gt(), Mc.Img.name.gt()), h)
+
+def ops3.take16(+g: Nat, +x: Hp.Cx, +meta: Mc.Img.Trie, +m: Cr.Cir.Cells,
+  +h: {ops3.pre16(g, x, meta, m) == True{} : Bool}) -> {SS.ImgOK.lab(g, x, meta, m, Mc.N.gt(), Mc.Img.name.gt()) == True{} : Bool}:
+  K.bool.and_r(ops3.pre15(g, x, meta, m), SS.ImgOK.lab(g, x, meta, m, Mc.N.gt(), Mc.Img.name.gt()), h)
+
+def ops3.peel17(+g: Nat, +x: Hp.Cx, +meta: Mc.Img.Trie, +m: Cr.Cir.Cells,
+  +h: {ops3.pre17(g, x, meta, m) == True{} : Bool}) -> {ops3.pre16(g, x, meta, m) == True{} : Bool}:
+  K.bool.and_l(ops3.pre16(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.nil(), Pg.Program.bytes([])), h)
+
+def ops3.take17(+g: Nat, +x: Hp.Cx, +meta: Mc.Img.Trie, +m: Cr.Cir.Cells,
+  +h: {ops3.pre17(g, x, meta, m) == True{} : Bool}) -> {SS.ImgOK.at(g, x, meta, m, Mc.I.nil(), Pg.Program.bytes([])) == True{} : Bool}:
+  K.bool.and_r(ops3.pre16(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.nil(), Pg.Program.bytes([])), h)
+
+def ops3.peel18(+g: Nat, +x: Hp.Cx, +meta: Mc.Img.Trie, +m: Cr.Cir.Cells,
+  +h: {ops3.pre18(g, x, meta, m) == True{} : Bool}) -> {ops3.pre17(g, x, meta, m) == True{} : Bool}:
+  K.bool.and_l(ops3.pre17(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.true(), Pg.Program.bit(True{})), h)
+
+def ops3.take18(+g: Nat, +x: Hp.Cx, +meta: Mc.Img.Trie, +m: Cr.Cir.Cells,
+  +h: {ops3.pre18(g, x, meta, m) == True{} : Bool}) -> {SS.ImgOK.at(g, x, meta, m, Mc.I.true(), Pg.Program.bit(True{})) == True{} : Bool}:
+  K.bool.and_r(ops3.pre17(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.true(), Pg.Program.bit(True{})), h)
+
+def ops3.peel19(+g: Nat, +x: Hp.Cx, +meta: Mc.Img.Trie, +m: Cr.Cir.Cells,
+  +h: {ops3.pre19(g, x, meta, m) == True{} : Bool}) -> {ops3.pre18(g, x, meta, m) == True{} : Bool}:
+  K.bool.and_l(ops3.pre18(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.false(), Pg.Program.bit(False{})), h)
+
+def ops3.take19(+g: Nat, +x: Hp.Cx, +meta: Mc.Img.Trie, +m: Cr.Cir.Cells,
+  +h: {ops3.pre19(g, x, meta, m) == True{} : Bool}) -> {SS.ImgOK.at(g, x, meta, m, Mc.I.false(), Pg.Program.bit(False{})) == True{} : Bool}:
+  K.bool.and_r(ops3.pre18(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.false(), Pg.Program.bit(False{})), h)
+
+def ops3.peel20(+g: Nat, +x: Hp.Cx, +meta: Mc.Img.Trie, +m: Cr.Cir.Cells,
+  +h: {ops3.pre20(g, x, meta, m) == True{} : Bool}) -> {ops3.pre19(g, x, meta, m) == True{} : Bool}:
+  K.bool.and_l(ops3.pre19(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.wnil(), Pg.Program.word(0n, WNil{})), h)
+
+def ops3.take20(+g: Nat, +x: Hp.Cx, +meta: Mc.Img.Trie, +m: Cr.Cir.Cells,
+  +h: {ops3.pre20(g, x, meta, m) == True{} : Bool}) -> {SS.ImgOK.at(g, x, meta, m, Mc.I.wnil(), Pg.Program.word(0n, WNil{})) == True{} : Bool}:
+  K.bool.and_r(ops3.pre19(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.wnil(), Pg.Program.word(0n, WNil{})), h)
+
+def ops3.peel21(+g: Nat, +x: Hp.Cx, +meta: Mc.Img.Trie, +m: Cr.Cir.Cells,
+  +h: {ops3.pre21(g, x, meta, m) == True{} : Bool}) -> {ops3.pre20(g, x, meta, m) == True{} : Bool}:
+  K.bool.and_l(ops3.pre20(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.zero(), Hp.V.nat(0n)), h)
+
+def ops3.take21(+g: Nat, +x: Hp.Cx, +meta: Mc.Img.Trie, +m: Cr.Cir.Cells,
+  +h: {ops3.pre21(g, x, meta, m) == True{} : Bool}) -> {SS.ImgOK.at(g, x, meta, m, Mc.I.zero(), Hp.V.nat(0n)) == True{} : Bool}:
+  K.bool.and_r(ops3.pre20(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.zero(), Hp.V.nat(0n)), h)
+
+def ops3.peel22(+g: Nat, +x: Hp.Cx, +meta: Mc.Img.Trie, +m: Cr.Cir.Cells,
+  +h: {ops3.pre22(g, x, meta, m) == True{} : Bool}) -> {ops3.pre21(g, x, meta, m) == True{} : Bool}:
+  K.bool.and_l(ops3.pre21(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.lt(), Pg.Program.ctor(Mc.Img.name.lt(), [])), h)
+
+def ops3.take22(+g: Nat, +x: Hp.Cx, +meta: Mc.Img.Trie, +m: Cr.Cir.Cells,
+  +h: {ops3.pre22(g, x, meta, m) == True{} : Bool}) -> {SS.ImgOK.at(g, x, meta, m, Mc.I.lt(), Pg.Program.ctor(Mc.Img.name.lt(), [])) == True{} : Bool}:
+  K.bool.and_r(ops3.pre21(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.lt(), Pg.Program.ctor(Mc.Img.name.lt(), [])), h)
+
+def ops3.peel23(+g: Nat, +x: Hp.Cx, +meta: Mc.Img.Trie, +m: Cr.Cir.Cells,
+  +h: {ops3.pre23(g, x, meta, m) == True{} : Bool}) -> {ops3.pre22(g, x, meta, m) == True{} : Bool}:
+  K.bool.and_l(ops3.pre22(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.eq(), Pg.Program.ctor(Mc.Img.name.eq(), [])), h)
+
+def ops3.take23(+g: Nat, +x: Hp.Cx, +meta: Mc.Img.Trie, +m: Cr.Cir.Cells,
+  +h: {ops3.pre23(g, x, meta, m) == True{} : Bool}) -> {SS.ImgOK.at(g, x, meta, m, Mc.I.eq(), Pg.Program.ctor(Mc.Img.name.eq(), [])) == True{} : Bool}:
+  K.bool.and_r(ops3.pre22(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.eq(), Pg.Program.ctor(Mc.Img.name.eq(), [])), h)
+
+def ops3.peel24(+g: Nat, +x: Hp.Cx, +meta: Mc.Img.Trie, +m: Cr.Cir.Cells,
+  +h: {ops3.pre24(g, x, meta, m) == True{} : Bool}) -> {ops3.pre23(g, x, meta, m) == True{} : Bool}:
+  K.bool.and_l(ops3.pre23(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.gt(), Pg.Program.ctor(Mc.Img.name.gt(), [])), h)
+
+def ops3.take24(+g: Nat, +x: Hp.Cx, +meta: Mc.Img.Trie, +m: Cr.Cir.Cells,
+  +h: {ops3.pre24(g, x, meta, m) == True{} : Bool}) -> {SS.ImgOK.at(g, x, meta, m, Mc.I.gt(), Pg.Program.ctor(Mc.Img.name.gt(), [])) == True{} : Bool}:
+  K.bool.and_r(ops3.pre23(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.gt(), Pg.Program.ctor(Mc.Img.name.gt(), [])), h)
+
+def ops3.peel25(+g: Nat, +x: Hp.Cx, +meta: Mc.Img.Trie, +m: Cr.Cir.Cells,
+  +h: {ops3.pre25(g, x, meta, m) == True{} : Bool}) -> {ops3.pre24(g, x, meta, m) == True{} : Bool}:
+  K.bool.and_l(ops3.pre24(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.ref_main(), Bk.Term.Ref{Pg.Program.name.main()}), h)
+
+def ops3.take25(+g: Nat, +x: Hp.Cx, +meta: Mc.Img.Trie, +m: Cr.Cir.Cells,
+  +h: {ops3.pre25(g, x, meta, m) == True{} : Bool}) -> {SS.ImgOK.at(g, x, meta, m, Mc.I.ref_main(), Bk.Term.Ref{Pg.Program.name.main()}) == True{} : Bool}:
+  K.bool.and_r(ops3.pre24(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.ref_main(), Bk.Term.Ref{Pg.Program.name.main()}), h)
+
+def ops3.h25(+g: Nat, +x: Hp.Cx, +meta: Mc.Img.Trie, +m: Cr.Cir.Cells, +hf: {ops3.pre25(g, x, meta, m) == True{} : Bool}) -> {ops3.pre25(g, x, meta, m) == True{} : Bool}:
+  hf
+
+def ops3.h24(+g: Nat, +x: Hp.Cx, +meta: Mc.Img.Trie, +m: Cr.Cir.Cells, +hf: {ops3.pre25(g, x, meta, m) == True{} : Bool}) -> {ops3.pre24(g, x, meta, m) == True{} : Bool}:
+  ops3.peel25(g, x, meta, m, ops3.h25(g, x, meta, m, hf))
+
+def ops3.h23(+g: Nat, +x: Hp.Cx, +meta: Mc.Img.Trie, +m: Cr.Cir.Cells, +hf: {ops3.pre25(g, x, meta, m) == True{} : Bool}) -> {ops3.pre23(g, x, meta, m) == True{} : Bool}:
+  ops3.peel24(g, x, meta, m, ops3.h24(g, x, meta, m, hf))
+
+def ops3.h22(+g: Nat, +x: Hp.Cx, +meta: Mc.Img.Trie, +m: Cr.Cir.Cells, +hf: {ops3.pre25(g, x, meta, m) == True{} : Bool}) -> {ops3.pre22(g, x, meta, m) == True{} : Bool}:
+  ops3.peel23(g, x, meta, m, ops3.h23(g, x, meta, m, hf))
+
+def ops3.h21(+g: Nat, +x: Hp.Cx, +meta: Mc.Img.Trie, +m: Cr.Cir.Cells, +hf: {ops3.pre25(g, x, meta, m) == True{} : Bool}) -> {ops3.pre21(g, x, meta, m) == True{} : Bool}:
+  ops3.peel22(g, x, meta, m, ops3.h22(g, x, meta, m, hf))
+
+def ops3.h20(+g: Nat, +x: Hp.Cx, +meta: Mc.Img.Trie, +m: Cr.Cir.Cells, +hf: {ops3.pre25(g, x, meta, m) == True{} : Bool}) -> {ops3.pre20(g, x, meta, m) == True{} : Bool}:
+  ops3.peel21(g, x, meta, m, ops3.h21(g, x, meta, m, hf))
+
+def ops3.h19(+g: Nat, +x: Hp.Cx, +meta: Mc.Img.Trie, +m: Cr.Cir.Cells, +hf: {ops3.pre25(g, x, meta, m) == True{} : Bool}) -> {ops3.pre19(g, x, meta, m) == True{} : Bool}:
+  ops3.peel20(g, x, meta, m, ops3.h20(g, x, meta, m, hf))
+
+def ops3.h18(+g: Nat, +x: Hp.Cx, +meta: Mc.Img.Trie, +m: Cr.Cir.Cells, +hf: {ops3.pre25(g, x, meta, m) == True{} : Bool}) -> {ops3.pre18(g, x, meta, m) == True{} : Bool}:
+  ops3.peel19(g, x, meta, m, ops3.h19(g, x, meta, m, hf))
+
+def ops3.h17(+g: Nat, +x: Hp.Cx, +meta: Mc.Img.Trie, +m: Cr.Cir.Cells, +hf: {ops3.pre25(g, x, meta, m) == True{} : Bool}) -> {ops3.pre17(g, x, meta, m) == True{} : Bool}:
+  ops3.peel18(g, x, meta, m, ops3.h18(g, x, meta, m, hf))
+
+def ops3.h16(+g: Nat, +x: Hp.Cx, +meta: Mc.Img.Trie, +m: Cr.Cir.Cells, +hf: {ops3.pre25(g, x, meta, m) == True{} : Bool}) -> {ops3.pre16(g, x, meta, m) == True{} : Bool}:
+  ops3.peel17(g, x, meta, m, ops3.h17(g, x, meta, m, hf))
+
+def ops3.h15(+g: Nat, +x: Hp.Cx, +meta: Mc.Img.Trie, +m: Cr.Cir.Cells, +hf: {ops3.pre25(g, x, meta, m) == True{} : Bool}) -> {ops3.pre15(g, x, meta, m) == True{} : Bool}:
+  ops3.peel16(g, x, meta, m, ops3.h16(g, x, meta, m, hf))
+
+def ops3.h14(+g: Nat, +x: Hp.Cx, +meta: Mc.Img.Trie, +m: Cr.Cir.Cells, +hf: {ops3.pre25(g, x, meta, m) == True{} : Bool}) -> {ops3.pre14(g, x, meta, m) == True{} : Bool}:
+  ops3.peel15(g, x, meta, m, ops3.h15(g, x, meta, m, hf))
+
+def ops3.h13(+g: Nat, +x: Hp.Cx, +meta: Mc.Img.Trie, +m: Cr.Cir.Cells, +hf: {ops3.pre25(g, x, meta, m) == True{} : Bool}) -> {ops3.pre13(g, x, meta, m) == True{} : Bool}:
+  ops3.peel14(g, x, meta, m, ops3.h14(g, x, meta, m, hf))
+
+def ops3.h12(+g: Nat, +x: Hp.Cx, +meta: Mc.Img.Trie, +m: Cr.Cir.Cells, +hf: {ops3.pre25(g, x, meta, m) == True{} : Bool}) -> {ops3.pre12(g, x, meta, m) == True{} : Bool}:
+  ops3.peel13(g, x, meta, m, ops3.h13(g, x, meta, m, hf))
+
+def ops3.h11(+g: Nat, +x: Hp.Cx, +meta: Mc.Img.Trie, +m: Cr.Cir.Cells, +hf: {ops3.pre25(g, x, meta, m) == True{} : Bool}) -> {ops3.pre11(g, x, meta, m) == True{} : Bool}:
+  ops3.peel12(g, x, meta, m, ops3.h12(g, x, meta, m, hf))
+
+def ops3.h10(+g: Nat, +x: Hp.Cx, +meta: Mc.Img.Trie, +m: Cr.Cir.Cells, +hf: {ops3.pre25(g, x, meta, m) == True{} : Bool}) -> {ops3.pre10(g, x, meta, m) == True{} : Bool}:
+  ops3.peel11(g, x, meta, m, ops3.h11(g, x, meta, m, hf))
+
+def ops3.h9(+g: Nat, +x: Hp.Cx, +meta: Mc.Img.Trie, +m: Cr.Cir.Cells, +hf: {ops3.pre25(g, x, meta, m) == True{} : Bool}) -> {ops3.pre9(g, x, meta, m) == True{} : Bool}:
+  ops3.peel10(g, x, meta, m, ops3.h10(g, x, meta, m, hf))
+
+def ops3.h8(+g: Nat, +x: Hp.Cx, +meta: Mc.Img.Trie, +m: Cr.Cir.Cells, +hf: {ops3.pre25(g, x, meta, m) == True{} : Bool}) -> {ops3.pre8(g, x, meta, m) == True{} : Bool}:
+  ops3.peel9(g, x, meta, m, ops3.h9(g, x, meta, m, hf))
+
+def ops3.h7(+g: Nat, +x: Hp.Cx, +meta: Mc.Img.Trie, +m: Cr.Cir.Cells, +hf: {ops3.pre25(g, x, meta, m) == True{} : Bool}) -> {ops3.pre7(g, x, meta, m) == True{} : Bool}:
+  ops3.peel8(g, x, meta, m, ops3.h8(g, x, meta, m, hf))
+
+def ops3.h6(+g: Nat, +x: Hp.Cx, +meta: Mc.Img.Trie, +m: Cr.Cir.Cells, +hf: {ops3.pre25(g, x, meta, m) == True{} : Bool}) -> {ops3.pre6(g, x, meta, m) == True{} : Bool}:
+  ops3.peel7(g, x, meta, m, ops3.h7(g, x, meta, m, hf))
+
+def ops3.h5(+g: Nat, +x: Hp.Cx, +meta: Mc.Img.Trie, +m: Cr.Cir.Cells, +hf: {ops3.pre25(g, x, meta, m) == True{} : Bool}) -> {ops3.pre5(g, x, meta, m) == True{} : Bool}:
+  ops3.peel6(g, x, meta, m, ops3.h6(g, x, meta, m, hf))
+
+def ops3.h4(+g: Nat, +x: Hp.Cx, +meta: Mc.Img.Trie, +m: Cr.Cir.Cells, +hf: {ops3.pre25(g, x, meta, m) == True{} : Bool}) -> {ops3.pre4(g, x, meta, m) == True{} : Bool}:
+  ops3.peel5(g, x, meta, m, ops3.h5(g, x, meta, m, hf))
+
+def ops3.h3(+g: Nat, +x: Hp.Cx, +meta: Mc.Img.Trie, +m: Cr.Cir.Cells, +hf: {ops3.pre25(g, x, meta, m) == True{} : Bool}) -> {ops3.pre3(g, x, meta, m) == True{} : Bool}:
+  ops3.peel4(g, x, meta, m, ops3.h4(g, x, meta, m, hf))
+
+def ops3.h2(+g: Nat, +x: Hp.Cx, +meta: Mc.Img.Trie, +m: Cr.Cir.Cells, +hf: {ops3.pre25(g, x, meta, m) == True{} : Bool}) -> {ops3.pre2(g, x, meta, m) == True{} : Bool}:
+  ops3.peel3(g, x, meta, m, ops3.h3(g, x, meta, m, hf))
+
+def ops3.h1(+g: Nat, +x: Hp.Cx, +meta: Mc.Img.Trie, +m: Cr.Cir.Cells, +hf: {ops3.pre25(g, x, meta, m) == True{} : Bool}) -> {ops3.pre1(g, x, meta, m) == True{} : Bool}:
+  ops3.peel2(g, x, meta, m, ops3.h2(g, x, meta, m, hf))
+
+def ops3.h0(+g: Nat, +x: Hp.Cx, +meta: Mc.Img.Trie, +m: Cr.Cir.Cells, +hf: {ops3.pre25(g, x, meta, m) == True{} : Bool}) -> {ops3.pre0(g, x, meta, m) == True{} : Bool}:
+  ops3.peel1(g, x, meta, m, ops3.h1(g, x, meta, m, hf))
+
 def ops3.fx0(+g: Nat, +x: Hp.Cx, +meta: Mc.Img.Trie, +m: Cr.Cir.Cells,
   +hf: {ops3.pre25(g, x, meta, m) == True{} : Bool}) -> {SS.ImgOK.lab(g, x, meta, m, Mc.N.unit(), Pg.Program.name.unit()) == True{} : Bool}:
-  +h24 = K.bool.and_l(ops3.pre24(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.ref_main(), Bk.Term.Ref{Pg.Program.name.main()}), hf)
-  +h23 = K.bool.and_l(ops3.pre23(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.gt(), Pg.Program.ctor(Mc.Img.name.gt(), [])), h24)
-  +h22 = K.bool.and_l(ops3.pre22(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.eq(), Pg.Program.ctor(Mc.Img.name.eq(), [])), h23)
-  +h21 = K.bool.and_l(ops3.pre21(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.lt(), Pg.Program.ctor(Mc.Img.name.lt(), [])), h22)
-  +h20 = K.bool.and_l(ops3.pre20(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.zero(), Hp.V.nat(0n)), h21)
-  +h19 = K.bool.and_l(ops3.pre19(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.wnil(), Pg.Program.word(0n, WNil{})), h20)
-  +h18 = K.bool.and_l(ops3.pre18(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.false(), Pg.Program.bit(False{})), h19)
-  +h17 = K.bool.and_l(ops3.pre17(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.true(), Pg.Program.bit(True{})), h18)
-  +h16 = K.bool.and_l(ops3.pre16(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.nil(), Pg.Program.bytes([])), h17)
-  +h15 = K.bool.and_l(ops3.pre15(g, x, meta, m), SS.ImgOK.lab(g, x, meta, m, Mc.N.gt(), Mc.Img.name.gt()), h16)
-  +h14 = K.bool.and_l(ops3.pre14(g, x, meta, m), SS.ImgOK.lab(g, x, meta, m, Mc.N.eq(), Mc.Img.name.eq()), h15)
-  +h13 = K.bool.and_l(ops3.pre13(g, x, meta, m), SS.ImgOK.lab(g, x, meta, m, Mc.N.lt(), Mc.Img.name.lt()), h14)
-  +h12 = K.bool.and_l(ops3.pre12(g, x, meta, m), SS.ImgOK.lab(g, x, meta, m, Mc.N.succ(), Mc.Img.name.succ()), h13)
-  +h11 = K.bool.and_l(ops3.pre11(g, x, meta, m), SS.ImgOK.lab(g, x, meta, m, Mc.N.zero(), Mc.Img.name.zero()), h12)
-  +h10 = K.bool.and_l(ops3.pre10(g, x, meta, m), SS.ImgOK.lab(g, x, meta, m, Mc.N.u32(), Mc.Img.name.u32()), h11)
-  +h9 = K.bool.and_l(ops3.pre9(g, x, meta, m), SS.ImgOK.lab(g, x, meta, m, Mc.N.main(), Pg.Program.name.main()), h10)
-  +h8 = K.bool.and_l(ops3.pre8(g, x, meta, m), SS.ImgOK.lab(g, x, meta, m, Mc.N.q2(), El.Quan.name(Bk.Quan.Q2{})), h9)
-  +h7 = K.bool.and_l(ops3.pre7(g, x, meta, m), SS.ImgOK.lab(g, x, meta, m, Mc.N.q1(), El.Quan.name(Bk.Quan.Q1{})), h8)
-  +h6 = K.bool.and_l(ops3.pre6(g, x, meta, m), SS.ImgOK.lab(g, x, meta, m, Mc.N.q0(), El.Quan.name(Bk.Quan.Q0{})), h7)
-  +h5 = K.bool.and_l(ops3.pre5(g, x, meta, m), SS.ImgOK.lab(g, x, meta, m, Mc.N.false(), Pg.Program.name.false()), h6)
-  +h4 = K.bool.and_l(ops3.pre4(g, x, meta, m), SS.ImgOK.lab(g, x, meta, m, Mc.N.true(), Pg.Program.name.true()), h5)
-  +h3 = K.bool.and_l(ops3.pre3(g, x, meta, m), SS.ImgOK.lab(g, x, meta, m, Mc.N.wcon(), Pg.Program.name.wcon()), h4)
-  +h2 = K.bool.and_l(ops3.pre2(g, x, meta, m), SS.ImgOK.lab(g, x, meta, m, Mc.N.wnil(), Pg.Program.name.wnil()), h3)
-  +h1 = K.bool.and_l(ops3.pre1(g, x, meta, m), SS.ImgOK.lab(g, x, meta, m, Mc.N.con(), Pg.Program.name.con()), h2)
-  +h0 = K.bool.and_l(ops3.pre0(g, x, meta, m), SS.ImgOK.lab(g, x, meta, m, Mc.N.nil(), Pg.Program.name.nil()), h1)
-  h0
+  ops3.h0(g, x, meta, m, hf)
 
 def ops3.fx1(+g: Nat, +x: Hp.Cx, +meta: Mc.Img.Trie, +m: Cr.Cir.Cells,
   +hf: {ops3.pre25(g, x, meta, m) == True{} : Bool}) -> {SS.ImgOK.lab(g, x, meta, m, Mc.N.nil(), Pg.Program.name.nil()) == True{} : Bool}:
-  +h24 = K.bool.and_l(ops3.pre24(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.ref_main(), Bk.Term.Ref{Pg.Program.name.main()}), hf)
-  +h23 = K.bool.and_l(ops3.pre23(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.gt(), Pg.Program.ctor(Mc.Img.name.gt(), [])), h24)
-  +h22 = K.bool.and_l(ops3.pre22(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.eq(), Pg.Program.ctor(Mc.Img.name.eq(), [])), h23)
-  +h21 = K.bool.and_l(ops3.pre21(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.lt(), Pg.Program.ctor(Mc.Img.name.lt(), [])), h22)
-  +h20 = K.bool.and_l(ops3.pre20(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.zero(), Hp.V.nat(0n)), h21)
-  +h19 = K.bool.and_l(ops3.pre19(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.wnil(), Pg.Program.word(0n, WNil{})), h20)
-  +h18 = K.bool.and_l(ops3.pre18(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.false(), Pg.Program.bit(False{})), h19)
-  +h17 = K.bool.and_l(ops3.pre17(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.true(), Pg.Program.bit(True{})), h18)
-  +h16 = K.bool.and_l(ops3.pre16(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.nil(), Pg.Program.bytes([])), h17)
-  +h15 = K.bool.and_l(ops3.pre15(g, x, meta, m), SS.ImgOK.lab(g, x, meta, m, Mc.N.gt(), Mc.Img.name.gt()), h16)
-  +h14 = K.bool.and_l(ops3.pre14(g, x, meta, m), SS.ImgOK.lab(g, x, meta, m, Mc.N.eq(), Mc.Img.name.eq()), h15)
-  +h13 = K.bool.and_l(ops3.pre13(g, x, meta, m), SS.ImgOK.lab(g, x, meta, m, Mc.N.lt(), Mc.Img.name.lt()), h14)
-  +h12 = K.bool.and_l(ops3.pre12(g, x, meta, m), SS.ImgOK.lab(g, x, meta, m, Mc.N.succ(), Mc.Img.name.succ()), h13)
-  +h11 = K.bool.and_l(ops3.pre11(g, x, meta, m), SS.ImgOK.lab(g, x, meta, m, Mc.N.zero(), Mc.Img.name.zero()), h12)
-  +h10 = K.bool.and_l(ops3.pre10(g, x, meta, m), SS.ImgOK.lab(g, x, meta, m, Mc.N.u32(), Mc.Img.name.u32()), h11)
-  +h9 = K.bool.and_l(ops3.pre9(g, x, meta, m), SS.ImgOK.lab(g, x, meta, m, Mc.N.main(), Pg.Program.name.main()), h10)
-  +h8 = K.bool.and_l(ops3.pre8(g, x, meta, m), SS.ImgOK.lab(g, x, meta, m, Mc.N.q2(), El.Quan.name(Bk.Quan.Q2{})), h9)
-  +h7 = K.bool.and_l(ops3.pre7(g, x, meta, m), SS.ImgOK.lab(g, x, meta, m, Mc.N.q1(), El.Quan.name(Bk.Quan.Q1{})), h8)
-  +h6 = K.bool.and_l(ops3.pre6(g, x, meta, m), SS.ImgOK.lab(g, x, meta, m, Mc.N.q0(), El.Quan.name(Bk.Quan.Q0{})), h7)
-  +h5 = K.bool.and_l(ops3.pre5(g, x, meta, m), SS.ImgOK.lab(g, x, meta, m, Mc.N.false(), Pg.Program.name.false()), h6)
-  +h4 = K.bool.and_l(ops3.pre4(g, x, meta, m), SS.ImgOK.lab(g, x, meta, m, Mc.N.true(), Pg.Program.name.true()), h5)
-  +h3 = K.bool.and_l(ops3.pre3(g, x, meta, m), SS.ImgOK.lab(g, x, meta, m, Mc.N.wcon(), Pg.Program.name.wcon()), h4)
-  +h2 = K.bool.and_l(ops3.pre2(g, x, meta, m), SS.ImgOK.lab(g, x, meta, m, Mc.N.wnil(), Pg.Program.name.wnil()), h3)
-  +h1 = K.bool.and_l(ops3.pre1(g, x, meta, m), SS.ImgOK.lab(g, x, meta, m, Mc.N.con(), Pg.Program.name.con()), h2)
-  K.bool.and_r(ops3.pre0(g, x, meta, m), SS.ImgOK.lab(g, x, meta, m, Mc.N.nil(), Pg.Program.name.nil()), h1)
+  ops3.take1(g, x, meta, m, ops3.h1(g, x, meta, m, hf))
 
 def ops3.fx2(+g: Nat, +x: Hp.Cx, +meta: Mc.Img.Trie, +m: Cr.Cir.Cells,
   +hf: {ops3.pre25(g, x, meta, m) == True{} : Bool}) -> {SS.ImgOK.lab(g, x, meta, m, Mc.N.con(), Pg.Program.name.con()) == True{} : Bool}:
-  +h24 = K.bool.and_l(ops3.pre24(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.ref_main(), Bk.Term.Ref{Pg.Program.name.main()}), hf)
-  +h23 = K.bool.and_l(ops3.pre23(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.gt(), Pg.Program.ctor(Mc.Img.name.gt(), [])), h24)
-  +h22 = K.bool.and_l(ops3.pre22(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.eq(), Pg.Program.ctor(Mc.Img.name.eq(), [])), h23)
-  +h21 = K.bool.and_l(ops3.pre21(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.lt(), Pg.Program.ctor(Mc.Img.name.lt(), [])), h22)
-  +h20 = K.bool.and_l(ops3.pre20(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.zero(), Hp.V.nat(0n)), h21)
-  +h19 = K.bool.and_l(ops3.pre19(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.wnil(), Pg.Program.word(0n, WNil{})), h20)
-  +h18 = K.bool.and_l(ops3.pre18(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.false(), Pg.Program.bit(False{})), h19)
-  +h17 = K.bool.and_l(ops3.pre17(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.true(), Pg.Program.bit(True{})), h18)
-  +h16 = K.bool.and_l(ops3.pre16(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.nil(), Pg.Program.bytes([])), h17)
-  +h15 = K.bool.and_l(ops3.pre15(g, x, meta, m), SS.ImgOK.lab(g, x, meta, m, Mc.N.gt(), Mc.Img.name.gt()), h16)
-  +h14 = K.bool.and_l(ops3.pre14(g, x, meta, m), SS.ImgOK.lab(g, x, meta, m, Mc.N.eq(), Mc.Img.name.eq()), h15)
-  +h13 = K.bool.and_l(ops3.pre13(g, x, meta, m), SS.ImgOK.lab(g, x, meta, m, Mc.N.lt(), Mc.Img.name.lt()), h14)
-  +h12 = K.bool.and_l(ops3.pre12(g, x, meta, m), SS.ImgOK.lab(g, x, meta, m, Mc.N.succ(), Mc.Img.name.succ()), h13)
-  +h11 = K.bool.and_l(ops3.pre11(g, x, meta, m), SS.ImgOK.lab(g, x, meta, m, Mc.N.zero(), Mc.Img.name.zero()), h12)
-  +h10 = K.bool.and_l(ops3.pre10(g, x, meta, m), SS.ImgOK.lab(g, x, meta, m, Mc.N.u32(), Mc.Img.name.u32()), h11)
-  +h9 = K.bool.and_l(ops3.pre9(g, x, meta, m), SS.ImgOK.lab(g, x, meta, m, Mc.N.main(), Pg.Program.name.main()), h10)
-  +h8 = K.bool.and_l(ops3.pre8(g, x, meta, m), SS.ImgOK.lab(g, x, meta, m, Mc.N.q2(), El.Quan.name(Bk.Quan.Q2{})), h9)
-  +h7 = K.bool.and_l(ops3.pre7(g, x, meta, m), SS.ImgOK.lab(g, x, meta, m, Mc.N.q1(), El.Quan.name(Bk.Quan.Q1{})), h8)
-  +h6 = K.bool.and_l(ops3.pre6(g, x, meta, m), SS.ImgOK.lab(g, x, meta, m, Mc.N.q0(), El.Quan.name(Bk.Quan.Q0{})), h7)
-  +h5 = K.bool.and_l(ops3.pre5(g, x, meta, m), SS.ImgOK.lab(g, x, meta, m, Mc.N.false(), Pg.Program.name.false()), h6)
-  +h4 = K.bool.and_l(ops3.pre4(g, x, meta, m), SS.ImgOK.lab(g, x, meta, m, Mc.N.true(), Pg.Program.name.true()), h5)
-  +h3 = K.bool.and_l(ops3.pre3(g, x, meta, m), SS.ImgOK.lab(g, x, meta, m, Mc.N.wcon(), Pg.Program.name.wcon()), h4)
-  +h2 = K.bool.and_l(ops3.pre2(g, x, meta, m), SS.ImgOK.lab(g, x, meta, m, Mc.N.wnil(), Pg.Program.name.wnil()), h3)
-  K.bool.and_r(ops3.pre1(g, x, meta, m), SS.ImgOK.lab(g, x, meta, m, Mc.N.con(), Pg.Program.name.con()), h2)
+  ops3.take2(g, x, meta, m, ops3.h2(g, x, meta, m, hf))
 
 def ops3.fx3(+g: Nat, +x: Hp.Cx, +meta: Mc.Img.Trie, +m: Cr.Cir.Cells,
   +hf: {ops3.pre25(g, x, meta, m) == True{} : Bool}) -> {SS.ImgOK.lab(g, x, meta, m, Mc.N.wnil(), Pg.Program.name.wnil()) == True{} : Bool}:
-  +h24 = K.bool.and_l(ops3.pre24(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.ref_main(), Bk.Term.Ref{Pg.Program.name.main()}), hf)
-  +h23 = K.bool.and_l(ops3.pre23(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.gt(), Pg.Program.ctor(Mc.Img.name.gt(), [])), h24)
-  +h22 = K.bool.and_l(ops3.pre22(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.eq(), Pg.Program.ctor(Mc.Img.name.eq(), [])), h23)
-  +h21 = K.bool.and_l(ops3.pre21(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.lt(), Pg.Program.ctor(Mc.Img.name.lt(), [])), h22)
-  +h20 = K.bool.and_l(ops3.pre20(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.zero(), Hp.V.nat(0n)), h21)
-  +h19 = K.bool.and_l(ops3.pre19(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.wnil(), Pg.Program.word(0n, WNil{})), h20)
-  +h18 = K.bool.and_l(ops3.pre18(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.false(), Pg.Program.bit(False{})), h19)
-  +h17 = K.bool.and_l(ops3.pre17(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.true(), Pg.Program.bit(True{})), h18)
-  +h16 = K.bool.and_l(ops3.pre16(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.nil(), Pg.Program.bytes([])), h17)
-  +h15 = K.bool.and_l(ops3.pre15(g, x, meta, m), SS.ImgOK.lab(g, x, meta, m, Mc.N.gt(), Mc.Img.name.gt()), h16)
-  +h14 = K.bool.and_l(ops3.pre14(g, x, meta, m), SS.ImgOK.lab(g, x, meta, m, Mc.N.eq(), Mc.Img.name.eq()), h15)
-  +h13 = K.bool.and_l(ops3.pre13(g, x, meta, m), SS.ImgOK.lab(g, x, meta, m, Mc.N.lt(), Mc.Img.name.lt()), h14)
-  +h12 = K.bool.and_l(ops3.pre12(g, x, meta, m), SS.ImgOK.lab(g, x, meta, m, Mc.N.succ(), Mc.Img.name.succ()), h13)
-  +h11 = K.bool.and_l(ops3.pre11(g, x, meta, m), SS.ImgOK.lab(g, x, meta, m, Mc.N.zero(), Mc.Img.name.zero()), h12)
-  +h10 = K.bool.and_l(ops3.pre10(g, x, meta, m), SS.ImgOK.lab(g, x, meta, m, Mc.N.u32(), Mc.Img.name.u32()), h11)
-  +h9 = K.bool.and_l(ops3.pre9(g, x, meta, m), SS.ImgOK.lab(g, x, meta, m, Mc.N.main(), Pg.Program.name.main()), h10)
-  +h8 = K.bool.and_l(ops3.pre8(g, x, meta, m), SS.ImgOK.lab(g, x, meta, m, Mc.N.q2(), El.Quan.name(Bk.Quan.Q2{})), h9)
-  +h7 = K.bool.and_l(ops3.pre7(g, x, meta, m), SS.ImgOK.lab(g, x, meta, m, Mc.N.q1(), El.Quan.name(Bk.Quan.Q1{})), h8)
-  +h6 = K.bool.and_l(ops3.pre6(g, x, meta, m), SS.ImgOK.lab(g, x, meta, m, Mc.N.q0(), El.Quan.name(Bk.Quan.Q0{})), h7)
-  +h5 = K.bool.and_l(ops3.pre5(g, x, meta, m), SS.ImgOK.lab(g, x, meta, m, Mc.N.false(), Pg.Program.name.false()), h6)
-  +h4 = K.bool.and_l(ops3.pre4(g, x, meta, m), SS.ImgOK.lab(g, x, meta, m, Mc.N.true(), Pg.Program.name.true()), h5)
-  +h3 = K.bool.and_l(ops3.pre3(g, x, meta, m), SS.ImgOK.lab(g, x, meta, m, Mc.N.wcon(), Pg.Program.name.wcon()), h4)
-  K.bool.and_r(ops3.pre2(g, x, meta, m), SS.ImgOK.lab(g, x, meta, m, Mc.N.wnil(), Pg.Program.name.wnil()), h3)
+  ops3.take3(g, x, meta, m, ops3.h3(g, x, meta, m, hf))
 
 def ops3.fx4(+g: Nat, +x: Hp.Cx, +meta: Mc.Img.Trie, +m: Cr.Cir.Cells,
   +hf: {ops3.pre25(g, x, meta, m) == True{} : Bool}) -> {SS.ImgOK.lab(g, x, meta, m, Mc.N.wcon(), Pg.Program.name.wcon()) == True{} : Bool}:
-  +h24 = K.bool.and_l(ops3.pre24(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.ref_main(), Bk.Term.Ref{Pg.Program.name.main()}), hf)
-  +h23 = K.bool.and_l(ops3.pre23(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.gt(), Pg.Program.ctor(Mc.Img.name.gt(), [])), h24)
-  +h22 = K.bool.and_l(ops3.pre22(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.eq(), Pg.Program.ctor(Mc.Img.name.eq(), [])), h23)
-  +h21 = K.bool.and_l(ops3.pre21(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.lt(), Pg.Program.ctor(Mc.Img.name.lt(), [])), h22)
-  +h20 = K.bool.and_l(ops3.pre20(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.zero(), Hp.V.nat(0n)), h21)
-  +h19 = K.bool.and_l(ops3.pre19(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.wnil(), Pg.Program.word(0n, WNil{})), h20)
-  +h18 = K.bool.and_l(ops3.pre18(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.false(), Pg.Program.bit(False{})), h19)
-  +h17 = K.bool.and_l(ops3.pre17(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.true(), Pg.Program.bit(True{})), h18)
-  +h16 = K.bool.and_l(ops3.pre16(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.nil(), Pg.Program.bytes([])), h17)
-  +h15 = K.bool.and_l(ops3.pre15(g, x, meta, m), SS.ImgOK.lab(g, x, meta, m, Mc.N.gt(), Mc.Img.name.gt()), h16)
-  +h14 = K.bool.and_l(ops3.pre14(g, x, meta, m), SS.ImgOK.lab(g, x, meta, m, Mc.N.eq(), Mc.Img.name.eq()), h15)
-  +h13 = K.bool.and_l(ops3.pre13(g, x, meta, m), SS.ImgOK.lab(g, x, meta, m, Mc.N.lt(), Mc.Img.name.lt()), h14)
-  +h12 = K.bool.and_l(ops3.pre12(g, x, meta, m), SS.ImgOK.lab(g, x, meta, m, Mc.N.succ(), Mc.Img.name.succ()), h13)
-  +h11 = K.bool.and_l(ops3.pre11(g, x, meta, m), SS.ImgOK.lab(g, x, meta, m, Mc.N.zero(), Mc.Img.name.zero()), h12)
-  +h10 = K.bool.and_l(ops3.pre10(g, x, meta, m), SS.ImgOK.lab(g, x, meta, m, Mc.N.u32(), Mc.Img.name.u32()), h11)
-  +h9 = K.bool.and_l(ops3.pre9(g, x, meta, m), SS.ImgOK.lab(g, x, meta, m, Mc.N.main(), Pg.Program.name.main()), h10)
-  +h8 = K.bool.and_l(ops3.pre8(g, x, meta, m), SS.ImgOK.lab(g, x, meta, m, Mc.N.q2(), El.Quan.name(Bk.Quan.Q2{})), h9)
-  +h7 = K.bool.and_l(ops3.pre7(g, x, meta, m), SS.ImgOK.lab(g, x, meta, m, Mc.N.q1(), El.Quan.name(Bk.Quan.Q1{})), h8)
-  +h6 = K.bool.and_l(ops3.pre6(g, x, meta, m), SS.ImgOK.lab(g, x, meta, m, Mc.N.q0(), El.Quan.name(Bk.Quan.Q0{})), h7)
-  +h5 = K.bool.and_l(ops3.pre5(g, x, meta, m), SS.ImgOK.lab(g, x, meta, m, Mc.N.false(), Pg.Program.name.false()), h6)
-  +h4 = K.bool.and_l(ops3.pre4(g, x, meta, m), SS.ImgOK.lab(g, x, meta, m, Mc.N.true(), Pg.Program.name.true()), h5)
-  K.bool.and_r(ops3.pre3(g, x, meta, m), SS.ImgOK.lab(g, x, meta, m, Mc.N.wcon(), Pg.Program.name.wcon()), h4)
+  ops3.take4(g, x, meta, m, ops3.h4(g, x, meta, m, hf))
 
 def ops3.fx5(+g: Nat, +x: Hp.Cx, +meta: Mc.Img.Trie, +m: Cr.Cir.Cells,
   +hf: {ops3.pre25(g, x, meta, m) == True{} : Bool}) -> {SS.ImgOK.lab(g, x, meta, m, Mc.N.true(), Pg.Program.name.true()) == True{} : Bool}:
-  +h24 = K.bool.and_l(ops3.pre24(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.ref_main(), Bk.Term.Ref{Pg.Program.name.main()}), hf)
-  +h23 = K.bool.and_l(ops3.pre23(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.gt(), Pg.Program.ctor(Mc.Img.name.gt(), [])), h24)
-  +h22 = K.bool.and_l(ops3.pre22(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.eq(), Pg.Program.ctor(Mc.Img.name.eq(), [])), h23)
-  +h21 = K.bool.and_l(ops3.pre21(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.lt(), Pg.Program.ctor(Mc.Img.name.lt(), [])), h22)
-  +h20 = K.bool.and_l(ops3.pre20(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.zero(), Hp.V.nat(0n)), h21)
-  +h19 = K.bool.and_l(ops3.pre19(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.wnil(), Pg.Program.word(0n, WNil{})), h20)
-  +h18 = K.bool.and_l(ops3.pre18(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.false(), Pg.Program.bit(False{})), h19)
-  +h17 = K.bool.and_l(ops3.pre17(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.true(), Pg.Program.bit(True{})), h18)
-  +h16 = K.bool.and_l(ops3.pre16(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.nil(), Pg.Program.bytes([])), h17)
-  +h15 = K.bool.and_l(ops3.pre15(g, x, meta, m), SS.ImgOK.lab(g, x, meta, m, Mc.N.gt(), Mc.Img.name.gt()), h16)
-  +h14 = K.bool.and_l(ops3.pre14(g, x, meta, m), SS.ImgOK.lab(g, x, meta, m, Mc.N.eq(), Mc.Img.name.eq()), h15)
-  +h13 = K.bool.and_l(ops3.pre13(g, x, meta, m), SS.ImgOK.lab(g, x, meta, m, Mc.N.lt(), Mc.Img.name.lt()), h14)
-  +h12 = K.bool.and_l(ops3.pre12(g, x, meta, m), SS.ImgOK.lab(g, x, meta, m, Mc.N.succ(), Mc.Img.name.succ()), h13)
-  +h11 = K.bool.and_l(ops3.pre11(g, x, meta, m), SS.ImgOK.lab(g, x, meta, m, Mc.N.zero(), Mc.Img.name.zero()), h12)
-  +h10 = K.bool.and_l(ops3.pre10(g, x, meta, m), SS.ImgOK.lab(g, x, meta, m, Mc.N.u32(), Mc.Img.name.u32()), h11)
-  +h9 = K.bool.and_l(ops3.pre9(g, x, meta, m), SS.ImgOK.lab(g, x, meta, m, Mc.N.main(), Pg.Program.name.main()), h10)
-  +h8 = K.bool.and_l(ops3.pre8(g, x, meta, m), SS.ImgOK.lab(g, x, meta, m, Mc.N.q2(), El.Quan.name(Bk.Quan.Q2{})), h9)
-  +h7 = K.bool.and_l(ops3.pre7(g, x, meta, m), SS.ImgOK.lab(g, x, meta, m, Mc.N.q1(), El.Quan.name(Bk.Quan.Q1{})), h8)
-  +h6 = K.bool.and_l(ops3.pre6(g, x, meta, m), SS.ImgOK.lab(g, x, meta, m, Mc.N.q0(), El.Quan.name(Bk.Quan.Q0{})), h7)
-  +h5 = K.bool.and_l(ops3.pre5(g, x, meta, m), SS.ImgOK.lab(g, x, meta, m, Mc.N.false(), Pg.Program.name.false()), h6)
-  K.bool.and_r(ops3.pre4(g, x, meta, m), SS.ImgOK.lab(g, x, meta, m, Mc.N.true(), Pg.Program.name.true()), h5)
+  ops3.take5(g, x, meta, m, ops3.h5(g, x, meta, m, hf))
 
 def ops3.fx6(+g: Nat, +x: Hp.Cx, +meta: Mc.Img.Trie, +m: Cr.Cir.Cells,
   +hf: {ops3.pre25(g, x, meta, m) == True{} : Bool}) -> {SS.ImgOK.lab(g, x, meta, m, Mc.N.false(), Pg.Program.name.false()) == True{} : Bool}:
-  +h24 = K.bool.and_l(ops3.pre24(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.ref_main(), Bk.Term.Ref{Pg.Program.name.main()}), hf)
-  +h23 = K.bool.and_l(ops3.pre23(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.gt(), Pg.Program.ctor(Mc.Img.name.gt(), [])), h24)
-  +h22 = K.bool.and_l(ops3.pre22(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.eq(), Pg.Program.ctor(Mc.Img.name.eq(), [])), h23)
-  +h21 = K.bool.and_l(ops3.pre21(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.lt(), Pg.Program.ctor(Mc.Img.name.lt(), [])), h22)
-  +h20 = K.bool.and_l(ops3.pre20(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.zero(), Hp.V.nat(0n)), h21)
-  +h19 = K.bool.and_l(ops3.pre19(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.wnil(), Pg.Program.word(0n, WNil{})), h20)
-  +h18 = K.bool.and_l(ops3.pre18(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.false(), Pg.Program.bit(False{})), h19)
-  +h17 = K.bool.and_l(ops3.pre17(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.true(), Pg.Program.bit(True{})), h18)
-  +h16 = K.bool.and_l(ops3.pre16(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.nil(), Pg.Program.bytes([])), h17)
-  +h15 = K.bool.and_l(ops3.pre15(g, x, meta, m), SS.ImgOK.lab(g, x, meta, m, Mc.N.gt(), Mc.Img.name.gt()), h16)
-  +h14 = K.bool.and_l(ops3.pre14(g, x, meta, m), SS.ImgOK.lab(g, x, meta, m, Mc.N.eq(), Mc.Img.name.eq()), h15)
-  +h13 = K.bool.and_l(ops3.pre13(g, x, meta, m), SS.ImgOK.lab(g, x, meta, m, Mc.N.lt(), Mc.Img.name.lt()), h14)
-  +h12 = K.bool.and_l(ops3.pre12(g, x, meta, m), SS.ImgOK.lab(g, x, meta, m, Mc.N.succ(), Mc.Img.name.succ()), h13)
-  +h11 = K.bool.and_l(ops3.pre11(g, x, meta, m), SS.ImgOK.lab(g, x, meta, m, Mc.N.zero(), Mc.Img.name.zero()), h12)
-  +h10 = K.bool.and_l(ops3.pre10(g, x, meta, m), SS.ImgOK.lab(g, x, meta, m, Mc.N.u32(), Mc.Img.name.u32()), h11)
-  +h9 = K.bool.and_l(ops3.pre9(g, x, meta, m), SS.ImgOK.lab(g, x, meta, m, Mc.N.main(), Pg.Program.name.main()), h10)
-  +h8 = K.bool.and_l(ops3.pre8(g, x, meta, m), SS.ImgOK.lab(g, x, meta, m, Mc.N.q2(), El.Quan.name(Bk.Quan.Q2{})), h9)
-  +h7 = K.bool.and_l(ops3.pre7(g, x, meta, m), SS.ImgOK.lab(g, x, meta, m, Mc.N.q1(), El.Quan.name(Bk.Quan.Q1{})), h8)
-  +h6 = K.bool.and_l(ops3.pre6(g, x, meta, m), SS.ImgOK.lab(g, x, meta, m, Mc.N.q0(), El.Quan.name(Bk.Quan.Q0{})), h7)
-  K.bool.and_r(ops3.pre5(g, x, meta, m), SS.ImgOK.lab(g, x, meta, m, Mc.N.false(), Pg.Program.name.false()), h6)
+  ops3.take6(g, x, meta, m, ops3.h6(g, x, meta, m, hf))
 
 def ops3.fx7(+g: Nat, +x: Hp.Cx, +meta: Mc.Img.Trie, +m: Cr.Cir.Cells,
   +hf: {ops3.pre25(g, x, meta, m) == True{} : Bool}) -> {SS.ImgOK.lab(g, x, meta, m, Mc.N.q0(), El.Quan.name(Bk.Quan.Q0{})) == True{} : Bool}:
-  +h24 = K.bool.and_l(ops3.pre24(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.ref_main(), Bk.Term.Ref{Pg.Program.name.main()}), hf)
-  +h23 = K.bool.and_l(ops3.pre23(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.gt(), Pg.Program.ctor(Mc.Img.name.gt(), [])), h24)
-  +h22 = K.bool.and_l(ops3.pre22(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.eq(), Pg.Program.ctor(Mc.Img.name.eq(), [])), h23)
-  +h21 = K.bool.and_l(ops3.pre21(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.lt(), Pg.Program.ctor(Mc.Img.name.lt(), [])), h22)
-  +h20 = K.bool.and_l(ops3.pre20(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.zero(), Hp.V.nat(0n)), h21)
-  +h19 = K.bool.and_l(ops3.pre19(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.wnil(), Pg.Program.word(0n, WNil{})), h20)
-  +h18 = K.bool.and_l(ops3.pre18(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.false(), Pg.Program.bit(False{})), h19)
-  +h17 = K.bool.and_l(ops3.pre17(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.true(), Pg.Program.bit(True{})), h18)
-  +h16 = K.bool.and_l(ops3.pre16(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.nil(), Pg.Program.bytes([])), h17)
-  +h15 = K.bool.and_l(ops3.pre15(g, x, meta, m), SS.ImgOK.lab(g, x, meta, m, Mc.N.gt(), Mc.Img.name.gt()), h16)
-  +h14 = K.bool.and_l(ops3.pre14(g, x, meta, m), SS.ImgOK.lab(g, x, meta, m, Mc.N.eq(), Mc.Img.name.eq()), h15)
-  +h13 = K.bool.and_l(ops3.pre13(g, x, meta, m), SS.ImgOK.lab(g, x, meta, m, Mc.N.lt(), Mc.Img.name.lt()), h14)
-  +h12 = K.bool.and_l(ops3.pre12(g, x, meta, m), SS.ImgOK.lab(g, x, meta, m, Mc.N.succ(), Mc.Img.name.succ()), h13)
-  +h11 = K.bool.and_l(ops3.pre11(g, x, meta, m), SS.ImgOK.lab(g, x, meta, m, Mc.N.zero(), Mc.Img.name.zero()), h12)
-  +h10 = K.bool.and_l(ops3.pre10(g, x, meta, m), SS.ImgOK.lab(g, x, meta, m, Mc.N.u32(), Mc.Img.name.u32()), h11)
-  +h9 = K.bool.and_l(ops3.pre9(g, x, meta, m), SS.ImgOK.lab(g, x, meta, m, Mc.N.main(), Pg.Program.name.main()), h10)
-  +h8 = K.bool.and_l(ops3.pre8(g, x, meta, m), SS.ImgOK.lab(g, x, meta, m, Mc.N.q2(), El.Quan.name(Bk.Quan.Q2{})), h9)
-  +h7 = K.bool.and_l(ops3.pre7(g, x, meta, m), SS.ImgOK.lab(g, x, meta, m, Mc.N.q1(), El.Quan.name(Bk.Quan.Q1{})), h8)
-  K.bool.and_r(ops3.pre6(g, x, meta, m), SS.ImgOK.lab(g, x, meta, m, Mc.N.q0(), El.Quan.name(Bk.Quan.Q0{})), h7)
+  ops3.take7(g, x, meta, m, ops3.h7(g, x, meta, m, hf))
 
 def ops3.fx8(+g: Nat, +x: Hp.Cx, +meta: Mc.Img.Trie, +m: Cr.Cir.Cells,
   +hf: {ops3.pre25(g, x, meta, m) == True{} : Bool}) -> {SS.ImgOK.lab(g, x, meta, m, Mc.N.q1(), El.Quan.name(Bk.Quan.Q1{})) == True{} : Bool}:
-  +h24 = K.bool.and_l(ops3.pre24(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.ref_main(), Bk.Term.Ref{Pg.Program.name.main()}), hf)
-  +h23 = K.bool.and_l(ops3.pre23(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.gt(), Pg.Program.ctor(Mc.Img.name.gt(), [])), h24)
-  +h22 = K.bool.and_l(ops3.pre22(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.eq(), Pg.Program.ctor(Mc.Img.name.eq(), [])), h23)
-  +h21 = K.bool.and_l(ops3.pre21(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.lt(), Pg.Program.ctor(Mc.Img.name.lt(), [])), h22)
-  +h20 = K.bool.and_l(ops3.pre20(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.zero(), Hp.V.nat(0n)), h21)
-  +h19 = K.bool.and_l(ops3.pre19(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.wnil(), Pg.Program.word(0n, WNil{})), h20)
-  +h18 = K.bool.and_l(ops3.pre18(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.false(), Pg.Program.bit(False{})), h19)
-  +h17 = K.bool.and_l(ops3.pre17(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.true(), Pg.Program.bit(True{})), h18)
-  +h16 = K.bool.and_l(ops3.pre16(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.nil(), Pg.Program.bytes([])), h17)
-  +h15 = K.bool.and_l(ops3.pre15(g, x, meta, m), SS.ImgOK.lab(g, x, meta, m, Mc.N.gt(), Mc.Img.name.gt()), h16)
-  +h14 = K.bool.and_l(ops3.pre14(g, x, meta, m), SS.ImgOK.lab(g, x, meta, m, Mc.N.eq(), Mc.Img.name.eq()), h15)
-  +h13 = K.bool.and_l(ops3.pre13(g, x, meta, m), SS.ImgOK.lab(g, x, meta, m, Mc.N.lt(), Mc.Img.name.lt()), h14)
-  +h12 = K.bool.and_l(ops3.pre12(g, x, meta, m), SS.ImgOK.lab(g, x, meta, m, Mc.N.succ(), Mc.Img.name.succ()), h13)
-  +h11 = K.bool.and_l(ops3.pre11(g, x, meta, m), SS.ImgOK.lab(g, x, meta, m, Mc.N.zero(), Mc.Img.name.zero()), h12)
-  +h10 = K.bool.and_l(ops3.pre10(g, x, meta, m), SS.ImgOK.lab(g, x, meta, m, Mc.N.u32(), Mc.Img.name.u32()), h11)
-  +h9 = K.bool.and_l(ops3.pre9(g, x, meta, m), SS.ImgOK.lab(g, x, meta, m, Mc.N.main(), Pg.Program.name.main()), h10)
-  +h8 = K.bool.and_l(ops3.pre8(g, x, meta, m), SS.ImgOK.lab(g, x, meta, m, Mc.N.q2(), El.Quan.name(Bk.Quan.Q2{})), h9)
-  K.bool.and_r(ops3.pre7(g, x, meta, m), SS.ImgOK.lab(g, x, meta, m, Mc.N.q1(), El.Quan.name(Bk.Quan.Q1{})), h8)
+  ops3.take8(g, x, meta, m, ops3.h8(g, x, meta, m, hf))
 
 def ops3.fx9(+g: Nat, +x: Hp.Cx, +meta: Mc.Img.Trie, +m: Cr.Cir.Cells,
   +hf: {ops3.pre25(g, x, meta, m) == True{} : Bool}) -> {SS.ImgOK.lab(g, x, meta, m, Mc.N.q2(), El.Quan.name(Bk.Quan.Q2{})) == True{} : Bool}:
-  +h24 = K.bool.and_l(ops3.pre24(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.ref_main(), Bk.Term.Ref{Pg.Program.name.main()}), hf)
-  +h23 = K.bool.and_l(ops3.pre23(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.gt(), Pg.Program.ctor(Mc.Img.name.gt(), [])), h24)
-  +h22 = K.bool.and_l(ops3.pre22(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.eq(), Pg.Program.ctor(Mc.Img.name.eq(), [])), h23)
-  +h21 = K.bool.and_l(ops3.pre21(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.lt(), Pg.Program.ctor(Mc.Img.name.lt(), [])), h22)
-  +h20 = K.bool.and_l(ops3.pre20(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.zero(), Hp.V.nat(0n)), h21)
-  +h19 = K.bool.and_l(ops3.pre19(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.wnil(), Pg.Program.word(0n, WNil{})), h20)
-  +h18 = K.bool.and_l(ops3.pre18(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.false(), Pg.Program.bit(False{})), h19)
-  +h17 = K.bool.and_l(ops3.pre17(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.true(), Pg.Program.bit(True{})), h18)
-  +h16 = K.bool.and_l(ops3.pre16(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.nil(), Pg.Program.bytes([])), h17)
-  +h15 = K.bool.and_l(ops3.pre15(g, x, meta, m), SS.ImgOK.lab(g, x, meta, m, Mc.N.gt(), Mc.Img.name.gt()), h16)
-  +h14 = K.bool.and_l(ops3.pre14(g, x, meta, m), SS.ImgOK.lab(g, x, meta, m, Mc.N.eq(), Mc.Img.name.eq()), h15)
-  +h13 = K.bool.and_l(ops3.pre13(g, x, meta, m), SS.ImgOK.lab(g, x, meta, m, Mc.N.lt(), Mc.Img.name.lt()), h14)
-  +h12 = K.bool.and_l(ops3.pre12(g, x, meta, m), SS.ImgOK.lab(g, x, meta, m, Mc.N.succ(), Mc.Img.name.succ()), h13)
-  +h11 = K.bool.and_l(ops3.pre11(g, x, meta, m), SS.ImgOK.lab(g, x, meta, m, Mc.N.zero(), Mc.Img.name.zero()), h12)
-  +h10 = K.bool.and_l(ops3.pre10(g, x, meta, m), SS.ImgOK.lab(g, x, meta, m, Mc.N.u32(), Mc.Img.name.u32()), h11)
-  +h9 = K.bool.and_l(ops3.pre9(g, x, meta, m), SS.ImgOK.lab(g, x, meta, m, Mc.N.main(), Pg.Program.name.main()), h10)
-  K.bool.and_r(ops3.pre8(g, x, meta, m), SS.ImgOK.lab(g, x, meta, m, Mc.N.q2(), El.Quan.name(Bk.Quan.Q2{})), h9)
+  ops3.take9(g, x, meta, m, ops3.h9(g, x, meta, m, hf))
 
 def ops3.fx10(+g: Nat, +x: Hp.Cx, +meta: Mc.Img.Trie, +m: Cr.Cir.Cells,
   +hf: {ops3.pre25(g, x, meta, m) == True{} : Bool}) -> {SS.ImgOK.lab(g, x, meta, m, Mc.N.main(), Pg.Program.name.main()) == True{} : Bool}:
-  +h24 = K.bool.and_l(ops3.pre24(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.ref_main(), Bk.Term.Ref{Pg.Program.name.main()}), hf)
-  +h23 = K.bool.and_l(ops3.pre23(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.gt(), Pg.Program.ctor(Mc.Img.name.gt(), [])), h24)
-  +h22 = K.bool.and_l(ops3.pre22(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.eq(), Pg.Program.ctor(Mc.Img.name.eq(), [])), h23)
-  +h21 = K.bool.and_l(ops3.pre21(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.lt(), Pg.Program.ctor(Mc.Img.name.lt(), [])), h22)
-  +h20 = K.bool.and_l(ops3.pre20(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.zero(), Hp.V.nat(0n)), h21)
-  +h19 = K.bool.and_l(ops3.pre19(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.wnil(), Pg.Program.word(0n, WNil{})), h20)
-  +h18 = K.bool.and_l(ops3.pre18(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.false(), Pg.Program.bit(False{})), h19)
-  +h17 = K.bool.and_l(ops3.pre17(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.true(), Pg.Program.bit(True{})), h18)
-  +h16 = K.bool.and_l(ops3.pre16(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.nil(), Pg.Program.bytes([])), h17)
-  +h15 = K.bool.and_l(ops3.pre15(g, x, meta, m), SS.ImgOK.lab(g, x, meta, m, Mc.N.gt(), Mc.Img.name.gt()), h16)
-  +h14 = K.bool.and_l(ops3.pre14(g, x, meta, m), SS.ImgOK.lab(g, x, meta, m, Mc.N.eq(), Mc.Img.name.eq()), h15)
-  +h13 = K.bool.and_l(ops3.pre13(g, x, meta, m), SS.ImgOK.lab(g, x, meta, m, Mc.N.lt(), Mc.Img.name.lt()), h14)
-  +h12 = K.bool.and_l(ops3.pre12(g, x, meta, m), SS.ImgOK.lab(g, x, meta, m, Mc.N.succ(), Mc.Img.name.succ()), h13)
-  +h11 = K.bool.and_l(ops3.pre11(g, x, meta, m), SS.ImgOK.lab(g, x, meta, m, Mc.N.zero(), Mc.Img.name.zero()), h12)
-  +h10 = K.bool.and_l(ops3.pre10(g, x, meta, m), SS.ImgOK.lab(g, x, meta, m, Mc.N.u32(), Mc.Img.name.u32()), h11)
-  K.bool.and_r(ops3.pre9(g, x, meta, m), SS.ImgOK.lab(g, x, meta, m, Mc.N.main(), Pg.Program.name.main()), h10)
+  ops3.take10(g, x, meta, m, ops3.h10(g, x, meta, m, hf))
 
 def ops3.fx11(+g: Nat, +x: Hp.Cx, +meta: Mc.Img.Trie, +m: Cr.Cir.Cells,
   +hf: {ops3.pre25(g, x, meta, m) == True{} : Bool}) -> {SS.ImgOK.lab(g, x, meta, m, Mc.N.u32(), Mc.Img.name.u32()) == True{} : Bool}:
-  +h24 = K.bool.and_l(ops3.pre24(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.ref_main(), Bk.Term.Ref{Pg.Program.name.main()}), hf)
-  +h23 = K.bool.and_l(ops3.pre23(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.gt(), Pg.Program.ctor(Mc.Img.name.gt(), [])), h24)
-  +h22 = K.bool.and_l(ops3.pre22(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.eq(), Pg.Program.ctor(Mc.Img.name.eq(), [])), h23)
-  +h21 = K.bool.and_l(ops3.pre21(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.lt(), Pg.Program.ctor(Mc.Img.name.lt(), [])), h22)
-  +h20 = K.bool.and_l(ops3.pre20(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.zero(), Hp.V.nat(0n)), h21)
-  +h19 = K.bool.and_l(ops3.pre19(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.wnil(), Pg.Program.word(0n, WNil{})), h20)
-  +h18 = K.bool.and_l(ops3.pre18(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.false(), Pg.Program.bit(False{})), h19)
-  +h17 = K.bool.and_l(ops3.pre17(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.true(), Pg.Program.bit(True{})), h18)
-  +h16 = K.bool.and_l(ops3.pre16(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.nil(), Pg.Program.bytes([])), h17)
-  +h15 = K.bool.and_l(ops3.pre15(g, x, meta, m), SS.ImgOK.lab(g, x, meta, m, Mc.N.gt(), Mc.Img.name.gt()), h16)
-  +h14 = K.bool.and_l(ops3.pre14(g, x, meta, m), SS.ImgOK.lab(g, x, meta, m, Mc.N.eq(), Mc.Img.name.eq()), h15)
-  +h13 = K.bool.and_l(ops3.pre13(g, x, meta, m), SS.ImgOK.lab(g, x, meta, m, Mc.N.lt(), Mc.Img.name.lt()), h14)
-  +h12 = K.bool.and_l(ops3.pre12(g, x, meta, m), SS.ImgOK.lab(g, x, meta, m, Mc.N.succ(), Mc.Img.name.succ()), h13)
-  +h11 = K.bool.and_l(ops3.pre11(g, x, meta, m), SS.ImgOK.lab(g, x, meta, m, Mc.N.zero(), Mc.Img.name.zero()), h12)
-  K.bool.and_r(ops3.pre10(g, x, meta, m), SS.ImgOK.lab(g, x, meta, m, Mc.N.u32(), Mc.Img.name.u32()), h11)
+  ops3.take11(g, x, meta, m, ops3.h11(g, x, meta, m, hf))
 
 def ops3.fx12(+g: Nat, +x: Hp.Cx, +meta: Mc.Img.Trie, +m: Cr.Cir.Cells,
   +hf: {ops3.pre25(g, x, meta, m) == True{} : Bool}) -> {SS.ImgOK.lab(g, x, meta, m, Mc.N.zero(), Mc.Img.name.zero()) == True{} : Bool}:
-  +h24 = K.bool.and_l(ops3.pre24(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.ref_main(), Bk.Term.Ref{Pg.Program.name.main()}), hf)
-  +h23 = K.bool.and_l(ops3.pre23(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.gt(), Pg.Program.ctor(Mc.Img.name.gt(), [])), h24)
-  +h22 = K.bool.and_l(ops3.pre22(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.eq(), Pg.Program.ctor(Mc.Img.name.eq(), [])), h23)
-  +h21 = K.bool.and_l(ops3.pre21(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.lt(), Pg.Program.ctor(Mc.Img.name.lt(), [])), h22)
-  +h20 = K.bool.and_l(ops3.pre20(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.zero(), Hp.V.nat(0n)), h21)
-  +h19 = K.bool.and_l(ops3.pre19(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.wnil(), Pg.Program.word(0n, WNil{})), h20)
-  +h18 = K.bool.and_l(ops3.pre18(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.false(), Pg.Program.bit(False{})), h19)
-  +h17 = K.bool.and_l(ops3.pre17(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.true(), Pg.Program.bit(True{})), h18)
-  +h16 = K.bool.and_l(ops3.pre16(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.nil(), Pg.Program.bytes([])), h17)
-  +h15 = K.bool.and_l(ops3.pre15(g, x, meta, m), SS.ImgOK.lab(g, x, meta, m, Mc.N.gt(), Mc.Img.name.gt()), h16)
-  +h14 = K.bool.and_l(ops3.pre14(g, x, meta, m), SS.ImgOK.lab(g, x, meta, m, Mc.N.eq(), Mc.Img.name.eq()), h15)
-  +h13 = K.bool.and_l(ops3.pre13(g, x, meta, m), SS.ImgOK.lab(g, x, meta, m, Mc.N.lt(), Mc.Img.name.lt()), h14)
-  +h12 = K.bool.and_l(ops3.pre12(g, x, meta, m), SS.ImgOK.lab(g, x, meta, m, Mc.N.succ(), Mc.Img.name.succ()), h13)
-  K.bool.and_r(ops3.pre11(g, x, meta, m), SS.ImgOK.lab(g, x, meta, m, Mc.N.zero(), Mc.Img.name.zero()), h12)
+  ops3.take12(g, x, meta, m, ops3.h12(g, x, meta, m, hf))
 
 def ops3.fx13(+g: Nat, +x: Hp.Cx, +meta: Mc.Img.Trie, +m: Cr.Cir.Cells,
   +hf: {ops3.pre25(g, x, meta, m) == True{} : Bool}) -> {SS.ImgOK.lab(g, x, meta, m, Mc.N.succ(), Mc.Img.name.succ()) == True{} : Bool}:
-  +h24 = K.bool.and_l(ops3.pre24(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.ref_main(), Bk.Term.Ref{Pg.Program.name.main()}), hf)
-  +h23 = K.bool.and_l(ops3.pre23(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.gt(), Pg.Program.ctor(Mc.Img.name.gt(), [])), h24)
-  +h22 = K.bool.and_l(ops3.pre22(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.eq(), Pg.Program.ctor(Mc.Img.name.eq(), [])), h23)
-  +h21 = K.bool.and_l(ops3.pre21(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.lt(), Pg.Program.ctor(Mc.Img.name.lt(), [])), h22)
-  +h20 = K.bool.and_l(ops3.pre20(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.zero(), Hp.V.nat(0n)), h21)
-  +h19 = K.bool.and_l(ops3.pre19(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.wnil(), Pg.Program.word(0n, WNil{})), h20)
-  +h18 = K.bool.and_l(ops3.pre18(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.false(), Pg.Program.bit(False{})), h19)
-  +h17 = K.bool.and_l(ops3.pre17(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.true(), Pg.Program.bit(True{})), h18)
-  +h16 = K.bool.and_l(ops3.pre16(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.nil(), Pg.Program.bytes([])), h17)
-  +h15 = K.bool.and_l(ops3.pre15(g, x, meta, m), SS.ImgOK.lab(g, x, meta, m, Mc.N.gt(), Mc.Img.name.gt()), h16)
-  +h14 = K.bool.and_l(ops3.pre14(g, x, meta, m), SS.ImgOK.lab(g, x, meta, m, Mc.N.eq(), Mc.Img.name.eq()), h15)
-  +h13 = K.bool.and_l(ops3.pre13(g, x, meta, m), SS.ImgOK.lab(g, x, meta, m, Mc.N.lt(), Mc.Img.name.lt()), h14)
-  K.bool.and_r(ops3.pre12(g, x, meta, m), SS.ImgOK.lab(g, x, meta, m, Mc.N.succ(), Mc.Img.name.succ()), h13)
+  ops3.take13(g, x, meta, m, ops3.h13(g, x, meta, m, hf))
 
 def ops3.fx14(+g: Nat, +x: Hp.Cx, +meta: Mc.Img.Trie, +m: Cr.Cir.Cells,
   +hf: {ops3.pre25(g, x, meta, m) == True{} : Bool}) -> {SS.ImgOK.lab(g, x, meta, m, Mc.N.lt(), Mc.Img.name.lt()) == True{} : Bool}:
-  +h24 = K.bool.and_l(ops3.pre24(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.ref_main(), Bk.Term.Ref{Pg.Program.name.main()}), hf)
-  +h23 = K.bool.and_l(ops3.pre23(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.gt(), Pg.Program.ctor(Mc.Img.name.gt(), [])), h24)
-  +h22 = K.bool.and_l(ops3.pre22(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.eq(), Pg.Program.ctor(Mc.Img.name.eq(), [])), h23)
-  +h21 = K.bool.and_l(ops3.pre21(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.lt(), Pg.Program.ctor(Mc.Img.name.lt(), [])), h22)
-  +h20 = K.bool.and_l(ops3.pre20(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.zero(), Hp.V.nat(0n)), h21)
-  +h19 = K.bool.and_l(ops3.pre19(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.wnil(), Pg.Program.word(0n, WNil{})), h20)
-  +h18 = K.bool.and_l(ops3.pre18(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.false(), Pg.Program.bit(False{})), h19)
-  +h17 = K.bool.and_l(ops3.pre17(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.true(), Pg.Program.bit(True{})), h18)
-  +h16 = K.bool.and_l(ops3.pre16(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.nil(), Pg.Program.bytes([])), h17)
-  +h15 = K.bool.and_l(ops3.pre15(g, x, meta, m), SS.ImgOK.lab(g, x, meta, m, Mc.N.gt(), Mc.Img.name.gt()), h16)
-  +h14 = K.bool.and_l(ops3.pre14(g, x, meta, m), SS.ImgOK.lab(g, x, meta, m, Mc.N.eq(), Mc.Img.name.eq()), h15)
-  K.bool.and_r(ops3.pre13(g, x, meta, m), SS.ImgOK.lab(g, x, meta, m, Mc.N.lt(), Mc.Img.name.lt()), h14)
+  ops3.take14(g, x, meta, m, ops3.h14(g, x, meta, m, hf))
 
 def ops3.fx15(+g: Nat, +x: Hp.Cx, +meta: Mc.Img.Trie, +m: Cr.Cir.Cells,
   +hf: {ops3.pre25(g, x, meta, m) == True{} : Bool}) -> {SS.ImgOK.lab(g, x, meta, m, Mc.N.eq(), Mc.Img.name.eq()) == True{} : Bool}:
-  +h24 = K.bool.and_l(ops3.pre24(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.ref_main(), Bk.Term.Ref{Pg.Program.name.main()}), hf)
-  +h23 = K.bool.and_l(ops3.pre23(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.gt(), Pg.Program.ctor(Mc.Img.name.gt(), [])), h24)
-  +h22 = K.bool.and_l(ops3.pre22(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.eq(), Pg.Program.ctor(Mc.Img.name.eq(), [])), h23)
-  +h21 = K.bool.and_l(ops3.pre21(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.lt(), Pg.Program.ctor(Mc.Img.name.lt(), [])), h22)
-  +h20 = K.bool.and_l(ops3.pre20(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.zero(), Hp.V.nat(0n)), h21)
-  +h19 = K.bool.and_l(ops3.pre19(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.wnil(), Pg.Program.word(0n, WNil{})), h20)
-  +h18 = K.bool.and_l(ops3.pre18(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.false(), Pg.Program.bit(False{})), h19)
-  +h17 = K.bool.and_l(ops3.pre17(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.true(), Pg.Program.bit(True{})), h18)
-  +h16 = K.bool.and_l(ops3.pre16(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.nil(), Pg.Program.bytes([])), h17)
-  +h15 = K.bool.and_l(ops3.pre15(g, x, meta, m), SS.ImgOK.lab(g, x, meta, m, Mc.N.gt(), Mc.Img.name.gt()), h16)
-  K.bool.and_r(ops3.pre14(g, x, meta, m), SS.ImgOK.lab(g, x, meta, m, Mc.N.eq(), Mc.Img.name.eq()), h15)
+  ops3.take15(g, x, meta, m, ops3.h15(g, x, meta, m, hf))
 
 def ops3.fx16(+g: Nat, +x: Hp.Cx, +meta: Mc.Img.Trie, +m: Cr.Cir.Cells,
   +hf: {ops3.pre25(g, x, meta, m) == True{} : Bool}) -> {SS.ImgOK.lab(g, x, meta, m, Mc.N.gt(), Mc.Img.name.gt()) == True{} : Bool}:
-  +h24 = K.bool.and_l(ops3.pre24(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.ref_main(), Bk.Term.Ref{Pg.Program.name.main()}), hf)
-  +h23 = K.bool.and_l(ops3.pre23(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.gt(), Pg.Program.ctor(Mc.Img.name.gt(), [])), h24)
-  +h22 = K.bool.and_l(ops3.pre22(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.eq(), Pg.Program.ctor(Mc.Img.name.eq(), [])), h23)
-  +h21 = K.bool.and_l(ops3.pre21(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.lt(), Pg.Program.ctor(Mc.Img.name.lt(), [])), h22)
-  +h20 = K.bool.and_l(ops3.pre20(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.zero(), Hp.V.nat(0n)), h21)
-  +h19 = K.bool.and_l(ops3.pre19(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.wnil(), Pg.Program.word(0n, WNil{})), h20)
-  +h18 = K.bool.and_l(ops3.pre18(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.false(), Pg.Program.bit(False{})), h19)
-  +h17 = K.bool.and_l(ops3.pre17(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.true(), Pg.Program.bit(True{})), h18)
-  +h16 = K.bool.and_l(ops3.pre16(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.nil(), Pg.Program.bytes([])), h17)
-  K.bool.and_r(ops3.pre15(g, x, meta, m), SS.ImgOK.lab(g, x, meta, m, Mc.N.gt(), Mc.Img.name.gt()), h16)
+  ops3.take16(g, x, meta, m, ops3.h16(g, x, meta, m, hf))
 
 def ops3.fx17(+g: Nat, +x: Hp.Cx, +meta: Mc.Img.Trie, +m: Cr.Cir.Cells,
   +hf: {ops3.pre25(g, x, meta, m) == True{} : Bool}) -> {SS.ImgOK.at(g, x, meta, m, Mc.I.nil(), Pg.Program.bytes([])) == True{} : Bool}:
-  +h24 = K.bool.and_l(ops3.pre24(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.ref_main(), Bk.Term.Ref{Pg.Program.name.main()}), hf)
-  +h23 = K.bool.and_l(ops3.pre23(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.gt(), Pg.Program.ctor(Mc.Img.name.gt(), [])), h24)
-  +h22 = K.bool.and_l(ops3.pre22(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.eq(), Pg.Program.ctor(Mc.Img.name.eq(), [])), h23)
-  +h21 = K.bool.and_l(ops3.pre21(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.lt(), Pg.Program.ctor(Mc.Img.name.lt(), [])), h22)
-  +h20 = K.bool.and_l(ops3.pre20(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.zero(), Hp.V.nat(0n)), h21)
-  +h19 = K.bool.and_l(ops3.pre19(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.wnil(), Pg.Program.word(0n, WNil{})), h20)
-  +h18 = K.bool.and_l(ops3.pre18(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.false(), Pg.Program.bit(False{})), h19)
-  +h17 = K.bool.and_l(ops3.pre17(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.true(), Pg.Program.bit(True{})), h18)
-  K.bool.and_r(ops3.pre16(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.nil(), Pg.Program.bytes([])), h17)
+  ops3.take17(g, x, meta, m, ops3.h17(g, x, meta, m, hf))
 
 def ops3.fx18(+g: Nat, +x: Hp.Cx, +meta: Mc.Img.Trie, +m: Cr.Cir.Cells,
   +hf: {ops3.pre25(g, x, meta, m) == True{} : Bool}) -> {SS.ImgOK.at(g, x, meta, m, Mc.I.true(), Pg.Program.bit(True{})) == True{} : Bool}:
-  +h24 = K.bool.and_l(ops3.pre24(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.ref_main(), Bk.Term.Ref{Pg.Program.name.main()}), hf)
-  +h23 = K.bool.and_l(ops3.pre23(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.gt(), Pg.Program.ctor(Mc.Img.name.gt(), [])), h24)
-  +h22 = K.bool.and_l(ops3.pre22(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.eq(), Pg.Program.ctor(Mc.Img.name.eq(), [])), h23)
-  +h21 = K.bool.and_l(ops3.pre21(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.lt(), Pg.Program.ctor(Mc.Img.name.lt(), [])), h22)
-  +h20 = K.bool.and_l(ops3.pre20(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.zero(), Hp.V.nat(0n)), h21)
-  +h19 = K.bool.and_l(ops3.pre19(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.wnil(), Pg.Program.word(0n, WNil{})), h20)
-  +h18 = K.bool.and_l(ops3.pre18(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.false(), Pg.Program.bit(False{})), h19)
-  K.bool.and_r(ops3.pre17(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.true(), Pg.Program.bit(True{})), h18)
+  ops3.take18(g, x, meta, m, ops3.h18(g, x, meta, m, hf))
 
 def ops3.fx19(+g: Nat, +x: Hp.Cx, +meta: Mc.Img.Trie, +m: Cr.Cir.Cells,
   +hf: {ops3.pre25(g, x, meta, m) == True{} : Bool}) -> {SS.ImgOK.at(g, x, meta, m, Mc.I.false(), Pg.Program.bit(False{})) == True{} : Bool}:
-  +h24 = K.bool.and_l(ops3.pre24(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.ref_main(), Bk.Term.Ref{Pg.Program.name.main()}), hf)
-  +h23 = K.bool.and_l(ops3.pre23(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.gt(), Pg.Program.ctor(Mc.Img.name.gt(), [])), h24)
-  +h22 = K.bool.and_l(ops3.pre22(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.eq(), Pg.Program.ctor(Mc.Img.name.eq(), [])), h23)
-  +h21 = K.bool.and_l(ops3.pre21(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.lt(), Pg.Program.ctor(Mc.Img.name.lt(), [])), h22)
-  +h20 = K.bool.and_l(ops3.pre20(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.zero(), Hp.V.nat(0n)), h21)
-  +h19 = K.bool.and_l(ops3.pre19(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.wnil(), Pg.Program.word(0n, WNil{})), h20)
-  K.bool.and_r(ops3.pre18(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.false(), Pg.Program.bit(False{})), h19)
+  ops3.take19(g, x, meta, m, ops3.h19(g, x, meta, m, hf))
 
 def ops3.fx20(+g: Nat, +x: Hp.Cx, +meta: Mc.Img.Trie, +m: Cr.Cir.Cells,
   +hf: {ops3.pre25(g, x, meta, m) == True{} : Bool}) -> {SS.ImgOK.at(g, x, meta, m, Mc.I.wnil(), Pg.Program.word(0n, WNil{})) == True{} : Bool}:
-  +h24 = K.bool.and_l(ops3.pre24(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.ref_main(), Bk.Term.Ref{Pg.Program.name.main()}), hf)
-  +h23 = K.bool.and_l(ops3.pre23(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.gt(), Pg.Program.ctor(Mc.Img.name.gt(), [])), h24)
-  +h22 = K.bool.and_l(ops3.pre22(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.eq(), Pg.Program.ctor(Mc.Img.name.eq(), [])), h23)
-  +h21 = K.bool.and_l(ops3.pre21(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.lt(), Pg.Program.ctor(Mc.Img.name.lt(), [])), h22)
-  +h20 = K.bool.and_l(ops3.pre20(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.zero(), Hp.V.nat(0n)), h21)
-  K.bool.and_r(ops3.pre19(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.wnil(), Pg.Program.word(0n, WNil{})), h20)
+  ops3.take20(g, x, meta, m, ops3.h20(g, x, meta, m, hf))
 
 def ops3.fx21(+g: Nat, +x: Hp.Cx, +meta: Mc.Img.Trie, +m: Cr.Cir.Cells,
   +hf: {ops3.pre25(g, x, meta, m) == True{} : Bool}) -> {SS.ImgOK.at(g, x, meta, m, Mc.I.zero(), Hp.V.nat(0n)) == True{} : Bool}:
-  +h24 = K.bool.and_l(ops3.pre24(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.ref_main(), Bk.Term.Ref{Pg.Program.name.main()}), hf)
-  +h23 = K.bool.and_l(ops3.pre23(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.gt(), Pg.Program.ctor(Mc.Img.name.gt(), [])), h24)
-  +h22 = K.bool.and_l(ops3.pre22(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.eq(), Pg.Program.ctor(Mc.Img.name.eq(), [])), h23)
-  +h21 = K.bool.and_l(ops3.pre21(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.lt(), Pg.Program.ctor(Mc.Img.name.lt(), [])), h22)
-  K.bool.and_r(ops3.pre20(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.zero(), Hp.V.nat(0n)), h21)
+  ops3.take21(g, x, meta, m, ops3.h21(g, x, meta, m, hf))
 
 def ops3.fx22(+g: Nat, +x: Hp.Cx, +meta: Mc.Img.Trie, +m: Cr.Cir.Cells,
   +hf: {ops3.pre25(g, x, meta, m) == True{} : Bool}) -> {SS.ImgOK.at(g, x, meta, m, Mc.I.lt(), Pg.Program.ctor(Mc.Img.name.lt(), [])) == True{} : Bool}:
-  +h24 = K.bool.and_l(ops3.pre24(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.ref_main(), Bk.Term.Ref{Pg.Program.name.main()}), hf)
-  +h23 = K.bool.and_l(ops3.pre23(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.gt(), Pg.Program.ctor(Mc.Img.name.gt(), [])), h24)
-  +h22 = K.bool.and_l(ops3.pre22(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.eq(), Pg.Program.ctor(Mc.Img.name.eq(), [])), h23)
-  K.bool.and_r(ops3.pre21(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.lt(), Pg.Program.ctor(Mc.Img.name.lt(), [])), h22)
+  ops3.take22(g, x, meta, m, ops3.h22(g, x, meta, m, hf))
 
 def ops3.fx23(+g: Nat, +x: Hp.Cx, +meta: Mc.Img.Trie, +m: Cr.Cir.Cells,
   +hf: {ops3.pre25(g, x, meta, m) == True{} : Bool}) -> {SS.ImgOK.at(g, x, meta, m, Mc.I.eq(), Pg.Program.ctor(Mc.Img.name.eq(), [])) == True{} : Bool}:
-  +h24 = K.bool.and_l(ops3.pre24(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.ref_main(), Bk.Term.Ref{Pg.Program.name.main()}), hf)
-  +h23 = K.bool.and_l(ops3.pre23(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.gt(), Pg.Program.ctor(Mc.Img.name.gt(), [])), h24)
-  K.bool.and_r(ops3.pre22(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.eq(), Pg.Program.ctor(Mc.Img.name.eq(), [])), h23)
+  ops3.take23(g, x, meta, m, ops3.h23(g, x, meta, m, hf))
 
 def ops3.fx24(+g: Nat, +x: Hp.Cx, +meta: Mc.Img.Trie, +m: Cr.Cir.Cells,
   +hf: {ops3.pre25(g, x, meta, m) == True{} : Bool}) -> {SS.ImgOK.at(g, x, meta, m, Mc.I.gt(), Pg.Program.ctor(Mc.Img.name.gt(), [])) == True{} : Bool}:
-  +h24 = K.bool.and_l(ops3.pre24(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.ref_main(), Bk.Term.Ref{Pg.Program.name.main()}), hf)
-  K.bool.and_r(ops3.pre23(g, x, meta, m), SS.ImgOK.at(g, x, meta, m, Mc.I.gt(), Pg.Program.ctor(Mc.Img.name.gt(), [])), h24)
+  ops3.take24(g, x, meta, m, ops3.h24(g, x, meta, m, hf))
 
+# ImgOK.fixed as the chain pre25 (one conversion, for every label below)
+def ops3.pre.of_fixed(+g: Nat, +x: Hp.Cx, +meta: Mc.Img.Trie, +m: Cr.Cir.Cells,
+  +hf: {SS.ImgOK.fixed(g, x, meta, m) == True{} : Bool}) -> {ops3.pre25(g, x, meta, m) == True{} : Bool}:
+  hf
 
 def ops3.fixed_lab.go(n: Nat, +g: Nat, +x: Hp.Cx, +meta: Mc.Img.Trie, +m: Cr.Cir.Cells, +id: U32,
   +he: {U32.to_nat(id) == n : Nat}, hle: N.Le(n, 16n),
-  +hf: {SS.ImgOK.fixed(g, x, meta, m) == True{} : Bool},
+  +hf: {ops3.pre25(g, x, meta, m) == True{} : Bool},
   -G: Type, kont: @+k: List<&2, Word(8n)> -> @+hlab: {SS.ImgOK.lab(g, x, meta, m, id, k) == True{} : Bool} -> G) -> G:
   match n:
     case 0n:
@@ -890,7 +850,7 @@ def ops3.fixed_lab(+g: Nat, +x: Hp.Cx, +meta: Mc.Img.Trie, +m: Cr.Cir.Cells, +id
   +hle: {U32.is_le(id, 16) == True{} : Bool},
   +hf: {SS.ImgOK.fixed(g, x, meta, m) == True{} : Bool},
   -G: Type, kont: @+k: List<&2, Word(8n)> -> @+hlab: {SS.ImgOK.lab(g, x, meta, m, id, k) == True{} : Bool} -> G) -> G:
-  ops3.fixed_lab.go(U32.to_nat(id), g, x, meta, m, id, {==}, Z.le.of(id, 16, hle), hf, G, kont)
+  ops3.fixed_lab.go(U32.to_nat(id), g, x, meta, m, id, {==}, Z.le.of(id, 16, hle), ops3.pre.of_fixed(g, x, meta, m, hf), G, kont)
 
 # Section 3: the label cells of the image
 
