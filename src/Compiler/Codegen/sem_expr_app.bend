@@ -788,7 +788,7 @@ def sxp.pre.mr(
   +RM = SX.sx.Room(os, Cg.Cg.ctx.arity(ctx), rs_caller, nregs, nr)
   +MO = SS.MemOk(x, st, st, L, bd)
   +VF = SX.sx.VmF(x, meta, st)
-  K.bool.and_i(EP && LE && AG && IM && RM && MO, VF,
+  SX.sx.pre.fold(x, meta, nregs, m0, ctx, nr, mr2, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, bd, K.bool.and_i(EP && LE && AG && IM && RM && MO, VF,
     K.bool.and_i(EP && LE && AG && IM && RM, MO,
       K.bool.and_i(EP && LE && AG && IM, RM,
         K.bool.and_i(EP && LE && AG, IM,
@@ -798,7 +798,7 @@ def sxp.pre.mr(
           SX.sx.pp.im(x, meta, nregs, m0, ctx, nr, mr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, bd, h)),
         SX.sx.pp.room(x, meta, nregs, m0, ctx, nr, mr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, bd, h)),
       SX.sx.pp.mem(x, meta, nregs, m0, ctx, nr, mr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, bd, h)),
-    SX.sx.pp.vm(x, meta, nregs, m0, ctx, nr, mr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, bd, h))
+    SX.sx.pp.vm(x, meta, nregs, m0, ctx, nr, mr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, bd, h)))
 
 # the names of a spine's arguments
 def sxp.spine.names(+ks: List<&2, List<&2, Word(8n)>>, +e: Bk.Term,
