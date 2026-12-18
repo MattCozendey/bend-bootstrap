@@ -9957,7 +9957,7 @@ def I.st0.reg(n, cells, first, k, p, lim, i, q, hq):
 
 # the meta of each Ref cell (up to im) of m, against the tags of m0
 type img.cg.RBox<+x: Hp.Cx, +meta: Mc.Img.Trie, +m0: Cr.Cir.Cells, +m: Cr.Cir.Cells> is Data:
-  img.cg.RBox{fn: @+c:U32 -> @+hlo:N.Le(1n, U32.to_nat(c)) -> @+hle:{U32.is_le(c, Hp.Cx.im(x)) == True{} : Bool} ->
+  img.cg.RBox{fn: @+c:U32 -> @hlo:N.Le(1n, U32.to_nat(c)) -> @+hle:{U32.is_le(c, Hp.Cx.im(x)) == True{} : Bool} ->
     @+e0:{Hp.Fd(0n, m, c) == Hp.Fd(0n, m0, c) : U32} ->
     {Bool.not(U32.is_eq(Hp.Tg(m0, c), Mc.T.ref())) || Hp.ImgOK.mb.refmeta(meta, Hp.Fd(3n, m, c), Hp.V.img.at(Hp.Cx.img(x), c)) == True{} : Bool}}
 

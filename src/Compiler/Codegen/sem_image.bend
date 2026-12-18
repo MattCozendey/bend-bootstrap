@@ -3019,7 +3019,7 @@ def si.cg.mb_ref(+x: Hp.Cx, +meta: Mc.Img.Trie, +m: Cr.Cir.Cells, +c: U32, mt: M
 
 def si.cg.rbox.rm(+x: Hp.Cx, +meta: Mc.Img.Trie, +m0: Cr.Cir.Cells, +m: Cr.Cir.Cells, +rm: VM.RefMetaOk(x, meta, m)) ->
   IP.img.cg.RBox<x, meta, m0, m>:
-  IP.img.cg.RBox{+c => +hlo => +hle => +e0 =>
+  IP.img.cg.RBox{+c => hlo => +hle => +e0 =>
     +mt = Hp.V.img.at(Hp.Cx.img(x), c)
     +etg = Equal.cong(U32, U32, z => U32.and(z, 63), Hp.Fd(0n, m, c), Hp.Fd(0n, m0, c), e0)
     K.bool.case(U32.is_eq(Hp.Tg(m0, c), Mc.T.ref()),
