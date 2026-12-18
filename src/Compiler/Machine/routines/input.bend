@@ -4131,6 +4131,18 @@ def in.input_spec.st(+funcs: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +st0: Cr.Cir.Stat
                 in.Inv.mk{[], Mc.I.nil(), hfr2, hii2, hil2, hin2, hh2, hcells2, hfv2, hstat2,
                   Equal.sym(Nat, Nat.sub(List.length(&2, Word(8n), i), List.length(&2, Word(8n), i)), 0n, in.nat_sub_self(List.length(&2, Word(8n), i)))})))))
 
+# in.input_spec.go over an abstract start memory (see in.St0m)
+def in.input_spec.gen(+funcs: List<&2, Cr.Cir.Func>, +ds: List<&2, Bk.Def>, +i: List<&2, Word(8n)>, +k: U32,
+  +len: U32, +pg: U32, +lim: U32, +first: U32, +mem: Cr.Cir.Cells,
+  +elen_nat: {U32.to_nat(len) == List.length(&2, Word(8n), i) : Nat},
+  nos: in.NilOk<I.Cx.of(ds, k, first), in.St0m(Mc.Mach.regs(), mem, first, k, pg, lim, i), first>) ->
+  Lg.Tot.with(funcs, Mc.M.input(), in.St0m(Mc.Mach.regs(), mem, first, k, pg, lim, i), R.Input.budget(first, i),
+    st => {R.MInv(I.Cx.of(ds, k, first), R.Mode0(st), A.AS{False{}, Pg.Program.start(i), []}) &&
+      Nat.is_eq(R.Stat(R.Mode0(st)), 0n) && U32.is_zero(Lg.St.free(st)) == True{} : Bool},
+    Lg.No):
+  in.input_spec.st(funcs, I.Cx.of(ds, k, first), in.St0m(Mc.Mach.regs(), mem, first, k, pg, lim, i), i, len,
+    {==}, {==}, {==}, {==}, {==}, elen_nat, nos)
+
 def in.input_spec.go(+funcs: List<&2, Cr.Cir.Func>, +ds: List<&2, Bk.Def>, +i: List<&2, Word(8n)>, +m: U32, +k: U32,
   +len: U32, +pg: U32, +lim: U32, +first: U32,
   +s: {I.Start(Mc.Img.cells(ds), i, m, k, len, pg, lim, first) == True{} : Bool},
@@ -4151,8 +4163,15 @@ def in.input_spec.go(+funcs: List<&2, Cr.Cir.Func>, +ds: List<&2, Bk.Def>, +i: L
     U32.is_le(Cr.Cir.pages(Cr.Cir.input.at(k)), m) && U32.is_eq(lim, Wa.Wasm.min(m, 65536)),
     I.Mb.is(Wa.Wasm.length32(i), len), s2)
   +elen_nat = Equal.sym(Nat, List.length(&2, Word(8n), i), U32.to_nat(len), in.len32_nat(i, len, hlen_mb))
-  in.input_spec.st(funcs, I.Cx.of(ds, k, first), I.St0(Mc.Mach.regs(), Mc.Img.cells(ds), first, k, pg, lim, i), i, len,
-    I.st0.nregs(Mc.Mach.regs(), Mc.Img.cells(ds), first, k, pg, lim, i), {==}, {==}, {==}, {==}, elen_nat, nos)
+  +mem = Cr.Cir.load(Mc.Img.cells(ds), 1, Cr.Cir.Cells.none{})
+  +e0 = in.St0m.eq(Mc.Mach.regs(), Mc.Img.cells(ds), first, k, pg, lim, i)
+  %Equal.sym(Cr.Cir.State, I.St0(Mc.Mach.regs(), Mc.Img.cells(ds), first, k, pg, lim, i), in.St0m(Mc.Mach.regs(), mem, first, k, pg, lim, i), e0) :
+    Lg.Tot.with(funcs, Mc.M.input(), _, R.Input.budget(first, i),
+    st => {R.MInv(I.Cx.of(ds, k, first), R.Mode0(st), A.AS{False{}, Pg.Program.start(i), []}) &&
+      Nat.is_eq(R.Stat(R.Mode0(st)), 0n) && U32.is_zero(Lg.St.free(st)) == True{} : Bool},
+    Lg.No)
+  in.input_spec.gen(funcs, ds, i, k, len, pg, lim, first, mem, elen_nat,
+    (%e0 : in.NilOk<I.Cx.of(ds, k, first), _, first>; nos))
 
 def R.input.spec(funcs, p, ds, i, m, k, len, pg, lim, first, rd, small, s):
   in.input_spec.go(funcs, ds, i, m, k, len, pg, lim, first, s, in.nil_on_st0(p, ds, i, m, k, len, pg, lim, first, rd, small, s))
