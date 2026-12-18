@@ -16,5 +16,13 @@ A proven Bend2 compiler, written in proven Bend2.
 
    1.3: "Evaluating a Bend2 program" to be inputting a list of bytes into its `main` definition with Bend2's `Eval` rules, and expecting either a list of bytes back or no result at all.
 
+   1.4: Lean's checker, compiler and runtime to be sound.
+
+   1.5: `bend -o` to faithfully write a .bendtt text file that means what a .bend file (and its resolved import chain) writes.
+
+   1.6: The `--verdict` parameter to be sound. When it says "ALL PROOFS CHECK", they do.
+
+   1.7: A WASM engine to follow the WASM spec.
+
 2. Then:
    2.1: Write a
