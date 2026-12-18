@@ -35,6 +35,7 @@ import ./sem_tree_exit.bend as STX
 import ./sem_tree_eval.bend as STE
 import ./sem_tree_g5s.bend as SG
 import ./sem_tree_g2.bend as G2
+import ../Machine/routines/unpack.bend as UP
 
 # =============================================================================
 # 1. Small lemmas
@@ -611,39 +612,305 @@ def tg1b.efq_stk(+ds: List<&2, Bk.Def>, +sk: List<&2, Word(8n)>, +n: List<&2, Wo
         (%Equal.sym(Nat, List.length(&2, El.Arg, p_args), ar, hlen) : {Nat.is_lt(next_p, _) == True{} : Bool}; hc)
       tg1b.efq_nil(ds, sk, n, T, sbody, o, qm, next_p, E, st, p_args, hg, hv, hw, tg1b.split(ds, st, p_args, qm, 0n, next_p, hl, hamm))
 
-# OPEN: Fwd at an Efq node: the call reaches the Efq spine, which has an arg, so it is stuck
+# the first arg of a spine: dead, or a value
+def tg1b.FirstOk(+ds: List<&2, Bk.Def>, A: List<&2, El.Arg>) -> Bool:
+  match A:
+    case Nil{}:
+      False{}
+    case Con{El.Arg{+q, +x}, _}:
+      Bool.not(El.Quan.live(q)) || El.Eval.vals(ds, x, False{})
+
+# a non-cell scrutinee's term is a value when live (cell ones: stm.ScVal1)
+def tg1b.SV1(+ds: List<&2, Bk.Def>, s: Cg.Cg.Scrut, +q: Bk.Quan, +v: Bk.Term) -> Bool:
+  match s:
+    case Cg.Cg.Scrut.cell{_}:
+      True{}
+    case _:
+      Bool.not(El.Quan.live(q)) || El.Eval.vals(ds, v, False{})
+
+def tg1b.SV(+ds: List<&2, Bk.Def>, ss: List<&2, STM.STM.Sc>) -> Bool:
+  match ss:
+    case Nil{}:
+      True{}
+    case Con{STM.STM.Sc{s, +q, +v}, _}:
+      tg1b.SV1(ds, s, q, v)
+
+def tg1b.stuck_comp(+ds: List<&2, Bk.Def>, +ct: Bk.Term, +t: Bk.Term, f: Pr.Steps(ds, ct, t), hs: SS.Eval.stuck(ds, t)) -> SS.Eval.stuck(ds, ct):
+  (+n, en) = f
+  (+k, p1) = hs
+  (+u, p2) = p1
+  (+hk, p3) = p2
+  (Nat.add(1n+n, k), (u, (ST.st.eval_steps_add(1n+n, k, ds, ct, t, u, en, hk), p3)))
+
+# Efq applied to a value (or to a dead arg) is stuck
+def tg1b.efq_app1(+ds: List<&2, Bk.Def>, q: Bk.Quan, +x: Bk.Term,
+  +hl: {El.Quan.live(q) == True{} : Bool}, +hv: {El.Eval.vals(ds, x, False{}) == True{} : Bool}) ->
+  SS.Eval.stuck(ds, Bk.Term.App{q, Bk.Term.Efq{}, x}):
+  match q:
+    case Bk.Quan.Q0{}:
+      K.bool.ff(SS.Eval.stuck(ds, Bk.Term.App{Bk.Quan.Q0{}, Bk.Term.Efq{}, x}), hl)
+    case Bk.Quan.Q1{}:
+      +U : Bk.Term = Bk.Term.App{Bk.Quan.Q1{}, Bk.Term.Efq{}, x}
+      +ens = ST.st.vals_no_step(ds, x, hv)
+      +P1 : {El.Eval.vals(ds, U, False{}) == False{} : Bool} =
+        (%Equal.sym(Bool, El.Eval.vals(ds, x, False{}), True{}, hv) :
+          {El.Eval.vals.app(False{}, El.Eval.vals(ds, Bk.Term.Efq{}, True{}) && (Bool.not(El.Quan.live(Bk.Quan.Q1{})) || _), El.Eval.callWalk(ds, U)) == False{} : Bool}; {==})
+      +P2 : {El.Eval.step(ds, U) == None{} : Maybe<Bk.Term>} =
+        (%Equal.sym(Maybe<Bk.Term>, El.Eval.step(ds, x), None{}, ens) :
+          {El.Eval.step.app(Bk.Quan.Q1{}, Bk.Term.Efq{}, x, El.Eval.step(ds, Bk.Term.Efq{}), El.Eval.vals(ds, Bk.Term.Efq{}, False{}), El.Quan.live(Bk.Quan.Q1{}), _, El.Eval.vals(ds, x, False{}), El.Eval.redex(ds, Bk.Quan.Q1{}, Bk.Term.Efq{}, x)) == None{} : Maybe<Bk.Term>};
+          (%Equal.sym(Bool, El.Eval.vals(ds, x, False{}), True{}, hv) :
+            {El.Eval.step.app(Bk.Quan.Q1{}, Bk.Term.Efq{}, x, El.Eval.step(ds, Bk.Term.Efq{}), El.Eval.vals(ds, Bk.Term.Efq{}, False{}), El.Quan.live(Bk.Quan.Q1{}), None{}, _,
+              El.Eval.call.if(El.Eval.vals.app(True{}, El.Eval.vals(ds, Bk.Term.Efq{}, True{}) && (Bool.not(El.Quan.live(Bk.Quan.Q1{})) || _), El.Eval.callWalk(ds, U)), El.Eval.callWalk(ds, U))) == None{} : Maybe<Bk.Term>};
+            {==}))
+      (0n, (U, ({==}, (P1, P2))))
+    case Bk.Quan.Q2{}:
+      +U : Bk.Term = Bk.Term.App{Bk.Quan.Q2{}, Bk.Term.Efq{}, x}
+      +ens = ST.st.vals_no_step(ds, x, hv)
+      +P1 : {El.Eval.vals(ds, U, False{}) == False{} : Bool} =
+        (%Equal.sym(Bool, El.Eval.vals(ds, x, False{}), True{}, hv) :
+          {El.Eval.vals.app(False{}, El.Eval.vals(ds, Bk.Term.Efq{}, True{}) && (Bool.not(El.Quan.live(Bk.Quan.Q2{})) || _), El.Eval.callWalk(ds, U)) == False{} : Bool}; {==})
+      +P2 : {El.Eval.step(ds, U) == None{} : Maybe<Bk.Term>} =
+        (%Equal.sym(Maybe<Bk.Term>, El.Eval.step(ds, x), None{}, ens) :
+          {El.Eval.step.app(Bk.Quan.Q2{}, Bk.Term.Efq{}, x, El.Eval.step(ds, Bk.Term.Efq{}), El.Eval.vals(ds, Bk.Term.Efq{}, False{}), El.Quan.live(Bk.Quan.Q2{}), _, El.Eval.vals(ds, x, False{}), El.Eval.redex(ds, Bk.Quan.Q2{}, Bk.Term.Efq{}, x)) == None{} : Maybe<Bk.Term>};
+          (%Equal.sym(Bool, El.Eval.vals(ds, x, False{}), True{}, hv) :
+            {El.Eval.step.app(Bk.Quan.Q2{}, Bk.Term.Efq{}, x, El.Eval.step(ds, Bk.Term.Efq{}), El.Eval.vals(ds, Bk.Term.Efq{}, False{}), El.Quan.live(Bk.Quan.Q2{}), None{}, _,
+              El.Eval.call.if(El.Eval.vals.app(True{}, El.Eval.vals(ds, Bk.Term.Efq{}, True{}) && (Bool.not(El.Quan.live(Bk.Quan.Q2{})) || _), El.Eval.callWalk(ds, U)), El.Eval.callWalk(ds, U))) == None{} : Maybe<Bk.Term>};
+            {==}))
+      (0n, (U, ({==}, (P1, P2))))
+
+def tg1b.efq_app(+ds: List<&2, Bk.Def>, q: Bk.Quan, +x: Bk.Term,
+  +h: {Bool.not(El.Quan.live(q)) || El.Eval.vals(ds, x, False{}) == True{} : Bool}) ->
+  SS.Eval.stuck(ds, Bk.Term.App{q, Bk.Term.Efq{}, x}):
+  match q:
+    case Bk.Quan.Q0{}:
+      (0n, (Bk.Term.App{Bk.Quan.Q0{}, Bk.Term.Efq{}, x}, ({==}, ({==}, {==}))))
+    case Bk.Quan.Q1{}:
+      tg1b.efq_app1(ds, Bk.Quan.Q1{}, x, {==}, h)
+    case Bk.Quan.Q2{}:
+      tg1b.efq_app1(ds, Bk.Quan.Q2{}, x, {==}, h)
+
+# a call that reaches an Efq spine whose first arg is dead or a value is stuck
+def tg1b.efq_spine(+ds: List<&2, Bk.Def>, +C: Bk.Term, A: List<&2, El.Arg>,
+  +hf: {tg1b.FirstOk(ds, A) == True{} : Bool},
+  f: Pr.Steps(ds, C, El.Term.spine(A, Bk.Term.Efq{}))) -> SS.Eval.stuck(ds, C):
+  match A:
+    case Nil{}:
+      K.bool.ff(SS.Eval.stuck(ds, C), hf)
+    case Con{El.Arg{+q, +x}, +rest}:
+      tg1b.stuck_comp(ds, C, El.Term.spine(rest, Bk.Term.App{q, Bk.Term.Efq{}, x}), f,
+        SE.se.stuck.spine_head(rest, ds, Bk.Term.App{q, Bk.Term.Efq{}, x}, tg1b.efq_app(ds, q, x, hf)))
+
+# ArgsMatchMask: an arg below the length is dead or a value
+def tg1b.amm_first(+ds: List<&2, Bk.Def>, n: Nat, xs: List<&2, El.Arg>, +qm: U32, +i: Nat,
+  +hl: {Nat.is_lt(n, List.length(&2, El.Arg, xs)) == True{} : Bool},
+  +h: {SS.ArgsMatchMask(ds, xs, qm, i) == True{} : Bool}) ->
+  {tg1b.FirstOk(ds, SS.ArgsDrop(n, xs)) == True{} : Bool}:
+  match n xs:
+    case 0n Nil{}:
+      K.bool.ff({tg1b.FirstOk(ds, SS.ArgsDrop(0n, Nil{})) == True{} : Bool}, hl)
+    case 0n Con{El.Arg{+q, +t}, +rest}:
+      +B = Hp.V.beq(El.Quan.live(q), U32.is_ne(U32.and(U32.shrn(qm, i), 1), 0))
+      +V = Bool.not(El.Quan.live(q)) || El.Eval.vals(ds, t, False{})
+      K.bool.and_r(B, V, K.bool.and_l(B && V, SS.ArgsMatchMask(ds, rest, qm, 1n+i), h))
+    case 1n+p Nil{}:
+      K.bool.ff({tg1b.FirstOk(ds, SS.ArgsDrop(1n+p, Nil{})) == True{} : Bool}, hl)
+    case 1n+p Con{El.Arg{+q, +t}, +rest}:
+      +B = Hp.V.beq(El.Quan.live(q), U32.is_ne(U32.and(U32.shrn(qm, i), 1), 0))
+      +V = Bool.not(El.Quan.live(q)) || El.Eval.vals(ds, t, False{})
+      tg1b.amm_first(ds, p, rest, qm, 1n+i, hl, K.bool.and_r(B && V, SS.ArgsMatchMask(ds, rest, qm, 1n+i), h))
+
+# the head scrutinee's arg is dead or a value
+def tg1b.fo_sc(s: Cg.Cg.Scrut, +q: Bk.Quan, +v: Bk.Term, +ds: List<&2, Bk.Def>,
+  +hsv: {STM.stm.ScVal1(ds, s, q, v) == True{} : Bool},
+  +hsn: {tg1b.SV1(ds, s, q, v) == True{} : Bool}) ->
+  {Bool.not(El.Quan.live(q)) || El.Eval.vals(ds, v, False{}) == True{} : Bool}:
+  match s:
+    case Cg.Cg.Scrut.cell{_}:
+      hsv
+    case Cg.Cg.Scrut.nat_rem{_, _}:
+      hsn
+    case Cg.Cg.Scrut.unit{}:
+      hsn
+    case Cg.Cg.Scrut.con_tail{_}:
+      hsn
+    case Cg.Cg.Scrut.con_pair{_, _}:
+      hsn
+    case Cg.Cg.Scrut.word_tail{_, _}:
+      hsn
+    case Cg.Cg.Scrut.word_val{_, _}:
+      hsn
+
+# v is a value from a term check
+def tg1b.v_eq(+ds: List<&2, Bk.Def>, +q: Bk.Quan, +v: Bk.Term, +N: Bk.Term,
+  +he: {C.Term.is_eq(v, N) == True{} : Bool}, +hN: {El.Eval.vals(ds, N, False{}) == True{} : Bool}) ->
+  {Bool.not(El.Quan.live(q)) || El.Eval.vals(ds, v, False{}) == True{} : Bool}:
+  (%Equal.sym(Bk.Term, v, N, C.term.is_eq_ok(v, N, he)) : {Bool.not(El.Quan.live(q)) || El.Eval.vals(ds, _, False{}) == True{} : Bool};
+    K.bool.or_r(Bool.not(El.Quan.live(q)), El.Eval.vals(ds, N, False{}), hN))
+
+def tg1b.ct_v(m: Maybe<&2, Bk.Term>, +ds: List<&2, Bk.Def>, +st: Cr.Cir.State, +ct: U32, +q: Bk.Quan, +v: Bk.Term,
+  +h: {SS.ScrutValOk.con_tail(m, ds, st, ct, v) == True{} : Bool}) ->
+  {Bool.not(El.Quan.live(q)) || El.Eval.vals(ds, v, False{}) == True{} : Bool}:
+  match m:
+    case None{}:
+      K.bool.ff({Bool.not(El.Quan.live(q)) || El.Eval.vals(ds, v, False{}) == True{} : Bool}, h)
+    case Some{+vt}:
+      +a = Hp.V.rc(U32.to_nat(Lg.St.next(st)), Lg.St.cells(st), ct, 0n)
+      +b = El.Eval.vals(ds, vt, False{})
+      +N : Bk.Term = Bk.Term.Tup{Bk.Quan.Q1{}, vt, Bk.Term.Lab{Pg.Program.name.unit()}}
+      tg1b.v_eq(ds, q, v, N, K.bool.and_r(a && b, C.Term.is_eq(v, N), h),
+        SE.se.vals.tup(ds, Bk.Quan.Q1{}, vt, Bk.Term.Lab{Pg.Program.name.unit()}, K.bool.and_r(a, b, K.bool.and_l(a && b, C.Term.is_eq(v, N), h)), {==}))
+
+def tg1b.cp_v(mh: Maybe<&2, Bk.Term>, mt: Maybe<&2, Bk.Term>, +ds: List<&2, Bk.Def>, +st: Cr.Cir.State, +ch: U32, +ct: U32,
+  +q: Bk.Quan, +v: Bk.Term,
+  +h: {SS.ScrutValOk.con_pair(mh, mt, ds, st, ch, ct, v) == True{} : Bool}) ->
+  {Bool.not(El.Quan.live(q)) || El.Eval.vals(ds, v, False{}) == True{} : Bool}:
+  match mh mt:
+    case Some{+vh} Some{+vt}:
+      +a1 = Hp.V.rc(U32.to_nat(Lg.St.next(st)), Lg.St.cells(st), ch, 0n)
+      +a2 = Hp.V.rc(U32.to_nat(Lg.St.next(st)), Lg.St.cells(st), ct, 0n)
+      +b1 = El.Eval.vals(ds, vh, False{})
+      +b2 = El.Eval.vals(ds, vt, False{})
+      +LU : Bk.Term = Bk.Term.Lab{Pg.Program.name.unit()}
+      +T2 : Bk.Term = Bk.Term.Tup{Bk.Quan.Q1{}, vt, LU}
+      +N : Bk.Term = Bk.Term.Tup{Bk.Quan.Q1{}, vh, T2}
+      +h4 = K.bool.and_l(a1 && a2 && b1 && b2, C.Term.is_eq(v, N), h)
+      +hb2 = K.bool.and_r(a1 && a2 && b1, b2, h4)
+      +hb1 = K.bool.and_r(a1 && a2, b1, K.bool.and_l(a1 && a2 && b1, b2, h4))
+      tg1b.v_eq(ds, q, v, N, K.bool.and_r(a1 && a2 && b1 && b2, C.Term.is_eq(v, N), h),
+        SE.se.vals.tup(ds, Bk.Quan.Q1{}, vh, T2, hb1, SE.se.vals.tup(ds, Bk.Quan.Q1{}, vt, LU, hb2, {==})))
+    case Some{_} None{}:
+      K.bool.ff({Bool.not(El.Quan.live(q)) || El.Eval.vals(ds, v, False{}) == True{} : Bool}, h)
+    case None{} Some{_}:
+      K.bool.ff({Bool.not(El.Quan.live(q)) || El.Eval.vals(ds, v, False{}) == True{} : Bool}, h)
+    case None{} None{}:
+      K.bool.ff({Bool.not(El.Quan.live(q)) || El.Eval.vals(ds, v, False{}) == True{} : Bool}, h)
+
+# ScOk gives SV1
+def tg1b.sok_v(s: Cg.Cg.Scrut, +q: Bk.Quan, +v: Bk.Term, +x: Hp.Cx, +meta: Mc.Img.Trie, +k: Nat, +nr: Nat,
+  +st: Cr.Cir.State, +L: List<&2, U32>,
+  +h: {STM.stm.ScOk(x, meta, k, nr, st, L, s, q, v) == True{} : Bool}) ->
+  {tg1b.SV1(Hp.Cx.ds(x), s, q, v) == True{} : Bool}:
+  match s:
+    case Cg.Cg.Scrut.cell{_}:
+      {==}
+    case Cg.Cg.Scrut.nat_rem{+r, +sub}:
+      +ds = Hp.Cx.ds(x)
+      +m = Lg.St.cells(st)
+      +c = Lg.St.reg(st, r)
+      +S = SS.ScrutValOk(x, meta, k, nr, st, L, Cg.Cg.Scrut.nat_rem{r, sub}, v)
+      +H = SS.V.held.at(x, meta, st, c, 0n, Hp.V.nat(U32.to_nat(Hp.Fd(2n, m, c))))
+      +A = Hp.V.all.in(Hp.V.cells(U32.to_nat(Lg.St.next(st)), m, c), x, st, L)
+      +hS = K.bool.and_l(S, El.Quan.live(q), K.bool.and_l(S && El.Quan.live(q), H, K.bool.and_l(S && El.Quan.live(q) && H, A, h)))
+      +N = Hp.V.nat(U32.to_nat(U32.sub(Hp.Fd(2n, m, c), sub)))
+      +P = SS.EnvRegValid(k, nr, r) && Hp.V.in(x, st, L, c) && U32.is_eq(Hp.Tg(m, c), Mc.T.nat()) && U32.is_le(sub, Hp.Fd(2n, m, c))
+      tg1b.v_eq(ds, q, v, N, K.bool.and_r(P, C.Term.is_eq(v, N), hS), UP.up.nat_vals(ds, U32.to_nat(U32.sub(Hp.Fd(2n, m, c), sub))))
+    case Cg.Cg.Scrut.unit{}:
+      +ds = Hp.Cx.ds(x)
+      +m = Lg.St.cells(st)
+      +N : Bk.Term = Bk.Term.Lab{Pg.Program.name.unit()}
+      tg1b.v_eq(ds, q, v, N, K.bool.and_l(C.Term.is_eq(v, N), El.Quan.live(q), h), {==})
+    case Cg.Cg.Scrut.con_tail{+rt}:
+      +ds = Hp.Cx.ds(x)
+      +m = Lg.St.cells(st)
+      +ct = Lg.St.reg(st, rt)
+      +P = SS.EnvRegValid(k, nr, rt) && Hp.V.in(x, st, L, ct) && Hp.V.all.in(Hp.V.cells(U32.to_nat(Lg.St.next(st)), m, ct), x, st, L)
+      +T = SS.ScrutValOk.con_tail(SS.V.at(x, meta, st, ct, 0n), ds, st, ct, v)
+      tg1b.ct_v(SS.V.at(x, meta, st, ct, 0n), ds, st, ct, q, v, K.bool.and_r(P, T, K.bool.and_l(P && T, El.Quan.live(q), h)))
+    case Cg.Cg.Scrut.con_pair{+rh, +rt}:
+      +ds = Hp.Cx.ds(x)
+      +m = Lg.St.cells(st)
+      +ch = Lg.St.reg(st, rh)
+      +ct = Lg.St.reg(st, rt)
+      +P = SS.EnvRegValid(k, nr, rh) && SS.EnvRegValid(k, nr, rt) && Hp.V.in(x, st, L, ch) && Hp.V.in(x, st, L, ct) &&
+        Hp.V.all.in(Hp.V.cells(U32.to_nat(Lg.St.next(st)), m, ch), x, st, L) &&
+        Hp.V.all.in(Hp.V.cells(U32.to_nat(Lg.St.next(st)), m, ct), x, st, L)
+      +T = SS.ScrutValOk.con_pair(SS.V.at(x, meta, st, ch, 0n), SS.V.at(x, meta, st, ct, 0n), ds, st, ch, ct, v)
+      tg1b.cp_v(SS.V.at(x, meta, st, ch, 0n), SS.V.at(x, meta, st, ct, 0n), ds, st, ch, ct, q, v,
+        K.bool.and_r(P, T, K.bool.and_l(P && T, El.Quan.live(q), h)))
+    case Cg.Cg.Scrut.word_tail{+r, +sh}:
+      +ds = Hp.Cx.ds(x)
+      +m = Lg.St.cells(st)
+      +c = Lg.St.reg(st, r)
+      +w = Hp.Fd(2n, m, c)
+      +bits = Hp.Fd(3n, m, c)
+      +W = Hp.V.word(U32.to_nat(U32.sub(w, sh)), U32.shrn(bits, U32.to_nat(sh)))
+      +LU : Bk.Term = Bk.Term.Lab{Pg.Program.name.unit()}
+      +N : Bk.Term = Bk.Term.Tup{Bk.Quan.Q1{}, W, LU}
+      +P = SS.EnvRegValid(k, nr, r) && Hp.V.in(x, st, L, c) &&
+        U32.is_eq(Hp.Tg(m, c), Mc.T.word()) && Hp.V.word.ok(w, bits) && U32.is_le(sh, w)
+      tg1b.v_eq(ds, q, v, N, K.bool.and_r(P, C.Term.is_eq(v, N), K.bool.and_l(P && C.Term.is_eq(v, N), El.Quan.live(q), h)),
+        SE.se.vals.tup(ds, Bk.Quan.Q1{}, W, LU, UP.up.word_vals(ds, U32.to_nat(U32.sub(w, sh)), U32.shrn(bits, U32.to_nat(sh))), {==}))
+    case Cg.Cg.Scrut.word_val{+r, +sh}:
+      +ds = Hp.Cx.ds(x)
+      +m = Lg.St.cells(st)
+      +c = Lg.St.reg(st, r)
+      +w = Hp.Fd(2n, m, c)
+      +bits = Hp.Fd(3n, m, c)
+      +N = Hp.V.word(U32.to_nat(U32.sub(w, sh)), U32.shrn(bits, U32.to_nat(sh)))
+      +P = SS.EnvRegValid(k, nr, r) && Hp.V.in(x, st, L, c) &&
+        U32.is_eq(Hp.Tg(m, c), Mc.T.word()) && Hp.V.word.ok(w, bits) && U32.is_le(sh, w)
+      tg1b.v_eq(ds, q, v, N, K.bool.and_r(P, C.Term.is_eq(v, N), K.bool.and_l(P && C.Term.is_eq(v, N), El.Quan.live(q), h)),
+        UP.up.word_vals(ds, U32.to_nat(U32.sub(w, sh)), U32.shrn(bits, U32.to_nat(sh))))
+
+def tg1b.sv_of(+x: Hp.Cx, +meta: Mc.Img.Trie, +k: Nat, +nr: Nat, +st: Cr.Cir.State, +L: List<&2, U32>, ss: List<&2, STM.STM.Sc>,
+  +h: {STM.stm.ScsOk(x, meta, k, nr, st, L, ss) == True{} : Bool}) -> {tg1b.SV(Hp.Cx.ds(x), ss) == True{} : Bool}:
+  match ss:
+    case Nil{}:
+      {==}
+    case Con{STM.STM.Sc{+s, +q, +v}, +rest}:
+      tg1b.sok_v(s, q, v, x, meta, k, nr, st, L,
+        K.bool.and_l(STM.stm.ScOk(x, meta, k, nr, st, L, s, q, v), STM.stm.ScsOk(x, meta, k, nr, st, L, rest), h))
+
+# Fwd at an Efq node: the call reaches the Efq spine, whose first arg is dead or a value, so it is stuck
 def tg1b.efq_fwd(+ds: List<&2, Bk.Def>, +sk: List<&2, Word(8n)>, +ar: Nat, +qm: U32, +next_p: Nat,
-  +es: List<&2, SS.EnvItem>, +ss: List<&2, STM.STM.Sc>, +p_args: List<&2, El.Arg>,
+  +es: List<&2, SS.EnvItem>, ss: List<&2, STM.STM.Sc>, +p_args: List<&2, El.Arg>,
   +hpo: {SS.ParamsOk(ds, ar, qm, p_args) == True{} : Bool},
   +hc: {Bool.not(List.is_empty(&2, Cg.Cg.Scrut, STM.stm.scs(ss))) || Nat.is_lt(next_p, ar) == True{} : Bool},
+  +hsv: {STM.stm.ScVals(ds, ss) == True{} : Bool},
+  +hsn: {tg1b.SV(ds, ss) == True{} : Bool},
   f: STM.stm.Fwd(ds, Bk.Term.Efq{}, es, ss, next_p, p_args, sk)) ->
   SS.Eval.stuck(ds, SS.CallTerm(sk, p_args)):
-  ?TODO
+  match ss:
+    case Nil{}:
+      +hamm = K.bool.and_r(Nat.is_eq(List.length(&2, El.Arg, p_args), ar), SS.ArgsMatchMask(ds, p_args, qm, 0n), hpo)
+      +hlen = K.nat.is_eq_ok(List.length(&2, El.Arg, p_args), ar,
+        K.bool.and_l(Nat.is_eq(List.length(&2, El.Arg, p_args), ar), SS.ArgsMatchMask(ds, p_args, qm, 0n), hpo))
+      +hl : {Nat.is_lt(next_p, List.length(&2, El.Arg, p_args)) == True{} : Bool} =
+        (%Equal.sym(Nat, List.length(&2, El.Arg, p_args), ar, hlen) : {Nat.is_lt(next_p, _) == True{} : Bool}; hc)
+      tg1b.efq_spine(ds, SS.CallTerm(sk, p_args), SS.ArgsDrop(next_p, p_args), tg1b.amm_first(ds, next_p, p_args, qm, 0n, hl, hamm), f)
+    case Con{STM.STM.Sc{+s, +q, +v}, +rest}:
+      tg1b.efq_spine(ds, SS.CallTerm(sk, p_args),
+        Con{El.Arg{q, v}, List.append(&2, El.Arg, STM.stm.args(rest), SS.ArgsDrop(next_p, p_args))},
+        tg1b.fo_sc(s, q, v, ds, K.bool.and_l(STM.stm.ScVal1(ds, s, q, v), STM.stm.ScVals(ds, rest), hsv), hsn), f)
 
 def tg1b.efq_w2_l(+ds: List<&2, Bk.Def>, +sk: List<&2, Word(8n)>, +n: List<&2, Word(8n)>, +T: Bk.Term, +sbody: Bk.Term, +o: Bool,
   +ar: Nat, +qm: U32, +next_p: Nat, +es: List<&2, SS.EnvItem>, +ss: List<&2, STM.STM.Sc>, +st: Cr.Cir.State, +p_args: List<&2, El.Arg>,
   +hg: {El.Book.get(ds, sk) == Some{Bk.Def{n, T, sbody, o}} : Maybe<Bk.Def>},
   +hpo: {SS.ParamsOk(ds, ar, qm, p_args) == True{} : Bool},
   +hc: {Bool.not(List.is_empty(&2, Cg.Cg.Scrut, STM.stm.scs(ss))) || Nat.is_lt(next_p, ar) == True{} : Bool},
+  +hsv: {STM.stm.ScVals(ds, ss) == True{} : Bool},
+  +hsn: {tg1b.SV(ds, ss) == True{} : Bool},
   w0: Or(STM.stm.W(ds, Bk.Term.Efq{}, es, ss, next_p, p_args, sbody), STM.stm.Fwd(ds, Bk.Term.Efq{}, es, ss, next_p, p_args, sk))) ->
   SS.Eval.stuck(ds, SS.CallTerm(sk, p_args)):
   match w0:
     case Inl{w}:
       tg1b.efq_stk(ds, sk, n, T, sbody, o, ar, qm, next_p, SS.EnvItems.terms(es), ss, st, p_args, hg, hpo, hc, w)
     case Inr{f}:
-      tg1b.efq_fwd(ds, sk, ar, qm, next_p, es, ss, p_args, hpo, hc, f)
+      tg1b.efq_fwd(ds, sk, ar, qm, next_p, es, ss, p_args, hpo, hc, hsv, hsn, f)
 
 def tg1b.efq_w2(+ds: List<&2, Bk.Def>, +sk: List<&2, Word(8n)>, +n: List<&2, Word(8n)>, +T: Bk.Term, +sbody: Bk.Term, +o: Bool,
   +ar: Nat, +qm: U32, +next_p: Nat, +es: List<&2, SS.EnvItem>, +ss: List<&2, STM.STM.Sc>, +st: Cr.Cir.State, +p_args: List<&2, El.Arg>,
   +hg: {El.Book.get(ds, sk) == Some{Bk.Def{n, T, sbody, o}} : Maybe<Bk.Def>},
   +hpo: {SS.ParamsOk(ds, ar, qm, p_args) == True{} : Bool},
   +hc: {Bool.not(List.is_empty(&2, Cg.Cg.Scrut, STM.stm.scs(ss))) || Nat.is_lt(next_p, ar) == True{} : Bool},
+  +hsn: {tg1b.SV(ds, ss) == True{} : Bool},
   hw: STM.stm.W2(ds, Bk.Term.Efq{}, es, ss, next_p, p_args, sbody, sk)) ->
   SS.Eval.stuck(ds, SS.CallTerm(sk, p_args)):
   match hw:
     case Inl{p}:
-      (w0, _) = p
-      tg1b.efq_w2_l(ds, sk, n, T, sbody, o, ar, qm, next_p, es, ss, st, p_args, hg, hpo, hc, w0)
+      (w0, hlv) = p
+      tg1b.efq_w2_l(ds, sk, n, T, sbody, o, ar, qm, next_p, es, ss, st, p_args, hg, hpo, hc,
+        K.bool.and_r(SS.LiveVarsOk(es, Bk.Term.Efq{}, 0n), STM.stm.ScVals(ds, ss), hlv), hsn, w0)
     case Inr{r}:
       (a, _) = r
       a
@@ -680,17 +947,18 @@ def tg1b.efq_go(
           match kb:
             case STM.STM.Kit{+kf}:
               match np:
-                case STM.STM.NP{+pp, _, _, _, _, _, _}:
+                case STM.STM.NP{+pp, +hss0, _, _, _, _, _}:
                   match pp:
                     case STM.STM.PP{+ep, _, _, _, _, +hmem, +hvm}:
                       match ep:
                         case STM.STM.EP{+har, +hnr, _, _, _, +hpo, +hos, _, +hh}:
                           +c0 : Cg.Cg.Ctx = Cg.Cg.Ctx{sk, sat, smeta, ar, qm, ids, refs, rc, cmeta, consts, cg}
+                          +hsn = tg1b.sv_of(x, meta, ar, nr, st, L, ss, hss0)
                           +rs0 : List<&2, Hp.Rt> = List.append(&2, Hp.Rt, SS.OwnItems.rts(st, os),
                             List.append(&2, Hp.Rt, SS.ParamRts(st, p_args), rs_caller))
                           +m = Lg.St.cells(st)
                           stk = tg1b.efq_w2(Hp.Cx.ds(x), sk, fn, fT, sbody, fo, ar, qm, next_p, es, ss, st, p_args,
-                            hdef, hpo, hc, hw)
+                            hdef, hpo, hc, hsn, hw)
                           ST.st.pair_elim(SE.IncSS(extra), SE.DecSS(extra) & SE.MakeSS(extra) & SS.CtxOk(x, meta, extra, m, c0),
                             SS.Exec(x, bd, R.Funcs(extra), Cg.Cg.stuck(ar, owned), st,
                               st2 => ST.TreePost(x, meta, nregs, sk, ar, qm, False{}, loop_in, st, p_args, rs_caller, sp, fs, bd, st2)),

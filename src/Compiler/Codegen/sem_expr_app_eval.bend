@@ -1425,7 +1425,7 @@ def sxpe.DirW(+x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +hk:
     {List.get(&2, Cr.Cir.Func, R.Funcs(extra), U32.to_nat(U32.add(7, Cg.Cg.info.id(cinfo)))) == Some{fn} : Maybe<&2, Cr.Cir.Func>} &
     SS.FuncOk(x, meta, extra, fn, hk, Cg.Cg.info.arity(cinfo), Cg.Cg.info.qmask(cinfo)) &
     (&v:Bk.Term -> Pr.HasDef(Hp.Cx.ds(x), hk, v) &
-      ({Cg.Cg.sig.go(v, 0n, 0n, 0) == Cg.Cg.SigRes.ok{Cg.Cg.info.arity(cinfo), Cg.Cg.info.qmask(cinfo)} : Cg.Cg.SigRes} & {Cg.Cg.takes_term(v) == True{} : Bool}))
+      ({Cg.Cg.sig.go(v, 0n, 0n, 0) == Cg.Cg.SigRes.ok{Cg.Cg.info.arity(cinfo), Cg.Cg.info.qmask(cinfo)} : Cg.Cg.SigRes} & {Cg.Cg.takes_term(v) == True{} : Bool} & {Nat.is_le(Cg.Cg.info.arity(cinfo), 4n) == True{} : Bool}))
 
 def sxpe.info.dir(+x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +hk: List<&2, Word(8n)>, +args: List<&2, Cg.Cg.Arg>,
   +cinfo: U32, -G: Type,
@@ -1436,7 +1436,8 @@ def sxpe.info.dir(+x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, 
   (_, w3) = w2
   (v, w4) = w3
   (hdef, w5) = w4
-  (hsig_raw, htk_raw) = w5
+  (hsig_raw, w6) = w5
+  (htk_raw, _) = w6
   +hsig : {Cg.Cg.sig.go(v, 0n, 0n, 0) == Cg.Cg.SigRes.ok{Cg.Cg.info.arity(cinfo), Cg.Cg.info.qmask(cinfo)} : Cg.Cg.SigRes} = hsig_raw
   +htk : {Cg.Cg.takes_term(v) == True{} : Bool} = htk_raw
   PrI.e.has_def_elim(Hp.Cx.ds(x), hk, v, G, hdef, +hdb =>
