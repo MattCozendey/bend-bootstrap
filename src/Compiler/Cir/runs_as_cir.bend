@@ -15,6 +15,7 @@ import ../../Eval/impl.bend as El
 import ../../Wasm/impl.bend as Wa
 import ./impl.bend as Cr
 import ../Machine/impl.bend as Mc
+import ../Machine/heap/spec.bend as Hp
 import ../Codegen/impl.bend as Cg
 import ../Codegen/spec.bend as CgS
 import ../Codegen/proof.bend as CgP
@@ -55,11 +56,6 @@ def u.and.r(a: Bool, -b: Bool, h: {Bool.and(a, b) == True{} : Bool}) -> {b == Tr
   match a:
     case True{}: h
     case False{}: Empty.absurd({b == True{} : Bool}, N.false_ne_true(h))
-
-def u.or.not_l(a: Bool, -b: Bool, ha: {a == False{} : Bool}, h: {Bool.or(a, b) == True{} : Bool}) -> {b == True{} : Bool}:
-  match a:
-    case False{}: h
-    case True{}: Empty.absurd({b == True{} : Bool}, N.true_ne_false(ha))
 
 def u.nat.eq(+a: Nat, +b: Nat, h: {Nat.is_eq(a, b) == True{} : Bool}) -> {a == b : Nat}:
   match a b:
@@ -257,12 +253,6 @@ def u.mul141(n: Nat) -> Nat:
 
 def u.Fuel(f: Nat, D: Nat) -> Nat:
   Nat.add(u.mul141(f), u.mul140(D))
-
-def u.mul140.mono(+a: Nat, +b: Nat, h: N.Le(a, b)) -> N.Le(u.mul140(a), u.mul140(b)):
-  match a b:
-    case 0n _: N.le_zero(u.mul140(b))
-    case 1n+p 0n: Empty.absurd(N.Le(140n+u.mul140(p), 0n), h)
-    case 1n+p 1n+q: u.mul140.mono(p, q, h)
 
 def u.mul141.mono(+a: Nat, +b: Nat, h: N.Le(a, b)) -> N.Le(u.mul141(a), u.mul141(b)):
   match a b:
@@ -474,23 +464,6 @@ def u.done.steps(c: Wa.Wasm.Call) -> Nat:
   match c:
     case Wa.Wasm.Call.done{_, _, n}: n
     case _: 0n
-
-def u.call.plus.inv(c: Wa.Wasm.Call, +rs: List<&2, U32>, +m: Wa.Wasm.Memory, +n: Nat,
-  +e: {Wa.Wasm.call.plus(c) == Wa.Wasm.Call.done{rs, m, n} : Wa.Wasm.Call}) ->
-  S.EX(k => S.P2({c == Wa.Wasm.Call.done{rs, m, k} : Wa.Wasm.Call}, {1n+k == n : Nat})):
-  match c:
-    case Wa.Wasm.Call.done{+rs1, +m1, +k}:
-      +ers = Equal.cong(Wa.Wasm.Call, List<&2, U32>, z => u.done.rs(z), Wa.Wasm.Call.done{rs1, m1, 1n+k}, Wa.Wasm.Call.done{rs, m, n}, e)
-      +em = Equal.cong(Wa.Wasm.Call, Wa.Wasm.Memory, z => u.done.mem(z), Wa.Wasm.Call.done{rs1, m1, 1n+k}, Wa.Wasm.Call.done{rs, m, n}, e)
-      +en = Equal.cong(Wa.Wasm.Call, Nat, z => u.done.steps(z), Wa.Wasm.Call.done{rs1, m1, 1n+k}, Wa.Wasm.Call.done{rs, m, n}, e)
-      (k, ((%ers : {Wa.Wasm.Call.done{rs1, m1, k} == Wa.Wasm.Call.done{_, m, k} : Wa.Wasm.Call};
-            %em : {Wa.Wasm.Call.done{rs1, m1, k} == Wa.Wasm.Call.done{rs1, _, k} : Wa.Wasm.Call}; {==}), en))
-    case Wa.Wasm.Call.trap{+m1}:
-      Empty.absurd(S.EX(k => S.P2({Wa.Wasm.Call.trap{m1} == Wa.Wasm.Call.done{rs, m, k} : Wa.Wasm.Call}, {1n+k == n : Nat})),
-        u.call.done.inj(Wa.Wasm.Call.trap{m1}, rs, m, n, e))
-    case Wa.Wasm.Call.not_done{}:
-      Empty.absurd(S.EX(k => S.P2({Wa.Wasm.Call.not_done{} == Wa.Wasm.Call.done{rs, m, k} : Wa.Wasm.Call}, {1n+k == n : Nat})),
-        u.call.done.inj(Wa.Wasm.Call.not_done{}, rs, m, n, e))
 
 def u.mem.p(m: Wa.Wasm.Memory) -> U32:
   match m: case Wa.Wasm.Memory{p, _, _, _}: p
@@ -743,6 +716,12 @@ def u.d20.ge4.go(+a: Nat, e: {a == N.D(2n, 1n) : Nat}) -> N.Le(a, N.D(20n, 1n)):
       N.D_add(18n, 2n, 20n, 1n, {==})),
     CS.D.ge(18n, a))
 
+def u.add5.eq(+x: Nat) -> {Nat.add(5n, x) == 5n+x : Nat}:
+  {==}
+
+def u.D.succ(+k: Nat, +x: Nat) -> {Nat.double(N.D(k, x)) == N.D(1n+k, x) : Nat}:
+  {==}
+
 def u.p20.max.go(+X: Nat, +Y: Nat, +W: Nat, +MD: U32,
   +eY: {N.D(11n, X) == Y : Nat}, +eW: {N.D(1n, Y) == W : Nat},
   +vMD: {1n+U32.to_nat(MD) == W : Nat}, +h4: N.Le(4n, X), +h1: N.Le(1n, Y)) ->
@@ -757,7 +736,7 @@ def u.p20.max.go(+X: Nat, +Y: Nat, +W: Nat, +MD: U32,
     N.le_rw_r(1n+Y, Nat.add(Y, Y), Nat.double(Y), V.add.self_double(Y), Z.le.add_r(1n, Y, Y, h1)))
   N.le_trans(4n+X, Y, U32.to_nat(MD), hXY, hYMD)
 
-def u.p20.max(+MD: U32, +vMD: {1n+U32.to_nat(MD) == N.D(32n, 1n) : Nat}) -> N.Le(Nat.add(4n, N.D(20n, 1n)), U32.to_nat(MD)):
+def u.p20.max(+MD: U32, +vMD: {1n+U32.to_nat(MD) == N.D(32n, 1n) : Nat}) -> N.Le(4n+N.D(20n, 1n), U32.to_nat(MD)):
   u.p20.max.go(N.D(20n, 1n), N.D(31n, 1n), N.D(32n, 1n), MD,
     N.D_add(11n, 20n, 31n, 1n, {==}), N.D_add(1n, 31n, 32n, 1n, {==}), vMD,
     u.d20.ge4.go(4n, {==}), CS.D.ge(31n, 1n))
@@ -3363,7 +3342,6 @@ def u.full.step_inv(+prog: Cr.Cir.Stmt, +regs: Nat, +funcs: List<&2, Cr.Cir.Func
                               u.fn_alloc.step_inv(ts, fs, funcs, code, labels, stack, locals, callers, mem, d, hc, hcode, hlabs)
 
 
-
 # Section 6: OOM unwind and multi-frame uniform-fuel lockstep (u.lockstep)
 # ------------------------------------------------------------------------
 
@@ -5446,7 +5424,7 @@ def u.host.uniform.md(+prog: Cr.Cir.Stmt, +regs: Nat, +funcs: List<&2, Cr.Cir.Fu
   +i: List<&2, Word(8n)>, +m: U32, +gs: List<&2, Bool>, +f0: Nat, +x: Wa.Wasm.Outcome, hx: u.is_ro(x),
   e0: {Wa.Wasm.run.made(f0, Wa.Wasm.instantiate.valid(True{}, Cr.Cir.module.with(prog, regs, funcs, cells), m, []), i) == x : Wa.Wasm.Outcome}) ->
   u.HO(x, gs, Wa.Wasm.run.made(Nat.add(41n, u.Fuel(f0, 1n)), Wa.Wasm.instantiate.valid(True{}, Cr.Cir.module.with(prog, regs, funcs, cells), m, gs), i)):
-  +hp20 = N.le_rw_l(Nat.add(4n, N.D(20n, 1n)), 4n+B0, U32.to_nat(MD),
+  +hp20 = N.le_rw_l(4n+N.D(20n, 1n), 4n+B0, U32.to_nat(MD),
     Equal.cong(Nat, Nat, z => 4n+z, N.D(20n, 1n), B0, Equal.sym(Nat, B0, N.D(20n, 1n), eB0)),
     u.p20.max(MD, vMD))
   u.host.uniform(prog, regs, funcs, cells, M, MD, B0,
@@ -5468,18 +5446,8 @@ def u.host.uniform.with(+prog: Cr.Cir.Stmt, +regs: Nat, +funcs: List<&2, Cr.Cir.
   u.host.uniform.md(prog, regs, funcs, cells, M, 4294967295, N.D(20n, 1n), M.val_MAX(), {==},
     hokp, hokf, hooms, hregs, hfl, hfn, hN, i, m, gs, f0, x, hx, e0)
 
-def u.host.uniform.mach(+cells: List<&2, Cr.Cir.Cell>, +i: List<&2, Word(8n)>, +m: U32, +gs: List<&2, Bool>, +f0: Nat, +x: Wa.Wasm.Outcome, hx: u.is_ro(x),
-  e0: {Wa.Wasm.run.made(f0, Wa.Wasm.instantiate.valid(True{}, Cr.Cir.module.with(Mc.Mach.code(), Mc.Mach.regs(), Mc.Mach.funcs(), cells), m, []), i) == x : Wa.Wasm.Outcome}) ->
-  u.HO(x, gs, Wa.Wasm.run.made(Nat.add(41n, u.Fuel(f0, 1n)), Wa.Wasm.instantiate.valid(True{}, Cr.Cir.module.with(Mc.Mach.code(), Mc.Mach.regs(), Mc.Mach.funcs(), cells), m, gs), i)):
-  +h20 = N.le_trans(Nat.add(CS.NS(Mc.Mach.code()), CS.NFs(Mc.Mach.funcs())), N.D(16n, 1n), N.D(20n, 1n), CS.mach.with.nodes(),
-    N.le_rw_r(N.D(16n, 1n), N.D(4n, N.D(16n, 1n)), N.D(20n, 1n), N.D_add(4n, 16n, 20n, 1n, {==}), CS.D.ge(4n, N.D(16n, 1n))))
-  u.host.uniform.md(Mc.Mach.code(), Mc.Mach.regs(), Mc.Mach.funcs(), cells, 64, 4294967295, N.D(20n, 1n), M.val_MAX(), {==},
-    V.mach.ok(), V.mach.funcs.ok(), CS.mach.with.ooms(), Unit{}, V.funcs.le.of(Mc.Mach.funcs(), 64, {==}), Unit{}, h20,
-    i, m, gs, f0, x, hx, e0)
-
-
-# Section 8: Public Layer A theorems (prog_wasm.*, mach_wasm.with.*, mach_wasm.*, halt.*)
-# ---------------------------------------------------------------------------------------
+# Section 8: Public Layer A theorems (prog_wasm.*)
+# ------------------------------------------------
 
 # Outcome agreement and discrimination helpers
 def u.run.agree(+f1: Nat, +f2: Nat, +w: List<&2, Word(8n)>, +i: List<&2, Word(8n)>, +eng: Wa.Wasm.Engine,
@@ -5551,18 +5519,6 @@ def u.run.of.at(+prog: Cr.Cir.Stmt, +regs: Nat, +funcs: List<&2, Cr.Cir.Func>, +
 
 # Polymorphic Layer A theorems over (prog, regs, funcs)
 # -----------------------------------------------------
-
-def prog_wasm.host(+n: Nat, +prog: Cr.Cir.Stmt, +regs: Nat, +funcs: List<&2, Cr.Cir.Func>, +cells: List<&2, Cr.Cir.Cell>,
-  +i: List<&2, Word(8n)>, +m: U32, +x: Wa.Wasm.Outcome, +gs: List<&2, Bool>, +MX: U32, +MD: U32,
-  +small: {Nat.is_lt(List.length(&2, Cr.Cir.Cell, cells), U32.to_nat(67108864)) == True{} : Bool},
-  +ok: {V.ok.stmt.with(funcs, prog, regs) == True{} : Bool},
-  +hFS: T.FuncsOK(M.mod.with.ts(funcs), M.mod.with.fs(prog, regs, funcs, Cr.Wasm.encode.len(Cr.Cir.Cell, cells)), funcs, MX, MD),
-  +hR: N.Le(8n+regs, U32.to_nat(MX)), +hd: N.Le(T.dep(prog), U32.to_nat(MD)), +hx: H.is.ro(x),
-  rd: {Wa.Wasm.decode.module(Cr.Wasm.encode(Cr.Cir.module.with(prog, regs, funcs, cells))) == Some{Cr.Cir.module.with(prog, regs, funcs, cells)} : Maybe<&2, Wa.Wasm.Module>},
-  val: {Wa.Wasm.valid.module(Cr.Cir.module.with(prog, regs, funcs, cells)) == True{} : Bool},
-  e: {Cr.Cir.result.with(n, prog, regs, funcs, cells, i, m) == x : Wa.Wasm.Outcome}) ->
-  &f:Nat -> H.HO(x, gs, Wa.Wasm.run(f, C.Compiler.module.of(prog, regs, funcs, cells), i, Wa.Wasm.Engine{m, gs})):
-  H.run.all(n, prog, regs, funcs, cells, i, m, x, gs, MX, MD, small, ok, hFS, hR, hd, hx, rd, val, e)
 
 def prog_wasm.uniform.go(+prog: Cr.Cir.Stmt, +regs: Nat, +funcs: List<&2, Cr.Cir.Func>, +cells: List<&2, Cr.Cir.Cell>,
   +i: List<&2, Word(8n)>, +m: U32, +x: Wa.Wasm.Outcome, +M: U32,
@@ -5863,111 +5819,6 @@ def prog_wasm.in_subset(+f: Nat, +prog: Cr.Cir.Stmt, +regs: Nat, +funcs: List<&2
 # Machine specializations at Mc.Mach.code(), Mc.Mach.regs(), Mc.Mach.funcs()
 # --------------------------------------------------------------------------
 
-# the machine's module, as the laws name it: the rewrites below put it in place
-# of its unfolded forms, so no def converts the machine's code
-def mach_wasm.mod(+cells: List<&2, Cr.Cir.Cell>) ->
-  {C.Compiler.module.of(Mc.Mach.code(), Mc.Mach.regs(), Mc.Mach.funcs(), cells) == C.Compiler.module(cells) : List<&2, Word(8n)>}:
-  {==}
-
-# module.of unfolded at an abstract program (a short conversion), then put at the machine
-def mach_wasm.mod_of(+prog: Cr.Cir.Stmt, +regs: Nat, +funcs: List<&2, Cr.Cir.Func>, +cells: List<&2, Cr.Cir.Cell>) ->
-  {Cr.Wasm.encode(Cr.Cir.module.with(prog, regs, funcs, cells)) == C.Compiler.module.of(prog, regs, funcs, cells) : List<&2, Word(8n)>}:
-  {==}
-
-def mach_wasm.mod_enc(+cells: List<&2, Cr.Cir.Cell>) ->
-  {Cr.Wasm.encode(Cr.Cir.module.with(Mc.Mach.code(), Mc.Mach.regs(), Mc.Mach.funcs(), cells)) == C.Compiler.module(cells) : List<&2, Word(8n)>}:
-  Equal.trans(List<&2, Word(8n)>, Cr.Wasm.encode(Cr.Cir.module.with(Mc.Mach.code(), Mc.Mach.regs(), Mc.Mach.funcs(), cells)),
-    C.Compiler.module.of(Mc.Mach.code(), Mc.Mach.regs(), Mc.Mach.funcs(), cells), C.Compiler.module(cells),
-    mach_wasm.mod_of(Mc.Mach.code(), Mc.Mach.regs(), Mc.Mach.funcs(), cells), mach_wasm.mod(cells))
-
-def mach_wasm.host(+n: Nat, +cells: List<&2, Cr.Cir.Cell>, +i: List<&2, Word(8n)>, +m: U32, +x: Wa.Wasm.Outcome, +gs: List<&2, Bool>,
-  +small: {Nat.is_lt(List.length(&2, Cr.Cir.Cell, cells), U32.to_nat(67108864)) == True{} : Bool}, +hx: H.is.ro(x),
-  e: {Cr.Cir.result.with(n, Mc.Mach.code(), Mc.Mach.regs(), Mc.Mach.funcs(), cells, i, m) == x : Wa.Wasm.Outcome}) ->
-  &f:Nat -> H.HO(x, gs, Wa.Wasm.run(f, C.Compiler.module(cells), i, Wa.Wasm.Engine{m, gs})):
-  %mach_wasm.mod_enc(cells) : &f:Nat -> H.HO(x, gs, Wa.Wasm.run(f, _, i, Wa.Wasm.Engine{m, gs}))
-  H.mach.all(n, cells, i, m, x, gs, small, hx, e)
-
-def mach_wasm.uniform.go(+cells: List<&2, Cr.Cir.Cell>, +i: List<&2, Word(8n)>, +m: U32, +x: Wa.Wasm.Outcome,
-  +small: {Nat.is_lt(List.length(&2, Cr.Cir.Cell, cells), U32.to_nat(67108864)) == True{} : Bool}, +hx: u.is_ro(x),
-  q0: &f:Nat -> H.HO(x, [], Wa.Wasm.run.made(f, Wa.Wasm.instantiate.valid(True{}, Cr.Cir.module.with(Mc.Mach.code(), Mc.Mach.regs(), Mc.Mach.funcs(), cells), m, []), i))) ->
-  &f:Nat -> @+gs:List<&2, Bool> -> H.HO(x, gs, Wa.Wasm.run(f, C.Compiler.module(cells), i, Wa.Wasm.Engine{m, gs})):
-  (+f0, p0) = q0
-  +e0 = H.ho.empty(x, Wa.Wasm.run.made(f0, Wa.Wasm.instantiate.valid(True{}, Cr.Cir.module.with(Mc.Mach.code(), Mc.Mach.regs(), Mc.Mach.funcs(), cells), m, []), i), p0)
-  (Nat.add(41n, u.Fuel(f0, 1n)), gs =>
-    {(%mach_wasm.mod(cells) : H.HO(x, gs, Wa.Wasm.run(Nat.add(41n, u.Fuel(f0, 1n)), _, i, Wa.Wasm.Engine{m, gs}));
-      u.run.of.at(Mc.Mach.code(), Mc.Mach.regs(), Mc.Mach.funcs(), cells, i, m, x, gs, Nat.add(41n, u.Fuel(f0, 1n)),
-        CS.mach.with.round(cells, small), V.valid.machine(cells),
-        u.host.uniform.mach(cells, i, m, gs, f0, x, hx, e0))) :
-      H.HO(x, gs, Wa.Wasm.run(Nat.add(41n, u.Fuel(f0, 1n)), C.Compiler.module(cells), i, Wa.Wasm.Engine{m, gs}))})
-
-def mach_wasm.uniform(+n: Nat, +cells: List<&2, Cr.Cir.Cell>, +i: List<&2, Word(8n)>, +m: U32, +x: Wa.Wasm.Outcome,
-  +small: {Nat.is_lt(List.length(&2, Cr.Cir.Cell, cells), U32.to_nat(67108864)) == True{} : Bool}, +hx: H.is.ro(x),
-  e: {Cr.Cir.result.with(n, Mc.Mach.code(), Mc.Mach.regs(), Mc.Mach.funcs(), cells, i, m) == x : Wa.Wasm.Outcome}) ->
-  &f:Nat -> @+gs:List<&2, Bool> -> H.HO(x, gs, Wa.Wasm.run(f, C.Compiler.module(cells), i, Wa.Wasm.Engine{m, gs})):
-  mach_wasm.uniform.go(cells, i, m, x, small, u.ro.to_u(x, hx),
-    H.host.all(n, Mc.Mach.code(), Mc.Mach.regs(), Mc.Mach.funcs(), cells, i, m, x, [], 64, 4096, small,
-      V.mach.ok(), H.mach.hFS(Cr.Wasm.encode.len(Cr.Cir.Cell, cells)), H.mach.hR(), H.mach.hd(), hx, e))
-
-def mach_wasm.result(+n: Nat, +cells: List<&2, Cr.Cir.Cell>, +i: List<&2, Word(8n)>, +m: U32, +o: List<&2, Word(8n)>,
-  +small: {Nat.is_lt(List.length(&2, Cr.Cir.Cell, cells), U32.to_nat(67108864)) == True{} : Bool},
-  e: {Cr.Cir.result.with(n, Mc.Mach.code(), Mc.Mach.regs(), Mc.Mach.funcs(), cells, i, m) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome}) ->
-  &f:Nat -> @+gs:List<&2, Bool> -> Or({Wa.Wasm.run(f, C.Compiler.module(cells), i, Wa.Wasm.Engine{m, gs}) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome},
-    {Wa.Wasm.run(f, C.Compiler.module(cells), i, Wa.Wasm.Engine{m, gs}) == Wa.Wasm.Outcome.out_of_memory{} : Wa.Wasm.Outcome}):
-  prog_wasm.result.lift(C.Compiler.module(cells), i, m, o, mach_wasm.uniform(n, cells, i, m, Wa.Wasm.Outcome.result{o}, small, Unit{}, e))
-
-def mach_wasm.oom(+n: Nat, +cells: List<&2, Cr.Cir.Cell>, +i: List<&2, Word(8n)>, +m: U32,
-  +small: {Nat.is_lt(List.length(&2, Cr.Cir.Cell, cells), U32.to_nat(67108864)) == True{} : Bool},
-  e: {Cr.Cir.result.with(n, Mc.Mach.code(), Mc.Mach.regs(), Mc.Mach.funcs(), cells, i, m) == Wa.Wasm.Outcome.out_of_memory{} : Wa.Wasm.Outcome}) ->
-  &f:Nat -> @+gs:List<&2, Bool> -> {Wa.Wasm.run(f, C.Compiler.module(cells), i, Wa.Wasm.Engine{m, gs}) == Wa.Wasm.Outcome.out_of_memory{} : Wa.Wasm.Outcome}:
-  prog_wasm.oom.lift(C.Compiler.module(cells), i, m, mach_wasm.uniform(n, cells, i, m, Wa.Wasm.Outcome.out_of_memory{}, small, Unit{}, e))
-
-def mach_wasm.result.all(+n: Nat, +cells: List<&2, Cr.Cir.Cell>, +i: List<&2, Word(8n)>, +m: U32, +o: List<&2, Word(8n)>,
-  +small: {Nat.is_lt(List.length(&2, Cr.Cir.Cell, cells), U32.to_nat(67108864)) == True{} : Bool},
-  e: {Cr.Cir.result.with(n, Mc.Mach.code(), Mc.Mach.regs(), Mc.Mach.funcs(), cells, i, m) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome}) ->
-  &f:Nat -> {Wa.Wasm.run(f, C.Compiler.module(cells), i, Wa.Wasm.Engine{m, []}) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome}:
-  prog_wasm.result.all.lift(C.Compiler.module(cells), i, m, o, mach_wasm.host(n, cells, i, m, Wa.Wasm.Outcome.result{o}, [], small, Unit{}, e))
-
-def mach_wasm.sound(+f: Nat, +cells: List<&2, Cr.Cir.Cell>, +i: List<&2, Word(8n)>, +m: U32, +gs: List<&2, Bool>, +o: List<&2, Word(8n)>,
-  +small: {Nat.is_lt(List.length(&2, Cr.Cir.Cell, cells), U32.to_nat(67108864)) == True{} : Bool},
-  safe: @+n:Nat -> {Cr.Cir.result.with(n, Mc.Mach.code(), Mc.Mach.regs(), Mc.Mach.funcs(), cells, i, m) != Wa.Wasm.Outcome.trap{} : Wa.Wasm.Outcome},
-  ew: {Wa.Wasm.run(f, C.Compiler.module(cells), i, Wa.Wasm.Engine{m, gs}) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome}) ->
-  &n:Nat -> {Cr.Cir.result.with(n, Mc.Mach.code(), Mc.Mach.regs(), Mc.Mach.funcs(), cells, i, m) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome}:
-  +ew2 = {(%Equal.sym(List<&2, Word(8n)>, C.Compiler.module.of(Mc.Mach.code(), Mc.Mach.regs(), Mc.Mach.funcs(), cells), C.Compiler.module(cells), mach_wasm.mod(cells)) :
-    {Wa.Wasm.run(f, _, i, Wa.Wasm.Engine{m, gs}) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome}; ew) :
-    {Wa.Wasm.run(f, C.Compiler.module.of(Mc.Mach.code(), Mc.Mach.regs(), Mc.Mach.funcs(), cells), i, Wa.Wasm.Engine{m, gs}) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome}}
-  prog_wasm.sound(f, Mc.Mach.code(), Mc.Mach.regs(), Mc.Mach.funcs(), cells, i, m, gs, o, 64, 4096, small,
-    V.mach.ok(), H.mach.hFS(Cr.Wasm.encode.len(Cr.Cir.Cell, cells)), H.mach.hR(), H.mach.hd(),
-    CS.mach.with.round(cells, small), V.valid.machine(cells), safe, ew2)
-
-def mach_wasm.in_subset(+f: Nat, +cells: List<&2, Cr.Cir.Cell>, +i: List<&2, Word(8n)>, +m: U32, +gs: List<&2, Bool>,
-  +small: {Nat.is_lt(List.length(&2, Cr.Cir.Cell, cells), U32.to_nat(67108864)) == True{} : Bool},
-  safe: @+n:Nat -> {Cr.Cir.result.with(n, Mc.Mach.code(), Mc.Mach.regs(), Mc.Mach.funcs(), cells, i, m) != Wa.Wasm.Outcome.trap{} : Wa.Wasm.Outcome},
-  ew: {Wa.Wasm.run(f, C.Compiler.module(cells), i, Wa.Wasm.Engine{m, gs}) == Wa.Wasm.Outcome.unsupported{} : Wa.Wasm.Outcome}) -> Empty:
-  +ew2 = {(%Equal.sym(List<&2, Word(8n)>, C.Compiler.module.of(Mc.Mach.code(), Mc.Mach.regs(), Mc.Mach.funcs(), cells), C.Compiler.module(cells), mach_wasm.mod(cells)) :
-    {Wa.Wasm.run(f, _, i, Wa.Wasm.Engine{m, gs}) == Wa.Wasm.Outcome.unsupported{} : Wa.Wasm.Outcome}; ew) :
-    {Wa.Wasm.run(f, C.Compiler.module.of(Mc.Mach.code(), Mc.Mach.regs(), Mc.Mach.funcs(), cells), i, Wa.Wasm.Engine{m, gs}) == Wa.Wasm.Outcome.unsupported{} : Wa.Wasm.Outcome}}
-  prog_wasm.in_subset(f, Mc.Mach.code(), Mc.Mach.regs(), Mc.Mach.funcs(), cells, i, m, gs, 64, 4096, small,
-    V.mach.ok(), H.mach.hFS(Cr.Wasm.encode.len(Cr.Cir.Cell, cells)), H.mach.hR(), H.mach.hd(),
-    CS.mach.with.round(cells, small), V.valid.machine(cells), safe, ew2)
-
-# Halt module laws
-# ----------------
-
-def halt.no_result(+f: Nat, +s: U32, +i: List<&2, Word(8n)>, +eng: Wa.Wasm.Engine, +o: List<&2, Word(8n)>,
-  ns: {U32.is_eq(s, 0) == False{} : Bool},
-  e: {Wa.Wasm.run(f, C.Compiler.halt(s), i, eng) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome}) -> Empty:
-  PH.halt.no_result.proof(f, s, i, eng, o, ns, e)
-
-def halt.oom(+i: List<&2, Word(8n)>, +m: U32) ->
-  &f:Nat -> @+gs:List<&2, Bool> -> {Wa.Wasm.run(f, C.Compiler.halt(1), i, Wa.Wasm.Engine{m, gs}) == Wa.Wasm.Outcome.out_of_memory{} : Wa.Wasm.Outcome}:
-  PH.halt.oom.proof(i, m)
-
-def halt.in_subset(+f: Nat, +s: U32, +i: List<&2, Word(8n)>, +eng: Wa.Wasm.Engine,
-  ns: {U32.is_eq(s, 0) == False{} : Bool},
-  e: {Wa.Wasm.run(f, C.Compiler.halt(s), i, eng) == Wa.Wasm.Outcome.unsupported{} : Wa.Wasm.Outcome}) -> Empty:
-  PH.halt.in_subset.proof(f, s, i, eng, ns, e)
-
-
 # Section 9: Codegen Layer A theorems (cg_wasm.*)
 # -----------------------------------------------
 
@@ -6052,9 +5903,6 @@ def u.add1.ge1(+a: Nat) -> N.Le(1n, Nat.add(a, 1n)):
 def u.add1.r(+a: Nat, +b: Nat, h: N.Le(1n, b)) -> N.Le(1n, Nat.add(a, b)):
   N.le_trans(1n, b, Nat.add(a, b), h, N.le_add_l(a, b))
 
-def u.add_comm_le(+a: Nat, +b: Nat, +c: Nat, h: N.Le(Nat.add(a, b), c)) -> N.Le(Nat.add(b, a), c):
-  N.le_rw_l(Nat.add(a, b), Nat.add(b, a), c, Z.add.comm(a, b), h)
-
 # Bounding rem in every Cir.Stmt.arm gives T.dep(s) <= u.scale(CS.NS(s), B)
 def u.RemLe(+R: Nat, s: Cr.Cir.Stmt) -> Data:
   match s:
@@ -6069,13 +5917,6 @@ def u.RemLeList(+R: Nat, ss: List<&2, Cr.Cir.Stmt>) -> Data:
   match ss:
     case Nil{}: Unit
     case Con{s, rest}: S.P2(u.RemLe(R, s), u.RemLeList(R, rest))
-
-def u.rem.do(+R: Nat, ss: List<&2, Cr.Cir.Stmt>, h: u.RemLeList(R, ss)) -> u.RemLe(R, Mc.M.do(ss)):
-  match ss:
-    case Nil{}: Unit{}
-    case Con{_, rest}:
-      (h1, hr) = h
-      (h1, u.rem.do(R, rest, hr))
 
 def u.rem.wrap(+R: Nat, cases: List<&2, Cr.Cir.Stmt>, +inner: Cr.Cir.Stmt, +rem: Nat,
   +hrem: N.Le(rem, R), hi: u.RemLe(R, inner), hcs: u.RemLeList(R, cases)) ->
@@ -8014,13 +7855,17 @@ def u.fdep.done(+u: Nat, +T10: U32, +L: U32, +E: U32, +S16: U32, +MD: U32,
   +hlen: N.Le(List.length(&2, Cr.Cir.Func, CgS.Result.funcs(Cg.Cg.compile.done(ds, es, ids, refs, res))), 8n+U32.to_nat(L))) ->
   H.funcs.dep.ok(CgS.Result.funcs(Cg.Cg.compile.done(ds, es, ids, refs, res)), MD):
   match res:
-    case Cg.Cg.LoopAcc{_, _, _, _, _, +rev_fs}:
+    case Cg.Cg.LoopAcc{+a0, +a1, +a2, +a3, +a4, +rev_fs}:
       +eu = CV.big_ok.u(u, T10, L, E, S16, hb)
       +hL = CV.le_L_d13(u, T10, L, E, S16, hb)
       +fs = List.reverse(&2, Cg.Cg.Compiled, rev_fs)
       +ext = Cg.Cg.extract_funcs(fs)
       +tail : List<&2, Cr.Cir.Func> = Con{Cg.Cg.make_dispatch(fs), ext}
       +all_fs = List.append(&2, Cr.Cir.Func, Mc.Mach.funcs.core(), tail)
+      +eF : {CgS.Result.funcs(Cg.Cg.compile.done(ds, es, ids, refs, Cg.Cg.LoopAcc{a0, a1, a2, a3, a4, rev_fs})) == all_fs : List<&2, Cr.Cir.Func>} = {==}
+      +hlen = {(%eF : N.Le(List.length(&2, Cr.Cir.Func, _), 8n+U32.to_nat(L)); hlen) : N.Le(List.length(&2, Cr.Cir.Func, all_fs), 8n+U32.to_nat(L))}
+      +hN = {(%eF : N.Le(Nat.add(CS.NS(Mc.Mach.code()), CS.NFs(_)), N.D(20n, 1n)); hN) :
+        N.Le(Nat.add(CS.NS(Mc.Mach.code()), CS.NFs(all_fs)), N.D(20n, 1n))}
       +hcore : H.funcs.dep.ok(Mc.Mach.funcs.core(), MD) =
         u.fdep.mono(Mc.Mach.funcs.core(), 4096, MD, u.le_4096_MD(u, eu, MD, vMD),
           u.fdep.app.l(Mc.Mach.funcs.core(), [Mc.Fn.cg_dispatch.empty()], 4096, H.mach.hfd()))
@@ -8046,6 +7891,8 @@ def u.fdep.done(+u: Nat, +T10: U32, +L: U32, +E: U32, +S16: U32, +MD: U32,
               CSz.nfs.app(Mc.Mach.funcs.core(), tail), hNu)))
       +hext : H.funcs.dep.ok(ext, MD) =
         u.fdep.extract(u, eu, MD, vMD, fs, u.rem.rev_go(252n, rev_fs, Nil{}, hrem, Unit{}), hext_ns)
+      %Equal.sym(List<&2, Cr.Cir.Func>, CgS.Result.funcs(Cg.Cg.compile.done(ds, es, ids, refs, Cg.Cg.LoopAcc{a0, a1, a2, a3, a4, rev_fs})), all_fs, eF) :
+        H.funcs.dep.ok(_, MD)
       u.fdep.app(Mc.Mach.funcs.core(), tail, MD, hcore, u.fdep.app([Cg.Cg.make_dispatch(fs)], ext, MD, hdisp, hext))
 
 def u.fregs.of_le(fs: List<&2, Cr.Cir.Func>, +T10: U32, +S16: U32,
@@ -8121,19 +7968,30 @@ def u.cg.bundle.of(
     N.le_rw_r(5n+Nat.double(List.length(&2, Cr.Cir.Func, funcs)), N.D(16n, u), U32.to_nat(S16),
       Equal.sym(Nat, U32.to_nat(S16), N.D(16n, u), vS16),
       N.le_rw_r(5n+Nat.double(List.length(&2, Cr.Cir.Func, funcs)), Nat.add(N.D(15n, u), N.D(15n, u)), N.D(16n, u), CV.d_plus_d(u, 15n),
-        N.add_mono(5n, N.D(15n, u), Nat.double(List.length(&2, Cr.Cir.Func, funcs)), N.D(15n, u),
-          CV.le_small_d(u, eu, 5n, 15n, 12n, Unit{}, {==}),
-          N.double_mono(List.length(&2, Cr.Cir.Func, funcs), N.D(14n, u), hlen_d14))))
-  +es = Mc.Img.defs(ds, Mc.I.book())
-  +ids = Mc.Img.ids(Mc.Img.known(Mc.Img.names.defs(ds)), 0, Mc.Img.Trie.none{})
-  +refs = Mc.Img.refs(es, Mc.Img.Trie.none{})
-  +rc = Cg.Cg.ref_scan.defs(ds, es, Mc.Img.Trie.none{})
-  +prims = Mc.Img.prims(ds, refs)
-  +consts = Cg.Cg.consts.go(ds, es, Mc.Img.Trie.none{})
-  +acc0 : Cg.Cg.LoopAcc = Cg.Cg.LoopAcc{1, 524288, Mc.Img.Trie.none{}, Mc.Img.Trie.none{}, prims, Nil{}}
-  +res = Cg.Cg.compile_defs(ds, es, ids, refs, rc, consts, acc0)
-  +hrem : u.RemAcc(252n, res) = u.rem.compile_defs(252n, Unit{}, Unit{}, ds, es, ids, refs, rc, consts, acc0, Unit{})
-  +hfd : H.funcs.dep.ok(funcs, MD) = u.fdep.done(u, T10, L, E, S16, MD, hb, vMD, ds, es, ids, refs, res, hrem, hN, hlen)
+        N.le_rw_l(Nat.add(5n, Nat.double(List.length(&2, Cr.Cir.Func, funcs))), 5n+Nat.double(List.length(&2, Cr.Cir.Func, funcs)),
+          Nat.add(N.D(15n, u), N.D(15n, u)), u.add5.eq(Nat.double(List.length(&2, Cr.Cir.Func, funcs))),
+          N.add_mono(5n, N.D(15n, u), Nat.double(List.length(&2, Cr.Cir.Func, funcs)), N.D(15n, u),
+            CV.le_small_d(u, eu, 5n, 15n, 12n, Unit{}, {==}),
+            N.le_rw_r(Nat.double(List.length(&2, Cr.Cir.Func, funcs)), Nat.double(N.D(14n, u)), N.D(15n, u), u.D.succ(14n, u),
+              N.double_mono(List.length(&2, Cr.Cir.Func, funcs), N.D(14n, u), hlen_d14))))))
+  +es = Hp.CgMeta.es(ds)
+  +ids = Hp.CgMeta.ids(ds)
+  +refs = Hp.CgMeta.refs(ds)
+  +rc = Hp.CgMeta.rc(ds)
+  +consts = Hp.CgMeta.consts(ds)
+  +acc0 : Cg.Cg.LoopAcc = Cg.Cg.LoopAcc{1, 524288, Mc.Img.Trie.none{}, Mc.Img.Trie.none{}, Hp.CgMeta.prims(ds), Nil{}}
+  +res = Hp.CgMeta.accum(ds)
+  +eacc : {Cg.Cg.compile_defs(ds, es, ids, refs, rc, consts, acc0) == res : Cg.Cg.LoopAcc} = {==}
+  +hrem : u.RemAcc(252n, res) =
+    (%eacc : u.RemAcc(252n, _); u.rem.compile_defs(252n, Unit{}, Unit{}, ds, es, ids, refs, rc, consts, acc0, Unit{}))
+  +eC : {Cg.Cg.compile(ds) == Cg.Cg.compile.done(ds, es, ids, refs, res) : Cg.Cg.Result} = Hp.CgMeta.compile.eq(ds)
+  +hNd = {(%eC : N.Le(Nat.add(CS.NS(Mc.Mach.code()), CS.NFs(CgS.Result.funcs(_))), N.D(20n, 1n)); hN) :
+    N.Le(Nat.add(CS.NS(Mc.Mach.code()), CS.NFs(CgS.Result.funcs(Cg.Cg.compile.done(ds, es, ids, refs, res)))), N.D(20n, 1n))}
+  +hlend = {(%eC : N.Le(List.length(&2, Cr.Cir.Func, CgS.Result.funcs(_)), 8n+U32.to_nat(L)); hlen) :
+    N.Le(List.length(&2, Cr.Cir.Func, CgS.Result.funcs(Cg.Cg.compile.done(ds, es, ids, refs, res))), 8n+U32.to_nat(L))}
+  +hfd : H.funcs.dep.ok(funcs, MD) =
+    (%Equal.sym(Cg.Cg.Result, Cg.Cg.compile(ds), Cg.Cg.compile.done(ds, es, ids, refs, res), eC) : H.funcs.dep.ok(CgS.Result.funcs(_), MD);
+      u.fdep.done(u, T10, L, E, S16, MD, hb, vMD, ds, es, ids, refs, res, hrem, hNd, hlend))
   +hFS : T.FuncsOK(M.mod.with.ts(funcs), M.mod.with.fs(Mc.Mach.code(), Mc.Mach.regs(), funcs, Cr.Wasm.encode.len(Cr.Cir.Cell, cells)), funcs, S16, MD) =
     H.funcs.ok.build(Mc.Mach.code(), Mc.Mach.regs(), funcs, Cr.Wasm.encode.len(Cr.Cir.Cell, cells), S16, MD, hokf, hfr, hfd, hfn)
   +hd : N.Le(T.dep(Mc.Mach.code()), U32.to_nat(MD)) =
