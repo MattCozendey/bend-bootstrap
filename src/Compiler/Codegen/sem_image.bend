@@ -7480,8 +7480,11 @@ def si.cgin.of_after(+x: Hp.Cx, +i: List<&2, Word(8n)>,
       +cg = VM.CgMInv(x, meta, R.Mode0(s), s0)
       +ok = Nat.is_eq(R.Stat(R.Mode0(s)), 0n)
       +himg = si.cg.of_strip_minv(x, R.Mode0(s), s0, K.bool.and_l(inv, stat, h12), rm)
-      K.bool.and_i(cg && ok && fr, SI.CgIn.img(x, R.Mode0(s)),
-        K.bool.and_i(cg && ok, fr, K.bool.and_i(cg, ok, hcg, hstat), K.bool.and_r(inv && stat, fr, hp)), himg)
+      # the goal's free-register fact reads Lg.St.free(s): stated so, the result matches it as written
+      +frs = U32.is_zero(Lg.St.free(s))
+      +hfr : {frs == True{} : Bool} = K.bool.and_r(inv && stat, fr, hp)
+      K.bool.and_i(cg && ok && frs, SI.CgIn.img(x, R.Mode0(s)),
+        K.bool.and_i(cg && ok, frs, K.bool.and_i(cg, ok, hcg, hstat), hfr), himg)
 
 # the meta of a compiled book, as the statements about a Cx name it
 def si.meta.cx(+ds: List<&2, Bk.Def>, +k: U32, +first: U32) ->
