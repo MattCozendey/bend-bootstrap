@@ -1129,6 +1129,29 @@ def SIC.rm.go(ts: List<&2, Bk.Term>, cs1: List<&2, Cr.Cir.Cell>,
           +hr = SIC.rm.go(tr, r1, ds, k, first, m1, m, U32.inc(at), 1n+i, ecat1, lay1, hlen1, hr1, h307, ecells, hcg)
           K.bool.and_i(VM.RefMetaOk.entry(x, meta, m, c, t), VM.RefMetaOk.go(tr, x, meta, m, 1n+i), he, hr)
 
+# the codegen image's strip
+def SIC.ecells(+ds: List<&2, Bk.Def>) ->
+  {VM.StripCells(Cr.Cir.load(Img.SI.cells_of(ds, Img.SI.meta(ds)), 1, Cr.Cir.Cells.none{})) ==
+    Hp.ImgOK.img0.of(ds) : Cr.Cir.Cells}:
+  +meta = Img.SI.meta(ds)
+  +m1 = Cr.Cir.load(Img.SI.cells_of(ds, meta), 1, Cr.Cir.Cells.none{})
+  +m0 = Cr.Cir.load(Mc.Img.cells(ds), 1, Cr.Cir.Cells.none{})
+  +hrl = Img.SI.cells_of.list_rel(ds, meta, Img.SI.meta_low.ok(ds))
+  +estrip = Img.si.list_rel.strip(Mc.Img.cells(ds), Img.SI.cells_of(ds, meta), I.Cx.terms(ds), meta, hrl)
+  %Equal.sym(Cr.Cir.Cells, Hp.ImgOK.img0.of(ds), m0, Hp.ImgOK.img0.eq(ds)) : {VM.StripCells(m1) == _ : Cr.Cir.Cells}
+  +S0 = VM.StripCells(Cr.Cir.Cells.none{})
+  Equal.trans(Cr.Cir.Cells,
+    VM.StripCells(m1),
+    Cr.Cir.load(Img.si.vmstrip.list(Img.SI.cells_of(ds, meta)), 1, S0),
+    m0,
+    Img.si.vmstrip.load(Img.SI.cells_of(ds, meta), 1, Cr.Cir.Cells.none{}),
+    Equal.trans(Cr.Cir.Cells, Cr.Cir.load(Img.si.vmstrip.list(Img.SI.cells_of(ds, meta)), 1, S0), Cr.Cir.load(Mc.Img.cells(ds), 1, S0), m0,
+      Equal.cong(List<&2, Cr.Cir.Cell>, Cr.Cir.Cells, z => Cr.Cir.load(z, 1, S0),
+        Img.si.vmstrip.list(Img.SI.cells_of(ds, meta)), Mc.Img.cells(ds), estrip),
+      Equal.cong(Cr.Cir.Cells, Cr.Cir.Cells, w => Cr.Cir.load(Mc.Img.cells(ds), 1, w), S0, Cr.Cir.Cells.none{}, Img.si.strip.none())))
+
+# a snapped cell of m: the VM image and m's strip hold the same fields 0, 2, 3
+
 # THEOREM (disp's rdp.st.imf): an intact image keeps the codegen meta of its Ref cells
 def SIC.ref_meta(+p: List<&2, Word(8n)>, +ds: List<&2, Bk.Def>, +i: List<&2, Word(8n)>,
   +mm: U32, +k: U32, +len: U32, +pg: U32, +lim: U32, +first: U32,
@@ -1152,19 +1175,9 @@ def SIC.ref_meta(+p: List<&2, Word(8n)>, +ds: List<&2, Bk.Def>, +i: List<&2, Wor
   +rm1 = Img.si.refmeta.meta.start(p, ds, k, first, rd, small, ekm)
   +go1 = K.bool.and_r(U32.is_le(307, k) && VM.TblF3Low(25n, Mc.I.table(), m1),
     VM.RefMetaOk.go(I.Cx.terms(ds), x, meta, m1, 0n), rm1)
-  +hrl = Img.SI.cells_of.list_rel(ds, meta, Img.SI.meta_low.ok(ds))
-  +estrip = Img.si.list_rel.strip(Mc.Img.cells(ds), Img.SI.cells_of(ds, meta), I.Cx.terms(ds), meta, hrl)
-  +ecells0 : {VM.StripCells(m1) == m0 : Cr.Cir.Cells} =
-    Equal.trans(Cr.Cir.Cells,
-      VM.StripCells(m1),
-      Cr.Cir.load(Img.si.vmstrip.list(Img.SI.cells_of(ds, meta)), 1, VM.StripCells(Cr.Cir.Cells.none{})),
-      m0,
-      Img.si.vmstrip.load(Img.SI.cells_of(ds, meta), 1, Cr.Cir.Cells.none{}),
-      Equal.cong(List<&2, Cr.Cir.Cell>, Cr.Cir.Cells, z => Cr.Cir.load(z, 1, VM.StripCells(Cr.Cir.Cells.none{})),
-        Img.si.vmstrip.list(Img.SI.cells_of(ds, meta)), Mc.Img.cells(ds), estrip))
+  +ei0 : {Hp.ImgOK.img0.of(ds) == Hp.ImgOK.img0(x) : Cr.Cir.Cells} = {==}
   +ecells : {VM.StripCells(m1) == Hp.ImgOK.img0(x) : Cr.Cir.Cells} =
-    Equal.trans(Cr.Cir.Cells, VM.StripCells(m1), m0, Hp.ImgOK.img0(x), ecells0,
-      Equal.sym(Cr.Cir.Cells, Hp.ImgOK.img0.of(ds), m0, Hp.ImgOK.img0.eq(ds)))
+    Equal.trans(Cr.Cir.Cells, VM.StripCells(m1), Hp.ImgOK.img0.of(ds), Hp.ImgOK.img0(x), SIC.ecells(ds), ei0)
   +lay = Img.si.lay.cells_of(p, ds, meta, k, rd, small, ek)
   +hlen = Img.si.terms.cells.len(ds, meta)
   +hcg = IP.img.cg.of_imgok(x, m, h)
@@ -1217,25 +1230,6 @@ def SIC.stf3(+m: Cr.Cir.Cells, +c: U32,
     +hnr => VM.vm.strip_fd3_free(m, c,
       (%hnr : {Bool.or(_, U32.is_eq(Hp.Tg(m, c), Mc.K.free())) == True{} : Bool}; hst)))
 
-# the codegen image's strip
-def SIC.ecells(+ds: List<&2, Bk.Def>) ->
-  {VM.StripCells(Cr.Cir.load(Img.SI.cells_of(ds, Img.SI.meta(ds)), 1, Cr.Cir.Cells.none{})) ==
-    Hp.ImgOK.img0.of(ds) : Cr.Cir.Cells}:
-  +meta = Img.SI.meta(ds)
-  +m1 = Cr.Cir.load(Img.SI.cells_of(ds, meta), 1, Cr.Cir.Cells.none{})
-  +m0 = Cr.Cir.load(Mc.Img.cells(ds), 1, Cr.Cir.Cells.none{})
-  +hrl = Img.SI.cells_of.list_rel(ds, meta, Img.SI.meta_low.ok(ds))
-  +estrip = Img.si.list_rel.strip(Mc.Img.cells(ds), Img.SI.cells_of(ds, meta), I.Cx.terms(ds), meta, hrl)
-  %Equal.sym(Cr.Cir.Cells, Hp.ImgOK.img0.of(ds), m0, Hp.ImgOK.img0.eq(ds)) : {VM.StripCells(m1) == _ : Cr.Cir.Cells}
-  Equal.trans(Cr.Cir.Cells,
-    VM.StripCells(m1),
-    Cr.Cir.load(Img.si.vmstrip.list(Img.SI.cells_of(ds, meta)), 1, VM.StripCells(Cr.Cir.Cells.none{})),
-    m0,
-    Img.si.vmstrip.load(Img.SI.cells_of(ds, meta), 1, Cr.Cir.Cells.none{}),
-    Equal.cong(List<&2, Cr.Cir.Cell>, Cr.Cir.Cells, z => Cr.Cir.load(z, 1, VM.StripCells(Cr.Cir.Cells.none{})),
-      Img.si.vmstrip.list(Img.SI.cells_of(ds, meta)), Mc.Img.cells(ds), estrip))
-
-# a snapped cell of m: the VM image and m's strip hold the same fields 0, 2, 3
 def SIC.ag.cell(+x: Hp.Cx, +meta: Mc.Img.Trie, +m1: Cr.Cir.Cells, +m: Cr.Cir.Cells, +c: U32,
   +ecells: {VM.StripCells(m1) == Hp.ImgOK.img0(x) : Cr.Cir.Cells},
   +hsc: {Hp.ImgOK.snap.cell(True{}, x, meta, Hp.ImgOK.img0(x), m, c) == True{} : Bool}) ->
