@@ -359,16 +359,23 @@ def SIC.Jg(+prims: Mc.Img.Trie, +seen: Mc.Img.Trie, +k: List<&2, Word(8n)>, +gm:
 def SIC.J(+prims: Mc.Img.Trie, +seen: Mc.Img.Trie, +meta: Mc.Img.Trie, +cg: Mc.Img.Trie, +k: List<&2, Word(8n)>) -> Bool:
   SIC.Jg(prims, seen, k, Mc.Img.trie.get(k, meta), Mc.Img.trie.get(k, cg))
 
-type SIC.InvT<+prims: Mc.Img.Trie, +seen: Mc.Img.Trie, +meta: Mc.Img.Trie, +cg: Mc.Img.Trie> is Type:
-  SIC.InvT{fn: @+k:List<&2, Word(8n)> -> {SIC.J(prims, seen, meta, cg, k) == True{} : Bool}}
+type SIC.W<+d: Nat, +prims: Mc.Img.Trie, +seen: Mc.Img.Trie, +meta: Mc.Img.Trie, +cg: Mc.Img.Trie> is Data:
+  SIC.W.init{ds: List<&2, Bk.Def>, prefs: Mc.Img.Trie, ep: {prims == Mc.Img.prims(ds, prefs) : Mc.Img.Trie}, es: {seen == Mc.Img.Trie.none{} : Mc.Img.Trie},
+    em: {meta == Mc.Img.prims(ds, prefs) : Mc.Img.Trie}, ec: {cg == Mc.Img.Trie.none{} : Mc.Img.Trie}}
+  SIC.W.seen{d0: Nat, s0: Mc.Img.Trie, nm: List<&2, Word(8n)>, w: SIC.W<d0, prims, s0, meta, cg>,
+    en: {d == 1n+d0 : Nat}, es: {seen == Mc.Img.trie.add(s0, nm, 1) : Mc.Img.Trie}}
+  SIC.W.add{d0: Nat, m0: Mc.Img.Trie, c0: Mc.Img.Trie, nm: List<&2, Word(8n)>, v0: U32, info: U32, w: SIC.W<d0, prims, seen, m0, c0>,
+    hcg0: {SIC.none(Mc.Img.trie.get(nm, c0)) == True{} : Bool},
+    hs1: {SIC.nz(seen, nm) == True{} : Bool},
+    hprim: {U32.is_eq(U32.and(Mc.Img.trie.find(m0, nm), 255), 0) == True{} : Bool},
+    hent: {SIC.Ent(v0, info) == True{} : Bool},
+    hbyte: {U32.and(Mc.Img.trie.find(prims, nm), 255) == Mc.Img.trie.find(prims, nm) : U32},
+    en: {d == 1n+d0 : Nat}, em: {meta == Mc.Img.trie.add(m0, nm, v0) : Mc.Img.Trie}, ec: {cg == Mc.Img.trie.add(c0, nm, info) : Mc.Img.Trie}}
 
-def SIC.inv.at(+prims: Mc.Img.Trie, +seen: Mc.Img.Trie, +meta: Mc.Img.Trie, +cg: Mc.Img.Trie,
-  inv: SIC.InvT<prims, seen, meta, cg>, +k: List<&2, Word(8n)>) -> {SIC.J(prims, seen, meta, cg, k) == True{} : Bool}:
-  match inv:
-    case SIC.InvT{fn}:
-      fn(k)
+type SIC.InvT<+prims: Mc.Img.Trie, +seen: Mc.Img.Trie, +meta: Mc.Img.Trie, +cg: Mc.Img.Trie> is Data:
+  SIC.InvT{d: Nat, w: SIC.W<d, prims, seen, meta, cg>}
 
-def SIC.Inv(+prims: Mc.Img.Trie, acc: Cg.Cg.LoopAcc) -> Type:
+def SIC.Inv(+prims: Mc.Img.Trie, acc: Cg.Cg.LoopAcc) -> Data:
   match acc:
     case Cg.Cg.LoopAcc{_, _, +seen, +cg, +meta, _}:
       SIC.InvT<prims, seen, meta, cg>
@@ -401,10 +408,10 @@ def SIC.j.seen(+prims: Mc.Img.Trie, +seen: Mc.Img.Trie, +k: List<&2, Word(8n)>, 
     ha2, SIC.seen_add(seen, n, k, hb), hc, hd)
 
 def SIC.inv.seen(+prims: Mc.Img.Trie, +seen: Mc.Img.Trie, +meta: Mc.Img.Trie, +cg: Mc.Img.Trie, +n: List<&2, Word(8n)>,
-  inv: SIC.InvT<prims, seen, meta, cg>) -> SIC.InvT<prims, Mc.Img.trie.add(seen, n, 1), meta, cg>:
+  +inv: SIC.InvT<prims, seen, meta, cg>) -> SIC.InvT<prims, Mc.Img.trie.add(seen, n, 1), meta, cg>:
   match inv:
-    case SIC.InvT{fn}:
-      SIC.InvT{+k => SIC.j.seen(prims, seen, k, n, Mc.Img.trie.get(k, meta), Mc.Img.trie.get(k, cg), fn(k))}
+    case SIC.InvT{+d, +w}:
+      SIC.InvT{1n+d, SIC.W.seen{d, seen, n, w, {==}, {==}}}
 
 # a prim name's meta is not a compiled def's
 def SIC.pz(+P: U32, +M: U32,
@@ -470,9 +477,105 @@ def SIC.j.add_same(+prims: Mc.Img.Trie, +seen: Mc.Img.Trie, +meta: Mc.Img.Trie, 
           SIC.ent_zero(Mc.Img.trie.find.of(gm), hc2)),
         hd))
 
+def SIC.add.at(+prims: Mc.Img.Trie, +seen: Mc.Img.Trie, +meta: Mc.Img.Trie, +cg: Mc.Img.Trie,
+  +n: List<&2, Word(8n)>, +v0: U32, +info: U32,
+  +k: List<&2, Word(8n)>, +hk: {SIC.J(prims, seen, meta, cg, k) == True{} : Bool},
+  +hcg0: {SIC.none(Mc.Img.trie.get(n, cg)) == True{} : Bool},
+  +hs1: {SIC.nz(seen, n) == True{} : Bool},
+  +hprim: {U32.is_eq(U32.and(Mc.Img.trie.find(meta, n), 255), 0) == True{} : Bool},
+  +hent: {SIC.Ent(v0, info) == True{} : Bool},
+  +hbyte: {U32.and(Mc.Img.trie.find(prims, n), 255) == Mc.Img.trie.find(prims, n) : U32}) ->
+  {SIC.J(prims, seen, Mc.Img.trie.add(meta, n, v0), Mc.Img.trie.add(cg, n, info), k) == True{} : Bool}:
+  +meta2 = Mc.Img.trie.add(meta, n, v0)
+  +cg2 = Mc.Img.trie.add(cg, n, info)
+  IP.st.tr.name.split(n, k, Sd.Name.is_eq(n, k), {==}, {SIC.J(prims, seen, meta2, cg2, k) == True{} : Bool},
+  +eq => _ =>
+    %eq : {SIC.J(prims, seen, meta2, cg2, _) == True{} : Bool}
+    SIC.j.add_same(prims, seen, meta, cg, n, v0, info,
+      (%Equal.sym(List<&2, Word(8n)>, n, k, eq) : {SIC.J(prims, seen, meta, cg, _) == True{} : Bool}; hk), hcg0, hs1, hprim, hent, hbyte),
+  _ => +hb =>
+    %Equal.sym(Maybe<&2, U32>, Mc.Img.trie.get(k, meta2), Mc.Img.trie.get(k, meta), SIC.tr.get_diff(meta, n, v0, k, hb)) :
+      {SIC.Jg(prims, seen, k, _, Mc.Img.trie.get(k, cg2)) == True{} : Bool}
+    %Equal.sym(Maybe<&2, U32>, Mc.Img.trie.get(k, cg2), Mc.Img.trie.get(k, cg), SIC.tr.get_diff(cg, n, info, k, hb)) :
+      {SIC.Jg(prims, seen, k, Mc.Img.trie.get(k, meta), _) == True{} : Bool}
+    hk)
+
+def SIC.z_ne_s(+n0: Nat, +e: {0n == 1n+n0 : Nat}) -> Empty:
+  K.bool.ff(Empty, Equal.cong(Nat, Bool, z => Nat.is_eq(z, 0n), 1n+n0, 0n, Equal.sym(Nat, 0n, 1n+n0, e)))
+
+def SIC.w.pred(n: Nat) -> Nat:
+  match n:
+    case 0n:
+      0n
+    case 1n+p:
+      p
+
+def SIC.succ_inj(+p: Nat, +n0: Nat, +e: {1n+p == 1n+n0 : Nat}) -> {n0 == p : Nat}:
+  Equal.sym(Nat, p, n0, Equal.cong(Nat, Nat, z => SIC.w.pred(z), 1n+p, 1n+n0, e))
+
+def SIC.init.at(+ds: List<&2, Bk.Def>, +prefs: Mc.Img.Trie, +k: List<&2, Word(8n)>) ->
+  {SIC.J(Mc.Img.prims(ds, prefs), Mc.Img.Trie.none{}, Mc.Img.prims(ds, prefs), Mc.Img.Trie.none{}, k) == True{} : Bool}:
+  +P = Mc.Img.prims(ds, prefs)
+  +gm = Mc.Img.trie.get(k, P)
+  IP.img.bool.and4_i(SIC.none(Mc.Img.trie.get(k, Mc.Img.Trie.none{})) || SIC.nz(Mc.Img.Trie.none{}, k),
+    SIC.none(Mc.Img.trie.get(k, Mc.Img.Trie.none{})) || SIC.nz(Mc.Img.Trie.none{}, k),
+    U32.is_eq(Mv.Disp.id(Mc.Img.trie.find.of(gm)), 0) || SIC.Ent(Mc.Img.trie.find.of(gm), Mc.Img.trie.find.of(Mc.Img.trie.get(k, Mc.Img.Trie.none{}))),
+    U32.is_zero(Mc.Img.trie.find(P, k)) || U32.is_eq(Mc.Img.trie.find.of(gm), Mc.Img.trie.find(P, k)),
+    {==}, {==},
+    K.bool.or_l(U32.is_eq(Mv.Disp.id(Mc.Img.trie.find.of(gm)), 0),
+      SIC.Ent(Mc.Img.trie.find.of(gm), Mc.Img.trie.find.of(Mc.Img.trie.get(k, Mc.Img.Trie.none{}))),
+      SIC.id_prim(ds, prefs, k)),
+    K.bool.or_r(U32.is_zero(Mc.Img.trie.find(P, k)), U32.is_eq(Mc.Img.trie.find.of(gm), Mc.Img.trie.find(P, k)),
+      IP.img.u32.eq_refl(Mc.Img.trie.find(P, k))))
+
+def SIC.init.ok(+ds: List<&2, Bk.Def>, +prefs: Mc.Img.Trie, +prims: Mc.Img.Trie, +seen: Mc.Img.Trie, +meta: Mc.Img.Trie, +cg: Mc.Img.Trie, +k: List<&2, Word(8n)>,
+  +ep: {prims == Mc.Img.prims(ds, prefs) : Mc.Img.Trie}, +es: {seen == Mc.Img.Trie.none{} : Mc.Img.Trie},
+  +em: {meta == Mc.Img.prims(ds, prefs) : Mc.Img.Trie}, +ec: {cg == Mc.Img.Trie.none{} : Mc.Img.Trie}) -> {SIC.J(prims, seen, meta, cg, k) == True{} : Bool}:
+  +P = Mc.Img.prims(ds, prefs)
+  +N : Mc.Img.Trie = Mc.Img.Trie.none{}
+  +r0 = SIC.init.at(ds, prefs, k)
+  +r1 : {SIC.J(prims, N, P, N, k) == True{} : Bool} = (%Equal.sym(Mc.Img.Trie, prims, P, ep) : {SIC.J(_, N, P, N, k) == True{} : Bool}; r0)
+  +r2 : {SIC.J(prims, seen, P, N, k) == True{} : Bool} = (%Equal.sym(Mc.Img.Trie, seen, N, es) : {SIC.J(prims, _, P, N, k) == True{} : Bool}; r1)
+  +r3 : {SIC.J(prims, seen, meta, N, k) == True{} : Bool} = (%Equal.sym(Mc.Img.Trie, meta, P, em) : {SIC.J(prims, seen, _, N, k) == True{} : Bool}; r2)
+  (%Equal.sym(Mc.Img.Trie, cg, N, ec) : {SIC.J(prims, seen, meta, _, k) == True{} : Bool}; r3)
+
+def SIC.w.at(+d: Nat, +prims: Mc.Img.Trie, +seen: Mc.Img.Trie, +meta: Mc.Img.Trie, +cg: Mc.Img.Trie, +w: SIC.W<d, prims, seen, meta, cg>, +k: List<&2, Word(8n)>) ->
+  {SIC.J(prims, seen, meta, cg, k) == True{} : Bool}:
+  match d:
+    case 0n:
+      match w:
+        case SIC.W.init{+ds, +prefs, +ep, +es, +em, +ec}:
+          SIC.init.ok(ds, prefs, prims, seen, meta, cg, k, ep, es, em, ec)
+        case SIC.W.seen{+d0, _, _, _, +en, _}:
+          Empty.absurd({SIC.J(prims, seen, meta, cg, k) == True{} : Bool}, SIC.z_ne_s(d0, en))
+        case SIC.W.add{+d0, _, _, _, _, _, _, _, _, _, _, _, +en, _, _}:
+          Empty.absurd({SIC.J(prims, seen, meta, cg, k) == True{} : Bool}, SIC.z_ne_s(d0, en))
+    case 1n+p:
+      match w:
+        case SIC.W.init{+ds, +prefs, +ep, +es, +em, +ec}:
+          SIC.init.ok(ds, prefs, prims, seen, meta, cg, k, ep, es, em, ec)
+        case SIC.W.seen{+d0, +s0, +nm, +w0, +en, +es}:
+          +w1 : SIC.W<p, prims, s0, meta, cg> = (%SIC.succ_inj(p, d0, en) : SIC.W<_, prims, s0, meta, cg>; w0)
+          +r : {SIC.J(prims, Mc.Img.trie.add(s0, nm, 1), meta, cg, k) == True{} : Bool} =
+            SIC.j.seen(prims, s0, k, nm, Mc.Img.trie.get(k, meta), Mc.Img.trie.get(k, cg), SIC.w.at(p, prims, s0, meta, cg, w1, k))
+          (%Equal.sym(Mc.Img.Trie, seen, Mc.Img.trie.add(s0, nm, 1), es) : {SIC.J(prims, _, meta, cg, k) == True{} : Bool}; r)
+        case SIC.W.add{+d0, +m0, +c0, +nm, +v0, +info, +w0, +hcg0, +hs1, +hprim, +hent, +hbyte, +en, +em, +ec}:
+          +w1 : SIC.W<p, prims, seen, m0, c0> = (%SIC.succ_inj(p, d0, en) : SIC.W<_, prims, seen, m0, c0>; w0)
+          +r : {SIC.J(prims, seen, Mc.Img.trie.add(m0, nm, v0), Mc.Img.trie.add(c0, nm, info), k) == True{} : Bool} =
+            SIC.add.at(prims, seen, m0, c0, nm, v0, info, k, SIC.w.at(p, prims, seen, m0, c0, w1, k), hcg0, hs1, hprim, hent, hbyte)
+          +r2 : {SIC.J(prims, seen, meta, Mc.Img.trie.add(c0, nm, info), k) == True{} : Bool} =
+            (%Equal.sym(Mc.Img.Trie, meta, Mc.Img.trie.add(m0, nm, v0), em) : {SIC.J(prims, seen, _, Mc.Img.trie.add(c0, nm, info), k) == True{} : Bool}; r)
+          (%Equal.sym(Mc.Img.Trie, cg, Mc.Img.trie.add(c0, nm, info), ec) : {SIC.J(prims, seen, meta, _, k) == True{} : Bool}; r2)
+
+def SIC.inv.at(+prims: Mc.Img.Trie, +seen: Mc.Img.Trie, +meta: Mc.Img.Trie, +cg: Mc.Img.Trie,
+  +inv: SIC.InvT<prims, seen, meta, cg>, +k: List<&2, Word(8n)>) -> {SIC.J(prims, seen, meta, cg, k) == True{} : Bool}:
+  match inv:
+    case SIC.InvT{+d, +w}:
+      SIC.w.at(d, prims, seen, meta, cg, w, k)
+
 def SIC.inv.add(+prims: Mc.Img.Trie, +seen: Mc.Img.Trie, +meta: Mc.Img.Trie, +cg: Mc.Img.Trie,
   +n: List<&2, Word(8n)>, +v0: U32, +info: U32,
-  inv: SIC.InvT<prims, seen, meta, cg>,
+  +inv: SIC.InvT<prims, seen, meta, cg>,
   +hcg0: {SIC.none(Mc.Img.trie.get(n, cg)) == True{} : Bool},
   +hs1: {SIC.nz(seen, n) == True{} : Bool},
   +hprim: {U32.is_eq(U32.and(Mc.Img.trie.find(meta, n), 255), 0) == True{} : Bool},
@@ -480,22 +583,8 @@ def SIC.inv.add(+prims: Mc.Img.Trie, +seen: Mc.Img.Trie, +meta: Mc.Img.Trie, +cg
   +hbyte: {U32.and(Mc.Img.trie.find(prims, n), 255) == Mc.Img.trie.find(prims, n) : U32}) ->
   SIC.InvT<prims, seen, Mc.Img.trie.add(meta, n, v0), Mc.Img.trie.add(cg, n, info)>:
   match inv:
-    case SIC.InvT{fn}:
-      +meta2 = Mc.Img.trie.add(meta, n, v0)
-      +cg2 = Mc.Img.trie.add(cg, n, info)
-      SIC.InvT{+k =>
-        +hk = fn(k)
-        IP.st.tr.name.split(n, k, Sd.Name.is_eq(n, k), {==}, {SIC.J(prims, seen, meta2, cg2, k) == True{} : Bool},
-        +eq => _ =>
-          %eq : {SIC.J(prims, seen, meta2, cg2, _) == True{} : Bool}
-          SIC.j.add_same(prims, seen, meta, cg, n, v0, info,
-            (%Equal.sym(List<&2, Word(8n)>, n, k, eq) : {SIC.J(prims, seen, meta, cg, _) == True{} : Bool}; hk), hcg0, hs1, hprim, hent, hbyte),
-        _ => +hb =>
-          %Equal.sym(Maybe<&2, U32>, Mc.Img.trie.get(k, meta2), Mc.Img.trie.get(k, meta), SIC.tr.get_diff(meta, n, v0, k, hb)) :
-            {SIC.Jg(prims, seen, k, _, Mc.Img.trie.get(k, cg2)) == True{} : Bool}
-          %Equal.sym(Maybe<&2, U32>, Mc.Img.trie.get(k, cg2), Mc.Img.trie.get(k, cg), SIC.tr.get_diff(cg, n, info, k, hb)) :
-            {SIC.Jg(prims, seen, k, Mc.Img.trie.get(k, meta), _) == True{} : Bool}
-          hk)}
+    case SIC.InvT{+d, +w}:
+      SIC.InvT{1n+d, SIC.W.add{d, meta, cg, n, v0, info, w, hcg0, hs1, hprim, hent, hbyte, {==}, {==}, {==}}}
 
 # --- the invariant along Cg.compile_def ---
 
@@ -506,7 +595,7 @@ def SIC.Pre(+cid: U32, +seen: Mc.Img.Trie, +cg: Mc.Img.Trie, +meta: Mc.Img.Trie,
 def SIC.inv.commit(ok: Bool, +prims: Mc.Img.Trie, +cid: U32, +bud0: U32, +bud1: U32, +seen: Mc.Img.Trie,
   +cg: Mc.Img.Trie, +meta: Mc.Img.Trie, +funcs: List<&2, Cg.Cg.Compiled>,
   +k: List<&2, Word(8n)>, +info: U32, +smeta: U32, +fn: Cr.Cir.Func, +ar: Nat,
-  inv: SIC.InvT<prims, seen, meta, cg>,
+  +inv: SIC.InvT<prims, seen, meta, cg>,
   +hcg0: {SIC.none(Mc.Img.trie.get(k, cg)) == True{} : Bool},
   +hs1: {SIC.nz(seen, k) == True{} : Bool},
   +hprim: {U32.is_eq(U32.and(Mc.Img.trie.find(meta, k), 255), 0) == True{} : Bool},
@@ -521,7 +610,7 @@ def SIC.inv.commit(ok: Bool, +prims: Mc.Img.Trie, +cid: U32, +bud0: U32, +bud1: 
 
 def SIC.inv.built(res: Maybe<&2, Cg.Cg.Out>, +prims: Mc.Img.Trie, +k: List<&2, Word(8n)>, +ar: Nat, +qm: U32,
   +cid: U32, +bud: U32, +seen: Mc.Img.Trie, +cg: Mc.Img.Trie, +meta: Mc.Img.Trie, +funcs: List<&2, Cg.Cg.Compiled>,
-  inv: SIC.InvT<prims, seen, meta, cg>,
+  +inv: SIC.InvT<prims, seen, meta, cg>,
   +hcg0: {SIC.none(Mc.Img.trie.get(k, cg)) == True{} : Bool},
   +hs1: {SIC.nz(seen, k) == True{} : Bool},
   +hprim: {U32.is_eq(U32.and(Mc.Img.trie.find(meta, k), 255), 0) == True{} : Bool},
@@ -547,7 +636,7 @@ def SIC.inv.built(res: Maybe<&2, Cg.Cg.Out>, +prims: Mc.Img.Trie, +k: List<&2, W
 def SIC.inv.sig(sr: Cg.Cg.SigRes, +prims: Mc.Img.Trie, +k: List<&2, Word(8n)>, +v: Bk.Term, +at: U32,
   +ids: Mc.Img.Trie, +refs: Mc.Img.Trie, +rc: Mc.Img.Trie, +consts: Mc.Img.Trie,
   +cid: U32, +bud: U32, +seen: Mc.Img.Trie, +cg: Mc.Img.Trie, +meta: Mc.Img.Trie, +funcs: List<&2, Cg.Cg.Compiled>,
-  inv: SIC.InvT<prims, seen, meta, cg>,
+  +inv: SIC.InvT<prims, seen, meta, cg>,
   +hcg0: {SIC.none(Mc.Img.trie.get(k, cg)) == True{} : Bool},
   +hs1: {SIC.nz(seen, k) == True{} : Bool},
   +hprim: {U32.is_eq(U32.and(Mc.Img.trie.find(meta, k), 255), 0) == True{} : Bool},
@@ -574,7 +663,7 @@ def SIC.inv.sig(sr: Cg.Cg.SigRes, +prims: Mc.Img.Trie, +k: List<&2, Word(8n)>, +
 def SIC.inv.if(ok: Bool, +prims: Mc.Img.Trie, +k: List<&2, Word(8n)>, +v: Bk.Term, +at: U32,
   +ids: Mc.Img.Trie, +refs: Mc.Img.Trie, +rc: Mc.Img.Trie, +consts: Mc.Img.Trie,
   +cid: U32, +bud: U32, +seen: Mc.Img.Trie, +cg: Mc.Img.Trie, +meta: Mc.Img.Trie, +funcs: List<&2, Cg.Cg.Compiled>,
-  inv: SIC.InvT<prims, seen, meta, cg>,
+  +inv: SIC.InvT<prims, seen, meta, cg>,
   hpre: @+hok:{ok == True{} : Bool} -> {SIC.Pre(cid, seen, cg, meta, k) == True{} : Bool},
   +hbyte: {U32.and(Mc.Img.trie.find(prims, k), 255) == Mc.Img.trie.find(prims, k) : U32}) ->
   SIC.Inv(prims, Cg.Cg.compile_def.if(ok, k, v, at, ids, refs, rc, consts, cid, bud, seen, cg, meta, funcs)):
@@ -600,7 +689,7 @@ def SIC.not_false(b: Bool, +h: {Bool.not(b) == False{} : Bool}) -> {b == True{} 
 
 def SIC.inv.step(+ds: List<&2, Bk.Def>, +prefs: Mc.Img.Trie, +k: List<&2, Word(8n)>, +v: Bk.Term, +at: U32, +sz: U32,
   +ids: Mc.Img.Trie, +refs: Mc.Img.Trie, +rc: Mc.Img.Trie, +consts: Mc.Img.Trie, acc: Cg.Cg.LoopAcc,
-  inv: SIC.Inv(Mc.Img.prims(ds, prefs), acc)) ->
+  +inv: SIC.Inv(Mc.Img.prims(ds, prefs), acc)) ->
   SIC.Inv(Mc.Img.prims(ds, prefs), Cg.Cg.compile_def(k, v, at, sz, ids, refs, rc, consts, acc)):
   match acc:
     case Cg.Cg.LoopAcc{+cid, +bud, +seen, +cg, +meta, +funcs}:
@@ -644,7 +733,7 @@ def SIC.inv.step(+ds: List<&2, Bk.Def>, +prefs: Mc.Img.Trie, +k: List<&2, Word(8
 
 def SIC.inv.defs(dl: List<&2, Bk.Def>, el: List<&2, Mc.Img.Def>, +ds: List<&2, Bk.Def>, +prefs: Mc.Img.Trie,
   +ids: Mc.Img.Trie, +refs: Mc.Img.Trie, +rc: Mc.Img.Trie, +consts: Mc.Img.Trie, +acc: Cg.Cg.LoopAcc,
-  inv: SIC.Inv(Mc.Img.prims(ds, prefs), acc)) ->
+  +inv: SIC.Inv(Mc.Img.prims(ds, prefs), acc)) ->
   SIC.Inv(Mc.Img.prims(ds, prefs), Cg.Cg.compile_defs(dl, el, ids, refs, rc, consts, acc)):
   match dl el:
     case Con{Bk.Def{+k, _, +v, _}, rds} Con{Mc.Img.Def{_, +at, +upto}, res}:
@@ -658,19 +747,7 @@ def SIC.inv.defs(dl: List<&2, Bk.Def>, el: List<&2, Mc.Img.Def>, +ds: List<&2, B
 
 def SIC.inv.init(+ds: List<&2, Bk.Def>, +prefs: Mc.Img.Trie) ->
   SIC.InvT<Mc.Img.prims(ds, prefs), Mc.Img.Trie.none{}, Mc.Img.prims(ds, prefs), Mc.Img.Trie.none{}>:
-  +P = Mc.Img.prims(ds, prefs)
-  SIC.InvT{+k =>
-    +gm = Mc.Img.trie.get(k, P)
-    IP.img.bool.and4_i(SIC.none(Mc.Img.trie.get(k, Mc.Img.Trie.none{})) || SIC.nz(Mc.Img.Trie.none{}, k),
-      SIC.none(Mc.Img.trie.get(k, Mc.Img.Trie.none{})) || SIC.nz(Mc.Img.Trie.none{}, k),
-      U32.is_eq(Mv.Disp.id(Mc.Img.trie.find.of(gm)), 0) || SIC.Ent(Mc.Img.trie.find.of(gm), Mc.Img.trie.find.of(Mc.Img.trie.get(k, Mc.Img.Trie.none{}))),
-      U32.is_zero(Mc.Img.trie.find(P, k)) || U32.is_eq(Mc.Img.trie.find.of(gm), Mc.Img.trie.find(P, k)),
-      {==}, {==},
-      K.bool.or_l(U32.is_eq(Mv.Disp.id(Mc.Img.trie.find.of(gm)), 0),
-        SIC.Ent(Mc.Img.trie.find.of(gm), Mc.Img.trie.find.of(Mc.Img.trie.get(k, Mc.Img.Trie.none{}))),
-        SIC.id_prim(ds, prefs, k)),
-      K.bool.or_r(U32.is_zero(Mc.Img.trie.find(P, k)), U32.is_eq(Mc.Img.trie.find.of(gm), Mc.Img.trie.find(P, k)),
-        IP.img.u32.eq_refl(Mc.Img.trie.find(P, k))))}
+  SIC.InvT{0n, SIC.W.init{ds, prefs, {==}, {==}, {==}, {==}}}
 
 # the invariant at the end of Cg.compile's loop
 def SIC.inv.ok(+ds: List<&2, Bk.Def>) -> SIC.Inv(Hp.CgMeta.prims(ds), Hp.CgMeta.accum(ds)):
@@ -680,24 +757,22 @@ def SIC.inv.ok(+ds: List<&2, Bk.Def>) -> SIC.Inv(Hp.CgMeta.prims(ds), Hp.CgMeta.
     SIC.inv.init(ds, Hp.CgMeta.refs(ds)))
 
 def SIC.mc.of(+prims: Mc.Img.Trie, +seen: Mc.Img.Trie, +meta: Mc.Img.Trie, +cg: Mc.Img.Trie,
-  inv: SIC.InvT<prims, seen, meta, cg>) -> SIC.MetaCg(meta, cg):
-  match inv:
-    case SIC.InvT{fn}:
-      +k => +hi =>
-        +gm = Mc.Img.trie.get(k, meta)
-        +gc = Mc.Img.trie.get(k, cg)
-        +A = SIC.none(gc) || SIC.nz(seen, k)
-        +B = SIC.none(Mc.Img.trie.get(k, seen)) || SIC.nz(seen, k)
-        +C = U32.is_eq(Mv.Disp.id(Mc.Img.trie.find.of(gm)), 0) || SIC.Ent(Mc.Img.trie.find.of(gm), Mc.Img.trie.find.of(gc))
-        +D = U32.is_zero(Mc.Img.trie.find(prims, k)) || U32.is_eq(Mc.Img.trie.find.of(gm), Mc.Img.trie.find(prims, k))
-        +hc = IP.img.bool.and4_3(A, B, C, D, fn(k))
-        K.bool.case(U32.is_eq(Mv.Disp.id(Mc.Img.trie.find(meta, k)), 0),
-          {SIC.Ent(Mc.Img.trie.find(meta, k), Mc.Img.trie.find(cg, k)) == True{} : Bool},
-          +ht => K.bool.ff({SIC.Ent(Mc.Img.trie.find(meta, k), Mc.Img.trie.find(cg, k)) == True{} : Bool}, (%ht : {Bool.not(_) == True{} : Bool}; hi)),
-          +hf => (%hf : {Bool.or(_, SIC.Ent(Mc.Img.trie.find(meta, k), Mc.Img.trie.find(cg, k))) == True{} : Bool}; hc))
+  +inv: SIC.InvT<prims, seen, meta, cg>) -> SIC.MetaCg(meta, cg):
+  +k => +hi =>
+    +gm = Mc.Img.trie.get(k, meta)
+    +gc = Mc.Img.trie.get(k, cg)
+    +A = SIC.none(gc) || SIC.nz(seen, k)
+    +B = SIC.none(Mc.Img.trie.get(k, seen)) || SIC.nz(seen, k)
+    +C = U32.is_eq(Mv.Disp.id(Mc.Img.trie.find.of(gm)), 0) || SIC.Ent(Mc.Img.trie.find.of(gm), Mc.Img.trie.find.of(gc))
+    +D = U32.is_zero(Mc.Img.trie.find(prims, k)) || U32.is_eq(Mc.Img.trie.find.of(gm), Mc.Img.trie.find(prims, k))
+    +hc = IP.img.bool.and4_3(A, B, C, D, SIC.inv.at(prims, seen, meta, cg, inv, k))
+    K.bool.case(U32.is_eq(Mv.Disp.id(Mc.Img.trie.find(meta, k)), 0),
+      {SIC.Ent(Mc.Img.trie.find(meta, k), Mc.Img.trie.find(cg, k)) == True{} : Bool},
+      +ht => K.bool.ff({SIC.Ent(Mc.Img.trie.find(meta, k), Mc.Img.trie.find(cg, k)) == True{} : Bool}, (%ht : {Bool.not(_) == True{} : Bool}; hi)),
+      +hf => (%hf : {Bool.or(_, SIC.Ent(Mc.Img.trie.find(meta, k), Mc.Img.trie.find(cg, k))) == True{} : Bool}; hc))
 
 def SIC.pl.of(+prims: Mc.Img.Trie, +seen: Mc.Img.Trie, +meta: Mc.Img.Trie, +cg: Mc.Img.Trie,
-  inv: SIC.InvT<prims, seen, meta, cg>, +k: List<&2, Word(8n)>) ->
+  +inv: SIC.InvT<prims, seen, meta, cg>, +k: List<&2, Word(8n)>) ->
   {U32.is_zero(Mc.Img.trie.find(prims, k)) || U32.is_eq(Mc.Img.trie.find(meta, k), Mc.Img.trie.find(prims, k)) == True{} : Bool}:
   +gm = Mc.Img.trie.get(k, meta)
   +gc = Mc.Img.trie.get(k, cg)
@@ -707,25 +782,25 @@ def SIC.pl.of(+prims: Mc.Img.Trie, +seen: Mc.Img.Trie, +meta: Mc.Img.Trie, +cg: 
   +D = U32.is_zero(Mc.Img.trie.find(prims, k)) || U32.is_eq(Mc.Img.trie.find.of(gm), Mc.Img.trie.find(prims, k))
   IP.img.bool.and4_4(A, B, C, D, SIC.inv.at(prims, seen, meta, cg, inv, k))
 
-def SIC.inv.mc(+prims: Mc.Img.Trie, acc: Cg.Cg.LoopAcc, inv: SIC.Inv(prims, acc)) ->
+def SIC.inv.mc(+prims: Mc.Img.Trie, acc: Cg.Cg.LoopAcc, +inv: SIC.Inv(prims, acc)) ->
   SIC.MetaCg(SIC.acc.meta(acc), SIC.acc.cg(acc)):
   match acc:
     case Cg.Cg.LoopAcc{_, _, +seen, +cg, +meta, _}:
       SIC.mc.of(prims, seen, meta, cg, inv)
 
-def SIC.inv.pl(+prims: Mc.Img.Trie, acc: Cg.Cg.LoopAcc, inv: SIC.Inv(prims, acc), +k: List<&2, Word(8n)>) ->
+def SIC.inv.pl(+prims: Mc.Img.Trie, acc: Cg.Cg.LoopAcc, +inv: SIC.Inv(prims, acc), +k: List<&2, Word(8n)>) ->
   {U32.is_zero(Mc.Img.trie.find(prims, k)) || U32.is_eq(Mc.Img.trie.find(SIC.acc.meta(acc), k), Mc.Img.trie.find(prims, k)) == True{} : Bool}:
   match acc:
     case Cg.Cg.LoopAcc{_, _, +seen, +cg, +meta, _}:
       SIC.pl.of(prims, seen, meta, cg, inv, k)
 
-def SIC.inv.mc2(+prims: Mc.Img.Trie, +acc: Cg.Cg.LoopAcc, inv: SIC.Inv(prims, acc), +meta: Mc.Img.Trie, +cg: Mc.Img.Trie,
+def SIC.inv.mc2(+prims: Mc.Img.Trie, +acc: Cg.Cg.LoopAcc, +inv: SIC.Inv(prims, acc), +meta: Mc.Img.Trie, +cg: Mc.Img.Trie,
   +em: {SIC.acc.meta(acc) == meta : Mc.Img.Trie}, +ec: {SIC.acc.cg(acc) == cg : Mc.Img.Trie}) -> SIC.MetaCg(meta, cg):
   %em : SIC.MetaCg(_, cg)
   %ec : SIC.MetaCg(SIC.acc.meta(acc), _)
   SIC.inv.mc(prims, acc, inv)
 
-def SIC.inv.pl2(+prims: Mc.Img.Trie, +acc: Cg.Cg.LoopAcc, inv: SIC.Inv(prims, acc), +meta: Mc.Img.Trie,
+def SIC.inv.pl2(+prims: Mc.Img.Trie, +acc: Cg.Cg.LoopAcc, +inv: SIC.Inv(prims, acc), +meta: Mc.Img.Trie,
   +em: {SIC.acc.meta(acc) == meta : Mc.Img.Trie}, +k: List<&2, Word(8n)>) ->
   {U32.is_zero(Mc.Img.trie.find(prims, k)) || U32.is_eq(Mc.Img.trie.find(meta, k), Mc.Img.trie.find(prims, k)) == True{} : Bool}:
   %em : {U32.is_zero(Mc.Img.trie.find(prims, k)) || U32.is_eq(Mc.Img.trie.find(_, k), Mc.Img.trie.find(prims, k)) == True{} : Bool}

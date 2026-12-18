@@ -236,25 +236,76 @@ def si.pack_meta.lo_zero(+id: U32, +ar: Nat, +qm: U32) ->
 
 # --- Meta low-byte invariant: low 8 bits of meta = Img.prims(ds, refs) ---
 
-type SI.MetaLowT<+prims: Mc.Img.Trie, +meta: Mc.Img.Trie> is Type:
-  SI.MetaLowT{fn: @+k:List<&2, Word(8n)> -> {U32.and(Mc.Img.trie.find(meta, k), 255) == Mc.Img.trie.find(prims, k) : U32}}
+type SI.MLW<+prims: Mc.Img.Trie> is Data:
+  SI.MLW.base{ds: List<&2, Bk.Def>, refs: Mc.Img.Trie, ep: {prims == Mc.Img.prims(ds, refs) : Mc.Img.Trie}}
+  SI.MLW.add{w: SI.MLW<prims>, k0: List<&2, Word(8n)>, v0: U32,
+    hp0: {Mc.Img.trie.find(prims, k0) == 0 : U32}, hv0: {U32.and(v0, 255) == 0 : U32}}
 
-def SI.MetaLow(+prims: Mc.Img.Trie, +meta: Mc.Img.Trie) -> Type:
+def SI.mlw.meta(+prims: Mc.Img.Trie, w: SI.MLW<prims>) -> Mc.Img.Trie:
+  match w:
+    case SI.MLW.base{+ds, +refs, _}:
+      Mc.Img.prims(ds, refs)
+    case SI.MLW.add{w0, +k0, +v0, _, _}:
+      Mc.Img.trie.add(SI.mlw.meta(prims, w0), k0, v0)
+
+type SI.MetaLowT<+prims: Mc.Img.Trie, +meta: Mc.Img.Trie> is Data:
+  SI.MetaLowT{w: SI.MLW<prims>, em: {meta == SI.mlw.meta(prims, w) : Mc.Img.Trie}}
+
+def SI.MetaLow(+prims: Mc.Img.Trie, +meta: Mc.Img.Trie) -> Data:
   SI.MetaLowT<prims, meta>
 
-def si.metalow.at(+prims: Mc.Img.Trie, +meta: Mc.Img.Trie, h: SI.MetaLow(prims, meta), +k: List<&2, Word(8n)>) ->
+def si.metalow.add_at(+prims: Mc.Img.Trie, +meta: Mc.Img.Trie, +k0: List<&2, Word(8n)>, +v0: U32,
+  +k: List<&2, Word(8n)>, +p: U32,
+  +ihk: {U32.and(Mc.Img.trie.find(meta, k), 255) == Mc.Img.trie.find(prims, k) : U32},
+  +hp0: {Mc.Img.trie.find(prims, k0) == 0 : U32},
+  +hv0: {U32.and(v0, 255) == 0 : U32},
+  hc: Or({Mc.Img.trie.find(meta, k) == p : U32}, {k == k0 : List<&2, Word(8n)>} & {p == v0 : U32})
+) -> {U32.and(p, 255) == Mc.Img.trie.find(prims, k) : U32}:
+  match hc:
+    case Inl{+e_old}:
+      Equal.trans(U32, U32.and(p, 255), U32.and(Mc.Img.trie.find(meta, k), 255), Mc.Img.trie.find(prims, k),
+        Equal.cong(U32, U32, z => U32.and(z, 255), p, Mc.Img.trie.find(meta, k), Equal.sym(U32, Mc.Img.trie.find(meta, k), p, e_old)),
+        ihk)
+    case Inr{(ek, ep)}:
+      +epv : {U32.and(p, 255) == 0 : U32} =
+        Equal.trans(U32, U32.and(p, 255), U32.and(v0, 255), 0,
+          Equal.cong(U32, U32, z => U32.and(z, 255), p, v0, ep), hv0)
+      +hpk : {Mc.Img.trie.find(prims, k) == 0 : U32} =
+        Equal.trans(U32, Mc.Img.trie.find(prims, k), Mc.Img.trie.find(prims, k0), 0,
+          Equal.cong(List<&2, Word(8n)>, U32, z => Mc.Img.trie.find(prims, z), k, k0, ek), hp0)
+      Equal.trans(U32, U32.and(p, 255), 0, Mc.Img.trie.find(prims, k),
+        epv, Equal.sym(U32, Mc.Img.trie.find(prims, k), 0, hpk))
+
+def si.mlw.at(+prims: Mc.Img.Trie, +w: SI.MLW<prims>, +k: List<&2, Word(8n)>) ->
+  {U32.and(Mc.Img.trie.find(SI.mlw.meta(prims, w), k), 255) == Mc.Img.trie.find(prims, k) : U32}:
+  match w:
+    case SI.MLW.base{+ds, +refs, +ep}:
+      Equal.trans(U32, U32.and(Mc.Img.trie.find(Mc.Img.prims(ds, refs), k), 255), Mc.Img.trie.find(Mc.Img.prims(ds, refs), k),
+        Mc.Img.trie.find(prims, k),
+        IP.st.prims.byte(ds, refs, k),
+        Equal.cong(Mc.Img.Trie, U32, z => Mc.Img.trie.find(z, k), Mc.Img.prims(ds, refs), prims,
+          Equal.sym(Mc.Img.Trie, prims, Mc.Img.prims(ds, refs), ep)))
+    case SI.MLW.add{+w0, +k0, +v0, +hp0, +hv0}:
+      +m0 = SI.mlw.meta(prims, w0)
+      +p = Mc.Img.trie.find(Mc.Img.trie.add(m0, k0, v0), k)
+      si.metalow.add_at(prims, m0, k0, v0, k, p, si.mlw.at(prims, w0, k), hp0, hv0, Pr.trie.find_add(m0, k0, v0, k, p, {==}))
+
+def si.metalow.at(+prims: Mc.Img.Trie, +meta: Mc.Img.Trie, +h: SI.MetaLow(prims, meta), +k: List<&2, Word(8n)>) ->
   {U32.and(Mc.Img.trie.find(meta, k), 255) == Mc.Img.trie.find(prims, k) : U32}:
   match h:
-    case SI.MetaLowT{fn}:
-      fn(k)
+    case SI.MetaLowT{+w, +em}:
+      Equal.trans(U32, U32.and(Mc.Img.trie.find(meta, k), 255), U32.and(Mc.Img.trie.find(SI.mlw.meta(prims, w), k), 255),
+        Mc.Img.trie.find(prims, k),
+        Equal.cong(Mc.Img.Trie, U32, z => U32.and(Mc.Img.trie.find(z, k), 255), meta, SI.mlw.meta(prims, w), em),
+        si.mlw.at(prims, w, k))
 
 def SI.meta_low.init(+ds: List<&2, Bk.Def>, +refs: Mc.Img.Trie) ->
   SI.MetaLow(Mc.Img.prims(ds, refs), Mc.Img.prims(ds, refs)):
-  SI.MetaLowT{k => IP.st.prims.byte(ds, refs, k)}
+  SI.MetaLowT{SI.MLW.base{ds, refs, {==}}, {==}}
 
 def SI.meta_low.add_meta.go(+prims: Mc.Img.Trie, +meta: Mc.Img.Trie, +k0: List<&2, Word(8n)>, +v0: U32,
   +k: List<&2, Word(8n)>, +p: U32,
-  hm: SI.MetaLow(prims, meta),
+  +hm: SI.MetaLow(prims, meta),
   +hprim: {U32.and(Mc.Img.trie.find(meta, k0), 255) == 0 : U32},
   +hv0: {U32.and(v0, 255) == 0 : U32},
   hc: Or({Mc.Img.trie.find(meta, k) == p : U32}, {k == k0 : List<&2, Word(8n)>} & {p == v0 : U32})
@@ -278,13 +329,18 @@ def SI.meta_low.add_meta.go(+prims: Mc.Img.Trie, +meta: Mc.Img.Trie, +k0: List<&
         epv, Equal.sym(U32, Mc.Img.trie.find(prims, k), 0, hpk))
 
 def SI.meta_low.add_meta(+prims: Mc.Img.Trie, +meta: Mc.Img.Trie, +k0: List<&2, Word(8n)>, +v0: U32,
-  hm: SI.MetaLow(prims, meta),
+  +hm: SI.MetaLow(prims, meta),
   +hprim: {U32.and(Mc.Img.trie.find(meta, k0), 255) == 0 : U32},
   +hv0: {U32.and(v0, 255) == 0 : U32}
 ) -> SI.MetaLow(prims, Mc.Img.trie.add(meta, k0, v0)):
-  SI.MetaLowT{k => SI.meta_low.add_meta.go(prims, meta, k0, v0, k,
-    Mc.Img.trie.find(Mc.Img.trie.add(meta, k0, v0), k), hm, hprim, hv0,
-    Pr.trie.find_add(meta, k0, v0, k, Mc.Img.trie.find(Mc.Img.trie.add(meta, k0, v0), k), {==}))}
+  match hm:
+    case SI.MetaLowT{+w, +em}:
+      +hp0 : {Mc.Img.trie.find(prims, k0) == 0 : U32} =
+        Equal.trans(U32, Mc.Img.trie.find(prims, k0), U32.and(Mc.Img.trie.find(meta, k0), 255), 0,
+          Equal.sym(U32, U32.and(Mc.Img.trie.find(meta, k0), 255), Mc.Img.trie.find(prims, k0),
+            si.metalow.at(prims, meta, SI.MetaLowT{w, em}, k0)), hprim)
+      SI.MetaLowT{SI.MLW.add{w, k0, v0, hp0, hv0},
+        Equal.cong(Mc.Img.Trie, Mc.Img.Trie, z => Mc.Img.trie.add(z, k0, v0), meta, SI.mlw.meta(prims, w), em)}
 
 def si.not_ne_zero(+v: U32, +h: {U32.is_ne(v, 0) == False{} : Bool}) -> {v == 0 : U32}:
   K.bool.case(U32.is_zero(v), {v == 0 : U32},
@@ -296,7 +352,7 @@ def SI.meta_low.commit(
   ok: Bool, +prims: Mc.Img.Trie, +ds: List<&2, Bk.Def>, +cid: U32, +bud0: U32, +bud1: U32, +seen: Mc.Img.Trie,
   +cg: Mc.Img.Trie, +meta: Mc.Img.Trie, +funcs: List<&2, Cg.Cg.Compiled>,
   +k: List<&2, Word(8n)>, +info: U32, +ar: Nat, +qm: U32, +fn: Cr.Cir.Func,
-  hm: SI.MetaLow(prims, meta),
+  +hm: SI.MetaLow(prims, meta),
   +hprim: {U32.and(Mc.Img.trie.find(meta, k), 255) == 0 : U32},
   +hv0: {U32.and(Cg.Cg.pack_meta(cid, ar, qm), 255) == 0 : U32}
 ) -> SI.MetaLow(prims, SI.acc.meta(Cg.Cg.compile_def.commit(ok, cid, bud0, bud1, seen, cg, meta, funcs, k, info, Cg.Cg.pack_meta(cid, ar, qm), fn, ar))):
@@ -309,7 +365,7 @@ def SI.meta_low.commit(
 def SI.meta_low.built(
   res: Maybe<&2, Cg.Cg.Out>, +prims: Mc.Img.Trie, +ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +ar: Nat, +qm: U32,
   +cid: U32, +bud: U32, +seen: Mc.Img.Trie, +cg: Mc.Img.Trie, +meta: Mc.Img.Trie, +funcs: List<&2, Cg.Cg.Compiled>,
-  hm: SI.MetaLow(prims, meta),
+  +hm: SI.MetaLow(prims, meta),
   +hprim: {U32.and(Mc.Img.trie.find(meta, k), 255) == 0 : U32}
 ) -> SI.MetaLow(prims, SI.acc.meta(Cg.Cg.compile_def.built(res, k, ar, qm, Cg.Cg.pack_meta(cid, ar, qm), cid, bud, seen, cg, meta, funcs))):
   match res:
@@ -328,7 +384,7 @@ def SI.meta_low.sig(
   sr: Cg.Cg.SigRes, +prims: Mc.Img.Trie, +ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +v: Bk.Term, +at: U32,
   +ids: Mc.Img.Trie, +refs: Mc.Img.Trie, +rc: Mc.Img.Trie, +consts: Mc.Img.Trie,
   +cid: U32, +bud: U32, +seen: Mc.Img.Trie, +cg: Mc.Img.Trie, +meta: Mc.Img.Trie, +funcs: List<&2, Cg.Cg.Compiled>,
-  hm: SI.MetaLow(prims, meta),
+  +hm: SI.MetaLow(prims, meta),
   +hprim: {U32.and(Mc.Img.trie.find(meta, k), 255) == 0 : U32}
 ) -> SI.MetaLow(prims, SI.acc.meta(Cg.Cg.compile_def.sig(sr, k, v, at, ids, refs, rc, consts, cid, bud, seen, cg, meta, funcs))):
   match sr:
@@ -347,7 +403,7 @@ def SI.meta_low.if(
   ok: Bool, +prims: Mc.Img.Trie, +ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +v: Bk.Term, +at: U32,
   +ids: Mc.Img.Trie, +refs: Mc.Img.Trie, +rc: Mc.Img.Trie, +consts: Mc.Img.Trie,
   +cid: U32, +bud: U32, +seen: Mc.Img.Trie, +cg: Mc.Img.Trie, +meta: Mc.Img.Trie, +funcs: List<&2, Cg.Cg.Compiled>,
-  hm: SI.MetaLow(prims, meta),
+  +hm: SI.MetaLow(prims, meta),
   hprim: @+hok:{ok == True{} : Bool} -> {U32.and(Mc.Img.trie.find(meta, k), 255) == 0 : U32}
 ) -> SI.MetaLow(prims, SI.acc.meta(Cg.Cg.compile_def.if(ok, k, v, at, ids, refs, rc, consts, cid, bud, seen, cg, meta, funcs))):
   match ok:
@@ -360,7 +416,7 @@ def SI.meta_low.if(
 def SI.meta_low.step(
   +ds: List<&2, Bk.Def>, +prims: Mc.Img.Trie, +k: List<&2, Word(8n)>, +v: Bk.Term, +at: U32, +sz: U32,
   +ids: Mc.Img.Trie, +refs: Mc.Img.Trie, +rc: Mc.Img.Trie, +consts: Mc.Img.Trie, acc: Cg.Cg.LoopAcc,
-  hm: SI.MetaLow(prims, SI.acc.meta(acc))
+  +hm: SI.MetaLow(prims, SI.acc.meta(acc))
 ) -> SI.MetaLow(prims, SI.acc.meta(Cg.Cg.compile_def(k, v, at, sz, ids, refs, rc, consts, acc))):
   match acc:
     case Cg.Cg.LoopAcc{+cid, +bud, +seen, +cg, +meta, +funcs}:
@@ -382,7 +438,7 @@ def SI.meta_low.step(
 def SI.meta_low.defs(
   dl: List<&2, Bk.Def>, el: List<&2, Mc.Img.Def>, +ds: List<&2, Bk.Def>, +prims: Mc.Img.Trie,
   +ids: Mc.Img.Trie, +refs: Mc.Img.Trie, +rc: Mc.Img.Trie, +consts: Mc.Img.Trie, +acc: Cg.Cg.LoopAcc,
-  hm: SI.MetaLow(prims, SI.acc.meta(acc))
+  +hm: SI.MetaLow(prims, SI.acc.meta(acc))
 ) -> SI.MetaLow(prims, SI.acc.meta(Cg.Cg.compile_defs(dl, el, ids, refs, rc, consts, acc))):
   match dl el:
     case Con{Bk.Def{+k, _, +v, _}, rds} Con{Mc.Img.Def{_, +at, +upto}, res}:
@@ -2447,7 +2503,7 @@ def SI.GoR(+ids: Mc.Img.Trie, +refs: Mc.Img.Trie, +prims: Mc.Img.Trie, +meta: Mc
 
 def si.go.rel(
   t: Bk.Term, +ids: Mc.Img.Trie, +refs: Mc.Img.Trie, +prims: Mc.Img.Trie, +meta: Mc.Img.Trie,
-  hlow: SI.MetaLow(prims, meta),
+  +hlow: SI.MetaLow(prims, meta),
   +upto0: U32, +upto1: U32, +eu: {upto1 == upto0 : U32},
   +acc0: List<&2, Cr.Cir.Cell>, +acc1: List<&2, Cr.Cir.Cell>, +tail: List<&2, Bk.Term>,
   +hacc: SI.ListRel(acc0, acc1, tail, meta)
@@ -2764,7 +2820,7 @@ def si.go.rel.cells(
       hlr
 
 def si.bodies.list_rel(dl: List<&2, Bk.Def>, +ids: Mc.Img.Trie, +refs: Mc.Img.Trie, +prims: Mc.Img.Trie, +meta: Mc.Img.Trie,
-  hlow: SI.MetaLow(prims, meta), +at: U32) ->
+  +hlow: SI.MetaLow(prims, meta), +at: U32) ->
   SI.ListRel(IP.st.bodies.rec(dl, ids, refs, prims, at, Nil{}), IP.st.bodies.rec(dl, ids, refs, meta, at, Nil{}), I.Cx.bodies(dl), meta):
   match dl:
     case Nil{}:
@@ -2797,7 +2853,7 @@ def si.drop307.terms(+ds: List<&2, Bk.Def>) ->
     IP.st.Drop(Bk.Term, 281n, List.append(&2, Bk.Term, List.replicate(Bk.Term, 281n, Bk.Term.Efq{}), I.Cx.bodies(ds))),
     I.Cx.bodies(ds), e1, si.drop.rep(281n, Bk.Term, Bk.Term.Efq{}, I.Cx.bodies(ds)))
 
-def SI.cells_of.list_rel(+ds: List<&2, Bk.Def>, +meta: Mc.Img.Trie, hlow: SI.MetaLow(SI.prims(ds), meta)) ->
+def SI.cells_of.list_rel(+ds: List<&2, Bk.Def>, +meta: Mc.Img.Trie, +hlow: SI.MetaLow(SI.prims(ds), meta)) ->
   SI.ListRel(Mc.Img.cells(ds), SI.cells_of(ds, meta), I.Cx.terms(ds), meta):
   +ids = SI.ids(ds)
   +refs = SI.refs(ds)
@@ -2832,7 +2888,7 @@ def SI.cells_of.cell_rel(
   +rd: {Bk.Book.read(p) == Some{ds} : Maybe<List<&2, Bk.Def>>},
   +small: {Mc.Img.small(p, 0) == True{} : Bool},
   +ek: {k == Cr.Wasm.encode.len(Cr.Cir.Cell, Mc.Img.cells(ds)) : U32},
-  hlow: SI.MetaLow(SI.prims(ds), meta)
+  +hlow: SI.MetaLow(SI.prims(ds), meta)
 ) -> SI.CellRel<I.Cx.of(ds, k, first), meta,
        Cr.Cir.load(Mc.Img.cells(ds), 1, Cr.Cir.Cells.none{}),
        Cr.Cir.load(SI.cells_of(ds, meta), 1, Cr.Cir.Cells.none{})>:
@@ -2964,7 +3020,7 @@ def si.vmstrip.load(cs: List<&2, Cr.Cir.Cell>, +i: U32, +m: Cr.Cir.Cells) ->
         es)
 
 # the codegen image is low (Hp.ImgOK.low): its strip is the book's image
-def si.low.start(+ds: List<&2, Bk.Def>, +meta: Mc.Img.Trie, +k: U32, +first: U32, hlow: SI.MetaLow(SI.prims(ds), meta)) ->
+def si.low.start(+ds: List<&2, Bk.Def>, +meta: Mc.Img.Trie, +k: U32, +first: U32, +hlow: SI.MetaLow(SI.prims(ds), meta)) ->
   {Hp.ImgOK.low(I.Cx.of(ds, k, first), Cr.Cir.load(SI.cells_of(ds, meta), 1, Cr.Cir.Cells.none{})) == True{} : Bool}:
   +x = I.Cx.of(ds, k, first)
   +m1 = Cr.Cir.load(SI.cells_of(ds, meta), 1, Cr.Cir.Cells.none{})
@@ -3117,7 +3173,7 @@ def SI.img_ok.start(
   +rd: {Bk.Book.read(p) == Some{ds} : Maybe<List<&2, Bk.Def>>},
   +small: {Mc.Img.small(p, 0) == True{} : Bool},
   +s: {I.Start(SI.cells_of(ds, meta), i, m, k, len, pg, lim, first) == True{} : Bool},
-  hlow: SI.MetaLow(SI.prims(ds), meta)
+  +hlow: SI.MetaLow(SI.prims(ds), meta)
 ) -> {SS.ImgOK(I.Cx.of(ds, k, first), meta, Cr.Cir.load(SI.cells_of(ds, meta), 1, Cr.Cir.Cells.none{})) == True{} : Bool}:
   +s0 : {I.Start(Mc.Img.cells(ds), i, m, k, len, pg, lim, first) == True{} : Bool} =
     (%SI.start.equiv(ds, meta, i, m, k, len, pg, lim, first) : {_ == True{} : Bool}; s)
@@ -6486,7 +6542,7 @@ def si.input.comm(+fuel: Nat, +funcs: List<&2, Cr.Cir.Func>, +st: Cr.Cir.State) 
 # --- VM MetaPrimOk from MetaLow ---
 
 def si.metaprim.entry(+ds: List<&2, Bk.Def>, +meta: Mc.Img.Trie, +k: U32, +first: U32, t: Bk.Term,
-  hlow: SI.MetaLow(SI.prims(ds), meta)) ->
+  +hlow: SI.MetaLow(SI.prims(ds), meta)) ->
   {VM.MetaPrimOk.entry(I.Cx.of(ds, k, first), meta, t) == True{} : Bool}:
   match t:
     case Bk.Term.Ref{+nm}:
@@ -6531,7 +6587,7 @@ def si.metaprim.entry(+ds: List<&2, Bk.Def>, +meta: Mc.Img.Trie, +k: U32, +first
       {==}
 
 def si.metaprim.go(ts: List<&2, Bk.Term>, +ds: List<&2, Bk.Def>, +meta: Mc.Img.Trie, +k: U32, +first: U32,
-  hlow: SI.MetaLow(SI.prims(ds), meta)) ->
+  +hlow: SI.MetaLow(SI.prims(ds), meta)) ->
   {VM.MetaPrimOk.go(ts, I.Cx.of(ds, k, first), meta) == True{} : Bool}:
   match ts:
     case Nil{}:
