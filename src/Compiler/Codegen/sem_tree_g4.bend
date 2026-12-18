@@ -981,18 +981,6 @@ def tg4.sg_app2(a: Bool, l: Bool, e: Bool, +g: Bool, +lf: Bool, +le: Bool, +ha: 
     case True{} False{} _:
       K.bool.ff({(e || g) || le == True{} : Bool}, hl)
 
-def tg4.sg_app(a: Bool, l: Bool, e: Bool, +g: Bool, +lf: Bool, +ha: {a == True{} : Bool}, +hl: {l == True{} : Bool},
-  +h: {Bool.or(a && l && e, Bool.pick(Bool, a, l && (e || g), lf)) == True{} : Bool}) -> {e || g == True{} : Bool}:
-  match a l e:
-    case True{} True{} True{}:
-      {==}
-    case True{} True{} False{}:
-      h
-    case False{} _ _:
-      K.bool.ff({e || g == True{} : Bool}, ha)
-    case True{} False{} _:
-      K.bool.ff({e || g == True{} : Bool}, hl)
-
 def tg4.hd_app(a: Bool, l: Bool, al: Bool, +e: Bool, +ha: {a == True{} : Bool}, +hl: {l == True{} : Bool},
   +h: {Bool.or(al, a && l && e) == True{} : Bool}) -> {Bool.or(l && al, e) == True{} : Bool}:
   match a l al:
@@ -1324,11 +1312,9 @@ def tg4.appv.fx(
     case STM.STM.Fx{+n, +T, +o, +hdef, +har4, +hnm}:
       tg4.appv.sel(x, meta, extra, nregs, ctx, sbody, n, T, o, hdef, kb, f, env, scruts, owned, next_p, nr, aq, fn, vi, ih, Cg.Cg.app_takes(fn))({==})
 
-
 # =============================================================================
 # 9. The cases (statements exactly as stm.case.*)
 # =============================================================================
-
 
 def tg4.case.app_var(
   +x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +nregs: Nat, +ctx: Cg.Cg.Ctx, +sbody: Bk.Term,
@@ -1341,7 +1327,6 @@ def tg4.case.app_var(
   kb: STM.stm.KL(x, meta, extra, ctx)) -> STM.stm.TaskOk(x, meta, extra, nregs, ctx, sbody, env, scruts, owned, next_p, nr, Cg.Cg.TTask.tree{Bk.Term.App{aq, fn, Bk.Term.Var{vi}}},
     Cg.Cg.tree(1n+f, ctx, env, scruts, owned, next_p, nr, Cg.Cg.TTask.tree{Bk.Term.App{aq, fn, Bk.Term.Var{vi}}})):
   tg4.appv.fx(x, meta, extra, nregs, ctx, sbody, f, env, scruts, owned, next_p, nr, aq, fn, vi, ih, fx, kb)
-
 
 def tg4.case.leaf(
   +x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +nregs: Nat, +ctx: Cg.Cg.Ctx, +sbody: Bk.Term,

@@ -123,17 +123,6 @@ def mstep.of(s: Wa.Wasm.Step, callers: List<&2, Wa.Wasm.Frame>) -> MStep:
     case Wa.Wasm.Step.trap{m}:
       MStep.trap{m}
 
-def mstep(ts: List<&2, Wa.Wasm.Type>, fns: List<&2, Wa.Wasm.Func>, st: MStep) -> MStep:
-  match st:
-    case MStep.next{Nil{}, m}:
-      MStep.trap{m}
-    case MStep.next{Con{f, callers}, m}:
-      mstep.of(Wa.Wasm.step(ts, fns, f, m), callers)
-    case MStep.done{rs, m}:
-      MStep.done{rs, m}
-    case MStep.trap{m}:
-      MStep.trap{m}
-
 def msteps(n: Nat, +ts: List<&2, Wa.Wasm.Type>, +fns: List<&2, Wa.Wasm.Func>, st: MStep) -> MStep:
   match n:
     case 0n:
@@ -229,12 +218,6 @@ def steps.then(+a: Nat, +b: Nat, +ts: List<&2, Wa.Wasm.Type>, +fns: List<&2, Wa.
   Equal.trans(MStep, msteps(Nat.add(a, b), ts, fns, st), msteps(b, ts, fns, msteps(a, ts, fns, st)), st2, steps.add(a, b, ts, fns, st),
     Equal.trans(MStep, msteps(b, ts, fns, msteps(a, ts, fns, st)), msteps(b, ts, fns, st1), st2,
       Equal.cong(MStep, MStep, x => msteps(b, ts, fns, x), msteps(a, ts, fns, st), st1, e1), e2))
-
-# a run that reached a done step stays there
-def steps.then_done(+a: Nat, +b: Nat, +ts: List<&2, Wa.Wasm.Type>, +fns: List<&2, Wa.Wasm.Func>, +st: MStep, -rs: List<&2, U32>, -m: Wa.Wasm.Memory,
-  e1: {msteps(a, ts, fns, st) == MStep.done{rs, m} : MStep}) ->
-  {msteps(Nat.add(a, b), ts, fns, st) == MStep.done{rs, m} : MStep}:
-  steps.then(a, b, ts, fns, st, MStep.done{rs, m}, MStep.done{rs, m}, e1, steps.done(b, ts, fns, rs, m))
 
 # a step that goes on
 def is.next(st: MStep) -> Data:

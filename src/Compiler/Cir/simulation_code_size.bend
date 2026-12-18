@@ -2,13 +2,13 @@
 # ========================================
 #
 # The bytes of the code section of Cir.module.with(Mach.code(), ...) are fewer
-# than 2^32 - 1, the premise of M.round.sized / M.round.with.sized (mach.size,
-# mach.with.size), so that the machine's module decodes to itself (mach.round,
-# mach.with.round): each instruction encodes to at most 7 bytes, br_table to
+# than 2^32 - 1, the premise of M.round.sized / M.round.with.sized
+# (mach.with.size), so that the machine's module decodes to itself
+# (mach.with.round): each instruction encodes to at most 7 bytes, br_table to
 # 11 + 8*|ls|, a block to 2 + |bt| more than its body (M.ib.len); the code of
 # each unit of a Cir program (NE, NS, NF: about one per node) has at most 512
 # such bytes (cb.expr, cb.stmt, cb.funcs); and Mach.code / Mach.funcs have at
-# most 2^16 units (mach.nodes, mach.with.nodes, by evaluation). The code of
+# most 2^16 units (mach.with.nodes, by evaluation). The code of
 # Mach.code itself is never encoded here.
 
 import Base
@@ -608,40 +608,11 @@ def prog.with.size(+prog: Cr.Cir.Stmt, +regs: Nat, +funcs: List<&2, Cr.Cir.Func>
       N.le_succ(5n+List.length(&2, Word(8n), c), 5n+List.length(&2, Word(8n), c), N.le_refl(5n+List.length(&2, Word(8n), c))),
       prog.with.codes.bound(prog, regs, funcs, k, M, vM, ho, hN)))
 
-# the bytes of the code section of a program with no helper funcs (<= 2^16 units)
-def prog.size(+prog: Cr.Cir.Stmt, +regs: Nat, +k: U32, +M: U32, vM: {1n+U32.to_nat(M) == N.D(32n, 1n) : Nat},
-  hN: N.Le(NS(prog), N.D(16n, 1n))) ->
-  N.Le(1n+List.length(&2, Word(8n), Cr.Wasm.encode.codes(M.mod.with.fs(prog, regs, [], k))), U32.to_nat(M)):
-  +h20 = N.le_trans(Nat.add(NS(prog), 0n), N.D(16n, 1n), N.D(20n, 1n),
-    N.le_rw_l(NS(prog), Nat.add(NS(prog), 0n), N.D(16n, 1n), Equal.sym(Nat, Nat.add(NS(prog), 0n), NS(prog), N.add_zero(NS(prog))), hN),
-    N.le_rw_r(N.D(16n, 1n), N.D(4n, N.D(16n, 1n)), N.D(20n, 1n), N.D_add(4n, 16n, 20n, 1n, {==}), D.ge(4n, N.D(16n, 1n))))
-  +hb = prog.with.codes.bound(prog, regs, [], k, M, vM, Unit{}, h20)
-  +S = List.length(&2, Word(8n), Cr.Wasm.encode.codes(M.mod.with.fs(prog, regs, [], k)))
-  N.le_trans(1n+S, 6n+S, U32.to_nat(M), Z.le.add_r(1n, 6n, S, Unit{}), hb)
-
-def mach.nodes() -> N.Le(NS(Mc.Mach.code()), N.D(16n, 1n)):
-  Unit{}
-
 def mach.with.nodes() -> N.Le(Nat.add(NS(Mc.Mach.code()), NFs(Mc.Mach.funcs())), N.D(16n, 1n)):
   Unit{}
 
 def mach.with.ooms() -> OomsOk(Mc.Mach.funcs()):
   (Unit{}, (Unit{}, (Unit{}, (Unit{}, (Unit{}, (Unit{}, (Unit{}, (Unit{}, Unit{}))))))))
-
-# the code section of the machine's module (no extra funcs), for any cells
-def mach.size(+cells: List<&2, Cr.Cir.Cell>) ->
-  N.Le(1n+List.length(&2, Word(8n), Cr.Wasm.encode.codes(M.mod.with.fs(Mc.Mach.code(), Mc.Mach.regs(), [], Cr.Wasm.encode.len(Cr.Cir.Cell, cells)))),
-    U32.to_nat(4294967295)):
-  prog.size(Mc.Mach.code(), Mc.Mach.regs(), Cr.Wasm.encode.len(Cr.Cir.Cell, cells), 4294967295, M.val_MAX(), mach.nodes())
-
-# the machine's module (funcs = []) decodes to itself, for fewer than 2^26 cells
-def mach.round(+cells: List<&2, Cr.Cir.Cell>,
-  small: {Nat.is_lt(List.length(&2, Cr.Cir.Cell, cells), U32.to_nat(67108864)) == True{} : Bool}) ->
-  {Wa.Wasm.decode.module(Cr.Wasm.encode(Cr.Cir.module(Mc.Mach.code(), Mc.Mach.regs(), cells))) ==
-    Some{Cr.Cir.module(Mc.Mach.code(), Mc.Mach.regs(), cells)} : Maybe<&2, Wa.Wasm.Module>}:
-  M.round.sized(Mc.Mach.code(), Mc.Mach.regs(), cells, 67108864, 4294967295, 50000, G.val_M2(), M.val_MAX(), {==},
-    M.lt_le(List.length(&2, Cr.Cir.Cell, cells), U32.to_nat(67108864), small),
-    N.toLe(6n+Mc.Mach.regs(), U32.to_nat(50000), {==}), mach.size(cells))
 
 # the code section of the machine's module with Mach.funcs(), for any cells
 def mach.with.size(+cells: List<&2, Cr.Cir.Cell>) ->

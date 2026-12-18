@@ -30,9 +30,6 @@ import ../routines/dec.bend as RD
 import ./ret.bend as Ret
 import ./call.bend as MvC
 
-def cd.file() -> Unit:
-  Unit{}
-
 # Section: roots
 # --------------
 
@@ -98,15 +95,6 @@ def cd.st_first(+s0: Cr.Cir.State, +i: Nat) -> {Lg.St.first(cd.st(s0, i)) == Lg.
     case 1n+j:
       Equal.trans(U32, Lg.St.first(cd.st(s0, 1n+j)), Lg.St.first(cd.st(s0, j)), Lg.St.first(s0),
         MvE.ev.inc_first(cd.st(s0, j), Lg.St.reg(s0, Mv.Disp.reg(j))), cd.st_first(s0, j))
-
-def cd.st_fd2(+s0: Cr.Cir.State, +i: Nat, +p: U32) ->
-  {Hp.Fd(2n, Lg.St.cells(cd.st(s0, i)), p) == Hp.Fd(2n, Lg.St.cells(s0), p) : U32}:
-  match i:
-    case 0n:
-      {==}
-    case 1n+j:
-      Equal.trans(U32, Hp.Fd(2n, Lg.St.cells(cd.st(s0, 1n+j)), p), Hp.Fd(2n, Lg.St.cells(cd.st(s0, j)), p), Hp.Fd(2n, Lg.St.cells(s0), p),
-        MvE.ev.inc_fd2(cd.st(s0, j), Lg.St.reg(s0, Mv.Disp.reg(j)), p), cd.st_fd2(s0, j, p))
 
 def cd.st_fd3(+s0: Cr.Cir.State, +i: Nat, +p: U32) ->
   {Hp.Fd(3n, Lg.St.cells(cd.st(s0, i)), p) == Hp.Fd(3n, Lg.St.cells(s0), p) : U32}:

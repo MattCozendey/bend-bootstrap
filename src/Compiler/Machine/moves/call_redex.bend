@@ -48,10 +48,6 @@ import ./prim2.bend as P2
 import ./call_bail.bend as CB
 import ../memory/bail_live.bend as BL
 
-# (a local def, so that chkdefs finds this file's law fills)
-def cr.file() -> Unit:
-  Unit{}
-
 def cr.ret_app_to_redex(+funcs: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +st: Cr.Cir.State, +f: Bk.Term, +kind: A.FK, +q: Bk.Quan, +k: Bool, +a: Bk.Term, +b: Bk.Term,
   +fs: List<&2, A.AF>, +bud: Nat, -Q: Cr.Cir.State -> Type, -H: U32 -> Cr.Cir.State -> Type,
   +iv: {R.MInv(x, st, A.AS{True{}, f, Con{A.AF{kind, q, k, a, b}, fs}}) == True{} : Bool},
@@ -534,7 +530,6 @@ def cr.ret_fun_to_redex(+funcs: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +st: Cr.Cir.St
 # Section 6: M.redex — Lam, Prj, Mat (6 open laws)
 # =============================================================================
 
-
 def cr.spine() -> Cr.Cir.Stmt:
     Mc.M.while(Mc.M.eq(Mc.M.tag(Mc.M.g(Mc.R.wh())), Mc.M.c(Mc.T.app())), Mc.M.do([
       Mc.M.set(Mc.R.cd(), Mc.M.add(Mc.M.g(Mc.R.cd()), Mc.M.c(1))),
@@ -691,15 +686,6 @@ def cr.lift(+extra: List<&2, Cr.Cir.Func>, +stmt: Cr.Cir.Stmt, +x: Hp.Cx, +st: C
     u => h => cr.wk_next(x, st, s0, cap, u, MvC.rd.lift_next(x, st, s0, o, hok, u, h)),
     k => u => h => MvC.rd.u32.bang(k1 => Mv.Halt(o, k1, u) -> Mv.HaltM(x, s0, k1, u), k,
       k1 => h1 => MvC.rd.lift_halt(x, s0, o, hok, k1, u, h1))(h), t)
-
-# a Tot with Me.Budget and NextM, as one with Budget.c and NextMC
-def cr.wkm(+extra: List<&2, Cr.Cir.Func>, +stmt: Cr.Cir.Stmt, +x: Hp.Cx, +st: Cr.Cir.State, +s0: A.AS, +s: Cr.Cir.State, +cap: Nat,
-  t: Lg.Tot.with(R.Funcs(extra), stmt, s, Me.Budget(x, st, s0), Mv.NextM(x, st, s0), Mv.HaltM(x, s0))) ->
-  Lg.Tot.with(R.Funcs(extra), stmt, s, Mv.Budget.c(x, st, s0, cap), Mv.NextMC(x, st, s0, cap), Mv.HaltM(x, s0)):
-  Lg.tot.wk.go(R.Funcs(extra), False{}, stmt, s, Me.Budget(x, st, s0), Mv.Budget.c(x, st, s0, cap),
-    Mv.NextM(x, st, s0), Mv.NextMC(x, st, s0, cap), Mv.HaltM(x, s0), Mv.HaltM(x, s0),
-    MvC.cl.le_max_r(I.Cells.bytes(Hp.Cx.fi(x), cap), Me.Budget(x, st, s0)),
-    u => h => cr.wk_next(x, st, s0, cap, u, h), k => u => h => h, t)
 
 # a Tot of a then c, through the post P of a
 def cr.bind(+funcs: List<&2, Cr.Cir.Func>, +a: Cr.Cir.Stmt, +c: Cr.Cir.Stmt, +st: Cr.Cir.State, +b: Nat,
@@ -1241,7 +1227,6 @@ def crl.zeros_set.go(i: Nat, +s: Cr.Cir.State, +r: Nat, +v: U32,
     case 4n+_:
       {==}
 
-
 def crl.zeros_set(+s: Cr.Cir.State, +r: Nat, +v: U32, +i: Nat,
   +lt: {Nat.is_lt(r, Lg.St.nregs(s)) == True{} : Bool},
   +h0: {Nat.is_eq(r, Mc.R.cs()) == False{} : Bool}, +h1: {Nat.is_eq(r, Mc.R.csrc()) == False{} : Bool},
@@ -1279,7 +1264,6 @@ def crl.or_not_l(a: Bool, -b: Bool, +h: {Bool.not(a) || b == True{} : Bool}, +ha
       h
     case False{}:
       K.bool.ff({b == True{} : Bool}, ha)
-
 
 # The spine loop (cr.loop)
 # ------------------------
@@ -1346,7 +1330,6 @@ def crl.h_all(+x: Hp.Cx, +s: Cr.Cir.State, +L: List<&2, U32>, +c: U32, +t: Bk.Te
   {Hp.V.all.in(Hp.V.cells(U32.to_nat(Lg.St.next(s)), Lg.St.cells(s), c), x, s, L) == True{} : Bool}:
   K.bool.and_r(Hp.V.Held(x, s, L, c, 0n, t) && Hp.V.rc(U32.to_nat(Lg.St.next(s)), Lg.St.cells(s), c, 0n),
     Hp.V.all.in(Hp.V.cells(U32.to_nat(Lg.St.next(s)), Lg.St.cells(s), c), x, s, L), hw)
-
 
 # two states that differ only in their registers hold the same cells
 def crl.all_in(ps: List<&2, U32>, +x: Hp.Cx, +L: List<&2, U32>, +ra: List<&2, U32>, +rb: List<&2, U32>, +cells: Cr.Cir.Cells, +free: U32, +next: U32, +first: U32, +image: U32, +pages: U32, +limit: U32, +input: List<&2, Word(8n)>, +out: List<&2, Word(8n)>, +outn: U32) ->
@@ -1430,7 +1413,6 @@ def crl.hk_set(b: Bool, +c: Bool, ys: List<&2, A.Ag>, +x: Hp.Cx, +s: Cr.Cir.Stat
     case False{}:
       {==}
 
-
 # the rest of the loop, after one App: the next round
 def crl.Rec(+extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +st: Cr.Cir.State, +q: Bk.Quan, +g: Bk.Term, +a: Bk.Term, +fs: List<&2, A.AF>, +Lr: List<&2, U32>, +cx: U32, +cy: U32, +s0: A.AS, +cap: Nat, +p: Bk.Quan, +f: Bk.Term, +arg: Bk.Term, +ys: List<&2, A.Ag>, +cdn: U32) -> Type:
   @+s7: Cr.Cir.State -> @+cf: U32 -> @+ckn: U32 ->
@@ -1444,7 +1426,6 @@ def crl.Rec(+extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +st: Cr.Cir.State, +q: Bk.
   @+hw: {cr.Held(x, s7, Lr, cf, f) == True{} : Bool} ->
   @+hk: {Bool.not(Nat.is_le(1n+List.length(&2, A.Ag, ys), 4n)) || (U32.is_eq(Mv.Disp.ck(f, ckn), Mv.Disp.ck(g, cr.ck0(q))) && cr.Args(x, s7, Lr, Con{A.Ag{p, El.Quan.live(p), arg}, ys}, 0n)) == True{} : Bool} ->
   Lg.Tot.with(R.Funcs(extra), cr.spine(), s7, Mv.Budget.c(x, st, s0, cap), cr.LoopOut(x, st, q, g, a, fs, Lr, cx, cy), Mv.HaltM(x, s0))
-
 
 # wh := f2(wh), then the next round
 def crl.tail(+extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +st: Cr.Cir.State, +q: Bk.Quan, +g: Bk.Term, +a: Bk.Term, +fs: List<&2, A.AF>, +Lr: List<&2, U32>, +cx: U32, +cy: U32, +s0: A.AS, +cap: Nat, +p: Bk.Quan, +f: Bk.Term, +arg: Bk.Term, +ys: List<&2, A.Ag>, +z: Cr.Cir.State, +cw: U32, +cdn: U32, +ckn: U32,
@@ -1485,7 +1466,6 @@ def crl.tail(+extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +st: Cr.Cir.State, +q: Bk
           MvC.cl.hkid_set(z, x, Lr, Mc.R.wh(), cf, cf, f, hf),
           crl.hk_set(Nat.is_le(1n+List.length(&2, A.Ag, ys), 4n), U32.is_eq(Mv.Disp.ck(f, ckn), Mv.Disp.ck(g, cr.ck0(q))), Con{A.Ag{p, El.Quan.live(p), arg}, ys}, x, z, Lr, Mc.R.wh(), cf, lt,
             {==}, {==}, {==}, {==}, hk)))))
-
 
 # the when's body (cd <= 4): shift the dispatch registers, cs := the argument, ck := its bit
 def crl.tb(+extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +st: Cr.Cir.State, +q: Bk.Quan, +g: Bk.Term, +a: Bk.Term, +fs: List<&2, A.AF>, +Lr: List<&2, U32>, +cx: U32, +cy: U32, +s0: A.AS, +cap: Nat, +p: Bk.Quan, +f: Bk.Term, +arg: Bk.Term, +ys: List<&2, A.Ag>, s1: Cr.Cir.State, +cw: U32, +cdn: U32, +ckv: U32,
@@ -1576,7 +1556,6 @@ def crl.tb(+extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +st: Cr.Cir.State, +q: Bk.Q
                           MvC.cl.tot_nop(R.Funcs(extra), s6, Mv.Budget.c(x, st, s0, cap), z2 => Lg.Tot.with(R.Funcs(extra), crl.wht(), z2, Mv.Budget.c(x, st, s0, cap), z => Lg.Tot.with(R.Funcs(extra), cr.spine(), z, Mv.Budget.c(x, st, s0, cap), cr.LoopOut(x, st, q, g, a, fs, Lr, cx, cy), Mv.HaltM(x, s0)), Mv.HaltM(x, s0)), Mv.HaltM(x, s0),
                             crl.tail(extra, x, st, q, g, a, fs, Lr, cx, cy, s0, cap, p, f, arg, ys, s6, cw, cdn, ckn, hwok_6, ef_6, enx_6, hstat_6, hrx_6, hry_6, hrq_6, hH_6, hrwh6, hrcd6, hrck6, hw6, hk6, rec))))))))))))
 
-
 # the when: by cd <= 4
 def crl.br(b: Bool, +extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +st: Cr.Cir.State, +q: Bk.Quan, +g: Bk.Term, +a: Bk.Term, +fs: List<&2, A.AF>, +Lr: List<&2, U32>, +cx: U32, +cy: U32, +s0: A.AS, +cap: Nat, +p: Bk.Quan, +f: Bk.Term, +arg: Bk.Term, +ys: List<&2, A.Ag>, +s1: Cr.Cir.State, +cw: U32, +cdn: U32, +ckv: U32,
   +hwok: {Lg.Reg(s1, Mc.R.wok()) == Some{0} : Maybe<&2, U32>},
@@ -1619,7 +1598,6 @@ def crl.br(b: Bool, +extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +st: Cr.Cir.State,
       MvC.cl.tot_if_f(R.Funcs(extra), Mc.M.le(Mc.M.g(Mc.R.cd()), Mc.M.c(4)), crl.do5(), Cr.Cir.Stmt.nop{}, s1, Mv.Budget.c(x, st, s0, cap), z2 => Lg.Tot.with(R.Funcs(extra), crl.wht(), z2, Mv.Budget.c(x, st, s0, cap), z => Lg.Tot.with(R.Funcs(extra), cr.spine(), z, Mv.Budget.c(x, st, s0, cap), cr.LoopOut(x, st, q, g, a, fs, Lr, cx, cy), Mv.HaltM(x, s0)), Mv.HaltM(x, s0)), Mv.HaltM(x, s0), 0, he, {==},
         MvC.cl.tot_nop(R.Funcs(extra), s1, Mv.Budget.c(x, st, s0, cap), z2 => Lg.Tot.with(R.Funcs(extra), crl.wht(), z2, Mv.Budget.c(x, st, s0, cap), z => Lg.Tot.with(R.Funcs(extra), cr.spine(), z, Mv.Budget.c(x, st, s0, cap), cr.LoopOut(x, st, q, g, a, fs, Lr, cx, cy), Mv.HaltM(x, s0)), Mv.HaltM(x, s0)), Mv.HaltM(x, s0),
           crl.tail(extra, x, st, q, g, a, fs, Lr, cx, cy, s0, cap, p, f, arg, ys, s1, cw, cdn, ckv, hwok, ef, enx, hstat, hrx, hry, hrq, hH, hrwh, hrcd, hrck, hw, hkz, rec)))
-
 
 # one round of the loop, at an App
 def crl.app(+extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +st: Cr.Cir.State, +q: Bk.Quan, +g: Bk.Term, +a: Bk.Term, +fs: List<&2, A.AF>, +Lr: List<&2, U32>, +cx: U32, +cy: U32, +s0: A.AS, +cap: Nat, +p: Bk.Quan, +f: Bk.Term, +arg: Bk.Term, +ys: List<&2, A.Ag>, +s: Cr.Cir.State, +cw: U32, +cdv: U32, +ckv: U32,
@@ -1666,7 +1644,6 @@ def crl.app(+extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +st: Cr.Cir.State, +q: Bk.
         cr.bind(R.Funcs(extra), crl.whn(), crl.wht(), s1, Mv.Budget.c(x, st, s0, cap), z2 => Lg.Tot.with(R.Funcs(extra), crl.wht(), z2, Mv.Budget.c(x, st, s0, cap), z => Lg.Tot.with(R.Funcs(extra), cr.spine(), z, Mv.Budget.c(x, st, s0, cap), cr.LoopOut(x, st, q, g, a, fs, Lr, cx, cy), Mv.HaltM(x, s0)), Mv.HaltM(x, s0)), z => Lg.Tot.with(R.Funcs(extra), cr.spine(), z, Mv.Budget.c(x, st, s0, cap), cr.LoopOut(x, st, q, g, a, fs, Lr, cx, cy), Mv.HaltM(x, s0)), Mv.HaltM(x, s0),
           crl.br(U32.is_le(cdn, 4), extra, x, st, q, g, a, fs, Lr, cx, cy, s0, cap, p, f, arg, ys, s1, cw, cdn, ckv, hwok_1, ef_1, enx_1, hstat_1, hrx_1, hry_1, hrq_1, hH_1, hrwh1, hrcd1, hrck1, hw1, hk1, ncd1, he_le, {==}, rec),
           +z3 => pz => pz))))
-
 
 # the loop ends at a head that is no App
 def crl.fin(+extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +st: Cr.Cir.State, +q: Bk.Quan, +g: Bk.Term, +a: Bk.Term, +fs: List<&2, A.AF>, +Lr: List<&2, U32>, +cx: U32, +cy: U32, +s0: A.AS, +cap: Nat, +u: Bk.Term, +ys: List<&2, A.Ag>, +s: Cr.Cir.State, +cw: U32, +cdv: U32, +ckv: U32,
@@ -1726,7 +1703,6 @@ def crl.fin(+extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +st: Cr.Cir.State, +q: Bk.
   +hI = {K.bool.and_i(B1 && B2 && B3, B4, K.bool.and_i(B1 && B2, B3, K.bool.and_i(B1, B2, a1, a2), a3), a4) : {cr.LoopI(x, q, g, a, Lr, s, cw) == True{} : Bool}}
   Lg.tot.while.done.go(R.Funcs(extra), False{}, crl.cond(), crl.body(), s, Mv.Budget.c(x, st, s0, cap), cr.LoopOut(x, st, q, g, a, fs, Lr, cx, cy), Mv.HaltM(x, s0), 0, he_c0, {==},
     ((hwok, (ef, (enx, (hstat, (hrx, (hry, (hrq, hH))))))), (cw, (hrwh, hI))))
-
 
 # the loop, from a state whose wh holds u, a part of g's spine, with the
 # arguments ys taken
@@ -1949,7 +1925,6 @@ def cr.zeros_set.go(i: Nat, +s: Cr.Cir.State, +r: Nat, +v: U32,
       h
     case 4n+_:
       {==}
-
 
 def cr.zeros_set(+s: Cr.Cir.State, +r: Nat, +v: U32, +i: Nat,
   +lt: {Nat.is_lt(r, Lg.St.nregs(s)) == True{} : Bool},
@@ -3617,7 +3592,6 @@ def cr.bit4_3(c0: Bool, c1: Bool, c2: Bool, c3: Bool) -> {Cr.Cir.op.eval(Cr.Cir.
                   {==}
                 case False{}:
                   {==}
-
 
 # a register outside cr.bW is kept
 def cr.bsreg(+s: Cr.Cir.State, +u: Cr.Cir.State, +r: Nat, +v: U32,

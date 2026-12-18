@@ -13,10 +13,6 @@ import ../am/spec.bend as A
 import ../heap/spec.bend as Hp
 import ./call.bend as MvC
 
-# (a local def, so that chkdefs finds this file)
-def lp.file() -> Unit:
-  Unit{}
-
 def lp.mb(m: Maybe<&2, Bk.Term>) -> Bool:
   match m:
     case None{}:

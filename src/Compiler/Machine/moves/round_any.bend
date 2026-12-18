@@ -134,7 +134,6 @@ def ra.NextA(+x: Hp.Cx, +st: Cr.Cir.State, +s: A.AS) -> Cr.Cir.State -> Type:
     &s2:A.AS -> {R.MInv(x, st2, s2) && A.AS.ok0(Hp.Cx.ds(x), s2) == True{} : Bool} &
       Mv.Stuck(Hp.Cx.ds(x), A.AS.term(s2)) & Mv.Stuck(Hp.Cx.ds(x), A.AS.term(s)))
 
-
 # The calculus at one fuel
 # ------------------------
 
@@ -370,15 +369,6 @@ def ra.next.of_m(+x: Hp.Cx, +st: Cr.Cir.State, +s: A.AS, +u: Cr.Cir.State, h: Mv
   (+s2, q) = h
   (okm, +hb) = q
   Inl{(s2, (okm, K.bool.and_l(R.MInv(x, u, s2), Mv.Next.mem(x, st, s, u), hb)))}
-
-# a round's Tot (as round.sim's move laws give it) at the fuel f
-def ra.at_mc(+f: Nat, +extra: List<&2, Cr.Cir.Func>, +stmt: Cr.Cir.Stmt, +x: Hp.Cx, +st: Cr.Cir.State, +s: A.AS, +cap: Nat,
-  t: Lg.Tot.with(R.Funcs(extra), stmt, st, Mv.Budget.c(x, st, s, cap), Mv.NextMC(x, st, s, cap), Mv.HaltM(x, s))) ->
-  ra.At(f, R.Funcs(extra), False{}, stmt, st, ra.NextA(x, st, s), Mv.HaltM(x, s)):
-  ra.safe.wk(Cr.Cir.exec.go(f, R.Funcs(extra), False{}, stmt, st), Mv.NextMC(x, st, s, cap), ra.NextA(x, st, s), Mv.HaltM(x, s), Mv.HaltM(x, s),
-    u => h => MvC.cl.dup_st(u, w => Mv.NextMC(x, st, s, cap, w) -> ra.NextA(x, st, s, w), +w => hw => ra.next.of_mc(x, st, s, cap, w, hw), h),
-    k => u => h => h,
-    ra.at.of_tot(f, R.Funcs(extra), False{}, stmt, st, Mv.Budget.c(x, st, s, cap), Mv.NextMC(x, st, s, cap), Mv.HaltM(x, s), t))
 
 def ra.at_m(+f: Nat, +extra: List<&2, Cr.Cir.Func>, +stmt: Cr.Cir.Stmt, +x: Hp.Cx, +st: Cr.Cir.State, +s: A.AS,
   t: Lg.Tot.with(R.Funcs(extra), stmt, st, Me.Budget(x, st, s), Mv.NextM(x, st, s), Mv.HaltM(x, s))) ->
@@ -1672,7 +1662,6 @@ def ra.call(+f: Nat, +extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx, +st: Cr.Cir.State
       ra.redex_skip_mat(f, R.Funcs(extra), sr, 0n, ra.NextA(x, st, s0), Mv.HaltM(x, s0), cx, tg0, hrx, hcell_x, {==}, hne1r, hne2r, hne3r,
         ra.tail(f, extra, x, st, s0, q, g, a, fs, sr, Lr, cx, cy, iv, ok, hc, eterm, emove0, ef1, efr, enxr, hlr, hstatr, hrx, hry, hrq, hHr, hd, hok, hfs, hv, ha)))
 
-
 # The call cases (M.redex's call path)
 # ------------------------------------
 
@@ -1903,7 +1892,6 @@ def ra.ret(+f: Nat, fs: List<&2, A.AF>, +extra: List<&2, Cr.Cir.Func>, +x: Hp.Cx
 
 # The round
 # ---------
-
 
 # The round
 # ---------

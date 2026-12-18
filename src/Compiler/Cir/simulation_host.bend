@@ -421,27 +421,6 @@ def funcs.ok.build(+prog0: Cr.Cir.Stmt, +regs0: Nat, +funcs: List<&2, Cr.Cir.Fun
 
 # Outcomes
 
-# a result
-def is.res(x: Wa.Wasm.Outcome) -> Data:
-  match x:
-    case Wa.Wasm.Outcome.result{_}:
-      Unit
-    case Wa.Wasm.Outcome.out_of_memory{}:
-      Empty
-    case Wa.Wasm.Outcome.no_result{}:
-      Empty
-    case Wa.Wasm.Outcome.unsupported{}:
-      Empty
-    case Wa.Wasm.Outcome.trap{}:
-      Empty
-    case Wa.Wasm.Outcome.not_done{}:
-      Empty
-
-# an outcome equal to a result is one
-def res.is(x: Wa.Wasm.Outcome, -o: List<&2, Word(8n)>, e: {x == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome}) -> is.res(x):
-  %Equal.sym(Wa.Wasm.Outcome, x, Wa.Wasm.Outcome.result{o}, e) : is.res(_)
-  Unit{}
-
 # Numbers of the host
 
 # (c + N) - j >= N, for j <= c
@@ -1948,13 +1927,3 @@ def mach.all(+n: Nat, +cells: List<&2, Cr.Cir.Cell>, +i: List<&2, Word(8n)>, +m:
     V.mach.ok(), mach.hFS(Cr.Wasm.encode.len(Cr.Cir.Cell, cells)), mach.hR(), mach.hd(), hx,
     CS.mach.with.round(cells, small), V.valid.machine(cells), e)
 
-# the machine's module, run on an engine with the answers gs, in a fuel F with 41 <= F <= n, is out of fuel, or out of
-# memory after a refusal, when Cir's outcome with the fuel n is out of fuel
-def mach.all.nd(+n: Nat, +F: Nat, +cells: List<&2, Cr.Cir.Cell>, +i: List<&2, Word(8n)>, +m: U32, +gs: List<&2, Bool>,
-  +small: {Nat.is_lt(List.length(&2, Cr.Cir.Cell, cells), U32.to_nat(67108864)) == True{} : Bool},
-  h41: N.Le(41n, F), hF: N.Le(F, n),
-  e: {Cr.Cir.result.with(n, Mc.Mach.code(), Mc.Mach.regs(), Mc.Mach.funcs(), cells, i, m) == Wa.Wasm.Outcome.not_done{} : Wa.Wasm.Outcome}) ->
-  HO(Wa.Wasm.Outcome.not_done{}, gs, Wa.Wasm.run(F, Cr.Wasm.encode(Cr.Cir.module.with(Mc.Mach.code(), Mc.Mach.regs(), Mc.Mach.funcs(), cells)), i, Wa.Wasm.Engine{m, gs})):
-  run.all.nd(n, Mc.Mach.code(), Mc.Mach.regs(), Mc.Mach.funcs(), cells, i, m, gs, 64, 4096, small,
-    V.mach.ok(), mach.hFS(Cr.Wasm.encode.len(Cr.Cir.Cell, cells)), mach.hR(), mach.hd(), F, h41, hF,
-    CS.mach.with.round(cells, small), V.valid.machine(cells), e)

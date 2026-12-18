@@ -35,38 +35,6 @@ import ./sem_expr.bend as SE
 # Functions
 # ---------
 
-def sma.wand_zero(n: Nat, w: Word(n)) -> {Word.and(n, w, Word.zero(n)) == Word.zero(n) : Word(n)}:
-  match n:
-    case 0n:
-      match w:
-        case WNil{}:
-          {==}
-    case 1n+p:
-      match w:
-        case WCon{False{}, t}:
-          Equal.cong(Word(p), Word(1n+p), z => WCon{False{}, z}, Word.and(p, t, Word.zero(p)), Word.zero(p), sma.wand_zero(p, t))
-        case WCon{True{}, t}:
-          Equal.cong(Word(p), Word(1n+p), z => WCon{False{}, z}, Word.and(p, t, Word.zero(p)), Word.zero(p), sma.wand_zero(p, t))
-
-def sma.quan_and1.go(b: Bool, +t: Word(31n)) ->
-  {Mc.Img.quan(Hp.V.quan(U32.and(U32{WCon{b, t}}, 1))) == U32.and(U32{WCon{b, t}}, 1) : U32}:
-  match b:
-    case False{}:
-      +ew = Equal.cong(Word(31n), U32, z => U32{WCon{False{}, z}}, Word.and(31n, t, Word.zero(31n)), Word.zero(31n), sma.wand_zero(31n, t))
-      %Equal.sym(U32, U32.and(U32{WCon{False{}, t}}, 1), 0, ew) : {Mc.Img.quan(Hp.V.quan(_)) == _ : U32}
-      {==}
-    case True{}:
-      +ew = Equal.cong(Word(31n), U32, z => U32{WCon{True{}, z}}, Word.and(31n, t, Word.zero(31n)), Word.zero(31n), sma.wand_zero(31n, t))
-      %Equal.sym(U32, U32.and(U32{WCon{True{}, t}}, 1), 1, ew) : {Mc.Img.quan(Hp.V.quan(_)) == _ : U32}
-      {==}
-
-def sma.quan_and1(w: U32) -> {Mc.Img.quan(Hp.V.quan(U32.and(w, 1))) == U32.and(w, 1) : U32}:
-  match w:
-    case U32{wv}:
-      match wv:
-        case WCon{b, t}:
-          sma.quan_and1.go(b, t)
-
 # the App header's tag is App
 def sma.app_tag(+q: Bk.Quan, +m: Cr.Cir.Cells, +cf: U32, +ca: U32) ->
   {U32.and(U32.or(U32.or(Mc.T.app(), U32.shln(Mc.Img.quan(q), 6n)), U32.shln(U32.max(Hp.Fv(m, cf), Hp.Fv(m, ca)), 13n)), 63) == Mc.T.app() : U32}:

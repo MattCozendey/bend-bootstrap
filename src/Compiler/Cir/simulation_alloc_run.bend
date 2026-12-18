@@ -154,9 +154,6 @@ def af.L1(+k: U32, +len: U32) -> List<&2, U32>:
 def af.L2(+k: U32, +len: U32) -> List<&2, U32>:
   [len, af.E(k, len), 4294967295, af.need(k, len)]
 
-def af.L3(+k: U32, +len: U32) -> List<&2, U32>:
-  [len, af.E(k, len), af.a(k), af.need(k, len)]
-
 def af.fr0(+k: U32, +len: U32) -> Wa.Wasm.Frame:
   Wa.Wasm.Frame{M.body(Cr.Cir.alloc(k)), [], 1n, [], [len, 0, 0, 0]}
 

@@ -636,17 +636,6 @@ def store8.step(+ts: List<&2, Wa.Wasm.Type>, +fns: List<&2, Wa.Wasm.Func>, +o: U
 def w16(+W: Nat, +hW: {W == Z.H.W(32n) : Nat}) -> N.Le(16n, W):
   N.weaken(16n, W, Z.u32.w(16, W, hW))
 
-def nle.lt(a: Nat, b: Nat, e: {Nat.is_le(a, b) == False{} : Bool}) -> N.Le(1n+b, a):
-  match a b:
-    case 0n 0n:
-      Empty.absurd(N.Le(1n, 0n), N.true_ne_false(e))
-    case 0n 1n+q:
-      Empty.absurd(N.Le(2n+q, 0n), N.true_ne_false(e))
-    case 1n+p 0n:
-      N.le_zero(p)
-    case 1n+p 1n+q:
-      nle.lt(p, q, e)
-
 def fits.ok(+p: U32, +x: U32, +w: U32, +W: Nat, +hW: {W == Z.H.W(32n) : Nat}, +hw: N.Le(1n, U32.to_nat(w)),
   +h: N.Le(Nat.add(U32.to_nat(x), U32.to_nat(w)), Q.PB(p)), +hb: N.Le(Q.PB(p), W)) -> {Wa.Wasm.fits(p, x, w) == True{} : Bool}:
   +X = U32.to_nat(x)
@@ -709,28 +698,6 @@ def out.ok(+pg: U32, +lm: U32, +gs: List<&2, Bool>, +m2: Wa.Wasm.Bytes, +A0: U32
   %Equal.sym(U32, Y.V32(m2, 4), on, v4) : {Wa.Wasm.run.output.if(Wa.Wasm.fits(pg, A0, _), m2, A0, _) == R : Wa.Wasm.Outcome}
   %Equal.sym(Bool, Wa.Wasm.fits(pg, A0, on), True{}, fo) : {Wa.Wasm.run.output.if(_, m2, A0, on) == R : Wa.Wasm.Outcome}
   {==}
-
-def is.con(l: List<&2, Word(8n)>) -> Data:
-  match l:
-    case Nil{}:
-      Empty
-    case Con{_, _}:
-      Unit
-
-def revgo.ne(t: List<&2, Word(8n)>, -h: Word(8n), -acc: List<&2, Word(8n)>, e: {List.reverse.go(&2, Word(8n), t, Con{h, acc}) == Nil{} : List<&2, Word(8n)>}) -> Empty:
-  match t:
-    case Nil{}:
-      %e : is.con(_)
-      Unit{}
-    case Con{h2, t2}:
-      revgo.ne(t2, h2, Con{h, acc}, e)
-
-def rev.nil(ou: List<&2, Word(8n)>, e: {Nil{} == List.reverse(&2, Word(8n), ou) : List<&2, Word(8n)>}) -> {ou == Nil{} : List<&2, Word(8n)>}:
-  match ou:
-    case Nil{}:
-      {==}
-    case Con{h, t}:
-      Empty.absurd({Con{h, t} == Nil{} : List<&2, Word(8n)>}, revgo.ne(t, h, Nil{}, Equal.sym(List<&2, Word(8n)>, Nil{}, List.reverse(&2, Word(8n), Con{h, t}), e)))
 
 # Bounds of the run
 # -----------------

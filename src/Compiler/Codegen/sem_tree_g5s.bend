@@ -1181,25 +1181,3 @@ def tg5.sg_root(+ds: List<&2, Bk.Def>, +t: Bk.Term, +ar: Nat, +qm: U32, +p_args:
 # 6. The unconsumed params after one is consumed
 # =============================================================================
 
-def tg5.isnil(xs: List<&2, El.Arg>) -> Bool:
-  match xs:
-    case Nil{}:
-      True{}
-    case Con{_, _}:
-      False{}
-
-def tg5.drop_succ(np: Nat, xs: List<&2, El.Arg>, +a: El.Arg, +rest: List<&2, El.Arg>,
-  +h: {SS.ArgsDrop(np, xs) == Con{a, rest} : List<&2, El.Arg>}) -> {SS.ArgsDrop(1n+np, xs) == rest : List<&2, El.Arg>}:
-  match np xs:
-    case 0n _:
-      %Equal.sym(List<&2, El.Arg>, xs, Con{a, rest}, h) : {SS.ArgsDrop(1n, _) == rest : List<&2, El.Arg>}
-      {==}
-    case 1n+p Nil{}:
-      K.bool.tf({SS.ArgsDrop(2n+p, Nil{}) == rest : List<&2, El.Arg>},
-        Equal.cong(List<&2, El.Arg>, Bool, tg5.isnil, Nil{}, Con{a, rest}, h))
-    case 1n+p Con{_, r2}:
-      tg5.drop_succ(p, r2, a, rest, h)
-
-def tg5.argsdrop_next(+np: Nat, xs: List<&2, El.Arg>, +a: El.Arg, +rest: List<&2, El.Arg>,
-  +h: {SS.ArgsDrop(np, xs) == Con{a, rest} : List<&2, El.Arg>}) -> {SS.ArgsDrop(1n+np, xs) == rest : List<&2, El.Arg>}:
-  tg5.drop_succ(np, xs, a, rest, h)

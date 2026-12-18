@@ -763,22 +763,6 @@ def sxpp.call_eq.db(+ds: List<&2, Bk.Def>, +hk: List<&2, Word(8n)>, +b: Bk.Term,
   sxpp.call_eq.k(ds, hk, b, xs, qs, hb, hv,
     sxpp.weq.out(El.Eval.walk(b, [], xs), El.Eval.walk(b, [], sxpp.re(xs, qs)), sxpp.walk_eq(b, ar, qm, xs, qs, hs, hl, hx)))
 
-# THEOREM (the quantity bridge of a call): a def whose body has sig.go
-# ok{ar, qm}, called on ar value arguments: the call, and the call with each
-# quantity replaced by one that lives alike (e.g. Q2 by Q1), take the same
-# step, are no values, and have one size
-def sxpp.call_eq(+ds: List<&2, Bk.Def>, +hk: List<&2, Word(8n)>, +n: List<&2, Word(8n)>, +Ty: Bk.Term, +b: Bk.Term, +o: Bool,
-  +ar: Nat, +qm: U32, +xs: List<&2, El.Arg>, +qs: List<&2, Bk.Quan>,
-  +hg: {El.Book.get(ds, hk) == Some{Bk.Def{n, Ty, b, o}} : Maybe<Bk.Def>},
-  +hs: {Cg.Cg.sig.go(b, 0n, 0n, 0) == Cg.Cg.SigRes.ok{ar, qm} : Cg.Cg.SigRes},
-  +hl: {List.length(&2, El.Arg, xs) == ar : Nat},
-  +hx: {sxpp.DA(xs, qs) == True{} : Bool},
-  +hv: {sxpp.AllV(xs, ds) == True{} : Bool}) ->
-  sxpp.CallEq(ds, SS.CallTerm(hk, sxpp.re(xs, qs)), SS.CallTerm(hk, xs)):
-  sxpp.call_eq.db(ds, hk, b, ar, qm, xs, qs,
-    Equal.cong(Maybe<Bk.Def>, Maybe<&2, Bk.Term>, m => PrI.e.def_body(m), El.Book.get(ds, hk), Some{Bk.Def{n, Ty, b, o}}, hg),
-    hs, hl, hx, hv)
-
 # =============================================================================
 # Section 3: two non-values with one step: runs, stuck ends and bounds transfer
 # =============================================================================
@@ -1022,7 +1006,6 @@ def sxpp.rebase(+x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +self_k: List<&2, Wo
       K.bool.and_r(SS.SameFixed(st1, st2), I.ImgOK.agree(x, Lg.St.cells(st1), Lg.St.cells(st2)), hfa2))),
    sxpp.rb(U32.to_nat(Lg.St.reg(st2, Cg.Cg.r.st(ar))), x, meta, nregs, self_k, ar, nr, dst, loop_in, st, st1, st2, os, p_args,
      rs_caller, sp, fs, T0, T, bd, L1, F2, hmem1, E, EP, kt, tm, of))
-
 
 # =============================================================================
 # Section 5: the primitives' bodies and signatures
@@ -1366,7 +1349,6 @@ def sxpp.p1.law2(
     SE.se.op.emit_prim1(x, meta, extra, nregs, ctx, nr, dst, r0, hk, U32.and(Mc.Img.trie.find(Cg.Cg.ctx.meta(ctx), hk), 255), v0, T0, loop_in, s, st1, L2, os, p_args, rs_caller, sp, fs, bd,
       h0l, hep, hp, hv0, hh, hst0, tb0, hmem, hctx, hpar, hregs, hmk, hdo1, hroom, hroom1, mp1, rm1, hic1))
 
-
 # the branch, its one arg read off as v0 (quantity q2)
 def sxpp.p1.core(
   tail: Bool, +x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +nregs: Nat, +m0: Cr.Cir.Cells, +ctx: Cg.Cg.Ctx,
@@ -1483,7 +1465,6 @@ def sxpp.p1.core(
           SX.sx.kit.decs(List.length(&2, SS.OwnItem, os), x, meta, extra, m0, ctx, kdo), SX.sx.kit.decs(Cg.Cg.ctx.arity(ctx), x, meta, extra, m0, ctx, kdp),
           SX.sx.vm.mp(x, meta, st, hvm), SX.sx.vm.rm(x, meta, st, hvm), SX.sx.vm.ic(x, meta, st, hvm))))
 
-
 # the arg lists of the branch have one item each
 def sxpp.p1.sh(
   tail: Bool, +x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +nregs: Nat, +m0: Cr.Cir.Cells, +ctx: Cg.Cg.Ctx,
@@ -1498,7 +1479,6 @@ def sxpp.p1.sh(
   +hfa: {SS.SameFixed(st, st1) && I.ImgOK.agree(x, Lg.St.cells(st), Lg.St.cells(st1)) == True{} : Bool},
   +hz: {U32.is_zero(Lg.St.reg(st1, Cg.Cg.r.st(Cg.Cg.ctx.arity(ctx)))) == True{} : Bool},
   +hb: {Nat.is_eq(List.length(&2, Nat, Con{r0, rr}), List.length(&2, El.Arg, vargs)) && SS.CgH(x, meta, nregs, st1, L2, List.append(&2, Hp.Rt, SS.ArgsRts(st1, Con{r0, rr}, vargs), SX.sx.Roots(st, os, p_args, rs_caller)), sp, fs, []) && SS.FrameBelow(st, st1, nr, SS.Scratch(Cg.Cg.ctx.arity(ctx))) && SS.MemOk(x, st, st1, L2, SS.BdShrink(bd, 8n)) == True{} : Bool},
-
 
   +hkept: {SS.Kept(st, st1, SX.sx.Roots(st, os, p_args, rs_caller)) == True{} : Bool},
   +hv: {SS.ValArgsOk(Hp.Cx.ds(x), args, vargs) == True{} : Bool},
@@ -1583,7 +1563,6 @@ def sxpp.p1.t2(
          loop_in, st, os, p_args, rs_caller, sp, fs, El.Term.spine(SS.ArgsToEl(args, SS.EnvItems.terms(es)), Bk.Term.Ref{hk}), bd, st2));
         sxpp.p1.sh(tail, x, meta, extra, nregs, m0, ctx, hk, El.Term.spine(SS.ArgsToEl(args, SS.EnvItems.terms(es)), Bk.Term.Ref{hk}), r0, dst, nr, Cg.Cg.nat_max(mra, mrb), s, st, L, es, os, p_args, rs_caller, sp, fs, bd, loop_in,
           st1, L2, args, rr, vargs, Bk.Term.App{aq, af, ax}, hlv1, hP, hdf, hnr0, hr0, hfa, hz, hb, hkept, hv, hl1, hq, hst, tb, her, sxpp.le8(aq, af, ax), kk, kp, hne, hep))))
-
 
 def sxpp.br.p1(
   +x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +nregs: Nat, +m0: Cr.Cir.Cells, +ctx: Cg.Cg.Ctx,
@@ -1712,7 +1691,6 @@ def sxpp.va2(args: List<&2, Cg.Cg.Arg>, +ds: List<&2, Bk.Def>, +qa2: Bk.Quan, +v
       K.bool.and_i(El.Quan.lives_as(qa2, Bk.Quan.Q1{}) && El.Eval.vals(ds, v0, False{}), El.Quan.lives_as(qb2, Bk.Quan.Q1{}) && El.Eval.vals(ds, v1, False{}),
         sxpp.qv(qa, qa2, ds, v0, hka, K.bool.and_l(El.Quan.live(qa), El.Quan.live(qb), hlv)),
         sxpp.qv(qb, qb2, ds, v1, hkb, K.bool.and_r(El.Quan.live(qa), El.Quan.live(qb), hlv)))
-
 
 # the law at st1, then Cg.finish_val
 def sxpp.p2.law2(
@@ -1891,7 +1869,6 @@ def sxpp.p2.core(
           SX.sx.kit.decs(List.length(&2, SS.OwnItem, os), x, meta, extra, m0, ctx, kdo), SX.sx.kit.decs(Cg.Cg.ctx.arity(ctx), x, meta, extra, m0, ctx, kdp),
           SX.sx.vm.mp(x, meta, st, hvm), SX.sx.vm.rm(x, meta, st, hvm), SX.sx.vm.ic(x, meta, st, hvm))))
 
-
 # the arg lists of the branch have two items each
 def sxpp.p2.sh(
   tail: Bool, +x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +nregs: Nat, +m0: Cr.Cir.Cells, +ctx: Cg.Cg.Ctx,
@@ -1944,7 +1921,6 @@ def sxpp.p2.sh(
         hkept, sxpp.va2(args, Hp.Cx.ds(x), qa2, v0, qb2, v1, hl2, hv, hq), hst, tb, her, hn8, kk, ka,
         SX.sx.kit.split(List.length(&2, SS.OwnItem, os), Cg.Cg.ctx.arity(ctx), x, meta, extra, m0, ctx, kb), hge, hep)
 
-
 # finish_val's out, read back into the branch's goal
 def sxpp.p2.t2(
   +x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +nregs: Nat, +m0: Cr.Cir.Cells, +ctx: Cg.Cg.Ctx,
@@ -1996,7 +1972,6 @@ def sxpp.p2.t2(
          loop_in, st, os, p_args, rs_caller, sp, fs, El.Term.spine(SS.ArgsToEl(args, SS.EnvItems.terms(es)), Bk.Term.Ref{hk}), bd, st2));
         sxpp.p2.sh(tail, x, meta, extra, nregs, m0, ctx, hk, El.Term.spine(SS.ArgsToEl(args, SS.EnvItems.terms(es)), Bk.Term.Ref{hk}), r0, dst, nr, Cg.Cg.nat_max(mra, mrb), s, st, L, es, os, p_args, rs_caller, sp, fs, bd, loop_in,
           st1, L2, r1, args, rr, vargs, Bk.Term.App{aq, af, ax}, hlv2, hP, hdf, hnr0, hr0, hfa, hz, hnr1, hr1, hb, hkept, hv, hl2, hq, hst, tb, her, sxpp.le8(aq, af, ax), kk, kp, hge, hep))))
-
 
 def sxpp.br.p2(
   +x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +nregs: Nat, +m0: Cr.Cir.Cells, +ctx: Cg.Cg.Ctx,

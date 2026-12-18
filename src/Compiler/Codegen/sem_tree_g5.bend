@@ -42,20 +42,6 @@ import ./sem_tree_g5s.bend as SG
 # 1. Small lemmas
 # =============================================================================
 
-# a register that holds 0 or 1 holds the pick of its own test
-def tg5.pick01(+v: U32, +h: {U32.is_eq(v, 0) || U32.is_eq(v, 1) == True{} : Bool}) ->
-  {U32.is_eq(v, Bool.pick(U32, U32.is_ne(v, 0), 1, 0)) == True{} : Bool}:
-  K.bool.case(U32.is_eq(v, 0), {U32.is_eq(v, Bool.pick(U32, U32.is_ne(v, 0), 1, 0)) == True{} : Bool},
-    +h0 =>
-      +e : {v == 0 : U32} = ST.st.u32_eq_ok(v, 0, h0)
-      %Equal.sym(U32, v, 0, e) : {U32.is_eq(_, Bool.pick(U32, U32.is_ne(_, 0), 1, 0)) == True{} : Bool}
-      {==},
-    +h0 =>
-      +h1 : {U32.is_eq(v, 1) == True{} : Bool} = (%h0 : {_ || U32.is_eq(v, 1) == True{} : Bool}; h)
-      +e : {v == 1 : U32} = ST.st.u32_eq_ok(v, 1, h1)
-      %Equal.sym(U32, v, 1, e) : {U32.is_eq(_, Bool.pick(U32, U32.is_ne(_, 0), 1, 0)) == True{} : Bool}
-      {==})
-
 # the loop flag of a body that may loop only when its def has a ref cell
 def tg5.lro(+lp: Bool, +ul: Bool, +ctx: Cg.Cg.Ctx,
   +hloop: {Bool.not(lp) || ul == True{} : Bool},

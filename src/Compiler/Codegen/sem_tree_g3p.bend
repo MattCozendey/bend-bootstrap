@@ -707,7 +707,6 @@ def tg3p.pre_mk(+x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +ctx: Cg.Cg.Ctx, +nr
       K.bool.and_i(p1 && p2 && p3, p4,
         K.bool.and_i(p1 && p2, p3, K.bool.and_i(p1, p2, h1, hss), hnp), hlv), hnm), hsg), hsr)
 
-
 # the rest of a node's Pre across the set
 def tg3p.agree_set(+x: Hp.Cx, s: Cr.Cir.State, +k: Nat, +w: U32,
   +h: {I.ImgOK.agree(x, Lg.St.cells(s), Lg.St.cells(s)) == True{} : Bool}) ->
@@ -844,14 +843,6 @@ def tg3p.or_map(b1: Bool, +b2: Bool, e1: Bool, +e2: Bool, f: {b1 == True{} : Boo
       K.bool.or_l(b2, e2, f({==}))
     case False{}:
       K.bool.or_r(b2, e2, g(h))
-
-def tg3p.or_mono(b1: Bool, +b2: Bool, +e: Bool, f: {b1 == True{} : Bool} -> {b2 == True{} : Bool},
-  +h: {b1 || e == True{} : Bool}) -> {b2 || e == True{} : Bool}:
-  match b1:
-    case True{}:
-      K.bool.or_l(b2, e, f({==}))
-    case False{}:
-      K.bool.or_r(b2, e, h)
 
 # one scrutinee's ScRt1 across a set of k >= nr
 def tg3p.scrt1_set(st: Cr.Cir.State, s: Cg.Cg.Scrut, +q: Bk.Quan, +v: Bk.Term, +x: Hp.Cx, +meta: Mc.Img.Trie,
@@ -1083,22 +1074,6 @@ def tg3p.rtor_set(s: Cr.Cir.State, rs: List<&2, Hp.Rt>, +c: U32, +c1: U32, +t: B
           in1 = tg3p.rtin_set(s, SBR.sbr.Rts(), c, k, w, bb)
           Inr{Inr{(%Equal.sym(U32, c1, c, ec) : SE.se.RtIn(SBR.sbr.Rts(), Lg.St.set(s, k, w), _); in1)}}
 
-# V7e: a cell that holds a Tup is not LU, so its ScRt1 disjunction gives RtInB
-def tg3p.rt_cell(b: Bool, +rs: List<&2, Hp.Rt>, +st: Cr.Cir.State, +c: U32, +v: Bk.Term,
-  +x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +L: List<&2, U32>, +rsH: List<&2, Hp.Rt>, +sp: U32, +fs: List<&2, A.AF>,
-  +hh: {SS.CgH(x, meta, nregs, st, L, rsH, sp, fs, []) == True{} : Bool},
-  +hv: {SS.V.held.at(x, meta, st, c, 0n, v) == True{} : Bool},
-  +qt: Bk.Quan, +a: Bk.Term, +bb: Bk.Term, +ev: {v == Bk.Term.Tup{qt, a, bb} : Bk.Term},
-  +eb: {b == STM.stm.RtInB(rs, st, c) : Bool},
-  +h: {b || U32.is_eq(c, Mc.I.lab(Mc.N.unit())) == True{} : Bool}) -> {STM.stm.RtInB(rs, st, c) == True{} : Bool}:
-  match b:
-    case True{}:
-      Equal.sym(Bool, True{}, STM.stm.RtInB(rs, st, c), eb)
-    case False{}:
-      +e2 = STM.stm.lu_term(x, meta, nregs, st, L, rsH, sp, fs, c, v, hh, h, hv)
-      STM.stm.tup_lab(qt, a, bb, Pg.Program.name.unit(), {STM.stm.RtInB(rs, st, c) == True{} : Bool},
-        Equal.trans(Bk.Term, Bk.Term.Tup{qt, a, bb}, v, Bk.Term.Lab{Pg.Program.name.unit()}, Equal.sym(Bk.Term, v, Bk.Term.Tup{qt, a, bb}, ev), e2))
-
 def tg3p.er_set(es: List<&2, SS.EnvItem>, +x: Hp.Cx, +meta: Mc.Img.Trie, +ar: Nat, +nr: Nat,
   st: Cr.Cir.State, +L: List<&2, U32>, +rs: List<&2, Hp.Rt>, +k: Nat, +w: U32,
   +ha: {Nat.is_le(Cg.Cg.r.first(ar), nr) == True{} : Bool},
@@ -1231,7 +1206,6 @@ def tg3p.sh(ss: List<&2, STM.STM.Sc>, +s: Cg.Cg.Scrut, +scruts: List<&2, Cg.Cg.S
       +e3 = Equal.cong(Cg.Cg.Scrut, List<&2, STM.STM.Sc>, z => Con{STM.STM.Sc{z, q2, v}, ss2}, s1, s, e1)
       (q2, (v, (ss2, (e3, e2))))
 
-
 # a cell in L or in the image is a cell of the state
 def tg3p.in_is_cell(+x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +st: Cr.Cir.State, +L: List<&2, U32>,
   +rs: List<&2, Hp.Rt>, +sp: U32, +fs: List<&2, A.AF>, +c: U32,
@@ -1333,7 +1307,6 @@ def tg3p.stk_none(+ds: List<&2, Bk.Def>, +sk: List<&2, Word(8n)>, +n: List<&2, W
       +hv = STE.ste.ct_vals(ds, sk, p_args, qm, hamm)
       tg3p.stuck_of(ds, sk, n, T, sbody, o, p_args, hg, hv, El.Eval.walk(sbody, Nil{}, p_args), {==}, r)
 
-
 def tg3p.lvo_prj(es: List<&2, SS.EnvItem>, +b: Bk.Term, +d: Nat) ->
   {SS.LiveVarsOk(es, Bk.Term.Prj{b}, d) == SS.LiveVarsOk(es, b, d) : Bool}:
   match es:
@@ -1342,13 +1315,6 @@ def tg3p.lvo_prj(es: List<&2, SS.EnvItem>, +b: Bk.Term, +d: Nat) ->
     case Con{SS.EnvItem{_, live, _}, +rest}:
       Equal.cong(Bool, Bool, z => (live || Bool.not(Cg.Cg.free_in(b, d))) && z,
         SS.LiveVarsOk(rest, Bk.Term.Prj{b}, 1n+d), SS.LiveVarsOk(rest, b, 1n+d), tg3p.lvo_prj(rest, b, 1n+d))
-
-def tg3p.sg_or(a: Bool, +b: Bool, +h: {a || (a || b) == True{} : Bool}) -> {a || b == True{} : Bool}:
-  match a:
-    case True{}:
-      {==}
-    case False{}:
-      h
 
 def tg3p.sg_or2(a: Bool, +b: Bool, +c: Bool, +h: {(a || (a || b)) || c == True{} : Bool}) -> {(a || b) || c == True{} : Bool}:
   match a:
@@ -1970,7 +1936,6 @@ def tg3p.then_kids(st: Cr.Cir.State,
       ST.st.exec.seq(x, bd, funcs, Mc.M.set(nr, Mc.M.f(2n, Mc.M.g(r))), Cr.Cir.Stmt.seq{set2, Cr.Cir.Stmt.seq{sb, nop}}, S, Q,
         ST.st.exec.set(x, bd, funcs, nr, Mc.M.f(2n, Mc.M.g(r)), S, c2,
           s => SS.Exec(x, bd, funcs, Cr.Cir.Stmt.seq{set2, Cr.Cir.Stmt.seq{sb, nop}}, s, Q), ev2, hltS, E1))
-
 
 # ERoom is a Bool fact (or Unit): use it twice
 def tg3p.er_dup(+L: List<&2, U32>, +t: Bk.Term, bd: SS.Bound, h: SS.ERoom(L, t, bd), -G: Type,

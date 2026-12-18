@@ -84,16 +84,6 @@ def sloc.len(in_func: Bool, +base: U32, +a: U32, +n: U32, +on: U32, +R: Nat, +rg
       (_, (hl, _)) = h
       hl
 
-def sloc.base(in_func: Bool, +base: U32, +a: U32, +n: U32, +on: U32, +R: Nat, +rg: List<&2, U32>, +loc: List<&2, U32>,
-  h: StmtLoc(in_func, base, a, n, on, R, rg, loc)) -> {base == Bool.pick(U32, in_func, 0, 8) : U32}:
-  match in_func:
-    case False{}:
-      (eb, _) = h
-      eb
-    case True{}:
-      (eb, _) = h
-      eb
-
 # OOM configuration reached upon out-of-memory inside run or a helper function
 def OomStep(in_func: Bool, +oom: List<&2, U32>, +callers: List<&2, Wa.Wasm.Frame>, +mm: Wa.Wasm.Memory) -> S.MStep:
   match in_func:
@@ -434,27 +424,6 @@ def gpost.nobr.wrap(o: Cr.Cir.Out, +fu: Nat, +ts: List<&2, Wa.Wasm.Type>, +fns: 
         Q.Cfg(Xi, lsi, res, [], loci, callers, Wa.Wasm.Memory{pgi, lmi, gs, mi}),
         OomStep(in_func, oom, callers, mm), e0, eq))))))}
 
-def gpost.pre(o: Cr.Cir.Out, +fu: Nat, +ts: List<&2, Wa.Wasm.Type>, +fns: List<&2, Wa.Wasm.Func>,
-  +in_func: Bool, +can_oom: Bool, +base: U32, +oom: List<&2, U32>, +res: Nat, +R: Nat,
-  +X: List<&2, Wa.Wasm.Instr>, +ls: List<&2, Wa.Wasm.Label>, +K: List<&2, Wa.Wasm.Instr>, +ls1: List<&2, Wa.Wasm.Label>,
-  +a: U32, +n: U32, +loc: List<&2, U32>, +callers: List<&2, Wa.Wasm.Frame>,
-  +pg: U32, +lm: U32, +gs: List<&2, Bool>, +m: Wa.Wasm.Bytes, +P: Nat, +G: Nat,
-  +Xi: List<&2, Wa.Wasm.Instr>, +loci: List<&2, U32>, +pgi: U32, +lmi: U32, +mi: Wa.Wasm.Bytes, +N0: Nat,
-  +e0: {S.msteps(N0, ts, fns, Q.Cfg(X, ls, res, [], loc, callers, Wa.Wasm.Memory{pg, lm, gs, m})) ==
-    Q.Cfg(Xi, ls, res, [], loci, callers, Wa.Wasm.Memory{pgi, lmi, gs, mi}) : S.MStep},
-  +fui: Nat, hf: N.Le(fu, Nat.add(N0, fui)),
-  p: GPost(o, fui, ts, fns, in_func, can_oom, base, oom, res, R, Xi, ls, K, ls1, a, n, loci, callers, pgi, lmi, gs, mi, P, G)) ->
-  GPost(o, fu, ts, fns, in_func, can_oom, base, oom, res, R, X, ls, K, ls1, a, n, loc, callers, pg, lm, gs, m, P, G):
-  match p:
-    case Inl{(+k, r)}:
-      Inl{(k, post.pre.to(o, fu, ts, fns, in_func, base, oom, res, R, X, ls, K, ls1, a, n, loc, callers, pg, lm, gs, gs, S.Drop(k, gs), m, P, G,
-        Xi, loci, pgi, lmi, mi, N0, e0, fui, hf, r))}
-    case Inr{(hco, (+N2, (+mm, (+k, (hg, eq)))))}:
-      Inr{(hco, (Nat.add(N0, N2), (mm, (k, (hg, S.steps.then(N0, N2, ts, fns,
-        Q.Cfg(X, ls, res, [], loc, callers, Wa.Wasm.Memory{pg, lm, gs, m}),
-        Q.Cfg(Xi, ls, res, [], loci, callers, Wa.Wasm.Memory{pgi, lmi, gs, mi}),
-        OomStep(in_func, oom, callers, mm), e0, eq))))))}
-
 def gpost.then.next(more: Cr.Cir.State -> Cr.Cir.Out, +fu: Nat, +ts: List<&2, Wa.Wasm.Type>, +fns: List<&2, Wa.Wasm.Func>,
   +in_func: Bool, +can_oom: Bool, +base: U32, +oom: List<&2, U32>, +res: Nat, +R: Nat,
   +X: List<&2, Wa.Wasm.Instr>, +ls: List<&2, Wa.Wasm.Label>, +K1: List<&2, Wa.Wasm.Instr>,
@@ -530,71 +499,6 @@ def gpost.then(o1: Cr.Cir.Out, more: Cr.Cir.State -> Cr.Cir.Out, +fu: Nat, +ts: 
       match p:
         case Inl{(k1, r1)}: Inl{(k1, r1)}
         case Inr{q}: Inr{q}
-
-def spost.le(o: Cr.Cir.Out, +fu1: Nat, +fu2: Nat, +ts: List<&2, Wa.Wasm.Type>, +fns: List<&2, Wa.Wasm.Func>,
-  +in_func: Bool, +base: U32, +oom: List<&2, U32>, +res: Nat, +R: Nat,
-  +X: List<&2, Wa.Wasm.Instr>, +ls: List<&2, Wa.Wasm.Label>, +K: List<&2, Wa.Wasm.Instr>, +ls1: List<&2, Wa.Wasm.Label>,
-  +a: U32, +n: U32, +loc: List<&2, U32>, +callers: List<&2, Wa.Wasm.Frame>,
-  +pg: U32, +lm: U32, +gs: List<&2, Bool>, +gs2: List<&2, Bool>, +m: Wa.Wasm.Bytes, +P: Nat, +G: Nat, h: N.Le(fu2, fu1),
-  p: SPost.to(o, fu1, ts, fns, in_func, base, oom, res, R, X, ls, K, ls1, a, n, loc, callers, pg, lm, gs, gs2, m, P, G)) ->
-  SPost.to(o, fu2, ts, fns, in_func, base, oom, res, R, X, ls, K, ls1, a, n, loc, callers, pg, lm, gs, gs2, m, P, G):
-  match o:
-    case Cr.Cir.Out.next{st2}:
-      match st2:
-        case Cr.Cir.State{_, _, _, _, _, _, _, _, _, _, _}: p
-    case Cr.Cir.Out.br{_, st2}:
-      match st2:
-        case Cr.Cir.State{_, _, _, _, _, _, _, _, _, _, _}: p
-    case Cr.Cir.Out.halt{_, st2}:
-      match st2:
-        case Cr.Cir.State{_, _, _, _, _, _, _, _, _, _, _}: p
-    case Cr.Cir.Out.out_of_memory{}:
-      p
-    case Cr.Cir.Out.trap{}:
-      p
-    case Cr.Cir.Out.not_done{}:
-      S.next.mono(fu1, fu2, ts, fns, Q.Cfg(X, ls, res, [], loc, callers, Wa.Wasm.Memory{pg, lm, gs, m}), h, p)
-
-def gpost.le(o: Cr.Cir.Out, +fu1: Nat, +fu2: Nat, +ts: List<&2, Wa.Wasm.Type>, +fns: List<&2, Wa.Wasm.Func>,
-  +in_func: Bool, +can_oom: Bool, +base: U32, +oom: List<&2, U32>, +res: Nat, +R: Nat,
-  +X: List<&2, Wa.Wasm.Instr>, +ls: List<&2, Wa.Wasm.Label>, +K: List<&2, Wa.Wasm.Instr>, +ls1: List<&2, Wa.Wasm.Label>,
-  +a: U32, +n: U32, +loc: List<&2, U32>, +callers: List<&2, Wa.Wasm.Frame>,
-  +pg: U32, +lm: U32, +gs: List<&2, Bool>, +m: Wa.Wasm.Bytes, +P: Nat, +G: Nat, h: N.Le(fu2, fu1),
-  p: GPost(o, fu1, ts, fns, in_func, can_oom, base, oom, res, R, X, ls, K, ls1, a, n, loc, callers, pg, lm, gs, m, P, G)) ->
-  GPost(o, fu2, ts, fns, in_func, can_oom, base, oom, res, R, X, ls, K, ls1, a, n, loc, callers, pg, lm, gs, m, P, G):
-  match p:
-    case Inl{(+k, r)}:
-      Inl{(k, spost.le(o, fu1, fu2, ts, fns, in_func, base, oom, res, R, X, ls, K, ls1, a, n, loc, callers, pg, lm, gs, S.Drop(k, gs), m, P, G, h, r))}
-    case Inr{q}:
-      Inr{q}
-
-def spost.nobr(o: Cr.Cir.Out, +fu: Nat, +ts: List<&2, Wa.Wasm.Type>, +fns: List<&2, Wa.Wasm.Func>,
-  +in_func: Bool, +base: U32, +oom: List<&2, U32>, +res: Nat, +R: Nat,
-  +X: List<&2, Wa.Wasm.Instr>, +ls: List<&2, Wa.Wasm.Label>, +K: List<&2, Wa.Wasm.Instr>, +ls1: List<&2, Wa.Wasm.Label>,
-  +a: U32, +n: U32, +loc: List<&2, U32>, +callers: List<&2, Wa.Wasm.Frame>,
-  +pg: U32, +lm: U32, +gs: List<&2, Bool>, +gs2: List<&2, Bool>, +m: Wa.Wasm.Bytes, +P: Nat, +G: Nat,
-  p: SPost.to(o, fu, ts, fns, in_func, base, oom, res, R, X, ls, K, ls1, a, n, loc, callers, pg, lm, gs, gs2, m, P, G)) ->
-  SPost.to(Cr.Cir.exec.no_br(o), fu, ts, fns, in_func, base, oom, res, R, X, ls, K, ls1, a, n, loc, callers, pg, lm, gs, gs2, m, P, G):
-  match o:
-    case Cr.Cir.Out.next{_}: p
-    case Cr.Cir.Out.br{_, _}: Unit{}
-    case Cr.Cir.Out.halt{_, _}: p
-    case Cr.Cir.Out.out_of_memory{}: p
-    case Cr.Cir.Out.trap{}: Unit{}
-    case Cr.Cir.Out.not_done{}: p
-
-def gpost.nobr(o: Cr.Cir.Out, +fu: Nat, +ts: List<&2, Wa.Wasm.Type>, +fns: List<&2, Wa.Wasm.Func>,
-  +in_func: Bool, +can_oom: Bool, +base: U32, +oom: List<&2, U32>, +res: Nat, +R: Nat,
-  +X: List<&2, Wa.Wasm.Instr>, +ls: List<&2, Wa.Wasm.Label>, +K: List<&2, Wa.Wasm.Instr>, +ls1: List<&2, Wa.Wasm.Label>,
-  +a: U32, +n: U32, +loc: List<&2, U32>, +callers: List<&2, Wa.Wasm.Frame>,
-  +pg: U32, +lm: U32, +gs: List<&2, Bool>, +m: Wa.Wasm.Bytes, +P: Nat, +G: Nat,
-  p: GPost(o, fu, ts, fns, in_func, can_oom, base, oom, res, R, X, ls, K, ls1, a, n, loc, callers, pg, lm, gs, m, P, G)) ->
-  GPost(Cr.Cir.exec.no_br(o), fu, ts, fns, in_func, can_oom, base, oom, res, R, X, ls, K, ls1, a, n, loc, callers, pg, lm, gs, m, P, G):
-  match p:
-    case Inl{(+k, r)}:
-      Inl{(k, spost.nobr(o, fu, ts, fns, in_func, base, oom, res, R, X, ls, K, ls1, a, n, loc, callers, pg, lm, gs, S.Drop(k, gs), m, P, G, r))}
-    case Inr{q}:
-      Inr{q}
 
 # Expression well-formedness bridge & register set helpers
 # --------------------------------------------------------

@@ -233,10 +233,6 @@ def stm.is_tup(t: Bk.Term) -> Bool:
     case _:
       False{}
 
-def stm.tup_lab(+q: Bk.Quan, +a: Bk.Term, +b: Bk.Term, +k: List<&2, Word(8n)>, -G: Type,
-  e: {Bk.Term.Tup{q, a, b} == Bk.Term.Lab{k} : Bk.Term}) -> G:
-  K.bool.ff(G, Equal.sym(Bool, True{}, False{}, Equal.cong(Bk.Term, Bool, t => stm.is_tup(t), Bk.Term.Tup{q, a, b}, Bk.Term.Lab{k}, e)))
-
 # V7f: a cell that holds a Tup is not LU, so the ScRt1 cell disjunction gives RtInB of the roots or of the bit roots
 def stm.rtinb_tup2.f(u: Bool, +rs: List<&2, Hp.Rt>, +st: Cr.Cir.State, +c: U32, +v: Bk.Term,
   +x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +L: List<&2, U32>, +rsH: List<&2, Hp.Rt>, +sp: U32, +fs: List<&2, A.AF>,

@@ -1,6 +1,5 @@
 # compiler: name_is_eq: the partial path (ppn.p1p34) and the loop of M.prim2 (ppn.loop)
 
-
 import Base
 import ../../../Shared/shared.bend as Sd
 import ../../../Book/impl.bend as Bk
@@ -45,9 +44,6 @@ import ../../Codegen/sem_inline_prims.bend as IPr
 import ../routines/out.bend as RO
 import ../../Codegen/sem_tree.bend as ST
 import ./prim_paths.bend as PP
-
-def ppn.file() -> Unit:
-  Unit{}
 
 # Section 1 (the partial application, ppn.p1p34 and its helpers) now lives in prim_paths.bend.
 
@@ -97,26 +93,6 @@ def ppn.body() -> Cr.Cir.Stmt:
 # the while of M.prim2's name_is_eq block, as impl.bend writes it
 def ppn.while() -> Cr.Cir.Stmt:
   Mc.M.while(ppn.cnd(), ppn.body())
-
-# M.prim2's while is ppn.while (a check that the copy is exact)
-def ppn.while_eq() -> {Mc.M.while(Mc.M.or(Mc.M.eq(Mc.M.g(Mc.R.t3()), Mc.M.c(1)), Mc.M.eq(Mc.M.g(Mc.R.t3()), Mc.M.c(4))),
-        Mc.M.if(Mc.M.and(Mc.M.eq(Mc.M.tag(Mc.M.g(Mc.R.t1())), Mc.M.c(Mc.T.con())), Mc.M.eq(Mc.M.tag(Mc.M.g(Mc.R.t2())), Mc.M.c(Mc.T.con()))), Mc.M.do([
-          Mc.M.set(Mc.R.k(), Mc.M.f(2n, Mc.M.g(Mc.R.t1()))),
-          Mc.M.set(Mc.R.t4(), Mc.M.f(2n, Mc.M.g(Mc.R.t2()))),
-          Mc.M.if(Mc.M.and(Mc.M.and(Mc.M.eq(Mc.M.tag(Mc.M.g(Mc.R.k())), Mc.M.c(Mc.T.word())), Mc.M.eq(Mc.M.f(2n, Mc.M.g(Mc.R.k())), Mc.M.c(8))),
-            Mc.M.and(Mc.M.eq(Mc.M.tag(Mc.M.g(Mc.R.t4())), Mc.M.c(Mc.T.word())), Mc.M.eq(Mc.M.f(2n, Mc.M.g(Mc.R.t4())), Mc.M.c(8)))), Mc.M.do([
-            Mc.M.when(Mc.M.ne(Mc.M.f(3n, Mc.M.g(Mc.R.k())), Mc.M.f(3n, Mc.M.g(Mc.R.t4()))),
-              Mc.M.set(Mc.R.t3(), Mc.M.c(4))),
-            Mc.M.set(Mc.R.t1(), Mc.M.f(3n, Mc.M.g(Mc.R.t1()))),
-            Mc.M.set(Mc.R.t2(), Mc.M.f(3n, Mc.M.g(Mc.R.t2())))]),
-            Mc.M.set(Mc.R.t3(), Mc.M.c(0)))]),
-        Mc.M.if(Mc.M.and(Mc.M.eq(Mc.M.g(Mc.R.t1()), Mc.M.c(Mc.I.nil())), Mc.M.eq(Mc.M.g(Mc.R.t2()), Mc.M.c(Mc.I.nil()))),
-          Mc.M.set(Mc.R.t3(), Mc.M.pick(Mc.M.eq(Mc.M.g(Mc.R.t3()), Mc.M.c(1)), Mc.M.c(3), Mc.M.c(2))),
-        Mc.M.if(Mc.M.or(Mc.M.and(Mc.M.eq(Mc.M.g(Mc.R.t1()), Mc.M.c(Mc.I.nil())), Mc.M.eq(Mc.M.tag(Mc.M.g(Mc.R.t2())), Mc.M.c(Mc.T.con()))),
-          Mc.M.and(Mc.M.eq(Mc.M.tag(Mc.M.g(Mc.R.t1())), Mc.M.c(Mc.T.con())), Mc.M.eq(Mc.M.g(Mc.R.t2()), Mc.M.c(Mc.I.nil())))),
-          Mc.M.set(Mc.R.t3(), Mc.M.c(2)),
-          Mc.M.set(Mc.R.t3(), Mc.M.c(0)))))) == ppn.while() : Cr.Cir.Stmt}:
-  {==}
 
 # the bounds that Lg.St.is_cell reads
 def ppn.Ifn(+s: Cr.Cir.State) -> List<&2, U32>:
@@ -192,13 +168,6 @@ def ppn.not_t(b: Bool, +h: {Bool.not(b) == True{} : Bool}) -> {b == False{} : Bo
     case False{}:
       {==}
 
-def ppn.not_f(b: Bool, +h: {Bool.not(b) == False{} : Bool}) -> {b == True{} : Bool}:
-  match b:
-    case True{}:
-      {==}
-    case False{}:
-      K.bool.ff({False{} == True{} : Bool}, Equal.sym(Bool, True{}, False{}, h))
-
 def ppn.pk_t0(fl: Bool) -> {Bool.pick(U32, fl, 1, 4) == Bool.pick(U32, Bool.and(fl, True{}), 1, 4) : U32}:
   match fl:
     case True{}:
@@ -212,16 +181,6 @@ def ppn.pk_f0(fl: Bool) -> {4 == Bool.pick(U32, Bool.and(fl, False{}), 1, 4) : U
       {==}
     case False{}:
       {==}
-
-def ppn.pk_t(+fl: Bool, +be: Bool, +h: {be == True{} : Bool}) ->
-  {Bool.pick(U32, fl, 1, 4) == Bool.pick(U32, Bool.and(fl, be), 1, 4) : U32}:
-  %Equal.sym(Bool, be, True{}, h) : {Bool.pick(U32, fl, 1, 4) == Bool.pick(U32, Bool.and(fl, _), 1, 4) : U32}
-  ppn.pk_t0(fl)
-
-def ppn.pk_f(+fl: Bool, +be: Bool, +h: {be == False{} : Bool}) ->
-  {4 == Bool.pick(U32, Bool.and(fl, be), 1, 4) : U32}:
-  %Equal.sym(Bool, be, False{}, h) : {4 == Bool.pick(U32, Bool.and(fl, _), 1, 4) : U32}
-  ppn.pk_f0(fl)
 
 def ppn.and_assoc(a: Bool, +b: Bool, +c: Bool) -> {Bool.and(Bool.and(a, b), c) == Bool.and(a, Bool.and(b, c)) : Bool}:
   match a:

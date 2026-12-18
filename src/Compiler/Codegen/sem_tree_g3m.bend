@@ -349,18 +349,6 @@ def tg3m.ev_tag(
 # 2b. The tuple-and-label path (tg3m.tup)
 # =============================================================================
 
-# the head's Pre conjunct of value facts, cut to the head cell's value
-def tg3m.hv0(lv: Bool, v0: Bool, +v2: Bool, +e: Bool, +h: {(lv && (v0 && v2)) || e == True{} : Bool}) -> {v0 || e == True{} : Bool}:
-  match lv v0:
-    case True{} True{}:
-      {==}
-    case True{} False{}:
-      h
-    case False{} True{}:
-      {==}
-    case False{} False{}:
-      h
-
 # pick the then branch of an if on one Bool
 def tg3m.sel1(b: Bool, -P: Cr.Cir.Stmt -> Type, +e: Cr.Cir.Stmt, +t: Cr.Cir.Stmt,
   ht: {b == True{} : Bool} -> P(t), he: P(e)) ->

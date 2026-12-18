@@ -809,12 +809,6 @@ def cg.res.some(+ds: List<&2, Bk.Def>, r: Maybe<Bk.Term>, +o: List<&2, Word(8n)>
     case Some{+v}:
       (v, ({==}, cg.res.vals(ds, v, o, e)))
 
-def cg.res.stops(+ds: List<&2, Bk.Def>, +v: Bk.Term, +o: List<&2, Word(8n)>,
-  e: {Pg.Program.result(ds, Some{v}) == Some{o} : Maybe<&2, List<&2, Word(8n)>>}) ->
-  {C.CStep(ds, v) == None{} : Maybe<Bk.Term>}:
-  Equal.cong(Maybe<Bk.Term>, Maybe<Bk.Term>, z => C.Canon.opt(z), El.Eval.step(ds, v), None{},
-    Me.eval.stops(ds, v, cg.res.vals(ds, v, o, e)))
-
 def cg.nat.cmp3(a: Nat, b: Nat, -G: Type,
   on_lt: @+d: Nat -> @+e: {Nat.add(a, 1n+d) == b : Nat} -> G,
   on_eq: @+e: {a == b : Nat} -> G,
@@ -1556,50 +1550,6 @@ def cg.rnd.halt(+x: Hp.Cx, +s: A.AS, +k: U32, +st2: Cr.Cir.State, h: Mv.HaltM(x,
       cg.name.bang(out => (A.AO.ok_multi(Hp.Cx.ds(x), s, A.AO.halt{k, out}) & {Mv.Halt.is(A.AO.halt{k, out}, k, st2) == True{} : Bool}) ->
         CgHR(Hp.Cx.ds(x), A.AS.term(s), k, st2), out0, out => p2 => cg.rnd.halt.p2(Hp.Cx.ds(x), s, k, st2, out, p2))(p1)
 
-# a Tot.with run seen at any fuel p
-def cg.rnd.nd(-o: Cr.Cir.Out, +d: {Lg.Out.done(o) == True{} : Bool}, e: {o == Cr.Cir.Out.not_done{} : Cr.Cir.Out}) -> Empty:
-  K.bool.ff(Empty, (%e : {Lg.Out.done(_) == True{} : Bool}; d))
-
-def cg.rnd.out.of(r: Cr.Cir.Out, +lim: Nat, +b: Nat, -Q: Cr.Cir.State -> Type, -H: U32 -> Cr.Cir.State -> Type,
-  h: Or({r == Cr.Cir.Out.not_done{} : Cr.Cir.Out}, Lg.Ok(r, lim, b, Q, H))) -> CgRoundOut(r, Q, H):
-  match r:
-    case Cr.Cir.Out.not_done{}:
-      Unit{}
-    case Cr.Cir.Out.out_of_memory{}:
-      Unit{}
-    case Cr.Cir.Out.next{+u}:
-      match h:
-        case Inl{ez}:
-          Empty.absurd(Q(u), cg.rnd.nd(Cr.Cir.Out.next{u}, {==}, ez))
-        case Inr{ok}:
-          ok
-    case Cr.Cir.Out.halt{+k, +st2}:
-      match h:
-        case Inl{ez}:
-          Empty.absurd(H(k, st2), cg.rnd.nd(Cr.Cir.Out.halt{k, st2}, {==}, ez))
-        case Inr{ok}:
-          ok
-    case Cr.Cir.Out.br{+d, +st2}:
-      match h:
-        case Inl{ez}:
-          cg.rnd.nd(Cr.Cir.Out.br{d, st2}, {==}, ez)
-        case Inr{ok}:
-          ok
-    case Cr.Cir.Out.trap{}:
-      match h:
-        case Inl{ez}:
-          cg.rnd.nd(Cr.Cir.Out.trap{}, {==}, ez)
-        case Inr{ok}:
-          ok
-
-def cg.rnd.out(+p: Nat, +funcs: List<&2, Cr.Cir.Func>, +s: Cr.Cir.Stmt, +st: Cr.Cir.State, +b: Nat,
-  -Q: Cr.Cir.State -> Type, -H: U32 -> Cr.Cir.State -> Type,
-  t: Lg.Tot.with(funcs, s, st, b, Q, H)) -> CgRoundOut(Cr.Cir.exec.with(p, funcs, s, st), Q, H):
-  match t:
-    case Tuple{+f, ok}:
-      cg.rnd.out.of(Cr.Cir.exec.go(p, funcs, False{}, s, st), Lg.Lim(st), b, Q, H,
-        LgP.lg.tot.any_go(Cr.Cir.exec.go(p, funcs, False{}, s, st), f, p, funcs, False{}, s, st, b, Q, H, {==}, ok))
-
 # The VM round law on the codegen state
 def cg.round.vm(
   +x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>,
@@ -1839,51 +1789,6 @@ def cg.need.lim(
   big: {Nat.is_le(Pg.Program.need(p, i, n), Pg.Program.memory(m)) == True{} : Bool}
 ) -> {Nat.is_le(Pg.Program.need(p, i, n), Lg.Lim(CgSt0(CgCells(ds), first, k, pg, lim, i))) == True{} : Bool}:
   Me.need.lim(p, ds, i, m, k, len, pg, lim, first, n, cg.start.of(ds, i, m, k, len, pg, lim, first, hs), big)
-
-# Extract Lg.St.first(st) == Hp.Cx.fi(x) from CgMInv
-def cg.fix.first(+x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +st: Cr.Cir.State,
-  h: {SS.Fix(x, meta, nregs, st) == True{} : Bool}) -> {Lg.St.first(st) == Hp.Cx.fi(x) : U32}:
-  +c1 = SS.ImgOK(x, meta, Lg.St.cells(st))
-  +c2 = U32.is_eq(Hp.Cx.im(x), Lg.St.image(st))
-  +c3 = U32.is_eq(Hp.Cx.fi(x), Lg.St.first(st))
-  +c4 = U32.is_lt(Hp.Cx.im(x), Hp.Cx.fi(x))
-  +c5 = U32.is_le(Hp.Cx.fi(x), Lg.St.next(st))
-  +c6 = U32.is_le(Lg.St.next(st), 268435456)
-  +c7 = Nat.is_le(nregs, Lg.St.nregs(st))
-  +c8 = U32.is_zero(Lg.St.outn(st))
-  +c9 = Hp.V.no_out(Lg.St.out(st))
-  +c10 = U32.is_zero(Lg.St.free(st)) || Cr.Cir.is_cell(Lg.St.free(st), Lg.St.image(st), Lg.St.first(st), Lg.St.next(st))
-  +h1 = K.bool.and_l(c1 && c2 && c3 && c4 && c5 && c6 && c7 && c8 && c9, c10, h)
-  +h2 = K.bool.and_l(c1 && c2 && c3 && c4 && c5 && c6 && c7 && c8, c9, h1)
-  +h3 = K.bool.and_l(c1 && c2 && c3 && c4 && c5 && c6 && c7, c8, h2)
-  +h4 = K.bool.and_l(c1 && c2 && c3 && c4 && c5 && c6, c7, h3)
-  +h5 = K.bool.and_l(c1 && c2 && c3 && c4 && c5, c6, h4)
-  +h6 = K.bool.and_l(c1 && c2 && c3 && c4, c5, h5)
-  +h7 = K.bool.and_l(c1 && c2 && c3, c4, h6)
-  Equal.sym(U32, Hp.Cx.fi(x), Lg.St.first(st), SB.U32.eq(Hp.Cx.fi(x), Lg.St.first(st), K.bool.and_r(c1 && c2, c3, h7)))
-
-def cg.minv.first(+x: Hp.Cx, +meta: Mc.Img.Trie, +st: Cr.Cir.State, s: A.AS,
-  iv: {CgMInv(x, meta, st, s) == True{} : Bool}) -> {Lg.St.first(st) == Hp.Cx.fi(x) : U32}:
-  match s:
-    case A.AS{+ret, +t, +fs}:
-      +L = Hp.V.Live(st)
-      +rs = {[Hp.Rt{Lg.St.reg(st, Mc.R.focus()), 0n, t}] : List<&2, Hp.Rt>}
-      +sp = Lg.St.reg(st, Mc.R.sp())
-      +hh = K.bool.and_r(R.MInv.mode(st, ret), SS.CgH(x, meta, Mc.Mach.regs(), st, L, rs, sp, fs, []), iv)
-      +c1 = SS.Room(x, meta, Mc.Mach.regs(), st, L)
-      +c2 = Hp.Cnt(Lg.St.cells(st), L, rs)
-      +c3 = Hp.Clo(x, st, L)
-      +c4 = SS.Rts(rs, x, meta, st)
-      +c5 = SS.Frs(fs, x, meta, st, sp)
-      +c6 = SS.Chs([], x, meta, st)
-      +c7 = SS.Cov(x, st, L, rs, sp, fs, [])
-      +h1 = K.bool.and_l(c1 && c2 && c3 && c4 && c5 && c6, c7, hh)
-      +h2 = K.bool.and_l(c1 && c2 && c3 && c4 && c5, c6, h1)
-      +h3 = K.bool.and_l(c1 && c2 && c3 && c4, c5, h2)
-      +h4 = K.bool.and_l(c1 && c2 && c3, c4, h3)
-      +h5 = K.bool.and_l(c1 && c2, c3, h4)
-      +hrm = K.bool.and_l(c1, c2, h5)
-      cg.fix.first(x, meta, Mc.Mach.regs(), st, K.bool.and_r(Hp.Part(x, st, L), SS.Fix(x, meta, Mc.Mach.regs(), st), hrm))
 
 def cg.vminv.first(+x: Hp.Cx, +st: Cr.Cir.State, s: A.AS,
   iv: {R.MInv(x, st, s) == True{} : Bool}) -> {Lg.St.first(st) == Hp.Cx.fi(x) : U32}:

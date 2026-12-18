@@ -520,78 +520,6 @@ def tg2.imp_sgx_m(eh: Bool, em: Bool, sh: Bool, sm: Bool, l: Bool) ->
     case False{} False{} False{} False{} False{}:
       {==}
 
-def tg2.imp_sg_h(eh: Bool, em: Bool, sh: Bool, sm: Bool) ->
-  {Bool.or(Bool.not((eh && em) || ((eh || sh) && (em || sm))), eh || sh) == True{} : Bool}:
-  match eh em sh sm:
-    case True{} True{} True{} True{}:
-      {==}
-    case True{} True{} True{} False{}:
-      {==}
-    case True{} True{} False{} True{}:
-      {==}
-    case True{} True{} False{} False{}:
-      {==}
-    case True{} False{} True{} True{}:
-      {==}
-    case True{} False{} True{} False{}:
-      {==}
-    case True{} False{} False{} True{}:
-      {==}
-    case True{} False{} False{} False{}:
-      {==}
-    case False{} True{} True{} True{}:
-      {==}
-    case False{} True{} True{} False{}:
-      {==}
-    case False{} True{} False{} True{}:
-      {==}
-    case False{} True{} False{} False{}:
-      {==}
-    case False{} False{} True{} True{}:
-      {==}
-    case False{} False{} True{} False{}:
-      {==}
-    case False{} False{} False{} True{}:
-      {==}
-    case False{} False{} False{} False{}:
-      {==}
-
-def tg2.imp_sg_m(eh: Bool, em: Bool, sh: Bool, sm: Bool) ->
-  {Bool.or(Bool.not((eh && em) || ((eh || sh) && (em || sm))), em || sm) == True{} : Bool}:
-  match eh em sh sm:
-    case True{} True{} True{} True{}:
-      {==}
-    case True{} True{} True{} False{}:
-      {==}
-    case True{} True{} False{} True{}:
-      {==}
-    case True{} True{} False{} False{}:
-      {==}
-    case True{} False{} True{} True{}:
-      {==}
-    case True{} False{} True{} False{}:
-      {==}
-    case True{} False{} False{} True{}:
-      {==}
-    case True{} False{} False{} False{}:
-      {==}
-    case False{} True{} True{} True{}:
-      {==}
-    case False{} True{} True{} False{}:
-      {==}
-    case False{} True{} False{} True{}:
-      {==}
-    case False{} True{} False{} False{}:
-      {==}
-    case False{} False{} True{} True{}:
-      {==}
-    case False{} False{} True{} False{}:
-      {==}
-    case False{} False{} False{} True{}:
-      {==}
-    case False{} False{} False{} False{}:
-      {==}
-
 def tg2.imp_and_r(a: Bool, b: Bool) -> {Bool.or(Bool.not(a && b), b) == True{} : Bool}:
   match a b:
     case True{} True{}:
@@ -1495,15 +1423,6 @@ def tg2.name_eq_iff(+ks: List<&2, List<&2, Word(8n)>>, +i1: U32, +i2: U32,
       +hnf => Equal.trans(Bool, U32.is_eq(i1, i2), False{}, Sd.Name.is_eq(k1, k2), hf,
         Equal.sym(Bool, Sd.Name.is_eq(k1, k2), False{}, hnf))))
 
-def tg2.lab_iff(+x: Hp.Cx, +ids: Mc.Img.Trie, +j: List<&2, Word(8n)>, +k: List<&2, Word(8n)>,
-  +hj: {SE.LabOk(Hp.Cx.ks(x), j) == True{} : Bool},
-  +hk: {SE.LabOk(Hp.Cx.ks(x), k) == True{} : Bool},
-  +hids: {ids == Mc.Img.ids(Hp.Cx.ks(x), 0, Mc.Img.Trie.none{}) : Mc.Img.Trie}) ->
-  {U32.is_eq(Mc.Img.trie.find(ids, j), Mc.Img.trie.find(ids, k)) == Sd.Name.is_eq(j, k) : Bool}:
-  tg2.name_eq_iff(Hp.Cx.ks(x), Mc.Img.trie.find(ids, j), Mc.Img.trie.find(ids, k), j, k,
-    tg2.lab_name(x, ids, j, hj, hids), tg2.lab_id(x, ids, j, hj, hids),
-    tg2.lab_name(x, ids, k, hk, hids), tg2.lab_id(x, ids, k, hk, hids))
-
 # the ids trie of the context, from the kit
 def tg2.hids_op(+x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +m: Cr.Cir.Cells, ctx: Cg.Cg.Ctx,
   o: SX.sx.Op(x, meta, extra, m, ctx)) ->
@@ -1829,8 +1748,6 @@ def tg2.cc_go(
                 (%Equal.sym(Maybe<&2, U32>, Lg.Reg(st, rlid), Some{rg}, ers) :
                   {Cr.Cir.eval.op(Cr.Cir.Op.eq{}, _, Some{aid}) == Some{v} : Maybe<&2, U32>}; {==})
               tg2.cc_br(x, meta, extra, nregs, ctx, sbody, env, scruts, owned, next_p, nr, fx, rlab, rpay, rlid, aid, body, rest, miss, sh, mrh, ulh, sm, mrm, ulm, hh, hm, k, m0, eid, em, j, q1, q2, pay, st, L, es, ss, os, p_args, rs_caller, sp, fs, bd, loop_in, e1, e2, e3, hrl, hrlt, hlab, hp, hal, hpo, nq, {==}, hv, he, hw, hrt, htb, hfr, her)
-
-
 
 # the chain node on the Mat term Mat{k, h0, m0}
 def tg2.cc_mat(

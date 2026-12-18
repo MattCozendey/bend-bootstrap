@@ -94,13 +94,6 @@ def ev.zero_ne0_b(b: Bool) -> {U32.is_zero(Bool.to_u32(Bool.not(b))) == b : Bool
 def ev.zero_ne0(+c: U32) -> {U32.is_zero(Bool.to_u32(U32.is_ne(c, 0))) == U32.is_zero(c) : Bool}:
   ev.zero_ne0_b(U32.is_eq(c, 0))
 
-def ev.zero_not_flag_b(b: Bool) -> {U32.is_zero(Bool.to_u32(U32.is_zero(Bool.to_u32(b)))) == b : Bool}:
-  match b:
-    case True{}:
-      {==}
-    case False{}:
-      {==}
-
 def ev.mb_eq(r: Maybe<&2, U32>, +v: U32, +h: {I.Mb.is(r, v) == True{} : Bool}) -> {r == Some{v} : Maybe<&2, U32>}:
   match r:
     case Some{+u}:
@@ -372,29 +365,13 @@ def ev.set_first(st: Cr.Cir.State, +r: Nat, +v: U32) -> {Lg.St.first(Lg.St.set(s
     case Cr.Cir.State{_, _, _, _, _, _, _, _, _, _, _}:
       {==}
 
-def ev.set_image(st: Cr.Cir.State, +r: Nat, +v: U32) -> {Lg.St.image(Lg.St.set(st, r, v)) == Lg.St.image(st) : U32}:
-  match st:
-    case Cr.Cir.State{_, _, _, _, _, _, _, _, _, _, _}:
-      {==}
-
 def ev.set_stat(st: Cr.Cir.State, +r: Nat, +v: U32) -> {R.Stat(Lg.St.set(st, r, v)) == R.Stat(st) : Nat}:
-  match st:
-    case Cr.Cir.State{_, _, _, _, _, _, _, _, _, _, _}:
-      {==}
-
-def ev.set_mem(st: Cr.Cir.State, +r: Nat, +v: U32) -> {Me.Mem.cells(Lg.St.set(st, r, v)) == Me.Mem.cells(st) : Nat}:
   match st:
     case Cr.Cir.State{_, _, _, _, _, _, _, _, _, _, _}:
       {==}
 
 def ev.set_is_cell(st: Cr.Cir.State, +r: Nat, +v: U32, +i: U32) ->
   {Lg.St.is_cell(Lg.St.set(st, r, v), i) == Lg.St.is_cell(st, i) : Bool}:
-  match st:
-    case Cr.Cir.State{_, _, _, _, _, _, _, _, _, _, _}:
-      {==}
-
-def ev.set_v_at(+x: Hp.Cx, st: Cr.Cir.State, +r: Nat, +v: U32, +c: U32, +d: Nat) ->
-  {Hp.V.at(x, Lg.St.set(st, r, v), c, d) == Hp.V.at(x, st, c, d) : Maybe<&2, Bk.Term>}:
   match st:
     case Cr.Cir.State{_, _, _, _, _, _, _, _, _, _, _}:
       {==}
@@ -1234,10 +1211,6 @@ def ev.cells_more_aux_go1(+f2: Nat, +h: Nat, +x: Hp.Cx, +m: Cr.Cir.Cells, +p: U3
     case Tuple{_, +emk_p}:
       ev.cells_more_aux_go2(f2, h, x, m, p, d, t, ea0, eb0, emk_p, ev.aux_some(t, haux_t), rec2, rec3)
 
-def ev.pair_elim(-A: Type, -B: Type, -C: Type, p: A & B, k: A -> B -> C) -> C:
-  (a, b) = p
-  k(a, b)
-
 def ev.cells_more_aux_go0(+f2: Nat, +h: Nat, +x: Hp.Cx, +m: Cr.Cir.Cells, +p: U32, +d: Nat, +t: Bk.Term,
   +haux_t: {Hp.V.has_aux(Hp.V.tag(t)) == True{} : Bool},
   paux: Pair({Hp.V.aux.chk(m, p, Hp.V.aux.tag(t)) == True{} : Bool},
@@ -2011,12 +1984,6 @@ def ev.inc_next(+st: Cr.Cir.State, +c: U32) -> {Lg.St.next(ev.inc_st(st, c)) == 
 
 def ev.store_first(st: Cr.Cir.State, +k: Nat, +c: U32, +v: U32) ->
   {Lg.St.first(Lg.St.store(st, k, c, v)) == Lg.St.first(st) : U32}:
-  match st:
-    case Cr.Cir.State{_, _, _, _, _, _, _, _, _, _, _}:
-      {==}
-
-def ev.store_image(st: Cr.Cir.State, +k: Nat, +c: U32, +v: U32) ->
-  {Lg.St.image(Lg.St.store(st, k, c, v)) == Lg.St.image(st) : U32}:
   match st:
     case Cr.Cir.State{_, _, _, _, _, _, _, _, _, _, _}:
       {==}
