@@ -59,6 +59,13 @@ export const getBend = (file: string, out: string) => ({
   stdout: "ignore" as const,
 });
 
+// `bend file --check-only`, with the Bend of the bend submodule: bend2's verdict without the
+// kernel's, which --verdict adds
+export const getBendCheck = (file: string) => ({
+  cmd: [...BEND_BUN, join(REPO, "bend/bend2/main.ts"), file, "--check-only"],
+  env: STACK_ENV,
+});
+
 // src/Compiler/tests/compile.ts: the compiler, as the JS that `bend -o` writes for compile.bend
 // (js), on the bytes of a book, into a module
 export const getCompile = (js: string, book: string, out: string) => ({
