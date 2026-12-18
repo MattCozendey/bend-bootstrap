@@ -7537,6 +7537,24 @@ def si.tot.with_of_go(+funcs: List<&2, Cr.Cir.Func>, s: Cr.Cir.Stmt, +st: Cr.Cir
   t: Lg.Tot.go(funcs, False{}, s, st, b, Q, H)) -> Lg.Tot.with(funcs, s, st, b, Q, H):
   t
 
+# R.input.spec's run, moved to the codegen's start state, at abstract funcs and
+# states (on the codegen's funcs a conversion would unfold Cg.compile)
+def si.input.go_of(+funcs: List<&2, Cr.Cir.Func>, +st0: Cr.Cir.State, +hVMSt: Cr.Cir.State, +b: Nat, +x: Hp.Cx,
+  +i: List<&2, Word(8n)>, +estrip: {VM.StripState(st0) == hVMSt : Cr.Cir.State},
+  h: Lg.Tot.with(funcs, Mc.M.input(), hVMSt, b,
+    st => {R.MInv(x, R.Mode0(st), A.AS{False{}, Pg.Program.start(i), []}) &&
+      Nat.is_eq(R.Stat(R.Mode0(st)), 0n) && U32.is_zero(Lg.St.free(st)) == True{} : Bool}, Lg.No)) ->
+  Lg.Tot.go(funcs, False{}, Mc.M.input(), VM.StripState(st0), b, z => RI.in.Post(x, i, z), Lg.No):
+  %Equal.sym(Cr.Cir.State, VM.StripState(st0), hVMSt, estrip) :
+    Lg.Tot.go(funcs, False{}, Mc.M.input(), _, b, z => RI.in.Post(x, i, z), Lg.No)
+  h
+
+# a run's halt judgment Lg.No, read through StripState, is Lg.No (at abstract
+# funcs and states)
+def si.tot.no_strip(+funcs: List<&2, Cr.Cir.Func>, s: Cr.Cir.Stmt, +st: Cr.Cir.State, +b: Nat, -Q: Cr.Cir.State -> Type,
+  h: Lg.Tot.go(funcs, False{}, s, st, b, Q, k => st2 => Lg.No(k, VM.StripState(st2)))) -> Lg.Tot.go(funcs, False{}, s, st, b, Q, Lg.No):
+  h
+
 def cg.input.spec(
   +p: List<&2, Word(8n)>, +ds: List<&2, Bk.Def>, +i: List<&2, Word(8n)>,
   +m: U32, +k: U32, +len: U32, +pg: U32, +lim: U32, +first: U32,
@@ -7561,9 +7579,7 @@ def cg.input.spec(
   +estrip = SI.strip_state.start(p, ds, i, m, k, len, pg, lim, first, rd, small, s)
   -P = {z => RI.in.Post(x, i, z) : Cr.Cir.State -> Type}
   ht0 : Lg.Tot.go(funcs, False{}, Mc.M.input(), VM.StripState(st0), R.Input.budget(first, i), P, Lg.No) =
-    %Equal.sym(Cr.Cir.State, VM.StripState(st0), hVMSt, estrip) :
-      Lg.Tot.go(funcs, False{}, Mc.M.input(), _, R.Input.budget(first, i), P, Lg.No)
-    hVMtot
+    si.input.go_of(funcs, st0, hVMSt, R.Input.budget(first, i), x, i, estrip, hVMtot)
   -Q = {z => VM.RefMetaOk(x, meta, Lg.St.cells(z)) : Cr.Cir.State -> Type}
   hQ = VM.vm.tot_lift_strip(funcs, False{}, Mc.M.input(), st0, R.Input.budget(first, i), P, Q, Lg.No,
     ht0, f => si.input.comm(f, funcs, st0),
@@ -7572,10 +7588,40 @@ def cg.input.spec(
   -Q1 = {z => P(VM.StripState(z)) & Q(z) : Cr.Cir.State -> Type}
   -Q2 = {z => {SI.CgIn(ds, i, k, first, z) == True{} : Bool} : Cr.Cir.State -> Type}
   si.tot.with_of_go(funcs, Mc.M.input(), st0, R.Input.budget(first, i), Q2, Lg.No,
-    VM.vm.tot_mono(funcs, False{}, Mc.M.input(), st0, R.Input.budget(first, i), Q1, Q2, Lg.No, hQ,
+    VM.vm.tot_mono(funcs, False{}, Mc.M.input(), st0, R.Input.budget(first, i), Q1, Q2, Lg.No,
+      si.tot.no_strip(funcs, Mc.M.input(), st0, R.Input.budget(first, i), Q1, hQ),
       z => hz => si.cgin.of_after(x, i, z,
         {(%si.meta.cx(ds, k, first) : RI.in.Post(x, i, VM.StripState(z)) & VM.RefMetaOk(x, _, Lg.St.cells(z)); hz) :
           RI.in.Post(x, i, VM.StripState(z)) & VM.RefMetaOk(x, Hp.CgMeta(Hp.Cx.ds(x)), Lg.St.cells(z))})))
+
+# the input run e on st0, moved to the stripped state hVMSt, at abstract funcs and
+# states (on the codegen's funcs a conversion would unfold Cg.compile)
+def si.input.strip_exec(+f: Nat, +funcs: List<&2, Cr.Cir.Func>, +st0: Cr.Cir.State, +st: Cr.Cir.State, +hVMSt: Cr.Cir.State,
+  +e: {Cr.Cir.exec.with(f, funcs, Mc.M.input(), st0) == Cr.Cir.Out.next{st} : Cr.Cir.Out},
+  +estrip: {VM.StripState(st0) == hVMSt : Cr.Cir.State}) ->
+  {Cr.Cir.exec.with(f, funcs, Mc.M.input(), hVMSt) == Cr.Cir.Out.next{VM.StripState(st)} : Cr.Cir.Out}:
+  +hcomm = si.input.comm(f, funcs, st0)
+  +e_strip_out = Equal.cong(Cr.Cir.Out, Cr.Cir.Out, VM.StripOut,
+    Cr.Cir.exec.go(f, funcs, False{}, Mc.M.input(), st0), Cr.Cir.Out.next{st},
+    e)
+  +e_at_strip0 : {Cr.Cir.exec.go(f, funcs, False{}, Mc.M.input(), VM.StripState(st0)) ==
+      Cr.Cir.Out.next{VM.StripState(st)} : Cr.Cir.Out} =
+    Equal.trans(Cr.Cir.Out, Cr.Cir.exec.go(f, funcs, False{}, Mc.M.input(), VM.StripState(st0)),
+      VM.StripOut(Cr.Cir.exec.go(f, funcs, False{}, Mc.M.input(), st0)), Cr.Cir.Out.next{VM.StripState(st)},
+      Equal.sym(Cr.Cir.Out, VM.StripOut(Cr.Cir.exec.go(f, funcs, False{}, Mc.M.input(), st0)),
+        Cr.Cir.exec.go(f, funcs, False{}, Mc.M.input(), VM.StripState(st0)), hcomm),
+      e_strip_out)
+  +eVM : {Cr.Cir.exec.go(f, funcs, False{}, Mc.M.input(), hVMSt) ==
+      Cr.Cir.Out.next{VM.StripState(st)} : Cr.Cir.Out} =
+    Equal.trans(Cr.Cir.Out, Cr.Cir.exec.go(f, funcs, False{}, Mc.M.input(), hVMSt),
+      Cr.Cir.exec.go(f, funcs, False{}, Mc.M.input(), VM.StripState(st0)), Cr.Cir.Out.next{VM.StripState(st)},
+      Equal.sym(Cr.Cir.Out,
+        Cr.Cir.exec.go(f, funcs, False{}, Mc.M.input(), VM.StripState(st0)),
+        Cr.Cir.exec.go(f, funcs, False{}, Mc.M.input(), hVMSt),
+        Equal.cong(Cr.Cir.State, Cr.Cir.Out, z => Cr.Cir.exec.go(f, funcs, False{}, Mc.M.input(), z),
+          VM.StripState(st0), hVMSt, estrip)),
+      e_at_strip0)
+  eVM
 
 def cg.input.mem(
   +p: List<&2, Word(8n)>, +ds: List<&2, Bk.Def>, +i: List<&2, Word(8n)>,
@@ -7598,28 +7644,8 @@ def cg.input.mem(
     (%SI.start.equiv(ds, SI.meta(ds), i, m, k, len, pg, lim, first) :
       {_ == True{} : Bool}; s1)
   +estrip = SI.strip_state.start(p, ds, i, m, k, len, pg, lim, first, rd, small, s)
-  +hcomm = si.input.comm(f, funcs, st0)
-  +e_strip_out = Equal.cong(Cr.Cir.Out, Cr.Cir.Out, VM.StripOut,
-    Cr.Cir.exec.go(f, funcs, False{}, Mc.M.input(), st0), Cr.Cir.Out.next{st},
-    e)
-  +e_at_strip0 : {Cr.Cir.exec.go(f, funcs, False{}, Mc.M.input(), VM.StripState(st0)) ==
-      Cr.Cir.Out.next{VM.StripState(st)} : Cr.Cir.Out} =
-    Equal.trans(Cr.Cir.Out, Cr.Cir.exec.go(f, funcs, False{}, Mc.M.input(), VM.StripState(st0)),
-      VM.StripOut(Cr.Cir.exec.go(f, funcs, False{}, Mc.M.input(), st0)), Cr.Cir.Out.next{VM.StripState(st)},
-      Equal.sym(Cr.Cir.Out, VM.StripOut(Cr.Cir.exec.go(f, funcs, False{}, Mc.M.input(), st0)),
-        Cr.Cir.exec.go(f, funcs, False{}, Mc.M.input(), VM.StripState(st0)), hcomm),
-      e_strip_out)
   +hVMSt = I.St0(Mc.Mach.regs(), Mc.Img.cells(ds), first, k, pg, lim, i)
-  +eVM : {Cr.Cir.exec.go(f, funcs, False{}, Mc.M.input(), hVMSt) ==
-      Cr.Cir.Out.next{VM.StripState(st)} : Cr.Cir.Out} =
-    Equal.trans(Cr.Cir.Out, Cr.Cir.exec.go(f, funcs, False{}, Mc.M.input(), hVMSt),
-      Cr.Cir.exec.go(f, funcs, False{}, Mc.M.input(), VM.StripState(st0)), Cr.Cir.Out.next{VM.StripState(st)},
-      Equal.sym(Cr.Cir.Out,
-        Cr.Cir.exec.go(f, funcs, False{}, Mc.M.input(), VM.StripState(st0)),
-        Cr.Cir.exec.go(f, funcs, False{}, Mc.M.input(), hVMSt),
-        Equal.cong(Cr.Cir.State, Cr.Cir.Out, z => Cr.Cir.exec.go(f, funcs, False{}, Mc.M.input(), z),
-          VM.StripState(st0), hVMSt, estrip)),
-      e_at_strip0)
+  +eVM = si.input.strip_exec(f, funcs, st0, st, hVMSt, e, estrip)
   +hb = Me.input.mem.with(funcs, p, ds, i, m, k, len, pg, lim, first, n, rd, small, s0, f, VM.StripState(st), eVM)
   %VM.vm.strip_state_stat(R.Mode0(st)) :
     {Nat.is_le(_, 6144n) && Nat.is_le(Me.Mem.cells(R.Mode0(st)), Me.Peak(ds, _, Pg.Program.largest(p, i, n))) == True{} : Bool}
