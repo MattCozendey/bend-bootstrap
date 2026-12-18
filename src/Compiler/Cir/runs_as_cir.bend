@@ -5863,10 +5863,28 @@ def prog_wasm.in_subset(+f: Nat, +prog: Cr.Cir.Stmt, +regs: Nat, +funcs: List<&2
 # Machine specializations at Mc.Mach.code(), Mc.Mach.regs(), Mc.Mach.funcs()
 # --------------------------------------------------------------------------
 
+# the machine's module, as the laws name it: the rewrites below put it in place
+# of its unfolded forms, so no def converts the machine's code
+def mach_wasm.mod(+cells: List<&2, Cr.Cir.Cell>) ->
+  {C.Compiler.module.of(Mc.Mach.code(), Mc.Mach.regs(), Mc.Mach.funcs(), cells) == C.Compiler.module(cells) : List<&2, Word(8n)>}:
+  {==}
+
+# module.of unfolded at an abstract program (a short conversion), then put at the machine
+def mach_wasm.mod_of(+prog: Cr.Cir.Stmt, +regs: Nat, +funcs: List<&2, Cr.Cir.Func>, +cells: List<&2, Cr.Cir.Cell>) ->
+  {Cr.Wasm.encode(Cr.Cir.module.with(prog, regs, funcs, cells)) == C.Compiler.module.of(prog, regs, funcs, cells) : List<&2, Word(8n)>}:
+  {==}
+
+def mach_wasm.mod_enc(+cells: List<&2, Cr.Cir.Cell>) ->
+  {Cr.Wasm.encode(Cr.Cir.module.with(Mc.Mach.code(), Mc.Mach.regs(), Mc.Mach.funcs(), cells)) == C.Compiler.module(cells) : List<&2, Word(8n)>}:
+  Equal.trans(List<&2, Word(8n)>, Cr.Wasm.encode(Cr.Cir.module.with(Mc.Mach.code(), Mc.Mach.regs(), Mc.Mach.funcs(), cells)),
+    C.Compiler.module.of(Mc.Mach.code(), Mc.Mach.regs(), Mc.Mach.funcs(), cells), C.Compiler.module(cells),
+    mach_wasm.mod_of(Mc.Mach.code(), Mc.Mach.regs(), Mc.Mach.funcs(), cells), mach_wasm.mod(cells))
+
 def mach_wasm.host(+n: Nat, +cells: List<&2, Cr.Cir.Cell>, +i: List<&2, Word(8n)>, +m: U32, +x: Wa.Wasm.Outcome, +gs: List<&2, Bool>,
   +small: {Nat.is_lt(List.length(&2, Cr.Cir.Cell, cells), U32.to_nat(67108864)) == True{} : Bool}, +hx: H.is.ro(x),
   e: {Cr.Cir.result.with(n, Mc.Mach.code(), Mc.Mach.regs(), Mc.Mach.funcs(), cells, i, m) == x : Wa.Wasm.Outcome}) ->
   &f:Nat -> H.HO(x, gs, Wa.Wasm.run(f, C.Compiler.module(cells), i, Wa.Wasm.Engine{m, gs})):
+  %mach_wasm.mod_enc(cells) : &f:Nat -> H.HO(x, gs, Wa.Wasm.run(f, _, i, Wa.Wasm.Engine{m, gs}))
   H.mach.all(n, cells, i, m, x, gs, small, hx, e)
 
 def mach_wasm.uniform.go(+cells: List<&2, Cr.Cir.Cell>, +i: List<&2, Word(8n)>, +m: U32, +x: Wa.Wasm.Outcome,
@@ -5876,9 +5894,11 @@ def mach_wasm.uniform.go(+cells: List<&2, Cr.Cir.Cell>, +i: List<&2, Word(8n)>, 
   (+f0, p0) = q0
   +e0 = H.ho.empty(x, Wa.Wasm.run.made(f0, Wa.Wasm.instantiate.valid(True{}, Cr.Cir.module.with(Mc.Mach.code(), Mc.Mach.regs(), Mc.Mach.funcs(), cells), m, []), i), p0)
   (Nat.add(41n, u.Fuel(f0, 1n)), gs =>
-    u.run.of.at(Mc.Mach.code(), Mc.Mach.regs(), Mc.Mach.funcs(), cells, i, m, x, gs, Nat.add(41n, u.Fuel(f0, 1n)),
-      CS.mach.with.round(cells, small), V.valid.machine(cells),
-      u.host.uniform.mach(cells, i, m, gs, f0, x, hx, e0)))
+    {(%mach_wasm.mod(cells) : H.HO(x, gs, Wa.Wasm.run(Nat.add(41n, u.Fuel(f0, 1n)), _, i, Wa.Wasm.Engine{m, gs}));
+      u.run.of.at(Mc.Mach.code(), Mc.Mach.regs(), Mc.Mach.funcs(), cells, i, m, x, gs, Nat.add(41n, u.Fuel(f0, 1n)),
+        CS.mach.with.round(cells, small), V.valid.machine(cells),
+        u.host.uniform.mach(cells, i, m, gs, f0, x, hx, e0))) :
+      H.HO(x, gs, Wa.Wasm.run(Nat.add(41n, u.Fuel(f0, 1n)), C.Compiler.module(cells), i, Wa.Wasm.Engine{m, gs}))})
 
 def mach_wasm.uniform(+n: Nat, +cells: List<&2, Cr.Cir.Cell>, +i: List<&2, Word(8n)>, +m: U32, +x: Wa.Wasm.Outcome,
   +small: {Nat.is_lt(List.length(&2, Cr.Cir.Cell, cells), U32.to_nat(67108864)) == True{} : Bool}, +hx: H.is.ro(x),
@@ -5905,24 +5925,30 @@ def mach_wasm.result.all(+n: Nat, +cells: List<&2, Cr.Cir.Cell>, +i: List<&2, Wo
   +small: {Nat.is_lt(List.length(&2, Cr.Cir.Cell, cells), U32.to_nat(67108864)) == True{} : Bool},
   e: {Cr.Cir.result.with(n, Mc.Mach.code(), Mc.Mach.regs(), Mc.Mach.funcs(), cells, i, m) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome}) ->
   &f:Nat -> {Wa.Wasm.run(f, C.Compiler.module(cells), i, Wa.Wasm.Engine{m, []}) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome}:
-  prog_wasm.result.all.lift(C.Compiler.module(cells), i, m, o, H.mach.all(n, cells, i, m, Wa.Wasm.Outcome.result{o}, [], small, Unit{}, e))
+  prog_wasm.result.all.lift(C.Compiler.module(cells), i, m, o, mach_wasm.host(n, cells, i, m, Wa.Wasm.Outcome.result{o}, [], small, Unit{}, e))
 
 def mach_wasm.sound(+f: Nat, +cells: List<&2, Cr.Cir.Cell>, +i: List<&2, Word(8n)>, +m: U32, +gs: List<&2, Bool>, +o: List<&2, Word(8n)>,
   +small: {Nat.is_lt(List.length(&2, Cr.Cir.Cell, cells), U32.to_nat(67108864)) == True{} : Bool},
   safe: @+n:Nat -> {Cr.Cir.result.with(n, Mc.Mach.code(), Mc.Mach.regs(), Mc.Mach.funcs(), cells, i, m) != Wa.Wasm.Outcome.trap{} : Wa.Wasm.Outcome},
   ew: {Wa.Wasm.run(f, C.Compiler.module(cells), i, Wa.Wasm.Engine{m, gs}) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome}) ->
   &n:Nat -> {Cr.Cir.result.with(n, Mc.Mach.code(), Mc.Mach.regs(), Mc.Mach.funcs(), cells, i, m) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome}:
+  +ew2 = {(%Equal.sym(List<&2, Word(8n)>, C.Compiler.module.of(Mc.Mach.code(), Mc.Mach.regs(), Mc.Mach.funcs(), cells), C.Compiler.module(cells), mach_wasm.mod(cells)) :
+    {Wa.Wasm.run(f, _, i, Wa.Wasm.Engine{m, gs}) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome}; ew) :
+    {Wa.Wasm.run(f, C.Compiler.module.of(Mc.Mach.code(), Mc.Mach.regs(), Mc.Mach.funcs(), cells), i, Wa.Wasm.Engine{m, gs}) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome}}
   prog_wasm.sound(f, Mc.Mach.code(), Mc.Mach.regs(), Mc.Mach.funcs(), cells, i, m, gs, o, 64, 4096, small,
     V.mach.ok(), H.mach.hFS(Cr.Wasm.encode.len(Cr.Cir.Cell, cells)), H.mach.hR(), H.mach.hd(),
-    CS.mach.with.round(cells, small), V.valid.machine(cells), safe, ew)
+    CS.mach.with.round(cells, small), V.valid.machine(cells), safe, ew2)
 
 def mach_wasm.in_subset(+f: Nat, +cells: List<&2, Cr.Cir.Cell>, +i: List<&2, Word(8n)>, +m: U32, +gs: List<&2, Bool>,
   +small: {Nat.is_lt(List.length(&2, Cr.Cir.Cell, cells), U32.to_nat(67108864)) == True{} : Bool},
   safe: @+n:Nat -> {Cr.Cir.result.with(n, Mc.Mach.code(), Mc.Mach.regs(), Mc.Mach.funcs(), cells, i, m) != Wa.Wasm.Outcome.trap{} : Wa.Wasm.Outcome},
   ew: {Wa.Wasm.run(f, C.Compiler.module(cells), i, Wa.Wasm.Engine{m, gs}) == Wa.Wasm.Outcome.unsupported{} : Wa.Wasm.Outcome}) -> Empty:
+  +ew2 = {(%Equal.sym(List<&2, Word(8n)>, C.Compiler.module.of(Mc.Mach.code(), Mc.Mach.regs(), Mc.Mach.funcs(), cells), C.Compiler.module(cells), mach_wasm.mod(cells)) :
+    {Wa.Wasm.run(f, _, i, Wa.Wasm.Engine{m, gs}) == Wa.Wasm.Outcome.unsupported{} : Wa.Wasm.Outcome}; ew) :
+    {Wa.Wasm.run(f, C.Compiler.module.of(Mc.Mach.code(), Mc.Mach.regs(), Mc.Mach.funcs(), cells), i, Wa.Wasm.Engine{m, gs}) == Wa.Wasm.Outcome.unsupported{} : Wa.Wasm.Outcome}}
   prog_wasm.in_subset(f, Mc.Mach.code(), Mc.Mach.regs(), Mc.Mach.funcs(), cells, i, m, gs, 64, 4096, small,
     V.mach.ok(), H.mach.hFS(Cr.Wasm.encode.len(Cr.Cir.Cell, cells)), H.mach.hR(), H.mach.hd(),
-    CS.mach.with.round(cells, small), V.valid.machine(cells), safe, ew)
+    CS.mach.with.round(cells, small), V.valid.machine(cells), safe, ew2)
 
 # Halt module laws
 # ----------------
