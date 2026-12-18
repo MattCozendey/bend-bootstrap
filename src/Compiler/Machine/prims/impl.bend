@@ -1809,209 +1809,209 @@ def Pr.prims.body_ok(ds, refs, k, p, hp, hz):
     Pr.PrimOk(ds, k, p),
     Pr.PrimOk(ds, k, p),
     p.prims_shared_ok(ds, ds, refs, t32, s_wlow, s_wpad, s_beq, r_from, r_to, r_beq, r_neq, k, p, hp),
-    h32 => p.peel(ok_bor, t31, Pr.K.bor(), Mc.P.bool_or(), ds, k, p, h32,
-      hok => ek => (ek, Pr.has_body.ok(ds, refs, Pr.K.bor(), _ => Pr.B.bor(), hok)),
-      h31 => p.peel(ok_band, t30, Pr.K.band(), Mc.P.bool_and(), ds, k, p, h31,
-        hok => ek => (ek, Pr.has_body.ok(ds, refs, Pr.K.band(), _ => Pr.B.band(), hok)),
-        h30 => p.peel(ok_bnot, t29, Pr.K.bnot(), Mc.P.bool_not(), ds, k, p, h30,
-          hok => ek => (ek, Pr.has_body.ok(ds, refs, Pr.K.bnot(), _ => Pr.B.bnot(), hok)),
-          h29 => p.peel(ok_wtnat, t28, Pr.K.wtnat(), Mc.P.word_to_nat(), ds, k, p, h29,
-            hok => ek => (ek, (Pr.has_body.ok(ds, refs, Pr.K.ndbl(), _ => Pr.B.ndbl(), p.bool_if_l(ok_ndbl, _ => Mc.Img.has_body(ds, refs, Pr.K.wtnat(), _ => Pr.B.wtnat()), hok)),
-              Pr.has_body.ok(ds, refs, Pr.K.wtnat(), _ => Pr.B.wtnat(), p.bool_if_r(ok_ndbl, _ => Mc.Img.has_body(ds, refs, Pr.K.wtnat(), _ => Pr.B.wtnat()), hok)))),
-            h28 => p.peel(ok_ndbl, t27, Pr.K.ndbl(), Mc.P.nat_double(), ds, k, p, h28,
-              hok => ek => (ek, Pr.has_body.ok(ds, refs, Pr.K.ndbl(), _ => Pr.B.ndbl(), hok)),
-              h27 => p.peel(ok_nmax, t26, Pr.K.nmax(), Mc.P.nat_max(), ds, k, p, h27,
-                hok => ek => (ek, Pr.has_body.ok(ds, refs, Pr.K.nmax(), _ => Pr.B.nmax(), hok)),
-                h26 => p.peel(ok_nge, t25, Pr.K.nge(), Mc.P.nat_is_ge(), ds, k, p, h26,
+    h32 => p.peel(ok_bor, t31, k_bor, Mc.P.bool_or(), ds, k, p, h32,
+      hok => ek => (ek, Pr.has_body.ok(ds, refs, k_bor, _ => Mc.Pt.m_bool(Mc.Pt.lam(Mc.Pt.v(0n)), Mc.Pt.lam(Mc.Pt.c0(Pg.Program.name.true()))), hok)),
+      h31 => p.peel(ok_band, t30, k_band, Mc.P.bool_and(), ds, k, p, h31,
+        hok => ek => (ek, Pr.has_body.ok(ds, refs, k_band, _ => Mc.Pt.m_bool(Mc.Pt.lam(Mc.Pt.c0(Pg.Program.name.false())), Mc.Pt.lam(Mc.Pt.v(0n))), hok)),
+        h30 => p.peel(ok_bnot, t29, k_bnot, Mc.P.bool_not(), ds, k, p, h30,
+          hok => ek => (ek, Pr.has_body.ok(ds, refs, k_bnot, _ => Mc.Pt.m_bool(Mc.Pt.c0(Pg.Program.name.true()), Mc.Pt.c0(Pg.Program.name.false())), hok)),
+          h29 => p.peel(ok_wtnat, t28, k_wtnat, Mc.P.word_to_nat(), ds, k, p, h29,
+            hok => ek => (ek, (Pr.has_body.ok(ds, refs, k_ndbl, _ => Mc.Pt.m_nat(Mc.Pt.c0(Mc.Img.name.zero()), Mc.Pt.c1(Mc.Img.name.succ(), Mc.Pt.c1(Mc.Img.name.succ(), Mc.Pt.app(Mc.Pt.r(k_ndbl), Mc.Pt.v(0n))))), p.bool_if_l(ok_ndbl, _ => Mc.Img.has_body(ds, refs, k_wtnat, _ => Mc.Pt.m_nat2(Mc.Pt.lam(Mc.Pt.c0(Mc.Img.name.zero())), Mc.Pt.m1(Pg.Program.name.wcon(), Bk.Term.Prj{Mc.Pt.m_bool( Bk.Term.Prj{Mc.Pt.lam(Mc.Pt.mu(Mc.Pt.app(Mc.Pt.r(k_ndbl), Mc.Pt.app_2(Mc.Pt.r(k_wtnat), Mc.Pt.v(1n), Mc.Pt.v(0n)))))}, Bk.Term.Prj{Mc.Pt.lam(Mc.Pt.mu(Mc.Pt.c1(Mc.Img.name.succ(), Mc.Pt.app(Mc.Pt.r(k_ndbl), Mc.Pt.app_2(Mc.Pt.r(k_wtnat), Mc.Pt.v(1n), Mc.Pt.v(0n))))))})}))), hok)),
+              Pr.has_body.ok(ds, refs, k_wtnat, _ => Mc.Pt.m_nat2(Mc.Pt.lam(Mc.Pt.c0(Mc.Img.name.zero())), Mc.Pt.m1(Pg.Program.name.wcon(), Bk.Term.Prj{Mc.Pt.m_bool( Bk.Term.Prj{Mc.Pt.lam(Mc.Pt.mu(Mc.Pt.app(Mc.Pt.r(k_ndbl), Mc.Pt.app_2(Mc.Pt.r(k_wtnat), Mc.Pt.v(1n), Mc.Pt.v(0n)))))}, Bk.Term.Prj{Mc.Pt.lam(Mc.Pt.mu(Mc.Pt.c1(Mc.Img.name.succ(), Mc.Pt.app(Mc.Pt.r(k_ndbl), Mc.Pt.app_2(Mc.Pt.r(k_wtnat), Mc.Pt.v(1n), Mc.Pt.v(0n))))))})})), p.bool_if_r(ok_ndbl, _ => Mc.Img.has_body(ds, refs, k_wtnat, _ => Mc.Pt.m_nat2(Mc.Pt.lam(Mc.Pt.c0(Mc.Img.name.zero())), Mc.Pt.m1(Pg.Program.name.wcon(), Bk.Term.Prj{Mc.Pt.m_bool( Bk.Term.Prj{Mc.Pt.lam(Mc.Pt.mu(Mc.Pt.app(Mc.Pt.r(k_ndbl), Mc.Pt.app_2(Mc.Pt.r(k_wtnat), Mc.Pt.v(1n), Mc.Pt.v(0n)))))}, Bk.Term.Prj{Mc.Pt.lam(Mc.Pt.mu(Mc.Pt.c1(Mc.Img.name.succ(), Mc.Pt.app(Mc.Pt.r(k_ndbl), Mc.Pt.app_2(Mc.Pt.r(k_wtnat), Mc.Pt.v(1n), Mc.Pt.v(0n))))))})}))), hok)))),
+            h28 => p.peel(ok_ndbl, t27, k_ndbl, Mc.P.nat_double(), ds, k, p, h28,
+              hok => ek => (ek, Pr.has_body.ok(ds, refs, k_ndbl, _ => Mc.Pt.m_nat(Mc.Pt.c0(Mc.Img.name.zero()), Mc.Pt.c1(Mc.Img.name.succ(), Mc.Pt.c1(Mc.Img.name.succ(), Mc.Pt.app(Mc.Pt.r(k_ndbl), Mc.Pt.v(0n))))), hok)),
+              h27 => p.peel(ok_nmax, t26, k_nmax, Mc.P.nat_max(), ds, k, p, h27,
+                hok => ek => (ek, Pr.has_body.ok(ds, refs, k_nmax, _ => Mc.Pt.m_nat2(Mc.Pt.lam2(Mc.Pt.v(0n)), Mc.Pt.m_nat2(Mc.Pt.c1(Mc.Img.name.succ(), Mc.Pt.v(0n)), Mc.Pt.c1(Mc.Img.name.succ(), Mc.Pt.app2(Mc.Pt.app2(Mc.Pt.r(k_nmax), Mc.Pt.v(1n)), Mc.Pt.v(0n))))), hok)),
+                h26 => p.peel(ok_nge, t25, k_nge, Mc.P.nat_is_ge(), ds, k, p, h26,
                   hok => ek => (
-                    +hl = p.bool_if_l(ok_ncmp && ok_cge, _ => Mc.Img.has_body(ds, refs, Pr.K.nge(), _ => Mc.Pt.rel(Pr.K.ncmp(), Pr.K.cge())), hok)
-                    +hr = p.bool_if_r(ok_ncmp && ok_cge, _ => Mc.Img.has_body(ds, refs, Pr.K.nge(), _ => Mc.Pt.rel(Pr.K.ncmp(), Pr.K.cge())), hok)
-                    (ek, (Pr.has_body.ok(ds, refs, Pr.K.ncmp(), _ => Pr.B.ncmp(), K.bool.and_l(ok_ncmp, ok_cge, hl)),
-                      (Pr.has_body.ok(ds, refs, Pr.K.cge(), _ => Pr.B.cge(), K.bool.and_r(ok_ncmp, ok_cge, hl)),
-                        Pr.has_body.ok(ds, refs, Pr.K.nge(), _ => Mc.Pt.rel(Pr.K.ncmp(), Pr.K.cge()), hr))))),
-                  h25 => p.peel(ok_nlt, t24, Pr.K.nlt(), Mc.P.nat_is_lt(), ds, k, p, h25,
+                    +hl = p.bool_if_l(ok_ncmp && ok_cge, _ => Mc.Img.has_body(ds, refs, k_nge, _ => Mc.Pt.rel(k_ncmp, k_cge)), hok)
+                    +hr = p.bool_if_r(ok_ncmp && ok_cge, _ => Mc.Img.has_body(ds, refs, k_nge, _ => Mc.Pt.rel(k_ncmp, k_cge)), hok)
+                    (ek, (Pr.has_body.ok(ds, refs, k_ncmp, _ => Mc.Pt.m_nat( Mc.Pt.m_nat(Mc.Pt.c0(Mc.Img.name.eq()), Mc.Pt.c0(Mc.Img.name.lt())), Mc.Pt.m_nat(Mc.Pt.c0(Mc.Img.name.gt()), Mc.Pt.app_2(Mc.Pt.r(k_ncmp), Mc.Pt.v(1n), Mc.Pt.v(0n)))), K.bool.and_l(ok_ncmp, ok_cge, hl)),
+                      (Pr.has_body.ok(ds, refs, k_cge, _ => Mc.Pt.cmp_is(Mc.Img.name.lt(), Pg.Program.name.false(), Pg.Program.name.true()), K.bool.and_r(ok_ncmp, ok_cge, hl)),
+                        Pr.has_body.ok(ds, refs, k_nge, _ => Mc.Pt.rel(k_ncmp, k_cge), hr))))),
+                  h25 => p.peel(ok_nlt, t24, k_nlt, Mc.P.nat_is_lt(), ds, k, p, h25,
                     hok => ek => (
-                      +hl = p.bool_if_l(ok_ncmp && ok_clt, _ => Mc.Img.has_body(ds, refs, Pr.K.nlt(), _ => Mc.Pt.rel(Pr.K.ncmp(), Pr.K.clt())), hok)
-                      +hr = p.bool_if_r(ok_ncmp && ok_clt, _ => Mc.Img.has_body(ds, refs, Pr.K.nlt(), _ => Mc.Pt.rel(Pr.K.ncmp(), Pr.K.clt())), hok)
-                      (ek, (Pr.has_body.ok(ds, refs, Pr.K.ncmp(), _ => Pr.B.ncmp(), K.bool.and_l(ok_ncmp, ok_clt, hl)),
-                        (Pr.has_body.ok(ds, refs, Pr.K.clt(), _ => Pr.B.clt(), K.bool.and_r(ok_ncmp, ok_clt, hl)),
-                          Pr.has_body.ok(ds, refs, Pr.K.nlt(), _ => Mc.Pt.rel(Pr.K.ncmp(), Pr.K.clt()), hr))))),
-                    h24 => p.peel(ok_neq, t23, Pr.K.neq(), Mc.P.nat_is_eq(), ds, k, p, h24,
+                      +hl = p.bool_if_l(ok_ncmp && ok_clt, _ => Mc.Img.has_body(ds, refs, k_nlt, _ => Mc.Pt.rel(k_ncmp, k_clt)), hok)
+                      +hr = p.bool_if_r(ok_ncmp && ok_clt, _ => Mc.Img.has_body(ds, refs, k_nlt, _ => Mc.Pt.rel(k_ncmp, k_clt)), hok)
+                      (ek, (Pr.has_body.ok(ds, refs, k_ncmp, _ => Mc.Pt.m_nat( Mc.Pt.m_nat(Mc.Pt.c0(Mc.Img.name.eq()), Mc.Pt.c0(Mc.Img.name.lt())), Mc.Pt.m_nat(Mc.Pt.c0(Mc.Img.name.gt()), Mc.Pt.app_2(Mc.Pt.r(k_ncmp), Mc.Pt.v(1n), Mc.Pt.v(0n)))), K.bool.and_l(ok_ncmp, ok_clt, hl)),
+                        (Pr.has_body.ok(ds, refs, k_clt, _ => Mc.Pt.cmp_is(Mc.Img.name.lt(), Pg.Program.name.true(), Pg.Program.name.false()), K.bool.and_r(ok_ncmp, ok_clt, hl)),
+                          Pr.has_body.ok(ds, refs, k_nlt, _ => Mc.Pt.rel(k_ncmp, k_clt), hr))))),
+                    h24 => p.peel(ok_neq, t23, k_neq, Mc.P.nat_is_eq(), ds, k, p, h24,
                       hok => ek => (
-                        +hl = p.bool_if_l(ok_ncmp && ok_ceq, _ => Mc.Img.has_body(ds, refs, Pr.K.neq(), _ => Mc.Pt.rel(Pr.K.ncmp(), Pr.K.ceq())), hok)
-                        +hr = p.bool_if_r(ok_ncmp && ok_ceq, _ => Mc.Img.has_body(ds, refs, Pr.K.neq(), _ => Mc.Pt.rel(Pr.K.ncmp(), Pr.K.ceq())), hok)
-                        (ek, (Pr.has_body.ok(ds, refs, Pr.K.ncmp(), _ => Pr.B.ncmp(), K.bool.and_l(ok_ncmp, ok_ceq, hl)),
-                          (Pr.has_body.ok(ds, refs, Pr.K.ceq(), _ => Pr.B.ceq(), K.bool.and_r(ok_ncmp, ok_ceq, hl)),
-                            Pr.has_body.ok(ds, refs, Pr.K.neq(), _ => Mc.Pt.rel(Pr.K.ncmp(), Pr.K.ceq()), hr))))),
-                      h23 => p.peel(ok_nsub, t22, Pr.K.nsub(), Mc.P.nat_sub(), ds, k, p, h23,
-                        hok => ek => (ek, Pr.has_body.ok(ds, refs, Pr.K.nsub(), _ => Pr.B.nsub(), hok)),
-                        h22 => p.peel(ok_nadd, t21, Pr.K.nadd(), Mc.P.nat_add(), ds, k, p, h22,
-                          hok => ek => (ek, Pr.has_body.ok(ds, refs, Pr.K.nadd(), _ => Pr.B.nadd(), hok)),
-                          h21 => p.peel(ok_uge, t20, Pr.K.uge(), Mc.P.u32_is_ge(), ds, k, p, h21,
+                        +hl = p.bool_if_l(ok_ncmp && ok_ceq, _ => Mc.Img.has_body(ds, refs, k_neq, _ => Mc.Pt.rel(k_ncmp, k_ceq)), hok)
+                        +hr = p.bool_if_r(ok_ncmp && ok_ceq, _ => Mc.Img.has_body(ds, refs, k_neq, _ => Mc.Pt.rel(k_ncmp, k_ceq)), hok)
+                        (ek, (Pr.has_body.ok(ds, refs, k_ncmp, _ => Mc.Pt.m_nat( Mc.Pt.m_nat(Mc.Pt.c0(Mc.Img.name.eq()), Mc.Pt.c0(Mc.Img.name.lt())), Mc.Pt.m_nat(Mc.Pt.c0(Mc.Img.name.gt()), Mc.Pt.app_2(Mc.Pt.r(k_ncmp), Mc.Pt.v(1n), Mc.Pt.v(0n)))), K.bool.and_l(ok_ncmp, ok_ceq, hl)),
+                          (Pr.has_body.ok(ds, refs, k_ceq, _ => Mc.Pt.cmp_is(Mc.Img.name.eq(), Pg.Program.name.true(), Pg.Program.name.false()), K.bool.and_r(ok_ncmp, ok_ceq, hl)),
+                            Pr.has_body.ok(ds, refs, k_neq, _ => Mc.Pt.rel(k_ncmp, k_ceq), hr))))),
+                      h23 => p.peel(ok_nsub, t22, k_nsub, Mc.P.nat_sub(), ds, k, p, h23,
+                        hok => ek => (ek, Pr.has_body.ok(ds, refs, k_nsub, _ => Mc.Pt.m_nat2(Mc.Pt.lam(Mc.Pt.c0(Mc.Img.name.zero())), Mc.Pt.m_nat(Mc.Pt.c1(Mc.Img.name.succ(), Mc.Pt.v(0n)), Mc.Pt.app_2(Mc.Pt.r(k_nsub), Mc.Pt.v(1n), Mc.Pt.v(0n)))), hok)),
+                        h22 => p.peel(ok_nadd, t21, k_nadd, Mc.P.nat_add(), ds, k, p, h22,
+                          hok => ek => (ek, Pr.has_body.ok(ds, refs, k_nadd, _ => Mc.Pt.m_nat(Mc.Pt.lam(Mc.Pt.v(0n)), Mc.Pt.lam(Mc.Pt.c1(Mc.Img.name.succ(), Mc.Pt.app_2(Mc.Pt.r(k_nadd), Mc.Pt.v(1n), Mc.Pt.v(0n))))), hok)),
+                          h21 => p.peel(ok_uge, t20, k_uge, Mc.P.u32_is_ge(), ds, k, p, h21,
                             hok => ek => (
-                              +hl = p.bool_if_l(ok_ucmp && ok_cge, _ => Mc.Img.has_body(ds, refs, Pr.K.uge(), _ => Mc.Pt.rel(Pr.K.ucmp(), Pr.K.cge())), hok)
-                              +hr = p.bool_if_r(ok_ucmp && ok_cge, _ => Mc.Img.has_body(ds, refs, Pr.K.uge(), _ => Mc.Pt.rel(Pr.K.ucmp(), Pr.K.cge())), hok)
+                              +hl = p.bool_if_l(ok_ucmp && ok_cge, _ => Mc.Img.has_body(ds, refs, k_uge, _ => Mc.Pt.rel(k_ucmp, k_cge)), hok)
+                              +hr = p.bool_if_r(ok_ucmp && ok_cge, _ => Mc.Img.has_body(ds, refs, k_uge, _ => Mc.Pt.rel(k_ucmp, k_cge)), hok)
                               (ek, (p.mk_ucmp(ds, refs, K.bool.and_l(ok_ucmp, ok_cge, hl)),
-                                (Pr.has_body.ok(ds, refs, Pr.K.cge(), _ => Pr.B.cge(), K.bool.and_r(ok_ucmp, ok_cge, hl)),
-                                  Pr.has_body.ok(ds, refs, Pr.K.uge(), _ => Mc.Pt.rel(Pr.K.ucmp(), Pr.K.cge()), hr))))),
-                            h20 => p.peel(ok_ugt, t19, Pr.K.ugt(), Mc.P.u32_is_gt(), ds, k, p, h20,
+                                (Pr.has_body.ok(ds, refs, k_cge, _ => Mc.Pt.cmp_is(Mc.Img.name.lt(), Pg.Program.name.false(), Pg.Program.name.true()), K.bool.and_r(ok_ucmp, ok_cge, hl)),
+                                  Pr.has_body.ok(ds, refs, k_uge, _ => Mc.Pt.rel(k_ucmp, k_cge), hr))))),
+                            h20 => p.peel(ok_ugt, t19, k_ugt, Mc.P.u32_is_gt(), ds, k, p, h20,
                               hok => ek => (
-                                +hl = p.bool_if_l(ok_ucmp && ok_cgt, _ => Mc.Img.has_body(ds, refs, Pr.K.ugt(), _ => Mc.Pt.rel(Pr.K.ucmp(), Pr.K.cgt())), hok)
-                                +hr = p.bool_if_r(ok_ucmp && ok_cgt, _ => Mc.Img.has_body(ds, refs, Pr.K.ugt(), _ => Mc.Pt.rel(Pr.K.ucmp(), Pr.K.cgt())), hok)
+                                +hl = p.bool_if_l(ok_ucmp && ok_cgt, _ => Mc.Img.has_body(ds, refs, k_ugt, _ => Mc.Pt.rel(k_ucmp, k_cgt)), hok)
+                                +hr = p.bool_if_r(ok_ucmp && ok_cgt, _ => Mc.Img.has_body(ds, refs, k_ugt, _ => Mc.Pt.rel(k_ucmp, k_cgt)), hok)
                                 (ek, (p.mk_ucmp(ds, refs, K.bool.and_l(ok_ucmp, ok_cgt, hl)),
-                                  (Pr.has_body.ok(ds, refs, Pr.K.cgt(), _ => Pr.B.cgt(), K.bool.and_r(ok_ucmp, ok_cgt, hl)),
-                                    Pr.has_body.ok(ds, refs, Pr.K.ugt(), _ => Mc.Pt.rel(Pr.K.ucmp(), Pr.K.cgt()), hr))))),
-                              h19 => p.peel(ok_ule, t18, Pr.K.ule(), Mc.P.u32_is_le(), ds, k, p, h19,
+                                  (Pr.has_body.ok(ds, refs, k_cgt, _ => Mc.Pt.cmp_is(Mc.Img.name.gt(), Pg.Program.name.true(), Pg.Program.name.false()), K.bool.and_r(ok_ucmp, ok_cgt, hl)),
+                                    Pr.has_body.ok(ds, refs, k_ugt, _ => Mc.Pt.rel(k_ucmp, k_cgt), hr))))),
+                              h19 => p.peel(ok_ule, t18, k_ule, Mc.P.u32_is_le(), ds, k, p, h19,
                                 hok => ek => (
-                                  +hl = p.bool_if_l(ok_ucmp && ok_cle, _ => Mc.Img.has_body(ds, refs, Pr.K.ule(), _ => Mc.Pt.rel(Pr.K.ucmp(), Pr.K.cle())), hok)
-                                  +hr = p.bool_if_r(ok_ucmp && ok_cle, _ => Mc.Img.has_body(ds, refs, Pr.K.ule(), _ => Mc.Pt.rel(Pr.K.ucmp(), Pr.K.cle())), hok)
+                                  +hl = p.bool_if_l(ok_ucmp && ok_cle, _ => Mc.Img.has_body(ds, refs, k_ule, _ => Mc.Pt.rel(k_ucmp, k_cle)), hok)
+                                  +hr = p.bool_if_r(ok_ucmp && ok_cle, _ => Mc.Img.has_body(ds, refs, k_ule, _ => Mc.Pt.rel(k_ucmp, k_cle)), hok)
                                   (ek, (p.mk_ucmp(ds, refs, K.bool.and_l(ok_ucmp, ok_cle, hl)),
-                                    (Pr.has_body.ok(ds, refs, Pr.K.cle(), _ => Pr.B.cle(), K.bool.and_r(ok_ucmp, ok_cle, hl)),
-                                      Pr.has_body.ok(ds, refs, Pr.K.ule(), _ => Mc.Pt.rel(Pr.K.ucmp(), Pr.K.cle()), hr))))),
-                                h18 => p.peel(ok_ult, t17, Pr.K.ult(), Mc.P.u32_is_lt(), ds, k, p, h18,
+                                    (Pr.has_body.ok(ds, refs, k_cle, _ => Mc.Pt.cmp_is(Mc.Img.name.gt(), Pg.Program.name.false(), Pg.Program.name.true()), K.bool.and_r(ok_ucmp, ok_cle, hl)),
+                                      Pr.has_body.ok(ds, refs, k_ule, _ => Mc.Pt.rel(k_ucmp, k_cle), hr))))),
+                                h18 => p.peel(ok_ult, t17, k_ult, Mc.P.u32_is_lt(), ds, k, p, h18,
                                   hok => ek => (
-                                    +hl = p.bool_if_l(ok_ucmp && ok_clt, _ => Mc.Img.has_body(ds, refs, Pr.K.ult(), _ => Mc.Pt.rel(Pr.K.ucmp(), Pr.K.clt())), hok)
-                                    +hr = p.bool_if_r(ok_ucmp && ok_clt, _ => Mc.Img.has_body(ds, refs, Pr.K.ult(), _ => Mc.Pt.rel(Pr.K.ucmp(), Pr.K.clt())), hok)
+                                    +hl = p.bool_if_l(ok_ucmp && ok_clt, _ => Mc.Img.has_body(ds, refs, k_ult, _ => Mc.Pt.rel(k_ucmp, k_clt)), hok)
+                                    +hr = p.bool_if_r(ok_ucmp && ok_clt, _ => Mc.Img.has_body(ds, refs, k_ult, _ => Mc.Pt.rel(k_ucmp, k_clt)), hok)
                                     (ek, (p.mk_ucmp(ds, refs, K.bool.and_l(ok_ucmp, ok_clt, hl)),
-                                      (Pr.has_body.ok(ds, refs, Pr.K.clt(), _ => Pr.B.clt(), K.bool.and_r(ok_ucmp, ok_clt, hl)),
-                                        Pr.has_body.ok(ds, refs, Pr.K.ult(), _ => Mc.Pt.rel(Pr.K.ucmp(), Pr.K.clt()), hr))))),
-                                  h17 => p.peel(ok_une, t16, Pr.K.une(), Mc.P.u32_is_ne(), ds, k, p, h17,
+                                      (Pr.has_body.ok(ds, refs, k_clt, _ => Mc.Pt.cmp_is(Mc.Img.name.lt(), Pg.Program.name.true(), Pg.Program.name.false()), K.bool.and_r(ok_ucmp, ok_clt, hl)),
+                                        Pr.has_body.ok(ds, refs, k_ult, _ => Mc.Pt.rel(k_ucmp, k_clt), hr))))),
+                                  h17 => p.peel(ok_une, t16, k_une, Mc.P.u32_is_ne(), ds, k, p, h17,
                                     hok => ek => (
-                                      +hl = p.bool_if_l(ok_ucmp && ok_ceq && ok_bnot, _ => Mc.Img.has_body(ds, refs, Pr.K.une(), _ => Pr.B.une()), hok)
-                                      +hr = p.bool_if_r(ok_ucmp && ok_ceq && ok_bnot, _ => Mc.Img.has_body(ds, refs, Pr.K.une(), _ => Pr.B.une()), hok)
+                                      +hl = p.bool_if_l(ok_ucmp && ok_ceq && ok_bnot, _ => Mc.Img.has_body(ds, refs, k_une, _ => Mc.Pt.lam(Mc.Pt.lam(Mc.Pt.app(Mc.Pt.r(k_bnot), Mc.Pt.app(Mc.Pt.r(k_ceq), Mc.Pt.app_2(Mc.Pt.r(k_ucmp), Mc.Pt.v(1n), Mc.Pt.v(0n))))))), hok)
+                                      +hr = p.bool_if_r(ok_ucmp && ok_ceq && ok_bnot, _ => Mc.Img.has_body(ds, refs, k_une, _ => Mc.Pt.lam(Mc.Pt.lam(Mc.Pt.app(Mc.Pt.r(k_bnot), Mc.Pt.app(Mc.Pt.r(k_ceq), Mc.Pt.app_2(Mc.Pt.r(k_ucmp), Mc.Pt.v(1n), Mc.Pt.v(0n))))))), hok)
                                       +hl2 = K.bool.and_l(ok_ucmp && ok_ceq, ok_bnot, hl)
                                       (ek, (p.mk_ucmp(ds, refs, K.bool.and_l(ok_ucmp, ok_ceq, hl2)),
-                                        (Pr.has_body.ok(ds, refs, Pr.K.ceq(), _ => Pr.B.ceq(), K.bool.and_r(ok_ucmp, ok_ceq, hl2)),
-                                          (Pr.has_body.ok(ds, refs, Pr.K.bnot(), _ => Pr.B.bnot(), K.bool.and_r(ok_ucmp && ok_ceq, ok_bnot, hl)),
-                                            Pr.has_body.ok(ds, refs, Pr.K.une(), _ => Pr.B.une(), hr)))))),
-                                    h16 => p.peel(ok_ueq, t15, Pr.K.ueq(), Mc.P.u32_is_eq(), ds, k, p, h16,
+                                        (Pr.has_body.ok(ds, refs, k_ceq, _ => Mc.Pt.cmp_is(Mc.Img.name.eq(), Pg.Program.name.true(), Pg.Program.name.false()), K.bool.and_r(ok_ucmp, ok_ceq, hl2)),
+                                          (Pr.has_body.ok(ds, refs, k_bnot, _ => Mc.Pt.m_bool(Mc.Pt.c0(Pg.Program.name.true()), Mc.Pt.c0(Pg.Program.name.false())), K.bool.and_r(ok_ucmp && ok_ceq, ok_bnot, hl)),
+                                            Pr.has_body.ok(ds, refs, k_une, _ => Mc.Pt.lam(Mc.Pt.lam(Mc.Pt.app(Mc.Pt.r(k_bnot), Mc.Pt.app(Mc.Pt.r(k_ceq), Mc.Pt.app_2(Mc.Pt.r(k_ucmp), Mc.Pt.v(1n), Mc.Pt.v(0n)))))), hr)))))),
+                                    h16 => p.peel(ok_ueq, t15, k_ueq, Mc.P.u32_is_eq(), ds, k, p, h16,
                                       hok => ek => (
-                                        +hl = p.bool_if_l(ok_ucmp && ok_ceq, _ => Mc.Img.has_body(ds, refs, Pr.K.ueq(), _ => Mc.Pt.rel(Pr.K.ucmp(), Pr.K.ceq())), hok)
-                                        +hr = p.bool_if_r(ok_ucmp && ok_ceq, _ => Mc.Img.has_body(ds, refs, Pr.K.ueq(), _ => Mc.Pt.rel(Pr.K.ucmp(), Pr.K.ceq())), hok)
+                                        +hl = p.bool_if_l(ok_ucmp && ok_ceq, _ => Mc.Img.has_body(ds, refs, k_ueq, _ => Mc.Pt.rel(k_ucmp, k_ceq)), hok)
+                                        +hr = p.bool_if_r(ok_ucmp && ok_ceq, _ => Mc.Img.has_body(ds, refs, k_ueq, _ => Mc.Pt.rel(k_ucmp, k_ceq)), hok)
                                         (ek, (p.mk_ucmp(ds, refs, K.bool.and_l(ok_ucmp, ok_ceq, hl)),
-                                          (Pr.has_body.ok(ds, refs, Pr.K.ceq(), _ => Pr.B.ceq(), K.bool.and_r(ok_ucmp, ok_ceq, hl)),
-                                            Pr.has_body.ok(ds, refs, Pr.K.ueq(), _ => Mc.Pt.rel(Pr.K.ucmp(), Pr.K.ceq()), hr))))),
-                                      h15 => p.peel(ok_ucmp, t14, Pr.K.ucmp(), Mc.P.u32_cmp(), ds, k, p, h15,
+                                          (Pr.has_body.ok(ds, refs, k_ceq, _ => Mc.Pt.cmp_is(Mc.Img.name.eq(), Pg.Program.name.true(), Pg.Program.name.false()), K.bool.and_r(ok_ucmp, ok_ceq, hl)),
+                                            Pr.has_body.ok(ds, refs, k_ueq, _ => Mc.Pt.rel(k_ucmp, k_ceq), hr))))),
+                                      h15 => p.peel(ok_ucmp, t14, k_ucmp, Mc.P.u32_cmp(), ds, k, p, h15,
                                         hok => ek => (ek, p.mk_ucmp(ds, refs, hok)),
-                                        h14 => p.peel(ok_ushrn, t13, Pr.K.ushrn(), Mc.P.u32_shrn(), ds, k, p, h14,
+                                        h14 => p.peel(ok_ushrn, t13, k_ushrn, Mc.P.u32_shrn(), ds, k, p, h14,
                                           hok => ek => (
-                                            +hus = p.bool_if_l(ok_ushr, _ => Mc.Img.has_body(ds, refs, Pr.K.ushrn(), _ => Mc.Pt.u32_shn(Pr.K.ushr(), Pr.K.ushrn())), hok)
-                                            +hr = p.bool_if_r(ok_ushr, _ => Mc.Img.has_body(ds, refs, Pr.K.ushrn(), _ => Mc.Pt.u32_shn(Pr.K.ushr(), Pr.K.ushrn())), hok)
-                                            +hws = p.bool_if_l(ok_wshr, _ => Mc.Img.has_body(ds, refs, Pr.K.ushr(), _ => Mc.Pt.u32_un(Pr.K.wshr())), hus)
-                                            +hus2 = p.bool_if_r(ok_wshr, _ => Mc.Img.has_body(ds, refs, Pr.K.ushr(), _ => Mc.Pt.u32_un(Pr.K.wshr())), hus)
-                                            +hwp = p.bool_if_l(ok_wshrp, _ => Mc.Img.has_body(ds, refs, Pr.K.wshr(), _ => Pr.B.wshr()), hws)
-                                            +hws2 = p.bool_if_r(ok_wshrp, _ => Mc.Img.has_body(ds, refs, Pr.K.wshr(), _ => Pr.B.wshr()), hws)
-                                            (ek, (({==}, (Pr.has_body.ok(ds, refs, Pr.K.wshrp(), _ => Pr.B.wshrp(), hwp),
-                                              (Pr.has_body.ok(ds, refs, Pr.K.wshr(), _ => Pr.B.wshr(), hws2),
-                                                Pr.has_body.ok(ds, refs, Pr.K.ushr(), _ => Mc.Pt.u32_un(Pr.K.wshr()), hus2)))),
-                                              Pr.has_body.ok(ds, refs, Pr.K.ushrn(), _ => Mc.Pt.u32_shn(Pr.K.ushr(), Pr.K.ushrn()), hr)))),
-                                          h13 => p.peel(ok_ushln, t12, Pr.K.ushln(), Mc.P.u32_shln(), ds, k, p, h13,
+                                            +hus = p.bool_if_l(ok_ushr, _ => Mc.Img.has_body(ds, refs, k_ushrn, _ => Mc.Pt.u32_shn(k_ushr, k_ushrn)), hok)
+                                            +hr = p.bool_if_r(ok_ushr, _ => Mc.Img.has_body(ds, refs, k_ushrn, _ => Mc.Pt.u32_shn(k_ushr, k_ushrn)), hok)
+                                            +hws = p.bool_if_l(ok_wshr, _ => Mc.Img.has_body(ds, refs, k_ushr, _ => Mc.Pt.u32_un(k_wshr)), hus)
+                                            +hus2 = p.bool_if_r(ok_wshr, _ => Mc.Img.has_body(ds, refs, k_ushr, _ => Mc.Pt.u32_un(k_wshr)), hus)
+                                            +hwp = p.bool_if_l(ok_wshrp, _ => Mc.Img.has_body(ds, refs, k_wshr, _ => Mc.Pt.m_nat(Mc.Pt.lam(Mc.Pt.c0(Pg.Program.name.wnil())), Mc.Pt.m_wcon(Mc.Pt.app_2(Mc.Pt.r(k_wshrp), Mc.Pt.v(2n), Mc.Pt.v(0n))))), hws)
+                                            +hws2 = p.bool_if_r(ok_wshrp, _ => Mc.Img.has_body(ds, refs, k_wshr, _ => Mc.Pt.m_nat(Mc.Pt.lam(Mc.Pt.c0(Pg.Program.name.wnil())), Mc.Pt.m_wcon(Mc.Pt.app_2(Mc.Pt.r(k_wshrp), Mc.Pt.v(2n), Mc.Pt.v(0n))))), hws)
+                                            (ek, (({==}, (Pr.has_body.ok(ds, refs, k_wshrp, _ => Mc.Pt.m_nat(Mc.Pt.lam(Mc.Pt.c2(Pg.Program.name.wcon(), Mc.Pt.c0(Pg.Program.name.false()), Mc.Pt.v(0n))), Mc.Pt.m_wcon(Mc.Pt.c2(Pg.Program.name.wcon(), Mc.Pt.v(1n), Mc.Pt.app_2(Mc.Pt.r(k_wshrp), Mc.Pt.v(2n), Mc.Pt.v(0n))))), hwp),
+                                              (Pr.has_body.ok(ds, refs, k_wshr, _ => Mc.Pt.m_nat(Mc.Pt.lam(Mc.Pt.c0(Pg.Program.name.wnil())), Mc.Pt.m_wcon(Mc.Pt.app_2(Mc.Pt.r(k_wshrp), Mc.Pt.v(2n), Mc.Pt.v(0n)))), hws2),
+                                                Pr.has_body.ok(ds, refs, k_ushr, _ => Mc.Pt.u32_un(k_wshr), hus2)))),
+                                              Pr.has_body.ok(ds, refs, k_ushrn, _ => Mc.Pt.u32_shn(k_ushr, k_ushrn), hr)))),
+                                          h13 => p.peel(ok_ushln, t12, k_ushln, Mc.P.u32_shln(), ds, k, p, h13,
                                             hok => ek => (
-                                              +hus = p.bool_if_l(ok_ushl, _ => Mc.Img.has_body(ds, refs, Pr.K.ushln(), _ => Mc.Pt.u32_shn(Pr.K.ushl(), Pr.K.ushln())), hok)
-                                              +hr = p.bool_if_r(ok_ushl, _ => Mc.Img.has_body(ds, refs, Pr.K.ushln(), _ => Mc.Pt.u32_shn(Pr.K.ushl(), Pr.K.ushln())), hok)
-                                              +hws = p.bool_if_l(ok_wshl, _ => Mc.Img.has_body(ds, refs, Pr.K.ushl(), _ => Mc.Pt.u32_un(Pr.K.wshl())), hus)
-                                              +hus2 = p.bool_if_r(ok_wshl, _ => Mc.Img.has_body(ds, refs, Pr.K.ushl(), _ => Mc.Pt.u32_un(Pr.K.wshl())), hus)
-                                              +hwp = p.bool_if_l(ok_wshlp, _ => Mc.Img.has_body(ds, refs, Pr.K.wshl(), _ => Pr.B.wshl()), hws)
-                                              +hws2 = p.bool_if_r(ok_wshlp, _ => Mc.Img.has_body(ds, refs, Pr.K.wshl(), _ => Pr.B.wshl()), hws)
-                                              (ek, (({==}, (Pr.has_body.ok(ds, refs, Pr.K.wshlp(), _ => Pr.B.wshlp(), hwp),
-                                                (Pr.has_body.ok(ds, refs, Pr.K.wshl(), _ => Pr.B.wshl(), hws2),
-                                                  Pr.has_body.ok(ds, refs, Pr.K.ushl(), _ => Mc.Pt.u32_un(Pr.K.wshl()), hus2)))),
-                                                Pr.has_body.ok(ds, refs, Pr.K.ushln(), _ => Mc.Pt.u32_shn(Pr.K.ushl(), Pr.K.ushln()), hr)))),
-                                            h12 => p.peel(ok_umax, t11, Pr.K.umax(), Mc.P.u32_max(), ds, k, p, h12,
+                                              +hus = p.bool_if_l(ok_ushl, _ => Mc.Img.has_body(ds, refs, k_ushln, _ => Mc.Pt.u32_shn(k_ushl, k_ushln)), hok)
+                                              +hr = p.bool_if_r(ok_ushl, _ => Mc.Img.has_body(ds, refs, k_ushln, _ => Mc.Pt.u32_shn(k_ushl, k_ushln)), hok)
+                                              +hws = p.bool_if_l(ok_wshl, _ => Mc.Img.has_body(ds, refs, k_ushl, _ => Mc.Pt.u32_un(k_wshl)), hus)
+                                              +hus2 = p.bool_if_r(ok_wshl, _ => Mc.Img.has_body(ds, refs, k_ushl, _ => Mc.Pt.u32_un(k_wshl)), hus)
+                                              +hwp = p.bool_if_l(ok_wshlp, _ => Mc.Img.has_body(ds, refs, k_wshl, _ => Mc.Pt.m_nat(Mc.Pt.lam(Mc.Pt.c0(Pg.Program.name.wnil())), Mc.Pt.m_wcon(Mc.Pt.c2(Pg.Program.name.wcon(), Mc.Pt.c0(Pg.Program.name.false()), Mc.Pt.app_3(Mc.Pt.r(k_wshlp), Mc.Pt.v(2n), Mc.Pt.v(1n), Mc.Pt.v(0n)))))), hws)
+                                              +hws2 = p.bool_if_r(ok_wshlp, _ => Mc.Img.has_body(ds, refs, k_wshl, _ => Mc.Pt.m_nat(Mc.Pt.lam(Mc.Pt.c0(Pg.Program.name.wnil())), Mc.Pt.m_wcon(Mc.Pt.c2(Pg.Program.name.wcon(), Mc.Pt.c0(Pg.Program.name.false()), Mc.Pt.app_3(Mc.Pt.r(k_wshlp), Mc.Pt.v(2n), Mc.Pt.v(1n), Mc.Pt.v(0n)))))), hws)
+                                              (ek, (({==}, (Pr.has_body.ok(ds, refs, k_wshlp, _ => Mc.Pt.m_nat(Mc.Pt.lam(Mc.Pt.lam(Mc.Pt.c0(Pg.Program.name.wnil()))), Mc.Pt.lam(Mc.Pt.m_wcon(Mc.Pt.c2(Pg.Program.name.wcon(), Mc.Pt.v(2n), Mc.Pt.app_3(Mc.Pt.r(k_wshlp), Mc.Pt.v(3n), Mc.Pt.v(1n), Mc.Pt.v(0n)))))), hwp),
+                                                (Pr.has_body.ok(ds, refs, k_wshl, _ => Mc.Pt.m_nat(Mc.Pt.lam(Mc.Pt.c0(Pg.Program.name.wnil())), Mc.Pt.m_wcon(Mc.Pt.c2(Pg.Program.name.wcon(), Mc.Pt.c0(Pg.Program.name.false()), Mc.Pt.app_3(Mc.Pt.r(k_wshlp), Mc.Pt.v(2n), Mc.Pt.v(1n), Mc.Pt.v(0n))))), hws2),
+                                                  Pr.has_body.ok(ds, refs, k_ushl, _ => Mc.Pt.u32_un(k_wshl), hus2)))),
+                                                Pr.has_body.ok(ds, refs, k_ushln, _ => Mc.Pt.u32_shn(k_ushl, k_ushln), hr)))),
+                                            h12 => p.peel(ok_umax, t11, k_umax, Mc.P.u32_max(), ds, k, p, h12,
                                               hok => ek => (
-                                                +hl = p.bool_if_l(ok_ult && ok_bpick, _ => Mc.Img.has_body(ds, refs, Pr.K.umax(), _ => Pr.B.umax()), hok)
-                                                +hr = p.bool_if_r(ok_ult && ok_bpick, _ => Mc.Img.has_body(ds, refs, Pr.K.umax(), _ => Pr.B.umax()), hok)
+                                                +hl = p.bool_if_l(ok_ult && ok_bpick, _ => Mc.Img.has_body(ds, refs, k_umax, _ => Mc.Pt.m_u32_2(Mc.Pt.m_u32_2(Mc.Pt.app_3(Mc.Pt.app0(Mc.Pt.r(k_bpick), Mc.Pt.r(Mc.Img.name.u32())), Mc.Pt.app_2(Mc.Pt.r(k_ult), Mc.Pt.c1(Mc.Img.name.u32(), Mc.Pt.v(1n)), Mc.Pt.c1(Mc.Img.name.u32(), Mc.Pt.v(0n))), Mc.Pt.c1(Mc.Img.name.u32(), Mc.Pt.v(0n)), Mc.Pt.c1(Mc.Img.name.u32(), Mc.Pt.v(1n)))))), hok)
+                                                +hr = p.bool_if_r(ok_ult && ok_bpick, _ => Mc.Img.has_body(ds, refs, k_umax, _ => Mc.Pt.m_u32_2(Mc.Pt.m_u32_2(Mc.Pt.app_3(Mc.Pt.app0(Mc.Pt.r(k_bpick), Mc.Pt.r(Mc.Img.name.u32())), Mc.Pt.app_2(Mc.Pt.r(k_ult), Mc.Pt.c1(Mc.Img.name.u32(), Mc.Pt.v(1n)), Mc.Pt.c1(Mc.Img.name.u32(), Mc.Pt.v(0n))), Mc.Pt.c1(Mc.Img.name.u32(), Mc.Pt.v(0n)), Mc.Pt.c1(Mc.Img.name.u32(), Mc.Pt.v(1n)))))), hok)
                                                 +hult = K.bool.and_l(ok_ult, ok_bpick, hl)
                                                 +hbp = K.bool.and_r(ok_ult, ok_bpick, hl)
-                                                +hultl = p.bool_if_l(ok_ucmp && ok_clt, _ => Mc.Img.has_body(ds, refs, Pr.K.ult(), _ => Mc.Pt.rel(Pr.K.ucmp(), Pr.K.clt())), hult)
-                                                +hultr = p.bool_if_r(ok_ucmp && ok_clt, _ => Mc.Img.has_body(ds, refs, Pr.K.ult(), _ => Mc.Pt.rel(Pr.K.ucmp(), Pr.K.clt())), hult)
+                                                +hultl = p.bool_if_l(ok_ucmp && ok_clt, _ => Mc.Img.has_body(ds, refs, k_ult, _ => Mc.Pt.rel(k_ucmp, k_clt)), hult)
+                                                +hultr = p.bool_if_r(ok_ucmp && ok_clt, _ => Mc.Img.has_body(ds, refs, k_ult, _ => Mc.Pt.rel(k_ucmp, k_clt)), hult)
                                                 (ek, (p.mk_ucmp(ds, refs, K.bool.and_l(ok_ucmp, ok_clt, hultl)),
-                                                  (Pr.has_body.ok(ds, refs, Pr.K.clt(), _ => Pr.B.clt(), K.bool.and_r(ok_ucmp, ok_clt, hultl)),
-                                                    (Pr.has_body.ok(ds, refs, Pr.K.ult(), _ => Mc.Pt.rel(Pr.K.ucmp(), Pr.K.clt()), hultr),
-                                                      (Pr.has_body.ok(ds, refs, Pr.K.bpick(), _ => Pr.B.bpick(), hbp),
-                                                        Pr.has_body.ok(ds, refs, Pr.K.umax(), _ => Pr.B.umax(), hr))))))),
-                                              h11 => p.peel(ok_uor, t10, Pr.K.uor(), Mc.P.u32_or(), ds, k, p, h11,
+                                                  (Pr.has_body.ok(ds, refs, k_clt, _ => Mc.Pt.cmp_is(Mc.Img.name.lt(), Pg.Program.name.true(), Pg.Program.name.false()), K.bool.and_r(ok_ucmp, ok_clt, hultl)),
+                                                    (Pr.has_body.ok(ds, refs, k_ult, _ => Mc.Pt.rel(k_ucmp, k_clt), hultr),
+                                                      (Pr.has_body.ok(ds, refs, k_bpick, _ => Mc.Pt.lam0(Mc.Pt.m_bool(Mc.Pt.lam(Mc.Pt.lam(Mc.Pt.v(0n))), Mc.Pt.lam(Mc.Pt.lam(Mc.Pt.v(1n))))), hbp),
+                                                        Pr.has_body.ok(ds, refs, k_umax, _ => Mc.Pt.m_u32_2(Mc.Pt.m_u32_2(Mc.Pt.app_3(Mc.Pt.app0(Mc.Pt.r(k_bpick), Mc.Pt.r(Mc.Img.name.u32())), Mc.Pt.app_2(Mc.Pt.r(k_ult), Mc.Pt.c1(Mc.Img.name.u32(), Mc.Pt.v(1n)), Mc.Pt.c1(Mc.Img.name.u32(), Mc.Pt.v(0n))), Mc.Pt.c1(Mc.Img.name.u32(), Mc.Pt.v(0n)), Mc.Pt.c1(Mc.Img.name.u32(), Mc.Pt.v(1n))))), hr))))))),
+                                              h11 => p.peel(ok_uor, t10, k_uor, Mc.P.u32_or(), ds, k, p, h11,
                                                 hok => ek => (
-                                                  +hw = p.bool_if_l(ok_wor, _ => Mc.Img.has_body(ds, refs, Pr.K.uor(), _ => Mc.Pt.u32_bin(Pr.K.wor())), hok)
-                                                  +hr = p.bool_if_r(ok_wor, _ => Mc.Img.has_body(ds, refs, Pr.K.uor(), _ => Mc.Pt.u32_bin(Pr.K.wor())), hok)
-                                                  (ek, (Pr.has_body.ok(ds, refs, Pr.K.bor(), _ => Pr.B.bor(), p.bool_if_l(ok_bor, _ => Mc.Img.has_body(ds, refs, Pr.K.wor(), _ => Mc.Pt.word_bin(Pr.K.wor(), Pr.K.bor())), hw)),
-                                                    (Pr.has_body.ok(ds, refs, Pr.K.wor(), _ => Mc.Pt.word_bin(Pr.K.wor(), Pr.K.bor()), p.bool_if_r(ok_bor, _ => Mc.Img.has_body(ds, refs, Pr.K.wor(), _ => Mc.Pt.word_bin(Pr.K.wor(), Pr.K.bor())), hw)),
-                                                      Pr.has_body.ok(ds, refs, Pr.K.uor(), _ => Mc.Pt.u32_bin(Pr.K.wor()), hr))))),
-                                                h10 => p.peel(ok_uand, t9, Pr.K.uand(), Mc.P.u32_and(), ds, k, p, h10,
+                                                  +hw = p.bool_if_l(ok_wor, _ => Mc.Img.has_body(ds, refs, k_uor, _ => Mc.Pt.u32_bin(k_wor)), hok)
+                                                  +hr = p.bool_if_r(ok_wor, _ => Mc.Img.has_body(ds, refs, k_uor, _ => Mc.Pt.u32_bin(k_wor)), hok)
+                                                  (ek, (Pr.has_body.ok(ds, refs, k_bor, _ => Mc.Pt.m_bool(Mc.Pt.lam(Mc.Pt.v(0n)), Mc.Pt.lam(Mc.Pt.c0(Pg.Program.name.true()))), p.bool_if_l(ok_bor, _ => Mc.Img.has_body(ds, refs, k_wor, _ => Mc.Pt.word_bin(k_wor, k_bor)), hw)),
+                                                    (Pr.has_body.ok(ds, refs, k_wor, _ => Mc.Pt.word_bin(k_wor, k_bor), p.bool_if_r(ok_bor, _ => Mc.Img.has_body(ds, refs, k_wor, _ => Mc.Pt.word_bin(k_wor, k_bor)), hw)),
+                                                      Pr.has_body.ok(ds, refs, k_uor, _ => Mc.Pt.u32_bin(k_wor), hr))))),
+                                                h10 => p.peel(ok_uand, t9, k_uand, Mc.P.u32_and(), ds, k, p, h10,
                                                   hok => ek => (
-                                                    +hw = p.bool_if_l(ok_wand, _ => Mc.Img.has_body(ds, refs, Pr.K.uand(), _ => Mc.Pt.u32_bin(Pr.K.wand())), hok)
-                                                    +hr = p.bool_if_r(ok_wand, _ => Mc.Img.has_body(ds, refs, Pr.K.uand(), _ => Mc.Pt.u32_bin(Pr.K.wand())), hok)
-                                                    (ek, (Pr.has_body.ok(ds, refs, Pr.K.band(), _ => Pr.B.band(), p.bool_if_l(ok_band, _ => Mc.Img.has_body(ds, refs, Pr.K.wand(), _ => Mc.Pt.word_bin(Pr.K.wand(), Pr.K.band())), hw)),
-                                                      (Pr.has_body.ok(ds, refs, Pr.K.wand(), _ => Mc.Pt.word_bin(Pr.K.wand(), Pr.K.band()), p.bool_if_r(ok_band, _ => Mc.Img.has_body(ds, refs, Pr.K.wand(), _ => Mc.Pt.word_bin(Pr.K.wand(), Pr.K.band())), hw)),
-                                                        Pr.has_body.ok(ds, refs, Pr.K.uand(), _ => Mc.Pt.u32_bin(Pr.K.wand()), hr))))),
-                                                  h9 => p.peel(ok_usub, t8, Pr.K.usub(), Mc.P.u32_sub(), ds, k, p, h9,
+                                                    +hw = p.bool_if_l(ok_wand, _ => Mc.Img.has_body(ds, refs, k_uand, _ => Mc.Pt.u32_bin(k_wand)), hok)
+                                                    +hr = p.bool_if_r(ok_wand, _ => Mc.Img.has_body(ds, refs, k_uand, _ => Mc.Pt.u32_bin(k_wand)), hok)
+                                                    (ek, (Pr.has_body.ok(ds, refs, k_band, _ => Mc.Pt.m_bool(Mc.Pt.lam(Mc.Pt.c0(Pg.Program.name.false())), Mc.Pt.lam(Mc.Pt.v(0n))), p.bool_if_l(ok_band, _ => Mc.Img.has_body(ds, refs, k_wand, _ => Mc.Pt.word_bin(k_wand, k_band)), hw)),
+                                                      (Pr.has_body.ok(ds, refs, k_wand, _ => Mc.Pt.word_bin(k_wand, k_band), p.bool_if_r(ok_band, _ => Mc.Img.has_body(ds, refs, k_wand, _ => Mc.Pt.word_bin(k_wand, k_band)), hw)),
+                                                        Pr.has_body.ok(ds, refs, k_uand, _ => Mc.Pt.u32_bin(k_wand), hr))))),
+                                                  h9 => p.peel(ok_usub, t8, k_usub, Mc.P.u32_sub(), ds, k, p, h9,
                                                     hok => ek => (
-                                                      +hw = p.bool_if_l(ok_wsub, _ => Mc.Img.has_body(ds, refs, Pr.K.usub(), _ => Mc.Pt.u32_bin(Pr.K.wsub())), hok)
-                                                      +hr = p.bool_if_r(ok_wsub, _ => Mc.Img.has_body(ds, refs, Pr.K.usub(), _ => Mc.Pt.u32_bin(Pr.K.wsub())), hok)
-                                                      (ek, (p.mk_wadc(ds, refs, p.bool_if_l(ok_wadcg, _ => Mc.Img.has_body(ds, refs, Pr.K.wsub(), _ => Pr.B.wsub()), hw)),
-                                                        (Pr.has_body.ok(ds, refs, Pr.K.wsub(), _ => Pr.B.wsub(), p.bool_if_r(ok_wadcg, _ => Mc.Img.has_body(ds, refs, Pr.K.wsub(), _ => Pr.B.wsub()), hw)),
-                                                          Pr.has_body.ok(ds, refs, Pr.K.usub(), _ => Mc.Pt.u32_bin(Pr.K.wsub()), hr))))),
-                                                    h8 => p.peel(ok_uadd, t7, Pr.K.uadd(), Mc.P.u32_add(), ds, k, p, h8,
+                                                      +hw = p.bool_if_l(ok_wsub, _ => Mc.Img.has_body(ds, refs, k_usub, _ => Mc.Pt.u32_bin(k_wsub)), hok)
+                                                      +hr = p.bool_if_r(ok_wsub, _ => Mc.Img.has_body(ds, refs, k_usub, _ => Mc.Pt.u32_bin(k_wsub)), hok)
+                                                      (ek, (p.mk_wadc(ds, refs, p.bool_if_l(ok_wadcg, _ => Mc.Img.has_body(ds, refs, k_wsub, _ => Mc.Pt.word_addsub(Pg.Program.name.true(), Pg.Program.name.true(), k_wadcg, k_wadc, k_word)), hw)),
+                                                        (Pr.has_body.ok(ds, refs, k_wsub, _ => Mc.Pt.word_addsub(Pg.Program.name.true(), Pg.Program.name.true(), k_wadcg, k_wadc, k_word), p.bool_if_r(ok_wadcg, _ => Mc.Img.has_body(ds, refs, k_wsub, _ => Mc.Pt.word_addsub(Pg.Program.name.true(), Pg.Program.name.true(), k_wadcg, k_wadc, k_word)), hw)),
+                                                          Pr.has_body.ok(ds, refs, k_usub, _ => Mc.Pt.u32_bin(k_wsub), hr))))),
+                                                    h8 => p.peel(ok_uadd, t7, k_uadd, Mc.P.u32_add(), ds, k, p, h8,
                                                       hok => ek => (
-                                                        +hw = p.bool_if_l(ok_wadd, _ => Mc.Img.has_body(ds, refs, Pr.K.uadd(), _ => Mc.Pt.u32_bin(Pr.K.wadd())), hok)
-                                                        +hr = p.bool_if_r(ok_wadd, _ => Mc.Img.has_body(ds, refs, Pr.K.uadd(), _ => Mc.Pt.u32_bin(Pr.K.wadd())), hok)
-                                                        (ek, (p.mk_wadc(ds, refs, p.bool_if_l(ok_wadcg, _ => Mc.Img.has_body(ds, refs, Pr.K.wadd(), _ => Pr.B.wadd()), hw)),
-                                                          (Pr.has_body.ok(ds, refs, Pr.K.wadd(), _ => Pr.B.wadd(), p.bool_if_r(ok_wadcg, _ => Mc.Img.has_body(ds, refs, Pr.K.wadd(), _ => Pr.B.wadd()), hw)),
-                                                            Pr.has_body.ok(ds, refs, Pr.K.uadd(), _ => Mc.Pt.u32_bin(Pr.K.wadd()), hr))))),
-                                                      h7 => p.peel(ok_utnat, t6, Pr.K.utnat(), Mc.P.u32_to_nat(), ds, k, p, h7,
+                                                        +hw = p.bool_if_l(ok_wadd, _ => Mc.Img.has_body(ds, refs, k_uadd, _ => Mc.Pt.u32_bin(k_wadd)), hok)
+                                                        +hr = p.bool_if_r(ok_wadd, _ => Mc.Img.has_body(ds, refs, k_uadd, _ => Mc.Pt.u32_bin(k_wadd)), hok)
+                                                        (ek, (p.mk_wadc(ds, refs, p.bool_if_l(ok_wadcg, _ => Mc.Img.has_body(ds, refs, k_wadd, _ => Mc.Pt.word_addsub(Pg.Program.name.false(), Pg.Program.name.false(), k_wadcg, k_wadc, k_word)), hw)),
+                                                          (Pr.has_body.ok(ds, refs, k_wadd, _ => Mc.Pt.word_addsub(Pg.Program.name.false(), Pg.Program.name.false(), k_wadcg, k_wadc, k_word), p.bool_if_r(ok_wadcg, _ => Mc.Img.has_body(ds, refs, k_wadd, _ => Mc.Pt.word_addsub(Pg.Program.name.false(), Pg.Program.name.false(), k_wadcg, k_wadc, k_word)), hw)),
+                                                            Pr.has_body.ok(ds, refs, k_uadd, _ => Mc.Pt.u32_bin(k_wadd), hr))))),
+                                                      h7 => p.peel(ok_utnat, t6, k_utnat, Mc.P.u32_to_nat(), ds, k, p, h7,
                                                         hok => ek => (
-                                                          +hw = p.bool_if_l(ok_wtnat, _ => Mc.Img.has_body(ds, refs, Pr.K.utnat(), _ => Pr.B.utnat()), hok)
-                                                          +hr = p.bool_if_r(ok_wtnat, _ => Mc.Img.has_body(ds, refs, Pr.K.utnat(), _ => Pr.B.utnat()), hok)
-                                                          (ek, (Pr.has_body.ok(ds, refs, Pr.K.ndbl(), _ => Pr.B.ndbl(), p.bool_if_l(ok_ndbl, _ => Mc.Img.has_body(ds, refs, Pr.K.wtnat(), _ => Pr.B.wtnat()), hw)),
-                                                            (Pr.has_body.ok(ds, refs, Pr.K.wtnat(), _ => Pr.B.wtnat(), p.bool_if_r(ok_ndbl, _ => Mc.Img.has_body(ds, refs, Pr.K.wtnat(), _ => Pr.B.wtnat()), hw)),
-                                                              Pr.has_body.ok(ds, refs, Pr.K.utnat(), _ => Pr.B.utnat(), hr))))),
-                                                        h6 => p.peel(ok_ufnat, t5, Pr.K.ufnat(), Mc.P.u32_from_nat(), ds, k, p, h6,
+                                                          +hw = p.bool_if_l(ok_wtnat, _ => Mc.Img.has_body(ds, refs, k_utnat, _ => Mc.Pt.m_u32(Mc.Pt.app_2(Mc.Pt.r(k_wtnat), Mc.Pt.nat(32n), Mc.Pt.v(0n)))), hok)
+                                                          +hr = p.bool_if_r(ok_wtnat, _ => Mc.Img.has_body(ds, refs, k_utnat, _ => Mc.Pt.m_u32(Mc.Pt.app_2(Mc.Pt.r(k_wtnat), Mc.Pt.nat(32n), Mc.Pt.v(0n)))), hok)
+                                                          (ek, (Pr.has_body.ok(ds, refs, k_ndbl, _ => Mc.Pt.m_nat(Mc.Pt.c0(Mc.Img.name.zero()), Mc.Pt.c1(Mc.Img.name.succ(), Mc.Pt.c1(Mc.Img.name.succ(), Mc.Pt.app(Mc.Pt.r(k_ndbl), Mc.Pt.v(0n))))), p.bool_if_l(ok_ndbl, _ => Mc.Img.has_body(ds, refs, k_wtnat, _ => Mc.Pt.m_nat2(Mc.Pt.lam(Mc.Pt.c0(Mc.Img.name.zero())), Mc.Pt.m1(Pg.Program.name.wcon(), Bk.Term.Prj{Mc.Pt.m_bool( Bk.Term.Prj{Mc.Pt.lam(Mc.Pt.mu(Mc.Pt.app(Mc.Pt.r(k_ndbl), Mc.Pt.app_2(Mc.Pt.r(k_wtnat), Mc.Pt.v(1n), Mc.Pt.v(0n)))))}, Bk.Term.Prj{Mc.Pt.lam(Mc.Pt.mu(Mc.Pt.c1(Mc.Img.name.succ(), Mc.Pt.app(Mc.Pt.r(k_ndbl), Mc.Pt.app_2(Mc.Pt.r(k_wtnat), Mc.Pt.v(1n), Mc.Pt.v(0n))))))})}))), hw)),
+                                                            (Pr.has_body.ok(ds, refs, k_wtnat, _ => Mc.Pt.m_nat2(Mc.Pt.lam(Mc.Pt.c0(Mc.Img.name.zero())), Mc.Pt.m1(Pg.Program.name.wcon(), Bk.Term.Prj{Mc.Pt.m_bool( Bk.Term.Prj{Mc.Pt.lam(Mc.Pt.mu(Mc.Pt.app(Mc.Pt.r(k_ndbl), Mc.Pt.app_2(Mc.Pt.r(k_wtnat), Mc.Pt.v(1n), Mc.Pt.v(0n)))))}, Bk.Term.Prj{Mc.Pt.lam(Mc.Pt.mu(Mc.Pt.c1(Mc.Img.name.succ(), Mc.Pt.app(Mc.Pt.r(k_ndbl), Mc.Pt.app_2(Mc.Pt.r(k_wtnat), Mc.Pt.v(1n), Mc.Pt.v(0n))))))})})), p.bool_if_r(ok_ndbl, _ => Mc.Img.has_body(ds, refs, k_wtnat, _ => Mc.Pt.m_nat2(Mc.Pt.lam(Mc.Pt.c0(Mc.Img.name.zero())), Mc.Pt.m1(Pg.Program.name.wcon(), Bk.Term.Prj{Mc.Pt.m_bool( Bk.Term.Prj{Mc.Pt.lam(Mc.Pt.mu(Mc.Pt.app(Mc.Pt.r(k_ndbl), Mc.Pt.app_2(Mc.Pt.r(k_wtnat), Mc.Pt.v(1n), Mc.Pt.v(0n)))))}, Bk.Term.Prj{Mc.Pt.lam(Mc.Pt.mu(Mc.Pt.c1(Mc.Img.name.succ(), Mc.Pt.app(Mc.Pt.r(k_ndbl), Mc.Pt.app_2(Mc.Pt.r(k_wtnat), Mc.Pt.v(1n), Mc.Pt.v(0n))))))})}))), hw)),
+                                                              Pr.has_body.ok(ds, refs, k_utnat, _ => Mc.Pt.m_u32(Mc.Pt.app_2(Mc.Pt.r(k_wtnat), Mc.Pt.nat(32n), Mc.Pt.v(0n))), hr))))),
+                                                        h6 => p.peel(ok_ufnat, t5, k_ufnat, Mc.P.u32_from_nat(), ds, k, p, h6,
                                                           hok => ek => (
-                                                            +hl = p.bool_if_l(ok_uinc && ok_ulit0, _ => Mc.Img.has_body(ds, refs, Pr.K.ufnat(), _ => Pr.B.ufnat()), hok)
-                                                            +hr = p.bool_if_r(ok_uinc && ok_ulit0, _ => Mc.Img.has_body(ds, refs, Pr.K.ufnat(), _ => Pr.B.ufnat()), hok)
+                                                            +hl = p.bool_if_l(ok_uinc && ok_ulit0, _ => Mc.Img.has_body(ds, refs, k_ufnat, _ => Mc.Pt.m_nat(Mc.Pt.r(k_ulit0), Mc.Pt.app(Mc.Pt.r(k_uinc), Mc.Pt.app(Mc.Pt.r(k_ufnat), Mc.Pt.v(0n))))), hok)
+                                                            +hr = p.bool_if_r(ok_uinc && ok_ulit0, _ => Mc.Img.has_body(ds, refs, k_ufnat, _ => Mc.Pt.m_nat(Mc.Pt.r(k_ulit0), Mc.Pt.app(Mc.Pt.r(k_uinc), Mc.Pt.app(Mc.Pt.r(k_ufnat), Mc.Pt.v(0n))))), hok)
                                                             +hui = K.bool.and_l(ok_uinc, ok_ulit0, hl)
                                                             +hl0 = K.bool.and_r(ok_uinc, ok_ulit0, hl)
-                                                            (ek, (Pr.has_body.ok(ds, refs, Pr.K.winc(), _ => Pr.B.winc(), p.bool_if_l(ok_winc, _ => Mc.Img.has_body(ds, refs, Pr.K.uinc(), _ => Mc.Pt.u32_un(Pr.K.winc())), hui)),
-                                                              (Pr.has_body.ok(ds, refs, Pr.K.uinc(), _ => Mc.Pt.u32_un(Pr.K.winc()), p.bool_if_r(ok_winc, _ => Mc.Img.has_body(ds, refs, Pr.K.uinc(), _ => Mc.Pt.u32_un(Pr.K.winc())), hui)),
-                                                                (Pr.has_body.ok(ds, refs, Pr.K.ulit0(), _ => Pr.B.ulit0(), hl0),
-                                                                  Pr.has_body.ok(ds, refs, Pr.K.ufnat(), _ => Pr.B.ufnat(), hr)))))),
-                                                          h5 => p.peel(ok_uzero, t4, Pr.K.uzero(), Mc.P.u32_is_zero(), ds, k, p, h5,
+                                                            (ek, (Pr.has_body.ok(ds, refs, k_winc, _ => Mc.Pt.m_nat(Mc.Pt.lam(Mc.Pt.c0(Pg.Program.name.wnil())), Mc.Pt.m1(Pg.Program.name.wcon(), Bk.Term.Prj{Mc.Pt.m_bool( Bk.Term.Prj{Mc.Pt.lam(Mc.Pt.mu(Mc.Pt.c2(Pg.Program.name.wcon(), Mc.Pt.c0(Pg.Program.name.true()), Mc.Pt.v(0n))))}, Bk.Term.Prj{Mc.Pt.lam(Mc.Pt.mu(Mc.Pt.c2(Pg.Program.name.wcon(), Mc.Pt.c0(Pg.Program.name.false()), Mc.Pt.app_2(Mc.Pt.r(k_winc), Mc.Pt.v(1n), Mc.Pt.v(0n)))))})})), p.bool_if_l(ok_winc, _ => Mc.Img.has_body(ds, refs, k_uinc, _ => Mc.Pt.u32_un(k_winc)), hui)),
+                                                              (Pr.has_body.ok(ds, refs, k_uinc, _ => Mc.Pt.u32_un(k_winc), p.bool_if_r(ok_winc, _ => Mc.Img.has_body(ds, refs, k_uinc, _ => Mc.Pt.u32_un(k_winc)), hui)),
+                                                                (Pr.has_body.ok(ds, refs, k_ulit0, _ => Mc.Pt.c1(Mc.Img.name.u32(), Mc.Pt.wzero(32n)), hl0),
+                                                                  Pr.has_body.ok(ds, refs, k_ufnat, _ => Mc.Pt.m_nat(Mc.Pt.r(k_ulit0), Mc.Pt.app(Mc.Pt.r(k_uinc), Mc.Pt.app(Mc.Pt.r(k_ufnat), Mc.Pt.v(0n)))), hr)))))),
+                                                          h5 => p.peel(ok_uzero, t4, k_uzero, Mc.P.u32_is_zero(), ds, k, p, h5,
                                                             hok => ek => (
-                                                              +hl = p.bool_if_l(ok_ueq && ok_ulit0, _ => Mc.Img.has_body(ds, refs, Pr.K.uzero(), _ => Pr.B.uzero()), hok)
-                                                              +hr = p.bool_if_r(ok_ueq && ok_ulit0, _ => Mc.Img.has_body(ds, refs, Pr.K.uzero(), _ => Pr.B.uzero()), hok)
+                                                              +hl = p.bool_if_l(ok_ueq && ok_ulit0, _ => Mc.Img.has_body(ds, refs, k_uzero, _ => Mc.Pt.lam(Mc.Pt.app_2(Mc.Pt.r(k_ueq), Mc.Pt.v(0n), Mc.Pt.r(k_ulit0)))), hok)
+                                                              +hr = p.bool_if_r(ok_ueq && ok_ulit0, _ => Mc.Img.has_body(ds, refs, k_uzero, _ => Mc.Pt.lam(Mc.Pt.app_2(Mc.Pt.r(k_ueq), Mc.Pt.v(0n), Mc.Pt.r(k_ulit0)))), hok)
                                                               +hueq = K.bool.and_l(ok_ueq, ok_ulit0, hl)
                                                               +hl0 = K.bool.and_r(ok_ueq, ok_ulit0, hl)
-                                                              +hueql = p.bool_if_l(ok_ucmp && ok_ceq, _ => Mc.Img.has_body(ds, refs, Pr.K.ueq(), _ => Mc.Pt.rel(Pr.K.ucmp(), Pr.K.ceq())), hueq)
-                                                              +hueqr = p.bool_if_r(ok_ucmp && ok_ceq, _ => Mc.Img.has_body(ds, refs, Pr.K.ueq(), _ => Mc.Pt.rel(Pr.K.ucmp(), Pr.K.ceq())), hueq)
+                                                              +hueql = p.bool_if_l(ok_ucmp && ok_ceq, _ => Mc.Img.has_body(ds, refs, k_ueq, _ => Mc.Pt.rel(k_ucmp, k_ceq)), hueq)
+                                                              +hueqr = p.bool_if_r(ok_ucmp && ok_ceq, _ => Mc.Img.has_body(ds, refs, k_ueq, _ => Mc.Pt.rel(k_ucmp, k_ceq)), hueq)
                                                               (ek, (p.mk_ucmp(ds, refs, K.bool.and_l(ok_ucmp, ok_ceq, hueql)),
-                                                                (Pr.has_body.ok(ds, refs, Pr.K.ceq(), _ => Pr.B.ceq(), K.bool.and_r(ok_ucmp, ok_ceq, hueql)),
-                                                                  (Pr.has_body.ok(ds, refs, Pr.K.ueq(), _ => Mc.Pt.rel(Pr.K.ucmp(), Pr.K.ceq()), hueqr),
-                                                                    (Pr.has_body.ok(ds, refs, Pr.K.ulit0(), _ => Pr.B.ulit0(), hl0),
-                                                                      Pr.has_body.ok(ds, refs, Pr.K.uzero(), _ => Pr.B.uzero(), hr))))))),
-                                                            h4 => p.peel(ok_unot, t3, Pr.K.unot(), Mc.P.u32_not(), ds, k, p, h4,
+                                                                (Pr.has_body.ok(ds, refs, k_ceq, _ => Mc.Pt.cmp_is(Mc.Img.name.eq(), Pg.Program.name.true(), Pg.Program.name.false()), K.bool.and_r(ok_ucmp, ok_ceq, hueql)),
+                                                                  (Pr.has_body.ok(ds, refs, k_ueq, _ => Mc.Pt.rel(k_ucmp, k_ceq), hueqr),
+                                                                    (Pr.has_body.ok(ds, refs, k_ulit0, _ => Mc.Pt.c1(Mc.Img.name.u32(), Mc.Pt.wzero(32n)), hl0),
+                                                                      Pr.has_body.ok(ds, refs, k_uzero, _ => Mc.Pt.lam(Mc.Pt.app_2(Mc.Pt.r(k_ueq), Mc.Pt.v(0n), Mc.Pt.r(k_ulit0))), hr))))))),
+                                                            h4 => p.peel(ok_unot, t3, k_unot, Mc.P.u32_not(), ds, k, p, h4,
                                                               hok => ek => (
-                                                                +hw = p.bool_if_l(ok_wnot, _ => Mc.Img.has_body(ds, refs, Pr.K.unot(), _ => Mc.Pt.u32_un(Pr.K.wnot())), hok)
-                                                                +hr = p.bool_if_r(ok_wnot, _ => Mc.Img.has_body(ds, refs, Pr.K.unot(), _ => Mc.Pt.u32_un(Pr.K.wnot())), hok)
-                                                                (ek, (Pr.has_body.ok(ds, refs, Pr.K.bnot(), _ => Pr.B.bnot(), p.bool_if_l(ok_bnot, _ => Mc.Img.has_body(ds, refs, Pr.K.wnot(), _ => Pr.B.wnot()), hw)),
-                                                                  (Pr.has_body.ok(ds, refs, Pr.K.wnot(), _ => Pr.B.wnot(), p.bool_if_r(ok_bnot, _ => Mc.Img.has_body(ds, refs, Pr.K.wnot(), _ => Pr.B.wnot()), hw)),
-                                                                    Pr.has_body.ok(ds, refs, Pr.K.unot(), _ => Mc.Pt.u32_un(Pr.K.wnot()), hr))))),
-                                                              h3 => p.peel(ok_ushr, t2, Pr.K.ushr(), Mc.P.u32_shr(), ds, k, p, h3,
+                                                                +hw = p.bool_if_l(ok_wnot, _ => Mc.Img.has_body(ds, refs, k_unot, _ => Mc.Pt.u32_un(k_wnot)), hok)
+                                                                +hr = p.bool_if_r(ok_wnot, _ => Mc.Img.has_body(ds, refs, k_unot, _ => Mc.Pt.u32_un(k_wnot)), hok)
+                                                                (ek, (Pr.has_body.ok(ds, refs, k_bnot, _ => Mc.Pt.m_bool(Mc.Pt.c0(Pg.Program.name.true()), Mc.Pt.c0(Pg.Program.name.false())), p.bool_if_l(ok_bnot, _ => Mc.Img.has_body(ds, refs, k_wnot, _ => Mc.Pt.m_nat(Mc.Pt.lam(Mc.Pt.c0(Pg.Program.name.wnil())), Mc.Pt.m_wcon(Mc.Pt.c2(Pg.Program.name.wcon(), Mc.Pt.app(Mc.Pt.r(k_bnot), Mc.Pt.v(1n)), Mc.Pt.app_2(Mc.Pt.r(k_wnot), Mc.Pt.v(2n), Mc.Pt.v(0n)))))), hw)),
+                                                                  (Pr.has_body.ok(ds, refs, k_wnot, _ => Mc.Pt.m_nat(Mc.Pt.lam(Mc.Pt.c0(Pg.Program.name.wnil())), Mc.Pt.m_wcon(Mc.Pt.c2(Pg.Program.name.wcon(), Mc.Pt.app(Mc.Pt.r(k_bnot), Mc.Pt.v(1n)), Mc.Pt.app_2(Mc.Pt.r(k_wnot), Mc.Pt.v(2n), Mc.Pt.v(0n))))), p.bool_if_r(ok_bnot, _ => Mc.Img.has_body(ds, refs, k_wnot, _ => Mc.Pt.m_nat(Mc.Pt.lam(Mc.Pt.c0(Pg.Program.name.wnil())), Mc.Pt.m_wcon(Mc.Pt.c2(Pg.Program.name.wcon(), Mc.Pt.app(Mc.Pt.r(k_bnot), Mc.Pt.v(1n)), Mc.Pt.app_2(Mc.Pt.r(k_wnot), Mc.Pt.v(2n), Mc.Pt.v(0n)))))), hw)),
+                                                                    Pr.has_body.ok(ds, refs, k_unot, _ => Mc.Pt.u32_un(k_wnot), hr))))),
+                                                              h3 => p.peel(ok_ushr, t2, k_ushr, Mc.P.u32_shr(), ds, k, p, h3,
                                                                 hok => ek => (
-                                                                  +hw = p.bool_if_l(ok_wshr, _ => Mc.Img.has_body(ds, refs, Pr.K.ushr(), _ => Mc.Pt.u32_un(Pr.K.wshr())), hok)
-                                                                  +hr = p.bool_if_r(ok_wshr, _ => Mc.Img.has_body(ds, refs, Pr.K.ushr(), _ => Mc.Pt.u32_un(Pr.K.wshr())), hok)
-                                                                  (ek, (Pr.has_body.ok(ds, refs, Pr.K.wshrp(), _ => Pr.B.wshrp(), p.bool_if_l(ok_wshrp, _ => Mc.Img.has_body(ds, refs, Pr.K.wshr(), _ => Pr.B.wshr()), hw)),
-                                                                    (Pr.has_body.ok(ds, refs, Pr.K.wshr(), _ => Pr.B.wshr(), p.bool_if_r(ok_wshrp, _ => Mc.Img.has_body(ds, refs, Pr.K.wshr(), _ => Pr.B.wshr()), hw)),
-                                                                      Pr.has_body.ok(ds, refs, Pr.K.ushr(), _ => Mc.Pt.u32_un(Pr.K.wshr()), hr))))),
-                                                                h2 => p.peel(ok_ushl, t1, Pr.K.ushl(), Mc.P.u32_shl(), ds, k, p, h2,
+                                                                  +hw = p.bool_if_l(ok_wshr, _ => Mc.Img.has_body(ds, refs, k_ushr, _ => Mc.Pt.u32_un(k_wshr)), hok)
+                                                                  +hr = p.bool_if_r(ok_wshr, _ => Mc.Img.has_body(ds, refs, k_ushr, _ => Mc.Pt.u32_un(k_wshr)), hok)
+                                                                  (ek, (Pr.has_body.ok(ds, refs, k_wshrp, _ => Mc.Pt.m_nat(Mc.Pt.lam(Mc.Pt.c2(Pg.Program.name.wcon(), Mc.Pt.c0(Pg.Program.name.false()), Mc.Pt.v(0n))), Mc.Pt.m_wcon(Mc.Pt.c2(Pg.Program.name.wcon(), Mc.Pt.v(1n), Mc.Pt.app_2(Mc.Pt.r(k_wshrp), Mc.Pt.v(2n), Mc.Pt.v(0n))))), p.bool_if_l(ok_wshrp, _ => Mc.Img.has_body(ds, refs, k_wshr, _ => Mc.Pt.m_nat(Mc.Pt.lam(Mc.Pt.c0(Pg.Program.name.wnil())), Mc.Pt.m_wcon(Mc.Pt.app_2(Mc.Pt.r(k_wshrp), Mc.Pt.v(2n), Mc.Pt.v(0n))))), hw)),
+                                                                    (Pr.has_body.ok(ds, refs, k_wshr, _ => Mc.Pt.m_nat(Mc.Pt.lam(Mc.Pt.c0(Pg.Program.name.wnil())), Mc.Pt.m_wcon(Mc.Pt.app_2(Mc.Pt.r(k_wshrp), Mc.Pt.v(2n), Mc.Pt.v(0n)))), p.bool_if_r(ok_wshrp, _ => Mc.Img.has_body(ds, refs, k_wshr, _ => Mc.Pt.m_nat(Mc.Pt.lam(Mc.Pt.c0(Pg.Program.name.wnil())), Mc.Pt.m_wcon(Mc.Pt.app_2(Mc.Pt.r(k_wshrp), Mc.Pt.v(2n), Mc.Pt.v(0n))))), hw)),
+                                                                      Pr.has_body.ok(ds, refs, k_ushr, _ => Mc.Pt.u32_un(k_wshr), hr))))),
+                                                                h2 => p.peel(ok_ushl, t1, k_ushl, Mc.P.u32_shl(), ds, k, p, h2,
                                                                   hok => ek => (
-                                                                    +hw = p.bool_if_l(ok_wshl, _ => Mc.Img.has_body(ds, refs, Pr.K.ushl(), _ => Mc.Pt.u32_un(Pr.K.wshl())), hok)
-                                                                    +hr = p.bool_if_r(ok_wshl, _ => Mc.Img.has_body(ds, refs, Pr.K.ushl(), _ => Mc.Pt.u32_un(Pr.K.wshl())), hok)
-                                                                    (ek, (Pr.has_body.ok(ds, refs, Pr.K.wshlp(), _ => Pr.B.wshlp(), p.bool_if_l(ok_wshlp, _ => Mc.Img.has_body(ds, refs, Pr.K.wshl(), _ => Pr.B.wshl()), hw)),
-                                                                      (Pr.has_body.ok(ds, refs, Pr.K.wshl(), _ => Pr.B.wshl(), p.bool_if_r(ok_wshlp, _ => Mc.Img.has_body(ds, refs, Pr.K.wshl(), _ => Pr.B.wshl()), hw)),
-                                                                        Pr.has_body.ok(ds, refs, Pr.K.ushl(), _ => Mc.Pt.u32_un(Pr.K.wshl()), hr))))),
-                                                                  h1 => p.peel(ok_uinc, Mc.Img.Trie.none{}, Pr.K.uinc(), Mc.P.u32_inc(), ds, k, p, h1,
-                                                                    hok => ek => (ek, (Pr.has_body.ok(ds, refs, Pr.K.winc(), _ => Pr.B.winc(), p.bool_if_l(ok_winc, _ => Mc.Img.has_body(ds, refs, Pr.K.uinc(), _ => Mc.Pt.u32_un(Pr.K.winc())), hok)),
-                                                                      Pr.has_body.ok(ds, refs, Pr.K.uinc(), _ => Mc.Pt.u32_un(Pr.K.winc()), p.bool_if_r(ok_winc, _ => Mc.Img.has_body(ds, refs, Pr.K.uinc(), _ => Mc.Pt.u32_un(Pr.K.winc())), hok)))),
+                                                                    +hw = p.bool_if_l(ok_wshl, _ => Mc.Img.has_body(ds, refs, k_ushl, _ => Mc.Pt.u32_un(k_wshl)), hok)
+                                                                    +hr = p.bool_if_r(ok_wshl, _ => Mc.Img.has_body(ds, refs, k_ushl, _ => Mc.Pt.u32_un(k_wshl)), hok)
+                                                                    (ek, (Pr.has_body.ok(ds, refs, k_wshlp, _ => Mc.Pt.m_nat(Mc.Pt.lam(Mc.Pt.lam(Mc.Pt.c0(Pg.Program.name.wnil()))), Mc.Pt.lam(Mc.Pt.m_wcon(Mc.Pt.c2(Pg.Program.name.wcon(), Mc.Pt.v(2n), Mc.Pt.app_3(Mc.Pt.r(k_wshlp), Mc.Pt.v(3n), Mc.Pt.v(1n), Mc.Pt.v(0n)))))), p.bool_if_l(ok_wshlp, _ => Mc.Img.has_body(ds, refs, k_wshl, _ => Mc.Pt.m_nat(Mc.Pt.lam(Mc.Pt.c0(Pg.Program.name.wnil())), Mc.Pt.m_wcon(Mc.Pt.c2(Pg.Program.name.wcon(), Mc.Pt.c0(Pg.Program.name.false()), Mc.Pt.app_3(Mc.Pt.r(k_wshlp), Mc.Pt.v(2n), Mc.Pt.v(1n), Mc.Pt.v(0n)))))), hw)),
+                                                                      (Pr.has_body.ok(ds, refs, k_wshl, _ => Mc.Pt.m_nat(Mc.Pt.lam(Mc.Pt.c0(Pg.Program.name.wnil())), Mc.Pt.m_wcon(Mc.Pt.c2(Pg.Program.name.wcon(), Mc.Pt.c0(Pg.Program.name.false()), Mc.Pt.app_3(Mc.Pt.r(k_wshlp), Mc.Pt.v(2n), Mc.Pt.v(1n), Mc.Pt.v(0n))))), p.bool_if_r(ok_wshlp, _ => Mc.Img.has_body(ds, refs, k_wshl, _ => Mc.Pt.m_nat(Mc.Pt.lam(Mc.Pt.c0(Pg.Program.name.wnil())), Mc.Pt.m_wcon(Mc.Pt.c2(Pg.Program.name.wcon(), Mc.Pt.c0(Pg.Program.name.false()), Mc.Pt.app_3(Mc.Pt.r(k_wshlp), Mc.Pt.v(2n), Mc.Pt.v(1n), Mc.Pt.v(0n)))))), hw)),
+                                                                        Pr.has_body.ok(ds, refs, k_ushl, _ => Mc.Pt.u32_un(k_wshl), hr))))),
+                                                                  h1 => p.peel(ok_uinc, Mc.Img.Trie.none{}, k_uinc, Mc.P.u32_inc(), ds, k, p, h1,
+                                                                    hok => ek => (ek, (Pr.has_body.ok(ds, refs, k_winc, _ => Mc.Pt.m_nat(Mc.Pt.lam(Mc.Pt.c0(Pg.Program.name.wnil())), Mc.Pt.m1(Pg.Program.name.wcon(), Bk.Term.Prj{Mc.Pt.m_bool( Bk.Term.Prj{Mc.Pt.lam(Mc.Pt.mu(Mc.Pt.c2(Pg.Program.name.wcon(), Mc.Pt.c0(Pg.Program.name.true()), Mc.Pt.v(0n))))}, Bk.Term.Prj{Mc.Pt.lam(Mc.Pt.mu(Mc.Pt.c2(Pg.Program.name.wcon(), Mc.Pt.c0(Pg.Program.name.false()), Mc.Pt.app_2(Mc.Pt.r(k_winc), Mc.Pt.v(1n), Mc.Pt.v(0n)))))})})), p.bool_if_l(ok_winc, _ => Mc.Img.has_body(ds, refs, k_uinc, _ => Mc.Pt.u32_un(k_winc)), hok)),
+                                                                      Pr.has_body.ok(ds, refs, k_uinc, _ => Mc.Pt.u32_un(k_winc), p.bool_if_r(ok_winc, _ => Mc.Img.has_body(ds, refs, k_uinc, _ => Mc.Pt.u32_un(k_winc)), hok)))),
                                                                     h0 => K.bool.tf(Pr.PrimOk(ds, k, p), Equal.trans(Bool, True{}, U32.is_zero(p), False{},
                                                                       Equal.cong(U32, Bool, z => U32.is_zero(z), 0, p, h0), hz)))))))))))))))))))))))))))))))))),
     ok => ok)
