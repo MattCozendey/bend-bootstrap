@@ -951,8 +951,10 @@ def Cg.ref_call.prim(
         Cg.finish_val(tail, Cg.ctx.arity(ctx), owned, dst, Cg.Out{s, Cg.nat_max(nr, 1n+dst), 0, True{}, False{}, False{}, False{}}))
     case _ _ +rs_all:
       match ctx:
-        case Cg.Ctx{_, _, _, _, _, _, _, +rc, _, +consts, +cg}:
-          +cinfo = Mc.Img.trie.find(cg, hk)
+        case Cg.Ctx{+sk, _, +smeta, +sar, +sqm, _, _, +rc, _, +consts, +cg}:
+          +cinfo = Bool.pick(U32, Sd.Name.is_eq(hk, sk),
+            Cg.pack_info(U32.and(U32.shrn(smeta, 8n), 8191), sar, sqm, 0, False{}, True{}),
+            Mc.Img.trie.find(cg, hk))
           +cid = Cg.info.id(cinfo)
           +car = Cg.info.arity(cinfo)
           +cqm = Cg.info.qmask(cinfo)
@@ -962,7 +964,7 @@ def Cg.ref_call.prim(
           +rat = Mc.Img.trie.find(rc, hk)
           +cat = Mc.Img.trie.find(consts, hk)
           +can_direct = U32.is_ne(cid, 0) && Nat.is_eq(nargs, car) && U32.is_eq(aqm, cqm) &&
-            U32.is_lt(cdp, 10) && U32.is_ne(rat, 0) && tail
+            U32.is_lt(cdp, 10) && U32.is_ne(rat, 0)
           Cg.ref_call.other(can_direct, tail, ctx, owned, rat, cat,
             args, rs_all, dst, nr, cid, cdp, cpure, chnt)
 
@@ -1217,13 +1219,18 @@ def Cg.tbr.con_parts(cp: Cg.ConParts, f: Bk.Term -> Bk.Term -> Maybe<&2, Cg.Out>
       f(h, t)
 
 def Cg.expr.q0_arg(
-  t: Bk.Term, +k: Nat, +env: List<&2, Nat>, +owned: List<&2, Nat>, +r: Nat, +nr1: Nat
+  t: Bk.Term, +ctx: Cg.Ctx, +env: List<&2, Nat>, +owned: List<&2, Nat>, +r: Nat, +nr1: Nat
 ) -> Maybe<&2, Cg.Out>:
   match t:
     case Bk.Term.Var{i}:
-      Cg.expr.var(Cg.env.get(env, i), False{}, k, owned, r, nr1)
+      Cg.expr.var(Cg.env.get(env, i), False{}, Cg.ctx.arity(ctx), owned, r, nr1)
+    case Bk.Term.Ref{+rk}:
+      +rat = Mc.Img.trie.find(Cg.ctx.ref_cells(ctx), rk)
+      Mc.Img.maybe_if(Cg.Out, U32.is_ne(rat, 0),
+        _ => Some{Cg.Out{Mc.M.set(r, Mc.M.c(rat)), Cg.nat_max(nr1, 1n+r), 0, False{}, False{}, False{}, False{}}},
+        _ => None{})
     case _:
-      None{}
+      Some{Cg.Out{Mc.M.set(r, Mc.M.c(Mc.I.nil())), Cg.nat_max(nr1, 1n+r), 0, False{}, False{}, False{}, False{}}}
 
 def Cg.expr(
   +fuel: Nat, +ctx: Cg.Ctx, +env: List<&2, Nat>, +owned: List<&2, Nat>, +nr: Nat, +task: Cg.ETask
@@ -1238,7 +1245,7 @@ def Cg.expr(
     case 1n+f Cg.ETask.args{Con{Cg.Arg{Bk.Quan.Q0{}, t}, rest}}:
       +r = nr
       Cg.ERes.args{Cg.ebr.args_one(
-        Cg.expr.q0_arg(t, Cg.ctx.arity(ctx), env, owned, r, 1n+nr),
+        Cg.expr.q0_arg(t, ctx, env, owned, r, 1n+nr),
         o1 => Cg.args_out.cons(Cg.ctx.arity(ctx), r, o1,
           Cg.eres.args(Cg.expr(f, ctx, env, Con{r, owned}, 1n+nr, Cg.ETask.args{rest}))))}
     case 1n+f Cg.ETask.args{Con{Cg.Arg{_, t}, rest}}:
