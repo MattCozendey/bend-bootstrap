@@ -1350,6 +1350,15 @@ def SIC.img_ok.p(+p: List<&2, Word(8n)>, +ds: List<&2, Bk.Def>, +i: List<&2, Wor
   VD.vmd.img_ok.bwd(I.Cx.of(ds, k, first), Img.SI.meta(ds), m,
     SIC.ref_meta(p, ds, i, mm, k, len, pg, lim, first, rd, small, hs, m, h), h)
 
+# RefCellsOk moved from m0 to m by an ImgOK.at transfer, at abstract images: BendTT's
+# translation of SIC.ref_cells.p, which applied r at the codegen image itself, ran out of memory
+def SIC.ref_cells.gen(+x: Hp.Cx, +meta: Mc.Img.Trie, +m0: Cr.Cir.Cells, +m: Cr.Cir.Cells, +rc: Mc.Img.Trie,
+  at: @+c:U32 -> @+t:Bk.Term -> {SS.ImgOK.at(U32.to_nat(Hp.Cx.im(x)), x, meta, m0, c, t) == True{} : Bool} ->
+    {SS.ImgOK.at(U32.to_nat(Hp.Cx.im(x)), x, meta, m, c, t) == True{} : Bool},
+  r: SS.RefCellsOk(x, meta, m0, rc)) -> SS.RefCellsOk(x, meta, m, rc):
+  +k2 => hk =>
+    at(Mc.Img.trie.find(rc, k2), Bk.Term.Ref{k2}, r(k2, hk))
+
 def SIC.ref_cells.p(+p: List<&2, Word(8n)>, +ds: List<&2, Bk.Def>, +i: List<&2, Word(8n)>,
   +mm: U32, +k: U32, +len: U32, +pg: U32, +lim: U32, +first: U32,
   +rd: {Bk.Book.read(p) == Some{ds} : Maybe<List<&2, Bk.Def>>},
@@ -1358,37 +1367,39 @@ def SIC.ref_cells.p(+p: List<&2, Word(8n)>, +ds: List<&2, Bk.Def>, +i: List<&2, 
   +m: Cr.Cir.Cells, +h: {Hp.ImgOK(I.Cx.of(ds, k, first), m) == True{} : Bool}, +rc: Mc.Img.Trie,
   r: SS.RefCellsOk(I.Cx.of(ds, k, first), Img.SI.meta(ds), Cr.Cir.load(CS.Result.cells(Cg.Cg.compile(ds)), 1, Cr.Cir.Cells.none{}), rc)) ->
   SS.RefCellsOk(I.Cx.of(ds, k, first), Img.SI.meta(ds), m, rc):
-  +k2 => hk =>
-    SIC.at.p(p, ds, i, mm, k, len, pg, lim, first, rd, small, hs, m, h, Mc.Img.trie.find(rc, k2), Bk.Term.Ref{k2}, r(k2, hk))
+  SIC.ref_cells.gen(I.Cx.of(ds, k, first), Img.SI.meta(ds), Cr.Cir.load(CS.Result.cells(Cg.Cg.compile(ds)), 1, Cr.Cir.Cells.none{}), m, rc,
+    +c => +t => hat => SIC.at.p(p, ds, i, mm, k, len, pg, lim, first, rd, small, hs, m, h, c, t, hat), r)
 
-def SIC.cst.of(is_c: Bool, is_t: Bool, +p: List<&2, Word(8n)>, +ds: List<&2, Bk.Def>, +i: List<&2, Word(8n)>,
-  +mm: U32, +k: U32, +len: U32, +pg: U32, +lim: U32, +first: U32,
-  +rd: {Bk.Book.read(p) == Some{ds} : Maybe<List<&2, Bk.Def>>},
-  +small: {Mc.Img.small(p, 0) == True{} : Bool},
-  +hs: {I.Start(CS.Result.cells(Cg.Cg.compile(ds)), i, mm, k, len, pg, lim, first) == True{} : Bool},
-  +m: Cr.Cir.Cells, +h: {Hp.ImgOK(I.Cx.of(ds, k, first), m) == True{} : Bool},
+# ConstsOk.of moved from m0 to m by an ImgOK.at transfer, at abstract images (as
+# SIC.ref_cells.gen)
+def SIC.cst.gen(is_c: Bool, is_t: Bool, +x: Hp.Cx, +meta: Mc.Img.Trie, +m0: Cr.Cir.Cells, +m: Cr.Cir.Cells,
   +k2: List<&2, Word(8n)>, +cat: U32,
-  r: SS.ConstsOk.of(is_c, is_t, I.Cx.of(ds, k, first), Img.SI.meta(ds),
-    Cr.Cir.load(CS.Result.cells(Cg.Cg.compile(ds)), 1, Cr.Cir.Cells.none{}), k2, cat)) ->
-  SS.ConstsOk.of(is_c, is_t, I.Cx.of(ds, k, first), Img.SI.meta(ds), m, k2, cat):
+  at: @+c:U32 -> @+t:Bk.Term -> {SS.ImgOK.at(U32.to_nat(Hp.Cx.im(x)), x, meta, m0, c, t) == True{} : Bool} ->
+    {SS.ImgOK.at(U32.to_nat(Hp.Cx.im(x)), x, meta, m, c, t) == True{} : Bool},
+  r: SS.ConstsOk.of(is_c, is_t, x, meta, m0, k2, cat)) ->
+  SS.ConstsOk.of(is_c, is_t, x, meta, m, k2, cat):
   match is_c is_t:
     case True{} _:
       (+v, rest) = r
       (hd, +hb) = rest
-      +x = I.Cx.of(ds, k, first)
-      +meta = Img.SI.meta(ds)
-      +g = U32.to_nat(k)
-      +mc = Cr.Cir.load(CS.Result.cells(Cg.Cg.compile(ds)), 1, Cr.Cir.Cells.none{})
+      +g = U32.to_nat(Hp.Cx.im(x))
       +A = Cg.Cg.is_closed_val(v)
-      +B = SS.ImgOK.at(g, x, meta, mc, cat, v)
-      +C = El.Eval.vals(ds, v, False{})
-      +hat = SIC.at.p(p, ds, i, mm, k, len, pg, lim, first, rd, small, hs, m, h, cat, v, IP.img.bool.and3_2(A, B, C, hb))
+      +B = SS.ImgOK.at(g, x, meta, m0, cat, v)
+      +C = El.Eval.vals(Hp.Cx.ds(x), v, False{})
       (v, (hd, IP.img.bool.and3_i(A, SS.ImgOK.at(g, x, meta, m, cat, v), C,
-        IP.img.bool.and3_1(A, B, C, hb), hat, IP.img.bool.and3_3(A, B, C, hb))))
+        IP.img.bool.and3_1(A, B, C, hb), at(cat, v, IP.img.bool.and3_2(A, B, C, hb)), IP.img.bool.and3_3(A, B, C, hb))))
     case False{} True{}:
       r
     case False{} False{}:
       r
+
+def SIC.consts.gen(+x: Hp.Cx, +meta: Mc.Img.Trie, +m0: Cr.Cir.Cells, +m: Cr.Cir.Cells, +consts: Mc.Img.Trie,
+  at: @+c:U32 -> @+t:Bk.Term -> {SS.ImgOK.at(U32.to_nat(Hp.Cx.im(x)), x, meta, m0, c, t) == True{} : Bool} ->
+    {SS.ImgOK.at(U32.to_nat(Hp.Cx.im(x)), x, meta, m, c, t) == True{} : Bool},
+  r: SS.ConstsOk(x, meta, m0, consts)) -> SS.ConstsOk(x, meta, m, consts):
+  +k2 =>
+    +cat = Mc.Img.trie.find(consts, k2)
+    SIC.cst.gen(U32.is_ge(cat, 2), U32.is_eq(cat, 1), x, meta, m0, m, k2, cat, at, r(k2))
 
 def SIC.consts.p(+p: List<&2, Word(8n)>, +ds: List<&2, Bk.Def>, +i: List<&2, Word(8n)>,
   +mm: U32, +k: U32, +len: U32, +pg: U32, +lim: U32, +first: U32,
@@ -1398,9 +1409,8 @@ def SIC.consts.p(+p: List<&2, Word(8n)>, +ds: List<&2, Bk.Def>, +i: List<&2, Wor
   +m: Cr.Cir.Cells, +h: {Hp.ImgOK(I.Cx.of(ds, k, first), m) == True{} : Bool}, +consts: Mc.Img.Trie,
   r: SS.ConstsOk(I.Cx.of(ds, k, first), Img.SI.meta(ds), Cr.Cir.load(CS.Result.cells(Cg.Cg.compile(ds)), 1, Cr.Cir.Cells.none{}), consts)) ->
   SS.ConstsOk(I.Cx.of(ds, k, first), Img.SI.meta(ds), m, consts):
-  +k2 =>
-    +cat = Mc.Img.trie.find(consts, k2)
-    SIC.cst.of(U32.is_ge(cat, 2), U32.is_eq(cat, 1), p, ds, i, mm, k, len, pg, lim, first, rd, small, hs, m, h, k2, cat, r(k2))
+  SIC.consts.gen(I.Cx.of(ds, k, first), Img.SI.meta(ds), Cr.Cir.load(CS.Result.cells(Cg.Cg.compile(ds)), 1, Cr.Cir.Cells.none{}), m, consts,
+    +c => +t => hat => SIC.at.p(p, ds, i, mm, k, len, pg, lim, first, rd, small, hs, m, h, c, t, hat), r)
 
 # --- the posted forms: the start's facts in one record ---
 
