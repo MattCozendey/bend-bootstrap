@@ -1335,9 +1335,16 @@ def SIC.at.p(+p: List<&2, Word(8n)>, +ds: List<&2, Bk.Def>, +i: List<&2, Word(8n
   +small: {Mc.Img.small(p, 0) == True{} : Bool},
   +hs: {I.Start(CS.Result.cells(Cg.Cg.compile(ds)), i, mm, k, len, pg, lim, first) == True{} : Bool},
   +m: Cr.Cir.Cells, +h: {Hp.ImgOK(I.Cx.of(ds, k, first), m) == True{} : Bool}, +c: U32, +t: Bk.Term,
-  +hat: {SS.ImgOK.at(U32.to_nat(k), I.Cx.of(ds, k, first), Img.SI.meta(ds),
+  +hat0: {SS.ImgOK.at(U32.to_nat(Hp.Cx.im(I.Cx.of(ds, k, first))), I.Cx.of(ds, k, first), Img.SI.meta(ds),
     Cr.Cir.load(CS.Result.cells(Cg.Cg.compile(ds)), 1, Cr.Cir.Cells.none{}), c, t) == True{} : Bool}) ->
-  {SS.ImgOK.at(U32.to_nat(k), I.Cx.of(ds, k, first), Img.SI.meta(ds), m, c, t) == True{} : Bool}:
+  {SS.ImgOK.at(U32.to_nat(Hp.Cx.im(I.Cx.of(ds, k, first))), I.Cx.of(ds, k, first), Img.SI.meta(ds), m, c, t) == True{} : Bool}:
+  +eim : {k == Hp.Cx.im(I.Cx.of(ds, k, first)) : U32} = {==}
+  %eim : {SS.ImgOK.at(U32.to_nat(_), I.Cx.of(ds, k, first), Img.SI.meta(ds), m, c, t) == True{} : Bool}
+  +hat = {(%Equal.sym(U32, k, Hp.Cx.im(I.Cx.of(ds, k, first)), eim) :
+      {SS.ImgOK.at(U32.to_nat(_), I.Cx.of(ds, k, first), Img.SI.meta(ds),
+        Cr.Cir.load(CS.Result.cells(Cg.Cg.compile(ds)), 1, Cr.Cir.Cells.none{}), c, t) == True{} : Bool}; hat0) :
+    {SS.ImgOK.at(U32.to_nat(k), I.Cx.of(ds, k, first), Img.SI.meta(ds),
+      Cr.Cir.load(CS.Result.cells(Cg.Cg.compile(ds)), 1, Cr.Cir.Cells.none{}), c, t) == True{} : Bool}}
   +x = I.Cx.of(ds, k, first)
   +meta = Img.SI.meta(ds)
   +g = U32.to_nat(k)
@@ -1357,11 +1364,13 @@ def SIC.at.p(+p: List<&2, Word(8n)>, +ds: List<&2, Bk.Def>, +i: List<&2, Word(8n
     Hp.ImgOK.table(Mc.Img.table([]), m, Mc.I.table()), Hp.ImgOK.bodies(ds, g, x, m, Mc.I.book()), h)
   +h307n : N.Le(307n, U32.to_nat(k)) = IP.img.u32.le_le(307, k, h307)
   +hg : N.Le(1n, g) = N.le_trans(1n, 307n, g, Unit{}, h307n)
-  +hcg = IP.img.cg.of_imgok(x, m, h)
-  +A = Hp.ImgOK.snap.go(282n, 1, True{}, x, meta, m0, m)
-  +B = Hp.ImgOK.snap.go(Nat.sub(g, 307n), Mc.I.book(), True{}, x, meta, m0, m)
-  +ha1 = SIC.ag.go(282n, 1, x, meta, m1, m, ecells, K.bool.and_l(A, B, hcg))
-  +ha2 = SIC.ag.go(Nat.sub(g, 307n), Mc.I.book(), x, meta, m1, m, ecells, K.bool.and_r(A, B, hcg))
+  +cm = Hp.CgMeta(Hp.Cx.ds(x))
+  +A = Hp.ImgOK.snap.go(282n, 1, True{}, x, cm, m0, m)
+  +B = Hp.ImgOK.snap.go(Nat.sub(U32.to_nat(Hp.Cx.im(x)), 307n), Mc.I.book(), True{}, x, cm, m0, m)
+  +hcg : {A && B == True{} : Bool} =
+    (%Hp.ImgOK.cgw.eq(x, cm, m) : {_ == True{} : Bool}; (%Hp.ImgOK.cg.eq(x, m) : {_ == True{} : Bool}; IP.img.cg.of_imgok(x, m, h)))
+  +ha1 = SIC.ag.go(282n, 1, x, cm, m1, m, ecells, K.bool.and_l(A, B, hcg))
+  +ha2 = SIC.ag.go(Nat.sub(U32.to_nat(Hp.Cx.im(x)), 307n), Mc.I.book(), x, cm, m1, m, ecells, K.bool.and_r(A, B, hcg))
   +h2 = IP.img.frame.at(g, x, m0, VM.StripCells(m), c, t, h307n, hg, ha1, ha2, h1b)
   VM.vm.img_at.from_strip(g, x, meta, m, c, t, SIC.ref_meta(p, ds, i, mm, k, len, pg, lim, first, rd, small, hs, m, h), h2)
 
