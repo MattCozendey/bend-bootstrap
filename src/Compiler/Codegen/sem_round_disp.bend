@@ -42,6 +42,7 @@ import ./sem_mem_room.bend as MR
 import ./spec.bend as CgS
 import ./sem_imgcg.bend as SIC
 import ./sem_bail_sig.bend as BSG
+import ./sem_expr.bend as SE
 import ../Machine/moves/round_any.bend as RA
 
 # =============================================================================
@@ -1333,142 +1334,6 @@ def rdp.rts(sd: Cr.Cir.State, +nregs: Nat, ys0: List<&2, A.Ag>) ->
                           +hl => K.bool.ff({List.append(&2, Hp.Rt, SS.ParamRts.go(rdp.callee(Cr.Cir.State{regs, cells, free, next, first, image, pages, limit, input, out, outn}, nregs), A.Ag.args(ys0), 1n), []) == Mv.Disp.rts(Cr.Cir.State{regs, cells, free, next, first, image, pages, limit, input, out, outn}, ys0, 0n) : List<&2, Hp.Rt>}, hl)
 
 # =============================================================================
-# 2b. Copies of sem_expr lemmas (sem_expr is not imported)
-# =============================================================================
-
-def rdp.se.g.agree(+x: Hp.Cx, +st0: Cr.Cir.State, +st: Cr.Cir.State,
-  +hsa: {SS.SameFixed(st0, st) && I.ImgOK.agree(x, Lg.St.cells(st0), Lg.St.cells(st)) == True{} : Bool}) ->
-  {I.ImgOK.agree(x, Lg.St.cells(st0), Lg.St.cells(st)) == True{} : Bool}:
-  K.bool.and_r(SS.SameFixed(st0, st), I.ImgOK.agree(x, Lg.St.cells(st0), Lg.St.cells(st)), hsa)
-
-def rdp.se.dc.or_elim(a: Bool, b: Bool, -G: Type, +h: {Bool.or(a, b) == True{} : Bool},
-  fa: @+ha: {a == True{} : Bool} -> G, fb: @+hb: {b == True{} : Bool} -> G) -> G:
-  match a:
-    case True{}:
-      fa({==})
-    case False{}:
-      fb(h)
-
-def rdp.se.hic.cellf(+rq: Bool, +x: Hp.Cx, +meta: Mc.Img.Trie, +m0: Cr.Cir.Cells, +c: U32, +a0: U32, +a2: U32, +a3: U32) -> Bool:
-  U32.is_eq(a0, Hp.Fd(0n, m0, c)) && U32.is_eq(a2, Hp.Fd(2n, m0, c)) &&
-    Hp.ImgOK.snap.f3(U32.is_eq(Hp.Tg(m0, c), Mc.T.ref()) || U32.is_eq(Hp.Tg(m0, c), Mc.K.free()), rq && U32.is_eq(Hp.Tg(m0, c), Mc.T.ref()),
-      meta, a3, Hp.Fd(3n, m0, c), Hp.V.img.at(Hp.Cx.img(x), c))
-
-def rdp.se.u32_eq_ok(a: U32, b: U32, +h: {U32.is_eq(a, b) == True{} : Bool}) -> {a == b : U32}:
-  match a b:
-    case U32{+wa} U32{+wb}:
-      Equal.cong(Word(32n), U32, w => U32{w}, wa, wb, CP.canon.word.cmp.ok(32n, wa, wb, h))
-
-def rdp.se.hic.cell(+rq: Bool, +x: Hp.Cx, +meta: Mc.Img.Trie, +m0: Cr.Cir.Cells, +m: Cr.Cir.Cells, +m2: Cr.Cir.Cells, +c: U32,
-  +hs: {Hp.ImgOK.snap.cell(rq, x, meta, m0, m, c) == True{} : Bool},
-  +ha: {Hp.V.same(m, m2, c) == True{} : Bool}) ->
-  {Hp.ImgOK.snap.cell(rq, x, meta, m0, m2, c) == True{} : Bool}:
-  +a01 = K.bool.and_l(U32.is_eq(Hp.Fd(0n, m2, c), Hp.Fd(0n, m, c)) && U32.is_eq(Hp.Fd(2n, m2, c), Hp.Fd(2n, m, c)),
-    U32.is_eq(Hp.Fd(3n, m2, c), Hp.Fd(3n, m, c)), ha)
-  +q3 = K.bool.and_r(U32.is_eq(Hp.Fd(0n, m2, c), Hp.Fd(0n, m, c)) && U32.is_eq(Hp.Fd(2n, m2, c), Hp.Fd(2n, m, c)),
-    U32.is_eq(Hp.Fd(3n, m2, c), Hp.Fd(3n, m, c)), ha)
-  +q0 = K.bool.and_l(U32.is_eq(Hp.Fd(0n, m2, c), Hp.Fd(0n, m, c)), U32.is_eq(Hp.Fd(2n, m2, c), Hp.Fd(2n, m, c)), a01)
-  +q2 = K.bool.and_r(U32.is_eq(Hp.Fd(0n, m2, c), Hp.Fd(0n, m, c)), U32.is_eq(Hp.Fd(2n, m2, c), Hp.Fd(2n, m, c)), a01)
-  +e0 = Equal.sym(U32, Hp.Fd(0n, m2, c), Hp.Fd(0n, m, c), rdp.se.u32_eq_ok(Hp.Fd(0n, m2, c), Hp.Fd(0n, m, c), q0))
-  +e2 = Equal.sym(U32, Hp.Fd(2n, m2, c), Hp.Fd(2n, m, c), rdp.se.u32_eq_ok(Hp.Fd(2n, m2, c), Hp.Fd(2n, m, c), q2))
-  +e3 = Equal.sym(U32, Hp.Fd(3n, m2, c), Hp.Fd(3n, m, c), rdp.se.u32_eq_ok(Hp.Fd(3n, m2, c), Hp.Fd(3n, m, c), q3))
-  %e0 : {rdp.se.hic.cellf(rq, x, meta, m0, c, _, Hp.Fd(2n, m2, c), Hp.Fd(3n, m2, c)) == True{} : Bool}
-  %e2 : {rdp.se.hic.cellf(rq, x, meta, m0, c, Hp.Fd(0n, m, c), _, Hp.Fd(3n, m2, c)) == True{} : Bool}
-  %e3 : {rdp.se.hic.cellf(rq, x, meta, m0, c, Hp.Fd(0n, m, c), Hp.Fd(2n, m, c), _) == True{} : Bool}
-  hs
-
-def rdp.se.hic.go(n: Nat, +c: U32, +rq: Bool, +x: Hp.Cx, +meta: Mc.Img.Trie, +m0: Cr.Cir.Cells, +m: Cr.Cir.Cells, +m2: Cr.Cir.Cells,
-  +hs: {Hp.ImgOK.snap.go(n, c, rq, x, meta, m0, m) == True{} : Bool},
-  +ha: {I.ImgOK.agree.go(n, c, m, m2) == True{} : Bool}) ->
-  {Hp.ImgOK.snap.go(n, c, rq, x, meta, m0, m2) == True{} : Bool}:
-  match n:
-    case 0n:
-      {==}
-    case 1n+(+j):
-      K.bool.and_i(Hp.ImgOK.snap.cell(rq, x, meta, m0, m2, c), Hp.ImgOK.snap.go(j, U32.inc(c), rq, x, meta, m0, m2),
-        rdp.se.hic.cell(rq, x, meta, m0, m, m2, c,
-          K.bool.and_l(Hp.ImgOK.snap.cell(rq, x, meta, m0, m, c), Hp.ImgOK.snap.go(j, U32.inc(c), rq, x, meta, m0, m), hs),
-          K.bool.and_l(Hp.V.same(m, m2, c), I.ImgOK.agree.go(j, U32.inc(c), m, m2), ha)),
-        rdp.se.hic.go(j, U32.inc(c), rq, x, meta, m0, m, m2,
-          K.bool.and_r(Hp.ImgOK.snap.cell(rq, x, meta, m0, m, c), Hp.ImgOK.snap.go(j, U32.inc(c), rq, x, meta, m0, m), hs),
-          K.bool.and_r(Hp.V.same(m, m2, c), I.ImgOK.agree.go(j, U32.inc(c), m, m2), ha)))
-
-# 307 <= im, from RefMetaOk
-
-def rdp.se.hic.agree_w(+x: Hp.Cx, +meta: Mc.Img.Trie, +m: Cr.Cir.Cells, +m2: Cr.Cir.Cells,
-  +h307: {U32.is_le(307, Hp.Cx.im(x)) == True{} : Bool},
-  +hic: {Hp.ImgOK.cgw(x, meta, m) == True{} : Bool},
-  +hag: {I.ImgOK.agree(x, m, m2) == True{} : Bool}) ->
-  {Hp.ImgOK.cgw(x, meta, m2) == True{} : Bool}:
-  +m0 = Hp.ImgOK.img0(x)
-  +n2 = Nat.sub(U32.to_nat(Hp.Cx.im(x)), 307n)
-  +p = I.ImgOK.agree.go(282n, 1, m, m2) && I.ImgOK.agree.tbl(25n, Mc.I.table(), m, m2) && I.ImgOK.agree.go(n2, Mc.I.book(), m, m2)
-  rdp.se.dc.or_elim(U32.is_lt(Hp.Cx.im(x), 307), p, {Hp.ImgOK.cgw(x, meta, m2) == True{} : Bool}, hag,
-    hlt => K.bool.ff({Hp.ImgOK.cgw(x, meta, m2) == True{} : Bool},
-      Equal.trans(Bool, False{}, U32.is_le(307, Hp.Cx.im(x)), True{},
-        Equal.sym(Bool, U32.is_le(307, Hp.Cx.im(x)), False{}, RP.pr.u32_lt_not_le(Hp.Cx.im(x), 307, hlt)), h307)),
-    ha => (
-      +ha12 = K.bool.and_l(I.ImgOK.agree.go(282n, 1, m, m2) && I.ImgOK.agree.tbl(25n, Mc.I.table(), m, m2), I.ImgOK.agree.go(n2, Mc.I.book(), m, m2), ha)
-      +ha3 = K.bool.and_r(I.ImgOK.agree.go(282n, 1, m, m2) && I.ImgOK.agree.tbl(25n, Mc.I.table(), m, m2), I.ImgOK.agree.go(n2, Mc.I.book(), m, m2), ha)
-      +ha1 = K.bool.and_l(I.ImgOK.agree.go(282n, 1, m, m2), I.ImgOK.agree.tbl(25n, Mc.I.table(), m, m2), ha12)
-      +s1 = K.bool.and_l(Hp.ImgOK.snap.go(282n, 1, True{}, x, meta, m0, m), Hp.ImgOK.snap.go(n2, Mc.I.book(), True{}, x, meta, m0, m), hic)
-      +s2 = K.bool.and_r(Hp.ImgOK.snap.go(282n, 1, True{}, x, meta, m0, m), Hp.ImgOK.snap.go(n2, Mc.I.book(), True{}, x, meta, m0, m), hic)
-      K.bool.and_i(Hp.ImgOK.snap.go(282n, 1, True{}, x, meta, m0, m2), Hp.ImgOK.snap.go(n2, Mc.I.book(), True{}, x, meta, m0, m2),
-        rdp.se.hic.go(282n, 1, True{}, x, meta, m0, m, m2, s1, ha1),
-        rdp.se.hic.go(n2, Mc.I.book(), True{}, x, meta, m0, m, m2, s2, ha3))))
-
-def rdp.se.hic.agree(+x: Hp.Cx, +m: Cr.Cir.Cells, +m2: Cr.Cir.Cells,
-  +h307: {U32.is_le(307, Hp.Cx.im(x)) == True{} : Bool},
-  +hic: {Hp.ImgOK.cg(x, m) == True{} : Bool},
-  +hag: {I.ImgOK.agree(x, m, m2) == True{} : Bool}) ->
-  {Hp.ImgOK.cg(x, m2) == True{} : Bool}:
-  rdp.se.hic.agree_w(x, Hp.CgMeta(Hp.Cx.ds(x)), m, m2, h307, hic, hag)
-
-# the three facts, moved from m to m2
-
-def rdp.se.hic.im307(+x: Hp.Cx, +meta: Mc.Img.Trie, +m: Cr.Cir.Cells, +rm: VM.RefMetaOk(x, meta, m)) ->
-  {U32.is_le(307, Hp.Cx.im(x)) == True{} : Bool}:
-  K.bool.and_l(U32.is_le(307, Hp.Cx.im(x)), VM.TblF3Low(25n, Mc.I.table(), m),
-    K.bool.and_l(U32.is_le(307, Hp.Cx.im(x)) && VM.TblF3Low(25n, Mc.I.table(), m), VM.RefMetaOk.go(Hp.Cx.img(x), x, meta, m, 0n), rm))
-
-def rdp.se.g.ic(+x: Hp.Cx, +meta: Mc.Img.Trie, +st0: Cr.Cir.State, +st: Cr.Cir.State,
-  +rm0: VM.RefMetaOk(x, meta, Lg.St.cells(st0)),
-  +hic0: {Hp.ImgOK.cg(x, Lg.St.cells(st0)) == True{} : Bool},
-  +hsa: {SS.SameFixed(st0, st) && I.ImgOK.agree(x, Lg.St.cells(st0), Lg.St.cells(st)) == True{} : Bool}) ->
-  {Hp.ImgOK.cg(x, Lg.St.cells(st)) == True{} : Bool}:
-  rdp.se.hic.agree(x, Lg.St.cells(st0), Lg.St.cells(st), rdp.se.hic.im307(x, meta, Lg.St.cells(st0), rm0), hic0, rdp.se.g.agree(x, st0, st, hsa))
-
-def rdp.se.eval_peak.steps.go(m: Maybe<Bk.Term>, +p: Nat, +ds: List<&2, Bk.Def>, +u: Bk.Term, +s: Nat,
-  +h: {SS.Eval.peak.step(m, t2 => SS.Eval.peak(ds, p, t2, u, s)) == True{} : Bool},
-  rec: @+t2:Bk.Term -> {SS.Eval.peak(ds, p, t2, u, s) == True{} : Bool} -> {El.Eval.steps(p, ds, t2) == Some{u} : Maybe<Bk.Term>}) ->
-  {El.Eval.run(p, ds, m) == Some{u} : Maybe<Bk.Term>}:
-  match m:
-    case None{}:
-      K.bool.ff({El.Eval.run(p, ds, None{}) == Some{u} : Maybe<Bk.Term>}, h)
-    case Some{t2}:
-      rec(t2, h)
-
-def rdp.se.eval_peak.steps(n: Nat, +ds: List<&2, Bk.Def>, +t: Bk.Term, +u: Bk.Term, +s: Nat,
-  +h: {SS.Eval.peak(ds, n, t, u, s) == True{} : Bool}) ->
-  {El.Eval.steps(n, ds, t) == Some{u} : Maybe<Bk.Term>}:
-  match n:
-    case 0n:
-      +eq = C.term.is_eq_ok(t, u, K.bool.and_r(Nat.is_le(Pg.Term.size(t), s), C.Term.is_eq(t, u), h))
-      Equal.cong(Bk.Term, Maybe<Bk.Term>, z => Some{z}, t, u, eq)
-    case 1n++p:
-      +hs = K.bool.and_r(Nat.is_le(Pg.Term.size(t), s),
-        SS.Eval.peak.step(El.Eval.step(ds, t), t2 => SS.Eval.peak(ds, p, t2, u, s)), h)
-      rdp.se.eval_peak.steps.go(El.Eval.step(ds, t), p, ds, u, s, hs, t2 => ht2 => rdp.se.eval_peak.steps(p, ds, t2, u, s, ht2))
-
-def rdp.se.steps1.to_steps(+ds: List<&2, Bk.Def>, +t: Bk.Term, +u: Bk.Term, bd: SS.Bound,
-  h: SS.Steps1B(ds, t, u, bd)) -> Pr.Steps(ds, t, u):
-  match bd h:
-    case SS.Bound.any{} hs:
-      hs
-    case SS.Bound.fin{+n, +s, _} Tuple{+k, hk}:
-      (k, rdp.se.eval_peak.steps(1n+k, ds, t, u, s, K.bool.and_r(Nat.is_le(1n+k, n), SS.Eval.peak(ds, 1n+k, t, u, s), hk)))
-
-# =============================================================================
 # 3. Facts of the heap, the registers and the terms
 # =============================================================================
 
@@ -1730,7 +1595,7 @@ def rdp.hk(+x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, sd: Cr.Cir.State, st2: Cr
       +s2 : Cr.Cir.State = Cr.Cir.State{rg2, cl2, fr2, nx2, fi2, im2, pg2, lm2, inp2, ou2, on2}
       +cal = rdp.callee(s0d, nregs)
       +A2 = rdp.after(rg, s2)
-      +hic2 = rdp.se.g.ic(x, meta, cal, s2, rm, hic, hsf)
+      +hic2 = SE.se.g.ic(x, meta, cal, s2, rm, hic, hsf)
       +hsp : {List.get(&2, U32, rdp.r2(rg, s2), Mc.R.sp()) == Some{Lg.St.reg(s0d, Mc.R.sp())} : Maybe<&2, U32>} =
         Equal.trans(Maybe<&2, U32>, List.get(&2, U32, rdp.r2(rg, s2), Mc.R.sp()), List.get(&2, U32, rg, Mc.R.sp()),
           Some{Lg.St.reg(s0d, Mc.R.sp())}, rdp.get_after_sp(rg, s2, hlen),
@@ -1775,7 +1640,7 @@ def rdp.code2.or(+ds: List<&2, Bk.Def>, +s0: A.AS, +fs: List<&2, A.AF>, +app: Bk
   match hor:
     case Inl{hs}:
       Inl{rdp.multi_f(ds, s0, fs, app, u, et, ok, hfs,
-        (%ect : Pr.Steps(ds, _, u); rdp.se.steps1.to_steps(ds, ct, u, SS.Bound.fin{kk, S, cap}, hs)), hcan)}
+        (%ect : Pr.Steps(ds, _, u); SE.se.steps1.to_steps(ds, ct, u, SS.Bound.fin{kk, S, cap}, hs)), hcan)}
     case Inr{hss}:
       (h_ct, h_u) = hss
       Inr{((%Equal.sym(Bk.Term, A.AS.term(s0), A.AF.plugs(fs, app), et) : Mv.Stuck(ds, _);
@@ -1919,7 +1784,7 @@ def rdp.post.map(code: Nat, +x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +s0: A.A
             (%eret : {Hp.H(x, A2, L2, [Hp.Rt{_, 0n, v}], fs, []) && Mv.Disp.keep(x, sd, A2, L2, cap) == True{} : Bool}; hk0)
           +hcan = rdp.canon_root(x, A2, L2, Lg.St.reg(A2, Mc.R.n()), v, fs, [],
             K.bool.and_l(Hp.H(x, A2, L2, [Hp.Rt{Lg.St.reg(A2, Mc.R.n()), 0n, v}], fs, []), Mv.Disp.keep(x, sd, A2, L2, cap), hk))
-          hst : Pr.Steps(ds, app, v) = (%ect : Pr.Steps(ds, _, v); rdp.se.steps1.to_steps(ds, ct, v, bd, hs))
+          hst : Pr.Steps(ds, app, v) = (%ect : Pr.Steps(ds, _, v); SE.se.steps1.to_steps(ds, ct, v, bd, hs))
           (L2, (v, (hk, PP.pp.multi(ds, s0, fs, app, v, et, ok, hfs, hst, K.bool.and_r(cgv, vv, hcv), hcan))))
         case 1n+c2:
           match c2:
@@ -2377,7 +2242,7 @@ def rdp.hk_any(+x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, sd: Cr.Cir.State, st2
       +s2 : Cr.Cir.State = Cr.Cir.State{rg2, cl2, fr2, nx2, fi2, im2, pg2, lm2, inp2, ou2, on2}
       +cal = rdp.callee(s0d, nregs)
       +A2 = rdp.after(rg, s2)
-      +hic2 = rdp.se.g.ic(x, meta, cal, s2, rm, hic, hsf)
+      +hic2 = SE.se.g.ic(x, meta, cal, s2, rm, hic, hsf)
       +hsp : {List.get(&2, U32, rdp.r2(rg, s2), Mc.R.sp()) == Some{Lg.St.reg(s0d, Mc.R.sp())} : Maybe<&2, U32>} =
         Equal.trans(Maybe<&2, U32>, List.get(&2, U32, rdp.r2(rg, s2), Mc.R.sp()), List.get(&2, U32, rg, Mc.R.sp()),
           Some{Lg.St.reg(s0d, Mc.R.sp())}, rdp.get_after_sp(rg, s2, hlen),
