@@ -20,6 +20,7 @@ import ../Cir/impl.bend as Cr
 import ../Machine/impl.bend as Mc
 import ../need_big.bend as N
 import ../img_small.bend as G
+import ../Machine/heap/spec.bend as Hp
 import ../Cir/instrs_round_trip.bend as I
 import ../Cir/module_round_trip.bend as M
 import ../Cir/module_valid.bend as V
@@ -1300,18 +1301,24 @@ def compile.ok.sym(
   +ds: List<&2, Bk.Def>, +u: Nat, +T10: U32, +L: U32, +E: U32, +S16: U32,
   +hb: BigOk(u, T10, L, E, S16)
 ) -> CompileOk(T10, L, S.Result.funcs(C.Cg.compile(ds))):
-  +es = Mc.Img.defs(ds, Mc.I.book())
-  +ids = Mc.Img.ids(Mc.Img.known(Mc.Img.names.defs(ds)), 0, Mc.Img.Trie.none{})
-  +refs = Mc.Img.refs(es, Mc.Img.Trie.none{})
-  +rc = C.Cg.ref_scan.defs(ds, es, Mc.Img.Trie.none{})
-  +prims = Mc.Img.prims(ds, refs)
-  +consts = C.Cg.consts.go(ds, es, Mc.Img.Trie.none{})
+  # by Cg.compile as the CgMeta wrappers write it (CgMeta.compile.eq), so that no
+  # check evaluates the image's tries
+  +es = Hp.CgMeta.es(ds)
+  +ids = Hp.CgMeta.ids(ds)
+  +refs = Hp.CgMeta.refs(ds)
+  +rc = Hp.CgMeta.rc(ds)
+  +prims = Hp.CgMeta.prims(ds)
+  +consts = Hp.CgMeta.consts(ds)
   +acc0 : C.Cg.LoopAcc = C.Cg.LoopAcc{1, 524288, Mc.Img.Trie.none{}, Mc.Img.Trie.none{}, prims, Nil{}}
   +res = C.Cg.compile_defs(ds, es, ids, refs, rc, consts, acc0)
+  +eacc : {res == Hp.CgMeta.accum(ds) : C.Cg.LoopAcc} = {==}
   +h0 : AccValid(L, List.append(&2, Cr.Cir.Func, Mc.Mach.funcs.core(),
     Con{C.Cg.make_dispatch(List.reverse(&2, C.Cg.Compiled, acc.funcs(res))),
         C.Cg.extract_funcs(List.reverse(&2, C.Cg.Compiled, acc.funcs(res)))}), acc0) =
     ({==}, (N.le_add_r(1n, U32.to_nat(L)), (Unit{}, Unit{})))
+  %Equal.sym(C.Cg.Result, C.Cg.compile(ds), C.Cg.compile.done(ds, es, ids, refs, Hp.CgMeta.accum(ds)), Hp.CgMeta.compile.eq(ds)) :
+    CompileOk(T10, L, S.Result.funcs(_))
+  %eacc : CompileOk(T10, L, S.Result.funcs(C.Cg.compile.done(ds, es, ids, refs, _)))
   compile.done.ok(u, T10, L, E, S16, hb, ds, es, ids, refs, res,
     compile_defs.valid(u, T10, L, E, S16, hb, ds, es, ids, refs, rc, consts, acc0, h0))
 

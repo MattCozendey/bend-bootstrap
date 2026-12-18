@@ -803,9 +803,13 @@ def sb.prims_meta(+ds: List<&2, Bk.Def>, +meta: Mc.Img.Trie, hml: Img.SI.MetaLow
     +hnz2 : {U32.is_ne(Mc.Img.trie.find(SL.sl.prims(ds), k), 0) == True{} : Bool} =
       (%e : {U32.is_ne(_, 0) == True{} : Bool}; hnz)
     %Equal.sym(U32, U32.and(Mc.Img.trie.find(meta, k), 255), Mc.Img.trie.find(SL.sl.prims(ds), k), e) : Pr.PrimOk(ds, k, _)
-    Pr.prims.body_ok(ds, Hp.CgMeta.refs(ds), k, Mc.Img.trie.find(SL.sl.prims(ds), k),
-      Equal.cong(Mc.Img.Trie, U32, t => Mc.Img.trie.find(t, k), Mc.Img.prims(ds, Hp.CgMeta.refs(ds)), Hp.CgMeta.prims(ds),
-        Equal.sym(Mc.Img.Trie, Hp.CgMeta.prims(ds), Mc.Img.prims(ds, Hp.CgMeta.refs(ds)), Hp.CgMeta.prims.eq(ds))),
+    # sl.prims at the right side only, so that no check hashes the prim names twice
+    +esl : {Hp.CgMeta.prims(ds) == SL.sl.prims(ds) : Mc.Img.Trie} = {==}
+    +hp : {Mc.Img.trie.find(Mc.Img.prims(ds, Hp.CgMeta.refs(ds)), k) == Mc.Img.trie.find(SL.sl.prims(ds), k) : U32} =
+      (%esl : {Mc.Img.trie.find(Mc.Img.prims(ds, Hp.CgMeta.refs(ds)), k) == Mc.Img.trie.find(_, k) : U32};
+       Equal.cong(Mc.Img.Trie, U32, t => Mc.Img.trie.find(t, k), Mc.Img.prims(ds, Hp.CgMeta.refs(ds)), Hp.CgMeta.prims(ds),
+         Equal.sym(Mc.Img.Trie, Hp.CgMeta.prims(ds), Mc.Img.prims(ds, Hp.CgMeta.refs(ds)), Hp.CgMeta.prims.eq(ds))))
+    Pr.prims.body_ok(ds, Hp.CgMeta.refs(ds), k, Mc.Img.trie.find(SL.sl.prims(ds), k), hp,
       Img.si.u32.ne_to_nz(Mc.Img.trie.find(SL.sl.prims(ds), k), hnz2))
 
 def sb.efs.of(+reqsF: List<&2, SL.SL.Req>, accF: Cg.Cg.LoopAcc, hacc: SL.SL.AccSem(reqsF, accF, reqsF)) ->
