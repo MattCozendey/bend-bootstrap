@@ -862,6 +862,7 @@ def SIC.snap.at(+x: Hp.Cx, +meta: Mc.Img.Trie, +m: Cr.Cir.Cells, +c: U32,
   +Kn = U32.to_nat(Hp.Cx.im(x))
   +A = Hp.ImgOK.snap.go(282n, 1, True{}, x, meta, Hp.ImgOK.img0(x), m)
   +B = Hp.ImgOK.snap.go(Nat.sub(Kn, 307n), Mc.I.book(), True{}, x, meta, Hp.ImgOK.img0(x), m)
+  +hcg : {A && B == True{} : Bool} = (%Hp.ImgOK.cgw.eq(x, meta, m) : {_ == True{} : Bool}; hcg)
   K.bool.case(U32.is_le(c, 282), {Hp.ImgOK.snap.cell(True{}, x, meta, Hp.ImgOK.img0(x), m, c) == True{} : Bool},
     +hl =>
       +hhi : N.Le(1n+U32.to_nat(c), Nat.add(U32.to_nat(1), 282n)) = IP.img.u32.le_le(c, 282, hl)

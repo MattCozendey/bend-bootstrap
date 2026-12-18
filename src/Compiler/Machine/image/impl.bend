@@ -1050,7 +1050,9 @@ def img.cg.cg.eq(+x: Hp.Cx, +m: Cr.Cir.Cells) ->
 
 def img.cg.low.eq(+x: Hp.Cx, +m: Cr.Cir.Cells) ->
   {Hp.ImgOK.low(x, m) == img.cg.Pair(False{}, x, Mc.Img.Trie.none{}, Hp.ImgOK.img0(x), m) : Bool}:
-  {==}
+  match x:
+    case Hp.Cx{_, _, _, _, _}:
+      {==}
 
 def img.cg.pair_frame(+rq: Bool, +x: Hp.Cx, +meta: Mc.Img.Trie, +m0: Cr.Cir.Cells, +m: Cr.Cir.Cells, +m2: Cr.Cir.Cells,
   +ha1: {I.ImgOK.agree.go(282n, 1, m, m2) == True{} : Bool},
@@ -1862,7 +1864,7 @@ def img.frame.table(cs: List<&2, Cr.Cir.Cell>, +m: Cr.Cir.Cells, +m2: Cr.Cir.Cel
 # the empty bodies' fact as the image fact it reduces to (img.frame.bodies rewrites by it)
 def img.bodies_nil.eq(+g: Nat, +x: Hp.Cx, +m: Cr.Cir.Cells, +at: U32) ->
   {Hp.ImgOK.bodies([], g, x, m, at) == Hp.ImgOK.cgw(x, Hp.CgMeta(Hp.Cx.ds(x)), m) : Bool}:
-  {==}
+  Hp.ImgOK.cg.eq(x, m)
 
 def img.frame.bodies(dl: List<&2, Bk.Def>, +g: Nat, +x: Hp.Cx, +m: Cr.Cir.Cells, +m2: Cr.Cir.Cells, +at: U32,
   +h307: N.Le(307n, U32.to_nat(Hp.Cx.im(x))), +hg: N.Le(1n, g),
