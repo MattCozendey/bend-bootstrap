@@ -113,8 +113,10 @@ The kernel fixes these. We cannot change them.
 - **3.2.5** `--verdict`: runs the kernel's checker on a Book. Only "ALL PROOFS CHECK" is an
   acceptance. Anything else, a run out of fuel included, proves nothing. For `src/main.bend`,
   `FRESH=1 bun src/verdict.ts WORK` is the same run: `bend -o`, `bend --check-only`, and the
-  kernel's `Def.check` on all defs at once, which `checkAll_iff` (`src/Shared/Check.lean`) proves
-  to be `Book.check`. A run that uses the cache only forecasts.
+  kernel's `Def.check` on every def, split into n shards (`Book.shard`) that n processes check
+  with no cache. It accepts only if each shard 0..n-1 prints its acceptance line for the same
+  `.bendtt` text, which `checkAll_shards` (`src/Shared/Check.lean`) proves to be `Book.check`. A
+  run that uses the cache only forecasts.
 
 ### 3.3 Words we chose
 
