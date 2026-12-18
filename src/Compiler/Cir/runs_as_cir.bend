@@ -7906,7 +7906,15 @@ def u.fregs.of_le(fs: List<&2, Cr.Cir.Func>, +T10: U32, +S16: U32,
 def u.cg.mod.eq(r: Cg.Cg.Result) ->
   {C.Compiler.module.cg(r) == C.Compiler.module.of(Mc.Mach.code(), Mc.Mach.regs(), CgS.Result.funcs(r), CgS.Result.cells(r)) : List<&2, Word(8n)>}:
   match r:
-    case Cg.Cg.Result{_, _}: {==}
+    case Cg.Cg.Result{+fs, +cs}:
+      # rewritten to the arm's own fs and cs first: the kernel then compares two
+      # copies of one term, instead of encoding the module on both sides
+      +R = {Cg.Cg.Result{fs, cs} : Cg.Cg.Result}
+      %Equal.sym(List<&2, Cr.Cir.Func>, CgS.Result.funcs(R), fs, {==}) :
+        {C.Compiler.module.cg(R) == C.Compiler.module.of(Mc.Mach.code(), Mc.Mach.regs(), _, CgS.Result.cells(R)) : List<&2, Word(8n)>}
+      %Equal.sym(List<&2, Cr.Cir.Cell>, CgS.Result.cells(R), cs, {==}) :
+        {C.Compiler.module.cg(R) == C.Compiler.module.of(Mc.Mach.code(), Mc.Mach.regs(), fs, _) : List<&2, Word(8n)>}
+      {==}
 
 # Symbolic bundle of all Layer A hypotheses for Cg.compile(ds)
 def u.CgBundle(+ds: List<&2, Bk.Def>, +S16: U32, +MD: U32) -> Data:
