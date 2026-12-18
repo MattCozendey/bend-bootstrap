@@ -896,20 +896,37 @@ def ImgOK.img0(+x: Cx) -> Cr.Cir.Cells:
 
 # the image cells of m (1 to 282, 308 to im) hold what the book's image holds
 # (ImgOK.snap.cell), a Ref cell's codegen meta (under meta) aside
-# It matches on x first: on an abstract x, a conversion stops at the call and
-# compares its arguments, never the 282-cell chain (ImgOK.cgw.eq unfolds it).
+# It matches on x, then on the memory: on an abstract x or memory, a conversion
+# stops at the call and compares its arguments, never the 282-cell chain
+# (ImgOK.cgw.eq unfolds it).
 def ImgOK.cgw(+x: Cx, +meta: Mc.Img.Trie, +m: Cr.Cir.Cells) -> Bool:
   match x:
     case Cx{_, _, _, _, _}:
-      ImgOK.snap.go(282n, 1, True{}, x, meta, ImgOK.img0(x), m) &&
-        ImgOK.snap.go(Nat.sub(U32.to_nat(Cx.im(x)), 307n), Mc.I.book(), True{}, x, meta, ImgOK.img0(x), m)
+      match m:
+        case Cr.Cir.Cells.none{}:
+          ImgOK.snap.go(282n, 1, True{}, x, meta, ImgOK.img0(x), m) &&
+            ImgOK.snap.go(Nat.sub(U32.to_nat(Cx.im(x)), 307n), Mc.I.book(), True{}, x, meta, ImgOK.img0(x), m)
+        case Cr.Cir.Cells.one{_}:
+          ImgOK.snap.go(282n, 1, True{}, x, meta, ImgOK.img0(x), m) &&
+            ImgOK.snap.go(Nat.sub(U32.to_nat(Cx.im(x)), 307n), Mc.I.book(), True{}, x, meta, ImgOK.img0(x), m)
+        case Cr.Cir.Cells.node{_, _}:
+          ImgOK.snap.go(282n, 1, True{}, x, meta, ImgOK.img0(x), m) &&
+            ImgOK.snap.go(Nat.sub(U32.to_nat(Cx.im(x)), 307n), Mc.I.book(), True{}, x, meta, ImgOK.img0(x), m)
 
 # the same, the meta aside: a Ref/free cell's field 3 only by its low 8 bits
 def ImgOK.low(+x: Cx, +m: Cr.Cir.Cells) -> Bool:
   match x:
     case Cx{_, _, _, _, _}:
-      ImgOK.snap.go(282n, 1, False{}, x, Mc.Img.Trie.none{}, ImgOK.img0(x), m) &&
-        ImgOK.snap.go(Nat.sub(U32.to_nat(Cx.im(x)), 307n), Mc.I.book(), False{}, x, Mc.Img.Trie.none{}, ImgOK.img0(x), m)
+      match m:
+        case Cr.Cir.Cells.none{}:
+          ImgOK.snap.go(282n, 1, False{}, x, Mc.Img.Trie.none{}, ImgOK.img0(x), m) &&
+            ImgOK.snap.go(Nat.sub(U32.to_nat(Cx.im(x)), 307n), Mc.I.book(), False{}, x, Mc.Img.Trie.none{}, ImgOK.img0(x), m)
+        case Cr.Cir.Cells.one{_}:
+          ImgOK.snap.go(282n, 1, False{}, x, Mc.Img.Trie.none{}, ImgOK.img0(x), m) &&
+            ImgOK.snap.go(Nat.sub(U32.to_nat(Cx.im(x)), 307n), Mc.I.book(), False{}, x, Mc.Img.Trie.none{}, ImgOK.img0(x), m)
+        case Cr.Cir.Cells.node{_, _}:
+          ImgOK.snap.go(282n, 1, False{}, x, Mc.Img.Trie.none{}, ImgOK.img0(x), m) &&
+            ImgOK.snap.go(Nat.sub(U32.to_nat(Cx.im(x)), 307n), Mc.I.book(), False{}, x, Mc.Img.Trie.none{}, ImgOK.img0(x), m)
 
 def ImgOK.cg(+x: Cx, +m: Cr.Cir.Cells) -> Bool:
   match x:
@@ -929,7 +946,13 @@ def ImgOK.cgw.eq(+x: Cx, +meta: Mc.Img.Trie, +m: Cr.Cir.Cells) ->
       ImgOK.snap.go(Nat.sub(U32.to_nat(Cx.im(x)), 307n), Mc.I.book(), True{}, x, meta, ImgOK.img0(x), m)) : Bool}:
   match x:
     case Cx{_, _, _, _, _}:
-      {==}
+      match m:
+        case Cr.Cir.Cells.none{}:
+          {==}
+        case Cr.Cir.Cells.one{_}:
+          {==}
+        case Cr.Cir.Cells.node{_, _}:
+          {==}
 
 # the body of each def of dl, from the cell at on (Img.defs): a cell of the
 # image that reads as it; at the end, the image cells as the book's (cg)

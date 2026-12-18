@@ -1032,7 +1032,13 @@ def img.cg.low.eq(+x: Hp.Cx, +m: Cr.Cir.Cells) ->
   {Hp.ImgOK.low(x, m) == img.cg.Pair(False{}, x, Mc.Img.Trie.none{}, Hp.ImgOK.img0(x), m) : Bool}:
   match x:
     case Hp.Cx{_, _, _, _, _}:
-      {==}
+      match m:
+        case Cr.Cir.Cells.none{}:
+          {==}
+        case Cr.Cir.Cells.one{_}:
+          {==}
+        case Cr.Cir.Cells.node{_, _}:
+          {==}
 
 def img.cg.pair_frame(+rq: Bool, +x: Hp.Cx, +meta: Mc.Img.Trie, +m0: Cr.Cir.Cells, +m: Cr.Cir.Cells, +m2: Cr.Cir.Cells,
   +ha1: {I.ImgOK.agree.go(282n, 1, m, m2) == True{} : Bool},
