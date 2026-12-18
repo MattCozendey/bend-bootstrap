@@ -1,7 +1,7 @@
 // verdict.ts WORK: `bend src/main.bend --verdict`, fast and in view. It lowers src/main.bend with
 // `bend -o` into WORK, stops if a def is out of the kernel's scope, and runs
-// src/Shared/scripts/Verdict.lean on that book: the kernel's Book.check, with all defs checked at
-// once (Book.checkAll). Each failure shows as soon as its def ends, and a status line every
+// src/Shared/scripts/Verdict.lean on that book in SHARDS processes, one Book.shard each: the
+// kernel's Book.check, split (Book.checkAll, checkAll_shards). Each failure shows as soon as its def ends, and a status line every
 // STATUS_MS says how far it is and which defs run, longest first. WORK/verdict.log has each event
 // with its time, and WORK/bend2.log each line of bend -o.
 //
@@ -10,12 +10,13 @@
 // src/Shared/progress.ts, so that its status line names the def that bend2 checks, and the
 // slowest so far.
 //
-//   [THREADS=n] [FRESH=1] bun src/verdict.ts WORK
+//   [SHARDS=n] [FRESH=1] bun src/verdict.ts WORK
 //
-// THREADS: the threads (default: one per core). Without FRESH=1, it skips each def that the
-// cache .cache/verdict/keys says checked (AGENTS.md 3.10.2). With it, it skips none and also runs
-// `bend --check-only`, whose verdict holds what --verdict adds to bend2's check (the defs that
-// rely on @unsafe or foreign code): it is --verdict (AGENTS.md 3.2.5).
+// SHARDS: the kernel's processes (default 8). Without FRESH=1, it skips each def that the cache
+// .cache/verdict/keys says checked (AGENTS.md 3.10.2). With it, it skips none, accepts only when
+// each shard 0..n-1 prints its acceptance line for the same book, and also runs `bend
+// --check-only`, whose verdict holds what --verdict adds to bend2's check (the defs that rely on
+// @unsafe or foreign code): it is --verdict (AGENTS.md 3.2.5).
 
 // imports
 
@@ -29,7 +30,6 @@ import {
   rmSync,
   writeFileSync,
 } from "node:fs";
-import { availableParallelism } from "node:os";
 import { join, resolve } from "node:path";
 import { createInterface } from "node:readline";
 import { Readable } from "node:stream";
@@ -48,10 +48,9 @@ const STATUS_MS = 30_000;
 // the running defs that a status line names
 const SHOWN = 5;
 const FRESH = process.env.FRESH === "1";
-const THREADS = process.env.THREADS ?? String(availableParallelism());
-// a forecast's kernel processes (measured: one thread per process is ~30 times faster per def
-// than 20 threads sharing one book)
-const SHARDS = Number(process.env.SHARDS ?? "8");
+// the kernel's processes, one thread each (measured: ~30 times faster per def than 20 threads
+// sharing one book); at least 1
+const SHARDS = Math.max(1, Math.trunc(Number(process.env.SHARDS ?? "8")) || 1);
 // what `bend -o` reads: bend2, and the source that src/main.bend can import
 const INPUTS = ["bend/bend2/*.{bend,ts}", "src/**/*.bend"];
 
@@ -94,6 +93,10 @@ const getStatus = (log: string, now: number, since: number): string => {
     `${running.length} running${shown === "" ? "" : `: ${shown}`}`
   );
 };
+
+// a hash of a file's bytes
+const getFileHash = (file: string): string =>
+  createHash("sha256").update(readFileSync(file)).digest("hex");
 
 // how far bend -o is, from its log: what bend2 does now and for how long, and the slowest defs
 const getLowerStatus = (log: string, now: number, since: number): string => {
@@ -169,21 +172,20 @@ const lowerBook = async (book: string, log: string): Promise<boolean> => {
 const checkBook = async (book: string, log: string, keys: string): Promise<boolean> => {
   const since = Date.now();
   writeFileSync(log, "");
-  // a fresh run is one process, as AGENTS.md 3.2.5 says; a forecast splits the book in SHARDS
-  // processes of one thread each
-  const shards = FRESH ? [undefined] : [...Array(SHARDS).keys()].map((k) => `${k}/${SHARDS}`);
-  const threads = FRESH ? THREADS : "1";
+  const bytes = getFileHash(book);
   const timer = setInterval(
     () => console.log(getStatus(readFileSync(log, "utf8"), Date.now(), since)),
     STATUS_MS,
   );
-  const codes = await Promise.all(
-    shards.map(async (shard) => {
+  const shards = await Promise.all(
+    [...Array(SHARDS).keys()].map(async (k) => {
+      // every variable set here, so that none comes from the caller's environment
       const { cmd, ...options } = getLake(
-        ["lean", "src/Shared/scripts/Verdict.lean", "--", "-j", threads, "--tstack=4194304"],
-        { BOOK: book, ...(FRESH ? {} : { CACHE: keys }), ...(shard ? { SHARD: shard } : {}) },
+        ["lean", "src/Shared/scripts/Verdict.lean", "--", "-j", "1", "--tstack=4194304"],
+        { BOOK: book, FRESH: FRESH ? "1" : "", CACHE: FRESH ? "" : keys, SHARD: `${k}/${SHARDS}` },
       );
-      const child = Bun.spawn(cmd, { ...options, stdout: "inherit", stderr: "pipe" });
+      const child = Bun.spawn(cmd, { ...options, stdout: "pipe", stderr: "pipe" });
+      const said = new Response(child.stdout).text();
       for await (const line of getLines(child.stderr)) {
         const [kind, , key, name, ...why] = line.split(" ");
         if (["plan", "start", "ok", "fail"].includes(kind ?? "")) {
@@ -196,12 +198,22 @@ const checkBook = async (book: string, log: string, keys: string): Promise<boole
           console.log(`FAIL ${name}:\n${why.join(" ").replaceAll("\\n", "\n")}\n`);
         }
       }
-      return child.exited;
+      const code = await child.exited;
+      const out = await said;
+      process.stdout.write(out);
+      return { k, code, signal: child.signalCode, out };
     }),
   );
   clearInterval(timer);
   console.log(getStatus(readFileSync(log, "utf8"), Date.now(), since));
-  return codes.every((code) => code === 0);
+  const ran = shards.every(({ code, signal }) => code === 0 && signal === null);
+  if (!FRESH || !ran) return ran;
+  // checkAll_shards: each shard k of the same n accepts, all on the same book text (one hash h,
+  // and the file unchanged since its translation)
+  const hashes = shards.map(({ k, out }) =>
+    out.match(new RegExp(`^SHARD ${k}/${SHARDS} BOOK (\\d+): ALL DEFS OF THE SHARD CHECK$`, "m"))?.[1],
+  );
+  return hashes.every((h) => h !== undefined && h === hashes[0]) && getFileHash(book) === bytes;
 };
 
 // side effects

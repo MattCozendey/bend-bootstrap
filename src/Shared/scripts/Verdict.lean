@@ -10,18 +10,20 @@ import Shared.Script
 -- check starts (`start I KEY NAME`) and ends (`ok I KEY NAME`, or `fail I KEY NAME REASON`).
 --
 --   bend src/main.bend -o main.bendtt
---   BOOK=main.bendtt [CACHE=file] [SHARD=k/n] lake lean src/Shared/scripts/Verdict.lean -- \
---     -j THREADS --tstack=4194304
+--   BOOK=main.bendtt [CACHE=file | FRESH=1] [SHARD=k/n] \
+--     lake lean src/Shared/scripts/Verdict.lean -- -j THREADS --tstack=4194304
 --
 -- CACHE  a file of the keys of the defs that checked, one a line: a def whose key is in it is
 --        skipped. A key covers what Def.check reads: the kernel's source, the def, where each
 --        name of its body is in the book relative to it, and each def that its names reach
 --        through types and bodies. A cache is a file that anyone can change, so it is not trusted
 --        (AGENTS.md 3.10.2): a run that skips a def is not a verdict
--- SHARD  k/n: check only the k-th of n shards, so that n processes check the book together: the
---        defs ranked by size, dealt out in turn, so that each shard gets as much work. Threads of
---        one process share the book, whose reference counts then become atomic: 20 threads check a
---        def ~30 times slower than 1 (measured on Machine/moves/call)
+-- SHARD  k/n: check only Book.shard's k-th of n shards, so that n processes check the book
+--        together. Threads of one process share the book, whose reference counts then become
+--        atomic: 20 threads check a def ~30 times slower than 1 (measured on Machine/moves/call)
+-- FRESH  1: check the whole shard with no cache, and on success print "SHARD k/n BOOK h: ALL DEFS
+--        OF THE SHARD CHECK", h a hash of the book's text. By checkAll_shards, that line from each
+--        k < n for one n and one h is Book.check's acceptance of that book
 --
 -- `-j` is the number of threads; `--tstack` gives each one the 4 GB stack that the kernel needs
 -- (bendtt.lean's FUEL).
@@ -145,36 +147,43 @@ def keys (kernel : UInt64) (bk : Book) : Array UInt64 :=
 -- =====
 
 def verdict : IO Unit := do
-  let bk ← Script.book
+  let text ← IO.FS.readFile (← Script.env "BOOK")
+  let bk ← IO.ofExcept ((Book.parse text).mapError IO.userError)
   let defs := bk.defs.toArray
+  let fresh := (← IO.getEnv "FRESH") == some "1"
+  let cache := (← IO.getEnv "CACHE").filter (· != "")
+  if fresh && cache.isSome then
+    throw (IO.userError "FRESH=1 takes no CACHE")
+  let bad := IO.userError "SHARD is k/n, with 0 ≤ k < n"
+  let (k, n) ← match (← IO.getEnv "SHARD").filter (· != "") with
+    | none => pure (0, 1)
+    | some s => match s.splitOn "/" with
+      | [a, b] => match a.toNat?, b.toNat? with
+        | some k, some n => if k < n then pure (k, n) else throw bad
+        | _, _ => throw bad
+      | _ => throw bad
   let kernel := hash (← IO.FS.readFile "bend/bend2/bendtt.lean")
   let ks := keys kernel bk
-  let cached : Std.HashSet String ← match ← IO.getEnv "CACHE" with
+  let cached : Std.HashSet String ← match cache with
     | some p => if ← System.FilePath.pathExists p then
         pure (Std.HashSet.ofList (← IO.FS.lines p).toList) else pure {}
     | none => pure {}
-  let (k, n) := match ((← IO.getEnv "SHARD").getD "0/1").splitOn "/" with
-    | [k, n] => (k.toNat!, max 1 n.toNat!)
-    | _ => (0, 1)
-  -- each def's place when the defs are ranked by size, largest first
-  let rank := ((List.range defs.size).toArray.qsort fun a b =>
-      defs[a]!.T.nodes + defs[a]!.v.nodes > defs[b]!.T.nodes + defs[b]!.v.nodes).zipIdx.foldl
-    (fun r (i, j) => r.set! i j) (Array.replicate defs.size 0)
-  let plan i :=
-    if rank[i]! % n != k || cached.contains (toString ks[i]!) then none
-    else some (defs[i]!.priority, s!"{i} {ks[i]!} {defs[i]!.k}")
-  let skipped := (List.range defs.size).filter (plan · |>.isNone) |>.length
+  let shard := Book.shard bk n k fun i => (defs[i]!.priority, s!"{i} {ks[i]!} {defs[i]!.k}")
+  -- a fresh run checks exactly its shard: checkAll_shards is about Book.shard itself
+  let plan := if fresh then shard
+    else fun i => if cached.contains (toString ks[i]!) then none else shard i
+  let planned := (List.range defs.size).filter (plan · |>.isSome) |>.length
   -- in a task: #eval holds back the main thread's stderr until it ends
   let fails := (Task.spawn fun _ =>
-    dbgTrace s!"plan {defs.size} {defs.size - skipped}" fun _ => Book.checkAll bk plan).get
+    dbgTrace s!"plan {defs.size} {planned}" fun _ => Book.checkAll bk plan).get
   for e in fails do
     IO.println s!"{e}\n"
   if !fails.isEmpty then
     throw (IO.userError s!"SOME PROOFS FAIL: {fails.length} defs")
-  if skipped == 0 then
-    -- checkAll_iff: with no def skipped, this is Book.check's acceptance
-    IO.println "ALL PROOFS CHECK"
+  if fresh then
+    -- checkAll_shards: shards 0..n-1 of the same book all passing is Book.check's acceptance
+    IO.println s!"SHARD {k}/{n} BOOK {hash text}: ALL DEFS OF THE SHARD CHECK"
   else
-    IO.println s!"ALL DEFS CHECK, {skipped} of them by the cache or the shard {k}/{n}: not a verdict"
+    IO.println s!"ALL DEFS CHECK, {defs.size - planned} of them skipped (cache, shard {k}/{n}): not a verdict"
 
 #eval verdict
