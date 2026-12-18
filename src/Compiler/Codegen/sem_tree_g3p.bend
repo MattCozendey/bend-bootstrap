@@ -836,6 +836,15 @@ def tg3p.fst5(+a: Bool, +b: Bool, +c: Bool, +d: Bool, +e: Bool, +h: {a && b && c
 def tg3p.fst6(+a: Bool, +b: Bool, +c: Bool, +d: Bool, +e: Bool, +f: Bool, +h: {a && b && c && d && e && f == True{} : Bool}) -> {a == True{} : Bool}:
   tg3p.fst5(a, b, c, d, e, K.bool.and_l(a && b && c && d && e, f, h))
 
+def tg3p.or_map(b1: Bool, +b2: Bool, e1: Bool, +e2: Bool, f: {b1 == True{} : Bool} -> {b2 == True{} : Bool},
+  g: {e1 == True{} : Bool} -> {e2 == True{} : Bool},
+  +h: {b1 || e1 == True{} : Bool}) -> {b2 || e2 == True{} : Bool}:
+  match b1:
+    case True{}:
+      K.bool.or_l(b2, e2, f({==}))
+    case False{}:
+      K.bool.or_r(b2, e2, g(h))
+
 def tg3p.or_mono(b1: Bool, +b2: Bool, +e: Bool, f: {b1 == True{} : Bool} -> {b2 == True{} : Bool},
   +h: {b1 || e == True{} : Bool}) -> {b2 || e == True{} : Bool}:
   match b1:
@@ -861,9 +870,12 @@ def tg3p.scrt1_set(st: Cr.Cir.State, s: Cg.Cg.Scrut, +q: Bk.Quan, +v: Bk.Term, +
             Hp.V.all.in(Hp.V.cells(U32.to_nat(next), cells, c), x, S, L), hsc)
           +ec = SE.se.tr.st_set_reg_miss(S, k, r, w, tg3p.erv_ne(ar, nr, k, r, ha, hk, hE))
           +LU = Mc.I.lab(Mc.N.unit())
-          +h1 = tg3p.or_mono(STM.stm.RtInB(rs, S, c), STM.stm.RtInB(rs, Lg.St.set(S, k, w), c), U32.is_eq(c, LU),
-            hb => tg3p.rtinb_set(S, rs, c, k, w, hb), h)
-          (%Equal.sym(U32, Lg.St.reg(Lg.St.set(S, k, w), r), c, ec) : {STM.stm.RtInB(rs, Lg.St.set(S, k, w), _) || U32.is_eq(_, LU) == True{} : Bool}; h1)
+          +S2 = Lg.St.set(S, k, w)
+          +h1 = tg3p.or_map(STM.stm.RtInB(rs, S, c), STM.stm.RtInB(rs, S2, c), STM.stm.StB(S, c), STM.stm.StB(S2, c),
+            hb => tg3p.rtinb_set(S, rs, c, k, w, hb),
+            hs => tg3p.or_map(U32.is_eq(c, LU), U32.is_eq(c, LU), STM.stm.RtInB(SBR.sbr.Rts(), S, c), STM.stm.RtInB(SBR.sbr.Rts(), S2, c),
+              hu => hu, hb2 => tg3p.rtinb_set(S, SBR.sbr.Rts(), c, k, w, hb2), hs), h)
+          (%Equal.sym(U32, Lg.St.reg(S2, r), c, ec) : {STM.stm.RtInB(rs, S2, _) || STM.stm.StB(S2, _) == True{} : Bool}; h1)
         case Cg.Cg.Scrut.nat_rem{+r, +sub}:
           +S : Cr.Cir.State = Cr.Cir.State{regs, cells, free, next, first, image, pages, limit, input, out, outn}
           +c = Lg.St.reg(S, r)

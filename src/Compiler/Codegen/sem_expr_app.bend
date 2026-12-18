@@ -33,6 +33,9 @@ import ./sem_expr_ops2.bend as OPS2
 import ./sem_img_root.bend as SIR
 import ./sem_unit_root.bend as UR
 import ./sem_expr_main3.bend as S3
+import ./sem_expr_main2.bend as SX2
+import ./sem_bapps.bend as BAPPS
+import ./sem_expr_app_eval.bend as SXPE
 
 # split Cg.ebr.spine, keeping the spine's equation
 def sxp.spine(+x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +nregs: Nat, +m0: Cr.Cir.Cells, +ctx: Cg.Cg.Ctx, +env: List<&2, Nat>, +owned: List<&2, Nat>, +nr: Nat, tail: Bool, +e: Bk.Term, +dst: Nat, sp: Cg.Cg.Spine,
@@ -843,7 +846,7 @@ def sxp.rc.val(+x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +m0
   op: SX.sx.Op(x, meta, extra, m0, ctx),
   +hmo: {Cg.Cg.expr.ref_call(tail, ctx, owned, hk, args, rs, dst, nr2) == Some{o} : Maybe<&2, Cg.Cg.Out>}
 ) -> {El.Eval.vals(Hp.Cx.ds(x), Bk.Term.Ref{hk}, False{}) == True{} : Bool}:
-  ?TODO
+  SXPE.sxpe.rc.val(x, meta, extra, m0, ctx, tail, owned, hk, args, rs, dst, nr2, o, op, hmo)
 
 # no strict prefix of a compiled call steps
 def sxp.rc.pfx(+x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +m0: Cr.Cir.Cells, +ctx: Cg.Cg.Ctx,
@@ -854,7 +857,7 @@ def sxp.rc.pfx(+x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +m0
   +vargs: List<&2, El.Arg>,
   +hv: {SS.ValArgsOk(Hp.Cx.ds(x), args, vargs) == True{} : Bool}
 ) -> {SE.PrefixNoStep(Hp.Cx.ds(x), vargs, Bk.Term.Ref{hk}) == True{} : Bool}:
-  ?TODO
+  SXPE.sxpe.rc.pfx(x, meta, extra, m0, ctx, tail, owned, hk, args, rs, dst, nr2, o, op, hmo, vargs, hv)
 
 # a stuck argument makes the call stuck
 def sxp.rc.lift(+x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +m0: Cr.Cir.Cells, +ctx: Cg.Cg.Ctx,
@@ -865,7 +868,7 @@ def sxp.rc.lift(+x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +m
   +ets: List<&2, Bk.Term>, +bd: SS.Bound,
   hs: SX.sx.ArgsStuck(Hp.Cx.ds(x), ets, args, bd)
 ) -> SS.Eval.stuck(Hp.Cx.ds(x), El.Term.spine(SS.ArgsToEl(args, ets), Bk.Term.Ref{hk})):
-  ?TODO
+  SXPE.sxpe.rc.lift(x, meta, extra, m0, ctx, tail, owned, hk, args, rs, dst, nr2, o, op, hmo, ets, bd, hs)
 
 # the call's TermBound bounds each live argument
 def sxp.rc.tb(+x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +m0: Cr.Cir.Cells, +ctx: Cg.Cg.Ctx,
@@ -876,7 +879,7 @@ def sxp.rc.tb(+x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +m0:
   +ets: List<&2, Bk.Term>, +bd: SS.Bound,
   tb: SS.TermBound(Hp.Cx.ds(x), El.Term.spine(SS.ArgsToEl(args, ets), Bk.Term.Ref{hk}), bd)
 ) -> SX.sx.ArgsTB(Hp.Cx.ds(x), ets, args, bd):
-  ?TODO
+  SXPE.sxpe.rc.tb(x, meta, extra, m0, ctx, tail, owned, hk, args, rs, dst, nr2, o, op, hmo, ets, bd, tb)
 
 # =============================================================================
 # The Ref head: after the arguments, the call
@@ -1074,7 +1077,7 @@ def sxp.br.self(
   tb: SS.TermBound(Hp.Cx.ds(x), El.Term.spine(SS.ArgsToEl(args, SS.EnvItems.terms(es)), Bk.Term.Ref{hk}), bd),
   her: SS.ERoom(L, Bk.Term.App{aq, af, ax}, bd),
   kk: SX.sx.Kit(4n, x, meta, extra, m0, ctx),
-  kd: SX.sx.Kit(Nat.add(List.length(&2, SS.OwnItem, os), Cg.Cg.ctx.arity(ctx)), x, meta, extra, m0, ctx),
+  kd: SX.sx.Kit(Nat.add(List.length(&2, SS.OwnItem, os), Nat.add(List.length(&2, SS.OwnItem, os), Cg.Cg.ctx.arity(ctx))), x, meta, extra, m0, ctx),
   +hsb: {tail && Sd.Name.is_eq(hk, SE.se.ctx.self_k(ctx)) && Nat.is_eq(List.length(&2, Cg.Cg.Arg, args), Cg.Cg.ctx.arity(ctx)) && U32.is_eq(Cg.Cg.args_qmask(args, 0n, 0), SE.se.ctx.qmask(ctx)) && U32.is_ne(Mc.Img.trie.find(Cg.Cg.ctx.ref_cells(ctx), SE.se.ctx.self_k(ctx)), 0) == True{} : Bool},
   +hmo: {Cg.Cg.ref_call.self(True{}, tail, ctx, SS.OwnItems.regs(os), hk, List.length(&2, Cg.Cg.Arg, args), Cg.Cg.args_qmask(args, 0n, 0), args, rs, dst, nr2) == Some{Cg.Cg.Out{sb, mrb, dpb, cfb, ueb, ulb, hntb}} : Maybe<&2, Cg.Cg.Out>}
 ) -> SS.Exec(x, bd, R.Funcs(extra), sb, st1,
@@ -1107,7 +1110,7 @@ def sxp.br.p1(
   tb: SS.TermBound(Hp.Cx.ds(x), El.Term.spine(SS.ArgsToEl(args, SS.EnvItems.terms(es)), Bk.Term.Ref{hk}), bd),
   her: SS.ERoom(L, Bk.Term.App{aq, af, ax}, bd),
   kk: SX.sx.Kit(4n, x, meta, extra, m0, ctx),
-  kd: SX.sx.Kit(Nat.add(List.length(&2, SS.OwnItem, os), Cg.Cg.ctx.arity(ctx)), x, meta, extra, m0, ctx),
+  kd: SX.sx.Kit(Nat.add(List.length(&2, SS.OwnItem, os), Nat.add(List.length(&2, SS.OwnItem, os), Cg.Cg.ctx.arity(ctx))), x, meta, extra, m0, ctx),
   +p2: Bool,
   +hp1: {U32.is_ne(U32.and(Mc.Img.trie.find(Cg.Cg.ctx.meta(ctx), hk), 255), 0) && U32.is_le(U32.and(Mc.Img.trie.find(Cg.Cg.ctx.meta(ctx), hk), 255), 11) && Nat.is_eq(List.length(&2, Cg.Cg.Arg, args), 1n) && U32.is_eq(Cg.Cg.args_qmask(args, 0n, 0), 1) == True{} : Bool},
   +hmo: {Cg.Cg.ref_call.prim(True{}, p2, Con{r0, rr}, tail, ctx, SS.OwnItems.regs(os), hk, U32.and(Mc.Img.trie.find(Cg.Cg.ctx.meta(ctx), hk), 255), List.length(&2, Cg.Cg.Arg, args), Cg.Cg.args_qmask(args, 0n, 0), args, dst, nr2) == Some{Cg.Cg.Out{sb, mrb, dpb, cfb, ueb, ulb, hntb}} : Maybe<&2, Cg.Cg.Out>}
@@ -1141,7 +1144,7 @@ def sxp.br.p2(
   tb: SS.TermBound(Hp.Cx.ds(x), El.Term.spine(SS.ArgsToEl(args, SS.EnvItems.terms(es)), Bk.Term.Ref{hk}), bd),
   her: SS.ERoom(L, Bk.Term.App{aq, af, ax}, bd),
   kk: SX.sx.Kit(4n, x, meta, extra, m0, ctx),
-  kd: SX.sx.Kit(Nat.add(List.length(&2, SS.OwnItem, os), Cg.Cg.ctx.arity(ctx)), x, meta, extra, m0, ctx),
+  kd: SX.sx.Kit(Nat.add(List.length(&2, SS.OwnItem, os), Nat.add(List.length(&2, SS.OwnItem, os), Cg.Cg.ctx.arity(ctx))), x, meta, extra, m0, ctx),
   +hp1: {U32.is_ne(U32.and(Mc.Img.trie.find(Cg.Cg.ctx.meta(ctx), hk), 255), 0) && U32.is_le(U32.and(Mc.Img.trie.find(Cg.Cg.ctx.meta(ctx), hk), 255), 11) && Nat.is_eq(List.length(&2, Cg.Cg.Arg, args), 1n) && U32.is_eq(Cg.Cg.args_qmask(args, 0n, 0), 1) == False{} : Bool},
   +hp2: {U32.is_ge(U32.and(Mc.Img.trie.find(Cg.Cg.ctx.meta(ctx), hk), 255), 12) && Nat.is_eq(List.length(&2, Cg.Cg.Arg, args), 2n) && U32.is_eq(Cg.Cg.args_qmask(args, 0n, 0), 3) == True{} : Bool},
   +hmo: {Cg.Cg.ref_call.prim(False{}, True{}, Con{r0, Con{r1, rr}}, tail, ctx, SS.OwnItems.regs(os), hk, U32.and(Mc.Img.trie.find(Cg.Cg.ctx.meta(ctx), hk), 255), List.length(&2, Cg.Cg.Arg, args), Cg.Cg.args_qmask(args, 0n, 0), args, dst, nr2) == Some{Cg.Cg.Out{sb, mrb, dpb, cfb, ueb, ulb, hntb}} : Maybe<&2, Cg.Cg.Out>}
@@ -1175,13 +1178,225 @@ def sxp.br.direct(
   tb: SS.TermBound(Hp.Cx.ds(x), El.Term.spine(SS.ArgsToEl(args, SS.EnvItems.terms(es)), Bk.Term.Ref{hk}), bd),
   her: SS.ERoom(L, Bk.Term.App{aq, af, ax}, bd),
   kk: SX.sx.Kit(4n, x, meta, extra, m0, ctx),
-  kd: SX.sx.Kit(Nat.add(List.length(&2, SS.OwnItem, os), Cg.Cg.ctx.arity(ctx)), x, meta, extra, m0, ctx),
+  kd: SX.sx.Kit(Nat.add(List.length(&2, SS.OwnItem, os), Nat.add(List.length(&2, SS.OwnItem, os), Cg.Cg.ctx.arity(ctx))), x, meta, extra, m0, ctx),
   +hcd: {U32.is_ne(Cg.Cg.info.id(Mc.Img.trie.find(SE.se.ctx.cg(ctx), hk)), 0) && Nat.is_eq(List.length(&2, Cg.Cg.Arg, args), Cg.Cg.info.arity(Mc.Img.trie.find(SE.se.ctx.cg(ctx), hk))) && U32.is_eq(Cg.Cg.args_qmask(args, 0n, 0), Cg.Cg.info.qmask(Mc.Img.trie.find(SE.se.ctx.cg(ctx), hk))) && U32.is_lt(Cg.Cg.info.depth(Mc.Img.trie.find(SE.se.ctx.cg(ctx), hk)), 10) && U32.is_ne(Mc.Img.trie.find(Cg.Cg.ctx.ref_cells(ctx), hk), 0) && True{} == True{} : Bool},
   +hmo: {Cg.Cg.ref_call.direct(True{}, ctx, SS.OwnItems.regs(os), Mc.Img.trie.find(Cg.Cg.ctx.ref_cells(ctx), hk), args, rs, dst, nr2, Cg.Cg.info.id(Mc.Img.trie.find(SE.se.ctx.cg(ctx), hk)), Cg.Cg.info.depth(Mc.Img.trie.find(SE.se.ctx.cg(ctx), hk)), Cg.Cg.info.pure(Mc.Img.trie.find(SE.se.ctx.cg(ctx), hk)), Cg.Cg.info.has_nt(Mc.Img.trie.find(SE.se.ctx.cg(ctx), hk))) == Some{Cg.Cg.Out{sb, mrb, dpb, cfb, ueb, ulb, hntb}} : Maybe<&2, Cg.Cg.Out>}
 ) -> SS.Exec(x, bd, R.Funcs(extra), sb, st1,
        st2 => SE.ExprPost(True{}, x, meta, nregs, SE.se.ctx.self_k(ctx), Cg.Cg.ctx.arity(ctx), SE.se.ctx.qmask(ctx), nr, dst, cfa || cfb, ulb,
          loop_in, st, os, p_args, rs_caller, sp, fs, El.Term.spine(SS.ArgsToEl(args, SS.EnvItems.terms(es)), Bk.Term.Ref{hk}), bd, st2)):
   ?TODO
+
+# --- br.fb: the tail fallback (one live argument, a const cat, a ref cell rat) ---
+
+def sxp.unsome(+d: Cg.Cg.Out, m: Maybe<&2, Cg.Cg.Out>) -> Cg.Cg.Out:
+  match m:
+    case None{}:
+      d
+    case Some{+v}:
+      v
+
+def sxp.some_inj(+a: Cg.Cg.Out, +b: Cg.Cg.Out, +e: {Some{a} == Some{b} : Maybe<&2, Cg.Cg.Out>}) -> {a == b : Cg.Cg.Out}:
+  Equal.cong(Maybe<&2, Cg.Cg.Out>, Cg.Cg.Out, m => sxp.unsome(a, m), Some{a}, Some{b}, e)
+
+# registers in [lo, hi) miss any r < lo
+def sxp.has_lt(rs: List<&2, Nat>, +lo: Nat, +hi: Nat, +r: Nat,
+  +hin: {SS.RegsInRange(rs, lo, hi) == True{} : Bool},
+  +hlt: {Nat.is_lt(r, lo) == True{} : Bool}) -> {K.Has(rs, r) == False{} : Bool}:
+  match rs:
+    case Nil{}:
+      {==}
+    case Con{+x0, +rest}:
+      +h1 = K.bool.and_l(Nat.is_le(lo, x0) && Nat.is_lt(x0, hi), SS.RegsInRange(rest, lo, hi), hin)
+      +h2 = K.bool.and_r(Nat.is_le(lo, x0) && Nat.is_lt(x0, hi), SS.RegsInRange(rest, lo, hi), hin)
+      +hle = K.bool.and_l(Nat.is_le(lo, x0), Nat.is_lt(x0, hi), h1)
+      +hrx = SE.se.nat_lt_via(r, lo, x0, hlt, hle)
+      +hne : {Nat.is_eq(x0, r) == False{} : Bool} =
+        Equal.trans(Bool, Nat.is_eq(x0, r), Nat.is_eq(r, x0), False{}, K.nat.is_eq_sym(x0, r), SE.se.nat_ne_of_lt(r, x0, hrx))
+      K.bool.or_f(Nat.is_eq(x0, r), K.Has(rest, r), hne, sxp.has_lt(rest, lo, hi, r, h2, hlt))
+
+# ValArgsOk pairs the lists one to one
+def sxp.vlen(+ds: List<&2, Bk.Def>, args: List<&2, Cg.Cg.Arg>, vargs: List<&2, El.Arg>,
+  +h: {SS.ValArgsOk(ds, args, vargs) == True{} : Bool}) ->
+  {List.length(&2, Cg.Cg.Arg, args) == List.length(&2, El.Arg, vargs) : Nat}:
+  match args vargs:
+    case Nil{} Nil{}:
+      {==}
+    case Con{Cg.Cg.Arg{+q1, +t1}, +r1} Con{El.Arg{+q2, +v}, +r2}:
+      +hr = K.bool.and_r(C.Quan.is_eq(q1, q2) && (Bool.not(El.Quan.live(q1)) || El.Eval.vals(ds, v, False{})), SS.ValArgsOk(ds, r1, r2), h)
+      Equal.cong(Nat, Nat, n => 1n+n, List.length(&2, Cg.Cg.Arg, r1), List.length(&2, El.Arg, r2), sxp.vlen(ds, r1, r2, hr))
+    case Nil{} Con{El.Arg{+vq, +vv}, +vr}:
+      K.bool.ff({List.length(&2, Cg.Cg.Arg, Nil{}) == List.length(&2, El.Arg, Con{El.Arg{vq, vv}, vr}) : Nat}, h)
+    case Con{Cg.Cg.Arg{+q1, +t1}, +r1} Nil{}:
+      K.bool.ff({List.length(&2, Cg.Cg.Arg, Con{Cg.Cg.Arg{q1, t1}, r1}) == List.length(&2, El.Arg, Nil{}) : Nat}, h)
+
+def sxp.bdr.dn(+x: Hp.Cx, +L: List<&2, U32>, bd: SS.Bound, h: SE.BdRoom(x, 8n, L, bd)) -> SE.BdRoom(x, 1n, L, bd):
+  match bd:
+    case SS.Bound.any{}:
+      Unit{}
+    case SS.Bound.fin{+b0, +b1, +cap}:
+      SE.se.nat_le_trans(Nat.add(1n, List.length(&2, U32, L)), Nat.add(8n, List.length(&2, U32, L)), cap,
+        SE.se.nat_le_add_l(7n, Nat.add(1n, List.length(&2, U32, L))), h)
+
+# a frame that writes ws also writes inside Con{w, ws}
+def sxp.fbw(+st: Cr.Cir.State, +st1: Cr.Cir.State, +nr: Nat, +w: Nat, +ws: List<&2, Nat>,
+  +h: {SS.FrameBelow(st, st1, nr, ws) == True{} : Bool}) -> {SS.FrameBelow(st, st1, nr, Con{w, ws}) == True{} : Bool}:
+  SE.se.op.frame_below_trans(st, st1, st1, nr, nr, ws, Nil{}, Con{w, ws}, SE.se.nat_le_refl(nr),
+    K.bool.and_i(SE.se.subset_below(ws, nr, Con{w, ws}), SE.se.subset_below(Nil{}, nr, Con{w, ws}),
+      S3.sx3.sub.cons(ws, nr, ws, w, S3.sx3.sub.refl(ws, nr)), {==}), h, SE.se.frame_below.refl(st1, nr, Nil{}))
+
+def sxp.kit.snd(+a: Nat, +b: Nat, +x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +m0: Cr.Cir.Cells, +ctx: Cg.Cg.Ctx,
+  p: SX.sx.Kit(a, x, meta, extra, m0, ctx) & SX.sx.Kit(b, x, meta, extra, m0, ctx)) -> SX.sx.Kit(b, x, meta, extra, m0, ctx):
+  (_, q) = p
+  q
+
+# the goal of a leaf, as a function of its Out
+def sxp.G(+x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +nregs: Nat, +ctx: Cg.Cg.Ctx,
+  +nr: Nat, +dst: Nat, +cfa: Bool, +loop_in: Bool, +st: Cr.Cir.State, +os: List<&2, SS.OwnItem>,
+  +p_args: List<&2, El.Arg>, +rs_caller: List<&2, Hp.Rt>, +sp: U32, +fs: List<&2, A.AF>, +target: Bk.Term,
+  +bd: SS.Bound, +st1: Cr.Cir.State, o: Cg.Cg.Out) -> Type:
+  match o:
+    case Cg.Cg.Out{+s, _, _, +cf, _, +ul, _}:
+      SS.Exec(x, bd, R.Funcs(extra), s, st1,
+        st2 => SE.ExprPost(True{}, x, meta, nregs, SE.se.ctx.self_k(ctx), Cg.Cg.ctx.arity(ctx), SE.se.ctx.qmask(ctx), nr, dst, cfa || cf, ul, loop_in, st, os, p_args, rs_caller, sp, fs, target, bd, st2))
+
+def sxp.fb.run(
+  +x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +nregs: Nat, +m0: Cr.Cir.Cells, +ctx: Cg.Cg.Ctx,
+  +aq: Bk.Quan, +af: Bk.Term, +ax: Bk.Term, +hk: List<&2, Word(8n)>, +args: List<&2, Cg.Cg.Arg>,
+  +hsp: {Cg.Cg.spine(Bk.Term.App{aq, af, ax}) == Cg.Cg.Spine{Bk.Term.Ref{hk}, args} : Cg.Cg.Spine},
+  +rs: List<&2, Nat>, +dst: Nat, +nr: Nat, +nr2: Nat, +mra: Nat, +mrb: Nat, +cfa: Bool,
+  +st: Cr.Cir.State, +L: List<&2, U32>, +es: List<&2, SS.EnvItem>, +os: List<&2, SS.OwnItem>,
+  +p_args: List<&2, El.Arg>, +rs_caller: List<&2, Hp.Rt>, +sp: U32, +fs: List<&2, A.AF>, +bd: SS.Bound, +loop_in: Bool,
+  +hrr: {SS.RegsInRange(rs, nr, nr2) && Nat.is_le(nr, nr2) && Nat.is_le(nr2, mra) == True{} : Bool},
+  +hpre: {SX.sx.Pre(x, meta, nregs, m0, ctx, nr, Cg.Cg.nat_max(mra, mrb), loop_in, st, L, es, os, p_args, rs_caller, sp, fs, bd) &&
+    SE.DstFresh(Cg.Cg.ctx.arity(ctx), nr, dst, es, os) == True{} : Bool},
+  +st1: Cr.Cir.State,
+  +hfa: {SS.SameFixed(st, st1) && I.ImgOK.agree(x, Lg.St.cells(st), Lg.St.cells(st1)) == True{} : Bool},
+  +L2: List<&2, U32>, +vargs: List<&2, El.Arg>,
+  +hb: {Nat.is_eq(List.length(&2, Nat, rs), List.length(&2, El.Arg, vargs)) && SS.CgH(x, meta, nregs, st1, L2, List.append(&2, Hp.Rt, SS.ArgsRts(st1, rs, vargs), SX.sx.Roots(st, os, p_args, rs_caller)), sp, fs, []) && SS.FrameBelow(st, st1, nr, SS.Scratch(Cg.Cg.ctx.arity(ctx))) && SS.MemOk(x, st, st1, L2, SS.BdShrink(bd, 8n)) == True{} : Bool},
+  +hv: {SS.ValArgsOk(Hp.Cx.ds(x), args, vargs) == True{} : Bool},
+  hst: Or(SS.Steps0B(Hp.Cx.ds(x), El.Term.spine(SS.ArgsToEl(args, SS.EnvItems.terms(es)), Bk.Term.Ref{hk}), SS.CallTerm(hk, vargs), bd),
+    SS.Eval.stuck(Hp.Cx.ds(x), El.Term.spine(SS.ArgsToEl(args, SS.EnvItems.terms(es)), Bk.Term.Ref{hk})) & SS.Eval.stuck(Hp.Cx.ds(x), SS.CallTerm(hk, vargs))),
+  her: SS.ERoom(L, Bk.Term.App{aq, af, ax}, bd),
+  kk: SX.sx.Kit(4n, x, meta, extra, m0, ctx),
+  kod: SX.sx.Kit(List.length(&2, SS.OwnItem, os), x, meta, extra, m0, ctx) & SX.sx.Kit(Cg.Cg.ctx.arity(ctx), x, meta, extra, m0, ctx),
+  +hfbc: {Cg.Cg.args_all_live(args) && U32.is_ne(Mc.Img.trie.find(Cg.Cg.ctx.ref_cells(ctx), hk), 0) && Nat.is_eq(List.length(&2, Cg.Cg.Arg, args), 1n) && U32.is_eq(Mc.Img.trie.find(Cg.Cg.ctx.consts(ctx), hk), 1) == True{} : Bool}
+) -> SS.Exec(x, bd, R.Funcs(extra), Mc.M.do([Mc.M.set(dst, Mc.M.c(Mc.Img.trie.find(Cg.Cg.ctx.ref_cells(ctx), hk))), Cg.Cg.build_apps_regs(args, rs, dst), Cg.Cg.ret_eval(Cg.Cg.ctx.arity(ctx), SS.OwnItems.regs(os), dst)]), st1,
+       st2 => SE.ExprPost(True{}, x, meta, nregs, SE.se.ctx.self_k(ctx), Cg.Cg.ctx.arity(ctx), SE.se.ctx.qmask(ctx), nr, dst, cfa || False{}, False{}, loop_in, st, os, p_args, rs_caller, sp, fs, El.Term.spine(SS.ArgsToEl(args, SS.EnvItems.terms(es)), Bk.Term.Ref{hk}), bd, st2)):
+  (op, _) = kk
+  (ko, kp) = kod
+  +ar = Cg.Cg.ctx.arity(ctx)
+  +rat = Mc.Img.trie.find(Cg.Cg.ctx.ref_cells(ctx), hk)
+  +mr = Cg.Cg.nat_max(mra, mrb)
+  +T = El.Term.spine(SS.ArgsToEl(args, SS.EnvItems.terms(es)), Bk.Term.Ref{hk})
+  +hpe = K.bool.and_l(SX.sx.Pre(x, meta, nregs, m0, ctx, nr, Cg.Cg.nat_max(mra, mrb), loop_in, st, L, es, os, p_args, rs_caller, sp, fs, bd), SE.DstFresh(ar, nr, dst, es, os), hpre)
+  +hdf = K.bool.and_r(SX.sx.Pre(x, meta, nregs, m0, ctx, nr, Cg.Cg.nat_max(mra, mrb), loop_in, st, L, es, os, p_args, rs_caller, sp, fs, bd), SE.DstFresh(ar, nr, dst, es, os), hpre)
+  +hep = SX.sx.pp.ep(x, meta, nregs, m0, ctx, nr, Cg.Cg.nat_max(mra, mrb), loop_in, st, L, es, os, p_args, rs_caller, sp, fs, bd, hpe)
+  +har = SX.sx.ep.first(x, meta, nregs, ctx, nr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, hep)
+  +hnrl = SX.sx.ep.nrle(x, meta, nregs, ctx, nr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, hep)
+  +hos0 = SX.sx.ep.owned(x, meta, nregs, ctx, nr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, hep)
+  +hpl = K.bool.and_l(Nat.is_eq(List.length(&2, El.Arg, p_args), ar), SS.ArgsMatchMask(Hp.Cx.ds(x), p_args, SE.se.ctx.qmask(ctx), 0n),
+    SX.sx.ep.params(x, meta, nregs, ctx, nr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, hep))
+  +hmrl = SX.sx.pp.mr(x, meta, nregs, m0, ctx, nr, Cg.Cg.nat_max(mra, mrb), loop_in, st, L, es, os, p_args, rs_caller, sp, fs, bd, hpe)
+  +hbABC = K.bool.and_l(Nat.is_eq(List.length(&2, Nat, rs), List.length(&2, El.Arg, vargs)) && SS.CgH(x, meta, nregs, st1, L2, List.append(&2, Hp.Rt, SS.ArgsRts(st1, rs, vargs), SX.sx.Roots(st, os, p_args, rs_caller)), sp, fs, []) && SS.FrameBelow(st, st1, nr, SS.Scratch(Cg.Cg.ctx.arity(ctx))), SS.MemOk(x, st, st1, L2, SS.BdShrink(bd, 8n)), hb)
+  +hD = K.bool.and_r(Nat.is_eq(List.length(&2, Nat, rs), List.length(&2, El.Arg, vargs)) && SS.CgH(x, meta, nregs, st1, L2, List.append(&2, Hp.Rt, SS.ArgsRts(st1, rs, vargs), SX.sx.Roots(st, os, p_args, rs_caller)), sp, fs, []) && SS.FrameBelow(st, st1, nr, SS.Scratch(Cg.Cg.ctx.arity(ctx))), SS.MemOk(x, st, st1, L2, SS.BdShrink(bd, 8n)), hb)
+  +hbAB = K.bool.and_l(Nat.is_eq(List.length(&2, Nat, rs), List.length(&2, El.Arg, vargs)) && SS.CgH(x, meta, nregs, st1, L2, List.append(&2, Hp.Rt, SS.ArgsRts(st1, rs, vargs), SX.sx.Roots(st, os, p_args, rs_caller)), sp, fs, []), SS.FrameBelow(st, st1, nr, SS.Scratch(Cg.Cg.ctx.arity(ctx))), hbABC)
+  +hC = K.bool.and_r(Nat.is_eq(List.length(&2, Nat, rs), List.length(&2, El.Arg, vargs)) && SS.CgH(x, meta, nregs, st1, L2, List.append(&2, Hp.Rt, SS.ArgsRts(st1, rs, vargs), SX.sx.Roots(st, os, p_args, rs_caller)), sp, fs, []), SS.FrameBelow(st, st1, nr, SS.Scratch(Cg.Cg.ctx.arity(ctx))), hbABC)
+  +hA = K.bool.and_l(Nat.is_eq(List.length(&2, Nat, rs), List.length(&2, El.Arg, vargs)), SS.CgH(x, meta, nregs, st1, L2, List.append(&2, Hp.Rt, SS.ArgsRts(st1, rs, vargs), SX.sx.Roots(st, os, p_args, rs_caller)), sp, fs, []), hbAB)
+  +hB = K.bool.and_r(Nat.is_eq(List.length(&2, Nat, rs), List.length(&2, El.Arg, vargs)), SS.CgH(x, meta, nregs, st1, L2, List.append(&2, Hp.Rt, SS.ArgsRts(st1, rs, vargs), SX.sx.Roots(st, os, p_args, rs_caller)), sp, fs, []), hbAB)
+  +f123 = K.bool.and_l(Cg.Cg.args_all_live(args) && U32.is_ne(Mc.Img.trie.find(Cg.Cg.ctx.ref_cells(ctx), hk), 0) && Nat.is_eq(List.length(&2, Cg.Cg.Arg, args), 1n), U32.is_eq(Mc.Img.trie.find(Cg.Cg.ctx.consts(ctx), hk), 1), hfbc)
+  +f12 = K.bool.and_l(Cg.Cg.args_all_live(args) && U32.is_ne(Mc.Img.trie.find(Cg.Cg.ctx.ref_cells(ctx), hk), 0), Nat.is_eq(List.length(&2, Cg.Cg.Arg, args), 1n), f123)
+  +hR = K.bool.and_r(Cg.Cg.args_all_live(args) && U32.is_ne(Mc.Img.trie.find(Cg.Cg.ctx.ref_cells(ctx), hk), 0), Nat.is_eq(List.length(&2, Cg.Cg.Arg, args), 1n), f123)
+  +hQ = K.bool.and_r(Cg.Cg.args_all_live(args), U32.is_ne(Mc.Img.trie.find(Cg.Cg.ctx.ref_cells(ctx), hk), 0), f12)
+  +hdne = SX.sx.df.ne(ar, nr, dst, es, os, hdf)
+  +hdlt = SX.sx.df.lt(ar, nr, dst, es, os, hdf)
+  +hdos = SX.sx.df.os(ar, nr, dst, es, os, hdf)
+  +hplen : {Nat.is_le(List.length(&2, El.Arg, p_args), ar) == True{} : Bool} =
+    %Equal.sym(Nat, List.length(&2, El.Arg, p_args), ar, K.nat.is_eq_ok(List.length(&2, El.Arg, p_args), ar, hpl)) :
+      {Nat.is_le(_, ar) == True{} : Bool}
+    SE.se.nat_le_refl(ar)
+  +eR : {SX.sx.Roots(st1, os, p_args, rs_caller) == SX.sx.Roots(st, os, p_args, rs_caller) : List<&2, Hp.Rt>} =
+    S3.sx3.fr.roots(ar, nr, dst, st, st1, os, p_args, rs_caller, sxp.fbw(st, st1, nr, dst, SS.Scratch(ar), hC), hdne, har, hos0, hdos, hplen)
+  +R1 = List.append(&2, Hp.Rt, SS.ArgsRts(st1, rs, vargs), SX.sx.Roots(st1, os, p_args, rs_caller))
+  +hcgh1 : {SS.CgH(x, meta, nregs, st1, L2, R1, sp, fs, []) == True{} : Bool} =
+    %Equal.sym(List<&2, Hp.Rt>, SX.sx.Roots(st1, os, p_args, rs_caller), SX.sx.Roots(st, os, p_args, rs_caller), eR) :
+      {SS.CgH(x, meta, nregs, st1, L2, List.append(&2, Hp.Rt, SS.ArgsRts(st1, rs, vargs), _), sp, fs, []) == True{} : Bool}
+    hB
+  +M1 = Lg.St.cells(st1)
+  +hag01 = K.bool.and_r(SS.SameFixed(st, st1), I.ImgOK.agree(x, Lg.St.cells(st), M1), hfa)
+  +hag = SE.se.op.img_agree_trans(x, m0, Lg.St.cells(st), M1, SX.sx.pp.agree(x, meta, nregs, m0, ctx, nr, Cg.Cg.nat_max(mra, mrb), loop_in, st, L, es, os, p_args, rs_caller, sp, fs, bd, hpe), hag01)
+  rcf : SS.RefCellsOk(x, meta, M1, Cg.Cg.ctx.ref_cells(ctx)) = SX2.sx2.ctx.rc(x, meta, extra, M1, ctx,
+    SE.se.op.ctx_ok_frame(x, meta, extra, m0, M1, ctx, SX.sx.pp.im(x, meta, nregs, m0, ctx, nr, Cg.Cg.nat_max(mra, mrb), loop_in, st, L, es, os, p_args, rs_caller, sp, fs, bd, hpe), hag,
+      SX2.sx2.op.ctx(x, meta, extra, m0, ctx, op)))
+  +hi3 = SX2.sx2.img.root(x, meta, nregs, st1, L2, R1, sp, fs, rat, Bk.Term.Ref{hk}, hcgh1, rcf(hk, hQ), {==})
+  +hm01 = MM.mr.mem.wk(x, st, st1, L2, bd, 8n, hD)
+  +hmem = SE.se.mem_ok_self(x, st, st1, L2, bd, hm01)
+  +ep01 = SX.sx.prts.eq(st, st1, ar, nr, p_args, sxp.fbw(st, st1, nr, nr, SS.Scratch(ar), hC), hpl, har)
+  +e1 = K.nat.is_eq_ok(List.length(&2, Cg.Cg.Arg, args), 1n, hR)
+  +ev = sxp.vlen(Hp.Cx.ds(x), args, vargs, hv)
+  +ev1 : {List.length(&2, El.Arg, vargs) == 1n : Nat} =
+    Equal.trans(Nat, List.length(&2, El.Arg, vargs), List.length(&2, Cg.Cg.Arg, args), 1n, Equal.sym(Nat, List.length(&2, Cg.Cg.Arg, args), List.length(&2, El.Arg, vargs), ev), e1)
+  +hrs1 : {Nat.is_eq(List.length(&2, Nat, rs), 1n) == True{} : Bool} =
+    %ev1 : {Nat.is_eq(List.length(&2, Nat, rs), _) == True{} : Bool}
+    hA
+  +hone = K.bool.and_i(Nat.is_eq(List.length(&2, Cg.Cg.Arg, args), 1n) && Nat.is_eq(List.length(&2, Nat, rs), 1n), SS.ValArgsOk(Hp.Cx.ds(x), args, vargs),
+    K.bool.and_i(Nat.is_eq(List.length(&2, Cg.Cg.Arg, args), 1n), Nat.is_eq(List.length(&2, Nat, rs), 1n), hR, hrs1), hv)
+  +hrrA = K.bool.and_l(SS.RegsInRange(rs, nr, nr2) && Nat.is_le(nr, nr2), Nat.is_le(nr2, mra), hrr)
+  +hnr2 = K.bool.and_r(SS.RegsInRange(rs, nr, nr2) && Nat.is_le(nr, nr2), Nat.is_le(nr2, mra), hrr)
+  +hrir = K.bool.and_l(SS.RegsInRange(rs, nr, nr2), Nat.is_le(nr, nr2), hrrA)
+  +hmra = SE.se.nat_le_trans(mra, mr, nregs, MR.sxm.max_l(mra, mra, mrb, SE.se.nat_le_refl(mra)), hmrl)
+  +hn2 = SE.se.nat_le_trans(nr2, mra, nregs, hnr2, hmra)
+  +hrir3 = sxp.rir.lo(rs, Cg.Cg.r.first(ar), nr, nregs, har, SE.se.regs_in_range_weaken(rs, nr, nr2, nregs, hn2, hrir))
+  +hregs = K.bool.and_i(Nat.is_le(Cg.Cg.r.first(ar), dst) && Nat.is_lt(dst, nregs), SS.RegsInRange(rs, Cg.Cg.r.first(ar), nregs),
+    K.bool.and_i(Nat.is_le(Cg.Cg.r.first(ar), dst), Nat.is_lt(dst, nregs), hdne, SE.se.nat_lt_via(dst, nr, nregs, hdlt, hnrl)), hrir3)
+  +hvm1 = SX.sx.vm.frame(x, meta, st, st1, hfa, SX.sx.pp.vm(x, meta, nregs, m0, ctx, nr, Cg.Cg.nat_max(mra, mrb), loop_in, st, L, es, os, p_args, rs_caller, sp, fs, bd, hpe))
+  hroom = sxp.bdr.dn(x, L2, bd, XR.xr.bd_room.mem(x, st, st1, L, L2, Bk.Term.App{aq, af, ax}, bd, 8n, her,
+    XR.xr.sz.k1(8n, Nat.mul(4n, Pg.Term.size(SX.sx.args.tm(args))), Nat.mul(4n, Pg.Term.size(Bk.Term.App{aq, af, ax})), sxp.spine.room(aq, af, ax, hk, args, hsp)), hD))
+  SE.se.exec.wk(x, bd, R.Funcs(extra), Mc.M.do([Mc.M.set(dst, Mc.M.c(Mc.Img.trie.find(Cg.Cg.ctx.ref_cells(ctx), hk))), Cg.Cg.build_apps_regs(args, rs, dst), Cg.Cg.ret_eval(Cg.Cg.ctx.arity(ctx), SS.OwnItems.regs(os), dst)]), st1,
+    st2 => SS.TailPost(x, meta, nregs, SE.se.ctx.self_k(ctx), ar, SE.se.ctx.qmask(ctx), False{}, loop_in, st1, p_args, rs_caller, sp, fs, T, bd, st2),
+    st2 => SE.ExprPost(True{}, x, meta, nregs, SE.se.ctx.self_k(ctx), Cg.Cg.ctx.arity(ctx), SE.se.ctx.qmask(ctx), nr, dst, cfa || False{}, False{}, loop_in, st, os, p_args, rs_caller, sp, fs, El.Term.spine(SS.ArgsToEl(args, SS.EnvItems.terms(es)), Bk.Term.Ref{hk}), bd, st2),
+    +st2 => tp => SE.se.finish_val.tail_compose(x, meta, nregs, SE.se.ctx.self_k(ctx), ar, SE.se.ctx.qmask(ctx), False{}, loop_in, st, st1, L2, p_args, rs_caller, sp, fs, T, bd,
+      hfa, hm01, ep01, st2, tp),
+    SE.se.op.build_apps_ret(x, meta, extra, nregs, SE.se.ctx.self_k(ctx), ar, SE.se.ctx.qmask(ctx), False{}, loop_in, dst, Mc.M.c(rat), Bk.Term.Ref{hk}, args, rs, vargs, T,
+      st1, L2, os, p_args, rs_caller, sp, fs, bd,
+      (rat, ({==}, SE.se.cgh_static_root(x, meta, nregs, st1, L2, R1, sp, fs, [], rat, 0n, Bk.Term.Ref{hk}, hcgh1, hi3))),
+      hst, hmem, hone, hregs, hdos, sxp.has_lt(rs, nr, nr2, dst, hrir, hdlt), hpl, SE.se.owned_ok.weaken(ar, nr, nregs, os, hnrl, hos0),
+      hroom, SX.sx.kit.decs(List.length(&2, SS.OwnItem, os), x, meta, extra, m0, ctx, ko), SX.sx.kit.decs(ar, x, meta, extra, m0, ctx, kp),
+      SX.sx.vm.mp(x, meta, st1, hvm1), SX.sx.vm.rm(x, meta, st1, hvm1), SX.sx.vm.ic(x, meta, st1, hvm1)))
+
+def sxp.fb.c(c: Bool,
+  +x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +nregs: Nat, +m0: Cr.Cir.Cells, +ctx: Cg.Cg.Ctx,
+  +aq: Bk.Quan, +af: Bk.Term, +ax: Bk.Term, +hk: List<&2, Word(8n)>, +args: List<&2, Cg.Cg.Arg>,
+  +hsp: {Cg.Cg.spine(Bk.Term.App{aq, af, ax}) == Cg.Cg.Spine{Bk.Term.Ref{hk}, args} : Cg.Cg.Spine},
+  +rs: List<&2, Nat>, +dst: Nat, +nr: Nat, +nr2: Nat, +mra: Nat, +mrb: Nat, +cfa: Bool,
+  +st: Cr.Cir.State, +L: List<&2, U32>, +es: List<&2, SS.EnvItem>, +os: List<&2, SS.OwnItem>,
+  +p_args: List<&2, El.Arg>, +rs_caller: List<&2, Hp.Rt>, +sp: U32, +fs: List<&2, A.AF>, +bd: SS.Bound, +loop_in: Bool,
+  +hrr: {SS.RegsInRange(rs, nr, nr2) && Nat.is_le(nr, nr2) && Nat.is_le(nr2, mra) == True{} : Bool},
+  +hpre: {SX.sx.Pre(x, meta, nregs, m0, ctx, nr, Cg.Cg.nat_max(mra, mrb), loop_in, st, L, es, os, p_args, rs_caller, sp, fs, bd) &&
+    SE.DstFresh(Cg.Cg.ctx.arity(ctx), nr, dst, es, os) == True{} : Bool},
+  +st1: Cr.Cir.State,
+  +hfa: {SS.SameFixed(st, st1) && I.ImgOK.agree(x, Lg.St.cells(st), Lg.St.cells(st1)) == True{} : Bool},
+  +L2: List<&2, U32>, +vargs: List<&2, El.Arg>,
+  +hb: {Nat.is_eq(List.length(&2, Nat, rs), List.length(&2, El.Arg, vargs)) && SS.CgH(x, meta, nregs, st1, L2, List.append(&2, Hp.Rt, SS.ArgsRts(st1, rs, vargs), SX.sx.Roots(st, os, p_args, rs_caller)), sp, fs, []) && SS.FrameBelow(st, st1, nr, SS.Scratch(Cg.Cg.ctx.arity(ctx))) && SS.MemOk(x, st, st1, L2, SS.BdShrink(bd, 8n)) == True{} : Bool},
+  +hv: {SS.ValArgsOk(Hp.Cx.ds(x), args, vargs) == True{} : Bool},
+  hst: Or(SS.Steps0B(Hp.Cx.ds(x), El.Term.spine(SS.ArgsToEl(args, SS.EnvItems.terms(es)), Bk.Term.Ref{hk}), SS.CallTerm(hk, vargs), bd),
+    SS.Eval.stuck(Hp.Cx.ds(x), El.Term.spine(SS.ArgsToEl(args, SS.EnvItems.terms(es)), Bk.Term.Ref{hk})) & SS.Eval.stuck(Hp.Cx.ds(x), SS.CallTerm(hk, vargs))),
+  her: SS.ERoom(L, Bk.Term.App{aq, af, ax}, bd),
+  kk: SX.sx.Kit(4n, x, meta, extra, m0, ctx),
+  kd: SX.sx.Kit(Nat.add(List.length(&2, SS.OwnItem, os), Nat.add(List.length(&2, SS.OwnItem, os), Cg.Cg.ctx.arity(ctx))), x, meta, extra, m0, ctx),
+  +sb: Cr.Cir.Stmt, +dpb: U32, +cfb: Bool, +ueb: Bool, +ulb: Bool, +hntb: Bool,
+  +hc: {Cg.Cg.args_all_live(args) && U32.is_ne(Mc.Img.trie.find(Cg.Cg.ctx.ref_cells(ctx), hk), 0) && Nat.is_eq(List.length(&2, Cg.Cg.Arg, args), 1n) && U32.is_eq(Mc.Img.trie.find(Cg.Cg.ctx.consts(ctx), hk), 1) == c : Bool},
+  +hmo: {Mc.Img.maybe_if(Cg.Cg.Out, c, _ => Some{Cg.Cg.Out{Mc.M.do([Mc.M.set(dst, Mc.M.c(Mc.Img.trie.find(Cg.Cg.ctx.ref_cells(ctx), hk))), Cg.Cg.build_apps_regs(args, rs, dst), Cg.Cg.ret_eval(Cg.Cg.ctx.arity(ctx), SS.OwnItems.regs(os), dst)]), Cg.Cg.nat_max(nr2, 1n+dst), 0, False{}, True{}, False{}, False{}}}, _ => None{}) == Some{Cg.Cg.Out{sb, mrb, dpb, cfb, ueb, ulb, hntb}} : Maybe<&2, Cg.Cg.Out>}
+) -> SS.Exec(x, bd, R.Funcs(extra), sb, st1, st2 => SE.ExprPost(True{}, x, meta, nregs, SE.se.ctx.self_k(ctx), Cg.Cg.ctx.arity(ctx), SE.se.ctx.qmask(ctx), nr, dst, cfa || cfb, ulb, loop_in, st, os, p_args, rs_caller, sp, fs, El.Term.spine(SS.ArgsToEl(args, SS.EnvItems.terms(es)), Bk.Term.Ref{hk}), bd, st2)):
+  match c:
+    case False{}:
+      sxp.nsome(SS.Exec(x, bd, R.Funcs(extra), sb, st1, st2 => SE.ExprPost(True{}, x, meta, nregs, SE.se.ctx.self_k(ctx), Cg.Cg.ctx.arity(ctx), SE.se.ctx.qmask(ctx), nr, dst, cfa || cfb, ulb, loop_in, st, os, p_args, rs_caller, sp, fs, El.Term.spine(SS.ArgsToEl(args, SS.EnvItems.terms(es)), Bk.Term.Ref{hk}), bd, st2)), Cg.Cg.Out{sb, mrb, dpb, cfb, ueb, ulb, hntb}, hmo)
+    case True{}:
+      +E = sxp.some_inj(Cg.Cg.Out{Mc.M.do([Mc.M.set(dst, Mc.M.c(Mc.Img.trie.find(Cg.Cg.ctx.ref_cells(ctx), hk))), Cg.Cg.build_apps_regs(args, rs, dst), Cg.Cg.ret_eval(Cg.Cg.ctx.arity(ctx), SS.OwnItems.regs(os), dst)]), Cg.Cg.nat_max(nr2, 1n+dst), 0, False{}, True{}, False{}, False{}}, Cg.Cg.Out{sb, mrb, dpb, cfb, ueb, ulb, hntb}, hmo)
+      %E : sxp.G(x, meta, extra, nregs, ctx, nr, dst, cfa, loop_in, st, os, p_args, rs_caller, sp, fs, El.Term.spine(SS.ArgsToEl(args, SS.EnvItems.terms(es)), Bk.Term.Ref{hk}), bd, st1, _)
+      sxp.fb.run(x, meta, extra, nregs, m0, ctx, aq, af, ax, hk, args, hsp, rs, dst, nr, nr2, mra, mrb, cfa, st, L, es, os, p_args, rs_caller, sp, fs, bd, loop_in, hrr, hpre, st1, hfa, L2, vargs, hb, hv, hst, her, kk,
+        SX.sx.kit.split(List.length(&2, SS.OwnItem, os), Cg.Cg.ctx.arity(ctx), x, meta, extra, m0, ctx,
+          sxp.kit.snd(List.length(&2, SS.OwnItem, os), Nat.add(List.length(&2, SS.OwnItem, os), Cg.Cg.ctx.arity(ctx)), x, meta, extra, m0, ctx, SX.sx.kit.split(List.length(&2, SS.OwnItem, os), Nat.add(List.length(&2, SS.OwnItem, os), Cg.Cg.ctx.arity(ctx)), x, meta, extra, m0, ctx, kd))), hc)
+
 
 def sxp.br.fb(
   +x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +nregs: Nat, +m0: Cr.Cir.Cells, +ctx: Cg.Cg.Ctx,
@@ -1208,13 +1423,14 @@ def sxp.br.fb(
   tb: SS.TermBound(Hp.Cx.ds(x), El.Term.spine(SS.ArgsToEl(args, SS.EnvItems.terms(es)), Bk.Term.Ref{hk}), bd),
   her: SS.ERoom(L, Bk.Term.App{aq, af, ax}, bd),
   kk: SX.sx.Kit(4n, x, meta, extra, m0, ctx),
-  kd: SX.sx.Kit(Nat.add(List.length(&2, SS.OwnItem, os), Cg.Cg.ctx.arity(ctx)), x, meta, extra, m0, ctx),
+  kd: SX.sx.Kit(Nat.add(List.length(&2, SS.OwnItem, os), Nat.add(List.length(&2, SS.OwnItem, os), Cg.Cg.ctx.arity(ctx))), x, meta, extra, m0, ctx),
   +hcd: {U32.is_ne(Cg.Cg.info.id(Mc.Img.trie.find(SE.se.ctx.cg(ctx), hk)), 0) && Nat.is_eq(List.length(&2, Cg.Cg.Arg, args), Cg.Cg.info.arity(Mc.Img.trie.find(SE.se.ctx.cg(ctx), hk))) && U32.is_eq(Cg.Cg.args_qmask(args, 0n, 0), Cg.Cg.info.qmask(Mc.Img.trie.find(SE.se.ctx.cg(ctx), hk))) && U32.is_lt(Cg.Cg.info.depth(Mc.Img.trie.find(SE.se.ctx.cg(ctx), hk)), 10) && U32.is_ne(Mc.Img.trie.find(Cg.Cg.ctx.ref_cells(ctx), hk), 0) && True{} == False{} : Bool},
   +hmo: {Cg.Cg.ref_call.fallback(True{}, Cg.Cg.ctx.arity(ctx), SS.OwnItems.regs(os), Mc.Img.trie.find(Cg.Cg.ctx.ref_cells(ctx), hk), Mc.Img.trie.find(Cg.Cg.ctx.consts(ctx), hk), args, rs, dst, nr2) == Some{Cg.Cg.Out{sb, mrb, dpb, cfb, ueb, ulb, hntb}} : Maybe<&2, Cg.Cg.Out>}
 ) -> SS.Exec(x, bd, R.Funcs(extra), sb, st1,
        st2 => SE.ExprPost(True{}, x, meta, nregs, SE.se.ctx.self_k(ctx), Cg.Cg.ctx.arity(ctx), SE.se.ctx.qmask(ctx), nr, dst, cfa || cfb, ulb,
          loop_in, st, os, p_args, rs_caller, sp, fs, El.Term.spine(SS.ArgsToEl(args, SS.EnvItems.terms(es)), Bk.Term.Ref{hk}), bd, st2)):
-  ?TODO
+  sxp.fb.c(Cg.Cg.args_all_live(args) && U32.is_ne(Mc.Img.trie.find(Cg.Cg.ctx.ref_cells(ctx), hk), 0) && Nat.is_eq(List.length(&2, Cg.Cg.Arg, args), 1n) && U32.is_eq(Mc.Img.trie.find(Cg.Cg.ctx.consts(ctx), hk), 1),
+    x, meta, extra, nregs, m0, ctx, aq, af, ax, hk, args, hsp, rs, dst, nr, nr2, mra, mrb, cfa, st, L, es, os, p_args, rs_caller, sp, fs, bd, loop_in, hrr, hpre, st1, hfa, L2, vargs, hb, hv, hst, her, kk, kd, sb, dpb, cfb, ueb, ulb, hntb, {==}, hmo)
 
 def sxp.d.other(
   +x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +nregs: Nat, +m0: Cr.Cir.Cells, +ctx: Cg.Cg.Ctx,
@@ -1241,7 +1457,7 @@ def sxp.d.other(
   tb: SS.TermBound(Hp.Cx.ds(x), El.Term.spine(SS.ArgsToEl(args, SS.EnvItems.terms(es)), Bk.Term.Ref{hk}), bd),
   her: SS.ERoom(L, Bk.Term.App{aq, af, ax}, bd),
   kk: SX.sx.Kit(4n, x, meta, extra, m0, ctx),
-  kd: SX.sx.Kit(Nat.add(List.length(&2, SS.OwnItem, os), Cg.Cg.ctx.arity(ctx)), x, meta, extra, m0, ctx),
+  kd: SX.sx.Kit(Nat.add(List.length(&2, SS.OwnItem, os), Nat.add(List.length(&2, SS.OwnItem, os), Cg.Cg.ctx.arity(ctx))), x, meta, extra, m0, ctx),
   cd: Bool,
   +hcd: {U32.is_ne(Cg.Cg.info.id(Mc.Img.trie.find(SE.se.ctx.cg(ctx), hk)), 0) && Nat.is_eq(List.length(&2, Cg.Cg.Arg, args), Cg.Cg.info.arity(Mc.Img.trie.find(SE.se.ctx.cg(ctx), hk))) && U32.is_eq(Cg.Cg.args_qmask(args, 0n, 0), Cg.Cg.info.qmask(Mc.Img.trie.find(SE.se.ctx.cg(ctx), hk))) && U32.is_lt(Cg.Cg.info.depth(Mc.Img.trie.find(SE.se.ctx.cg(ctx), hk)), 10) && U32.is_ne(Mc.Img.trie.find(Cg.Cg.ctx.ref_cells(ctx), hk), 0) && tail == cd : Bool},
   +hmo: {Cg.Cg.ref_call.other(cd, tail, ctx, SS.OwnItems.regs(os), Mc.Img.trie.find(Cg.Cg.ctx.ref_cells(ctx), hk), Mc.Img.trie.find(Cg.Cg.ctx.consts(ctx), hk), args, rs, dst, nr2, Cg.Cg.info.id(Mc.Img.trie.find(SE.se.ctx.cg(ctx), hk)), Cg.Cg.info.depth(Mc.Img.trie.find(SE.se.ctx.cg(ctx), hk)), Cg.Cg.info.pure(Mc.Img.trie.find(SE.se.ctx.cg(ctx), hk)), Cg.Cg.info.has_nt(Mc.Img.trie.find(SE.se.ctx.cg(ctx), hk))) == Some{Cg.Cg.Out{sb, mrb, dpb, cfb, ueb, ulb, hntb}} : Maybe<&2, Cg.Cg.Out>}
@@ -1292,7 +1508,7 @@ def sxp.d.prim(
   tb: SS.TermBound(Hp.Cx.ds(x), El.Term.spine(SS.ArgsToEl(args, SS.EnvItems.terms(es)), Bk.Term.Ref{hk}), bd),
   her: SS.ERoom(L, Bk.Term.App{aq, af, ax}, bd),
   kk: SX.sx.Kit(4n, x, meta, extra, m0, ctx),
-  kd: SX.sx.Kit(Nat.add(List.length(&2, SS.OwnItem, os), Cg.Cg.ctx.arity(ctx)), x, meta, extra, m0, ctx),
+  kd: SX.sx.Kit(Nat.add(List.length(&2, SS.OwnItem, os), Nat.add(List.length(&2, SS.OwnItem, os), Cg.Cg.ctx.arity(ctx))), x, meta, extra, m0, ctx),
   +hp1: {U32.is_ne(U32.and(Mc.Img.trie.find(Cg.Cg.ctx.meta(ctx), hk), 255), 0) && U32.is_le(U32.and(Mc.Img.trie.find(Cg.Cg.ctx.meta(ctx), hk), 255), 11) && Nat.is_eq(List.length(&2, Cg.Cg.Arg, args), 1n) && U32.is_eq(Cg.Cg.args_qmask(args, 0n, 0), 1) == p1 : Bool},
   +hp2: {U32.is_ge(U32.and(Mc.Img.trie.find(Cg.Cg.ctx.meta(ctx), hk), 255), 12) && Nat.is_eq(List.length(&2, Cg.Cg.Arg, args), 2n) && U32.is_eq(Cg.Cg.args_qmask(args, 0n, 0), 3) == p2 : Bool},
   +hmo: {Cg.Cg.ref_call.prim(p1, p2, rs, tail, ctx, SS.OwnItems.regs(os), hk, U32.and(Mc.Img.trie.find(Cg.Cg.ctx.meta(ctx), hk), 255), List.length(&2, Cg.Cg.Arg, args), Cg.Cg.args_qmask(args, 0n, 0), args, dst, nr2) == Some{Cg.Cg.Out{sb, mrb, dpb, cfb, ueb, ulb, hntb}} : Maybe<&2, Cg.Cg.Out>}
@@ -1362,7 +1578,7 @@ def sxp.d.self(
   tb: SS.TermBound(Hp.Cx.ds(x), El.Term.spine(SS.ArgsToEl(args, SS.EnvItems.terms(es)), Bk.Term.Ref{hk}), bd),
   her: SS.ERoom(L, Bk.Term.App{aq, af, ax}, bd),
   kk: SX.sx.Kit(4n, x, meta, extra, m0, ctx),
-  kd: SX.sx.Kit(Nat.add(List.length(&2, SS.OwnItem, os), Cg.Cg.ctx.arity(ctx)), x, meta, extra, m0, ctx),
+  kd: SX.sx.Kit(Nat.add(List.length(&2, SS.OwnItem, os), Nat.add(List.length(&2, SS.OwnItem, os), Cg.Cg.ctx.arity(ctx))), x, meta, extra, m0, ctx),
   b: Bool,
   +hsb: {tail && Sd.Name.is_eq(hk, SE.se.ctx.self_k(ctx)) && Nat.is_eq(List.length(&2, Cg.Cg.Arg, args), Cg.Cg.ctx.arity(ctx)) && U32.is_eq(Cg.Cg.args_qmask(args, 0n, 0), SE.se.ctx.qmask(ctx)) && U32.is_ne(Mc.Img.trie.find(Cg.Cg.ctx.ref_cells(ctx), SE.se.ctx.self_k(ctx)), 0) == b : Bool},
   +hmo: {Cg.Cg.ref_call.self(b, tail, ctx, SS.OwnItems.regs(os), hk, List.length(&2, Cg.Cg.Arg, args), Cg.Cg.args_qmask(args, 0n, 0), args, rs, dst, nr2) == Some{Cg.Cg.Out{sb, mrb, dpb, cfb, ueb, ulb, hntb}} : Maybe<&2, Cg.Cg.Out>}
@@ -1400,7 +1616,7 @@ def sxp.d.top(
   tb: SS.TermBound(Hp.Cx.ds(x), El.Term.spine(SS.ArgsToEl(args, SS.EnvItems.terms(es)), Bk.Term.Ref{hk}), bd),
   her: SS.ERoom(L, Bk.Term.App{aq, af, ax}, bd),
   kk: SX.sx.Kit(4n, x, meta, extra, m0, ctx),
-  kd: SX.sx.Kit(Nat.add(List.length(&2, SS.OwnItem, os), Cg.Cg.ctx.arity(ctx)), x, meta, extra, m0, ctx),
+  kd: SX.sx.Kit(Nat.add(List.length(&2, SS.OwnItem, os), Nat.add(List.length(&2, SS.OwnItem, os), Cg.Cg.ctx.arity(ctx))), x, meta, extra, m0, ctx),
   +hmo: {Cg.Cg.expr.ref_call(tail, ctx, SS.OwnItems.regs(os), hk, args, rs, dst, nr2) == Some{Cg.Cg.Out{sb, mrb, dpb, cfb, ueb, ulb, hntb}} : Maybe<&2, Cg.Cg.Out>}
 ) -> SS.Exec(x, bd, R.Funcs(extra), sb, st1,
        st2 => SE.ExprPost(tail, x, meta, nregs, SE.se.ctx.self_k(ctx), Cg.Cg.ctx.arity(ctx), SE.se.ctx.qmask(ctx), nr, dst, cfa || cfb, ulb,
@@ -1435,7 +1651,7 @@ def sxp.call(
   tb: SS.TermBound(Hp.Cx.ds(x), El.Term.spine(SS.ArgsToEl(args, SS.EnvItems.terms(es)), Bk.Term.Ref{hk}), bd),
   her: SS.ERoom(L, Bk.Term.App{aq, af, ax}, bd),
   kk: SX.sx.Kit(4n, x, meta, extra, m0, ctx),
-  kd: SX.sx.Kit(Nat.add(List.length(&2, SS.OwnItem, os), Cg.Cg.ctx.arity(ctx)), x, meta, extra, m0, ctx)
+  kd: SX.sx.Kit(Nat.add(List.length(&2, SS.OwnItem, os), Nat.add(List.length(&2, SS.OwnItem, os), Cg.Cg.ctx.arity(ctx))), x, meta, extra, m0, ctx)
 ) -> SS.Exec(x, bd, R.Funcs(extra), sb, st1,
        st2 => SE.ExprPost(tail, x, meta, nregs, SE.se.ctx.self_k(ctx), Cg.Cg.ctx.arity(ctx), SE.se.ctx.qmask(ctx), nr, dst, cfa || cfb, ulb,
          loop_in, st, os, p_args, rs_caller, sp, fs, El.Term.spine(SS.ArgsToEl(args, SS.EnvItems.terms(es)), Bk.Term.Ref{hk}), bd, st2)):
@@ -1462,7 +1678,7 @@ def sxp.ref.k1(
     SS.FrameBelow(st, st1, nr, SS.Scratch(Cg.Cg.ctx.arity(ctx))) && SS.MemOk(x, st, st1, L2, SS.BdShrink(bd, 8n)) == True{} : Bool},
   +hkept: {SS.Kept(st, st1, SX.sx.Roots(st, os, p_args, rs_caller)) == True{} : Bool},
   kk: SX.sx.Kit(6n, x, meta, extra, m0, ctx),
-  kd: SX.sx.Kit(Nat.add(List.length(&2, SS.OwnItem, os), Cg.Cg.ctx.arity(ctx)), x, meta, extra, m0, ctx),
+  kd: SX.sx.Kit(Nat.add(List.length(&2, SS.OwnItem, os), Nat.add(List.length(&2, SS.OwnItem, os), Cg.Cg.ctx.arity(ctx))), x, meta, extra, m0, ctx),
   vs: sxp.VS(Hp.Cx.ds(x), SS.EnvItems.terms(es), args, vargs, SS.BdShrink(bd, 8n)),
   tbp: SS.TermBound(Hp.Cx.ds(x), El.Term.spine(SS.ArgsToEl(args, SS.EnvItems.terms(es)), Bk.Term.Ref{hk}), bd) & SS.TermBound(Hp.Cx.ds(x), El.Term.spine(SS.ArgsToEl(args, SS.EnvItems.terms(es)), Bk.Term.Ref{hk}), bd),
   her: SS.ERoom(L, Bk.Term.App{aq, af, ax}, bd)
@@ -1501,7 +1717,7 @@ def sxp.ref.k0(
   tb: SS.TermBound(Hp.Cx.ds(x), El.Term.spine(SS.ArgsToEl(args, SS.EnvItems.terms(es)), Bk.Term.Ref{hk}), bd),
   her: SS.ERoom(L, Bk.Term.App{aq, af, ax}, bd),
   kk: SX.sx.Kit(6n, x, meta, extra, m0, ctx),
-  kd: SX.sx.Kit(Nat.add(List.length(&2, SS.OwnItem, os), Cg.Cg.ctx.arity(ctx)), x, meta, extra, m0, ctx),
+  kd: SX.sx.Kit(Nat.add(List.length(&2, SS.OwnItem, os), Nat.add(List.length(&2, SS.OwnItem, os), Cg.Cg.ctx.arity(ctx))), x, meta, extra, m0, ctx),
   +st1: Cr.Cir.State,
   +hfa: {SS.SameFixed(st, st1) && I.ImgOK.agree(x, Lg.St.cells(st), Lg.St.cells(st1)) == True{} : Bool},
   +hz: {U32.is_zero(Lg.St.reg(st1, Cg.Cg.r.st(Cg.Cg.ctx.arity(ctx)))) == True{} : Bool},
@@ -1541,7 +1757,7 @@ def sxp.ref.go(
   tbp: SS.TermBound(Hp.Cx.ds(x), El.Term.spine(SS.ArgsToEl(args, SS.EnvItems.terms(es)), Bk.Term.Ref{hk}), bd) & SS.TermBound(Hp.Cx.ds(x), El.Term.spine(SS.ArgsToEl(args, SS.EnvItems.terms(es)), Bk.Term.Ref{hk}), bd),
   herp: SS.ERoom(L, Bk.Term.App{aq, af, ax}, bd) & (SS.ERoom(L, Bk.Term.App{aq, af, ax}, bd) & SS.ERoom(L, Bk.Term.App{aq, af, ax}, bd)),
   hroot: SX.sx.ER(es, st, SX.sx.Roots(st, os, p_args, rs_caller), x, meta),
-  kkd: SX.sx.Kit(8n, x, meta, extra, m0, ctx) & SX.sx.Kit(Nat.add(List.length(&2, SS.OwnItem, os), Cg.Cg.ctx.arity(ctx)), x, meta, extra, m0, ctx)
+  kkd: SX.sx.Kit(8n, x, meta, extra, m0, ctx) & SX.sx.Kit(Nat.add(List.length(&2, SS.OwnItem, os), Nat.add(List.length(&2, SS.OwnItem, os), Cg.Cg.ctx.arity(ctx))), x, meta, extra, m0, ctx)
 ) -> SS.Exec(x, bd, R.Funcs(extra), Cg.Cg.seq_if(cfa, Cg.Cg.ctx.arity(ctx), sa, sb), st,
        st2 => SE.ExprPost(tail, x, meta, nregs, SE.se.ctx.self_k(ctx), Cg.Cg.ctx.arity(ctx), SE.se.ctx.qmask(ctx),
          nr, dst, cfa || cfb, ulb, loop_in, st, os, p_args, rs_caller, sp, fs, El.Term.spine(SS.ArgsToEl(args, SS.EnvItems.terms(es)), Bk.Term.Ref{hk}), bd, st2)):
@@ -1636,7 +1852,7 @@ def sxp.ref.run(
     sa, rs, nr2, mra, dpa, cfa, hnta, sb, mrb, dpb, cfb, ueb, ulb, hntb, hmo, hrr, ih,
     st, L, es, os, p_args, rs_caller, sp, fs, bd, loop_in, he, ho, hpre,
     SX.sx.tb.dup(Hp.Cx.ds(x), TA, bd, tbT), sxp.eroom.dup3(L, Bk.Term.App{aq, af, ax}, bd, her), hroot,
-    SX.sx.kit.split(8n, Nat.add(List.length(&2, SS.OwnItem, os), Cg.Cg.ctx.arity(ctx)), x, meta, extra, m0, ctx, kit(Nat.add(8n, Nat.add(List.length(&2, SS.OwnItem, os), Cg.Cg.ctx.arity(ctx))))))
+    SX.sx.kit.split(8n, Nat.add(List.length(&2, SS.OwnItem, os), Nat.add(List.length(&2, SS.OwnItem, os), Cg.Cg.ctx.arity(ctx))), x, meta, extra, m0, ctx, kit(Nat.add(8n, Nat.add(List.length(&2, SS.OwnItem, os), Nat.add(List.length(&2, SS.OwnItem, os), Cg.Cg.ctx.arity(ctx)))))))
 
 def sxp.ref.c(
   +x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +nregs: Nat, +m0: Cr.Cir.Cells, +ctx: Cg.Cg.Ctx,

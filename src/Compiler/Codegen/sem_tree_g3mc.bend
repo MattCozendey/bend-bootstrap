@@ -1893,7 +1893,7 @@ def tg3mc.word.cons(st: Cr.Cir.State,
   +hpo: {SS.ParamsOk(Hp.Cx.ds(x), Cg.Cg.ctx.arity(ctx), SE.se.ctx.qmask(ctx), p_args) == True{} : Bool},
   +hos: {SS.OwnedOk(Cg.Cg.ctx.arity(ctx), nr, os) == True{} : Bool},
   +hR1: {STM.stm.RtInB(SX.sx.Roots(st, os, p_args, rs_caller), st, Lg.St.reg(st, r)) ||
-    U32.is_eq(Lg.St.reg(st, r), Mc.I.lab(Mc.N.unit())) == True{} : Bool},
+    STM.stm.StB(st, Lg.St.reg(st, r)) == True{} : Bool},
   +herv: {SS.EnvRegValid(Cg.Cg.ctx.arity(ctx), nr, r) == True{} : Bool},
   +hin: {Hp.V.in(x, st, L, Lg.St.reg(st, r)) == True{} : Bool},
   +etg: {Hp.Tg(Lg.St.cells(st), Lg.St.reg(st, r)) == Mc.T.word() : U32},
