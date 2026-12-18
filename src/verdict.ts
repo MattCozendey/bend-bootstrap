@@ -8,9 +8,9 @@
 // A run without FRESH=1 keeps WORK/main.bendtt from an earlier run when what `bend -o` reads
 // (src's .bend files and bend2's) is the same, by WORK/main.bendtt.sha256. Else it lowers by
 // src/Shared/progress.ts, so that its status line names the def that bend2 checks, and the
-// slowest so far.
+// slowest so far; with CENSUS=1 it also logs which defs bend2 unfolds most, summed over the run.
 //
-//   [SHARDS=n] [FRESH=1] bun src/verdict.ts WORK
+//   [SHARDS=n] [FRESH=1] [CENSUS=1] bun src/verdict.ts WORK
 //
 // SHARDS: the kernel's processes (default 8). Without FRESH=1, it skips each def that the cache
 // .cache/verdict/keys says checked (AGENTS.md 3.10.2). With it, it skips none, accepts only when
@@ -150,7 +150,9 @@ const lowerBook = async (book: string, log: string): Promise<boolean> => {
   writeFileSync(log, "");
   const cli = FRESH ? undefined : join(REPO, "src/Shared/progress.ts");
   const { cmd, ...options } = getBend(join(REPO, "src/main.bend"), book, cli);
-  const child = Bun.spawn(cmd, { ...options, stderr: "pipe" });
+  // CENSUS reaches progress.ts inside WSL only through WSLENV
+  const env = { ...options.env, CENSUS: process.env.CENSUS ?? "", WSLENV: "CENSUS" };
+  const child = Bun.spawn(cmd, { ...options, env, stderr: "pipe" });
   const timer = setInterval(
     () => console.log(getLowerStatus(readFileSync(log, "utf8"), Date.now(), since)),
     STATUS_MS,
