@@ -2426,7 +2426,7 @@ def wfc.img_s23(+x: Hp.Cx, +m: Cr.Cir.Cells, +m2: Cr.Cir.Cells, +c: U32,
   +G1 = I.ImgOK.agree.go(282n, 1, m, m2)
   +GTB = I.ImgOK.agree.tbl(25n, Mc.I.table(), m, m2)
   +G2 = I.ImgOK.agree.go(Nat.sub(U32.to_nat(Hp.Cx.im(x)), 307n), Mc.I.book(), m, m2)
-  +hbody = Up.up.or_elim(U32.is_lt(Hp.Cx.im(x), 307), G1 && GTB && G2, {G1 && GTB && G2 == True{} : Bool}, ha,
+  +hbody = Up.up.or_elim(U32.is_lt(Hp.Cx.im(x), 307), G1 && GTB && G2, {G1 && GTB && G2 == True{} : Bool}, I.ImgOK.agree.unf(x, m, m2, ha),
     hlt => Empty.absurd({G1 && GTB && G2 == True{} : Bool},
       N.not_succ_le(U32.to_nat(Hp.Cx.im(x)), N.le_trans(1n+U32.to_nat(Hp.Cx.im(x)), 307n, U32.to_nat(Hp.Cx.im(x)),
         Z.lt.of(Hp.Cx.im(x), 307, hlt), h307_n))),

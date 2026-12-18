@@ -10795,14 +10795,14 @@ def pr.imgok_agree_tbl_refl(n: Nat, +c: U32, +m: Cr.Cir.Cells) ->
         I.ImgOK.agree.tbl(j, U32.inc(c), m, m), hsame, pr.imgok_agree_tbl_refl(j, U32.inc(c), m))
 
 def pr.imgok_agree_refl(+x: Hp.Cx, +m: Cr.Cir.Cells) -> {I.ImgOK.agree(x, m, m) == True{} : Bool}:
-  K.bool.or_r(U32.is_lt(Hp.Cx.im(x), 307),
+  I.ImgOK.agree.fold(x, m, m, K.bool.or_r(U32.is_lt(Hp.Cx.im(x), 307),
     I.ImgOK.agree.go(282n, 1, m, m) && I.ImgOK.agree.tbl(25n, Mc.I.table(), m, m) &&
       I.ImgOK.agree.go(Nat.sub(U32.to_nat(Hp.Cx.im(x)), 307n), Mc.I.book(), m, m),
     K.bool.and_i(I.ImgOK.agree.go(282n, 1, m, m) && I.ImgOK.agree.tbl(25n, Mc.I.table(), m, m),
       I.ImgOK.agree.go(Nat.sub(U32.to_nat(Hp.Cx.im(x)), 307n), Mc.I.book(), m, m),
       K.bool.and_i(I.ImgOK.agree.go(282n, 1, m, m), I.ImgOK.agree.tbl(25n, Mc.I.table(), m, m),
         pr.imgok_agree_go_refl(282n, 1, m), pr.imgok_agree_tbl_refl(25n, Mc.I.table(), m)),
-      pr.imgok_agree_go_refl(Nat.sub(U32.to_nat(Hp.Cx.im(x)), 307n), Mc.I.book(), m)))
+      pr.imgok_agree_go_refl(Nat.sub(U32.to_nat(Hp.Cx.im(x)), 307n), Mc.I.book(), m))))
 
 def pr.inc_eval_ne(+r: Nat, +st: Cr.Cir.State, +c: U32,
   +hr: {Lg.Reg(st, r) == Some{c} : Maybe<&2, U32>},

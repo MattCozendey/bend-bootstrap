@@ -290,7 +290,7 @@ def cd.agree_f3(+x: Hp.Cx, +m: Cr.Cir.Cells, +m2: Cr.Cir.Cells, +c: U32,
   +P1 = I.ImgOK.agree.go(282n, 1, m, m2)
   +P2 = I.ImgOK.agree.tbl(25n, Mc.I.table(), m, m2)
   +P3 = I.ImgOK.agree.go(Nat.sub(U32.to_nat(Hp.Cx.im(x)), 307n), Mc.I.book(), m, m2)
-  +hbody = Ret.rt.u.or_elim(U32.is_lt(Hp.Cx.im(x), 307), P1 && P2 && P3, {P1 && P2 && P3 == True{} : Bool}, ha,
+  +hbody = Ret.rt.u.or_elim(U32.is_lt(Hp.Cx.im(x), 307), P1 && P2 && P3, {P1 && P2 && P3 == True{} : Bool}, I.ImgOK.agree.unf(x, m, m2, ha),
     hlt => Empty.absurd({P1 && P2 && P3 == True{} : Bool},
       N.not_succ_le(U32.to_nat(Hp.Cx.im(x)), N.le_trans(1n+U32.to_nat(Hp.Cx.im(x)), 307n, U32.to_nat(Hp.Cx.im(x)),
         Z.lt.of(Hp.Cx.im(x), 307, hlt), h307_n))),

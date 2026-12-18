@@ -617,15 +617,15 @@ def I.img.put(x, m, o, v, n):
   +im = Hp.Cx.im(x)
   +m2 = Cr.Cir.Cells.set(m, o, v)
   K.bool.case(U32.is_lt(im, 307), {I.ImgOK.agree(x, m, m2) == True{} : Bool},
-    ht => K.bool.or_l(U32.is_lt(im, 307),
+    ht => I.ImgOK.agree.fold(x, m, m2, K.bool.or_l(U32.is_lt(im, 307),
       I.ImgOK.agree.go(282n, 1, m, m2) && I.ImgOK.agree.tbl(25n, Mc.I.table(), m, m2) &&
-        I.ImgOK.agree.go(Nat.sub(U32.to_nat(im), 307n), Mc.I.book(), m, m2), ht),
+        I.ImgOK.agree.go(Nat.sub(U32.to_nat(im), 307n), Mc.I.book(), m, m2), ht)),
     hf =>
       +h307 = img.u32.nlt_le(im, 307, hf)
       +hio = img.u32.lt_le(im, o, n)
       +h308 = N.le_trans(308n, 1n+U32.to_nat(im), U32.to_nat(o), h307, hio)
       +h283 = N.le_trans(283n, 308n, U32.to_nat(o), Unit{}, h308)
-      K.bool.or_r(U32.is_lt(im, 307),
+      I.ImgOK.agree.fold(x, m, m2, K.bool.or_r(U32.is_lt(im, 307),
         I.ImgOK.agree.go(282n, 1, m, m2) && I.ImgOK.agree.tbl(25n, Mc.I.table(), m, m2) &&
           I.ImgOK.agree.go(Nat.sub(U32.to_nat(im), 307n), Mc.I.book(), m, m2),
         img.bool.and3_i(
@@ -634,7 +634,7 @@ def I.img.put(x, m, o, v, n):
           I.ImgOK.agree.go(Nat.sub(U32.to_nat(im), 307n), Mc.I.book(), m, m2),
           img.agree.go.above(282n, 1, m, o, v, h283),
           img.agree.tbl.above(25n, Mc.I.table(), m, o, v, h308),
-          img.put.hi(im, m, o, v, hio))))
+          img.put.hi(im, m, o, v, hio)))))
 
 def I.img.store(x, m, o, k, v, n):
   +im = Hp.Cx.im(x)
@@ -657,7 +657,7 @@ def I.img.store(x, m, o, k, v, n):
         hnlt =>
           +hge = {(%hnlt : {Bool.or(_, U32.is_le(Mc.I.book(), o)) == True{} : Bool}; hnt) : {U32.is_le(Mc.I.book(), o) == True{} : Bool}}
           img.agree.tbl.above(25n, Mc.I.table(), m, o, c1, img.u32.le_le(Mc.I.book(), o, hge)))
-      K.bool.or_r(U32.is_lt(im, 307),
+      I.ImgOK.agree.fold(x, m, m1, K.bool.or_r(U32.is_lt(im, 307),
         I.ImgOK.agree.go(282n, 1, m, m1) && I.ImgOK.agree.tbl(25n, Mc.I.table(), m, m1) &&
           I.ImgOK.agree.go(Nat.sub(U32.to_nat(im), 307n), Mc.I.book(), m, m1),
         img.bool.and3_i(
@@ -666,7 +666,7 @@ def I.img.store(x, m, o, k, v, n):
           I.ImgOK.agree.go(Nat.sub(U32.to_nat(im), 307n), Mc.I.book(), m, m1),
           img.agree.go.f1(282n, 1, m, o, v),
           htbl,
-          img.agree.go.f1(Nat.sub(U32.to_nat(im), 307n), Mc.I.book(), m, o, v))))
+          img.agree.go.f1(Nat.sub(U32.to_nat(im), 307n), Mc.I.book(), m, o, v)))))
 
 # Proof of img.table
 # ------------------
@@ -1900,7 +1900,7 @@ def I.img.frame(x, m, m2, h, a):
   +hg = N.le_trans(1n, 307n, g, Unit{}, h307)
   +hnlt = img.u32.nlt_of_le(im, 307, h307)
   +ha = {(%hnlt : {Bool.or(_, I.ImgOK.agree.go(282n, 1, m, m2) && I.ImgOK.agree.tbl(25n, Mc.I.table(), m, m2) &&
-      I.ImgOK.agree.go(Nat.sub(g, 307n), Mc.I.book(), m, m2)) == True{} : Bool}; a) :
+      I.ImgOK.agree.go(Nat.sub(g, 307n), Mc.I.book(), m, m2)) == True{} : Bool}; I.ImgOK.agree.unf(x, m, m2, a)) :
     {I.ImgOK.agree.go(282n, 1, m, m2) && I.ImgOK.agree.tbl(25n, Mc.I.table(), m, m2) &&
       I.ImgOK.agree.go(Nat.sub(g, 307n), Mc.I.book(), m, m2) == True{} : Bool}}
   +ha1 = img.bool.and3_1(I.ImgOK.agree.go(282n, 1, m, m2), I.ImgOK.agree.tbl(25n, Mc.I.table(), m, m2),

@@ -147,10 +147,14 @@ def ImgOK.agree.tbl(n: Nat, +c: U32, +m: Cr.Cir.Cells, +m2: Cr.Cir.Cells) -> Boo
 # m and m2 agree on what ImgOK reads: fields 0, 2 and 3 of cells 1 to 282 and
 # 308 to im, and fields 1, 2 and 3 of the table cells 283 to 307 (vacuous when
 # im < 307, since ImgOK requires 307 <= im)
+# It matches on x first (as Hp.ImgOK does): a proof projects or builds it by
+# ImgOK.agree.unf and ImgOK.agree.fold
 def ImgOK.agree(+x: Hp.Cx, +m: Cr.Cir.Cells, +m2: Cr.Cir.Cells) -> Bool:
-  U32.is_lt(Hp.Cx.im(x), 307) ||
-    (ImgOK.agree.go(282n, 1, m, m2) && ImgOK.agree.tbl(25n, Mc.I.table(), m, m2) &&
-      ImgOK.agree.go(Nat.sub(U32.to_nat(Hp.Cx.im(x)), 307n), Mc.I.book(), m, m2))
+  match x:
+    case Hp.Cx{_, _, _, _, _}:
+      U32.is_lt(Hp.Cx.im(x), 307) ||
+        (ImgOK.agree.go(282n, 1, m, m2) && ImgOK.agree.tbl(25n, Mc.I.table(), m, m2) &&
+          ImgOK.agree.go(Nat.sub(U32.to_nat(Hp.Cx.im(x)), 307n), Mc.I.book(), m, m2))
 
 # ImgOK.agree as an equation: a proof rewrites by it instead of converting its chains
 def ImgOK.agree.eq(+x: Hp.Cx, +m: Cr.Cir.Cells, +m2: Cr.Cir.Cells) ->
@@ -158,7 +162,26 @@ def ImgOK.agree.eq(+x: Hp.Cx, +m: Cr.Cir.Cells, +m2: Cr.Cir.Cells) ->
     (U32.is_lt(Hp.Cx.im(x), 307) ||
       (ImgOK.agree.go(282n, 1, m, m2) && ImgOK.agree.tbl(25n, Mc.I.table(), m, m2) &&
         ImgOK.agree.go(Nat.sub(U32.to_nat(Hp.Cx.im(x)), 307n), Mc.I.book(), m, m2))) : Bool}:
-  {==}
+  match x:
+    case Hp.Cx{_, _, _, _, _}:
+      {==}
+
+def ImgOK.agree.unf(+x: Hp.Cx, +m: Cr.Cir.Cells, +m2: Cr.Cir.Cells, +h: {ImgOK.agree(x, m, m2) == True{} : Bool}) ->
+  {U32.is_lt(Hp.Cx.im(x), 307) ||
+    (ImgOK.agree.go(282n, 1, m, m2) && ImgOK.agree.tbl(25n, Mc.I.table(), m, m2) &&
+      ImgOK.agree.go(Nat.sub(U32.to_nat(Hp.Cx.im(x)), 307n), Mc.I.book(), m, m2)) == True{} : Bool}:
+  match x:
+    case Hp.Cx{_, _, _, _, _}:
+      h
+
+def ImgOK.agree.fold(+x: Hp.Cx, +m: Cr.Cir.Cells, +m2: Cr.Cir.Cells,
+  +h: {U32.is_lt(Hp.Cx.im(x), 307) ||
+    (ImgOK.agree.go(282n, 1, m, m2) && ImgOK.agree.tbl(25n, Mc.I.table(), m, m2) &&
+      ImgOK.agree.go(Nat.sub(U32.to_nat(Hp.Cx.im(x)), 307n), Mc.I.book(), m, m2)) == True{} : Bool}) ->
+  {ImgOK.agree(x, m, m2) == True{} : Bool}:
+  match x:
+    case Hp.Cx{_, _, _, _, _}:
+      h
 
 # a store to the field k of the cell o is outside what ImgOK reads: a cell
 # past the image, or a count (field 1) outside the table (283 to 307)

@@ -952,14 +952,14 @@ def st.img_agree_tbl_refl(n: Nat, +c: U32, +m: Cr.Cir.Cells) -> {I.ImgOK.agree.t
         st.img_agree_tbl_refl(j, U32.inc(c), m))
 
 def st.img_agree_refl(+x: Hp.Cx, +m: Cr.Cir.Cells) -> {I.ImgOK.agree(x, m, m) == True{} : Bool}:
-  K.bool.or_r(U32.is_lt(Hp.Cx.im(x), 307),
+  I.ImgOK.agree.fold(x, m, m, K.bool.or_r(U32.is_lt(Hp.Cx.im(x), 307),
     I.ImgOK.agree.go(282n, 1, m, m) && I.ImgOK.agree.tbl(25n, Mc.I.table(), m, m) &&
       I.ImgOK.agree.go(Nat.sub(U32.to_nat(Hp.Cx.im(x)), 307n), Mc.I.book(), m, m),
     K.bool.and_i(I.ImgOK.agree.go(282n, 1, m, m) && I.ImgOK.agree.tbl(25n, Mc.I.table(), m, m),
       I.ImgOK.agree.go(Nat.sub(U32.to_nat(Hp.Cx.im(x)), 307n), Mc.I.book(), m, m),
       K.bool.and_i(I.ImgOK.agree.go(282n, 1, m, m), I.ImgOK.agree.tbl(25n, Mc.I.table(), m, m),
         st.img_agree_go_refl(282n, 1, m), st.img_agree_tbl_refl(25n, Mc.I.table(), m)),
-      st.img_agree_go_refl(Nat.sub(U32.to_nat(Hp.Cx.im(x)), 307n), Mc.I.book(), m)))
+      st.img_agree_go_refl(Nat.sub(U32.to_nat(Hp.Cx.im(x)), 307n), Mc.I.book(), m))))
 
 def st.img_agree_go_trans(n: Nat, +c: U32, +m1: Cr.Cir.Cells, +m2: Cr.Cir.Cells, +m3: Cr.Cir.Cells,
   +h12: {I.ImgOK.agree.go(n, c, m1, m2) == True{} : Bool}, +h23: {I.ImgOK.agree.go(n, c, m2, m3) == True{} : Bool}) ->
@@ -1017,18 +1017,18 @@ def st.img_agree_trans(+x: Hp.Cx, +m1: Cr.Cir.Cells, +m2: Cr.Cir.Cells, +m3: Cr.
   +h12: {I.ImgOK.agree(x, m1, m2) == True{} : Bool}, +h23: {I.ImgOK.agree(x, m2, m3) == True{} : Bool}) ->
   {I.ImgOK.agree(x, m1, m3) == True{} : Bool}:
   K.bool.case(U32.is_lt(Hp.Cx.im(x), 307), {I.ImgOK.agree(x, m1, m3) == True{} : Bool},
-    +ht => K.bool.or_l(U32.is_lt(Hp.Cx.im(x), 307),
+    +ht => I.ImgOK.agree.fold(x, m1, m3, K.bool.or_l(U32.is_lt(Hp.Cx.im(x), 307),
       I.ImgOK.agree.go(282n, 1, m1, m3) && I.ImgOK.agree.tbl(25n, Mc.I.table(), m1, m3) &&
-        I.ImgOK.agree.go(Nat.sub(U32.to_nat(Hp.Cx.im(x)), 307n), Mc.I.book(), m1, m3), ht),
+        I.ImgOK.agree.go(Nat.sub(U32.to_nat(Hp.Cx.im(x)), 307n), Mc.I.book(), m1, m3), ht)),
     +hf =>
       +a12 : {I.ImgOK.agree.go(282n, 1, m1, m2) && I.ImgOK.agree.tbl(25n, Mc.I.table(), m1, m2) &&
         I.ImgOK.agree.go(Nat.sub(U32.to_nat(Hp.Cx.im(x)), 307n), Mc.I.book(), m1, m2) == True{} : Bool} =
         (%hf : {(_ || (I.ImgOK.agree.go(282n, 1, m1, m2) && I.ImgOK.agree.tbl(25n, Mc.I.table(), m1, m2) &&
-          I.ImgOK.agree.go(Nat.sub(U32.to_nat(Hp.Cx.im(x)), 307n), Mc.I.book(), m1, m2))) == True{} : Bool}; h12)
+          I.ImgOK.agree.go(Nat.sub(U32.to_nat(Hp.Cx.im(x)), 307n), Mc.I.book(), m1, m2))) == True{} : Bool}; I.ImgOK.agree.unf(x, m1, m2, h12))
       +a23 : {I.ImgOK.agree.go(282n, 1, m2, m3) && I.ImgOK.agree.tbl(25n, Mc.I.table(), m2, m3) &&
         I.ImgOK.agree.go(Nat.sub(U32.to_nat(Hp.Cx.im(x)), 307n), Mc.I.book(), m2, m3) == True{} : Bool} =
         (%hf : {(_ || (I.ImgOK.agree.go(282n, 1, m2, m3) && I.ImgOK.agree.tbl(25n, Mc.I.table(), m2, m3) &&
-          I.ImgOK.agree.go(Nat.sub(U32.to_nat(Hp.Cx.im(x)), 307n), Mc.I.book(), m2, m3))) == True{} : Bool}; h23)
+          I.ImgOK.agree.go(Nat.sub(U32.to_nat(Hp.Cx.im(x)), 307n), Mc.I.book(), m2, m3))) == True{} : Bool}; I.ImgOK.agree.unf(x, m2, m3, h23))
       +p12 = K.bool.and_l(I.ImgOK.agree.go(282n, 1, m1, m2) && I.ImgOK.agree.tbl(25n, Mc.I.table(), m1, m2),
         I.ImgOK.agree.go(Nat.sub(U32.to_nat(Hp.Cx.im(x)), 307n), Mc.I.book(), m1, m2), a12)
       +g3_12 = K.bool.and_r(I.ImgOK.agree.go(282n, 1, m1, m2) && I.ImgOK.agree.tbl(25n, Mc.I.table(), m1, m2),
@@ -1041,7 +1041,7 @@ def st.img_agree_trans(+x: Hp.Cx, +m1: Cr.Cir.Cells, +m2: Cr.Cir.Cells, +m3: Cr.
         I.ImgOK.agree.go(Nat.sub(U32.to_nat(Hp.Cx.im(x)), 307n), Mc.I.book(), m2, m3), a23)
       +g1_23 = K.bool.and_l(I.ImgOK.agree.go(282n, 1, m2, m3), I.ImgOK.agree.tbl(25n, Mc.I.table(), m2, m3), p23)
       +g2_23 = K.bool.and_r(I.ImgOK.agree.go(282n, 1, m2, m3), I.ImgOK.agree.tbl(25n, Mc.I.table(), m2, m3), p23)
-      K.bool.or_r(U32.is_lt(Hp.Cx.im(x), 307),
+      I.ImgOK.agree.fold(x, m1, m3, K.bool.or_r(U32.is_lt(Hp.Cx.im(x), 307),
         I.ImgOK.agree.go(282n, 1, m1, m3) && I.ImgOK.agree.tbl(25n, Mc.I.table(), m1, m3) &&
           I.ImgOK.agree.go(Nat.sub(U32.to_nat(Hp.Cx.im(x)), 307n), Mc.I.book(), m1, m3),
         K.bool.and_i(I.ImgOK.agree.go(282n, 1, m1, m3) && I.ImgOK.agree.tbl(25n, Mc.I.table(), m1, m3),
@@ -1049,7 +1049,7 @@ def st.img_agree_trans(+x: Hp.Cx, +m1: Cr.Cir.Cells, +m2: Cr.Cir.Cells, +m3: Cr.
           K.bool.and_i(I.ImgOK.agree.go(282n, 1, m1, m3), I.ImgOK.agree.tbl(25n, Mc.I.table(), m1, m3),
             st.img_agree_go_trans(282n, 1, m1, m2, m3, g1_12, g1_23),
             st.img_agree_tbl_trans(25n, Mc.I.table(), m1, m2, m3, g2_12, g2_23)),
-          st.img_agree_go_trans(Nat.sub(U32.to_nat(Hp.Cx.im(x)), 307n), Mc.I.book(), m1, m2, m3, g3_12, g3_23))))
+          st.img_agree_go_trans(Nat.sub(U32.to_nat(Hp.Cx.im(x)), 307n), Mc.I.book(), m1, m2, m3, g3_12, g3_23)))))
 
 def st.memok_trans(+x: Hp.Cx, +s1: Cr.Cir.State, +s2: Cr.Cir.State, +s3: Cr.Cir.State,
   +L2: List<&2, U32>, +L3: List<&2, U32>, bd: SS.Bound,
