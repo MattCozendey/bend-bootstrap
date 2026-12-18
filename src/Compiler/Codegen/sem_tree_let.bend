@@ -539,7 +539,7 @@ def tlet.pre.mr(+x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +m0: Cr.Cir.Cells, +
 
 def tlet.vphase(q: Bk.Quan,
   +x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +nregs: Nat, +ctx: Cg.Cg.Ctx,
-  kb: STM.STM.Kit<x, meta, extra, ctx>,
+  kb: STM.stm.KL(x, meta, extra, ctx),
   +env: List<&2, Nat>, +owned: List<&2, Nat>, +nr: Nat, +v: Bk.Term, +body: Bk.Term,
   +sv: Cr.Cir.Stmt, +mrv: Nat, +dpv: U32, +cfv: Bool, +uev: Bool, +ulv: Bool, +mr: Nat,
   +loop_in: Bool, +st: Cr.Cir.State, +L: List<&2, U32>, +es: List<&2, SS.EnvItem>, +os: List<&2, SS.OwnItem>,
@@ -579,7 +579,7 @@ def tlet.vphase(q: Bk.Quan,
         (%Equal.sym(Maybe<&2, Cg.Cg.Out>, Some{Cg.Cg.Out{sv, mrv, dpv, cfv, uev, ulv, False{}}}, Cg.Cg.eres.out(Cg.Cg.expr(128n, ctx, env, owned, 1n+nr, Cg.Cg.ETask.expr{False{}, v, nr})), heqv) :
           SX.sx.MOk(x, meta, extra, nregs, Lg.St.cells(st), ctx, env, owned, 1n+nr, False{}, v, nr, _);
           SXT.sxt.main(128n, x, meta, extra, nregs, Lg.St.cells(st), ctx, env, owned, 1n+nr, Cg.Cg.ETask.expr{False{}, v, nr},
-            G4.tg4.res(128n, x, meta, extra, ctx, kb, st, nregs, L, SX.sx.Roots(st, os, p_args, rs_caller), sp, fs, hcgh, hvmk)))
+            G4.tg4.res(128n, x, meta, extra, ctx, STM.stm.kl.res(x, meta, extra, ctx, kb), st, nregs, L, SX.sx.Roots(st, os, p_args, rs_caller), sp, fs, hcgh, hvmk)))
       tlet.exec.lift(c, extra, x, meta, nregs, SE.se.ctx.self_k(ctx), Cg.Cg.ctx.arity(ctx), nr, nr, loop_in, st, os, p_args, rs_caller, sp, fs, ys, LE, bd,
         s => SX.sx.CV(x, meta, nregs, Cg.Cg.ctx.arity(ctx), nr, st, os, p_args, rs_caller, sp, fs, Bk.Quan.Q1{}, El.Term.subst(v, E, 0n), bdS, s), s1,
         SX.sx.let.vwk(c, extra, x, meta, nregs, SE.se.ctx.self_k(ctx), Cg.Cg.ctx.arity(ctx), nr, nr, loop_in, st, os, p_args, rs_caller, sp, fs, LE, bd, Nat.mul(4n, Pg.Term.size(body)),
@@ -597,21 +597,28 @@ def tlet.vphase(q: Bk.Quan,
       +hep = SX.sx.pp.ep(x, meta, nregs, Lg.St.cells(st), ctx, nr, mr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, bdS, hpeS)
       +hcgh = SX.sx.ep.cgh(x, meta, nregs, ctx, nr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, hep)
       +hvmk = SX.sx.pp.vm(x, meta, nregs, Lg.St.cells(st), ctx, nr, mr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, bdS, hpeS)
-      ih1 : SX.sx.MOk(x, meta, extra, nregs, Lg.St.cells(st), ctx, env, owned, 1n+nr, False{}, v, nr, Some{Cg.Cg.Out{sv, mrv, dpv, cfv, uev, ulv, False{}}}) =
-        (%Equal.sym(Maybe<&2, Cg.Cg.Out>, Some{Cg.Cg.Out{sv, mrv, dpv, cfv, uev, ulv, False{}}}, Cg.Cg.eres.out(Cg.Cg.expr(128n, ctx, env, owned, 1n+nr, Cg.Cg.ETask.expr{False{}, v, nr})), heqv) :
-          SX.sx.MOk(x, meta, extra, nregs, Lg.St.cells(st), ctx, env, owned, 1n+nr, False{}, v, nr, _);
-          SXT.sxt.main(128n, x, meta, extra, nregs, Lg.St.cells(st), ctx, env, owned, 1n+nr, Cg.Cg.ETask.expr{False{}, v, nr},
-            G4.tg4.res(128n, x, meta, extra, ctx, kb, st, nregs, L, SX.sx.Roots(st, os, p_args, rs_caller), sp, fs, hcgh, hvmk)))
-      tlet.exec.lift(c, extra, x, meta, nregs, SE.se.ctx.self_k(ctx), Cg.Cg.ctx.arity(ctx), nr, nr, loop_in, st, os, p_args, rs_caller, sp, fs, ys, LE, bd,
-        s => SX.sx.CV(x, meta, nregs, Cg.Cg.ctx.arity(ctx), nr, st, os, p_args, rs_caller, sp, fs, Bk.Quan.Q2{}, El.Term.subst(v, E, 0n), bdS, s), s1,
-        SX.sx.let.vwk(c, extra, x, meta, nregs, SE.se.ctx.self_k(ctx), Cg.Cg.ctx.arity(ctx), nr, nr, loop_in, st, os, p_args, rs_caller, sp, fs, LE, bd, Nat.mul(4n, Pg.Term.size(body)),
+      ST.st.pair_elim(STM.stm.Sup(STM.STM.Kit<x, meta, extra, ctx>, 129n), ST.st.Copies(STM.STM.Kit<x, meta, extra, ctx>, Nat.add(1n+List.length(&2, SS.OwnItem, os), Cg.Cg.ctx.arity(ctx))),
+        SS.Exec(x, bd, R.Funcs(extra),
+          Cg.Cg.seq_if(cfv, Cg.Cg.ctx.arity(ctx), sv, Bool.pick(Cr.Cir.Stmt, U32.is_eq(Mc.Img.quan(Bk.Quan.Q2{}), 2), Mc.M.when(Mc.M.not(Mc.M.flag(Mc.M.g(nr), Mc.F.data())), Cg.Cg.stuck(Cg.Cg.ctx.arity(ctx), Con{nr, owned})), Mc.M.nop())), st,
+          st1 => SX.sx.MidP(cfv || U32.is_eq(Mc.Img.quan(Bk.Quan.Q2{}), 2), x, meta, nregs, SE.se.ctx.self_k(ctx), Cg.Cg.ctx.arity(ctx), nr, nr, loop_in, st, os, p_args, rs_caller, sp, fs,
+            El.Term.spine(ys, Bk.Term.Let{Bk.Quan.Q2{}, El.Term.subst(v, SS.EnvItems.terms(es), 0n), El.Term.subst(body, SS.EnvItems.terms(es), 1n)}), bd,
+            s => SX.sx.CV(x, meta, nregs, Cg.Cg.ctx.arity(ctx), nr, st, os, p_args, rs_caller, sp, fs, Bk.Quan.Q2{}, El.Term.subst(v, SS.EnvItems.terms(es), 0n), SS.BdShrink(bd, Nat.mul(4n, Pg.Term.size(body))), s), st1)),
+        STM.stm.kl.res_kits(x, meta, extra, ctx, Nat.add(1n+List.length(&2, SS.OwnItem, os), Cg.Cg.ctx.arity(ctx)), kb), ka => kc =>
+        ih1 : SX.sx.MOk(x, meta, extra, nregs, Lg.St.cells(st), ctx, env, owned, 1n+nr, False{}, v, nr, Some{Cg.Cg.Out{sv, mrv, dpv, cfv, uev, ulv, False{}}}) =
+          (%Equal.sym(Maybe<&2, Cg.Cg.Out>, Some{Cg.Cg.Out{sv, mrv, dpv, cfv, uev, ulv, False{}}}, Cg.Cg.eres.out(Cg.Cg.expr(128n, ctx, env, owned, 1n+nr, Cg.Cg.ETask.expr{False{}, v, nr})), heqv) :
+            SX.sx.MOk(x, meta, extra, nregs, Lg.St.cells(st), ctx, env, owned, 1n+nr, False{}, v, nr, _);
+            SXT.sxt.main(128n, x, meta, extra, nregs, Lg.St.cells(st), ctx, env, owned, 1n+nr, Cg.Cg.ETask.expr{False{}, v, nr},
+              G4.tg4.res(128n, x, meta, extra, ctx, ka, st, nregs, L, SX.sx.Roots(st, os, p_args, rs_caller), sp, fs, hcgh, hvmk)))
+        tlet.exec.lift(c, extra, x, meta, nregs, SE.se.ctx.self_k(ctx), Cg.Cg.ctx.arity(ctx), nr, nr, loop_in, st, os, p_args, rs_caller, sp, fs, ys, LE, bd,
           s => SX.sx.CV(x, meta, nregs, Cg.Cg.ctx.arity(ctx), nr, st, os, p_args, rs_caller, sp, fs, Bk.Quan.Q2{}, El.Term.subst(v, E, 0n), bdS, s), s1,
-          tlet.val2(x, meta, extra, nregs, Lg.St.cells(st), ctx, env, owned, nr, nr, v, body, sv, mrv, dpv, cfv, uev, ulv, mr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, bdS,
-            ih1, he, ho, hpeS, hvpre, h1n,
-            MRM.mr.tb.shrink(Hp.Cx.ds(x), El.Term.subst(v, E, 0n), bd, Nat.mul(4n, Pg.Term.size(body)), SE.se.tb.let_v(Hp.Cx.ds(x), Bk.Quan.Q2{}, El.Term.subst(v, E, 0n), El.Term.subst(body, E, 1n), bd, {==}, tbL)),
-            herV, hrootV,
-            SX.sx.let.kd2(x, meta, extra, Lg.St.cells(st), ctx, 1n+List.length(&2, SS.OwnItem, os), Cg.Cg.ctx.arity(ctx),
-        G4.tg4.kit(Nat.add(1n+List.length(&2, SS.OwnItem, os), Cg.Cg.ctx.arity(ctx)), x, meta, extra, ctx, kb, st, nregs, L, SX.sx.Roots(st, os, p_args, rs_caller), sp, fs, hcgh, hvmk)))))
+          SX.sx.let.vwk(c, extra, x, meta, nregs, SE.se.ctx.self_k(ctx), Cg.Cg.ctx.arity(ctx), nr, nr, loop_in, st, os, p_args, rs_caller, sp, fs, LE, bd, Nat.mul(4n, Pg.Term.size(body)),
+            s => SX.sx.CV(x, meta, nregs, Cg.Cg.ctx.arity(ctx), nr, st, os, p_args, rs_caller, sp, fs, Bk.Quan.Q2{}, El.Term.subst(v, E, 0n), bdS, s), s1,
+            tlet.val2(x, meta, extra, nregs, Lg.St.cells(st), ctx, env, owned, nr, nr, v, body, sv, mrv, dpv, cfv, uev, ulv, mr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, bdS,
+              ih1, he, ho, hpeS, hvpre, h1n,
+              MRM.mr.tb.shrink(Hp.Cx.ds(x), El.Term.subst(v, E, 0n), bd, Nat.mul(4n, Pg.Term.size(body)), SE.se.tb.let_v(Hp.Cx.ds(x), Bk.Quan.Q2{}, El.Term.subst(v, E, 0n), El.Term.subst(body, E, 1n), bd, {==}, tbL)),
+              herV, hrootV,
+              SX.sx.let.kd2(x, meta, extra, Lg.St.cells(st), ctx, 1n+List.length(&2, SS.OwnItem, os), Cg.Cg.ctx.arity(ctx),
+          G4.tg4.kit(Nat.add(1n+List.length(&2, SS.OwnItem, os), Cg.Cg.ctx.arity(ctx)), x, meta, extra, ctx, kc, st, nregs, L, SX.sx.Roots(st, os, p_args, rs_caller), sp, fs, hcgh, hvmk))))))
 
 # =============================================================================
 # 6. The node
@@ -652,7 +659,7 @@ def tlet.sok3(
   +x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +nregs: Nat, +ctx: Cg.Cg.Ctx, +sbody: Bk.Term,
   +n: List<&2, Word(8n)>, +T: Bk.Term, +o: Bool,
   +hdef: {El.Book.get(Hp.Cx.ds(x), SE.se.ctx.self_k(ctx)) == Some{Bk.Def{n, T, sbody, o}} : Maybe<Bk.Def>},
-  kb: STM.STM.Kit<x, meta, extra, ctx>,
+  kb: STM.stm.KL(x, meta, extra, ctx),
   +env: List<&2, Nat>, +scruts: List<&2, Cg.Cg.Scrut>, +owned: List<&2, Nat>, +next_p: Nat, +nr: Nat,
   +q: Bk.Quan, +v: Bk.Term, +body: Bk.Term,
   +sv: Cr.Cir.Stmt, +mrv: Nat, +dpv: U32, +cfv: Bool, +uev: Bool, +ulv: Bool,
@@ -773,7 +780,7 @@ def tlet.sok2(
   +x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +nregs: Nat, +ctx: Cg.Cg.Ctx, +sbody: Bk.Term,
   +n: List<&2, Word(8n)>, +T: Bk.Term, +o: Bool,
   +hdef: {El.Book.get(Hp.Cx.ds(x), SE.se.ctx.self_k(ctx)) == Some{Bk.Def{n, T, sbody, o}} : Maybe<Bk.Def>},
-  kb: STM.STM.Kit<x, meta, extra, ctx>,
+  kb: STM.stm.KL(x, meta, extra, ctx),
   +env: List<&2, Nat>, +scruts: List<&2, Cg.Cg.Scrut>, +owned: List<&2, Nat>, +next_p: Nat, +nr: Nat,
   +q: Bk.Quan, +v: Bk.Term, +body: Bk.Term,
   +sv: Cr.Cir.Stmt, +mrv: Nat, +dpv: U32, +cfv: Bool, +uev: Bool, +ulv: Bool,
@@ -816,7 +823,7 @@ def tlet.sok(
   +x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +nregs: Nat, +ctx: Cg.Cg.Ctx, +sbody: Bk.Term,
   +n: List<&2, Word(8n)>, +T: Bk.Term, +o: Bool,
   +hdef: {El.Book.get(Hp.Cx.ds(x), SE.se.ctx.self_k(ctx)) == Some{Bk.Def{n, T, sbody, o}} : Maybe<Bk.Def>},
-  kb: STM.STM.Kit<x, meta, extra, ctx>,
+  kb: STM.stm.KL(x, meta, extra, ctx),
   +env: List<&2, Nat>, +scruts: List<&2, Cg.Cg.Scrut>, +owned: List<&2, Nat>, +next_p: Nat, +nr: Nat,
   +q: Bk.Quan, +v: Bk.Term, +body: Bk.Term,
   +sv: Cr.Cir.Stmt, +mrv: Nat, +dpv: U32, +cfv: Bool, +uev: Bool, +ulv: Bool,
@@ -837,7 +844,7 @@ def tlet.mok.j(hntv: Bool,
   +x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +nregs: Nat, +ctx: Cg.Cg.Ctx, +sbody: Bk.Term,
   +n: List<&2, Word(8n)>, +T: Bk.Term, +o: Bool,
   +hdef: {El.Book.get(Hp.Cx.ds(x), SE.se.ctx.self_k(ctx)) == Some{Bk.Def{n, T, sbody, o}} : Maybe<Bk.Def>},
-  kb: STM.STM.Kit<x, meta, extra, ctx>,
+  kb: STM.stm.KL(x, meta, extra, ctx),
   +env: List<&2, Nat>, +scruts: List<&2, Cg.Cg.Scrut>, +owned: List<&2, Nat>, +next_p: Nat, +nr: Nat,
   +q: Bk.Quan, +v: Bk.Term, +body: Bk.Term,
   +sv: Cr.Cir.Stmt, +mrv: Nat, +dpv: U32, +cfv: Bool, +uev: Bool, +ulv: Bool,
@@ -858,7 +865,7 @@ def tlet.mok.b(m2: Maybe<&2, Cg.Cg.Out>,
   +x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +nregs: Nat, +ctx: Cg.Cg.Ctx, +sbody: Bk.Term,
   +n: List<&2, Word(8n)>, +T: Bk.Term, +o: Bool,
   +hdef: {El.Book.get(Hp.Cx.ds(x), SE.se.ctx.self_k(ctx)) == Some{Bk.Def{n, T, sbody, o}} : Maybe<Bk.Def>},
-  kb: STM.STM.Kit<x, meta, extra, ctx>,
+  kb: STM.stm.KL(x, meta, extra, ctx),
   +env: List<&2, Nat>, +scruts: List<&2, Cg.Cg.Scrut>, +owned: List<&2, Nat>, +next_p: Nat, +nr: Nat,
   +q: Bk.Quan, +v: Bk.Term, +body: Bk.Term,
   +sv: Cr.Cir.Stmt, +mrv: Nat, +dpv: U32, +cfv: Bool, +uev: Bool, +ulv: Bool, +hntv: Bool,
@@ -887,7 +894,7 @@ def tlet.mok.v(m1: Maybe<&2, Cg.Cg.Out>,
   +x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +nregs: Nat, +ctx: Cg.Cg.Ctx, +sbody: Bk.Term,
   +n: List<&2, Word(8n)>, +T: Bk.Term, +o: Bool,
   +hdef: {El.Book.get(Hp.Cx.ds(x), SE.se.ctx.self_k(ctx)) == Some{Bk.Def{n, T, sbody, o}} : Maybe<Bk.Def>},
-  kb: STM.STM.Kit<x, meta, extra, ctx>, +f: Nat,
+  kb: STM.stm.KL(x, meta, extra, ctx), +f: Nat,
   +env: List<&2, Nat>, +scruts: List<&2, Cg.Cg.Scrut>, +owned: List<&2, Nat>, +next_p: Nat, +nr: Nat,
   +q: Bk.Quan, +v: Bk.Term, +body: Bk.Term,
   ih: STM.STM.IH<x, meta, extra, nregs, ctx, sbody, f>,
@@ -910,7 +917,7 @@ def tlet.mok.l(lq: Bool,
   +x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +nregs: Nat, +ctx: Cg.Cg.Ctx, +sbody: Bk.Term,
   +n: List<&2, Word(8n)>, +T: Bk.Term, +o: Bool,
   +hdef: {El.Book.get(Hp.Cx.ds(x), SE.se.ctx.self_k(ctx)) == Some{Bk.Def{n, T, sbody, o}} : Maybe<Bk.Def>},
-  kb: STM.STM.Kit<x, meta, extra, ctx>, +f: Nat,
+  kb: STM.stm.KL(x, meta, extra, ctx), +f: Nat,
   +env: List<&2, Nat>, +scruts: List<&2, Cg.Cg.Scrut>, +owned: List<&2, Nat>, +next_p: Nat, +nr: Nat,
   +q: Bk.Quan, +v: Bk.Term, +body: Bk.Term,
   ih: STM.STM.IH<x, meta, extra, nregs, ctx, sbody, f>,
@@ -935,11 +942,11 @@ def tlet.case.let(
   +q: Bk.Quan,
   +v: Bk.Term,
   +body: Bk.Term,
-  ih: STM.STM.IH<x, meta, extra, nregs, ctx, sbody, f>
-) -> STM.stm.TaskOk(x, meta, extra, nregs, ctx, sbody, env, scruts, owned, next_p, nr, Cg.Cg.TTask.tree{Bk.Term.Let{q, v, body}},
+  ih: STM.STM.IH<x, meta, extra, nregs, ctx, sbody, f>,
+  kb: STM.stm.KL(x, meta, extra, ctx)) -> STM.stm.TaskOk(x, meta, extra, nregs, ctx, sbody, env, scruts, owned, next_p, nr, Cg.Cg.TTask.tree{Bk.Term.Let{q, v, body}},
     Cg.Cg.tree(1n+f, ctx, env, scruts, owned, next_p, nr, Cg.Cg.TTask.tree{Bk.Term.Let{q, v, body}})):
   match fx:
-    case STM.STM.Fx{+n, +T, +o, +hdef, _, _, +kb}:
+    case STM.STM.Fx{+n, +T, +o, +hdef, _, _}:
       tlet.mok.l(El.Quan.live(q), x, meta, extra, nregs, ctx, sbody, n, T, o, hdef, kb, f, env, scruts, owned, next_p, nr, q, v, body, ih, {==})
 
 # =============================================================================
@@ -1321,7 +1328,7 @@ def tapp.val(+x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +nreg
 
 def tapp.vphase(
   +x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +nregs: Nat, +ctx: Cg.Cg.Ctx,
-  kb: STM.STM.Kit<x, meta, extra, ctx>,
+  kb: STM.stm.KL(x, meta, extra, ctx),
   +env: List<&2, Nat>, +owned: List<&2, Nat>, +nr: Nat, +aq: Bk.Quan, +fn: Bk.Term, +arg: Bk.Term,
   +sa: Cr.Cir.Stmt, +mra: Nat, +dpa: U32, +cfa: Bool, +uea: Bool, +ula: Bool, +mr: Nat,
   +loop_in: Bool, +st: Cr.Cir.State, +L: List<&2, U32>, +es: List<&2, SS.EnvItem>, +os: List<&2, SS.OwnItem>,
@@ -1356,7 +1363,7 @@ def tapp.vphase(
     (%Equal.sym(Maybe<&2, Cg.Cg.Out>, Some{Cg.Cg.Out{sa, mra, dpa, cfa, uea, ula, False{}}}, Cg.Cg.eres.out(Cg.Cg.expr(128n, ctx, env, owned, 1n+nr, Cg.Cg.ETask.expr{False{}, arg, nr})), heqa) :
       SX.sx.MOk(x, meta, extra, nregs, Lg.St.cells(st), ctx, env, owned, 1n+nr, False{}, arg, nr, _);
       SXT.sxt.main(128n, x, meta, extra, nregs, Lg.St.cells(st), ctx, env, owned, 1n+nr, Cg.Cg.ETask.expr{False{}, arg, nr},
-        G4.tg4.res(128n, x, meta, extra, ctx, kb, st, nregs, L, SX.sx.Roots(st, os, p_args, rs_caller), sp, fs, hcgh, hvmk)))
+        G4.tg4.res(128n, x, meta, extra, ctx, STM.stm.kl.res(x, meta, extra, ctx, kb), st, nregs, L, SX.sx.Roots(st, os, p_args, rs_caller), sp, fs, hcgh, hvmk)))
   tlet.exec.lift(cfa, extra, x, meta, nregs, sk, ar, nr, nr, loop_in, st, os, p_args, rs_caller, sp, fs, ys, AT, bd,
     s => SX.sx.CV(x, meta, nregs, ar, nr, st, os, p_args, rs_caller, sp, fs, Bk.Quan.Q1{}, Av, bdS, s), sa,
     SX.sx.let.vwk(cfa, extra, x, meta, nregs, sk, ar, nr, nr, loop_in, st, os, p_args, rs_caller, sp, fs, AT, bd, k4,
@@ -1370,7 +1377,7 @@ def tapp.sok3(
   +x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +nregs: Nat, +ctx: Cg.Cg.Ctx, +sbody: Bk.Term,
   +n: List<&2, Word(8n)>, +T: Bk.Term, +o: Bool,
   +hdef: {El.Book.get(Hp.Cx.ds(x), SE.se.ctx.self_k(ctx)) == Some{Bk.Def{n, T, sbody, o}} : Maybe<Bk.Def>},
-  kb: STM.STM.Kit<x, meta, extra, ctx>,
+  kb: STM.stm.KL(x, meta, extra, ctx),
   +env: List<&2, Nat>, +owned: List<&2, Nat>, +next_p: Nat, +nr: Nat,
   +aq: Bk.Quan, +fn: Bk.Term, +arg: Bk.Term, +hnv: {STM.stm.is_var(arg) == False{} : Bool},
   +sa: Cr.Cir.Stmt, +mra: Nat, +dpa: U32, +cfa: Bool, +uea: Bool, +ula: Bool,
@@ -1483,7 +1490,7 @@ def tapp.sok2(ss: List<&2, STM.STM.Sc>,
   +x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +nregs: Nat, +ctx: Cg.Cg.Ctx, +sbody: Bk.Term,
   +n: List<&2, Word(8n)>, +T: Bk.Term, +o: Bool,
   +hdef: {El.Book.get(Hp.Cx.ds(x), SE.se.ctx.self_k(ctx)) == Some{Bk.Def{n, T, sbody, o}} : Maybe<Bk.Def>},
-  kb: STM.STM.Kit<x, meta, extra, ctx>,
+  kb: STM.stm.KL(x, meta, extra, ctx),
   +env: List<&2, Nat>, +scruts: List<&2, Cg.Cg.Scrut>, +owned: List<&2, Nat>, +next_p: Nat, +nr: Nat,
   +aq: Bk.Quan, +fn: Bk.Term, +arg: Bk.Term, +hnv: {STM.stm.is_var(arg) == False{} : Bool},
   +sa: Cr.Cir.Stmt, +mra: Nat, +dpa: U32, +cfa: Bool, +uea: Bool, +ula: Bool,
@@ -1533,7 +1540,7 @@ def tapp.sok(
   +x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +nregs: Nat, +ctx: Cg.Cg.Ctx, +sbody: Bk.Term,
   +n: List<&2, Word(8n)>, +T: Bk.Term, +o: Bool,
   +hdef: {El.Book.get(Hp.Cx.ds(x), SE.se.ctx.self_k(ctx)) == Some{Bk.Def{n, T, sbody, o}} : Maybe<Bk.Def>},
-  kb: STM.STM.Kit<x, meta, extra, ctx>,
+  kb: STM.stm.KL(x, meta, extra, ctx),
   +env: List<&2, Nat>, +scruts: List<&2, Cg.Cg.Scrut>, +owned: List<&2, Nat>, +next_p: Nat, +nr: Nat,
   +aq: Bk.Quan, +fn: Bk.Term, +arg: Bk.Term, +hnv: {STM.stm.is_var(arg) == False{} : Bool},
   +sa: Cr.Cir.Stmt, +mra: Nat, +dpa: U32, +cfa: Bool, +uea: Bool, +ula: Bool,
@@ -1555,7 +1562,7 @@ def tapp.mok.j(hnta: Bool,
   +x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +nregs: Nat, +ctx: Cg.Cg.Ctx, +sbody: Bk.Term,
   +n: List<&2, Word(8n)>, +T: Bk.Term, +o: Bool,
   +hdef: {El.Book.get(Hp.Cx.ds(x), SE.se.ctx.self_k(ctx)) == Some{Bk.Def{n, T, sbody, o}} : Maybe<Bk.Def>},
-  kb: STM.STM.Kit<x, meta, extra, ctx>,
+  kb: STM.stm.KL(x, meta, extra, ctx),
   +env: List<&2, Nat>, +scruts: List<&2, Cg.Cg.Scrut>, +owned: List<&2, Nat>, +next_p: Nat, +nr: Nat,
   +aq: Bk.Quan, +fn: Bk.Term, +arg: Bk.Term, +hnv: {STM.stm.is_var(arg) == False{} : Bool},
   +sa: Cr.Cir.Stmt, +mra: Nat, +dpa: U32, +cfa: Bool, +uea: Bool, +ula: Bool,
@@ -1578,7 +1585,7 @@ def tapp.mok.b(m2: Maybe<&2, Cg.Cg.Out>,
   +x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +nregs: Nat, +ctx: Cg.Cg.Ctx, +sbody: Bk.Term,
   +n: List<&2, Word(8n)>, +T: Bk.Term, +o: Bool,
   +hdef: {El.Book.get(Hp.Cx.ds(x), SE.se.ctx.self_k(ctx)) == Some{Bk.Def{n, T, sbody, o}} : Maybe<Bk.Def>},
-  kb: STM.STM.Kit<x, meta, extra, ctx>,
+  kb: STM.stm.KL(x, meta, extra, ctx),
   +env: List<&2, Nat>, +scruts: List<&2, Cg.Cg.Scrut>, +owned: List<&2, Nat>, +next_p: Nat, +nr: Nat,
   +aq: Bk.Quan, +fn: Bk.Term, +arg: Bk.Term, +hnv: {STM.stm.is_var(arg) == False{} : Bool},
   +sa: Cr.Cir.Stmt, +mra: Nat, +dpa: U32, +cfa: Bool, +uea: Bool, +ula: Bool, +hnta: Bool,
@@ -1600,7 +1607,7 @@ def tapp.mok.v(m1: Maybe<&2, Cg.Cg.Out>,
   +x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +nregs: Nat, +ctx: Cg.Cg.Ctx, +sbody: Bk.Term,
   +n: List<&2, Word(8n)>, +T: Bk.Term, +o: Bool,
   +hdef: {El.Book.get(Hp.Cx.ds(x), SE.se.ctx.self_k(ctx)) == Some{Bk.Def{n, T, sbody, o}} : Maybe<Bk.Def>},
-  kb: STM.STM.Kit<x, meta, extra, ctx>, +f: Nat,
+  kb: STM.stm.KL(x, meta, extra, ctx), +f: Nat,
   +env: List<&2, Nat>, +scruts: List<&2, Cg.Cg.Scrut>, +owned: List<&2, Nat>, +next_p: Nat, +nr: Nat,
   +aq: Bk.Quan, +fn: Bk.Term, +arg: Bk.Term, +hnv: {STM.stm.is_var(arg) == False{} : Bool},
   ih: STM.STM.IH<x, meta, extra, nregs, ctx, sbody, f>,
@@ -1625,7 +1632,7 @@ def tapp.app.inner(
   +x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +nregs: Nat, +ctx: Cg.Cg.Ctx, +sbody: Bk.Term,
   +n: List<&2, Word(8n)>, +T: Bk.Term, +o: Bool,
   +hdef: {El.Book.get(Hp.Cx.ds(x), SE.se.ctx.self_k(ctx)) == Some{Bk.Def{n, T, sbody, o}} : Maybe<Bk.Def>},
-  kb: STM.STM.Kit<x, meta, extra, ctx>,
+  kb: STM.stm.KL(x, meta, extra, ctx),
   +f: Nat, +env: List<&2, Nat>, +scruts: List<&2, Cg.Cg.Scrut>, +owned: List<&2, Nat>, +next_p: Nat, +nr: Nat,
   +aq: Bk.Quan, +fn: Bk.Term, +arg: Bk.Term,
   +hnv: {STM.stm.is_var(arg) == False{} : Bool},
@@ -1650,7 +1657,7 @@ def tapp.app.sel(
   +x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +nregs: Nat, +ctx: Cg.Cg.Ctx, +sbody: Bk.Term,
   +n: List<&2, Word(8n)>, +T: Bk.Term, +o: Bool,
   +hdef: {El.Book.get(Hp.Cx.ds(x), SE.se.ctx.self_k(ctx)) == Some{Bk.Def{n, T, sbody, o}} : Maybe<Bk.Def>},
-  kb: STM.STM.Kit<x, meta, extra, ctx>,
+  kb: STM.stm.KL(x, meta, extra, ctx),
   +f: Nat, +env: List<&2, Nat>, +scruts: List<&2, Cg.Cg.Scrut>, +owned: List<&2, Nat>, +next_p: Nat, +nr: Nat,
   +aq: Bk.Quan, +fn: Bk.Term, +arg: Bk.Term,
   +hnv: {STM.stm.is_var(arg) == False{} : Bool},
@@ -1671,7 +1678,7 @@ def tapp.app.go(
   +x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +nregs: Nat, +ctx: Cg.Cg.Ctx, +sbody: Bk.Term,
   +n: List<&2, Word(8n)>, +T: Bk.Term, +o: Bool,
   +hdef: {El.Book.get(Hp.Cx.ds(x), SE.se.ctx.self_k(ctx)) == Some{Bk.Def{n, T, sbody, o}} : Maybe<Bk.Def>},
-  kb: STM.STM.Kit<x, meta, extra, ctx>,
+  kb: STM.stm.KL(x, meta, extra, ctx),
   +f: Nat, +env: List<&2, Nat>, +scruts: List<&2, Cg.Cg.Scrut>, +owned: List<&2, Nat>, +next_p: Nat, +nr: Nat,
   +aq: Bk.Quan, +fn: Bk.Term, arg: Bk.Term,
   +hnv: {STM.stm.is_var(arg) == False{} : Bool},
@@ -1725,11 +1732,11 @@ def tapp.app.fx(
   +aq: Bk.Quan, +fn: Bk.Term, +arg: Bk.Term,
   +hnv: {STM.stm.is_var(arg) == False{} : Bool},
   ih: STM.STM.IH<x, meta, extra, nregs, ctx, sbody, f>,
-  fx: STM.STM.Fx<x, meta, extra, ctx, sbody>
-) -> STM.stm.TaskOk(x, meta, extra, nregs, ctx, sbody, env, scruts, owned, next_p, nr, Cg.Cg.TTask.tree{Bk.Term.App{aq, fn, arg}},
+  fx: STM.STM.Fx<x, meta, extra, ctx, sbody>,
+  kb: STM.stm.KL(x, meta, extra, ctx)) -> STM.stm.TaskOk(x, meta, extra, nregs, ctx, sbody, env, scruts, owned, next_p, nr, Cg.Cg.TTask.tree{Bk.Term.App{aq, fn, arg}},
       Cg.Cg.tree(1n+f, ctx, env, scruts, owned, next_p, nr, Cg.Cg.TTask.tree{Bk.Term.App{aq, fn, arg}})):
   match fx:
-    case STM.STM.Fx{+n, +T, +o, +hdef, +har4, +hnm, +kb}:
+    case STM.STM.Fx{+n, +T, +o, +hdef, +har4, +hnm}:
       tapp.app.go(x, meta, extra, nregs, ctx, sbody, n, T, o, hdef, kb, f, env, scruts, owned, next_p, nr, aq, fn, arg, hnv, ih)
 
 def tapp.case.app(
@@ -1740,8 +1747,8 @@ def tapp.case.app(
   +fn: Bk.Term,
   +arg: Bk.Term,
   +hnv: {STM.stm.is_var(arg) == False{} : Bool},
-  ih: STM.STM.IH<x, meta, extra, nregs, ctx, sbody, f>
-) -> STM.stm.TaskOk(x, meta, extra, nregs, ctx, sbody, env, scruts, owned, next_p, nr, Cg.Cg.TTask.tree{Bk.Term.App{aq, fn, arg}},
+  ih: STM.STM.IH<x, meta, extra, nregs, ctx, sbody, f>,
+  kb: STM.stm.KL(x, meta, extra, ctx)) -> STM.stm.TaskOk(x, meta, extra, nregs, ctx, sbody, env, scruts, owned, next_p, nr, Cg.Cg.TTask.tree{Bk.Term.App{aq, fn, arg}},
     Cg.Cg.tree(1n+f, ctx, env, scruts, owned, next_p, nr, Cg.Cg.TTask.tree{Bk.Term.App{aq, fn, arg}})):
-  tapp.app.fx(x, meta, extra, nregs, ctx, sbody, f, env, scruts, owned, next_p, nr, aq, fn, arg, hnv, ih, fx)
+  tapp.app.fx(x, meta, extra, nregs, ctx, sbody, f, env, scruts, owned, next_p, nr, aq, fn, arg, hnv, ih, fx, kb)
 

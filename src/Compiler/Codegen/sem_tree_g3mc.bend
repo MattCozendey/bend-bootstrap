@@ -437,7 +437,7 @@ def tg3mc.con_hw.q0(+x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>
     STM.stm.W2(Hp.Cx.ds(x), bcon, es, Con{STM.STM.Sc{Cg.Cg.Scrut.con_pair{a1, a2}, tg3mc.gq(Bk.Quan.Q0{}), tg3mc.F(h, tl)}, ss2}, next_p, p_args, sbody,
       SE.se.ctx.self_k(ctx)) -> G) -> G:
   match fx:
-    case STM.STM.Fx{+fn, +fT, +fo, +hdef, _, _, _}:
+    case STM.STM.Fx{+fn, +fT, +fo, +hdef, _, _}:
       match hw1:
         case Inl{pr}:
           (h1, _) = pr
@@ -1085,8 +1085,8 @@ def tg3mc.con.fin(
   +hv: {Cr.Cir.eval.in(True{}, tg3mc.tag_c(r, Mc.T.con()), st) == Some{v0} : Maybe<&2, U32>},
   +hz: {U32.is_zero(v0) == False{} : Bool},
   +np: STM.STM.NP<x, meta, nregs, ctx, nr, Cg.Cg.nat_max(mrc, 2n+nr), next_p, loop_in, st, L, es,
-    Con{STM.STM.Sc{Cg.Cg.Scrut.cell{r}, q2, v}, ss2}, os, p_args, rs_caller, sp, fs, bd, Bk.Term.Prj{Bk.Term.Mat{mk, mh, mm}}>
-) -> SS.Exec(x, bd, R.Funcs(extra), tg3mc.con_s(r, nr, sc), st,
+    Con{STM.STM.Sc{Cg.Cg.Scrut.cell{r}, q2, v}, ss2}, os, p_args, rs_caller, sp, fs, bd, Bk.Term.Prj{Bk.Term.Mat{mk, mh, mm}}>,
+  kb: STM.STM.Kit<x, meta, extra, ctx>) -> SS.Exec(x, bd, R.Funcs(extra), tg3mc.con_s(r, nr, sc), st,
     st2 => ST.TreePost(x, meta, nregs, SE.se.ctx.self_k(ctx), Cg.Cg.ctx.arity(ctx), SE.se.ctx.qmask(ctx), ulc, loop_in,
       st, p_args, rs_caller, sp, fs, bd, st2)):
   match np:
@@ -1140,7 +1140,7 @@ def tg3mc.con.fin(
               +hfx = tg3mc.hfixed(x, meta, nregs, st, mp, hfix)
               +nim = U32.to_nat(Hp.Cx.im(x))
               +Sm = VM.StripCells(cells)
-              +hids = G2.tg2.hids(x, meta, extra, ctx, sbody, fx, st, nregs, L, rs0, sp, fs, g9, hvm)
+              +hids = G2.tg2.hids(x, meta, extra, ctx, sbody, fx, st, nregs, L, rs0, sp, fs, g9, hvm, kb)
               +hf1 : {Cg.Cg.find_arm(tg3mc.arms(Cg.Cg.collect_mats(M, Cg.Cg.ctx.ids(ctx))), Mc.N.con()) == Some{bcon} : Maybe<&2, Bk.Term>} =
                 (%Equal.sym(Cg.Cg.Mats, Cg.Cg.collect_mats(M, Cg.Cg.ctx.ids(ctx)), Cg.Cg.Mats{arms, miss}, hcm) :
                   {Cg.Cg.find_arm(tg3mc.arms(_), Mc.N.con()) == Some{bcon} : Maybe<&2, Bk.Term>}; hfc)
@@ -1194,8 +1194,8 @@ def tg3mc.con.go(
   +v0: U32,
   +hv: {Cr.Cir.eval.in(True{}, tg3mc.tag_c(r, Mc.T.con()), st) == Some{v0} : Maybe<&2, U32>},
   +hz: {U32.is_zero(v0) == False{} : Bool},
-  shp: TG3P.tg3p.Sh(ss, Cg.Cg.Scrut.cell{r}, scruts)
-) -> SS.Exec(x, bd, R.Funcs(extra), tg3mc.con_s(r, nr, sc), st,
+  shp: TG3P.tg3p.Sh(ss, Cg.Cg.Scrut.cell{r}, scruts),
+  kb: STM.STM.Kit<x, meta, extra, ctx>) -> SS.Exec(x, bd, R.Funcs(extra), tg3mc.con_s(r, nr, sc), st,
     st2 => ST.TreePost(x, meta, nregs, SE.se.ctx.self_k(ctx), Cg.Cg.ctx.arity(ctx), SE.se.ctx.qmask(ctx), ulc, loop_in,
       st, p_args, rs_caller, sp, fs, bd, st2)):
   (+q2, r1) = shp
@@ -1213,7 +1213,7 @@ def tg3mc.con.go(
     (%ess : STM.stm.W2(Hp.Cx.ds(x), t, es, _, next_p, p_args, sbody, SE.se.ctx.self_k(ctx)); hw)
   tg3mc.con.fin(x, meta, extra, nregs, ctx, sbody, fx, env, scruts, owned, next_p, nr, r, mk, mh, mm, arms, miss, hcm, bcon, hfc, sc, mrc, ulc,
     hc, st, L, es, os, p_args, rs_caller, sp, fs, bd, loop_in, eenv, eown, q2, v, ss2, escr2, hpre1, hhd1, hw1, hER, tb, hfr, her, v0, hv, hz,
-    STM.stm.np(x, meta, nregs, ctx, nr, mr, next_p, loop_in, st, L, es, Con{sc0, ss2}, os, p_args, rs_caller, sp, fs, bd, t, hpre1))
+    STM.stm.np(x, meta, nregs, ctx, nr, mr, next_p, loop_in, st, L, es, Con{sc0, ss2}, os, p_args, rs_caller, sp, fs, bd, t, hpre1), kb)
 
 # the con path: a Con cell, its arm on (head, tail)  (the statement of tg3m.con)
 def tg3mc.con(
@@ -1227,14 +1227,14 @@ def tg3mc.con(
   +hfc: {Cg.Cg.find_arm(arms, Mc.N.con()) == Some{bcon} : Maybe<&2, Bk.Term>},
   +sc: Cr.Cir.Stmt, +mrc: Nat, +ulc: Bool,
   hc: STM.stm.SOk(x, meta, extra, nregs, ctx, sbody, env, Con{Cg.Cg.Scrut.con_pair{nr, 1n+nr}, scruts}, owned, next_p, 2n+nr,
-    bcon, sc, mrc, ulc, False{})
-) -> tg3mc.CSOk(x, meta, extra, nregs, ctx, sbody, env, Con{Cg.Cg.Scrut.cell{r}, scruts}, owned, next_p, nr,
+    bcon, sc, mrc, ulc, False{}),
+  kb: STM.STM.Kit<x, meta, extra, ctx>) -> tg3mc.CSOk(x, meta, extra, nregs, ctx, sbody, env, Con{Cg.Cg.Scrut.cell{r}, scruts}, owned, next_p, nr,
     Bk.Term.Prj{Bk.Term.Mat{mk, mh, mm}}, tg3mc.tag_c(r, Mc.T.con()), False{}, tg3mc.con_s(r, nr, sc), Cg.Cg.nat_max(mrc, 2n+nr), ulc):
   +st => +L => +es => +ss => +os => +p_args => +rs_caller => +sp => +fs => +bd => +loop_in =>
   +eenv => +escr => +eown => +hpre => +hhd => hw => hER => tb => hfr => her => +v0 => +hv => +hz =>
     tg3mc.con.go(x, meta, extra, nregs, ctx, sbody, fx, env, scruts, owned, next_p, nr, r, mk, mh, mm, arms, miss, hcm, bcon, hfc, sc, mrc, ulc,
       hc, st, L, es, os, p_args, rs_caller, sp, fs, bd, loop_in, eenv, eown, ss, hpre, hhd, hw, hER, tb, hfr, her, v0, hv, hz,
-      TG3P.tg3p.sh(ss, Cg.Cg.Scrut.cell{r}, scruts, escr))
+      TG3P.tg3p.sh(ss, Cg.Cg.Scrut.cell{r}, scruts, escr), kb)
 
 # =============================================================================
 # 7. The word path
@@ -1258,7 +1258,7 @@ def tg3mc.lab_hw.q0(+x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>
     STM.stm.W2(Hp.Cx.ds(x), bcon, es, Con{STM.STM.Sc{s, tg3mc.gq(Bk.Quan.Q0{}), P}, ss2}, next_p, p_args, sbody,
       SE.se.ctx.self_k(ctx)) -> G) -> G:
   match fx:
-    case STM.STM.Fx{+fn, +fT, +fo, +hdef, _, _, _}:
+    case STM.STM.Fx{+fn, +fT, +fo, +hdef, _, _}:
       match hw1:
         case Inl{pr}:
           (h1, _) = pr
@@ -2098,8 +2098,8 @@ def tg3mc.word.fin(
   +hv: {Cr.Cir.eval.in(True{}, tg3mc.tag_c(r, Mc.T.word()), st) == Some{v0} : Maybe<&2, U32>},
   +hz: {U32.is_zero(v0) == False{} : Bool},
   +np: STM.STM.NP<x, meta, nregs, ctx, nr, Cg.Cg.nat_max(mrn, Cg.Cg.nat_max(mrc, 1n+nr)), next_p, loop_in, st, L, es,
-    Con{STM.STM.Sc{Cg.Cg.Scrut.cell{r}, q2, v}, ss2}, os, p_args, rs_caller, sp, fs, bd, Bk.Term.Prj{Bk.Term.Mat{mk, mh, mm}}>
-) -> SS.Exec(x, bd, R.Funcs(extra), tg3mc.word_s(r, nr, sn, sc), st,
+    Con{STM.STM.Sc{Cg.Cg.Scrut.cell{r}, q2, v}, ss2}, os, p_args, rs_caller, sp, fs, bd, Bk.Term.Prj{Bk.Term.Mat{mk, mh, mm}}>,
+  kb: STM.STM.Kit<x, meta, extra, ctx>) -> SS.Exec(x, bd, R.Funcs(extra), tg3mc.word_s(r, nr, sn, sc), st,
     st2 => ST.TreePost(x, meta, nregs, SE.se.ctx.self_k(ctx), Cg.Cg.ctx.arity(ctx), SE.se.ctx.qmask(ctx), uln || ulc, loop_in,
       st, p_args, rs_caller, sp, fs, bd, st2)):
   match np:
@@ -2151,7 +2151,7 @@ def tg3mc.word.fin(
               +hfx = tg3mc.hfixed(x, meta, nregs, st, mp, hfix)
               +nim = U32.to_nat(Hp.Cx.im(x))
               +Sm = VM.StripCells(cells)
-              +hids = G2.tg2.hids(x, meta, extra, ctx, sbody, fx, st, nregs, L, rs0, sp, fs, g9, hvm)
+              +hids = G2.tg2.hids(x, meta, extra, ctx, sbody, fx, st, nregs, L, rs0, sp, fs, g9, hvm, kb)
               +hf1n : {Cg.Cg.find_arm(tg3mc.arms(Cg.Cg.collect_mats(M, Cg.Cg.ctx.ids(ctx))), Mc.N.wnil()) == Some{bnil} : Maybe<&2, Bk.Term>} =
                 (%Equal.sym(Cg.Cg.Mats, Cg.Cg.collect_mats(M, Cg.Cg.ctx.ids(ctx)), Cg.Cg.Mats{arms, miss}, hcm) :
                   {Cg.Cg.find_arm(tg3mc.arms(_), Mc.N.wnil()) == Some{bnil} : Maybe<&2, Bk.Term>}; hfn)
@@ -2236,8 +2236,8 @@ def tg3mc.word.go(
   +v0: U32,
   +hv: {Cr.Cir.eval.in(True{}, tg3mc.tag_c(r, Mc.T.word()), st) == Some{v0} : Maybe<&2, U32>},
   +hz: {U32.is_zero(v0) == False{} : Bool},
-  shp: TG3P.tg3p.Sh(ss, Cg.Cg.Scrut.cell{r}, scruts)
-) -> SS.Exec(x, bd, R.Funcs(extra), tg3mc.word_s(r, nr, sn, sc), st,
+  shp: TG3P.tg3p.Sh(ss, Cg.Cg.Scrut.cell{r}, scruts),
+  kb: STM.STM.Kit<x, meta, extra, ctx>) -> SS.Exec(x, bd, R.Funcs(extra), tg3mc.word_s(r, nr, sn, sc), st,
     st2 => ST.TreePost(x, meta, nregs, SE.se.ctx.self_k(ctx), Cg.Cg.ctx.arity(ctx), SE.se.ctx.qmask(ctx), uln || ulc, loop_in,
       st, p_args, rs_caller, sp, fs, bd, st2)):
   (+q2, r1) = shp
@@ -2256,7 +2256,7 @@ def tg3mc.word.go(
   tg3mc.word.fin(x, meta, extra, nregs, ctx, sbody, fx, env, scruts, owned, next_p, nr, r, mk, mh, mm, arms, miss, hcm, bnil, bcon2, hfn, hfw,
     sn, mrn, uln, sc, mrc, ulc, hn, hc, st, L, es, os, p_args, rs_caller, sp, fs, bd, loop_in, eenv, eown, q2, v, ss2, escr2, hpre1, hhd1, hw1,
     hER, tb, hfr, her, v0, hv, hz,
-    STM.stm.np(x, meta, nregs, ctx, nr, mr, next_p, loop_in, st, L, es, Con{sc0, ss2}, os, p_args, rs_caller, sp, fs, bd, t, hpre1))
+    STM.stm.np(x, meta, nregs, ctx, nr, mr, next_p, loop_in, st, L, es, Con{sc0, ss2}, os, p_args, rs_caller, sp, fs, bd, t, hpre1), kb)
 
 # the word path: a Word cell, the WNil arm on (), the WCon arm on (bit, tail)  (the statement of tg3m.word)
 def tg3mc.word(
@@ -2273,12 +2273,12 @@ def tg3mc.word(
   hn: STM.stm.SOk(x, meta, extra, nregs, ctx, sbody, env, Con{Cg.Cg.Scrut.unit{}, scruts}, owned, next_p, nr,
     bnil, sn, mrn, uln, False{}),
   hc: STM.stm.SOk(x, meta, extra, nregs, ctx, sbody, env, Con{Cg.Cg.Scrut.cell{nr}, Con{Cg.Cg.Scrut.word_tail{r, 1}, scruts}},
-    owned, next_p, 1n+nr, bcon2, sc, mrc, ulc, False{})
-) -> tg3mc.CSOk(x, meta, extra, nregs, ctx, sbody, env, Con{Cg.Cg.Scrut.cell{r}, scruts}, owned, next_p, nr,
+    owned, next_p, 1n+nr, bcon2, sc, mrc, ulc, False{}),
+  kb: STM.STM.Kit<x, meta, extra, ctx>) -> tg3mc.CSOk(x, meta, extra, nregs, ctx, sbody, env, Con{Cg.Cg.Scrut.cell{r}, scruts}, owned, next_p, nr,
     Bk.Term.Prj{Bk.Term.Mat{mk, mh, mm}}, tg3mc.tag_c(r, Mc.T.word()), False{}, tg3mc.word_s(r, nr, sn, sc),
     Cg.Cg.nat_max(mrn, Cg.Cg.nat_max(mrc, 1n+nr)), uln || ulc):
   +st => +L => +es => +ss => +os => +p_args => +rs_caller => +sp => +fs => +bd => +loop_in =>
   +eenv => +escr => +eown => +hpre => +hhd => hw => hER => tb => hfr => her => +v0 => +hv => +hz =>
     tg3mc.word.go(x, meta, extra, nregs, ctx, sbody, fx, env, scruts, owned, next_p, nr, r, mk, mh, mm, arms, miss, hcm, bnil, bcon2, hfn, hfw,
       sn, mrn, uln, sc, mrc, ulc, hn, hc, st, L, es, os, p_args, rs_caller, sp, fs, bd, loop_in, eenv, eown, ss, hpre, hhd, hw, hER, tb, hfr, her,
-      v0, hv, hz, TG3P.tg3p.sh(ss, Cg.Cg.Scrut.cell{r}, scruts, escr))
+      v0, hv, hz, TG3P.tg3p.sh(ss, Cg.Cg.Scrut.cell{r}, scruts, escr), kb)

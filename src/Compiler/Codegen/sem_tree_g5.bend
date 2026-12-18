@@ -105,7 +105,7 @@ def tg5.top.pre(
        U32.is_ne(Lg.St.reg(st, Cg.Cg.r.loop(Cg.Cg.ctx.arity(ctx))), 0), st, L, Nil{}, Nil{}, Nil{}, p_args, rs_caller, sp, fs, bd,
        sbody) == True{} : Bool}:
   match fx:
-    case STM.STM.Fx{_, _, _, _, _, +hnm, _}:
+    case STM.STM.Fx{_, _, _, _, _, +hnm}:
       +ar = Cg.Cg.ctx.arity(ctx)
       +F = Cg.Cg.r.first(ar)
       +N = Cg.Cg.nat_max(mr, F)
@@ -240,8 +240,8 @@ def tg5.top(
 ) -> tg5.BodyOk2(x, meta, extra, Cg.Cg.nat_max(mr, Cg.Cg.r.first(Cg.Cg.ctx.arity(ctx))), SE.se.ctx.self_k(ctx),
       Cg.Cg.ctx.arity(ctx), SE.se.ctx.qmask(ctx), ul, body):
   match fx:
-    case STM.STM.Fx{+n, +T, +o, +hdef, +har4, +hnm, kb}:
-      +fx2 : STM.STM.Fx<x, meta, extra, ctx, sbody> = STM.STM.Fx{n, T, o, hdef, har4, hnm, kb}
+    case STM.STM.Fx{+n, +T, +o, +hdef, +har4, +hnm}:
+      +fx2 : STM.STM.Fx<x, meta, extra, ctx, sbody> = STM.STM.Fx{n, T, o, hdef, har4, hnm}
       +ar = Cg.Cg.ctx.arity(ctx)
       +F = Cg.Cg.r.first(ar)
       +N = Cg.Cg.nat_max(mr, F)

@@ -1682,7 +1682,7 @@ def tg3p.hw2(q2: Bk.Quan, +x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir
           match h1:
             case Inl{w}:
               match fx:
-                case STM.STM.Fx{+fn, +fT, +fo, +hdef, _, _, _}:
+                case STM.STM.Fx{+fn, +fT, +fo, +hdef, _, _}:
                   +ds = Hp.Cx.ds(x)
                   +R = List.append(&2, El.Arg, STM.stm.args(ss2), SS.ArgsDrop(next_p, p_args))
                   wa : STM.stm.Rch(ds, El.Eval.walk(sbody, Nil{}, p_args), None{}) =
@@ -2006,8 +2006,8 @@ def tg3p.fin(
   hfr: SS.FRoom(x, rs_caller, fs, bd),
   her: SS.ERoom(L, Bk.Term.Prj{body}, bd),
   +np: STM.STM.NP<x, meta, nregs, ctx, nr, Cg.Cg.nat_max(mrb, 2n+nr), next_p, loop_in, st, L, es,
-    Con{STM.STM.Sc{Cg.Cg.Scrut.cell{r}, q2, v}, ss2}, os, p_args, rs_caller, sp, fs, bd, Bk.Term.Prj{body}>
-) -> SS.Exec(x, bd, R.Funcs(extra),
+    Con{STM.STM.Sc{Cg.Cg.Scrut.cell{r}, q2, v}, ss2}, os, p_args, rs_caller, sp, fs, bd, Bk.Term.Prj{body}>,
+  kb: STM.STM.Kit<x, meta, extra, ctx>) -> SS.Exec(x, bd, R.Funcs(extra),
     Mc.M.if(Mc.M.and(Mc.M.eq(Mc.M.tag(Mc.M.g(r)), Mc.M.c(Mc.T.tup())), Mc.M.ne(Mc.M.q(Mc.M.g(r)), Mc.M.c(0))),
       Mc.M.do([Mc.M.set(nr, Mc.M.f(2n, Mc.M.g(r))), Mc.M.set(1n+nr, Mc.M.f(3n, Mc.M.g(r))), sb]),
       Cg.Cg.bail(ctx, owned)), st,
@@ -2064,7 +2064,7 @@ def tg3p.fin(
               +cond = Mc.M.and(Mc.M.eq(Mc.M.tag(gr), Mc.M.c(Mc.T.tup())), Mc.M.ne(Mc.M.q(gr), Mc.M.c(0)))
               hb : SS.ERoom(L, Bk.Term.Prj{body}, bd) -> SS.Exec(x, bd, funcs, bst, st, Q) = hx =>
                 STM.stm.node_bail(x, meta, extra, nregs, ctx, sbody, fx, nr, mr, next_p, owned, loop_in, ulb, st, L, es,
-                  Con{STM.STM.Sc{Cg.Cg.Scrut.cell{r}, q2, v}, ss2}, os, p_args, rs_caller, sp, fs, bd, Bk.Term.Prj{body}, eown, hpre1, hx)
+                  Con{STM.STM.Sc{Cg.Cg.Scrut.cell{r}, q2, v}, ss2}, os, p_args, rs_caller, sp, fs, bd, Bk.Term.Prj{body}, eown, hpre1, hx, kb)
               ht : SS.ERoom(L, Bk.Term.Prj{body}, bd) -> {U32.is_eq(Tg, Mc.T.tup()) == True{} : Bool} -> {U32.is_ne(Qn, 0) == True{} : Bool} -> SS.Exec(x, bd, funcs, tst, st, Q) =
                 hy => +e_tg => +e_q =>
                   +etg : {Tg == 10 : U32} = UP.up.u32_eq_ok(Tg, Mc.T.tup(), e_tg)
@@ -2101,8 +2101,8 @@ def tg3p.go(
   tb: SS.TermBound(Hp.Cx.ds(x), SS.CallTerm(SE.se.ctx.self_k(ctx), p_args), bd),
   hfr: SS.FRoom(x, rs_caller, fs, bd),
   her: SS.ERoom(L, Bk.Term.Prj{body}, bd),
-  shp: tg3p.Sh(ss, Cg.Cg.Scrut.cell{r}, scruts)
-) -> SS.Exec(x, bd, R.Funcs(extra),
+  shp: tg3p.Sh(ss, Cg.Cg.Scrut.cell{r}, scruts),
+  kb: STM.STM.Kit<x, meta, extra, ctx>) -> SS.Exec(x, bd, R.Funcs(extra),
     Mc.M.if(Mc.M.and(Mc.M.eq(Mc.M.tag(Mc.M.g(r)), Mc.M.c(Mc.T.tup())), Mc.M.ne(Mc.M.q(Mc.M.g(r)), Mc.M.c(0))),
       Mc.M.do([Mc.M.set(nr, Mc.M.f(2n, Mc.M.g(r))), Mc.M.set(1n+nr, Mc.M.f(3n, Mc.M.g(r))), sb]),
       Cg.Cg.bail(ctx, owned)), st,
@@ -2123,7 +2123,7 @@ def tg3p.go(
     (%ess : STM.stm.W2(Hp.Cx.ds(x), t, es, _, next_p, p_args, sbody, SE.se.ctx.self_k(ctx)); hw)
   tg3p.fin(x, meta, extra, nregs, ctx, sbody, fx, env, scruts, owned, next_p, nr, r, body, sb, mrb, ulb, hih, st, L, es, os, p_args,
     rs_caller, sp, fs, bd, loop_in, eenv, eown, q2, v, ss2, escr2, hpre1, hhd1, hw1, hER, tb, hfr, her,
-    STM.stm.np(x, meta, nregs, ctx, nr, mr, next_p, loop_in, st, L, es, Con{sc0, ss2}, os, p_args, rs_caller, sp, fs, bd, t, hpre1))
+    STM.stm.np(x, meta, nregs, ctx, nr, mr, next_p, loop_in, st, L, es, Con{sc0, ss2}, os, p_args, rs_caller, sp, fs, bd, t, hpre1), kb)
 
 def tg3p.plain.sem(
   +x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +nregs: Nat, +ctx: Cg.Cg.Ctx, +sbody: Bk.Term,
@@ -2133,11 +2133,11 @@ def tg3p.plain.sem(
   +body: Bk.Term,
   +sb: Cr.Cir.Stmt, +mrb: Nat, +dpb: U32, +cfb: Bool, +ueb: Bool, +ulb: Bool, +hntb: Bool,
   hih: STM.stm.SOk(x, meta, extra, nregs, ctx, sbody, env, Con{Cg.Cg.Scrut.cell{nr}, Con{Cg.Cg.Scrut.cell{1n+nr}, scruts}},
-    owned, next_p, 2n+nr, body, sb, mrb, ulb, False{})
-) -> STM.stm.MOk(x, meta, extra, nregs, ctx, sbody, env, Con{Cg.Cg.Scrut.cell{r}, scruts}, owned, next_p, nr, Bk.Term.Prj{body}, False{},
+    owned, next_p, 2n+nr, body, sb, mrb, ulb, False{}),
+  kb: STM.STM.Kit<x, meta, extra, ctx>) -> STM.stm.MOk(x, meta, extra, nregs, ctx, sbody, env, Con{Cg.Cg.Scrut.cell{r}, scruts}, owned, next_p, nr, Bk.Term.Prj{body}, False{},
     Cg.Cg.out.plain_prj(ctx, owned, r, nr, 1n+nr, nr, Cg.Cg.Out{sb, mrb, dpb, cfb, ueb, ulb, hntb})):
   +st => +L => +es => +ss => +os => +p_args => +rs_caller => +sp => +fs => +bd => +loop_in =>
   +eenv => +escr => +eown => +hpre => +hhd => hw => hER => tb => hfr => her =>
     tg3p.go(x, meta, extra, nregs, ctx, sbody, fx, env, scruts, owned, next_p, nr, r, body, sb, mrb, ulb, hih, st, L, es, os, p_args,
       rs_caller, sp, fs, bd, loop_in, eenv, eown, ss, hpre, hhd, hw, hER, tb, hfr, her,
-      tg3p.sh(ss, Cg.Cg.Scrut.cell{r}, scruts, escr))
+      tg3p.sh(ss, Cg.Cg.Scrut.cell{r}, scruts, escr), kb)

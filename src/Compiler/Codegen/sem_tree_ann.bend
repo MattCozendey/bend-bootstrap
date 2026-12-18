@@ -278,7 +278,7 @@ def tann.sok(
   h: STM.stm.SOk(x, meta, extra, nregs, ctx, sbody, env, scruts, owned, next_p, nr, a, s, mr, ul, False{})
 ) -> STM.stm.SOk(x, meta, extra, nregs, ctx, sbody, env, scruts, owned, next_p, nr, Bk.Term.Ann{a, aT}, s, mr, ul, False{}):
   match fx:
-    case STM.STM.Fx{+n, +T, +o, +hdef, _, _, _}:
+    case STM.STM.Fx{+n, +T, +o, +hdef, _, _}:
       +st => +L => +es => +ss => +os => +p_args => +rs_caller => +sp => +fs => +bd => +loop_in =>
       +he => +hs => +ho => +hpre => +hhd => hw2 => her => tb => hfr => herm =>
         +hpo = tann.hpo(x, meta, nregs, ctx, nr, mr, next_p, loop_in, st, L, es, ss, os, p_args, rs_caller, sp, fs, bd, Bk.Term.Ann{a, aT}, STM.stm.np(x, meta, nregs, ctx, nr, mr, next_p, loop_in, st, L, es, ss, os, p_args, rs_caller, sp, fs, bd, Bk.Term.Ann{a, aT}, hpre))

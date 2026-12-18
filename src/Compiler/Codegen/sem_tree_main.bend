@@ -593,8 +593,88 @@ type STM.Fx<+x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +ctx: 
   STM.Fx{n: List<&2, Word(8n)>, T: Bk.Term, o: Bool,
     hdef: {El.Book.get(Hp.Cx.ds(x), SE.se.ctx.self_k(ctx)) == Some{Bk.Def{n, T, sbody, o}} : Maybe<Bk.Def>},
     har4: {Nat.is_le(Cg.Cg.ctx.arity(ctx), 4n) == True{} : Bool},
-    hnm: {stm.NamesOk(Hp.Cx.ks(x), sbody) == True{} : Bool},
-    kb: STM.Kit<x, meta, extra, ctx>}
+    hnm: {stm.NamesOk(Hp.Cx.ks(x), sbody) == True{} : Bool}}
+
+# a depth-d supply of A: any number of A, and any number of depth-(d-1) supplies
+def stm.Sup(-A: Type, d: Nat) -> Type:
+  match d:
+    case 0n:
+      Unit
+    case 1n+e:
+      @+n:Nat -> ST.st.Copies(A, n) & ST.st.Copies(stm.Sup(A, e), n)
+
+# the kits of one node's own uses (G4.tg4.res(128n, ...) takes one)
+def stm.KL(+x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +ctx: Cg.Cg.Ctx) -> Type:
+  stm.Sup(STM.Kit<x, meta, extra, ctx>, 130n)
+
+# the kits of a node of Cg.tree at fuel f: any number of KL for the node, any number of Ks for its children
+def stm.Ks(+x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +ctx: Cg.Cg.Ctx, f: Nat) -> Type:
+  stm.Sup(stm.KL(x, meta, extra, ctx), 1n+f)
+
+def stm.fst(-A: Type, -B: Type, p: A & B) -> A:
+  match p:
+    case Tuple{a, _}:
+      a
+
+def stm.snd(-A: Type, -B: Type, p: A & B) -> B:
+  match p:
+    case Tuple{_, b}:
+      b
+
+def stm.sup.copies(-A: Type, +d: Nat, +n: Nat, s: stm.Sup(A, 1n+d)) -> ST.st.Copies(A, n):
+  stm.fst(ST.st.Copies(A, n), ST.st.Copies(stm.Sup(A, d), n), s(n))
+
+def stm.sup.subs(-A: Type, +d: Nat, +n: Nat, s: stm.Sup(A, 1n+d)) -> ST.st.Copies(stm.Sup(A, d), n):
+  stm.snd(ST.st.Copies(A, n), ST.st.Copies(stm.Sup(A, d), n), s(n))
+
+def stm.sup.one(-A: Type, +d: Nat, s: stm.Sup(A, 1n+d)) -> A:
+  ST.st.copies_one(A, stm.sup.copies(A, d, 1n, s))
+
+def stm.sup.sub(-A: Type, +d: Nat, s: stm.Sup(A, 1n+d)) -> stm.Sup(A, d):
+  ST.st.copies_one(stm.Sup(A, d), stm.sup.subs(A, d, 1n, s))
+
+# one Op at a state, from a kit
+def stm.kit.op(+x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +ctx: Cg.Cg.Ctx,
+  kit: STM.Kit<x, meta, extra, ctx>, +st0: Cr.Cir.State, +nregs: Nat, +L: List<&2, U32>, +rs: List<&2, Hp.Rt>,
+  +sp: U32, +fs: List<&2, A.AF>, +hh: {SS.CgH(x, meta, nregs, st0, L, rs, sp, fs, []) == True{} : Bool},
+  +hvm: {SX.sx.VmF(x, meta, st0) == True{} : Bool}) ->
+  SX.sx.Op(x, meta, extra, Lg.St.cells(st0), ctx):
+  match kit:
+    case STM.Kit{kf}:
+      kf(st0, nregs, L, rs, sp, fs, hh, hvm)
+
+# one kit, from a KL
+def stm.kl.kit(+x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +ctx: Cg.Cg.Ctx,
+  kb: stm.KL(x, meta, extra, ctx)) -> STM.Kit<x, meta, extra, ctx>:
+  stm.sup.one(STM.Kit<x, meta, extra, ctx>, 129n, kb)
+
+# two kits, from a KL
+def stm.kl.two(+x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +ctx: Cg.Cg.Ctx,
+  kb: stm.KL(x, meta, extra, ctx)) -> STM.Kit<x, meta, extra, ctx> & STM.Kit<x, meta, extra, ctx>:
+  ST.st.pair_elim(STM.Kit<x, meta, extra, ctx>, ST.st.Copies(STM.Kit<x, meta, extra, ctx>, 1n),
+    STM.Kit<x, meta, extra, ctx> & STM.Kit<x, meta, extra, ctx>,
+    stm.sup.copies(STM.Kit<x, meta, extra, ctx>, 129n, 2n, kb), a => r =>
+    (a, ST.st.copies_one(STM.Kit<x, meta, extra, ctx>, r)))
+
+# the supply of one G4.tg4.res(128n, ...), from a KL
+def stm.kl.res(+x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +ctx: Cg.Cg.Ctx,
+  kb: stm.KL(x, meta, extra, ctx)) -> stm.Sup(STM.Kit<x, meta, extra, ctx>, 129n):
+  stm.sup.sub(STM.Kit<x, meta, extra, ctx>, 129n, kb)
+
+# n kits, from a KL
+def stm.kl.kits(+x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +ctx: Cg.Cg.Ctx, +n: Nat,
+  kb: stm.KL(x, meta, extra, ctx)) -> ST.st.Copies(STM.Kit<x, meta, extra, ctx>, n):
+  stm.sup.copies(STM.Kit<x, meta, extra, ctx>, 129n, n, kb)
+
+# a res supply and n kits, from one KL
+def stm.kl.res_kits(+x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +ctx: Cg.Cg.Ctx, +n: Nat,
+  kb: stm.KL(x, meta, extra, ctx)) ->
+  stm.Sup(STM.Kit<x, meta, extra, ctx>, 129n) & ST.st.Copies(STM.Kit<x, meta, extra, ctx>, n):
+  ST.st.pair_elim(stm.Sup(STM.Kit<x, meta, extra, ctx>, 129n), ST.st.Copies(stm.Sup(STM.Kit<x, meta, extra, ctx>, 129n), 1n),
+    stm.Sup(STM.Kit<x, meta, extra, ctx>, 129n) & ST.st.Copies(STM.Kit<x, meta, extra, ctx>, n),
+    stm.sup.subs(STM.Kit<x, meta, extra, ctx>, 129n, 2n, kb), a => r =>
+    (a, stm.sup.copies(STM.Kit<x, meta, extra, ctx>, 128n, n,
+      ST.st.copies_one(stm.Sup(STM.Kit<x, meta, extra, ctx>, 129n), r))))
 
 type STM.IH<+x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +nregs: Nat, +ctx: Cg.Cg.Ctx,
   +sbody: Bk.Term, +f: Nat> is Type:
@@ -819,17 +899,16 @@ def stm.node_bail.go(
   +p_args: List<&2, El.Arg>, +rs_caller: List<&2, Hp.Rt>, +sp: U32, +fs: List<&2, A.AF>, +bd: SS.Bound, +t: Bk.Term,
   +eo: {SS.OwnItems.regs(os) == owned : List<&2, Nat>},
   +np: STM.NP<x, meta, nregs, ctx, nr, mr, next_p, loop_in, st, L, es, ss, os, p_args, rs_caller, sp, fs, bd, t>,
-  her: SS.ERoom(L, t, bd)
+  her: SS.ERoom(L, t, bd),
+  kb: STM.Kit<x, meta, extra, ctx>
 ) -> SS.Exec(x, bd, R.Funcs(extra), Cg.Cg.bail(ctx, owned), st,
     st2 => ST.TreePost(x, meta, nregs, SE.se.ctx.self_k(ctx), Cg.Cg.ctx.arity(ctx), SE.se.ctx.qmask(ctx), ul, loop_in,
       st, p_args, rs_caller, sp, fs, bd, st2)):
   match ctx:
     case Cg.Cg.Ctx{+sk, +sat, +smeta, +ar, +qm, +ids, +refs, +rc, +cmeta, +consts, +cg}:
       match fx:
-        case STM.Fx{_, _, _, _, +har4, _, +kb}:
-          match kb:
-            case STM.Kit{+kf}:
-              match np:
+        case STM.Fx{_, _, _, _, +har4, _}:
+          match np:
                 case STM.NP{+pp, _, _, _, _, _, _}:
                   match pp:
                     case STM.PP{+ep, _, _, _, _, +hmem, +hvm}:
@@ -842,7 +921,7 @@ def stm.node_bail.go(
                           ST.st.pair_elim(SE.IncSS(extra), SE.DecSS(extra) & SE.MakeSS(extra) & SS.CtxOk(x, meta, extra, m, c0),
                             SS.Exec(x, bd, R.Funcs(extra), Cg.Cg.bail(c0, owned), st,
                               st2 => ST.TreePost(x, meta, nregs, sk, ar, qm, ul, loop_in, st, p_args, rs_caller, sp, fs, bd, st2)),
-                            kf(st, nregs, L, rs0, sp, fs, hh, hvm), _ => r1 =>
+                            stm.kit.op(x, meta, extra, c0, kb, st, nregs, L, rs0, sp, fs, hh, hvm), _ => r1 =>
                             ST.st.pair_elim(SE.DecSS(extra), SE.MakeSS(extra) & SS.CtxOk(x, meta, extra, m, c0),
                               SS.Exec(x, bd, R.Funcs(extra), Cg.Cg.bail(c0, owned), st,
                                 st2 => ST.TreePost(x, meta, nregs, sk, ar, qm, ul, loop_in, st, p_args, rs_caller, sp, fs, bd, st2)),
@@ -872,13 +951,14 @@ def stm.node_bail(
   +p_args: List<&2, El.Arg>, +rs_caller: List<&2, Hp.Rt>, +sp: U32, +fs: List<&2, A.AF>, +bd: SS.Bound, +t: Bk.Term,
   +eo: {SS.OwnItems.regs(os) == owned : List<&2, Nat>},
   +hpre: {stm.Pre(x, meta, nregs, ctx, nr, mr, next_p, loop_in, st, L, es, ss, os, p_args, rs_caller, sp, fs, bd, t) == True{} : Bool},
-  her: SS.ERoom(L, t, bd)
+  her: SS.ERoom(L, t, bd),
+  kb: STM.Kit<x, meta, extra, ctx>
 ) -> SS.Exec(x, bd, R.Funcs(extra), Cg.Cg.bail(ctx, owned), st,
     st2 => ST.TreePost(x, meta, nregs, SE.se.ctx.self_k(ctx), Cg.Cg.ctx.arity(ctx), SE.se.ctx.qmask(ctx), ul, loop_in,
       st, p_args, rs_caller, sp, fs, bd, st2)):
   stm.node_bail.go(x, meta, extra, nregs, ctx, sbody, fx, nr, mr, next_p, owned, loop_in, ul, st, L, es, ss, os, p_args,
     rs_caller, sp, fs, bd, t, eo,
-    stm.np(x, meta, nregs, ctx, nr, mr, next_p, loop_in, st, L, es, ss, os, p_args, rs_caller, sp, fs, bd, t, hpre), her)
+    stm.np(x, meta, nregs, ctx, nr, mr, next_p, loop_in, st, L, es, ss, os, p_args, rs_caller, sp, fs, bd, t, hpre), her, kb)
 
 # =============================================================================
 # 4. The cases (one per Cg.tree branch). All share these parameters:

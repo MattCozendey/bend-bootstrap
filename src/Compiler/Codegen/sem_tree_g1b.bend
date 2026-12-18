@@ -495,12 +495,13 @@ def tg1b.case.prj(
 # a bail node (Cg.bail, mr = nr, ul = False) satisfies any node statement
 def tg1b.bail_sok(+x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +nregs: Nat, +ctx: Cg.Cg.Ctx, +sbody: Bk.Term,
   +fx: STM.STM.Fx<x, meta, extra, ctx, sbody>,
-  +env: List<&2, Nat>, +scruts: List<&2, Cg.Cg.Scrut>, +owned: List<&2, Nat>, +next_p: Nat, +nr: Nat, +t: Bk.Term, +hb: Bool) ->
+  +env: List<&2, Nat>, +scruts: List<&2, Cg.Cg.Scrut>, +owned: List<&2, Nat>, +next_p: Nat, +nr: Nat, +t: Bk.Term, +hb: Bool,
+  kb: STM.STM.Kit<x, meta, extra, ctx>) ->
   STM.stm.SOk(x, meta, extra, nregs, ctx, sbody, env, scruts, owned, next_p, nr, t, Cg.Cg.bail(ctx, owned), nr, False{}, hb):
   +st => +L => +es => +ss => +os => +p_args => +rs_caller => +sp => +fs => +bd => +loop_in =>
   +eenv => +escr => +eown => +hpre => +hhd => hw => er => tb => hfr => her =>
     STM.stm.node_bail(x, meta, extra, nregs, ctx, sbody, fx, nr, nr, next_p, owned, loop_in, False{}, st, L, es, ss, os, p_args,
-      rs_caller, sp, fs, bd, t, eown, hpre, her)
+      rs_caller, sp, fs, bd, t, eown, hpre, her, kb)
 
 def tg1b.case.prj_nat_rem(
   +x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +nregs: Nat, +ctx: Cg.Cg.Ctx, +sbody: Bk.Term,
@@ -509,20 +510,20 @@ def tg1b.case.prj_nat_rem(
   +r: Nat,
   +sub: U32,
   +body: Bk.Term,
-  ih: STM.STM.IH<x, meta, extra, nregs, ctx, sbody, f>
-) -> STM.stm.TaskOk(x, meta, extra, nregs, ctx, sbody, env, scruts, owned, next_p, nr, Cg.Cg.TTask.prj{Cg.Cg.Scrut.nat_rem{r, sub}, body},
+  ih: STM.STM.IH<x, meta, extra, nregs, ctx, sbody, f>,
+  kb: STM.STM.Kit<x, meta, extra, ctx>) -> STM.stm.TaskOk(x, meta, extra, nregs, ctx, sbody, env, scruts, owned, next_p, nr, Cg.Cg.TTask.prj{Cg.Cg.Scrut.nat_rem{r, sub}, body},
     Cg.Cg.tree(1n+f, ctx, env, scruts, owned, next_p, nr, Cg.Cg.TTask.prj{Cg.Cg.Scrut.nat_rem{r, sub}, body})):
-  tg1b.bail_sok(x, meta, extra, nregs, ctx, sbody, fx, env, Con{Cg.Cg.Scrut.nat_rem{r, sub}, scruts}, owned, next_p, nr, Bk.Term.Prj{body}, False{})
+  tg1b.bail_sok(x, meta, extra, nregs, ctx, sbody, fx, env, Con{Cg.Cg.Scrut.nat_rem{r, sub}, scruts}, owned, next_p, nr, Bk.Term.Prj{body}, False{}, kb)
 
 def tg1b.case.prj_unit(
   +x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +nregs: Nat, +ctx: Cg.Cg.Ctx, +sbody: Bk.Term,
   +fx: STM.STM.Fx<x, meta, extra, ctx, sbody>, +f: Nat,
   +env: List<&2, Nat>, +scruts: List<&2, Cg.Cg.Scrut>, +owned: List<&2, Nat>, +next_p: Nat, +nr: Nat,
   +body: Bk.Term,
-  ih: STM.STM.IH<x, meta, extra, nregs, ctx, sbody, f>
-) -> STM.stm.TaskOk(x, meta, extra, nregs, ctx, sbody, env, scruts, owned, next_p, nr, Cg.Cg.TTask.prj{Cg.Cg.Scrut.unit{}, body},
+  ih: STM.STM.IH<x, meta, extra, nregs, ctx, sbody, f>,
+  kb: STM.STM.Kit<x, meta, extra, ctx>) -> STM.stm.TaskOk(x, meta, extra, nregs, ctx, sbody, env, scruts, owned, next_p, nr, Cg.Cg.TTask.prj{Cg.Cg.Scrut.unit{}, body},
     Cg.Cg.tree(1n+f, ctx, env, scruts, owned, next_p, nr, Cg.Cg.TTask.prj{Cg.Cg.Scrut.unit{}, body})):
-  tg1b.bail_sok(x, meta, extra, nregs, ctx, sbody, fx, env, Con{Cg.Cg.Scrut.unit{}, scruts}, owned, next_p, nr, Bk.Term.Prj{body}, False{})
+  tg1b.bail_sok(x, meta, extra, nregs, ctx, sbody, fx, env, Con{Cg.Cg.Scrut.unit{}, scruts}, owned, next_p, nr, Bk.Term.Prj{body}, False{}, kb)
 
 def tg1b.case.prj_word_val(
   +x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +nregs: Nat, +ctx: Cg.Cg.Ctx, +sbody: Bk.Term,
@@ -531,10 +532,10 @@ def tg1b.case.prj_word_val(
   +r: Nat,
   +sh: U32,
   +body: Bk.Term,
-  ih: STM.STM.IH<x, meta, extra, nregs, ctx, sbody, f>
-) -> STM.stm.TaskOk(x, meta, extra, nregs, ctx, sbody, env, scruts, owned, next_p, nr, Cg.Cg.TTask.prj{Cg.Cg.Scrut.word_val{r, sh}, body},
+  ih: STM.STM.IH<x, meta, extra, nregs, ctx, sbody, f>,
+  kb: STM.STM.Kit<x, meta, extra, ctx>) -> STM.stm.TaskOk(x, meta, extra, nregs, ctx, sbody, env, scruts, owned, next_p, nr, Cg.Cg.TTask.prj{Cg.Cg.Scrut.word_val{r, sh}, body},
     Cg.Cg.tree(1n+f, ctx, env, scruts, owned, next_p, nr, Cg.Cg.TTask.prj{Cg.Cg.Scrut.word_val{r, sh}, body})):
-  tg1b.bail_sok(x, meta, extra, nregs, ctx, sbody, fx, env, Con{Cg.Cg.Scrut.word_val{r, sh}, scruts}, owned, next_p, nr, Bk.Term.Prj{body}, False{})
+  tg1b.bail_sok(x, meta, extra, nregs, ctx, sbody, fx, env, Con{Cg.Cg.Scrut.word_val{r, sh}, scruts}, owned, next_p, nr, Bk.Term.Prj{body}, False{}, kb)
 
 # =============================================================================
 # 4. Efq: the node is stuck
@@ -936,16 +937,14 @@ def tg1b.efq_go(
   +eo: {SS.OwnItems.regs(os) == owned : List<&2, Nat>},
   +np: STM.STM.NP<x, meta, nregs, ctx, nr, nr, next_p, loop_in, st, L, es, ss, os, p_args, rs_caller, sp, fs, bd, Bk.Term.Efq{}>,
   +hc: {Bool.not(List.is_empty(&2, Cg.Cg.Scrut, STM.stm.scs(ss))) || Nat.is_lt(next_p, Cg.Cg.ctx.arity(ctx)) == True{} : Bool},
-  hw: STM.stm.W2(Hp.Cx.ds(x), Bk.Term.Efq{}, es, ss, next_p, p_args, sbody, SE.se.ctx.self_k(ctx))
-) -> SS.Exec(x, bd, R.Funcs(extra), Cg.Cg.stuck(Cg.Cg.ctx.arity(ctx), owned), st,
+  hw: STM.stm.W2(Hp.Cx.ds(x), Bk.Term.Efq{}, es, ss, next_p, p_args, sbody, SE.se.ctx.self_k(ctx)),
+  kb: STM.STM.Kit<x, meta, extra, ctx>) -> SS.Exec(x, bd, R.Funcs(extra), Cg.Cg.stuck(Cg.Cg.ctx.arity(ctx), owned), st,
     st2 => ST.TreePost(x, meta, nregs, SE.se.ctx.self_k(ctx), Cg.Cg.ctx.arity(ctx), SE.se.ctx.qmask(ctx), False{}, loop_in,
       st, p_args, rs_caller, sp, fs, bd, st2)):
   match ctx:
     case Cg.Cg.Ctx{+sk, +sat, +smeta, +ar, +qm, +ids, +refs, +rc, +cmeta, +consts, +cg}:
       match fx:
-        case STM.STM.Fx{+fn, +fT, +fo, +hdef, _, _, +kb}:
-          match kb:
-            case STM.STM.Kit{+kf}:
+        case STM.STM.Fx{+fn, +fT, +fo, +hdef, _, _}:
               match np:
                 case STM.STM.NP{+pp, +hss0, _, _, _, _, _}:
                   match pp:
@@ -962,7 +961,7 @@ def tg1b.efq_go(
                           ST.st.pair_elim(SE.IncSS(extra), SE.DecSS(extra) & SE.MakeSS(extra) & SS.CtxOk(x, meta, extra, m, c0),
                             SS.Exec(x, bd, R.Funcs(extra), Cg.Cg.stuck(ar, owned), st,
                               st2 => ST.TreePost(x, meta, nregs, sk, ar, qm, False{}, loop_in, st, p_args, rs_caller, sp, fs, bd, st2)),
-                            kf(st, nregs, L, rs0, sp, fs, hh, hvm), _ => r1 =>
+                            STM.stm.kit.op(x, meta, extra, c0, kb, st, nregs, L, rs0, sp, fs, hh, hvm), _ => r1 =>
                             ST.st.pair_elim(SE.DecSS(extra), SE.MakeSS(extra) & SS.CtxOk(x, meta, extra, m, c0),
                               SS.Exec(x, bd, R.Funcs(extra), Cg.Cg.stuck(ar, owned), st,
                                 st2 => ST.TreePost(x, meta, nregs, sk, ar, qm, False{}, loop_in, st, p_args, rs_caller, sp, fs, bd, st2)),
@@ -977,7 +976,8 @@ def tg1b.efq_go(
 def tg1b.efq_sok(+x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +nregs: Nat, +ctx: Cg.Cg.Ctx, +sbody: Bk.Term,
   +fx: STM.STM.Fx<x, meta, extra, ctx, sbody>,
   +env: List<&2, Nat>, +scruts: List<&2, Cg.Cg.Scrut>, +owned: List<&2, Nat>, +next_p: Nat, +nr: Nat,
-  +hc0: {Bool.not(List.is_empty(&2, Cg.Cg.Scrut, scruts)) || Nat.is_lt(next_p, Cg.Cg.ctx.arity(ctx)) == True{} : Bool}) ->
+  +hc0: {Bool.not(List.is_empty(&2, Cg.Cg.Scrut, scruts)) || Nat.is_lt(next_p, Cg.Cg.ctx.arity(ctx)) == True{} : Bool},
+  kb: STM.STM.Kit<x, meta, extra, ctx>) ->
   STM.stm.SOk(x, meta, extra, nregs, ctx, sbody, env, scruts, owned, next_p, nr, Bk.Term.Efq{},
     Cg.Cg.stuck(Cg.Cg.ctx.arity(ctx), owned), nr, False{}, False{}):
   +st => +L => +es => +ss => +os => +p_args => +rs_caller => +sp => +fs => +bd => +loop_in =>
@@ -987,19 +987,20 @@ def tg1b.efq_sok(+x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +
         {Bool.not(List.is_empty(&2, Cg.Cg.Scrut, _)) || Nat.is_lt(next_p, Cg.Cg.ctx.arity(ctx)) == True{} : Bool}; hc0)
     tg1b.efq_go(x, meta, extra, nregs, ctx, sbody, fx, nr, next_p, owned, loop_in, st, L, es, ss, os, p_args, rs_caller, sp, fs, bd,
       eown, STM.stm.np(x, meta, nregs, ctx, nr, nr, next_p, loop_in, st, L, es, ss, os, p_args, rs_caller, sp, fs, bd, Bk.Term.Efq{}, hpre),
-      hc, hw)
+      hc, hw, kb)
 
 def tg1b.efq_b(+x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +nregs: Nat, +ctx: Cg.Cg.Ctx, +sbody: Bk.Term,
   +fx: STM.STM.Fx<x, meta, extra, ctx, sbody>,
   +env: List<&2, Nat>, +scruts: List<&2, Cg.Cg.Scrut>, +owned: List<&2, Nat>, +next_p: Nat, +nr: Nat,
-  b: Bool, +hb: {Bool.not(List.is_empty(&2, Cg.Cg.Scrut, scruts)) || Nat.is_lt(next_p, Cg.Cg.ctx.arity(ctx)) == b : Bool}) ->
+  b: Bool, +hb: {Bool.not(List.is_empty(&2, Cg.Cg.Scrut, scruts)) || Nat.is_lt(next_p, Cg.Cg.ctx.arity(ctx)) == b : Bool},
+  kb: STM.STM.Kit<x, meta, extra, ctx>) ->
   STM.stm.MOk(x, meta, extra, nregs, ctx, sbody, env, scruts, owned, next_p, nr, Bk.Term.Efq{}, False{},
     Cg.Cg.tbr.bool(b,
       _ => Some{Cg.Cg.Out{Cg.Cg.stuck(Cg.Cg.ctx.arity(ctx), owned), nr, 0, True{}, False{}, False{}, False{}}},
       _ => None{})):
   match b:
     case True{}:
-      tg1b.efq_sok(x, meta, extra, nregs, ctx, sbody, fx, env, scruts, owned, next_p, nr, hb)
+      tg1b.efq_sok(x, meta, extra, nregs, ctx, sbody, fx, env, scruts, owned, next_p, nr, hb, kb)
     case False{}:
       Unit{}
 
@@ -1007,15 +1008,15 @@ def tg1b.case.efq(
   +x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +nregs: Nat, +ctx: Cg.Cg.Ctx, +sbody: Bk.Term,
   +fx: STM.STM.Fx<x, meta, extra, ctx, sbody>, +f: Nat,
   +env: List<&2, Nat>, +scruts: List<&2, Cg.Cg.Scrut>, +owned: List<&2, Nat>, +next_p: Nat, +nr: Nat,
-  ih: STM.STM.IH<x, meta, extra, nregs, ctx, sbody, f>
-) -> STM.stm.TaskOk(x, meta, extra, nregs, ctx, sbody, env, scruts, owned, next_p, nr, Cg.Cg.TTask.tree{Bk.Term.Efq{}},
+  ih: STM.STM.IH<x, meta, extra, nregs, ctx, sbody, f>,
+  kb: STM.STM.Kit<x, meta, extra, ctx>) -> STM.stm.TaskOk(x, meta, extra, nregs, ctx, sbody, env, scruts, owned, next_p, nr, Cg.Cg.TTask.tree{Bk.Term.Efq{}},
     Cg.Cg.tree(1n+f, ctx, env, scruts, owned, next_p, nr, Cg.Cg.TTask.tree{Bk.Term.Efq{}})):
   match scruts:
     case Nil{}:
       tg1b.efq_b(x, meta, extra, nregs, ctx, sbody, fx, env, Nil{}, owned, next_p, nr,
-        Nat.is_lt(next_p, Cg.Cg.ctx.arity(ctx)), {==})
+        Nat.is_lt(next_p, Cg.Cg.ctx.arity(ctx)), {==}, kb)
     case Con{+s, +rest}:
-      tg1b.efq_b(x, meta, extra, nregs, ctx, sbody, fx, env, Con{s, rest}, owned, next_p, nr, True{}, {==})
+      tg1b.efq_b(x, meta, extra, nregs, ctx, sbody, fx, env, Con{s, rest}, owned, next_p, nr, True{}, {==}, kb)
 
 # =============================================================================
 # 5. Lam: the bind child
