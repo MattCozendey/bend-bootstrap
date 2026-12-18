@@ -1813,9 +1813,15 @@ def cg.start.ok(
   rd: {Bk.Book.read(p) == Some{ds} : Maybe<List<&2, Bk.Def>>},
   big: {Nat.is_le(Pg.Program.need(p, i, n), Pg.Program.memory(m)) == True{} : Bool}
 ) -> {Me.Start.ok(CgCells(ds), i, m) == True{} : Bool}:
+  %MeI.so.ok.unf(CgCells(ds), i, m) : {_ == True{} : Bool}
   %Equal.sym(U32, Cr.Wasm.encode.len(Cr.Cir.Cell, CgCells(ds)), Cr.Wasm.encode.len(Cr.Cir.Cell, Mc.Img.cells(ds)), cg.encode_len.eq(ds)) :
     {U32.is_le(Cr.Cir.pages(Cr.Cir.input.at(_)), m) &&
       Me.Start.len(Wa.Wasm.length32(i), _, Cr.Cir.pages(Cr.Cir.input.at(_)), Wa.Wasm.min(m, 65536)) == True{} : Bool}
+  %Equal.sym(Bool,
+    U32.is_le(Cr.Cir.pages(Cr.Cir.input.at(Cr.Wasm.encode.len(Cr.Cir.Cell, Mc.Img.cells(ds)))), m) &&
+      Me.Start.len(Wa.Wasm.length32(i), Cr.Wasm.encode.len(Cr.Cir.Cell, Mc.Img.cells(ds)),
+        Cr.Cir.pages(Cr.Cir.input.at(Cr.Wasm.encode.len(Cr.Cir.Cell, Mc.Img.cells(ds)))), Wa.Wasm.min(m, 65536)),
+    Me.Start.ok(Mc.Img.cells(ds), i, m), MeI.so.ok.unf(Mc.Img.cells(ds), i, m)) : {_ == True{} : Bool}
   Me.start.ok(p, ds, i, m, n, rd, big)
 
 def cg.input.need(
