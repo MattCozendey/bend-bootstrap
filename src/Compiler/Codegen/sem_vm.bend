@@ -4533,13 +4533,27 @@ def vm.strip_sr(+x: Hp.Cx, +m: Cr.Cir.Cells) -> {IP.img.cg.SR(x, m, StripCells(m
 def vm.img_low.of_cg(+x: Hp.Cx, +m: Cr.Cir.Cells, +h: {Hp.ImgOK.cg(x, m) == True{} : Bool}) -> {Hp.ImgOK.low(x, m) == True{} : Bool}:
   IP.img.cg.low_of_cg(x, m, h)
 
+# the empty bodies' facts, as the image facts they reduce to: an induction over the bodies
+# rewrites by these at its base case instead of converting them
+def vm.bodies_nil.hp(+g: Nat, +x: Hp.Cx, +m: Cr.Cir.Cells, +at: U32) ->
+  {Hp.ImgOK.bodies([], g, x, m, at) == Hp.ImgOK.cg(x, m) : Bool}:
+  {==}
+
+def vm.bodies_nil.ss(+g: Nat, +x: Hp.Cx, +meta: Mc.Img.Trie, +m: Cr.Cir.Cells, +at: U32) ->
+  {SS.ImgOK.bodies([], g, x, meta, m, at) == Hp.ImgOK.low(x, m) : Bool}:
+  {==}
+
 def vm.img_bodies.to_strip(dl: List<&2, Bk.Def>, +g: Nat, +x: Hp.Cx, +meta: Mc.Img.Trie, +m: Cr.Cir.Cells, +at: U32,
   +mp: MetaPrimOk(x, meta),
   +h: {SS.ImgOK.bodies(dl, g, x, meta, m, at) == True{} : Bool}) ->
   {Hp.ImgOK.bodies(dl, g, x, StripCells(m), at) == True{} : Bool}:
   match dl:
     case Nil{}:
-      IP.img.cg.cg_of_strip(x, m, StripCells(m), h, vm.strip_sr(x, m))
+      %Equal.sym(Bool, Hp.ImgOK.bodies([], g, x, StripCells(m), at), Hp.ImgOK.cg(x, StripCells(m)), vm.bodies_nil.hp(g, x, StripCells(m), at)) :
+        {_ == True{} : Bool}
+      IP.img.cg.cg_of_strip(x, m, StripCells(m),
+        {(%vm.bodies_nil.ss(g, x, meta, m, at) : {_ == True{} : Bool}; h) : {Hp.ImgOK.low(x, m) == True{} : Bool}},
+        vm.strip_sr(x, m))
     case Con{Bk.Def{_, _, +v, _}, +rest}:
       +p1 = Bool.not(U32.is_zero(at))
       +p2 = U32.is_le(at, Hp.Cx.im(x))
@@ -4560,7 +4574,11 @@ def vm.img_bodies.from_strip(dl: List<&2, Bk.Def>, +g: Nat, +x: Hp.Cx, +meta: Mc
   {SS.ImgOK.bodies(dl, g, x, meta, m, at) == True{} : Bool}:
   match dl:
     case Nil{}:
-      IP.img.cg.low_of_strip(x, m, StripCells(m), h, vm.strip_sr(x, m))
+      %Equal.sym(Bool, SS.ImgOK.bodies([], g, x, meta, m, at), Hp.ImgOK.low(x, m), vm.bodies_nil.ss(g, x, meta, m, at)) :
+        {_ == True{} : Bool}
+      IP.img.cg.low_of_strip(x, m, StripCells(m),
+        {(%vm.bodies_nil.hp(g, x, StripCells(m), at) : {_ == True{} : Bool}; h) : {Hp.ImgOK.cg(x, StripCells(m)) == True{} : Bool}},
+        vm.strip_sr(x, m))
     case Con{Bk.Def{_, _, +v, _}, +rest}:
       +ms = StripCells(m)
       +p1 = Bool.not(U32.is_zero(at))
