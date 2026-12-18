@@ -3148,11 +3148,16 @@ def si.cg.pair_meta(+x: Hp.Cx, +meta: Mc.Img.Trie, +meta0: Mc.Img.Trie, +m0: Cr.
   +n2 = Nat.sub(U32.to_nat(Hp.Cx.im(x)), 307n)
   +hi1 : N.Le(283n, 1n+U32.to_nat(Hp.Cx.im(x))) =
     N.le_trans(283n, 307n, 1n+U32.to_nat(Hp.Cx.im(x)), Unit{}, N.le_succ(307n, U32.to_nat(Hp.Cx.im(x)), h307))
+  +hc = {(%IP.img.cg.Pair.eq(False{}, x, meta0, m0, m) : {_ == True{} : Bool}; h) :
+    {Hp.ImgOK.snap.go(282n, 1, False{}, x, meta0, m0, m) && Hp.ImgOK.snap.go(n2, Mc.I.book(), False{}, x, meta0, m0, m) == True{} : Bool}}
+  %Equal.sym(Bool, IP.img.cg.Pair(True{}, x, meta, m0, m),
+    Hp.ImgOK.snap.go(282n, 1, True{}, x, meta, m0, m) && Hp.ImgOK.snap.go(n2, Mc.I.book(), True{}, x, meta, m0, m),
+    IP.img.cg.Pair.eq(True{}, x, meta, m0, m)) : {_ == True{} : Bool}
   K.bool.and_i(Hp.ImgOK.snap.go(282n, 1, True{}, x, meta, m0, m), Hp.ImgOK.snap.go(n2, Mc.I.book(), True{}, x, meta, m0, m),
     si.cg.go_meta(282n, 1, x, meta, meta0, m0, m, rm, Unit{}, hi1,
-      K.bool.and_l(Hp.ImgOK.snap.go(282n, 1, False{}, x, meta0, m0, m), Hp.ImgOK.snap.go(n2, Mc.I.book(), False{}, x, meta0, m0, m), h)),
+      K.bool.and_l(Hp.ImgOK.snap.go(282n, 1, False{}, x, meta0, m0, m), Hp.ImgOK.snap.go(n2, Mc.I.book(), False{}, x, meta0, m0, m), hc)),
     si.cg.go_meta(n2, Mc.I.book(), x, meta, meta0, m0, m, rm, Unit{}, IP.img.cg.book_hi(x, h307),
-      K.bool.and_r(Hp.ImgOK.snap.go(282n, 1, False{}, x, meta0, m0, m), Hp.ImgOK.snap.go(n2, Mc.I.book(), False{}, x, meta0, m0, m), h)))
+      K.bool.and_r(Hp.ImgOK.snap.go(282n, 1, False{}, x, meta0, m0, m), Hp.ImgOK.snap.go(n2, Mc.I.book(), False{}, x, meta0, m0, m), hc)))
 
 # low, and the Ref cells' meta (CgMeta), give cg
 def si.cg.of_rm(+x: Hp.Cx, +m: Cr.Cir.Cells,
@@ -3163,8 +3168,10 @@ def si.cg.of_rm(+x: Hp.Cx, +m: Cr.Cir.Cells,
   +p2 = VM.TblF3Low(25n, Mc.I.table(), m)
   +p3 = VM.RefMetaOk.go(Hp.Cx.img(x), x, Hp.CgMeta(Hp.Cx.ds(x)), m, 0n)
   +h307 = IP.img.u32.le_le(307, Hp.Cx.im(x), K.bool.and_l(p1, p2, K.bool.and_l(p1 && p2, p3, rm2)))
+  %Equal.sym(Bool, Hp.ImgOK.cg(x, m), IP.img.cg.Pair(True{}, x, Hp.CgMeta(Hp.Cx.ds(x)), Hp.ImgOK.img0(x), m), IP.img.cg.cg.eq(x, m)) :
+    {_ == True{} : Bool}
   si.cg.pair_meta(x, Hp.CgMeta(Hp.Cx.ds(x)), Mc.Img.Trie.none{}, Hp.ImgOK.img0(x), m,
-    rm, h307, hl)
+    rm, h307, {(%IP.img.cg.low.eq(x, m) : {_ == True{} : Bool}; hl) : {IP.img.cg.Pair(False{}, x, Mc.Img.Trie.none{}, Hp.ImgOK.img0(x), m) == True{} : Bool}})
 
 # Theorem 1a: SS.ImgOK at initial load of SI.cells_of(ds, meta)
 def SI.img_ok.start(
