@@ -123,19 +123,20 @@ def Book.rank (bk : Book) : Array Nat :=
   ((List.range size.size).toArray.qsort fun a b => size[a]! > size[b]!).zipIdx.foldl
     (fun r (i, j) => r.set! i j) (Array.replicate size.size 0)
 
--- the k-th of n shards: the defs ranked by size, dealt out in turn, so that each shard gets as
--- much work; label gives a def's task priority and the words of its lines
-def Book.shard (bk : Book) (n k : Nat) (label : Nat → Task.Priority × String) :
-    Nat → Option (Task.Priority × String) :=
-  let rank := Book.rank bk
-  fun i => if rank[i]! % n == k then some (label i) else none
+-- the k-th of n shards: the defs dealt out in turn by their rank (Book.rank: by size, so that
+-- each shard gets as much work); label gives a def's task priority and the words of its lines.
+-- The rank is an argument, computed once: Lean compiles a def that gives a function as one
+-- function of all its arguments, so a rank computed inside would be computed at each def
+def Book.shard (rank : Array Nat) (n k : Nat) (label : Nat → Task.Priority × String)
+    (i : Nat) : Option (Task.Priority × String) :=
+  if rank[i]! % n == k then some (label i) else none
 
--- n shards (n > 0) all find no failure exactly when Book.check accepts the book: so n
--- processes, one shard each, are Book.check
-theorem checkAll_shards (bk : Book) (n : Nat) (label : Nat → Task.Priority × String)
-    (hn : 0 < n) :
-    (∀ k < n, Book.checkAll bk (Book.shard bk n k label) = []) ↔ Book.check bk = .ok () := by
-  rw [← checkAll_cover bk ((List.range n).map fun k => Book.shard bk n k label)]
+-- n shards (n > 0) of one rank all find no failure exactly when Book.check accepts the book: so
+-- n processes, one shard each, are Book.check
+theorem checkAll_shards (bk : Book) (rank : Array Nat) (n : Nat)
+    (label : Nat → Task.Priority × String) (hn : 0 < n) :
+    (∀ k < n, Book.checkAll bk (Book.shard rank n k label) = []) ↔ Book.check bk = .ok () := by
+  rw [← checkAll_cover bk ((List.range n).map fun k => Book.shard rank n k label)]
   · constructor
     · intro h p hp
       simp only [List.mem_map, List.mem_range] at hp
@@ -144,6 +145,6 @@ theorem checkAll_shards (bk : Book) (n : Nat) (label : Nat → Task.Priority × 
     · intro h k hk
       exact h _ (List.mem_map.2 ⟨k, List.mem_range.2 hk, rfl⟩)
   · intro i
-    refine ⟨Book.shard bk n ((Book.rank bk)[i]! % n) label,
+    refine ⟨Book.shard rank n (rank[i]! % n) label,
       List.mem_map.2 ⟨_, List.mem_range.2 (Nat.mod_lt _ hn), rfl⟩, ?_⟩
     simp [Book.shard]

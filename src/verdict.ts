@@ -22,7 +22,7 @@
 
 import { createHash } from "node:crypto";
 import {
-  appendFileSync,
+  createWriteStream,
   existsSync,
   globSync,
   mkdirSync,
@@ -94,6 +94,14 @@ const getStatus = (log: string, now: number, since: number): string => {
   );
 };
 
+// a log written through a buffer: a write per line to a Windows file takes ~5 ms, and while it
+// runs, the pipe fills, so bend2 and the kernel wait for the logger (measured: it set a floor of
+// ~6 ms per def)
+const openLog = (file: string) => createWriteStream(file, { flags: "a" });
+
+const closeLog = (log: ReturnType<typeof openLog>) =>
+  new Promise<void>((done) => log.end(() => done()));
+
 // a hash of a file's bytes
 const getFileHash = (file: string): string =>
   createHash("sha256").update(readFileSync(file)).digest("hex");
@@ -157,11 +165,15 @@ const lowerBook = async (book: string, log: string): Promise<boolean> => {
     () => console.log(getLowerStatus(readFileSync(log, "utf8"), Date.now(), since)),
     STATUS_MS,
   );
+  const out = openLog(log);
   for await (const line of getLines(child.stderr)) {
-    appendFileSync(log, `${Date.now()} ${line}\n`);
-    if (!line.startsWith("bend2 ")) console.error(line);
+    // progress.ts stamps its own lines in bend2's process, so their times are bend2's
+    const own = /^\d+ bend2 /.test(line);
+    out.write(own ? `${line}\n` : `${Date.now()} ${line}\n`);
+    if (!own) console.error(line);
   }
   const code = await child.exited;
+  await closeLog(out);
   clearInterval(timer);
   console.log(getLowerStatus(readFileSync(log, "utf8"), Date.now(), since));
   console.log(`[${getClock(Date.now() - since)}] bend -o ended (${code})`);
@@ -179,6 +191,8 @@ const checkBook = async (book: string, log: string, keys: string): Promise<boole
     () => console.log(getStatus(readFileSync(log, "utf8"), Date.now(), since)),
     STATUS_MS,
   );
+  const out = openLog(log);
+  const passed = openLog(keys);
   const shards = await Promise.all(
     [...Array(SHARDS).keys()].map(async (k) => {
       // every variable set here, so that none comes from the caller's environment
@@ -191,29 +205,31 @@ const checkBook = async (book: string, log: string, keys: string): Promise<boole
       for await (const line of getLines(child.stderr)) {
         const [kind, , key, name, ...why] = line.split(" ");
         if (["plan", "start", "ok", "fail"].includes(kind ?? "")) {
-          appendFileSync(log, `${Date.now()} ${line}\n`);
+          out.write(`${Date.now()} ${line}\n`);
         } else {
           console.error(line);
         }
-        if (kind === "ok") appendFileSync(keys, `${key}\n`);
+        if (kind === "ok") passed.write(`${key}\n`);
         if (kind === "fail") {
           console.log(`FAIL ${name}:\n${why.join(" ").replaceAll("\\n", "\n")}\n`);
         }
       }
       const code = await child.exited;
-      const out = await said;
-      process.stdout.write(out);
-      return { k, code, signal: child.signalCode, out };
+      const text = await said;
+      process.stdout.write(text);
+      return { k, code, signal: child.signalCode, text };
     }),
   );
+  await closeLog(out);
+  await closeLog(passed);
   clearInterval(timer);
   console.log(getStatus(readFileSync(log, "utf8"), Date.now(), since));
   const ran = shards.every(({ code, signal }) => code === 0 && signal === null);
   if (!FRESH || !ran) return ran;
   // checkAll_shards: each shard k of the same n accepts, all on the same book text (one hash h,
   // and the file unchanged since its translation)
-  const hashes = shards.map(({ k, out }) =>
-    out.match(new RegExp(`^SHARD ${k}/${SHARDS} BOOK (\\d+): ALL DEFS OF THE SHARD CHECK$`, "m"))?.[1],
+  const hashes = shards.map(({ k, text }) =>
+    text.match(new RegExp(`^SHARD ${k}/${SHARDS} BOOK (\\d+): ALL DEFS OF THE SHARD CHECK$`, "m"))?.[1],
   );
   return hashes.every((h) => h !== undefined && h === hashes[0]) && getFileHash(book) === bytes;
 };

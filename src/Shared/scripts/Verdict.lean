@@ -168,7 +168,9 @@ def verdict : IO Unit := do
     | some p => if ← System.FilePath.pathExists p then
         pure (Std.HashSet.ofList (← IO.FS.lines p).toList) else pure {}
     | none => pure {}
-  let shard := Book.shard bk n k fun i => (defs[i]!.priority, s!"{i} {ks[i]!} {defs[i]!.k}")
+  -- every shard of every process deals out by this one rank (checkAll_shards)
+  let rank := Book.rank bk
+  let shard := Book.shard rank n k fun i => (defs[i]!.priority, s!"{i} {ks[i]!} {defs[i]!.k}")
   -- a fresh run checks exactly its shard: checkAll_shards is about Book.shard itself
   let plan := if fresh then shard
     else fun i => if cached.contains (toString ks[i]!) then none else shard i

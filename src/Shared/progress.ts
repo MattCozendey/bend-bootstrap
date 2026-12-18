@@ -1,5 +1,5 @@
 // progress.ts ARGS…: bend2's CLI (`bend ARGS…`), saying on stderr what it does, which bend2 does
-// not: `bend2 load FILE` when it reads a file, `bend2 def I N NAME` when it starts to check the
+// not, each line after the time in ms: `bend2 load FILE` when it reads a file, `bend2 def I N NAME` when it starts to check the
 // I-th of the book's N entries, then, translating the book to BendTT, `bend2 pass` when a pass
 // starts and `bend2 tt NAME` when a def of the book has gone out. With CENSUS=1 it also counts
 // each unfolding of a def, over the whole run, and every CENSUS_EVERY unfoldings and at the end
@@ -62,7 +62,8 @@ const getPatched = (file: string): string =>
 
 // side effects
 
-const hook: Hook = (...words) => console.error(["bend2", ...words].join(" "));
+// each line stamped here, in bend2's process, so that a slow reader can't skew its times
+const hook: Hook = (...words) => console.error([Date.now(), "bend2", ...words].join(" "));
 Object.assign(globalThis, { BEND_PROGRESS: hook });
 if (process.env.CENSUS === "1") {
   // counts in place: a census adds one map update per unfolding, so it stays cheap
