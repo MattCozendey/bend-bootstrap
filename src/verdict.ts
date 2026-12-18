@@ -102,13 +102,20 @@ const getLowerStatus = (log: string, now: number, since: number): string => {
     .slice(0, SHOWN)
     .map(({ name, ms }) => `${name} ${getClock(ms)}`)
     .join(", ");
+  const passes = events.filter(({ words }) => words[1] === "pass");
+  const out = events.filter(
+    ({ at, words }) => words[1] === "tt" && at >= (passes.at(-1)?.at ?? Infinity),
+  ).length;
   const doing =
     last === undefined
       ? "runs (it says nothing on its own)"
       : last.words[1] === "load"
         ? `loads file ${events.length}, ${last.words[2]?.replace(/^.*[\\/]/, "")}`
-        : `checks ${Number(last.words[2]) + 1}/${last.words[3]} ${last.words[4]} for ` +
-          getClock(now - last.at);
+        : last.words[1] === "def"
+          ? `checks ${Number(last.words[2]) + 1}/${last.words[3]} ${last.words[4]} for ` +
+            getClock(now - last.at)
+          : `translates to BendTT, pass ${passes.length}: ${out}/${defs.at(-1)?.words[3] ?? "?"} ` +
+            `defs out, the last ${last.words[2] ?? "(none yet)"} ${getClock(now - last.at)} ago`;
   return `[${getClock(now - since)}] bend2 ${doing}${slowest === "" ? "" : `; slowest: ${slowest}`}`;
 };
 

@@ -1,8 +1,9 @@
 // progress.ts ARGS…: bend2's CLI (`bend ARGS…`), saying on stderr what it does, which bend2 does
-// not: `bend2 load FILE` when it reads a file, and `bend2 def I N NAME` when it starts to check the
-// I-th of the book's N entries. It patches bend2's sources as Bun loads them, as
-// bend/tools/bend-cache does (AGENTS.md 2.4.2: the submodule stays as it is), and stops when a
-// patch no longer matches exactly once. Its output comes from a patched bend2, so it is not
+// not: `bend2 load FILE` when it reads a file, `bend2 def I N NAME` when it starts to check the
+// I-th of the book's N entries, then, translating the book to BendTT, `bend2 pass` when a pass
+// starts and `bend2 tt NAME` when a def of the book has gone out. It patches bend2's sources as
+// Bun loads them, as bend/tools/bend-cache does (AGENTS.md 2.4.2: the submodule stays as it is),
+// and stops when a patch no longer matches exactly once. Its output comes from a patched bend2, so it is not
 // `bend -o` (AGENTS.md 3.7.3): src/verdict.ts uses it only for a forecast.
 //
 //   bun src/Shared/progress.ts src/main.bend -o main.bendtt
@@ -35,6 +36,10 @@ const PATCHES: Record<string, ReadonlyArray<readonly [string, string]>> = {
     ],
   ],
   "main.ts": [["if (import.meta.main", " || (globalThis as any).BEND_PROGRESS !== undefined"]],
+  "safe.ts": [
+    ["const g0 = groups.size;", "(globalThis as any).BEND_PROGRESS?.('pass');"],
+    ["roots.push([k, ...root_emit(e, k)]);", "(globalThis as any).BEND_PROGRESS?.('tt', k);"],
+  ],
 };
 
 // functions
@@ -55,7 +60,7 @@ Object.assign(globalThis, { BEND_PROGRESS: hook });
 Bun.plugin({
   name: "bend2-progress",
   setup: (build) => {
-    build.onLoad({ filter: /[\\/]bend2[\\/](bend|main)\.ts$/ }, ({ path }) => ({
+    build.onLoad({ filter: /[\\/]bend2[\\/](bend|main|safe)\.ts$/ }, ({ path }) => ({
       contents: getPatched(path.replace(/^.*[\\/]/, "")),
       loader: "ts",
     }));
