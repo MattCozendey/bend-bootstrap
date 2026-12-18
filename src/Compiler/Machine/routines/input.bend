@@ -462,21 +462,32 @@ def in.shl4_top_eq(+a: U32, +b: U32, +eshl: {b == U32.shln(a, 4n) : U32}, +ea: {
 def in.val_top() -> {U32.to_nat(4294967280) == N.D(4n, U32.to_nat(268435455)) : Nat}:
   in.shl4_top_eq(268435455, 4294967280, {==}, in.val_2p28m1())
 
+# I.Start unfolded at abstract cells (on the image's cells a conversion would
+# count them)
+def in.start.unf(+cells: List<&2, Cr.Cir.Cell>, +i: List<&2, Word(8n)>, +m: U32, +k: U32, +len: U32, +pg: U32, +lim: U32,
+  +first: U32, +h: {I.Start(cells, i, m, k, len, pg, lim, first) == True{} : Bool}) ->
+  {U32.is_eq(k, Cr.Wasm.encode.len(Cr.Cir.Cell, cells)) &&
+    U32.is_le(Cr.Cir.pages(Cr.Cir.input.at(k)), m) && U32.is_eq(lim, Wa.Wasm.min(m, 65536)) &&
+    I.Mb.is(Wa.Wasm.length32(i), len) && I.Mb.is(Cr.Cir.alloc.pages(k, len, Cr.Cir.pages(Cr.Cir.input.at(k)), lim), pg) &&
+    U32.is_eq(first, Cr.Cir.first(k, U32.add(Cr.Cir.input.at(k), len))) == True{} : Bool}:
+  h
+
 def in.start_first_bounds(+p: List<&2, Word(8n)>, +ds: List<&2, Bk.Def>, +i: List<&2, Word(8n)>, +m: U32, +k: U32,
   +len: U32, +pg: U32, +lim: U32, +first: U32,
   +rd: {Bk.Book.read(p) == Some{ds} : Maybe<List<&2, Bk.Def>>},
   +small: {Mc.Img.small(p, 0) == True{} : Bool},
   +s: {I.Start(Mc.Img.cells(ds), i, m, k, len, pg, lim, first) == True{} : Bool}) ->
   {U32.is_lt(k, first) == True{} : Bool} & {U32.is_le(first, 268435456) == True{} : Bool}:
+  +su = in.start.unf(Mc.Img.cells(ds), i, m, k, len, pg, lim, first, s)
   +s1 = K.bool.and_l(U32.is_eq(k, Cr.Wasm.encode.len(Cr.Cir.Cell, Mc.Img.cells(ds))) &&
     U32.is_le(Cr.Cir.pages(Cr.Cir.input.at(k)), m) && U32.is_eq(lim, Wa.Wasm.min(m, 65536)) &&
     I.Mb.is(Wa.Wasm.length32(i), len) && I.Mb.is(Cr.Cir.alloc.pages(k, len, Cr.Cir.pages(Cr.Cir.input.at(k)), lim), pg),
-    U32.is_eq(first, Cr.Cir.first(k, U32.add(Cr.Cir.input.at(k), len))), s)
+    U32.is_eq(first, Cr.Cir.first(k, U32.add(Cr.Cir.input.at(k), len))), su)
   +efirst = in.u32_is_eq_ok(first, Cr.Cir.first(k, U32.add(Cr.Cir.input.at(k), len)),
     K.bool.and_r(U32.is_eq(k, Cr.Wasm.encode.len(Cr.Cir.Cell, Mc.Img.cells(ds))) &&
       U32.is_le(Cr.Cir.pages(Cr.Cir.input.at(k)), m) && U32.is_eq(lim, Wa.Wasm.min(m, 65536)) &&
       I.Mb.is(Wa.Wasm.length32(i), len) && I.Mb.is(Cr.Cir.alloc.pages(k, len, Cr.Cir.pages(Cr.Cir.input.at(k)), lim), pg),
-      U32.is_eq(first, Cr.Cir.first(k, U32.add(Cr.Cir.input.at(k), len))), s))
+      U32.is_eq(first, Cr.Cir.first(k, U32.add(Cr.Cir.input.at(k), len))), su))
   +hap = K.bool.and_r(U32.is_eq(k, Cr.Wasm.encode.len(Cr.Cir.Cell, Mc.Img.cells(ds))) &&
     U32.is_le(Cr.Cir.pages(Cr.Cir.input.at(k)), m) && U32.is_eq(lim, Wa.Wasm.min(m, 65536)) &&
     I.Mb.is(Wa.Wasm.length32(i), len), I.Mb.is(Cr.Cir.alloc.pages(k, len, Cr.Cir.pages(Cr.Cir.input.at(k)), lim), pg), s1)
@@ -4154,10 +4165,11 @@ def in.input_spec.go(+funcs: List<&2, Cr.Cir.Func>, +ds: List<&2, Bk.Def>, +i: L
     st => {R.MInv(I.Cx.of(ds, k, first), R.Mode0(st), A.AS{False{}, Pg.Program.start(i), []}) &&
       Nat.is_eq(R.Stat(R.Mode0(st)), 0n) && U32.is_zero(Lg.St.free(st)) == True{} : Bool},
     Lg.No):
+  +su = in.start.unf(Mc.Img.cells(ds), i, m, k, len, pg, lim, first, s)
   +s1 = K.bool.and_l(U32.is_eq(k, Cr.Wasm.encode.len(Cr.Cir.Cell, Mc.Img.cells(ds))) &&
     U32.is_le(Cr.Cir.pages(Cr.Cir.input.at(k)), m) && U32.is_eq(lim, Wa.Wasm.min(m, 65536)) &&
     I.Mb.is(Wa.Wasm.length32(i), len) && I.Mb.is(Cr.Cir.alloc.pages(k, len, Cr.Cir.pages(Cr.Cir.input.at(k)), lim), pg),
-    U32.is_eq(first, Cr.Cir.first(k, U32.add(Cr.Cir.input.at(k), len))), s)
+    U32.is_eq(first, Cr.Cir.first(k, U32.add(Cr.Cir.input.at(k), len))), su)
   +s2 = K.bool.and_l(U32.is_eq(k, Cr.Wasm.encode.len(Cr.Cir.Cell, Mc.Img.cells(ds))) &&
     U32.is_le(Cr.Cir.pages(Cr.Cir.input.at(k)), m) && U32.is_eq(lim, Wa.Wasm.min(m, 65536)) &&
     I.Mb.is(Wa.Wasm.length32(i), len), I.Mb.is(Cr.Cir.alloc.pages(k, len, Cr.Cir.pages(Cr.Cir.input.at(k)), lim), pg), s1)
