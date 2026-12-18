@@ -875,7 +875,7 @@ def sx2.ref.f(
     case False{}:
       Unit{}
     case True{}:
-      +st => +L => +es => +os => +p_args => +rs_caller => +sp => +fs => +bd => +loop_in => +he => +ho => +hpre => tb => her => hroot =>
+      +st => +L => +es => +os => +p_args => +rs_caller => +sp => +fs => +bd => +loop_in => hfr => +he => +ho => +hpre => tb => her => hroot =>
         sx2.ref.f.go(x, meta, extra, nregs, m0, ctx, owned, nr, rk, dst, st, L, es, os, p_args, rs_caller, sp, fs, bd, loop_in,
           hb, ho, hpre, tb, kit(1n+Nat.add(List.length(&2, SS.OwnItem, os), Cg.Cg.ctx.arity(ctx))))
 

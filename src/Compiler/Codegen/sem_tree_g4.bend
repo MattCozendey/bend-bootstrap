@@ -421,6 +421,7 @@ def tg4.tail.run(
   +hn: {SG.tg5.Ef(t, List.length(&2, STM.STM.Sc, ss)) == False{} : Bool},
   tb: SS.TermBound(Hp.Cx.ds(x), SS.CallTerm(SE.se.ctx.self_k(ctx), p_args), bd),
   hro: SX.sx.ER(es, st, SX.sx.Roots(st, os, p_args, rs_caller), x, meta),
+  hfr: SS.FRoom(x, rs_caller, fs, bd),
   her: SS.ERoom(L, t, bd)
 ) -> SS.Exec(x, bd, R.Funcs(extra), s, st,
     st2 => ST.TreePost(x, meta, nregs, SE.se.ctx.self_k(ctx), Cg.Cg.ctx.arity(ctx), SE.se.ctx.qmask(ctx), ul, loop_in, st, p_args, rs_caller, sp, fs, bd, st2)):
@@ -482,7 +483,7 @@ def tg4.tail.run(
     st2 => ST.TreePost(x, meta, nregs, SE.se.ctx.self_k(ctx), Cg.Cg.ctx.arity(ctx), SE.se.ctx.qmask(ctx), ul, loop_in, st, p_args, rs_caller, sp, fs, bd, st2)), tbA => tbR =>
     tg4.tail.fin(x, meta, extra, nregs, ctx, s, 1n+nr, nr, cf, ul, loop_in, st, os, p_args, rs_caller, sp, fs, tgt, bd, tbR,
       tg4.w2steps(ds, sk, n, T, sbody, o, p_args, t, es, ss, next_p, bd, hdef, hv, ea, edrop, ew, hn, hw, tbA),
-      tbT => eok(st, L, es, os, p_args, rs_caller, sp, fs, bd, loop_in, ee, eo, hpre1, tbT, her, hro)))
+      tbT => eok(st, L, es, os, p_args, rs_caller, sp, fs, bd, loop_in, hfr, ee, eo, hpre1, tbT, her, hro)))
 
 def tg4.tail.so(
   +x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +nregs: Nat, +ctx: Cg.Cg.Ctx, +sbody: Bk.Term,
@@ -499,7 +500,7 @@ def tg4.tail.so(
   +st => +L => +es => +ss => +os => +p_args => +rs_caller => +sp => +fs => +bd => +loop_in =>
     +ee => +esc => +eo => +hpre => +hhd => hw => hro => tb => hfr => her =>
     tg4.tail.run(x, meta, extra, nregs, ctx, sbody, n, T, o, hdef, kb, env, owned, next_p, nr, t, hwl, s, mr, dp, cf, ue, ul, hnt, heq, hc, st, L, es, ss, os, p_args, rs_caller, sp, fs, bd, loop_in, ee, esc, eo, hpre,
-      hw, hnef(List.length(&2, STM.STM.Sc, ss)), tb, hro, her)
+      hw, hnef(List.length(&2, STM.STM.Sc, ss)), tb, hro, hfr, her)
 
 def tg4.tail.scr(
   +x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +nregs: Nat, +ctx: Cg.Cg.Ctx, +sbody: Bk.Term,

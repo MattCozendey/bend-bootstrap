@@ -564,7 +564,7 @@ def sxa.go2(+x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +nregs
     SE.DstFresh(Cg.Cg.ctx.arity(ctx), 1n+nr, nr, es, os), SE.ExprNamesOk(Hp.Cx.ks(x), t), SS.LiveVarsOk(es, t, 0n), hvp, herTa)
   XR.xr.seq.gs(cf1, x, meta, extra, nregs, SE.se.ctx.self_k(ctx), Cg.Cg.ctx.arity(ctx), 1n+nr, nr, loop_in, st, os, p_args, rs_caller, sp, fs, El.Term.subst(t, SS.EnvItems.terms(es), 0n), bd, SX.sx.args.kr(rest), s1, s2,
     st2 => SX.sx.ArgsPost(x, meta, nregs, SE.se.ctx.self_k(ctx), Cg.Cg.ctx.arity(ctx), nr, Con{nr, rs2}, cf1 || cf2, loop_in, st, os, p_args, rs_caller, sp, fs, SS.EnvItems.terms(es), Con{Cg.Cg.Arg{q, t}, rest}, bd, st2), harn,
-    ih1(st, L, es, os, p_args, rs_caller, sp, fs, SS.BdShrink(bd, SX.sx.args.kr(rest)), loop_in, he, ho, hvpS, MM.mr.tb.shrink(Hp.Cx.ds(x), El.Term.subst(t, SS.EnvItems.terms(es), 0n), bd, SX.sx.args.kr(rest), tbt), herTb, hrA),
+    ih1(st, L, es, os, p_args, rs_caller, sp, fs, SS.BdShrink(bd, SX.sx.args.kr(rest)), loop_in, Unit{}, he, ho, hvpS, MM.mr.tb.shrink(Hp.Cx.ds(x), El.Term.subst(t, SS.EnvItems.terms(es), 0n), bd, SX.sx.args.kr(rest), tbt), herTb, hrA),
     +st1 => hfa01 => of0 => sxa.k0(x, meta, extra, nregs, m0, ctx, env, owned, nr, q, hq, t, rest, mr1, cf1, s2, rs2, nr2, mr2, dp2, cf2, hnt2, ih2, st, L, es, os, p_args, rs_caller, sp, fs, bd, loop_in, he, ho, hpre, hm1, tbr, her2, hrB, st1, hfa01, of0),
     sxa.fl(cf1, x, meta, nregs, ctx, nr, loop_in, st, os, p_args, rs_caller, sp, fs, es, q, hq, t, rest, rs2, cf2, bd))
 
