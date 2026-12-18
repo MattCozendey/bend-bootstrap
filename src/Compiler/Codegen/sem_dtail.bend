@@ -1392,7 +1392,7 @@ def dt.callee.pk(+x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +
     {List.get(&2, Cr.Cir.Func, R.Funcs(extra), U32.to_nat(U32.add(7, Cg.Cg.info.id(info)))) == Some{fn} : Maybe<&2, Cr.Cir.Func>} &
     SS.FuncOk(x, meta, extra, fn, hk, Cg.Cg.info.arity(info), Cg.Cg.info.qmask(info)) &
     (&v:Bk.Term -> Pr.HasDef(Hp.Cx.ds(x), hk, v) &
-      {Cg.Cg.sig.go(v, 0n, 0n, 0) == Cg.Cg.SigRes.ok{Cg.Cg.info.arity(info), Cg.Cg.info.qmask(info)} : Cg.Cg.SigRes}),
+      ({Cg.Cg.sig.go(v, 0n, 0n, 0) == Cg.Cg.SigRes.ok{Cg.Cg.info.arity(info), Cg.Cg.info.qmask(info)} : Cg.Cg.SigRes} & {Cg.Cg.takes_term(v) == True{} : Bool})),
   -G: Type,
   k: @+fnregs:Nat -> @+fbody:Cr.Cir.Stmt ->
     @+hget:{List.get(&2, Cr.Cir.Func, R.Funcs(extra), U32.to_nat(U32.add(7, cid))) ==
