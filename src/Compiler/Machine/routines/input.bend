@@ -759,14 +759,23 @@ def in.free_list_zero(n: Nat, +m: Cr.Cir.Cells) -> {Hp.Free.list(n, m, 0) == Som
     case 1n+_:
       {==}
 
-def in.start_H0.go(+ds: List<&2, Bk.Def>, +i: List<&2, Word(8n)>, +k: U32, +pg: U32, +lim: U32, +first: U32,
-  +himg: {Hp.ImgOK(I.Cx.of(ds, k, first), Lg.St.cells(I.St0(Mc.Mach.regs(), Mc.Img.cells(ds), first, k, pg, lim, i))) == True{} : Bool},
+# the start state over an abstract memory (I.St0 loads the image's cells; a
+# conversion over the loaded memory would rebuild it)
+def in.St0m(+regs: Nat, mem: Cr.Cir.Cells, +first: U32, +k: U32, +p: U32, +lim: U32, i: List<&2, Word(8n)>) -> Cr.Cir.State:
+  Cr.Cir.State{List.replicate(U32, regs, 0), mem, 0, first, first, k, p, lim, i, Nil{}, 0}
+
+def in.St0m.eq(+regs: Nat, +cells: List<&2, Cr.Cir.Cell>, +first: U32, +k: U32, +p: U32, +lim: U32, +i: List<&2, Word(8n)>) ->
+  {I.St0(regs, cells, first, k, p, lim, i) == in.St0m(regs, Cr.Cir.load(cells, 1, Cr.Cir.Cells.none{}), first, k, p, lim, i) : Cr.Cir.State}:
+  {==}
+
+def in.start_H0.gen(+ds: List<&2, Bk.Def>, +i: List<&2, Word(8n)>, +k: U32, +pg: U32, +lim: U32, +first: U32, +mem: Cr.Cir.Cells,
+  +himg: {Hp.ImgOK(I.Cx.of(ds, k, first), mem) == True{} : Bool},
   hfb: {U32.is_lt(k, first) == True{} : Bool} & {U32.is_le(first, 268435456) == True{} : Bool}) ->
-  {Hp.H(I.Cx.of(ds, k, first), I.St0(Mc.Mach.regs(), Mc.Img.cells(ds), first, k, pg, lim, i), [], [], [], []) == True{} : Bool}:
+  {Hp.H(I.Cx.of(ds, k, first), in.St0m(Mc.Mach.regs(), mem, first, k, pg, lim, i), [], [], [], []) == True{} : Bool}:
   match hfb:
     case (+hkf, +hf28):
       +x = I.Cx.of(ds, k, first)
-      +st0 = I.St0(Mc.Mach.regs(), Mc.Img.cells(ds), first, k, pg, lim, i)
+      +st0 = in.St0m(Mc.Mach.regs(), mem, first, k, pg, lim, i)
       +hfr = in.free_list_zero(U32.to_nat(first), Lg.St.cells(st0))
       +esub = in.nat_sub_self(U32.to_nat(first))
       +hpart = {(
@@ -795,6 +804,16 @@ def in.start_H0.go(+ds: List<&2, Bk.Def>, +i: List<&2, Word(8n)>, +k: U32, +pg: 
       %Equal.sym(Bool, Hp.Fix(x, st0), True{}, hfix) :
         {(_ && True{} && True{} && True{} && True{} && True{} && True{}) == True{} : Bool}
       {==}
+
+def in.start_H0.go(+ds: List<&2, Bk.Def>, +i: List<&2, Word(8n)>, +k: U32, +pg: U32, +lim: U32, +first: U32,
+  +himg: {Hp.ImgOK(I.Cx.of(ds, k, first), Cr.Cir.load(Mc.Img.cells(ds), 1, Cr.Cir.Cells.none{})) == True{} : Bool},
+  hfb: {U32.is_lt(k, first) == True{} : Bool} & {U32.is_le(first, 268435456) == True{} : Bool}) ->
+  {Hp.H(I.Cx.of(ds, k, first), I.St0(Mc.Mach.regs(), Mc.Img.cells(ds), first, k, pg, lim, i), [], [], [], []) == True{} : Bool}:
+  +mem = Cr.Cir.load(Mc.Img.cells(ds), 1, Cr.Cir.Cells.none{})
+  +e0 = in.St0m.eq(Mc.Mach.regs(), Mc.Img.cells(ds), first, k, pg, lim, i)
+  %Equal.sym(Cr.Cir.State, I.St0(Mc.Mach.regs(), Mc.Img.cells(ds), first, k, pg, lim, i), in.St0m(Mc.Mach.regs(), mem, first, k, pg, lim, i), e0) :
+    {Hp.H(I.Cx.of(ds, k, first), _, [], [], [], []) == True{} : Bool}
+  in.start_H0.gen(ds, i, k, pg, lim, first, mem, himg, hfb)
 
 def in.start_H0(+p: List<&2, Word(8n)>, +ds: List<&2, Bk.Def>, +i: List<&2, Word(8n)>, +m: U32, +k: U32,
   +len: U32, +pg: U32, +lim: U32, +first: U32,
