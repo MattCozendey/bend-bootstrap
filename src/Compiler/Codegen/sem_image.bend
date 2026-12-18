@@ -7483,6 +7483,18 @@ def si.cgin.of_after(+x: Hp.Cx, +i: List<&2, Word(8n)>,
       K.bool.and_i(cg && ok && fr, SI.CgIn.img(x, R.Mode0(s)),
         K.bool.and_i(cg && ok, fr, K.bool.and_i(cg, ok, hcg, hstat), K.bool.and_r(inv && stat, fr, hp)), himg)
 
+# the meta of a compiled book, as the statements about a Cx name it
+def si.meta.cx(+ds: List<&2, Bk.Def>, +k: U32, +first: U32) ->
+  {SI.meta(ds) == Hp.CgMeta(Hp.Cx.ds(I.Cx.of(ds, k, first))) : Mc.Img.Trie}:
+  {==}
+
+# Tot.with is Tot.go outside a function: this states it at an abstract statement, so a caller
+# never converts its own statement (Mc.M.input() unfolded on both sides)
+def si.tot.with_of_go(+funcs: List<&2, Cr.Cir.Func>, s: Cr.Cir.Stmt, +st: Cr.Cir.State, +b: Nat,
+  -Q: Cr.Cir.State -> Type, -H: U32 -> Cr.Cir.State -> Type,
+  t: Lg.Tot.go(funcs, False{}, s, st, b, Q, H)) -> Lg.Tot.with(funcs, s, st, b, Q, H):
+  t
+
 def cg.input.spec(
   +p: List<&2, Word(8n)>, +ds: List<&2, Bk.Def>, +i: List<&2, Word(8n)>,
   +m: U32, +k: U32, +len: U32, +pg: U32, +lim: U32, +first: U32,
@@ -7517,8 +7529,11 @@ def cg.input.spec(
       si.input.safe_start(p, ds, i, m, k, len, pg, lim, first, rd, small, s)))
   -Q1 = {z => P(VM.StripState(z)) & Q(z) : Cr.Cir.State -> Type}
   -Q2 = {z => {SI.CgIn(ds, i, k, first, z) == True{} : Bool} : Cr.Cir.State -> Type}
-  VM.vm.tot_mono(funcs, False{}, Mc.M.input(), st0, R.Input.budget(first, i), Q1, Q2, Lg.No, hQ,
-    z => hz => si.cgin.of_after(x, i, z, hz))
+  si.tot.with_of_go(funcs, Mc.M.input(), st0, R.Input.budget(first, i), Q2, Lg.No,
+    VM.vm.tot_mono(funcs, False{}, Mc.M.input(), st0, R.Input.budget(first, i), Q1, Q2, Lg.No, hQ,
+      z => hz => si.cgin.of_after(x, i, z,
+        {(%si.meta.cx(ds, k, first) : RI.in.Post(x, i, VM.StripState(z)) & VM.RefMetaOk(x, _, Lg.St.cells(z)); hz) :
+          RI.in.Post(x, i, VM.StripState(z)) & VM.RefMetaOk(x, Hp.CgMeta(Hp.Cx.ds(x)), Lg.St.cells(z))})))
 
 def cg.input.mem(
   +p: List<&2, Word(8n)>, +ds: List<&2, Bk.Def>, +i: List<&2, Word(8n)>,
