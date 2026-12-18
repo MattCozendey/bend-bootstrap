@@ -116,6 +116,9 @@ def SI.compile.cells_eq(+ds: List<&2, Bk.Def>) ->
   {CS.Result.cells(Cg.Cg.compile(ds)) == SI.cells_of(ds, SI.meta(ds)) : List<&2, Cr.Cir.Cell>}:
   %Equal.sym(Mc.Img.Trie, Hp.CgMeta(ds), Hp.CgMeta.acc(Hp.CgMeta.accum(ds)), Hp.CgMeta.eq(ds)) :
     {CS.Result.cells(Cg.Cg.compile(ds)) == SI.cells_of(ds, _) : List<&2, Cr.Cir.Cell>}
+  %Equal.sym(Cg.Cg.Result, Cg.Cg.compile(ds),
+    Cg.Cg.compile.done(ds, Hp.CgMeta.es(ds), Hp.CgMeta.ids(ds), Hp.CgMeta.refs(ds), Hp.CgMeta.accum(ds)), Hp.CgMeta.compile.eq(ds)) :
+    {CS.Result.cells(_) == SI.cells_of(ds, Hp.CgMeta.acc(Hp.CgMeta.accum(ds))) : List<&2, Cr.Cir.Cell>}
   SI.compile.done.cells(ds, SI.es(ds), SI.ids(ds), SI.refs(ds), SI.acc(ds))
 
 def SI.compile.done.funcs(
@@ -129,6 +132,9 @@ def SI.compile.done.funcs(
 
 def SI.compile.funcs_eq(+ds: List<&2, Bk.Def>) ->
   {CS.Result.funcs(Cg.Cg.compile(ds)) == R.Funcs(SI.extra(ds)) : List<&2, Cr.Cir.Func>}:
+  %Equal.sym(Cg.Cg.Result, Cg.Cg.compile(ds),
+    Cg.Cg.compile.done(ds, Hp.CgMeta.es(ds), Hp.CgMeta.ids(ds), Hp.CgMeta.refs(ds), Hp.CgMeta.accum(ds)), Hp.CgMeta.compile.eq(ds)) :
+    {CS.Result.funcs(_) == R.Funcs(SI.extra(ds)) : List<&2, Cr.Cir.Func>}
   SI.compile.done.funcs(ds, SI.es(ds), SI.ids(ds), SI.refs(ds), SI.acc(ds))
 
 # Wasm.encode.len depends only on List.length
@@ -193,6 +199,11 @@ def SI.encode_len.of_len(-A: Data, +xs: List<&2, A>, +ys: List<&2, A>,
 
 def SI.cells_of.len(+ds: List<&2, Bk.Def>, +meta: Mc.Img.Trie) ->
   {List.length(&2, Cr.Cir.Cell, SI.cells_of(ds, meta)) == List.length(&2, Cr.Cir.Cell, Mc.Img.cells(ds)) : Nat}:
+  %Equal.sym(List<&2, Cr.Cir.Cell>, Mc.Img.cells(ds),
+    Mc.Img.prefix(Mc.Img.trie.find(Hp.CgMeta.refs(ds), Pg.Program.name.main()),
+      Mc.Img.bodies(ds, Hp.CgMeta.es(ds), Hp.CgMeta.ids(ds), Hp.CgMeta.refs(ds), Hp.CgMeta.prims(ds))),
+    Hp.CgMeta.cells.eq(ds)) :
+    {List.length(&2, Cr.Cir.Cell, SI.cells_of(ds, meta)) == List.length(&2, Cr.Cir.Cell, _) : Nat}
   +es = SI.es(ds)
   +ids = SI.ids(ds)
   +refs = SI.refs(ds)
@@ -456,7 +467,8 @@ def SI.meta_low.ok(+ds: List<&2, Bk.Def>) -> SI.MetaLow(SI.prims(ds), SI.meta(ds
   %Equal.sym(Mc.Img.Trie, Hp.CgMeta(ds), Hp.CgMeta.acc(Hp.CgMeta.accum(ds)), Hp.CgMeta.eq(ds)) : SI.MetaLow(SI.prims(ds), _)
   SI.meta_low.defs(ds, SI.es(ds), ds, SI.prims(ds), SI.ids(ds), SI.refs(ds), SI.rc(ds), SI.consts(ds),
     Cg.Cg.LoopAcc{1, 524288, Mc.Img.Trie.none{}, Mc.Img.Trie.none{}, SI.prims(ds), Nil{}},
-    SI.meta_low.init(ds, SI.refs(ds)))
+    (%Equal.sym(Mc.Img.Trie, Hp.CgMeta.prims(ds), Mc.Img.prims(ds, Hp.CgMeta.refs(ds)), Hp.CgMeta.prims.eq(ds)) :
+      SI.MetaLow(_, _); SI.meta_low.init(ds, Hp.CgMeta.refs(ds))))
 
 # =============================================================================
 # Section 1: SameNonRef, CellRel, ImgOK(x, meta, m), ImgOK.frame, ImgOK.ref
@@ -2858,6 +2870,11 @@ def si.drop307.terms(+ds: List<&2, Bk.Def>) ->
 
 def SI.cells_of.list_rel(+ds: List<&2, Bk.Def>, +meta: Mc.Img.Trie, +hlow: SI.MetaLow(SI.prims(ds), meta)) ->
   SI.ListRel(Mc.Img.cells(ds), SI.cells_of(ds, meta), I.Cx.terms(ds), meta):
+  %Equal.sym(List<&2, Cr.Cir.Cell>, Mc.Img.cells(ds),
+    Mc.Img.prefix(Mc.Img.trie.find(Hp.CgMeta.refs(ds), Pg.Program.name.main()),
+      Mc.Img.bodies(ds, Hp.CgMeta.es(ds), Hp.CgMeta.ids(ds), Hp.CgMeta.refs(ds), Hp.CgMeta.prims(ds))),
+    Hp.CgMeta.cells.eq(ds)) :
+    SI.ListRel(_, SI.cells_of(ds, meta), I.Cx.terms(ds), meta)
   +ids = SI.ids(ds)
   +refs = SI.refs(ds)
   +prims = SI.prims(ds)
@@ -5018,7 +5035,8 @@ def SI.prims_meta.ok(+ds: List<&2, Bk.Def>) -> SS.PrimsMetaOk(ds, SI.meta(ds)):
   %Equal.sym(Mc.Img.Trie, Hp.CgMeta(ds), Hp.CgMeta.acc(Hp.CgMeta.accum(ds)), Hp.CgMeta.eq(ds)) : SS.PrimsMetaOk(ds, _)
   SI.prims_meta.defs(ds, SI.es(ds), ds, SI.ids(ds), SI.refs(ds), SI.rc(ds), SI.consts(ds),
     Cg.Cg.LoopAcc{1, 524288, Mc.Img.Trie.none{}, Mc.Img.Trie.none{}, SI.prims(ds), Nil{}},
-    SI.prims_meta.init(ds, SI.refs(ds)))
+    (%Equal.sym(Mc.Img.Trie, Hp.CgMeta.prims(ds), Mc.Img.prims(ds, Hp.CgMeta.refs(ds)), Hp.CgMeta.prims.eq(ds)) :
+      SS.PrimsMetaOk(ds, _); SI.prims_meta.init(ds, Hp.CgMeta.refs(ds))))
 
 # =============================================================================
 # Section 5: StripMeta (CgH <-> H), M.input bridge, and Memory / Live-cell bridge
@@ -6558,6 +6576,10 @@ def si.metaprim.entry(+ds: List<&2, Bk.Def>, +meta: Mc.Img.Trie, +k: U32, +first
   match t:
     case Bk.Term.Ref{+nm}:
       +e = IP.img.u32.eq_of(U32.and(Mc.Img.trie.find(meta, nm), 255), Mc.Img.trie.find(SI.prims(ds), nm), si.metalow.at(SI.prims(ds), meta, hlow, nm))
+      +raw = Mc.Img.prims(ds, Mc.Img.refs(Mc.Img.defs(ds, Mc.I.book()), Mc.Img.Trie.none{}))
+      %Equal.sym(Mc.Img.Trie, raw, Hp.CgMeta.prims(ds), Equal.sym(Mc.Img.Trie, Hp.CgMeta.prims(ds), raw, Hp.CgMeta.prims.eq(ds))) :
+        {U32.is_zero(U32.and(Mc.Img.trie.find(meta, nm), 255)) ||
+          U32.is_eq(U32.and(Mc.Img.trie.find(meta, nm), 255), Mc.Img.trie.find(_, nm)) == True{} : Bool}
       K.bool.or_r(U32.is_zero(U32.and(Mc.Img.trie.find(meta, nm), 255)),
         U32.is_eq(U32.and(Mc.Img.trie.find(meta, nm), 255), Mc.Img.trie.find(SI.prims(ds), nm)), e)
     case Bk.Term.Var{_}:

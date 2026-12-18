@@ -672,8 +672,23 @@ def ImgOK.table(cs: List<&2, Cr.Cir.Cell>, +m: Cr.Cir.Cells, +at: U32) -> Bool:
 def CgMeta.es(+ds: List<&2, Bk.Def>) -> List<&2, Mc.Img.Def>:
   Mc.Img.defs(ds, Mc.I.book())
 
+# CgMeta.ids and CgMeta.prims match on the book first: on an abstract book a
+# conversion stops at the call instead of hashing the known and prim names
+# (CgMeta.ids.eq and CgMeta.prims.eq unfold them)
 def CgMeta.ids(+ds: List<&2, Bk.Def>) -> Mc.Img.Trie:
-  Mc.Img.ids(Mc.Img.known(Mc.Img.names.defs(ds)), 0, Mc.Img.Trie.none{})
+  match ds:
+    case Nil{}:
+      Mc.Img.ids(Mc.Img.known(Mc.Img.names.defs([])), 0, Mc.Img.Trie.none{})
+    case Con{+d, +rest}:
+      Mc.Img.ids(Mc.Img.known(Mc.Img.names.defs(Con{d, rest})), 0, Mc.Img.Trie.none{})
+
+def CgMeta.ids.eq(+ds: List<&2, Bk.Def>) ->
+  {CgMeta.ids(ds) == Mc.Img.ids(Mc.Img.known(Mc.Img.names.defs(ds)), 0, Mc.Img.Trie.none{}) : Mc.Img.Trie}:
+  match ds:
+    case Nil{}:
+      {==}
+    case Con{+d, +rest}:
+      {==}
 
 def CgMeta.refs(+ds: List<&2, Bk.Def>) -> Mc.Img.Trie:
   Mc.Img.refs(CgMeta.es(ds), Mc.Img.Trie.none{})
@@ -682,7 +697,18 @@ def CgMeta.rc(+ds: List<&2, Bk.Def>) -> Mc.Img.Trie:
   Cg.Cg.ref_scan.defs(ds, CgMeta.es(ds), Mc.Img.Trie.none{})
 
 def CgMeta.prims(+ds: List<&2, Bk.Def>) -> Mc.Img.Trie:
-  Mc.Img.prims(ds, CgMeta.refs(ds))
+  match ds:
+    case Nil{}:
+      Mc.Img.prims([], CgMeta.refs([]))
+    case Con{+d, +rest}:
+      Mc.Img.prims(Con{d, rest}, CgMeta.refs(Con{d, rest}))
+
+def CgMeta.prims.eq(+ds: List<&2, Bk.Def>) -> {CgMeta.prims(ds) == Mc.Img.prims(ds, CgMeta.refs(ds)) : Mc.Img.Trie}:
+  match ds:
+    case Nil{}:
+      {==}
+    case Con{+d, +rest}:
+      {==}
 
 def CgMeta.consts(+ds: List<&2, Bk.Def>) -> Mc.Img.Trie:
   Cg.Cg.consts.go(ds, CgMeta.es(ds), Mc.Img.Trie.none{})
@@ -690,6 +716,36 @@ def CgMeta.consts(+ds: List<&2, Bk.Def>) -> Mc.Img.Trie:
 def CgMeta.accum(+ds: List<&2, Bk.Def>) -> Cg.Cg.LoopAcc:
   Cg.Cg.compile_defs(ds, CgMeta.es(ds), CgMeta.ids(ds), CgMeta.refs(ds), CgMeta.rc(ds), CgMeta.consts(ds),
     Cg.Cg.LoopAcc{1, 524288, Mc.Img.Trie.none{}, Mc.Img.Trie.none{}, CgMeta.prims(ds), Nil{}})
+
+# Cg.compile as the CgMeta wrappers write it: a proof rewrites by this once,
+# instead of converting Cg.compile's inline ids and prims on every use
+def CgMeta.compile.eq(+ds: List<&2, Bk.Def>) ->
+  {Cg.Cg.compile(ds) == Cg.Cg.compile.done(ds, CgMeta.es(ds), CgMeta.ids(ds), CgMeta.refs(ds), CgMeta.accum(ds)) : Cg.Cg.Result}:
+  +ids0 = Mc.Img.ids(Mc.Img.known(Mc.Img.names.defs(ds)), 0, Mc.Img.Trie.none{})
+  +prims0 = Mc.Img.prims(ds, CgMeta.refs(ds))
+  %Equal.sym(Mc.Img.Trie, CgMeta.ids(ds), ids0, CgMeta.ids.eq(ds)) :
+    {Cg.Cg.compile(ds) == Cg.Cg.compile.done(ds, CgMeta.es(ds), _, CgMeta.refs(ds),
+      Cg.Cg.compile_defs(ds, CgMeta.es(ds), _, CgMeta.refs(ds), CgMeta.rc(ds), CgMeta.consts(ds),
+        Cg.Cg.LoopAcc{1, 524288, Mc.Img.Trie.none{}, Mc.Img.Trie.none{}, CgMeta.prims(ds), Nil{}})) : Cg.Cg.Result}
+  %Equal.sym(Mc.Img.Trie, CgMeta.prims(ds), prims0, CgMeta.prims.eq(ds)) :
+    {Cg.Cg.compile(ds) == Cg.Cg.compile.done(ds, CgMeta.es(ds), ids0, CgMeta.refs(ds),
+      Cg.Cg.compile_defs(ds, CgMeta.es(ds), ids0, CgMeta.refs(ds), CgMeta.rc(ds), CgMeta.consts(ds),
+        Cg.Cg.LoopAcc{1, 524288, Mc.Img.Trie.none{}, Mc.Img.Trie.none{}, _, Nil{}})) : Cg.Cg.Result}
+  {==}
+
+# Mc.Img.cells as the CgMeta wrappers write it (as CgMeta.compile.eq)
+def CgMeta.cells.eq(+ds: List<&2, Bk.Def>) ->
+  {Mc.Img.cells(ds) == Mc.Img.prefix(Mc.Img.trie.find(CgMeta.refs(ds), Pg.Program.name.main()),
+    Mc.Img.bodies(ds, CgMeta.es(ds), CgMeta.ids(ds), CgMeta.refs(ds), CgMeta.prims(ds))) : List<&2, Cr.Cir.Cell>}:
+  +ids0 = Mc.Img.ids(Mc.Img.known(Mc.Img.names.defs(ds)), 0, Mc.Img.Trie.none{})
+  +prims0 = Mc.Img.prims(ds, CgMeta.refs(ds))
+  %Equal.sym(Mc.Img.Trie, CgMeta.ids(ds), ids0, CgMeta.ids.eq(ds)) :
+    {Mc.Img.cells(ds) == Mc.Img.prefix(Mc.Img.trie.find(CgMeta.refs(ds), Pg.Program.name.main()),
+      Mc.Img.bodies(ds, CgMeta.es(ds), _, CgMeta.refs(ds), CgMeta.prims(ds))) : List<&2, Cr.Cir.Cell>}
+  %Equal.sym(Mc.Img.Trie, CgMeta.prims(ds), prims0, CgMeta.prims.eq(ds)) :
+    {Mc.Img.cells(ds) == Mc.Img.prefix(Mc.Img.trie.find(CgMeta.refs(ds), Pg.Program.name.main()),
+      Mc.Img.bodies(ds, CgMeta.es(ds), ids0, CgMeta.refs(ds), _)) : List<&2, Cr.Cir.Cell>}
+  {==}
 
 def CgMeta.acc(a: Cg.Cg.LoopAcc) -> Mc.Img.Trie:
   match a:

@@ -751,10 +751,13 @@ def SIC.inv.init(+ds: List<&2, Bk.Def>, +prefs: Mc.Img.Trie) ->
 
 # the invariant at the end of Cg.compile's loop
 def SIC.inv.ok(+ds: List<&2, Bk.Def>) -> SIC.Inv(Hp.CgMeta.prims(ds), Hp.CgMeta.accum(ds)):
+  +prims0 = Mc.Img.prims(ds, Hp.CgMeta.refs(ds))
+  %Equal.sym(Mc.Img.Trie, Hp.CgMeta.prims(ds), prims0, Hp.CgMeta.prims.eq(ds)) : SIC.Inv(_, Hp.CgMeta.accum(ds))
   SIC.inv.defs(ds, Hp.CgMeta.es(ds), ds, Hp.CgMeta.refs(ds), Hp.CgMeta.ids(ds), Hp.CgMeta.refs(ds), Hp.CgMeta.rc(ds),
     Hp.CgMeta.consts(ds),
     Cg.Cg.LoopAcc{1, 524288, Mc.Img.Trie.none{}, Mc.Img.Trie.none{}, Hp.CgMeta.prims(ds), Nil{}},
-    SIC.inv.init(ds, Hp.CgMeta.refs(ds)))
+    (%Equal.sym(Mc.Img.Trie, Hp.CgMeta.prims(ds), prims0, Hp.CgMeta.prims.eq(ds)) :
+      SIC.InvT<prims0, Mc.Img.Trie.none{}, _, Mc.Img.Trie.none{}>; SIC.inv.init(ds, Hp.CgMeta.refs(ds))))
 
 def SIC.mc.of(+prims: Mc.Img.Trie, +seen: Mc.Img.Trie, +meta: Mc.Img.Trie, +cg: Mc.Img.Trie,
   +inv: SIC.InvT<prims, seen, meta, cg>) -> SIC.MetaCg(meta, cg):

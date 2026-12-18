@@ -1653,6 +1653,9 @@ def cg.funcs.done(
       {==}
 
 def cg.funcs.eq(+ds: List<&2, Bk.Def>) -> {CgFuncs(ds) == R.Funcs(CgExtra(ds)) : List<&2, Cr.Cir.Func>}:
+  %Equal.sym(Cg.Cg.Result, Cg.Cg.compile(ds),
+    Cg.Cg.compile.done(ds, Hp.CgMeta.es(ds), Hp.CgMeta.ids(ds), Hp.CgMeta.refs(ds), Hp.CgMeta.accum(ds)), Hp.CgMeta.compile.eq(ds)) :
+    {CgS.Result.funcs(_) == R.Funcs(CgExtra(ds)) : List<&2, Cr.Cir.Func>}
   cg.funcs.done(ds, SL.sl.es(ds), SL.sl.ids(ds), SL.sl.refs(ds), SL.sl.acc(ds))
 
 # 8-unrolled Nat counter matching Wasm.encode.len.go exactly (zero Word arithmetic)

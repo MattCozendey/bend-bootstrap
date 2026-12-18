@@ -41,7 +41,7 @@ def sl.es(+ds: List<&2, Bk.Def>) -> List<&2, Mc.Img.Def>:
   Mc.Img.defs(ds, Mc.I.book())
 
 def sl.ids(+ds: List<&2, Bk.Def>) -> Mc.Img.Trie:
-  Mc.Img.ids(Mc.Img.known(Mc.Img.names.defs(ds)), 0, Mc.Img.Trie.none{})
+  Hp.CgMeta.ids(ds)
 
 def sl.refs(+ds: List<&2, Bk.Def>) -> Mc.Img.Trie:
   Mc.Img.refs(sl.es(ds), Mc.Img.Trie.none{})
@@ -50,7 +50,7 @@ def sl.rc(+ds: List<&2, Bk.Def>) -> Mc.Img.Trie:
   Cg.Cg.ref_scan.defs(ds, sl.es(ds), Mc.Img.Trie.none{})
 
 def sl.prims(+ds: List<&2, Bk.Def>) -> Mc.Img.Trie:
-  Mc.Img.prims(ds, sl.refs(ds))
+  Hp.CgMeta.prims(ds)
 
 def sl.consts(+ds: List<&2, Bk.Def>) -> Mc.Img.Trie:
   Cg.Cg.consts.go(ds, sl.es(ds), Mc.Img.Trie.none{})

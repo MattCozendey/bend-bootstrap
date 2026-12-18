@@ -746,7 +746,8 @@ def sb.find(
 def sb.origin(+ds: List<&2, Bk.Def>, +i: Nat, +r: SL.SL.Req,
   +hget: {List.get(&2, SL.SL.Req, SL.sl.reqs(ds), i) == Some{r} : Maybe<&2, SL.SL.Req>}) -> SBT.O<ds, i, r>:
   sb.find(ds, Mc.I.book(), ds, SL.sl.init(ds), Nil{}, i, r, SL.sl.init.sem(ds), sb.seen.init(ds),
-    Img.SI.meta_low.init(ds, SL.sl.refs(ds)), {==}, hget, sb.le_zero(i))
+    (%Equal.sym(Mc.Img.Trie, Hp.CgMeta.prims(ds), Mc.Img.prims(ds, Hp.CgMeta.refs(ds)), Hp.CgMeta.prims.eq(ds)) :
+      Img.SI.MetaLow(_, _); Img.SI.meta_low.init(ds, Hp.CgMeta.refs(ds))), {==}, hget, sb.le_zero(i))
 
 # =============================================================================
 # 7. The context of a request is CtxOk
@@ -805,7 +806,9 @@ def sb.prims_meta(+ds: List<&2, Bk.Def>, +meta: Mc.Img.Trie, hml: Img.SI.MetaLow
     +hnz2 : {U32.is_ne(Mc.Img.trie.find(SL.sl.prims(ds), k), 0) == True{} : Bool} =
       (%e : {U32.is_ne(_, 0) == True{} : Bool}; hnz)
     %Equal.sym(U32, U32.and(Mc.Img.trie.find(meta, k), 255), Mc.Img.trie.find(SL.sl.prims(ds), k), e) : Pr.PrimOk(ds, k, _)
-    Pr.prims.body_ok(ds, SL.sl.refs(ds), k, Mc.Img.trie.find(SL.sl.prims(ds), k), {==},
+    Pr.prims.body_ok(ds, Hp.CgMeta.refs(ds), k, Mc.Img.trie.find(SL.sl.prims(ds), k),
+      Equal.cong(Mc.Img.Trie, U32, t => Mc.Img.trie.find(t, k), Mc.Img.prims(ds, Hp.CgMeta.refs(ds)), Hp.CgMeta.prims(ds),
+        Equal.sym(Mc.Img.Trie, Hp.CgMeta.prims(ds), Mc.Img.prims(ds, Hp.CgMeta.refs(ds)), Hp.CgMeta.prims.eq(ds))),
       Img.si.u32.ne_to_nz(Mc.Img.trie.find(SL.sl.prims(ds), k), hnz2))
 
 def sb.efs.of(+reqsF: List<&2, SL.SL.Req>, accF: Cg.Cg.LoopAcc, hacc: SL.SL.AccSem(reqsF, accF, reqsF)) ->
@@ -1027,7 +1030,7 @@ def sb.ctxok(
   +hbig = K.bool.and_i(bC, SS.ImgOK.at(g, x, meta, m, at, v),
     K.bool.and_i(bB, U32.is_eq(at, Mc.Img.ref(Mc.Img.defs(ds, Mc.I.book()), k)),
       K.bool.and_i(bA, Cg.Cg.takes_term(v), habc, htk), hat), himg_at)
-  (v, ((k, (T, (o, hdef))), (hbig, (hsig, ({==}, ({==},
+  (v, ((k, (T, (o, hdef))), (hbig, (hsig, (Hp.CgMeta.ids.eq(ds), ({==},
     (sb.ref_cells(p, ds, im, first, meta, rd, small, ek, st0, hvm),
     (Img.SI.consts.ok(p, ds, meta, im, first, m, rd, small, ek, him),
     (sb.prims_meta(ds, cmeta, hml),
