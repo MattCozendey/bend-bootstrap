@@ -180,18 +180,28 @@ def SI.cells_of.encode_len(+ds: List<&2, Bk.Def>, +meta: Mc.Img.Trie) ->
   {Cr.Wasm.encode.len(Cr.Cir.Cell, SI.cells_of(ds, meta)) == Cr.Wasm.encode.len(Cr.Cir.Cell, Mc.Img.cells(ds)) : U32}:
   SI.encode_len.of_len(Cr.Cir.Cell, SI.cells_of(ds, meta), Mc.Img.cells(ds), SI.cells_of.len(ds, meta))
 
+# I.Start as its conjunction, at abstract cells (on the image's cells a
+# conversion would count them)
+def si.start.eq(+cells: List<&2, Cr.Cir.Cell>, +i: List<&2, Word(8n)>, +m: U32, +k: U32, +len: U32, +pg: U32, +lim: U32,
+  +first: U32) -> {U32.is_eq(k, Cr.Wasm.encode.len(Cr.Cir.Cell, cells)) && U32.is_le(Cr.Cir.pages(Cr.Cir.input.at(k)), m) &&
+      U32.is_eq(lim, Wa.Wasm.min(m, 65536)) && I.Mb.is(Wa.Wasm.length32(i), len) &&
+      I.Mb.is(Cr.Cir.alloc.pages(k, len, Cr.Cir.pages(Cr.Cir.input.at(k)), lim), pg) &&
+      U32.is_eq(first, Cr.Cir.first(k, U32.add(Cr.Cir.input.at(k), len))) == I.Start(cells, i, m, k, len, pg, lim, first) : Bool}:
+  {==}
+
 def SI.start.equiv(
   +ds: List<&2, Bk.Def>, +meta: Mc.Img.Trie, +i: List<&2, Word(8n)>, +m: U32, +k: U32, +len: U32, +pg: U32, +lim: U32, +first: U32
 ) -> {I.Start(SI.cells_of(ds, meta), i, m, k, len, pg, lim, first) ==
       I.Start(Mc.Img.cells(ds), i, m, k, len, pg, lim, first) : Bool}:
   +el = SI.cells_of.encode_len(ds, meta)
+  %si.start.eq(SI.cells_of(ds, meta), i, m, k, len, pg, lim, first) : {_ == I.Start(Mc.Img.cells(ds), i, m, k, len, pg, lim, first) : Bool}
   %Equal.sym(U32, Cr.Wasm.encode.len(Cr.Cir.Cell, SI.cells_of(ds, meta)), Cr.Wasm.encode.len(Cr.Cir.Cell, Mc.Img.cells(ds)), el) :
     {U32.is_eq(k, _) && U32.is_le(Cr.Cir.pages(Cr.Cir.input.at(k)), m) &&
       U32.is_eq(lim, Wa.Wasm.min(m, 65536)) && I.Mb.is(Wa.Wasm.length32(i), len) &&
       I.Mb.is(Cr.Cir.alloc.pages(k, len, Cr.Cir.pages(Cr.Cir.input.at(k)), lim), pg) &&
       U32.is_eq(first, Cr.Cir.first(k, U32.add(Cr.Cir.input.at(k), len))) ==
      I.Start(Mc.Img.cells(ds), i, m, k, len, pg, lim, first) : Bool}
-  {==}
+  si.start.eq(Mc.Img.cells(ds), i, m, k, len, pg, lim, first)
 
 
 def si.pack_meta.lo_zero(+id: U32, +ar: Nat, +qm: U32) ->
@@ -3548,6 +3558,21 @@ type SI.ShapeRel<+st0: Cr.Cir.State, +st1: Cr.Cir.State> is Data:
 # --- 5D. Memory / live-cell bridge for Cg.compile(ds) ---
 
 
+# I.St0 and its StripState as states, at abstract cells (on the image's cells a
+# conversion would load them)
+def si.st0.eq(+regs: Nat, +cs: List<&2, Cr.Cir.Cell>, +first: U32, +k: U32, +pg: U32, +lim: U32, +i: List<&2, Word(8n)>) ->
+  {I.St0(regs, cs, first, k, pg, lim, i) ==
+    Cr.Cir.State{List.replicate(U32, regs, 0), Cr.Cir.load(cs, 1, Cr.Cir.Cells.none{}), 0, first, first, k, pg, lim, i, Nil{}, 0} : Cr.Cir.State}:
+  {==}
+
+def si.strip.st0(+regs: Nat, +cs: List<&2, Cr.Cir.Cell>, +first: U32, +k: U32, +pg: U32, +lim: U32, +i: List<&2, Word(8n)>) ->
+  {VM.StripState(I.St0(regs, cs, first, k, pg, lim, i)) ==
+    Cr.Cir.State{List.replicate(U32, regs, 0), VM.StripCells(Cr.Cir.load(cs, 1, Cr.Cir.Cells.none{})), 0, first, first, k, pg, lim, i, Nil{}, 0} : Cr.Cir.State}:
+  {==}
+
+def si.strip.none() -> {VM.StripCells(Cr.Cir.Cells.none{}) == Cr.Cir.Cells.none{} : Cr.Cir.Cells}:
+  {==}
+
 def SI.strip_state.start.of(
   +p: List<&2, Word(8n)>, +ds: List<&2, Bk.Def>, +i: List<&2, Word(8n)>,
   +m: U32, +k: U32, +len: U32, +pg: U32, +lim: U32, +first: U32,
@@ -3558,15 +3583,24 @@ def SI.strip_state.start.of(
       I.St0(Mc.Mach.regs(), Mc.Img.cells(ds), first, k, pg, lim, i) : Cr.Cir.State}:
   +hrl = SI.cells_of.list_rel(ds, SI.meta(ds), SI.meta_low.ok(ds))
   +estrip = si.list_rel.strip(Mc.Img.cells(ds), SI.cells_of(ds, SI.meta(ds)), I.Cx.terms(ds), SI.meta(ds), hrl)
+  +S0 = VM.StripCells(Cr.Cir.Cells.none{})
   +ecells : {VM.StripCells(Cr.Cir.load(SI.cells_of(ds, SI.meta(ds)), 1, Cr.Cir.Cells.none{})) ==
       Cr.Cir.load(Mc.Img.cells(ds), 1, Cr.Cir.Cells.none{}) : Cr.Cir.Cells} =
     Equal.trans(Cr.Cir.Cells,
       VM.StripCells(Cr.Cir.load(SI.cells_of(ds, SI.meta(ds)), 1, Cr.Cir.Cells.none{})),
-      Cr.Cir.load(si.vmstrip.list(SI.cells_of(ds, SI.meta(ds))), 1, VM.StripCells(Cr.Cir.Cells.none{})),
+      Cr.Cir.load(si.vmstrip.list(SI.cells_of(ds, SI.meta(ds))), 1, S0),
       Cr.Cir.load(Mc.Img.cells(ds), 1, Cr.Cir.Cells.none{}),
       si.vmstrip.load(SI.cells_of(ds, SI.meta(ds)), 1, Cr.Cir.Cells.none{}),
-      Equal.cong(List<&2, Cr.Cir.Cell>, Cr.Cir.Cells, z => Cr.Cir.load(z, 1, VM.StripCells(Cr.Cir.Cells.none{})),
-        si.vmstrip.list(SI.cells_of(ds, SI.meta(ds))), Mc.Img.cells(ds), estrip))
+      Equal.trans(Cr.Cir.Cells, Cr.Cir.load(si.vmstrip.list(SI.cells_of(ds, SI.meta(ds))), 1, S0), Cr.Cir.load(Mc.Img.cells(ds), 1, S0),
+        Cr.Cir.load(Mc.Img.cells(ds), 1, Cr.Cir.Cells.none{}),
+        Equal.cong(List<&2, Cr.Cir.Cell>, Cr.Cir.Cells, z => Cr.Cir.load(z, 1, S0), si.vmstrip.list(SI.cells_of(ds, SI.meta(ds))), Mc.Img.cells(ds), estrip),
+        Equal.cong(Cr.Cir.Cells, Cr.Cir.Cells, w => Cr.Cir.load(Mc.Img.cells(ds), 1, w), S0, Cr.Cir.Cells.none{}, si.strip.none())))
+  %Equal.sym(Cr.Cir.State, VM.StripState(I.St0(Mc.Mach.regs(), SI.cells_of(ds, SI.meta(ds)), first, k, pg, lim, i)),
+    Cr.Cir.State{List.replicate(U32, Mc.Mach.regs(), 0), VM.StripCells(Cr.Cir.load(SI.cells_of(ds, SI.meta(ds)), 1, Cr.Cir.Cells.none{})), 0, first, first, k, pg, lim, i, Nil{}, 0}, si.strip.st0(Mc.Mach.regs(), SI.cells_of(ds, SI.meta(ds)), first, k, pg, lim, i)) :
+    {_ == I.St0(Mc.Mach.regs(), Mc.Img.cells(ds), first, k, pg, lim, i) : Cr.Cir.State}
+  %Equal.sym(Cr.Cir.State, I.St0(Mc.Mach.regs(), Mc.Img.cells(ds), first, k, pg, lim, i),
+    Cr.Cir.State{List.replicate(U32, Mc.Mach.regs(), 0), Cr.Cir.load(Mc.Img.cells(ds), 1, Cr.Cir.Cells.none{}), 0, first, first, k, pg, lim, i, Nil{}, 0}, si.st0.eq(Mc.Mach.regs(), Mc.Img.cells(ds), first, k, pg, lim, i)) :
+    {Cr.Cir.State{List.replicate(U32, Mc.Mach.regs(), 0), VM.StripCells(Cr.Cir.load(SI.cells_of(ds, SI.meta(ds)), 1, Cr.Cir.Cells.none{})), 0, first, first, k, pg, lim, i, Nil{}, 0} == _ : Cr.Cir.State}
   Equal.cong(Cr.Cir.Cells, Cr.Cir.State,
     z => Cr.Cir.State{List.replicate(U32, Mc.Mach.regs(), 0), z, 0, first, first, k, pg, lim, i, Nil{}, 0},
     VM.StripCells(Cr.Cir.load(SI.cells_of(ds, SI.meta(ds)), 1, Cr.Cir.Cells.none{})),
