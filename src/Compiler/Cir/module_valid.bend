@@ -2408,9 +2408,60 @@ def valid.module(+prog: Cr.Cir.Stmt, +regs: Nat, +cells: List<&2, Cr.Cir.Cell>,
 # The machine and halt
 # --------------------
 
-# the machine's program and helper functions are well-formed
-def mach.ok() -> {ok.stmt.with(Mc.Mach.funcs(), Mc.Mach.code(), Mc.Mach.regs()) == True{} : Bool}:
+# the machine's program and helper functions are well-formed. Each part of
+# Mach.code is evaluated alone: the whole at once runs out of the kernel's fuel
+def mach.ok.input() -> {ok.stmt.go(False{}, True{}, Mc.Mach.funcs(), Mc.M.input(), Mc.Mach.regs(), 0n) == True{} : Bool}:
   {==}
+
+def mach.ok.ev() -> {ok.stmt.go(False{}, True{}, Mc.Mach.funcs(), Mc.M.ev(), Mc.Mach.regs(), 4n) == True{} : Bool}:
+  {==}
+
+def mach.ok.ret.out() -> {ok.stmt.go(False{}, True{}, Mc.Mach.funcs(), Mc.M.out(), Mc.Mach.regs(), 5n) == True{} : Bool}:
+  {==}
+
+def mach.ok.ret.sw() -> {ok.stmt.go(False{}, True{}, Mc.Mach.funcs(), Mc.M.switch(Mc.M.sub(Mc.M.g(Mc.R.tag()), Mc.M.c(32)), [ Mc.M.ret.app_arg(), Mc.M.ret.app_arg(), Mc.M.do([ Mc.M.set(Mc.R.x(), Mc.M.f(2n, Mc.M.g(Mc.R.h()))), Mc.M.set(Mc.R.y(), Mc.M.g(Mc.R.focus())), Mc.M.pop(), Mc.M.set(Mc.R.ij(), Mc.M.c(1))]), Mc.M.ret.let(), Mc.M.swap(Mc.M.header(Mc.K.tup_a(), Mc.M.g(Mc.R.q()), Mc.M.c(0))), Mc.M.ret.tup(), Mc.M.ret.rwt(), Mc.M.swap(Mc.M.c(Mc.K.min_a())), Mc.M.ret.min()], Mc.M.halt(2)), Mc.Mach.regs(), 4n) == True{} : Bool}:
+  {==}
+
+def mach.ok.ret.redex() -> {ok.stmt.go(False{}, True{}, Mc.Mach.funcs(), Mc.M.when(Mc.M.g(Mc.R.ij()), Mc.M.redex()), Mc.Mach.regs(), 4n) == True{} : Bool}:
+  {==}
+
+def mach.ok.and(a: Bool, b: Bool, +ha: {a == True{} : Bool}, +hb: {b == True{} : Bool}) -> {a && b == True{} : Bool}:
+  %Equal.sym(Bool, a, True{}, ha) : {_ && b == True{} : Bool}
+  hb
+
+def mach.ok.ret() -> {ok.stmt.go(False{}, True{}, Mc.Mach.funcs(), Mc.M.ret(), Mc.Mach.regs(), 3n) == True{} : Bool}:
+  +funcs = Mc.Mach.funcs()
+  +regs = Mc.Mach.regs()
+  mach.ok.and(ok.expr.in(False{}, Mc.M.eq(Mc.M.g(Mc.R.sp()), Mc.M.c(0)), regs), ok.stmt.go(False{}, True{}, funcs, Mc.M.out(), regs, 5n) && ok.stmt.go(False{}, True{}, funcs, Mc.M.do([Mc.M.set(Mc.R.h(), Mc.M.g(Mc.R.sp())), Mc.M.set(Mc.R.tag(), Mc.M.tag(Mc.M.g(Mc.R.h()))), Mc.M.set(Mc.R.q(), Mc.M.q(Mc.M.g(Mc.R.h()))), Mc.M.set(Mc.R.ij(), Mc.M.c(0)), Mc.M.switch(Mc.M.sub(Mc.M.g(Mc.R.tag()), Mc.M.c(32)), [ Mc.M.ret.app_arg(), Mc.M.ret.app_arg(), Mc.M.do([ Mc.M.set(Mc.R.x(), Mc.M.f(2n, Mc.M.g(Mc.R.h()))), Mc.M.set(Mc.R.y(), Mc.M.g(Mc.R.focus())), Mc.M.pop(), Mc.M.set(Mc.R.ij(), Mc.M.c(1))]), Mc.M.ret.let(), Mc.M.swap(Mc.M.header(Mc.K.tup_a(), Mc.M.g(Mc.R.q()), Mc.M.c(0))), Mc.M.ret.tup(), Mc.M.ret.rwt(), Mc.M.swap(Mc.M.c(Mc.K.min_a())), Mc.M.ret.min()], Mc.M.halt(2)), Mc.M.when(Mc.M.g(Mc.R.ij()), Mc.M.redex())]), regs, 4n), {==},
+    mach.ok.and(ok.stmt.go(False{}, True{}, funcs, Mc.M.out(), regs, 5n), ok.stmt.go(False{}, True{}, funcs, Mc.M.do([Mc.M.set(Mc.R.h(), Mc.M.g(Mc.R.sp())), Mc.M.set(Mc.R.tag(), Mc.M.tag(Mc.M.g(Mc.R.h()))), Mc.M.set(Mc.R.q(), Mc.M.q(Mc.M.g(Mc.R.h()))), Mc.M.set(Mc.R.ij(), Mc.M.c(0)), Mc.M.switch(Mc.M.sub(Mc.M.g(Mc.R.tag()), Mc.M.c(32)), [ Mc.M.ret.app_arg(), Mc.M.ret.app_arg(), Mc.M.do([ Mc.M.set(Mc.R.x(), Mc.M.f(2n, Mc.M.g(Mc.R.h()))), Mc.M.set(Mc.R.y(), Mc.M.g(Mc.R.focus())), Mc.M.pop(), Mc.M.set(Mc.R.ij(), Mc.M.c(1))]), Mc.M.ret.let(), Mc.M.swap(Mc.M.header(Mc.K.tup_a(), Mc.M.g(Mc.R.q()), Mc.M.c(0))), Mc.M.ret.tup(), Mc.M.ret.rwt(), Mc.M.swap(Mc.M.c(Mc.K.min_a())), Mc.M.ret.min()], Mc.M.halt(2)), Mc.M.when(Mc.M.g(Mc.R.ij()), Mc.M.redex())]), regs, 4n), mach.ok.ret.out(),
+      mach.ok.and(ok.stmt.go(False{}, True{}, funcs, Mc.M.set(Mc.R.h(), Mc.M.g(Mc.R.sp())), regs, 4n),
+      ok.stmt.go(False{}, True{}, funcs, Mc.M.do([Mc.M.set(Mc.R.tag(), Mc.M.tag(Mc.M.g(Mc.R.h()))), Mc.M.set(Mc.R.q(), Mc.M.q(Mc.M.g(Mc.R.h()))), Mc.M.set(Mc.R.ij(), Mc.M.c(0)), Mc.M.switch(Mc.M.sub(Mc.M.g(Mc.R.tag()), Mc.M.c(32)), [ Mc.M.ret.app_arg(), Mc.M.ret.app_arg(), Mc.M.do([ Mc.M.set(Mc.R.x(), Mc.M.f(2n, Mc.M.g(Mc.R.h()))), Mc.M.set(Mc.R.y(), Mc.M.g(Mc.R.focus())), Mc.M.pop(), Mc.M.set(Mc.R.ij(), Mc.M.c(1))]), Mc.M.ret.let(), Mc.M.swap(Mc.M.header(Mc.K.tup_a(), Mc.M.g(Mc.R.q()), Mc.M.c(0))), Mc.M.ret.tup(), Mc.M.ret.rwt(), Mc.M.swap(Mc.M.c(Mc.K.min_a())), Mc.M.ret.min()], Mc.M.halt(2)), Mc.M.when(Mc.M.g(Mc.R.ij()), Mc.M.redex())]), regs, 4n),
+      {==}, mach.ok.and(ok.stmt.go(False{}, True{}, funcs, Mc.M.set(Mc.R.tag(), Mc.M.tag(Mc.M.g(Mc.R.h()))), regs, 4n),
+      ok.stmt.go(False{}, True{}, funcs, Mc.M.do([Mc.M.set(Mc.R.q(), Mc.M.q(Mc.M.g(Mc.R.h()))), Mc.M.set(Mc.R.ij(), Mc.M.c(0)), Mc.M.switch(Mc.M.sub(Mc.M.g(Mc.R.tag()), Mc.M.c(32)), [ Mc.M.ret.app_arg(), Mc.M.ret.app_arg(), Mc.M.do([ Mc.M.set(Mc.R.x(), Mc.M.f(2n, Mc.M.g(Mc.R.h()))), Mc.M.set(Mc.R.y(), Mc.M.g(Mc.R.focus())), Mc.M.pop(), Mc.M.set(Mc.R.ij(), Mc.M.c(1))]), Mc.M.ret.let(), Mc.M.swap(Mc.M.header(Mc.K.tup_a(), Mc.M.g(Mc.R.q()), Mc.M.c(0))), Mc.M.ret.tup(), Mc.M.ret.rwt(), Mc.M.swap(Mc.M.c(Mc.K.min_a())), Mc.M.ret.min()], Mc.M.halt(2)), Mc.M.when(Mc.M.g(Mc.R.ij()), Mc.M.redex())]), regs, 4n),
+      {==}, mach.ok.and(ok.stmt.go(False{}, True{}, funcs, Mc.M.set(Mc.R.q(), Mc.M.q(Mc.M.g(Mc.R.h()))), regs, 4n),
+      ok.stmt.go(False{}, True{}, funcs, Mc.M.do([Mc.M.set(Mc.R.ij(), Mc.M.c(0)), Mc.M.switch(Mc.M.sub(Mc.M.g(Mc.R.tag()), Mc.M.c(32)), [ Mc.M.ret.app_arg(), Mc.M.ret.app_arg(), Mc.M.do([ Mc.M.set(Mc.R.x(), Mc.M.f(2n, Mc.M.g(Mc.R.h()))), Mc.M.set(Mc.R.y(), Mc.M.g(Mc.R.focus())), Mc.M.pop(), Mc.M.set(Mc.R.ij(), Mc.M.c(1))]), Mc.M.ret.let(), Mc.M.swap(Mc.M.header(Mc.K.tup_a(), Mc.M.g(Mc.R.q()), Mc.M.c(0))), Mc.M.ret.tup(), Mc.M.ret.rwt(), Mc.M.swap(Mc.M.c(Mc.K.min_a())), Mc.M.ret.min()], Mc.M.halt(2)), Mc.M.when(Mc.M.g(Mc.R.ij()), Mc.M.redex())]), regs, 4n),
+      {==}, mach.ok.and(ok.stmt.go(False{}, True{}, funcs, Mc.M.set(Mc.R.ij(), Mc.M.c(0)), regs, 4n),
+      ok.stmt.go(False{}, True{}, funcs, Mc.M.do([Mc.M.switch(Mc.M.sub(Mc.M.g(Mc.R.tag()), Mc.M.c(32)), [ Mc.M.ret.app_arg(), Mc.M.ret.app_arg(), Mc.M.do([ Mc.M.set(Mc.R.x(), Mc.M.f(2n, Mc.M.g(Mc.R.h()))), Mc.M.set(Mc.R.y(), Mc.M.g(Mc.R.focus())), Mc.M.pop(), Mc.M.set(Mc.R.ij(), Mc.M.c(1))]), Mc.M.ret.let(), Mc.M.swap(Mc.M.header(Mc.K.tup_a(), Mc.M.g(Mc.R.q()), Mc.M.c(0))), Mc.M.ret.tup(), Mc.M.ret.rwt(), Mc.M.swap(Mc.M.c(Mc.K.min_a())), Mc.M.ret.min()], Mc.M.halt(2)), Mc.M.when(Mc.M.g(Mc.R.ij()), Mc.M.redex())]), regs, 4n),
+      {==}, mach.ok.and(ok.stmt.go(False{}, True{}, funcs, Mc.M.switch(Mc.M.sub(Mc.M.g(Mc.R.tag()), Mc.M.c(32)), [ Mc.M.ret.app_arg(), Mc.M.ret.app_arg(), Mc.M.do([ Mc.M.set(Mc.R.x(), Mc.M.f(2n, Mc.M.g(Mc.R.h()))), Mc.M.set(Mc.R.y(), Mc.M.g(Mc.R.focus())), Mc.M.pop(), Mc.M.set(Mc.R.ij(), Mc.M.c(1))]), Mc.M.ret.let(), Mc.M.swap(Mc.M.header(Mc.K.tup_a(), Mc.M.g(Mc.R.q()), Mc.M.c(0))), Mc.M.ret.tup(), Mc.M.ret.rwt(), Mc.M.swap(Mc.M.c(Mc.K.min_a())), Mc.M.ret.min()], Mc.M.halt(2)), regs, 4n),
+      ok.stmt.go(False{}, True{}, funcs, Mc.M.do([Mc.M.when(Mc.M.g(Mc.R.ij()), Mc.M.redex())]), regs, 4n),
+      mach.ok.ret.sw(), mach.ok.and(ok.stmt.go(False{}, True{}, funcs, Mc.M.when(Mc.M.g(Mc.R.ij()), Mc.M.redex()), regs, 4n),
+      ok.stmt.go(False{}, True{}, funcs, Mc.M.do([]), regs, 4n),
+      mach.ok.ret.redex(), {==}))))))))
+
+def mach.ok() -> {ok.stmt.with(Mc.Mach.funcs(), Mc.Mach.code(), Mc.Mach.regs()) == True{} : Bool}:
+  +funcs = Mc.Mach.funcs()
+  +regs = Mc.Mach.regs()
+  +round = mach.ok.and(ok.expr.in(False{}, Mc.M.eq(Mc.M.g(Mc.R.mode()), Mc.M.c(0)), regs),
+    ok.stmt.go(False{}, True{}, funcs, Mc.M.ev(), regs, 4n) && ok.stmt.go(False{}, True{}, funcs, Mc.M.ret(), regs, 3n), {==},
+    mach.ok.and(ok.stmt.go(False{}, True{}, funcs, Mc.M.ev(), regs, 4n), ok.stmt.go(False{}, True{}, funcs, Mc.M.ret(), regs, 3n),
+      mach.ok.ev(), mach.ok.ret()))
+  +loop = mach.ok.and(ok.expr.in(False{}, Mc.M.c(1), regs), ok.stmt.go(False{}, True{}, funcs, Mc.Mach.round(), regs, 2n), {==}, round)
+  mach.ok.and(ok.stmt.go(False{}, True{}, funcs, Mc.M.input(), regs, 0n),
+    ok.stmt.go(False{}, True{}, funcs, Cr.Cir.Stmt.seq{Mc.M.set(Mc.R.mode(), Mc.M.c(0)), Mc.M.do([Mc.M.while(Mc.M.c(1), Mc.Mach.round())])}, regs, 0n),
+    mach.ok.input(),
+    mach.ok.and(ok.stmt.go(False{}, True{}, funcs, Mc.M.set(Mc.R.mode(), Mc.M.c(0)), regs, 0n),
+      ok.stmt.go(False{}, True{}, funcs, Mc.M.do([Mc.M.while(Mc.M.c(1), Mc.Mach.round())]), regs, 0n), {==},
+      mach.ok.and(ok.stmt.go(False{}, True{}, funcs, Mc.M.while(Mc.M.c(1), Mc.Mach.round()), regs, 0n), True{}, loop, {==})))
 
 def mach.funcs.ok() -> {ok.funcs(Mc.Mach.funcs(), Mc.Mach.funcs()) == True{} : Bool}:
   {==}
