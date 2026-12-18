@@ -33,7 +33,7 @@ import {
 import { join, resolve } from "node:path";
 import { createInterface } from "node:readline";
 import { Readable } from "node:stream";
-import { getArgs, getBend, getBendCheck, getLake, REPO } from "./Shared/shared.ts";
+import { getArgs, getBend, getBendCheck, getLake, REPO, run } from "./Shared/shared.ts";
 
 // types
 
@@ -191,6 +191,8 @@ const checkBook = async (book: string, log: string, keys: string): Promise<boole
     () => console.log(getStatus(readFileSync(log, "utf8"), Date.now(), since)),
     STATUS_MS,
   );
+  // built once first: shards that start together would each build the library, and collide
+  run(getLake(["build"]));
   const out = openLog(log);
   const passed = openLog(keys);
   const shards = await Promise.all(
