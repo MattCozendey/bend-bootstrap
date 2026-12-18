@@ -1160,6 +1160,8 @@ def vmd.img_bodies.fwd(dl: List<&2, Bk.Def>, +g: Nat, +x: Hp.Cx, +meta: Mc.Img.T
   {Hp.ImgOK.bodies(dl, g, x, m, at) == True{} : Bool}:
   match dl:
     case Nil{}:
+      %Equal.sym(Bool, Hp.ImgOK.bodies([], g, x, m, at), Hp.ImgOK.cg(x, m), VM.vm.bodies_nil.hp(g, x, m, at)) :
+        {_ == True{} : Bool}
       hic
     case Con{Bk.Def{_, _, +v, _}, +rest}:
       +p1 = Bool.not(U32.is_zero(at))
@@ -1181,7 +1183,9 @@ def vmd.img_bodies.bwd(dl: List<&2, Bk.Def>, +g: Nat, +x: Hp.Cx, +meta: Mc.Img.T
   {SS.ImgOK.bodies(dl, g, x, meta, m, at) == True{} : Bool}:
   match dl:
     case Nil{}:
-      VM.vm.img_low.of_cg(x, m, h)
+      %Equal.sym(Bool, SS.ImgOK.bodies([], g, x, meta, m, at), Hp.ImgOK.low(x, m), VM.vm.bodies_nil.ss(g, x, meta, m, at)) :
+        {_ == True{} : Bool}
+      VM.vm.img_low.of_cg(x, m, {(%VM.vm.bodies_nil.hp(g, x, m, at) : {_ == True{} : Bool}; h) : {Hp.ImgOK.cg(x, m) == True{} : Bool}})
     case Con{Bk.Def{_, _, +v, _}, +rest}:
       +ms = m
       +p1 = Bool.not(U32.is_zero(at))
