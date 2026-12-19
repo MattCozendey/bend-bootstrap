@@ -5,6 +5,8 @@ import ../../../Shared/shared.bend as S
 import ../../../Wasm/impl.bend as W
 import ../Index/spec.bend as I
 import ../State/impl.bend as St
+import ../State/spec.bend as Ref
+import ../../Cir/simulation_memory_bytes.bend as Y
 import ../Native/impl.bend as N
 import ../Packed/impl.bend as P
 import ../../Cir/simulation_relation.bend as Q
@@ -241,3 +243,45 @@ law prepared_after_edits:
     W.Wasm.Memory{pg, lim, gs, bytes(im)},
     Steps.msteps(2n, ts, fs, Q.Cfg(N.resolve(N.col(stride(im), 9), N.col(stride(im), 4), k),
       ls, r, at <> stk, loc, cs, W.Wasm.Memory{pg, lim, gs, bytes(im)})))
+
+# Replace an existing body and consume it through any other prepared site.
+# Only the input epoch needs a certificate. The output is the actual memory
+# produced by the emitted store, with no rescan or rebinding of use sites.
+law replace_live:
+  for +im: Epoch
+  for +xs: List<&2, Entry<im>>
+  for +changes: List<&2, Change<im>>
+  for +key: List<&2, Word(8n)>
+  for +ok: {certified(im, xs, changes, key) == True{} : Bool}
+  for +old: B.Def
+  for +live: {decode(im, cell(im, 4, slot(im, key))) == Some{old} : Maybe<B.Def>}
+  for +value: U32
+  for +t: B.Term
+  for +v: B.Term
+  for +o: Bool
+  for +stored: {decode(im, value) == Some{B.Def{key, t, v, o}} : Maybe<B.Def>}
+  for +ts: List<&2, W.Wasm.Type>
+  for +fs: List<&2, W.Wasm.Func>
+  for +at: U32
+  for +other: U32
+  for +k: List<&2, W.Wasm.Instr>
+  for +ls: List<&2, W.Wasm.Label>
+  for +r: Nat
+  for +stk: List<&2, U32>
+  for +loc: List<&2, U32>
+  for +cs: List<&2, W.Wasm.Frame>
+  for +pg: U32
+  for +lim: U32
+  for +gs: List<&2, Bool>
+  for +site: {cell(im, 9, at) == slot(im, key) : U32}
+  for +alias: {cell(im, 9, other) == cell(im, 9, at) : U32}
+  for +input: {W.Wasm.inside(pg, at, N.col(stride(im), 9), 4) == True{} : Bool}
+  for +query: {W.Wasm.inside(pg, other, N.col(stride(im), 9), 4) == True{} : Bool}
+  for +fits: {W.Wasm.inside(pg, cell(im, 9, at), N.col(stride(im), 4), 4) == True{} : Bool}
+  for +apart: Y.Disj4(U32.add(other, N.col(stride(im), 9)), U32.add(cell(im, 9, at), N.col(stride(im), 4)))
+  answer(im, E.Book.get(Ref.Book.apply(I.edited(edits(im, changes), book(im, xs)),
+    St.Edit.replace{B.Def{key, t, v, o}}), key), k, ls, r, stk, value <> loc, cs,
+    W.Wasm.Memory{pg, lim, gs, W.Wasm.write32(bytes(im), U32.add(cell(im, 9, at), N.col(stride(im), 4)), value)},
+    Steps.msteps(5n, ts, fs, Q.Cfg(N.replace(N.col(stride(im), 9), N.col(stride(im), 4),
+      N.resolve(N.col(stride(im), 9), N.col(stride(im), 4), k)), ls, r, at <> other <> stk, value <> loc, cs,
+      W.Wasm.Memory{pg, lim, gs, bytes(im)})))

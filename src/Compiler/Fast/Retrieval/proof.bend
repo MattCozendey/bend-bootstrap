@@ -207,3 +207,52 @@ def L.prepared_after_edits(im, xs, changes, key, ok, ts, fs, at, k, ls, r, stk, 
     V.resolve(ts, fs, addr, base, at, k, ls, r, stk, loc, cs, pg, lim, gs, L.bytes(im), input, bound)))
 
 
+def replace_case(hit: Bool, +d: B.Def, +rest: List<&2, B.Def>, +key: List<&2, Word(8n)>,
+  +old: B.Def, +t: B.Term, +v: B.Term, +o: Bool,
+  ih: {E.Book.get(rest, key) == Some{old} : Maybe<B.Def>} ->
+    {E.Book.get(Ref.Book.patch(rest, key, [B.Def{key, t, v, o}]), key) == Some{B.Def{key, t, v, o}} : Maybe<B.Def>}) ->
+  {S.Name.is_eq(L.name(d), key) == hit : Bool} ->
+  {E.Book.get.if(hit, d, E.Book.get(rest, key)) == Some{old} : Maybe<B.Def>} ->
+  {E.Book.get(Ref.Book.select(hit, B.Def{key, t, v, o} <> rest,
+    d <> Ref.Book.patch(rest, key, [B.Def{key, t, v, o}])), key) == Some{B.Def{key, t, v, o}} : Maybe<B.Def>}:
+  match hit:
+    case True{}:
+      _ => _ =>
+        +new : B.Def = B.Def{key, t, v, o}
+        %Equal.sym(Bool, S.Name.is_eq(key, key), True{}, T.st.tr.name.eq.refl(key)) :
+          {E.Book.get.if(_, new, E.Book.get(rest, key)) == Some{new} : Maybe<B.Def>}
+        {==}
+    case False{}:
+      match d:
+        case B.Def{+k, +a, +b, +c}:
+          e => h =>
+            +new : B.Def = B.Def{key, t, v, o}
+            %Equal.sym(Bool, S.Name.is_eq(k, key), False{}, e) :
+              {E.Book.get.if(_, B.Def{k, a, b, c}, E.Book.get(Ref.Book.patch(rest, key, [new]), key)) ==
+                Some{new} : Maybe<B.Def>}
+            ih(h)
+
+def replace_hit(+ds: List<&2, B.Def>, +key: List<&2, Word(8n)>, +old: B.Def, +t: B.Term, +v: B.Term, +o: Bool) ->
+  {E.Book.get(ds, key) == Some{old} : Maybe<B.Def>} ->
+  {E.Book.get(Ref.Book.patch(ds, key, [B.Def{key, t, v, o}]), key) == Some{B.Def{key, t, v, o}} : Maybe<B.Def>}:
+  match ds:
+    case Nil{}:
+      h => Empty.absurd({None{} == Some{B.Def{key, t, v, o}} : Maybe<B.Def>},
+        {(%h : {\{None: Unit; \{Some: f0 => Empty; \{}}} : Maybe<&1, B.Def> -> Type}(_); Unit{}) : Empty})
+    case Con{B.Def{+k, +a, +b, +c}, +rest}:
+      replace_case(S.Name.is_eq(k, key), B.Def{k, a, b, c}, rest, key, old, t, v, o,
+        replace_hit(rest, key, old, t, v, o), {==})
+
+def L.replace_live(im, xs, changes, key, ok, old, live, value, t, v, o, stored, ts, fs, at, other,
+  k, ls, r, stk, loc, cs, pg, lim, gs, site, alias, input, query, fits, apart):
+  +ds = I.edited(L.edits(im, changes), L.book(im, xs))
+
+  +hit = Equal.trans(Maybe<B.Def>, E.Book.get(ds, key), L.decode(im, L.cell(im, 4, L.slot(im, key))), Some{old},
+    Equal.sym(Maybe<B.Def>, L.decode(im, L.cell(im, 4, L.slot(im, key))), E.Book.get(ds, key), L.lookup_after_edits(im, xs, changes, key, ok)), live)
+  +new : B.Def = B.Def{key, t, v, o}
+
+  (value, (Equal.trans(Maybe<B.Def>, L.decode(im, value), Some{new}, E.Book.get(Ref.Book.patch(ds, key, [new]), key), stored,
+    Equal.sym(Maybe<B.Def>, E.Book.get(Ref.Book.patch(ds, key, [new]), key), Some{new}, replace_hit(ds, key, old, t, v, o, hit))),
+    V.alias_read(ts, fs, N.col(L.stride(im), 9), N.col(L.stride(im), 4), at, other, value, k, ls, r,
+      stk, loc, cs, pg, lim, gs, L.bytes(im), input, query, fits, alias, apart)))
+
