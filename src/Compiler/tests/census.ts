@@ -1,5 +1,5 @@
 // census.ts WORK [BOOK...]: a measurement (no pass or fail) of the memory of the compiled compiler
-// (AGENTS.md 3.4.1.4, 3.10.3). It writes the pruned book of src/main.bend (main.book) and prints its
+// (AGENTS.md 3.4.1.4). It writes the pruned book of src/main.bend (main.book) and prints its
 // size against the 2^26 bytes of Img.small, compiles it with compile.ts (main.wasm: the compiled
 // compiler), and runs that module in bun's engine, as host.ts does, on the bytes of each BOOK
 // (main.book when none is given: the self-compile). After each run it reads the module's memory and
