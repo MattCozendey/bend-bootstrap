@@ -1456,7 +1456,7 @@ def FuncPost.of(
     case 1n:
       &L2:List<&2, U32> -> &v:Bk.Term ->
         {CgH(x, meta, nregs, st2, L2, Con{Hp.Rt{res, 0n, v}, rs_caller}, sp, fs, []) &&
-          El.Eval.vals(Hp.Cx.ds(x), v, False{}) && MemOk(x, st, st2, L2, bd) == True{} : Bool} &
+          El.Eval.vals(Hp.Cx.ds(x), v, False{}) && MemOk(x, st, st2, L2, bd) && Kept(st, st2, rs_caller) == True{} : Bool} &
         Steps1B(Hp.Cx.ds(x), CallTerm(k, p_args), v, bd)
     case 2n:
       &L2:List<&2, U32> -> &u:Bk.Term ->
@@ -1482,7 +1482,7 @@ def FuncPost(
   +st: Cr.Cir.State, +p_args: List<&2, El.Arg>, +rs_caller: List<&2, Hp.Rt>,
   +sp: U32, +fs: List<&2, A.AF>, +bd: Bound, +st2: Cr.Cir.State
 ) -> Type:
-  {SameFixed(st, st2) && I.ImgOK.agree(x, Lg.St.cells(st), Lg.St.cells(st2)) && Kept(st, st2, rs_caller) == True{} : Bool} &
+  {SameFixed(st, st2) && I.ImgOK.agree(x, Lg.St.cells(st), Lg.St.cells(st2)) == True{} : Bool} &
   FuncPost.of(U32.to_nat(Lg.St.reg(st2, Cg.Cg.r.st(ar))), x, meta, nregs, k,
     Lg.St.reg(st2, Cg.Cg.r.res(ar)), st, p_args, rs_caller, sp, fs, bd, st2)
 
@@ -1624,14 +1624,14 @@ def TailPost.of(
           LoopOk(True{}, Lg.St.reg(st2, Cg.Cg.r.loop(ar)), p_args2) &&
           ParamsOk(Hp.Cx.ds(x), ar, qm, p_args2) &&
           CgH(x, meta, nregs, st2, L2, List.append(&2, Hp.Rt, ParamRts(st2, p_args2), rs_caller), sp, fs, []) &&
-          MemOk(x, st, st2, L2, bd) == True{} : Bool} &
+          MemOk(x, st, st2, L2, bd) && Kept(st, st2, rs_caller) == True{} : Bool} &
         Or(Steps0B(Hp.Cx.ds(x), target, CallTerm(self_k, p_args2), bd),
           Eval.stuck(Hp.Cx.ds(x), target) & Eval.stuck(Hp.Cx.ds(x), CallTerm(self_k, p_args2)))
     case 1n:
       &L2:List<&2, U32> -> &v:Bk.Term ->
         {U32.is_zero(Lg.St.reg(st2, Cg.Cg.r.cont(ar))) &&
           CgH(x, meta, nregs, st2, L2, Con{Hp.Rt{Lg.St.reg(st2, Cg.Cg.r.res(ar)), 0n, v}, rs_caller}, sp, fs, []) &&
-          El.Eval.vals(Hp.Cx.ds(x), v, False{}) && MemOk(x, st, st2, L2, bd) == True{} : Bool} &
+          El.Eval.vals(Hp.Cx.ds(x), v, False{}) && MemOk(x, st, st2, L2, bd) && Kept(st, st2, rs_caller) == True{} : Bool} &
         Steps0B(Hp.Cx.ds(x), target, v, bd)
     case 2n:
       &L2:List<&2, U32> -> &u:Bk.Term ->
@@ -1663,7 +1663,7 @@ def TailPost(
   +rs_caller: List<&2, Hp.Rt>, +sp: U32, +fs: List<&2, A.AF>,
   +target: Bk.Term, +bd: Bound, +st2: Cr.Cir.State
 ) -> Type:
-  {SameFixed(st, st2) && I.ImgOK.agree(x, Lg.St.cells(st), Lg.St.cells(st2)) && Kept(st, st2, rs_caller) == True{} : Bool} &
+  {SameFixed(st, st2) && I.ImgOK.agree(x, Lg.St.cells(st), Lg.St.cells(st2)) == True{} : Bool} &
   TailPost.of(U32.to_nat(Lg.St.reg(st2, Cg.Cg.r.st(ar))), x, meta, nregs, self_k, ar, qm,
     uses_loop, loop_in, st, p_args, rs_caller, sp, fs, target, bd, st2)
 
