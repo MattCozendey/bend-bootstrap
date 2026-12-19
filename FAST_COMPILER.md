@@ -97,7 +97,22 @@ Run `bun tools/fast-compiler/packed.ts INPUT` with a BendTT file or one spelling
 
 A separate unverified Clang/Wasm experiment used contiguous input bytes and offsets, preallocated columns, the same hash and exact comparisons, and a private mutable snapshot. Median warm times over 20,868 names were 0.61 ms to rebuild the index, 0.79 ms to resolve all spellings and 0.011 ms to replace all rows by handle. Logical index contents occupied 1,640,523 bytes excluding input, handles at use sites and unused capacity. These figures exclude decoding, allocation and publishing persistent snapshots.
 
-Keep the tree as a specification. Implement the arena directly in linear memory, prove that the native operations preserve the logical index and measure the cost of publishing an edited snapshot before routing a compiler request through it.
+### Native indexing
+
+[Native](src/Compiler/Fast/Native/impl.bend) emits Wasm instructions in Bend. One writer owns a fixed-capacity region for a batch of edits. It borrows immutable input spans, so no second copy of the spelling bytes is required. The harness uses a second copy to measure lookup from a different address. The tree remains a specification.
+
+Most compiler names share long prefixes. The default hash samples three four-byte windows near the end. Equality compares every word up to the last four bytes and overlaps the final load for a partial word. Short keys use byte loads. If a build exhausts the probe bound, discard the private index and rebuild using the complete spelling hash. Never change hash strategy on a live snapshot.
+
+Use `bun tools/fast-compiler/native.ts INPUT` with the same inputs as packed.ts. The harness assembles the generated functions and measures the index separately from input staging, Wasm instantiation, proof checking and compilation. These are single-machine results. Warm values are medians of 15 samples after six warmups.
+
+| Input | First build including retries | Warm reset and build | Resolve all spellings | Read shuffled handles | Reserved index |
+|---|---:|---:|---:|---:|---:|
+| 21,237 compiler names | 1.38 ms | 0.16 ms | 0.47 ms | 0.009 ms | 1 MiB |
+| 1,000,000 synthetic names | 121 ms | 58.6 ms | 87.8 ms | 1.60 ms | 32 MiB |
+
+The synthetic workload uses `User/FamilyFFFF/FunctionNNNNNN` with zero-padded decimal ordinal N and family N modulo 151. It exhausted the sampled probe budget. Warm figures use the successful strategy. Reserved index bytes exclude input, the prepared handle stream and benchmark storage.
+
+The [native laws](src/Compiler/Fast/Native/spec.bend) establish the two-load read, replacement and immediate visibility through another prepared reference to the same slot. The bounds and separation assumptions belong to the caller. Prove that construction and edits establish those assumptions and preserve ordered Book lookup across collisions, growth and history recycling. Measure publication cost for concurrent readers separately.
 
 Run `bun tools/fast-compiler/wasm.ts src/main.wasm` for an isolated Wasm comparison that includes setup. The benchmark compiles the retrieval routines with the supplied binary and measures one repeated spelling. On Bun 1.4.5, with 128 definitions and 255 reads, the medians were 27.24 ms for repeated indexed spelling lookup, 40.63 ms for building the whole dense view and reading its handle, 9.62 ms for building the index and resolving once, and 0.48 ms for one early-exit scan followed by reuse. This favors resolving a single cold demand once. Measure many distinct demands and edits before setting a crossover. These results say nothing about whole-compiler speed.
 
