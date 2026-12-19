@@ -315,6 +315,8 @@ The entries:
     - **3.9.1.3.4** Our Bend version is part of what the laws say, so it is fixed as they are: it
       changes only with my approval, and each change runs the WASM tests (`src/milestones.ts`,
       steps 3 to 5) again on the same commit.
+    - **3.9.1.3.5** A WASM engine runs the fixed number of nested calls of 3.9.1.4 without
+      running out of call stack.
 
     3.9.1.3.2 and 3.9.1.3.3 are named exceptions to "all of our own code is untrusted" (3.7).
   - **3.9.1.4** Memory: F = 64 × (program size + term size of the largest term) + 2^24 bytes. The
@@ -323,8 +325,12 @@ The entries:
       cache (at most 6144 cells) are never freed;
     - stores each name once, and a copy of a term refers to it, so copies never repeat a name's
       bytes;
-    - keeps its stack in WASM memory, not on the engine's call stack, because the spec lets an
-      engine stop a program when its call stack runs out. Memory must be the only limit.
+    - keeps its stack in WASM memory. Only a fixed number of nested calls of its own functions (a
+      constant of the compiler, the same for every program and input) are on the engine's call
+      stack; past that number, it goes on with its stack in WASM memory. Why: the spec lets an
+      engine stop a program when its call stack runs out, so that stack must not grow with the
+      program or the input. Memory must be the only limit, apart from that fixed number
+      (3.9.1.3.5).
 
     Known gap: an engine may refuse a module that is too large (browser engines refuse one over 1
     GiB). Our version takes a module of any size, so for such a program `enough_memory` promises a
