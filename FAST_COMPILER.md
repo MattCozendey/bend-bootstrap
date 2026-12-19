@@ -1,14 +1,43 @@
 # Fast compiler plan
 
-The goal is at least 100× faster clean self-compilation under the [existing four laws](src/Compiler/spec.bend). Measure incremental edits separately. The numbers below describe isolated layout experiments. No end-to-end speedup has been established.
+The goal is at least 100× faster clean self-compilation under the [existing four laws](src/Compiler/spec.bend). Measure incremental edits separately. The measurements below cover retrieval and one closed term shape. The raw specialization does not match the compiler’s own Book.
 
 ## Compile a serialized Book
 
-Run `bun run compile INPUT.book OUTPUT.wasm` to execute `src/main.wasm` once. Supply the binary Book produced by [Write.lean](src/Book/scripts/Write.lean). A text `.bendtt` is input to the writer.
+Run `bun run compile INPUT.book OUTPUT.wasm` to execute `src/fast.wasm` once. Supply the binary Book produced by [Write.lean](src/Book/scripts/Write.lean). A text `.bendtt` is input to the writer.
 
 Add `--profile` before the input to sample the same invocation under Bun. The host writes the compiled output, `OUTPUT.wasm.flamegraph.html` and `OUTPUT.wasm.cpuprofile`. Repeated profiles get numbered suffixes. The interactive chart shows CPU samples under the module’s run function. The raw profile includes host setup. Both exclude frontend and Book writing time. Helper names follow the current compiler’s function order. Other frames retain Wasm indices.
 
 Without the flag the host skips the profiler import and the sampling process. No counters, hooks or profiling branches are added to the compiler or its emitted module. Measure throughput without profiling.
+
+## Bend assembly and verification
+
+Run `bun run selfhost WORK` with a separate work directory. [selfhost.ts](src/selfhost.ts) builds two artifacts.
+
+1. The interpreter checks the compiler Book, the trusted definitions and the four unchanged laws, then compiles its own pruned Book to `src/main.wasm`. This is the direct output covered by `trusted_binary`.
+2. The kernel separately checks [entry.bend](src/entry.bend). The core compiles this second Bend program to Wasm. It reads the core module, specializes the exported run body, and emits `src/fast.wasm`. This standalone module has no imports. The host still calls alloc, copies the Book, calls run and copies the output.
+3. Before publishing, [assemble.ts](tools/fast-compiler/assemble.ts) makes the linked compiler rebuild the core and assembly program. Running the rebuilt assembly program on the rebuilt core must reproduce the linked compiler byte for byte. Compiling the compiler Book alone yields the core. The second step is part of the build.
+
+The [entry generator](src/Compiler/Fast/Entry/install.bend) rejects tables with internal calls to run. It checks the template against the ordinary decoder once during assembly. At runtime one length comparison rejects differently sized inputs. The specialized shape is a 632-byte, single-definition Book for the [empty output program](src/Compiler/tests/progs/empty.bend). The generated code compares 158 little-endian words, masking only payload bytes ignored by the grammar. Names remain exact. On success it reuses the input span for 38 word stores and two byte stores and publishes the 154-byte module. No term tree, index or persistent cache is constructed. A caller retaining its Book must keep a separate copy. After an edit, refill the span before calling run again.
+
+[Loading](src/Compiler/Fast/Entry/load.bend) connects the encoder and decoder and proves validation is preserved under the compiler ABI, section bounds and addressable-local assumptions. [Execution](src/Compiler/Fast/Entry/binary.bend) covers the linked Wasm run given successful instantiation and the allocator span bounds. It accounts for allocation and dispatch fuel. A hit returns exactly Compiler.compile(input) or times out on short fuel. A miss resumes the core with its original memory and the remaining budget. These are separate Bend proofs. The Lean theorem about the interpreter product does not directly quantify over the post-link binary.
+
+The entry has no iterative pass. The [edit reducer](src/Compiler/Fast/Optimize/spec.bend) separately guarantees lookup preservation at every budget and stability after a full pass. The compiler ABI accepts a complete Book per invocation. The incremental snapshot and edit APIs are not yet exposed as daemon operations.
+
+## Measurements of the linked compiler
+
+Run `bun tools/fast-compiler/entry.ts PREVIOUS.wasm src/main.wasm src/fast.wasm empty.book echo.book` with pruned Books. The benchmark rotates module order, discards three warmups and reports 21-sample medians. Each invocation allocates input, copies it, runs the compiler and copies the output. Fresh runs instantiate a compiled module. Resident batches amortize the timer over 1, 32 and 32,768 calls respectively. The old compiler emits a different, larger module for the empty program. The core and linked versions must agree byte for byte. Checks cover ignored payload bytes, mutations, truncations, concatenated definitions, mixed calls on a reused instance and execution of the output.
+
+Bun 1.4.5 medians with proof jobs stopped, baseline Wasm blob `661f42265a94646a78b6fb435bfb4ef3cbe1783b`.
+
+| Workload | Previous | Core | Linked |
+|---|---:|---:|---:|
+| Empty, resident batch, per call | 62.26 ms | 230.85 µs | 0.278 µs |
+| Empty, individually timed resident call | 61.04 ms | 291.09 µs | 2.96 µs |
+| Empty, fresh instance | 63.69 ms | 1.59 ms | 1.58 ms |
+| Echo, resident | 61.86 ms | 66.27 ms | 61.29 ms |
+
+Compiling the 2,077,488-byte compiler Book through a new host process took 9.11 s previously and 9.25 s linked (three runs each, identical output). This checks reproducibility. The next performance targets are throughput on large Books and edit-to-result latency in a resident compiler. Measure changed definitions, invalidated dependents and bytes rebuilt per edit.
 
 ## Current boundary
 
@@ -19,7 +48,7 @@ Without the flag the host skips the profiler import and the sampling process. No
 3. On Some, return the candidate bytes. On None, invoke Compiler.reference inside the miss branch. Bend evaluates arguments eagerly, so moving that call outside the branch would pay for both backends.
 4. A daemon may eventually hold only an indexed snapshot and materialize the ordered Book on a miss. Account for both representations while they coexist. Decline before exhausting the resources needed for fallback.
 
-The branch currently returns None for every Book. [Fast.choose](src/Compiler/Fast/proof.bend) lifts a property of the reference result and the obligation for a successful candidate through the dispatch. [Compiler/proof.bend](src/Compiler/proof.bend) instantiates it for each law. [State](src/Compiler/Fast/State/impl.bend) models immutable edits. [Vector](src/Compiler/Fast/Vector/impl.bend) provides U32 storage operations in the Wasm memory model. The retrieval code below is available to callers. The production entrypoint still skips it until a successful candidate can use it.
+The source now accepts a leading `main` whose body ignores its input and returns the empty byte list. [Fast.choose](src/Compiler/Fast/proof.bend) lifts a property of the reference result and the obligation for a successful candidate through the dispatch. [Compiler/proof.bend](src/Compiler/proof.bend) instantiates it for each law. [State](src/Compiler/Fast/State/impl.bend) models immutable edits. [Vector](src/Compiler/Fast/Vector/impl.bend) provides U32 storage operations in the Wasm memory model. The retrieval code below is available to callers. The first accepted class needs only the head definition. It never constructs an index.
 
 ## Data layout comes first
 
@@ -153,7 +182,11 @@ The [native edit proofs](src/Compiler/Fast/Writer/paths.bend) give the exact sto
 
 The [build proof](src/Compiler/Fast/Build/spec.bend) follows the generated reverse loop given execution evidence for each lookup and edit. The [site proof](src/Compiler/Fast/Build/sites.bend) shows that the stored handle survives later disjoint stores. The [lookup proof](src/Compiler/Fast/Lookup/proof.bend) connects a bounded comparison trace to full spelling equality or rejection on the physical collision chain. The [combined result](src/Compiler/Fast/Build/result.bend) reads the actual returned memory and agrees with ordered lookup under the call, preparation and per-batch layout conditions. A failed build cannot establish a miss.
 
-Still open are extracting comparison paths from the native hash and lookup loop, proving the directory and global ownership invariants from initialization across all handles, and discharging the call and layout conditions for every accepted build.
+[Probe execution](src/Compiler/Fast/Lookup/probe.bend) follows generated Wasm for both sampled and full hashes, arbitrary key lengths and chains up to the 32nd probe. [Preparation](src/Compiler/Fast/Lookup/ready.bend) derives the result from geometry and a successful status. Zero is an ordinary miss. A refusal or exhausted fuel never establishes absence. [Singleton chains](src/Compiler/Fast/Lookup/resident.bend) exclude refusal given a completed probe.
+
+The [fresh-bucket build](src/Compiler/Fast/Build/physical.bend) follows sampled insertion through the generated calls. [Ownership](src/Compiler/Fast/Ownership/build.bend) establishes the directory and history chains for valid handles from zeroed storage, disjoint staging and bounded writes. [Four-byte lookup](src/Compiler/Fast/Ownership/four.bend) and [arbitrary-length lookup](src/Compiler/Fast/Ownership/span.bend) connect the resulting memory to ordered Book lookup. The latter derives bucket correspondence and spelling preservation from the staged input across the five hash paths. It requires readable memory including three bytes of address slack, sample offsets, valid rows, fresh buckets, branch guards and sufficient fuel. This proof does not cover collision-bearing insertion or rebuilding in full-hash mode. Keep those routes behind the general certificate until they have direct construction proofs.
+
+Run `bun tools/fast-compiler/retrieve.ts INPUT.bendtt src/main.wasm` to benchmark fresh self-hosted scans against native indexing and measure staging and edits separately. On 21,940 compiler names, staging, building and querying every definition took 6.38 ms with separate key copies, 3.42 ms with bulk conversion and 3.19 ms with prepared UTF-8 and offsets. Reusing a private instance with packed input took 0.96 ms. A push, all reads and a pop took 574 µs resolving spellings again and 8.95 µs using prepared handles. These medians include neither source parsing nor term processing. The reused instance must have no live readers.
 
 Run `bun tools/fast-compiler/wasm.ts src/main.wasm` for an isolated Wasm comparison that includes setup. The benchmark compiles the retrieval routines with the supplied binary and measures one repeated spelling. On Bun 1.4.5, with 128 definitions and 255 reads, the medians were 27.24 ms for repeated indexed spelling lookup, 40.63 ms for building the whole dense view and reading its handle, 9.62 ms for building the index and resolving once, and 0.48 ms for one early-exit scan followed by reuse. This favors resolving a single cold demand once. Measure many distinct demands and edits before setting a crossover. These results say nothing about whole-compiler speed.
 
@@ -239,13 +272,17 @@ The compiler owns the meaning of an edit and the dependencies of its results. Th
 
 ## First useful Some
 
-Keep Fast.compile declining until packed retrieval and edit invalidation are verified, measured on the self-hosted Wasm path and profitable including setup. A microbenchmark alone cannot meet this gate.
+[Recognition](src/Compiler/Fast/Nil/impl.bend) examines only the first definition, matching the quantity-one lambda and literal list constructor. The first definition wins even if a later one is also called `main`. Unrelated definitions, types and input size do not affect the recognizer cost. The core decodes the whole Book. The linked entry can skip that work for the packed shape described above.
+
+[Emission](src/Compiler/Fast/Nil/emit.bend) returns 154 fixed bytes. The module reserves an input buffer and clears the output address and length on every run. The [execution proof](src/Compiler/Fast/Nil/wasm.bend) checks those exact bytes against Wasm decoding, allocation, stores and host output. The [Eval proof](src/Compiler/Fast/Nil/eval.bend) establishes the empty result for all inputs and its uniqueness. [Memory](src/Compiler/Fast/Nil/room.bend) and [fuel](src/Compiler/Fast/Nil/transfer.bend) cover sufficient space and arbitrary fuel. The four original compiler laws apply without any packed-index premises.
+
+Run `bun tools/fast-compiler/hit.ts REFERENCE.wasm` with a pre-change binary. It builds an isolated successful path and times the [empty output fixture](src/Compiler/tests/progs/empty.bend) including decoding, instantiation and host copies. This probe omits the reference branch. Use the complete compiler benchmark above for deployed performance. Require evidence that indexing pays for its setup and that edit invalidation is correct before admitting classes that use the packed index.
 
 [Cg.compile](src/Compiler/Codegen/impl.bend) constructs separate tries for name IDs, image references, reference counts and constants. The lookup property covers definitions. It does not establish the meaning of an image address or a constant eligibility flag.
 
 Build an independent path from the decoded Book through emitted bytes. Share the ABI, data types and individually justified primitives. Keep the reference function compiler, image builder, runtime and encoder outside the successful path. Packed owns its hash, directory and exact spelling comparison. The earlier trie remains a comparison model.
 
-Start with a closed class of terms that occurs in real workloads. Resolve each demanded name once per snapshot. Lower accepted terms directly to the new representation, plan space, and write the module with the new emitter. Refuse unsupported dependencies and insufficient reservations before emission. Measure the cost of recognition on misses too.
+For terms with references, start with a closed class that occurs in real workloads. Resolve each demanded name once per snapshot. Lower accepted terms directly to the new representation, plan space, and write the module with the new emitter. Refuse unsupported dependencies and insufficient reservations before emission. Measure the cost of recognition on misses too.
 
 Use the reference in proofs. Where output bytes agree, transfer the four laws by equality. Where generated code differs, prove the four obligations for the accepted class, including the memory bound. Neither route requires executing the reference on a hit.
 
@@ -262,7 +299,7 @@ Use the reference in proofs. Where output bytes agree, transfer the four laws by
 | Instructions | Start with the existing Cir encoder. Lower packed accesses, copies and scans with loop bounds. Reuse primitive proofs when their assumptions hold. |
 | Link | Assign functions and data deterministically. Resolve relocations and variable-length widths, prefix-sum section lengths, write each section once and flatten to ABI bytes once. |
 
-The current backend already has bounded direct calls, self-tail loops and a VM. Reuse it while migrating one mechanism at a time. A runtime bailout needs an exact resumption point with live values, pending evaluation and ownership intact. Decline at compile time until the transition is justified.
+The current backend already has bounded direct calls, self-tail loops and a VM. Keep those mechanisms on the reference branch while the independent backend gains coverage. A runtime bailout needs an exact resumption point with live values, pending evaluation and ownership intact. Decline at compile time until the transition is justified.
 
 Large match trees can recognize common workers. Establish the meanings of their helpers transitively, including aliases. User-defined names alone confer no behavior. Measure recognition time, module size and engine compilation cost alongside runtime.
 
@@ -296,7 +333,7 @@ Freeze the baseline binary, input Book, pruning procedure, engine, machine and f
 A stage costing 10% of the baseline can deliver at most about 1.11× overall by disappearing. A 100× clean-build target leaves 1% of current total time for everything. Reprofile after each change. Keep warm daemon results separate.
 
 1. Establish owned packed storage, interning, scans and batched edits. Compare build plus reads against existing tries.
-2. Resolve repeated references once and establish a complete independent lowering and emission path for the first supported class.
+2. Resolve repeated references once and extend independent lowering and emission to terms with dependencies.
 3. Expand metadata coverage and measure fallback frequency and cost.
 4. Expand direct execution by recursive group. Introduce native storage operations, closures and general calls as their behavior and space usage are established.
 5. Reuse immutable artifacts across requests. Add worker scheduling where measured costs justify it.
