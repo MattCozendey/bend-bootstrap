@@ -300,15 +300,15 @@ theorem fdefs_run (h : NeedHolds B) :
         simp only [Form.defs, List.map_cons, nodes_list_cons, Form.defn, Form.bool, nodes_ctor] at *
         simp; omega))
 
-theorem program_size_run (h : NeedHolds B) :
-    Runs B (App Q1 (Ref "Program.size") (bytes (write bk))) (Form.nat (Form.defs bk.defs).nodes) := by
+theorem program_size_run (budget : UInt8) (h : NeedHolds B) :
+    Runs B (App Q1 (Ref "Program.size") (bytes (writeWithBudget budget bk))) (Form.nat (Form.defs bk.defs).nodes) := by
   have hk := h.get (d := «needVersion.Program.size»)
   have ho := h.get (d := «needVersion.Program.size.of»)
   refine Kit.call (xs := [(Q1, _)]) hk (.cons (fun _ => value_bytes) .nil)
-    (u := App Q1 (Ref "Program.size.of") (App Q1 (Ref "Book.read") (bytes (write bk))))
+    (u := App Q1 (Ref "Program.size.of") (App Q1 (Ref "Book.read") (bytes (writeWithBudget budget bk))))
     (by nwalks «needVersion.Program.size») ?_
   refine Kit.run_x (Kit.part (xs := []) ho .nil (by nwalks «needVersion.Program.size.of»)) rfl
-    (read_write h.holds.reader) ?_
+    (read_budget budget h.holds.reader) ?_
   exact Kit.call (xs := [(Q1, _)]) ho (.cons (fun _ => value_ctor (by simp [value_defs])) .nil)
     (u := App Q1 (Ref "Form.size.defs") (Form.defs bk.defs)) (by nwalks «needVersion.Program.size.of») (fdefs_run h)
 
@@ -386,16 +386,16 @@ theorem go_run (h : NeedHolds B) {bk : Book} :
       simp only [clo, Term.inst, Term.sub, Subst.one, plain_nat.sub, plain_defs.sub]
       exact Kit.runs_eq ih (by simp [largest, hst])
 
-theorem largest_run (h : NeedHolds B) :
-    Runs B (spine (Ref "Program.largest") [(Q1, bytes (write bk)), (Q1, bytes i), (Q1, Form.nat n)])
+theorem largest_run (budget : UInt8) (h : NeedHolds B) :
+    Runs B (spine (Ref "Program.largest") [(Q1, bytes (writeWithBudget budget bk)), (Q1, bytes i), (Q1, Form.nat n)])
       (Form.nat (largest bk n (start i))) := by
   have hk := h.get (d := «needVersion.Program.largest»)
   have ho := h.get (d := «needVersion.Program.largest.of»)
   have hg := h.get (d := «needVersion.Program.largest.go»)
   refine Kit.call hk (.cons (fun _ => value_bytes) (.cons (fun _ => value_bytes) (.cons (fun _ => value_nat) .nil)))
-    (u := spine (Ref "Program.largest.of") [(Q1, App Q1 (Ref "Book.read") (bytes (write bk))), (Q1, bytes i),
+    (u := spine (Ref "Program.largest.of") [(Q1, App Q1 (Ref "Book.read") (bytes (writeWithBudget budget bk))), (Q1, bytes i),
       (Q1, Form.nat n)]) (by nwalks «needVersion.Program.largest») ?_
-  refine Kit.runs_args ho (.r rfl (read_write h.holds.reader) (.v rfl value_bytes (.v rfl value_nat .nil))) ?_ ?_
+  refine Kit.runs_args ho (.r rfl (read_budget budget h.holds.reader) (.v rfl value_bytes (.v rfl value_nat .nil))) ?_ ?_
   · intro m hm; simp at hm
     rcases m with _ | _ | _ | m <;> first | omega | nwalks «needVersion.Program.largest.of»
   refine Kit.call ho (.cons (fun _ => value_ctor (by simp [value_defs])) (.cons (fun _ => value_bytes)
@@ -406,21 +406,21 @@ theorem largest_run (h : NeedHolds B) :
   intro m hm; simp at hm
   rcases m with _ | _ | _ | m <;> first | omega | (cases n <;> nwalks «needVersion.Program.largest.go»)
 
-theorem need_run (h : NeedHolds B) :
-    Runs B (spine (Ref "Program.need") [(Q2, bytes (write bk)), (Q1, bytes i), (Q1, Form.nat n)])
+theorem need_run (budget : UInt8) (h : NeedHolds B) :
+    Runs B (spine (Ref "Program.need") [(Q2, bytes (writeWithBudget budget bk)), (Q1, bytes i), (Q1, Form.nat n)])
       (Form.nat (need bk i n)) := by
   have hk := h.get (d := «needVersion.Program.need»)
   refine Kit.call hk (.cons (fun _ => value_bytes) (.cons (fun _ => value_bytes) (.cons (fun _ => value_nat) .nil)))
     (u := App Q1 (App Q1 (Ref "Nat.add") (App Q2 (App Q1 (Ref "Nat.mul") (Form.nat 64))
       (App Q1 (App Q1 (Ref "Nat.add") (App Q1 (Ref "Program.size")
-        (bytes (write bk)))) (spine (Ref "Program.largest") [(Q1, bytes (write bk)), (Q1, bytes i),
+        (bytes (writeWithBudget budget bk)))) (spine (Ref "Program.largest") [(Q1, bytes (writeWithBudget budget bk)), (Q1, bytes i),
           (Q1, Form.nat n)]))))
       (App Q1 (App Q1 (Ref "Nat.add") (App Q2 (App Q1 (Ref "Nat.mul") (Form.nat 4096)) (Form.nat 4096)))
         (ctor "Zero" [])))
     (by simp [«needVersion.Program.need», walk, bindsAt, Quan.live, Quan.fld, takes, Term.sub, Env.sub,
       Term.spine, ctor, data, dbytes, dnat, plain_nat.sub, word8]) ?_
-  have r := add_run' h.holds (mul_run' h (nat_run (n := 64)) (add_run' h.holds (program_size_run (bk := bk) h)
-    (largest_run (bk := bk) (i := i) (n := n) h)))
+  have r := add_run' h.holds (mul_run' h (nat_run (n := 64)) (add_run' h.holds (program_size_run budget (bk := bk) h)
+    (largest_run budget (bk := bk) (i := i) (n := n) h)))
     (add_run' h.holds (mul_run' h (nat_run (n := 4096)) (nat_run (n := 4096))) (nat_run (n := 0)))
   exact Kit.runs_eq r (congrArg Form.nat (by unfold need; rfl))
 
@@ -566,10 +566,10 @@ namespace Gives
 
 -- Nat.is_le(Program.need(p, i, n), Program.memory(m)) says whether F fits in
 -- the memory of m pages
-theorem big_run (h : NeedHolds B) :
-    Runs B (App Q1 (App Q1 (Ref "Nat.is__le") (spine (Ref "Program.need") [(Q2, bytes (write bk)), (Q1, bytes i),
+theorem big_run (budget : UInt8) (h : NeedHolds B) :
+    Runs B (App Q1 (App Q1 (Ref "Nat.is__le") (spine (Ref "Program.need") [(Q2, bytes (writeWithBudget budget bk)), (Q1, bytes i),
       (Q1, Form.nat n)])) (App Q1 (Ref "Program.memory") (Form.u32 m)))
       (Form.bool (decide (need bk i n ≤ memory m))) :=
-  is_le_run h (need_run h) (memory_run h)
+  is_le_run h (need_run budget h) (memory_run h)
 
 end Gives

@@ -13,3 +13,6 @@ def Fast.select(hit: Bool) -> Maybe<&2, List<&2, Word(8n)>>:
 
 def Fast.compile(+ds: List<&2, Bk.Def>) -> Maybe<&2, List<&2, Word(8n)>>:
   Fast.select(NilResult.accepts(ds))
+
+def Fast.probe(fuel: Nat, +ds: List<&2, Bk.Def>) -> Maybe<&2, List<&2, Word(8n)>>:
+  Fast.select(NilResult.probe(fuel, ds))

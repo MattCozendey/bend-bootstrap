@@ -91,7 +91,7 @@ structure CompilerProof (body : CompilerRoots) (B : Book) : Prop where
 theorem Trusted.compiler (h : Trusted B) : CompilerProof originalRoots B :=
   ⟨h.defs, h.exists_, h.declares⟩
 
-def currentBody : CompilerRoots := ⟨«currentVersion.Compiler.compile».v, "dispatch"⟩
+def currentBody : CompilerRoots := ⟨«currentVersion.Compiler_2f_impl_3a_Compiler.compile».v, "dispatch"⟩
 
 def missingFor (body : CompilerRoots) (bk : Book) : List String :=
   let same (a b : Def) : Bool := a.k == b.k && a.T == b.T && a.v == b.v && a.o == b.o

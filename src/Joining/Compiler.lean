@@ -57,10 +57,14 @@ theorem CompilerProof.holds (hB : CompilerProof body B) : Holds (Rename.book imp
   exact ⟨sub _ (by simp +contextual), sub _ (by simp +contextual), sub _ (by simp +contextual)⟩
 
 -- Program.gives in main.bend's book is Lean's Gives
-theorem CompilerProof.gives (hB : CompilerProof body B) :
-    Runs B (givesOf (write bk) i n) (Form.some (bytes o)) ↔ Gives bk i o n := by
-  rw [← Gives.gives_iff hB.holds, Rename.runs_iff' impl_ok]
+theorem CompilerProof.givesBudget (budget : UInt8) (hB : CompilerProof body B) :
+    Runs B (givesOf (writeWithBudget budget bk) i n) (Form.some (bytes o)) ↔ Gives bk i o n := by
+  rw [← Gives.gives_iff budget hB.holds, Rename.runs_iff' impl_ok]
   simp [Rename.term_spine, Rename.arg, Rename.term, givesOf]
+
+theorem CompilerProof.gives (hB : CompilerProof body B) :
+    Runs B (givesOf (write bk) i n) (Form.some (bytes o)) ↔ Gives bk i o n :=
+  hB.givesBudget 0
 
 def entryCall (body : CompilerRoots) (p : List UInt8) : Term :=
   App Q2 (Ref (impl body.entry)) (bytes p)
@@ -161,12 +165,16 @@ theorem CompilerProof.needHolds (hB : CompilerProof body B) : NeedHolds (Rename.
 
 -- F fits in the memory of m pages exactly when Nat.is_le(Program.need(p, i, n),
 -- Program.memory(m)) runs to True in main.bend's book
-theorem CompilerProof.big (hB : CompilerProof body B) (hm : need bk i n ≤ memory m) :
-    Runs B (bigOf (write bk) i n m) (Form.bool true) := by
-  have r := Gives.big_run (bk := bk) (i := i) (n := n) (m := m) hB.needHolds
+theorem CompilerProof.bigBudget (budget : UInt8) (hB : CompilerProof body B) (hm : need bk i n ≤ memory m) :
+    Runs B (bigOf (writeWithBudget budget bk) i n m) (Form.bool true) := by
+  have r := Gives.big_run budget (bk := bk) (i := i) (n := n) (m := m) hB.needHolds
   rw [decide_eq_true hm] at r
   have := (Rename.runs_iff' impl_ok).1 r
   simpa [Rename.term_spine, Rename.arg, Rename.term, bigOf, Form.bool, impl_ctor] using this
+
+theorem CompilerProof.big (hB : CompilerProof body B) (hm : need bk i n ≤ memory m) :
+    Runs B (bigOf (write bk) i n m) (Form.bool true) :=
+  hB.bigBudget 0 hm
 
 -- enough memory: with the memory that F of AGENTS.md 3.9.1.4 asks, on an engine
 -- that grants each grow within its pages, the Bend version of WASM, run on the

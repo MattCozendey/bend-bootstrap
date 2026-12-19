@@ -9,6 +9,7 @@ import ../../img_small.bend as G
 import ../Nil/bounded.bend as Bound
 import ../Nil/emit.bend as E
 import ../impl.bend as F
+import ../Nil/impl.bend as I
 import ./words.bend as T
 import ./install.bend as L
 
@@ -104,13 +105,13 @@ def small(+input: List<&2, Word(8n)>, +template: List<&2, Word(8n)>, h: T.agrees
   +h3 = N.le_rw_r(1n+n, 1n+m, N.D(26n, 1n), N.val_M(), succ(n, m, h2))
   Bound.fits(input, M.Img.small(input, 0), h3, {==})
 
-def success(r: Maybe<List<&2, B.Def>>, ok: {L.accepted(r) == True{} : Bool}) ->
-  {C.Compiler.compile.of(True{}, r) == E.bytes() : List<&2, Word(8n)>}:
+def success(+fuel: Nat, r: Maybe<List<&2, B.Def>>, ok: {L.accepted(r) == True{} : Bool}) ->
+  {C.Compiler.fueled(fuel, True{}, r) == E.bytes() : List<&2, Word(8n)>}:
   match r:
-    case None{}: Empty.absurd({C.Compiler.compile.of(True{}, None{}) == E.bytes() : List<&2, Word(8n)>}, N.false_ne_true(ok))
+    case None{}: Empty.absurd({C.Compiler.fueled(fuel, True{}, None{}) == E.bytes() : List<&2, Word(8n)>}, N.false_ne_true(ok))
     case Some{+ds}:
       %Equal.sym(Bool, L.accepted(Some{ds}), True{}, ok) :
-        {C.Compiler.choose(ds, F.Fast.select(_)) == E.bytes() : List<&2, Word(8n)>}
+        {C.Compiler.choose(ds, F.Fast.select(I.extend(_, fuel, ds))) == E.bytes() : List<&2, Word(8n)>}
       {==}
 
 def agreement(+input: List<&2, Word(8n)>, +template: List<&2, Word(8n)>,
@@ -126,5 +127,5 @@ def agreement(+input: List<&2, Word(8n)>, +template: List<&2, Word(8n)>,
   %Equal.sym(List<&2, Word(8n)>, Request.dispatch(input), C.Compiler.compile(input), Request.accepted(input, ok)) :
     {_ == E.bytes() : List<&2, Word(8n)>}
   %Equal.sym(Bool, M.Img.small(input, 0), True{}, s) :
-    {C.Compiler.compile.of(_, B.Book.read(input)) == E.bytes() : List<&2, Word(8n)>}
-  success(B.Book.read(input), ok)
+    {C.Compiler.fueled(C.Compiler.budget(input), _, B.Book.read(input)) == E.bytes() : List<&2, Word(8n)>}
+  success(C.Compiler.budget(input), B.Book.read(input), ok)

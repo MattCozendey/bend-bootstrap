@@ -35,19 +35,19 @@ import ./Lookup/resident.bend as Resident
 import ./Hash/entry.bend as HashEntry
 
 # Discharge each compiler law for exactly the bytes selected by the recognizer.
-def Fast.select(-P: @+w:List<&2, Word(8n)> -> Type, +ds: List<&2, Bk.Def>, hit: Bool) ->
-  {I.accepts(ds) == hit : Bool} -> P(C.Compiler.reference(ds)) ->
-  ({I.accepts(ds) == True{} : Bool} -> P(E.bytes())) -> P(C.Compiler.choose(ds, F.Fast.select(hit))):
+def Fast.select(+fuel: Nat, -P: @+w:List<&2, Word(8n)> -> Type, +ds: List<&2, Bk.Def>, hit: Bool) ->
+  {I.probe(fuel, ds) == hit : Bool} -> P(C.Compiler.reference(ds)) ->
+  ({I.probe(fuel, ds) == True{} : Bool} -> P(E.bytes())) -> P(C.Compiler.choose(ds, F.Fast.select(hit))):
   match hit:
     case False{}:
       e => reference => fast => reference
     case True{}:
       e => reference => fast => fast(e)
 
-def Fast.choose(-P: @+w:List<&2, Word(8n)> -> Type, +ds: List<&2, Bk.Def>) ->
-  P(C.Compiler.reference(ds)) -> ({I.accepts(ds) == True{} : Bool} -> P(E.bytes())) ->
-  P(C.Compiler.choose(ds, F.Fast.compile(ds))):
-  Fast.select(P, ds, I.accepts(ds), {==})
+def Fast.choose(+fuel: Nat, -P: @+w:List<&2, Word(8n)> -> Type, +ds: List<&2, Bk.Def>) ->
+  P(C.Compiler.reference(ds)) -> ({I.probe(fuel, ds) == True{} : Bool} -> P(E.bytes())) ->
+  P(C.Compiler.choose(ds, F.Fast.probe(fuel, ds))):
+  Fast.select(fuel, P, ds, I.probe(fuel, ds), {==})
 
 # Coverage is independent of the four safety and execution obligations.
 # In particular a compiler that always declines cannot satisfy this.

@@ -706,6 +706,7 @@ const [workArg] = getArgs("WORK");
 const work = resolve(workArg);
 const at = (file: string) => join(work, file);
 const spec = getSpec(work);
+run({ cmd: [spec.wasm, join(REPO, "src/Wasm/tests/bin/own-dispatch.bin.wast")] });
 run(getBend(join(REPO, "src/Wasm/impl.bend"), at("wasm.bendtt")));
 
 const cases = getRange(Number(process.env.SEEDS ?? SEEDS)).map(getCase);

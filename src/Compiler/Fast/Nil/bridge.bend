@@ -8,6 +8,7 @@ import ../../need_big.bend as N
 import ../../img_small.bend as G
 import ./emit.bend as Emit
 import ../impl.bend as F
+import ./impl.bend as I
 import ./bounded.bend as B
 
 def guard(r: Maybe<List<&2, Bk.Def>>) -> Bool:
@@ -32,11 +33,11 @@ def guarded(+p: List<&2, Word(8n)>, r: Maybe<List<&2, Bk.Def>>,
       +ds : List<&2, Bk.Def> = Bk.Def{k, ty, Bk.Term.Lam{Bk.Quan.Q1{}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{nil}, Bk.Term.Lab{unit}}}, False{}} <> tail
       +small = B.fits(p, Mc.Img.small(p, 0), bound, {==})
       %Equal.sym(Bool, Mc.Img.small(p, 0), True{}, small) :
-        {C.Compiler.compile.of(_, Bk.Book.read(p)) == Emit.bytes() : List<&2, Word(8n)>}
+        {C.Compiler.fueled(C.Compiler.budget(p), _, Bk.Book.read(p)) == Emit.bytes() : List<&2, Word(8n)>}
       %Equal.sym(Maybe<List<&2, Bk.Def>>, Bk.Book.read(p), Some{ds}, read) :
-        {C.Compiler.compile.of(True{}, _) == Emit.bytes() : List<&2, Word(8n)>}
+        {C.Compiler.fueled(C.Compiler.budget(p), True{}, _) == Emit.bytes() : List<&2, Word(8n)>}
       %Equal.sym(Bool, guard(Some{ds}), True{}, ok) :
-        {C.Compiler.choose(ds, F.Fast.select(_)) == Emit.bytes() : List<&2, Word(8n)>}
+        {C.Compiler.choose(ds, F.Fast.select(I.extend(_, C.Compiler.budget(p), ds))) == Emit.bytes() : List<&2, Word(8n)>}
       {==}
     case None{}: reject(p, ok)
     case Some{Nil{}}: reject(p, ok)

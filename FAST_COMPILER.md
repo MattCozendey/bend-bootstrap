@@ -10,6 +10,16 @@ Add `--profile` before the input to sample the same invocation under Bun. The ho
 
 Without the flag the host skips the profiler import and the sampling process. No counters, hooks or profiling branches are added to the compiler or its emitted module. Measure throughput without profiling.
 
+### Ordinary optimization fuel
+
+Run `bun run compile --fuel 32 INPUT.book OUTPUT.wasm`. Add `--profile` to sample that same request. The optional budget ranges from 0 through 255. The host uses byte 1 of the opening `0b 00` token in memory. The reader ignores that payload. Without the flag the host preserves the input byte, which is zero for canonical Books.
+
+The [probe](src/Compiler/Fast/Nil/impl.bend) checks the head for free. Each unit lets it move past one unrelated definition. It stops at the first `main` even if another definition with that name could be specialized. A literal empty-list result can bypass general code generation. An unsupported body or an exhausted search uses the entire original Book. This bounds optional discovery work only. Decoding, reference compilation and execution have separate costs.
+
+[The reader proof](src/Book/Read.lean) shows that every budget decodes to the same Book. [The evaluation proof](src/Compiler/Fast/Nil/eval.bend) preserves the visible binding at each step. [trusted_fueled_service](src/Joining/Unified.lean) proves all four compiler guarantees on the emitted module for every budget. Different budgets can produce different correct binaries.
+
+Run `bun tools/fast-compiler/fuel.ts empty.book echo.book` to check the depth boundary, duplicates, misses, output behavior and timing. With 32 helper definitions before `main`, the median of 11 warm runs for empty output fell from 64.62 ms at fuel 0 to 0.562 ms at fuel 32 (115×). For echo, which cannot use this specialization, the same comparison was 67.21 ms versus 68.17 ms. These local timings include input and output copies.
+
 ## Building and checking one module
 
 Run `bun run selfhost WORK`. The [build](src/selfhost.ts) publishes only `src/main.wasm`. It has no imports and exports memory, alloc and run. Both commands below use the same binary.
@@ -22,7 +32,7 @@ Run `bun run selfhost WORK`. The [build](src/selfhost.ts) publishes only `src/ma
 
 The [packed entry](src/Compiler/Fast/Entry/link.bend) recognizes the serialized empty program directly in Wasm memory, allowing unused token padding to vary. A hit writes the 154-byte module into the input span. Other shapes continue to the normal dispatcher. The deployment proofs cover the result, termination with sufficient fuel, memory and Wasm subset membership. [Unified](src/Joining/Unified.lean) connects those proofs to the self-build and the ordinary and session routes.
 
-The entry has no iterative pass. The [edit reducer](src/Compiler/Fast/Optimize/spec.bend) separately guarantees lookup preservation at every budget and stability after a full pass. The ordinary compiler ABI accepts a complete Book per invocation. The session ABI publishes multiple revisions in one call.
+The [edit reducer](src/Compiler/Fast/Optimize/spec.bend) separately guarantees lookup preservation at every budget and stability after a full pass. The ordinary compiler ABI accepts a complete Book per invocation. The session ABI publishes multiple revisions in one call.
 
 ## Incremental compilations
 
@@ -75,11 +85,11 @@ The resident empty case is about 838× faster than the previous direct build. A 
 [Compiler.compile](src/Compiler/impl.bend) keeps the byte ABI, size handling and [Book decoder](src/Book/impl.bend). The compiler consumes an already serialized Book. No new source parser is needed.
 
 1. Keep the existing halt cases for oversized and unreadable inputs.
-2. For a small decoded Book, try [Fast.compile](src/Compiler/Fast/impl.bend) once. Keep the ordered definitions available for fallback.
+2. For a small decoded Book, try [Fast.probe](src/Compiler/Fast/impl.bend) once. Keep the ordered definitions available for fallback.
 3. On Some, return the candidate bytes. On None, invoke Compiler.reference inside the miss branch. Bend evaluates arguments eagerly, so moving that call outside the branch would pay for both backends.
 4. A daemon may eventually hold only an indexed snapshot and materialize the ordered Book on a miss. Account for both representations while they coexist. Decline before exhausting the resources needed for fallback.
 
-The source now accepts a leading `main` whose body ignores its input and returns the empty byte list. [Fast.choose](src/Compiler/Fast/proof.bend) lifts a property of the reference result and the obligation for a successful candidate through the dispatch. [Compiler/proof.bend](src/Compiler/proof.bend) instantiates it for each law. [State](src/Compiler/Fast/State/impl.bend) models immutable edits. [Vector](src/Compiler/Fast/Vector/impl.bend) provides U32 storage operations in the Wasm memory model. The retrieval code below is available to callers. The first accepted class needs only the head definition. It never constructs an index.
+The ordinary fast path accepts the first visible `main` within budget whose body ignores its input and returns the empty byte list. [Fast.choose](src/Compiler/Fast/proof.bend) lifts a property of the reference result and the obligation for a successful candidate through the dispatch. [Compiler/proof.bend](src/Compiler/proof.bend) instantiates it for each law. [State](src/Compiler/Fast/State/impl.bend) models immutable edits. [Vector](src/Compiler/Fast/Vector/impl.bend) provides U32 storage operations in the Wasm memory model. The retrieval code below is available to callers. The bounded probe follows the source list directly and never constructs an index.
 
 ## Data layout comes first
 

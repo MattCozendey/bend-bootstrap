@@ -13,8 +13,8 @@ def selection(+p: List<&2, Word(8n)>, +ty: Bk.Term, +ds: List<&2, Bk.Def>,
     Bk.Term.Lam{Bk.Quan.Q1{}, Pg.Program.bytes([])}, False{}}, ds}} : Maybe<List<&2, Bk.Def>>}) ->
   {C.Compiler.compile(p) == Emit.bytes() : List<&2, Word(8n)>}:
   %Equal.sym(Bool, Mc.Img.small(p, 0), True{}, small) :
-    {C.Compiler.compile.of(_, Bk.Book.read(p)) == Emit.bytes() : List<&2, Word(8n)>}
+    {C.Compiler.fueled(C.Compiler.budget(p), _, Bk.Book.read(p)) == Emit.bytes() : List<&2, Word(8n)>}
   %Equal.sym(Maybe<List<&2, Bk.Def>>, Bk.Book.read(p), Some{Con{Bk.Def{Pg.Program.name.main(), ty,
     Bk.Term.Lam{Bk.Quan.Q1{}, Pg.Program.bytes([])}, False{}}, ds}}, read) :
-    {C.Compiler.compile.of(True{}, _) == Emit.bytes() : List<&2, Word(8n)>}
+    {C.Compiler.fueled(C.Compiler.budget(p), True{}, _) == Emit.bytes() : List<&2, Word(8n)>}
   {==}

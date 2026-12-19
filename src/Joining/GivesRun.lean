@@ -48,16 +48,16 @@ theorem result_run (h : Holds B) {bk : Book} (r : Runs B R (Form.maybe Form.term
       (u := App Q1 (Ref "Program.unbytes") (Form.term v))
       (by walks' «programVersion.Program.result.if») (Kit.runs_eq (unbytes_run h) (by simp [hv]))
 
-theorem gives_run (h : Holds B) :
-    Runs B (spine (Ref "Program.gives") [(Q1, bytes (write bk)), (Q1, bytes i), (Q1, Form.nat n)])
+theorem gives_run (budget : UInt8) (h : Holds B) :
+    Runs B (spine (Ref "Program.gives") [(Q1, bytes (writeWithBudget budget bk)), (Q1, bytes i), (Q1, Form.nat n)])
       (Form.maybe bytes (givesL bk i n)) := by
   have hk := h.get (d := «programVersion.Program.gives»)
   have ho := h.get (d := «programVersion.Program.gives.of»)
   have hs : Book.get B "Eval.steps" = some «evalVersion.Eval.steps» := h.eval «evalVersion.Eval.steps» (by simp [evalVersion])
   refine Kit.call hk (.cons (fun _ => value_bytes) (.cons (fun _ => value_bytes) (.cons (fun _ => value_nat) .nil)))
-    (u := spine (Ref "Program.gives.of") [(Q1, App Q1 (Ref "Book.read") (bytes (write bk))), (Q1, bytes i),
+    (u := spine (Ref "Program.gives.of") [(Q1, App Q1 (Ref "Book.read") (bytes (writeWithBudget budget bk))), (Q1, bytes i),
       (Q1, Form.nat n)]) (by walks' «programVersion.Program.gives») ?_
-  refine Kit.runs_args ho (.r rfl (read_write h.reader) (.v rfl value_bytes (.v rfl value_nat .nil))) ?_ ?_
+  refine Kit.runs_args ho (.r rfl (read_budget budget h.reader) (.v rfl value_bytes (.v rfl value_nat .nil))) ?_ ?_
   · intro m hm; simp at hm
     rcases m with _ | _ | _ | m <;> first | omega | simp [«programVersion.Program.gives.of», walk, list, ctor,
       bindsAt, Quan.live, Quan.fld, takes, Form.some, Form.maybe, data, ddefs, dbytes, dnat]
@@ -96,12 +96,12 @@ theorem givesL_iff : givesL bk i n = some o ↔ Gives bk i o n := by
 
 -- the bridge: in a book that holds the versions, Program.gives(write bk, i, n)
 -- runs to Some{o} exactly when bk gives o on i after n steps
-theorem gives_iff (h : Holds B) :
-    Runs B (spine (Ref "Program.gives") [(Q1, bytes (write bk)), (Q1, bytes i), (Q1, Form.nat n)])
+theorem gives_iff (budget : UInt8) (h : Holds B) :
+    Runs B (spine (Ref "Program.gives") [(Q1, bytes (writeWithBudget budget bk)), (Q1, bytes i), (Q1, Form.nat n)])
       (Form.some (bytes o)) ↔ Gives bk i o n := by
   rw [← givesL_iff]
   constructor
-  · intro r; exact maybe_bytes_inj (Kit.runs_det (gives_run h) r)
-  · intro e; have := gives_run (bk := bk) (i := i) (n := n) h; rw [e] at this; exact this
+  · intro r; exact maybe_bytes_inj (Kit.runs_det (gives_run budget h) r)
+  · intro e; have := gives_run budget (bk := bk) (i := i) (n := n) h; rw [e] at this; exact this
 
 end Gives

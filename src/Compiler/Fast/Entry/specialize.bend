@@ -88,12 +88,12 @@ def equal(+x: List<&2, Word(8n)>, +y: List<&2, Word(8n)>, +i: List<&2, Word(8n)>
 def cases(+p: List<&2, Word(8n)>, small: Bool, r: Maybe<List<&2, B.Def>>,
   +i: List<&2, Word(8n)>, +f: Nat, +m: U32, +gs: List<&2, Bool>) ->
   {M.Img.small(p, 0) == small : Bool} -> {B.Book.read(p) == r : Maybe<List<&2, B.Def>>} ->
-  promise(C.Compiler.compile.of(small, r), D.emit(small, r), i, f, m, gs):
+  promise(C.Compiler.fueled(C.Compiler.budget(p), small, r), D.emit(C.Compiler.budget(p), small, r), i, f, m, gs):
   match small r:
-    case False{} None{}: _ => _ => equal(C.Compiler.compile.of(False{}, None{}), D.emit(False{}, None{}), i, f, m, gs, {==})
-    case False{} Some{+ds}: _ => _ => equal(C.Compiler.compile.of(False{}, Some{ds}), D.emit(False{}, Some{ds}), i, f, m, gs, {==})
-    case True{} None{}: _ => _ => equal(C.Compiler.compile.of(True{}, None{}), D.emit(True{}, None{}), i, f, m, gs, {==})
-    case True{} Some{+ds}: sm => rd => chosen(p, ds, rd, sm, F.Fast.compile(ds), i, f, m, gs)
+    case False{} None{}: _ => _ => equal(C.Compiler.fueled(C.Compiler.budget(p), False{}, None{}), D.emit(C.Compiler.budget(p), False{}, None{}), i, f, m, gs, {==})
+    case False{} Some{+ds}: _ => _ => equal(C.Compiler.fueled(C.Compiler.budget(p), False{}, Some{ds}), D.emit(C.Compiler.budget(p), False{}, Some{ds}), i, f, m, gs, {==})
+    case True{} None{}: _ => _ => equal(C.Compiler.fueled(C.Compiler.budget(p), True{}, None{}), D.emit(C.Compiler.budget(p), True{}, None{}), i, f, m, gs, {==})
+    case True{} Some{+ds}: sm => rd => chosen(p, ds, rd, sm, F.Fast.probe(C.Compiler.budget(p), ds), i, f, m, gs)
 
 def complete(+p: List<&2, Word(8n)>, +i: List<&2, Word(8n)>, +f: Nat, +m: U32, +gs: List<&2, Bool>) ->
   promise(C.Compiler.compile(p), D.main(p), i, f, m, gs):
@@ -163,12 +163,12 @@ def finish.equal(+x: List<&2, Word(8n)>, +y: List<&2, Word(8n)>, +i: List<&2, Wo
 def finish.cases(+p: List<&2, Word(8n)>, small: Bool, r: Maybe<List<&2, B.Def>>,
   +i: List<&2, Word(8n)>, +f: Nat, +m: U32, +gs: List<&2, Bool>) ->
   {M.Img.small(p, 0) == small : Bool} -> {B.Book.read(p) == r : Maybe<List<&2, B.Def>>} ->
-  finish.promise(C.Compiler.compile.of(small, r), D.emit(small, r), i, f, m, gs):
+  finish.promise(C.Compiler.fueled(C.Compiler.budget(p), small, r), D.emit(C.Compiler.budget(p), small, r), i, f, m, gs):
   match small r:
-    case False{} None{}: _ => _ => finish.equal(C.Compiler.compile.of(False{}, None{}), D.emit(False{}, None{}), i, f, m, gs, {==})
-    case False{} Some{+ds}: _ => _ => finish.equal(C.Compiler.compile.of(False{}, Some{ds}), D.emit(False{}, Some{ds}), i, f, m, gs, {==})
-    case True{} None{}: _ => _ => finish.equal(C.Compiler.compile.of(True{}, None{}), D.emit(True{}, None{}), i, f, m, gs, {==})
-    case True{} Some{+ds}: sm => rd => finish.chosen(p, ds, rd, sm, F.Fast.compile(ds), i, f, m, gs)
+    case False{} None{}: _ => _ => finish.equal(C.Compiler.fueled(C.Compiler.budget(p), False{}, None{}), D.emit(C.Compiler.budget(p), False{}, None{}), i, f, m, gs, {==})
+    case False{} Some{+ds}: _ => _ => finish.equal(C.Compiler.fueled(C.Compiler.budget(p), False{}, Some{ds}), D.emit(C.Compiler.budget(p), False{}, Some{ds}), i, f, m, gs, {==})
+    case True{} None{}: _ => _ => finish.equal(C.Compiler.fueled(C.Compiler.budget(p), True{}, None{}), D.emit(C.Compiler.budget(p), True{}, None{}), i, f, m, gs, {==})
+    case True{} Some{+ds}: sm => rd => finish.chosen(p, ds, rd, sm, F.Fast.probe(C.Compiler.budget(p), ds), i, f, m, gs)
 
 def finish(+p: List<&2, Word(8n)>, +i: List<&2, Word(8n)>, +f: Nat, +m: U32, +gs: List<&2, Bool>) ->
   finish.promise(C.Compiler.compile(p), D.main(p), i, f, m, gs):

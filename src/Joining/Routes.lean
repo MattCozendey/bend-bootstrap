@@ -54,14 +54,14 @@ def freshSession (p : List UInt8) : Term :=
 set_option maxRecDepth 20000 in
 theorem dispatch_name : impl "dispatch" = "dispatch" := by decide +kernel
 
-theorem through_dispatch (hc : Book.check B = .ok ()) (hB : CompilerProof currentBody B)
+theorem through_dispatch (budget : UInt8) (hc : Book.check B = .ok ()) (hB : CompilerProof currentBody B)
     (check : serviceCheck B = true)
-    (hs : interp B fuel (write bk) = some (w, k)) :
-    Runs B (compileOf (write bk)) (bytes w) := by
+    (hs : interp B fuel (writeWithBudget budget bk) = some (w, k)) :
+    Runs B (compileOf (writeWithBudget budget bk)) (bytes w) := by
   obtain ⟨⟨hl, _⟩, _⟩ := checked_service check
   obtain ⟨_, hd, ht⟩ := checked_route hl
   have target := hB.get (d := compileDef currentBody) (by simp [compilerDefs])
   have r := hB.enter hs
   simp only [entryCall, currentBody, dispatch_name] at r
-  exact route_runs (xs := (0 : UInt8) :: bk.defs.reverse.flatMap (Write.defn · ++ Write.tok 12))
+  exact route_runs (xs := budget :: bk.defs.reverse.flatMap (Write.defn · ++ Write.tok 12))
     hc hB hd ht target r

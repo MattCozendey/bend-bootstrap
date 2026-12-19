@@ -1,7 +1,7 @@
 // The host of Wasm.run (src/Wasm/impl.bend, Host) in bun's engine, JavaScriptCore: runs a compiled
 // module on the bytes of a file, and writes the bytes of its result to a file.
 //
-//   bun host.ts <module.wasm> [--incremental] [--profile] <input> <output>
+//   bun host.ts <module.wasm> [--incremental | --fuel N] [--profile] <input> <output>
 //
 // Prints result, out_of_memory or no_result, and exits with 0 on a result.
 
@@ -32,16 +32,31 @@ const SAYS = ["result", "out_of_memory", "no_result"];
 // parent process loads the profiler. The child takes the ordinary path.
 const session = process.argv[3] === "--incremental";
 if (session) process.argv.splice(3, 1);
+let budget: number | undefined;
+const option = process.argv.indexOf("--fuel", 3);
+if (option !== -1) {
+  const value = process.argv[option + 1] ?? "";
+  if (session || !/^\d+$/.test(value) || Number(value) > 255) {
+    throw RangeError("--fuel requires an ordinary compilation and an integer from 0 to 255");
+  }
+  budget = Number(value);
+  process.argv.splice(option, 2);
+}
 if (process.argv.length === 6) {
   const [module, a, b, c] = getArgs("<module.wasm>", "--profile", "<input>", "<output>");
   if (a === "--profile" || c === "--profile") {
     const { profile } = await import("../../../tools/fast-compiler/profile.ts");
-    process.exit(profile(import.meta.path, module, a === "--profile" ? b : a, a === "--profile" ? c : b, session));
+    process.exit(profile(import.meta.path, module, a === "--profile" ? b : a, a === "--profile" ? c : b, session, budget));
   }
 }
 
 const [wasm, input, output] = getArgs("<module.wasm>", "<input>", "<output>");
 const data = readFileSync(input);
+if (budget !== undefined) {
+  if (data.length < 2 || data[0] !== 11) throw Error("--fuel requires a serialized Book");
+  // Book.read ignores this payload. Only the in-memory copy changes.
+  data[1] = budget;
+}
 const { instance } = await WebAssembly.instantiate(readFileSync(wasm), {});
 const { memory, alloc, run } = instance.exports as Exports;
 const size = data.length + Number(session);

@@ -54,9 +54,22 @@ def Compiler.compile.of(small: Bool, r: Maybe<List<&2, Bk.Def>>) -> List<&2, Wor
     case True{} Some{+ds}:
       Compiler.choose(ds, F.Fast.compile(ds))
 
+# The payload of the opening defs token is ignored by Book.read.
+# The canonical writer puts zero here. No extra tag, size or copy.
+def Compiler.budget(p: List<&2, Word(8n)>) -> Nat:
+  match p:
+    case Con{_, Con{b, _}}: Word.to_nat(8n, b)
+    case _: 0n
+
+def Compiler.fueled(fuel: Nat, small: Bool, r: Maybe<List<&2, Bk.Def>>) -> List<&2, Word(8n)>:
+  match small r:
+    case False{} _: Compiler.halt(1)
+    case True{} None{}: Compiler.halt(2)
+    case True{} Some{+ds}: Compiler.choose(ds, F.Fast.probe(fuel, ds))
+
 # the compiler of AGENTS.md 3.8.4: the bytes of the module of the program whose
 # book has the bytes p (3.6.4). A book of 2^26 bytes or more needs more memory
 # than a module can have (Img.small): its module runs out of memory at once. Bytes that
 # are no book give a module that gives no result
 def Compiler.compile(+p: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
-  Compiler.compile.of(Mc.Img.small(p, 0), Bk.Book.read(p))
+  Compiler.fueled(Compiler.budget(p), Mc.Img.small(p, 0), Bk.Book.read(p))

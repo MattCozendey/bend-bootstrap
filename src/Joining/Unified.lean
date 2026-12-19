@@ -67,6 +67,32 @@ theorem service_session (hc : Book.check B = .ok ()) (hb : currentMissing B = []
   exact Runs.of_steps (.step step .refl) r
 
 -- The four original conclusions for modules emitted by the shipped entry.
+theorem trusted_fueled_service (budget : UInt8) (hc : Book.check B = .ok ()) (hB : currentMissing B = [])
+    (check : serviceCheck B = true) (deploy : deploymentCheck B = true)
+    (hs : interp B fuel (selfRequest B) = some (wc, k))
+    (hw : Runs B (wasmRun f wc (writeWithBudget budget (prune bk)) m gs) (resultOf w)) :
+    (∀ f' m' gs' o, Runs B (wasmRun f' w i m' gs') (resultOf o) → ∃ n, Gives bk i o n) ∧
+    (∀ o n m', Gives bk i o n → ∃ f', ∀ gs',
+      Runs B (wasmRun f' w i m' gs') (resultOf o) ∨ Runs B (wasmRun f' w i m' gs') outOfMemory) ∧
+    (∀ o n m', Gives bk i o n → need (prune bk) i n ≤ memory m' →
+      ∃ f', Runs B (wasmRun f' w i m' []) (resultOf o)) ∧
+    (∀ f' m' gs', ¬ Runs B (wasmRun f' w i m' gs') unsupported) := by
+  obtain ⟨n, hn⟩ := service_compiles hc hB deploy hs hw
+  have hB := currentChecked hB
+  have rc := through_dispatch budget hc hB check hn
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · intro f' m' gs' o hr
+    obtain ⟨n', g⟩ := law_no_wrong_result hc hB (hB.wasm rc hr)
+    exact ⟨n', prune_gives.1 ((hB.givesBudget budget).1 g)⟩
+  · intro o n' m' g
+    obtain ⟨f', r⟩ := law_no_other_failure (m := m') hc hB ((hB.givesBudget budget).2 (prune_gives.2 g))
+    exact ⟨f', fun gs' => (r gs').imp (hB.wasm_steps rc) (hB.wasm_steps rc)⟩
+  · intro o n' m' g hm
+    obtain ⟨f', r⟩ := law_enough_memory hc hB ((hB.givesBudget budget).2 (prune_gives.2 g)) (hB.bigBudget budget hm)
+    exact ⟨f', hB.wasm_steps rc r⟩
+  · intro f' m' gs' r
+    exact law_in_subset hc hB (hB.wasm rc r)
+
 theorem trusted_service (hc : Book.check B = .ok ()) (hB : currentMissing B = [])
     (check : serviceCheck B = true) (deploy : deploymentCheck B = true)
     (hs : interp B fuel (selfRequest B) = some (wc, k))
@@ -76,14 +102,8 @@ theorem trusted_service (hc : Book.check B = .ok ()) (hB : currentMissing B = []
       Runs B (wasmRun f' w i m' gs') (resultOf o) ∨ Runs B (wasmRun f' w i m' gs') outOfMemory) ∧
     (∀ o n m', Gives bk i o n → need (prune bk) i n ≤ memory m' →
       ∃ f', Runs B (wasmRun f' w i m' []) (resultOf o)) ∧
-    (∀ f' m' gs', ¬ Runs B (wasmRun f' w i m' gs') unsupported) := by
-  obtain ⟨n, hn⟩ := service_compiles hc hB deploy hs hw
-  have hB := currentChecked hB
-  have hn := through_dispatch hc hB check hn
-  refine ⟨fun f' m' gs' o r => ?_, fun o n' m' g => CompilerProof.no_other_failure hc hB hn (prune_gives.2 g),
-    fun o n' m' g hm => CompilerProof.enough_memory hc hB hn (prune_gives.2 g) hm, fun f' m' gs' => CompilerProof.in_subset hc hB hn⟩
-  obtain ⟨n', g⟩ := CompilerProof.no_wrong_result hc hB hn r
-  exact ⟨n', prune_gives.1 g⟩
+    (∀ f' m' gs', ¬ Runs B (wasmRun f' w i m' gs') unsupported) :=
+  trusted_fueled_service 0 hc hB check deploy hs hw
 
 -- The service itself retains the compiler's totality, memory and subset
 -- guarantees, including for sessions. The fuel is uniform across grows.
