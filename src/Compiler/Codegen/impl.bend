@@ -101,7 +101,8 @@ type Cg.LoopAcc is Data:
 #   k+2:    cont (1=loop again, 0=exit)
 #   k+3:    looped (0=iter 0, 1=after >=1 self-tail-call)
 #   k+4..6: scratch ta, tb, tc
-#   k+7..:  allocated locals
+#   k+7..9: hole, root, bad (tail modulo cons)
+#   k+10..: allocated locals
 
 def Cg.r.st(k: Nat) -> Nat:
   k
@@ -124,8 +125,20 @@ def Cg.r.tb(k: Nat) -> Nat:
 def Cg.r.tc(k: Nat) -> Nat:
   6n+k
 
-def Cg.r.first(k: Nat) -> Nat:
+# tail modulo cons: the Con cell whose tail is still to fill (0 for none), the
+# first cell of its chain, and the last cell of the chain whose DATA flag the
+# fill must clear (0 for none)
+def Cg.r.hole(k: Nat) -> Nat:
   7n+k
+
+def Cg.r.root(k: Nat) -> Nat:
+  8n+k
+
+def Cg.r.bad(k: Nat) -> Nat:
+  9n+k
+
+def Cg.r.first(k: Nat) -> Nat:
+  10n+k
 
 def Cg.ctx.arity(ctx: Cg.Ctx) -> Nat:
   match ctx:
@@ -523,6 +536,12 @@ def Cg.build_self_apps(+k: Nat, +qmask: U32, i: Nat, +ta: Nat) -> Cr.Cir.Stmt:
             Mc.M.make(ta, Mc.M.or(Mc.M.c(U32.or(Mc.T.app(), U32.shln(qi, 6n))),
               Mc.M.shl(Mc.M.max(Mc.M.fv(Mc.M.g(ta)), Mc.M.fv(Mc.M.g(ip))), Mc.M.c(13))), Mc.M.g(ta), Mc.M.g(ip)))}}
 
+# tail modulo cons: when a hole is pending, r fills it and the chain's root
+# becomes the result
+def Cg.fill_hole(+k: Nat, +r: Nat) -> Cr.Cir.Stmt:
+  Mc.M.when(Mc.M.ne(Mc.M.g(Cg.r.hole(k)), Mc.M.c(0)),
+    Mc.M.fn_call(Mc.FN.fill(), [Mc.M.g(Cg.r.hole(k)), Mc.M.g(Cg.r.root(k)), Mc.M.g(Cg.r.bad(k)), Mc.M.g(r)], [Cg.r.res(k)], False{}))
+
 def Cg.bail(ctx: Cg.Ctx, owned: List<&2, Nat>) -> Cr.Cir.Stmt:
   match ctx:
     case Cg.Ctx{+sk, _, _, +k, +qmask, _, _, +rc, _, _, _}:
@@ -538,6 +557,7 @@ def Cg.bail(ctx: Cg.Ctx, owned: List<&2, Nat>) -> Cr.Cir.Stmt:
             Mc.M.set(ta, Mc.M.c(srat)),
             Cg.build_self_apps(k, qmask, k, ta),
             Mc.M.set(Cg.r.res(k), Mc.M.g(ta)),
+            Cg.fill_hole(k, ta),
             Mc.M.set(Cg.r.st(k), Mc.M.c(2)),
             Mc.M.set(Cg.r.cont(k), Mc.M.c(0))]))])
 
@@ -546,6 +566,7 @@ def Cg.ret_val(+k: Nat, owned: List<&2, Nat>, +rval: Nat) -> Cr.Cir.Stmt:
     Mc.M.set(Cg.r.res(k), Mc.M.g(rval)),
     Cg.dec_list(owned),
     Cg.dec_params(k),
+    Cg.fill_hole(k, rval),
     Mc.M.set(Cg.r.st(k), Mc.M.c(1)),
     Mc.M.set(Cg.r.cont(k), Mc.M.c(0))])
 
@@ -554,6 +575,7 @@ def Cg.ret_eval(+k: Nat, owned: List<&2, Nat>, +reval: Nat) -> Cr.Cir.Stmt:
     Mc.M.set(Cg.r.res(k), Mc.M.g(reval)),
     Cg.dec_list(owned),
     Cg.dec_params(k),
+    Cg.fill_hole(k, reval),
     Mc.M.set(Cg.r.st(k), Mc.M.c(2)),
     Mc.M.set(Cg.r.cont(k), Mc.M.c(0))])
 
@@ -878,19 +900,20 @@ def Cg.ref_call.direct(
     case True{}:
       +k = Cg.ctx.arity(ctx)
       +ta = Cg.r.ta(k)
-      +call_s = Mc.M.fn_call(U32.add(7, cid), Cg.expr_list(rs), [ta, dst], True{})
+      +call_s = Mc.M.fn_call(Mc.FN.cg(cid), Cg.expr_list(rs), [ta, dst], True{})
       +s = Mc.M.do([
         Cg.dec_list(owned),
         Cg.dec_params(k),
         call_s,
         Mc.M.switch(Mc.M.sub(Mc.M.g(ta), Mc.M.c(1)), [
-          Mc.M.do([Mc.M.set(Cg.r.res(k), Mc.M.g(dst)), Mc.M.set(Cg.r.st(k), Mc.M.c(1)), Mc.M.set(Cg.r.cont(k), Mc.M.c(0))]),
-          Mc.M.do([Mc.M.set(Cg.r.res(k), Mc.M.g(dst)), Mc.M.set(Cg.r.st(k), Mc.M.c(2)), Mc.M.set(Cg.r.cont(k), Mc.M.c(0))]),
+          Mc.M.do([Mc.M.set(Cg.r.res(k), Mc.M.g(dst)), Cg.fill_hole(k, dst), Mc.M.set(Cg.r.st(k), Mc.M.c(1)), Mc.M.set(Cg.r.cont(k), Mc.M.c(0))]),
+          Mc.M.do([Mc.M.set(Cg.r.res(k), Mc.M.g(dst)), Cg.fill_hole(k, dst), Mc.M.set(Cg.r.st(k), Mc.M.c(2)), Mc.M.set(Cg.r.cont(k), Mc.M.c(0))]),
           Mc.M.do([Mc.M.set(Cg.r.st(k), Mc.M.c(3)), Mc.M.set(Cg.r.cont(k), Mc.M.c(0))]),
           Mc.M.do([
             Mc.M.set(dst, Mc.M.c(rat)),
             Cg.build_apps_regs(args, rs, dst),
             Mc.M.set(Cg.r.res(k), Mc.M.g(dst)),
+            Cg.fill_hole(k, dst),
             Mc.M.set(Cg.r.st(k), Mc.M.c(2)),
             Mc.M.set(Cg.r.cont(k), Mc.M.c(0))])],
           Mc.M.set(Cg.r.cont(k), Mc.M.c(0)))])
@@ -898,7 +921,7 @@ def Cg.ref_call.direct(
     case False{}:
       +k = Cg.ctx.arity(ctx)
       +ta = Cg.r.ta(k)
-      +call_s = Mc.M.fn_call(U32.add(7, cid), Cg.expr_list(rs), [ta, dst], True{})
+      +call_s = Mc.M.fn_call(Mc.FN.cg(cid), Cg.expr_list(rs), [ta, dst], True{})
       +s = Mc.M.do([
         call_s,
         Mc.M.if(Mc.M.eq(Mc.M.g(ta), Mc.M.c(1)), Mc.M.nop(),
@@ -1067,6 +1090,53 @@ def Cg.out.join_con(
       +s2 = Cg.seq_if(cfh || cft, k, s1, mk)
       Cg.finish_val(tail, k, owned, dst,
         Cg.Out{s2, Cg.nat_max(Cg.nat_max(mrh, mrt), 1n+dst), U32.max(dph, dpt), cfh || cft, False{}, False{}, hnth || hntt})
+
+# tail modulo cons: the args of a full self call, when the def's own Ref has
+# a cell (for a bailout)
+def Cg.trmc.sp(sp: Cg.Spine, +ctx: Cg.Ctx) -> Maybe<&2, List<&2, Cg.Arg>>:
+  match sp ctx:
+    case Cg.Spine{Bk.Term.Ref{+hk}, +args} Cg.Ctx{+sk, _, _, +ar, +qm, _, _, +rc, _, _, _}:
+      Mc.Img.maybe_if(List<&2, Cg.Arg>,
+        Sd.Name.is_eq(hk, sk) && Nat.is_eq(List.length(&2, Cg.Arg, args), ar) &&
+          U32.is_eq(Cg.args_qmask(args, 0n, 0), qm) && U32.is_ne(Mc.Img.trie.find(rc, sk), 0),
+        _ => Some{args}, _ => None{})
+    case _ _:
+      None{}
+
+# the args of t when t is a full self call and the Con around it is in tail position
+def Cg.trmc.args(tail: Bool, +ctx: Cg.Ctx, t: Bk.Term) -> Maybe<&2, List<&2, Cg.Arg>>:
+  match tail:
+    case True{}:
+      Cg.trmc.sp(Cg.spine(t), ctx)
+    case False{}:
+      None{}
+
+# tail modulo cons: make the Con of the head in rh with a placeholder tail, link
+# it into the pending hole (or make it the root), and loop on the self call's
+# args, whose result fills the new hole
+def Cg.out.trmc(+k: Nat, +owned: List<&2, Nat>, +rh: Nat, +dst: Nat, +args: List<&2, Cg.Arg>,
+  oh: Cg.Out, ao: Cg.ArgsOut) -> Maybe<&2, Cg.Out>:
+  match oh ao:
+    case Cg.Out{sh, +mrh, +dph, +cfh, _, _, hnth} Cg.ArgsOut{sa, +rs, _, +mra, +dpa, +cfa, hnta}:
+      +hole = Cg.r.hole(k)
+      +mk = Mc.M.make(dst, Mc.M.or(Mc.M.or(Mc.M.header(Mc.T.con(), Mc.M.c(1), Mc.M.c(Mc.F.value())),
+        Mc.M.data.of(Mc.M.g(rh), Mc.M.c(Mc.I.nil()), Mc.M.c(1))),
+        Mc.M.shl(Mc.M.fv(Mc.M.g(rh)), Mc.M.c(13))),
+        Mc.M.g(rh), Mc.M.c(Mc.I.nil()))
+      +step = Mc.M.do([
+        mk,
+        Mc.M.if(Mc.M.eq(Mc.M.g(hole), Mc.M.c(0)),
+          Mc.M.set(Cg.r.root(k), Mc.M.g(dst)),
+          Mc.M.st(3n, Mc.M.g(hole), Mc.M.g(dst))),
+        Mc.M.set(hole, Mc.M.g(dst)),
+        Mc.M.when(Mc.M.not(Mc.M.flag(Mc.M.g(rh), Mc.F.data())), Mc.M.set(Cg.r.bad(k), Mc.M.g(dst))),
+        Cg.dec_list(owned),
+        Cg.dec_params(k),
+        Cg.assign_params(rs, 0n),
+        Mc.M.set(Cg.r.loop(k), Mc.M.c(U32.or(1, U32.shln(Cg.args_q2mask(args, 0n, 0), 1n)))),
+        Mc.M.set(Cg.r.cont(k), Mc.M.c(1))])
+      +s = Cg.seq_if(cfh, k, sh, Cg.seq_if(cfa, k, sa, step))
+      Some{Cg.Out{s, Cg.nat_max(Cg.nat_max(mrh, mra), 1n+dst), U32.max(dph, dpa), cfh || cfa, False{}, True{}, hnth || hnta}}
 
 def Cg.out.join_succ(tail: Bool, +k: Nat, owned: List<&2, Nat>, +rn: Nat, +dst: Nat, on: Cg.Out) -> Maybe<&2, Cg.Out>:
   match on:
@@ -1280,12 +1350,18 @@ def Cg.expr(
           sc => Cg.finish_val(tail, k, owned, dst,
             Cg.Out{Mc.M.set(dst, Mc.M.c(sc)), Cg.nat_max(nr, 1n+dst), 0, False{}, False{}, False{}, False{}}),
           _ => Cg.ebr.maybe(Cg.ConParts, Cg.as_con(e),
-            cp => Cg.tbr.con_parts(cp, ch => ct =>
+            cp => Cg.tbr.con_parts(cp, +ch => +ct =>
               +rh = nr
               +rt : Nat = 1n+nr
-              Cg.bind_out(Cg.eres.out(Cg.expr(f, ctx, env, owned, 2n+nr, Cg.ETask.expr{False{}, ch, rh})), oh =>
-                Cg.bind_out(Cg.eres.out(Cg.expr(f, ctx, env, Con{rh, owned}, 2n+nr, Cg.ETask.expr{False{}, ct, rt})), ot =>
-                  Cg.out.join_con(tail, k, owned, rh, rt, dst, oh, ot)))),
+              Cg.ebr.maybe(List<&2, Cg.Arg>, Cg.trmc.args(tail, ctx, ct),
+                +targs =>
+                  Cg.bind_out(Cg.eres.out(Cg.expr(f, ctx, env, owned, 1n+nr, Cg.ETask.expr{False{}, ch, rh})), oh =>
+                    Cg.bind_args(Cg.eres.args(Cg.expr(f, ctx, env, Con{rh, owned}, 1n+nr, Cg.ETask.args{targs})), ao =>
+                      Cg.out.trmc(k, owned, rh, dst, targs, oh, ao))),
+                _ =>
+                  Cg.bind_out(Cg.eres.out(Cg.expr(f, ctx, env, owned, 2n+nr, Cg.ETask.expr{False{}, ch, rh})), oh =>
+                    Cg.bind_out(Cg.eres.out(Cg.expr(f, ctx, env, Con{rh, owned}, 2n+nr, Cg.ETask.expr{False{}, ct, rt})), ot =>
+                      Cg.out.join_con(tail, k, owned, rh, rt, dst, oh, ot))))),
             _ => Cg.ebr.maybe(Bk.Term, Cg.as_succ(e),
               sn =>
                 +rn = nr
@@ -1819,11 +1895,15 @@ def Cg.wrap_body(+k: Nat, uses_loop: Bool, body: Cr.Cir.Stmt) -> Cr.Cir.Stmt:
       Mc.M.do([
         Mc.M.set(Cg.r.st(k), Mc.M.c(0)),
         Mc.M.set(Cg.r.loop(k), Mc.M.c(0)),
+        Mc.M.set(Cg.r.hole(k), Mc.M.c(0)),
+        Mc.M.set(Cg.r.bad(k), Mc.M.c(0)),
         body])
     case True{}:
       Mc.M.do([
         Mc.M.set(Cg.r.cont(k), Mc.M.c(1)),
         Mc.M.set(Cg.r.loop(k), Mc.M.c(0)),
+        Mc.M.set(Cg.r.hole(k), Mc.M.c(0)),
+        Mc.M.set(Cg.r.bad(k), Mc.M.c(0)),
         Mc.M.while(Mc.M.ne(Mc.M.g(Cg.r.cont(k)), Mc.M.c(0)), Mc.M.do([
           Mc.M.set(Cg.r.st(k), Mc.M.c(0)),
           body]))])
@@ -2019,7 +2099,7 @@ def Cg.make_dispatch(fs: List<&2, Cg.Compiled>) -> Cr.Cir.Func:
       Mc.Fn.cg_dispatch.empty()
     case _:
       Cr.Cir.Func{5n, 7n,
-        Mc.M.switch(Mc.M.sub(Mc.M.g(0n), Mc.M.c(1)), Cg.dispatch_cases(fs, 8), Mc.M.set(5n, Mc.M.c(4))),
+        Mc.M.switch(Mc.M.sub(Mc.M.g(0n), Mc.M.c(1)), Cg.dispatch_cases(fs, Mc.FN.cg(1)), Mc.M.set(5n, Mc.M.c(4))),
         [Mc.M.g(5n), Mc.M.g(6n)], [0, 0]}
 
 def Cg.compile.done(
