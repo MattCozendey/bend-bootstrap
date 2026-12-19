@@ -1,5 +1,6 @@
 import Base
 import ../../Book/impl.bend as Bk
+import ../../Program/impl.bend as Pg
 import ../impl.bend as C
 import ./State/proof.bend as StateProof
 import ./Vector/lowering.bend as VectorLowering
@@ -21,19 +22,31 @@ import ./Build/result_proof.bend as BuildResult
 import ./Build/sites_proof.bend as BuildSites
 import ./Lookup/proof.bend as LookupProof
 
-# Each law supplies a property of the emitted bytes. A miss has no fast obligation.
-def Fast.requires(P: @+w:List<&2, Word(8n)> -> Type, candidate: Maybe<&2, List<&2, Word(8n)>>) -> Type:
-  match candidate:
-    case None{}:
-      Unit
-    case Some{+w}:
-      P(w)
+import ./impl.bend as F
+import ./Nil/impl.bend as I
+import ./Nil/emit.bend as E
+import ./Build/physical.bend as Physical
+import ./Ownership/source.bend as Own
 
-def Fast.choose(-P: @+w:List<&2, Word(8n)> -> Type, +ds: List<&2, Bk.Def>,
-  candidate: Maybe<&2, List<&2, Word(8n)>>) ->
-  P(C.Compiler.reference(ds)) -> Fast.requires(P, candidate) -> P(C.Compiler.choose(ds, candidate)):
-  match candidate:
-    case None{}:
-      reference => fast => reference
-    case Some{+w}:
-      reference => fast => fast
+# Discharge each compiler law for exactly the bytes selected by the recognizer.
+def Fast.select(-P: @+w:List<&2, Word(8n)> -> Type, +ds: List<&2, Bk.Def>, hit: Bool) ->
+  {I.accepts(ds) == hit : Bool} -> P(C.Compiler.reference(ds)) ->
+  ({I.accepts(ds) == True{} : Bool} -> P(E.bytes())) -> P(C.Compiler.choose(ds, F.Fast.select(hit))):
+  match hit:
+    case False{}:
+      e => reference => fast => reference
+    case True{}:
+      e => reference => fast => fast(e)
+
+def Fast.choose(-P: @+w:List<&2, Word(8n)> -> Type, +ds: List<&2, Bk.Def>) ->
+  P(C.Compiler.reference(ds)) -> ({I.accepts(ds) == True{} : Bool} -> P(E.bytes())) ->
+  P(C.Compiler.choose(ds, F.Fast.compile(ds))):
+  Fast.select(P, ds, I.accepts(ds), {==})
+
+# Coverage is independent of the four safety and execution obligations.
+# In particular a compiler that always declines cannot satisfy this.
+def Fast.empty_result(+ty: Bk.Term, +opaque: Bool, +rest: List<&2, Bk.Def>) ->
+  &w:List<&2, Word(8n)> ->
+    {F.Fast.compile(Con{Bk.Def{Pg.Program.name.main(), ty, Bk.Term.Lam{Bk.Quan.Q1{}, Pg.Program.bytes([])}, opaque}, rest}) ==
+      Some{w} : Maybe<&2, List<&2, Word(8n)>>}:
+  (E.bytes(), {==})

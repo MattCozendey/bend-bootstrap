@@ -26,7 +26,11 @@ import ./Cir/impl.bend as Cr
 import ./Machine/impl.bend as Mc
 import ./Codegen/impl.bend as Cg
 import ./impl.bend as C
-import ./Fast/impl.bend as F
+import ./Fast/Nil/emit.bend as Emit
+import ./Fast/Nil/eval.bend as EvalNil
+import ./Fast/Nil/wasm.bend as RunNil
+import ./Fast/Nil/room.bend as Room
+import ./Fast/Nil/transfer.bend as Transfer
 import ./Fast/proof.bend as FP
 import ./spec.bend as S
 import ./need_big.bend as PN
@@ -266,11 +270,14 @@ def nwr.of(+f: Nat, +p: List<&2, Word(8n)>, +i: List<&2, Word(8n)>, +m: U32, +gs
       +es => +er => FP.Fast.choose(
         +w => {Wa.Wasm.run(f, w, i, Wa.Wasm.Engine{m, gs}) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome} ->
           &k:Nat -> {Pg.Program.gives(p, i, k) == Some{o} : Maybe<&2, List<&2, Word(8n)>>},
-        ds, F.Fast.compile(ds),
+        ds,
         e => nwr.machine(p, ds, i, m, o, er, es,
           cg_wasm.sound(f, p, ds, i, m, gs, o, er, es, x => cg.safe(p, ds, i, m, x, er, es),
             (%compile.cg(ds) : {Wa.Wasm.run(f, _, i, Wa.Wasm.Engine{m, gs}) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome}; e))),
-        Unit{})
+        ok => e => (1n, gives.read.at(p, ds, i, o, 1n, er,
+          (%Equal.sym(List<&2, Word(8n)>, o, [], Transfer.sound(f, i, m, gs, o, RunNil.all(i, m, gs), e)) :
+            {Pg.Program.gives.of(Some{ds}, i, 1n) == Some{_} : Maybe<&2, List<&2, Word(8n)>>};
+            EvalNil.gives(ds, i, ok)))))
 
 # no_wrong_result, by the parts of the engine
 def nwr.eng(+f: Nat, +p: List<&2, Word(8n)>, +i: List<&2, Word(8n)>, eng: Wa.Wasm.Engine, +o: List<&2, Word(8n)>) ->
@@ -373,12 +380,16 @@ def nof.of(+p: List<&2, Word(8n)>, +i: List<&2, Word(8n)>, +n: Nat, +o: List<&2,
     {Wa.Wasm.run(f, C.Compiler.compile.of(True{}, None{}), i, Wa.Wasm.Engine{m, gs}) == Wa.Wasm.Outcome.out_of_memory{} : Wa.Wasm.Outcome}),
         gives.none(o, e))
     case True{} Some{+ds}:
-      +es => +er => e => FP.Fast.choose(
+      +es => +er => +e => FP.Fast.choose(
         +w => &f:Nat -> @+gs:List<&2, Bool> -> Or({Wa.Wasm.run(f, w, i, Wa.Wasm.Engine{m, gs}) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome},
             {Wa.Wasm.run(f, w, i, Wa.Wasm.Engine{m, gs}) == Wa.Wasm.Outcome.out_of_memory{} : Wa.Wasm.Outcome}),
-        ds, F.Fast.compile(ds),
+        ds,
         nof.machine(p, ds, i, m, o, er, es, cg.complete(p, ds, i, m, n, o, er, es, e)),
-        Unit{})
+        ok => (49n, +gs =>
+          (%Equal.sym(List<&2, Word(8n)>, o, [], EvalNil.unique(ds, i, n, o, ok, e)) :
+            Or({Wa.Wasm.run(49n, Emit.bytes(), i, Wa.Wasm.Engine{m, gs}) == Wa.Wasm.Outcome.result{_} : Wa.Wasm.Outcome},
+               {Wa.Wasm.run(49n, Emit.bytes(), i, Wa.Wasm.Engine{m, gs}) == Wa.Wasm.Outcome.out_of_memory{} : Wa.Wasm.Outcome});
+            RunNil.all(i, m, gs))))
 
 def S.no_other_failure(p, i, n, o, m, e):
   nof.of(p, i, n, o, m, Mc.Img.small(p, 0), Bk.Book.read(p))({==}, {==}, e)
@@ -419,12 +430,15 @@ def em.of(+p: List<&2, Word(8n)>, +i: List<&2, Word(8n)>, +n: Nat, +o: List<&2, 
         &f:Nat -> {Wa.Wasm.run(f, C.Compiler.compile.of(True{}, None{}), i, Wa.Wasm.Engine{m, []}) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome},
         gives.none(o, e))
     case True{} Some{+ds}:
-      +es => +er => e => big => FP.Fast.choose(
+      +es => +er => +e => +big => FP.Fast.choose(
         +w => &f:Nat -> {Wa.Wasm.run(f, w, i, Wa.Wasm.Engine{m, []}) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome},
-        ds, F.Fast.compile(ds),
+        ds,
         em.machine(p, ds, i, m, o, er, es,
           cg.memory(p, ds, i, m, n, o, er, es, e, big)),
-        Unit{})
+        ok => (49n,
+          (%Equal.sym(List<&2, Word(8n)>, o, [], EvalNil.unique(ds, i, n, o, ok, e)) :
+            {Wa.Wasm.run(49n, Emit.bytes(), i, Wa.Wasm.Engine{m, []}) == Wa.Wasm.Outcome.result{_} : Wa.Wasm.Outcome};
+            RunNil.enough(i, m, Room.room(p, ds, i, n, m, er, big)))))
 
 def S.enough_memory(p, i, n, o, m, e, big):
   em.of(p, i, n, o, m, Mc.Img.small(p, 0), Bk.Book.read(p))({==}, {==}, e, big)
@@ -445,10 +459,10 @@ def is.of(+f: Nat, +p: List<&2, Word(8n)>, +i: List<&2, Word(8n)>, +m: U32, +gs:
     case True{} Some{+ds}:
       +es => +er => FP.Fast.choose(
         +w => {Wa.Wasm.run(f, w, i, Wa.Wasm.Engine{m, gs}) != Wa.Wasm.Outcome.unsupported{} : Wa.Wasm.Outcome},
-        ds, F.Fast.compile(ds),
+        ds,
         e => cg_wasm.in_subset(f, p, ds, i, m, gs, er, es, x => cg.safe(p, ds, i, m, x, er, es))(
           (%compile.cg(ds) : {Wa.Wasm.run(f, _, i, Wa.Wasm.Engine{m, gs}) == Wa.Wasm.Outcome.unsupported{} : Wa.Wasm.Outcome}; e)),
-        Unit{})
+        ok => Transfer.safe(f, i, m, gs, RunNil.all(i, m, gs)))
 
 # in_subset, by the parts of the engine
 def is.eng(+f: Nat, +p: List<&2, Word(8n)>, +i: List<&2, Word(8n)>, eng: Wa.Wasm.Engine) ->

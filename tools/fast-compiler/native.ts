@@ -84,15 +84,16 @@ const body = (code: Code): number[] => {
   return [...bytes, 11];
 };
 
-// Sum resolved IDs from a second copy of the input without host crossings.
-const probe = (base: number) => [
+// In row mode query only keys in an accepted build. No refused probe may reach the load.
+const probe = (base: number, rows: number) => [
   3, 0x40, 0x20, 1,
   0x20, 0, 0x41, 4, 0x6b, 0x22, 0, 0x28, 2, ...uleb(base), 0x22, 2,
   0x20, 0, 0x28, 2, ...uleb(base + 4), 0x20, 2, 0x6b, 0x41, 0, 0x10, 0,
+  ...(rows ? [0x28, 2, ...uleb(rows)] : []),
   0x6a, 0x21, 1, 0x20, 0, 0x0d, 0, 11, 0x20, 1, 11,
 ];
 
-const getBytes = (g: Library, d: number, pages: number, full: boolean) => {
+export const getBytes = (g: Library, d: number, pages: number, full: boolean, rows = false) => {
   const bundle = g.functions(d, full);
   if (bundle.$ === "None") throw Error("Invalid column stride");
   const funcs: number[][] = [];
@@ -102,7 +103,7 @@ const getBytes = (g: Library, d: number, pages: number, full: boolean) => {
     funcs.push([xs.head.locals, ...body(xs.head.body)]);
   }
   types.push(0);
-  funcs.push([2, ...probe(10 * d)]);
+  funcs.push([2, ...probe(10 * d, rows ? 4 * d : 0)]);
   const bytes = Uint8Array.from([
     0, 97, 115, 109, 1, 0, 0, 0,
     1, ...block([3, ...[1, 2, 3].flatMap(n => [0x60, n, ...Array<number>(n).fill(127), 1, 127])]),
@@ -126,26 +127,80 @@ const report = (label: string, n: number, action: () => number) => {
   console.log(label, samples[7]!.toFixed(6), "ms", (1e6 * samples[7]! / n).toFixed(2), "ns/key", checksum);
 };
 
-const getEpoch = (g: Library, names: string[], failedMs?: number): Epoch => {
+// Join valid UTF-8 input once. Byte counts are UTF-16 lengths only for ASCII.
+export const getArena = (names: string[], base: number, text = names.join("")) => {
+  const bytes = Buffer.from(text);
+  const ascii = text.length === bytes.length;
+  const offsets = new Uint32Array(names.length + 1);
+  let at = base;
+  for (let i = 0; i < names.length; i++) {
+    offsets[i] = at;
+    at += ascii ? names[i]!.length : Buffer.byteLength(names[i]!);
+  }
+  offsets[names.length] = at;
+  return { bytes, offsets };
+};
+
+// A definition ordinal already has a handle in column 9 after build.
+// Only stage another copy for workloads that resolve independent spellings.
+export const stageQueries = (e: Exports, d: number, keys: ReturnType<typeof getArena>) => {
+  new Uint32Array(e.memory.buffer).set(keys.offsets, 10 * d / 4);
+  new Uint8Array(e.memory.buffer).set(keys.bytes, keys.offsets[0]!);
+};
+
+export const stage = (e: Exports, d: number, defs: ReturnType<typeof getArena>, keys?: ReturnType<typeof getArena>) => {
+  const mem = new Uint8Array(e.memory.buffer);
+  const words = new Uint32Array(mem.buffer);
+  words.set(defs.offsets, 8 * d / 4);
+  mem.set(defs.bytes, 11 * d);
+  if (keys) stageQueries(e, d, keys);
+};
+
+// Make a second query stream with the same spellings at distinct addresses.
+export const getKeys = (arena: ReturnType<typeof getArena>, d: number, e?: Exports) => {
+  const size = arena.bytes.length;
+  const offsets = e ? new Uint32Array(e.memory.buffer, 10 * d, arena.offsets.length)
+    : new Uint32Array(arena.offsets.length);
+  for (let i = 0; i < offsets.length; i++) offsets[i] = arena.offsets[i]! + size;
+  return { bytes: arena.bytes, offsets };
+};
+
+// Encode straight into the final Wasm span. Avoid a second JS string table
+// and two temporary offset columns on a fresh string-based request.
+export const stageText = (e: Exports, d: number, names: string[], text: string) => {
+  const mem = Buffer.from(e.memory.buffer);
+  const words = new Uint32Array(mem.buffer);
+  const base = 11 * d;
+  const size = mem.write(text, base);
+  const ascii = size === text.length;
+  let at = base;
+  for (let i = 0; i < names.length; i++) {
+    words[2 * d + i] = at;
+    words[10 * d / 4 + i] = at + size;
+    at += ascii ? names[i]!.length : Buffer.byteLength(names[i]!);
+  }
+  words[2 * d + names.length] = at;
+  words[10 * d / 4 + names.length] = at + size;
+  mem.copyWithin(at, base, at);
+  return { mem, words };
+};
+
+export const getLayout = (names: string[]) => {
   const n = names.length;
   const d = Math.max(32, 4 * 2 ** Math.ceil(Math.log2(n + 1)));
-  const size = names.reduce((a, s) => a + Buffer.byteLength(s), 0);
-  const pages = Math.ceil((11 * d + 2 * size) / 65536);
-  if (!n || d > 2 ** 28 || 11 * d + 2 * size >= 2 ** 32) throw Error("Input outside private layout");
+  if (!n || d > 2 ** 28) throw Error("Input outside private layout");
+  const text = names.join("");
+  const size = 11 * d + 2 * Buffer.byteLength(text);
+  if (size >= 2 ** 32) throw Error("Input outside private layout");
+  return { text, n, d, pages: Math.ceil(size / 65536) };
+};
+
+const getEpoch = (g: Library, names: string[], layout = getLayout(names), failedMs?: number): Epoch => {
+  const { n, d, text, pages } = layout;
   const full = failedMs !== undefined;
   const bytes = getBytes(g, d, pages, full);
   const e = new WebAssembly.Instance(new WebAssembly.Module(bytes)).exports as Exports;
-  const mem = new Uint8Array(e.memory.buffer);
-  const words = new Uint32Array(mem.buffer);
-  let p = 11 * d;
-  for (const [i, name] of names.entries()) {
-    words[8 * d / 4 + i] = p;
-    words[10 * d / 4 + i] = p + size;
-    p += Buffer.from(name).copy(mem, p);
-  }
-  words[8 * d / 4 + n] = p;
-  words[10 * d / 4 + n] = p + size;
-  mem.copyWithin(p, 11 * d, p);
+  const { mem, words } = stageText(e, d, names, text);
   const end = 4 * n;
   const t = performance.now();
   const accepted = e.build(end);
@@ -153,28 +208,43 @@ const getEpoch = (g: Library, names: string[], failedMs?: number): Epoch => {
   if (!accepted) {
     if (failedMs !== undefined) throw Error("Build declined");
     console.log("Sampled build declined after", elapsed, "ms. Retrying with complete spelling hash.");
-    return getEpoch(g, names, elapsed);
+    return getEpoch(g, names, layout, elapsed);
   }
   console.log("first build including failed attempts, excluding staging and instantiation", elapsed + (failedMs ?? 0), "ms");
   return { bytes, names, d, n, pages, end, e, mem, words, full };
 };
 
+// Private reuse with no live reader. New allocations overwrite payloads.
+// Only heads, allocation cursors, visible rows and history heads need clearing.
+export const reset = (mem: Uint8Array, words: Uint32Array, d: number) => {
+  mem.fill(0, 0, d + 4);
+  words[2 * d / 4] = 0;
+  words[3 * d / 4] = 0;
+  mem.fill(0, 4 * d, 6 * d);
+};
+
+export const shuffle = (ids: Uint32Array) => {
+  let seed = 17;
+  for (let i = ids.length - 1; i > 0; i--) {
+    seed = (Math.imul(1664525, seed) + 1013904223) >>> 0;
+    const j = Math.floor(seed * (i + 1) / 2 ** 32);
+    const tmp = ids[i]!;
+    ids[i] = ids[j]!;
+    ids[j] = tmp;
+  }
+};
+
 const measure = ({ names, d, n, pages, end, e, mem, words }: Epoch) => {
-  const rebuild = () => {
-    // Clear only roots and visible state. New allocations overwrite all payloads.
-    mem.fill(0, 0, d + 4);
-    words[2 * d / 4] = 0;
-    words[3 * d / 4] = 0;
-    mem.fill(0, 4 * d, 6 * d);
-    return e.build(end);
-  };
   const first = new Map<string, number>();
   for (let i = n - 1; i >= 0; i--) first.set(names[i]!, i + 1);
   const ids = words.subarray(9 * d / 4, 9 * d / 4 + n);
   console.log(n, "names", first.size, "distinct", 8 * d, "reserved index bytes", pages, "total pages");
   console.log("visible row mismatches", names.filter((s, i) => words[(4 * d + ids[i]!) / 4] !== first.get(s)).length);
   console.log("probe and built sums", e.probe(end), ids.reduce((a, b) => (a + b) | 0, 0));
-  report("reset + build", n, rebuild);
+  report("reset + build", n, () => {
+    reset(mem, words, d);
+    return e.build(end);
+  });
   report("resolve", n, () => e.probe(end));
   // Alter only the second copy. 0xff cannot begin a valid UTF-8 name.
   // Long keys keep the same suffix, so this also exercises collision rejection.
@@ -185,14 +255,7 @@ const measure = ({ names, d, n, pages, end, e, mem, words }: Epoch) => {
   report("prefix changed", n, () => e.probe(end));
   report("read in order", n, () => e.read(end));
   // Shuffle use sites only. The dictionary and its immutable input stay put.
-  let seed = 17;
-  for (let i = n - 1; i > 0; i--) {
-    seed = (Math.imul(1664525, seed) + 1013904223) >>> 0;
-    const j = Math.floor(seed * (i + 1) / 2 ** 32);
-    const tmp = ids[i]!;
-    ids[i] = ids[j]!;
-    ids[j] = tmp;
-  }
+  shuffle(ids);
   report("read shuffled", n, () => e.read(end));
   // Include the host crossing for one-at-a-time incremental edits.
   const stride = Math.max(1, Math.floor(n / 1024));
@@ -211,20 +274,40 @@ const measure = ({ names, d, n, pages, end, e, mem, words }: Epoch) => {
   console.log("read after replacements, expected", e.read(end), Math.imul(row, n));
 };
 
-export const getWorkload = async (input: string) => {
-  const text = readFileSync(input, "utf8");
-  const names = input.endsWith(".bendtt")
-    ? Array.from(text.matchAll(/^(?:opaque )?(\S+) : /gm), m => m[1]!)
-    : text.replace(/\r?\n$/, "").split(/\r?\n/);
+export const getNames = (input: string) => {
+  if (!input.endsWith(".bendtt")) return readFileSync(input, "utf8").replace(/\r?\n$/, "").split(/\r?\n/);
+  // The exporter starts declarations in column zero. Skip indented terms
+  // without decoding them or retaining slices of the whole book.
+  const data = readFileSync(input);
+  const marker = Buffer.from(" : ");
+  const names: string[] = [];
+  for (let i = 0; i < data.length;) {
+    const newline = data.indexOf(10, i);
+    const end = newline < 0 ? data.length : newline;
+    if (data[i]! > 32) {
+      const at = data.subarray(i, end).indexOf(marker);
+      if (at > 0) {
+        const name = /^(?:opaque )?(\S+)$/.exec(data.toString("utf8", i, i + at));
+        if (name) names.push(name[1]!);
+      }
+    }
+    i = end + 1;
+  }
+  return names;
+};
+
+export const getLibrary = async (): Promise<Library> => {
   const tmp = mkdtempSync(join(import.meta.dir, ".native-"));
   try {
     const js = join(tmp, "native.mjs");
     run(getBend(join(import.meta.dir, "../../src/Compiler/Fast/Native/impl.bend"), js));
-    return getEpoch((await import(pathToFileURL(js).href)).default, names);
+    return (await import(pathToFileURL(js).href)).default;
   } finally {
     rmSync(tmp, { recursive: true, force: true });
   }
 };
+
+export const getWorkload = async (input: string) => getEpoch(await getLibrary(), getNames(input));
 
 // side effects
 
