@@ -75,6 +75,14 @@ Run `bun tools/fast-compiler/names.ts INPUT` on an emitted .bendtt Book or one U
 
 On Bun 1.4.5 the 20,868-name input took 71.64 µs per named lookup and 0.78 µs per prepared read (medians over seven samples). Pool construction, ID lookup and preparation together cost 193.69 µs per entry. With a common index, preparing every name breaks even at three reads per name on this input and four on the 966-name input. These are estimates for uniform reuse in JS. Measure actual reuse before preparing an entire Book.
 
+### Handles across edits
+
+[Dense.Snapshot](src/Compiler/Fast/Dense/impl.bend) uses a fixed dictionary that can be smaller than the target Book. Convert each demanded ID to a handle once. A read follows 32 bits in a persistent binary tree and takes the first definition from the shadow stack. No spelling, hash, pool lookup or manual binding refresh is needed on that path. An edit only updates the stack of the targeted ID and copies its path. Untracked names stay in the caller's ordered Book. If the working set expands, rebuild this view from that Book. Keep handles with the dictionary that issued them.
+
+The [read law](src/Compiler/Fast/Dense/spec.bend) covers arbitrary target Books and edit sequences for an ID obtained from a successfully built dictionary. It includes misses, deletion exposing a previous definition, and hash collisions. The tree and handle lists are typed allocations. Only the hash column has packed storage so far. The next replacement should use a packed NameId-to-head column and a separate arena for shadow links. Keep the same read obligation.
+
+Run `bun tools/fast-compiler/wasm.ts src/main.wasm` for an isolated Wasm comparison that includes setup. The benchmark compiles the retrieval routines with the supplied binary and measures one repeated spelling. On Bun 1.4.5, with 128 definitions and 255 reads, the medians were 27.24 ms for repeated indexed spelling lookup, 40.63 ms for building the whole dense view and reading its handle, 9.62 ms for building the index and resolving once, and 0.48 ms for one early-exit scan followed by reuse. This favors resolving a single cold demand once. Measure many distinct demands and edits before setting a crossover. These results say nothing about whole-compiler speed.
+
 ### Layout measurements
 
 Names came from branch revision 16ec43e7 before vector proofs. The full-Book runs use the declared names of all four opaque definitions. An earlier extraction counted the opaque keyword instead. In a simulation, insert distinct names in Book order into an empty table, wrap by masking and count the initial probe. Uncapped linear probing exposes the tail.
@@ -153,11 +161,11 @@ Keep Fast.compile declining until packed retrieval and edit invalidation are ver
 
 [Cg.compile](src/Compiler/Codegen/impl.bend) constructs separate tries for name IDs, image references, reference counts and constants. The lookup property covers definitions. It does not establish the meaning of an image address or a constant eligibility flag.
 
-Start with the smallest profitable image metadata consumer. Retain the existing function compiler and encoder. Enumerate names in exact image order, including known names and references without definitions. Compute offsets separately. Read NameId-indexed columns directly, preserving each table's missing-value convention. Avoid rebuilding tries from the columns.
+Build an independent path from the decoded Book through emitted bytes. Share the ABI, data types and individually justified primitives. Keep the reference function compiler, image builder, runtime and encoder outside the successful path. The current dictionary borrows the machine's hash and exact trie operations. Their cost still counts.
 
-Measure construction plus every read against the matching trie. If modeled storage costs more on the existing backend, prioritize native storage lowering first. The first successful candidate should serve a real workload. Keep unsupported inputs on the reference path.
+Start with a closed class of terms that occurs in real workloads. Resolve each demanded name once per snapshot. Lower accepted terms directly to the new representation, plan space, and write the module with the new emitter. Refuse unsupported dependencies and insufficient reservations before emission. Measure the cost of recognition on misses too.
 
-For a byte-preserving builder, prove equal results through the unchanged consumers and transfer all four reference proofs together. Perform that comparison in the proof. Executing both compilers at runtime would spend the speedup. Later, different code generation can produce different bytes. Keep the dispatch proof and establish all four properties directly for those candidates.
+Use the reference in proofs. Where output bytes agree, transfer the four laws by equality. Where generated code differs, prove the four obligations for the accepted class, including the memory bound. Neither route requires executing the reference on a hit.
 
 ## General backend
 
@@ -206,8 +214,8 @@ Freeze the baseline binary, input Book, pruning procedure, engine, machine and f
 A stage costing 10% of the baseline can deliver at most about 1.11× overall by disappearing. A 100× clean-build target leaves 1% of current total time for everything. Reprofile after each change. Keep warm daemon results separate.
 
 1. Establish owned packed storage, interning, scans and batched edits. Compare build plus reads against existing tries.
-2. Resolve references once. Move one image consumer to the new layout and transfer correctness through the existing encoder.
-3. Migrate the other metadata consumers and measure fallback frequency and cost.
+2. Resolve repeated references once and establish a complete independent lowering and emission path for the first supported class.
+3. Expand metadata coverage and measure fallback frequency and cost.
 4. Expand direct execution by recursive group. Introduce native storage operations, closures and general calls as their behavior and space usage are established.
 5. Reuse immutable artifacts across requests. Add worker scheduling where measured costs justify it.
 6. Remove the reference branch only after all cases are covered, the unchanged laws pass, the trusted binary self-hosts within the target, and measurements justify replacement. Retain the historical baseline for comparison.
