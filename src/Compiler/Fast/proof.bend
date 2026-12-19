@@ -1,0 +1,21 @@
+import Base
+import ../../Book/impl.bend as Bk
+import ../impl.bend as C
+import ./State/proof.bend as StateProof
+
+# Each law supplies a property of the emitted bytes. A miss has no fast obligation.
+def Fast.requires(P: @+w:List<&2, Word(8n)> -> Type, candidate: Maybe<&2, List<&2, Word(8n)>>) -> Type:
+  match candidate:
+    case None{}:
+      Unit
+    case Some{+w}:
+      P(w)
+
+def Fast.choose(-P: @+w:List<&2, Word(8n)> -> Type, +ds: List<&2, Bk.Def>,
+  candidate: Maybe<&2, List<&2, Word(8n)>>) ->
+  P(C.Compiler.reference(ds)) -> Fast.requires(P, candidate) -> P(C.Compiler.choose(ds, candidate)):
+  match candidate:
+    case None{}:
+      reference => fast => reference
+    case Some{+w}:
+      reference => fast => fast
