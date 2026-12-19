@@ -694,6 +694,18 @@ def sx.ep.cgh(
       K.bool.and_r(Nat.is_le(Cg.Cg.r.first(ar), nr) && Nat.is_le(nr, nregs) && U32.is_zero(Lg.St.reg(st, Cg.Cg.r.st(ar))) && SS.LoopOk(loop_in, Lg.St.reg(st, Cg.Cg.r.loop(ar)), p_args) && SS.LoopRefOk(loop_in, Cg.Cg.Ctx{sk, sat, smeta, ar, qm, ids, refs, rc, cmeta, consts, cg}) && SS.ParamsOk(Hp.Cx.ds(x), ar, qm, p_args) && SS.OwnedOk(ar, nr, os) && SS.EnvOk(x, meta, ar, nr, st, L, es), SS.CgH(x, meta, nregs, st, L, sx.Roots(st, os, p_args, rs_caller), sp, fs, []), h)
 
 
+# the readings of the caller's roots at the start
+def sx.ep.rc(
+  +x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +ctx: Cg.Cg.Ctx, +nr: Nat, +loop_in: Bool,
+  +st: Cr.Cir.State, +L: List<&2, U32>, +es: List<&2, SS.EnvItem>, +os: List<&2, SS.OwnItem>,
+  +p_args: List<&2, El.Arg>, +rs_caller: List<&2, Hp.Rt>, +sp: U32, +fs: List<&2, A.AF>,
+  +h: {SE.ExprPre(x, meta, nregs, ctx, nr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs) == True{} : Bool}
+) -> {SS.Rts(rs_caller, x, meta, st) == True{} : Bool}:
+  SE.se.rts.app_r(SS.ParamRts(st, p_args), rs_caller, x, meta, st,
+    SE.se.rts.app_r(SS.OwnItems.rts(st, os), List.append(&2, Hp.Rt, SS.ParamRts(st, p_args), rs_caller), x, meta, st,
+      SE.se.cgh.rts(x, meta, nregs, st, L, sx.Roots(st, os, p_args, rs_caller), sp, fs, [],
+        sx.ep.cgh(x, meta, nregs, ctx, nr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, h))))
+
 # =============================================================================
 # Section 6: Kits, lengths, the root bound, the leaf lemma
 # =============================================================================
@@ -917,6 +929,7 @@ def sx.leaf.t2(
     hnrle, hpar,
     sx.ep.first(x, meta, nregs, ctx, nr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, hep),
     sx.df.ne(ar, nr, dst, es, os, hdf), sx.df.os(ar, nr, dst, es, os, hdf),
+    sx.ep.rc(x, meta, nregs, ctx, nr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, hep),
     sx.kit.decs(List.length(&2, SS.OwnItem, os), x, meta, extra, m0, ctx, ko),
     sx.kit.decs(ar, x, meta, extra, m0, ctx, kp),
     sx.vm.mp(x, meta, st, sx.pp.vm(x, meta, nregs, m0, ctx, nr, mr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, bd, hpe)),
@@ -2852,7 +2865,7 @@ def sx.let.k0t2(+x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +n
     st2 => SE.ExprPost(True{}, x, meta, nregs, SE.se.ctx.self_k(ctx), Cg.Cg.ctx.arity(ctx), SE.se.ctx.qmask(ctx), 1n+nr, dst, cfb, ulb, loop_in, st1, Con{SS.OwnItem{nr, v1}, os}, p_args, rs_caller, sp, fs, El.Term.subst(body, Con{v1, SS.EnvItems.terms(es)}, 0n), bd, st2),
     st2 => SE.ExprPost(True{}, x, meta, nregs, SE.se.ctx.self_k(ctx), Cg.Cg.ctx.arity(ctx), SE.se.ctx.qmask(ctx), nr, dst, cf1 || cfb, ulb, loop_in, st, os, p_args, rs_caller, sp, fs, Bk.Term.Let{q, El.Term.subst(v, SS.EnvItems.terms(es), 0n), El.Term.subst(body, SS.EnvItems.terms(es), 1n)}, bd, st2),
     +st2 => p => sx.post.retarget(True{}, x, meta, nregs, SE.se.ctx.self_k(ctx), Cg.Cg.ctx.arity(ctx), SE.se.ctx.qmask(ctx), nr, dst, cf1 || cfb, ulb, loop_in, st, os, p_args, rs_caller, sp, fs, Bk.Term.Let{q, El.Term.subst(v, SS.EnvItems.terms(es), 0n), El.Term.subst(body, SS.EnvItems.terms(es), 1n)}, El.Term.subst(body, Con{v1, SS.EnvItems.terms(es)}, 0n), bd, st2, hTa, tbC,
-      SE.se.finish_val.tail_compose(x, meta, nregs, SE.se.ctx.self_k(ctx), Cg.Cg.ctx.arity(ctx), SE.se.ctx.qmask(ctx), ulb, loop_in, st, st1, L1, p_args, rs_caller, sp, fs, El.Term.subst(body, Con{v1, SS.EnvItems.terms(es)}, 0n), bd, hfa01, hD,
+      SE.se.finish_val.tail_compose(x, meta, nregs, SE.se.ctx.self_k(ctx), Cg.Cg.ctx.arity(ctx), SE.se.ctx.qmask(ctx), ulb, loop_in, st, st1, L1, p_args, rs_caller, sp, fs, El.Term.subst(body, Con{v1, SS.EnvItems.terms(es)}, 0n), bd, hfa01, SE.se.kept.app_r(st, st1, SS.ParamRts(st, p_args), rs_caller, SE.se.kept.app_r(st, st1, SS.OwnItems.rts(st, os), List.append(&2, Hp.Rt, SS.ParamRts(st, p_args), rs_caller), hk01)), sx.ep.rc(x, meta, nregs, ctx, nr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, hep), hD,
         sx.prts.eq(st, st1, Cg.Cg.ctx.arity(ctx), nr, p_args, hF01, hpl, har), st2, p)),
     sx.er.use2(Con{SS.EnvItem{nr, True{}, v1}, es}, st1, sx.Roots(st1, Con{SS.OwnItem{nr, v1}, os}, p_args, rs_caller), x, meta, SS.Exec(x, bd, R.Funcs(extra), sb, st1, st2 => SE.ExprPost(True{}, x, meta, nregs, SE.se.ctx.self_k(ctx), Cg.Cg.ctx.arity(ctx), SE.se.ctx.qmask(ctx), 1n+nr, dst, cfb, ulb, loop_in, st1, Con{SS.OwnItem{nr, v1}, os}, p_args, rs_caller, sp, fs, El.Term.subst(body, Con{v1, SS.EnvItems.terms(es)}, 0n), bd, st2)),
       sx.er.dup(Con{SS.EnvItem{nr, True{}, v1}, es}, st1, sx.Roots(st1, Con{SS.OwnItem{nr, v1}, os}, p_args, rs_caller), x, meta,

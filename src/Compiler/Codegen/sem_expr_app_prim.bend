@@ -1103,7 +1103,8 @@ def sxpp.fin(
   +rm: VM.RefMetaOk(x, meta, Lg.St.cells(st)),
   +hic: {Hp.ImgOK.cg(x, Lg.St.cells(st)) == True{} : Bool},
   hs: SS.Exec(x, bd, R.Funcs(extra), s, st1,
-    st2 => SS.NonTailPost(x, meta, nregs, self_k, ar, nr, dst, True{}, loop_in, st1, os, p_args, rs_caller, sp, fs, T0, bd, st2))
+    st2 => SS.NonTailPost(x, meta, nregs, self_k, ar, nr, dst, True{}, loop_in, st1, os, p_args, rs_caller, sp, fs, T0, bd, st2)),
+  +hrc: {SS.Rts(rs_caller, x, meta, st) == True{} : Bool}
 ) -> SS.Exec(x, bd, R.Funcs(extra),
        Bool.pick(Cr.Cir.Stmt, tail, Cg.Cg.seq_if(True{}, ar, s, Cg.Cg.ret_val(ar, SS.OwnItems.regs(os), dst)), s), st1,
        st2 => SE.ExprPost(tail, x, meta, nregs, self_k, ar, qm, nr, dst, True{}, False{}, loop_in,
@@ -1127,7 +1128,7 @@ def sxpp.fin(
             F2, hmem1, E, EP, kt, tm, hfa1, q),
           hs),
         +st2 => q1 => SE.se.finish_val.tail_cont_t(x, meta, extra, nregs, self_k, ar, qm, nr, dst, False{}, loop_in,
-          st, os, p_args, rs_caller, sp, fs, T, bd, hdst, hos, hnr_le, hpar_len, har_nr, hdst_ne, hdst_os, st2, q1, hdo, hdp, mp, rm, hic))
+          st, os, p_args, rs_caller, sp, fs, T, bd, hdst, hos, hnr_le, hpar_len, har_nr, hdst_ne, hdst_os, hrc, st2, q1, hdo, hdp, mp, rm, hic))
 
 # =============================================================================
 # Section 7: small facts for the prim branches
@@ -1338,7 +1339,8 @@ def sxpp.p1.law2(
   hdp: SE.DecSSs(Cg.Cg.ctx.arity(ctx), extra),
   +mp: VM.MetaPrimOk(x, meta),
   +rm: VM.RefMetaOk(x, meta, Lg.St.cells(st)),
-  +hic: {Hp.ImgOK.cg(x, Lg.St.cells(st)) == True{} : Bool}
+  +hic: {Hp.ImgOK.cg(x, Lg.St.cells(st)) == True{} : Bool},
+  +hrc: {SS.Rts(rs_caller, x, meta, st) == True{} : Bool}
 ) -> SS.Exec(x, bd, R.Funcs(extra), Bool.pick(Cr.Cir.Stmt, tail, Cg.Cg.seq_if(True{}, Cg.Cg.ctx.arity(ctx), s, Cg.Cg.ret_val(Cg.Cg.ctx.arity(ctx), SS.OwnItems.regs(os), dst)), s), st1,
        st2 => SE.ExprPost(tail, x, meta, nregs, SE.se.ctx.self_k(ctx), Cg.Cg.ctx.arity(ctx), SE.se.ctx.qmask(ctx), nr, dst, True{}, False{}, loop_in, st, os, p_args, rs_caller, sp, fs, T, bd, st2)):
   (+T0, p1) = li
@@ -1347,7 +1349,7 @@ def sxpp.p1.law2(
   sxpp.fin(tail, x, meta, extra, nregs, SE.se.ctx.self_k(ctx), Cg.Cg.ctx.arity(ctx), SE.se.ctx.qmask(ctx), nr, dst, s, loop_in, st, st1, os, p_args, rs_caller, sp, fs, T0, T, bd, L2,
     F2, hmem1, E, EP, kt, tm, hfa1, hdst, hos, hnr_le, hpar_len, har_nr, hdst_ne, hdst_os, hdo, hdp, mp, rm, hic,
     SE.se.op.emit_prim1(x, meta, extra, nregs, ctx, nr, dst, r0, hk, U32.and(Mc.Img.trie.find(Cg.Cg.ctx.meta(ctx), hk), 255), v0, T0, loop_in, s, st1, L2, os, p_args, rs_caller, sp, fs, bd,
-      h0l, hep, hp, hv0, hh, hst0, tb0, hmem, hctx, hpar, hregs, hmk, hdo1, hroom, hroom1, mp1, rm1, hic1))
+      h0l, hep, hp, hv0, hh, hst0, tb0, hmem, hctx, hpar, hregs, hmk, hdo1, hroom, hroom1, mp1, rm1, hic1), hrc)
 
 # the branch, its one arg read off as v0 (quantity q2)
 def sxpp.p1.core(
@@ -1463,7 +1465,7 @@ def sxpp.p1.core(
           F2, hmem1, E, EP, +st2 => hk2 => SE.se.kept.trans(x, meta, nregs, st, st1, st2, L, SX.sx.Roots(st, os, p_args, rs_caller), sp, fs, hcg0, hkept, hk2),
           hfa, hdst, hown, hnrle, hpar_len, har, hdfw, hdos,
           SX.sx.kit.decs(List.length(&2, SS.OwnItem, os), x, meta, extra, m0, ctx, kdo), SX.sx.kit.decs(Cg.Cg.ctx.arity(ctx), x, meta, extra, m0, ctx, kdp),
-          SX.sx.vm.mp(x, meta, st, hvm), SX.sx.vm.rm(x, meta, st, hvm), SX.sx.vm.ic(x, meta, st, hvm))))
+          SX.sx.vm.mp(x, meta, st, hvm), SX.sx.vm.rm(x, meta, st, hvm), SX.sx.vm.ic(x, meta, st, hvm), SX.sx.ep.rc(x, meta, nregs, ctx, nr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, hep0))))
 
 # the arg lists of the branch have one item each
 def sxpp.p1.sh(
@@ -1728,7 +1730,8 @@ def sxpp.p2.law2(
   hdp: SE.DecSSs(Cg.Cg.ctx.arity(ctx), extra),
   +mp: VM.MetaPrimOk(x, meta),
   +rm: VM.RefMetaOk(x, meta, Lg.St.cells(st)),
-  +hic: {Hp.ImgOK.cg(x, Lg.St.cells(st)) == True{} : Bool}
+  +hic: {Hp.ImgOK.cg(x, Lg.St.cells(st)) == True{} : Bool},
+  +hrc: {SS.Rts(rs_caller, x, meta, st) == True{} : Bool}
 ) -> SS.Exec(x, bd, R.Funcs(extra), Bool.pick(Cr.Cir.Stmt, tail, Cg.Cg.seq_if(True{}, Cg.Cg.ctx.arity(ctx), s, Cg.Cg.ret_val(Cg.Cg.ctx.arity(ctx), SS.OwnItems.regs(os), dst)), s), st1,
        st2 => SE.ExprPost(tail, x, meta, nregs, SE.se.ctx.self_k(ctx), Cg.Cg.ctx.arity(ctx), SE.se.ctx.qmask(ctx), nr, dst, True{}, False{}, loop_in, st, os, p_args, rs_caller, sp, fs, T, bd, st2)):
   (+T0, p1) = li
@@ -1737,7 +1740,7 @@ def sxpp.p2.law2(
   sxpp.fin(tail, x, meta, extra, nregs, SE.se.ctx.self_k(ctx), Cg.Cg.ctx.arity(ctx), SE.se.ctx.qmask(ctx), nr, dst, s, loop_in, st, st1, os, p_args, rs_caller, sp, fs, T0, T, bd, L2,
     F2, hmem1, E, EP, kt, tm, hfa1, hdst, hos, hnr_le, hpar_len, har_nr, hdst_ne, hdst_os, hdo, hdp, mp, rm, hic,
     SE.se.op.emit_prim2(x, meta, extra, nregs, ctx, nr, dst, r0, r1, hk, U32.and(Mc.Img.trie.find(Cg.Cg.ctx.meta(ctx), hk), 255), v0, v1, T0, loop_in, s, st1, L2, os, p_args, rs_caller, sp, fs, bd,
-      h0l, hep, hp, hv01, hh, hst0, tb0, hmem, hctx, hpar, hregs, hmk, hdo2, hroom, hroom1, mp1, rm1, hic1))
+      h0l, hep, hp, hv01, hh, hst0, tb0, hmem, hctx, hpar, hregs, hmk, hdo2, hroom, hroom1, mp1, rm1, hic1), hrc)
 
 # the branch, its two args read off as v0, v1
 def sxpp.p2.core(
@@ -1867,7 +1870,7 @@ def sxpp.p2.core(
           F2, hmem1, E, EP, +st2 => hk2 => SE.se.kept.trans(x, meta, nregs, st, st1, st2, L, SX.sx.Roots(st, os, p_args, rs_caller), sp, fs, hcg0, hkept, hk2),
           hfa, hdst, hown, hnrle, hpar_len, har, hdfw, hdos,
           SX.sx.kit.decs(List.length(&2, SS.OwnItem, os), x, meta, extra, m0, ctx, kdo), SX.sx.kit.decs(Cg.Cg.ctx.arity(ctx), x, meta, extra, m0, ctx, kdp),
-          SX.sx.vm.mp(x, meta, st, hvm), SX.sx.vm.rm(x, meta, st, hvm), SX.sx.vm.ic(x, meta, st, hvm))))
+          SX.sx.vm.mp(x, meta, st, hvm), SX.sx.vm.rm(x, meta, st, hvm), SX.sx.vm.ic(x, meta, st, hvm), SX.sx.ep.rc(x, meta, nregs, ctx, nr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, hep0))))
 
 # the arg lists of the branch have two items each
 def sxpp.p2.sh(

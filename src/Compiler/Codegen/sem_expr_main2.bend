@@ -766,7 +766,7 @@ def sx2.ref.f.ret(
       st2 => SS.Exec(x, bd, F, Mc.M.nop(), st2, Q),
       +st2 => tp2 => SE.se.exec.nop(x, bd, F, st2, Q,
         SE.se.finish_val.tail_compose(x, meta, nregs, self_k, ar, qm, False{}, loop_in, st, st1, L,
-          p_args, rs_caller, sp, fs, u, bd, hfa1, hm01, ep01, st2, tp2)),
+          p_args, rs_caller, sp, fs, u, bd, hfa1, SE.se.kept.set(st, dst, rat, rs_caller), SE.se.rts.app_r(SS.ParamRts(st, p_args), rs_caller, x, meta, st, SE.se.rts.app_r(SS.OwnItems.rts(st, os), List.append(&2, Hp.Rt, SS.ParamRts(st, p_args), rs_caller), x, meta, st, SE.se.cgh.rts(x, meta, nregs, st, L, R0, sp, fs, [], hh))), hm01, ep01, st2, tp2)),
       SE.se.op.ret_eval(x, meta, extra, nregs, self_k, ar, qm, False{}, loop_in, dst, u, u, st1, L, os, p_args, rs_caller, sp, fs, bd,
         SE.se.nat_lt_via(dst, nr, nregs, hd2, hnrle),
         SE.se.nat_le_trans(Cg.Cg.r.first(ar), nr, nregs, har_nr, hnrle),
