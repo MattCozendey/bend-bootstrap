@@ -241,23 +241,29 @@ def tg3p.post_set.of(st: Cr.Cir.State, code_n: Nat, +x: Hp.Cx, +meta: Mc.Img.Tri
         case 0n:
           (+L2, p1) = h
           (+pa2, p2) = p1
-          (+hb, rel) = p2
+          (+hbk, rel) = p2
           +S : Cr.Cir.State = Cr.Cir.State{regs, cells, free, next, first, image, pages, limit, input, out, outn}
           +P = ul && U32.is_eq(Lg.St.reg(st2, Cg.Cg.r.cont(ar)), 1) && SS.LoopOk(True{}, Lg.St.reg(st2, Cg.Cg.r.loop(ar)), pa2) && SS.ParamsOk(Hp.Cx.ds(x), ar, qm, pa2) && SS.CgH(x, meta, nregs, st2, L2, List.append(&2, Hp.Rt, SS.ParamRts(st2, pa2), rs_caller), sp, fs, [])
           +M1 = SS.MemOk(x, Lg.St.set(S, r, v), st2, L2, bd)
+          +K1 = SS.Kept(Lg.St.set(S, r, v), st2, rs_caller)
+          +hb = K.bool.and_l(P && M1, K1, hbk)
+          +hk = K.bool.and_r(P && M1, K1, hbk)
           +hb2 : {P && SS.MemOk(x, S, st2, L2, bd) == True{} : Bool} = K.bool.and_i(P, SS.MemOk(x, S, st2, L2, bd), K.bool.and_l(P, M1, hb),
             ST.st.memok_set_l(x, S, r, v, st2, L2, bd, K.bool.and_r(P, M1, hb)))
-          (L2, (pa2, (hb2, rel)))
+          (L2, (pa2, (K.bool.and_i(P && SS.MemOk(x, S, st2, L2, bd), SS.Kept(S, st2, rs_caller), hb2, ST.st.kept_set_id(S, r, v, st2, rs_caller, hk)), rel)))
         case 1n:
           (+L2, p1) = h
           (+vv, p2) = p1
-          (+hb, rel) = p2
+          (+hbk, rel) = p2
           +S : Cr.Cir.State = Cr.Cir.State{regs, cells, free, next, first, image, pages, limit, input, out, outn}
           +P = U32.is_zero(Lg.St.reg(st2, Cg.Cg.r.cont(ar))) && SS.CgH(x, meta, nregs, st2, L2, Con{Hp.Rt{Lg.St.reg(st2, Cg.Cg.r.res(ar)), 0n, vv}, rs_caller}, sp, fs, []) && El.Eval.vals(Hp.Cx.ds(x), vv, False{})
           +M1 = SS.MemOk(x, Lg.St.set(S, r, v), st2, L2, bd)
+          +K1 = SS.Kept(Lg.St.set(S, r, v), st2, rs_caller)
+          +hb = K.bool.and_l(P && M1, K1, hbk)
+          +hk = K.bool.and_r(P && M1, K1, hbk)
           +hb2 : {P && SS.MemOk(x, S, st2, L2, bd) == True{} : Bool} = K.bool.and_i(P, SS.MemOk(x, S, st2, L2, bd), K.bool.and_l(P, M1, hb),
             ST.st.memok_set_l(x, S, r, v, st2, L2, bd, K.bool.and_r(P, M1, hb)))
-          (L2, (vv, (hb2, rel)))
+          (L2, (vv, (K.bool.and_i(P && SS.MemOk(x, S, st2, L2, bd), SS.Kept(S, st2, rs_caller), hb2, ST.st.kept_set_id(S, r, v, st2, rs_caller, hk)), rel)))
         case 2n:
           (+L2, p1) = h
           (+u, p2) = p1

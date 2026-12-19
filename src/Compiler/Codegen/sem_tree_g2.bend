@@ -111,12 +111,14 @@ def tg2.of_ul(
     case 0n:
       (+L2, h1) = h
       (+p2, h2) = h1
-      (+hb, rel) = h2
+      (+hbk, rel) = h2
+      +hb = K.bool.and_l(ul && U32.is_eq(Lg.St.reg(st2, Cg.Cg.r.cont(ar)), 1) && SS.LoopOk(True{}, Lg.St.reg(st2, Cg.Cg.r.loop(ar)), p2) && SS.ParamsOk(Hp.Cx.ds(x), ar, qm, p2) && SS.CgH(x, meta, nregs, st2, L2, List.append(&2, Hp.Rt, SS.ParamRts(st2, p2), rs_caller), sp, fs, []) && SS.MemOk(x, st, st2, L2, bd), SS.Kept(st, st2, rs_caller), hbk)
+      +hk = K.bool.and_r(ul && U32.is_eq(Lg.St.reg(st2, Cg.Cg.r.cont(ar)), 1) && SS.LoopOk(True{}, Lg.St.reg(st2, Cg.Cg.r.loop(ar)), p2) && SS.ParamsOk(Hp.Cx.ds(x), ar, qm, p2) && SS.CgH(x, meta, nregs, st2, L2, List.append(&2, Hp.Rt, SS.ParamRts(st2, p2), rs_caller), sp, fs, []) && SS.MemOk(x, st, st2, L2, bd), SS.Kept(st, st2, rs_caller), hbk)
       +hb2 = tg2.sw_first5(ul, ul2, U32.is_eq(Lg.St.reg(st2, Cg.Cg.r.cont(ar)), 1),
         SS.LoopOk(True{}, Lg.St.reg(st2, Cg.Cg.r.loop(ar)), p2), SS.ParamsOk(Hp.Cx.ds(x), ar, qm, p2),
         SS.CgH(x, meta, nregs, st2, L2, List.append(&2, Hp.Rt, SS.ParamRts(st2, p2), rs_caller), sp, fs, []),
         SS.MemOk(x, st, st2, L2, bd), hb, hul)
-      (L2, (p2, (hb2, rel)))
+      (L2, (p2, (K.bool.and_i(ul2 && U32.is_eq(Lg.St.reg(st2, Cg.Cg.r.cont(ar)), 1) && SS.LoopOk(True{}, Lg.St.reg(st2, Cg.Cg.r.loop(ar)), p2) && SS.ParamsOk(Hp.Cx.ds(x), ar, qm, p2) && SS.CgH(x, meta, nregs, st2, L2, List.append(&2, Hp.Rt, SS.ParamRts(st2, p2), rs_caller), sp, fs, []) && SS.MemOk(x, st, st2, L2, bd), SS.Kept(st, st2, rs_caller), hb2, hk), rel)))
     case 1n:
       h
     case 2n:

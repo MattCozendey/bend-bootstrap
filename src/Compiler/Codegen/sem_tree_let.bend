@@ -55,6 +55,8 @@ def tlet.tp.compose_of(
   +rs_caller: List<&2, Hp.Rt>, +sp: U32, +fs: List<&2, A.AF>,
   +bd: SS.Bound, +st2: Cr.Cir.State,
   +hm01: {SS.MemOk(x, st0, st1, L1, bd) == True{} : Bool},
+  +hk01: {SS.Kept(st0, st1, rs_caller) == True{} : Bool},
+  +hrc: {SS.Rts(rs_caller, x, meta, st0) == True{} : Bool},
   +ep01: {SS.ParamRts(st1, p_args) == SS.ParamRts(st0, p_args) : List<&2, Hp.Rt>},
   h: ST.TreePost.of(code_n, x, meta, nregs, self_k, ar, qm, uses_loop, loop_in,
        st1, p_args, rs_caller, sp, fs, bd, st2)
@@ -64,7 +66,9 @@ def tlet.tp.compose_of(
     case 0n h0:
       (+L2, p1) = h0
       (+pa2, p2) = p1
-      (+hb, hst) = p2
+      (+hbk, hst) = p2
+      +hb = K.bool.and_l(uses_loop && U32.is_eq(Lg.St.reg(st2, Cg.Cg.r.cont(ar)), 1) && SS.LoopOk(True{}, Lg.St.reg(st2, Cg.Cg.r.loop(ar)), pa2) && SS.ParamsOk(Hp.Cx.ds(x), ar, qm, pa2) && SS.CgH(x, meta, nregs, st2, L2, List.append(&2, Hp.Rt, SS.ParamRts(st2, pa2), rs_caller), sp, fs, []) && SS.MemOk(x, st1, st2, L2, bd), SS.Kept(st1, st2, rs_caller), hbk)
+      +hk12 = K.bool.and_r(uses_loop && U32.is_eq(Lg.St.reg(st2, Cg.Cg.r.cont(ar)), 1) && SS.LoopOk(True{}, Lg.St.reg(st2, Cg.Cg.r.loop(ar)), pa2) && SS.ParamsOk(Hp.Cx.ds(x), ar, qm, pa2) && SS.CgH(x, meta, nregs, st2, L2, List.append(&2, Hp.Rt, SS.ParamRts(st2, pa2), rs_caller), sp, fs, []) && SS.MemOk(x, st1, st2, L2, bd), SS.Kept(st1, st2, rs_caller), hbk)
       +p1 = K.bool.and_l(uses_loop && U32.is_eq(Lg.St.reg(st2, Cg.Cg.r.cont(ar)), 1) &&
         SS.LoopOk(True{}, Lg.St.reg(st2, Cg.Cg.r.loop(ar)), pa2) && SS.ParamsOk(Hp.Cx.ds(x), ar, qm, pa2) &&
         SS.CgH(x, meta, nregs, st2, L2, List.append(&2, Hp.Rt, SS.ParamRts(st2, pa2), rs_caller), sp, fs, []),
@@ -73,24 +77,26 @@ def tlet.tp.compose_of(
         SS.LoopOk(True{}, Lg.St.reg(st2, Cg.Cg.r.loop(ar)), pa2) && SS.ParamsOk(Hp.Cx.ds(x), ar, qm, pa2) &&
         SS.CgH(x, meta, nregs, st2, L2, List.append(&2, Hp.Rt, SS.ParamRts(st2, pa2), rs_caller), sp, fs, []),
         SS.MemOk(x, st1, st2, L2, bd), hb)
-      (L2, (pa2, (K.bool.and_i(uses_loop && U32.is_eq(Lg.St.reg(st2, Cg.Cg.r.cont(ar)), 1) &&
+      (L2, (pa2, (K.bool.and_i(uses_loop && U32.is_eq(Lg.St.reg(st2, Cg.Cg.r.cont(ar)), 1) && SS.LoopOk(True{}, Lg.St.reg(st2, Cg.Cg.r.loop(ar)), pa2) && SS.ParamsOk(Hp.Cx.ds(x), ar, qm, pa2) && SS.CgH(x, meta, nregs, st2, L2, List.append(&2, Hp.Rt, SS.ParamRts(st2, pa2), rs_caller), sp, fs, []) && SS.MemOk(x, st0, st2, L2, bd), SS.Kept(st0, st2, rs_caller), K.bool.and_i(uses_loop && U32.is_eq(Lg.St.reg(st2, Cg.Cg.r.cont(ar)), 1) &&
         SS.LoopOk(True{}, Lg.St.reg(st2, Cg.Cg.r.loop(ar)), pa2) && SS.ParamsOk(Hp.Cx.ds(x), ar, qm, pa2) &&
         SS.CgH(x, meta, nregs, st2, L2, List.append(&2, Hp.Rt, SS.ParamRts(st2, pa2), rs_caller), sp, fs, []),
-        SS.MemOk(x, st0, st2, L2, bd), p1, SE.se.op.mem_ok_trans(x, st0, st1, st2, L1, L2, bd, hm01, hm12)), hst)))
+        SS.MemOk(x, st0, st2, L2, bd), p1, SE.se.op.mem_ok_trans(x, st0, st1, st2, L1, L2, bd, hm01, hm12)), SE.se.kept.trans_r(x, meta, st0, st1, st2, rs_caller, hrc, hk01, hk12)), hst)))
     case 1n h1:
       (+L2, p1) = h1
       (+v, p2) = p1
-      (+hb, hst) = p2
+      (+hbk, hst) = p2
+      +hb = K.bool.and_l(U32.is_zero(Lg.St.reg(st2, Cg.Cg.r.cont(ar))) && SS.CgH(x, meta, nregs, st2, L2, Con{Hp.Rt{Lg.St.reg(st2, Cg.Cg.r.res(ar)), 0n, v}, rs_caller}, sp, fs, []) && El.Eval.vals(Hp.Cx.ds(x), v, False{}) && SS.MemOk(x, st1, st2, L2, bd), SS.Kept(st1, st2, rs_caller), hbk)
+      +hk12 = K.bool.and_r(U32.is_zero(Lg.St.reg(st2, Cg.Cg.r.cont(ar))) && SS.CgH(x, meta, nregs, st2, L2, Con{Hp.Rt{Lg.St.reg(st2, Cg.Cg.r.res(ar)), 0n, v}, rs_caller}, sp, fs, []) && El.Eval.vals(Hp.Cx.ds(x), v, False{}) && SS.MemOk(x, st1, st2, L2, bd), SS.Kept(st1, st2, rs_caller), hbk)
       +p1 = K.bool.and_l(U32.is_zero(Lg.St.reg(st2, Cg.Cg.r.cont(ar))) &&
         SS.CgH(x, meta, nregs, st2, L2, Con{Hp.Rt{Lg.St.reg(st2, Cg.Cg.r.res(ar)), 0n, v}, rs_caller}, sp, fs, []) &&
         El.Eval.vals(Hp.Cx.ds(x), v, False{}), SS.MemOk(x, st1, st2, L2, bd), hb)
       +hm12 = K.bool.and_r(U32.is_zero(Lg.St.reg(st2, Cg.Cg.r.cont(ar))) &&
         SS.CgH(x, meta, nregs, st2, L2, Con{Hp.Rt{Lg.St.reg(st2, Cg.Cg.r.res(ar)), 0n, v}, rs_caller}, sp, fs, []) &&
         El.Eval.vals(Hp.Cx.ds(x), v, False{}), SS.MemOk(x, st1, st2, L2, bd), hb)
-      (L2, (v, (K.bool.and_i(U32.is_zero(Lg.St.reg(st2, Cg.Cg.r.cont(ar))) &&
+      (L2, (v, (K.bool.and_i(U32.is_zero(Lg.St.reg(st2, Cg.Cg.r.cont(ar))) && SS.CgH(x, meta, nregs, st2, L2, Con{Hp.Rt{Lg.St.reg(st2, Cg.Cg.r.res(ar)), 0n, v}, rs_caller}, sp, fs, []) && El.Eval.vals(Hp.Cx.ds(x), v, False{}) && SS.MemOk(x, st0, st2, L2, bd), SS.Kept(st0, st2, rs_caller), K.bool.and_i(U32.is_zero(Lg.St.reg(st2, Cg.Cg.r.cont(ar))) &&
         SS.CgH(x, meta, nregs, st2, L2, Con{Hp.Rt{Lg.St.reg(st2, Cg.Cg.r.res(ar)), 0n, v}, rs_caller}, sp, fs, []) &&
         El.Eval.vals(Hp.Cx.ds(x), v, False{}), SS.MemOk(x, st0, st2, L2, bd), p1,
-        SE.se.op.mem_ok_trans(x, st0, st1, st2, L1, L2, bd, hm01, hm12)), hst)))
+        SE.se.op.mem_ok_trans(x, st0, st1, st2, L1, L2, bd, hm01, hm12)), SE.se.kept.trans_r(x, meta, st0, st1, st2, rs_caller, hrc, hk01, hk12)), hst)))
     case 2n h2:
       (+L2, p1) = h2
       (+u, p2) = p1
@@ -143,6 +149,8 @@ def tlet.tp.compose(
   +bd: SS.Bound,
   +hfa1: {SS.SameFixed(st, st1) && I.ImgOK.agree(x, Lg.St.cells(st), Lg.St.cells(st1)) == True{} : Bool},
   +hm01: {SS.MemOk(x, st, st1, L1, bd) == True{} : Bool},
+  +hk01: {SS.Kept(st, st1, rs_caller) == True{} : Bool},
+  +hrc: {SS.Rts(rs_caller, x, meta, st) == True{} : Bool},
   +ep01: {SS.ParamRts(st1, p_args) == SS.ParamRts(st, p_args) : List<&2, Hp.Rt>},
   +st2: Cr.Cir.State,
   tp2: ST.TreePost(x, meta, nregs, self_k, ar, qm, ul, loop_in, st1, p_args, rs_caller, sp, fs, bd, st2)
@@ -157,7 +165,7 @@ def tlet.tp.compose(
         K.bool.and_r(SS.SameFixed(st, st1), I.ImgOK.agree(x, Lg.St.cells(st), Lg.St.cells(st1)), hfa1),
         K.bool.and_r(SS.SameFixed(st1, st2), I.ImgOK.agree(x, Lg.St.cells(st1), Lg.St.cells(st2)), hfa2)))
   (hfa02, tlet.tp.compose_of(U32.to_nat(Lg.St.reg(st2, Cg.Cg.r.st(ar))), x, meta, nregs, self_k, ar, qm, ul, loop_in,
-    st, st1, L1, p_args, rs_caller, sp, fs, bd, st2, hm01, ep01, htp2))
+    st, st1, L1, p_args, rs_caller, sp, fs, bd, st2, hm01, hk01, hrc, ep01, htp2))
 
 # =============================================================================
 # 2. MidP: the value's target lifted under the spine of args
@@ -421,7 +429,7 @@ def tlet.k0(
       SE.se.exec.wk(x, bd, R.Funcs(extra), sb, st1,
         st2 => ST.TreePost(x, meta, nregs, sk, ar, qm, ulb, loop_in, st1, p_args, rs_caller, sp, fs, bd, st2),
         st2 => ST.TreePost(x, meta, nregs, sk, ar, qm, ulb, loop_in, st, p_args, rs_caller, sp, fs, bd, st2),
-        +st2 => p => tlet.tp.compose(x, meta, nregs, sk, ar, qm, ulb, loop_in, st, st1, L1, p_args, rs_caller, sp, fs, bd, hfa01, hD,
+        +st2 => p => tlet.tp.compose(x, meta, nregs, sk, ar, qm, ulb, loop_in, st, st1, L1, p_args, rs_caller, sp, fs, bd, hfa01, hD, SE.se.kept.app_r(st, st1, SS.ParamRts(st, p_args), rs_caller, SE.se.kept.app_r(st, st1, SS.OwnItems.rts(st, os), List.append(&2, Hp.Rt, SS.ParamRts(st, p_args), rs_caller), hk01)), SX.sx.ep.rc(x, meta, nregs, ctx, nr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, hep),
           SX.sx.prts.eq(st, st1, ar, nr, p_args, hF01, hpl, har), st2, p),
         hb(st1, L1, es1, ss, os1, p_args, rs_caller, sp, fs, bd, loop_in, heq1, hs, hoq1, hpre1, hhd1, hw21, rb, tb, hfr, herB)))
 def tlet.val1(+x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +nregs: Nat, +m0: Cr.Cir.Cells, +ctx: Cg.Cg.Ctx,
@@ -1286,7 +1294,7 @@ def tapp.k0(
       SE.se.exec.wk(x, bd, R.Funcs(extra), sb, st1,
         st2 => ST.TreePost(x, meta, nregs, sk, ar, qm, ulb, loop_in, st1, p_args, rs_caller, sp, fs, bd, st2),
         st2 => ST.TreePost(x, meta, nregs, sk, ar, qm, ulb, loop_in, st, p_args, rs_caller, sp, fs, bd, st2),
-        +st2 => p => tlet.tp.compose(x, meta, nregs, sk, ar, qm, ulb, loop_in, st, st1, L1, p_args, rs_caller, sp, fs, bd, hfa01, hD,
+        +st2 => p => tlet.tp.compose(x, meta, nregs, sk, ar, qm, ulb, loop_in, st, st1, L1, p_args, rs_caller, sp, fs, bd, hfa01, hD, SE.se.kept.app_r(st, st1, SS.ParamRts(st, p_args), rs_caller, SE.se.kept.app_r(st, st1, SS.OwnItems.rts(st, os), List.append(&2, Hp.Rt, SS.ParamRts(st, p_args), rs_caller), hk01)), SX.sx.ep.rc(x, meta, nregs, ctx, nr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, hep),
           SX.sx.prts.eq(st, st1, ar, nr, p_args, hF01, hpl, har), st2, p),
         hb(st1, L1, es, ss1, os1, p_args, rs_caller, sp, fs, bd, loop_in, he, {==}, hoq1, hpre1, hhd1, hw21, rb, tb, hfr, herB)))
 

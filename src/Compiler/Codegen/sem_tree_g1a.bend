@@ -1076,7 +1076,8 @@ def tg1a.own(+x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +nreg
                     st2 => ST.TreePost(x, meta, nregs, sk, ar, qm, ulb, loop_in, st1, p_args, rs_caller, sp, fs, bd, st2),
                     st2 => ST.TreePost(x, meta, nregs, sk, ar, qm, ulb, loop_in, st, p_args, rs_caller, sp, fs, bd, st2),
                     +st2 => p => TL.tlet.tp.compose(x, meta, nregs, sk, ar, qm, ulb, loop_in, st, st1, L1, p_args, rs_caller, sp, fs, bd,
-                      hfa01, hM, ep01, st2, p),
+                      hfa01, hM, SE.se.kept.app_r(st, st1, SS.ParamRts(st, p_args), rs_caller, SE.se.kept.app_r(st, st1, SS.OwnItems.rts(st, os), List.append(&2, Hp.Rt, SS.ParamRts(st, p_args), rs_caller), hk01)),
+                      SE.se.rts.app_r(SS.ParamRts(st, p_args), rs_caller, x, meta, st, SE.se.rts.app_r(SS.OwnItems.rts(st, os), List.append(&2, Hp.Rt, SS.ParamRts(st, p_args), rs_caller), x, meta, st, SE.se.cgh.rts(x, meta, nregs, st, L, SX.sx.Roots(st, os, p_args, rs_caller), sp, fs, [], g9))), ep01, st2, p),
                     tg1a.bind.core(x, meta, extra, nregs, ctx, sbody, fx, env, scruts, Con{nr, owned}, next_p, 1n+nr, q, nr, s, body, sb, mrb, ulb, hs,
                       st1, L1, es, os1, p_args, rs_caller, sp, fs, bd, loop_in, eenv, eown1, q2, v, ss2, escr2, hsc4, hrt, rb, tb, hfr, herb,
                       pp1, hss1, hnp, hnm, hsg, hsr1, kp)))
