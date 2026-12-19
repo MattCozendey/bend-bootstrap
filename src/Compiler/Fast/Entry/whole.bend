@@ -1,6 +1,7 @@
 import Base
+import ./budget.bend as Budget
 import ../../../Wasm/impl.bend as W
-import ../../impl.bend as Compiler
+import ./request.bend as Request
 import ../../Cir/simulation_numbers.bend as Z
 import ../../Cir/simulation_relation.bend as Q
 import ../../need_big.bend as N
@@ -33,13 +34,13 @@ def run(+input: List<&2, Word(8n)>, +template: List<&2, Word(8n)>, +tests: List<
   +large: {U32.is_lt(len, 154) == False{} : Bool},
   +limits: Maybe<&2, W.Wasm.Limits>, +seg: Maybe<&2, W.Wasm.Segment>,
   +guard: F.ok(Iso.funcs(alloc <> W.Wasm.Func{1, count, body} <> rest))) ->
-  H.result(fuel, H.run(fuel, ts, alloc, count, L.prefix(template, body), rest, limits, seg, a, n,
+  H.result(Budget.bound(template), fuel, H.run(fuel, ts, alloc, count, L.prefix(template, body), rest, limits, seg, a, n,
       W.Wasm.Memory{pg, lim, gs, W.Wasm.write.bytes(input, a, m)}),
     k => H.run(k, ts, alloc, count, body, rest, limits, seg, a, n,
-      W.Wasm.Memory{pg, lim, gs, W.Wasm.write.bytes(input, a, m)}), Compiler.Compiler.compile(input)):
+      W.Wasm.Memory{pg, lim, gs, W.Wasm.write.bytes(input, a, m)}), Request.dispatch(input)):
   +image = W.Wasm.write.bytes(input, a, m)
-  H.written(fuel, ts, alloc, count, body, L.prefix(template, body), rest, limits, seg, a, n,
-    W.Wasm.Memory{pg, lim, gs, image}, Out.result(a, pg, lim, gs, image), Compiler.Compiler.compile(input),
+  H.written(Budget.bound(template), fuel, ts, alloc, count, body, L.prefix(template, body), rest, limits, seg, a, n,
+    W.Wasm.Memory{pg, lim, gs, image}, Out.result(a, pg, lim, gs, image), Request.dispatch(input),
     R.run(input, template, tests, a, m, n, len, w, hw, made, sized, templated, upper, ready,
       fuel, H.types(ts), alloc, 1, count, body, rest, pg, lim, gs, fit, lo, cap, large, guard))
 
@@ -53,15 +54,15 @@ def enabled(+input: List<&2, Word(8n)>, +template: List<&2, Word(8n)>,
   +lo: N.Le(16n, U32.to_nat(a)), +cap: N.Le(Q.PB(pg), w),
   +limits: Maybe<&2, W.Wasm.Limits>, +seg: Maybe<&2, W.Wasm.Segment>,
   +guard: F.ok(Iso.funcs(alloc <> W.Wasm.Func{1, count, body} <> rest))) ->
-  H.result(fuel, H.run(fuel, ts, alloc, count, L.prefix(template, body), rest, limits, seg, a, n,
+  H.result(Budget.bound(template), fuel, H.run(fuel, ts, alloc, count, L.prefix(template, body), rest, limits, seg, a, n,
       W.Wasm.Memory{pg, lim, gs, W.Wasm.write.bytes(input, a, m)}),
     k => H.run(k, ts, alloc, count, body, rest, limits, seg, a, n,
-      W.Wasm.Memory{pg, lim, gs, W.Wasm.write.bytes(input, a, m)}), Compiler.Compiler.compile(input)):
+      W.Wasm.Memory{pg, lim, gs, W.Wasm.write.bytes(input, a, m)}), Request.dispatch(input)):
   +mem : W.Wasm.Memory = W.Wasm.Memory{pg, lim, gs, W.Wasm.write.bytes(input, a, m)}
   -old : Nat -> W.Wasm.Outcome = k => H.run(k, ts, alloc, count, body, rest, limits, seg, a, n, mem)
   Choice.select(L.eligible(template), W.Wasm.length32(template), Words.plan(template), body,
-    code => H.result(fuel, H.run(fuel, ts, alloc, count, code, rest, limits, seg, a, n, mem), old, Compiler.Compiler.compile(input)),
-    (0n, Inl{Equal.cong(Nat, W.Wasm.Outcome, old, fuel, Nat.sub(fuel, 0n), Equal.sym(Nat, Nat.sub(fuel, 0n), fuel, P.sub_zero(fuel)))}),
+    code => H.result(Budget.bound(template), fuel, H.run(fuel, ts, alloc, count, code, rest, limits, seg, a, n, mem), old, Request.dispatch(input)),
+    (0n, (N.le_zero(Budget.bound(template)), Inl{Equal.cong(Nat, W.Wasm.Outcome, old, fuel, Nat.sub(fuel, 0n), Equal.sym(Nat, Nat.sub(fuel, 0n), fuel, P.sub_zero(fuel)))})),
     +len => +tests => ready => templated => made => large =>
       run(input, template, tests, a, m, n, len, w, hw, made, sized, templated, upper, ready,
         fuel, ts, alloc, count, body, rest, pg, lim, gs, fit, lo, cap, large, limits, seg, guard))
@@ -75,16 +76,16 @@ def installed(+input: List<&2, Word(8n)>,
   +pg: U32, +lim: U32, +gs: List<&2, Bool>, +fit: {W.Wasm.fits(pg, a, n) == True{} : Bool},
   +lo: N.Le(16n, U32.to_nat(a)), +cap: N.Le(Q.PB(pg), w),
   +limits: Maybe<&2, W.Wasm.Limits>, +seg: Maybe<&2, W.Wasm.Segment>) ->
-  H.result(fuel, W.Wasm.run.written(True{}, fuel,
+  H.result(Budget.bound(ABI.empty()), fuel, W.Wasm.run.written(True{}, fuel,
     W.Wasm.Instance{L.install(H.module(ts, alloc, count, body, rest, limits, seg)),
       W.Wasm.Memory{pg, lim, gs, W.Wasm.write.bytes(input, a, m)}}, a, n),
     k => H.run(k, ts, alloc, count, body, rest, limits, seg, a, n,
-      W.Wasm.Memory{pg, lim, gs, W.Wasm.write.bytes(input, a, m)}), Compiler.Compiler.compile(input)):
+      W.Wasm.Memory{pg, lim, gs, W.Wasm.write.bytes(input, a, m)}), Request.dispatch(input)):
   +mem : W.Wasm.Memory = W.Wasm.Memory{pg, lim, gs, W.Wasm.write.bytes(input, a, m)}
   -old : Nat -> W.Wasm.Outcome = k => H.run(k, ts, alloc, count, body, rest, limits, seg, a, n, mem)
   +base = H.module(ts, alloc, count, body, rest, limits, seg)
-  -goal : W.Wasm.Module -> Data = x => H.result(fuel,
-    W.Wasm.run.written(True{}, fuel, W.Wasm.Instance{x, mem}, a, n), old, Compiler.Compiler.compile(input))
+  -goal : W.Wasm.Module -> Data = x => H.result(Budget.bound(ABI.empty()), fuel,
+    W.Wasm.run.written(True{}, fuel, W.Wasm.Instance{x, mem}, a, n), old, Request.dispatch(input))
   Choice.branch(Iso.funcs(H.table(alloc, count, body, rest)), goal(L.install(base)),
     +yes =>
       (%Equal.sym(W.Wasm.Module, L.install(base), H.module(ts, alloc, count, L.prefix(ABI.empty(), body), rest, limits, seg),
@@ -93,4 +94,4 @@ def installed(+input: List<&2, Word(8n)>,
         pg, lim, gs, fit, lo, cap, limits, seg, yes)),
     no =>
       (%Equal.sym(W.Wasm.Module, L.install(base), base, I.unchanged(ts, alloc, count, body, rest, limits, seg, no)) : goal(_)
-      (0n, Inl{Equal.cong(Nat, W.Wasm.Outcome, old, fuel, Nat.sub(fuel, 0n), Equal.sym(Nat, Nat.sub(fuel, 0n), fuel, P.sub_zero(fuel)))})))
+      (0n, (N.le_zero(Budget.bound(ABI.empty())), Inl{Equal.cong(Nat, W.Wasm.Outcome, old, fuel, Nat.sub(fuel, 0n), Equal.sym(Nat, Nat.sub(fuel, 0n), fuel, P.sub_zero(fuel)))}))))

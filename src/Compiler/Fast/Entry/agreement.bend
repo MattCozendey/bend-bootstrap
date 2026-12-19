@@ -1,4 +1,5 @@
 import Base
+import ./request.bend as Request
 import ../../../Book/impl.bend as B
 import ../../Machine/impl.bend as M
 import ../../Machine/shared.bend as K
@@ -114,12 +115,16 @@ def success(r: Maybe<List<&2, B.Def>>, ok: {L.accepted(r) == True{} : Bool}) ->
 
 def agreement(+input: List<&2, Word(8n)>, +template: List<&2, Word(8n)>,
   +same: T.agrees(input, template), +eligible: {L.eligible(template) == True{} : Bool}) ->
-  {C.Compiler.compile(input) == E.bytes() : List<&2, Word(8n)>}:
+  {Request.dispatch(input) == E.bytes() : List<&2, Word(8n)>}:
   +pass = M.Img.small(template, 0)
   +found = L.accepted(B.Book.read(template))
   +s = small(input, template, same, K.bool.and_l(pass, found, eligible))
+  +same_read = read(input, template, Some{[]}, same)
+  +ok : {L.accepted(B.Book.read(input)) == True{} : Bool} =
+    (%Equal.sym(Maybe<List<&2, B.Def>>, B.Book.read(input), B.Book.read(template), same_read) :
+      {L.accepted(_) == True{} : Bool}; K.bool.and_r(pass, found, eligible))
+  %Equal.sym(List<&2, Word(8n)>, Request.dispatch(input), C.Compiler.compile(input), Request.accepted(input, ok)) :
+    {_ == E.bytes() : List<&2, Word(8n)>}
   %Equal.sym(Bool, M.Img.small(input, 0), True{}, s) :
     {C.Compiler.compile.of(_, B.Book.read(input)) == E.bytes() : List<&2, Word(8n)>}
-  %Equal.sym(Maybe<List<&2, B.Def>>, B.Book.read(input), B.Book.read(template), read(input, template, Some{[]}, same)) :
-    {C.Compiler.compile.of(True{}, _) == E.bytes() : List<&2, Word(8n)>}
-  success(B.Book.read(template), K.bool.and_r(pass, found, eligible))
+  success(B.Book.read(input), ok)

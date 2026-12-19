@@ -14,13 +14,13 @@ Without the flag the host skips the profiler import and the sampling process. No
 
 Run `bun run selfhost WORK`. The [build](src/selfhost.ts) publishes only `src/main.wasm`. It has no imports and exports memory, alloc and run. Both commands below use the same binary.
 
-1. Export [main.bend](src/main.bend). The [bootstrap script](src/Joining/scripts/SelfHost.lean) checks the entire Book, the required definitions and four laws, the two route declarations and the decoder and fresh replay specification.
-2. The Bend main calls dispatch. The interpreter runs this exact checked Book on its own pruned serialization. The ordinary route proof connects that run to Compiler.compile.
-3. The candidate compiles that same `service.book`. Publication requires byte-for-byte equality with the interpreter result. No linker edits the result.
+1. Export [main.bend](src/main.bend). The [bootstrap script](src/Joining/scripts/SelfHost.lean) checks the entire Book, the required definitions and four compiler laws, all three routes, the deployment laws and the session replay specification.
+2. The interpreter runs this same checked Book on `self.request`, byte 0xfe followed by its own pruned serialization. This internal build route compiles the service and installs the packed entry in Bend. Ordinary compilation of the unprefixed Book produces the service without that specialization.
+3. The candidate runs on the same `self.request`. Publication requires byte-for-byte equality with the interpreter output. No external linker touches the binary.
 
 [Unified](src/Joining/Unified.lean) proves the four compiler guarantees for ordinary outputs on pruned Books and relates session results to fresh replay. [Trusted](src/Joining/Trusted.lean) shares one proof across compiler bodies and entrypoints. The original statements keep their frozen snapshot. The current build pins the [current compile body](src/Joining/Generated/Current.lean) and checks the same law types. [SessionSpec](src/Joining/SessionSpec.lean) additionally pins the [decoder and replay definitions](src/Joining/Generated/Session.lean).
 
-The experimental [raw shortcut](src/entry.bend) rewrites Wasm after compilation. Its separate proofs assume conditions on instantiation and allocation. It is excluded from the distributed module. The current fast case executes after Book decoding.
+The [packed entry](src/Compiler/Fast/Entry/link.bend) recognizes the serialized empty program directly in Wasm memory, allowing unused token padding to vary. A hit writes the 154-byte module into the input span. Other shapes continue to the normal dispatcher. The deployment proofs cover the result, termination with sufficient fuel, memory and Wasm subset membership. [Unified](src/Joining/Unified.lean) connects those proofs to the self-build and the ordinary and session routes.
 
 The entry has no iterative pass. The [edit reducer](src/Compiler/Fast/Optimize/spec.bend) separately guarantees lookup preservation at every budget and stability after a full pass. The ordinary compiler ABI accepts a complete Book per invocation. The session ABI publishes multiple revisions in one call.
 
@@ -52,23 +52,23 @@ The [demand index](src/Compiler/Fast/Session/demand.bend) specializes the exact-
 
 Run `bun tools/fast-compiler/incremental.ts empty.book echo.book 8192 512` with the serialized [empty](src/Compiler/tests/progs/empty.bend) and [echo](src/Compiler/tests/progs/echo.bend) programs. One resident Bun 1.4.5 instance handles all requests. Times include allocation, input and output copies, decoding, edits, compilation and framing. They exclude fixture construction, validation of the resulting bytes and module instantiation.
 
-- With 8,192 unused helpers and a leading empty-output main, 512 helper replacements took 120.97 ms for the whole session including the base Book. Fresh compilation of all snapshots took 37.76 s. All bytes matched. The 312× gain applies to edits that leave the emitted program unchanged. The initial Book was 211,404 bytes and the complete request was 227,056 bytes.
-- A burst of 32 replacements followed by changing main to echo took 127.70, 130.22 and 118.16 ms at fuel 0, 8 and 255. The output was identical. These timings include concurrent build activity.
-- Eight mixed revisions including shadowing, deletion and changes to main took 191.79 ms fresh and 255.66 ms incremental. Echo still requires full code generation and the session frames each module.
+- With 8,192 unused helpers and a leading empty-output main, 512 helper replacements took 124.51 ms for the whole session including the base Book. Fresh compilation of all snapshots took 32.77 s. All bytes matched. The 263× gain applies to edits that leave the emitted program unchanged. The initial Book was 211,404 bytes and the complete request was 227,056 bytes.
+- A burst of 32 replacements followed by changing main to echo took 125.74, 125.87 and 115.14 ms at fuel 0, 8 and 255. The output was identical.
+- Eight mixed revisions including shadowing, deletion and changes to main took 188.19 ms fresh and 236.94 ms incremental. Echo still requires full code generation and the session frames each module.
 
 The next fast case is identity (`main(i) = i`). A direct Wasm module can return the original input span. The proof needs to cover exact argument evaluation, the exported ABI, allocator bounds, fuel and the original four compiler laws. Use alternating identity and empty revisions as the first changing-output performance test.
 
 ## Ordinary compilation
 
-Run `bun tools/fast-compiler/entry.ts ORIGINAL.wasm LINKED.wasm src/main.wasm empty.book echo.book` with the original compiler, the previous experimental linked binary and the current release. The harness rotates order, discards three warmups and reports 21-sample medians including allocation and copies. It checks mutations, reused instances and output bytes against the linked build.
+Run `bun tools/fast-compiler/entry.ts ORIGINAL.wasm DIRECT.wasm src/main.wasm empty.book echo.book` with the original compiler, the previous direct single-module build and the current release. The harness rotates order, discards three warmups and reports 21-sample medians including allocation and copies. It checks mutations, reused instances and output bytes against the direct build.
 
-| Workload | Original | Linked | Unified |
+| Workload | Original | Direct | Packed |
 |---|---:|---:|---:|
-| Empty, fresh instance | 65.49 ms | 1.11 ms | 1.66 ms |
-| Empty, resident batch per call | 64.12 ms | 0.278 µs | 214.71 µs |
-| Echo, resident | 67.18 ms | 65.89 ms | 63.52 ms |
+| Empty, fresh instance | 58.89 ms | 1.38 ms | 1.49 ms |
+| Empty, resident batch per call | 56.84 ms | 219.40 µs | 0.262 µs |
+| Echo, resident | 57.89 ms | 63.52 ms | 59.85 ms |
 
-The resident empty case is about 299× faster than the original, but much slower than skipping decoding in the linked experiment. Recovering that speed needs a verified path from packed bytes to the result inside the compiler proof.
+The resident empty case is about 838× faster than the previous direct build. A separate run with 32,768 calls per batch on both specialized binaries measured 0.260 µs for the earlier linked prototype and 0.263 µs for the packed build. This gain depends on recognizing that exact program shape. A fresh instance still costs more than the direct build and echo still pays for general code generation.
 
 ## Current boundary
 

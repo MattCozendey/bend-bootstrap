@@ -10,12 +10,12 @@ const work = resolve(workArg);
 mkdirSync(work, { recursive: true });
 const at = (file: string) => join(work, file);
 const candidate = at("service.wasm");
-const book = at("service.book");
+const request = at("self.request");
 const again = at("again.wasm");
 run(getBend(join(REPO, "src/main.bend"), at("main.bendtt")));
 run(getLake(["lean", "src/Joining/scripts/SelfHost.lean", "--", "-j", "1", "--tstack=4194304"], {
-  BOOK: at("main.bendtt"), SERVICE_BOOK: book, OUTPUT: candidate,
+  BOOK: at("main.bendtt"), SELF_REQUEST: request, OUTPUT: candidate,
 }));
-run({ cmd: [process.execPath, join(REPO, "src/Compiler/tests/host.ts"), candidate, book, again] });
+run({ cmd: [process.execPath, join(REPO, "src/Compiler/tests/host.ts"), candidate, request, again] });
 ok(readFileSync(candidate).equals(readFileSync(again)), "compiler failed to reproduce its own bytes");
 copyFileSync(candidate, join(REPO, "src/main.wasm"));

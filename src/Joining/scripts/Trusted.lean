@@ -16,6 +16,6 @@ def check : IO Unit := do
   let bad := currentMissing b
   IO.println s!"{(compilerRequirements currentBody ++ existsVersion).length} defs, {laws.length} laws; missing or different: {bad}"
   if !bad.isEmpty then throw (IO.userError "the compiler definitions differ")
-  unless serviceCheck b && sessionCheck b do throw (IO.userError "the service routes or replay specification changed")
+  unless serviceCheck b && sessionCheck b && deploymentCheck b do throw (IO.userError "the service routes or replay specification changed")
 
 #eval check

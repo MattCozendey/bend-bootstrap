@@ -10,8 +10,8 @@ import Joining.Unified
 -- (Book.check B, which --verdict runs, as Book.checkAll B, each def's start and
 -- end on stderr; on one thread, -j 1: threads sharing the book slow each def
 -- ~30 times), the Trusted check (currentMissing),
--- both dispatch equations and the session replay check. The interpreter consumes
--- write (prune B). These are the premises of trusted_service
+-- all three dispatch equations, deployment laws and the session replay check. The interpreter consumes
+-- 254 :: write (prune B). These are the premises of trusted_service
 -- and service_session, all checked on the same B. It writes the binary wc to OUTPUT, and prints the SHA-256
 -- of the .bendtt file.
 --
@@ -35,11 +35,12 @@ def selfHost : IO Unit := do
   IO.println "Trusted: the book holds the trusted versions"
   unless serviceCheck bk do throw (IO.userError "Unified compiler route check failed")
   unless sessionCheck bk do throw (IO.userError "Session replay specification changed")
-  IO.println "Unified: both routes checked"
-  let input := write (prune bk)
-  if let some path ← IO.getEnv "SERVICE_BOOK" then
+  unless deploymentCheck bk do throw (IO.userError "Deployment proofs changed")
+  IO.println "Unified: all routes and deployment laws checked"
+  let input := selfRequest bk
+  if let some path ← IO.getEnv "SELF_REQUEST" then
     IO.FS.writeBinFile path ⟨input.toArray⟩
-  IO.println s!"write (prune B): {input.length} bytes"
+  IO.println s!"254 :: write (prune B): {input.length} bytes"
   match interp bk fuel input with
   | some (wc, n) =>
     IO.FS.writeBinFile (← Script.env "OUTPUT") ⟨wc.toArray⟩

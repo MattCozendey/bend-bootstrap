@@ -1,88 +1,60 @@
-import Joining.SessionSpec
-import Joining.Route
+import Joining.RawSafety
+import Joining.RawTotal
 
--- Only the source compiler and its checked laws participate in the build.
--- The shipped module is the direct interpreter result for the service Book.
-open Quan Term
+open Term Quan
 
-def replayDef : Def :=
-  ⟨"replay", All Q2 listBytes listBytes,
-    Lam Q2 (App Q1 (Ref "Compiler_2f_Fast_2f_Session_2f_proof_3a_fresh")
-      (App Q1 (Ref "Compiler_2f_Fast_2f_Session_2f_wire_3a_read") (Var 0))), false⟩
+-- 254 is reserved for building this compiler. The payload is the same
+-- pruned Book that the ordinary command accepts. No external linker runs.
+def selfRequest (B : Book) : List UInt8 := 254 :: write (prune B)
 
-def routeCheck (B : Book) (key : String) (t : Term) : Bool :=
-  match B.get key with
-  | none => false
-  | some d => d.T == t
-
-def serviceCheck (B : Book) : Bool :=
-  routeCheck B "ordinary" (routeType 11 (impl "Compiler.compile") false) &&
-  routeCheck B "incremental" (routeType 255 "replay" true) &&
-  match B.get "replay" with
-  | none => false
-  | some d => d.k == replayDef.k && d.T == replayDef.T && d.v == replayDef.v && d.o == replayDef.o
+def deploymentCheck (B : Book) : Bool :=
+  routeCheck B "install" (All Q2 listBytes listBytes) &&
+  routeCheck B "dispatch" (All Q2 listBytes listBytes) &&
+  routeCheck B "bootstrap" (routeType 254 "install" true) &&
+  routeCheck B "raw__result" rawType &&
+  routeCheck B "raw__total" rawTotalType &&
+  routeCheck B "raw__memory" rawMemoryType &&
+  routeCheck B "raw__safe" rawSafeType
 
 variable {B bk : Book} {wc w i : List UInt8} {fuel k f : Nat} {m : UInt32} {gs : List Bool}
 
-private theorem checked_route {key : String} {t : Term} (h : routeCheck B key t = true) :
-    ∃ d, B.get key = some d ∧ d.T = t := by
-  unfold routeCheck at h
-  split at h
-  · contradiction
-  · exact ⟨_, by assumption, eq_of_beq h⟩
-
-private theorem checked_service (h : serviceCheck B = true) :
-    (routeCheck B "ordinary" (routeType 11 (impl "Compiler.compile") false) = true ∧
-      routeCheck B "incremental" (routeType 255 "replay" true) = true) ∧
-      B.get "replay" = some replayDef := by
-  simp only [serviceCheck, Bool.and_eq_true] at h
-  refine ⟨h.1, ?_⟩
-  have hr := h.2
-  cases hg : B.get "replay" with
-  | none => simp [hg] at hr
-  | some d =>
-    simp only [hg, Bool.and_eq_true, beq_iff_eq] at hr
-    obtain ⟨⟨⟨hk, ht⟩, hv⟩, ho⟩ := hr
-    cases d
-    simp only at hk ht hv ho
-    rw [hk, ht, hv, ho]
-
-def freshSession (p : List UInt8) : Term :=
-  App Q1 (Ref "Compiler_2f_Fast_2f_Session_2f_proof_3a_fresh")
-    (App Q1 (Ref "Compiler_2f_Fast_2f_Session_2f_wire_3a_read") (bytes p))
-
-set_option maxRecDepth 20000 in
-private theorem dispatch_name : impl "dispatch" = "dispatch" := by decide +kernel
-
-private theorem through_dispatch (hc : Book.check B = .ok ()) (hB : CompilerProof currentBody B)
-    (check : serviceCheck B = true)
-    (hs : interp B fuel (write bk) = some (w, k)) :
-    Runs B (compileOf (write bk)) (bytes w) := by
-  obtain ⟨⟨hl, _⟩, _⟩ := checked_service check
-  obtain ⟨_, hd, ht⟩ := checked_route hl
-  have target := hB.get (d := compileDef currentBody) (by simp [compilerDefs])
+theorem installed_run (hc : Book.check B = .ok ()) (hB : CompilerProof currentBody B)
+    (deploy : deploymentCheck B = true)
+    (hs : interp B fuel (selfRequest B) = some (wc, k)) :
+    Runs B (App Q2 (Ref "install") (bytes (write (prune B)))) (bytes wc) := by
+  simp only [deploymentCheck, Bool.and_eq_true] at deploy
+  obtain ⟨⟨⟨⟨⟨⟨hi, _⟩, hb⟩, _⟩, _⟩, _⟩, _⟩ := deploy
+  obtain ⟨_, target, _⟩ := checked_route hi
+  obtain ⟨_, hd, ht⟩ := checked_route hb
   have r := hB.enter hs
-  simp only [entryCall, currentBody, dispatch_name] at r
-  exact route_runs (xs := (0 : UInt8) :: bk.defs.reverse.flatMap (Write.defn · ++ Write.tok 12))
-    hc hB hd ht target r
+  simp only [entryCall, currentBody, dispatch_name, selfRequest] at r
+  exact route_runs hc hB hd ht target r
 
 theorem service_compiles (hc : Book.check B = .ok ()) (hb : currentMissing B = [])
-    (check : serviceCheck B = true)
-    (hs : interp B fuel (write (prune B)) = some (wc, k))
+    (deploy : deploymentCheck B = true)
+    (hs : interp B fuel (selfRequest B) = some (wc, k))
     (hw : Runs B (wasmRun f wc i m gs) (resultOf w)) :
     ∃ n, interp B n i = some (w, n) := by
   have hB := currentChecked hb
-  obtain ⟨n, g⟩ := CompilerProof.no_wrong_result hc hB (through_dispatch hc hB check hs) hw
-  exact ⟨n, interp_iff.2 ⟨prune_gives.1 g, Nat.le_refl n⟩⟩
+  have r := hB.wasm (installed_run hc hB deploy hs) hw
+  simp only [deploymentCheck, Bool.and_eq_true] at deploy
+  obtain ⟨⟨⟨⟨⟨⟨_, hd⟩, _⟩, law⟩, _⟩, _⟩, _⟩ := deploy
+  rcases law_raw_result hc hB law hd r with miss | hit
+  · obtain ⟨n, g⟩ := law_no_wrong_result hc hB miss
+    exact ⟨n, interp_iff.2 ⟨prune_gives.1 (hB.gives.1 g), Nat.le_refl n⟩⟩
+  · have e := hB.main (p := i)
+    simp only [entryCall, currentBody, dispatch_name] at e
+    obtain ⟨n, st, v⟩ := Runs.step e hit
+    exact ⟨n, interp_iff.2 ⟨⟨_, st, v, unbytes_bytes⟩, Nat.le_refl n⟩⟩
 
 theorem service_session (hc : Book.check B = .ok ()) (hb : currentMissing B = [])
-    (check : serviceCheck B = true) (spec : sessionCheck B = true)
-    (hs : interp B fuel (write (prune B)) = some (wc, k))
+    (check : serviceCheck B = true) (deploy : deploymentCheck B = true) (spec : sessionCheck B = true)
+    (hs : interp B fuel (selfRequest B) = some (wc, k))
     (hw : Runs B (wasmRun f wc (255 :: i) m gs) (resultOf w)) :
     Contains B sessionVersion ∧ Runs B (freshSession i) (bytes w) := by
   refine ⟨session_checked spec, ?_⟩
   have hB := currentChecked hb
-  obtain ⟨_, hi⟩ := service_compiles hc hb check hs hw
+  obtain ⟨_, hi⟩ := service_compiles hc hb deploy hs hw
   have r0 := hB.enter hi
   simp only [entryCall, currentBody, dispatch_name] at r0
   obtain ⟨⟨_, hl⟩, hr⟩ := checked_service check
@@ -96,8 +68,8 @@ theorem service_session (hc : Book.check B = .ok ()) (hb : currentMissing B = []
 
 -- The four original conclusions for modules emitted by the shipped entry.
 theorem trusted_service (hc : Book.check B = .ok ()) (hB : currentMissing B = [])
-    (check : serviceCheck B = true)
-    (hs : interp B fuel (write (prune B)) = some (wc, k))
+    (check : serviceCheck B = true) (deploy : deploymentCheck B = true)
+    (hs : interp B fuel (selfRequest B) = some (wc, k))
     (hw : Runs B (wasmRun f wc (write (prune bk)) m gs) (resultOf w)) :
     (∀ f' m' gs' o, Runs B (wasmRun f' w i m' gs') (resultOf o) → ∃ n, Gives bk i o n) ∧
     (∀ o n m', Gives bk i o n → ∃ f', ∀ gs',
@@ -105,7 +77,7 @@ theorem trusted_service (hc : Book.check B = .ok ()) (hB : currentMissing B = []
     (∀ o n m', Gives bk i o n → need (prune bk) i n ≤ memory m' →
       ∃ f', Runs B (wasmRun f' w i m' []) (resultOf o)) ∧
     (∀ f' m' gs', ¬ Runs B (wasmRun f' w i m' gs') unsupported) := by
-  obtain ⟨n, hn⟩ := service_compiles hc hB check hs hw
+  obtain ⟨n, hn⟩ := service_compiles hc hB deploy hs hw
   have hB := currentChecked hB
   have hn := through_dispatch hc hB check hn
   refine ⟨fun f' m' gs' o r => ?_, fun o n' m' g => CompilerProof.no_other_failure hc hB hn (prune_gives.2 g),
@@ -116,15 +88,24 @@ theorem trusted_service (hc : Book.check B = .ok ()) (hB : currentMissing B = []
 -- The service itself retains the compiler's totality, memory and subset
 -- guarantees, including for sessions. The fuel is uniform across grows.
 theorem service_guarantees (hc : Book.check B = .ok ()) (hb : currentMissing B = [])
-    (check : serviceCheck B = true)
-    (hs : interp B fuel (write (prune B)) = some (wc, k)) :
+    (deploy : deploymentCheck B = true)
+    (hs : interp B fuel (selfRequest B) = some (wc, k)) :
     (∀ o n m', Gives B i o n → ∃ f', ∀ gs',
       Runs B (wasmRun f' wc i m' gs') (resultOf o) ∨ Runs B (wasmRun f' wc i m' gs') outOfMemory) ∧
     (∀ o n m', Gives B i o n → need (prune B) i n ≤ memory m' →
       ∃ f', Runs B (wasmRun f' wc i m' []) (resultOf o)) ∧
     (∀ f' m' gs', ¬ Runs B (wasmRun f' wc i m' gs') unsupported) := by
   have hB := currentChecked hb
-  have hs := through_dispatch hc hB check hs
-  exact ⟨fun _ _ _ g => CompilerProof.no_other_failure hc hB hs (prune_gives.2 g),
-    fun _ _ _ g hm => CompilerProof.enough_memory hc hB hs (prune_gives.2 g) hm,
-    fun _ _ _ => CompilerProof.in_subset hc hB hs⟩
+  have r := installed_run hc hB deploy hs
+  simp only [deploymentCheck, Bool.and_eq_true] at deploy
+  obtain ⟨⟨⟨⟨⟨⟨hi, _⟩, _⟩, _⟩, ht⟩, hm⟩, hsafe⟩ := deploy
+  have dispatch {o n} (g : Gives B i o n) : Runs B (App Q2 (Ref "dispatch") (bytes i)) (bytes o) := by
+    have d := hB.enter (interp_iff.2 ⟨g, Nat.le_refl n⟩)
+    simpa only [entryCall, currentBody, dispatch_name] using d
+  refine ⟨?_, ?_, fun _ _ _ hw => law_raw_safe hc hB hsafe (hB.wasm r hw)⟩
+  · intro o n m' g
+    obtain ⟨f, all⟩ := law_raw_total (m := m') hc hB ht hi (hB.gives.2 (prune_gives.2 g)) (dispatch g)
+    exact ⟨f, fun gs => (all gs).imp (hB.wasm_steps r) (hB.wasm_steps r)⟩
+  · intro o n m' g big
+    obtain ⟨f, h⟩ := law_raw_memory hc hB hm hi (hB.gives.2 (prune_gives.2 g)) (dispatch g) (hB.big big)
+    exact ⟨f, hB.wasm_steps r h⟩

@@ -22,7 +22,7 @@ const invoke = ({ memory, alloc, run }: Compiler, input: Buffer) => {
 };
 
 const median = (times: number[]) => times.sort((x, y) => x - y)[times.length >> 1]!;
-const [before, standard, specialized, empty, other] = getArgs("previous.wasm", "linked.wasm", "unified.wasm", "empty.book", "other.book");
+const [before, standard, specialized, empty, other] = getArgs("original.wasm", "direct.wasm", "packed.wasm", "empty.book", "other.book");
 const modules = [before, standard, specialized].map(load);
 const hit = readFileSync(empty);
 const miss = readFileSync(other);
@@ -49,7 +49,7 @@ for (const i of [0, 3, 11, 17, hit.length >> 1, hit.length - 17, hit.length - 2]
   changed[i] = changed[i]! ^ 1;
   deepStrictEqual(invoke(start(candidate), changed), invoke(start(baseline), changed));
 }
-console.log("Median µs including instantiation and copies, original | linked | unified");
+console.log("Median µs including instantiation and copies, original | direct | packed");
 for (const input of [hit, miss]) {
   const times = modules.map(() => [] as number[]);
   for (let j = 0; j < 24; j++) {
@@ -64,7 +64,7 @@ for (const input of [hit, miss]) {
   }
   console.log(input.length, ...times.map(median));
 }
-console.log("Resident µs including alloc, run and copies, original | linked | unified");
+console.log("Resident µs including alloc, run and copies, original | direct | packed");
 for (const input of [hit, miss]) {
   const reference = modules.map(module => invoke(start(module), input));
   const instances = modules.map(start);
@@ -85,7 +85,7 @@ for (const input of [hit, miss]) {
 // Amortize timer overhead. Check both length and bytes and rotate the
 // order of the modules so a slow sample does not always precede a hit.
 const pool = modules.map(start);
-const counts = [1, 32768, 32];
+const counts = [1, 32, 32768];
 const outputs = modules.map(module => invoke(start(module), hit));
 const batches = modules.map(() => [] as number[]);
 for (let j = 0; j < 24; j++) {

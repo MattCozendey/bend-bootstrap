@@ -1,4 +1,5 @@
 import Base
+import ./budget.bend as Budget
 import ../../../Wasm/impl.bend as W
 import ../../Cir/simulation_steps.bend as S
 import ../../need_big.bend as N
@@ -68,33 +69,33 @@ def finish(+fuel: Nat, +k: Nat, +c: W.Wasm.Call, +m: W.Wasm.Module, +out: W.Wasm
       Inr{Equal.trans(W.Wasm.Outcome, observed(c, m), W.Wasm.run.output(out), W.Wasm.Outcome.result{bytes},
         Equal.cong(W.Wasm.Call, W.Wasm.Outcome, x => observed(x, m), c, W.Wasm.Call.done{[0], out, j}, eq), output)}
 
-def result(+fuel: Nat, +actual: W.Wasm.Outcome, -old: Nat -> W.Wasm.Outcome, +bytes: List<&2, Word(8n)>) -> Data:
-  S.EX(j => S.OR({actual == old(Nat.sub(fuel, j)) : W.Wasm.Outcome}, hit(fuel, Nat.add(j, 128n), actual, bytes)))
+def result(+limit: Nat, +fuel: Nat, +actual: W.Wasm.Outcome, -old: Nat -> W.Wasm.Outcome, +bytes: List<&2, Word(8n)>) -> Data:
+  Budget.bounded(limit, j => S.OR({actual == old(Nat.sub(fuel, j)) : W.Wasm.Outcome}, hit(fuel, Nat.add(j, 128n), actual, bytes)))
 
-def answer(+fuel: Nat, +actual: W.Wasm.Call, -old: Nat -> W.Wasm.Call, +out: W.Wasm.Memory, +bytes: List<&2, Word(8n)>) -> Data:
-  S.EX(j => S.OR({actual == D.spend(j, old(Nat.sub(fuel, j))) : W.Wasm.Call},
+def answer(+limit: Nat, +fuel: Nat, +actual: W.Wasm.Call, -old: Nat -> W.Wasm.Call, +out: W.Wasm.Memory, +bytes: List<&2, Word(8n)>) -> Data:
+  Budget.bounded(limit, j => S.OR({actual == D.spend(j, old(Nat.sub(fuel, j))) : W.Wasm.Call},
     S.P2({W.Wasm.run.output(out) == W.Wasm.Outcome.result{bytes} : W.Wasm.Outcome}, D.returns(fuel, Nat.add(j, 128n), actual, out))))
 
-def transfer(+fuel: Nat, +actual: W.Wasm.Call, +ts: List<&2, W.Wasm.Type>, +alloc: W.Wasm.Func, +count: Nat, +old: List<&2, W.Wasm.Instr>, +fs: List<&2, W.Wasm.Func>,
+def transfer(+limit: Nat, +fuel: Nat, +actual: W.Wasm.Call, +ts: List<&2, W.Wasm.Type>, +alloc: W.Wasm.Func, +count: Nat, +old: List<&2, W.Wasm.Instr>, +fs: List<&2, W.Wasm.Func>,
   +a: U32, +n: U32, +mem: W.Wasm.Memory, +out: W.Wasm.Memory, +bytes: List<&2, Word(8n)>, +m: W.Wasm.Module, +base: W.Wasm.Module,
-  h: answer(fuel, actual, k => call(k, ts, alloc, count, old, fs, a, n, mem), out, bytes)) ->
-  result(fuel, observed(actual, m), k => observed(call(k, ts, alloc, count, old, fs, a, n, mem), base), bytes):
-  (+j, branch) = h
+  h: answer(limit, fuel, actual, k => call(k, ts, alloc, count, old, fs, a, n, mem), out, bytes)) ->
+  result(limit, fuel, observed(actual, m), k => observed(call(k, ts, alloc, count, old, fs, a, n, mem), base), bytes):
+  (+j, (le, branch)) = h
   match branch:
     case Inl{eq}:
       +c = call(Nat.sub(fuel, j), ts, alloc, count, old, fs, a, n, mem)
-      (j, Inl{Equal.trans(W.Wasm.Outcome, observed(actual, m), observed(D.spend(j, c), m), observed(c, base),
-        Equal.cong(W.Wasm.Call, W.Wasm.Outcome, x => observed(x, m), actual, D.spend(j, c), eq), miss(j, c, m, base))})
+      (j, (le, Inl{Equal.trans(W.Wasm.Outcome, observed(actual, m), observed(D.spend(j, c), m), observed(c, base),
+        Equal.cong(W.Wasm.Call, W.Wasm.Outcome, x => observed(x, m), actual, D.spend(j, c), eq), miss(j, c, m, base))}))
     case Inr{ok}:
       (output, done) = ok
-      (j, Inr{finish(fuel, Nat.add(j, 128n), actual, m, out, bytes, output, done)})
+      (j, (le, Inr{finish(fuel, Nat.add(j, 128n), actual, m, out, bytes, output, done)}))
 
-def written(+fuel: Nat, +ts: List<&2, W.Wasm.Type>, +alloc: W.Wasm.Func, +count: Nat, +old: List<&2, W.Wasm.Instr>, +new: List<&2, W.Wasm.Instr>, +fs: List<&2, W.Wasm.Func>, +lim: Maybe<&2, W.Wasm.Limits>, +seg: Maybe<&2, W.Wasm.Segment>,
+def written(+limit: Nat, +fuel: Nat, +ts: List<&2, W.Wasm.Type>, +alloc: W.Wasm.Func, +count: Nat, +old: List<&2, W.Wasm.Instr>, +new: List<&2, W.Wasm.Instr>, +fs: List<&2, W.Wasm.Func>, +lim: Maybe<&2, W.Wasm.Limits>, +seg: Maybe<&2, W.Wasm.Segment>,
   +a: U32, +n: U32, +mem: W.Wasm.Memory, +out: W.Wasm.Memory, +bytes: List<&2, Word(8n)>,
-  h: answer(fuel, call(fuel, ts, alloc, count, new, fs, a, n, mem),
+  h: answer(limit, fuel, call(fuel, ts, alloc, count, new, fs, a, n, mem),
     k => call(k, ts, alloc, count, old, fs, a, n, mem), out, bytes)) ->
-  result(fuel, run(fuel, ts, alloc, count, new, fs, lim, seg, a, n, mem),
+  result(limit, fuel, run(fuel, ts, alloc, count, new, fs, lim, seg, a, n, mem),
     k => run(k, ts, alloc, count, old, fs, lim, seg, a, n, mem), bytes):
-  transfer(fuel, call(fuel, ts, alloc, count, new, fs, a, n, mem),
+  transfer(limit, fuel, call(fuel, ts, alloc, count, new, fs, a, n, mem),
     ts, alloc, count, old, fs, a, n, mem, out, bytes,
     module(ts, alloc, count, new, fs, lim, seg), module(ts, alloc, count, old, fs, lim, seg), h)

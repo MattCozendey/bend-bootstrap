@@ -1,6 +1,8 @@
 import Base
+import ./schema.bend as ABI
+import ./budget.bend as Budget
 import ../../../Wasm/impl.bend as W
-import ../../impl.bend as Compiler
+import ./request.bend as Request
 import ../../Cir/simulation_numbers.bend as Z
 import ../../Cir/simulation_relation.bend as Q
 import ../../Cir/simulation_steps.bend as S
@@ -30,21 +32,21 @@ def swap(+f: Nat, +x: Nat, +y: Nat) ->
   charge(f, x, y)
 
 def result(+fuel: Nat, +used: Nat, +actual: W.Wasm.Outcome, -old: Nat -> W.Wasm.Outcome, +bytes: List<&2, Word(8n)>) -> Data:
-  S.EX(j => S.OR({actual == old(Nat.sub(fuel, j)) : W.Wasm.Outcome},
+  Budget.bounded(Budget.bound(ABI.empty()), j => S.OR({actual == old(Nat.sub(fuel, j)) : W.Wasm.Outcome},
     H.hit(Nat.sub(fuel, used), Nat.add(j, 128n), actual, bytes)))
 
 def debit(+fuel: Nat, +used: Nat, +actual: W.Wasm.Outcome, -old: Nat -> W.Wasm.Outcome, +bytes: List<&2, Word(8n)>,
-  h: H.result(Nat.sub(fuel, used), actual, old, bytes)) ->
+  h: H.result(Budget.bound(ABI.empty()), Nat.sub(fuel, used), actual, old, bytes)) ->
   result(fuel, used, actual, f => old(Nat.sub(f, used)), bytes):
-  (+j, branch) = h
+  (+j, (le, branch)) = h
   match branch:
     case Inl{eq}:
-      (j, Inl{(%swap(fuel, used, j) : {actual == old(_) : W.Wasm.Outcome}; eq)})
-    case Inr{hit}: (j, Inr{hit})
+      (j, (le, Inl{(%swap(fuel, used, j) : {actual == old(_) : W.Wasm.Outcome}; eq)}))
+    case Inr{hit}: (j, (le, Inr{hit}))
 
 def both(+full: Bool, +fuel: Nat, +used: Nat, +base: W.Wasm.Module, +a: U32, +n: U32, +mem: W.Wasm.Memory, +input: List<&2, Word(8n)>) -> Data:
   result(fuel, used, W.Wasm.run.alloced.if(full, Nat.sub(fuel, used), W.Wasm.Instance{L.install(base), mem}, a, n, input),
-    k => W.Wasm.run.alloced.if(full, Nat.sub(k, used), W.Wasm.Instance{base, mem}, a, n, input), Compiler.Compiler.compile(input))
+    k => W.Wasm.run.alloced.if(full, Nat.sub(k, used), W.Wasm.Instance{base, mem}, a, n, input), Request.dispatch(input))
 
 def copied(+fits: Bool, +fuel: Nat, +used: Nat, +base: W.Wasm.Module, +a: U32, +n: U32, +mem: W.Wasm.Memory, +bytes: List<&2, Word(8n)>) -> Data:
   result(fuel, used, W.Wasm.run.written(fits, Nat.sub(fuel, used), W.Wasm.Instance{L.install(base), mem}, a, n),
@@ -55,7 +57,7 @@ def alloced(fuel: Nat, c: W.Wasm.Call, base: W.Wasm.Module, n: U32, input: List<
 
 def outcome(+fuel: Nat, +used: Nat, +c: W.Wasm.Call, +base: W.Wasm.Module, +n: U32, +input: List<&2, Word(8n)>) -> Data:
   result(fuel, used, alloced(fuel, c, L.install(base), n, input),
-    k => alloced(k, c, base, n, input), Compiler.Compiler.compile(input))
+    k => alloced(k, c, base, n, input), Request.dispatch(input))
 
 def installed(+input: List<&2, Word(8n)>, +a: U32, +m: W.Wasm.Bytes, +n: U32, +w: Nat, +hw: {w == Z.H.W(32n) : Nat},
   +sized: {W.Wasm.length32(input) == Some{n} : Maybe<&2, U32>},
@@ -72,9 +74,9 @@ def installed(+input: List<&2, Word(8n)>, +a: U32, +m: W.Wasm.Bytes, +n: U32, +w
   %Equal.sym(Bool, U32.is_eq(a, 4294967295), False{}, fresh) :
     both(_, fuel, used, base, a, n, W.Wasm.Memory{pg, lim, gs, m}, input)
   %Equal.sym(Bool, W.Wasm.fits(pg, a, n), True{}, fit) :
-    copied(_, fuel, used, base, a, n, mem, Compiler.Compiler.compile(input))
+    copied(_, fuel, used, base, a, n, mem, Request.dispatch(input))
   debit(fuel, used, W.Wasm.run.written(True{}, Nat.sub(fuel, used), W.Wasm.Instance{L.install(base), mem}, a, n),
-    k => W.Wasm.run.written(True{}, k, W.Wasm.Instance{base, mem}, a, n), Compiler.Compiler.compile(input),
+    k => W.Wasm.run.written(True{}, k, W.Wasm.Instance{base, mem}, a, n), Request.dispatch(input),
     Whole.installed(input, a, m, n, w, hw, sized, upper, Nat.sub(fuel, used), ts, alloc, count, body, rest,
       pg, lim, gs, fit, lo, cap, limits, seg))
 
@@ -106,16 +108,16 @@ def all(+input: List<&2, Word(8n)>, +n: U32, +w: Nat, +hw: {w == Z.H.W(32n) : Na
   +c: W.Wasm.Call, h: geometry(c, n, w)) ->
   outcome(fuel, used(c), c, H.module(ts, alloc, count, body, rest, limits, seg), n, input):
   match c:
-    case W.Wasm.Call.not_done{}: (0n, Inl{{==}})
-    case W.Wasm.Call.trap{_}: (0n, Inl{{==}})
-    case W.Wasm.Call.done{Nil{}, _, _}: (0n, Inl{{==}})
+    case W.Wasm.Call.not_done{}: (0n, (N.le_zero(Budget.bound(ABI.empty())), Inl{{==}}))
+    case W.Wasm.Call.trap{_}: (0n, (N.le_zero(Budget.bound(ABI.empty())), Inl{{==}}))
+    case W.Wasm.Call.done{Nil{}, _, _}: (0n, (N.le_zero(Budget.bound(ABI.empty())), Inl{{==}}))
     case W.Wasm.Call.done{Con{+a, _}, W.Wasm.Memory{+pg, +lim, +gs, +m}, +k}:
       match h:
         case Inl{full}:
           +base = H.module(ts, alloc, count, body, rest, limits, seg)
           %Equal.sym(Bool, U32.is_eq(a, 4294967295), True{}, full) :
             both(_, fuel, k, base, a, n, W.Wasm.Memory{pg, lim, gs, m}, input)
-          (0n, Inl{{==}})
+          (0n, (N.le_zero(Budget.bound(ABI.empty())), Inl{{==}}))
         case Inr{span}:
           (fresh, (fit, (upper, (lo, cap)))) = span
           installed(input, a, m, n, w, hw, sized, upper, fuel, k, ts, alloc, count, body, rest,

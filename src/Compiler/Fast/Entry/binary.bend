@@ -1,6 +1,6 @@
 import Base
 import ../../../Wasm/impl.bend as W
-import ../../impl.bend as Compiler
+import ./request.bend as Request
 import ../../Cir/simulation_numbers.bend as Z
 import ./host.bend as H
 import ./allocated.bend as A
@@ -72,11 +72,11 @@ def run(+input: List<&2, Word(8n)>, +n: U32, +sized: {W.Wasm.length32(input) == 
   A.result(fuel, A.used(call(fuel, ts, W.Wasm.Func{0, ac, ab}, count, body, rest, n, mem)),
     W.Wasm.run(fuel, Link.main(bytes), input, W.Wasm.Engine{pages, gs}),
     k => A.alloced(k, call(fuel, ts, W.Wasm.Func{0, ac, ab}, count, body, rest, n, mem),
-      H.module(ts, W.Wasm.Func{0, ac, ab}, count, body, rest, limits, seg), n, input), Compiler.Compiler.compile(input)):
+      H.module(ts, W.Wasm.Func{0, ac, ab}, count, body, rest, limits, seg), n, input), Request.dispatch(input)):
   +alloc : W.Wasm.Func = W.Wasm.Func{0, ac, ab}
   +base = H.module(ts, alloc, count, body, rest, limits, seg)
   +c = call(fuel, ts, alloc, count, body, rest, n, mem)
-  -goal : W.Wasm.Outcome -> Data = x => A.result(fuel, A.used(c), x, k => A.alloced(k, c, base, n, input), Compiler.Compiler.compile(input))
+  -goal : W.Wasm.Outcome -> Data = x => A.result(fuel, A.used(c), x, k => A.alloced(k, c, base, n, input), Request.dispatch(input))
   %Equal.sym(W.Wasm.Made, W.Wasm.instantiate(Link.main(bytes), pages, gs),
     W.Wasm.Made.instance{W.Wasm.Instance{L.install(base), mem}}, loaded) :
     goal(W.Wasm.run.made(fuel, _, input))
