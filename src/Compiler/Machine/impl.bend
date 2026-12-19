@@ -149,8 +149,16 @@ def FN.copy_slow() -> U32:
 def FN.eval() -> U32:
   7
 
-def FN.cg_dispatch() -> U32:
+# PROTOTYPE: fills the hole of a tail-modulo-cons chain (Fn.fill)
+def FN.fill() -> U32:
   8
+
+def FN.cg_dispatch() -> U32:
+  9
+
+# the helper function of the compiled def with id cid (1 up)
+def FN.cg(+cid: U32) -> U32:
+  U32.add(FN.cg_dispatch(), cid)
 
 # the registers
 
@@ -2178,6 +2186,21 @@ def M.unhalt(s: Cr.Cir.Stmt) -> Cr.Cir.Stmt:
     case other:
       other
 
+# PROTOTYPE: fill(hole, root, bad, v) -> root: v becomes the tail of the Con
+# cell hole, last of the chain from root; the DATA flag is cleared from root up
+# to the last cell whose tail is not all DATA (bad, or hole when v is not DATA)
+def Fn.fill() -> Cr.Cir.Func:
+  Cr.Cir.Func{4n, 5n,
+    M.do([
+      M.st(3n, M.g(0n), M.g(3n)),
+      M.when(M.not(M.flag(M.g(3n), F.data())), M.set(2n, M.g(0n))),
+      M.when(M.ne(M.g(2n), M.c(0)), M.do([
+        M.set(4n, M.g(1n)),
+        M.while(M.ne(M.g(4n), M.c(0)), M.do([
+          M.st(0n, M.g(4n), M.and(M.f(0n, M.g(4n)), M.c(U32.sub(4294967295, F.data())))),
+          M.if(M.eq(M.g(4n), M.g(2n)), M.set(4n, M.c(0)), M.set(4n, M.f(3n, M.g(4n))))]))]))]),
+    [M.g(1n)], [0]}
+
 def Fn.eval() -> Cr.Cir.Func:
   Cr.Cir.Func{2n, 57n,
     M.do([
@@ -2190,7 +2213,7 @@ def Fn.eval() -> Cr.Cir.Func:
     [M.pick(M.g(R.stop()), M.c(3), M.c(1)), M.g(R.focus())], [0, 0]}
 
 def Mach.funcs.core() -> List<&2, Cr.Cir.Func>:
-  [Fn.dec(), Fn.release_all(), Fn.copy(), Fn.unpack_pair(), Fn.walk(), Fn.free_cascade(), Fn.copy_slow(), Fn.eval()]
+  [Fn.dec(), Fn.release_all(), Fn.copy(), Fn.unpack_pair(), Fn.walk(), Fn.free_cascade(), Fn.copy_slow(), Fn.eval(), Fn.fill()]
 
 def Mach.funcs() -> List<&2, Cr.Cir.Func>:
   List.append(&2, Cr.Cir.Func, Mach.funcs.core(), [Fn.cg_dispatch.empty()])
