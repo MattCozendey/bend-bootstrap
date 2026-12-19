@@ -95,55 +95,51 @@ type Cg.LoopAcc is Data:
     funcs: List<&2, Cg.Compiled>
   }
 
-# Register layout inside a compiled Cir.Func of arity k (k + 1 params):
+# Register layout inside a compiled Cir.Func of arity k:
 #   0..k-1: owned params p0..p_{k-1}
-#   k:      the native depth (PROTOTYPE)
-#   k+1:    status (0=OOM, 1=VAL, 2=EVAL, 3=STUCK, 4=BAILOUT)
-#   k+2:    res
-#   k+3:    cont (1=loop again, 0=exit)
-#   k+4:    looped (0=iter 0, 1=after >=1 self-tail-call)
-#   k+5..7: scratch ta, tb, tc
-#   k+8..10: hole, root, bad (PROTOTYPE, tail modulo cons)
-#   k+11..: allocated locals
-
-def Cg.r.depth(k: Nat) -> Nat:
-  k
+#   k:      status (0=OOM, 1=VAL, 2=EVAL, 3=STUCK, 4=BAILOUT)
+#   k+1:    res
+#   k+2:    cont (1=loop again, 0=exit)
+#   k+3:    looped (0=iter 0, 1=after >=1 self-tail-call)
+#   k+4..6: scratch ta, tb, tc
+#   k+7..9: hole, root, bad (PROTOTYPE, tail modulo cons)
+#   k+10..: allocated locals
 
 def Cg.r.st(k: Nat) -> Nat:
-  1n+k
+  k
 
 def Cg.r.res(k: Nat) -> Nat:
-  2n+k
+  1n+k
 
 def Cg.r.cont(k: Nat) -> Nat:
-  3n+k
+  2n+k
 
 def Cg.r.loop(k: Nat) -> Nat:
-  4n+k
+  3n+k
 
 def Cg.r.ta(k: Nat) -> Nat:
-  5n+k
+  4n+k
 
 def Cg.r.tb(k: Nat) -> Nat:
-  6n+k
+  5n+k
 
 def Cg.r.tc(k: Nat) -> Nat:
-  7n+k
+  6n+k
 
 # PROTOTYPE (tail modulo cons): the Con cell whose tail field is still to
 # fill (0 for none), and the first cell of that chain, which the function gives
 def Cg.r.hole(k: Nat) -> Nat:
-  8n+k
+  7n+k
 
 def Cg.r.root(k: Nat) -> Nat:
-  9n+k
+  8n+k
 
 # the last cell of the chain whose DATA flag must be 0 up to the root (0 for none)
 def Cg.r.bad(k: Nat) -> Nat:
-  10n+k
+  9n+k
 
 def Cg.r.first(k: Nat) -> Nat:
-  11n+k
+  10n+k
 
 def Cg.ctx.arity(ctx: Cg.Ctx) -> Nat:
   match ctx:
@@ -548,14 +544,6 @@ def Cg.expr_list(rs: List<&2, Nat>) -> List<&2, Cr.Cir.Expr>:
     case Con{r, rest}:
       Con{Mc.M.g(r), Cg.expr_list(rest)}
 
-# PROTOTYPE: the native depth of a nested call
-def Cg.depth.next(+k: Nat) -> Cr.Cir.Expr:
-  Mc.M.add(Mc.M.g(Cg.r.depth(k)), Mc.M.c(1))
-
-# PROTOTYPE: the args of a compiled call: the arg registers, then the depth
-def Cg.args.with_depth(+k: Nat, rs: List<&2, Nat>, depth: Cr.Cir.Expr) -> List<&2, Cr.Cir.Expr>:
-  List.append(&2, Cr.Cir.Expr, Cg.expr_list(rs), [depth])
-
 # PROTOTYPE: the function gives the value in register r: into the pending
 # hole, if any, and then the chain's root
 def Cg.give_val(+k: Nat, +r: Nat) -> Cr.Cir.Stmt:
@@ -578,7 +566,7 @@ def Cg.give_term(+k: Nat, +r: Nat) -> Cr.Cir.Stmt:
       Mc.M.set(Cg.r.st(k), Mc.M.c(2)),
       Mc.M.set(Cg.r.cont(k), Mc.M.c(0))]),
     Mc.M.do([
-      Mc.M.fn_call(Mc.FN.eval(), [Mc.M.g(r), Cg.depth.next(k)], [ta, r], True{}),
+      Mc.M.fn_call(Mc.FN.eval(), [Mc.M.g(r)], [ta, r], True{}),
       Mc.M.if(Mc.M.eq(Mc.M.g(ta), Mc.M.c(1)), Cg.give_val(k, r),
         Mc.M.do([Mc.M.set(Cg.r.st(k), Mc.M.c(3)), Mc.M.set(Cg.r.cont(k), Mc.M.c(0))]))]))
 
@@ -924,7 +912,7 @@ def Cg.ref_call.direct(
     case True{}:
       +k = Cg.ctx.arity(ctx)
       +ta = Cg.r.ta(k)
-      +call_s = Mc.M.fn_call(Mc.FN.cg(cid), Cg.args.with_depth(k, rs, Mc.M.g(Cg.r.depth(k))), [ta, dst], True{})
+      +call_s = Mc.M.fn_call(Mc.FN.cg(cid), Cg.expr_list(rs), [ta, dst], True{})
       +s = Mc.M.do([
         Cg.dec_list(owned),
         Cg.dec_params(k),
@@ -942,7 +930,7 @@ def Cg.ref_call.direct(
     case False{}:
       +k = Cg.ctx.arity(ctx)
       +ta = Cg.r.ta(k)
-      +call_s = Mc.M.fn_call(Mc.FN.cg(cid), Cg.args.with_depth(k, rs, Mc.M.g(Cg.r.depth(k))), [ta, dst], True{})
+      +call_s = Mc.M.fn_call(Mc.FN.cg(cid), Cg.expr_list(rs), [ta, dst], True{})
       +s = Mc.M.do([
         call_s,
         Mc.M.if(Mc.M.eq(Mc.M.g(ta), Mc.M.c(1)), Mc.M.nop(),
@@ -957,7 +945,7 @@ def Cg.ref_call.direct(
 def Cg.eval_into(+k: Nat, +owned: List<&2, Nat>, +dst: Nat) -> Cr.Cir.Stmt:
   +ta = Cg.r.ta(k)
   Mc.M.do([
-    Mc.M.fn_call(Mc.FN.eval(), [Mc.M.g(dst), Cg.depth.next(k)], [ta, dst], True{}),
+    Mc.M.fn_call(Mc.FN.eval(), [Mc.M.g(dst)], [ta, dst], True{}),
     Mc.M.when(Mc.M.ne(Mc.M.g(ta), Mc.M.c(1)), Cg.stuck(k, owned))])
 
 # PROTOTYPE: the call term of the Ref cell rat on the arg registers rs, in dst
@@ -967,10 +955,10 @@ def Cg.call_term(+rat: U32, +args: List<&2, Cg.Arg>, +rs: List<&2, Nat>, +dst: N
 # PROTOTYPE: a non-tail call of the compiled function fid on rs, its value in dst;
 # a term (2) or a bailout (4) of the callee is evaluated by the callable machine
 def Cg.call_nontail(+k: Nat, +owned: List<&2, Nat>, +fid: U32, +rat: U32,
-  +args: List<&2, Cg.Arg>, +rs: List<&2, Nat>, +dst: Nat, depth: Cr.Cir.Expr) -> Cr.Cir.Stmt:
+  +args: List<&2, Cg.Arg>, +rs: List<&2, Nat>, +dst: Nat) -> Cr.Cir.Stmt:
   +ta = Cg.r.ta(k)
   Mc.M.do([
-    Mc.M.fn_call(fid, Cg.args.with_depth(k, rs, depth), [ta, dst], True{}),
+    Mc.M.fn_call(fid, Cg.expr_list(rs), [ta, dst], True{}),
     Mc.M.switch(Mc.M.sub(Mc.M.g(ta), Mc.M.c(1)), [
       Mc.M.nop(),
       Cg.eval_into(k, owned, dst),
@@ -1044,13 +1032,13 @@ def Cg.ref_call.prim(
             _ => Mc.Img.maybe_if(Cg.Out, is_self && U32.is_ne(rat, 0),
                 _ =>
                   +self_fid = Mc.FN.cg(U32.and(U32.shrn(smeta, 8n), 8191))
-                  +s = Mc.M.if(Mc.M.lt(Mc.M.g(Cg.r.depth(k)), Mc.M.c(Mc.Mach.depth.max())),
-                    Cg.call_nontail(k, owned, self_fid, rat, args, rs_all, dst, Cg.depth.next(k)),
+                  +s = Mc.M.if(Mc.M.lt(Mc.M.depth(), Mc.M.c(Mc.Mach.depth.max())),
+                    Mc.M.do([Mc.M.depth.add(1), Cg.call_nontail(k, owned, self_fid, rat, args, rs_all, dst), Mc.M.depth.sub()]),
                     Mc.M.do([Cg.call_term(rat, args, rs_all, dst), Cg.eval_into(k, owned, dst)]))
                   Some{Cg.Out{s, Cg.nat_max(nr, 1n+dst), 0, True{}, False{}, False{}, True{}}},
                 _ => Mc.Img.maybe_if(Cg.Out, can_direct,
                   _ =>
-                    +s = Cg.call_nontail(k, owned, Mc.FN.cg(cid), rat, args, rs_all, dst, Mc.M.g(Cg.r.depth(k)))
+                    +s = Cg.call_nontail(k, owned, Mc.FN.cg(cid), rat, args, rs_all, dst)
                     Some{Cg.Out{s, Cg.nat_max(nr, 1n+dst), U32.inc(cdp), True{}, False{}, False{}, True{}}},
                   _ => Cg.ref_call.fallback(False{}, k, owned, rat, cat, args, rs_all, dst, nr))))
 
@@ -2314,7 +2302,7 @@ def Cg.compile_def.built(
     case Some{Cg.Out{body, +mr, +dp, _, +ue, +ul, +hnt}}:
       +wrapped = Cg.wrap_body(ar, ul, body)
       +bud1 = Cg.spend.stmt(wrapped, Cg.spend.nat(15n, bud))
-      +fn : Cr.Cir.Func = Cr.Cir.Func{1n+ar, Cg.nat_max(mr, Cg.r.first(ar)),
+      +fn : Cr.Cir.Func = Cr.Cir.Func{ar, Cg.nat_max(mr, Cg.r.first(ar)),
         wrapped,
         [Mc.M.g(Cg.r.st(ar)), Mc.M.g(Cg.r.res(ar))], [0, 0]}
       +info = Cg.pack_info(cid, ar, qm, dp, Bool.not(ue), hnt)
@@ -2386,7 +2374,7 @@ def Cg.dispatch_cases(fs: List<&2, Cg.Compiled>, +fn_idx: U32) -> List<&2, Cr.Ci
     case Nil{}:
       Nil{}
     case Con{Cg.Compiled{_, ar}, rest}:
-      Con{Mc.M.fn_call(fn_idx, List.append(&2, Cr.Cir.Expr, Cg.dispatch_args(ar), [Mc.M.g(5n)]), [6n, 7n], True{}),
+      Con{Mc.M.fn_call(fn_idx, Cg.dispatch_args(ar), [5n, 6n], True{}),
         Cg.dispatch_cases(rest, U32.inc(fn_idx))}
 
 def Cg.extract_funcs(fs: List<&2, Cg.Compiled>) -> List<&2, Cr.Cir.Func>:
@@ -2401,9 +2389,9 @@ def Cg.make_dispatch(fs: List<&2, Cg.Compiled>) -> Cr.Cir.Func:
     case Nil{}:
       Mc.Fn.cg_dispatch.empty()
     case _:
-      Cr.Cir.Func{6n, 8n,
-        Mc.M.switch(Mc.M.sub(Mc.M.g(0n), Mc.M.c(1)), Cg.dispatch_cases(fs, Mc.FN.cg(1)), Mc.M.set(6n, Mc.M.c(4))),
-        [Mc.M.g(6n), Mc.M.g(7n)], [0, 0]}
+      Cr.Cir.Func{5n, 7n,
+        Mc.M.switch(Mc.M.sub(Mc.M.g(0n), Mc.M.c(1)), Cg.dispatch_cases(fs, Mc.FN.cg(1)), Mc.M.set(5n, Mc.M.c(4))),
+        [Mc.M.g(5n), Mc.M.g(6n)], [0, 0]}
 
 def Cg.compile.done(
   ds: List<&2, Bk.Def>, es: List<&2, Mc.Img.Def>, +ids: Mc.Img.Trie, +refs: Mc.Img.Trie, res: Cg.LoopAcc
