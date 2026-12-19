@@ -11,7 +11,7 @@ The goal is at least 100× faster clean self-compilation under the [existing fou
 3. On Some, return the candidate bytes. On None, invoke Compiler.reference inside the miss branch. Bend evaluates arguments eagerly, so moving that call outside the branch would pay for both backends.
 4. A daemon may eventually hold only an indexed snapshot and materialize the ordered Book on a miss. Account for both representations while they coexist. Decline before exhausting the resources needed for fallback.
 
-The branch currently returns None for every Book. [Fast.choose](src/Compiler/Fast/proof.bend) lifts a property of the reference result and the obligation for a successful candidate through the dispatch. [Compiler/proof.bend](src/Compiler/proof.bend) instantiates it for each law. [State](src/Compiler/Fast/State/impl.bend) models immutable edits. [Vector](src/Compiler/Fast/Vector/impl.bend) provides U32 storage operations in the Wasm memory model. The remaining designs are provisional.
+The branch currently returns None for every Book. [Fast.choose](src/Compiler/Fast/proof.bend) lifts a property of the reference result and the obligation for a successful candidate through the dispatch. [Compiler/proof.bend](src/Compiler/proof.bend) instantiates it for each law. [State](src/Compiler/Fast/State/impl.bend) models immutable edits. [Vector](src/Compiler/Fast/Vector/impl.bend) provides U32 storage operations in the Wasm memory model. The retrieval code below is available to callers. The production entrypoint still skips it until a successful candidate can use it.
 
 ## Data layout comes first
 
@@ -59,11 +59,25 @@ Choose a power-of-two bucket count aiming for at least 1.5 slots per definition,
 
 The prototype uses a sparse binary tree of typed buckets. Build from the tail by prepending to preserve each bucket's order. An edit path-copies one spine, applies the State edit to the target bucket and shares untouched subtrees. Compare complete names at the leaf. An adversarial bucket can still hold every definition.
 
-The proof strategy projects the ordered Book onto the query bucket. State's apply_as_book connects the bucket edit to the ordered edit. A different route leaves the query bucket unchanged. The argument requires no hash quality assumption. Keep the original order independently. The tree allocates paths and its initial fill has one pending call per definition. Both costs motivate the packed version.
+The proof strategy projects the ordered Book onto the query bucket. State's apply_as_book connects the bucket edit to the ordered edit. A different route leaves the query bucket unchanged. The argument requires no hash quality assumption. Keep the original order independently. [Construction](src/Compiler/Fast/Index/impl.bend) reverses the input once and drains it with a tail-recursive loop. The old recursive fill overflowed the default JS stack on the 20,868-entry workload. An update reads and rewrites the bucket in a single tree descent. The temporary reverse list and per-query path allocations remain costs to measure.
+
+### Interning and prepared reads
+
+1. Build the [pool](src/Compiler/Fast/Names/impl.bend) with a byte budget. A fresh pool has its own zero-based memory model. Its [slots](src/Compiler/Fast/Slots/impl.bend) use four bytes per distinct name for mixed hashes. Typed trie entries hold exact spellings and dense IDs. The pool rounds the directory depth up to a whole number of two-bit trie levels. The four-byte figure excludes trie nodes, spelling storage and overhead of the memory model.
+2. Pool.intern returns an ID and the next pool. Use the new pool for subsequent insertions. Repeated names reuse the same ID even at capacity. A new name at capacity returns None. Preserve the last successful pool and grow or decline the optimized path. IDs are local to an append-only lineage.
+3. For one query use Index.get. For repeated queries resolve a spelling to an ID once. Pool.resolve reads the packed hash and matches the ID in its bucket. The current Pool.get still performs this reverse lookup and a separate definition lookup on every call.
+4. [Binding.prepare](src/Compiler/Fast/Binding/impl.bend) does both lookups once. Share the returned binding within that snapshot. Binding.read takes the saved result directly. An invalid ID yields no binding. A valid ID with no visible definition yields an absent binding that can later become present.
+5. After an edit use Binding.refresh against the new root before using an affected binding. Refresh reuses the spelling and hash and searches the new index. It handles shadow exposure, deletion and insertion after a miss. Callers still own invalidation and must retain the correct pool lineage. No daemon cache is required.
+
+The [interning laws](src/Compiler/Fast/Names/spec.bend) cover ID reuse, stability through successful extensions and index lookup across edits. The [binding laws](src/Compiler/Fast/Binding/spec.bend) connect successful bulk pool construction and ID lookup to the ordered Book, even if the target Book differs from the dictionary source. Refresh agrees with fresh preparation.
+
+Run `bun tools/fast-compiler/names.ts INPUT` on an emitted .bendtt Book or one UTF-8 spelling per line. This times the actual Bend routines via the pinned JS backend using small placeholder bodies. It reports construction, ID lookup, preparation, repeated reads and refresh separately. Include preparation and interning in comparisons. A single-pass workload may prefer direct lookup.
+
+On Bun 1.4.5 the 20,868-name input took 71.64 µs per named lookup and 0.78 µs per prepared read (medians over seven samples). Pool construction, ID lookup and preparation together cost 193.69 µs per entry. With a common index, preparing every name breaks even at three reads per name on this input and four on the 966-name input. These are estimates for uniform reuse in JS. Measure actual reuse before preparing an entire Book.
 
 ### Layout measurements
 
-Names came from branch revision 16ec43e7 before vector proofs. In a simulation, insert distinct names in Book order into an empty table, wrap by masking and count the initial probe. Uncapped linear probing exposes the tail.
+Names came from branch revision 16ec43e7 before vector proofs. The full-Book runs use the declared names of all four opaque definitions. An earlier extraction counted the opaque keyword instead. In a simulation, insert distinct names in Book order into an empty table, wrap by masking and count the initial probe. Uncapped linear probing exposes the tail.
 
 | Names | Slots | Raw low bits, mean / p99 / max probes | Mixed, mean / p99 / max probes |
 |---|---:|---:|---:|
@@ -76,7 +90,7 @@ A second simulation counted candidate comparisons for one hit per distinct spell
 |---|---:|---:|
 | Existing 1,024 buckets | 2.08 / 11 / 14 | 11.45 / 30 / 54 |
 | Mixed direct | 1.22 / 3 / 4 | 1.32 / 3 / 7 |
-| Mixed with probing | 1.00 / 1 / 1 | ≈1.00 / 1 / 4 |
+| Mixed with probing | 1.00 / 1 / 1 | ≈1.00 / 1 / 2 |
 
 An isolated Wasm prototype compared flat U32 heads, next links, cached full hashes and packed spelling bytes. Both layouts linked occurrences backwards. Probing also seeded a separate tag array. Queries visited every key in shuffled order with a second copy of its spelling. The prehashed run excluded query hashing while retaining full equality on hash matches.
 
@@ -84,10 +98,19 @@ An isolated Wasm prototype compared flat U32 heads, next links, cached full hash
 |---|---|---:|---:|---:|
 | 966 | Direct | 8.00 | 42.60 | 26.53 |
 | 966 | Probing | 13.98 | 44.56 | 28.97 |
-| 20,868 | Direct | 16.55 | 105.17 | 72.41 |
-| 20,868 | Probing | 37.88 | 106.68 | 74.95 |
+| 20,868 | Direct | 16.65 | 103.49 | 73.01 |
+| 20,868 | Probing | 38.48 | 106.66 | 76.13 |
 
 These are medians from a shared runner using Clang 22 targeting Wasm32 at -O3 and Node 24.24.0. Four warm-up batches preceded 21 measured batches of at least 160,000 operations each. Layout order alternated. Allocation and input preparation were outside the timing. Hit times overlap on the larger set. Construction cost and saving four bytes per slot favor direct routing. The actual Bend implementation needs separate timings including edits and misses.
+
+### What to test next in Bend
+
+A static walk of the 966-name sample found 12,272 reference sites but only 4,115 distinct caller and target pairs. This suggests sharing resolution within a body. It gives no runtime frequency information.
+
+Two exploratory Wasm32 microbenchmarks (Clang, Node, outside the verified compiler) inform the next implementation. Treat these as design leads only. Neither includes snapshot publication or compilation.
+
+- Store a dense U32 binding column indexed by NameId. Reading it across those sites took 0.31 ns/site versus 0.41 for a 24-byte row and 0.74 for packed 10-bit values. Embedding the binding directly took 0.28 but required patching many sites per edit. Updating one mutable column entry took 0.44 ns versus 7.37 for patching sites under uniform synthetic edits. Test copy-on-write page costs before choosing a page size.
+- For cold spelling lookup, sample up to 128 evenly spaced names and score six pairs of four-byte windows by bucket collisions. Compare candidates exactly, using a full hash table for buckets above four entries. With specialized equality and construction included, this took 220 µs versus 266 for full hashing and word equality on the reference trace, and 1.08 ms versus 1.29 on one pass over the full Book. Short synthetic base-36 keys regressed from 210 to 270 µs. Keep a simple short-key path and measure the dispatch overhead. The sample can only affect cost, never equality.
 
 ### Resolve on first use
 
@@ -96,7 +119,7 @@ A second Wasm run compared two ways to read and sum U32 body handles. The first 
 | Keys | Name lookup and read | Resolve and store ID | Subsequent read by ID |
 |---|---:|---:|---:|
 | 966 | 39.05 ns | 40.19 ns | 0.58 ns |
-| 20,868 | 101.95 ns | 101.89 ns | 0.97 ns |
+| 20,868 | 103.11 ns | 102.37 ns | 0.97 ns |
 
 In both samples the second traversal already repays resolution. Fuse the first lookup with the consumer and record the ID there. Avoid a mandatory separate pass for single-use sites. The binding column lets shadowing change a target without rewriting every reference site. Invalidate derived facts that relied on the old winner.
 
@@ -125,6 +148,8 @@ The compiler owns the meaning of an edit and the dependencies of its results. Th
 - Workers read immutable roots and produce isolated artifacts. Merge in deterministic logical order. Publish only against the request version that produced the result. Cancelled work drops private pages. Start single-threaded and add workers when task sizes justify coordination.
 
 ## First useful Some
+
+Keep Fast.compile declining until packed retrieval and edit invalidation are verified, measured on the self-hosted Wasm path and profitable including setup. A microbenchmark alone cannot meet this gate.
 
 [Cg.compile](src/Compiler/Codegen/impl.bend) constructs separate tries for name IDs, image references, reference counts and constants. The lookup property covers definitions. It does not establish the meaning of an image address or a constant eligibility flag.
 
