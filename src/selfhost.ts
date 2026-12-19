@@ -27,16 +27,19 @@ run(
 );
 
 // Keep the interpreter product and the linked compiler distinguishable.
-run(getBend(join(REPO, "src/entry.bend"), join(work, "entry.bendtt")));
-run(getLake(["lean", "src/Shared/scripts/Verdict.lean", "--", "-j", "1", "--tstack=4194304"], {
-  BOOK: join(work, "entry.bendtt"), FRESH: "1", SHARD: "0/1",
-}));
-for (const stage of ["main", "entry"]) {
+for (const stage of ["entry", "incremental"]) {
+  const book = join(work, stage + ".bendtt");
+  run(getBend(join(REPO, "src", stage + ".bend"), book));
+  run(getLake(["lean", "src/Shared/scripts/Verdict.lean", "--", "-j", "1", "--tstack=4194304"], {
+    BOOK: book, FRESH: "1", SHARD: "0/1",
+  }));
+}
+for (const stage of ["main", "entry", "incremental"]) {
   run(getLake(["lean", "src/Book/scripts/Write.lean", "--", "-j", "1", "--tstack=4194304"], {
     BOOK: join(work, stage + ".bendtt"), OUTPUT: join(work, stage + ".book"),
   }));
 }
 assemble(work);
-for (const name of ["main.wasm", "fast.wasm"]) {
+for (const name of ["main.wasm", "fast.wasm", "incremental.wasm"]) {
   copyFileSync(join(work, name), join(REPO, "src", name));
 }

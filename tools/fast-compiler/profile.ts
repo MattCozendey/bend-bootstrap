@@ -24,7 +24,7 @@ export const profile = (host: string, wasm: string, input: string, output: strin
   }
   const html = prefix + ".flamegraph.html";
   const json = prefix + ".cpuprofile";
-  const compiler = resolve(wasm) === join(REPO, "src/main.wasm");
+  const compiler = ["main", "fast", "incremental"].some(name => resolve(wasm) === join(REPO, "src", name + ".wasm"));
   const size = statSync(input).size;
   const dir = mkdtempSync(join(dirname(resolve(output)), ".compile-profile-"));
   try {

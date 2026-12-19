@@ -14,7 +14,8 @@ export function assemble(work: string) {
   compile("main.wasm", "entry.book", "entry.wasm");
   compile("entry.wasm", "main.wasm", "fast.wasm");
   ok(!same("main.wasm", "fast.wasm"), "entry pass made no change");
-  for (const stage of ["main", "entry"]) {
+  compile("main.wasm", "incremental.book", "incremental.wasm");
+  for (const stage of ["main", "entry", "incremental"]) {
     compile("fast.wasm", stage + ".book", stage + ".again.wasm");
     ok(same(stage + ".wasm", stage + ".again.wasm"), stage + " failed to reproduce");
   }

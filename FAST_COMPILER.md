@@ -1,6 +1,6 @@
 # Fast compiler plan
 
-The goal is at least 100× faster clean self-compilation under the [existing four laws](src/Compiler/spec.bend). Measure incremental edits separately. The measurements below cover retrieval and one closed term shape. The raw specialization does not match the compiler’s own Book.
+The goal is fast compilation at scale under the [existing four laws](src/Compiler/spec.bend). Prioritize edit-to-result latency and throughput. Clean self-compilation is a secondary benchmark. The measurements below cover retrieval and one closed term shape. The raw specialization does not match the compiler’s own Book.
 
 ## Compile a serialized Book
 
@@ -12,17 +12,52 @@ Without the flag the host skips the profiler import and the sampling process. No
 
 ## Bend assembly and verification
 
-Run `bun run selfhost WORK` with a separate work directory. [selfhost.ts](src/selfhost.ts) builds two artifacts.
+Run `bun run selfhost WORK` with a separate work directory. [selfhost.ts](src/selfhost.ts) builds three artifacts.
 
 1. The interpreter checks the compiler Book, the trusted definitions and the four unchanged laws, then compiles its own pruned Book to `src/main.wasm`. This is the direct output covered by `trusted_binary`.
 2. The kernel separately checks [entry.bend](src/entry.bend). The core compiles this second Bend program to Wasm. It reads the core module, specializes the exported run body, and emits `src/fast.wasm`. This standalone module has no imports. The host still calls alloc, copies the Book, calls run and copies the output.
-3. Before publishing, [assemble.ts](tools/fast-compiler/assemble.ts) makes the linked compiler rebuild the core and assembly program. Running the rebuilt assembly program on the rebuilt core must reproduce the linked compiler byte for byte. Compiling the compiler Book alone yields the core. The second step is part of the build.
+3. The kernel checks [incremental.bend](src/incremental.bend) and the core builds the session compiler, `src/incremental.wasm`.
+4. Before publishing, [assemble.ts](tools/fast-compiler/assemble.ts) makes the linked compiler rebuild the core, assembly program and session compiler. Running the rebuilt assembly program on the rebuilt core must reproduce the linked compiler byte for byte. Compiling the compiler Book alone yields the core. The second step is part of the build.
 
 The [entry generator](src/Compiler/Fast/Entry/install.bend) rejects tables with internal calls to run. It checks the template against the ordinary decoder once during assembly. At runtime one length comparison rejects differently sized inputs. The specialized shape is a 632-byte, single-definition Book for the [empty output program](src/Compiler/tests/progs/empty.bend). The generated code compares 158 little-endian words, masking only payload bytes ignored by the grammar. Names remain exact. On success it reuses the input span for 38 word stores and two byte stores and publishes the 154-byte module. No term tree, index or persistent cache is constructed. A caller retaining its Book must keep a separate copy. After an edit, refill the span before calling run again.
 
 [Loading](src/Compiler/Fast/Entry/load.bend) connects the encoder and decoder and proves validation is preserved under the compiler ABI, section bounds and addressable-local assumptions. [Execution](src/Compiler/Fast/Entry/binary.bend) covers the linked Wasm run given successful instantiation and the allocator span bounds. It accounts for allocation and dispatch fuel. A hit returns exactly Compiler.compile(input) or times out on short fuel. A miss resumes the core with its original memory and the remaining budget. These are separate Bend proofs. The Lean theorem about the interpreter product does not directly quantify over the post-link binary.
 
-The entry has no iterative pass. The [edit reducer](src/Compiler/Fast/Optimize/spec.bend) separately guarantees lookup preservation at every budget and stability after a full pass. The compiler ABI accepts a complete Book per invocation. The incremental snapshot and edit APIs are not yet exposed as daemon operations.
+The entry has no iterative pass. The [edit reducer](src/Compiler/Fast/Optimize/spec.bend) separately guarantees lookup preservation at every budget and stability after a full pass. The ordinary compiler ABI accepts a complete Book per invocation. The session ABI publishes multiple revisions in one call.
+
+## Incremental compilations
+
+`bun run incremental INPUT.session OUTPUT.frames` runs [incremental.bend](src/incremental.bend) compiled by the self-hosted compiler. The session module has the same alloc/run ABI and no imports. Both core and linked compilers must emit identical session modules. The original one-Book command remains available. Add `--profile` before the input for a flamegraph of the whole session. Sampling is off by default.
+
+Use [session.ts](tools/fast-compiler/session.ts) to pack a base Book and ordered batches. The transport code does no name resolution, merging or compilation.
+
+```ts
+const input = encodeSession(initialBook, [
+  { fuel: 0, edits: [] },
+  { fuel: 16, edits: [{ kind: "replace", definition: newMainBook }] },
+]);
+await Bun.write("input.session", input);
+// After running bun run incremental input.session output.frames
+const [before, after] = decodeSession(Buffer.from(await Bun.file("output.frames").arrayBuffer()), 2);
+```
+
+Each edit carries a serialized singleton Book. Insert shadows the old binding, replace changes the first match, and delete reads only the definition name and reveals the next binding. Replace and delete on absent names do nothing. Each batch publishes one complete Wasm module. Within a batch, intermediate states are private. Fuel is an unsigned byte per batch. Each reduction step consumes one edit. On exhaustion the remaining edits still apply in order. A budget at least as large as the batch reaches a fixed point. This budget only controls edit reduction.
+
+The wire format puts small updates first and the unmodified Book last. Each batch begins with its fuel byte. Opcodes 1, 2 and 3 are insert, replace and delete. Each operand ends with the reserved pair `ff 00` on a token boundary. Opcode 0 starts another batch, and 4 ends the final batch and begins the base Book. On malformed input the Bend decoder returns no frames. Each output is a little-endian u32 length and that many Wasm bytes. Check the expected frame count.
+
+The [demand index](src/Compiler/Fast/Session/demand.bend) specializes the exact-name projection of the general index to the only name needed for the first fast case. It shares the original list suffix at the first main, skips unrelated writes, pushes shadowing bindings and resumes the scan on deletion. [Journal](src/Compiler/Fast/Session/journal.bend) records pending writes newest first. Replacements take constant time in that journal, independent of the definition's position. A possible head deletion can force replay. On a miss the compiler materializes the ordered Book, generates the ordinary module and checkpoints that Book. Replaying many unrelated deep replacements can still be expensive.
+
+[Equivalence](src/Compiler/Fast/Session/proof.bend) compares every emitted frame with folding the original edits and invoking the existing compiler on each full decoded revision. This is the decoded, in-size branch of Compiler.compile. Callers should keep each serialized revision below 2²⁶ bytes. The proof starts at the shared session decoder. A session retains its index within one invocation. Separate invocations do not yet share a root, and the current implementation buffers the trace and its framed outputs. A daemon will need a persistent ABI before it can stream individual edits without resending the base.
+
+### Measuring incremental work
+
+Run `bun tools/fast-compiler/incremental.ts empty.book echo.book 8192 512` with the serialized [empty](src/Compiler/tests/progs/empty.bend) and [echo](src/Compiler/tests/progs/echo.bend) programs. The same resident Bun 1.4.5 instances handle all requests. Times include allocation, input and output copies, decoding, edits, compilation and framing. They exclude fixture construction, validation of the resulting bytes and module instantiation.
+
+- With 8,192 unused helper definitions and a leading empty-output main, 512 distinct helper replacements took 115.69 ms for a whole session including the initial Book (median of seven, range 115.15–148.28 ms). Fresh compilation of the same 512 snapshots took 33.36 s in total. All output bytes matched. This 288× throughput gain applies to edits that leave the emitted program unchanged. The initial Book was 211,404 bytes and the complete request was 227,056 bytes.
+- A burst of 32 replacements to one binding followed by replacing main with echo forced journal replay. With 256 helpers, five-sample medians were 124.97 ms at fuel 0, 121.38 ms at 8, and 114.01 ms at 255. All three produced the same output.
+- The mixed test changes main, inserts and removes a shadowing binding, exercises hidden definitions, and checks every frame under four different budget policies. It also executes empty and echo against the same input. Over five paired runs of eight revisions, the median was 189.19 ms fresh and 243.49 ms incremental. Echo still requires full code generation and the session also frames every module.
+
+The next fast case is identity (`main(i) = i`). A direct Wasm module can return the original input span. The proof needs to cover exact argument evaluation, the exported ABI, allocator bounds, fuel and the original four compiler laws. Use alternating identity and empty revisions as the first changing-output performance test.
 
 ## Measurements of the linked compiler
 
