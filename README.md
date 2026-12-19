@@ -7,6 +7,15 @@ Only human hands may touch this file. Any documentation or source code that refe
 
 A proven Bend2 compiler, written in proven Bend2.
 
+## WebAssembly targets
+
+The compiler emits the baseline i32 subset. The [fast target](src/Wasm/target.bend) also accepts 24 instructions for i64 integers and v128 SIMD on the operand stack. Addresses, locals, function signatures and block interfaces remain i32.
+
+- Integer instructions include i64 constants, loads, stores, equality tests, addition, subtraction, bitwise operations, left and unsigned right shifts, unsigned extension from i32 and wrapping to i32.
+- SIMD instructions include v128 constants, loads, stores, bitwise AND, OR and XOR, plus `i8x16.splat`, `i8x16.eq` and `i8x16.bitmask`. The subset has no scalar i128 or floating-point operations.
+
+The [preservation theorem](src/Wasm/preserves.bend) proves that both targets give the same outcome for every supported baseline execution at the same fuel and memory growth decisions. The [wide instruction tests](src/Wasm/tests/wide.ts) compare the extended model with native Wasm and optionally the pinned reference interpreter.
+
 # How?
 
 1. Assume:

@@ -16,6 +16,8 @@
 //   5. src/Wasm/tests/differential.ts: on modules inside the subset that seeds generate, the model
 //      gives what the spec's reference interpreter gives (AGENTS.md 3.9.1.3.2). Milestone 4.
 //
+//   6. Check the fast target against the baseline, native Wasm and the reference interpreter.
+//
 //   opam exec --switch=wasm-spec -- bun src/milestones.ts WORK
 
 // imports
@@ -94,3 +96,13 @@ run({ cmd: [process.execPath, join(REPO, "src/Wasm/tests/differential.ts"), at("
 console.log(
   "5. ok: the model gives what the spec's reference interpreter gives on generated modules",
 );
+
+// Check the conservative extension on its own Book. Keep the baseline
+// corpus and the compiler's original instruction set independently checked.
+run(getBend(join(REPO, "src/Wasm/preserves.bend"), at("wide.bendtt")));
+run(getLake(["lean", "src/Shared/scripts/Verdict.lean", "--", "-j", "1", "--tstack=4194304"], {
+  BOOK: at("wide.bendtt"), FRESH: "1", SHARD: "0/1",
+}));
+run({ cmd: [process.execPath, join(REPO, "src/Wasm/tests/limbs.ts"), at("limbs")] });
+run({ cmd: [process.execPath, join(REPO, "src/Wasm/tests/wide.ts"), at("wide"), "--spec"] });
+console.log("6. ok: fast Wasm preserves baseline execution and passes the wide instruction tests");
