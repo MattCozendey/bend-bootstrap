@@ -6,6 +6,7 @@ import ./Vector/lowering.bend as VectorLowering
 import ./Vector/match_proof.bend as VectorRecognition
 import ./Index/proof.bend as IndexProof
 import ./Slots/proof.bend as SlotsProof
+import ./Names/proof.bend as NamesProof
 
 # Each law supplies a property of the emitted bytes. A miss has no fast obligation.
 def Fast.requires(P: @+w:List<&2, Word(8n)> -> Type, candidate: Maybe<&2, List<&2, Word(8n)>>) -> Type:
