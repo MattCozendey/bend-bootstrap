@@ -69,7 +69,8 @@ type Cg.Ctx is Data:
     ref_cells: Mc.Img.Trie,
     meta: Mc.Img.Trie,
     consts: Mc.Img.Trie,
-    cg: Mc.Img.Trie
+    cg: Mc.Img.Trie,
+    body: Bk.Term
   }
 
 type Cg.Out is Data:
@@ -94,75 +95,84 @@ type Cg.LoopAcc is Data:
     funcs: List<&2, Cg.Compiled>
   }
 
-# Register layout inside a compiled Cir.Func of arity k:
+# Register layout inside a compiled Cir.Func of arity k (k + 1 params):
 #   0..k-1: owned params p0..p_{k-1}
-#   k:      status (0=OOM, 1=VAL, 2=EVAL, 3=STUCK, 4=BAILOUT)
-#   k+1:    res
-#   k+2:    cont (1=loop again, 0=exit)
-#   k+3:    looped (0=iter 0, 1=after >=1 self-tail-call)
-#   k+4..6: scratch ta, tb, tc
-#   k+7..:  allocated locals
+#   k:      the native depth (PROTOTYPE)
+#   k+1:    status (0=OOM, 1=VAL, 2=EVAL, 3=STUCK, 4=BAILOUT)
+#   k+2:    res
+#   k+3:    cont (1=loop again, 0=exit)
+#   k+4:    looped (0=iter 0, 1=after >=1 self-tail-call)
+#   k+5..7: scratch ta, tb, tc
+#   k+8..10: hole, root, bad (PROTOTYPE, tail modulo cons)
+#   k+11..: allocated locals
 
-def Cg.r.st(k: Nat) -> Nat:
+def Cg.r.depth(k: Nat) -> Nat:
   k
 
-def Cg.r.res(k: Nat) -> Nat:
+def Cg.r.st(k: Nat) -> Nat:
   1n+k
 
-def Cg.r.cont(k: Nat) -> Nat:
+def Cg.r.res(k: Nat) -> Nat:
   2n+k
 
-def Cg.r.loop(k: Nat) -> Nat:
+def Cg.r.cont(k: Nat) -> Nat:
   3n+k
 
-def Cg.r.ta(k: Nat) -> Nat:
+def Cg.r.loop(k: Nat) -> Nat:
   4n+k
 
-def Cg.r.tb(k: Nat) -> Nat:
+def Cg.r.ta(k: Nat) -> Nat:
   5n+k
 
-def Cg.r.tc(k: Nat) -> Nat:
+def Cg.r.tb(k: Nat) -> Nat:
   6n+k
+
+def Cg.r.tc(k: Nat) -> Nat:
+  7n+k
 
 # PROTOTYPE (tail modulo cons): the Con cell whose tail field is still to
 # fill (0 for none), and the first cell of that chain, which the function gives
 def Cg.r.hole(k: Nat) -> Nat:
-  7n+k
-
-def Cg.r.root(k: Nat) -> Nat:
   8n+k
 
-def Cg.r.first(k: Nat) -> Nat:
+def Cg.r.root(k: Nat) -> Nat:
   9n+k
+
+# the last cell of the chain whose DATA flag must be 0 up to the root (0 for none)
+def Cg.r.bad(k: Nat) -> Nat:
+  10n+k
+
+def Cg.r.first(k: Nat) -> Nat:
+  11n+k
 
 def Cg.ctx.arity(ctx: Cg.Ctx) -> Nat:
   match ctx:
-    case Cg.Ctx{_, _, _, ar, _, _, _, _, _, _, _}:
+    case Cg.Ctx{_, _, _, ar, _, _, _, _, _, _, _, _}:
       ar
 
 def Cg.ctx.ids(ctx: Cg.Ctx) -> Mc.Img.Trie:
   match ctx:
-    case Cg.Ctx{_, _, _, _, _, id_t, _, _, _, _, _}:
+    case Cg.Ctx{_, _, _, _, _, id_t, _, _, _, _, _, _}:
       id_t
 
 def Cg.ctx.refs(ctx: Cg.Ctx) -> Mc.Img.Trie:
   match ctx:
-    case Cg.Ctx{_, _, _, _, _, _, refs, _, _, _, _}:
+    case Cg.Ctx{_, _, _, _, _, _, refs, _, _, _, _, _}:
       refs
 
 def Cg.ctx.ref_cells(ctx: Cg.Ctx) -> Mc.Img.Trie:
   match ctx:
-    case Cg.Ctx{_, _, _, _, _, _, _, rc, _, _, _}:
+    case Cg.Ctx{_, _, _, _, _, _, _, rc, _, _, _, _}:
       rc
 
 def Cg.ctx.meta(ctx: Cg.Ctx) -> Mc.Img.Trie:
   match ctx:
-    case Cg.Ctx{_, _, _, _, _, _, _, _, meta, _, _}:
+    case Cg.Ctx{_, _, _, _, _, _, _, _, meta, _, _, _}:
       meta
 
 def Cg.ctx.consts(ctx: Cg.Ctx) -> Mc.Img.Trie:
   match ctx:
-    case Cg.Ctx{_, _, _, _, _, _, _, _, _, consts, _}:
+    case Cg.Ctx{_, _, _, _, _, _, _, _, _, consts, _, _}:
       consts
 
 # Packing/unpacking Cg.Entry inside Mc.Img.Trie:
@@ -531,13 +541,36 @@ def Cg.build_self_apps(+k: Nat, +qmask: U32, i: Nat, +ta: Nat) -> Cr.Cir.Stmt:
             Mc.M.make(ta, Mc.M.or(Mc.M.c(U32.or(Mc.T.app(), U32.shln(qi, 6n))),
               Mc.M.shl(Mc.M.max(Mc.M.fv(Mc.M.g(ta)), Mc.M.fv(Mc.M.g(ip))), Mc.M.c(13))), Mc.M.g(ta), Mc.M.g(ip)))}}
 
+def Cg.expr_list(rs: List<&2, Nat>) -> List<&2, Cr.Cir.Expr>:
+  match rs:
+    case Nil{}:
+      Nil{}
+    case Con{r, rest}:
+      Con{Mc.M.g(r), Cg.expr_list(rest)}
+
+# PROTOTYPE: the native depth of a nested call
+def Cg.depth.next(+k: Nat) -> Cr.Cir.Expr:
+  Mc.M.add(Mc.M.g(Cg.r.depth(k)), Mc.M.c(1))
+
+# PROTOTYPE: the args of a compiled call: the arg registers, then the depth
+def Cg.args.with_depth(+k: Nat, rs: List<&2, Nat>, depth: Cr.Cir.Expr) -> List<&2, Cr.Cir.Expr>:
+  List.append(&2, Cr.Cir.Expr, Cg.expr_list(rs), [depth])
+
 # PROTOTYPE: the function gives the value in register r: into the pending
 # hole, if any, and then the chain's root
 def Cg.give_val(+k: Nat, +r: Nat) -> Cr.Cir.Stmt:
+  +tc = Cg.r.tc(k)
+  +bad = Cg.r.bad(k)
   Mc.M.do([
     Mc.M.set(Cg.r.res(k), Mc.M.g(r)),
     Mc.M.when(Mc.M.ne(Mc.M.g(Cg.r.hole(k)), Mc.M.c(0)), Mc.M.do([
       Mc.M.st(3n, Mc.M.g(Cg.r.hole(k)), Mc.M.g(r)),
+      Mc.M.when(Mc.M.not(Mc.M.flag(Mc.M.g(r), Mc.F.data())), Mc.M.set(bad, Mc.M.g(Cg.r.hole(k)))),
+      Mc.M.when(Mc.M.ne(Mc.M.g(bad), Mc.M.c(0)), Mc.M.do([
+        Mc.M.set(tc, Mc.M.g(Cg.r.root(k))),
+        Mc.M.while(Mc.M.ne(Mc.M.g(tc), Mc.M.c(0)), Mc.M.do([
+          Mc.M.st(0n, Mc.M.g(tc), Mc.M.and(Mc.M.f(0n, Mc.M.g(tc)), Mc.M.c(U32.sub(4294967295, Mc.F.data())))),
+          Mc.M.if(Mc.M.eq(Mc.M.g(tc), Mc.M.g(bad)), Mc.M.set(tc, Mc.M.c(0)), Mc.M.set(tc, Mc.M.f(3n, Mc.M.g(tc))))]))])),
       Mc.M.set(Cg.r.res(k), Mc.M.g(Cg.r.root(k)))])),
     Mc.M.set(Cg.r.st(k), Mc.M.c(1)),
     Mc.M.set(Cg.r.cont(k), Mc.M.c(0))])
@@ -553,13 +586,13 @@ def Cg.give_term(+k: Nat, +r: Nat) -> Cr.Cir.Stmt:
       Mc.M.set(Cg.r.st(k), Mc.M.c(2)),
       Mc.M.set(Cg.r.cont(k), Mc.M.c(0))]),
     Mc.M.do([
-      Mc.M.fn_call(Mc.FN.eval(), [Mc.M.g(r)], [ta, r], True{}),
+      Mc.M.fn_call(Mc.FN.eval(), [Mc.M.g(r), Cg.depth.next(k)], [ta, r], True{}),
       Mc.M.if(Mc.M.eq(Mc.M.g(ta), Mc.M.c(1)), Cg.give_val(k, r),
         Mc.M.do([Mc.M.set(Cg.r.st(k), Mc.M.c(3)), Mc.M.set(Cg.r.cont(k), Mc.M.c(0))]))]))
 
 def Cg.bail(ctx: Cg.Ctx, owned: List<&2, Nat>) -> Cr.Cir.Stmt:
   match ctx:
-    case Cg.Ctx{+sk, _, _, +k, +qmask, _, _, +rc, _, _, _}:
+    case Cg.Ctx{+sk, _, _, +k, +qmask, _, _, +rc, _, _, _, _}:
       +ta = Cg.r.ta(k)
       +srat = Mc.Img.trie.find(rc, sk)
       Mc.M.do([
@@ -879,13 +912,6 @@ def Cg.assign_params(rs: List<&2, Nat>, +i: Nat) -> Cr.Cir.Stmt:
     case Con{r, rest}:
       Cr.Cir.Stmt.seq{Mc.M.set(i, Mc.M.g(r)), Cg.assign_params(rest, 1n+i)}
 
-def Cg.expr_list(rs: List<&2, Nat>) -> List<&2, Cr.Cir.Expr>:
-  match rs:
-    case Nil{}:
-      Nil{}
-    case Con{r, rest}:
-      Con{Mc.M.g(r), Cg.expr_list(rest)}
-
 def Cg.build_apps_regs(args: List<&2, Cg.Arg>, rs: List<&2, Nat>, +dst: Nat) -> Cr.Cir.Stmt:
   match args rs:
     case Con{Cg.Arg{q, _}, rargs} Con{+r, rrs}:
@@ -906,7 +932,7 @@ def Cg.ref_call.direct(
     case True{}:
       +k = Cg.ctx.arity(ctx)
       +ta = Cg.r.ta(k)
-      +call_s = Mc.M.fn_call(U32.add(8, cid), Cg.expr_list(rs), [ta, dst], True{})
+      +call_s = Mc.M.fn_call(U32.add(8, cid), Cg.args.with_depth(k, rs, Mc.M.g(Cg.r.depth(k))), [ta, dst], True{})
       +s = Mc.M.do([
         Cg.dec_list(owned),
         Cg.dec_params(k),
@@ -924,7 +950,7 @@ def Cg.ref_call.direct(
     case False{}:
       +k = Cg.ctx.arity(ctx)
       +ta = Cg.r.ta(k)
-      +call_s = Mc.M.fn_call(U32.add(8, cid), Cg.expr_list(rs), [ta, dst], True{})
+      +call_s = Mc.M.fn_call(U32.add(8, cid), Cg.args.with_depth(k, rs, Mc.M.g(Cg.r.depth(k))), [ta, dst], True{})
       +s = Mc.M.do([
         call_s,
         Mc.M.if(Mc.M.eq(Mc.M.g(ta), Mc.M.c(1)), Mc.M.nop(),
@@ -939,7 +965,7 @@ def Cg.ref_call.direct(
 def Cg.eval_into(+k: Nat, +owned: List<&2, Nat>, +dst: Nat) -> Cr.Cir.Stmt:
   +ta = Cg.r.ta(k)
   Mc.M.do([
-    Mc.M.fn_call(Mc.FN.eval(), [Mc.M.g(dst)], [ta, dst], True{}),
+    Mc.M.fn_call(Mc.FN.eval(), [Mc.M.g(dst), Cg.depth.next(k)], [ta, dst], True{}),
     Mc.M.when(Mc.M.ne(Mc.M.g(ta), Mc.M.c(1)), Cg.stuck(k, owned))])
 
 # PROTOTYPE: the call term of the Ref cell rat on the arg registers rs, in dst
@@ -949,10 +975,10 @@ def Cg.call_term(+rat: U32, +args: List<&2, Cg.Arg>, +rs: List<&2, Nat>, +dst: N
 # PROTOTYPE: a non-tail call of the compiled function fid on rs, its value in dst;
 # a term (2) or a bailout (4) of the callee is evaluated by the callable machine
 def Cg.call_nontail(+k: Nat, +owned: List<&2, Nat>, +fid: U32, +rat: U32,
-  +args: List<&2, Cg.Arg>, +rs: List<&2, Nat>, +dst: Nat) -> Cr.Cir.Stmt:
+  +args: List<&2, Cg.Arg>, +rs: List<&2, Nat>, +dst: Nat, depth: Cr.Cir.Expr) -> Cr.Cir.Stmt:
   +ta = Cg.r.ta(k)
   Mc.M.do([
-    Mc.M.fn_call(fid, Cg.expr_list(rs), [ta, dst], True{}),
+    Mc.M.fn_call(fid, Cg.args.with_depth(k, rs, depth), [ta, dst], True{}),
     Mc.M.switch(Mc.M.sub(Mc.M.g(ta), Mc.M.c(1)), [
       Mc.M.nop(),
       Cg.eval_into(k, owned, dst),
@@ -1006,7 +1032,7 @@ def Cg.ref_call.prim(
         Cg.finish_val(tail, Cg.ctx.arity(ctx), owned, dst, Cg.Out{s, Cg.nat_max(nr, 1n+dst), 0, True{}, False{}, False{}, False{}}))
     case _ _ +rs_all:
       match ctx:
-        case Cg.Ctx{+sk, _, +smeta, +sar, +sqm, _, _, +rc, _, +consts, +cg}:
+        case Cg.Ctx{+sk, _, +smeta, +sar, +sqm, _, _, +rc, _, +consts, +cg, _}:
           +is_self = Sd.Name.is_eq(hk, sk) && Nat.is_eq(nargs, sar) && U32.is_eq(aqm, sqm)
           +cinfo = Mc.Img.trie.find(cg, hk)
           +cid = Cg.info.id(cinfo)
@@ -1026,16 +1052,13 @@ def Cg.ref_call.prim(
             _ => Mc.Img.maybe_if(Cg.Out, is_self && U32.is_ne(rat, 0),
                 _ =>
                   +self_fid = U32.add(8, U32.and(U32.shrn(smeta, 8n), 8191))
-                  +s = Mc.M.if(Mc.M.lt(Mc.M.depth(), Mc.M.c(Mc.Mach.depth.max())),
-                    Mc.M.do([
-                      Mc.M.st(0n, Mc.M.c(0), Mc.M.add(Mc.M.depth(), Mc.M.c(1))),
-                      Cg.call_nontail(k, owned, self_fid, rat, args, rs_all, dst),
-                      Mc.M.st(0n, Mc.M.c(0), Mc.M.sub(Mc.M.depth(), Mc.M.c(1)))]),
+                  +s = Mc.M.if(Mc.M.lt(Mc.M.g(Cg.r.depth(k)), Mc.M.c(Mc.Mach.depth.max())),
+                    Cg.call_nontail(k, owned, self_fid, rat, args, rs_all, dst, Cg.depth.next(k)),
                     Mc.M.do([Cg.call_term(rat, args, rs_all, dst), Cg.eval_into(k, owned, dst)]))
                   Some{Cg.Out{s, Cg.nat_max(nr, 1n+dst), 0, True{}, False{}, False{}, True{}}},
                 _ => Mc.Img.maybe_if(Cg.Out, can_direct,
                   _ =>
-                    +s = Cg.call_nontail(k, owned, U32.add(8, cid), rat, args, rs_all, dst)
+                    +s = Cg.call_nontail(k, owned, U32.add(8, cid), rat, args, rs_all, dst, Mc.M.g(Cg.r.depth(k)))
                     Some{Cg.Out{s, Cg.nat_max(nr, 1n+dst), U32.inc(cdp), True{}, False{}, False{}, True{}}},
                   _ => Cg.ref_call.fallback(False{}, k, owned, rat, cat, args, rs_all, dst, nr))))
 
@@ -1065,7 +1088,7 @@ def Cg.expr.ref_call(
   +args: List<&2, Cg.Arg>, +rs: List<&2, Nat>, +dst: Nat, +nr: Nat
 ) -> Maybe<&2, Cg.Out>:
   match ctx:
-    case Cg.Ctx{+sk, _, _, +k, +sqmask, _, _, +rc, _, _, _}:
+    case Cg.Ctx{+sk, _, _, +k, +sqmask, _, _, +rc, _, _, _, _}:
       +nargs = List.length(&2, Cg.Arg, args)
       +aqm = Cg.args_qmask(args, 0n, 0)
       +is_self = tail && Sd.Name.is_eq(hk, sk) && Nat.is_eq(nargs, k) && U32.is_eq(aqm, sqmask) &&
@@ -1149,7 +1172,7 @@ def Cg.out.join_con(
 # Con in tail position, when the def's own Ref has a cell (for a bailout)
 def Cg.trmc.sp(sp: Cg.Spine, +ctx: Cg.Ctx) -> Maybe<&2, List<&2, Cg.Arg>>:
   match sp ctx:
-    case Cg.Spine{Bk.Term.Ref{+hk}, +args} Cg.Ctx{+sk, _, _, +ar, +qm, _, _, +rc, _, _, _}:
+    case Cg.Spine{Bk.Term.Ref{+hk}, +args} Cg.Ctx{+sk, _, _, +ar, +qm, _, _, +rc, _, _, _, _}:
       Mc.Img.maybe_if(List<&2, Cg.Arg>,
         Sd.Name.is_eq(hk, sk) && Nat.is_eq(List.length(&2, Cg.Arg, args), ar) &&
           U32.is_eq(Cg.args_qmask(args, 0n, 0), qm) && U32.is_ne(Mc.Img.trie.find(rc, sk), 0),
@@ -1182,6 +1205,7 @@ def Cg.out.trmc(+k: Nat, +owned: List<&2, Nat>, +rh: Nat, +dst: Nat, +args: List
           Mc.M.set(Cg.r.root(k), Mc.M.g(dst)),
           Mc.M.st(3n, Mc.M.g(hole), Mc.M.g(dst))),
         Mc.M.set(hole, Mc.M.g(dst)),
+        Mc.M.when(Mc.M.not(Mc.M.flag(Mc.M.g(rh), Mc.F.data())), Mc.M.set(Cg.r.bad(k), Mc.M.g(dst))),
         Cg.dec_list(owned),
         Cg.dec_params(k),
         Cg.assign_params(rs, 0n),
@@ -1340,6 +1364,231 @@ def Cg.tbr.con_parts(cp: Cg.ConParts, f: Bk.Term -> Bk.Term -> Maybe<&2, Cg.Out>
     case Cg.ConParts{h, t}:
       f(h, t)
 
+# PROTOTYPE: where a closed subterm's cells are in the image
+# -----------------------------------------------------------
+#
+# The image cells of a term depend only on the term (Img.go), so the cells of
+# any occurrence of an equal closed subterm in the def's body are its cells.
+
+def Cg.ctx.body(ctx: Cg.Ctx) -> Bk.Term:
+  match ctx:
+    case Cg.Ctx{_, _, _, _, _, _, _, _, _, _, _, b}:
+      b
+
+def Cg.ctx.at(ctx: Cg.Ctx) -> U32:
+  match ctx:
+    case Cg.Ctx{_, at, _, _, _, _, _, _, _, _, _, _}:
+      at
+
+# a and more(), more only when a holds
+def Cg.band(a: Bool, more: Unit -> Bool) -> Bool:
+  match a:
+    case True{}:
+      more(Unit{})
+    case False{}:
+      False{}
+
+def Cg.qeq(a: Bk.Quan, b: Bk.Quan) -> Bool:
+  match a b:
+    case Bk.Quan.Q0{} Bk.Quan.Q0{}:
+      True{}
+    case Bk.Quan.Q1{} Bk.Quan.Q1{}:
+      True{}
+    case Bk.Quan.Q2{} Bk.Quan.Q2{}:
+      True{}
+    case _ _:
+      False{}
+
+def Cg.names_eq(a: List<&2, List<&2, Word(8n)>>, b: List<&2, List<&2, Word(8n)>>) -> Bool:
+  match a b:
+    case Nil{} Nil{}:
+      True{}
+    case Con{x, xs} Con{y, ys}:
+      Cg.band(Sd.Name.is_eq(x, y), _ => Cg.names_eq(xs, ys))
+    case _ _:
+      False{}
+
+# a Bool equality of terms that stops at the first difference
+def Cg.teq(a: Bk.Term, b: Bk.Term) -> Bool:
+  match a b:
+    case Bk.Term.Var{i} Bk.Term.Var{j}:
+      Nat.is_eq(i, j)
+    case Bk.Term.Ref{x} Bk.Term.Ref{y}:
+      Sd.Name.is_eq(x, y)
+    case Bk.Term.Ann{x1, y1} Bk.Term.Ann{x2, y2}:
+      Cg.band(Cg.teq(x1, x2), _ => Cg.teq(y1, y2))
+    case Bk.Term.Let{q1, v1, f1} Bk.Term.Let{q2, v2, f2}:
+      Cg.band(Cg.qeq(q1, q2), _ => Cg.band(Cg.teq(v1, v2), _ => Cg.teq(f1, f2)))
+    case Bk.Term.Typ{x1} Bk.Term.Typ{x2}:
+      Cg.teq(x1, x2)
+    case Bk.Term.Min{x1, y1} Bk.Term.Min{x2, y2}:
+      Cg.band(Cg.teq(x1, x2), _ => Cg.teq(y1, y2))
+    case Bk.Term.All{q1, x1, y1} Bk.Term.All{q2, x2, y2}:
+      Cg.band(Cg.qeq(q1, q2), _ => Cg.band(Cg.teq(x1, x2), _ => Cg.teq(y1, y2)))
+    case Bk.Term.Lam{q1, f1} Bk.Term.Lam{q2, f2}:
+      Cg.band(Cg.qeq(q1, q2), _ => Cg.teq(f1, f2))
+    case Bk.Term.App{q1, f1, x1} Bk.Term.App{q2, f2, x2}:
+      Cg.band(Cg.qeq(q1, q2), _ => Cg.band(Cg.teq(f1, f2), _ => Cg.teq(x1, x2)))
+    case Bk.Term.Sig{q1, x1, y1} Bk.Term.Sig{q2, x2, y2}:
+      Cg.band(Cg.qeq(q1, q2), _ => Cg.band(Cg.teq(x1, x2), _ => Cg.teq(y1, y2)))
+    case Bk.Term.Tup{q1, x1, y1} Bk.Term.Tup{q2, x2, y2}:
+      Cg.band(Cg.qeq(q1, q2), _ => Cg.band(Cg.teq(x1, x2), _ => Cg.teq(y1, y2)))
+    case Bk.Term.Prj{h1} Bk.Term.Prj{h2}:
+      Cg.teq(h1, h2)
+    case Bk.Term.Enu{k1} Bk.Term.Enu{k2}:
+      Cg.names_eq(k1, k2)
+    case Bk.Term.Lab{x} Bk.Term.Lab{y}:
+      Sd.Name.is_eq(x, y)
+    case Bk.Term.Mat{k1, h1, m1} Bk.Term.Mat{k2, h2, m2}:
+      Cg.band(Sd.Name.is_eq(k1, k2), _ => Cg.band(Cg.teq(h1, h2), _ => Cg.teq(m1, m2)))
+    case Bk.Term.Efq{} Bk.Term.Efq{}:
+      True{}
+    case Bk.Term.Eql{x1, y1, z1} Bk.Term.Eql{x2, y2, z2}:
+      Cg.band(Cg.teq(x1, x2), _ => Cg.band(Cg.teq(y1, y2), _ => Cg.teq(z1, z2)))
+    case Bk.Term.Rfl{} Bk.Term.Rfl{}:
+      True{}
+    case Bk.Term.Rwt{x1, y1, z1} Bk.Term.Rwt{x2, y2, z2}:
+      Cg.band(Cg.teq(x1, x2), _ => Cg.band(Cg.teq(y1, y2), _ => Cg.teq(z1, z2)))
+    case _ _:
+      False{}
+
+# whether t has no free variable at or above d
+def Cg.closed(t: Bk.Term, +d: Nat) -> Bool:
+  match t:
+    case Bk.Term.Var{i}:
+      Nat.is_lt(i, d)
+    case Bk.Term.Ref{_}:
+      True{}
+    case Bk.Term.Ann{x, y}:
+      Cg.band(Cg.closed(x, d), _ => Cg.closed(y, d))
+    case Bk.Term.Let{_, v, f}:
+      Cg.band(Cg.closed(v, d), _ => Cg.closed(f, 1n+d))
+    case Bk.Term.Typ{x}:
+      Cg.closed(x, d)
+    case Bk.Term.Min{x, y}:
+      Cg.band(Cg.closed(x, d), _ => Cg.closed(y, d))
+    case Bk.Term.All{_, x, y}:
+      Cg.band(Cg.closed(x, d), _ => Cg.closed(y, 1n+d))
+    case Bk.Term.Lam{_, f}:
+      Cg.closed(f, 1n+d)
+    case Bk.Term.App{_, f, x}:
+      Cg.band(Cg.closed(f, d), _ => Cg.closed(x, d))
+    case Bk.Term.Sig{_, x, y}:
+      Cg.band(Cg.closed(x, d), _ => Cg.closed(y, 1n+d))
+    case Bk.Term.Tup{_, x, y}:
+      Cg.band(Cg.closed(x, d), _ => Cg.closed(y, d))
+    case Bk.Term.Prj{h}:
+      Cg.closed(h, d)
+    case Bk.Term.Mat{_, h, m}:
+      Cg.band(Cg.closed(h, d), _ => Cg.closed(m, d))
+    case Bk.Term.Eql{x, y, z}:
+      Cg.band(Cg.closed(x, d), _ => Cg.band(Cg.closed(y, d), _ => Cg.closed(z, d)))
+    case Bk.Term.Rwt{x, y, z}:
+      Cg.band(Cg.closed(x, d), _ => Cg.band(Cg.closed(y, 2n+d), _ => Cg.closed(z, d)))
+    case _:
+      True{}
+
+# a search's outcome: the found cell (0 for none), else the cells it passed
+type Cg.IF is Data:
+  Cg.IF{found: U32, size: U32}
+
+def Cg.isz.fold(m: Maybe<&2, Cr.Cir.Cell>) -> Bool:
+  match m:
+    case Some{_}:
+      True{}
+    case None{}:
+      False{}
+
+# a folded Tup is one cell; else more
+def Cg.ifind.tup(folded: Bool, +p: U32, more: Unit -> Cg.IF) -> Cg.IF:
+  match folded:
+    case True{}:
+      Cg.IF{0, 1}
+    case False{}:
+      more(Unit{})
+
+def Cg.ifind.after.of(found: Bool, +f: U32, +sz: U32, more: U32 -> Cg.IF) -> Cg.IF:
+  match found:
+    case True{}:
+      Cg.IF{f, sz}
+    case False{}:
+      more(sz)
+
+def Cg.ifind.after(r: Cg.IF, more: U32 -> Cg.IF) -> Cg.IF:
+  match r:
+    case Cg.IF{+f, +sz}:
+      Cg.ifind.after.of(U32.is_ne(f, 0), f, sz, more)
+
+def Cg.ifind.hit(eq: Bool, +p: U32, more: Unit -> Cg.IF) -> Cg.IF:
+  match eq:
+    case True{}:
+      Cg.IF{p, 0}
+    case False{}:
+      more(Unit{})
+
+# the cells of g in the term t whose first cell is p: a node, then its parts;
+# a Mat, Eql or Rwt has a pair cell after its node (Mat) or its first part
+def Cg.ifind(+g: Bk.Term, +t: Bk.Term, +p: U32) -> Cg.IF:
+  match t:
+    case Bk.Term.Ann{+x, +y}:
+      Cg.ifind.hit(Cg.teq(g, t), p, _ => Cg.ifind.after(Cg.ifind(g, x, U32.add(p, 1)), +sa =>
+        Cg.ifind.after(Cg.ifind(g, y, U32.add(U32.add(p, 1), sa)), sb => Cg.IF{0, U32.add(U32.add(1, sa), sb)})))
+    case Bk.Term.Let{_, +x, +y}:
+      Cg.ifind.hit(Cg.teq(g, t), p, _ => Cg.ifind.after(Cg.ifind(g, x, U32.add(p, 1)), +sa =>
+        Cg.ifind.after(Cg.ifind(g, y, U32.add(U32.add(p, 1), sa)), sb => Cg.IF{0, U32.add(U32.add(1, sa), sb)})))
+    case Bk.Term.Typ{+x}:
+      Cg.ifind.hit(Cg.teq(g, t), p, _ => Cg.ifind.after(Cg.ifind(g, x, U32.add(p, 1)), sa => Cg.IF{0, U32.add(1, sa)}))
+    case Bk.Term.Min{+x, +y}:
+      Cg.ifind.hit(Cg.teq(g, t), p, _ => Cg.ifind.after(Cg.ifind(g, x, U32.add(p, 1)), +sa =>
+        Cg.ifind.after(Cg.ifind(g, y, U32.add(U32.add(p, 1), sa)), sb => Cg.IF{0, U32.add(U32.add(1, sa), sb)})))
+    case Bk.Term.All{_, +x, +y}:
+      Cg.ifind.hit(Cg.teq(g, t), p, _ => Cg.ifind.after(Cg.ifind(g, x, U32.add(p, 1)), +sa =>
+        Cg.ifind.after(Cg.ifind(g, y, U32.add(U32.add(p, 1), sa)), sb => Cg.IF{0, U32.add(U32.add(1, sa), sb)})))
+    case Bk.Term.Lam{_, +x}:
+      Cg.ifind.hit(Cg.teq(g, t), p, _ => Cg.ifind.after(Cg.ifind(g, x, U32.add(p, 1)), sa => Cg.IF{0, U32.add(1, sa)}))
+    case Bk.Term.App{_, +x, +y}:
+      Cg.ifind.hit(Cg.teq(g, t), p, _ => Cg.ifind.after(Cg.ifind(g, x, U32.add(p, 1)), +sa =>
+        Cg.ifind.after(Cg.ifind(g, y, U32.add(U32.add(p, 1), sa)), sb => Cg.IF{0, U32.add(U32.add(1, sa), sb)})))
+    case Bk.Term.Sig{_, +x, +y}:
+      Cg.ifind.hit(Cg.teq(g, t), p, _ => Cg.ifind.after(Cg.ifind(g, x, U32.add(p, 1)), +sa =>
+        Cg.ifind.after(Cg.ifind(g, y, U32.add(U32.add(p, 1), sa)), sb => Cg.IF{0, U32.add(U32.add(1, sa), sb)})))
+    case Bk.Term.Tup{_, +x, +y}:
+      Cg.ifind.hit(Cg.teq(g, t), p, _ =>
+        Cg.ifind.tup(Cg.isz.fold(Mc.Img.fold(t)), p, _ => Cg.ifind.after(Cg.ifind(g, x, U32.add(p, 1)), +sa =>
+          Cg.ifind.after(Cg.ifind(g, y, U32.add(U32.add(p, 1), sa)), sb => Cg.IF{0, U32.add(U32.add(1, sa), sb)}))))
+    case Bk.Term.Prj{+x}:
+      Cg.ifind.hit(Cg.teq(g, t), p, _ => Cg.ifind.after(Cg.ifind(g, x, U32.add(p, 1)), sa => Cg.IF{0, U32.add(1, sa)}))
+    case Bk.Term.Mat{_, +x, +y}:
+      Cg.ifind.hit(Cg.teq(g, t), p, _ => Cg.ifind.after(Cg.ifind(g, x, U32.add(p, 2)), +sa =>
+        Cg.ifind.after(Cg.ifind(g, y, U32.add(U32.add(p, 2), sa)), sb => Cg.IF{0, U32.add(U32.add(2, sa), sb)})))
+    case Bk.Term.Eql{+x, +y, +z}:
+      Cg.ifind.hit(Cg.teq(g, t), p, _ => Cg.ifind.after(Cg.ifind(g, x, U32.add(p, 1)), +sa =>
+        Cg.ifind.after(Cg.ifind(g, y, U32.add(U32.add(p, 2), sa)), +sb =>
+          Cg.ifind.after(Cg.ifind(g, z, U32.add(U32.add(U32.add(p, 2), sa), sb)), sc =>
+            Cg.IF{0, U32.add(U32.add(U32.add(2, sa), sb), sc)}))))
+    case Bk.Term.Rwt{+x, +y, +z}:
+      Cg.ifind.hit(Cg.teq(g, t), p, _ => Cg.ifind.after(Cg.ifind(g, x, U32.add(p, 1)), +sa =>
+        Cg.ifind.after(Cg.ifind(g, y, U32.add(U32.add(p, 2), sa)), +sb =>
+          Cg.ifind.after(Cg.ifind(g, z, U32.add(U32.add(U32.add(p, 2), sa), sb)), sc =>
+            Cg.IF{0, U32.add(U32.add(U32.add(2, sa), sb), sc)}))))
+    case _:
+      Cg.ifind.hit(Cg.teq(g, t), p, _ => Cg.IF{0, 1})
+
+def Cg.IF.found(r: Cg.IF) -> U32:
+  match r:
+    case Cg.IF{f, _}:
+      f
+
+def Cg.img.cell.if(closed: Bool, +ctx: Cg.Ctx, +t: Bk.Term) -> U32:
+  match closed:
+    case True{}:
+      Cg.IF.found(Cg.ifind(t, Cg.ctx.body(ctx), Cg.ctx.at(ctx)))
+    case False{}:
+      0
+
+def Cg.img.cell(+ctx: Cg.Ctx, +t: Bk.Term) -> U32:
+  Cg.img.cell.if(Cg.closed(t, 0n), ctx, t)
+
 def Cg.expr.q0_arg(
   t: Bk.Term, +ctx: Cg.Ctx, +env: List<&2, Nat>, +owned: List<&2, Nat>, +r: Nat, +nr1: Nat
 ) -> Maybe<&2, Cg.Out>:
@@ -1351,8 +1600,11 @@ def Cg.expr.q0_arg(
       Mc.Img.maybe_if(Cg.Out, U32.is_ne(rat, 0),
         _ => Some{Cg.Out{Mc.M.set(r, Mc.M.c(rat)), Cg.nat_max(nr1, 1n+r), 0, False{}, False{}, False{}, False{}}},
         _ => None{})
-    case _:
-      Some{Cg.Out{Mc.M.set(r, Mc.M.c(Mc.I.nil())), Cg.nat_max(nr1, 1n+r), 0, False{}, False{}, False{}, False{}}}
+    case other:
+      +pos = Cg.img.cell(ctx, other)
+      Mc.Img.maybe_if(Cg.Out, U32.is_ne(pos, 0),
+        _ => Some{Cg.Out{Mc.M.set(r, Mc.M.c(pos)), Cg.nat_max(nr1, 1n+r), 0, False{}, False{}, False{}, False{}}},
+        _ => None{})
 
 def Cg.expr(
   +fuel: Nat, +ctx: Cg.Ctx, +env: List<&2, Nat>, +owned: List<&2, Nat>, +nr: Nat, +task: Cg.ETask
@@ -1955,12 +2207,14 @@ def Cg.wrap_body(+k: Nat, uses_loop: Bool, body: Cr.Cir.Stmt) -> Cr.Cir.Stmt:
         Mc.M.set(Cg.r.st(k), Mc.M.c(0)),
         Mc.M.set(Cg.r.loop(k), Mc.M.c(0)),
         Mc.M.set(Cg.r.hole(k), Mc.M.c(0)),
+        Mc.M.set(Cg.r.bad(k), Mc.M.c(0)),
         body])
     case True{}:
       Mc.M.do([
         Mc.M.set(Cg.r.cont(k), Mc.M.c(1)),
         Mc.M.set(Cg.r.loop(k), Mc.M.c(0)),
         Mc.M.set(Cg.r.hole(k), Mc.M.c(0)),
+        Mc.M.set(Cg.r.bad(k), Mc.M.c(0)),
         Mc.M.while(Mc.M.ne(Mc.M.g(Cg.r.cont(k)), Mc.M.c(0)), Mc.M.do([
           Mc.M.set(Cg.r.st(k), Mc.M.c(0)),
           body]))])
@@ -2068,7 +2322,7 @@ def Cg.compile_def.built(
     case Some{Cg.Out{body, +mr, +dp, _, +ue, +ul, +hnt}}:
       +wrapped = Cg.wrap_body(ar, ul, body)
       +bud1 = Cg.spend.stmt(wrapped, Cg.spend.nat(15n, bud))
-      +fn : Cr.Cir.Func = Cr.Cir.Func{ar, Cg.nat_max(mr, Cg.r.first(ar)),
+      +fn : Cr.Cir.Func = Cr.Cir.Func{1n+ar, Cg.nat_max(mr, Cg.r.first(ar)),
         wrapped,
         [Mc.M.g(Cg.r.st(ar)), Mc.M.g(Cg.r.res(ar))], [0, 0]}
       +info = Cg.pack_info(cid, ar, qm, dp, Bool.not(ue), hnt)
@@ -2082,7 +2336,7 @@ def Cg.compile_def.sig(
   match sr:
     case Cg.SigRes.ok{+ar, +qm}:
       +smeta = Cg.pack_meta(cid, ar, qm)
-      +ctx : Cg.Ctx = Cg.Ctx{k, at, smeta, ar, qm, ids, refs, rc, meta, consts, cg}
+      +ctx : Cg.Ctx = Cg.Ctx{k, at, smeta, ar, qm, ids, refs, rc, meta, consts, cg, v}
       Cg.compile_def.built(
         Cg.tres.out(Cg.tree(512n, ctx, Nil{}, Nil{}, Nil{}, 0n, Cg.r.first(ar), Cg.TTask.tree{v})),
         k, ar, qm, smeta, cid, bud, seen, cg, meta, funcs)
@@ -2140,7 +2394,7 @@ def Cg.dispatch_cases(fs: List<&2, Cg.Compiled>, +fn_idx: U32) -> List<&2, Cr.Ci
     case Nil{}:
       Nil{}
     case Con{Cg.Compiled{_, ar}, rest}:
-      Con{Mc.M.fn_call(fn_idx, Cg.dispatch_args(ar), [5n, 6n], True{}),
+      Con{Mc.M.fn_call(fn_idx, List.append(&2, Cr.Cir.Expr, Cg.dispatch_args(ar), [Mc.M.g(5n)]), [6n, 7n], True{}),
         Cg.dispatch_cases(rest, U32.inc(fn_idx))}
 
 def Cg.extract_funcs(fs: List<&2, Cg.Compiled>) -> List<&2, Cr.Cir.Func>:
@@ -2155,9 +2409,9 @@ def Cg.make_dispatch(fs: List<&2, Cg.Compiled>) -> Cr.Cir.Func:
     case Nil{}:
       Mc.Fn.cg_dispatch.empty()
     case _:
-      Cr.Cir.Func{5n, 7n,
-        Mc.M.switch(Mc.M.sub(Mc.M.g(0n), Mc.M.c(1)), Cg.dispatch_cases(fs, 9), Mc.M.set(5n, Mc.M.c(4))),
-        [Mc.M.g(5n), Mc.M.g(6n)], [0, 0]}
+      Cr.Cir.Func{6n, 8n,
+        Mc.M.switch(Mc.M.sub(Mc.M.g(0n), Mc.M.c(1)), Cg.dispatch_cases(fs, 9), Mc.M.set(6n, Mc.M.c(4))),
+        [Mc.M.g(6n), Mc.M.g(7n)], [0, 0]}
 
 def Cg.compile.done(
   ds: List<&2, Bk.Def>, es: List<&2, Mc.Img.Def>, +ids: Mc.Img.Trie, +refs: Mc.Img.Trie, res: Cg.LoopAcc

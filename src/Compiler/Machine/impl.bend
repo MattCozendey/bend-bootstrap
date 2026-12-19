@@ -320,7 +320,7 @@ def R.t4() -> Nat:
   54n
 
 def Mach.regs() -> Nat:
-  55n
+  57n
 
 # PROTOTYPE: the stop flag of Fn.eval, and the native depth of the nested evals
 def R.stop() -> Nat:
@@ -329,8 +329,13 @@ def R.stop() -> Nat:
 def Mach.depth.max() -> U32:
   2000
 
+# the native depth: how many compiled calls and evals the engine's call stack
+# holds below this round (0 in the run's own machine)
+def R.depth() -> Nat:
+  56n
+
 def M.depth() -> Cr.Cir.Expr:
-  Cr.Cir.Expr.field{0n, Cr.Cir.Expr.const{0}}
+  Cr.Cir.Expr.get{R.depth()}
 
 
 # the tags of the formers, in the kernel's order
@@ -1185,7 +1190,7 @@ def Fn.walk() -> Cr.Cir.Func:
 
 # default empty codegen dispatcher (always returns status=4 bailout)
 def Fn.cg_dispatch.empty() -> Cr.Cir.Func:
-  Cr.Cir.Func{5n, 7n, M.set(5n, M.c(4)), [M.g(5n), M.g(6n)], [0, 0]}
+  Cr.Cir.Func{6n, 8n, M.set(6n, M.c(4)), [M.g(6n), M.g(7n)], [0, 0]}
 
 
 # register r gets the copy of the term in register src, via WASM helper FN.copy
@@ -1660,7 +1665,7 @@ def M.redex() -> Cr.Cir.Stmt:
           M.set(R.wt(), M.f(2n, M.g(R.wh()))),
           M.dec(R.y()),
           M.dec(R.x()),
-          M.fn_call(FN.cg_dispatch(), [M.g(R.t1()), M.g(R.cs()), M.g(R.csrc()), M.g(R.cnew()), M.g(R.cj())],
+          M.fn_call(FN.cg_dispatch(), [M.g(R.t1()), M.g(R.cs()), M.g(R.csrc()), M.g(R.cnew()), M.g(R.cj()), M.depth()],
             [R.wok(), R.n()], True{}),
           M.switch(M.sub(M.g(R.wok()), M.c(1)), [
             # 1: VALUE
@@ -2117,12 +2122,12 @@ def Mach.code() -> Cr.Cir.Stmt:
 # Callable machine (PROTOTYPE)
 # ----------------------------
 #
-# Fn.eval(term) -> (status, value): the machine's rounds as a helper function,
-# on its own stack of frames (sp = 0), until the focus is a value with no frame
-# left. A halt of the rounds sets the register R.stop instead (a halt traps in
-# a helper function), and every statement after it in its round is skipped:
-# the status is then 3 (stuck). The native depth, field 0 of cell 0, counts
-# the nested evals; at Mach.depth.max the machine no longer dispatches to
+# Fn.eval(term, depth) -> (status, value): the machine's rounds as a helper
+# function, on its own stack of frames (sp = 0), until the focus is a value
+# with no frame left. A halt or an emit of the rounds sets the register R.stop
+# instead (both trap in a helper function), and every statement after it in
+# its round is skipped: the status is then 3 (stuck). depth is the native
+# depth (R.depth); at Mach.depth.max the machine no longer dispatches to
 # compiled functions, so the engine's call stack stays bounded.
 
 def M.has_halt(s: Cr.Cir.Stmt) -> Bool:
@@ -2174,15 +2179,14 @@ def M.unhalt(s: Cr.Cir.Stmt) -> Cr.Cir.Stmt:
       other
 
 def Fn.eval() -> Cr.Cir.Func:
-  Cr.Cir.Func{1n, 56n,
+  Cr.Cir.Func{2n, 57n,
     M.do([
+      M.set(R.depth(), M.g(R.mode())),
       M.set(R.mode(), M.c(0)),
       M.set(R.sp(), M.c(0)),
       M.set(R.stop(), M.c(0)),
-      M.st(0n, M.c(0), M.add(M.depth(), M.c(1))),
       M.while(M.and(M.not(M.g(R.stop())), M.not(M.and(M.eq(M.g(R.mode()), M.c(1)), M.eq(M.g(R.sp()), M.c(0))))),
-        M.unhalt(Mach.round())),
-      M.st(0n, M.c(0), M.sub(M.depth(), M.c(1)))]),
+        M.unhalt(Mach.round()))]),
     [M.pick(M.g(R.stop()), M.c(3), M.c(1)), M.g(R.focus())], [0, 0]}
 
 def Mach.funcs.core() -> List<&2, Cr.Cir.Func>:
