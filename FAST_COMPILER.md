@@ -114,6 +114,12 @@ The synthetic workload uses `User/FamilyFFFF/FunctionNNNNNN` with zero-padded de
 
 The [native laws](src/Compiler/Fast/Native/spec.bend) establish the two-load read, replacement and immediate visibility through another prepared reference to the same slot. The bounds and separation assumptions belong to the caller.
 
+### Optional retrieval profiling
+
+Run `bun tools/fast-compiler/flamegraph.ts INPUT OUTPUT.html` with Node on PATH. Choose a new output name. The tool produces a standalone, zoomable flamegraph and a raw `OUTPUT.html.cpuprofile` for DevTools. Both benchmark commands use the same Wasm assembler. Only the profiling command starts the Node sampler. It copies the staged input into a private instance and removes the temporary files on exit.
+
+The chart counts V8 samples inside repeated retrieval cycles. Each cycle builds the index, looks up each name once, reads prepared sites, edits a subset and replaces rows. Frame width depends on that mix, engine inlining and the machine. The raw profile includes startup. Use the ordinary benchmark for timing. When the incremental parser exists, sample it under the same host and keep invalidation reasons in an optional host trace.
+
 ### Retrieval proof boundary
 
 The [retrieval laws](src/Compiler/Fast/Retrieval/spec.bend) quantify over an immutable body arena, a starting order of arena entries, a sequence of inserts, replacements and deletes, and a query. The proof evaluates the generated lookup in the Wasm semantics. It checks that each live spelling owns its handle and consumes the corresponding row and shadow links in order. It also checks that the requested handle has no surplus binding. A failed probe cannot certify a miss.
@@ -122,7 +128,7 @@ For a certified image, the decoded native result agrees with ordered Book lookup
 
 The list-based certificate audit can take quadratic work. It stays out of generated code. The [writer laws](src/Compiler/Fast/Writer/spec.bend) give a second route to the same lookup result without auditing the final image. Start with an empty row and history for the query. Insert the source entries in reverse order, then apply edits in order. Each batch must write the right words for its handle and leave every surviving history link untouched. A popped link can be reused immediately. Both the trace and the proof of separation exist only in the proof.
 
-The [native edit proofs](src/Compiler/Fast/Writer/paths.bend) give the exact stores for each branch of the generated Wasm body, including the free list and the two refusal paths. They assume the branch conditions and memory bounds. To close the gap, prove that the allocator keeps live slots separate, that lookup resolves each spelling correctly across collisions, and that the build loop produces the required batches and prepared sites. Re-establish these properties at each rebuild. Measure publication cost for concurrent readers separately.
+The [native edit proofs](src/Compiler/Fast/Writer/paths.bend) give the exact stores for each branch of the generated Wasm body, including the free list and the two refusal paths. They assume the branch conditions and memory bounds. The [geometry proof](src/Compiler/Fast/Writer/geometry.bend) establishes disjoint four-byte words for aligned offsets in the eight index columns at each supported stride. The [ownership proof](src/Compiler/Fast/Writer/ownership.bend) connects the free list to the edited live chain under the layout invariant. The remaining work includes establishing the global ownership invariant from initialization across all handles, proving lookup across collisions and proving that the build loop produces the required batches and prepared sites. Re-establish these properties at each rebuild. Measure publication cost for concurrent readers separately.
 
 Run `bun tools/fast-compiler/wasm.ts src/main.wasm` for an isolated Wasm comparison that includes setup. The benchmark compiles the retrieval routines with the supplied binary and measures one repeated spelling. On Bun 1.4.5, with 128 definitions and 255 reads, the medians were 27.24 ms for repeated indexed spelling lookup, 40.63 ms for building the whole dense view and reading its handle, 9.62 ms for building the index and resolving once, and 0.48 ms for one early-exit scan followed by reuse. This favors resolving a single cold demand once. Measure many distinct demands and edits before setting a crossover. These results say nothing about whole-compiler speed.
 
@@ -186,6 +192,10 @@ In both samples the second traversal already repays resolution. Fuse the first l
 Resolve Program.name.main() using first-binding lookup. Give the winner worklist position zero. The sampled executable Book places main at position 953 of 966, counting from one. A missing entry can decline the fast case. Inserting or deleting a shadowing definition of main invalidates the cached root and its reachable set.
 
 The [bootstrap pruner](src/Book/Prune.lean) already follows body references from main and checks closure before dropping definitions. Expect little benefit from repeating that traversal on the pruned compiler. On ordinary Books, index names once and defer body analysis, specialization and emission until reachable. Reuse the pruning argument where applicable. Reachability alone cannot justify identical output bytes when layout or compilation budgets change.
+
+### Optimization budget
+
+Introduce compiler fuel when the first optional rewrite pass can revisit its own output. Stop at a fixed point or a deterministic work limit. Charge batches of actual work, including failed matches and newly created nodes. Bound code size separately. Preserve the last proven-equivalent representation on exhaustion. Keep runtime execution fuel and the dictionary probe limit independent. A prepared read stays two loads. Include any budget affecting emitted bytes in artifact identity.
 
 ### Incremental boundary
 
