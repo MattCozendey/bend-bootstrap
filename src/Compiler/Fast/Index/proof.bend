@@ -16,6 +16,7 @@ import ../Dense/impl.bend as H
 type Router is Data:
   Router.hashed{dir: D.Directory}
   Router.dense{pool: P.Pool}
+  Router.exact{key: List<&2, Word(8n)>}
 
 def route(r: Router, k: List<&2, Word(8n)>) -> List<&2, Bool>:
   match r:
@@ -23,6 +24,8 @@ def route(r: Router, k: List<&2, Word(8n)>) -> List<&2, Bool>:
       D.route(d, k)
     case Router.dense{p}:
       H.route(P.Pool.id(p, k))
+    case Router.exact{key}:
+      [Sd.Name.is_eq(k, key)]
 
 # Project the ordered Book onto the path of one query. The directory is
 # arbitrary throughout the proof. No assumption about hash quality is needed.
