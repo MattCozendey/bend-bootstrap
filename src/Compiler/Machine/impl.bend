@@ -153,8 +153,11 @@ def FN.clear() -> U32:
 def FN.fill() -> U32:
   8
 
-def FN.cg_dispatch() -> U32:
+def FN.eval() -> U32:
   9
+
+def FN.cg_dispatch() -> U32:
+  10
 
 # the helper function of the compiled def with id cid (1 up)
 def FN.cg(+cid: U32) -> U32:
@@ -328,7 +331,25 @@ def R.t4() -> Nat:
   54n
 
 def Mach.regs() -> Nat:
+  56n
+
+# the stop flag of Fn.eval
+def R.stop() -> Nat:
   55n
+
+# the native depth: how many nested evals the engine's call stack holds. It is
+# field 1 of image cell 1, which no read of the image looks at
+def Mach.depth.max() -> U32:
+  2000
+
+def M.depth() -> Cr.Cir.Expr:
+  Cr.Cir.Expr.field{1n, Cr.Cir.Expr.const{1}}
+
+def M.depth.add(+d: U32) -> Cr.Cir.Stmt:
+  Cr.Cir.Stmt.store{1n, Cr.Cir.Expr.const{1}, Cr.Cir.Expr.op{Cr.Cir.Op.add{}, M.depth(), Cr.Cir.Expr.const{d}}}
+
+def M.depth.sub() -> Cr.Cir.Stmt:
+  Cr.Cir.Stmt.store{1n, Cr.Cir.Expr.const{1}, Cr.Cir.Expr.op{Cr.Cir.Op.sub{}, M.depth(), Cr.Cir.Expr.const{1}}}
 
 # the tags of the formers, in the kernel's order
 
@@ -1211,11 +1232,6 @@ def Fn.fill() -> Cr.Cir.Func:
         M.chain.clear(M.g(2n), M.g(1n), M.g(0n)))]),
     [M.g(1n)], [0]}
 
-def Mach.funcs.core() -> List<&2, Cr.Cir.Func>:
-  [Fn.dec(), Fn.release_all(), Fn.copy(), Fn.unpack_pair(), Fn.walk(), Fn.free_cascade(), Fn.copy_slow(), Fn.clear(), Fn.fill()]
-
-def Mach.funcs() -> List<&2, Cr.Cir.Func>:
-  List.append(&2, Cr.Cir.Func, Mach.funcs.core(), [Fn.cg_dispatch.empty()])
 
 # register r gets the copy of the term in register src, via WASM helper FN.copy
 def M.copy(+r: Nat, +src: Nat) -> Cr.Cir.Stmt:
@@ -1679,7 +1695,7 @@ def M.redex() -> Cr.Cir.Stmt:
       M.when(M.eq(M.tag(M.g(R.wh())), M.c(T.ref())), M.do([
         M.set(R.cm(), M.f(3n, M.g(R.wh()))),
         M.set(R.t1(), M.and(M.shr(M.g(R.cm()), M.c(8)), M.c(8191))),
-        M.when(M.and(M.ne(M.g(R.t1()), M.c(0)),
+        M.when(M.and(M.and(M.ne(M.g(R.t1()), M.c(0)), M.lt(M.depth(), M.c(Mach.depth.max()))),
           M.and(M.eq(M.g(R.cd()), M.and(M.shr(M.g(R.cm()), M.c(21)), M.c(7))),
             M.eq(M.g(R.ck()), M.and(M.shr(M.g(R.cm()), M.c(24)), M.c(63))))), M.do([
           M.inc(R.cs()),
@@ -2142,6 +2158,80 @@ def Mach.code() -> Cr.Cir.Stmt:
     M.input(),
     M.set(R.mode(), M.c(0)),
     M.while(M.c(1), Mach.round())])
+
+# Callable machine
+# ----------------
+#
+# Fn.eval(term) -> (status, value): the machine's rounds as a helper function,
+# on its own stack of frames (sp = 0), until the focus is a value with no frame
+# left. A halt or an emit of the rounds sets the register R.stop instead, and
+# every statement after it in its round is skipped: the status is then 3.
+
+def M.has_halt(s: Cr.Cir.Stmt) -> Bool:
+  match s:
+    case Cr.Cir.Stmt.halt{_}:
+      True{}
+    case Cr.Cir.Stmt.emit{_}:
+      True{}
+    case Cr.Cir.Stmt.seq{a, b}:
+      M.has_halt(a) || M.has_halt(b)
+    case Cr.Cir.Stmt.if{_, t, e}:
+      M.has_halt(t) || M.has_halt(e)
+    case Cr.Cir.Stmt.while{_, b}:
+      M.has_halt(b)
+    case Cr.Cir.Stmt.arm{i, b, _}:
+      M.has_halt(i) || M.has_halt(b)
+    case Cr.Cir.Stmt.switch_end{i, o}:
+      M.has_halt(i) || M.has_halt(o)
+    case _:
+      False{}
+
+def M.guard(s: Cr.Cir.Stmt) -> Cr.Cir.Stmt:
+  M.if(M.not(M.g(R.stop())), s, M.nop())
+
+def M.unhalt.seq(h: Bool, a: Cr.Cir.Stmt, b: Cr.Cir.Stmt, ua: Unit -> Cr.Cir.Stmt) -> Cr.Cir.Stmt:
+  match h:
+    case True{}:
+      Cr.Cir.Stmt.seq{ua(Unit{}), M.guard(b)}
+    case False{}:
+      Cr.Cir.Stmt.seq{a, b}
+
+def M.unhalt(s: Cr.Cir.Stmt) -> Cr.Cir.Stmt:
+  match s:
+    case Cr.Cir.Stmt.halt{_}:
+      M.set(R.stop(), M.c(1))
+    case Cr.Cir.Stmt.emit{_}:
+      M.set(R.stop(), M.c(1))
+    case Cr.Cir.Stmt.seq{+a, b}:
+      M.unhalt.seq(M.has_halt(a), a, M.unhalt(b), _ => M.unhalt(a))
+    case Cr.Cir.Stmt.if{c, t, e}:
+      Cr.Cir.Stmt.if{c, M.unhalt(t), M.unhalt(e)}
+    case Cr.Cir.Stmt.while{c, b}:
+      Cr.Cir.Stmt.while{M.and(c, M.not(M.g(R.stop()))), M.unhalt(b)}
+    case Cr.Cir.Stmt.arm{i, b, n}:
+      Cr.Cir.Stmt.arm{M.unhalt(i), M.unhalt(b), n}
+    case Cr.Cir.Stmt.switch_end{i, o}:
+      Cr.Cir.Stmt.switch_end{M.unhalt(i), M.guard(M.unhalt(o))}
+    case other:
+      other
+
+def Fn.eval() -> Cr.Cir.Func:
+  Cr.Cir.Func{1n, 56n,
+    M.do([
+      M.set(R.mode(), M.c(0)),
+      M.set(R.sp(), M.c(0)),
+      M.set(R.stop(), M.c(0)),
+      M.depth.add(1),
+      M.while(M.and(M.not(M.g(R.stop())), M.not(M.and(M.eq(M.g(R.mode()), M.c(1)), M.eq(M.g(R.sp()), M.c(0))))),
+        M.unhalt(Mach.round())),
+      M.depth.sub()]),
+    [M.pick(M.g(R.stop()), M.c(3), M.c(1)), M.g(R.focus())], [0, 0]}
+
+def Mach.funcs.core() -> List<&2, Cr.Cir.Func>:
+  [Fn.dec(), Fn.release_all(), Fn.copy(), Fn.unpack_pair(), Fn.walk(), Fn.free_cascade(), Fn.copy_slow(), Fn.clear(), Fn.fill(), Fn.eval()]
+
+def Mach.funcs() -> List<&2, Cr.Cir.Func>:
+  List.append(&2, Cr.Cir.Func, Mach.funcs.core(), [Fn.cg_dispatch.empty()])
 
 # Image
 # -----
