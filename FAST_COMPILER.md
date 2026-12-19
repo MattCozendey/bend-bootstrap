@@ -369,3 +369,14 @@ A stage costing 10% of the baseline can deliver at most about 1.11× overall by 
 4. Expand direct execution by recursive group. Introduce native storage operations, closures and general calls as their behavior and space usage are established.
 5. Reuse immutable artifacts across requests. Add worker scheduling where measured costs justify it.
 6. Remove the reference branch only after all cases are covered, the unchanged laws pass, the trusted binary self-hosts within the target, and measurements justify replacement. Retain the historical baseline for comparison.
+
+## Fast-only Wasm instructions
+
+[Target](src/Wasm/target.bend) selects the execution model. Baseline always uses the original i32 model. Fast tries the baseline decoder first and calls [Extended](src/Wasm/extended.bend) only on a decoding miss. [Preservation](src/Wasm/preserves.bend) proves that every supported original execution gives the same outcome on either target, at the same fuel and with the same memory growth decisions. This applies to the original compiler by its in-subset law. The distributed compiler still emits baseline instructions.
+
+The fast model adds 24 instructions for operand-stack temporaries. Addresses, locals, function signatures and block interfaces remain i32.
+
+- Integer operations include i64 constants, loads, stores, eqz, eq, ne, add, sub, and, or, xor, shl, shr_u, i32.wrap_i64 and i64.extend_i32_u.
+- SIMD operations include v128 constants, loads, stores, and, or, xor, plus i8x16.splat, i8x16.eq and i8x16.bitmask. These can compare sixteen bytes and extract a candidate mask. There is no scalar i128 or floating-point support.
+
+Run `bun src/Wasm/tests/limbs.ts WORK` for arithmetic and immediate decoding. Run `bun src/Wasm/tests/wide.ts WORK` to compare native modules with both targets. Append `--spec` inside the pinned OCaml environment for the reference interpreter. The kernel checks the preservation theorem. The opcode semantics are tested against engines, as in the baseline model.

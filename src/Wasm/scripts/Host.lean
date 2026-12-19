@@ -22,6 +22,8 @@ import Shared.Script
 -- 2^16 pages and no answers. Then the job writes to the output the outcome of
 -- Wasm.run on the module and the input, with 2^22 steps, on that engine: its
 -- name (Wasm.Outcome), and for a result, a second line of its bytes in hex.
+-- With the book of target.bend, the last two fields select the target
+-- (baseline or fast) and the instruction budget.
 
 open Quan Term
 
@@ -33,7 +35,7 @@ def outcome : Term → String × Option (List UInt8)
   | _ => ("stuck", none)
 where
   outcomeName (k : String) : String :=
-    (Script.unprefixName ["Wasm_2f_impl_3a_Wasm.Outcome."] k).replace "__" "_"
+    (Script.unprefixName ["Wasm_2f_impl_3a_Wasm.Outcome.", "impl_3a_Wasm.Outcome."] k).replace "__" "_"
 
 def hex (bs : List UInt8) : String :=
   String.join (bs.map fun b => String.ofList ((Nat.toDigits 16 (b.toNat + 256)).drop 1))
@@ -44,17 +46,22 @@ def fuel : Term := (List.range 22).foldl (fun t _ => App Q1 (Ref "Nat.double") t
 
 -- the engine of m pages and the answers gs ('0' refuses a grow, '1' grants
 -- it); past them, it grants each grow within the pages
-def engine (m : Nat) (gs : String) : Term :=
-  ctor "Wasm_2f_impl_3a_Wasm.Engine"
+def engine (pfx : String) (m : Nat) (gs : String) : Term :=
+  ctor (pfx ++ "Wasm.Engine")
     [ctor "U32" [bits 32 m], list (gs.toList.map fun c => ctor (if c == '1' then "True" else "False") [])]
 
 def main' : IO Unit := do
   let B ← Script.book
   let some jobs ← Script.jobs | throw (IO.userError "JOBS is not set")
   for job in jobs do
-    let (module, input, out, pages, grows) ← match job with
-      | [module, input, out] => pure (module, input, out, 65536, "")
-      | [module, input, out, pages, grows] => pure (module, input, out, pages.toNat!, grows)
+    let original := App Q1 (Ref "Wasm_2f_impl_3a_Wasm.run") fuel
+    let (module, input, out, e, q, entry) ← match job with
+      | [m, i, o] => pure (m, i, o, engine "Wasm_2f_impl_3a_" 65536 "", Q1, original)
+      | [m, i, o, p, g] =>
+        if p == "fast" || p == "baseline" then
+          let selected := App Q1 (Ref "run") (ctor ("Target." ++ p) [])
+          pure (m, i, o, engine "impl_3a_" 65536 "", Q2, App Q1 selected (Form.nat g.toNat!))
+        else pure (m, i, o, engine "Wasm_2f_impl_3a_" p.toNat! g, Q1, original)
       | _ => throw (IO.userError s!"bad job {job}")
     let w ← if module.endsWith ".book" then do
         let p := (← IO.FS.readBinFile module).toList
@@ -64,7 +71,7 @@ def main' : IO Unit := do
         pure ws
       else pure (← IO.FS.readBinFile module).toList
     let i := (← IO.FS.readBinFile input).toList
-    let run := App Q1 (App Q1 (App Q1 (App Q1 (Ref "Wasm_2f_impl_3a_Wasm.run") fuel) (bytes w)) (bytes i)) (engine pages grows)
+    let run := App Q1 (App Q1 (App q entry (bytes w)) (bytes i)) e
     let (v, _) := steps B 40000000000 run 0
     let (name, bs) := outcome v
     IO.FS.writeFile out (name ++ "\n" ++ (bs.map hex).getD "" ++ "\n")
