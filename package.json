@@ -2,7 +2,7 @@
   "name": "bend-bootstrap",
   "type": "module",
   "private": true,
-  "packageManager": "bun@1.4.5",
+  "packageManager": "bun@1.5.0",
   "scripts": {
     "bend": "bun bend/bend2/main.ts",
     "synth": "bun tools/bend-synth/synth.ts",
@@ -13,9 +13,9 @@
     "typecheck": "bun check"
   },
   "devDependencies": {
-    "@types/bun": "1.4.5"
+    "@types/bun": "1.5.0"
   },
   "peerDependencies": {
-    "typescript": "7.0.2"
+    "typescript": "7.1.2"
   }
 }
