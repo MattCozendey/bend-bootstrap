@@ -21,7 +21,7 @@ type Func = { typeidx: number; locals: number; body: Code };
 type Library = {
   functions: (d: number, full: boolean) => { $: "None" } | { $: "Some"; value: List<Func> };
 };
-type Exports = {
+export type Exports = {
   memory: WebAssembly.Memory;
   build: (end: number) => number;
   find: (at: number, len: number, insert: number) => number;
@@ -31,7 +31,14 @@ type Exports = {
   probe: (end: number) => number;
 };
 
+type Epoch = {
+  bytes: Uint8Array<ArrayBuffer>; names: string[]; d: number; n: number; pages: number; end: number;
+  e: Exports; mem: Uint8Array<ArrayBuffer>; words: Uint32Array<ArrayBuffer>; full: boolean;
+};
+
 // constants
+
+export const SYMBOLS = ["find", "edit", "build", "read", "replace", "probe"];
 
 const OPS: Record<string, number> = {
   eq: 0x46, ne: 0x47, lt_u: 0x49, gt_u: 0x4b, le_u: 0x4d, ge_u: 0x4f,
@@ -85,7 +92,7 @@ const probe = (base: number) => [
   0x6a, 0x21, 1, 0x20, 0, 0x0d, 0, 11, 0x20, 1, 11,
 ];
 
-const instantiate = (g: Library, d: number, pages: number, full: boolean) => {
+const getBytes = (g: Library, d: number, pages: number, full: boolean) => {
   const bundle = g.functions(d, full);
   if (bundle.$ === "None") throw Error("Invalid column stride");
   const funcs: number[][] = [];
@@ -96,17 +103,16 @@ const instantiate = (g: Library, d: number, pages: number, full: boolean) => {
   }
   types.push(0);
   funcs.push([2, ...probe(10 * d)]);
-  const names = ["find", "edit", "build", "read", "replace", "probe"];
   const bytes = Uint8Array.from([
     0, 97, 115, 109, 1, 0, 0, 0,
     1, ...block([3, ...[1, 2, 3].flatMap(n => [0x60, n, ...Array<number>(n).fill(127), 1, 127])]),
     3, ...block([types.length, ...types]),
     5, ...block([1, 0, ...uleb(pages)]),
     7, ...block([7, ...block([...Buffer.from("memory")]), 2, 0,
-      ...names.flatMap((name, i) => [...block([...Buffer.from(name)]), 0, i])]),
+      ...SYMBOLS.flatMap((name, i) => [...block([...Buffer.from(name)]), 0, i])]),
     10, ...block([6, ...funcs.map(([n, ...xs]) => block([1, n!, 127, ...xs])).flat()]),
   ]);
-  return new WebAssembly.Instance(new WebAssembly.Module(bytes)).exports as Exports;
+  return bytes;
 };
 
 const report = (label: string, n: number, action: () => number) => {
@@ -120,13 +126,15 @@ const report = (label: string, n: number, action: () => number) => {
   console.log(label, samples[7]!.toFixed(6), "ms", (1e6 * samples[7]! / n).toFixed(2), "ns/key", checksum);
 };
 
-const measure = (g: Library, names: string[], failedMs?: number): void => {
+const getEpoch = (g: Library, names: string[], failedMs?: number): Epoch => {
   const n = names.length;
   const d = Math.max(32, 4 * 2 ** Math.ceil(Math.log2(n + 1)));
   const size = names.reduce((a, s) => a + Buffer.byteLength(s), 0);
   const pages = Math.ceil((11 * d + 2 * size) / 65536);
   if (!n || d > 2 ** 28 || 11 * d + 2 * size >= 2 ** 32) throw Error("Input outside private layout");
-  const e = instantiate(g, d, pages, failedMs !== undefined);
+  const full = failedMs !== undefined;
+  const bytes = getBytes(g, d, pages, full);
+  const e = new WebAssembly.Instance(new WebAssembly.Module(bytes)).exports as Exports;
   const mem = new Uint8Array(e.memory.buffer);
   const words = new Uint32Array(mem.buffer);
   let p = 11 * d;
@@ -139,6 +147,19 @@ const measure = (g: Library, names: string[], failedMs?: number): void => {
   words[10 * d / 4 + n] = p + size;
   mem.copyWithin(p, 11 * d, p);
   const end = 4 * n;
+  const t = performance.now();
+  const accepted = e.build(end);
+  const elapsed = performance.now() - t;
+  if (!accepted) {
+    if (failedMs !== undefined) throw Error("Build declined");
+    console.log("Sampled build declined after", elapsed, "ms. Retrying with complete spelling hash.");
+    return getEpoch(g, names, elapsed);
+  }
+  console.log("first build including failed attempts, excluding staging and instantiation", elapsed + (failedMs ?? 0), "ms");
+  return { bytes, names, d, n, pages, end, e, mem, words, full };
+};
+
+const measure = ({ names, d, n, pages, end, e, mem, words }: Epoch) => {
   const rebuild = () => {
     // Clear only roots and visible state. New allocations overwrite all payloads.
     mem.fill(0, 0, d + 4);
@@ -147,15 +168,6 @@ const measure = (g: Library, names: string[], failedMs?: number): void => {
     mem.fill(0, 4 * d, 6 * d);
     return e.build(end);
   };
-  const t = performance.now();
-  const accepted = e.build(end);
-  const elapsed = performance.now() - t;
-  if (!accepted) {
-    if (failedMs !== undefined) throw Error("Build declined");
-    console.log("Sampled build declined after", elapsed, "ms. Retrying with complete spelling hash.");
-    return measure(g, names, elapsed);
-  }
-  console.log("first build including failed attempts, excluding staging and instantiation", elapsed + (failedMs ?? 0), "ms");
   const first = new Map<string, number>();
   for (let i = n - 1; i >= 0; i--) first.set(names[i]!, i + 1);
   const ids = words.subarray(9 * d / 4, 9 * d / 4 + n);
@@ -199,18 +211,24 @@ const measure = (g: Library, names: string[], failedMs?: number): void => {
   console.log("read after replacements, expected", e.read(end), Math.imul(row, n));
 };
 
+export const getWorkload = async (input: string) => {
+  const text = readFileSync(input, "utf8");
+  const names = input.endsWith(".bendtt")
+    ? Array.from(text.matchAll(/^(?:opaque )?(\S+) : /gm), m => m[1]!)
+    : text.replace(/\r?\n$/, "").split(/\r?\n/);
+  const tmp = mkdtempSync(join(import.meta.dir, ".native-"));
+  try {
+    const js = join(tmp, "native.mjs");
+    run(getBend(join(import.meta.dir, "../../src/Compiler/Fast/Native/impl.bend"), js));
+    return getEpoch((await import(pathToFileURL(js).href)).default, names);
+  } finally {
+    rmSync(tmp, { recursive: true, force: true });
+  }
+};
+
 // side effects
 
-const [input] = getArgs("INPUT");
-const text = readFileSync(input, "utf8");
-const names = input.endsWith(".bendtt")
-  ? Array.from(text.matchAll(/^(?:opaque )?(\S+) : /gm), m => m[1]!)
-  : text.replace(/\r?\n$/, "").split(/\r?\n/);
-const tmp = mkdtempSync(join(import.meta.dir, ".native-"));
-try {
-  const js = join(tmp, "native.mjs");
-  run(getBend(join(import.meta.dir, "../../src/Compiler/Fast/Native/impl.bend"), js));
-  measure((await import(pathToFileURL(js).href)).default, names);
-} finally {
-  rmSync(tmp, { recursive: true, force: true });
+if (import.meta.main) {
+  const [input] = getArgs("INPUT");
+  measure(await getWorkload(input));
 }
