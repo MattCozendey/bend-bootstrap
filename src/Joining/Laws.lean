@@ -31,7 +31,7 @@ theorem data_value (h : Data t) : Value B t := by
   | rfl => exact .rfl
   | tup _ _ iha ihb => exact .tup iha ihb
 
-theorem typed_gives (hB : Trusted B) (cl : Book.Closed B) : Typed B [] (givesOf p i n) maybeList := by
+theorem typed_gives (hB : CompilerProof body B) (cl : Book.Closed B) : Typed B [] (givesOf p i n) maybeList := by
   have hT := hB.types
   have := Typed.ref (Γ := []) (σ := Var) (hB.get (d := «programVersion.Program.gives») (by simp [programVersion]))
   rw [sub_var] at this
@@ -40,7 +40,7 @@ theorem typed_gives (hB : Trusted B) (cl : Book.Closed B) : Typed B [] (givesOf 
     (typed_nat hT cl (n := n))
   simpa [Term.inst, Term.sub, Subst.one, Subst.up, Term.ren, givesOf, spine, maybeList, listBytes, word8] using this
 
-theorem law_no_wrong_result (hc : Book.check B = .ok ()) (hB : Trusted B)
+theorem law_no_wrong_result (hc : Book.check B = .ok ()) (hB : CompilerProof body B)
     (hr : Runs B (wasmOf f (compileOf p) i m gs) (resultOf o)) :
     ∃ n, Runs B (givesOf p i n) (Form.some (bytes o)) := by
   have hT := hB.types

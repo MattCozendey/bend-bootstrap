@@ -9,8 +9,8 @@
     "preflight": "bun tools/bend-synth/preflight.ts",
     "chkdefs": "sh -c 'ulimit -s 1953125; BUN_JSC_maxPerThreadStackUsage=2000000000 exec bun tools/bend-synth/chkdefs.ts \"$@\"' --",
     "bendcheck": "sh -c 'ulimit -s 1953125; BUN_JSC_maxPerThreadStackUsage=2000000000 exec bun bend/bend2/main.ts \"$@\" --check-only' --",
-    "compile": "bun src/Compiler/tests/host.ts src/fast.wasm",
-    "incremental": "bun src/Compiler/tests/host.ts src/incremental.wasm",
+    "compile": "bun src/Compiler/tests/host.ts src/main.wasm",
+    "incremental": "bun src/Compiler/tests/host.ts src/main.wasm --incremental",
     "selfhost": "bun src/selfhost.ts",
     "typecheck": "bun check"
   },

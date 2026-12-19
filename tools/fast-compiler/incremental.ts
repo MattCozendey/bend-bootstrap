@@ -13,11 +13,14 @@ function load(path: string | Buffer) {
   const wasm = new WebAssembly.Instance(mod).exports as {
     memory: WebAssembly.Memory; alloc(n: number): number; run(a: number, n: number): number;
   };
-  return (input: Buffer) => {
-    const a = wasm.alloc(input.length) >>> 0;
+  return (input: Buffer, incremental = false) => {
+    const size = input.length + Number(incremental);
+    const a = wasm.alloc(size) >>> 0;
     if (a === 0xffffffff) throw Error("alloc failed");
-    new Uint8Array(wasm.memory.buffer, a, input.length).set(input);
-    equal(wasm.run(a, input.length), 0);
+    const span = new Uint8Array(wasm.memory.buffer, a, size);
+    if (incremental) span[0] = 255;
+    span.set(input, Number(incremental));
+    equal(wasm.run(a, size), 0);
     const view = new DataView(wasm.memory.buffer);
     return Buffer.from(new Uint8Array(wasm.memory.buffer, view.getUint32(0, true), view.getUint32(4, true)));
   };
@@ -27,8 +30,9 @@ if (!e || !x) throw Error("expected empty.book and echo.book");
 const empty = readFileSync(e), echo = readFileSync(x);
 const n = Number(count), revisions = Number(rounds);
 if (![n, revisions].every(i => Number.isSafeInteger(i) && i > 0)) throw RangeError("positive counts required");
-const clean = load(join(REPO, "src/fast.wasm"));
-const session = load(join(REPO, "src/incremental.wasm"));
+const compiler = load(join(REPO, "src/main.wasm"));
+const clean = (book: Buffer) => compiler(book);
+const session = (trace: Buffer) => compiler(trace, true);
 const edit = (kind: Edit["kind"], definition: Buffer): Edit => ({ kind, definition });
 const batch = (fuel: number, ...edits: Edit[]): Batch => ({ fuel, edits });
 const main = (d: Buffer) => edit("replace", d);
@@ -65,8 +69,8 @@ for (const fuel of [undefined, 0, 1, 255]) {
   equal(load(got[0]!)(probe).length, 0);
 }
 console.log("Mixed publication ms, per-batch budgets | 0 | 1 | 255", ...mixedTimes);
-// Alternate fresh and incremental order on changing outputs. Reuse both
-// compiler instances, and keep transport construction out of both timings.
+// Alternate fresh and incremental order on changing outputs. Reuse one
+// compiler instance and keep transport construction out of both timings.
 const changing = encodeSession(books[0]!, mixed);
 const paired = [[], []] as [number[], number[]];
 for (let j = 0; j < 5; j++) {

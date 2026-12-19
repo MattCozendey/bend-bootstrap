@@ -1,33 +1,32 @@
 # Fast compiler plan
 
-The goal is fast compilation at scale under the [existing four laws](src/Compiler/spec.bend). Prioritize edit-to-result latency and throughput. Clean self-compilation is a secondary benchmark. The measurements below cover retrieval and one closed term shape. The raw specialization does not match the compiler’s own Book.
+The goal is fast compilation at scale under the [existing four laws](src/Compiler/spec.bend). Prioritize edit-to-result latency and throughput. Clean self-compilation is a secondary benchmark. The measurements below cover retrieval and one closed term shape. The compiler’s own Book takes the general path.
 
 ## Compile a serialized Book
 
-Run `bun run compile INPUT.book OUTPUT.wasm` to execute `src/fast.wasm` once. Supply the binary Book produced by [Write.lean](src/Book/scripts/Write.lean). A text `.bendtt` is input to the writer.
+Run `bun run compile INPUT.book OUTPUT.wasm` to execute `src/main.wasm` once. Supply the binary Book produced by [Write.lean](src/Book/scripts/Write.lean). A text `.bendtt` is input to the writer.
 
 Add `--profile` before the input to sample the same invocation under Bun. The host writes the compiled output, `OUTPUT.wasm.flamegraph.html` and `OUTPUT.wasm.cpuprofile`. Repeated profiles get numbered suffixes. The interactive chart shows CPU samples under the module’s run function. The raw profile includes host setup. Both exclude frontend and Book writing time. Helper names follow the current compiler’s function order. Other frames retain Wasm indices.
 
 Without the flag the host skips the profiler import and the sampling process. No counters, hooks or profiling branches are added to the compiler or its emitted module. Measure throughput without profiling.
 
-## Bend assembly and verification
+## Building and checking one module
 
-Run `bun run selfhost WORK` with a separate work directory. [selfhost.ts](src/selfhost.ts) builds three artifacts.
+Run `bun run selfhost WORK`. The [build](src/selfhost.ts) publishes only `src/main.wasm`. It has no imports and exports memory, alloc and run. Both commands below use the same binary.
 
-1. The interpreter checks the compiler Book, the trusted definitions and the four unchanged laws, then compiles its own pruned Book to `src/main.wasm`. This is the direct output covered by `trusted_binary`.
-2. The kernel separately checks [entry.bend](src/entry.bend). The core compiles this second Bend program to Wasm. It reads the core module, specializes the exported run body, and emits `src/fast.wasm`. This standalone module has no imports. The host still calls alloc, copies the Book, calls run and copies the output.
-3. The kernel checks [incremental.bend](src/incremental.bend) and the core builds the session compiler, `src/incremental.wasm`.
-4. Before publishing, [assemble.ts](tools/fast-compiler/assemble.ts) makes the linked compiler rebuild the core, assembly program and session compiler. Running the rebuilt assembly program on the rebuilt core must reproduce the linked compiler byte for byte. Compiling the compiler Book alone yields the core. The second step is part of the build.
+1. Export [main.bend](src/main.bend). The [bootstrap script](src/Joining/scripts/SelfHost.lean) checks the entire Book, the required definitions and four laws, the two route declarations and the decoder and fresh replay specification.
+2. The Bend main calls dispatch. The interpreter runs this exact checked Book on its own pruned serialization. The ordinary route proof connects that run to Compiler.compile.
+3. The candidate compiles that same `service.book`. Publication requires byte-for-byte equality with the interpreter result. No linker edits the result.
 
-The [entry generator](src/Compiler/Fast/Entry/install.bend) rejects tables with internal calls to run. It checks the template against the ordinary decoder once during assembly. At runtime one length comparison rejects differently sized inputs. The specialized shape is a 632-byte, single-definition Book for the [empty output program](src/Compiler/tests/progs/empty.bend). The generated code compares 158 little-endian words, masking only payload bytes ignored by the grammar. Names remain exact. On success it reuses the input span for 38 word stores and two byte stores and publishes the 154-byte module. No term tree, index or persistent cache is constructed. A caller retaining its Book must keep a separate copy. After an edit, refill the span before calling run again.
+[Unified](src/Joining/Unified.lean) proves the four compiler guarantees for ordinary outputs on pruned Books and relates session results to fresh replay. [Trusted](src/Joining/Trusted.lean) shares one proof across compiler bodies and entrypoints. The original statements keep their frozen snapshot. The current build pins the [current compile body](src/Joining/Generated/Current.lean) and checks the same law types. [SessionSpec](src/Joining/SessionSpec.lean) additionally pins the [decoder and replay definitions](src/Joining/Generated/Session.lean).
 
-[Loading](src/Compiler/Fast/Entry/load.bend) connects the encoder and decoder and proves validation is preserved under the compiler ABI, section bounds and addressable-local assumptions. [Execution](src/Compiler/Fast/Entry/binary.bend) covers the linked Wasm run given successful instantiation and the allocator span bounds. It accounts for allocation and dispatch fuel. A hit returns exactly Compiler.compile(input) or times out on short fuel. A miss resumes the core with its original memory and the remaining budget. These are separate Bend proofs. The Lean theorem about the interpreter product does not directly quantify over the post-link binary.
+The experimental [raw shortcut](src/entry.bend) rewrites Wasm after compilation. Its separate proofs assume conditions on instantiation and allocation. It is excluded from the distributed module. The current fast case executes after Book decoding.
 
 The entry has no iterative pass. The [edit reducer](src/Compiler/Fast/Optimize/spec.bend) separately guarantees lookup preservation at every budget and stability after a full pass. The ordinary compiler ABI accepts a complete Book per invocation. The session ABI publishes multiple revisions in one call.
 
 ## Incremental compilations
 
-`bun run incremental INPUT.session OUTPUT.frames` runs [incremental.bend](src/incremental.bend) compiled by the self-hosted compiler. The session module has the same alloc/run ABI and no imports. Both core and linked compilers must emit identical session modules. The original one-Book command remains available. Add `--profile` before the input for a flamegraph of the whole session. Sampling is off by default.
+`bun run incremental INPUT.session OUTPUT.frames` passes the session to the same compiler. Add `--profile` before the input to sample the whole session. The host prepends one byte, 0xff, to the file payload. Direct ABI users must prepend it themselves. Serialized Books from the writer begin with 0x0b and go directly to ordinary compilation.
 
 Use [session.ts](tools/fast-compiler/session.ts) to pack a base Book and ordered batches. The transport code does no name resolution, merging or compilation.
 
@@ -51,28 +50,25 @@ The [demand index](src/Compiler/Fast/Session/demand.bend) specializes the exact-
 
 ### Measuring incremental work
 
-Run `bun tools/fast-compiler/incremental.ts empty.book echo.book 8192 512` with the serialized [empty](src/Compiler/tests/progs/empty.bend) and [echo](src/Compiler/tests/progs/echo.bend) programs. The same resident Bun 1.4.5 instances handle all requests. Times include allocation, input and output copies, decoding, edits, compilation and framing. They exclude fixture construction, validation of the resulting bytes and module instantiation.
+Run `bun tools/fast-compiler/incremental.ts empty.book echo.book 8192 512` with the serialized [empty](src/Compiler/tests/progs/empty.bend) and [echo](src/Compiler/tests/progs/echo.bend) programs. One resident Bun 1.4.5 instance handles all requests. Times include allocation, input and output copies, decoding, edits, compilation and framing. They exclude fixture construction, validation of the resulting bytes and module instantiation.
 
-- With 8,192 unused helper definitions and a leading empty-output main, 512 distinct helper replacements took 115.69 ms for a whole session including the initial Book (median of seven, range 115.15–148.28 ms). Fresh compilation of the same 512 snapshots took 33.36 s in total. All output bytes matched. This 288× throughput gain applies to edits that leave the emitted program unchanged. The initial Book was 211,404 bytes and the complete request was 227,056 bytes.
-- A burst of 32 replacements to one binding followed by replacing main with echo forced journal replay. With 256 helpers, five-sample medians were 124.97 ms at fuel 0, 121.38 ms at 8, and 114.01 ms at 255. All three produced the same output.
-- The mixed test changes main, inserts and removes a shadowing binding, exercises hidden definitions, and checks every frame under four different budget policies. It also executes empty and echo against the same input. Over five paired runs of eight revisions, the median was 189.19 ms fresh and 243.49 ms incremental. Echo still requires full code generation and the session also frames every module.
+- With 8,192 unused helpers and a leading empty-output main, 512 helper replacements took 120.97 ms for the whole session including the base Book. Fresh compilation of all snapshots took 37.76 s. All bytes matched. The 312× gain applies to edits that leave the emitted program unchanged. The initial Book was 211,404 bytes and the complete request was 227,056 bytes.
+- A burst of 32 replacements followed by changing main to echo took 127.70, 130.22 and 118.16 ms at fuel 0, 8 and 255. The output was identical. These timings include concurrent build activity.
+- Eight mixed revisions including shadowing, deletion and changes to main took 191.79 ms fresh and 255.66 ms incremental. Echo still requires full code generation and the session frames each module.
 
 The next fast case is identity (`main(i) = i`). A direct Wasm module can return the original input span. The proof needs to cover exact argument evaluation, the exported ABI, allocator bounds, fuel and the original four compiler laws. Use alternating identity and empty revisions as the first changing-output performance test.
 
-## Measurements of the linked compiler
+## Ordinary compilation
 
-Run `bun tools/fast-compiler/entry.ts PREVIOUS.wasm src/main.wasm src/fast.wasm empty.book echo.book` with pruned Books. The benchmark rotates module order, discards three warmups and reports 21-sample medians. Each invocation allocates input, copies it, runs the compiler and copies the output. Fresh runs instantiate a compiled module. Resident batches amortize the timer over 1, 32 and 32,768 calls respectively. The old compiler emits a different, larger module for the empty program. The core and linked versions must agree byte for byte. Checks cover ignored payload bytes, mutations, truncations, concatenated definitions, mixed calls on a reused instance and execution of the output.
+Run `bun tools/fast-compiler/entry.ts ORIGINAL.wasm LINKED.wasm src/main.wasm empty.book echo.book` with the original compiler, the previous experimental linked binary and the current release. The harness rotates order, discards three warmups and reports 21-sample medians including allocation and copies. It checks mutations, reused instances and output bytes against the linked build.
 
-Bun 1.4.5 medians with proof jobs stopped, baseline Wasm blob `661f42265a94646a78b6fb435bfb4ef3cbe1783b`.
-
-| Workload | Previous | Core | Linked |
+| Workload | Original | Linked | Unified |
 |---|---:|---:|---:|
-| Empty, resident batch, per call | 62.26 ms | 230.85 µs | 0.278 µs |
-| Empty, individually timed resident call | 61.04 ms | 291.09 µs | 2.96 µs |
-| Empty, fresh instance | 63.69 ms | 1.59 ms | 1.58 ms |
-| Echo, resident | 61.86 ms | 66.27 ms | 61.29 ms |
+| Empty, fresh instance | 65.49 ms | 1.11 ms | 1.66 ms |
+| Empty, resident batch per call | 64.12 ms | 0.278 µs | 214.71 µs |
+| Echo, resident | 67.18 ms | 65.89 ms | 63.52 ms |
 
-Compiling the 2,077,488-byte compiler Book through a new host process took 9.11 s previously and 9.25 s linked (three runs each, identical output). This checks reproducibility. The next performance targets are throughput on large Books and edit-to-result latency in a resident compiler. Measure changed definitions, invalidated dependents and bytes rebuilt per edit.
+The resident empty case is about 299× faster than the original, but much slower than skipping decoding in the linked experiment. Recovering that speed needs a verified path from packed bytes to the result inside the compiler proof.
 
 ## Current boundary
 
@@ -307,7 +303,7 @@ The compiler owns the meaning of an edit and the dependencies of its results. Th
 
 ## First useful Some
 
-[Recognition](src/Compiler/Fast/Nil/impl.bend) examines only the first definition, matching the quantity-one lambda and literal list constructor. The first definition wins even if a later one is also called `main`. Unrelated definitions, types and input size do not affect the recognizer cost. The core decodes the whole Book. The linked entry can skip that work for the packed shape described above.
+[Recognition](src/Compiler/Fast/Nil/impl.bend) examines only the first definition, matching the quantity-one lambda and literal list constructor. The first definition wins even if a later one is also called `main`. Unrelated definitions, types and input size do not affect the recognizer cost. Ordinary compilation still decodes the complete Book before recognition.
 
 [Emission](src/Compiler/Fast/Nil/emit.bend) returns 154 fixed bytes. The module reserves an input buffer and clears the output address and length on every run. The [execution proof](src/Compiler/Fast/Nil/wasm.bend) checks those exact bytes against Wasm decoding, allocation, stores and host output. The [Eval proof](src/Compiler/Fast/Nil/eval.bend) establishes the empty result for all inputs and its uniqueness. [Memory](src/Compiler/Fast/Nil/room.bend) and [fuel](src/Compiler/Fast/Nil/transfer.bend) cover sufficient space and arbitrary fuel. The four original compiler laws apply without any packed-index premises.
 

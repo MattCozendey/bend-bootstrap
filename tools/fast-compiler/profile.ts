@@ -16,7 +16,7 @@ const COMPILER = ["alloc", "run", "allocate", "make", "release", "dec", "release
 
 // functions
 
-export const profile = (host: string, wasm: string, input: string, output: string) => {
+export const profile = (host: string, wasm: string, input: string, output: string, session = false) => {
   // Keep earlier runs available for comparisons.
   let prefix = output;
   for (let i = 1; existsSync(prefix + ".flamegraph.html") || existsSync(prefix + ".cpuprofile"); i++) {
@@ -24,13 +24,13 @@ export const profile = (host: string, wasm: string, input: string, output: strin
   }
   const html = prefix + ".flamegraph.html";
   const json = prefix + ".cpuprofile";
-  const compiler = ["main", "fast", "incremental"].some(name => resolve(wasm) === join(REPO, "src", name + ".wasm"));
-  const size = statSync(input).size;
+  const compiler = resolve(wasm) === join(REPO, "src/main.wasm");
+  const size = statSync(input).size + Number(session);
   const dir = mkdtempSync(join(dirname(resolve(output)), ".compile-profile-"));
   try {
     const child = Bun.spawnSync({
       cmd: [process.execPath, "--cpu-prof", "--cpu-prof-interval=100", "--cpu-prof-dir=" + dir,
-        "--cpu-prof-name=run.cpuprofile", host, wasm, input, output],
+        "--cpu-prof-name=run.cpuprofile", host, wasm, ...(session ? ["--incremental"] : []), input, output],
       stdout: "inherit", stderr: "inherit",
     });
     const path = join(dir, "run.cpuprofile");
