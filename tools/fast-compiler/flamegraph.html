@@ -2,7 +2,7 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Bend · Native retrieval flamegraph</title>
+<title>Bend · CPU flamegraph</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#f5f6f4;color:#142d35;font:15px/1.5 system-ui,sans-serif}
@@ -34,8 +34,8 @@ small,footer{font-size:13px;color:#50676c}
 @media(max-width:600px){main{padding:24px 12px}section{padding:14px}.row{grid-template-columns:95px 1fr 52px;font-size:12px}}
 </style>
 <main>
-<header><span>Bend &nbsp; / &nbsp; Fast compiler</span><span>Node · V8 CPU samples</span></header>
-<h1>Native retrieval</h1>
+<header><span>Bend &nbsp; / &nbsp; Compiler</span><span id="engine"></span></header>
+<h1 id="title"></h1>
 <p id="meta"></p>
 <section>
 <nav><h2>Flamegraph</h2><div><input id="filter" type="search" placeholder="Find a frame" aria-label="Find a frame"> <button id="reset">Reset</button></div></nav>
@@ -49,24 +49,32 @@ small,footer{font-size:13px;color:#50676c}
 <div id="rows"></div>
 <small>Each sample counts once, in the deepest recorded frame. Identical names are grouped across callers.</small>
 </section>
-<footer>Each cycle resets and builds the index, probes every spelling, reads prepared handles, pushes and pops a sample of bindings and replaces rows in a batch. Only samples inside retrievalCycle are included. The proportions depend on this workload and V8 inlining. Staging and whole-program compilation are excluded.</footer>
+<footer id="note"></footer>
 </main>
 <script>
-const {root,n,full} = /*PROFILE*/;
+const {root,report} = /*PROFILE*/;
 const el = id => document.getElementById(id);
 const fmt = n => n.toLocaleString("en-US");
-const pct = n => (100*n).toFixed(1)+"%";
-const color = name => ({find:"#ffad77",build:"#70c6bc",probe:"#7ebde8",edit:"#dac3f1",read:"#f8cf74",replace:"#e795a5","JS → Wasm":"#c5d6e0",retrievalCycle:"#163e48"}[name] || "#a6d5c8");
-const depth = f => 1 + Math.max(0,...f.children.map(depth));
+const pct = n => n > 0 && n < .001 ? "<0.1%" : (100*n).toFixed(1)+"%";
+const color = name => ({walk:"#78c9bd",copy_slow:"#ffad77",run:"#163e48",dispatch:"#7ebde8",make:"#f8cf74",find:"#ffad77",build:"#70c6bc",probe:"#7ebde8",edit:"#dac3f1",read:"#f8cf74",replace:"#e795a5","JS → Wasm":"#c5d6e0",retrievalCycle:"#163e48"}[name] || "#a6d5c8");
+const depth = f => 1 + f.children.reduce((n,c)=>Math.max(n,depth(c)),0);
 const button = (text,click) => {
   const b = document.createElement("button");
   b.textContent = text;
   b.onclick = click;
   return b;
 };
-el("meta").textContent = fmt(n)+" input names  ·  "+(full?"Full spelling hash":"Sampled suffix hash")+"  ·  "+fmt(root.total)+" CPU samples";
+document.title = "Bend · "+report.title;
+el("title").textContent = report.title;
+el("engine").textContent = report.engine+" CPU samples";
+el("note").textContent = report.note;
+el("meta").textContent = report.details+"  ·  "+fmt(root.total)+" CPU samples";
 let path = [root];
 const draw = () => {
+  if (!root.total) {
+    el("info").textContent = "No samples inside this call. Try a larger input or inspect the raw CPU profile.";
+    return;
+  }
   const focus = path.at(-1);
   const query = el("filter").value.toLowerCase();
   const bars = el("bars");
@@ -90,6 +98,7 @@ const draw = () => {
     for(const child of f.children){visit(child,more,x,level+1);x+=child.total}
   };
   visit(focus,path.slice(0,-1),0,0);
+  if (focus.total < 100) el("info").textContent += " · Small sample, expect noise";
   el("count").textContent = fmt(focus.total)+" selected";
   el("rows").replaceChildren(...[...totals].sort((a,b)=>b[1]-a[1]).map(([name,value])=>{
     const row = document.createElement("div");

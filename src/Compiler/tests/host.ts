@@ -1,7 +1,7 @@
 // The host of Wasm.run (src/Wasm/impl.bend, Host) in bun's engine, JavaScriptCore: runs a compiled
 // module on the bytes of a file, and writes the bytes of its result to a file.
 //
-//   bun host.ts <module.wasm> <input> <output>
+//   bun host.ts <module.wasm> [--profile] <input> <output>
 //
 // Prints result, out_of_memory or no_result, and exits with 0 on a result.
 
@@ -27,6 +27,16 @@ const NO_ROOM = 0xffffffff;
 const SAYS = ["result", "out_of_memory", "no_result"];
 
 // side effects
+
+// Dispatch once, before instantiating the module. Only the optional
+// parent process loads the profiler. The child takes the ordinary path.
+if (process.argv.length === 6) {
+  const [module, a, b, c] = getArgs("<module.wasm>", "--profile", "<input>", "<output>");
+  if (a === "--profile" || c === "--profile") {
+    const { profile } = await import("../../../tools/fast-compiler/profile.ts");
+    process.exit(profile(import.meta.path, module, a === "--profile" ? b : a, a === "--profile" ? c : b));
+  }
+}
 
 const [wasm, input, output] = getArgs("<module.wasm>", "<input>", "<output>");
 const data = readFileSync(input);
