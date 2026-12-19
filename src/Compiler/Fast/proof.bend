@@ -27,6 +27,12 @@ import ./Nil/impl.bend as I
 import ./Nil/emit.bend as E
 import ./Build/physical.bend as Physical
 import ./Ownership/source.bend as Own
+import ./Nil/bridge.bend as Bridge
+import ./Ownership/four.bend as Four
+import ./Ownership/span.bend as Span
+import ./Lookup/probe.bend as LookupProbe
+import ./Lookup/resident.bend as Resident
+import ./Hash/entry.bend as HashEntry
 
 # Discharge each compiler law for exactly the bytes selected by the recognizer.
 def Fast.select(-P: @+w:List<&2, Word(8n)> -> Type, +ds: List<&2, Bk.Def>, hit: Bool) ->
