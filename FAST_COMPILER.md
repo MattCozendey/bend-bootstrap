@@ -2,6 +2,14 @@
 
 The goal is at least 100× faster clean self-compilation under the [existing four laws](src/Compiler/spec.bend). Measure incremental edits separately. The numbers below describe isolated layout experiments. No end-to-end speedup has been established.
 
+## Compile a serialized Book
+
+Run `bun run compile INPUT.book OUTPUT.wasm` to execute `src/main.wasm` once. Supply the binary Book produced by [Write.lean](src/Book/scripts/Write.lean). A text `.bendtt` is input to the writer.
+
+Add `--profile` before the input to sample the same invocation under Bun. The host writes the compiled output, `OUTPUT.wasm.flamegraph.html` and `OUTPUT.wasm.cpuprofile`. Repeated profiles get numbered suffixes. The interactive chart shows CPU samples under the module’s run function. The raw profile includes host setup. Both exclude frontend and Book writing time. Helper names follow the current compiler’s function order. Other frames retain Wasm indices.
+
+Without the flag the host skips the profiler import and the sampling process. No counters, hooks or profiling branches are added to the compiler or its emitted module. Measure throughput without profiling.
+
 ## Current boundary
 
 [Compiler.compile](src/Compiler/impl.bend) keeps the byte ABI, size handling and [Book decoder](src/Book/impl.bend). The compiler consumes an already serialized Book. No new source parser is needed.
@@ -101,9 +109,11 @@ A separate unverified Clang/Wasm experiment used contiguous input bytes and offs
 
 [Native](src/Compiler/Fast/Native/impl.bend) emits Wasm instructions in Bend. One writer owns a fixed-capacity region for a batch of edits. It borrows immutable input spans, so no second copy of the spelling bytes is required. The harness uses a second copy to measure lookup from a different address. The tree remains a specification.
 
-Most compiler names share long prefixes. The default hash samples three four-byte windows near the end. Equality compares every word up to the last four bytes and overlaps the final load for a partial word. Short keys use byte loads. If a build exhausts the probe bound, discard the private index and rebuild using the complete spelling hash. Never change hash strategy on a live snapshot.
+Most compiler names share long prefixes. At eight bytes and above, the default hash samples three four-byte windows near the end. At four through seven bytes it mixes the first and last words. Shorter names use byte loads. Exact comparisons check four words at a time while more than 16 bytes remain, then individual words, with an overlapping final load ending exactly at the boundary. If a build exhausts the probe bound, discard the private index and rebuild using the complete spelling hash. Never change hash strategy on a live snapshot.
 
-Use `bun tools/fast-compiler/native.ts INPUT` with the same inputs as packed.ts. The harness assembles the generated functions and measures the index separately from input staging, Wasm instantiation, proof checking and compilation. These are single-machine results. Warm values are medians of 15 samples after six warmups.
+Use `bun tools/fast-compiler/native.ts INPUT` with the same inputs as packed.ts. The harness assembles the generated functions and measures the index separately from input staging, Wasm instantiation, proof checking and compilation. Use a fresh epoch after switching compiler versions because bucket placement changed.
+
+The following timings predate the new hash and comparison loop. Warm values are medians of 15 samples after six warmups.
 
 | Input | First build including retries | Warm reset and build | Resolve all spellings | Read shuffled handles | Reserved index |
 |---|---:|---:|---:|---:|---:|
@@ -111,6 +121,17 @@ Use `bun tools/fast-compiler/native.ts INPUT` with the same inputs as packed.ts.
 | 1,000,000 synthetic names | 121 ms | 58.6 ms | 87.8 ms | 1.60 ms | 32 MiB |
 
 The synthetic workload uses `User/FamilyFFFF/FunctionNNNNNN` with zero-padded decimal ordinal N and family N modulo 151. It exhausted the sampled probe budget. Warm figures use the successful strategy. Reserved index bytes exclude input, the prepared handle stream and benchmark storage.
+
+In a separate interleaved comparison with the previous module, the new sampled hash completed the million-name build without retrying. Warm medians in nanoseconds per key follow. Each module used its first successful hash strategy. The compiler input had 21,487 names. These numbers exclude compilation and staging.
+
+| Input | Operation | Previous | Current |
+|---|---|---:|---:|
+| Compiler | Build | 10.10 | 10.41 |
+| Compiler | Hit | 21.33 | 18.81 |
+| Compiler | Changed prefix | 14.81 | 15.14 |
+| Synthetic million | Build | 60.73 | 15.59 |
+| Synthetic million | Hit | 115.46 | 21.27 |
+| Synthetic million | Changed prefix | 101.80 | 25.18 |
 
 The [native laws](src/Compiler/Fast/Native/spec.bend) establish the two-load read, replacement and immediate visibility through another prepared reference to the same slot. The bounds and separation assumptions belong to the caller.
 
@@ -128,7 +149,11 @@ For a certified image, the decoded native result agrees with ordered Book lookup
 
 The list-based certificate audit can take quadratic work. It stays out of generated code. The [writer laws](src/Compiler/Fast/Writer/spec.bend) give a second route to the same lookup result without auditing the final image. Start with an empty row and history for the query. Insert the source entries in reverse order, then apply edits in order. Each batch must write the right words for its handle and leave every surviving history link untouched. A popped link can be reused immediately. Both the trace and the proof of separation exist only in the proof.
 
-The [native edit proofs](src/Compiler/Fast/Writer/paths.bend) give the exact stores for each branch of the generated Wasm body, including the free list and the two refusal paths. They assume the branch conditions and memory bounds. The [geometry proof](src/Compiler/Fast/Writer/geometry.bend) establishes disjoint four-byte words for aligned offsets in the eight index columns at each supported stride. The [ownership proof](src/Compiler/Fast/Writer/ownership.bend) connects the free list to the edited live chain under the layout invariant. The remaining work includes establishing the global ownership invariant from initialization across all handles, proving lookup across collisions and proving that the build loop produces the required batches and prepared sites. Re-establish these properties at each rebuild. Measure publication cost for concurrent readers separately.
+The [native edit proofs](src/Compiler/Fast/Writer/paths.bend) give the exact stores for each branch of the generated Wasm body, including the free list and the two refusal paths. They assume the branch conditions and memory bounds. The [geometry proof](src/Compiler/Fast/Writer/geometry.bend) establishes disjoint four-byte words for aligned offsets in the eight index columns at each supported stride. The [ownership proof](src/Compiler/Fast/Writer/ownership.bend) connects the free list to the edited live chain under the layout invariant. Re-establish these properties at each rebuild.
+
+The [build proof](src/Compiler/Fast/Build/spec.bend) follows the generated reverse loop given execution evidence for each lookup and edit. The [site proof](src/Compiler/Fast/Build/sites.bend) shows that the stored handle survives later disjoint stores. The [lookup proof](src/Compiler/Fast/Lookup/proof.bend) connects a bounded comparison trace to full spelling equality or rejection on the physical collision chain. The [combined result](src/Compiler/Fast/Build/result.bend) reads the actual returned memory and agrees with ordered lookup under the call, preparation and per-batch layout conditions. A failed build cannot establish a miss.
+
+Still open are extracting comparison paths from the native hash and lookup loop, proving the directory and global ownership invariants from initialization across all handles, and discharging the call and layout conditions for every accepted build.
 
 Run `bun tools/fast-compiler/wasm.ts src/main.wasm` for an isolated Wasm comparison that includes setup. The benchmark compiles the retrieval routines with the supplied binary and measures one repeated spelling. On Bun 1.4.5, with 128 definitions and 255 reads, the medians were 27.24 ms for repeated indexed spelling lookup, 40.63 ms for building the whole dense view and reading its handle, 9.62 ms for building the index and resolving once, and 0.48 ms for one early-exit scan followed by reuse. This favors resolving a single cold demand once. Measure many distinct demands and edits before setting a crossover. These results say nothing about whole-compiler speed.
 
@@ -195,7 +220,11 @@ The [bootstrap pruner](src/Book/Prune.lean) already follows body references from
 
 ### Optimization budget
 
-Introduce compiler fuel when the first optional rewrite pass can revisit its own output. Stop at a fixed point or a deterministic work limit. Charge batches of actual work, including failed matches and newly created nodes. Bound code size separately. Preserve the last proven-equivalent representation on exhaustion. Keep runtime execution fuel and the dictionary probe limit independent. A prepared read stays two loads. Include any budget affecting emitted bytes in artifact identity.
+The [edit reducer](src/Compiler/Fast/Optimize/impl.bend) spends one unit per consumed edit, including misses. Only unpublished atomic batches are eligible. Do not use it when observers need intermediate handles, revisions, notifications or allocation order. A zero budget shares the original batch. Exhaustion preserves the untouched suffix. With one unit per edit, the reduced stack reaches a fixed point in a single traversal because each incoming edit can expose at most one reducible adjacency.
+
+The [laws](src/Compiler/Fast/Optimize/spec.bend) cover the complete ordered Book, both indexed lookup paths and stability on any subsequent budget after a full pass. A unit can still compare a long name. Avoid the pass on unrelated edits when its overhead exceeds the savings.
+
+This budget applies to edit batches. Future code optimizers need separate limits on rewrite work and code growth. Preserve the last proven-equivalent representation on exhaustion. Keep Wasm execution fuel and the dictionary probe limit independent. A prepared read stays two loads. Include any budget affecting emitted bytes in artifact identity.
 
 ### Incremental boundary
 

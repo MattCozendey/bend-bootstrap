@@ -16,6 +16,10 @@ import ./Writer/proof.bend as WriterProof
 import ./Writer/paths_proof.bend as WriterPaths
 import ./Writer/ownership.bend as WriterOwnership
 import ./Writer/geometry.bend as WriterGeometry
+import ./Optimize/stable.bend as OptimizeStable
+import ./Build/result_proof.bend as BuildResult
+import ./Build/sites_proof.bend as BuildSites
+import ./Lookup/proof.bend as LookupProof
 
 # Each law supplies a property of the emitted bytes. A miss has no fast obligation.
 def Fast.requires(P: @+w:List<&2, Word(8n)> -> Type, candidate: Maybe<&2, List<&2, Word(8n)>>) -> Type:

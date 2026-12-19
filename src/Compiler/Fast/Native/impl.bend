@@ -57,15 +57,17 @@ def replace(ids: U32, rows: U32, tail: List<&2, W.Wasm.Instr>) -> List<&2, W.Was
 # Function 0. Return a handle, zero for a miss or all ones to decline.
 # Arguments start, length, insert flag. Locals 3..9 are
 # hash/bucket, candidate, remaining probes, other start, cursor, end and final word.
-# Hash only selects a chain. Compare the complete span, overlapping the
-# final word to avoid a byte loop for all lengths of at least four.
+# The two right shifts fold high bytes into the low bucket bits. Hashes
+# only choose chains. Compare four words per iteration while more than
+# 16 bytes remain. The scalar tail leaves the last word to an overlapping
+# load ending exactly at the input boundary, including for lengths 17..19.
 def find_with(+d: U32, hash: W.Wasm.Instr) -> List<&2, W.Wasm.Instr>:
   [result([
     get(0), get(1), op(W.Wasm.Op.add{}), set(8),
     hash,
     get(3), get(1), op(W.Wasm.Op.add{}), tee(3),
-    get(3), num(16), op(W.Wasm.Op.shr_u{}), op(W.Wasm.Op.add{}), tee(3),
-    get(3), num(9), op(W.Wasm.Op.shr_u{}), op(W.Wasm.Op.add{}),
+    get(3), num(11), op(W.Wasm.Op.shr_u{}), op(W.Wasm.Op.add{}), tee(3),
+    get(3), num(13), op(W.Wasm.Op.shr_u{}), op(W.Wasm.Op.add{}),
     num(2), op(W.Wasm.Op.shl{}), num(U32.sub(d, 4)), op(W.Wasm.Op.and{}), tee(3), load(0), set(4),
     num(32), set(5),
     block([
@@ -78,6 +80,18 @@ def find_with(+d: U32, hash: W.Wasm.Instr) -> List<&2, W.Wasm.Instr>:
           block([
             get(1), num(4), op(W.Wasm.Op.lt_u{}), stop(0),
             get(8), num(4), op(W.Wasm.Op.sub{}), set(9),
+            block([
+              get(1), num(16), op(W.Wasm.Op.le_u{}), stop(0),
+              loop([
+                get(7), load(0), get(6), load(0), op(W.Wasm.Op.ne{}), stop(3),
+                get(7), load(4), get(6), load(4), op(W.Wasm.Op.ne{}), stop(3),
+                get(7), load(8), get(6), load(8), op(W.Wasm.Op.ne{}), stop(3),
+                get(7), load(12), get(6), load(12), op(W.Wasm.Op.ne{}), stop(3),
+                get(6), num(16), op(W.Wasm.Op.add{}), set(6),
+                get(7), num(16), op(W.Wasm.Op.add{}), tee(7),
+                get(8), num(16), op(W.Wasm.Op.sub{}), op(W.Wasm.Op.lt_u{}), stop(0)
+              ])
+            ]),
             block([
               get(7), get(9), op(W.Wasm.Op.ge_u{}), stop(0),
               loop([
@@ -118,19 +132,27 @@ def find_with(+d: U32, hash: W.Wasm.Instr) -> List<&2, W.Wasm.Instr>:
     get(3), get(4), put(0), get(4)
   ])]
 
-# Most compiler names share a namespace prefix. Prefer suffix windows.
+# Most compiler names share a namespace prefix. Mix three suffix words
+# with shift-adds chosen for low collision depth on structured names.
+# At 4..7 bytes those windows would coincide. Load both ends instead.
 def find(+d: U32) -> List<&2, W.Wasm.Instr>:
   find_with(d,
     block([
       block([
-        get(1), num(4), op(W.Wasm.Op.lt_u{}), stop(0),
+        get(1), num(8), op(W.Wasm.Op.lt_u{}), stop(0),
         get(8), num(4), op(W.Wasm.Op.sub{}), set(7),
         get(1), num(4), op(W.Wasm.Op.sub{}), set(6),
         get(7), get(6), num(2), op(W.Wasm.Op.shr_u{}), op(W.Wasm.Op.sub{}), load(0), tee(3),
-        get(3), num(7), op(W.Wasm.Op.shl{}), op(W.Wasm.Op.add{}),
+        get(3), num(8), op(W.Wasm.Op.shl{}), op(W.Wasm.Op.add{}),
         get(7), get(6), num(3), op(W.Wasm.Op.shr_u{}), op(W.Wasm.Op.sub{}), load(0),
-        op(W.Wasm.Op.add{}), tee(3), get(3), num(9), op(W.Wasm.Op.shl{}), op(W.Wasm.Op.add{}),
+        op(W.Wasm.Op.add{}), tee(3), get(3), num(4), op(W.Wasm.Op.shl{}), op(W.Wasm.Op.add{}),
         get(7), load(0), op(W.Wasm.Op.add{}), set(3),
+        W.Wasm.Instr.br{1}
+      ]),
+      block([
+        get(1), num(4), op(W.Wasm.Op.lt_u{}), stop(0),
+        get(0), load(0), tee(3), get(3), num(5), op(W.Wasm.Op.shl{}), op(W.Wasm.Op.add{}),
+        get(8), num(4), op(W.Wasm.Op.sub{}), load(0), op(W.Wasm.Op.add{}), set(3),
         W.Wasm.Instr.br{1}
       ]),
       get(1), W.Wasm.Instr.eqz{}, stop(0),
