@@ -196,9 +196,9 @@ def ba.one(
                   st3 => SS.Exec(x, bd, F, Mc.M.nop(), st3, Q),
                   +st3 => tp => SE.se.exec.nop(x, bd, F, st3, Q,
                     SE.se.finish_val.tail_compose(x, meta, nregs, self_k, ar, qm, uses_loop, loop_in, st, st1, L,
-                      p_args, rs_caller, sp, fs, target, bd, hfa01, hm01, ep01, st3,
+                      p_args, rs_caller, sp, fs, target, bd, hfa01, SE.se.kept.set(st, dst, hc, rs_caller), SE.se.rts.app_r(SS.ParamRts(st, p_args), rs_caller, x, meta, st, SE.se.rts.app_r(Con{Hp.Rt{hc, 0n, head_t}, Con{Hp.Rt{Lg.St.reg(st, r), 0n, v}, SS.OwnItems.rts(st, os)}}, List.append(&2, Hp.Rt, SS.ParamRts(st, p_args), rs_caller), x, meta, st, SE.se.cgh.rts(x, meta, nregs, st, L, Con{Hp.Rt{hc, 0n, head_t}, Con{Hp.Rt{Lg.St.reg(st, r), 0n, v}, RR}}, sp, fs, [], hh0))), hm01, ep01, st3,
                       SE.se.finish_val.tail_compose(x, meta, nregs, self_k, ar, qm, uses_loop, loop_in, st1, s2, Con{A0, L},
-                        p_args, rs_caller, sp, fs, target, bd, hfa12, hm12, ep12, st3, tp))),
+                        p_args, rs_caller, sp, fs, target, bd, hfa12, SE.se.kept.app_r(st1, s2, SS.ParamRts(st, p_args), rs_caller, SE.se.kept.app_r(st1, s2, SS.OwnItems.rts(st, os), List.append(&2, Hp.Rt, SS.ParamRts(st, p_args), rs_caller), K.bool.and_r(c1 && c2 && c3 && c4 && c5 && c6 && c7, ck8, mk1))), SE.se.rts.app_r(SS.ParamRts(st, p_args), rs_caller, x, meta, st1, SE.se.rts.app_r(Con{Hp.Rt{Lg.St.reg(st1, dst), 0n, head_t}, Con{Hp.Rt{Lg.St.reg(st1, r), 0n, v}, SS.OwnItems.rts(st, os)}}, List.append(&2, Hp.Rt, SS.ParamRts(st, p_args), rs_caller), x, meta, st1, SE.se.cgh.rts(x, meta, nregs, st1, L, Con{Hp.Rt{Lg.St.reg(st1, dst), 0n, head_t}, Con{Hp.Rt{Lg.St.reg(st1, r), 0n, v}, RR}}, sp, fs, [], hc2))), hm12, ep12, st3, tp))),
                   SE.se.op.ret_eval(x, meta, extra, nregs, self_k, ar, qm, uses_loop, loop_in, dst, u, target, s2, Con{A0, L}, os,
                     p_args, rs_caller, sp, fs, bd, hdn, hfirst, hpar_len, hos, hh2, hs, hmem2, hdo, hdp, mp, rm2, hic2)))))),
         ex_mk)

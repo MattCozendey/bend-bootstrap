@@ -864,7 +864,8 @@ def sxpg.fin3(
   +k: Nat,
   +hk: {El.Eval.steps(k, Hp.Cx.ds(x), El.Term.subst(af, SS.EnvItems.terms(es), 0n)) == Some{vh} : Maybe<Bk.Term>},
   +fx: {sxpg.F1(Hp.Cx.ds(x), aq, ax, r2, vh) == True{} : Bool},
-  hr2: SS.ArgsSteps(Hp.Cx.ds(x), SS.EnvItems.terms(es), Con{Cg.Cg.Arg{aq, ax}, Nil{}}, r2, SS.BdShrink(bd, 1n))
+  hr2: SS.ArgsSteps(Hp.Cx.ds(x), SS.EnvItems.terms(es), Con{Cg.Cg.Arg{aq, ax}, Nil{}}, r2, SS.BdShrink(bd, 1n)),
+  +hkA: {SS.Kept(st, st2, SX.sx.Roots(st, os, p_args, rs_caller)) == True{} : Bool}
 ) -> SS.Exec(x, bd, R.Funcs(extra), sxpg.SG(ctx, owned, nr, aq, ax, rs, dst), st2,
        st3 => sxpg.Q(x, meta, nregs, ctx, nr, dst, cfh || (cfa || False{}), loop_in, st, os, p_args, rs_caller, sp, fs, sxpg.T(es, aq, af, ax), bd, st3)):
   (ko, kp) = kop
@@ -954,7 +955,8 @@ def sxpg.fin3(
     st3 => SS.TailPost(x, meta, nregs, SE.se.ctx.self_k(ctx), ar, SE.se.ctx.qmask(ctx), False{}, loop_in, st2, p_args, rs_caller, sp, fs, T, bd, st3),
     st3 => sxpg.Q(x, meta, nregs, ctx, nr, dst, cfh || (cfa || False{}), loop_in, st, os, p_args, rs_caller, sp, fs, sxpg.T(es, aq, af, ax), bd, st3),
     +st3 => tp => SE.se.finish_val.tail_compose(x, meta, nregs, SE.se.ctx.self_k(ctx), ar, SE.se.ctx.qmask(ctx), False{}, loop_in, st, st2, L2, p_args, rs_caller, sp, fs, T, bd,
-      hfa02, hm02, ep02, st3, tp),
+      hfa02, SE.se.kept.app_r(st, st2, SS.ParamRts(st, p_args), rs_caller, SE.se.kept.app_r(st, st2, SS.OwnItems.rts(st, os), List.append(&2, Hp.Rt, SS.ParamRts(st, p_args), rs_caller), hkA)),
+      SX.sx.ep.rc(x, meta, nregs, ctx, nr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, hep), hm02, ep02, st3, tp),
     (%ho : SS.Exec(x, bd, R.Funcs(extra), Mc.M.do([Mc.M.set(dst, Mc.M.g(nr)), Cg.Cg.build_apps_regs(Con{Cg.Cg.Arg{aq, ax}, Nil{}}, rs, dst), Cg.Cg.ret_eval(ar, _, dst)]), st2,
         st3 => SS.TailPost(x, meta, nregs, SE.se.ctx.self_k(ctx), ar, SE.se.ctx.qmask(ctx), False{}, loop_in, st2, p_args, rs_caller, sp, fs, T, bd, st3));
       lawE))
@@ -980,7 +982,8 @@ def sxpg.fin2(vargs: List<&2, El.Arg>,
   +hb: {Nat.is_eq(List.length(&2, Nat, Con{nr, rs}), List.length(&2, El.Arg, vargs)) &&
     SS.CgH(x, meta, nregs, st2, L2, List.append(&2, Hp.Rt, SS.ArgsRts(st2, Con{nr, rs}, vargs), SX.sx.Roots(st, os, p_args, rs_caller)), sp, fs, []) &&
     SS.FrameBelow(st, st2, nr, SS.Scratch(Cg.Cg.ctx.arity(ctx))) && SS.MemOk(x, st, st2, L2, SS.BdShrink(bd, 1n)) == True{} : Bool},
-  hst: SS.ArgsSteps(Hp.Cx.ds(x), SS.EnvItems.terms(es), Con{Cg.Cg.Arg{Bk.Quan.Q1{}, af}, Con{Cg.Cg.Arg{aq, ax}, Nil{}}}, vargs, SS.BdShrink(bd, 1n))
+  hst: SS.ArgsSteps(Hp.Cx.ds(x), SS.EnvItems.terms(es), Con{Cg.Cg.Arg{Bk.Quan.Q1{}, af}, Con{Cg.Cg.Arg{aq, ax}, Nil{}}}, vargs, SS.BdShrink(bd, 1n)),
+  +hkA: {SS.Kept(st, st2, SX.sx.Roots(st, os, p_args, rs_caller)) == True{} : Bool}
 ) -> SS.Exec(x, bd, R.Funcs(extra), sxpg.SG(ctx, owned, nr, aq, ax, rs, dst), st2,
        st3 => sxpg.Q(x, meta, nregs, ctx, nr, dst, cfh || (cfa || False{}), loop_in, st, os, p_args, rs_caller, sp, fs, sxpg.T(es, aq, af, ax), bd, st3)):
   match vargs:
@@ -1000,7 +1003,7 @@ def sxpg.fin2(vargs: List<&2, El.Arg>,
           +fx => hr2 => sxpg.fin3(x, meta, extra, nregs, m0, ctx, owned, nr, aq, hl, af, ax, dst, MRT, rs, nr2, mra, cfh, cfa,
     st, L, es, os, p_args, rs_caller, sp, fs, bd, loop_in, ho, hP, hDF, h1n, hmra, har, tb1, tb2, tb3, tb4, her,
             SX.sx.kit.split(List.length(&2, SS.OwnItem, os), Cg.Cg.ctx.arity(ctx), x, meta, extra, m0, ctx, kit(Nat.add(List.length(&2, SS.OwnItem, os), Cg.Cg.ctx.arity(ctx)))),
-            st2, hfa02, L2, q2, vh, r2, hb, hq2, k, hk, fx, hr2)))
+            st2, hfa02, L2, q2, vh, r2, hb, hq2, k, hk, fx, hr2, hkA)))
 
 def sxpg.fin(
   +x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +nregs: Nat, +m0: Cr.Cir.Cells, +ctx: Cg.Cg.Ctx, +owned: List<&2, Nat>, +nr: Nat,
@@ -1026,9 +1029,9 @@ def sxpg.fin(
   (+L2, p1) = ap
   (vargs, p2) = p1
   (+hb, p3) = p2
-  (hst, _) = p3
+  (hst, hkA) = p3
   sxpg.fin2(vargs, x, meta, extra, nregs, m0, ctx, owned, nr, aq, hl, af, ax, dst, MRT, rs, nr2, mra, cfh, cfa,
-    st, L, es, os, p_args, rs_caller, sp, fs, bd, loop_in, ho, hP, hDF, h1n, hmra, har, tb1, tb2, tb3, tb4, her, kit, st2, hfa02, L2, hb, hst)
+    st, L, es, os, p_args, rs_caller, sp, fs, bd, loop_in, ho, hP, hDF, h1n, hmra, har, tb1, tb2, tb3, tb4, her, kit, st2, hfa02, L2, hb, hst, hkA)
 
 # =============================================================================
 # The head fails
