@@ -1129,7 +1129,9 @@ def Cg.out.trmc(+k: Nat, +owned: List<&2, Nat>, +rh: Nat, +dst: Nat, +args: List
           Mc.M.set(Cg.r.root(k), Mc.M.g(dst)),
           Mc.M.st(3n, Mc.M.g(hole), Mc.M.g(dst))),
         Mc.M.set(hole, Mc.M.g(dst)),
-        Mc.M.when(Mc.M.not(Mc.M.flag(Mc.M.g(rh), Mc.F.data())), Mc.M.set(Cg.r.bad(k), Mc.M.g(dst))),
+        Mc.M.when(Mc.M.not(Mc.M.flag(Mc.M.g(rh), Mc.F.data())), Mc.M.do([
+          Mc.M.fn_call(Mc.FN.clear(), [Mc.M.g(Cg.r.bad(k)), Mc.M.g(Cg.r.root(k)), Mc.M.g(dst)], [], False{}),
+          Mc.M.set(Cg.r.bad(k), Mc.M.g(dst))])),
         Cg.dec_list(owned),
         Cg.dec_params(k),
         Cg.assign_params(rs, 0n),
