@@ -35,8 +35,8 @@ def refl(+p: List<&2, Bool>) -> {same(p, p) == True{} : Bool}:
         case True{}:
           refl(tail)
 
-def at_put(+p: List<&2, Bool>, +q: List<&2, Bool>, +t: I.Tree, +ds: List<&2, Bk.Def>) ->
-  {I.at(p, I.put(q, t, ds)) == B.Book.select(same(p, q), ds, I.at(p, t)) : List<&2, Bk.Def>}:
+def at_update(+p: List<&2, Bool>, +q: List<&2, Bool>, +t: I.Tree, +e: S.Edit) ->
+  {I.at(p, I.update(q, t, e)) == B.Book.select(same(p, q), S.State.book(S.State.apply(S.State{I.at(q, t)}, e)), I.at(p, t)) : List<&2, Bk.Def>}:
   match p:
     case Nil{}:
       match q:
@@ -57,7 +57,7 @@ def at_put(+p: List<&2, Bool>, +q: List<&2, Bool>, +t: I.Tree, +ds: List<&2, Bk.
             case Con{head, tail1}:
               match head:
                 case False{}:
-                  at_put(tail, tail1, I.child(False{}, t), ds)
+                  at_update(tail, tail1, I.child(False{}, t), e)
                 case True{}:
                   {==}
         case True{}:
@@ -69,7 +69,7 @@ def at_put(+p: List<&2, Bool>, +q: List<&2, Bool>, +t: I.Tree, +ds: List<&2, Bk.
                 case False{}:
                   {==}
                 case True{}:
-                  at_put(tail, tail1, I.child(True{}, t), ds)
+                  at_update(tail, tail1, I.child(True{}, t), e)
 
 def belongs(dir: D.Directory, p: List<&2, Bool>, k: List<&2, Word(8n)>) -> Bool:
   same(p, D.route(dir, k))
@@ -145,17 +145,38 @@ def updated(+p: List<&2, Bool>, +q: List<&2, Bool>, +t: I.Tree, +e: S.Edit, +xs:
   {I.at(p, I.update(q, t, e)) == B.Book.select(same(p, q), B.Book.apply(xs, e), xs) : List<&2, Bk.Def>}:
   +ds = S.State.book(S.State.apply(S.State{I.at(q, t)}, e))
   Equal.trans(List<&2, Bk.Def>, I.at(p, I.update(q, t, e)), B.Book.select(same(p, q), ds, I.at(p, t)),
-    B.Book.select(same(p, q), B.Book.apply(xs, e), xs), at_put(p, q, t, ds), selected(same(p, q), p, q, t, e, xs)({==}, h))
+    B.Book.select(same(p, q), B.Book.apply(xs, e), xs), at_update(p, q, t, e), selected(same(p, q), p, q, t, e, xs)({==}, h))
 
-def filled(+ds: List<&2, Bk.Def>, +dir: D.Directory, +p: List<&2, Bool>) ->
-  {I.at(p, I.fill(ds, dir)) == part(ds, dir, p) : List<&2, Bk.Def>}:
+def model(ds: List<&2, Bk.Def>, +dir: D.Directory) -> I.Tree:
+  match ds:
+    case Nil{}:
+      I.Tree.empty{}
+    case Con{+d, rest}:
+      I.update(D.route(dir, I.name(d)), model(rest, dir), S.Edit.insert{d})
+
+def unwind(+ds: List<&2, Bk.Def>, +dir: D.Directory, +acc: List<&2, Bk.Def>) ->
+  {I.drain(List.reverse.go(&2, Bk.Def, ds, acc), dir, I.Tree.empty{}) == I.drain(acc, dir, model(ds, dir)) : I.Tree}:
+  match ds:
+    case Nil{}:
+      {==}
+    case Con{head, tail}:
+      unwind(tail, dir, head <> acc)
+
+def project(+ds: List<&2, Bk.Def>, +dir: D.Directory, +p: List<&2, Bool>) ->
+  {I.at(p, model(ds, dir)) == part(ds, dir, p) : List<&2, Bk.Def>}:
   match ds:
     case Nil{}:
       blank(p)
     case Con{+d, +rest}:
-      +t = I.fill(rest, dir)
+      +t = model(rest, dir)
       +q = D.route(dir, I.name(d))
-      updated(p, q, t, S.Edit.insert{d}, part(rest, dir, p), filled(rest, dir, p))
+      updated(p, q, t, S.Edit.insert{d}, part(rest, dir, p), project(rest, dir, p))
+
+def filled(+ds: List<&2, Bk.Def>, +dir: D.Directory, +p: List<&2, Bool>) ->
+  {I.at(p, I.fill(ds, dir)) == part(ds, dir, p) : List<&2, Bk.Def>}:
+  Equal.trans(List<&2, Bk.Def>, I.at(p, I.fill(ds, dir)), I.at(p, model(ds, dir)), part(ds, dir, p),
+    Equal.cong(I.Tree, List<&2, Bk.Def>, t => I.at(p, t), I.fill(ds, dir), model(ds, dir), unwind(ds, dir, [])),
+    project(ds, dir, p))
 
 def miss(b: Bool, +dir: D.Directory, +p: List<&2, Bool>, +k: List<&2, Word(8n)>, +key: List<&2, Word(8n)>) ->
   {Sd.Name.is_eq(k, key) == b : Bool} -> {belongs(dir, p, k) == False{} : Bool} ->

@@ -32,14 +32,14 @@ def at(path: List<&2, Bool>, t: Tree) -> List<&2, Bk.Def>:
     case Con{b, bs}:
       at(bs, child(b, t))
 
-def put(path: List<&2, Bool>, +t: Tree, ds: List<&2, Bk.Def>) -> Tree:
+def update(path: List<&2, Bool>, +t: Tree, e: S.Edit) -> Tree:
   match path:
     case Nil{}:
-      Tree.node{ds, child(False{}, t), child(True{}, t)}
+      Tree.node{S.State.book(S.State.apply(S.State{bucket(t)}, e)), child(False{}, t), child(True{}, t)}
     case Con{False{}, bs}:
-      Tree.node{bucket(t), put(bs, child(False{}, t), ds), child(True{}, t)}
+      Tree.node{bucket(t), update(bs, child(False{}, t), e), child(True{}, t)}
     case Con{True{}, bs}:
-      Tree.node{bucket(t), child(False{}, t), put(bs, child(True{}, t), ds)}
+      Tree.node{bucket(t), child(False{}, t), update(bs, child(True{}, t), e)}
 
 def name(d: Bk.Def) -> List<&2, Word(8n)>:
   match d:
@@ -55,16 +55,17 @@ def target(e: S.Edit) -> List<&2, Word(8n)>:
     case S.Edit.delete{k}:
       k
 
-def update(+path: List<&2, Bool>, +t: Tree, e: S.Edit) -> Tree:
-  put(path, t, S.State.book(S.State.apply(S.State{at(path, t)}, e)))
-
-# Build tail first so insertion shadows rather than reversing duplicate names.
-def fill(ds: List<&2, Bk.Def>, +dir: D.Directory) -> Tree:
+# Walk in reverse source order so the first occurrence wins. Both
+# passes are tail recursive, including when every name shares one bucket.
+def drain(ds: List<&2, Bk.Def>, +dir: D.Directory, tree: Tree) -> Tree:
   match ds:
     case Nil{}:
-      Tree.empty{}
+      tree
     case Con{+d, rest}:
-      update(D.route(dir, name(d)), fill(rest, dir), S.Edit.insert{d})
+      drain(rest, dir, update(D.route(dir, name(d)), tree, S.Edit.insert{d}))
+
+def fill(ds: List<&2, Bk.Def>, dir: D.Directory) -> Tree:
+  drain(List.reverse(&2, Bk.Def, ds), dir, Tree.empty{})
 
 type Index is Data:
   Index{directory: D.Directory, tree: Tree}
