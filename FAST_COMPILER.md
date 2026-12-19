@@ -79,7 +79,25 @@ On Bun 1.4.5 the 20,868-name input took 71.64 µs per named lookup and 0.78 µs 
 
 [Dense.Snapshot](src/Compiler/Fast/Dense/impl.bend) uses a fixed dictionary that can be smaller than the target Book. Convert each demanded ID to a handle once. A read follows 32 bits in a persistent binary tree and takes the first definition from the shadow stack. No spelling, hash, pool lookup or manual binding refresh is needed on that path. An edit only updates the stack of the targeted ID and copies its path. Untracked names stay in the caller's ordered Book. If the working set expands, rebuild this view from that Book. Keep handles with the dictionary that issued them.
 
-The [read law](src/Compiler/Fast/Dense/spec.bend) covers arbitrary target Books and edit sequences for an ID obtained from a successfully built dictionary. It includes misses, deletion exposing a previous definition, and hash collisions. The tree and handle lists are typed allocations. Only the hash column has packed storage so far. The next replacement should use a packed NameId-to-head column and a separate arena for shadow links. Keep the same read obligation.
+The [read law](src/Compiler/Fast/Dense/spec.bend) covers arbitrary target Books and edit sequences for an ID obtained from a successfully built dictionary. It includes misses, deletion exposing a previous definition, and hash collisions. The tree and handle lists are typed allocations. That proof applies to Dense. The packed replacement needs its own proof of the same read obligation.
+
+### Independent packed index
+
+[Packed](src/Compiler/Fast/Packed/impl.bend) starts with a single early-exit scan and remembers the answer, including absence. The second distinct query or first edit builds the index. This threshold is provisional. The caller can build immediately for a batch. A cold answer carries the definition directly. After promotion, rows address a caller-owned definition arena.
+
+Construction counts and reverses the input, then interns and binds each definition in one pass from the end so the first spelling wins. The directory doubles using saved hashes. Each distinct spelling occupies one byte range with a cumulative end offset. A hash match still needs length and exact byte equality. Exhausting the 32-probe budget declines the operation. Only a completed search can report absence.
+
+A handle is a four-byte offset into separate columns. Zero is reserved. Indexed queries can reserve handles for absent names. A later insertion updates the same slot. Keep handles within the issuing snapshot lineage. Replacing a visible row leaves spellings and links alone. Shadowed rows use a separate stack arena with recycled slots. Persistent updates preserve prior roots. Callers that cache derived results must still invalidate dependencies on a changed row.
+
+The [packed laws](src/Compiler/Fast/Packed/spec.bend) cover cold lookup, exact spelling comparison, visible row edits, preservation of disjoint rows and the in-bounds single-instruction Wasm read and write. Connecting directory growth, interning and history to ordered Book lookup across arbitrary edits remains open. Keep the entry point on fallback.
+
+Run `PACKED=1 bun tools/fast-compiler/wasm.ts src/main.wasm` to measure the self-hosted model. With 128 synthetic names the median single scan took 0.20 ms and the build with one lookup took 133 ms. Build with 64 reads took 138 ms and build with 64 replacements and reads took 150 ms. Peak observed module memory was 2 pages for scanning and 45 for the indexed cases. The byte model implements memory through a tree.
+
+Run `bun tools/fast-compiler/packed.ts INPUT` with a BendTT file or one spelling per line. It times the model in JS and separately runs the emitted column operations in native Wasm linear memory. The native loop excludes construction, history and snapshot publication. On 20,868 distinct spellings, the permuted loop took 0.59 ns per read and 0.61 ns per write.
+
+A separate unverified Clang/Wasm experiment used contiguous input bytes and offsets, preallocated columns, the same hash and exact comparisons, and a private mutable snapshot. Median warm times over 20,868 names were 0.61 ms to rebuild the index, 0.79 ms to resolve all spellings and 0.011 ms to replace all rows by handle. Logical index contents occupied 1,640,523 bytes excluding input, handles at use sites and unused capacity. These figures exclude decoding, allocation and publishing persistent snapshots.
+
+Keep the tree as a specification. Implement the arena directly in linear memory, prove that the native operations preserve the logical index and measure the cost of publishing an edited snapshot before routing a compiler request through it.
 
 Run `bun tools/fast-compiler/wasm.ts src/main.wasm` for an isolated Wasm comparison that includes setup. The benchmark compiles the retrieval routines with the supplied binary and measures one repeated spelling. On Bun 1.4.5, with 128 definitions and 255 reads, the medians were 27.24 ms for repeated indexed spelling lookup, 40.63 ms for building the whole dense view and reading its handle, 9.62 ms for building the index and resolving once, and 0.48 ms for one early-exit scan followed by reuse. This favors resolving a single cold demand once. Measure many distinct demands and edits before setting a crossover. These results say nothing about whole-compiler speed.
 
@@ -161,7 +179,7 @@ Keep Fast.compile declining until packed retrieval and edit invalidation are ver
 
 [Cg.compile](src/Compiler/Codegen/impl.bend) constructs separate tries for name IDs, image references, reference counts and constants. The lookup property covers definitions. It does not establish the meaning of an image address or a constant eligibility flag.
 
-Build an independent path from the decoded Book through emitted bytes. Share the ABI, data types and individually justified primitives. Keep the reference function compiler, image builder, runtime and encoder outside the successful path. The current dictionary borrows the machine's hash and exact trie operations. Their cost still counts.
+Build an independent path from the decoded Book through emitted bytes. Share the ABI, data types and individually justified primitives. Keep the reference function compiler, image builder, runtime and encoder outside the successful path. Packed owns its hash, directory and exact spelling comparison. The earlier trie remains a comparison model.
 
 Start with a closed class of terms that occurs in real workloads. Resolve each demanded name once per snapshot. Lower accepted terms directly to the new representation, plan space, and write the module with the new emitter. Refuse unsupported dependencies and insufficient reservations before emission. Measure the cost of recognition on misses too.
 
