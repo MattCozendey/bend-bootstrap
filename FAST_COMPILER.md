@@ -112,7 +112,15 @@ Use `bun tools/fast-compiler/native.ts INPUT` with the same inputs as packed.ts.
 
 The synthetic workload uses `User/FamilyFFFF/FunctionNNNNNN` with zero-padded decimal ordinal N and family N modulo 151. It exhausted the sampled probe budget. Warm figures use the successful strategy. Reserved index bytes exclude input, the prepared handle stream and benchmark storage.
 
-The [native laws](src/Compiler/Fast/Native/spec.bend) establish the two-load read, replacement and immediate visibility through another prepared reference to the same slot. The bounds and separation assumptions belong to the caller. Prove that construction and edits establish those assumptions and preserve ordered Book lookup across collisions, growth and history recycling. Measure publication cost for concurrent readers separately.
+The [native laws](src/Compiler/Fast/Native/spec.bend) establish the two-load read, replacement and immediate visibility through another prepared reference to the same slot. The bounds and separation assumptions belong to the caller.
+
+### Retrieval proof boundary
+
+The [retrieval laws](src/Compiler/Fast/Retrieval/spec.bend) quantify over an immutable body arena, a starting order of arena entries, a sequence of inserts, replacements and deletes, and a query. The proof evaluates the generated lookup in the Wasm semantics. It checks that each live spelling owns its handle and consumes the corresponding row and shadow links in order. It also checks that the requested handle has no surplus binding. A failed probe cannot certify a miss.
+
+For a certified image, the decoded native result agrees with ordered Book lookup. A prepared site with the right handle and bounds returns that result in two steps. A live replacement followed by a read through another site takes five steps and needs only the input certificate. The new definition must already have an arena row with the same spelling.
+
+The certificate is a proof obligation. Its list-based audit can take quadratic work and stays out of generated code. The remaining producer proof must derive the certificate from the initial memory layout and successful native build and edit operations, including collision chains and history recycling. A fixed-capacity rebuild must establish it again for its new layout. Measure publication cost for concurrent readers separately.
 
 Run `bun tools/fast-compiler/wasm.ts src/main.wasm` for an isolated Wasm comparison that includes setup. The benchmark compiles the retrieval routines with the supplied binary and measures one repeated spelling. On Bun 1.4.5, with 128 definitions and 255 reads, the medians were 27.24 ms for repeated indexed spelling lookup, 40.63 ms for building the whole dense view and reading its handle, 9.62 ms for building the index and resolving once, and 0.48 ms for one early-exit scan followed by reuse. This favors resolving a single cold demand once. Measure many distinct demands and edits before setting a crossover. These results say nothing about whole-compiler speed.
 
