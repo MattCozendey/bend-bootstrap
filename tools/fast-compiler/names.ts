@@ -19,8 +19,15 @@ type Book = Handle<"book">;
 type Pool = Handle<"pool">;
 type Index = Handle<"index">;
 type Binding = Handle<"binding">;
+type Snapshot = Handle<"snapshot">;
+type Route = Handle<"route">;
 type Hit = { readonly value: { readonly v: { readonly i: number } } };
 type Library = {
+  snapshot: (pool: Pool, book: Book) => Snapshot;
+  handle: (id: number) => Route;
+  direct: (s: Snapshot, h: Route) => Hit;
+  shadow: (s: Snapshot, k: Key, i: number) => Snapshot;
+  remove: (s: Snapshot, k: Key) => Snapshot;
   empty: () => Key;
   prepend: (byte: number, tail: Key) => Key;
   book: () => Book;
@@ -76,6 +83,15 @@ try {
     const index = getTimed(() => lib.index(book));
     const pool = getTimed(() => lib.pool(book, keys.length * 4).value);
     const ids = getTimed(() => keys.map(k => lib.find(pool.value, k).value));
+    const snapshot = getTimed(() => lib.snapshot(pool.value, book));
+    const handles = getTimed(() => ids.value.map(id => lib.handle(id)));
+    const direct = getTimed(() => rounds.reduce<number>((total) =>
+      order.reduce((s, i) => s + lib.direct(snapshot.value, handles.value[i]!).value.v.i, total), 0));
+    const editRead = getTimed(() => order.reduce((sum, i) => {
+      const next = lib.shadow(snapshot.value, keys[i]!, i);
+      const restored = lib.remove(next, keys[i]!);
+      return sum + lib.direct(next, handles.value[i]!).value.v.i + lib.direct(restored, handles.value[i]!).value.v.i;
+    }, 0));
     const prepared = getTimed(() => ids.value.map(id => lib.prepare(pool.value, id, index.value)));
     const named = getTimed(() => order.reduce((s, i) => s + lib.named(index.value, keys[i]!).value.v.i, 0));
     const byId = getTimed(() => order.reduce((s, i) => s + lib.by_id(pool.value, ids.value[i]!, index.value).value.v.i, 0));
@@ -85,8 +101,9 @@ try {
       s + lib.read(lib.refresh(prepared.value[i]!, index.value)).value.v.i, 0));
     return {
       times: { index: index.ms, pool: pool.ms, ids: ids.ms, prepare: prepared.ms,
+        snapshot: snapshot.ms, handles: handles.ms, direct: direct.ms / REPEATS, editRead: editRead.ms,
         named: named.ms, byId: byId.ms, bound: bound.ms / REPEATS, refresh: refresh.ms },
-      sum: named.value + byId.value + bound.value + refresh.value,
+      sum: direct.value + editRead.value + named.value + byId.value + bound.value + refresh.value,
     };
   }).slice(WARMUP);
   console.log(`Bun ${Bun.version}, ${keys.length} names, ${new Set(names).size} distinct, ${SAMPLES} samples`);
