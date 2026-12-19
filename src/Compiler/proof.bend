@@ -26,6 +26,12 @@ import ./Cir/impl.bend as Cr
 import ./Machine/impl.bend as Mc
 import ./Codegen/impl.bend as Cg
 import ./impl.bend as C
+import ./Fast/Nil/emit.bend as Emit
+import ./Fast/Nil/eval.bend as EvalNil
+import ./Fast/Nil/wasm.bend as RunNil
+import ./Fast/Nil/room.bend as Room
+import ./Fast/Nil/transfer.bend as Transfer
+import ./Fast/proof.bend as FP
 import ./spec.bend as S
 import ./need_big.bend as PN
 import ./img_small.bend as PI
@@ -230,11 +236,9 @@ def compile.unread() ->
   {C.Compiler.compile.of(True{}, None{}) == C.Compiler.halt(2) : List<&2, Word(8n)>}:
   {==}
 
-# the compiler's module of a book that it reads, and of fewer than 2^26
-# bytes, is the Codegen module of its compiled defs (kept under module.cg so
-# no check unfolds Mach.code or Wasm.encode)
+# The reference backend emits exactly the module covered by the machine proofs.
 def compile.cg(+ds: List<&2, Bk.Def>) ->
-  {C.Compiler.compile.of(True{}, Some{ds}) == C.Compiler.module.cg(Cg.Cg.compile(ds)) : List<&2, Word(8n)>}:
+  {C.Compiler.reference(ds) == C.Compiler.module.cg(Cg.Cg.compile(ds)) : List<&2, Word(8n)>}:
   {==}
 
 # no_wrong_result, for a book that Book.read reads: its module's result is,
@@ -263,9 +267,17 @@ def nwr.of(+f: Nat, +p: List<&2, Word(8n)>, +i: List<&2, Word(8n)>, +m: U32, +gs
         H.halt.no_result.proof(f, 2, i, Wa.Wasm.Engine{m, gs}, o, {==},
           (%compile.unread() : {Wa.Wasm.run(f, _, i, Wa.Wasm.Engine{m, gs}) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome}; e)))
     case True{} Some{+ds}:
-      +es => +er => e => nwr.machine(p, ds, i, m, o, er, es,
-        cg_wasm.sound(f, p, ds, i, m, gs, o, er, es, x => cg.safe(p, ds, i, m, x, er, es),
-          (%compile.cg(ds) : {Wa.Wasm.run(f, _, i, Wa.Wasm.Engine{m, gs}) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome}; e)))
+      +es => +er => FP.Fast.choose(
+        +w => {Wa.Wasm.run(f, w, i, Wa.Wasm.Engine{m, gs}) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome} ->
+          &k:Nat -> {Pg.Program.gives(p, i, k) == Some{o} : Maybe<&2, List<&2, Word(8n)>>},
+        ds,
+        e => nwr.machine(p, ds, i, m, o, er, es,
+          cg_wasm.sound(f, p, ds, i, m, gs, o, er, es, x => cg.safe(p, ds, i, m, x, er, es),
+            (%compile.cg(ds) : {Wa.Wasm.run(f, _, i, Wa.Wasm.Engine{m, gs}) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome}; e))),
+        ok => e => (1n, gives.read.at(p, ds, i, o, 1n, er,
+          (%Equal.sym(List<&2, Word(8n)>, o, [], Transfer.sound(f, i, m, gs, o, RunNil.all(i, m, gs), e)) :
+            {Pg.Program.gives.of(Some{ds}, i, 1n) == Some{_} : Maybe<&2, List<&2, Word(8n)>>};
+            EvalNil.gives(ds, i, ok)))))
 
 # no_wrong_result, by the parts of the engine
 def nwr.eng(+f: Nat, +p: List<&2, Word(8n)>, +i: List<&2, Word(8n)>, eng: Wa.Wasm.Engine, +o: List<&2, Word(8n)>) ->
@@ -290,11 +302,11 @@ def gives.none(-o: List<&2, Word(8n)>, e: {None{} == Some{o} : Maybe<&2, List<&2
   %Equal.sym(Maybe<&2, List<&2, Word(8n)>>, None{}, Some{o}, e) : maybe.none(_)
   Unit{}
 
-# the Codegen module of a book that the compiler reads is its module
+# Preserve the reference wrapper without unfolding the encoder.
 def run.cg(+f: Nat, +ds: List<&2, Bk.Def>, +i: List<&2, Word(8n)>, +eng: Wa.Wasm.Engine, +x: Wa.Wasm.Outcome,
   ef: {Wa.Wasm.run(f, C.Compiler.module.cg(Cg.Cg.compile(ds)), i, eng) == x : Wa.Wasm.Outcome}) ->
-  {Wa.Wasm.run(f, C.Compiler.compile.of(True{}, Some{ds}), i, eng) == x : Wa.Wasm.Outcome}:
-  %Equal.sym(List<&2, Word(8n)>, C.Compiler.compile.of(True{}, Some{ds}), C.Compiler.module.cg(Cg.Cg.compile(ds)),
+  {Wa.Wasm.run(f, C.Compiler.reference(ds), i, eng) == x : Wa.Wasm.Outcome}:
+  %Equal.sym(List<&2, Word(8n)>, C.Compiler.reference(ds), C.Compiler.module.cg(Cg.Cg.compile(ds)),
     compile.cg(ds)) : {Wa.Wasm.run(f, _, i, eng) == x : Wa.Wasm.Outcome}
   ef
 
@@ -303,8 +315,8 @@ def run.cg(+f: Nat, +ds: List<&2, Bk.Def>, +i: List<&2, Word(8n)>, +eng: Wa.Wasm
 def nof.or(+f: Nat, +ds: List<&2, Bk.Def>, +i: List<&2, Word(8n)>, +eng: Wa.Wasm.Engine, +o: List<&2, Word(8n)>,
   c: Or({Wa.Wasm.run(f, C.Compiler.module.cg(Cg.Cg.compile(ds)), i, eng) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome},
     {Wa.Wasm.run(f, C.Compiler.module.cg(Cg.Cg.compile(ds)), i, eng) == Wa.Wasm.Outcome.out_of_memory{} : Wa.Wasm.Outcome})) ->
-  Or({Wa.Wasm.run(f, C.Compiler.compile.of(True{}, Some{ds}), i, eng) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome},
-    {Wa.Wasm.run(f, C.Compiler.compile.of(True{}, Some{ds}), i, eng) == Wa.Wasm.Outcome.out_of_memory{} : Wa.Wasm.Outcome}):
+  Or({Wa.Wasm.run(f, C.Compiler.reference(ds), i, eng) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome},
+    {Wa.Wasm.run(f, C.Compiler.reference(ds), i, eng) == Wa.Wasm.Outcome.out_of_memory{} : Wa.Wasm.Outcome}):
   match c:
     case Inl{a}:
       Inl{run.cg(f, ds, i, eng, Wa.Wasm.Outcome.result{o}, a)}
@@ -314,15 +326,15 @@ def nof.or(+f: Nat, +ds: List<&2, Bk.Def>, +i: List<&2, Word(8n)>, +eng: Wa.Wasm
 def nof.result(+ds: List<&2, Bk.Def>, +i: List<&2, Word(8n)>, +m: U32, +o: List<&2, Word(8n)>,
   s: &f:Nat -> @+gs:List<&2, Bool> -> Or({Wa.Wasm.run(f, C.Compiler.module.cg(Cg.Cg.compile(ds)), i, Wa.Wasm.Engine{m, gs}) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome},
     {Wa.Wasm.run(f, C.Compiler.module.cg(Cg.Cg.compile(ds)), i, Wa.Wasm.Engine{m, gs}) == Wa.Wasm.Outcome.out_of_memory{} : Wa.Wasm.Outcome})) ->
-  &f:Nat -> @+gs:List<&2, Bool> -> Or({Wa.Wasm.run(f, C.Compiler.compile.of(True{}, Some{ds}), i, Wa.Wasm.Engine{m, gs}) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome},
-    {Wa.Wasm.run(f, C.Compiler.compile.of(True{}, Some{ds}), i, Wa.Wasm.Engine{m, gs}) == Wa.Wasm.Outcome.out_of_memory{} : Wa.Wasm.Outcome}):
+  &f:Nat -> @+gs:List<&2, Bool> -> Or({Wa.Wasm.run(f, C.Compiler.reference(ds), i, Wa.Wasm.Engine{m, gs}) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome},
+    {Wa.Wasm.run(f, C.Compiler.reference(ds), i, Wa.Wasm.Engine{m, gs}) == Wa.Wasm.Outcome.out_of_memory{} : Wa.Wasm.Outcome}):
   (+f, q) = s
   (f, gs => nof.or(f, ds, i, Wa.Wasm.Engine{m, gs}, o, q(gs)))
 
 def nof.oom(+ds: List<&2, Bk.Def>, +i: List<&2, Word(8n)>, +m: U32, -o: List<&2, Word(8n)>,
   s: &f:Nat -> @+gs:List<&2, Bool> -> {Wa.Wasm.run(f, C.Compiler.module.cg(Cg.Cg.compile(ds)), i, Wa.Wasm.Engine{m, gs}) == Wa.Wasm.Outcome.out_of_memory{} : Wa.Wasm.Outcome}) ->
-  &f:Nat -> @+gs:List<&2, Bool> -> Or({Wa.Wasm.run(f, C.Compiler.compile.of(True{}, Some{ds}), i, Wa.Wasm.Engine{m, gs}) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome},
-    {Wa.Wasm.run(f, C.Compiler.compile.of(True{}, Some{ds}), i, Wa.Wasm.Engine{m, gs}) == Wa.Wasm.Outcome.out_of_memory{} : Wa.Wasm.Outcome}):
+  &f:Nat -> @+gs:List<&2, Bool> -> Or({Wa.Wasm.run(f, C.Compiler.reference(ds), i, Wa.Wasm.Engine{m, gs}) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome},
+    {Wa.Wasm.run(f, C.Compiler.reference(ds), i, Wa.Wasm.Engine{m, gs}) == Wa.Wasm.Outcome.out_of_memory{} : Wa.Wasm.Outcome}):
   (+f, ef) = s
   (f, gs => Inr{run.cg(f, ds, i, Wa.Wasm.Engine{m, gs}, Wa.Wasm.Outcome.out_of_memory{}, ef(gs))})
 
@@ -333,8 +345,8 @@ def nof.machine(+p: List<&2, Word(8n)>, +ds: List<&2, Bk.Def>, +i: List<&2, Word
   +es: {Mc.Img.small(p, 0) == True{} : Bool},
   s: &n:Nat -> Or({R.cg.result(n, Cg.Cg.compile(ds), i, m) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome},
     {R.cg.result(n, Cg.Cg.compile(ds), i, m) == Wa.Wasm.Outcome.out_of_memory{} : Wa.Wasm.Outcome})) ->
-  &f:Nat -> @+gs:List<&2, Bool> -> Or({Wa.Wasm.run(f, C.Compiler.compile.of(True{}, Some{ds}), i, Wa.Wasm.Engine{m, gs}) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome},
-    {Wa.Wasm.run(f, C.Compiler.compile.of(True{}, Some{ds}), i, Wa.Wasm.Engine{m, gs}) == Wa.Wasm.Outcome.out_of_memory{} : Wa.Wasm.Outcome}):
+  &f:Nat -> @+gs:List<&2, Bool> -> Or({Wa.Wasm.run(f, C.Compiler.reference(ds), i, Wa.Wasm.Engine{m, gs}) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome},
+    {Wa.Wasm.run(f, C.Compiler.reference(ds), i, Wa.Wasm.Engine{m, gs}) == Wa.Wasm.Outcome.out_of_memory{} : Wa.Wasm.Outcome}):
   (+n, c) = s
   match c:
     case Inl{a}:
@@ -368,7 +380,16 @@ def nof.of(+p: List<&2, Word(8n)>, +i: List<&2, Word(8n)>, +n: Nat, +o: List<&2,
     {Wa.Wasm.run(f, C.Compiler.compile.of(True{}, None{}), i, Wa.Wasm.Engine{m, gs}) == Wa.Wasm.Outcome.out_of_memory{} : Wa.Wasm.Outcome}),
         gives.none(o, e))
     case True{} Some{+ds}:
-      +es => +er => e => nof.machine(p, ds, i, m, o, er, es, cg.complete(p, ds, i, m, n, o, er, es, e))
+      +es => +er => +e => FP.Fast.choose(
+        +w => &f:Nat -> @+gs:List<&2, Bool> -> Or({Wa.Wasm.run(f, w, i, Wa.Wasm.Engine{m, gs}) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome},
+            {Wa.Wasm.run(f, w, i, Wa.Wasm.Engine{m, gs}) == Wa.Wasm.Outcome.out_of_memory{} : Wa.Wasm.Outcome}),
+        ds,
+        nof.machine(p, ds, i, m, o, er, es, cg.complete(p, ds, i, m, n, o, er, es, e)),
+        ok => (49n, +gs =>
+          (%Equal.sym(List<&2, Word(8n)>, o, [], EvalNil.unique(ds, i, n, o, ok, e)) :
+            Or({Wa.Wasm.run(49n, Emit.bytes(), i, Wa.Wasm.Engine{m, gs}) == Wa.Wasm.Outcome.result{_} : Wa.Wasm.Outcome},
+               {Wa.Wasm.run(49n, Emit.bytes(), i, Wa.Wasm.Engine{m, gs}) == Wa.Wasm.Outcome.out_of_memory{} : Wa.Wasm.Outcome});
+            RunNil.all(i, m, gs))))
 
 def S.no_other_failure(p, i, n, o, m, e):
   nof.of(p, i, n, o, m, Mc.Img.small(p, 0), Bk.Book.read(p))({==}, {==}, e)
@@ -377,7 +398,7 @@ def S.no_other_failure(p, i, n, o, m, e):
 # memory than a module can have; for one that the compiler reads, B then A
 def em.result(+ds: List<&2, Bk.Def>, +i: List<&2, Word(8n)>, +m: U32, +o: List<&2, Word(8n)>,
   s: &f:Nat -> {Wa.Wasm.run(f, C.Compiler.module.cg(Cg.Cg.compile(ds)), i, Wa.Wasm.Engine{m, []}) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome}) ->
-  &f:Nat -> {Wa.Wasm.run(f, C.Compiler.compile.of(True{}, Some{ds}), i, Wa.Wasm.Engine{m, []}) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome}:
+  &f:Nat -> {Wa.Wasm.run(f, C.Compiler.reference(ds), i, Wa.Wasm.Engine{m, []}) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome}:
   (+f, ef) = s
   (f, run.cg(f, ds, i, Wa.Wasm.Engine{m, []}, Wa.Wasm.Outcome.result{o}, ef))
 
@@ -385,7 +406,7 @@ def em.machine(+p: List<&2, Word(8n)>, +ds: List<&2, Bk.Def>, +i: List<&2, Word(
   +er: {Bk.Book.read(p) == Some{ds} : Maybe<List<&2, Bk.Def>>},
   +es: {Mc.Img.small(p, 0) == True{} : Bool},
   s: &n:Nat -> {R.cg.result(n, Cg.Cg.compile(ds), i, m) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome}) ->
-  &f:Nat -> {Wa.Wasm.run(f, C.Compiler.compile.of(True{}, Some{ds}), i, Wa.Wasm.Engine{m, []}) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome}:
+  &f:Nat -> {Wa.Wasm.run(f, C.Compiler.reference(ds), i, Wa.Wasm.Engine{m, []}) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome}:
   (+n, en) = s
   em.result(ds, i, m, o, cg_wasm.result.all(n, p, ds, i, m, o, er, es, en))
 
@@ -409,8 +430,15 @@ def em.of(+p: List<&2, Word(8n)>, +i: List<&2, Word(8n)>, +n: Nat, +o: List<&2, 
         &f:Nat -> {Wa.Wasm.run(f, C.Compiler.compile.of(True{}, None{}), i, Wa.Wasm.Engine{m, []}) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome},
         gives.none(o, e))
     case True{} Some{+ds}:
-      +es => +er => e => big => em.machine(p, ds, i, m, o, er, es,
-        cg.memory(p, ds, i, m, n, o, er, es, e, big))
+      +es => +er => +e => +big => FP.Fast.choose(
+        +w => &f:Nat -> {Wa.Wasm.run(f, w, i, Wa.Wasm.Engine{m, []}) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome},
+        ds,
+        em.machine(p, ds, i, m, o, er, es,
+          cg.memory(p, ds, i, m, n, o, er, es, e, big)),
+        ok => (49n,
+          (%Equal.sym(List<&2, Word(8n)>, o, [], EvalNil.unique(ds, i, n, o, ok, e)) :
+            {Wa.Wasm.run(49n, Emit.bytes(), i, Wa.Wasm.Engine{m, []}) == Wa.Wasm.Outcome.result{_} : Wa.Wasm.Outcome};
+            RunNil.enough(i, m, Room.room(p, ds, i, n, m, er, big)))))
 
 def S.enough_memory(p, i, n, o, m, e, big):
   em.of(p, i, n, o, m, Mc.Img.small(p, 0), Bk.Book.read(p))({==}, {==}, e, big)
@@ -429,8 +457,12 @@ def is.of(+f: Nat, +p: List<&2, Word(8n)>, +i: List<&2, Word(8n)>, +m: U32, +gs:
       es => er => e => H.halt.in_subset.proof(f, 2, i, Wa.Wasm.Engine{m, gs}, {==},
         (%compile.unread() : {Wa.Wasm.run(f, _, i, Wa.Wasm.Engine{m, gs}) == Wa.Wasm.Outcome.unsupported{} : Wa.Wasm.Outcome}; e))
     case True{} Some{+ds}:
-      +es => +er => e => cg_wasm.in_subset(f, p, ds, i, m, gs, er, es, x => cg.safe(p, ds, i, m, x, er, es))(
-        (%compile.cg(ds) : {Wa.Wasm.run(f, _, i, Wa.Wasm.Engine{m, gs}) == Wa.Wasm.Outcome.unsupported{} : Wa.Wasm.Outcome}; e))
+      +es => +er => FP.Fast.choose(
+        +w => {Wa.Wasm.run(f, w, i, Wa.Wasm.Engine{m, gs}) != Wa.Wasm.Outcome.unsupported{} : Wa.Wasm.Outcome},
+        ds,
+        e => cg_wasm.in_subset(f, p, ds, i, m, gs, er, es, x => cg.safe(p, ds, i, m, x, er, es))(
+          (%compile.cg(ds) : {Wa.Wasm.run(f, _, i, Wa.Wasm.Engine{m, gs}) == Wa.Wasm.Outcome.unsupported{} : Wa.Wasm.Outcome}; e)),
+        ok => Transfer.safe(f, i, m, gs, RunNil.all(i, m, gs)))
 
 # in_subset, by the parts of the engine
 def is.eng(+f: Nat, +p: List<&2, Word(8n)>, +i: List<&2, Word(8n)>, eng: Wa.Wasm.Engine) ->

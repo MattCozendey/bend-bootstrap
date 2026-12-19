@@ -1,19 +1,21 @@
 import Shared.Script
-import Joining.Trusted
+import Joining.Unified
 
 -- Trusted
 -- =======
 --
 -- Checks that the book of a .bendtt file (main.bend's) holds what
--- Trusted (src/Joining/Trusted.lean) asks: each def of trustedDefs and
--- existsVersion, and a def of the type of each law (Trusted.missing).
+-- the current compiler requires, each definition of compilerRequirements currentBody and
+-- existsVersion, and a def of the type of each law (currentMissing).
 --
 --   bend src/main.bend -o main.bendtt
 --   BOOK=main.bendtt lake lean src/Joining/scripts/Trusted.lean
 
 def check : IO Unit := do
-  let bad := Trusted.missing (← Script.book)
-  IO.println s!"{(trustedDefs ++ existsVersion).length} defs, {laws.length} laws; missing or different: {bad}"
-  if !bad.isEmpty then throw (IO.userError "the book does not hold Trusted's defs")
+  let b ← Script.book
+  let bad := currentMissing b
+  IO.println s!"{(compilerRequirements currentBody ++ existsVersion).length} defs, {laws.length} laws; missing or different: {bad}"
+  if !bad.isEmpty then throw (IO.userError "the compiler definitions differ")
+  unless serviceCheck b && sessionCheck b && deploymentCheck b do throw (IO.userError "the service routes or replay specification changed")
 
 #eval check

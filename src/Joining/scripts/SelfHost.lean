@@ -1,6 +1,6 @@
 import Shared.Check
 import Shared.Script
-import Joining.SelfHost
+import Joining.Unified
 
 -- SelfHost
 -- ========
@@ -9,10 +9,10 @@ import Joining.SelfHost
 -- main.bend that BOOK names once, and on that B runs the kernel's checker
 -- (Book.check B, which --verdict runs, as Book.checkAll B, each def's start and
 -- end on stderr; on one thread, -j 1: threads sharing the book slow each def
--- ~30 times), the Trusted check (Trusted.missing),
--- the pruning and the writer (write (prune B)), and the interpreter on those
--- bytes. So the premises hc, hB and hs of trusted_binary (SelfHost.lean) are
--- about the same B. It writes the binary wc to OUTPUT, and prints the SHA-256
+-- ~30 times), the Trusted check (currentMissing),
+-- all three dispatch equations, deployment laws and the session replay check. The interpreter consumes
+-- 254 :: write (prune B). These are the premises of trusted_service
+-- and service_session, all checked on the same B. It writes the binary wc to OUTPUT, and prints the SHA-256
 -- of the .bendtt file.
 --
 --   bend src/main.bend -o main.bendtt
@@ -30,11 +30,17 @@ def selfHost : IO Unit := do
   if !fails.isEmpty then throw (IO.userError s!"Book.check: {"\n".intercalate fails}")
   -- checkAll_iff: no def failed and none was skipped, so Book.check accepts B
   IO.println "Book.check: ALL PROOFS CHECK"
-  let bad := Trusted.missing bk
+  let bad := currentMissing bk
   if !bad.isEmpty then throw (IO.userError s!"Trusted: missing or different: {bad}")
   IO.println "Trusted: the book holds the trusted versions"
-  let input := write (prune bk)
-  IO.println s!"write (prune B): {input.length} bytes"
+  unless serviceCheck bk do throw (IO.userError "Unified compiler route check failed")
+  unless sessionCheck bk do throw (IO.userError "Session replay specification changed")
+  unless deploymentCheck bk do throw (IO.userError "Deployment proofs changed")
+  IO.println "Unified: all routes and deployment laws checked"
+  let input := selfRequest bk
+  if let some path ← IO.getEnv "SELF_REQUEST" then
+    IO.FS.writeBinFile path ⟨input.toArray⟩
+  IO.println s!"254 :: write (prune B): {input.length} bytes"
   match interp bk fuel input with
   | some (wc, n) =>
     IO.FS.writeBinFile (← Script.env "OUTPUT") ⟨wc.toArray⟩

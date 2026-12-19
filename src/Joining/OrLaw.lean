@@ -209,15 +209,15 @@ theorem exists_all_or_conv (hc : Book.check B = .ok ()) (hk : Contains B existsV
     obtain ⟨-, c⟩ := canon_eql wt ((value_tup vr).1 rfl) hq
     exact .inr c
 
-theorem Trusted.ors (hB : Trusted B) : Contains B orVersion := by
+theorem CompilerProof.ors (hB : CompilerProof body B) : Contains B orVersion := by
   intro d hd
   simp only [orVersion, List.mem_cons, List.not_mem_nil, or_false] at hd
   rcases hd with rfl | rfl | rfl
-  · have := hB.get (d := «trustedVersion.Or») (by simp [trustedVersion])
+  · have := hB.get (d := «trustedVersion.Or») (by simp [compilerDefs])
     simpa [Rename.defn, Rename.term, «trustedVersion.Or»] using this
-  · have := hB.get (d := «trustedVersion.Either») (by simp [trustedVersion])
+  · have := hB.get (d := «trustedVersion.Either») (by simp [compilerDefs])
     simpa [Rename.defn, Rename.term, «trustedVersion.Either»] using this
-  · have := hB.get (d := «trustedVersion.Either.arms») (by simp [trustedVersion])
+  · have := hB.get (d := «trustedVersion.Either.arms») (by simp [compilerDefs])
     simpa [Rename.defn, Rename.term, «trustedVersion.Either.arms»] using this
 
 -- a closed, live call on closed, live arguments
@@ -227,25 +227,25 @@ theorem live_args (hk : Book.get B k = some d) (h : ∀ a ∈ xs, Term.Live B a.
   obtain ⟨j, hj⟩ := index_of_get hk
   simp [Term.Live, Term.live, called, unspine, hj, index_lt hj]
 
-theorem typed_wasm (hB : Trusted B) (cl : Book.Closed B) :
+theorem typed_wasm (hB : CompilerProof body B) (cl : Book.Closed B) :
     Typed B [] (wasmOf f (compileOf p) i m gs) (Ref (impl "Wasm.Outcome")) := by
   have hT := hB.types
-  have h1 := Typed.ref (Γ := []) (σ := Var) (hB.get (d := «trustedVersion.Wasm.run») (by simp [trustedVersion]))
-  have h2 := Typed.ref (Γ := []) (σ := Var) (hB.get (d := «trustedVersion.Compiler.compile») (by simp [trustedVersion]))
+  have h1 := Typed.ref (Γ := []) (σ := Var) (hB.get (d := «trustedVersion.Wasm.run») (by simp [compilerDefs]))
+  have h2 := Typed.ref (Γ := []) (σ := Var) (hB.get (d := compileDef body) (by simp [compilerDefs]))
   rw [sub_var] at h1 h2
-  simp [Rename.defn, Rename.term, «trustedVersion.Wasm.run», «trustedVersion.Compiler.compile»] at h1 h2
+  simp [Rename.defn, Rename.term, «trustedVersion.Wasm.run», compileDef, «trustedVersion.Compiler.compile»] at h1 h2
   have hc := Typed.app h2 (typed_bytes hT cl (bs := p))
   simp [Term.inst, Term.sub, Subst.one] at hc
   have := Typed.app (Typed.app (Typed.app (Typed.app h1 (typed_nat hT cl (n := f))) hc)
     (typed_bytes hT cl (bs := i))) (typed_engine hB cl (m := m) (gs := gs))
   simpa [Term.inst, Term.sub, Subst.one, Subst.up, Term.ren, wasmOf, compileOf, spine] using this
 
-theorem typed_outcome (hB : Trusted B) : Typed B [] (Ref (impl "Wasm.Outcome")) T2 := by
-  have := Typed.ref (Γ := []) (σ := Var) (hB.get (d := «trustedVersion.Wasm.Outcome») (by simp [trustedVersion]))
+theorem typed_outcome (hB : CompilerProof body B) : Typed B [] (Ref (impl "Wasm.Outcome")) T2 := by
+  have := Typed.ref (Γ := []) (σ := Var) (hB.get (d := «trustedVersion.Wasm.Outcome») (by simp [compilerDefs]))
   simpa [sub_var, Rename.defn, Rename.term, «trustedVersion.Wasm.Outcome»] using this
 
 -- the law no_other_failure: in one fuel f for all of the engine's answers gs
-theorem law_no_other_failure (hc : Book.check B = .ok ()) (hB : Trusted B)
+theorem law_no_other_failure (hc : Book.check B = .ok ()) (hB : CompilerProof body B)
     (hg : Runs B (givesOf p i n) (Form.some (bytes o))) :
     ∃ f, ∀ gs, Runs B (wasmOf f (compileOf p) i m gs) (resultOf o) ∨ Runs B (wasmOf f (compileOf p) i m gs) outOfMemory := by
   have hT := hB.types
@@ -271,9 +271,9 @@ theorem law_no_other_failure (hc : Book.check B = .ok ()) (hB : Trusted B)
     simp [plain_nat, plain_bytes, plain_u32, Plain.rfl]
   obtain ⟨w, dw, tw, cw⟩ := exists_all_or_conv hc hB.exists_ hB.ors (closed_call pa) (live_call' hd pa) h2 hN
   obtain ⟨f, rfl⟩ := canon_nat wt hT cl (data_value dw) tw
-  have hk : Book.get B (impl "Wasm.run") = _ := hB.get (d := «trustedVersion.Wasm.run») (by simp [trustedVersion])
+  have hk : Book.get B (impl "Wasm.run") = _ := hB.get (d := «trustedVersion.Wasm.run») (by simp [compilerDefs])
   have hcmp : Book.get B (impl "Compiler.compile") = _ :=
-    hB.get (d := «trustedVersion.Compiler.compile») (by simp [trustedVersion])
+    hB.get (d := compileDef body) (by simp [compilerDefs])
   have pc : Term.Closed (compileOf p) := closed_call (xs := [(Q2, bytes p)]) (by simp [plain_bytes])
   have lc : Term.Live B (compileOf p) := live_call' (xs := [(Q2, bytes p)]) hcmp (by simp [plain_bytes])
   refine ⟨f, fun gs => ?_⟩
@@ -294,12 +294,12 @@ theorem law_no_other_failure (hc : Book.check B = .ok ()) (hB : Trusted B)
       (by simpa [wasmOf, engineOf, compileOf, spine, ctor, resultOf, outOfMemory] using c))
 
 -- a closed, live term has no type Base's Empty, a Σ over no label
-theorem not_empty (hc : Book.check B = .ok ()) (hB : Trusted B) (hcl : Term.Closed t) (hl : Term.Live B t)
+theorem not_empty (hc : Book.check B = .ok ()) (hB : CompilerProof body B) (hcl : Term.Closed t) (hl : Term.Live B t)
     (ht : Typed B [] t (Ref "Empty")) : False := by
   have ⟨wt, lv⟩ := book_check B hc
   have hE : Book.get B "Empty" = some «trustedVersion.Empty» := by
     simpa [Rename.defn, Rename.term, «trustedVersion.Empty»] using
-      hB.get (d := «trustedVersion.Empty») (by simp [trustedVersion])
+      hB.get (d := «trustedVersion.Empty») (by simp [compilerDefs])
   obtain ⟨v, ⟨_, _, vv⟩, pv⟩ := runs_acc' wt lv (halts B t lv hcl hl) ht
   have hv := pars_sr wt ht pv
   obtain ⟨a, b, rfl, ha, -⟩ := canon_sig wt vv hv ⟨_, .step (.delta hE (lv.1 _ _ hE)) .refl, .refl⟩
@@ -307,7 +307,7 @@ theorem not_empty (hc : Book.check B = .ok ()) (hB : Trusted B) (hcl : Term.Clos
   simp at hk
 
 -- the law in_subset: no run of the compiled program is unsupported
-theorem law_in_subset (hc : Book.check B = .ok ()) (hB : Trusted B)
+theorem law_in_subset (hc : Book.check B = .ok ()) (hB : CompilerProof body B)
     (hr : Runs B (wasmOf f (compileOf p) i m gs) unsupported) : False := by
   have hT := hB.types
   have ⟨wt, lv⟩ := book_check B hc
@@ -333,7 +333,7 @@ def bigOf (p i : List UInt8) (n : Nat) (m : UInt32) : Term :=
   App Q1 (App Q1 (Ref (impl "Nat.is__le")) (spine (Ref (impl "Program.need")) [(Q2, bytes p), (Q1, bytes i),
     (Q1, Form.nat n)])) (App Q1 (Ref (impl "Program.memory")) (Form.u32 m))
 
-theorem law_enough_memory (hc : Book.check B = .ok ()) (hB : Trusted B)
+theorem law_enough_memory (hc : Book.check B = .ok ()) (hB : CompilerProof body B)
     (hg : Runs B (givesOf p i n) (Form.some (bytes o))) (hb : Runs B (bigOf p i n m) (Form.bool true)) :
     ∃ f, Runs B (wasmOf f (compileOf p) i m []) (resultOf o) := by
   have hT := hB.types
@@ -365,9 +365,9 @@ theorem law_enough_memory (hc : Book.check B = .ok ()) (hB : Trusted B)
     simp [plain_nat, plain_bytes, plain_u32, Plain.rfl]
   obtain ⟨w, dw, tw, cw⟩ := exists_conv hc hB.exists_ (closed_call pa) (live_call' hd pa) h3 hN
   obtain ⟨f, rfl⟩ := canon_nat wt hT cl (data_value dw) tw
-  have hk : Book.get B (impl "Wasm.run") = _ := hB.get (d := «trustedVersion.Wasm.run») (by simp [trustedVersion])
+  have hk : Book.get B (impl "Wasm.run") = _ := hB.get (d := «trustedVersion.Wasm.run») (by simp [compilerDefs])
   have hcmp : Book.get B (impl "Compiler.compile") = _ :=
-    hB.get (d := «trustedVersion.Compiler.compile») (by simp [trustedVersion])
+    hB.get (d := compileDef body) (by simp [compilerDefs])
   have pc : Term.Closed (compileOf p) := closed_call (xs := [(Q2, bytes p)]) (by simp [plain_bytes])
   have lc : Term.Live B (compileOf p) := live_call' (xs := [(Q2, bytes p)]) hcmp (by simp [plain_bytes])
   have cw' : Term.Closed (wasmOf f (compileOf p) i m []) :=
@@ -379,3 +379,34 @@ theorem law_enough_memory (hc : Book.check B = .ok ()) (hB : Trusted B)
         first | exact lc | exact plain_nat.live | exact plain_bytes.live | exact plain_engine.live)
   simp only [Term.inst, Term.sub, Subst.one, sub_bytes, sub_u32, sub_nat] at cw
   exact ⟨f, conv_runs hc cw' lw (typed_wasm hB cl) (typed_outcome hB) (plain_ctor (by simp [plain_bytes])) cw⟩
+
+-- A closed disjunction of equalities supplies one of its conversions directly.
+theorem or_conv (hc : Book.check B = .ok ()) (ho : Contains B orVersion)
+    (hcl : Term.Closed t) (hl : Term.Live B t)
+    (ht : Typed B [] t (App Q0 (App Q0 (Ref "Or") (Eql a b A)) (Eql c d C))) :
+    Conv B a b ∨ Conv B c d := by
+  obtain ⟨wt, lv⟩ := book_check B hc
+  obtain ⟨v, ⟨_, _, vv⟩, pv⟩ := runs_acc' wt lv (halts B t lv hcl hl) ht
+  obtain ⟨l, r, rfl, hl', hr⟩ := canon_sig wt vv (pars_sr wt ht pv) ⟨_, or_pars lv.1 ho, .refl⟩
+  obtain ⟨vl, vr⟩ := value_tup vv
+  obtain ⟨j, hj, rfl⟩ := canon_enu wt (vl rfl) hl'
+  simp only [Term.inst, Term.sub, Subst.one, one_ren] at hr
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hj
+  rcases hj with rfl | rfl
+  · obtain ⟨q, u, e, hq, -⟩ := canon_sig wt vr hr ⟨_, (either_pars lv.1 ho).1, .refl⟩
+    rw [e] at vr
+    exact .inl (canon_eql wt ((value_tup vr).1 rfl) hq).2
+  · obtain ⟨q, u, e, hq, -⟩ := canon_sig wt vr hr ⟨_, (either_pars lv.1 ho).2, .refl⟩
+    rw [e] at vr
+    exact .inr (canon_eql wt ((value_tup vr).1 rfl) hq).2
+
+-- Any typed byte expression can supply the module argument.
+theorem typed_wasmOf (hB : CompilerProof body B) (cl : Book.Closed B) (hc : Typed B [] c listBytes) :
+    Typed B [] (wasmOf f c i m gs) (Ref (impl "Wasm.Outcome")) := by
+  have hT := hB.types
+  have h1 := Typed.ref (Γ := []) (σ := Var) (hB.get (d := «trustedVersion.Wasm.run») (by simp [compilerDefs]))
+  rw [sub_var] at h1
+  simp [Rename.defn, Rename.term, «trustedVersion.Wasm.run»] at h1
+  have := Typed.app (Typed.app (Typed.app (Typed.app h1 (typed_nat hT cl (n := f))) hc)
+    (typed_bytes hT cl (bs := i))) (typed_engine hB cl (m := m) (gs := gs))
+  simpa [Term.inst, Term.sub, Subst.one, Subst.up, Term.ren, wasmOf, spine] using this

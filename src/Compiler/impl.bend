@@ -3,6 +3,7 @@ import ../Book/impl.bend as Bk
 import ./Cir/impl.bend as Cr
 import ./Machine/impl.bend as Mc
 import ./Codegen/impl.bend as Cg
+import ./Fast/impl.bend as F
 
 # Compiler
 # ========
@@ -32,6 +33,17 @@ def Compiler.module.cg(r: Cg.Cg.Result) -> List<&2, Word(8n)>:
     case Cg.Cg.Result{funcs, cells}:
       Compiler.module.of(Mc.Mach.code(), Mc.Mach.regs(), funcs, cells)
 
+# Keep the reference call inside the miss branch. Bend evaluates arguments eagerly.
+def Compiler.reference(+ds: List<&2, Bk.Def>) -> List<&2, Word(8n)>:
+  Compiler.module.cg(Cg.Cg.compile(ds))
+
+def Compiler.choose(+ds: List<&2, Bk.Def>, candidate: Maybe<&2, List<&2, Word(8n)>>) -> List<&2, Word(8n)>:
+  match candidate:
+    case None{}:
+      Compiler.reference(ds)
+    case Some{wasm}:
+      wasm
+
 # the module of the book that Book.read reads, r, by the cases of the compiler
 def Compiler.compile.of(small: Bool, r: Maybe<List<&2, Bk.Def>>) -> List<&2, Word(8n)>:
   match small r:
@@ -40,7 +52,7 @@ def Compiler.compile.of(small: Bool, r: Maybe<List<&2, Bk.Def>>) -> List<&2, Wor
     case True{} None{}:
       Compiler.halt(2)
     case True{} Some{+ds}:
-      Compiler.module.cg(Cg.Cg.compile(ds))
+      Compiler.choose(ds, F.Fast.compile(ds))
 
 # the compiler of AGENTS.md 3.8.4: the bytes of the module of the program whose
 # book has the bytes p (3.6.4). A book of 2^26 bytes or more needs more memory

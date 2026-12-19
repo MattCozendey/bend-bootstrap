@@ -82,6 +82,7 @@ const X_20000: Input = { file: "x20000", bytes: Buffer.from("x".repeat(20000)) }
 
 const INPUTS: Record<string, readonly Input[]> = {
   echo: ["hello, world", "", EVERY],
+  empty: ["", EVERY],
   rev: ["hello", "", EVERY],
   inc: ["az", EVERY],
   sort: ["hello", "zyxwv", RANDOM_500],

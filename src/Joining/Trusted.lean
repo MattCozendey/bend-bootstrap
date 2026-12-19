@@ -1,3 +1,4 @@
+import Joining.Generated.Current
 import Joining.Values
 import Book.Generated.Reader
 import Joining.Generated.Exists
@@ -52,10 +53,60 @@ def Trusted.missing (bk : Book) : List String :=
     | none => true
   bad.map (·.k) ++ badLaws.map (·.1)
 
-theorem Trusted.of_missing (h : Trusted.missing B = []) : Trusted B := by
-  simp only [Trusted.missing, List.append_eq_nil_iff, List.map_eq_nil_iff, List.filter_eq_nil_iff] at h
+-- Keep the frozen snapshot. Both compiler versions have the same law
+-- types and signatures. Pin the compile body and the entry it calls separately.
+structure CompilerRoots where
+  compile : Term
+  entry : String
+
+def originalRoots : CompilerRoots := ⟨«trustedVersion.Compiler.compile».v, "Compiler.compile"⟩
+
+def rootDef (body : CompilerRoots) : Def :=
+  { «trustedVersion.main» with v := Lam Q2 (App Q2 (Ref body.entry) (Var 0)) }
+
+def compileDef (body : CompilerRoots) : Def :=
+  { «trustedVersion.Compiler.compile» with v := body.compile }
+
+def compilerDefs (body : CompilerRoots) : List Def :=
+  [«trustedVersion.Wasm.Outcome»,
+   «trustedVersion.Wasm.Engine.arms»,
+   «trustedVersion.Wasm.Engine»,
+   «trustedVersion.Wasm.run»,
+   compileDef body,
+   «trustedVersion.Empty»,
+   «trustedVersion.Nat.is__le»,
+   «trustedVersion.Either.arms»,
+   «trustedVersion.Either»,
+   «trustedVersion.Or»,
+   rootDef body]
+
+def compilerRequirements (body : CompilerRoots) : List Def :=
+  (evalVersion ++ reader ++ programVersion ++ needVersion ++ compilerDefs body).map (Rename.defn impl)
+
+structure CompilerProof (body : CompilerRoots) (B : Book) : Prop where
+  defs : Contains B (compilerRequirements body)
+  exists_ : Contains B existsVersion
+  declares : ∀ l ∈ laws, Declares B l
+
+theorem Trusted.compiler (h : Trusted B) : CompilerProof originalRoots B :=
+  ⟨h.defs, h.exists_, h.declares⟩
+
+def currentBody : CompilerRoots := ⟨«currentVersion.Compiler.compile».v, "dispatch"⟩
+
+def missingFor (body : CompilerRoots) (bk : Book) : List String :=
+  let same (a b : Def) : Bool := a.k == b.k && a.T == b.T && a.v == b.v && a.o == b.o
+  let bad := (compilerRequirements body ++ existsVersion).filter fun d => match bk.get d.k with
+    | some d' => !same d d'
+    | none => true
+  let badLaws := laws.filter fun (k, T) => match bk.get k with
+    | some d => d.T != Rename.term impl T
+    | none => true
+  bad.map (·.k) ++ badLaws.map (·.1)
+
+theorem checkedFor (h : missingFor body B = []) : CompilerProof body B := by
+  simp only [missingFor, List.append_eq_nil_iff, List.map_eq_nil_iff, List.filter_eq_nil_iff] at h
   obtain ⟨hd, hl⟩ := h
-  have get (d : Def) (m : d ∈ trustedDefs ++ existsVersion) : Book.get B d.k = some d := by
+  have get (d : Def) (m : d ∈ compilerRequirements body ++ existsVersion) : Book.get B d.k = some d := by
     have := hd d m
     revert this
     cases hg : Book.get B d.k with
@@ -75,6 +126,15 @@ theorem Trusted.of_missing (h : Trusted.missing B = []) : Trusted B := by
   cases hg : Book.get B k with
   | none => simp
   | some d => simp [Declares, hg]
+
+theorem Trusted.of_missing (h : Trusted.missing B = []) : Trusted B := by
+  have c := checkedFor (body := originalRoots) (B := B) h
+  exact ⟨c.defs, c.exists_, c.declares⟩
+
+def currentMissing := missingFor currentBody
+
+theorem currentChecked (h : currentMissing B = []) : CompilerProof currentBody B :=
+  checkedFor h
 
 -- The terms of the theorems
 -- -------------------------
@@ -114,7 +174,7 @@ theorem plain_engine : Plain (engineOf m gs) := plain_ctor (by simp [plain_u32, 
 @[simp] theorem sub_engine : Term.sub s (engineOf m gs) = engineOf m gs := plain_engine.sub
 
 -- a def of the versions, under its name in main.bend's book
-theorem Trusted.get (hB : Trusted B) (hd : d ∈ evalVersion ++ reader ++ programVersion ++ needVersion ++ trustedVersion) :
+theorem CompilerProof.get (hB : CompilerProof body B) (hd : d ∈ evalVersion ++ reader ++ programVersion ++ needVersion ++ compilerDefs body) :
     Book.get B (impl d.k) = some (Rename.defn impl d) :=
   hB.defs _ (List.mem_map_of_mem hd)
 
@@ -127,9 +187,9 @@ theorem baseTypes_kept (hd : d ∈ baseTypes) : Rename.defn impl d = d := by
       «evalVersion.Word.Nil.arms», «evalVersion.Word.Con», «evalVersion.Word.Con.arms», «evalVersion.Bool»,
       «evalVersion.Bool.arms», «evalVersion.Maybe», «evalVersion.Maybe.arms»]
 
-theorem Trusted.types (hB : Trusted B) : Contains B baseTypes := by
+theorem CompilerProof.types (hB : CompilerProof body B) : Contains B baseTypes := by
   intro d hd
-  have h1 : d ∈ evalVersion ++ reader ++ programVersion ++ needVersion ++ trustedVersion := by
+  have h1 : d ∈ evalVersion ++ reader ++ programVersion ++ needVersion ++ compilerDefs body := by
     simp only [baseTypes, List.mem_cons, List.not_mem_nil, or_false] at hd
     rcases hd with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
       simp [evalVersion]
@@ -148,18 +208,18 @@ theorem live_call' (hk : Book.get B k = some d) (h : ∀ a ∈ xs, Plain a.2) :
   simp [Term.Live, Term.live, called, unspine, hj, index_lt hj]
 
 -- the type of a law, from its def
-theorem Trusted.law {l : String × Term} (hB : Trusted B) (hl : l ∈ _root_.laws) :
+theorem CompilerProof.law {l : String × Term} (hB : CompilerProof body B) (hl : l ∈ _root_.laws) :
     Typed B [] (Ref l.1) (Rename.term impl l.2) := by
   obtain ⟨d, hd, hT⟩ := hB.declares l hl
   have := Typed.ref (Γ := []) (σ := Var) hd
   rwa [sub_var, hT] at this
 
 -- an engine is a value of Wasm.Engine
-theorem typed_engine (hB : Trusted B) (cl : Book.Closed B) :
+theorem typed_engine (hB : CompilerProof body B) (cl : Book.Closed B) :
     Typed B [] (engineOf m gs) (Ref (impl "Wasm.Engine")) := by
   have hT := hB.types
-  have hE := hB.get (d := «trustedVersion.Wasm.Engine») (by simp [trustedVersion])
-  have hA := hB.get (d := «trustedVersion.Wasm.Engine.arms») (by simp [trustedVersion])
+  have hE := hB.get (d := «trustedVersion.Wasm.Engine») (by simp [compilerDefs])
+  have hA := hB.get (d := «trustedVersion.Wasm.Engine.arms») (by simp [compilerDefs])
   simp only [Rename.defn, Rename.term, «trustedVersion.Wasm.Engine», «trustedVersion.Wasm.Engine.arms», impl_U32,
     impl_List, impl_Bool, impl_Nat, impl_unit, List.map] at hE hA
   simp only [engineOf, ctor, List.foldr]
