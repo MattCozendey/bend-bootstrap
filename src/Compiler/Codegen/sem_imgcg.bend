@@ -659,7 +659,7 @@ def SIC.inv.sig(sr: Cg.Cg.SigRes, +prims: Mc.Img.Trie, +k: List<&2, Word(8n)>, +
       +h1 = K.bool.and_l(Nat.is_ge(ar, 1n), Nat.is_le(ar, 4n), h14)
       +h4 = K.bool.and_r(Nat.is_ge(ar, 1n), Nat.is_le(ar, 4n), h14)
       +smeta = Cg.Cg.pack_meta(cid, ar, qm)
-      +ctx : Cg.Cg.Ctx = Cg.Cg.Ctx{k, at, smeta, ar, qm, ids, refs, rc, meta, consts, cg}
+      +ctx : Cg.Cg.Ctx = Cg.Cg.Ctx{k, at, smeta, ar, qm, ids, refs, rc, meta, consts, cg, cbody}
       SIC.inv.built(
         Cg.Cg.tres.out(Cg.Cg.tree(128n, ctx, Nil{}, Nil{}, Nil{}, 0n, Cg.Cg.r.first(ar), Cg.Cg.TTask.tree{v})),
         prims, k, ar, qm, cid, bud, seen, cg, meta, funcs, inv, hcg0, hs1, hprim, hbyte, hid, h1, h4, hqm)

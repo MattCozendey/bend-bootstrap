@@ -398,7 +398,7 @@ type SBT.Com<+k: List<&2, Word(8n)>, +v: Bk.Term, +at: U32,
   +reqs: List<&2, SL.SL.Req>, +reqs1: List<&2, SL.SL.Req>> is Data:
   SBT.Com{ar: Nat, qm: U32, dp: U32, cf: Bool, ue: Bool, ul: Bool, hnt: Bool, body: Cr.Cir.Stmt, mr: Nat,
     hsig: {Cg.Cg.sig.go(v, 0n, 0n, 0) == Cg.Cg.SigRes.ok{ar, qm} : Cg.Cg.SigRes},
-    htree: {Cg.Cg.tres.out(Cg.Cg.tree(128n, Cg.Cg.Ctx{k, at, Cg.Cg.pack_meta(cid, ar, qm), ar, qm, ids, refs, rc, meta, consts, cg},
+    htree: {Cg.Cg.tres.out(Cg.Cg.tree(128n, Cg.Cg.Ctx{k, at, Cg.Cg.pack_meta(cid, ar, qm), ar, qm, ids, refs, rc, meta, consts, cg, cbody},
       Nil{}, Nil{}, Nil{}, 0n, Cg.Cg.r.first(ar), Cg.Cg.TTask.tree{v})) ==
       Some{Cg.Cg.Out{body, mr, dp, cf, ue, ul, hnt}} : Maybe<&2, Cg.Cg.Out>},
     hnd: {Mc.Img.trie.find(seen, k) == 0 : U32},
@@ -426,7 +426,7 @@ def sb.com.built(
   +hnd: {Mc.Img.trie.find(seen, k) == 0 : U32},
   +hlt: {U32.is_lt(cid, 8000) == True{} : Bool},
   +htk: {Cg.Cg.takes_term(v) == True{} : Bool},
-  +htree: {Cg.Cg.tres.out(Cg.Cg.tree(128n, Cg.Cg.Ctx{k, at, Cg.Cg.pack_meta(cid, ar, qm), ar, qm, ids, refs, rc, meta, consts, cg},
+  +htree: {Cg.Cg.tres.out(Cg.Cg.tree(128n, Cg.Cg.Ctx{k, at, Cg.Cg.pack_meta(cid, ar, qm), ar, qm, ids, refs, rc, meta, consts, cg, cbody},
       Nil{}, Nil{}, Nil{}, 0n, Cg.Cg.r.first(ar), Cg.Cg.TTask.tree{v})) == res : Maybe<&2, Cg.Cg.Out>}
 ) -> Or({SL.sl.collect.built(res, k, ar, qm, cid, bud, reqs) == reqs : List<&2, SL.SL.Req>},
         SBT.Com<k, v, at, ids, refs, rc, consts, cid, seen, cg, meta, reqs, SL.sl.collect.built(res, k, ar, qm, cid, bud, reqs)>):
@@ -461,7 +461,7 @@ def sb.com.sig(
   match sr:
     case Cg.Cg.SigRes.ok{+ar, +qm}:
       +smeta = Cg.Cg.pack_meta(cid, ar, qm)
-      +ctx : Cg.Cg.Ctx = Cg.Cg.Ctx{k, at, smeta, ar, qm, ids, refs, rc, meta, consts, cg}
+      +ctx : Cg.Cg.Ctx = Cg.Cg.Ctx{k, at, smeta, ar, qm, ids, refs, rc, meta, consts, cg, cbody}
       sb.com.built(Cg.Cg.tres.out(Cg.Cg.tree(128n, ctx, Nil{}, Nil{}, Nil{}, 0n, Cg.Cg.r.first(ar), Cg.Cg.TTask.tree{v})),
         k, v, at, ids, refs, rc, consts, cid, bud, seen0, cg, meta, ar, qm, reqs, hsr, hnd, hlt, htk, {==})
     case Cg.Cg.SigRes.bad{}:
@@ -553,7 +553,7 @@ def sb.seen.sig(
   match sr:
     case Cg.Cg.SigRes.ok{+ar, +qm}:
       +smeta = Cg.Cg.pack_meta(cid, ar, qm)
-      +ctx : Cg.Cg.Ctx = Cg.Cg.Ctx{k, at, smeta, ar, qm, ids, refs, rc, meta, consts, cg}
+      +ctx : Cg.Cg.Ctx = Cg.Cg.Ctx{k, at, smeta, ar, qm, ids, refs, rc, meta, consts, cg, cbody}
       sb.seen.built(Cg.Cg.tres.out(Cg.Cg.tree(128n, ctx, Nil{}, Nil{}, Nil{}, 0n, Cg.Cg.r.first(ar), Cg.Cg.TTask.tree{v})),
         k, ar, qm, smeta, cid, bud, seen, cg, meta, funcs)
     case Cg.Cg.SigRes.bad{}:
@@ -600,7 +600,7 @@ type SBT.O<+ds: List<&2, Bk.Def>, +i: Nat, +r: SL.SL.Req> is Data:
     hacc: SL.SL.AccSem(reqs, Cg.Cg.LoopAcc{cid, bud, seen, cg, meta, funcs}, reqs),
     hsig: {Cg.Cg.sig.go(v, 0n, 0n, 0) == Cg.Cg.SigRes.ok{ar, qm} : Cg.Cg.SigRes},
     htree: {Cg.Cg.tres.out(Cg.Cg.tree(128n, Cg.Cg.Ctx{k, at, Cg.Cg.pack_meta(cid, ar, qm), ar, qm,
-        SL.sl.ids(ds), SL.sl.refs(ds), SL.sl.rc(ds), meta, SL.sl.consts(ds), cg},
+        SL.sl.ids(ds), SL.sl.refs(ds), SL.sl.rc(ds), meta, SL.sl.consts(ds), cg, cbody},
       Nil{}, Nil{}, Nil{}, 0n, Cg.Cg.r.first(ar), Cg.Cg.TTask.tree{v})) ==
       Some{Cg.Cg.Out{body, mr, dp, cf, ue, ul, hnt}} : Maybe<&2, Cg.Cg.Out>},
     hlt: {U32.is_lt(cid, 8000) == True{} : Bool},
@@ -1000,7 +1000,7 @@ def sb.ctxok(
   +hh: {SS.CgH(I.Cx.of(ds, im, first), meta, nregs, st0, L, rs, sp, fs, []) == True{} : Bool},
   +hvm: {SX.sx.VmF(I.Cx.of(ds, im, first), meta, st0) == True{} : Bool}
 ) -> SS.CtxOk(I.Cx.of(ds, im, first), meta, SL.sl.extra(ds), Lg.St.cells(st0),
-      Cg.Cg.Ctx{k, at, Cg.Cg.pack_meta(cid, ar, qm), ar, qm, SL.sl.ids(ds), SL.sl.refs(ds), SL.sl.rc(ds), cmeta, SL.sl.consts(ds), cg}):
+      Cg.Cg.Ctx{k, at, Cg.Cg.pack_meta(cid, ar, qm), ar, qm, SL.sl.ids(ds), SL.sl.refs(ds), SL.sl.rc(ds), cmeta, SL.sl.consts(ds), cg, cbody}):
   +x = I.Cx.of(ds, im, first)
   +m = Lg.St.cells(st0)
   +g = U32.to_nat(im)
@@ -1055,11 +1055,11 @@ def sb.hul(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +at: U32, +smeta: U32,
   +ids: Mc.Img.Trie, +refs: Mc.Img.Trie, +rc: Mc.Img.Trie, +cmeta: Mc.Img.Trie, +consts: Mc.Img.Trie, +cg: Mc.Img.Trie,
   +v: Bk.Term, +body: Cr.Cir.Stmt, +mr: Nat, +dp: U32, +cf: Bool, +ue: Bool, +ul: Bool, +hnt: Bool,
   +hrc: {rc == SL.sl.rc(ds) : Mc.Img.Trie},
-  +htree: {Cg.Cg.tres.out(Cg.Cg.tree(128n, Cg.Cg.Ctx{k, at, smeta, ar, qm, ids, refs, rc, cmeta, consts, cg},
+  +htree: {Cg.Cg.tres.out(Cg.Cg.tree(128n, Cg.Cg.Ctx{k, at, smeta, ar, qm, ids, refs, rc, cmeta, consts, cg, cbody},
       Nil{}, Nil{}, Nil{}, 0n, Cg.Cg.r.first(ar), Cg.Cg.TTask.tree{v})) ==
       Some{Cg.Cg.Out{body, mr, dp, cf, ue, ul, hnt}} : Maybe<&2, Cg.Cg.Out>}
-) -> {Bool.not(ul) || SS.LoopRefOk(True{}, Cg.Cg.Ctx{k, at, smeta, ar, qm, ids, refs, rc, cmeta, consts, cg}) == True{} : Bool}:
-  +ctx : Cg.Cg.Ctx = Cg.Cg.Ctx{k, at, smeta, ar, qm, ids, refs, rc, cmeta, consts, cg}
+) -> {Bool.not(ul) || SS.LoopRefOk(True{}, Cg.Cg.Ctx{k, at, smeta, ar, qm, ids, refs, rc, cmeta, consts, cg, cbody}) == True{} : Bool}:
+  +ctx : Cg.Cg.Ctx = Cg.Cg.Ctx{k, at, smeta, ar, qm, ids, refs, rc, cmeta, consts, cg, cbody}
   %htree :
     SBH.sbh.OM(SBH.sbh.B(ctx), _)
   SBH.sbh.tree(128n, ctx, Nil{}, Nil{}, Nil{}, 0n, Cg.Cg.r.first(ar), Cg.Cg.TTask.tree{v})
@@ -1069,15 +1069,15 @@ def sb.tree.top(
   +k: List<&2, Word(8n)>, +at: U32, +smeta: U32, +ar: Nat, +qm: U32,
   +ids: Mc.Img.Trie, +refs: Mc.Img.Trie, +rc: Mc.Img.Trie, +cmeta: Mc.Img.Trie, +consts: Mc.Img.Trie, +cg: Mc.Img.Trie,
   +v: Bk.Term, +body: Cr.Cir.Stmt, +mr: Nat, +dp: U32, +cf: Bool, +ue: Bool, +ul: Bool, +hnt: Bool,
-  +htree: {Cg.Cg.tres.out(Cg.Cg.tree(128n, Cg.Cg.Ctx{k, at, smeta, ar, qm, ids, refs, rc, cmeta, consts, cg},
+  +htree: {Cg.Cg.tres.out(Cg.Cg.tree(128n, Cg.Cg.Ctx{k, at, smeta, ar, qm, ids, refs, rc, cmeta, consts, cg, cbody},
       Nil{}, Nil{}, Nil{}, 0n, Cg.Cg.r.first(ar), Cg.Cg.TTask.tree{v})) ==
       Some{Cg.Cg.Out{body, mr, dp, cf, ue, ul, hnt}} : Maybe<&2, Cg.Cg.Out>},
-  +fx: STM.STM.Fx<x, meta, extra, Cg.Cg.Ctx{k, at, smeta, ar, qm, ids, refs, rc, cmeta, consts, cg}, v>,
-  +hul: {Bool.not(ul) || SS.LoopRefOk(True{}, Cg.Cg.Ctx{k, at, smeta, ar, qm, ids, refs, rc, cmeta, consts, cg}) == True{} : Bool},
+  +fx: STM.STM.Fx<x, meta, extra, Cg.Cg.Ctx{k, at, smeta, ar, qm, ids, refs, rc, cmeta, consts, cg, cbody}, v>,
+  +hul: {Bool.not(ul) || SS.LoopRefOk(True{}, Cg.Cg.Ctx{k, at, smeta, ar, qm, ids, refs, rc, cmeta, consts, cg, cbody}) == True{} : Bool},
   +hsig: {Cg.Cg.sig.go(v, 0n, 0n, 0) == Cg.Cg.SigRes.ok{ar, qm} : Cg.Cg.SigRes},
-  ks: STM.stm.Ks(x, meta, extra, Cg.Cg.Ctx{k, at, smeta, ar, qm, ids, refs, rc, cmeta, consts, cg}, 128n)
+  ks: STM.stm.Ks(x, meta, extra, Cg.Cg.Ctx{k, at, smeta, ar, qm, ids, refs, rc, cmeta, consts, cg, cbody}, 128n)
 ) -> ST.BodyOk(x, meta, extra, Cg.Cg.nat_max(mr, Cg.Cg.r.first(ar)), k, ar, qm, ul, body):
-  SGO.tgo.top(x, meta, extra, Cg.Cg.Ctx{k, at, smeta, ar, qm, ids, refs, rc, cmeta, consts, cg}, v, fx,
+  SGO.tgo.top(x, meta, extra, Cg.Cg.Ctx{k, at, smeta, ar, qm, ids, refs, rc, cmeta, consts, cg, cbody}, v, fx,
     body, mr, dp, cf, ue, ul, hnt, htree, hul, hsig, ks)
 
 # =============================================================================
@@ -1090,7 +1090,7 @@ def sb.KitO(+ds: List<&2, Bk.Def>, +im: U32, +first: U32, +meta: Mc.Img.Trie, +i
   match o:
     case SBT.O{+k, +T, +oo, +v, +at, +cid, +bud, +seen, +cg, +cmeta, +funcs, +reqs, +ar, +qm, +dp, +cf, +ue, +ul, +hnt,
         +body, +mr, +er, +elen, +hp, +hacc, +hsig, +htree, +hlt, +htk, +hdef, +href, +hml}:
-      STM.STM.Kit<I.Cx.of(ds, im, first), meta, SL.sl.extra(ds), Cg.Cg.Ctx{k, at, Cg.Cg.pack_meta(cid, ar, qm), ar, qm, SL.sl.ids(ds), SL.sl.refs(ds), SL.sl.rc(ds), cmeta, SL.sl.consts(ds), cg}>
+      STM.STM.Kit<I.Cx.of(ds, im, first), meta, SL.sl.extra(ds), Cg.Cg.Ctx{k, at, Cg.Cg.pack_meta(cid, ar, qm), ar, qm, SL.sl.ids(ds), SL.sl.refs(ds), SL.sl.rc(ds), cmeta, SL.sl.consts(ds), cg, cbody}>
 
 def sb.kito(
   +p: List<&2, Word(8n)>, +ds: List<&2, Bk.Def>, +im: U32, +first: U32, +meta: Mc.Img.Trie,
@@ -1115,13 +1115,13 @@ def sb.bbs(n: Nat,
   +k: List<&2, Word(8n)>, +at: U32, +smeta: U32, +ar: Nat, +qm: U32,
   +ids: Mc.Img.Trie, +refs: Mc.Img.Trie, +rc: Mc.Img.Trie, +cmeta: Mc.Img.Trie, +consts: Mc.Img.Trie, +cg: Mc.Img.Trie,
   +v: Bk.Term, +body: Cr.Cir.Stmt, +mr: Nat, +dp: U32, +cf: Bool, +ue: Bool, +ul: Bool, +hnt: Bool,
-  +htree: {Cg.Cg.tres.out(Cg.Cg.tree(128n, Cg.Cg.Ctx{k, at, smeta, ar, qm, ids, refs, rc, cmeta, consts, cg},
+  +htree: {Cg.Cg.tres.out(Cg.Cg.tree(128n, Cg.Cg.Ctx{k, at, smeta, ar, qm, ids, refs, rc, cmeta, consts, cg, cbody},
       Nil{}, Nil{}, Nil{}, 0n, Cg.Cg.r.first(ar), Cg.Cg.TTask.tree{v})) ==
       Some{Cg.Cg.Out{body, mr, dp, cf, ue, ul, hnt}} : Maybe<&2, Cg.Cg.Out>},
-  +fx: STM.STM.Fx<x, meta, extra, Cg.Cg.Ctx{k, at, smeta, ar, qm, ids, refs, rc, cmeta, consts, cg}, v>,
-  +hul: {Bool.not(ul) || SS.LoopRefOk(True{}, Cg.Cg.Ctx{k, at, smeta, ar, qm, ids, refs, rc, cmeta, consts, cg}) == True{} : Bool},
+  +fx: STM.STM.Fx<x, meta, extra, Cg.Cg.Ctx{k, at, smeta, ar, qm, ids, refs, rc, cmeta, consts, cg, cbody}, v>,
+  +hul: {Bool.not(ul) || SS.LoopRefOk(True{}, Cg.Cg.Ctx{k, at, smeta, ar, qm, ids, refs, rc, cmeta, consts, cg, cbody}) == True{} : Bool},
   +hsig: {Cg.Cg.sig.go(v, 0n, 0n, 0) == Cg.Cg.SigRes.ok{ar, qm} : Cg.Cg.SigRes},
-  cs: ST.st.Copies(STM.stm.Ks(x, meta, extra, Cg.Cg.Ctx{k, at, smeta, ar, qm, ids, refs, rc, cmeta, consts, cg}, 128n), n)
+  cs: ST.st.Copies(STM.stm.Ks(x, meta, extra, Cg.Cg.Ctx{k, at, smeta, ar, qm, ids, refs, rc, cmeta, consts, cg, cbody}, 128n), n)
 ) -> ST.st.Copies(ST.BodyOk(x, meta, extra, Cg.Cg.nat_max(mr, Cg.Cg.r.first(ar)), k, ar, qm, ul, body), n):
   match n:
     case 0n:
@@ -1153,7 +1153,7 @@ def sb.req.bodyok(
       +eqm : {Cg.Cg.info.qmask(info) == qm : U32} =
         Prf.pack_info.qmask(cid, ar, qm, dp, Bool.not(ue), hnt, SL.sl.cid_lt8192(cid, hlt), h4, hqm)
       +smeta = Cg.Cg.pack_meta(cid, ar, qm)
-      +fx : STM.STM.Fx<x, meta, extra, Cg.Cg.Ctx{k, at, Cg.Cg.pack_meta(cid, ar, qm), ar, qm, SL.sl.ids(ds), SL.sl.refs(ds), SL.sl.rc(ds), cmeta, SL.sl.consts(ds), cg}, v> =
+      +fx : STM.STM.Fx<x, meta, extra, Cg.Cg.Ctx{k, at, Cg.Cg.pack_meta(cid, ar, qm), ar, qm, SL.sl.ids(ds), SL.sl.refs(ds), SL.sl.rc(ds), cmeta, SL.sl.consts(ds), cg, cbody}, v> =
         STM.STM.Fx{k, T, oo, hdef, h4, sb.names(p, ds, im, first, k, T, v, oo, rd, small, hdef)}
       +hul = sb.hul(ds, k, at, smeta, ar, qm, SL.sl.ids(ds), SL.sl.refs(ds), SL.sl.rc(ds),
             cmeta, SL.sl.consts(ds), cg, v, body, mr, dp, cf, ue, ul, hnt, {==}, htree)

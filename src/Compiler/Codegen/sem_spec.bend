@@ -1764,7 +1764,7 @@ def ArgsPost(
 # If loop_in is True (after >= 1 self-tail-call), self_k has a static Ref cell in rc
 def LoopRefOk(+loop_in: Bool, +ctx: Cg.Cg.Ctx) -> Bool:
   match ctx:
-    case Cg.Cg.Ctx{sk, _, _, _, _, _, _, rc, _, _, _}:
+    case Cg.Cg.Ctx{sk, _, _, _, _, _, _, rc, _, _, _, _}:
       Bool.not(loop_in) || U32.is_ne(Mc.Img.trie.find(rc, sk), 0)
 
 
@@ -1824,7 +1824,7 @@ def CtxOk(
   +x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +m: Cr.Cir.Cells, +ctx: Cg.Cg.Ctx
 ) -> Type:
   match ctx:
-    case Cg.Cg.Ctx{+sk, +sat, _, +ar, +qm, +ids, +refs, +rc, +cmeta, +consts, +cg}:
+    case Cg.Cg.Ctx{+sk, +sat, _, +ar, +qm, +ids, +refs, +rc, +cmeta, +consts, +cg, _}:
       &sbody:Bk.Term ->
         Pr.HasDef(Hp.Cx.ds(x), sk, sbody) &
         {Nat.is_ge(ar, 1n) && Nat.is_le(ar, 4n) && U32.is_lt(qm, 16) &&

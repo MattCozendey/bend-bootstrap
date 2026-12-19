@@ -20,7 +20,7 @@ import ./proof.bend as P
 
 def sbh.B(ctx: C.Cg.Ctx) -> Bool:
   match ctx:
-    case C.Cg.Ctx{sk, _, _, _, _, _, _, rc, _, _, _}:
+    case C.Cg.Ctx{sk, _, _, _, _, _, _, rc, _, _, _, _}:
       U32.is_ne(Mc.Img.trie.find(rc, sk), 0)
 
 def sbh.OM(w: Bool, m: Maybe<&2, C.Cg.Out>) -> Data:
@@ -344,22 +344,22 @@ def sbh.prim(ctx: C.Cg.Ctx, is_p1: Bool, is_p2: Bool, rs: List<&2, Nat>,
   +pid: U32, +nargs: Nat, +aqm: U32, +args: List<&2, C.Cg.Arg>, +dst: Nat, +nr: Nat, +w: Bool
 ) -> sbh.OM(w, C.Cg.ref_call.prim(is_p1, is_p2, rs, tail, ctx, owned, hk, pid, nargs, aqm, args, dst, nr)):
   match ctx is_p1 is_p2 rs:
-    case C.Cg.Ctx{+sk, +sat, +sm, +kar, +sqm, +ids, +refs, +rc, +meta, +consts, +cg} True{} _ Con{+r0, _}:
-      sbh.bstmt(C.Cg.emit_prim1(C.Cg.Ctx{sk, sat, sm, kar, sqm, ids, refs, rc, meta, consts, cg}, owned, pid, r0, dst),
+    case C.Cg.Ctx{+sk, +sat, +sm, +kar, +sqm, +ids, +refs, +rc, +meta, +consts, +cg, +cbody} True{} _ Con{+r0, _}:
+      sbh.bstmt(C.Cg.emit_prim1(C.Cg.Ctx{sk, sat, sm, kar, sqm, ids, refs, rc, meta, consts, cg, cbody}, owned, pid, r0, dst),
         tail, kar, owned, dst, nr, w)
-    case C.Cg.Ctx{+sk, +sat, +sm, +kar, +sqm, +ids, +refs, +rc, +meta, +consts, +cg} False{} True{} Con{+r0, Con{+r1, _}}:
-      sbh.bstmt(C.Cg.emit_prim2(C.Cg.Ctx{sk, sat, sm, kar, sqm, ids, refs, rc, meta, consts, cg}, owned, pid, r0, r1, dst),
+    case C.Cg.Ctx{+sk, +sat, +sm, +kar, +sqm, +ids, +refs, +rc, +meta, +consts, +cg, +cbody} False{} True{} Con{+r0, Con{+r1, _}}:
+      sbh.bstmt(C.Cg.emit_prim2(C.Cg.Ctx{sk, sat, sm, kar, sqm, ids, refs, rc, meta, consts, cg, cbody}, owned, pid, r0, r1, dst),
         tail, kar, owned, dst, nr, w)
-    case C.Cg.Ctx{+sk, +sat, +sm, +kar, +sqm, +ids, +refs, +rc, +meta, +consts, +cg} True{} True{} Nil{}:
-      sbh.prim.other(tail, C.Cg.Ctx{sk, sat, sm, kar, sqm, ids, refs, rc, meta, consts, cg}, owned, hk, nargs, aqm, args, Nil{}, dst, nr, rc, consts, cg, w)
-    case C.Cg.Ctx{+sk, +sat, +sm, +kar, +sqm, +ids, +refs, +rc, +meta, +consts, +cg} True{} False{} Nil{}:
-      sbh.prim.other(tail, C.Cg.Ctx{sk, sat, sm, kar, sqm, ids, refs, rc, meta, consts, cg}, owned, hk, nargs, aqm, args, Nil{}, dst, nr, rc, consts, cg, w)
-    case C.Cg.Ctx{+sk, +sat, +sm, +kar, +sqm, +ids, +refs, +rc, +meta, +consts, +cg} False{} True{} Nil{}:
-      sbh.prim.other(tail, C.Cg.Ctx{sk, sat, sm, kar, sqm, ids, refs, rc, meta, consts, cg}, owned, hk, nargs, aqm, args, Nil{}, dst, nr, rc, consts, cg, w)
-    case C.Cg.Ctx{+sk, +sat, +sm, +kar, +sqm, +ids, +refs, +rc, +meta, +consts, +cg} False{} True{} Con{+r0, Nil{}}:
-      sbh.prim.other(tail, C.Cg.Ctx{sk, sat, sm, kar, sqm, ids, refs, rc, meta, consts, cg}, owned, hk, nargs, aqm, args, Con{r0, Nil{}}, dst, nr, rc, consts, cg, w)
-    case C.Cg.Ctx{+sk, +sat, +sm, +kar, +sqm, +ids, +refs, +rc, +meta, +consts, +cg} False{} False{} +rs_all:
-      sbh.prim.other(tail, C.Cg.Ctx{sk, sat, sm, kar, sqm, ids, refs, rc, meta, consts, cg}, owned, hk, nargs, aqm, args, rs_all, dst, nr, rc, consts, cg, w)
+    case C.Cg.Ctx{+sk, +sat, +sm, +kar, +sqm, +ids, +refs, +rc, +meta, +consts, +cg, +cbody} True{} True{} Nil{}:
+      sbh.prim.other(tail, C.Cg.Ctx{sk, sat, sm, kar, sqm, ids, refs, rc, meta, consts, cg, cbody}, owned, hk, nargs, aqm, args, Nil{}, dst, nr, rc, consts, cg, w)
+    case C.Cg.Ctx{+sk, +sat, +sm, +kar, +sqm, +ids, +refs, +rc, +meta, +consts, +cg, +cbody} True{} False{} Nil{}:
+      sbh.prim.other(tail, C.Cg.Ctx{sk, sat, sm, kar, sqm, ids, refs, rc, meta, consts, cg, cbody}, owned, hk, nargs, aqm, args, Nil{}, dst, nr, rc, consts, cg, w)
+    case C.Cg.Ctx{+sk, +sat, +sm, +kar, +sqm, +ids, +refs, +rc, +meta, +consts, +cg, +cbody} False{} True{} Nil{}:
+      sbh.prim.other(tail, C.Cg.Ctx{sk, sat, sm, kar, sqm, ids, refs, rc, meta, consts, cg, cbody}, owned, hk, nargs, aqm, args, Nil{}, dst, nr, rc, consts, cg, w)
+    case C.Cg.Ctx{+sk, +sat, +sm, +kar, +sqm, +ids, +refs, +rc, +meta, +consts, +cg, +cbody} False{} True{} Con{+r0, Nil{}}:
+      sbh.prim.other(tail, C.Cg.Ctx{sk, sat, sm, kar, sqm, ids, refs, rc, meta, consts, cg, cbody}, owned, hk, nargs, aqm, args, Con{r0, Nil{}}, dst, nr, rc, consts, cg, w)
+    case C.Cg.Ctx{+sk, +sat, +sm, +kar, +sqm, +ids, +refs, +rc, +meta, +consts, +cg, +cbody} False{} False{} +rs_all:
+      sbh.prim.other(tail, C.Cg.Ctx{sk, sat, sm, kar, sqm, ids, refs, rc, meta, consts, cg, cbody}, owned, hk, nargs, aqm, args, rs_all, dst, nr, rc, consts, cg, w)
 
 def sbh.self(is_self: Bool, +tail: Bool, +ctx: C.Cg.Ctx, +sk: List<&2, Word(8n)>, +sqm: U32, +rc: Mc.Img.Trie,
   +owned: List<&2, Nat>, +hk: List<&2, Word(8n)>, +nargs: Nat, +aqm: U32, +args: List<&2, C.Cg.Arg>,
@@ -382,12 +382,12 @@ def sbh.ref_call(+tail: Bool, ctx: C.Cg.Ctx, +owned: List<&2, Nat>, +hk: List<&2
   +args: List<&2, C.Cg.Arg>, +rs: List<&2, Nat>, +dst: Nat, +nr: Nat
 ) -> sbh.OM(sbh.B(ctx), C.Cg.expr.ref_call(tail, ctx, owned, hk, args, rs, dst, nr)):
   match ctx:
-    case C.Cg.Ctx{+sk, +sat, +sm, +k, +sqm, +ids, +refs, +rc, +meta, +consts, +cg}:
+    case C.Cg.Ctx{+sk, +sat, +sm, +k, +sqm, +ids, +refs, +rc, +meta, +consts, +cg, +cbody}:
       +nargs = List.length(&2, C.Cg.Arg, args)
       +aqm = C.Cg.args_qmask(args, 0n, 0)
       +is_self = tail && Sd.Name.is_eq(hk, sk) && Nat.is_eq(nargs, k) && U32.is_eq(aqm, sqm) &&
         U32.is_ne(Mc.Img.trie.find(rc, sk), 0)
-      sbh.self(is_self, tail, C.Cg.Ctx{sk, sat, sm, k, sqm, ids, refs, rc, meta, consts, cg}, sk, sqm, rc,
+      sbh.self(is_self, tail, C.Cg.Ctx{sk, sat, sm, k, sqm, ids, refs, rc, meta, consts, cg, cbody}, sk, sqm, rc,
         owned, hk, nargs, aqm, args, rs, dst, nr, {==})
 
 def sbh.then(+k: Nat, ao: C.Cg.ArgsOut, mo: Maybe<&2, C.Cg.Out>, +w: Bool, +h: sbh.OM(w, mo)

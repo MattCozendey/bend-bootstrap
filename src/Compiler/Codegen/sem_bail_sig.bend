@@ -321,7 +321,7 @@ def bsg.inv.sig(sr: Cg.Cg.SigRes, +ds: List<&2, Bk.Def>, +k0: List<&2, Word(8n)>
       +h1 = K.bool.and_l(Nat.is_ge(ar, 1n), Nat.is_le(ar, 4n), h14)
       +h4 = K.bool.and_r(Nat.is_ge(ar, 1n), Nat.is_le(ar, 4n), h14)
       +smeta = Cg.Cg.pack_meta(cid, ar, qm)
-      +ctx : Cg.Cg.Ctx = Cg.Cg.Ctx{k0, at, smeta, ar, qm, ids, refs, rc, meta, consts, cg}
+      +ctx : Cg.Cg.Ctx = Cg.Cg.Ctx{k0, at, smeta, ar, qm, ids, refs, rc, meta, consts, cg, cbody}
       bsg.inv.built(
         Cg.Cg.tres.out(Cg.Cg.tree(128n, ctx, Nil{}, Nil{}, Nil{}, 0n, Cg.Cg.r.first(ar), Cg.Cg.TTask.tree{v})),
         ds, k0, T, v, o, rds, ar, qm, cid, bud, seen, cg, meta, funcs, inv0, hcg0, hs2, hget, esr, hid, h1, h4, hqm)
@@ -1479,7 +1479,7 @@ def bsg.req.sig(sr: Cg.Cg.SigRes, +ds: List<&2, Bk.Def>, +k0: List<&2, Word(8n)>
       +h1 = K.bool.and_l(Nat.is_ge(ar, 1n), Nat.is_le(ar, 4n), h14)
       +h4 = K.bool.and_r(Nat.is_ge(ar, 1n), Nat.is_le(ar, 4n), h14)
       +smeta = Cg.Cg.pack_meta(cid, ar, qm)
-      +ctx : Cg.Cg.Ctx = Cg.Cg.Ctx{k0, at, smeta, ar, qm, ids, refs, rc, meta, consts, cg}
+      +ctx : Cg.Cg.Ctx = Cg.Cg.Ctx{k0, at, smeta, ar, qm, ids, refs, rc, meta, consts, cg, cbody}
       bsg.req.built(
         Cg.Cg.tres.out(Cg.Cg.tree(128n, ctx, Nil{}, Nil{}, Nil{}, 0n, Cg.Cg.r.first(ar), Cg.Cg.TTask.tree{v})),
         ds, k0, T, v, o, ar, qm, cid, bud, reqs, hr, hget, esr, hid, h1, h4, hqm, htk)

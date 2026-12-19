@@ -349,7 +349,7 @@ def SI.meta_low.sig(
   match sr:
     case Cg.Cg.SigRes.ok{+ar, +qm}:
       +smeta = Cg.Cg.pack_meta(cid, ar, qm)
-      +ctx : Cg.Cg.Ctx = Cg.Cg.Ctx{k, at, smeta, ar, qm, ids, refs, rc, meta, consts, cg}
+      +ctx : Cg.Cg.Ctx = Cg.Cg.Ctx{k, at, smeta, ar, qm, ids, refs, rc, meta, consts, cg, cbody}
       SI.meta_low.built(
         Cg.Cg.tres.out(Cg.Cg.tree(128n, ctx, Nil{}, Nil{}, Nil{}, 0n, Cg.Cg.r.first(ar), Cg.Cg.TTask.tree{v})),
         prims, ds, k, ar, qm, cid, bud, seen, cg, meta, funcs, hm, hprim)

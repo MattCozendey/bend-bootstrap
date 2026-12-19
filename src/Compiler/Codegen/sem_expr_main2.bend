@@ -280,7 +280,7 @@ def sx2.img.root(+x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +st: Cr.Cir.State, 
 def sx2.ctx.consts(+x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +m: Cr.Cir.Cells, ctx: Cg.Cg.Ctx,
   h: SS.CtxOk(x, meta, extra, m, ctx)) -> SS.ConstsOk(x, meta, m, Cg.Cg.ctx.consts(ctx)):
   match ctx:
-    case Cg.Cg.Ctx{+sk, +sat, +s2, +ar, +qm, +ids, +refs, +rc, +cmeta, +consts, +cg}:
+    case Cg.Cg.Ctx{+sk, +sat, +s2, +ar, +qm, +ids, +refs, +rc, +cmeta, +consts, +cg, +cbody}:
       (_, p1) = h
       (_, p2) = p1
       (_, p3) = p2
@@ -294,7 +294,7 @@ def sx2.ctx.consts(+x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>,
 def sx2.ctx.rc(+x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +m: Cr.Cir.Cells, ctx: Cg.Cg.Ctx,
   h: SS.CtxOk(x, meta, extra, m, ctx)) -> SS.RefCellsOk(x, meta, m, Cg.Cg.ctx.ref_cells(ctx)):
   match ctx:
-    case Cg.Cg.Ctx{+sk, +sat, +s2, +ar, +qm, +ids, +refs, +rc, +cmeta, +consts, +cg}:
+    case Cg.Cg.Ctx{+sk, +sat, +s2, +ar, +qm, +ids, +refs, +rc, +cmeta, +consts, +cg, +cbody}:
       (_, p1) = h
       (_, p2) = p1
       (_, p3) = p2
@@ -447,7 +447,7 @@ def sx2.walk_tt(+v: Bk.Term, +h: {Cg.Cg.takes_term(v) == True{} : Bool}) ->
 def sx2.ctx.both(+x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +m: Cr.Cir.Cells, ctx: Cg.Cg.Ctx,
   h: SS.CtxOk(x, meta, extra, m, ctx)) -> SS.RefCellsOk(x, meta, m, Cg.Cg.ctx.ref_cells(ctx)) & SS.ConstsOk(x, meta, m, Cg.Cg.ctx.consts(ctx)):
   match ctx:
-    case Cg.Cg.Ctx{+sk, +sat, +s2, +ar, +qm, +ids, +refs, +rc, +cmeta, +consts, +cg}:
+    case Cg.Cg.Ctx{+sk, +sat, +s2, +ar, +qm, +ids, +refs, +rc, +cmeta, +consts, +cg, +cbody}:
       (_, p1) = h
       (_, p2) = p1
       (_, p3) = p2

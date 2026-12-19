@@ -143,7 +143,7 @@ def sl.collect.sig(
   match sr:
     case Cg.Cg.SigRes.ok{+ar, +qm}:
       +smeta = Cg.Cg.pack_meta(cid, ar, qm)
-      +ctx : Cg.Cg.Ctx = Cg.Cg.Ctx{k, at, smeta, ar, qm, ids, refs, rc, meta, consts, cg}
+      +ctx : Cg.Cg.Ctx = Cg.Cg.Ctx{k, at, smeta, ar, qm, ids, refs, rc, meta, consts, cg, cbody}
       sl.collect.built(
         Cg.Cg.tres.out(Cg.Cg.tree(128n, ctx, Nil{}, Nil{}, Nil{}, 0n, Cg.Cg.r.first(ar), Cg.Cg.TTask.tree{v})),
         k, ar, qm, cid, bud, reqs)
@@ -401,7 +401,7 @@ def sl.collect.sig.prefix(
   match sr:
     case Cg.Cg.SigRes.ok{+ar, +qm}:
       +smeta = Cg.Cg.pack_meta(cid, ar, qm)
-      +ctx : Cg.Cg.Ctx = Cg.Cg.Ctx{k, at, smeta, ar, qm, ids, refs, rc, meta, consts, cg}
+      +ctx : Cg.Cg.Ctx = Cg.Cg.Ctx{k, at, smeta, ar, qm, ids, refs, rc, meta, consts, cg, cbody}
       sl.collect.built.prefix(
         Cg.Cg.tres.out(Cg.Cg.tree(128n, ctx, Nil{}, Nil{}, Nil{}, 0n, Cg.Cg.r.first(ar), Cg.Cg.TTask.tree{v})),
         k, ar, qm, cid, bud, reqs)
@@ -1018,7 +1018,7 @@ def sl.compile_def.sig.ok(
       +h1 = Prf.and.l(Nat.is_ge(ar, 1n), Nat.is_le(ar, 4n), h14)
       +h4 = Prf.and.r(Nat.is_ge(ar, 1n), Nat.is_le(ar, 4n), h14)
       +smeta = Cg.Cg.pack_meta(cid, ar, qm)
-      +ctx : Cg.Cg.Ctx = Cg.Cg.Ctx{k, at, smeta, ar, qm, ids, refs, rc, meta, consts, cg}
+      +ctx : Cg.Cg.Ctx = Cg.Cg.Ctx{k, at, smeta, ar, qm, ids, refs, rc, meta, consts, cg, cbody}
       sl.compile_def.built.ok(
         Cg.Cg.tres.out(Cg.Cg.tree(128n, ctx, Nil{}, Nil{}, Nil{}, 0n, Cg.Cg.r.first(ar), Cg.Cg.TTask.tree{v})),
         k, ar, qm, smeta, cid, bud, seen, cg, meta, funcs, reqs, finalReqs,
@@ -1579,7 +1579,7 @@ def sl.allregs.sig(
   match sr:
     case Cg.Cg.SigRes.ok{+ar, +qm}:
       +smeta = Cg.Cg.pack_meta(cid, ar, qm)
-      +ctx : Cg.Cg.Ctx = Cg.Cg.Ctx{k, at, smeta, ar, qm, ids, refs, rc, meta, consts, cg}
+      +ctx : Cg.Cg.Ctx = Cg.Cg.Ctx{k, at, smeta, ar, qm, ids, refs, rc, meta, consts, cg, cbody}
       sl.allregs.built(
         Cg.Cg.tres.out(Cg.Cg.tree(128n, ctx, Nil{}, Nil{}, Nil{}, 0n, Cg.Cg.r.first(ar), Cg.Cg.TTask.tree{v})),
         k, ar, qm, cid, bud, reqs, h)

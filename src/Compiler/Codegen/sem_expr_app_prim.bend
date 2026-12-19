@@ -1138,7 +1138,7 @@ def sxpp.pm(+x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +m: Cr
   +hk: List<&2, Word(8n)>, cok: SS.CtxOk(x, meta, extra, m, ctx),
   +hne: {U32.is_ne(U32.and(Mc.Img.trie.find(Cg.Cg.ctx.meta(ctx), hk), 255), 0) == True{} : Bool}) -> Pr.PrimOk(Hp.Cx.ds(x), hk, U32.and(Mc.Img.trie.find(Cg.Cg.ctx.meta(ctx), hk), 255)):
   match ctx:
-    case Cg.Cg.Ctx{+sk, +sat, +c2, +ar, +qm, +ids, +refs, +rc, +cmeta, +consts, +cg}:
+    case Cg.Cg.Ctx{+sk, +sat, +c2, +ar, +qm, +ids, +refs, +rc, +cmeta, +consts, +cg, +cbody}:
       (sbody, p1) = cok
       (_, p2) = p1
       (_, p3) = p2

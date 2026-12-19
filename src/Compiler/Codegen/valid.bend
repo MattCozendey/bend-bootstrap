@@ -468,7 +468,7 @@ def compile_def.sig.suffix(
   match sr:
     case C.Cg.SigRes.ok{+ar, +qm}:
       +smeta = C.Cg.pack_meta(cid, ar, qm)
-      +ctx : C.Cg.Ctx = C.Cg.Ctx{k, at, smeta, ar, qm, ids, refs, rc, meta, consts, cg}
+      +ctx : C.Cg.Ctx = C.Cg.Ctx{k, at, smeta, ar, qm, ids, refs, rc, meta, consts, cg, cbody}
       compile_def.built.suffix(
         C.Cg.tres.out(C.Cg.tree(128n, ctx, Nil{}, Nil{}, Nil{}, 0n, C.Cg.r.first(ar), C.Cg.TTask.tree{v})),
         k, ar, qm, smeta, cid, bud, seen, cg, meta, funcs)
@@ -886,7 +886,7 @@ def compile_def.sig.valid(
       +h1 = P.and.l(Nat.is_ge(ar, 1n), Nat.is_le(ar, 4n), h14)
       +h4 = P.and.r(Nat.is_ge(ar, 1n), Nat.is_le(ar, 4n), h14)
       +smeta = C.Cg.pack_meta(cid, ar, qm)
-      +ctx : C.Cg.Ctx = C.Cg.Ctx{k, at, smeta, ar, qm, ids, refs, rc, meta, consts, cg}
+      +ctx : C.Cg.Ctx = C.Cg.Ctx{k, at, smeta, ar, qm, ids, refs, rc, meta, consts, cg, cbody}
       +hctx : VS.CtxOk(all_fs, ctx) =
         (VS.has_dec.core(Con{C.Cg.make_dispatch(List.reverse(&2, C.Cg.Compiled, final_rev)),
           C.Cg.extract_funcs(List.reverse(&2, C.Cg.Compiled, final_rev))}), hcg)

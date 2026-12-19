@@ -385,7 +385,7 @@ def xr.ctx.ar4(+x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +m:
   hctx: SS.CtxOk(x, meta, extra, m, ctx)) ->
   {Nat.is_le(Cg.Cg.ctx.arity(ctx), 4n) == True{} : Bool} & SS.CtxOk(x, meta, extra, m, ctx):
   match ctx:
-    case Cg.Cg.Ctx{+sk, +sat, +smeta, +ar, +qm, +ids, +refs, +rc, +cmeta, +consts, +cg}:
+    case Cg.Cg.Ctx{+sk, +sat, +smeta, +ar, +qm, +ids, +refs, +rc, +cmeta, +consts, +cg, +cbody}:
       (+body, p1) = hctx
       (hd, p2) = p1
       (+hb, p3) = p2

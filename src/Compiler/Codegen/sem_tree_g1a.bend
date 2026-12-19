@@ -135,12 +135,12 @@ def tg1a.ep_mk(+x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat, +ctx: Cg.Cg.Ctx, +nr:
       sp, fs, []) == True{} : Bool}
 ) -> {SE.ExprPre(x, meta, nregs, ctx, nr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs) == True{} : Bool}:
   match ctx:
-    case Cg.Cg.Ctx{+sk, +sat, +smeta, +ar, +qm, +ids, +refs, +rc, +cmeta, +consts, +cg}:
+    case Cg.Cg.Ctx{+sk, +sat, +smeta, +ar, +qm, +ids, +refs, +rc, +cmeta, +consts, +cg, +cbody}:
       +c1 = Nat.is_le(Cg.Cg.r.first(ar), nr)
       +c2 = Nat.is_le(nr, nregs)
       +c3 = U32.is_zero(Lg.St.reg(st, Cg.Cg.r.st(ar)))
       +c4 = SS.LoopOk(loop_in, Lg.St.reg(st, Cg.Cg.r.loop(ar)), p_args)
-      +c5 = SS.LoopRefOk(loop_in, Cg.Cg.Ctx{sk, sat, smeta, ar, qm, ids, refs, rc, cmeta, consts, cg})
+      +c5 = SS.LoopRefOk(loop_in, Cg.Cg.Ctx{sk, sat, smeta, ar, qm, ids, refs, rc, cmeta, consts, cg, cbody})
       +c6 = SS.ParamsOk(Hp.Cx.ds(x), ar, qm, p_args)
       +c7 = SS.OwnedOk(ar, nr, os)
       +c8 = SS.EnvOk(x, meta, ar, nr, st, L, es)
@@ -1160,7 +1160,7 @@ def tg1a.stuck_go(
     st2 => ST.TreePost(x, meta, nregs, SE.se.ctx.self_k(ctx), Cg.Cg.ctx.arity(ctx), SE.se.ctx.qmask(ctx), ul, loop_in,
       st, p_args, rs_caller, sp, fs, bd, st2)):
   match ctx:
-    case Cg.Cg.Ctx{+sk, +sat, +smeta, +ar, +qm, +ids, +refs, +rc, +cmeta, +consts, +cg}:
+    case Cg.Cg.Ctx{+sk, +sat, +smeta, +ar, +qm, +ids, +refs, +rc, +cmeta, +consts, +cg, +cbody}:
       match fx:
         case STM.STM.Fx{+fn, +fT, +fo, +hdef, _, _}:
               match np:
@@ -1169,7 +1169,7 @@ def tg1a.stuck_go(
                     case STM.STM.PP{+ep, _, _, _, _, +hmem, +hvm}:
                       match ep:
                         case STM.STM.EP{+har, +hnr, _, _, _, +hpo, +hos, _, +hh}:
-                          +c0 : Cg.Cg.Ctx = Cg.Cg.Ctx{sk, sat, smeta, ar, qm, ids, refs, rc, cmeta, consts, cg}
+                          +c0 : Cg.Cg.Ctx = Cg.Cg.Ctx{sk, sat, smeta, ar, qm, ids, refs, rc, cmeta, consts, cg, cbody}
                           +rs0 : List<&2, Hp.Rt> = List.append(&2, Hp.Rt, SS.OwnItems.rts(st, os),
                             List.append(&2, Hp.Rt, SS.ParamRts(st, p_args), rs_caller))
                           +m = Lg.St.cells(st)

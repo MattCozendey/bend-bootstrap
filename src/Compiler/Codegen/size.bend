@@ -728,7 +728,7 @@ def compile_def.sig.size(
       hacc
     case C.Cg.SigRes.ok{+ar, +qm}:
       +smeta = C.Cg.pack_meta(cid, ar, qm)
-      +ctx : C.Cg.Ctx = C.Cg.Ctx{k, at, smeta, ar, qm, ids, refs, rc, meta, consts, cg}
+      +ctx : C.Cg.Ctx = C.Cg.Ctx{k, at, smeta, ar, qm, ids, refs, rc, meta, consts, cg, cbody}
       compile_def.built.size(L, D19,
         C.Cg.tres.out(C.Cg.tree(128n, ctx, Nil{}, Nil{}, Nil{}, 0n, C.Cg.r.first(ar), C.Cg.TTask.tree{v})),
         k, ar, qm, smeta, cid, bud, seen, cg, meta, funcs, hcid, hacc)

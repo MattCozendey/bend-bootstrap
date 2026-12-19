@@ -1428,7 +1428,7 @@ def tg2.hids_op(+x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +m
   o: SX.sx.Op(x, meta, extra, m, ctx)) ->
   {Cg.Cg.ctx.ids(ctx) == Mc.Img.ids(Hp.Cx.ks(x), 0, Mc.Img.Trie.none{}) : Mc.Img.Trie}:
   match ctx:
-    case Cg.Cg.Ctx{+sk, +sat, +s2, +ar, +qm, +ids, +refs, +rc, +cmeta, +consts, +cg}:
+    case Cg.Cg.Ctx{+sk, +sat, +s2, +ar, +qm, +ids, +refs, +rc, +cmeta, +consts, +cg, +cbody}:
       (_, r1) = o
       (_, r2) = r1
       (_, cok) = r2

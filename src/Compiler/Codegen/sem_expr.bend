@@ -3094,7 +3094,7 @@ def ExprPre(
   +p_args: List<&2, El.Arg>, +rs_caller: List<&2, Hp.Rt>, +sp: U32, +fs: List<&2, A.AF>
 ) -> Bool:
   match ctx:
-    case Cg.Cg.Ctx{_, _, _, +ar, +qm, _, _, _, _, _, _}:
+    case Cg.Cg.Ctx{_, _, _, +ar, +qm, _, _, _, _, _, _, _}:
       Nat.is_le(Cg.Cg.r.first(ar), nr) && Nat.is_le(nr, nregs) &&
         U32.is_zero(Lg.St.reg(st, Cg.Cg.r.st(ar))) &&
         SS.LoopOk(loop_in, Lg.St.reg(st, Cg.Cg.r.loop(ar)), p_args) &&
@@ -3112,17 +3112,17 @@ def DstFresh(+ar: Nat, +nr: Nat, +dst: Nat, +es: List<&2, SS.EnvItem>, +os: List
 
 def se.ctx.self_k(ctx: Cg.Cg.Ctx) -> List<&2, Word(8n)>:
   match ctx:
-    case Cg.Cg.Ctx{sk, _, _, _, _, _, _, _, _, _, _}:
+    case Cg.Cg.Ctx{sk, _, _, _, _, _, _, _, _, _, _, _}:
       sk
 
 def se.ctx.qmask(ctx: Cg.Cg.Ctx) -> U32:
   match ctx:
-    case Cg.Cg.Ctx{_, _, _, _, qm, _, _, _, _, _, _}:
+    case Cg.Cg.Ctx{_, _, _, _, qm, _, _, _, _, _, _, _}:
       qm
 
 def se.ctx.cg(ctx: Cg.Cg.Ctx) -> Mc.Img.Trie:
   match ctx:
-    case Cg.Cg.Ctx{_, _, _, _, _, _, _, _, _, _, cg}:
+    case Cg.Cg.Ctx{_, _, _, _, _, _, _, _, _, _, cg, _}:
       cg
 
 # Small Bool/U32/List/State helpers
@@ -5098,7 +5098,7 @@ def se.const_frame(is_c: Bool, is_t: Bool, +x: Hp.Cx, +meta: Mc.Img.Trie,
 
 def se.op.ctx_ok_frame(x, meta, extra, m1, m2, ctx, h307, hag, hctx):
   match ctx:
-    case Cg.Cg.Ctx{+sk, +sat, _, +ar, +qm, _, _, +rc, _, +consts, _}:
+    case Cg.Cg.Ctx{+sk, +sat, _, +ar, +qm, _, _, +rc, _, +consts, _, _}:
       (+body, p1) = hctx
       (hd, p2) = p1
       (+hb, p3) = p2
@@ -9066,8 +9066,8 @@ def se.static_root.go(+x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Fun
 def se.op.static_root(x, meta, extra, nregs, ctx, nr, dst, c, target, v, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, bd,
   hpre, hdst, himg, hs, hmem):
   match ctx:
-    case Cg.Cg.Ctx{+k0, +k1, +k2, +ar, +qm, +k5, +k6, +k7, +k8, +k9, +k10}:
-      +cx : Cg.Cg.Ctx = Cg.Cg.Ctx{k0, k1, k2, ar, qm, k5, k6, k7, k8, k9, k10}
+    case Cg.Cg.Ctx{+k0, +k1, +k2, +ar, +qm, +k5, +k6, +k7, +k8, +k9, +k10, +cbody}:
+      +cx : Cg.Cg.Ctx = Cg.Cg.Ctx{k0, k1, k2, ar, qm, k5, k6, k7, k8, k9, k10, cbody}
       +a1 = Nat.is_le(Cg.Cg.r.first(ar), nr)
       +a2 = Nat.is_le(nr, nregs)
       +a3 = U32.is_zero(Lg.St.reg(st, Cg.Cg.r.st(ar)))
@@ -9424,8 +9424,8 @@ def se.var.go(+x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +nre
 def se.op.var(x, meta, extra, nregs, ctx, nr, dst, r, t, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, bd,
   hpre, hdst, hr, hvt, tb, hb, hinc, hmem, mp, rm, hic):
   match ctx:
-    case Cg.Cg.Ctx{+k0, +k1, +k2, +ar, +qm, +k5, +k6, +k7, +k8, +k9, +k10}:
-      +cx : Cg.Cg.Ctx = Cg.Cg.Ctx{k0, k1, k2, ar, qm, k5, k6, k7, k8, k9, k10}
+    case Cg.Cg.Ctx{+k0, +k1, +k2, +ar, +qm, +k5, +k6, +k7, +k8, +k9, +k10, +cbody}:
+      +cx : Cg.Cg.Ctx = Cg.Cg.Ctx{k0, k1, k2, ar, qm, k5, k6, k7, k8, k9, k10, cbody}
       +RR = List.append(&2, Hp.Rt, SS.OwnItems.rts(st, os), List.append(&2, Hp.Rt, SS.ParamRts(st, p_args), rs_caller))
       +a1 = Nat.is_le(Cg.Cg.r.first(ar), nr)
       +a2 = Nat.is_le(nr, nregs)
@@ -9467,8 +9467,8 @@ def se.op.var(x, meta, extra, nregs, ctx, nr, dst, r, t, loop_in, st, L, es, os,
 def se.op.q0_var(x, meta, extra, nregs, ctx, nr, dst, r, t, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, bd,
   hpre, hdst, hr, hvt, hb, hinc, hmem, mp, rm, hic):
   match ctx:
-    case Cg.Cg.Ctx{+k0, +k1, +k2, +ar, +qm, +k5, +k6, +k7, +k8, +k9, +k10}:
-      +cx : Cg.Cg.Ctx = Cg.Cg.Ctx{k0, k1, k2, ar, qm, k5, k6, k7, k8, k9, k10}
+    case Cg.Cg.Ctx{+k0, +k1, +k2, +ar, +qm, +k5, +k6, +k7, +k8, +k9, +k10, +cbody}:
+      +cx : Cg.Cg.Ctx = Cg.Cg.Ctx{k0, k1, k2, ar, qm, k5, k6, k7, k8, k9, k10, cbody}
       +RR = List.append(&2, Hp.Rt, SS.OwnItems.rts(st, os), List.append(&2, Hp.Rt, SS.ParamRts(st, p_args), rs_caller))
       +a1 = Nat.is_le(Cg.Cg.r.first(ar), nr)
       +a2 = Nat.is_le(nr, nregs)
@@ -10090,14 +10090,14 @@ def se.pre.k(+x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat,
   +k8: Mc.Img.Trie, +k9: Mc.Img.Trie, +k10: Mc.Img.Trie,
   +nr: Nat, +dst: Nat, +loop_in: Bool, +st: Cr.Cir.State, +L: List<&2, U32>, +es: List<&2, SS.EnvItem>,
   +os: List<&2, SS.OwnItem>, +p_args: List<&2, El.Arg>, +rs_caller: List<&2, Hp.Rt>, +sp: U32, +fs: List<&2, A.AF>,
-  +hpre: {ExprPre(x, meta, nregs, Cg.Cg.Ctx{k0, k1, k2, ar, qm, k5, k6, k7, k8, k9, k10}, nr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs) == True{} : Bool},
+  +hpre: {ExprPre(x, meta, nregs, Cg.Cg.Ctx{k0, k1, k2, ar, qm, k5, k6, k7, k8, k9, k10, cbody}, nr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs) == True{} : Bool},
   +hdst: {DstFresh(ar, nr, dst, es, os) == True{} : Bool},
   -G: Type,
   k: @+hz:{U32.is_zero(Lg.St.reg(st, Cg.Cg.r.st(ar))) == True{} : Bool} ->
     @+hh:{SS.CgH(x, meta, nregs, st, L,
       List.append(&2, Hp.Rt, SS.OwnItems.rts(st, os), List.append(&2, Hp.Rt, SS.ParamRts(st, p_args), rs_caller)), sp, fs, []) == True{} : Bool} ->
     @+hne:{Nat.is_eq(dst, ar) == False{} : Bool} -> G) -> G:
-  +cx : Cg.Cg.Ctx = Cg.Cg.Ctx{k0, k1, k2, ar, qm, k5, k6, k7, k8, k9, k10}
+  +cx : Cg.Cg.Ctx = Cg.Cg.Ctx{k0, k1, k2, ar, qm, k5, k6, k7, k8, k9, k10, cbody}
   +a1 = Nat.is_le(Cg.Cg.r.first(ar), nr)
   +a2 = Nat.is_le(nr, nregs)
   +a3 = U32.is_zero(Lg.St.reg(st, Cg.Cg.r.st(ar)))
@@ -10137,10 +10137,10 @@ def se.rfl.dst_lt(+x: Hp.Cx, +meta: Mc.Img.Trie, +nregs: Nat,
   +k8: Mc.Img.Trie, +k9: Mc.Img.Trie, +k10: Mc.Img.Trie,
   +nr: Nat, +dst: Nat, +loop_in: Bool, +st: Cr.Cir.State, +L: List<&2, U32>, +es: List<&2, SS.EnvItem>,
   +os: List<&2, SS.OwnItem>, +p_args: List<&2, El.Arg>, +rs_caller: List<&2, Hp.Rt>, +sp: U32, +fs: List<&2, A.AF>,
-  +hpre: {ExprPre(x, meta, nregs, Cg.Cg.Ctx{k0, k1, k2, ar, qm, k5, k6, k7, k8, k9, k10}, nr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs) == True{} : Bool},
+  +hpre: {ExprPre(x, meta, nregs, Cg.Cg.Ctx{k0, k1, k2, ar, qm, k5, k6, k7, k8, k9, k10, cbody}, nr, loop_in, st, L, es, os, p_args, rs_caller, sp, fs) == True{} : Bool},
   +hdst: {DstFresh(ar, nr, dst, es, os) == True{} : Bool}) ->
   {Nat.is_lt(dst, Lg.St.nregs(st)) == True{} : Bool}:
-  +cx : Cg.Cg.Ctx = Cg.Cg.Ctx{k0, k1, k2, ar, qm, k5, k6, k7, k8, k9, k10}
+  +cx : Cg.Cg.Ctx = Cg.Cg.Ctx{k0, k1, k2, ar, qm, k5, k6, k7, k8, k9, k10, cbody}
   +a1 = Nat.is_le(Cg.Cg.r.first(ar), nr)
   +a2 = Nat.is_le(nr, nregs)
   +a3 = U32.is_zero(Lg.St.reg(st, Cg.Cg.r.st(ar)))
@@ -10211,7 +10211,7 @@ def se.op.rfl.go(+x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +
 
 def se.op.rfl(x, meta, extra, nregs, ctx, nr, dst, loop_in, st, L, es, os, p_args, rs_caller, sp, fs, bd, hpre, hdst, tb, hmem, hmk, hroom, mp, rm, hic):
   match ctx:
-    case Cg.Cg.Ctx{+k0, +k1, +k2, +ar, +qm, +k5, +k6, +k7, +k8, +k9, +k10}:
+    case Cg.Cg.Ctx{+k0, +k1, +k2, +ar, +qm, +k5, +k6, +k7, +k8, +k9, +k10, +cbody}:
       se.pre.k(x, meta, nregs, k0, k1, k2, ar, qm, k5, k6, k7, k8, k9, k10, nr, dst, loop_in, st, L, es, os, p_args, rs_caller, sp, fs,
         hpre, hdst,
         SS.Exec(x, bd, R.Funcs(extra), Mc.M.make(dst, Mc.M.c(U32.or(Mc.T.rfl(), Mc.F.data())), Mc.M.c(0), Mc.M.c(0)), st,

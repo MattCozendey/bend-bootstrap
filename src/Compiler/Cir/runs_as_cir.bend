@@ -6111,7 +6111,7 @@ def u.rem.build_self_apps(+R: Nat, +k: Nat, +qmask: U32, i: Nat, +ta: Nat) -> u.
 
 def u.rem.bail(+R: Nat, ctx: Cg.Cg.Ctx, +owned: List<&2, Nat>) -> u.RemLe(R, Cg.Cg.bail(ctx, owned)):
   match ctx:
-    case Cg.Cg.Ctx{_, _, _, +k, +qmask, _, _, _, _, _, _}:
+    case Cg.Cg.Ctx{_, _, _, +k, +qmask, _, _, _, _, _, _, _}:
       (u.rem.dec_list(R, owned),
         (((Unit{}, (Unit{}, Unit{})),
           (Unit{}, (u.rem.build_self_apps(R, k, qmask, k, Cg.Cg.r.ta(k)), (Unit{}, (Unit{}, (Unit{}, Unit{})))))),
@@ -6365,7 +6365,7 @@ def u.rem.ref_call.prim.other(+R: Nat, +h4R: N.Le(4n, R), +rs_all: List<&2, Nat>
   +owned: List<&2, Nat>, +hk: List<&2, Word(8n)>, +nargs: Nat, +aqm: U32, +args: List<&2, Cg.Cg.Arg>, +dst: Nat, +nr: Nat) ->
   u.MOutRem(R, Cg.Cg.ref_call.prim(False{}, False{}, rs_all, tail, ctx, owned, hk, 0, nargs, aqm, args, dst, nr)):
   match ctx:
-    case Cg.Cg.Ctx{sk, at, sm, k, sqm, ids, refs, +rc, meta, +consts, +cg}:
+    case Cg.Cg.Ctx{sk, at, sm, k, sqm, ids, refs, +rc, meta, +consts, +cg, +cbody}:
       +cinfo = Mc.Img.trie.find(cg, hk)
       +cid = Cg.Cg.info.id(cinfo)
       +car = Cg.Cg.info.arity(cinfo)
@@ -6377,37 +6377,37 @@ def u.rem.ref_call.prim.other(+R: Nat, +h4R: N.Le(4n, R), +rs_all: List<&2, Nat>
       +cat = Mc.Img.trie.find(consts, hk)
       +can_direct = U32.is_ne(cid, 0) && Nat.is_eq(nargs, car) && U32.is_eq(aqm, cqm) &&
         U32.is_lt(cdp, 10) && U32.is_ne(rat, 0) && tail
-      u.rem.ref_call.other(R, h4R, can_direct, tail, Cg.Cg.Ctx{sk, at, sm, k, sqm, ids, refs, rc, meta, consts, cg},
+      u.rem.ref_call.other(R, h4R, can_direct, tail, Cg.Cg.Ctx{sk, at, sm, k, sqm, ids, refs, rc, meta, consts, cg, cbody},
         owned, rat, cat, args, rs_all, dst, nr, cid, cdp, cpure, chnt)
 
 def u.rem.ref_call.prim(+R: Nat, +h4R: N.Le(4n, R), is_p1: Bool, is_p2: Bool, rs: List<&2, Nat>, +tail: Bool, ctx: Cg.Cg.Ctx,
   +owned: List<&2, Nat>, +hk: List<&2, Word(8n)>, +pid: U32, +nargs: Nat, +aqm: U32, +args: List<&2, Cg.Cg.Arg>, +dst: Nat, +nr: Nat) ->
   u.MOutRem(R, Cg.Cg.ref_call.prim(is_p1, is_p2, rs, tail, ctx, owned, hk, pid, nargs, aqm, args, dst, nr)):
   match is_p1 is_p2 rs ctx:
-    case True{} _ Con{+r0, _} Cg.Cg.Ctx{+sk, +at, +sm, +k, +sqm, +ids, +refs, +rc, +meta, +consts, +cg}:
-      +ctx1 : Cg.Cg.Ctx = Cg.Cg.Ctx{sk, at, sm, k, sqm, ids, refs, rc, meta, consts, cg}
+    case True{} _ Con{+r0, _} Cg.Cg.Ctx{+sk, +at, +sm, +k, +sqm, +ids, +refs, +rc, +meta, +consts, +cg, +cbody}:
+      +ctx1 : Cg.Cg.Ctx = Cg.Cg.Ctx{sk, at, sm, k, sqm, ids, refs, rc, meta, consts, cg, cbody}
       u.rem.bind_stmt(R, Cg.Cg.emit_prim1(ctx1, owned, pid, r0, dst),
         s => Cg.Cg.finish_val(tail, Cg.Cg.ctx.arity(ctx1), owned, dst, Cg.Cg.Out{s, Cg.Cg.nat_max(nr, 1n+dst), 0, True{}, False{}, False{}, False{}}),
         u.rem.emit_prim1(R, ctx1, owned, pid, r0, dst),
         +s => hs => u.rem.finish_val(R, tail, Cg.Cg.ctx.arity(ctx1), owned, dst,
           Cg.Cg.Out{s, Cg.Cg.nat_max(nr, 1n+dst), 0, True{}, False{}, False{}, False{}}, hs))
-    case False{} True{} Con{+r0, Con{+r1, _}} Cg.Cg.Ctx{+sk, +at, +sm, +k, +sqm, +ids, +refs, +rc, +meta, +consts, +cg}:
-      +ctx1 : Cg.Cg.Ctx = Cg.Cg.Ctx{sk, at, sm, k, sqm, ids, refs, rc, meta, consts, cg}
+    case False{} True{} Con{+r0, Con{+r1, _}} Cg.Cg.Ctx{+sk, +at, +sm, +k, +sqm, +ids, +refs, +rc, +meta, +consts, +cg, +cbody}:
+      +ctx1 : Cg.Cg.Ctx = Cg.Cg.Ctx{sk, at, sm, k, sqm, ids, refs, rc, meta, consts, cg, cbody}
       u.rem.bind_stmt(R, Cg.Cg.emit_prim2(ctx1, owned, pid, r0, r1, dst),
         s => Cg.Cg.finish_val(tail, Cg.Cg.ctx.arity(ctx1), owned, dst, Cg.Cg.Out{s, Cg.Cg.nat_max(nr, 1n+dst), 0, True{}, False{}, False{}, False{}}),
         u.rem.emit_prim2(R, ctx1, owned, pid, r0, r1, dst),
         +s => hs => u.rem.finish_val(R, tail, Cg.Cg.ctx.arity(ctx1), owned, dst,
           Cg.Cg.Out{s, Cg.Cg.nat_max(nr, 1n+dst), 0, True{}, False{}, False{}, False{}}, hs))
-    case True{} True{} Nil{} Cg.Cg.Ctx{sk, at, sm, k, sqm, ids, refs, rc, meta, consts, cg}:
-      u.rem.ref_call.prim.other(R, h4R, Nil{}, tail, Cg.Cg.Ctx{sk, at, sm, k, sqm, ids, refs, rc, meta, consts, cg}, owned, hk, nargs, aqm, args, dst, nr)
-    case True{} False{} Nil{} Cg.Cg.Ctx{sk, at, sm, k, sqm, ids, refs, rc, meta, consts, cg}:
-      u.rem.ref_call.prim.other(R, h4R, Nil{}, tail, Cg.Cg.Ctx{sk, at, sm, k, sqm, ids, refs, rc, meta, consts, cg}, owned, hk, nargs, aqm, args, dst, nr)
-    case False{} True{} Nil{} Cg.Cg.Ctx{sk, at, sm, k, sqm, ids, refs, rc, meta, consts, cg}:
-      u.rem.ref_call.prim.other(R, h4R, Nil{}, tail, Cg.Cg.Ctx{sk, at, sm, k, sqm, ids, refs, rc, meta, consts, cg}, owned, hk, nargs, aqm, args, dst, nr)
-    case False{} True{} Con{r0, Nil{}} Cg.Cg.Ctx{sk, at, sm, k, sqm, ids, refs, rc, meta, consts, cg}:
-      u.rem.ref_call.prim.other(R, h4R, Con{r0, Nil{}}, tail, Cg.Cg.Ctx{sk, at, sm, k, sqm, ids, refs, rc, meta, consts, cg}, owned, hk, nargs, aqm, args, dst, nr)
-    case False{} False{} rs_all Cg.Cg.Ctx{sk, at, sm, k, sqm, ids, refs, rc, meta, consts, cg}:
-      u.rem.ref_call.prim.other(R, h4R, rs_all, tail, Cg.Cg.Ctx{sk, at, sm, k, sqm, ids, refs, rc, meta, consts, cg}, owned, hk, nargs, aqm, args, dst, nr)
+    case True{} True{} Nil{} Cg.Cg.Ctx{sk, at, sm, k, sqm, ids, refs, rc, meta, consts, cg, cbody}:
+      u.rem.ref_call.prim.other(R, h4R, Nil{}, tail, Cg.Cg.Ctx{sk, at, sm, k, sqm, ids, refs, rc, meta, consts, cg, cbody}, owned, hk, nargs, aqm, args, dst, nr)
+    case True{} False{} Nil{} Cg.Cg.Ctx{sk, at, sm, k, sqm, ids, refs, rc, meta, consts, cg, cbody}:
+      u.rem.ref_call.prim.other(R, h4R, Nil{}, tail, Cg.Cg.Ctx{sk, at, sm, k, sqm, ids, refs, rc, meta, consts, cg, cbody}, owned, hk, nargs, aqm, args, dst, nr)
+    case False{} True{} Nil{} Cg.Cg.Ctx{sk, at, sm, k, sqm, ids, refs, rc, meta, consts, cg, cbody}:
+      u.rem.ref_call.prim.other(R, h4R, Nil{}, tail, Cg.Cg.Ctx{sk, at, sm, k, sqm, ids, refs, rc, meta, consts, cg, cbody}, owned, hk, nargs, aqm, args, dst, nr)
+    case False{} True{} Con{r0, Nil{}} Cg.Cg.Ctx{sk, at, sm, k, sqm, ids, refs, rc, meta, consts, cg, cbody}:
+      u.rem.ref_call.prim.other(R, h4R, Con{r0, Nil{}}, tail, Cg.Cg.Ctx{sk, at, sm, k, sqm, ids, refs, rc, meta, consts, cg, cbody}, owned, hk, nargs, aqm, args, dst, nr)
+    case False{} False{} rs_all Cg.Cg.Ctx{sk, at, sm, k, sqm, ids, refs, rc, meta, consts, cg, cbody}:
+      u.rem.ref_call.prim.other(R, h4R, rs_all, tail, Cg.Cg.Ctx{sk, at, sm, k, sqm, ids, refs, rc, meta, consts, cg, cbody}, owned, hk, nargs, aqm, args, dst, nr)
 
 def u.rem.ref_call.self(+R: Nat, +h4R: N.Le(4n, R), is_self: Bool, +tail: Bool, +ctx: Cg.Cg.Ctx, +owned: List<&2, Nat>,
   +hk: List<&2, Word(8n)>, +nargs: Nat, +aqm: U32, +args: List<&2, Cg.Cg.Arg>, +rs: List<&2, Nat>, +dst: Nat, +nr: Nat) ->
@@ -6427,12 +6427,12 @@ def u.rem.expr.ref_call(+R: Nat, +h4R: N.Le(4n, R), +tail: Bool, ctx: Cg.Cg.Ctx,
   +hk: List<&2, Word(8n)>, +args: List<&2, Cg.Cg.Arg>, +rs: List<&2, Nat>, +dst: Nat, +nr: Nat) ->
   u.MOutRem(R, Cg.Cg.expr.ref_call(tail, ctx, owned, hk, args, rs, dst, nr)):
   match ctx:
-    case Cg.Cg.Ctx{+sk, at, sm, +k, +sqmask, ids, refs, +rc, meta, consts, cg}:
+    case Cg.Cg.Ctx{+sk, at, sm, +k, +sqmask, ids, refs, +rc, meta, consts, cg, +cbody}:
       +nargs = List.length(&2, Cg.Cg.Arg, args)
       +aqm = Cg.Cg.args_qmask(args, 0n, 0)
       +is_self = tail && Sd.Name.is_eq(hk, sk) && Nat.is_eq(nargs, k) && U32.is_eq(aqm, sqmask) &&
         U32.is_ne(Mc.Img.trie.find(rc, sk), 0)
-      u.rem.ref_call.self(R, h4R, is_self, tail, Cg.Cg.Ctx{sk, at, sm, k, sqmask, ids, refs, rc, meta, consts, cg},
+      u.rem.ref_call.self(R, h4R, is_self, tail, Cg.Cg.Ctx{sk, at, sm, k, sqmask, ids, refs, rc, meta, consts, cg, cbody},
         owned, hk, nargs, aqm, args, rs, dst, nr)
 
 def u.rem.expr.var(+R: Nat, m: Maybe<&2, Nat>, +tail: Bool, +k: Nat, +owned: List<&2, Nat>, +dst: Nat, +nr: Nat) ->
@@ -7669,7 +7669,7 @@ def u.rem.compile_def.sig(+R: Nat, +h4R: N.Le(4n, R), +h128R: N.Le(128n, R),
   match sr:
     case Cg.Cg.SigRes.ok{+ar, +qm}:
       +smeta = Cg.Cg.pack_meta(cid, ar, qm)
-      +ctx : Cg.Cg.Ctx = Cg.Cg.Ctx{k, at, smeta, ar, qm, ids, refs, rc, meta, consts, cg}
+      +ctx : Cg.Cg.Ctx = Cg.Cg.Ctx{k, at, smeta, ar, qm, ids, refs, rc, meta, consts, cg, cbody}
       u.rem.compile_def.built(R, Cg.Cg.tres.out(Cg.Cg.tree(128n, ctx, Nil{}, Nil{}, Nil{}, 0n, Cg.Cg.r.first(ar), Cg.Cg.TTask.tree{v})),
         k, ar, qm, smeta, cid, bud, seen, cg, meta, funcs,
         u.tres.out.rem(R, 128n, Cg.Cg.tree(128n, ctx, Nil{}, Nil{}, Nil{}, 0n, Cg.Cg.r.first(ar), Cg.Cg.TTask.tree{v}),

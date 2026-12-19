@@ -1721,7 +1721,7 @@ def SE.se.op.ref_call_direct_tail(x, meta, extra, nregs, ctx, nr, dst, hk, rat, 
   target, loop_in, st, L, os, p_args, rs_caller, sp, fs, bd, hinfo, hctx, hh, hst, tb, hfr, hmem,
   hregs, hdst_rs, hval, hpar_len, hos, hdo, hdp, mp, rm, hic):
   match ctx:
-    case Cg.Cg.Ctx{+sk, +sat, +f3, +ar, +qm, +ids, +refs, +rc, +cmeta, +consts, +cg}:
+    case Cg.Cg.Ctx{+sk, +sat, +f3, +ar, +qm, +ids, +refs, +rc, +cmeta, +consts, +cg, +cbody}:
       (+sbody, (hdef, (hb1, (hsig, (hids, (hrefs, (hrc, (hconsts, (hprims, hcgok))))))))) = hctx
       dt.main(x, meta, extra, nregs, sk, ar, qm, rc, cg, dst, hk, rat, cid, args, rs, vargs, target, loop_in, st, L, os,
         p_args, rs_caller, sp, fs, bd, hinfo, hcgok, hrc, hh, hst, tb, hfr, hmem, hregs, hdst_rs, hval, hpar_len, hos,

@@ -1446,7 +1446,7 @@ def sxpe.info.dir(+x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, 
 
 def sxpe.info.other(cd: Bool, +x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +m0: Cr.Cir.Cells, +tail: Bool, +owned: List<&2, Nat>, +hk: List<&2, Word(8n)>, +args: List<&2, Cg.Cg.Arg>, +rs: List<&2, Nat>, +dst: Nat, +nr2: Nat, +o: Cg.Cg.Out, +sk: List<&2, Word(8n)>, +sat: U32, +c2: U32, +ar: Nat, +qm: U32, +ids: Mc.Img.Trie, +refs: Mc.Img.Trie, +rc: Mc.Img.Trie, +cmeta: Mc.Img.Trie, +consts: Mc.Img.Trie, +cg: Mc.Img.Trie,
   +ecd: {U32.is_ne(Cg.Cg.info.id(Mc.Img.trie.find(cg, hk)), 0) && Nat.is_eq(List.length(&2, Cg.Cg.Arg, args), Cg.Cg.info.arity(Mc.Img.trie.find(cg, hk))) && U32.is_eq(Cg.Cg.args_qmask(args, 0n, 0), Cg.Cg.info.qmask(Mc.Img.trie.find(cg, hk))) && U32.is_lt(Cg.Cg.info.depth(Mc.Img.trie.find(cg, hk)), 10) && U32.is_ne(Mc.Img.trie.find(rc, hk), 0) && tail == cd : Bool},
-  +hmo: {Cg.Cg.ref_call.other(cd, tail, Cg.Cg.Ctx{sk, sat, c2, ar, qm, ids, refs, rc, cmeta, consts, cg}, owned, Mc.Img.trie.find(rc, hk), Mc.Img.trie.find(consts, hk), args, rs, dst, nr2, Cg.Cg.info.id(Mc.Img.trie.find(cg, hk)), Cg.Cg.info.depth(Mc.Img.trie.find(cg, hk)), Cg.Cg.info.pure(Mc.Img.trie.find(cg, hk)), Cg.Cg.info.has_nt(Mc.Img.trie.find(cg, hk))) == Some{o} : Maybe<&2, Cg.Cg.Out>},
+  +hmo: {Cg.Cg.ref_call.other(cd, tail, Cg.Cg.Ctx{sk, sat, c2, ar, qm, ids, refs, rc, cmeta, consts, cg, cbody}, owned, Mc.Img.trie.find(rc, hk), Mc.Img.trie.find(consts, hk), args, rs, dst, nr2, Cg.Cg.info.id(Mc.Img.trie.find(cg, hk)), Cg.Cg.info.depth(Mc.Img.trie.find(cg, hk)), Cg.Cg.info.pure(Mc.Img.trie.find(cg, hk)), Cg.Cg.info.has_nt(Mc.Img.trie.find(cg, hk))) == Some{o} : Maybe<&2, Cg.Cg.Out>},
   cs: SS.ConstsOk(x, meta, m0, consts), cgt: SS.CgTrieOk(x, meta, extra, cg),
   -G: Type, ksig: @+b:Bk.Term -> @+bq:U32 -> @+hb:PrI.e.DefBody(Hp.Cx.ds(x), hk, b) -> @+ht:{Cg.Cg.takes_term(b) == True{} : Bool} -> @+hs:{Cg.Cg.sig.go(b, 0n, 0n, 0) == Cg.Cg.SigRes.ok{List.length(&2, Cg.Cg.Arg, args), bq} : Cg.Cg.SigRes} -> G, kone: @+b:Bk.Term -> @+hb:PrI.e.DefBody(Hp.Cx.ds(x), hk, b) -> @+ht:{Cg.Cg.takes_term(b) == True{} : Bool} -> @+h1:{List.length(&2, Cg.Cg.Arg, args) == 1n : Nat} -> G) -> G:
   match cd:
@@ -1481,7 +1481,7 @@ def sxpe.info.p2(+x: Hp.Cx, +hk: List<&2, Word(8n)>, +args: List<&2, Cg.Cg.Arg>,
 
 def sxpe.info.prim(p1: Bool, p2: Bool, rs: List<&2, Nat>, +x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +m0: Cr.Cir.Cells, +tail: Bool, +owned: List<&2, Nat>, +hk: List<&2, Word(8n)>, +args: List<&2, Cg.Cg.Arg>, +dst: Nat, +nr2: Nat, +o: Cg.Cg.Out, +sk: List<&2, Word(8n)>, +sat: U32, +c2: U32, +ar: Nat, +qm: U32, +ids: Mc.Img.Trie, +refs: Mc.Img.Trie, +rc: Mc.Img.Trie, +cmeta: Mc.Img.Trie, +consts: Mc.Img.Trie, +cg: Mc.Img.Trie,
   +e1: {U32.is_ne(U32.and(Mc.Img.trie.find(cmeta, hk), 255), 0) && U32.is_le(U32.and(Mc.Img.trie.find(cmeta, hk), 255), 11) && Nat.is_eq(List.length(&2, Cg.Cg.Arg, args), 1n) && U32.is_eq(Cg.Cg.args_qmask(args, 0n, 0), 1) == p1 : Bool}, +e2: {U32.is_ge(U32.and(Mc.Img.trie.find(cmeta, hk), 255), 12) && Nat.is_eq(List.length(&2, Cg.Cg.Arg, args), 2n) && U32.is_eq(Cg.Cg.args_qmask(args, 0n, 0), 3) == p2 : Bool},
-  +hmo: {Cg.Cg.ref_call.prim(p1, p2, rs, tail, Cg.Cg.Ctx{sk, sat, c2, ar, qm, ids, refs, rc, cmeta, consts, cg}, owned, hk, U32.and(Mc.Img.trie.find(cmeta, hk), 255), List.length(&2, Cg.Cg.Arg, args), Cg.Cg.args_qmask(args, 0n, 0), args, dst, nr2) == Some{o} : Maybe<&2, Cg.Cg.Out>},
+  +hmo: {Cg.Cg.ref_call.prim(p1, p2, rs, tail, Cg.Cg.Ctx{sk, sat, c2, ar, qm, ids, refs, rc, cmeta, consts, cg, cbody}, owned, hk, U32.and(Mc.Img.trie.find(cmeta, hk), 255), List.length(&2, Cg.Cg.Arg, args), Cg.Cg.args_qmask(args, 0n, 0), args, dst, nr2) == Some{o} : Maybe<&2, Cg.Cg.Out>},
   pm: SS.PrimsMetaOk(Hp.Cx.ds(x), cmeta), cs: SS.ConstsOk(x, meta, m0, consts), cgt: SS.CgTrieOk(x, meta, extra, cg),
   -G: Type, ksig: @+b:Bk.Term -> @+bq:U32 -> @+hb:PrI.e.DefBody(Hp.Cx.ds(x), hk, b) -> @+ht:{Cg.Cg.takes_term(b) == True{} : Bool} -> @+hs:{Cg.Cg.sig.go(b, 0n, 0n, 0) == Cg.Cg.SigRes.ok{List.length(&2, Cg.Cg.Arg, args), bq} : Cg.Cg.SigRes} -> G, kone: @+b:Bk.Term -> @+hb:PrI.e.DefBody(Hp.Cx.ds(x), hk, b) -> @+ht:{Cg.Cg.takes_term(b) == True{} : Bool} -> @+h1:{List.length(&2, Cg.Cg.Arg, args) == 1n : Nat} -> G) -> G:
   match p1 p2 rs:
@@ -1508,7 +1508,7 @@ def sxpe.info.self(is_self: Bool, +x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2
   +hsig: {Cg.Cg.sig.go(sbody, 0n, 0n, 0) == Cg.Cg.SigRes.ok{ar, qm} : Cg.Cg.SigRes},
   pm: SS.PrimsMetaOk(Hp.Cx.ds(x), cmeta), cs: SS.ConstsOk(x, meta, m0, consts), cgt: SS.CgTrieOk(x, meta, extra, cg),
   +eis: {tail && Sd.Name.is_eq(hk, sk) && Nat.is_eq(List.length(&2, Cg.Cg.Arg, args), ar) && U32.is_eq(Cg.Cg.args_qmask(args, 0n, 0), qm) && U32.is_ne(Mc.Img.trie.find(rc, sk), 0) == is_self : Bool},
-  +hmo: {Cg.Cg.ref_call.self(is_self, tail, Cg.Cg.Ctx{sk, sat, c2, ar, qm, ids, refs, rc, cmeta, consts, cg}, owned, hk, List.length(&2, Cg.Cg.Arg, args), Cg.Cg.args_qmask(args, 0n, 0), args, rs, dst, nr2) == Some{o} : Maybe<&2, Cg.Cg.Out>},
+  +hmo: {Cg.Cg.ref_call.self(is_self, tail, Cg.Cg.Ctx{sk, sat, c2, ar, qm, ids, refs, rc, cmeta, consts, cg, cbody}, owned, hk, List.length(&2, Cg.Cg.Arg, args), Cg.Cg.args_qmask(args, 0n, 0), args, rs, dst, nr2) == Some{o} : Maybe<&2, Cg.Cg.Out>},
   -G: Type, ksig: @+b:Bk.Term -> @+bq:U32 -> @+hb:PrI.e.DefBody(Hp.Cx.ds(x), hk, b) -> @+ht:{Cg.Cg.takes_term(b) == True{} : Bool} -> @+hs:{Cg.Cg.sig.go(b, 0n, 0n, 0) == Cg.Cg.SigRes.ok{List.length(&2, Cg.Cg.Arg, args), bq} : Cg.Cg.SigRes} -> G, kone: @+b:Bk.Term -> @+hb:PrI.e.DefBody(Hp.Cx.ds(x), hk, b) -> @+ht:{Cg.Cg.takes_term(b) == True{} : Bool} -> @+h1:{List.length(&2, Cg.Cg.Arg, args) == 1n : Nat} -> G) -> G:
   match is_self:
     case True{}:
@@ -1533,7 +1533,7 @@ def sxpe.info.ctx(ctx: Cg.Cg.Ctx, +x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2
   +hmo: {Cg.Cg.expr.ref_call(tail, ctx, owned, hk, args, rs, dst, nr2) == Some{o} : Maybe<&2, Cg.Cg.Out>},
   -G: Type, ksig: @+b:Bk.Term -> @+bq:U32 -> @+hb:PrI.e.DefBody(Hp.Cx.ds(x), hk, b) -> @+ht:{Cg.Cg.takes_term(b) == True{} : Bool} -> @+hs:{Cg.Cg.sig.go(b, 0n, 0n, 0) == Cg.Cg.SigRes.ok{List.length(&2, Cg.Cg.Arg, args), bq} : Cg.Cg.SigRes} -> G, kone: @+b:Bk.Term -> @+hb:PrI.e.DefBody(Hp.Cx.ds(x), hk, b) -> @+ht:{Cg.Cg.takes_term(b) == True{} : Bool} -> @+h1:{List.length(&2, Cg.Cg.Arg, args) == 1n : Nat} -> G) -> G:
   match ctx:
-    case Cg.Cg.Ctx{+sk, +sat, +c2, +ar, +qm, +ids, +refs, +rc, +cmeta, +consts, +cg}:
+    case Cg.Cg.Ctx{+sk, +sat, +c2, +ar, +qm, +ids, +refs, +rc, +cmeta, +consts, +cg, +cbody}:
       (sbody, p1) = cok
       (hdef, p2) = p1
       (+hb1, p3) = p2

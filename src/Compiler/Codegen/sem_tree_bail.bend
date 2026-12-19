@@ -977,7 +977,7 @@ def stb.branch(loop_in: Bool, +x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr
   +he: {Cr.Cir.eval.in(True{}, stb.cond(ar), s) == Some{Bool.to_u32(U32.is_eq(Lg.St.reg(st, Cg.Cg.r.loop(ar)), 0))} : Maybe<&2, U32>},
   +hloop: {SS.LoopOk(loop_in, Lg.St.reg(st, Cg.Cg.r.loop(ar)), p_args) == True{} : Bool},
   +hamm: {SS.ArgsMatchMask(Hp.Cx.ds(x), p_args, qm, 0n) == True{} : Bool},
-  +hlr: {SS.LoopRefOk(loop_in, Cg.Cg.Ctx{sk, sat, smeta, ar, qm, ids, refs, rc, cmeta, consts, cg}) == True{} : Bool},
+  +hlr: {SS.LoopRefOk(loop_in, Cg.Cg.Ctx{sk, sat, smeta, ar, qm, ids, refs, rc, cmeta, consts, cg, cbody}) == True{} : Bool},
   +mp: VM.MetaPrimOk(x, meta),
   +rm: VM.RefMetaOk(x, meta, Lg.St.cells(st)),
   +hic: {Hp.ImgOK.cg(x, Lg.St.cells(st)) == True{} : Bool},
@@ -1018,7 +1018,7 @@ def stb.bail(+x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +nreg
   +har: {Nat.is_le(Cg.Cg.r.first(ar), nr) == True{} : Bool},
   +hnr: {Nat.is_le(nr, nregs) == True{} : Bool},
   +hloop: {SS.LoopOk(loop_in, Lg.St.reg(st, Cg.Cg.r.loop(ar)), p_args) == True{} : Bool},
-  +hlr: {SS.LoopRefOk(loop_in, Cg.Cg.Ctx{sk, sat, smeta, ar, qm, ids, refs, rc, cmeta, consts, cg}) == True{} : Bool},
+  +hlr: {SS.LoopRefOk(loop_in, Cg.Cg.Ctx{sk, sat, smeta, ar, qm, ids, refs, rc, cmeta, consts, cg, cbody}) == True{} : Bool},
   +hpo: {SS.ParamsOk(Hp.Cx.ds(x), ar, qm, p_args) == True{} : Bool},
   +hos: {SS.OwnedOk(ar, nr, os) == True{} : Bool},
   +hh: {SS.CgH(x, meta, nregs, st, L,
@@ -1032,7 +1032,7 @@ def stb.bail(+x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +nreg
   hroom: SE.BdRoom(x, ar, L, bd),
   -hk: stb.Kit<extra>,
   hroot: stb.RootSS()) ->
-  SS.Exec(x, bd, R.Funcs(extra), Cg.Cg.bail(Cg.Cg.Ctx{sk, sat, smeta, ar, qm, ids, refs, rc, cmeta, consts, cg}, owned), st,
+  SS.Exec(x, bd, R.Funcs(extra), Cg.Cg.bail(Cg.Cg.Ctx{sk, sat, smeta, ar, qm, ids, refs, rc, cmeta, consts, cg, cbody}, owned), st,
     st2 => stb.Post(x, meta, nregs, sk, ar, qm, loop_in, st, p_args, rs_caller, sp, fs, bd, st2)):
   Qp : Cr.Cir.State -> Type = st2 => stb.Post(x, meta, nregs, sk, ar, qm, loop_in, st, p_args, rs_caller, sp, fs, bd, st2)
   +rs0 : List<&2, Hp.Rt> =
@@ -1061,5 +1061,5 @@ def stb.bail(+x: Hp.Cx, +meta: Mc.Img.Trie, +extra: List<&2, Cr.Cir.Func>, +nreg
           K.bool.and_r(Nat.is_eq(List.length(&2, El.Arg, p_args), ar), SS.ArgsMatchMask(Hp.Cx.ds(x), p_args, qm, 0n), hpo), hlr, mp, rm, hic, hrc, hroom, hk, hroot)
       SE.se.exec.seq(x, bd, R.Funcs(extra), sif, Mc.M.do([]), s, Qp, ifEx))
   bodyEx = SE.se.exec.seq(x, bd, R.Funcs(extra), Cg.Cg.dec_list(SS.OwnItems.regs(os)), nxt, st, Qp, ownEx)
-  %eo : SS.Exec(x, bd, R.Funcs(extra), Cg.Cg.bail(Cg.Cg.Ctx{sk, sat, smeta, ar, qm, ids, refs, rc, cmeta, consts, cg}, _), st, Qp)
+  %eo : SS.Exec(x, bd, R.Funcs(extra), Cg.Cg.bail(Cg.Cg.Ctx{sk, sat, smeta, ar, qm, ids, refs, rc, cmeta, consts, cg, cbody}, _), st, Qp)
   bodyEx
