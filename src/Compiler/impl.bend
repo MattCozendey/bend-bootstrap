@@ -7,7 +7,7 @@ import ./Codegen/impl.bend as Cg
 # Compiler
 # ========
 #
-# The compiler of AGENTS.md 3.8.4: a fixed machine (Machine, below) with the
+# The compiler of README 2.5: a fixed machine (Machine, below) with the
 # program's book as the data of its memory, plus compiled Cir functions
 # (Codegen) for eligible defs. The machine is written in Cir, which Cir.module
 # translates to a module of the subset of WASM that the Bend version of WASM models.
@@ -42,8 +42,8 @@ def Compiler.compile.of(small: Bool, r: Maybe<List<&2, Bk.Def>>) -> List<&2, Wor
     case True{} Some{+ds}:
       Compiler.module.cg(Cg.Cg.compile(ds))
 
-# the compiler of AGENTS.md 3.8.4: the bytes of the module of the program whose
-# book has the bytes p (3.6.4). A book of 2^26 bytes or more needs more memory
+# the compiler of README 2.5: the bytes of the module of the program whose
+# book has the bytes p (2.3). A book of 2^26 bytes or more needs more memory
 # than a module can have (Img.small): its module runs out of memory at once. Bytes that
 # are no book give a module that gives no result
 def Compiler.compile(+p: List<&2, Word(8n)>) -> List<&2, Word(8n)>:

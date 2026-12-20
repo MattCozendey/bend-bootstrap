@@ -4,7 +4,7 @@
 ;; Tests of kind b (bend2 skill): the Bend version of WASM against the spec,
 ;; for the rules of validation and decoding that no official test of the
 ;; pinned commit reaches: their official modules also use instructions outside
-;; the subset, which the model refuses first (AGENTS.md 3.9.1.3). Each module
+;; the subset, which the model refuses first (README 3.1). Each module
 ;; here is otherwise inside the subset and breaks exactly one rule, so only that
 ;; rule can refuse it. A law cannot state them: we know of no Lean or Bend
 ;; version of the spec. Each expected result is the spec's (convert.ts).

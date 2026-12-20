@@ -28,7 +28,7 @@ import ../Cir/impl.bend as Cr
 # Each argument cell owns its term. A cell whose count drops to 0 is freed at
 # once (tag FREE, on the free list), and its parts lose a pointer, in
 # cascade. As cells form no cycle, every cell that can no longer be reached
-# is freed so (AGENTS.md 3.9.1.4); only the image and the cache of the
+# is freed so (README 3.1); only the image and the cache of the
 # input's bytes are STATIC, never freed.
 
 # building Cir

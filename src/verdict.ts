@@ -13,10 +13,10 @@
 //   [SHARDS=n] [FRESH=1] [CENSUS=1] bun src/verdict.ts WORK
 //
 // SHARDS: the kernel's processes (default 8). Without FRESH=1, it skips each def that the cache
-// .cache/verdict/keys says checked (AGENTS.md 3.10.2). With it, it skips none, accepts only when
+// .cache/verdict/keys says checked. With it, it skips none, accepts only when
 // each shard 0..n-1 prints its acceptance line for the same book, and also runs `bend
 // --check-only`, whose verdict holds what --verdict adds to bend2's check (the defs that rely on
-// @unsafe or foreign code): it is --verdict (AGENTS.md 3.2.5).
+// @unsafe or foreign code): it is --verdict (README 1.5).
 
 // imports
 

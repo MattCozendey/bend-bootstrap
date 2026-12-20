@@ -1,4 +1,4 @@
-// run.ts WORK: tests of kind c of the compiler of AGENTS.md 3.8.4, which the laws of
+// run.ts WORK: tests of kind c of the compiler of README 2.5, which the laws of
 // src/Compiler/spec.bend (no_wrong_result, no_other_failure, enough_memory) replace once they are
 // proven. Each program of progs/ is compiled, and its module runs on each input in a real engine,
 // bun's JavaScriptCore, as the host of Wasm.run does. It must give the result that the Lean
@@ -10,8 +10,8 @@
 //
 // The interpreter runs all its jobs in one process. Its answers are cached in .cache/interp/, by
 // a hash of what decides them: the interpreter's code (each Lean file of src/, the kernel, the
-// Lean project's config), the book, the input and the fuel. FRESH=1 runs each job again (AGENTS.md
-// 3.10.2: the cache is for development only).
+// Lean project's config), the book, the input and the fuel. FRESH=1 runs each job again (the
+// cache is for development only).
 //
 //   [TRUSTED=1] [FRESH=1] [FUEL=n] bun run.ts WORK
 

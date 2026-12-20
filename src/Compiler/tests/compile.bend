@@ -1,4 +1,4 @@
-# the compiler of AGENTS.md 3.8.4 as a program: the bytes of a book in, the bytes of its
+# the compiler of README 2.5 as a program: the bytes of a book in, the bytes of its
 # module out
 import Base
 import ../impl.bend as C

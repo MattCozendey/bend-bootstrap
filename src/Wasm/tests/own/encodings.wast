@@ -5,7 +5,7 @@
 ;; for the encodings of a module's parts that the compiler writes and that no
 ;; official test of the pinned commit runs: the spec's reference encoder, which
 ;; writes each official module of the text format, gives each section and each
-;; function a size of 5 bytes (AGENTS.md 3.9.1.3.2). Each module here is in the
+;; function a size of 5 bytes (README 3.1). Each module here is in the
 ;; compiler's encodings (Wasm.encode of src/Compiler/Cir/impl.bend): each
 ;; number in its fewest bytes, a type for each function, its sections in the
 ;; order of their ids. A law cannot state them: we know of no Lean or Bend

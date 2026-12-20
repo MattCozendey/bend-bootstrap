@@ -4,13 +4,13 @@ import ../Shared/shared.bend as Sd
 # Wasm
 # ====
 #
-# The part of WebAssembly that our compiler uses (AGENTS.md 3.9.1.2), as the
+# The part of WebAssembly that our compiler uses (README 1.6), as the
 # WebAssembly core spec defines it.
 # Wasm.run(f, w, i, e) runs the module of the bytes w on the input bytes i,
 # in at most f steps, on the engine e, which decides what the spec leaves
 # open (Wasm.Engine). A module outside the subset gives unsupported and does
 # not run. The model is of the version 3.0 of the spec, with the narrowings
-# of AGENTS.md 3.9.1.2.
+# of README 1.6.
 
 # Types
 # -----

@@ -1,5 +1,5 @@
-# compiler: the proofs of the laws of AGENTS.md 3.6.1
-# ====================================================
+# compiler: the proofs of the laws of README 2.5
+# ================================================
 #
 # The laws of spec.bend follow from two layers for the compiled module
 # Cg.compile(ds) = Cg.Result{funcs, cells}:
@@ -15,7 +15,7 @@
 #   B (machine + codegen, Machine/runs_as_eval.bend + Codegen/sem_*): from
 #     Cg.compile(ds), Mach.code with Cg's funcs and cells never traps, and
 #     it gives what Eval gives, or runs out of memory; with the memory of
-#     AGENTS.md 3.9.1.4, it gives it.
+#     README 3.1, it gives it.
 
 import Base
 import ../Book/impl.bend as Bk

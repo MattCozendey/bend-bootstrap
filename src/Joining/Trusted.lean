@@ -109,7 +109,7 @@ def outOfStack : Term := ctor (impl "Wasm.Outcome.out__of__stack") []
 -- Wasm.Outcome.refused{}
 def refused : Term := ctor (impl "Wasm.Outcome.refused") []
 
--- Wasm.Outcome.unsupported{}: the module is outside the subset (AGENTS.md 3.9.1.2)
+-- Wasm.Outcome.unsupported{}: the module is outside the subset (README 1.6)
 def unsupported : Term := ctor (impl "Wasm.Outcome.unsupported") []
 
 -- Facts

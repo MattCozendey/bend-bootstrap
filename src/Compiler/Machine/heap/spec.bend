@@ -1302,7 +1302,7 @@ def V.stat(L: List<&2, U32>, +m: Cr.Cir.Cells) -> Nat:
 # no live cell is BUILD, and each is STATIC (with STATIC parts) or held
 # (V.held): no cell that no pointer can reach is live; every held cell is
 # live or a STATIC image cell; and at most 6144 are STATIC (the input's cache:
-# 256 bytes of 24 cells, AGENTS.md 3.9.1.4)
+# 256 bytes of 24 cells, README 3.1)
 def Cov(+x: Cx, +st: Cr.Cir.State, +L: List<&2, U32>, +rs: List<&2, Rt>, +fs: List<&2, A.AF>, +chs: List<&2, Ch>) -> Bool:
   Cov.go(L, Lg.St.cells(st), V.held(st, rs, fs, chs)) && V.all.in(V.held(st, rs, fs, chs), x, st, L) &&
     Nat.is_le(V.stat(L, Lg.St.cells(st)), 6144n)

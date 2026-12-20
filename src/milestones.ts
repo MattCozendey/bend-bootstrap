@@ -1,6 +1,6 @@
-// milestones.ts WORK: checks that the milestones of AGENTS.md 3.11 still hold, and stops at the
-// first check that fails. WORK is a folder for what the checks write. It needs the bend submodule,
-// the Lean toolchain (lake), and the tools that src/Wasm/tests/spec.ts pins.
+// milestones.ts WORK: checks that the milestones of README sections 2 and 3 still hold, and stops
+// at the first check that fails. WORK is a folder for what the checks write. It needs the bend
+// submodule, the Lean toolchain (lake), and the tools that src/Wasm/tests/spec.ts pins.
 //
 //   1. `lake build`: each theorem of the Lean library checks, with no axiom but Lean's own
 //      (src/Bootstrap.lean's guard). Milestones 1 to 3.
@@ -8,13 +8,13 @@
 //      book holds the Bend versions that the theorems are about, exactly. Milestones 2 and 3.
 //   3. src/Wasm/scripts/WasmTests.lean on src/Wasm/tests/bin: no assertion fails or runs out of
 //      fuel, each unsupported one has a cause outside the subset, and passing assertions run each
-//      form of instruction, module part and encoding that the compiler emits (AGENTS.md
-//      3.9.1.3.2). Milestone 4.
+//      form of instruction, module part and encoding that the compiler emits (README
+//      3.1). Milestone 4.
 //   4. src/Wasm/tests/agree.ts: the model's Host section and a real host give the same outcome on
-//      each of its cases (AGENTS.md 3.9.1.3.3), and on engines that refuse some grows, the model
-//      gives the spec's outcome, fixed in agree.ts (3.9.1.2). Milestone 4.
+//      each of its cases (README 1.6), and on engines that refuse some grows, the model
+//      gives the spec's outcome, fixed in agree.ts (1.6). Milestone 4.
 //   5. src/Wasm/tests/differential.ts: on modules inside the subset that seeds generate, the model
-//      gives what the spec's reference interpreter gives (AGENTS.md 3.9.1.3.2). Milestone 4.
+//      gives what the spec's reference interpreter gives (README 3.1). Milestone 4.
 //
 //   opam exec --switch=wasm-spec -- bun src/milestones.ts WORK
 
@@ -31,7 +31,7 @@ const ALL = /^ALL: \d+ passed, (\d+) failed, \d+ unsupported, (\d+) not done$/m;
 const FORMS = /^FORMS: \d+ that the compiler emits, not run by a passing test: \[(.*)\]$/m;
 const UNSUPPORTED = /^UNSUPPORTED \d+: (.*)$/gm;
 
-// the causes of unsupported assertions that are outside the subset (AGENTS.md 3.9.1.2): what the
+// the causes of unsupported assertions that are outside the subset (README 1.6): what the
 // compiler does not emit (values, instructions and module parts), and the narrowings
 const OUTSIDE = [
   "non-i32 values",

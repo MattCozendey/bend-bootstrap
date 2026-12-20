@@ -2222,7 +2222,7 @@ def mach.complete.proof(
   {Cr.Cir.result.with(n, Mc.Mach.code(), Mc.Mach.regs(), Mc.Mach.funcs(), Mc.Img.cells(ds), i, m) == Wa.Wasm.Outcome.out_of_memory{} : Wa.Wasm.Outcome}):
   asm.complete(p, ds, i, m, k, o, rd, small, e)
 
-# B: with the memory of AGENTS.md 3.9.1.4, the machine gives the list of bytes
+# B: with the memory of README 3.1, the machine gives the list of bytes
 def mach.memory.proof(
   +p: List<&2, Word(8n)>, +ds: List<&2, Bk.Def>, +i: List<&2, Word(8n)>, +m: U32, +k: Nat, +o: List<&2, Word(8n)>,
   rd: {Bk.Book.read(p) == Some{ds} : Maybe<List<&2, Bk.Def>>},

@@ -7,7 +7,7 @@ import Shared.Script
 --
 -- A test of kind b (bend2 skill): the Bend version of WASM (the section Wasm of
 -- src/Wasm/impl.bend) against the official WebAssembly
--- tests of src/Wasm/tests (AGENTS.md 3.9.1.3), run by the Lean interpreter that the
+-- tests of src/Wasm/tests (README 3.1), run by the Lean interpreter that the
 -- plan trusts (src/Interpreter/Run.lean), not by the TypeScript compiler.
 --
 --   bend src/Wasm/impl.bend -o <file.bendtt>
@@ -31,7 +31,7 @@ import Shared.Script
 --
 -- With MAIN=<file.bendtt>, the book of src/main.bend, it
 -- also writes a line FORMS: the forms that the compiler emits and that no
--- passing assertion runs (AGENTS.md 3.9.1.3.2), which must be none. They are
+-- passing assertion runs (README 3.1), which must be none. They are
 -- the forms of the instructions, of the module's parts and of their encodings
 -- (Forms) in the compiler's modules (compilerModules), where an LEB128 whose
 -- value the program's image decides takes each width that one of 32 bits can
@@ -224,7 +224,7 @@ def invoke (c : Cfg) (i : Term) (name : List UInt8) (args : List Nat) (exhaust :
 -- -----
 --
 -- The forms of a module's instructions, of its parts and of their encodings
--- (AGENTS.md 3.9.1.3.2), read from its bytes as the binary format lays them
+-- (README 3.1), read from its bytes as the binary format lays them
 -- out (spec 5): each instruction (instrForms), each part of a section, and
 -- each LEB128 number in it, whose form is its field and its width (the
 -- compiler writes each number in its fewest bytes, the spec's reference

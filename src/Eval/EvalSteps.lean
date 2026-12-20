@@ -3,7 +3,7 @@ import Eval.Step
 -- EvalSteps
 -- =========
 --
--- AGENTS.md 3.6.3: Eval.steps, the Bend version of Eval
+-- README 2.2: Eval.steps, the Bend version of Eval
 -- (src/Eval/impl.bend), gives what the kernel's Eval gives,
 -- after the same number of steps, in both directions. The proof goes through
 -- step (src/Shared/Interp.lean), which the version follows case for case

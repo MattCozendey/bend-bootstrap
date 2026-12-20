@@ -6,7 +6,7 @@ import ../Book/impl.bend as Bk
 # ====
 #
 # A version of the kernel's Eval: Eval.steps(n, ds, t) gives the term that t
-# reaches after exactly n steps, in the book of the defs ds (AGENTS.md 3.6.3). It
+# reaches after exactly n steps, in the book of the defs ds (README 2.2). It
 # follows step of src/Shared/Interp.lean case for
 # case, and works out each part that a case may need before it picks one.
 

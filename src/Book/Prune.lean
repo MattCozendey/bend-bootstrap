@@ -4,7 +4,7 @@ import Shared.Refs
 -- Prune
 -- =====
 --
--- AGENTS.md 3.6.8. Eval reads the book only at the body of a called def
+-- README 2.3. Eval reads the book only at the body of a called def
 -- (Eval.call, Value.call), and a def's type never runs. prune finds the names
 -- that main reaches through bodies (Book.reach, unproven), and keeps their defs
 -- only when a proven check (one pass over the book) says that no kept body
@@ -329,7 +329,7 @@ theorem keep_gives (hm : p "main" = true) (hc : bk.closed p = true) :
     obtain ⟨s', hr⟩ := s.keep hg (closed_bodies hc) ht
     exact ⟨v, s', Value.keep hg hv hr, hu⟩
 
--- AGENTS.md 3.6.8
+-- README 2.3
 theorem prune_gives : Gives (prune bk) i r n ↔ Gives bk i r n := by
   unfold prune
   dsimp only

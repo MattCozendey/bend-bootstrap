@@ -1,11 +1,11 @@
 // convert.ts WORK: the binary scripts of the official WebAssembly tests that the Bend version of
-// WASM is tested with (AGENTS.md 3.9.1.3), made by cut.ml, which reads each test script with the
+// WASM is tested with (README 3.1), made by cut.ml, which reads each test script with the
 // spec's own reference interpreter, keeps in each module that a command defines in the text format
 // only its functions and exports inside the subset, and writes the script as wasm -d x.wast -o
 // x.bin.wast does, with what it finds of each module in x.facts. It runs with the spec and the tools
 // that spec.ts pins. WORK is a folder for the spec's clone and the build. The license, the tests
 // (wast/), and their binary scripts and facts (bin/) go next to this script, with the same bytes on
-// every system. Our own tests (own/, AGENTS.md 3.9.1.3) become binary scripts there too, as
+// every system. Our own tests (own/, README 3.1) become binary scripts there too, as
 // own-x.bin.wast, once the spec's reference interpreter passes them; each module of agree.ts,
 // host/x.wat, becomes host/x.wasm.
 //

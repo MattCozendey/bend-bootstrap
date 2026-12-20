@@ -4,7 +4,7 @@ import Book.Prune
 -- SelfHost
 -- ========
 --
--- AGENTS.md 3.8.7: the binary wc that the interpreter writes when it runs our
+-- README 2.5: the binary wc that the interpreter writes when it runs our
 -- compiler (the main of main.bend's book B) on the bytes of B's pruned book
 -- gives, for each book bk, what our compiler gives for bk: what the
 -- interpreter writes when it runs B on bk's bytes. So the theorems of
@@ -32,7 +32,7 @@ theorem self_host_complete (hc : Book.check B = .ok ()) (hB : Trusted.missing B 
       Runs B (wasmRun f wc (write bk) ⟨m, gs, a, cs⟩) r :=
   no_other_failure hc (.of_missing hB) hs (prune_gives.2 (interp_iff.1 hw).1)
 
--- with the memory of AGENTS.md 3.9.1.4, on an engine that holds frames
+-- with the memory of README 3.1, on an engine that holds frames
 -- frames at each call, wc writes it
 theorem self_host_memory (hc : Book.check B = .ok ()) (hB : Trusted.missing B = [])
     (hs : interp B fuel (write (prune B)) = some (wc, k))
@@ -47,7 +47,7 @@ theorem self_host_in_subset (hc : Book.check B = .ok ()) (hB : Trusted.missing B
     ¬ Runs B (wasmRun f wc i e) unsupported :=
   in_subset hc (.of_missing hB) hs
 
--- AGENTS.md 3.8.7, end to end: the binary wc that the interpreter writes when it runs
+-- README 2.5, end to end: the binary wc that the interpreter writes when it runs
 -- main.bend's book B on B's own pruned book writes, for each book bk's pruned
 -- book, a module w whose runs follow the laws for bk itself
 theorem trusted_binary (hc : Book.check B = .ok ()) (hB : Trusted.missing B = [])

@@ -3,8 +3,8 @@
 ;;
 ;; Tests of kind b (bend2 skill): the Bend version of WASM against the spec,
 ;; for the function types that the compiler's modules hold and that no
-;; official test of the pinned commit runs inside the subset (AGENTS.md
-;; 3.9.1.3.2): [4 -> 1], [1 -> 4], [0 -> 4] and [0 -> 5] as functions' types,
+;; official test of the pinned commit runs inside the subset (README
+;; 3.1): [4 -> 1], [1 -> 4], [0 -> 4] and [0 -> 5] as functions' types,
 ;; and [2 -> 5] and [5 -> 2] as blocks' types. A law cannot state them: we
 ;; know of no Lean or Bend version of the spec. Each expected result is the
 ;; spec's (convert.ts).

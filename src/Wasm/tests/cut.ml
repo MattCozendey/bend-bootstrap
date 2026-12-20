@@ -4,7 +4,7 @@
    cut.exe x.wast x.facts: the binary script of the test script x.wast, as
    wasm -d x.wast -o x.bin.wast writes it, except that each module that a
    command defines in the text format keeps only its functions and exports
-   inside the subset of the Bend version of WASM (AGENTS.md 3.9.1.2), with the
+   inside the subset of the Bend version of WASM (README 1.6), with the
    types they use; the other functions and exports go, and so do its tables,
    elements and globals, which no function of the subset uses. A module with
    imports, tags, a start function or a data offset that reads a global stays

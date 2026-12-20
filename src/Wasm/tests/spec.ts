@@ -1,4 +1,4 @@
-// What the scripts of the WASM tests take from the official WebAssembly spec (AGENTS.md 3.9.1.3):
+// What the scripts of the WASM tests take from the official WebAssembly spec (README 3.1):
 // its repository at the commit that the tests pin, and the spec's reference interpreter, built from
 // it with our OCaml programs on its library (cut.ml for convert.ts, oracle.ml for
 // differential.ts). The commit is pinned, and so are the tools that build them: getSpec refuses any

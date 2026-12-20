@@ -2,7 +2,7 @@
 # =======================================
 #
 # What mach.memory (moves.bend) needs to show that a run with the memory F of
-# AGENTS.md 3.9.1.4 (Program.need) never runs out of it, and what mach.safe
+# README 3.1 (Program.need) never runs out of it, and what mach.safe
 # needs to show that a halt 0 never traps.
 #
 # A round of the main loop runs out of memory only below its budget

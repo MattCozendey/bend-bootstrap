@@ -1,7 +1,7 @@
 // differential.ts WORK: a test of kind b (bend2 skill) of the Bend version of WASM (the section
 // Wasm of src/Wasm/impl.bend) against a source that we do not own: the spec's reference
-// interpreter at the commit that the tests pin (spec.ts, AGENTS.md 3.9.1.3.2). Each seed makes a
-// module inside the subset (AGENTS.md 3.9.1.2): of the instructions and module parts that the
+// interpreter at the commit that the tests pin (spec.ts, README 3.1). Each seed makes a
+// module inside the subset (README 1.6): of the instructions and module parts that the
 // compiler emits, in their general forms (each block type, branches with values at each depth,
 // any number of results, memory 0 named or not, LEB128 numbers in their fewest bytes or padded),
 // but none of the narrowings; most of them valid, with loops that end, and some made invalid or

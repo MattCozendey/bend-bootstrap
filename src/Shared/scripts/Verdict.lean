@@ -16,8 +16,8 @@ import Shared.Script
 -- CACHE  a file of the keys of the defs that checked, one a line: a def whose key is in it is
 --        skipped. A key covers what Def.check reads: the kernel's source, the def, where each
 --        name of its body is in the book relative to it, and each def that its names reach
---        through types and bodies. A cache is a file that anyone can change, so it is not trusted
---        (AGENTS.md 3.10.2): a run that skips a def is not a verdict
+--        through types and bodies. A cache is a file that anyone can change, so it is not trusted:
+--        a run that skips a def is not a verdict
 -- SHARD  k/n: check only Book.shard's k-th of n shards, so that n processes check the book
 --        together. Threads of one process share the book, whose reference counts then become
 --        atomic: 20 threads check a def ~30 times slower than 1 (measured on Machine/moves/call)

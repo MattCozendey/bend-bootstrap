@@ -5,16 +5,16 @@ import Joining.NeedRun
 -- Compiler
 -- ========
 --
--- AGENTS.md 3.6.6: when the interpreter (Interpreter/Program.lean) runs our own
+-- README 2.5: when the interpreter (Interpreter/Program.lean) runs our own
 -- compiler, the main of main.bend, on the bytes that the Lean writer
--- writes for a book bk, the bytes w that it gives follow the laws of 3.6.1
+-- writes for a book bk, the bytes w that it gives follow the laws of 2.5
 -- (Compiler/spec.bend), in each book B that --verdict accepts for main.bend
 -- (Book.check B = .ok ()) and that holds main.bend's defs (Trusted B):
 -- the Bend version of WASM, run on w on any engine (Wasm.Engine), gives only
 -- what bk gives (no wrong result), and when bk gives something, it gives it,
 -- runs out of memory or of call stack, or the engine refuses w, in one fuel
 -- for all of the engine's other choices (no other failure), and with the
--- memory of 3.9.1.4, on an engine that grants each grow, accepts w and holds
+-- memory of 3.1, on an engine that grants each grow, accepts w and holds
 -- frames frames at each call, it gives it (enough memory); and w is never
 -- outside the subset (in subset).
 
@@ -221,7 +221,7 @@ theorem Trusted.holdsRun (hB : Trusted B) (hd : ∀ c ∈ cs, frames ≤ c) : Ru
   have := (Rename.runs_iff' impl_ok).1 r
   simpa [Rename.term, holdsOf, Form.bool, impl_ctor] using this
 
--- enough memory: with the memory that F of AGENTS.md 3.9.1.4 asks, on an engine
+-- enough memory: with the memory that F of README 3.1 asks, on an engine
 -- that grants each grow within its pages, accepts the module, and holds
 -- frames frames at each call, the Bend version of WASM, run on the module
 -- that our compiler writes, gives the result that the book gives, in one

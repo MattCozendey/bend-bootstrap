@@ -5,7 +5,7 @@ import Joining.SelfHost
 -- SelfHost
 -- ========
 --
--- AGENTS.md 3.8.7 in one process, on one book B: it reads the .bendtt file of
+-- README 2.5 in one process, on one book B: it reads the .bendtt file of
 -- main.bend that BOOK names once, and on that B runs the kernel's checker
 -- (Book.check B, which --verdict runs, as Book.checkAll B, each def's start and
 -- end on stderr; on one thread, -j 1: threads sharing the book slow each def
@@ -19,8 +19,8 @@ import Joining.SelfHost
 --   BOOK=main.bendtt OUTPUT=wc.wasm [FUEL=n] lake lean src/Joining/scripts/SelfHost.lean -- \
 --     -j 1 --tstack=4194304
 --
--- The .bendtt file must come from `bend -o` (AGENTS.md 3.7.3), and the run is
--- fresh: it uses no cache (3.10.2). FUEL is 2^40 when it is not set.
+-- The .bendtt file must come from `bend -o` (README 1.4), and the run is
+-- fresh: it uses no cache. FUEL is 2^40 when it is not set.
 
 def selfHost : IO Unit := do
   let path ← Script.env "BOOK"

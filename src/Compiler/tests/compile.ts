@@ -14,7 +14,7 @@ import { getArgs } from "../../Shared/shared.ts";
 
 // types
 
-// the list of bytes of AGENTS.md 3.3.1
+// the list of bytes of README 1.3
 type List<T> =
   | { readonly $: "Nil" }
   | { readonly $: "Con"; readonly head: T; readonly tail: List<T> };

@@ -3,7 +3,7 @@ import bendtt
 -- Nodes
 -- =====
 --
--- A term's size (AGENTS.md 3.3.7): for F (src/Joining/NeedRun.lean), and to start the
+-- A term's size (README 3.1): for F (src/Joining/NeedRun.lean), and to start the
 -- largest checks first (src/Shared/Check.lean).
 
 open Term
