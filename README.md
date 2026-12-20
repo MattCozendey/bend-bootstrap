@@ -18,7 +18,7 @@ A proven Bend2 compiler, written in proven Bend2.
 
    1.3: "Evaluating a Bend2 program" to be: given a "Bend2 program" (A list of `Def`s[see the Lean file] that contains exactly one def whose name is `main`) + an input (a list of bytes encoded as a Bend2 `Term`[also see the Lean file]), stepwise rewrite `main` applied to the input (`App Q1 (Ref "main") input`[see `App` in the Lean file]) using the rules defined in the Lean file's deterministic `Eval`[see `eval_det` in ./src/Shared/OneResult.lean]. If it stops at a list of bytes (same shape as the input) return it; if not, return nothing at all.
 
-   1.4: `bend -o` to faithfully translate the meaning of a .bend file and its resolved imports into a .bendtt text, so that when the Lean file's `main` says "ALL PROOFS CHECK" after checking that same .bendtt text, all proofs of the .bend file hold.
+   1.4: `bend -o` to faithfully translate the meaning of a .bend file + its resolved imports into a .bendtt text when `bend -o` doesn't print "BendTT: out of scope", so that when the Lean file's `Book.check` accepts that same .bendtt text, all proofs of the .bend file hold.
 
    1.5: A WASM engine to follow the WASM spec.
 
