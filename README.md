@@ -14,7 +14,7 @@ A proven Bend2 compiler, written in proven Bend2.
 
    1.1: Lean's checker, compiler, its compiler's bundled C compiler and its runtime to be sound.
 
-   1.2: "Bend2" to be the programming-and-proof language described in ./bend/bend2/bendtt.lean.
+   1.2: "Bend2" to be the proven-sound-by-lean programming-and-proof language described in ./bend/bend2/bendtt.lean.
 
    1.3: "Bend2 program" to be a list of `Def` structures (see `Def` in the Lean file) that contains exactly one def whose name is "main".
 
