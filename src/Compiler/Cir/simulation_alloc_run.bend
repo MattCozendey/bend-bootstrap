@@ -10,6 +10,7 @@
 
 import Base
 import ../../Wasm/impl.bend as Wa
+import ./grants.bend as Gr
 import ./impl.bend as Cr
 import ../need_big.bend as N
 import ./module_round_trip.bend as M
@@ -496,9 +497,9 @@ def af.steps(+ts: List<&2, Wa.Wasm.Type>, +fns: List<&2, Wa.Wasm.Func>, +k: U32,
 # The call
 # --------
 
-def af.bnd(c: Wa.Wasm.Call, -rs: List<&2, U32>, -mm: Wa.Wasm.Memory, +N2: Nat, hN: N.Le(N2, 41n),
-  q: S.EX(j => S.P2({c == Wa.Wasm.Call.done{rs, mm, j} : Wa.Wasm.Call}, N.Le(j, N2)))) ->
-  S.EX(j => S.P2({c == Wa.Wasm.Call.done{rs, mm, j} : Wa.Wasm.Call}, N.Le(j, 41n))):
+def af.bnd(c: Gr.Wasm.Call, -rs: List<&2, U32>, -mm: Wa.Wasm.Memory, +N2: Nat, hN: N.Le(N2, 41n),
+  q: S.EX(j => S.P2({c == Gr.Wasm.Call.done{rs, mm, j} : Gr.Wasm.Call}, N.Le(j, N2)))) ->
+  S.EX(j => S.P2({c == Gr.Wasm.Call.done{rs, mm, j} : Gr.Wasm.Call}, N.Le(j, 41n))):
   (+j, r1) = q
   (ec, hj) = r1
   (j, (ec, N.le_trans(j, N2, 41n, hj, hN)))
@@ -507,7 +508,7 @@ def af.bnd(c: Wa.Wasm.Call, -rs: List<&2, U32>, -mm: Wa.Wasm.Memory, +N2: Nat, h
 def af.done(+ts: List<&2, Wa.Wasm.Type>, +fns: List<&2, Wa.Wasm.Func>, +k: U32, +len: U32, +M0: Wa.Wasm.Memory, +r: U32, +M1: Wa.Wasm.Memory,
   +F: Nat, hF: N.Le(41n, F), +N2: Nat,
   h2: S.P2({S.msteps(N2, ts, fns, S.MStep.next{[af.fr0(k, len)], M0}) == S.MStep.done{[r], M1} : S.MStep}, N.Le(N2, 41n))) ->
-  S.EX(j => S.P2({Wa.Wasm.call(F, ts, fns, 1n, Cr.Cir.alloc(k), [len], M0) == Wa.Wasm.Call.done{[r], M1, j} : Wa.Wasm.Call}, N.Le(j, 41n))):
+  S.EX(j => S.P2({Gr.Wasm.call(F, ts, fns, 1n, Cr.Cir.alloc(k), [len], M0) == Gr.Wasm.Call.done{[r], M1, j} : Gr.Wasm.Call}, N.Le(j, 41n))):
   (e, +hN) = h2
-  af.bnd(Wa.Wasm.call(F, ts, fns, 1n, Cr.Cir.alloc(k), [len], M0), [r], M1, N2, hN,
+  af.bnd(Gr.Wasm.call(F, ts, fns, 1n, Cr.Cir.alloc(k), [len], M0), [r], M1, N2, hN,
     S.run.call(N2, F, ts, fns, [af.fr0(k, len)], M0, [r], M1, e, N.le_trans(N2, 41n, F, hN, hF)))

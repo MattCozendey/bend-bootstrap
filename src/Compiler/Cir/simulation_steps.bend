@@ -9,6 +9,7 @@
 
 import Base
 import ../../Wasm/impl.bend as Wa
+import ./grants.bend as Gr
 import ../need_big.bend as N
 
 # Kit
@@ -279,7 +280,7 @@ def next.wrap(+fu: Nat, +fui: Nat, +N0: Nat, +ts: List<&2, Wa.Wasm.Type>, +fns: 
 def GD(F: Nat, +ts: List<&2, Wa.Wasm.Type>, +fns: List<&2, Wa.Wasm.Func>, st: MStep, -rs: List<&2, U32>, -m2: Wa.Wasm.Memory, n: Nat) -> Data:
   match st:
     case MStep.next{fs, m}:
-      EX(j => P2({Wa.Wasm.call.go(F, ts, fns, fs, m) == Wa.Wasm.Call.done{rs, m2, j} : Wa.Wasm.Call}, N.Le(j, n)))
+      EX(j => P2({Gr.Wasm.call.go(F, ts, fns, fs, m) == Gr.Wasm.Call.done{rs, m2, j} : Gr.Wasm.Call}, N.Le(j, n)))
     case MStep.done{rs1, m1}:
       P2({rs1 == rs : List<&2, U32>}, {m1 == m2 : Wa.Wasm.Memory})
     case MStep.trap{_}:
@@ -287,41 +288,41 @@ def GD(F: Nat, +ts: List<&2, Wa.Wasm.Type>, +fns: List<&2, Wa.Wasm.Func>, st: MS
 
 def gd.ret(F1: Nat, +ts: List<&2, Wa.Wasm.Type>, +fns: List<&2, Wa.Wasm.Func>, +rs0: List<&2, U32>, callers: List<&2, Wa.Wasm.Frame>,
   +m0: Wa.Wasm.Memory, -rs: List<&2, U32>, -m2: Wa.Wasm.Memory, +n: Nat, q: GD(F1, ts, fns, mstep.ret(rs0, callers, m0), rs, m2, n)) ->
-  EX(j => P2({Wa.Wasm.call.return(rs0, callers, m0, fs2 => mm => Wa.Wasm.call.go(F1, ts, fns, fs2, mm)) == Wa.Wasm.Call.done{rs, m2, j} : Wa.Wasm.Call},
+  EX(j => P2({Gr.Wasm.call.return(rs0, callers, m0, fs2 => mm => Gr.Wasm.call.go(F1, ts, fns, fs2, mm)) == Gr.Wasm.Call.done{rs, m2, j} : Gr.Wasm.Call},
     N.Le(j, 1n+n))):
   match callers:
     case Nil{}:
       (e1, e2) = q
-      +eq = {(%Equal.sym(List<&2, U32>, rs0, rs, e1) : {Wa.Wasm.Call.done{_, m0, 1n} == Wa.Wasm.Call.done{rs, m2, 1n} : Wa.Wasm.Call};
-        %Equal.sym(Wa.Wasm.Memory, m0, m2, e2) : {Wa.Wasm.Call.done{rs, _, 1n} == Wa.Wasm.Call.done{rs, m2, 1n} : Wa.Wasm.Call};
-        {==}) : {Wa.Wasm.Call.done{rs0, m0, 1n} == Wa.Wasm.Call.done{rs, m2, 1n} : Wa.Wasm.Call}}
+      +eq = {(%Equal.sym(List<&2, U32>, rs0, rs, e1) : {Gr.Wasm.Call.done{_, m0, 1n} == Gr.Wasm.Call.done{rs, m2, 1n} : Gr.Wasm.Call};
+        %Equal.sym(Wa.Wasm.Memory, m0, m2, e2) : {Gr.Wasm.Call.done{rs, _, 1n} == Gr.Wasm.Call.done{rs, m2, 1n} : Gr.Wasm.Call};
+        {==}) : {Gr.Wasm.Call.done{rs0, m0, 1n} == Gr.Wasm.Call.done{rs, m2, 1n} : Gr.Wasm.Call}}
       (1n, (eq, N.le_zero(n)))
     case Con{Wa.Wasm.Frame{code, ls, res, stk, loc}, rest}:
       (+j, r) = q
       (eq, le) = r
-      (1n+j, (Equal.cong(Wa.Wasm.Call, Wa.Wasm.Call, c => Wa.Wasm.call.plus(c),
-        Wa.Wasm.call.go(F1, ts, fns, Con{Wa.Wasm.Frame{code, ls, res, List.append(&2, U32, List.reverse(&2, U32, rs0), stk), loc}, rest}, m0),
-        Wa.Wasm.Call.done{rs, m2, j}, eq), le))
+      (1n+j, (Equal.cong(Gr.Wasm.Call, Gr.Wasm.Call, c => Gr.Wasm.call.plus(c),
+        Gr.Wasm.call.go(F1, ts, fns, Con{Wa.Wasm.Frame{code, ls, res, List.append(&2, U32, List.reverse(&2, U32, rs0), stk), loc}, rest}, m0),
+        Gr.Wasm.Call.done{rs, m2, j}, eq), le))
 
 def gd.stepped(F1: Nat, +ts: List<&2, Wa.Wasm.Type>, +fns: List<&2, Wa.Wasm.Func>, s: Wa.Wasm.Step, callers: List<&2, Wa.Wasm.Frame>,
   -rs: List<&2, U32>, -m2: Wa.Wasm.Memory, +n: Nat, q: GD(F1, ts, fns, mstep.of(s, callers), rs, m2, n)) ->
-  EX(j => P2({Wa.Wasm.call.stepped(s, callers, fs2 => mm => Wa.Wasm.call.go(F1, ts, fns, fs2, mm)) == Wa.Wasm.Call.done{rs, m2, j} : Wa.Wasm.Call},
+  EX(j => P2({Gr.Wasm.call.stepped(s, callers, fs2 => mm => Gr.Wasm.call.go(F1, ts, fns, fs2, mm)) == Gr.Wasm.Call.done{rs, m2, j} : Gr.Wasm.Call},
     N.Le(j, 1n+n))):
   match s:
     case Wa.Wasm.Step.next{g, mm}:
       (+j, r) = q
       (eq, le) = r
-      (1n+j, (Equal.cong(Wa.Wasm.Call, Wa.Wasm.Call, c => Wa.Wasm.call.plus(c), Wa.Wasm.call.go(F1, ts, fns, Con{g, callers}, mm),
-        Wa.Wasm.Call.done{rs, m2, j}, eq), le))
+      (1n+j, (Equal.cong(Gr.Wasm.Call, Gr.Wasm.Call, c => Gr.Wasm.call.plus(c), Gr.Wasm.call.go(F1, ts, fns, Con{g, callers}, mm),
+        Gr.Wasm.Call.done{rs, m2, j}, eq), le))
     case Wa.Wasm.Step.call{callee, caller, mm}:
       (+j, r) = q
       (eq, le) = r
-      (1n+j, (Equal.cong(Wa.Wasm.Call, Wa.Wasm.Call, c => Wa.Wasm.call.plus(c), Wa.Wasm.call.go(F1, ts, fns, Con{callee, Con{caller, callers}}, mm),
-        Wa.Wasm.Call.done{rs, m2, j}, eq), le))
+      (1n+j, (Equal.cong(Gr.Wasm.Call, Gr.Wasm.Call, c => Gr.Wasm.call.plus(c), Gr.Wasm.call.go(F1, ts, fns, Con{callee, Con{caller, callers}}, mm),
+        Gr.Wasm.Call.done{rs, m2, j}, eq), le))
     case Wa.Wasm.Step.done{rs0, m0}:
       gd.ret(F1, ts, fns, rs0, callers, m0, rs, m2, n, q)
     case Wa.Wasm.Step.trap{m}:
-      Empty.absurd(EX(j => P2({Wa.Wasm.Call.trap{m} == Wa.Wasm.Call.done{rs, m2, j} : Wa.Wasm.Call}, N.Le(j, 1n+n))), q)
+      Empty.absurd(EX(j => P2({Gr.Wasm.Call.trap{m} == Gr.Wasm.Call.done{rs, m2, j} : Gr.Wasm.Call}, N.Le(j, 1n+n))), q)
 
 def gd.done(-rs1: List<&2, U32>, -m1: Wa.Wasm.Memory, -rs: List<&2, U32>, -m2: Wa.Wasm.Memory,
   +e: {MStep.done{rs1, m1} == MStep.done{rs, m2} : MStep}) ->
@@ -361,84 +362,84 @@ def gd.ext(+n: Nat, +ts: List<&2, Wa.Wasm.Type>, +fns: List<&2, Wa.Wasm.Func>, +
 def run.call(+n: Nat, +F: Nat, +ts: List<&2, Wa.Wasm.Type>, +fns: List<&2, Wa.Wasm.Func>, +fs: List<&2, Wa.Wasm.Frame>, +m: Wa.Wasm.Memory,
   -rs: List<&2, U32>, -m2: Wa.Wasm.Memory,
   e: {msteps(n, ts, fns, MStep.next{fs, m}) == MStep.done{rs, m2} : MStep}, h: N.Le(n, F)) ->
-  EX(j => P2({Wa.Wasm.call.go(F, ts, fns, fs, m) == Wa.Wasm.Call.done{rs, m2, j} : Wa.Wasm.Call}, N.Le(j, n))):
+  EX(j => P2({Gr.Wasm.call.go(F, ts, fns, fs, m) == Gr.Wasm.Call.done{rs, m2, j} : Gr.Wasm.Call}, N.Le(j, n))):
   gd.ext(n, ts, fns, MStep.next{fs, m}, F, rs, m2, e, h)
 
 # a call of a call stack that goes on for N0 steps, in a fuel F <= N0, is not done
 def call.nd.ret(+F: Nat, +N0: Nat, +ts: List<&2, Wa.Wasm.Type>, +fns: List<&2, Wa.Wasm.Func>, +rs: List<&2, U32>, callers: List<&2, Wa.Wasm.Frame>,
   +m: Wa.Wasm.Memory, h: N.Le(F, N0), p: is.next(msteps(N0, ts, fns, mstep.ret(rs, callers, m))),
   ih: @fs2: List<&2, Wa.Wasm.Frame> -> @m2: Wa.Wasm.Memory -> N.Le(F, N0) -> is.next(msteps(N0, ts, fns, MStep.next{fs2, m2})) ->
-    {Wa.Wasm.call.go(F, ts, fns, fs2, m2) == Wa.Wasm.Call.not_done{} : Wa.Wasm.Call}) ->
-  {Wa.Wasm.call.return(rs, callers, m, fs2 => m2 => Wa.Wasm.call.go(F, ts, fns, fs2, m2)) == Wa.Wasm.Call.not_done{} : Wa.Wasm.Call}:
+    {Gr.Wasm.call.go(F, ts, fns, fs2, m2) == Gr.Wasm.Call.not_done{} : Gr.Wasm.Call}) ->
+  {Gr.Wasm.call.return(rs, callers, m, fs2 => m2 => Gr.Wasm.call.go(F, ts, fns, fs2, m2)) == Gr.Wasm.Call.not_done{} : Gr.Wasm.Call}:
   match callers:
     case Nil{}:
-      Empty.absurd({Wa.Wasm.Call.done{rs, m, 1n} == Wa.Wasm.Call.not_done{} : Wa.Wasm.Call},
+      Empty.absurd({Gr.Wasm.Call.done{rs, m, 1n} == Gr.Wasm.Call.not_done{} : Gr.Wasm.Call},
         (%steps.done(N0, ts, fns, rs, m) : is.next(_); p))
     case Con{Wa.Wasm.Frame{code, ls, res, stk, loc}, rest}:
-      Equal.cong(Wa.Wasm.Call, Wa.Wasm.Call, c => Wa.Wasm.call.plus(c),
-        Wa.Wasm.call.go(F, ts, fns, Con{Wa.Wasm.Frame{code, ls, res, List.append(&2, U32, List.reverse(&2, U32, rs), stk), loc}, rest}, m),
-        Wa.Wasm.Call.not_done{},
+      Equal.cong(Gr.Wasm.Call, Gr.Wasm.Call, c => Gr.Wasm.call.plus(c),
+        Gr.Wasm.call.go(F, ts, fns, Con{Wa.Wasm.Frame{code, ls, res, List.append(&2, U32, List.reverse(&2, U32, rs), stk), loc}, rest}, m),
+        Gr.Wasm.Call.not_done{},
         ih(Con{Wa.Wasm.Frame{code, ls, res, List.append(&2, U32, List.reverse(&2, U32, rs), stk), loc}, rest}, m, h, p))
 
 def call.nd.stepped(+F: Nat, +N0: Nat, +ts: List<&2, Wa.Wasm.Type>, +fns: List<&2, Wa.Wasm.Func>, s: Wa.Wasm.Step, callers: List<&2, Wa.Wasm.Frame>,
   h: N.Le(F, N0), p: is.next(msteps(N0, ts, fns, mstep.of(s, callers))),
   ih: @fs2: List<&2, Wa.Wasm.Frame> -> @m2: Wa.Wasm.Memory -> N.Le(F, N0) -> is.next(msteps(N0, ts, fns, MStep.next{fs2, m2})) ->
-    {Wa.Wasm.call.go(F, ts, fns, fs2, m2) == Wa.Wasm.Call.not_done{} : Wa.Wasm.Call}) ->
-  {Wa.Wasm.call.stepped(s, callers, fs2 => m2 => Wa.Wasm.call.go(F, ts, fns, fs2, m2)) == Wa.Wasm.Call.not_done{} : Wa.Wasm.Call}:
+    {Gr.Wasm.call.go(F, ts, fns, fs2, m2) == Gr.Wasm.Call.not_done{} : Gr.Wasm.Call}) ->
+  {Gr.Wasm.call.stepped(s, callers, fs2 => m2 => Gr.Wasm.call.go(F, ts, fns, fs2, m2)) == Gr.Wasm.Call.not_done{} : Gr.Wasm.Call}:
   match s:
     case Wa.Wasm.Step.next{g, mm}:
-      Equal.cong(Wa.Wasm.Call, Wa.Wasm.Call, c => Wa.Wasm.call.plus(c), Wa.Wasm.call.go(F, ts, fns, Con{g, callers}, mm), Wa.Wasm.Call.not_done{},
+      Equal.cong(Gr.Wasm.Call, Gr.Wasm.Call, c => Gr.Wasm.call.plus(c), Gr.Wasm.call.go(F, ts, fns, Con{g, callers}, mm), Gr.Wasm.Call.not_done{},
         ih(Con{g, callers}, mm, h, p))
     case Wa.Wasm.Step.call{callee, caller, mm}:
-      Equal.cong(Wa.Wasm.Call, Wa.Wasm.Call, c => Wa.Wasm.call.plus(c), Wa.Wasm.call.go(F, ts, fns, Con{callee, Con{caller, callers}}, mm), Wa.Wasm.Call.not_done{},
+      Equal.cong(Gr.Wasm.Call, Gr.Wasm.Call, c => Gr.Wasm.call.plus(c), Gr.Wasm.call.go(F, ts, fns, Con{callee, Con{caller, callers}}, mm), Gr.Wasm.Call.not_done{},
         ih(Con{callee, Con{caller, callers}}, mm, h, p))
     case Wa.Wasm.Step.done{rs, mm}:
       call.nd.ret(F, N0, ts, fns, rs, callers, mm, h, p, ih)
     case Wa.Wasm.Step.trap{mm}:
-      Empty.absurd({Wa.Wasm.Call.trap{mm} == Wa.Wasm.Call.not_done{} : Wa.Wasm.Call},
+      Empty.absurd({Gr.Wasm.Call.trap{mm} == Gr.Wasm.Call.not_done{} : Gr.Wasm.Call},
         (%steps.trap(N0, ts, fns, mm) : is.next(_); p))
 
 def call.nd(+F: Nat, +N0: Nat, +ts: List<&2, Wa.Wasm.Type>, +fns: List<&2, Wa.Wasm.Func>, +fs: List<&2, Wa.Wasm.Frame>, +m: Wa.Wasm.Memory,
   h: N.Le(F, N0), p: is.next(msteps(N0, ts, fns, MStep.next{fs, m}))) ->
-  {Wa.Wasm.call.go(F, ts, fns, fs, m) == Wa.Wasm.Call.not_done{} : Wa.Wasm.Call}:
+  {Gr.Wasm.call.go(F, ts, fns, fs, m) == Gr.Wasm.Call.not_done{} : Gr.Wasm.Call}:
   match F:
     case 0n:
       {==}
     case 1n+F1:
       match N0:
         case 0n:
-          Empty.absurd({Wa.Wasm.call.go(1n+F1, ts, fns, fs, m) == Wa.Wasm.Call.not_done{} : Wa.Wasm.Call}, h)
+          Empty.absurd({Gr.Wasm.call.go(1n+F1, ts, fns, fs, m) == Gr.Wasm.Call.not_done{} : Gr.Wasm.Call}, h)
         case 1n+N1:
           match fs:
             case Nil{}:
-              Empty.absurd({Wa.Wasm.Call.trap{m} == Wa.Wasm.Call.not_done{} : Wa.Wasm.Call}, p)
+              Empty.absurd({Gr.Wasm.Call.trap{m} == Gr.Wasm.Call.not_done{} : Gr.Wasm.Call}, p)
             case Con{+f, +callers}:
               call.nd.stepped(F1, N1, ts, fns, Wa.Wasm.step(ts, fns, f, m), callers, h, p,
                 fs2 => m2 => h2 => p2 => call.nd(F1, N1, ts, fns, fs2, m2, h2, p2))
 
 # the call c of a run that reaches the status [1], in the memory mm: out of fuel, or ended with that status
-def DICH(c: Wa.Wasm.Call, -mm: Wa.Wasm.Memory) -> Data:
-  OR({c == Wa.Wasm.Call.not_done{} : Wa.Wasm.Call}, EX(j => {c == Wa.Wasm.Call.done{[1], mm, j} : Wa.Wasm.Call}))
+def DICH(c: Gr.Wasm.Call, -mm: Wa.Wasm.Memory) -> Data:
+  OR({c == Gr.Wasm.Call.not_done{} : Gr.Wasm.Call}, EX(j => {c == Gr.Wasm.Call.done{[1], mm, j} : Gr.Wasm.Call}))
 
 # one more step of the call
-def dich.plus(c: Wa.Wasm.Call, -mm: Wa.Wasm.Memory, q: DICH(c, mm)) -> DICH(Wa.Wasm.call.plus(c), mm):
+def dich.plus(c: Gr.Wasm.Call, -mm: Wa.Wasm.Memory, q: DICH(c, mm)) -> DICH(Gr.Wasm.call.plus(c), mm):
   match q:
     case Inl{e}:
-      Inl{Equal.cong(Wa.Wasm.Call, Wa.Wasm.Call, z => Wa.Wasm.call.plus(z), c, Wa.Wasm.Call.not_done{}, e)}
+      Inl{Equal.cong(Gr.Wasm.Call, Gr.Wasm.Call, z => Gr.Wasm.call.plus(z), c, Gr.Wasm.Call.not_done{}, e)}
     case Inr{r}:
       (+j, ec) = r
-      Inr{(1n+j, Equal.cong(Wa.Wasm.Call, Wa.Wasm.Call, z => Wa.Wasm.call.plus(z), c, Wa.Wasm.Call.done{[1], mm, j}, ec))}
+      Inr{(1n+j, Equal.cong(Gr.Wasm.Call, Gr.Wasm.Call, z => Gr.Wasm.call.plus(z), c, Gr.Wasm.Call.done{[1], mm, j}, ec))}
 
 def dich.done.of(-rs: List<&2, U32>, -m1: Wa.Wasm.Memory, -mm: Wa.Wasm.Memory, q: P2({rs == [1] : List<&2, U32>}, {m1 == mm : Wa.Wasm.Memory})) ->
-  {Wa.Wasm.Call.done{rs, m1, 1n} == Wa.Wasm.Call.done{[1], mm, 1n} : Wa.Wasm.Call}:
+  {Gr.Wasm.Call.done{rs, m1, 1n} == Gr.Wasm.Call.done{[1], mm, 1n} : Gr.Wasm.Call}:
   (er, em) = q
-  (%Equal.sym(List<&2, U32>, rs, [1], er) : {Wa.Wasm.Call.done{_, m1, 1n} == Wa.Wasm.Call.done{[1], mm, 1n} : Wa.Wasm.Call};
-    (%Equal.sym(Wa.Wasm.Memory, m1, mm, em) : {Wa.Wasm.Call.done{[1], _, 1n} == Wa.Wasm.Call.done{[1], mm, 1n} : Wa.Wasm.Call};
+  (%Equal.sym(List<&2, U32>, rs, [1], er) : {Gr.Wasm.Call.done{_, m1, 1n} == Gr.Wasm.Call.done{[1], mm, 1n} : Gr.Wasm.Call};
+    (%Equal.sym(Wa.Wasm.Memory, m1, mm, em) : {Gr.Wasm.Call.done{[1], _, 1n} == Gr.Wasm.Call.done{[1], mm, 1n} : Gr.Wasm.Call};
       {==}))
 
 def dich.done(+N0: Nat, +ts: List<&2, Wa.Wasm.Type>, +fns: List<&2, Wa.Wasm.Func>, -rs: List<&2, U32>, -m1: Wa.Wasm.Memory, -mm: Wa.Wasm.Memory,
   e: {msteps(N0, ts, fns, MStep.done{rs, m1}) == MStep.done{[1], mm} : MStep}) ->
-  {Wa.Wasm.Call.done{rs, m1, 1n} == Wa.Wasm.Call.done{[1], mm, 1n} : Wa.Wasm.Call}:
+  {Gr.Wasm.Call.done{rs, m1, 1n} == Gr.Wasm.Call.done{[1], mm, 1n} : Gr.Wasm.Call}:
   dich.done.of(rs, m1, mm, gd.done(rs, m1, [1], mm, Equal.trans(MStep, MStep.done{rs, m1}, msteps(N0, ts, fns, MStep.done{rs, m1}), MStep.done{[1], mm},
     Equal.sym(MStep, msteps(N0, ts, fns, MStep.done{rs, m1}), MStep.done{rs, m1}, steps.done(N0, ts, fns, rs, m1)), e)))
 
@@ -450,45 +451,45 @@ def dich.trap(+N0: Nat, +ts: List<&2, Wa.Wasm.Type>, +fns: List<&2, Wa.Wasm.Func
 def dich.ret(+F1: Nat, +N1: Nat, +ts: List<&2, Wa.Wasm.Type>, +fns: List<&2, Wa.Wasm.Func>, +rs: List<&2, U32>, callers: List<&2, Wa.Wasm.Frame>,
   +m1: Wa.Wasm.Memory, -mm: Wa.Wasm.Memory, e: {msteps(N1, ts, fns, mstep.ret(rs, callers, m1)) == MStep.done{[1], mm} : MStep},
   ih: @fs2: List<&2, Wa.Wasm.Frame> -> @m2: Wa.Wasm.Memory -> {msteps(N1, ts, fns, MStep.next{fs2, m2}) == MStep.done{[1], mm} : MStep} ->
-    DICH(Wa.Wasm.call.go(F1, ts, fns, fs2, m2), mm)) ->
-  DICH(Wa.Wasm.call.return(rs, callers, m1, fs2 => m2 => Wa.Wasm.call.go(F1, ts, fns, fs2, m2)), mm):
+    DICH(Gr.Wasm.call.go(F1, ts, fns, fs2, m2), mm)) ->
+  DICH(Gr.Wasm.call.return(rs, callers, m1, fs2 => m2 => Gr.Wasm.call.go(F1, ts, fns, fs2, m2)), mm):
   match callers:
     case Nil{}:
       Inr{(1n, dich.done(N1, ts, fns, rs, m1, mm, e))}
     case Con{Wa.Wasm.Frame{+code, +ls, +res, +stk, +loc}, +rest}:
-      dich.plus(Wa.Wasm.call.go(F1, ts, fns, Con{Wa.Wasm.Frame{code, ls, res, List.append(&2, U32, List.reverse(&2, U32, rs), stk), loc}, rest}, m1), mm,
+      dich.plus(Gr.Wasm.call.go(F1, ts, fns, Con{Wa.Wasm.Frame{code, ls, res, List.append(&2, U32, List.reverse(&2, U32, rs), stk), loc}, rest}, m1), mm,
         ih(Con{Wa.Wasm.Frame{code, ls, res, List.append(&2, U32, List.reverse(&2, U32, rs), stk), loc}, rest}, m1, e))
 
 def dich.stepped(+F1: Nat, +N1: Nat, +ts: List<&2, Wa.Wasm.Type>, +fns: List<&2, Wa.Wasm.Func>, s: Wa.Wasm.Step, +callers: List<&2, Wa.Wasm.Frame>,
   -mm: Wa.Wasm.Memory, e: {msteps(N1, ts, fns, mstep.of(s, callers)) == MStep.done{[1], mm} : MStep},
   ih: @fs2: List<&2, Wa.Wasm.Frame> -> @m2: Wa.Wasm.Memory -> {msteps(N1, ts, fns, MStep.next{fs2, m2}) == MStep.done{[1], mm} : MStep} ->
-    DICH(Wa.Wasm.call.go(F1, ts, fns, fs2, m2), mm)) ->
-  DICH(Wa.Wasm.call.stepped(s, callers, fs2 => m2 => Wa.Wasm.call.go(F1, ts, fns, fs2, m2)), mm):
+    DICH(Gr.Wasm.call.go(F1, ts, fns, fs2, m2), mm)) ->
+  DICH(Gr.Wasm.call.stepped(s, callers, fs2 => m2 => Gr.Wasm.call.go(F1, ts, fns, fs2, m2)), mm):
   match s:
     case Wa.Wasm.Step.next{+g, +m1}:
-      dich.plus(Wa.Wasm.call.go(F1, ts, fns, Con{g, callers}, m1), mm, ih(Con{g, callers}, m1, e))
+      dich.plus(Gr.Wasm.call.go(F1, ts, fns, Con{g, callers}, m1), mm, ih(Con{g, callers}, m1, e))
     case Wa.Wasm.Step.call{+callee, +caller, +m1}:
-      dich.plus(Wa.Wasm.call.go(F1, ts, fns, Con{callee, Con{caller, callers}}, m1), mm, ih(Con{callee, Con{caller, callers}}, m1, e))
+      dich.plus(Gr.Wasm.call.go(F1, ts, fns, Con{callee, Con{caller, callers}}, m1), mm, ih(Con{callee, Con{caller, callers}}, m1, e))
     case Wa.Wasm.Step.done{+rs, +m1}:
       dich.ret(F1, N1, ts, fns, rs, callers, m1, mm, e, ih)
     case Wa.Wasm.Step.trap{+m1}:
-      Empty.absurd(DICH(Wa.Wasm.Call.trap{m1}, mm), dich.trap(N1, ts, fns, m1, mm, e))
+      Empty.absurd(DICH(Gr.Wasm.Call.trap{m1}, mm), dich.trap(N1, ts, fns, m1, mm, e))
 
 # the call of a call stack whose run reaches [1] in memory mm after N0 steps: with any fuel F, it is out of fuel or ends with [1]
 def call.dich(+F: Nat, +N0: Nat, +ts: List<&2, Wa.Wasm.Type>, +fns: List<&2, Wa.Wasm.Func>, +fs: List<&2, Wa.Wasm.Frame>, +m: Wa.Wasm.Memory,
   -mm: Wa.Wasm.Memory, e: {msteps(N0, ts, fns, MStep.next{fs, m}) == MStep.done{[1], mm} : MStep}) ->
-  DICH(Wa.Wasm.call.go(F, ts, fns, fs, m), mm):
+  DICH(Gr.Wasm.call.go(F, ts, fns, fs, m), mm):
   match F:
     case 0n:
       Inl{{==}}
     case 1n+F1:
       match N0:
         case 0n:
-          Empty.absurd(DICH(Wa.Wasm.call.go(1n+F1, ts, fns, fs, m), mm), next.not_done(fs, m, [1], mm, e))
+          Empty.absurd(DICH(Gr.Wasm.call.go(1n+F1, ts, fns, fs, m), mm), next.not_done(fs, m, [1], mm, e))
         case 1n+N1:
           match fs:
             case Nil{}:
-              Empty.absurd(DICH(Wa.Wasm.Call.trap{m}, mm), trap.not_done(m, [1], mm, e))
+              Empty.absurd(DICH(Gr.Wasm.Call.trap{m}, mm), trap.not_done(m, [1], mm, e))
             case Con{+f, +callers}:
               dich.stepped(F1, N1, ts, fns, Wa.Wasm.step(ts, fns, f, m), callers, mm, e,
                 fs2 => m2 => e2 => call.dich(F1, N1, ts, fns, fs2, m2, mm, e2))

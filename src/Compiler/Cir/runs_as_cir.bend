@@ -13,6 +13,7 @@ import ../../Shared/shared.bend as Sd
 import ../../Book/impl.bend as Bk
 import ../../Eval/impl.bend as El
 import ../../Wasm/impl.bend as Wa
+import ./grants.bend as Gr
 import ./impl.bend as Cr
 import ../Machine/impl.bend as Mc
 import ../Machine/heap/spec.bend as Hp
@@ -268,16 +269,16 @@ def u.fuel.call(+fp: Nat, +D: Nat) -> {u.Fuel(fp, 1n+D) == 140n+u.Fuel(fp, D) : 
 
 def u.go.le(+k1: Nat, +k2: Nat, +ts: List<&2, Wa.Wasm.Type>, +fs: List<&2, Wa.Wasm.Func>,
   +frames: List<&2, Wa.Wasm.Frame>, +mem: Wa.Wasm.Memory, +rs: List<&2, U32>, +m2: Wa.Wasm.Memory, +n: Nat,
-  h: N.Le(k1, k2), +e: {Wa.Wasm.call.go(k1, ts, fs, frames, mem) == Wa.Wasm.Call.done{rs, m2, n} : Wa.Wasm.Call}) ->
-  {Wa.Wasm.call.go(k2, ts, fs, frames, mem) == Wa.Wasm.Call.done{rs, m2, n} : Wa.Wasm.Call}:
-  +hm = {(%e : MF.CM(_, Wa.Wasm.call.go(Nat.add(k1, Nat.sub(k2, k1)), ts, fs, frames, mem));
+  h: N.Le(k1, k2), +e: {Gr.Wasm.call.go(k1, ts, fs, frames, mem) == Gr.Wasm.Call.done{rs, m2, n} : Gr.Wasm.Call}) ->
+  {Gr.Wasm.call.go(k2, ts, fs, frames, mem) == Gr.Wasm.Call.done{rs, m2, n} : Gr.Wasm.Call}:
+  +hm = {(%e : MF.CM(_, Gr.Wasm.call.go(Nat.add(k1, Nat.sub(k2, k1)), ts, fs, frames, mem));
     MF.go.more(k1, Nat.sub(k2, k1), ts, fs, frames, mem)) :
-    {Wa.Wasm.Call.done{rs, m2, n} == Wa.Wasm.call.go(Nat.add(k1, Nat.sub(k2, k1)), ts, fs, frames, mem) : Wa.Wasm.Call}}
-  Equal.sym(Wa.Wasm.Call, Wa.Wasm.Call.done{rs, m2, n}, Wa.Wasm.call.go(k2, ts, fs, frames, mem),
-    Equal.trans(Wa.Wasm.Call, Wa.Wasm.Call.done{rs, m2, n},
-      Wa.Wasm.call.go(Nat.add(k1, Nat.sub(k2, k1)), ts, fs, frames, mem),
-      Wa.Wasm.call.go(k2, ts, fs, frames, mem), hm,
-      Equal.cong(Nat, Wa.Wasm.Call, z => Wa.Wasm.call.go(z, ts, fs, frames, mem), Nat.add(k1, Nat.sub(k2, k1)), k2, u.le.add(k1, k2, h))))
+    {Gr.Wasm.Call.done{rs, m2, n} == Gr.Wasm.call.go(Nat.add(k1, Nat.sub(k2, k1)), ts, fs, frames, mem) : Gr.Wasm.Call}}
+  Equal.sym(Gr.Wasm.Call, Gr.Wasm.Call.done{rs, m2, n}, Gr.Wasm.call.go(k2, ts, fs, frames, mem),
+    Equal.trans(Gr.Wasm.Call, Gr.Wasm.Call.done{rs, m2, n},
+      Gr.Wasm.call.go(Nat.add(k1, Nat.sub(k2, k1)), ts, fs, frames, mem),
+      Gr.Wasm.call.go(k2, ts, fs, frames, mem), hm,
+      Equal.cong(Nat, Gr.Wasm.Call, z => Gr.Wasm.call.go(z, ts, fs, frames, mem), Nat.add(k1, Nat.sub(k2, k1)), k2, u.le.add(k1, k2, h))))
 
 # Module lookups for Cir.module.with
 # ----------------------------------
@@ -440,29 +441,29 @@ def u.get.ns.le(fs: List<&2, Cr.Cir.Func>, +B: Nat, i: Nat,
 # 1-step synchronization between [] and gs on multi-frame Wasm.step
 # -----------------------------------------------------------------
 
-def u.call.is.done(c: Wa.Wasm.Call) -> Data:
+def u.call.is.done(c: Gr.Wasm.Call) -> Data:
   match c:
-    case Wa.Wasm.Call.done{_, _, _}: Unit
+    case Gr.Wasm.Call.done{_, _, _}: Unit
     case _: Empty
 
-def u.call.done.inj(c: Wa.Wasm.Call, -rs: List<&2, U32>, -m: Wa.Wasm.Memory, -n: Nat,
-  e: {c == Wa.Wasm.Call.done{rs, m, n} : Wa.Wasm.Call}) -> u.call.is.done(c):
-  %Equal.sym(Wa.Wasm.Call, c, Wa.Wasm.Call.done{rs, m, n}, e) : u.call.is.done(_)
+def u.call.done.inj(c: Gr.Wasm.Call, -rs: List<&2, U32>, -m: Wa.Wasm.Memory, -n: Nat,
+  e: {c == Gr.Wasm.Call.done{rs, m, n} : Gr.Wasm.Call}) -> u.call.is.done(c):
+  %Equal.sym(Gr.Wasm.Call, c, Gr.Wasm.Call.done{rs, m, n}, e) : u.call.is.done(_)
   Unit{}
 
-def u.done.rs(c: Wa.Wasm.Call) -> List<&2, U32>:
+def u.done.rs(c: Gr.Wasm.Call) -> List<&2, U32>:
   match c:
-    case Wa.Wasm.Call.done{rs, _, _}: rs
+    case Gr.Wasm.Call.done{rs, _, _}: rs
     case _: []
 
-def u.done.mem(c: Wa.Wasm.Call) -> Wa.Wasm.Memory:
+def u.done.mem(c: Gr.Wasm.Call) -> Wa.Wasm.Memory:
   match c:
-    case Wa.Wasm.Call.done{_, m, _}: m
+    case Gr.Wasm.Call.done{_, m, _}: m
     case _: Wa.Wasm.Memory{0, 0, [], Wa.Wasm.Bytes.zero{}}
 
-def u.done.steps(c: Wa.Wasm.Call) -> Nat:
+def u.done.steps(c: Gr.Wasm.Call) -> Nat:
   match c:
-    case Wa.Wasm.Call.done{_, _, n}: n
+    case Gr.Wasm.Call.done{_, _, n}: n
     case _: 0n
 
 def u.mem.p(m: Wa.Wasm.Memory) -> U32:
@@ -3346,7 +3347,7 @@ def u.full.step_inv(+prog: Cr.Cir.Stmt, +regs: Nat, +funcs: List<&2, Cr.Cir.Func
 # ------------------------------------------------------------------------
 
 def u.Done1(+k: Nat, +ts: List<&2, Wa.Wasm.Type>, +fs: List<&2, Wa.Wasm.Func>, +frames: List<&2, Wa.Wasm.Frame>, +mem: Wa.Wasm.Memory) -> Data:
-  u.EXM(mm => S.EX(n => {Wa.Wasm.call.go(k, ts, fs, frames, mem) == Wa.Wasm.Call.done{[1], mm, n} : Wa.Wasm.Call}))
+  u.EXM(mm => S.EX(n => {Gr.Wasm.call.go(k, ts, fs, frames, mem) == Gr.Wasm.Call.done{[1], mm, n} : Gr.Wasm.Call}))
 
 def u.done1.le(+k1: Nat, +k2: Nat, +ts: List<&2, Wa.Wasm.Type>, +fs: List<&2, Wa.Wasm.Func>,
   +frames: List<&2, Wa.Wasm.Frame>, +mem: Wa.Wasm.Memory, h: N.Le(k1, k2), d1: u.Done1(k1, ts, fs, frames, mem)) ->
@@ -3365,9 +3366,9 @@ def u.done1.plus(+k: Nat, +ts: List<&2, Wa.Wasm.Type>, +fs: List<&2, Wa.Wasm.Fun
   (+n, e) = r1
   (mm, (1n+n,
     (%Equal.sym(Wa.Wasm.Step, Wa.Wasm.step(ts, fs, fr, mem), Wa.Wasm.Step.next{fr2, mem2}, es) :
-      {Wa.Wasm.call.stepped(_, callers, frs => m => Wa.Wasm.call.go(k, ts, fs, frs, m)) == Wa.Wasm.Call.done{[1], mm, 1n+n} : Wa.Wasm.Call};
-     Equal.cong(Wa.Wasm.Call, Wa.Wasm.Call, z => Wa.Wasm.call.plus(z),
-       Wa.Wasm.call.go(k, ts, fs, Con{fr2, callers}, mem2), Wa.Wasm.Call.done{[1], mm, n}, e))))
+      {Gr.Wasm.call.stepped(_, callers, frs => m => Gr.Wasm.call.go(k, ts, fs, frs, m)) == Gr.Wasm.Call.done{[1], mm, 1n+n} : Gr.Wasm.Call};
+     Equal.cong(Gr.Wasm.Call, Gr.Wasm.Call, z => Gr.Wasm.call.plus(z),
+       Gr.Wasm.call.go(k, ts, fs, Con{fr2, callers}, mem2), Gr.Wasm.Call.done{[1], mm, n}, e))))
 
 def u.push_ret(rs: List<&2, U32>, callers: List<&2, Wa.Wasm.Frame>) -> List<&2, Wa.Wasm.Frame>:
   match callers:
@@ -3388,9 +3389,9 @@ def u.done1.ret(+k: Nat, +ts: List<&2, Wa.Wasm.Type>, +fs: List<&2, Wa.Wasm.Func
       +cfr2 = {Wa.Wasm.Frame{code, labels, results, List.append(&2, U32, List.reverse(&2, U32, rs), stack), locals} : Wa.Wasm.Frame}
       (mm, (1n+n,
         (%Equal.sym(Wa.Wasm.Step, Wa.Wasm.step(ts, fs, fr, mem), Wa.Wasm.Step.done{rs, mem2}, es) :
-          {Wa.Wasm.call.stepped(_, Con{Wa.Wasm.Frame{code, labels, results, stack, locals}, rest}, frs => m => Wa.Wasm.call.go(k, ts, fs, frs, m)) == Wa.Wasm.Call.done{[1], mm, 1n+n} : Wa.Wasm.Call};
-         Equal.cong(Wa.Wasm.Call, Wa.Wasm.Call, z => Wa.Wasm.call.plus(z),
-           Wa.Wasm.call.go(k, ts, fs, Con{cfr2, rest}, mem2), Wa.Wasm.Call.done{[1], mm, n}, e))))
+          {Gr.Wasm.call.stepped(_, Con{Wa.Wasm.Frame{code, labels, results, stack, locals}, rest}, frs => m => Gr.Wasm.call.go(k, ts, fs, frs, m)) == Gr.Wasm.Call.done{[1], mm, 1n+n} : Gr.Wasm.Call};
+         Equal.cong(Gr.Wasm.Call, Gr.Wasm.Call, z => Gr.Wasm.call.plus(z),
+           Gr.Wasm.call.go(k, ts, fs, Con{cfr2, rest}, mem2), Gr.Wasm.Call.done{[1], mm, n}, e))))
 
 # CPS multi-step execution for straight-line unwind segments
 def u.Exec(+ts: List<&2, Wa.Wasm.Type>, +fs: List<&2, Wa.Wasm.Func>,
@@ -3636,7 +3637,7 @@ def u.exit.run(+ts: List<&2, Wa.Wasm.Type>, +fs: List<&2, Wa.Wasm.Func>, +regs: 
       {Wa.Wasm.Step.next{Wa.Wasm.Frame{Nil{}, Nil{}, 1n, Con{Maybe.default(&2, U32, _, 0), kept}, loc2}, mem} == Wa.Wasm.Step.next{fr5, mem} : Wa.Wasm.Step}; {==}) :
     {Wa.Wasm.step(ts, fs, fr4, mem) == Wa.Wasm.Step.next{fr5, mem} : Wa.Wasm.Step}}
   +d5 = {(mem, (1n, (%Equal.sym(List<&2, U32>, List.take(&2, U32, kept, 0n), Nil{}, u.take0(kept)) :
-      {Wa.Wasm.Call.done{List.reverse.go(&2, U32, _, [1]), mem, 1n} == Wa.Wasm.Call.done{[1], mem, 1n} : Wa.Wasm.Call}; {==}))) : u.Done1(1n, ts, fs, [fr5], mem)}
+      {Gr.Wasm.Call.done{List.reverse.go(&2, U32, _, [1]), mem, 1n} == Gr.Wasm.Call.done{[1], mem, 1n} : Gr.Wasm.Call}; {==}))) : u.Done1(1n, ts, fs, [fr5], mem)}
   +d4 = u.done1.plus(1n, ts, fs, fr4, Nil{}, mem, fr5, mem, es4, d5)
   +d3 = u.done1.plus(2n, ts, fs, fr3, Nil{}, mem, fr4, mem, es3, d4)
   +d2 = u.done1.plus(3n, ts, fs, Wa.Wasm.Frame{[Wa.Wasm.Instr.local_set{2}, Wa.Wasm.Instr.br{br_l}], labels, 1n, Con{1, stack}, locals}, Nil{}, mem, fr3, mem, {==}, d3)
@@ -3693,7 +3694,7 @@ def u.done1.zero(+ts: List<&2, Wa.Wasm.Type>, +fs: List<&2, Wa.Wasm.Func>, +frs:
   +mem: Wa.Wasm.Memory, d: u.Done1(0n, ts, fs, frs, mem)) -> Empty:
   (m1, d1) = d
   (k, e) = d1
-  u.call.done.inj(Wa.Wasm.Call.not_done{}, [1], m1, k, e)
+  u.call.done.inj(Gr.Wasm.Call.not_done{}, [1], m1, k, e)
 
 # Unwinding OOM through callers in <= 140 * len(callers) steps
 def u.unwind.make(+ts: List<&2, Wa.Wasm.Type>, +fs: List<&2, Wa.Wasm.Func>, +funcs: List<&2, Cr.Cir.Func>,
@@ -4386,8 +4387,8 @@ def u.Lock(+F: Nat, +ts: List<&2, Wa.Wasm.Type>, +fs: List<&2, Wa.Wasm.Func>,
   +frames: List<&2, Wa.Wasm.Frame>, +p: U32, +lim: U32, +gs: List<&2, Bool>, +B: Wa.Wasm.Bytes,
   +rs: List<&2, U32>, +p2: U32, +B2: Wa.Wasm.Bytes) -> Data:
   S.OR(
-    S.EX(k => S.EX(n => {Wa.Wasm.call.go(F, ts, fs, frames, Wa.Wasm.Memory{p, lim, gs, B}) ==
-      Wa.Wasm.Call.done{rs, Wa.Wasm.Memory{p2, lim, S.Drop(k, gs), B2}, n} : Wa.Wasm.Call})),
+    S.EX(k => S.EX(n => {Gr.Wasm.call.go(F, ts, fs, frames, Wa.Wasm.Memory{p, lim, gs, B}) ==
+      Gr.Wasm.Call.done{rs, Wa.Wasm.Memory{p2, lim, S.Drop(k, gs), B2}, n} : Gr.Wasm.Call})),
     S.EX(k => S.P2({List.get(&2, Bool, gs, k) == Some{False{}} : Maybe<&2, Bool>},
       u.Done1(F, ts, fs, frames, Wa.Wasm.Memory{p, lim, gs, B}))))
 
@@ -4411,8 +4412,8 @@ def u.lock.shift(+F: Nat, +k0: Nat, +ts: List<&2, Wa.Wasm.Type>, +fs: List<&2, W
   +rs: List<&2, U32>, +p2: U32, +B2: Wa.Wasm.Bytes,
   lk: u.Lock(F, ts, fs, frames, p, lim, S.Drop(k0, gs), B, rs, p2, B2)) ->
   S.OR(
-    S.EX(k => S.EX(n => {Wa.Wasm.call.go(F, ts, fs, frames, Wa.Wasm.Memory{p, lim, S.Drop(k0, gs), B}) ==
-      Wa.Wasm.Call.done{rs, Wa.Wasm.Memory{p2, lim, S.Drop(k, gs), B2}, n} : Wa.Wasm.Call})),
+    S.EX(k => S.EX(n => {Gr.Wasm.call.go(F, ts, fs, frames, Wa.Wasm.Memory{p, lim, S.Drop(k0, gs), B}) ==
+      Gr.Wasm.Call.done{rs, Wa.Wasm.Memory{p2, lim, S.Drop(k, gs), B2}, n} : Gr.Wasm.Call})),
     S.EX(k => S.P2({List.get(&2, Bool, gs, k) == Some{False{}} : Maybe<&2, Bool>},
       u.Done1(F, ts, fs, frames, Wa.Wasm.Memory{p, lim, S.Drop(k0, gs), B})))):
   match lk:
@@ -4420,10 +4421,10 @@ def u.lock.shift(+F: Nat, +k0: Nat, +ts: List<&2, Wa.Wasm.Type>, +fs: List<&2, W
       (+k1, r1) = r
       (+n, e) = r1
       Inl{(Nat.add(k0, k1), (n,
-        Equal.trans(Wa.Wasm.Call, Wa.Wasm.call.go(F, ts, fs, frames, Wa.Wasm.Memory{p, lim, S.Drop(k0, gs), B}),
-          Wa.Wasm.Call.done{rs, Wa.Wasm.Memory{p2, lim, S.Drop(k1, S.Drop(k0, gs)), B2}, n},
-          Wa.Wasm.Call.done{rs, Wa.Wasm.Memory{p2, lim, S.Drop(Nat.add(k0, k1), gs), B2}, n}, e,
-          Equal.cong(List<&2, Bool>, Wa.Wasm.Call, z => Wa.Wasm.Call.done{rs, Wa.Wasm.Memory{p2, lim, z, B2}, n},
+        Equal.trans(Gr.Wasm.Call, Gr.Wasm.call.go(F, ts, fs, frames, Wa.Wasm.Memory{p, lim, S.Drop(k0, gs), B}),
+          Gr.Wasm.Call.done{rs, Wa.Wasm.Memory{p2, lim, S.Drop(k1, S.Drop(k0, gs)), B2}, n},
+          Gr.Wasm.Call.done{rs, Wa.Wasm.Memory{p2, lim, S.Drop(Nat.add(k0, k1), gs), B2}, n}, e,
+          Equal.cong(List<&2, Bool>, Gr.Wasm.Call, z => Gr.Wasm.Call.done{rs, Wa.Wasm.Memory{p2, lim, z, B2}, n},
             S.Drop(k1, S.Drop(k0, gs)), S.Drop(Nat.add(k0, k1), gs),
             Equal.sym(List<&2, Bool>, S.Drop(Nat.add(k0, k1), gs), S.Drop(k1, S.Drop(k0, gs)), S.drop.add(k0, gs, k1))))))}
     case Inr{r}:
@@ -4431,22 +4432,22 @@ def u.lock.shift(+F: Nat, +k0: Nat, +ts: List<&2, Wa.Wasm.Type>, +fs: List<&2, W
       (hg, d1) = r1
       Inr{(Nat.add(k0, k1), (Equal.trans(Maybe<&2, Bool>, List.get(&2, Bool, gs, Nat.add(k0, k1)), List.get(&2, Bool, S.Drop(k0, gs), k1), Some{False{}}, S.get.add(k0, gs, k1), hg), d1))}
 
-def u.call.plus.done(c: Wa.Wasm.Call, +rs: List<&2, U32>, +m: Wa.Wasm.Memory, +n: Nat,
-  +e: {Wa.Wasm.call.plus(c) == Wa.Wasm.Call.done{rs, m, n} : Wa.Wasm.Call}) ->
-  {c == Wa.Wasm.Call.done{rs, m, u.pred(n)} : Wa.Wasm.Call}:
+def u.call.plus.done(c: Gr.Wasm.Call, +rs: List<&2, U32>, +m: Wa.Wasm.Memory, +n: Nat,
+  +e: {Gr.Wasm.call.plus(c) == Gr.Wasm.Call.done{rs, m, n} : Gr.Wasm.Call}) ->
+  {c == Gr.Wasm.Call.done{rs, m, u.pred(n)} : Gr.Wasm.Call}:
   match c:
-    case Wa.Wasm.Call.done{+rs1, +m1, +k}:
-      +ers = Equal.cong(Wa.Wasm.Call, List<&2, U32>, z => u.done.rs(z), Wa.Wasm.Call.done{rs1, m1, 1n+k}, Wa.Wasm.Call.done{rs, m, n}, e)
-      +em = Equal.cong(Wa.Wasm.Call, Wa.Wasm.Memory, z => u.done.mem(z), Wa.Wasm.Call.done{rs1, m1, 1n+k}, Wa.Wasm.Call.done{rs, m, n}, e)
-      +ek = Equal.cong(Nat, Nat, z => u.pred(z), 1n+k, n, Equal.cong(Wa.Wasm.Call, Nat, z => u.done.steps(z), Wa.Wasm.Call.done{rs1, m1, 1n+k}, Wa.Wasm.Call.done{rs, m, n}, e))
-      %Equal.sym(List<&2, U32>, rs1, rs, ers) : {Wa.Wasm.Call.done{_, m1, k} == Wa.Wasm.Call.done{rs, m, u.pred(n)} : Wa.Wasm.Call}
-      %Equal.sym(Wa.Wasm.Memory, m1, m, em) : {Wa.Wasm.Call.done{rs, _, k} == Wa.Wasm.Call.done{rs, m, u.pred(n)} : Wa.Wasm.Call}
-      %Equal.sym(Nat, k, u.pred(n), ek) : {Wa.Wasm.Call.done{rs, m, _} == Wa.Wasm.Call.done{rs, m, u.pred(n)} : Wa.Wasm.Call}
+    case Gr.Wasm.Call.done{+rs1, +m1, +k}:
+      +ers = Equal.cong(Gr.Wasm.Call, List<&2, U32>, z => u.done.rs(z), Gr.Wasm.Call.done{rs1, m1, 1n+k}, Gr.Wasm.Call.done{rs, m, n}, e)
+      +em = Equal.cong(Gr.Wasm.Call, Wa.Wasm.Memory, z => u.done.mem(z), Gr.Wasm.Call.done{rs1, m1, 1n+k}, Gr.Wasm.Call.done{rs, m, n}, e)
+      +ek = Equal.cong(Nat, Nat, z => u.pred(z), 1n+k, n, Equal.cong(Gr.Wasm.Call, Nat, z => u.done.steps(z), Gr.Wasm.Call.done{rs1, m1, 1n+k}, Gr.Wasm.Call.done{rs, m, n}, e))
+      %Equal.sym(List<&2, U32>, rs1, rs, ers) : {Gr.Wasm.Call.done{_, m1, k} == Gr.Wasm.Call.done{rs, m, u.pred(n)} : Gr.Wasm.Call}
+      %Equal.sym(Wa.Wasm.Memory, m1, m, em) : {Gr.Wasm.Call.done{rs, _, k} == Gr.Wasm.Call.done{rs, m, u.pred(n)} : Gr.Wasm.Call}
+      %Equal.sym(Nat, k, u.pred(n), ek) : {Gr.Wasm.Call.done{rs, m, _} == Gr.Wasm.Call.done{rs, m, u.pred(n)} : Gr.Wasm.Call}
       {==}
-    case Wa.Wasm.Call.trap{+m1}:
-      Empty.absurd({Wa.Wasm.Call.trap{m1} == Wa.Wasm.Call.done{rs, m, u.pred(n)} : Wa.Wasm.Call}, u.call.done.inj(Wa.Wasm.Call.trap{m1}, rs, m, n, e))
-    case Wa.Wasm.Call.not_done{}:
-      Empty.absurd({Wa.Wasm.Call.not_done{} == Wa.Wasm.Call.done{rs, m, u.pred(n)} : Wa.Wasm.Call}, u.call.done.inj(Wa.Wasm.Call.not_done{}, rs, m, n, e))
+    case Gr.Wasm.Call.trap{+m1}:
+      Empty.absurd({Gr.Wasm.Call.trap{m1} == Gr.Wasm.Call.done{rs, m, u.pred(n)} : Gr.Wasm.Call}, u.call.done.inj(Gr.Wasm.Call.trap{m1}, rs, m, n, e))
+    case Gr.Wasm.Call.not_done{}:
+      Empty.absurd({Gr.Wasm.Call.not_done{} == Gr.Wasm.Call.done{rs, m, u.pred(n)} : Gr.Wasm.Call}, u.call.done.inj(Gr.Wasm.Call.not_done{}, rs, m, n, e))
 
 def u.lock.done.nil(+F: Nat, +k0: Nat, +ts: List<&2, Wa.Wasm.Type>, +fs: List<&2, Wa.Wasm.Func>,
   +fr: Wa.Wasm.Frame, +p: U32, +lim: U32, +gs: List<&2, Bool>, +B: Wa.Wasm.Bytes,
@@ -4454,23 +4455,23 @@ def u.lock.done.nil(+F: Nat, +k0: Nat, +ts: List<&2, Wa.Wasm.Type>, +fs: List<&2
   +rs1: List<&2, U32>, +p1: U32, +l1: U32, +g1: List<&2, Bool>, +B1: Wa.Wasm.Bytes,
   es0: {Wa.Wasm.step(ts, fs, fr, Wa.Wasm.Memory{p, lim, [], B}) == Wa.Wasm.Step.done{rs1, Wa.Wasm.Memory{p1, l1, g1, B1}} : Wa.Wasm.Step},
   esg: {Wa.Wasm.step(ts, fs, fr, Wa.Wasm.Memory{p, lim, gs, B}) == Wa.Wasm.Step.done{rs1, Wa.Wasm.Memory{p1, l1, S.Drop(k0, gs), B1}} : Wa.Wasm.Step},
-  e0: {Wa.Wasm.call.stepped(Wa.Wasm.step(ts, fs, fr, Wa.Wasm.Memory{p, lim, [], B}), Nil{}, frs => m => Wa.Wasm.call.go(F, ts, fs, frs, m)) ==
-    Wa.Wasm.Call.done{rs, Wa.Wasm.Memory{p2, lim, [], B2}, n0} : Wa.Wasm.Call}, +F2: Nat) ->
+  e0: {Gr.Wasm.call.stepped(Wa.Wasm.step(ts, fs, fr, Wa.Wasm.Memory{p, lim, [], B}), Nil{}, frs => m => Gr.Wasm.call.go(F, ts, fs, frs, m)) ==
+    Gr.Wasm.Call.done{rs, Wa.Wasm.Memory{p2, lim, [], B2}, n0} : Gr.Wasm.Call}, +F2: Nat) ->
   u.Lock(1n+F2, ts, fs, [fr], p, lim, gs, B, rs, p2, B2):
-  +ed = {(%es0 : {Wa.Wasm.call.stepped(_, Nil{}, frs => m => Wa.Wasm.call.go(F, ts, fs, frs, m)) == Wa.Wasm.Call.done{rs, Wa.Wasm.Memory{p2, lim, [], B2}, n0} : Wa.Wasm.Call}; e0) :
-    {Wa.Wasm.Call.done{rs1, Wa.Wasm.Memory{p1, l1, g1, B1}, 1n} == Wa.Wasm.Call.done{rs, Wa.Wasm.Memory{p2, lim, [], B2}, n0} : Wa.Wasm.Call}}
-  +ers = Equal.cong(Wa.Wasm.Call, List<&2, U32>, z => u.done.rs(z), Wa.Wasm.Call.done{rs1, Wa.Wasm.Memory{p1, l1, g1, B1}, 1n}, Wa.Wasm.Call.done{rs, Wa.Wasm.Memory{p2, lim, [], B2}, n0}, ed)
-  +em = Equal.cong(Wa.Wasm.Call, Wa.Wasm.Memory, z => u.done.mem(z), Wa.Wasm.Call.done{rs1, Wa.Wasm.Memory{p1, l1, g1, B1}, 1n}, Wa.Wasm.Call.done{rs, Wa.Wasm.Memory{p2, lim, [], B2}, n0}, ed)
+  +ed = {(%es0 : {Gr.Wasm.call.stepped(_, Nil{}, frs => m => Gr.Wasm.call.go(F, ts, fs, frs, m)) == Gr.Wasm.Call.done{rs, Wa.Wasm.Memory{p2, lim, [], B2}, n0} : Gr.Wasm.Call}; e0) :
+    {Gr.Wasm.Call.done{rs1, Wa.Wasm.Memory{p1, l1, g1, B1}, 1n} == Gr.Wasm.Call.done{rs, Wa.Wasm.Memory{p2, lim, [], B2}, n0} : Gr.Wasm.Call}}
+  +ers = Equal.cong(Gr.Wasm.Call, List<&2, U32>, z => u.done.rs(z), Gr.Wasm.Call.done{rs1, Wa.Wasm.Memory{p1, l1, g1, B1}, 1n}, Gr.Wasm.Call.done{rs, Wa.Wasm.Memory{p2, lim, [], B2}, n0}, ed)
+  +em = Equal.cong(Gr.Wasm.Call, Wa.Wasm.Memory, z => u.done.mem(z), Gr.Wasm.Call.done{rs1, Wa.Wasm.Memory{p1, l1, g1, B1}, 1n}, Gr.Wasm.Call.done{rs, Wa.Wasm.Memory{p2, lim, [], B2}, n0}, ed)
   +ep = Equal.cong(Wa.Wasm.Memory, U32, z => u.mem.p(z), Wa.Wasm.Memory{p1, l1, g1, B1}, Wa.Wasm.Memory{p2, lim, [], B2}, em)
   +el = Equal.cong(Wa.Wasm.Memory, U32, z => u.mem.lim(z), Wa.Wasm.Memory{p1, l1, g1, B1}, Wa.Wasm.Memory{p2, lim, [], B2}, em)
   +eB = Equal.cong(Wa.Wasm.Memory, Wa.Wasm.Bytes, z => u.mem.B(z), Wa.Wasm.Memory{p1, l1, g1, B1}, Wa.Wasm.Memory{p2, lim, [], B2}, em)
   Inl{(k0, (1n,
     (%Equal.sym(Wa.Wasm.Step, Wa.Wasm.step(ts, fs, fr, Wa.Wasm.Memory{p, lim, gs, B}), Wa.Wasm.Step.done{rs1, Wa.Wasm.Memory{p1, l1, S.Drop(k0, gs), B1}}, esg) :
-      {Wa.Wasm.call.stepped(_, Nil{}, frs => m => Wa.Wasm.call.go(F2, ts, fs, frs, m)) == Wa.Wasm.Call.done{rs, Wa.Wasm.Memory{p2, lim, S.Drop(k0, gs), B2}, 1n} : Wa.Wasm.Call};
-     %Equal.sym(List<&2, U32>, rs1, rs, ers) : {Wa.Wasm.Call.done{_, Wa.Wasm.Memory{p1, l1, S.Drop(k0, gs), B1}, 1n} == Wa.Wasm.Call.done{rs, Wa.Wasm.Memory{p2, lim, S.Drop(k0, gs), B2}, 1n} : Wa.Wasm.Call};
-     %Equal.sym(U32, p1, p2, ep) : {Wa.Wasm.Call.done{rs, Wa.Wasm.Memory{_, l1, S.Drop(k0, gs), B1}, 1n} == Wa.Wasm.Call.done{rs, Wa.Wasm.Memory{p2, lim, S.Drop(k0, gs), B2}, 1n} : Wa.Wasm.Call};
-     %Equal.sym(U32, l1, lim, el) : {Wa.Wasm.Call.done{rs, Wa.Wasm.Memory{p2, _, S.Drop(k0, gs), B1}, 1n} == Wa.Wasm.Call.done{rs, Wa.Wasm.Memory{p2, lim, S.Drop(k0, gs), B2}, 1n} : Wa.Wasm.Call};
-     %Equal.sym(Wa.Wasm.Bytes, B1, B2, eB) : {Wa.Wasm.Call.done{rs, Wa.Wasm.Memory{p2, lim, S.Drop(k0, gs), _}, 1n} == Wa.Wasm.Call.done{rs, Wa.Wasm.Memory{p2, lim, S.Drop(k0, gs), B2}, 1n} : Wa.Wasm.Call};
+      {Gr.Wasm.call.stepped(_, Nil{}, frs => m => Gr.Wasm.call.go(F2, ts, fs, frs, m)) == Gr.Wasm.Call.done{rs, Wa.Wasm.Memory{p2, lim, S.Drop(k0, gs), B2}, 1n} : Gr.Wasm.Call};
+     %Equal.sym(List<&2, U32>, rs1, rs, ers) : {Gr.Wasm.Call.done{_, Wa.Wasm.Memory{p1, l1, S.Drop(k0, gs), B1}, 1n} == Gr.Wasm.Call.done{rs, Wa.Wasm.Memory{p2, lim, S.Drop(k0, gs), B2}, 1n} : Gr.Wasm.Call};
+     %Equal.sym(U32, p1, p2, ep) : {Gr.Wasm.Call.done{rs, Wa.Wasm.Memory{_, l1, S.Drop(k0, gs), B1}, 1n} == Gr.Wasm.Call.done{rs, Wa.Wasm.Memory{p2, lim, S.Drop(k0, gs), B2}, 1n} : Gr.Wasm.Call};
+     %Equal.sym(U32, l1, lim, el) : {Gr.Wasm.Call.done{rs, Wa.Wasm.Memory{p2, _, S.Drop(k0, gs), B1}, 1n} == Gr.Wasm.Call.done{rs, Wa.Wasm.Memory{p2, lim, S.Drop(k0, gs), B2}, 1n} : Gr.Wasm.Call};
+     %Equal.sym(Wa.Wasm.Bytes, B1, B2, eB) : {Gr.Wasm.Call.done{rs, Wa.Wasm.Memory{p2, lim, S.Drop(k0, gs), _}, 1n} == Gr.Wasm.Call.done{rs, Wa.Wasm.Memory{p2, lim, S.Drop(k0, gs), B2}, 1n} : Gr.Wasm.Call};
      {==})))}
 
 def u.lock.wrap.next(+Frest: Nat, +k0: Nat, +ts: List<&2, Wa.Wasm.Type>, +fs: List<&2, Wa.Wasm.Func>,
@@ -4478,8 +4479,8 @@ def u.lock.wrap.next(+Frest: Nat, +k0: Nat, +ts: List<&2, Wa.Wasm.Type>, +fs: Li
   +f1: Wa.Wasm.Frame, +p1: U32, +B1: Wa.Wasm.Bytes, +rs: List<&2, U32>, +p2: U32, +B2: Wa.Wasm.Bytes,
   esg: {Wa.Wasm.step(ts, fs, fr, Wa.Wasm.Memory{p, lim, gs, B}) == Wa.Wasm.Step.next{f1, Wa.Wasm.Memory{p1, lim, S.Drop(k0, gs), B1}} : Wa.Wasm.Step},
   lk: S.OR(
-    S.EX(k => S.EX(n => {Wa.Wasm.call.go(Frest, ts, fs, Con{f1, callers}, Wa.Wasm.Memory{p1, lim, S.Drop(k0, gs), B1}) ==
-      Wa.Wasm.Call.done{rs, Wa.Wasm.Memory{p2, lim, S.Drop(k, gs), B2}, n} : Wa.Wasm.Call})),
+    S.EX(k => S.EX(n => {Gr.Wasm.call.go(Frest, ts, fs, Con{f1, callers}, Wa.Wasm.Memory{p1, lim, S.Drop(k0, gs), B1}) ==
+      Gr.Wasm.Call.done{rs, Wa.Wasm.Memory{p2, lim, S.Drop(k, gs), B2}, n} : Gr.Wasm.Call})),
     S.EX(k => S.P2({List.get(&2, Bool, gs, k) == Some{False{}} : Maybe<&2, Bool>},
       u.Done1(Frest, ts, fs, Con{f1, callers}, Wa.Wasm.Memory{p1, lim, S.Drop(k0, gs), B1}))))) ->
   u.Lock(1n+Frest, ts, fs, Con{fr, callers}, p, lim, gs, B, rs, p2, B2):
@@ -4489,10 +4490,10 @@ def u.lock.wrap.next(+Frest: Nat, +k0: Nat, +ts: List<&2, Wa.Wasm.Type>, +fs: Li
       (+n, e) = r1
       Inl{(k, (1n+n,
         (%Equal.sym(Wa.Wasm.Step, Wa.Wasm.step(ts, fs, fr, Wa.Wasm.Memory{p, lim, gs, B}), Wa.Wasm.Step.next{f1, Wa.Wasm.Memory{p1, lim, S.Drop(k0, gs), B1}}, esg) :
-          {Wa.Wasm.call.stepped(_, callers, frs => m => Wa.Wasm.call.go(Frest, ts, fs, frs, m)) == Wa.Wasm.Call.done{rs, Wa.Wasm.Memory{p2, lim, S.Drop(k, gs), B2}, 1n+n} : Wa.Wasm.Call};
-         Equal.cong(Wa.Wasm.Call, Wa.Wasm.Call, z => Wa.Wasm.call.plus(z),
-           Wa.Wasm.call.go(Frest, ts, fs, Con{f1, callers}, Wa.Wasm.Memory{p1, lim, S.Drop(k0, gs), B1}),
-           Wa.Wasm.Call.done{rs, Wa.Wasm.Memory{p2, lim, S.Drop(k, gs), B2}, n}, e))))}
+          {Gr.Wasm.call.stepped(_, callers, frs => m => Gr.Wasm.call.go(Frest, ts, fs, frs, m)) == Gr.Wasm.Call.done{rs, Wa.Wasm.Memory{p2, lim, S.Drop(k, gs), B2}, 1n+n} : Gr.Wasm.Call};
+         Equal.cong(Gr.Wasm.Call, Gr.Wasm.Call, z => Gr.Wasm.call.plus(z),
+           Gr.Wasm.call.go(Frest, ts, fs, Con{f1, callers}, Wa.Wasm.Memory{p1, lim, S.Drop(k0, gs), B1}),
+           Gr.Wasm.Call.done{rs, Wa.Wasm.Memory{p2, lim, S.Drop(k, gs), B2}, n}, e))))}
     case Inr{r}:
       (+k, r1) = r
       (hg, d1) = r1
@@ -4503,8 +4504,8 @@ def u.lock.wrap.call(+Frest: Nat, +k0: Nat, +ts: List<&2, Wa.Wasm.Type>, +fs: Li
   +callee: Wa.Wasm.Frame, +caller: Wa.Wasm.Frame, +p1: U32, +B1: Wa.Wasm.Bytes, +rs: List<&2, U32>, +p2: U32, +B2: Wa.Wasm.Bytes,
   esg: {Wa.Wasm.step(ts, fs, fr, Wa.Wasm.Memory{p, lim, gs, B}) == Wa.Wasm.Step.call{callee, caller, Wa.Wasm.Memory{p1, lim, S.Drop(k0, gs), B1}} : Wa.Wasm.Step},
   lk: S.OR(
-    S.EX(k => S.EX(n => {Wa.Wasm.call.go(Frest, ts, fs, Con{callee, Con{caller, callers}}, Wa.Wasm.Memory{p1, lim, S.Drop(k0, gs), B1}) ==
-      Wa.Wasm.Call.done{rs, Wa.Wasm.Memory{p2, lim, S.Drop(k, gs), B2}, n} : Wa.Wasm.Call})),
+    S.EX(k => S.EX(n => {Gr.Wasm.call.go(Frest, ts, fs, Con{callee, Con{caller, callers}}, Wa.Wasm.Memory{p1, lim, S.Drop(k0, gs), B1}) ==
+      Gr.Wasm.Call.done{rs, Wa.Wasm.Memory{p2, lim, S.Drop(k, gs), B2}, n} : Gr.Wasm.Call})),
     S.EX(k => S.P2({List.get(&2, Bool, gs, k) == Some{False{}} : Maybe<&2, Bool>},
       u.Done1(Frest, ts, fs, Con{callee, Con{caller, callers}}, Wa.Wasm.Memory{p1, lim, S.Drop(k0, gs), B1}))))) ->
   u.Lock(1n+Frest, ts, fs, Con{fr, callers}, p, lim, gs, B, rs, p2, B2):
@@ -4514,10 +4515,10 @@ def u.lock.wrap.call(+Frest: Nat, +k0: Nat, +ts: List<&2, Wa.Wasm.Type>, +fs: Li
       (+n, e) = r1
       Inl{(k, (1n+n,
         (%Equal.sym(Wa.Wasm.Step, Wa.Wasm.step(ts, fs, fr, Wa.Wasm.Memory{p, lim, gs, B}), Wa.Wasm.Step.call{callee, caller, Wa.Wasm.Memory{p1, lim, S.Drop(k0, gs), B1}}, esg) :
-          {Wa.Wasm.call.stepped(_, callers, frs => m => Wa.Wasm.call.go(Frest, ts, fs, frs, m)) == Wa.Wasm.Call.done{rs, Wa.Wasm.Memory{p2, lim, S.Drop(k, gs), B2}, 1n+n} : Wa.Wasm.Call};
-         Equal.cong(Wa.Wasm.Call, Wa.Wasm.Call, z => Wa.Wasm.call.plus(z),
-           Wa.Wasm.call.go(Frest, ts, fs, Con{callee, Con{caller, callers}}, Wa.Wasm.Memory{p1, lim, S.Drop(k0, gs), B1}),
-           Wa.Wasm.Call.done{rs, Wa.Wasm.Memory{p2, lim, S.Drop(k, gs), B2}, n}, e))))}
+          {Gr.Wasm.call.stepped(_, callers, frs => m => Gr.Wasm.call.go(Frest, ts, fs, frs, m)) == Gr.Wasm.Call.done{rs, Wa.Wasm.Memory{p2, lim, S.Drop(k, gs), B2}, 1n+n} : Gr.Wasm.Call};
+         Equal.cong(Gr.Wasm.Call, Gr.Wasm.Call, z => Gr.Wasm.call.plus(z),
+           Gr.Wasm.call.go(Frest, ts, fs, Con{callee, Con{caller, callers}}, Wa.Wasm.Memory{p1, lim, S.Drop(k0, gs), B1}),
+           Gr.Wasm.Call.done{rs, Wa.Wasm.Memory{p2, lim, S.Drop(k, gs), B2}, n}, e))))}
     case Inr{r}:
       (+k, r1) = r
       (hg, d1) = r1
@@ -4525,18 +4526,18 @@ def u.lock.wrap.call(+Frest: Nat, +k0: Nat, +ts: List<&2, Wa.Wasm.Type>, +fs: Li
       (+n, e) = d2
       Inr{(k, (hg, (mm, (1n+n,
         (%Equal.sym(Wa.Wasm.Step, Wa.Wasm.step(ts, fs, fr, Wa.Wasm.Memory{p, lim, gs, B}), Wa.Wasm.Step.call{callee, caller, Wa.Wasm.Memory{p1, lim, S.Drop(k0, gs), B1}}, esg) :
-          {Wa.Wasm.call.stepped(_, callers, frs => m => Wa.Wasm.call.go(Frest, ts, fs, frs, m)) == Wa.Wasm.Call.done{[1], mm, 1n+n} : Wa.Wasm.Call};
-         Equal.cong(Wa.Wasm.Call, Wa.Wasm.Call, z => Wa.Wasm.call.plus(z),
-           Wa.Wasm.call.go(Frest, ts, fs, Con{callee, Con{caller, callers}}, Wa.Wasm.Memory{p1, lim, S.Drop(k0, gs), B1}),
-           Wa.Wasm.Call.done{[1], mm, n}, e))))))}
+          {Gr.Wasm.call.stepped(_, callers, frs => m => Gr.Wasm.call.go(Frest, ts, fs, frs, m)) == Gr.Wasm.Call.done{[1], mm, 1n+n} : Gr.Wasm.Call};
+         Equal.cong(Gr.Wasm.Call, Gr.Wasm.Call, z => Gr.Wasm.call.plus(z),
+           Gr.Wasm.call.go(Frest, ts, fs, Con{callee, Con{caller, callers}}, Wa.Wasm.Memory{p1, lim, S.Drop(k0, gs), B1}),
+           Gr.Wasm.Call.done{[1], mm, n}, e))))))}
 
 def u.lock.wrap.ret(+Frest: Nat, +k0: Nat, +ts: List<&2, Wa.Wasm.Type>, +fs: List<&2, Wa.Wasm.Func>,
   +fr: Wa.Wasm.Frame, cfr: Wa.Wasm.Frame, +crest: List<&2, Wa.Wasm.Frame>, +p: U32, +lim: U32, +gs: List<&2, Bool>, +B: Wa.Wasm.Bytes,
   +rs1: List<&2, U32>, +p1: U32, +B1: Wa.Wasm.Bytes, +rs: List<&2, U32>, +p2: U32, +B2: Wa.Wasm.Bytes,
   esg: {Wa.Wasm.step(ts, fs, fr, Wa.Wasm.Memory{p, lim, gs, B}) == Wa.Wasm.Step.done{rs1, Wa.Wasm.Memory{p1, lim, S.Drop(k0, gs), B1}} : Wa.Wasm.Step},
   lk: S.OR(
-    S.EX(k => S.EX(n => {Wa.Wasm.call.go(Frest, ts, fs, u.push_ret(rs1, Con{cfr, crest}), Wa.Wasm.Memory{p1, lim, S.Drop(k0, gs), B1}) ==
-      Wa.Wasm.Call.done{rs, Wa.Wasm.Memory{p2, lim, S.Drop(k, gs), B2}, n} : Wa.Wasm.Call})),
+    S.EX(k => S.EX(n => {Gr.Wasm.call.go(Frest, ts, fs, u.push_ret(rs1, Con{cfr, crest}), Wa.Wasm.Memory{p1, lim, S.Drop(k0, gs), B1}) ==
+      Gr.Wasm.Call.done{rs, Wa.Wasm.Memory{p2, lim, S.Drop(k, gs), B2}, n} : Gr.Wasm.Call})),
     S.EX(k => S.P2({List.get(&2, Bool, gs, k) == Some{False{}} : Maybe<&2, Bool>},
       u.Done1(Frest, ts, fs, u.push_ret(rs1, Con{cfr, crest}), Wa.Wasm.Memory{p1, lim, S.Drop(k0, gs), B1}))))) ->
   u.Lock(1n+Frest, ts, fs, Con{fr, Con{cfr, crest}}, p, lim, gs, B, rs, p2, B2):
@@ -4549,10 +4550,10 @@ def u.lock.wrap.ret(+Frest: Nat, +k0: Nat, +ts: List<&2, Wa.Wasm.Type>, +fs: Lis
           +cfr2 = {Wa.Wasm.Frame{code, labels, results, List.append(&2, U32, List.reverse(&2, U32, rs1), stack), locals} : Wa.Wasm.Frame}
           Inl{(k, (1n+n,
             (%Equal.sym(Wa.Wasm.Step, Wa.Wasm.step(ts, fs, fr, Wa.Wasm.Memory{p, lim, gs, B}), Wa.Wasm.Step.done{rs1, Wa.Wasm.Memory{p1, lim, S.Drop(k0, gs), B1}}, esg) :
-              {Wa.Wasm.call.stepped(_, Con{Wa.Wasm.Frame{code, labels, results, stack, locals}, crest}, frs => m => Wa.Wasm.call.go(Frest, ts, fs, frs, m)) == Wa.Wasm.Call.done{rs, Wa.Wasm.Memory{p2, lim, S.Drop(k, gs), B2}, 1n+n} : Wa.Wasm.Call};
-             Equal.cong(Wa.Wasm.Call, Wa.Wasm.Call, z => Wa.Wasm.call.plus(z),
-               Wa.Wasm.call.go(Frest, ts, fs, Con{cfr2, crest}, Wa.Wasm.Memory{p1, lim, S.Drop(k0, gs), B1}),
-               Wa.Wasm.Call.done{rs, Wa.Wasm.Memory{p2, lim, S.Drop(k, gs), B2}, n}, e))))}
+              {Gr.Wasm.call.stepped(_, Con{Wa.Wasm.Frame{code, labels, results, stack, locals}, crest}, frs => m => Gr.Wasm.call.go(Frest, ts, fs, frs, m)) == Gr.Wasm.Call.done{rs, Wa.Wasm.Memory{p2, lim, S.Drop(k, gs), B2}, 1n+n} : Gr.Wasm.Call};
+             Equal.cong(Gr.Wasm.Call, Gr.Wasm.Call, z => Gr.Wasm.call.plus(z),
+               Gr.Wasm.call.go(Frest, ts, fs, Con{cfr2, crest}, Wa.Wasm.Memory{p1, lim, S.Drop(k0, gs), B1}),
+               Gr.Wasm.Call.done{rs, Wa.Wasm.Memory{p2, lim, S.Drop(k, gs), B2}, n}, e))))}
         case Inr{r}:
           (+k, r1) = r
           (hg, d1) = r1
@@ -4567,12 +4568,12 @@ def u.lock.step_done(+prog: Cr.Cir.Stmt, +regs: Nat, +funcs: List<&2, Cr.Cir.Fun
   eg1: {g1 == Nil{} : List<&2, Bool>},
   esg: {Wa.Wasm.step(M.mod.with.ts(funcs), M.mod.with.fs(prog, regs, funcs, k), fr, Wa.Wasm.Memory{p, lim, gs, B}) == Wa.Wasm.Step.done{rs1, Wa.Wasm.Memory{p1, l1, S.Drop(k0, gs), B1}} : Wa.Wasm.Step},
   inv: u.FullInv(M.mod.with.ts(funcs), funcs, Con{fr, callers}),
-  e0: {Wa.Wasm.call.go(1n+fp, M.mod.with.ts(funcs), M.mod.with.fs(prog, regs, funcs, k), Con{fr, callers}, Wa.Wasm.Memory{p, lim, [], B}) ==
-    Wa.Wasm.Call.done{rs, Wa.Wasm.Memory{p2, lim, [], B2}, n0} : Wa.Wasm.Call},
+  e0: {Gr.Wasm.call.go(1n+fp, M.mod.with.ts(funcs), M.mod.with.fs(prog, regs, funcs, k), Con{fr, callers}, Wa.Wasm.Memory{p, lim, [], B}) ==
+    Gr.Wasm.Call.done{rs, Wa.Wasm.Memory{p2, lim, [], B2}, n0} : Gr.Wasm.Call},
   ih: @frames1: List<&2, Wa.Wasm.Frame> -> @p1: U32 -> @lim1: U32 -> @gs1: List<&2, Bool> -> @B1: Wa.Wasm.Bytes -> @n1: Nat ->
     u.FullInv(M.mod.with.ts(funcs), funcs, frames1) ->
-    {Wa.Wasm.call.go(fp, M.mod.with.ts(funcs), M.mod.with.fs(prog, regs, funcs, k), frames1, Wa.Wasm.Memory{p1, lim1, [], B1}) ==
-      Wa.Wasm.Call.done{rs, Wa.Wasm.Memory{p2, lim1, [], B2}, n1} : Wa.Wasm.Call} ->
+    {Gr.Wasm.call.go(fp, M.mod.with.ts(funcs), M.mod.with.fs(prog, regs, funcs, k), frames1, Wa.Wasm.Memory{p1, lim1, [], B1}) ==
+      Gr.Wasm.Call.done{rs, Wa.Wasm.Memory{p2, lim1, [], B2}, n1} : Gr.Wasm.Call} ->
     u.Lock(u.Fuel(fp, List.length(&2, Wa.Wasm.Frame, frames1)), M.mod.with.ts(funcs), M.mod.with.fs(prog, regs, funcs, k), frames1, p1, lim1, gs1, B1, rs, p2, B2)) ->
   u.Lock(u.Fuel(1n+fp, 1n+List.length(&2, Wa.Wasm.Frame, callers)), M.mod.with.ts(funcs), M.mod.with.fs(prog, regs, funcs, k), Con{fr, callers}, p, lim, gs, B, rs, p2, B2):
   match callers:
@@ -4583,14 +4584,14 @@ def u.lock.step_done(+prog: Cr.Cir.Stmt, +regs: Nat, +funcs: List<&2, Cr.Cir.Fun
       +fs = M.mod.with.fs(prog, regs, funcs, k)
       +cfr = {Wa.Wasm.Frame{code, labels, results, stack, locals} : Wa.Wasm.Frame}
       +cfr2 = {Wa.Wasm.Frame{code, labels, results, List.append(&2, U32, List.reverse(&2, U32, rs1), stack), locals} : Wa.Wasm.Frame}
-      +e1_plus = {(%es0 : {Wa.Wasm.call.stepped(_, Con{cfr, crest}, frs => m => Wa.Wasm.call.go(fp, ts, fs, frs, m)) == Wa.Wasm.Call.done{rs, Wa.Wasm.Memory{p2, lim, [], B2}, n0} : Wa.Wasm.Call}; e0) :
-        {Wa.Wasm.call.plus(Wa.Wasm.call.go(fp, ts, fs, Con{cfr2, crest}, Wa.Wasm.Memory{p1, l1, g1, B1})) == Wa.Wasm.Call.done{rs, Wa.Wasm.Memory{p2, lim, [], B2}, n0} : Wa.Wasm.Call}}
-      +e1_nil = {(%eg1 : {Wa.Wasm.call.plus(Wa.Wasm.call.go(fp, ts, fs, Con{cfr2, crest}, Wa.Wasm.Memory{p1, l1, _, B1})) == Wa.Wasm.Call.done{rs, Wa.Wasm.Memory{p2, lim, [], B2}, n0} : Wa.Wasm.Call}; e1_plus) :
-        {Wa.Wasm.call.plus(Wa.Wasm.call.go(fp, ts, fs, Con{cfr2, crest}, Wa.Wasm.Memory{p1, l1, [], B1})) == Wa.Wasm.Call.done{rs, Wa.Wasm.Memory{p2, lim, [], B2}, n0} : Wa.Wasm.Call}}
+      +e1_plus = {(%es0 : {Gr.Wasm.call.stepped(_, Con{cfr, crest}, frs => m => Gr.Wasm.call.go(fp, ts, fs, frs, m)) == Gr.Wasm.Call.done{rs, Wa.Wasm.Memory{p2, lim, [], B2}, n0} : Gr.Wasm.Call}; e0) :
+        {Gr.Wasm.call.plus(Gr.Wasm.call.go(fp, ts, fs, Con{cfr2, crest}, Wa.Wasm.Memory{p1, l1, g1, B1})) == Gr.Wasm.Call.done{rs, Wa.Wasm.Memory{p2, lim, [], B2}, n0} : Gr.Wasm.Call}}
+      +e1_nil = {(%eg1 : {Gr.Wasm.call.plus(Gr.Wasm.call.go(fp, ts, fs, Con{cfr2, crest}, Wa.Wasm.Memory{p1, l1, _, B1})) == Gr.Wasm.Call.done{rs, Wa.Wasm.Memory{p2, lim, [], B2}, n0} : Gr.Wasm.Call}; e1_plus) :
+        {Gr.Wasm.call.plus(Gr.Wasm.call.go(fp, ts, fs, Con{cfr2, crest}, Wa.Wasm.Memory{p1, l1, [], B1})) == Gr.Wasm.Call.done{rs, Wa.Wasm.Memory{p2, lim, [], B2}, n0} : Gr.Wasm.Call}}
       +el1 = u.step.lim.done(ts, fs, fr, p, lim, [], B, rs1, p1, l1, g1, B1, es0)
-      +e1_lim = {(%el1 : {Wa.Wasm.call.plus(Wa.Wasm.call.go(fp, ts, fs, Con{cfr2, crest}, Wa.Wasm.Memory{p1, _, [], B1})) == Wa.Wasm.Call.done{rs, Wa.Wasm.Memory{p2, lim, [], B2}, n0} : Wa.Wasm.Call}; e1_nil) :
-        {Wa.Wasm.call.plus(Wa.Wasm.call.go(fp, ts, fs, Con{cfr2, crest}, Wa.Wasm.Memory{p1, lim, [], B1})) == Wa.Wasm.Call.done{rs, Wa.Wasm.Memory{p2, lim, [], B2}, n0} : Wa.Wasm.Call}}
-      +e1 = u.call.plus.done(Wa.Wasm.call.go(fp, ts, fs, Con{cfr2, crest}, Wa.Wasm.Memory{p1, lim, [], B1}), rs, Wa.Wasm.Memory{p2, lim, [], B2}, n0, e1_lim)
+      +e1_lim = {(%el1 : {Gr.Wasm.call.plus(Gr.Wasm.call.go(fp, ts, fs, Con{cfr2, crest}, Wa.Wasm.Memory{p1, _, [], B1})) == Gr.Wasm.Call.done{rs, Wa.Wasm.Memory{p2, lim, [], B2}, n0} : Gr.Wasm.Call}; e1_nil) :
+        {Gr.Wasm.call.plus(Gr.Wasm.call.go(fp, ts, fs, Con{cfr2, crest}, Wa.Wasm.Memory{p1, lim, [], B1})) == Gr.Wasm.Call.done{rs, Wa.Wasm.Memory{p2, lim, [], B2}, n0} : Gr.Wasm.Call}}
+      +e1 = u.call.plus.done(Gr.Wasm.call.go(fp, ts, fs, Con{cfr2, crest}, Wa.Wasm.Memory{p1, lim, [], B1}), rs, Wa.Wasm.Memory{p2, lim, [], B2}, n0, e1_lim)
       +inv1 = {(%es0 : u.StepPres(ts, funcs, Con{cfr, crest}, _); u.full.step_inv(prog, regs, funcs, k, M, MD, B0, mok, fr, Con{cfr, crest}, Wa.Wasm.Memory{p, lim, [], B}, inv)) :
         u.FullInv(ts, funcs, Con{cfr2, crest})}
       +lk0 = ih(Con{cfr2, crest}, p1, lim, S.Drop(k0, gs), B1, u.pred(n0), inv1, e1)
@@ -4613,34 +4614,34 @@ def u.lock.step_sync(+prog: Cr.Cir.Stmt, +regs: Nat, +funcs: List<&2, Cr.Cir.Fun
   +es0: {Wa.Wasm.step(M.mod.with.ts(funcs), M.mod.with.fs(prog, regs, funcs, k), fr, Wa.Wasm.Memory{p, lim, [], B}) == s0 : Wa.Wasm.Step},
   hsync: u.SyncOf(s0, Wa.Wasm.step(M.mod.with.ts(funcs), M.mod.with.fs(prog, regs, funcs, k), fr, Wa.Wasm.Memory{p, lim, gs, B}), S.Drop(k0, gs)),
   inv: u.FullInv(M.mod.with.ts(funcs), funcs, Con{fr, callers}),
-  e0: {Wa.Wasm.call.go(1n+fp, M.mod.with.ts(funcs), M.mod.with.fs(prog, regs, funcs, k), Con{fr, callers}, Wa.Wasm.Memory{p, lim, [], B}) ==
-    Wa.Wasm.Call.done{rs, Wa.Wasm.Memory{p2, lim, [], B2}, n0} : Wa.Wasm.Call},
+  e0: {Gr.Wasm.call.go(1n+fp, M.mod.with.ts(funcs), M.mod.with.fs(prog, regs, funcs, k), Con{fr, callers}, Wa.Wasm.Memory{p, lim, [], B}) ==
+    Gr.Wasm.Call.done{rs, Wa.Wasm.Memory{p2, lim, [], B2}, n0} : Gr.Wasm.Call},
   ih: @frames1: List<&2, Wa.Wasm.Frame> -> @p1: U32 -> @lim1: U32 -> @gs1: List<&2, Bool> -> @B1: Wa.Wasm.Bytes -> @n1: Nat ->
     u.FullInv(M.mod.with.ts(funcs), funcs, frames1) ->
-    {Wa.Wasm.call.go(fp, M.mod.with.ts(funcs), M.mod.with.fs(prog, regs, funcs, k), frames1, Wa.Wasm.Memory{p1, lim1, [], B1}) ==
-      Wa.Wasm.Call.done{rs, Wa.Wasm.Memory{p2, lim1, [], B2}, n1} : Wa.Wasm.Call} ->
+    {Gr.Wasm.call.go(fp, M.mod.with.ts(funcs), M.mod.with.fs(prog, regs, funcs, k), frames1, Wa.Wasm.Memory{p1, lim1, [], B1}) ==
+      Gr.Wasm.Call.done{rs, Wa.Wasm.Memory{p2, lim1, [], B2}, n1} : Gr.Wasm.Call} ->
     u.Lock(u.Fuel(fp, List.length(&2, Wa.Wasm.Frame, frames1)), M.mod.with.ts(funcs), M.mod.with.fs(prog, regs, funcs, k), frames1, p1, lim1, gs1, B1, rs, p2, B2)) ->
   u.Lock(u.Fuel(1n+fp, 1n+List.length(&2, Wa.Wasm.Frame, callers)), M.mod.with.ts(funcs), M.mod.with.fs(prog, regs, funcs, k), Con{fr, callers}, p, lim, gs, B, rs, p2, B2):
   match s0:
     case Wa.Wasm.Step.trap{+m1}:
       +ts = M.mod.with.ts(funcs)
       +fs = M.mod.with.fs(prog, regs, funcs, k)
-      +et = {(%es0 : {Wa.Wasm.call.stepped(_, callers, frs => m => Wa.Wasm.call.go(fp, ts, fs, frs, m)) == Wa.Wasm.Call.done{rs, Wa.Wasm.Memory{p2, lim, [], B2}, n0} : Wa.Wasm.Call}; e0) :
-        {Wa.Wasm.Call.trap{m1} == Wa.Wasm.Call.done{rs, Wa.Wasm.Memory{p2, lim, [], B2}, n0} : Wa.Wasm.Call}}
+      +et = {(%es0 : {Gr.Wasm.call.stepped(_, callers, frs => m => Gr.Wasm.call.go(fp, ts, fs, frs, m)) == Gr.Wasm.Call.done{rs, Wa.Wasm.Memory{p2, lim, [], B2}, n0} : Gr.Wasm.Call}; e0) :
+        {Gr.Wasm.Call.trap{m1} == Gr.Wasm.Call.done{rs, Wa.Wasm.Memory{p2, lim, [], B2}, n0} : Gr.Wasm.Call}}
       Empty.absurd(u.Lock(u.Fuel(1n+fp, 1n+List.length(&2, Wa.Wasm.Frame, callers)), ts, fs, Con{fr, callers}, p, lim, gs, B, rs, p2, B2),
-        u.call.done.inj(Wa.Wasm.Call.trap{m1}, rs, Wa.Wasm.Memory{p2, lim, [], B2}, n0, et))
+        u.call.done.inj(Gr.Wasm.Call.trap{m1}, rs, Wa.Wasm.Memory{p2, lim, [], B2}, n0, et))
     case Wa.Wasm.Step.next{+f1, Wa.Wasm.Memory{+p1, +l1, +g1, +B1}}:
       (eg1, esg) = hsync
       +ts = M.mod.with.ts(funcs)
       +fs = M.mod.with.fs(prog, regs, funcs, k)
-      +e1_plus = {(%es0 : {Wa.Wasm.call.stepped(_, callers, frs => m => Wa.Wasm.call.go(fp, ts, fs, frs, m)) == Wa.Wasm.Call.done{rs, Wa.Wasm.Memory{p2, lim, [], B2}, n0} : Wa.Wasm.Call}; e0) :
-        {Wa.Wasm.call.plus(Wa.Wasm.call.go(fp, ts, fs, Con{f1, callers}, Wa.Wasm.Memory{p1, l1, g1, B1})) == Wa.Wasm.Call.done{rs, Wa.Wasm.Memory{p2, lim, [], B2}, n0} : Wa.Wasm.Call}}
-      +e1_nil = {(%eg1 : {Wa.Wasm.call.plus(Wa.Wasm.call.go(fp, ts, fs, Con{f1, callers}, Wa.Wasm.Memory{p1, l1, _, B1})) == Wa.Wasm.Call.done{rs, Wa.Wasm.Memory{p2, lim, [], B2}, n0} : Wa.Wasm.Call}; e1_plus) :
-        {Wa.Wasm.call.plus(Wa.Wasm.call.go(fp, ts, fs, Con{f1, callers}, Wa.Wasm.Memory{p1, l1, [], B1})) == Wa.Wasm.Call.done{rs, Wa.Wasm.Memory{p2, lim, [], B2}, n0} : Wa.Wasm.Call}}
+      +e1_plus = {(%es0 : {Gr.Wasm.call.stepped(_, callers, frs => m => Gr.Wasm.call.go(fp, ts, fs, frs, m)) == Gr.Wasm.Call.done{rs, Wa.Wasm.Memory{p2, lim, [], B2}, n0} : Gr.Wasm.Call}; e0) :
+        {Gr.Wasm.call.plus(Gr.Wasm.call.go(fp, ts, fs, Con{f1, callers}, Wa.Wasm.Memory{p1, l1, g1, B1})) == Gr.Wasm.Call.done{rs, Wa.Wasm.Memory{p2, lim, [], B2}, n0} : Gr.Wasm.Call}}
+      +e1_nil = {(%eg1 : {Gr.Wasm.call.plus(Gr.Wasm.call.go(fp, ts, fs, Con{f1, callers}, Wa.Wasm.Memory{p1, l1, _, B1})) == Gr.Wasm.Call.done{rs, Wa.Wasm.Memory{p2, lim, [], B2}, n0} : Gr.Wasm.Call}; e1_plus) :
+        {Gr.Wasm.call.plus(Gr.Wasm.call.go(fp, ts, fs, Con{f1, callers}, Wa.Wasm.Memory{p1, l1, [], B1})) == Gr.Wasm.Call.done{rs, Wa.Wasm.Memory{p2, lim, [], B2}, n0} : Gr.Wasm.Call}}
       +el1 = u.step.lim.next(ts, fs, fr, p, lim, [], B, f1, p1, l1, g1, B1, es0)
-      +e1_lim = {(%el1 : {Wa.Wasm.call.plus(Wa.Wasm.call.go(fp, ts, fs, Con{f1, callers}, Wa.Wasm.Memory{p1, _, [], B1})) == Wa.Wasm.Call.done{rs, Wa.Wasm.Memory{p2, lim, [], B2}, n0} : Wa.Wasm.Call}; e1_nil) :
-        {Wa.Wasm.call.plus(Wa.Wasm.call.go(fp, ts, fs, Con{f1, callers}, Wa.Wasm.Memory{p1, lim, [], B1})) == Wa.Wasm.Call.done{rs, Wa.Wasm.Memory{p2, lim, [], B2}, n0} : Wa.Wasm.Call}}
-      +e1 = u.call.plus.done(Wa.Wasm.call.go(fp, ts, fs, Con{f1, callers}, Wa.Wasm.Memory{p1, lim, [], B1}), rs, Wa.Wasm.Memory{p2, lim, [], B2}, n0, e1_lim)
+      +e1_lim = {(%el1 : {Gr.Wasm.call.plus(Gr.Wasm.call.go(fp, ts, fs, Con{f1, callers}, Wa.Wasm.Memory{p1, _, [], B1})) == Gr.Wasm.Call.done{rs, Wa.Wasm.Memory{p2, lim, [], B2}, n0} : Gr.Wasm.Call}; e1_nil) :
+        {Gr.Wasm.call.plus(Gr.Wasm.call.go(fp, ts, fs, Con{f1, callers}, Wa.Wasm.Memory{p1, lim, [], B1})) == Gr.Wasm.Call.done{rs, Wa.Wasm.Memory{p2, lim, [], B2}, n0} : Gr.Wasm.Call}}
+      +e1 = u.call.plus.done(Gr.Wasm.call.go(fp, ts, fs, Con{f1, callers}, Wa.Wasm.Memory{p1, lim, [], B1}), rs, Wa.Wasm.Memory{p2, lim, [], B2}, n0, e1_lim)
       +inv1 = {(%es0 : u.StepPres(ts, funcs, callers, _); u.full.step_inv(prog, regs, funcs, k, M, MD, B0, mok, fr, callers, Wa.Wasm.Memory{p, lim, [], B}, inv)) :
         u.FullInv(ts, funcs, Con{f1, callers})}
       +lk0 = ih(Con{f1, callers}, p1, lim, S.Drop(k0, gs), B1, u.pred(n0), inv1, e1)
@@ -4655,14 +4656,14 @@ def u.lock.step_sync(+prog: Cr.Cir.Stmt, +regs: Nat, +funcs: List<&2, Cr.Cir.Fun
       (eg1, esg) = hsync
       +ts = M.mod.with.ts(funcs)
       +fs = M.mod.with.fs(prog, regs, funcs, k)
-      +e1_plus = {(%es0 : {Wa.Wasm.call.stepped(_, callers, frs => m => Wa.Wasm.call.go(fp, ts, fs, frs, m)) == Wa.Wasm.Call.done{rs, Wa.Wasm.Memory{p2, lim, [], B2}, n0} : Wa.Wasm.Call}; e0) :
-        {Wa.Wasm.call.plus(Wa.Wasm.call.go(fp, ts, fs, Con{callee, Con{caller, callers}}, Wa.Wasm.Memory{p1, l1, g1, B1})) == Wa.Wasm.Call.done{rs, Wa.Wasm.Memory{p2, lim, [], B2}, n0} : Wa.Wasm.Call}}
-      +e1_nil = {(%eg1 : {Wa.Wasm.call.plus(Wa.Wasm.call.go(fp, ts, fs, Con{callee, Con{caller, callers}}, Wa.Wasm.Memory{p1, l1, _, B1})) == Wa.Wasm.Call.done{rs, Wa.Wasm.Memory{p2, lim, [], B2}, n0} : Wa.Wasm.Call}; e1_plus) :
-        {Wa.Wasm.call.plus(Wa.Wasm.call.go(fp, ts, fs, Con{callee, Con{caller, callers}}, Wa.Wasm.Memory{p1, l1, [], B1})) == Wa.Wasm.Call.done{rs, Wa.Wasm.Memory{p2, lim, [], B2}, n0} : Wa.Wasm.Call}}
+      +e1_plus = {(%es0 : {Gr.Wasm.call.stepped(_, callers, frs => m => Gr.Wasm.call.go(fp, ts, fs, frs, m)) == Gr.Wasm.Call.done{rs, Wa.Wasm.Memory{p2, lim, [], B2}, n0} : Gr.Wasm.Call}; e0) :
+        {Gr.Wasm.call.plus(Gr.Wasm.call.go(fp, ts, fs, Con{callee, Con{caller, callers}}, Wa.Wasm.Memory{p1, l1, g1, B1})) == Gr.Wasm.Call.done{rs, Wa.Wasm.Memory{p2, lim, [], B2}, n0} : Gr.Wasm.Call}}
+      +e1_nil = {(%eg1 : {Gr.Wasm.call.plus(Gr.Wasm.call.go(fp, ts, fs, Con{callee, Con{caller, callers}}, Wa.Wasm.Memory{p1, l1, _, B1})) == Gr.Wasm.Call.done{rs, Wa.Wasm.Memory{p2, lim, [], B2}, n0} : Gr.Wasm.Call}; e1_plus) :
+        {Gr.Wasm.call.plus(Gr.Wasm.call.go(fp, ts, fs, Con{callee, Con{caller, callers}}, Wa.Wasm.Memory{p1, l1, [], B1})) == Gr.Wasm.Call.done{rs, Wa.Wasm.Memory{p2, lim, [], B2}, n0} : Gr.Wasm.Call}}
       +el1 = u.step.lim.call.eq(ts, fs, fr, p, lim, [], B, callee, caller, p1, l1, g1, B1, es0)
-      +e1_lim = {(%el1 : {Wa.Wasm.call.plus(Wa.Wasm.call.go(fp, ts, fs, Con{callee, Con{caller, callers}}, Wa.Wasm.Memory{p1, _, [], B1})) == Wa.Wasm.Call.done{rs, Wa.Wasm.Memory{p2, lim, [], B2}, n0} : Wa.Wasm.Call}; e1_nil) :
-        {Wa.Wasm.call.plus(Wa.Wasm.call.go(fp, ts, fs, Con{callee, Con{caller, callers}}, Wa.Wasm.Memory{p1, lim, [], B1})) == Wa.Wasm.Call.done{rs, Wa.Wasm.Memory{p2, lim, [], B2}, n0} : Wa.Wasm.Call}}
-      +e1 = u.call.plus.done(Wa.Wasm.call.go(fp, ts, fs, Con{callee, Con{caller, callers}}, Wa.Wasm.Memory{p1, lim, [], B1}), rs, Wa.Wasm.Memory{p2, lim, [], B2}, n0, e1_lim)
+      +e1_lim = {(%el1 : {Gr.Wasm.call.plus(Gr.Wasm.call.go(fp, ts, fs, Con{callee, Con{caller, callers}}, Wa.Wasm.Memory{p1, _, [], B1})) == Gr.Wasm.Call.done{rs, Wa.Wasm.Memory{p2, lim, [], B2}, n0} : Gr.Wasm.Call}; e1_nil) :
+        {Gr.Wasm.call.plus(Gr.Wasm.call.go(fp, ts, fs, Con{callee, Con{caller, callers}}, Wa.Wasm.Memory{p1, lim, [], B1})) == Gr.Wasm.Call.done{rs, Wa.Wasm.Memory{p2, lim, [], B2}, n0} : Gr.Wasm.Call}}
+      +e1 = u.call.plus.done(Gr.Wasm.call.go(fp, ts, fs, Con{callee, Con{caller, callers}}, Wa.Wasm.Memory{p1, lim, [], B1}), rs, Wa.Wasm.Memory{p2, lim, [], B2}, n0, e1_lim)
       +inv1 = {(%es0 : u.StepPres(ts, funcs, callers, _); u.full.step_inv(prog, regs, funcs, k, M, MD, B0, mok, fr, callers, Wa.Wasm.Memory{p, lim, [], B}, inv)) :
         u.FullInv(ts, funcs, Con{callee, Con{caller, callers}})}
       +lk0 = ih(Con{callee, Con{caller, callers}}, p1, lim, S.Drop(k0, gs), B1, u.pred(n0), inv1, e1)
@@ -4684,12 +4685,12 @@ def u.lockstep.go(+prog: Cr.Cir.Stmt, +regs: Nat, +funcs: List<&2, Cr.Cir.Func>,
   +rs: List<&2, U32>, +p2: U32, +B2: Wa.Wasm.Bytes, +n0: Nat,
   sy: u.StepSync(M.mod.with.ts(funcs), M.mod.with.fs(prog, regs, funcs, k), fr, p, lim, gs, B),
   inv: u.FullInv(M.mod.with.ts(funcs), funcs, Con{fr, callers}),
-  e0: {Wa.Wasm.call.go(1n+fp, M.mod.with.ts(funcs), M.mod.with.fs(prog, regs, funcs, k), Con{fr, callers}, Wa.Wasm.Memory{p, lim, [], B}) ==
-    Wa.Wasm.Call.done{rs, Wa.Wasm.Memory{p2, lim, [], B2}, n0} : Wa.Wasm.Call},
+  e0: {Gr.Wasm.call.go(1n+fp, M.mod.with.ts(funcs), M.mod.with.fs(prog, regs, funcs, k), Con{fr, callers}, Wa.Wasm.Memory{p, lim, [], B}) ==
+    Gr.Wasm.Call.done{rs, Wa.Wasm.Memory{p2, lim, [], B2}, n0} : Gr.Wasm.Call},
   ih: @frames1: List<&2, Wa.Wasm.Frame> -> @p1: U32 -> @lim1: U32 -> @gs1: List<&2, Bool> -> @B1: Wa.Wasm.Bytes -> @n1: Nat ->
     u.FullInv(M.mod.with.ts(funcs), funcs, frames1) ->
-    {Wa.Wasm.call.go(fp, M.mod.with.ts(funcs), M.mod.with.fs(prog, regs, funcs, k), frames1, Wa.Wasm.Memory{p1, lim1, [], B1}) ==
-      Wa.Wasm.Call.done{rs, Wa.Wasm.Memory{p2, lim1, [], B2}, n1} : Wa.Wasm.Call} ->
+    {Gr.Wasm.call.go(fp, M.mod.with.ts(funcs), M.mod.with.fs(prog, regs, funcs, k), frames1, Wa.Wasm.Memory{p1, lim1, [], B1}) ==
+      Gr.Wasm.Call.done{rs, Wa.Wasm.Memory{p2, lim1, [], B2}, n1} : Gr.Wasm.Call} ->
     u.Lock(u.Fuel(fp, List.length(&2, Wa.Wasm.Frame, frames1)), M.mod.with.ts(funcs), M.mod.with.fs(prog, regs, funcs, k), frames1, p1, lim1, gs1, B1, rs, p2, B2)) ->
   u.Lock(u.Fuel(1n+fp, 1n+List.length(&2, Wa.Wasm.Frame, callers)), M.mod.with.ts(funcs), M.mod.with.fs(prog, regs, funcs, k), Con{fr, callers}, p, lim, gs, B, rs, p2, B2):
   match sy:
@@ -4707,16 +4708,16 @@ def u.lockstep(+prog: Cr.Cir.Stmt, +regs: Nat, +funcs: List<&2, Cr.Cir.Func>, +k
   f: Nat, frames: List<&2, Wa.Wasm.Frame>, +p: U32, +lim: U32, +gs: List<&2, Bool>, +B: Wa.Wasm.Bytes,
   +rs: List<&2, U32>, +p2: U32, +B2: Wa.Wasm.Bytes, +n0: Nat,
   inv: u.FullInv(M.mod.with.ts(funcs), funcs, frames),
-  e0: {Wa.Wasm.call.go(f, M.mod.with.ts(funcs), M.mod.with.fs(prog, regs, funcs, k), frames, Wa.Wasm.Memory{p, lim, [], B}) ==
-    Wa.Wasm.Call.done{rs, Wa.Wasm.Memory{p2, lim, [], B2}, n0} : Wa.Wasm.Call}) ->
+  e0: {Gr.Wasm.call.go(f, M.mod.with.ts(funcs), M.mod.with.fs(prog, regs, funcs, k), frames, Wa.Wasm.Memory{p, lim, [], B}) ==
+    Gr.Wasm.Call.done{rs, Wa.Wasm.Memory{p2, lim, [], B2}, n0} : Gr.Wasm.Call}) ->
   u.Lock(u.Fuel(f, List.length(&2, Wa.Wasm.Frame, frames)), M.mod.with.ts(funcs), M.mod.with.fs(prog, regs, funcs, k), frames, p, lim, gs, B, rs, p2, B2):
   match f frames:
     case 0n _:
       Empty.absurd(u.Lock(u.Fuel(0n, List.length(&2, Wa.Wasm.Frame, frames)), M.mod.with.ts(funcs), M.mod.with.fs(prog, regs, funcs, k), frames, p, lim, gs, B, rs, p2, B2),
-        u.call.done.inj(Wa.Wasm.Call.not_done{}, rs, Wa.Wasm.Memory{p2, lim, [], B2}, n0, e0))
+        u.call.done.inj(Gr.Wasm.Call.not_done{}, rs, Wa.Wasm.Memory{p2, lim, [], B2}, n0, e0))
     case 1n+fp Nil{}:
       Empty.absurd(u.Lock(u.Fuel(1n+fp, 0n), M.mod.with.ts(funcs), M.mod.with.fs(prog, regs, funcs, k), Nil{}, p, lim, gs, B, rs, p2, B2),
-        u.call.done.inj(Wa.Wasm.Call.trap{Wa.Wasm.Memory{p, lim, [], B}}, rs, Wa.Wasm.Memory{p2, lim, [], B2}, n0, e0))
+        u.call.done.inj(Gr.Wasm.Call.trap{Wa.Wasm.Memory{p, lim, [], B}}, rs, Wa.Wasm.Memory{p2, lim, [], B2}, n0, e0))
     case 1n+(+fp) Con{+fr, +callers}:
       +ts = M.mod.with.ts(funcs)
       +fs = M.mod.with.fs(prog, regs, funcs, k)
@@ -4773,28 +4774,28 @@ def u.status.gs_irrel(z: Bool, o: Bool, t: Bool, +p: U32, +lim: U32, +g1: List<&
     case False{} False{} False{}: {==}
 
 # Generalized call dichotomy: if msteps reaches done{rs0, mm}, any fuel call.go is not_done or done{rs0, mm, j}
-def u.DICH(c: Wa.Wasm.Call, -rs0: List<&2, U32>, -mm: Wa.Wasm.Memory) -> Data:
-  S.OR({c == Wa.Wasm.Call.not_done{} : Wa.Wasm.Call}, S.EX(j => {c == Wa.Wasm.Call.done{rs0, mm, j} : Wa.Wasm.Call}))
+def u.DICH(c: Gr.Wasm.Call, -rs0: List<&2, U32>, -mm: Wa.Wasm.Memory) -> Data:
+  S.OR({c == Gr.Wasm.Call.not_done{} : Gr.Wasm.Call}, S.EX(j => {c == Gr.Wasm.Call.done{rs0, mm, j} : Gr.Wasm.Call}))
 
-def u.dich.plus(+c: Wa.Wasm.Call, -rs0: List<&2, U32>, -mm: Wa.Wasm.Memory, q: u.DICH(c, rs0, mm)) -> u.DICH(Wa.Wasm.call.plus(c), rs0, mm):
+def u.dich.plus(+c: Gr.Wasm.Call, -rs0: List<&2, U32>, -mm: Wa.Wasm.Memory, q: u.DICH(c, rs0, mm)) -> u.DICH(Gr.Wasm.call.plus(c), rs0, mm):
   match q:
-    case Inl{e}: Inl{Equal.cong(Wa.Wasm.Call, Wa.Wasm.Call, z => Wa.Wasm.call.plus(z), c, Wa.Wasm.Call.not_done{}, e)}
+    case Inl{e}: Inl{Equal.cong(Gr.Wasm.Call, Gr.Wasm.Call, z => Gr.Wasm.call.plus(z), c, Gr.Wasm.Call.not_done{}, e)}
     case Inr{r}:
       (+j, ec) = r
-      Inr{(1n+j, Equal.cong(Wa.Wasm.Call, Wa.Wasm.Call, z => Wa.Wasm.call.plus(z), c, Wa.Wasm.Call.done{rs0, mm, j}, ec))}
+      Inr{(1n+j, Equal.cong(Gr.Wasm.Call, Gr.Wasm.Call, z => Gr.Wasm.call.plus(z), c, Gr.Wasm.Call.done{rs0, mm, j}, ec))}
 
 def u.dich.done.of(-rs: List<&2, U32>, -m1: Wa.Wasm.Memory, -rs0: List<&2, U32>, -mm: Wa.Wasm.Memory,
   q: S.P2({rs == rs0 : List<&2, U32>}, {m1 == mm : Wa.Wasm.Memory})) ->
-  {Wa.Wasm.Call.done{rs, m1, 1n} == Wa.Wasm.Call.done{rs0, mm, 1n} : Wa.Wasm.Call}:
+  {Gr.Wasm.Call.done{rs, m1, 1n} == Gr.Wasm.Call.done{rs0, mm, 1n} : Gr.Wasm.Call}:
   (er, em) = q
-  %Equal.sym(List<&2, U32>, rs, rs0, er) : {Wa.Wasm.Call.done{_, m1, 1n} == Wa.Wasm.Call.done{rs0, mm, 1n} : Wa.Wasm.Call}
-  %Equal.sym(Wa.Wasm.Memory, m1, mm, em) : {Wa.Wasm.Call.done{rs0, _, 1n} == Wa.Wasm.Call.done{rs0, mm, 1n} : Wa.Wasm.Call}
+  %Equal.sym(List<&2, U32>, rs, rs0, er) : {Gr.Wasm.Call.done{_, m1, 1n} == Gr.Wasm.Call.done{rs0, mm, 1n} : Gr.Wasm.Call}
+  %Equal.sym(Wa.Wasm.Memory, m1, mm, em) : {Gr.Wasm.Call.done{rs0, _, 1n} == Gr.Wasm.Call.done{rs0, mm, 1n} : Gr.Wasm.Call}
   {==}
 
 def u.dich.done(+N0: Nat, +ts: List<&2, Wa.Wasm.Type>, +fns: List<&2, Wa.Wasm.Func>, -rs: List<&2, U32>, -m1: Wa.Wasm.Memory,
   -rs0: List<&2, U32>, -mm: Wa.Wasm.Memory,
   e: {S.msteps(N0, ts, fns, S.MStep.done{rs, m1}) == S.MStep.done{rs0, mm} : S.MStep}) ->
-  {Wa.Wasm.Call.done{rs, m1, 1n} == Wa.Wasm.Call.done{rs0, mm, 1n} : Wa.Wasm.Call}:
+  {Gr.Wasm.Call.done{rs, m1, 1n} == Gr.Wasm.Call.done{rs0, mm, 1n} : Gr.Wasm.Call}:
   u.dich.done.of(rs, m1, rs0, mm, S.gd.done(rs, m1, rs0, mm, Equal.trans(S.MStep, S.MStep.done{rs, m1}, S.msteps(N0, ts, fns, S.MStep.done{rs, m1}), S.MStep.done{rs0, mm},
     Equal.sym(S.MStep, S.msteps(N0, ts, fns, S.MStep.done{rs, m1}), S.MStep.done{rs, m1}, S.steps.done(N0, ts, fns, rs, m1)), e)))
 
@@ -4807,36 +4808,36 @@ def u.dich.trap(+N0: Nat, +ts: List<&2, Wa.Wasm.Type>, +fns: List<&2, Wa.Wasm.Fu
 def u.dich.ret(+F1: Nat, +N1: Nat, +ts: List<&2, Wa.Wasm.Type>, +fns: List<&2, Wa.Wasm.Func>, +rs: List<&2, U32>, callers: List<&2, Wa.Wasm.Frame>,
   +m1: Wa.Wasm.Memory, -rs0: List<&2, U32>, -mm: Wa.Wasm.Memory, e: {S.msteps(N1, ts, fns, S.mstep.ret(rs, callers, m1)) == S.MStep.done{rs0, mm} : S.MStep},
   ih: @fs2: List<&2, Wa.Wasm.Frame> -> @m2: Wa.Wasm.Memory -> {S.msteps(N1, ts, fns, S.MStep.next{fs2, m2}) == S.MStep.done{rs0, mm} : S.MStep} ->
-    u.DICH(Wa.Wasm.call.go(F1, ts, fns, fs2, m2), rs0, mm)) ->
-  u.DICH(Wa.Wasm.call.return(rs, callers, m1, fs2 => m2 => Wa.Wasm.call.go(F1, ts, fns, fs2, m2)), rs0, mm):
+    u.DICH(Gr.Wasm.call.go(F1, ts, fns, fs2, m2), rs0, mm)) ->
+  u.DICH(Gr.Wasm.call.return(rs, callers, m1, fs2 => m2 => Gr.Wasm.call.go(F1, ts, fns, fs2, m2)), rs0, mm):
   match callers:
     case Nil{}: Inr{(1n, u.dich.done(N1, ts, fns, rs, m1, rs0, mm, e))}
     case Con{Wa.Wasm.Frame{+code, +ls, +res, +stk, +loc}, +rest}:
-      u.dich.plus(Wa.Wasm.call.go(F1, ts, fns, Con{Wa.Wasm.Frame{code, ls, res, List.append(&2, U32, List.reverse(&2, U32, rs), stk), loc}, rest}, m1), rs0, mm,
+      u.dich.plus(Gr.Wasm.call.go(F1, ts, fns, Con{Wa.Wasm.Frame{code, ls, res, List.append(&2, U32, List.reverse(&2, U32, rs), stk), loc}, rest}, m1), rs0, mm,
         ih(Con{Wa.Wasm.Frame{code, ls, res, List.append(&2, U32, List.reverse(&2, U32, rs), stk), loc}, rest}, m1, e))
 
 def u.dich.stepped(+F1: Nat, +N1: Nat, +ts: List<&2, Wa.Wasm.Type>, +fns: List<&2, Wa.Wasm.Func>, s: Wa.Wasm.Step, +callers: List<&2, Wa.Wasm.Frame>,
   -rs0: List<&2, U32>, -mm: Wa.Wasm.Memory, e: {S.msteps(N1, ts, fns, S.mstep.of(s, callers)) == S.MStep.done{rs0, mm} : S.MStep},
   ih: @fs2: List<&2, Wa.Wasm.Frame> -> @m2: Wa.Wasm.Memory -> {S.msteps(N1, ts, fns, S.MStep.next{fs2, m2}) == S.MStep.done{rs0, mm} : S.MStep} ->
-    u.DICH(Wa.Wasm.call.go(F1, ts, fns, fs2, m2), rs0, mm)) ->
-  u.DICH(Wa.Wasm.call.stepped(s, callers, fs2 => m2 => Wa.Wasm.call.go(F1, ts, fns, fs2, m2)), rs0, mm):
+    u.DICH(Gr.Wasm.call.go(F1, ts, fns, fs2, m2), rs0, mm)) ->
+  u.DICH(Gr.Wasm.call.stepped(s, callers, fs2 => m2 => Gr.Wasm.call.go(F1, ts, fns, fs2, m2)), rs0, mm):
   match s:
-    case Wa.Wasm.Step.next{+g, +m1}: u.dich.plus(Wa.Wasm.call.go(F1, ts, fns, Con{g, callers}, m1), rs0, mm, ih(Con{g, callers}, m1, e))
-    case Wa.Wasm.Step.call{+callee, +caller, +m1}: u.dich.plus(Wa.Wasm.call.go(F1, ts, fns, Con{callee, Con{caller, callers}}, m1), rs0, mm, ih(Con{callee, Con{caller, callers}}, m1, e))
+    case Wa.Wasm.Step.next{+g, +m1}: u.dich.plus(Gr.Wasm.call.go(F1, ts, fns, Con{g, callers}, m1), rs0, mm, ih(Con{g, callers}, m1, e))
+    case Wa.Wasm.Step.call{+callee, +caller, +m1}: u.dich.plus(Gr.Wasm.call.go(F1, ts, fns, Con{callee, Con{caller, callers}}, m1), rs0, mm, ih(Con{callee, Con{caller, callers}}, m1, e))
     case Wa.Wasm.Step.done{+rs, +m1}: u.dich.ret(F1, N1, ts, fns, rs, callers, m1, rs0, mm, e, ih)
-    case Wa.Wasm.Step.trap{+m1}: Empty.absurd(u.DICH(Wa.Wasm.Call.trap{m1}, rs0, mm), u.dich.trap(N1, ts, fns, m1, rs0, mm, e))
+    case Wa.Wasm.Step.trap{+m1}: Empty.absurd(u.DICH(Gr.Wasm.Call.trap{m1}, rs0, mm), u.dich.trap(N1, ts, fns, m1, rs0, mm, e))
 
 def u.call.dich(+F: Nat, +N0: Nat, +ts: List<&2, Wa.Wasm.Type>, +fns: List<&2, Wa.Wasm.Func>, +fs: List<&2, Wa.Wasm.Frame>, +m: Wa.Wasm.Memory,
   -rs0: List<&2, U32>, -mm: Wa.Wasm.Memory, e: {S.msteps(N0, ts, fns, S.MStep.next{fs, m}) == S.MStep.done{rs0, mm} : S.MStep}) ->
-  u.DICH(Wa.Wasm.call.go(F, ts, fns, fs, m), rs0, mm):
+  u.DICH(Gr.Wasm.call.go(F, ts, fns, fs, m), rs0, mm):
   match F:
     case 0n: Inl{{==}}
     case 1n+(+F1):
       match N0:
-        case 0n: Empty.absurd(u.DICH(Wa.Wasm.call.go(1n+F1, ts, fns, fs, m), rs0, mm), S.next.not_done(fs, m, rs0, mm, e))
+        case 0n: Empty.absurd(u.DICH(Gr.Wasm.call.go(1n+F1, ts, fns, fs, m), rs0, mm), S.next.not_done(fs, m, rs0, mm, e))
         case 1n+(+N1):
           match fs:
-            case Nil{}: Empty.absurd(u.DICH(Wa.Wasm.Call.trap{m}, rs0, mm), S.trap.not_done(m, rs0, mm, e))
+            case Nil{}: Empty.absurd(u.DICH(Gr.Wasm.Call.trap{m}, rs0, mm), S.trap.not_done(m, rs0, mm, e))
             case Con{+f, +callers}:
               u.dich.stepped(F1, N1, ts, fns, Wa.Wasm.step(ts, fns, f, m), callers, rs0, mm, e,
                 fs2 => m2 => e2 => u.call.dich(F1, N1, ts, fns, fs2, m2, rs0, mm, e2))
@@ -4848,27 +4849,27 @@ def u.call.go.lim_nil.done(+ts: List<&2, Wa.Wasm.Type>, +fs: List<&2, Wa.Wasm.Fu
   +rs1: List<&2, U32>, +p1: U32, +l1: U32, +g1: List<&2, Bool>, +B1: Wa.Wasm.Bytes,
   +es0: {Wa.Wasm.step(ts, fs, fr, Wa.Wasm.Memory{p, lim, [], B}) == Wa.Wasm.Step.done{rs1, Wa.Wasm.Memory{p1, l1, g1, B1}} : Wa.Wasm.Step},
   eg1: {g1 == [] : List<&2, Bool>},
-  e0: {Wa.Wasm.call.return(rs1, callers, Wa.Wasm.Memory{p1, l1, g1, B1}, frs => m => Wa.Wasm.call.go(fp, ts, fs, frs, m)) ==
-    Wa.Wasm.Call.done{rs, Wa.Wasm.Memory{p2, l2, g2, B2}, n0} : Wa.Wasm.Call},
+  e0: {Gr.Wasm.call.return(rs1, callers, Wa.Wasm.Memory{p1, l1, g1, B1}, frs => m => Gr.Wasm.call.go(fp, ts, fs, frs, m)) ==
+    Gr.Wasm.Call.done{rs, Wa.Wasm.Memory{p2, l2, g2, B2}, n0} : Gr.Wasm.Call},
   ih: @frames1: List<&2, Wa.Wasm.Frame> -> @p1: U32 -> @lim1: U32 -> @B1: Wa.Wasm.Bytes -> @n1: Nat ->
-    {Wa.Wasm.call.go(fp, ts, fs, frames1, Wa.Wasm.Memory{p1, lim1, [], B1}) ==
-      Wa.Wasm.Call.done{rs, Wa.Wasm.Memory{p2, l2, g2, B2}, n1} : Wa.Wasm.Call} ->
+    {Gr.Wasm.call.go(fp, ts, fs, frames1, Wa.Wasm.Memory{p1, lim1, [], B1}) ==
+      Gr.Wasm.Call.done{rs, Wa.Wasm.Memory{p2, l2, g2, B2}, n1} : Gr.Wasm.Call} ->
     S.P2({l2 == lim1 : U32}, {g2 == [] : List<&2, Bool>})) ->
   S.P2({l2 == lim : U32}, {g2 == [] : List<&2, Bool>}):
   match callers:
     case Nil{}:
       +el1 = u.step.lim.done(ts, fs, fr, p, lim, [], B, rs1, p1, l1, g1, B1, es0)
-      +em = Equal.cong(Wa.Wasm.Call, Wa.Wasm.Memory, z => u.done.mem(z), Wa.Wasm.Call.done{rs1, Wa.Wasm.Memory{p1, l1, g1, B1}, 1n}, Wa.Wasm.Call.done{rs, Wa.Wasm.Memory{p2, l2, g2, B2}, n0}, e0)
+      +em = Equal.cong(Gr.Wasm.Call, Wa.Wasm.Memory, z => u.done.mem(z), Gr.Wasm.Call.done{rs1, Wa.Wasm.Memory{p1, l1, g1, B1}, 1n}, Gr.Wasm.Call.done{rs, Wa.Wasm.Memory{p2, l2, g2, B2}, n0}, e0)
       (Equal.trans(U32, l2, l1, lim, Equal.sym(U32, l1, l2, Equal.cong(Wa.Wasm.Memory, U32, z => u.mem.lim(z), Wa.Wasm.Memory{p1, l1, g1, B1}, Wa.Wasm.Memory{p2, l2, g2, B2}, em)), el1),
        Equal.trans(List<&2, Bool>, g2, g1, [], Equal.sym(List<&2, Bool>, g1, g2, Equal.cong(Wa.Wasm.Memory, List<&2, Bool>, z => u.mem.gs(z), Wa.Wasm.Memory{p1, l1, g1, B1}, Wa.Wasm.Memory{p2, l2, g2, B2}, em)), eg1))
     case Con{Wa.Wasm.Frame{+cc, +cl, +cr, +cs, +clo}, +crest}:
       +el1 = u.step.lim.done(ts, fs, fr, p, lim, [], B, rs1, p1, l1, g1, B1, es0)
       +cfr2 = {Wa.Wasm.Frame{cc, cl, cr, List.append(&2, U32, List.reverse(&2, U32, rs1), cs), clo} : Wa.Wasm.Frame}
-      +e1_nil = {(%eg1 : {Wa.Wasm.call.plus(Wa.Wasm.call.go(fp, ts, fs, Con{cfr2, crest}, Wa.Wasm.Memory{p1, l1, _, B1})) == Wa.Wasm.Call.done{rs, Wa.Wasm.Memory{p2, l2, g2, B2}, n0} : Wa.Wasm.Call}; e0) :
-        {Wa.Wasm.call.plus(Wa.Wasm.call.go(fp, ts, fs, Con{cfr2, crest}, Wa.Wasm.Memory{p1, l1, [], B1})) == Wa.Wasm.Call.done{rs, Wa.Wasm.Memory{p2, l2, g2, B2}, n0} : Wa.Wasm.Call}}
-      +e1_lim = {(%el1 : {Wa.Wasm.call.plus(Wa.Wasm.call.go(fp, ts, fs, Con{cfr2, crest}, Wa.Wasm.Memory{p1, _, [], B1})) == Wa.Wasm.Call.done{rs, Wa.Wasm.Memory{p2, l2, g2, B2}, n0} : Wa.Wasm.Call}; e1_nil) :
-        {Wa.Wasm.call.plus(Wa.Wasm.call.go(fp, ts, fs, Con{cfr2, crest}, Wa.Wasm.Memory{p1, lim, [], B1})) == Wa.Wasm.Call.done{rs, Wa.Wasm.Memory{p2, l2, g2, B2}, n0} : Wa.Wasm.Call}}
-      ih(Con{cfr2, crest}, p1, lim, B1, u.pred(n0), u.call.plus.done(Wa.Wasm.call.go(fp, ts, fs, Con{cfr2, crest}, Wa.Wasm.Memory{p1, lim, [], B1}), rs, Wa.Wasm.Memory{p2, l2, g2, B2}, n0, e1_lim))
+      +e1_nil = {(%eg1 : {Gr.Wasm.call.plus(Gr.Wasm.call.go(fp, ts, fs, Con{cfr2, crest}, Wa.Wasm.Memory{p1, l1, _, B1})) == Gr.Wasm.Call.done{rs, Wa.Wasm.Memory{p2, l2, g2, B2}, n0} : Gr.Wasm.Call}; e0) :
+        {Gr.Wasm.call.plus(Gr.Wasm.call.go(fp, ts, fs, Con{cfr2, crest}, Wa.Wasm.Memory{p1, l1, [], B1})) == Gr.Wasm.Call.done{rs, Wa.Wasm.Memory{p2, l2, g2, B2}, n0} : Gr.Wasm.Call}}
+      +e1_lim = {(%el1 : {Gr.Wasm.call.plus(Gr.Wasm.call.go(fp, ts, fs, Con{cfr2, crest}, Wa.Wasm.Memory{p1, _, [], B1})) == Gr.Wasm.Call.done{rs, Wa.Wasm.Memory{p2, l2, g2, B2}, n0} : Gr.Wasm.Call}; e1_nil) :
+        {Gr.Wasm.call.plus(Gr.Wasm.call.go(fp, ts, fs, Con{cfr2, crest}, Wa.Wasm.Memory{p1, lim, [], B1})) == Gr.Wasm.Call.done{rs, Wa.Wasm.Memory{p2, l2, g2, B2}, n0} : Gr.Wasm.Call}}
+      ih(Con{cfr2, crest}, p1, lim, B1, u.pred(n0), u.call.plus.done(Gr.Wasm.call.go(fp, ts, fs, Con{cfr2, crest}, Wa.Wasm.Memory{p1, lim, [], B1}), rs, Wa.Wasm.Memory{p2, l2, g2, B2}, n0, e1_lim))
 
 def u.call.go.lim_nil.step(+ts: List<&2, Wa.Wasm.Type>, +fs: List<&2, Wa.Wasm.Func>, +fp: Nat,
   +fr: Wa.Wasm.Frame, +callers: List<&2, Wa.Wasm.Frame>, +p: U32, +lim: U32, +B: Wa.Wasm.Bytes,
@@ -4876,33 +4877,33 @@ def u.call.go.lim_nil.step(+ts: List<&2, Wa.Wasm.Type>, +fs: List<&2, Wa.Wasm.Fu
   s0: Wa.Wasm.Step,
   +es0: {Wa.Wasm.step(ts, fs, fr, Wa.Wasm.Memory{p, lim, [], B}) == s0 : Wa.Wasm.Step},
   hsync: u.SyncOf(s0, Wa.Wasm.step(ts, fs, fr, Wa.Wasm.Memory{p, lim, [], B}), []),
-  e0: {Wa.Wasm.call.stepped(s0, callers, frs => m => Wa.Wasm.call.go(fp, ts, fs, frs, m)) ==
-    Wa.Wasm.Call.done{rs, Wa.Wasm.Memory{p2, l2, g2, B2}, n0} : Wa.Wasm.Call},
+  e0: {Gr.Wasm.call.stepped(s0, callers, frs => m => Gr.Wasm.call.go(fp, ts, fs, frs, m)) ==
+    Gr.Wasm.Call.done{rs, Wa.Wasm.Memory{p2, l2, g2, B2}, n0} : Gr.Wasm.Call},
   ih: @frames1: List<&2, Wa.Wasm.Frame> -> @p1: U32 -> @lim1: U32 -> @B1: Wa.Wasm.Bytes -> @n1: Nat ->
-    {Wa.Wasm.call.go(fp, ts, fs, frames1, Wa.Wasm.Memory{p1, lim1, [], B1}) ==
-      Wa.Wasm.Call.done{rs, Wa.Wasm.Memory{p2, l2, g2, B2}, n1} : Wa.Wasm.Call} ->
+    {Gr.Wasm.call.go(fp, ts, fs, frames1, Wa.Wasm.Memory{p1, lim1, [], B1}) ==
+      Gr.Wasm.Call.done{rs, Wa.Wasm.Memory{p2, l2, g2, B2}, n1} : Gr.Wasm.Call} ->
     S.P2({l2 == lim1 : U32}, {g2 == [] : List<&2, Bool>})) ->
   S.P2({l2 == lim : U32}, {g2 == [] : List<&2, Bool>}):
   match s0:
     case Wa.Wasm.Step.trap{m1}:
       Empty.absurd(S.P2({l2 == lim : U32}, {g2 == [] : List<&2, Bool>}),
-        u.call.done.inj(Wa.Wasm.Call.trap{m1}, rs, Wa.Wasm.Memory{p2, l2, g2, B2}, n0, e0))
+        u.call.done.inj(Gr.Wasm.Call.trap{m1}, rs, Wa.Wasm.Memory{p2, l2, g2, B2}, n0, e0))
     case Wa.Wasm.Step.next{+f1, Wa.Wasm.Memory{+p1, +l1, +g1, +B1}}:
       (eg1, _) = hsync
       +el1 = u.step.lim.next(ts, fs, fr, p, lim, [], B, f1, p1, l1, g1, B1, es0)
-      +e1_nil = {(%eg1 : {Wa.Wasm.call.plus(Wa.Wasm.call.go(fp, ts, fs, Con{f1, callers}, Wa.Wasm.Memory{p1, l1, _, B1})) == Wa.Wasm.Call.done{rs, Wa.Wasm.Memory{p2, l2, g2, B2}, n0} : Wa.Wasm.Call}; e0) :
-        {Wa.Wasm.call.plus(Wa.Wasm.call.go(fp, ts, fs, Con{f1, callers}, Wa.Wasm.Memory{p1, l1, [], B1})) == Wa.Wasm.Call.done{rs, Wa.Wasm.Memory{p2, l2, g2, B2}, n0} : Wa.Wasm.Call}}
-      +e1_lim = {(%el1 : {Wa.Wasm.call.plus(Wa.Wasm.call.go(fp, ts, fs, Con{f1, callers}, Wa.Wasm.Memory{p1, _, [], B1})) == Wa.Wasm.Call.done{rs, Wa.Wasm.Memory{p2, l2, g2, B2}, n0} : Wa.Wasm.Call}; e1_nil) :
-        {Wa.Wasm.call.plus(Wa.Wasm.call.go(fp, ts, fs, Con{f1, callers}, Wa.Wasm.Memory{p1, lim, [], B1})) == Wa.Wasm.Call.done{rs, Wa.Wasm.Memory{p2, l2, g2, B2}, n0} : Wa.Wasm.Call}}
-      ih(Con{f1, callers}, p1, lim, B1, u.pred(n0), u.call.plus.done(Wa.Wasm.call.go(fp, ts, fs, Con{f1, callers}, Wa.Wasm.Memory{p1, lim, [], B1}), rs, Wa.Wasm.Memory{p2, l2, g2, B2}, n0, e1_lim))
+      +e1_nil = {(%eg1 : {Gr.Wasm.call.plus(Gr.Wasm.call.go(fp, ts, fs, Con{f1, callers}, Wa.Wasm.Memory{p1, l1, _, B1})) == Gr.Wasm.Call.done{rs, Wa.Wasm.Memory{p2, l2, g2, B2}, n0} : Gr.Wasm.Call}; e0) :
+        {Gr.Wasm.call.plus(Gr.Wasm.call.go(fp, ts, fs, Con{f1, callers}, Wa.Wasm.Memory{p1, l1, [], B1})) == Gr.Wasm.Call.done{rs, Wa.Wasm.Memory{p2, l2, g2, B2}, n0} : Gr.Wasm.Call}}
+      +e1_lim = {(%el1 : {Gr.Wasm.call.plus(Gr.Wasm.call.go(fp, ts, fs, Con{f1, callers}, Wa.Wasm.Memory{p1, _, [], B1})) == Gr.Wasm.Call.done{rs, Wa.Wasm.Memory{p2, l2, g2, B2}, n0} : Gr.Wasm.Call}; e1_nil) :
+        {Gr.Wasm.call.plus(Gr.Wasm.call.go(fp, ts, fs, Con{f1, callers}, Wa.Wasm.Memory{p1, lim, [], B1})) == Gr.Wasm.Call.done{rs, Wa.Wasm.Memory{p2, l2, g2, B2}, n0} : Gr.Wasm.Call}}
+      ih(Con{f1, callers}, p1, lim, B1, u.pred(n0), u.call.plus.done(Gr.Wasm.call.go(fp, ts, fs, Con{f1, callers}, Wa.Wasm.Memory{p1, lim, [], B1}), rs, Wa.Wasm.Memory{p2, l2, g2, B2}, n0, e1_lim))
     case Wa.Wasm.Step.call{+callee, +caller, Wa.Wasm.Memory{+p1, +l1, +g1, +B1}}:
       (eg1, _) = hsync
       +el1 = u.step.lim.call.eq(ts, fs, fr, p, lim, [], B, callee, caller, p1, l1, g1, B1, es0)
-      +e1_nil = {(%eg1 : {Wa.Wasm.call.plus(Wa.Wasm.call.go(fp, ts, fs, Con{callee, Con{caller, callers}}, Wa.Wasm.Memory{p1, l1, _, B1})) == Wa.Wasm.Call.done{rs, Wa.Wasm.Memory{p2, l2, g2, B2}, n0} : Wa.Wasm.Call}; e0) :
-        {Wa.Wasm.call.plus(Wa.Wasm.call.go(fp, ts, fs, Con{callee, Con{caller, callers}}, Wa.Wasm.Memory{p1, l1, [], B1})) == Wa.Wasm.Call.done{rs, Wa.Wasm.Memory{p2, l2, g2, B2}, n0} : Wa.Wasm.Call}}
-      +e1_lim = {(%el1 : {Wa.Wasm.call.plus(Wa.Wasm.call.go(fp, ts, fs, Con{callee, Con{caller, callers}}, Wa.Wasm.Memory{p1, _, [], B1})) == Wa.Wasm.Call.done{rs, Wa.Wasm.Memory{p2, l2, g2, B2}, n0} : Wa.Wasm.Call}; e1_nil) :
-        {Wa.Wasm.call.plus(Wa.Wasm.call.go(fp, ts, fs, Con{callee, Con{caller, callers}}, Wa.Wasm.Memory{p1, lim, [], B1})) == Wa.Wasm.Call.done{rs, Wa.Wasm.Memory{p2, l2, g2, B2}, n0} : Wa.Wasm.Call}}
-      ih(Con{callee, Con{caller, callers}}, p1, lim, B1, u.pred(n0), u.call.plus.done(Wa.Wasm.call.go(fp, ts, fs, Con{callee, Con{caller, callers}}, Wa.Wasm.Memory{p1, lim, [], B1}), rs, Wa.Wasm.Memory{p2, l2, g2, B2}, n0, e1_lim))
+      +e1_nil = {(%eg1 : {Gr.Wasm.call.plus(Gr.Wasm.call.go(fp, ts, fs, Con{callee, Con{caller, callers}}, Wa.Wasm.Memory{p1, l1, _, B1})) == Gr.Wasm.Call.done{rs, Wa.Wasm.Memory{p2, l2, g2, B2}, n0} : Gr.Wasm.Call}; e0) :
+        {Gr.Wasm.call.plus(Gr.Wasm.call.go(fp, ts, fs, Con{callee, Con{caller, callers}}, Wa.Wasm.Memory{p1, l1, [], B1})) == Gr.Wasm.Call.done{rs, Wa.Wasm.Memory{p2, l2, g2, B2}, n0} : Gr.Wasm.Call}}
+      +e1_lim = {(%el1 : {Gr.Wasm.call.plus(Gr.Wasm.call.go(fp, ts, fs, Con{callee, Con{caller, callers}}, Wa.Wasm.Memory{p1, _, [], B1})) == Gr.Wasm.Call.done{rs, Wa.Wasm.Memory{p2, l2, g2, B2}, n0} : Gr.Wasm.Call}; e1_nil) :
+        {Gr.Wasm.call.plus(Gr.Wasm.call.go(fp, ts, fs, Con{callee, Con{caller, callers}}, Wa.Wasm.Memory{p1, lim, [], B1})) == Gr.Wasm.Call.done{rs, Wa.Wasm.Memory{p2, l2, g2, B2}, n0} : Gr.Wasm.Call}}
+      ih(Con{callee, Con{caller, callers}}, p1, lim, B1, u.pred(n0), u.call.plus.done(Gr.Wasm.call.go(fp, ts, fs, Con{callee, Con{caller, callers}}, Wa.Wasm.Memory{p1, lim, [], B1}), rs, Wa.Wasm.Memory{p2, l2, g2, B2}, n0, e1_lim))
     case Wa.Wasm.Step.done{+rs1, Wa.Wasm.Memory{+p1, +l1, +g1, +B1}}:
       (eg1, _) = hsync
       u.call.go.lim_nil.done(ts, fs, fp, fr, callers, p, lim, B, rs, p2, l2, g2, B2, n0, rs1, p1, l1, g1, B1, es0, eg1, e0, ih)
@@ -4911,11 +4912,11 @@ def u.call.go.lim_nil.sy(+ts: List<&2, Wa.Wasm.Type>, +fs: List<&2, Wa.Wasm.Func
   +fr: Wa.Wasm.Frame, +callers: List<&2, Wa.Wasm.Frame>, +p: U32, +lim: U32, +B: Wa.Wasm.Bytes,
   +rs: List<&2, U32>, +p2: U32, +l2: U32, +g2: List<&2, Bool>, +B2: Wa.Wasm.Bytes, +n0: Nat,
   sy: u.StepSync(ts, fs, fr, p, lim, [], B),
-  e0: {Wa.Wasm.call.go(1n+fp, ts, fs, Con{fr, callers}, Wa.Wasm.Memory{p, lim, [], B}) ==
-    Wa.Wasm.Call.done{rs, Wa.Wasm.Memory{p2, l2, g2, B2}, n0} : Wa.Wasm.Call},
+  e0: {Gr.Wasm.call.go(1n+fp, ts, fs, Con{fr, callers}, Wa.Wasm.Memory{p, lim, [], B}) ==
+    Gr.Wasm.Call.done{rs, Wa.Wasm.Memory{p2, l2, g2, B2}, n0} : Gr.Wasm.Call},
   ih: @frames1: List<&2, Wa.Wasm.Frame> -> @p1: U32 -> @lim1: U32 -> @B1: Wa.Wasm.Bytes -> @n1: Nat ->
-    {Wa.Wasm.call.go(fp, ts, fs, frames1, Wa.Wasm.Memory{p1, lim1, [], B1}) ==
-      Wa.Wasm.Call.done{rs, Wa.Wasm.Memory{p2, l2, g2, B2}, n1} : Wa.Wasm.Call} ->
+    {Gr.Wasm.call.go(fp, ts, fs, frames1, Wa.Wasm.Memory{p1, lim1, [], B1}) ==
+      Gr.Wasm.Call.done{rs, Wa.Wasm.Memory{p2, l2, g2, B2}, n1} : Gr.Wasm.Call} ->
     S.P2({l2 == lim1 : U32}, {g2 == [] : List<&2, Bool>})) ->
   S.P2({l2 == lim : U32}, {g2 == [] : List<&2, Bool>}):
   match sy:
@@ -4940,16 +4941,16 @@ def u.call.go.lim_nil.sy(+ts: List<&2, Wa.Wasm.Type>, +fs: List<&2, Wa.Wasm.Func
 def u.call.go.lim_nil(+ts: List<&2, Wa.Wasm.Type>, +fs: List<&2, Wa.Wasm.Func>,
   f: Nat, frames: List<&2, Wa.Wasm.Frame>, +p: U32, +lim: U32, +B: Wa.Wasm.Bytes,
   +rs: List<&2, U32>, +p2: U32, +l2: U32, +g2: List<&2, Bool>, +B2: Wa.Wasm.Bytes, +n0: Nat,
-  e0: {Wa.Wasm.call.go(f, ts, fs, frames, Wa.Wasm.Memory{p, lim, [], B}) ==
-    Wa.Wasm.Call.done{rs, Wa.Wasm.Memory{p2, l2, g2, B2}, n0} : Wa.Wasm.Call}) ->
+  e0: {Gr.Wasm.call.go(f, ts, fs, frames, Wa.Wasm.Memory{p, lim, [], B}) ==
+    Gr.Wasm.Call.done{rs, Wa.Wasm.Memory{p2, l2, g2, B2}, n0} : Gr.Wasm.Call}) ->
   S.P2({l2 == lim : U32}, {g2 == [] : List<&2, Bool>}):
   match f frames:
     case 0n _:
       Empty.absurd(S.P2({l2 == lim : U32}, {g2 == [] : List<&2, Bool>}),
-        u.call.done.inj(Wa.Wasm.Call.not_done{}, rs, Wa.Wasm.Memory{p2, l2, g2, B2}, n0, e0))
+        u.call.done.inj(Gr.Wasm.Call.not_done{}, rs, Wa.Wasm.Memory{p2, l2, g2, B2}, n0, e0))
     case 1n+fp Nil{}:
       Empty.absurd(S.P2({l2 == lim : U32}, {g2 == [] : List<&2, Bool>}),
-        u.call.done.inj(Wa.Wasm.Call.trap{Wa.Wasm.Memory{p, lim, [], B}}, rs, Wa.Wasm.Memory{p2, l2, g2, B2}, n0, e0))
+        u.call.done.inj(Gr.Wasm.Call.trap{Wa.Wasm.Memory{p, lim, [], B}}, rs, Wa.Wasm.Memory{p2, l2, g2, B2}, n0, e0))
     case 1n+(+fp) Con{+fr, +callers}:
       u.call.go.lim_nil.sy(ts, fs, fp, fr, callers, p, lim, B, rs, p2, l2, g2, B2, n0,
         u.step.sync(ts, fs, fr, p, lim, [], B), e0,
@@ -4960,18 +4961,18 @@ def u.host.run_body.done(+X: Wa.Wasm.Module, +ts: List<&2, Wa.Wasm.Type>, +fs: L
   +fr: Wa.Wasm.Frame, +p1: U32, +lim: U32, +gs: List<&2, Bool>, +k0: Nat, +B1: Wa.Wasm.Bytes,
   rs: List<&2, U32>, +p2: U32, +B2: Wa.Wasm.Bytes, +n0: Nat, +x: Wa.Wasm.Outcome, +F1: Nat, +kd: Nat, +n1: Nat,
   hx: u.is_ro(x),
-  ex: {Wa.Wasm.run.ran(Wa.Wasm.invoked(Wa.Wasm.Call.done{rs, Wa.Wasm.Memory{p2, lim, [], B2}, n0}, X)) == x : Wa.Wasm.Outcome},
-  ec: {Wa.Wasm.call.go(F1, ts, fs, [fr], Wa.Wasm.Memory{p1, lim, S.Drop(k0, gs), B1}) ==
-    Wa.Wasm.Call.done{rs, Wa.Wasm.Memory{p2, lim, S.Drop(kd, S.Drop(k0, gs)), B2}, n1} : Wa.Wasm.Call}) ->
-  u.HO(x, gs, Wa.Wasm.run.ran(Wa.Wasm.invoked(Wa.Wasm.call.go(F1, ts, fs, [fr], Wa.Wasm.Memory{p1, lim, S.Drop(k0, gs), B1}), X))):
+  ex: {Gr.Wasm.run.ran(Gr.Wasm.invoked(Gr.Wasm.Call.done{rs, Wa.Wasm.Memory{p2, lim, [], B2}, n0}, X)) == x : Wa.Wasm.Outcome},
+  ec: {Gr.Wasm.call.go(F1, ts, fs, [fr], Wa.Wasm.Memory{p1, lim, S.Drop(k0, gs), B1}) ==
+    Gr.Wasm.Call.done{rs, Wa.Wasm.Memory{p2, lim, S.Drop(kd, S.Drop(k0, gs)), B2}, n1} : Gr.Wasm.Call}) ->
+  u.HO(x, gs, Gr.Wasm.run.ran(Gr.Wasm.invoked(Gr.Wasm.call.go(F1, ts, fs, [fr], Wa.Wasm.Memory{p1, lim, S.Drop(k0, gs), B1}), X))):
   match rs:
     case Nil{}:
-      Empty.absurd(u.HO(x, gs, Wa.Wasm.run.ran(Wa.Wasm.invoked(Wa.Wasm.call.go(F1, ts, fs, [fr], Wa.Wasm.Memory{p1, lim, S.Drop(k0, gs), B1}), X))),
+      Empty.absurd(u.HO(x, gs, Gr.Wasm.run.ran(Gr.Wasm.invoked(Gr.Wasm.call.go(F1, ts, fs, [fr], Wa.Wasm.Memory{p1, lim, S.Drop(k0, gs), B1}), X))),
         u.ro.bad(x, Wa.Wasm.Outcome.trap{}, hx, z => z, ex))
     case Con{+s, +rs_t}:
-      Inl{(%Equal.sym(Wa.Wasm.Call, Wa.Wasm.call.go(F1, ts, fs, [fr], Wa.Wasm.Memory{p1, lim, S.Drop(k0, gs), B1}),
-          Wa.Wasm.Call.done{Con{s, rs_t}, Wa.Wasm.Memory{p2, lim, S.Drop(kd, S.Drop(k0, gs)), B2}, n1}, ec) :
-        {Wa.Wasm.run.ran(Wa.Wasm.invoked(_, X)) == x : Wa.Wasm.Outcome};
+      Inl{(%Equal.sym(Gr.Wasm.Call, Gr.Wasm.call.go(F1, ts, fs, [fr], Wa.Wasm.Memory{p1, lim, S.Drop(k0, gs), B1}),
+          Gr.Wasm.Call.done{Con{s, rs_t}, Wa.Wasm.Memory{p2, lim, S.Drop(kd, S.Drop(k0, gs)), B2}, n1}, ec) :
+        {Gr.Wasm.run.ran(Gr.Wasm.invoked(_, X)) == x : Wa.Wasm.Outcome};
         Equal.trans(Wa.Wasm.Outcome,
           Wa.Wasm.run.status(U32.is_eq(s, 0), U32.is_eq(s, 1), U32.is_eq(s, 2), Wa.Wasm.Memory{p2, lim, S.Drop(kd, S.Drop(k0, gs)), B2}),
           Wa.Wasm.run.status(U32.is_eq(s, 0), U32.is_eq(s, 1), U32.is_eq(s, 2), Wa.Wasm.Memory{p2, lim, [], B2}), x,
@@ -4981,9 +4982,9 @@ def u.host.run_body.lock(+X: Wa.Wasm.Module, +ts: List<&2, Wa.Wasm.Type>, +fs: L
   +fr: Wa.Wasm.Frame, +p1: U32, +lim: U32, +gs: List<&2, Bool>, +k0: Nat, +B1: Wa.Wasm.Bytes,
   +rs: List<&2, U32>, +p2: U32, +B2: Wa.Wasm.Bytes, +n0: Nat, +x: Wa.Wasm.Outcome, +F1: Nat,
   hx: u.is_ro(x),
-  ex: {Wa.Wasm.run.ran(Wa.Wasm.invoked(Wa.Wasm.Call.done{rs, Wa.Wasm.Memory{p2, lim, [], B2}, n0}, X)) == x : Wa.Wasm.Outcome},
+  ex: {Gr.Wasm.run.ran(Gr.Wasm.invoked(Gr.Wasm.Call.done{rs, Wa.Wasm.Memory{p2, lim, [], B2}, n0}, X)) == x : Wa.Wasm.Outcome},
   lk: u.Lock(F1, ts, fs, [fr], p1, lim, S.Drop(k0, gs), B1, rs, p2, B2)) ->
-  u.HO(x, gs, Wa.Wasm.run.ran(Wa.Wasm.invoked(Wa.Wasm.call.go(F1, ts, fs, [fr], Wa.Wasm.Memory{p1, lim, S.Drop(k0, gs), B1}), X))):
+  u.HO(x, gs, Gr.Wasm.run.ran(Gr.Wasm.invoked(Gr.Wasm.call.go(F1, ts, fs, [fr], Wa.Wasm.Memory{p1, lim, S.Drop(k0, gs), B1}), X))):
   match lk:
     case Inr{r}:
       (+kr, r1) = r
@@ -4991,8 +4992,8 @@ def u.host.run_body.lock(+X: Wa.Wasm.Module, +ts: List<&2, Wa.Wasm.Type>, +fs: L
       (+mm, r3) = r2
       (+nr, ec) = r3
       Inr{(Nat.add(k0, kr), (Equal.trans(Maybe<&2, Bool>, List.get(&2, Bool, gs, Nat.add(k0, kr)), List.get(&2, Bool, S.Drop(k0, gs), kr), Some{False{}}, S.get.add(k0, gs, kr), hg),
-        (%Equal.sym(Wa.Wasm.Call, Wa.Wasm.call.go(F1, ts, fs, [fr], Wa.Wasm.Memory{p1, lim, S.Drop(k0, gs), B1}), Wa.Wasm.Call.done{[1], mm, nr}, ec) :
-          {Wa.Wasm.run.ran(Wa.Wasm.invoked(_, X)) == Wa.Wasm.Outcome.out_of_memory{} : Wa.Wasm.Outcome}; {==})))}
+        (%Equal.sym(Gr.Wasm.Call, Gr.Wasm.call.go(F1, ts, fs, [fr], Wa.Wasm.Memory{p1, lim, S.Drop(k0, gs), B1}), Gr.Wasm.Call.done{[1], mm, nr}, ec) :
+          {Gr.Wasm.run.ran(Gr.Wasm.invoked(_, X)) == Wa.Wasm.Outcome.out_of_memory{} : Wa.Wasm.Outcome}; {==})))}
     case Inl{r}:
       (+kd, r1) = r
       (+n1, ec) = r1
@@ -5003,13 +5004,13 @@ def u.host.run_body.done_go2(+prog: Cr.Cir.Stmt, +regs: Nat, +funcs: List<&2, Cr
   +a: U32, +len: U32, +p1: U32, +lim: U32, +gs: List<&2, Bool>, +k0: Nat, +B1: Wa.Wasm.Bytes,
   +f1: Nat, +F1: Nat, hF1: N.Le(u.Fuel(f1, 1n), F1), +x: Wa.Wasm.Outcome, hx: u.is_ro(x),
   +rs: List<&2, U32>, +p2: U32, +l2: U32, +g2: List<&2, Bool>, +B2: Wa.Wasm.Bytes, +n0: Nat,
-  ec0: {Wa.Wasm.call.go(f1, M.mod.with.ts(funcs), M.mod.with.fs(prog, regs, funcs, Cr.Wasm.encode.len(Cr.Cir.Cell, cells)),
+  ec0: {Gr.Wasm.call.go(f1, M.mod.with.ts(funcs), M.mod.with.fs(prog, regs, funcs, Cr.Wasm.encode.len(Cr.Cir.Cell, cells)),
     [Wa.Wasm.Frame{M.body(Cr.Cir.run(prog, regs, Cr.Wasm.encode.len(Cr.Cir.Cell, cells))), Nil{}, 1n, Nil{},
       List.append(&2, U32, [a, len], List.replicate(U32, 6n+regs, 0))}], Wa.Wasm.Memory{p1, lim, [], B1}) ==
-    Wa.Wasm.Call.done{rs, Wa.Wasm.Memory{p2, l2, g2, B2}, n0} : Wa.Wasm.Call},
-  e0: {Wa.Wasm.run.ran(Wa.Wasm.invoked(Wa.Wasm.Call.done{rs, Wa.Wasm.Memory{p2, l2, g2, B2}, n0}, Cr.Cir.module.with(prog, regs, funcs, cells))) == x : Wa.Wasm.Outcome},
+    Gr.Wasm.Call.done{rs, Wa.Wasm.Memory{p2, l2, g2, B2}, n0} : Gr.Wasm.Call},
+  e0: {Gr.Wasm.run.ran(Gr.Wasm.invoked(Gr.Wasm.Call.done{rs, Wa.Wasm.Memory{p2, l2, g2, B2}, n0}, Cr.Cir.module.with(prog, regs, funcs, cells))) == x : Wa.Wasm.Outcome},
   +el2: {l2 == lim : U32}, +eg2: {g2 == [] : List<&2, Bool>}) ->
-  u.HO(x, gs, Wa.Wasm.run.ran(Wa.Wasm.invoked(Wa.Wasm.call.go(F1, M.mod.with.ts(funcs), M.mod.with.fs(prog, regs, funcs, Cr.Wasm.encode.len(Cr.Cir.Cell, cells)),
+  u.HO(x, gs, Gr.Wasm.run.ran(Gr.Wasm.invoked(Gr.Wasm.call.go(F1, M.mod.with.ts(funcs), M.mod.with.fs(prog, regs, funcs, Cr.Wasm.encode.len(Cr.Cir.Cell, cells)),
     [Wa.Wasm.Frame{M.body(Cr.Cir.run(prog, regs, Cr.Wasm.encode.len(Cr.Cir.Cell, cells))), Nil{}, 1n, Nil{},
       List.append(&2, U32, [a, len], List.replicate(U32, 6n+regs, 0))}], Wa.Wasm.Memory{p1, lim, S.Drop(k0, gs), B1}), Cr.Cir.module.with(prog, regs, funcs, cells)))):
   +k = Cr.Wasm.encode.len(Cr.Cir.Cell, cells)
@@ -5017,19 +5018,19 @@ def u.host.run_body.done_go2(+prog: Cr.Cir.Stmt, +regs: Nat, +funcs: List<&2, Cr
   +fs = M.mod.with.fs(prog, regs, funcs, k)
   +X = Cr.Cir.module.with(prog, regs, funcs, cells)
   +fr = {Wa.Wasm.Frame{M.body(Cr.Cir.run(prog, regs, k)), Nil{}, 1n, Nil{}, List.append(&2, U32, [a, len], List.replicate(U32, 6n+regs, 0))} : Wa.Wasm.Frame}
-  +ec1 = {(%eg2 : {Wa.Wasm.call.go(f1, ts, fs, [fr], Wa.Wasm.Memory{p1, lim, [], B1}) == Wa.Wasm.Call.done{rs, Wa.Wasm.Memory{p2, l2, _, B2}, n0} : Wa.Wasm.Call}; ec0) :
-    {Wa.Wasm.call.go(f1, ts, fs, [fr], Wa.Wasm.Memory{p1, lim, [], B1}) == Wa.Wasm.Call.done{rs, Wa.Wasm.Memory{p2, l2, [], B2}, n0} : Wa.Wasm.Call}}
-  +ec_clean = {(%el2 : {Wa.Wasm.call.go(f1, ts, fs, [fr], Wa.Wasm.Memory{p1, lim, [], B1}) == Wa.Wasm.Call.done{rs, Wa.Wasm.Memory{p2, _, [], B2}, n0} : Wa.Wasm.Call}; ec1) :
-    {Wa.Wasm.call.go(f1, ts, fs, [fr], Wa.Wasm.Memory{p1, lim, [], B1}) == Wa.Wasm.Call.done{rs, Wa.Wasm.Memory{p2, lim, [], B2}, n0} : Wa.Wasm.Call}}
+  +ec1 = {(%eg2 : {Gr.Wasm.call.go(f1, ts, fs, [fr], Wa.Wasm.Memory{p1, lim, [], B1}) == Gr.Wasm.Call.done{rs, Wa.Wasm.Memory{p2, l2, _, B2}, n0} : Gr.Wasm.Call}; ec0) :
+    {Gr.Wasm.call.go(f1, ts, fs, [fr], Wa.Wasm.Memory{p1, lim, [], B1}) == Gr.Wasm.Call.done{rs, Wa.Wasm.Memory{p2, l2, [], B2}, n0} : Gr.Wasm.Call}}
+  +ec_clean = {(%el2 : {Gr.Wasm.call.go(f1, ts, fs, [fr], Wa.Wasm.Memory{p1, lim, [], B1}) == Gr.Wasm.Call.done{rs, Wa.Wasm.Memory{p2, _, [], B2}, n0} : Gr.Wasm.Call}; ec1) :
+    {Gr.Wasm.call.go(f1, ts, fs, [fr], Wa.Wasm.Memory{p1, lim, [], B1}) == Gr.Wasm.Call.done{rs, Wa.Wasm.Memory{p2, lim, [], B2}, n0} : Gr.Wasm.Call}}
   +inv0 : u.FullInv(ts, funcs, [fr]) =
     Inr{(0n, Inl{(regs, ({==}, ({==}, ({==}, (Equal.cong(Nat, Nat, z => 2n+z, List.length(&2, U32, List.replicate(U32, 6n+regs, 0)), 6n+regs, u.len.rep(U32, 6n+regs, 0)),
       u.run_pre.ok(prog, regs, funcs, k, M, MD, B0, mok))))))})}
   +lk0 = u.lockstep(prog, regs, funcs, k, M, MD, B0, mok, f1, [fr], p1, lim, S.Drop(k0, gs), B1, rs, p2, B2, n0, inv0, ec_clean)
   +lk1 = u.lock.le(u.Fuel(f1, 1n), F1, ts, fs, [fr], p1, lim, S.Drop(k0, gs), B1, rs, p2, B2, hF1, lk0)
-  +ex1 = {(%eg2 : {Wa.Wasm.run.ran(Wa.Wasm.invoked(Wa.Wasm.Call.done{rs, Wa.Wasm.Memory{p2, l2, _, B2}, n0}, X)) == x : Wa.Wasm.Outcome}; e0) :
-    {Wa.Wasm.run.ran(Wa.Wasm.invoked(Wa.Wasm.Call.done{rs, Wa.Wasm.Memory{p2, l2, [], B2}, n0}, X)) == x : Wa.Wasm.Outcome}}
-  +ex = {(%el2 : {Wa.Wasm.run.ran(Wa.Wasm.invoked(Wa.Wasm.Call.done{rs, Wa.Wasm.Memory{p2, _, [], B2}, n0}, X)) == x : Wa.Wasm.Outcome}; ex1) :
-    {Wa.Wasm.run.ran(Wa.Wasm.invoked(Wa.Wasm.Call.done{rs, Wa.Wasm.Memory{p2, lim, [], B2}, n0}, X)) == x : Wa.Wasm.Outcome}}
+  +ex1 = {(%eg2 : {Gr.Wasm.run.ran(Gr.Wasm.invoked(Gr.Wasm.Call.done{rs, Wa.Wasm.Memory{p2, l2, _, B2}, n0}, X)) == x : Wa.Wasm.Outcome}; e0) :
+    {Gr.Wasm.run.ran(Gr.Wasm.invoked(Gr.Wasm.Call.done{rs, Wa.Wasm.Memory{p2, l2, [], B2}, n0}, X)) == x : Wa.Wasm.Outcome}}
+  +ex = {(%el2 : {Gr.Wasm.run.ran(Gr.Wasm.invoked(Gr.Wasm.Call.done{rs, Wa.Wasm.Memory{p2, _, [], B2}, n0}, X)) == x : Wa.Wasm.Outcome}; ex1) :
+    {Gr.Wasm.run.ran(Gr.Wasm.invoked(Gr.Wasm.Call.done{rs, Wa.Wasm.Memory{p2, lim, [], B2}, n0}, X)) == x : Wa.Wasm.Outcome}}
   u.host.run_body.lock(X, ts, fs, fr, p1, lim, gs, k0, B1, rs, p2, B2, n0, x, F1, hx, ex, lk1)
 
 def u.host.run_body.done_go(+prog: Cr.Cir.Stmt, +regs: Nat, +funcs: List<&2, Cr.Cir.Func>, +cells: List<&2, Cr.Cir.Cell>,
@@ -5037,13 +5038,13 @@ def u.host.run_body.done_go(+prog: Cr.Cir.Stmt, +regs: Nat, +funcs: List<&2, Cr.
   +a: U32, +len: U32, +p1: U32, +lim: U32, +gs: List<&2, Bool>, +k0: Nat, +B1: Wa.Wasm.Bytes,
   +f1: Nat, +F1: Nat, hF1: N.Le(u.Fuel(f1, 1n), F1), +x: Wa.Wasm.Outcome, hx: u.is_ro(x),
   +rs: List<&2, U32>, +p2: U32, +l2: U32, +g2: List<&2, Bool>, +B2: Wa.Wasm.Bytes, +n0: Nat,
-  ec0: {Wa.Wasm.call.go(f1, M.mod.with.ts(funcs), M.mod.with.fs(prog, regs, funcs, Cr.Wasm.encode.len(Cr.Cir.Cell, cells)),
+  ec0: {Gr.Wasm.call.go(f1, M.mod.with.ts(funcs), M.mod.with.fs(prog, regs, funcs, Cr.Wasm.encode.len(Cr.Cir.Cell, cells)),
     [Wa.Wasm.Frame{M.body(Cr.Cir.run(prog, regs, Cr.Wasm.encode.len(Cr.Cir.Cell, cells))), Nil{}, 1n, Nil{},
       List.append(&2, U32, [a, len], List.replicate(U32, 6n+regs, 0))}], Wa.Wasm.Memory{p1, lim, [], B1}) ==
-    Wa.Wasm.Call.done{rs, Wa.Wasm.Memory{p2, l2, g2, B2}, n0} : Wa.Wasm.Call},
-  e0: {Wa.Wasm.run.ran(Wa.Wasm.invoked(Wa.Wasm.Call.done{rs, Wa.Wasm.Memory{p2, l2, g2, B2}, n0}, Cr.Cir.module.with(prog, regs, funcs, cells))) == x : Wa.Wasm.Outcome},
+    Gr.Wasm.Call.done{rs, Wa.Wasm.Memory{p2, l2, g2, B2}, n0} : Gr.Wasm.Call},
+  e0: {Gr.Wasm.run.ran(Gr.Wasm.invoked(Gr.Wasm.Call.done{rs, Wa.Wasm.Memory{p2, l2, g2, B2}, n0}, Cr.Cir.module.with(prog, regs, funcs, cells))) == x : Wa.Wasm.Outcome},
   hln: S.P2({l2 == lim : U32}, {g2 == [] : List<&2, Bool>})) ->
-  u.HO(x, gs, Wa.Wasm.run.ran(Wa.Wasm.invoked(Wa.Wasm.call.go(F1, M.mod.with.ts(funcs), M.mod.with.fs(prog, regs, funcs, Cr.Wasm.encode.len(Cr.Cir.Cell, cells)),
+  u.HO(x, gs, Gr.Wasm.run.ran(Gr.Wasm.invoked(Gr.Wasm.call.go(F1, M.mod.with.ts(funcs), M.mod.with.fs(prog, regs, funcs, Cr.Wasm.encode.len(Cr.Cir.Cell, cells)),
     [Wa.Wasm.Frame{M.body(Cr.Cir.run(prog, regs, Cr.Wasm.encode.len(Cr.Cir.Cell, cells))), Nil{}, 1n, Nil{},
       List.append(&2, U32, [a, len], List.replicate(U32, 6n+regs, 0))}], Wa.Wasm.Memory{p1, lim, S.Drop(k0, gs), B1}), Cr.Cir.module.with(prog, regs, funcs, cells)))):
   (el2, eg2) = hln
@@ -5053,26 +5054,26 @@ def u.host.run_body.case(+prog: Cr.Cir.Stmt, +regs: Nat, +funcs: List<&2, Cr.Cir
   +M: U32, +MD: U32, +B0: Nat, +mok: u.MOk(prog, regs, funcs, M, MD, B0),
   +a: U32, +len: U32, +p1: U32, +lim: U32, +gs: List<&2, Bool>, +k0: Nat, +B1: Wa.Wasm.Bytes,
   +f1: Nat, +F1: Nat, hF1: N.Le(u.Fuel(f1, 1n), F1), +x: Wa.Wasm.Outcome, hx: u.is_ro(x),
-  c0: Wa.Wasm.Call,
-  +ec0: {Wa.Wasm.call.go(f1, M.mod.with.ts(funcs), M.mod.with.fs(prog, regs, funcs, Cr.Wasm.encode.len(Cr.Cir.Cell, cells)),
+  c0: Gr.Wasm.Call,
+  +ec0: {Gr.Wasm.call.go(f1, M.mod.with.ts(funcs), M.mod.with.fs(prog, regs, funcs, Cr.Wasm.encode.len(Cr.Cir.Cell, cells)),
     [Wa.Wasm.Frame{M.body(Cr.Cir.run(prog, regs, Cr.Wasm.encode.len(Cr.Cir.Cell, cells))), Nil{}, 1n, Nil{},
-      List.append(&2, U32, [a, len], List.replicate(U32, 6n+regs, 0))}], Wa.Wasm.Memory{p1, lim, [], B1}) == c0 : Wa.Wasm.Call},
-  e0: {Wa.Wasm.run.ran(Wa.Wasm.invoked(c0, Cr.Cir.module.with(prog, regs, funcs, cells))) == x : Wa.Wasm.Outcome}) ->
-  u.HO(x, gs, Wa.Wasm.run.ran(Wa.Wasm.invoked(Wa.Wasm.call.go(F1, M.mod.with.ts(funcs), M.mod.with.fs(prog, regs, funcs, Cr.Wasm.encode.len(Cr.Cir.Cell, cells)),
+      List.append(&2, U32, [a, len], List.replicate(U32, 6n+regs, 0))}], Wa.Wasm.Memory{p1, lim, [], B1}) == c0 : Gr.Wasm.Call},
+  e0: {Gr.Wasm.run.ran(Gr.Wasm.invoked(c0, Cr.Cir.module.with(prog, regs, funcs, cells))) == x : Wa.Wasm.Outcome}) ->
+  u.HO(x, gs, Gr.Wasm.run.ran(Gr.Wasm.invoked(Gr.Wasm.call.go(F1, M.mod.with.ts(funcs), M.mod.with.fs(prog, regs, funcs, Cr.Wasm.encode.len(Cr.Cir.Cell, cells)),
     [Wa.Wasm.Frame{M.body(Cr.Cir.run(prog, regs, Cr.Wasm.encode.len(Cr.Cir.Cell, cells))), Nil{}, 1n, Nil{},
       List.append(&2, U32, [a, len], List.replicate(U32, 6n+regs, 0))}], Wa.Wasm.Memory{p1, lim, S.Drop(k0, gs), B1}), Cr.Cir.module.with(prog, regs, funcs, cells)))):
   match c0:
-    case Wa.Wasm.Call.not_done{}:
-      Empty.absurd(u.HO(x, gs, Wa.Wasm.run.ran(Wa.Wasm.invoked(Wa.Wasm.call.go(F1, M.mod.with.ts(funcs), M.mod.with.fs(prog, regs, funcs, Cr.Wasm.encode.len(Cr.Cir.Cell, cells)),
+    case Gr.Wasm.Call.not_done{}:
+      Empty.absurd(u.HO(x, gs, Gr.Wasm.run.ran(Gr.Wasm.invoked(Gr.Wasm.call.go(F1, M.mod.with.ts(funcs), M.mod.with.fs(prog, regs, funcs, Cr.Wasm.encode.len(Cr.Cir.Cell, cells)),
         [Wa.Wasm.Frame{M.body(Cr.Cir.run(prog, regs, Cr.Wasm.encode.len(Cr.Cir.Cell, cells))), Nil{}, 1n, Nil{},
           List.append(&2, U32, [a, len], List.replicate(U32, 6n+regs, 0))}], Wa.Wasm.Memory{p1, lim, S.Drop(k0, gs), B1}), Cr.Cir.module.with(prog, regs, funcs, cells)))),
         u.ro.bad(x, Wa.Wasm.Outcome.not_done{}, hx, z => z, e0))
-    case Wa.Wasm.Call.trap{_}:
-      Empty.absurd(u.HO(x, gs, Wa.Wasm.run.ran(Wa.Wasm.invoked(Wa.Wasm.call.go(F1, M.mod.with.ts(funcs), M.mod.with.fs(prog, regs, funcs, Cr.Wasm.encode.len(Cr.Cir.Cell, cells)),
+    case Gr.Wasm.Call.trap{_}:
+      Empty.absurd(u.HO(x, gs, Gr.Wasm.run.ran(Gr.Wasm.invoked(Gr.Wasm.call.go(F1, M.mod.with.ts(funcs), M.mod.with.fs(prog, regs, funcs, Cr.Wasm.encode.len(Cr.Cir.Cell, cells)),
         [Wa.Wasm.Frame{M.body(Cr.Cir.run(prog, regs, Cr.Wasm.encode.len(Cr.Cir.Cell, cells))), Nil{}, 1n, Nil{},
           List.append(&2, U32, [a, len], List.replicate(U32, 6n+regs, 0))}], Wa.Wasm.Memory{p1, lim, S.Drop(k0, gs), B1}), Cr.Cir.module.with(prog, regs, funcs, cells)))),
         u.ro.bad(x, Wa.Wasm.Outcome.trap{}, hx, z => z, e0))
-    case Wa.Wasm.Call.done{+rs, Wa.Wasm.Memory{+p2, +l2, +g2, +B2}, +n0}:
+    case Gr.Wasm.Call.done{+rs, Wa.Wasm.Memory{+p2, +l2, +g2, +B2}, +n0}:
       +k = Cr.Wasm.encode.len(Cr.Cir.Cell, cells)
       +ts = M.mod.with.ts(funcs)
       +fs = M.mod.with.fs(prog, regs, funcs, k)
@@ -5085,8 +5086,8 @@ def u.host.after_alloc.fits(bf: Bool, +prog: Cr.Cir.Stmt, +regs: Nat, +funcs: Li
   +M: U32, +MD: U32, +B0: Nat, +mok: u.MOk(prog, regs, funcs, M, MD, B0),
   +i: List<&2, Word(8n)>, +a: U32, +len: U32, +p1: U32, +lim: U32, +gs: List<&2, Bool>, +k0: Nat, +BM0: Wa.Wasm.Bytes,
   +f1: Nat, +F1: Nat, hF1: N.Le(u.Fuel(f1, 1n), F1), +x: Wa.Wasm.Outcome, hx: u.is_ro(x),
-  e0: {Wa.Wasm.run.written(bf, f1, Wa.Wasm.Instance{Cr.Cir.module.with(prog, regs, funcs, cells), Wa.Wasm.Memory{p1, lim, [], Wa.Wasm.write.bytes(i, a, BM0)}}, a, len) == x : Wa.Wasm.Outcome}) ->
-  u.HO(x, gs, Wa.Wasm.run.written(bf, F1, Wa.Wasm.Instance{Cr.Cir.module.with(prog, regs, funcs, cells), Wa.Wasm.Memory{p1, lim, S.Drop(k0, gs), Wa.Wasm.write.bytes(i, a, BM0)}}, a, len)):
+  e0: {Gr.Wasm.run.written(bf, f1, Gr.Wasm.Instance{Cr.Cir.module.with(prog, regs, funcs, cells), Wa.Wasm.Memory{p1, lim, [], Wa.Wasm.write.bytes(i, a, BM0)}}, a, len) == x : Wa.Wasm.Outcome}) ->
+  u.HO(x, gs, Gr.Wasm.run.written(bf, F1, Gr.Wasm.Instance{Cr.Cir.module.with(prog, regs, funcs, cells), Wa.Wasm.Memory{p1, lim, S.Drop(k0, gs), Wa.Wasm.write.bytes(i, a, BM0)}}, a, len)):
   match bf:
     case False{}: Inl{e0}
     case True{}:
@@ -5096,14 +5097,14 @@ def u.host.after_alloc.fits(bf: Bool, +prog: Cr.Cir.Stmt, +regs: Nat, +funcs: Li
       +B1 = Wa.Wasm.write.bytes(i, a, BM0)
       +fr = {Wa.Wasm.Frame{M.body(Cr.Cir.run(prog, regs, k)), Nil{}, 1n, Nil{}, List.append(&2, U32, [a, len], List.replicate(U32, 6n+regs, 0))} : Wa.Wasm.Frame}
       u.host.run_body.case(prog, regs, funcs, cells, M, MD, B0, mok, a, len, p1, lim, gs, k0, B1, f1, F1, hF1, x, hx,
-        Wa.Wasm.call.go(f1, ts, fs, [fr], Wa.Wasm.Memory{p1, lim, [], B1}), {==}, e0)
+        Gr.Wasm.call.go(f1, ts, fs, [fr], Wa.Wasm.Memory{p1, lim, [], B1}), {==}, e0)
 
 def u.host.after_alloc.eq(beq: Bool, +prog: Cr.Cir.Stmt, +regs: Nat, +funcs: List<&2, Cr.Cir.Func>, +cells: List<&2, Cr.Cir.Cell>,
   +M: U32, +MD: U32, +B0: Nat, +mok: u.MOk(prog, regs, funcs, M, MD, B0),
   +i: List<&2, Word(8n)>, +a: U32, +len: U32, +p1: U32, +lim: U32, +gs: List<&2, Bool>, +k0: Nat, +BM0: Wa.Wasm.Bytes,
   +f1: Nat, +F1: Nat, hF1: N.Le(u.Fuel(f1, 1n), F1), +x: Wa.Wasm.Outcome, hx: u.is_ro(x),
-  e0: {Wa.Wasm.run.alloced.if(beq, f1, Wa.Wasm.Instance{Cr.Cir.module.with(prog, regs, funcs, cells), Wa.Wasm.Memory{p1, lim, [], BM0}}, a, len, i) == x : Wa.Wasm.Outcome}) ->
-  u.HO(x, gs, Wa.Wasm.run.alloced.if(beq, F1, Wa.Wasm.Instance{Cr.Cir.module.with(prog, regs, funcs, cells), Wa.Wasm.Memory{p1, lim, S.Drop(k0, gs), BM0}}, a, len, i)):
+  e0: {Gr.Wasm.run.alloced.if(beq, f1, Gr.Wasm.Instance{Cr.Cir.module.with(prog, regs, funcs, cells), Wa.Wasm.Memory{p1, lim, [], BM0}}, a, len, i) == x : Wa.Wasm.Outcome}) ->
+  u.HO(x, gs, Gr.Wasm.run.alloced.if(beq, F1, Gr.Wasm.Instance{Cr.Cir.module.with(prog, regs, funcs, cells), Wa.Wasm.Memory{p1, lim, S.Drop(k0, gs), BM0}}, a, len, i)):
   match beq:
     case True{}: Inl{e0}
     case False{}:
@@ -5113,10 +5114,10 @@ def u.host.after_alloc.eq(beq: Bool, +prog: Cr.Cir.Stmt, +regs: Nat, +funcs: Lis
 def u.host.alloc.refused.go(+prog: Cr.Cir.Stmt, +regs: Nat, +funcs: List<&2, Cr.Cir.Func>, +cells: List<&2, Cr.Cir.Cell>,
   +i: List<&2, Word(8n)>, +len: U32, +p0: U32, +lim: U32, +gs: List<&2, Bool>, +BM0: Wa.Wasm.Bytes,
   +f0: Nat, +x: Wa.Wasm.Outcome, +k0: Nat, hg: {List.get(&2, Bool, gs, k0) == Some{False{}} : Maybe<&2, Bool>},
-  c: S.EX(j => S.P2({Wa.Wasm.call(Nat.add(41n, u.Fuel(f0, 1n)), M.mod.with.ts(funcs), M.mod.with.fs(prog, regs, funcs, Cr.Wasm.encode.len(Cr.Cir.Cell, cells)),
+  c: S.EX(j => S.P2({Gr.Wasm.call(Nat.add(41n, u.Fuel(f0, 1n)), M.mod.with.ts(funcs), M.mod.with.fs(prog, regs, funcs, Cr.Wasm.encode.len(Cr.Cir.Cell, cells)),
     1n, Cr.Cir.alloc(Cr.Wasm.encode.len(Cr.Cir.Cell, cells)), [len], Wa.Wasm.Memory{p0, lim, gs, BM0}) ==
-    Wa.Wasm.Call.done{[4294967295], Wa.Wasm.Memory{p0, lim, S.Drop(1n, gs), BM0}, j} : Wa.Wasm.Call}, N.Le(j, 41n)))) ->
-  u.HO(x, gs, Wa.Wasm.run.alloced(Wa.Wasm.invoked(Wa.Wasm.call(Nat.add(41n, u.Fuel(f0, 1n)), M.mod.with.ts(funcs), M.mod.with.fs(prog, regs, funcs, Cr.Wasm.encode.len(Cr.Cir.Cell, cells)),
+    Gr.Wasm.Call.done{[4294967295], Wa.Wasm.Memory{p0, lim, S.Drop(1n, gs), BM0}, j} : Gr.Wasm.Call}, N.Le(j, 41n)))) ->
+  u.HO(x, gs, Gr.Wasm.run.alloced(Gr.Wasm.invoked(Gr.Wasm.call(Nat.add(41n, u.Fuel(f0, 1n)), M.mod.with.ts(funcs), M.mod.with.fs(prog, regs, funcs, Cr.Wasm.encode.len(Cr.Cir.Cell, cells)),
     1n, Cr.Cir.alloc(Cr.Wasm.encode.len(Cr.Cir.Cell, cells)), [len], Wa.Wasm.Memory{p0, lim, gs, BM0}), Cr.Cir.module.with(prog, regs, funcs, cells)), Nat.add(41n, u.Fuel(f0, 1n)), len, i)):
   (+j, c1) = c
   (ec, _) = c1
@@ -5126,15 +5127,15 @@ def u.host.alloc.refused.go(+prog: Cr.Cir.Stmt, +regs: Nat, +funcs: List<&2, Cr.
   +X = Cr.Cir.module.with(prog, regs, funcs, cells)
   +F = {Nat.add(41n, u.Fuel(f0, 1n)) : Nat}
   Inr{(k0, (hg,
-    (%Equal.sym(Wa.Wasm.Call, Wa.Wasm.call(F, ts, fs, 1n, Cr.Cir.alloc(k), [len], Wa.Wasm.Memory{p0, lim, gs, BM0}),
-        Wa.Wasm.Call.done{[4294967295], Wa.Wasm.Memory{p0, lim, S.Drop(1n, gs), BM0}, j}, ec) :
-      {Wa.Wasm.run.alloced(Wa.Wasm.invoked(_, X), F, len, i) == Wa.Wasm.Outcome.out_of_memory{} : Wa.Wasm.Outcome}; {==})))}
+    (%Equal.sym(Gr.Wasm.Call, Gr.Wasm.call(F, ts, fs, 1n, Cr.Cir.alloc(k), [len], Wa.Wasm.Memory{p0, lim, gs, BM0}),
+        Gr.Wasm.Call.done{[4294967295], Wa.Wasm.Memory{p0, lim, S.Drop(1n, gs), BM0}, j}, ec) :
+      {Gr.Wasm.run.alloced(Gr.Wasm.invoked(_, X), F, len, i) == Wa.Wasm.Outcome.out_of_memory{} : Wa.Wasm.Outcome}; {==})))}
 
 def u.host.alloc.refused(+prog: Cr.Cir.Stmt, +regs: Nat, +funcs: List<&2, Cr.Cir.Func>, +cells: List<&2, Cr.Cir.Cell>,
   +i: List<&2, Word(8n)>, +len: U32, +p0: U32, +lim: U32, +gs: List<&2, Bool>, +BM0: Wa.Wasm.Bytes,
   +f0: Nat, +x: Wa.Wasm.Outcome,
   href: AF.AFR(M.mod.with.ts(funcs), M.mod.with.fs(prog, regs, funcs, Cr.Wasm.encode.len(Cr.Cir.Cell, cells)), Cr.Wasm.encode.len(Cr.Cir.Cell, cells), len, p0, lim, gs, BM0)) ->
-  u.HO(x, gs, Wa.Wasm.run.alloced(Wa.Wasm.invoked(Wa.Wasm.call(Nat.add(41n, u.Fuel(f0, 1n)), M.mod.with.ts(funcs), M.mod.with.fs(prog, regs, funcs, Cr.Wasm.encode.len(Cr.Cir.Cell, cells)),
+  u.HO(x, gs, Gr.Wasm.run.alloced(Gr.Wasm.invoked(Gr.Wasm.call(Nat.add(41n, u.Fuel(f0, 1n)), M.mod.with.ts(funcs), M.mod.with.fs(prog, regs, funcs, Cr.Wasm.encode.len(Cr.Cir.Cell, cells)),
     1n, Cr.Cir.alloc(Cr.Wasm.encode.len(Cr.Cir.Cell, cells)), [len], Wa.Wasm.Memory{p0, lim, gs, BM0}), Cr.Cir.module.with(prog, regs, funcs, cells)), Nat.add(41n, u.Fuel(f0, 1n)), len, i)):
   (+N2, r1) = href
   (+k0, r2) = r1
@@ -5149,10 +5150,10 @@ def u.host.alloc.refused(+prog: Cr.Cir.Stmt, +regs: Nat, +funcs: List<&2, Cr.Cir
 def u.host.alloc.none.go(+prog: Cr.Cir.Stmt, +regs: Nat, +funcs: List<&2, Cr.Cir.Func>, +cells: List<&2, Cr.Cir.Cell>,
   +i: List<&2, Word(8n)>, +len: U32, +p0: U32, +lim: U32, +gs: List<&2, Bool>, +BM0: Wa.Wasm.Bytes,
   +f0: Nat, +x: Wa.Wasm.Outcome, ex_oom: {Wa.Wasm.Outcome.out_of_memory{} == x : Wa.Wasm.Outcome},
-  cg: S.EX(j => S.P2({Wa.Wasm.call(Nat.add(41n, u.Fuel(f0, 1n)), M.mod.with.ts(funcs), M.mod.with.fs(prog, regs, funcs, Cr.Wasm.encode.len(Cr.Cir.Cell, cells)),
+  cg: S.EX(j => S.P2({Gr.Wasm.call(Nat.add(41n, u.Fuel(f0, 1n)), M.mod.with.ts(funcs), M.mod.with.fs(prog, regs, funcs, Cr.Wasm.encode.len(Cr.Cir.Cell, cells)),
     1n, Cr.Cir.alloc(Cr.Wasm.encode.len(Cr.Cir.Cell, cells)), [len], Wa.Wasm.Memory{p0, lim, gs, BM0}) ==
-    Wa.Wasm.Call.done{[4294967295], Wa.Wasm.Memory{p0, lim, gs, BM0}, j} : Wa.Wasm.Call}, N.Le(j, 41n)))) ->
-  u.HO(x, gs, Wa.Wasm.run.alloced(Wa.Wasm.invoked(Wa.Wasm.call(Nat.add(41n, u.Fuel(f0, 1n)), M.mod.with.ts(funcs), M.mod.with.fs(prog, regs, funcs, Cr.Wasm.encode.len(Cr.Cir.Cell, cells)),
+    Gr.Wasm.Call.done{[4294967295], Wa.Wasm.Memory{p0, lim, gs, BM0}, j} : Gr.Wasm.Call}, N.Le(j, 41n)))) ->
+  u.HO(x, gs, Gr.Wasm.run.alloced(Gr.Wasm.invoked(Gr.Wasm.call(Nat.add(41n, u.Fuel(f0, 1n)), M.mod.with.ts(funcs), M.mod.with.fs(prog, regs, funcs, Cr.Wasm.encode.len(Cr.Cir.Cell, cells)),
     1n, Cr.Cir.alloc(Cr.Wasm.encode.len(Cr.Cir.Cell, cells)), [len], Wa.Wasm.Memory{p0, lim, gs, BM0}), Cr.Cir.module.with(prog, regs, funcs, cells)), Nat.add(41n, u.Fuel(f0, 1n)), len, i)):
   (+jg, cg1) = cg
   (ecg, _) = cg1
@@ -5161,9 +5162,9 @@ def u.host.alloc.none.go(+prog: Cr.Cir.Stmt, +regs: Nat, +funcs: List<&2, Cr.Cir
   +fs = M.mod.with.fs(prog, regs, funcs, k)
   +X = Cr.Cir.module.with(prog, regs, funcs, cells)
   +F = {Nat.add(41n, u.Fuel(f0, 1n)) : Nat}
-  Inl{(%Equal.sym(Wa.Wasm.Call, Wa.Wasm.call(F, ts, fs, 1n, Cr.Cir.alloc(k), [len], Wa.Wasm.Memory{p0, lim, gs, BM0}),
-      Wa.Wasm.Call.done{[4294967295], Wa.Wasm.Memory{p0, lim, gs, BM0}, jg}, ecg) :
-    {Wa.Wasm.run.alloced(Wa.Wasm.invoked(_, X), F, len, i) == x : Wa.Wasm.Outcome}; ex_oom)}
+  Inl{(%Equal.sym(Gr.Wasm.Call, Gr.Wasm.call(F, ts, fs, 1n, Cr.Cir.alloc(k), [len], Wa.Wasm.Memory{p0, lim, gs, BM0}),
+      Gr.Wasm.Call.done{[4294967295], Wa.Wasm.Memory{p0, lim, gs, BM0}, jg}, ecg) :
+    {Gr.Wasm.run.alloced(Gr.Wasm.invoked(_, X), F, len, i) == x : Wa.Wasm.Outcome}; ex_oom)}
 
 def u.host.alloc.none.dc(+prog: Cr.Cir.Stmt, +regs: Nat, +funcs: List<&2, Cr.Cir.Func>, +cells: List<&2, Cr.Cir.Cell>,
   +i: List<&2, Word(8n)>, +len: U32, +p0: U32, +lim: U32, +gs: List<&2, Bool>, +BM0: Wa.Wasm.Bytes,
@@ -5171,11 +5172,11 @@ def u.host.alloc.none.dc(+prog: Cr.Cir.Stmt, +regs: Nat, +funcs: List<&2, Cr.Cir
   pg1: S.P2({S.msteps(Ng, M.mod.with.ts(funcs), M.mod.with.fs(prog, regs, funcs, Cr.Wasm.encode.len(Cr.Cir.Cell, cells)),
     S.MStep.next{[AF.af.fr0(Cr.Wasm.encode.len(Cr.Cir.Cell, cells), len)], Wa.Wasm.Memory{p0, lim, gs, BM0}}) ==
     S.MStep.done{[4294967295], Wa.Wasm.Memory{p0, lim, gs, BM0}} : S.MStep}, N.Le(Ng, 41n)),
-  e0: {Wa.Wasm.run.alloced(Wa.Wasm.invoked(Wa.Wasm.call(f0, M.mod.with.ts(funcs), M.mod.with.fs(prog, regs, funcs, Cr.Wasm.encode.len(Cr.Cir.Cell, cells)),
+  e0: {Gr.Wasm.run.alloced(Gr.Wasm.invoked(Gr.Wasm.call(f0, M.mod.with.ts(funcs), M.mod.with.fs(prog, regs, funcs, Cr.Wasm.encode.len(Cr.Cir.Cell, cells)),
     1n, Cr.Cir.alloc(Cr.Wasm.encode.len(Cr.Cir.Cell, cells)), [len], Wa.Wasm.Memory{p0, lim, [], BM0}), Cr.Cir.module.with(prog, regs, funcs, cells)), f0, len, i) == x : Wa.Wasm.Outcome},
-  dc: u.DICH(Wa.Wasm.call(f0, M.mod.with.ts(funcs), M.mod.with.fs(prog, regs, funcs, Cr.Wasm.encode.len(Cr.Cir.Cell, cells)),
+  dc: u.DICH(Gr.Wasm.call(f0, M.mod.with.ts(funcs), M.mod.with.fs(prog, regs, funcs, Cr.Wasm.encode.len(Cr.Cir.Cell, cells)),
     1n, Cr.Cir.alloc(Cr.Wasm.encode.len(Cr.Cir.Cell, cells)), [len], Wa.Wasm.Memory{p0, lim, [], BM0}), [4294967295], Wa.Wasm.Memory{p0, lim, [], BM0})) ->
-  u.HO(x, gs, Wa.Wasm.run.alloced(Wa.Wasm.invoked(Wa.Wasm.call(Nat.add(41n, u.Fuel(f0, 1n)), M.mod.with.ts(funcs), M.mod.with.fs(prog, regs, funcs, Cr.Wasm.encode.len(Cr.Cir.Cell, cells)),
+  u.HO(x, gs, Gr.Wasm.run.alloced(Gr.Wasm.invoked(Gr.Wasm.call(Nat.add(41n, u.Fuel(f0, 1n)), M.mod.with.ts(funcs), M.mod.with.fs(prog, regs, funcs, Cr.Wasm.encode.len(Cr.Cir.Cell, cells)),
     1n, Cr.Cir.alloc(Cr.Wasm.encode.len(Cr.Cir.Cell, cells)), [len], Wa.Wasm.Memory{p0, lim, gs, BM0}), Cr.Cir.module.with(prog, regs, funcs, cells)), Nat.add(41n, u.Fuel(f0, 1n)), len, i)):
   match dc:
     case Inl{end0}:
@@ -5184,9 +5185,9 @@ def u.host.alloc.none.dc(+prog: Cr.Cir.Stmt, +regs: Nat, +funcs: List<&2, Cr.Cir
       +fs = M.mod.with.fs(prog, regs, funcs, k)
       +X = Cr.Cir.module.with(prog, regs, funcs, cells)
       +F = {Nat.add(41n, u.Fuel(f0, 1n)) : Nat}
-      Empty.absurd(u.HO(x, gs, Wa.Wasm.run.alloced(Wa.Wasm.invoked(Wa.Wasm.call(F, ts, fs, 1n, Cr.Cir.alloc(k), [len], Wa.Wasm.Memory{p0, lim, gs, BM0}), X), F, len, i)),
+      Empty.absurd(u.HO(x, gs, Gr.Wasm.run.alloced(Gr.Wasm.invoked(Gr.Wasm.call(F, ts, fs, 1n, Cr.Cir.alloc(k), [len], Wa.Wasm.Memory{p0, lim, gs, BM0}), X), F, len, i)),
         u.ro.bad(x, Wa.Wasm.Outcome.not_done{}, hx, z => z,
-          (%end0 : {Wa.Wasm.run.alloced(Wa.Wasm.invoked(_, X), f0, len, i) == x : Wa.Wasm.Outcome}; e0)))
+          (%end0 : {Gr.Wasm.run.alloced(Gr.Wasm.invoked(_, X), f0, len, i) == x : Wa.Wasm.Outcome}; e0)))
     case Inr{r}:
       (+j0, ec0) = r
       +k = Cr.Wasm.encode.len(Cr.Cir.Cell, cells)
@@ -5194,7 +5195,7 @@ def u.host.alloc.none.dc(+prog: Cr.Cir.Stmt, +regs: Nat, +funcs: List<&2, Cr.Cir
       +fs = M.mod.with.fs(prog, regs, funcs, k)
       +X = Cr.Cir.module.with(prog, regs, funcs, cells)
       +F = {Nat.add(41n, u.Fuel(f0, 1n)) : Nat}
-      +ex_oom = {(%ec0 : {Wa.Wasm.run.alloced(Wa.Wasm.invoked(_, X), f0, len, i) == x : Wa.Wasm.Outcome}; e0) :
+      +ex_oom = {(%ec0 : {Gr.Wasm.run.alloced(Gr.Wasm.invoked(_, X), f0, len, i) == x : Wa.Wasm.Outcome}; e0) :
         {Wa.Wasm.Outcome.out_of_memory{} == x : Wa.Wasm.Outcome}}
       u.host.alloc.none.go(prog, regs, funcs, cells, i, len, p0, lim, gs, BM0, f0, x, ex_oom,
         AF.af.done(ts, fs, k, len, Wa.Wasm.Memory{p0, lim, gs, BM0}, 4294967295, Wa.Wasm.Memory{p0, lim, gs, BM0}, F, N.le_add_r(41n, u.Fuel(f0, 1n)), Ng, pg1))
@@ -5204,16 +5205,16 @@ def u.host.alloc.none(+prog: Cr.Cir.Stmt, +regs: Nat, +funcs: List<&2, Cr.Cir.Fu
   +f0: Nat, +x: Wa.Wasm.Outcome, hx: u.is_ro(x),
   h0: AF.AFS(None{}, M.mod.with.ts(funcs), M.mod.with.fs(prog, regs, funcs, Cr.Wasm.encode.len(Cr.Cir.Cell, cells)), Cr.Wasm.encode.len(Cr.Cir.Cell, cells), len, p0, lim, [], BM0),
   hg: AF.AFS(None{}, M.mod.with.ts(funcs), M.mod.with.fs(prog, regs, funcs, Cr.Wasm.encode.len(Cr.Cir.Cell, cells)), Cr.Wasm.encode.len(Cr.Cir.Cell, cells), len, p0, lim, gs, BM0),
-  e0: {Wa.Wasm.run.alloced(Wa.Wasm.invoked(Wa.Wasm.call(f0, M.mod.with.ts(funcs), M.mod.with.fs(prog, regs, funcs, Cr.Wasm.encode.len(Cr.Cir.Cell, cells)),
+  e0: {Gr.Wasm.run.alloced(Gr.Wasm.invoked(Gr.Wasm.call(f0, M.mod.with.ts(funcs), M.mod.with.fs(prog, regs, funcs, Cr.Wasm.encode.len(Cr.Cir.Cell, cells)),
     1n, Cr.Cir.alloc(Cr.Wasm.encode.len(Cr.Cir.Cell, cells)), [len], Wa.Wasm.Memory{p0, lim, [], BM0}), Cr.Cir.module.with(prog, regs, funcs, cells)), f0, len, i) == x : Wa.Wasm.Outcome}) ->
-  u.HO(x, gs, Wa.Wasm.run.alloced(Wa.Wasm.invoked(Wa.Wasm.call(Nat.add(41n, u.Fuel(f0, 1n)), M.mod.with.ts(funcs), M.mod.with.fs(prog, regs, funcs, Cr.Wasm.encode.len(Cr.Cir.Cell, cells)),
+  u.HO(x, gs, Gr.Wasm.run.alloced(Gr.Wasm.invoked(Gr.Wasm.call(Nat.add(41n, u.Fuel(f0, 1n)), M.mod.with.ts(funcs), M.mod.with.fs(prog, regs, funcs, Cr.Wasm.encode.len(Cr.Cir.Cell, cells)),
     1n, Cr.Cir.alloc(Cr.Wasm.encode.len(Cr.Cir.Cell, cells)), [len], Wa.Wasm.Memory{p0, lim, gs, BM0}), Cr.Cir.module.with(prog, regs, funcs, cells)), Nat.add(41n, u.Fuel(f0, 1n)), len, i)):
   match h0:
     case Inr{hr0}:
       (_, r1) = hr0
       (_, r2) = r1
       (hno, _) = r2
-      Empty.absurd(u.HO(x, gs, Wa.Wasm.run.alloced(Wa.Wasm.invoked(Wa.Wasm.call(Nat.add(41n, u.Fuel(f0, 1n)), M.mod.with.ts(funcs), M.mod.with.fs(prog, regs, funcs, Cr.Wasm.encode.len(Cr.Cir.Cell, cells)),
+      Empty.absurd(u.HO(x, gs, Gr.Wasm.run.alloced(Gr.Wasm.invoked(Gr.Wasm.call(Nat.add(41n, u.Fuel(f0, 1n)), M.mod.with.ts(funcs), M.mod.with.fs(prog, regs, funcs, Cr.Wasm.encode.len(Cr.Cir.Cell, cells)),
         1n, Cr.Cir.alloc(Cr.Wasm.encode.len(Cr.Cir.Cell, cells)), [len], Wa.Wasm.Memory{p0, lim, gs, BM0}), Cr.Cir.module.with(prog, regs, funcs, cells)), Nat.add(41n, u.Fuel(f0, 1n)), len, i)),
         S.none.someb(False{}, hno))
     case Inl{h01}:
@@ -5234,12 +5235,12 @@ def u.host.alloc.some.go(+prog: Cr.Cir.Stmt, +regs: Nat, +funcs: List<&2, Cr.Cir
   +M: U32, +MD: U32, +B0: Nat, +mok: u.MOk(prog, regs, funcs, M, MD, B0),
   +i: List<&2, Word(8n)>, +len: U32, +p0: U32, +p1: U32, +lim: U32, +gs: List<&2, Bool>, +k0: Nat, +BM0: Wa.Wasm.Bytes,
   +f0: Nat, +j0: Nat, +x: Wa.Wasm.Outcome, hx: u.is_ro(x),
-  e0_after: {Wa.Wasm.run.alloced.if(U32.is_eq(AF.af.a(Cr.Wasm.encode.len(Cr.Cir.Cell, cells)), 4294967295), Nat.sub(f0, j0),
-    Wa.Wasm.Instance{Cr.Cir.module.with(prog, regs, funcs, cells), Wa.Wasm.Memory{p1, lim, [], BM0}}, AF.af.a(Cr.Wasm.encode.len(Cr.Cir.Cell, cells)), len, i) == x : Wa.Wasm.Outcome},
-  cg: S.EX(j => S.P2({Wa.Wasm.call(Nat.add(41n, u.Fuel(f0, 1n)), M.mod.with.ts(funcs), M.mod.with.fs(prog, regs, funcs, Cr.Wasm.encode.len(Cr.Cir.Cell, cells)),
+  e0_after: {Gr.Wasm.run.alloced.if(U32.is_eq(AF.af.a(Cr.Wasm.encode.len(Cr.Cir.Cell, cells)), 4294967295), Nat.sub(f0, j0),
+    Gr.Wasm.Instance{Cr.Cir.module.with(prog, regs, funcs, cells), Wa.Wasm.Memory{p1, lim, [], BM0}}, AF.af.a(Cr.Wasm.encode.len(Cr.Cir.Cell, cells)), len, i) == x : Wa.Wasm.Outcome},
+  cg: S.EX(j => S.P2({Gr.Wasm.call(Nat.add(41n, u.Fuel(f0, 1n)), M.mod.with.ts(funcs), M.mod.with.fs(prog, regs, funcs, Cr.Wasm.encode.len(Cr.Cir.Cell, cells)),
     1n, Cr.Cir.alloc(Cr.Wasm.encode.len(Cr.Cir.Cell, cells)), [len], Wa.Wasm.Memory{p0, lim, gs, BM0}) ==
-    Wa.Wasm.Call.done{[AF.af.a(Cr.Wasm.encode.len(Cr.Cir.Cell, cells))], Wa.Wasm.Memory{p1, lim, S.Drop(k0, gs), BM0}, j} : Wa.Wasm.Call}, N.Le(j, 41n)))) ->
-  u.HO(x, gs, Wa.Wasm.run.alloced(Wa.Wasm.invoked(Wa.Wasm.call(Nat.add(41n, u.Fuel(f0, 1n)), M.mod.with.ts(funcs), M.mod.with.fs(prog, regs, funcs, Cr.Wasm.encode.len(Cr.Cir.Cell, cells)),
+    Gr.Wasm.Call.done{[AF.af.a(Cr.Wasm.encode.len(Cr.Cir.Cell, cells))], Wa.Wasm.Memory{p1, lim, S.Drop(k0, gs), BM0}, j} : Gr.Wasm.Call}, N.Le(j, 41n)))) ->
+  u.HO(x, gs, Gr.Wasm.run.alloced(Gr.Wasm.invoked(Gr.Wasm.call(Nat.add(41n, u.Fuel(f0, 1n)), M.mod.with.ts(funcs), M.mod.with.fs(prog, regs, funcs, Cr.Wasm.encode.len(Cr.Cir.Cell, cells)),
     1n, Cr.Cir.alloc(Cr.Wasm.encode.len(Cr.Cir.Cell, cells)), [len], Wa.Wasm.Memory{p0, lim, gs, BM0}), Cr.Cir.module.with(prog, regs, funcs, cells)), Nat.add(41n, u.Fuel(f0, 1n)), len, i)):
   (+jg, cg1) = cg
   (ecg, hjg) = cg1
@@ -5251,9 +5252,9 @@ def u.host.alloc.some.go(+prog: Cr.Cir.Stmt, +regs: Nat, +funcs: List<&2, Cr.Cir
   +F = {Nat.add(41n, u.Fuel(f0, 1n)) : Nat}
   +hF1 = N.le_trans(u.Fuel(Nat.sub(f0, j0), 1n), u.Fuel(f0, 1n), Nat.sub(F, jg),
     u.fuel.mono(Nat.sub(f0, j0), f0, 1n, u.sub.le(f0, j0)), u.sub.ge(41n, u.Fuel(f0, 1n), jg, hjg))
-  %Equal.sym(Wa.Wasm.Call, Wa.Wasm.call(F, ts, fs, 1n, Cr.Cir.alloc(k), [len], Wa.Wasm.Memory{p0, lim, gs, BM0}),
-      Wa.Wasm.Call.done{[a], Wa.Wasm.Memory{p1, lim, S.Drop(k0, gs), BM0}, jg}, ecg) :
-    u.HO(x, gs, Wa.Wasm.run.alloced(Wa.Wasm.invoked(_, X), F, len, i))
+  %Equal.sym(Gr.Wasm.Call, Gr.Wasm.call(F, ts, fs, 1n, Cr.Cir.alloc(k), [len], Wa.Wasm.Memory{p0, lim, gs, BM0}),
+      Gr.Wasm.Call.done{[a], Wa.Wasm.Memory{p1, lim, S.Drop(k0, gs), BM0}, jg}, ecg) :
+    u.HO(x, gs, Gr.Wasm.run.alloced(Gr.Wasm.invoked(_, X), F, len, i))
   u.host.after_alloc.eq(U32.is_eq(a, 4294967295), prog, regs, funcs, cells, M, MD, B0, mok, i, a, len, p1, lim, gs, k0, BM0,
     Nat.sub(f0, j0), Nat.sub(F, jg), hF1, x, hx, e0_after)
 
@@ -5264,11 +5265,11 @@ def u.host.alloc.some.dc(+prog: Cr.Cir.Stmt, +regs: Nat, +funcs: List<&2, Cr.Cir
   pg3: S.P2({S.msteps(Ng, M.mod.with.ts(funcs), M.mod.with.fs(prog, regs, funcs, Cr.Wasm.encode.len(Cr.Cir.Cell, cells)),
     S.MStep.next{[AF.af.fr0(Cr.Wasm.encode.len(Cr.Cir.Cell, cells), len)], Wa.Wasm.Memory{p0, lim, gs, BM0}}) ==
     S.MStep.done{[AF.af.a(Cr.Wasm.encode.len(Cr.Cir.Cell, cells))], Wa.Wasm.Memory{p1, lim, S.Drop(k0, gs), BM0}} : S.MStep}, N.Le(Ng, 41n)),
-  e0: {Wa.Wasm.run.alloced(Wa.Wasm.invoked(Wa.Wasm.call(f0, M.mod.with.ts(funcs), M.mod.with.fs(prog, regs, funcs, Cr.Wasm.encode.len(Cr.Cir.Cell, cells)),
+  e0: {Gr.Wasm.run.alloced(Gr.Wasm.invoked(Gr.Wasm.call(f0, M.mod.with.ts(funcs), M.mod.with.fs(prog, regs, funcs, Cr.Wasm.encode.len(Cr.Cir.Cell, cells)),
     1n, Cr.Cir.alloc(Cr.Wasm.encode.len(Cr.Cir.Cell, cells)), [len], Wa.Wasm.Memory{p0, lim, [], BM0}), Cr.Cir.module.with(prog, regs, funcs, cells)), f0, len, i) == x : Wa.Wasm.Outcome},
-  dc: u.DICH(Wa.Wasm.call(f0, M.mod.with.ts(funcs), M.mod.with.fs(prog, regs, funcs, Cr.Wasm.encode.len(Cr.Cir.Cell, cells)),
+  dc: u.DICH(Gr.Wasm.call(f0, M.mod.with.ts(funcs), M.mod.with.fs(prog, regs, funcs, Cr.Wasm.encode.len(Cr.Cir.Cell, cells)),
     1n, Cr.Cir.alloc(Cr.Wasm.encode.len(Cr.Cir.Cell, cells)), [len], Wa.Wasm.Memory{p0, lim, [], BM0}), [AF.af.a(Cr.Wasm.encode.len(Cr.Cir.Cell, cells))], Wa.Wasm.Memory{p1, lim, [], BM0})) ->
-  u.HO(x, gs, Wa.Wasm.run.alloced(Wa.Wasm.invoked(Wa.Wasm.call(Nat.add(41n, u.Fuel(f0, 1n)), M.mod.with.ts(funcs), M.mod.with.fs(prog, regs, funcs, Cr.Wasm.encode.len(Cr.Cir.Cell, cells)),
+  u.HO(x, gs, Gr.Wasm.run.alloced(Gr.Wasm.invoked(Gr.Wasm.call(Nat.add(41n, u.Fuel(f0, 1n)), M.mod.with.ts(funcs), M.mod.with.fs(prog, regs, funcs, Cr.Wasm.encode.len(Cr.Cir.Cell, cells)),
     1n, Cr.Cir.alloc(Cr.Wasm.encode.len(Cr.Cir.Cell, cells)), [len], Wa.Wasm.Memory{p0, lim, gs, BM0}), Cr.Cir.module.with(prog, regs, funcs, cells)), Nat.add(41n, u.Fuel(f0, 1n)), len, i)):
   match dc:
     case Inl{end0}:
@@ -5277,9 +5278,9 @@ def u.host.alloc.some.dc(+prog: Cr.Cir.Stmt, +regs: Nat, +funcs: List<&2, Cr.Cir
       +fs = M.mod.with.fs(prog, regs, funcs, k)
       +X = Cr.Cir.module.with(prog, regs, funcs, cells)
       +F = {Nat.add(41n, u.Fuel(f0, 1n)) : Nat}
-      Empty.absurd(u.HO(x, gs, Wa.Wasm.run.alloced(Wa.Wasm.invoked(Wa.Wasm.call(F, ts, fs, 1n, Cr.Cir.alloc(k), [len], Wa.Wasm.Memory{p0, lim, gs, BM0}), X), F, len, i)),
+      Empty.absurd(u.HO(x, gs, Gr.Wasm.run.alloced(Gr.Wasm.invoked(Gr.Wasm.call(F, ts, fs, 1n, Cr.Cir.alloc(k), [len], Wa.Wasm.Memory{p0, lim, gs, BM0}), X), F, len, i)),
         u.ro.bad(x, Wa.Wasm.Outcome.not_done{}, hx, z => z,
-          (%end0 : {Wa.Wasm.run.alloced(Wa.Wasm.invoked(_, X), f0, len, i) == x : Wa.Wasm.Outcome}; e0)))
+          (%end0 : {Gr.Wasm.run.alloced(Gr.Wasm.invoked(_, X), f0, len, i) == x : Wa.Wasm.Outcome}; e0)))
     case Inr{r}:
       (+j0, ec0) = r
       +k = Cr.Wasm.encode.len(Cr.Cir.Cell, cells)
@@ -5288,8 +5289,8 @@ def u.host.alloc.some.dc(+prog: Cr.Cir.Stmt, +regs: Nat, +funcs: List<&2, Cr.Cir
       +fs = M.mod.with.fs(prog, regs, funcs, k)
       +X = Cr.Cir.module.with(prog, regs, funcs, cells)
       +F = {Nat.add(41n, u.Fuel(f0, 1n)) : Nat}
-      +e0_after = {(%ec0 : {Wa.Wasm.run.alloced(Wa.Wasm.invoked(_, X), f0, len, i) == x : Wa.Wasm.Outcome}; e0) :
-        {Wa.Wasm.run.alloced.if(U32.is_eq(a, 4294967295), Nat.sub(f0, j0), Wa.Wasm.Instance{X, Wa.Wasm.Memory{p1, lim, [], BM0}}, a, len, i) == x : Wa.Wasm.Outcome}}
+      +e0_after = {(%ec0 : {Gr.Wasm.run.alloced(Gr.Wasm.invoked(_, X), f0, len, i) == x : Wa.Wasm.Outcome}; e0) :
+        {Gr.Wasm.run.alloced.if(U32.is_eq(a, 4294967295), Nat.sub(f0, j0), Gr.Wasm.Instance{X, Wa.Wasm.Memory{p1, lim, [], BM0}}, a, len, i) == x : Wa.Wasm.Outcome}}
       u.host.alloc.some.go(prog, regs, funcs, cells, M, MD, B0, mok, i, len, p0, p1, lim, gs, k0, BM0, f0, j0, x, hx, e0_after,
         AF.af.done(ts, fs, k, len, Wa.Wasm.Memory{p0, lim, gs, BM0}, a, Wa.Wasm.Memory{p1, lim, S.Drop(k0, gs), BM0}, F, N.le_add_r(41n, u.Fuel(f0, 1n)), Ng, pg3))
 
@@ -5299,16 +5300,16 @@ def u.host.alloc.some(+prog: Cr.Cir.Stmt, +regs: Nat, +funcs: List<&2, Cr.Cir.Fu
   +f0: Nat, +x: Wa.Wasm.Outcome, hx: u.is_ro(x),
   h0: AF.AFS(Some{p1}, M.mod.with.ts(funcs), M.mod.with.fs(prog, regs, funcs, Cr.Wasm.encode.len(Cr.Cir.Cell, cells)), Cr.Wasm.encode.len(Cr.Cir.Cell, cells), len, p0, lim, [], BM0),
   hg: AF.AFS(Some{p1}, M.mod.with.ts(funcs), M.mod.with.fs(prog, regs, funcs, Cr.Wasm.encode.len(Cr.Cir.Cell, cells)), Cr.Wasm.encode.len(Cr.Cir.Cell, cells), len, p0, lim, gs, BM0),
-  e0: {Wa.Wasm.run.alloced(Wa.Wasm.invoked(Wa.Wasm.call(f0, M.mod.with.ts(funcs), M.mod.with.fs(prog, regs, funcs, Cr.Wasm.encode.len(Cr.Cir.Cell, cells)),
+  e0: {Gr.Wasm.run.alloced(Gr.Wasm.invoked(Gr.Wasm.call(f0, M.mod.with.ts(funcs), M.mod.with.fs(prog, regs, funcs, Cr.Wasm.encode.len(Cr.Cir.Cell, cells)),
     1n, Cr.Cir.alloc(Cr.Wasm.encode.len(Cr.Cir.Cell, cells)), [len], Wa.Wasm.Memory{p0, lim, [], BM0}), Cr.Cir.module.with(prog, regs, funcs, cells)), f0, len, i) == x : Wa.Wasm.Outcome}) ->
-  u.HO(x, gs, Wa.Wasm.run.alloced(Wa.Wasm.invoked(Wa.Wasm.call(Nat.add(41n, u.Fuel(f0, 1n)), M.mod.with.ts(funcs), M.mod.with.fs(prog, regs, funcs, Cr.Wasm.encode.len(Cr.Cir.Cell, cells)),
+  u.HO(x, gs, Gr.Wasm.run.alloced(Gr.Wasm.invoked(Gr.Wasm.call(Nat.add(41n, u.Fuel(f0, 1n)), M.mod.with.ts(funcs), M.mod.with.fs(prog, regs, funcs, Cr.Wasm.encode.len(Cr.Cir.Cell, cells)),
     1n, Cr.Cir.alloc(Cr.Wasm.encode.len(Cr.Cir.Cell, cells)), [len], Wa.Wasm.Memory{p0, lim, gs, BM0}), Cr.Cir.module.with(prog, regs, funcs, cells)), Nat.add(41n, u.Fuel(f0, 1n)), len, i)):
   match h0:
     case Inr{hr0}:
       (_, r1) = hr0
       (_, r2) = r1
       (hno, _) = r2
-      Empty.absurd(u.HO(x, gs, Wa.Wasm.run.alloced(Wa.Wasm.invoked(Wa.Wasm.call(Nat.add(41n, u.Fuel(f0, 1n)), M.mod.with.ts(funcs), M.mod.with.fs(prog, regs, funcs, Cr.Wasm.encode.len(Cr.Cir.Cell, cells)),
+      Empty.absurd(u.HO(x, gs, Gr.Wasm.run.alloced(Gr.Wasm.invoked(Gr.Wasm.call(Nat.add(41n, u.Fuel(f0, 1n)), M.mod.with.ts(funcs), M.mod.with.fs(prog, regs, funcs, Cr.Wasm.encode.len(Cr.Cir.Cell, cells)),
         1n, Cr.Cir.alloc(Cr.Wasm.encode.len(Cr.Cir.Cell, cells)), [len], Wa.Wasm.Memory{p0, lim, gs, BM0}), Cr.Cir.module.with(prog, regs, funcs, cells)), Nat.add(41n, u.Fuel(f0, 1n)), len, i)),
         S.none.someb(False{}, hno))
     case Inl{h01}:
@@ -5338,9 +5339,9 @@ def u.host.alloc(r: Maybe<&2, U32>, +prog: Cr.Cir.Stmt, +regs: Nat, +funcs: List
   +f0: Nat, +x: Wa.Wasm.Outcome, hx: u.is_ro(x),
   h0: AF.AFS(r, M.mod.with.ts(funcs), M.mod.with.fs(prog, regs, funcs, Cr.Wasm.encode.len(Cr.Cir.Cell, cells)), Cr.Wasm.encode.len(Cr.Cir.Cell, cells), len, p0, lim, [], BM0),
   hg: AF.AFS(r, M.mod.with.ts(funcs), M.mod.with.fs(prog, regs, funcs, Cr.Wasm.encode.len(Cr.Cir.Cell, cells)), Cr.Wasm.encode.len(Cr.Cir.Cell, cells), len, p0, lim, gs, BM0),
-  e0: {Wa.Wasm.run.alloced(Wa.Wasm.invoked(Wa.Wasm.call(f0, M.mod.with.ts(funcs), M.mod.with.fs(prog, regs, funcs, Cr.Wasm.encode.len(Cr.Cir.Cell, cells)),
+  e0: {Gr.Wasm.run.alloced(Gr.Wasm.invoked(Gr.Wasm.call(f0, M.mod.with.ts(funcs), M.mod.with.fs(prog, regs, funcs, Cr.Wasm.encode.len(Cr.Cir.Cell, cells)),
     1n, Cr.Cir.alloc(Cr.Wasm.encode.len(Cr.Cir.Cell, cells)), [len], Wa.Wasm.Memory{p0, lim, [], BM0}), Cr.Cir.module.with(prog, regs, funcs, cells)), f0, len, i) == x : Wa.Wasm.Outcome}) ->
-  u.HO(x, gs, Wa.Wasm.run.alloced(Wa.Wasm.invoked(Wa.Wasm.call(Nat.add(41n, u.Fuel(f0, 1n)), M.mod.with.ts(funcs), M.mod.with.fs(prog, regs, funcs, Cr.Wasm.encode.len(Cr.Cir.Cell, cells)),
+  u.HO(x, gs, Gr.Wasm.run.alloced(Gr.Wasm.invoked(Gr.Wasm.call(Nat.add(41n, u.Fuel(f0, 1n)), M.mod.with.ts(funcs), M.mod.with.fs(prog, regs, funcs, Cr.Wasm.encode.len(Cr.Cir.Cell, cells)),
     1n, Cr.Cir.alloc(Cr.Wasm.encode.len(Cr.Cir.Cell, cells)), [len], Wa.Wasm.Memory{p0, lim, gs, BM0}), Cr.Cir.module.with(prog, regs, funcs, cells)), Nat.add(41n, u.Fuel(f0, 1n)), len, i)):
   match r:
     case None{}: u.host.alloc.none(prog, regs, funcs, cells, i, len, p0, lim, gs, BM0, f0, x, hx, h0, hg, e0)
@@ -5352,8 +5353,8 @@ def u.host.sized(ln: Maybe<&2, U32>, +prog: Cr.Cir.Stmt, +regs: Nat, +funcs: Lis
   +i: List<&2, Word(8n)>, +p0: U32, +lim: U32, +gs: List<&2, Bool>, +BM0: Wa.Wasm.Bytes,
   +hp0: {U32.is_eq(p0, 4294967295) == False{} : Bool}, +hpl0: {U32.is_le(p0, lim) == True{} : Bool},
   +f0: Nat, +x: Wa.Wasm.Outcome, hx: u.is_ro(x),
-  e0: {Wa.Wasm.run.sized(ln, f0, Wa.Wasm.Instance{Cr.Cir.module.with(prog, regs, funcs, cells), Wa.Wasm.Memory{p0, lim, [], BM0}}, i) == x : Wa.Wasm.Outcome}) ->
-  u.HO(x, gs, Wa.Wasm.run.sized(ln, Nat.add(41n, u.Fuel(f0, 1n)), Wa.Wasm.Instance{Cr.Cir.module.with(prog, regs, funcs, cells), Wa.Wasm.Memory{p0, lim, gs, BM0}}, i)):
+  e0: {Gr.Wasm.run.sized(ln, f0, Gr.Wasm.Instance{Cr.Cir.module.with(prog, regs, funcs, cells), Wa.Wasm.Memory{p0, lim, [], BM0}}, i) == x : Wa.Wasm.Outcome}) ->
+  u.HO(x, gs, Gr.Wasm.run.sized(ln, Nat.add(41n, u.Fuel(f0, 1n)), Gr.Wasm.Instance{Cr.Cir.module.with(prog, regs, funcs, cells), Wa.Wasm.Memory{p0, lim, gs, BM0}}, i)):
   match ln:
     case None{}: Inl{e0}
     case Some{+len}:
@@ -5371,9 +5372,9 @@ def u.host.seg(bf: Bool, +prog: Cr.Cir.Stmt, +regs: Nat, +funcs: List<&2, Cr.Cir
   +hp0: {U32.is_eq(Cr.Cir.pages(Cr.Cir.input.at(Cr.Wasm.encode.len(Cr.Cir.Cell, cells))), 4294967295) == False{} : Bool},
   +hpl0: {U32.is_le(Cr.Cir.pages(Cr.Cir.input.at(Cr.Wasm.encode.len(Cr.Cir.Cell, cells))), Wa.Wasm.min(m, 65536)) == True{} : Bool},
   +f0: Nat, +x: Wa.Wasm.Outcome, hx: u.is_ro(x),
-  e0: {Wa.Wasm.run.made(f0, Wa.Wasm.instantiate.made(Wa.Wasm.memory.init.if(bf, Cr.Cir.pages(Cr.Cir.input.at(Cr.Wasm.encode.len(Cr.Cir.Cell, cells))), Wa.Wasm.min(m, 65536), [],
+  e0: {Gr.Wasm.run.made(f0, Gr.Wasm.instantiate.made(Wa.Wasm.memory.init.if(bf, Cr.Cir.pages(Cr.Cir.input.at(Cr.Wasm.encode.len(Cr.Cir.Cell, cells))), Wa.Wasm.min(m, 65536), [],
     Wa.Wasm.write.bytes(Cr.Cir.bytes(cells), 16, Wa.Wasm.Bytes.zero{})), Cr.Cir.module.with(prog, regs, funcs, cells)), i) == x : Wa.Wasm.Outcome}) ->
-  u.HO(x, gs, Wa.Wasm.run.made(Nat.add(41n, u.Fuel(f0, 1n)), Wa.Wasm.instantiate.made(Wa.Wasm.memory.init.if(bf, Cr.Cir.pages(Cr.Cir.input.at(Cr.Wasm.encode.len(Cr.Cir.Cell, cells))), Wa.Wasm.min(m, 65536), gs,
+  u.HO(x, gs, Gr.Wasm.run.made(Nat.add(41n, u.Fuel(f0, 1n)), Gr.Wasm.instantiate.made(Wa.Wasm.memory.init.if(bf, Cr.Cir.pages(Cr.Cir.input.at(Cr.Wasm.encode.len(Cr.Cir.Cell, cells))), Wa.Wasm.min(m, 65536), gs,
     Wa.Wasm.write.bytes(Cr.Cir.bytes(cells), 16, Wa.Wasm.Bytes.zero{})), Cr.Cir.module.with(prog, regs, funcs, cells)), i)):
   match bf:
     case False{}: Inl{e0}
@@ -5388,9 +5389,9 @@ def u.host.mem(bm: Bool, +prog: Cr.Cir.Stmt, +regs: Nat, +funcs: List<&2, Cr.Cir
   +i: List<&2, Word(8n)>, +m: U32, +gs: List<&2, Bool>,
   +f0: Nat, +x: Wa.Wasm.Outcome, hx: u.is_ro(x),
   ebm: {U32.is_le(Cr.Cir.pages(Cr.Cir.input.at(Cr.Wasm.encode.len(Cr.Cir.Cell, cells))), m) == bm : Bool},
-  e0: {Wa.Wasm.run.made(f0, Wa.Wasm.instantiate.sized(Wa.Wasm.memory.of.if(bm, Wa.Wasm.Memory{Cr.Cir.pages(Cr.Cir.input.at(Cr.Wasm.encode.len(Cr.Cir.Cell, cells))), Wa.Wasm.min(m, 65536), [], Wa.Wasm.Bytes.zero{}}),
+  e0: {Gr.Wasm.run.made(f0, Gr.Wasm.instantiate.sized(Wa.Wasm.memory.of.if(bm, Wa.Wasm.Memory{Cr.Cir.pages(Cr.Cir.input.at(Cr.Wasm.encode.len(Cr.Cir.Cell, cells))), Wa.Wasm.min(m, 65536), [], Wa.Wasm.Bytes.zero{}}),
     Some{Wa.Wasm.Segment{16, Cr.Cir.bytes(cells)}}, Cr.Cir.module.with(prog, regs, funcs, cells)), i) == x : Wa.Wasm.Outcome}) ->
-  u.HO(x, gs, Wa.Wasm.run.made(Nat.add(41n, u.Fuel(f0, 1n)), Wa.Wasm.instantiate.sized(Wa.Wasm.memory.of.if(bm, Wa.Wasm.Memory{Cr.Cir.pages(Cr.Cir.input.at(Cr.Wasm.encode.len(Cr.Cir.Cell, cells))), Wa.Wasm.min(m, 65536), gs, Wa.Wasm.Bytes.zero{}}),
+  u.HO(x, gs, Gr.Wasm.run.made(Nat.add(41n, u.Fuel(f0, 1n)), Gr.Wasm.instantiate.sized(Wa.Wasm.memory.of.if(bm, Wa.Wasm.Memory{Cr.Cir.pages(Cr.Cir.input.at(Cr.Wasm.encode.len(Cr.Cir.Cell, cells))), Wa.Wasm.min(m, 65536), gs, Wa.Wasm.Bytes.zero{}}),
     Some{Wa.Wasm.Segment{16, Cr.Cir.bytes(cells)}}, Cr.Cir.module.with(prog, regs, funcs, cells)), i)):
   match bm:
     case False{}: Inl{e0}
@@ -5405,8 +5406,8 @@ def u.host.mem(bm: Bool, +prog: Cr.Cir.Stmt, +regs: Nat, +funcs: List<&2, Cr.Cir
 def u.host.uniform(+prog: Cr.Cir.Stmt, +regs: Nat, +funcs: List<&2, Cr.Cir.Func>, +cells: List<&2, Cr.Cir.Cell>,
   +M: U32, +MD: U32, +B0: Nat, +mok: u.MOk(prog, regs, funcs, M, MD, B0),
   +i: List<&2, Word(8n)>, +m: U32, +gs: List<&2, Bool>, +f0: Nat, +x: Wa.Wasm.Outcome, hx: u.is_ro(x),
-  e0: {Wa.Wasm.run.made(f0, Wa.Wasm.instantiate.valid(True{}, Cr.Cir.module.with(prog, regs, funcs, cells), m, []), i) == x : Wa.Wasm.Outcome}) ->
-  u.HO(x, gs, Wa.Wasm.run.made(Nat.add(41n, u.Fuel(f0, 1n)), Wa.Wasm.instantiate.valid(True{}, Cr.Cir.module.with(prog, regs, funcs, cells), m, gs), i)):
+  e0: {Gr.Wasm.run.made(f0, Gr.Wasm.instantiate.valid(True{}, Cr.Cir.module.with(prog, regs, funcs, cells), m, []), i) == x : Wa.Wasm.Outcome}) ->
+  u.HO(x, gs, Gr.Wasm.run.made(Nat.add(41n, u.Fuel(f0, 1n)), Gr.Wasm.instantiate.valid(True{}, Cr.Cir.module.with(prog, regs, funcs, cells), m, gs), i)):
   +p0 = Cr.Cir.pages(Cr.Cir.input.at(Cr.Wasm.encode.len(Cr.Cir.Cell, cells)))
   u.host.mem(U32.is_le(p0, m), prog, regs, funcs, cells, M, MD, B0, mok, i, m, gs, f0, x, hx, {==}, e0)
 
@@ -5422,8 +5423,8 @@ def u.host.uniform.md(+prog: Cr.Cir.Stmt, +regs: Nat, +funcs: List<&2, Cr.Cir.Fu
   hfn: N.Le(5n+Nat.double(List.length(&2, Cr.Cir.Func, funcs)), U32.to_nat(M)),
   hN: N.Le(Nat.add(CS.NS(prog), CS.NFs(funcs)), B0),
   +i: List<&2, Word(8n)>, +m: U32, +gs: List<&2, Bool>, +f0: Nat, +x: Wa.Wasm.Outcome, hx: u.is_ro(x),
-  e0: {Wa.Wasm.run.made(f0, Wa.Wasm.instantiate.valid(True{}, Cr.Cir.module.with(prog, regs, funcs, cells), m, []), i) == x : Wa.Wasm.Outcome}) ->
-  u.HO(x, gs, Wa.Wasm.run.made(Nat.add(41n, u.Fuel(f0, 1n)), Wa.Wasm.instantiate.valid(True{}, Cr.Cir.module.with(prog, regs, funcs, cells), m, gs), i)):
+  e0: {Gr.Wasm.run.made(f0, Gr.Wasm.instantiate.valid(True{}, Cr.Cir.module.with(prog, regs, funcs, cells), m, []), i) == x : Wa.Wasm.Outcome}) ->
+  u.HO(x, gs, Gr.Wasm.run.made(Nat.add(41n, u.Fuel(f0, 1n)), Gr.Wasm.instantiate.valid(True{}, Cr.Cir.module.with(prog, regs, funcs, cells), m, gs), i)):
   +hp20 = N.le_rw_l(4n+N.D(20n, 1n), 4n+B0, U32.to_nat(MD),
     Equal.cong(Nat, Nat, z => 4n+z, N.D(20n, 1n), B0, Equal.sym(Nat, B0, N.D(20n, 1n), eB0)),
     u.p20.max(MD, vMD))
@@ -5441,8 +5442,8 @@ def u.host.uniform.with(+prog: Cr.Cir.Stmt, +regs: Nat, +funcs: List<&2, Cr.Cir.
   hfn: N.Le(5n+Nat.double(List.length(&2, Cr.Cir.Func, funcs)), U32.to_nat(M)),
   hN: N.Le(Nat.add(CS.NS(prog), CS.NFs(funcs)), N.D(20n, 1n)),
   +i: List<&2, Word(8n)>, +m: U32, +gs: List<&2, Bool>, +f0: Nat, +x: Wa.Wasm.Outcome, hx: u.is_ro(x),
-  e0: {Wa.Wasm.run.made(f0, Wa.Wasm.instantiate.valid(True{}, Cr.Cir.module.with(prog, regs, funcs, cells), m, []), i) == x : Wa.Wasm.Outcome}) ->
-  u.HO(x, gs, Wa.Wasm.run.made(Nat.add(41n, u.Fuel(f0, 1n)), Wa.Wasm.instantiate.valid(True{}, Cr.Cir.module.with(prog, regs, funcs, cells), m, gs), i)):
+  e0: {Gr.Wasm.run.made(f0, Gr.Wasm.instantiate.valid(True{}, Cr.Cir.module.with(prog, regs, funcs, cells), m, []), i) == x : Wa.Wasm.Outcome}) ->
+  u.HO(x, gs, Gr.Wasm.run.made(Nat.add(41n, u.Fuel(f0, 1n)), Gr.Wasm.instantiate.valid(True{}, Cr.Cir.module.with(prog, regs, funcs, cells), m, gs), i)):
   u.host.uniform.md(prog, regs, funcs, cells, M, 4294967295, N.D(20n, 1n), M.val_MAX(), {==},
     hokp, hokf, hooms, hregs, hfl, hfn, hN, i, m, gs, f0, x, hx, e0)
 
@@ -5450,17 +5451,17 @@ def u.host.uniform.with(+prog: Cr.Cir.Stmt, +regs: Nat, +funcs: List<&2, Cr.Cir.
 # ------------------------------------------------
 
 # Outcome agreement and discrimination helpers
-def u.run.agree(+f1: Nat, +f2: Nat, +w: List<&2, Word(8n)>, +i: List<&2, Word(8n)>, +eng: Wa.Wasm.Engine,
+def u.run.agree(+f1: Nat, +f2: Nat, +w: List<&2, Word(8n)>, +i: List<&2, Word(8n)>, +eng: Gr.Wasm.Engine,
   +x1: Wa.Wasm.Outcome, +x2: Wa.Wasm.Outcome,
   d1: {MF.done(x1) == True{} : Bool}, d2: {MF.done(x2) == True{} : Bool},
-  e1: {Wa.Wasm.run(f1, w, i, eng) == x1 : Wa.Wasm.Outcome},
-  e2: {Wa.Wasm.run(f2, w, i, eng) == x2 : Wa.Wasm.Outcome}) -> {x1 == x2 : Wa.Wasm.Outcome}:
+  e1: {Gr.Wasm.run(f1, w, i, eng) == x1 : Wa.Wasm.Outcome},
+  e2: {Gr.Wasm.run(f2, w, i, eng) == x2 : Wa.Wasm.Outcome}) -> {x1 == x2 : Wa.Wasm.Outcome}:
   +e1b = MF.run.more(f1, f2, w, i, eng, x1, d1, e1)
   +e2b = MF.run.more(f2, f1, w, i, eng, x2, d2, e2)
-  +e2c = {(%Z.add.comm(f2, f1) : {Wa.Wasm.run(_, w, i, eng) == x2 : Wa.Wasm.Outcome}; e2b) :
-    {Wa.Wasm.run(Nat.add(f1, f2), w, i, eng) == x2 : Wa.Wasm.Outcome}}
-  Equal.trans(Wa.Wasm.Outcome, x1, Wa.Wasm.run(Nat.add(f1, f2), w, i, eng), x2,
-    Equal.sym(Wa.Wasm.Outcome, Wa.Wasm.run(Nat.add(f1, f2), w, i, eng), x1, e1b), e2c)
+  +e2c = {(%Z.add.comm(f2, f1) : {Gr.Wasm.run(_, w, i, eng) == x2 : Wa.Wasm.Outcome}; e2b) :
+    {Gr.Wasm.run(Nat.add(f1, f2), w, i, eng) == x2 : Wa.Wasm.Outcome}}
+  Equal.trans(Wa.Wasm.Outcome, x1, Gr.Wasm.run(Nat.add(f1, f2), w, i, eng), x2,
+    Equal.sym(Wa.Wasm.Outcome, Gr.Wasm.run(Nat.add(f1, f2), w, i, eng), x1, e1b), e2c)
 
 def u.is_res(x: Wa.Wasm.Outcome) -> Data:
   match x:
@@ -5486,6 +5487,8 @@ def u.ro.done(x: Wa.Wasm.Outcome, hx: H.is.ro(x)) -> {MF.done(x) == True{} : Boo
     case Wa.Wasm.Outcome.out_of_memory{}: {==}
     case Wa.Wasm.Outcome.no_result{}: {==}
     case Wa.Wasm.Outcome.unsupported{}: Empty.absurd({True{} == True{} : Bool}, hx)
+    case Wa.Wasm.Outcome.out_of_stack{}: Empty.absurd({True{} == True{} : Bool}, hx)
+    case Wa.Wasm.Outcome.refused{}: Empty.absurd({True{} == True{} : Bool}, hx)
     case Wa.Wasm.Outcome.trap{}: Empty.absurd({True{} == True{} : Bool}, hx)
     case Wa.Wasm.Outcome.not_done{}: Empty.absurd({False{} == True{} : Bool}, hx)
 
@@ -5495,6 +5498,8 @@ def u.ro.to_u(x: Wa.Wasm.Outcome, hx: H.is.ro(x)) -> u.is_ro(x):
     case Wa.Wasm.Outcome.out_of_memory{}: Unit{}
     case Wa.Wasm.Outcome.no_result{}: Unit{}
     case Wa.Wasm.Outcome.unsupported{}: hx
+    case Wa.Wasm.Outcome.out_of_stack{}: hx
+    case Wa.Wasm.Outcome.refused{}: hx
     case Wa.Wasm.Outcome.trap{}: hx
     case Wa.Wasm.Outcome.not_done{}: hx
 
@@ -5502,19 +5507,19 @@ def u.run.of.at(+prog: Cr.Cir.Stmt, +regs: Nat, +funcs: List<&2, Cr.Cir.Func>, +
   +i: List<&2, Word(8n)>, +m: U32, +x: Wa.Wasm.Outcome, +gs: List<&2, Bool>, +f0: Nat,
   rd: {Wa.Wasm.decode.module(Cr.Wasm.encode(Cr.Cir.module.with(prog, regs, funcs, cells))) == Some{Cr.Cir.module.with(prog, regs, funcs, cells)} : Maybe<&2, Wa.Wasm.Module>},
   val: {Wa.Wasm.valid.module(Cr.Cir.module.with(prog, regs, funcs, cells)) == True{} : Bool},
-  pr: H.HO(x, gs, Wa.Wasm.run.made(f0, Wa.Wasm.instantiate.valid(True{}, Cr.Cir.module.with(prog, regs, funcs, cells), m, gs), i))) ->
-  H.HO(x, gs, Wa.Wasm.run(f0, C.Compiler.module.of(prog, regs, funcs, cells), i, Wa.Wasm.Engine{m, gs})):
+  pr: H.HO(x, gs, Gr.Wasm.run.made(f0, Gr.Wasm.instantiate.valid(True{}, Cr.Cir.module.with(prog, regs, funcs, cells), m, gs), i))) ->
+  H.HO(x, gs, Gr.Wasm.run(f0, C.Compiler.module.of(prog, regs, funcs, cells), i, Gr.Wasm.Engine{m, gs})):
   +X = Cr.Cir.module.with(prog, regs, funcs, cells)
   +w = Cr.Wasm.encode(X)
   +rest = {(
     %Equal.sym(Maybe<&2, Wa.Wasm.Module>, Wa.Wasm.decode.module(w), Some{X}, rd) :
-      H.HO(x, gs, Wa.Wasm.run.made(f0, Wa.Wasm.instantiate.decoded(_, m, gs), i))
-    %Equal.sym(Wa.Wasm.Made, Wa.Wasm.instantiate.decoded(Some{X}, m, gs), Wa.Wasm.instantiate.valid(Wa.Wasm.valid.module(X), X, m, gs), PH.H.inst.dec(X, m, gs)) :
-      H.HO(x, gs, Wa.Wasm.run.made(f0, _, i))
+      H.HO(x, gs, Gr.Wasm.run.made(f0, Gr.Wasm.instantiate.decoded(_, m, gs), i))
+    %Equal.sym(Gr.Wasm.Made, Gr.Wasm.instantiate.decoded(Some{X}, m, gs), Gr.Wasm.instantiate.valid(Wa.Wasm.valid.module(X), X, m, gs), PH.H.inst.dec(X, m, gs)) :
+      H.HO(x, gs, Gr.Wasm.run.made(f0, _, i))
     %Equal.sym(Bool, Wa.Wasm.valid.module(X), True{}, val) :
-      H.HO(x, gs, Wa.Wasm.run.made(f0, Wa.Wasm.instantiate.valid(_, X, m, gs), i))
-    pr) : H.HO(x, gs, Wa.Wasm.run.made(f0, Wa.Wasm.instantiate.decoded(Wa.Wasm.decode.module(w), m, gs), i))}
-  H.ho.rw(x, gs, Wa.Wasm.run.made(f0, Wa.Wasm.instantiate.decoded(Wa.Wasm.decode.module(w), m, gs), i), Wa.Wasm.run(f0, w, i, Wa.Wasm.Engine{m, gs}),
+      H.HO(x, gs, Gr.Wasm.run.made(f0, Gr.Wasm.instantiate.valid(_, X, m, gs), i))
+    pr) : H.HO(x, gs, Gr.Wasm.run.made(f0, Gr.Wasm.instantiate.decoded(Wa.Wasm.decode.module(w), m, gs), i))}
+  H.ho.rw(x, gs, Gr.Wasm.run.made(f0, Gr.Wasm.instantiate.decoded(Wa.Wasm.decode.module(w), m, gs), i), Gr.Wasm.run(f0, w, i, Gr.Wasm.Engine{m, gs}),
     PH.H.run.eq(f0, w, i, m, gs), rest)
 
 # Polymorphic Layer A theorems over (prog, regs, funcs)
@@ -5532,10 +5537,10 @@ def prog_wasm.uniform.go(+prog: Cr.Cir.Stmt, +regs: Nat, +funcs: List<&2, Cr.Cir
   +hx: u.is_ro(x),
   +rd: {Wa.Wasm.decode.module(Cr.Wasm.encode(Cr.Cir.module.with(prog, regs, funcs, cells))) == Some{Cr.Cir.module.with(prog, regs, funcs, cells)} : Maybe<&2, Wa.Wasm.Module>},
   +val: {Wa.Wasm.valid.module(Cr.Cir.module.with(prog, regs, funcs, cells)) == True{} : Bool},
-  q0: &f:Nat -> H.HO(x, [], Wa.Wasm.run.made(f, Wa.Wasm.instantiate.valid(True{}, Cr.Cir.module.with(prog, regs, funcs, cells), m, []), i))) ->
-  &f:Nat -> @+gs:List<&2, Bool> -> H.HO(x, gs, Wa.Wasm.run(f, C.Compiler.module.of(prog, regs, funcs, cells), i, Wa.Wasm.Engine{m, gs})):
+  q0: &f:Nat -> H.HO(x, [], Gr.Wasm.run.made(f, Gr.Wasm.instantiate.valid(True{}, Cr.Cir.module.with(prog, regs, funcs, cells), m, []), i))) ->
+  &f:Nat -> @+gs:List<&2, Bool> -> H.HO(x, gs, Gr.Wasm.run(f, C.Compiler.module.of(prog, regs, funcs, cells), i, Gr.Wasm.Engine{m, gs})):
   (+f0, p0) = q0
-  +e0 = H.ho.empty(x, Wa.Wasm.run.made(f0, Wa.Wasm.instantiate.valid(True{}, Cr.Cir.module.with(prog, regs, funcs, cells), m, []), i), p0)
+  +e0 = H.ho.empty(x, Gr.Wasm.run.made(f0, Gr.Wasm.instantiate.valid(True{}, Cr.Cir.module.with(prog, regs, funcs, cells), m, []), i), p0)
   (Nat.add(41n, u.Fuel(f0, 1n)), gs =>
     u.run.of.at(prog, regs, funcs, cells, i, m, x, gs, Nat.add(41n, u.Fuel(f0, 1n)), rd, val,
       u.host.uniform.with(prog, regs, funcs, cells, M, hokp, hokf, hooms, hregs, hfl, hfn, hN, i, m, gs, f0, x, hx, e0)))
@@ -5555,28 +5560,28 @@ def prog_wasm.uniform(+n: Nat, +prog: Cr.Cir.Stmt, +regs: Nat, +funcs: List<&2, 
   +rd: {Wa.Wasm.decode.module(Cr.Wasm.encode(Cr.Cir.module.with(prog, regs, funcs, cells))) == Some{Cr.Cir.module.with(prog, regs, funcs, cells)} : Maybe<&2, Wa.Wasm.Module>},
   +val: {Wa.Wasm.valid.module(Cr.Cir.module.with(prog, regs, funcs, cells)) == True{} : Bool},
   e: {Cr.Cir.result.with(n, prog, regs, funcs, cells, i, m) == x : Wa.Wasm.Outcome}) ->
-  &f:Nat -> @+gs:List<&2, Bool> -> H.HO(x, gs, Wa.Wasm.run(f, C.Compiler.module.of(prog, regs, funcs, cells), i, Wa.Wasm.Engine{m, gs})):
+  &f:Nat -> @+gs:List<&2, Bool> -> H.HO(x, gs, Gr.Wasm.run(f, C.Compiler.module.of(prog, regs, funcs, cells), i, Gr.Wasm.Engine{m, gs})):
   prog_wasm.uniform.go(prog, regs, funcs, cells, i, m, x, MX, ok, okf, hooms, hR, hfl, hfn, hN, u.ro.to_u(x, hx), rd, val,
     H.host.all(n, prog, regs, funcs, cells, i, m, x, [], MX, MD, small, ok, hFS, hR, hd, hx, e))
 
 def prog_wasm.result.lift(+w: List<&2, Word(8n)>, +i: List<&2, Word(8n)>, +m: U32, +o: List<&2, Word(8n)>,
-  s: &f:Nat -> @+gs:List<&2, Bool> -> H.HO(Wa.Wasm.Outcome.result{o}, gs, Wa.Wasm.run(f, w, i, Wa.Wasm.Engine{m, gs}))) ->
-  &f:Nat -> @+gs:List<&2, Bool> -> Or({Wa.Wasm.run(f, w, i, Wa.Wasm.Engine{m, gs}) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome},
-    {Wa.Wasm.run(f, w, i, Wa.Wasm.Engine{m, gs}) == Wa.Wasm.Outcome.out_of_memory{} : Wa.Wasm.Outcome}):
+  s: &f:Nat -> @+gs:List<&2, Bool> -> H.HO(Wa.Wasm.Outcome.result{o}, gs, Gr.Wasm.run(f, w, i, Gr.Wasm.Engine{m, gs}))) ->
+  &f:Nat -> @+gs:List<&2, Bool> -> Or({Gr.Wasm.run(f, w, i, Gr.Wasm.Engine{m, gs}) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome},
+    {Gr.Wasm.run(f, w, i, Gr.Wasm.Engine{m, gs}) == Wa.Wasm.Outcome.out_of_memory{} : Wa.Wasm.Outcome}):
   (+f, q) = s
-  (f, gs => H.ho.or(Wa.Wasm.Outcome.result{o}, gs, Wa.Wasm.run(f, w, i, Wa.Wasm.Engine{m, gs}), q(gs)))
+  (f, gs => H.ho.or(Wa.Wasm.Outcome.result{o}, gs, Gr.Wasm.run(f, w, i, Gr.Wasm.Engine{m, gs}), q(gs)))
 
 def prog_wasm.oom.lift(+w: List<&2, Word(8n)>, +i: List<&2, Word(8n)>, +m: U32,
-  s: &f:Nat -> @+gs:List<&2, Bool> -> H.HO(Wa.Wasm.Outcome.out_of_memory{}, gs, Wa.Wasm.run(f, w, i, Wa.Wasm.Engine{m, gs}))) ->
-  &f:Nat -> @+gs:List<&2, Bool> -> {Wa.Wasm.run(f, w, i, Wa.Wasm.Engine{m, gs}) == Wa.Wasm.Outcome.out_of_memory{} : Wa.Wasm.Outcome}:
+  s: &f:Nat -> @+gs:List<&2, Bool> -> H.HO(Wa.Wasm.Outcome.out_of_memory{}, gs, Gr.Wasm.run(f, w, i, Gr.Wasm.Engine{m, gs}))) ->
+  &f:Nat -> @+gs:List<&2, Bool> -> {Gr.Wasm.run(f, w, i, Gr.Wasm.Engine{m, gs}) == Wa.Wasm.Outcome.out_of_memory{} : Wa.Wasm.Outcome}:
   (+f, q) = s
-  (f, gs => H.ho.oom(gs, Wa.Wasm.run(f, w, i, Wa.Wasm.Engine{m, gs}), q(gs)))
+  (f, gs => H.ho.oom(gs, Gr.Wasm.run(f, w, i, Gr.Wasm.Engine{m, gs}), q(gs)))
 
 def prog_wasm.result.all.lift(+w: List<&2, Word(8n)>, +i: List<&2, Word(8n)>, +m: U32, +o: List<&2, Word(8n)>,
-  s: &f:Nat -> H.HO(Wa.Wasm.Outcome.result{o}, [], Wa.Wasm.run(f, w, i, Wa.Wasm.Engine{m, []}))) ->
-  &f:Nat -> {Wa.Wasm.run(f, w, i, Wa.Wasm.Engine{m, []}) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome}:
+  s: &f:Nat -> H.HO(Wa.Wasm.Outcome.result{o}, [], Gr.Wasm.run(f, w, i, Gr.Wasm.Engine{m, []}))) ->
+  &f:Nat -> {Gr.Wasm.run(f, w, i, Gr.Wasm.Engine{m, []}) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome}:
   (+f, q) = s
-  (f, H.ho.empty(Wa.Wasm.Outcome.result{o}, Wa.Wasm.run(f, w, i, Wa.Wasm.Engine{m, []}), q))
+  (f, H.ho.empty(Wa.Wasm.Outcome.result{o}, Gr.Wasm.run(f, w, i, Gr.Wasm.Engine{m, []}), q))
 
 def prog_wasm.result(+n: Nat, +prog: Cr.Cir.Stmt, +regs: Nat, +funcs: List<&2, Cr.Cir.Func>, +cells: List<&2, Cr.Cir.Cell>,
   +i: List<&2, Word(8n)>, +m: U32, +o: List<&2, Word(8n)>, +MX: U32, +MD: U32,
@@ -5592,8 +5597,8 @@ def prog_wasm.result(+n: Nat, +prog: Cr.Cir.Stmt, +regs: Nat, +funcs: List<&2, C
   +rd: {Wa.Wasm.decode.module(Cr.Wasm.encode(Cr.Cir.module.with(prog, regs, funcs, cells))) == Some{Cr.Cir.module.with(prog, regs, funcs, cells)} : Maybe<&2, Wa.Wasm.Module>},
   +val: {Wa.Wasm.valid.module(Cr.Cir.module.with(prog, regs, funcs, cells)) == True{} : Bool},
   e: {Cr.Cir.result.with(n, prog, regs, funcs, cells, i, m) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome}) ->
-  &f:Nat -> @+gs:List<&2, Bool> -> Or({Wa.Wasm.run(f, C.Compiler.module.of(prog, regs, funcs, cells), i, Wa.Wasm.Engine{m, gs}) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome},
-    {Wa.Wasm.run(f, C.Compiler.module.of(prog, regs, funcs, cells), i, Wa.Wasm.Engine{m, gs}) == Wa.Wasm.Outcome.out_of_memory{} : Wa.Wasm.Outcome}):
+  &f:Nat -> @+gs:List<&2, Bool> -> Or({Gr.Wasm.run(f, C.Compiler.module.of(prog, regs, funcs, cells), i, Gr.Wasm.Engine{m, gs}) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome},
+    {Gr.Wasm.run(f, C.Compiler.module.of(prog, regs, funcs, cells), i, Gr.Wasm.Engine{m, gs}) == Wa.Wasm.Outcome.out_of_memory{} : Wa.Wasm.Outcome}):
   prog_wasm.result.lift(C.Compiler.module.of(prog, regs, funcs, cells), i, m, o,
     prog_wasm.uniform(n, prog, regs, funcs, cells, i, m, Wa.Wasm.Outcome.result{o}, MX, MD, small, ok, okf, hooms, hFS, hR, hfl, hfn, hd, hN, Unit{}, rd, val, e))
 
@@ -5611,7 +5616,7 @@ def prog_wasm.oom(+n: Nat, +prog: Cr.Cir.Stmt, +regs: Nat, +funcs: List<&2, Cr.C
   +rd: {Wa.Wasm.decode.module(Cr.Wasm.encode(Cr.Cir.module.with(prog, regs, funcs, cells))) == Some{Cr.Cir.module.with(prog, regs, funcs, cells)} : Maybe<&2, Wa.Wasm.Module>},
   +val: {Wa.Wasm.valid.module(Cr.Cir.module.with(prog, regs, funcs, cells)) == True{} : Bool},
   e: {Cr.Cir.result.with(n, prog, regs, funcs, cells, i, m) == Wa.Wasm.Outcome.out_of_memory{} : Wa.Wasm.Outcome}) ->
-  &f:Nat -> @+gs:List<&2, Bool> -> {Wa.Wasm.run(f, C.Compiler.module.of(prog, regs, funcs, cells), i, Wa.Wasm.Engine{m, gs}) == Wa.Wasm.Outcome.out_of_memory{} : Wa.Wasm.Outcome}:
+  &f:Nat -> @+gs:List<&2, Bool> -> {Gr.Wasm.run(f, C.Compiler.module.of(prog, regs, funcs, cells), i, Gr.Wasm.Engine{m, gs}) == Wa.Wasm.Outcome.out_of_memory{} : Wa.Wasm.Outcome}:
   prog_wasm.oom.lift(C.Compiler.module.of(prog, regs, funcs, cells), i, m,
     prog_wasm.uniform(n, prog, regs, funcs, cells, i, m, Wa.Wasm.Outcome.out_of_memory{}, MX, MD, small, ok, okf, hooms, hFS, hR, hfl, hfn, hd, hN, Unit{}, rd, val, e))
 
@@ -5624,7 +5629,7 @@ def prog_wasm.result.all(+n: Nat, +prog: Cr.Cir.Stmt, +regs: Nat, +funcs: List<&
   rd: {Wa.Wasm.decode.module(Cr.Wasm.encode(Cr.Cir.module.with(prog, regs, funcs, cells))) == Some{Cr.Cir.module.with(prog, regs, funcs, cells)} : Maybe<&2, Wa.Wasm.Module>},
   val: {Wa.Wasm.valid.module(Cr.Cir.module.with(prog, regs, funcs, cells)) == True{} : Bool},
   e: {Cr.Cir.result.with(n, prog, regs, funcs, cells, i, m) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome}) ->
-  &f:Nat -> {Wa.Wasm.run(f, C.Compiler.module.of(prog, regs, funcs, cells), i, Wa.Wasm.Engine{m, []}) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome}:
+  &f:Nat -> {Gr.Wasm.run(f, C.Compiler.module.of(prog, regs, funcs, cells), i, Gr.Wasm.Engine{m, []}) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome}:
   prog_wasm.result.all.lift(C.Compiler.module.of(prog, regs, funcs, cells), i, m, o,
     H.run.all(n, prog, regs, funcs, cells, i, m, Wa.Wasm.Outcome.result{o}, [], MX, MD, small, ok, hFS, hR, hd, Unit{}, rd, val, e))
 
@@ -5632,8 +5637,8 @@ def prog_wasm.result.all(+n: Nat, +prog: Cr.Cir.Stmt, +regs: Nat, +funcs: List<&
 def u.sound.ro(+f: Nat, +N0: Nat, +prog: Cr.Cir.Stmt, +regs: Nat, +funcs: List<&2, Cr.Cir.Func>, +cells: List<&2, Cr.Cir.Cell>,
   +i: List<&2, Word(8n)>, +m: U32, +gs: List<&2, Bool>, +o: List<&2, Word(8n)>, +y: Wa.Wasm.Outcome,
   hy: H.is.ro(y), ey: {Cr.Cir.result.with(N0, prog, regs, funcs, cells, i, m) == y : Wa.Wasm.Outcome},
-  ew: {Wa.Wasm.run(f, C.Compiler.module.of(prog, regs, funcs, cells), i, Wa.Wasm.Engine{m, gs}) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome},
-  q: &f2:Nat -> H.HO(y, gs, Wa.Wasm.run(f2, C.Compiler.module.of(prog, regs, funcs, cells), i, Wa.Wasm.Engine{m, gs}))) ->
+  ew: {Gr.Wasm.run(f, C.Compiler.module.of(prog, regs, funcs, cells), i, Gr.Wasm.Engine{m, gs}) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome},
+  q: &f2:Nat -> H.HO(y, gs, Gr.Wasm.run(f2, C.Compiler.module.of(prog, regs, funcs, cells), i, Gr.Wasm.Engine{m, gs}))) ->
   &n:Nat -> {Cr.Cir.result.with(n, prog, regs, funcs, cells, i, m) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome}:
   (+f2, h2) = q
   match h2:
@@ -5641,38 +5646,38 @@ def u.sound.ro(+f: Nat, +N0: Nat, +prog: Cr.Cir.Stmt, +regs: Nat, +funcs: List<&
       (_, r1) = r
       (_, eoom) = r1
       +w = C.Compiler.module.of(prog, regs, funcs, cells)
-      +eng = {Wa.Wasm.Engine{m, gs} : Wa.Wasm.Engine}
+      +eng = {Gr.Wasm.Engine{m, gs} : Gr.Wasm.Engine}
       Empty.absurd(&n:Nat -> {Cr.Cir.result.with(n, prog, regs, funcs, cells, i, m) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome},
         u.res.ne(o, Wa.Wasm.Outcome.out_of_memory{}, z => z, u.run.agree(f, f2, w, i, eng, Wa.Wasm.Outcome.result{o}, Wa.Wasm.Outcome.out_of_memory{}, {==}, {==}, ew, eoom)))
     case Inl{ey2}:
       +w = C.Compiler.module.of(prog, regs, funcs, cells)
-      +eng = {Wa.Wasm.Engine{m, gs} : Wa.Wasm.Engine}
+      +eng = {Gr.Wasm.Engine{m, gs} : Gr.Wasm.Engine}
       +eq = u.run.agree(f, f2, w, i, eng, Wa.Wasm.Outcome.result{o}, y, {==}, u.ro.done(y, hy), ew, ey2)
       (N0, Equal.trans(Wa.Wasm.Outcome, Cr.Cir.result.with(N0, prog, regs, funcs, cells, i, m), y, Wa.Wasm.Outcome.result{o}, ey,
         Equal.sym(Wa.Wasm.Outcome, Wa.Wasm.Outcome.result{o}, y, eq)))
 
 def u.sound.nd(+f: Nat, +w: List<&2, Word(8n)>, +i: List<&2, Word(8n)>, +m: U32, +gs: List<&2, Bool>, +o: List<&2, Word(8n)>,
-  ew: {Wa.Wasm.run(f, w, i, Wa.Wasm.Engine{m, gs}) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome},
-  hnd: H.HO(Wa.Wasm.Outcome.not_done{}, gs, Wa.Wasm.run(Nat.add(41n, f), w, i, Wa.Wasm.Engine{m, gs}))) -> Empty:
+  ew: {Gr.Wasm.run(f, w, i, Gr.Wasm.Engine{m, gs}) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome},
+  hnd: H.HO(Wa.Wasm.Outcome.not_done{}, gs, Gr.Wasm.run(Nat.add(41n, f), w, i, Gr.Wasm.Engine{m, gs}))) -> Empty:
   match hnd:
     case Inl{e1}:
-      +eng = {Wa.Wasm.Engine{m, gs} : Wa.Wasm.Engine}
-      +ew2 = {(%Z.add.comm(f, 41n) : {Wa.Wasm.run(_, w, i, eng) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome};
+      +eng = {Gr.Wasm.Engine{m, gs} : Gr.Wasm.Engine}
+      +ew2 = {(%Z.add.comm(f, 41n) : {Gr.Wasm.run(_, w, i, eng) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome};
         MF.run.more(f, 41n, w, i, eng, Wa.Wasm.Outcome.result{o}, {==}, ew)) :
-        {Wa.Wasm.run(Nat.add(41n, f), w, i, eng) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome}}
+        {Gr.Wasm.run(Nat.add(41n, f), w, i, eng) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome}}
       u.res.ne(o, Wa.Wasm.Outcome.not_done{}, z => z,
-        Equal.trans(Wa.Wasm.Outcome, Wa.Wasm.Outcome.result{o}, Wa.Wasm.run(Nat.add(41n, f), w, i, eng), Wa.Wasm.Outcome.not_done{},
-          Equal.sym(Wa.Wasm.Outcome, Wa.Wasm.run(Nat.add(41n, f), w, i, eng), Wa.Wasm.Outcome.result{o}, ew2), e1))
+        Equal.trans(Wa.Wasm.Outcome, Wa.Wasm.Outcome.result{o}, Gr.Wasm.run(Nat.add(41n, f), w, i, eng), Wa.Wasm.Outcome.not_done{},
+          Equal.sym(Wa.Wasm.Outcome, Gr.Wasm.run(Nat.add(41n, f), w, i, eng), Wa.Wasm.Outcome.result{o}, ew2), e1))
     case Inr{r}:
       (_, r1) = r
       (_, e1) = r1
-      +eng = {Wa.Wasm.Engine{m, gs} : Wa.Wasm.Engine}
-      +ew2 = {(%Z.add.comm(f, 41n) : {Wa.Wasm.run(_, w, i, eng) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome};
+      +eng = {Gr.Wasm.Engine{m, gs} : Gr.Wasm.Engine}
+      +ew2 = {(%Z.add.comm(f, 41n) : {Gr.Wasm.run(_, w, i, eng) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome};
         MF.run.more(f, 41n, w, i, eng, Wa.Wasm.Outcome.result{o}, {==}, ew)) :
-        {Wa.Wasm.run(Nat.add(41n, f), w, i, eng) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome}}
+        {Gr.Wasm.run(Nat.add(41n, f), w, i, eng) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome}}
       u.res.ne(o, Wa.Wasm.Outcome.out_of_memory{}, z => z,
-        Equal.trans(Wa.Wasm.Outcome, Wa.Wasm.Outcome.result{o}, Wa.Wasm.run(Nat.add(41n, f), w, i, eng), Wa.Wasm.Outcome.out_of_memory{},
-          Equal.sym(Wa.Wasm.Outcome, Wa.Wasm.run(Nat.add(41n, f), w, i, eng), Wa.Wasm.Outcome.result{o}, ew2), e1))
+        Equal.trans(Wa.Wasm.Outcome, Wa.Wasm.Outcome.result{o}, Gr.Wasm.run(Nat.add(41n, f), w, i, eng), Wa.Wasm.Outcome.out_of_memory{},
+          Equal.sym(Wa.Wasm.Outcome, Gr.Wasm.run(Nat.add(41n, f), w, i, eng), Wa.Wasm.Outcome.result{o}, ew2), e1))
 
 # the module, as Compiler.module.of names it: one unfolding, checked here at an
 # abstract program, so that no use compares the two by encoding the module
@@ -5682,16 +5687,16 @@ def u.mod.of.eq(+prog: Cr.Cir.Stmt, +regs: Nat, +funcs: List<&2, Cr.Cir.Func>, +
 
 def u.ho.of(+y: Wa.Wasm.Outcome, +gs: List<&2, Bool>, +prog: Cr.Cir.Stmt, +regs: Nat, +funcs: List<&2, Cr.Cir.Func>,
   +cells: List<&2, Cr.Cir.Cell>, +i: List<&2, Word(8n)>, +m: U32,
-  q: &f:Nat -> H.HO(y, gs, Wa.Wasm.run(f, Cr.Wasm.encode(Cr.Cir.module.with(prog, regs, funcs, cells)), i, Wa.Wasm.Engine{m, gs}))) ->
-  &f:Nat -> H.HO(y, gs, Wa.Wasm.run(f, C.Compiler.module.of(prog, regs, funcs, cells), i, Wa.Wasm.Engine{m, gs})):
-  %u.mod.of.eq(prog, regs, funcs, cells) : &f:Nat -> H.HO(y, gs, Wa.Wasm.run(f, _, i, Wa.Wasm.Engine{m, gs}))
+  q: &f:Nat -> H.HO(y, gs, Gr.Wasm.run(f, Cr.Wasm.encode(Cr.Cir.module.with(prog, regs, funcs, cells)), i, Gr.Wasm.Engine{m, gs}))) ->
+  &f:Nat -> H.HO(y, gs, Gr.Wasm.run(f, C.Compiler.module.of(prog, regs, funcs, cells), i, Gr.Wasm.Engine{m, gs})):
+  %u.mod.of.eq(prog, regs, funcs, cells) : &f:Nat -> H.HO(y, gs, Gr.Wasm.run(f, _, i, Gr.Wasm.Engine{m, gs}))
   q
 
 def u.ho.of1(+y: Wa.Wasm.Outcome, +gs: List<&2, Bool>, +f: Nat, +prog: Cr.Cir.Stmt, +regs: Nat, +funcs: List<&2, Cr.Cir.Func>,
   +cells: List<&2, Cr.Cir.Cell>, +i: List<&2, Word(8n)>, +m: U32,
-  q: H.HO(y, gs, Wa.Wasm.run(f, Cr.Wasm.encode(Cr.Cir.module.with(prog, regs, funcs, cells)), i, Wa.Wasm.Engine{m, gs}))) ->
-  H.HO(y, gs, Wa.Wasm.run(f, C.Compiler.module.of(prog, regs, funcs, cells), i, Wa.Wasm.Engine{m, gs})):
-  %u.mod.of.eq(prog, regs, funcs, cells) : H.HO(y, gs, Wa.Wasm.run(f, _, i, Wa.Wasm.Engine{m, gs}))
+  q: H.HO(y, gs, Gr.Wasm.run(f, Cr.Wasm.encode(Cr.Cir.module.with(prog, regs, funcs, cells)), i, Gr.Wasm.Engine{m, gs}))) ->
+  H.HO(y, gs, Gr.Wasm.run(f, C.Compiler.module.of(prog, regs, funcs, cells), i, Gr.Wasm.Engine{m, gs})):
+  %u.mod.of.eq(prog, regs, funcs, cells) : H.HO(y, gs, Gr.Wasm.run(f, _, i, Gr.Wasm.Engine{m, gs}))
   q
 
 def u.sound.case(y: Wa.Wasm.Outcome, +f: Nat, +prog: Cr.Cir.Stmt, +regs: Nat, +funcs: List<&2, Cr.Cir.Func>, +cells: List<&2, Cr.Cir.Cell>,
@@ -5704,7 +5709,7 @@ def u.sound.case(y: Wa.Wasm.Outcome, +f: Nat, +prog: Cr.Cir.Stmt, +regs: Nat, +f
   val: {Wa.Wasm.valid.module(Cr.Cir.module.with(prog, regs, funcs, cells)) == True{} : Bool},
   safe: @+n:Nat -> {Cr.Cir.result.with(n, prog, regs, funcs, cells, i, m) != Wa.Wasm.Outcome.trap{} : Wa.Wasm.Outcome},
   +ey: {Cr.Cir.result.with(Nat.add(41n, f), prog, regs, funcs, cells, i, m) == y : Wa.Wasm.Outcome},
-  ew: {Wa.Wasm.run(f, C.Compiler.module.of(prog, regs, funcs, cells), i, Wa.Wasm.Engine{m, gs}) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome}) ->
+  ew: {Gr.Wasm.run(f, C.Compiler.module.of(prog, regs, funcs, cells), i, Gr.Wasm.Engine{m, gs}) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome}) ->
   &n:Nat -> {Cr.Cir.result.with(n, prog, regs, funcs, cells, i, m) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome}:
   match y:
     case Wa.Wasm.Outcome.result{+o2}:
@@ -5723,6 +5728,14 @@ def u.sound.case(y: Wa.Wasm.Outcome, +f: Nat, +prog: Cr.Cir.Stmt, +regs: Nat, +f
         u.ho.of(Wa.Wasm.Outcome.no_result{}, gs, prog, regs, funcs, cells, i, m,
           H.run.all(N0, prog, regs, funcs, cells, i, m, Wa.Wasm.Outcome.no_result{}, gs, MX, MD, small, ok, hFS, hR, hd, Unit{}, rd, val, ey)))
     case Wa.Wasm.Outcome.unsupported{}:
+      +N0 = {Nat.add(41n, f) : Nat}
+      Empty.absurd(&n:Nat -> {Cr.Cir.result.with(n, prog, regs, funcs, cells, i, m) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome},
+        (%ey : H.is.cir(_); H.result.cir(N0, prog, regs, funcs, cells, i, m)))
+    case Wa.Wasm.Outcome.out_of_stack{}:
+      +N0 = {Nat.add(41n, f) : Nat}
+      Empty.absurd(&n:Nat -> {Cr.Cir.result.with(n, prog, regs, funcs, cells, i, m) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome},
+        (%ey : H.is.cir(_); H.result.cir(N0, prog, regs, funcs, cells, i, m)))
+    case Wa.Wasm.Outcome.refused{}:
       +N0 = {Nat.add(41n, f) : Nat}
       Empty.absurd(&n:Nat -> {Cr.Cir.result.with(n, prog, regs, funcs, cells, i, m) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome},
         (%ey : H.is.cir(_); H.result.cir(N0, prog, regs, funcs, cells, i, m)))
@@ -5746,47 +5759,47 @@ def prog_wasm.sound(+f: Nat, +prog: Cr.Cir.Stmt, +regs: Nat, +funcs: List<&2, Cr
   rd: {Wa.Wasm.decode.module(Cr.Wasm.encode(Cr.Cir.module.with(prog, regs, funcs, cells))) == Some{Cr.Cir.module.with(prog, regs, funcs, cells)} : Maybe<&2, Wa.Wasm.Module>},
   val: {Wa.Wasm.valid.module(Cr.Cir.module.with(prog, regs, funcs, cells)) == True{} : Bool},
   safe: @+n:Nat -> {Cr.Cir.result.with(n, prog, regs, funcs, cells, i, m) != Wa.Wasm.Outcome.trap{} : Wa.Wasm.Outcome},
-  ew: {Wa.Wasm.run(f, C.Compiler.module.of(prog, regs, funcs, cells), i, Wa.Wasm.Engine{m, gs}) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome}) ->
+  ew: {Gr.Wasm.run(f, C.Compiler.module.of(prog, regs, funcs, cells), i, Gr.Wasm.Engine{m, gs}) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome}) ->
   &n:Nat -> {Cr.Cir.result.with(n, prog, regs, funcs, cells, i, m) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome}:
   u.sound.case(Cr.Cir.result.with(Nat.add(41n, f), prog, regs, funcs, cells, i, m), f, prog, regs, funcs, cells, i, m, gs, o, MX, MD, small, ok, hFS, hR, hd, rd, val, safe, {==}, ew)
 
 def u.insub.ro(+f: Nat, +w: List<&2, Word(8n)>, +i: List<&2, Word(8n)>, +m: U32, +gs: List<&2, Bool>, +y: Wa.Wasm.Outcome,
   hy: H.is.ro(y), ny: u.is_unsup(y) -> Empty,
-  ew: {Wa.Wasm.run(f, w, i, Wa.Wasm.Engine{m, gs}) == Wa.Wasm.Outcome.unsupported{} : Wa.Wasm.Outcome},
-  q: &f2:Nat -> H.HO(y, gs, Wa.Wasm.run(f2, w, i, Wa.Wasm.Engine{m, gs}))) -> Empty:
+  ew: {Gr.Wasm.run(f, w, i, Gr.Wasm.Engine{m, gs}) == Wa.Wasm.Outcome.unsupported{} : Wa.Wasm.Outcome},
+  q: &f2:Nat -> H.HO(y, gs, Gr.Wasm.run(f2, w, i, Gr.Wasm.Engine{m, gs}))) -> Empty:
   (+f2, h2) = q
   match h2:
     case Inr{r}:
       (_, r1) = r
       (_, eoom) = r1
-      +eng = {Wa.Wasm.Engine{m, gs} : Wa.Wasm.Engine}
+      +eng = {Gr.Wasm.Engine{m, gs} : Gr.Wasm.Engine}
       u.unsup.ne(Wa.Wasm.Outcome.out_of_memory{}, z => z, u.run.agree(f, f2, w, i, eng, Wa.Wasm.Outcome.unsupported{}, Wa.Wasm.Outcome.out_of_memory{}, {==}, {==}, ew, eoom))
     case Inl{ey2}:
-      +eng = {Wa.Wasm.Engine{m, gs} : Wa.Wasm.Engine}
+      +eng = {Gr.Wasm.Engine{m, gs} : Gr.Wasm.Engine}
       u.unsup.ne(y, ny, u.run.agree(f, f2, w, i, eng, Wa.Wasm.Outcome.unsupported{}, y, {==}, u.ro.done(y, hy), ew, ey2))
 
 def u.insub.nd(+f: Nat, +w: List<&2, Word(8n)>, +i: List<&2, Word(8n)>, +m: U32, +gs: List<&2, Bool>,
-  ew: {Wa.Wasm.run(f, w, i, Wa.Wasm.Engine{m, gs}) == Wa.Wasm.Outcome.unsupported{} : Wa.Wasm.Outcome},
-  hnd: H.HO(Wa.Wasm.Outcome.not_done{}, gs, Wa.Wasm.run(Nat.add(41n, f), w, i, Wa.Wasm.Engine{m, gs}))) -> Empty:
+  ew: {Gr.Wasm.run(f, w, i, Gr.Wasm.Engine{m, gs}) == Wa.Wasm.Outcome.unsupported{} : Wa.Wasm.Outcome},
+  hnd: H.HO(Wa.Wasm.Outcome.not_done{}, gs, Gr.Wasm.run(Nat.add(41n, f), w, i, Gr.Wasm.Engine{m, gs}))) -> Empty:
   match hnd:
     case Inl{e1}:
-      +eng = {Wa.Wasm.Engine{m, gs} : Wa.Wasm.Engine}
-      +ew2 = {(%Z.add.comm(f, 41n) : {Wa.Wasm.run(_, w, i, eng) == Wa.Wasm.Outcome.unsupported{} : Wa.Wasm.Outcome};
+      +eng = {Gr.Wasm.Engine{m, gs} : Gr.Wasm.Engine}
+      +ew2 = {(%Z.add.comm(f, 41n) : {Gr.Wasm.run(_, w, i, eng) == Wa.Wasm.Outcome.unsupported{} : Wa.Wasm.Outcome};
         MF.run.more(f, 41n, w, i, eng, Wa.Wasm.Outcome.unsupported{}, {==}, ew)) :
-        {Wa.Wasm.run(Nat.add(41n, f), w, i, eng) == Wa.Wasm.Outcome.unsupported{} : Wa.Wasm.Outcome}}
+        {Gr.Wasm.run(Nat.add(41n, f), w, i, eng) == Wa.Wasm.Outcome.unsupported{} : Wa.Wasm.Outcome}}
       u.unsup.ne(Wa.Wasm.Outcome.not_done{}, z => z,
-        Equal.trans(Wa.Wasm.Outcome, Wa.Wasm.Outcome.unsupported{}, Wa.Wasm.run(Nat.add(41n, f), w, i, eng), Wa.Wasm.Outcome.not_done{},
-          Equal.sym(Wa.Wasm.Outcome, Wa.Wasm.run(Nat.add(41n, f), w, i, eng), Wa.Wasm.Outcome.unsupported{}, ew2), e1))
+        Equal.trans(Wa.Wasm.Outcome, Wa.Wasm.Outcome.unsupported{}, Gr.Wasm.run(Nat.add(41n, f), w, i, eng), Wa.Wasm.Outcome.not_done{},
+          Equal.sym(Wa.Wasm.Outcome, Gr.Wasm.run(Nat.add(41n, f), w, i, eng), Wa.Wasm.Outcome.unsupported{}, ew2), e1))
     case Inr{r}:
       (_, r1) = r
       (_, e1) = r1
-      +eng = {Wa.Wasm.Engine{m, gs} : Wa.Wasm.Engine}
-      +ew2 = {(%Z.add.comm(f, 41n) : {Wa.Wasm.run(_, w, i, eng) == Wa.Wasm.Outcome.unsupported{} : Wa.Wasm.Outcome};
+      +eng = {Gr.Wasm.Engine{m, gs} : Gr.Wasm.Engine}
+      +ew2 = {(%Z.add.comm(f, 41n) : {Gr.Wasm.run(_, w, i, eng) == Wa.Wasm.Outcome.unsupported{} : Wa.Wasm.Outcome};
         MF.run.more(f, 41n, w, i, eng, Wa.Wasm.Outcome.unsupported{}, {==}, ew)) :
-        {Wa.Wasm.run(Nat.add(41n, f), w, i, eng) == Wa.Wasm.Outcome.unsupported{} : Wa.Wasm.Outcome}}
+        {Gr.Wasm.run(Nat.add(41n, f), w, i, eng) == Wa.Wasm.Outcome.unsupported{} : Wa.Wasm.Outcome}}
       u.unsup.ne(Wa.Wasm.Outcome.out_of_memory{}, z => z,
-        Equal.trans(Wa.Wasm.Outcome, Wa.Wasm.Outcome.unsupported{}, Wa.Wasm.run(Nat.add(41n, f), w, i, eng), Wa.Wasm.Outcome.out_of_memory{},
-          Equal.sym(Wa.Wasm.Outcome, Wa.Wasm.run(Nat.add(41n, f), w, i, eng), Wa.Wasm.Outcome.unsupported{}, ew2), e1))
+        Equal.trans(Wa.Wasm.Outcome, Wa.Wasm.Outcome.unsupported{}, Gr.Wasm.run(Nat.add(41n, f), w, i, eng), Wa.Wasm.Outcome.out_of_memory{},
+          Equal.sym(Wa.Wasm.Outcome, Gr.Wasm.run(Nat.add(41n, f), w, i, eng), Wa.Wasm.Outcome.unsupported{}, ew2), e1))
 
 def u.insub.case(y: Wa.Wasm.Outcome, +f: Nat, +prog: Cr.Cir.Stmt, +regs: Nat, +funcs: List<&2, Cr.Cir.Func>, +cells: List<&2, Cr.Cir.Cell>,
   +i: List<&2, Word(8n)>, +m: U32, +gs: List<&2, Bool>, +MX: U32, +MD: U32,
@@ -5798,7 +5811,7 @@ def u.insub.case(y: Wa.Wasm.Outcome, +f: Nat, +prog: Cr.Cir.Stmt, +regs: Nat, +f
   val: {Wa.Wasm.valid.module(Cr.Cir.module.with(prog, regs, funcs, cells)) == True{} : Bool},
   safe: @+n:Nat -> {Cr.Cir.result.with(n, prog, regs, funcs, cells, i, m) != Wa.Wasm.Outcome.trap{} : Wa.Wasm.Outcome},
   ey: {Cr.Cir.result.with(Nat.add(41n, f), prog, regs, funcs, cells, i, m) == y : Wa.Wasm.Outcome},
-  ew: {Wa.Wasm.run(f, C.Compiler.module.of(prog, regs, funcs, cells), i, Wa.Wasm.Engine{m, gs}) == Wa.Wasm.Outcome.unsupported{} : Wa.Wasm.Outcome}) -> Empty:
+  ew: {Gr.Wasm.run(f, C.Compiler.module.of(prog, regs, funcs, cells), i, Gr.Wasm.Engine{m, gs}) == Wa.Wasm.Outcome.unsupported{} : Wa.Wasm.Outcome}) -> Empty:
   match y:
     case Wa.Wasm.Outcome.result{+o2}:
       +N0 = {Nat.add(41n, f) : Nat}
@@ -5822,6 +5835,14 @@ def u.insub.case(y: Wa.Wasm.Outcome, +f: Nat, +prog: Cr.Cir.Stmt, +regs: Nat, +f
       +N0 = {Nat.add(41n, f) : Nat}
       %ey : H.is.cir(_)
       H.result.cir(N0, prog, regs, funcs, cells, i, m)
+    case Wa.Wasm.Outcome.out_of_stack{}:
+      +N0 = {Nat.add(41n, f) : Nat}
+      %ey : H.is.cir(_)
+      H.result.cir(N0, prog, regs, funcs, cells, i, m)
+    case Wa.Wasm.Outcome.refused{}:
+      +N0 = {Nat.add(41n, f) : Nat}
+      %ey : H.is.cir(_)
+      H.result.cir(N0, prog, regs, funcs, cells, i, m)
     case Wa.Wasm.Outcome.trap{}:
       +N0 = {Nat.add(41n, f) : Nat}
       safe(N0, ey)
@@ -5841,7 +5862,7 @@ def prog_wasm.in_subset(+f: Nat, +prog: Cr.Cir.Stmt, +regs: Nat, +funcs: List<&2
   rd: {Wa.Wasm.decode.module(Cr.Wasm.encode(Cr.Cir.module.with(prog, regs, funcs, cells))) == Some{Cr.Cir.module.with(prog, regs, funcs, cells)} : Maybe<&2, Wa.Wasm.Module>},
   val: {Wa.Wasm.valid.module(Cr.Cir.module.with(prog, regs, funcs, cells)) == True{} : Bool},
   safe: @+n:Nat -> {Cr.Cir.result.with(n, prog, regs, funcs, cells, i, m) != Wa.Wasm.Outcome.trap{} : Wa.Wasm.Outcome},
-  ew: {Wa.Wasm.run(f, C.Compiler.module.of(prog, regs, funcs, cells), i, Wa.Wasm.Engine{m, gs}) == Wa.Wasm.Outcome.unsupported{} : Wa.Wasm.Outcome}) -> Empty:
+  ew: {Gr.Wasm.run(f, C.Compiler.module.of(prog, regs, funcs, cells), i, Gr.Wasm.Engine{m, gs}) == Wa.Wasm.Outcome.unsupported{} : Wa.Wasm.Outcome}) -> Empty:
   u.insub.case(Cr.Cir.result.with(Nat.add(41n, f), prog, regs, funcs, cells, i, m), f, prog, regs, funcs, cells, i, m, gs, MX, MD, small, ok, hFS, hR, hd, rd, val, safe, {==}, ew)
 
 # Machine specializations at Mc.Mach.code(), Mc.Mach.regs(), Mc.Mach.funcs()
@@ -8081,11 +8102,11 @@ def cg_wasm.sound.of(
   +rd: {Bk.Book.read(p) == Some{ds} : Maybe<List<&2, Bk.Def>>},
   +small: {Mc.Img.small(p, 0) == True{} : Bool},
   safe: @+n:Nat -> {cg.result(n, Cg.Cg.compile(ds), i, m) != Wa.Wasm.Outcome.trap{} : Wa.Wasm.Outcome},
-  e: {Wa.Wasm.run(f, C.Compiler.module.cg(Cg.Cg.compile(ds)), i, Wa.Wasm.Engine{m, gs}) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome}
+  e: {Gr.Wasm.run(f, C.Compiler.module.cg(Cg.Cg.compile(ds)), i, Gr.Wasm.Engine{m, gs}) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome}
 ) -> &n:Nat -> {cg.result(n, Cg.Cg.compile(ds), i, m) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome}:
   (+hokp, (_, (_, (+hFS, (+hR, (_, (_, (+hd, _)))))))) = bun
-  +e1 = {(%u.cg.mod.eq(Cg.Cg.compile(ds)) : {Wa.Wasm.run(f, _, i, Wa.Wasm.Engine{m, gs}) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome}; e) :
-    {Wa.Wasm.run(f, C.Compiler.module.of(Mc.Mach.code(), Mc.Mach.regs(), CgS.Result.funcs(Cg.Cg.compile(ds)), CgS.Result.cells(Cg.Cg.compile(ds))), i, Wa.Wasm.Engine{m, gs}) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome}}
+  +e1 = {(%u.cg.mod.eq(Cg.Cg.compile(ds)) : {Gr.Wasm.run(f, _, i, Gr.Wasm.Engine{m, gs}) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome}; e) :
+    {Gr.Wasm.run(f, C.Compiler.module.of(Mc.Mach.code(), Mc.Mach.regs(), CgS.Result.funcs(Cg.Cg.compile(ds)), CgS.Result.cells(Cg.Cg.compile(ds))), i, Gr.Wasm.Engine{m, gs}) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome}}
   u.cg.sound.from(Cg.Cg.compile(ds), i, m, o,
     prog_wasm.sound(f, Mc.Mach.code(), Mc.Mach.regs(), CgS.Result.funcs(Cg.Cg.compile(ds)), CgS.Result.cells(Cg.Cg.compile(ds)),
       i, m, gs, o, S16, MD, CgP.cg.img.small(p, ds, rd, small), hokp, hFS, hR, hd, CR.cg.round(p, ds, rd, small), CV.cg.valid.module(ds),
@@ -8100,7 +8121,7 @@ def cg_wasm.sound.sym(
   +rd: {Bk.Book.read(p) == Some{ds} : Maybe<List<&2, Bk.Def>>},
   +small: {Mc.Img.small(p, 0) == True{} : Bool},
   safe: @+n:Nat -> {cg.result(n, Cg.Cg.compile(ds), i, m) != Wa.Wasm.Outcome.trap{} : Wa.Wasm.Outcome},
-  e: {Wa.Wasm.run(f, C.Compiler.module.cg(Cg.Cg.compile(ds)), i, Wa.Wasm.Engine{m, gs}) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome}
+  e: {Gr.Wasm.run(f, C.Compiler.module.cg(Cg.Cg.compile(ds)), i, Gr.Wasm.Engine{m, gs}) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome}
 ) -> &n:Nat -> {cg.result(n, Cg.Cg.compile(ds), i, m) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome}:
   cg_wasm.sound.of(f, p, ds, i, m, gs, o, S16, MD, u.cg.bundle.sym(ds, u, T10, L, E, S16, MD, B, hb, vMD, eB, vB, h0L), rd, small, safe, e)
 
@@ -8110,30 +8131,30 @@ def cg_wasm.sound(
   +rd: {Bk.Book.read(p) == Some{ds} : Maybe<List<&2, Bk.Def>>},
   +small: {Mc.Img.small(p, 0) == True{} : Bool},
   safe: @+n:Nat -> {cg.result(n, Cg.Cg.compile(ds), i, m) != Wa.Wasm.Outcome.trap{} : Wa.Wasm.Outcome},
-  e: {Wa.Wasm.run(f, C.Compiler.module.cg(Cg.Cg.compile(ds)), i, Wa.Wasm.Engine{m, gs}) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome}
+  e: {Gr.Wasm.run(f, C.Compiler.module.cg(Cg.Cg.compile(ds)), i, Gr.Wasm.Engine{m, gs}) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome}
 ) -> &n:Nat -> {cg.result(n, Cg.Cg.compile(ds), i, m) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome}:
   cg_wasm.sound.sym(f, p, ds, i, m, gs, o, 1n, 1024, 8000, 8192, 65536, 4294967295, 524288,
     ({==}, ({==}, (CV.val_1024(), ({==}, ({==}, (CV.val_8192(), N.val_65536())))))),
     M.val_MAX(), {==}, CSz.val_B(), {==}, rd, small, safe, e)
 
 def u.cg.or.rw(+f: Nat, +r: Cg.Cg.Result, +i: List<&2, Word(8n)>, +m: U32, +gs: List<&2, Bool>, +o: List<&2, Word(8n)>,
-  c: Or({Wa.Wasm.run(f, C.Compiler.module.of(Mc.Mach.code(), Mc.Mach.regs(), CgS.Result.funcs(r), CgS.Result.cells(r)), i, Wa.Wasm.Engine{m, gs}) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome},
-        {Wa.Wasm.run(f, C.Compiler.module.of(Mc.Mach.code(), Mc.Mach.regs(), CgS.Result.funcs(r), CgS.Result.cells(r)), i, Wa.Wasm.Engine{m, gs}) == Wa.Wasm.Outcome.out_of_memory{} : Wa.Wasm.Outcome})) ->
-  Or({Wa.Wasm.run(f, C.Compiler.module.cg(r), i, Wa.Wasm.Engine{m, gs}) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome},
-     {Wa.Wasm.run(f, C.Compiler.module.cg(r), i, Wa.Wasm.Engine{m, gs}) == Wa.Wasm.Outcome.out_of_memory{} : Wa.Wasm.Outcome}):
+  c: Or({Gr.Wasm.run(f, C.Compiler.module.of(Mc.Mach.code(), Mc.Mach.regs(), CgS.Result.funcs(r), CgS.Result.cells(r)), i, Gr.Wasm.Engine{m, gs}) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome},
+        {Gr.Wasm.run(f, C.Compiler.module.of(Mc.Mach.code(), Mc.Mach.regs(), CgS.Result.funcs(r), CgS.Result.cells(r)), i, Gr.Wasm.Engine{m, gs}) == Wa.Wasm.Outcome.out_of_memory{} : Wa.Wasm.Outcome})) ->
+  Or({Gr.Wasm.run(f, C.Compiler.module.cg(r), i, Gr.Wasm.Engine{m, gs}) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome},
+     {Gr.Wasm.run(f, C.Compiler.module.cg(r), i, Gr.Wasm.Engine{m, gs}) == Wa.Wasm.Outcome.out_of_memory{} : Wa.Wasm.Outcome}):
   match c:
     case Inl{a}:
       Inl{(%Equal.sym(List<&2, Word(8n)>, C.Compiler.module.cg(r), C.Compiler.module.of(Mc.Mach.code(), Mc.Mach.regs(), CgS.Result.funcs(r), CgS.Result.cells(r)), u.cg.mod.eq(r)) :
-        {Wa.Wasm.run(f, _, i, Wa.Wasm.Engine{m, gs}) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome}; a)}
+        {Gr.Wasm.run(f, _, i, Gr.Wasm.Engine{m, gs}) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome}; a)}
     case Inr{b}:
       Inr{(%Equal.sym(List<&2, Word(8n)>, C.Compiler.module.cg(r), C.Compiler.module.of(Mc.Mach.code(), Mc.Mach.regs(), CgS.Result.funcs(r), CgS.Result.cells(r)), u.cg.mod.eq(r)) :
-        {Wa.Wasm.run(f, _, i, Wa.Wasm.Engine{m, gs}) == Wa.Wasm.Outcome.out_of_memory{} : Wa.Wasm.Outcome}; b)}
+        {Gr.Wasm.run(f, _, i, Gr.Wasm.Engine{m, gs}) == Wa.Wasm.Outcome.out_of_memory{} : Wa.Wasm.Outcome}; b)}
 
 def u.cg.result.rw(+r: Cg.Cg.Result, +i: List<&2, Word(8n)>, +m: U32, +o: List<&2, Word(8n)>,
-  s: &f:Nat -> @+gs:List<&2, Bool> -> Or({Wa.Wasm.run(f, C.Compiler.module.of(Mc.Mach.code(), Mc.Mach.regs(), CgS.Result.funcs(r), CgS.Result.cells(r)), i, Wa.Wasm.Engine{m, gs}) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome},
-    {Wa.Wasm.run(f, C.Compiler.module.of(Mc.Mach.code(), Mc.Mach.regs(), CgS.Result.funcs(r), CgS.Result.cells(r)), i, Wa.Wasm.Engine{m, gs}) == Wa.Wasm.Outcome.out_of_memory{} : Wa.Wasm.Outcome})) ->
-  &f:Nat -> @+gs:List<&2, Bool> -> Or({Wa.Wasm.run(f, C.Compiler.module.cg(r), i, Wa.Wasm.Engine{m, gs}) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome},
-    {Wa.Wasm.run(f, C.Compiler.module.cg(r), i, Wa.Wasm.Engine{m, gs}) == Wa.Wasm.Outcome.out_of_memory{} : Wa.Wasm.Outcome}):
+  s: &f:Nat -> @+gs:List<&2, Bool> -> Or({Gr.Wasm.run(f, C.Compiler.module.of(Mc.Mach.code(), Mc.Mach.regs(), CgS.Result.funcs(r), CgS.Result.cells(r)), i, Gr.Wasm.Engine{m, gs}) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome},
+    {Gr.Wasm.run(f, C.Compiler.module.of(Mc.Mach.code(), Mc.Mach.regs(), CgS.Result.funcs(r), CgS.Result.cells(r)), i, Gr.Wasm.Engine{m, gs}) == Wa.Wasm.Outcome.out_of_memory{} : Wa.Wasm.Outcome})) ->
+  &f:Nat -> @+gs:List<&2, Bool> -> Or({Gr.Wasm.run(f, C.Compiler.module.cg(r), i, Gr.Wasm.Engine{m, gs}) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome},
+    {Gr.Wasm.run(f, C.Compiler.module.cg(r), i, Gr.Wasm.Engine{m, gs}) == Wa.Wasm.Outcome.out_of_memory{} : Wa.Wasm.Outcome}):
   (+f, q) = s
   (f, gs => u.cg.or.rw(f, r, i, m, gs, o, q(gs)))
 
@@ -8144,8 +8165,8 @@ def cg_wasm.result.of(
   +rd: {Bk.Book.read(p) == Some{ds} : Maybe<List<&2, Bk.Def>>},
   +small: {Mc.Img.small(p, 0) == True{} : Bool},
   e: {cg.result(n, Cg.Cg.compile(ds), i, m) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome}
-) -> &f:Nat -> @+gs:List<&2, Bool> -> Or({Wa.Wasm.run(f, C.Compiler.module.cg(Cg.Cg.compile(ds)), i, Wa.Wasm.Engine{m, gs}) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome},
-  {Wa.Wasm.run(f, C.Compiler.module.cg(Cg.Cg.compile(ds)), i, Wa.Wasm.Engine{m, gs}) == Wa.Wasm.Outcome.out_of_memory{} : Wa.Wasm.Outcome}):
+) -> &f:Nat -> @+gs:List<&2, Bool> -> Or({Gr.Wasm.run(f, C.Compiler.module.cg(Cg.Cg.compile(ds)), i, Gr.Wasm.Engine{m, gs}) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome},
+  {Gr.Wasm.run(f, C.Compiler.module.cg(Cg.Cg.compile(ds)), i, Gr.Wasm.Engine{m, gs}) == Wa.Wasm.Outcome.out_of_memory{} : Wa.Wasm.Outcome}):
   (+hokp, (+hokf, (+hooms, (+hFS, (+hR, (+hfl, (+hfn, (+hd, +hN)))))))) = bun
   e1 = {(%u.cg.result.eq(n, Cg.Cg.compile(ds), i, m) : {_ == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome}; e) :
     {Cr.Cir.result.with(n, Mc.Mach.code(), Mc.Mach.regs(), CgS.Result.funcs(Cg.Cg.compile(ds)), CgS.Result.cells(Cg.Cg.compile(ds)), i, m) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome}}
@@ -8163,8 +8184,8 @@ def cg_wasm.result.sym(
   +rd: {Bk.Book.read(p) == Some{ds} : Maybe<List<&2, Bk.Def>>},
   +small: {Mc.Img.small(p, 0) == True{} : Bool},
   e: {cg.result(n, Cg.Cg.compile(ds), i, m) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome}
-) -> &f:Nat -> @+gs:List<&2, Bool> -> Or({Wa.Wasm.run(f, C.Compiler.module.cg(Cg.Cg.compile(ds)), i, Wa.Wasm.Engine{m, gs}) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome},
-  {Wa.Wasm.run(f, C.Compiler.module.cg(Cg.Cg.compile(ds)), i, Wa.Wasm.Engine{m, gs}) == Wa.Wasm.Outcome.out_of_memory{} : Wa.Wasm.Outcome}):
+) -> &f:Nat -> @+gs:List<&2, Bool> -> Or({Gr.Wasm.run(f, C.Compiler.module.cg(Cg.Cg.compile(ds)), i, Gr.Wasm.Engine{m, gs}) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome},
+  {Gr.Wasm.run(f, C.Compiler.module.cg(Cg.Cg.compile(ds)), i, Gr.Wasm.Engine{m, gs}) == Wa.Wasm.Outcome.out_of_memory{} : Wa.Wasm.Outcome}):
   cg_wasm.result.of(n, p, ds, i, m, o, S16, MD, u.cg.bundle.sym(ds, u, T10, L, E, S16, MD, B, hb, vMD, eB, vB, h0L), rd, small, e)
 
 def cg_wasm.result(
@@ -8173,19 +8194,19 @@ def cg_wasm.result(
   +rd: {Bk.Book.read(p) == Some{ds} : Maybe<List<&2, Bk.Def>>},
   +small: {Mc.Img.small(p, 0) == True{} : Bool},
   e: {cg.result(n, Cg.Cg.compile(ds), i, m) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome}
-) -> &f:Nat -> @+gs:List<&2, Bool> -> Or({Wa.Wasm.run(f, C.Compiler.module.cg(Cg.Cg.compile(ds)), i, Wa.Wasm.Engine{m, gs}) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome},
-  {Wa.Wasm.run(f, C.Compiler.module.cg(Cg.Cg.compile(ds)), i, Wa.Wasm.Engine{m, gs}) == Wa.Wasm.Outcome.out_of_memory{} : Wa.Wasm.Outcome}):
+) -> &f:Nat -> @+gs:List<&2, Bool> -> Or({Gr.Wasm.run(f, C.Compiler.module.cg(Cg.Cg.compile(ds)), i, Gr.Wasm.Engine{m, gs}) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome},
+  {Gr.Wasm.run(f, C.Compiler.module.cg(Cg.Cg.compile(ds)), i, Gr.Wasm.Engine{m, gs}) == Wa.Wasm.Outcome.out_of_memory{} : Wa.Wasm.Outcome}):
   cg_wasm.result.sym(n, p, ds, i, m, o, 1n, 1024, 8000, 8192, 65536, 4294967295, 524288,
     ({==}, ({==}, (CV.val_1024(), ({==}, ({==}, (CV.val_8192(), N.val_65536())))))),
     M.val_MAX(), {==}, CSz.val_B(), {==}, rd, small, e)
 
 def u.cg.oom.rw(+r: Cg.Cg.Result, +i: List<&2, Word(8n)>, +m: U32,
-  s: &f:Nat -> @+gs:List<&2, Bool> -> {Wa.Wasm.run(f, C.Compiler.module.of(Mc.Mach.code(), Mc.Mach.regs(), CgS.Result.funcs(r), CgS.Result.cells(r)), i, Wa.Wasm.Engine{m, gs}) == Wa.Wasm.Outcome.out_of_memory{} : Wa.Wasm.Outcome}) ->
-  &f:Nat -> @+gs:List<&2, Bool> -> {Wa.Wasm.run(f, C.Compiler.module.cg(r), i, Wa.Wasm.Engine{m, gs}) == Wa.Wasm.Outcome.out_of_memory{} : Wa.Wasm.Outcome}:
+  s: &f:Nat -> @+gs:List<&2, Bool> -> {Gr.Wasm.run(f, C.Compiler.module.of(Mc.Mach.code(), Mc.Mach.regs(), CgS.Result.funcs(r), CgS.Result.cells(r)), i, Gr.Wasm.Engine{m, gs}) == Wa.Wasm.Outcome.out_of_memory{} : Wa.Wasm.Outcome}) ->
+  &f:Nat -> @+gs:List<&2, Bool> -> {Gr.Wasm.run(f, C.Compiler.module.cg(r), i, Gr.Wasm.Engine{m, gs}) == Wa.Wasm.Outcome.out_of_memory{} : Wa.Wasm.Outcome}:
   (+f, q) = s
   (f, gs =>
     %Equal.sym(List<&2, Word(8n)>, C.Compiler.module.cg(r), C.Compiler.module.of(Mc.Mach.code(), Mc.Mach.regs(), CgS.Result.funcs(r), CgS.Result.cells(r)), u.cg.mod.eq(r)) :
-      {Wa.Wasm.run(f, _, i, Wa.Wasm.Engine{m, gs}) == Wa.Wasm.Outcome.out_of_memory{} : Wa.Wasm.Outcome}
+      {Gr.Wasm.run(f, _, i, Gr.Wasm.Engine{m, gs}) == Wa.Wasm.Outcome.out_of_memory{} : Wa.Wasm.Outcome}
     q(gs))
 
 def cg_wasm.oom.of(
@@ -8195,7 +8216,7 @@ def cg_wasm.oom.of(
   +rd: {Bk.Book.read(p) == Some{ds} : Maybe<List<&2, Bk.Def>>},
   +small: {Mc.Img.small(p, 0) == True{} : Bool},
   e: {cg.result(n, Cg.Cg.compile(ds), i, m) == Wa.Wasm.Outcome.out_of_memory{} : Wa.Wasm.Outcome}
-) -> &f:Nat -> @+gs:List<&2, Bool> -> {Wa.Wasm.run(f, C.Compiler.module.cg(Cg.Cg.compile(ds)), i, Wa.Wasm.Engine{m, gs}) == Wa.Wasm.Outcome.out_of_memory{} : Wa.Wasm.Outcome}:
+) -> &f:Nat -> @+gs:List<&2, Bool> -> {Gr.Wasm.run(f, C.Compiler.module.cg(Cg.Cg.compile(ds)), i, Gr.Wasm.Engine{m, gs}) == Wa.Wasm.Outcome.out_of_memory{} : Wa.Wasm.Outcome}:
   (+hokp, (+hokf, (+hooms, (+hFS, (+hR, (+hfl, (+hfn, (+hd, +hN)))))))) = bun
   e1 = {(%u.cg.result.eq(n, Cg.Cg.compile(ds), i, m) : {_ == Wa.Wasm.Outcome.out_of_memory{} : Wa.Wasm.Outcome}; e) :
     {Cr.Cir.result.with(n, Mc.Mach.code(), Mc.Mach.regs(), CgS.Result.funcs(Cg.Cg.compile(ds)), CgS.Result.cells(Cg.Cg.compile(ds)), i, m) == Wa.Wasm.Outcome.out_of_memory{} : Wa.Wasm.Outcome}}
@@ -8213,7 +8234,7 @@ def cg_wasm.oom.sym(
   +rd: {Bk.Book.read(p) == Some{ds} : Maybe<List<&2, Bk.Def>>},
   +small: {Mc.Img.small(p, 0) == True{} : Bool},
   e: {cg.result(n, Cg.Cg.compile(ds), i, m) == Wa.Wasm.Outcome.out_of_memory{} : Wa.Wasm.Outcome}
-) -> &f:Nat -> @+gs:List<&2, Bool> -> {Wa.Wasm.run(f, C.Compiler.module.cg(Cg.Cg.compile(ds)), i, Wa.Wasm.Engine{m, gs}) == Wa.Wasm.Outcome.out_of_memory{} : Wa.Wasm.Outcome}:
+) -> &f:Nat -> @+gs:List<&2, Bool> -> {Gr.Wasm.run(f, C.Compiler.module.cg(Cg.Cg.compile(ds)), i, Gr.Wasm.Engine{m, gs}) == Wa.Wasm.Outcome.out_of_memory{} : Wa.Wasm.Outcome}:
   cg_wasm.oom.of(n, p, ds, i, m, S16, MD, u.cg.bundle.sym(ds, u, T10, L, E, S16, MD, B, hb, vMD, eB, vB, h0L), rd, small, e)
 
 def cg_wasm.oom(
@@ -8222,17 +8243,17 @@ def cg_wasm.oom(
   +rd: {Bk.Book.read(p) == Some{ds} : Maybe<List<&2, Bk.Def>>},
   +small: {Mc.Img.small(p, 0) == True{} : Bool},
   e: {cg.result(n, Cg.Cg.compile(ds), i, m) == Wa.Wasm.Outcome.out_of_memory{} : Wa.Wasm.Outcome}
-) -> &f:Nat -> @+gs:List<&2, Bool> -> {Wa.Wasm.run(f, C.Compiler.module.cg(Cg.Cg.compile(ds)), i, Wa.Wasm.Engine{m, gs}) == Wa.Wasm.Outcome.out_of_memory{} : Wa.Wasm.Outcome}:
+) -> &f:Nat -> @+gs:List<&2, Bool> -> {Gr.Wasm.run(f, C.Compiler.module.cg(Cg.Cg.compile(ds)), i, Gr.Wasm.Engine{m, gs}) == Wa.Wasm.Outcome.out_of_memory{} : Wa.Wasm.Outcome}:
   cg_wasm.oom.sym(n, p, ds, i, m, 1n, 1024, 8000, 8192, 65536, 4294967295, 524288,
     ({==}, ({==}, (CV.val_1024(), ({==}, ({==}, (CV.val_8192(), N.val_65536())))))),
     M.val_MAX(), {==}, CSz.val_B(), {==}, rd, small, e)
 
 def u.cg.result_all.rw(+r: Cg.Cg.Result, +i: List<&2, Word(8n)>, +m: U32, +o: List<&2, Word(8n)>,
-  s: &f:Nat -> {Wa.Wasm.run(f, C.Compiler.module.of(Mc.Mach.code(), Mc.Mach.regs(), CgS.Result.funcs(r), CgS.Result.cells(r)), i, Wa.Wasm.Engine{m, []}) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome}) ->
-  &f:Nat -> {Wa.Wasm.run(f, C.Compiler.module.cg(r), i, Wa.Wasm.Engine{m, []}) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome}:
+  s: &f:Nat -> {Gr.Wasm.run(f, C.Compiler.module.of(Mc.Mach.code(), Mc.Mach.regs(), CgS.Result.funcs(r), CgS.Result.cells(r)), i, Gr.Wasm.Engine{m, []}) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome}) ->
+  &f:Nat -> {Gr.Wasm.run(f, C.Compiler.module.cg(r), i, Gr.Wasm.Engine{m, []}) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome}:
   (+f, q) = s
   (f, (%Equal.sym(List<&2, Word(8n)>, C.Compiler.module.cg(r), C.Compiler.module.of(Mc.Mach.code(), Mc.Mach.regs(), CgS.Result.funcs(r), CgS.Result.cells(r)), u.cg.mod.eq(r)) :
-    {Wa.Wasm.run(f, _, i, Wa.Wasm.Engine{m, []}) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome}; q))
+    {Gr.Wasm.run(f, _, i, Gr.Wasm.Engine{m, []}) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome}; q))
 
 def cg_wasm.result.all.of(
   +n: Nat, +p: List<&2, Word(8n)>, +ds: List<&2, Bk.Def>,
@@ -8241,7 +8262,7 @@ def cg_wasm.result.all.of(
   +rd: {Bk.Book.read(p) == Some{ds} : Maybe<List<&2, Bk.Def>>},
   +small: {Mc.Img.small(p, 0) == True{} : Bool},
   e: {cg.result(n, Cg.Cg.compile(ds), i, m) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome}
-) -> &f:Nat -> {Wa.Wasm.run(f, C.Compiler.module.cg(Cg.Cg.compile(ds)), i, Wa.Wasm.Engine{m, []}) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome}:
+) -> &f:Nat -> {Gr.Wasm.run(f, C.Compiler.module.cg(Cg.Cg.compile(ds)), i, Gr.Wasm.Engine{m, []}) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome}:
   (+hokp, (_, (_, (+hFS, (+hR, (_, (_, (+hd, _)))))))) = bun
   e1 = {(%u.cg.result.eq(n, Cg.Cg.compile(ds), i, m) : {_ == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome}; e) :
     {Cr.Cir.result.with(n, Mc.Mach.code(), Mc.Mach.regs(), CgS.Result.funcs(Cg.Cg.compile(ds)), CgS.Result.cells(Cg.Cg.compile(ds)), i, m) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome}}
@@ -8258,7 +8279,7 @@ def cg_wasm.result.all.sym(
   +rd: {Bk.Book.read(p) == Some{ds} : Maybe<List<&2, Bk.Def>>},
   +small: {Mc.Img.small(p, 0) == True{} : Bool},
   e: {cg.result(n, Cg.Cg.compile(ds), i, m) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome}
-) -> &f:Nat -> {Wa.Wasm.run(f, C.Compiler.module.cg(Cg.Cg.compile(ds)), i, Wa.Wasm.Engine{m, []}) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome}:
+) -> &f:Nat -> {Gr.Wasm.run(f, C.Compiler.module.cg(Cg.Cg.compile(ds)), i, Gr.Wasm.Engine{m, []}) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome}:
   cg_wasm.result.all.of(n, p, ds, i, m, o, S16, MD, u.cg.bundle.sym(ds, u, T10, L, E, S16, MD, B, hb, vMD, eB, vB, h0L), rd, small, e)
 
 def cg_wasm.result.all(
@@ -8267,7 +8288,7 @@ def cg_wasm.result.all(
   +rd: {Bk.Book.read(p) == Some{ds} : Maybe<List<&2, Bk.Def>>},
   +small: {Mc.Img.small(p, 0) == True{} : Bool},
   e: {cg.result(n, Cg.Cg.compile(ds), i, m) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome}
-) -> &f:Nat -> {Wa.Wasm.run(f, C.Compiler.module.cg(Cg.Cg.compile(ds)), i, Wa.Wasm.Engine{m, []}) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome}:
+) -> &f:Nat -> {Gr.Wasm.run(f, C.Compiler.module.cg(Cg.Cg.compile(ds)), i, Gr.Wasm.Engine{m, []}) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome}:
   cg_wasm.result.all.sym(n, p, ds, i, m, o, 1n, 1024, 8000, 8192, 65536, 4294967295, 524288,
     ({==}, ({==}, (CV.val_1024(), ({==}, ({==}, (CV.val_8192(), N.val_65536())))))),
     M.val_MAX(), {==}, CSz.val_B(), {==}, rd, small, e)
@@ -8279,11 +8300,11 @@ def cg_wasm.in_subset.of(
   +rd: {Bk.Book.read(p) == Some{ds} : Maybe<List<&2, Bk.Def>>},
   +small: {Mc.Img.small(p, 0) == True{} : Bool},
   safe: @+n:Nat -> {cg.result(n, Cg.Cg.compile(ds), i, m) != Wa.Wasm.Outcome.trap{} : Wa.Wasm.Outcome}
-) -> {Wa.Wasm.run(f, C.Compiler.module.cg(Cg.Cg.compile(ds)), i, Wa.Wasm.Engine{m, gs}) != Wa.Wasm.Outcome.unsupported{} : Wa.Wasm.Outcome}:
+) -> {Gr.Wasm.run(f, C.Compiler.module.cg(Cg.Cg.compile(ds)), i, Gr.Wasm.Engine{m, gs}) != Wa.Wasm.Outcome.unsupported{} : Wa.Wasm.Outcome}:
   (+hokp, (_, (_, (+hFS, (+hR, (_, (_, (+hd, _)))))))) = bun
   e =>
-    +e1 = {(%u.cg.mod.eq(Cg.Cg.compile(ds)) : {Wa.Wasm.run(f, _, i, Wa.Wasm.Engine{m, gs}) == Wa.Wasm.Outcome.unsupported{} : Wa.Wasm.Outcome}; e) :
-      {Wa.Wasm.run(f, C.Compiler.module.of(Mc.Mach.code(), Mc.Mach.regs(), CgS.Result.funcs(Cg.Cg.compile(ds)), CgS.Result.cells(Cg.Cg.compile(ds))), i, Wa.Wasm.Engine{m, gs}) == Wa.Wasm.Outcome.unsupported{} : Wa.Wasm.Outcome}}
+    +e1 = {(%u.cg.mod.eq(Cg.Cg.compile(ds)) : {Gr.Wasm.run(f, _, i, Gr.Wasm.Engine{m, gs}) == Wa.Wasm.Outcome.unsupported{} : Wa.Wasm.Outcome}; e) :
+      {Gr.Wasm.run(f, C.Compiler.module.of(Mc.Mach.code(), Mc.Mach.regs(), CgS.Result.funcs(Cg.Cg.compile(ds)), CgS.Result.cells(Cg.Cg.compile(ds))), i, Gr.Wasm.Engine{m, gs}) == Wa.Wasm.Outcome.unsupported{} : Wa.Wasm.Outcome}}
     prog_wasm.in_subset(f, Mc.Mach.code(), Mc.Mach.regs(), CgS.Result.funcs(Cg.Cg.compile(ds)), CgS.Result.cells(Cg.Cg.compile(ds)),
       i, m, gs, S16, MD, CgP.cg.img.small(p, ds, rd, small), hokp, hFS, hR, hd, CR.cg.round(p, ds, rd, small), CV.cg.valid.module(ds),
       u.cg.safe.to(Cg.Cg.compile(ds), i, m, safe), e1)
@@ -8297,7 +8318,7 @@ def cg_wasm.in_subset.sym(
   +rd: {Bk.Book.read(p) == Some{ds} : Maybe<List<&2, Bk.Def>>},
   +small: {Mc.Img.small(p, 0) == True{} : Bool},
   safe: @+n:Nat -> {cg.result(n, Cg.Cg.compile(ds), i, m) != Wa.Wasm.Outcome.trap{} : Wa.Wasm.Outcome}
-) -> {Wa.Wasm.run(f, C.Compiler.module.cg(Cg.Cg.compile(ds)), i, Wa.Wasm.Engine{m, gs}) != Wa.Wasm.Outcome.unsupported{} : Wa.Wasm.Outcome}:
+) -> {Gr.Wasm.run(f, C.Compiler.module.cg(Cg.Cg.compile(ds)), i, Gr.Wasm.Engine{m, gs}) != Wa.Wasm.Outcome.unsupported{} : Wa.Wasm.Outcome}:
   cg_wasm.in_subset.of(f, p, ds, i, m, gs, S16, MD, u.cg.bundle.sym(ds, u, T10, L, E, S16, MD, B, hb, vMD, eB, vB, h0L), rd, small, safe)
 
 def cg_wasm.in_subset(
@@ -8306,7 +8327,7 @@ def cg_wasm.in_subset(
   +rd: {Bk.Book.read(p) == Some{ds} : Maybe<List<&2, Bk.Def>>},
   +small: {Mc.Img.small(p, 0) == True{} : Bool},
   safe: @+n:Nat -> {cg.result(n, Cg.Cg.compile(ds), i, m) != Wa.Wasm.Outcome.trap{} : Wa.Wasm.Outcome}
-) -> {Wa.Wasm.run(f, C.Compiler.module.cg(Cg.Cg.compile(ds)), i, Wa.Wasm.Engine{m, gs}) != Wa.Wasm.Outcome.unsupported{} : Wa.Wasm.Outcome}:
+) -> {Gr.Wasm.run(f, C.Compiler.module.cg(Cg.Cg.compile(ds)), i, Gr.Wasm.Engine{m, gs}) != Wa.Wasm.Outcome.unsupported{} : Wa.Wasm.Outcome}:
   cg_wasm.in_subset.sym(f, p, ds, i, m, gs, 1n, 1024, 8000, 8192, 65536, 4294967295, 524288,
     ({==}, ({==}, (CV.val_1024(), ({==}, ({==}, (CV.val_8192(), N.val_65536())))))),
     M.val_MAX(), {==}, CSz.val_B(), {==}, rd, small, safe)

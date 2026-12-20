@@ -27,6 +27,7 @@
 import Base
 import ../../Shared/shared.bend as Sd
 import ../../Wasm/impl.bend as Wa
+import ./grants.bend as Gr
 import ./impl.bend as Cr
 import ../impl.bend as C
 import ./leb_round_trip.bend as L
@@ -108,22 +109,22 @@ def H.decoded(+s: U32, +ez: {U32.is_zero(s) == False{} : Bool}) ->
 # -------
 
 # a call that gives the results [s], traps or runs out of fuel
-def H.Good(s: U32, c: Wa.Wasm.Call) -> Type:
+def H.Good(s: U32, c: Gr.Wasm.Call) -> Type:
   match c:
-    case Wa.Wasm.Call.done{rs, _, _}:
+    case Gr.Wasm.Call.done{rs, _, _}:
       {rs == [s] : List<&2, U32>}
-    case Wa.Wasm.Call.trap{_}:
+    case Gr.Wasm.Call.trap{_}:
       Unit
-    case Wa.Wasm.Call.not_done{}:
+    case Gr.Wasm.Call.not_done{}:
       Unit
 
-def H.Good.plus(-s: U32, c: Wa.Wasm.Call, g: H.Good(s, c)) -> H.Good(s, Wa.Wasm.call.plus(c)):
+def H.Good.plus(-s: U32, c: Gr.Wasm.Call, g: H.Good(s, c)) -> H.Good(s, Gr.Wasm.call.plus(c)):
   match c:
-    case Wa.Wasm.Call.done{rs, m, n}:
+    case Gr.Wasm.Call.done{rs, m, n}:
       g
-    case Wa.Wasm.Call.trap{m}:
+    case Gr.Wasm.Call.trap{m}:
       g
-    case Wa.Wasm.Call.not_done{}:
+    case Gr.Wasm.Call.not_done{}:
       g
 
 # the result of n more steps, until the function ends, traps or calls
@@ -146,7 +147,7 @@ def H.steps(n: Nat, +fs: List<&2, Wa.Wasm.Func>, st: Wa.Wasm.Step) -> Wa.Wasm.St
 def H.G(s: U32, +fs: List<&2, Wa.Wasm.Func>, F: Nat, st: Wa.Wasm.Step) -> Type:
   match st:
     case Wa.Wasm.Step.next{fr, m}:
-      H.Good(s, Wa.Wasm.call.go(F, H.TS(), fs, [fr], m))
+      H.Good(s, Gr.Wasm.call.go(F, H.TS(), fs, [fr], m))
     case Wa.Wasm.Step.call{_, _, _}:
       Empty
     case Wa.Wasm.Step.done{rs, _}:
@@ -155,12 +156,12 @@ def H.G(s: U32, +fs: List<&2, Wa.Wasm.Func>, F: Nat, st: Wa.Wasm.Step) -> Type:
       Unit
 
 def H.G.stepped(-s: U32, +fs: List<&2, Wa.Wasm.Func>, F: Nat, st: Wa.Wasm.Step, h: H.G(s, fs, F, st)) ->
-  H.Good(s, Wa.Wasm.call.stepped(st, [], frs => m => Wa.Wasm.call.go(F, H.TS(), fs, frs, m))):
+  H.Good(s, Gr.Wasm.call.stepped(st, [], frs => m => Gr.Wasm.call.go(F, H.TS(), fs, frs, m))):
   match st:
     case Wa.Wasm.Step.next{fr, m}:
-      H.Good.plus(s, Wa.Wasm.call.go(F, H.TS(), fs, [fr], m), h)
+      H.Good.plus(s, Gr.Wasm.call.go(F, H.TS(), fs, [fr], m), h)
     case Wa.Wasm.Step.call{callee, caller, m}:
-      Empty.absurd(H.Good(s, Wa.Wasm.call.plus(Wa.Wasm.call.go(F, H.TS(), fs, [callee, caller], m))), h)
+      Empty.absurd(H.Good(s, Gr.Wasm.call.plus(Gr.Wasm.call.go(F, H.TS(), fs, [callee, caller], m))), h)
     case Wa.Wasm.Step.done{rs, m}:
       h
     case Wa.Wasm.Step.trap{m}:
@@ -241,7 +242,7 @@ def H.run_good.s1(B: Bool, +F: Nat, +s: U32, +a: U32, +k: U32, +p: U32, +lim: U3
 
 # run(a, k) gives [s], traps or runs out of fuel
 def H.run_good(+F: Nat, +s: U32, +a: U32, +k: U32, mem: Wa.Wasm.Memory) ->
-  H.Good(s, Wa.Wasm.call(F, H.TS(), H.FS(s, False{}), 1n, Wa.Wasm.Func{1, 6n, H.body(s, False{})}, [a, k], mem)):
+  H.Good(s, Gr.Wasm.call(F, H.TS(), H.FS(s, False{}), 1n, Wa.Wasm.Func{1, 6n, H.body(s, False{})}, [a, k], mem)):
   match mem:
     case Wa.Wasm.Memory{+p, +lim, +gs, +bytes}:
       +m0 = {Wa.Wasm.Memory{p, lim, gs, bytes} : Wa.Wasm.Memory}
@@ -280,31 +281,31 @@ def H.nr.status(b1: Bool, b2: Bool, mem: Wa.Wasm.Memory) -> H.NR(Wa.Wasm.run.sta
       Unit{}
 
 # what run gave, when it is good
-def H.nr.ran(+s: U32, ns: {U32.is_eq(s, 0) == False{} : Bool}, c: Wa.Wasm.Call, g: H.Good(s, c)) ->
-  H.NR(Wa.Wasm.run.ran(Wa.Wasm.invoked(c, H.mod(s, False{})))):
+def H.nr.ran(+s: U32, ns: {U32.is_eq(s, 0) == False{} : Bool}, c: Gr.Wasm.Call, g: H.Good(s, c)) ->
+  H.NR(Gr.Wasm.run.ran(Gr.Wasm.invoked(c, H.mod(s, False{})))):
   match c:
-    case Wa.Wasm.Call.done{vs, mem, n}:
-      %Equal.sym(List<&2, U32>, vs, [s], g) : H.NR(Wa.Wasm.run.ran(Wa.Wasm.invoked(Wa.Wasm.Call.done{_, mem, n}, H.mod(s, False{}))))
+    case Gr.Wasm.Call.done{vs, mem, n}:
+      %Equal.sym(List<&2, U32>, vs, [s], g) : H.NR(Gr.Wasm.run.ran(Gr.Wasm.invoked(Gr.Wasm.Call.done{_, mem, n}, H.mod(s, False{}))))
       %Equal.sym(Bool, U32.is_eq(s, 0), False{}, ns) : H.NR(Wa.Wasm.run.status(_, U32.is_eq(s, 1), U32.is_eq(s, 2), mem))
       H.nr.status(U32.is_eq(s, 1), U32.is_eq(s, 2), mem)
-    case Wa.Wasm.Call.trap{mem}:
+    case Gr.Wasm.Call.trap{mem}:
       Unit{}
-    case Wa.Wasm.Call.not_done{}:
+    case Gr.Wasm.Call.not_done{}:
       Unit{}
 
 def H.nr.written(b: Bool, +f: Nat, +s: U32, ns: {U32.is_eq(s, 0) == False{} : Bool}, +a: U32, +k: U32,
   +p: U32, +lim: U32, +gs: List<&2, Bool>, +bytes: Wa.Wasm.Bytes, +i: List<&2, Word(8n)>) ->
-  H.NR(Wa.Wasm.run.written(b, f, Wa.Wasm.Instance{H.mod(s, False{}), Wa.Wasm.Memory{p, lim, gs, Wa.Wasm.write.bytes(i, a, bytes)}}, a, k)):
+  H.NR(Gr.Wasm.run.written(b, f, Gr.Wasm.Instance{H.mod(s, False{}), Wa.Wasm.Memory{p, lim, gs, Wa.Wasm.write.bytes(i, a, bytes)}}, a, k)):
   match b:
     case True{}:
       +mem = {Wa.Wasm.Memory{p, lim, gs, Wa.Wasm.write.bytes(i, a, bytes)} : Wa.Wasm.Memory}
-      H.nr.ran(s, ns, Wa.Wasm.call(f, H.TS(), H.FS(s, False{}), 1n, Wa.Wasm.Func{1, 6n, H.body(s, False{})}, [a, k], mem), H.run_good(f, s, a, k, mem))
+      H.nr.ran(s, ns, Gr.Wasm.call(f, H.TS(), H.FS(s, False{}), 1n, Wa.Wasm.Func{1, 6n, H.body(s, False{})}, [a, k], mem), H.run_good(f, s, a, k, mem))
     case False{}:
       Unit{}
 
 def H.nr.full(b: Bool, +f: Nat, +s: U32, ns: {U32.is_eq(s, 0) == False{} : Bool}, +a: U32, +k: U32,
   mem: Wa.Wasm.Memory, +i: List<&2, Word(8n)>) ->
-  H.NR(Wa.Wasm.run.alloced.if(b, f, Wa.Wasm.Instance{H.mod(s, False{}), mem}, a, k, i)):
+  H.NR(Gr.Wasm.run.alloced.if(b, f, Gr.Wasm.Instance{H.mod(s, False{}), mem}, a, k, i)):
   match b:
     case True{}:
       Unit{}
@@ -314,30 +315,30 @@ def H.nr.full(b: Bool, +f: Nat, +s: U32, ns: {U32.is_eq(s, 0) == False{} : Bool}
           H.nr.written(Wa.Wasm.fits(p, a, k), f, s, ns, a, k, p, lim, gs, bytes, i)
 
 # what alloc gave
-def H.nr.alloced(c: Wa.Wasm.Call, +f: Nat, +s: U32, ns: {U32.is_eq(s, 0) == False{} : Bool}, +k: U32, +i: List<&2, Word(8n)>) ->
-  H.NR(Wa.Wasm.run.alloced(Wa.Wasm.invoked(c, H.mod(s, False{})), f, k, i)):
+def H.nr.alloced(c: Gr.Wasm.Call, +f: Nat, +s: U32, ns: {U32.is_eq(s, 0) == False{} : Bool}, +k: U32, +i: List<&2, Word(8n)>) ->
+  H.NR(Gr.Wasm.run.alloced(Gr.Wasm.invoked(c, H.mod(s, False{})), f, k, i)):
   match c:
-    case Wa.Wasm.Call.done{vs, mem, used}:
+    case Gr.Wasm.Call.done{vs, mem, used}:
       match vs:
         case Nil{}:
           Unit{}
         case Con{+a, rest}:
           H.nr.full(U32.is_eq(a, 4294967295), Nat.sub(f, used), s, ns, a, k, mem, i)
-    case Wa.Wasm.Call.trap{mem}:
+    case Gr.Wasm.Call.trap{mem}:
       Unit{}
-    case Wa.Wasm.Call.not_done{}:
+    case Gr.Wasm.Call.not_done{}:
       Unit{}
 
 def H.nr.sized(n: Maybe<&2, U32>, +f: Nat, +s: U32, ns: {U32.is_eq(s, 0) == False{} : Bool}, +mem: Wa.Wasm.Memory, +i: List<&2, Word(8n)>) ->
-  H.NR(Wa.Wasm.run.sized(n, f, Wa.Wasm.Instance{H.mod(s, False{}), mem}, i)):
+  H.NR(Gr.Wasm.run.sized(n, f, Gr.Wasm.Instance{H.mod(s, False{}), mem}, i)):
   match n:
     case None{}:
       Unit{}
     case Some{+k}:
-      H.nr.alloced(Wa.Wasm.call(f, H.TS(), H.FS(s, False{}), 1n, Cr.Cir.alloc(0), [k], mem), f, s, ns, k, i)
+      H.nr.alloced(Gr.Wasm.call(f, H.TS(), H.FS(s, False{}), 1n, Cr.Cir.alloc(0), [k], mem), f, s, ns, k, i)
 
 def H.nr.mem(b: Bool, +f: Nat, +s: U32, ns: {U32.is_eq(s, 0) == False{} : Bool}, +m: U32, +gs: List<&2, Bool>, +i: List<&2, Word(8n)>) ->
-  H.NR(Wa.Wasm.run.made(f, Wa.Wasm.instantiate.sized(Wa.Wasm.memory.of.if(b, Wa.Wasm.Memory{1, Wa.Wasm.min(m, 65536), gs, Wa.Wasm.Bytes.zero{}}),
+  H.NR(Gr.Wasm.run.made(f, Gr.Wasm.instantiate.sized(Wa.Wasm.memory.of.if(b, Wa.Wasm.Memory{1, Wa.Wasm.min(m, 65536), gs, Wa.Wasm.Bytes.zero{}}),
     Some{Wa.Wasm.Segment{16, []}}, H.mod(s, False{})), i)):
   match b:
     case True{}:
@@ -351,17 +352,17 @@ def H.nr.mem(b: Bool, +f: Nat, +s: U32, ns: {U32.is_eq(s, 0) == False{} : Bool},
 def H.nr.run.of(+f: Nat, +s: U32, +w: List<&2, Word(8n)>, +i: List<&2, Word(8n)>, +m: U32, +gs: List<&2, Bool>,
   ns: {U32.is_eq(s, 0) == False{} : Bool},
   d: {Wa.Wasm.decode.module(w) == Some{H.mod(s, False{})} : Maybe<&2, Wa.Wasm.Module>}) ->
-  H.NR(Wa.Wasm.run(f, w, i, Wa.Wasm.Engine{m, gs})):
+  H.NR(Gr.Wasm.run(f, w, i, Gr.Wasm.Engine{m, gs})):
   %Equal.sym(Maybe<&2, Wa.Wasm.Module>, Wa.Wasm.decode.module(w), Some{H.mod(s, False{})}, d) :
-    H.NR(Wa.Wasm.run.made(f, Wa.Wasm.instantiate.decoded(_, m, gs), i))
+    H.NR(Gr.Wasm.run.made(f, Gr.Wasm.instantiate.decoded(_, m, gs), i))
   H.nr.mem(U32.is_le(1, m), f, s, ns, m, gs, i)
 
 # the module that halts at once with s, not 0, gives no result, on any
 # engine
-def H.nr.run(+f: Nat, +s: U32, +i: List<&2, Word(8n)>, eng: Wa.Wasm.Engine, +ns: {U32.is_eq(s, 0) == False{} : Bool}) ->
-  H.NR(Wa.Wasm.run(f, C.Compiler.halt(s), i, eng)):
+def H.nr.run(+f: Nat, +s: U32, +i: List<&2, Word(8n)>, eng: Gr.Wasm.Engine, +ns: {U32.is_eq(s, 0) == False{} : Bool}) ->
+  H.NR(Gr.Wasm.run(f, C.Compiler.halt(s), i, eng)):
   match eng:
-    case Wa.Wasm.Engine{+m, +gs}:
+    case Gr.Wasm.Engine{+m, +gs}:
       H.nr.run.of(f, s, C.Compiler.halt(s), i, m, gs, ns, H.decoded(s, ns))
 
 # The lemmas
@@ -369,19 +370,19 @@ def H.nr.run(+f: Nat, +s: U32, +i: List<&2, Word(8n)>, eng: Wa.Wasm.Engine, +ns:
 
 # a module that halts at once with a status other than 0 gives no result
 def halt.no_result.proof(
-  +f: Nat, +s: U32, +i: List<&2, Word(8n)>, +eng: Wa.Wasm.Engine, +o: List<&2, Word(8n)>,
+  +f: Nat, +s: U32, +i: List<&2, Word(8n)>, +eng: Gr.Wasm.Engine, +o: List<&2, Word(8n)>,
   ns: {U32.is_eq(s, 0) == False{} : Bool},
-  e: {Wa.Wasm.run(f, C.Compiler.halt(s), i, eng) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome}
+  e: {Gr.Wasm.run(f, C.Compiler.halt(s), i, eng) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome}
 ) -> Empty:
-  H.nr.use(Wa.Wasm.run(f, C.Compiler.halt(s), i, eng), o, H.nr.run(f, s, i, eng, ns), e)
+  H.nr.use(Gr.Wasm.run(f, C.Compiler.halt(s), i, eng), o, H.nr.run(f, s, i, eng, ns), e)
 
 # a module that halts at once with a status other than 0 is in the subset
 def halt.in_subset.proof(
-  +f: Nat, +s: U32, +i: List<&2, Word(8n)>, +eng: Wa.Wasm.Engine,
+  +f: Nat, +s: U32, +i: List<&2, Word(8n)>, +eng: Gr.Wasm.Engine,
   ns: {U32.is_eq(s, 0) == False{} : Bool},
-  e: {Wa.Wasm.run(f, C.Compiler.halt(s), i, eng) == Wa.Wasm.Outcome.unsupported{} : Wa.Wasm.Outcome}
+  e: {Gr.Wasm.run(f, C.Compiler.halt(s), i, eng) == Wa.Wasm.Outcome.unsupported{} : Wa.Wasm.Outcome}
 ) -> Empty:
-  H.nu.use(Wa.Wasm.run(f, C.Compiler.halt(s), i, eng), H.nr.run(f, s, i, eng, ns), e)
+  H.nu.use(Gr.Wasm.run(f, C.Compiler.halt(s), i, eng), H.nr.run(f, s, i, eng, ns), e)
 
 # Arithmetic of words
 # -------------------
@@ -808,28 +809,28 @@ def H.rel_lt(c: Cmp, +x: Nat, +y: Nat, h: PN.Rel(c, x, y), l: PN.Le(1n+x, y)) ->
 # ------------------------
 
 # a call that gives the results [1]
-def H.GoodO(c: Wa.Wasm.Call) -> Type:
+def H.GoodO(c: Gr.Wasm.Call) -> Type:
   match c:
-    case Wa.Wasm.Call.done{rs, _, _}:
+    case Gr.Wasm.Call.done{rs, _, _}:
       {rs == [1] : List<&2, U32>}
-    case Wa.Wasm.Call.trap{_}:
+    case Gr.Wasm.Call.trap{_}:
       Empty
-    case Wa.Wasm.Call.not_done{}:
+    case Gr.Wasm.Call.not_done{}:
       Empty
 
-def H.GoodO.plus(c: Wa.Wasm.Call, g: H.GoodO(c)) -> H.GoodO(Wa.Wasm.call.plus(c)):
+def H.GoodO.plus(c: Gr.Wasm.Call, g: H.GoodO(c)) -> H.GoodO(Gr.Wasm.call.plus(c)):
   match c:
-    case Wa.Wasm.Call.done{rs, m, n}:
+    case Gr.Wasm.Call.done{rs, m, n}:
       g
-    case Wa.Wasm.Call.trap{m}:
+    case Gr.Wasm.Call.trap{m}:
       g
-    case Wa.Wasm.Call.not_done{}:
+    case Gr.Wasm.Call.not_done{}:
       g
 
 def H.GO(F: Nat, st: Wa.Wasm.Step) -> Type:
   match st:
     case Wa.Wasm.Step.next{fr, m}:
-      H.GoodO(Wa.Wasm.call.go(F, H.TS(), H.FS(1, False{}), [fr], m))
+      H.GoodO(Gr.Wasm.call.go(F, H.TS(), H.FS(1, False{}), [fr], m))
     case Wa.Wasm.Step.call{_, _, _}:
       Empty
     case Wa.Wasm.Step.done{rs, _}:
@@ -838,12 +839,12 @@ def H.GO(F: Nat, st: Wa.Wasm.Step) -> Type:
       Empty
 
 def H.GO.stepped(F: Nat, st: Wa.Wasm.Step, h: H.GO(F, st)) ->
-  H.GoodO(Wa.Wasm.call.stepped(st, [], frs => m => Wa.Wasm.call.go(F, H.TS(), H.FS(1, False{}), frs, m))):
+  H.GoodO(Gr.Wasm.call.stepped(st, [], frs => m => Gr.Wasm.call.go(F, H.TS(), H.FS(1, False{}), frs, m))):
   match st:
     case Wa.Wasm.Step.next{fr, m}:
-      H.GoodO.plus(Wa.Wasm.call.go(F, H.TS(), H.FS(1, False{}), [fr], m), h)
+      H.GoodO.plus(Gr.Wasm.call.go(F, H.TS(), H.FS(1, False{}), [fr], m), h)
     case Wa.Wasm.Step.call{callee, caller, m}:
-      Empty.absurd(H.GoodO(Wa.Wasm.call.plus(Wa.Wasm.call.go(F, H.TS(), H.FS(1, False{}), [callee, caller], m))), h)
+      Empty.absurd(H.GoodO(Gr.Wasm.call.plus(Gr.Wasm.call.go(F, H.TS(), H.FS(1, False{}), [callee, caller], m))), h)
     case Wa.Wasm.Step.done{rs, m}:
       h
     case Wa.Wasm.Step.trap{m}:
@@ -972,17 +973,17 @@ def H.M1() -> Wa.Wasm.Module:
   H.mod(1, False{})
 
 # run gave [1]: out of memory
-def H.ranO(c: Wa.Wasm.Call, g: H.GoodO(c)) ->
-  {Wa.Wasm.run.ran(Wa.Wasm.invoked(c, H.M1())) == Wa.Wasm.Outcome.out_of_memory{} : Wa.Wasm.Outcome}:
+def H.ranO(c: Gr.Wasm.Call, g: H.GoodO(c)) ->
+  {Gr.Wasm.run.ran(Gr.Wasm.invoked(c, H.M1())) == Wa.Wasm.Outcome.out_of_memory{} : Wa.Wasm.Outcome}:
   match c:
-    case Wa.Wasm.Call.done{vs, mem, n}:
+    case Gr.Wasm.Call.done{vs, mem, n}:
       %Equal.sym(List<&2, U32>, vs, [1], g) :
-        {Wa.Wasm.run.ran(Wa.Wasm.invoked(Wa.Wasm.Call.done{_, mem, n}, H.M1())) == Wa.Wasm.Outcome.out_of_memory{} : Wa.Wasm.Outcome}
+        {Gr.Wasm.run.ran(Gr.Wasm.invoked(Gr.Wasm.Call.done{_, mem, n}, H.M1())) == Wa.Wasm.Outcome.out_of_memory{} : Wa.Wasm.Outcome}
       {==}
-    case Wa.Wasm.Call.trap{mem}:
-      Empty.absurd({Wa.Wasm.run.ran(Wa.Wasm.invoked(Wa.Wasm.Call.trap{mem}, H.M1())) == Wa.Wasm.Outcome.out_of_memory{} : Wa.Wasm.Outcome}, g)
-    case Wa.Wasm.Call.not_done{}:
-      Empty.absurd({Wa.Wasm.run.ran(Wa.Wasm.invoked(Wa.Wasm.Call.not_done{}, H.M1())) == Wa.Wasm.Outcome.out_of_memory{} : Wa.Wasm.Outcome}, g)
+    case Gr.Wasm.Call.trap{mem}:
+      Empty.absurd({Gr.Wasm.run.ran(Gr.Wasm.invoked(Gr.Wasm.Call.trap{mem}, H.M1())) == Wa.Wasm.Outcome.out_of_memory{} : Wa.Wasm.Outcome}, g)
+    case Gr.Wasm.Call.not_done{}:
+      Empty.absurd({Gr.Wasm.run.ran(Gr.Wasm.invoked(Gr.Wasm.Call.not_done{}, H.M1())) == Wa.Wasm.Outcome.out_of_memory{} : Wa.Wasm.Outcome}, g)
 
 # run(16, k) after store 12, when 0 < p and 7 <= F
 def H.runO.s2(+F: Nat, +a: U32, +k: U32, +p: U32, +lim: U32, +gs: List<&2, Bool>, +bytes: Wa.Wasm.Bytes,
@@ -1011,7 +1012,7 @@ def H.runO.s1(+F: Nat, +a: U32, +k: U32, +p: U32, +lim: U32, +gs: List<&2, Bool>
 # run(a, k) gives [1], when 0 < p and 23 <= F
 def H.runO(+F: Nat, +a: U32, +k: U32, +p: U32, +lim: U32, +gs: List<&2, Bool>, +bytes: Wa.Wasm.Bytes,
   hp: {U32.is_lt(0, p) == True{} : Bool}, +hF: PN.Le(23n, F)) ->
-  H.GoodO(Wa.Wasm.call(F, H.TS(), H.FS(1, False{}), 1n, Wa.Wasm.Func{1, 6n, H.body(1, False{})}, [a, k], Wa.Wasm.Memory{p, lim, gs, bytes})):
+  H.GoodO(Gr.Wasm.call(F, H.TS(), H.FS(1, False{}), 1n, Wa.Wasm.Func{1, 6n, H.body(1, False{})}, [a, k], Wa.Wasm.Memory{p, lim, gs, bytes})):
   H.extO(5n, Wa.Wasm.Step.next{Wa.Wasm.Frame{H.body(1, False{}), [], 1n, [], [a, k, 0, 0, 0, 0, 0, 0]}, Wa.Wasm.Memory{p, lim, gs, bytes}},
     F, H.le_add_part(5n, 18n, F, hF),
     H.runO.s1(Nat.sub(F, 5n), a, k, p, lim, gs, bytes, hp, H.le_sub_add(5n, 18n, F, hF)))
@@ -1123,12 +1124,12 @@ def H.lit_fw() -> {4294967280 == U32{H.fwc(32n, 4n)} : U32}:
 # The function alloc
 # ------------------
 
-def H.plusN(n: Nat, c: Wa.Wasm.Call) -> Wa.Wasm.Call:
+def H.plusN(n: Nat, c: Gr.Wasm.Call) -> Gr.Wasm.Call:
   match n:
     case 0n:
       c
     case 1n+p:
-      Wa.Wasm.call.plus(H.plusN(p, c))
+      Gr.Wasm.call.plus(H.plusN(p, c))
 
 def H.A.B2() -> List<&2, Wa.Wasm.Instr>:
   [Wa.Wasm.Instr.local_get{3}, Wa.Wasm.Instr.memory_size{}, Wa.Wasm.Instr.op{Wa.Wasm.Op.le_u{}}, Wa.Wasm.Instr.br_if{0},
@@ -1193,115 +1194,115 @@ def H.A.GG(+k: U32, +m: U32, gs: List<&2, Bool>, c: Bool) -> Wa.Wasm.Step:
     [Wa.Wasm.Instr.const{4294967295}, Wa.Wasm.Instr.op{Wa.Wasm.Op.eq{}}, Wa.Wasm.Instr.br_if{1}], H.A.LA2(), 1n, [], H.A.L3(k))
 
 # what the host does with alloc's call c
-def H.AO(+f: Nat, +k: U32, +i: List<&2, Word(8n)>, c: Wa.Wasm.Call) -> Type:
-  {Wa.Wasm.run.alloced(Wa.Wasm.invoked(c, H.M1()), f, k, i) == Wa.Wasm.Outcome.out_of_memory{} : Wa.Wasm.Outcome}
+def H.AO(+f: Nat, +k: U32, +i: List<&2, Word(8n)>, c: Gr.Wasm.Call) -> Type:
+  {Gr.Wasm.run.alloced(Gr.Wasm.invoked(c, H.M1()), f, k, i) == Wa.Wasm.Outcome.out_of_memory{} : Wa.Wasm.Outcome}
 
 # the input's pages after a memory.grow within the limit, which the engine
 # grants (G), or refuses: alloc then gives -1
 def H.A.al5(G: Bool, +kw: Word(32n), +i: List<&2, Word(8n)>, +m: U32, +gs: List<&2, Bool>, e5: {Wa.Wasm.grants(gs) == G : Bool},
   +e1: {U32.is_lt(H.A.E(U32{kw}), 16) == False{} : Bool}) ->
-  H.AO(87n, U32{kw}, i, H.plusN(31n, Wa.Wasm.call.stepped(H.A.GG(U32{kw}, m, gs, Wa.Wasm.grants(gs)), [],
-    frs => mm => Wa.Wasm.call.go(55n, H.TS(), H.FS(1, False{}), frs, mm)))):
+  H.AO(87n, U32{kw}, i, H.plusN(31n, Gr.Wasm.call.stepped(H.A.GG(U32{kw}, m, gs, Wa.Wasm.grants(gs)), [],
+    frs => mm => Gr.Wasm.call.go(55n, H.TS(), H.FS(1, False{}), frs, mm)))):
   match G:
     case True{}:
       +k = {U32{kw} : U32}
       %Equal.sym(Bool, Wa.Wasm.grants(gs), True{}, e5) :
-        H.AO(87n, k, i, H.plusN(31n, Wa.Wasm.call.stepped(H.A.GG(k, m, gs, _), [], frs => mm => Wa.Wasm.call.go(55n, H.TS(), H.FS(1, False{}), frs, mm))))
+        H.AO(87n, k, i, H.plusN(31n, Gr.Wasm.call.stepped(H.A.GG(k, m, gs, _), [], frs => mm => Gr.Wasm.call.go(55n, H.TS(), H.FS(1, False{}), frs, mm))))
       +bw = Wa.Wasm.write.bytes(i, 16, Wa.Wasm.Bytes.zero{})
       +memw = {Wa.Wasm.Memory{H.A.np(k), Wa.Wasm.min(m, 65536), List.drop(&2, Bool, gs, 1n), bw} : Wa.Wasm.Memory}
       %Equal.sym(Bool, Wa.Wasm.fits(H.A.np(k), 16, k), True{},
         H.fits(k, H.A.np(k), e1, H.hX2(U32.shrn(U32.sub(H.A.E(k), 1), 15n)))) :
-        {Wa.Wasm.run.written(_, 46n, Wa.Wasm.Instance{H.M1(), memw}, 16, k) == Wa.Wasm.Outcome.out_of_memory{} : Wa.Wasm.Outcome}
-      H.ranO(Wa.Wasm.call(46n, H.TS(), H.FS(1, False{}), 1n, Wa.Wasm.Func{1, 6n, H.body(1, False{})}, [16, k], memw),
+        {Gr.Wasm.run.written(_, 46n, Gr.Wasm.Instance{H.M1(), memw}, 16, k) == Wa.Wasm.Outcome.out_of_memory{} : Wa.Wasm.Outcome}
+      H.ranO(Gr.Wasm.call(46n, H.TS(), H.FS(1, False{}), 1n, Wa.Wasm.Func{1, 6n, H.body(1, False{})}, [16, k], memw),
         H.runO(46n, 16, k, H.A.np(k), Wa.Wasm.min(m, 65536), List.drop(&2, Bool, gs, 1n), bw,
           H.pos_np(U32.shrn(U32.sub(H.A.E(k), 1), 15n)), Unit{}))
     case False{}:
       +k = {U32{kw} : U32}
       %Equal.sym(Bool, Wa.Wasm.grants(gs), False{}, e5) :
-        H.AO(87n, k, i, H.plusN(31n, Wa.Wasm.call.stepped(H.A.GG(k, m, gs, _), [], frs => mm => Wa.Wasm.call.go(55n, H.TS(), H.FS(1, False{}), frs, mm))))
+        H.AO(87n, k, i, H.plusN(31n, Gr.Wasm.call.stepped(H.A.GG(k, m, gs, _), [], frs => mm => Gr.Wasm.call.go(55n, H.TS(), H.FS(1, False{}), frs, mm))))
       {==}
 
 # the input's pages after a memory.grow: within the limit (B), or past it
 def H.A.al4(B: Bool, +kw: Word(32n), +i: List<&2, Word(8n)>, +m: U32, +gs: List<&2, Bool>, e4: {H.A.c4(U32{kw}, m) == B : Bool},
   +e1: {U32.is_lt(H.A.E(U32{kw}), 16) == False{} : Bool}) ->
-  H.AO(87n, U32{kw}, i, H.plusN(31n, Wa.Wasm.call.stepped(H.A.GP(U32{kw}, m, gs, H.A.c4(U32{kw}, m)), [],
-    frs => mm => Wa.Wasm.call.go(55n, H.TS(), H.FS(1, False{}), frs, mm)))):
+  H.AO(87n, U32{kw}, i, H.plusN(31n, Gr.Wasm.call.stepped(H.A.GP(U32{kw}, m, gs, H.A.c4(U32{kw}, m)), [],
+    frs => mm => Gr.Wasm.call.go(55n, H.TS(), H.FS(1, False{}), frs, mm)))):
   match B:
     case True{}:
       +k = {U32{kw} : U32}
       %Equal.sym(Bool, H.A.c4(k, m), True{}, e4) :
-        H.AO(87n, k, i, H.plusN(31n, Wa.Wasm.call.stepped(H.A.GP(k, m, gs, _), [], frs => mm => Wa.Wasm.call.go(55n, H.TS(), H.FS(1, False{}), frs, mm))))
+        H.AO(87n, k, i, H.plusN(31n, Gr.Wasm.call.stepped(H.A.GP(k, m, gs, _), [], frs => mm => Gr.Wasm.call.go(55n, H.TS(), H.FS(1, False{}), frs, mm))))
       H.A.al5(Wa.Wasm.grants(gs), kw, i, m, gs, {==}, e1)
     case False{}:
       +k = {U32{kw} : U32}
       %Equal.sym(Bool, H.A.c4(k, m), False{}, e4) :
-        H.AO(87n, k, i, H.plusN(31n, Wa.Wasm.call.stepped(H.A.GP(k, m, gs, _), [], frs => mm => Wa.Wasm.call.go(55n, H.TS(), H.FS(1, False{}), frs, mm))))
+        H.AO(87n, k, i, H.plusN(31n, Gr.Wasm.call.stepped(H.A.GP(k, m, gs, _), [], frs => mm => Gr.Wasm.call.go(55n, H.TS(), H.FS(1, False{}), frs, mm))))
       {==}
 
 # the memory holds the input already, or must grow
 def H.A.al3(B: Bool, +kw: Word(32n), +i: List<&2, Word(8n)>, +m: U32, +gs: List<&2, Bool>, +e3: {U32.is_le(H.A.need(U32{kw}), 1) == B : Bool},
   +e1: {U32.is_lt(H.A.E(U32{kw}), 16) == False{} : Bool}) ->
   H.AO(87n, U32{kw}, i,
-    H.plusN(27n, Wa.Wasm.call.go(60n, H.TS(), H.FS(1, False{}), [H.A.BP3(U32{kw}, U32.is_le(H.A.need(U32{kw}), 1))], H.A.mem(m, gs)))):
+    H.plusN(27n, Gr.Wasm.call.go(60n, H.TS(), H.FS(1, False{}), [H.A.BP3(U32{kw}, U32.is_le(H.A.need(U32{kw}), 1))], H.A.mem(m, gs)))):
   match B:
     case True{}:
       +k = {U32{kw} : U32}
       %Equal.sym(Bool, U32.is_le(H.A.need(k), 1), True{}, e3) :
-        H.AO(87n, k, i, H.plusN(27n, Wa.Wasm.call.go(60n, H.TS(), H.FS(1, False{}), [H.A.BP3(k, _)], H.A.mem(m, gs))))
+        H.AO(87n, k, i, H.plusN(27n, Gr.Wasm.call.go(60n, H.TS(), H.FS(1, False{}), [H.A.BP3(k, _)], H.A.mem(m, gs))))
       +bw = Wa.Wasm.write.bytes(i, 16, Wa.Wasm.Bytes.zero{})
       +memw = {Wa.Wasm.Memory{1, Wa.Wasm.min(m, 65536), gs, bw} : Wa.Wasm.Memory}
       %Equal.sym(Bool, Wa.Wasm.fits(1, 16, k), True{},
         H.fits(k, 1, e1, H.hX1(U32.shrn(U32.sub(H.A.E(k), 1), 15n), e3))) :
-        {Wa.Wasm.run.written(_, 54n, Wa.Wasm.Instance{H.M1(), memw}, 16, k) == Wa.Wasm.Outcome.out_of_memory{} : Wa.Wasm.Outcome}
-      H.ranO(Wa.Wasm.call(54n, H.TS(), H.FS(1, False{}), 1n, Wa.Wasm.Func{1, 6n, H.body(1, False{})}, [16, k], memw),
+        {Gr.Wasm.run.written(_, 54n, Gr.Wasm.Instance{H.M1(), memw}, 16, k) == Wa.Wasm.Outcome.out_of_memory{} : Wa.Wasm.Outcome}
+      H.ranO(Gr.Wasm.call(54n, H.TS(), H.FS(1, False{}), 1n, Wa.Wasm.Func{1, 6n, H.body(1, False{})}, [16, k], memw),
         H.runO(54n, 16, k, 1, Wa.Wasm.min(m, 65536), gs, bw, {==}, Unit{}))
     case False{}:
       +k = {U32{kw} : U32}
       %Equal.sym(Bool, U32.is_le(H.A.need(k), 1), False{}, e3) :
-        H.AO(87n, k, i, H.plusN(27n, Wa.Wasm.call.go(60n, H.TS(), H.FS(1, False{}), [H.A.BP3(k, _)], H.A.mem(m, gs))))
+        H.AO(87n, k, i, H.plusN(27n, Gr.Wasm.call.go(60n, H.TS(), H.FS(1, False{}), [H.A.BP3(k, _)], H.A.mem(m, gs))))
       H.A.al4(H.A.c4(k, m), kw, i, m, gs, {==}, e1)
 
 # the input ends at 2^32 - 16 or below
 def H.A.al2(B: Bool, +kw: Word(32n), +i: List<&2, Word(8n)>, +m: U32, +gs: List<&2, Bool>, +e2: {U32.is_gt(H.A.E(U32{kw}), 4294967280) == B : Bool},
   +e1: {U32.is_lt(H.A.E(U32{kw}), 16) == False{} : Bool}) ->
   H.AO(87n, U32{kw}, i,
-    H.plusN(14n, Wa.Wasm.call.go(73n, H.TS(), H.FS(1, False{}), [H.A.BP2(U32{kw}, U32.is_gt(H.A.E(U32{kw}), 4294967280))], H.A.mem(m, gs)))):
+    H.plusN(14n, Gr.Wasm.call.go(73n, H.TS(), H.FS(1, False{}), [H.A.BP2(U32{kw}, U32.is_gt(H.A.E(U32{kw}), 4294967280))], H.A.mem(m, gs)))):
   match B:
     case True{}:
       +k = {U32{kw} : U32}
       %Equal.sym(Bool, U32.is_gt(H.A.E(k), 4294967280), True{}, e2) :
-        H.AO(87n, k, i, H.plusN(14n, Wa.Wasm.call.go(73n, H.TS(), H.FS(1, False{}), [H.A.BP2(k, _)], H.A.mem(m, gs))))
+        H.AO(87n, k, i, H.plusN(14n, Gr.Wasm.call.go(73n, H.TS(), H.FS(1, False{}), [H.A.BP2(k, _)], H.A.mem(m, gs))))
       {==}
     case False{}:
       +k = {U32{kw} : U32}
       %Equal.sym(Bool, U32.is_gt(H.A.E(k), 4294967280), False{}, e2) :
-        H.AO(87n, k, i, H.plusN(14n, Wa.Wasm.call.go(73n, H.TS(), H.FS(1, False{}), [H.A.BP2(k, _)], H.A.mem(m, gs))))
+        H.AO(87n, k, i, H.plusN(14n, Gr.Wasm.call.go(73n, H.TS(), H.FS(1, False{}), [H.A.BP2(k, _)], H.A.mem(m, gs))))
       H.A.al3(U32.is_le(H.A.need(k), 1), kw, i, m, gs, {==}, e1)
 
 # 16 + n does not wrap
 def H.A.al1(B: Bool, +kw: Word(32n), +i: List<&2, Word(8n)>, +m: U32, +gs: List<&2, Bool>, +e1: {U32.is_lt(H.A.E(U32{kw}), 16) == B : Bool}) ->
   H.AO(87n, U32{kw}, i,
-    H.plusN(10n, Wa.Wasm.call.go(77n, H.TS(), H.FS(1, False{}), [H.A.BP1(U32{kw}, U32.is_lt(H.A.E(U32{kw}), 16))], H.A.mem(m, gs)))):
+    H.plusN(10n, Gr.Wasm.call.go(77n, H.TS(), H.FS(1, False{}), [H.A.BP1(U32{kw}, U32.is_lt(H.A.E(U32{kw}), 16))], H.A.mem(m, gs)))):
   match B:
     case True{}:
       +k = {U32{kw} : U32}
       %Equal.sym(Bool, U32.is_lt(H.A.E(k), 16), True{}, e1) :
-        H.AO(87n, k, i, H.plusN(10n, Wa.Wasm.call.go(77n, H.TS(), H.FS(1, False{}), [H.A.BP1(k, _)], H.A.mem(m, gs))))
+        H.AO(87n, k, i, H.plusN(10n, Gr.Wasm.call.go(77n, H.TS(), H.FS(1, False{}), [H.A.BP1(k, _)], H.A.mem(m, gs))))
       {==}
     case False{}:
       +k = {U32{kw} : U32}
       %Equal.sym(Bool, U32.is_lt(H.A.E(k), 16), False{}, e1) :
-        H.AO(87n, k, i, H.plusN(10n, Wa.Wasm.call.go(77n, H.TS(), H.FS(1, False{}), [H.A.BP1(k, _)], H.A.mem(m, gs))))
+        H.AO(87n, k, i, H.plusN(10n, Gr.Wasm.call.go(77n, H.TS(), H.FS(1, False{}), [H.A.BP1(k, _)], H.A.mem(m, gs))))
       H.A.al2(U32.is_gt(H.A.E(k), 4294967280), kw, i, m, gs, {==}, e1)
 
 # alloc, then run: out of memory, for an input of k bytes
 def H.A.top(+kw: Word(32n), +i: List<&2, Word(8n)>, +m: U32, +gs: List<&2, Bool>) ->
-  H.AO(87n, U32{kw}, i, Wa.Wasm.call(87n, H.TS(), H.FS(1, False{}), 1n, Cr.Cir.alloc(0), [U32{kw}], H.A.mem(m, gs))):
+  H.AO(87n, U32{kw}, i, Gr.Wasm.call(87n, H.TS(), H.FS(1, False{}), 1n, Cr.Cir.alloc(0), [U32{kw}], H.A.mem(m, gs))):
   H.A.al1(U32.is_lt(H.A.E(U32{kw}), 16), kw, i, m, gs, {==})
 
 # the fuel does not depend on the engine's answers gs
 def H.oom.len(n: Maybe<&2, U32>, +i: List<&2, Word(8n)>, +m: U32) ->
-  &f:Nat -> @+gs:List<&2, Bool> -> {Wa.Wasm.run.sized(n, f, Wa.Wasm.Instance{H.M1(), H.A.mem(m, gs)}, i) == Wa.Wasm.Outcome.out_of_memory{} : Wa.Wasm.Outcome}:
+  &f:Nat -> @+gs:List<&2, Bool> -> {Gr.Wasm.run.sized(n, f, Gr.Wasm.Instance{H.M1(), H.A.mem(m, gs)}, i) == Wa.Wasm.Outcome.out_of_memory{} : Wa.Wasm.Outcome}:
   match n:
     case None{}:
       (0n, gs => {==})
@@ -1311,7 +1312,7 @@ def H.oom.len(n: Maybe<&2, U32>, +i: List<&2, Word(8n)>, +m: U32) ->
           (87n, gs => H.A.top(kw, i, m, gs))
 
 def H.oom.mem(b: Bool, +i: List<&2, Word(8n)>, +m: U32) ->
-  &f:Nat -> @+gs:List<&2, Bool> -> {Wa.Wasm.run.made(f, Wa.Wasm.instantiate.sized(Wa.Wasm.memory.of.if(b, Wa.Wasm.Memory{1, Wa.Wasm.min(m, 65536), gs, Wa.Wasm.Bytes.zero{}}),
+  &f:Nat -> @+gs:List<&2, Bool> -> {Gr.Wasm.run.made(f, Gr.Wasm.instantiate.sized(Wa.Wasm.memory.of.if(b, Wa.Wasm.Memory{1, Wa.Wasm.min(m, 65536), gs, Wa.Wasm.Bytes.zero{}}),
     Some{Wa.Wasm.Segment{16, []}}, H.M1()), i) == Wa.Wasm.Outcome.out_of_memory{} : Wa.Wasm.Outcome}:
   match b:
     case False{}:
@@ -1326,40 +1327,40 @@ def H.valid1() -> {Wa.Wasm.valid.module(H.mod(1, False{})) == True{} : Bool}:
 
 # an instantiation of a decoded module: its validation, then the rest
 def H.inst.dec(+x: Wa.Wasm.Module, +m: U32, +gs: List<&2, Bool>) ->
-  {Wa.Wasm.instantiate.decoded(Some{x}, m, gs) == Wa.Wasm.instantiate.valid(Wa.Wasm.valid.module(x), x, m, gs) : Wa.Wasm.Made}:
+  {Gr.Wasm.instantiate.decoded(Some{x}, m, gs) == Gr.Wasm.instantiate.valid(Wa.Wasm.valid.module(x), x, m, gs) : Gr.Wasm.Made}:
   {==}
 
 # a run, as the host makes it: the instantiation of the decoded module
 def H.run.eq(+f: Nat, +w: List<&2, Word(8n)>, +i: List<&2, Word(8n)>, +m: U32, +gs: List<&2, Bool>) ->
-  {Wa.Wasm.run(f, w, i, Wa.Wasm.Engine{m, gs}) == Wa.Wasm.run.made(f, Wa.Wasm.instantiate.decoded(Wa.Wasm.decode.module(w), m, gs), i) : Wa.Wasm.Outcome}:
+  {Gr.Wasm.run(f, w, i, Gr.Wasm.Engine{m, gs}) == Gr.Wasm.run.made(f, Gr.Wasm.instantiate.decoded(Wa.Wasm.decode.module(w), m, gs), i) : Wa.Wasm.Outcome}:
   {==}
 
 # what H.oom.mem gives, as a run of the module that halts with 1
 def H.oom.fin(+f0: Nat, +i: List<&2, Word(8n)>, +m: U32, +gs: List<&2, Bool>,
-  pr: {Wa.Wasm.run.made(f0, Wa.Wasm.instantiate.sized(Wa.Wasm.memory.of.if(U32.is_le(1, m), Wa.Wasm.Memory{1, Wa.Wasm.min(m, 65536), gs, Wa.Wasm.Bytes.zero{}}), Some{Wa.Wasm.Segment{16, []}}, H.M1()), i) == Wa.Wasm.Outcome.out_of_memory{} : Wa.Wasm.Outcome}) ->
-  {Wa.Wasm.run(f0, C.Compiler.halt(1), i, Wa.Wasm.Engine{m, gs}) == Wa.Wasm.Outcome.out_of_memory{} : Wa.Wasm.Outcome}:
+  pr: {Gr.Wasm.run.made(f0, Gr.Wasm.instantiate.sized(Wa.Wasm.memory.of.if(U32.is_le(1, m), Wa.Wasm.Memory{1, Wa.Wasm.min(m, 65536), gs, Wa.Wasm.Bytes.zero{}}), Some{Wa.Wasm.Segment{16, []}}, H.M1()), i) == Wa.Wasm.Outcome.out_of_memory{} : Wa.Wasm.Outcome}) ->
+  {Gr.Wasm.run(f0, C.Compiler.halt(1), i, Gr.Wasm.Engine{m, gs}) == Wa.Wasm.Outcome.out_of_memory{} : Wa.Wasm.Outcome}:
   +X = H.mod(1, False{})
   +rest = {(
     %Equal.sym(Maybe<&2, Wa.Wasm.Module>, Wa.Wasm.decode.module(C.Compiler.halt(1)), Some{X}, H.decoded(1, {==})) :
-      {Wa.Wasm.run.made(f0, Wa.Wasm.instantiate.decoded(_, m, gs), i) == Wa.Wasm.Outcome.out_of_memory{} : Wa.Wasm.Outcome}
-    %Equal.sym(Wa.Wasm.Made, Wa.Wasm.instantiate.decoded(Some{X}, m, gs), Wa.Wasm.instantiate.valid(Wa.Wasm.valid.module(X), X, m, gs), H.inst.dec(X, m, gs)) :
-      {Wa.Wasm.run.made(f0, _, i) == Wa.Wasm.Outcome.out_of_memory{} : Wa.Wasm.Outcome}
+      {Gr.Wasm.run.made(f0, Gr.Wasm.instantiate.decoded(_, m, gs), i) == Wa.Wasm.Outcome.out_of_memory{} : Wa.Wasm.Outcome}
+    %Equal.sym(Gr.Wasm.Made, Gr.Wasm.instantiate.decoded(Some{X}, m, gs), Gr.Wasm.instantiate.valid(Wa.Wasm.valid.module(X), X, m, gs), H.inst.dec(X, m, gs)) :
+      {Gr.Wasm.run.made(f0, _, i) == Wa.Wasm.Outcome.out_of_memory{} : Wa.Wasm.Outcome}
     %Equal.sym(Bool, Wa.Wasm.valid.module(X), True{}, H.valid1()) :
-      {Wa.Wasm.run.made(f0, Wa.Wasm.instantiate.valid(_, X, m, gs), i) == Wa.Wasm.Outcome.out_of_memory{} : Wa.Wasm.Outcome}
-    pr) : {Wa.Wasm.run.made(f0, Wa.Wasm.instantiate.decoded(Wa.Wasm.decode.module(C.Compiler.halt(1)), m, gs), i) == Wa.Wasm.Outcome.out_of_memory{} : Wa.Wasm.Outcome}}
-  Equal.trans(Wa.Wasm.Outcome, Wa.Wasm.run(f0, C.Compiler.halt(1), i, Wa.Wasm.Engine{m, gs}),
-    Wa.Wasm.run.made(f0, Wa.Wasm.instantiate.decoded(Wa.Wasm.decode.module(C.Compiler.halt(1)), m, gs), i), Wa.Wasm.Outcome.out_of_memory{},
+      {Gr.Wasm.run.made(f0, Gr.Wasm.instantiate.valid(_, X, m, gs), i) == Wa.Wasm.Outcome.out_of_memory{} : Wa.Wasm.Outcome}
+    pr) : {Gr.Wasm.run.made(f0, Gr.Wasm.instantiate.decoded(Wa.Wasm.decode.module(C.Compiler.halt(1)), m, gs), i) == Wa.Wasm.Outcome.out_of_memory{} : Wa.Wasm.Outcome}}
+  Equal.trans(Wa.Wasm.Outcome, Gr.Wasm.run(f0, C.Compiler.halt(1), i, Gr.Wasm.Engine{m, gs}),
+    Gr.Wasm.run.made(f0, Gr.Wasm.instantiate.decoded(Wa.Wasm.decode.module(C.Compiler.halt(1)), m, gs), i), Wa.Wasm.Outcome.out_of_memory{},
     H.run.eq(f0, C.Compiler.halt(1), i, m, gs), rest)
 
 # what H.oom.mem gives, at its one fuel for all of the engine's answers
 def H.oom.all(+i: List<&2, Word(8n)>, +m: U32,
-  q: &f:Nat -> @+gs:List<&2, Bool> -> {Wa.Wasm.run.made(f, Wa.Wasm.instantiate.sized(Wa.Wasm.memory.of.if(U32.is_le(1, m), Wa.Wasm.Memory{1, Wa.Wasm.min(m, 65536), gs, Wa.Wasm.Bytes.zero{}}), Some{Wa.Wasm.Segment{16, []}}, H.M1()), i) == Wa.Wasm.Outcome.out_of_memory{} : Wa.Wasm.Outcome}) ->
-  &f:Nat -> @+gs:List<&2, Bool> -> {Wa.Wasm.run(f, C.Compiler.halt(1), i, Wa.Wasm.Engine{m, gs}) == Wa.Wasm.Outcome.out_of_memory{} : Wa.Wasm.Outcome}:
+  q: &f:Nat -> @+gs:List<&2, Bool> -> {Gr.Wasm.run.made(f, Gr.Wasm.instantiate.sized(Wa.Wasm.memory.of.if(U32.is_le(1, m), Wa.Wasm.Memory{1, Wa.Wasm.min(m, 65536), gs, Wa.Wasm.Bytes.zero{}}), Some{Wa.Wasm.Segment{16, []}}, H.M1()), i) == Wa.Wasm.Outcome.out_of_memory{} : Wa.Wasm.Outcome}) ->
+  &f:Nat -> @+gs:List<&2, Bool> -> {Gr.Wasm.run(f, C.Compiler.halt(1), i, Gr.Wasm.Engine{m, gs}) == Wa.Wasm.Outcome.out_of_memory{} : Wa.Wasm.Outcome}:
   (+f0, pr) = q
   (f0, gs => H.oom.fin(f0, i, m, gs, pr(gs)))
 
 # a module that halts at once with the status 1 runs out of memory, in one
 # fuel for each engine with the same pages
 def halt.oom.proof(+i: List<&2, Word(8n)>, +m: U32) ->
-  &f:Nat -> @+gs:List<&2, Bool> -> {Wa.Wasm.run(f, C.Compiler.halt(1), i, Wa.Wasm.Engine{m, gs}) == Wa.Wasm.Outcome.out_of_memory{} : Wa.Wasm.Outcome}:
+  &f:Nat -> @+gs:List<&2, Bool> -> {Gr.Wasm.run(f, C.Compiler.halt(1), i, Gr.Wasm.Engine{m, gs}) == Wa.Wasm.Outcome.out_of_memory{} : Wa.Wasm.Outcome}:
   H.oom.all(i, m, H.oom.mem(U32.is_le(1, m), i, m))
