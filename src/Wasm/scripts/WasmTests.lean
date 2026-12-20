@@ -191,9 +191,23 @@ def instantiate (c : Cfg) (w : List UInt8) : Made :=
 inductive Invoked where
   | values : List Nat → Term → Invoked
   | trap : Term → Invoked
-  | not_done | unsupported | stuck
+  | out_of_stack | not_done | unsupported | stuck
 
-def invoke (c : Cfg) (i : Term) (name : List UInt8) (args : List Nat) : Invoked :=
+-- the depth past which the engine of assert_exhaustion refuses a call
+def exhaustDepth : Nat := 64
+
+-- the instance i with the engine's answers cs to the calls after it
+def withCalls (i : Term) (cs : Term) : Term :=
+  match unctor i with
+  | some ("Wasm.Instance", [m, mem, _]) => ctor "Wasm.Instance" [m, mem, cs]
+  | _ => i
+
+-- an invocation of the export name of the instance i; with exhaust, on an
+-- engine that holds exhaustDepth frames at each of its next exhaustDepth + 1
+-- calls: a runaway recursion makes no call that returns, so the last of them
+-- is past that depth, and the engine refuses it
+def invoke (c : Cfg) (i : Term) (name : List UInt8) (args : List Nat) (exhaust := false) : Invoked :=
+  let i := if exhaust then withCalls i (list (List.replicate (exhaustDepth + 1) (Form.nat exhaustDepth))) else i
   let t := App Q1 (App Q1 (App Q1 (App Q1 (Ref "Wasm.invoke") c.fuel) i) (bytes name)) (list (args.map u32))
   match (evalTerm c t).bind unctor with
   | some ("Wasm.Invoked.values", [vs, i', _]) =>
@@ -201,6 +215,7 @@ def invoke (c : Cfg) (i : Term) (name : List UInt8) (args : List Nat) : Invoked 
     | some ns => .values ns i'
     | none => .stuck
   | some ("Wasm.Invoked.trap", [i']) => .trap i'
+  | some ("Wasm.Invoked.out__of__stack", []) => .out_of_stack
   | some ("Wasm.Invoked.not__done", []) => .not_done
   | some ("Wasm.Invoked.unsupported", []) => .unsupported
   | _ => .stuck
@@ -590,11 +605,12 @@ def St.why (s : St) (c : Cfg) (n : Option String) (name : List UInt8) : Option S
 -- an action: the instance and the export it names, what the model gives,
 -- which is unsupported when the instance or the values are not of the subset,
 -- and then why
-def action (c : Cfg) (s : St) (e : Sexp) : Option (Option String × List UInt8 × Invoked × String) :=
+def action (c : Cfg) (s : St) (e : Sexp) (exhaust := false) :
+    Option (Option String × List UInt8 × Invoked × String) :=
   let run (n : Option String) (name : List UInt8) (args : List Sexp) :=
     let why := (s.why c n name).getD "an export of the subset that the model does not run"
     some (n, name, match s.get n, args.mapM constOf with
-      | some (.ok i _ _), some ns => (invoke c i name ns, why)
+      | some (.ok i _ _), some ns => (invoke c i name ns exhaust, why)
       | some (.ok _ _ _), none => (.unsupported, "non-i32 values")
       | _, _ => (.unsupported, why))
   match e with
@@ -613,6 +629,7 @@ def St.after (s : St) (n : Option String) (name : List UInt8) (r : Invoked) (why
     let i' : Inst := match r with
       | .values _ i' | .trap i' => .ok i' f m
       | .unsupported => lost why
+      | .out_of_stack => lost "an action that exhausted the call stack"
       | .not_done => lost "an action that ran out of fuel"
       | .stuck => lost "an action that got stuck"
     { s with insts := s.insts.set j (k, i') }
@@ -624,20 +641,25 @@ def patOk (p : Sexp) (v : Nat) : Option Bool :=
   | .list (.atom "either" :: ps) => (ps.mapM fun q => constOf q).map fun ns => ns.contains v
   | _ => (constOf p).map (· == v)
 
--- the assertion e on the action a: the model runs it; values (of the values
--- that it gives) and trap say what the assertion then gives, each from the
+-- the assertion e on the action a: the model runs it, with exhaust as invoke
+-- takes it; values (of the values that it gives), trap and exhausted (the
+-- engine refused a call) say what the assertion then gives, each from the
 -- state after the action, the instance and the export; any other end is the
 -- same for each assertion
 def St.assertOn (s : St) (c : Cfg) (e a : Sexp)
     (values : St → Option String → List UInt8 → List Nat → St)
-    (trap : St → Option String → List UInt8 → St) : St :=
-  match action c s a with
+    (trap : St → Option String → List UInt8 → St)
+    (exhaust := false)
+    (exhausted : St → Option String → List UInt8 → St := fun s _ _ => s.failed "exhausted the call stack" e) :
+    St :=
+  match action c s a exhaust with
   | none => s.unsup "actions of another kind"
   | some (n, name, r, why) =>
     let s := s.after n name r why
     match r with
     | .values vs _ => values s n name vs
     | .trap _ => trap s n name
+    | .out_of_stack => exhausted s n name
     | .not_done => s.notdone
     | .unsupported => s.unsup why
     | .stuck => s.failed "stuck" e
@@ -681,6 +703,9 @@ def command (c : Cfg) (facts : Nat → Facts) (k : Nat) (s : St) (e : Sexp) : St
     s.assertTrap c e ((moduleOf rest).map fun (_, w) => (w, facts k))
   | .list [.atom "assert_trap", a, _] =>
     s.assertOn c e a (fun s _ _ vs => s.failed s!"gave {vs}" e) (fun s n name => s.ran n name)
+  | .list [.atom "assert_exhaustion", a, _] =>
+    s.assertOn c e a (fun s _ _ vs => s.failed s!"gave {vs}" e) (fun s _ _ => s.failed "trapped" e)
+      true (fun s n name => s.ran n name)
   | .list [.atom kind, .list (.atom "module" :: rest), _] =>
     if kind == "assert_invalid" || kind == "assert_malformed" then
       match moduleOf rest with

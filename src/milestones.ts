@@ -42,7 +42,6 @@ const OUTSIDE = [
   "more than one data segment",
   "a memory maximum",
   "non-ASCII names",
-  "assert_exhaustion assertions",
 ];
 
 // side effects

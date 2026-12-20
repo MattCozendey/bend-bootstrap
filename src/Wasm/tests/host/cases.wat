@@ -6,10 +6,10 @@
 ;; picks the path that it takes through the host. alloc gives -1 for an input
 ;; of more than 60000 bytes, traps for one of 3 bytes, gives address 65534,
 ;; where it does not fit, for one of 4, else address 4096.
-;; A grow's outcome depends on the engine, as the spec lets any grow fail:
-;; agree.ts compares the model with bun on an engine that grants each grow
-;; within its pages, and checks fixed outcomes of the model on engines that
-;; refuse some.
+;; A grow's or a call's outcome depends on the engine, as the spec lets any
+;; grow fail and any call exhaust the call stack: agree.ts compares the model
+;; with bun on an engine that grants each grow within its pages and each call,
+;; and checks fixed outcomes of the model on engines that refuse some.
 
 (module
   (memory (export "memory") 1)
@@ -75,6 +75,14 @@
         (i32.store8 (i32.const 256) (i32.add (i32.const 48) (memory.size)))
         (i32.store (i32.const 0) (i32.const 256)) (i32.store (i32.const 4) (i32.const 1))
         (local.set 3 (i32.const 0)) (br 1))
+      ;; 'c': "C", which run stores through two nested calls, as the engine
+      ;; grants them
+      (block (br_if 0 (i32.ne (local.get 2) (i32.const 99)))
+        (call $outer)
+        (i32.store (i32.const 0) (i32.const 256)) (i32.store (i32.const 4) (i32.const 1))
+        (local.set 3 (i32.const 0)) (br 1))
     )
     (local.get 3))
+  (func $outer (call $inner))
+  (func $inner (i32.store8 (i32.const 256) (i32.const 67)))
 )

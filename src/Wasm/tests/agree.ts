@@ -4,11 +4,11 @@
 // the same outcome. A law cannot state it: the real host is not Bend. The cases are the paths of
 // host/cases.wasm and the modules host/init.wasm and host/nomemory.wasm, whose outcomes are also
 // fixed here, and a few compiled programs, which the compiler's own code compiles in the Lean
-// interpreter, all on an engine that grants each grow within 2^16 pages, as bun does. Bun never
-// refuses a grow, so on engines that refuse some (fewer pages, or answers that refuse a grow:
-// AGENTS.md 3.9.1.2), the model alone runs paths of host/cases.wasm and a compiled program, and
-// must give the outcome that the spec gives on that engine, fixed here. WORK is a folder for what
-// the tests write.
+// interpreter, all on an engine that grants each grow within 2^16 pages and each call, and accepts
+// each module, as bun does on these. Bun never refuses a grow, so on engines that refuse some (fewer
+// pages, answers that refuse a grow or a call, or a refused module: AGENTS.md 3.9.1.2), the model
+// alone runs paths of host/cases.wasm and a compiled program, and must give the outcome that the
+// spec gives on that engine, fixed here. WORK is a folder for what the tests write.
 //
 //   bun src/Wasm/tests/agree.ts WORK
 
@@ -22,14 +22,20 @@ import { getArgs, getBend, getLake, REPO, run } from "../../Shared/shared.ts";
 
 // a case: a module (a .wasm file, or a program to compile) and an input; for a case of a module of
 // host/ or of the model alone, the outcome that it must give; and for a case of the model alone,
-// its engine: its pages and its answers to grows ('0' refuses a grow, '1' grants it; past them, it
-// grants each)
+// its engine (Wasm.Engine): its pages, its answers to grows ('0' refuses a grow, '1' grants it;
+// past them, it grants each), whether it accepts the module (by default it does), and its answers
+// to calls (by default none)
 type Case = {
   readonly name: string;
   readonly module: { readonly wasm: string } | { readonly program: string };
   readonly input: string;
   readonly want?: string;
-  readonly engine?: { readonly pages: number; readonly grows: string };
+  readonly engine?: {
+    readonly pages: number;
+    readonly grows: string;
+    readonly accepts?: boolean;
+    readonly calls?: readonly number[];
+  };
 };
 
 // constants
@@ -55,6 +61,7 @@ const HOSTED: readonly Case[] = [
   { name: "m", input: "m\u0002", want: `result ${Buffer.from("3").toString("hex")}` },
   { name: "g", input: "g", want: `result ${Buffer.from("A").toString("hex")}` },
   { name: "h", input: "h", want: `result ${Buffer.from("B").toString("hex")}` },
+  { name: "c", input: "c", want: `result ${Buffer.from("C").toString("hex")}` },
   { name: "big", input: "b".repeat(60001), want: "out_of_memory" },
   { name: "empty", input: "", want: "no_result" },
   { name: "alloc.trap", input: "aaa", want: "trap" },
@@ -77,6 +84,9 @@ const ENGINES: readonly Case[] = [
     // a grow past the engine's pages fails; one within them is granted
     { name: "m.p2", input: "m\u0002", engine: { pages: 2, grows: "" }, want: "1" },
     { name: "m.p3", input: "m\u0002", engine: { pages: 3, grows: "" }, want: "3" },
+    // a call's answer is the most frames that the stack may hold after it: answers equal to the
+    // frames after alloc's invocation (1), run's (1), and run's two nested calls (2, 3) grant each
+    { name: "c.123", input: "c", engine: { pages: 65536, grows: "", calls: [1, 1, 2, 3] }, want: "C" },
   ].map((c) => ({
     ...c,
     module: { wasm: CASES },
@@ -90,6 +100,27 @@ const ENGINES: readonly Case[] = [
     engine: { pages: 0, grows: "" },
     want: "out_of_memory",
   },
+  // the engine refuses the module, as the spec lets it (Implementation Limitations)
+  {
+    name: "e.refused",
+    module: { wasm: CASES },
+    input: "ehello",
+    engine: { pages: 65536, grows: "", accepts: false },
+    want: "refused",
+  },
+  // the engine refuses a call, as the spec lets it: the invocation of alloc (answer 0), the call of
+  // run's outer function (it would make 2 frames, past the answer 1), or the call of its inner one
+  // (3 frames, past 2)
+  ...[
+    { name: "e.c0", input: "ehello", calls: [0] },
+    { name: "c.111", input: "c", calls: [1, 1, 1] },
+    { name: "c.122", input: "c", calls: [1, 1, 2, 2] },
+  ].map(({ calls, ...c }) => ({
+    ...c,
+    module: { wasm: CASES },
+    engine: { pages: 65536, grows: "", calls },
+    want: "out_of_stack",
+  })),
   // alloc grows the memory for the input, and the engine refuses, as the spec lets it
   // (memory.grow-fail): alloc gives -1
   {
@@ -159,7 +190,11 @@ writeFileSync(
   cases
     .map((c) => {
       const module = "wasm" in c.module ? c.module.wasm : at(`${c.module.program}.book`);
-      const engine = c.engine === undefined ? "" : `\t${c.engine.pages}\t${c.engine.grows}`;
+      const engine =
+        c.engine === undefined
+          ? ""
+          : `\t${c.engine.pages}\t${c.engine.grows}\t${c.engine.accepts === false ? 0 : 1}` +
+            `\t${(c.engine.calls ?? []).join(",")}`;
       return `${module}\t${at(`${c.name}.in`)}\t${at(`${c.name}.model`)}${engine}\n`;
     })
     .join(""),
@@ -177,8 +212,11 @@ const failures = cases.filter((c) => {
   const want = c.want === undefined ? "" : `, want ${c.want}`;
   if (c.engine !== undefined) {
     const ok = model === c.want;
-    const { pages, grows } = c.engine;
-    console.log(`${ok ? "ok  " : "FAIL"} ${c.name}: model ${model}${want} (${pages} pages, answers "${grows}")`);
+    const { pages, grows, accepts = true, calls = [] } = c.engine;
+    console.log(
+      `${ok ? "ok  " : "FAIL"} ${c.name}: model ${model}${want} (${pages} pages, answers ` +
+        `"${grows}", ${accepts ? "accepts" : "refuses"}, calls [${calls.join(", ")}])`,
+    );
     return !ok;
   }
   const real = getRealOutcome(wasm, at(`${c.name}.in`), at(`${c.name}.bun`));
