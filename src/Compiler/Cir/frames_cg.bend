@@ -791,26 +791,46 @@ def mod.hosts.of(+fl: List<&2, Nat>, +fs: List<&2, Cg.Cg.Compiled>, +cells: List
     Fr.and.i(Fr.hosts.at(cg.tb(fl), X, C.Compiler.depth(), Wa.Wasm.name.alloc()), Fr.hosts.at(cg.tb(fl), X, C.Compiler.depth(), Wa.Wasm.name.run()),
       Unit{}, mod.run(fl, k)))
 
-# the module of Codegen's final loop state fits the table of its frames
-def mod.hosts(+ds: List<&2, Bk.Def>, +es: List<&2, Mc.Img.Def>, +ids: Mc.Img.Trie, +refs: Mc.Img.Trie, acc: Cg.Cg.LoopAcc,
+# the module of Codegen's final loop state fits the table of its frames. The
+# kernel converts two types that differ by unfolding them, and these unfold
+# to the frames check of the whole module, so each step rewrites by an
+# equation of their parts instead (here and in cg.hosts)
+def mod.hosts(+ds: List<&2, Bk.Def>, +es: List<&2, Mc.Img.Def>, +ids: Mc.Img.Trie, +refs: Mc.Img.Trie,
+  +cid: U32, +bud: U32, +seen: Mc.Img.Trie, +cg: Mc.Img.Trie, +meta: Mc.Img.Trie,
+  +rev_fs: List<&2, Cg.Cg.Compiled>, +frs: List<&2, Nat>,
+  hacc: Acc(Cg.Cg.LoopAcc{cid, bud, seen, cg, meta, rev_fs, frs}), +cells: List<&2, Cr.Cir.Cell>) ->
+  N.T(Fr.hosts(cg.tb(cg.fl(Cg.Cg.LoopAcc{cid, bud, seen, cg, meta, rev_fs, frs})), Cr.Cir.module.with(Mc.Mach.code(), Mc.Mach.regs(),
+    CgS.Result.funcs(Cg.Cg.compile.done(ds, es, ids, refs, Cg.Cg.LoopAcc{cid, bud, seen, cg, meta, rev_fs, frs})), cells),
+    C.Compiler.depth())):
+  (+hn, (ec, hb)) = hacc
+  +fs = List.reverse(&2, Cg.Cg.Compiled, rev_fs)
+  +fl = List.reverse.go(&2, Nat, frs, Nil{})
+  +funcs = List.append(&2, Cr.Cir.Func, Mc.Mach.funcs.core(), Con{Cg.Cg.make_dispatch(fs), Cg.Cg.extract_funcs(fs)})
+  +hi : InvO(fs, fl, Nil{}) = inv.rev(rev_fs, frs, Nil{}, Nil{}, hn, Unit{})
+  +el : {List.length(&2, Cg.Cg.Compiled, fs) == List.length(&2, Nat, frs) : Nat} =
+    Equal.trans(Nat, List.length(&2, Cg.Cg.Compiled, fs), Nat.add(List.length(&2, Cg.Cg.Compiled, rev_fs), 0n), List.length(&2, Nat, frs),
+      len.rg(rev_fs, Nil{}),
+      Equal.trans(Nat, Nat.add(List.length(&2, Cg.Cg.Compiled, rev_fs), 0n), List.length(&2, Cg.Cg.Compiled, rev_fs), List.length(&2, Nat, frs),
+        N.add_zero(List.length(&2, Cg.Cg.Compiled, rev_fs)), invN.len(rev_fs, frs, hn)))
+  +hl : N.Le(List.length(&2, Cg.Cg.Compiled, fs), 8000n) =
+    %Equal.sym(Nat, List.length(&2, Cg.Cg.Compiled, fs), List.length(&2, Nat, frs), el) : N.Le(_, 8000n)
+    N.weaken(List.length(&2, Nat, frs), 8000n, (%ec : N.Le(_, 8000n); hb))
+  +ef : {funcs == CgS.Result.funcs(Cg.Cg.compile.done(ds, es, ids, refs, Cg.Cg.LoopAcc{cid, bud, seen, cg, meta, rev_fs, frs})) :
+    List<&2, Cr.Cir.Func>} = {==}
+  +eg : {fl == cg.fl(Cg.Cg.LoopAcc{cid, bud, seen, cg, meta, rev_fs, frs}) : List<&2, Nat>} = {==}
+  %eg : N.T(Fr.hosts(cg.tb(_), Cr.Cir.module.with(Mc.Mach.code(), Mc.Mach.regs(),
+    CgS.Result.funcs(Cg.Cg.compile.done(ds, es, ids, refs, Cg.Cg.LoopAcc{cid, bud, seen, cg, meta, rev_fs, frs})), cells),
+    C.Compiler.depth()))
+  %ef : N.T(Fr.hosts(cg.tb(fl), Cr.Cir.module.with(Mc.Mach.code(), Mc.Mach.regs(), _, cells), C.Compiler.depth()))
+  mod.hosts.of(fl, fs, cells, hi, hl, inv.all(fs, fl, Nil{}, hi))
+
+def mod.hosts.acc(+ds: List<&2, Bk.Def>, +es: List<&2, Mc.Img.Def>, +ids: Mc.Img.Trie, +refs: Mc.Img.Trie, acc: Cg.Cg.LoopAcc,
   hacc: Acc(acc), +cells: List<&2, Cr.Cir.Cell>) ->
   N.T(Fr.hosts(cg.tb(cg.fl(acc)), Cr.Cir.module.with(Mc.Mach.code(), Mc.Mach.regs(),
     CgS.Result.funcs(Cg.Cg.compile.done(ds, es, ids, refs, acc)), cells), C.Compiler.depth())):
   match acc:
     case Cg.Cg.LoopAcc{+cid, +bud, +seen, +cg, +meta, +rev_fs, +frs}:
-      (+hn, (ec, hb)) = hacc
-      +fs = List.reverse.go(&2, Cg.Cg.Compiled, rev_fs, Nil{})
-      +fl = List.reverse.go(&2, Nat, frs, Nil{})
-      +hi : InvO(fs, fl, Nil{}) = inv.rev(rev_fs, frs, Nil{}, Nil{}, hn, Unit{})
-      +el : {List.length(&2, Cg.Cg.Compiled, fs) == List.length(&2, Nat, frs) : Nat} =
-        Equal.trans(Nat, List.length(&2, Cg.Cg.Compiled, fs), Nat.add(List.length(&2, Cg.Cg.Compiled, rev_fs), 0n), List.length(&2, Nat, frs),
-          len.rg(rev_fs, Nil{}),
-          Equal.trans(Nat, Nat.add(List.length(&2, Cg.Cg.Compiled, rev_fs), 0n), List.length(&2, Cg.Cg.Compiled, rev_fs), List.length(&2, Nat, frs),
-            N.add_zero(List.length(&2, Cg.Cg.Compiled, rev_fs)), invN.len(rev_fs, frs, hn)))
-      +hl : N.Le(List.length(&2, Cg.Cg.Compiled, fs), 8000n) =
-        %Equal.sym(Nat, List.length(&2, Cg.Cg.Compiled, fs), List.length(&2, Nat, frs), el) : N.Le(_, 8000n)
-        N.weaken(List.length(&2, Nat, frs), 8000n, (%ec : N.Le(_, 8000n); hb))
-      mod.hosts.of(fl, fs, cells, hi, hl, inv.all(fs, fl, Nil{}, hi))
+      mod.hosts(ds, es, ids, refs, cid, bud, seen, cg, meta, rev_fs, frs, hacc, cells)
 
 # Codegen's loop of the book ds, as Cg.compile runs it
 def acc.final(+ds: List<&2, Bk.Def>) -> Cg.Cg.LoopAcc:
@@ -836,5 +856,11 @@ def acc.final.ok(+ds: List<&2, Bk.Def>) -> Acc(acc.final(ds)):
 def cg.hosts(+ds: List<&2, Bk.Def>) ->
   N.T(Fr.hosts(cg.tb(cg.fl(acc.final(ds))), Cr.Cir.module.with(Mc.Mach.code(), Mc.Mach.regs(),
     CgS.Result.funcs(Cg.Cg.compile(ds)), CgS.Result.cells(Cg.Cg.compile(ds))), C.Compiler.depth())):
-  mod.hosts(ds, Mc.Img.defs(ds, Mc.I.book()), Mc.Img.ids(Mc.Img.known(Mc.Img.names.defs(ds)), 0, Mc.Img.Trie.none{}),
-    Mc.Img.refs(Mc.Img.defs(ds, Mc.I.book()), Mc.Img.Trie.none{}), acc.final(ds), acc.final.ok(ds), CgS.Result.cells(Cg.Cg.compile(ds)))
+  +es = Mc.Img.defs(ds, Mc.I.book())
+  +ids = Mc.Img.ids(Mc.Img.known(Mc.Img.names.defs(ds)), 0, Mc.Img.Trie.none{})
+  +refs = Mc.Img.refs(es, Mc.Img.Trie.none{})
+  +cells = CgS.Result.cells(Cg.Cg.compile(ds))
+  +ec : {Cg.Cg.compile.done(ds, es, ids, refs, acc.final(ds)) == Cg.Cg.compile(ds) : Cg.Cg.Result} = {==}
+  %ec : N.T(Fr.hosts(cg.tb(cg.fl(acc.final(ds))), Cr.Cir.module.with(Mc.Mach.code(), Mc.Mach.regs(), CgS.Result.funcs(_), cells),
+    C.Compiler.depth()))
+  mod.hosts.acc(ds, es, ids, refs, acc.final(ds), acc.final.ok(ds), cells)
