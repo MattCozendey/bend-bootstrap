@@ -28,3 +28,5 @@ A proven Bend2 compiler, written in proven Bend2.
    2.1: Write a Bend2 interpreter using Lean and prove that, given enough steps, it evaluates a Bend2 program as stated in 1.3 so that our compiler, itself a Bend2 program, can compile itself without trusting the TypeScript compiler beyond `bend -o`. **DONE**
 
    2.2: Write `Eval` using Bend2 and prove that, on terms written as Bend2 values, it rewrites as the Lean file's `Eval` does, step for step, so that our compiler's laws, written in Bend2, can use it in place of the Lean file's `Eval`. **DONE**
+
+   2.3: Write a Bend2 program writer using Lean + a Bend2 program reader using Bend2 and prove that the reader gets back exactly what the writer wrote, minus the defs `main` can never reach, and that no two programs are read back the same, so that our compiler, itself a Bend2 program, can take itself as input without parsing .bendtt text. **DONE**
