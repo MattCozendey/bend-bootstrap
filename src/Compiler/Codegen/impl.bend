@@ -91,7 +91,8 @@ type Cg.LoopAcc is Data:
     seen: Mc.Img.Trie,
     cg: Mc.Img.Trie,
     meta: Mc.Img.Trie,
-    funcs: List<&2, Cg.Compiled>
+    funcs: List<&2, Cg.Compiled>,
+    frames: List<&2, Nat>
   }
 
 # Register layout inside a compiled Cir.Func of arity k:
@@ -1904,14 +1905,99 @@ def Cg.spend.stmt(s: Cr.Cir.Stmt, rem: U32) -> U32:
     case Cr.Cir.Stmt.halt{_}:
       Cg.spend1(rem)
 
+# Frames
+# ------
+#
+# A compiled def's call needs at most Cg.frames() frames of the call stack,
+# itself included: the module's stack then holds at most 2 more, run's and
+# cg_dispatch's (Compiler.depth). A def that would need more is left to the
+# machine.
+
+def Cg.frames() -> Nat:
+  14n
+
+# the frames that a call of the machine's helper h needs (Machine's FN), by
+# the helpers that it calls; cg_dispatch (7) and others, more than any def may
+def Cg.frames.helper(h: Nat) -> Nat:
+  match h:
+    case 0n:
+      3n
+    case 1n:
+      4n
+    case 2n:
+      4n
+    case 3n:
+      3n
+    case 4n:
+      4n
+    case 5n:
+      2n
+    case 6n:
+      3n
+    case _:
+      99n
+
+# the frames of the compiled def at k in frs, the frames of the compiled
+# defs, the newest first
+def Cg.frames.at(frs: List<&2, Nat>, k: Nat) -> Nat:
+  match frs k:
+    case Nil{} _:
+      99n
+    case Con{n, _} 0n:
+      n
+    case Con{_, rest} 1n+j:
+      Cg.frames.at(rest, j)
+
+def Cg.frames.call.if(helper: Bool, +fn: U32, fs: List<&2, Nat>, +n: Nat) -> Nat:
+  match helper:
+    case True{}:
+      Cg.frames.helper(U32.to_nat(fn))
+    case False{}:
+      Cg.frames.at(fs, Nat.sub(n, Nat.sub(U32.to_nat(fn), 7n)))
+
+# the frames that the call of Cir's function fn needs: a helper's, or that of
+# the compiled def of id fn - 7, of the frames fs of n compiled defs
+def Cg.frames.call(+fn: U32, fs: List<&2, Nat>, +n: Nat) -> Nat:
+  Cg.frames.call.if(U32.is_le(fn, 7), fn, fs, n)
+
+# the frames that the calls of a statement need, after the frames fs of n
+# compiled defs: a cell's alloc and release 1, make 2 (it allocates)
+def Cg.frames.stmt(s: Cr.Cir.Stmt, +fs: List<&2, Nat>, +n: Nat) -> Nat:
+  match s:
+    case Cr.Cir.Stmt.alloc{_}:
+      1n
+    case Cr.Cir.Stmt.make{_, _, _, _, _}:
+      2n
+    case Cr.Cir.Stmt.release{_}:
+      1n
+    case Cr.Cir.Stmt.call{fn, _, _, _}:
+      Cg.frames.call(fn, fs, n)
+    case Cr.Cir.Stmt.seq{a, b}:
+      Cg.nat_max(Cg.frames.stmt(a, fs, n), Cg.frames.stmt(b, fs, n))
+    case Cr.Cir.Stmt.if{_, t, e}:
+      Cg.nat_max(Cg.frames.stmt(t, fs, n), Cg.frames.stmt(e, fs, n))
+    case Cr.Cir.Stmt.arm{inner, body, _}:
+      Cg.nat_max(Cg.frames.stmt(inner, fs, n), Cg.frames.stmt(body, fs, n))
+    case Cr.Cir.Stmt.switch_end{inner, other}:
+      Cg.nat_max(Cg.frames.stmt(inner, fs, n), Cg.frames.stmt(other, fs, n))
+    case Cr.Cir.Stmt.while{_, body}:
+      Cg.frames.stmt(body, fs, n)
+    case _:
+      0n
+
+# the frames that a call of a def of the body needs, its own included, after
+# the frames fs of n compiled defs
+def Cg.frames.def(body: Cr.Cir.Stmt, +fs: List<&2, Nat>, +n: Nat) -> Nat:
+  1n+Cg.frames.stmt(body, fs, n)
+
 def Cg.compile_def.commit(
   ok: Bool, +cid: U32, +bud0: U32, +bud1: U32, +seen: Mc.Img.Trie,
-  +cg: Mc.Img.Trie, +meta: Mc.Img.Trie, funcs: List<&2, Cg.Compiled>,
-  +k: List<&2, Word(8n)>, +info: U32, +smeta: U32, fn: Cr.Cir.Func, +ar: Nat
+  +cg: Mc.Img.Trie, +meta: Mc.Img.Trie, funcs: List<&2, Cg.Compiled>, frs: List<&2, Nat>,
+  +k: List<&2, Word(8n)>, +info: U32, +smeta: U32, fn: Cr.Cir.Func, +ar: Nat, +nf: Nat
 ) -> Cg.LoopAcc:
   match ok:
     case False{}:
-      Cg.LoopAcc{cid, bud0, seen, cg, meta, funcs}
+      Cg.LoopAcc{cid, bud0, seen, cg, meta, funcs, frs}
     case True{}:
       Cg.LoopAcc{
         U32.inc(cid),
@@ -1919,15 +2005,17 @@ def Cg.compile_def.commit(
         seen,
         Mc.Img.trie.add(cg, k, info),
         Mc.Img.trie.add(meta, k, smeta),
-        Con{Cg.Compiled{fn, ar}, funcs}}
+        Con{Cg.Compiled{fn, ar}, funcs},
+        Con{nf, frs}}
 
 def Cg.compile_def.built(
   res: Maybe<&2, Cg.Out>, +k: List<&2, Word(8n)>, +ar: Nat, +qm: U32, +smeta: U32,
-  +cid: U32, +bud: U32, +seen: Mc.Img.Trie, +cg: Mc.Img.Trie, +meta: Mc.Img.Trie, funcs: List<&2, Cg.Compiled>
+  +cid: U32, +bud: U32, +seen: Mc.Img.Trie, +cg: Mc.Img.Trie, +meta: Mc.Img.Trie, funcs: List<&2, Cg.Compiled>,
+  +frs: List<&2, Nat>
 ) -> Cg.LoopAcc:
   match res:
     case None{}:
-      Cg.LoopAcc{cid, bud, seen, cg, meta, funcs}
+      Cg.LoopAcc{cid, bud, seen, cg, meta, funcs, frs}
     case Some{Cg.Out{body, +mr, +dp, _, +ue, +ul, +hnt}}:
       +wrapped = Cg.wrap_body(ar, ul, body)
       +bud1 = Cg.spend.stmt(wrapped, Cg.spend.nat(15n, bud))
@@ -1935,12 +2023,15 @@ def Cg.compile_def.built(
         wrapped,
         [Mc.M.g(Cg.r.st(ar)), Mc.M.g(Cg.r.res(ar))], [0, 0]}
       +info = Cg.pack_info(cid, ar, qm, dp, Bool.not(ue), hnt)
-      Cg.compile_def.commit(U32.is_ne(bud1, 0) && Nat.is_le(Cg.nat_max(mr, Cg.r.first(ar)), 64n), cid, bud, bud1, seen, cg, meta, funcs, k, info, smeta, fn, ar)
+      +nf = Cg.frames.def(wrapped, frs, Nat.sub(U32.to_nat(cid), 1n))
+      Cg.compile_def.commit(U32.is_ne(bud1, 0) && Nat.is_le(Cg.nat_max(mr, Cg.r.first(ar)), 64n) && Nat.is_le(nf, Cg.frames()),
+        cid, bud, bud1, seen, cg, meta, funcs, frs, k, info, smeta, fn, ar, nf)
 
 def Cg.compile_def.sig(
   sr: Cg.SigRes, +k: List<&2, Word(8n)>, +v: Bk.Term, +at: U32,
   +ids: Mc.Img.Trie, +refs: Mc.Img.Trie, +rc: Mc.Img.Trie, +consts: Mc.Img.Trie,
-  +cid: U32, +bud: U32, +seen: Mc.Img.Trie, +cg: Mc.Img.Trie, +meta: Mc.Img.Trie, funcs: List<&2, Cg.Compiled>
+  +cid: U32, +bud: U32, +seen: Mc.Img.Trie, +cg: Mc.Img.Trie, +meta: Mc.Img.Trie, funcs: List<&2, Cg.Compiled>,
+  frs: List<&2, Nat>
 ) -> Cg.LoopAcc:
   match sr:
     case Cg.SigRes.ok{+ar, +qm}:
@@ -1948,33 +2039,34 @@ def Cg.compile_def.sig(
       +ctx : Cg.Ctx = Cg.Ctx{k, at, smeta, ar, qm, ids, refs, rc, meta, consts, cg}
       Cg.compile_def.built(
         Cg.tres.out(Cg.tree(128n, ctx, Nil{}, Nil{}, Nil{}, 0n, Cg.r.first(ar), Cg.TTask.tree{v})),
-        k, ar, qm, smeta, cid, bud, seen, cg, meta, funcs)
+        k, ar, qm, smeta, cid, bud, seen, cg, meta, funcs, frs)
     case _:
-      Cg.LoopAcc{cid, bud, seen, cg, meta, funcs}
+      Cg.LoopAcc{cid, bud, seen, cg, meta, funcs, frs}
 
 def Cg.compile_def.if(
   ok: Bool, +k: List<&2, Word(8n)>, +v: Bk.Term, +at: U32,
   +ids: Mc.Img.Trie, +refs: Mc.Img.Trie, +rc: Mc.Img.Trie, +consts: Mc.Img.Trie,
-  +cid: U32, +bud: U32, +seen: Mc.Img.Trie, +cg: Mc.Img.Trie, +meta: Mc.Img.Trie, funcs: List<&2, Cg.Compiled>
+  +cid: U32, +bud: U32, +seen: Mc.Img.Trie, +cg: Mc.Img.Trie, +meta: Mc.Img.Trie, funcs: List<&2, Cg.Compiled>,
+  frs: List<&2, Nat>
 ) -> Cg.LoopAcc:
   match ok:
     case False{}:
-      Cg.LoopAcc{cid, bud, seen, cg, meta, funcs}
+      Cg.LoopAcc{cid, bud, seen, cg, meta, funcs, frs}
     case True{}:
-      Cg.compile_def.sig(Cg.sig.go(v, 0n, 0n, 0), k, v, at, ids, refs, rc, consts, cid, bud, seen, cg, meta, funcs)
+      Cg.compile_def.sig(Cg.sig.go(v, 0n, 0n, 0), k, v, at, ids, refs, rc, consts, cid, bud, seen, cg, meta, funcs, frs)
 
 def Cg.compile_def(
   +k: List<&2, Word(8n)>, +v: Bk.Term, +at: U32, +sz: U32,
   +ids: Mc.Img.Trie, +refs: Mc.Img.Trie, +rc: Mc.Img.Trie, +consts: Mc.Img.Trie, acc: Cg.LoopAcc
 ) -> Cg.LoopAcc:
   match acc:
-    case Cg.LoopAcc{+cid, +bud, +seen, +cg, +meta, funcs}:
+    case Cg.LoopAcc{+cid, +bud, +seen, +cg, +meta, funcs, frs}:
       +is_dup = U32.is_ne(Mc.Img.trie.find(seen, k), 0)
       +seen1 = Mc.Img.trie.add(seen, k, 1)
       +is_prim = U32.is_ne(U32.and(Mc.Img.trie.find(meta, k), 255), 0)
       +ok_size = U32.is_le(sz, 640) && U32.is_lt(cid, 8000)
       Cg.compile_def.if(Bool.not(is_dup) && Bool.not(is_prim) && ok_size && Cg.takes_term(v),
-        k, v, at, ids, refs, rc, consts, cid, bud, seen1, cg, meta, funcs)
+        k, v, at, ids, refs, rc, consts, cid, bud, seen1, cg, meta, funcs, frs)
 
 def Cg.compile_defs(
   ds: List<&2, Bk.Def>, es: List<&2, Mc.Img.Def>,
@@ -2026,7 +2118,7 @@ def Cg.compile.done(
   ds: List<&2, Bk.Def>, es: List<&2, Mc.Img.Def>, +ids: Mc.Img.Trie, +refs: Mc.Img.Trie, res: Cg.LoopAcc
 ) -> Cg.Result:
   match res:
-    case Cg.LoopAcc{_, _, _, _, +meta, rev_fs}:
+    case Cg.LoopAcc{_, _, _, _, +meta, rev_fs, _}:
       +fs = List.reverse(&2, Cg.Compiled, rev_fs)
       +all_funcs = List.append(&2, Cr.Cir.Func, Mc.Mach.funcs.core(),
         Con{Cg.make_dispatch(fs), Cg.extract_funcs(fs)})
@@ -2042,4 +2134,4 @@ def Cg.compile(+ds: List<&2, Bk.Def>) -> Cg.Result:
   +prims = Mc.Img.prims(ds, refs)
   +consts = Cg.consts.go(ds, es, Mc.Img.Trie.none{})
   Cg.compile.done(ds, es, ids, refs,
-    Cg.compile_defs(ds, es, ids, refs, rc, consts, Cg.LoopAcc{1, 524288, Mc.Img.Trie.none{}, Mc.Img.Trie.none{}, prims, Nil{}}))
+    Cg.compile_defs(ds, es, ids, refs, rc, consts, Cg.LoopAcc{1, 524288, Mc.Img.Trie.none{}, Mc.Img.Trie.none{}, prims, Nil{}, Nil{}}))

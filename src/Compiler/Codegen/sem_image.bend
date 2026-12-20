@@ -93,7 +93,7 @@ def SI.compile.done.cells(
       Mc.Img.prefix(Mc.Img.trie.find(refs, Pg.Program.name.main()), Mc.Img.bodies(ds, es, ids, refs, SI.acc.meta(res))) :
       List<&2, Cr.Cir.Cell>}:
   match res:
-    case Cg.Cg.LoopAcc{_, _, _, _, _, _}:
+    case Cg.Cg.LoopAcc{_, _, _, _, _, _, _}:
       {==}
 
 def SI.compile.cells_eq(+ds: List<&2, Bk.Def>) ->
@@ -309,12 +309,12 @@ def si.not_ne_zero(+v: U32, +h: {U32.is_ne(v, 0) == False{} : Bool}) -> {v == 0 
 
 def SI.meta_low.commit(
   ok: Bool, +prims: Mc.Img.Trie, +ds: List<&2, Bk.Def>, +cid: U32, +bud0: U32, +bud1: U32, +seen: Mc.Img.Trie,
-  +cg: Mc.Img.Trie, +meta: Mc.Img.Trie, +funcs: List<&2, Cg.Cg.Compiled>,
-  +k: List<&2, Word(8n)>, +info: U32, +ar: Nat, +qm: U32, +fn: Cr.Cir.Func,
+  +cg: Mc.Img.Trie, +meta: Mc.Img.Trie, +funcs: List<&2, Cg.Cg.Compiled>, +frs: List<&2, Nat>,
+  +k: List<&2, Word(8n)>, +info: U32, +ar: Nat, +nf: Nat, +qm: U32, +fn: Cr.Cir.Func,
   +hm: SI.MetaLow(prims, meta),
   +hprim: {U32.and(Mc.Img.trie.find(meta, k), 255) == 0 : U32},
   +hv0: {U32.and(Cg.Cg.pack_meta(cid, ar, qm), 255) == 0 : U32}
-) -> SI.MetaLow(prims, SI.acc.meta(Cg.Cg.compile_def.commit(ok, cid, bud0, bud1, seen, cg, meta, funcs, k, info, Cg.Cg.pack_meta(cid, ar, qm), fn, ar))):
+) -> SI.MetaLow(prims, SI.acc.meta(Cg.Cg.compile_def.commit(ok, cid, bud0, bud1, seen, cg, meta, funcs, frs, k, info, Cg.Cg.pack_meta(cid, ar, qm), fn, ar, nf))):
   match ok:
     case False{}:
       hm
@@ -323,10 +323,10 @@ def SI.meta_low.commit(
 
 def SI.meta_low.built(
   res: Maybe<&2, Cg.Cg.Out>, +prims: Mc.Img.Trie, +ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +ar: Nat, +qm: U32,
-  +cid: U32, +bud: U32, +seen: Mc.Img.Trie, +cg: Mc.Img.Trie, +meta: Mc.Img.Trie, +funcs: List<&2, Cg.Cg.Compiled>,
+  +cid: U32, +bud: U32, +seen: Mc.Img.Trie, +cg: Mc.Img.Trie, +meta: Mc.Img.Trie, +funcs: List<&2, Cg.Cg.Compiled>, +frs: List<&2, Nat>,
   +hm: SI.MetaLow(prims, meta),
   +hprim: {U32.and(Mc.Img.trie.find(meta, k), 255) == 0 : U32}
-) -> SI.MetaLow(prims, SI.acc.meta(Cg.Cg.compile_def.built(res, k, ar, qm, Cg.Cg.pack_meta(cid, ar, qm), cid, bud, seen, cg, meta, funcs))):
+) -> SI.MetaLow(prims, SI.acc.meta(Cg.Cg.compile_def.built(res, k, ar, qm, Cg.Cg.pack_meta(cid, ar, qm), cid, bud, seen, cg, meta, funcs, frs))):
   match res:
     case None{}:
       hm
@@ -336,23 +336,24 @@ def SI.meta_low.built(
       +fn : Cr.Cir.Func = Cr.Cir.Func{ar, Cg.Cg.nat_max(mr, Cg.Cg.r.first(ar)),
         wrapped, [Mc.M.g(Cg.Cg.r.st(ar)), Mc.M.g(Cg.Cg.r.res(ar))], [0, 0]}
       +info = Cg.Cg.pack_info(cid, ar, qm, dp, Bool.not(ue), hnt)
-      SI.meta_low.commit(U32.is_ne(bud1, 0) && Nat.is_le(Cg.Cg.nat_max(mr, Cg.Cg.r.first(ar)), 64n), prims, ds, cid, bud, bud1, seen, cg, meta, funcs, k, info, ar, qm, fn, hm, hprim,
+      +nf = Cg.Cg.frames.def(wrapped, frs, Nat.sub(U32.to_nat(cid), 1n))
+      SI.meta_low.commit(U32.is_ne(bud1, 0) && Nat.is_le(Cg.Cg.nat_max(mr, Cg.Cg.r.first(ar)), 64n) && Nat.is_le(nf, Cg.Cg.frames()), prims, ds, cid, bud, bud1, seen, cg, meta, funcs, frs, k, info, ar, nf, qm, fn, hm, hprim,
         si.pack_meta.lo_zero(cid, ar, qm))
 
 def SI.meta_low.sig(
   sr: Cg.Cg.SigRes, +prims: Mc.Img.Trie, +ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +v: Bk.Term, +at: U32,
   +ids: Mc.Img.Trie, +refs: Mc.Img.Trie, +rc: Mc.Img.Trie, +consts: Mc.Img.Trie,
-  +cid: U32, +bud: U32, +seen: Mc.Img.Trie, +cg: Mc.Img.Trie, +meta: Mc.Img.Trie, +funcs: List<&2, Cg.Cg.Compiled>,
+  +cid: U32, +bud: U32, +seen: Mc.Img.Trie, +cg: Mc.Img.Trie, +meta: Mc.Img.Trie, +funcs: List<&2, Cg.Cg.Compiled>, +frs: List<&2, Nat>,
   +hm: SI.MetaLow(prims, meta),
   +hprim: {U32.and(Mc.Img.trie.find(meta, k), 255) == 0 : U32}
-) -> SI.MetaLow(prims, SI.acc.meta(Cg.Cg.compile_def.sig(sr, k, v, at, ids, refs, rc, consts, cid, bud, seen, cg, meta, funcs))):
+) -> SI.MetaLow(prims, SI.acc.meta(Cg.Cg.compile_def.sig(sr, k, v, at, ids, refs, rc, consts, cid, bud, seen, cg, meta, funcs, frs))):
   match sr:
     case Cg.Cg.SigRes.ok{+ar, +qm}:
       +smeta = Cg.Cg.pack_meta(cid, ar, qm)
       +ctx : Cg.Cg.Ctx = Cg.Cg.Ctx{k, at, smeta, ar, qm, ids, refs, rc, meta, consts, cg}
       SI.meta_low.built(
         Cg.Cg.tres.out(Cg.Cg.tree(128n, ctx, Nil{}, Nil{}, Nil{}, 0n, Cg.Cg.r.first(ar), Cg.Cg.TTask.tree{v})),
-        prims, ds, k, ar, qm, cid, bud, seen, cg, meta, funcs, hm, hprim)
+        prims, ds, k, ar, qm, cid, bud, seen, cg, meta, funcs, frs, hm, hprim)
     case Cg.Cg.SigRes.bad{}:
       hm
     case Cg.Cg.SigRes.any{}:
@@ -361,15 +362,15 @@ def SI.meta_low.sig(
 def SI.meta_low.if(
   ok: Bool, +prims: Mc.Img.Trie, +ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +v: Bk.Term, +at: U32,
   +ids: Mc.Img.Trie, +refs: Mc.Img.Trie, +rc: Mc.Img.Trie, +consts: Mc.Img.Trie,
-  +cid: U32, +bud: U32, +seen: Mc.Img.Trie, +cg: Mc.Img.Trie, +meta: Mc.Img.Trie, +funcs: List<&2, Cg.Cg.Compiled>,
+  +cid: U32, +bud: U32, +seen: Mc.Img.Trie, +cg: Mc.Img.Trie, +meta: Mc.Img.Trie, +funcs: List<&2, Cg.Cg.Compiled>, +frs: List<&2, Nat>,
   +hm: SI.MetaLow(prims, meta),
   hprim: @+hok:{ok == True{} : Bool} -> {U32.and(Mc.Img.trie.find(meta, k), 255) == 0 : U32}
-) -> SI.MetaLow(prims, SI.acc.meta(Cg.Cg.compile_def.if(ok, k, v, at, ids, refs, rc, consts, cid, bud, seen, cg, meta, funcs))):
+) -> SI.MetaLow(prims, SI.acc.meta(Cg.Cg.compile_def.if(ok, k, v, at, ids, refs, rc, consts, cid, bud, seen, cg, meta, funcs, frs))):
   match ok:
     case False{}:
       hm
     case True{}:
-      SI.meta_low.sig(Cg.Cg.sig.go(v, 0n, 0n, 0), prims, ds, k, v, at, ids, refs, rc, consts, cid, bud, seen, cg, meta, funcs,
+      SI.meta_low.sig(Cg.Cg.sig.go(v, 0n, 0n, 0), prims, ds, k, v, at, ids, refs, rc, consts, cid, bud, seen, cg, meta, funcs, frs,
         hm, hprim({==}))
 
 def SI.meta_low.step(
@@ -378,14 +379,14 @@ def SI.meta_low.step(
   +hm: SI.MetaLow(prims, SI.acc.meta(acc))
 ) -> SI.MetaLow(prims, SI.acc.meta(Cg.Cg.compile_def(k, v, at, sz, ids, refs, rc, consts, acc))):
   match acc:
-    case Cg.Cg.LoopAcc{+cid, +bud, +seen, +cg, +meta, +funcs}:
+    case Cg.Cg.LoopAcc{+cid, +bud, +seen, +cg, +meta, +funcs, +frs}:
       +is_dup = U32.is_ne(Mc.Img.trie.find(seen, k), 0)
       +seen1 = Mc.Img.trie.add(seen, k, 1)
       +is_prim = U32.is_ne(U32.and(Mc.Img.trie.find(meta, k), 255), 0)
       +ok_size = U32.is_le(sz, 640) && U32.is_lt(cid, 8000)
       +takes = Cg.Cg.takes_term(v)
       +ok = Bool.not(is_dup) && Bool.not(is_prim) && ok_size && takes
-      SI.meta_low.if(ok, prims, ds, k, v, at, ids, refs, rc, consts, cid, bud, seen1, cg, meta, funcs, hm,
+      SI.meta_low.if(ok, prims, ds, k, v, at, ids, refs, rc, consts, cid, bud, seen1, cg, meta, funcs, frs, hm,
         +hok => (
           +ht = K.bool.and_r((Bool.not(is_dup) && Bool.not(is_prim)) && ok_size, takes, hok)
           +hl = K.bool.and_l((Bool.not(is_dup) && Bool.not(is_prim)) && ok_size, takes, hok)
@@ -412,7 +413,7 @@ def SI.meta_low.defs(
 def SI.meta_low.ok(+ds: List<&2, Bk.Def>) -> SI.MetaLow(SI.prims(ds), SI.meta(ds)):
   %Equal.sym(Mc.Img.Trie, Hp.CgMeta(ds), Hp.CgMeta.acc(Hp.CgMeta.accum(ds)), Hp.CgMeta.eq(ds)) : SI.MetaLow(SI.prims(ds), _)
   SI.meta_low.defs(ds, SI.es(ds), ds, SI.prims(ds), SI.ids(ds), SI.refs(ds), SI.rc(ds), SI.consts(ds),
-    Cg.Cg.LoopAcc{1, 524288, Mc.Img.Trie.none{}, Mc.Img.Trie.none{}, SI.prims(ds), Nil{}},
+    Cg.Cg.LoopAcc{1, 524288, Mc.Img.Trie.none{}, Mc.Img.Trie.none{}, SI.prims(ds), Nil{}, Nil{}},
     (%Equal.sym(Mc.Img.Trie, Hp.CgMeta.prims(ds), Mc.Img.prims(ds, Hp.CgMeta.refs(ds)), Hp.CgMeta.prims.eq(ds)) :
       SI.MetaLow(_, _); SI.meta_low.init(ds, Hp.CgMeta.refs(ds))))
 

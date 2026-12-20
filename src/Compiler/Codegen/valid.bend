@@ -402,7 +402,7 @@ def get.all_fs_at(
 
 def acc.funcs(a: C.Cg.LoopAcc) -> List<&2, C.Cg.Compiled>:
   match a:
-    case C.Cg.LoopAcc{_, _, _, _, _, fs}:
+    case C.Cg.LoopAcc{_, _, _, _, _, fs, frs}:
       fs
 
 def IsSuffix(sub: List<&2, C.Cg.Compiled>, full: List<&2, C.Cg.Compiled>) -> Data:
@@ -436,9 +436,9 @@ def suffix.cons(
 
 def compile_def.commit.suffix(
   ok: Bool, +cid: U32, +bud0: U32, +bud1: U32, +seen: Mc.Img.Trie,
-  +cg: Mc.Img.Trie, +meta: Mc.Img.Trie, +funcs: List<&2, C.Cg.Compiled>,
+  +cg: Mc.Img.Trie, +meta: Mc.Img.Trie, +funcs: List<&2, C.Cg.Compiled>, +frs: List<&2, Nat>,
   +k: List<&2, Word(8n)>, +info: U32, +smeta: U32, +fn: Cr.Cir.Func, +ar: Nat
-) -> IsSuffix(funcs, acc.funcs(C.Cg.compile_def.commit(ok, cid, bud0, bud1, seen, cg, meta, funcs, k, info, smeta, fn, ar))):
+, +nf: Nat) -> IsSuffix(funcs, acc.funcs(C.Cg.compile_def.commit(ok, cid, bud0, bud1, seen, cg, meta, funcs, frs, k, info, smeta, fn, ar, nf))):
   match ok:
     case False{}:
       suffix.refl(funcs)
@@ -448,7 +448,7 @@ def compile_def.commit.suffix(
 def compile_def.built.suffix(
   res: Maybe<&2, C.Cg.Out>, +k: List<&2, Word(8n)>, +ar: Nat, +qm: U32, +smeta: U32,
   +cid: U32, +bud: U32, +seen: Mc.Img.Trie, +cg: Mc.Img.Trie, +meta: Mc.Img.Trie, +funcs: List<&2, C.Cg.Compiled>
-) -> IsSuffix(funcs, acc.funcs(C.Cg.compile_def.built(res, k, ar, qm, smeta, cid, bud, seen, cg, meta, funcs))):
+, +frs: List<&2, Nat>) -> IsSuffix(funcs, acc.funcs(C.Cg.compile_def.built(res, k, ar, qm, smeta, cid, bud, seen, cg, meta, funcs, frs))):
   match res:
     case None{}:
       suffix.refl(funcs)
@@ -458,20 +458,21 @@ def compile_def.built.suffix(
       +fn : Cr.Cir.Func = Cr.Cir.Func{ar, C.Cg.nat_max(mr, C.Cg.r.first(ar)), wrapped,
         [Mc.M.g(C.Cg.r.st(ar)), Mc.M.g(C.Cg.r.res(ar))], [0, 0]}
       +info = C.Cg.pack_info(cid, ar, qm, dp, Bool.not(ue), hnt)
-      compile_def.commit.suffix(U32.is_ne(bud1, 0) && Nat.is_le(C.Cg.nat_max(mr, C.Cg.r.first(ar)), 64n), cid, bud, bud1, seen, cg, meta, funcs, k, info, smeta, fn, ar)
+      +nf = C.Cg.frames.def(wrapped, frs, Nat.sub(U32.to_nat(cid), 1n))
+      compile_def.commit.suffix(U32.is_ne(bud1, 0) && Nat.is_le(C.Cg.nat_max(mr, C.Cg.r.first(ar)), 64n) && Nat.is_le(nf, C.Cg.frames()), cid, bud, bud1, seen, cg, meta, funcs, frs, k, info, smeta, fn, ar, nf)
 
 def compile_def.sig.suffix(
   sr: C.Cg.SigRes, +k: List<&2, Word(8n)>, +v: Bk.Term, +at: U32,
   +ids: Mc.Img.Trie, +refs: Mc.Img.Trie, +rc: Mc.Img.Trie, +consts: Mc.Img.Trie,
   +cid: U32, +bud: U32, +seen: Mc.Img.Trie, +cg: Mc.Img.Trie, +meta: Mc.Img.Trie, +funcs: List<&2, C.Cg.Compiled>
-) -> IsSuffix(funcs, acc.funcs(C.Cg.compile_def.sig(sr, k, v, at, ids, refs, rc, consts, cid, bud, seen, cg, meta, funcs))):
+, +frs: List<&2, Nat>) -> IsSuffix(funcs, acc.funcs(C.Cg.compile_def.sig(sr, k, v, at, ids, refs, rc, consts, cid, bud, seen, cg, meta, funcs, frs))):
   match sr:
     case C.Cg.SigRes.ok{+ar, +qm}:
       +smeta = C.Cg.pack_meta(cid, ar, qm)
       +ctx : C.Cg.Ctx = C.Cg.Ctx{k, at, smeta, ar, qm, ids, refs, rc, meta, consts, cg}
       compile_def.built.suffix(
         C.Cg.tres.out(C.Cg.tree(128n, ctx, Nil{}, Nil{}, Nil{}, 0n, C.Cg.r.first(ar), C.Cg.TTask.tree{v})),
-        k, ar, qm, smeta, cid, bud, seen, cg, meta, funcs)
+        k, ar, qm, smeta, cid, bud, seen, cg, meta, funcs, frs)
     case C.Cg.SigRes.bad{}:
       suffix.refl(funcs)
     case C.Cg.SigRes.any{}:
@@ -481,25 +482,25 @@ def compile_def.if.suffix(
   ok: Bool, +k: List<&2, Word(8n)>, +v: Bk.Term, +at: U32,
   +ids: Mc.Img.Trie, +refs: Mc.Img.Trie, +rc: Mc.Img.Trie, +consts: Mc.Img.Trie,
   +cid: U32, +bud: U32, +seen: Mc.Img.Trie, +cg: Mc.Img.Trie, +meta: Mc.Img.Trie, +funcs: List<&2, C.Cg.Compiled>
-) -> IsSuffix(funcs, acc.funcs(C.Cg.compile_def.if(ok, k, v, at, ids, refs, rc, consts, cid, bud, seen, cg, meta, funcs))):
+, +frs: List<&2, Nat>) -> IsSuffix(funcs, acc.funcs(C.Cg.compile_def.if(ok, k, v, at, ids, refs, rc, consts, cid, bud, seen, cg, meta, funcs, frs))):
   match ok:
     case False{}:
       suffix.refl(funcs)
     case True{}:
-      compile_def.sig.suffix(C.Cg.sig.go(v, 0n, 0n, 0), k, v, at, ids, refs, rc, consts, cid, bud, seen, cg, meta, funcs)
+      compile_def.sig.suffix(C.Cg.sig.go(v, 0n, 0n, 0), k, v, at, ids, refs, rc, consts, cid, bud, seen, cg, meta, funcs, frs)
 
 def compile_def.suffix(
   +k: List<&2, Word(8n)>, +v: Bk.Term, +at: U32, +sz: U32,
   +ids: Mc.Img.Trie, +refs: Mc.Img.Trie, +rc: Mc.Img.Trie, +consts: Mc.Img.Trie, acc: C.Cg.LoopAcc
 ) -> IsSuffix(acc.funcs(acc), acc.funcs(C.Cg.compile_def(k, v, at, sz, ids, refs, rc, consts, acc))):
   match acc:
-    case C.Cg.LoopAcc{+cid, +bud, +seen, +cg, +meta, +funcs}:
+    case C.Cg.LoopAcc{+cid, +bud, +seen, +cg, +meta, +funcs, +frs}:
       +is_dup = U32.is_ne(Mc.Img.trie.find(seen, k), 0)
       +seen1 = Mc.Img.trie.add(seen, k, 1)
       +is_prim = U32.is_ne(U32.and(Mc.Img.trie.find(meta, k), 255), 0)
       +ok_size = U32.is_le(sz, 640) && U32.is_lt(cid, 8000)
       compile_def.if.suffix(Bool.not(is_dup) && Bool.not(is_prim) && ok_size && C.Cg.takes_term(v),
-        k, v, at, ids, refs, rc, consts, cid, bud, seen1, cg, meta, funcs)
+        k, v, at, ids, refs, rc, consts, cid, bud, seen1, cg, meta, funcs, frs)
 
 def compile_defs.suffix(
   ds: List<&2, Bk.Def>, es: List<&2, Mc.Img.Def>,
@@ -730,7 +731,7 @@ def info_ok.of_slot(
 
 def AccValid(L: U32, all_fs: List<&2, Cr.Cir.Func>, acc: C.Cg.LoopAcc) -> Data:
   match acc:
-    case C.Cg.LoopAcc{cid, _, _, cg, _, rev_fs}:
+    case C.Cg.LoopAcc{cid, _, _, cg, _, rev_fs, frs}:
       Sigma<&2, &2, {U32.to_nat(cid) == 1n+List.length(&2, C.Cg.Compiled, rev_fs) : Nat}, _ =>
       Sigma<&2, &2, N.Le(U32.to_nat(cid), 1n+U32.to_nat(L)), _ =>
       Sigma<&2, &2, S.Trie.all(info => {S.Info.ok(all_fs, info) == True{} : Bool}, cg), _ =>
@@ -761,8 +762,8 @@ def compile_def.commit.valid(
   +hb: BigOk(u, T10, L, E, S16),
   +final_rev: List<&2, C.Cg.Compiled>,
   ok: Bool, +cid: U32, +bud0: U32, +bud1: U32, +seen: Mc.Img.Trie,
-  +cg: Mc.Img.Trie, +meta: Mc.Img.Trie, +funcs: List<&2, C.Cg.Compiled>,
-  +k: List<&2, Word(8n)>, +ar: Nat, +qm: U32, +dp: U32, +pv: Bool, +hnt: Bool,
+  +cg: Mc.Img.Trie, +meta: Mc.Img.Trie, +funcs: List<&2, C.Cg.Compiled>, +frs: List<&2, Nat>,
+  +k: List<&2, Word(8n)>, +ar: Nat, +nf: Nat, +qm: U32, +dp: U32, +pv: Bool, +hnt: Bool,
   +smeta: U32, +fn: Cr.Cir.Func,
   +ecid: {U32.to_nat(cid) == 1n+List.length(&2, C.Cg.Compiled, funcs) : Nat},
   +hle: N.Le(U32.to_nat(cid), 1n+U32.to_nat(L)),
@@ -776,13 +777,13 @@ def compile_def.commit.valid(
   +hfn: CompiledOk(List.append(&2, Cr.Cir.Func, Mc.Mach.funcs.core(),
     Con{C.Cg.make_dispatch(List.reverse(&2, C.Cg.Compiled, final_rev)),
         C.Cg.extract_funcs(List.reverse(&2, C.Cg.Compiled, final_rev))}), C.Cg.Compiled{fn, ar}),
-  +hsuf: IsSuffix(acc.funcs(C.Cg.compile_def.commit(ok, cid, bud0, bud1, seen, cg, meta, funcs, k,
-    C.Cg.pack_info(cid, ar, qm, dp, pv, hnt), smeta, fn, ar)), final_rev)
+  +hsuf: IsSuffix(acc.funcs(C.Cg.compile_def.commit(ok, cid, bud0, bud1, seen, cg, meta, funcs, frs, k,
+    C.Cg.pack_info(cid, ar, qm, dp, pv, hnt), smeta, fn, ar, nf)), final_rev)
 ) -> AccValid(L, List.append(&2, Cr.Cir.Func, Mc.Mach.funcs.core(),
     Con{C.Cg.make_dispatch(List.reverse(&2, C.Cg.Compiled, final_rev)),
         C.Cg.extract_funcs(List.reverse(&2, C.Cg.Compiled, final_rev))}),
-  C.Cg.compile_def.commit(ok, cid, bud0, bud1, seen, cg, meta, funcs, k,
-    C.Cg.pack_info(cid, ar, qm, dp, pv, hnt), smeta, fn, ar)):
+  C.Cg.compile_def.commit(ok, cid, bud0, bud1, seen, cg, meta, funcs, frs, k,
+    C.Cg.pack_info(cid, ar, qm, dp, pv, hnt), smeta, fn, ar, nf)):
   match ok:
     case False{}:
       (ecid, (hle, (hcg, hfs)))
@@ -816,7 +817,7 @@ def compile_def.built.valid(
   +hb: BigOk(u, T10, L, E, S16),
   +final_rev: List<&2, C.Cg.Compiled>,
   res: Maybe<&2, C.Cg.Out>, +k: List<&2, Word(8n)>, +ar: Nat, +qm: U32, +smeta: U32,
-  +cid: U32, +bud: U32, +seen: Mc.Img.Trie, +cg: Mc.Img.Trie, +meta: Mc.Img.Trie, +funcs: List<&2, C.Cg.Compiled>,
+  +cid: U32, +bud: U32, +seen: Mc.Img.Trie, +cg: Mc.Img.Trie, +meta: Mc.Img.Trie, +funcs: List<&2, C.Cg.Compiled>, +frs: List<&2, Nat>,
   +ecid: {U32.to_nat(cid) == 1n+List.length(&2, C.Cg.Compiled, funcs) : Nat},
   +hle: N.Le(U32.to_nat(cid), 1n+U32.to_nat(L)),
   +hlt: {U32.is_lt(cid, L) == True{} : Bool},
@@ -831,11 +832,11 @@ def compile_def.built.valid(
     Con{C.Cg.make_dispatch(List.reverse(&2, C.Cg.Compiled, final_rev)),
         C.Cg.extract_funcs(List.reverse(&2, C.Cg.Compiled, final_rev))}),
     C.Cg.r.first(ar), VT.tree_hi(C.Cg.r.first(ar), 128n), res),
-  +hsuf: IsSuffix(acc.funcs(C.Cg.compile_def.built(res, k, ar, qm, smeta, cid, bud, seen, cg, meta, funcs)), final_rev)
+  +hsuf: IsSuffix(acc.funcs(C.Cg.compile_def.built(res, k, ar, qm, smeta, cid, bud, seen, cg, meta, funcs, frs)), final_rev)
 ) -> AccValid(L, List.append(&2, Cr.Cir.Func, Mc.Mach.funcs.core(),
     Con{C.Cg.make_dispatch(List.reverse(&2, C.Cg.Compiled, final_rev)),
         C.Cg.extract_funcs(List.reverse(&2, C.Cg.Compiled, final_rev))}),
-  C.Cg.compile_def.built(res, k, ar, qm, smeta, cid, bud, seen, cg, meta, funcs)):
+  C.Cg.compile_def.built(res, k, ar, qm, smeta, cid, bud, seen, cg, meta, funcs, frs)):
   match res:
     case None{}:
       (ecid, (hle, (hcg, hfs)))
@@ -848,8 +849,9 @@ def compile_def.built.valid(
       +fn : Cr.Cir.Func = Cr.Cir.Func{ar, C.Cg.nat_max(mr, C.Cg.r.first(ar)), wrapped,
         [Mc.M.g(C.Cg.r.st(ar)), Mc.M.g(C.Cg.r.res(ar))], [0, 0]}
       +hfn = ok.compiled_func(all_fs, ar, ul, body, mr, h1, h4, hres)
-      compile_def.commit.valid(u, T10, L, E, S16, hb, final_rev, U32.is_ne(bud1, 0) && Nat.is_le(C.Cg.nat_max(mr, C.Cg.r.first(ar)), 64n), cid, bud, bud1, seen, cg, meta, funcs,
-        k, ar, qm, dp, Bool.not(ue), hnt, smeta, fn, ecid, hle, hlt, hcg, hfs, hfn, hsuf)
+      +nf = C.Cg.frames.def(wrapped, frs, Nat.sub(U32.to_nat(cid), 1n))
+      compile_def.commit.valid(u, T10, L, E, S16, hb, final_rev, U32.is_ne(bud1, 0) && Nat.is_le(C.Cg.nat_max(mr, C.Cg.r.first(ar)), 64n) && Nat.is_le(nf, C.Cg.frames()), cid, bud, bud1, seen, cg, meta, funcs, frs,
+        k, ar, nf, qm, dp, Bool.not(ue), hnt, smeta, fn, ecid, hle, hlt, hcg, hfs, hfn, hsuf)
 
 def compile_def.sig.valid(
   +u: Nat, +T10: U32, +L: U32, +E: U32, +S16: U32,
@@ -857,7 +859,7 @@ def compile_def.sig.valid(
   +final_rev: List<&2, C.Cg.Compiled>,
   sr: C.Cg.SigRes, +k: List<&2, Word(8n)>, +v: Bk.Term, +at: U32,
   +ids: Mc.Img.Trie, +refs: Mc.Img.Trie, +rc: Mc.Img.Trie, +consts: Mc.Img.Trie,
-  +cid: U32, +bud: U32, +seen: Mc.Img.Trie, +cg: Mc.Img.Trie, +meta: Mc.Img.Trie, +funcs: List<&2, C.Cg.Compiled>,
+  +cid: U32, +bud: U32, +seen: Mc.Img.Trie, +cg: Mc.Img.Trie, +meta: Mc.Img.Trie, +funcs: List<&2, C.Cg.Compiled>, +frs: List<&2, Nat>,
   +hsr: {S.Sig.ok(sr) == True{} : Bool},
   +ecid: {U32.to_nat(cid) == 1n+List.length(&2, C.Cg.Compiled, funcs) : Nat},
   +hle: N.Le(U32.to_nat(cid), 1n+U32.to_nat(L)),
@@ -868,11 +870,11 @@ def compile_def.sig.valid(
   +hfs: CompiledListOk(List.append(&2, Cr.Cir.Func, Mc.Mach.funcs.core(),
     Con{C.Cg.make_dispatch(List.reverse(&2, C.Cg.Compiled, final_rev)),
         C.Cg.extract_funcs(List.reverse(&2, C.Cg.Compiled, final_rev))}), funcs),
-  +hsuf: IsSuffix(acc.funcs(C.Cg.compile_def.sig(sr, k, v, at, ids, refs, rc, consts, cid, bud, seen, cg, meta, funcs)), final_rev)
+  +hsuf: IsSuffix(acc.funcs(C.Cg.compile_def.sig(sr, k, v, at, ids, refs, rc, consts, cid, bud, seen, cg, meta, funcs, frs)), final_rev)
 ) -> AccValid(L, List.append(&2, Cr.Cir.Func, Mc.Mach.funcs.core(),
     Con{C.Cg.make_dispatch(List.reverse(&2, C.Cg.Compiled, final_rev)),
         C.Cg.extract_funcs(List.reverse(&2, C.Cg.Compiled, final_rev))}),
-  C.Cg.compile_def.sig(sr, k, v, at, ids, refs, rc, consts, cid, bud, seen, cg, meta, funcs)):
+  C.Cg.compile_def.sig(sr, k, v, at, ids, refs, rc, consts, cid, bud, seen, cg, meta, funcs, frs)):
   match sr:
     case C.Cg.SigRes.bad{}:
       (ecid, (hle, (hcg, hfs)))
@@ -894,7 +896,7 @@ def compile_def.sig.valid(
         hctx, N.le_refl(7n+ar), {==}, {==}, {==}, Unit{})
       compile_def.built.valid(u, T10, L, E, S16, hb, final_rev,
         C.Cg.tres.out(C.Cg.tree(128n, ctx, Nil{}, Nil{}, Nil{}, 0n, C.Cg.r.first(ar), C.Cg.TTask.tree{v})),
-        k, ar, qm, smeta, cid, bud, seen, cg, meta, funcs, ecid, hle, hlt, h1, h4, hcg, hfs, htree, hsuf)
+        k, ar, qm, smeta, cid, bud, seen, cg, meta, funcs, frs, ecid, hle, hlt, h1, h4, hcg, hfs, htree, hsuf)
 
 def compile_def.if.valid(
   +u: Nat, +T10: U32, +L: U32, +E: U32, +S16: U32,
@@ -903,7 +905,7 @@ def compile_def.if.valid(
   b_pre: Bool, b_lt: Bool, b_post: Bool,
   +k: List<&2, Word(8n)>, +v: Bk.Term, +at: U32,
   +ids: Mc.Img.Trie, +refs: Mc.Img.Trie, +rc: Mc.Img.Trie, +consts: Mc.Img.Trie,
-  +cid: U32, +bud: U32, +seen: Mc.Img.Trie, +cg: Mc.Img.Trie, +meta: Mc.Img.Trie, +funcs: List<&2, C.Cg.Compiled>,
+  +cid: U32, +bud: U32, +seen: Mc.Img.Trie, +cg: Mc.Img.Trie, +meta: Mc.Img.Trie, +funcs: List<&2, C.Cg.Compiled>, +frs: List<&2, Nat>,
   +eblt: {U32.is_lt(cid, 8000) == b_lt : Bool},
   +ecid: {U32.to_nat(cid) == 1n+List.length(&2, C.Cg.Compiled, funcs) : Nat},
   +hle: N.Le(U32.to_nat(cid), 1n+U32.to_nat(L)),
@@ -913,11 +915,11 @@ def compile_def.if.valid(
   +hfs: CompiledListOk(List.append(&2, Cr.Cir.Func, Mc.Mach.funcs.core(),
     Con{C.Cg.make_dispatch(List.reverse(&2, C.Cg.Compiled, final_rev)),
         C.Cg.extract_funcs(List.reverse(&2, C.Cg.Compiled, final_rev))}), funcs),
-  +hsuf: IsSuffix(acc.funcs(C.Cg.compile_def.if(b_pre && b_lt && b_post, k, v, at, ids, refs, rc, consts, cid, bud, seen, cg, meta, funcs)), final_rev)
+  +hsuf: IsSuffix(acc.funcs(C.Cg.compile_def.if(b_pre && b_lt && b_post, k, v, at, ids, refs, rc, consts, cid, bud, seen, cg, meta, funcs, frs)), final_rev)
 ) -> AccValid(L, List.append(&2, Cr.Cir.Func, Mc.Mach.funcs.core(),
     Con{C.Cg.make_dispatch(List.reverse(&2, C.Cg.Compiled, final_rev)),
         C.Cg.extract_funcs(List.reverse(&2, C.Cg.Compiled, final_rev))}),
-  C.Cg.compile_def.if(b_pre && b_lt && b_post, k, v, at, ids, refs, rc, consts, cid, bud, seen, cg, meta, funcs)):
+  C.Cg.compile_def.if(b_pre && b_lt && b_post, k, v, at, ids, refs, rc, consts, cid, bud, seen, cg, meta, funcs, frs)):
   match b_pre b_lt b_post:
     case True{} True{} True{}:
       +eL = big_ok.eL(u, T10, L, E, S16, hb)
@@ -925,7 +927,7 @@ def compile_def.if.valid(
         %Equal.sym(U32, L, 8000, eL) : {U32.is_lt(cid, _) == True{} : Bool}
         eblt
       compile_def.sig.valid(u, T10, L, E, S16, hb, final_rev, C.Cg.sig.go(v, 0n, 0n, 0), k, v, at, ids, refs, rc, consts,
-        cid, bud, seen, cg, meta, funcs, P.sig.ok(v), ecid, hle, hltL, hcg, hfs, hsuf)
+        cid, bud, seen, cg, meta, funcs, frs, P.sig.ok(v), ecid, hle, hltL, hcg, hfs, hsuf)
     case False{} _ _:
       (ecid, (hle, (hcg, hfs)))
     case True{} False{} _:
@@ -948,7 +950,7 @@ def compile_def.valid(
         C.Cg.extract_funcs(List.reverse(&2, C.Cg.Compiled, final_rev))}),
   C.Cg.compile_def(k, v, at, sz, ids, refs, rc, consts, acc)):
   match acc:
-    case C.Cg.LoopAcc{+cid, +bud, +seen, +cg, +meta, +funcs}:
+    case C.Cg.LoopAcc{+cid, +bud, +seen, +cg, +meta, +funcs, +frs}:
       (+ecid, (+hle, (+hcg, +hfs))) = hacc
       +is_dup = U32.is_ne(Mc.Img.trie.find(seen, k), 0)
       +seen1 = Mc.Img.trie.add(seen, k, 1)
@@ -962,13 +964,13 @@ def compile_def.valid(
         AccValid(L, List.append(&2, Cr.Cir.Func, Mc.Mach.funcs.core(),
           Con{C.Cg.make_dispatch(List.reverse(&2, C.Cg.Compiled, final_rev)),
               C.Cg.extract_funcs(List.reverse(&2, C.Cg.Compiled, final_rev))}),
-          C.Cg.compile_def.if(_, k, v, at, ids, refs, rc, consts, cid, bud, seen1, cg, meta, funcs))
-      +hsuf2 : IsSuffix(acc.funcs(C.Cg.compile_def.if(b_pre && b_lt && b_post, k, v, at, ids, refs, rc, consts, cid, bud, seen1, cg, meta, funcs)), final_rev) =
+          C.Cg.compile_def.if(_, k, v, at, ids, refs, rc, consts, cid, bud, seen1, cg, meta, funcs, frs))
+      +hsuf2 : IsSuffix(acc.funcs(C.Cg.compile_def.if(b_pre && b_lt && b_post, k, v, at, ids, refs, rc, consts, cid, bud, seen1, cg, meta, funcs, frs)), final_rev) =
         %e_and :
-          IsSuffix(acc.funcs(C.Cg.compile_def.if(_, k, v, at, ids, refs, rc, consts, cid, bud, seen1, cg, meta, funcs)), final_rev)
+          IsSuffix(acc.funcs(C.Cg.compile_def.if(_, k, v, at, ids, refs, rc, consts, cid, bud, seen1, cg, meta, funcs, frs)), final_rev)
         hsuf
       compile_def.if.valid(u, T10, L, E, S16, hb, final_rev, b_pre, b_lt, b_post, k, v, at, ids, refs, rc, consts,
-        cid, bud, seen1, cg, meta, funcs, {==}, ecid, hle, hcg, hfs, hsuf2)
+        cid, bud, seen1, cg, meta, funcs, frs, {==}, ecid, hle, hcg, hfs, hsuf2)
 
 def compile_defs.valid(
   +u: Nat, +T10: U32, +L: U32, +E: U32, +S16: U32,
@@ -1242,7 +1244,7 @@ def compile.done.ok(
         C.Cg.extract_funcs(List.reverse(&2, C.Cg.Compiled, acc.funcs(res)))}), res)
 ) -> CompileOk(T10, L, S.Result.funcs(C.Cg.compile.done(ds, es, ids, refs, res))):
   match res:
-    case C.Cg.LoopAcc{+cid, _, _, _, _, +rev_fs}:
+    case C.Cg.LoopAcc{+cid, _, _, _, _, +rev_fs, +frs}:
       (+ecid, (+hle, (_, +hrev))) = hacc
       +eu = big_ok.u(u, T10, L, E, S16, hb)
       +vT10 = big_ok.vT10(u, T10, L, E, S16, hb)
@@ -1309,7 +1311,7 @@ def compile.ok.sym(
   +rc = Hp.CgMeta.rc(ds)
   +prims = Hp.CgMeta.prims(ds)
   +consts = Hp.CgMeta.consts(ds)
-  +acc0 : C.Cg.LoopAcc = C.Cg.LoopAcc{1, 524288, Mc.Img.Trie.none{}, Mc.Img.Trie.none{}, prims, Nil{}}
+  +acc0 : C.Cg.LoopAcc = C.Cg.LoopAcc{1, 524288, Mc.Img.Trie.none{}, Mc.Img.Trie.none{}, prims, Nil{}, Nil{}}
   +res = C.Cg.compile_defs(ds, es, ids, refs, rc, consts, acc0)
   +eacc : {res == Hp.CgMeta.accum(ds) : C.Cg.LoopAcc} = {==}
   +h0 : AccValid(L, List.append(&2, Cr.Cir.Func, Mc.Mach.funcs.core(),

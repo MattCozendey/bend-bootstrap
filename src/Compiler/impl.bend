@@ -53,9 +53,8 @@ def Compiler.compile(+p: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
 # -----
 
 # the most frames that the call stack of a compiled program's run holds
-# (Wasm.grants.call): the host's invocation of run; the machine's dispatch of
-# compiled defs (Machine, Fn.cg_dispatch); a chain of 11 compiled defs, as
-# Codegen calls a def directly only when its depth is below 10; and dec,
-# free_cascade and the release of a cell, below the last def of the chain
+# (Wasm.grants.call): the host's invocation of run, the machine's dispatch of
+# compiled defs (Machine, Fn.cg_dispatch), and the frames of a compiled def
+# (Cg.frames)
 def Compiler.depth() -> Nat:
-  16n
+  2n+Cg.Cg.frames()

@@ -438,7 +438,7 @@ def compile.done.cells_len(
 ) -> {List.length(&2, Cr.Cir.Cell, S.Result.cells(C.Cg.compile.done(ds, es, ids, refs, res))) ==
       List.length(&2, Cr.Cir.Cell, Mc.Img.prefix(Mc.Img.trie.find(refs, Pg.Program.name.main()), Mc.Img.bodies(ds, es, ids, refs, prims))) : Nat}:
   match res:
-    case C.Cg.LoopAcc{_, _, _, _, +meta, _}:
+    case C.Cg.LoopAcc{_, _, _, _, +meta, _, +frs}:
       +hb = img.bodies.go.len_eq(
         List.reverse(&2, Bk.Def, ds), List.reverse(&2, Mc.Img.Def, es), ids, refs, meta, prims, Nil{}, Nil{}, {==})
       img.prefix.len_eq(Mc.Img.trie.find(refs, Pg.Program.name.main()),

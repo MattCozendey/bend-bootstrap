@@ -750,7 +750,7 @@ def CgMeta.consts(+ds: List<&2, Bk.Def>) -> Mc.Img.Trie:
 
 def CgMeta.accum(+ds: List<&2, Bk.Def>) -> Cg.Cg.LoopAcc:
   Cg.Cg.compile_defs(ds, CgMeta.es(ds), CgMeta.ids(ds), CgMeta.refs(ds), CgMeta.rc(ds), CgMeta.consts(ds),
-    Cg.Cg.LoopAcc{1, 524288, Mc.Img.Trie.none{}, Mc.Img.Trie.none{}, CgMeta.prims(ds), Nil{}})
+    Cg.Cg.LoopAcc{1, 524288, Mc.Img.Trie.none{}, Mc.Img.Trie.none{}, CgMeta.prims(ds), Nil{}, Nil{}})
 
 # CgMeta's projections unfolded once: each RHS is the def's body as written, so
 # the kernel checks it in one step; the bridges below rewrite by them one at a time
@@ -774,27 +774,27 @@ def CgMeta.compile.eq(+ds: List<&2, Bk.Def>) ->
   %Equal.sym(Mc.Img.Trie, CgMeta.ids(ds), Mc.Img.ids(Mc.Img.known(Mc.Img.names.defs(ds)), 0, Mc.Img.Trie.none{}), CgMeta.ids.eq(ds)) :
     {Cg.Cg.compile(ds) == Cg.Cg.compile.done(ds, CgMeta.es(ds), _, CgMeta.refs(ds),
         Cg.Cg.compile_defs(ds, CgMeta.es(ds), _, CgMeta.refs(ds), CgMeta.rc(ds), CgMeta.consts(ds),
-          Cg.Cg.LoopAcc{1, 524288, Mc.Img.Trie.none{}, Mc.Img.Trie.none{}, CgMeta.prims(ds), Nil{}})) : Cg.Cg.Result}
+          Cg.Cg.LoopAcc{1, 524288, Mc.Img.Trie.none{}, Mc.Img.Trie.none{}, CgMeta.prims(ds), Nil{}, Nil{}})) : Cg.Cg.Result}
   %Equal.sym(Mc.Img.Trie, CgMeta.prims(ds), Mc.Img.prims(ds, CgMeta.refs(ds)), CgMeta.prims.eq(ds)) :
     {Cg.Cg.compile(ds) == Cg.Cg.compile.done(ds, CgMeta.es(ds), Mc.Img.ids(Mc.Img.known(Mc.Img.names.defs(ds)), 0, Mc.Img.Trie.none{}), CgMeta.refs(ds),
         Cg.Cg.compile_defs(ds, CgMeta.es(ds), Mc.Img.ids(Mc.Img.known(Mc.Img.names.defs(ds)), 0, Mc.Img.Trie.none{}), CgMeta.refs(ds), CgMeta.rc(ds), CgMeta.consts(ds),
-          Cg.Cg.LoopAcc{1, 524288, Mc.Img.Trie.none{}, Mc.Img.Trie.none{}, _, Nil{}})) : Cg.Cg.Result}
+          Cg.Cg.LoopAcc{1, 524288, Mc.Img.Trie.none{}, Mc.Img.Trie.none{}, _, Nil{}, Nil{}})) : Cg.Cg.Result}
   %Equal.sym(Mc.Img.Trie, CgMeta.rc(ds), Cg.Cg.ref_scan.defs(ds, CgMeta.es(ds), Mc.Img.Trie.none{}), CgMeta.rc.eq(ds)) :
     {Cg.Cg.compile(ds) == Cg.Cg.compile.done(ds, CgMeta.es(ds), Mc.Img.ids(Mc.Img.known(Mc.Img.names.defs(ds)), 0, Mc.Img.Trie.none{}), CgMeta.refs(ds),
         Cg.Cg.compile_defs(ds, CgMeta.es(ds), Mc.Img.ids(Mc.Img.known(Mc.Img.names.defs(ds)), 0, Mc.Img.Trie.none{}), CgMeta.refs(ds), _, CgMeta.consts(ds),
-          Cg.Cg.LoopAcc{1, 524288, Mc.Img.Trie.none{}, Mc.Img.Trie.none{}, Mc.Img.prims(ds, CgMeta.refs(ds)), Nil{}})) : Cg.Cg.Result}
+          Cg.Cg.LoopAcc{1, 524288, Mc.Img.Trie.none{}, Mc.Img.Trie.none{}, Mc.Img.prims(ds, CgMeta.refs(ds)), Nil{}, Nil{}})) : Cg.Cg.Result}
   %Equal.sym(Mc.Img.Trie, CgMeta.consts(ds), Cg.Cg.consts.go(ds, CgMeta.es(ds), Mc.Img.Trie.none{}), CgMeta.consts.eq(ds)) :
     {Cg.Cg.compile(ds) == Cg.Cg.compile.done(ds, CgMeta.es(ds), Mc.Img.ids(Mc.Img.known(Mc.Img.names.defs(ds)), 0, Mc.Img.Trie.none{}), CgMeta.refs(ds),
         Cg.Cg.compile_defs(ds, CgMeta.es(ds), Mc.Img.ids(Mc.Img.known(Mc.Img.names.defs(ds)), 0, Mc.Img.Trie.none{}), CgMeta.refs(ds), Cg.Cg.ref_scan.defs(ds, CgMeta.es(ds), Mc.Img.Trie.none{}), _,
-          Cg.Cg.LoopAcc{1, 524288, Mc.Img.Trie.none{}, Mc.Img.Trie.none{}, Mc.Img.prims(ds, CgMeta.refs(ds)), Nil{}})) : Cg.Cg.Result}
+          Cg.Cg.LoopAcc{1, 524288, Mc.Img.Trie.none{}, Mc.Img.Trie.none{}, Mc.Img.prims(ds, CgMeta.refs(ds)), Nil{}, Nil{}})) : Cg.Cg.Result}
   %Equal.sym(Mc.Img.Trie, CgMeta.refs(ds), Mc.Img.refs(CgMeta.es(ds), Mc.Img.Trie.none{}), CgMeta.refs.eq(ds)) :
     {Cg.Cg.compile(ds) == Cg.Cg.compile.done(ds, CgMeta.es(ds), Mc.Img.ids(Mc.Img.known(Mc.Img.names.defs(ds)), 0, Mc.Img.Trie.none{}), _,
         Cg.Cg.compile_defs(ds, CgMeta.es(ds), Mc.Img.ids(Mc.Img.known(Mc.Img.names.defs(ds)), 0, Mc.Img.Trie.none{}), _, Cg.Cg.ref_scan.defs(ds, CgMeta.es(ds), Mc.Img.Trie.none{}), Cg.Cg.consts.go(ds, CgMeta.es(ds), Mc.Img.Trie.none{}),
-          Cg.Cg.LoopAcc{1, 524288, Mc.Img.Trie.none{}, Mc.Img.Trie.none{}, Mc.Img.prims(ds, _), Nil{}})) : Cg.Cg.Result}
+          Cg.Cg.LoopAcc{1, 524288, Mc.Img.Trie.none{}, Mc.Img.Trie.none{}, Mc.Img.prims(ds, _), Nil{}, Nil{}})) : Cg.Cg.Result}
   %Equal.sym(List<&2, Mc.Img.Def>, CgMeta.es(ds), Mc.Img.defs(ds, Mc.I.book()), CgMeta.es.eq(ds)) :
     {Cg.Cg.compile(ds) == Cg.Cg.compile.done(ds, _, Mc.Img.ids(Mc.Img.known(Mc.Img.names.defs(ds)), 0, Mc.Img.Trie.none{}), Mc.Img.refs(_, Mc.Img.Trie.none{}),
         Cg.Cg.compile_defs(ds, _, Mc.Img.ids(Mc.Img.known(Mc.Img.names.defs(ds)), 0, Mc.Img.Trie.none{}), Mc.Img.refs(_, Mc.Img.Trie.none{}), Cg.Cg.ref_scan.defs(ds, _, Mc.Img.Trie.none{}), Cg.Cg.consts.go(ds, _, Mc.Img.Trie.none{}),
-          Cg.Cg.LoopAcc{1, 524288, Mc.Img.Trie.none{}, Mc.Img.Trie.none{}, Mc.Img.prims(ds, Mc.Img.refs(_, Mc.Img.Trie.none{})), Nil{}})) : Cg.Cg.Result}
+          Cg.Cg.LoopAcc{1, 524288, Mc.Img.Trie.none{}, Mc.Img.Trie.none{}, Mc.Img.prims(ds, Mc.Img.refs(_, Mc.Img.Trie.none{})), Nil{}, Nil{}})) : Cg.Cg.Result}
   {==}
 
 # Mc.Img.cells as the CgMeta wrappers write it (as CgMeta.compile.eq)
@@ -817,7 +817,7 @@ def CgMeta.cells.eq(+ds: List<&2, Bk.Def>) ->
 
 def CgMeta.acc(a: Cg.Cg.LoopAcc) -> Mc.Img.Trie:
   match a:
-    case Cg.Cg.LoopAcc{_, _, _, _, meta, _}:
+    case Cg.Cg.LoopAcc{_, _, _, _, meta, _, frs}:
       meta
 
 # On an abstract book it stops at Cg.compile_defs, whose arguments are the

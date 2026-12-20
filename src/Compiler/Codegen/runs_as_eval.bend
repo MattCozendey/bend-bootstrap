@@ -1662,7 +1662,7 @@ def cg.funcs.done(
       R.Funcs(Con{Cg.Cg.make_dispatch(List.reverse(&2, Cg.Cg.Compiled, SL.sl.acc.funcs(acc))),
         Cg.Cg.extract_funcs(List.reverse(&2, Cg.Cg.Compiled, SL.sl.acc.funcs(acc)))}) : List<&2, Cr.Cir.Func>}:
   match acc:
-    case Cg.Cg.LoopAcc{_, _, _, _, _, _}:
+    case Cg.Cg.LoopAcc{_, _, _, _, _, _, _}:
       {==}
 
 def cg.funcs.eq(+ds: List<&2, Bk.Def>) -> {CgFuncs(ds) == R.Funcs(CgExtra(ds)) : List<&2, Cr.Cir.Func>}:

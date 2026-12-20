@@ -610,7 +610,7 @@ def make_dispatch.nf.le(+fs: List<&2, C.Cg.Compiled>) ->
 
 def AccSize(+L: U32, +D19: Nat, acc: C.Cg.LoopAcc) -> Data:
   match acc:
-    case C.Cg.LoopAcc{+cid, +bud, _, _, _, +rev_fs}:
+    case C.Cg.LoopAcc{+cid, +bud, _, _, _, +rev_fs, +frs}:
       Sigma<&2, &2,
         N.Le(Nat.add(CS.NFs(C.Cg.extract_funcs(rev_fs)), Nat.add(Nat.mul(List.length(&2, C.Cg.Compiled, rev_fs), 12n), U32.to_nat(bud))), D19), _ =>
       Sigma<&2, &2, CS.OomsOk(C.Cg.extract_funcs(rev_fs)), _ =>
@@ -648,21 +648,23 @@ def rearrange_commit(+S: Nat, +M: Nat, +W: Nat, +b1: Nat, +b0: Nat,
 def compile_def.commit.size(
   +L: U32, +D19: Nat,
   ok: Bool, +cid: U32, +bud0: U32, +bud1: U32, +seen: Mc.Img.Trie,
-  +cg: Mc.Img.Trie, +meta: Mc.Img.Trie, +funcs: List<&2, C.Cg.Compiled>,
-  +k: List<&2, Word(8n)>, +info: U32, +smeta: U32, +wrapped: Cr.Cir.Stmt, +regs: Nat, +ar: Nat,
-  hok: {ok == U32.is_ne(bud1, 0) && Nat.is_le(regs, 64n) : Bool},
+  +cg: Mc.Img.Trie, +meta: Mc.Img.Trie, +funcs: List<&2, C.Cg.Compiled>, +frs: List<&2, Nat>,
+  +k: List<&2, Word(8n)>, +info: U32, +smeta: U32, +wrapped: Cr.Cir.Stmt, +regs: Nat, +ar: Nat, +nf: Nat,
+  hok: {ok == U32.is_ne(bud1, 0) && Nat.is_le(regs, 64n) && Nat.is_le(nf, C.Cg.frames()) : Bool},
   +ebud: {bud1 == C.Cg.spend.stmt(wrapped, C.Cg.spend.nat(15n, bud0)) : U32},
   +hcid: {U32.is_lt(cid, L) == True{} : Bool},
-  hacc: AccSize(L, D19, C.Cg.LoopAcc{cid, bud0, seen, cg, meta, funcs})
-) -> AccSize(L, D19, C.Cg.compile_def.commit(ok, cid, bud0, bud1, seen, cg, meta, funcs, k, info, smeta,
-       Cr.Cir.Func{ar, regs, wrapped, [Mc.M.g(C.Cg.r.st(ar)), Mc.M.g(C.Cg.r.res(ar))], [0, 0]}, ar)):
+  hacc: AccSize(L, D19, C.Cg.LoopAcc{cid, bud0, seen, cg, meta, funcs, frs})
+) -> AccSize(L, D19, C.Cg.compile_def.commit(ok, cid, bud0, bud1, seen, cg, meta, funcs, frs, k, info, smeta,
+       Cr.Cir.Func{ar, regs, wrapped, [Mc.M.g(C.Cg.r.st(ar)), Mc.M.g(C.Cg.r.res(ar))], [0, 0]}, ar, nf)):
   match ok:
     case False{}:
       hacc
     case True{}:
       (hsz, (hoom, (ecid, hcid_le))) = hacc
       +hne : {U32.is_ne(bud1, 0) == True{} : Bool} =
-        P.and.l(U32.is_ne(bud1, 0), Nat.is_le(regs, 64n), Equal.sym(Bool, True{}, U32.is_ne(bud1, 0) && Nat.is_le(regs, 64n), hok))
+        P.and.l(U32.is_ne(bud1, 0), Nat.is_le(regs, 64n),
+          P.and.l(U32.is_ne(bud1, 0) && Nat.is_le(regs, 64n), Nat.is_le(nf, C.Cg.frames()),
+            Equal.sym(Bool, True{}, U32.is_ne(bud1, 0) && Nat.is_le(regs, 64n) && Nat.is_le(nf, C.Cg.frames()), hok)))
       +hz1 : {U32.is_zero(bud1) == False{} : Bool} = u32.ne_zero_not_zero.of(bud1, U32.is_zero(bud1), {==}, hne)
       +hz_w : {U32.is_zero(C.Cg.spend.stmt(wrapped, C.Cg.spend.nat(15n, bud0))) == False{} : Bool} =
         %ebud : {U32.is_zero(_) == False{} : Bool}
@@ -700,9 +702,10 @@ def compile_def.built.size(
   +L: U32, +D19: Nat,
   res: Maybe<&2, C.Cg.Out>, +k: List<&2, Word(8n)>, +ar: Nat, +qm: U32, +smeta: U32,
   +cid: U32, +bud: U32, +seen: Mc.Img.Trie, +cg: Mc.Img.Trie, +meta: Mc.Img.Trie, +funcs: List<&2, C.Cg.Compiled>,
+  +frs: List<&2, Nat>,
   hcid: {U32.is_lt(cid, L) == True{} : Bool},
-  hacc: AccSize(L, D19, C.Cg.LoopAcc{cid, bud, seen, cg, meta, funcs})
-) -> AccSize(L, D19, C.Cg.compile_def.built(res, k, ar, qm, smeta, cid, bud, seen, cg, meta, funcs)):
+  hacc: AccSize(L, D19, C.Cg.LoopAcc{cid, bud, seen, cg, meta, funcs, frs})
+) -> AccSize(L, D19, C.Cg.compile_def.built(res, k, ar, qm, smeta, cid, bud, seen, cg, meta, funcs, frs)):
   match res:
     case None{}:
       hacc
@@ -710,17 +713,20 @@ def compile_def.built.size(
       +wrapped = C.Cg.wrap_body(ar, ul, body)
       +bud1 = C.Cg.spend.stmt(wrapped, C.Cg.spend.nat(15n, bud))
       +info = C.Cg.pack_info(cid, ar, qm, dp, Bool.not(ue), hnt)
-      compile_def.commit.size(L, D19, U32.is_ne(bud1, 0) && Nat.is_le(C.Cg.nat_max(mr, C.Cg.r.first(ar)), 64n), cid, bud, bud1, seen, cg, meta, funcs, k, info, smeta,
-        wrapped, C.Cg.nat_max(mr, C.Cg.r.first(ar)), ar, {==}, {==}, hcid, hacc)
+      +nf = C.Cg.frames.def(wrapped, frs, Nat.sub(U32.to_nat(cid), 1n))
+      compile_def.commit.size(L, D19, U32.is_ne(bud1, 0) && Nat.is_le(C.Cg.nat_max(mr, C.Cg.r.first(ar)), 64n) && Nat.is_le(nf, C.Cg.frames()),
+        cid, bud, bud1, seen, cg, meta, funcs, frs, k, info, smeta,
+        wrapped, C.Cg.nat_max(mr, C.Cg.r.first(ar)), ar, nf, {==}, {==}, hcid, hacc)
 
 def compile_def.sig.size(
   +L: U32, +D19: Nat,
   sr: C.Cg.SigRes, +k: List<&2, Word(8n)>, +v: Bk.Term, +at: U32,
   +ids: Mc.Img.Trie, +refs: Mc.Img.Trie, +rc: Mc.Img.Trie, +consts: Mc.Img.Trie,
   +cid: U32, +bud: U32, +seen: Mc.Img.Trie, +cg: Mc.Img.Trie, +meta: Mc.Img.Trie, +funcs: List<&2, C.Cg.Compiled>,
+  +frs: List<&2, Nat>,
   hcid: {U32.is_lt(cid, L) == True{} : Bool},
-  hacc: AccSize(L, D19, C.Cg.LoopAcc{cid, bud, seen, cg, meta, funcs})
-) -> AccSize(L, D19, C.Cg.compile_def.sig(sr, k, v, at, ids, refs, rc, consts, cid, bud, seen, cg, meta, funcs)):
+  hacc: AccSize(L, D19, C.Cg.LoopAcc{cid, bud, seen, cg, meta, funcs, frs})
+) -> AccSize(L, D19, C.Cg.compile_def.sig(sr, k, v, at, ids, refs, rc, consts, cid, bud, seen, cg, meta, funcs, frs)):
   match sr:
     case C.Cg.SigRes.bad{}:
       hacc
@@ -731,21 +737,22 @@ def compile_def.sig.size(
       +ctx : C.Cg.Ctx = C.Cg.Ctx{k, at, smeta, ar, qm, ids, refs, rc, meta, consts, cg}
       compile_def.built.size(L, D19,
         C.Cg.tres.out(C.Cg.tree(128n, ctx, Nil{}, Nil{}, Nil{}, 0n, C.Cg.r.first(ar), C.Cg.TTask.tree{v})),
-        k, ar, qm, smeta, cid, bud, seen, cg, meta, funcs, hcid, hacc)
+        k, ar, qm, smeta, cid, bud, seen, cg, meta, funcs, frs, hcid, hacc)
 
 def compile_def.if.size(
   +L: U32, +D19: Nat,
   ok: Bool, +k: List<&2, Word(8n)>, +v: Bk.Term, +at: U32,
   +ids: Mc.Img.Trie, +refs: Mc.Img.Trie, +rc: Mc.Img.Trie, +consts: Mc.Img.Trie,
   +cid: U32, +bud: U32, +seen: Mc.Img.Trie, +cg: Mc.Img.Trie, +meta: Mc.Img.Trie, +funcs: List<&2, C.Cg.Compiled>,
+  +frs: List<&2, Nat>,
   hcid: {ok == True{} : Bool} -> {U32.is_lt(cid, L) == True{} : Bool},
-  hacc: AccSize(L, D19, C.Cg.LoopAcc{cid, bud, seen, cg, meta, funcs})
-) -> AccSize(L, D19, C.Cg.compile_def.if(ok, k, v, at, ids, refs, rc, consts, cid, bud, seen, cg, meta, funcs)):
+  hacc: AccSize(L, D19, C.Cg.LoopAcc{cid, bud, seen, cg, meta, funcs, frs})
+) -> AccSize(L, D19, C.Cg.compile_def.if(ok, k, v, at, ids, refs, rc, consts, cid, bud, seen, cg, meta, funcs, frs)):
   match ok:
     case False{}:
       hacc
     case True{}:
-      compile_def.sig.size(L, D19, C.Cg.sig.go(v, 0n, 0n, 0), k, v, at, ids, refs, rc, consts, cid, bud, seen, cg, meta, funcs, hcid({==}), hacc)
+      compile_def.sig.size(L, D19, C.Cg.sig.go(v, 0n, 0n, 0), k, v, at, ids, refs, rc, consts, cid, bud, seen, cg, meta, funcs, frs, hcid({==}), hacc)
 
 def compile_def.size(
   +L: U32, +eL: {L == 8000 : U32}, +D19: Nat,
@@ -754,13 +761,13 @@ def compile_def.size(
   hacc: AccSize(L, D19, acc)
 ) -> AccSize(L, D19, C.Cg.compile_def(k, v, at, sz, ids, refs, rc, consts, acc)):
   match acc:
-    case C.Cg.LoopAcc{+cid, +bud, +seen, +cg, +meta, +funcs}:
+    case C.Cg.LoopAcc{+cid, +bud, +seen, +cg, +meta, +funcs, +frs}:
       +is_dup = U32.is_ne(Mc.Img.trie.find(seen, k), 0)
       +seen1 = Mc.Img.trie.add(seen, k, 1)
       +is_prim = U32.is_ne(U32.and(Mc.Img.trie.find(meta, k), 255), 0)
       +ok_size = U32.is_le(sz, 640) && U32.is_lt(cid, 8000)
       compile_def.if.size(L, D19, Bool.not(is_dup) && Bool.not(is_prim) && ok_size && C.Cg.takes_term(v),
-        k, v, at, ids, refs, rc, consts, cid, bud, seen1, cg, meta, funcs,
+        k, v, at, ids, refs, rc, consts, cid, bud, seen1, cg, meta, funcs, frs,
         h =>
           %Equal.sym(U32, L, 8000, eL) : {U32.is_lt(cid, _) == True{} : Bool}
           P.and.r(U32.is_le(sz, 640), U32.is_lt(cid, 8000),
@@ -930,7 +937,7 @@ def compile.done.info(
   Sigma<&2, &2, CS.OomsOk(S.Result.funcs(C.Cg.compile.done(ds, es, ids, refs, res))), _ =>
     N.Le(List.length(&2, Cr.Cir.Func, S.Result.funcs(C.Cg.compile.done(ds, es, ids, refs, res))), 8n+U32.to_nat(L))>>:
   match res:
-    case C.Cg.LoopAcc{+cid, +bud, +a2, +a3, +a4, +rev_fs}:
+    case C.Cg.LoopAcc{+cid, +bud, +a2, +a3, +a4, +rev_fs, +frs}:
       (hsz, (hoom, (ecid, hcid_le))) = hres
       +fs = List.reverse(&2, C.Cg.Compiled, rev_fs)
       +ext = C.Cg.extract_funcs(fs)
@@ -1005,7 +1012,7 @@ def compile.done.info(
             N.add_mono(Nat.add(N.D(16n, 1n), 20n), N.D(19n, 1n), N.D(19n, 1n), N.D(19n, 1n), le_d16_20_d19(), N.le_refl(N.D(19n, 1n))))))
       +h_tot = N.le_rw_l(Nat.add(C0, CS.NFs(rest)), Nat.add(CS.NS(Mc.Mach.code()), CS.NFs(all_fs)), N.D(20n, 1n),
         Equal.sym(Nat, Nat.add(CS.NS(Mc.Mach.code()), CS.NFs(all_fs)), Nat.add(C0, CS.NFs(rest)), e_tot), h_tot1)
-      +RF = S.Result.funcs(C.Cg.compile.done(ds, es, ids, refs, C.Cg.LoopAcc{cid, bud, a2, a3, a4, rev_fs}))
+      +RF = S.Result.funcs(C.Cg.compile.done(ds, es, ids, refs, C.Cg.LoopAcc{cid, bud, a2, a3, a4, rev_fs, frs}))
       +eF : {RF == all_fs : List<&2, Cr.Cir.Func>} = {==}
       %Equal.sym(List<&2, Cr.Cir.Func>, RF, all_fs, eF) :
         Sigma<&2, &2, N.Le(Nat.add(CS.NS(Mc.Mach.code()), CS.NFs(_)), N.D(20n, 1n)), _ =>
@@ -1029,14 +1036,14 @@ def cg.size.all.sym(
   +consts = Hp.CgMeta.consts(ds)
   +sz0 = Nat.add(CS.NFs(C.Cg.extract_funcs(Nil{})), Nat.add(Nat.mul(List.length(&2, C.Cg.Compiled, Nil{}), 12n), U32.to_nat(B)))
   +e0 : {U32.to_nat(B) == sz0 : Nat} = {==}
-  +h0 : AccSize(L, N.D(19n, 1n), C.Cg.LoopAcc{1, B, Mc.Img.Trie.none{}, Mc.Img.Trie.none{}, prims, Nil{}}) =
+  +h0 : AccSize(L, N.D(19n, 1n), C.Cg.LoopAcc{1, B, Mc.Img.Trie.none{}, Mc.Img.Trie.none{}, prims, Nil{}, Nil{}}) =
     (N.le_rw_l(U32.to_nat(B), sz0, N.D(19n, 1n), e0,
        N.le_rw_l(N.D(19n, 1n), U32.to_nat(B), N.D(19n, 1n), Equal.sym(Nat, U32.to_nat(B), N.D(19n, 1n), vB), N.le_refl(N.D(19n, 1n)))),
      (Unit{}, ({==}, u32.lt_to_le_succ(0, L, h0L))))
-  +resB = C.Cg.compile_defs(ds, es, ids, refs, rc, consts, C.Cg.LoopAcc{1, B, Mc.Img.Trie.none{}, Mc.Img.Trie.none{}, prims, Nil{}})
-  +hresB = compile_defs.size(L, eL, N.D(19n, 1n), ds, es, ids, refs, rc, consts, C.Cg.LoopAcc{1, B, Mc.Img.Trie.none{}, Mc.Img.Trie.none{}, prims, Nil{}}, h0)
+  +resB = C.Cg.compile_defs(ds, es, ids, refs, rc, consts, C.Cg.LoopAcc{1, B, Mc.Img.Trie.none{}, Mc.Img.Trie.none{}, prims, Nil{}, Nil{}})
+  +hresB = compile_defs.size(L, eL, N.D(19n, 1n), ds, es, ids, refs, rc, consts, C.Cg.LoopAcc{1, B, Mc.Img.Trie.none{}, Mc.Img.Trie.none{}, prims, Nil{}, Nil{}}, h0)
   +acc = Hp.CgMeta.accum(ds)
-  +eacc : {C.Cg.compile_defs(ds, es, ids, refs, rc, consts, C.Cg.LoopAcc{1, 524288, Mc.Img.Trie.none{}, Mc.Img.Trie.none{}, prims, Nil{}}) == acc : C.Cg.LoopAcc} = {==}
+  +eacc : {C.Cg.compile_defs(ds, es, ids, refs, rc, consts, C.Cg.LoopAcc{1, 524288, Mc.Img.Trie.none{}, Mc.Img.Trie.none{}, prims, Nil{}, Nil{}}) == acc : C.Cg.LoopAcc} = {==}
   %Equal.sym(C.Cg.Result, C.Cg.compile(ds), C.Cg.compile.done(ds, es, ids, refs, acc), Hp.CgMeta.compile.eq(ds)) :
     Sigma<&2, &2, N.Le(Nat.add(CS.NS(Mc.Mach.code()), CS.NFs(S.Result.funcs(_))), N.D(20n, 1n)), _ =>
     Sigma<&2, &2, CS.OomsOk(S.Result.funcs(_)), _ => N.Le(List.length(&2, Cr.Cir.Func, S.Result.funcs(_)), 8n+U32.to_nat(L))>>
@@ -1047,11 +1054,11 @@ def cg.size.all.sym(
   %eB :
     Sigma<&2, &2,
       N.Le(Nat.add(CS.NS(Mc.Mach.code()), CS.NFs(S.Result.funcs(C.Cg.compile.done(ds, es, ids, refs,
-        C.Cg.compile_defs(ds, es, ids, refs, rc, consts, C.Cg.LoopAcc{1, _, Mc.Img.Trie.none{}, Mc.Img.Trie.none{}, prims, Nil{}}))))), N.D(20n, 1n)), _ =>
+        C.Cg.compile_defs(ds, es, ids, refs, rc, consts, C.Cg.LoopAcc{1, _, Mc.Img.Trie.none{}, Mc.Img.Trie.none{}, prims, Nil{}, Nil{}}))))), N.D(20n, 1n)), _ =>
       Sigma<&2, &2, CS.OomsOk(S.Result.funcs(C.Cg.compile.done(ds, es, ids, refs,
-        C.Cg.compile_defs(ds, es, ids, refs, rc, consts, C.Cg.LoopAcc{1, _, Mc.Img.Trie.none{}, Mc.Img.Trie.none{}, prims, Nil{}})))), _ =>
+        C.Cg.compile_defs(ds, es, ids, refs, rc, consts, C.Cg.LoopAcc{1, _, Mc.Img.Trie.none{}, Mc.Img.Trie.none{}, prims, Nil{}, Nil{}})))), _ =>
         N.Le(List.length(&2, Cr.Cir.Func, S.Result.funcs(C.Cg.compile.done(ds, es, ids, refs,
-          C.Cg.compile_defs(ds, es, ids, refs, rc, consts, C.Cg.LoopAcc{1, _, Mc.Img.Trie.none{}, Mc.Img.Trie.none{}, prims, Nil{}})))), 8n+U32.to_nat(L))>>
+          C.Cg.compile_defs(ds, es, ids, refs, rc, consts, C.Cg.LoopAcc{1, _, Mc.Img.Trie.none{}, Mc.Img.Trie.none{}, prims, Nil{}, Nil{}})))), 8n+U32.to_nat(L))>>
   compile.done.info(L, ds, es, ids, refs, resB, hresB)
 
 

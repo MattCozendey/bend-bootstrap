@@ -57,17 +57,17 @@ def sl.consts(+ds: List<&2, Bk.Def>) -> Mc.Img.Trie:
 
 def sl.acc(+ds: List<&2, Bk.Def>) -> Cg.Cg.LoopAcc:
   Cg.Cg.compile_defs(ds, sl.es(ds), sl.ids(ds), sl.refs(ds), sl.rc(ds), sl.consts(ds),
-    Cg.Cg.LoopAcc{1, 524288, Mc.Img.Trie.none{}, Mc.Img.Trie.none{}, sl.prims(ds), Nil{}})
+    Cg.Cg.LoopAcc{1, 524288, Mc.Img.Trie.none{}, Mc.Img.Trie.none{}, sl.prims(ds), Nil{}, Nil{}})
 
 def sl.acc.cg(a: Cg.Cg.LoopAcc) -> Mc.Img.Trie:
   match a:
-    case Cg.Cg.LoopAcc{_, _, _, cg, _, _}:
+    case Cg.Cg.LoopAcc{_, _, _, cg, _, _, frs}:
       cg
 
 
 def sl.acc.funcs(a: Cg.Cg.LoopAcc) -> List<&2, Cg.Cg.Compiled>:
   match a:
-    case Cg.Cg.LoopAcc{_, _, _, _, _, rev_fs}:
+    case Cg.Cg.LoopAcc{_, _, _, _, _, rev_fs, frs}:
       rev_fs
 
 def sl.cg(+ds: List<&2, Bk.Def>) -> Mc.Img.Trie:
@@ -122,7 +122,7 @@ def sl.collect.commit(ok: Bool, +r: SL.Req, +reqs: List<&2, SL.Req>) -> List<&2,
 
 def sl.collect.built(
   res: Maybe<&2, Cg.Cg.Out>, +k: List<&2, Word(8n)>, +ar: Nat, +qm: U32,
-  +cid: U32, +bud: U32, +reqs: List<&2, SL.Req>
+  +cid: U32, +bud: U32, +frs: List<&2, Nat>, +reqs: List<&2, SL.Req>
 ) -> List<&2, SL.Req>:
   match res:
     case None{}:
@@ -131,14 +131,15 @@ def sl.collect.built(
       +wrapped = Cg.Cg.wrap_body(ar, ul, body)
       +bud1 = Cg.Cg.spend.stmt(wrapped, Cg.Cg.spend.nat(15n, bud))
       +info = Cg.Cg.pack_info(cid, ar, qm, dp, Bool.not(ue), hnt)
-      sl.collect.commit(U32.is_ne(bud1, 0) && Nat.is_le(Cg.Cg.nat_max(mr, Cg.Cg.r.first(ar)), 64n),
+      +nf = Cg.Cg.frames.def(wrapped, frs, Nat.sub(U32.to_nat(cid), 1n))
+      sl.collect.commit(U32.is_ne(bud1, 0) && Nat.is_le(Cg.Cg.nat_max(mr, Cg.Cg.r.first(ar)), 64n) && Nat.is_le(nf, Cg.Cg.frames()),
         SL.Req{cid, k, ar, Cg.Cg.info.qmask(info), ul, body, mr}, reqs)
 
 def sl.collect.sig(
   sr: Cg.Cg.SigRes, +k: List<&2, Word(8n)>, +v: Bk.Term, +at: U32,
   +ids: Mc.Img.Trie, +refs: Mc.Img.Trie, +rc: Mc.Img.Trie, +consts: Mc.Img.Trie,
   +cid: U32, +bud: U32, +seen: Mc.Img.Trie, +cg: Mc.Img.Trie, +meta: Mc.Img.Trie,
-  +funcs: List<&2, Cg.Cg.Compiled>, +reqs: List<&2, SL.Req>
+  +funcs: List<&2, Cg.Cg.Compiled>, +frs: List<&2, Nat>, +reqs: List<&2, SL.Req>
 ) -> List<&2, SL.Req>:
   match sr:
     case Cg.Cg.SigRes.ok{+ar, +qm}:
@@ -146,7 +147,7 @@ def sl.collect.sig(
       +ctx : Cg.Cg.Ctx = Cg.Cg.Ctx{k, at, smeta, ar, qm, ids, refs, rc, meta, consts, cg}
       sl.collect.built(
         Cg.Cg.tres.out(Cg.Cg.tree(128n, ctx, Nil{}, Nil{}, Nil{}, 0n, Cg.Cg.r.first(ar), Cg.Cg.TTask.tree{v})),
-        k, ar, qm, cid, bud, reqs)
+        k, ar, qm, cid, bud, frs, reqs)
     case Cg.Cg.SigRes.bad{}:
       reqs
     case Cg.Cg.SigRes.any{}:
@@ -156,13 +157,13 @@ def sl.collect.if(
   ok: Bool, +k: List<&2, Word(8n)>, +v: Bk.Term, +at: U32,
   +ids: Mc.Img.Trie, +refs: Mc.Img.Trie, +rc: Mc.Img.Trie, +consts: Mc.Img.Trie,
   +cid: U32, +bud: U32, +seen: Mc.Img.Trie, +cg: Mc.Img.Trie, +meta: Mc.Img.Trie,
-  +funcs: List<&2, Cg.Cg.Compiled>, +reqs: List<&2, SL.Req>
+  +funcs: List<&2, Cg.Cg.Compiled>, +frs: List<&2, Nat>, +reqs: List<&2, SL.Req>
 ) -> List<&2, SL.Req>:
   match ok:
     case False{}:
       reqs
     case True{}:
-      sl.collect.sig(Cg.Cg.sig.go(v, 0n, 0n, 0), k, v, at, ids, refs, rc, consts, cid, bud, seen, cg, meta, funcs, reqs)
+      sl.collect.sig(Cg.Cg.sig.go(v, 0n, 0n, 0), k, v, at, ids, refs, rc, consts, cid, bud, seen, cg, meta, funcs, frs, reqs)
 
 def sl.collect.def(
   +k: List<&2, Word(8n)>, +v: Bk.Term, +at: U32, +sz: U32,
@@ -170,7 +171,7 @@ def sl.collect.def(
   acc: Cg.Cg.LoopAcc, +reqs: List<&2, SL.Req>
 ) -> List<&2, SL.Req>:
   match acc:
-    case Cg.Cg.LoopAcc{+cid, +bud, +seen, +cg, +meta, funcs}:
+    case Cg.Cg.LoopAcc{+cid, +bud, +seen, +cg, +meta, funcs, +frs}:
       +is_dup = U32.is_ne(Mc.Img.trie.find(seen, k), 0)
       +seen1 = Mc.Img.trie.add(seen, k, 1)
       +is_prim = U32.is_ne(U32.and(Mc.Img.trie.find(meta, k), 255), 0)
@@ -178,7 +179,7 @@ def sl.collect.def(
       +b_lt = U32.is_lt(cid, 8000)
       +b_post = Cg.Cg.takes_term(v)
       sl.collect.if(b_pre && b_lt && b_post,
-        k, v, at, ids, refs, rc, consts, cid, bud, seen1, cg, meta, funcs, reqs)
+        k, v, at, ids, refs, rc, consts, cid, bud, seen1, cg, meta, funcs, frs, reqs)
 
 def sl.collect.fwd(
   dl: List<&2, Bk.Def>, el: List<&2, Mc.Img.Def>,
@@ -380,8 +381,8 @@ def sl.collect.commit.prefix(ok: Bool, +r: SL.Req, +reqs: List<&2, SL.Req>) ->
 
 def sl.collect.built.prefix(
   res: Maybe<&2, Cg.Cg.Out>, +k: List<&2, Word(8n)>, +ar: Nat, +qm: U32,
-  +cid: U32, +bud: U32, +reqs: List<&2, SL.Req>
-) -> sl.IsPrefix(reqs, sl.collect.built(res, k, ar, qm, cid, bud, reqs)):
+  +cid: U32, +bud: U32, +frs: List<&2, Nat>, +reqs: List<&2, SL.Req>
+) -> sl.IsPrefix(reqs, sl.collect.built(res, k, ar, qm, cid, bud, frs, reqs)):
   match res:
     case None{}:
       sl.prefix.refl(reqs)
@@ -389,22 +390,23 @@ def sl.collect.built.prefix(
       +wrapped = Cg.Cg.wrap_body(ar, ul, body)
       +bud1 = Cg.Cg.spend.stmt(wrapped, Cg.Cg.spend.nat(15n, bud))
       +info = Cg.Cg.pack_info(cid, ar, qm, dp, Bool.not(ue), hnt)
-      sl.collect.commit.prefix(U32.is_ne(bud1, 0) && Nat.is_le(Cg.Cg.nat_max(mr, Cg.Cg.r.first(ar)), 64n),
+      +nf = Cg.Cg.frames.def(wrapped, frs, Nat.sub(U32.to_nat(cid), 1n))
+      sl.collect.commit.prefix(U32.is_ne(bud1, 0) && Nat.is_le(Cg.Cg.nat_max(mr, Cg.Cg.r.first(ar)), 64n) && Nat.is_le(nf, Cg.Cg.frames()),
         SL.Req{cid, k, ar, Cg.Cg.info.qmask(info), ul, body, mr}, reqs)
 
 def sl.collect.sig.prefix(
   sr: Cg.Cg.SigRes, +k: List<&2, Word(8n)>, +v: Bk.Term, +at: U32,
   +ids: Mc.Img.Trie, +refs: Mc.Img.Trie, +rc: Mc.Img.Trie, +consts: Mc.Img.Trie,
   +cid: U32, +bud: U32, +seen: Mc.Img.Trie, +cg: Mc.Img.Trie, +meta: Mc.Img.Trie,
-  +funcs: List<&2, Cg.Cg.Compiled>, +reqs: List<&2, SL.Req>
-) -> sl.IsPrefix(reqs, sl.collect.sig(sr, k, v, at, ids, refs, rc, consts, cid, bud, seen, cg, meta, funcs, reqs)):
+  +funcs: List<&2, Cg.Cg.Compiled>, +frs: List<&2, Nat>, +reqs: List<&2, SL.Req>
+) -> sl.IsPrefix(reqs, sl.collect.sig(sr, k, v, at, ids, refs, rc, consts, cid, bud, seen, cg, meta, funcs, frs, reqs)):
   match sr:
     case Cg.Cg.SigRes.ok{+ar, +qm}:
       +smeta = Cg.Cg.pack_meta(cid, ar, qm)
       +ctx : Cg.Cg.Ctx = Cg.Cg.Ctx{k, at, smeta, ar, qm, ids, refs, rc, meta, consts, cg}
       sl.collect.built.prefix(
         Cg.Cg.tres.out(Cg.Cg.tree(128n, ctx, Nil{}, Nil{}, Nil{}, 0n, Cg.Cg.r.first(ar), Cg.Cg.TTask.tree{v})),
-        k, ar, qm, cid, bud, reqs)
+        k, ar, qm, cid, bud, frs, reqs)
     case Cg.Cg.SigRes.bad{}:
       sl.prefix.refl(reqs)
     case Cg.Cg.SigRes.any{}:
@@ -414,13 +416,13 @@ def sl.collect.if.prefix(
   ok: Bool, +k: List<&2, Word(8n)>, +v: Bk.Term, +at: U32,
   +ids: Mc.Img.Trie, +refs: Mc.Img.Trie, +rc: Mc.Img.Trie, +consts: Mc.Img.Trie,
   +cid: U32, +bud: U32, +seen: Mc.Img.Trie, +cg: Mc.Img.Trie, +meta: Mc.Img.Trie,
-  +funcs: List<&2, Cg.Cg.Compiled>, +reqs: List<&2, SL.Req>
-) -> sl.IsPrefix(reqs, sl.collect.if(ok, k, v, at, ids, refs, rc, consts, cid, bud, seen, cg, meta, funcs, reqs)):
+  +funcs: List<&2, Cg.Cg.Compiled>, +frs: List<&2, Nat>, +reqs: List<&2, SL.Req>
+) -> sl.IsPrefix(reqs, sl.collect.if(ok, k, v, at, ids, refs, rc, consts, cid, bud, seen, cg, meta, funcs, frs, reqs)):
   match ok:
     case False{}:
       sl.prefix.refl(reqs)
     case True{}:
-      sl.collect.sig.prefix(Cg.Cg.sig.go(v, 0n, 0n, 0), k, v, at, ids, refs, rc, consts, cid, bud, seen, cg, meta, funcs, reqs)
+      sl.collect.sig.prefix(Cg.Cg.sig.go(v, 0n, 0n, 0), k, v, at, ids, refs, rc, consts, cid, bud, seen, cg, meta, funcs, frs, reqs)
 
 def sl.collect.def.prefix(
   +k: List<&2, Word(8n)>, +v: Bk.Term, +at: U32, +sz: U32,
@@ -428,7 +430,7 @@ def sl.collect.def.prefix(
   acc: Cg.Cg.LoopAcc, +reqs: List<&2, SL.Req>
 ) -> sl.IsPrefix(reqs, sl.collect.def(k, v, at, sz, ids, refs, rc, consts, acc, reqs)):
   match acc:
-    case Cg.Cg.LoopAcc{+cid, +bud, +seen, +cg, +meta, funcs}:
+    case Cg.Cg.LoopAcc{+cid, +bud, +seen, +cg, +meta, funcs, +frs}:
       +is_dup = U32.is_ne(Mc.Img.trie.find(seen, k), 0)
       +seen1 = Mc.Img.trie.add(seen, k, 1)
       +is_prim = U32.is_ne(U32.and(Mc.Img.trie.find(meta, k), 255), 0)
@@ -436,7 +438,7 @@ def sl.collect.def.prefix(
       +b_lt = U32.is_lt(cid, 8000)
       +b_post = Cg.Cg.takes_term(v)
       sl.collect.if.prefix(b_pre && b_lt && b_post,
-        k, v, at, ids, refs, rc, consts, cid, bud, seen1, cg, meta, funcs, reqs)
+        k, v, at, ids, refs, rc, consts, cid, bud, seen1, cg, meta, funcs, frs, reqs)
 
 def sl.collect.fwd.prefix(
   dl: List<&2, Bk.Def>, el: List<&2, Mc.Img.Def>,
@@ -820,13 +822,13 @@ def SL.AccSem(
   +finalReqs: List<&2, SL.Req>, acc: Cg.Cg.LoopAcc, +reqs: List<&2, SL.Req>
 ) -> Data:
   match acc:
-    case Cg.Cg.LoopAcc{+cid, _, _, +cg, _, +funcs}:
+    case Cg.Cg.LoopAcc{+cid, _, _, +cg, _, +funcs, +frs}:
       Sigma<&2, &2, {U32.to_nat(cid) == 1n+List.length(&2, SL.Req, reqs) : Nat}, _ =>
       Sigma<&2, &2, {funcs == List.reverse(&2, Cg.Cg.Compiled, sl.comps(reqs)) : List<&2, Cg.Cg.Compiled>}, _ =>
         sl.trie.allk(k => info => sl.EntryData(finalReqs, k, info), cg)>>
 
 def sl.init(+ds: List<&2, Bk.Def>) -> Cg.Cg.LoopAcc:
-  Cg.Cg.LoopAcc{1, 524288, Mc.Img.Trie.none{}, Mc.Img.Trie.none{}, sl.prims(ds), Nil{}}
+  Cg.Cg.LoopAcc{1, 524288, Mc.Img.Trie.none{}, Mc.Img.Trie.none{}, sl.prims(ds), Nil{}, Nil{}}
 
 def sl.init.sem(+ds: List<&2, Bk.Def>) ->
   SL.AccSem(sl.collect.fwd(ds, sl.es(ds), sl.ids(ds), sl.refs(ds), sl.rc(ds), sl.consts(ds), sl.init(ds), Nil{}),
@@ -858,8 +860,8 @@ def sl.entrydata.get(
 def sl.compile_def.commit.ok(
   ok: Bool,
   +cid: U32, +bud0: U32, +bud1: U32, +seen: Mc.Img.Trie, +cg: Mc.Img.Trie,
-  +meta: Mc.Img.Trie, +funcs: List<&2, Cg.Cg.Compiled>,
-  +k: List<&2, Word(8n)>, +info: U32, +smeta: U32, +fn: Cr.Cir.Func, +ar: Nat,
+  +meta: Mc.Img.Trie, +funcs: List<&2, Cg.Cg.Compiled>, +frs: List<&2, Nat>,
+  +k: List<&2, Word(8n)>, +info: U32, +smeta: U32, +fn: Cr.Cir.Func, +ar: Nat, +nf: Nat,
   +qm: U32, +dp: U32, +pv: Bool, +hnt: Bool,
   +ul: Bool, +body: Cr.Cir.Stmt, +mr: Nat,
   +reqs: List<&2, SL.Req>, +finalReqs: List<&2, SL.Req>,
@@ -875,7 +877,7 @@ def sl.compile_def.commit.ok(
   +hfn: {sl.req.fn(SL.Req{cid, k, ar, Cg.Cg.info.qmask(info), ul, body, mr}) == fn : Cr.Cir.Func},
   hp: sl.IsPrefix(sl.collect.commit(ok, SL.Req{cid, k, ar, Cg.Cg.info.qmask(info), ul, body, mr}, reqs), finalReqs)
 ) -> SL.AccSem(finalReqs,
-      Cg.Cg.compile_def.commit(ok, cid, bud0, bud1, seen, cg, meta, funcs, k, info, smeta, fn, ar),
+      Cg.Cg.compile_def.commit(ok, cid, bud0, bud1, seen, cg, meta, funcs, frs, k, info, smeta, fn, ar, nf),
       sl.collect.commit(ok, SL.Req{cid, k, ar, Cg.Cg.info.qmask(info), ul, body, mr}, reqs)):
   match ok:
     case False{}:
@@ -959,7 +961,7 @@ def sl.compile_def.built.ok(
   res: Maybe<&2, Cg.Cg.Out>,
   +k: List<&2, Word(8n)>, +ar: Nat, +qm: U32, +smeta: U32,
   +cid: U32, +bud: U32, +seen: Mc.Img.Trie, +cg: Mc.Img.Trie,
-  +meta: Mc.Img.Trie, +funcs: List<&2, Cg.Cg.Compiled>,
+  +meta: Mc.Img.Trie, +funcs: List<&2, Cg.Cg.Compiled>, +frs: List<&2, Nat>,
   +reqs: List<&2, SL.Req>, +finalReqs: List<&2, SL.Req>,
   +hcid: {U32.to_nat(cid) == 1n+List.length(&2, SL.Req, reqs) : Nat},
   +hfuncs: {funcs == List.reverse(&2, Cg.Cg.Compiled, sl.comps(reqs)) : List<&2, Cg.Cg.Compiled>},
@@ -967,10 +969,10 @@ def sl.compile_def.built.ok(
   +hlt: {U32.is_lt(cid, 8000) == True{} : Bool},
   +h1: {Nat.is_ge(ar, 1n) == True{} : Bool},
   +h4: {Nat.is_le(ar, 4n) == True{} : Bool},
-  hp: sl.IsPrefix(sl.collect.built(res, k, ar, qm, cid, bud, reqs), finalReqs)
+  hp: sl.IsPrefix(sl.collect.built(res, k, ar, qm, cid, bud, frs, reqs), finalReqs)
 ) -> SL.AccSem(finalReqs,
-      Cg.Cg.compile_def.built(res, k, ar, qm, smeta, cid, bud, seen, cg, meta, funcs),
-      sl.collect.built(res, k, ar, qm, cid, bud, reqs)):
+      Cg.Cg.compile_def.built(res, k, ar, qm, smeta, cid, bud, seen, cg, meta, funcs, frs),
+      sl.collect.built(res, k, ar, qm, cid, bud, frs, reqs)):
   match res:
     case None{}:
       (hcid, (hfuncs, hcg))
@@ -990,24 +992,25 @@ def sl.compile_def.built.ok(
         sl.info_nz_false(cid, ar, qm, dp, Bool.not(ue), hnt, hid8192, hnz_cid)
       +hfn : {sl.req.fn(SL.Req{cid, k, ar, Cg.Cg.info.qmask(info), ul, body, mr}) == fn : Cr.Cir.Func} =
         {==}
-      sl.compile_def.commit.ok(U32.is_ne(bud1, 0) && Nat.is_le(Cg.Cg.nat_max(mr, Cg.Cg.r.first(ar)), 64n), cid, bud, bud1, seen, cg, meta, funcs,
-        k, info, smeta, fn, ar, qm, dp, Bool.not(ue), hnt, ul, body, mr, reqs, finalReqs,
+      +nf = Cg.Cg.frames.def(wrapped, frs, Nat.sub(U32.to_nat(cid), 1n))
+      sl.compile_def.commit.ok(U32.is_ne(bud1, 0) && Nat.is_le(Cg.Cg.nat_max(mr, Cg.Cg.r.first(ar)), 64n) && Nat.is_le(nf, Cg.Cg.frames()), cid, bud, bud1, seen, cg, meta, funcs, frs,
+        k, info, smeta, fn, ar, nf, qm, dp, Bool.not(ue), hnt, ul, body, mr, reqs, finalReqs,
         hcid, hfuncs, hcg, hlt, h1, h4, h_id, h_ar, hnz_info, hfn, hp)
 
 def sl.compile_def.sig.ok(
   sr: Cg.Cg.SigRes, +k: List<&2, Word(8n)>, +v: Bk.Term, +at: U32,
   +ids: Mc.Img.Trie, +refs: Mc.Img.Trie, +rc: Mc.Img.Trie, +consts: Mc.Img.Trie,
   +cid: U32, +bud: U32, +seen: Mc.Img.Trie, +cg: Mc.Img.Trie, +meta: Mc.Img.Trie,
-  +funcs: List<&2, Cg.Cg.Compiled>, +reqs: List<&2, SL.Req>, +finalReqs: List<&2, SL.Req>,
+  +funcs: List<&2, Cg.Cg.Compiled>, +frs: List<&2, Nat>, +reqs: List<&2, SL.Req>, +finalReqs: List<&2, SL.Req>,
   +hcid: {U32.to_nat(cid) == 1n+List.length(&2, SL.Req, reqs) : Nat},
   +hfuncs: {funcs == List.reverse(&2, Cg.Cg.Compiled, sl.comps(reqs)) : List<&2, Cg.Cg.Compiled>},
   +hcg: sl.trie.allk(k2 => info2 => sl.EntryData(finalReqs, k2, info2), cg),
   +hlt: {U32.is_lt(cid, 8000) == True{} : Bool},
   +hsr: {CgS.Sig.ok(sr) == True{} : Bool},
-  hp: sl.IsPrefix(sl.collect.sig(sr, k, v, at, ids, refs, rc, consts, cid, bud, seen, cg, meta, funcs, reqs), finalReqs)
+  hp: sl.IsPrefix(sl.collect.sig(sr, k, v, at, ids, refs, rc, consts, cid, bud, seen, cg, meta, funcs, frs, reqs), finalReqs)
 ) -> SL.AccSem(finalReqs,
-      Cg.Cg.compile_def.sig(sr, k, v, at, ids, refs, rc, consts, cid, bud, seen, cg, meta, funcs),
-      sl.collect.sig(sr, k, v, at, ids, refs, rc, consts, cid, bud, seen, cg, meta, funcs, reqs)):
+      Cg.Cg.compile_def.sig(sr, k, v, at, ids, refs, rc, consts, cid, bud, seen, cg, meta, funcs, frs),
+      sl.collect.sig(sr, k, v, at, ids, refs, rc, consts, cid, bud, seen, cg, meta, funcs, frs, reqs)):
   match sr:
     case Cg.Cg.SigRes.bad{}:
       (hcid, (hfuncs, hcg))
@@ -1021,7 +1024,7 @@ def sl.compile_def.sig.ok(
       +ctx : Cg.Cg.Ctx = Cg.Cg.Ctx{k, at, smeta, ar, qm, ids, refs, rc, meta, consts, cg}
       sl.compile_def.built.ok(
         Cg.Cg.tres.out(Cg.Cg.tree(128n, ctx, Nil{}, Nil{}, Nil{}, 0n, Cg.Cg.r.first(ar), Cg.Cg.TTask.tree{v})),
-        k, ar, qm, smeta, cid, bud, seen, cg, meta, funcs, reqs, finalReqs,
+        k, ar, qm, smeta, cid, bud, seen, cg, meta, funcs, frs, reqs, finalReqs,
         hcid, hfuncs, hcg, hlt, h1, h4, hp)
 
 def sl.compile_def.if.ok(
@@ -1029,20 +1032,20 @@ def sl.compile_def.if.ok(
   +k: List<&2, Word(8n)>, +v: Bk.Term, +at: U32,
   +ids: Mc.Img.Trie, +refs: Mc.Img.Trie, +rc: Mc.Img.Trie, +consts: Mc.Img.Trie,
   +cid: U32, +bud: U32, +seen: Mc.Img.Trie, +cg: Mc.Img.Trie, +meta: Mc.Img.Trie,
-  +funcs: List<&2, Cg.Cg.Compiled>, +reqs: List<&2, SL.Req>, +finalReqs: List<&2, SL.Req>,
+  +funcs: List<&2, Cg.Cg.Compiled>, +frs: List<&2, Nat>, +reqs: List<&2, SL.Req>, +finalReqs: List<&2, SL.Req>,
   +hcid: {U32.to_nat(cid) == 1n+List.length(&2, SL.Req, reqs) : Nat},
   +hfuncs: {funcs == List.reverse(&2, Cg.Cg.Compiled, sl.comps(reqs)) : List<&2, Cg.Cg.Compiled>},
   +hcg: sl.trie.allk(k2 => info2 => sl.EntryData(finalReqs, k2, info2), cg),
   +eblt: {U32.is_lt(cid, 8000) == b_lt : Bool},
-  hp: sl.IsPrefix(sl.collect.if(b_pre && b_lt && b_post, k, v, at, ids, refs, rc, consts, cid, bud, seen, cg, meta, funcs, reqs), finalReqs)
+  hp: sl.IsPrefix(sl.collect.if(b_pre && b_lt && b_post, k, v, at, ids, refs, rc, consts, cid, bud, seen, cg, meta, funcs, frs, reqs), finalReqs)
 ) -> SL.AccSem(finalReqs,
-      Cg.Cg.compile_def.if(b_pre && b_lt && b_post, k, v, at, ids, refs, rc, consts, cid, bud, seen, cg, meta, funcs),
-      sl.collect.if(b_pre && b_lt && b_post, k, v, at, ids, refs, rc, consts, cid, bud, seen, cg, meta, funcs, reqs)):
+      Cg.Cg.compile_def.if(b_pre && b_lt && b_post, k, v, at, ids, refs, rc, consts, cid, bud, seen, cg, meta, funcs, frs),
+      sl.collect.if(b_pre && b_lt && b_post, k, v, at, ids, refs, rc, consts, cid, bud, seen, cg, meta, funcs, frs, reqs)):
   match b_pre b_lt b_post:
     case True{} True{} True{}:
       +hlt : {U32.is_lt(cid, 8000) == True{} : Bool} = eblt
       sl.compile_def.sig.ok(Cg.Cg.sig.go(v, 0n, 0n, 0), k, v, at, ids, refs, rc, consts,
-        cid, bud, seen, cg, meta, funcs, reqs, finalReqs, hcid, hfuncs, hcg, hlt, Prf.sig.ok(v), hp)
+        cid, bud, seen, cg, meta, funcs, frs, reqs, finalReqs, hcid, hfuncs, hcg, hlt, Prf.sig.ok(v), hp)
     case False{} _ _:
       (hcid, (hfuncs, hcg))
     case True{} False{} _:
@@ -1059,7 +1062,7 @@ def sl.compile_def.ok(
 ) -> SL.AccSem(finalReqs, Cg.Cg.compile_def(k, v, at, sz, ids, refs, rc, consts, acc),
                sl.collect.def(k, v, at, sz, ids, refs, rc, consts, acc, reqs)):
   match acc:
-    case Cg.Cg.LoopAcc{+cid, +bud, +seen, +cg, +meta, funcs}:
+    case Cg.Cg.LoopAcc{+cid, +bud, +seen, +cg, +meta, funcs, +frs}:
       (+hcid, (+hfuncs, +hcg)) = hacc
       +is_dup = U32.is_ne(Mc.Img.trie.find(seen, k), 0)
       +seen1 = Mc.Img.trie.add(seen, k, 1)
@@ -1071,11 +1074,11 @@ def sl.compile_def.ok(
       +e_and : {(Bool.not(is_dup) && Bool.not(is_prim) && ok_size && b_post) == (b_pre && b_lt && b_post) : Bool} =
         VL.bool.and_assoc3(Bool.not(is_dup), Bool.not(is_prim), U32.is_le(sz, 640), b_lt, b_post)
       +res = sl.compile_def.if.ok(b_pre, b_lt, b_post, k, v, at, ids, refs, rc, consts,
-        cid, bud, seen1, cg, meta, funcs, reqs, finalReqs, hcid, hfuncs, hcg, {==}, hp)
+        cid, bud, seen1, cg, meta, funcs, frs, reqs, finalReqs, hcid, hfuncs, hcg, {==}, hp)
       %Equal.sym(Bool, Bool.not(is_dup) && Bool.not(is_prim) && ok_size && b_post, b_pre && b_lt && b_post, e_and) :
         SL.AccSem(finalReqs,
-          Cg.Cg.compile_def.if(_, k, v, at, ids, refs, rc, consts, cid, bud, seen1, cg, meta, funcs),
-          sl.collect.if(b_pre && b_lt && b_post, k, v, at, ids, refs, rc, consts, cid, bud, seen1, cg, meta, funcs, reqs))
+          Cg.Cg.compile_def.if(_, k, v, at, ids, refs, rc, consts, cid, bud, seen1, cg, meta, funcs, frs),
+          sl.collect.if(b_pre && b_lt && b_post, k, v, at, ids, refs, rc, consts, cid, bud, seen1, cg, meta, funcs, frs, reqs))
       res
 
 def sl.defs.ok(
@@ -1480,7 +1483,7 @@ def sl.finish(
   reqProofs: sl.ReqOks(x, meta, Con{Cg.Cg.make_dispatch(fs), Cg.Cg.extract_funcs(fs)}, reqsF)
 ) -> ST.DispatchMapOk(x, meta, Con{Cg.Cg.make_dispatch(fs), Cg.Cg.extract_funcs(fs)}, sl.acc.cg(accF), fs):
   match accF:
-    case Cg.Cg.LoopAcc{+cid, _, _, +cg, _, +funcs}:
+    case Cg.Cg.LoopAcc{+cid, _, _, +cg, _, +funcs, +frs}:
       (+hcid, (+hfuncs, +hcg)) = hacc
       +eR : {List.reverse(&2, Cg.Cg.Compiled, funcs) ==
              List.reverse(&2, Cg.Cg.Compiled, List.reverse(&2, Cg.Cg.Compiled, sl.comps(reqsF))) :
@@ -1543,24 +1546,33 @@ def sl.allregs.snoc(rs: List<&2, SL.Req>, +r: SL.Req,
         K.bool.and_l(sl.RegsOk(x), sl.AllRegs(rest), h),
         sl.allregs.snoc(rest, r, K.bool.and_r(sl.RegsOk(x), sl.AllRegs(rest), h), hr))
 
-def sl.allregs.commit(a: Bool, +r: SL.Req, +reqs: List<&2, SL.Req>, +h: {sl.AllRegs(reqs) == True{} : Bool}) ->
-  {sl.AllRegs(sl.collect.commit(a && sl.RegsOk(r), r, reqs)) == True{} : Bool}:
+def sl.allregs.commit.c(c: Bool, +r: SL.Req, +reqs: List<&2, SL.Req>, +h: {sl.AllRegs(reqs) == True{} : Bool},
+  +ht: {sl.RegsOk(r) == True{} : Bool}) ->
+  {sl.AllRegs(sl.collect.commit(c, r, reqs)) == True{} : Bool}:
+  match c:
+    case True{}:
+      sl.allregs.snoc(reqs, r, h, ht)
+    case False{}:
+      h
+
+def sl.allregs.commit(a: Bool, +c: Bool, +r: SL.Req, +reqs: List<&2, SL.Req>, +h: {sl.AllRegs(reqs) == True{} : Bool}) ->
+  {sl.AllRegs(sl.collect.commit(a && sl.RegsOk(r) && c, r, reqs)) == True{} : Bool}:
   match a:
     case False{}:
       h
     case True{}:
-      K.bool.case(sl.RegsOk(r), {sl.AllRegs(sl.collect.commit(sl.RegsOk(r), r, reqs)) == True{} : Bool},
+      K.bool.case(sl.RegsOk(r), {sl.AllRegs(sl.collect.commit(sl.RegsOk(r) && c, r, reqs)) == True{} : Bool},
         +ht =>
-          %Equal.sym(Bool, sl.RegsOk(r), True{}, ht) : {sl.AllRegs(sl.collect.commit(_, r, reqs)) == True{} : Bool}
-          sl.allregs.snoc(reqs, r, h, ht),
+          %Equal.sym(Bool, sl.RegsOk(r), True{}, ht) : {sl.AllRegs(sl.collect.commit(_ && c, r, reqs)) == True{} : Bool}
+          sl.allregs.commit.c(c, r, reqs, h, ht),
         +hf =>
-          %Equal.sym(Bool, sl.RegsOk(r), False{}, hf) : {sl.AllRegs(sl.collect.commit(_, r, reqs)) == True{} : Bool}
+          %Equal.sym(Bool, sl.RegsOk(r), False{}, hf) : {sl.AllRegs(sl.collect.commit(_ && c, r, reqs)) == True{} : Bool}
           h)
 
 def sl.allregs.built(
   res: Maybe<&2, Cg.Cg.Out>, +k: List<&2, Word(8n)>, +ar: Nat, +qm: U32,
-  +cid: U32, +bud: U32, +reqs: List<&2, SL.Req>, +h: {sl.AllRegs(reqs) == True{} : Bool}) ->
-  {sl.AllRegs(sl.collect.built(res, k, ar, qm, cid, bud, reqs)) == True{} : Bool}:
+  +cid: U32, +bud: U32, +frs: List<&2, Nat>, +reqs: List<&2, SL.Req>, +h: {sl.AllRegs(reqs) == True{} : Bool}) ->
+  {sl.AllRegs(sl.collect.built(res, k, ar, qm, cid, bud, frs, reqs)) == True{} : Bool}:
   match res:
     case None{}:
       h
@@ -1568,21 +1580,22 @@ def sl.allregs.built(
       +wrapped = Cg.Cg.wrap_body(ar, ul, body)
       +bud1 = Cg.Cg.spend.stmt(wrapped, Cg.Cg.spend.nat(15n, bud))
       +info = Cg.Cg.pack_info(cid, ar, qm, dp, Bool.not(ue), hnt)
-      sl.allregs.commit(U32.is_ne(bud1, 0), SL.Req{cid, k, ar, Cg.Cg.info.qmask(info), ul, body, mr}, reqs, h)
+      +nf = Cg.Cg.frames.def(wrapped, frs, Nat.sub(U32.to_nat(cid), 1n))
+      sl.allregs.commit(U32.is_ne(bud1, 0), Nat.is_le(nf, Cg.Cg.frames()), SL.Req{cid, k, ar, Cg.Cg.info.qmask(info), ul, body, mr}, reqs, h)
 
 def sl.allregs.sig(
   sr: Cg.Cg.SigRes, +k: List<&2, Word(8n)>, +v: Bk.Term, +at: U32,
   +ids: Mc.Img.Trie, +refs: Mc.Img.Trie, +rc: Mc.Img.Trie, +consts: Mc.Img.Trie,
   +cid: U32, +bud: U32, +seen: Mc.Img.Trie, +cg: Mc.Img.Trie, +meta: Mc.Img.Trie,
-  +funcs: List<&2, Cg.Cg.Compiled>, +reqs: List<&2, SL.Req>, +h: {sl.AllRegs(reqs) == True{} : Bool}) ->
-  {sl.AllRegs(sl.collect.sig(sr, k, v, at, ids, refs, rc, consts, cid, bud, seen, cg, meta, funcs, reqs)) == True{} : Bool}:
+  +funcs: List<&2, Cg.Cg.Compiled>, +frs: List<&2, Nat>, +reqs: List<&2, SL.Req>, +h: {sl.AllRegs(reqs) == True{} : Bool}) ->
+  {sl.AllRegs(sl.collect.sig(sr, k, v, at, ids, refs, rc, consts, cid, bud, seen, cg, meta, funcs, frs, reqs)) == True{} : Bool}:
   match sr:
     case Cg.Cg.SigRes.ok{+ar, +qm}:
       +smeta = Cg.Cg.pack_meta(cid, ar, qm)
       +ctx : Cg.Cg.Ctx = Cg.Cg.Ctx{k, at, smeta, ar, qm, ids, refs, rc, meta, consts, cg}
       sl.allregs.built(
         Cg.Cg.tres.out(Cg.Cg.tree(128n, ctx, Nil{}, Nil{}, Nil{}, 0n, Cg.Cg.r.first(ar), Cg.Cg.TTask.tree{v})),
-        k, ar, qm, cid, bud, reqs, h)
+        k, ar, qm, cid, bud, frs, reqs, h)
     case Cg.Cg.SigRes.bad{}:
       h
     case Cg.Cg.SigRes.any{}:
@@ -1592,13 +1605,13 @@ def sl.allregs.if(
   ok: Bool, +k: List<&2, Word(8n)>, +v: Bk.Term, +at: U32,
   +ids: Mc.Img.Trie, +refs: Mc.Img.Trie, +rc: Mc.Img.Trie, +consts: Mc.Img.Trie,
   +cid: U32, +bud: U32, +seen: Mc.Img.Trie, +cg: Mc.Img.Trie, +meta: Mc.Img.Trie,
-  +funcs: List<&2, Cg.Cg.Compiled>, +reqs: List<&2, SL.Req>, +h: {sl.AllRegs(reqs) == True{} : Bool}) ->
-  {sl.AllRegs(sl.collect.if(ok, k, v, at, ids, refs, rc, consts, cid, bud, seen, cg, meta, funcs, reqs)) == True{} : Bool}:
+  +funcs: List<&2, Cg.Cg.Compiled>, +frs: List<&2, Nat>, +reqs: List<&2, SL.Req>, +h: {sl.AllRegs(reqs) == True{} : Bool}) ->
+  {sl.AllRegs(sl.collect.if(ok, k, v, at, ids, refs, rc, consts, cid, bud, seen, cg, meta, funcs, frs, reqs)) == True{} : Bool}:
   match ok:
     case False{}:
       h
     case True{}:
-      sl.allregs.sig(Cg.Cg.sig.go(v, 0n, 0n, 0), k, v, at, ids, refs, rc, consts, cid, bud, seen, cg, meta, funcs, reqs, h)
+      sl.allregs.sig(Cg.Cg.sig.go(v, 0n, 0n, 0), k, v, at, ids, refs, rc, consts, cid, bud, seen, cg, meta, funcs, frs, reqs, h)
 
 def sl.allregs.def(
   +k: List<&2, Word(8n)>, +v: Bk.Term, +at: U32, +sz: U32,
@@ -1606,7 +1619,7 @@ def sl.allregs.def(
   acc: Cg.Cg.LoopAcc, +reqs: List<&2, SL.Req>, +h: {sl.AllRegs(reqs) == True{} : Bool}) ->
   {sl.AllRegs(sl.collect.def(k, v, at, sz, ids, refs, rc, consts, acc, reqs)) == True{} : Bool}:
   match acc:
-    case Cg.Cg.LoopAcc{+cid, +bud, +seen, +cg, +meta, funcs}:
+    case Cg.Cg.LoopAcc{+cid, +bud, +seen, +cg, +meta, funcs, +frs}:
       +is_dup = U32.is_ne(Mc.Img.trie.find(seen, k), 0)
       +seen1 = Mc.Img.trie.add(seen, k, 1)
       +is_prim = U32.is_ne(U32.and(Mc.Img.trie.find(meta, k), 255), 0)
@@ -1614,7 +1627,7 @@ def sl.allregs.def(
       +b_lt = U32.is_lt(cid, 8000)
       +b_post = Cg.Cg.takes_term(v)
       sl.allregs.if(b_pre && b_lt && b_post,
-        k, v, at, ids, refs, rc, consts, cid, bud, seen1, cg, meta, funcs, reqs, h)
+        k, v, at, ids, refs, rc, consts, cid, bud, seen1, cg, meta, funcs, frs, reqs, h)
 
 def sl.allregs.fwd(
   dl: List<&2, Bk.Def>, el: List<&2, Mc.Img.Def>,

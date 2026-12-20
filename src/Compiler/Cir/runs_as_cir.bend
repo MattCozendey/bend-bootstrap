@@ -7655,44 +7655,45 @@ def u.RemFuncs(+R: Nat, fs: List<&2, Cg.Cg.Compiled>) -> Data:
 
 def u.RemAcc(+R: Nat, acc: Cg.Cg.LoopAcc) -> Data:
   match acc:
-    case Cg.Cg.LoopAcc{_, _, _, _, _, fs}: u.RemFuncs(R, fs)
+    case Cg.Cg.LoopAcc{_, _, _, _, _, fs, frs}: u.RemFuncs(R, fs)
 
 def u.rem.compile_def.commit(+R: Nat, ok: Bool, +cid: U32, +bud0: U32, +bud1: U32, +seen: Mc.Img.Trie,
-  +cg: Mc.Img.Trie, +meta: Mc.Img.Trie, +funcs: List<&2, Cg.Cg.Compiled>, +k: List<&2, Word(8n)>,
-  +info: U32, +smeta: U32, +p: Nat, +regs: Nat, +body: Cr.Cir.Stmt, +ret: List<&2, Cr.Cir.Expr>, +oom: List<&2, U32>, +ar: Nat,
+  +cg: Mc.Img.Trie, +meta: Mc.Img.Trie, +funcs: List<&2, Cg.Cg.Compiled>, +frs: List<&2, Nat>, +k: List<&2, Word(8n)>,
+  +info: U32, +smeta: U32, +p: Nat, +regs: Nat, +body: Cr.Cir.Stmt, +ret: List<&2, Cr.Cir.Expr>, +oom: List<&2, U32>, +ar: Nat, +nf: Nat,
   hb: u.RemLe(R, body), hfs: u.RemFuncs(R, funcs)) ->
-  u.RemAcc(R, Cg.Cg.compile_def.commit(ok, cid, bud0, bud1, seen, cg, meta, funcs, k, info, smeta,
-    Cr.Cir.Func{p, regs, body, ret, oom}, ar)):
+  u.RemAcc(R, Cg.Cg.compile_def.commit(ok, cid, bud0, bud1, seen, cg, meta, funcs, frs, k, info, smeta,
+    Cr.Cir.Func{p, regs, body, ret, oom}, ar, nf)):
   match ok:
     case False{}: hfs
     case True{}: (hb, hfs)
 
 def u.rem.compile_def.built(+R: Nat, res: Maybe<&2, Cg.Cg.Out>, +k: List<&2, Word(8n)>, +ar: Nat, +qm: U32, +smeta: U32,
-  +cid: U32, +bud: U32, +seen: Mc.Img.Trie, +cg: Mc.Img.Trie, +meta: Mc.Img.Trie, +funcs: List<&2, Cg.Cg.Compiled>,
+  +cid: U32, +bud: U32, +seen: Mc.Img.Trie, +cg: Mc.Img.Trie, +meta: Mc.Img.Trie, +funcs: List<&2, Cg.Cg.Compiled>, +frs: List<&2, Nat>,
   hres: u.MOutRem(R, res), hfs: u.RemFuncs(R, funcs)) ->
-  u.RemAcc(R, Cg.Cg.compile_def.built(res, k, ar, qm, smeta, cid, bud, seen, cg, meta, funcs)):
+  u.RemAcc(R, Cg.Cg.compile_def.built(res, k, ar, qm, smeta, cid, bud, seen, cg, meta, funcs, frs)):
   match res:
     case None{}: hfs
     case Some{Cg.Cg.Out{+body, +mr, +dp, _, +ue, +ul, +hnt}}:
       +wrapped = Cg.Cg.wrap_body(ar, ul, body)
       +bud1 = Cg.Cg.spend.stmt(wrapped, Cg.Cg.spend.nat(15n, bud))
       +info = Cg.Cg.pack_info(cid, ar, qm, dp, Bool.not(ue), hnt)
-      u.rem.compile_def.commit(R, U32.is_ne(bud1, 0) && Nat.is_le(Cg.Cg.nat_max(mr, Cg.Cg.r.first(ar)), 64n), cid, bud, bud1, seen, cg, meta, funcs, k, info, smeta,
-        ar, Cg.Cg.nat_max(mr, Cg.Cg.r.first(ar)), wrapped, [Mc.M.g(Cg.Cg.r.st(ar)), Mc.M.g(Cg.Cg.r.res(ar))], [0, 0], ar,
+      +nf = Cg.Cg.frames.def(wrapped, frs, Nat.sub(U32.to_nat(cid), 1n))
+      u.rem.compile_def.commit(R, U32.is_ne(bud1, 0) && Nat.is_le(Cg.Cg.nat_max(mr, Cg.Cg.r.first(ar)), 64n) && Nat.is_le(nf, Cg.Cg.frames()), cid, bud, bud1, seen, cg, meta, funcs, frs, k, info, smeta,
+        ar, Cg.Cg.nat_max(mr, Cg.Cg.r.first(ar)), wrapped, [Mc.M.g(Cg.Cg.r.st(ar)), Mc.M.g(Cg.Cg.r.res(ar))], [0, 0], ar, nf,
         u.rem.wrap_body(R, ar, ul, body, hres), hfs)
 
 def u.rem.compile_def.sig(+R: Nat, +h4R: N.Le(4n, R), +h128R: N.Le(128n, R),
   sr: Cg.Cg.SigRes, +k: List<&2, Word(8n)>, +v: Bk.Term, +at: U32,
   +ids: Mc.Img.Trie, +refs: Mc.Img.Trie, +rc: Mc.Img.Trie, +consts: Mc.Img.Trie,
-  +cid: U32, +bud: U32, +seen: Mc.Img.Trie, +cg: Mc.Img.Trie, +meta: Mc.Img.Trie, +funcs: List<&2, Cg.Cg.Compiled>,
+  +cid: U32, +bud: U32, +seen: Mc.Img.Trie, +cg: Mc.Img.Trie, +meta: Mc.Img.Trie, +funcs: List<&2, Cg.Cg.Compiled>, +frs: List<&2, Nat>,
   hfs: u.RemFuncs(R, funcs)) ->
-  u.RemAcc(R, Cg.Cg.compile_def.sig(sr, k, v, at, ids, refs, rc, consts, cid, bud, seen, cg, meta, funcs)):
+  u.RemAcc(R, Cg.Cg.compile_def.sig(sr, k, v, at, ids, refs, rc, consts, cid, bud, seen, cg, meta, funcs, frs)):
   match sr:
     case Cg.Cg.SigRes.ok{+ar, +qm}:
       +smeta = Cg.Cg.pack_meta(cid, ar, qm)
       +ctx : Cg.Cg.Ctx = Cg.Cg.Ctx{k, at, smeta, ar, qm, ids, refs, rc, meta, consts, cg}
       u.rem.compile_def.built(R, Cg.Cg.tres.out(Cg.Cg.tree(128n, ctx, Nil{}, Nil{}, Nil{}, 0n, Cg.Cg.r.first(ar), Cg.Cg.TTask.tree{v})),
-        k, ar, qm, smeta, cid, bud, seen, cg, meta, funcs,
+        k, ar, qm, smeta, cid, bud, seen, cg, meta, funcs, frs,
         u.tres.out.rem(R, 128n, Cg.Cg.tree(128n, ctx, Nil{}, Nil{}, Nil{}, 0n, Cg.Cg.r.first(ar), Cg.Cg.TTask.tree{v}),
           u.rem.tree(R, h4R, 128n, h128R, ctx, Nil{}, Nil{}, Nil{}, 0n, Cg.Cg.r.first(ar), Cg.Cg.TTask.tree{v})), hfs)
     case Cg.Cg.SigRes.bad{}: hfs
@@ -7701,12 +7702,12 @@ def u.rem.compile_def.sig(+R: Nat, +h4R: N.Le(4n, R), +h128R: N.Le(128n, R),
 def u.rem.compile_def.if(+R: Nat, +h4R: N.Le(4n, R), +h128R: N.Le(128n, R),
   ok: Bool, +k: List<&2, Word(8n)>, +v: Bk.Term, +at: U32,
   +ids: Mc.Img.Trie, +refs: Mc.Img.Trie, +rc: Mc.Img.Trie, +consts: Mc.Img.Trie,
-  +cid: U32, +bud: U32, +seen: Mc.Img.Trie, +cg: Mc.Img.Trie, +meta: Mc.Img.Trie, +funcs: List<&2, Cg.Cg.Compiled>,
+  +cid: U32, +bud: U32, +seen: Mc.Img.Trie, +cg: Mc.Img.Trie, +meta: Mc.Img.Trie, +funcs: List<&2, Cg.Cg.Compiled>, +frs: List<&2, Nat>,
   hfs: u.RemFuncs(R, funcs)) ->
-  u.RemAcc(R, Cg.Cg.compile_def.if(ok, k, v, at, ids, refs, rc, consts, cid, bud, seen, cg, meta, funcs)):
+  u.RemAcc(R, Cg.Cg.compile_def.if(ok, k, v, at, ids, refs, rc, consts, cid, bud, seen, cg, meta, funcs, frs)):
   match ok:
     case False{}: hfs
-    case True{}: u.rem.compile_def.sig(R, h4R, h128R, Cg.Cg.sig.go(v, 0n, 0n, 0), k, v, at, ids, refs, rc, consts, cid, bud, seen, cg, meta, funcs, hfs)
+    case True{}: u.rem.compile_def.sig(R, h4R, h128R, Cg.Cg.sig.go(v, 0n, 0n, 0), k, v, at, ids, refs, rc, consts, cid, bud, seen, cg, meta, funcs, frs, hfs)
 
 def u.rem.compile_def(+R: Nat, +h4R: N.Le(4n, R), +h128R: N.Le(128n, R),
   +k: List<&2, Word(8n)>, +v: Bk.Term, +at: U32, +sz: U32,
@@ -7714,13 +7715,13 @@ def u.rem.compile_def(+R: Nat, +h4R: N.Le(4n, R), +h128R: N.Le(128n, R),
   acc: Cg.Cg.LoopAcc, hacc: u.RemAcc(R, acc)) ->
   u.RemAcc(R, Cg.Cg.compile_def(k, v, at, sz, ids, refs, rc, consts, acc)):
   match acc:
-    case Cg.Cg.LoopAcc{+cid, +bud, +seen, +cg, +meta, +funcs}:
+    case Cg.Cg.LoopAcc{+cid, +bud, +seen, +cg, +meta, +funcs, +frs}:
       +is_dup = U32.is_ne(Mc.Img.trie.find(seen, k), 0)
       +seen1 = Mc.Img.trie.add(seen, k, 1)
       +is_prim = U32.is_ne(U32.and(Mc.Img.trie.find(meta, k), 255), 0)
       +ok_size = U32.is_le(sz, 640) && U32.is_lt(cid, 8000)
       u.rem.compile_def.if(R, h4R, h128R, Bool.not(is_dup) && Bool.not(is_prim) && ok_size && Cg.Cg.takes_term(v),
-        k, v, at, ids, refs, rc, consts, cid, bud, seen1, cg, meta, funcs, hacc)
+        k, v, at, ids, refs, rc, consts, cid, bud, seen1, cg, meta, funcs, frs, hacc)
 
 def u.rem.compile_defs(+R: Nat, +h4R: N.Le(4n, R), +h128R: N.Le(128n, R),
   ds: List<&2, Bk.Def>, es: List<&2, Mc.Img.Def>,
@@ -7904,14 +7905,14 @@ def u.fdep.done(+u: Nat, +T10: U32, +L: U32, +E: U32, +S16: U32, +MD: U32,
   +hlen: N.Le(List.length(&2, Cr.Cir.Func, CgS.Result.funcs(Cg.Cg.compile.done(ds, es, ids, refs, res))), 8n+U32.to_nat(L))) ->
   H.funcs.dep.ok(CgS.Result.funcs(Cg.Cg.compile.done(ds, es, ids, refs, res)), MD):
   match res:
-    case Cg.Cg.LoopAcc{+a0, +a1, +a2, +a3, +a4, +rev_fs}:
+    case Cg.Cg.LoopAcc{+a0, +a1, +a2, +a3, +a4, +rev_fs, +frs}:
       +eu = CV.big_ok.u(u, T10, L, E, S16, hb)
       +hL = CV.le_L_d13(u, T10, L, E, S16, hb)
       +fs = List.reverse(&2, Cg.Cg.Compiled, rev_fs)
       +ext = Cg.Cg.extract_funcs(fs)
       +tail : List<&2, Cr.Cir.Func> = Con{Cg.Cg.make_dispatch(fs), ext}
       +all_fs = List.append(&2, Cr.Cir.Func, Mc.Mach.funcs.core(), tail)
-      +eF : {CgS.Result.funcs(Cg.Cg.compile.done(ds, es, ids, refs, Cg.Cg.LoopAcc{a0, a1, a2, a3, a4, rev_fs})) == all_fs : List<&2, Cr.Cir.Func>} = {==}
+      +eF : {CgS.Result.funcs(Cg.Cg.compile.done(ds, es, ids, refs, Cg.Cg.LoopAcc{a0, a1, a2, a3, a4, rev_fs, frs})) == all_fs : List<&2, Cr.Cir.Func>} = {==}
       +hlen = {(%eF : N.Le(List.length(&2, Cr.Cir.Func, _), 8n+U32.to_nat(L)); hlen) : N.Le(List.length(&2, Cr.Cir.Func, all_fs), 8n+U32.to_nat(L))}
       +hN = {(%eF : N.Le(Nat.add(CS.NS(Mc.Mach.code()), CS.NFs(_)), N.D(20n, 1n)); hN) :
         N.Le(Nat.add(CS.NS(Mc.Mach.code()), CS.NFs(all_fs)), N.D(20n, 1n))}
@@ -7940,7 +7941,7 @@ def u.fdep.done(+u: Nat, +T10: U32, +L: U32, +E: U32, +S16: U32, +MD: U32,
               CSz.nfs.app(Mc.Mach.funcs.core(), tail), hNu)))
       +hext : H.funcs.dep.ok(ext, MD) =
         u.fdep.extract(u, eu, MD, vMD, fs, u.rem.rev_go(252n, rev_fs, Nil{}, hrem, Unit{}), hext_ns)
-      %Equal.sym(List<&2, Cr.Cir.Func>, CgS.Result.funcs(Cg.Cg.compile.done(ds, es, ids, refs, Cg.Cg.LoopAcc{a0, a1, a2, a3, a4, rev_fs})), all_fs, eF) :
+      %Equal.sym(List<&2, Cr.Cir.Func>, CgS.Result.funcs(Cg.Cg.compile.done(ds, es, ids, refs, Cg.Cg.LoopAcc{a0, a1, a2, a3, a4, rev_fs, frs})), all_fs, eF) :
         H.funcs.dep.ok(_, MD)
       u.fdep.app(Mc.Mach.funcs.core(), tail, MD, hcore, u.fdep.app([Cg.Cg.make_dispatch(fs)], ext, MD, hdisp, hext))
 
@@ -8036,7 +8037,7 @@ def u.cg.bundle.of(
   +refs = Hp.CgMeta.refs(ds)
   +rc = Hp.CgMeta.rc(ds)
   +consts = Hp.CgMeta.consts(ds)
-  +acc0 : Cg.Cg.LoopAcc = Cg.Cg.LoopAcc{1, 524288, Mc.Img.Trie.none{}, Mc.Img.Trie.none{}, Hp.CgMeta.prims(ds), Nil{}}
+  +acc0 : Cg.Cg.LoopAcc = Cg.Cg.LoopAcc{1, 524288, Mc.Img.Trie.none{}, Mc.Img.Trie.none{}, Hp.CgMeta.prims(ds), Nil{}, Nil{}}
   +res = Hp.CgMeta.accum(ds)
   +eacc : {Cg.Cg.compile_defs(ds, es, ids, refs, rc, consts, acc0) == res : Cg.Cg.LoopAcc} = {==}
   +hrem : u.RemAcc(252n, res) =

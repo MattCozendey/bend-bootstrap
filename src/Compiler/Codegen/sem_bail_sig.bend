@@ -77,7 +77,7 @@ type bsg.InvT<+ds: List<&2, Bk.Def>, +dl: List<&2, Bk.Def>, +seen: Mc.Img.Trie, 
 
 def bsg.Inv(+ds: List<&2, Bk.Def>, +dl: List<&2, Bk.Def>, acc: Cg.Cg.LoopAcc) -> Data:
   match acc:
-    case Cg.Cg.LoopAcc{_, _, +seen, +cg, _, _}:
+    case Cg.Cg.LoopAcc{_, _, +seen, +cg, _, _, +frs}:
       bsg.InvT<ds, dl, seen, cg>
 
 type bsg.FinT<+ds: List<&2, Bk.Def>, +cg: Mc.Img.Trie> is Data:
@@ -85,7 +85,7 @@ type bsg.FinT<+ds: List<&2, Bk.Def>, +cg: Mc.Img.Trie> is Data:
 
 def bsg.Fin(+ds: List<&2, Bk.Def>, acc: Cg.Cg.LoopAcc) -> Data:
   match acc:
-    case Cg.Cg.LoopAcc{_, _, _, +cg, _, _}:
+    case Cg.Cg.LoopAcc{_, _, _, +cg, _, _, +frs}:
       bsg.FinT<ds, cg>
 
 # Functions
@@ -255,14 +255,14 @@ def bsg.inv.add(+ds: List<&2, Bk.Def>, +k0: List<&2, Word(8n)>, +T: Bk.Term, +v:
 
 def bsg.inv.commit(ok: Bool, +ds: List<&2, Bk.Def>, +k0: List<&2, Word(8n)>, +T: Bk.Term, +v: Bk.Term, +o: Bool,
   +rds: List<&2, Bk.Def>, +cid: U32, +bud0: U32, +bud1: U32, +seen: Mc.Img.Trie,
-  +cg: Mc.Img.Trie, +meta: Mc.Img.Trie, +funcs: List<&2, Cg.Cg.Compiled>,
-  +info: U32, +smeta: U32, +fn: Cr.Cir.Func, +ar: Nat,
+  +cg: Mc.Img.Trie, +meta: Mc.Img.Trie, +funcs: List<&2, Cg.Cg.Compiled>, +frs: List<&2, Nat>,
+  +info: U32, +smeta: U32, +fn: Cr.Cir.Func, +ar: Nat, +nf: Nat,
   +inv0: bsg.InvT<ds, rds, Mc.Img.trie.add(seen, k0, 1), cg>,
   +hcg0: {SIC.SIC.none(Mc.Img.trie.get(k0, cg)) == True{} : Bool},
   +hs2: {SIC.SIC.none(Mc.Img.trie.get(k0, seen)) || SIC.SIC.nz(seen, k0) == True{} : Bool},
   +hget: {El.Book.get(ds, k0) == Some{Bk.Def{k0, T, v, o}} : Maybe<Bk.Def>},
   +hsig: {Cg.Cg.sig.go(v, 0n, 0n, 0) == Cg.Cg.SigRes.ok{Cg.Cg.info.arity(info), Cg.Cg.info.qmask(info)} : Cg.Cg.SigRes}) ->
-  bsg.Inv(ds, rds, Cg.Cg.compile_def.commit(ok, cid, bud0, bud1, Mc.Img.trie.add(seen, k0, 1), cg, meta, funcs, k0, info, smeta, fn, ar)):
+  bsg.Inv(ds, rds, Cg.Cg.compile_def.commit(ok, cid, bud0, bud1, Mc.Img.trie.add(seen, k0, 1), cg, meta, funcs, frs, k0, info, smeta, fn, ar, nf)):
   match ok:
     case False{}:
       inv0
@@ -271,7 +271,7 @@ def bsg.inv.commit(ok: Bool, +ds: List<&2, Bk.Def>, +k0: List<&2, Word(8n)>, +T:
 
 def bsg.inv.built(res: Maybe<&2, Cg.Cg.Out>, +ds: List<&2, Bk.Def>, +k0: List<&2, Word(8n)>, +T: Bk.Term, +v: Bk.Term, +o: Bool,
   +rds: List<&2, Bk.Def>, +ar: Nat, +qm: U32,
-  +cid: U32, +bud: U32, +seen: Mc.Img.Trie, +cg: Mc.Img.Trie, +meta: Mc.Img.Trie, +funcs: List<&2, Cg.Cg.Compiled>,
+  +cid: U32, +bud: U32, +seen: Mc.Img.Trie, +cg: Mc.Img.Trie, +meta: Mc.Img.Trie, +funcs: List<&2, Cg.Cg.Compiled>, +frs: List<&2, Nat>,
   +inv0: bsg.InvT<ds, rds, Mc.Img.trie.add(seen, k0, 1), cg>,
   +hcg0: {SIC.SIC.none(Mc.Img.trie.get(k0, cg)) == True{} : Bool},
   +hs2: {SIC.SIC.none(Mc.Img.trie.get(k0, seen)) || SIC.SIC.nz(seen, k0) == True{} : Bool},
@@ -282,7 +282,7 @@ def bsg.inv.built(res: Maybe<&2, Cg.Cg.Out>, +ds: List<&2, Bk.Def>, +k0: List<&2
   +h4: {Nat.is_le(ar, 4n) == True{} : Bool},
   +hqm: {U32.is_lt(qm, 16) == True{} : Bool}) ->
   bsg.Inv(ds, rds, Cg.Cg.compile_def.built(res, k0, ar, qm, Cg.Cg.pack_meta(cid, ar, qm), cid, bud,
-    Mc.Img.trie.add(seen, k0, 1), cg, meta, funcs)):
+    Mc.Img.trie.add(seen, k0, 1), cg, meta, funcs, frs)):
   match res:
     case None{}:
       inv0
@@ -299,13 +299,14 @@ def bsg.inv.built(res: Maybe<&2, Cg.Cg.Out>, +ds: List<&2, Bk.Def>, +k0: List<&2
           {Cg.Cg.sig.go(v, 0n, 0n, 0) == Cg.Cg.SigRes.ok{_, Cg.Cg.info.qmask(info)} : Cg.Cg.SigRes};
           (%Equal.sym(U32, Cg.Cg.info.qmask(info), qm, iqm) :
             {Cg.Cg.sig.go(v, 0n, 0n, 0) == Cg.Cg.SigRes.ok{ar, _} : Cg.Cg.SigRes}; hsr))
-      bsg.inv.commit(U32.is_ne(bud1, 0) && Nat.is_le(Cg.Cg.nat_max(mr, Cg.Cg.r.first(ar)), 64n), ds, k0, T, v, o, rds,
-        cid, bud, bud1, seen, cg, meta, funcs, info, Cg.Cg.pack_meta(cid, ar, qm), fn, ar, inv0, hcg0, hs2, hget, hsig)
+      +nf = Cg.Cg.frames.def(wrapped, frs, Nat.sub(U32.to_nat(cid), 1n))
+      bsg.inv.commit(U32.is_ne(bud1, 0) && Nat.is_le(Cg.Cg.nat_max(mr, Cg.Cg.r.first(ar)), 64n) && Nat.is_le(nf, Cg.Cg.frames()), ds, k0, T, v, o, rds,
+        cid, bud, bud1, seen, cg, meta, funcs, frs, info, Cg.Cg.pack_meta(cid, ar, qm), fn, ar, nf, inv0, hcg0, hs2, hget, hsig)
 
 def bsg.inv.sig(sr: Cg.Cg.SigRes, +ds: List<&2, Bk.Def>, +k0: List<&2, Word(8n)>, +T: Bk.Term, +v: Bk.Term, +o: Bool,
   +rds: List<&2, Bk.Def>, +at: U32,
   +ids: Mc.Img.Trie, +refs: Mc.Img.Trie, +rc: Mc.Img.Trie, +consts: Mc.Img.Trie,
-  +cid: U32, +bud: U32, +seen: Mc.Img.Trie, +cg: Mc.Img.Trie, +meta: Mc.Img.Trie, +funcs: List<&2, Cg.Cg.Compiled>,
+  +cid: U32, +bud: U32, +seen: Mc.Img.Trie, +cg: Mc.Img.Trie, +meta: Mc.Img.Trie, +funcs: List<&2, Cg.Cg.Compiled>, +frs: List<&2, Nat>,
   +inv0: bsg.InvT<ds, rds, Mc.Img.trie.add(seen, k0, 1), cg>,
   +hcg0: {SIC.SIC.none(Mc.Img.trie.get(k0, cg)) == True{} : Bool},
   +hs2: {SIC.SIC.none(Mc.Img.trie.get(k0, seen)) || SIC.SIC.nz(seen, k0) == True{} : Bool},
@@ -313,7 +314,7 @@ def bsg.inv.sig(sr: Cg.Cg.SigRes, +ds: List<&2, Bk.Def>, +k0: List<&2, Word(8n)>
   +esr: {Cg.Cg.sig.go(v, 0n, 0n, 0) == sr : Cg.Cg.SigRes},
   +hid: {U32.is_lt(cid, 8192) == True{} : Bool},
   +hsok: {CS.Sig.ok(sr) == True{} : Bool}) ->
-  bsg.Inv(ds, rds, Cg.Cg.compile_def.sig(sr, k0, v, at, ids, refs, rc, consts, cid, bud, Mc.Img.trie.add(seen, k0, 1), cg, meta, funcs)):
+  bsg.Inv(ds, rds, Cg.Cg.compile_def.sig(sr, k0, v, at, ids, refs, rc, consts, cid, bud, Mc.Img.trie.add(seen, k0, 1), cg, meta, funcs, frs)):
   match sr:
     case Cg.Cg.SigRes.ok{+ar, +qm}:
       +h14 = K.bool.and_l(Nat.is_ge(ar, 1n) && Nat.is_le(ar, 4n), U32.is_lt(qm, 16), hsok)
@@ -324,7 +325,7 @@ def bsg.inv.sig(sr: Cg.Cg.SigRes, +ds: List<&2, Bk.Def>, +k0: List<&2, Word(8n)>
       +ctx : Cg.Cg.Ctx = Cg.Cg.Ctx{k0, at, smeta, ar, qm, ids, refs, rc, meta, consts, cg}
       bsg.inv.built(
         Cg.Cg.tres.out(Cg.Cg.tree(128n, ctx, Nil{}, Nil{}, Nil{}, 0n, Cg.Cg.r.first(ar), Cg.Cg.TTask.tree{v})),
-        ds, k0, T, v, o, rds, ar, qm, cid, bud, seen, cg, meta, funcs, inv0, hcg0, hs2, hget, esr, hid, h1, h4, hqm)
+        ds, k0, T, v, o, rds, ar, qm, cid, bud, seen, cg, meta, funcs, frs, inv0, hcg0, hs2, hget, esr, hid, h1, h4, hqm)
     case Cg.Cg.SigRes.bad{}:
       inv0
     case Cg.Cg.SigRes.any{}:
@@ -333,11 +334,11 @@ def bsg.inv.sig(sr: Cg.Cg.SigRes, +ds: List<&2, Bk.Def>, +k0: List<&2, Word(8n)>
 def bsg.inv.if(ok: Bool, +ds: List<&2, Bk.Def>, +k0: List<&2, Word(8n)>, +T: Bk.Term, +v: Bk.Term, +o: Bool,
   +rds: List<&2, Bk.Def>, +at: U32,
   +ids: Mc.Img.Trie, +refs: Mc.Img.Trie, +rc: Mc.Img.Trie, +consts: Mc.Img.Trie,
-  +cid: U32, +bud: U32, +seen: Mc.Img.Trie, +cg: Mc.Img.Trie, +meta: Mc.Img.Trie, +funcs: List<&2, Cg.Cg.Compiled>,
+  +cid: U32, +bud: U32, +seen: Mc.Img.Trie, +cg: Mc.Img.Trie, +meta: Mc.Img.Trie, +funcs: List<&2, Cg.Cg.Compiled>, +frs: List<&2, Nat>,
   +inv: bsg.InvT<ds, Con{Bk.Def{k0, T, v, o}, rds}, seen, cg>,
   hpd: @+hok:{ok == True{} : Bool} -> {SIC.SIC.nz(seen, k0) == False{} : Bool},
   hpi: @+hok:{ok == True{} : Bool} -> {U32.is_lt(cid, 8192) == True{} : Bool}) ->
-  bsg.Inv(ds, rds, Cg.Cg.compile_def.if(ok, k0, v, at, ids, refs, rc, consts, cid, bud, Mc.Img.trie.add(seen, k0, 1), cg, meta, funcs)):
+  bsg.Inv(ds, rds, Cg.Cg.compile_def.if(ok, k0, v, at, ids, refs, rc, consts, cid, bud, Mc.Img.trie.add(seen, k0, 1), cg, meta, funcs, frs)):
   match ok:
     case False{}:
       bsg.inv.seen(ds, k0, T, v, o, rds, seen, cg, inv)
@@ -357,7 +358,7 @@ def bsg.inv.if(ok: Bool, +ds: List<&2, Bk.Def>, +k0: List<&2, Word(8n)>, +T: Bk.
       +e4 = g4(hdup)
       +hget : {El.Book.get(ds, k0) == Some{Bk.Def{k0, T, v, o}} : Maybe<Bk.Def>} =
         (%IP.st.tr.name.eq.refl(k0) : {El.Book.get(ds, k0) == El.Book.get.if(_, Bk.Def{k0, T, v, o}, El.Book.get(rds, k0)) : Maybe<Bk.Def>}; e4)
-      bsg.inv.sig(Cg.Cg.sig.go(v, 0n, 0n, 0), ds, k0, T, v, o, rds, at, ids, refs, rc, consts, cid, bud, seen, cg, meta, funcs,
+      bsg.inv.sig(Cg.Cg.sig.go(v, 0n, 0n, 0), ds, k0, T, v, o, rds, at, ids, refs, rc, consts, cid, bud, seen, cg, meta, funcs, frs,
         inv0, hcg0, g2, hget, {==}, hid, CPf.sig.ok(v))
 
 def bsg.inv.step(+ds: List<&2, Bk.Def>, +k0: List<&2, Word(8n)>, +T: Bk.Term, +v: Bk.Term, +o: Bool,
@@ -366,13 +367,13 @@ def bsg.inv.step(+ds: List<&2, Bk.Def>, +k0: List<&2, Word(8n)>, +T: Bk.Term, +v
   +inv: bsg.Inv(ds, Con{Bk.Def{k0, T, v, o}, rds}, acc)) ->
   bsg.Inv(ds, rds, Cg.Cg.compile_def(k0, v, at, sz, ids, refs, rc, consts, acc)):
   match acc:
-    case Cg.Cg.LoopAcc{+cid, +bud, +seen, +cg, +meta, +funcs}:
+    case Cg.Cg.LoopAcc{+cid, +bud, +seen, +cg, +meta, +funcs, +frs}:
       +is_dup = U32.is_ne(Mc.Img.trie.find(seen, k0), 0)
       +is_prim = U32.is_ne(U32.and(Mc.Img.trie.find(meta, k0), 255), 0)
       +ok_size = U32.is_le(sz, 640) && U32.is_lt(cid, 8000)
       +takes = Cg.Cg.takes_term(v)
       +ok = Bool.not(is_dup) && Bool.not(is_prim) && ok_size && takes
-      bsg.inv.if(ok, ds, k0, T, v, o, rds, at, ids, refs, rc, consts, cid, bud, seen, cg, meta, funcs, inv,
+      bsg.inv.if(ok, ds, k0, T, v, o, rds, at, ids, refs, rc, consts, cid, bud, seen, cg, meta, funcs, frs, inv,
         +hok =>
           +hl = K.bool.and_l((Bool.not(is_dup) && Bool.not(is_prim)) && ok_size, takes, hok)
           +hpair = K.bool.and_l(Bool.not(is_dup) && Bool.not(is_prim), ok_size, hl)
@@ -386,7 +387,7 @@ def bsg.inv.step(+ds: List<&2, Bk.Def>, +k0: List<&2, Word(8n)>, +T: Bk.Term, +v
 
 def bsg.fin.of(+ds: List<&2, Bk.Def>, +dl: List<&2, Bk.Def>, acc: Cg.Cg.LoopAcc, +inv: bsg.Inv(ds, dl, acc)) -> bsg.Fin(ds, acc):
   match acc:
-    case Cg.Cg.LoopAcc{_, _, +seen, +cg, _, _}:
+    case Cg.Cg.LoopAcc{_, _, +seen, +cg, _, _, +frs}:
       bsg.FinT{dl, seen, inv}
 
 def bsg.inv.defs(dl: List<&2, Bk.Def>, el: List<&2, Mc.Img.Def>, +ds: List<&2, Bk.Def>,
@@ -409,14 +410,14 @@ def bsg.inv.init(+ds: List<&2, Bk.Def>) -> bsg.InvT<ds, ds, Mc.Img.Trie.none{}, 
 def bsg.fin.get(+ds: List<&2, Bk.Def>, acc: Cg.Cg.LoopAcc, +fin: bsg.Fin(ds, acc), +k: List<&2, Word(8n)>) ->
   bsg.A(ds, Mc.Img.trie.get(k, SL.sl.acc.cg(acc)), k):
   match acc:
-    case Cg.Cg.LoopAcc{_, _, _, +cg, _, _}:
+    case Cg.Cg.LoopAcc{_, _, _, +cg, _, _, +frs}:
       match fin:
         case bsg.FinT{+dl, +seen, +inv}:
           bsg.j3(ds, dl, seen, Mc.Img.trie.get(k, cg), k, bsg.at(ds, dl, seen, cg, inv, k))
 
 # THEOREM: a name with a cg entry w names a def whose body's signature is w's
 def bsg.cg_def(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>) -> bsg.A(ds, Mc.Img.trie.get(k, SL.sl.cg(ds)), k):
-  +acc0 : Cg.Cg.LoopAcc = Cg.Cg.LoopAcc{1, 524288, Mc.Img.Trie.none{}, Mc.Img.Trie.none{}, Hp.CgMeta.prims(ds), Nil{}}
+  +acc0 : Cg.Cg.LoopAcc = Cg.Cg.LoopAcc{1, 524288, Mc.Img.Trie.none{}, Mc.Img.Trie.none{}, Hp.CgMeta.prims(ds), Nil{}, Nil{}}
   bsg.fin.get(ds, Hp.CgMeta.accum(ds),
     bsg.inv.defs(ds, Hp.CgMeta.es(ds), ds, Hp.CgMeta.ids(ds), Hp.CgMeta.refs(ds), Hp.CgMeta.rc(ds), Hp.CgMeta.consts(ds),
       acc0, bsg.inv.init(ds)), k)
@@ -1440,7 +1441,7 @@ def bsg.req.commit(ok: Bool, +ds: List<&2, Bk.Def>, +r: SL.SL.Req, +reqs: List<&
       bsg.ra.snoc(ds, reqs, r, hr, hs)
 
 def bsg.req.built(res: Maybe<&2, Cg.Cg.Out>, +ds: List<&2, Bk.Def>, +k0: List<&2, Word(8n)>, +T: Bk.Term, +v: Bk.Term, +o: Bool,
-  +ar: Nat, +qm: U32, +cid: U32, +bud: U32, +reqs: List<&2, SL.SL.Req>, hr: bsg.RA(ds, reqs),
+  +ar: Nat, +qm: U32, +cid: U32, +bud: U32, +frs: List<&2, Nat>, +reqs: List<&2, SL.SL.Req>, hr: bsg.RA(ds, reqs),
   +hget: {El.Book.get(ds, k0) == Some{Bk.Def{k0, T, v, o}} : Maybe<Bk.Def>},
   +hsr: {Cg.Cg.sig.go(v, 0n, 0n, 0) == Cg.Cg.SigRes.ok{ar, qm} : Cg.Cg.SigRes},
   +hid: {U32.is_lt(cid, 8192) == True{} : Bool},
@@ -1448,7 +1449,7 @@ def bsg.req.built(res: Maybe<&2, Cg.Cg.Out>, +ds: List<&2, Bk.Def>, +k0: List<&2
   +h4: {Nat.is_le(ar, 4n) == True{} : Bool},
   +hqm: {U32.is_lt(qm, 16) == True{} : Bool},
   +htk: {Cg.Cg.takes_term(v) == True{} : Bool}) ->
-  bsg.RA(ds, SL.sl.collect.built(res, k0, ar, qm, cid, bud, reqs)):
+  bsg.RA(ds, SL.sl.collect.built(res, k0, ar, qm, cid, bud, frs, reqs)):
   match res:
     case None{}:
       hr
@@ -1459,19 +1460,20 @@ def bsg.req.built(res: Maybe<&2, Cg.Cg.Out>, +ds: List<&2, Bk.Def>, +k0: List<&2
       +iqm : {Cg.Cg.info.qmask(info) == qm : U32} = CPf.pack_info.qmask(cid, ar, qm, dp, Bool.not(ue), hnt, hid, h4, hqm)
       +hsig : {Cg.Cg.sig.go(v, 0n, 0n, 0) == Cg.Cg.SigRes.ok{ar, Cg.Cg.info.qmask(info)} : Cg.Cg.SigRes} =
         (%Equal.sym(U32, Cg.Cg.info.qmask(info), qm, iqm) : {Cg.Cg.sig.go(v, 0n, 0n, 0) == Cg.Cg.SigRes.ok{ar, _} : Cg.Cg.SigRes}; hsr)
-      bsg.req.commit(U32.is_ne(bud1, 0) && Nat.is_le(Cg.Cg.nat_max(mr, Cg.Cg.r.first(ar)), 64n), ds,
+      +nf = Cg.Cg.frames.def(wrapped, frs, Nat.sub(U32.to_nat(cid), 1n))
+      bsg.req.commit(U32.is_ne(bud1, 0) && Nat.is_le(Cg.Cg.nat_max(mr, Cg.Cg.r.first(ar)), 64n) && Nat.is_le(nf, Cg.Cg.frames()), ds,
         SL.SL.Req{cid, k0, ar, Cg.Cg.info.qmask(info), ul, body, mr}, reqs, hr, (v, ((k0, (T, (o, hget))), (hsig, (htk, h4)))))
 
 def bsg.req.sig(sr: Cg.Cg.SigRes, +ds: List<&2, Bk.Def>, +k0: List<&2, Word(8n)>, +T: Bk.Term, +v: Bk.Term, +o: Bool,
   +at: U32, +ids: Mc.Img.Trie, +refs: Mc.Img.Trie, +rc: Mc.Img.Trie, +consts: Mc.Img.Trie,
-  +cid: U32, +bud: U32, +seen: Mc.Img.Trie, +cg: Mc.Img.Trie, +meta: Mc.Img.Trie, +funcs: List<&2, Cg.Cg.Compiled>,
+  +cid: U32, +bud: U32, +seen: Mc.Img.Trie, +cg: Mc.Img.Trie, +meta: Mc.Img.Trie, +funcs: List<&2, Cg.Cg.Compiled>, +frs: List<&2, Nat>,
   +reqs: List<&2, SL.SL.Req>, hr: bsg.RA(ds, reqs),
   +hget: {El.Book.get(ds, k0) == Some{Bk.Def{k0, T, v, o}} : Maybe<Bk.Def>},
   +esr: {Cg.Cg.sig.go(v, 0n, 0n, 0) == sr : Cg.Cg.SigRes},
   +hid: {U32.is_lt(cid, 8192) == True{} : Bool},
   +hsok: {CS.Sig.ok(sr) == True{} : Bool},
   +htk: {Cg.Cg.takes_term(v) == True{} : Bool}) ->
-  bsg.RA(ds, SL.sl.collect.sig(sr, k0, v, at, ids, refs, rc, consts, cid, bud, seen, cg, meta, funcs, reqs)):
+  bsg.RA(ds, SL.sl.collect.sig(sr, k0, v, at, ids, refs, rc, consts, cid, bud, seen, cg, meta, funcs, frs, reqs)):
   match sr:
     case Cg.Cg.SigRes.ok{+ar, +qm}:
       +h14 = K.bool.and_l(Nat.is_ge(ar, 1n) && Nat.is_le(ar, 4n), U32.is_lt(qm, 16), hsok)
@@ -1482,7 +1484,7 @@ def bsg.req.sig(sr: Cg.Cg.SigRes, +ds: List<&2, Bk.Def>, +k0: List<&2, Word(8n)>
       +ctx : Cg.Cg.Ctx = Cg.Cg.Ctx{k0, at, smeta, ar, qm, ids, refs, rc, meta, consts, cg}
       bsg.req.built(
         Cg.Cg.tres.out(Cg.Cg.tree(128n, ctx, Nil{}, Nil{}, Nil{}, 0n, Cg.Cg.r.first(ar), Cg.Cg.TTask.tree{v})),
-        ds, k0, T, v, o, ar, qm, cid, bud, reqs, hr, hget, esr, hid, h1, h4, hqm, htk)
+        ds, k0, T, v, o, ar, qm, cid, bud, frs, reqs, hr, hget, esr, hid, h1, h4, hqm, htk)
     case Cg.Cg.SigRes.bad{}:
       hr
     case Cg.Cg.SigRes.any{}:
@@ -1492,12 +1494,12 @@ def bsg.req.if(ok: Bool, +ds: List<&2, Bk.Def>, +k0: List<&2, Word(8n)>, +T: Bk.
   +rds: List<&2, Bk.Def>, +at: U32,
   +ids: Mc.Img.Trie, +refs: Mc.Img.Trie, +rc: Mc.Img.Trie, +consts: Mc.Img.Trie,
   +cid: U32, +bud: U32, +seen: Mc.Img.Trie, +seen1: Mc.Img.Trie, +cg: Mc.Img.Trie, +meta: Mc.Img.Trie,
-  +funcs: List<&2, Cg.Cg.Compiled>, +reqs: List<&2, SL.SL.Req>, hr: bsg.RA(ds, reqs),
+  +funcs: List<&2, Cg.Cg.Compiled>, +frs: List<&2, Nat>, +reqs: List<&2, SL.SL.Req>, hr: bsg.RA(ds, reqs),
   +inv: bsg.InvT<ds, Con{Bk.Def{k0, T, v, o}, rds}, seen, cg>,
   hpd: @+hok:{ok == True{} : Bool} -> {SIC.SIC.nz(seen, k0) == False{} : Bool},
   hpi: @+hok:{ok == True{} : Bool} -> {U32.is_lt(cid, 8192) == True{} : Bool},
   hpt: @+hok:{ok == True{} : Bool} -> {Cg.Cg.takes_term(v) == True{} : Bool}) ->
-  bsg.RA(ds, SL.sl.collect.if(ok, k0, v, at, ids, refs, rc, consts, cid, bud, seen1, cg, meta, funcs, reqs)):
+  bsg.RA(ds, SL.sl.collect.if(ok, k0, v, at, ids, refs, rc, consts, cid, bud, seen1, cg, meta, funcs, frs, reqs)):
   match ok:
     case False{}:
       hr
@@ -1510,7 +1512,7 @@ def bsg.req.if(ok: Bool, +ds: List<&2, Bk.Def>, +k0: List<&2, Word(8n)>, +T: Bk.
       +e4 = g4(hdup)
       +hget : {El.Book.get(ds, k0) == Some{Bk.Def{k0, T, v, o}} : Maybe<Bk.Def>} =
         (%IP.st.tr.name.eq.refl(k0) : {El.Book.get(ds, k0) == El.Book.get.if(_, Bk.Def{k0, T, v, o}, El.Book.get(rds, k0)) : Maybe<Bk.Def>}; e4)
-      bsg.req.sig(Cg.Cg.sig.go(v, 0n, 0n, 0), ds, k0, T, v, o, at, ids, refs, rc, consts, cid, bud, seen1, cg, meta, funcs,
+      bsg.req.sig(Cg.Cg.sig.go(v, 0n, 0n, 0), ds, k0, T, v, o, at, ids, refs, rc, consts, cid, bud, seen1, cg, meta, funcs, frs,
         reqs, hr, hget, {==}, hid, CPf.sig.ok(v), hpt({==}))
 
 def bsg.req.def(+ds: List<&2, Bk.Def>, +k0: List<&2, Word(8n)>, +T: Bk.Term, +v: Bk.Term, +o: Bool,
@@ -1519,14 +1521,14 @@ def bsg.req.def(+ds: List<&2, Bk.Def>, +k0: List<&2, Word(8n)>, +T: Bk.Term, +v:
   +inv: bsg.Inv(ds, Con{Bk.Def{k0, T, v, o}, rds}, acc), +reqs: List<&2, SL.SL.Req>, hr: bsg.RA(ds, reqs)) ->
   bsg.RA(ds, SL.sl.collect.def(k0, v, at, sz, ids, refs, rc, consts, acc, reqs)):
   match acc:
-    case Cg.Cg.LoopAcc{+cid, +bud, +seen, +cg, +meta, +funcs}:
+    case Cg.Cg.LoopAcc{+cid, +bud, +seen, +cg, +meta, +funcs, +frs}:
       +is_dup = U32.is_ne(Mc.Img.trie.find(seen, k0), 0)
       +is_prim = U32.is_ne(U32.and(Mc.Img.trie.find(meta, k0), 255), 0)
       +b_pre = Bool.not(is_dup) && Bool.not(is_prim) && U32.is_le(sz, 640)
       +b_lt = U32.is_lt(cid, 8000)
       +b_post = Cg.Cg.takes_term(v)
       bsg.req.if(b_pre && b_lt && b_post, ds, k0, T, v, o, rds, at, ids, refs, rc, consts, cid, bud, seen,
-        Mc.Img.trie.add(seen, k0, 1), cg, meta, funcs, reqs, hr, inv,
+        Mc.Img.trie.add(seen, k0, 1), cg, meta, funcs, frs, reqs, hr, inv,
         +hok =>
           +hl = K.bool.and_l(b_pre && b_lt, b_post, hok)
           +hpre = K.bool.and_l(b_pre, b_lt, hl)
