@@ -1,2 +1,4 @@
 # every file of src/ has LF line endings, in the repo and on checkout
 src/** text=auto eol=lf
+# shell scripts have LF line endings on checkout, so that WSL can run them
+*.sh text eol=lf
