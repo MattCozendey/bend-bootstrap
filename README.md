@@ -30,3 +30,5 @@ A proven Bend2 compiler, written in proven Bend2.
    2.2: Write `Eval` using Bend2 and prove that, on terms written as Bend2 values, it rewrites as the Lean file's `Eval` does, step for step, so that our compiler's laws, written in Bend2, can use it in place of the Lean file's `Eval`. **DONE**
 
    2.3: Write a Bend2 program writer using Lean + a Bend2 program reader using Bend2 and prove that the reader gets back exactly what the writer wrote, minus the defs `main` can never reach, and that no two programs are read back the same, so that our compiler, itself a Bend2 program, can take itself as input without parsing .bendtt text. **DONE**
+
+   2.4: Write a WASM interpreter using Bend2 as stated in 1.6 so that a compiled Bend2 program can be proven, in Bend2, to match the Bend2 program's evaluation as stated in 1.3. **DONE**
