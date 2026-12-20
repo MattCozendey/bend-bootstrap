@@ -4,7 +4,7 @@
 // module inside the subset (README 1.6): of the instructions and module parts that the
 // compiler emits, in their general forms (each block type, branches with values at each depth,
 // any number of results, memory 0 named or not, LEB128 numbers in their fewest bytes or padded),
-// but none of the narrowings; most of them valid, with loops that end, and some made invalid or
+// but nothing outside the subset; most of them valid, with loops that end, and some made invalid or
 // cut short. oracle.ml gives what the reference interpreter gives for the module and for calls of
 // its exports, which become the assertions of a binary script; WasmTests.lean runs the model on
 // them as on the official tests. An assertion that fails, is unsupported or runs out of fuel is a

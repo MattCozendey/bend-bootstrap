@@ -9,8 +9,7 @@ import ../Shared/shared.bend as Sd
 # Wasm.run(f, w, i, e) runs the module of the bytes w on the input bytes i,
 # in at most f steps, on the engine e, which decides what the spec leaves
 # open (Wasm.Engine). A module outside the subset gives unsupported and does
-# not run. The model is of the version 3.0 of the spec, with the narrowings
-# of README 1.6.
+# not run. The model is of the version 3.0 of the spec (README 1.6).
 
 # Types
 # -----
