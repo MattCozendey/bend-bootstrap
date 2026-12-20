@@ -1948,15 +1948,24 @@ def Cg.frames.at(frs: List<&2, Nat>, k: Nat) -> Nat:
     case Con{_, rest} 1n+j:
       Cg.frames.at(rest, j)
 
+def Cg.frames.def.if(earlier: Bool, fs: List<&2, Nat>, k: Nat) -> Nat:
+  match earlier:
+    case True{}:
+      Cg.frames.at(fs, k)
+    case False{}:
+      99n
+
 def Cg.frames.call.if(helper: Bool, +fn: U32, fs: List<&2, Nat>, +n: Nat) -> Nat:
   match helper:
     case True{}:
       Cg.frames.helper(U32.to_nat(fn))
     case False{}:
-      Cg.frames.at(fs, Nat.sub(n, Nat.sub(U32.to_nat(fn), 7n)))
+      +c = Nat.sub(U32.to_nat(fn), 7n)
+      Cg.frames.def.if(Nat.is_le(c, n), fs, Nat.sub(n, c))
 
 # the frames that the call of Cir's function fn needs: a helper's, or that of
-# the compiled def of id fn - 7, of the frames fs of n compiled defs
+# the compiled def of id fn - 7, of the frames fs of n compiled defs; a def
+# that is not one of them, more than any def may
 def Cg.frames.call(+fn: U32, fs: List<&2, Nat>, +n: Nat) -> Nat:
   Cg.frames.call.if(U32.is_le(fn, 7), fn, fs, n)
 
