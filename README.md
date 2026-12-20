@@ -16,11 +16,7 @@ A proven Bend2 compiler, written in proven Bend2.
 
    1.2: "Bend2" to be the proven-sound-by-lean programming-and-proof language described in ./bend/bend2/bendtt.lean.
 
-   1.3: "Bend2 program" to be a list of `Def`s (see `Def` in the Lean file) that contains exactly one def whose name is `main`.
-
-   1.4: "Bend2 input" to be a list of bytes, encoded as a Bend2 `Term`.
-
-   1.5: "Evaluating a Bend2 program" to be: given its `main` definition + a "Bend2 input", stepwise rewrite `main` applied to the input with the kernel's `Eval`, and return either an output of the same form as the input, or no result at all (it may stop at something else, or never stop).
+   1.3: "Evaluating a Bend2 program" to be: given a "Bend2 program" (A list of `Def`s[see the Lean file] that contains exactly one def whose name is `main`) + an input (a list of bytes encoded as a Bend2 `Term`[also see the Lean file]), stepwise rewrite `main` applied to the input using the rules defined in the Kernel's `Eval`, then return either an output in the form of bytes or return no output at all (`Eval` may run forever ot stop at something else).
 
    1.6: `--verdict` to be sufficient evidence that all proofs hold check when it says "ALL PROOFS CHECK" after evaluating a .bendtt text produced by `bend -o` which faithfully translates the meaning of a .bend file and its resolved imports.
 
