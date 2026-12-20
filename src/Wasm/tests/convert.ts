@@ -26,7 +26,7 @@ const TESTS = [
   "br", "br_if", "br_table", "call", "labels", "local_get", "local_set", "local_tee", "func",
   "func_ptrs", "exports", "names", "unreached-invalid",
 ];
-const OWN = ["stores", "loads", "branches", "invalid", "results", "encodings"];
+const OWN = ["stores", "loads", "branches", "invalid", "results", "encodings", "types"];
 const HOST = ["cases", "init", "nomemory"];
 const HERE = import.meta.dir;
 
