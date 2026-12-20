@@ -12,37 +12,39 @@ import Book.Prune
 
 open Quan Term
 
-variable {B bk : Book} {wc w : List UInt8} {fuel fuel' k f n : Nat} {m : UInt32} {gs : List Bool} {i : List UInt8}
+variable {B bk : Book} {wc w : List UInt8} {fuel fuel' k f n : Nat} {m : UInt32} {e : Engine} {i : List UInt8}
 
 -- a module that wc writes for bk is the one that our compiler writes for bk
 theorem self_host (hc : Book.check B = .ok ()) (hB : Trusted.missing B = [])
     (hs : interp B fuel (write (prune B)) = some (wc, k))
-    (hb : Runs B (wasmRun f wc (write bk) m gs) (resultOf w)) :
+    (hb : Runs B (wasmRun f wc (write bk) e) (resultOf w)) :
     ∃ n, interp B n (write bk) = some (w, n) := by
   obtain ⟨n, g⟩ := no_wrong_result hc (.of_missing hB) hs hb
   exact ⟨n, interp_iff.2 ⟨prune_gives.1 g, Nat.le_refl n⟩⟩
 
--- when our compiler writes w for bk, wc writes it or runs out of memory, in one
--- fuel for all of the engine's answers
+-- when our compiler writes w for bk, wc writes it, runs out of memory or of
+-- call stack, or the engine refuses wc, in one fuel for all of the engine's
+-- other choices
 theorem self_host_complete (hc : Book.check B = .ok ()) (hB : Trusted.missing B = [])
     (hs : interp B fuel (write (prune B)) = some (wc, k))
     (hw : interp B fuel' (write bk) = some (w, n)) :
-    ∃ f, ∀ gs, Runs B (wasmRun f wc (write bk) m gs) (resultOf w) ∨
-      Runs B (wasmRun f wc (write bk) m gs) outOfMemory :=
+    ∃ f, ∀ gs a cs, ∃ r ∈ [resultOf w, outOfMemory, outOfStack, refused],
+      Runs B (wasmRun f wc (write bk) ⟨m, gs, a, cs⟩) r :=
   no_other_failure hc (.of_missing hB) hs (prune_gives.2 (interp_iff.1 hw).1)
 
--- with the memory of AGENTS.md 3.9.1.4, wc writes it
+-- with the memory of AGENTS.md 3.9.1.4, on an engine that holds frames
+-- frames at each call, wc writes it
 theorem self_host_memory (hc : Book.check B = .ok ()) (hB : Trusted.missing B = [])
     (hs : interp B fuel (write (prune B)) = some (wc, k))
     (hw : interp B fuel' (write bk) = some (w, n))
     (hm : need (prune B) (write bk) n ≤ memory m) :
-    ∃ f, Runs B (wasmRun f wc (write bk) m []) (resultOf w) :=
+    ∃ f, ∀ cs, (∀ c ∈ cs, frames ≤ c) → Runs B (wasmRun f wc (write bk) ⟨m, [], true, cs⟩) (resultOf w) :=
   enough_memory hc (.of_missing hB) hs (prune_gives.2 (interp_iff.1 hw).1) hm
 
 -- wc is never outside the subset
 theorem self_host_in_subset (hc : Book.check B = .ok ()) (hB : Trusted.missing B = [])
     (hs : interp B fuel (write (prune B)) = some (wc, k)) :
-    ¬ Runs B (wasmRun f wc i m gs) unsupported :=
+    ¬ Runs B (wasmRun f wc i e) unsupported :=
   in_subset hc (.of_missing hB) hs
 
 -- AGENTS.md 3.8.7, end to end: the binary wc that the interpreter writes when it runs
@@ -50,16 +52,16 @@ theorem self_host_in_subset (hc : Book.check B = .ok ()) (hB : Trusted.missing B
 -- book, a module w whose runs follow the laws for bk itself
 theorem trusted_binary (hc : Book.check B = .ok ()) (hB : Trusted.missing B = [])
     (hs : interp B fuel (write (prune B)) = some (wc, k))
-    (hw : Runs B (wasmRun f wc (write (prune bk)) m gs) (resultOf w)) :
-    (∀ f' m' gs' o, Runs B (wasmRun f' w i m' gs') (resultOf o) → ∃ n, Gives bk i o n) ∧
-    (∀ o n m', Gives bk i o n → ∃ f', ∀ gs',
-      Runs B (wasmRun f' w i m' gs') (resultOf o) ∨ Runs B (wasmRun f' w i m' gs') outOfMemory) ∧
+    (hw : Runs B (wasmRun f wc (write (prune bk)) e) (resultOf w)) :
+    (∀ f' e' o, Runs B (wasmRun f' w i e') (resultOf o) → ∃ n, Gives bk i o n) ∧
+    (∀ o n m', Gives bk i o n → ∃ f', ∀ gs a cs, ∃ r ∈ [resultOf o, outOfMemory, outOfStack, refused],
+      Runs B (wasmRun f' w i ⟨m', gs, a, cs⟩) r) ∧
     (∀ o n m', Gives bk i o n → need (prune bk) i n ≤ memory m' →
-      ∃ f', Runs B (wasmRun f' w i m' []) (resultOf o)) ∧
-    (∀ f' m' gs', ¬ Runs B (wasmRun f' w i m' gs') unsupported) := by
+      ∃ f', ∀ cs, (∀ c ∈ cs, frames ≤ c) → Runs B (wasmRun f' w i ⟨m', [], true, cs⟩) (resultOf o)) ∧
+    (∀ f' e', ¬ Runs B (wasmRun f' w i e') unsupported) := by
   obtain ⟨n, hn⟩ := self_host hc hB hs hw
   have hB := Trusted.of_missing hB
-  refine ⟨fun f' m' gs' o r => ?_, fun o n' m' g => no_other_failure hc hB hn (prune_gives.2 g),
-    fun o n' m' g hm => enough_memory hc hB hn (prune_gives.2 g) hm, fun f' m' gs' => in_subset hc hB hn⟩
+  refine ⟨fun f' e' o r => ?_, fun o n' m' g => no_other_failure hc hB hn (prune_gives.2 g),
+    fun o n' m' g hm => enough_memory hc hB hn (prune_gives.2 g) hm, fun f' e' => in_subset hc hB hn⟩
   obtain ⟨n', g⟩ := no_wrong_result hc hB hn r
   exact ⟨n', prune_gives.1 g⟩
