@@ -16,7 +16,7 @@ A proven Bend2 compiler, written in proven Bend2.
 
    1.2: "Bend2" to be the proven-sound-by-lean programming-and-proof language described in ./bend/bend2/bendtt.lean.
 
-   1.3: "Bend2 program" to be a list of `Def` structures (see `Def` in the Lean file) that contains exactly one def whose name is "main".
+   1.3: "Bend2 program" to be a list of `Def`s (see `Def` in the Lean file) that contains exactly one def whose name is `main`.
 
    1.4: "Bend2 input" to be a list of bytes, encoded as a Bend2 `Term`.
 
