@@ -33,7 +33,12 @@ A proven Bend2 compiler, written in proven Bend2.
 
    2.4: Write each target's interpreter using Bend2 as stated in 1.6 so that a compiled Bend2 program can be proven, in Bend2, to match the Bend2 program's evaluation as stated in 1.3.
 
-   2.5: Write a Bend2 compiler using Bend2 and prove, in Bend2, for each target[see 3] and every input + every choice the target's spec lets the machine make, that the compiled program: never returns bytes other than what the Bend2 program's evaluation[see 1.3] returns; returns what the evaluation returns, or runs out of memory or call stack, or has its program refused; returns it with enough memory + call stack and its program accepted; and is never rejected as `unsupported`. Then have 2.1's interpreter run our compiler on its own program and prove that the binary it writes follows those same laws, so that this binary becomes our compiler on that target, trusted without the interpreter. **DONE**
+   2.5: Write a Bend2 compiler using Bend2 and prove, in Bend2, for each target[see 3], every Bend2 program, accepted by the Lean file's checker or not, and every input + every choice the target's spec lets the machine make, that the compiled program: never returns bytes other than what the Bend2 program's evaluation[see 1.3] returns; returns what the evaluation returns, or runs out of memory or call stack, or has its program refused; returns it with enough memory + call stack and its program accepted; and is never rejected as `unsupported`. Then have 2.1's interpreter run our compiler on its own program and prove that the binary it writes follows those same laws, so that this binary becomes our compiler on that target, trusted without the interpreter. **DONE**
 
 3. Targets:
    3.1: WASM: the WASM 3.0 spec, interpreted by ./src/Wasm/impl.bend[reviewed + tested against the spec's official tests], for every memory + call stack + module choice of the engine, with enough memory + call stack as ./src/Program/impl.bend's `Program.need` + `Program.frames` state, self-hosted as ./src/main.wasm. **DONE**
+
+4. Always:
+   4.1: The compiler may change in any way (new targets, optimizations, caches, incrementality, other representations) as long as 2.5 holds; only the laws' statements, each target's interpreter and each target's "enough" need my review.
+
+   4.2: Each target's "enough" to depend only on the program, its input and the number of steps of its evaluation, never on the compiler.
