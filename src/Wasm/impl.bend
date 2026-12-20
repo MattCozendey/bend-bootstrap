@@ -737,6 +737,36 @@ def Wasm.decode.sections(fuel: Nat, bs: List<&2, Word(8n)>) -> Maybe<&2, List<&2
 def Wasm.section.is_known(+id: U32) -> Bool:
   U32.is_eq(id, 1) || U32.is_eq(id, 3) || U32.is_eq(id, 5) || U32.is_eq(id, 7) || U32.is_eq(id, 10) || U32.is_eq(id, 11)
 
+# a custom section (spec 5.5.3): the id 0, then a name, then bytes that mean
+# nothing to the module
+def Wasm.section.is_custom.if(zero: Bool, c: List<&2, Word(8n)>) -> Bool:
+  match zero:
+    case True{}:
+      Maybe.is_some(&2, Wasm.Decoded<List<&2, Word(8n)>>, Wasm.decode.name(c))
+    case False{}:
+      False{}
+
+def Wasm.section.is_custom(s: Wasm.Section) -> Bool:
+  match s:
+    case Wasm.Section{id, c}:
+      Wasm.section.is_custom.if(U32.is_eq(id, 0), c)
+
+def Wasm.sections.drop_custom.if(custom: Bool, s: Wasm.Section, rest: List<&2, Wasm.Section>) -> List<&2, Wasm.Section>:
+  match custom:
+    case True{}:
+      rest
+    case False{}:
+      Con{s, rest}
+
+# the sections without the custom ones, which may come anywhere, any number of
+# times (spec 5.5.17)
+def Wasm.sections.drop_custom(ss: List<&2, Wasm.Section>) -> List<&2, Wasm.Section>:
+  match ss:
+    case Nil{}:
+      Nil{}
+    case Con{+s, rest}:
+      Wasm.sections.drop_custom.if(Wasm.section.is_custom(s), s, Wasm.sections.drop_custom(rest))
+
 # the sections are of the subset, each at most once and in order (spec 5.5.17)
 def Wasm.sections.is_ordered(ss: List<&2, Wasm.Section>, +last: U32) -> Bool:
   match ss:
@@ -825,8 +855,9 @@ def Wasm.decode.module.sections(m: Maybe<&2, List<&2, Wasm.Section>>) -> Maybe<&
   match m:
     case None{}:
       None{}
-    case Some{+ss}:
-      Wasm.decode.module.if(Wasm.sections.is_ordered(ss, 0), ss)
+    case Some{ss}:
+      +ks = Wasm.sections.drop_custom(ss)
+      Wasm.decode.module.if(Wasm.sections.is_ordered(ks, 0), ks)
 
 # the sections after a right header
 def Wasm.decode.sections.if(ok: Bool, +rest: List<&2, Word(8n)>) -> Maybe<&2, List<&2, Wasm.Section>>:

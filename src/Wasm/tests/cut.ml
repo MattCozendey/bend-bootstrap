@@ -316,7 +316,8 @@ let pure_exports (m : module_) : name list =
 
 (* why the sections of a module's bytes, which the syntax does not keep, are
    outside the subset: its sections are 1 type, 3 function, 5 memory, 7
-   export, 10 code and 11 data, as the compiler writes them *)
+   export, 10 code and 11 data, as the compiler writes them, and custom
+   sections, whose names are ASCII *)
 let sections_why (bs : string) =
   let rec leb i shift v =
     if i >= String.length bs then None else
@@ -330,7 +331,10 @@ let sections_why (bs : string) =
     | Some (size, j) ->
       (match Char.code bs.[i] with
        | 1 | 3 | 5 | 7 | 10 | 11 -> []
-       | 0 -> ["custom sections"]
+       | 0 ->
+         (match leb j 0 0 with
+          | Some (n, k) when k + n <= j + size && String.for_all (fun c -> Char.code c < 128) (String.sub bs k n) -> []
+          | _ -> ["non-ASCII names"])
        | 2 -> ["imports"]
        | 4 | 9 -> ["tables"]
        | 6 -> ["globals"]
