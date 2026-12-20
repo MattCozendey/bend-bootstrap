@@ -48,3 +48,14 @@ def Compiler.compile.of(small: Bool, r: Maybe<List<&2, Bk.Def>>) -> List<&2, Wor
 # are no book give a module that gives no result
 def Compiler.compile(+p: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
   Compiler.compile.of(Mc.Img.small(p, 0), Bk.Book.read(p))
+
+# Depth
+# -----
+
+# the most frames that the call stack of a compiled program's run holds
+# (Wasm.grants.call): the host's invocation of run; the machine's dispatch of
+# compiled defs (Machine, Fn.cg_dispatch); a chain of 11 compiled defs, as
+# Codegen calls a def directly only when its depth is below 10; and dec,
+# free_cascade and the release of a cell, below the last def of the chain
+def Compiler.depth() -> Nat:
+  16n
