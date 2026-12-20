@@ -20,7 +20,7 @@ import ../Machine/impl.bend as Mc
 # -----
 
 type Cg.Result is Data:
-  Cg.Result{funcs: List<&2, Cr.Cir.Func>, cells: List<&2, Cr.Cir.Cell>}
+  Cg.Result{funcs: List<&2, Cr.Cir.Func>, cells: List<&2, Cr.Cir.Cell>, names: List<&2, List<&2, Word(8n)>>}
 
 type Cg.SigRes is Data:
   Cg.SigRes.bad{}
@@ -2123,16 +2123,37 @@ def Cg.make_dispatch(fs: List<&2, Cg.Compiled>) -> Cr.Cir.Func:
         Mc.M.switch(Mc.M.sub(Mc.M.g(0n), Mc.M.c(1)), Cg.dispatch_cases(fs, 8), Mc.M.set(5n, Mc.M.c(4))),
         [Mc.M.g(5n), Mc.M.g(6n)], [0, 0]}
 
+def Cg.names.compiled.if(compiled: Bool, k: List<&2, Word(8n)>, rest: List<&2, List<&2, Word(8n)>>) -> List<&2, List<&2, Word(8n)>>:
+  match compiled:
+    case True{}:
+      Con{k, rest}
+    case False{}:
+      rest
+
+# the names of the defs of ds that cg holds: the compiled defs, in the order
+# of their functions (Cg.compile_defs)
+def Cg.names.compiled(ds: List<&2, Bk.Def>, +cg: Mc.Img.Trie) -> List<&2, List<&2, Word(8n)>>:
+  match ds:
+    case Nil{}:
+      Nil{}
+    case Con{Bk.Def{+k, _, _, _}, rest}:
+      Cg.names.compiled.if(Maybe.is_some(&2, U32, Mc.Img.trie.get(k, cg)), k, Cg.names.compiled(rest, cg))
+
+# the name of Cg.make_dispatch's function
+def Cg.name.dispatch() -> List<&2, Word(8n)>:
+  [Sd.Byte.from_u32(67), Sd.Byte.from_u32(103), Sd.Byte.from_u32(46), Sd.Byte.from_u32(100), Sd.Byte.from_u32(105), Sd.Byte.from_u32(115), Sd.Byte.from_u32(112), Sd.Byte.from_u32(97), Sd.Byte.from_u32(116), Sd.Byte.from_u32(99), Sd.Byte.from_u32(104)]
+
 def Cg.compile.done(
-  ds: List<&2, Bk.Def>, es: List<&2, Mc.Img.Def>, +ids: Mc.Img.Trie, +refs: Mc.Img.Trie, res: Cg.LoopAcc
+  +ds: List<&2, Bk.Def>, es: List<&2, Mc.Img.Def>, +ids: Mc.Img.Trie, +refs: Mc.Img.Trie, res: Cg.LoopAcc
 ) -> Cg.Result:
   match res:
-    case Cg.LoopAcc{_, _, _, _, +meta, rev_fs, _}:
+    case Cg.LoopAcc{_, _, _, +cg, +meta, rev_fs, _}:
       +fs = List.reverse(&2, Cg.Compiled, rev_fs)
       +all_funcs = List.append(&2, Cr.Cir.Func, Mc.Mach.funcs.core(),
         Con{Cg.make_dispatch(fs), Cg.extract_funcs(fs)})
       +cells = Mc.Img.prefix(Mc.Img.trie.find(refs, Pg.Program.name.main()), Mc.Img.bodies(ds, es, ids, refs, meta))
-      Cg.Result{all_funcs, cells}
+      Cg.Result{all_funcs, cells, List.append(&2, List<&2, Word(8n)>, Mc.Mach.funcs.core.names(),
+        Con{Cg.name.dispatch(), Cg.names.compiled(ds, cg)})}
 
 # Main entry point: compile book ds into (VM + compiled Cir.Funcs, image cells)
 def Cg.compile(+ds: List<&2, Bk.Def>) -> Cg.Result:

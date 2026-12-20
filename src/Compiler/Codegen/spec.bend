@@ -16,12 +16,12 @@ import ./impl.bend as C
 
 def Result.funcs(r: C.Cg.Result) -> List<&2, Cr.Cir.Func>:
   match r:
-    case C.Cg.Result{fs, _}:
+    case C.Cg.Result{fs, _, _}:
       fs
 
 def Result.cells(r: C.Cg.Result) -> List<&2, Cr.Cir.Cell>:
   match r:
-    case C.Cg.Result{_, cs}:
+    case C.Cg.Result{_, cs, _}:
       cs
 
 # Hash trie universal predicate
