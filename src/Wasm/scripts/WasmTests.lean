@@ -427,10 +427,11 @@ def sectionForms (k : Coded) (id : UInt8) (c : List UInt8) : Option Coded :=
   | 10 => (vec "code" c codeForms).map fun (f, cs) =>
     { forms [f] with funcs := cs.map (·.1), instrs := (cs.map (·.2)).flatten.eraseDups }
   | 11 => (vec "data" c dataForms).map fun (f, fs) => forms (f :: fs.flatten)
+  | 0 => (leb "custom section name length" c).map fun (n, _) => forms [.part "custom section", n]
   | _ => none
 
 def sectionName : UInt8 → String
-  | 1 => "type" | 3 => "function" | 5 => "memory" | 7 => "export" | 10 => "code" | 11 => "data"
+  | 0 => "custom" | 1 => "type" | 3 => "function" | 5 => "memory" | 7 => "export" | 10 => "code" | 11 => "data"
   | _ => "?"
 
 -- the forms of the sections at the start of bs, in k
@@ -762,13 +763,17 @@ def runFile (c : Cfg) (h : IO.FS.Handle) (path : String) : IO St := do
 
 -- the modules that the compiler emits: the machine's for no cells and for a
 -- page of them (2^16 / 16 cells of 16 bytes, so that the input starts past
--- the first page), and those that end at once with the status 1 or 2. The
--- machine's code is the same for every program: the first two differ only
--- where the program's image decides
+-- the first page), the machine's with the names of its functions
+-- (Compiler.module.cg), and those that end at once with the status 1 or 2.
+-- The machine's code is the same for every program: the first two differ
+-- only where the program's image decides
 def compilerModules (M : Book) : List (List UInt8) :=
   let cells (k : Nat) := list (List.replicate k (Ref "Compiler_2f_Cir_2f_impl_3a_Cir.Cell.zero"))
+  let named := ctor "Compiler_2f_Codegen_2f_impl_3a_Cg.Result"
+    [Ref "Compiler_2f_Machine_2f_impl_3a_Mach.funcs", cells 0, Ref "Compiler_2f_Machine_2f_impl_3a_Mach.funcs.core.names"]
   [App Q1 (Ref "Compiler_2f_impl_3a_Compiler.module") (cells 0),
    App Q1 (Ref "Compiler_2f_impl_3a_Compiler.module") (cells (2 ^ 16 / 16)),
+   App Q1 (Ref "Compiler_2f_impl_3a_Compiler.module.cg") named,
    App Q1 (Ref "Compiler_2f_impl_3a_Compiler.halt") (u32 1),
    App Q1 (Ref "Compiler_2f_impl_3a_Compiler.halt") (u32 2)].map fun t =>
     let (w, _) := steps M 4000000000 t 0
@@ -807,9 +812,10 @@ def main' : IO Unit := do
   for (why, n) in total.causes do h.putStrLn s!"UNSUPPORTED {n}: {why}"
   if let some ws := compiled then
     let ks := ws.map coded
-    let fields := match ks with
+    -- the size of the name section, whose names are the program's compiled defs
+    let fields := (match ks with
       | a :: b :: _ => (a.changed b).getD ["?"]
-      | _ => ["?"]
+      | _ => ["?"]) ++ ["custom section size"]
     h.putStrLn s!"IMAGE: the fields that the program's image decides: {fields}"
     let image := fields.flatMap fun f => u32Widths.map fun w => (Form.leb f 0 w).show
     let emitted := (ks.flatMap fun k =>
