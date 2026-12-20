@@ -25,4 +25,4 @@ A proven Bend2 compiler, written in proven Bend2.
    1.6: The WASM interpreter in ./src/Wasm/impl.bend to match the WASM 3.0 spec[reviewed + tested against the spec's official tests] on every module not rejected as `unsupported`, for every memory + call stack + module choice of the engine; the WASM engine running our binary to follow that same spec; and the program running our binary to call our binary as ./src/Wasm/impl.bend does.
 
 2. Then:
-   2.1: Write a
+   2.1: Write a Bend2 interpreter using Lean and prove that it evaluates a Bend2 program as stated in 1.3 so that our compiler, itself a Bend2 program, can compile itself without trusting the TypeScript compiler beyond `bend -o`.
