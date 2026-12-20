@@ -12,7 +12,7 @@ A proven Bend2 compiler, written in proven Bend2.
 
 1. Assume:
 
-   1.1: Lean's checker, compiler (and its bundled C compiler) and runtime to be sound.
+   1.1: Lean's checker, compiler, its compiler's bundled C compiler and its runtime to be sound.
 
    1.2: "Bend2" to be the programming-and-proof language described in ./bend/bend2/bendtt.lean.
 
