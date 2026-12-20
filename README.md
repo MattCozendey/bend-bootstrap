@@ -22,7 +22,7 @@ A proven Bend2 compiler, written in proven Bend2.
 
    1.5: Lean's checker, compiler (and its bundled C compiler) and runtime to be sound.
 
-   1.6: When `--verdict` says "ALL PROOFS CHECK" for the .bendtt text that `bend -o` writes from a .bend file (and its resolved imports), the proofs in that .bend file hold.
+   1.6: `--verdict` to be sufficient evidence that all proofs hold check when it says "ALL PROOFS CHECK" after evaluating a .bendtt text produced by `bend -o` which faithfully translates the meaning of a .bend file and its resolved imports.
 
    1.7: A WASM engine to follow the WASM spec.
 
