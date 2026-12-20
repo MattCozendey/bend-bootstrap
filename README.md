@@ -22,7 +22,7 @@ A proven Bend2 compiler, written in proven Bend2.
 
    1.5: `FRESH=1 bun src/verdict.ts` printing "VERDICT: ALL PROOFS CHECK" to imply the Lean file's `Book.check` accepting the .bendtt text of ./src/main.bend[see `checkAll_shards` in ./src/Shared/Check.lean], which implies that all proofs in that .bendtt text hold.
 
-   1.6: A WASM engine to follow the WASM spec.
+   1.6: The WASM interpreter in ./src/Wasm/impl.bend to match the WASM 3.0 spec[reviewed + tested against the spec's official tests] on every module not rejected as `unsupported`, for every memory + call stack choice of the engine; the WASM engine running our binary to follow that same spec; and the program running our binary to call our binary as ./src/Wasm/impl.bend does.
 
 2. Then:
    2.1: Write a
