@@ -22,7 +22,7 @@ A proven Bend2 compiler, written in proven Bend2.
 
    1.5: `FRESH=1 bun src/verdict.ts` printing "VERDICT: ALL PROOFS CHECK" to imply the Lean file's `Book.check` accepting the .bendtt text of ./src/main.bend[see `checkAll_shards` in ./src/Shared/Check.lean], which implies that all proofs in that .bendtt text hold.
 
-   1.6: The WASM interpreter in ./src/Wasm/impl.bend to match the WASM 3.0 spec[reviewed + tested against the spec's official tests] on every module not rejected as `unsupported`, for every memory + call stack + module choice of the engine; the WASM engine running our binary to follow that same spec; and the program running our binary to call our binary as ./src/Wasm/impl.bend does.
+   1.6: Each target's interpreter[see 3] to match the target's spec on every program not rejected as `unsupported`, for every choice the spec leaves open; the machine running our binary to follow that same spec; and the program running our binary to call our binary as the target's interpreter does.
 
 2. Then:
    2.1: Write a Bend2 interpreter using Lean and prove that, given enough steps, it evaluates a Bend2 program as stated in 1.3 so that our compiler, itself a Bend2 program, can compile itself without trusting the TypeScript compiler beyond `bend -o`. **DONE**
@@ -31,4 +31,7 @@ A proven Bend2 compiler, written in proven Bend2.
 
    2.3: Write a Bend2 program writer using Lean + a Bend2 program reader using Bend2 and prove that the reader gets back exactly what the writer wrote, minus the defs `main` can never reach, and that no two programs are read back the same, so that our compiler, itself a Bend2 program, can take itself as input without parsing .bendtt text. **DONE**
 
-   2.4: Write a WASM interpreter using Bend2 as stated in 1.6 so that a compiled Bend2 program can be proven, in Bend2, to match the Bend2 program's evaluation as stated in 1.3. **DONE**
+   2.4: Write each target's interpreter using Bend2 as stated in 1.6 so that a compiled Bend2 program can be proven, in Bend2, to match the Bend2 program's evaluation as stated in 1.3.
+
+3. Targets:
+   3.1: WASM: the WASM 3.0 spec, interpreted by ./src/Wasm/impl.bend[reviewed + tested against the spec's official tests], for every memory + call stack + module choice of the engine, with enough memory + call stack as ./src/Program/impl.bend's `Program.need` + `Program.frames` state. **DONE**
