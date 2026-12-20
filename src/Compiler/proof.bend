@@ -23,6 +23,10 @@ import ../Eval/impl.bend as El
 import ../Wasm/impl.bend as Wa
 import ./Cir/grants.bend as Gr
 import ./Cir/refusals.bend as Rf
+import ./Cir/frames.bend as FR
+import ./Cir/frames_cg.bend as FCG
+import ./Codegen/round.bend as CRd
+import ./Codegen/spec.bend as CgS
 import ../Program/impl.bend as Pg
 import ./Cir/impl.bend as Cr
 import ./Machine/impl.bend as Mc
@@ -502,8 +506,59 @@ def em.of(+p: List<&2, Word(8n)>, +i: List<&2, Word(8n)>, +n: Nat, +o: List<&2, 
       +es => +er => e => big => em.machine(p, ds, i, m, o, er, es,
         cg.memory(p, ds, i, m, n, o, er, es, e, big))
 
+# the module of a book that the compiler reads fits the frames table of its
+# functions, its host's within Compiler.depth() frames (FCG.cg.hosts)
+def em.hosts(+p: List<&2, Word(8n)>, +ds: List<&2, Bk.Def>,
+  +er: {Bk.Book.read(p) == Some{ds} : Maybe<List<&2, Bk.Def>>},
+  +es: {Mc.Img.small(p, 0) == True{} : Bool}) ->
+  PN.T(FR.hosts.of(FCG.cg.tb(FCG.cg.fl(FCG.acc.final(ds))), Wa.Wasm.decode.module(C.Compiler.compile.of(True{}, Some{ds})), C.Compiler.depth())):
+  %Equal.sym(List<&2, Word(8n)>, C.Compiler.compile.of(True{}, Some{ds}), C.Compiler.module.cg(Cg.Cg.compile(ds)), compile.cg(ds)) :
+    PN.T(FR.hosts.of(FCG.cg.tb(FCG.cg.fl(FCG.acc.final(ds))), Wa.Wasm.decode.module(_), C.Compiler.depth()))
+  %Equal.sym(List<&2, Word(8n)>, C.Compiler.module.cg(Cg.Cg.compile(ds)),
+      C.Compiler.module.of(Mc.Mach.code(), Mc.Mach.regs(), CgS.Result.funcs(Cg.Cg.compile(ds)), CgS.Result.cells(Cg.Cg.compile(ds))),
+      R.u.cg.mod.eq(Cg.Cg.compile(ds))) :
+    PN.T(FR.hosts.of(FCG.cg.tb(FCG.cg.fl(FCG.acc.final(ds))), Wa.Wasm.decode.module(_), C.Compiler.depth()))
+  %Equal.sym(Maybe<&2, Wa.Wasm.Module>,
+      Wa.Wasm.decode.module(C.Compiler.module.of(Mc.Mach.code(), Mc.Mach.regs(), CgS.Result.funcs(Cg.Cg.compile(ds)), CgS.Result.cells(Cg.Cg.compile(ds)))),
+      Some{Cr.Cir.module.with(Mc.Mach.code(), Mc.Mach.regs(), CgS.Result.funcs(Cg.Cg.compile(ds)), CgS.Result.cells(Cg.Cg.compile(ds)))},
+      CRd.cg.round(p, ds, er, es)) :
+    PN.T(FR.hosts.of(FCG.cg.tb(FCG.cg.fl(FCG.acc.final(ds))), _, C.Compiler.depth()))
+  FCG.cg.hosts(ds)
+
+# enough_memory, for a book that the compiler reads: the granting run's
+# result, which an engine that holds Program.frames() >= Compiler.depth()
+# frames at each call gives too (FR.run.frames)
+def em2.cg(+p: List<&2, Word(8n)>, +ds: List<&2, Bk.Def>, +i: List<&2, Word(8n)>, +m: U32, +o: List<&2, Word(8n)>,
+  +er: {Bk.Book.read(p) == Some{ds} : Maybe<List<&2, Bk.Def>>},
+  +es: {Mc.Img.small(p, 0) == True{} : Bool},
+  s: &f:Nat -> {Gr.Wasm.run(f, C.Compiler.compile.of(True{}, Some{ds}), i, Gr.Wasm.Engine{m, []}) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome}) ->
+  &f:Nat -> @+cs:List<&2, Nat> -> {Wa.Wasm.holds(cs, Pg.Program.frames()) == True{} : Bool} -> {Wa.Wasm.run(f, C.Compiler.compile.of(True{}, Some{ds}), i, Wa.Wasm.Engine{m, [], True{}, cs}) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome}:
+  (+f, ef) = s
+  (f, cs => hc => Equal.trans(Wa.Wasm.Outcome, Wa.Wasm.run(f, C.Compiler.compile.of(True{}, Some{ds}), i, Wa.Wasm.Engine{m, [], True{}, cs}),
+    Gr.Wasm.run(f, C.Compiler.compile.of(True{}, Some{ds}), i, Gr.Wasm.Engine{m, []}), Wa.Wasm.Outcome.result{o},
+    FR.run.frames(f, C.Compiler.compile.of(True{}, Some{ds}), i, m, [], cs, FCG.cg.tb(FCG.cg.fl(FCG.acc.final(ds))), C.Compiler.depth(), em.hosts(p, ds, er, es),
+      FR.holds.mono(cs, Pg.Program.frames(), C.Compiler.depth(), Unit{}, PN.toT(Wa.Wasm.holds(cs, Pg.Program.frames()), hc))),
+    ef))
+
+def em2.of(+p: List<&2, Word(8n)>, +i: List<&2, Word(8n)>, +n: Nat, +o: List<&2, Word(8n)>, +m: U32, small: Bool,
+  r: Maybe<List<&2, Bk.Def>>) ->
+  {Mc.Img.small(p, 0) == small : Bool} -> {Bk.Book.read(p) == r : Maybe<List<&2, Bk.Def>>} ->
+  {Pg.Program.gives.of(r, i, n) == Some{o} : Maybe<&2, List<&2, Word(8n)>>} ->
+  {Nat.is_le(Pg.Program.need(p, i, n), Pg.Program.memory(m)) == True{} : Bool} ->
+  &f:Nat -> @+cs:List<&2, Nat> -> {Wa.Wasm.holds(cs, Pg.Program.frames()) == True{} : Bool} -> {Wa.Wasm.run(f, C.Compiler.compile.of(small, r), i, Wa.Wasm.Engine{m, [], True{}, cs}) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome}:
+  match small r:
+    case False{} None{}:
+      es => er => e => big => Empty.absurd(&f:Nat -> @+cs:List<&2, Nat> -> {Wa.Wasm.holds(cs, Pg.Program.frames()) == True{} : Bool} -> {Wa.Wasm.run(f, C.Compiler.compile.of(False{}, None{}), i, Wa.Wasm.Engine{m, [], True{}, cs}) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome}, gives.none(o, e))
+    case False{} Some{+ds}:
+      es => er => e => big => Empty.absurd(&f:Nat -> @+cs:List<&2, Nat> -> {Wa.Wasm.holds(cs, Pg.Program.frames()) == True{} : Bool} -> {Wa.Wasm.run(f, C.Compiler.compile.of(False{}, Some{ds}), i, Wa.Wasm.Engine{m, [], True{}, cs}) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome}, need.big(p, ds, i, n, m, er, es, big))
+    case True{} None{}:
+      es => er => e => big => Empty.absurd(&f:Nat -> @+cs:List<&2, Nat> -> {Wa.Wasm.holds(cs, Pg.Program.frames()) == True{} : Bool} -> {Wa.Wasm.run(f, C.Compiler.compile.of(True{}, None{}), i, Wa.Wasm.Engine{m, [], True{}, cs}) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome}, gives.none(o, e))
+    case True{} Some{+ds}:
+      +es => +er => e => big => em2.cg(p, ds, i, m, o, er, es,
+        em.of(p, i, n, o, m, True{}, Some{ds})(es, er, e, big))
+
 def S.enough_memory(p, i, n, o, m, e, big):
-  ?TODO
+  em2.of(p, i, n, o, m, Mc.Img.small(p, 0), Bk.Book.read(p))({==}, {==}, e, big)
 
 # in_subset, by the cases of Compiler.compile: a module that halts at once is
 # in the subset, and so, by A, is the compiled machine's, since by B it never traps

@@ -633,6 +633,17 @@ def holds.drop(cs: List<&2, Nat>, +d: Nat, hh: PN.T(Wa.Wasm.holds(cs, d))) ->
         case Con{+n2, +rest2}:
           and.r(Nat.is_le(d, n), Wa.Wasm.holds(Con{n2, rest2}, d), hh)
 
+# an engine that holds a frames at each call holds b <= a
+def holds.mono(cs: List<&2, Nat>, +a: Nat, +b: Nat, +hab: PN.Le(b, a), +h: PN.T(Wa.Wasm.holds(cs, a))) ->
+  PN.T(Wa.Wasm.holds(cs, b)):
+  match cs:
+    case Nil{}:
+      Unit{}
+    case Con{+n, +rest}:
+      and.i(Nat.is_le(b, n), Wa.Wasm.holds(rest, b),
+        PN.le_trans(b, a, n, hab, and.l(Nat.is_le(a, n), Wa.Wasm.holds(rest, a), h)),
+        holds.mono(rest, a, b, hab, and.r(Nat.is_le(a, n), Wa.Wasm.holds(rest, a), h)))
+
 # Calls
 # -----
 
