@@ -24,7 +24,7 @@ const TESTS = [
   "binary", "binary-leb128", "int_literals", "i32", "int_exprs", "address", "align", "endianness",
   "load", "store", "memory", "memory_grow", "memory_size", "memory_trap", "data", "block", "loop",
   "br", "br_if", "br_table", "call", "labels", "local_get", "local_set", "local_tee", "func",
-  "func_ptrs", "exports", "names", "unreached-invalid",
+  "func_ptrs", "exports", "names", "unreached-invalid", "custom",
 ];
 const OWN = ["stores", "loads", "branches", "invalid", "results", "encodings", "types"];
 const HOST = ["cases", "init", "nomemory"];

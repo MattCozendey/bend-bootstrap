@@ -1,0 +1,5 @@
+(outside 0 "non-ASCII names")
+(pure 0)
+(outside 2 "imports" "tables" "globals")
+(pure 2)
+(pure 4 "\61\64\64\54\77\6f")
