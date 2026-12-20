@@ -3,10 +3,10 @@ book_inj 496b20c5e2000dec
 version_steps ad08dcf9d71ba10a
 read_write 8538507f911e106f
 interp_iff 21cb403505146c3e
-no_wrong_result 4f18057522ab76fa
-no_other_failure 2f69202dc5e32588
-enough_memory b7f00cfcb5b87341
-in_subset 7c7218b9258fb99a
+no_wrong_result 99999193fc026945
+no_other_failure e8192592c619b997
+enough_memory 53fd05c1735d316e
+in_subset 939981b7bac120c1
 steps_det e46693b233739ccb
 prune_gives 05d52d31f4f1f678
-trusted_binary 5e4cff94b73e08b9
+trusted_binary 24bc22e5c70d83c2
