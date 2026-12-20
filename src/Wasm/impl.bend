@@ -7,19 +7,21 @@ import ../Shared/shared.bend as Sd
 # The part of WebAssembly that our compiler uses (AGENTS.md 3.9.1.2), as the
 # WebAssembly core spec defines it.
 # Wasm.run(f, w, i, e) runs the module of the bytes w on the input bytes i,
-# in at most f steps, on the engine e (Host), which decides what the spec
-# leaves open: the most pages (of 64 KiB) of memory, and the grows that it
-# refuses. A module
-# outside the subset gives unsupported and does not run. The model is of
-# the version 3.0 of the spec, with the narrowings of AGENTS.md 3.9.1.2.
+# in at most f steps, on the engine e, which decides what the spec leaves
+# open (Wasm.Engine). A module outside the subset gives unsupported and does
+# not run. The model is of the version 3.0 of the spec, with the narrowings
+# of AGENTS.md 3.9.1.2.
 
 # Types
 # -----
 
-# how a run ends (see Host)
+# how a run ends: what run gives (Host); out_of_stack when the engine refuses
+# a call, and refused when it refuses the module (Wasm.Engine)
 type Wasm.Outcome is Data:
   Wasm.Outcome.result{bytes: List<&2, Word(8n)>}
   Wasm.Outcome.out_of_memory{}
+  Wasm.Outcome.out_of_stack{}
+  Wasm.Outcome.refused{}
   Wasm.Outcome.no_result{}
   Wasm.Outcome.unsupported{}
   Wasm.Outcome.trap{}
@@ -1732,66 +1734,111 @@ def Wasm.step(types: List<&2, Wasm.Type>, funcs: List<&2, Wasm.Func>, f: Wasm.Fr
         case Con{x, rest}:
           Wasm.step.instr(types, funcs, x, rest, labels, results, stack, locals, mem)
 
-# how a call ends: its results, the memory, and the steps that it took; a
-# trap, with the memory; or no end within the fuel
+# how a call ends: its results, the memory, the engine's answers to the
+# calls after it, and the steps that it took; a trap, with the memory and the
+# answers; the engine's refusal of a call; or no end within the fuel
 type Wasm.Call is Data:
-  Wasm.Call.done{results: List<&2, U32>, mem: Wasm.Memory, steps: Nat}
-  Wasm.Call.trap{mem: Wasm.Memory}
+  Wasm.Call.done{results: List<&2, U32>, mem: Wasm.Memory, calls: List<&2, Nat>, steps: Nat}
+  Wasm.Call.trap{mem: Wasm.Memory, calls: List<&2, Nat>}
+  Wasm.Call.out_of_stack{}
   Wasm.Call.not_done{}
 
 # the call c, after one more step
 def Wasm.call.plus(c: Wasm.Call) -> Wasm.Call:
   match c:
-    case Wasm.Call.done{rs, m, n}:
-      Wasm.Call.done{rs, m, 1n+n}
-    case Wasm.Call.trap{m}:
-      Wasm.Call.trap{m}
+    case Wasm.Call.done{rs, m, cs, n}:
+      Wasm.Call.done{rs, m, cs, 1n+n}
+    case Wasm.Call.trap{m, cs}:
+      Wasm.Call.trap{m, cs}
+    case Wasm.Call.out_of_stack{}:
+      Wasm.Call.out_of_stack{}
     case Wasm.Call.not_done{}:
       Wasm.Call.not_done{}
 
+# the engine's answer to a call after which the stack holds k frames: an
+# answer n grants it when k <= n, so 0 refuses any call; past its answers,
+# it grants each
+def Wasm.grants.call(cs: List<&2, Nat>, k: Nat) -> Bool:
+  match cs:
+    case Nil{}:
+      True{}
+    case Con{n, _}:
+      Nat.is_le(k, n)
+
+# each answer of the engine to the calls is at least n: it grants each call
+# after which the stack holds at most n frames, as an engine does that holds
+# any n frames of the module's functions, whatever bytes each takes
+def Wasm.holds(cs: List<&2, Nat>, +n: Nat) -> Bool:
+  match cs:
+    case Nil{}:
+      True{}
+    case Con{c, rest}:
+      Nat.is_le(n, c) && Wasm.holds(rest, n)
+
+# a call, after which the stack is frames: when the engine grants it (ok),
+# the run goes on, with the engine's next answers cs; when it refuses, the
+# run ends (spec, appendix: Implementation Limitations)
+def Wasm.call.pushed(
+  ok: Bool, frames: List<&2, Wasm.Frame>, mem: Wasm.Memory, cs: List<&2, Nat>,
+  more: List<&2, Wasm.Frame> -> Wasm.Memory -> List<&2, Nat> -> Wasm.Call
+) -> Wasm.Call:
+  match ok:
+    case True{}:
+      more(frames, mem, cs)
+    case False{}:
+      Wasm.Call.out_of_stack{}
+
 def Wasm.call.return(
-  rs: List<&2, U32>, callers: List<&2, Wasm.Frame>, mem: Wasm.Memory,
-  more: List<&2, Wasm.Frame> -> Wasm.Memory -> Wasm.Call
+  rs: List<&2, U32>, callers: List<&2, Wasm.Frame>, mem: Wasm.Memory, cs: List<&2, Nat>,
+  more: List<&2, Wasm.Frame> -> Wasm.Memory -> List<&2, Nat> -> Wasm.Call
 ) -> Wasm.Call:
   match callers:
     case Nil{}:
-      Wasm.Call.done{rs, mem, 1n}
+      Wasm.Call.done{rs, mem, cs, 1n}
     case Con{Wasm.Frame{code, labels, results, stack, locals}, rest}:
-      Wasm.call.plus(more(Con{Wasm.Frame{code, labels, results, List.append(&2, U32, List.reverse(&2, U32, rs), stack), locals}, rest}, mem))
+      Wasm.call.plus(more(Con{Wasm.Frame{code, labels, results, List.append(&2, U32, List.reverse(&2, U32, rs), stack), locals}, rest}, mem, cs))
 
 def Wasm.call.stepped(
-  s: Wasm.Step, callers: List<&2, Wasm.Frame>,
-  more: List<&2, Wasm.Frame> -> Wasm.Memory -> Wasm.Call
+  s: Wasm.Step, +callers: List<&2, Wasm.Frame>, +cs: List<&2, Nat>,
+  more: List<&2, Wasm.Frame> -> Wasm.Memory -> List<&2, Nat> -> Wasm.Call
 ) -> Wasm.Call:
   match s:
     case Wasm.Step.next{f, m}:
-      Wasm.call.plus(more(Con{f, callers}, m))
+      Wasm.call.plus(more(Con{f, callers}, m, cs))
     case Wasm.Step.call{callee, caller, m}:
-      Wasm.call.plus(more(Con{callee, Con{caller, callers}}, m))
+      Wasm.call.plus(Wasm.call.pushed(Wasm.grants.call(cs, 2n+List.length(&2, Wasm.Frame, callers)),
+        Con{callee, Con{caller, callers}}, m, List.drop(&2, Nat, cs, 1n), more))
     case Wasm.Step.done{rs, m}:
-      Wasm.call.return(rs, callers, m, more)
+      Wasm.call.return(rs, callers, m, cs, more)
     case Wasm.Step.trap{m}:
-      Wasm.Call.trap{m}
+      Wasm.Call.trap{m, cs}
 
-# the steps of a running call stack, one per unit of fuel
-def Wasm.call.go(fuel: Nat, +types: List<&2, Wasm.Type>, +funcs: List<&2, Wasm.Func>, frames: List<&2, Wasm.Frame>, mem: Wasm.Memory) -> Wasm.Call:
+# the steps of a running call stack, one per unit of fuel, with the engine's
+# answers cs to the calls
+def Wasm.call.go(
+  fuel: Nat, +types: List<&2, Wasm.Type>, +funcs: List<&2, Wasm.Func>, frames: List<&2, Wasm.Frame>, mem: Wasm.Memory,
+  cs: List<&2, Nat>
+) -> Wasm.Call:
   match fuel frames:
     case 0n _:
       Wasm.Call.not_done{}
     case 1n+k Nil{}:
-      Wasm.Call.trap{mem}
+      Wasm.Call.trap{mem, cs}
     case 1n+k Con{f, callers}:
-      Wasm.call.stepped(Wasm.step(types, funcs, f, mem), callers, fs => m => Wasm.call.go(k, types, funcs, fs, m))
+      Wasm.call.stepped(Wasm.step(types, funcs, f, mem), callers, cs, fs => m => c => Wasm.call.go(k, types, funcs, fs, m, c))
 
 # a call of the function, of q results, to the arguments, in order (spec
-# 4.4.10), in a module of types and funcs: its locals are the arguments,
-# then its own locals at 0
+# 4.4.10), in a module of types and funcs, with the engine's answers cs to
+# the calls: its locals are the arguments, then its own locals at 0
 def Wasm.call(
-  fuel: Nat, types: List<&2, Wasm.Type>, funcs: List<&2, Wasm.Func>, q: Nat, func: Wasm.Func, args: List<&2, U32>, mem: Wasm.Memory
+  fuel: Nat, types: List<&2, Wasm.Type>, funcs: List<&2, Wasm.Func>, q: Nat, func: Wasm.Func, args: List<&2, U32>, mem: Wasm.Memory,
+  +cs: List<&2, Nat>
 ) -> Wasm.Call:
   match func:
     case Wasm.Func{_, n, body}:
-      Wasm.call.go(fuel, types, funcs, [Wasm.Frame{body, Nil{}, q, Nil{}, List.append(&2, U32, args, List.replicate(U32, n, 0))}], mem)
+      Wasm.call.pushed(Wasm.grants.call(cs, 1n),
+        [Wasm.Frame{body, Nil{}, q, Nil{}, List.append(&2, U32, args, List.replicate(U32, n, 0))}], mem, List.drop(&2, Nat, cs, 1n),
+        fs => m => c => Wasm.call.go(fuel, types, funcs, fs, m, c))
 
 # Instances
 # ---------
@@ -1799,14 +1846,33 @@ def Wasm.call(
 # Instantiation (spec 4.7.2) and invocation (spec 4.7.3), as the host does
 # them: the spec's own tests use these.
 
-# an instance (spec 4.2): its module, and the state of its memory
+# what an engine decides that the spec leaves open: the most pages that it
+# gives a memory, and its answers to grows within that limit, in order
+# (False refuses one; past the list, it grants each); whether it accepts the
+# module, which it may refuse for its size, or for its numbers of functions,
+# locals or nested blocks (spec, appendix: Implementation Limitations); and
+# its answers to the calls, in order, each the most frames that its call
+# stack holds after that call (Wasm.grants.call). A call is the host's
+# invocation of an export, or a call instruction, and pushes one frame. An
+# engine may answer as it likes, for example by the bytes of its frames, but
+# the run takes only the answers. A run of f steps takes at most f answers to
+# grows (a step grows at most once) and f + 2 to calls (the host's two
+# invocations, and a call a step), so lists give each sequence of answers,
+# also one that never ends, its part that the run uses: a claim that holds
+# for all lists at one f holds for every engine
+type Wasm.Engine is Data:
+  Wasm.Engine{pages: U32, grows: List<&2, Bool>, accepts: Bool, calls: List<&2, Nat>}
+
+# an instance (spec 4.2): its module, the state of its memory, and the
+# engine's answers to the calls after it
 type Wasm.Instance is Data:
-  Wasm.Instance{module: Wasm.Module, mem: Wasm.Memory}
+  Wasm.Instance{module: Wasm.Module, mem: Wasm.Memory, calls: List<&2, Nat>}
 
 # how an instantiation ends
 type Wasm.Made is Data:
   Wasm.Made.instance{i: Wasm.Instance}
   Wasm.Made.unsupported{}
+  Wasm.Made.refused{}
   Wasm.Made.out_of_memory{}
   Wasm.Made.trap{}
 
@@ -1863,40 +1929,52 @@ def Wasm.memory.init(seg: Maybe<&2, Wasm.Segment>, mem: Wasm.Memory) -> Maybe<&2
         case Wasm.Memory{+p, lim, gs, bytes}:
           Wasm.memory.init.if(Wasm.fits.len(p, k, Wasm.length32(xs)), p, lim, gs, Wasm.write.bytes(xs, k, bytes))
 
-def Wasm.instantiate.made(m: Maybe<&2, Wasm.Memory>, module: Wasm.Module) -> Wasm.Made:
+def Wasm.instantiate.made(m: Maybe<&2, Wasm.Memory>, module: Wasm.Module, cs: List<&2, Nat>) -> Wasm.Made:
   match m:
     case None{}:
       Wasm.Made.trap{}
     case Some{mem}:
-      Wasm.Made.instance{Wasm.Instance{module, mem}}
+      Wasm.Made.instance{Wasm.Instance{module, mem, cs}}
 
-def Wasm.instantiate.sized(m: Maybe<&2, Wasm.Memory>, seg: Maybe<&2, Wasm.Segment>, module: Wasm.Module) -> Wasm.Made:
+def Wasm.instantiate.sized(
+  m: Maybe<&2, Wasm.Memory>, seg: Maybe<&2, Wasm.Segment>, module: Wasm.Module, cs: List<&2, Nat>
+) -> Wasm.Made:
   match m:
     case None{}:
       Wasm.Made.out_of_memory{}
     case Some{mem}:
-      Wasm.instantiate.made(Wasm.memory.init(seg, mem), module)
+      Wasm.instantiate.made(Wasm.memory.init(seg, mem), module, cs)
 
-def Wasm.instantiate.valid(ok: Bool, module: Wasm.Module, +m: U32, gs: List<&2, Bool>) -> Wasm.Made:
+def Wasm.instantiate.accepted(ok: Bool, module: Wasm.Module, +m: U32, gs: List<&2, Bool>, cs: List<&2, Nat>) -> Wasm.Made:
+  match ok:
+    case False{}:
+      Wasm.Made.refused{}
+    case True{}:
+      match module:
+        case Wasm.Module{ts, fs, +memory, es, +seg}:
+          Wasm.instantiate.sized(Wasm.memory.of(memory, m, gs), seg, Wasm.Module{ts, fs, memory, es, seg}, cs)
+
+def Wasm.instantiate.valid(ok: Bool, module: Wasm.Module, e: Wasm.Engine) -> Wasm.Made:
   match ok:
     case False{}:
       Wasm.Made.unsupported{}
     case True{}:
-      match module:
-        case Wasm.Module{ts, fs, +memory, es, +seg}:
-          Wasm.instantiate.sized(Wasm.memory.of(memory, m, gs), seg, Wasm.Module{ts, fs, memory, es, seg})
+      match e:
+        case Wasm.Engine{m, gs, a, cs}:
+          Wasm.instantiate.accepted(a, module, m, gs, cs)
 
-def Wasm.instantiate.decoded(m: Maybe<&2, Wasm.Module>, +lim: U32, gs: List<&2, Bool>) -> Wasm.Made:
+def Wasm.instantiate.decoded(m: Maybe<&2, Wasm.Module>, e: Wasm.Engine) -> Wasm.Made:
   match m:
     case None{}:
       Wasm.Made.unsupported{}
     case Some{+module}:
-      Wasm.instantiate.valid(Wasm.valid.module(module), module, lim, gs)
+      Wasm.instantiate.valid(Wasm.valid.module(module), module, e)
 
-# an instance of the module of the bytes w, with at most m pages of memory,
-# and the engine's answers gs to the memory's grows
-def Wasm.instantiate(w: List<&2, Word(8n)>, m: U32, gs: List<&2, Bool>) -> Wasm.Made:
-  Wasm.instantiate.decoded(Wasm.decode.module(w), m, gs)
+# an instance of the module of the bytes w on the engine e: a module outside
+# the subset is unsupported on every engine, and one inside it that the
+# engine refuses has no instance
+def Wasm.instantiate(w: List<&2, Word(8n)>, e: Wasm.Engine) -> Wasm.Made:
+  Wasm.instantiate.decoded(Wasm.decode.module(w), e)
 
 def Wasm.export.find.if(hit: Bool, i: U32, more: Unit -> Maybe<&2, U32>) -> Maybe<&2, U32>:
   match hit:
@@ -1947,62 +2025,65 @@ def Wasm.func.is_type(ts: List<&2, Wasm.Type>, f: Maybe<&2, Wasm.Func>, p: Nat, 
       Wasm.type.is(Wasm.type.at(ts, x), p, q)
 
 # how an invocation ends: its results, with the instance after it and the
-# steps that it took; a trap, with the instance after it; no end within the
-# fuel; or no such function
+# steps that it took; a trap, with the instance after it; the engine's
+# refusal of a call; no end within the fuel; or no such function
 type Wasm.Invoked is Data:
   Wasm.Invoked.values{vs: List<&2, U32>, i: Wasm.Instance, steps: Nat}
   Wasm.Invoked.trap{i: Wasm.Instance}
+  Wasm.Invoked.out_of_stack{}
   Wasm.Invoked.not_done{}
   Wasm.Invoked.unsupported{}
 
 def Wasm.invoked(c: Wasm.Call, module: Wasm.Module) -> Wasm.Invoked:
   match c:
-    case Wasm.Call.done{vs, mem, n}:
-      Wasm.Invoked.values{vs, Wasm.Instance{module, mem}, n}
-    case Wasm.Call.trap{mem}:
-      Wasm.Invoked.trap{Wasm.Instance{module, mem}}
+    case Wasm.Call.done{vs, mem, cs, n}:
+      Wasm.Invoked.values{vs, Wasm.Instance{module, mem, cs}, n}
+    case Wasm.Call.trap{mem, cs}:
+      Wasm.Invoked.trap{Wasm.Instance{module, mem, cs}}
+    case Wasm.Call.out_of_stack{}:
+      Wasm.Invoked.out_of_stack{}
     case Wasm.Call.not_done{}:
       Wasm.Invoked.not_done{}
 
 def Wasm.invoke.arity(
   ok: Bool, types: List<&2, Wasm.Type>, funcs: List<&2, Wasm.Func>, q: Nat, f: Wasm.Func, fuel: Nat, args: List<&2, U32>, mem: Wasm.Memory,
-  module: Wasm.Module
+  cs: List<&2, Nat>, module: Wasm.Module
 ) -> Wasm.Invoked:
   match ok:
     case True{}:
-      Wasm.invoked(Wasm.call(fuel, types, funcs, q, f, args, mem), module)
+      Wasm.invoked(Wasm.call(fuel, types, funcs, q, f, args, mem, cs), module)
     case False{}:
       Wasm.Invoked.unsupported{}
 
 # a call of the function f, of the type t
 def Wasm.invoke.typed(
   t: Maybe<&2, Wasm.Type>, types: List<&2, Wasm.Type>, funcs: List<&2, Wasm.Func>, f: Wasm.Func, fuel: Nat, +args: List<&2, U32>,
-  mem: Wasm.Memory, module: Wasm.Module
+  mem: Wasm.Memory, cs: List<&2, Nat>, module: Wasm.Module
 ) -> Wasm.Invoked:
   match t:
     case None{}:
       Wasm.Invoked.unsupported{}
     case Some{Wasm.Type{p, q}}:
-      Wasm.invoke.arity(Nat.is_eq(p, List.length(&2, U32, args)), types, funcs, q, f, fuel, args, mem, module)
+      Wasm.invoke.arity(Nat.is_eq(p, List.length(&2, U32, args)), types, funcs, q, f, fuel, args, mem, cs, module)
 
 def Wasm.invoke.found(
   f: Maybe<&2, Wasm.Func>, +types: List<&2, Wasm.Type>, funcs: List<&2, Wasm.Func>, fuel: Nat, args: List<&2, U32>, mem: Wasm.Memory,
-  module: Wasm.Module
+  cs: List<&2, Nat>, module: Wasm.Module
 ) -> Wasm.Invoked:
   match f:
     case None{}:
       Wasm.Invoked.unsupported{}
     case Some{Wasm.Func{+x, n, body}}:
-      Wasm.invoke.typed(Wasm.type.at(types, x), types, funcs, Wasm.Func{x, n, body}, fuel, args, mem, module)
+      Wasm.invoke.typed(Wasm.type.at(types, x), types, funcs, Wasm.Func{x, n, body}, fuel, args, mem, cs, module)
 
 # a call of the function exported as name, with the arguments in order, in at
 # most fuel steps; unsupported when no such function takes as many arguments
 def Wasm.invoke(fuel: Nat, inst: Wasm.Instance, name: List<&2, Word(8n)>, args: List<&2, U32>) -> Wasm.Invoked:
   match inst:
-    case Wasm.Instance{module, mem}:
+    case Wasm.Instance{module, mem, cs}:
       match module:
         case Wasm.Module{+ts, +fs, memory, +es, seg}:
-          Wasm.invoke.found(Wasm.export.func(fs, es, name), ts, fs, fuel, args, mem, Wasm.Module{ts, fs, memory, es, seg})
+          Wasm.invoke.found(Wasm.export.func(fs, es, name), ts, fs, fuel, args, mem, cs, Wasm.Module{ts, fs, memory, es, seg})
 
 # Host
 # ----
@@ -2070,10 +2151,12 @@ def Wasm.run.status(zero: Bool, one: Bool, two: Bool, mem: Wasm.Memory) -> Wasm.
 # what run gave
 def Wasm.run.ran(r: Wasm.Invoked) -> Wasm.Outcome:
   match r:
-    case Wasm.Invoked.values{Con{+s, _}, Wasm.Instance{_, mem}, _}:
+    case Wasm.Invoked.values{Con{+s, _}, Wasm.Instance{_, mem, _}, _}:
       Wasm.run.status(U32.is_eq(s, 0), U32.is_eq(s, 1), U32.is_eq(s, 2), mem)
     case Wasm.Invoked.trap{_}:
       Wasm.Outcome.trap{}
+    case Wasm.Invoked.out_of_stack{}:
+      Wasm.Outcome.out_of_stack{}
     case Wasm.Invoked.not_done{}:
       Wasm.Outcome.not_done{}
     case Wasm.Invoked.unsupported{}:
@@ -2091,11 +2174,11 @@ def Wasm.run.written(ok: Bool, f: Nat, inst: Wasm.Instance, a: U32, n: U32) -> W
 # the input written from the address a, when its n bytes fit
 def Wasm.run.input(f: Nat, inst: Wasm.Instance, +a: U32, +n: U32, i: List<&2, Word(8n)>) -> Wasm.Outcome:
   match inst:
-    case Wasm.Instance{module, mem}:
+    case Wasm.Instance{module, mem, cs}:
       match mem:
         case Wasm.Memory{+p, lim, gs, bytes}:
           Wasm.run.written(Wasm.fits(p, a, n), f,
-            Wasm.Instance{module, Wasm.Memory{p, lim, gs, Wasm.write.bytes(i, a, bytes)}}, a, n)
+            Wasm.Instance{module, Wasm.Memory{p, lim, gs, Wasm.write.bytes(i, a, bytes)}, cs}, a, n)
 
 def Wasm.run.alloced.if(full: Bool, f: Nat, inst: Wasm.Instance, a: U32, n: U32, i: List<&2, Word(8n)>) -> Wasm.Outcome:
   match full:
@@ -2112,6 +2195,8 @@ def Wasm.run.alloced(r: Wasm.Invoked, f: Nat, n: U32, i: List<&2, Word(8n)>) -> 
       Wasm.run.alloced.if(U32.is_eq(a, 4294967295), Nat.sub(f, used), inst, a, n, i)
     case Wasm.Invoked.trap{_}:
       Wasm.Outcome.trap{}
+    case Wasm.Invoked.out_of_stack{}:
+      Wasm.Outcome.out_of_stack{}
     case Wasm.Invoked.not_done{}:
       Wasm.Outcome.not_done{}
     case Wasm.Invoked.unsupported{}:
@@ -2130,7 +2215,7 @@ def Wasm.run.sized(n: Maybe<&2, U32>, +f: Nat, inst: Wasm.Instance, i: List<&2, 
 # the module exports what the host uses
 def Wasm.run.is_host(inst: Wasm.Instance) -> Bool:
   match inst:
-    case Wasm.Instance{Wasm.Module{+ts, +fs, _, +es, _}, _}:
+    case Wasm.Instance{Wasm.Module{+ts, +fs, _, +es, _}, _, _}:
       Wasm.export.has_memory(es, Wasm.name.memory()) &&
         Wasm.func.is_type(ts, Wasm.export.func(fs, es, Wasm.name.alloc()), 1n, 1n) &&
         Wasm.func.is_type(ts, Wasm.export.func(fs, es, Wasm.name.run()), 2n, 1n)
@@ -2148,23 +2233,14 @@ def Wasm.run.made(f: Nat, made: Wasm.Made, i: List<&2, Word(8n)>) -> Wasm.Outcom
       Wasm.run.instance(Wasm.run.is_host(inst), f, inst, i)
     case Wasm.Made.unsupported{}:
       Wasm.Outcome.unsupported{}
+    case Wasm.Made.refused{}:
+      Wasm.Outcome.refused{}
     case Wasm.Made.out_of_memory{}:
       Wasm.Outcome.out_of_memory{}
     case Wasm.Made.trap{}:
       Wasm.Outcome.trap{}
 
-# what an engine decides that the spec leaves open: the most pages that it
-# gives a memory, and its answers to grows within that limit, in order
-# (False refuses one; past the list, it grants each). A run of f steps takes
-# at most f answers (a step grows at most once), so a list gives each
-# sequence of answers, also one that never ends, its part that the run uses:
-# a claim that holds for all lists at one f holds for every engine
-type Wasm.Engine is Data:
-  Wasm.Engine{pages: U32, grows: List<&2, Bool>}
-
 # a run of the module of the bytes w on the input bytes i, in at most f
 # steps of its functions, on the engine e
 def Wasm.run(f: Nat, w: List<&2, Word(8n)>, i: List<&2, Word(8n)>, e: Wasm.Engine) -> Wasm.Outcome:
-  match e:
-    case Wasm.Engine{m, gs}:
-      Wasm.run.made(f, Wasm.instantiate(w, m, gs), i)
+  Wasm.run.made(f, Wasm.instantiate(w, e), i)

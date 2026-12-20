@@ -43,10 +43,12 @@ def hex (bs : List UInt8) : String :=
 def fuel : Term := (List.range 22).foldl (fun t _ => App Q1 (Ref "Nat.double") t) (Form.nat 1)
 
 -- the engine of m pages and the answers gs ('0' refuses a grow, '1' grants
--- it); past them, it grants each grow within the pages
+-- it); past them, it grants each grow within the pages. It accepts the
+-- module, and grants each call (no answers)
 def engine (m : Nat) (gs : String) : Term :=
   ctor "Wasm_2f_impl_3a_Wasm.Engine"
-    [ctor "U32" [bits 32 m], list (gs.toList.map fun c => ctor (if c == '1' then "True" else "False") [])]
+    [ctor "U32" [bits 32 m], list (gs.toList.map fun c => ctor (if c == '1' then "True" else "False") []),
+     ctor "True" [], list []]
 
 def main' : IO Unit := do
   let B ← Script.book

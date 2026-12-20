@@ -165,7 +165,7 @@ def constOf : Sexp → Option Nat
 structure Cfg where
   B : Book
   fuel : Term
-  limit : Term
+  engine : Term
   -- the names of the instructions that the compiler emits, when MAIN gives them
   emits : Option (List String) := none
 
@@ -180,7 +180,7 @@ inductive Made where
   | unsupported | out_of_memory | trap | stuck
 
 def instantiate (c : Cfg) (w : List UInt8) : Made :=
-  match (evalTerm c (App Q1 (App Q1 (App Q1 (Ref "Wasm.instantiate") (bytes w)) c.limit) (ctor "Nil" []))).bind unctor with
+  match (evalTerm c (App Q1 (App Q1 (Ref "Wasm.instantiate") (bytes w)) c.engine)).bind unctor with
   | some ("Wasm.Made.instance", [i]) => .inst i
   | some ("Wasm.Made.unsupported", []) => .unsupported
   | some ("Wasm.Made.out__of__memory", []) => .out_of_memory
@@ -755,10 +755,12 @@ def main' : IO Unit := do
   let only := (← IO.getEnv "ONLY").map (·.splitOn ",")
   let h ← IO.FS.Handle.mk (← Script.env "OUT") .write
   -- the model's fuel per invocation, enough for a loop over a page's 2^16
-  -- bytes (memory_grow.wast), and its memory limit: 2^16 pages, the spec's own
-  -- limit for 32-bit memories; the engine refuses no grow within it (no
-  -- answers), as the spec's interpreter does
-  let c : Cfg := { B, fuel := Form.nat 2000000, limit := u32 65536 }
+  -- bytes (memory_grow.wast), and its engine (Wasm.Engine): a memory limit
+  -- of 2^16 pages, the spec's own limit for 32-bit memories; it refuses no
+  -- grow within it and no call (no answers), and accepts each module, as
+  -- the spec's interpreter does
+  let engine := ctor "Wasm.Engine" [u32 65536, list [], ctor "True" [], list []]
+  let c : Cfg := { B, fuel := Form.nat 2000000, engine }
   let compiled ← (← IO.getEnv "MAIN").mapM fun main => do pure (compilerModules (← Script.bookAt main))
   let c := { c with emits := compiled.map fun ws => (ws.flatMap (coded · |>.instrs)).eraseDups }
   let files := ((← System.FilePath.readDir dir).map (·.path.toString)).qsort (· < ·) |>.toList.filter fun p =>
