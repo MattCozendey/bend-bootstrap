@@ -5,8 +5,9 @@
 # (AGENTS.md 3.6), and all but enough_memory on every engine (Wasm.Engine:
 # what an engine decides that the spec leaves open). Wasm.run is the Bend
 # version of WASM's meaning (3.9.1.2), Program.gives what a program gives by
-# the Bend version of Eval (3.6.3 and 3.3.3), and Program.need the memory F
-# that 3.9.1.4 grants it (3.3.10).
+# the Bend version of Eval (3.6.3 and 3.3.3), Program.need the memory F
+# that 3.9.1.4 grants it (3.3.10), and Program.frames the frames that its
+# call stack may hold.
 
 import Base
 import ../Wasm/impl.bend as Wa
@@ -49,9 +50,9 @@ law no_other_failure:
 
 # LAW (AGENTS.md 3.6.1.3), enough memory: with the memory that
 # Program.need asks, on an engine that grants each grow within m pages,
-# accepts the module, and holds Compiler.depth frames at each call, whatever
-# their sizes (Wasm.holds), the compiled program gives the result that Eval
-# gives, in one fuel f for all such answers cs to calls
+# accepts the module, and holds Program.frames frames at each call
+# (Wasm.holds), the compiled program gives the result that Eval gives, in
+# one fuel f for all such answers cs to calls
 law enough_memory:
   for +p: List<&2, Word(8n)>
   for +i: List<&2, Word(8n)>
@@ -62,7 +63,7 @@ law enough_memory:
   for big: {Nat.is_le(Pg.Program.need(p, i, n), Pg.Program.memory(m)) == True{} : Bool}
   exs f: Nat
   for +cs: List<&2, Nat>
-  for deep: {Wa.Wasm.holds(cs, C.Compiler.depth()) == True{} : Bool}
+  for deep: {Wa.Wasm.holds(cs, Pg.Program.frames()) == True{} : Bool}
   {Wa.Wasm.run(f, C.Compiler.compile(p), i, Wa.Wasm.Engine{m, [], True{}, cs}) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome}
 
 # LAW (AGENTS.md 3.6.1.4), in the subset: the compiled program, on every

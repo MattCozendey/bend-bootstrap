@@ -342,6 +342,10 @@ def Program.size(p: List<&2, Word(8n)>) -> Nat:
 def Program.need(+p: List<&2, Word(8n)>, i: List<&2, Word(8n)>, n: Nat) -> Nat:
   Nat.add(Nat.mul(64n, Nat.add(Program.size(p), Program.largest(p, i, n))), 16777216n)
 
+# the frames that a run's call stack may hold, which the target promises at each call (Wasm.holds)
+def Program.frames() -> Nat:
+  16n
+
 # the bytes of m pages of 2^16 bytes, up to 2^16 pages: as much as a memory of
 # 32-bit addresses can have
 def Program.memory(m: U32) -> Nat:
