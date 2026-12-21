@@ -3741,12 +3741,30 @@ def VBP.rt_codes_app_eq(+entry_fn: U32, +uc: List<&2, Dc.Wasm.Code>) ->
      : List<&2, Dc.Wasm.Code>}:
   {==}
 
+def VBP.len_rt_concat_ge_dec(+entry_fn: U32) ->
+  {Nat.is_le(RP.RP.rt_dec_fuel(), List.length(&2, Word(8n), Em.Emit.concat(Rt.Rt.bodies(entry_fn)))) == True{} : Bool}:
+  +t5 = List.append(&2, Word(8n), Rt.Rt.body.rt_reuse_fb(),
+        List.append(&2, Word(8n), Rt.Rt.body.rt_v128_eq(),
+        List.append(&2, Word(8n), Rt.Rt.body.rt_hash64(), Nil{})))
+  +t4 = List.append(&2, Word(8n), Rt.Rt.body.rt_dec(), t5)
+  +t3 = List.append(&2, Word(8n), Rt.Rt.body.rt_inc(), t4)
+  +t2 = List.append(&2, Word(8n), Rt.Rt.body.rt_alloc(), t3)
+  +t1 = List.append(&2, Word(8n), Rt.Rt.body.host_run(entry_fn), t2)
+  +h0 = VBP.nat_le_trans(RP.RP.rt_dec_fuel(), List.length(&2, Word(8n), Rt.Rt.body.rt_dec()), List.length(&2, Word(8n), t4),
+          RP.RP.rt_dec_fuel_le_body(), VBP.len_app_le_l(Word(8n), Rt.Rt.body.rt_dec(), t5))
+  +h1 = VBP.nat_le_trans(RP.RP.rt_dec_fuel(), List.length(&2, Word(8n), t4), List.length(&2, Word(8n), t3), h0, VBP.len_app_le_r(Word(8n), Rt.Rt.body.rt_inc(), t4))
+  +h2 = VBP.nat_le_trans(RP.RP.rt_dec_fuel(), List.length(&2, Word(8n), t3), List.length(&2, Word(8n), t2), h1, VBP.len_app_le_r(Word(8n), Rt.Rt.body.rt_alloc(), t3))
+  +h3 = VBP.nat_le_trans(RP.RP.rt_dec_fuel(), List.length(&2, Word(8n), t2), List.length(&2, Word(8n), t1), h2, VBP.len_app_le_r(Word(8n), Rt.Rt.body.host_run(entry_fn), t2))
+  VBP.nat_le_trans(RP.RP.rt_dec_fuel(), List.length(&2, Word(8n), t1), List.length(&2, Word(8n), Em.Emit.concat(Rt.Rt.bodies(entry_fn))),
+    h3, VBP.len_app_le_r(Word(8n), Rt.Rt.body.host_alloc(), t1))
+
 def VBP.decode_rt_and_user_codes(
   +entry_fn: U32, +fs: List<&2, Ir.Bir.Func>, +fu: Nat,
   +hok: {VBP.funcs_stmt_ok(fs) == True{} : Bool},
   +hfit_u: {U32.to_nat(U32.from_nat(List.length(&2, Word(8n), Em.Emit.concat(VBP.emit_funcs(fs))))) ==
             List.length(&2, Word(8n), Em.Emit.concat(VBP.emit_funcs(fs))) : Nat},
   +hfu71: {Nat.is_le(71n, fu) == True{} : Bool},
+  +hfudec: {Nat.is_le(RP.RP.rt_dec_fuel(), fu) == True{} : Bool},
   +hfu_u: {Nat.is_le(List.length(&2, Word(8n), Em.Emit.concat(VBP.emit_funcs(fs))), fu) == True{} : Bool}
 ) -> {Dc.Wasm.decode.items(~Dc.Wasm.Code, ~Dc.Wasm.decode.code, fu, 8n+List.length(&2, Ir.Bir.Func, fs),
         Em.Emit.concat(List.append(&2, List<&2, Word(8n)>, Rt.Rt.bodies(entry_fn), VBP.emit_funcs(fs)))) ==
@@ -3801,17 +3819,17 @@ def VBP.decode_rt_and_user_codes(
     RP.RP.code.host_alloc(), RP.RP.code.host_run(entry_fn), RP.RP.code.rt_alloc(), RP.RP.code.rt_inc(),
     RP.RP.code.rt_dec(), RP.RP.code.rt_reuse_fb(), RP.RP.code.rt_v128_eq(), RP.RP.code.rt_hash64(),
     Nat.add(20n, 0n), Nat.add(10n, 0n), Nat.add(71n, 0n), Nat.add(28n, 0n),
-    Nat.add(62n, 0n), Nat.add(27n, 0n), Nat.add(64n, 0n), Nat.add(55n, 0n),
+    RP.RP.rt_dec_fuel(), Nat.add(27n, 0n), Nat.add(64n, 0n), Nat.add(55n, 0n),
     VBP.nat_le_trans(Nat.add(20n, 0n), 71n, fu, {==}, hfu71),
     VBP.nat_le_trans(Nat.add(10n, 0n), 71n, fu, {==}, hfu71),
     VBP.nat_le_trans(Nat.add(71n, 0n), 71n, fu, {==}, hfu71),
     VBP.nat_le_trans(Nat.add(28n, 0n), 71n, fu, {==}, hfu71),
-    VBP.nat_le_trans(Nat.add(62n, 0n), 71n, fu, {==}, hfu71),
+    hfudec,
     VBP.nat_le_trans(Nat.add(27n, 0n), 71n, fu, {==}, hfu71),
     VBP.nat_le_trans(Nat.add(64n, 0n), 71n, fu, {==}, hfu71),
     VBP.nat_le_trans(Nat.add(55n, 0n), 71n, fu, {==}, hfu71),
     RP.RP.decode_host_alloc(0n), RP.RP.decode_host_run(0n, entry_fn), RP.RP.decode_rt_alloc(0n), RP.RP.decode_rt_inc(0n),
-    RP.RP.decode_rt_dec(0n), RP.RP.decode_rt_reuse_fb(0n), RP.RP.decode_rt_v128_eq(0n), RP.RP.decode_rt_hash64(0n),
+    RP.RP.decode_rt_dec_exact(), RP.RP.decode_rt_reuse_fb(0n), RP.RP.decode_rt_v128_eq(0n), RP.RP.decode_rt_hash64(0n),
     VBP.decode_user_codes(fs, fu, hok, hfit_u, hfu_u))
 
 def VBP.code_section_body(+entry_fn: U32, +fs: List<&2, Ir.Bir.Func>) -> List<&2, Word(8n)>:
@@ -3875,6 +3893,13 @@ def VBP.decode_code_section_part(
        h71_rt, VBP.len_app_le_l(Word(8n), rtb, ub)))
   +hfu71 = VBP.nat_le_trans(71n, List.length(&2, Word(8n), items), fu, h71_items,
     VBP.nat_le_trans(List.length(&2, Word(8n), items), List.length(&2, Word(8n), body), fu, hle_ib, VBP.nat_le_succ(List.length(&2, Word(8n), body))))
+  +hdec_items: {Nat.is_le(RP.RP.rt_dec_fuel(), List.length(&2, Word(8n), items)) == True{} : Bool} =
+    (%Equal.sym(List<&2, Word(8n)>, items, List.append(&2, Word(8n), rtb, ub), ecat) :
+       {Nat.is_le(RP.RP.rt_dec_fuel(), List.length(&2, Word(8n), _)) == True{} : Bool};
+     VBP.nat_le_trans(RP.RP.rt_dec_fuel(), List.length(&2, Word(8n), rtb), List.length(&2, Word(8n), List.append(&2, Word(8n), rtb, ub)),
+       VBP.len_rt_concat_ge_dec(entry_fn), VBP.len_app_le_l(Word(8n), rtb, ub)))
+  +hfudec = VBP.nat_le_trans(RP.RP.rt_dec_fuel(), List.length(&2, Word(8n), items), fu, hdec_items,
+    VBP.nat_le_trans(List.length(&2, Word(8n), items), List.length(&2, Word(8n), body), fu, hle_ib, VBP.nat_le_succ(List.length(&2, Word(8n), body))))
   %Equal.sym(Maybe<&2, Dc.Wasm.Decoded<U32>>,
     Dc.Wasm.decode.u32(List.append(&2, Word(8n), Em.Emit.uleb(u), items)),
     Some{Dc.Wasm.Decoded{u, items}}, WEP.WEP.uleb_round(u, items)) :
@@ -3898,7 +3923,7 @@ def VBP.decode_code_section_part(
   %Equal.sym(Maybe<&2, Dc.Wasm.Decoded<List<&2, Dc.Wasm.Code>>>,
     Dc.Wasm.decode.items(~Dc.Wasm.Code, ~Dc.Wasm.decode.code, fu, 8n+n, items),
     Some{Dc.Wasm.Decoded{List.append(&2, Dc.Wasm.Code, VBP.rt_codes(entry_fn), VBP.spec_user_codes(fs)), Nil{}}},
-    VBP.decode_rt_and_user_codes(entry_fn, fs, fu, hok, hfit_u, hfu71, hfu_u)) :
+    VBP.decode_rt_and_user_codes(entry_fn, fs, fu, hok, hfit_u, hfu71, hfudec, hfu_u)) :
     {Dc.Wasm.decode.done(List<&2, Dc.Wasm.Code>, _) ==
      Some{List.append(&2, Dc.Wasm.Code, VBP.rt_codes(entry_fn), VBP.spec_user_codes(fs))}
        : Maybe<&2, List<&2, Dc.Wasm.Code>>}

@@ -98,53 +98,118 @@ def Rt.body.rt_inc() -> List<&2, Word(8n)>:
   ]))
   Em.Emit.sized(Em.Emit.cat([Em.Emit.b(1), Em.Emit.b(1), Em.Emit.b(126)], code))
 
-# func 4: rt_dec(v: i64) -> 0
-# Decrements RC; when rc == 1, pushes node onto size-class free list (for arity 1..8)
-def Rt.body.rt_dec() -> List<&2, Word(8n)>:
-  # params: 0=v; locals: 1=hdr(i64), 2=rc(i64), 3=arity(i64), 4=slot(i64)
-  +one_hi = Em.Emit.sleb64(Rt.u64(0, 1))
-  +mask16 = Em.Emit.sleb64(Rt.u64(65535, 0))
-  +code = Em.Emit.concat([
-    [
-      Em.Emit.b(32), Em.Emit.b(0), Em.Emit.b(66), Em.Emit.b(7), Em.Emit.b(131), Em.Emit.b(80),
-      Em.Emit.b(32), Em.Emit.b(0), Em.Emit.b(80), Em.Emit.b(69), Em.Emit.b(113),
-      Em.Emit.b(4), Em.Emit.b(64),
-        Em.Emit.b(32), Em.Emit.b(0), Em.Emit.b(167), Em.Emit.b(41), Em.Emit.b(3), Em.Emit.b(0), Em.Emit.b(34), Em.Emit.b(1),
-        Em.Emit.b(66), Em.Emit.b(32), Em.Emit.b(136), Em.Emit.b(34), Em.Emit.b(2),
-        Em.Emit.b(66), Em.Emit.b(1), Em.Emit.b(81), # rc == 1?
-        Em.Emit.b(4), Em.Emit.b(64),
-          Em.Emit.b(32), Em.Emit.b(1), Em.Emit.b(66)
-    ],
-    mask16,
-    [
-          Em.Emit.b(131), Em.Emit.b(34), Em.Emit.b(3),
-          Em.Emit.b(66), Em.Emit.b(1), Em.Emit.b(125), Em.Emit.b(34), Em.Emit.b(4),
-          Em.Emit.b(66), Em.Emit.b(8), Em.Emit.b(84),
-          Em.Emit.b(4), Em.Emit.b(64),
-            # slot = 64 + ((arity - 1) << 3)
-            Em.Emit.b(66), Em.Emit.b(192), Em.Emit.b(0), Em.Emit.b(32), Em.Emit.b(4), Em.Emit.b(66), Em.Emit.b(3), Em.Emit.b(134), Em.Emit.b(124), Em.Emit.b(33), Em.Emit.b(4),
-            # store64(v + 8, load64(slot)); store64(slot, v)
-            Em.Emit.b(32), Em.Emit.b(0), Em.Emit.b(167),
-            Em.Emit.b(32), Em.Emit.b(4), Em.Emit.b(167), Em.Emit.b(41), Em.Emit.b(3), Em.Emit.b(0),
-            Em.Emit.b(55), Em.Emit.b(3), Em.Emit.b(8),
-            Em.Emit.b(32), Em.Emit.b(4), Em.Emit.b(167), Em.Emit.b(32), Em.Emit.b(0), Em.Emit.b(55), Em.Emit.b(3), Em.Emit.b(0),
-          Em.Emit.b(11),
-        Em.Emit.b(5),
-          Em.Emit.b(32), Em.Emit.b(2), Em.Emit.b(80), Em.Emit.b(69),
-          Em.Emit.b(4), Em.Emit.b(64),
-            Em.Emit.b(32), Em.Emit.b(0), Em.Emit.b(167),
-            Em.Emit.b(32), Em.Emit.b(1), Em.Emit.b(66)
-    ],
-    one_hi,
-    [
-            Em.Emit.b(125), Em.Emit.b(55), Em.Emit.b(3), Em.Emit.b(0),
-          Em.Emit.b(11),
-        Em.Emit.b(11),
-      Em.Emit.b(11),
-      Em.Emit.b(66), Em.Emit.b(0), Em.Emit.b(11)
-    ]
+def Rt.bir.is_ptr(+r: Nat) -> Ir.Bir.Expr:
+  Ir.Bir.Expr.op{Ir.Bir.Op.and{},
+    Ir.Bir.Expr.eqz{Ir.Bir.Expr.op{Ir.Bir.Op.and{}, Ir.Bir.Expr.get{r}, Ir.Bir.Expr.const64{Rt.u64(7, 0)}}},
+    Ir.Bir.Expr.op{Ir.Bir.Op.ne{}, Ir.Bir.Expr.get{r}, Ir.Bir.Expr.const64{Word.zero(64n)}}}
+
+# Iterative non-recursive cascading RC decrement (1 Wasm frame forever, 0 aux stack):
+#   - Fast path (non-ptr, null, immortal rc == 0): no-op, returns 0
+#   - Shared path (rc > 1): decrements rc in place, 0 loops, returns 0
+#   - Unique path (rc == 1): intrusive 32-bit worklist in dead header word [node + 4],
+#     cascades through all child pointers (skipping closure fn_idx and bytes payloads),
+#     and pushes every dead arity 1..8 node onto its size-class free list [64..128].
+def Rt.bir.rt_dec_child_step() -> Ir.Bir.Stmt:
+  +one_hi = Rt.u64(0, 1)
+  Ir.Bir.do([
+    Ir.Bir.Stmt.set{7n, Ir.Bir.Expr.load64{
+      Ir.Bir.Expr.op{Ir.Bir.Op.add{}, Ir.Bir.Expr.get{4n},
+        Ir.Bir.Expr.op{Ir.Bir.Op.shl{}, Ir.Bir.Expr.get{6n}, Ir.Bir.Expr.const64{Rt.u64(3, 0)}}}, 8}},
+    Ir.Bir.Stmt.if{
+      Rt.bir.is_ptr(7n),
+      Ir.Bir.do([
+        Ir.Bir.Stmt.set{1n, Ir.Bir.Expr.load64{Ir.Bir.Expr.get{7n}, 0}},
+        Ir.Bir.Stmt.set{2n, Ir.Bir.Expr.op{Ir.Bir.Op.shr_u{}, Ir.Bir.Expr.get{1n}, Ir.Bir.Expr.const64{Rt.u64(32, 0)}}},
+        Ir.Bir.Stmt.if{
+          Ir.Bir.Expr.op{Ir.Bir.Op.eq{}, Ir.Bir.Expr.get{2n}, Ir.Bir.Expr.const64{Rt.u64(1, 0)}},
+          Ir.Bir.do([
+            Ir.Bir.Stmt.store32{Ir.Bir.Expr.get{7n}, 4, Ir.Bir.Expr.get{3n}},
+            Ir.Bir.Stmt.set{3n, Ir.Bir.Expr.get{7n}}
+          ]),
+          Ir.Bir.Stmt.if{
+            Ir.Bir.Expr.op{Ir.Bir.Op.ne{}, Ir.Bir.Expr.get{2n}, Ir.Bir.Expr.const64{Word.zero(64n)}},
+            Ir.Bir.Stmt.store64{Ir.Bir.Expr.get{7n}, 0,
+              Ir.Bir.Expr.op{Ir.Bir.Op.sub{}, Ir.Bir.Expr.get{1n}, Ir.Bir.Expr.const64{one_hi}}},
+            Ir.Bir.Stmt.nop{}
+          }
+        }
+      ]),
+      Ir.Bir.Stmt.nop{}
+    },
+    Ir.Bir.Stmt.set{6n, Ir.Bir.Expr.op{Ir.Bir.Op.add{}, Ir.Bir.Expr.get{6n}, Ir.Bir.Expr.const64{Rt.u64(1, 0)}}}
   ])
-  Em.Emit.sized(Em.Emit.cat([Em.Emit.b(1), Em.Emit.b(4), Em.Emit.b(126)], code))
+
+def Rt.bir.rt_dec_push_fl() -> Ir.Bir.Stmt:
+  Ir.Bir.do([
+    Ir.Bir.Stmt.set{8n, Ir.Bir.Expr.op{Ir.Bir.Op.sub{}, Ir.Bir.Expr.get{5n}, Ir.Bir.Expr.const64{Rt.u64(1, 0)}}},
+    Ir.Bir.Stmt.if{
+      Ir.Bir.Expr.op{Ir.Bir.Op.lt_u{}, Ir.Bir.Expr.get{8n}, Ir.Bir.Expr.const64{Rt.u64(8, 0)}},
+      Ir.Bir.do([
+        Ir.Bir.Stmt.set{8n, Ir.Bir.Expr.op{Ir.Bir.Op.add{}, Ir.Bir.Expr.const64{Rt.u64(64, 0)},
+          Ir.Bir.Expr.op{Ir.Bir.Op.shl{}, Ir.Bir.Expr.get{8n}, Ir.Bir.Expr.const64{Rt.u64(3, 0)}}}},
+        Ir.Bir.Stmt.store64{Ir.Bir.Expr.get{4n}, 8, Ir.Bir.Expr.load64{Ir.Bir.Expr.get{8n}, 0}},
+        Ir.Bir.Stmt.store64{Ir.Bir.Expr.get{8n}, 0, Ir.Bir.Expr.get{4n}}
+      ]),
+      Ir.Bir.Stmt.nop{}
+    }
+  ])
+
+def Rt.bir.rt_dec_work_body() -> Ir.Bir.Stmt:
+  +mask16 = Rt.u64(65535, 0)
+  Ir.Bir.do([
+    Ir.Bir.Stmt.set{4n, Ir.Bir.Expr.get{3n}},
+    Ir.Bir.Stmt.set{3n, Ir.Bir.Expr.load32{Ir.Bir.Expr.get{4n}, 4}},
+    Ir.Bir.Stmt.set{1n, Ir.Bir.Expr.load32{Ir.Bir.Expr.get{4n}, 0}},
+    Ir.Bir.Stmt.set{5n, Ir.Bir.Expr.op{Ir.Bir.Op.and{}, Ir.Bir.Expr.get{1n}, Ir.Bir.Expr.const64{mask16}}},
+    Ir.Bir.Stmt.set{2n, Ir.Bir.Expr.op{Ir.Bir.Op.shr_u{}, Ir.Bir.Expr.get{1n}, Ir.Bir.Expr.const64{Rt.u64(24, 0)}}},
+    Ir.Bir.Stmt.if{
+      Ir.Bir.Expr.op{Ir.Bir.Op.eq{}, Ir.Bir.Expr.get{2n}, Ir.Bir.Expr.const64{Rt.u64(3, 0)}},
+      Ir.Bir.Stmt.set{6n, Ir.Bir.Expr.get{5n}},
+      Ir.Bir.Stmt.if{
+        Ir.Bir.Expr.op{Ir.Bir.Op.eq{}, Ir.Bir.Expr.get{2n}, Ir.Bir.Expr.const64{Rt.u64(1, 0)}},
+        Ir.Bir.Stmt.set{6n, Ir.Bir.Expr.const64{Rt.u64(1, 0)}},
+        Ir.Bir.Stmt.set{6n, Ir.Bir.Expr.const64{Word.zero(64n)}}
+      }
+    },
+    Ir.Bir.Stmt.while{
+      Ir.Bir.Expr.op{Ir.Bir.Op.lt_u{}, Ir.Bir.Expr.get{6n}, Ir.Bir.Expr.get{5n}},
+      Rt.bir.rt_dec_child_step()
+    },
+    Rt.bir.rt_dec_push_fl()
+  ])
+
+def Rt.bir.rt_dec_body() -> Ir.Bir.Stmt:
+  # params: 0=v; locals: 1=hdr, 2=rc/kind, 3=work, 4=cur, 5=arity, 6=i, 7=ch, 8=slot
+  +one_hi = Rt.u64(0, 1)
+  Ir.Bir.Stmt.if{
+    Rt.bir.is_ptr(0n),
+    Ir.Bir.do([
+      Ir.Bir.Stmt.set{1n, Ir.Bir.Expr.load64{Ir.Bir.Expr.get{0n}, 0}},
+      Ir.Bir.Stmt.set{2n, Ir.Bir.Expr.op{Ir.Bir.Op.shr_u{}, Ir.Bir.Expr.get{1n}, Ir.Bir.Expr.const64{Rt.u64(32, 0)}}},
+      Ir.Bir.Stmt.if{
+        Ir.Bir.Expr.op{Ir.Bir.Op.eq{}, Ir.Bir.Expr.get{2n}, Ir.Bir.Expr.const64{Rt.u64(1, 0)}},
+        Ir.Bir.do([
+          Ir.Bir.Stmt.store32{Ir.Bir.Expr.get{0n}, 4, Ir.Bir.Expr.const64{Word.zero(64n)}},
+          Ir.Bir.Stmt.set{3n, Ir.Bir.Expr.get{0n}},
+          Ir.Bir.Stmt.while{Ir.Bir.Expr.get{3n}, Rt.bir.rt_dec_work_body()}
+        ]),
+        Ir.Bir.Stmt.if{
+          Ir.Bir.Expr.op{Ir.Bir.Op.ne{}, Ir.Bir.Expr.get{2n}, Ir.Bir.Expr.const64{Word.zero(64n)}},
+          Ir.Bir.Stmt.store64{Ir.Bir.Expr.get{0n}, 0,
+            Ir.Bir.Expr.op{Ir.Bir.Op.sub{}, Ir.Bir.Expr.get{1n}, Ir.Bir.Expr.const64{one_hi}}},
+          Ir.Bir.Stmt.nop{}
+        }
+      }
+    ]),
+    Ir.Bir.Stmt.nop{}
+  }
+
+def Rt.bir.rt_dec() -> Ir.Bir.Func:
+  Ir.Bir.Func{1n, 8n, Rt.bir.rt_dec_body(), 0}
+
+# func 4: rt_dec(v: i64) -> 0
+def Rt.body.rt_dec() -> List<&2, Word(8n)>:
+  Em.Emit.func_body(Rt.bir.rt_dec())
 
 # func 5: rt_reuse_fb(old: i64, hdr: i64) -> ptr: i64 (Bir.reuse_or_alloc slow path)
 def Rt.body.rt_reuse_fb() -> List<&2, Word(8n)>:
