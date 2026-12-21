@@ -146,6 +146,8 @@ Steps 5, 6 and 7 go in one PR, on a branch from step 4's.
   ends into one that loops, so each fold needs a justification (for example by Sands' improvement theorem), since
   the laws ask for Eval's result on every program. Step 3's profile spent about 45% of the time copying and
   walking terms, which fusion targets.
+- Possibly alongside the supercompiler: the owner's own syntax, a customized surface syntax for Bend. It needs our
+  own frontend (step 9), so choosing it would bring that step forward; what it looks like is the owner's to decide.
 
 ## Fuels
 
