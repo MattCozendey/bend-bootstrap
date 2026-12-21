@@ -601,11 +601,12 @@ const getCallConvModule = (): Uint8Array<ArrayBuffer> => {
     ]),
   );
   const globals = getSection(6, getVec([[I32, 0x01, 0x41, ...getSleb(64), 0x0b]]));
-  const funcs = getSection(3, getVec([[0], [1], [2], [2]]));
+  const funcs = getSection(3, getVec([[0], [1], [2], [2], [0], [2]]));
   const exportsSec = getExportSection([
     ["memory", 0x02, 0],
     ["bench_value_args", 0x00, 2],
     ["bench_heap_frames", 0x00, 3],
+    ["bench_bump_stack_loop", 0x00, 5],
   ]);
 
   // func 0: eval_val(depth, a, b) -> i64
@@ -699,13 +700,90 @@ const getCallConvModule = (): Uint8Array<ArrayBuffer> => {
     ],
   );
 
+  // func 4: eval_bump(depth=0, a=1, b=2) -> i64 via single br_table loop + linear bump stack (0 Wasm calls!)
+  // locals: 3=sp(i32), 4=tag(i32), 5=ret(i64)
+  const evalBumpBody = getFuncBody(
+    [
+      [2, [I32]], // 3: sp, 4: tag
+      [1, [I64]], // 5: ret
+    ],
+    [
+      0x41, ...getSleb(64), 0x21, 0x03, // sp = 64
+      0x41, 0x00, 0x21, 0x04, // tag = 0 (ENTER)
+      0x02, VOID, // block $done
+        0x03, VOID, // loop $dispatch
+          0x02, VOID, // block $after_right
+            0x02, VOID, // block $after_left
+              0x02, VOID, // block $enter
+                0x20, 0x04,
+                0x0e, 0x03, 0x00, 0x01, 0x02, 0x04, // br_table 0->$enter, 1->$after_left, 2->$after_right, default->$done
+              0x0b, // end $enter: depth == 0 ?
+              0x20, 0x00, 0x50,
+              0x04, VOID,
+                0x20, 0x01, 0x20, 0x02, 0x7c, 0x21, 0x05, // ret = a + b
+                0x20, 0x03, 0x41, ...getSleb(64), 0x46, 0x0d, 0x04, // if sp == 64 -> br $done
+                0x20, 0x03, 0x41, ...getSleb(32), 0x6b, 0x22, 0x03, // sp -= 32
+                0x28, 0x02, 0x00, 0x21, 0x04, // tag = mem32[sp]
+                0x0c, 0x03, // br $dispatch
+              0x05,
+                // push frame (1, depth-1, a, b+1)
+                0x20, 0x03, 0x41, 0x01, 0x36, 0x02, 0x00,
+                0x20, 0x03, 0x20, 0x00, 0x42, 0x01, 0x7d, 0x37, 0x03, 0x08,
+                0x20, 0x03, 0x20, 0x01, 0x37, 0x03, 0x10,
+                0x20, 0x03, 0x20, 0x02, 0x42, 0x01, 0x7c, 0x37, 0x03, 0x18,
+                0x20, 0x03, 0x41, ...getSleb(32), 0x6a, 0x21, 0x03,
+                0x20, 0x00, 0x42, 0x01, 0x7d, 0x21, 0x00, // depth -= 1
+                0x20, 0x01, 0x42, 0x01, 0x7c, 0x21, 0x01, // a += 1
+                0x41, 0x00, 0x21, 0x04, // tag = 0
+                0x0c, 0x03, // br $dispatch
+              0x0b,
+            0x0b, // end $after_left
+            0x20, 0x03, 0x29, 0x03, 0x08, 0x21, 0x00, // depth = mem64[sp+8]
+            0x20, 0x03, 0x29, 0x03, 0x10, 0x21, 0x01, // a = mem64[sp+16]
+            0x20, 0x03, 0x29, 0x03, 0x18, 0x21, 0x02, // b = mem64[sp+24]
+            0x20, 0x03, 0x41, 0x02, 0x36, 0x02, 0x00, // mem32[sp] = 2 (after_right)
+            0x20, 0x03, 0x20, 0x05, 0x37, 0x03, 0x08, // mem64[sp+8] = ret
+            0x20, 0x03, 0x41, ...getSleb(32), 0x6a, 0x21, 0x03, // sp += 32
+            0x41, 0x00, 0x21, 0x04, // tag = 0
+            0x0c, 0x01, // br $dispatch
+          0x0b, // end $after_right
+          0x20, 0x03, 0x29, 0x03, 0x08, 0x20, 0x05, 0x7c, 0x21, 0x05, // ret = mem64[sp+8] + ret
+          0x20, 0x03, 0x41, ...getSleb(64), 0x46, 0x0d, 0x01, // if sp == 64 -> br $done
+          0x20, 0x03, 0x41, ...getSleb(32), 0x6b, 0x22, 0x03, // sp -= 32
+          0x28, 0x02, 0x00, 0x21, 0x04, // tag = mem32[sp]
+          0x0c, 0x00, // br $dispatch
+        0x0b, // end $dispatch
+      0x0b, // end $done
+      0x20, 0x05,
+    ],
+  );
+
+  // func 5: bench_bump_stack_loop(rounds)
+  const benchBumpBody = getFuncBody(
+    [
+      [1, [I32]], // 1: i
+      [1, [I64]], // 2: acc
+    ],
+    [
+      0x03, VOID,
+        0x20, 0x01, 0x20, 0x00, 0x49,
+        0x04, VOID,
+          0x20, 0x02, 0x42, 0x12, 0x20, 0x01, 0xad, 0x42, 0x03, 0x10, 0x04, 0x7c, 0x21, 0x02,
+          0x20, 0x01, 0x41, 0x01, 0x6a, 0x21, 0x01,
+          0x0c, 0x01,
+        0x0b,
+      0x0b,
+      0x20, 0x02,
+    ],
+  );
+
   return getModule([
     types,
     funcs,
     getMemorySection(1024),
     globals,
     exportsSec,
-    getSection(10, getVec([evalValBody, evalHeapBody, benchValBody, benchHeapBody])),
+    getSection(10, getVec([evalValBody, evalHeapBody, benchValBody, benchHeapBody, evalBumpBody, benchBumpBody])),
   ]);
 };
 
@@ -1076,6 +1154,7 @@ const runAll = (): readonly BenchRow[] => {
   const cc = getInstance(getCallConvModule());
   const ccVal = cc.bench_value_args as (r: number) => bigint;
   const ccHeap = cc.bench_heap_frames as (r: number) => bigint;
+  const ccBump = cc.bench_bump_stack_loop as (r: number) => bigint;
 
   // Exp 4: Dispatch (10M dispatches across 16 targets)
   const disp = getInstance(getDispatchModule());
@@ -1121,6 +1200,7 @@ const runAll = (): readonly BenchRow[] => {
     ["2.SessionTrie(100k updates)", "linear_rc_reuse", () => linTrie(100_000)],
     ["2.SessionTrie(100k updates)", "wasm_gc_array", () => gcTrie(100_000)],
     ["3.CallConv(4.2M calls)", "value_args_i64", () => ccVal(8)],
+    ["3.CallConv(4.2M calls)", "br_table_bump_stack", () => ccBump(8)],
     ["3.CallConv(4.2M calls)", "heap_frame_copy", () => ccHeap(8)],
     ["4.Dispatch(10M calls)", "br_table_loop", () => dBrTable(10_000_000)],
     ["4.Dispatch(10M calls)", "call_ref", () => dCallRef(10_000_000)],
