@@ -545,10 +545,234 @@ def RP.decode_rt_v128_eq(+f: Nat) ->
     Some{Dc.Wasm.Decoded{RP.code.rt_v128_eq(), Nil{}}} : Maybe<&2, Dc.Wasm.Decoded<Dc.Wasm.Code>>}:
   {==}
 
+def RP.hash64_seed_bytes() -> List<&2, Word(8n)>:
+  [
+    Em.Emit.b(149), Em.Emit.b(149), Em.Emit.b(136), Em.Emit.b(185), Em.Emit.b(242),
+    Em.Emit.b(182), Em.Emit.b(176), Em.Emit.b(190), Em.Emit.b(209), Em.Emit.b(0)
+  ]
+
+def RP.hash64_mul_bytes() -> List<&2, Word(8n)>:
+  [
+    Em.Emit.b(149), Em.Emit.b(248), Em.Emit.b(169), Em.Emit.b(250), Em.Emit.b(151),
+    Em.Emit.b(183), Em.Emit.b(222), Em.Emit.b(155), Em.Emit.b(158), Em.Emit.b(127)
+  ]
+
+def RP.hash64_seed_eq() ->
+  {Em.Emit.sleb64(Rt.Rt.u64(656542357, 1367130551)) == RP.hash64_seed_bytes() : List<&2, Word(8n)>}:
+  {==}
+
+def RP.hash64_mul_eq() ->
+  {Em.Emit.sleb64(Rt.Rt.u64(2135587861, 2654435769)) == RP.hash64_mul_bytes() : List<&2, Word(8n)>}:
+  {==}
+
+def RP.hash64_loop2_bytes() -> List<&2, Word(8n)>:
+  Em.Emit.concat([
+    [
+      Em.Emit.b(2), Em.Emit.b(64), Em.Emit.b(3), Em.Emit.b(64),
+        Em.Emit.b(32), Em.Emit.b(2), Em.Emit.b(32), Em.Emit.b(1), Em.Emit.b(90), Em.Emit.b(13), Em.Emit.b(1),
+        Em.Emit.b(32), Em.Emit.b(4),
+        Em.Emit.b(32), Em.Emit.b(0), Em.Emit.b(32), Em.Emit.b(2), Em.Emit.b(124), Em.Emit.b(167), Em.Emit.b(45), Em.Emit.b(0), Em.Emit.b(0), Em.Emit.b(173),
+        Em.Emit.b(133), Em.Emit.b(66)
+    ],
+    RP.hash64_mul_bytes(),
+    [
+        Em.Emit.b(126), Em.Emit.b(33), Em.Emit.b(4),
+        Em.Emit.b(32), Em.Emit.b(2), Em.Emit.b(66), Em.Emit.b(1), Em.Emit.b(124), Em.Emit.b(33), Em.Emit.b(2),
+        Em.Emit.b(12), Em.Emit.b(0),
+      Em.Emit.b(11), Em.Emit.b(11),
+      Em.Emit.b(32), Em.Emit.b(4), Em.Emit.b(11)
+    ]
+  ])
+
+def RP.hash64_loop1_bytes() -> List<&2, Word(8n)>:
+  Em.Emit.concat([
+    [
+      Em.Emit.b(2), Em.Emit.b(64), Em.Emit.b(3), Em.Emit.b(64),
+        Em.Emit.b(32), Em.Emit.b(2), Em.Emit.b(32), Em.Emit.b(3), Em.Emit.b(90), Em.Emit.b(13), Em.Emit.b(1),
+        Em.Emit.b(32), Em.Emit.b(4),
+        Em.Emit.b(32), Em.Emit.b(0), Em.Emit.b(32), Em.Emit.b(2), Em.Emit.b(124), Em.Emit.b(167), Em.Emit.b(41), Em.Emit.b(0), Em.Emit.b(0),
+        Em.Emit.b(133), Em.Emit.b(66)
+    ],
+    RP.hash64_mul_bytes(),
+    [
+        Em.Emit.b(126), Em.Emit.b(33), Em.Emit.b(4),
+        Em.Emit.b(32), Em.Emit.b(2), Em.Emit.b(66), Em.Emit.b(8), Em.Emit.b(124), Em.Emit.b(33), Em.Emit.b(2),
+        Em.Emit.b(12), Em.Emit.b(0),
+      Em.Emit.b(11), Em.Emit.b(11)
+    ],
+    RP.hash64_loop2_bytes()
+  ])
+
+def RP.hash64_instr_bytes() -> List<&2, Word(8n)>:
+  Em.Emit.concat([
+    [Em.Emit.b(66)],
+    RP.hash64_seed_bytes(),
+    [Em.Emit.b(33), Em.Emit.b(4)],
+    [Em.Emit.b(32), Em.Emit.b(1), Em.Emit.b(66), Em.Emit.b(120), Em.Emit.b(131), Em.Emit.b(33), Em.Emit.b(3)],
+    RP.hash64_loop1_bytes()
+  ])
+
+def RP.hash64_raw_body() -> List<&2, Word(8n)>:
+  Em.Emit.sized(Em.Emit.cat([Em.Emit.b(1), Em.Emit.b(3), Em.Emit.b(126)], RP.hash64_instr_bytes()))
+
+def RP.hash64_body_from(seed: List<&2, Word(8n)>, +mul: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
+  Em.Emit.sized(Em.Emit.cat([Em.Emit.b(1), Em.Emit.b(3), Em.Emit.b(126)], Em.Emit.concat([
+    [Em.Emit.b(66)], seed, [Em.Emit.b(33), Em.Emit.b(4)],
+    [Em.Emit.b(32), Em.Emit.b(1), Em.Emit.b(66), Em.Emit.b(120), Em.Emit.b(131), Em.Emit.b(33), Em.Emit.b(3)],
+    [
+      Em.Emit.b(2), Em.Emit.b(64), Em.Emit.b(3), Em.Emit.b(64),
+        Em.Emit.b(32), Em.Emit.b(2), Em.Emit.b(32), Em.Emit.b(3), Em.Emit.b(90), Em.Emit.b(13), Em.Emit.b(1),
+        Em.Emit.b(32), Em.Emit.b(4),
+        Em.Emit.b(32), Em.Emit.b(0), Em.Emit.b(32), Em.Emit.b(2), Em.Emit.b(124), Em.Emit.b(167), Em.Emit.b(41), Em.Emit.b(0), Em.Emit.b(0),
+        Em.Emit.b(133), Em.Emit.b(66)
+    ],
+    mul,
+    [
+        Em.Emit.b(126), Em.Emit.b(33), Em.Emit.b(4),
+        Em.Emit.b(32), Em.Emit.b(2), Em.Emit.b(66), Em.Emit.b(8), Em.Emit.b(124), Em.Emit.b(33), Em.Emit.b(2),
+        Em.Emit.b(12), Em.Emit.b(0),
+      Em.Emit.b(11), Em.Emit.b(11),
+      Em.Emit.b(2), Em.Emit.b(64), Em.Emit.b(3), Em.Emit.b(64),
+        Em.Emit.b(32), Em.Emit.b(2), Em.Emit.b(32), Em.Emit.b(1), Em.Emit.b(90), Em.Emit.b(13), Em.Emit.b(1),
+        Em.Emit.b(32), Em.Emit.b(4),
+        Em.Emit.b(32), Em.Emit.b(0), Em.Emit.b(32), Em.Emit.b(2), Em.Emit.b(124), Em.Emit.b(167), Em.Emit.b(45), Em.Emit.b(0), Em.Emit.b(0), Em.Emit.b(173),
+        Em.Emit.b(133), Em.Emit.b(66)
+    ],
+    mul,
+    [
+        Em.Emit.b(126), Em.Emit.b(33), Em.Emit.b(4),
+        Em.Emit.b(32), Em.Emit.b(2), Em.Emit.b(66), Em.Emit.b(1), Em.Emit.b(124), Em.Emit.b(33), Em.Emit.b(2),
+        Em.Emit.b(12), Em.Emit.b(0),
+      Em.Emit.b(11), Em.Emit.b(11),
+      Em.Emit.b(32), Em.Emit.b(4), Em.Emit.b(11)
+    ]
+  ])))
+
+def RP.hash64_body_eq() -> {Rt.Rt.body.rt_hash64() == RP.hash64_raw_body() : List<&2, Word(8n)>}:
+  %Equal.sym(List<&2, Word(8n)>, Em.Emit.sleb64(Rt.Rt.u64(656542357, 1367130551)), RP.hash64_seed_bytes(), RP.hash64_seed_eq()) :
+    {RP.hash64_body_from(_, Em.Emit.sleb64(Rt.Rt.u64(2135587861, 2654435769))) == RP.hash64_raw_body() : List<&2, Word(8n)>}
+  %Equal.sym(List<&2, Word(8n)>, Em.Emit.sleb64(Rt.Rt.u64(2135587861, 2654435769)), RP.hash64_mul_bytes(), RP.hash64_mul_eq()) :
+    {RP.hash64_body_from(RP.hash64_seed_bytes(), _) == RP.hash64_raw_body() : List<&2, Word(8n)>}
+  {==}
+
+def RP.hash64_acc1() -> List<&2, Sx.Wasm.Instr>:
+  [
+    Sx.Wasm.Instr.local_set{3},
+    Sx.Wasm.Instr.binop{Sx.Wasm.Numtype.i64{}, Sx.Wasm.Binop.and{}},
+    RP.c64(4294967288, 4294967295),
+    Sx.Wasm.Instr.local_get{1},
+    Sx.Wasm.Instr.local_set{4},
+    RP.c64(656542357, 1367130551)
+  ]
+
+def RP.hash64_loop1_instr() -> Sx.Wasm.Instr:
+  Sx.Wasm.Instr.block{
+    Sx.Wasm.Blocktype.empty{},
+    [
+      Sx.Wasm.Instr.loop{
+        Sx.Wasm.Blocktype.empty{},
+        [
+          Sx.Wasm.Instr.local_get{2},
+          Sx.Wasm.Instr.local_get{3},
+          Sx.Wasm.Instr.relop{Sx.Wasm.Numtype.i64{}, Sx.Wasm.Relop.ge{False{}}},
+          Sx.Wasm.Instr.br_if{1},
+          Sx.Wasm.Instr.local_get{4},
+          Sx.Wasm.Instr.local_get{0},
+          Sx.Wasm.Instr.local_get{2},
+          Sx.Wasm.Instr.binop{Sx.Wasm.Numtype.i64{}, Sx.Wasm.Binop.add{}},
+          RP.wrap(),
+          RP.load64(0, 0),
+          Sx.Wasm.Instr.binop{Sx.Wasm.Numtype.i64{}, Sx.Wasm.Binop.xor{}},
+          RP.c64(2135587861, 2654435769),
+          Sx.Wasm.Instr.binop{Sx.Wasm.Numtype.i64{}, Sx.Wasm.Binop.mul{}},
+          Sx.Wasm.Instr.local_set{4},
+          Sx.Wasm.Instr.local_get{2},
+          RP.c64n(8),
+          Sx.Wasm.Instr.binop{Sx.Wasm.Numtype.i64{}, Sx.Wasm.Binop.add{}},
+          Sx.Wasm.Instr.local_set{2},
+          Sx.Wasm.Instr.br{0}
+        ]
+      }
+    ]
+  }
+
+def RP.hash64_acc2() -> List<&2, Sx.Wasm.Instr>:
+  Con{RP.hash64_loop1_instr(), RP.hash64_acc1()}
+
+def RP.code_body(c: Dc.Wasm.Code) -> List<&2, Sx.Wasm.Instr>:
+  match c:
+    case Dc.Wasm.Code{_, body}:
+      body
+
+def RP.hash64_body_instrs() -> List<&2, Sx.Wasm.Instr>:
+  RP.code_body(RP.code.rt_hash64())
+
+def RP.decode_rt_hash64_hdr(+fuel: Nat) ->
+  {Dc.Wasm.decode.code(fuel, RP.hash64_raw_body()) ==
+    Dc.Wasm.decode.whole(Dc.Wasm.Code,
+      Dc.Wasm.decode.map(List<&2, Sx.Wasm.Instr>, Dc.Wasm.Code,
+        b => Dc.Wasm.Code{[RP.i64(), RP.i64(), RP.i64()], b},
+        Dc.Wasm.decode.instrs.go(fuel, RP.hash64_instr_bytes(), Nil{}, Nil{})),
+      Nil{}) : Maybe<&2, Dc.Wasm.Decoded<Dc.Wasm.Code>>}:
+  {==}
+
+def RP.decode_rt_hash64_p1(+fuel: Nat) ->
+  {Dc.Wasm.decode.instrs.go(Nat.add(6n, fuel), RP.hash64_instr_bytes(), Nil{}, Nil{}) ==
+    Dc.Wasm.decode.instrs.go(fuel, RP.hash64_loop1_bytes(), RP.hash64_acc1(), Nil{}) : Maybe<&2, Dc.Wasm.Decoded<List<&2, Sx.Wasm.Instr>>>}:
+  {==}
+
+def RP.decode_rt_hash64_p2(+fuel: Nat) ->
+  {Dc.Wasm.decode.instrs.go(Nat.add(23n, fuel), RP.hash64_loop1_bytes(), RP.hash64_acc1(), Nil{}) ==
+    Dc.Wasm.decode.instrs.go(fuel, RP.hash64_loop2_bytes(), RP.hash64_acc2(), Nil{}) : Maybe<&2, Dc.Wasm.Decoded<List<&2, Sx.Wasm.Instr>>>}:
+  {==}
+
+def RP.decode_rt_hash64_p3(+f: Nat) ->
+  {Dc.Wasm.decode.instrs.go(Nat.add(26n, f), RP.hash64_loop2_bytes(), RP.hash64_acc2(), Nil{}) ==
+    Some{Dc.Wasm.Decoded{RP.hash64_body_instrs(), Nil{}}} : Maybe<&2, Dc.Wasm.Decoded<List<&2, Sx.Wasm.Instr>>>}:
+  {==}
+
 def RP.decode_rt_hash64(+f: Nat) ->
   {Dc.Wasm.decode.code(Nat.add(55n, f), Rt.Rt.body.rt_hash64()) ==
     Some{Dc.Wasm.Decoded{RP.code.rt_hash64(), Nil{}}} : Maybe<&2, Dc.Wasm.Decoded<Dc.Wasm.Code>>}:
-  {==}
+  +eh = Equal.trans(Maybe<&2, Dc.Wasm.Decoded<Dc.Wasm.Code>>,
+    Dc.Wasm.decode.code(Nat.add(55n, f), Rt.Rt.body.rt_hash64()),
+    Dc.Wasm.decode.code(Nat.add(55n, f), RP.hash64_raw_body()),
+    Dc.Wasm.decode.whole(Dc.Wasm.Code,
+      Dc.Wasm.decode.map(List<&2, Sx.Wasm.Instr>, Dc.Wasm.Code,
+        b => Dc.Wasm.Code{[RP.i64(), RP.i64(), RP.i64()], b},
+        Dc.Wasm.decode.instrs.go(Nat.add(55n, f), RP.hash64_instr_bytes(), Nil{}, Nil{})),
+      Nil{}),
+    Equal.cong(List<&2, Word(8n)>, Maybe<&2, Dc.Wasm.Decoded<Dc.Wasm.Code>>,
+      bs => Dc.Wasm.decode.code(Nat.add(55n, f), bs),
+      Rt.Rt.body.rt_hash64(), RP.hash64_raw_body(), RP.hash64_body_eq()),
+    RP.decode_rt_hash64_hdr(Nat.add(55n, f)))
+  +ei = Equal.trans(Maybe<&2, Dc.Wasm.Decoded<List<&2, Sx.Wasm.Instr>>>,
+    Dc.Wasm.decode.instrs.go(Nat.add(55n, f), RP.hash64_instr_bytes(), Nil{}, Nil{}),
+    Dc.Wasm.decode.instrs.go(Nat.add(49n, f), RP.hash64_loop1_bytes(), RP.hash64_acc1(), Nil{}),
+    Some{Dc.Wasm.Decoded{RP.hash64_body_instrs(), Nil{}}},
+    RP.decode_rt_hash64_p1(Nat.add(49n, f)),
+    Equal.trans(Maybe<&2, Dc.Wasm.Decoded<List<&2, Sx.Wasm.Instr>>>,
+      Dc.Wasm.decode.instrs.go(Nat.add(49n, f), RP.hash64_loop1_bytes(), RP.hash64_acc1(), Nil{}),
+      Dc.Wasm.decode.instrs.go(Nat.add(26n, f), RP.hash64_loop2_bytes(), RP.hash64_acc2(), Nil{}),
+      Some{Dc.Wasm.Decoded{RP.hash64_body_instrs(), Nil{}}},
+      RP.decode_rt_hash64_p2(Nat.add(26n, f)),
+      RP.decode_rt_hash64_p3(f)))
+  Equal.trans(Maybe<&2, Dc.Wasm.Decoded<Dc.Wasm.Code>>,
+    Dc.Wasm.decode.code(Nat.add(55n, f), Rt.Rt.body.rt_hash64()),
+    Dc.Wasm.decode.whole(Dc.Wasm.Code,
+      Dc.Wasm.decode.map(List<&2, Sx.Wasm.Instr>, Dc.Wasm.Code,
+        b => Dc.Wasm.Code{[RP.i64(), RP.i64(), RP.i64()], b},
+        Dc.Wasm.decode.instrs.go(Nat.add(55n, f), RP.hash64_instr_bytes(), Nil{}, Nil{})),
+      Nil{}),
+    Some{Dc.Wasm.Decoded{RP.code.rt_hash64(), Nil{}}},
+    eh,
+    Equal.cong(Maybe<&2, Dc.Wasm.Decoded<List<&2, Sx.Wasm.Instr>>>, Maybe<&2, Dc.Wasm.Decoded<Dc.Wasm.Code>>,
+      m => Dc.Wasm.decode.whole(Dc.Wasm.Code,
+        Dc.Wasm.decode.map(List<&2, Sx.Wasm.Instr>, Dc.Wasm.Code,
+          b => Dc.Wasm.Code{[RP.i64(), RP.i64(), RP.i64()], b}, m), Nil{}),
+      Dc.Wasm.decode.instrs.go(Nat.add(55n, f), RP.hash64_instr_bytes(), Nil{}, Nil{}),
+      Some{Dc.Wasm.Decoded{RP.hash64_body_instrs(), Nil{}}},
+      ei))
 
 # 2. Universal Decode Proof for Rt.body.host_run(entry_fn) for ANY entry_fn: U32
 # ------------------------------------------------------------------------------
@@ -1388,13 +1612,464 @@ def RP.valid_host_run_8(
 ) -> {RP.valid_code(RP.ctx(et, cn, Con{4, ef}, tb, lim, em, eg, tg, el, dt, rf), 1, RP.code.host_run(8)) == True{} : Bool}:
   RP.valid_host_run(et, cn, Con{4, ef}, tb, lim, em, eg, tg, el, dt, rf, 8, {==})
 
+# Structured validation composition helpers (strict syntactic matching so Lean 4 never re-unfolds Wasm.valid.go)
+
+def RP.valid_go_nil(+c: Vd.Wasm.Ctx, +s: Vd.Wasm.Stack) ->
+  {Vd.Wasm.valid.go([], c, s) == Some{s} : Maybe<&2, Vd.Wasm.Stack>}:
+  {==}
+
+def RP.valid_go_c64n(
+  +c: Vd.Wasm.Ctx, +vals: List<&2, Vd.Wasm.Operand>, +poly: Bool, +locs: List<&2, Vd.Wasm.Local>, +n: U32
+) -> {Vd.Wasm.valid.go([RP.c64n(n)], c, Vd.Wasm.Stack{vals, poly, locs}) ==
+      Some{Vd.Wasm.Stack{Con{Vd.Wasm.Operand.val{RP.i64()}, vals}, poly, locs}} : Maybe<&2, Vd.Wasm.Stack>}:
+  {==}
+
+def RP.valid_go_xs(
+  +xs1: List<&2, Sx.Wasm.Instr>, +xs2: List<&2, Sx.Wasm.Instr>,
+  +c: Vd.Wasm.Ctx, +s: Vd.Wasm.Stack, +res: Maybe<&2, Vd.Wasm.Stack>,
+  hx: {xs1 == xs2 : List<&2, Sx.Wasm.Instr>},
+  h: {Vd.Wasm.valid.go(xs2, c, s) == res : Maybe<&2, Vd.Wasm.Stack>}
+) -> {Vd.Wasm.valid.go(xs1, c, s) == res : Maybe<&2, Vd.Wasm.Stack>}:
+  %Equal.sym(List<&2, Sx.Wasm.Instr>, xs1, xs2, hx) : {Vd.Wasm.valid.go(_, c, s) == res : Maybe<&2, Vd.Wasm.Stack>}
+  h
+
+def RP.valid_go_cast(
+  +xs: List<&2, Sx.Wasm.Instr>, +c1: Vd.Wasm.Ctx, +c2: Vd.Wasm.Ctx,
+  +s1: Vd.Wasm.Stack, +s2: Vd.Wasm.Stack, +res: Maybe<&2, Vd.Wasm.Stack>,
+  ec: {c1 == c2 : Vd.Wasm.Ctx},
+  es: {s1 == s2 : Vd.Wasm.Stack},
+  h: {Vd.Wasm.valid.go(xs, c2, s2) == res : Maybe<&2, Vd.Wasm.Stack>}
+) -> {Vd.Wasm.valid.go(xs, c1, s1) == res : Maybe<&2, Vd.Wasm.Stack>}:
+  %Equal.sym(Vd.Wasm.Ctx, c1, c2, ec) : {Vd.Wasm.valid.go(xs, _, s1) == res : Maybe<&2, Vd.Wasm.Stack>}
+  %Equal.sym(Vd.Wasm.Stack, s1, s2, es) : {Vd.Wasm.valid.go(xs, c2, _) == res : Maybe<&2, Vd.Wasm.Stack>}
+  h
+
+def RP.is_end_of(
+  +c: Vd.Wasm.Ctx, +rs: List<&2, Sx.Wasm.Valtype>,
+  +m: Maybe<&2, Vd.Wasm.Stack>, +s: Vd.Wasm.Stack,
+  e: {m == Some{s} : Maybe<&2, Vd.Wasm.Stack>},
+  h: {Vd.Wasm.valid.is_end(c, Some{s}, rs) == True{} : Bool}
+) -> {Vd.Wasm.valid.is_end(c, m, rs) == True{} : Bool}:
+  %Equal.sym(Maybe<&2, Vd.Wasm.Stack>, m, Some{s}, e) : {Vd.Wasm.valid.is_end(c, _, rs) == True{} : Bool}
+  h
+
+def RP.valid_code_direct(
+  +c: Vd.Wasm.Ctx, +ty: U32, +code: Dc.Wasm.Code,
+  +ps: List<&2, Sx.Wasm.Valtype>, +rs: List<&2, Sx.Wasm.Valtype>,
+  +locals: List<&2, Sx.Wasm.Valtype>, +body: List<&2, Sx.Wasm.Instr>, +sf: Vd.Wasm.Stack,
+  hc: {code == Dc.Wasm.Code{locals, body} : Dc.Wasm.Code},
+  hft: {Vd.Wasm.valid.functype(c, ty) == Some{Sx.Wasm.Functype{ps, rs}} : Maybe<&2, Sx.Wasm.Functype>},
+  hl: {Vd.Wasm.valid.is_vals_ok(Vd.Wasm.Ctx.ntypes(c), locals) == True{} : Bool},
+  hgo: {Vd.Wasm.valid.go(body, Vd.Wasm.Ctx.func(c, rs),
+          Vd.Wasm.Stack{[], False{}, List.append(&2, Vd.Wasm.Local, Vd.Wasm.valid.locals(ps, True{}), Vd.Wasm.valid.locals(locals, False{}))}) ==
+        Some{sf} : Maybe<&2, Vd.Wasm.Stack>},
+  hend: {Vd.Wasm.valid.is_end(c, Some{sf}, rs) == True{} : Bool}
+) -> {RP.valid_code(c, ty, code) == True{} : Bool}:
+  %Equal.sym(Dc.Wasm.Code, code, Dc.Wasm.Code{locals, body}, hc) : {RP.valid_code(c, ty, _) == True{} : Bool}
+  %Equal.sym(Maybe<&2, Sx.Wasm.Functype>, Vd.Wasm.valid.functype(c, ty), Some{Sx.Wasm.Functype{ps, rs}}, hft) :
+    {Vd.Wasm.valid.is_func.of(c, _, locals, body) == True{} : Bool}
+  %Equal.sym(Bool, Vd.Wasm.valid.is_vals_ok(Vd.Wasm.Ctx.ntypes(c), locals), True{}, hl) :
+    {(_ && Vd.Wasm.valid.is_end(c,
+      Vd.Wasm.valid.go(body, Vd.Wasm.Ctx.func(c, rs),
+        Vd.Wasm.Stack{[], False{}, List.append(&2, Vd.Wasm.Local, Vd.Wasm.valid.locals(ps, True{}), Vd.Wasm.valid.locals(locals, False{}))}),
+      rs)) == True{} : Bool}
+  %Equal.sym(Maybe<&2, Vd.Wasm.Stack>,
+    Vd.Wasm.valid.go(body, Vd.Wasm.Ctx.func(c, rs),
+      Vd.Wasm.Stack{[], False{}, List.append(&2, Vd.Wasm.Local, Vd.Wasm.valid.locals(ps, True{}), Vd.Wasm.valid.locals(locals, False{}))}),
+    Some{sf}, hgo) :
+    {Vd.Wasm.valid.is_end(c, _, rs) == True{} : Bool}
+  hend
+
+def RP.valid_go_if_empty(
+  +c: Vd.Wasm.Ctx, +d: Vd.Wasm.Ctx, +vals: List<&2, Vd.Wasm.Operand>, +poly: Bool, +locs: List<&2, Vd.Wasm.Local>,
+  +th: List<&2, Sx.Wasm.Instr>, +el: List<&2, Sx.Wasm.Instr>, +rest: List<&2, Sx.Wasm.Instr>,
+  hd: {Vd.Wasm.Ctx.label(c, []) == d : Vd.Wasm.Ctx},
+  ht: {Vd.Wasm.valid.is_end(d, Vd.Wasm.valid.go(th, d, Vd.Wasm.Stack{[], False{}, locs}), []) == True{} : Bool},
+  he: {Vd.Wasm.valid.is_end(d, Vd.Wasm.valid.go(el, d, Vd.Wasm.Stack{[], False{}, locs}), []) == True{} : Bool}
+) -> {Vd.Wasm.valid.go(Con{Sx.Wasm.Instr.if{Sx.Wasm.Blocktype.empty{}, th, el}, rest}, c,
+        Vd.Wasm.Stack{Con{Vd.Wasm.Operand.val{RP.i32()}, vals}, poly, locs}) ==
+      Vd.Wasm.valid.go(rest, c, Vd.Wasm.Stack{vals, poly, locs}) : Maybe<&2, Vd.Wasm.Stack>}:
+  +b: Vd.Wasm.Stack = Vd.Wasm.Stack{[], False{}, locs}
+  %Equal.sym(Vd.Wasm.Ctx, Vd.Wasm.Ctx.label(c, []), d, hd) :
+    {Vd.Wasm.valid.if(Vd.Wasm.valid.is_end(_, Vd.Wasm.valid.go(th, _, b), []) && Vd.Wasm.valid.is_end(_, Vd.Wasm.valid.go(el, _, b), []),
+      u => Vd.Wasm.valid.go(rest, c, Vd.Wasm.Stack{vals, poly, locs})) ==
+     Vd.Wasm.valid.go(rest, c, Vd.Wasm.Stack{vals, poly, locs}) : Maybe<&2, Vd.Wasm.Stack>}
+  %Equal.sym(Bool, Vd.Wasm.valid.is_end(d, Vd.Wasm.valid.go(th, d, b), []), True{}, ht) :
+    {Vd.Wasm.valid.if(_ && Vd.Wasm.valid.is_end(d, Vd.Wasm.valid.go(el, d, b), []),
+      u => Vd.Wasm.valid.go(rest, c, Vd.Wasm.Stack{vals, poly, locs})) ==
+     Vd.Wasm.valid.go(rest, c, Vd.Wasm.Stack{vals, poly, locs}) : Maybe<&2, Vd.Wasm.Stack>}
+  %Equal.sym(Bool, Vd.Wasm.valid.is_end(d, Vd.Wasm.valid.go(el, d, b), []), True{}, he) :
+    {Vd.Wasm.valid.if(True{} && _,
+      u => Vd.Wasm.valid.go(rest, c, Vd.Wasm.Stack{vals, poly, locs})) ==
+     Vd.Wasm.valid.go(rest, c, Vd.Wasm.Stack{vals, poly, locs}) : Maybe<&2, Vd.Wasm.Stack>}
+  {==}
+
+def RP.valid_go_block_empty(
+  +c: Vd.Wasm.Ctx, +d: Vd.Wasm.Ctx, +vals: List<&2, Vd.Wasm.Operand>, +poly: Bool, +locs: List<&2, Vd.Wasm.Local>,
+  +body: List<&2, Sx.Wasm.Instr>, +rest: List<&2, Sx.Wasm.Instr>,
+  hd: {Vd.Wasm.Ctx.label(c, []) == d : Vd.Wasm.Ctx},
+  hb: {Vd.Wasm.valid.is_end(d, Vd.Wasm.valid.go(body, d, Vd.Wasm.Stack{[], False{}, locs}), []) == True{} : Bool}
+) -> {Vd.Wasm.valid.go(Con{Sx.Wasm.Instr.block{Sx.Wasm.Blocktype.empty{}, body}, rest}, c,
+        Vd.Wasm.Stack{vals, poly, locs}) ==
+      Vd.Wasm.valid.go(rest, c, Vd.Wasm.Stack{vals, poly, locs}) : Maybe<&2, Vd.Wasm.Stack>}:
+  +b: Vd.Wasm.Stack = Vd.Wasm.Stack{[], False{}, locs}
+  %Equal.sym(Vd.Wasm.Ctx, Vd.Wasm.Ctx.label(c, []), d, hd) :
+    {Vd.Wasm.valid.if(Vd.Wasm.valid.is_end(_, Vd.Wasm.valid.go(body, _, b), []),
+      u => Vd.Wasm.valid.go(rest, c, Vd.Wasm.Stack{vals, poly, locs})) ==
+     Vd.Wasm.valid.go(rest, c, Vd.Wasm.Stack{vals, poly, locs}) : Maybe<&2, Vd.Wasm.Stack>}
+  %Equal.sym(Bool, Vd.Wasm.valid.is_end(d, Vd.Wasm.valid.go(body, d, b), []), True{}, hb) :
+    {Vd.Wasm.valid.if(_,
+      u => Vd.Wasm.valid.go(rest, c, Vd.Wasm.Stack{vals, poly, locs})) ==
+     Vd.Wasm.valid.go(rest, c, Vd.Wasm.Stack{vals, poly, locs}) : Maybe<&2, Vd.Wasm.Stack>}
+  {==}
+
+def RP.valid_go_loop_empty(
+  +c: Vd.Wasm.Ctx, +d: Vd.Wasm.Ctx, +vals: List<&2, Vd.Wasm.Operand>, +poly: Bool, +locs: List<&2, Vd.Wasm.Local>,
+  +body: List<&2, Sx.Wasm.Instr>, +rest: List<&2, Sx.Wasm.Instr>,
+  hd: {Vd.Wasm.Ctx.label(c, []) == d : Vd.Wasm.Ctx},
+  hb: {Vd.Wasm.valid.is_end(d, Vd.Wasm.valid.go(body, d, Vd.Wasm.Stack{[], False{}, locs}), []) == True{} : Bool}
+) -> {Vd.Wasm.valid.go(Con{Sx.Wasm.Instr.loop{Sx.Wasm.Blocktype.empty{}, body}, rest}, c,
+        Vd.Wasm.Stack{vals, poly, locs}) ==
+      Vd.Wasm.valid.go(rest, c, Vd.Wasm.Stack{vals, poly, locs}) : Maybe<&2, Vd.Wasm.Stack>}:
+  +b: Vd.Wasm.Stack = Vd.Wasm.Stack{[], False{}, locs}
+  %Equal.sym(Vd.Wasm.Ctx, Vd.Wasm.Ctx.label(c, []), d, hd) :
+    {Vd.Wasm.valid.if(Vd.Wasm.valid.is_end(_, Vd.Wasm.valid.go(body, _, b), []),
+      u => Vd.Wasm.valid.go(rest, c, Vd.Wasm.Stack{vals, poly, locs})) ==
+     Vd.Wasm.valid.go(rest, c, Vd.Wasm.Stack{vals, poly, locs}) : Maybe<&2, Vd.Wasm.Stack>}
+  %Equal.sym(Bool, Vd.Wasm.valid.is_end(d, Vd.Wasm.valid.go(body, d, b), []), True{}, hb) :
+    {Vd.Wasm.valid.if(_,
+      u => Vd.Wasm.valid.go(rest, c, Vd.Wasm.Stack{vals, poly, locs})) ==
+     Vd.Wasm.valid.go(rest, c, Vd.Wasm.Stack{vals, poly, locs}) : Maybe<&2, Vd.Wasm.Stack>}
+  {==}
+
+def RP.ctx_mem_globs(
+  ts: List<&2, Sx.Wasm.Functype>, cn: List<&2, U32>, fs: List<&2, U32>,
+  tb: List<&2, Sx.Wasm.Tabletype>, lim: Sx.Wasm.Limits, em: List<&2, Sx.Wasm.Memtype>,
+  eg: List<&2, Sx.Wasm.Globaltype>, tg: List<&2, U32>, el: List<&2, Sx.Wasm.Valtype>,
+  dt: U32, rf: List<&2, U32>, lb: List<&2, List<&2, Sx.Wasm.Valtype>>, rt: List<&2, Sx.Wasm.Valtype>
+) -> Vd.Wasm.Ctx:
+  Vd.Wasm.Ctx{
+    ts, cn, fs, tb,
+    Con{Sx.Wasm.Memtype{Sx.Wasm.Addrtype.i32{}, lim}, em},
+    Con{Sx.Wasm.Globaltype{True{}, RP.i64()}, Con{Sx.Wasm.Globaltype{True{}, RP.i64()}, eg}},
+    tg, el, dt, rf, lb, rt
+  }
+
+def RP.ctx_mem(
+  ts: List<&2, Sx.Wasm.Functype>, cn: List<&2, U32>, fs: List<&2, U32>,
+  tb: List<&2, Sx.Wasm.Tabletype>, lim: Sx.Wasm.Limits, em: List<&2, Sx.Wasm.Memtype>,
+  gs: List<&2, Sx.Wasm.Globaltype>, tg: List<&2, U32>, el: List<&2, Sx.Wasm.Valtype>,
+  dt: U32, rf: List<&2, U32>, lb: List<&2, List<&2, Sx.Wasm.Valtype>>, rt: List<&2, Sx.Wasm.Valtype>
+) -> Vd.Wasm.Ctx:
+  Vd.Wasm.Ctx{
+    ts, cn, fs, tb,
+    Con{Sx.Wasm.Memtype{Sx.Wasm.Addrtype.i32{}, lim}, em},
+    gs, tg, el, dt, rf, lb, rt
+  }
+
+# Staged validation of rt_alloc
+
+def RP.rt_alloc_locs() -> List<&2, Vd.Wasm.Local>:
+  [
+    Vd.Wasm.Local{True{}, RP.i64()},
+    Vd.Wasm.Local{True{}, RP.i64()},
+    Vd.Wasm.Local{True{}, RP.i64()},
+    Vd.Wasm.Local{True{}, RP.i64()},
+    Vd.Wasm.Local{True{}, RP.i64()},
+    Vd.Wasm.Local{True{}, RP.i32()}
+  ]
+
+def RP.rt_alloc_if1_inner_body() -> List<&2, Sx.Wasm.Instr>:
+  [
+    Sx.Wasm.Instr.local_get{1},
+    RP.wrap(),
+    Sx.Wasm.Instr.local_get{2},
+    RP.wrap(),
+    RP.load64(3, 8),
+    RP.store64(3, 0),
+    Sx.Wasm.Instr.local_get{2},
+    Sx.Wasm.Instr.return{}
+  ]
+
+def RP.rt_alloc_if1_pre(rest: List<&2, Sx.Wasm.Instr>) -> List<&2, Sx.Wasm.Instr>:
+  Con{RP.c64n(64),
+  Con{Sx.Wasm.Instr.local_get{1},
+  Con{RP.c64n(3),
+  Con{Sx.Wasm.Instr.binop{Sx.Wasm.Numtype.i64{}, Sx.Wasm.Binop.shl{}},
+  Con{Sx.Wasm.Instr.binop{Sx.Wasm.Numtype.i64{}, Sx.Wasm.Binop.add{}},
+  Con{Sx.Wasm.Instr.local_tee{1},
+  Con{RP.wrap(),
+  Con{RP.load64(3, 0),
+  Con{Sx.Wasm.Instr.local_tee{2},
+  Con{Sx.Wasm.Instr.eqz{Sx.Wasm.Numtype.i64{}},
+  Con{Sx.Wasm.Instr.eqz{Sx.Wasm.Numtype.i32{}},
+  rest}}}}}}}}}}}
+
+def RP.rt_alloc_if1_body() -> List<&2, Sx.Wasm.Instr>:
+  RP.rt_alloc_if1_pre([Sx.Wasm.Instr.if{Sx.Wasm.Blocktype.empty{}, RP.rt_alloc_if1_inner_body(), []}])
+
+def RP.rt_alloc_if2_pre(rest: List<&2, Sx.Wasm.Instr>) -> List<&2, Sx.Wasm.Instr>:
+  Con{Sx.Wasm.Instr.local_get{4},
+  Con{Sx.Wasm.Instr.global_get{1},
+  Con{Sx.Wasm.Instr.binop{Sx.Wasm.Numtype.i64{}, Sx.Wasm.Binop.sub{}},
+  Con{RP.c64n(65535),
+  Con{Sx.Wasm.Instr.binop{Sx.Wasm.Numtype.i64{}, Sx.Wasm.Binop.add{}},
+  Con{RP.c64n(16),
+  Con{Sx.Wasm.Instr.binop{Sx.Wasm.Numtype.i64{}, Sx.Wasm.Binop.shr{False{}}},
+  Con{RP.wrap(),
+  Con{Sx.Wasm.Instr.local_tee{5},
+  Con{Sx.Wasm.Instr.memory_grow{0},
+  Con{RP.c32(4294967295),
+  Con{Sx.Wasm.Instr.relop{Sx.Wasm.Numtype.i32{}, Sx.Wasm.Relop.eq{}},
+  rest}}}}}}}}}}}}
+
+def RP.rt_alloc_if2_post() -> List<&2, Sx.Wasm.Instr>:
+  [
+    Sx.Wasm.Instr.global_get{1},
+    Sx.Wasm.Instr.local_get{5},
+    RP.ext_u(),
+    RP.c64n(16),
+    Sx.Wasm.Instr.binop{Sx.Wasm.Numtype.i64{}, Sx.Wasm.Binop.shl{}},
+    Sx.Wasm.Instr.binop{Sx.Wasm.Numtype.i64{}, Sx.Wasm.Binop.add{}},
+    Sx.Wasm.Instr.global_set{1}
+  ]
+
+def RP.rt_alloc_if2_body() -> List<&2, Sx.Wasm.Instr>:
+  RP.rt_alloc_if2_pre(Con{
+    Sx.Wasm.Instr.if{Sx.Wasm.Blocktype.empty{}, [RP.c64n(0), Sx.Wasm.Instr.return{}], []},
+    RP.rt_alloc_if2_post()
+  })
+
+def RP.rt_alloc_pre(rest: List<&2, Sx.Wasm.Instr>) -> List<&2, Sx.Wasm.Instr>:
+  Con{Sx.Wasm.Instr.local_get{0},
+  Con{RP.c64n(1),
+  Con{Sx.Wasm.Instr.binop{Sx.Wasm.Numtype.i64{}, Sx.Wasm.Binop.sub{}},
+  Con{Sx.Wasm.Instr.local_tee{1},
+  Con{RP.c64n(8),
+  Con{Sx.Wasm.Instr.relop{Sx.Wasm.Numtype.i64{}, Sx.Wasm.Relop.lt{False{}}},
+  rest}}}}}}
+
+def RP.rt_alloc_mid(rest: List<&2, Sx.Wasm.Instr>) -> List<&2, Sx.Wasm.Instr>:
+  Con{RP.c64n(8),
+  Con{Sx.Wasm.Instr.local_get{0},
+  Con{RP.c64n(3),
+  Con{Sx.Wasm.Instr.binop{Sx.Wasm.Numtype.i64{}, Sx.Wasm.Binop.shl{}},
+  Con{Sx.Wasm.Instr.binop{Sx.Wasm.Numtype.i64{}, Sx.Wasm.Binop.add{}},
+  Con{Sx.Wasm.Instr.local_set{3},
+  Con{Sx.Wasm.Instr.global_get{0},
+  Con{Sx.Wasm.Instr.local_tee{2},
+  Con{Sx.Wasm.Instr.local_get{3},
+  Con{Sx.Wasm.Instr.binop{Sx.Wasm.Numtype.i64{}, Sx.Wasm.Binop.add{}},
+  Con{Sx.Wasm.Instr.local_tee{4},
+  Con{Sx.Wasm.Instr.global_get{1},
+  Con{Sx.Wasm.Instr.relop{Sx.Wasm.Numtype.i64{}, Sx.Wasm.Relop.gt{False{}}},
+  rest}}}}}}}}}}}}}
+
+def RP.rt_alloc_tail() -> List<&2, Sx.Wasm.Instr>:
+  [
+    Sx.Wasm.Instr.local_get{4},
+    Sx.Wasm.Instr.global_set{0},
+    Sx.Wasm.Instr.local_get{2}
+  ]
+
+def RP.valid_rt_alloc_if1_pre(
+  +ts: List<&2, Sx.Wasm.Functype>, +cn: List<&2, U32>, +fs: List<&2, U32>,
+  +tb: List<&2, Sx.Wasm.Tabletype>, +lim: Sx.Wasm.Limits, +em: List<&2, Sx.Wasm.Memtype>,
+  +eg: List<&2, Sx.Wasm.Globaltype>, +tg: List<&2, U32>, +el: List<&2, Sx.Wasm.Valtype>,
+  +dt: U32, +rf: List<&2, U32>, +lb: List<&2, List<&2, Sx.Wasm.Valtype>>,
+  +rest: List<&2, Sx.Wasm.Instr>
+) -> {Vd.Wasm.valid.go(RP.rt_alloc_if1_pre(rest),
+        RP.ctx_mem_globs(ts, cn, fs, tb, lim, em, eg, tg, el, dt, rf, lb, [RP.i64()]),
+        Vd.Wasm.Stack{[], False{}, RP.rt_alloc_locs()}) ==
+      Vd.Wasm.valid.go(rest,
+        RP.ctx_mem_globs(ts, cn, fs, tb, lim, em, eg, tg, el, dt, rf, lb, [RP.i64()]),
+        Vd.Wasm.Stack{[Vd.Wasm.Operand.val{RP.i32()}], False{}, RP.rt_alloc_locs()}) : Maybe<&2, Vd.Wasm.Stack>}:
+  {==}
+
+def RP.valid_rt_alloc_if1_inner(
+  +ts: List<&2, Sx.Wasm.Functype>, +cn: List<&2, U32>, +fs: List<&2, U32>,
+  +tb: List<&2, Sx.Wasm.Tabletype>, +lim: Sx.Wasm.Limits, +em: List<&2, Sx.Wasm.Memtype>,
+  +eg: List<&2, Sx.Wasm.Globaltype>, +tg: List<&2, U32>, +el: List<&2, Sx.Wasm.Valtype>,
+  +dt: U32, +rf: List<&2, U32>, +lb: List<&2, List<&2, Sx.Wasm.Valtype>>
+) -> {Vd.Wasm.valid.is_end(
+        RP.ctx_mem_globs(ts, cn, fs, tb, lim, em, eg, tg, el, dt, rf, lb, [RP.i64()]),
+        Vd.Wasm.valid.go(RP.rt_alloc_if1_inner_body(),
+          RP.ctx_mem_globs(ts, cn, fs, tb, lim, em, eg, tg, el, dt, rf, lb, [RP.i64()]),
+          Vd.Wasm.Stack{[], False{}, RP.rt_alloc_locs()}),
+        []) == True{} : Bool}:
+  {==}
+
+def RP.valid_rt_alloc_if1(
+  +ts: List<&2, Sx.Wasm.Functype>, +cn: List<&2, U32>, +fs: List<&2, U32>,
+  +tb: List<&2, Sx.Wasm.Tabletype>, +lim: Sx.Wasm.Limits, +em: List<&2, Sx.Wasm.Memtype>,
+  +eg: List<&2, Sx.Wasm.Globaltype>, +tg: List<&2, U32>, +el: List<&2, Sx.Wasm.Valtype>,
+  +dt: U32, +rf: List<&2, U32>, +lb: List<&2, List<&2, Sx.Wasm.Valtype>>
+) -> {Vd.Wasm.valid.is_end(
+        RP.ctx_mem_globs(ts, cn, fs, tb, lim, em, eg, tg, el, dt, rf, lb, [RP.i64()]),
+        Vd.Wasm.valid.go(RP.rt_alloc_if1_body(),
+          RP.ctx_mem_globs(ts, cn, fs, tb, lim, em, eg, tg, el, dt, rf, lb, [RP.i64()]),
+          Vd.Wasm.Stack{[], False{}, RP.rt_alloc_locs()}),
+        []) == True{} : Bool}:
+  +c = RP.ctx_mem_globs(ts, cn, fs, tb, lim, em, eg, tg, el, dt, rf, lb, [RP.i64()])
+  +d = RP.ctx_mem_globs(ts, cn, fs, tb, lim, em, eg, tg, el, dt, rf, Con{[], lb}, [RP.i64()])
+  +s0: Vd.Wasm.Stack = Vd.Wasm.Stack{[], False{}, RP.rt_alloc_locs()}
+  +s1: Vd.Wasm.Stack = Vd.Wasm.Stack{[Vd.Wasm.Operand.val{RP.i32()}], False{}, RP.rt_alloc_locs()}
+  +r1: List<&2, Sx.Wasm.Instr> = [Sx.Wasm.Instr.if{Sx.Wasm.Blocktype.empty{}, RP.rt_alloc_if1_inner_body(), []}]
+  +e = RP.valid_go_xs(RP.rt_alloc_if1_body(), RP.rt_alloc_if1_pre(r1), c, s0, Some{s0}, {==},
+    Equal.trans(Maybe<&2, Vd.Wasm.Stack>,
+      Vd.Wasm.valid.go(RP.rt_alloc_if1_pre(r1), c, s0),
+      Vd.Wasm.valid.go(r1, c, s1),
+      Some{s0},
+      RP.valid_rt_alloc_if1_pre(ts, cn, fs, tb, lim, em, eg, tg, el, dt, rf, lb, r1),
+      Equal.trans(Maybe<&2, Vd.Wasm.Stack>,
+        Vd.Wasm.valid.go(r1, c, s1),
+        Vd.Wasm.valid.go([], c, s0),
+        Some{s0},
+        RP.valid_go_if_empty(c, d, [], False{}, RP.rt_alloc_locs(), RP.rt_alloc_if1_inner_body(), [], [], {==},
+          RP.valid_rt_alloc_if1_inner(ts, cn, fs, tb, lim, em, eg, tg, el, dt, rf, Con{[], lb}), {==}),
+        RP.valid_go_nil(c, s0))))
+  RP.is_end_of(c, [], Vd.Wasm.valid.go(RP.rt_alloc_if1_body(), c, s0), s0, e, {==})
+
+def RP.valid_rt_alloc_if2_pre(
+  +ts: List<&2, Sx.Wasm.Functype>, +cn: List<&2, U32>, +fs: List<&2, U32>,
+  +tb: List<&2, Sx.Wasm.Tabletype>, +lim: Sx.Wasm.Limits, +em: List<&2, Sx.Wasm.Memtype>,
+  +eg: List<&2, Sx.Wasm.Globaltype>, +tg: List<&2, U32>, +el: List<&2, Sx.Wasm.Valtype>,
+  +dt: U32, +rf: List<&2, U32>, +lb: List<&2, List<&2, Sx.Wasm.Valtype>>,
+  +rest: List<&2, Sx.Wasm.Instr>
+) -> {Vd.Wasm.valid.go(RP.rt_alloc_if2_pre(rest),
+        RP.ctx_mem_globs(ts, cn, fs, tb, lim, em, eg, tg, el, dt, rf, lb, [RP.i64()]),
+        Vd.Wasm.Stack{[], False{}, RP.rt_alloc_locs()}) ==
+      Vd.Wasm.valid.go(rest,
+        RP.ctx_mem_globs(ts, cn, fs, tb, lim, em, eg, tg, el, dt, rf, lb, [RP.i64()]),
+        Vd.Wasm.Stack{[Vd.Wasm.Operand.val{RP.i32()}], False{}, RP.rt_alloc_locs()}) : Maybe<&2, Vd.Wasm.Stack>}:
+  {==}
+
+def RP.valid_rt_alloc_if2_post(
+  +ts: List<&2, Sx.Wasm.Functype>, +cn: List<&2, U32>, +fs: List<&2, U32>,
+  +tb: List<&2, Sx.Wasm.Tabletype>, +lim: Sx.Wasm.Limits, +em: List<&2, Sx.Wasm.Memtype>,
+  +eg: List<&2, Sx.Wasm.Globaltype>, +tg: List<&2, U32>, +el: List<&2, Sx.Wasm.Valtype>,
+  +dt: U32, +rf: List<&2, U32>, +lb: List<&2, List<&2, Sx.Wasm.Valtype>>
+) -> {Vd.Wasm.valid.go(RP.rt_alloc_if2_post(),
+        RP.ctx_mem_globs(ts, cn, fs, tb, lim, em, eg, tg, el, dt, rf, lb, [RP.i64()]),
+        Vd.Wasm.Stack{[], False{}, RP.rt_alloc_locs()}) ==
+      Some{Vd.Wasm.Stack{[], False{}, RP.rt_alloc_locs()}} : Maybe<&2, Vd.Wasm.Stack>}:
+  {==}
+
+def RP.valid_rt_alloc_if2(
+  +ts: List<&2, Sx.Wasm.Functype>, +cn: List<&2, U32>, +fs: List<&2, U32>,
+  +tb: List<&2, Sx.Wasm.Tabletype>, +lim: Sx.Wasm.Limits, +em: List<&2, Sx.Wasm.Memtype>,
+  +eg: List<&2, Sx.Wasm.Globaltype>, +tg: List<&2, U32>, +el: List<&2, Sx.Wasm.Valtype>,
+  +dt: U32, +rf: List<&2, U32>, +lb: List<&2, List<&2, Sx.Wasm.Valtype>>
+) -> {Vd.Wasm.valid.is_end(
+        RP.ctx_mem_globs(ts, cn, fs, tb, lim, em, eg, tg, el, dt, rf, lb, [RP.i64()]),
+        Vd.Wasm.valid.go(RP.rt_alloc_if2_body(),
+          RP.ctx_mem_globs(ts, cn, fs, tb, lim, em, eg, tg, el, dt, rf, lb, [RP.i64()]),
+          Vd.Wasm.Stack{[], False{}, RP.rt_alloc_locs()}),
+        []) == True{} : Bool}:
+  +c = RP.ctx_mem_globs(ts, cn, fs, tb, lim, em, eg, tg, el, dt, rf, lb, [RP.i64()])
+  +d = RP.ctx_mem_globs(ts, cn, fs, tb, lim, em, eg, tg, el, dt, rf, Con{[], lb}, [RP.i64()])
+  +s0: Vd.Wasm.Stack = Vd.Wasm.Stack{[], False{}, RP.rt_alloc_locs()}
+  +s1: Vd.Wasm.Stack = Vd.Wasm.Stack{[Vd.Wasm.Operand.val{RP.i32()}], False{}, RP.rt_alloc_locs()}
+  +r1: List<&2, Sx.Wasm.Instr> = Con{Sx.Wasm.Instr.if{Sx.Wasm.Blocktype.empty{}, [RP.c64n(0), Sx.Wasm.Instr.return{}], []}, RP.rt_alloc_if2_post()}
+  +e = RP.valid_go_xs(RP.rt_alloc_if2_body(), RP.rt_alloc_if2_pre(r1), c, s0, Some{s0}, {==},
+    Equal.trans(Maybe<&2, Vd.Wasm.Stack>,
+      Vd.Wasm.valid.go(RP.rt_alloc_if2_pre(r1), c, s0),
+      Vd.Wasm.valid.go(r1, c, s1),
+      Some{s0},
+      RP.valid_rt_alloc_if2_pre(ts, cn, fs, tb, lim, em, eg, tg, el, dt, rf, lb, r1),
+      Equal.trans(Maybe<&2, Vd.Wasm.Stack>,
+        Vd.Wasm.valid.go(r1, c, s1),
+        Vd.Wasm.valid.go(RP.rt_alloc_if2_post(), c, s0),
+        Some{s0},
+        RP.valid_go_if_empty(c, d, [], False{}, RP.rt_alloc_locs(), [RP.c64n(0), Sx.Wasm.Instr.return{}], [], RP.rt_alloc_if2_post(), {==}, {==}, {==}),
+        RP.valid_rt_alloc_if2_post(ts, cn, fs, tb, lim, em, eg, tg, el, dt, rf, lb))))
+  RP.is_end_of(c, [], Vd.Wasm.valid.go(RP.rt_alloc_if2_body(), c, s0), s0, e, {==})
+
+def RP.valid_rt_alloc_pre(
+  +ts: List<&2, Sx.Wasm.Functype>, +cn: List<&2, U32>, +fs: List<&2, U32>,
+  +tb: List<&2, Sx.Wasm.Tabletype>, +lim: Sx.Wasm.Limits, +em: List<&2, Sx.Wasm.Memtype>,
+  +eg: List<&2, Sx.Wasm.Globaltype>, +tg: List<&2, U32>, +el: List<&2, Sx.Wasm.Valtype>,
+  +dt: U32, +rf: List<&2, U32>, +rest: List<&2, Sx.Wasm.Instr>
+) -> {Vd.Wasm.valid.go(RP.rt_alloc_pre(rest),
+        RP.ctx_mem_globs(ts, cn, fs, tb, lim, em, eg, tg, el, dt, rf, [[RP.i64()]], [RP.i64()]),
+        Vd.Wasm.Stack{[], False{}, RP.rt_alloc_locs()}) ==
+      Vd.Wasm.valid.go(rest,
+        RP.ctx_mem_globs(ts, cn, fs, tb, lim, em, eg, tg, el, dt, rf, [[RP.i64()]], [RP.i64()]),
+        Vd.Wasm.Stack{[Vd.Wasm.Operand.val{RP.i32()}], False{}, RP.rt_alloc_locs()}) : Maybe<&2, Vd.Wasm.Stack>}:
+  {==}
+
+def RP.valid_rt_alloc_mid(
+  +ts: List<&2, Sx.Wasm.Functype>, +cn: List<&2, U32>, +fs: List<&2, U32>,
+  +tb: List<&2, Sx.Wasm.Tabletype>, +lim: Sx.Wasm.Limits, +em: List<&2, Sx.Wasm.Memtype>,
+  +eg: List<&2, Sx.Wasm.Globaltype>, +tg: List<&2, U32>, +el: List<&2, Sx.Wasm.Valtype>,
+  +dt: U32, +rf: List<&2, U32>, +rest: List<&2, Sx.Wasm.Instr>
+) -> {Vd.Wasm.valid.go(RP.rt_alloc_mid(rest),
+        RP.ctx_mem_globs(ts, cn, fs, tb, lim, em, eg, tg, el, dt, rf, [[RP.i64()]], [RP.i64()]),
+        Vd.Wasm.Stack{[], False{}, RP.rt_alloc_locs()}) ==
+      Vd.Wasm.valid.go(rest,
+        RP.ctx_mem_globs(ts, cn, fs, tb, lim, em, eg, tg, el, dt, rf, [[RP.i64()]], [RP.i64()]),
+        Vd.Wasm.Stack{[Vd.Wasm.Operand.val{RP.i32()}], False{}, RP.rt_alloc_locs()}) : Maybe<&2, Vd.Wasm.Stack>}:
+  {==}
+
+def RP.valid_rt_alloc_tail(
+  +ts: List<&2, Sx.Wasm.Functype>, +cn: List<&2, U32>, +fs: List<&2, U32>,
+  +tb: List<&2, Sx.Wasm.Tabletype>, +lim: Sx.Wasm.Limits, +em: List<&2, Sx.Wasm.Memtype>,
+  +eg: List<&2, Sx.Wasm.Globaltype>, +tg: List<&2, U32>, +el: List<&2, Sx.Wasm.Valtype>,
+  +dt: U32, +rf: List<&2, U32>
+) -> {Vd.Wasm.valid.go(RP.rt_alloc_tail(),
+        RP.ctx_mem_globs(ts, cn, fs, tb, lim, em, eg, tg, el, dt, rf, [[RP.i64()]], [RP.i64()]),
+        Vd.Wasm.Stack{[], False{}, RP.rt_alloc_locs()}) ==
+      Some{Vd.Wasm.Stack{[Vd.Wasm.Operand.val{RP.i64()}], False{}, RP.rt_alloc_locs()}} : Maybe<&2, Vd.Wasm.Stack>}:
+  {==}
+
 def RP.valid_rt_alloc(
   +et: List<&2, Sx.Wasm.Functype>, +cn: List<&2, U32>, +ef: List<&2, U32>,
   +tb: List<&2, Sx.Wasm.Tabletype>, +lim: Sx.Wasm.Limits, +em: List<&2, Sx.Wasm.Memtype>,
   +eg: List<&2, Sx.Wasm.Globaltype>, +tg: List<&2, U32>, +el: List<&2, Sx.Wasm.Valtype>,
   +dt: U32, +rf: List<&2, U32>
 ) -> {RP.valid_code(RP.ctx(et, cn, ef, tb, lim, em, eg, tg, el, dt, rf), 3, RP.code.rt_alloc()) == True{} : Bool}:
-  {==}
+  +ts = List.append(&2, Sx.Wasm.Functype, RP.base_types(), et)
+  +fs = List.append(&2, U32, Rt.Rt.type_indices(), ef)
+  +eg2: List<&2, Sx.Wasm.Globaltype> = Con{Sx.Wasm.Globaltype{True{}, RP.i64()}, Con{Sx.Wasm.Globaltype{True{}, RP.i32()}, eg}}
+  +c = RP.ctx(et, cn, ef, tb, lim, em, eg, tg, el, dt, rf)
+  +c1 = RP.ctx_mem_globs(ts, cn, fs, tb, lim, em, eg2, tg, el, dt, rf, [[RP.i64()]], [RP.i64()])
+  +d1 = RP.ctx_mem_globs(ts, cn, fs, tb, lim, em, eg2, tg, el, dt, rf, [[], [RP.i64()]], [RP.i64()])
+  +s0: Vd.Wasm.Stack = Vd.Wasm.Stack{[], False{}, RP.rt_alloc_locs()}
+  +s1: Vd.Wasm.Stack = Vd.Wasm.Stack{[Vd.Wasm.Operand.val{RP.i32()}], False{}, RP.rt_alloc_locs()}
+  +sf: Vd.Wasm.Stack = Vd.Wasm.Stack{[Vd.Wasm.Operand.val{RP.i64()}], False{}, RP.rt_alloc_locs()}
+  +r3: List<&2, Sx.Wasm.Instr> = Con{Sx.Wasm.Instr.if{Sx.Wasm.Blocktype.empty{}, RP.rt_alloc_if2_body(), []}, RP.rt_alloc_tail()}
+  +r2 = RP.rt_alloc_mid(r3)
+  +r1: List<&2, Sx.Wasm.Instr> = Con{Sx.Wasm.Instr.if{Sx.Wasm.Blocktype.empty{}, RP.rt_alloc_if1_body(), []}, r2}
+  +body = RP.rt_alloc_pre(r1)
+  +e = Equal.trans(Maybe<&2, Vd.Wasm.Stack>,
+    Vd.Wasm.valid.go(body, c1, s0),
+    Vd.Wasm.valid.go(r1, c1, s1),
+    Some{sf},
+    RP.valid_rt_alloc_pre(ts, cn, fs, tb, lim, em, eg2, tg, el, dt, rf, r1),
+    Equal.trans(Maybe<&2, Vd.Wasm.Stack>,
+      Vd.Wasm.valid.go(r1, c1, s1),
+      Vd.Wasm.valid.go(r2, c1, s0),
+      Some{sf},
+      RP.valid_go_if_empty(c1, d1, [], False{}, RP.rt_alloc_locs(), RP.rt_alloc_if1_body(), [], r2, {==},
+        RP.valid_rt_alloc_if1(ts, cn, fs, tb, lim, em, eg2, tg, el, dt, rf, [[], [RP.i64()]]), {==}),
+      Equal.trans(Maybe<&2, Vd.Wasm.Stack>,
+        Vd.Wasm.valid.go(r2, c1, s0),
+        Vd.Wasm.valid.go(r3, c1, s1),
+        Some{sf},
+        RP.valid_rt_alloc_mid(ts, cn, fs, tb, lim, em, eg2, tg, el, dt, rf, r3),
+        Equal.trans(Maybe<&2, Vd.Wasm.Stack>,
+          Vd.Wasm.valid.go(r3, c1, s1),
+          Vd.Wasm.valid.go(RP.rt_alloc_tail(), c1, s0),
+          Some{sf},
+          RP.valid_go_if_empty(c1, d1, [], False{}, RP.rt_alloc_locs(), RP.rt_alloc_if2_body(), [], RP.rt_alloc_tail(), {==},
+            RP.valid_rt_alloc_if2(ts, cn, fs, tb, lim, em, eg2, tg, el, dt, rf, [[], [RP.i64()]]), {==}),
+          RP.valid_rt_alloc_tail(ts, cn, fs, tb, lim, em, eg2, tg, el, dt, rf)))))
+  +locs: List<&2, Sx.Wasm.Valtype> = [RP.i64(), RP.i64(), RP.i64(), RP.i64(), RP.i32()]
+  RP.valid_code_direct(c, 3, RP.code.rt_alloc(), [RP.i64()], [RP.i64()], locs, body, sf, {==}, {==}, {==},
+    RP.valid_go_cast(body, Vd.Wasm.Ctx.func(c, [RP.i64()]), c1,
+      Vd.Wasm.Stack{[], False{}, List.append(&2, Vd.Wasm.Local, Vd.Wasm.valid.locals([RP.i64()], True{}), Vd.Wasm.valid.locals(locs, False{}))},
+      s0, Some{sf}, {==}, {==}, e),
+    {==})
 
 def RP.valid_rt_inc(
   +et: List<&2, Sx.Wasm.Functype>, +cn: List<&2, U32>, +ef: List<&2, U32>,
@@ -1404,13 +2079,325 @@ def RP.valid_rt_inc(
 ) -> {RP.valid_code(RP.ctx(et, cn, ef, tb, lim, em, eg, tg, el, dt, rf), 3, RP.code.rt_inc()) == True{} : Bool}:
   {==}
 
+# Staged validation of rt_dec
+
+def RP.rt_dec_locs() -> List<&2, Vd.Wasm.Local>:
+  [
+    Vd.Wasm.Local{True{}, RP.i64()},
+    Vd.Wasm.Local{True{}, RP.i64()},
+    Vd.Wasm.Local{True{}, RP.i64()},
+    Vd.Wasm.Local{True{}, RP.i64()},
+    Vd.Wasm.Local{True{}, RP.i64()}
+  ]
+
+def RP.rt_dec_inner_p1(rest: List<&2, Sx.Wasm.Instr>) -> List<&2, Sx.Wasm.Instr>:
+  Con{RP.c64n(64),
+  Con{Sx.Wasm.Instr.local_get{4},
+  Con{RP.c64n(3),
+  Con{Sx.Wasm.Instr.binop{Sx.Wasm.Numtype.i64{}, Sx.Wasm.Binop.shl{}},
+  Con{Sx.Wasm.Instr.binop{Sx.Wasm.Numtype.i64{}, Sx.Wasm.Binop.add{}},
+  Con{Sx.Wasm.Instr.local_set{4},
+  rest}}}}}}
+
+def RP.rt_dec_inner_p2a(rest: List<&2, Sx.Wasm.Instr>) -> List<&2, Sx.Wasm.Instr>:
+  Con{Sx.Wasm.Instr.local_get{0},
+  Con{RP.wrap(),
+  Con{Sx.Wasm.Instr.local_get{4},
+  Con{RP.wrap(),
+  Con{RP.load64(3, 0),
+  Con{RP.store64(3, 8),
+  rest}}}}}}
+
+def RP.rt_dec_inner_p2b() -> List<&2, Sx.Wasm.Instr>:
+  [
+    Sx.Wasm.Instr.local_get{4},
+    RP.wrap(),
+    Sx.Wasm.Instr.local_get{0},
+    RP.store64(3, 0)
+  ]
+
+def RP.rt_dec_inner_body() -> List<&2, Sx.Wasm.Instr>:
+  RP.rt_dec_inner_p1(RP.rt_dec_inner_p2a(RP.rt_dec_inner_p2b()))
+
+def RP.rt_dec_then_pre(rest: List<&2, Sx.Wasm.Instr>) -> List<&2, Sx.Wasm.Instr>:
+  Con{Sx.Wasm.Instr.local_get{1},
+  Con{RP.c64(65535, 0),
+  Con{Sx.Wasm.Instr.binop{Sx.Wasm.Numtype.i64{}, Sx.Wasm.Binop.and{}},
+  Con{Sx.Wasm.Instr.local_tee{3},
+  Con{RP.c64n(1),
+  Con{Sx.Wasm.Instr.binop{Sx.Wasm.Numtype.i64{}, Sx.Wasm.Binop.sub{}},
+  Con{Sx.Wasm.Instr.local_tee{4},
+  Con{RP.c64n(8),
+  Con{Sx.Wasm.Instr.relop{Sx.Wasm.Numtype.i64{}, Sx.Wasm.Relop.lt{False{}}},
+  rest}}}}}}}}}
+
+def RP.rt_dec_then_body() -> List<&2, Sx.Wasm.Instr>:
+  RP.rt_dec_then_pre([Sx.Wasm.Instr.if{Sx.Wasm.Blocktype.empty{}, RP.rt_dec_inner_body(), []}])
+
+def RP.rt_dec_else_body() -> List<&2, Sx.Wasm.Instr>:
+  [
+    Sx.Wasm.Instr.local_get{2},
+    Sx.Wasm.Instr.eqz{Sx.Wasm.Numtype.i64{}},
+    Sx.Wasm.Instr.eqz{Sx.Wasm.Numtype.i32{}},
+    Sx.Wasm.Instr.if{
+      Sx.Wasm.Blocktype.empty{},
+      [
+        Sx.Wasm.Instr.local_get{0},
+        RP.wrap(),
+        Sx.Wasm.Instr.local_get{1},
+        RP.c64(0, 1),
+        Sx.Wasm.Instr.binop{Sx.Wasm.Numtype.i64{}, Sx.Wasm.Binop.sub{}},
+        RP.store64(3, 0)
+      ],
+      []
+    }
+  ]
+
+def RP.rt_dec_outer_pre(rest: List<&2, Sx.Wasm.Instr>) -> List<&2, Sx.Wasm.Instr>:
+  Con{Sx.Wasm.Instr.local_get{0},
+  Con{RP.wrap(),
+  Con{RP.load64(3, 0),
+  Con{Sx.Wasm.Instr.local_tee{1},
+  Con{RP.c64n(32),
+  Con{Sx.Wasm.Instr.binop{Sx.Wasm.Numtype.i64{}, Sx.Wasm.Binop.shr{False{}}},
+  Con{Sx.Wasm.Instr.local_tee{2},
+  Con{RP.c64n(1),
+  Con{Sx.Wasm.Instr.relop{Sx.Wasm.Numtype.i64{}, Sx.Wasm.Relop.eq{}},
+  rest}}}}}}}}}
+
+def RP.rt_dec_outer_body() -> List<&2, Sx.Wasm.Instr>:
+  RP.rt_dec_outer_pre([Sx.Wasm.Instr.if{Sx.Wasm.Blocktype.empty{}, RP.rt_dec_then_body(), RP.rt_dec_else_body()}])
+
+def RP.rt_dec_pre(rest: List<&2, Sx.Wasm.Instr>) -> List<&2, Sx.Wasm.Instr>:
+  Con{Sx.Wasm.Instr.local_get{0},
+  Con{RP.c64n(7),
+  Con{Sx.Wasm.Instr.binop{Sx.Wasm.Numtype.i64{}, Sx.Wasm.Binop.and{}},
+  Con{Sx.Wasm.Instr.eqz{Sx.Wasm.Numtype.i64{}},
+  Con{Sx.Wasm.Instr.local_get{0},
+  Con{Sx.Wasm.Instr.eqz{Sx.Wasm.Numtype.i64{}},
+  Con{Sx.Wasm.Instr.eqz{Sx.Wasm.Numtype.i32{}},
+  Con{Sx.Wasm.Instr.binop{Sx.Wasm.Numtype.i32{}, Sx.Wasm.Binop.and{}},
+  rest}}}}}}}}
+
+def RP.valid_rt_dec_inner_p1(
+  +ts: List<&2, Sx.Wasm.Functype>, +cn: List<&2, U32>, +fs: List<&2, U32>,
+  +tb: List<&2, Sx.Wasm.Tabletype>, +lim: Sx.Wasm.Limits, +em: List<&2, Sx.Wasm.Memtype>,
+  +gs: List<&2, Sx.Wasm.Globaltype>, +tg: List<&2, U32>, +el: List<&2, Sx.Wasm.Valtype>,
+  +dt: U32, +rf: List<&2, U32>, +lb: List<&2, List<&2, Sx.Wasm.Valtype>>,
+  +rest: List<&2, Sx.Wasm.Instr>
+) -> {Vd.Wasm.valid.go(RP.rt_dec_inner_p1(rest),
+        RP.ctx_mem(ts, cn, fs, tb, lim, em, gs, tg, el, dt, rf, lb, [RP.i64()]),
+        Vd.Wasm.Stack{[], False{}, RP.rt_dec_locs()}) ==
+      Vd.Wasm.valid.go(rest,
+        RP.ctx_mem(ts, cn, fs, tb, lim, em, gs, tg, el, dt, rf, lb, [RP.i64()]),
+        Vd.Wasm.Stack{[], False{}, RP.rt_dec_locs()}) : Maybe<&2, Vd.Wasm.Stack>}:
+  {==}
+
+def RP.valid_rt_dec_inner_p2a(
+  +ts: List<&2, Sx.Wasm.Functype>, +cn: List<&2, U32>, +fs: List<&2, U32>,
+  +tb: List<&2, Sx.Wasm.Tabletype>, +lim: Sx.Wasm.Limits, +em: List<&2, Sx.Wasm.Memtype>,
+  +gs: List<&2, Sx.Wasm.Globaltype>, +tg: List<&2, U32>, +el: List<&2, Sx.Wasm.Valtype>,
+  +dt: U32, +rf: List<&2, U32>, +lb: List<&2, List<&2, Sx.Wasm.Valtype>>,
+  +rest: List<&2, Sx.Wasm.Instr>
+) -> {Vd.Wasm.valid.go(RP.rt_dec_inner_p2a(rest),
+        RP.ctx_mem(ts, cn, fs, tb, lim, em, gs, tg, el, dt, rf, lb, [RP.i64()]),
+        Vd.Wasm.Stack{[], False{}, RP.rt_dec_locs()}) ==
+      Vd.Wasm.valid.go(rest,
+        RP.ctx_mem(ts, cn, fs, tb, lim, em, gs, tg, el, dt, rf, lb, [RP.i64()]),
+        Vd.Wasm.Stack{[], False{}, RP.rt_dec_locs()}) : Maybe<&2, Vd.Wasm.Stack>}:
+  {==}
+
+def RP.valid_rt_dec_inner_p2b(
+  +ts: List<&2, Sx.Wasm.Functype>, +cn: List<&2, U32>, +fs: List<&2, U32>,
+  +tb: List<&2, Sx.Wasm.Tabletype>, +lim: Sx.Wasm.Limits, +em: List<&2, Sx.Wasm.Memtype>,
+  +gs: List<&2, Sx.Wasm.Globaltype>, +tg: List<&2, U32>, +el: List<&2, Sx.Wasm.Valtype>,
+  +dt: U32, +rf: List<&2, U32>, +lb: List<&2, List<&2, Sx.Wasm.Valtype>>
+) -> {Vd.Wasm.valid.go(RP.rt_dec_inner_p2b(),
+        RP.ctx_mem(ts, cn, fs, tb, lim, em, gs, tg, el, dt, rf, lb, [RP.i64()]),
+        Vd.Wasm.Stack{[], False{}, RP.rt_dec_locs()}) ==
+      Some{Vd.Wasm.Stack{[], False{}, RP.rt_dec_locs()}} : Maybe<&2, Vd.Wasm.Stack>}:
+  {==}
+
+def RP.valid_rt_dec_inner(
+  +ts: List<&2, Sx.Wasm.Functype>, +cn: List<&2, U32>, +fs: List<&2, U32>,
+  +tb: List<&2, Sx.Wasm.Tabletype>, +lim: Sx.Wasm.Limits, +em: List<&2, Sx.Wasm.Memtype>,
+  +gs: List<&2, Sx.Wasm.Globaltype>, +tg: List<&2, U32>, +el: List<&2, Sx.Wasm.Valtype>,
+  +dt: U32, +rf: List<&2, U32>, +lb: List<&2, List<&2, Sx.Wasm.Valtype>>
+) -> {Vd.Wasm.valid.is_end(
+        RP.ctx_mem(ts, cn, fs, tb, lim, em, gs, tg, el, dt, rf, lb, [RP.i64()]),
+        Vd.Wasm.valid.go(RP.rt_dec_inner_body(),
+          RP.ctx_mem(ts, cn, fs, tb, lim, em, gs, tg, el, dt, rf, lb, [RP.i64()]),
+          Vd.Wasm.Stack{[], False{}, RP.rt_dec_locs()}),
+        []) == True{} : Bool}:
+  +c = RP.ctx_mem(ts, cn, fs, tb, lim, em, gs, tg, el, dt, rf, lb, [RP.i64()])
+  +s0: Vd.Wasm.Stack = Vd.Wasm.Stack{[], False{}, RP.rt_dec_locs()}
+  +r1 = RP.rt_dec_inner_p2a(RP.rt_dec_inner_p2b())
+  +e = RP.valid_go_xs(RP.rt_dec_inner_body(), RP.rt_dec_inner_p1(r1), c, s0, Some{s0}, {==},
+    Equal.trans(Maybe<&2, Vd.Wasm.Stack>,
+      Vd.Wasm.valid.go(RP.rt_dec_inner_p1(r1), c, s0),
+      Vd.Wasm.valid.go(r1, c, s0),
+      Some{s0},
+      RP.valid_rt_dec_inner_p1(ts, cn, fs, tb, lim, em, gs, tg, el, dt, rf, lb, r1),
+      Equal.trans(Maybe<&2, Vd.Wasm.Stack>,
+        Vd.Wasm.valid.go(r1, c, s0),
+        Vd.Wasm.valid.go(RP.rt_dec_inner_p2b(), c, s0),
+        Some{s0},
+        RP.valid_rt_dec_inner_p2a(ts, cn, fs, tb, lim, em, gs, tg, el, dt, rf, lb, RP.rt_dec_inner_p2b()),
+        RP.valid_rt_dec_inner_p2b(ts, cn, fs, tb, lim, em, gs, tg, el, dt, rf, lb))))
+  RP.is_end_of(c, [], Vd.Wasm.valid.go(RP.rt_dec_inner_body(), c, s0), s0, e, {==})
+
+def RP.valid_rt_dec_then_pre(
+  +ts: List<&2, Sx.Wasm.Functype>, +cn: List<&2, U32>, +fs: List<&2, U32>,
+  +tb: List<&2, Sx.Wasm.Tabletype>, +lim: Sx.Wasm.Limits, +em: List<&2, Sx.Wasm.Memtype>,
+  +gs: List<&2, Sx.Wasm.Globaltype>, +tg: List<&2, U32>, +el: List<&2, Sx.Wasm.Valtype>,
+  +dt: U32, +rf: List<&2, U32>, +lb: List<&2, List<&2, Sx.Wasm.Valtype>>,
+  +rest: List<&2, Sx.Wasm.Instr>
+) -> {Vd.Wasm.valid.go(RP.rt_dec_then_pre(rest),
+        RP.ctx_mem(ts, cn, fs, tb, lim, em, gs, tg, el, dt, rf, lb, [RP.i64()]),
+        Vd.Wasm.Stack{[], False{}, RP.rt_dec_locs()}) ==
+      Vd.Wasm.valid.go(rest,
+        RP.ctx_mem(ts, cn, fs, tb, lim, em, gs, tg, el, dt, rf, lb, [RP.i64()]),
+        Vd.Wasm.Stack{[Vd.Wasm.Operand.val{RP.i32()}], False{}, RP.rt_dec_locs()}) : Maybe<&2, Vd.Wasm.Stack>}:
+  {==}
+
+def RP.valid_rt_dec_then(
+  +ts: List<&2, Sx.Wasm.Functype>, +cn: List<&2, U32>, +fs: List<&2, U32>,
+  +tb: List<&2, Sx.Wasm.Tabletype>, +lim: Sx.Wasm.Limits, +em: List<&2, Sx.Wasm.Memtype>,
+  +gs: List<&2, Sx.Wasm.Globaltype>, +tg: List<&2, U32>, +el: List<&2, Sx.Wasm.Valtype>,
+  +dt: U32, +rf: List<&2, U32>, +lb: List<&2, List<&2, Sx.Wasm.Valtype>>
+) -> {Vd.Wasm.valid.is_end(
+        RP.ctx_mem(ts, cn, fs, tb, lim, em, gs, tg, el, dt, rf, lb, [RP.i64()]),
+        Vd.Wasm.valid.go(RP.rt_dec_then_body(),
+          RP.ctx_mem(ts, cn, fs, tb, lim, em, gs, tg, el, dt, rf, lb, [RP.i64()]),
+          Vd.Wasm.Stack{[], False{}, RP.rt_dec_locs()}),
+        []) == True{} : Bool}:
+  +c = RP.ctx_mem(ts, cn, fs, tb, lim, em, gs, tg, el, dt, rf, lb, [RP.i64()])
+  +d = RP.ctx_mem(ts, cn, fs, tb, lim, em, gs, tg, el, dt, rf, Con{[], lb}, [RP.i64()])
+  +s0: Vd.Wasm.Stack = Vd.Wasm.Stack{[], False{}, RP.rt_dec_locs()}
+  +s1: Vd.Wasm.Stack = Vd.Wasm.Stack{[Vd.Wasm.Operand.val{RP.i32()}], False{}, RP.rt_dec_locs()}
+  +r1: List<&2, Sx.Wasm.Instr> = [Sx.Wasm.Instr.if{Sx.Wasm.Blocktype.empty{}, RP.rt_dec_inner_body(), []}]
+  +e = RP.valid_go_xs(RP.rt_dec_then_body(), RP.rt_dec_then_pre(r1), c, s0, Some{s0}, {==},
+    Equal.trans(Maybe<&2, Vd.Wasm.Stack>,
+      Vd.Wasm.valid.go(RP.rt_dec_then_pre(r1), c, s0),
+      Vd.Wasm.valid.go(r1, c, s1),
+      Some{s0},
+      RP.valid_rt_dec_then_pre(ts, cn, fs, tb, lim, em, gs, tg, el, dt, rf, lb, r1),
+      Equal.trans(Maybe<&2, Vd.Wasm.Stack>,
+        Vd.Wasm.valid.go(r1, c, s1),
+        Vd.Wasm.valid.go([], c, s0),
+        Some{s0},
+        RP.valid_go_if_empty(c, d, [], False{}, RP.rt_dec_locs(), RP.rt_dec_inner_body(), [], [], {==},
+          RP.valid_rt_dec_inner(ts, cn, fs, tb, lim, em, gs, tg, el, dt, rf, Con{[], lb}), {==}),
+        RP.valid_go_nil(c, s0))))
+  RP.is_end_of(c, [], Vd.Wasm.valid.go(RP.rt_dec_then_body(), c, s0), s0, e, {==})
+
+def RP.valid_rt_dec_else(
+  +ts: List<&2, Sx.Wasm.Functype>, +cn: List<&2, U32>, +fs: List<&2, U32>,
+  +tb: List<&2, Sx.Wasm.Tabletype>, +lim: Sx.Wasm.Limits, +em: List<&2, Sx.Wasm.Memtype>,
+  +gs: List<&2, Sx.Wasm.Globaltype>, +tg: List<&2, U32>, +el: List<&2, Sx.Wasm.Valtype>,
+  +dt: U32, +rf: List<&2, U32>, +lb: List<&2, List<&2, Sx.Wasm.Valtype>>
+) -> {Vd.Wasm.valid.is_end(
+        RP.ctx_mem(ts, cn, fs, tb, lim, em, gs, tg, el, dt, rf, lb, [RP.i64()]),
+        Vd.Wasm.valid.go(RP.rt_dec_else_body(),
+          RP.ctx_mem(ts, cn, fs, tb, lim, em, gs, tg, el, dt, rf, lb, [RP.i64()]),
+          Vd.Wasm.Stack{[], False{}, RP.rt_dec_locs()}),
+        []) == True{} : Bool}:
+  {==}
+
+def RP.valid_rt_dec_outer_pre(
+  +ts: List<&2, Sx.Wasm.Functype>, +cn: List<&2, U32>, +fs: List<&2, U32>,
+  +tb: List<&2, Sx.Wasm.Tabletype>, +lim: Sx.Wasm.Limits, +em: List<&2, Sx.Wasm.Memtype>,
+  +gs: List<&2, Sx.Wasm.Globaltype>, +tg: List<&2, U32>, +el: List<&2, Sx.Wasm.Valtype>,
+  +dt: U32, +rf: List<&2, U32>, +lb: List<&2, List<&2, Sx.Wasm.Valtype>>,
+  +rest: List<&2, Sx.Wasm.Instr>
+) -> {Vd.Wasm.valid.go(RP.rt_dec_outer_pre(rest),
+        RP.ctx_mem(ts, cn, fs, tb, lim, em, gs, tg, el, dt, rf, lb, [RP.i64()]),
+        Vd.Wasm.Stack{[], False{}, RP.rt_dec_locs()}) ==
+      Vd.Wasm.valid.go(rest,
+        RP.ctx_mem(ts, cn, fs, tb, lim, em, gs, tg, el, dt, rf, lb, [RP.i64()]),
+        Vd.Wasm.Stack{[Vd.Wasm.Operand.val{RP.i32()}], False{}, RP.rt_dec_locs()}) : Maybe<&2, Vd.Wasm.Stack>}:
+  {==}
+
+def RP.valid_rt_dec_outer(
+  +ts: List<&2, Sx.Wasm.Functype>, +cn: List<&2, U32>, +fs: List<&2, U32>,
+  +tb: List<&2, Sx.Wasm.Tabletype>, +lim: Sx.Wasm.Limits, +em: List<&2, Sx.Wasm.Memtype>,
+  +gs: List<&2, Sx.Wasm.Globaltype>, +tg: List<&2, U32>, +el: List<&2, Sx.Wasm.Valtype>,
+  +dt: U32, +rf: List<&2, U32>, +lb: List<&2, List<&2, Sx.Wasm.Valtype>>
+) -> {Vd.Wasm.valid.is_end(
+        RP.ctx_mem(ts, cn, fs, tb, lim, em, gs, tg, el, dt, rf, lb, [RP.i64()]),
+        Vd.Wasm.valid.go(RP.rt_dec_outer_body(),
+          RP.ctx_mem(ts, cn, fs, tb, lim, em, gs, tg, el, dt, rf, lb, [RP.i64()]),
+          Vd.Wasm.Stack{[], False{}, RP.rt_dec_locs()}),
+        []) == True{} : Bool}:
+  +c = RP.ctx_mem(ts, cn, fs, tb, lim, em, gs, tg, el, dt, rf, lb, [RP.i64()])
+  +d = RP.ctx_mem(ts, cn, fs, tb, lim, em, gs, tg, el, dt, rf, Con{[], lb}, [RP.i64()])
+  +s0: Vd.Wasm.Stack = Vd.Wasm.Stack{[], False{}, RP.rt_dec_locs()}
+  +s1: Vd.Wasm.Stack = Vd.Wasm.Stack{[Vd.Wasm.Operand.val{RP.i32()}], False{}, RP.rt_dec_locs()}
+  +r1: List<&2, Sx.Wasm.Instr> = [Sx.Wasm.Instr.if{Sx.Wasm.Blocktype.empty{}, RP.rt_dec_then_body(), RP.rt_dec_else_body()}]
+  +e = RP.valid_go_xs(RP.rt_dec_outer_body(), RP.rt_dec_outer_pre(r1), c, s0, Some{s0}, {==},
+    Equal.trans(Maybe<&2, Vd.Wasm.Stack>,
+      Vd.Wasm.valid.go(RP.rt_dec_outer_pre(r1), c, s0),
+      Vd.Wasm.valid.go(r1, c, s1),
+      Some{s0},
+      RP.valid_rt_dec_outer_pre(ts, cn, fs, tb, lim, em, gs, tg, el, dt, rf, lb, r1),
+      Equal.trans(Maybe<&2, Vd.Wasm.Stack>,
+        Vd.Wasm.valid.go(r1, c, s1),
+        Vd.Wasm.valid.go([], c, s0),
+        Some{s0},
+        RP.valid_go_if_empty(c, d, [], False{}, RP.rt_dec_locs(), RP.rt_dec_then_body(), RP.rt_dec_else_body(), [], {==},
+          RP.valid_rt_dec_then(ts, cn, fs, tb, lim, em, gs, tg, el, dt, rf, Con{[], lb}),
+          RP.valid_rt_dec_else(ts, cn, fs, tb, lim, em, gs, tg, el, dt, rf, Con{[], lb})),
+        RP.valid_go_nil(c, s0))))
+  RP.is_end_of(c, [], Vd.Wasm.valid.go(RP.rt_dec_outer_body(), c, s0), s0, e, {==})
+
+def RP.valid_rt_dec_pre(
+  +ts: List<&2, Sx.Wasm.Functype>, +cn: List<&2, U32>, +fs: List<&2, U32>,
+  +tb: List<&2, Sx.Wasm.Tabletype>, +lim: Sx.Wasm.Limits, +em: List<&2, Sx.Wasm.Memtype>,
+  +gs: List<&2, Sx.Wasm.Globaltype>, +tg: List<&2, U32>, +el: List<&2, Sx.Wasm.Valtype>,
+  +dt: U32, +rf: List<&2, U32>, +rest: List<&2, Sx.Wasm.Instr>
+) -> {Vd.Wasm.valid.go(RP.rt_dec_pre(rest),
+        RP.ctx_mem(ts, cn, fs, tb, lim, em, gs, tg, el, dt, rf, [[RP.i64()]], [RP.i64()]),
+        Vd.Wasm.Stack{[], False{}, RP.rt_dec_locs()}) ==
+      Vd.Wasm.valid.go(rest,
+        RP.ctx_mem(ts, cn, fs, tb, lim, em, gs, tg, el, dt, rf, [[RP.i64()]], [RP.i64()]),
+        Vd.Wasm.Stack{[Vd.Wasm.Operand.val{RP.i32()}], False{}, RP.rt_dec_locs()}) : Maybe<&2, Vd.Wasm.Stack>}:
+  {==}
+
 def RP.valid_rt_dec(
   +et: List<&2, Sx.Wasm.Functype>, +cn: List<&2, U32>, +ef: List<&2, U32>,
   +tb: List<&2, Sx.Wasm.Tabletype>, +lim: Sx.Wasm.Limits, +em: List<&2, Sx.Wasm.Memtype>,
   +eg: List<&2, Sx.Wasm.Globaltype>, +tg: List<&2, U32>, +el: List<&2, Sx.Wasm.Valtype>,
   +dt: U32, +rf: List<&2, U32>
 ) -> {RP.valid_code(RP.ctx(et, cn, ef, tb, lim, em, eg, tg, el, dt, rf), 3, RP.code.rt_dec()) == True{} : Bool}:
-  {==}
+  +ts = List.append(&2, Sx.Wasm.Functype, RP.base_types(), et)
+  +fs = List.append(&2, U32, Rt.Rt.type_indices(), ef)
+  +gs = List.append(&2, Sx.Wasm.Globaltype, RP.base_globals(), eg)
+  +c = RP.ctx(et, cn, ef, tb, lim, em, eg, tg, el, dt, rf)
+  +c1 = RP.ctx_mem(ts, cn, fs, tb, lim, em, gs, tg, el, dt, rf, [[RP.i64()]], [RP.i64()])
+  +d1 = RP.ctx_mem(ts, cn, fs, tb, lim, em, gs, tg, el, dt, rf, [[], [RP.i64()]], [RP.i64()])
+  +s0: Vd.Wasm.Stack = Vd.Wasm.Stack{[], False{}, RP.rt_dec_locs()}
+  +s1: Vd.Wasm.Stack = Vd.Wasm.Stack{[Vd.Wasm.Operand.val{RP.i32()}], False{}, RP.rt_dec_locs()}
+  +sf: Vd.Wasm.Stack = Vd.Wasm.Stack{[Vd.Wasm.Operand.val{RP.i64()}], False{}, RP.rt_dec_locs()}
+  +r1: List<&2, Sx.Wasm.Instr> = [Sx.Wasm.Instr.if{Sx.Wasm.Blocktype.empty{}, RP.rt_dec_outer_body(), []}, RP.c64n(0)]
+  +body = RP.rt_dec_pre(r1)
+  +e = Equal.trans(Maybe<&2, Vd.Wasm.Stack>,
+    Vd.Wasm.valid.go(body, c1, s0),
+    Vd.Wasm.valid.go(r1, c1, s1),
+    Some{sf},
+    RP.valid_rt_dec_pre(ts, cn, fs, tb, lim, em, gs, tg, el, dt, rf, r1),
+    Equal.trans(Maybe<&2, Vd.Wasm.Stack>,
+      Vd.Wasm.valid.go(r1, c1, s1),
+      Vd.Wasm.valid.go([RP.c64n(0)], c1, s0),
+      Some{sf},
+      RP.valid_go_if_empty(c1, d1, [], False{}, RP.rt_dec_locs(), RP.rt_dec_outer_body(), [], [RP.c64n(0)], {==},
+        RP.valid_rt_dec_outer(ts, cn, fs, tb, lim, em, gs, tg, el, dt, rf, [[], [RP.i64()]]), {==}),
+      RP.valid_go_c64n(c1, [], False{}, RP.rt_dec_locs(), 0)))
+  +locs: List<&2, Sx.Wasm.Valtype> = [RP.i64(), RP.i64(), RP.i64(), RP.i64()]
+  RP.valid_code_direct(c, 3, RP.code.rt_dec(), [RP.i64()], [RP.i64()], locs, body, sf, {==}, {==}, {==},
+    RP.valid_go_cast(body, Vd.Wasm.Ctx.func(c, [RP.i64()]), c1,
+      Vd.Wasm.Stack{[], False{}, List.append(&2, Vd.Wasm.Local, Vd.Wasm.valid.locals([RP.i64()], True{}), Vd.Wasm.valid.locals(locs, False{}))},
+      s0, Some{sf}, {==}, {==}, e),
+    {==})
 
 def RP.valid_rt_reuse_fb(
   +et: List<&2, Sx.Wasm.Functype>, +cn: List<&2, U32>, +ef: List<&2, U32>,
@@ -1420,13 +2407,349 @@ def RP.valid_rt_reuse_fb(
 ) -> {RP.valid_code(RP.ctx(et, cn, ef, tb, lim, em, eg, tg, el, dt, rf), 4, RP.code.rt_reuse_fb()) == True{} : Bool}:
   {==}
 
+# Staged validation of rt_v128_eq
+
+def RP.rt_v128_eq_locs() -> List<&2, Vd.Wasm.Local>:
+  [
+    Vd.Wasm.Local{True{}, RP.i64()},
+    Vd.Wasm.Local{True{}, RP.i64()},
+    Vd.Wasm.Local{True{}, RP.i64()},
+    Vd.Wasm.Local{True{}, RP.i64()},
+    Vd.Wasm.Local{True{}, RP.i64()}
+  ]
+
+def RP.rt_v128_eq_l1_p1(rest: List<&2, Sx.Wasm.Instr>) -> List<&2, Sx.Wasm.Instr>:
+  Con{Sx.Wasm.Instr.local_get{3},
+  Con{Sx.Wasm.Instr.local_get{4},
+  Con{Sx.Wasm.Instr.relop{Sx.Wasm.Numtype.i64{}, Sx.Wasm.Relop.ge{False{}}},
+  Con{Sx.Wasm.Instr.br_if{1},
+  Con{Sx.Wasm.Instr.local_get{0},
+  Con{Sx.Wasm.Instr.local_get{3},
+  Con{Sx.Wasm.Instr.binop{Sx.Wasm.Numtype.i64{}, Sx.Wasm.Binop.add{}},
+  Con{RP.wrap(),
+  Con{RP.vload0(),
+  rest}}}}}}}}}
+
+def RP.rt_v128_eq_l1_p2(rest: List<&2, Sx.Wasm.Instr>) -> List<&2, Sx.Wasm.Instr>:
+  Con{Sx.Wasm.Instr.local_get{1},
+  Con{Sx.Wasm.Instr.local_get{3},
+  Con{Sx.Wasm.Instr.binop{Sx.Wasm.Numtype.i64{}, Sx.Wasm.Binop.add{}},
+  Con{RP.wrap(),
+  Con{RP.vload0(),
+  Con{Sx.Wasm.Instr.vec{Sx.Wasm.Vecop.relop{Dc.Wasm.i8x16(), Sx.Wasm.Relop.eq{}}},
+  Con{Sx.Wasm.Instr.vec{Sx.Wasm.Vecop.all_true{Dc.Wasm.i8x16()}},
+  Con{Sx.Wasm.Instr.eqz{Sx.Wasm.Numtype.i32{}},
+  rest}}}}}}}}
+
+def RP.rt_v128_eq_l1_p3() -> List<&2, Sx.Wasm.Instr>:
+  [
+    Sx.Wasm.Instr.local_get{3},
+    RP.c64n(16),
+    Sx.Wasm.Instr.binop{Sx.Wasm.Numtype.i64{}, Sx.Wasm.Binop.add{}},
+    Sx.Wasm.Instr.local_set{3},
+    Sx.Wasm.Instr.br{0}
+  ]
+
+def RP.rt_v128_eq_l1_body() -> List<&2, Sx.Wasm.Instr>:
+  RP.rt_v128_eq_l1_p1(RP.rt_v128_eq_l1_p2(Con{
+    Sx.Wasm.Instr.if{Sx.Wasm.Blocktype.empty{}, [RP.c64n(0), Sx.Wasm.Instr.return{}], []},
+    RP.rt_v128_eq_l1_p3()
+  }))
+
+def RP.rt_v128_eq_l2_p1(rest: List<&2, Sx.Wasm.Instr>) -> List<&2, Sx.Wasm.Instr>:
+  Con{Sx.Wasm.Instr.local_get{3},
+  Con{Sx.Wasm.Instr.local_get{2},
+  Con{Sx.Wasm.Instr.relop{Sx.Wasm.Numtype.i64{}, Sx.Wasm.Relop.ge{False{}}},
+  Con{Sx.Wasm.Instr.br_if{1},
+  Con{Sx.Wasm.Instr.local_get{0},
+  Con{Sx.Wasm.Instr.local_get{3},
+  Con{Sx.Wasm.Instr.binop{Sx.Wasm.Numtype.i64{}, Sx.Wasm.Binop.add{}},
+  Con{RP.wrap(),
+  Con{RP.load8u(),
+  rest}}}}}}}}}
+
+def RP.rt_v128_eq_l2_p2(rest: List<&2, Sx.Wasm.Instr>) -> List<&2, Sx.Wasm.Instr>:
+  Con{Sx.Wasm.Instr.local_get{1},
+  Con{Sx.Wasm.Instr.local_get{3},
+  Con{Sx.Wasm.Instr.binop{Sx.Wasm.Numtype.i64{}, Sx.Wasm.Binop.add{}},
+  Con{RP.wrap(),
+  Con{RP.load8u(),
+  Con{Sx.Wasm.Instr.relop{Sx.Wasm.Numtype.i32{}, Sx.Wasm.Relop.ne{}},
+  rest}}}}}}
+
+def RP.rt_v128_eq_l2_p3() -> List<&2, Sx.Wasm.Instr>:
+  [
+    Sx.Wasm.Instr.local_get{3},
+    RP.c64n(1),
+    Sx.Wasm.Instr.binop{Sx.Wasm.Numtype.i64{}, Sx.Wasm.Binop.add{}},
+    Sx.Wasm.Instr.local_set{3},
+    Sx.Wasm.Instr.br{0}
+  ]
+
+def RP.rt_v128_eq_l2_body() -> List<&2, Sx.Wasm.Instr>:
+  RP.rt_v128_eq_l2_p1(RP.rt_v128_eq_l2_p2(Con{
+    Sx.Wasm.Instr.if{Sx.Wasm.Blocktype.empty{}, [RP.c64n(0), Sx.Wasm.Instr.return{}], []},
+    RP.rt_v128_eq_l2_p3()
+  }))
+
+def RP.rt_v128_eq_pre(rest: List<&2, Sx.Wasm.Instr>) -> List<&2, Sx.Wasm.Instr>:
+  Con{Sx.Wasm.Instr.local_get{2},
+  Con{RP.c64(4294967280, 4294967295),
+  Con{Sx.Wasm.Instr.binop{Sx.Wasm.Numtype.i64{}, Sx.Wasm.Binop.and{}},
+  Con{Sx.Wasm.Instr.local_set{4},
+  rest}}}}
+
+def RP.valid_rt_v128_eq_l1_p1(
+  +ts: List<&2, Sx.Wasm.Functype>, +cn: List<&2, U32>, +fs: List<&2, U32>,
+  +tb: List<&2, Sx.Wasm.Tabletype>, +lim: Sx.Wasm.Limits, +em: List<&2, Sx.Wasm.Memtype>,
+  +gs: List<&2, Sx.Wasm.Globaltype>, +tg: List<&2, U32>, +el: List<&2, Sx.Wasm.Valtype>,
+  +dt: U32, +rf: List<&2, U32>, +rest: List<&2, Sx.Wasm.Instr>
+) -> {Vd.Wasm.valid.go(RP.rt_v128_eq_l1_p1(rest),
+        RP.ctx_mem(ts, cn, fs, tb, lim, em, gs, tg, el, dt, rf, [[], [], [RP.i64()]], [RP.i64()]),
+        Vd.Wasm.Stack{[], False{}, RP.rt_v128_eq_locs()}) ==
+      Vd.Wasm.valid.go(rest,
+        RP.ctx_mem(ts, cn, fs, tb, lim, em, gs, tg, el, dt, rf, [[], [], [RP.i64()]], [RP.i64()]),
+        Vd.Wasm.Stack{[Vd.Wasm.Operand.val{Sx.Wasm.Valtype.v128{}}], False{}, RP.rt_v128_eq_locs()}) : Maybe<&2, Vd.Wasm.Stack>}:
+  {==}
+
+def RP.valid_rt_v128_eq_l1_p2(
+  +ts: List<&2, Sx.Wasm.Functype>, +cn: List<&2, U32>, +fs: List<&2, U32>,
+  +tb: List<&2, Sx.Wasm.Tabletype>, +lim: Sx.Wasm.Limits, +em: List<&2, Sx.Wasm.Memtype>,
+  +gs: List<&2, Sx.Wasm.Globaltype>, +tg: List<&2, U32>, +el: List<&2, Sx.Wasm.Valtype>,
+  +dt: U32, +rf: List<&2, U32>, +rest: List<&2, Sx.Wasm.Instr>
+) -> {Vd.Wasm.valid.go(RP.rt_v128_eq_l1_p2(rest),
+        RP.ctx_mem(ts, cn, fs, tb, lim, em, gs, tg, el, dt, rf, [[], [], [RP.i64()]], [RP.i64()]),
+        Vd.Wasm.Stack{[Vd.Wasm.Operand.val{Sx.Wasm.Valtype.v128{}}], False{}, RP.rt_v128_eq_locs()}) ==
+      Vd.Wasm.valid.go(rest,
+        RP.ctx_mem(ts, cn, fs, tb, lim, em, gs, tg, el, dt, rf, [[], [], [RP.i64()]], [RP.i64()]),
+        Vd.Wasm.Stack{[Vd.Wasm.Operand.val{RP.i32()}], False{}, RP.rt_v128_eq_locs()}) : Maybe<&2, Vd.Wasm.Stack>}:
+  {==}
+
+def RP.valid_rt_v128_eq_l1_p3(
+  +ts: List<&2, Sx.Wasm.Functype>, +cn: List<&2, U32>, +fs: List<&2, U32>,
+  +tb: List<&2, Sx.Wasm.Tabletype>, +lim: Sx.Wasm.Limits, +em: List<&2, Sx.Wasm.Memtype>,
+  +gs: List<&2, Sx.Wasm.Globaltype>, +tg: List<&2, U32>, +el: List<&2, Sx.Wasm.Valtype>,
+  +dt: U32, +rf: List<&2, U32>
+) -> {Vd.Wasm.valid.go(RP.rt_v128_eq_l1_p3(),
+        RP.ctx_mem(ts, cn, fs, tb, lim, em, gs, tg, el, dt, rf, [[], [], [RP.i64()]], [RP.i64()]),
+        Vd.Wasm.Stack{[], False{}, RP.rt_v128_eq_locs()}) ==
+      Some{Vd.Wasm.Stack{[], True{}, RP.rt_v128_eq_locs()}} : Maybe<&2, Vd.Wasm.Stack>}:
+  {==}
+
+def RP.valid_rt_v128_eq_l1(
+  +ts: List<&2, Sx.Wasm.Functype>, +cn: List<&2, U32>, +fs: List<&2, U32>,
+  +tb: List<&2, Sx.Wasm.Tabletype>, +lim: Sx.Wasm.Limits, +em: List<&2, Sx.Wasm.Memtype>,
+  +gs: List<&2, Sx.Wasm.Globaltype>, +tg: List<&2, U32>, +el: List<&2, Sx.Wasm.Valtype>,
+  +dt: U32, +rf: List<&2, U32>
+) -> {Vd.Wasm.valid.is_end(
+        RP.ctx_mem(ts, cn, fs, tb, lim, em, gs, tg, el, dt, rf, [[], [], [RP.i64()]], [RP.i64()]),
+        Vd.Wasm.valid.go(RP.rt_v128_eq_l1_body(),
+          RP.ctx_mem(ts, cn, fs, tb, lim, em, gs, tg, el, dt, rf, [[], [], [RP.i64()]], [RP.i64()]),
+          Vd.Wasm.Stack{[], False{}, RP.rt_v128_eq_locs()}),
+        []) == True{} : Bool}:
+  +c = RP.ctx_mem(ts, cn, fs, tb, lim, em, gs, tg, el, dt, rf, [[], [], [RP.i64()]], [RP.i64()])
+  +d = RP.ctx_mem(ts, cn, fs, tb, lim, em, gs, tg, el, dt, rf, [[], [], [], [RP.i64()]], [RP.i64()])
+  +s0: Vd.Wasm.Stack = Vd.Wasm.Stack{[], False{}, RP.rt_v128_eq_locs()}
+  +sv: Vd.Wasm.Stack = Vd.Wasm.Stack{[Vd.Wasm.Operand.val{Sx.Wasm.Valtype.v128{}}], False{}, RP.rt_v128_eq_locs()}
+  +s1: Vd.Wasm.Stack = Vd.Wasm.Stack{[Vd.Wasm.Operand.val{RP.i32()}], False{}, RP.rt_v128_eq_locs()}
+  +sp: Vd.Wasm.Stack = Vd.Wasm.Stack{[], True{}, RP.rt_v128_eq_locs()}
+  +r2: List<&2, Sx.Wasm.Instr> = Con{Sx.Wasm.Instr.if{Sx.Wasm.Blocktype.empty{}, [RP.c64n(0), Sx.Wasm.Instr.return{}], []}, RP.rt_v128_eq_l1_p3()}
+  +r1 = RP.rt_v128_eq_l1_p2(r2)
+  +e = RP.valid_go_xs(RP.rt_v128_eq_l1_body(), RP.rt_v128_eq_l1_p1(r1), c, s0, Some{sp}, {==},
+    Equal.trans(Maybe<&2, Vd.Wasm.Stack>,
+      Vd.Wasm.valid.go(RP.rt_v128_eq_l1_p1(r1), c, s0),
+      Vd.Wasm.valid.go(r1, c, sv),
+      Some{sp},
+      RP.valid_rt_v128_eq_l1_p1(ts, cn, fs, tb, lim, em, gs, tg, el, dt, rf, r1),
+      Equal.trans(Maybe<&2, Vd.Wasm.Stack>,
+        Vd.Wasm.valid.go(r1, c, sv),
+        Vd.Wasm.valid.go(r2, c, s1),
+        Some{sp},
+        RP.valid_rt_v128_eq_l1_p2(ts, cn, fs, tb, lim, em, gs, tg, el, dt, rf, r2),
+        Equal.trans(Maybe<&2, Vd.Wasm.Stack>,
+          Vd.Wasm.valid.go(r2, c, s1),
+          Vd.Wasm.valid.go(RP.rt_v128_eq_l1_p3(), c, s0),
+          Some{sp},
+          RP.valid_go_if_empty(c, d, [], False{}, RP.rt_v128_eq_locs(), [RP.c64n(0), Sx.Wasm.Instr.return{}], [], RP.rt_v128_eq_l1_p3(), {==}, {==}, {==}),
+          RP.valid_rt_v128_eq_l1_p3(ts, cn, fs, tb, lim, em, gs, tg, el, dt, rf)))))
+  RP.is_end_of(c, [], Vd.Wasm.valid.go(RP.rt_v128_eq_l1_body(), c, s0), sp, e, {==})
+
+def RP.valid_rt_v128_eq_b1(
+  +ts: List<&2, Sx.Wasm.Functype>, +cn: List<&2, U32>, +fs: List<&2, U32>,
+  +tb: List<&2, Sx.Wasm.Tabletype>, +lim: Sx.Wasm.Limits, +em: List<&2, Sx.Wasm.Memtype>,
+  +gs: List<&2, Sx.Wasm.Globaltype>, +tg: List<&2, U32>, +el: List<&2, Sx.Wasm.Valtype>,
+  +dt: U32, +rf: List<&2, U32>
+) -> {Vd.Wasm.valid.is_end(
+        RP.ctx_mem(ts, cn, fs, tb, lim, em, gs, tg, el, dt, rf, [[], [RP.i64()]], [RP.i64()]),
+        Vd.Wasm.valid.go([Sx.Wasm.Instr.loop{Sx.Wasm.Blocktype.empty{}, RP.rt_v128_eq_l1_body()}],
+          RP.ctx_mem(ts, cn, fs, tb, lim, em, gs, tg, el, dt, rf, [[], [RP.i64()]], [RP.i64()]),
+          Vd.Wasm.Stack{[], False{}, RP.rt_v128_eq_locs()}),
+        []) == True{} : Bool}:
+  +c = RP.ctx_mem(ts, cn, fs, tb, lim, em, gs, tg, el, dt, rf, [[], [RP.i64()]], [RP.i64()])
+  +d = RP.ctx_mem(ts, cn, fs, tb, lim, em, gs, tg, el, dt, rf, [[], [], [RP.i64()]], [RP.i64()])
+  +s0: Vd.Wasm.Stack = Vd.Wasm.Stack{[], False{}, RP.rt_v128_eq_locs()}
+  +e = Equal.trans(Maybe<&2, Vd.Wasm.Stack>,
+    Vd.Wasm.valid.go([Sx.Wasm.Instr.loop{Sx.Wasm.Blocktype.empty{}, RP.rt_v128_eq_l1_body()}], c, s0),
+    Vd.Wasm.valid.go([], c, s0),
+    Some{s0},
+    RP.valid_go_loop_empty(c, d, [], False{}, RP.rt_v128_eq_locs(), RP.rt_v128_eq_l1_body(), [], {==},
+      RP.valid_rt_v128_eq_l1(ts, cn, fs, tb, lim, em, gs, tg, el, dt, rf)),
+    RP.valid_go_nil(c, s0))
+  RP.is_end_of(c, [], Vd.Wasm.valid.go([Sx.Wasm.Instr.loop{Sx.Wasm.Blocktype.empty{}, RP.rt_v128_eq_l1_body()}], c, s0), s0, e, {==})
+
+def RP.valid_rt_v128_eq_l2_p1(
+  +ts: List<&2, Sx.Wasm.Functype>, +cn: List<&2, U32>, +fs: List<&2, U32>,
+  +tb: List<&2, Sx.Wasm.Tabletype>, +lim: Sx.Wasm.Limits, +em: List<&2, Sx.Wasm.Memtype>,
+  +gs: List<&2, Sx.Wasm.Globaltype>, +tg: List<&2, U32>, +el: List<&2, Sx.Wasm.Valtype>,
+  +dt: U32, +rf: List<&2, U32>, +rest: List<&2, Sx.Wasm.Instr>
+) -> {Vd.Wasm.valid.go(RP.rt_v128_eq_l2_p1(rest),
+        RP.ctx_mem(ts, cn, fs, tb, lim, em, gs, tg, el, dt, rf, [[], [], [RP.i64()]], [RP.i64()]),
+        Vd.Wasm.Stack{[], False{}, RP.rt_v128_eq_locs()}) ==
+      Vd.Wasm.valid.go(rest,
+        RP.ctx_mem(ts, cn, fs, tb, lim, em, gs, tg, el, dt, rf, [[], [], [RP.i64()]], [RP.i64()]),
+        Vd.Wasm.Stack{[Vd.Wasm.Operand.val{RP.i32()}], False{}, RP.rt_v128_eq_locs()}) : Maybe<&2, Vd.Wasm.Stack>}:
+  {==}
+
+def RP.valid_rt_v128_eq_l2_p2(
+  +ts: List<&2, Sx.Wasm.Functype>, +cn: List<&2, U32>, +fs: List<&2, U32>,
+  +tb: List<&2, Sx.Wasm.Tabletype>, +lim: Sx.Wasm.Limits, +em: List<&2, Sx.Wasm.Memtype>,
+  +gs: List<&2, Sx.Wasm.Globaltype>, +tg: List<&2, U32>, +el: List<&2, Sx.Wasm.Valtype>,
+  +dt: U32, +rf: List<&2, U32>, +rest: List<&2, Sx.Wasm.Instr>
+) -> {Vd.Wasm.valid.go(RP.rt_v128_eq_l2_p2(rest),
+        RP.ctx_mem(ts, cn, fs, tb, lim, em, gs, tg, el, dt, rf, [[], [], [RP.i64()]], [RP.i64()]),
+        Vd.Wasm.Stack{[Vd.Wasm.Operand.val{RP.i32()}], False{}, RP.rt_v128_eq_locs()}) ==
+      Vd.Wasm.valid.go(rest,
+        RP.ctx_mem(ts, cn, fs, tb, lim, em, gs, tg, el, dt, rf, [[], [], [RP.i64()]], [RP.i64()]),
+        Vd.Wasm.Stack{[Vd.Wasm.Operand.val{RP.i32()}], False{}, RP.rt_v128_eq_locs()}) : Maybe<&2, Vd.Wasm.Stack>}:
+  {==}
+
+def RP.valid_rt_v128_eq_l2_p3(
+  +ts: List<&2, Sx.Wasm.Functype>, +cn: List<&2, U32>, +fs: List<&2, U32>,
+  +tb: List<&2, Sx.Wasm.Tabletype>, +lim: Sx.Wasm.Limits, +em: List<&2, Sx.Wasm.Memtype>,
+  +gs: List<&2, Sx.Wasm.Globaltype>, +tg: List<&2, U32>, +el: List<&2, Sx.Wasm.Valtype>,
+  +dt: U32, +rf: List<&2, U32>
+) -> {Vd.Wasm.valid.go(RP.rt_v128_eq_l2_p3(),
+        RP.ctx_mem(ts, cn, fs, tb, lim, em, gs, tg, el, dt, rf, [[], [], [RP.i64()]], [RP.i64()]),
+        Vd.Wasm.Stack{[], False{}, RP.rt_v128_eq_locs()}) ==
+      Some{Vd.Wasm.Stack{[], True{}, RP.rt_v128_eq_locs()}} : Maybe<&2, Vd.Wasm.Stack>}:
+  {==}
+
+def RP.valid_rt_v128_eq_l2(
+  +ts: List<&2, Sx.Wasm.Functype>, +cn: List<&2, U32>, +fs: List<&2, U32>,
+  +tb: List<&2, Sx.Wasm.Tabletype>, +lim: Sx.Wasm.Limits, +em: List<&2, Sx.Wasm.Memtype>,
+  +gs: List<&2, Sx.Wasm.Globaltype>, +tg: List<&2, U32>, +el: List<&2, Sx.Wasm.Valtype>,
+  +dt: U32, +rf: List<&2, U32>
+) -> {Vd.Wasm.valid.is_end(
+        RP.ctx_mem(ts, cn, fs, tb, lim, em, gs, tg, el, dt, rf, [[], [], [RP.i64()]], [RP.i64()]),
+        Vd.Wasm.valid.go(RP.rt_v128_eq_l2_body(),
+          RP.ctx_mem(ts, cn, fs, tb, lim, em, gs, tg, el, dt, rf, [[], [], [RP.i64()]], [RP.i64()]),
+          Vd.Wasm.Stack{[], False{}, RP.rt_v128_eq_locs()}),
+        []) == True{} : Bool}:
+  +c = RP.ctx_mem(ts, cn, fs, tb, lim, em, gs, tg, el, dt, rf, [[], [], [RP.i64()]], [RP.i64()])
+  +d = RP.ctx_mem(ts, cn, fs, tb, lim, em, gs, tg, el, dt, rf, [[], [], [], [RP.i64()]], [RP.i64()])
+  +s0: Vd.Wasm.Stack = Vd.Wasm.Stack{[], False{}, RP.rt_v128_eq_locs()}
+  +s1: Vd.Wasm.Stack = Vd.Wasm.Stack{[Vd.Wasm.Operand.val{RP.i32()}], False{}, RP.rt_v128_eq_locs()}
+  +sp: Vd.Wasm.Stack = Vd.Wasm.Stack{[], True{}, RP.rt_v128_eq_locs()}
+  +r2: List<&2, Sx.Wasm.Instr> = Con{Sx.Wasm.Instr.if{Sx.Wasm.Blocktype.empty{}, [RP.c64n(0), Sx.Wasm.Instr.return{}], []}, RP.rt_v128_eq_l2_p3()}
+  +r1 = RP.rt_v128_eq_l2_p2(r2)
+  +e = RP.valid_go_xs(RP.rt_v128_eq_l2_body(), RP.rt_v128_eq_l2_p1(r1), c, s0, Some{sp}, {==},
+    Equal.trans(Maybe<&2, Vd.Wasm.Stack>,
+      Vd.Wasm.valid.go(RP.rt_v128_eq_l2_p1(r1), c, s0),
+      Vd.Wasm.valid.go(r1, c, s1),
+      Some{sp},
+      RP.valid_rt_v128_eq_l2_p1(ts, cn, fs, tb, lim, em, gs, tg, el, dt, rf, r1),
+      Equal.trans(Maybe<&2, Vd.Wasm.Stack>,
+        Vd.Wasm.valid.go(r1, c, s1),
+        Vd.Wasm.valid.go(r2, c, s1),
+        Some{sp},
+        RP.valid_rt_v128_eq_l2_p2(ts, cn, fs, tb, lim, em, gs, tg, el, dt, rf, r2),
+        Equal.trans(Maybe<&2, Vd.Wasm.Stack>,
+          Vd.Wasm.valid.go(r2, c, s1),
+          Vd.Wasm.valid.go(RP.rt_v128_eq_l2_p3(), c, s0),
+          Some{sp},
+          RP.valid_go_if_empty(c, d, [], False{}, RP.rt_v128_eq_locs(), [RP.c64n(0), Sx.Wasm.Instr.return{}], [], RP.rt_v128_eq_l2_p3(), {==}, {==}, {==}),
+          RP.valid_rt_v128_eq_l2_p3(ts, cn, fs, tb, lim, em, gs, tg, el, dt, rf)))))
+  RP.is_end_of(c, [], Vd.Wasm.valid.go(RP.rt_v128_eq_l2_body(), c, s0), sp, e, {==})
+
+def RP.valid_rt_v128_eq_b2(
+  +ts: List<&2, Sx.Wasm.Functype>, +cn: List<&2, U32>, +fs: List<&2, U32>,
+  +tb: List<&2, Sx.Wasm.Tabletype>, +lim: Sx.Wasm.Limits, +em: List<&2, Sx.Wasm.Memtype>,
+  +gs: List<&2, Sx.Wasm.Globaltype>, +tg: List<&2, U32>, +el: List<&2, Sx.Wasm.Valtype>,
+  +dt: U32, +rf: List<&2, U32>
+) -> {Vd.Wasm.valid.is_end(
+        RP.ctx_mem(ts, cn, fs, tb, lim, em, gs, tg, el, dt, rf, [[], [RP.i64()]], [RP.i64()]),
+        Vd.Wasm.valid.go([Sx.Wasm.Instr.loop{Sx.Wasm.Blocktype.empty{}, RP.rt_v128_eq_l2_body()}],
+          RP.ctx_mem(ts, cn, fs, tb, lim, em, gs, tg, el, dt, rf, [[], [RP.i64()]], [RP.i64()]),
+          Vd.Wasm.Stack{[], False{}, RP.rt_v128_eq_locs()}),
+        []) == True{} : Bool}:
+  +c = RP.ctx_mem(ts, cn, fs, tb, lim, em, gs, tg, el, dt, rf, [[], [RP.i64()]], [RP.i64()])
+  +d = RP.ctx_mem(ts, cn, fs, tb, lim, em, gs, tg, el, dt, rf, [[], [], [RP.i64()]], [RP.i64()])
+  +s0: Vd.Wasm.Stack = Vd.Wasm.Stack{[], False{}, RP.rt_v128_eq_locs()}
+  +e = Equal.trans(Maybe<&2, Vd.Wasm.Stack>,
+    Vd.Wasm.valid.go([Sx.Wasm.Instr.loop{Sx.Wasm.Blocktype.empty{}, RP.rt_v128_eq_l2_body()}], c, s0),
+    Vd.Wasm.valid.go([], c, s0),
+    Some{s0},
+    RP.valid_go_loop_empty(c, d, [], False{}, RP.rt_v128_eq_locs(), RP.rt_v128_eq_l2_body(), [], {==},
+      RP.valid_rt_v128_eq_l2(ts, cn, fs, tb, lim, em, gs, tg, el, dt, rf)),
+    RP.valid_go_nil(c, s0))
+  RP.is_end_of(c, [], Vd.Wasm.valid.go([Sx.Wasm.Instr.loop{Sx.Wasm.Blocktype.empty{}, RP.rt_v128_eq_l2_body()}], c, s0), s0, e, {==})
+
+def RP.valid_rt_v128_eq_pre(
+  +ts: List<&2, Sx.Wasm.Functype>, +cn: List<&2, U32>, +fs: List<&2, U32>,
+  +tb: List<&2, Sx.Wasm.Tabletype>, +lim: Sx.Wasm.Limits, +em: List<&2, Sx.Wasm.Memtype>,
+  +gs: List<&2, Sx.Wasm.Globaltype>, +tg: List<&2, U32>, +el: List<&2, Sx.Wasm.Valtype>,
+  +dt: U32, +rf: List<&2, U32>, +rest: List<&2, Sx.Wasm.Instr>
+) -> {Vd.Wasm.valid.go(RP.rt_v128_eq_pre(rest),
+        RP.ctx_mem(ts, cn, fs, tb, lim, em, gs, tg, el, dt, rf, [[RP.i64()]], [RP.i64()]),
+        Vd.Wasm.Stack{[], False{}, RP.rt_v128_eq_locs()}) ==
+      Vd.Wasm.valid.go(rest,
+        RP.ctx_mem(ts, cn, fs, tb, lim, em, gs, tg, el, dt, rf, [[RP.i64()]], [RP.i64()]),
+        Vd.Wasm.Stack{[], False{}, RP.rt_v128_eq_locs()}) : Maybe<&2, Vd.Wasm.Stack>}:
+  {==}
+
 def RP.valid_rt_v128_eq(
   +et: List<&2, Sx.Wasm.Functype>, +cn: List<&2, U32>, +ef: List<&2, U32>,
   +tb: List<&2, Sx.Wasm.Tabletype>, +lim: Sx.Wasm.Limits, +em: List<&2, Sx.Wasm.Memtype>,
   +eg: List<&2, Sx.Wasm.Globaltype>, +tg: List<&2, U32>, +el: List<&2, Sx.Wasm.Valtype>,
   +dt: U32, +rf: List<&2, U32>
 ) -> {RP.valid_code(RP.ctx(et, cn, ef, tb, lim, em, eg, tg, el, dt, rf), 5, RP.code.rt_v128_eq()) == True{} : Bool}:
-  {==}
+  +ts = List.append(&2, Sx.Wasm.Functype, RP.base_types(), et)
+  +fs = List.append(&2, U32, Rt.Rt.type_indices(), ef)
+  +gs = List.append(&2, Sx.Wasm.Globaltype, RP.base_globals(), eg)
+  +c = RP.ctx(et, cn, ef, tb, lim, em, eg, tg, el, dt, rf)
+  +c1 = RP.ctx_mem(ts, cn, fs, tb, lim, em, gs, tg, el, dt, rf, [[RP.i64()]], [RP.i64()])
+  +d1 = RP.ctx_mem(ts, cn, fs, tb, lim, em, gs, tg, el, dt, rf, [[], [RP.i64()]], [RP.i64()])
+  +s0: Vd.Wasm.Stack = Vd.Wasm.Stack{[], False{}, RP.rt_v128_eq_locs()}
+  +sf: Vd.Wasm.Stack = Vd.Wasm.Stack{[Vd.Wasm.Operand.val{RP.i64()}], False{}, RP.rt_v128_eq_locs()}
+  +b1: List<&2, Sx.Wasm.Instr> = [Sx.Wasm.Instr.loop{Sx.Wasm.Blocktype.empty{}, RP.rt_v128_eq_l1_body()}]
+  +b2: List<&2, Sx.Wasm.Instr> = [Sx.Wasm.Instr.loop{Sx.Wasm.Blocktype.empty{}, RP.rt_v128_eq_l2_body()}]
+  +r2: List<&2, Sx.Wasm.Instr> = [Sx.Wasm.Instr.block{Sx.Wasm.Blocktype.empty{}, b2}, RP.c64n(1)]
+  +r1: List<&2, Sx.Wasm.Instr> = Con{Sx.Wasm.Instr.block{Sx.Wasm.Blocktype.empty{}, b1}, r2}
+  +body = RP.rt_v128_eq_pre(r1)
+  +e = Equal.trans(Maybe<&2, Vd.Wasm.Stack>,
+    Vd.Wasm.valid.go(body, c1, s0),
+    Vd.Wasm.valid.go(r1, c1, s0),
+    Some{sf},
+    RP.valid_rt_v128_eq_pre(ts, cn, fs, tb, lim, em, gs, tg, el, dt, rf, r1),
+    Equal.trans(Maybe<&2, Vd.Wasm.Stack>,
+      Vd.Wasm.valid.go(r1, c1, s0),
+      Vd.Wasm.valid.go(r2, c1, s0),
+      Some{sf},
+      RP.valid_go_block_empty(c1, d1, [], False{}, RP.rt_v128_eq_locs(), b1, r2, {==},
+        RP.valid_rt_v128_eq_b1(ts, cn, fs, tb, lim, em, gs, tg, el, dt, rf)),
+      Equal.trans(Maybe<&2, Vd.Wasm.Stack>,
+        Vd.Wasm.valid.go(r2, c1, s0),
+        Vd.Wasm.valid.go([RP.c64n(1)], c1, s0),
+        Some{sf},
+        RP.valid_go_block_empty(c1, d1, [], False{}, RP.rt_v128_eq_locs(), b2, [RP.c64n(1)], {==},
+          RP.valid_rt_v128_eq_b2(ts, cn, fs, tb, lim, em, gs, tg, el, dt, rf)),
+        RP.valid_go_c64n(c1, [], False{}, RP.rt_v128_eq_locs(), 1))))
+  +locs: List<&2, Sx.Wasm.Valtype> = [RP.i64(), RP.i64()]
+  RP.valid_code_direct(c, 5, RP.code.rt_v128_eq(), [RP.i64(), RP.i64(), RP.i64()], [RP.i64()], locs, body, sf, {==}, {==}, {==},
+    RP.valid_go_cast(body, Vd.Wasm.Ctx.func(c, [RP.i64()]), c1,
+      Vd.Wasm.Stack{[], False{}, List.append(&2, Vd.Wasm.Local, Vd.Wasm.valid.locals([RP.i64(), RP.i64(), RP.i64()], True{}), Vd.Wasm.valid.locals(locs, False{}))},
+      s0, Some{sf}, {==}, {==}, e),
+    {==})
 
 def RP.valid_rt_hash64(
   +et: List<&2, Sx.Wasm.Functype>, +cn: List<&2, U32>, +ef: List<&2, U32>,
