@@ -16,56 +16,21 @@ stays whole, with its proofs, as the fallback of the new one.
 3. **Done** (PR #9). The self-hosted compiler, profiled compiling itself in Bun (9.7 s), spends its time in:
    copying and walking terms, about 45%; the machine's loop, 32%; making and freeing cells, about 17%; native code
    of compiled defs, under 5%. Steps 5 and 6 aim at these numbers.
-4. **In progress** (branch `claude/new-compiler`, its own PR). The Wasm model becomes nearly all of WebAssembly 3.0:
-   - i32, i64, f32, f64, v128 with relaxed SIMD, references (funcref, externref, exnref, typed function
-     references), tables, globals, multiple memories, memory64, bulk memory, tail calls (`return_call`,
-     `return_call_indirect`, `return_call_ref`), exception handling.
-   - Not now: Wasm GC, and imports (both declined for now).
-   - Files: `src/Wasm/syntax.bend`, `decode.bend`, `valid.bend`, `memory.bend`, `exec.bend`, `num/int.bend`,
-     `num/float.bend`, `num/simd.bend`, with `src/Wasm/impl.bend` as the entry (README 3.1 still names it).
-   - The old i32-only model is frozen as `src/Wasm/i32.bend`. The old compiler and its proofs use it.
-   - A simulation theorem: on every module the old model runs (it does not say `unsupported`), the new `Wasm.run`
-     gives the same outcome at the same fuel. The new model takes the old model's steps on old modules ("lockstep":
-     one step per instruction, one per block end, the same call machinery), which makes the proof step by step.
-   - The laws are proved again through it.
-   - Tests: every official test of the pinned spec commit that has a module inside the model (244 scripts, about
-     52,000 `assert_return`), with the engine's choice bits all False, then all True.
-   - Checks before the PR: fresh verdict, all milestones, `Trusted.lean` and statement fingerprints regenerated.
-
-   **Where step 4 is (2026-12-21).** Branch `claude/new-compiler`, pushed at `13e7443`.
-   - **Done:**
-     - The new model (12,495 lines), reviewed and approved by the owner (README 4.1). README 3.1: "+ NaN + relaxed
-       SIMD choice of the engine" (approved). Law statements: `m: Word(64n)` and `for +x` bits in `no_other_failure`
-       and `enough_memory` (approved). `Program.memory(m: Word(64n))`; the old proofs use `Program.memory32(m: U32)`.
-     - **The simulation claim is proven** (`src/Wasm/spec.bend`, proof in `src/Wasm/proofs/`): decoding, validation
-       and running, with the data segment write for segments of at most 2^32 - 1 bytes (as every decoded one is).
-       `src/Compiler/proof.bend` imports it: the four laws hold of the new model. `remaining.sh`: 0 holes, 0 unfilled
-       laws. No disagreement between the models.
-     - Two interpreter changes after the owner's review, both with `Wasm.run`'s outcomes unchanged: the call loop
-       counts steps in an accumulator (approved; it held one frame per step, 10 GB at 6M steps); a refused call
-       gives the store at it (`Call.out_of_stack{s, cs}`, `Invoked.out_of_stack{inst}`; made without asking, flagged
-       in the PR) so the harness goes on after `assert_exhaustion`.
-     - Interpreter speed (merged): proven fast calls of `Word` operations at any width, and the model's fuel as a
-       local known to be Data. f64 217 s to 12 s, i32 95 s to 1 s.
-     - Tests: all 244 official scripts plus `own/relaxed_trunc.wast`, bits all False: 57,143 passed, all True:
-       57,152 passed; 0 failed, 0 not done; unsupported only imports (3,303) and Wasm GC (59). Harness: model fuel
-       16M (`return_call_ref`'s million tail calls), `JOBS` threads ordered by an earlier report (`PRIOR`);
-       milestone 3 runs on 3 threads (about 30 minutes instead of 84).
-   - **In progress:**
-     - The verdict: lowering the whole book now needs about 10-12 GB, so it runs alone. Its first run found 31 defs
-       out of the kernel's scope: rewrites in the decoding proofs (`decode_parts`, `decode_instrs`, `decode_code`,
-       `decode_module`) whose evidence has no type the kernel can infer, and one template argument
-       (`tok.block~hk~`); the rest only depend on them. `bendcheck` accepts them; only `bend -o` refuses. An agent
-       gives that evidence a type; no statement changes. Lesson: check new proofs by lowering them too.
-     - Milestone 5 (`differential.ts`) is running.
-     - A read-only review for the sweep (model, harness, interpreter; not proofs, AGENTS 2.3.2); its findings are
-       applied after the decoding fix.
-     - The PR description is drafted.
-   - **Then:** the verdict, alone; `Trusted.lean` and the fingerprints; milestones 1 to 5; the sweep; one step 4
-     commit rebased on main; the PR; this file updated with its link.
-   - **This session stops after step 4** (the owner's instruction): it ends with step 4's PR; steps 5 to 7 start in
-     a new session. Wasm tests are auto-approved; a law statement or a change of the interpreter's behaviour needs
-     the owner.
+4. **PR open: [MattCozendey/bend-bootstrap#10](https://github.com/MattCozendey/bend-bootstrap/pull/10)** (branch
+   `claude/new-compiler`, one commit). The Wasm model becomes nearly all of WebAssembly 3.0: i32, i64, f32, f64,
+   v128 with relaxed SIMD, references, tables, globals, multiple memories, memory64, bulk memory, tail calls,
+   exceptions; not Wasm GC or imports (declined for now).
+   - Layout: `src/Wasm/impl.bend` on `src/Wasm/shared/` (decode, valid, exec) and `src/Wasm/shared/shared/`
+     (syntax, memory, num); the old model is `src/Wasm/i32/impl.bend`, which the old compiler's proofs use.
+   - `src/Wasm/spec.bend`'s claim `simulation` (proven in `src/Wasm/proofs/`): on every module the old model runs,
+     the new one gives the same outcome. Through it the laws hold of the new model; their engine takes 64-bit pages
+     and bits (Bend laws and their Lean forms, approved).
+   - Checks: cached verdict, and `selfhost.ts` (fresh `Book.check` of 24,448 defs: ALL PROOFS CHECK; Trusted;
+     `main.wasm`, a fixed point). Milestones 1 to 3 ok (57,152 assertions passed, 0 failed, 0 not done, both choice
+     settings; all 151 forms run); 4 and 5 were running when the PR opened, and the PR gets their results. The
+     Statements check of CI fails on purpose (six fingerprints, approved).
+   - Readings of the spec and two interpreter changes made after the owner's review are listed in the PR.
+   - This session stopped after step 4, as the owner asked. Steps 5 to 7 start in a new session.
 
 5. **Planned.** Choose the runtime by measurement, on Bun (JavaScriptCore) and V8, on the compiler's own hot paths:
    a heap in linear memory (64-bit tagged words, nodes sized by their fields, reference counting with reuse in
