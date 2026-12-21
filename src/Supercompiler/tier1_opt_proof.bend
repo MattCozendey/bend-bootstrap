@@ -66,10 +66,3 @@ def T1Opt.book_tier1_complete(
   _ => {Pg.Program.result(Sp.Super.book_tier1(fuel, ds), El.Eval.steps(k, Sp.Super.book_tier1(fuel, ds), Pg.Program.start(i))) == Some{o} : Maybe<&2, List<&2, Word(8n)>>}>>:
   T1Opt.complete.unpack(ds, fuel, i, n, o,
     T1B.T1B.book_inline_complete(ds, T1B.T1B.collect_env(ds), T1B.T1B.env_ok_collect(ds), i, n, o, hres))
-
-# Fill top-level laws of Supercompiler/spec.bend
-def Sp.book_tier1_sound(ds, fuel, i, k, o, hres):
-  T1Opt.book_tier1_sound(ds, fuel, i, k, o, hres)
-
-def Sp.book_tier1_complete(ds, fuel, i, n, o, hres):
-  T1Opt.book_tier1_complete(ds, fuel, i, n, o, hres)

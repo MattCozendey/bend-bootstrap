@@ -66,7 +66,7 @@ def T1P.drive_go_step(
       Tuple{0n, {==}}
     case Some{+nxt}:
       T1P.drive_step_unpack(ds, t, nxt, Opt.Opt.drive.go(steps, anc, ticks, nxt),
-        RSp.rule_step_is_eval_step(ds, t, nxt, hm), ih(nxt))
+        RPr.RP.rule_step_is_eval_step(ds, t, nxt, hm), ih(nxt))
 
 def T1P.drive_go_if(
   folded: Bool, +ds: List<&2, Bk.Def>, +steps: Nat, +anc: List<&2, Opt.DrivenNode>,

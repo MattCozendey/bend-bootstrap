@@ -32,7 +32,7 @@ def SP.opt_reduce_guarded_is_eval_steps(+ds: List<&2, Bk.Def>, +fuel: U32, +t: B
   Sigma<Nat, k => {El.Eval.steps(k, ds, t) == Some{Opt.Opt.reduce_guarded(fuel, t)} : Maybe<Bk.Term>}>:
   +cand = Rl.Rule.state(Rl.Rule.reduce(fuel, t))
   SP.pick_steps(ds, t, cand, Nat.is_le(Pg.Term.size(cand), Pg.Term.size(t)),
-    SP.drop_fuel_le(ds, fuel, t, cand, RSp.rule_reduce_is_eval_steps(ds, fuel, t)))
+    SP.drop_fuel_le(ds, fuel, t, cand, RPr.RP.rule_reduce_is_eval_steps(ds, fuel, t)))
 
 def SP.pick_size(+t: Bk.Term, +cand: Bk.Term, ok: Bool, hok: {Nat.is_le(Pg.Term.size(cand), Pg.Term.size(t)) == ok : Bool}) ->
   {Nat.is_le(Pg.Term.size(Opt.Opt.pick_smaller(ok, t, cand)), Pg.Term.size(t)) == True{} : Bool}:

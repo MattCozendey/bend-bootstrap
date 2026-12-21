@@ -29,23 +29,13 @@ import ./tier1_proof.bend as T1P
 # --------------------------------------------
 
 def T1B.inline_leaf(env: List<&2, Opt.InlineEntry>, t: Bk.Term) -> Bk.Term:
-  match t:
-    case Bk.Term.Ref{+k}:
-      Opt.Opt.inline_ref(Opt.Opt.lookup_inline(env, k), k)
-    case u:
-      u
+  Opt.Opt.inline_leaf(env, t)
 
 def T1B.def_inline(env: List<&2, Opt.InlineEntry>, d: Bk.Def) -> Bk.Def:
-  match d:
-    case Bk.Def{k, T, v, o}:
-      Bk.Def{k, T, T1B.inline_leaf(env, v), o}
+  Opt.Opt.def_inline(env, d)
 
 def T1B.book_inline(+env: List<&2, Opt.InlineEntry>, ds: List<&2, Bk.Def>) -> List<&2, Bk.Def>:
-  match ds:
-    case Nil{}:
-      []
-    case Con{d, rest}:
-      Con{T1B.def_inline(env, d), T1B.book_inline(env, rest)}
+  Opt.Opt.book_inline(env, ds)
 
 # 2. InlineEnvOk Helpers, Collection & Book.get Commutation
 # ---------------------------------------------------------
@@ -70,30 +60,18 @@ def T1B.dup_env_ok(
 def T1B.collect_env.if(
   is_d: Bool, k: List<&2, Word(8n)>, v: Bk.Term, rest: List<&2, Opt.InlineEntry>
 ) -> List<&2, Opt.InlineEntry>:
-  match is_d:
-    case True{}:
-      Con{Opt.InlineEntry{k, v}, rest}
-    case False{}:
-      rest
+  Opt.Opt.collect_env.if(is_d, k, v, rest)
 
 def T1B.collect_env.def(
   m: Maybe<Bk.Def>, k: List<&2, Word(8n)>, rest: List<&2, Opt.InlineEntry>
 ) -> List<&2, Opt.InlineEntry>:
-  match m:
-    case None{}:
-      rest
-    case Some{Bk.Def{_, _, +v, _}}:
-      T1B.collect_env.if(El.Term.is_data(v), k, v, rest)
+  Opt.Opt.collect_env.def(m, k, rest)
 
 def T1B.collect_env.go(+ds: List<&2, Bk.Def>, scan: List<&2, Bk.Def>) -> List<&2, Opt.InlineEntry>:
-  match scan:
-    case Nil{}:
-      []
-    case Con{Bk.Def{+k, _, _, _}, rest}:
-      T1B.collect_env.def(El.Book.get(ds, k), k, T1B.collect_env.go(ds, rest))
+  Opt.Opt.collect_env.go(ds, scan)
 
 def T1B.collect_env(+ds: List<&2, Bk.Def>) -> List<&2, Opt.InlineEntry>:
-  T1B.collect_env.go(ds, ds)
+  Opt.Opt.collect_env(ds)
 
 def T1B.env_ok_collect.if(
   is_d: Bool, +ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>,

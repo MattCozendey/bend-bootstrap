@@ -411,3 +411,57 @@ def Opt.book_safe(+fuel: U32, ds: List<&2, Bk.Def>) -> List<&2, Bk.Def>:
       []
     case Con{d, rest}:
       Con{Opt.def_safe(fuel, d), Opt.book_safe(fuel, rest)}
+
+# Proven-equivalent 2-tier whole-book supercompiler:
+#   1. Tier-1 closed `Data` constant leaf inlining (`Opt.book_inline` + `Opt.collect_env`)
+#   2. Tier-0 size- & takes-preserving guarded reduction (`Opt.book_safe`)
+# Preserves Eval.vals, Eval.steps, Program.gives (k <= n), AND Program.largest (<= 1.00x).
+def Opt.inline_leaf(env: List<&2, InlineEntry>, t: Bk.Term) -> Bk.Term:
+  match t:
+    case Bk.Term.Ref{+k}:
+      Opt.inline_ref(Opt.lookup_inline(env, k), k)
+    case u:
+      u
+
+def Opt.def_inline(env: List<&2, InlineEntry>, d: Bk.Def) -> Bk.Def:
+  match d:
+    case Bk.Def{k, T, v, o}:
+      Bk.Def{k, T, Opt.inline_leaf(env, v), o}
+
+def Opt.book_inline(+env: List<&2, InlineEntry>, ds: List<&2, Bk.Def>) -> List<&2, Bk.Def>:
+  match ds:
+    case Nil{}:
+      []
+    case Con{d, rest}:
+      Con{Opt.def_inline(env, d), Opt.book_inline(env, rest)}
+
+def Opt.collect_env.if(
+  is_d: Bool, k: List<&2, Word(8n)>, v: Bk.Term, rest: List<&2, InlineEntry>
+) -> List<&2, InlineEntry>:
+  match is_d:
+    case True{}:
+      Con{InlineEntry{k, v}, rest}
+    case False{}:
+      rest
+
+def Opt.collect_env.def(
+  m: Maybe<Bk.Def>, k: List<&2, Word(8n)>, rest: List<&2, InlineEntry>
+) -> List<&2, InlineEntry>:
+  match m:
+    case None{}:
+      rest
+    case Some{Bk.Def{_, _, +v, _}}:
+      Opt.collect_env.if(El.Term.is_data(v), k, v, rest)
+
+def Opt.collect_env.go(+ds: List<&2, Bk.Def>, scan: List<&2, Bk.Def>) -> List<&2, InlineEntry>:
+  match scan:
+    case Nil{}:
+      []
+    case Con{Bk.Def{+k, _, _, _}, rest}:
+      Opt.collect_env.def(El.Book.get(ds, k), k, Opt.collect_env.go(ds, rest))
+
+def Opt.collect_env(+ds: List<&2, Bk.Def>) -> List<&2, InlineEntry>:
+  Opt.collect_env.go(ds, ds)
+
+def Opt.book_tier1(+fuel: U32, +ds: List<&2, Bk.Def>) -> List<&2, Bk.Def>:
+  Opt.book_safe(fuel, Opt.book_inline(Opt.collect_env(ds), ds))

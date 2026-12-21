@@ -179,7 +179,7 @@ def DFP.anc_reach_step(
   hr: DFP.AncReach(ds, anc, t)
 ) -> DFP.AncReach(ds, Con{Opt.DrivenNode{h, t, ticks}, anc}, nxt):
   BP.BP.dup_eq(Maybe<Bk.Term>, El.Eval.step(ds, t), Some{nxt},
-    RSp.rule_step_is_eval_step(ds, t, nxt, hrule),
+    RPr.RP.rule_step_is_eval_step(ds, t, nxt, hrule),
     DFP.AncReach(ds, Con{Opt.DrivenNode{h, t, ticks}, anc}, nxt))(
     hs1 => hs2 =>
       Tuple{Tuple{0n, hs1}, DFP.anc_reach_advance(ds, anc, t, nxt, hs2, hr)})
@@ -212,7 +212,7 @@ def DFP.drive_go_step(
       Tuple{0n, Tuple{{==}, {==}}}
     case Some{+nxt}:
       DFP.drive_go_step_unpack(ds, m, t, nxt, Opt.Opt.drive.go(m, anc, ticks, nxt),
-        RSp.rule_step_is_eval_step(ds, t, nxt, hmr), ih(nxt))
+        RPr.RP.rule_step_is_eval_step(ds, t, nxt, hmr), ih(nxt))
 
 def DFP.drive_go_if(
   folded: Bool, +ds: List<&2, Bk.Def>, +m: Nat,
@@ -2607,7 +2607,7 @@ def DFP.iter_subst_steps.of(
             IncP.Fuel.iter_fix(~Bk.Term, ~Rl.Rule.step, m, t, l)))}
     case Some{+t2}:
       DFP.iter_subst_steps.cons(ds, m, t, t2, l, e, d,
-        RSp.rule_step_is_eval_step(ds, El.Term.subst(t, e, d), El.Term.subst(t2, e, d),
+        RPr.RP.rule_step_is_eval_step(ds, El.Term.subst(t, e, d), El.Term.subst(t2, e, d),
           DFP.rule_step_subst(t, t2, e, d)(hnext)),
         ih(t2, Inc.FuelStatus.out_of_fuel{}, Inc.U32.dec(l)))
 

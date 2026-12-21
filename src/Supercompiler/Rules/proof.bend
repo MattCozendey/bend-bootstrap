@@ -539,7 +539,10 @@ def RP.step_is_eval(+ds: List<&2, Bk.Def>, t: Bk.Term, +t2: Bk.Term,
     case Bk.Term.Eql{_, _, _}: RP.none_ne_some(Bk.Term, {El.Eval.step(ds, t) == Some{t2} : Maybe<Bk.Term>}, t2, h)
     case Bk.Term.Rfl{}: RP.none_ne_some(Bk.Term, {El.Eval.step(ds, t) == Some{t2} : Maybe<Bk.Term>}, t2, h)
 
-def Sp.rule_step_is_eval_step(ds, t, t2, h):
+def RP.rule_step_is_eval_step(
+  +ds: List<&2, Bk.Def>, +t: Bk.Term, +t2: Bk.Term,
+  h: {Rl.Rule.step(t) == Some{t2} : Maybe<&2, Bk.Term>}
+) -> {El.Eval.step(ds, t) == Some{t2} : Maybe<Bk.Term>}:
   RP.step_is_eval(ds, t, t2, h)
 
 # 5. Law 2: rule_reduce_is_eval_steps
@@ -603,10 +606,11 @@ def RP.iter_steps(+ds: List<&2, Bk.Def>, n: Nat, +t: Bk.Term, st: Inc.FuelStatus
           RP.iter_steps.of(ds, m, t, l, Rl.Rule.step(t), {==},
             +t2 => +st2 => +l2 => RP.iter_steps(ds, m, t2, st2, l2))
 
-def Sp.rule_reduce_is_eval_steps(ds, fuel, t):
-  +ds = ds
-  +fuel = fuel
-  +t = t
+def RP.rule_reduce_is_eval_steps(
+  +ds: List<&2, Bk.Def>, +fuel: U32, +t: Bk.Term
+) -> Sigma<Nat, k =>
+  Sigma<{Nat.is_le(k, U32.to_nat(fuel)) == True{} : Bool},
+    _ => {El.Eval.steps(k, ds, t) == Some{Rl.Rule.state(Rl.Rule.reduce(fuel, t))} : Maybe<Bk.Term>}>>:
   %Equal.sym(Inc.FuelResult<Bk.Term>,
     Inc.Fuel.advance(~Bk.Term, ~Rl.Rule.step, fuel, t),
     IncP.Fuel.iter(~Bk.Term, ~Rl.Rule.step, U32.to_nat(fuel), Inc.FuelResult{t, Inc.FuelStatus.out_of_fuel{}, fuel}),
