@@ -145,3 +145,27 @@ Measured via `src/Backend/bench.ts` on **Bun 1.5.0 (JSC)** and **Node v24.20.0 (
 - **Step 8:** Checker + 5-domain refuter–synthesizer under `parable`'s Solver Contract (`src/solver_contract/`), wired directly into the live multi-agent session server, feeding typed facts to Slice C2's fast path, and bidirectionally coupled with the pluggable Bend2-compiled type-aware linter & formatter loop (lint rules query checked types/refuter and feed forbidden-construction constraints back into synthesis).
 - **Step 9:** Custom-syntax incremental frontend (`parse_opt_fuel` for lowering/decision trees), plugging straight into the `DefDelta` boundary.
 - **Step 10:** Composite native + GPU target (e.g., `Native C + WGSL/SPIR-V/PTX`) via the `CompiledUnit` + `Offload` seam.
+
+---
+
+## Desired Custom Syntax (Step 9)
+
+Baseline rule: **assume current Bend2 syntax unless stated differently below.** All custom syntax features desugar cleanly to the proven Core (`DefDelta` + `Step = Halt | Do` + `OriginId` side-table) with zero changes to `bendtt.lean`.
+
+1. **URI/URL Paths as Fallible Bidirectional Streams (Universal Security + Mandatory Aliases):**
+   - Every import path is a typed URL/URI stream (`file://...`, `https://...`, `ws://...`, `std://...`, etc.), never a bare string.
+   - **Mandatory aliases for everyone:** every import MUST bind an explicit alias (`import std://base as Base`, `import file://./math.bend as M`, `import ws://hub/shared as Hub`) — no implicit global imports, including the standard library.
+   - **Bidirectional live modules:** an imported module stream (local file, web resource, or WebSocket peer) can push live `DefDelta` updates into the importer session and vice-versa. Inside the pure core, each stream tick lands as an immutable content-hashed revision so proofs, caching, and replay stay 100% deterministic.
+   - **Fallible by default:** paths point to external resources that may be unreachable, unauthorized, or version-mismatched; resolution is explicitly fallible (returns structured error/capability state rather than crashing the compiler).
+   - **Universal capability security:** because all external URI streams cross the `Do` host boundary, uniform capability policies (allowlists, read/write permissions, hash/lockfile pinning) apply equally to local files, remote URLs, WebSockets, and stdlib.
+
+2. **Order-Independent Definitions:**
+   - Top-level `def`, `type`, and `law` declarations may appear in **any order** in a file or module.
+   - **Cheap lowering with zero incrementality/traceability penalty:** a linear skeleton pass extracts def names + free refs -> runs SCC topological sort (`src/Supercompiler/Scc/`) before checking/lowering.
+     - Non-cyclic defs reorder automatically to satisfy Bend2's termination order.
+     - Mutually recursive SCCs desugar into a single tagged-mode def (or emit a clear cycle diagnostic if non-terminating).
+     - Because `EngineState` keys defs by `DefId`/hash (not file position) and keeps spans in the excluded `OriginId` side-table, reordering defs in a file triggers **zero cache invalidations** and preserves exact origin traces.
+
+3. **Matching on Computed Terms (`match expr:`):**
+   - **Non-dependent code:** desugars directly to a local scrutinee binding / immediate lambda (`(scrut => match scrut: ...)(expr)`) with zero kernel changes.
+   - **Dependent proofs (`match h : expr:` / auto-generalized `.of`):** desugars into an auto-generated `.of` helper abstracting `scrut` with an equality witness `h: {expr == scrut}`, eliminating manual `.of` boilerplate while remaining 100% inside Bend2's kernel rules.
