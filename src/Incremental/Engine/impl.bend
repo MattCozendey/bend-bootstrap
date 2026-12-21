@@ -341,3 +341,112 @@ def Engine.book_defs(st: EngineState) -> List<&2, Bk.Def>:
   match st:
     case EngineState{defs, ids, _, _}:
       Engine.collect_defs.go(ids, defs)
+
+# Incremental CompiledUnit Caching (re-lowers ONLY dirty defs; reuses clean units!)
+# --------------------------------------------------------------------------------
+
+type EngineUnitsOut is Data:
+  EngineUnitsOut{
+    state: EngineState,
+    units: List<&2, BkEnd.CompiledUnit>,
+    recompiled: U32,
+    reused: U32
+  }
+
+def Engine.relower_def(
+  c: CachedDef,
+  sigs: List<&2, Lw.DefSig>,
+  labs: List<&2, Lw.NameEntry>
+) -> CachedDef:
+  match c:
+    case CachedDef{+id, nm, ih, +bh, Bk.Def{+k, +T, _, +o}, +os, st, sp, rs, orig, _, _}:
+      +mu = Lw.Lower.def_to_unit(sigs, labs, Bk.Def{k, T, os, o}, id, bh, id)
+      CachedDef{id, nm, ih, bh, Bk.Def{k, T, os, o}, os, st, sp, rs, orig, mu, False{}}
+
+def Engine.lower_if_dirty.clean(
+  u: Maybe<&2, BkEnd.CompiledUnit>,
+  c: CachedDef,
+  sigs: List<&2, Lw.DefSig>,
+  labs: List<&2, Lw.NameEntry>
+) -> CachedDef:
+  match u c:
+    case Some{unit} CachedDef{id, nm, ih, bh, rd, os, st, sp, rs, orig, _, _}:
+      CachedDef{id, nm, ih, bh, rd, os, st, sp, rs, orig, Some{unit}, False{}}
+    case None{} x:
+      Engine.relower_def(x, sigs, labs)
+
+def Engine.sync_unit.one(
+  c: CachedDef,
+  sigs: List<&2, Lw.DefSig>,
+  labs: List<&2, Lw.NameEntry>
+) -> CachedDef:
+  match c:
+    case CachedDef{id, nm, ih, bh, rd, os, st, sp, rs, orig, +u, False{}}:
+      Engine.lower_if_dirty.clean(u, CachedDef{id, nm, ih, bh, rd, os, st, sp, rs, orig, u, False{}}, sigs, labs)
+    case CachedDef{id, nm, ih, bh, rd, os, st, sp, rs, orig, u, True{}}:
+      Engine.relower_def(CachedDef{id, nm, ih, bh, rd, os, st, sp, rs, orig, u, True{}}, sigs, labs)
+
+def Engine.cached_unit(c: CachedDef) -> Maybe<&2, BkEnd.CompiledUnit>:
+  match c:
+    case CachedDef{_, _, _, _, _, _, _, _, _, _, u, _}:
+      u
+
+def Engine.is_clean_with_unit(c: CachedDef) -> Bool:
+  match c:
+    case CachedDef{_, _, _, _, _, _, _, _, _, _, Some{_}, False{}}:
+      True{}
+    case _:
+      False{}
+
+def Engine.cons_maybe_unit(mu: Maybe<&2, BkEnd.CompiledUnit>, us: List<&2, BkEnd.CompiledUnit>) -> List<&2, BkEnd.CompiledUnit>:
+  match mu:
+    case None{}:
+      us
+    case Some{u}:
+      Con{u, us}
+
+def Engine.sync_units.step(
+  id: U32,
+  m: Maybe<&2, CachedDef>,
+  +sigs: List<&2, Lw.DefSig>,
+  +labs: List<&2, Lw.NameEntry>,
+  acc: EngineUnitsOut
+) -> EngineUnitsOut:
+  match m acc:
+    case None{} a:
+      a
+    case Some{+c} EngineUnitsOut{EngineState{defs, ids, nid, rev}, us, +recomp, +reused}:
+      +was_clean = Engine.is_clean_with_unit(c)
+      +c2 = Engine.sync_unit.one(c, sigs, labs)
+      +defs2 = Tr.Trie.set(CachedDef, id, c2, defs)
+      +us2 = Engine.cons_maybe_unit(Engine.cached_unit(c2), us)
+      +recomp2 = Bool.pick(U32, was_clean, recomp, U32.add(recomp, 1))
+      +reused2 = Bool.pick(U32, was_clean, U32.add(reused, 1), reused)
+      EngineUnitsOut{EngineState{defs2, ids, nid, rev}, us2, recomp2, reused2}
+
+def Engine.sync_units.go(
+  ids: List<&2, U32>,
+  +sigs: List<&2, Lw.DefSig>,
+  +labs: List<&2, Lw.NameEntry>,
+  acc: EngineUnitsOut
+) -> EngineUnitsOut:
+  match ids:
+    case Nil{}:
+      acc
+    case Con{+id, rest}:
+      match acc:
+        case EngineUnitsOut{EngineState{+defs, all_ids, nid, rev}, us, rc, ru}:
+          +m = Tr.Trie.get(CachedDef, id, defs)
+          Engine.sync_units.go(rest, sigs, labs,
+            Engine.sync_units.step(id, m, sigs, labs,
+              EngineUnitsOut{EngineState{defs, all_ids, nid, rev}, us, rc, ru}))
+
+# Incrementally sync all per-def CompiledUnits: dirty defs lower via Backend.Lower;
+# clean defs reuse their cached CompiledUnit with zero lowering work!
+def Engine.sync_units(+st: EngineState) -> EngineUnitsOut:
+  match st:
+    case EngineState{defs, +ids, nid, rev}:
+      +ds = Engine.collect_defs.go(ids, defs)
+      +sigs = Lw.Lower.collect_sigs(ds)
+      +labs = Lw.Lower.build_labs(ds)
+      Engine.sync_units.go(ids, sigs, labs, EngineUnitsOut{EngineState{defs, ids, nid, rev}, [], 0, 0})

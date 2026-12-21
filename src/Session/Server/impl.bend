@@ -44,12 +44,14 @@ type ServerCmd is Data:
   ServerCmd.refine{agent_id: U32, def_id: U32, extra_fuel: U32}
   ServerCmd.trace_def{agent_id: U32, def_id: U32, fuel: U32}
   ServerCmd.compile{agent_id: U32, opt_fuel: U32}
+  ServerCmd.sync_units{agent_id: U32}
   ServerCmd.profile_dump{agent_id: U32}
   ServerCmd.halt{agent_id: U32}
 
 type ServerReply is Data:
   ServerReply.ack{revision: U32}
   ServerReply.wasm{bytes: List<&2, Word(8n)>}
+  ServerReply.sync{recompiled: U32, reused: U32}
   ServerReply.trace{events: List<&2, Opt.RewriteEvent>}
   ServerReply.profile{spans: List<&2, ProfileSpan>}
   ServerReply.err{code: U32}
@@ -135,6 +137,16 @@ def Server.compile.routed(
     case BkEnd.Router.Route.fallback{}:
       Server.record(eng, spans, next_span, aid, 0, fuel, ServerReply.ack{Server.revision(eng)})
 
+def Server.sync_units.of(
+  spans: List<&2, ProfileSpan>,
+  next_span: U32,
+  aid: U32,
+  out: Eng.EngineUnitsOut
+) -> ServerTurn:
+  match out:
+    case Eng.EngineUnitsOut{eng2, _, +rc, ru}:
+      Server.record(eng2, spans, next_span, aid, 0, rc, ServerReply.sync{rc, ru})
+
 # Execute one multi-agent command turn against the shared persistent ServerState
 def Server.step(st: ServerState, cmd: ServerCmd) -> ServerTurn:
   match st cmd:
@@ -152,6 +164,8 @@ def Server.step(st: ServerState, cmd: ServerCmd) -> ServerTurn:
     case ServerState{+eng, spans, next_span} ServerCmd.compile{aid, +fuel}:
       +ds = Opt.Opt.book_defs(fuel, Eng.Engine.book_defs(eng))
       Server.compile.routed(Rt.Router.decide(ds), eng, spans, next_span, aid, fuel)
+    case ServerState{eng, spans, next_span} ServerCmd.sync_units{aid}:
+      Server.sync_units.of(spans, next_span, aid, Eng.Engine.sync_units(eng))
     case ServerState{eng, +spans, next_span} ServerCmd.profile_dump{aid}:
       Server.record(eng, spans, next_span, aid, 0, 1, ServerReply.profile{spans})
     case ServerState{eng, _, _} ServerCmd.halt{_}:
