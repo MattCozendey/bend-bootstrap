@@ -93,12 +93,24 @@ def SP.opt_reduce_guarded_sound(
   SP.opt_reduce_guarded_sound_unpack(ds, t, Opt.Opt.reduce_guarded(fuel, t), k2, v, h2,
     Sp.opt_reduce_guarded_is_eval_steps(ds, fuel, t))
 
-# Opt.reduce_leaf preserves both Eval.steps and Term.size
+def SP.opt_reduce_leaf_if_steps(
+  +ds: List<&2, Bk.Def>,
+  +fuel: U32,
+  +t: Bk.Term,
+  plain: Bool
+) -> Sigma<Nat, k => {El.Eval.steps(k, ds, t) == Some{Opt.Opt.reduce_leaf.if(plain, fuel, t)} : Maybe<Bk.Term>}>:
+  match plain:
+    case False{}:
+      Tuple{0n, {==}}
+    case True{}:
+      +cand = Opt.Opt.reduce_guarded(fuel, t)
+      SP.pick_steps(ds, t, cand, Opt.Opt.is_plain_leaf(cand),
+        Sp.opt_reduce_guarded_is_eval_steps(ds, fuel, t))
+
+# Opt.reduce_leaf preserves both Eval.steps and plain-leaf classification
 def SP.opt_reduce_leaf_is_eval_steps(
   +ds: List<&2, Bk.Def>,
   +fuel: U32,
   +t: Bk.Term
 ) -> Sigma<Nat, k => {El.Eval.steps(k, ds, t) == Some{Opt.Opt.reduce_leaf(fuel, t)} : Maybe<Bk.Term>}>:
-  +cand = Opt.Opt.reduce_guarded(fuel, t)
-  SP.pick_steps(ds, t, cand, Opt.Opt.bool_eq(El.Term.takes(cand), El.Term.takes(t)),
-    Sp.opt_reduce_guarded_is_eval_steps(ds, fuel, t))
+  SP.opt_reduce_leaf_if_steps(ds, fuel, t, Opt.Opt.is_plain_leaf(t))

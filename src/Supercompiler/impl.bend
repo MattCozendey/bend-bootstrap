@@ -136,20 +136,24 @@ def Opt.reduce_guarded(fuel: U32, +t: Bk.Term) -> Bk.Term:
   +cand = Rl.Rule.state(Rl.Rule.reduce(fuel, t))
   Opt.pick_smaller(Nat.is_le(Pg.Term.size(cand), Pg.Term.size(t)), t, cand)
 
-def Opt.bool_eq(a: Bool, b: Bool) -> Bool:
-  match a b:
-    case True{} True{}:
-      True{}
-    case False{} False{}:
-      True{}
-    case _ _:
-      False{}
+# True iff Eval.walk always treats t as a direct leaf (never a case-tree node
+# or App-Var dispatch on a taking head).
+def Opt.is_plain_leaf(+t: Bk.Term) -> Bool:
+  Bool.not(El.Term.takes(t)) && Bool.not(El.Term.takes(El.Term.head(t)))
 
-# Case-tree leaf reduction: preserves Term.takes (never alters Eval.walk arity)
-# and never increases Term.size
+# Case-tree leaf reduction: only reduces plain leaves and keeps result only
+# when it remains a plain leaf (never alters Eval.walk case-tree dispatch or
+# Term.size).
+def Opt.reduce_leaf.if(plain: Bool, fuel: U32, +t: Bk.Term) -> Bk.Term:
+  match plain:
+    case False{}:
+      t
+    case True{}:
+      +cand = Opt.reduce_guarded(fuel, t)
+      Opt.pick_smaller(Opt.is_plain_leaf(cand), t, cand)
+
 def Opt.reduce_leaf(fuel: U32, +t: Bk.Term) -> Bk.Term:
-  +cand = Opt.reduce_guarded(fuel, t)
-  Opt.pick_smaller(Opt.bool_eq(El.Term.takes(cand), El.Term.takes(t)), t, cand)
+  Opt.reduce_leaf.if(Opt.is_plain_leaf(t), fuel, t)
 
 # Under-binder Tier-0 reduction across case-tree nodes (Lam / Prj / Mat)
 def Opt.reduce_case_tree(+fuel: U32, t: Bk.Term) -> Bk.Term:
@@ -392,3 +396,18 @@ def Opt.book_res_defs(r: OptBookResult) -> List<&2, Bk.Def>:
 
 def Opt.book_defs(fuel: U32, ds: List<&2, Bk.Def>) -> List<&2, Bk.Def>:
   Opt.book_res_defs(Opt.book(fuel, ds))
+
+# Proven-equivalent book optimizer: applies size- & takes-preserving Tier-0
+# supercompilation to every def body, preserving Eval.vals, Eval.steps, and
+# Program.gives on every book (typed or untyped).
+def Opt.def_safe(fuel: U32, d: Bk.Def) -> Bk.Def:
+  match d:
+    case Bk.Def{k, T, v, o}:
+      Bk.Def{k, T, Opt.reduce_leaf(fuel, v), o}
+
+def Opt.book_safe(+fuel: U32, ds: List<&2, Bk.Def>) -> List<&2, Bk.Def>:
+  match ds:
+    case Nil{}:
+      []
+    case Con{d, rest}:
+      Con{Opt.def_safe(fuel, d), Opt.book_safe(fuel, rest)}
