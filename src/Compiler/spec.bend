@@ -30,41 +30,43 @@ law no_wrong_result:
 # program gives it, runs out of memory or of call stack, or the engine
 # refuses its module, on an engine of m pages, in one fuel f for all the
 # engine's other choices: its answers gs to grows, whether it accepts the
-# module (a), and its answers cs to calls; so on each engine, also one whose
-# answers never end (Wasm.Engine)
+# module (a), its answers cs to calls, and its bits x; so on each engine,
+# also one whose answers never end (Wasm.Engine)
 law no_other_failure:
   for +p: List<&2, Word(8n)>
   for +i: List<&2, Word(8n)>
   for +n: Nat
   for +o: List<&2, Word(8n)>
-  for +m: U32
+  for +m: Word(64n)
   for e: {Pg.Program.gives(p, i, n) == Some{o} : Maybe<&2, List<&2, Word(8n)>>}
   exs f: Nat
   for +gs: List<&2, Bool>
   for +a: Bool
   for +cs: List<&2, Nat>
-  {Wa.Wasm.run(f, C.Compiler.compile(p), i, Wa.Wasm.Engine{m, gs, a, cs}) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome} |
-    {Wa.Wasm.run(f, C.Compiler.compile(p), i, Wa.Wasm.Engine{m, gs, a, cs}) == Wa.Wasm.Outcome.out_of_memory{} : Wa.Wasm.Outcome} |
-    {Wa.Wasm.run(f, C.Compiler.compile(p), i, Wa.Wasm.Engine{m, gs, a, cs}) == Wa.Wasm.Outcome.out_of_stack{} : Wa.Wasm.Outcome} |
-    {Wa.Wasm.run(f, C.Compiler.compile(p), i, Wa.Wasm.Engine{m, gs, a, cs}) == Wa.Wasm.Outcome.refused{} : Wa.Wasm.Outcome}
+  for +x: List<&2, Bool>
+  {Wa.Wasm.run(f, C.Compiler.compile(p), i, Wa.Wasm.Engine{m, gs, a, cs, x}) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome} |
+    {Wa.Wasm.run(f, C.Compiler.compile(p), i, Wa.Wasm.Engine{m, gs, a, cs, x}) == Wa.Wasm.Outcome.out_of_memory{} : Wa.Wasm.Outcome} |
+    {Wa.Wasm.run(f, C.Compiler.compile(p), i, Wa.Wasm.Engine{m, gs, a, cs, x}) == Wa.Wasm.Outcome.out_of_stack{} : Wa.Wasm.Outcome} |
+    {Wa.Wasm.run(f, C.Compiler.compile(p), i, Wa.Wasm.Engine{m, gs, a, cs, x}) == Wa.Wasm.Outcome.refused{} : Wa.Wasm.Outcome}
 
 # LAW (README 2.5), enough memory: with the memory that
 # Program.need asks, on an engine that grants each grow within m pages,
 # accepts the module, and holds Program.frames frames at each call
 # (Wasm.holds), the compiled program gives the result that Eval gives, in
-# one fuel f for all such answers cs to calls
+# one fuel f for all such answers cs to calls and bits x
 law enough_memory:
   for +p: List<&2, Word(8n)>
   for +i: List<&2, Word(8n)>
   for +n: Nat
   for +o: List<&2, Word(8n)>
-  for +m: U32
+  for +m: Word(64n)
   for e: {Pg.Program.gives(p, i, n) == Some{o} : Maybe<&2, List<&2, Word(8n)>>}
   for big: {Nat.is_le(Pg.Program.need(p, i, n), Pg.Program.memory(m)) == True{} : Bool}
   exs f: Nat
   for +cs: List<&2, Nat>
   for deep: {Wa.Wasm.holds(cs, Pg.Program.frames()) == True{} : Bool}
-  {Wa.Wasm.run(f, C.Compiler.compile(p), i, Wa.Wasm.Engine{m, [], True{}, cs}) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome}
+  for +x: List<&2, Bool>
+  {Wa.Wasm.run(f, C.Compiler.compile(p), i, Wa.Wasm.Engine{m, [], True{}, cs, x}) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome}
 
 # LAW (README 2.5), in the subset: the compiled program, on every
 # input and engine, is never outside the part of WASM that Wasm.run covers

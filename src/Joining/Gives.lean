@@ -14,7 +14,7 @@ import Program.Generated.Program
 -- start and unbytes.
 
 open Quan Term
-open EvalVersion (wc cmpForm value_cmp word_cmp fromLit)
+open EvalVersion (fromLit)
 
 set_option linter.unusedSimpArgs false
 set_option maxRecDepth 20000
@@ -234,28 +234,5 @@ theorem start_run (h : Holds B) : Runs B (App Q1 (Ref "Program.start") (bytes i)
   refine Kit.call (xs := [(Q1, _)]) hk (.cons (fun _ => value_bytes) .nil) ?_
     (ctor3 vq1 (ctor1 (names_run h).2.2.2.2.2.2.2) (bytes_run h))
   walks «programVersion.Program.start»
-
--- Comparisons
--- -----------
-
--- Word.cmp compares the words as numbers modulo 2 ^ n
-theorem wc_compare : wc n v w = compare (v % 2 ^ n) (w % 2 ^ n) := by
-  induction n generalizing v w with
-  | zero => simp [wc, Nat.mod_one]
-  | succ n ih =>
-    have ev : v % 2 ^ (n + 1) = v % 2 + 2 * (v / 2 % 2 ^ n) := by rw [Nat.pow_succ', Nat.mod_mul]
-    have ew : w % 2 ^ (n + 1) = w % 2 + 2 * (w / 2 % 2 ^ n) := by rw [Nat.pow_succ', Nat.mod_mul]
-    rw [ev, ew]
-    simp only [wc, ih]
-    have h2v : v % 2 < 2 := Nat.mod_lt _ (by omega)
-    have h2w : w % 2 < 2 := Nat.mod_lt _ (by omega)
-    cases hc : compare (v / 2 % 2 ^ n) (w / 2 % 2 ^ n)
-    · rw [Nat.compare_eq_lt] at hc; exact (Nat.compare_eq_lt.2 (by omega)).symm
-    · rw [Nat.compare_eq_eq] at hc
-      cases hd : compare (v % 2) (w % 2)
-      · rw [Nat.compare_eq_lt] at hd; exact (Nat.compare_eq_lt.2 (by omega)).symm
-      · rw [Nat.compare_eq_eq] at hd; exact (Nat.compare_eq_eq.2 (by omega)).symm
-      · rw [Nat.compare_eq_gt] at hd; exact (Nat.compare_eq_gt.2 (by omega)).symm
-    · rw [Nat.compare_eq_gt] at hc; exact (Nat.compare_eq_gt.2 (by omega)).symm
 
 end Gives

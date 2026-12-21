@@ -7,7 +7,7 @@
 # (pr.go), for any module types ts and functions fns.
 
 import Base
-import ../../Wasm/impl.bend as Wa
+import ../../Wasm/i32/impl.bend as Wa
 import ./impl.bend as Cr
 import ../need_big.bend as N
 import ./module_round_trip.bend as M

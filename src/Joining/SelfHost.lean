@@ -12,7 +12,7 @@ import Book.Prune
 
 open Quan Term
 
-variable {B bk : Book} {wc w : List UInt8} {fuel fuel' k f n : Nat} {m : UInt32} {e : Engine} {i : List UInt8}
+variable {B bk : Book} {wc w : List UInt8} {fuel fuel' k f n : Nat} {m : UInt64} {e : Engine} {i : List UInt8}
 
 -- a module that wc writes for bk is the one that our compiler writes for bk
 theorem self_host (hc : Book.check B = .ok ()) (hB : Trusted.missing B = [])
@@ -28,8 +28,8 @@ theorem self_host (hc : Book.check B = .ok ()) (hB : Trusted.missing B = [])
 theorem self_host_complete (hc : Book.check B = .ok ()) (hB : Trusted.missing B = [])
     (hs : interp B fuel (write (prune B)) = some (wc, k))
     (hw : interp B fuel' (write bk) = some (w, n)) :
-    ∃ f, ∀ gs a cs, ∃ r ∈ [resultOf w, outOfMemory, outOfStack, refused],
-      Runs B (wasmRun f wc (write bk) ⟨m, gs, a, cs⟩) r :=
+    ∃ f, ∀ gs a cs x, ∃ r ∈ [resultOf w, outOfMemory, outOfStack, refused],
+      Runs B (wasmRun f wc (write bk) ⟨m, gs, a, cs, x⟩) r :=
   no_other_failure hc (.of_missing hB) hs (prune_gives.2 (interp_iff.1 hw).1)
 
 -- with the memory of README 3.1, on an engine that holds frames
@@ -38,7 +38,7 @@ theorem self_host_memory (hc : Book.check B = .ok ()) (hB : Trusted.missing B = 
     (hs : interp B fuel (write (prune B)) = some (wc, k))
     (hw : interp B fuel' (write bk) = some (w, n))
     (hm : need (prune B) (write bk) n ≤ memory m) :
-    ∃ f, ∀ cs, (∀ c ∈ cs, frames ≤ c) → Runs B (wasmRun f wc (write bk) ⟨m, [], true, cs⟩) (resultOf w) :=
+    ∃ f, ∀ cs, (∀ c ∈ cs, frames ≤ c) → ∀ x, Runs B (wasmRun f wc (write bk) ⟨m, [], true, cs, x⟩) (resultOf w) :=
   enough_memory hc (.of_missing hB) hs (prune_gives.2 (interp_iff.1 hw).1) hm
 
 -- wc is never outside the subset
@@ -54,10 +54,10 @@ theorem trusted_binary (hc : Book.check B = .ok ()) (hB : Trusted.missing B = []
     (hs : interp B fuel (write (prune B)) = some (wc, k))
     (hw : Runs B (wasmRun f wc (write (prune bk)) e) (resultOf w)) :
     (∀ f' e' o, Runs B (wasmRun f' w i e') (resultOf o) → ∃ n, Gives bk i o n) ∧
-    (∀ o n m', Gives bk i o n → ∃ f', ∀ gs a cs, ∃ r ∈ [resultOf o, outOfMemory, outOfStack, refused],
-      Runs B (wasmRun f' w i ⟨m', gs, a, cs⟩) r) ∧
+    (∀ o n m', Gives bk i o n → ∃ f', ∀ gs a cs x, ∃ r ∈ [resultOf o, outOfMemory, outOfStack, refused],
+      Runs B (wasmRun f' w i ⟨m', gs, a, cs, x⟩) r) ∧
     (∀ o n m', Gives bk i o n → need (prune bk) i n ≤ memory m' →
-      ∃ f', ∀ cs, (∀ c ∈ cs, frames ≤ c) → Runs B (wasmRun f' w i ⟨m', [], true, cs⟩) (resultOf o)) ∧
+      ∃ f', ∀ cs, (∀ c ∈ cs, frames ≤ c) → ∀ x, Runs B (wasmRun f' w i ⟨m', [], true, cs, x⟩) (resultOf o)) ∧
     (∀ f' e', ¬ Runs B (wasmRun f' w i e') unsupported) := by
   obtain ⟨n, hn⟩ := self_host hc hB hs hw
   have hB := Trusted.of_missing hB

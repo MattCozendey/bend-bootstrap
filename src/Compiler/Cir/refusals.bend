@@ -8,7 +8,7 @@
 # grants.bend, by the erasure of the engine's answers to calls.
 
 import Base
-import ../../Wasm/impl.bend as Wa
+import ../../Wasm/i32/impl.bend as Wa
 import ./grants.bend as Gr
 
 # Relations

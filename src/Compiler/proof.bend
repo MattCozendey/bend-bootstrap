@@ -20,7 +20,10 @@
 import Base
 import ../Book/impl.bend as Bk
 import ../Eval/impl.bend as El
-import ../Wasm/impl.bend as Wa
+import ../Wasm/i32/impl.bend as Wa
+import ../Wasm/impl.bend as Wn
+import ../Wasm/spec.bend as WS
+import ../Wasm/proofs/simulation.bend as WSP
 import ./Cir/grants.bend as Gr
 import ./Cir/refusals.bend as Rf
 import ./Cir/frames.bend as FR
@@ -39,6 +42,8 @@ import ./Cir/halt.bend as H
 import ./Cir/runs_as_cir.bend as R
 import ./Codegen/runs_as_eval.bend as CgR
 import ./Machine/moves/round.bend as Round
+import ./Cir/module_round_trip.bend as MO
+import ./Cir/simulation_run_start.bend as SRS
 
 # the image of a book of fewer than 2^26 bytes has fewer than 2^26 cells
 def img.small(
@@ -53,7 +58,7 @@ def need.big(
   +p: List<&2, Word(8n)>, +ds: List<&2, Bk.Def>, +i: List<&2, Word(8n)>, +n: Nat, +m: U32,
   rd: {Bk.Book.read(p) == Some{ds} : Maybe<List<&2, Bk.Def>>},
   small: {Mc.Img.small(p, 0) == False{} : Bool},
-  big: {Nat.is_le(Pg.Program.need(p, i, n), Pg.Program.memory(m)) == True{} : Bool}
+  big: {Nat.is_le(Pg.Program.need(p, i, n), Pg.Program.memory32(m)) == True{} : Bool}
 ) -> Empty:
   PN.need.big.proof(p, ds, i, n, m, rd, small, big)
 
@@ -189,7 +194,7 @@ def cg.memory(
   rd: {Bk.Book.read(p) == Some{ds} : Maybe<List<&2, Bk.Def>>},
   small: {Mc.Img.small(p, 0) == True{} : Bool},
   e: {Pg.Program.result(ds, El.Eval.steps(k, ds, Pg.Program.start(i))) == Some{o} : Maybe<&2, List<&2, Word(8n)>>},
-  big: {Nat.is_le(Pg.Program.need(p, i, k), Pg.Program.memory(m)) == True{} : Bool}
+  big: {Nat.is_le(Pg.Program.need(p, i, k), Pg.Program.memory32(m)) == True{} : Bool}
 ) -> &n:Nat -> {R.cg.result(n, Cg.Cg.compile(ds), i, m) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome}:
   CgR.cg.eq.bang(Maybe<List<&2, Bk.Def>>, Bk.Book.read(p), Some{ds},
     &n:Nat -> {R.cg.result(n, Cg.Cg.compile(ds), i, m) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome}, rd)(+rd2 =>
@@ -197,7 +202,7 @@ def cg.memory(
       &n:Nat -> {R.cg.result(n, Cg.Cg.compile(ds), i, m) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome}, small)(+sm2 =>
       CgR.cg.eq.bang(Maybe<&2, List<&2, Word(8n)>>, Pg.Program.result(ds, El.Eval.steps(k, ds, Pg.Program.start(i))), Some{o},
         &n:Nat -> {R.cg.result(n, Cg.Cg.compile(ds), i, m) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome}, e)(+e2 =>
-        CgR.cg.eq.bang(Bool, Nat.is_le(Pg.Program.need(p, i, k), Pg.Program.memory(m)), True{},
+        CgR.cg.eq.bang(Bool, Nat.is_le(Pg.Program.need(p, i, k), Pg.Program.memory32(m)), True{},
           &n:Nat -> {R.cg.result(n, Cg.Cg.compile(ds), i, m) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome}, big)(+big2 =>
           cg.memory.rw(ds, i, m, o, CgR.cg.memory.proof(p, ds, i, m, k, o, rd2, sm2, e2, big2))))))
 
@@ -354,9 +359,6 @@ def nwr.any(+f: Nat, +p: List<&2, Word(8n)>, +i: List<&2, Word(8n)>, eng: Wa.Was
           Gr.Wasm.run(f, C.Compiler.compile(p), i, Gr.Wasm.Engine{m, gs}), o,
           Rf.run.refusals(f, C.Compiler.compile(p), i, m, gs, a, cs), e))
 
-def S.no_wrong_result(f, p, i, eng, o, e):
-  nwr.any(f, p, i, eng, o)(e)
-
 # Some and None differ: a motive that is Empty at None
 def maybe.none(x: Maybe<&2, List<&2, Word(8n)>>) -> Type:
   match x:
@@ -464,7 +466,14 @@ def nof.any(+p: List<&2, Word(8n)>, +i: List<&2, Word(8n)>, +m: U32, +o: List<&2
     Gr.Wasm.run(f, C.Compiler.compile(p), i, Gr.Wasm.Engine{m, gs}), o,
     Rf.run.refusals(f, C.Compiler.compile(p), i, m, gs, a, cs), q(gs)))
 
-def S.no_other_failure(p, i, n, o, m, e):
+# no_other_failure, of the old model
+def old.no_other_failure(+p: List<&2, Word(8n)>, +i: List<&2, Word(8n)>, +n: Nat, +o: List<&2, Word(8n)>, +m: U32,
+  e: {Pg.Program.gives(p, i, n) == Some{o} : Maybe<&2, List<&2, Word(8n)>>}) ->
+  &f:Nat -> @+gs:List<&2, Bool> -> @+a:Bool -> @+cs:List<&2, Nat> ->
+    Or({Wa.Wasm.run(f, C.Compiler.compile(p), i, Wa.Wasm.Engine{m, gs, a, cs}) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome},
+    Or({Wa.Wasm.run(f, C.Compiler.compile(p), i, Wa.Wasm.Engine{m, gs, a, cs}) == Wa.Wasm.Outcome.out_of_memory{} : Wa.Wasm.Outcome},
+    Or({Wa.Wasm.run(f, C.Compiler.compile(p), i, Wa.Wasm.Engine{m, gs, a, cs}) == Wa.Wasm.Outcome.out_of_stack{} : Wa.Wasm.Outcome},
+      {Wa.Wasm.run(f, C.Compiler.compile(p), i, Wa.Wasm.Engine{m, gs, a, cs}) == Wa.Wasm.Outcome.refused{} : Wa.Wasm.Outcome}))):
   nof.any(p, i, m, o, nof.of(p, i, n, o, m, Mc.Img.small(p, 0), Bk.Book.read(p))({==}, {==}, e))
 
 # enough_memory: a book of 2^26 bytes or more that Book.read reads asks more
@@ -487,7 +496,7 @@ def em.of(+p: List<&2, Word(8n)>, +i: List<&2, Word(8n)>, +n: Nat, +o: List<&2, 
   r: Maybe<List<&2, Bk.Def>>) ->
   {Mc.Img.small(p, 0) == small : Bool} -> {Bk.Book.read(p) == r : Maybe<List<&2, Bk.Def>>} ->
   {Pg.Program.gives.of(r, i, n) == Some{o} : Maybe<&2, List<&2, Word(8n)>>} ->
-  {Nat.is_le(Pg.Program.need(p, i, n), Pg.Program.memory(m)) == True{} : Bool} ->
+  {Nat.is_le(Pg.Program.need(p, i, n), Pg.Program.memory32(m)) == True{} : Bool} ->
   &f:Nat -> {Gr.Wasm.run(f, C.Compiler.compile.of(small, r), i, Gr.Wasm.Engine{m, []}) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome}:
   match small r:
     case False{} None{}:
@@ -540,7 +549,7 @@ def em2.of(+p: List<&2, Word(8n)>, +i: List<&2, Word(8n)>, +n: Nat, +o: List<&2,
   r: Maybe<List<&2, Bk.Def>>) ->
   {Mc.Img.small(p, 0) == small : Bool} -> {Bk.Book.read(p) == r : Maybe<List<&2, Bk.Def>>} ->
   {Pg.Program.gives.of(r, i, n) == Some{o} : Maybe<&2, List<&2, Word(8n)>>} ->
-  {Nat.is_le(Pg.Program.need(p, i, n), Pg.Program.memory(m)) == True{} : Bool} ->
+  {Nat.is_le(Pg.Program.need(p, i, n), Pg.Program.memory32(m)) == True{} : Bool} ->
   &f:Nat -> @+cs:List<&2, Nat> -> {Wa.Wasm.holds(cs, Pg.Program.frames()) == True{} : Bool} -> {Wa.Wasm.run(f, C.Compiler.compile.of(small, r), i, Wa.Wasm.Engine{m, [], True{}, cs}) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome}:
   match small r:
     case False{} None{}:
@@ -553,7 +562,12 @@ def em2.of(+p: List<&2, Word(8n)>, +i: List<&2, Word(8n)>, +n: Nat, +o: List<&2,
       +es => +er => e => big => em2.cg(p, ds, i, m, o, er, es,
         em.of(p, i, n, o, m, True{}, Some{ds})(es, er, e, big))
 
-def S.enough_memory(p, i, n, o, m, e, big):
+# enough_memory, of the old model
+def old.enough_memory(+p: List<&2, Word(8n)>, +i: List<&2, Word(8n)>, +n: Nat, +o: List<&2, Word(8n)>, +m: U32,
+  e: {Pg.Program.gives(p, i, n) == Some{o} : Maybe<&2, List<&2, Word(8n)>>},
+  big: {Nat.is_le(Pg.Program.need(p, i, n), Pg.Program.memory32(m)) == True{} : Bool}) ->
+  &f:Nat -> @+cs:List<&2, Nat> -> {Wa.Wasm.holds(cs, Pg.Program.frames()) == True{} : Bool} ->
+    {Wa.Wasm.run(f, C.Compiler.compile(p), i, Wa.Wasm.Engine{m, [], True{}, cs}) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome}:
   em2.of(p, i, n, o, m, Mc.Img.small(p, 0), Bk.Book.read(p))({==}, {==}, e, big)
 
 # in_subset, by the cases of Compiler.compile: a module that halts at once is
@@ -590,5 +604,235 @@ def is.any(+f: Nat, +p: List<&2, Word(8n)>, +i: List<&2, Word(8n)>, eng: Wa.Wasm
           Gr.Wasm.run(f, C.Compiler.compile(p), i, Gr.Wasm.Engine{m, gs}),
           Rf.run.refusals(f, C.Compiler.compile(p), i, m, gs, a, cs), e))
 
+# The laws of the model
+# ---------------------
+#
+# The model gives, on every module that the old model runs, the old outcome on
+# the old engine of the same choices (Wasm/spec.bend: simulation); the
+# compiled module is one of them (in_subset of the old model). So each law
+# of the old model above gives the law of the model.
+
+# the old outcome of an outcome: Sim.outcome undone
+def outcome.down(o: Wn.Wasm.Outcome) -> Wa.Wasm.Outcome:
+  match o:
+    case Wn.Wasm.Outcome.result{bs}:
+      Wa.Wasm.Outcome.result{bs}
+    case Wn.Wasm.Outcome.out_of_memory{}:
+      Wa.Wasm.Outcome.out_of_memory{}
+    case Wn.Wasm.Outcome.out_of_stack{}:
+      Wa.Wasm.Outcome.out_of_stack{}
+    case Wn.Wasm.Outcome.refused{}:
+      Wa.Wasm.Outcome.refused{}
+    case Wn.Wasm.Outcome.no_result{}:
+      Wa.Wasm.Outcome.no_result{}
+    case Wn.Wasm.Outcome.unsupported{}:
+      Wa.Wasm.Outcome.unsupported{}
+    case Wn.Wasm.Outcome.trap{}:
+      Wa.Wasm.Outcome.trap{}
+    case Wn.Wasm.Outcome.not_done{}:
+      Wa.Wasm.Outcome.not_done{}
+
+# Sim.outcome loses nothing
+def outcome.down.up(x: Wa.Wasm.Outcome) -> {x == outcome.down(WS.Sim.outcome(x)) : Wa.Wasm.Outcome}:
+  match x:
+    case Wa.Wasm.Outcome.result{bytes}:
+      {==}
+    case Wa.Wasm.Outcome.out_of_memory{}:
+      {==}
+    case Wa.Wasm.Outcome.out_of_stack{}:
+      {==}
+    case Wa.Wasm.Outcome.refused{}:
+      {==}
+    case Wa.Wasm.Outcome.no_result{}:
+      {==}
+    case Wa.Wasm.Outcome.unsupported{}:
+      {==}
+    case Wa.Wasm.Outcome.trap{}:
+      {==}
+    case Wa.Wasm.Outcome.not_done{}:
+      {==}
+
+# the run of the model, of the old run on an old engine d of its choices
+def sim.up(+f: Nat, +w: List<&2, Word(8n)>, +i: List<&2, Word(8n)>, +e: Wn.Wasm.Engine, +d: Wa.Wasm.Engine,
+  +x: Wa.Wasm.Outcome, +y: Wn.Wasm.Outcome,
+  +ed: {WS.Sim.engine(e) == d : Wa.Wasm.Engine},
+  ok: {Wa.Wasm.run(f, w, i, d) != Wa.Wasm.Outcome.unsupported{} : Wa.Wasm.Outcome},
+  h: {Wa.Wasm.run(f, w, i, d) == x : Wa.Wasm.Outcome},
+  ey: {WS.Sim.outcome(x) == y : Wn.Wasm.Outcome}) ->
+  {Wn.Wasm.run(f, w, i, e) == y : Wn.Wasm.Outcome}:
+  %ey : {Wn.Wasm.run(f, w, i, e) == _ : Wn.Wasm.Outcome}
+  %h : {Wn.Wasm.run(f, w, i, e) == WS.Sim.outcome(_) : Wn.Wasm.Outcome}
+  %ed : {Wn.Wasm.run(f, w, i, e) == WS.Sim.outcome(Wa.Wasm.run(f, w, i, _)) : Wn.Wasm.Outcome}
+  WS.simulation(f, w, i, e,
+    (%Equal.sym(Wa.Wasm.Engine, WS.Sim.engine(e), d, ed) : {Wa.Wasm.run(f, w, i, _) != Wa.Wasm.Outcome.unsupported{} : Wa.Wasm.Outcome}; ok))
+
+# the old run, of the run of the model
+def sim.down(+f: Nat, +w: List<&2, Word(8n)>, +i: List<&2, Word(8n)>, +e: Wn.Wasm.Engine,
+  +y: Wn.Wasm.Outcome, +x: Wa.Wasm.Outcome,
+  ok: {Wa.Wasm.run(f, w, i, WS.Sim.engine(e)) != Wa.Wasm.Outcome.unsupported{} : Wa.Wasm.Outcome},
+  h: {Wn.Wasm.run(f, w, i, e) == y : Wn.Wasm.Outcome},
+  ex: {outcome.down(y) == x : Wa.Wasm.Outcome}) ->
+  {Wa.Wasm.run(f, w, i, WS.Sim.engine(e)) == x : Wa.Wasm.Outcome}:
+  %ex : {Wa.Wasm.run(f, w, i, WS.Sim.engine(e)) == _ : Wa.Wasm.Outcome}
+  %h : {Wa.Wasm.run(f, w, i, WS.Sim.engine(e)) == outcome.down(_) : Wa.Wasm.Outcome}
+  %Equal.sym(Wn.Wasm.Outcome, Wn.Wasm.run(f, w, i, e), WS.Sim.outcome(Wa.Wasm.run(f, w, i, WS.Sim.engine(e))), WS.simulation(f, w, i, e, ok)) :
+    {Wa.Wasm.run(f, w, i, WS.Sim.engine(e)) == outcome.down(_) : Wa.Wasm.Outcome}
+  outcome.down.up(Wa.Wasm.run(f, w, i, WS.Sim.engine(e)))
+
+def S.no_wrong_result(f, p, i, eng, o, e):
+  nwr.any(f, p, i, WS.Sim.engine(eng), o)(
+    sim.down(f, C.Compiler.compile(p), i, eng, Wn.Wasm.Outcome.result{o}, Wa.Wasm.Outcome.result{o},
+      is.any(f, p, i, WS.Sim.engine(eng)), e, {==}))
+
+# the outcomes of no_other_failure, from the old run on d to the run of the
+# model on e
+def nof.up(+f: Nat, +w: List<&2, Word(8n)>, +i: List<&2, Word(8n)>, +e: Wn.Wasm.Engine, +d: Wa.Wasm.Engine,
+  +o: List<&2, Word(8n)>,
+  +ed: {WS.Sim.engine(e) == d : Wa.Wasm.Engine},
+  ok: {Wa.Wasm.run(f, w, i, d) != Wa.Wasm.Outcome.unsupported{} : Wa.Wasm.Outcome},
+  c: Or({Wa.Wasm.run(f, w, i, d) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome},
+    Or({Wa.Wasm.run(f, w, i, d) == Wa.Wasm.Outcome.out_of_memory{} : Wa.Wasm.Outcome},
+    Or({Wa.Wasm.run(f, w, i, d) == Wa.Wasm.Outcome.out_of_stack{} : Wa.Wasm.Outcome},
+      {Wa.Wasm.run(f, w, i, d) == Wa.Wasm.Outcome.refused{} : Wa.Wasm.Outcome})))) ->
+  Or({Wn.Wasm.run(f, w, i, e) == Wn.Wasm.Outcome.result{o} : Wn.Wasm.Outcome},
+    Or({Wn.Wasm.run(f, w, i, e) == Wn.Wasm.Outcome.out_of_memory{} : Wn.Wasm.Outcome},
+    Or({Wn.Wasm.run(f, w, i, e) == Wn.Wasm.Outcome.out_of_stack{} : Wn.Wasm.Outcome},
+      {Wn.Wasm.run(f, w, i, e) == Wn.Wasm.Outcome.refused{} : Wn.Wasm.Outcome}))):
+  match c:
+    case Inl{h}:
+      Inl{sim.up(f, w, i, e, d, Wa.Wasm.Outcome.result{o}, Wn.Wasm.Outcome.result{o}, ed, ok, h, {==})}
+    case Inr{Inl{h}}:
+      Inr{Inl{sim.up(f, w, i, e, d, Wa.Wasm.Outcome.out_of_memory{}, Wn.Wasm.Outcome.out_of_memory{}, ed, ok, h, {==})}}
+    case Inr{Inr{Inl{h}}}:
+      Inr{Inr{Inl{sim.up(f, w, i, e, d, Wa.Wasm.Outcome.out_of_stack{}, Wn.Wasm.Outcome.out_of_stack{}, ed, ok, h, {==})}}}
+    case Inr{Inr{Inr{h}}}:
+      Inr{Inr{Inr{sim.up(f, w, i, e, d, Wa.Wasm.Outcome.refused{}, Wn.Wasm.Outcome.refused{}, ed, ok, h, {==})}}}
+
+# no_other_failure, of the old one's on the old engine of m pages, in its fuel
+def nof.new(+p: List<&2, Word(8n)>, +i: List<&2, Word(8n)>, +o: List<&2, Word(8n)>, +m: Word(64n),
+  s: &f:Nat -> @+gs:List<&2, Bool> -> @+a:Bool -> @+cs:List<&2, Nat> ->
+    Or({Wa.Wasm.run(f, C.Compiler.compile(p), i, Wa.Wasm.Engine{WS.Sim.pages(m), gs, a, cs}) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome},
+    Or({Wa.Wasm.run(f, C.Compiler.compile(p), i, Wa.Wasm.Engine{WS.Sim.pages(m), gs, a, cs}) == Wa.Wasm.Outcome.out_of_memory{} : Wa.Wasm.Outcome},
+    Or({Wa.Wasm.run(f, C.Compiler.compile(p), i, Wa.Wasm.Engine{WS.Sim.pages(m), gs, a, cs}) == Wa.Wasm.Outcome.out_of_stack{} : Wa.Wasm.Outcome},
+      {Wa.Wasm.run(f, C.Compiler.compile(p), i, Wa.Wasm.Engine{WS.Sim.pages(m), gs, a, cs}) == Wa.Wasm.Outcome.refused{} : Wa.Wasm.Outcome})))) ->
+  &f:Nat -> @+gs:List<&2, Bool> -> @+a:Bool -> @+cs:List<&2, Nat> -> @+x:List<&2, Bool> ->
+    Or({Wn.Wasm.run(f, C.Compiler.compile(p), i, Wn.Wasm.Engine{m, gs, a, cs, x}) == Wn.Wasm.Outcome.result{o} : Wn.Wasm.Outcome},
+    Or({Wn.Wasm.run(f, C.Compiler.compile(p), i, Wn.Wasm.Engine{m, gs, a, cs, x}) == Wn.Wasm.Outcome.out_of_memory{} : Wn.Wasm.Outcome},
+    Or({Wn.Wasm.run(f, C.Compiler.compile(p), i, Wn.Wasm.Engine{m, gs, a, cs, x}) == Wn.Wasm.Outcome.out_of_stack{} : Wn.Wasm.Outcome},
+      {Wn.Wasm.run(f, C.Compiler.compile(p), i, Wn.Wasm.Engine{m, gs, a, cs, x}) == Wn.Wasm.Outcome.refused{} : Wn.Wasm.Outcome}))):
+  (+f, q) = s
+  (f, gs => a => cs => x => nof.up(f, C.Compiler.compile(p), i, Wn.Wasm.Engine{m, gs, a, cs, x},
+    Wa.Wasm.Engine{WS.Sim.pages(m), gs, a, cs}, o, {==},
+    is.any(f, p, i, Wa.Wasm.Engine{WS.Sim.pages(m), gs, a, cs}), q(gs)(a)(cs)))
+
+def S.no_other_failure(p, i, n, o, m, e):
+  nof.new(p, i, o, m, old.no_other_failure(p, i, n, o, WS.Sim.pages(m), e))
+
+# the model holds n frames at each call exactly when the old model does
+def holds.eq(cs: List<&2, Nat>, +n: Nat) -> {Wn.Wasm.holds(cs, n) == Wa.Wasm.holds(cs, n) : Bool}:
+  match cs:
+    case Nil{}:
+      {==}
+    case Con{c, rest}:
+      Equal.cong(Bool, Bool, z => Nat.is_le(n, c) && z, Wn.Wasm.holds(rest, n), Wa.Wasm.holds(rest, n), holds.eq(rest, n))
+
+# min(a, b) is a when a <= b, and b when not
+def min.under(+a: Nat, +b: Nat, e: {Nat.is_le(a, b) == True{} : Bool}) -> {Nat.min(a, b) == a : Nat}:
+  match a:
+    case 0n:
+      {==}
+    case 1n+ap:
+      match b:
+        case 0n:
+          Empty.absurd({Nat.min(1n+ap, 0n) == 1n+ap : Nat}, PN.false_ne_true(e))
+        case 1n+bp:
+          Equal.cong(Nat, Nat, z => 1n+z, Nat.min(ap, bp), ap, min.under(ap, bp, e))
+
+def min.over(+a: Nat, +b: Nat, e: {Nat.is_le(a, b) == False{} : Bool}) -> {Nat.min(a, b) == b : Nat}:
+  match a:
+    case 0n:
+      match b:
+        case 0n:
+          Empty.absurd({Nat.min(0n, 0n) == 0n : Nat}, PN.true_ne_false(e))
+        case 1n+bp:
+          Empty.absurd({Nat.min(0n, 1n+bp) == 1n+bp : Nat}, PN.true_ne_false(e))
+    case 1n+ap:
+      match b:
+        case 0n:
+          {==}
+        case 1n+bp:
+          Equal.cong(Nat, Nat, z => 1n+z, Nat.min(ap, bp), bp, min.over(ap, bp, e))
+
+# the old min of a U32 and itself is it
+def min.same.if(b: Bool, +a: U32) -> {Wa.Wasm.min.if(b, a, a) == a : U32}:
+  match b:
+    case False{}:
+      {==}
+    case True{}:
+      {==}
+
+def min.same(+a: U32) -> {Wa.Wasm.min(a, a) == a : U32}:
+  min.same.if(U32.is_le(a, a), a)
+
+# the old min of the U32 of n <= 65536 and 65536 is n, by the comparison c of
+# the two
+def min.from_nat(c: Cmp, +n: Nat, ec: {U32.cmp(U32.from_nat(n), 65536) == c : Cmp},
+  +h: PN.Le(n, U32.to_nat(65536))) ->
+  {U32.to_nat(Wa.Wasm.min.if(Cmp.is_le(c), U32.from_nat(n), 65536)) == n : Nat}:
+  match c:
+    case LT{}:
+      MO.tofrom(n, 65536, h)
+    case EQ{}:
+      MO.tofrom(n, 65536, h)
+    case GT{}:
+      Empty.absurd({U32.to_nat(Wa.Wasm.min.if(False{}, U32.from_nat(n), 65536)) == n : Nat},
+        PN.not_succ_le(U32.to_nat(65536), PN.le_trans(1n+U32.to_nat(65536), n, U32.to_nat(65536),
+          PN.le_rw_r(1n+U32.to_nat(65536), U32.to_nat(U32.from_nat(n)), n, MO.tofrom(n, 65536, h),
+            (%ec : PN.Rel(_, U32.to_nat(U32.from_nat(n)), U32.to_nat(65536)); PN.U32.rel(U32.from_nat(n), 65536))), h)))
+
+# the pages of Program.memory, by whether they are at most 65536
+def memory.min.if(b: Bool, +n: Nat, +e: {Nat.is_le(n, 65536n) == b : Bool}) ->
+  {Nat.min(n, 65536n) == U32.to_nat(Wa.Wasm.min(WS.Sim.pages.if(b, n), 65536)) : Nat}:
+  match b:
+    case True{}:
+      Equal.trans(Nat, Nat.min(n, 65536n), n, U32.to_nat(Wa.Wasm.min(WS.Sim.pages.if(True{}, n), 65536)),
+        min.under(n, 65536n, e),
+        Equal.sym(Nat, U32.to_nat(Wa.Wasm.min(WS.Sim.pages.if(True{}, n), 65536)), n,
+          min.from_nat(U32.cmp(U32.from_nat(n), 65536), n, {==},
+            PN.le_trans(n, 65536n, U32.to_nat(65536), PN.toLe(n, 65536n, e), PN.le_65536()))))
+    case False{}:
+      Equal.trans(Nat, Nat.min(n, 65536n), 65536n, U32.to_nat(Wa.Wasm.min(WS.Sim.pages.if(False{}, n), 65536)),
+        min.over(n, 65536n, e),
+        (%Equal.sym(U32, Wa.Wasm.min(WS.Sim.pages.if(False{}, n), 65536), 65536, min.same(65536)) : {65536n == U32.to_nat(_) : Nat};
+          SRS.le.antisym(65536n, U32.to_nat(65536), PN.le_65536(), Unit{})))
+
+# 65536 × a = 65536 × b, when a = b
+def memory.mul(-a: Nat, -b: Nat, e: {a == b : Nat}) -> {Nat.mul(65536n, a) == Nat.mul(65536n, b) : Nat}:
+  %e : {Nat.mul(65536n, a) == Nat.mul(65536n, _) : Nat}
+  {==}
+
+# the memory of m pages is the old memory of their old pages
+def memory.eq(+m: Word(64n)) -> {Pg.Program.memory(m) == Pg.Program.memory32(WS.Sim.pages(m)) : Nat}:
+  memory.mul(Nat.min(Word.to_nat(64n, m), 65536n), U32.to_nat(Wa.Wasm.min(WS.Sim.pages(m), 65536)),
+    memory.min.if(Nat.is_le(Word.to_nat(64n, m), 65536n), Word.to_nat(64n, m), {==}))
+
+# enough_memory, of the old one's on the old engine of m pages, in its fuel
+def em.new(+p: List<&2, Word(8n)>, +i: List<&2, Word(8n)>, +o: List<&2, Word(8n)>, +m: Word(64n),
+  s: &f:Nat -> @+cs:List<&2, Nat> -> {Wa.Wasm.holds(cs, Pg.Program.frames()) == True{} : Bool} ->
+    {Wa.Wasm.run(f, C.Compiler.compile(p), i, Wa.Wasm.Engine{WS.Sim.pages(m), [], True{}, cs}) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome}) ->
+  &f:Nat -> @+cs:List<&2, Nat> -> {Wn.Wasm.holds(cs, Pg.Program.frames()) == True{} : Bool} -> @+x:List<&2, Bool> ->
+    {Wn.Wasm.run(f, C.Compiler.compile(p), i, Wn.Wasm.Engine{m, [], True{}, cs, x}) == Wn.Wasm.Outcome.result{o} : Wn.Wasm.Outcome}:
+  (+f, q) = s
+  (f, cs => deep => x => sim.up(f, C.Compiler.compile(p), i, Wn.Wasm.Engine{m, [], True{}, cs, x},
+    Wa.Wasm.Engine{WS.Sim.pages(m), [], True{}, cs}, Wa.Wasm.Outcome.result{o}, Wn.Wasm.Outcome.result{o}, {==},
+    is.any(f, p, i, Wa.Wasm.Engine{WS.Sim.pages(m), [], True{}, cs}),
+    q(cs)((%holds.eq(cs, Pg.Program.frames()) : {_ == True{} : Bool}; deep)), {==}))
+
+def S.enough_memory(p, i, n, o, m, e, big):
+  em.new(p, i, o, m, old.enough_memory(p, i, n, o, WS.Sim.pages(m), e,
+    (%memory.eq(m) : {Nat.is_le(Pg.Program.need(p, i, n), _) == True{} : Bool}; big)))
+
 def S.in_subset(f, p, i, eng):
-  is.any(f, p, i, eng)
+  h => is.any(f, p, i, WS.Sim.engine(eng))(
+    sim.down(f, C.Compiler.compile(p), i, eng, Wn.Wasm.Outcome.unsupported{}, Wa.Wasm.Outcome.unsupported{},
+      is.any(f, p, i, WS.Sim.engine(eng)), h, {==}))

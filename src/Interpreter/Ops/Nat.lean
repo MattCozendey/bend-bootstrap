@@ -5,7 +5,8 @@ import Interpreter.Ops.Cmp
 -- Ops.Nat
 -- =======
 --
--- The steps of Nat.double, Word.to_nat, U32.to_nat, and of U32.from_nat.
+-- The steps of Nat.double, Nat.add, Word.to_nat, U32.to_nat, and of
+-- U32.from_nat.
 
 open Quan Term
 
@@ -27,6 +28,21 @@ theorem double_steps (h : Has bk "Nat.double" «opsDefs.Nat.double».v) :
       (by simp [walk, «opsDefs.Nat.double», nat_succ, ctor, takes, Quan.live, Quan.fld, Term.sub, spine,
         bindsAt, Env.sub, sub_nat])
       (ctor1 (ctor1 ih))) rfl (by rw [show 2 * (m + 1) = 2 * m + 1 + 1 by omega]; rfl)
+
+theorem nat_add_steps (h : Has bk "Nat.add" «opsDefs.Nat.add».v) :
+    Steps bk (a + 1) (App Q1 (App Q1 (Ref "Nat.add") (Form.nat a)) (Form.nat b)) (Form.nat (a + b)) := by
+  induction a with
+  | zero =>
+    exact steps_eq (step_call (xs := [(Q1, _), (Q1, _)]) h (.cons (fun _ => value_nat) (.cons (fun _ => value_nat) .nil))
+      (u := Form.nat b)
+      (by simp [walk, «opsDefs.Nat.add», Form.nat, ctor, takes, Quan.live, Quan.fld, Term.sub, spine, bindsAt,
+        Env.sub, sub_nat]) .refl) rfl (by rw [Nat.zero_add])
+  | succ a ih =>
+    exact steps_eq (step_call (xs := [(Q1, _), (Q1, _)]) h (.cons (fun _ => value_nat) (.cons (fun _ => value_nat) .nil))
+      (u := ctor "Succ" [App Q1 (App Q1 (Ref "Nat.add") (Form.nat a)) (Form.nat b)])
+      (by simp [walk, «opsDefs.Nat.add», nat_succ, ctor, takes, Quan.live, Quan.fld, Term.sub, spine,
+        bindsAt, Env.sub, sub_nat])
+      (ctor1 ih)) rfl (by rw [Nat.add_right_comm]; rfl)
 
 -- the steps of Word.to_nat n w
 def tnC : Nat → Nat → Nat

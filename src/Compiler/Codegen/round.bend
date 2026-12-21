@@ -7,7 +7,7 @@
 
 import Base
 import ../../Book/impl.bend as Bk
-import ../../Wasm/impl.bend as Wa
+import ../../Wasm/i32/impl.bend as Wa
 import ../Cir/impl.bend as Cr
 import ../Machine/impl.bend as Mc
 import ./impl.bend as C

@@ -316,6 +316,9 @@ def State.term (s : State) : Term := plugs s.stack s.focus.term
 
 def init (t : Term) : State := ⟨.ev t .nil, []⟩
 
+-- t under the one local x, known to be Data: a large x is never checked
+def initWith (t x : Term) : State := ⟨.ev t (.cons x .nil .data .nil), []⟩
+
 -- a move: no step of Eval, or one, or n at once (with the state it came from,
 -- for a run with less fuel), or none possible (with the state it came from,
 -- for stepwise). A move gets its state for itself, so that it can build the

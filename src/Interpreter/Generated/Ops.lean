@@ -19,6 +19,12 @@ def «opsDefs.Word.to__nat» : Def :=
     (Term.Prj (Term.Mat "Zero" (Term.Mat "()" (Term.Lam Quan.Q1 (Term.Tup Quan.Q1 (Term.Lab "Zero") (Term.Lab "()"))) Term.Efq) (Term.Mat "Succ" (Term.Prj (Term.Lam Quan.Q2 (Term.Mat "()" (Term.Prj (Term.Mat "WCon" (Term.Prj (Term.Prj (Term.Mat "False" (Term.Mat "()" (Term.Prj (Term.Lam Quan.Q1 (Term.Mat "()" (Term.App Quan.Q1 (Term.Ref "Nat.double") (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.Ref "Word.to__nat") (Term.Var 1)) (Term.Var 0))) Term.Efq))) Term.Efq) (Term.Mat "True" (Term.Mat "()" (Term.Prj (Term.Lam Quan.Q1 (Term.Mat "()" (Term.Tup Quan.Q1 (Term.Lab "Succ") (Term.Tup Quan.Q1 (Term.App Quan.Q1 (Term.Ref "Nat.double") (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.Ref "Word.to__nat") (Term.Var 1)) (Term.Var 0))) (Term.Lab "()"))) Term.Efq))) Term.Efq) Term.Efq)))) Term.Efq)) Term.Efq))) Term.Efq))),
     false⟩
 
+def «opsDefs.Word.zero» : Def :=
+  ⟨"Word.zero",
+    (Term.All Quan.Q1 (Term.Ref "Nat") (Term.App Quan.Q1 (Term.Ref "Word") (Term.Var 0))),
+    (Term.Prj (Term.Mat "Zero" (Term.Mat "()" (Term.Tup Quan.Q1 (Term.Lab "WNil") (Term.Lab "()")) Term.Efq) (Term.Mat "Succ" (Term.Prj (Term.Lam Quan.Q1 (Term.Mat "()" (Term.Tup Quan.Q1 (Term.Lab "WCon") (Term.Tup Quan.Q1 (Term.Tup Quan.Q1 (Term.Lab "False") (Term.Lab "()")) (Term.Tup Quan.Q1 (Term.App Quan.Q1 (Term.Ref "Word.zero") (Term.Var 0)) (Term.Lab "()")))) Term.Efq))) Term.Efq))),
+    false⟩
+
 def «opsDefs.Cmp.is__eq» : Def :=
   ⟨"Cmp.is__eq",
     (Term.All Quan.Q1 (Term.Ref "Cmp") (Term.Ref "Bool")),
@@ -241,6 +247,12 @@ def «opsDefs.U32.is__gt» : Def :=
     (Term.Lam Quan.Q1 (Term.Lam Quan.Q1 (Term.App Quan.Q1 (Term.Ref "Cmp.is__gt") (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.Ref "U32.cmp") (Term.Var 1)) (Term.Var 0))))),
     false⟩
 
+def «opsDefs.Nat.add» : Def :=
+  ⟨"Nat.add",
+    (Term.All Quan.Q1 (Term.Ref "Nat") (Term.All Quan.Q1 (Term.Ref "Nat") (Term.Ref "Nat"))),
+    (Term.Prj (Term.Mat "Zero" (Term.Mat "()" (Term.Lam Quan.Q1 (Term.Var 0)) Term.Efq) (Term.Mat "Succ" (Term.Prj (Term.Lam Quan.Q1 (Term.Mat "()" (Term.Lam Quan.Q1 (Term.Tup Quan.Q1 (Term.Lab "Succ") (Term.Tup Quan.Q1 (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.Ref "Nat.add") (Term.Var 1)) (Term.Var 0)) (Term.Lab "()")))) Term.Efq))) Term.Efq))),
+    false⟩
+
 def «opsDefs.U32.from__nat» : Def :=
   ⟨"U32.from__nat",
     (Term.All Quan.Q1 (Term.Ref "Nat") (Term.Ref "U32")),
@@ -277,9 +289,46 @@ def «opsDefs.U32.is__ne» : Def :=
     (Term.Lam Quan.Q1 (Term.Lam Quan.Q1 (Term.App Quan.Q1 (Term.Ref "Bool.not") (Term.App Quan.Q1 (Term.Ref "Cmp.is__eq") (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.Ref "U32.cmp") (Term.Var 1)) (Term.Var 0)))))),
     false⟩
 
+def «opsDefs.Word.not» : Def :=
+  ⟨"Word.not",
+    (Term.All Quan.Q1 (Term.Ref "Nat") (Term.All Quan.Q1 (Term.App Quan.Q1 (Term.Ref "Word") (Term.Var 0)) (Term.App Quan.Q1 (Term.Ref "Word") (Term.Var 1)))),
+    (Term.Prj (Term.Mat "Zero" (Term.Mat "()" (Term.Lam Quan.Q1 (Term.Tup Quan.Q1 (Term.Lab "WNil") (Term.Lab "()"))) Term.Efq) (Term.Mat "Succ" (Term.Prj (Term.Lam Quan.Q1 (Term.Mat "()" (Term.Prj (Term.Mat "WCon" (Term.Prj (Term.Lam Quan.Q1 (Term.Prj (Term.Lam Quan.Q1 (Term.Mat "()" (Term.Tup Quan.Q1 (Term.Lab "WCon") (Term.Tup Quan.Q1 (Term.App Quan.Q1 (Term.Ref "Bool.not") (Term.Var 1)) (Term.Tup Quan.Q1 (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.Ref "Word.not") (Term.Var 2)) (Term.Var 0)) (Term.Lab "()")))) Term.Efq))))) Term.Efq)) Term.Efq))) Term.Efq))),
+    false⟩
+
+def «opsDefs.Word.mul.go» : Def :=
+  ⟨"Word.mul.go",
+    (Term.All Quan.Q2 (Term.Ref "Nat") (Term.All Quan.Q1 (Term.Ref "Nat") (Term.All Quan.Q1 (Term.App Quan.Q1 (Term.Ref "Word") (Term.Var 0)) (Term.All Quan.Q2 (Term.App Quan.Q1 (Term.Ref "Word") (Term.Var 2)) (Term.All Quan.Q1 (Term.App Quan.Q1 (Term.Ref "Word") (Term.Var 3)) (Term.App Quan.Q1 (Term.Ref "Word") (Term.Var 4))))))),
+    (Term.Lam Quan.Q2 (Term.Prj (Term.Mat "Zero" (Term.Mat "()" (Term.Lam Quan.Q1 (Term.Lam Quan.Q2 (Term.Lam Quan.Q1 (Term.Var 0)))) Term.Efq) (Term.Mat "Succ" (Term.Prj (Term.Lam Quan.Q2 (Term.Mat "()" (Term.Prj (Term.Mat "WCon" (Term.Prj (Term.Prj (Term.Mat "False" (Term.Mat "()" (Term.Prj (Term.Lam Quan.Q1 (Term.Mat "()" (Term.Lam Quan.Q2 (Term.Lam Quan.Q1 (Term.App Quan.Q1 (Term.App Quan.Q2 (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.App Quan.Q2 (Term.Ref "Word.mul.go") (Term.Var 4)) (Term.Var 3)) (Term.Var 2)) (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.Ref "Word.shl") (Term.Var 4)) (Term.Var 1))) (Term.Var 0)))) Term.Efq))) Term.Efq) (Term.Mat "True" (Term.Mat "()" (Term.Prj (Term.Lam Quan.Q1 (Term.Mat "()" (Term.Lam Quan.Q2 (Term.Lam Quan.Q1 (Term.App Quan.Q1 (Term.App Quan.Q2 (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.App Quan.Q2 (Term.Ref "Word.mul.go") (Term.Var 4)) (Term.Var 3)) (Term.Var 2)) (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.Ref "Word.shl") (Term.Var 4)) (Term.Var 1))) (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.Ref "Word.add") (Term.Var 4)) (Term.Var 0)) (Term.Var 1))))) Term.Efq))) Term.Efq) Term.Efq)))) Term.Efq)) Term.Efq))) Term.Efq)))),
+    false⟩
+
+def «opsDefs.Word.mul» : Def :=
+  ⟨"Word.mul",
+    (Term.All Quan.Q2 (Term.Ref "Nat") (Term.All Quan.Q1 (Term.App Quan.Q1 (Term.Ref "Word") (Term.Var 0)) (Term.All Quan.Q1 (Term.App Quan.Q1 (Term.Ref "Word") (Term.Var 1)) (Term.App Quan.Q1 (Term.Ref "Word") (Term.Var 2))))),
+    (Term.Lam Quan.Q2 (Term.Lam Quan.Q1 (Term.Lam Quan.Q1 (Term.App Quan.Q1 (Term.App Quan.Q2 (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.App Quan.Q2 (Term.Ref "Word.mul.go") (Term.Var 2)) (Term.Var 2)) (Term.Var 1)) (Term.Var 0)) (Term.App Quan.Q1 (Term.Ref "Word.zero") (Term.Var 2)))))),
+    false⟩
+
+def «opsDefs.Word.xor» : Def :=
+  ⟨"Word.xor",
+    (Term.All Quan.Q1 (Term.Ref "Nat") (Term.All Quan.Q1 (Term.App Quan.Q1 (Term.Ref "Word") (Term.Var 0)) (Term.All Quan.Q1 (Term.App Quan.Q1 (Term.Ref "Word") (Term.Var 1)) (Term.App Quan.Q1 (Term.Ref "Word") (Term.Var 2))))),
+    (Term.Prj (Term.Mat "Zero" (Term.Mat "()" (Term.Lam Quan.Q1 (Term.Lam Quan.Q1 (Term.Tup Quan.Q1 (Term.Lab "WNil") (Term.Lab "()")))) Term.Efq) (Term.Mat "Succ" (Term.Prj (Term.Lam Quan.Q1 (Term.Mat "()" (Term.Prj (Term.Mat "WCon" (Term.Prj (Term.Lam Quan.Q1 (Term.Prj (Term.Lam Quan.Q1 (Term.Mat "()" (Term.Prj (Term.Mat "WCon" (Term.Prj (Term.Lam Quan.Q1 (Term.Prj (Term.Lam Quan.Q1 (Term.Mat "()" (Term.Tup Quan.Q1 (Term.Lab "WCon") (Term.Tup Quan.Q1 (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.Ref "Bool.xor") (Term.Var 3)) (Term.Var 1)) (Term.Tup Quan.Q1 (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.Ref "Word.xor") (Term.Var 4)) (Term.Var 2)) (Term.Var 0)) (Term.Lab "()")))) Term.Efq))))) Term.Efq)) Term.Efq))))) Term.Efq)) Term.Efq))) Term.Efq))),
+    false⟩
+
+def «opsDefs.Word.shl.out.con» : Def :=
+  ⟨"Word.shl.out.con",
+    (Term.All Quan.Q0 (Term.Ref "Nat") (Term.All Quan.Q1 (Term.Ref "Bool") (Term.All Quan.Q1 (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "Pair") (Term.Ref "Bool")) (Term.App Quan.Q1 (Term.Ref "Word") (Term.Var 1))) (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "Pair") (Term.Ref "Bool")) (Term.App Quan.Q1 (Term.Ref "Word") (Term.Tup Quan.Q1 (Term.Lab "Succ") (Term.Tup Quan.Q1 (Term.Var 2) (Term.Lab "()")))))))),
+    (Term.Lam Quan.Q0 (Term.Lam Quan.Q1 (Term.Prj (Term.Mat "Tuple" (Term.Prj (Term.Lam Quan.Q1 (Term.Prj (Term.Lam Quan.Q1 (Term.Mat "()" (Term.Tup Quan.Q1 (Term.Lab "Tuple") (Term.Tup Quan.Q1 (Term.Var 1) (Term.Tup Quan.Q1 (Term.Tup Quan.Q1 (Term.Lab "WCon") (Term.Tup Quan.Q1 (Term.Var 2) (Term.Tup Quan.Q1 (Term.Var 0) (Term.Lab "()")))) (Term.Lab "()")))) Term.Efq))))) Term.Efq)))),
+    false⟩
+
+def «opsDefs.Word.shl.out» : Def :=
+  ⟨"Word.shl.out",
+    (Term.All Quan.Q1 (Term.Ref "Nat") (Term.All Quan.Q1 (Term.Ref "Bool") (Term.All Quan.Q1 (Term.App Quan.Q1 (Term.Ref "Word") (Term.Var 1)) (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "Pair") (Term.Ref "Bool")) (Term.App Quan.Q1 (Term.Ref "Word") (Term.Var 2)))))),
+    (Term.Prj (Term.Mat "Zero" (Term.Mat "()" (Term.Lam Quan.Q1 (Term.Lam Quan.Q1 (Term.Tup Quan.Q1 (Term.Lab "Tuple") (Term.Tup Quan.Q1 (Term.Var 1) (Term.Tup Quan.Q1 (Term.Tup Quan.Q1 (Term.Lab "WNil") (Term.Lab "()")) (Term.Lab "()")))))) Term.Efq) (Term.Mat "Succ" (Term.Prj (Term.Lam Quan.Q1 (Term.Mat "()" (Term.Lam Quan.Q1 (Term.Prj (Term.Mat "WCon" (Term.Prj (Term.Lam Quan.Q1 (Term.Prj (Term.Lam Quan.Q1 (Term.Mat "()" (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.App Quan.Q0 (Term.Ref "Word.shl.out.con") (Term.Var 3)) (Term.Var 2)) (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.Ref "Word.shl.out") (Term.Var 3)) (Term.Var 1)) (Term.Var 0))) Term.Efq))))) Term.Efq))) Term.Efq))) Term.Efq))),
+    false⟩
+
 def opsDefs : List Def :=
   [«opsDefs.Nat.double»,
    «opsDefs.Word.to__nat»,
+   «opsDefs.Word.zero»,
    «opsDefs.Cmp.is__eq»,
    «opsDefs.Bool.cmp»,
    «opsDefs.Word.cmp.fin»,
@@ -317,9 +366,16 @@ def opsDefs : List Def :=
    «opsDefs.U32.add»,
    «opsDefs.Cmp.is__gt»,
    «opsDefs.U32.is__gt»,
+   «opsDefs.Nat.add»,
    «opsDefs.U32.from__nat»,
    «opsDefs.Word.shr.pad»,
    «opsDefs.Word.shr»,
    «opsDefs.U32.shr»,
    «opsDefs.U32.shrn»,
-   «opsDefs.U32.is__ne»]
+   «opsDefs.U32.is__ne»,
+   «opsDefs.Word.not»,
+   «opsDefs.Word.mul.go»,
+   «opsDefs.Word.mul»,
+   «opsDefs.Word.xor»,
+   «opsDefs.Word.shl.out.con»,
+   «opsDefs.Word.shl.out»]

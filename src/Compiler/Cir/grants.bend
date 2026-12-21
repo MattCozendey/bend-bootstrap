@@ -9,7 +9,7 @@
 # engine, gives what Wasm.run here gives, runs out of stack, or is refused.
 
 import Base
-import ../../Wasm/impl.bend as Wa
+import ../../Wasm/i32/impl.bend as Wa
 
 type Wasm.Call is Data:
   Wasm.Call.done{results: List<&2, U32>, mem: Wa.Wasm.Memory, steps: Nat}

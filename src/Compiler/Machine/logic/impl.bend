@@ -11,7 +11,7 @@
 import Base
 import ../../../Shared/shared.bend as Sd
 import ../shared.bend as K
-import ../../../Wasm/impl.bend as Wa
+import ../../../Wasm/i32/impl.bend as Wa
 import ../../need_big.bend as N
 import ../../Cir/impl.bend as Cr
 import ./spec.bend as Lg

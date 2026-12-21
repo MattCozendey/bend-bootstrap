@@ -7,7 +7,7 @@
 # say how their numbers compare (le.of, lt.of, nz.of).
 
 import Base
-import ../../Wasm/impl.bend as Wa
+import ../../Wasm/i32/impl.bend as Wa
 import ../need_big.bend as N
 import ../img_small.bend as G
 import ./simulation_memory_bytes.bend as Y

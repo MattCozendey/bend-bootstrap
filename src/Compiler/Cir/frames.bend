@@ -9,7 +9,7 @@
 # each call in its body is of a function that needs fewer.
 
 import Base
-import ../../Wasm/impl.bend as Wa
+import ../../Wasm/i32/impl.bend as Wa
 import ../need_big.bend as PN
 import ./grants.bend as Gr
 import ./refusals.bend as Rf

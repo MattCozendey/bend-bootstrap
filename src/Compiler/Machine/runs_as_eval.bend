@@ -8,7 +8,7 @@
 import Base
 import ../../Book/impl.bend as Bk
 import ../../Eval/impl.bend as El
-import ../../Wasm/impl.bend as Wa
+import ../../Wasm/i32/impl.bend as Wa
 import ../../Program/impl.bend as Pg
 import ../Cir/impl.bend as Cr
 import ./impl.bend as Mc
@@ -49,6 +49,6 @@ def mach.memory(
   rd: {Bk.Book.read(p) == Some{ds} : Maybe<List<&2, Bk.Def>>},
   small: {Mc.Img.small(p, 0) == True{} : Bool},
   e: {Pg.Program.result(ds, El.Eval.steps(k, ds, Pg.Program.start(i))) == Some{o} : Maybe<&2, List<&2, Word(8n)>>},
-  big: {Nat.is_le(Pg.Program.need(p, i, k), Pg.Program.memory(m)) == True{} : Bool}
+  big: {Nat.is_le(Pg.Program.need(p, i, k), Pg.Program.memory32(m)) == True{} : Bool}
 ) -> &n:Nat -> {Cr.Cir.result.with(n, Mc.Mach.code(), Mc.Mach.regs(), Mc.Mach.funcs(), Mc.Img.cells(ds), i, m) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome}:
   Mv.mach.memory.proof(p, ds, i, m, k, o, rd, small, e, big)

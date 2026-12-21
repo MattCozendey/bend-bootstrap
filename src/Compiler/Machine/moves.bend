@@ -25,7 +25,7 @@ import Base
 import ../../Shared/shared.bend as Sd
 import ../../Book/impl.bend as Bk
 import ../../Eval/impl.bend as El
-import ../../Wasm/impl.bend as Wa
+import ../../Wasm/i32/impl.bend as Wa
 import ../../Program/impl.bend as Pg
 import ../Cir/impl.bend as Cr
 import ./impl.bend as Mc
@@ -1844,7 +1844,7 @@ def asm.run.mem.r(r: Cr.Cir.Out, +kk: Nat, +p: List<&2, Word(8n)>, +ds: List<&2,
   +small: {Mc.Img.small(p, 0) == True{} : Bool},
   +s: {I.Start(Mc.Img.cells(ds), i, m, k, len, pg, lim, first) == True{} : Bool},
   +e: {Pg.Program.result(ds, El.Eval.steps(kk, ds, Pg.Program.start(i))) == Some{o} : Maybe<&2, List<&2, Word(8n)>>},
-  +big: {Nat.is_le(Pg.Program.need(p, i, kk), Pg.Program.memory(m)) == True{} : Bool},
+  +big: {Nat.is_le(Pg.Program.need(p, i, kk), Pg.Program.memory32(m)) == True{} : Bool},
   +er1: {Cr.Cir.exec.with(f1, Mc.Mach.funcs(), Mc.M.input(), Asm.St0(ds, first, k, pg, lim, i)) == r : Cr.Cir.Out},
   ok1: Lg.Ok(r, Lg.Lim(Asm.St0(ds, first, k, pg, lim, i)), R.Input.budget(first, i),
     st => {Asm.In(ds, i, k, first, st) == True{} : Bool}, Lg.No)) ->
@@ -1900,7 +1900,7 @@ def asm.run.mem(+kk: Nat, +p: List<&2, Word(8n)>, +ds: List<&2, Bk.Def>, +i: Lis
   +small: {Mc.Img.small(p, 0) == True{} : Bool},
   +s: {I.Start(Mc.Img.cells(ds), i, m, k, len, pg, lim, first) == True{} : Bool},
   +e: {Pg.Program.result(ds, El.Eval.steps(kk, ds, Pg.Program.start(i))) == Some{o} : Maybe<&2, List<&2, Word(8n)>>},
-  +big: {Nat.is_le(Pg.Program.need(p, i, kk), Pg.Program.memory(m)) == True{} : Bool}) ->
+  +big: {Nat.is_le(Pg.Program.need(p, i, kk), Pg.Program.memory32(m)) == True{} : Bool}) ->
   &r:Nat -> Asm.Good(True{}, o, Cr.Cir.exec.with(r, Mc.Mach.funcs(), Mc.Mach.code(), Asm.St0(ds, first, k, pg, lim, i))):
   +St0 = Asm.St0(ds, first, k, pg, lim, i)
   +f1 = asm.tot.f(Mc.Mach.funcs(), Mc.M.input(), St0, R.Input.budget(first, i), st => {Asm.In(ds, i, k, first, st) == True{} : Bool}, Lg.No,
@@ -2186,7 +2186,7 @@ def asm.memory(+p: List<&2, Word(8n)>, +ds: List<&2, Bk.Def>, +i: List<&2, Word(
   +rd: {Bk.Book.read(p) == Some{ds} : Maybe<List<&2, Bk.Def>>},
   +small: {Mc.Img.small(p, 0) == True{} : Bool},
   +e: {Pg.Program.result(ds, El.Eval.steps(kk, ds, Pg.Program.start(i))) == Some{o} : Maybe<&2, List<&2, Word(8n)>>},
-  +big: {Nat.is_le(Pg.Program.need(p, i, kk), Pg.Program.memory(m)) == True{} : Bool}) ->
+  +big: {Nat.is_le(Pg.Program.need(p, i, kk), Pg.Program.memory32(m)) == True{} : Bool}) ->
   &n:Nat -> {Cr.Cir.result.with(n, Mc.Mach.code(), Mc.Mach.regs(), Mc.Mach.funcs(), Mc.Img.cells(ds), i, m) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome}:
   asm.rok.ex(Mc.Mach.code(), Mc.Mach.regs(), Mc.Mach.funcs(), Mc.Img.cells(ds), i, m, x => {x == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome},
     Me.start.ok(p, ds, i, m, kk, rd, big),
@@ -2228,6 +2228,6 @@ def mach.memory.proof(
   rd: {Bk.Book.read(p) == Some{ds} : Maybe<List<&2, Bk.Def>>},
   small: {Mc.Img.small(p, 0) == True{} : Bool},
   e: {Pg.Program.result(ds, El.Eval.steps(k, ds, Pg.Program.start(i))) == Some{o} : Maybe<&2, List<&2, Word(8n)>>},
-  big: {Nat.is_le(Pg.Program.need(p, i, k), Pg.Program.memory(m)) == True{} : Bool}
+  big: {Nat.is_le(Pg.Program.need(p, i, k), Pg.Program.memory32(m)) == True{} : Bool}
 ) -> &n:Nat -> {Cr.Cir.result.with(n, Mc.Mach.code(), Mc.Mach.regs(), Mc.Mach.funcs(), Mc.Img.cells(ds), i, m) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome}:
   asm.memory(p, ds, i, m, k, o, rd, small, e, big)

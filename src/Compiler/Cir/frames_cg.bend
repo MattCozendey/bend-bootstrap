@@ -8,7 +8,7 @@
 # def the frames that Codegen found for it (Cg.frames.def).
 
 import Base
-import ../../Wasm/impl.bend as Wa
+import ../../Wasm/i32/impl.bend as Wa
 import ../need_big.bend as N
 import ./simulation_numbers.bend as Z
 import ./module_round_trip.bend as M

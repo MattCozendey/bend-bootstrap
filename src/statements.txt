@@ -2,11 +2,11 @@ term_inj 6ccb60874e19f01d
 book_inj 496b20c5e2000dec
 version_steps ad08dcf9d71ba10a
 read_write 8538507f911e106f
-interp_iff 21cb403505146c3e
-no_wrong_result 99999193fc026945
-no_other_failure e8192592c619b997
-enough_memory 53fd05c1735d316e
-in_subset 939981b7bac120c1
+interp_iff 59e6ff12b055f32e
+no_wrong_result 629ed863e4d4cf40
+no_other_failure 250dccba55b1b299
+enough_memory 83f450412a3b904d
+in_subset b4774c0e666c1600
 steps_det e46693b233739ccb
 prune_gives 05d52d31f4f1f678
-trusted_binary 24bc22e5c70d83c2
+trusted_binary aa60ee02e9202674

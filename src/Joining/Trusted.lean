@@ -80,22 +80,24 @@ theorem Trusted.of_missing (h : Trusted.missing B = []) : Trusted B := by
 -- -------------------------
 
 -- an engine's choices (Wasm/impl.bend's Wasm.Engine): the most pages of its
--- memory, its answers to grows, whether it accepts the module, and its
--- answers to calls
+-- memory, its answers to grows, whether it accepts the module, its answers
+-- to calls, and its bits
 structure Engine where
-  pages : UInt32
+  pages : UInt64
   grows : List Bool
   accepts : Bool
   calls : List Nat
+  bits : List Bool
 
--- Wasm.Engine{pages, grows, accepts, calls}
+-- Wasm.Engine{pages, grows, accepts, calls, bits}
 def engineOf (e : Engine) : Term :=
-  ctor (impl "Wasm.Engine") [Form.u32 e.pages, Form.bools e.grows, Form.bool e.accepts, Form.nats e.calls]
+  ctor (impl "Wasm.Engine")
+    [_root_.bits 64 e.pages.toNat, Form.bools e.grows, Form.bool e.accepts, Form.nats e.calls, Form.bools e.bits]
 
 -- the Bend version of WASM (Wasm/impl.bend's Wasm.run), run with the fuel f on the
 -- module w, the input i and the engine e
 def wasmRun (f : Nat) (w i : List UInt8) (e : Engine) : Term :=
-  spine (Ref (impl "Wasm.run")) [(Q1, Form.nat f), (Q1, bytes w), (Q1, bytes i), (Q1, engineOf e)]
+  spine (Ref (impl "Wasm.run")) [(Q2, Form.nat f), (Q1, bytes w), (Q1, bytes i), (Q1, engineOf e)]
 
 -- Wasm.Outcome.result{o}
 def resultOf (o : List UInt8) : Term := ctor (impl "Wasm.Outcome.result") [bytes o]
@@ -119,8 +121,8 @@ def unsupported : Term := ctor (impl "Wasm.Outcome.unsupported") []
 @[simp] theorem sub_bytes : Term.sub s (bytes bs) = bytes bs := plain_bytes.sub
 @[simp] theorem ren_nat : Term.ren r (Form.nat n) = Form.nat n := plain_nat.ren
 @[simp] theorem sub_nat : Term.sub s (Form.nat n) = Form.nat n := plain_nat.sub
-@[simp] theorem ren_u32 : Term.ren r (Form.u32 m) = Form.u32 m := plain_u32.ren
-@[simp] theorem sub_u32 : Term.sub s (Form.u32 m) = Form.u32 m := plain_u32.sub
+@[simp] theorem ren_bits : Term.ren r (bits n v) = bits n v := plain_bits.ren
+@[simp] theorem sub_bits : Term.sub s (bits n v) = bits n v := plain_bits.sub
 
 theorem plain_bool : Plain (Form.bool a) := by cases a <;> exact plain_ctor nofun
 
@@ -132,7 +134,7 @@ theorem plain_bool : Plain (Form.bool a) := by cases a <;> exact plain_ctor nofu
 @[simp] theorem sub_nats : Term.sub s (Form.nats cs) = Form.nats cs := plain_nats.sub
 
 theorem plain_engine : Plain (engineOf e) :=
-  plain_ctor (by simp [plain_u32, plain_bools, plain_bool, plain_nats])
+  plain_ctor (by simp [plain_bits, plain_bools, plain_bool, plain_nats])
 
 @[simp] theorem ren_engine : Term.ren r (engineOf e) = engineOf e := plain_engine.ren
 @[simp] theorem sub_engine : Term.sub s (engineOf e) = engineOf e := plain_engine.sub
@@ -145,9 +147,9 @@ theorem Trusted.get (hB : Trusted B) (hd : d ∈ evalVersion ++ reader ++ progra
 -- impl renames none of Base's types
 theorem baseTypes_kept (hd : d ∈ baseTypes) : Rename.defn impl d = d := by
   simp only [baseTypes, List.mem_cons, List.not_mem_nil, or_false] at hd
-  rcases hd with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
+  rcases hd with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
     simp [Rename.defn, Rename.term, «evalVersion.Nat», «evalVersion.Nat.arms», «evalVersion.List»,
-      «evalVersion.List.arms», «evalVersion.U32», «evalVersion.U32.arms», «evalVersion.Word», «evalVersion.Word.Nil»,
+      «evalVersion.List.arms», «evalVersion.Word», «evalVersion.Word.Nil»,
       «evalVersion.Word.Nil.arms», «evalVersion.Word.Con», «evalVersion.Word.Con.arms», «evalVersion.Bool»,
       «evalVersion.Bool.arms», «evalVersion.Maybe», «evalVersion.Maybe.arms»]
 
@@ -155,7 +157,7 @@ theorem Trusted.types (hB : Trusted B) : Contains B baseTypes := by
   intro d hd
   have h1 : d ∈ evalVersion ++ reader ++ programVersion ++ needVersion ++ trustedVersion := by
     simp only [baseTypes, List.mem_cons, List.not_mem_nil, or_false] at hd
-    rcases hd with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
+    rcases hd with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
       simp [evalVersion]
   have h2 := baseTypes_kept hd
   have := hB.get h1
@@ -184,22 +186,26 @@ theorem typed_engine (hB : Trusted B) (cl : Book.Closed B) :
   have hT := hB.types
   have hE := hB.get (d := «trustedVersion.Wasm.Engine») (by simp [trustedVersion])
   have hA := hB.get (d := «trustedVersion.Wasm.Engine.arms») (by simp [trustedVersion])
-  simp only [Rename.defn, Rename.term, «trustedVersion.Wasm.Engine», «trustedVersion.Wasm.Engine.arms», impl_U32,
-    impl_List, impl_Bool, impl_Nat, impl_unit, List.map] at hE hA
+  simp only [Rename.defn, Rename.term, «trustedVersion.Wasm.Engine», «trustedVersion.Wasm.Engine.arms», impl_Word,
+    impl_nat, impl_List, impl_Bool, impl_Nat, impl_unit, List.map] at hE hA
   simp only [engineOf, ctor, List.foldr]
   refine typed_pair (A := Enu [impl "Wasm.Engine"]) (Bt := App Q1 (Ref (impl "Wasm.Engine.arms")) (Var 0))
     (.lab (by simp)) ?_ (.step (.delta hE (cl _ _ hE)) .refl)
   simp only [Term.inst, Term.sub, Subst.one]
-  refine typed_pair (A := Ref "U32") (Bt := Sig Q1 listBools (Sig Q1 (Ref "Bool") (Sig Q1 listNats (Enu ["()"]))))
-    (typed_u32' hT cl) ?_ ?_
+  refine typed_pair (A := App Q1 (Ref "Word") (Form.nat 64))
+    (Bt := Sig Q1 listBools (Sig Q1 (Ref "Bool") (Sig Q1 listNats (Sig Q1 listBools (Enu ["()"])))))
+    (typed_bits hT cl) ?_ ?_
   · simp only [Term.inst, Term.sub, Subst.one, Subst.up, Term.ren, listBools, listNats]
-    refine typed_pair (Bt := Sig Q1 (Ref "Bool") (Sig Q1 listNats (Enu ["()"]))) (typed_bools hT cl) ?_ .refl
-    simp only [Term.inst, Term.sub, Subst.one, Subst.up, Term.ren, listNats]
+    refine typed_pair (Bt := Sig Q1 (Ref "Bool") (Sig Q1 listNats (Sig Q1 listBools (Enu ["()"]))))
+      (typed_bools hT cl) ?_ .refl
+    simp only [Term.inst, Term.sub, Subst.one, Subst.up, Term.ren, listBools, listNats]
     have hb : Typed B [] (Form.bool e.accepts) (Ref "Bool") := by
       have := typed_bool hT cl (e.accepts = true)
       cases ha : e.accepts <;> simpa [Form.bool, ha] using this
-    refine typed_pair (Bt := Sig Q1 listNats (Enu ["()"])) hb ?_ .refl
-    simp only [Term.inst, Term.sub, Subst.one, Subst.up, Term.ren, listNats]
-    refine typed_pair (Bt := Enu ["()"]) (typed_nats hT cl) (typed_label (ks := ["()"]) (by simp) ?_) .refl
+    refine typed_pair (Bt := Sig Q1 listNats (Sig Q1 listBools (Enu ["()"]))) hb ?_ .refl
+    simp only [Term.inst, Term.sub, Subst.one, Subst.up, Term.ren, listBools, listNats]
+    refine typed_pair (Bt := Sig Q1 listBools (Enu ["()"])) (typed_nats hT cl) ?_ .refl
+    simp only [Term.inst, Term.sub, Subst.one, Subst.up, Term.ren, listBools]
+    refine typed_pair (Bt := Enu ["()"]) (typed_bools hT cl) (typed_label (ks := ["()"]) (by simp) ?_) .refl
     simp only [Term.inst, Term.sub]; exact .refl
   · exact .step (.app (.delta hA (cl _ _ hA)) par_refl) (.step (.hit par_refl) .refl)

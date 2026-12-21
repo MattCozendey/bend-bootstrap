@@ -1,11 +1,12 @@
 // convert.ts WORK: the binary scripts of the official WebAssembly tests that the Bend version of
 // WASM is tested with (README 3.1), made by cut.ml, which reads each test script with the
-// spec's own reference interpreter, keeps in each module that a command defines in the text format
-// only its functions and exports inside the subset, and writes the script as wasm -d x.wast -o
-// x.bin.wast does, with what it finds of each module in x.facts. It runs with the spec and the tools
-// that spec.ts pins. WORK is a folder for the spec's clone and the build. The license, the tests
+// spec's own reference interpreter and writes it as wasm -d x.wast -o x.bin.wast does, with what
+// it finds of each module in x.facts. The tests are those of test/core and its folders, but the
+// ones of which no module is inside the subset (OUTSIDE). It runs with the spec and the tools that
+// spec.ts pins. WORK is a folder for the spec's clone and the build. The license, the tests
 // (wast/), and their binary scripts and facts (bin/) go next to this script, with the same bytes on
-// every system. Our own tests (own/, README 3.1) become binary scripts there too, as
+// every system; a test of a folder takes its folder's name before its own (simd/simd_lane is
+// simd-simd_lane). Our own tests (own/, README 3.1) become binary scripts there too, as
 // own-x.bin.wast, once the spec's reference interpreter passes them; each module of agree.ts,
 // host/x.wat, becomes host/x.wasm.
 //
@@ -20,14 +21,20 @@ import { COMMIT, getExe, getSpec } from "./spec.ts";
 
 // constants
 
-const TESTS = [
-  "binary", "binary-leb128", "int_literals", "i32", "int_exprs", "address", "align", "endianness",
-  "load", "store", "memory", "memory_grow", "memory_size", "memory_trap", "data", "block", "loop",
-  "br", "br_if", "br_table", "call", "labels", "local_get", "local_set", "local_tee", "func",
-  "func_ptrs", "exports", "names", "unreached-invalid", "custom",
+// the tests of test/core of which each module has imports or uses Wasm GC (cut.ml), or that
+// hold no module of the binary format
+const OUTSIDE = [
+  "exceptions/cast", "gc/array", "gc/array_copy", "gc/array_fill", "gc/array_init_data",
+  "gc/array_init_elem", "gc/array_new_data", "gc/array_new_elem", "gc/binary-gc",
+  "gc/br_on_cast", "gc/br_on_cast_fail", "gc/extern", "gc/ref_cast", "gc/ref_eq", "gc/ref_test",
+  "gc/struct", "gc/type-subtyping", "multi-memory/imports1", "obsolete-keywords", "ref_null",
+  "type-canon", "utf8-import-field", "utf8-import-module",
 ];
-const OWN = ["stores", "loads", "branches", "invalid", "results", "encodings", "types", "names"];
+const OWN = [
+  "stores", "loads", "branches", "invalid", "results", "encodings", "types", "names", "relaxed_trunc",
+];
 const HOST = ["cases", "init", "nomemory"];
+const CORE = "test/core/";
 const HERE = import.meta.dir;
 
 // functions
@@ -55,14 +62,23 @@ run({
   cmd: [git, "-C", spec.clone, "cat-file", "blob", `${COMMIT}:test/LICENSE`],
   stdout: Bun.file(join(HERE, "LICENSE")),
 });
-TESTS.forEach((test) => {
-  const wast = join(HERE, "wast", `${test}.wast`);
-  run({
-    cmd: [git, "-C", spec.clone, "cat-file", "blob", `${COMMIT}:test/core/${test}.wast`],
-    stdout: Bun.file(wast),
+const tree = Bun.spawnSync([git, "-C", spec.clone, "ls-tree", "-r", "--name-only", COMMIT, CORE]);
+if (!tree.success) process.exit(tree.exitCode || 1);
+tree.stdout
+  .toString()
+  .split("\n")
+  .filter((path) => path.endsWith(".wast"))
+  .map((path) => path.slice(CORE.length, -".wast".length))
+  .filter((test) => !OUTSIDE.includes(test))
+  .forEach((test) => {
+    const name = test.replace("/", "-");
+    const wast = join(HERE, "wast", `${name}.wast`);
+    run({
+      cmd: [git, "-C", spec.clone, "cat-file", "blob", `${COMMIT}:${CORE}${test}.wast`],
+      stdout: Bun.file(wast),
+    });
+    writeBinary(spec.cut, wast, name);
   });
-  writeBinary(spec.cut, wast, test);
-});
 OWN.forEach((test) => {
   const wast = join(HERE, "own", `${test}.wast`);
   run({ cmd: [spec.wasm, wast] });

@@ -21,7 +21,8 @@ import Shared.Script
 -- grows, one character each ('0' refuses a grow, '1' grants it); and then two
 -- more, whether it accepts the module ('0' or '1'), and its answers to calls,
 -- numbers separated by commas. Else it is 2^16 pages, an engine that accepts
--- the module, and no answers. Then the job writes to the output the outcome of
+-- the module, and no answers. The engine makes no choice (bits): the modules
+-- leave the spec none. Then the job writes to the output the outcome of
 -- Wasm.run on the module and the input, with 2^22 steps, on that engine: its
 -- name (Wasm.Outcome), and for a result, a second line of its bytes in hex.
 
@@ -45,11 +46,11 @@ def hex (bs : List UInt8) : String :=
 def fuel : Term := (List.range 22).foldl (fun t _ => App Q1 (Ref "Nat.double") t) (Form.nat 1)
 
 -- the engine of m pages, the answers gs to grows, its acceptance a of the
--- module, and the answers cs to calls
+-- module, the answers cs to calls, and no choices
 def engine (m : Nat) (gs : String) (a : Bool) (cs : List Nat) : Term :=
   let bool (b : Bool) := ctor (if b then "True" else "False") []
   ctor "Wasm_2f_impl_3a_Wasm.Engine"
-    [ctor "U32" [bits 32 m], list (gs.toList.map fun c => bool (c == '1')), bool a, list (cs.map Form.nat)]
+    [bits 64 m, list (gs.toList.map fun c => bool (c == '1')), bool a, list (cs.map Form.nat), list []]
 
 def main' : IO Unit := do
   let B ← Script.book

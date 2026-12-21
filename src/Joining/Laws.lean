@@ -19,7 +19,7 @@ def compileOf (p : List UInt8) : Term := App Q2 (Ref (impl "Compiler.compile")) 
 
 -- Wasm.run(f, c, i, e)
 def wasmOf (f : Nat) (c : Term) (i : List UInt8) (e : Engine) : Term :=
-  spine (Ref (impl "Wasm.run")) [(Q1, Form.nat f), (Q1, c), (Q1, bytes i), (Q1, engineOf e)]
+  spine (Ref (impl "Wasm.run")) [(Q2, Form.nat f), (Q1, c), (Q1, bytes i), (Q1, engineOf e)]
 
 -- Program.gives(p, i, n)
 def givesOf (p i : List UInt8) (n : Nat) : Term :=
@@ -52,7 +52,7 @@ theorem law_no_wrong_result (hc : Book.check B = .ok ()) (hB : Trusted B)
     (typed_bytes hT cl (bs := p))) (typed_bytes hT cl (bs := i))) (typed_engine hB cl (e := e)))
     (typed_bytes hT cl (bs := o))
   simp [Term.inst, Term.sub, Subst.one, Subst.up, Term.ren] at h1
-  have hr' : Runs B (App Q1 (App Q1 (App Q1 (App Q1 (Ref (impl "Wasm.run")) (Form.nat f))
+  have hr' : Runs B (App Q1 (App Q1 (App Q1 (App Q2 (Ref (impl "Wasm.run")) (Form.nat f))
       (App Q2 (Ref (impl "Compiler.compile")) (bytes p))) (bytes i)) (engineOf e))
       (Tup Q1 (Lab (impl "Wasm.Outcome.result")) (Tup Q1 (bytes o) (Lab "()"))) := hr
   have h2 := Typed.app h1 (runs_rfl hc hr' (T := Ref (impl "Wasm.Outcome")))

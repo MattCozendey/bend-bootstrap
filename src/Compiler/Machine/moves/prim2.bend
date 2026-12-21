@@ -7,7 +7,7 @@ import ../../../Shared/shared.bend as Sd
 import ../../../Book/impl.bend as Bk
 import ../../../Eval/impl.bend as El
 import ../../../Program/impl.bend as Pg
-import ../../../Wasm/impl.bend as Wa
+import ../../../Wasm/i32/impl.bend as Wa
 import ../../need_big.bend as N
 import ../../Cir/impl.bend as Cr
 import ../../Cir/simulation_numbers.bend as Z

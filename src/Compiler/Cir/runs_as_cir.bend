@@ -12,7 +12,7 @@ import Base
 import ../../Shared/shared.bend as Sd
 import ../../Book/impl.bend as Bk
 import ../../Eval/impl.bend as El
-import ../../Wasm/impl.bend as Wa
+import ../../Wasm/i32/impl.bend as Wa
 import ./grants.bend as Gr
 import ./impl.bend as Cr
 import ../Machine/impl.bend as Mc

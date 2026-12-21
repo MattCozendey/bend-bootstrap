@@ -6,17 +6,14 @@ import Eval.Generated.Eval
 -- ======
 --
 -- The Bend values that the theorems of Compiler.lean pass to a law: a Nat, a
--- list of bytes, a U32, a list of Bools, a list of Nats. They are closed,
+-- list of bytes, a Word(n), a list of Bools, a list of Nats. They are closed,
 -- live, renamed as themselves, and typed at Base's Nat, List<&2, Word(8n)>,
--- U32, List<&2, Bool> and List<&2, Nat> in a book that holds Base's defs of
+-- Word(n), List<&2, Bool> and List<&2, Nat> in a book that holds Base's defs of
 -- those types; and a value of type Nat is the form of a Nat.
 
 open Quan Term
 
 set_option linter.unusedSimpArgs false
-
--- a U32, as `bend -o` writes a value of Base's U32
-def Form.u32 (m : UInt32) : Term := ctor "U32" [bits 32 m.toNat]
 
 -- a list of Bools, as a value of Base's List<&2, Bool>
 def Form.bools (gs : List Bool) : Term := list (gs.map Form.bool)
@@ -49,8 +46,6 @@ theorem plain_nat : Plain (Form.nat n) := by
   induction n with
   | zero => exact plain_ctor nofun
   | succ n ih => exact plain_ctor (by simpa using ih)
-
-theorem plain_u32 : Plain (Form.u32 m) := plain_ctor (by simpa using plain_bits)
 
 theorem plain_bools : Plain (Form.bools gs) := plain_list (by
   intro x hx
@@ -105,8 +100,6 @@ macro "kept_name" : tactic => `(tactic| exact impl_kept (by decide))
 @[simp] theorem impl_Con : impl "Con" = "Con" := by kept_name
 @[simp] theorem impl_List : impl "List" = "List" := by kept_name
 @[simp] theorem impl_List_arms : impl "List.arms" = "List.arms" := by kept_name
-@[simp] theorem impl_U32 : impl "U32" = "U32" := by kept_name
-@[simp] theorem impl_U32_arms : impl "U32.arms" = "U32.arms" := by kept_name
 @[simp] theorem impl_WNil : impl "WNil" = "WNil" := by kept_name
 @[simp] theorem impl_WCon : impl "WCon" = "WCon" := by kept_name
 @[simp] theorem impl_Word : impl "Word" = "Word" := by kept_name
@@ -152,8 +145,6 @@ theorem impl_ctor (hk : impl k = k) : Rename.term impl (ctor k fs) = ctor k (fs.
   | zero => simp [Form.nat, impl_ctor]
   | succ n ih => simp [Form.nat, impl_ctor, ih]
 
-@[simp] theorem impl_u32 : Rename.term impl (Form.u32 m) = Form.u32 m := by simp [Form.u32, impl_ctor]
-
 @[simp] theorem impl_bools : Rename.term impl (Form.bools gs) = Form.bools gs := by
   induction gs with
   | nil => simp [Form.bools, list, impl_ctor]
@@ -176,10 +167,9 @@ theorem impl_ctor (hk : impl k = k) : Rename.term impl (ctor k fs) = ctor k (fs.
 
 -- Base's defs of the types of the values
 def baseTypes : List Def :=
-  [«evalVersion.Nat», «evalVersion.Nat.arms», «evalVersion.List», «evalVersion.List.arms», «evalVersion.U32»,
-   «evalVersion.U32.arms», «evalVersion.Word», «evalVersion.Word.Nil», «evalVersion.Word.Nil.arms»,
-   «evalVersion.Word.Con», «evalVersion.Word.Con.arms», «evalVersion.Bool», «evalVersion.Bool.arms»,
-   «evalVersion.Maybe», «evalVersion.Maybe.arms»]
+  [«evalVersion.Nat», «evalVersion.Nat.arms», «evalVersion.List», «evalVersion.List.arms», «evalVersion.Word»,
+   «evalVersion.Word.Nil», «evalVersion.Word.Nil.arms», «evalVersion.Word.Con», «evalVersion.Word.Con.arms»,
+   «evalVersion.Bool», «evalVersion.Bool.arms», «evalVersion.Maybe», «evalVersion.Maybe.arms»]
 
 -- Base's Word(8n)
 def word8 : Term := App Q1 (Ref "Word") (Form.nat 8)
@@ -278,14 +268,6 @@ theorem typed_bits (hT : Contains B baseTypes) (cl : Book.Closed B) :
       simp only [Term.inst, Term.sub, Subst.one, Subst.up, plain_nat.ren, plain_nat.sub]
       exact .refl
 
-theorem typed_u32 (hT : Contains B baseTypes) (cl : Book.Closed B) :
-    Typed B [] (ctor "U32" [bits 32 v]) (Ref "U32") := by
-  refine tup1 (.lab (by simp)) ?_ (.step (delta hT cl «evalVersion.U32») .refl)
-  simp only [Term.inst, Term.sub, Subst.one]
-  refine tup1 (Bt := Enu ["()"]) (typed_bits hT cl) (lab1 (ks := ["()"]) (by simp) ?_) ?_
-  · simp only [Term.inst, Term.sub]; exact .refl
-  · exact .step (.app (delta hT cl «evalVersion.U32.arms») par_refl) (.step (.hit par_refl) .refl)
-
 theorem typed_bytes (hT : Contains B baseTypes) (cl : Book.Closed B) :
     Typed B [] (bytes bs) listBytes := by
   have hl : Pars B listBytes (Sig Q1 (Enu ["Nil", "Con"])
@@ -320,9 +302,6 @@ theorem typed_bytes (hT : Contains B baseTypes) (cl : Book.Closed B) :
       simp only [Term.inst, Term.sub, Subst.one, Subst.up, Term.ren, word8, plain_nat.ren, plain_nat.sub]
       refine .step (.miss (by decide) par_refl) ?_
       exact .step (.hit par_refl) .refl
-
-theorem typed_u32' (hT : Contains B baseTypes) (cl : Book.Closed B) :
-    Typed B [] (Form.u32 m) (Ref "U32") := typed_u32 hT cl
 
 theorem typed_bools (hT : Contains B baseTypes) (cl : Book.Closed B) :
     Typed B [] (Form.bools gs) listBools := by

@@ -36,3 +36,27 @@ theorem steps_complete : Steps bk n t v → Value bk v → n ≤ fuel → steps 
   intro s hv hn
   have h := steps_complete_from (m := 0) s hv hn
   rwa [Nat.zero_add] at h
+
+-- at most fuel more steps of t, whose variable 0 is the term x, after n: the
+-- machine knows x to be Data, so that a large x (a Nat of fuel) costs no check
+def stepsWith (bk : Book) (fuel : Nat) (t x : Term) (n : Nat) : Term × Nat :=
+  Machine.run bk (Ops.prepare bk) Machine.gas fuel (Machine.initWith t x) n
+
+-- a run with x, when x is Data, takes steps of Eval from t with x for its
+-- variable 0
+theorem stepsWith_sound (hx : Data x) : stepsWith bk fuel t x 0 = (u, n) →
+    Steps bk n (sub (Env.sub [x]) t) u ∧ n ≤ fuel := by
+  intro h
+  obtain ⟨k, e, s, hk⟩ := Machine.run_sound rfl (Machine.initWith_ok hx) h
+  rw [Machine.initWith_term] at s
+  rw [Nat.zero_add] at e
+  subst e
+  exact ⟨s, hk⟩
+
+-- and reaches each value that Eval reaches within its fuel
+theorem stepsWith_complete (hx : Data x) : Steps bk n (sub (Env.sub [x]) t) v → Value bk v → n ≤ fuel →
+    stepsWith bk fuel t x 0 = (v, n) := by
+  intro s hv hn
+  have h := Machine.run_complete (m := 0) (g := Machine.gas) rfl (Machine.initWith_ok (t := t) hx)
+    (by rwa [Machine.initWith_term]) hv hn
+  rwa [Nat.zero_add] at h

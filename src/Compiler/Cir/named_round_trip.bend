@@ -10,7 +10,7 @@
 
 import Base
 import ../../Shared/shared.bend as Sd
-import ../../Wasm/impl.bend as Wa
+import ../../Wasm/i32/impl.bend as Wa
 import ./impl.bend as Cr
 import ./module_round_trip.bend as MO
 import ../Machine/routines/input.bend as In

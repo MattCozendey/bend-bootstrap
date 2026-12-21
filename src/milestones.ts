@@ -20,7 +20,7 @@
 
 // imports
 
-import { mkdirSync, readFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, renameSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { getArgs, getBend, getLake, REPO, run } from "./Shared/shared.ts";
 
@@ -31,18 +31,9 @@ const ALL = /^ALL: \d+ passed, (\d+) failed, \d+ unsupported, (\d+) not done$/m;
 const FORMS = /^FORMS: \d+ that the compiler emits, not run by a passing test: \[(.*)\]$/m;
 const UNSUPPORTED = /^UNSUPPORTED \d+: (.*)$/gm;
 
-// the causes of unsupported assertions that are outside the subset (README 1.6): what the
-// compiler does not emit (values, instructions and module parts), and what the subset leaves out
-const OUTSIDE = [
-  "non-i32 values",
-  "instructions that the compiler does not emit",
-  "imports",
-  "globals",
-  "an instruction after br",
-  "more than one data segment",
-  "a memory maximum",
-  "non-ASCII names",
-];
+// the causes of unsupported assertions that are outside the subset (README 1.6): imports, which
+// the host of README 3.1 does not give, and Wasm GC
+const OUTSIDE = ["imports", "Wasm GC"];
 
 // side effects
 
@@ -59,12 +50,16 @@ run(getLake(["lean", "src/Joining/scripts/Trusted.lean"], { BOOK: at("main.bendt
 console.log("2. ok: main.bend's book holds the proven Bend versions exactly");
 
 run(getBend(join(REPO, "src/Wasm/impl.bend"), at("wasm.bendtt")));
+// an earlier run's report orders the scripts, slowest first, among the threads
+if (existsSync(at("wasm.log"))) renameSync(at("wasm.log"), at("wasm.prior.log"));
 run({
   ...getLake(["lean", "src/Wasm/scripts/WasmTests.lean"], {
     BOOK: at("wasm.bendtt"),
     MAIN: at("main.bendtt"),
     TESTS: join(REPO, "src/Wasm/tests/bin"),
     OUT: at("wasm.log"),
+    PRIOR: at("wasm.prior.log"),
+    THREADS: process.env.THREADS ?? "3",
   }),
 });
 const report = readFileSync(at("wasm.log"), "utf8");

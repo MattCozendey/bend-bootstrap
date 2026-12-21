@@ -13,7 +13,7 @@
 #    the two agree.
 
 import Base
-import ../../Wasm/impl.bend as Wa
+import ../../Wasm/i32/impl.bend as Wa
 import ./impl.bend as Cr
 
 # 1: Cir's check of emit and its room pass at 16 × 268435455 + 15
