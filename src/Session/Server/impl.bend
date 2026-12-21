@@ -162,7 +162,7 @@ def Server.step(st: ServerState, cmd: ServerCmd) -> ServerTurn:
       Server.trace_def.of(eng, spans, next_span, aid, did, fuel,
         Tr.Trie.get(Eng.CachedDef, did, Server.defs_trie(eng)))
     case ServerState{+eng, spans, next_span} ServerCmd.compile{aid, +fuel}:
-      +ds = Opt.Opt.book_defs(fuel, Eng.Engine.book_defs(eng))
+      +ds = Opt.Opt.book_safe(fuel, Eng.Engine.book_defs(eng))
       Server.compile.routed(Rt.Router.decide(ds), eng, spans, next_span, aid, fuel)
     case ServerState{eng, spans, next_span} ServerCmd.sync_units{aid}:
       Server.sync_units.of(spans, next_span, aid, Eng.Engine.sync_units(eng))
