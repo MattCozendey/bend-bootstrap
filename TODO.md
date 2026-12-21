@@ -32,8 +32,9 @@ stays whole, with its proofs, as the fallback of the new one.
      52,000 `assert_return`), with the engine's choice bits all False, then all True.
    - Checks before the PR: fresh verdict, all milestones, `Trusted.lean` and statement fingerprints regenerated.
 
-   **Where step 4 is (2026-12-21).** Branch `claude/new-compiler`, pushed at `2c25580` (work in progress; the verdict
-   does not pass until the simulation is proven).
+   **Where step 4 is (2026-12-21).** Branch `claude/new-compiler`, pushed at `21ceb5c` (work in progress; the verdict
+   does not pass until the simulation is proven). The agents' proofs are pushed as they stood then; the agents keep
+   working in the session's own checkout, so pull again before working on `src/Wasm/proofs/`.
    - **Done:**
      - The new model (12,495 lines). The owner reviewed and approved it (README 4.1).
      - README 3.1: "+ NaN + relaxed SIMD choice of the engine" (approved).
@@ -48,26 +49,29 @@ stays whole, with its proofs, as the fallback of the new one.
        assertions).
      - The model's call loop is a tail call (owner's decision): `Wasm.call.plus` held one pending frame per model
        step in the interpreter (10 GB at 6M steps). It now counts steps in an accumulator, `Wasm.call.go(fuel, n,
-       ...)`; results and step counts are as before. (A first form gave the fuel left: results then held a unary
-       Nat of millions of steps, which the harness walks on every command; superseded.) Checked (108 defs); being
-       tested.
+       ...)`; results and step counts are as before (`c6e984a`). (A first form gave the fuel left: results then held
+       a unary Nat of millions of steps, which the harness walks on every command; superseded.) Checked (108 defs);
+       13 of 15 scripts rerun with 0 failures, most now in seconds (i32 95 s to 1 s, f64 217 s to 12 s).
    - **Interpreter speed, merged** into `claude/new-compiler` (`5b089ed`, `3d08a23`): proven fast calls of Base's
      `Word` operations at any width, and the model's fuel passed as a local known to be Data. f64 217 s to 11 s,
      i64 23 s to 1 s, `simd_f32x4_arith` 162 s to 13 s, `call_indirect` 485 s. `lake build` passes (only the three
      standard axioms).
-   - **Harness:** model fuel 8M and Eval step cap 4e10 (for `return_call_ref`'s million tail calls), not committed
-     yet; being tested.
+   - **Harness:** model fuel 8M and Eval step cap 4e10 (for `return_call_ref`'s million tail calls), `c6e984a`;
+     `return_call_ref` is being tested (memory flat at 1.7 GB, where it grew to 10 GB).
    - **In progress (agents), proofs in `src/Wasm/proofs/`:**
      - Decoding (D): `Old.decode.module(w) == Some{o}` gives `bind(Dc.decode.module(w), Down.module) == Some{o}`.
-       `down.bend`, `facts.bend` and `leb.bend` check (114 defs); LEB128 is done. Left: names, types, limits,
-       exports, instructions, code and data, sections, the module.
-     - Validation (V): `Down.module(n) == Some{o}` and old validity give new validity. `valid_word.bend`: 29 defs
-       check. Left: almost all, about 90%.
-     - Runtime: `run_rel.bend` (the relation, 45 defs) and `run_lists.bend` (39 defs) check. Left: the bytes trie,
-       the one-step lemma (about 20 cases), the call loop by fuel, invoke, the Host run, instantiation, the glue
-       with (D) and (V).
+       185 defs check (`down`, `facts`, `leb`, `decode_shrink`, `decode_parts`, `decode_instrs`): LEB128, byte
+       strings, names, function types, limits, exports, block types, and the type, memory and export sections.
+       Left: the instruction opcodes and loop, the code section (locals), data, section order, the top theorem.
+     - Validation (V): `Down.module(n) == Some{o}` and old validity give new validity. 121 defs check
+       (`valid_word`, `valid_stack`, `valid_sim`), about 35%. Left: the per-instruction cases, the induction over
+       instructions, functions, exports, memory, data, the module.
+     - Runtime: **the one-step lemma is proven**: for a frame and store in the old model's part, one step of the
+       new model matches one step of the old one, for every instruction, and stays in that part (`run_step.bend`).
+       160 defs check (`run_rel`, `run_lists`, `run_bytes`, `run_step`). Left: the call loop by fuel (in progress),
+       invoke, the Host run, instantiation, the glue with (D) and (V).
      - No disagreement between the models found so far.
-   - **Then:** run all 244 scripts with bits False and True; `src/Compiler/proof.bend` imports the proof of `simulation`; fresh verdict; regenerate
+   - **Then:** run all 244 scripts with bits False and True (the speedups make this a matter of minutes for most); `src/Compiler/proof.bend` imports the proof of `simulation`; fresh verdict; regenerate
      `Trusted.lean` and the fingerprints; milestones 1 to 5 (`agree.ts` and `differential.ts` updated if needed);
      one step 4 commit, rebased on main; the PR.
    - **This session stops after step 4** (the owner's instruction): it ends with step 4's PR; steps 5 to 7 start in
