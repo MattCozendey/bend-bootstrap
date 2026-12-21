@@ -144,9 +144,17 @@ Steps 5, 6 and 7 go in one PR, on a branch from step 4's.
 - Parsing and translation to Wasm take no fuel: each ends by structure.
 - The optimization fuel is a budget per strongly connected component, not one budget for the whole program, so a
   change to one def cannot change how much fuel another def gets.
-- A rewrite done while parsing (constant folding, a dead branch) spends the optimization fuel. The optimizer alone,
-  on the parsed program, defines the result; the parser may do a rewrite early only when the result stays the same.
-  Doing it early makes the compiler faster, never the output.
+- The parser does two things, and only the second takes fuel:
+  - It chooses the core term of the source: any core term that means what the source means (the frontend's own
+    proof, step 9). Choosing the best one is free. Pattern-match compilation is the main case: nested patterns can
+    become a decision tree with duplicated arms or a compact one, and only the parser sees the source patterns.
+  - A rewrite of that core term (constant folding, a dead branch) belongs to the optimizer and spends the
+    optimization fuel. The optimizer alone, on the parsed program, defines the result; the parser may do a rewrite
+    early only when the result stays the same. Doing it early makes the compiler faster, never the output.
+- A rewrite must keep Eval's result on every program, unchecked ones included (README 2.5). Some need more than
+  the term's shape: a match whose arms are all equal can drop the match only when its scrutinee is known to reduce
+  to a constructor (for example on the typed path, after the checker of step 8); on a stuck scrutinee Eval gives
+  no result, and the compiled program must not give one either.
 - The checker's normal forms are cached by term and budget, and the optimizer starts from them: two fuels, one
   reduction of each def.
 
