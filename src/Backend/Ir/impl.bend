@@ -49,7 +49,8 @@ type Bir.Stmt is Data:
   Bir.Stmt.mem_copy{dst: Bir.Expr, src: Bir.Expr, len: Bir.Expr}
   Bir.Stmt.if{cond: Bir.Expr, yes: Bir.Stmt, no: Bir.Stmt}
   Bir.Stmt.while{cond: Bir.Expr, body: Bir.Stmt}
-  Bir.Stmt.switch{scrut: Bir.Expr, arms: List<&2, Bir.Stmt>, fallback: Bir.Stmt}
+  Bir.Stmt.switch{scrut: Bir.Expr, arms: Bir.Stmt, count: U32, fallback: Bir.Stmt}
+  Bir.Stmt.arm{body: Bir.Stmt, next: Bir.Stmt, exit_depth: U32}
   Bir.Stmt.call{fn_idx: U32, args: List<&2, Bir.Expr>, dst: Nat}
   Bir.Stmt.call_ref{fn_ref: Bir.Expr, type_idx: U32, args: List<&2, Bir.Expr>, dst: Nat}
   Bir.Stmt.ret{val: Bir.Expr}

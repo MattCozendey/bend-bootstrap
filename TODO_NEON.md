@@ -119,10 +119,11 @@ Measured via `src/Backend/bench.ts` on **Bun 1.5.0 (JSC)** and **Node v24.20.0 (
 - [x] `src/Incremental/proof.bend`: **ALL PROOFS CHECK** for `fuel_advance_bounds_left` and `fuel_advance_resumable`.
 - [x] `src/Backend/Value/impl.bend`: 64-bit tagged-word value representation + RC-with-reuse node header layout.
 - [x] `src/Backend/Ir/impl.bend`: target-independent 64-bit structured-loop / `call_ref` / `v128` / `memory.copy` IR (`Bir`) + single-mask `rc==1 & arity==k` in-place reuse primitive.
-- [ ] `src/Backend/WasmEmit/`: Wasm 3.0 binary emitter producing per-def `CompiledUnit` + module linker (`memory`, `table (ref null $fn)`, `alloc`, `run` status `0..3`, `name` section).
-- [ ] `src/Backend/Runtime/`: RC-with-reuse allocator, free lists, `v128` byte eq, `i64` scalar hash, and `call_ref` closure apply routines in `Bir`.
-- [ ] `src/Backend/Lower/`: native Bend2-to-`Bir` lowering for all defs + router with existing `src/Compiler/` fallback.
-- [ ] Full `Eval` simulation proofs per compiler rule and runtime routine + `Program.need` / `Program.frames` bounds; raise `Program.memory` cap from `2^16` to `2^48` pages once full coverage is proven.
+- [x] `src/Backend/WasmEmit/impl.bend`: Wasm 3.0 binary emitter producing per-def `CompiledUnit` + module linker (`memory`, `alloc`, `run` status `0..3`, `name` section).
+- [x] `src/Backend/Runtime/impl.bend`: 64-bit RC-with-reuse allocator, size-class free lists, `v128` SIMD byte eq, `i64` scalar hash, and `alloc`/`run` host ABI — verified end-to-end in both Bun (JSC) and `src/Wasm/impl.bend`.
+- [x] `src/Backend/Router/impl.bend`: wired fast-path `CompiledUnit` backend with `src/Compiler/impl.bend` as always-sound fallback.
+- [ ] `src/Backend/Lower/`: full native Bend2-to-`Bir` lowering for all defs (closures via `call_ref`, tail-SCCs via structured loops, RC-reuse constructors).
+- [ ] Full `Eval` simulation proofs per compiler rule and runtime routine + `Program.need` / `Program.frames` bounds; switch `src/Compiler/impl.bend` to route through `Router.compile` and raise `Program.memory` cap from `2^16` to `2^48` pages once full coverage is proven.
 
 #### Slice C2 — 2-Tier Per-SCC Supercompiler + Traceability
 - ANF + Join Points lowering and residualization (proven round-trip with `Eval`).
