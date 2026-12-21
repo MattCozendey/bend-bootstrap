@@ -547,53 +547,58 @@ def Sp.rule_step_is_eval_step(ds, t, t2, h):
 
 def RP.iter_steps.cons(+ds: List<&2, Bk.Def>, +m: Nat, +t: Bk.Term, +t2: Bk.Term, +l: U32,
   hstep: {El.Eval.step(ds, t) == Some{t2} : Maybe<Bk.Term>},
-  sub: Sigma<Nat, k => {El.Eval.steps(k, ds, t2) == Some{Rl.Rule.state(IncP.Fuel.iter(~Bk.Term, ~Rl.Rule.step, m, Inc.FuelResult{t2, Inc.FuelStatus.out_of_fuel{}, Inc.U32.dec(l)}))} : Maybe<Bk.Term>}>) ->
-  Sigma<Nat, k => {El.Eval.steps(k, ds, t) == Some{Rl.Rule.state(IncP.Fuel.iter(~Bk.Term, ~Rl.Rule.step, m, Inc.FuelResult{t2, Inc.FuelStatus.out_of_fuel{}, Inc.U32.dec(l)}))} : Maybe<Bk.Term>}>:
+  sub: Sigma<Nat, k => Sigma<{Nat.is_le(k, m) == True{} : Bool},
+    _ => {El.Eval.steps(k, ds, t2) == Some{Rl.Rule.state(IncP.Fuel.iter(~Bk.Term, ~Rl.Rule.step, m, Inc.FuelResult{t2, Inc.FuelStatus.out_of_fuel{}, Inc.U32.dec(l)}))} : Maybe<Bk.Term>}>>) ->
+  Sigma<Nat, k => Sigma<{Nat.is_le(k, 1n+m) == True{} : Bool},
+    _ => {El.Eval.steps(k, ds, t) == Some{Rl.Rule.state(IncP.Fuel.iter(~Bk.Term, ~Rl.Rule.step, m, Inc.FuelResult{t2, Inc.FuelStatus.out_of_fuel{}, Inc.U32.dec(l)}))} : Maybe<Bk.Term>}>>:
   match sub:
-    case Tuple{+k2, hk2}:
-      Tuple{1n+k2,
+    case Tuple{+k2, Tuple{hle, hk2}}:
+      Tuple{1n+k2, Tuple{hle,
         Equal.trans(Maybe<Bk.Term>,
           El.Eval.run(k2, ds, El.Eval.step(ds, t)),
           El.Eval.run(k2, ds, Some{t2}),
           Some{Rl.Rule.state(IncP.Fuel.iter(~Bk.Term, ~Rl.Rule.step, m, Inc.FuelResult{t2, Inc.FuelStatus.out_of_fuel{}, Inc.U32.dec(l)}))},
           Equal.cong(Maybe<Bk.Term>, Maybe<Bk.Term>, r => El.Eval.run(k2, ds, r), El.Eval.step(ds, t), Some{t2}, hstep),
-          hk2)}
+          hk2)}}
 
 def RP.iter_steps.of(+ds: List<&2, Bk.Def>, +m: Nat, +t: Bk.Term, +l: U32,
   next: Maybe<&2, Bk.Term>, hnext: {Rl.Rule.step(t) == next : Maybe<&2, Bk.Term>},
   ih: @+t2: Bk.Term -> @+st2: Inc.FuelStatus -> @+l2: U32 ->
-    Sigma<Nat, k => {El.Eval.steps(k, ds, t2) == Some{Rl.Rule.state(IncP.Fuel.iter(~Bk.Term, ~Rl.Rule.step, m, Inc.FuelResult{t2, st2, l2}))} : Maybe<Bk.Term>}>) ->
-  Sigma<Nat, k => {El.Eval.steps(k, ds, t) == Some{Rl.Rule.state(IncP.Fuel.iter(~Bk.Term, ~Rl.Rule.step, m, Inc.Fuel.step_one.of(Bk.Term, next, t, l)))} : Maybe<Bk.Term>}>:
+    Sigma<Nat, k => Sigma<{Nat.is_le(k, m) == True{} : Bool},
+      _ => {El.Eval.steps(k, ds, t2) == Some{Rl.Rule.state(IncP.Fuel.iter(~Bk.Term, ~Rl.Rule.step, m, Inc.FuelResult{t2, st2, l2}))} : Maybe<Bk.Term>}>>) ->
+  Sigma<Nat, k => Sigma<{Nat.is_le(k, 1n+m) == True{} : Bool},
+    _ => {El.Eval.steps(k, ds, t) == Some{Rl.Rule.state(IncP.Fuel.iter(~Bk.Term, ~Rl.Rule.step, m, Inc.Fuel.step_one.of(Bk.Term, next, t, l)))} : Maybe<Bk.Term>}>>:
   match next:
     case None{}:
-      Tuple{0n,
+      Tuple{0n, Tuple{{==},
         Equal.cong(Inc.FuelResult<Bk.Term>, Maybe<Bk.Term>, r => Some{Rl.Rule.state(r)},
           Inc.FuelResult{t, Inc.FuelStatus.fixpoint{}, l},
           IncP.Fuel.iter(~Bk.Term, ~Rl.Rule.step, m, Inc.FuelResult{t, Inc.FuelStatus.fixpoint{}, l}),
           Equal.sym(Inc.FuelResult<Bk.Term>,
             IncP.Fuel.iter(~Bk.Term, ~Rl.Rule.step, m, Inc.FuelResult{t, Inc.FuelStatus.fixpoint{}, l}),
             Inc.FuelResult{t, Inc.FuelStatus.fixpoint{}, l},
-            IncP.Fuel.iter_fix(~Bk.Term, ~Rl.Rule.step, m, t, l)))}
+            IncP.Fuel.iter_fix(~Bk.Term, ~Rl.Rule.step, m, t, l)))}}
     case Some{+t2}:
       RP.iter_steps.cons(ds, m, t, t2, l, RP.step_is_eval(ds, t, t2, hnext),
         ih(t2, Inc.FuelStatus.out_of_fuel{}, Inc.U32.dec(l)))
 
 def RP.iter_steps(+ds: List<&2, Bk.Def>, n: Nat, +t: Bk.Term, st: Inc.FuelStatus, +l: U32) ->
-  Sigma<Nat, k => {El.Eval.steps(k, ds, t) == Some{Rl.Rule.state(IncP.Fuel.iter(~Bk.Term, ~Rl.Rule.step, n, Inc.FuelResult{t, st, l}))} : Maybe<Bk.Term>}>:
+  Sigma<Nat, k => Sigma<{Nat.is_le(k, n) == True{} : Bool},
+    _ => {El.Eval.steps(k, ds, t) == Some{Rl.Rule.state(IncP.Fuel.iter(~Bk.Term, ~Rl.Rule.step, n, Inc.FuelResult{t, st, l}))} : Maybe<Bk.Term>}>>:
   match n:
     case 0n:
-      Tuple{0n, {==}}
+      Tuple{0n, Tuple{{==}, {==}}}
     case 1n+(+m):
       match st:
         case Inc.FuelStatus.fixpoint{}:
-          Tuple{0n,
+          Tuple{0n, Tuple{{==},
             Equal.cong(Inc.FuelResult<Bk.Term>, Maybe<Bk.Term>, r => Some{Rl.Rule.state(r)},
               Inc.FuelResult{t, Inc.FuelStatus.fixpoint{}, l},
               IncP.Fuel.iter(~Bk.Term, ~Rl.Rule.step, m, Inc.FuelResult{t, Inc.FuelStatus.fixpoint{}, l}),
               Equal.sym(Inc.FuelResult<Bk.Term>,
                 IncP.Fuel.iter(~Bk.Term, ~Rl.Rule.step, m, Inc.FuelResult{t, Inc.FuelStatus.fixpoint{}, l}),
                 Inc.FuelResult{t, Inc.FuelStatus.fixpoint{}, l},
-                IncP.Fuel.iter_fix(~Bk.Term, ~Rl.Rule.step, m, t, l)))}
+                IncP.Fuel.iter_fix(~Bk.Term, ~Rl.Rule.step, m, t, l)))}}
         case Inc.FuelStatus.out_of_fuel{}:
           RP.iter_steps.of(ds, m, t, l, Rl.Rule.step(t), {==},
             +t2 => +st2 => +l2 => RP.iter_steps(ds, m, t2, st2, l2))
@@ -606,5 +611,6 @@ def Sp.rule_reduce_is_eval_steps(ds, fuel, t):
     Inc.Fuel.advance(~Bk.Term, ~Rl.Rule.step, fuel, t),
     IncP.Fuel.iter(~Bk.Term, ~Rl.Rule.step, U32.to_nat(fuel), Inc.FuelResult{t, Inc.FuelStatus.out_of_fuel{}, fuel}),
     IncP.Fuel.advance_eq_iter(~Bk.Term, ~Rl.Rule.step, fuel, t)) :
-    Sigma<Nat, k => {El.Eval.steps(k, ds, t) == Some{Rl.Rule.state(_)} : Maybe<Bk.Term>}>
+    Sigma<Nat, k => Sigma<{Nat.is_le(k, U32.to_nat(fuel)) == True{} : Bool},
+      _ => {El.Eval.steps(k, ds, t) == Some{Rl.Rule.state(_)} : Maybe<Bk.Term>}>>
   RP.iter_steps(ds, U32.to_nat(fuel), t, Inc.FuelStatus.out_of_fuel{}, fuel)

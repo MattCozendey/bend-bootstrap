@@ -1,9 +1,8 @@
 import Base
 import ./impl.bend as Tr
-import ./spec.bend as Sp
 
-# Proof of Incremental/Trie/spec.bend
-# ===================================
+# Incremental.Trie Proofs (internal data-structure lemmas)
+# ========================================================
 
 def TP.get_empty(-V: Data, n: Nat, w: Word(n)) -> {Tr.Trie.get_w(V, n, w, Tr.Trie.empty{}) == None{} : Maybe<&2, V>}:
   match n w:
@@ -36,7 +35,8 @@ def TP.get_after_set_w(-V: Data, n: Nat, w: Word(n), +v: V, t: Tr.Trie<V>) ->
         case Tr.Trie.node{_, hi}:
           TP.get_after_set_w(V, p, rest, v, hi)
 
-def Sp.trie_get_after_set(V, k, v, t):
+def TP.trie_get_after_set(-V: Data, k: U32, +v: V, t: Tr.Trie<V>) ->
+  {Tr.Trie.get(V, k, Tr.Trie.set(V, k, v, t)) == Some{v} : Maybe<&2, V>}:
   match k:
     case U32{w}:
       TP.get_after_set_w(V, 32n, w, v, t)
@@ -100,7 +100,8 @@ def TP.set_frame_w(-V: Data, n: Nat, w1: Word(n), w2: Word(n), +v: V, t: Tr.Trie
         case Tr.Trie.node{_, hi}:
           TP.set_frame_w(V, p, r1, r2, v, hi, eq => neq(Equal.cong(Word(p), Word(1n+p), x => WCon{True{}, x}, r1, r2, eq)))
 
-def Sp.trie_set_frame(V, k1, k2, v, t, neq):
+def TP.trie_set_frame(-V: Data, k1: U32, k2: U32, +v: V, t: Tr.Trie<V>, neq: {k1 != k2 : U32}) ->
+  {Tr.Trie.get(V, k2, Tr.Trie.set(V, k1, v, t)) == Tr.Trie.get(V, k2, t) : Maybe<&2, V>}:
   match k1 k2:
     case U32{w1} U32{w2}:
       TP.set_frame_w(V, 32n, w1, w2, v, t, eq => neq(Equal.cong(Word(32n), U32, x => U32{x}, w1, w2, eq)))
@@ -165,7 +166,8 @@ def TP.get_after_del_w(-V: Data, n: Nat, w: Word(n), t: Tr.Trie<V>) ->
         TP.get_prune_hi(V, p, r, lo, Tr.Trie.del_w(V, p, r, hi)),
         TP.get_after_del_w(V, p, r, hi))
 
-def Sp.trie_get_after_del(V, k, t):
+def TP.trie_get_after_del(-V: Data, k: U32, t: Tr.Trie<V>) ->
+  {Tr.Trie.get(V, k, Tr.Trie.del(V, k, t)) == None{} : Maybe<&2, V>}:
   match k:
     case U32{w}:
       TP.get_after_del_w(V, 32n, w, t)

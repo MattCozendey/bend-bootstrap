@@ -1,13 +1,12 @@
 import Base
 import ../Shared/shared.bend as Sd
 import ./impl.bend as Inc
-import ./spec.bend as Sp
 
-# Proof of Incremental/spec.bend
-# ==============================
+# Incremental Fuel Proofs (internal step-machine lemmas)
+# ======================================================
 #
 # Reduces Fuel.advance (binary U32 stepping) to unary Fuel.iter over Nat,
-# then proves fuel_advance_bounds_left and fuel_advance_resumable.
+# then proves Fuel.advance_bounds_left and Fuel.advance_resumable.
 
 # Basic Nat / Bool lemmas
 # -----------------------
@@ -431,9 +430,8 @@ def Fuel.u32_le_of_nat(+a: U32, +b: U32, h: {Nat.is_le(U32.to_nat(a), U32.to_nat
       %Fuel.nat_is_le_eq_cmp(Word.to_nat(32n, aw), Word.to_nat(32n, bw)) : {_ == True{} : Bool}
       h
 
-def Sp.fuel_advance_bounds_left(S, step, f, s):
-  +f = f
-  +s = s
+def Fuel.advance_bounds_left(~S: Data, ~step: S -> Maybe<&2, S>, +f: U32, +s: S) ->
+  {U32.is_le(Inc.Fuel.left(S, Inc.Fuel.advance(~S, ~step, f, s)), f) == True{} : Bool}:
   %Equal.sym(Inc.FuelResult<S>,
     Inc.Fuel.advance(~S, ~step, f, s),
     Fuel.iter(~S, ~step, U32.to_nat(f), Inc.FuelResult{s, Inc.FuelStatus.out_of_fuel{}, f}),
@@ -1007,10 +1005,11 @@ def Fuel.resumable.case(~S: Data, ~step: S -> Maybe<&2, S>, +f1: U32, +f2: U32, 
         {Inc.Fuel.advance(~S, ~step, f2, s1) == Fuel.iter(~S, ~step, U32.to_nat(f2), Inc.FuelResult{s1, Inc.FuelStatus.out_of_fuel{}, _}) : Inc.FuelResult<S>}
       Fuel.advance_eq_iter(~S, ~step, f2, s1)
 
-def Sp.fuel_advance_resumable(S, step, f1, f2, s, fit):
-  +f1 = f1
-  +f2 = f2
-  +s = s
+def Fuel.advance_resumable(
+  ~S: Data, ~step: S -> Maybe<&2, S>, +f1: U32, +f2: U32, +s: S,
+  fit: {U32.is_le(f1, U32.add(f1, f2)) == True{} : Bool}
+) -> {Inc.Fuel.resume(~S, ~step, f2, Inc.Fuel.advance(~S, ~step, f1, s)) ==
+      Inc.Fuel.advance(~S, ~step, U32.add(f1, f2), s) : Inc.FuelResult<S>}:
   +r0 = {Inc.FuelResult{s, Inc.FuelStatus.out_of_fuel{}, f1} : Inc.FuelResult<S>}
   +r1 = {Fuel.iter(~S, ~step, U32.to_nat(f1), r0) : Inc.FuelResult<S>}
   %Equal.sym(Inc.FuelResult<S>, Inc.Fuel.advance(~S, ~step, f1, s), r1, Fuel.advance_eq_iter(~S, ~step, f1, s)) :

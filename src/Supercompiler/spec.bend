@@ -1,29 +1,44 @@
-# supercompiler: top-level soundness & budget laws
-# ================================================
+# supercompiler: top-level whole-book soundness & completeness laws
+# =================================================================
 #
-# Top-level guarantees for the supercompiler:
-#   1. opt_reduce_guarded_is_eval_steps: for EVERY book ds (typed or untyped),
-#      every term t, and every compiler_opt_fuel, Opt.reduce_guarded(fuel, t)
-#      reaches its result in an exact finite number of Eval steps.
-#   2. opt_reduce_guarded_size_bound: Term.size never increases (keeps output
-#      within Program.need).
+# Top-level guarantees for the 2-tier whole-book supercompiler
+# (Tier-1 closed `Data` constant inlining + Tier-0 guarded leaf reduction):
+#   1. book_tier1_sound: for EVERY book ds (typed or untyped), every input i,
+#      and every compiler_opt_fuel, any Program.result produced by the
+#      optimized book is produced by the original book ds.
+#   2. book_tier1_complete: for EVERY book ds, input i, and fuel, any
+#      Program.result reached by ds in n Eval steps is reached by the
+#      optimized book in k <= n Eval steps (never slows down evaluation).
 
 import Base
 import ../Book/impl.bend as Bk
 import ../Eval/impl.bend as El
 import ../Program/impl.bend as Pg
 import ./impl.bend as Opt
+import ./tier1_book_proof.bend as T1B
 
-# Guarded supercompiler reduction always equals an exact Eval.steps sequence
-law opt_reduce_guarded_is_eval_steps:
+def Super.book_tier1(+fuel: U32, +ds: List<&2, Bk.Def>) -> List<&2, Bk.Def>:
+  Opt.Opt.book_safe(fuel, T1B.T1B.book_inline(T1B.T1B.collect_env(ds), ds))
+
+# Whole-book 2-tier supercompiler soundness on Program.result
+law book_tier1_sound:
   for +ds: List<&2, Bk.Def>
   for +fuel: U32
-  for +t: Bk.Term
-  exs k: Nat
-  {El.Eval.steps(k, ds, t) == Some{Opt.Opt.reduce_guarded(fuel, t)} : Maybe<Bk.Term>}
+  for +i: List<&2, Word(8n)>
+  for +k: Nat
+  for +o: List<&2, Word(8n)>
+  for hres: {Pg.Program.result(Super.book_tier1(fuel, ds), El.Eval.steps(k, Super.book_tier1(fuel, ds), Pg.Program.start(i))) == Some{o} : Maybe<&2, List<&2, Word(8n)>>}
+  exs n: Nat
+  {Pg.Program.result(ds, El.Eval.steps(n, ds, Pg.Program.start(i))) == Some{o} : Maybe<&2, List<&2, Word(8n)>>}
 
-# Guarded supercompiler reduction never increases term node count
-law opt_reduce_guarded_size_bound:
+# Whole-book 2-tier supercompiler completeness on Program.result with strict step bound k <= n
+law book_tier1_complete:
+  for +ds: List<&2, Bk.Def>
   for +fuel: U32
-  for +t: Bk.Term
-  {Nat.is_le(Pg.Term.size(Opt.Opt.reduce_guarded(fuel, t)), Pg.Term.size(t)) == True{} : Bool}
+  for +i: List<&2, Word(8n)>
+  for +n: Nat
+  for +o: List<&2, Word(8n)>
+  for hres: {Pg.Program.result(ds, El.Eval.steps(n, ds, Pg.Program.start(i))) == Some{o} : Maybe<&2, List<&2, Word(8n)>>}
+  exs k: Nat
+  Sigma<{Nat.is_le(k, n) == True{} : Bool},
+    _ => {Pg.Program.result(Super.book_tier1(fuel, ds), El.Eval.steps(k, Super.book_tier1(fuel, ds), Pg.Program.start(i))) == Some{o} : Maybe<&2, List<&2, Word(8n)>>}>

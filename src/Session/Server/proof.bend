@@ -88,17 +88,6 @@ def SrvP.trace_exact(
      Srv.ServerReply.trace{Opt.Opt.trace_def(fuel, c_raw, did)} : Srv.ServerReply}
   {==}
 
-def SrvP.word_cmp_refl(n: Nat, w: Word(n)) -> {Word.cmp(n, w, w) == EQ{} : Cmp}:
-  match n w:
-    case 0n WNil{}:
-      {==}
-    case 1n+p WCon{False{}, t}:
-      %Equal.sym(Cmp, Word.cmp(p, t, t), EQ{}, SrvP.word_cmp_refl(p, t)) : {Word.cmp.fin(False{}, False{}, _) == EQ{} : Cmp}
-      {==}
-    case 1n+p WCon{True{}, t}:
-      %Equal.sym(Cmp, Word.cmp(p, t, t), EQ{}, SrvP.word_cmp_refl(p, t)) : {Word.cmp.fin(True{}, True{}, _) == EQ{} : Cmp}
-      {==}
-
 # Theorem 5: Agent no-op apply_delta triggers early cutoff (EngineState & revision preserved)
 def SrvP.apply_delta_cutoff(
   +defs: Tr.Trie<Eng.CachedDef>, +ids: List<&2, U32>, +nid: U32, +rev: U32,
@@ -122,59 +111,11 @@ def SrvP.apply_delta_cutoff(
        U32.add(ns, 1)
      }
    } : Srv.ServerTurn}:
-  %Equal.sym(Maybe<&2, U32>, Eng.Engine.find_id(ids, defs, Inc.Def.name(d)), Some{id}, hfind) :
-    {Srv.Server.record(
-       Eng.Engine.upsert.found(_, d, Inc.Def.name(d), Eng.Engine.hash_def_iface(d), Eng.Engine.hash_def_body(d), defs, ids, nid, rev),
-       spans, ns, aid, 0, 1,
-       Srv.ServerReply.ack{Srv.Server.revision(
-         Eng.Engine.upsert.found(_, d, Inc.Def.name(d), Eng.Engine.hash_def_iface(d), Eng.Engine.hash_def_body(d), defs, ids, nid, rev))}) ==
-     Srv.ServerTurn.do{
-       Srv.ServerReply.ack{rev},
-       Srv.ServerState{
-         Eng.EngineState{defs, ids, nid, rev},
-         Con{Srv.ProfileSpan{aid, ns, 0, 0, 0, 1, 0}, spans},
-         U32.add(ns, 1)
-       }
-     } : Srv.ServerTurn}
-  %Equal.sym(Maybe<&2, Eng.CachedDef>, Tr.Trie.get(Eng.CachedDef, id, defs),
-    Some{Eng.CachedDef{c_id, c_nm, Eng.Engine.hash_def_iface(d), Eng.Engine.hash_def_body(d), raw, opt, st, used, rs, orig, unit, dirty}}, hget) :
-    {Srv.Server.record(
-       Eng.Engine.upsert.check(_, id, d, Inc.Def.name(d), Eng.Engine.hash_def_iface(d), Eng.Engine.hash_def_body(d), defs, ids, nid, rev),
-       spans, ns, aid, 0, 1,
-       Srv.ServerReply.ack{Srv.Server.revision(
-         Eng.Engine.upsert.check(_, id, d, Inc.Def.name(d), Eng.Engine.hash_def_iface(d), Eng.Engine.hash_def_body(d), defs, ids, nid, rev))}) ==
-     Srv.ServerTurn.do{
-       Srv.ServerReply.ack{rev},
-       Srv.ServerState{
-         Eng.EngineState{defs, ids, nid, rev},
-         Con{Srv.ProfileSpan{aid, ns, 0, 0, 0, 1, 0}, spans},
-         U32.add(ns, 1)
-       }
-     } : Srv.ServerTurn}
-  %Equal.sym(Cmp, Word.cmp(64n, Eng.Engine.hash_def_iface(d), Eng.Engine.hash_def_iface(d)), EQ{},
-    SrvP.word_cmp_refl(64n, Eng.Engine.hash_def_iface(d))) :
-    {Srv.Server.record(
-       Eng.Engine.upsert.existing(Cmp.is_eq(_) && Eng.Engine.w64_eq(Eng.Engine.hash_def_body(d), Eng.Engine.hash_def_body(d)),
-         id, d, Inc.Def.name(d), defs, ids, nid, rev),
-       spans, ns, aid, 0, 1,
-       Srv.ServerReply.ack{Srv.Server.revision(
-         Eng.Engine.upsert.existing(Cmp.is_eq(_) && Eng.Engine.w64_eq(Eng.Engine.hash_def_body(d), Eng.Engine.hash_def_body(d)),
-           id, d, Inc.Def.name(d), defs, ids, nid, rev))}) ==
-     Srv.ServerTurn.do{
-       Srv.ServerReply.ack{rev},
-       Srv.ServerState{
-         Eng.EngineState{defs, ids, nid, rev},
-         Con{Srv.ProfileSpan{aid, ns, 0, 0, 0, 1, 0}, spans},
-         U32.add(ns, 1)
-       }
-     } : Srv.ServerTurn}
-  %Equal.sym(Cmp, Word.cmp(64n, Eng.Engine.hash_def_body(d), Eng.Engine.hash_def_body(d)), EQ{},
-    SrvP.word_cmp_refl(64n, Eng.Engine.hash_def_body(d))) :
-    {Srv.Server.record(
-       Eng.Engine.upsert.existing(Cmp.is_eq(_), id, d, Inc.Def.name(d), defs, ids, nid, rev),
-       spans, ns, aid, 0, 1,
-       Srv.ServerReply.ack{Srv.Server.revision(
-         Eng.Engine.upsert.existing(Cmp.is_eq(_), id, d, Inc.Def.name(d), defs, ids, nid, rev))}) ==
+  +heq = EPr.EPr.apply_delta_early_cutoff(defs, ids, nid, rev, id, d, c_id, c_nm, raw, opt, st, used, rs, orig, unit, dirty, hfind, hget)
+  %Equal.sym(Eng.EngineState,
+    Eng.Engine.apply_delta(Eng.EngineState{defs, ids, nid, rev}, Inc.DefDelta.upsert{d}),
+    Eng.EngineState{defs, ids, nid, rev}, heq) :
+    {Srv.Server.record(_, spans, ns, aid, 0, 1, Srv.ServerReply.ack{Srv.Server.revision(_)}) ==
      Srv.ServerTurn.do{
        Srv.ServerReply.ack{rev},
        Srv.ServerState{

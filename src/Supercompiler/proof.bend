@@ -7,10 +7,17 @@ import ./Rules/impl.bend as Rl
 import ./Rules/spec.bend as RSp
 import ./Rules/proof.bend as RPr
 import ./impl.bend as Opt
-import ./spec.bend as Sp
 
-# Proof of Supercompiler/spec.bend + Eval composition lemmas
-# ==========================================================
+# Internal Tier-0 Supercompiler Proofs + Eval composition lemmas
+# ==============================================================
+
+def SP.drop_fuel_le(+ds: List<&2, Bk.Def>, +fuel: U32, +t: Bk.Term, +u: Bk.Term,
+  sub: Sigma<Nat, k => Sigma<{Nat.is_le(k, U32.to_nat(fuel)) == True{} : Bool},
+    _ => {El.Eval.steps(k, ds, t) == Some{u} : Maybe<Bk.Term>}>>) ->
+  Sigma<Nat, k => {El.Eval.steps(k, ds, t) == Some{u} : Maybe<Bk.Term>}>:
+  match sub:
+    case Tuple{+k, Tuple{_, hk}}:
+      Tuple{k, hk}
 
 def SP.pick_steps(+ds: List<&2, Bk.Def>, +t: Bk.Term, +cand: Bk.Term, ok: Bool,
   sub: Sigma<Nat, k => {El.Eval.steps(k, ds, t) == Some{cand} : Maybe<Bk.Term>}>) ->
@@ -21,13 +28,11 @@ def SP.pick_steps(+ds: List<&2, Bk.Def>, +t: Bk.Term, +cand: Bk.Term, ok: Bool,
     case False{}:
       Tuple{0n, {==}}
 
-def Sp.opt_reduce_guarded_is_eval_steps(ds, fuel, t):
-  +ds = ds
-  +fuel = fuel
-  +t = t
+def SP.opt_reduce_guarded_is_eval_steps(+ds: List<&2, Bk.Def>, +fuel: U32, +t: Bk.Term) ->
+  Sigma<Nat, k => {El.Eval.steps(k, ds, t) == Some{Opt.Opt.reduce_guarded(fuel, t)} : Maybe<Bk.Term>}>:
   +cand = Rl.Rule.state(Rl.Rule.reduce(fuel, t))
   SP.pick_steps(ds, t, cand, Nat.is_le(Pg.Term.size(cand), Pg.Term.size(t)),
-    RSp.rule_reduce_is_eval_steps(ds, fuel, t))
+    SP.drop_fuel_le(ds, fuel, t, cand, RSp.rule_reduce_is_eval_steps(ds, fuel, t)))
 
 def SP.pick_size(+t: Bk.Term, +cand: Bk.Term, ok: Bool, hok: {Nat.is_le(Pg.Term.size(cand), Pg.Term.size(t)) == ok : Bool}) ->
   {Nat.is_le(Pg.Term.size(Opt.Opt.pick_smaller(ok, t, cand)), Pg.Term.size(t)) == True{} : Bool}:
@@ -37,9 +42,8 @@ def SP.pick_size(+t: Bk.Term, +cand: Bk.Term, ok: Bool, hok: {Nat.is_le(Pg.Term.
     case False{}:
       IncP.Fuel.nat_le_refl(Pg.Term.size(t))
 
-def Sp.opt_reduce_guarded_size_bound(fuel, t):
-  +fuel = fuel
-  +t = t
+def SP.opt_reduce_guarded_size_bound(+fuel: U32, +t: Bk.Term) ->
+  {Nat.is_le(Pg.Term.size(Opt.Opt.reduce_guarded(fuel, t)), Pg.Term.size(t)) == True{} : Bool}:
   +cand = Rl.Rule.state(Rl.Rule.reduce(fuel, t))
   SP.pick_size(t, cand, Nat.is_le(Pg.Term.size(cand), Pg.Term.size(t)), {==})
 
@@ -91,7 +95,7 @@ def SP.opt_reduce_guarded_sound(
   h2: {El.Eval.steps(k2, ds, Opt.Opt.reduce_guarded(fuel, t)) == v : Maybe<Bk.Term>}
 ) -> Sigma<Nat, k => {El.Eval.steps(k, ds, t) == v : Maybe<Bk.Term>}>:
   SP.opt_reduce_guarded_sound_unpack(ds, t, Opt.Opt.reduce_guarded(fuel, t), k2, v, h2,
-    Sp.opt_reduce_guarded_is_eval_steps(ds, fuel, t))
+    SP.opt_reduce_guarded_is_eval_steps(ds, fuel, t))
 
 def SP.opt_reduce_leaf_if_steps(
   +ds: List<&2, Bk.Def>,
@@ -105,7 +109,7 @@ def SP.opt_reduce_leaf_if_steps(
     case True{}:
       +cand = Opt.Opt.reduce_guarded(fuel, t)
       SP.pick_steps(ds, t, cand, Opt.Opt.is_plain_leaf(cand),
-        Sp.opt_reduce_guarded_is_eval_steps(ds, fuel, t))
+        SP.opt_reduce_guarded_is_eval_steps(ds, fuel, t))
 
 # Opt.reduce_leaf preserves both Eval.steps and plain-leaf classification
 def SP.opt_reduce_leaf_is_eval_steps(

@@ -27,4 +27,5 @@ law rule_reduce_is_eval_steps:
   for +fuel: U32
   for +t: Bk.Term
   exs k: Nat
-  {El.Eval.steps(k, ds, t) == Some{Rl.Rule.state(Rl.Rule.reduce(fuel, t))} : Maybe<Bk.Term>}
+  Sigma<{Nat.is_le(k, U32.to_nat(fuel)) == True{} : Bool},
+    _ => {El.Eval.steps(k, ds, t) == Some{Rl.Rule.state(Rl.Rule.reduce(fuel, t))} : Maybe<Bk.Term>}>
