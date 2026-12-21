@@ -5,9 +5,12 @@ Neon's plan for the fast, incremental, traceable, multi-agent Bend2 supercompile
 
 ## The Goal
 
-A miraculously fast, scalable, traceable, incremental Bend2 supercompiler—written and proven in Bend2,
-self-hosted, and designed for **many simultaneous agents** communicating with one live Bend program
-(combining fast indexing/retrieval with `parable`'s refuter–synthesizer Solver Contract).
+A **miraculously fast end-to-end Bend2 supercompiler written in Bend2 and proven by Bend2**; with
+**incrementality, traceability, scale, and speed** in mind from day 1, with **maximum iterability
+for multi-session agents**; with a **custom-syntax synthesizer–refuter combo** (integrating `parable`'s Solver Contract, native in-session linting/formatting, and a rich
+capability-secured `std://` standard library—`std://base`, `std://eval` proof-carrying mobile code,
+`std://https/...`, `std://ws/...`, collections, etc.). **Obsess over these factors every time for
+every component—never let any of them slip.**
 
 The existing proven compiler (`src/Compiler/`) stays intact as the always-sound fallback.
 
@@ -140,20 +143,28 @@ Measured via `src/Backend/bench.ts` on **Bun 1.5.0 (JSC)** and **Node v24.20.0 (
 - [x] `src/Session/{impl,spec,proof}.bend` + `src/Session/Server/impl.bend`: **ALL PROOFS CHECK** for `SPr.run_to_session` and `SPr.batch_result_is_halt` (proving `Wasm.run_session` `status = 3` is a 100% backwards-compatible conservative extension of `Wasm.run`); pure multi-agent `Server.step` with flamegraph `ProfileSpan` recording; 886-byte emitted Wasm 3.0 multi-turn session binary verified end-to-end in both `src/Wasm/impl.bend` (`Wasm.run_session`) and Bun 1.5 (**13.1 ns/turn** across 100k live turns).
 - [ ] Full `Session.NoWrongTrace` / `Session.NoOtherFailure` / `Session.EnoughMemory` proofs for general compiled session books (tied to full native-backend simulation proof + `README.md` 1.3/1.6/2.5/3.1 update approval).
 
-### Later (Steps 8–10, Unchanged Sequence)
+### Later (Steps 8–9)
 
-- **Step 8:** Checker + 5-domain refuter–synthesizer under `parable`'s Solver Contract (`src/solver_contract/`), wired directly into the live multi-agent session server, feeding typed facts to Slice C2's fast path, and bidirectionally coupled with the pluggable Bend2-compiled type-aware linter & formatter loop (lint rules query checked types/refuter, feed forbidden-construction constraints back into synthesis, and surface 4-verb human-reviewable `DefDelta` proposals — **create**, **refactor**, **delete** [subsumed/dead], **split** — each tagged with its proof relation `New` | `Equivalent` | `Strengthens` | `Subsumed`).
-- **Step 9:** Custom-syntax incremental frontend (`parse_opt_fuel` for lowering/decision trees), plugging straight into the `DefDelta` boundary.
-- **Step 10:** Composite native + GPU target (e.g., `Native C + WGSL/SPIR-V/PTX`) via the `CompiledUnit` + `Offload` seam.
+- **Step 8a (Core — Checker, Refuter–Synthesizer & `std://` Stdlib):**
+  - Proven Bend2 type-checker (`bendtt.lean` rules) + 5-domain refuter–synthesizer under `parable`'s Solver Contract (`src/solver_contract/`), wired directly into the live multi-agent session server and feeding typed facts to Slice C2's fast path — operating purely on Core `Book` / `DefDelta` with zero surface-syntax coupling.
+  - **Generic structural lowering & proof-carrying rewrite rules (zero hardcoded stdlib names):** hardware layouts are driven by *shape*, not stdlib names (0-field enums -> unboxed `i64` tags, 1-ctor structs -> unboxed registers, `List<Word(8n)>` -> packed `ByteSlice` + `v128` SIMD, fixed-width `Word`/`F64` -> native ALU ops), so user types compile as fast as `std://` types. For domain-specific identities (in `std://` *or* user libraries), modules attach **proof-carrying rewrite rules** (GHC `RULES`, backed by a checked Bend2 `{lhs == rhs}` proof + non-worsening check so `enough_memory` holds and a buggy rule can never miscompile).
+  - Reasoning runs over the whole loaded `Book` across all loaded URIs (`file://...`, `ws://...`, `mem://...` in-memory buffers), so a single atomic **Patch proposal** (`List<DefDelta>` + checked evidence `New` | `Equivalent` | `Strengthens` | `Subsumed` | `Refuted`) naturally spans multiple modules/files while only targeting **writable** URIs (never read-only/pinned imports). Proposals are never silently applied: the calling agent decides whether to accept or reject code/proof proposals (and can dry-run them in O(1) via persistent-trie session forks without touching disk), while any proposal touching a `law` requires human acceptance.
+  - **`std://` standard library namespace** (`std://base`, `std://eval`, `std://https/...`, `std://ws/...`, collections, etc. — all imported with mandatory aliases and uniform capability policies). In particular, **`std://eval` (Proof-Carrying Mobile Code)** exposes the self-hosted proven checker + supercompiler + sandbox as `Std.eval(ExpectedType, fuel, mem_cap, caps, wire_bytes) -> Result<EvalError, ExpectedType>`: untrusted code + proofs sent over the wire (e.g., player/LLM-generated game spells pinned to a server/P2P fairness `law` via `&fn -> FairLaw(fn)`) are (1) verified by the Bend2 kernel against the host's exact pinned law hashes (rejecting `@unsafe`, holes, and unfilled laws before any code compiles), (2) compiled once and cached by content hash as a `CompiledUnit`, and (3) executed at native/Wasm speed inside strict `fuel`, `mem_cap`, and `Do` capability bounds—with zero external compiler binary needed on clients, servers, or P2P peers.
+- **Step 8b (Surface — Custom-Syntax Frontend + Native In-Session Linter/Formatter):**
+  - Incremental custom-syntax CST frontend (`parse_opt_fuel` for lowering/decision trees), plugging straight into the `DefDelta` boundary and printing Step 8a `Patch` proposals back into clean surface syntax.
+  - Native first-class in-session linting & formatting built directly on that ONE CST + the Step 8a checker/solver (an equivalent, far faster engine built natively into the session—reusing `../bend-lint`'s directive syntax/grouping and `Finished | Pending` query pattern with zero external linter binary or TCP seam, unlocking provably safe `--fix`, plus an optional, toggleable monotone top-level section-order lint rule (project-configured, e.g. `imports` -> `types` -> `laws` -> `defs`, never bolted into the compiler, whose reorder fixes are provably `Equivalent` with zero cache invalidation)).
+  - The checker is always the single source of truth, and each lint/format rule declares its cheapest **`Needs` tier**: (0) syntax/formatter only (CST, spans, written names — runs in microseconds even on broken files without waking the checker), (1) decls/call-graph (resolved canonical names & SCC index from `EngineState`), (2) type-aware (`Show`/`Same`/`Normal`/`TypeOf` queries on cached `TypeRef`s), or (3) proof/synth (verifying `Equivalent` fixes or synthesizing compliant patches). Lint rules query checked types/refuter and feed forbidden-construction constraints back into synthesis.
+  - Directives follow `../bend-lint`'s exact syntax and grouping: `# bend-lint: expect-<scope> <rule>@<severity> -- <reason>` (pinned severity, unmet = error), `# bend-lint: disable-<scope> <rule> -- <reason> not-expected-because: <why>` (no severity, unused = warning), scopes `file` / `begin`…`end` (LIFO paired grouping) / `next` / `line`, stacked-directive ordering (`rule` -> `severity` -> `keyword`), and unsuppressible `bend-lint/...` meta-findings.
+- **Step 9:** Composite native + GPU target (`Native C/LLVM` for CPU strategies + `WGSL/SPIR-V/PTX` for `on simt(gpu):` kernels) behind the `CompiledUnit` + `Offload.Kind` seam.
 
 ---
 
-## Desired Custom Syntax (Step 9)
+## Desired Custom Syntax (Step 8b)
 
 Baseline rule: **assume current Bend2 syntax unless stated differently below.** All custom syntax features desugar cleanly to the proven Core (`DefDelta` + `Step = Halt | Do` + `OriginId` side-table) with zero changes to `bendtt.lean`.
 
 1. **URI/URL Paths as Fallible Bidirectional Streams (Universal Security + Mandatory Aliases):**
-   - Every import path is a typed URL/URI stream (`file://...`, `https://...`, `ws://...`, `std://...`, etc.), never a bare string.
+   - Every import path is a typed URL/URI stream (`file://...`, `mem://...`, `https://...`, `ws://...`, `std://...` such as `std://base`, `std://eval`, `std://https/client.bend`, etc.), never a bare string.
    - **Mandatory aliases for everyone:** every import MUST bind an explicit alias (`import std://base as Base`, `import file://./math.bend as M`, `import ws://hub/shared as Hub`) — no implicit global imports, including the standard library.
    - **Bidirectional live modules:** an imported module stream (local file, web resource, or WebSocket peer) can push live `DefDelta` updates into the importer session and vice-versa. Inside the pure core, each stream tick lands as an immutable content-hashed revision so proofs, caching, and replay stay 100% deterministic.
    - **Fallible by default:** paths point to external resources that may be unreachable, unauthorized, or version-mismatched; resolution is explicitly fallible (returns structured error/capability state rather than crashing the compiler).
