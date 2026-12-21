@@ -88,6 +88,8 @@ stays whole, with its proofs, as the fallback of the new one.
    text means; properties such as printing and reading back are proved.
 10. **Later.** Parallelism needs a target beyond Wasm 3.0 (the pinned spec has no threads): native, or Wasm threads
     once standardized, with its own README 3.x.
+11. **Possibly, later.** Effects: a program that does more than turn its input bytes into output bytes (README
+    1.3). How is to be decided. It changes README 1.3 and the laws of 2.5, so it needs the owner first.
 
 Steps 5, 6 and 7 go in one PR, on a branch from step 4's.
 
