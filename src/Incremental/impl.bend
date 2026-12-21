@@ -120,6 +120,20 @@ def Fuel.advance(~S: Data, ~step: S -> Maybe<&2, S>, +fuel: U32, s: S) -> FuelRe
     case U32{+w}:
       Fuel.advance.go(~S, ~step, 32n, w, Sd.Word.is_zero(32n, w), FuelResult{s, FuelStatus.out_of_fuel{}, U32{w}})
 
+# resume a previous FuelResult with extra fuel: fixpoint is a no-op that adds
+# extra to remaining fuel; out_of_fuel continues from the saved state
+def Fuel.resume(~S: Data, ~step: S -> Maybe<&2, S>, extra: U32, prev: FuelResult<S>) -> FuelResult<S>:
+  match prev:
+    case FuelResult{s, FuelStatus.fixpoint{}, left}:
+      FuelResult{s, FuelStatus.fixpoint{}, U32.add(left, extra)}
+    case FuelResult{s, FuelStatus.out_of_fuel{}, _}:
+      Fuel.advance(~S, ~step, extra, s)
+
+def Fuel.left(-S: Data, r: FuelResult<S>) -> U32:
+  match r:
+    case FuelResult{_, _, left}:
+      left
+
 # Traceability Side-Table
 # -----------------------
 

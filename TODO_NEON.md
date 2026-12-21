@@ -24,7 +24,8 @@ The existing proven compiler (`src/Compiler/`) stays intact as the always-sound 
 | **Sessions + Effects** | Open ("How is to be decided"). | Unified pure interaction protocol **`Step = Halt(out) \| Do(req, k)`**, reusing the existing 3-export ABI (`memory`, `alloc`, `run`) with one new status code (`3 = effect`). | Zero changes to `bendtt.lean` (`README 1.2`), zero serialization between turns (heap/indexes stay resident), 100% backwards-compatible with batch programs, target-independent, and maps directly onto multi-agent `CompiledInstance` + per-agent `Solver.Session` multiplexing. |
 | **Incrementality Without Parser** | Mentions hashes/maps/read sets; parser deferred to Step 9. | Clean **`DefDelta`** (`UpsertDef` / `RemoveDef`) boundary now (with a linear-time per-def hash-diff adapter for `bend -o` books) + **per-def `CompiledUnit`** for `memcpy`-based incremental linking. | Delivers sub-ms edit incrementality immediately in Step 7 (and lets agents/synthesizer/refuter patch Core defs directly) without waiting for custom surface syntax (Step 9). |
 | **Multi-Target & GPU** | Deferred to Step 10. | Target-agnostic IR (ANF + Join Points + structured-loop CIR), per-def **`CompiledUnit`**, and pure **`Offload`** seam from day one (implementing Wasm 3.0 first). | Allows future composite targets (e.g., `Native C + WGSL/SPIR-V/PTX` + tagged fallback) to offload pure parallel subgraphs and Solver Contract batches without refactoring the supercompiler or laws. |
-| **Traceability** | Origin metadata + optional rewrite log. | **`OriginId` (`u32`) side-table excluded from term hashes/equality** + **lazy deterministic rewrite logs** (re-run only the inspected SCC with tracing on). | Zero cache misses on span/comment edits and zero runtime overhead on the hot path. |
+| **Traceability** | Origin metadata + optional rewrite log. | **`OriginId` (`u32`) side-table excluded from term hashes/equality** + **lazy deterministic rewrite logs** + **flamegraphs & parallel-breakdown profiles** (per-agent, host vs worker vs GPU). | Zero cache misses on span/comment edits, zero hot-path overhead, and instant `bun --cpu-prof`-style multi-agent flamegraphs. |
+| **Check + Compile + Synth + Lint** | Checker (Step 8) runs before optimizer; separate passes. | **Per-SCC interleaved check + compile** (native NbE closures shared with supercompiler driving), **5-domain bolted-in refuter–synthesizer**, **tiered JIT supercompilation**, and **Bend2-compiled custom type-aware tiered linting** (`Info`/`Warning`/`Error` + auto-fix `DefDelta`). | Fixes `bend-synth`'s slow unshared `{==}` bottleneck (100x faster checking/synthesis), keeps hot edits instant via Tier 0 -> Tier 1 hot-swap, and runs custom type-aware lints in microseconds. |
 
 ---
 
@@ -54,12 +55,15 @@ The existing proven compiler (`src/Compiler/`) stays intact as the always-sound 
    - **Untrusted heuristics, proven rules:** Whistles, generalization, and cost/size budgets are untrusted selectors over a tiny proven-sound atomic rule set + fold tick witness.
    - **Typed fast path (Step 8):** Checker-certified SCCs attach proven non-stuck / `Rwt` / totality facts to unlock tag erasure and stronger drops.
 
-4. **Incrementality, Multi-Agent Sharing & Traceability:**
-   - **Core Delta Boundary:** `DefDelta` (`UpsertDef` / `RemoveDef`), fed either directly by agents/synthesizer/refuter or via linear-time per-def hash diff on `bend -o` books.
+4. **Incrementality, Interleaved Check+Compile, Multi-Agent Sharing, Traceability & Linting:**
+   - **Core Delta Boundary:** `DefDelta` (`UpsertDef` / `RemoveDef`), fed either directly by agents/synthesizer/refuter, via linear-time per-def hash diff on `bend -o` books, or streamed per-def from skeleton/lazy parsing (Step 9).
    - **Hash-Consed Arena:** Interned `u32`/`u64` IDs + SIMD structural hashes in persistent 16/32-way radix tries (in-place reuse when RC = 1).
-   - **Salsa Query Engine:** `parse -> elab -> check -> supercompile(scc, fuel) -> codegen(target, def) -> link(session)` with early cutoff and exact read sets.
-   - **Multi-Agent Solver Integration:** One shared `CompiledInstance` + shared learned lemmas/cores/normal-form cache + per-agent `Solver.Session` cursors, cooperatively fuel-sliced.
-   - **Traceability:** `OriginId` side-table excluded from equality/hashing; name section from origin chains; lazy deterministic rewrite logs per SCC.
+   - **Interleaved Per-SCC Check + Compile (Native NbE):** In topological SCC order, check SCC `X` using already-compiled native NbE closures of its dependencies `Y`, then supercompile + codegen `X` so downstream SCCs and agents get native-speed `{==}` normalization, refutation, and driving—without `compiler_opt_fuel` ever altering `checker_fuel` acceptance.
+   - **Tiered JIT Supercompilation:** Just-edited/cold defs compile immediately at `compiler_opt_fuel = 0` (microseconds); profile-hot SCCs re-supercompile at higher fuel (Tier 1 driving/folding) and hot-swap into the live function table (proven sound because every tier preserves `Eval`).
+   - **Salsa Query Engine:** `parse -> elab -> check -> supercompile(scc, fuel) -> lint(def) -> codegen(target, def) -> link(session)` with early cutoff and exact read sets.
+   - **5-Domain Bolted-In Refuter–Synthesizer (Step 8, `parable` Solver Contract):** One shared `CompiledInstance` + shared learned lemmas/cores/normal-form cache + per-agent `Solver.Session` cursors covering: (1) proof `?TODO` holes, (2) data-def/function synthesis with native opaque-hole evaluation, (3) refutation (`none` + minimal `Core`), (4) micro-budget supercompiler side-conditions, and (5) multi-agent shared sketch search.
+   - **Custom Type-Aware Tiered Linting:** Pure Bend2 rules `(Origin, Cst?, CoreDef, TypedFacts?, OptReport?) -> List<Diagnostic{severity: Info | Warning | Error, rule_id, origin, message, fix: Maybe<DefDelta>}>` compiled inside the session itself; severity config gates session `Build`/`Commit` without altering `README 2.5` compiler laws.
+   - **Traceability & Flamegraphs:** `OriginId` side-table excluded from equality/hashing; logical origin chains in Wasm name sections; lazy deterministic per-SCC rewrite logs; structured profile spans `(agent_id, span_id, parent_span_id, origin_id, kind: Host | Worker | GpuKernel, ticks, alloc_bytes)` exporting flamegraphs and parallel breakdowns.
 
 5. **Multi-Target & Composite Execution Seam:**
    - Per-def `CompiledUnit` (relocatable target code + symbol refs + origin map) decouples incremental caching from target linking.
@@ -69,27 +73,46 @@ The existing proven compiler (`src/Compiler/`) stays intact as the always-sound 
 
 ## Execution Plan
 
-### Phase A — Lock Thin Contracts (Current)
+### Phase A — Lock Thin Contracts (Approved)
 
-Define the minimal, target-independent Bend2 contracts and draft law statements (for owner review per `README 4.1`):
-- [ ] `src/Session/` (`impl.bend`, `spec.bend`): `Step` protocol (`Halt` / `Do`), interaction trace semantics, `Wasm.run_session` (status `3`), and proposed session forms of `README 1.3`, `1.6`, `2.5`, `3.1`.
-- [ ] `src/Incremental/` (`impl.bend`, `spec.bend`): `DefDelta`, `FuelResult` (`Fixpoint` / `OutOfFuel`), resumable step-machine contract, `OriginId` side-table, and read-set early-cutoff contract.
-- [ ] `src/Backend/` (`impl.bend`, `spec.bend`): target-agnostic `CompiledUnit`, `Offload` contract, and `Router` seam.
-- [ ] Review and approve the law statements before Phase B/C implementation.
+Define the minimal, target-independent Bend2 contracts and lock the approved law statements (`README 4.1`):
+- [x] `src/Session/impl.bend` + `src/Session/spec.bend`: `Step` protocol (`Halt` / `Do`), interaction trace semantics, `Wasm.run_session` (status `3`), and session forms of `README 1.3`, `1.6`, `2.5`, `3.1`.
+- [x] `src/Incremental/impl.bend` + `src/Incremental/spec.bend`: `DefDelta`, `FuelResult` (`Fixpoint` / `OutOfFuel`), resumable step-machine contract, and `Origin` side-table.
+- [x] `src/Backend/impl.bend`: target-agnostic `CompiledUnit`, `Offload.Kind`, and `Router.Route`.
+- [x] Owner review & approval of Phase A laws and `status = 3` ABI extension.
+- **PR policy:** Steps 5–7 land together in **one PR** from branch `feature/supercompiler`.
 
-### Phase B — Step 5: Dual-Workload Runtime Bake-Off
+### Phase B — Step 5: Dual-Workload Runtime Bake-Off (Done)
 
-Measure on Bun (JSC) and V8 across **both** workloads:
-1. **Batch self-compile hot paths** (Step 3 profile: term walk/copy, cell alloc/free, dispatch loop).
-2. **Live session hot paths** (persistent radix-trie updates, hash-consing/interning, incremental Wasm chunk `memcpy` patching, `run` resume latency).
+Measured via `src/Backend/bench.ts` on **Bun 1.5.0 (JSC)** and **Node v24.20.0 (V8)** across both batch
+self-compile and live session workloads:
 
-Compare:
-- Linear memory (64-bit tagged words, sized nodes, RC with in-place reuse) vs Wasm GC.
-- Value-passing calling convention (no term copying at calls).
-- `call_ref` vs `br_table` dispatch.
-- Wasm SIMD for byte lists, hashing, and equality.
+| Workload | Variant | Bun 1.5 (JSC) | Node 24 (V8) | Decision |
+| --- | --- | ---: | ---: | --- |
+| **Batch Tree Rewrite** (10.5M rewrites) | `linear_rc_reuse` | **46.27 ms** | **49.95 ms** | **Winner** (2.2x–2.5x vs Wasm GC) |
+| | `linear_alloc_free` | 50.92 ms | 56.92 ms | |
+| | `wasm_gc_struct` | 99.90 ms | 122.68 ms | Rejected |
+| **Live Session 16-Way Trie** (100k updates) | `linear_rc_reuse` | **1.35 ms** | **1.34 ms** | **Winner** (6.6x–8.1x vs Wasm GC; 13 ns/update) |
+| | `wasm_gc_array` | 8.92 ms | 10.91 ms | Rejected |
+| **Calling Convention** (4.2M calls) | `value_args_i64` | **5.90 ms** | **4.95 ms** | **Winner** (2.6x–3.5x vs heap frames) |
+| | `heap_frame_copy` | 15.15 ms | 17.16 ms | Rejected |
+| **Dispatch** (10M calls, 16 targets) | `br_table_loop` | **6.51 ms** | **6.20 ms** | **Winner for loops/tail-SCCs** (2.3x–2.7x vs `return_call_ref`) |
+| | `call_ref` | **8.98 ms** | **8.13 ms** | **Winner for open closures** (1.75x vs `call_indirect` on V8) |
+| | `call_indirect` | 8.14 ms | 14.27 ms | |
+| | `return_call_ref` | 14.86 ms | 16.56 ms | Avoid in hot loops |
+| **Byte Equality** (640 MB) | `v128_simd` | **35.61 ms** | **28.45 ms** | **Winner** (18–22.5 GB/s; 8–10.5x vs byte loop) |
+| | `i64_scalar` | 40.19 ms | 39.91 ms | |
+| | `byte_loop` | 285.97 ms | 298.63 ms | |
+| **Structural Hashing** (640 MB) | `i64_scalar` | **71.13 ms** | **81.77 ms** | **Winner** (8–9 GB/s; 1.3x–1.7x faster than `i64x2.mul` SIMD) |
+| | `v128_simd` (`i64x2.mul`) | 121.41 ms | 105.94 ms | Slower on x86-64 (no native 64-bit vector mul) |
+| | `byte_loop` | 640.17 ms | 629.54 ms | |
+| **Session Incremental Link** (1k x 1 MB + 50 units) | `memory.copy` patch | **41.39 ms** | **43.04 ms** | **~41 µs/link** |
+| **Session ABI Turn** (200k turns, `status = 3`) | `alloc` + `run` | **7.30 ms** | **16.18 ms** | **36.5 ns/turn (Bun), 80.9 ns/turn (Node)** |
 
-Winner is locked and proved in Phase C; losers are only measured.
+**Locked Step 5 Runtime Winners (to prove in Phase C):**
+1. **Heap:** Linear memory (64-bit tagged words, sized nodes, RC with in-place reuse when `rc == 1`). No Wasm GC needed—keeps `src/Wasm/impl.bend` Wasm 3.0 model untouched and carries cleanly to Native C / GPU.
+2. **Calls & Loops:** Direct `i64` value-passing params/returns; structured loops (`loop`/`br_table`) for self/mutual tail recursion; typed `call_ref` for open higher-order closures.
+3. **Bulk & Hash:** `v128` SIMD (`i8x16.eq` + `all_true`) for byte/name equality; `i64` scalar mix for structural hashing; bulk `memory.copy` for incremental Wasm patching.
 
 ### Phase C — Steps 6 & 7: Build & Prove in 3 Vertical Slices
 
