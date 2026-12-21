@@ -56,7 +56,7 @@ def RouterP.nwr.fast(
   fast: Bool, +opt_fuel: U32, +f: Nat, +p: List<&2, Word(8n)>, +ds: List<&2, Bk.Def>,
   +i: List<&2, Word(8n)>, +eng: Wn.Wasm.Engine, +o: List<&2, Word(8n)>,
   er: {Bk.Book.read(p) == Some{ds} : Maybe<List<&2, Bk.Def>>},
-  ef: {Rt.Router.is_fast_main(El.Book.get(Opt.Opt.book_safe(opt_fuel, ds), Pg.Program.name.main())) == fast : Bool},
+  ef: {Rt.Router.is_fast_main(El.Book.get(Opt.Opt.book_tier1(opt_fuel, ds), Pg.Program.name.main())) == fast : Bool},
   e: {Wn.Wasm.run(f, Rt.Router.compile.routed(Rt.Router.decide.of(fast), p), i, eng) == Wn.Wasm.Outcome.result{o} : Wn.Wasm.Outcome}
 ) -> &n:Nat -> {Pg.Program.gives(p, i, n) == Some{o} : Maybe<&2, List<&2, Word(8n)>>}:
   match fast:
@@ -79,7 +79,7 @@ def RouterP.nwr.of(
       CS.no_wrong_result(f, p, i, eng, o, e)
     case Some{+ds}:
       RouterP.nwr.fast(
-        Rt.Router.is_fast_main(El.Book.get(Opt.Opt.book_safe(opt_fuel, ds), Pg.Program.name.main())),
+        Rt.Router.is_fast_main(El.Book.get(Opt.Opt.book_tier1(opt_fuel, ds), Pg.Program.name.main())),
         opt_fuel, f, p, ds, i, eng, o, er, {==}, e)
 
 def RouterP.no_wrong_result(
@@ -96,7 +96,7 @@ def RouterP.nof.fast(
   fast: Bool, +opt_fuel: U32, +p: List<&2, Word(8n)>, +ds: List<&2, Bk.Def>,
   +i: List<&2, Word(8n)>, +n: Nat, +o: List<&2, Word(8n)>, +m: Word(64n),
   er: {Bk.Book.read(p) == Some{ds} : Maybe<List<&2, Bk.Def>>},
-  ef: {Rt.Router.is_fast_main(El.Book.get(Opt.Opt.book_safe(opt_fuel, ds), Pg.Program.name.main())) == fast : Bool},
+  ef: {Rt.Router.is_fast_main(El.Book.get(Opt.Opt.book_tier1(opt_fuel, ds), Pg.Program.name.main())) == fast : Bool},
   e: {Pg.Program.gives(p, i, n) == Some{o} : Maybe<&2, List<&2, Word(8n)>>}
 ) -> &f:Nat -> @+gs:List<&2, Bool> -> @+a:Bool -> @+cs:List<&2, Nat> -> @+x:List<&2, Bool> ->
   Or({Wn.Wasm.run(f, Rt.Router.compile.routed(Rt.Router.decide.of(fast), p), i, Wn.Wasm.Engine{m, gs, a, cs, x}) == Wn.Wasm.Outcome.result{o} : Wn.Wasm.Outcome},
@@ -139,7 +139,7 @@ def RouterP.nof.of(
       CS.no_other_failure(p, i, n, o, m, e)
     case Some{+ds}:
       RouterP.nof.fast(
-        Rt.Router.is_fast_main(El.Book.get(Opt.Opt.book_safe(opt_fuel, ds), Pg.Program.name.main())),
+        Rt.Router.is_fast_main(El.Book.get(Opt.Opt.book_tier1(opt_fuel, ds), Pg.Program.name.main())),
         opt_fuel, p, ds, i, n, o, m, er, {==}, e)
 
 def RouterP.no_other_failure(
@@ -160,7 +160,7 @@ def RouterP.em.fast(
   fast: Bool, +opt_fuel: U32, +p: List<&2, Word(8n)>, +ds: List<&2, Bk.Def>,
   +i: List<&2, Word(8n)>, +n: Nat, +o: List<&2, Word(8n)>, +m: Word(64n),
   +er: {Bk.Book.read(p) == Some{ds} : Maybe<List<&2, Bk.Def>>},
-  ef: {Rt.Router.is_fast_main(El.Book.get(Opt.Opt.book_safe(opt_fuel, ds), Pg.Program.name.main())) == fast : Bool},
+  ef: {Rt.Router.is_fast_main(El.Book.get(Opt.Opt.book_tier1(opt_fuel, ds), Pg.Program.name.main())) == fast : Bool},
   e: {Pg.Program.gives(p, i, n) == Some{o} : Maybe<&2, List<&2, Word(8n)>>},
   big: {Nat.is_le(Pg.Program.need(p, i, n), Pg.Program.memory(m)) == True{} : Bool}
 ) -> &f:Nat -> @+cs:List<&2, Nat> -> {Wn.Wasm.holds(cs, Pg.Program.frames()) == True{} : Bool} -> @+x:List<&2, Bool> ->
@@ -193,7 +193,7 @@ def RouterP.em.of(
       CS.enough_memory(p, i, n, o, m, e, big)
     case Some{+ds}:
       RouterP.em.fast(
-        Rt.Router.is_fast_main(El.Book.get(Opt.Opt.book_safe(opt_fuel, ds), Pg.Program.name.main())),
+        Rt.Router.is_fast_main(El.Book.get(Opt.Opt.book_tier1(opt_fuel, ds), Pg.Program.name.main())),
         opt_fuel, p, ds, i, n, o, m, er, {==}, e, big)
 
 def RouterP.enough_memory(
@@ -228,7 +228,7 @@ def RouterP.is.of(
       CS.in_subset(f, p, i, eng)
     case Some{ds}:
       RouterP.is.fast(
-        Rt.Router.is_fast_main(El.Book.get(Opt.Opt.book_safe(opt_fuel, ds), Pg.Program.name.main())),
+        Rt.Router.is_fast_main(El.Book.get(Opt.Opt.book_tier1(opt_fuel, ds), Pg.Program.name.main())),
         f, p, i, eng)
 
 def RouterP.in_subset(

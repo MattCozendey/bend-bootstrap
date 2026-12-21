@@ -5,7 +5,7 @@ import ../../Eval/impl.bend as El
 import ../../Program/impl.bend as Pg
 import ../../Supercompiler/impl.bend as Opt
 import ../../Supercompiler/book_proof.bend as BP
-import ../../Supercompiler/book_complete.bend as BC
+import ../../Supercompiler/tier1_opt_proof.bend as T1Opt
 import ./impl.bend as Rt
 
 # Backend.Router.eval_id_proof
@@ -349,30 +349,30 @@ def RI.fast_main_unique(
            RI.is_none_bytes(Pg.Program.result(ds, _));
          Unit{}))
 
-# Supercompiler-composed versions (for Router.compile_opt using Opt.book_safe):
-# When Opt.book_safe(opt_fuel, ds) simplifies main to an identity lambda:
-#   1. The original book ds produces Some{i} in some n steps (via BP.book_safe_result_sound).
-#   2. Any result o produced by ds in any n steps MUST equal i (via BC.book_safe_result_complete).
+# Supercompiler-composed versions (for Router.compile_opt using Opt.book_tier1):
+# When Opt.book_tier1(opt_fuel, ds) simplifies main to an identity lambda:
+#   1. The original book ds produces Some{i} in some n steps (via T1Opt.book_tier1_sound).
+#   2. Any result o produced by ds in any n steps MUST equal i (via T1Opt.book_tier1_complete).
 def RI.fast_opt_main_gives(
   +opt_fuel: U32, +ds: List<&2, Bk.Def>, +i: List<&2, Word(8n)>,
-  hf: {Rt.Router.is_fast_main(El.Book.get(Opt.Opt.book_safe(opt_fuel, ds), Pg.Program.name.main())) == True{} : Bool}
+  hf: {Rt.Router.is_fast_main(El.Book.get(Opt.Opt.book_tier1(opt_fuel, ds), Pg.Program.name.main())) == True{} : Bool}
 ) -> Sigma<Nat, n => {Pg.Program.result(ds, El.Eval.steps(n, ds, Pg.Program.start(i))) == Some{i} : Maybe<&2, List<&2, Word(8n)>>}>:
-  BP.BP.book_safe_result_sound(ds, opt_fuel, i, 1n, i,
-    RI.fast_main_gives_1(Opt.Opt.book_safe(opt_fuel, ds), i, hf))
+  T1Opt.T1Opt.book_tier1_sound(ds, opt_fuel, i, 1n, i,
+    RI.fast_main_gives_1(Opt.Opt.book_tier1(opt_fuel, ds), i, hf))
 
 def RI.fast_opt_main_unique.unpack(
   +opt_fuel: U32, +ds: List<&2, Bk.Def>, +i: List<&2, Word(8n)>, +n: Nat, +o: List<&2, Word(8n)>,
-  hf: {Rt.Router.is_fast_main(El.Book.get(Opt.Opt.book_safe(opt_fuel, ds), Pg.Program.name.main())) == True{} : Bool},
-  sub: Sigma<Nat, k => Sigma<{Nat.is_le(k, n) == True{} : Bool}, _ => {Pg.Program.result(Opt.Opt.book_safe(opt_fuel, ds), El.Eval.steps(k, Opt.Opt.book_safe(opt_fuel, ds), Pg.Program.start(i))) == Some{o} : Maybe<&2, List<&2, Word(8n)>>}>>
+  hf: {Rt.Router.is_fast_main(El.Book.get(Opt.Opt.book_tier1(opt_fuel, ds), Pg.Program.name.main())) == True{} : Bool},
+  sub: Sigma<Nat, k => Sigma<{Nat.is_le(k, n) == True{} : Bool}, _ => {Pg.Program.result(Opt.Opt.book_tier1(opt_fuel, ds), El.Eval.steps(k, Opt.Opt.book_tier1(opt_fuel, ds), Pg.Program.start(i))) == Some{o} : Maybe<&2, List<&2, Word(8n)>>}>>
 ) -> {o == i : List<&2, Word(8n)>}:
   match sub:
     case Tuple{+k, Tuple{_, hk}}:
-      RI.fast_main_unique(Opt.Opt.book_safe(opt_fuel, ds), i, k, o, hf, hk)
+      RI.fast_main_unique(Opt.Opt.book_tier1(opt_fuel, ds), i, k, o, hf, hk)
 
 def RI.fast_opt_main_unique(
   +opt_fuel: U32, +ds: List<&2, Bk.Def>, +i: List<&2, Word(8n)>, +n: Nat, +o: List<&2, Word(8n)>,
-  hf: {Rt.Router.is_fast_main(El.Book.get(Opt.Opt.book_safe(opt_fuel, ds), Pg.Program.name.main())) == True{} : Bool},
+  hf: {Rt.Router.is_fast_main(El.Book.get(Opt.Opt.book_tier1(opt_fuel, ds), Pg.Program.name.main())) == True{} : Bool},
   h: {Pg.Program.result(ds, El.Eval.steps(n, ds, Pg.Program.start(i))) == Some{o} : Maybe<&2, List<&2, Word(8n)>>}
 ) -> {o == i : List<&2, Word(8n)>}:
   RI.fast_opt_main_unique.unpack(opt_fuel, ds, i, n, o, hf,
-    BC.BC.book_safe_result_complete(ds, opt_fuel, i, n, o, h))
+    T1Opt.T1Opt.book_tier1_complete(ds, opt_fuel, i, n, o, h))
