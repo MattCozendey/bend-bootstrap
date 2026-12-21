@@ -138,6 +138,14 @@ Steps 5, 6 and 7 go in one PR, on a branch from step 4's.
   the fuel; a change redoes only the results whose read set holds it; an identical result stops recompilation there.
 - The same budgeted reduction serves the checker's conversion check and the synthesizer later (step 8). The checker
   checks the program as written; the optimizer runs after it.
+- Target, to decide in steps 5 to 7: a supercompiler. The rewrites above make a budgeted partial evaluator; a
+  supercompiler adds driving (it evaluates through unknown values too: at a match on an unknown, one branch per
+  constructor, each knowing what it matched), folding (a configuration seen before, up to renaming, becomes a new
+  recursive def: fusion and deforestation, which remove intermediate data) and generalization. The optimization
+  fuel is its whistle: the termination guarantee. Folding is where the proof costs: it can turn a program that
+  ends into one that loops, so each fold needs a justification (for example by Sands' improvement theorem), since
+  the laws ask for Eval's result on every program. Step 3's profile spent about 45% of the time copying and
+  walking terms, which fusion targets.
 
 ## Fuels
 
