@@ -1,9 +1,13 @@
 import Base
 import ../Shared/shared.bend as Sd
+import ../Book/impl.bend as Bk
+import ../Eval/impl.bend as El
+import ../Program/impl.bend as Pg
 import ../Wasm/shared/shared/syntax.bend as Sx
 import ../Wasm/shared/shared/memory.bend as Mm
 import ../Wasm/shared/exec.bend as Ex
 import ../Wasm/impl.bend as Wa
+import ./impl.bend as Sn
 
 # Session Proofs: Backwards-Compatibility of status = 3 (Wasm.run_session)
 # ========================================================================
@@ -510,3 +514,236 @@ def SPr.batch_result_is_halt(
       +e1 = SPr.run_to_session(f, w, i, rs, eng, SPr.result_ne_trap(Wa.Wasm.run(f, w, i, eng), o, h1))
       %h2 : {Wa.Wasm.run_session(f, w, i, rs, eng) == SPr.embed(_) : Wa.Wasm.SessionOutcome}
       e1)
+
+# Option 1C Unification: Program.gives <-> Session.gives (plain bytes = halt{[], o})
+# ==================================================================================
+
+def SPr.is_some_trace(m: Maybe<&2, Sn.Session.Trace>) -> Data:
+  match m:
+    case None{}: Empty
+    case Some{_}: Unit
+
+def SPr.is_some_step(m: Maybe<&2, Sn.Session.Step>) -> Data:
+  match m:
+    case None{}: Empty
+    case Some{_}: Unit
+
+def SPr.is_halt_nil_trace(m: Maybe<&2, Sn.Session.Trace>) -> Data:
+  match m:
+    case Some{Sn.Session.Trace.halt{Nil{}, _}}: Unit
+    case _: Empty
+
+def SPr.is_halt_step(m: Maybe<&2, Sn.Session.Step>) -> Data:
+  match m:
+    case Some{Sn.Session.Step.halt{_}}: Unit
+    case _: Empty
+
+def SPr.is_none_bytes(m: Maybe<&2, List<&2, Word(8n)>>) -> Data:
+  match m:
+    case None{}: Unit
+    case Some{_}: Empty
+
+def SPr.none_ne_some_bytes(-G: Type, +o: List<&2, Word(8n)>, h: {None{} == Some{o} : Maybe<&2, List<&2, Word(8n)>>}) -> G:
+  e : Empty = (%h : SPr.is_none_bytes(_); Unit{})
+  Empty.absurd(G, e)
+
+def SPr.trace_out_or(a: List<&2, Word(8n)>, m: Maybe<&2, Sn.Session.Trace>) -> List<&2, Word(8n)>:
+  match m:
+    case Some{Sn.Session.Trace.halt{_, bs}}: bs
+    case _: a
+
+def SPr.halt_out_inj(
+  +a: List<&2, Word(8n)>, +b: List<&2, Word(8n)>,
+  h: {Some{Sn.Session.Trace.halt{[], a}} == Some{Sn.Session.Trace.halt{[], b}} : Maybe<&2, Sn.Session.Trace>}
+) -> {a == b : List<&2, Word(8n)>}:
+  Equal.cong(Maybe<&2, Sn.Session.Trace>, List<&2, Word(8n)>,
+    m => SPr.trace_out_or(a, m),
+    Some{Sn.Session.Trace.halt{[], a}}, Some{Sn.Session.Trace.halt{[], b}}, h)
+
+def SPr.step_out_or(a: List<&2, Word(8n)>, m: Maybe<&2, Sn.Session.Step>) -> List<&2, Word(8n)>:
+  match m:
+    case Some{Sn.Session.Step.halt{bs}}: bs
+    case _: a
+
+def SPr.step_halt_inj(
+  +a: List<&2, Word(8n)>, +b: List<&2, Word(8n)>,
+  h: {Some{Sn.Session.Step.halt{a}} == Some{Sn.Session.Step.halt{b}} : Maybe<&2, Sn.Session.Step>}
+) -> {a == b : List<&2, Word(8n)>}:
+  Equal.cong(Maybe<&2, Sn.Session.Step>, List<&2, Word(8n)>,
+    m => SPr.step_out_or(a, m),
+    Some{Sn.Session.Step.halt{a}}, Some{Sn.Session.Step.halt{b}}, h)
+
+def SPr.unstep_from_do_not_halt(
+  d: Maybe<&2, Sn.Session.DoPayload>, +o: List<&2, Word(8n)>,
+  h: {Sn.Session.unstep.from_do(d) == Some{Sn.Session.Step.halt{o}} : Maybe<&2, Sn.Session.Step>}
+) -> Empty:
+  match d:
+    case None{}:
+      (%Equal.sym(Maybe<&2, Sn.Session.Step>, None{}, Some{Sn.Session.Step.halt{o}}, h) : SPr.is_halt_step(_); Unit{})
+    case Some{Sn.Session.DoPayload.mk{bs, k}}:
+      (%Equal.sym(Maybe<&2, Sn.Session.Step>, Some{Sn.Session.Step.do{bs, k}}, Some{Sn.Session.Step.halt{o}}, h) : SPr.is_halt_step(_); Unit{})
+
+def SPr.unstep_none_not_halt(
+  t: Bk.Term, +o: List<&2, Word(8n)>,
+  h: {Sn.Session.unstep.or_do(None{}, t) == Some{Sn.Session.Step.halt{o}} : Maybe<&2, Sn.Session.Step>}
+) -> Empty:
+  SPr.unstep_from_do_not_halt(Sn.Session.unstep.as_do(t), o, h)
+
+def SPr.unstep_halt_to_unbytes.of(
+  +t: Bk.Term, +o: List<&2, Word(8n)>,
+  bs: Maybe<&2, List<&2, Word(8n)>>,
+  hbs: {Pg.Program.unbytes(t) == bs : Maybe<&2, List<&2, Word(8n)>>},
+  h: {Sn.Session.unstep.or_do(bs, t) == Some{Sn.Session.Step.halt{o}} : Maybe<&2, Sn.Session.Step>}
+) -> {Pg.Program.unbytes(t) == Some{o} : Maybe<&2, List<&2, Word(8n)>>}:
+  match bs:
+    case Some{+out}:
+      Equal.trans(Maybe<&2, List<&2, Word(8n)>>, Pg.Program.unbytes(t), Some{out}, Some{o},
+        hbs, Equal.cong(List<&2, Word(8n)>, Maybe<&2, List<&2, Word(8n)>>, x => Some{x}, out, o, SPr.step_halt_inj(out, o, h)))
+    case None{}:
+      Empty.absurd({Pg.Program.unbytes(t) == Some{o} : Maybe<&2, List<&2, Word(8n)>>},
+        SPr.unstep_none_not_halt(t, o, h))
+
+def SPr.trace_cons_not_halt_nil(
+  +req: List<&2, Word(8n)>, tr: Maybe<&2, Sn.Session.Trace>, +o: List<&2, Word(8n)>,
+  h: {Sn.Session.trace.cons(req, tr) == Some{Sn.Session.Trace.halt{[], o}} : Maybe<&2, Sn.Session.Trace>}
+) -> Empty:
+  match tr:
+    case None{}:
+      (%Equal.sym(Maybe<&2, Sn.Session.Trace>, None{}, Some{Sn.Session.Trace.halt{[], o}}, h) : SPr.is_halt_nil_trace(_); Unit{})
+    case Some{Sn.Session.Trace.halt{rs, out}}:
+      (%Equal.sym(Maybe<&2, Sn.Session.Trace>, Some{Sn.Session.Trace.halt{Con{req, rs}, out}}, Some{Sn.Session.Trace.halt{[], o}}, h) : SPr.is_halt_nil_trace(_); Unit{})
+    case Some{Sn.Session.Trace.yield{rs}}:
+      (%Equal.sym(Maybe<&2, Sn.Session.Trace>, Some{Sn.Session.Trace.yield{Con{req, rs}}}, Some{Sn.Session.Trace.halt{[], o}}, h) : SPr.is_halt_nil_trace(_); Unit{})
+
+def SPr.turn_halt_any_rs(
+  +ds: List<&2, Bk.Def>, rs: List<&2, List<&2, Word(8n)>>, +o: List<&2, Word(8n)>
+) -> {Sn.Session.gives.turn(ds, rs, Some{Sn.Session.Step.halt{o}}, []) == Some{Sn.Session.Trace.halt{[], o}} : Maybe<&2, Sn.Session.Trace>}:
+  match rs:
+    case Nil{}: {==}
+    case Con{_, _}: {==}
+
+def SPr.program_gives_to_session_halt.if(
+  +ds: List<&2, Bk.Def>, +rs: List<&2, List<&2, Word(8n)>>, ok: Bool, +v: Bk.Term, +o: List<&2, Word(8n)>,
+  h: {Pg.Program.result.if(ok, v) == Some{o} : Maybe<&2, List<&2, Word(8n)>>}
+) -> {Sn.Session.gives.turn(ds, rs, Sn.Session.step_of.if(ok, v), []) == Some{Sn.Session.Trace.halt{[], o}} : Maybe<&2, Sn.Session.Trace>}:
+  match ok:
+    case False{}:
+      SPr.none_ne_some_bytes({Sn.Session.gives.turn(ds, rs, None{}, []) == Some{Sn.Session.Trace.halt{[], o}} : Maybe<&2, Sn.Session.Trace>}, o, h)
+    case True{}:
+      %Equal.sym(Maybe<&2, List<&2, Word(8n)>>, Pg.Program.unbytes(v), Some{o}, h) :
+        {Sn.Session.gives.turn(ds, rs, Sn.Session.unstep.or_do(_, v), []) == Some{Sn.Session.Trace.halt{[], o}} : Maybe<&2, Sn.Session.Trace>}
+      SPr.turn_halt_any_rs(ds, rs, o)
+
+def SPr.program_gives_to_session_halt.res(
+  +ds: List<&2, Bk.Def>, +rs: List<&2, List<&2, Word(8n)>>, r: Maybe<Bk.Term>, +o: List<&2, Word(8n)>,
+  h: {Pg.Program.result(ds, r) == Some{o} : Maybe<&2, List<&2, Word(8n)>>}
+) -> {Sn.Session.gives.turn(ds, rs, Sn.Session.step_of(ds, r), []) == Some{Sn.Session.Trace.halt{[], o}} : Maybe<&2, Sn.Session.Trace>}:
+  match r:
+    case None{}:
+      SPr.none_ne_some_bytes({Sn.Session.gives.turn(ds, rs, None{}, []) == Some{Sn.Session.Trace.halt{[], o}} : Maybe<&2, Sn.Session.Trace>}, o, h)
+    case Some{+v}:
+      SPr.program_gives_to_session_halt.if(ds, rs, El.Eval.vals(ds, v, False{}), v, o, h)
+
+def SPr.program_gives_to_session_halt.of(
+  r: Maybe<List<&2, Bk.Def>>, +i: List<&2, Word(8n)>, +n: Nat, +rs: List<&2, List<&2, Word(8n)>>, +o: List<&2, Word(8n)>,
+  h: {Pg.Program.gives.of(r, i, n) == Some{o} : Maybe<&2, List<&2, Word(8n)>>}
+) -> {Sn.Session.gives.of(r, [n], i, rs) == Some{Sn.Session.Trace.halt{[], o}} : Maybe<&2, Sn.Session.Trace>}:
+  match r:
+    case None{}:
+      SPr.none_ne_some_bytes({None{} == Some{Sn.Session.Trace.halt{[], o}} : Maybe<&2, Sn.Session.Trace>}, o, h)
+    case Some{+ds}:
+      SPr.program_gives_to_session_halt.res(ds, rs, El.Eval.steps(n, ds, Pg.Program.start(i)), o, h)
+
+# Option 1C Theorem 1: Every batch Program.gives(p, i, n) == Some{o} is a 1-turn Session.gives halt{[], o}.
+def SPr.program_gives_to_session_halt(
+  +p: List<&2, Word(8n)>, +i: List<&2, Word(8n)>, +n: Nat, +rs: List<&2, List<&2, Word(8n)>>, +o: List<&2, Word(8n)>,
+  h: {Pg.Program.gives(p, i, n) == Some{o} : Maybe<&2, List<&2, Word(8n)>>}
+) -> {Sn.Session.gives(p, i, rs, [n]) == Some{Sn.Session.Trace.halt{[], o}} : Maybe<&2, Sn.Session.Trace>}:
+  SPr.program_gives_to_session_halt.of(Bk.Book.read(p), i, n, rs, o, h)
+
+def SPr.step_halt_to_result.if(
+  ok: Bool, +v: Bk.Term, +o: List<&2, Word(8n)>,
+  h: {Sn.Session.step_of.if(ok, v) == Some{Sn.Session.Step.halt{o}} : Maybe<&2, Sn.Session.Step>}
+) -> {Pg.Program.result.if(ok, v) == Some{o} : Maybe<&2, List<&2, Word(8n)>>}:
+  match ok:
+    case False{}:
+      Empty.absurd({None{} == Some{o} : Maybe<&2, List<&2, Word(8n)>>},
+        (%Equal.sym(Maybe<&2, Sn.Session.Step>, None{}, Some{Sn.Session.Step.halt{o}}, h) : SPr.is_halt_step(_); Unit{}))
+    case True{}:
+      SPr.unstep_halt_to_unbytes.of(v, o, Pg.Program.unbytes(v), {==}, h)
+
+def SPr.step_halt_to_result(
+  +ds: List<&2, Bk.Def>, r: Maybe<Bk.Term>, +o: List<&2, Word(8n)>,
+  h: {Sn.Session.step_of(ds, r) == Some{Sn.Session.Step.halt{o}} : Maybe<&2, Sn.Session.Step>}
+) -> {Pg.Program.result(ds, r) == Some{o} : Maybe<&2, List<&2, Word(8n)>>}:
+  match r:
+    case None{}:
+      Empty.absurd({None{} == Some{o} : Maybe<&2, List<&2, Word(8n)>>},
+        (%Equal.sym(Maybe<&2, Sn.Session.Step>, None{}, Some{Sn.Session.Step.halt{o}}, h) : SPr.is_halt_step(_); Unit{}))
+    case Some{+v}:
+      SPr.step_halt_to_result.if(El.Eval.vals(ds, v, False{}), v, o, h)
+
+def SPr.turn_halt_nil_to_step(
+  +ds: List<&2, Bk.Def>, rs: List<&2, List<&2, Word(8n)>>, st: Maybe<&2, Sn.Session.Step>, ns: List<&2, Nat>, +o: List<&2, Word(8n)>,
+  h: {Sn.Session.gives.turn(ds, rs, st, ns) == Some{Sn.Session.Trace.halt{[], o}} : Maybe<&2, Sn.Session.Trace>}
+) -> {st == Some{Sn.Session.Step.halt{o}} : Maybe<&2, Sn.Session.Step>}:
+  match rs st:
+    case _ None{}:
+      Empty.absurd({None{} == Some{Sn.Session.Step.halt{o}} : Maybe<&2, Sn.Session.Step>},
+        (%Equal.sym(Maybe<&2, Sn.Session.Trace>, None{}, Some{Sn.Session.Trace.halt{[], o}}, h) : SPr.is_halt_nil_trace(_); Unit{}))
+    case _ Some{Sn.Session.Step.halt{+out}}:
+      Equal.cong(List<&2, Word(8n)>, Maybe<&2, Sn.Session.Step>, x => Some{Sn.Session.Step.halt{x}}, out, o, SPr.halt_out_inj(out, o, h))
+    case Nil{} Some{Sn.Session.Step.do{+req, +k}}:
+      Empty.absurd({Some{Sn.Session.Step.do{req, k}} == Some{Sn.Session.Step.halt{o}} : Maybe<&2, Sn.Session.Step>},
+        (%Equal.sym(Maybe<&2, Sn.Session.Trace>, Some{Sn.Session.Trace.yield{[req]}}, Some{Sn.Session.Trace.halt{[], o}}, h) : SPr.is_halt_nil_trace(_); Unit{}))
+    case Con{+r, +rs2} Some{Sn.Session.Step.do{+req, +k}}:
+      match ns:
+        case Nil{}:
+          Empty.absurd({Some{Sn.Session.Step.do{req, k}} == Some{Sn.Session.Step.halt{o}} : Maybe<&2, Sn.Session.Step>},
+            (%Equal.sym(Maybe<&2, Sn.Session.Trace>, None{}, Some{Sn.Session.Trace.halt{[], o}}, h) : SPr.is_halt_nil_trace(_); Unit{}))
+        case Con{+n, +ns2}:
+          Empty.absurd({Some{Sn.Session.Step.do{req, k}} == Some{Sn.Session.Step.halt{o}} : Maybe<&2, Sn.Session.Step>},
+            SPr.trace_cons_not_halt_nil(req,
+              Sn.Session.gives.turn(ds, rs2, Sn.Session.step_of(ds, El.Eval.steps(n, ds, Sn.Session.resume(k, r))), ns2), o, h))
+
+def SPr.session_halt_to_program_gives.of(
+  r: Maybe<List<&2, Bk.Def>>, ns: List<&2, Nat>, +i: List<&2, Word(8n)>, +rs: List<&2, List<&2, Word(8n)>>, +o: List<&2, Word(8n)>,
+  h: {Sn.Session.gives.of(r, ns, i, rs) == Some{Sn.Session.Trace.halt{[], o}} : Maybe<&2, Sn.Session.Trace>}
+) -> Sigma<Nat, n => {Pg.Program.gives.of(r, i, n) == Some{o} : Maybe<&2, List<&2, Word(8n)>>}>:
+  match r ns:
+    case Some{+ds} Con{+n0, +ns2}:
+      +hs = SPr.turn_halt_nil_to_step(ds, rs, Sn.Session.step_of(ds, El.Eval.steps(n0, ds, Pg.Program.start(i))), ns2, o, h)
+      Tuple{n0, SPr.step_halt_to_result(ds, El.Eval.steps(n0, ds, Pg.Program.start(i)), o, hs)}
+    case None{} _:
+      Empty.absurd(Sigma<Nat, n => {Pg.Program.gives.of(None{}, i, n) == Some{o} : Maybe<&2, List<&2, Word(8n)>>}>,
+        (%Equal.sym(Maybe<&2, Sn.Session.Trace>, None{}, Some{Sn.Session.Trace.halt{[], o}}, h) : SPr.is_halt_nil_trace(_); Unit{}))
+    case Some{+ds} Nil{}:
+      Empty.absurd(Sigma<Nat, n => {Pg.Program.gives.of(Some{ds}, i, n) == Some{o} : Maybe<&2, List<&2, Word(8n)>>}>,
+        (%Equal.sym(Maybe<&2, Sn.Session.Trace>, None{}, Some{Sn.Session.Trace.halt{[], o}}, h) : SPr.is_halt_nil_trace(_); Unit{}))
+
+# Option 1C Theorem 2: Every 0-request Session.gives halt{[], o} is a batch Program.gives(p, i, n) == Some{o}.
+def SPr.session_halt_to_program_gives(
+  +p: List<&2, Word(8n)>, +i: List<&2, Word(8n)>, +rs: List<&2, List<&2, Word(8n)>>, +ns: List<&2, Nat>, +o: List<&2, Word(8n)>,
+  h: {Sn.Session.gives(p, i, rs, ns) == Some{Sn.Session.Trace.halt{[], o}} : Maybe<&2, Sn.Session.Trace>}
+) -> Sigma<Nat, n => {Pg.Program.gives(p, i, n) == Some{o} : Maybe<&2, List<&2, Word(8n)>>}>:
+  SPr.session_halt_to_program_gives.of(Bk.Book.read(p), ns, i, rs, o, h)
+
+def SPr.nat_max_zero(n: Nat) -> {Nat.max(n, 0n) == n : Nat}:
+  match n:
+    case 0n: {==}
+    case 1n+_: {==}
+
+def SPr.session_largest_eq_program_largest.of(
+  r: Maybe<List<&2, Bk.Def>>, +i: List<&2, Word(8n)>, +n: Nat
+) -> {Sn.Session.largest.of(r, [n], i, []) == Pg.Program.largest.of(r, i, n) : Nat}:
+  match r:
+    case None{}: {==}
+    case Some{+ds}: SPr.nat_max_zero(Pg.Program.largest.go(n, ds, Pg.Program.start(i)))
+
+# Option 1C Theorem 3: Session.need on a 1-turn batch run equals Program.need identically.
+def SPr.session_need_eq_program_need(
+  +p: List<&2, Word(8n)>, +i: List<&2, Word(8n)>, +n: Nat
+) -> {Sn.Session.need(p, i, [], [n]) == Pg.Program.need(p, i, n) : Nat}:
+  Equal.cong(Nat, Nat, x => Nat.add(Nat.mul(64n, Nat.add(Pg.Program.size(p), x)), 16777216n),
+    Sn.Session.largest(p, i, [], [n]), Pg.Program.largest(p, i, n),
+    SPr.session_largest_eq_program_largest.of(Bk.Book.read(p), i, n))

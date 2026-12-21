@@ -10,7 +10,7 @@ import ../Program/impl.bend as Pg
 # Pure interaction-protocol semantics for sessions and effects on untouched
 # Eval (README 1.2). A session program starts from Program.start(i) and at
 # each turn stops at either:
-#   Halt{out}    -- session ends with output bytes out
+#   bytes        -- plain list of bytes (session ends with final output bytes)
 #   Do{req, k}   -- emit request bytes req; resume on response bytes r via
 #                   App Q1 k (Program.bytes(r))
 #
@@ -34,36 +34,24 @@ type Session.Trace is Data:
 # Constructor Names
 # -----------------
 
-def Session.name.halt() -> List<&2, Word(8n)>:
-  [Sd.Byte.from_u32(72), Sd.Byte.from_u32(97), Sd.Byte.from_u32(108), Sd.Byte.from_u32(116)]
-
 def Session.name.do() -> List<&2, Word(8n)>:
   [Sd.Byte.from_u32(68), Sd.Byte.from_u32(111)]
 
 # Step Decoding
 # -------------
 
-def Session.unstep.halt(ok: Bool, out: Maybe<&2, List<&2, Word(8n)>>) -> Maybe<&2, Session.Step>:
-  match ok out:
-    case True{} Some{bs}:
-      Some{Session.Step.halt{bs}}
-    case _ _:
-      None{}
+type Session.DoPayload is Data:
+  Session.DoPayload.mk{req: List<&2, Word(8n)>, k: Bk.Term}
 
-def Session.unstep.do(ok: Bool, req: Maybe<&2, List<&2, Word(8n)>>, k: Bk.Term) -> Maybe<&2, Session.Step>:
+def Session.unstep.do(ok: Bool, req: Maybe<&2, List<&2, Word(8n)>>, k: Bk.Term) -> Maybe<&2, Session.DoPayload>:
   match ok req:
     case True{} Some{bs}:
-      Some{Session.Step.do{bs, k}}
+      Some{Session.DoPayload.mk{bs, k}}
     case _ _:
       None{}
 
-# decode a stopped Bend2 value into Halt{out} or Do{req, k}
-def Session.unstep(t: Bk.Term) -> Maybe<&2, Session.Step>:
+def Session.unstep.as_do(t: Bk.Term) -> Maybe<&2, Session.DoPayload>:
   match t:
-    case Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{+k}, Bk.Term.Tup{Bk.Quan.Q1{}, out, Bk.Term.Lab{+u}}}:
-      Session.unstep.halt(
-        Sd.Name.is_eq(k, Session.name.halt()) && Sd.Name.is_eq(u, Pg.Program.name.unit()),
-        Pg.Program.unbytes(out))
     case Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{+k},
         Bk.Term.Tup{Bk.Quan.Q1{}, req, Bk.Term.Tup{Bk.Quan.Q1{}, cont, Bk.Term.Lab{+u}}}}:
       Session.unstep.do(
@@ -71,6 +59,24 @@ def Session.unstep(t: Bk.Term) -> Maybe<&2, Session.Step>:
         Pg.Program.unbytes(req), cont)
     case _:
       None{}
+
+def Session.unstep.from_do(d: Maybe<&2, Session.DoPayload>) -> Maybe<&2, Session.Step>:
+  match d:
+    case None{}:
+      None{}
+    case Some{Session.DoPayload.mk{bs, k}}:
+      Some{Session.Step.do{bs, k}}
+
+def Session.unstep.or_do(bs: Maybe<&2, List<&2, Word(8n)>>, t: Bk.Term) -> Maybe<&2, Session.Step>:
+  match bs:
+    case Some{out}:
+      Some{Session.Step.halt{out}}
+    case None{}:
+      Session.unstep.from_do(Session.unstep.as_do(t))
+
+# decode a stopped Bend2 value into plain bytes (halt) or Do{req, k}
+def Session.unstep(+t: Bk.Term) -> Maybe<&2, Session.Step>:
+  Session.unstep.or_do(Pg.Program.unbytes(t), t)
 
 def Session.step_of.if(ok: Bool, v: Bk.Term) -> Maybe<&2, Session.Step>:
   match ok:
