@@ -141,7 +141,7 @@ def Router.compile.of(opt_fuel: U32, read: Maybe<List<&2, Bk.Def>>, p: List<&2, 
     case None{}:
       Fallback.Compiler.compile(p)
     case Some{ds}:
-      Router.compile.routed(Router.decide(Opt.Opt.book_defs(opt_fuel, ds)), p)
+      Router.compile.routed(Router.decide(Opt.Opt.book_safe(opt_fuel, ds)), p)
 
 # Compile program bytes p with compiler_opt_fuel via the 2-tier supercompiler
 # and 64-bit native Bir backend when handled, falling back cleanly to the
