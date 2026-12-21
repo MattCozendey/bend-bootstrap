@@ -82,32 +82,31 @@ Define the minimal, target-independent Bend2 contracts and lock the approved law
 - [x] Owner review & approval of Phase A laws and `status = 3` ABI extension.
 - **PR policy:** Steps 5–7 land together in **one PR** from branch `feature/supercompiler`.
 
-### Phase B — Step 5: Dual-Workload Runtime Bake-Off (Done)
+### Phase B — Step 5: Dual-Workload Runtime Bake-Off (Done — Statistically Verified)
 
-Measured via `src/Backend/bench.ts` on **Bun 1.5.0 (JSC)** and **Node v24.20.0 (V8)** across both batch
-self-compile and live session workloads:
+Measured via `src/Backend/bench.ts` on **Bun 1.5.0 (JSC)** and **Node v24.20.0 (V8)** (**7 runs after 3 warmups**, identical checksums across variants, **0% min/max overlap** between every winner and loser):
 
-| Workload | Variant | Bun 1.5 (JSC) | Node 24 (V8) | Decision |
+| Workload | Variant | Bun 1.5 (JSC) med [min..max] | Node 24 (V8) med [min..max] | Decision |
 | --- | --- | ---: | ---: | --- |
-| **Batch Tree Rewrite** (10.5M rewrites) | `linear_rc_reuse` | **46.27 ms** | **49.95 ms** | **Winner** (2.2x–2.5x vs Wasm GC) |
-| | `linear_alloc_free` | 50.92 ms | 56.92 ms | |
-| | `wasm_gc_struct` | 99.90 ms | 122.68 ms | Rejected |
-| **Live Session 16-Way Trie** (100k updates) | `linear_rc_reuse` | **1.35 ms** | **1.34 ms** | **Winner** (6.6x–8.1x vs Wasm GC; 13 ns/update) |
-| | `wasm_gc_array` | 8.92 ms | 10.91 ms | Rejected |
-| **Calling Convention** (4.2M calls) | `value_args_i64` | **5.90 ms** | **4.95 ms** | **Winner** (2.6x–3.5x vs heap frames) |
-| | `heap_frame_copy` | 15.15 ms | 17.16 ms | Rejected |
-| **Dispatch** (10M calls, 16 targets) | `br_table_loop` | **6.51 ms** | **6.20 ms** | **Winner for loops/tail-SCCs** (2.3x–2.7x vs `return_call_ref`) |
-| | `call_ref` | **8.98 ms** | **8.13 ms** | **Winner for open closures** (1.75x vs `call_indirect` on V8) |
-| | `call_indirect` | 8.14 ms | 14.27 ms | |
-| | `return_call_ref` | 14.86 ms | 16.56 ms | Avoid in hot loops |
-| **Byte Equality** (640 MB) | `v128_simd` | **35.61 ms** | **28.45 ms** | **Winner** (18–22.5 GB/s; 8–10.5x vs byte loop) |
-| | `i64_scalar` | 40.19 ms | 39.91 ms | |
-| | `byte_loop` | 285.97 ms | 298.63 ms | |
-| **Structural Hashing** (640 MB) | `i64_scalar` | **71.13 ms** | **81.77 ms** | **Winner** (8–9 GB/s; 1.3x–1.7x faster than `i64x2.mul` SIMD) |
-| | `v128_simd` (`i64x2.mul`) | 121.41 ms | 105.94 ms | Slower on x86-64 (no native 64-bit vector mul) |
-| | `byte_loop` | 640.17 ms | 629.54 ms | |
-| **Session Incremental Link** (1k x 1 MB + 50 units) | `memory.copy` patch | **41.39 ms** | **43.04 ms** | **~41 µs/link** |
-| **Session ABI Turn** (200k turns, `status = 3`) | `alloc` + `run` | **7.30 ms** | **16.18 ms** | **36.5 ns/turn (Bun), 80.9 ns/turn (Node)** |
+| **Batch Tree Rewrite** (10.5M rewrites, incl. build) | `linear_rc_reuse` | **40.46 ms** [38.66..42.38] | **48.43 ms** [46.54..49.88] | **Winner** (2.4x vs Wasm GC, 0% overlap) |
+| | `linear_alloc_free` | 49.90 ms [47.44..75.65] | 51.14 ms [46.70..61.48] | |
+| | `wasm_gc_struct` | 97.47 ms [91.25..107.61] | 115.68 ms [104.41..123.26] | Rejected |
+| **Live Session 16-Way Trie** (100k updates) | `linear_rc_reuse` | **1.58 ms** [1.57..1.61] | **1.26 ms** [1.25..1.28] | **Winner** (6.2x–8.4x vs Wasm GC; 3% spread vs 45% GC jitter) |
+| | `wasm_gc_array` | 9.77 ms [9.58..10.55] | 10.57 ms [9.34..14.12] | Rejected |
+| **Calling Convention** (4.2M calls) | `value_args_i64` | **5.14 ms** [4.67..5.56] | **5.04 ms** [4.92..5.60] | **Winner** (2.7x–3.5x vs heap frames) |
+| | `heap_frame_copy` | 13.74 ms [13.09..15.32] | 17.89 ms [17.43..19.45] | Rejected |
+| **Dispatch** (10M calls, 16 targets) | `br_table_loop` | **5.98 ms** [5.26..6.11] | **6.38 ms** [5.83..6.55] | **Winner for loops/tail-SCCs** (2.5x–3.0x vs `return_call_ref`) |
+| | `call_ref` | **8.64 ms** [8.26..8.98] | **8.11 ms** [7.97..8.38] | **Winner for open closures** (1.8x vs `call_indirect` on V8) |
+| | `call_indirect` | 7.83 ms [6.93..8.41] | 14.41 ms [12.76..14.98] | |
+| | `return_call_ref` | 14.69 ms [12.44..16.28] | 19.36 ms [17.65..20.06] | Avoid in hot loops |
+| **Byte Equality** (640 MB) | `v128_simd` | **32.19 ms** [29.94..34.94] | **30.38 ms** [27.22..31.51] | **Winner** (20–21 GB/s; 8.7x–9.7x vs byte loop) |
+| | `i64_scalar` | 40.42 ms [40.20..41.29] | 38.02 ms [34.51..41.15] | |
+| | `byte_loop` | 281.18 ms [268.56..289.60] | 295.38 ms [281.70..303.05] | |
+| **Structural Hashing** (640 MB) | `i64_scalar` | **83.64 ms** [74.91..86.35] | **78.64 ms** [75.89..84.24] | **Winner** (7.7–8.1 GB/s; 1.3x–1.4x faster than `i64x2.mul` SIMD) |
+| | `v128_simd` (`i64x2.mul`) | 119.13 ms [105.79..129.49] | 102.75 ms [99.13..109.47] | Slower on x86-64 (no native 64-bit vector mul) |
+| | `byte_loop` | 612.61 ms [596.49..628.47] | 630.97 ms [595.61..700.77] | |
+| **Session Incremental Link** (1k x 1 MB + 50 units) | `memory.copy` patch | **36.62 ms** [35.77..40.81] | **36.12 ms** [33.93..39.28] | **~36 µs/link** |
+| **Session ABI Turn** (200k turns, `status = 3`) | `alloc` + `run` | **6.06 ms** [5.89..6.48] | **16.06 ms** [15.52..16.99] | **30 ns/turn (Bun), 80 ns/turn (Node)** |
 
 **Locked Step 5 Runtime Winners (to prove in Phase C):**
 1. **Heap:** Linear memory (64-bit tagged words, sized nodes, RC with in-place reuse when `rc == 1`). No Wasm GC needed—keeps `src/Wasm/impl.bend` Wasm 3.0 model untouched and carries cleanly to Native C / GPU.
@@ -116,11 +115,14 @@ self-compile and live session workloads:
 
 ### Phase C — Steps 6 & 7: Build & Prove in 3 Vertical Slices
 
-#### Slice C1 — Fast Native Backend (`compiler_opt_fuel = 0`)
-- Winning Step 5 runtime + native codegen for all defs over structured-loop CIR.
-- `CompiledUnit` per-def emission + router with existing compiler as fallback.
-- Full `Eval` simulation proofs per compiler rule and runtime routine + `Program.need` / `Program.frames` bounds.
-- Raise `Program.memory` cap from `2^16` to `2^48` pages once the new backend covers every program.
+#### Slice C1 — Fast Native Backend (`compiler_opt_fuel = 0`) (In Progress)
+- [x] `src/Incremental/proof.bend`: **ALL PROOFS CHECK** for `fuel_advance_bounds_left` and `fuel_advance_resumable`.
+- [x] `src/Backend/Value/impl.bend`: 64-bit tagged-word value representation + RC-with-reuse node header layout.
+- [x] `src/Backend/Ir/impl.bend`: target-independent 64-bit structured-loop / `call_ref` / `v128` / `memory.copy` IR (`Bir`) + single-mask `rc==1 & arity==k` in-place reuse primitive.
+- [ ] `src/Backend/WasmEmit/`: Wasm 3.0 binary emitter producing per-def `CompiledUnit` + module linker (`memory`, `table (ref null $fn)`, `alloc`, `run` status `0..3`, `name` section).
+- [ ] `src/Backend/Runtime/`: RC-with-reuse allocator, free lists, `v128` byte eq, `i64` scalar hash, and `call_ref` closure apply routines in `Bir`.
+- [ ] `src/Backend/Lower/`: native Bend2-to-`Bir` lowering for all defs + router with existing `src/Compiler/` fallback.
+- [ ] Full `Eval` simulation proofs per compiler rule and runtime routine + `Program.need` / `Program.frames` bounds; raise `Program.memory` cap from `2^16` to `2^48` pages once full coverage is proven.
 
 #### Slice C2 — 2-Tier Per-SCC Supercompiler + Traceability
 - ANF + Join Points lowering and residualization (proven round-trip with `Eval`).

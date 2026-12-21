@@ -71,12 +71,28 @@ type FuelStatus is Data:
 type FuelResult<-S: Data> is Data:
   FuelResult{state: S, status: FuelStatus, left: U32}
 
+def Word.dec(n: Nat, w: Word(n)) -> Word(n):
+  match n:
+    case 0n:
+      WNil{}
+    case 1n+p:
+      match w:
+        case WCon{True{}, t}:
+          WCon{False{}, t}
+        case WCon{False{}, t}:
+          WCon{True{}, Word.dec(p, t)}
+
+def U32.dec(a: U32) -> U32:
+  match a:
+    case U32{w}:
+      U32{Word.dec(32n, w)}
+
 def Fuel.step_one.of(-S: Data, next: Maybe<&2, S>, s: S, left: U32) -> FuelResult<S>:
   match next:
     case None{}:
       FuelResult{s, FuelStatus.fixpoint{}, left}
     case Some{s2}:
-      FuelResult{s2, FuelStatus.out_of_fuel{}, U32.sub(left, 1)}
+      FuelResult{s2, FuelStatus.out_of_fuel{}, U32.dec(left)}
 
 def Fuel.step_one(~S: Data, ~step: S -> Maybe<&2, S>, r: FuelResult<S>) -> FuelResult<S>:
   match r:

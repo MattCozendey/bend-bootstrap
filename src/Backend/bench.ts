@@ -9,7 +9,10 @@
 type BenchRow = {
   readonly group: string;
   readonly variant: string;
-  readonly ms: number;
+  readonly minMs: number;
+  readonly medianMs: number;
+  readonly maxMs: number;
+  readonly spreadPct: number;
   readonly checksum: bigint;
 };
 
@@ -23,8 +26,8 @@ const I64 = 0x7e;
 const V128 = 0x7b;
 const VOID = 0x40;
 const REF_NULL = 0x63;
-const WARMUP_RUNS = 2;
-const MEASURE_RUNS = 5;
+const WARMUP_RUNS = 3;
+const MEASURE_RUNS = 7;
 
 // functions
 
@@ -109,7 +112,9 @@ const getInstance = (bytes: Uint8Array<ArrayBuffer>): WasmExports => {
   return new WebAssembly.Instance(mod, {}).exports as WasmExports;
 };
 
-const getMedianMs = (fn: () => bigint): { readonly ms: number; readonly checksum: bigint } => {
+const getStats = (
+  fn: () => bigint,
+): { readonly minMs: number; readonly medianMs: number; readonly maxMs: number; readonly spreadPct: number; readonly checksum: bigint } => {
   const warmups = Array.from({ length: WARMUP_RUNS }, () => fn());
   const samples = Array.from({ length: MEASURE_RUNS }, () => {
     const t0 = performance.now();
@@ -117,8 +122,11 @@ const getMedianMs = (fn: () => bigint): { readonly ms: number; readonly checksum
     return { ms: performance.now() - t0, checksum };
   });
   const sorted = [...samples].sort((a, b) => a.ms - b.ms);
-  const mid = sorted[Math.floor(sorted.length / 2)] ?? { ms: 0, checksum: warmups[0] ?? 0n };
-  return mid;
+  const first = sorted[0] ?? { ms: 0, checksum: warmups[0] ?? 0n };
+  const mid = sorted[Math.floor(sorted.length / 2)] ?? first;
+  const last = sorted[sorted.length - 1] ?? mid;
+  const spreadPct = mid.ms > 0 ? ((last.ms - first.ms) / mid.ms) * 100 : 0;
+  return { minMs: first.ms, medianMs: mid.ms, maxMs: last.ms, spreadPct, checksum: mid.checksum };
 };
 
 // --- Exp 1: Batch Term Tree Rewrite (200k binary nodes x 40 passes) ---
@@ -241,19 +249,21 @@ const getLinearTreeModule = (): Uint8Array<ArrayBuffer> => {
     ],
   );
 
-  // func 1: run_reuse(root, passes) -> checksum
+  // func 1: run_reuse(depth, passes) -> checksum (includes build, matching run_alloc & run_gc!)
   const runReuseBody = getFuncBody(
-    [[1, [I32]]], // 2: i
+    [[2, [I32]]], // 2: root, 3: i
     [
+      0x41, ...getSleb(64), 0x24, 0x00,
+      0x20, 0x00, 0x10, 0x00, 0x21, 0x02,
       0x03, VOID,
-        0x20, 0x02, 0x20, 0x01, 0x49,
+        0x20, 0x03, 0x20, 0x01, 0x49,
         0x04, VOID,
-          0x20, 0x00, 0x10, 0x03, 0x21, 0x00,
-          0x20, 0x02, 0x41, 0x01, 0x6a, 0x21, 0x02,
+          0x20, 0x02, 0x10, 0x03, 0x21, 0x02,
+          0x20, 0x03, 0x41, 0x01, 0x6a, 0x21, 0x03,
           0x0c, 0x01,
         0x0b,
       0x0b,
-      0x20, 0x00, 0x10, 0x05,
+      0x20, 0x02, 0x10, 0x05,
     ],
   );
 
@@ -1054,11 +1064,9 @@ const runAll = (): readonly BenchRow[] => {
   // Exp 1: Binary tree (depth 17 -> 262,143 nodes) x 40 passes = 10.5M node rewrites
   const linTree = getInstance(getLinearTreeModule());
   const gcTree = getInstance(getGcTreeModule());
-  const linBuild = linTree.build as (d: number) => number;
-  const linReuse = linTree.run_reuse as (r: number, p: number) => bigint;
+  const linReuse = linTree.run_reuse as (d: number, p: number) => bigint;
   const linAlloc = linTree.run_alloc as (d: number, p: number) => bigint;
   const gcRun = gcTree.run_gc as (d: number, p: number) => bigint;
-  const linRoot = linBuild(17);
 
   // Exp 2: Persistent 16-way radix trie (100k updates)
   const linTrie = getInstance(getLinearTrieModule()).bench_linear_trie as (n: number) => bigint;
@@ -1107,7 +1115,7 @@ const runAll = (): readonly BenchRow[] => {
   };
 
   const cases: readonly (readonly [string, string, () => bigint])[] = [
-    ["1.BatchTree(10.5M rewrites)", "linear_rc_reuse", () => linReuse(linRoot, 40)],
+    ["1.BatchTree(10.5M rewrites)", "linear_rc_reuse", () => linReuse(17, 40)],
     ["1.BatchTree(10.5M rewrites)", "linear_alloc_free", () => linAlloc(17, 40)],
     ["1.BatchTree(10.5M rewrites)", "wasm_gc_struct", () => gcRun(17, 40)],
     ["2.SessionTrie(100k updates)", "linear_rc_reuse", () => linTrie(100_000)],
@@ -1129,16 +1137,18 @@ const runAll = (): readonly BenchRow[] => {
   ];
 
   return cases.map(([group, variant, fn]) => {
-    const res = getMedianMs(fn);
-    return { group, variant, ms: res.ms, checksum: res.checksum };
+    const res = getStats(fn);
+    return { group, variant, ...res };
   });
 };
 
 // side effects
 
 const runtime = typeof Bun !== "undefined" ? `Bun ${Bun.version} (JSC)` : `Node ${process.version} (V8)`;
-console.log(`\n=== Step 5 Dual-Workload Runtime Bake-Off: ${runtime} ===`);
+console.log(`\n=== Step 5 Dual-Workload Runtime Bake-Off (7 runs, 3 warmups): ${runtime} ===`);
 const rows = runAll();
 for (const row of rows) {
-  console.log(`${row.group.padEnd(30)} | ${row.variant.padEnd(20)} | ${row.ms.toFixed(2).padStart(8)} ms`);
+  console.log(
+    `${row.group.padEnd(28)} | ${row.variant.padEnd(18)} | med ${row.medianMs.toFixed(2).padStart(7)} ms (min ${row.minMs.toFixed(2).padStart(6)}, max ${row.maxMs.toFixed(2).padStart(6)}, spread ${row.spreadPct.toFixed(0).padStart(3)}%) | chk ${row.checksum}`,
+  );
 }

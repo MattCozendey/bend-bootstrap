@@ -9,14 +9,14 @@ import Base
 import ./impl.bend as Inc
 
 # advancing by f1 then resuming by f2 gives the exact same state, status and
-# remaining fuel as advancing by f1 + f2 from scratch (when f1 + f2 fits in U32)
+# remaining fuel as advancing by f1 + f2 from scratch (when f1 + f2 does not wrap)
 law fuel_advance_resumable:
   for ~S: Data
   for ~step: S -> Maybe<&2, S>
   for +f1: U32
   for +f2: U32
   for +s: S
-  for fit: {Nat.is_le(Nat.add(U32.to_nat(f1), U32.to_nat(f2)), 4294967295n) == True{} : Bool}
+  for fit: {U32.is_le(f1, U32.add(f1, f2)) == True{} : Bool}
   {Inc.Fuel.resume(~S, ~step, f2, Inc.Fuel.advance(~S, ~step, f1, s)) ==
     Inc.Fuel.advance(~S, ~step, U32.add(f1, f2), s) : Inc.FuelResult<S>}
 
