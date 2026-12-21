@@ -62,7 +62,11 @@ The existing proven compiler (`src/Compiler/`) stays intact as the always-sound 
    - **Tiered JIT Supercompilation:** Just-edited/cold defs compile immediately at `compiler_opt_fuel = 0` (microseconds); profile-hot SCCs re-supercompile at higher fuel (Tier 1 driving/folding) and hot-swap into the live function table (proven sound because every tier preserves `Eval`).
    - **Salsa Query Engine:** `parse -> elab -> check -> supercompile(scc, fuel) -> lint(def) -> codegen(target, def) -> link(session)` with early cutoff and exact read sets.
    - **5-Domain Bolted-In Refuter–Synthesizer (Step 8, `parable` Solver Contract):** One shared `CompiledInstance` + shared learned lemmas/cores/normal-form cache + per-agent `Solver.Session` cursors covering: (1) proof `?TODO` holes, (2) data-def/function synthesis with native opaque-hole evaluation, (3) refutation (`none` + minimal `Core`), (4) micro-budget supercompiler side-conditions, and (5) multi-agent shared sketch search.
-   - **Custom Type-Aware Tiered Linting:** Pure Bend2 rules `(Origin, Cst?, CoreDef, TypedFacts?, OptReport?) -> List<Diagnostic{severity: Info | Warning | Error, rule_id, origin, message, fix: Maybe<DefDelta>}>` compiled inside the session itself; severity config gates session `Build`/`Commit` without altering `README 2.5` compiler laws.
+   - **Custom Type-Aware Tiered Linting & Formatting <-> Synth/Refute Loop (Bidirectional):**
+     - Pure Bend2 rules `(Origin, Cst?, CoreDef, TypedFacts?, OptReport?, SolverHandle) -> List<Diagnostic{severity: Info | Warning | Error, rule_id, origin, message, fix: Maybe<DefDelta>}>`, compiled inside the session itself for microsecond execution on every edit.
+     - **Linter -> Synth/Refute:** Pluggable lint/format rules can register forbidden constructions or style/complexity constraints directly into the Solver Contract, so synthesis never emits lint-violating candidates and lint auto-fixes can delegate repairs straight to the synthesizer.
+     - **Synth/Refute -> Linter:** Lint rules can query checked types, quantities, reachability, and refuter counterexamples directly to emit zero-false-positive diagnostics.
+     - Severity config (`Off | Info | Warning | Error`) gates session `Build`/`Commit` at the policy layer without altering `README 2.5` compiler laws.
    - **Traceability & Flamegraphs:** `OriginId` side-table excluded from equality/hashing; logical origin chains in Wasm name sections; lazy deterministic per-SCC rewrite logs; structured profile spans `(agent_id, span_id, parent_span_id, origin_id, kind: Host | Worker | GpuKernel, ticks, alloc_bytes)` exporting flamegraphs and parallel breakdowns.
 
 5. **Multi-Target & Composite Execution Seam:**
@@ -140,6 +144,6 @@ Measured via `src/Backend/bench.ts` on **Bun 1.5.0 (JSC)** and **Node v24.20.0 (
 
 ### Later (Steps 8–10, Unchanged Sequence)
 
-- **Step 8:** Checker + refuter–synthesizer under `parable`'s Solver Contract (`src/solver_contract/`), wired directly into the live multi-agent session server and feeding typed facts to Slice C2's fast path.
+- **Step 8:** Checker + 5-domain refuter–synthesizer under `parable`'s Solver Contract (`src/solver_contract/`), wired directly into the live multi-agent session server, feeding typed facts to Slice C2's fast path, and bidirectionally coupled with the pluggable Bend2-compiled type-aware linter & formatter loop (lint rules query checked types/refuter and feed forbidden-construction constraints back into synthesis).
 - **Step 9:** Custom-syntax incremental frontend (`parse_opt_fuel` for lowering/decision trees), plugging straight into the `DefDelta` boundary.
 - **Step 10:** Composite native + GPU target (e.g., `Native C + WGSL/SPIR-V/PTX`) via the `CompiledUnit` + `Offload` seam.
