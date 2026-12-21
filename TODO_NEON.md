@@ -84,7 +84,7 @@ The existing proven compiler (`src/Compiler/`) stays intact as the always-sound 
 
 Define the minimal, target-independent Bend2 contracts and lock the approved law statements (`README 4.1`):
 - [x] `src/Session/impl.bend` + `src/Session/spec.bend`: `Step` protocol (`Halt` / `Do`), interaction trace semantics, `Wasm.run_session` (status `3`), and session forms of `README 1.3`, `1.6`, `2.5`, `3.1`.
-- [x] `src/Incremental/impl.bend` + `src/Incremental/spec.bend`: `DefDelta`, `FuelResult` (`Fixpoint` / `OutOfFuel`), resumable step-machine contract, and `Origin` side-table.
+- [x] `src/Incremental/impl.bend` + `src/Incremental/proof.bend`: `DefDelta`, `FuelResult` (`Fixpoint` / `OutOfFuel`), resumable step-machine contract, and `Origin` side-table.
 - [x] `src/Backend/impl.bend`: target-agnostic `CompiledUnit`, `Offload.Kind`, and `Router.Route`.
 - [x] Owner review & approval of Phase A laws and `status = 3` ABI extension.
 - **PR policy:** Steps 5–7 land together in **one PR** from branch `feature/supercompiler`.
@@ -138,8 +138,8 @@ Measured via `src/Backend/bench.ts` on **Bun 1.5.0 (JSC)** and **Node v24.20.0 (
 - [x] `src/Supercompiler/{impl,spec,proof}.bend`: **ALL PROOFS CHECK** for `opt_reduce_guarded_is_eval_steps`, `opt_reduce_guarded_size_bound`, `SP.eval_run_add`, `SP.opt_reduce_guarded_sound`, and `SP.opt_reduce_leaf_is_eval_steps`; plus under-binder case-tree leaf reduction, Tier-1 non-recursive `Data` inlining, positive driving + Sands' strong-improvement guarded folding (`Opt.can_fold`), `OriginId` side-tables, and lazy deterministic `RewriteEvent` logs.
 
 #### Slice C3 — Live Multi-Agent Session Engine + Incrementality + Effects
-- [x] `src/Incremental/Trie/{impl,spec,proof}.bend`: **ALL PROOFS CHECK** for persistent binary radix trie (`trie_get_after_set`, `trie_set_frame`, `trie_get_after_del`).
-- [x] `src/Incremental/Engine/{impl,proof}.bend`: **ALL PROOFS CHECK** for `EPr.early_cutoff` and `EPr.clean_unit_reused`; interned def arena, 64-bit interface/body hashes, `DefDelta` + whole-book hash-diff adapter (`Engine.diff_books`), exact `ReadSet` invalidation, resumable `Fuel.resume` refinement, and incremental `CompiledUnit` caching (`Engine.sync_units`).
+- [x] `src/Incremental/Trie/{impl,proof}.bend`: **ALL PROOFS CHECK** for persistent binary radix trie (`trie_get_after_set`, `trie_set_frame`, `trie_get_after_del`).
+- [x] `src/Incremental/Engine/{impl,proof}.bend`: **ALL PROOFS CHECK** for `EPr.apply_delta_early_cutoff` and `EPr.clean_unit_reused`; interned def arena, 64-bit interface/body hashes, `DefDelta` + whole-book hash-diff adapter (`Engine.diff_books`), exact `ReadSet` invalidation, resumable `Fuel.resume` refinement, and incremental `CompiledUnit` caching (`Engine.sync_units`).
 - [x] `src/Session/{impl,spec,proof}.bend` + `src/Session/Server/impl.bend`: **ALL PROOFS CHECK** for `SPr.run_to_session` and `SPr.batch_result_is_halt` (proving `Wasm.run_session` `status = 3` is a 100% backwards-compatible conservative extension of `Wasm.run`); pure multi-agent `Server.step` with flamegraph `ProfileSpan` recording; 886-byte emitted Wasm 3.0 multi-turn session binary verified end-to-end in both `src/Wasm/impl.bend` (`Wasm.run_session`) and Bun 1.5 (**13.1 ns/turn** across 100k live turns).
 - [ ] Full `Session.NoWrongTrace` / `Session.NoOtherFailure` / `Session.EnoughMemory` proofs for general compiled session books (tied to full native-backend simulation proof + `README.md` 1.3/1.6/2.5/3.1 update approval).
 
@@ -172,12 +172,12 @@ Baseline rule: **assume current Bend2 syntax unless stated differently below.** 
    - **Fallible by default:** paths point to external resources that may be unreachable, unauthorized, or version-mismatched; resolution is explicitly fallible (returns structured error/capability state rather than crashing the compiler).
    - **Universal capability security:** because all external URI streams cross the `Do` host boundary, uniform capability policies (allowlists, read/write permissions, hash/lockfile pinning) apply equally to local files, remote URLs, WebSockets, and stdlib.
 
-2. **Order-Independent Definitions:**
-   - Top-level `def`, `type`, and `law` declarations may appear in **any order** in a file or module.
-   - **Cheap lowering with zero incrementality/traceability penalty:** a linear skeleton pass extracts def names + free refs -> runs SCC topological sort (`src/Supercompiler/Scc/`) before checking/lowering.
-     - Non-cyclic defs reorder automatically to satisfy Bend2's termination order.
+2. **Order-Independent Definitions & Mutual Module Imports:**
+   - Top-level `def`, `type`, and `law` declarations may appear in **any order** in a file or module, and **mutual module imports** (`foo` imports `bar` and `bar` imports `foo`) are allowed whenever the **definition-level** graph is acyclic (or forms a valid terminating SCC). Projects that prefer strict file-level import DAGs can enable an optional `no_import_cycles` lint rule.
+   - **Cheap lowering with zero incrementality/traceability penalty:** a linear skeleton pass extracts def names + free refs across all loaded URI streams -> runs per-definition SCC topological sort (`src/Supercompiler/Scc/`) before checking/lowering.
+     - Non-cyclic defs (even across mutually importing modules) reorder automatically to satisfy Bend2's termination order.
      - Mutually recursive SCCs desugar into a single tagged-mode def (or emit a clear cycle diagnostic if non-terminating).
-     - Because `EngineState` keys defs by `DefId`/hash (not file position) and keeps spans in the excluded `OriginId` side-table, reordering defs in a file triggers **zero cache invalidations** and preserves exact origin traces.
+     - Because `EngineState` tracks dependencies and hashes per `DefId` (not per file or line position) and keeps spans in the excluded `OriginId` side-table, reordering defs or splitting across mutually importing modules triggers **zero extra cache invalidations** and preserves exact origin traces.
 
 3. **Matching on Computed Terms (`match expr:`):**
    - **Non-dependent code:** desugars directly to a local scrutinee binding / immediate lambda (`(scrut => match scrut: ...)(expr)`) with zero kernel changes.
