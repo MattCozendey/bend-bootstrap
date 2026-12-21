@@ -27,8 +27,8 @@ stays whole, with its proofs, as the fallback of the new one.
      and bits (Bend laws and their Lean forms, approved).
    - Checks: cached verdict, and `selfhost.ts` (fresh `Book.check` of 24,448 defs: ALL PROOFS CHECK; Trusted;
      `main.wasm`, a fixed point). Milestones 1 to 3 ok (57,152 assertions passed, 0 failed, 0 not done, both choice
-     settings; all 151 forms run); 4 and 5 were running when the PR opened, and the PR gets their results. The
-     Statements check of CI fails on purpose (six fingerprints, approved).
+     settings; all 151 forms run), 4 ok (the model and a real host agree), 5 ok (2,300 generated modules, 0 mismatches
+     with the reference interpreter). The Statements check of CI fails on purpose (six fingerprints, approved).
    - Readings of the spec and two interpreter changes made after the owner's review are listed in the PR.
    - This session stopped after step 4, as the owner asked. Steps 5 to 7 start in a new session.
 
