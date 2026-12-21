@@ -101,6 +101,19 @@ Steps 5, 6 and 7 go in one PR, on a branch from step 4's.
 - The same budgeted reduction serves the checker's conversion check and the synthesizer later (step 8). The checker
   checks the program as written; the optimizer runs after it.
 
+## Fuels
+
+- Two fuels, and no option that sets both: the checker's fuel decides which programs are accepted; the
+  optimization fuel decides only how fast the output runs. One must never change the other's result.
+- Parsing and translation to Wasm take no fuel: each ends by structure.
+- The optimization fuel is a budget per strongly connected component, not one budget for the whole program, so a
+  change to one def cannot change how much fuel another def gets.
+- A rewrite done while parsing (constant folding, a dead branch) spends the optimization fuel. The optimizer alone,
+  on the parsed program, defines the result; the parser may do a rewrite early only when the result stays the same.
+  Doing it early makes the compiler faster, never the output.
+- The checker's normal forms are cached by term and budget, and the optimizer starts from them: two fuels, one
+  reduction of each def.
+
 ## The checker (step 8)
 
 - A Bend2 checker that is a solver under parable's Solver Contract (`src/solver_contract/`, copied):
