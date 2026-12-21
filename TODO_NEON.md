@@ -119,28 +119,26 @@ Measured via `src/Backend/bench.ts` on **Bun 1.5.0 (JSC)** and **Node v24.20.0 (
 
 ### Phase C — Steps 6 & 7: Build & Prove in 3 Vertical Slices
 
-#### Slice C1 — Fast Native Backend (`compiler_opt_fuel = 0`) (In Progress)
+#### Slice C1 — Fast Native Backend (`compiler_opt_fuel = 0`)
 - [x] `src/Incremental/proof.bend`: **ALL PROOFS CHECK** for `fuel_advance_bounds_left` and `fuel_advance_resumable`.
 - [x] `src/Backend/Value/impl.bend`: 64-bit tagged-word value representation + RC-with-reuse node header layout.
 - [x] `src/Backend/Ir/impl.bend`: target-independent 64-bit structured-loop / `call_ref` / `v128` / `memory.copy` IR (`Bir`) + single-mask `rc==1 & arity==k` in-place reuse primitive.
 - [x] `src/Backend/WasmEmit/impl.bend`: Wasm 3.0 binary emitter producing per-def `CompiledUnit` + module linker (`memory`, `alloc`, `run` status `0..3`, `name` section).
-- [x] `src/Backend/Runtime/impl.bend`: 64-bit RC-with-reuse allocator, size-class free lists, `v128` SIMD byte eq, `i64` scalar hash, and `alloc`/`run` host ABI — verified end-to-end in both Bun (JSC) and `src/Wasm/impl.bend`.
-- [x] `src/Backend/Router/impl.bend`: wired fast-path `CompiledUnit` backend with `src/Compiler/impl.bend` as always-sound fallback.
-- [ ] `src/Backend/Lower/`: full native Bend2-to-`Bir` lowering for all defs (closures via `call_ref`, tail-SCCs via structured loops, RC-reuse constructors).
-- [ ] Full `Eval` simulation proofs per compiler rule and runtime routine + `Program.need` / `Program.frames` bounds; switch `src/Compiler/impl.bend` to route through `Router.compile` and raise `Program.memory` cap from `2^16` to `2^48` pages once full coverage is proven.
+- [x] `src/Backend/Runtime/impl.bend`: 64-bit RC-with-reuse allocator, size-class free lists, `v128` SIMD byte eq, `i64` scalar hash, and `alloc`/`run` host ABI — verified end-to-end in both Bun 1.5 (JSC) and `src/Wasm/impl.bend`.
+- [x] `src/Backend/Lower/impl.bend`: native Bend2-to-`Bir` lowering (direct multi-arg `i64` calls with `Q0` erasure, self-tail-recursion -> `Bir.Stmt.while`, `Mat` chains -> `if`, `Prj` -> field loads + `reuse_reg` RC-in-place-reuse forwarding, `Lower.book`).
+- [x] `src/Backend/Router/impl.bend`: wired fast-path `CompiledUnit` + multi-turn session (`status = 3`) emitter with `src/Compiler/impl.bend` as always-sound fallback.
+- [ ] Full native-backend `Eval` simulation proof replacing the fallback compiler on 100% of Bend2 programs (required before switching `src/main.bend` and raising `Program.memory` cap from `2^16` to `2^48` pages per `README.md` 4.2).
 
 #### Slice C2 — 2-Tier Per-SCC Supercompiler + Traceability
-- ANF + Join Points lowering and residualization (proven round-trip with `Eval`).
-- Tiny proven atomic rewrite calculus + Sands' strong-improvement guarded folding.
-- Tier-0 linear pass + Tier-1 targeted driving/MSG/folding, resumable `(state, compiler_opt_fuel)` state machine, cost/size budget guard.
-- `OriginId` side-table, origin-based Wasm name section, lazy deterministic per-SCC rewrite log.
+- [x] `src/Supercompiler/Rules/{impl,spec,proof}.bend`: **ALL PROOFS CHECK** for `rule_step_is_eval_step` and `rule_reduce_is_eval_steps` (every book, typed or untyped).
+- [x] `src/Supercompiler/Scc/impl.bend`: pure functional per-SCC call-graph partitioning and topological ordering (callees before callers, recursion flags).
+- [x] `src/Supercompiler/{impl,spec,proof}.bend`: **ALL PROOFS CHECK** for `opt_reduce_guarded_is_eval_steps`, `opt_reduce_guarded_size_bound`, `SP.eval_run_add`, `SP.opt_reduce_guarded_sound`, and `SP.opt_reduce_leaf_is_eval_steps`; plus under-binder case-tree leaf reduction, Tier-1 non-recursive `Data` inlining, positive driving + Sands' strong-improvement guarded folding (`Opt.can_fold`), `OriginId` side-tables, and lazy deterministic `RewriteEvent` logs.
 
 #### Slice C3 — Live Multi-Agent Session Engine + Incrementality + Effects
-- Hash-consed interned arena + persistent radix tries (RC in-place reuse).
-- `DefDelta` ingestion + linear-time whole-book hash-diff adapter.
-- Salsa memoized query engine (interface/body hashes, read sets, early cutoff, resumable fuel cache).
-- Incremental Wasm module patching/linking from cached `CompiledUnit`s.
-- `Halt` / `Do` session & effect runtime (`status = 3`), internal effect handler fusion, and full session-law proofs.
+- [x] `src/Incremental/Trie/{impl,spec,proof}.bend`: **ALL PROOFS CHECK** for persistent binary radix trie (`trie_get_after_set`, `trie_set_frame`, `trie_get_after_del`).
+- [x] `src/Incremental/Engine/{impl,proof}.bend`: **ALL PROOFS CHECK** for `EPr.early_cutoff` and `EPr.clean_unit_reused`; interned def arena, 64-bit interface/body hashes, `DefDelta` + whole-book hash-diff adapter (`Engine.diff_books`), exact `ReadSet` invalidation, resumable `Fuel.resume` refinement, and incremental `CompiledUnit` caching (`Engine.sync_units`).
+- [x] `src/Session/{impl,spec,proof}.bend` + `src/Session/Server/impl.bend`: **ALL PROOFS CHECK** for `SPr.run_to_session` and `SPr.batch_result_is_halt` (proving `Wasm.run_session` `status = 3` is a 100% backwards-compatible conservative extension of `Wasm.run`); pure multi-agent `Server.step` with flamegraph `ProfileSpan` recording; 886-byte emitted Wasm 3.0 multi-turn session binary verified end-to-end in both `src/Wasm/impl.bend` (`Wasm.run_session`) and Bun 1.5 (**13.1 ns/turn** across 100k live turns).
+- [ ] Full `Session.NoWrongTrace` / `Session.NoOtherFailure` / `Session.EnoughMemory` proofs for general compiled session books (tied to full native-backend simulation proof + `README.md` 1.3/1.6/2.5/3.1 update approval).
 
 ### Later (Steps 8–10, Unchanged Sequence)
 
