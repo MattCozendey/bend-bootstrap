@@ -142,7 +142,7 @@ Measured via `src/Backend/bench.ts` on **Bun 1.5.0 (JSC)** and **Node v24.20.0 (
 
 ### Later (Steps 8–10, Unchanged Sequence)
 
-- **Step 8:** Checker + 5-domain refuter–synthesizer under `parable`'s Solver Contract (`src/solver_contract/`), wired directly into the live multi-agent session server, feeding typed facts to Slice C2's fast path, and bidirectionally coupled with the pluggable Bend2-compiled type-aware linter & formatter loop (lint rules query checked types/refuter and feed forbidden-construction constraints back into synthesis).
+- **Step 8:** Checker + 5-domain refuter–synthesizer under `parable`'s Solver Contract (`src/solver_contract/`), wired directly into the live multi-agent session server, feeding typed facts to Slice C2's fast path, and bidirectionally coupled with the pluggable Bend2-compiled type-aware linter & formatter loop (lint rules query checked types/refuter, feed forbidden-construction constraints back into synthesis, and surface 4-verb human-reviewable `DefDelta` proposals — **create**, **refactor**, **delete** [subsumed/dead], **split** — each tagged with its proof relation `New` | `Equivalent` | `Strengthens` | `Subsumed`).
 - **Step 9:** Custom-syntax incremental frontend (`parse_opt_fuel` for lowering/decision trees), plugging straight into the `DefDelta` boundary.
 - **Step 10:** Composite native + GPU target (e.g., `Native C + WGSL/SPIR-V/PTX`) via the `CompiledUnit` + `Offload` seam.
 
@@ -169,3 +169,13 @@ Baseline rule: **assume current Bend2 syntax unless stated differently below.** 
 3. **Matching on Computed Terms (`match expr:`):**
    - **Non-dependent code:** desugars directly to a local scrutinee binding / immediate lambda (`(scrut => match scrut: ...)(expr)`) with zero kernel changes.
    - **Dependent proofs (`match h : expr:` / auto-generalized `.of`):** desugars into an auto-generated `.of` helper abstracting `scrut` with an equality witness `h: {expr == scrut}`, eliminating manual `.of` boilerplate while remaining 100% inside Bend2's kernel rules.
+
+4. **Explicit Execution & Offload Policies (`on <policy>:` blocks, replacing bare parallel calls and `foo!()`):**
+   - Two orthogonal axes: **strategy** (`auto`, `sequential`, `fork_join`, `simd`, `simt`; plus `concurrent` for host-batched `Do` effects) and optional explicit **device** (`(cpu)`, `(gpu)`, extensible; no bare `gpu` without a strategy).
+   - **Ordered fallback chains:** e.g. `on simt(gpu) | fork_join(cpu):` tries each strict policy in order and fails loudly at compile time if unsupported; `auto` or `sequential` may only appear as the terminal fallback (never earlier).
+   - **Block syntax with zero scope leaking & syntactic branch independence:**
+     - Single sequential binding stays plain (`x = f(y)`).
+     - Multi-binding parallel assignments require an explicit `on` block (`a, b = on fork_join(cpu):\n  e1\n  e2`), keeping `a, b` in the outer scope while preventing branch 2 from referencing branch 1.
+     - Single-binding offload uses the exact same block (`res = on simt(gpu) | fork_join(cpu):\n  pow2(20n)`), visually marking the device boundary.
+     - Concurrent external effects use `a, b <- on concurrent:\n  req1\n  req2` (lowering to batched `Do{Batch{...}, k}`), while compute strategies (`fork_join`, `simd`, `simt`) reject external effects at compile time.
+   - **Zero proof cost:** all compute policies preserve exact `Eval` semantics (`README.md` 1.2 untouched) and map directly onto `Offload.Kind` (`src/Backend/impl.bend`) and `ProfileSpan.kind`.
