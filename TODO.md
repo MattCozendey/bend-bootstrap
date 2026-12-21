@@ -87,7 +87,8 @@ stays whole, with its proofs, as the fallback of the new one.
 8. **Later.** A checker that is also a synthesizer, under parable's Solver Contract (its files copied here, not a
    submodule). See below.
 9. **Later, not now.** Our own frontend (parser and elaboration), which replaces README 1.4. It defines what `.bend`
-   text means; properties such as printing and reading back are proved.
+   text means; properties such as printing and reading back are proved. Possibly with the owner's own syntax, a
+   customized surface syntax for Bend; what it looks like is the owner's to decide.
 10. **Later.** Parallelism needs a target beyond Wasm 3.0 (the pinned spec has no threads): native, or Wasm threads
     once standardized, with its own README 3.x.
 
@@ -146,8 +147,6 @@ Steps 5, 6 and 7 go in one PR, on a branch from step 4's.
   ends into one that loops, so each fold needs a justification (for example by Sands' improvement theorem), since
   the laws ask for Eval's result on every program. Step 3's profile spent about 45% of the time copying and
   walking terms, which fusion targets.
-- Possibly alongside the supercompiler: the owner's own syntax, a customized surface syntax for Bend. It needs our
-  own frontend (step 9), so choosing it would bring that step forward; what it looks like is the owner's to decide.
 
 ## Fuels
 
