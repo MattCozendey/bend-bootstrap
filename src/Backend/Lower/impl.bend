@@ -16,8 +16,9 @@ import ../WasmEmit/impl.bend as Em
 #   - immediate Lab/Rfl/Q0 values (zero heap allocation)
 #   - RC-with-in-place-reuse (Bir.reuse_or_alloc) on destructured Tup cells
 #   - self-tail-recursion lowered to structured Bir.Stmt.while loops
-#   - Mat chains lowered to Bir.Stmt.if / Bir.Stmt.switch
-#   - open closures dispatched via Bir.Stmt.call_ref
+#   - Mat chains lowered to Bir.Stmt.if / Bir.Stmt.switch on LabId payload
+#   - Prj destructuring loading Tup fields + forwarding reuse_reg
+#   - open higher-order calls dispatched via Bir.Stmt.call_ref
 
 # Interning Tables
 # ----------------
@@ -27,6 +28,21 @@ type NameEntry is Data:
 
 type DefSig is Data:
   DefSig{name: List<&2, Word(8n)>, fn_idx: U32, arity: Nat, qmask: U32}
+
+type SpineArg is Data:
+  SpineArg{q: Bk.Quan, arg: Bk.Term}
+
+type Spine is Data:
+  Spine{head: Bk.Term, args: List<&2, SpineArg>}
+
+type LowerBookOut is Data:
+  LowerBookOut{
+    units: List<&2, BkEnd.CompiledUnit>,
+    type_indices: List<&2, U32>,
+    names: List<&2, List<&2, Word(8n)>>,
+    max_arity: Nat,
+    all_ok: Bool
+  }
 
 # Reserved immediate LabIds for host byte-list & session constructors
 def Lower.lab.unit() -> U32:
@@ -67,7 +83,9 @@ def Lower.seed_labs() -> List<&2, NameEntry>:
     NameEntry{Pg.Program.name.nil(), Lower.lab.nil()},
     NameEntry{Pg.Program.name.con(), Lower.lab.con()},
     NameEntry{Pg.Program.name.wnil(), Lower.lab.wnil()},
-    NameEntry{Pg.Program.name.wcon(), Lower.lab.wcon()}
+    NameEntry{Pg.Program.name.wcon(), Lower.lab.wcon()},
+    NameEntry{[Sd.Byte.from_u32(72), Sd.Byte.from_u32(97), Sd.Byte.from_u32(108), Sd.Byte.from_u32(116)], Lower.lab.halt()},
+    NameEntry{[Sd.Byte.from_u32(68), Sd.Byte.from_u32(111)], Lower.lab.do()}
   ]
 
 def Lower.lookup_name.if(hit: Bool, id: U32, rest: Maybe<&2, U32>) -> Maybe<&2, U32>:
@@ -163,6 +181,16 @@ def Lower.collect_sigs.go(ds: List<&2, Bk.Def>, +idx: U32) -> List<&2, DefSig>:
 def Lower.collect_sigs(ds: List<&2, Bk.Def>) -> List<&2, DefSig>:
   Lower.collect_sigs.go(ds, Em.Emit.fn.user_base())
 
+def Lower.spine.go(t: Bk.Term, acc: List<&2, SpineArg>) -> Spine:
+  match t:
+    case Bk.Term.App{q, f, x}:
+      Lower.spine.go(f, Con{SpineArg{q, x}, acc})
+    case h:
+      Spine{h, acc}
+
+def Lower.spine(t: Bk.Term) -> Spine:
+  Lower.spine.go(t, [])
+
 # Collect all Lab names in a book into an interning table
 type LabAcc is Data:
   LabAcc{next: U32, tbl: List<&2, NameEntry>}
@@ -226,6 +254,8 @@ type LowerCtx is Data:
   LowerCtx{
     self_k: List<&2, Word(8n)>,
     self_ar: Nat,
+    cont_reg: Nat,            # Loop continuation flag register for self-tail-calls
+    res_reg: Nat,             # Function result register (used when self-tail-loop exits)
     sigs: List<&2, DefSig>,
     labs: List<&2, NameEntry>,
     env: List<&2, Nat>,       # De Bruijn index -> Bir local reg
@@ -292,8 +322,9 @@ def Lower.emit_tup(
       ])
       LowerOut{True{}, s, dst, 1n+next_reg, False{}}
 
-# Core expression lowering (tail_pos = True allows lowering self-tail-calls to
-# structured loop iterations via cont_reg = 1 + parameter local reassignment)
+# Context & Output Accessors
+# --------------------------
+
 def Lower.bind_var(found: Maybe<&2, Nat>, +next_reg: Nat) -> LowerOut:
   match found:
     case None{}:
@@ -332,23 +363,53 @@ def Lower.rwt.wrap(re: Nat, of_f: LowerOut) -> LowerOut:
 
 def Lower.ctx_push(ctx: LowerCtx, r: Nat) -> LowerCtx:
   match ctx:
-    case LowerCtx{sk, sa, sigs, labs, env, rr}:
-      LowerCtx{sk, sa, sigs, labs, Con{r, env}, rr}
+    case LowerCtx{sk, sa, cr, rr_res, sigs, labs, env, rr}:
+      LowerCtx{sk, sa, cr, rr_res, sigs, labs, Con{r, env}, rr}
 
-def Lower.ctx_reuse(ctx: LowerCtx) -> Maybe<&2, Nat>:
+def Lower.ctx_with_reuse(ctx: LowerCtx, reuse: Maybe<&2, Nat>) -> LowerCtx:
   match ctx:
-    case LowerCtx{_, _, _, _, _, rr}:
+    case LowerCtx{sk, sa, cr, rr_res, sigs, labs, env, _}:
+      LowerCtx{sk, sa, cr, rr_res, sigs, labs, env, reuse}
+
+def Lower.ctx_self_k(ctx: LowerCtx) -> List<&2, Word(8n)>:
+  match ctx:
+    case LowerCtx{sk, _, _, _, _, _, _, _}:
+      sk
+
+def Lower.ctx_self_ar(ctx: LowerCtx) -> Nat:
+  match ctx:
+    case LowerCtx{_, sa, _, _, _, _, _, _}:
+      sa
+
+def Lower.ctx_cont(ctx: LowerCtx) -> Nat:
+  match ctx:
+    case LowerCtx{_, _, cr, _, _, _, _, _}:
+      cr
+
+def Lower.ctx_res(ctx: LowerCtx) -> Nat:
+  match ctx:
+    case LowerCtx{_, _, _, rr, _, _, _, _}:
       rr
 
-def Lower.ctx_env(ctx: LowerCtx) -> List<&2, Nat>:
+def Lower.ctx_sigs(ctx: LowerCtx) -> List<&2, DefSig>:
   match ctx:
-    case LowerCtx{_, _, _, _, env, _}:
-      env
+    case LowerCtx{_, _, _, _, sigs, _, _, _}:
+      sigs
 
 def Lower.ctx_labs(ctx: LowerCtx) -> List<&2, NameEntry>:
   match ctx:
-    case LowerCtx{_, _, _, labs, _, _}:
+    case LowerCtx{_, _, _, _, _, labs, _, _}:
       labs
+
+def Lower.ctx_env(ctx: LowerCtx) -> List<&2, Nat>:
+  match ctx:
+    case LowerCtx{_, _, _, _, _, _, env, _}:
+      env
+
+def Lower.ctx_reuse(ctx: LowerCtx) -> Maybe<&2, Nat>:
+  match ctx:
+    case LowerCtx{_, _, _, _, _, _, _, rr}:
+      rr
 
 def Lower.out_reg(o: LowerOut) -> Nat:
   match o:
@@ -360,36 +421,233 @@ def Lower.out_next(o: LowerOut) -> Nat:
     case LowerOut{_, _, _, nr, _}:
       nr
 
-# Direct lowerer for straight-line & constructor/let/rwt/ann/tup Bend2 terms;
-# returns ok = False for unhandled forms so Router falls back cleanly.
-def Lower.term(t: Bk.Term, +ctx: LowerCtx, +next_reg: Nat) -> LowerOut:
-  match t:
-    case Bk.Term.Var{i}:
-      Lower.bind_var(Lower.env_get(Lower.ctx_env(ctx), i), next_reg)
-    case Bk.Term.Lab{k}:
-      Lower.bind_lab(Lower.lookup_name(Lower.ctx_labs(ctx), k), next_reg)
-    case Bk.Term.Rfl{}:
-      LowerOut{True{}, Ir.Bir.Stmt.set{next_reg, Lower.imm_rfl()}, next_reg, 1n+next_reg, False{}}
-    case Bk.Term.Ann{x, _}:
-      Lower.term(x, ctx, next_reg)
-    case Bk.Term.Rwt{e, _, f}:
-      Lower.seq2(Lower.term(e, ctx, next_reg), +oe =>
-        Lower.rwt.wrap(Lower.out_reg(oe), Lower.term(f, ctx, Lower.out_next(oe))))
-    case Bk.Term.Let{Bk.Quan.Q0{}, _, f}:
-      Lower.seq2(
-        LowerOut{True{}, Ir.Bir.Stmt.set{next_reg, Lower.imm_q0()}, next_reg, 1n+next_reg, False{}},
-        _ => Lower.term(f, Lower.ctx_push(ctx, next_reg), 1n+next_reg))
-    case Bk.Term.Let{_, v, f}:
-      Lower.seq2(Lower.term(v, ctx, next_reg), +ov =>
-        Lower.term(f, Lower.ctx_push(ctx, Lower.out_reg(ov)), Lower.out_next(ov)))
-    case Bk.Term.Tup{q, a, b}:
-      Lower.seq2(Lower.term(a, ctx, next_reg), +oa =>
-        Lower.seq2(Lower.term(b, ctx, Lower.out_next(oa)), +ob =>
-          Lower.emit_tup(Lower.ctx_reuse(ctx), q, Lower.out_reg(oa), Lower.out_reg(ob), Lower.out_next(ob))))
-    case _:
+def Lower.regs_to_exprs(rs: List<&2, Nat>) -> List<&2, Ir.Bir.Expr>:
+  match rs:
+    case Nil{}:
+      []
+    case Con{r, rest}:
+      Con{Ir.Bir.Expr.get{r}, Lower.regs_to_exprs(rest)}
+
+# Reassign parameter registers 0..k-1 for a self-tail-call structured loop
+def Lower.assign_params.go(rs: List<&2, Nat>, +idx: Nat) -> Ir.Bir.Stmt:
+  match rs:
+    case Nil{}:
+      Ir.Bir.Stmt.nop{}
+    case Con{r, rest}:
+      Ir.Bir.Stmt.seq{
+        Ir.Bir.Stmt.set{idx, Ir.Bir.Expr.get{r}},
+        Lower.assign_params.go(rest, 1n+idx)
+      }
+
+# Emit either a self-tail-recursion loop iteration or a direct i64 call
+def Lower.emit_call.self(
+  is_self: Bool,
+  fn_idx: U32,
+  +args_s: Ir.Bir.Stmt,
+  +arg_regs: List<&2, Nat>,
+  +ctx: LowerCtx,
+  +next_reg: Nat
+) -> LowerOut:
+  match is_self:
+    case True{}:
+      +step_s = Ir.Bir.do([
+        args_s,
+        Lower.assign_params.go(arg_regs, 0n),
+        Ir.Bir.Stmt.set{Lower.ctx_cont(ctx), Ir.Bir.Expr.const64{Lower.w64(1)}}
+      ])
+      LowerOut{True{}, step_s, Lower.ctx_res(ctx), next_reg, True{}}
+    case False{}:
+      +dst = next_reg
+      +s = {Ir.Bir.Stmt.seq{args_s, Ir.Bir.Stmt.call{fn_idx, Lower.regs_to_exprs(arg_regs), dst}} : Ir.Bir.Stmt}
+      LowerOut{True{}, s, dst, 1n+next_reg, False{}}
+
+def Lower.emit_call.ar(
+  ar_ok: Bool,
+  fi: U32,
+  ar: Nat,
+  tail_pos: Bool,
+  k: List<&2, Word(8n)>,
+  args_s: Ir.Bir.Stmt,
+  arg_regs: List<&2, Nat>,
+  +ctx: LowerCtx,
+  next_reg: Nat
+) -> LowerOut:
+  match ar_ok:
+    case False{}:
+      Lower.fail(next_reg)
+    case True{}:
+      +is_self = tail_pos && Sd.Name.is_eq(k, Lower.ctx_self_k(ctx)) && Nat.is_eq(ar, Lower.ctx_self_ar(ctx))
+      Lower.emit_call.self(is_self, fi, args_s, arg_regs, ctx, next_reg)
+
+def Lower.emit_call.sig(
+  m: Maybe<&2, DefSig>,
+  tail_pos: Bool,
+  k: List<&2, Word(8n)>,
+  args_s: Ir.Bir.Stmt,
+  +arg_regs: List<&2, Nat>,
+  ctx: LowerCtx,
+  next_reg: Nat
+) -> LowerOut:
+  match m:
+    case None{}:
+      Lower.fail(next_reg)
+    case Some{DefSig{_, fi, +ar, _}}:
+      Lower.emit_call.ar(Nat.is_eq(ar, List.length(&2, Nat, arg_regs)), fi, ar, tail_pos, k, args_s, arg_regs, ctx, next_reg)
+
+# Lower a Mat{k, h, m} applied to scrutinee register `sr`
+def Lower.mat_if(
+  lab_m: Maybe<&2, U32>,
+  sr: Nat,
+  oh: LowerOut,
+  om: LowerOut,
+  +next_reg: Nat
+) -> LowerOut:
+  match lab_m oh om:
+    case Some{lid} LowerOut{True{}, sh, rh, nrh, ulh} LowerOut{True{}, sm, rm, nrm, ulm}:
+      +dst = Nat.max(nrh, nrm)
+      +cond = {Ir.Bir.Expr.op{Ir.Bir.Op.eq{}, Ir.Bir.Expr.get{sr}, Lower.imm_lab(lid)} : Ir.Bir.Expr}
+      +s = {Ir.Bir.Stmt.if{
+        cond,
+        Ir.Bir.Stmt.seq{sh, Ir.Bir.Stmt.set{dst, Ir.Bir.Expr.get{rh}}},
+        Ir.Bir.Stmt.seq{sm, Ir.Bir.Stmt.set{dst, Ir.Bir.Expr.get{rm}}}
+      } : Ir.Bir.Stmt}
+      LowerOut{True{}, s, dst, 1n+dst, ulh || ulm}
+    case _ _ _:
       Lower.fail(next_reg)
 
-# Lower a single Bend2 Def to a CompiledUnit when supported by Lower.term
+# Lower a Prj{h} applied to a Tup scrutinee register `sr` (sets reuse_reg = Some{sr}!)
+def Lower.prj_body(
+  +sr: Nat,
+  +next_reg: Nat,
+  body_fn: Nat -> Nat -> Nat -> LowerOut
+) -> LowerOut:
+  +ra = next_reg
+  +rb = {1n+next_reg : Nat}
+  +load_s = Ir.Bir.do([
+    Ir.Bir.Stmt.set{ra, Ir.Bir.Expr.load64{Ir.Bir.Expr.get{sr}, 8}},
+    Ir.Bir.Stmt.set{rb, Ir.Bir.Expr.load64{Ir.Bir.Expr.get{sr}, 16}}
+  ])
+  Lower.seq2(LowerOut{True{}, load_s, ra, 2n+next_reg, False{}}, _ =>
+    body_fn(ra, rb, 2n+next_reg))
+
+def Lower.rev_regs.go(xs: List<&2, Nat>, acc: List<&2, Nat>) -> List<&2, Nat>:
+  match xs:
+    case Nil{}:
+      acc
+    case Con{h, t}:
+      Lower.rev_regs.go(t, Con{h, acc})
+
+type LowerMode is Data:
+  LowerMode.expr{t: Bk.Term, tail: Bool}
+  LowerMode.mat{m: Bk.Term, sr: Nat, tail: Bool}
+  LowerMode.args{k: List<&2, Word(8n)>, args: List<&2, SpineArg>, acc_s: Ir.Bir.Stmt, acc_regs: List<&2, Nat>, tail: Bool}
+
+def Lower.spine_mode(sp: Spine, tail: Bool) -> Maybe<&2, LowerMode>:
+  match sp:
+    case Spine{Bk.Term.Ref{k}, args}:
+      Some{LowerMode.args{k, args, Ir.Bir.Stmt.nop{}, [], tail}}
+    case _:
+      None{}
+
+def Lower.run_mode_opt(
+  m: Maybe<&2, LowerMode>,
+  cont: LowerMode -> LowerOut,
+  next_reg: Nat
+) -> LowerOut:
+  match m:
+    case None{}:
+      Lower.fail(next_reg)
+    case Some{mode}:
+      cont(mode)
+
+# Single-function fuel-bounded native lowering (zero mutual recursion):
+#   - self-tail-recursion -> structured Bir.Stmt.while loops
+#   - direct multi-arg i64 calls (Q0 arguments erased)
+#   - Mat chains -> Bir.Stmt.if on LabId payload
+#   - Prj destructuring -> field loads + RC-reuse forwarding
+# Returns ok = False for unhandled forms so Router falls back cleanly.
+def Lower.go(fuel: Nat, mode: LowerMode, +ctx: LowerCtx, +next_reg: Nat) -> LowerOut:
+  match fuel mode:
+    case 0n _:
+      Lower.fail(next_reg)
+    case 1n+f LowerMode.expr{t, +tail_pos}:
+      match t:
+        case Bk.Term.Var{i}:
+          Lower.bind_var(Lower.env_get(Lower.ctx_env(ctx), i), next_reg)
+        case Bk.Term.Ref{+k}:
+          Lower.emit_call.sig(Lower.lookup_sig(Lower.ctx_sigs(ctx), k), tail_pos, k, Ir.Bir.Stmt.nop{}, [], ctx, next_reg)
+        case Bk.Term.Lab{k}:
+          Lower.bind_lab(Lower.lookup_name(Lower.ctx_labs(ctx), k), next_reg)
+        case Bk.Term.Rfl{}:
+          LowerOut{True{}, Ir.Bir.Stmt.set{next_reg, Lower.imm_rfl()}, next_reg, 1n+next_reg, False{}}
+        case Bk.Term.Ann{x, _}:
+          Lower.go(f, LowerMode.expr{x, tail_pos}, ctx, next_reg)
+        case Bk.Term.Rwt{e, _, f_body}:
+          +f1 = f
+          Lower.seq2(Lower.go(f1, LowerMode.expr{e, False{}}, ctx, next_reg), +oe =>
+            Lower.rwt.wrap(Lower.out_reg(oe), Lower.go(f1, LowerMode.expr{f_body, tail_pos}, ctx, Lower.out_next(oe))))
+        case Bk.Term.Let{Bk.Quan.Q0{}, _, f_body}:
+          Lower.seq2(
+            LowerOut{True{}, Ir.Bir.Stmt.set{next_reg, Lower.imm_q0()}, next_reg, 1n+next_reg, False{}},
+            _ => Lower.go(f, LowerMode.expr{f_body, tail_pos}, Lower.ctx_push(ctx, next_reg), 1n+next_reg))
+        case Bk.Term.Let{_, v, f_body}:
+          +f1 = f
+          Lower.seq2(Lower.go(f1, LowerMode.expr{v, False{}}, ctx, next_reg), +ov =>
+            Lower.go(f1, LowerMode.expr{f_body, tail_pos}, Lower.ctx_push(ctx, Lower.out_reg(ov)), Lower.out_next(ov)))
+        case Bk.Term.Tup{q, a, b}:
+          +f1 = f
+          Lower.seq2(Lower.go(f1, LowerMode.expr{a, False{}}, ctx, next_reg), +oa =>
+            Lower.seq2(Lower.go(f1, LowerMode.expr{b, False{}}, ctx, Lower.out_next(oa)), +ob =>
+              Lower.emit_tup(Lower.ctx_reuse(ctx), q, Lower.out_reg(oa), Lower.out_reg(ob), Lower.out_next(ob))))
+        case Bk.Term.App{_, Bk.Term.Mat{k, h, m}, scrut}:
+          +f1 = f
+          Lower.seq2(Lower.go(f1, LowerMode.expr{scrut, False{}}, ctx, next_reg), +os =>
+            Lower.go(f1, LowerMode.mat{Bk.Term.Mat{k, h, m}, Lower.out_reg(os), tail_pos}, ctx, Lower.out_next(os)))
+        case Bk.Term.App{_, Bk.Term.Prj{Bk.Term.Lam{_, Bk.Term.Lam{_, body}}}, scrut}:
+          +f1 = f
+          Lower.seq2(Lower.go(f1, LowerMode.expr{scrut, False{}}, ctx, next_reg), +os =>
+            +sr = Lower.out_reg(os)
+            +ctx_r = Lower.ctx_with_reuse(ctx, Some{sr})
+            Lower.prj_body(sr, Lower.out_next(os), ra => rb => nr =>
+              Lower.go(f1, LowerMode.expr{body, tail_pos}, Lower.ctx_push(Lower.ctx_push(ctx_r, ra), rb), nr)))
+        case Bk.Term.App{q, fn_t, x}:
+          Lower.run_mode_opt(Lower.spine_mode(Lower.spine(Bk.Term.App{q, fn_t, x}), tail_pos),
+            m => Lower.go(f, m, ctx, next_reg), next_reg)
+        case _:
+          Lower.fail(next_reg)
+    case 1n+f LowerMode.mat{m, +sr, +tail_pos}:
+      match m:
+        case Bk.Term.Mat{k, h, rest_m}:
+          +f1 = f
+          Lower.mat_if(
+            Lower.lookup_name(Lower.ctx_labs(ctx), k),
+            sr,
+            Lower.go(f1, LowerMode.expr{h, tail_pos}, ctx, next_reg),
+            Lower.go(f1, LowerMode.mat{rest_m, sr, tail_pos}, ctx, next_reg),
+            next_reg)
+        case Bk.Term.Efq{}:
+          LowerOut{True{}, Ir.Bir.Stmt.halt{2}, next_reg, 1n+next_reg, False{}}
+        case _:
+          Lower.fail(next_reg)
+    case 1n+f LowerMode.args{+k, args, acc_s, acc_regs, tail_pos}:
+      match args:
+        case Nil{}:
+          Lower.emit_call.sig(Lower.lookup_sig(Lower.ctx_sigs(ctx), k), tail_pos, k, acc_s,
+            Lower.rev_regs.go(acc_regs, []), ctx, next_reg)
+        case Con{SpineArg{Bk.Quan.Q0{}, _}, rest}:
+          +s1 = {Ir.Bir.Stmt.seq{acc_s, Ir.Bir.Stmt.set{next_reg, Lower.imm_q0()}} : Ir.Bir.Stmt}
+          Lower.go(f, LowerMode.args{k, rest, s1, Con{next_reg, acc_regs}, tail_pos}, ctx, 1n+next_reg)
+        case Con{SpineArg{_, x}, rest}:
+          +f1 = f
+          Lower.seq2(Lower.go(f1, LowerMode.expr{x, False{}}, ctx, next_reg), +ox =>
+            Lower.go(f1, LowerMode.args{k, rest, acc_s, Con{Lower.out_reg(ox), acc_regs}, tail_pos},
+              ctx, Lower.out_next(ox)))
+
+def Lower.term(+t: Bk.Term, ctx: LowerCtx, next_reg: Nat, tail_pos: Bool) -> LowerOut:
+  Lower.go(Nat.add(2n, Nat.mul(2n, Pg.Term.size(t))), LowerMode.expr{t, tail_pos}, ctx, next_reg)
+
+# Lower a single Bend2 Def to a CompiledUnit (wrapping in Bir.Stmt.while when
+# self-tail-recursion was lowered!)
 def Lower.init_env.go(n: Nat, +cur: Nat, acc: List<&2, Nat>) -> List<&2, Nat>:
   match n:
     case 0n:
@@ -397,12 +655,35 @@ def Lower.init_env.go(n: Nat, +cur: Nat, acc: List<&2, Nat>) -> List<&2, Nat>:
     case 1n+m:
       Lower.init_env.go(m, 1n+cur, Con{cur, acc})
 
-def Lower.def_to_unit.fin(+ar: Nat, id: U32, body_hash: Word(64n), origin: U32, out: LowerOut) -> Maybe<&2, BkEnd.CompiledUnit>:
+def Lower.wrap_body(uses_loop: Bool, +cont_r: Nat, +res_r: Nat, body_s: Ir.Bir.Stmt, out_r: Nat) -> Ir.Bir.Stmt:
+  match uses_loop:
+    case False{}:
+      Ir.Bir.Stmt.seq{body_s, Ir.Bir.Stmt.ret{Ir.Bir.Expr.get{out_r}}}
+    case True{}:
+      Ir.Bir.do([
+        Ir.Bir.Stmt.set{cont_r, Ir.Bir.Expr.const64{Lower.w64(1)}},
+        Ir.Bir.Stmt.while{
+          Ir.Bir.Expr.get{cont_r},
+          Ir.Bir.do([
+            Ir.Bir.Stmt.set{cont_r, Ir.Bir.Expr.const64{Lower.w64(0)}},
+            body_s,
+            Ir.Bir.Stmt.if{
+              Ir.Bir.Expr.eqz{Ir.Bir.Expr.get{cont_r}},
+              Ir.Bir.Stmt.set{res_r, Ir.Bir.Expr.get{out_r}},
+              Ir.Bir.Stmt.nop{}
+            }
+          ])
+        },
+        Ir.Bir.Stmt.ret{Ir.Bir.Expr.get{res_r}}
+      ])
+
+def Lower.def_to_unit.fin(+ar: Nat, cont_r: Nat, res_r: Nat, id: U32, body_hash: Word(64n), origin: U32, out: LowerOut) -> Maybe<&2, BkEnd.CompiledUnit>:
   match out:
     case LowerOut{False{}, _, _, _, _}:
       None{}
-    case LowerOut{True{}, s, res_r, nr, _}:
-      +fn = {Ir.Bir.Func{ar, Nat.sub(nr, ar), Ir.Bir.Stmt.seq{s, Ir.Bir.Stmt.ret{Ir.Bir.Expr.get{res_r}}}, origin} : Ir.Bir.Func}
+    case LowerOut{True{}, s, out_r, nr, ul}:
+      +full = Lower.wrap_body(ul, cont_r, res_r, s, out_r)
+      +fn = {Ir.Bir.Func{ar, Nat.sub(nr, ar), full, origin} : Ir.Bir.Func}
       Some{Em.Emit.unit(id, body_hash, [], fn)}
 
 def Lower.def_to_unit.peeled(
@@ -416,8 +697,10 @@ def Lower.def_to_unit.peeled(
 ) -> Maybe<&2, BkEnd.CompiledUnit>:
   match pr:
     case PeelRes{+ar, _, body}:
-      +ctx = {LowerCtx{k, ar, sigs, labs, Lower.init_env.go(ar, 0n, []), None{}} : LowerCtx}
-      Lower.def_to_unit.fin(ar, id, body_hash, origin, Lower.term(body, ctx, ar))
+      +cont_r = ar
+      +res_r = {1n+ar : Nat}
+      +ctx = {LowerCtx{k, ar, cont_r, res_r, sigs, labs, Lower.init_env.go(ar, 0n, []), None{}} : LowerCtx}
+      Lower.def_to_unit.fin(ar, cont_r, res_r, id, body_hash, origin, Lower.term(body, ctx, 2n+ar, True{}))
 
 def Lower.def_to_unit(
   sigs: List<&2, DefSig>,
@@ -430,3 +713,41 @@ def Lower.def_to_unit(
   match d:
     case Bk.Def{k, _, v, _}:
       Lower.def_to_unit.peeled(k, sigs, labs, id, body_hash, origin, Lower.peel(v))
+
+# Lower an entire book of Bend2 defs into relocatable CompiledUnits
+def Lower.arity_type_idx(ar: Nat) -> U32:
+  U32.add(2, U32.from_nat(ar))
+
+def Lower.book.cons(
+  k: List<&2, Word(8n)>,
+  +ar: Nat,
+  mu: Maybe<&2, BkEnd.CompiledUnit>,
+  rest: LowerBookOut
+) -> LowerBookOut:
+  match mu rest:
+    case Some{u} LowerBookOut{us, ts, nms, ma, ok}:
+      LowerBookOut{Con{u, us}, Con{Lower.arity_type_idx(ar), ts}, Con{k, nms}, Nat.max(ar, ma), ok}
+    case None{} LowerBookOut{us, ts, nms, ma, _}:
+      LowerBookOut{us, ts, nms, ma, False{}}
+
+def Lower.peel_arity(pr: PeelRes) -> Nat:
+  match pr:
+    case PeelRes{ar, _, _}:
+      ar
+
+def Lower.book.go(
+  ds: List<&2, Bk.Def>,
+  +sigs: List<&2, DefSig>,
+  +labs: List<&2, NameEntry>,
+  +next_id: U32
+) -> LowerBookOut:
+  match ds:
+    case Nil{}:
+      LowerBookOut{[], [], [], 0n, True{}}
+    case Con{Bk.Def{+k, T, +v, o}, rest}:
+      +ar = Lower.peel_arity(Lower.peel(v))
+      +mu = Lower.def_to_unit(sigs, labs, Bk.Def{k, T, v, o}, next_id, Word.zero(64n), next_id)
+      Lower.book.cons(k, ar, mu, Lower.book.go(rest, sigs, labs, U32.add(next_id, 1)))
+
+def Lower.book(+ds: List<&2, Bk.Def>) -> LowerBookOut:
+  Lower.book.go(ds, Lower.collect_sigs(ds), Lower.build_labs(ds), 0)
