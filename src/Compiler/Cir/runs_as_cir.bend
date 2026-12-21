@@ -29,6 +29,7 @@ import ../img_small.bend as G
 import ./halt.bend as PH
 import ./more_fuel.bend as MF
 import ./module_round_trip.bend as M
+import ./named_round_trip.bend as NR
 import ./module_valid.bend as V
 import ./simulation_steps.bend as S
 import ./simulation_memory_bytes.bend as Y
@@ -7953,18 +7954,46 @@ def u.fregs.of_le(fs: List<&2, Cr.Cir.Func>, +T10: U32, +S16: U32,
       (h1, hr) = h
       (N.le_trans(8n+r, 8n+U32.to_nat(T10), U32.to_nat(S16), h1, h8), u.fregs.of_le(rest, T10, S16, h8, hr))
 
-def u.cg.mod.eq(r: Cg.Cg.Result) ->
-  {C.Compiler.module.cg(r) == C.Compiler.module.of(Mc.Mach.code(), Mc.Mach.regs(), CgS.Result.funcs(r), CgS.Result.cells(r)) : List<&2, Word(8n)>}:
+# the bytes of Compiler.module.of read back as the module of r (Codegen/round.bend)
+def u.cg.Round(r: Cg.Cg.Result) -> Data:
+  {Wa.Wasm.decode.module(C.Compiler.module.of(Mc.Mach.code(), Mc.Mach.regs(), CgS.Result.funcs(r), CgS.Result.cells(r))) == Some{Cr.Cir.module.with(Mc.Mach.code(), Mc.Mach.regs(), CgS.Result.funcs(r), CgS.Result.cells(r))} : Maybe<&2, Wa.Wasm.Module>}
+
+# Compiler.module.cg's bytes, with their name section, read back as those of
+# Compiler.module.of do (named_round_trip.bend)
+def u.cg.mod.decode(r: Cg.Cg.Result, rt: u.cg.Round(r)) ->
+  {Wa.Wasm.decode.module(C.Compiler.module.cg(r)) == Some{Cr.Cir.module.with(Mc.Mach.code(), Mc.Mach.regs(), CgS.Result.funcs(r), CgS.Result.cells(r))} : Maybe<&2, Wa.Wasm.Module>}:
   match r:
-    case Cg.Cg.Result{+fs, +cs}:
+    case Cg.Cg.Result{+fs, +cs, +ns}:
       # rewritten to the arm's own fs and cs first: the kernel then compares two
       # copies of one term, instead of encoding the module on both sides
-      +R = {Cg.Cg.Result{fs, cs} : Cg.Cg.Result}
+      +R = {Cg.Cg.Result{fs, cs, ns} : Cg.Cg.Result}
+      +rt1 = {(%Equal.sym(List<&2, Cr.Cir.Func>, fs, CgS.Result.funcs(R), {==}) :
+        {Wa.Wasm.decode.module(C.Compiler.module.of(Mc.Mach.code(), Mc.Mach.regs(), _, CgS.Result.cells(R))) ==
+          Some{Cr.Cir.module.with(Mc.Mach.code(), Mc.Mach.regs(), _, CgS.Result.cells(R))} : Maybe<&2, Wa.Wasm.Module>}; rt) :
+        {Wa.Wasm.decode.module(C.Compiler.module.of(Mc.Mach.code(), Mc.Mach.regs(), fs, CgS.Result.cells(R))) ==
+          Some{Cr.Cir.module.with(Mc.Mach.code(), Mc.Mach.regs(), fs, CgS.Result.cells(R))} : Maybe<&2, Wa.Wasm.Module>}}
+      +rt2 = {(%Equal.sym(List<&2, Cr.Cir.Cell>, cs, CgS.Result.cells(R), {==}) :
+        {Wa.Wasm.decode.module(C.Compiler.module.of(Mc.Mach.code(), Mc.Mach.regs(), fs, _)) ==
+          Some{Cr.Cir.module.with(Mc.Mach.code(), Mc.Mach.regs(), fs, _)} : Maybe<&2, Wa.Wasm.Module>}; rt1) :
+        {Wa.Wasm.decode.module(Cr.Wasm.encode(Cr.Cir.module.with(Mc.Mach.code(), Mc.Mach.regs(), fs, cs))) == Some{Cr.Cir.module.with(Mc.Mach.code(), Mc.Mach.regs(), fs, cs)} : Maybe<&2, Wa.Wasm.Module>}}
       %Equal.sym(List<&2, Cr.Cir.Func>, CgS.Result.funcs(R), fs, {==}) :
-        {C.Compiler.module.cg(R) == C.Compiler.module.of(Mc.Mach.code(), Mc.Mach.regs(), _, CgS.Result.cells(R)) : List<&2, Word(8n)>}
+        {Wa.Wasm.decode.module(C.Compiler.module.cg(R)) == Some{Cr.Cir.module.with(Mc.Mach.code(), Mc.Mach.regs(), _, CgS.Result.cells(R))} : Maybe<&2, Wa.Wasm.Module>}
       %Equal.sym(List<&2, Cr.Cir.Cell>, CgS.Result.cells(R), cs, {==}) :
-        {C.Compiler.module.cg(R) == C.Compiler.module.of(Mc.Mach.code(), Mc.Mach.regs(), fs, _) : List<&2, Word(8n)>}
-      {==}
+        {Wa.Wasm.decode.module(C.Compiler.module.cg(R)) == Some{Cr.Cir.module.with(Mc.Mach.code(), Mc.Mach.regs(), fs, _)} : Maybe<&2, Wa.Wasm.Module>}
+      %Equal.sym(List<&2, Word(8n)>, C.Compiler.module.cg(R), Cr.Wasm.encode.named(Cr.Cir.module.with(Mc.Mach.code(), Mc.Mach.regs(), fs, cs), List.append(&2, List<&2, Word(8n)>, Cr.Cir.names(), ns)), {==}) :
+        {Wa.Wasm.decode.module(_) == Some{Cr.Cir.module.with(Mc.Mach.code(), Mc.Mach.regs(), fs, cs)} : Maybe<&2, Wa.Wasm.Module>}
+      NR.named.decode(Cr.Cir.module.with(Mc.Mach.code(), Mc.Mach.regs(), fs, cs), List.append(&2, List<&2, Word(8n)>, Cr.Cir.names(), ns), Cr.Cir.module.with(Mc.Mach.code(), Mc.Mach.regs(), fs, cs), rt2)
+
+# so they run as those of Compiler.module.of do
+def u.cg.mod.run(+f: Nat, +r: Cg.Cg.Result, +i: List<&2, Word(8n)>, +m: U32, +gs: List<&2, Bool>, +rt: u.cg.Round(r)) ->
+  {Gr.Wasm.run(f, C.Compiler.module.cg(r), i, Gr.Wasm.Engine{m, gs}) == Gr.Wasm.run(f, C.Compiler.module.of(Mc.Mach.code(), Mc.Mach.regs(), CgS.Result.funcs(r), CgS.Result.cells(r)), i, Gr.Wasm.Engine{m, gs}) : Wa.Wasm.Outcome}:
+  Equal.trans(Wa.Wasm.Outcome, Gr.Wasm.run(f, C.Compiler.module.cg(r), i, Gr.Wasm.Engine{m, gs}),
+    Gr.Wasm.run.made(f, Gr.Wasm.instantiate.decoded(Some{Cr.Cir.module.with(Mc.Mach.code(), Mc.Mach.regs(), CgS.Result.funcs(r), CgS.Result.cells(r))}, m, gs), i),
+    Gr.Wasm.run(f, C.Compiler.module.of(Mc.Mach.code(), Mc.Mach.regs(), CgS.Result.funcs(r), CgS.Result.cells(r)), i, Gr.Wasm.Engine{m, gs}),
+    Equal.cong(Maybe<&2, Wa.Wasm.Module>, Wa.Wasm.Outcome, d => Gr.Wasm.run.made(f, Gr.Wasm.instantiate.decoded(d, m, gs), i),
+      Wa.Wasm.decode.module(C.Compiler.module.cg(r)), Some{Cr.Cir.module.with(Mc.Mach.code(), Mc.Mach.regs(), CgS.Result.funcs(r), CgS.Result.cells(r))}, u.cg.mod.decode(r, rt)),
+    Equal.cong(Maybe<&2, Wa.Wasm.Module>, Wa.Wasm.Outcome, d => Gr.Wasm.run.made(f, Gr.Wasm.instantiate.decoded(d, m, gs), i),
+      Some{Cr.Cir.module.with(Mc.Mach.code(), Mc.Mach.regs(), CgS.Result.funcs(r), CgS.Result.cells(r))}, Wa.Wasm.decode.module(C.Compiler.module.of(Mc.Mach.code(), Mc.Mach.regs(), CgS.Result.funcs(r), CgS.Result.cells(r))), Equal.sym(Maybe<&2, Wa.Wasm.Module>, Wa.Wasm.decode.module(C.Compiler.module.of(Mc.Mach.code(), Mc.Mach.regs(), CgS.Result.funcs(r), CgS.Result.cells(r))), Some{Cr.Cir.module.with(Mc.Mach.code(), Mc.Mach.regs(), CgS.Result.funcs(r), CgS.Result.cells(r))}, rt)))
 
 # Symbolic bundle of all Layer A hypotheses for Cg.compile(ds)
 def u.CgBundle(+ds: List<&2, Bk.Def>, +S16: U32, +MD: U32) -> Data:
@@ -8070,7 +8099,7 @@ def u.cg.bundle.sym(
 # never unfolds Mach.code or duplicates Cg.compile(ds))
 def cg.result.of(r: Cg.Cg.Result) -> Nat -> List<&2, Word(8n)> -> U32 -> Wa.Wasm.Outcome:
   match r:
-    case Cg.Cg.Result{funcs, cells}:
+    case Cg.Cg.Result{funcs, cells, _}:
       n => i => m => Cr.Cir.result.with(n, Mc.Mach.code(), Mc.Mach.regs(), funcs, cells, i, m)
 
 def cg.result(+n: Nat, r: Cg.Cg.Result, +i: List<&2, Word(8n)>, +m: U32) -> Wa.Wasm.Outcome:
@@ -8079,7 +8108,7 @@ def cg.result(+n: Nat, r: Cg.Cg.Result, +i: List<&2, Word(8n)>, +m: U32) -> Wa.W
 def u.cg.result.eq(+n: Nat, r: Cg.Cg.Result, +i: List<&2, Word(8n)>, +m: U32) ->
   {cg.result(n, r, i, m) == Cr.Cir.result.with(n, Mc.Mach.code(), Mc.Mach.regs(), CgS.Result.funcs(r), CgS.Result.cells(r), i, m) : Wa.Wasm.Outcome}:
   match r:
-    case Cg.Cg.Result{_, _}: {==}
+    case Cg.Cg.Result{_, _, _}: {==}
 
 def u.cg.safe.to(+r: Cg.Cg.Result, +i: List<&2, Word(8n)>, +m: U32,
   safe: @+n:Nat -> {cg.result(n, r, i, m) != Wa.Wasm.Outcome.trap{} : Wa.Wasm.Outcome}) ->
@@ -8106,7 +8135,8 @@ def cg_wasm.sound.of(
   e: {Gr.Wasm.run(f, C.Compiler.module.cg(Cg.Cg.compile(ds)), i, Gr.Wasm.Engine{m, gs}) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome}
 ) -> &n:Nat -> {cg.result(n, Cg.Cg.compile(ds), i, m) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome}:
   (+hokp, (_, (_, (+hFS, (+hR, (_, (_, (+hd, _)))))))) = bun
-  +e1 = {(%u.cg.mod.eq(Cg.Cg.compile(ds)) : {Gr.Wasm.run(f, _, i, Gr.Wasm.Engine{m, gs}) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome}; e) :
+  +e1 = {Equal.trans(Wa.Wasm.Outcome, Gr.Wasm.run(f, C.Compiler.module.of(Mc.Mach.code(), Mc.Mach.regs(), CgS.Result.funcs(Cg.Cg.compile(ds)), CgS.Result.cells(Cg.Cg.compile(ds))), i, Gr.Wasm.Engine{m, gs}), Gr.Wasm.run(f, C.Compiler.module.cg(Cg.Cg.compile(ds)), i, Gr.Wasm.Engine{m, gs}), Wa.Wasm.Outcome.result{o},
+      Equal.sym(Wa.Wasm.Outcome, Gr.Wasm.run(f, C.Compiler.module.cg(Cg.Cg.compile(ds)), i, Gr.Wasm.Engine{m, gs}), Gr.Wasm.run(f, C.Compiler.module.of(Mc.Mach.code(), Mc.Mach.regs(), CgS.Result.funcs(Cg.Cg.compile(ds)), CgS.Result.cells(Cg.Cg.compile(ds))), i, Gr.Wasm.Engine{m, gs}), u.cg.mod.run(f, Cg.Cg.compile(ds), i, m, gs, CR.cg.round(p, ds, rd, small))), e) :
     {Gr.Wasm.run(f, C.Compiler.module.of(Mc.Mach.code(), Mc.Mach.regs(), CgS.Result.funcs(Cg.Cg.compile(ds)), CgS.Result.cells(Cg.Cg.compile(ds))), i, Gr.Wasm.Engine{m, gs}) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome}}
   u.cg.sound.from(Cg.Cg.compile(ds), i, m, o,
     prog_wasm.sound(f, Mc.Mach.code(), Mc.Mach.regs(), CgS.Result.funcs(Cg.Cg.compile(ds)), CgS.Result.cells(Cg.Cg.compile(ds)),
@@ -8138,26 +8168,26 @@ def cg_wasm.sound(
     ({==}, ({==}, (CV.val_1024(), ({==}, ({==}, (CV.val_8192(), N.val_65536())))))),
     M.val_MAX(), {==}, CSz.val_B(), {==}, rd, small, safe, e)
 
-def u.cg.or.rw(+f: Nat, +r: Cg.Cg.Result, +i: List<&2, Word(8n)>, +m: U32, +gs: List<&2, Bool>, +o: List<&2, Word(8n)>,
+def u.cg.or.rw(+f: Nat, +r: Cg.Cg.Result, +i: List<&2, Word(8n)>, +m: U32, +gs: List<&2, Bool>, +o: List<&2, Word(8n)>, +rt: u.cg.Round(r),
   c: Or({Gr.Wasm.run(f, C.Compiler.module.of(Mc.Mach.code(), Mc.Mach.regs(), CgS.Result.funcs(r), CgS.Result.cells(r)), i, Gr.Wasm.Engine{m, gs}) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome},
         {Gr.Wasm.run(f, C.Compiler.module.of(Mc.Mach.code(), Mc.Mach.regs(), CgS.Result.funcs(r), CgS.Result.cells(r)), i, Gr.Wasm.Engine{m, gs}) == Wa.Wasm.Outcome.out_of_memory{} : Wa.Wasm.Outcome})) ->
   Or({Gr.Wasm.run(f, C.Compiler.module.cg(r), i, Gr.Wasm.Engine{m, gs}) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome},
      {Gr.Wasm.run(f, C.Compiler.module.cg(r), i, Gr.Wasm.Engine{m, gs}) == Wa.Wasm.Outcome.out_of_memory{} : Wa.Wasm.Outcome}):
   match c:
     case Inl{a}:
-      Inl{(%Equal.sym(List<&2, Word(8n)>, C.Compiler.module.cg(r), C.Compiler.module.of(Mc.Mach.code(), Mc.Mach.regs(), CgS.Result.funcs(r), CgS.Result.cells(r)), u.cg.mod.eq(r)) :
-        {Gr.Wasm.run(f, _, i, Gr.Wasm.Engine{m, gs}) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome}; a)}
+      Inl{Equal.trans(Wa.Wasm.Outcome, Gr.Wasm.run(f, C.Compiler.module.cg(r), i, Gr.Wasm.Engine{m, gs}), Gr.Wasm.run(f, C.Compiler.module.of(Mc.Mach.code(), Mc.Mach.regs(), CgS.Result.funcs(r), CgS.Result.cells(r)), i, Gr.Wasm.Engine{m, gs}),
+        Wa.Wasm.Outcome.result{o}, u.cg.mod.run(f, r, i, m, gs, rt), a)}
     case Inr{b}:
-      Inr{(%Equal.sym(List<&2, Word(8n)>, C.Compiler.module.cg(r), C.Compiler.module.of(Mc.Mach.code(), Mc.Mach.regs(), CgS.Result.funcs(r), CgS.Result.cells(r)), u.cg.mod.eq(r)) :
-        {Gr.Wasm.run(f, _, i, Gr.Wasm.Engine{m, gs}) == Wa.Wasm.Outcome.out_of_memory{} : Wa.Wasm.Outcome}; b)}
+      Inr{Equal.trans(Wa.Wasm.Outcome, Gr.Wasm.run(f, C.Compiler.module.cg(r), i, Gr.Wasm.Engine{m, gs}), Gr.Wasm.run(f, C.Compiler.module.of(Mc.Mach.code(), Mc.Mach.regs(), CgS.Result.funcs(r), CgS.Result.cells(r)), i, Gr.Wasm.Engine{m, gs}),
+        Wa.Wasm.Outcome.out_of_memory{}, u.cg.mod.run(f, r, i, m, gs, rt), b)}
 
-def u.cg.result.rw(+r: Cg.Cg.Result, +i: List<&2, Word(8n)>, +m: U32, +o: List<&2, Word(8n)>,
+def u.cg.result.rw(+r: Cg.Cg.Result, +i: List<&2, Word(8n)>, +m: U32, +o: List<&2, Word(8n)>, +rt: u.cg.Round(r),
   s: &f:Nat -> @+gs:List<&2, Bool> -> Or({Gr.Wasm.run(f, C.Compiler.module.of(Mc.Mach.code(), Mc.Mach.regs(), CgS.Result.funcs(r), CgS.Result.cells(r)), i, Gr.Wasm.Engine{m, gs}) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome},
     {Gr.Wasm.run(f, C.Compiler.module.of(Mc.Mach.code(), Mc.Mach.regs(), CgS.Result.funcs(r), CgS.Result.cells(r)), i, Gr.Wasm.Engine{m, gs}) == Wa.Wasm.Outcome.out_of_memory{} : Wa.Wasm.Outcome})) ->
   &f:Nat -> @+gs:List<&2, Bool> -> Or({Gr.Wasm.run(f, C.Compiler.module.cg(r), i, Gr.Wasm.Engine{m, gs}) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome},
     {Gr.Wasm.run(f, C.Compiler.module.cg(r), i, Gr.Wasm.Engine{m, gs}) == Wa.Wasm.Outcome.out_of_memory{} : Wa.Wasm.Outcome}):
   (+f, q) = s
-  (f, gs => u.cg.or.rw(f, r, i, m, gs, o, q(gs)))
+  (f, gs => u.cg.or.rw(f, r, i, m, gs, o, rt, q(gs)))
 
 def cg_wasm.result.of(
   +n: Nat, +p: List<&2, Word(8n)>, +ds: List<&2, Bk.Def>,
@@ -8171,7 +8201,7 @@ def cg_wasm.result.of(
   (+hokp, (+hokf, (+hooms, (+hFS, (+hR, (+hfl, (+hfn, (+hd, +hN)))))))) = bun
   e1 = {(%u.cg.result.eq(n, Cg.Cg.compile(ds), i, m) : {_ == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome}; e) :
     {Cr.Cir.result.with(n, Mc.Mach.code(), Mc.Mach.regs(), CgS.Result.funcs(Cg.Cg.compile(ds)), CgS.Result.cells(Cg.Cg.compile(ds)), i, m) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome}}
-  u.cg.result.rw(Cg.Cg.compile(ds), i, m, o,
+  u.cg.result.rw(Cg.Cg.compile(ds), i, m, o CR.cg.round(p, ds, rd, small),
     prog_wasm.result(n, Mc.Mach.code(), Mc.Mach.regs(), CgS.Result.funcs(Cg.Cg.compile(ds)), CgS.Result.cells(Cg.Cg.compile(ds)),
       i, m, o, S16, MD, CgP.cg.img.small(p, ds, rd, small), hokp, hokf, hooms, hFS, hR, hfl, hfn, hd, hN,
       CR.cg.round(p, ds, rd, small), CV.cg.valid.module(ds), e1))
@@ -8201,14 +8231,12 @@ def cg_wasm.result(
     ({==}, ({==}, (CV.val_1024(), ({==}, ({==}, (CV.val_8192(), N.val_65536())))))),
     M.val_MAX(), {==}, CSz.val_B(), {==}, rd, small, e)
 
-def u.cg.oom.rw(+r: Cg.Cg.Result, +i: List<&2, Word(8n)>, +m: U32,
+def u.cg.oom.rw(+r: Cg.Cg.Result, +i: List<&2, Word(8n)>, +m: U32, +rt: u.cg.Round(r),
   s: &f:Nat -> @+gs:List<&2, Bool> -> {Gr.Wasm.run(f, C.Compiler.module.of(Mc.Mach.code(), Mc.Mach.regs(), CgS.Result.funcs(r), CgS.Result.cells(r)), i, Gr.Wasm.Engine{m, gs}) == Wa.Wasm.Outcome.out_of_memory{} : Wa.Wasm.Outcome}) ->
   &f:Nat -> @+gs:List<&2, Bool> -> {Gr.Wasm.run(f, C.Compiler.module.cg(r), i, Gr.Wasm.Engine{m, gs}) == Wa.Wasm.Outcome.out_of_memory{} : Wa.Wasm.Outcome}:
   (+f, q) = s
-  (f, gs =>
-    %Equal.sym(List<&2, Word(8n)>, C.Compiler.module.cg(r), C.Compiler.module.of(Mc.Mach.code(), Mc.Mach.regs(), CgS.Result.funcs(r), CgS.Result.cells(r)), u.cg.mod.eq(r)) :
-      {Gr.Wasm.run(f, _, i, Gr.Wasm.Engine{m, gs}) == Wa.Wasm.Outcome.out_of_memory{} : Wa.Wasm.Outcome}
-    q(gs))
+  (f, gs => Equal.trans(Wa.Wasm.Outcome, Gr.Wasm.run(f, C.Compiler.module.cg(r), i, Gr.Wasm.Engine{m, gs}), Gr.Wasm.run(f, C.Compiler.module.of(Mc.Mach.code(), Mc.Mach.regs(), CgS.Result.funcs(r), CgS.Result.cells(r)), i, Gr.Wasm.Engine{m, gs}),
+    Wa.Wasm.Outcome.out_of_memory{}, u.cg.mod.run(f, r, i, m, gs, rt), q(gs)))
 
 def cg_wasm.oom.of(
   +n: Nat, +p: List<&2, Word(8n)>, +ds: List<&2, Bk.Def>,
@@ -8221,7 +8249,7 @@ def cg_wasm.oom.of(
   (+hokp, (+hokf, (+hooms, (+hFS, (+hR, (+hfl, (+hfn, (+hd, +hN)))))))) = bun
   e1 = {(%u.cg.result.eq(n, Cg.Cg.compile(ds), i, m) : {_ == Wa.Wasm.Outcome.out_of_memory{} : Wa.Wasm.Outcome}; e) :
     {Cr.Cir.result.with(n, Mc.Mach.code(), Mc.Mach.regs(), CgS.Result.funcs(Cg.Cg.compile(ds)), CgS.Result.cells(Cg.Cg.compile(ds)), i, m) == Wa.Wasm.Outcome.out_of_memory{} : Wa.Wasm.Outcome}}
-  u.cg.oom.rw(Cg.Cg.compile(ds), i, m,
+  u.cg.oom.rw(Cg.Cg.compile(ds), i, m, CR.cg.round(p, ds, rd, small),
     prog_wasm.oom(n, Mc.Mach.code(), Mc.Mach.regs(), CgS.Result.funcs(Cg.Cg.compile(ds)), CgS.Result.cells(Cg.Cg.compile(ds)),
       i, m, S16, MD, CgP.cg.img.small(p, ds, rd, small), hokp, hokf, hooms, hFS, hR, hfl, hfn, hd, hN,
       CR.cg.round(p, ds, rd, small), CV.cg.valid.module(ds), e1))
@@ -8249,12 +8277,12 @@ def cg_wasm.oom(
     ({==}, ({==}, (CV.val_1024(), ({==}, ({==}, (CV.val_8192(), N.val_65536())))))),
     M.val_MAX(), {==}, CSz.val_B(), {==}, rd, small, e)
 
-def u.cg.result_all.rw(+r: Cg.Cg.Result, +i: List<&2, Word(8n)>, +m: U32, +o: List<&2, Word(8n)>,
+def u.cg.result_all.rw(+r: Cg.Cg.Result, +i: List<&2, Word(8n)>, +m: U32, +o: List<&2, Word(8n)>, +rt: u.cg.Round(r),
   s: &f:Nat -> {Gr.Wasm.run(f, C.Compiler.module.of(Mc.Mach.code(), Mc.Mach.regs(), CgS.Result.funcs(r), CgS.Result.cells(r)), i, Gr.Wasm.Engine{m, []}) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome}) ->
   &f:Nat -> {Gr.Wasm.run(f, C.Compiler.module.cg(r), i, Gr.Wasm.Engine{m, []}) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome}:
   (+f, q) = s
-  (f, (%Equal.sym(List<&2, Word(8n)>, C.Compiler.module.cg(r), C.Compiler.module.of(Mc.Mach.code(), Mc.Mach.regs(), CgS.Result.funcs(r), CgS.Result.cells(r)), u.cg.mod.eq(r)) :
-    {Gr.Wasm.run(f, _, i, Gr.Wasm.Engine{m, []}) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome}; q))
+  (f, Equal.trans(Wa.Wasm.Outcome, Gr.Wasm.run(f, C.Compiler.module.cg(r), i, Gr.Wasm.Engine{m, []}), Gr.Wasm.run(f, C.Compiler.module.of(Mc.Mach.code(), Mc.Mach.regs(), CgS.Result.funcs(r), CgS.Result.cells(r)), i, Gr.Wasm.Engine{m, []}),
+    Wa.Wasm.Outcome.result{o}, u.cg.mod.run(f, r, i, m, [], rt), q))
 
 def cg_wasm.result.all.of(
   +n: Nat, +p: List<&2, Word(8n)>, +ds: List<&2, Bk.Def>,
@@ -8267,7 +8295,7 @@ def cg_wasm.result.all.of(
   (+hokp, (_, (_, (+hFS, (+hR, (_, (_, (+hd, _)))))))) = bun
   e1 = {(%u.cg.result.eq(n, Cg.Cg.compile(ds), i, m) : {_ == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome}; e) :
     {Cr.Cir.result.with(n, Mc.Mach.code(), Mc.Mach.regs(), CgS.Result.funcs(Cg.Cg.compile(ds)), CgS.Result.cells(Cg.Cg.compile(ds)), i, m) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome}}
-  u.cg.result_all.rw(Cg.Cg.compile(ds), i, m, o,
+  u.cg.result_all.rw(Cg.Cg.compile(ds), i, m, o CR.cg.round(p, ds, rd, small),
     prog_wasm.result.all(n, Mc.Mach.code(), Mc.Mach.regs(), CgS.Result.funcs(Cg.Cg.compile(ds)), CgS.Result.cells(Cg.Cg.compile(ds)),
       i, m, o, S16, MD, CgP.cg.img.small(p, ds, rd, small), hokp, hFS, hR, hd, CR.cg.round(p, ds, rd, small), CV.cg.valid.module(ds), e1))
 
@@ -8304,7 +8332,8 @@ def cg_wasm.in_subset.of(
 ) -> {Gr.Wasm.run(f, C.Compiler.module.cg(Cg.Cg.compile(ds)), i, Gr.Wasm.Engine{m, gs}) != Wa.Wasm.Outcome.unsupported{} : Wa.Wasm.Outcome}:
   (+hokp, (_, (_, (+hFS, (+hR, (_, (_, (+hd, _)))))))) = bun
   e =>
-    +e1 = {(%u.cg.mod.eq(Cg.Cg.compile(ds)) : {Gr.Wasm.run(f, _, i, Gr.Wasm.Engine{m, gs}) == Wa.Wasm.Outcome.unsupported{} : Wa.Wasm.Outcome}; e) :
+    +e1 = {Equal.trans(Wa.Wasm.Outcome, Gr.Wasm.run(f, C.Compiler.module.of(Mc.Mach.code(), Mc.Mach.regs(), CgS.Result.funcs(Cg.Cg.compile(ds)), CgS.Result.cells(Cg.Cg.compile(ds))), i, Gr.Wasm.Engine{m, gs}), Gr.Wasm.run(f, C.Compiler.module.cg(Cg.Cg.compile(ds)), i, Gr.Wasm.Engine{m, gs}), Wa.Wasm.Outcome.unsupported{},
+      Equal.sym(Wa.Wasm.Outcome, Gr.Wasm.run(f, C.Compiler.module.cg(Cg.Cg.compile(ds)), i, Gr.Wasm.Engine{m, gs}), Gr.Wasm.run(f, C.Compiler.module.of(Mc.Mach.code(), Mc.Mach.regs(), CgS.Result.funcs(Cg.Cg.compile(ds)), CgS.Result.cells(Cg.Cg.compile(ds))), i, Gr.Wasm.Engine{m, gs}), u.cg.mod.run(f, Cg.Cg.compile(ds), i, m, gs, CR.cg.round(p, ds, rd, small))), e) :
       {Gr.Wasm.run(f, C.Compiler.module.of(Mc.Mach.code(), Mc.Mach.regs(), CgS.Result.funcs(Cg.Cg.compile(ds)), CgS.Result.cells(Cg.Cg.compile(ds))), i, Gr.Wasm.Engine{m, gs}) == Wa.Wasm.Outcome.unsupported{} : Wa.Wasm.Outcome}}
     prog_wasm.in_subset(f, Mc.Mach.code(), Mc.Mach.regs(), CgS.Result.funcs(Cg.Cg.compile(ds)), CgS.Result.cells(Cg.Cg.compile(ds)),
       i, m, gs, S16, MD, CgP.cg.img.small(p, ds, rd, small), hokp, hFS, hR, hd, CR.cg.round(p, ds, rd, small), CV.cg.valid.module(ds),

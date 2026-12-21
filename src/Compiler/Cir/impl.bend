@@ -296,6 +296,36 @@ def Wasm.encode(m: Wa.Wasm.Module) -> List<&2, Word(8n)>:
               Wasm.encode.section(7, Wasm.encode.vec(Wasm.encode.len(Wa.Wasm.Export, es), Wasm.encode.exports(es)),
                 Wasm.encode.section(10, Wasm.encode.vec(n, Wasm.encode.codes(fs)), Wasm.encode.data(d)))))))
 
+# the function names of the name section (spec 7.4.3), the first of index i
+def Wasm.encode.names.go(ns: List<&2, List<&2, Word(8n)>>, +i: U32) -> List<&2, Word(8n)>:
+  match ns:
+    case Nil{}:
+      Nil{}
+    case Con{n, rest}:
+      List.append(&2, Word(8n), Wasm.encode.uleb(i),
+        List.append(&2, Word(8n), Wasm.encode.sized(n), Wasm.encode.names.go(rest, U32.inc(i))))
+
+# the content of the name section (spec 7.4): a custom section named name, of
+# one subsection (id 1) that names each function, by its index
+def Wasm.encode.names(+ns: List<&2, List<&2, Word(8n)>>) -> List<&2, Word(8n)>:
+  List.append(&2, Word(8n),
+    Wasm.encode.sized([Sd.Byte.from_u32(110), Sd.Byte.from_u32(97), Sd.Byte.from_u32(109), Sd.Byte.from_u32(101)]),
+    Con{Sd.Byte.from_u32(1), Wasm.encode.sized(
+      Wasm.encode.vec(Wasm.encode.len(List<&2, Word(8n)>, ns), Wasm.encode.names.go(ns, 0)))})
+
+def Wasm.encode.named.of(n: Maybe<&2, U32>, m: Wa.Wasm.Module, c: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
+  match n:
+    case None{}:
+      Wasm.encode(m)
+    case Some{_}:
+      List.append(&2, Word(8n), Wasm.encode(m), Wasm.encode.section(0, c, []))
+
+# the module m with the names ns of its functions, in a name section after its
+# other sections; without it when its content has too many bytes for a U32
+def Wasm.encode.named(m: Wa.Wasm.Module, +ns: List<&2, List<&2, Word(8n)>>) -> List<&2, Word(8n)>:
+  +c = Wasm.encode.names(ns)
+  Wasm.encode.named.of(Wa.Wasm.length32(c), m, c)
+
 # Cir
 # ---
 #
@@ -1473,6 +1503,14 @@ def Cir.module.with(prog: Cir.Stmt, regs: Nat, +funcs: List<&2, Cir.Func>, +cell
     [Wa.Wasm.Export.memory{Wa.Wasm.name.memory()}, Wa.Wasm.Export.func{Wa.Wasm.name.alloc(), 0},
      Wa.Wasm.Export.func{Wa.Wasm.name.run(), 1}],
     Some{Wa.Wasm.Segment{16, Cir.bytes(cells)}}}
+
+# the names of the functions that Cir.module.with puts before funcs
+def Cir.names() -> List<&2, List<&2, Word(8n)>>:
+  [[Sd.Byte.from_u32(67), Sd.Byte.from_u32(105), Sd.Byte.from_u32(114), Sd.Byte.from_u32(46), Sd.Byte.from_u32(97), Sd.Byte.from_u32(108), Sd.Byte.from_u32(108), Sd.Byte.from_u32(111), Sd.Byte.from_u32(99)],
+   [Sd.Byte.from_u32(67), Sd.Byte.from_u32(105), Sd.Byte.from_u32(114), Sd.Byte.from_u32(46), Sd.Byte.from_u32(114), Sd.Byte.from_u32(117), Sd.Byte.from_u32(110)],
+   [Sd.Byte.from_u32(67), Sd.Byte.from_u32(105), Sd.Byte.from_u32(114), Sd.Byte.from_u32(46), Sd.Byte.from_u32(102), Sd.Byte.from_u32(110), Sd.Byte.from_u32(46), Sd.Byte.from_u32(97), Sd.Byte.from_u32(108), Sd.Byte.from_u32(108), Sd.Byte.from_u32(111), Sd.Byte.from_u32(99)],
+   [Sd.Byte.from_u32(67), Sd.Byte.from_u32(105), Sd.Byte.from_u32(114), Sd.Byte.from_u32(46), Sd.Byte.from_u32(102), Sd.Byte.from_u32(110), Sd.Byte.from_u32(46), Sd.Byte.from_u32(109), Sd.Byte.from_u32(97), Sd.Byte.from_u32(107), Sd.Byte.from_u32(101)],
+   [Sd.Byte.from_u32(67), Sd.Byte.from_u32(105), Sd.Byte.from_u32(114), Sd.Byte.from_u32(46), Sd.Byte.from_u32(102), Sd.Byte.from_u32(110), Sd.Byte.from_u32(46), Sd.Byte.from_u32(114), Sd.Byte.from_u32(101), Sd.Byte.from_u32(108), Sd.Byte.from_u32(101), Sd.Byte.from_u32(97), Sd.Byte.from_u32(115), Sd.Byte.from_u32(101)]]
 
 def Cir.module(prog: Cir.Stmt, regs: Nat, +cells: List<&2, Cir.Cell>) -> Wa.Wasm.Module:
   Cir.module.with(prog, regs, [], cells)

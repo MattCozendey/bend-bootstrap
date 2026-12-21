@@ -1176,6 +1176,16 @@ def Fn.cg_dispatch.empty() -> Cr.Cir.Func:
 def Mach.funcs.core() -> List<&2, Cr.Cir.Func>:
   [Fn.dec(), Fn.release_all(), Fn.copy(), Fn.unpack_pair(), Fn.walk(), Fn.free_cascade(), Fn.copy_slow()]
 
+# the names of the functions of Mach.funcs.core, in order
+def Mach.funcs.core.names() -> List<&2, List<&2, Word(8n)>>:
+  [[Sd.Byte.from_u32(70), Sd.Byte.from_u32(110), Sd.Byte.from_u32(46), Sd.Byte.from_u32(100), Sd.Byte.from_u32(101), Sd.Byte.from_u32(99)],
+   [Sd.Byte.from_u32(70), Sd.Byte.from_u32(110), Sd.Byte.from_u32(46), Sd.Byte.from_u32(114), Sd.Byte.from_u32(101), Sd.Byte.from_u32(108), Sd.Byte.from_u32(101), Sd.Byte.from_u32(97), Sd.Byte.from_u32(115), Sd.Byte.from_u32(101), Sd.Byte.from_u32(95), Sd.Byte.from_u32(97), Sd.Byte.from_u32(108), Sd.Byte.from_u32(108)],
+   [Sd.Byte.from_u32(70), Sd.Byte.from_u32(110), Sd.Byte.from_u32(46), Sd.Byte.from_u32(99), Sd.Byte.from_u32(111), Sd.Byte.from_u32(112), Sd.Byte.from_u32(121)],
+   [Sd.Byte.from_u32(70), Sd.Byte.from_u32(110), Sd.Byte.from_u32(46), Sd.Byte.from_u32(117), Sd.Byte.from_u32(110), Sd.Byte.from_u32(112), Sd.Byte.from_u32(97), Sd.Byte.from_u32(99), Sd.Byte.from_u32(107), Sd.Byte.from_u32(95), Sd.Byte.from_u32(112), Sd.Byte.from_u32(97), Sd.Byte.from_u32(105), Sd.Byte.from_u32(114)],
+   [Sd.Byte.from_u32(70), Sd.Byte.from_u32(110), Sd.Byte.from_u32(46), Sd.Byte.from_u32(119), Sd.Byte.from_u32(97), Sd.Byte.from_u32(108), Sd.Byte.from_u32(107)],
+   [Sd.Byte.from_u32(70), Sd.Byte.from_u32(110), Sd.Byte.from_u32(46), Sd.Byte.from_u32(102), Sd.Byte.from_u32(114), Sd.Byte.from_u32(101), Sd.Byte.from_u32(101), Sd.Byte.from_u32(95), Sd.Byte.from_u32(99), Sd.Byte.from_u32(97), Sd.Byte.from_u32(115), Sd.Byte.from_u32(99), Sd.Byte.from_u32(97), Sd.Byte.from_u32(100), Sd.Byte.from_u32(101)],
+   [Sd.Byte.from_u32(70), Sd.Byte.from_u32(110), Sd.Byte.from_u32(46), Sd.Byte.from_u32(99), Sd.Byte.from_u32(111), Sd.Byte.from_u32(112), Sd.Byte.from_u32(121), Sd.Byte.from_u32(95), Sd.Byte.from_u32(115), Sd.Byte.from_u32(108), Sd.Byte.from_u32(111), Sd.Byte.from_u32(119)]]
+
 def Mach.funcs() -> List<&2, Cr.Cir.Func>:
   List.append(&2, Cr.Cir.Func, Mach.funcs.core(), [Fn.cg_dispatch.empty()])
 

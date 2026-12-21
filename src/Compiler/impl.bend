@@ -27,10 +27,13 @@ def Compiler.module.of(prog: Cr.Cir.Stmt, regs: Nat, funcs: List<&2, Cr.Cir.Func
 def Compiler.module(cells: List<&2, Cr.Cir.Cell>) -> List<&2, Word(8n)>:
   Compiler.module.of(Mc.Mach.code(), Mc.Mach.regs(), Mc.Mach.funcs(), cells)
 
+# the module of the machine and the compiled defs of r, with the names of its
+# functions (Wasm.encode.named)
 def Compiler.module.cg(r: Cg.Cg.Result) -> List<&2, Word(8n)>:
   match r:
-    case Cg.Cg.Result{funcs, cells}:
-      Compiler.module.of(Mc.Mach.code(), Mc.Mach.regs(), funcs, cells)
+    case Cg.Cg.Result{funcs, cells, names}:
+      Cr.Wasm.encode.named(Cr.Cir.module.with(Mc.Mach.code(), Mc.Mach.regs(), funcs, cells),
+        List.append(&2, List<&2, Word(8n)>, Cr.Cir.names(), names))
 
 # the module of the book that Book.read reads, r, by the cases of the compiler
 def Compiler.compile.of(small: Bool, r: Maybe<List<&2, Bk.Def>>) -> List<&2, Word(8n)>:

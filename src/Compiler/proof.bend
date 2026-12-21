@@ -2,7 +2,7 @@
 # ================================================
 #
 # The laws of spec.bend follow from two layers for the compiled module
-# Cg.compile(ds) = Cg.Result{funcs, cells}:
+# Cg.compile(ds) = Cg.Result{funcs, cells, names}:
 #
 #   A (translation, Cir/runs_as_cir.bend + Cir/halt.bend): the module that
 #     Compiler.module.cg makes of Cg.compile(ds) runs in the Bend version of
@@ -114,7 +114,7 @@ def cg_wasm.in_subset(
 def cg.result.eq(+n: Nat, r: Cg.Cg.Result, +i: List<&2, Word(8n)>, +m: U32) ->
   {CgR.CgResult(n, r, i, m) == R.cg.result(n, r, i, m) : Wa.Wasm.Outcome}:
   match r:
-    case Cg.Cg.Result{_, _}:
+    case Cg.Cg.Result{_, _, _}:
       {==}
 
 def cg.safe(
@@ -514,14 +514,10 @@ def em.hosts(+p: List<&2, Word(8n)>, +ds: List<&2, Bk.Def>,
   PN.T(FR.hosts.of(FCG.cg.tb(FCG.cg.fl(FCG.acc.final(ds))), Wa.Wasm.decode.module(C.Compiler.compile.of(True{}, Some{ds})), C.Compiler.depth())):
   %Equal.sym(List<&2, Word(8n)>, C.Compiler.compile.of(True{}, Some{ds}), C.Compiler.module.cg(Cg.Cg.compile(ds)), compile.cg(ds)) :
     PN.T(FR.hosts.of(FCG.cg.tb(FCG.cg.fl(FCG.acc.final(ds))), Wa.Wasm.decode.module(_), C.Compiler.depth()))
-  %Equal.sym(List<&2, Word(8n)>, C.Compiler.module.cg(Cg.Cg.compile(ds)),
-      C.Compiler.module.of(Mc.Mach.code(), Mc.Mach.regs(), CgS.Result.funcs(Cg.Cg.compile(ds)), CgS.Result.cells(Cg.Cg.compile(ds))),
-      R.u.cg.mod.eq(Cg.Cg.compile(ds))) :
-    PN.T(FR.hosts.of(FCG.cg.tb(FCG.cg.fl(FCG.acc.final(ds))), Wa.Wasm.decode.module(_), C.Compiler.depth()))
   %Equal.sym(Maybe<&2, Wa.Wasm.Module>,
-      Wa.Wasm.decode.module(C.Compiler.module.of(Mc.Mach.code(), Mc.Mach.regs(), CgS.Result.funcs(Cg.Cg.compile(ds)), CgS.Result.cells(Cg.Cg.compile(ds)))),
+      Wa.Wasm.decode.module(C.Compiler.module.cg(Cg.Cg.compile(ds))),
       Some{Cr.Cir.module.with(Mc.Mach.code(), Mc.Mach.regs(), CgS.Result.funcs(Cg.Cg.compile(ds)), CgS.Result.cells(Cg.Cg.compile(ds)))},
-      CRd.cg.round(p, ds, er, es)) :
+      R.u.cg.mod.decode(Cg.Cg.compile(ds), CRd.cg.round(p, ds, er, es))) :
     PN.T(FR.hosts.of(FCG.cg.tb(FCG.cg.fl(FCG.acc.final(ds))), _, C.Compiler.depth()))
   FCG.cg.hosts(ds)
 

@@ -91,7 +91,7 @@ def CgCells.eq(+ds: List<&2, Bk.Def>) -> {CgCells(ds) == CgS.Result.cells(Cg.Cg.
 # Closed 1-arg Cir.result.with wrapper on Cg.Result (keeps checking O(1))
 def CgResult.of(r: Cg.Cg.Result) -> Nat -> List<&2, Word(8n)> -> U32 -> Wa.Wasm.Outcome:
   match r:
-    case Cg.Cg.Result{funcs, cells}:
+    case Cg.Cg.Result{funcs, cells, _}:
       n => i => m => Cr.Cir.result.with(n, Mc.Mach.code(), Mc.Mach.regs(), funcs, cells, i, m)
 
 def CgResult(+n: Nat, r: Cg.Cg.Result, +i: List<&2, Word(8n)>, +m: U32) -> Wa.Wasm.Outcome:
@@ -3225,7 +3225,7 @@ def cg.res.split(
     P(Cr.Cir.result.with(n, Mc.Mach.code(), Mc.Mach.regs(), funcs, cells, i, m))
 ) -> P(CgResult(n, r, i, m)):
   match r:
-    case Cg.Cg.Result{+funcs, +cells}:
+    case Cg.Cg.Result{+funcs, +cells, _}:
       h(funcs, cells, {==}, {==})
 
 def cg.res.split.ex(
@@ -3237,7 +3237,7 @@ def cg.res.split.ex(
     &n:Nat -> P(Cr.Cir.result.with(n, Mc.Mach.code(), Mc.Mach.regs(), funcs, cells, i, m))
 ) -> &n:Nat -> P(CgResult(n, r, i, m)):
   match r:
-    case Cg.Cg.Result{+funcs, +cells}:
+    case Cg.Cg.Result{+funcs, +cells, _}:
       h(funcs, cells, {==}, {==})
 
 def cg.comp.wrap(
