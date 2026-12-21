@@ -81,15 +81,15 @@ stays whole, with its proofs, as the fallback of the new one.
 7. **Planned.** Incrementality and throughput inside the compiler: interned names, persistent maps, interface and
    body hashes (a caller depends on its callees' interfaces only, so editing a body recompiles that def alone),
    then sessions (the state stays in the instance between calls). Sessions change README 1.3, 1.6 and 3.1, and
-   2.5's laws gain a session form.
+   2.5's laws gain a session form. Possibly in the same step, effects: a program that does more than turn its
+   input bytes into output bytes. How is to be decided; they change README 1.3 and 2.5 as sessions do, so the two
+   are designed together, with the owner first.
 8. **Later.** A checker that is also a synthesizer, under parable's Solver Contract (its files copied here, not a
    submodule). See below.
 9. **Later, not now.** Our own frontend (parser and elaboration), which replaces README 1.4. It defines what `.bend`
    text means; properties such as printing and reading back are proved.
 10. **Later.** Parallelism needs a target beyond Wasm 3.0 (the pinned spec has no threads): native, or Wasm threads
     once standardized, with its own README 3.x.
-11. **Possibly, later.** Effects: a program that does more than turn its input bytes into output bytes (README
-    1.3). How is to be decided. It changes README 1.3 and the laws of 2.5, so it needs the owner first.
 
 Steps 5, 6 and 7 go in one PR, on a branch from step 4's.
 
