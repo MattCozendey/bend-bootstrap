@@ -31,6 +31,42 @@ stays whole, with its proofs, as the fallback of the new one.
    - Tests: every official test of the pinned spec commit that has a module inside the model (244 scripts, about
      52,000 `assert_return`), with the engine's choice bits all False, then all True.
    - Checks before the PR: fresh verdict, all milestones, `Trusted.lean` and statement fingerprints regenerated.
+
+   **Where step 4 is (2026-12-21).** Branch `claude/new-compiler`, pushed at `2c25580` (work in progress; the verdict
+   does not pass until the simulation is proven).
+   - **Done:**
+     - The new model (12,495 lines). The owner reviewed and approved it (README 4.1).
+     - README 3.1: "+ NaN + relaxed SIMD choice of the engine" (approved).
+     - Law statements: `m: Word(64n)` and `for +x` bits in `no_other_failure` and `enough_memory` (approved).
+     - `Program.memory(m: Word(64n))`; the old proofs use `Program.memory32(m: U32)`.
+     - `src/Wasm/spec.bend`: `Sim.pages`, `Sim.engine`, `Sim.outcome` and the claim `simulation`.
+     - `src/Compiler/proof.bend`: the four laws of the new model from the old proofs and `simulation` (20 defs
+       check; `sim.up` and `sim.down` check once `simulation` has its proof and the file imports it).
+     - Tests: every script run has 0 failures (bits False; relaxed SIMD and floats also bits True). Fixed: the
+       decoder's eager Nat counts (out of memory on `binary-leb128`); `elem`'s harness case of a skipped module
+       that imports from another instance. Own test `tests/own/relaxed_trunc.wast` (the official one has no
+       assertions).
+     - The model counts fuel left, not steps taken (owner's decision): `Wasm.call.plus` held one pending frame per
+       model step in the interpreter (10 GB at 6M steps). Checked (108 defs); being tested; not committed yet.
+   - **Interpreter speed** (branch `ops-words` in the local worktree `/home/user/bend-ops`, not pushed; to merge):
+     proven fast calls of Base's `Word` operations at any width (`58b54be`), and the model's fuel passed as a local
+     known to be Data (`c0e46dc`). f64 217 s to 11 s, i64 23 s to 1 s, `simd_f32x4_arith` 162 s to 13 s,
+     `call_indirect` 485 s. Its `WasmTests.lean` hunk is merged by hand.
+   - **In progress (agents), proofs in `src/Wasm/proofs/`:**
+     - Decoding (D): `Old.decode.module(w) == Some{o}` gives `bind(Dc.decode.module(w), Down.module) == Some{o}`.
+       `down.bend`, `facts.bend` and `leb.bend` check (114 defs); LEB128 is done. Left: names, types, limits,
+       exports, instructions, code and data, sections, the module.
+     - Validation (V): `Down.module(n) == Some{o}` and old validity give new validity. `valid_word.bend`: 29 defs
+       check. Left: almost all, about 90%.
+     - Runtime: `run_rel.bend` (the relation, 45 defs) and `run_lists.bend` (39 defs) check. Left: the bytes trie,
+       the one-step lemma (about 20 cases), the call loop by fuel, invoke, the Host run, instantiation, the glue
+       with (D) and (V).
+     - No disagreement between the models found so far.
+   - **Then:** merge `ops-words`; raise the harness fuel to 8M and its step cap to at least 2.5e10 for the five
+     `return_call_ref` assertions (a million tail calls each, about 5 minutes each); run all 244 scripts with bits
+     False and True; `src/Compiler/proof.bend` imports the proof of `simulation`; fresh verdict; regenerate
+     `Trusted.lean` and the fingerprints; milestones 1 to 5 (`agree.ts` and `differential.ts` updated if needed);
+     one step 4 commit, rebased on main; the PR.
 5. **Planned.** Choose the runtime by measurement, on Bun (JavaScriptCore) and V8, on the compiler's own hot paths:
    a heap in linear memory (64-bit tagged words, nodes sized by their fields, reference counting with reuse in
    place) against a Wasm GC heap; term representation and calling convention (values as arguments, no copying of
