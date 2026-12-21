@@ -41,11 +41,13 @@ type EngineState is Data:
     defs: Tr.Trie<CachedDef>,
     ids: List<&2, U32>,
     next_id: U32,
-    revision: U32
+    revision: U32,
+    cached_sigs: List<&2, Lw.DefSig>,
+    cached_labs: List<&2, Lw.NameEntry>
   }
 
 def Engine.empty() -> EngineState:
-  EngineState{Tr.Trie.empty{}, [], 0, 0}
+  EngineState{Tr.Trie.empty{}, [], 0, 0, [], []}
 
 def Engine.seed() -> Word(64n):
   Opt.Opt.u64(656542357, 1367130551)
@@ -62,6 +64,75 @@ def Engine.hash_def_body(d: Bk.Def) -> Word(64n):
 
 def Engine.w64_eq(a: Word(64n), b: Word(64n)) -> Bool:
   Cmp.is_eq(Word.cmp(64n, a, b))
+
+def Engine.quan_eq(a: Bk.Quan, b: Bk.Quan) -> Bool:
+  match a b:
+    case Bk.Quan.Q0{} Bk.Quan.Q0{}: True{}
+    case Bk.Quan.Q1{} Bk.Quan.Q1{}: True{}
+    case Bk.Quan.Q2{} Bk.Quan.Q2{}: True{}
+    case _ _: False{}
+
+def Engine.bool_eq(a: Bool, b: Bool) -> Bool:
+  match a b:
+    case True{} True{}: True{}
+    case False{} False{}: True{}
+    case _ _: False{}
+
+def Engine.names_eq(xs: List<&2, List<&2, Word(8n)>>, ys: List<&2, List<&2, Word(8n)>>) -> Bool:
+  match xs ys:
+    case Nil{} Nil{}: True{}
+    case Con{a, ra} Con{b, rb}: Sd.Name.is_eq(a, b) && Engine.names_eq(ra, rb)
+    case _ _: False{}
+
+def Engine.term_eq(a: Bk.Term, b: Bk.Term) -> Bool:
+  match a b:
+    case Bk.Term.Var{i} Bk.Term.Var{j}: Nat.is_eq(i, j)
+    case Bk.Term.Ref{k} Bk.Term.Ref{l}: Sd.Name.is_eq(k, l)
+    case Bk.Term.Ann{x, T} Bk.Term.Ann{y, U}: Engine.term_eq(x, y) && Engine.term_eq(T, U)
+    case Bk.Term.Let{p, v, f} Bk.Term.Let{q, w, g}: Engine.quan_eq(p, q) && Engine.term_eq(v, w) && Engine.term_eq(f, g)
+    case Bk.Term.Typ{x} Bk.Term.Typ{y}: Engine.term_eq(x, y)
+    case Bk.Term.Min{x, y} Bk.Term.Min{u, v}: Engine.term_eq(x, u) && Engine.term_eq(y, v)
+    case Bk.Term.All{p, A, B} Bk.Term.All{q, C, D}: Engine.quan_eq(p, q) && Engine.term_eq(A, C) && Engine.term_eq(B, D)
+    case Bk.Term.Lam{p, f} Bk.Term.Lam{q, g}: Engine.quan_eq(p, q) && Engine.term_eq(f, g)
+    case Bk.Term.App{p, f, x} Bk.Term.App{q, g, y}: Engine.quan_eq(p, q) && Engine.term_eq(f, g) && Engine.term_eq(x, y)
+    case Bk.Term.Sig{p, A, B} Bk.Term.Sig{q, C, D}: Engine.quan_eq(p, q) && Engine.term_eq(A, C) && Engine.term_eq(B, D)
+    case Bk.Term.Tup{p, x, y} Bk.Term.Tup{q, u, v}: Engine.quan_eq(p, q) && Engine.term_eq(x, u) && Engine.term_eq(y, v)
+    case Bk.Term.Prj{f} Bk.Term.Prj{g}: Engine.term_eq(f, g)
+    case Bk.Term.Enu{ks} Bk.Term.Enu{ls}: Engine.names_eq(ks, ls)
+    case Bk.Term.Lab{k} Bk.Term.Lab{l}: Sd.Name.is_eq(k, l)
+    case Bk.Term.Mat{k, h, m} Bk.Term.Mat{l, j, n}: Sd.Name.is_eq(k, l) && Engine.term_eq(h, j) && Engine.term_eq(m, n)
+    case Bk.Term.Efq{} Bk.Term.Efq{}: True{}
+    case Bk.Term.Eql{x, y, T} Bk.Term.Eql{u, v, U}: Engine.term_eq(x, u) && Engine.term_eq(y, v) && Engine.term_eq(T, U)
+    case Bk.Term.Rfl{} Bk.Term.Rfl{}: True{}
+    case Bk.Term.Rwt{e, P, f} Bk.Term.Rwt{e2, P2, f2}: Engine.term_eq(e, e2) && Engine.term_eq(P, P2) && Engine.term_eq(f, f2)
+    case _ _: False{}
+
+def Engine.def_eq(a: Bk.Def, b: Bk.Def) -> Bool:
+  match a b:
+    case Bk.Def{k1, T1, v1, o1} Bk.Def{k2, T2, v2, o2}:
+      Sd.Name.is_eq(k1, k2) && Engine.term_eq(T1, T2) && Engine.term_eq(v1, v2) && Engine.bool_eq(o1, o2)
+
+def Engine.sig_eq(a: Lw.DefSig, b: Lw.DefSig) -> Bool:
+  match a b:
+    case Lw.DefSig{k1, f1, a1, q1} Lw.DefSig{k2, f2, a2, q2}:
+      Sd.Name.is_eq(k1, k2) && U32.is_eq(f1, f2) && Nat.is_eq(a1, a2) && U32.is_eq(q1, q2)
+
+def Engine.sigs_eq(xs: List<&2, Lw.DefSig>, ys: List<&2, Lw.DefSig>) -> Bool:
+  match xs ys:
+    case Nil{} Nil{}: True{}
+    case Con{a, ra} Con{b, rb}: Engine.sig_eq(a, b) && Engine.sigs_eq(ra, rb)
+    case _ _: False{}
+
+def Engine.lab_eq(a: Lw.NameEntry, b: Lw.NameEntry) -> Bool:
+  match a b:
+    case Lw.NameEntry{k1, i1} Lw.NameEntry{k2, i2}:
+      Sd.Name.is_eq(k1, k2) && U32.is_eq(i1, i2)
+
+def Engine.labs_eq(xs: List<&2, Lw.NameEntry>, ys: List<&2, Lw.NameEntry>) -> Bool:
+  match xs ys:
+    case Nil{} Nil{}: True{}
+    case Con{a, ra} Con{b, rb}: Engine.lab_eq(a, b) && Engine.labs_eq(ra, rb)
+    case _ _: False{}
 
 def Engine.find_id.if(hit: Bool, id: U32, rest: Maybe<&2, U32>) -> Maybe<&2, U32>:
   match hit:
@@ -129,16 +200,18 @@ def Engine.upsert.existing(
   +defs: Tr.Trie<CachedDef>,
   +ids: List<&2, U32>,
   next_id: U32,
-  rev: U32
+  rev: U32,
+  csigs: List<&2, Lw.DefSig>,
+  clabs: List<&2, Lw.NameEntry>
 ) -> EngineState:
   match same_both:
     case True{}:
-      # Early cutoff: identical interface + body hash -> zero invalidation!
-      EngineState{defs, ids, next_id, rev}
+      # Early cutoff: identical interface + body hash AND exact def equality -> zero invalidation!
+      EngineState{defs, ids, next_id, rev, csigs, clabs}
     case False{}:
       +defs1 = Tr.Trie.set(CachedDef, id, Engine.make_cached(id, d), defs)
       +defs2 = Engine.invalidate(ids, k, defs1)
-      EngineState{defs2, ids, next_id, U32.add(rev, 1)}
+      EngineState{defs2, ids, next_id, U32.add(rev, 1), csigs, clabs}
 
 def Engine.upsert.check(
   prev: Maybe<&2, CachedDef>,
@@ -150,13 +223,17 @@ def Engine.upsert.check(
   +defs: Tr.Trie<CachedDef>,
   +ids: List<&2, U32>,
   next_id: U32,
-  rev: U32
+  rev: U32,
+  csigs: List<&2, Lw.DefSig>,
+  clabs: List<&2, Lw.NameEntry>
 ) -> EngineState:
   match prev:
-    case Some{CachedDef{_, _, pih, pbh, _, _, _, _, _, _, _, _}}:
-      Engine.upsert.existing(Engine.w64_eq(pih, ih) && Engine.w64_eq(pbh, bh), id, d, k, defs, ids, next_id, rev)
+    case Some{CachedDef{_, _, pih, pbh, prd, _, _, _, _, _, _, _}}:
+      Engine.upsert.existing(
+        Engine.w64_eq(pih, ih) && Engine.w64_eq(pbh, bh) && Engine.def_eq(prd, d),
+        id, d, k, defs, ids, next_id, rev, csigs, clabs)
     case None{}:
-      Engine.upsert.existing(False{}, id, d, k, defs, ids, next_id, rev)
+      Engine.upsert.existing(False{}, id, d, k, defs, ids, next_id, rev, csigs, clabs)
 
 def Engine.upsert.found(
   m_id: Maybe<&2, U32>,
@@ -167,15 +244,17 @@ def Engine.upsert.found(
   +defs: Tr.Trie<CachedDef>,
   +ids: List<&2, U32>,
   +next_id: U32,
-  +rev: U32
+  +rev: U32,
+  csigs: List<&2, Lw.DefSig>,
+  clabs: List<&2, Lw.NameEntry>
 ) -> EngineState:
   match m_id:
     case None{}:
       +defs1 = Tr.Trie.set(CachedDef, next_id, Engine.make_cached(next_id, d), defs)
       +defs2 = Engine.invalidate(ids, k, defs1)
-      EngineState{defs2, Con{next_id, ids}, U32.add(next_id, 1), U32.add(rev, 1)}
+      EngineState{defs2, Con{next_id, ids}, U32.add(next_id, 1), U32.add(rev, 1), csigs, clabs}
     case Some{+id}:
-      Engine.upsert.check(Tr.Trie.get(CachedDef, id, defs), id, d, k, ih, bh, defs, ids, next_id, rev)
+      Engine.upsert.check(Tr.Trie.get(CachedDef, id, defs), id, d, k, ih, bh, defs, ids, next_id, rev, csigs, clabs)
 
 def Engine.remove_id.if(hit: Bool, h: U32, rest: List<&2, U32>) -> List<&2, U32>:
   match hit:
@@ -197,24 +276,26 @@ def Engine.remove.found(
   +defs: Tr.Trie<CachedDef>,
   +ids: List<&2, U32>,
   next_id: U32,
-  rev: U32
+  rev: U32,
+  csigs: List<&2, Lw.DefSig>,
+  clabs: List<&2, Lw.NameEntry>
 ) -> EngineState:
   match m_id:
     case None{}:
-      EngineState{defs, ids, next_id, rev}
+      EngineState{defs, ids, next_id, rev, csigs, clabs}
     case Some{+id}:
       +ids2 = Engine.remove_id(ids, id)
       +defs1 = Tr.Trie.del(CachedDef, id, defs)
       +defs2 = Engine.invalidate(ids2, k, defs1)
-      EngineState{defs2, ids2, next_id, U32.add(rev, 1)}
+      EngineState{defs2, ids2, next_id, U32.add(rev, 1), csigs, clabs}
 
 def Engine.apply_delta(st: EngineState, delta: Inc.DefDelta) -> EngineState:
   match st delta:
-    case EngineState{+defs, +ids, next_id, rev} Inc.DefDelta.upsert{+d}:
+    case EngineState{+defs, +ids, next_id, rev, csigs, clabs} Inc.DefDelta.upsert{+d}:
       +k = Inc.Def.name(d)
-      Engine.upsert.found(Engine.find_id(ids, defs, k), d, k, Engine.hash_def_iface(d), Engine.hash_def_body(d), defs, ids, next_id, rev)
-    case EngineState{+defs, +ids, next_id, rev} Inc.DefDelta.remove{+k}:
-      Engine.remove.found(Engine.find_id(ids, defs, k), k, defs, ids, next_id, rev)
+      Engine.upsert.found(Engine.find_id(ids, defs, k), d, k, Engine.hash_def_iface(d), Engine.hash_def_body(d), defs, ids, next_id, rev, csigs, clabs)
+    case EngineState{+defs, +ids, next_id, rev, csigs, clabs} Inc.DefDelta.remove{+k}:
+      Engine.remove.found(Engine.find_id(ids, defs, k), k, defs, ids, next_id, rev, csigs, clabs)
 
 def Engine.apply_deltas.go(deltas: List<&2, Inc.DefDelta>, st: EngineState) -> EngineState:
   match deltas:
@@ -319,8 +400,8 @@ def Engine.refine.set(id: U32, m: Maybe<&2, CachedDef>, defs: Tr.Trie<CachedDef>
 # Resume supercompilation of one cached def by `extra` more fuel steps
 def Engine.refine_def(st: EngineState, +id: U32, extra: U32) -> EngineState:
   match st:
-    case EngineState{+defs, ids, next_id, rev}:
-      EngineState{Engine.refine.set(id, Engine.refine.one(extra, Tr.Trie.get(CachedDef, id, defs)), defs), ids, next_id, rev}
+    case EngineState{+defs, ids, next_id, rev, csigs, clabs}:
+      EngineState{Engine.refine.set(id, Engine.refine.one(extra, Tr.Trie.get(CachedDef, id, defs)), defs), ids, next_id, rev, csigs, clabs}
 
 # Extract current optimized book defs for compilation / linking
 def Engine.collect_defs.cons(m: Maybe<&2, CachedDef>, rest: List<&2, Bk.Def>) -> List<&2, Bk.Def>:
@@ -339,7 +420,7 @@ def Engine.collect_defs.go(ids: List<&2, U32>, +defs: Tr.Trie<CachedDef>) -> Lis
 
 def Engine.book_defs(st: EngineState) -> List<&2, Bk.Def>:
   match st:
-    case EngineState{defs, ids, _, _}:
+    case EngineState{defs, ids, _, _, _, _}:
       Engine.collect_defs.go(ids, defs)
 
 # Incremental CompiledUnit Caching (re-lowers ONLY dirty defs; reuses clean units!)
@@ -359,9 +440,9 @@ def Engine.relower_def(
   labs: List<&2, Lw.NameEntry>
 ) -> CachedDef:
   match c:
-    case CachedDef{+id, nm, ih, +bh, Bk.Def{+k, +T, _, +o}, +os, st, sp, rs, orig, _, _}:
+    case CachedDef{+id, nm, ih, +bh, Bk.Def{+k, +T, rv, +o}, +os, st, sp, rs, orig, _, _}:
       +mu = Lw.Lower.def_to_unit(sigs, labs, Bk.Def{k, T, os, o}, id, bh, id)
-      CachedDef{id, nm, ih, bh, Bk.Def{k, T, os, o}, os, st, sp, rs, orig, mu, False{}}
+      CachedDef{id, nm, ih, bh, Bk.Def{k, T, rv, o}, os, st, sp, rs, orig, mu, False{}}
 
 def Engine.lower_if_dirty.clean(
   u: Maybe<&2, BkEnd.CompiledUnit>,
@@ -376,26 +457,27 @@ def Engine.lower_if_dirty.clean(
       Engine.relower_def(x, sigs, labs)
 
 def Engine.sync_unit.one(
+  tables_ok: Bool,
   c: CachedDef,
   sigs: List<&2, Lw.DefSig>,
   labs: List<&2, Lw.NameEntry>
 ) -> CachedDef:
-  match c:
-    case CachedDef{id, nm, ih, bh, rd, os, st, sp, rs, orig, +u, False{}}:
+  match tables_ok c:
+    case True{} CachedDef{id, nm, ih, bh, rd, os, st, sp, rs, orig, +u, False{}}:
       Engine.lower_if_dirty.clean(u, CachedDef{id, nm, ih, bh, rd, os, st, sp, rs, orig, u, False{}}, sigs, labs)
-    case CachedDef{id, nm, ih, bh, rd, os, st, sp, rs, orig, u, True{}}:
-      Engine.relower_def(CachedDef{id, nm, ih, bh, rd, os, st, sp, rs, orig, u, True{}}, sigs, labs)
+    case _ x:
+      Engine.relower_def(x, sigs, labs)
 
 def Engine.cached_unit(c: CachedDef) -> Maybe<&2, BkEnd.CompiledUnit>:
   match c:
     case CachedDef{_, _, _, _, _, _, _, _, _, _, u, _}:
       u
 
-def Engine.is_clean_with_unit(c: CachedDef) -> Bool:
-  match c:
-    case CachedDef{_, _, _, _, _, _, _, _, _, _, Some{_}, False{}}:
+def Engine.is_clean_with_unit(tables_ok: Bool, c: CachedDef) -> Bool:
+  match tables_ok c:
+    case True{} CachedDef{_, _, _, _, _, _, _, _, _, _, Some{_}, False{}}:
       True{}
-    case _:
+    case _ _:
       False{}
 
 def Engine.cons_maybe_unit(mu: Maybe<&2, BkEnd.CompiledUnit>, us: List<&2, BkEnd.CompiledUnit>) -> List<&2, BkEnd.CompiledUnit>:
@@ -406,6 +488,7 @@ def Engine.cons_maybe_unit(mu: Maybe<&2, BkEnd.CompiledUnit>, us: List<&2, BkEnd
       Con{u, us}
 
 def Engine.sync_units.step(
+  +tables_ok: Bool,
   id: U32,
   m: Maybe<&2, CachedDef>,
   +sigs: List<&2, Lw.DefSig>,
@@ -415,16 +498,17 @@ def Engine.sync_units.step(
   match m acc:
     case None{} a:
       a
-    case Some{+c} EngineUnitsOut{EngineState{defs, ids, nid, rev}, us, +recomp, +reused}:
-      +was_clean = Engine.is_clean_with_unit(c)
-      +c2 = Engine.sync_unit.one(c, sigs, labs)
+    case Some{+c} EngineUnitsOut{EngineState{defs, ids, nid, rev, csigs, clabs}, us, +recomp, +reused}:
+      +was_clean = Engine.is_clean_with_unit(tables_ok, c)
+      +c2 = Engine.sync_unit.one(tables_ok, c, sigs, labs)
       +defs2 = Tr.Trie.set(CachedDef, id, c2, defs)
       +us2 = Engine.cons_maybe_unit(Engine.cached_unit(c2), us)
       +recomp2 = Bool.pick(U32, was_clean, recomp, U32.add(recomp, 1))
       +reused2 = Bool.pick(U32, was_clean, U32.add(reused, 1), reused)
-      EngineUnitsOut{EngineState{defs2, ids, nid, rev}, us2, recomp2, reused2}
+      EngineUnitsOut{EngineState{defs2, ids, nid, rev, csigs, clabs}, us2, recomp2, reused2}
 
 def Engine.sync_units.go(
+  +tables_ok: Bool,
   ids: List<&2, U32>,
   +sigs: List<&2, Lw.DefSig>,
   +labs: List<&2, Lw.NameEntry>,
@@ -435,18 +519,21 @@ def Engine.sync_units.go(
       acc
     case Con{+id, rest}:
       match acc:
-        case EngineUnitsOut{EngineState{+defs, all_ids, nid, rev}, us, rc, ru}:
+        case EngineUnitsOut{EngineState{+defs, all_ids, nid, rev, csigs, clabs}, us, rc, ru}:
           +m = Tr.Trie.get(CachedDef, id, defs)
-          Engine.sync_units.go(rest, sigs, labs,
-            Engine.sync_units.step(id, m, sigs, labs,
-              EngineUnitsOut{EngineState{defs, all_ids, nid, rev}, us, rc, ru}))
+          Engine.sync_units.go(tables_ok, rest, sigs, labs,
+            Engine.sync_units.step(tables_ok, id, m, sigs, labs,
+              EngineUnitsOut{EngineState{defs, all_ids, nid, rev, csigs, clabs}, us, rc, ru}))
 
-# Incrementally sync all per-def CompiledUnits: dirty defs lower via Backend.Lower;
-# clean defs reuse their cached CompiledUnit with zero lowering work!
+# Incrementally sync all per-def CompiledUnits: dirty defs (or all defs if
+# global sigs/labs changed) lower via Backend.Lower; clean defs reuse their
+# cached CompiledUnit with zero lowering work!
 def Engine.sync_units(+st: EngineState) -> EngineUnitsOut:
   match st:
-    case EngineState{defs, +ids, nid, rev}:
+    case EngineState{defs, +ids, nid, rev, csigs, clabs}:
       +ds = Engine.collect_defs.go(ids, defs)
       +sigs = Lw.Lower.collect_sigs(ds)
       +labs = Lw.Lower.build_labs(ds)
-      Engine.sync_units.go(ids, sigs, labs, EngineUnitsOut{EngineState{defs, ids, nid, rev}, [], 0, 0})
+      +tables_ok = Engine.sigs_eq(csigs, sigs) && Engine.labs_eq(clabs, labs)
+      Engine.sync_units.go(tables_ok, ids, sigs, labs,
+        EngineUnitsOut{EngineState{defs, ids, nid, rev, sigs, labs}, [], 0, 0})

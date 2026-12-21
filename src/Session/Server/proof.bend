@@ -2,6 +2,7 @@ import Base
 import ../../Shared/shared.bend as Sd
 import ../../Book/impl.bend as Bk
 import ../../Backend/impl.bend as BkEnd
+import ../../Backend/Lower/impl.bend as Lw
 import ../../Incremental/impl.bend as Inc
 import ../../Incremental/Trie/impl.bend as Tr
 import ../../Incremental/Engine/impl.bend as Eng
@@ -91,35 +92,36 @@ def SrvP.trace_exact(
 # Theorem 5: Agent no-op apply_delta triggers early cutoff (EngineState & revision preserved)
 def SrvP.apply_delta_cutoff(
   +defs: Tr.Trie<Eng.CachedDef>, +ids: List<&2, U32>, +nid: U32, +rev: U32,
+  +csigs: List<&2, Lw.DefSig>, +clabs: List<&2, Lw.NameEntry>,
   +spans: List<&2, Srv.ProfileSpan>, +ns: U32, +aid: U32,
   +id: U32, +d: Bk.Def,
   +c_id: U32, +c_nm: List<&2, Word(8n)>,
-  +raw: Bk.Def, +opt: Bk.Term, +st: Inc.FuelStatus, +used: U32,
+  +opt: Bk.Term, +st: Inc.FuelStatus, +used: U32,
   +rs: List<&2, List<&2, Word(8n)>>, +orig: Inc.Origin, +unit: Maybe<&2, BkEnd.CompiledUnit>, +dirty: Bool,
   hfind: {Eng.Engine.find_id(ids, defs, Inc.Def.name(d)) == Some{id} : Maybe<&2, U32>},
   hget: {Tr.Trie.get(Eng.CachedDef, id, defs) ==
-         Some{Eng.CachedDef{c_id, c_nm, Eng.Engine.hash_def_iface(d), Eng.Engine.hash_def_body(d), raw, opt, st, used, rs, orig, unit, dirty}} : Maybe<&2, Eng.CachedDef>}
+         Some{Eng.CachedDef{c_id, c_nm, Eng.Engine.hash_def_iface(d), Eng.Engine.hash_def_body(d), d, opt, st, used, rs, orig, unit, dirty}} : Maybe<&2, Eng.CachedDef>}
 ) ->
   {Srv.Server.step(
-     Srv.ServerState{Eng.EngineState{defs, ids, nid, rev}, spans, ns},
+     Srv.ServerState{Eng.EngineState{defs, ids, nid, rev, csigs, clabs}, spans, ns},
      Srv.ServerCmd.apply_delta{aid, Inc.DefDelta.upsert{d}}) ==
    Srv.ServerTurn.do{
      Srv.ServerReply.ack{rev},
      Srv.ServerState{
-       Eng.EngineState{defs, ids, nid, rev},
+       Eng.EngineState{defs, ids, nid, rev, csigs, clabs},
        Con{Srv.ProfileSpan{aid, ns, 0, 0, 0, 1, 0}, spans},
        U32.add(ns, 1)
      }
    } : Srv.ServerTurn}:
-  +heq = EPr.EPr.apply_delta_early_cutoff(defs, ids, nid, rev, id, d, c_id, c_nm, raw, opt, st, used, rs, orig, unit, dirty, hfind, hget)
+  +heq = EPr.EPr.apply_delta_early_cutoff(defs, ids, nid, rev, csigs, clabs, id, d, c_id, c_nm, opt, st, used, rs, orig, unit, dirty, hfind, hget)
   %Equal.sym(Eng.EngineState,
-    Eng.Engine.apply_delta(Eng.EngineState{defs, ids, nid, rev}, Inc.DefDelta.upsert{d}),
-    Eng.EngineState{defs, ids, nid, rev}, heq) :
+    Eng.Engine.apply_delta(Eng.EngineState{defs, ids, nid, rev, csigs, clabs}, Inc.DefDelta.upsert{d}),
+    Eng.EngineState{defs, ids, nid, rev, csigs, clabs}, heq) :
     {Srv.Server.record(_, spans, ns, aid, 0, 1, Srv.ServerReply.ack{Srv.Server.revision(_)}) ==
      Srv.ServerTurn.do{
        Srv.ServerReply.ack{rev},
        Srv.ServerState{
-         Eng.EngineState{defs, ids, nid, rev},
+         Eng.EngineState{defs, ids, nid, rev, csigs, clabs},
          Con{Srv.ProfileSpan{aid, ns, 0, 0, 0, 1, 0}, spans},
          U32.add(ns, 1)
        }

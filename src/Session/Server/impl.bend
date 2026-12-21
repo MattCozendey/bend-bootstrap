@@ -72,7 +72,7 @@ def Server.init() -> ServerState:
 
 def Server.revision(e: Eng.EngineState) -> U32:
   match e:
-    case Eng.EngineState{_, _, _, rev}:
+    case Eng.EngineState{_, _, _, rev, _, _}:
       rev
 
 def Server.record(
@@ -119,7 +119,7 @@ def Server.trace_def.of(
 
 def Server.defs_trie(e: Eng.EngineState) -> Tr.Trie<Eng.CachedDef>:
   match e:
-    case Eng.EngineState{defs, _, _, _}:
+    case Eng.EngineState{defs, _, _, _, _, _}:
       defs
 
 def Server.compile.routed(

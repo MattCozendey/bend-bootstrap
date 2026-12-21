@@ -171,3 +171,42 @@ def TP.trie_get_after_del(-V: Data, k: U32, t: Tr.Trie<V>) ->
   match k:
     case U32{w}:
       TP.get_after_del_w(V, 32n, w, t)
+
+def TP.del_frame_w(-V: Data, n: Nat, w1: Word(n), w2: Word(n), t: Tr.Trie<V>,
+  neq: {w1 != w2 : Word(n)}) ->
+  {Tr.Trie.get_w(V, n, w2, Tr.Trie.del_w(V, n, w1, t)) == Tr.Trie.get_w(V, n, w2, t) : Maybe<&2, V>}:
+  match n w1 w2 t:
+    case 0n WNil{} WNil{} _:
+      Empty.absurd({Tr.Trie.get_w(V, 0n, WNil{}, Tr.Trie.del_w(V, 0n, WNil{}, t)) == Tr.Trie.get_w(V, 0n, WNil{}, t) : Maybe<&2, V>}, neq({==}))
+    case 1n+(+p) WCon{False{}, +r1} WCon{False{}, +r2} Tr.Trie.empty{}: {==}
+    case 1n+(+p) WCon{False{}, +r1} WCon{True{}, +r2} Tr.Trie.empty{}: {==}
+    case 1n+(+p) WCon{True{}, +r1} WCon{False{}, +r2} Tr.Trie.empty{}: {==}
+    case 1n+(+p) WCon{True{}, +r1} WCon{True{}, +r2} Tr.Trie.empty{}: {==}
+    case 1n+(+p) WCon{False{}, +r1} WCon{False{}, +r2} Tr.Trie.leaf{_}: {==}
+    case 1n+(+p) WCon{False{}, +r1} WCon{True{}, +r2} Tr.Trie.leaf{_}: {==}
+    case 1n+(+p) WCon{True{}, +r1} WCon{False{}, +r2} Tr.Trie.leaf{_}: {==}
+    case 1n+(+p) WCon{True{}, +r1} WCon{True{}, +r2} Tr.Trie.leaf{_}: {==}
+    case 1n+(+p) WCon{False{}, r1} WCon{False{}, +r2} Tr.Trie.node{+lo, hi}:
+      Equal.trans(Maybe<&2, V>,
+        Tr.Trie.get_w(V, 1n+p, WCon{False{}, r2}, Tr.Trie.node_prune(V, Tr.Trie.del_w(V, p, r1, lo), hi)),
+        Tr.Trie.get_w(V, p, r2, Tr.Trie.del_w(V, p, r1, lo)),
+        Tr.Trie.get_w(V, p, r2, lo),
+        TP.get_prune_lo(V, p, r2, Tr.Trie.del_w(V, p, r1, lo), hi),
+        TP.del_frame_w(V, p, r1, r2, lo, eq => neq(Equal.cong(Word(p), Word(1n+p), x => WCon{False{}, x}, r1, r2, eq))))
+    case 1n+(+p) WCon{False{}, r1} WCon{True{}, +r2} Tr.Trie.node{lo, hi}:
+      TP.get_prune_hi(V, p, r2, Tr.Trie.del_w(V, p, r1, lo), hi)
+    case 1n+(+p) WCon{True{}, r1} WCon{False{}, +r2} Tr.Trie.node{lo, hi}:
+      TP.get_prune_lo(V, p, r2, lo, Tr.Trie.del_w(V, p, r1, hi))
+    case 1n+(+p) WCon{True{}, r1} WCon{True{}, +r2} Tr.Trie.node{lo, +hi}:
+      Equal.trans(Maybe<&2, V>,
+        Tr.Trie.get_w(V, 1n+p, WCon{True{}, r2}, Tr.Trie.node_prune(V, lo, Tr.Trie.del_w(V, p, r1, hi))),
+        Tr.Trie.get_w(V, p, r2, Tr.Trie.del_w(V, p, r1, hi)),
+        Tr.Trie.get_w(V, p, r2, hi),
+        TP.get_prune_hi(V, p, r2, lo, Tr.Trie.del_w(V, p, r1, hi)),
+        TP.del_frame_w(V, p, r1, r2, hi, eq => neq(Equal.cong(Word(p), Word(1n+p), x => WCon{True{}, x}, r1, r2, eq))))
+
+def TP.trie_del_frame(-V: Data, k1: U32, k2: U32, t: Tr.Trie<V>, neq: {k1 != k2 : U32}) ->
+  {Tr.Trie.get(V, k2, Tr.Trie.del(V, k1, t)) == Tr.Trie.get(V, k2, t) : Maybe<&2, V>}:
+  match k1 k2:
+    case U32{w1} U32{w2}:
+      TP.del_frame_w(V, 32n, w1, w2, t, eq => neq(Equal.cong(Word(32n), U32, x => U32{x}, w1, w2, eq)))
