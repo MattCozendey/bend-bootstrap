@@ -13,7 +13,7 @@
 # labels (lab.br.out, lab.zero, iota.ok).
 
 import Base
-import ../../Wasm/impl.bend as Wa
+import ../../Wasm/i32/impl.bend as Wa
 import ./impl.bend as Cr
 import ../Machine/impl.bend as Mc
 import ../need_big.bend as N

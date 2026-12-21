@@ -16,7 +16,7 @@
 
 import Base
 import ../Book/impl.bend as Bk
-import ../Wasm/impl.bend as Wa
+import ../Wasm/i32/impl.bend as Wa
 import ../Program/impl.bend as Pg
 import ./Machine/impl.bend as Mc
 
@@ -855,12 +855,12 @@ def le_one() -> Le(1n, 16777216n):
 # The memory
 # ----------
 #
-# Program.memory(m) is Nat.mul(65536n, y): a check that unfolds it against
+# Program.memory32(m) is Nat.mul(65536n, y): a check that unfolds it against
 # another spelling of that product walks the 65536 steps of the literal, deeper
 # than the checker's stack. So the proof spells the product as the checker
 # holds it once it has evaluated it, Nat.add(y, Nat.mul(65535n, y)) with y
 # U32.to_nat(C.Wasm.min.if(Cmp.is_le(U32.cmp(m, 65536)), m, 65536)), and
-# meets it there: Q opens a goal on a fresh copy x of Program.memory(m); the
+# meets it there: Q opens a goal on a fresh copy x of Program.memory32(m); the
 # first rewrite compares two spellings of the goal that unfold x, so the
 # checker evaluates x in place, and the last step then matches the product with
 # x as written, without unfolding the literal.
@@ -873,12 +873,12 @@ def Q(x: Nat, d: Nat) -> Type:
 def use(+x: Nat, +d: Nat, k: Q(x, d)) -> Le(x, d):
   k({==}, {==})
 
-# 65536 × y, as the checker holds the evaluated Program.memory(m)
+# 65536 × y, as the checker holds the evaluated Program.memory32(m)
 def bridge(+m: U32, +d: Nat,
   h: Le(Nat.add(U32.to_nat(Wa.Wasm.min.if(Cmp.is_le(U32.cmp(m, 65536)), m, 65536)),
     Nat.mul(65535n, U32.to_nat(Wa.Wasm.min.if(Cmp.is_le(U32.cmp(m, 65536)), m, 65536)))), d)
-) -> Le(Pg.Program.memory(m), d):
-  use(Pg.Program.memory(m), d, e1 => e2 =>
+) -> Le(Pg.Program.memory32(m), d):
+  use(Pg.Program.memory32(m), d, e1 => e2 =>
     %e1 : T(Nat.is_le(_, d))
     %e2 : Le(_, d)
     h)
@@ -888,7 +888,7 @@ def mul_succ(+k: Nat, +y: Nat) -> {Nat.mul(1n+k, y) == Nat.add(y, Nat.mul(k, y))
   {==}
 
 # the memory of m is at most 2^32
-def memory_le(+m: U32) -> Le(Pg.Program.memory(m), D(32n, 1n)):
+def memory_le(+m: U32) -> Le(Pg.Program.memory32(m), D(32n, 1n)):
   +y = U32.to_nat(Wa.Wasm.min.if(Cmp.is_le(U32.cmp(m, 65536)), m, 65536))
   +t = U32.to_nat(65536)
   +hy = min.case(Cmp.is_le(U32.cmp(m, 65536)), m, 65536, {==})
@@ -2348,13 +2348,13 @@ def need.big.proof(
   +p: List<&2, Word(8n)>, +ds: List<&2, Bk.Def>, +i: List<&2, Word(8n)>, +n: Nat, +m: U32,
   rd: {Bk.Book.read(p) == Some{ds} : Maybe<List<&2, Bk.Def>>},
   small: {Mc.Img.small(p, 0) == False{} : Bool},
-  big: {Nat.is_le(Pg.Program.need(p, i, n), Pg.Program.memory(m)) == True{} : Bool}
+  big: {Nat.is_le(Pg.Program.need(p, i, n), Pg.Program.memory32(m)) == True{} : Bool}
 ) -> Empty:
   +l = List.length(&2, Word(8n), p)
   +z = Pg.Program.size(p)
   +x = Nat.mul(64n, z)
   +need = Pg.Program.need(p, i, n)
-  +mem = Pg.Program.memory(m)
+  +mem = Pg.Program.memory32(m)
   +hn = {need_ge(z, Pg.Program.largest(p, i, n)) : Le(1n+x, need)}
   +hz = mul_mono_r(64n, l, z, size.ge(p, ds, rd))
   not_succ_le(x,

@@ -16,6 +16,12 @@ theorem init_ok : (init t).Ok bk :=
 theorem init_term : (init t).term = t := by
   simp [init, State.term, plugs, Focus.term, close]
 
+theorem initWith_ok (hx : Data x) : (initWith t x).Ok bk :=
+  ⟨⟨hx, trivial, trivial⟩, fun _ h => by simp [initWith] at h⟩
+
+theorem initWith_term : (initWith t x).term = sub (Env.sub [x]) t := by
+  simp [initWith, State.term, plugs, Focus.term, close, subst, Locals.terms]
+
 -- the steps to a value go through each term on the way, and there are no more
 -- of them after it
 theorem steps_prefix (h : Steps bk k t u) (h' : Steps bk n t v) (hv : Value bk v) :

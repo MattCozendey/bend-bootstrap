@@ -12,22 +12,28 @@ import Shared.Script
 --
 --   bend src/Wasm/impl.bend -o <file.bendtt>
 --   BOOK=<file.bendtt> TESTS=src/Wasm/tests/bin ONLY=<test>,... \
---     OUT=<file.log> lake lean src/Wasm/scripts/WasmTests.lean
+--     [THREADS=n] [PRIOR=<old file.log>] OUT=<file.log> lake lean src/Wasm/scripts/WasmTests.lean
+--
+-- THREADS threads (default 1) take the scripts from one queue, slowest first by
+-- the times of an earlier OUT at PRIOR (scripts it does not time first, then
+-- by name); the counts are the same for any THREADS.
 --
 -- It runs each command of a binary script (spec interpreter README: Binary
 -- Scripts) as the spec's harness does, and counts each assertion as passed,
 -- failed, unsupported (the module or the values leave the subset, or an
 -- earlier action left the instance in a state that the script does not
 -- expect: St.after) or not done (the model's fuel ran out). It reads x.facts
--- next to each x.bin.wast (cut.ml), which says why a module, or an export
--- that cut.ml took away, is outside the subset. assert_invalid and
--- assert_malformed pass only when the model refuses the module: it may never
--- accept a module that the spec rejects. A command that instantiates a module
--- fails when the model does not, unless the module is outside the subset: the
--- spec's harness stops there. Each unsupported assertion has a cause, which
--- the lines UNSUPPORTED n: cause count: cut.ml's reason (for an instruction
--- that it names, whether the compiler emits it), or why the model or this
--- harness does not run it.
+-- next to each x.bin.wast (cut.ml), which says why a module is outside the
+-- subset. assert_invalid and assert_malformed pass only when the model
+-- refuses the module: it may never accept a module that the spec rejects. A
+-- command that instantiates a module fails when the model does not, unless
+-- the module is outside the subset: the spec's harness stops there. Each
+-- unsupported assertion has a cause, which the lines UNSUPPORTED n: cause
+-- count: cut.ml's reason, or why the model or this harness does not run it.
+-- The engine of each run (Wasm.Engine) chooses with bits all False, or with
+-- BITS=1 its first 100000 bits True (past them, False), so that the other
+-- choice of each is tested too: where the spec leaves a value open, a result
+-- pattern says which values it allows.
 --
 -- With MAIN=<file.bendtt>, the book of src/main.bend, it
 -- also writes a line FORMS: the forms that the compiler emits and that no
@@ -141,84 +147,338 @@ partial def unlist (t : Term) : Option (List Term) :=
   | some ("Con", [x, xs]) => (unlist xs).map (x :: ·)
   | _ => none
 
--- an i32 literal of a binary script: hex, maybe negative, with _ between digits
-def i32Lit (s : String) : Option Nat :=
-  let (neg, cs) := match s.toList with
-    | '-' :: rest => (true, rest)
-    | cs => (false, cs)
-  match cs with
-  | '0' :: 'x' :: ds =>
-    let ds := ds.filter (· ≠ '_')
-    if ds.isEmpty then none else
-      (ds.foldlM (fun n c => (hexVal c).map (n * 16 + ·)) 0).map fun v =>
-        if neg then (2 ^ 32 - v % 2 ^ 32) % 2 ^ 32 else v % 2 ^ 32
+-- a name of the book without the prefix of its file: bend -o writes the def
+-- k of a file f that the entry file imports as f_3a_k
+def bare (k : String) : String := ((k.splitOn "_3a_").getLast?).getD k
+
+-- a value of WASM (Wasm.Value): a number or a vector, by its type and its
+-- bits; or a reference: null, to a function, to an exception, or to the
+-- external value of the address a
+inductive Val where
+  | num (t : String) (bits : Nat)
+  | null | func | exn
+  | extern (a : Nat)
+  deriving BEq
+
+def Val.show : Val → String
+  | .num t b => s!"({t}.const 0x{String.ofList (Nat.toDigits 16 b)})"
+  | .null => "(ref.null)"
+  | .func => "(ref.func)"
+  | .exn => "(ref.exn)"
+  | .extern a => s!"(ref.extern {a})"
+
+-- the value of a term of Wasm.Value
+def unval (t : Term) : Option Val :=
+  match unctor t with
+  | some (k, [x]) =>
+    match bare k with
+    | "Wasm.Value.i32" => (unU32 x).map (.num "i32")
+    | "Wasm.Value.i64" => (unbits 64 x).map (.num "i64")
+    | "Wasm.Value.f32" => (unbits 32 x).map (.num "f32")
+    | "Wasm.Value.f64" => (unbits 64 x).map (.num "f64")
+    | "Wasm.Value.v128" => (unbits 128 x).map (.num "v128")
+    | "Wasm.Value.null" => some .null
+    | "Wasm.Value.func" => some .func
+    | "Wasm.Value.exn" => some .exn
+    | "Wasm.Value.extern" => (unU32 x).map .extern
+    | _ => none
   | _ => none
 
--- the i32 value of (i32.const n); None for any other value
-def constOf : Sexp → Option Nat
-  | .list [.atom "i32.const", .atom n] => i32Lit n
+-- the sign of a literal's characters, and the characters after it
+def sign : List Char → Bool × List Char
+  | '-' :: cs => (true, cs)
+  | '+' :: cs => (false, cs)
+  | cs => (false, cs)
+
+-- the number that the digits ds of the base b write, with _ between digits
+def digits (b : Nat) (ds : List Char) : Option Nat :=
+  let ds := ds.filter (· ≠ '_')
+  if ds.isEmpty then none else
+    ds.foldlM (fun n c => (hexVal c).bind fun d => if d < b then some (n * b + d) else none) 0
+
+-- the bits of an integer literal of n bits: hex or decimal, maybe negative
+def intLit (n : Nat) (s : String) : Option Nat :=
+  let (neg, cs) := sign s.toList
+  let v := match cs with
+    | '0' :: 'x' :: ds => digits 16 ds
+    | ds => digits 10 ds
+  v.map fun v => if neg then (2 ^ n - v % 2 ^ n) % 2 ^ n else v % 2 ^ n
+
+-- m · 2^k, when it is a whole number
+def shift (m : Nat) (k : Int) : Option Nat :=
+  if 0 ≤ k then some (m * 2 ^ k.toNat)
+  else if m % 2 ^ (-k).toNat = 0 then some (m / 2 ^ (-k).toNat) else none
+
+-- the bits of a float of e exponent bits and m fraction bits (spec 4.3.3)
+-- whose sign bit is s and whose value is v · 2^x, when one is exactly that
+def floatBits (e m s v : Nat) (x : Int) : Option Nat :=
+  let bias : Int := 2 ^ (e - 1) - 1
+  let top : Int := x + Nat.log2 v
+  if v = 0 then some s
+  else if bias < top then none
+  else if 1 - bias ≤ top then
+    (shift v ((m : Int) - Nat.log2 v)).map fun f => s + (top + bias).toNat * 2 ^ m + (f - 2 ^ m)
+  else (shift v (x - (1 - bias - m))).map (s + ·)
+
+-- the bits of a float literal of e exponent bits and m fraction bits, as the
+-- binary scripts print it (inf, nan:0x payload, or a hex float, maybe
+-- negative), or nan, whose payload is canonical
+def floatLit (e m : Nat) (str : String) : Option Nat :=
+  let (neg, cs) := sign str.toList
+  let s := if neg then 2 ^ (e + m) else 0
+  let inf := (2 ^ e - 1) * 2 ^ m
+  match cs with
+  | ['i', 'n', 'f'] => some (s + inf)
+  | ['n', 'a', 'n'] => some (s + inf + 2 ^ (m - 1))
+  | 'n' :: 'a' :: 'n' :: ':' :: '0' :: 'x' :: ds =>
+    (digits 16 ds).bind fun p => if 0 < p ∧ p < 2 ^ m then some (s + inf + p) else none
+  | '0' :: 'x' :: ds =>
+    let (mant, ex) := ds.span (· ≠ 'p')
+    let (whole, frac) := mant.span (· ≠ '.')
+    let frac := (frac.drop 1).filter (· ≠ '_')
+    match ex with
+    | 'p' :: ex => do
+      let (eneg, ecs) := sign ex
+      let k ← digits 10 ecs
+      let v ← digits 16 (whole ++ frac)
+      floatBits e m s v ((if eneg then -(k : Int) else k) - 4 * frac.length)
+    | _ => none
   | _ => none
+
+-- a float's exponent and fraction bits, by its bits
+def floatFormat (w : Nat) : Nat × Nat := if w = 32 then (8, 23) else (11, 52)
+
+-- the bits of a literal of a number of w bits, a float or not
+def numLit (w : Nat) (float : Bool) (s : String) : Option Nat :=
+  if float then let (e, m) := floatFormat w; floatLit e m s else intLit w s
+
+-- a number type's bits, and whether it is a float
+def numtype : String → Option (Nat × Bool)
+  | "i32" => some (32, false)
+  | "i64" => some (64, false)
+  | "f32" => some (32, true)
+  | "f64" => some (64, true)
+  | _ => none
+
+-- a vector shape's lanes: their bits, and whether they are floats
+def shape : String → Option (Nat × Bool)
+  | "i8x16" => some (8, false)
+  | "i16x8" => some (16, false)
+  | "i32x4" => some (32, false)
+  | "i64x2" => some (64, false)
+  | "f32x4" => some (32, true)
+  | "f64x2" => some (64, true)
+  | _ => none
+
+-- the atoms of a vector's lanes, of the shape sh: their pieces, each of w bits,
+-- of 128 bits
+def lanesOf (sh : String) (ls : List Sexp) (lane : Nat → Bool → String → Option α) :
+    Option (Nat × List α) := do
+  let (w, float) ← shape sh
+  let xs ← ls.mapM fun l => match l with
+    | .atom a => lane w float a
+    | _ => none
+  if xs.length * w = 128 then some (w, xs) else none
+
+-- whether the bits b of a float of e exponent bits and m fraction bits are a
+-- NaN that nan:canonical (canonical) or nan:arithmetic allows (spec 4.3.3):
+-- of any sign, with the canonical payload, or with its top bit set
+def isNan (e m : Nat) (canonical : Bool) (b : Nat) : Bool :=
+  let q := (2 ^ e - 1) * 2 ^ m + 2 ^ (m - 1)
+  let x := b % 2 ^ (e + m)
+  if canonical then x == q else x &&& q == q
+
+-- the bits of a number of w bits, a float or not, that the pattern s holds
+-- for: nan:canonical, nan:arithmetic, or a literal
+def numPat (w : Nat) (float : Bool) (s : String) : Option (Nat → Bool) :=
+  let (e, m) := floatFormat w
+  match s, float with
+  | "nan:canonical", true => some (isNan e m true)
+  | "nan:arithmetic", true => some (isNan e m false)
+  | _, _ => (numLit w float s).map fun v b => b % 2 ^ w == v
+
+-- the values that a result pattern of a binary script holds for (the spec's
+-- harness: assert_result), or why the harness does not read it
+partial def resultPat (p : Sexp) : Except String (Val → Bool) :=
+  let unread : Except String (Val → Bool) := .error "result patterns of another kind"
+  match p with
+  | .list (.atom "either" :: ps) => do
+    let fs ← ps.mapM resultPat
+    pure fun v => fs.any (· v)
+  | .list [.atom k, .atom s] =>
+    match (k.splitOn ".").head?.bind numtype, k.endsWith ".const" with
+    | some (w, float), true =>
+      match numPat w float s with
+      | some f => .ok fun v => match v with
+        | .num t b => t ++ ".const" == k && f b
+        | _ => false
+      | none => unread
+    | _, _ =>
+      match k, s.toNat? with
+      | "ref.extern", some a => .ok (· == .extern a)
+      | "ref.null", _ => .ok (· == .null)
+      | "ref.host", _ => .error "Wasm GC"
+      | _, _ => unread
+  | .list (.atom "v128.const" :: .atom sh :: ls) =>
+    match lanesOf sh ls numPat with
+    | some (w, fs) => .ok fun v => match v with
+      | .num "v128" b => (List.range fs.length).zip fs |>.all fun (i, f) => f (b / 2 ^ (i * w) % 2 ^ w)
+      | _ => false
+    | none => unread
+  | .list [.atom "ref.null"] => .ok (· == .null)
+  | .list [.atom "ref.func"] => .ok (· == .func)
+  | .list [.atom "ref.exn"] => .ok (· == .exn)
+  | .list [.atom "ref.extern"] => .ok fun v => match v with
+    | .num _ _ => false
+    | _ => true
+  | .list [.atom k] =>
+    if ["ref.any", "ref.eq", "ref.i31", "ref.struct", "ref.array", "ref.none"].contains k then
+      .error "Wasm GC"
+    else unread
+  | _ => unread
 
 -- Running
 -- -------
 
 structure Cfg where
   B : Book
+  -- the model's fuel: each run's variable 0 (stepsWith)
   fuel : Term
   engine : Term
-  -- the names of the instructions that the compiler emits, when MAIN gives them
-  emits : Option (List String) := none
+  -- the names in the book of the model's defs that the harness uses
+  names : List (String × String)
+  -- the type of the engine's answers to calls (Wasm.Engine's calls)
+  calls : Term
+
+-- the name in the book of the model's def k
+def Cfg.name (c : Cfg) (k : String) : String := (c.names.lookup k).getD k
+
+-- the term of Wasm.Value's constructor k with the fields fs
+def Cfg.value (c : Cfg) (k : String) (fs : List Term) : Term := ctor s!"{c.name "Wasm.Value"}.{k}" fs
+
+-- the term of a null reference of the heap type ht, as a binary script
+-- prints it, or why the model does not take it
+def Cfg.null (c : Cfg) (ht : String) : Except String Term :=
+  let heap (k : String) (fs : List Term) := ctor s!"{c.name "Wasm.Heaptype"}.{k}" fs
+  if ["func", "nofunc", "extern", "noextern", "exn", "noexn"].contains ht then
+    .ok (c.value "null" [heap ht []])
+  else if ["any", "none", "eq", "i31", "struct", "array"].contains ht then .error "Wasm GC"
+  else match ht.toNat? with
+    | some x => .ok (c.value "null" [heap "idx" [u32 x]])
+    | none => .error "literals of another kind"
+
+-- the term of a literal of a binary script (Wasm.Value), or why the model
+-- does not take it; the harness gives an external value (ref.extern n) the
+-- address n
+def Cfg.literal (c : Cfg) (e : Sexp) : Except String Term :=
+  let lit (v : Option Nat) (f : Nat → Term) : Except String Term :=
+    match v with
+    | some v => .ok (f v)
+    | none => .error "literals of another kind"
+  match e with
+  | .list [.atom "i32.const", .atom n] => lit (intLit 32 n) fun v => c.value "i32" [u32 v]
+  | .list [.atom "i64.const", .atom n] => lit (intLit 64 n) fun v => c.value "i64" [bits 64 v]
+  | .list [.atom "f32.const", .atom n] => lit (floatLit 8 23 n) fun v => c.value "f32" [bits 32 v]
+  | .list [.atom "f64.const", .atom n] => lit (floatLit 11 52 n) fun v => c.value "f64" [bits 64 v]
+  | .list (.atom "v128.const" :: .atom sh :: ls) =>
+    lit ((lanesOf sh ls numLit).map fun (w, xs) => xs.foldr (fun x v => x + 2 ^ w * v) 0)
+      fun v => c.value "v128" [bits 128 v]
+  | .list [.atom "ref.null", .atom ht] => c.null ht
+  | .list [.atom "ref.extern", .atom n] => lit n.toNat? fun a => c.value "extern" [u32 a]
+  | .list [.atom "ref.host", _] => .error "Wasm GC"
+  | _ => .error "literals of another kind"
 
 -- the value that t runs to, by the trusted interpreter
 def evalTerm (c : Cfg) (t : Term) : Option Term :=
-  let (v, _) := steps c.B 4000000000 t 0
+  let (v, _) := stepsWith c.B 40000000000 t c.fuel 0
   if value c.B v then some v else none
 
--- how an instantiation ends
+-- the constructor of the value that t runs to, without its file's prefix
+def Cfg.eval (c : Cfg) (t : Term) : Option (String × List Term) :=
+  ((evalTerm c t).bind unctor).map fun (k, fs) => (bare k, fs)
+
+-- the types of the fields of the record type k of the book (its arms' one
+-- constructor)
+def fieldTypes (B : Book) (k : String) : Option (List Term) := do
+  let d ← B.get s!"{k}.arms"
+  let Mat _ body Efq := d.v | none
+  let rec go : Term → List Term
+    | Sig _ a b => a :: go b
+    | _ => []
+  pure (go body)
+
+-- t, a value of the type ty, with each part of the type calls in it, through
+-- the fields of records, replaced by cs; and how many it replaced
+partial def replaceCalls (B : Book) (calls cs ty t : Term) : Term × Nat :=
+  if ty == calls then (cs, 1) else
+  match ty, unctor t with
+  | Ref k, some (l, fs) =>
+    match fieldTypes B k with
+    | some ts =>
+      if ts.length != fs.length then (t, 0) else
+      let rs := (ts.zip fs).map fun (ty, f) => replaceCalls B calls cs ty f
+      (ctor l (rs.map (·.1)), (rs.map (·.2)).sum)
+    | none => (t, 0)
+  | _, _ => (t, 0)
+
+-- the instance i with the engine's answers cs to the calls after it, when it
+-- holds them in one place
+def Cfg.withCalls (c : Cfg) (i : Term) (cs : Term) : Option Term :=
+  match replaceCalls c.B c.calls cs (Ref (c.name "Wasm.Instance")) i with
+  | (i, 1) => some i
+  | _ => none
+
+-- how an instantiation ends (Wasm.Made)
 inductive Made where
   | inst : Term → Made
-  | unsupported | out_of_memory | trap | stuck
+  | unsupported | refused | out_of_memory | trap | exception | out_of_stack | not_done | stuck
 
 def instantiate (c : Cfg) (w : List UInt8) : Made :=
-  match (evalTerm c (App Q1 (App Q1 (Ref "Wasm.instantiate") (bytes w)) c.engine)).bind unctor with
-  | some ("Wasm.Made.instance", [i]) => .inst i
+  match c.eval (App Q1 (App Q1 (App Q1 (Ref (c.name "Wasm.instantiate")) (Var 0)) (bytes w)) c.engine) with
+  | some ("Wasm.Made.instance", [i, _]) => .inst i
   | some ("Wasm.Made.unsupported", []) => .unsupported
+  | some ("Wasm.Made.refused", []) => .refused
   | some ("Wasm.Made.out__of__memory", []) => .out_of_memory
   | some ("Wasm.Made.trap", []) => .trap
+  | some ("Wasm.Made.exception", []) => .exception
+  | some ("Wasm.Made.out__of__stack", []) => .out_of_stack
+  | some ("Wasm.Made.not__done", []) => .not_done
   | _ => .stuck
 
--- how an invocation ends
+-- how an invocation ends (Wasm.Invoked)
 inductive Invoked where
-  | values : List Nat → Term → Invoked
+  | values : List Val → Term → Invoked
   | trap : Term → Invoked
-  | out_of_stack | not_done | unsupported | stuck
+  | exception : Term → Invoked
+  | out_of_stack : Term → Invoked
+  | not_done | unsupported | stuck
 
 -- the depth past which the engine of assert_exhaustion refuses a call
 def exhaustDepth : Nat := 64
 
--- the instance i with the engine's answers cs to the calls after it
-def withCalls (i : Term) (cs : Term) : Term :=
-  match unctor i with
-  | some ("Wasm.Instance", [m, mem, _]) => ctor "Wasm.Instance" [m, mem, cs]
-  | _ => i
-
--- an invocation of the export name of the instance i; with exhaust, on an
--- engine that holds exhaustDepth frames at each of its next exhaustDepth + 1
--- calls: a runaway recursion makes no call that returns, so the last of them
--- is past that depth, and the engine refuses it
-def invoke (c : Cfg) (i : Term) (name : List UInt8) (args : List Nat) (exhaust := false) : Invoked :=
-  let i := if exhaust then withCalls i (list (List.replicate (exhaustDepth + 1) (Form.nat exhaustDepth))) else i
-  let t := App Q1 (App Q1 (App Q1 (App Q1 (Ref "Wasm.invoke") c.fuel) i) (bytes name)) (list (args.map u32))
-  match (evalTerm c t).bind unctor with
+-- an invocation of the export name of the instance i on the arguments args
+-- (Wasm.Value)
+def invoke (c : Cfg) (i : Term) (name : List UInt8) (args : List Term) : Invoked :=
+  let t := App Q1 (App Q1 (App Q1 (App Q1 (Ref (c.name "Wasm.invoke")) (Var 0)) i) (bytes name)) (list args)
+  match c.eval t with
   | some ("Wasm.Invoked.values", [vs, i', _]) =>
-    match (unlist vs).bind (·.mapM unU32) with
-    | some ns => .values ns i'
+    match (unlist vs).bind (·.mapM unval) with
+    | some vs => .values vs i'
     | none => .stuck
   | some ("Wasm.Invoked.trap", [i']) => .trap i'
-  | some ("Wasm.Invoked.out__of__stack", []) => .out_of_stack
+  | some ("Wasm.Invoked.exception", [i']) => .exception i'
+  | some ("Wasm.Invoked.out__of__stack", [i']) => .out_of_stack i'
   | some ("Wasm.Invoked.not__done", []) => .not_done
   | some ("Wasm.Invoked.unsupported", []) => .unsupported
   | _ => .stuck
+
+-- the value of the global that the instance i exports as name (Wasm.get):
+-- none when the model gives none, and nothing when it gets stuck
+def getGlobal (c : Cfg) (i : Term) (name : List UInt8) : Option (Option Val) :=
+  match c.eval (App Q1 (App Q1 (Ref (c.name "Wasm.get")) i) (bytes name)) with
+  | some ("Some", [v]) => (unval v).map some
+  | some ("None", []) => some none
+  | _ => none
 
 -- Forms
 -- -----
@@ -242,13 +502,12 @@ def Form.show : Form → String
   | .leb f _ w => s!"{f}: {w}-byte LEB128"
 
 -- what a module's bytes say: its forms, in order, but those of each
--- function's code (by the function's index), the index of the function that
--- each export names, and the names of its instructions
+-- function's code (by the function's index), and the index of the function
+-- that each export names
 structure Coded where
   module : List Form := []
   funcs : List (List Form) := []
   exports : List (List UInt8 × Nat) := []
-  instrs : List String := []
 
 -- the forms that a passing assertion on the export name runs: the module's,
 -- and its function's
@@ -344,18 +603,17 @@ def instrForms (x : String) (ls : List String) (bs : List UInt8) : Imm → Optio
 
 -- the forms of the instructions at the start of bs, up to the end of the
 -- block that holds them, inside the labels ls (innermost first, the
--- function's last), after the forms fs and the names ns; and the bytes after
--- it
-partial def instrsForms (bs : List UInt8) (ls : List String) (fs : Array Form) (ns : Array String) :
-    Option (Array Form × Array String × List UInt8) :=
+-- function's last), after the forms fs; and the bytes after it
+partial def instrsForms (bs : List UInt8) (ls : List String) (fs : Array Form) :
+    Option (Array Form × List UInt8) :=
   match bs, ls with
-  | 0x0B :: bs, [_] => some (fs, ns, bs)
-  | 0x0B :: bs, _ :: ls => instrsForms bs ls fs ns
+  | 0x0B :: bs, [_] => some (fs, bs)
+  | 0x0B :: bs, _ :: ls => instrsForms bs ls fs
   | op :: bs, _ => do
     let (_, x, imm) ← opcodes.find? (·.1 == op)
     let (f, bs) ← instrForms x ls bs imm
     let ls := if op == 0x02 || op == 0x03 then (f.head?.map Form.show).getD "?" :: ls else ls
-    instrsForms bs ls (fs ++ f.toArray) (if ns.contains x then ns else ns.push x)
+    instrsForms bs ls (fs ++ f.toArray)
   | _, _ => none
 
 -- a group of locals (spec 5.5.13), of i32
@@ -363,17 +621,16 @@ def localsForm (bs : List UInt8) : Option (Form × List UInt8) := do
   let (n, 0x7F :: bs) ← leb "local group size" bs | none
   pure (n, bs)
 
--- a function's code (spec 5.5.13): the forms of its size, locals and body,
--- and the names of its instructions
-def codeForms (bs : List UInt8) : Option ((List Form × List String) × List UInt8) := do
+-- a function's code (spec 5.5.13): the forms of its size, locals and body
+def codeForms (bs : List UInt8) : Option (List Form × List UInt8) := do
   let (n, bs) ← leb "code size" bs
   guard (n.value ≤ bs.length)
   let (g, c) ← leb "local groups count" (bs.take n.value)
   let (ls, c) ← items g.value c localsForm
-  let (fs, ns, []) ← instrsForms c ["function"] #[] #[] | none
+  let (fs, []) ← instrsForms c ["function"] #[] | none
   let groups := match g.value with
     | 0 => "no locals" | 1 => "one group of locals" | _ => "groups of locals"
-  pure ((n :: g :: .part groups :: ls ++ fs.toList, ns.toList), bs.drop n.value)
+  pure (n :: g :: .part groups :: ls ++ fs.toList, bs.drop n.value)
 
 -- n bytes at the start of bs, and the bytes after them
 def bytesOf (n : Nat) (bs : List UInt8) : Option (List UInt8 × List UInt8) :=
@@ -396,7 +653,8 @@ def exportPartForms (bs : List UInt8) : Option ((List Form × Option (List UInt8
   let (kind, func, bs) ← match bs with
     | 0x00 :: bs => some ("export of a function", true, bs)
     | 0x02 :: bs => some ("export of the memory", false, bs)
-    | _ => none
+    | k :: bs => some (s!"export of kind {k}", false, bs)
+    | [] => none
   let (i, bs) ← leb "export index" bs
   pure (([n, .part kind, i], if func then some (name, i.value) else none), bs)
 
@@ -415,8 +673,17 @@ def dataForms (bs : List UInt8) : Option (List Form × List UInt8) := do
   let (_, bs) ← bytesOf n.value bs
   pure ([f, .part "active data segment of memory 0", o, n], bs)
 
--- the section of the id (spec 5.5.2), whose content is c, in k
-def sectionForms (k : Coded) (id : UInt8) (c : List UInt8) : Option Coded :=
+-- a function's code, or none of its forms when it leaves the subset: its size
+-- says where the next one starts
+def looseCodeForms (bs : List UInt8) : Option (List Form × List UInt8) :=
+  (codeForms bs).orElse fun _ => do
+    let (n, bs) ← leb "code size" bs
+    guard (n.value ≤ bs.length)
+    pure ([], bs.drop n.value)
+
+-- the section of the id (spec 5.5.2), whose content is c, in k; loose, it
+-- takes each function's code that leaves the subset as one of no forms
+def sectionForms (loose : Bool) (k : Coded) (id : UInt8) (c : List UInt8) : Option Coded :=
   let forms (fs : List Form) := { k with module := k.module ++ fs }
   match id with
   | 1 => (vec "type" c typeForms).map fun (f, fs) => forms (f :: fs.flatten)
@@ -424,8 +691,8 @@ def sectionForms (k : Coded) (id : UInt8) (c : List UInt8) : Option Coded :=
   | 5 => (vec "memory" c memoryForms).map fun (f, fs) => forms (f :: fs.flatten)
   | 7 => (vec "export" c exportPartForms).map fun (f, es) =>
     { forms (f :: (es.map (·.1)).flatten) with exports := es.filterMap (·.2) }
-  | 10 => (vec "code" c codeForms).map fun (f, cs) =>
-    { forms [f] with funcs := cs.map (·.1), instrs := (cs.map (·.2)).flatten.eraseDups }
+  | 10 => (vec "code" c (if loose then looseCodeForms else codeForms)).map fun (f, cs) =>
+    { forms [f] with funcs := cs }
   | 11 => (vec "data" c dataForms).map fun (f, fs) => forms (f :: fs.flatten)
   | 0 => (leb "custom section name length" c).map fun (n, _) => forms [.part "custom section", n]
   | _ => none
@@ -434,19 +701,24 @@ def sectionName : UInt8 → String
   | 0 => "custom" | 1 => "type" | 3 => "function" | 5 => "memory" | 7 => "export" | 10 => "code" | 11 => "data"
   | _ => "?"
 
--- the forms of the sections at the start of bs, in k
-partial def sectionsForms (k : Coded) : List UInt8 → Option Coded
+-- the forms of the sections at the start of bs, in k; loose, a section that
+-- leaves the subset gives none of its forms, and the others still count
+partial def sectionsForms (loose : Bool) (k : Coded) : List UInt8 → Option Coded
   | [] => some k
   | id :: bs => do
     let (n, bs) ← leb s!"{sectionName id} section size" bs
     let (c, bs) ← bytesOf n.value bs
-    sectionsForms (← sectionForms { k with module := k.module ++ [n] } id c) bs
+    let k := { k with module := k.module ++ [n] }
+    let k ← if loose then pure ((sectionForms loose k id c).getD k) else sectionForms loose k id c
+    sectionsForms loose k bs
 
--- what the bytes of a module of the subset say (spec 5.5.17): its header,
--- then its sections; nothing for bytes that are not one
-def coded (w : List UInt8) : Coded :=
+-- what the bytes of a module say (spec 5.5.17): its header, then its
+-- sections; nothing for bytes that are not one. The compiler's modules are
+-- read strictly, so that each of their forms counts; a test's module loosely
+-- (sectionsForms), since a form that it runs counts wherever it is
+def coded (w : List UInt8) (loose := false) : Coded :=
   match w with
-  | 0x00 :: 0x61 :: 0x73 :: 0x6D :: 0x01 :: 0x00 :: 0x00 :: 0x00 :: bs => (sectionsForms {} bs).getD {}
+  | 0x00 :: 0x61 :: 0x73 :: 0x6D :: 0x01 :: 0x00 :: 0x00 :: 0x00 :: bs => (sectionsForms loose {} bs).getD {}
   | _ => {}
 
 -- the fields of the LEB128 numbers whose values differ between two modules of
@@ -469,13 +741,15 @@ def u32Widths : List Nat := List.range' 1 ((32 + 6) / 7)
 -- -------
 
 -- what cut.ml says of the module that a command of the script defines
--- (x.facts): why it is outside the subset (none: it is inside), why each
--- export that cut.ml took away is, and its exports that change nothing in an
--- instance
+-- (x.facts): why it is outside the subset (none: it is inside), and its
+-- exports that change nothing in an instance
 structure Facts where
   outside : List String := []
-  cut : List (List UInt8 × List String) := []
   pure : List (List UInt8) := []
+
+-- why the model refuses a module of these facts: the first reason of cut.ml's,
+-- when cut.ml finds it outside the subset
+def Facts.why (f : Facts) : Option String := f.outside.head?
 
 -- an instance, with the facts and what the bytes of its module say, or why
 -- there is none
@@ -498,25 +772,13 @@ structure St where
   causes : List (String × Nat) := []
   -- the forms that passing assertions ran
   forms : List String := []
+  -- the names that register gives instances, each with its instance's
+  -- position from the oldest
+  regs : List (List UInt8 × Nat) := []
 
 -- the counts cs, with one more for k
 def bump (cs : List (String × Nat)) (k : String) (n : Nat := 1) : List (String × Nat) :=
   if cs.any (·.1 == k) then cs.map fun (j, m) => (j, if j == k then m + n else m) else cs ++ [(k, n)]
-
--- the cause that a reason of cut.ml's gives: an instruction that it names is
--- one that the compiler does not emit, as the compiler's own modules show
-def Cfg.cause (c : Cfg) (why : String) : String :=
-  let x := String.ofList (why.toList.drop "instruction ".length)
-  match c.emits with
-  | some es =>
-    if !why.startsWith "instruction " then why
-    else if es.contains x then s!"an instruction that the compiler emits: {x}"
-    else "instructions that the compiler does not emit"
-  | none => why
-
--- why the model refuses a module of these facts: the first reason of cut.ml's,
--- when cut.ml finds it outside the subset
-def Facts.why (c : Cfg) (f : Facts) : Option String := f.outside.head?.map c.cause
 
 def St.add (s : St) (n : Option String) (i : Inst) : St := { s with insts := (n, i) :: s.insts }
 
@@ -563,18 +825,100 @@ def instanceNames : List Sexp → Option String × Option String
   | [.atom i] => (some i, none)
   | _ => (none, none)
 
+-- Imports
+-- -------
+--
+-- A module outside the subset for its imports may change an instance that it
+-- imports from (its start function, or its active segments, writing to an
+-- imported table or memory). The model does not run it, so each instance that
+-- the script registers under one of the module names that it imports from is
+-- then in a state that the script does not expect, as St.after says.
+
+-- the bytes after an LEB128 number at the start of bs
+def skipLeb (bs : List UInt8) : Option (List UInt8) := (leb "" bs).map (·.2)
+
+-- the bytes after a value type or a reference type (spec 5.3): 0x63 and 0x64
+-- take a heap type after them
+def skipType : List UInt8 → Option (List UInt8)
+  | 0x63 :: bs | 0x64 :: bs => skipLeb bs
+  | _ :: bs => some bs
+  | [] => none
+
+-- the bytes after limits (spec 5.3.10): their flags, a minimum, and a
+-- maximum when the flags' bit 0 is set
+def skipLimits : List UInt8 → Option (List UInt8)
+  | f :: bs => do
+    let bs ← skipLeb bs
+    if f &&& 1 == 1 then skipLeb bs else some bs
+  | [] => none
+
+-- the module name of the import at the start of bs (spec 5.5.5), and the
+-- bytes after the import
+def importOf (bs : List UInt8) : Option (List UInt8 × List UInt8) := do
+  let (n, bs) ← leb "" bs
+  let m := bs.take n.value
+  let (k, bs) ← leb "" (bs.drop n.value)
+  let rest ← match bs.drop k.value with
+    | 0x00 :: bs => skipLeb bs
+    | 0x01 :: bs => skipType bs >>= skipLimits
+    | 0x02 :: bs => skipLimits bs
+    | 0x03 :: bs => (skipType bs).map (·.drop 1)
+    | 0x04 :: _ :: bs => skipLeb bs
+    | _ => none
+  pure (m, rest)
+
+-- the module names that the sections bs import from
+partial def importSections : List UInt8 → List (List UInt8)
+  | id :: bs =>
+    match leb "" bs with
+    | some (n, bs) =>
+      let c := bs.take n.value
+      let here := if id == 2 then
+        ((leb "" c).bind fun (k, c) => items k.value c importOf).map (·.1) |>.getD []
+      else []
+      here ++ importSections (bs.drop n.value)
+    | none => []
+  | [] => []
+
+-- the module names that the module of the bytes w imports from
+def importNames (w : List UInt8) : List (List UInt8) := importSections (w.drop 8)
+
+-- s after register name, of the instance n
+def St.register (s : St) (name : List UInt8) (n : Option String) : St :=
+  match s.find n with
+  | some j => { s with regs := (name, s.insts.length - 1 - j) :: s.regs }
+  | none => s
+
+-- s after the model did not run the module of the bytes w, outside the subset
+-- for the reason why: each instance registered under a name that it imports
+-- from has no state that the script expects
+def St.touch (s : St) (w : List UInt8) (why : String) : St :=
+  let names := importNames w
+  let ids := s.regs.filterMap fun (r, id) => if names.contains r then some id else none
+  let len := s.insts.length
+  { s with insts := s.insts.mapIdx fun j (k, i) =>
+      if ids.contains (len - 1 - j) then
+        (k, match i with
+          | .ok .. => .none why
+          | i => i)
+      else (k, i) }
+
 -- s with the instance n of the module of the bytes w and the facts f. The
 -- model must instantiate it, unless it is outside the subset: then there is
 -- no instance, and the reason is why
 def St.instance (s : St) (c : Cfg) (n : Option String) (w : List UInt8) (f : Facts) : St :=
   let failed (why : String) :=
     (s.failed why (.list [.atom "module", .atom "binary", .str w])).add n (.none why)
-  match instantiate c w, f.why c with
-  | .inst i, _ => s.add n (.ok i f (coded w))
-  | .unsupported, some why => s.add n (.none why)
+  match instantiate c w, f.why with
+  | .inst i, _ => s.add n (.ok i f (coded w (loose := true)))
+  | .unsupported, some why => (s.touch w why).add n (.none why)
   | .unsupported, none => failed "a module of the subset that the model refuses"
+  | .refused, _ => failed "a module that the engine refuses"
   | .out_of_memory, _ => failed "a module that runs out of memory at instantiation"
   | .trap, _ => failed "a module that traps at instantiation"
+  | .exception, _ => failed "a module that throws an exception at instantiation"
+  | .out_of_stack, _ => failed "a module that exhausts the call stack at instantiation"
+  | .not_done, _ => s.notdone.add n (.none "a module whose instantiation ran out of fuel")
   | .stuck, _ => failed "a module that gets stuck at instantiation"
 
 -- (assert_trap (module ...) _): the module of the bytes w, of the facts f,
@@ -582,10 +926,11 @@ def St.instance (s : St) (c : Cfg) (n : Option String) (w : List UInt8) (f : Fac
 def St.assertTrap (s : St) (c : Cfg) (e : Sexp) : Option (List UInt8 × Facts) → St
   | none => s.unsup "no module"
   | some (w, f) =>
-    match instantiate c w, f.why c with
+    match instantiate c w, f.why with
     | .trap, _ => s.passed
-    | .unsupported, some why => s.unsup why
+    | .unsupported, some why => (s.touch w why).unsup why
     | .unsupported, none => s.failed "refused a module of the subset" e
+    | .not_done, _ => s.notdone
     | _, _ => s.failed "did not trap at instantiation" e
 
 -- the instance and the export that an action, (invoke $i? "name" consts*),
@@ -595,24 +940,31 @@ def target : Sexp → Option (Option String × List UInt8)
   | .list (.atom "invoke" :: .str name :: _) => some (none, name)
   | _ => none
 
--- why an action on the export name of the instance n is outside the subset,
--- when cut.ml or the instance say it is
-def St.why (s : St) (c : Cfg) (n : Option String) (name : List UInt8) : Option String :=
+-- why an action on the instance n is outside the subset, when the instance
+-- says it is
+def St.why (s : St) (n : Option String) : Option String :=
   match s.get n with
-  | some (.ok _ f _) => ((List.lookup name f.cut).bind (·.head?)).map c.cause
+  | some (.ok _ _ _) => none
   | some (.none why) => some why
   | none => some "no module"
 
 -- an action: the instance and the export it names, what the model gives,
--- which is unsupported when the instance or the values are not of the subset,
--- and then why
+-- which is unsupported when the instance or the values are outside the
+-- subset, and then why. With exhaust, the model runs it on an engine that
+-- holds exhaustDepth frames at each of its next exhaustDepth + 1 calls: a
+-- runaway recursion makes no call that returns, so the last of them is past
+-- that depth, and the engine refuses it
 def action (c : Cfg) (s : St) (e : Sexp) (exhaust := false) :
     Option (Option String × List UInt8 × Invoked × String) :=
+  let calls := list (List.replicate (exhaustDepth + 1) (Form.nat exhaustDepth))
   let run (n : Option String) (name : List UInt8) (args : List Sexp) :=
-    let why := (s.why c n name).getD "an export of the subset that the model does not run"
-    some (n, name, match s.get n, args.mapM constOf with
-      | some (.ok i _ _), some ns => (invoke c i name ns exhaust, why)
-      | some (.ok _ _ _), none => (.unsupported, "non-i32 values")
+    let why := (s.why n).getD "an export that the model does not run"
+    some (n, name, match s.get n, args.mapM c.literal with
+      | some (.ok i _ _), .ok vs =>
+        match if exhaust then c.withCalls i calls else some i with
+        | some i => (invoke c i name vs, why)
+        | none => (.unsupported, "an instance whose answers to calls the harness does not find")
+      | some (.ok _ _ _), .error why => (.unsupported, why)
       | _, _ => (.unsupported, why))
   match e with
   | .list (.atom "invoke" :: .atom n :: .str name :: args) => run (some n) name args
@@ -622,48 +974,72 @@ def action (c : Cfg) (s : St) (e : Sexp) (exhaust := false) :
 -- the instance after an action on its export. When the model does not run the
 -- action to its end, and the export may change the instance, the instance is
 -- not in the state that the script expects after it, so the commands on it
--- after that are unsupported, for the reason why.
-def St.after (s : St) (n : Option String) (name : List UInt8) (r : Invoked) (why : String) : St :=
+-- after that are unsupported, for the reason why. An action that exhausted the
+-- call stack leaves the instance as it was at the refused call: the spec's
+-- tests hold on every engine, whatever the depth at which it refuses, so the
+-- commands after it hold from there, with the harness's answers to calls again
+-- (none: it grants each).
+def St.after (s : St) (c : Cfg) (n : Option String) (name : List UInt8) (r : Invoked) (why : String) : St :=
   match (s.find n).bind fun j => s.insts[j]?.map (j, ·) with
   | some (j, k, .ok i f m) =>
     let lost (why : String) : Inst := if f.pure.contains name then .ok i f m else .none why
     let i' : Inst := match r with
-      | .values _ i' | .trap i' => .ok i' f m
+      | .values _ i' | .trap i' | .exception i' => .ok i' f m
       | .unsupported => lost why
-      | .out_of_stack => lost "an action that exhausted the call stack"
+      | .out_of_stack i' => match c.withCalls i' (list []) with
+        | some i'' => .ok i'' f m
+        | none => lost "an action that exhausted the call stack"
       | .not_done => lost "an action that ran out of fuel"
       | .stuck => lost "an action that got stuck"
     { s with insts := s.insts.set j (k, i') }
   | _ => s
 
--- a result pattern holds for the value v
-def patOk (p : Sexp) (v : Nat) : Option Bool :=
-  match p with
-  | .list (.atom "either" :: ps) => (ps.mapM fun q => constOf q).map fun ns => ns.contains v
-  | _ => (constOf p).map (· == v)
+-- the values vs hold for the result patterns ps
+def holds (ps : List (Val → Bool)) (vs : List Val) : Bool :=
+  ps.length == vs.length && (ps.zip vs).all fun (p, v) => p v
 
--- the assertion e on the action a: the model runs it, with exhaust as invoke
--- takes it; values (of the values that it gives), trap and exhausted (the
--- engine refused a call) say what the assertion then gives, each from the
--- state after the action, the instance and the export; any other end is the
--- same for each assertion
+def showVals (vs : List Val) : String := " ".intercalate (vs.map Val.show)
+
+-- the assertion e on the action a: the model runs it, with exhaust as action
+-- takes it; values (of the values that it gives), trap, exception and
+-- exhausted (the engine refused a call) say what the assertion then gives,
+-- each from the state after the action, the instance and the export; any
+-- other end is the same for each assertion
 def St.assertOn (s : St) (c : Cfg) (e a : Sexp)
-    (values : St → Option String → List UInt8 → List Nat → St)
-    (trap : St → Option String → List UInt8 → St)
+    (values : St → Option String → List UInt8 → List Val → St)
+    (trap : St → Option String → List UInt8 → St := fun s _ _ => s.failed "trapped" e)
+    (exception : St → Option String → List UInt8 → St := fun s _ _ => s.failed "threw an exception" e)
     (exhaust := false)
     (exhausted : St → Option String → List UInt8 → St := fun s _ _ => s.failed "exhausted the call stack" e) :
     St :=
   match action c s a exhaust with
   | none => s.unsup "actions of another kind"
   | some (n, name, r, why) =>
-    let s := s.after n name r why
+    let s := s.after c n name r why
     match r with
     | .values vs _ => values s n name vs
     | .trap _ => trap s n name
-    | .out_of_stack => exhausted s n name
+    | .exception _ => exception s n name
+    | .out_of_stack _ => exhausted s n name
     | .not_done => s.notdone
     | .unsupported => s.unsup why
     | .stuck => s.failed "stuck" e
+
+-- (assert_return (get $i? "name") pattern): the global that the instance
+-- exports as name holds a value that the pattern holds for
+def St.assertGet (s : St) (c : Cfg) (e : Sexp) (g : List Sexp) (ps : List Sexp) : St :=
+  let (n, name) := match g with
+    | [.atom n, .str name] => (some n, name)
+    | [.str name] => (none, name)
+    | _ => (none, [])
+  match s.get n, ps.mapM resultPat with
+  | some (.ok i _ _), .ok ps =>
+    match getGlobal c i name with
+    | some (some v) => if holds ps [v] then s.passed else s.failed s!"gave {v.show}" e
+    | some none => s.failed "no such global" e
+    | none => s.failed "stuck" e
+  | some (.ok _ _ _), .error why => s.unsup why
+  | _, _ => s.unsup ((s.why n).getD "no module")
 
 -- the command e of the script, its k-th; facts gives cut.ml's facts of the
 -- module that a command defines
@@ -684,29 +1060,41 @@ def command (c : Cfg) (facts : Nat → Facts) (k : Nat) (s : St) (e : Sexp) : St
     | none =>
       let n := match rest with | .atom n :: _ => if n.startsWith "$" then some n else none | _ => none
       s.add n (.none "a module of the text format")
+  -- the modules that import what register names are outside the subset
+  | .list [.atom "register", .str name] => s.register name none
+  | .list [.atom "register", .str name, .atom n] => s.register name (some n)
   | .list [.atom "register", _] | .list [.atom "register", _, _] => s
   | .list (.atom "invoke" :: _) =>
     match action c s e with
-    | some (n, name, r, why) => s.after n name r why
+    | some (n, name, r, why) => s.after c n name r why
     | none => s
-  | .list (.atom "assert_return" :: .list (.atom "get" :: _) :: _) => s.unsup "globals"
+  | .list (.atom "get" :: _) => s
+  | .list (.atom "assert_return" :: .list (.atom "get" :: g) :: pats) => s.assertGet c e g pats
   | .list (.atom "assert_return" :: a :: pats) =>
-    s.assertOn c e a
-      (fun s n name vs =>
-        if vs.length != pats.length then s.failed s!"gave {vs}" e else
-        match (pats.zip vs).mapM fun (p, v) => patOk p v with
-        | none => s.unsup "non-i32 values"
-        | some oks => if oks.all id then s.ran n name else s.failed s!"gave {vs}" e)
-      (fun s _ _ => s.failed "trapped" e)
+    s.assertOn c e a fun s n name vs =>
+      match pats.mapM resultPat with
+      | .error why => s.unsup why
+      | .ok ps => if holds ps vs then s.ran n name else s.failed s!"gave {showVals vs}" e
   | .list [.atom "assert_trap", .list (.atom "module" :: .atom "instance" :: rest), _] =>
     s.assertTrap c e (s.defn (instanceNames rest).2)
   | .list [.atom "assert_trap", .list (.atom "module" :: rest), _] =>
     s.assertTrap c e ((moduleOf rest).map fun (_, w) => (w, facts k))
   | .list [.atom "assert_trap", a, _] =>
-    s.assertOn c e a (fun s _ _ vs => s.failed s!"gave {vs}" e) (fun s n name => s.ran n name)
+    s.assertOn c e a (fun s _ _ vs => s.failed s!"gave {showVals vs}" e) (fun s n name => s.ran n name)
+  | .list [.atom "assert_exception", a] =>
+    s.assertOn c e a (fun s _ _ vs => s.failed s!"gave {showVals vs}" e)
+      (exception := fun s n name => s.ran n name)
   | .list [.atom "assert_exhaustion", a, _] =>
-    s.assertOn c e a (fun s _ _ vs => s.failed s!"gave {vs}" e) (fun s _ _ => s.failed "trapped" e)
-      true (fun s n name => s.ran n name)
+    s.assertOn c e a (fun s _ _ vs => s.failed s!"gave {showVals vs}" e)
+      (exhaust := true) (exhausted := fun s n name => s.ran n name)
+  -- a module that the spec does not link has imports: none of the subset has
+  | .list [.atom "assert_unlinkable", .list (.atom "module" :: .atom "instance" :: rest), _] =>
+    match s.defn (instanceNames rest).2 with
+    | some (_, f) =>
+      match f.why with
+      | some why => s.unsup why
+      | none => s.failed "a module of the subset that the spec does not link" e
+    | none => s.unsup "no module"
   | .list [.atom kind, .list (.atom "module" :: rest), _] =>
     if kind == "assert_invalid" || kind == "assert_malformed" then
       match moduleOf rest with
@@ -722,8 +1110,8 @@ def command (c : Cfg) (facts : Nat → Facts) (k : Nat) (s : St) (e : Sexp) : St
   | .list (.atom kind :: a :: _) =>
     match target a with
     | some (n, name) =>
-      let why := (s.why c n name).getD s!"{kind} assertions"
-      (s.after n name .unsupported why).unsup why
+      let why := (s.why n).getD s!"{kind} assertions"
+      (s.after c n name .unsupported why).unsup why
     | none => s.unsup s!"{kind} assertions"
   | _ => s.unsup "commands of another kind"
 
@@ -739,11 +1127,10 @@ def factsOf (path : String) : IO (Nat → Facts) := do
       | .list (.atom kind :: .atom i :: xs) => i.toNat?.map ((kind, ·, xs.filterMap strOf))
       | _ => none
     return fun k => lines.foldl (init := {}) fun (f : Facts) (kind, i, xs) =>
-      if i != k then f else match kind, xs with
-        | "outside", whys => { f with outside := whys.map text }
-        | "cut", name :: whys => { f with cut := f.cut ++ [(name, whys.map text)] }
-        | "pure", names => { f with pure := names }
-        | _, _ => f
+      if i != k then f else match kind with
+        | "outside" => { f with outside := xs.map text }
+        | "pure" => { f with pure := xs }
+        | _ => f
 
 def runFile (c : Cfg) (h : IO.FS.Handle) (path : String) : IO St := do
   let text ← IO.FS.readFile path
@@ -779,31 +1166,83 @@ def compilerModules (M : Book) : List (List UInt8) :=
     let (w, _) := steps M 4000000000 t 0
     (unbytes w).getD []
 
+-- the name in the book of the model's def k: k when the entry file defines
+-- it, else f_3a_k for the one file f that does (bend -o)
+def resolve (B : Book) (k : String) : IO String :=
+  if (B.get k).isSome then pure k else
+  match B.defs.filter (·.k.endsWith s!"_3a_{k}") with
+  | [d] => pure d.k
+  | ds => throw (IO.userError s!"the book has {ds.length} defs {k}: {ds.map (·.k)}")
+
+-- the time in seconds of each script in an earlier report
+def priorTimes (text : String) : List (String × Nat) :=
+  text.splitOn "\n" |>.filterMap fun l =>
+    match l.splitOn ": ", l.splitOn ", " with
+    | p :: _, parts@(_ :: _) =>
+      if l.startsWith " " then none else
+      (parts.getLast!.dropRight 2).toNat?.map (p, ·)
+    | _, _ => none
+
+-- the scripts of the queue q, one at a time, each with its time in seconds,
+-- into rs; THREADS of these share the queue
+partial def worker (c : Cfg) (h : IO.FS.Handle) (q : IO.Ref (List String))
+    (rs : IO.Ref (List (String × St × Nat))) : IO Unit := do
+  match ← q.modifyGet fun ps => match ps with | [] => (none, []) | p :: ps => (some p, ps) with
+  | none => pure ()
+  | some p =>
+    let t0 ← IO.monoMsNow
+    let s ← runFile c h p
+    let t1 ← IO.monoMsNow
+    let t := (t1 - t0) / 1000
+    -- one write, so that the other threads' lines do not come between
+    h.putStr ("\n".intercalate (s!"{p}: {s.pass} passed, {s.fail} failed, {s.unsupported} unsupported, {s.notDone} not done, {t} s" ::
+      s.failures.toList.map (s!"  FAIL {·}") ++ s.causes.map fun (why, n) => s!"  {n} unsupported: {why}") ++ "\n")
+    h.flush
+    rs.modify ((p, s, t) :: ·)
+    worker c h q rs
+
 def main' : IO Unit := do
   let B ← Script.book
   let dir ← Script.env "TESTS"
   let only := (← IO.getEnv "ONLY").map (·.splitOn ",")
   let h ← IO.FS.Handle.mk (← Script.env "OUT") .write
-  -- the model's fuel per invocation, enough for a loop over a page's 2^16
-  -- bytes (memory_grow.wast), and its engine (Wasm.Engine): a memory limit
-  -- of 2^16 pages, the spec's own limit for 32-bit memories; it refuses no
-  -- grow within it and no call (no answers), and accepts each module, as
-  -- the spec's interpreter does
-  let engine := ctor "Wasm.Engine" [u32 65536, list [], ctor "True" [], list []]
-  let c : Cfg := { B, fuel := Form.nat 2000000, engine }
+  let names ← ["Wasm.Value", "Wasm.Heaptype", "Wasm.Engine", "Wasm.Instance", "Wasm.instantiate",
+    "Wasm.invoke", "Wasm.get"].mapM fun k => do pure (k, ← resolve B k)
+  let engineName := (names.lookup "Wasm.Engine").getD ""
+  let some calls := (fieldTypes B engineName).bind (·[3]?)
+    | throw (IO.userError s!"{engineName} has no field calls")
+  -- the model's fuel per instantiation and invocation, enough for a loop over
+  -- a page's 2^16 bytes (memory_grow.wast) and for a million tail calls
+  -- (return_call_ref.wast), and its engine (Wasm.Engine): a
+  -- memory limit of 2^16 pages, the spec's own limit for 32-bit memories; it
+  -- refuses no grow within it and no call (no answers), accepts each module,
+  -- as the spec's interpreter does, and chooses by its bits (BITS)
+  let choices := if (← IO.getEnv "BITS") == some "1" then List.replicate 100000 (Form.bool true) else []
+  let engine := ctor engineName [bits 64 65536, list [], Form.bool true, list [], list choices]
+  let c : Cfg := { B, fuel := Form.nat 16000000, engine, names, calls }
   let compiled ← (← IO.getEnv "MAIN").mapM fun main => do pure (compilerModules (← Script.bookAt main))
-  let c := { c with emits := compiled.map fun ws => (ws.flatMap (coded · |>.instrs)).eraseDups }
   let files := ((← System.FilePath.readDir dir).map (·.path.toString)).qsort (· < ·) |>.toList.filter fun p =>
-    p.endsWith ".bin.wast" && (only.map fun ks => ks.any fun k => p.endsWith s!"/{k}.bin.wast").getD true
+    p.endsWith ".bin.wast" &&
+      (only.map fun ks => ks.any fun k => (System.FilePath.mk p).fileName == some s!"{k}.bin.wast").getD true
+  let prior ← match ← IO.getEnv "PRIOR" with
+    | some f => do
+      if ← System.FilePath.pathExists f then pure (priorTimes (← IO.FS.readFile f)) else pure []
+    | none => pure []
+  -- by file name, whichever folder the earlier run named
+  let name (p : String) : String := (System.FilePath.mk p).fileName.getD p
+  let prior := prior.map fun (p, t) => (name p, t)
+  let timeOf (p : String) : Nat := ((prior.lookup (name p)).map (· + 1)).getD (2 ^ 62)
+  let files := files.toArray.qsort (fun a b => timeOf a > timeOf b) |>.toList
+  let threads := ((← IO.getEnv "THREADS").bind (·.toNat?)).getD 1
+  let q ← IO.mkRef files
+  let rs ← IO.mkRef ([] : List (String × St × Nat))
+  let tasks ← (List.range (max threads 1)).mapM fun _ => IO.asTask (worker c h q rs) .dedicated
+  for t in tasks do
+    match ← IO.wait t with
+    | .ok () => pure ()
+    | .error e => throw e
   let mut total : St := {}
-  for p in files do
-    let t0 ← IO.monoMsNow
-    let s ← runFile c h p
-    let t1 ← IO.monoMsNow
-    h.putStrLn s!"{p}: {s.pass} passed, {s.fail} failed, {s.unsupported} unsupported, {s.notDone} not done, {(t1 - t0) / 1000} s"
-    for f in s.failures do h.putStrLn s!"  FAIL {f}"
-    for (why, n) in s.causes do h.putStrLn s!"  {n} unsupported: {why}"
-    h.flush
+  for (_, s, _) in (← rs.get).toArray.qsort (fun a b => a.1 < b.1) do
     total := { total with pass := total.pass + s.pass, fail := total.fail + s.fail,
                           unsupported := total.unsupported + s.unsupported, notDone := total.notDone + s.notDone,
                           causes := s.causes.foldl (fun cs (why, n) => bump cs why n) total.causes,

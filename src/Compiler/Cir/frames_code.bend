@@ -7,7 +7,7 @@
 # and nothing else that Cir writes is a call.
 
 import Base
-import ../../Wasm/impl.bend as Wa
+import ../../Wasm/i32/impl.bend as Wa
 import ../need_big.bend as PN
 import ./impl.bend as Cr
 import ./frames.bend as Fr

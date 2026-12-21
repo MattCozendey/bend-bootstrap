@@ -15,7 +15,7 @@ import Shared.Nodes
 -- bytes.
 
 open Quan Term
-open EvalVersion (wc cmpForm value_cmp word_cmp)
+open EvalVersion (cmpForm value_cmp)
 
 set_option linter.unusedSimpArgs false
 set_option maxRecDepth 20000
@@ -34,7 +34,7 @@ def need (bk : Book) (i : List UInt8) (n : Nat) : Nat :=
   64 * ((Form.defs bk.defs).nodes + largest bk n (start i)) + 2 ^ 24
 
 -- the bytes of m pages of 2^16 bytes, up to 2^16 pages
-def memory (m : UInt32) : Nat := 65536 * min m.toNat 65536
+def memory (m : UInt64) : Nat := 65536 * min m.toNat 65536
 
 -- the versions that Program.need and Program.memory need
 structure NeedHolds (B : Book) : Prop where
@@ -349,6 +349,29 @@ theorem max_run' (h : NeedHolds B) (rx : Runs B x (Form.nat a)) (ry : Runs B y (
   intro m hm; simp at hm
   rcases m with _ | _ | m <;> first | omega | (cases a <;> nwalks «needVersion.Nat.max»)
 
+theorem min_run (h : NeedHolds B) :
+    Runs B (spine (Ref "Nat.min") [(Q2, Form.nat a), (Q2, Form.nat b)]) (Form.nat (min a b)) := by
+  have hk := h.get (d := «needVersion.Nat.min»)
+  have vs : ∀ a b, Values B [(Q2, Form.nat a), (Q2, Form.nat b)] := fun _ _ =>
+    .cons (fun _ => value_nat) (.cons (fun _ => value_nat) .nil)
+  induction a generalizing b with
+  | zero => exact Kit.call hk (vs _ _) (u := Form.nat 0) (by nwalks «needVersion.Nat.min») (by simpa using nat_run)
+  | succ a ih =>
+    cases b with
+    | zero => exact Kit.call hk (vs _ _) (u := Form.nat 0) (by nwalks «needVersion.Nat.min») (by simpa using nat_run)
+    | succ b =>
+      refine Kit.call hk (vs _ _) (u := ctor "Succ" [spine (Ref "Nat.min") [(Q2, Form.nat a), (Q2, Form.nat b)]])
+        (by nwalks «needVersion.Nat.min») ?_
+      rw [Nat.succ_min_succ]; exact ctor1 ih
+
+theorem min_run' (h : NeedHolds B) (rx : Runs B x (Form.nat a)) (ry : Runs B y (Form.nat b)) :
+    Runs B (App Q2 (App Q2 (Ref "Nat.min") x) y) (Form.nat (min a b)) := by
+  have hk := h.get (d := «needVersion.Nat.min»)
+  show Runs B (spine (Ref _) [(Q2, _), (Q2, _)]) _
+  refine Kit.runs_args hk (.r rfl rx (.r rfl ry .nil)) ?_ (min_run h)
+  intro m hm; simp at hm
+  rcases m with _ | _ | m <;> first | omega | (cases a <;> nwalks «needVersion.Nat.min»)
+
 theorem go_run (h : NeedHolds B) {bk : Book} :
     Runs B (spine (Ref "Program.largest.go") [(Q1, Form.nat n), (Q2, Form.defs bk.defs), (Q2, Form.term t)])
       (Form.nat (largest bk n t)) := by
@@ -475,90 +498,23 @@ theorem is_le_run (h : NeedHolds B) (rx : Runs B x (Form.nat a)) (ry : Runs B y 
   · rw [decide_eq_true (by have := Nat.compare_eq_eq.1 ho; omega)]; rfl
   · rw [decide_eq_false (by have := Nat.compare_eq_gt.1 ho; omega)]; rfl
 
-theorem u32_is_le (h : NeedHolds B) :
-    Runs B (App Q1 (App Q1 (Ref "U32.is__le") (ctor "U32" [bits 32 v])) (ctor "U32" [bits 32 w]))
-      (Form.bool (compare (v % 2 ^ 32) (w % 2 ^ 32) != .gt)) := by
-  have hk := h.get (d := «needVersion.U32.is__le»)
-  have hl := h.get (d := «needVersion.Cmp.is__le»)
-  have hc : Book.get B "U32.cmp" = some «needVersion.U32.cmp» := h.get (d := «needVersion.U32.cmp»)
-  have vu : ∀ v, Value B (ctor "U32" [bits 32 v]) := fun _ => value_ctor (by simp [value_bits])
-  refine Kit.call (xs := [(Q1, _), (Q1, _)]) hk (.cons (fun _ => vu v) (.cons (fun _ => vu w) .nil))
-    (u := App Q1 (Ref "Cmp.is__le") (App Q1 (App Q1 (Ref "U32.cmp") (ctor "U32" [bits 32 v])) (ctor "U32" [bits 32 w])))
-    (by nwalks «needVersion.U32.is__le») ?_
-  have rc : Runs B (App Q1 (App Q1 (Ref "U32.cmp") (ctor "U32" [bits 32 v])) (ctor "U32" [bits 32 w]))
-      (cmpForm (wc 32 v w)) :=
-    Kit.call (xs := [(Q1, _), (Q1, _)]) hc (.cons (fun _ => vu v) (.cons (fun _ => vu w) .nil))
-      (u := App Q1 (App Q1 (App Q1 (Ref "Word.cmp") (Form.nat 32)) (bits 32 v)) (bits 32 w))
-      (by simp [walk, «needVersion.U32.cmp», ctor, takes, bindsAt, Quan.live, Quan.fld, sub, spine, Env.sub, Form.nat,
-        data, dbits])
-      (word_cmp h.holds.eval)
-  rw [wc_compare] at rc
-  exact Kit.run_x (Kit.part (xs := []) hl .nil (by nwalks «needVersion.Cmp.is__le»)) rfl rc (cmp_le_run h)
-
 theorem memory_run (h : NeedHolds B) :
-    Runs B (App Q1 (Ref "Program.memory") (Form.u32 m)) (Form.nat (memory m)) := by
+    Runs B (App Q1 (Ref "Program.memory") (bits 64 m.toNat)) (Form.nat (memory m)) := by
   have hk := h.get (d := «needVersion.Program.memory»)
-  have hm := h.get (d := «needVersion.Wasm.min»)
-  have hi := h.get (d := «needVersion.Wasm.min.if»)
-  have ht := h.get (d := «needVersion.U32.to__nat»)
-  have vu : ∀ v, Value B (ctor "U32" [bits 32 v]) := fun _ => value_ctor (by simp [value_bits])
-  have l : Runs B (Ref "U32.lit65536") (ctor "U32" [bits 32 65536]) := by
-    have e : «needVersion.U32.lit65536».v = ctor "U32" [bits 32 65536] := by decide
-    have := body_run (h.get (d := «needVersion.U32.lit65536»)) (e ▸ vu _) (by rw [e]; rfl) (by rw [e]; simp [ctor])
-    rwa [e] at this
-  have hlt : m.toNat < 2 ^ 32 := m.toNat_lt
-  -- Wasm.min(m, 2^16)
-  have rmin : Runs B (App Q2 (App Q2 (Ref "Wasm.min") (Form.u32 m)) (Ref "U32.lit65536"))
-      (ctor "U32" [bits 32 (min m.toNat 65536)]) := by
-    show Runs B (spine (Ref _) [(Q2, _), (Q2, _)]) _
-    refine Kit.runs_args hm (.v rfl (vu _) (.r rfl l .nil)) ?_ ?_
-    · intro k hk; simp at hk
-      rcases k with _ | _ | k <;> first | omega | simp [«needVersion.Wasm.min», walk, takes, bindsAt, Quan.live,
-        Form.u32, ctor, data, dbits]
-    refine Kit.call hm (.cons (fun _ => vu _) (.cons (fun _ => vu _) .nil))
-      (u := App Q1 (App Q1 (App Q1 (Ref "Wasm.min.if") (App Q1 (App Q1 (Ref "U32.is__le") (ctor "U32" [bits 32 m.toNat]))
-        (ctor "U32" [bits 32 65536]))) (ctor "U32" [bits 32 m.toNat])) (ctor "U32" [bits 32 65536]))
-      (by simp [«needVersion.Wasm.min», walk, takes, bindsAt, Quan.live, Term.sub, Env.sub, Term.spine, Form.u32,
-        data, ctor, dbits]) ?_
-    show Runs B (spine (Ref _) [(Q1, _), (Q1, _), (Q1, _)]) _
-    have e1 : m.toNat % 2 ^ 32 = m.toNat := Nat.mod_eq_of_lt hlt
-    have rl := u32_is_le h (v := m.toNat) (w := 65536)
-    rw [e1, show (65536 : Nat) % 2 ^ 32 = 65536 from rfl] at rl
-    refine Kit.runs_args hi (.r rfl rl (.v rfl (vu _) (.v rfl (vu _) .nil))) ?_ ?_
-    · intro k hk; simp at hk
-      rcases k with _ | _ | _ | k <;> first | omega |
-        (cases (compare m.toNat 65536 != .gt) <;> nwalks «needVersion.Wasm.min.if»)
-    by_cases hle : m.toNat ≤ 65536
-    · have : (compare m.toNat 65536 != .gt) = true := by
-        have : compare m.toNat 65536 ≠ .gt := fun e => by rw [Nat.compare_eq_gt] at e; omega
-        simpa using this
-      rw [this, Nat.min_eq_left hle]
-      exact Kit.call hi (.cons (fun _ => value_bool) (.cons (fun _ => vu _) (.cons (fun _ => vu _) .nil)))
-        (by nwalks «needVersion.Wasm.min.if») (.refl (vu _))
-    · have : (compare m.toNat 65536 != .gt) = false := by
-        have : compare m.toNat 65536 = .gt := Nat.compare_eq_gt.2 (by omega)
-        simp [this]
-      rw [this, Nat.min_eq_right (by omega)]
-      exact Kit.call hi (.cons (fun _ => value_bool) (.cons (fun _ => vu _) (.cons (fun _ => vu _) .nil)))
-        (by nwalks «needVersion.Wasm.min.if») (.refl (vu _))
-  -- U32.to_nat
-  have rt : Runs B (App Q1 (Ref "U32.to__nat") (App Q2 (App Q2 (Ref "Wasm.min") (Form.u32 m)) (Ref "U32.lit65536")))
-      (Form.nat (min m.toNat 65536)) := by
-    refine Kit.run_x (Kit.part (xs := []) ht .nil (by simp [walk, «needVersion.U32.to__nat», takes])) rfl rmin ?_
-    refine Kit.call (xs := [(Q1, _)]) ht (.cons (fun _ => vu _) .nil)
-      (u := App Q1 (App Q1 (Ref "Word.to__nat") (Form.nat 32)) (bits 32 (min m.toNat 65536)))
-      (by simp [walk, «needVersion.U32.to__nat», ctor, takes, Quan.live, Quan.fld, sub, spine, bindsAt, Env.sub, Form.nat])
-      ?_
-    have r := word_nat h.holds.reader (n := 32) (v := min m.toNat 65536)
-    rwa [Nat.mod_eq_of_lt (by omega)] at r
-  refine Kit.call (xs := [(Q1, _)]) hk (.cons (fun _ => vu _) .nil)
+  -- 2^16, as Program.memory writes it
+  have r16 : Runs B (App Q1 (App Q1 (Ref "Nat.add") (App Q2 (App Q1 (Ref "Nat.mul") (Form.nat 16)) (Form.nat 4096)))
+      (ctor "Zero" [])) (Form.nat 65536) :=
+    add_run' h.holds (mul_run' h (nat_run (n := 16)) (nat_run (n := 4096))) (nat_run (n := 0))
+  refine Kit.call (xs := [(Q1, _)]) hk (.cons (fun _ => value_bits) .nil)
     (u := App Q2 (App Q1 (Ref "Nat.mul") (App Q1 (App Q1 (Ref "Nat.add") (App Q2 (App Q1 (Ref "Nat.mul") (Form.nat 16))
-      (Form.nat 4096))) (ctor "Zero" []))) (App Q1 (Ref "U32.to__nat") (App Q2 (App Q2 (Ref "Wasm.min") (Form.u32 m))
-        (Ref "U32.lit65536"))))
-    (by simp [«needVersion.Program.memory», walk, takes, bindsAt, Quan.live, Term.sub, Env.sub, Term.spine, Form.u32,
-      data, ctor, dbits, plain_nat.sub]) ?_
-  have r := mul_run' h (add_run' h.holds (mul_run' h (nat_run (n := 16)) (nat_run (n := 4096))) (nat_run (n := 0))) rt
-  exact Kit.runs_eq r (congrArg Form.nat (by unfold memory; rfl))
+      (Form.nat 4096))) (ctor "Zero" []))) (App Q2 (App Q2 (Ref "Nat.min") (App Q1 (App Q1 (Ref "Word.to__nat")
+        (Form.nat 64)) (bits 64 m.toNat))) (App Q1 (App Q1 (Ref "Nat.add") (App Q2 (App Q1 (Ref "Nat.mul")
+          (Form.nat 16)) (Form.nat 4096))) (ctor "Zero" []))))
+    (by simp [«needVersion.Program.memory», walk, takes, bindsAt, Quan.live, Term.sub, Env.sub, Term.spine,
+      data, ctor, dbits, plain_nat.sub, plain_bits.sub]) ?_
+  have rt := word_nat h.holds.reader (n := 64) (v := m.toNat)
+  rw [Nat.mod_eq_of_lt m.toNat_lt] at rt
+  exact Kit.runs_eq (mul_run' h r16 (min_run' h rt r16)) rfl
 
 end Gives
 
@@ -568,7 +524,7 @@ namespace Gives
 -- the memory of m pages
 theorem big_run (h : NeedHolds B) :
     Runs B (App Q1 (App Q1 (Ref "Nat.is__le") (spine (Ref "Program.need") [(Q2, bytes (write bk)), (Q1, bytes i),
-      (Q1, Form.nat n)])) (App Q1 (Ref "Program.memory") (Form.u32 m)))
+      (Q1, Form.nat n)])) (App Q1 (Ref "Program.memory") (bits 64 m.toNat)))
       (Form.bool (decide (need bk i n ≤ memory m))) :=
   is_le_run h (need_run h) (memory_run h)
 

@@ -15,7 +15,7 @@
 # a step of run (T.GPost).
 
 import Base
-import ../../Wasm/impl.bend as Wa
+import ../../Wasm/i32/impl.bend as Wa
 import ./grants.bend as Gr
 import ./impl.bend as Cr
 import ../Machine/impl.bend as Mc

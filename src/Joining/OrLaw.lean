@@ -14,6 +14,8 @@ import Joining.Laws
 open Quan Term
 
 set_option linter.unusedSimpArgs false
+-- simp on the laws' types goes as deep as Word(64n)'s Form.nat 64
+set_option maxRecDepth 20000
 
 -- Base's Or and Either, under their names in main.bend's book
 def orVersion : List Def := [«trustedVersion.Or», «trustedVersion.Either», «trustedVersion.Either.arms»]
@@ -261,8 +263,11 @@ theorem wasm_runs (hc : Book.check B = .ok ()) (hB : Trusted B) (pr : Plain r)
   have lw : Term.Live B (wasmOf f (compileOf p) i e) :=
     live_args hk (fun a ha => by
       simp only [wasmOf, List.mem_cons, List.not_mem_nil, or_false] at ha
-      rcases ha with rfl | rfl | rfl | rfl <;>
-        first | exact lc | exact plain_nat.live | exact plain_bytes.live | exact plain_engine.live)
+      rcases ha with rfl | rfl | rfl | rfl
+      · exact plain_nat.live
+      · exact lc
+      · exact plain_bytes.live
+      · exact plain_engine.live)
   exact conv_runs hc cw' lw (typed_wasm hB cl) (typed_outcome hB) pr c
 
 -- a closed value of an equation's type converts its sides
@@ -270,11 +275,11 @@ theorem eql_conv (wt : Book.WellTyped B) (v : Value B q) (h : Typed B [] q (Eql 
   (canon_eql wt v h).2
 
 -- the law no_other_failure: in one fuel f for all of the engine's other
--- choices, gs, a and cs
+-- choices, gs, a, cs and x
 theorem law_no_other_failure (hc : Book.check B = .ok ()) (hB : Trusted B)
     (hg : Runs B (givesOf p i n) (Form.some (bytes o))) :
-    ∃ f, ∀ gs a cs, ∃ r ∈ [resultOf o, outOfMemory, outOfStack, refused],
-      Runs B (wasmOf f (compileOf p) i ⟨m, gs, a, cs⟩) r := by
+    ∃ f, ∀ gs a cs x, ∃ r ∈ [resultOf o, outOfMemory, outOfStack, refused],
+      Runs B (wasmOf f (compileOf p) i ⟨m, gs, a, cs, x⟩) r := by
   have hT := hB.types
   have ⟨wt, lv⟩ := book_check B hc
   have cl := lv.1
@@ -282,42 +287,45 @@ theorem law_no_other_failure (hc : Book.check B = .ok ()) (hB : Trusted B)
   simp [Rename.term, «trustedVersion.Compiler_2f_spec_3a_no__other__failure»] at h0
   have h1 := Typed.app (Typed.app (Typed.app (Typed.app (Typed.app h0 (typed_bytes hT cl (bs := p)))
     (typed_bytes hT cl (bs := i))) (typed_nat hT cl (n := n))) (typed_bytes hT cl (bs := o)))
-    (typed_u32' hT cl (m := m))
+    (typed_bits hT cl (n := 64) (v := m.toNat))
   simp [Term.inst, Term.sub, Subst.one, Subst.up, Term.ren] at h1
   have hg' : Runs B (App Q1 (App Q1 (App Q1 (Ref (impl "Program.gives")) (bytes p)) (bytes i)) (Form.nat n))
       (Tup Q1 (Lab "Some") (Tup Q1 (bytes o) (Lab "()"))) := hg
   have h2 := Typed.app h1 (runs_rfl hc hg' (T := maybeList))
   simp only [Term.inst, Term.sub, Subst.one, Subst.up, Term.ren, sub_bytes, ren_bytes, sub_nat, ren_nat,
-    sub_u32, ren_u32] at h2
+    sub_bits, ren_bits] at h2
   obtain ⟨d, hd, -⟩ := hB.declares «trustedVersion.Compiler_2f_spec_3a_no__other__failure» (by simp [laws])
   have hN : Typed B [] (Ref "Nat") T2 := by
     have := Typed.ref (Γ := []) (σ := Var) (hT «evalVersion.Nat» (by simp [baseTypes]))
     simpa [sub_var, «evalVersion.Nat»] using this
-  have pa : ∀ a ∈ [(Q2, bytes p), (Q2, bytes i), (Q2, Form.nat n), (Q2, bytes o), (Q2, Form.u32 m),
+  have pa : ∀ a ∈ [(Q2, bytes p), (Q2, bytes i), (Q2, Form.nat n), (Q2, bytes o), (Q2, bits 64 m.toNat),
       (Q1, Rfl)], Plain a.2 := by
-    simp [plain_nat, plain_bytes, plain_u32, Plain.rfl]
+    simp [plain_nat, plain_bytes, plain_bits, Plain.rfl]
   obtain ⟨w, q, dw, tw, cq, lq, tq⟩ := exists_proof hc hB.exists_ (closed_call pa) (live_call' hd pa) h2 hN
   obtain ⟨f, rfl⟩ := canon_nat wt hT cl (data_value dw) tw
-  refine ⟨f, fun gs a cs => ?_⟩
-  simp only [Term.inst, Term.sub, Subst.one, Subst.up, Term.ren, sub_bytes, sub_nat, sub_u32] at tq
+  refine ⟨f, fun gs a cs x => ?_⟩
+  simp only [Term.inst, Term.sub, Subst.one, Subst.up, Term.ren, sub_bytes, sub_nat, sub_bits] at tq
   have hb : Typed B [] (Form.bool a) (Ref "Bool") := by
     have := typed_bool hT cl (a = true)
     cases ha : a <;> simpa [Form.bool, ha] using this
   obtain ⟨c1, l1, t1⟩ := all_proof cq lq tq plain_bools (by simpa [listBools] using typed_bools hT cl (gs := gs))
-  simp only [Term.inst, Term.sub, Subst.one, Subst.up, Term.ren, sub_bytes, sub_nat, sub_u32, sub_bools,
+  simp only [Term.inst, Term.sub, Subst.one, Subst.up, Term.ren, sub_bytes, sub_nat, sub_bits, sub_bools,
     ren_bools] at t1
   obtain ⟨c2, l2, t2⟩ := all_proof c1 l1 t1 plain_bool hb
-  simp only [Term.inst, Term.sub, Subst.one, Subst.up, Term.ren, sub_bytes, sub_nat, sub_u32, sub_bools,
+  simp only [Term.inst, Term.sub, Subst.one, Subst.up, Term.ren, sub_bytes, sub_nat, sub_bits, sub_bools,
     ren_bools, sub_bool, ren_bool] at t2
   obtain ⟨c3, l3, t3⟩ := all_proof c2 l2 t2 plain_nats (by simpa [listNats] using typed_nats hT cl (cs := cs))
-  simp only [Term.inst, Term.sub, Subst.one, Subst.up, Term.ren, sub_bytes, sub_nat, sub_u32, sub_bools,
+  simp only [Term.inst, Term.sub, Subst.one, Subst.up, Term.ren, sub_bytes, sub_nat, sub_bits, sub_bools,
     ren_bools, sub_bool, ren_bool, sub_nats, ren_nats] at t3
-  obtain ⟨v, vv, tv, -⟩ := runs_value hc c3 l3 t3
-  have run (r : Term) (pr : Plain r) (c : Conv B (App Q1 (App Q1 (App Q1 (App Q1 (Ref (impl "Wasm.run")) (Form.nat f))
+  obtain ⟨c4, l4, t4⟩ := all_proof c3 l3 t3 plain_bools (by simpa [listBools] using typed_bools hT cl (gs := x))
+  simp only [Term.inst, Term.sub, Subst.one, Subst.up, Term.ren, sub_bytes, sub_nat, sub_bits, sub_bools,
+    ren_bools, sub_bool, ren_bool, sub_nats, ren_nats] at t4
+  obtain ⟨v, vv, tv, -⟩ := runs_value hc c4 l4 t4
+  have run (r : Term) (pr : Plain r) (c : Conv B (App Q1 (App Q1 (App Q1 (App Q2 (Ref (impl "Wasm.run")) (Form.nat f))
       (App Q2 (Ref (impl "Compiler.compile")) (bytes p))) (bytes i))
-      (Tup Q1 (Lab (impl "Wasm.Engine")) (Tup Q1 (Form.u32 m) (Tup Q1 (Form.bools gs) (Tup Q1 (Form.bool a)
-        (Tup Q1 (Form.nats cs) (Lab "()"))))))) r) :
-      Runs B (wasmOf f (compileOf p) i ⟨m, gs, a, cs⟩) r :=
+      (Tup Q1 (Lab (impl "Wasm.Engine")) (Tup Q1 (bits 64 m.toNat) (Tup Q1 (Form.bools gs) (Tup Q1 (Form.bool a)
+        (Tup Q1 (Form.nats cs) (Tup Q1 (Form.bools x) (Lab "()")))))))) r) :
+      Runs B (wasmOf f (compileOf p) i ⟨m, gs, a, cs, x⟩) r :=
     wasm_runs hc hB pr (by simpa [wasmOf, engineOf, compileOf, spine, ctor] using c)
   obtain ⟨q1, v1, h1 | h1⟩ := or_value wt cl hB.ors vv tv
   · exact ⟨resultOf o, by simp, run (resultOf o) (plain_ctor (by simp [plain_bytes])) (by simpa [resultOf, ctor] using eql_conv wt v1 h1)⟩
@@ -351,7 +359,7 @@ theorem law_in_subset (hc : Book.check B = .ok ()) (hB : Trusted B)
   have h1 := Typed.app (Typed.app (Typed.app (Typed.app h0 (typed_nat hT cl (n := f)))
     (typed_bytes hT cl (bs := p))) (typed_bytes hT cl (bs := i))) (typed_engine hB cl (e := e))
   simp [Term.inst, Term.sub, Subst.one, Subst.up, Term.ren] at h1
-  have hr' : Runs B (App Q1 (App Q1 (App Q1 (App Q1 (Ref (impl "Wasm.run")) (Form.nat f))
+  have hr' : Runs B (App Q1 (App Q1 (App Q1 (App Q2 (Ref (impl "Wasm.run")) (Form.nat f))
       (App Q2 (Ref (impl "Compiler.compile")) (bytes p))) (bytes i)) (engineOf e))
       (Tup Q1 (Lab (impl "Wasm.Outcome.unsupported")) (Lab "()")) := hr
   have h2 := Typed.app h1 (runs_rfl hc hr' (T := Ref (impl "Wasm.Outcome")))
@@ -363,20 +371,20 @@ theorem law_in_subset (hc : Book.check B = .ok ()) (hB : Trusted B)
   exact not_empty hc hB (closed_call pa) (live_call' hd pa) h2
 
 -- Nat.is_le(Program.need(p, i, n), Program.memory(m))
-def bigOf (p i : List UInt8) (n : Nat) (m : UInt32) : Term :=
+def bigOf (p i : List UInt8) (n : Nat) (m : UInt64) : Term :=
   App Q1 (App Q1 (Ref (impl "Nat.is__le")) (spine (Ref (impl "Program.need")) [(Q2, bytes p), (Q1, bytes i),
-    (Q1, Form.nat n)])) (App Q1 (Ref (impl "Program.memory")) (Form.u32 m))
+    (Q1, Form.nat n)])) (App Q1 (Ref (impl "Program.memory")) (bits 64 m.toNat))
 
 -- Wasm.holds(cs, Program.frames())
 def holdsOf (cs : List Nat) : Term :=
   App Q2 (App Q1 (Ref (impl "Wasm.holds")) (Form.nats cs)) (Ref (impl "Program.frames"))
 
 -- the law enough_memory: in one fuel f for all of the engine's answers cs
--- to calls that hold Program.frames() frames
+-- to calls that hold Program.frames() frames, and all its bits x
 theorem law_enough_memory (hc : Book.check B = .ok ()) (hB : Trusted B)
     (hg : Runs B (givesOf p i n) (Form.some (bytes o))) (hb : Runs B (bigOf p i n m) (Form.bool true)) :
-    ∃ f, ∀ cs, Runs B (holdsOf cs) (Form.bool true) →
-      Runs B (wasmOf f (compileOf p) i ⟨m, [], true, cs⟩) (resultOf o) := by
+    ∃ f, ∀ cs, Runs B (holdsOf cs) (Form.bool true) → ∀ x,
+      Runs B (wasmOf f (compileOf p) i ⟨m, [], true, cs, x⟩) (resultOf o) := by
   have hT := hB.types
   have ⟨wt, lv⟩ := book_check B hc
   have cl := lv.1
@@ -384,38 +392,41 @@ theorem law_enough_memory (hc : Book.check B = .ok ()) (hB : Trusted B)
   simp [Rename.term, «trustedVersion.Compiler_2f_spec_3a_enough__memory»] at h0
   have h1 := Typed.app (Typed.app (Typed.app (Typed.app (Typed.app h0 (typed_bytes hT cl (bs := p)))
     (typed_bytes hT cl (bs := i))) (typed_nat hT cl (n := n))) (typed_bytes hT cl (bs := o)))
-    (typed_u32' hT cl (m := m))
+    (typed_bits hT cl (n := 64) (v := m.toNat))
   simp [Term.inst, Term.sub, Subst.one, Subst.up, Term.ren] at h1
   have hg' : Runs B (App Q1 (App Q1 (App Q1 (Ref (impl "Program.gives")) (bytes p)) (bytes i)) (Form.nat n))
       (Tup Q1 (Lab "Some") (Tup Q1 (bytes o) (Lab "()"))) := hg
   have h2 := Typed.app h1 (runs_rfl hc hg' (T := maybeList))
   simp only [Term.inst, Term.sub, Subst.one, Subst.up, Term.ren, sub_bytes, ren_bytes, sub_nat, ren_nat,
-    sub_u32, ren_u32] at h2
+    sub_bits, ren_bits] at h2
   have hb' : Runs B (App Q1 (App Q1 (Ref (impl "Nat.is__le")) (App Q1 (App Q1 (App Q2 (Ref (impl "Program.need"))
-      (bytes p)) (bytes i)) (Form.nat n))) (App Q1 (Ref (impl "Program.memory")) (Form.u32 m)))
+      (bytes p)) (bytes i)) (Form.nat n))) (App Q1 (Ref (impl "Program.memory")) (bits 64 m.toNat)))
       (Tup Q1 (Lab "True") (Lab "()")) := hb
   have h3 := Typed.app h2 (runs_rfl hc hb' (T := Ref "Bool"))
   simp only [Term.inst, Term.sub, Subst.one, Subst.up, Term.ren, sub_bytes, ren_bytes, sub_nat, ren_nat,
-    sub_u32, ren_u32] at h3
+    sub_bits, ren_bits] at h3
   obtain ⟨d, hd, -⟩ := hB.declares «trustedVersion.Compiler_2f_spec_3a_enough__memory» (by simp [laws])
   have hN : Typed B [] (Ref "Nat") T2 := by
     have := Typed.ref (Γ := []) (σ := Var) (hT «evalVersion.Nat» (by simp [baseTypes]))
     simpa [sub_var, «evalVersion.Nat»] using this
-  have pa : ∀ a ∈ [(Q2, bytes p), (Q2, bytes i), (Q2, Form.nat n), (Q2, bytes o), (Q2, Form.u32 m),
+  have pa : ∀ a ∈ [(Q2, bytes p), (Q2, bytes i), (Q2, Form.nat n), (Q2, bytes o), (Q2, bits 64 m.toNat),
       (Q1, Rfl), (Q1, Rfl)], Plain a.2 := by
-    simp [plain_nat, plain_bytes, plain_u32, Plain.rfl]
+    simp [plain_nat, plain_bytes, plain_bits, Plain.rfl]
   obtain ⟨w, q, dw, tw, cq, lq, tq⟩ := exists_proof hc hB.exists_ (closed_call pa) (live_call' hd pa) h3 hN
   obtain ⟨f, rfl⟩ := canon_nat wt hT cl (data_value dw) tw
-  refine ⟨f, fun cs hh => ?_⟩
-  simp only [Term.inst, Term.sub, Subst.one, Subst.up, Term.ren, sub_bytes, sub_nat, sub_u32] at tq
+  refine ⟨f, fun cs hh x => ?_⟩
+  simp only [Term.inst, Term.sub, Subst.one, Subst.up, Term.ren, sub_bytes, sub_nat, sub_bits] at tq
   obtain ⟨c1, l1, t1⟩ := all_proof cq lq tq plain_nats (by simpa [listNats] using typed_nats hT cl (cs := cs))
-  simp only [Term.inst, Term.sub, Subst.one, Subst.up, Term.ren, sub_bytes, sub_nat, sub_u32, sub_nats,
+  simp only [Term.inst, Term.sub, Subst.one, Subst.up, Term.ren, sub_bytes, sub_nat, sub_bits, sub_nats,
     ren_nats] at t1
   have hh' : Runs B (App Q2 (App Q1 (Ref (impl "Wasm.holds")) (Form.nats cs)) (Ref (impl "Program.frames")))
       (Tup Q1 (Lab "True") (Lab "()")) := hh
   obtain ⟨c2, l2, t2⟩ := all_proof c1 l1 t1 Plain.rfl (runs_rfl hc hh' (T := Ref "Bool"))
-  simp only [Term.inst, Term.sub, Subst.one, Subst.up, Term.ren, sub_bytes, sub_nat, sub_u32, sub_nats,
+  simp only [Term.inst, Term.sub, Subst.one, Subst.up, Term.ren, sub_bytes, sub_nat, sub_bits, sub_nats,
     ren_nats] at t2
-  obtain ⟨v, vv, tv, -⟩ := runs_value hc c2 l2 t2
+  obtain ⟨c3, l3, t3⟩ := all_proof c2 l2 t2 plain_bools (by simpa [listBools] using typed_bools hT cl (gs := x))
+  simp only [Term.inst, Term.sub, Subst.one, Subst.up, Term.ren, sub_bytes, sub_nat, sub_bits, sub_nats,
+    ren_nats, sub_bools, ren_bools] at t3
+  obtain ⟨v, vv, tv, -⟩ := runs_value hc c3 l3 t3
   exact wasm_runs hc hB (plain_ctor (by simp [plain_bytes]))
     (by simpa [wasmOf, engineOf, compileOf, spine, ctor, resultOf, Form.bools, Form.bool, list] using eql_conv wt vv tv)

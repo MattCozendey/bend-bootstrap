@@ -95,7 +95,7 @@ theorem Trusted.wasm (hB : Trusted B) (rc : Runs B c (bytes w))
   refine Kit.runs_args hk (.v rfl value_nat (.r rfl rc (.v rfl value_bytes (.v rfl plain_engine.value .nil)))) ?_ hr
   intro j hj; simp at hj
   rcases j with _ | _ | _ | _ | j <;> first | omega |
-    simp [Rename.defn, Rename.term, «trustedVersion.Wasm.run», walk, bindsAt, Quan.live, takes]
+    simp [Rename.defn, Rename.term, «trustedVersion.Wasm.run», walk, bindsAt, Quan.live, takes, Gives.dnat]
 
 -- The theorems
 -- ------------
@@ -125,22 +125,23 @@ theorem Trusted.wasm_steps (hB : Trusted B) (rc : Runs B c (bytes w))
     (hr : Runs B (wasmOf f c i e) r) : Runs B (wasmRun f w i e) r := by
   have hk := hB.get (d := «trustedVersion.Wasm.run») (by simp [trustedVersion])
   obtain ⟨_, s, -⟩ := rc
-  have vf : Value B (App Q1 (Ref (impl "Wasm.run")) (Form.nat f)) :=
-    Kit.part (xs := [(Q1, _)]) hk (.cons (fun _ => value_nat) .nil)
-      (by simp [Rename.defn, Rename.term, «trustedVersion.Wasm.run», walk, bindsAt, Quan.live, takes])
+  have vf : Value B (App Q2 (Ref (impl "Wasm.run")) (Form.nat f)) :=
+    Kit.part (xs := [(Q2, _)]) hk (.cons (fun _ => value_nat) .nil)
+      (by simp [Rename.defn, Rename.term, «trustedVersion.Wasm.run», walk, bindsAt, Quan.live, takes, Gives.dnat])
   exact Runs.of_steps (s.app_x vf rfl).app_f.app_f hr
 
 -- no other failure: when the book gives a result, the Bend version of WASM, run
 -- on the module that our compiler writes on an engine of m pages, gives it,
 -- runs out of memory or of call stack, or the engine refuses the module, in
 -- one fuel f for all of the engine's other choices: its answers gs to grows,
--- whether it accepts the module (a), and its answers cs to calls
+-- whether it accepts the module (a), its answers cs to calls, and its bits x
 theorem no_other_failure (hc : Book.check B = .ok ()) (hB : Trusted B)
     (hw : interp B fuel (write bk) = some (w, k)) (hg : Gives bk i o n) :
-    ∃ f, ∀ gs a cs, ∃ r ∈ [resultOf o, outOfMemory, outOfStack, refused], Runs B (wasmRun f w i ⟨m, gs, a, cs⟩) r := by
+    ∃ f, ∀ gs a cs x, ∃ r ∈ [resultOf o, outOfMemory, outOfStack, refused],
+      Runs B (wasmRun f w i ⟨m, gs, a, cs, x⟩) r := by
   obtain ⟨f, h⟩ := law_no_other_failure (m := m) hc hB (hB.gives.2 hg)
-  refine ⟨f, fun gs a cs => ?_⟩
-  obtain ⟨r, hr, rr⟩ := h gs a cs
+  refine ⟨f, fun gs a cs x => ?_⟩
+  obtain ⟨r, hr, rr⟩ := h gs a cs x
   exact ⟨r, hr, hB.wasm_steps (hB.compiles hw) rr⟩
 
 -- in subset: the Bend version of WASM, run on the module that our compiler
@@ -225,10 +226,10 @@ theorem Trusted.holdsRun (hB : Trusted B) (hd : ∀ c ∈ cs, frames ≤ c) : Ru
 -- that grants each grow within its pages, accepts the module, and holds
 -- frames frames at each call, the Bend version of WASM, run on the module
 -- that our compiler writes, gives the result that the book gives, in one
--- fuel f for all such answers cs to calls
+-- fuel f for all such answers cs to calls and all bits x
 theorem enough_memory (hc : Book.check B = .ok ()) (hB : Trusted B)
     (hw : interp B fuel (write bk) = some (w, k)) (hg : Gives bk i o n)
     (hm : need bk i n ≤ memory m) :
-    ∃ f, ∀ cs, (∀ c ∈ cs, frames ≤ c) → Runs B (wasmRun f w i ⟨m, [], true, cs⟩) (resultOf o) := by
+    ∃ f, ∀ cs, (∀ c ∈ cs, frames ≤ c) → ∀ x, Runs B (wasmRun f w i ⟨m, [], true, cs, x⟩) (resultOf o) := by
   obtain ⟨f, r⟩ := law_enough_memory hc hB (hB.gives.2 hg) (hB.big hm)
-  exact ⟨f, fun cs hd => hB.wasm_steps (hB.compiles hw) (r cs (hB.holdsRun hd))⟩
+  exact ⟨f, fun cs hd x => hB.wasm_steps (hB.compiles hw) (r cs (hB.holdsRun hd) x)⟩

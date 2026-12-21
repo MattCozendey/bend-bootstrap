@@ -12,7 +12,7 @@
 
 import Base
 import ../../Shared/shared.bend as Sd
-import ../../Wasm/impl.bend as Wa
+import ../../Wasm/i32/impl.bend as Wa
 import ./impl.bend as Cr
 
 # the word of n bits whose k lowest bits are set

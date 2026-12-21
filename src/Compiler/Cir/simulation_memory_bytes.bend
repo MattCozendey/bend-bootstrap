@@ -10,7 +10,7 @@
 
 import Base
 import ../../Shared/shared.bend as Sd
-import ../../Wasm/impl.bend as Wa
+import ../../Wasm/i32/impl.bend as Wa
 import ../need_big.bend as N
 
 # a pair of two Data types, itself Data

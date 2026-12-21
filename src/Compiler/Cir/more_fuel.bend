@@ -8,7 +8,7 @@
 # Nat.sub(f, used) + g, as used <= f.
 
 import Base
-import ../../Wasm/impl.bend as Wa
+import ../../Wasm/i32/impl.bend as Wa
 import ./grants.bend as Gr
 import ../need_big.bend as PN
 

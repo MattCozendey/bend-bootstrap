@@ -28,7 +28,7 @@ import ./spec.bend as Mv
 import ../logic/impl.bend as LgP
 import ./call.bend as MvC
 import ./round.bend as MvRd
-import ../../../Wasm/impl.bend as Wa
+import ../../../Wasm/i32/impl.bend as Wa
 import ../../Cir/simulation_numbers.bend as Z
 import ../../Cir/simulation_memory_bytes.bend as SB
 import ../prims/spec.bend as Pr

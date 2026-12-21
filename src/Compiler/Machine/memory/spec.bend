@@ -32,7 +32,7 @@ import Base
 import ../../../Book/impl.bend as Bk
 import ../../../Eval/impl.bend as El
 import ../../../Program/impl.bend as Pg
-import ../../../Wasm/impl.bend as Wa
+import ../../../Wasm/i32/impl.bend as Wa
 import ../../Cir/impl.bend as Cr
 import ../impl.bend as Mc
 import ../logic/spec.bend as Lg
@@ -260,7 +260,7 @@ law need.lim:
   for +first: U32
   for +n: Nat
   for +hs: {I.Start(Mc.Img.cells(ds), i, m, k, len, pg, lim, first) == True{} : Bool}
-  for +big: {Nat.is_le(Pg.Program.need(p, i, n), Pg.Program.memory(m)) == True{} : Bool}
+  for +big: {Nat.is_le(Pg.Program.need(p, i, n), Pg.Program.memory32(m)) == True{} : Bool}
   {Nat.is_le(Pg.Program.need(p, i, n), Lg.Lim(I.St0(Mc.Mach.regs(), Mc.Img.cells(ds), first, k, pg, lim, i))) == True{} : Bool}
 
 # LAW: with the memory F, Cir.result finds room for the image and the input
@@ -272,7 +272,7 @@ law start.ok:
   for +m: U32
   for +n: Nat
   for +rd: {Bk.Book.read(p) == Some{ds} : Maybe<List<&2, Bk.Def>>}
-  for +big: {Nat.is_le(Pg.Program.need(p, i, n), Pg.Program.memory(m)) == True{} : Bool}
+  for +big: {Nat.is_le(Pg.Program.need(p, i, n), Pg.Program.memory32(m)) == True{} : Bool}
   {Start.ok(Mc.Img.cells(ds), i, m) == True{} : Bool}
 
 # LAW: after M.input (with helper functions funcs), from Cir.result's start,

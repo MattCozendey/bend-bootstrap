@@ -25,7 +25,7 @@ import Base
 import ../../Shared/shared.bend as Sd
 import ../../Book/impl.bend as Bk
 import ../../Eval/impl.bend as El
-import ../../Wasm/impl.bend as Wa
+import ../../Wasm/i32/impl.bend as Wa
 import ../../Program/impl.bend as Pg
 import ../need_big.bend as N
 import ../Cir/impl.bend as Cr
@@ -1761,7 +1761,7 @@ def cg.start.of(
 def cg.start.ok(
   +p: List<&2, Word(8n)>, +ds: List<&2, Bk.Def>, +i: List<&2, Word(8n)>, +m: U32, +n: Nat,
   rd: {Bk.Book.read(p) == Some{ds} : Maybe<List<&2, Bk.Def>>},
-  big: {Nat.is_le(Pg.Program.need(p, i, n), Pg.Program.memory(m)) == True{} : Bool}
+  big: {Nat.is_le(Pg.Program.need(p, i, n), Pg.Program.memory32(m)) == True{} : Bool}
 ) -> {Me.Start.ok(CgCells(ds), i, m) == True{} : Bool}:
   %MeI.so.ok.unf(CgCells(ds), i, m) : {_ == True{} : Bool}
   %Equal.sym(U32, Cr.Wasm.encode.len(Cr.Cir.Cell, CgCells(ds)), Cr.Wasm.encode.len(Cr.Cir.Cell, Mc.Img.cells(ds)), cg.encode_len.eq(ds)) :
@@ -1786,7 +1786,7 @@ def cg.need.lim(
   +p: List<&2, Word(8n)>, +ds: List<&2, Bk.Def>, +i: List<&2, Word(8n)>, +m: U32,
   +k: U32, +len: U32, +pg: U32, +lim: U32, +first: U32, +n: Nat,
   hs: {I.Start(CgCells(ds), i, m, k, len, pg, lim, first) == True{} : Bool},
-  big: {Nat.is_le(Pg.Program.need(p, i, n), Pg.Program.memory(m)) == True{} : Bool}
+  big: {Nat.is_le(Pg.Program.need(p, i, n), Pg.Program.memory32(m)) == True{} : Bool}
 ) -> {Nat.is_le(Pg.Program.need(p, i, n), Lg.Lim(CgSt0(CgCells(ds), first, k, pg, lim, i))) == True{} : Bool}:
   Me.need.lim(p, ds, i, m, k, len, pg, lim, first, n, cg.start.of(ds, i, m, k, len, pg, lim, first, hs), big)
 
@@ -2837,7 +2837,7 @@ def cg.run.mem(
   +small: {Mc.Img.small(p, 0) == True{} : Bool},
   +s: {I.Start(CgCells(ds), i, m, k, len, pg, lim, first) == True{} : Bool},
   +e: {Pg.Program.result(ds, El.Eval.steps(kk, ds, Pg.Program.start(i))) == Some{o} : Maybe<&2, List<&2, Word(8n)>>},
-  +big: {Nat.is_le(Pg.Program.need(p, i, kk), Pg.Program.memory(m)) == True{} : Bool}
+  +big: {Nat.is_le(Pg.Program.need(p, i, kk), Pg.Program.memory32(m)) == True{} : Bool}
 ) -> &n:Nat -> CgGood(True{}, o, Cr.Cir.exec.with(n, CgFuncs(ds), Mc.Mach.code(), CgSt0(CgCells(ds), first, k, pg, lim, i))):
   +st0 = CgSt0(CgCells(ds), first, k, pg, lim, i)
   cg.tot.elim(CgFuncs(ds), Mc.M.input(), st0, R.Input.budget(first, i),
@@ -3353,7 +3353,7 @@ def cg.memory.proof(
   +rd: {Bk.Book.read(p) == Some{ds} : Maybe<List<&2, Bk.Def>>},
   +small: {Mc.Img.small(p, 0) == True{} : Bool},
   +e: {Pg.Program.result(ds, El.Eval.steps(kk, ds, Pg.Program.start(i))) == Some{o} : Maybe<&2, List<&2, Word(8n)>>},
-  +big: {Nat.is_le(Pg.Program.need(p, i, kk), Pg.Program.memory(m)) == True{} : Bool}
+  +big: {Nat.is_le(Pg.Program.need(p, i, kk), Pg.Program.memory32(m)) == True{} : Bool}
 ) -> &n:Nat -> {CgResult(n, Cg.Cg.compile(ds), i, m) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome}:
   cg.res.split.ex(Cg.Cg.compile(ds), i, m, x => {x == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome},
     +funcs => +cells => +ef => +ec =>

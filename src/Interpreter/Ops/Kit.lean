@@ -211,6 +211,38 @@ theorem decU32_eq (h : decU32 t = some v) : t = u32 v ∧ v < 2 ^ 32 := by
     next => cases h
   next => cases h
 
+-- the value of a bit
+def decBit : @& Term → Option Nat
+  | Tup Q1 (Lab b) (Lab u) =>
+    if u = labUnit then if b = labTrue then some 1 else if b = labFalse then some 0 else none else none
+  | _ => none
+
+theorem decBit_eq (h : decBit t = some c) : t = bit c ∧ c < 2 := by
+  unfold decBit at h
+  split at h
+  next b u =>
+    simp only [labUnit_eq, labTrue_eq, labFalse_eq] at h
+    revert h
+    by_cases hu : u = "()" <;> by_cases ht : b = "True" <;> by_cases hf : b = "False" <;>
+      simp_all [bit, ctor] <;> intro h <;> subst h <;> simp
+  next => cases h
+
+-- the value of a nat term, plus a, when it has at most f Succs
+def decNatUpTo : @& Term → Nat → Nat → Option Nat
+  | Tup Q1 (Lab "Zero") (Lab "()"), a, _ => some a
+  | Tup Q1 (Lab "Succ") (Tup Q1 t (Lab "()")), a, f + 1 => decNatUpTo t (a + 1) f
+  | _, _, _ => none
+
+theorem decNatUpTo_eq (h : decNatUpTo t a f = some m) : t = Form.nat (m - a) ∧ a ≤ m := by
+  fun_induction decNatUpTo t a f generalizing m
+  next a _ => cases h; simp [Form.nat, ctor]
+  next t a f ih =>
+    obtain ⟨e, l⟩ := ih h
+    refine ⟨?_, by omega⟩
+    rw [e, show m - a = (m - (a + 1)) + 1 by omega]
+    rfl
+  next => cases h
+
 -- the value of a nat term, plus a
 def decNat : @& Term → Nat → Option Nat
   | Tup Q1 (Lab "Zero") (Lab "()"), a => some a
@@ -238,8 +270,8 @@ def u32L : Term := Lab "U32"
 def trueB : Term := Tup Q1 (Lab labTrue) (Lab labUnit)
 def falseB : Term := Tup Q1 (Lab labFalse) (Lab labUnit)
 
--- the words of n zero bits, n ≤ 32, made once
-def zeroW : Array Term := Array.ofFn (n := 33) fun i => bits i.val 0
+-- the words of n zero bits, n ≤ 128, made once
+def zeroW : Array Term := Array.ofFn (n := 129) fun i => bits i.val 0
 
 -- bits n v, with its parts shared, and its top zero bits too
 def mkBits : Nat → Nat → Term
@@ -263,6 +295,19 @@ theorem mkBits_eq : mkBits n v = bits n v := by
     next =>
       rw [ih, bits_succ]
       split <;> simp_all [ctor, wconL, unitL, trueB, falseB, labWCon_eq, labUnit_eq, labTrue_eq, labFalse_eq]
+
+-- a bit, shared
+def mkBit (c : Nat) : Term := if c % 2 = 1 then trueB else falseB
+
+theorem mkBit_eq : mkBit c = bit c := by
+  unfold mkBit bit; split <;> simp_all [trueB, falseB, ctor, labTrue_eq, labFalse_eq, labUnit_eq]
+
+-- a pair, with its parts shared
+def tupleL : Term := Lab "Tuple"
+
+def mkTuple (a b : Term) : Term := Tup Q1 tupleL (Tup Q1 a (Tup Q1 b unitL))
+
+theorem mkTuple_eq : mkTuple a b = ctor "Tuple" [a, b] := by simp [mkTuple, tupleL, unitL, labUnit_eq, ctor]
 
 -- a U32, with its parts shared
 def mkU32 (v : Nat) : Term := Tup Q1 u32L (Tup Q1 (mkBits 32 v) unitL)

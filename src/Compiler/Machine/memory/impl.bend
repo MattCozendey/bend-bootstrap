@@ -17,7 +17,7 @@ import ../../../Shared/shared.bend as Sd
 import ../../../Book/impl.bend as Bk
 import ../../../Eval/impl.bend as El
 import ../../../Program/impl.bend as Pg
-import ../../../Wasm/impl.bend as Wa
+import ../../../Wasm/i32/impl.bend as Wa
 import ../../Cir/impl.bend as Cr
 import ../impl.bend as Mc
 import ../../need_big.bend as N
@@ -82,7 +82,7 @@ def me.lim.pages(b: Bool, +lim: U32, +y: Nat, hy: N.Le(y, U32.to_nat(65536)), hl
 
 # the bytes of m pages are within the limit lim = min(m, 65536)
 def me.memory.le(+m: U32, +lim: U32, elim: {lim == Wa.Wasm.min(m, 65536) : U32}) ->
-  N.Le(Pg.Program.memory(m), N.D(16n, U32.to_nat(Wa.Wasm.min(lim, 65536)))):
+  N.Le(Pg.Program.memory32(m), N.D(16n, U32.to_nat(Wa.Wasm.min(lim, 65536)))):
   +L = N.D(16n, U32.to_nat(Wa.Wasm.min(lim, 65536)))
   +y = U32.to_nat(Wa.Wasm.min.if(Cmp.is_le(U32.cmp(m, 65536)), m, 65536))
   +t = U32.to_nat(65536)
@@ -5047,7 +5047,7 @@ def so.ok.unf(+cells: List<&2, Cr.Cir.Cell>, +i: List<&2, Word(8n)>, +m: U32) ->
 
 def so.start.ok(+p: List<&2, Word(8n)>, +ds: List<&2, Bk.Def>, +i: List<&2, Word(8n)>, +m: U32, +n: Nat,
   rd: {Bk.Book.read(p) == Some{ds} : Maybe<List<&2, Bk.Def>>},
-  big: {Nat.is_le(Pg.Program.need(p, i, n), Pg.Program.memory(m)) == True{} : Bool}) ->
+  big: {Nat.is_le(Pg.Program.need(p, i, n), Pg.Program.memory32(m)) == True{} : Bool}) ->
   {Me.Start.ok(Mc.Img.cells(ds), i, m) == True{} : Bool}:
   +k = Cr.Wasm.encode.len(Cr.Cir.Cell, Mc.Img.cells(ds))
   +K0 = U32.to_nat(k)
@@ -5056,9 +5056,9 @@ def so.start.ok(+p: List<&2, Word(8n)>, +ds: List<&2, Bk.Def>, +i: List<&2, Word
   +L0 = N.D(16n, U32.to_nat(Wa.Wasm.min(lim, 65536)))
   +L = N.D(16n, U32.to_nat(lim))
   +hsn = so.start.need(p, ds, i, n, k, rd, {==})
-  +hmem = N.le_trans(Pg.Program.need(p, i, n), Pg.Program.memory(m), L,
-    N.toLe(Pg.Program.need(p, i, n), Pg.Program.memory(m), big),
-    N.le_trans(Pg.Program.memory(m), L0, L, me.memory.le(m, lim, {==}), me.D_mono(16n, U32.to_nat(Wa.Wasm.min(lim, 65536)), U32.to_nat(lim), cf.min.le_p(lim))))
+  +hmem = N.le_trans(Pg.Program.need(p, i, n), Pg.Program.memory32(m), L,
+    N.toLe(Pg.Program.need(p, i, n), Pg.Program.memory32(m), big),
+    N.le_trans(Pg.Program.memory32(m), L0, L, me.memory.le(m, lim, {==}), me.D_mono(16n, U32.to_nat(Wa.Wasm.min(lim, 65536)), U32.to_nat(lim), cf.min.le_p(lim))))
   +h1 = N.le_trans(Nat.add(Nat.mul(16n, 2n+K0), I0), Pg.Program.need(p, i, n), L, hsn, hmem)
   +e16 = so.mul16(K0)
   +hlim = N.le_rw_l(Nat.add(Nat.mul(16n, 2n+K0), I0), Nat.add(16n+N.D(4n, 1n+K0), I0), L,
@@ -5202,8 +5202,8 @@ def Me.input.need(p, ds, i, m, k, len, pg, lim, first, n, rd, hs):
 
 def Me.need.lim(p, ds, i, m, k, len, pg, lim, first, n, hs, big):
   me.fromT(Nat.is_le(Pg.Program.need(p, i, n), Lg.Lim(I.St0(Mc.Mach.regs(), Mc.Img.cells(ds), first, k, pg, lim, i))),
-    N.le_trans(Pg.Program.need(p, i, n), Pg.Program.memory(m), N.D(16n, U32.to_nat(Wa.Wasm.min(lim, 65536))),
-      N.toLe(Pg.Program.need(p, i, n), Pg.Program.memory(m), big),
+    N.le_trans(Pg.Program.need(p, i, n), Pg.Program.memory32(m), N.D(16n, U32.to_nat(Wa.Wasm.min(lim, 65536))),
+      N.toLe(Pg.Program.need(p, i, n), Pg.Program.memory32(m), big),
       me.memory.le(m, lim, me.start.lim(Mc.Img.cells(ds), i, m, k, len, pg, lim, first, hs))))
 
 def Me.start.ok(p, ds, i, m, n, rd, big):
