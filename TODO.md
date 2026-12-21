@@ -46,12 +46,17 @@ stays whole, with its proofs, as the fallback of the new one.
        decoder's eager Nat counts (out of memory on `binary-leb128`); `elem`'s harness case of a skipped module
        that imports from another instance. Own test `tests/own/relaxed_trunc.wast` (the official one has no
        assertions).
-     - The model counts fuel left, not steps taken (owner's decision): `Wasm.call.plus` held one pending frame per
-       model step in the interpreter (10 GB at 6M steps). Checked (108 defs); being tested; not committed yet.
-   - **Interpreter speed** (branch `ops-words` in the local worktree `/home/user/bend-ops`, not pushed; to merge):
-     proven fast calls of Base's `Word` operations at any width (`58b54be`), and the model's fuel passed as a local
-     known to be Data (`c0e46dc`). f64 217 s to 11 s, i64 23 s to 1 s, `simd_f32x4_arith` 162 s to 13 s,
-     `call_indirect` 485 s. Its `WasmTests.lean` hunk is merged by hand.
+     - The model's call loop is a tail call (owner's decision): `Wasm.call.plus` held one pending frame per model
+       step in the interpreter (10 GB at 6M steps). It now counts steps in an accumulator, `Wasm.call.go(fuel, n,
+       ...)`; results and step counts are as before. (A first form gave the fuel left: results then held a unary
+       Nat of millions of steps, which the harness walks on every command; superseded.) Checked (108 defs); being
+       tested.
+   - **Interpreter speed, merged** into `claude/new-compiler` (`5b089ed`, `3d08a23`): proven fast calls of Base's
+     `Word` operations at any width, and the model's fuel passed as a local known to be Data. f64 217 s to 11 s,
+     i64 23 s to 1 s, `simd_f32x4_arith` 162 s to 13 s, `call_indirect` 485 s. `lake build` passes (only the three
+     standard axioms).
+   - **Harness:** model fuel 8M and Eval step cap 4e10 (for `return_call_ref`'s million tail calls), not committed
+     yet; being tested.
    - **In progress (agents), proofs in `src/Wasm/proofs/`:**
      - Decoding (D): `Old.decode.module(w) == Some{o}` gives `bind(Dc.decode.module(w), Down.module) == Some{o}`.
        `down.bend`, `facts.bend` and `leb.bend` check (114 defs); LEB128 is done. Left: names, types, limits,
@@ -62,11 +67,12 @@ stays whole, with its proofs, as the fallback of the new one.
        the one-step lemma (about 20 cases), the call loop by fuel, invoke, the Host run, instantiation, the glue
        with (D) and (V).
      - No disagreement between the models found so far.
-   - **Then:** merge `ops-words`; raise the harness fuel to 8M and its step cap to at least 2.5e10 for the five
-     `return_call_ref` assertions (a million tail calls each, about 5 minutes each); run all 244 scripts with bits
-     False and True; `src/Compiler/proof.bend` imports the proof of `simulation`; fresh verdict; regenerate
+   - **Then:** run all 244 scripts with bits False and True; `src/Compiler/proof.bend` imports the proof of `simulation`; fresh verdict; regenerate
      `Trusted.lean` and the fingerprints; milestones 1 to 5 (`agree.ts` and `differential.ts` updated if needed);
      one step 4 commit, rebased on main; the PR.
+   - **This session stops after step 4** (the owner's instruction): it ends with step 4's PR; steps 5 to 7 start in
+     a new session. Wasm tests are auto-approved; a law statement or a change of the interpreter's behaviour needs
+     the owner.
 5. **Planned.** Choose the runtime by measurement, on Bun (JavaScriptCore) and V8, on the compiler's own hot paths:
    a heap in linear memory (64-bit tagged words, nodes sized by their fields, reference counting with reuse in
    place) against a Wasm GC heap; term representation and calling convention (values as arguments, no copying of
