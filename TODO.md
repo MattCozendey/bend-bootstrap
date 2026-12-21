@@ -32,50 +32,41 @@ stays whole, with its proofs, as the fallback of the new one.
      52,000 `assert_return`), with the engine's choice bits all False, then all True.
    - Checks before the PR: fresh verdict, all milestones, `Trusted.lean` and statement fingerprints regenerated.
 
-   **Where step 4 is (2026-12-21).** Branch `claude/new-compiler`, pushed at `44087a2` (work in progress; the verdict
-   does not pass until the simulation is proven). The agents' proofs are pushed as they stood then; the agents keep
-   working in the session's own checkout, so pull again before working on `src/Wasm/proofs/`.
+   **Where step 4 is (2026-12-21).** Branch `claude/new-compiler`, pushed at `13e7443`.
    - **Done:**
-     - The new model (12,495 lines). The owner reviewed and approved it (README 4.1).
-     - README 3.1: "+ NaN + relaxed SIMD choice of the engine" (approved).
-     - Law statements: `m: Word(64n)` and `for +x` bits in `no_other_failure` and `enough_memory` (approved).
-     - `Program.memory(m: Word(64n))`; the old proofs use `Program.memory32(m: U32)`.
-     - `src/Wasm/spec.bend`: `Sim.pages`, `Sim.engine`, `Sim.outcome` and the claim `simulation`.
-     - `src/Compiler/proof.bend`: the four laws of the new model from the old proofs and `simulation` (20 defs
-       check; `sim.up` and `sim.down` check once `simulation` has its proof and the file imports it).
-     - Tests: every script run has 0 failures (bits False; relaxed SIMD and floats also bits True). Fixed: the
-       decoder's eager Nat counts (out of memory on `binary-leb128`); `elem`'s harness case of a skipped module
-       that imports from another instance. Own test `tests/own/relaxed_trunc.wast` (the official one has no
-       assertions).
-     - The model's call loop is a tail call (owner's decision): `Wasm.call.plus` held one pending frame per model
-       step in the interpreter (10 GB at 6M steps). It now counts steps in an accumulator, `Wasm.call.go(fuel, n,
-       ...)`; results and step counts are as before (`c6e984a`). (A first form gave the fuel left: results then held
-       a unary Nat of millions of steps, which the harness walks on every command; superseded.) Checked (108 defs);
-       13 of 15 scripts rerun with 0 failures, most now in seconds (i32 95 s to 1 s, f64 217 s to 12 s).
-   - **Interpreter speed, merged** into `claude/new-compiler` (`5b089ed`, `3d08a23`): proven fast calls of Base's
-     `Word` operations at any width, and the model's fuel passed as a local known to be Data. f64 217 s to 11 s,
-     i64 23 s to 1 s, `simd_f32x4_arith` 162 s to 13 s, `call_indirect` 485 s. `lake build` passes (only the three
-     standard axioms).
-   - **Harness:** Eval step cap 4e10 and model fuel 16M for `return_call_ref`'s million tail calls (8M left 4 of
-     them not done). 15 scripts: 4,033 passed, 0 failed; memory flat at 2.3 GB, where it grew to 10 GB.
-     `return_call_ref` is rerunning at 16M.
-   - **In progress (agents), proofs in `src/Wasm/proofs/`:**
-     - **Decoding (D), proven** (`decode_module.bend`, `decode`): `Old.decode.module(w) == Some{o}` gives
-       `bind(Dc.decode.module(w), Down.module) == Some{o}`. 412 defs in 9 files; Bend's full check passes.
-     - **Validation (V), proven** (`valid_sim.bend`, `valid_module`): `Down.module(n) == Some{o}` and old validity
-       give new validity. 219 defs in 3 files; Bend's full check passes.
-     - **Runtime, proven but for one lemma:** the one-step lemma, the call loop by fuel, invoke, the Host run,
-       instantiation, the link from `Down` to the relation, the page limits (13 files, about 6,900 lines, all
-       check). `simulation.dw` proves the claim's exact statement from one remaining lemma, `data.write.T`
-       (`run_inst.bend`): the new memory's write of the active data segment (64-bit addresses, an 80-bit room)
-       equals the old 32-bit `memory.init`. An agent is proving it; then the claim's fill is one line.
-     - No disagreement between the models found so far.
-   - **Then:** run all 244 scripts with bits False and True (the speedups make this a matter of minutes for most); `src/Compiler/proof.bend` imports the proof of `simulation`; fresh verdict; regenerate
-     `Trusted.lean` and the fingerprints; milestones 1 to 5 (`agree.ts` and `differential.ts` updated if needed);
-     one step 4 commit, rebased on main; the PR.
+     - The new model (12,495 lines), reviewed and approved by the owner (README 4.1). README 3.1: "+ NaN + relaxed
+       SIMD choice of the engine" (approved). Law statements: `m: Word(64n)` and `for +x` bits in `no_other_failure`
+       and `enough_memory` (approved). `Program.memory(m: Word(64n))`; the old proofs use `Program.memory32(m: U32)`.
+     - **The simulation claim is proven** (`src/Wasm/spec.bend`, proof in `src/Wasm/proofs/`): decoding, validation
+       and running, with the data segment write for segments of at most 2^32 - 1 bytes (as every decoded one is).
+       `src/Compiler/proof.bend` imports it: the four laws hold of the new model. `remaining.sh`: 0 holes, 0 unfilled
+       laws. No disagreement between the models.
+     - Two interpreter changes after the owner's review, both with `Wasm.run`'s outcomes unchanged: the call loop
+       counts steps in an accumulator (approved; it held one frame per step, 10 GB at 6M steps); a refused call
+       gives the store at it (`Call.out_of_stack{s, cs}`, `Invoked.out_of_stack{inst}`; made without asking, flagged
+       in the PR) so the harness goes on after `assert_exhaustion`.
+     - Interpreter speed (merged): proven fast calls of `Word` operations at any width, and the model's fuel as a
+       local known to be Data. f64 217 s to 12 s, i32 95 s to 1 s.
+     - Tests: all 244 official scripts plus `own/relaxed_trunc.wast`, bits all False: 57,143 passed, all True:
+       57,152 passed; 0 failed, 0 not done; unsupported only imports (3,303) and Wasm GC (59). Harness: model fuel
+       16M (`return_call_ref`'s million tail calls), `JOBS` threads ordered by an earlier report (`PRIOR`);
+       milestone 3 runs on 3 threads (about 30 minutes instead of 84).
+   - **In progress:**
+     - The verdict: lowering the whole book now needs about 10-12 GB, so it runs alone. Its first run found 31 defs
+       out of the kernel's scope: rewrites in the decoding proofs (`decode_parts`, `decode_instrs`, `decode_code`,
+       `decode_module`) whose evidence has no type the kernel can infer, and one template argument
+       (`tok.block~hk~`); the rest only depend on them. `bendcheck` accepts them; only `bend -o` refuses. An agent
+       gives that evidence a type; no statement changes. Lesson: check new proofs by lowering them too.
+     - Milestone 5 (`differential.ts`) is running.
+     - A read-only review for the sweep (model, harness, interpreter; not proofs, AGENTS 2.3.2); its findings are
+       applied after the decoding fix.
+     - The PR description is drafted.
+   - **Then:** the verdict, alone; `Trusted.lean` and the fingerprints; milestones 1 to 5; the sweep; one step 4
+     commit rebased on main; the PR; this file updated with its link.
    - **This session stops after step 4** (the owner's instruction): it ends with step 4's PR; steps 5 to 7 start in
      a new session. Wasm tests are auto-approved; a law statement or a change of the interpreter's behaviour needs
      the owner.
+
 5. **Planned.** Choose the runtime by measurement, on Bun (JavaScriptCore) and V8, on the compiler's own hot paths:
    a heap in linear memory (64-bit tagged words, nodes sized by their fields, reference counting with reuse in
    place) against a Wasm GC heap; term representation and calling convention (values as arguments, no copying of
