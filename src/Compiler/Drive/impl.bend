@@ -3892,6 +3892,29 @@ def Push.codes(ps: List<&2, Push>, +cx: Ctx, c: Fl.Code, w: World) -> Coded:
     case Con{Push{h, as}, rest}:
       Placed.then(World.place(w, h), cx, g => w2 => Push.codes(rest, cx, Fl.Code.push{g, as, c}, w2))
 
+# a jump to the block of the template t gives it as many values as it takes
+def Tpl.takes(t: Tpl, as: List<&2, Fl.Atom>) -> Bool:
+  match t:
+    case Tpl{Fl.Way.run{}, _, t2, _}:
+      Nat.is_eq(List.length(&2, Fl.Atom, as), Tab.vals(t2))
+    case _:
+      False{}
+
+# the same for a call of the def that i is known of
+def Info.takes(i: Maybe<&2, Fc.Info>, as: List<&2, Fl.Atom>) -> Bool:
+  match i:
+    case Some{Fc.Info{ds, _, _, _}}:
+      Nat.is_eq(List.length(&2, Fl.Atom, as), List.length(&2, Bool, ds))
+    case None{}:
+      False{}
+
+def Coded.if(ok: Bool, w: World, next: World -> Coded) -> Coded:
+  match ok:
+    case True{}:
+      next(w)
+    case False{}:
+      Coded{None{}, w}
+
 # the end e, after the frames ps
 def End.code(e: End, ps: List<&2, Push>, +cx: Ctx, w: World) -> Coded:
   match e:
@@ -3903,10 +3926,10 @@ def End.code(e: End, ps: List<&2, Push>, +cx: Ctx, w: World) -> Coded:
       Push.codes(ps, cx, Fl.Code.app{d, f, x}, w)
     case End.min{a, b}:
       Push.codes(ps, cx, Fl.Code.min{a, b}, w)
-    case End.call{k, as}:
-      Push.codes(ps, cx, Fl.Code.jump{Nt.Fn.call(k), as}, w)
-    case End.goto{h, as}:
-      Placed.then(World.place(w, h), cx, g => w2 => Push.codes(ps, cx, Fl.Code.jump{g, as}, w2))
+    case End.call{+k, +as}:
+      Coded.if(Info.takes(Ctx.info(cx, k), as), w, w1 => Push.codes(ps, cx, Fl.Code.jump{Nt.Fn.call(k), as}, w1))
+    case End.goto{+h, +as}:
+      Coded.if(Tpl.takes(h, as), w, w1 => Placed.then(World.place(w1, h), cx, g => w2 => Push.codes(ps, cx, Fl.Code.jump{g, as}, w2)))
     case End.box{h, as}:
       Placed.then(World.place(w, h), cx, g => w2 => Push.codes(ps, cx, Fl.Code.push{g, as, Fl.Code.ret{Fl.Atom.imm{Fl.Val.rfl{}}}}, w2))
     case End.stuck{}:

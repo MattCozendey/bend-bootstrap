@@ -320,10 +320,19 @@ def go.env(a: Dr.AbsSyms, +t: Dr.Tab, +w: Fl.Way, +c: Cd.Code, +fs: List<&2, Dr.
           q2 => o => F.frs.ok(fs, t, Dr.Mark.some{}, b, x, env, r, T.Way.is_first(w), tk, q2, held(b, x, env), gs, hs, hf, o)),
         l => G.frs.grew(fs, t, Dr.Mark.some{}, b, Lo(T.Way.is_first(w)), Hi(T.Way.is_first(w), Dr.Abs.count(b)), l), l0, F.frs.words(fs, R.Cx.defs(x), r, gs, hs, hf))
 
+# the words of the values that K held, by those of the list that they make
+def env.size(+t: Dr.Tab, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), h: R.TabOk(t, x, env, r), +e0: List<&2, Dr.Sym>, +ys: Cd.Val, h0: R.Is(D.Syms.den(R.Cx.defs(x), r, e0), ys)) -> W.Le(Wi.size(Dr.Env.atoms(t, e0), R.Cx.env(x), env), W.cost(ys)):
+  W.le.to(Wi.size(Dr.Env.atoms(t, e0), R.Cx.env(x), env), Nat.add(W.cost(ys), 0n), W.cost(ys),
+    atoms.size(Dr.Abs.syms(Dr.Abs.fuel(), t, False{}, e0, Dr.Abs.start()), x, env, r, False{}, Some{Nil{}}, ys, Nat.add(W.cost(ys), 0n),
+      S.syms.ok(Dr.Abs.fuel(), t, False{}, e0, Dr.Abs.start(), x, env, r, False{}, h, Some{Nil{}}, 0n, ys, h0, M.start.none(x, env, r))), W.add.zero(W.cost(ys)))
+
+# n: how deep the visit may go. The number itself is large, so the proof is about any one
+def go.any(+n: Nat, +t: Dr.Tab, +w: Fl.Way, +c: Cd.Code, +e: List<&2, Dr.Sym>, +fs: List<&2, Dr.Fr>, +sl: Bool, +e0: List<&2, Dr.Sym>, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +tk: R.TabOk(t, x, env, r), +gs: List<&2, Cd.Frame>, +hs: List<&2, Cd.Frame>, +xs: Cd.Val, +ys: Cd.Val,
+  he: R.Is(D.Syms.den(R.Cx.defs(x), r, e), xs), +hf: L.FramesAre(D.Frs.den(R.Cx.defs(x), r, fs, gs), hs), l0: W.Le(Wi.size(Dr.Env.atoms(t, e0), R.Cx.env(x), env), W.cost(ys))) ->
+  T.Made.jumps(T.Made.kept(Dr.Go.made.env(Dr.Abs.syms(n, t, False{}, e, T.Way.abs(w)), t, w, c, fs, sl), t, e0), T.Way.is_first(w), x, env, r, gs, Cd.Step.next{Cd.State{c, xs, hs}}, R.Gives(ys, hs)):
+  go.env(Dr.Abs.syms(n, t, False{}, e, T.Way.abs(w)), t, w, c, fs, sl, e0, x, env, r, tk, Some{Nil{}}, Nat.add(W.cost(xs), 0n), gs, hs, xs, ys,
+    S.syms.ok(n, t, False{}, e, T.Way.abs(w), x, env, r, T.Way.is_first(w), tk, Some{Nil{}}, 0n, xs, he, start.way(w, x, env, r)), hf, l0)
+
 def T.go.ok(t, x, env, r, h, w, c, e, xs, he, sl, fs, gs, hs, hf, e0, ys, h0):
   +tk = {h : R.TabOk(t, x, env, r)}
-  go.env(Dr.Abs.syms(Dr.Abs.fuel(), t, False{}, e, T.Way.abs(w)), t, w, c, fs, sl, e0, x, env, r, tk, Some{Nil{}}, Nat.add(W.cost(xs), 0n), gs, hs, xs, ys,
-    S.syms.ok(Dr.Abs.fuel(), t, False{}, e, T.Way.abs(w), x, env, r, T.Way.is_first(w), tk, Some{Nil{}}, 0n, xs, he, start.way(w, x, env, r)), hf,
-    W.le.to(Wi.size(Dr.Env.atoms(t, e0), R.Cx.env(x), env), Nat.add(W.cost(ys), 0n), W.cost(ys),
-      atoms.size(Dr.Abs.syms(Dr.Abs.fuel(), t, False{}, e0, Dr.Abs.start()), x, env, r, False{}, Some{Nil{}}, ys, Nat.add(W.cost(ys), 0n),
-        S.syms.ok(Dr.Abs.fuel(), t, False{}, e0, Dr.Abs.start(), x, env, r, False{}, tk, Some{Nil{}}, 0n, ys, h0, M.start.none(x, env, r))), W.add.zero(W.cost(ys))))
+  go.any(Dr.Abs.fuel(), t, w, c, e, fs, sl, e0, x, env, r, tk, gs, hs, xs, ys, he, hf, env.size(t, x, env, r, tk, e0, ys, h0))

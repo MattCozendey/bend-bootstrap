@@ -94,8 +94,13 @@ def fun.made(a: Dr.AbsSyms, +d: Bool, +f: Cd.Code, +x: R.Cx, -env: Fl.Val, -r: D
     case Dr.AbsSyms{_, Dr.Abs{_, _, _, Some{_}, False{}}}:
       Unit{}
 
+# n: how deep the visit may go. The number itself is large, so the proof is about any one
+def fun.any(+n: Nat, +t: Dr.Tab, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), h: R.TabOk(t, x, env, r), +d: Bool, +f: Cd.Code, +vs: List<&2, Dr.Sym>, +xs: Cd.Val, e: R.Is(D.Syms.den(R.Cx.defs(x), r, vs), xs)) ->
+  T.Made.closes(Dr.Fun.made(Dr.Abs.syms(n, t, True{}, vs, Dr.Abs.hole()), d, f), x, env, r, Cd.Val.fun{d, f, xs}):
+  fun.made(Dr.Abs.syms(n, t, True{}, vs, Dr.Abs.hole()), d, f, x, env, r, Some{Nil{}}, xs, S.syms.ok(n, t, True{}, vs, Dr.Abs.hole(), x, env, r, True{}, h, Some{Nil{}}, 0n, xs, e, start.hole(x, env, r)))
+
 def T.fun.tpl(t, x, env, r, h, d, f, vs, xs, e):
-  fun.made(Dr.Abs.syms(Dr.Abs.fuel(), t, True{}, vs, Dr.Abs.hole()), d, f, x, env, r, Some{Nil{}}, xs, S.syms.ok(Dr.Abs.fuel(), t, True{}, vs, Dr.Abs.hole(), x, env, r, True{}, h, Some{Nil{}}, 0n, xs, e, start.hole(x, env, r)))
+  fun.any(Dr.Abs.fuel(), t, x, env, r, h, d, f, vs, xs, e)
 
 def bool.same(d: Bool) -> R.True(Nt.Bool.is_eq(d, d)):
   match d:
@@ -124,9 +129,13 @@ def pap.made(a: Dr.AbsSyms, +k: List<&2, Word(8n)>, +d: Bool, +x: R.Cx, -env: Fl
     case Dr.AbsSyms{Con{_, Con{_, _}}, _}:
       Unit{}
 
-def T.pap.tpl(t, x, env, r, h, k, d, p, xs, e):
-  pap.made(Dr.Abs.syms(Dr.Abs.fuel(), t, True{}, [p], Dr.Abs.hole()), k, d, x, env, r, Some{Nil{}}, xs, S.syms.ok(Dr.Abs.fuel(), t, True{}, [p], Dr.Abs.hole(), x, env, r, True{}, h, Some{Nil{}}, 0n, Cd.Val.con{xs, Cd.Val.nil{}},
+def pap.any(+n: Nat, +t: Dr.Tab, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), h: R.TabOk(t, x, env, r), +k: List<&2, Word(8n)>, +d: Bool, +p: Dr.Sym, +xs: Cd.Val, e: R.Is(D.Sym.den(R.Cx.defs(x), r, p), xs)) ->
+  T.Made.closes(Dr.Pap.made(Dr.Abs.syms(n, t, True{}, [p], Dr.Abs.hole()), k, d), x, env, r, Cd.Val.pap{k, d, xs}):
+  pap.made(Dr.Abs.syms(n, t, True{}, [p], Dr.Abs.hole()), k, d, x, env, r, Some{Nil{}}, xs, S.syms.ok(n, t, True{}, [p], Dr.Abs.hole(), x, env, r, True{}, h, Some{Nil{}}, 0n, Cd.Val.con{xs, Cd.Val.nil{}},
     Vk.con.mk(D.Sym.den(R.Cx.defs(x), r, p), Some{Cd.Val.nil{}}, xs, Cd.Val.nil{}, e, {==}), start.hole(x, env, r)))
+
+def T.pap.tpl(t, x, env, r, h, k, d, p, xs, e):
+  pap.any(Dr.Abs.fuel(), t, x, env, r, h, k, d, p, xs, e)
 
 def exp.made(a: Dr.AbsSyms, +f: Cd.Code, +x: R.Cx, -env: Fl.Val, -r: D.Rho(), -q: Maybe<&2, D.Rho()>, +xs: Cd.Val, h: A.SymsOut(a, x, env, r, False{}, q, xs, Nat.add(W.cost(xs), 0n))) -> T.Made.closes(Dr.Exp.made(a, f), x, env, r, Cd.Val.exp{f, xs}):
   match a:
@@ -142,8 +151,12 @@ def exp.made(a: Dr.AbsSyms, +f: Cd.Code, +x: R.Cx, -env: Fl.Val, -r: D.Rho(), -q
     case Dr.AbsSyms{_, Dr.Abs{_, _, _, Some{_}, False{}}}:
       Unit{}
 
+def exp.any(+n: Nat, +t: Dr.Tab, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), h: R.TabOk(t, x, env, r), +f: Cd.Code, +vs: List<&2, Dr.Sym>, +xs: Cd.Val, e: R.Is(D.Syms.den(R.Cx.defs(x), r, vs), xs)) ->
+  T.Made.closes(Dr.Exp.made(Dr.Abs.syms(n, t, True{}, vs, Dr.Abs.start()), f), x, env, r, Cd.Val.exp{f, xs}):
+  exp.made(Dr.Abs.syms(n, t, True{}, vs, Dr.Abs.start()), f, x, env, r, Some{Nil{}}, xs, S.syms.ok(n, t, True{}, vs, Dr.Abs.start(), x, env, r, False{}, h, Some{Nil{}}, 0n, xs, e, start.none(x, env, r)))
+
 def T.exp.tpl(t, x, env, r, h, f, vs, xs, e):
-  exp.made(Dr.Abs.syms(Dr.Abs.fuel(), t, True{}, vs, Dr.Abs.start()), f, x, env, r, Some{Nil{}}, xs, S.syms.ok(Dr.Abs.fuel(), t, True{}, vs, Dr.Abs.start(), x, env, r, False{}, h, Some{Nil{}}, 0n, xs, e, start.none(x, env, r)))
+  exp.any(Dr.Abs.fuel(), t, x, env, r, h, f, vs, xs, e)
 
 # Frames
 # ------
