@@ -12,6 +12,11 @@ import ../../../Eval/impl.bend as El
 def P2(-A: Data, -B: Data) -> Data:
   Sigma<&2, &2, A, _ => B>
 
+# the use of a pair that is computed
+def both(-A: Data, -B: Data, -G: Type, p: P2(A, B), f: @+a: A -> @+b: B -> G) -> G:
+  (+a, +b) = p
+  f(a, b)
+
 # Booleans
 # --------
 

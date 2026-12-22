@@ -187,10 +187,14 @@ type Arith is Data:
   Arith.word{d: Does}
   Arith.nat{}
 
-# k: the def that the blocks belong to; what is known of the other defs: what
-# their calls look like, the small ones, and the ones that are arithmetic
+# what is known of the defs: what their calls look like, the small ones, and
+# the ones that are arithmetic
 type Ctx is Data:
-  Ctx{k: List<&2, Word(8n)>, fs: Nm.Trie<Fc.Face>, bs: Nm.Trie<Body>, ps: Nm.Trie<Pm.Prim>}
+  # o: what the blocks are named after
+  Ctx{o: Fa.Home, fs: Nm.Trie<Fc.Face>, bs: Nm.Trie<Body>, ps: Nm.Trie<Pm.Prim>}
+
+def Ctx.of(fs: Nm.Trie<Fc.Face>, bs: Nm.Trie<Body>, ps: Nm.Trie<Pm.Prim>) -> Ctx:
+  Ctx{Fa.Home.rt{0n}, fs, bs, ps}
 
 # Acts
 # ----
@@ -1642,8 +1646,8 @@ def Pushed.act(r: Pushed, s: St) -> Acted:
 
 def Ctx.fn(cx: Ctx, u: Nat) -> Nt.Fn:
   match cx:
-    case Ctx{k, _, _, _}:
-      Nt.Fn.def{k, u}
+    case Ctx{o, _, _, _}:
+      Fa.Home.fn(o, u)
 
 def Placed.push(r: Placed, cx: Ctx, next: Nt.Fn -> World -> Pushed) -> Pushed:
   match r:
@@ -2909,7 +2913,7 @@ def Ctx.body(cx: Ctx, k: List<&2, Word(8n)>) -> Maybe<&2, Body>:
 # t: the live arguments are unevaluated
 def Call.known(cx: Ctx, t: Bool, f: Sym, p: Sym) -> Maybe<&2, Known>:
   match t f:
-    case False{} Sym.imm{Fl.Val.fun{Nt.Fn.def{+k, 0n}, _}}:
+    case False{} Sym.imm{Fl.Val.fun{Nt.Fn.val{+k, 0n}, _}}:
       Known.of(Ctx.args(cx, k), k, p)
     case _ _:
       None{}
@@ -2927,7 +2931,7 @@ def Mode.stays(o: Mode) -> Bool:
 
 # leave the call of the def k
 def St.leave(cx: Ctx, +s: St, +t: Bool, k: List<&2, Word(8n)>, xs: List<&2, Sym>, rest: Sym, w: World) -> Acted:
-  St.tail(cx, s, St.rest(s, rest, t), w, xs, as => Fl.Code.jump{Nt.Fn.def{k, 1n}, as})
+  St.tail(cx, s, St.rest(s, rest, t), w, xs, as => Fl.Code.jump{Nt.Fn.def{k, 0n}, as})
 
 def Def.is_fun(d: Cd.Def) -> Maybe<&2, Cd.Code>:
   match d:
@@ -3044,7 +3048,7 @@ def Call.one.of(ds: List<&2, Bool>, d: Bool, k: List<&2, Word(8n)>) -> Maybe<&2,
 # the def that f is, when it takes just one argument, dead or not (d)
 def Call.one(cx: Ctx, d: Bool, f: Sym) -> Maybe<&2, List<&2, Word(8n)>>:
   match f:
-    case Sym.imm{Fl.Val.fun{Nt.Fn.def{+k, 0n}, _}}:
+    case Sym.imm{Fl.Val.fun{Nt.Fn.val{+k, 0n}, _}}:
       Call.one.of(Ctx.args(cx, k), d, k)
     case _:
       None{}
@@ -3797,12 +3801,10 @@ def Rounds.run(n: Nat, +cx: Ctx, b: Blocks) -> Blocks:
     case _ b0:
       b0
 
-# Defs
-# ----
+# Calls of a def
+# --------------
 #
-# The blocks 0 and 1 of a def are what its callers know (Flat). A function of n
-# arguments has the blocks 2 to n too: the block i takes the argument i, and
-# gives the closure of the next block; the last one calls the block 1.
+# The first block takes all the arguments that a call gives.
 
 # the arguments ss, dead or not (ds), as the list that a call gives
 def Args.zip(ds: List<&2, Bool>, ss: List<&2, Sym>) -> Sym:
@@ -3820,40 +3822,6 @@ def Walk.state(c: Cd.Code, ds: List<&2, Bool>, ss: List<&2, Sym>, i: Nat, en: En
       St{c, [Sym.nil(), x], Rest.frames(p, False{}, Nil{}), Tab.news(i, Tab{Nil{}, 0n, 0n}, Sort.any{}, None{}), Mode.new(Sym.is_con(p), False{}, en)}
     case _ _:
       St{Cd.Code.stuck{}, Nil{}, Nil{}, Tab{Nil{}, 0n, 0n}, Mode.new(False{}, False{}, en)}
-
-# the first i arguments in the block that takes the last one of them
-def Pap.syms(i: Nat) -> List<&2, Sym>:
-  match i:
-    case 0n:
-      Nil{}
-    case 1n+p:
-      Syms.snoc(Sym.nams(p, 1n), Sym.nam{0n})
-
-def Pap.atoms(i: Nat) -> List<&2, Fl.Atom>:
-  match i:
-    case 0n:
-      Nil{}
-    case 1n+p:
-      List.append(&2, Fl.Atom, Levels.of(p, 1n), [Fl.Atom.loc{0n}])
-
-# the number of the block that takes the argument i
-def Pap.num(i: Nat) -> Nat:
-  match i:
-    case 1n:
-      0n
-    case i0:
-      i0
-
-# the blocks for the arguments ds, from the argument i on; all: all arguments
-def Paps.run(ds: List<&2, Bool>, +i: Nat, +all: List<&2, Bool>, +c: Cd.Code, +cx: Ctx, bs: List<&2, Fl.Block>, w: World) -> Blocks:
-  match ds:
-    case Con{d, Con{+e, +rest}}:
-      Tpl.run(Tpl{Fl.Way.fun{d}, Walk.state(c, all, Pap.syms(i), i, End.pap{1n+i, e, Pap.atoms(i)})}, cx, Ctx.fn(cx, Pap.num(i)), bs, w,
-        bs2 => w2 => Paps.run(Con{e, rest}, 1n+i, all, c, cx, bs2, w2))
-    case Con{d, Nil{}}:
-      Blocks{Some{Con{Fl.Block{Ctx.fn(cx, Pap.num(i)), Fl.Way.fun{d}, i, Fl.Code.jump{Ctx.fn(cx, 1n), Pap.atoms(i)}}, bs}}, w}
-    case Nil{}:
-      Blocks{Some{bs}, w}
 
 # the codes that test whether the values from i on are of the kinds ts: c when
 # they are, else no
@@ -3900,71 +3868,85 @@ def Does.code(d: Does, +n: Nat) -> Fl.Code:
     case d0:
       Fl.Code.op{Does.op(d0, Fl.Atom.loc{0n}, Last.atom(n)), Fl.Code.ret{Fl.Atom.loc{n}}}
 
-# the block 1 of a def that is the arithmetic d on numbers of the kinds ts; r:
-# the block of its own code
-def Arith.worker(r: Placed, ts: List<&2, Nt.Num>, d: Does, +cx: Ctx, +n: Nat, bs: List<&2, Fl.Block>, next: List<&2, Fl.Block> -> World -> Blocks) -> Blocks:
+# the first block of a def that is the arithmetic d on numbers of the kinds ts;
+# r: the block of its own code
+def Arith.worker(r: Placed, ts: List<&2, Nt.Num>, d: Does, +cx: Ctx, +n: Nat) -> Blocks:
   match r:
     case Placed{u, w}:
-      next(Con{Fl.Block{Ctx.fn(cx, 1n), Fl.Way.run{}, n, Guards.code(ts, 0n, Plain.jump(cx, u, n), Does.code(d, n))}, bs}, w)
+      Blocks{Some{[Fl.Block{Ctx.fn(cx, 0n), Fl.Way.run{}, n, Guards.code(ts, 0n, Plain.jump(cx, u, n), Does.code(d, n))}]}, w}
 
-def Worker.run(a: Maybe<&2, Arith>, +t: Tpl, +cx: Ctx, bs: List<&2, Fl.Block>, w: World, next: List<&2, Fl.Block> -> World -> Blocks) -> Blocks:
+# the first block of a def, whose template is t
+def Tpl.first(t: Tpl, +cx: Ctx, w: World) -> Blocks:
+  Tpl.run(t, cx, Ctx.fn(cx, 0n), Nil{}, w, bs => w2 => Blocks{Some{bs}, w2})
+
+def Worker.run(a: Maybe<&2, Arith>, +t: Tpl, +cx: Ctx, w: World) -> Blocks:
   match a:
     case Some{Arith{ts, d}}:
-      Arith.worker(World.place(w, t), ts, d, cx, Tpl.count(t), bs, next)
+      Arith.worker(World.place(w, t), ts, d, cx, Tpl.count(t))
     # how many bits a Word has, only a call can say
     case _:
-      Tpl.run(t, cx, Ctx.fn(cx, 1n), bs, w, next)
-
-def Ctx.own(cx: Ctx) -> List<&2, Word(8n)>:
-  match cx:
-    case Ctx{k, _, _, _}:
-      k
-
-# the block 1 after the block 0
-def Blocks.worker(b: Blocks, +cx: Ctx, +c: Cd.Code, +ds: List<&2, Bool>, next: List<&2, Fl.Block> -> World -> Blocks) -> Blocks:
-  match b:
-    case Blocks{Some{bs}, w}:
-      +n = List.length(&2, Bool, ds)
-      Worker.run(Ctx.arith(cx, Ctx.own(cx)), Tpl{Fl.Way.run{}, Walk.state(c, ds, Sym.nams(n, 0n), n, End.ret{})}, cx, bs, w, next)
-    case b0:
-      b0
-
-# the block of the first argument
-def Pap.first(ds: List<&2, Bool>, +cx: Ctx, +c: Cd.Code, w: World) -> Blocks:
-  match ds:
-    case Con{+d, Con{+e, rest}}:
-      Tpl.run(Tpl{Fl.Way.fun{d}, Walk.state(c, Con{d, Con{e, rest}}, Pap.syms(1n), 1n, End.pap{2n, e, Pap.atoms(1n)})}, cx, Ctx.fn(cx, 0n), Nil{}, w,
-        bs => w2 => Blocks{Some{bs}, w2})
-    case Con{d, Nil{}}:
-      Blocks{Some{[Fl.Block{Ctx.fn(cx, 0n), Fl.Way.fun{d}, 1n, Fl.Code.jump{Ctx.fn(cx, 1n), Pap.atoms(1n)}}]}, w}
-    case Nil{}:
-      Blocks{None{}, w}
-
-def Bools.tail(ds: List<&2, Bool>) -> List<&2, Bool>:
-  match ds:
-    case Con{_, rest}:
-      rest
-    case Nil{}:
-      Nil{}
+      Tpl.first(t, cx, w)
 
 def Def.world(u: Nat, or: Oracle, z: Nat) -> World:
   World{u, Memos.none{}, Nil{}, or, Nil{}, z, Plain.none{}}
 
-# the blocks of the def d, which its callers give the arguments ds. z: how many
-# acts it may take
-def Def.blocks(d: Cd.Def, +cx: Ctx, +ds: List<&2, Bool>, or: Oracle, z: Nat) -> Blocks:
+# the blocks for the calls of the def d, which give it the arguments ds. z: how
+# many acts they may take
+def Def.calls(d: Cd.Def, +cx: Ctx, +ds: List<&2, Bool>, or: Oracle, z: Nat) -> Blocks:
   match d:
-    case Cd.Def.fun{_, _, _, +c}:
-      Rounds.run(Drive.depth(), cx,
-        Blocks.worker(Pap.first(ds, cx, c, Def.world(1n+List.length(&2, Bool, ds), or, z)), cx, c, ds,
-          bs => w => Paps.run(Bools.tail(ds), 2n, ds, c, cx, bs, w)))
+    case Cd.Def.fun{k, _, _, c}:
+      +n = List.length(&2, Bool, ds)
+      Rounds.run(Drive.depth(), cx, Worker.run(Ctx.arith(cx, k), Tpl{Fl.Way.run{}, Walk.state(c, ds, Sym.nams(n, 0n), n, End.ret{})}, cx, Def.world(1n, or, z)))
     case Cd.Def.run{_, _, c}:
-      Rounds.run(Drive.depth(), cx,
-        Tpl.run(Tpl{Fl.Way.run{}, St{c, [Sym.nil()], Nil{}, Tab{Nil{}, 0n, 0n}, Mode.plain(False{})}}, cx, Ctx.fn(cx, 0n), Nil{}, Def.world(1n, or, z),
-          bs => w => Blocks{Some{bs}, w}))
+      Rounds.run(Drive.depth(), cx, Tpl.first(Tpl{Fl.Way.run{}, St{c, [Sym.nil()], Nil{}, Tab{Nil{}, 0n, 0n}, Mode.plain(False{})}}, cx, Def.world(1n, or, z)))
 
-# what became of a def: its blocks, and the choices that led to them, in their
-# order; None{}: the optimizer gave up, and they are the blocks of Flat
+# The value of a def
+# ------------------
+#
+# A function of n arguments is a chain of n functions: the block i - 1 takes the
+# argument i, and gives the closure of the next one; the last one makes the call.
+
+# the first i arguments in the block that takes the last one of them
+def Pap.syms(i: Nat) -> List<&2, Sym>:
+  match i:
+    case 0n:
+      Nil{}
+    case 1n+p:
+      Syms.snoc(Sym.nams(p, 1n), Sym.nam{0n})
+
+def Pap.atoms(i: Nat) -> List<&2, Fl.Atom>:
+  match i:
+    case 0n:
+      Nil{}
+    case 1n+p:
+      List.append(&2, Fl.Atom, Levels.of(p, 1n), [Fl.Atom.loc{0n}])
+
+# the blocks for the arguments ds of the def k, after the first i ones; all: all
+# arguments
+def Paps.run(ds: List<&2, Bool>, +i: Nat, +k: List<&2, Word(8n)>, +all: List<&2, Bool>, +c: Cd.Code, +cx: Ctx, bs: List<&2, Fl.Block>, w: World) -> Blocks:
+  match ds:
+    case Con{d, Con{+e, +rest}}:
+      Tpl.run(Tpl{Fl.Way.fun{d}, Walk.state(c, all, Pap.syms(1n+i), 1n+i, End.pap{1n+i, e, Pap.atoms(1n+i)})}, cx, Ctx.fn(cx, i), bs, w,
+        bs2 => w2 => Paps.run(Con{e, rest}, 1n+i, k, all, c, cx, bs2, w2))
+    case Con{d, Nil{}}:
+      Blocks{Some{Con{Fl.Block{Ctx.fn(cx, i), Fl.Way.fun{d}, 1n+i, Fl.Code.jump{Nt.Fn.def{k, 0n}, Pap.atoms(1n+i)}}, bs}}, w}
+    case Nil{}:
+      Blocks{None{}, w}
+
+# the blocks for the value of the def d, a function of the arguments ds
+def Def.values(d: Cd.Def, +cx: Ctx, +ds: List<&2, Bool>, or: Oracle, z: Nat) -> Blocks:
+  match d:
+    case Cd.Def.fun{k, _, _, c}:
+      Rounds.run(Drive.depth(), cx, Paps.run(ds, 0n, k, ds, c, cx, Nil{}, Def.world(List.length(&2, Bool, ds), or, z)))
+    case Cd.Def.run{_, _, _}:
+      Blocks{None{}, Def.world(0n, or, z)}
+
+# Results
+# -------
+
+# the blocks for the calls or the value of a def, and the choices that led to
+# them, in their order; None{}: the optimizer gave up, and they are the blocks of
+# Flat
 type Opt is Data:
   Opt{bs: List<&2, Fl.Block>, lg: Maybe<&2, List<&2, Choice>>}
 
@@ -3997,14 +3979,40 @@ def Growth.of(+z: Nat) -> Nat:
 def Acts.of(+z: Nat) -> Nat:
   Nat.add(U32.to_nat(20000), Nat.mul(U32.to_nat(200), z))
 
-# the best blocks of the def d that n defs in place of their calls allow
-def Def.opt(n: Nat, +cx: Ctx, +ds: List<&2, Bool>, +d: Cd.Def) -> Opt:
+def Ctx.home(cx: Ctx, o: Fa.Home) -> Ctx:
+  match cx:
+    case Ctx{_, fs, bs, ps}:
+      Ctx{o, fs, bs, ps}
+
+def Def.name(d: Cd.Def) -> List<&2, Word(8n)>:
+  match d:
+    case Cd.Def.fun{k, _, _, _}:
+      k
+    case Cd.Def.run{k, _, _}:
+      k
+
+# the oracle of a def of the size z, for n defs in place of their calls
+def Oracle.of(n: Nat, z: Nat) -> Oracle:
+  Oracle.fuel{n, Growth.of(z)}
+
+# the best blocks for the calls of the def d, which give it the arguments ds,
+# that n defs in place of calls allow
+def Def.call(n: Nat, cx: Ctx, +ds: List<&2, Bool>, +d: Cd.Def) -> Opt:
   match n:
     case 0n:
-      Opt{Fa.Def.flat(ds, d), None{}}
+      Opt{Fa.Def.call(ds, d), None{}}
     case 1n+p:
       +z = Def.size(d)
-      Blocks.opt(Def.blocks(d, cx, ds, Oracle.fuel{1n+p, Growth.of(z)}, Acts.of(z)), u => Fa.Def.flat(ds, d))
+      Blocks.opt(Def.calls(d, Ctx.home(cx, Fa.Home.def{Def.name(d)}), ds, Oracle.of(1n+p, z), Acts.of(z)), u => Fa.Def.call(ds, d))
+
+# the same for the value of the def d, a function
+def Def.value(n: Nat, cx: Ctx, +ds: List<&2, Bool>, +d: Cd.Def) -> Opt:
+  match n:
+    case 0n:
+      Opt{Fa.Def.value(d), None{}}
+    case 1n+p:
+      +z = Def.size(d)
+      Blocks.opt(Def.values(d, Ctx.home(cx, Fa.Home.val{Def.name(d)}), ds, Oracle.of(1n+p, z), Acts.of(z)), u => Fa.Def.value(d))
 
 # Small bodies
 # ------------

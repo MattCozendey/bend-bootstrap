@@ -17,6 +17,7 @@ import ../Flow/impl.bend as Fl
 # what the blocks of a def, or of the start of a program, are named after
 type Home is Data:
   Home.def{k: List<&2, Word(8n)>}
+  Home.val{k: List<&2, Word(8n)>}
   # the functions of the runtime from the number u on
   Home.rt{u: Nat}
 
@@ -37,12 +38,14 @@ def Home.fn(o: Home, u: Nat) -> Nt.Fn:
   match o:
     case Home.def{k}:
       Nt.Fn.def{k, u}
+    case Home.val{k}:
+      Nt.Fn.val{k, u}
     case Home.rt{n}:
       Nt.Fn.rt{Nat.add(u, n)}
 
 # the function k
 def Val.glo(k: List<&2, Word(8n)>) -> Fl.Val:
-  Fl.Val.fun{Nt.Fn.def{k, 0n}, Fl.Val.nil{}}
+  Fl.Val.fun{Nt.Fn.val{k, 0n}, Fl.Val.nil{}}
 
 # Environments
 # ------------
@@ -231,9 +234,8 @@ def Code.flat(c: Cd.Code, +o: Home, +env: List<&2, Fl.Atom>, +n: Nat, bs: List<&
 # Defs
 # ----
 #
-# The block 0 of a def that is a function is the function, and the block 1 takes
-# all the arguments that a call gives it. The block 0 of any other def is its
-# code.
+# A def has blocks for its calls (Nt.Fn.def), and when it is a function it has
+# blocks for its value (Nt.Fn.val): a program needs both, or one, or none.
 
 # the list of the arguments from the level i on, with the labels of ds, then c
 def Args.code(ds: List<&2, Bool>, +i: Nat, +n: Nat, go: Fl.Atom -> Nat -> Fl.Code) -> Fl.Code:
@@ -244,10 +246,10 @@ def Args.code(ds: List<&2, Bool>, +i: Nat, +n: Nat, go: Fl.Atom -> Nat -> Fl.Cod
       Args.code(rest, 1n+i, n, p => +m => Fl.Code.op{Fl.Op.con{Fl.Atom.loc{i}, p},
         Fl.Code.op{Fl.Op.con{Fl.Atom.imm{Fl.Val.lab{Cd.Name.quan(d)}}, Fl.Atom.loc{m}}, go(Fl.Atom.loc{1n+m}, 2n+m)}})
 
-# the block that calls the function k of the arguments ds
+# the block that calls the function k with the arguments ds
 def Block.worker(+k: List<&2, Word(8n)>, +ds: List<&2, Bool>) -> Fl.Block:
   +n = List.length(&2, Bool, ds)
-  Fl.Block{Nt.Fn.def{k, 1n}, Fl.Way.run{}, n, Args.code(ds, 0n, n, p => m => Fl.Code.apply{False{}, Fl.Atom.imm{Fl.Val.fun{Nt.Fn.def{k, 0n}, Fl.Val.nil{}}}, p})}
+  Fl.Block{Nt.Fn.def{k, 0n}, Fl.Way.run{}, n, Args.code(ds, 0n, n, p => m => Fl.Code.apply{False{}, Fl.Atom.imm{Val.glo(k)}, p})}
 
 def Blocks.rev(bs: List<&2, Fl.Block>, r: List<&2, Fl.Block>) -> List<&2, Fl.Block>:
   match bs:
@@ -256,24 +258,32 @@ def Blocks.rev(bs: List<&2, Fl.Block>, r: List<&2, Fl.Block>) -> List<&2, Fl.Blo
     case Con{b, rest}:
       Blocks.rev(rest, Con{b, r})
 
-# the blocks of a def: the one of the code r, then first, then those of r
-def Flat.blocks(r: Flat, f: Nt.Fn, w: Fl.Way, n: Nat, first: List<&2, Fl.Block>) -> List<&2, Fl.Block>:
+# the blocks of the code r, which is the code of the first one
+def Flat.blocks(r: Flat, f: Nt.Fn, w: Fl.Way, n: Nat) -> List<&2, Fl.Block>:
   match r:
     case Flat{c, bs, _}:
-      Con{Fl.Block{f, w, n, c}, List.append(&2, Fl.Block, first, Blocks.rev(bs, Nil{}))}
+      Con{Fl.Block{f, w, n, c}, Blocks.rev(bs, Nil{})}
 
 def Env.nil() -> Fl.Atom:
   Fl.Atom.imm{Fl.Val.nil{}}
 
-# the blocks of a def, whose calls give it the arguments ds
-def Def.flat(+ds: List<&2, Bool>, d: Cd.Def) -> List<&2, Fl.Block>:
+# the blocks for the calls of a def, which give it the arguments ds
+def Def.call(ds: List<&2, Bool>, d: Cd.Def) -> List<&2, Fl.Block>:
   match d:
-    case Cd.Def.fun{+k, _, +q, c}:
-      Flat.blocks(Code.flat(c, Home.def{k}, [Env.nil(), Fl.Atom.loc{0n}], 1n, Nil{}, 2n), Nt.Fn.def{k, 0n}, Fl.Way.fun{q}, 1n, [Block.worker(k, ds)])
+    case Cd.Def.fun{k, _, _, _}:
+      [Block.worker(k, ds)]
     case Cd.Def.run{+k, _, c}:
-      Flat.blocks(Code.flat(c, Home.def{k}, [Env.nil()], 0n, Nil{}, 1n), Nt.Fn.def{k, 0n}, Fl.Way.run{}, 0n, Nil{})
+      Flat.blocks(Code.flat(c, Home.def{k}, [Env.nil()], 0n, Nil{}, 1n), Nt.Fn.def{k, 0n}, Fl.Way.run{}, 0n)
+
+# the blocks for the value of a def that is a function
+def Def.value(d: Cd.Def) -> List<&2, Fl.Block>:
+  match d:
+    case Cd.Def.fun{+k, _, q, c}:
+      Flat.blocks(Code.flat(c, Home.val{k}, [Env.nil(), Fl.Atom.loc{0n}], 1n, Nil{}, 1n), Nt.Fn.val{k, 0n}, Fl.Way.fun{q}, 1n)
+    case Cd.Def.run{_, _, _}:
+      Nil{}
 
 # the blocks that start a program with the code c, whose environment is the
 # input: the functions of the runtime from the number u on
 def Start.flat(+u: Nat, c: Cd.Code) -> List<&2, Fl.Block>:
-  Flat.blocks(Code.flat(c, Home.rt{u}, [Fl.Atom.loc{0n}], 1n, Nil{}, 1n), Nt.Fn.rt{u}, Fl.Way.run{}, 1n, Nil{})
+  Flat.blocks(Code.flat(c, Home.rt{u}, [Fl.Atom.loc{0n}], 1n, Nil{}, 1n), Nt.Fn.rt{u}, Fl.Way.run{}, 1n)

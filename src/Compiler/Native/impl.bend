@@ -72,9 +72,14 @@ type Rel is Data:
 # Words
 # -----
 
-# a function: the code u of the def k, or a function of the runtime
+# a function of the program. A def k that is a function has two sets of them
 type Fn is Data:
+  # what runs a call: the first one takes all the arguments of a call. For any
+  # other def k, the first one is its code
   Fn.def{k: List<&2, Word(8n)>, u: Nat}
+  # what k is as a value: the first one is the function
+  Fn.val{k: List<&2, Word(8n)>, u: Nat}
+  # the runtime
   Fn.rt{u: Nat}
 
 # a kind of cell
@@ -1384,7 +1389,9 @@ def Res.then(r: Res, f: Wd -> State -> Res) -> Res:
 def Fn.is_eq(f: Fn, g: Fn) -> Bool:
   match f g:
     case Fn.def{k, i} Fn.def{h, j}:
-      Sd.Name.is_eq(k, h) && Nat.is_eq(i, j)
+      Nat.is_eq(i, j) && Sd.Name.is_eq(k, h)
+    case Fn.val{k, i} Fn.val{h, j}:
+      Nat.is_eq(i, j) && Sd.Name.is_eq(k, h)
     case Fn.rt{i} Fn.rt{j}:
       Nat.is_eq(i, j)
     case _ _:
