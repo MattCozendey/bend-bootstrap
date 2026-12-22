@@ -65,7 +65,7 @@ def called.move(w: Fl.Way, f: Nt.Fn, -E: D.Env, -s0: Cd.Step, -w0: Nat, -nb: Nat
     case Fl.Way.run{} Nt.Fn.rt{_}:
       Unit{}
     case Fl.Way.fun{_} _:
-      Unit{}
+      held.move(E, s0, w0, nb, nb2, kf, kf2, pl, pl2, n, 4n, R.Step.size(Cd.State.run(n, D.Env.defs(E), s0)), h)
     case Fl.Way.frame{} _:
       Unit{}
     case Fl.Way.exp{} _:

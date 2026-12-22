@@ -26,7 +26,6 @@ import ../../Drive/proofs/step_place.bend as Pl
 import ../../Drive/proofs/made_vals.bend as Mv
 import ../../Drive/proofs/made_arith.bend as Ma
 import ./specs.bend as Ps
-import ./run_spec.bend as Pr
 import ./run_special.bend as S
 
 # The values of a block, one by one

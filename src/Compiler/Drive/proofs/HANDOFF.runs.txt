@@ -1,43 +1,44 @@
-PACKAGE "runs": from right acts to a right program
-==================================================
+PACKAGE "runs": from right blocks to a right program
+====================================================
 
-STATE: phase 1 (statements and tests). run.bend and run_kit.bend are done and check. The laws of run_spec.bend are
-stated, none is proven yet. run_book.bend (the program of a book, and its turns) is ready in scratchpad/lock, and
-comes here once src/Compiler/Flat/proofs/specs.bend exists (Side.specs, Start.specs: the templates of the plain blocks).
+STATE: prog.sound, prog.complete, prog.safe and prog.words of ../../Build/program.bend are filled (run_prog.bend). They
+reach four open laws, all on the plain blocks: side.right, start.right, side.has and start.has of
+../../Flat/proofs/run_spec.bend. In Drive/proofs no law is open for them.
 
-FILES
-- run.bend       WHEN A BLOCK IS RIGHT, for the optimizer's blocks and for the plain ones. Block.right(p, E, f, t, c):
+THE STATEMENTS
+- run.bend       when a block is right, for the optimizer's blocks and for the plain ones. Block.right(p, E, f, t, c):
                  from each right start (Begins) in a turn of a session (Real), the code c Runs to its last instruction,
-                 which is right there (End.right). Stack.takes: each frame waits for what the one above it gives (a
-                 list of arguments, or a term). Rank.of, Later: blocks that start one after the other at one place of K.
-- run_kit.bend   to put Runs together: step (one instruction), end (the last one), after (many at once); ever.*, held.*
-- run_spec.bend  THE LAWS: run.sane, ctx.made; tpl.same, place.fits, recall.fits, run.fits (what the World says is
-                 true); recall.ok, run.ok (Drive.run), tpl.ok, calls.ok, values.ok (all blocks of a def); step.within,
-                 end.step, end.words, eval.step, block.next (from block to block); rt.ok (the runtime's own frames).
-- run_book.bend  (scratchpad/lock) Book.env: the templates of all blocks of Bp.Book.prog(n, ds, hs). book.entries,
-                 book.has, book.block; turn.sound, turn.complete, turn.words. Build/program.bend's prog.sound, .complete,
-                 .safe and .words follow turn by turn.
+                 which is right there (End.right). Stack.takes: each frame waits for what the one above it gives. Later:
+                 blocks that start one after the other at one place of K have smaller ranks.
+- run_spec.bend  the laws of the package; run_book.bend  Book.env, the templates of a program, and the laws on its turns.
 
-THE PROOF, PLANNED
- 1. run_eq: tpl.same (name_eq.bend has the symbols). run_world: place.fits, recall.fits, run.fits, by induction on
-    Drive.run; all of World is Data.
- 2. run_drive: run.ok, by induction on Drive.run's n, one lemma for each act. act.ok gives the next act: its premises
-    are run.sane and ctx.made (a function hypothesis can be used only once in Bend, so these are laws on Data).
-    A hold: the new entry is right by T.tab.bind and T.tab.set. The plain version: same place, smaller rank; its
-    words, also for a block of the way frame, whose first value is ignored.
- 3. run_calls: the rounds. For each block keep as Data how it was made (the equation of Dr.Tpl.drive, the worlds before
-    and after); tpl.ok gives Block.right from it. The block of an arithmetic def: fact 1d of "calls".
- 4. run_names (step.within), run_end (end.step from T.app.starts, eval.starts, ret.starts), run_rt.
- 5. run_turn: over the steps of Flow for turn.sound (each block does a step), over (steps that K has left, rank) for
-    turn.complete. No block starts where K has ended (D.Body.pos), so the second one ends.
+THE PROOF, FROM THE TOP
+ 1. run_prog, run_session: a session, by induction on the answers of the host.
+ 2. run_turn: one turn. run_long: from block to block (block.next) to the end of a turn. run_steps, run_pos, run_sane:
+    runs, ranks, and the places of K where a block starts.
+ 3. run_prog_has (book.has), run_prog_block (book.block), run_find (book.entries): a program has the block of each
+    template, and each of its blocks is right.
+    - run_lists, run_homes, run_look: the names in Book.env differ. So the first entry of a name is the one of its home,
+      and what a home says of its blocks, the program says.
+    - run_sides, run_owns: the templates of the optimizer's last world, and the premises of calls.ok and values.ok.
+    - run_plain: the premises of the laws on the plain blocks.
+    - run_blocks, run_has, run_first, run_known: the blocks of a home by their numbers, those that each def has, and what
+      the book knows of a name.
 
-TESTS (scratchpad/lock; OUT=<dir> ./all.sh run builds the modules from the files as they are now)
+TO KNOW
+- Bend wants the fill of a law loaded before its use. So the file that uses a law imports the file that fills it, also
+  when nothing else of it is used: run_long imports run_prog_has and run_prog_block, run_turn the three turn_*.bend.
+- tools/bend-synth/chk.sh trusts what a file imports. Which open laws a law reaches, only remaining.sh tells.
+- call.has, value.has, call.right, value.right and def.right take some seconds each: they compare Build's blocks with
+  Blocks.opt of the same rounds (O.call.eq, O.value.eq).
+- step.within and Env.names follow the homes of a value, not its size: a name without a def in the book has no block.
+
+TESTS (scratchpad/lock; OUT=<dir> ./all.sh run run_spec run_book builds the modules from the files as they are now)
  prop.py turns the text of the proof files into values that a solver evaluates (lib.ts): each def to Data, and each law
  as law.X.pre and law.X. So the tests follow every change of the files.
-- go.ts MODES FROM COUNT   K and St.act in lockstep under any policy; Starts, start.ok, Sane, StOk, Act.is. Mode k: from
-                           random states of K with random code. LAWS=0.3 PERTURB=1: all laws of tab_spec and act_spec with
-                           random symbols, on tables whose names got other true entries, for any name built at any time.
-- blocks.ts                the real code of the optimizer's blocks beside K: Begins, End.right, words.
-- syn.ts                   World.fits, World.grows, place.fits, recall.fits, tpl.same; Def.ctx is what Build uses.
-- whole.ts                 prog.sound, complete, safe, words, is_ok on whole programs and sessions at 4 fuels.
- The perturbed laws find the errors of older versions (items 13, 14 and 22 of design/brief-t3.txt) in a minute or two.
+- turns.ts MODES FROM COUNT  whole turns with the plain, the optimized and the runtime's blocks beside K: Begins,
+                             End.right, Evals.at, Turn.same, Waiting, the words. camp.sh runs it in slices.
+- go.ts, blocks.ts, syn.ts   K and St.act in lockstep; the optimizer's blocks beside K; the laws on worlds and rounds.
+- whole.ts                   prog.sound, complete, safe, words, is_ok and room on whole programs and sessions.
+- MODES: c, a, b, f, k: codes, and random states of K; h: functions as arguments; p: arguments that wait; s: sessions.
+ No test has seen the runtime's frames 34 and 35 start (the projections of a stored pair with the quantity 2).

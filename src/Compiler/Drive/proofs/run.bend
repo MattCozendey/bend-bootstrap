@@ -110,10 +110,13 @@ def Place(-l: D.Fit, -t: Dr.Tpl, -x: R.Cx, -n: Nat, -env: Fl.Val, -kf: List<&2, 
     Sigma<&2, &2, Cd.Val, ys => R.P2(R.Is(D.Val.den(R.Cx.env(x), env), ys), R.Held(x, n, 5n, R.Gives(ys, kf)))>)
 
 # K has the arguments of a call in one list, and held it: the plain code makes this list
-# again from the values that the block of the calls gets
+# again from the values that the block of the calls gets. A function that has such a list
+# gets one argument more, and K held the longer list too
 def Called(w: Fl.Way, f: Nt.Fn, -x: R.Cx, -n: Nat) -> Data:
   match w f:
     case Fl.Way.run{} Nt.Fn.def{Nt.Side.call{}, _, 0n}:
+      R.Held(x, n, 4n, R.Step.size(R.Cx.at(x, n)))
+    case Fl.Way.fun{_} _:
       R.Held(x, n, 4n, R.Step.size(R.Cx.at(x, n)))
     case _ _:
       Unit

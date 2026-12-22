@@ -1,0 +1,22 @@
+SPECIAL: THE BLOCKS THAT FLAT WRITES ITSELF
+===========================================
+All four laws of run_special.bend have their fill and reach no open law: pap.right, joined.right, entry.right and
+part.right. A file that uses one imports the file with its fill, since chk.sh trusts a law only then. chk.sh counts a
+def with a ?TODO as ok, so run preflight.ts too.
+
+FILES (each one imports only those above it)
+- special_join.bend  join.runs: Rt.spill and Rt.unspill make one list of two. cells(a), a cell for each value of a and
+                     its words, stays the same in each round; so do the words that the program holds.
+- special_list.bend  lists of K (terms.*, long.*) and of Flow (list.of, den.append, rev.two); zip, zip.den: the
+                     arguments of a call, each one after its label.
+- special_tree.bend  LAW joined.right. first.use, one.use, two.use: take the values of a block and K's list apart
+                     together, also when a value is a list. tree.end: a block ends right with a jump to tree(k,0), at
+                     the place of K where it started.
+- special_pap.bend   LAW pap.right. It goes through the frame tree(k,3) (Pr.Joined.in).
+- special_args.bend  LAWS entry.right, part.right. args.runs: the code of Fa.Args.code makes the list. args.end: then
+                     the block ends right.
+
+NOTES
+- pap.right needs N.Called for functions (number 42 in brief-t3.txt): the template of tree(k,1) has the list in one
+  name, so D.Tpl.words does not count it.
+- These premises are not used: `fun` of joined.right, `args` and `more` of part.right.

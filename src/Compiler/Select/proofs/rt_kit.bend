@@ -52,6 +52,24 @@ def test.one(h: Ss.Here, +o: Nt.Test, +e: Nt.Exp, +ls: List<&2, Nt.Wd>, +w: Nt.W
       %Equal.sym(Maybe<&2, Nt.Wd>, Nt.State.exp(Hp.State.of(m, r, g0), e, ls), Some{w}, g) : {Nt.Exp.test.run(o, _, Some{Nt.Wd.none{}}) == Some{b} : Maybe<&2, Bool>}
       t
 
+# a test of two words
+def test.two(h: Ss.Here, +o: Nt.Test, +e: Nt.Exp, +f: Nt.Exp, +ls: List<&2, Nt.Wd>, +w: Nt.Wd, +y: Nt.Wd, -b: Maybe<&2, Bool>, g1: {Nt.State.exp(Ss.Here.state(h), e, ls) == Some{w} : Maybe<&2, Nt.Wd>}, g2: {Nt.State.exp(Ss.Here.state(h), f, ls) == Some{y} : Maybe<&2, Nt.Wd>},
+  t: {Nt.Test.run(o, w, y) == b : Maybe<&2, Bool>}) -> {Nt.State.test(Ss.Here.state(h), o, e, f, ls) == b : Maybe<&2, Bool>}:
+  match h:
+    case Ss.Here{+m, +r, +g0, _, _}:
+      %Equal.sym(Maybe<&2, Nt.Wd>, Nt.State.exp(Hp.State.of(m, r, g0), e, ls), Some{w}, g1) : {Nt.Exp.test.run(o, _, Nt.State.exp(Hp.State.of(m, r, g0), f, ls)) == b : Maybe<&2, Bool>}
+      %Equal.sym(Maybe<&2, Nt.Wd>, Nt.State.exp(Hp.State.of(m, r, g0), f, ls), Some{y}, g2) : {Nt.Exp.test.run(o, Some{w}, _) == b : Maybe<&2, Bool>}
+      t
+
+# an operation on two words
+def exp.op(h: Ss.Here, +o: Nt.Op, +e: Nt.Exp, +f: Nt.Exp, +ls: List<&2, Nt.Wd>, +w: Nt.Wd, +y: Nt.Wd, -v: Maybe<&2, Nt.Wd>, g1: {Nt.State.exp(Ss.Here.state(h), e, ls) == Some{w} : Maybe<&2, Nt.Wd>}, g2: {Nt.State.exp(Ss.Here.state(h), f, ls) == Some{y} : Maybe<&2, Nt.Wd>},
+  t: {Nt.Op.run(o, w, y) == v : Maybe<&2, Nt.Wd>}) -> {Nt.State.exp(Ss.Here.state(h), Nt.Exp.op{o, e, f}, ls) == v : Maybe<&2, Nt.Wd>}:
+  match h:
+    case Ss.Here{+m, +r, +g0, _, _}:
+      %Equal.sym(Maybe<&2, Nt.Wd>, Nt.State.exp(Hp.State.of(m, r, g0), e, ls), Some{w}, g1) : {Nt.Exp.op.run(o, _, Nt.State.exp(Hp.State.of(m, r, g0), f, ls)) == v : Maybe<&2, Nt.Wd>}
+      %Equal.sym(Maybe<&2, Nt.Wd>, Nt.State.exp(Hp.State.of(m, r, g0), f, ls), Some{y}, g2) : {Nt.Exp.op.run(o, Some{w}, _) == v : Maybe<&2, Nt.Wd>}
+      t
+
 # a choice between a and c, by a test that gives b
 def exp.pick(h: Ss.Here, b: Bool, +o: Nt.Test, +e: Nt.Exp, +a: Nt.Exp, +c: Nt.Exp, +ls: List<&2, Nt.Wd>, t: {Nt.State.test(Ss.Here.state(h), o, e, Sl.Exp.any(), ls) == Some{b} : Maybe<&2, Bool>}) ->
   {Nt.State.exp(Ss.Here.state(h), Nt.Exp.if{o, e, Sl.Exp.any(), a, c}, ls) == Nt.State.exp(Ss.Here.state(h), Bool.pick(Nt.Exp, b, a, c), ls) : Maybe<&2, Nt.Wd>}:

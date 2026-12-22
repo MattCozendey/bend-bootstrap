@@ -16,11 +16,15 @@ import ./den.bend as D
 import ./rel.bend as R
 import ./tab_spec.bend as T
 import ./tab_kit.bend as K
+import ./tab_nat.bend as W
 import ./tab_tpl.bend as P
 import ./run.bend as N
+import ./run_kit.bend as Rk
 import ./run_spec.bend as S
 import ./prog_homes.bend as H
 import ./prog_vals.bend as Pv
+import ../../Naive/proofs/lin.bend as Li
+import ./call_words.bend as Wo
 import ./step_kind.bend as Kd
 import ./step_enter.bend as En
 # the laws of other packages that the proofs use are filled in these files
@@ -39,10 +43,6 @@ def gives.way(t: Dr.Tpl, -said: Unit -> Bool, -d: Bool, way: {R.Tpl.way(t) == Fl
 def gives.fun(+E: D.Env, +f: Nt.Fn, +t: Dr.Tpl, -d: Bool, e: {D.Spec.at(E, f) == Some{t} : Maybe<&2, Dr.Tpl>}, way: {R.Tpl.way(t) == Fl.Way.fun{d} : Fl.Way}) -> {N.Fn.gives(E, f) == False{} : Bool}:
   %Equal.sym(Maybe<&2, Dr.Tpl>, D.Spec.at(E, f), Some{t}, e) : {N.Tpl.gives(_, z => N.Fn.said(f, y => N.Specs.gives(N.Env.specs(E), f))) == False{} : Bool}
   gives.way(t, z => N.Fn.said(f, y => N.Specs.gives(N.Env.specs(E), f)), d, way)
-
-def called.not(-w: Fl.Way, -d: Bool, -f: Nt.Fn, -x: R.Cx, -m: Nat, e: {w == Fl.Way.fun{d} : Fl.Way}) -> N.Called(w, f, x, m):
-  %Equal.sym(Fl.Way, w, Fl.Way.fun{d}, e) : N.Called(_, f, x, m)
-  Unit{}
 
 # the argument is as the block takes it
 def app.same(t: Dr.Tpl, +p: Fs.Prog, +x: R.Cx, +f: Nt.Fn, +d: Bool, +c: Fl.Code, +env: Fl.Val, +fs: List<&2, Fl.Frame>, +kf: List<&2, Cd.Frame>, -n: Nat, +m: Nat, -q: Nat, find: {Fl.Block.find(Fs.Prog.blocks(p), f) == Some{Dr.Tpl.block(t, f, c)} : Maybe<&2, Fl.Block>},
@@ -94,6 +94,62 @@ def Starts(-E: D.Env, -f: Nt.Fn, -env: Fl.Val, -u: Cd.Val, -v: Cd.Val, -kf: List
 def held.four(-x: R.Cx, -m: Nat, -w: Nat, h: R.Held(x, m, 0n, w)) -> R.Held(x, m, 4n, 4n+w):
   h
 
+# K joins the argument to what the function has, and takes at most 4 words for it
+def size.fun(ok: Bool, +e: Bool, +f: Cd.Code, +us: Cd.Val, +v: Cd.Val, +kf: List<&2, Cd.Frame>) -> W.Le(R.Step.size(Cd.Step.if(ok, Cd.State{f, Cd.Val.snoc(us, v), kf})), 4n+Nat.add(Sp.Val.words(Cd.Val.fun{e, f, us}, False{}), R.Hands(v, kf))):
+  match ok:
+    case True{}:
+      Li.lin([W.cost(Cd.Val.snoc(us, v)), W.one(v), W.cost(us), W.own(v), Sp.Frames.words(kf), Sp.Cell.words(W.cost(us))],
+        [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}, Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.k{0n}}}}, Li.Hy{1n, Li.Ex.v{2n}, Li.Ex.v{5n}}], Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{4n}}, Li.Ex.add{Li.Ex.k{4n}, Li.Ex.add{Li.Ex.v{5n}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{4n}}}}, {==},
+        (Ca.cost.snoc(us, v), (W.entry.le(v, W.own(v), 0n), (W.cell.le(W.cost(us)), {==}))))
+    case False{}:
+      W.le.zero(4n+Nat.add(Sp.Val.words(Cd.Val.fun{e, f, us}, False{}), R.Hands(v, kf)))
+
+def size.call(m: Maybe<&2, Cd.Def>, +k: List<&2, Word(8n)>, +e: Bool, +d: Bool, +us: Cd.Val, +v: Cd.Val, +kf: List<&2, Cd.Frame>) -> W.Le(R.Step.size(Cd.Step.call(m, Cd.Val.append(us, Cd.Val.con{Cd.Val.lab{Cd.Name.quan(d)}, Cd.Val.con{v, Cd.Val.nil{}}}), kf)), 4n+Nat.add(Sp.Val.words(Cd.Val.pap{k, e, us}, False{}), R.Hands(v, kf))):
+  match m:
+    case Some{Cd.Def.fun{_, _, _}}:
+      +j = {Cd.Val.append(us, Cd.Val.con{Cd.Val.lab{Cd.Name.quan(d)}, Cd.Val.con{v, Cd.Val.nil{}}}) : Cd.Val}
+      Li.lin([Wo.all(Cd.Val.con{j, Cd.Val.nil{}}), Wo.one(j), Wo.in(us), Wo.one(v), Sp.Frames.words(kf)], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{1n}}}, Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}}}],
+        Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{4n}}, Li.Ex.add{Li.Ex.k{4n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{4n}}}}, {==}, (Wo.all.one(j), (Wo.snoc.le(us, d, v), {==})))
+    case Some{Cd.Def.run{_, _}}:
+      W.le.zero(4n+Nat.add(Sp.Val.words(Cd.Val.pap{k, e, us}, False{}), R.Hands(v, kf)))
+    case None{}:
+      W.le.zero(4n+Nat.add(Sp.Val.words(Cd.Val.pap{k, e, us}, False{}), R.Hands(v, kf)))
+
+def size.pap(ok: Bool, +kd: List<&2, Cd.Def>, +k: List<&2, Word(8n)>, +e: Bool, +d: Bool, +us: Cd.Val, +v: Cd.Val, +kf: List<&2, Cd.Frame>) -> W.Le(R.Step.size(Cd.Step.app.pap(ok, kd, k, us, d, v, kf)), 4n+Nat.add(Sp.Val.words(Cd.Val.pap{k, e, us}, False{}), R.Hands(v, kf))):
+  match ok:
+    case True{}:
+      size.call(Cd.Def.find(kd, k), k, e, d, us, v, kf)
+    case False{}:
+      W.le.zero(4n+Nat.add(Sp.Val.words(Cd.Val.pap{k, e, us}, False{}), R.Hands(v, kf)))
+
+def app.size(u: Cd.Val, +kd: List<&2, Cd.Def>, +d: Bool, +v: Cd.Val, +kf: List<&2, Cd.Frame>) -> W.Le(R.Step.size(Cd.Step.app(kd, d, u, v, kf)), 4n+Nat.add(Sp.Val.words(u, False{}), R.Hands(v, kf))):
+  match u:
+    case Cd.Val.fun{+e, +f, +us}:
+      size.fun(Cd.Bool.is_eq(d, e), e, f, us, v, kf)
+    case Cd.Val.pap{+k, +e, +us}:
+      size.pap(Cd.Bool.is_eq(d, e), kd, k, e, d, us, v, kf)
+    case Cd.Val.lab{+k0}:
+      W.le.zero(4n+Nat.add(Sp.Val.words(Cd.Val.lab{k0}, False{}), R.Hands(v, kf)))
+    case Cd.Val.rfl{}:
+      W.le.zero(4n+Nat.add(Sp.Val.words(Cd.Val.rfl{}, False{}), R.Hands(v, kf)))
+    case Cd.Val.opq{}:
+      W.le.zero(4n+Nat.add(Sp.Val.words(Cd.Val.opq{}, False{}), R.Hands(v, kf)))
+    case Cd.Val.tup{+k0, +k1, +k2}:
+      W.le.zero(4n+Nat.add(Sp.Val.words(Cd.Val.tup{k0, k1, k2}, False{}), R.Hands(v, kf)))
+    case Cd.Val.exp{+k0, +k1}:
+      W.le.zero(4n+Nat.add(Sp.Val.words(Cd.Val.exp{k0, k1}, False{}), R.Hands(v, kf)))
+    case Cd.Val.nil{}:
+      W.le.zero(4n+Nat.add(Sp.Val.words(Cd.Val.nil{}, False{}), R.Hands(v, kf)))
+    case Cd.Val.con{+k0, +k1}:
+      W.le.zero(4n+Nat.add(Sp.Val.words(Cd.Val.con{k0, k1}, False{}), R.Hands(v, kf)))
+
+# a function's block starts where K held the state that it is in
+def called.fun(-w: Fl.Way, -d: Bool, -f: Nt.Fn, +x: R.Cx, -m: Nat, +kd: List<&2, Cd.Def>, +e: Bool, +u: Cd.Val, +v: Cd.Val, +kf: List<&2, Cd.Frame>, way: {w == Fl.Way.fun{d} : Fl.Way}, at: {R.Cx.at(x, m) == Cd.Step.app(kd, e, u, v, kf) : Cd.Step},
+  h: R.Held(x, m, 0n, Nat.add(Sp.Val.words(u, False{}), R.Hands(v, kf)))) -> N.Called(w, f, x, m):
+  %Equal.sym(Fl.Way, w, Fl.Way.fun{d}, way) : N.Called(_, f, x, m)
+  %Equal.sym(Cd.Step, R.Cx.at(x, m), Cd.Step.app(kd, e, u, v, kf), at) : R.Held(x, m, 4n, R.Step.size(_))
+  Rk.held.le(x, m, 4n, R.Step.size(Cd.Step.app(kd, e, u, v, kf)), 4n+Nat.add(Sp.Val.words(u, False{}), R.Hands(v, kf)), app.size(u, kd, e, v, kf), held.four(x, m, Nat.add(Sp.Val.words(u, False{}), R.Hands(v, kf)), h))
+
 def same.found(+p: Fs.Prog, +x: R.Cx, +f: Nt.Fn, +t: Dr.Tpl, +d: Bool, +env: Fl.Val, +fs: List<&2, Fl.Frame>, +kf: List<&2, Cd.Frame>, -n: Nat, +m: Nat, -q: Nat, h: En.Found(p, f, t), way: {R.Tpl.way(t) == Fl.Way.fun{d} : Fl.Way}, count: {Fl.Val.length(env) == Dr.Tpl.count(t) : Nat},
   l: R.True(N.Later(n, m, q, N.Rank.of(f, t))), b: N.Begins(f, t, x, m, env, fs, kf)) -> S.Step.right(Fl.Step.app.enter(Fl.Block.find(Fs.Prog.blocks(p), f), d, env, fs), p, x, n, q):
   (+c, find0) = h
@@ -104,11 +160,12 @@ def same.found(+p: Fs.Prog, +x: R.Cx, +f: Nt.Fn, +t: Dr.Tpl, +d: Bool, +env: Fl.
 def same.starts(+p: Fs.Prog, +x: R.Cx, has: S.Has(p, R.Cx.env(x)), +f: Nt.Fn, +t: Dr.Tpl, +d: Bool, +env: Fl.Val, +fs: List<&2, Fl.Frame>, +u: Cd.Val, +v: Cd.Val, +kf: List<&2, Cd.Frame>, +n: Nat, -q: Nat, hf: R.True(H.Fn.in(f, S.Env.names(R.Cx.env(x)), S.Prog.parts(p))), b: N.Below(R.Cx.env(x), False{}, fs, kf),
   s: Starts(R.Cx.env(x), f, env, u, v, kf, t, d), g: Got(x, n, q, Cd.Step.app(R.Cx.defs(x), d, u, v, kf), Nat.add(Sp.Val.words(u, False{}), R.Hands(v, kf)))) -> S.Step.right(Fl.Step.app.enter(Fl.Block.find(Fs.Prog.blocks(p), f), d, env, fs), p, x, n, q):
   (+e, (+way, (count, (pos, (_, fit))))) = s
-  (+m, (l, (at, held))) = g
+  (+m, (l, (+at, held0))) = g
   +w = Nat.add(Sp.Val.words(u, False{}), R.Hands(v, kf))
+  +held = {held0 : R.Held(x, m, 0n, w)}
   same.found(p, x, f, t, d, env, fs, kf, n, m, q, En.found(p, R.Cx.env(x), has, f, t, hf, e), way, count, En.soon.later(n, m, q, f, t, l),
     (e, ((%Equal.sym(Bool, N.Fn.gives(R.Cx.env(x), f), False{}, gives.fun(R.Cx.env(x), f, t, d, e, way)) : N.Below(R.Cx.env(x), _, fs, kf); b),
-      (En.place.mk(D.Fn.gets(R.Cx.env(x), f), t, x, m, env, kf, 4n+w, Cd.Step.app(R.Cx.defs(x), d, u, v, kf), at, pos, fit, held.four(x, m, w, held)), called.not(R.Tpl.way(t), d, f, x, m, way)))))
+      (En.place.mk(D.Fn.gets(R.Cx.env(x), f), t, x, m, env, kf, 4n+w, Cd.Step.app(R.Cx.defs(x), d, u, v, kf), at, pos, fit, held.four(x, m, w, held)), called.fun(R.Tpl.way(t), d, f, x, m, R.Cx.defs(x), d, u, v, kf, way, at, held)))))
 
 def not.found(+p: Fs.Prog, -x: R.Cx, +f: Nt.Fn, +t: Dr.Tpl, +d: Bool, +env: Fl.Val, +fs: List<&2, Fl.Frame>, -n: Nat, -q: Nat, h: En.Found(p, f, t), way: {R.Tpl.way(t) == Fl.Way.fun{d} : Fl.Way}, k: R.Stuck(x)) ->
   S.Step.right(Fl.Step.app.enter(Fl.Block.find(Fs.Prog.blocks(p), f), Bool.not(d), env, fs), p, x, n, q):

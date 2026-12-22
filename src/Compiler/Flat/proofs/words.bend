@@ -1347,7 +1347,7 @@ def extra.le(ds: List<&2, Nv.Pend>, me: Me()) -> Le(Nat.add(Extra(ds), 7n), Nat.
       {==}
 
 # the code d of an application to a variable, which needs the variables s
-def arg.out(ds: List<&2, Nv.Pend>, me: Me(), +s: List<&2, Bool>, +d: Cd.Code, +W: Nat, +most: Nat, hm: Le(Nat.add(128n, Nat.add(28n, W)), most), +h: Le(Nat.add(Nat.mul(4n, Len(s)), C.Code.cost(d, True{})), Nat.add(Extra(ds), Nat.add(W, 7n))), +u: A.Under(d, most)) ->
+def arg.out(ds: List<&2, Nv.Pend>, me: Me(), +s: List<&2, Bool>, +d: Cd.Code, +W: Nat, +most: Nat, hm: Le(Nat.add(128n, Nat.add(28n, W)), most), +h: Le(Nat.add(Nat.mul(4n, Len(s)), C.Code.cost(d, True{})), Nat.add(Extra(ds), Nat.add(W, 7n))), +h0: Le(Nat.mul(4n, Len(s)), Nat.add(W, 7n)), +u: A.Under(d, most)) ->
   Fit(Nv.Call.arg.out(ds, me, s, d), C.Pend.near(ds, me), Nat.add(28n+W, Pw(ds, me)), 28n+W, most):
   match ds me:
     case Nil{} None{}:
@@ -1357,4 +1357,691 @@ def arg.out(ds: List<&2, Nv.Pend>, me: Me(), +s: List<&2, Bool>, +d: Cd.Code, +W
     case Nil{} Some{+k}:
       value.fit(s, d, True{}, Nat.add(28n+W, 27n), 28n+W, most, Li.lin([Len(s), C.Code.cost(d, True{}), W], [Li.Hy{1n, Li.Ex.add{Li.Ex.mul{4n, Li.Ex.v{0n}}, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.k{0n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.k{7n}}}}], Li.Ex.add{Li.Ex.mul{4n, Li.Ex.v{0n}}, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.add{Li.Ex.k{28n}, Li.Ex.v{2n}}, Li.Ex.k{27n}}, {==}, (h, {==})), Li.lin([Len(s), C.Code.cost(d, True{}), W], [Li.Hy{1n, Li.Ex.add{Li.Ex.mul{4n, Li.Ex.v{0n}}, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.k{0n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.k{7n}}}}], Li.Ex.mul{4n, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.k{28n}, Li.Ex.v{2n}}, {==}, (h, {==})), u)
     case Con{+e, +rest} +me0:
-      ?con
+      +ds1 = {Con{e, rest} : List<&2, Nv.Pend>}
+      value.fit(s, d, True{}, Nat.add(28n+W, Pw(ds1, me0)), 28n+W, most,
+        Li.lin([Len(s), C.Code.cost(d, True{}), Extra(ds1), W, Pw(ds1, me0)], [Li.Hy{1n, Li.Ex.add{Li.Ex.mul{4n, Li.Ex.v{0n}}, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.k{7n}}}}, Li.Hy{1n, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.k{7n}}, Li.Ex.add{Li.Ex.k{28n}, Li.Ex.v{4n}}}], Li.Ex.add{Li.Ex.mul{4n, Li.Ex.v{0n}}, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.add{Li.Ex.k{28n}, Li.Ex.v{3n}}, Li.Ex.v{4n}}, {==}, (h, (extra.le(ds1, me0), {==}))),
+        Li.lin([Len(s), W], [Li.Hy{1n, Li.Ex.mul{4n, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.k{7n}}}], Li.Ex.mul{4n, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.k{28n}, Li.Ex.v{1n}}, {==}, (h0, {==})), u)
+
+def or.right(a: Bool, -b: Bool, h: Ok(b)) -> Ok(Bool.or(a, b)):
+  match a:
+    case True{}:
+      {==}
+    case False{}:
+      h
+
+def arg.front(ds: List<&2, Nv.Pend>, +me: Me(), +s: List<&2, Bool>, +d: Cd.Code, +W: Nat, h: Le(Nat.add(Nat.mul(4n, Len(s)), C.Code.cost(d, True{})), Nat.add(Extra(ds), Nat.add(W, 7n)))) -> Front(ds, Nv.Call.arg.out(ds, me, s, d), Nat.add(28n+W, Pw(ds, me))):
+  match ds:
+    case Con{Nv.Pend.two{_}, _}:
+      or.right(C.Code.is_front(d), Nat.is_le(Nat.add(22n, Big(s, d, True{})), Nat.add(28n+W, 43n)), Li.lin([Len(s), C.Code.cost(d, True{}), W], [Li.Hy{1n, Li.Ex.add{Li.Ex.mul{4n, Li.Ex.v{0n}}, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.k{40n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.k{7n}}}}], Li.Ex.add{Li.Ex.k{22n}, Li.Ex.add{Li.Ex.mul{4n, Li.Ex.v{0n}}, Li.Ex.v{1n}}}, Li.Ex.add{Li.Ex.add{Li.Ex.k{28n}, Li.Ex.v{2n}}, Li.Ex.k{43n}}, {==}, (h, {==})))
+    case Con{Nv.Pend.arg{_}, _}:
+      {==}
+    case Con{Nv.Pend.field{_}, _}:
+      {==}
+    case Con{Nv.Pend.fields{_, _}, _}:
+      {==}
+    case Nil{}:
+      {==}
+
+# An application that runs both
+# -----------------------------
+
+def zero.plus(o: Nv.Out, +W: Nat, -most: Nat, h: Fit(o, False{}, Nat.add(W, 0n), W, most)) -> Fit(o, False{}, W, W, most):
+  %K.add.zero(W) : Fit(o, False{}, _, W, most)
+  h
+
+# a frame of the code f that has the value and the environment of x
+def then.cost(-f: Cd.Code, +x: Cd.Code) -> Le(C.Code.cost(Nv.Code.then(f, x), False{}), 3n+C.Code.cost(x, False{})):
+  K.le.refl(3n+C.Code.cost(x, False{}))
+
+# both codes of a term, one in a frame: f is the code of the frame, from the code x with
+# the words Wx, and c the one that runs first
+def pair.fit(+sx: List<&2, Bool>, +sc: List<&2, Bool>, +s: List<&2, Bool>, +hs: Le(Len(s), Nat.max(Len(sx), Len(sc))), +f: Cd.Code, +c: Cd.Code, +Wx: Nat, +Wc: Nat, +W: Nat, +most: Nat, +hw: Le(Nat.add(16n, Nat.add(Wx, Wc)), W), +hm: Le(Nat.add(128n, W), most),
+  +hx: Le(Nat.mul(4n, Len(sx)), Wx), +hc: Le(Nat.add(Nat.mul(4n, Len(sc)), C.Code.cost(c, False{})), Wc), hf: Le(C.Code.cost(f, False{}), most), uf: A.Under(f, most), uc: A.Under(c, most)) -> Fit(Nv.Out.run(s, Nv.Code.wait(sx, sc, f, c)), False{}, W, W, most):
+  +d = Nv.Code.wait(sx, sc, f, c)
+  +k = C.Code.cost(c, False{})
+  +x = Li.lin([Len(s), C.Code.cost(d, False{}), Len(sx), Len(sc), k, Wx, Wc, W], [Li.Hy{1n, Li.Ex.add{Li.Ex.mul{4n, Li.Ex.v{0n}}, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.add{Li.Ex.mul{4n, Li.Ex.v{2n}}, Li.Ex.mul{4n, Li.Ex.v{3n}}}, Li.Ex.add{Li.Ex.k{3n}, Li.Ex.v{4n}}}}, Li.Hy{1n, Li.Ex.mul{4n, Li.Ex.v{2n}}, Li.Ex.v{5n}}, Li.Hy{1n, Li.Ex.add{Li.Ex.mul{4n, Li.Ex.v{3n}}, Li.Ex.v{4n}}, Li.Ex.v{6n}}, Li.Hy{1n, Li.Ex.add{Li.Ex.k{16n}, Li.Ex.add{Li.Ex.v{5n}, Li.Ex.v{6n}}}, Li.Ex.v{7n}}], Li.Ex.add{Li.Ex.mul{4n, Li.Ex.v{0n}}, Li.Ex.v{1n}}, Li.Ex.v{7n}, {==}, (wait.le(sx, sc, s, f, c, False{}, hs), (hx, (hc, (hw, {==})))))
+  +g = min.max(Len(sx), Len(sc))
+  run.fit(s, d, W, most, x,
+    Li.lin([Len(s), Nat.max(Len(sx), Len(sc)), Nat.min(Len(sx), Len(sc)), Len(sx), Len(sc), Wx, k, Wc, W], [Li.Hy{4n, Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Hy{4n, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{4n}}}, Li.Hy{1n, Li.Ex.mul{4n, Li.Ex.v{3n}}, Li.Ex.v{5n}}, Li.Hy{1n, Li.Ex.add{Li.Ex.mul{4n, Li.Ex.v{4n}}, Li.Ex.v{6n}}, Li.Ex.v{7n}}, Li.Hy{1n, Li.Ex.add{Li.Ex.k{16n}, Li.Ex.add{Li.Ex.v{5n}, Li.Ex.v{7n}}}, Li.Ex.v{8n}}], Li.Ex.add{Li.Ex.mul{4n, Li.Ex.v{0n}}, Li.Ex.k{2n}}, Li.Ex.v{8n}, {==}, (hs, (%g : Le(Nat.add(Nat.min(Len(sx), Len(sc)), Nat.max(Len(sx), Len(sc))), _); K.le.refl(Nat.add(Nat.min(Len(sx), Len(sc)), Nat.max(Len(sx), Len(sc)))), (hx, (hc, (hw, {==})))))),
+    Li.lin([Len(s), C.Code.cost(d, False{}), W, most], [Li.Hy{1n, Li.Ex.add{Li.Ex.mul{4n, Li.Ex.v{0n}}, Li.Ex.v{1n}}, Li.Ex.v{2n}}, Li.Hy{1n, Li.Ex.add{Li.Ex.k{128n}, Li.Ex.v{2n}}, Li.Ex.v{3n}}], Li.Ex.v{1n}, Li.Ex.v{3n}, {==}, (x, (hm, {==}))), wait.under(sx, sc, f, c, most, hf, uf, uc))
+
+# a call with many arguments: 4 words for each of them in the block that calls
+def call.cost(ds: List<&2, Bool>, +l: Cd.Atom, +n: Nat, +k: List<&2, Word(8n)>, +as: List<&2, Cd.Atom>) -> {C.Code.cost(Nv.Spine.call(ds, l, n, k, as), False{}) == Nat.add(Nat.mul(4n, Len(ds)), Nat.double(List.length(&2, Cd.Atom, as))) : Nat}:
+  match ds:
+    case Nil{}:
+      {==}
+    case Con{+d, +rest}:
+      +as2 = {Con{Nv.Atom.flag(d), Con{Cd.Atom.loc{n}, as}} : List<&2, Cd.Atom>}
+      +c = Nv.Spine.call(rest, Cd.Atom.loc{1n+n}, 2n+n, k, as2)
+      +m = Nat.double(List.length(&2, Cd.Atom, as))
+      Equal.trans(Nat, C.Code.cost(Cd.Code.open{l, c}, False{}), C.Code.cost(c, False{}), Nat.add(Nat.mul(4n, 1n+Len(rest)), m), A.open.far(l, c),
+        Equal.trans(Nat, C.Code.cost(c, False{}), Nat.add(Nat.mul(4n, Len(rest)), Nat.add(4n, m)), Nat.add(Nat.mul(4n, 1n+Len(rest)), m), call.cost(rest, Cd.Atom.loc{1n+n}, 2n+n, k, as2),
+          Li.lineq([Len(rest), m], Li.Ex.add{Li.Ex.mul{4n, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.k{4n}, Li.Ex.v{1n}}}, Li.Ex.add{Li.Ex.mul{4n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}}, Li.Ex.v{1n}}, {==})))
+
+def call.under(ds: List<&2, Bool>, -l: Cd.Atom, +n: Nat, -k: List<&2, Word(8n)>, +as: List<&2, Cd.Atom>, -most: Nat) -> A.Under(Nv.Spine.call(ds, l, n, k, as), most):
+  match ds:
+    case Nil{}:
+      {==}
+    case Con{+d, +rest}:
+      call.under(rest, Cd.Atom.loc{1n+n}, 2n+n, k, Con{Nv.Atom.flag(d), Con{Cd.Atom.loc{n}, as}}, most)
+
+# the code of the arguments of a call
+def args.big(ds: List<&2, Bool>, +sf: List<&2, Bool>, +a: Cd.Code, +sx: List<&2, Bool>, +x: Cd.Code, +Wf: Nat, +Wx: Nat, +ha: Le(Nat.add(Nat.mul(4n, Len(sf)), C.Code.cost(a, False{})), Wf), +hx: Le(Nat.add(Nat.mul(4n, Len(sx)), C.Code.cost(x, False{})), Wx)) ->
+  Le(Nat.add(Nat.mul(4n, Len(Nv.Mask.or(sf, sx))), C.Code.cost(Nv.Spine.args(ds, sf, a, sx, x), False{})), Nat.add(Nat.add(Wf, Wx), 3n)):
+  match ds:
+    case Nil{}:
+      Li.lin([Len(Nv.Mask.or(sf, sx)), Len(sf), Len(sx), C.Code.cost(a, False{}), Wf, C.Code.cost(x, False{}), Wx], [Li.Hy{4n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}, Li.Hy{1n, Li.Ex.add{Li.Ex.mul{4n, Li.Ex.v{1n}}, Li.Ex.v{3n}}, Li.Ex.v{4n}}, Li.Hy{1n, Li.Ex.add{Li.Ex.mul{4n, Li.Ex.v{2n}}, Li.Ex.v{5n}}, Li.Ex.v{6n}}], Li.Ex.add{Li.Ex.mul{4n, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.v{5n}}}, Li.Ex.add{Li.Ex.add{Li.Ex.v{4n}, Li.Ex.v{6n}}, Li.Ex.k{3n}}, {==}, (or.sum(sf, sx), (ha, (hx, {==}))))
+    case Con{_, _}:
+      +f = Nv.Code.then(Nv.Spine.next(), x)
+      +c = Nv.Code.wait(sx, sf, f, a)
+      Li.lin([Len(Nv.Mask.or(sf, sx)), C.Code.cost(c, False{}), Len(sx), Len(sf), C.Code.cost(a, False{}), Wf, C.Code.cost(x, False{}), Wx], [Li.Hy{1n, Li.Ex.add{Li.Ex.mul{4n, Li.Ex.v{0n}}, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.add{Li.Ex.mul{4n, Li.Ex.v{2n}}, Li.Ex.mul{4n, Li.Ex.v{3n}}}, Li.Ex.add{Li.Ex.k{3n}, Li.Ex.v{4n}}}}, Li.Hy{1n, Li.Ex.add{Li.Ex.mul{4n, Li.Ex.v{3n}}, Li.Ex.v{4n}}, Li.Ex.v{5n}}, Li.Hy{1n, Li.Ex.add{Li.Ex.mul{4n, Li.Ex.v{2n}}, Li.Ex.v{6n}}, Li.Ex.v{7n}}], Li.Ex.add{Li.Ex.mul{4n, Li.Ex.v{0n}}, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.add{Li.Ex.v{5n}, Li.Ex.v{7n}}, Li.Ex.k{3n}}, {==}, (wait.le(sx, sf, Nv.Mask.or(sf, sx), f, a, False{}, or.max2(sf, sx)), (ha, (hx, {==}))))
+
+def args.under(ds: List<&2, Bool>, +sf: List<&2, Bool>, -a: Cd.Code, +sx: List<&2, Bool>, +x: Cd.Code, +most: Nat, +h2: Le(2n, most), hf: Le(3n+C.Code.cost(x, False{}), most), ua: A.Under(a, most), ux: A.Under(x, most)) -> A.Under(Nv.Spine.args(ds, sf, a, sx, x), most):
+  match ds:
+    case Nil{}:
+      (h2, ({==}, ux))
+    case Con{_, _}:
+      wait.under(sx, sf, Nv.Code.then(Nv.Spine.next(), x), a, most, hf, (h2, ({==}, ux)), ua)
+
+# the code of the call
+def call.big(ds: List<&2, Bool>, +k: List<&2, Word(8n)>, +d: Bool, +a: Cd.Code, +x: Cd.Code, +l: Nat, +M: Nat, ha: Le(Nat.add(l, C.Code.cost(a, False{})), M), hx: Le(Nat.add(l, C.Code.cost(x, False{})), M)) -> Le(Nat.add(l, C.Code.cost(Nv.Spine.run(ds, k, d, a, x), False{})), 2n+M):
+  match ds:
+    case Nil{}:
+      Li.lin([l, C.Code.cost(x, False{}), M], [Li.Hy{1n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Ex.v{2n}}], Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.v{1n}}}, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.v{2n}}, {==}, (hx, {==}))
+    case Con{_, _}:
+      Li.lin([l, C.Code.cost(a, False{}), M], [Li.Hy{1n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Ex.v{2n}}], Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.v{1n}}}, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.v{2n}}, {==}, (ha, {==}))
+
+def run.under(ds: List<&2, Bool>, +k: List<&2, Word(8n)>, +d: Bool, -a: Cd.Code, -x: Cd.Code, +most: Nat, h: Le(Nat.add(Nat.mul(4n, Nat.add(1n, Len(ds))), 0n), most), ua: A.Under(a, most), ux: A.Under(x, most)) -> A.Under(Nv.Spine.run(ds, k, d, a, x), most):
+  match ds:
+    case Nil{}:
+      (h, ({==}, ux))
+    case Con{+e, +rest}:
+      +ds1 = {Con{d, Con{e, rest}} : List<&2, Bool>}
+      (%Equal.sym(Nat, C.Code.cost(Nv.Spine.call(ds1, Nv.Atom.e(), 1n, k, Nil{}), False{}), Nat.add(Nat.mul(4n, Len(ds1)), 0n), call.cost(ds1, Nv.Atom.e(), 1n, k, Nil{})) : Le(_, most)
+        h, (call.under(ds1, Nv.Atom.e(), 1n, k, Nil{}, most), ua))
+
+def spine.fit(+ds: List<&2, Bool>, +k: List<&2, Word(8n)>, +r: Nat, +dead: Bool, +sf: List<&2, Bool>, +af: Cd.Code, +sx: List<&2, Bool>, +x: Cd.Code, +Wf: Nat, +Wx: Nat, +most: Nat, +hm: Le(Nat.add(128n, Nat.add(28n, Nat.add(Wf, Wx))), most),
+  +hs: Le(Nat.mul(4n, Len(ds)), Wf), +ha: Le(Nat.add(Nat.mul(4n, Len(sf)), C.Code.cost(af, False{})), Wf), +hx: Le(Nat.add(Nat.mul(4n, Len(sx)), C.Code.cost(x, False{})), Wx), ua: A.Under(af, most), +ux: A.Under(x, most)) ->
+  Fit(Nv.Spine.out(ds, k, r, dead, Nv.Mask.or(sf, sx), Nv.Spine.args(ds, sf, af, sx, x), x), False{}, 28n+Nat.add(Wf, Wx), 28n+Nat.add(Wf, Wx), most):
+  +s = Nv.Mask.or(sf, sx)
+  +a = Nv.Spine.args(ds, sf, af, sx, x)
+  +c = Nv.Spine.run(ds, k, dead, a, x)
+  +y = args.big(ds, sf, af, sx, x, Wf, Wx, ha, hx)
+  +l = Li.lin([Len(s), Len(sf), Len(sx), C.Code.cost(af, False{}), Wf, C.Code.cost(x, False{}), Wx], [Li.Hy{4n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}, Li.Hy{1n, Li.Ex.add{Li.Ex.mul{4n, Li.Ex.v{1n}}, Li.Ex.v{3n}}, Li.Ex.v{4n}}, Li.Hy{1n, Li.Ex.add{Li.Ex.mul{4n, Li.Ex.v{2n}}, Li.Ex.v{5n}}, Li.Ex.v{6n}}], Li.Ex.mul{4n, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.v{4n}, Li.Ex.v{6n}}, {==}, (or.sum(sf, sx), (ha, (hx, {==}))))
+  +z = call.big(ds, k, dead, a, x, Nat.mul(4n, Len(s)), Nat.add(Nat.add(Wf, Wx), 3n), y,
+    Li.lin([Len(s), Len(sf), Len(sx), C.Code.cost(af, False{}), Wf, C.Code.cost(x, False{}), Wx], [Li.Hy{4n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}, Li.Hy{1n, Li.Ex.add{Li.Ex.mul{4n, Li.Ex.v{1n}}, Li.Ex.v{3n}}, Li.Ex.v{4n}}, Li.Hy{1n, Li.Ex.add{Li.Ex.mul{4n, Li.Ex.v{2n}}, Li.Ex.v{5n}}, Li.Ex.v{6n}}], Li.Ex.add{Li.Ex.mul{4n, Li.Ex.v{0n}}, Li.Ex.v{5n}}, Li.Ex.add{Li.Ex.add{Li.Ex.v{4n}, Li.Ex.v{6n}}, Li.Ex.k{3n}}, {==}, (or.sum(sf, sx), (ha, (hx, {==})))))
+  +hb = Li.lin([Len(sx), C.Code.cost(x, False{}), Wx, Wf, most], [Li.Hy{1n, Li.Ex.add{Li.Ex.mul{4n, Li.Ex.v{0n}}, Li.Ex.v{1n}}, Li.Ex.v{2n}}, Li.Hy{1n, Li.Ex.add{Li.Ex.k{128n}, Li.Ex.add{Li.Ex.k{28n}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{2n}}}}, Li.Ex.v{4n}}], Li.Ex.add{Li.Ex.k{3n}, Li.Ex.v{1n}}, Li.Ex.v{4n}, {==}, (hx, (hm, {==})))
+  +u = args.under(ds, sf, af, sx, x, most, Li.lin([Wf, Wx, most], [Li.Hy{1n, Li.Ex.add{Li.Ex.k{128n}, Li.Ex.add{Li.Ex.k{28n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}}, Li.Ex.v{2n}}], Li.Ex.k{2n}, Li.Ex.v{2n}, {==}, (hm, {==})), hb, ua, ux)
+  +v = run.under(ds, k, dead, a, x, most, Li.lin([Len(ds), Wf, Wx, most], [Li.Hy{1n, Li.Ex.mul{4n, Li.Ex.v{0n}}, Li.Ex.v{1n}}, Li.Hy{1n, Li.Ex.add{Li.Ex.k{128n}, Li.Ex.add{Li.Ex.k{28n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}}, Li.Ex.v{3n}}], Li.Ex.add{Li.Ex.mul{4n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}}, Li.Ex.k{0n}}, Li.Ex.v{3n}, {==}, (hs, (hm, {==}))), u, ux)
+  (Li.lin([Len(s), C.Code.cost(c, False{}), Wf, Wx], [Li.Hy{1n, Li.Ex.add{Li.Ex.mul{4n, Li.Ex.v{0n}}, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.add{Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}, Li.Ex.k{3n}}}}], Li.Ex.add{Li.Ex.mul{4n, Li.Ex.v{0n}}, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.k{28n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}}, {==}, (z, {==})),
+    (Li.lin([Len(s), Wf, Wx], [Li.Hy{1n, Li.Ex.mul{4n, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}], Li.Ex.add{Li.Ex.mul{4n, Li.Ex.v{0n}}, Li.Ex.k{2n}}, Li.Ex.add{Li.Ex.k{28n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}, {==}, (l, {==})),
+      (Li.lin([Len(s), C.Code.cost(a, False{}), Wf, Wx], [Li.Hy{1n, Li.Ex.add{Li.Ex.mul{4n, Li.Ex.v{0n}}, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}, Li.Ex.k{3n}}}], Li.Ex.add{Li.Ex.mul{4n, Li.Ex.v{0n}}, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.k{28n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}}, {==}, (y, {==})),
+        (Li.lin([Len(ds), Wf, Wx], [Li.Hy{1n, Li.Ex.mul{4n, Li.Ex.v{0n}}, Li.Ex.v{1n}}], Li.Ex.mul{4n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}}, Li.Ex.add{Li.Ex.k{28n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}, {==}, (hs, {==})),
+          (v, ((Li.lin([Len(s), C.Code.cost(c, False{}), Wf, Wx, most], [Li.Hy{1n, Li.Ex.add{Li.Ex.mul{4n, Li.Ex.v{0n}}, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.add{Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}, Li.Ex.k{3n}}}}, Li.Hy{1n, Li.Ex.add{Li.Ex.k{128n}, Li.Ex.add{Li.Ex.k{28n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}}}, Li.Ex.v{4n}}], Li.Ex.v{1n}, Li.Ex.v{4n}, {==}, (z, (hm, {==}))), (v, {==})), u))))))
+
+# an application whose function and argument run first
+def app.pair(+dead: Bool, +sf: List<&2, Bool>, +cf: Cd.Code, +sx: List<&2, Bool>, +x: Cd.Code, +Wf: Nat, +Wx: Nat, +most: Nat, +hm: Le(Nat.add(128n, Nat.add(28n, Nat.add(Wf, Wx))), most),
+  +hf: Le(Nat.add(Nat.mul(4n, Len(sf)), C.Code.cost(cf, False{})), Wf), +hx: Le(Nat.add(Nat.mul(4n, Len(sx)), C.Code.cost(x, False{})), Wx), uf: A.Under(cf, most), ux: A.Under(x, most)) ->
+  Fit(Nv.Out.run(Nv.Mask.or(sf, sx), Nv.Code.wait(sx, sf, Nv.Code.then(Cd.Code.app{dead, Cd.Atom.loc{0n}, Cd.Atom.loc{1n}}, x), cf)), False{}, 28n+Nat.add(Wf, Wx), 28n+Nat.add(Wf, Wx), most):
+  pair.fit(sx, sf, Nv.Mask.or(sf, sx), or.max2(sf, sx), Nv.Code.then(Cd.Code.app{dead, Cd.Atom.loc{0n}, Cd.Atom.loc{1n}}, x), cf, Wx, Wf, 28n+Nat.add(Wf, Wx), most, Li.lin([Wx, Wf], Nil{}, Li.Ex.add{Li.Ex.k{16n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}, Li.Ex.add{Li.Ex.k{28n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{0n}}}, {==}, {==}), hm,
+    Li.lin([Len(sx), C.Code.cost(x, False{}), Wx], [Li.Hy{1n, Li.Ex.add{Li.Ex.mul{4n, Li.Ex.v{0n}}, Li.Ex.v{1n}}, Li.Ex.v{2n}}], Li.Ex.mul{4n, Li.Ex.v{0n}}, Li.Ex.v{2n}, {==}, (hx, {==})), hf, Li.lin([Len(sx), C.Code.cost(x, False{}), Wx, Wf, most], [Li.Hy{1n, Li.Ex.add{Li.Ex.mul{4n, Li.Ex.v{0n}}, Li.Ex.v{1n}}, Li.Ex.v{2n}}, Li.Hy{1n, Li.Ex.add{Li.Ex.k{128n}, Li.Ex.add{Li.Ex.k{28n}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{2n}}}}, Li.Ex.v{4n}}], Li.Ex.add{Li.Ex.k{3n}, Li.Ex.v{1n}}, Li.Ex.v{4n}, {==}, (hx, (hm, {==}))),
+    (K.le.of_zero(most), ({==}, ux)), uf)
+
+def run.out(+dead: Bool, p: Nv.Spine, +sf: List<&2, Bool>, +cf: Cd.Code, +af: Cd.Code, +sx: List<&2, Bool>, +x: Cd.Code, +Wf: Nat, +Wx: Nat, +most: Nat, +hm: Le(Nat.add(128n, Nat.add(28n, Nat.add(Wf, Wx))), most), hp: Spine.le(p, Wf),
+  hf: Le(Nat.add(Nat.mul(4n, Len(sf)), C.Code.cost(cf, False{})), Wf), ha: Le(Nat.add(Nat.mul(4n, Len(sf)), C.Code.cost(af, False{})), Wf), hx: Le(Nat.add(Nat.mul(4n, Len(sx)), C.Code.cost(x, False{})), Wx), uf: A.Under(cf, most), ua: A.Under(af, most), ux: A.Under(x, most)) ->
+  Fit(Nv.Call.run.out(dead, p, sf, cf, af, sx, x), False{}, 28n+Nat.add(Wf, Wx), 28n+Nat.add(Wf, Wx), most):
+  match p:
+    case Nv.Spine.of{+k, +ds, 1n+(+r)}:
+      spine.fit(ds, k, r, dead, sf, af, sx, x, Wf, Wx, most, hm, hp, ha, hx, ua, ux)
+    case Nv.Spine.of{_, _, 0n}:
+      app.pair(dead, sf, cf, sx, x, Wf, Wx, most, hm, hf, hx, uf, ux)
+    case Nv.Spine.none{}:
+      app.pair(dead, sf, cf, sx, x, Wf, Wx, most, hm, hf, hx, uf, ux)
+
+def Call.ok(o: Nv.Call, W: Nat) -> Data:
+  match o:
+    case Nv.Call.arg{v, _}:
+      Arg.ok(v, W)
+    case Nv.Call.run{}:
+      Ok(True{})
+
+def raw.ok(raw: Bool, v: Maybe<&2, Nat>, +W: Nat, h: Arg.ok(v, W)) -> Call.ok(Nv.Call.mode.raw(raw, v), W):
+  match raw:
+    case True{}:
+      h
+    case False{}:
+      {==}
+
+# the words of a variable
+def VarW(i: Nat) -> Nat:
+  Nat.add(28n, Nat.mul(8n, i))
+
+def var.ok(+raw: Bool, +v: Nat, t: Maybe<&2, Bool>) -> Call.ok(Nv.Call.mode.var(raw, v, t), VarW(v)):
+  match t:
+    case Some{False{}}:
+      K.le.refl(VarW(v))
+    case Some{True{}}:
+      raw.ok(raw, Some{v}, VarW(v), K.le.refl(VarW(v)))
+    case None{}:
+      raw.ok(raw, None{}, VarW(v), K.le.add(28n, Nat.mul(8n, v)))
+
+# the argument of an application that does not run it is a variable
+def mode.arg(takes: Bool, +raw: Bool, x: Bk.Term, +tn: List<&2, Bool>) -> Call.ok(Nv.Call.mode(takes, raw, x, tn), C.Term.words(x)):
+  match takes x:
+    case True{} Bk.Term.Var{+v}:
+      var.ok(raw, v, List.get(&2, Bool, tn, v))
+    case False{} _:
+      {==}
+    case True{} Bk.Term.Ref{_}:
+      {==}
+    case True{} Bk.Term.Ann{_, _}:
+      {==}
+    case True{} Bk.Term.Let{_, _, _}:
+      {==}
+    case True{} Bk.Term.Typ{_}:
+      {==}
+    case True{} Bk.Term.Min{_, _}:
+      {==}
+    case True{} Bk.Term.All{_, _, _}:
+      {==}
+    case True{} Bk.Term.Lam{_, _}:
+      {==}
+    case True{} Bk.Term.App{_, _, _}:
+      {==}
+    case True{} Bk.Term.Sig{_, _, _}:
+      {==}
+    case True{} Bk.Term.Tup{_, _, _}:
+      {==}
+    case True{} Bk.Term.Prj{_}:
+      {==}
+    case True{} Bk.Term.Enu{_}:
+      {==}
+    case True{} Bk.Term.Lab{_}:
+      {==}
+    case True{} Bk.Term.Mat{_, _, _}:
+      {==}
+    case True{} Bk.Term.Efq{}:
+      {==}
+    case True{} Bk.Term.Eql{_, _, _}:
+      {==}
+    case True{} Bk.Term.Rfl{}:
+      {==}
+    case True{} Bk.Term.Rwt{_, _, _}:
+      {==}
+
+def pick.le(raw: Bool, -s: List<&2, Bool>, -c: Cd.Code, -r: Cd.Code, -W: Nat, h: Le(Big(s, c, False{}), W), g: Le(Big(s, r, False{}), W)) -> Le(Big(s, Nv.Code.pick(raw, c, r), False{}), W):
+  match raw:
+    case True{}:
+      g
+    case False{}:
+      h
+
+def pick.under(raw: Bool, -c: Cd.Code, -r: Cd.Code, -most: Nat, h: A.Under(c, most), g: A.Under(r, most)) -> A.Under(Nv.Code.pick(raw, c, r), most):
+  match raw:
+    case True{}:
+      g
+    case False{}:
+      h
+
+def app.res(+me: Me(), o: Nv.Call, +dead: Bool, +ds: List<&2, Nv.Pend>, f: Nv.Out, x: Nv.Out, +Wf: Nat, +Wx: Nat, +most: Nat, +hm: Le(Nat.add(128n, Nat.add(28n, Nat.add(Wf, Wx))), most), ok: Call.ok(o, Wx),
+  h: Fit(f, C.Pend.near(Nv.Call.args(o, ds), Nv.Call.in_tree(o, me)), Nat.add(Wf, Pw(Nv.Call.args(o, ds), Nv.Call.in_tree(o, me))), Wf, most), g: Fit(x, False{}, Nat.add(Wx, 0n), Wx, most)) ->
+  Res(ds, me, Nv.App.out(me, o, dead, ds, f, x), 28n+Nat.add(Wf, Wx), most):
+  match o f x:
+    case Nv.Call.arg{+v, +t} Nv.Out{+s, +c, _, _, _} _:
+      (i0, h2) = h
+      (_, h3) = h2
+      (_, h4) = h3
+      (_, h5) = h4
+      (u, _) = h5
+      +i = i0
+      +k = ok
+      +d = Nv.Call.arg.code(me, v, dead, s, t, ds, c)
+      +s2 = Nv.Call.arg.needs(v, s)
+      +y = arg.big(me, v, dead, s, t, ds, c, True{}, Wf, Wx, i, k)
+      +z = Li.lin([Len(s2), C.Code.cost(Nv.Call.arg.code(me, v, dead, s, t, Nil{}, c), True{}), Wf, Wx], [Li.Hy{1n, Li.Ex.add{Li.Ex.mul{4n, Li.Ex.v{0n}}, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.k{0n}, Li.Ex.add{Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}, Li.Ex.k{7n}}}}], Li.Ex.mul{4n, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}, Li.Ex.k{7n}}, {==}, (arg.big(me, v, dead, s, t, Nil{}, c, True{}, Wf, Wx, i, k), {==}))
+      (arg.out(ds, me, s2, d, Nat.add(Wf, Wx), most, hm, y, z, arg.un(me, v, dead, s, t, ds, c, most, u)), arg.front(ds, me, s2, d, Nat.add(Wf, Wx), y))
+    case Nv.Call.run{} Nv.Out{+sf, +cf, _, +af, +p} Nv.Out{+sx, +cx, +rx, _, _}:
+      (f1, h2) = h
+      (_, h3) = h2
+      (f3, h4) = h3
+      (fp, h5) = h4
+      (uc, h6) = h5
+      (_, ua) = h6
+      (x1, g2) = g
+      (x2, g3) = g2
+      (_, g4) = g3
+      (_, g5) = g4
+      (vc, g6) = g5
+      (vr, _) = g6
+      +y = Nv.Code.pick(dead, cx, rx)
+      +W = Nat.add(28n, Nat.add(Wf, Wx))
+      leaf.res(ds, me, Nv.Call.run.out(dead, p, sf, cf, af, sx, y), W, most, run.out(dead, p, sf, cf, af, sx, y, Wf, Wx, most, hm, fp,
+        Li.lin([Len(sf), C.Code.cost(cf, False{}), Wf], [Li.Hy{1n, Li.Ex.add{Li.Ex.mul{4n, Li.Ex.v{0n}}, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.k{0n}}}], Li.Ex.add{Li.Ex.mul{4n, Li.Ex.v{0n}}, Li.Ex.v{1n}}, Li.Ex.v{2n}, {==}, (f1, {==})), f3,
+        pick.le(dead, sx, cx, rx, Wx, Li.lin([Len(sx), C.Code.cost(cx, False{}), Wx], [Li.Hy{1n, Li.Ex.add{Li.Ex.mul{4n, Li.Ex.v{0n}}, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.k{0n}}}], Li.Ex.add{Li.Ex.mul{4n, Li.Ex.v{0n}}, Li.Ex.v{1n}}, Li.Ex.v{2n}, {==}, (x1, {==})), Li.lin([Len(sx), C.Code.cost(rx, False{}), Wx], [Li.Hy{1n, Li.Ex.add{Li.Ex.mul{4n, Li.Ex.v{0n}}, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.k{0n}}}], Li.Ex.add{Li.Ex.mul{4n, Li.Ex.v{0n}}, Li.Ex.v{1n}}, Li.Ex.v{2n}, {==}, (x2, {==}))),
+        uc, ua, pick.under(dead, cx, rx, most, vc, vr)))
+
+# Other terms
+# -----------
+
+def one.le(+i: Nat) -> Le(Nat.add(Nat.mul(4n, Len(Nv.Mask.one(i))), 0n), Nat.add(28n, Nat.mul(8n, i))):
+  Li.lin([Len(Nv.Mask.one(i)), i], [Li.Hy{4n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{1n}}}], Li.Ex.add{Li.Ex.mul{4n, Li.Ex.v{0n}}, Li.Ex.k{0n}}, Li.Ex.add{Li.Ex.k{28n}, Li.Ex.mul{8n, Li.Ex.v{1n}}}, {==}, (%Equal.sym(Nat, Len(Nv.Mask.one(i)), 1n+i, one.len(i)) : Le(_, 1n+i); K.le.refl(1n+i), {==}))
+
+def var.fit(+i: Nat, t: Maybe<&2, Bool>, -most: Nat) -> Fit(Nv.Var.out(i, t), False{}, VarW(i), VarW(i), most):
+  match t:
+    case Some{False{}}:
+      +x = one.le(i)
+      (x, (x, (x, ({==}, ({==}, ({==}, {==}))))))
+    case Some{True{}}:
+      +x = one.le(i)
+      (x, (x, (x, ({==}, ({==}, ({==}, {==}))))))
+    case None{}:
+      +z = K.le.of_zero(VarW(i))
+      (z, (z, (z, ({==}, ({==}, ({==}, {==}))))))
+
+def ref.fit(-k: List<&2, Word(8n)>, g: Maybe<&2, Nv.Sig>, +most: Nat) -> Fit(Nv.Ref.out(k, g), False{}, 8n, 8n, most):
+  match g:
+    case Some{Nv.Sig.fun{_}}:
+      ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, {==}))))))
+    case Some{Nv.Sig.run{}}:
+      ({==}, ({==}, ({==}, ({==}, ({==}, ((K.le.of_zero(most), ({==}, {==})), {==}))))))
+    case None{}:
+      ({==}, ({==}, ({==}, ({==}, ({==}, ((K.le.of_zero(most), ({==}, {==})), {==}))))))
+
+def const.fit(-c: Cd.Code, -most: Nat, h: Le(C.Code.cost(c, False{}), 8n), +u: A.Under(c, most)) -> Fit(Nv.Out.value(Nil{}, c), False{}, 8n, 8n, most):
+  +x = h
+  (x, (x, ({==}, ({==}, (u, (u, {==}))))))
+
+def ann.fit(x: Nv.Out, +W: Nat, +most: Nat, hm: Le(Nat.add(128n, Nat.add(16n, W)), most), h: Fit(x, False{}, W, W, most)) -> Fit(Nv.Ann.out(x), False{}, 16n+W, 16n+W, most):
+  match x:
+    case Nv.Out{+s, +c, _, _, _}:
+      (i0, h2) = h
+      (_, h3) = h2
+      (_, h4) = h3
+      (_, h5) = h4
+      (u, _) = h5
+      +i = i0
+      run.fit(s, c, 16n+W, most, Li.lin([Len(s), C.Code.cost(c, False{}), W], [Li.Hy{1n, Li.Ex.add{Li.Ex.mul{4n, Li.Ex.v{0n}}, Li.Ex.v{1n}}, Li.Ex.v{2n}}], Li.Ex.add{Li.Ex.mul{4n, Li.Ex.v{0n}}, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.k{16n}, Li.Ex.v{2n}}, {==}, (i, {==})), Li.lin([Len(s), C.Code.cost(c, False{}), W], [Li.Hy{1n, Li.Ex.add{Li.Ex.mul{4n, Li.Ex.v{0n}}, Li.Ex.v{1n}}, Li.Ex.v{2n}}], Li.Ex.add{Li.Ex.mul{4n, Li.Ex.v{0n}}, Li.Ex.k{2n}}, Li.Ex.add{Li.Ex.k{16n}, Li.Ex.v{2n}}, {==}, (i, {==})),
+        Li.lin([Len(s), C.Code.cost(c, False{}), W, most], [Li.Hy{1n, Li.Ex.add{Li.Ex.mul{4n, Li.Ex.v{0n}}, Li.Ex.v{1n}}, Li.Ex.v{2n}}, Li.Hy{1n, Li.Ex.add{Li.Ex.k{128n}, Li.Ex.add{Li.Ex.k{16n}, Li.Ex.v{2n}}}, Li.Ex.v{3n}}], Li.Ex.v{1n}, Li.Ex.v{3n}, {==}, (i, (hm, {==}))), u)
+
+# a frame that binds the value that it waited for
+def let.fit(+q: Bk.Quan, +sf: List<&2, Bool>, +cf: Cd.Code, +sv: List<&2, Bool>, +cv: Cd.Code, +Wv: Nat, +Wf: Nat, +most: Nat, +hm: Le(Nat.add(128n, Nat.add(16n, Nat.add(Wv, Wf))), most), +hf: Le(Nat.add(Nat.mul(4n, Len(sf)), C.Code.cost(cf, False{})), Wf), hv: Le(Nat.add(Nat.mul(4n, Len(sv)), C.Code.cost(cv, False{})), Wv), uf: A.Under(cf, most), uv: A.Under(cv, most)) ->
+  Fit(Nv.Out.run(Nv.Mask.or(Nv.Mask.tail(sf), sv), Nv.Code.wait(Nv.Mask.tail(sf), sv, Nv.Lam.bind(None{}, q, sf, Cd.Atom.loc{1n}, 2n, Nil{}, Nv.Atom.p(), cf), cv)), False{}, 16n+Nat.add(Wv, Wf), 16n+Nat.add(Wv, Wf), most):
+  +s = Nv.Mask.tail(sf)
+  +f = Nv.Lam.bind(None{}, q, sf, Cd.Atom.loc{1n}, 2n, Nil{}, Nv.Atom.p(), cf)
+  +k = C.Code.cost(cf, False{})
+  pair.fit(s, sv, Nv.Mask.or(s, sv), or.max(s, sv), f, cv, Wf, Wv, 16n+Nat.add(Wv, Wf), most, Li.lin([Wf, Wv], Nil{}, Li.Ex.add{Li.Ex.k{16n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}, Li.Ex.add{Li.Ex.k{16n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{0n}}}, {==}, {==}), hm, Li.lin([Len(s), Len(sf), k, Wf], [Li.Hy{4n, Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Hy{1n, Li.Ex.add{Li.Ex.mul{4n, Li.Ex.v{1n}}, Li.Ex.v{2n}}, Li.Ex.v{3n}}], Li.Ex.mul{4n, Li.Ex.v{0n}}, Li.Ex.v{3n}, {==}, (tail.len(sf), (hf, {==}))), hv,
+    Li.lin([C.Code.cost(f, False{}), k, Len(sf), Wf, Wv, most], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.v{1n}}}, Li.Hy{1n, Li.Ex.add{Li.Ex.mul{4n, Li.Ex.v{2n}}, Li.Ex.v{1n}}, Li.Ex.v{3n}}, Li.Hy{1n, Li.Ex.add{Li.Ex.k{128n}, Li.Ex.add{Li.Ex.k{16n}, Li.Ex.add{Li.Ex.v{4n}, Li.Ex.v{3n}}}}, Li.Ex.v{5n}}], Li.Ex.v{0n}, Li.Ex.v{5n}, {==}, (any(f, Nat.add(2n, k), bind.both(None{}, q, sf, Cd.Atom.loc{1n}, 2n, Nil{}, Nv.Atom.p(), cf), False{}), (hf, (hm, {==})))),
+    bind.under(None{}, q, sf, Cd.Atom.loc{1n}, 2n, Nil{}, Nv.Atom.p(), cf, most, uf), uv)
+
+def let.dead(has: Bool, +sf: List<&2, Bool>, +cf: Cd.Code, +sv: List<&2, Bool>, +rv: Cd.Code, +Wv: Nat, +Wf: Nat, +most: Nat, +hm: Le(Nat.add(128n, Nat.add(16n, Nat.add(Wv, Wf))), most), +hf: Le(Nat.add(Nat.mul(4n, Len(sf)), C.Code.cost(cf, False{})), Wf), hv: Le(Nat.add(Nat.mul(4n, Len(sv)), C.Code.cost(rv, False{})), Wv), uf: A.Under(cf, most), uv: A.Under(rv, most)) ->
+  Fit(Nv.Let.dead(has, sf, cf, sv, rv), False{}, 16n+Nat.add(Wv, Wf), 16n+Nat.add(Wv, Wf), most):
+  match has:
+    case True{}:
+      let.fit(Bk.Quan.Q0{}, sf, cf, sv, rv, Wv, Wf, most, hm, hf, hv, uf, uv)
+    case False{}:
+      +s = Nv.Mask.tail(sf)
+      +t = tail.len(sf)
+      run.fit(s, cf, 16n+Nat.add(Wv, Wf), most, Li.lin([Len(s), Len(sf), C.Code.cost(cf, False{}), Wf, Wv], [Li.Hy{4n, Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Hy{1n, Li.Ex.add{Li.Ex.mul{4n, Li.Ex.v{1n}}, Li.Ex.v{2n}}, Li.Ex.v{3n}}], Li.Ex.add{Li.Ex.mul{4n, Li.Ex.v{0n}}, Li.Ex.v{2n}}, Li.Ex.add{Li.Ex.k{16n}, Li.Ex.add{Li.Ex.v{4n}, Li.Ex.v{3n}}}, {==}, (t, (hf, {==}))),
+        Li.lin([Len(s), Len(sf), C.Code.cost(cf, False{}), Wf, Wv], [Li.Hy{4n, Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Hy{1n, Li.Ex.add{Li.Ex.mul{4n, Li.Ex.v{1n}}, Li.Ex.v{2n}}, Li.Ex.v{3n}}], Li.Ex.add{Li.Ex.mul{4n, Li.Ex.v{0n}}, Li.Ex.k{2n}}, Li.Ex.add{Li.Ex.k{16n}, Li.Ex.add{Li.Ex.v{4n}, Li.Ex.v{3n}}}, {==}, (t, (hf, {==}))),
+        Li.lin([Len(sf), C.Code.cost(cf, False{}), Wf, Wv, most], [Li.Hy{1n, Li.Ex.add{Li.Ex.mul{4n, Li.Ex.v{0n}}, Li.Ex.v{1n}}, Li.Ex.v{2n}}, Li.Hy{1n, Li.Ex.add{Li.Ex.k{128n}, Li.Ex.add{Li.Ex.k{16n}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{2n}}}}, Li.Ex.v{4n}}], Li.Ex.v{1n}, Li.Ex.v{4n}, {==}, (hf, (hm, {==}))), uf)
+
+def let.out(q: Bk.Quan, v: Nv.Out, f: Nv.Out, +Wv: Nat, +Wf: Nat, +most: Nat, hm: Le(Nat.add(128n, Nat.add(16n, Nat.add(Wv, Wf))), most), h: Fit(v, False{}, Wv, Wv, most), g: Fit(f, False{}, Wf, Wf, most)) -> Fit(Nv.Let.out(q, v, f), False{}, 16n+Nat.add(Wv, Wf), 16n+Nat.add(Wv, Wf), most):
+  match q v f:
+    case Bk.Quan.Q0{} Nv.Out{+sv, _, +rv, _, _} Nv.Out{+sf, +cf, _, _, _}:
+      (_, h2) = h
+      (i, h3) = h2
+      (_, h4) = h3
+      (_, h5) = h4
+      (_, h6) = h5
+      (uv, _) = h6
+      (j, g2) = g
+      (_, g3) = g2
+      (_, g4) = g3
+      (_, g5) = g4
+      (uf, _) = g5
+      let.dead(Nv.Mask.head(sf), sf, cf, sv, rv, Wv, Wf, most, hm, j, i, uf, uv)
+    case Bk.Quan.Q1{} Nv.Out{+sv, +cv, _, _, _} Nv.Out{+sf, +cf, _, _, _}:
+      (i, h2) = h
+      (_, h3) = h2
+      (_, h4) = h3
+      (_, h5) = h4
+      (uv, _) = h5
+      (j, g2) = g
+      (_, g3) = g2
+      (_, g4) = g3
+      (_, g5) = g4
+      (uf, _) = g5
+      let.fit(Bk.Quan.Q1{}, sf, cf, sv, cv, Wv, Wf, most, hm, j, i, uf, uv)
+    case Bk.Quan.Q2{} Nv.Out{+sv, +cv, _, _, _} Nv.Out{+sf, +cf, _, _, _}:
+      (i, h2) = h
+      (_, h3) = h2
+      (_, h4) = h3
+      (_, h5) = h4
+      (uv, _) = h5
+      (j, g2) = g
+      (_, g3) = g2
+      (_, g4) = g3
+      (_, g5) = g4
+      (uf, _) = g5
+      let.fit(Bk.Quan.Q2{}, sf, cf, sv, cv, Wv, Wf, most, hm, j, i, uf, uv)
+
+# a constant is a pair of two constants, and 2 words more
+def Const.le(m: Maybe<&2, Cd.Val>, k: Nat) -> Data:
+  match m:
+    case Some{v}:
+      Le(Nat.double(C.Val.pairs(v)), k)
+    case None{}:
+      Ok(True{})
+
+def const.of(c: Cd.Code) -> Const.le(Nv.Code.const(c), C.Code.cost(c, False{})):
+  match c:
+    case Cd.Code.ret{Cd.Atom.lab{_}}:
+      {==}
+    case Cd.Code.ret{Cd.Atom.rfl{}}:
+      {==}
+    case Cd.Code.lit{+v}:
+      K.le.refl(Nat.double(C.Val.pairs(v)))
+    case Cd.Code.ret{Cd.Atom.loc{_}}:
+      {==}
+    case Cd.Code.ret{Cd.Atom.opq{}}:
+      {==}
+    case Cd.Code.ret{Cd.Atom.nil{}}:
+      {==}
+    case Cd.Code.ret{Cd.Atom.glo{_}}:
+      {==}
+    case Cd.Code.ret{Cd.Atom.bad{}}:
+      {==}
+    case Cd.Code.eval{_}:
+      {==}
+    case Cd.Code.app{_, _, _}:
+      {==}
+    case Cd.Code.apply{_, _, _}:
+      {==}
+    case Cd.Code.call{_, _}:
+      {==}
+    case Cd.Code.jump{_}:
+      {==}
+    case Cd.Code.push{_, _, _}:
+      {==}
+    case Cd.Code.tup{_, _, _, _}:
+      {==}
+    case Cd.Code.con{_, _, _}:
+      {==}
+    case Cd.Code.clo{_, _, _, _}:
+      {==}
+    case Cd.Code.exp{_, _, _}:
+      {==}
+    case Cd.Code.pap{_, _, _, _}:
+      {==}
+    case Cd.Code.open{_, _}:
+      {==}
+    case Cd.Code.split{_, _, _}:
+      {==}
+    case Cd.Code.unpair{_, _}:
+      {==}
+    case Cd.Code.data{_, _}:
+      {==}
+    case Cd.Code.mat{_, _, _, _}:
+      {==}
+    case Cd.Code.case{_, _, _, _, _}:
+      {==}
+    case Cd.Code.rfl{_, _}:
+      {==}
+    case Cd.Code.min{_, _}:
+      {==}
+    case Cd.Code.cut{_, _}:
+      {==}
+    case Cd.Code.more{_, _, _}:
+      {==}
+    case Cd.Code.stuck{}:
+      {==}
+
+def const.up(m: Maybe<&2, Cd.Val>, +k: Nat, +n: Nat, h: Const.le(m, k), g: Le(k, n)) -> Const.le(m, n):
+  match m:
+    case Some{+v}:
+      K.le.trans(Nat.double(C.Val.pairs(v)), k, n, h, g)
+    case None{}:
+      {==}
+
+def const.two(+a: Nat, +b: Nat, +ka: Nat, +kb: Nat, h: Le(Nat.double(a), ka), g: Le(Nat.double(b), kb)) -> Le(Nat.double(1n+Nat.add(a, b)), 2n+Nat.add(ka, kb)):
+  %Equal.sym(Nat, Nat.double(Nat.add(a, b)), Nat.add(Nat.double(a), Nat.double(b)), A.double.add(a, b)) : Le(2n+_, 2n+Nat.add(ka, kb))
+  A.le.sum(Nat.double(a), ka, Nat.double(b), kb, h, g)
+
+def const.pair(q: Bk.Quan, a: Maybe<&2, Cd.Val>, b: Maybe<&2, Cd.Val>, +ka: Nat, +kb: Nat, h: Const.le(a, ka), g: Const.le(b, kb)) -> Const.le(Nv.Tup.const(q, a, b), 2n+Nat.add(ka, kb)):
+  match q a b:
+    case Bk.Quan.Q0{} None{} _:
+      {==}
+    case Bk.Quan.Q0{} Some{_} None{}:
+      {==}
+    case Bk.Quan.Q0{} Some{_} Some{_}:
+      {==}
+    case Bk.Quan.Q1{} Some{+x} Some{+y}:
+      const.two(C.Val.pairs(x), C.Val.pairs(y), ka, kb, h, g)
+    case Bk.Quan.Q1{} None{} _:
+      {==}
+    case Bk.Quan.Q1{} Some{_} None{}:
+      {==}
+    case Bk.Quan.Q2{} Some{+x} Some{+y}:
+      const.two(C.Val.pairs(x), C.Val.pairs(y), ka, kb, h, g)
+    case Bk.Quan.Q2{} None{} _:
+      {==}
+    case Bk.Quan.Q2{} Some{_} None{}:
+      {==}
+
+# a pair of two codes, one of them in a frame
+def half(+sa: List<&2, Bool>, +sb: List<&2, Bool>, +f: Cd.Code, +c: Cd.Code, +Wa: Nat, +Wb: Nat, hb: Le(Nat.mul(4n, Len(sb)), Wb), ha: Le(Nat.add(Nat.mul(4n, Len(sa)), C.Code.cost(c, False{})), Wa)) ->
+  Le(Big(Nv.Mask.or(sa, sb), Nv.Code.wait(sb, sa, f, c), False{}), 16n+Nat.add(Wa, Wb)):
+  +s = Nv.Mask.or(sa, sb)
+  +d = Nv.Code.wait(sb, sa, f, c)
+  Li.lin([Len(s), C.Code.cost(d, False{}), Len(sb), Len(sa), C.Code.cost(c, False{}), Wb, Wa], [Li.Hy{1n, Li.Ex.add{Li.Ex.mul{4n, Li.Ex.v{0n}}, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.add{Li.Ex.mul{4n, Li.Ex.v{2n}}, Li.Ex.mul{4n, Li.Ex.v{3n}}}, Li.Ex.add{Li.Ex.k{3n}, Li.Ex.v{4n}}}}, Li.Hy{1n, Li.Ex.mul{4n, Li.Ex.v{2n}}, Li.Ex.v{5n}}, Li.Hy{1n, Li.Ex.add{Li.Ex.mul{4n, Li.Ex.v{3n}}, Li.Ex.v{4n}}, Li.Ex.v{6n}}], Li.Ex.add{Li.Ex.mul{4n, Li.Ex.v{0n}}, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.k{16n}, Li.Ex.add{Li.Ex.v{6n}, Li.Ex.v{5n}}}, {==}, (wait.le(sb, sa, s, f, c, False{}, or.max2(sa, sb)), (hb, (ha, {==}))))
+
+def tup.of(v: Maybe<&2, Cd.Val>, +q: Bk.Quan, +sa: List<&2, Bool>, +ca: Cd.Code, +ra: Cd.Code, +sb: List<&2, Bool>, +cb: Cd.Code, +rb: Cd.Code, +Wa: Nat, +Wb: Nat, +most: Nat, +hm: Le(Nat.add(128n, Nat.add(16n, Nat.add(Wa, Wb))), most), w: Const.le(v, 2n+Nat.add(Wa, Wb)),
+  h: Le(Nat.add(Nat.mul(4n, Len(sa)), C.Code.cost(ca, False{})), Wa), +i: Le(Nat.add(Nat.mul(4n, Len(sa)), C.Code.cost(ra, False{})), Wa), +j: Le(Nat.add(Nat.mul(4n, Len(sb)), C.Code.cost(cb, False{})), Wb), +l: Le(Nat.add(Nat.mul(4n, Len(sb)), C.Code.cost(rb, False{})), Wb),
+  uca: A.Under(ca, most), +ura: A.Under(ra, most), ucb: A.Under(cb, most), urb: A.Under(rb, most)) -> Fit(Nv.Tup.out.of(v, q, sa, ca, ra, sb, cb, rb), False{}, 16n+Nat.add(Wa, Wb), 16n+Nat.add(Wa, Wb), most):
+  match v:
+    case Some{+x}:
+      value.fit(Nil{}, Cd.Code.lit{x}, False{}, 16n+Nat.add(Wa, Wb), 16n+Nat.add(Wa, Wb), most, Li.lin([Nat.double(C.Val.pairs(x)), Wa, Wb], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}}], Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{16n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}, {==}, (w, {==})), K.le.of_zero(16n+Nat.add(Wa, Wb)), {==})
+    case None{}:
+      +c = Nv.Code.pick(Cd.Quan.is_dead(q), ca, ra)
+      +f = Cd.Code.pair_b(q)
+      +y = Li.lin([Len(sb), C.Code.cost(cb, False{}), Wb], [Li.Hy{1n, Li.Ex.add{Li.Ex.mul{4n, Li.Ex.v{0n}}, Li.Ex.v{1n}}, Li.Ex.v{2n}}], Li.Ex.mul{4n, Li.Ex.v{0n}}, Li.Ex.v{2n}, {==}, (j, {==}))
+      +two = Li.lin([Wa, Wb, most], [Li.Hy{1n, Li.Ex.add{Li.Ex.k{128n}, Li.Ex.add{Li.Ex.k{16n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}}, Li.Ex.v{2n}}], Li.Ex.k{2n}, Li.Ex.v{2n}, {==}, (hm, {==}))
+      +s = Nv.Mask.or(sa, sb)
+      (half(sa, sb, Nv.Code.then(f, cb), c, Wa, Wb, y, pick.le(Cd.Quan.is_dead(q), sa, ca, ra, Wa, h, i)), (half(sa, sb, Nv.Code.then(f, rb), ra, Wa, Wb, y, i),
+        (Li.lin([Len(s), Len(sa), Len(sb), C.Code.cost(ra, False{}), Wa, Wb], [Li.Hy{4n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}, Li.Hy{1n, Li.Ex.add{Li.Ex.mul{4n, Li.Ex.v{1n}}, Li.Ex.v{3n}}, Li.Ex.v{4n}}, Li.Hy{1n, Li.Ex.mul{4n, Li.Ex.v{2n}}, Li.Ex.v{5n}}], Li.Ex.add{Li.Ex.mul{4n, Li.Ex.v{0n}}, Li.Ex.k{0n}}, Li.Ex.add{Li.Ex.k{16n}, Li.Ex.add{Li.Ex.v{4n}, Li.Ex.v{5n}}}, {==}, (or.sum(sa, sb), (i, (y, {==})))), ({==},
+          (wait.under(sb, sa, Nv.Code.then(f, cb), c, most, Li.lin([Len(sb), C.Code.cost(cb, False{}), Wb, Wa, most], [Li.Hy{1n, Li.Ex.add{Li.Ex.mul{4n, Li.Ex.v{0n}}, Li.Ex.v{1n}}, Li.Ex.v{2n}}, Li.Hy{1n, Li.Ex.add{Li.Ex.k{128n}, Li.Ex.add{Li.Ex.k{16n}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{2n}}}}, Li.Ex.v{4n}}], Li.Ex.add{Li.Ex.k{3n}, Li.Ex.v{1n}}, Li.Ex.v{4n}, {==}, (j, (hm, {==}))), (two, ({==}, ucb)), pick.under(Cd.Quan.is_dead(q), ca, ra, most, uca, ura)),
+            (wait.under(sb, sa, Nv.Code.then(f, rb), ra, most, Li.lin([Len(sb), C.Code.cost(rb, False{}), Wb, Wa, most], [Li.Hy{1n, Li.Ex.add{Li.Ex.mul{4n, Li.Ex.v{0n}}, Li.Ex.v{1n}}, Li.Ex.v{2n}}, Li.Hy{1n, Li.Ex.add{Li.Ex.k{128n}, Li.Ex.add{Li.Ex.k{16n}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{2n}}}}, Li.Ex.v{4n}}], Li.Ex.add{Li.Ex.k{3n}, Li.Ex.v{1n}}, Li.Ex.v{4n}, {==}, (l, (hm, {==}))), (two, ({==}, urb)), ura), {==}))))))
+
+def tup.out(+q: Bk.Quan, a: Nv.Out, b: Nv.Out, +Wa: Nat, +Wb: Nat, +most: Nat, +hm: Le(Nat.add(128n, Nat.add(16n, Nat.add(Wa, Wb))), most), h: Fit(a, False{}, Wa, Wa, most), g: Fit(b, False{}, Wb, Wb, most)) -> Fit(Nv.Tup.out(q, a, b), False{}, 16n+Nat.add(Wa, Wb), 16n+Nat.add(Wa, Wb), most):
+  match a b:
+    case Nv.Out{+sa, +ca, +ra, _, _} Nv.Out{+sb, +cb, +rb, _, _}:
+      (h1, h2) = h
+      (i0, h3) = h2
+      (_, h4) = h3
+      (_, h5) = h4
+      (uca, h6) = h5
+      (ura, _) = h6
+      (g1, g2) = g
+      (l0, g3) = g2
+      (_, g4) = g3
+      (_, g5) = g4
+      (ucb, g6) = g5
+      (urb, _) = g6
+      +i = i0
+      +l = l0
+      +x = Nv.Code.const(ra)
+      +y = Nv.Code.const(rb)
+      +ka = C.Code.cost(ra, False{})
+      +kb = C.Code.cost(rb, False{})
+      tup.of(Nv.Tup.const(q, x, y), q, sa, ca, ra, sb, cb, rb, Wa, Wb, most, hm, const.up(Nv.Tup.const(q, x, y), 2n+Nat.add(ka, kb), 2n+Nat.add(Wa, Wb), const.pair(q, x, y, ka, kb, const.of(ra), const.of(rb)),
+        Li.lin([Len(sa), ka, Wa, Len(sb), kb, Wb], [Li.Hy{1n, Li.Ex.add{Li.Ex.mul{4n, Li.Ex.v{0n}}, Li.Ex.v{1n}}, Li.Ex.v{2n}}, Li.Hy{1n, Li.Ex.add{Li.Ex.mul{4n, Li.Ex.v{3n}}, Li.Ex.v{4n}}, Li.Ex.v{5n}}], Li.Ex.add{Li.Ex.k{2n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{4n}}}, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{5n}}}, {==}, (i, (l, {==})))), h1, i, g1, l, uca, ura, ucb, urb)
+
+# two codes that run one after the other
+def two.fit(+sa: List<&2, Bool>, +sb: List<&2, Bool>, +f: Cd.Code, +c: Cd.Code, +Wa: Nat, +Wb: Nat, +most: Nat, hm: Le(Nat.add(128n, Nat.add(16n, Nat.add(Wa, Wb))), most), ha: Le(Nat.add(Nat.mul(4n, Len(sa)), C.Code.cost(c, False{})), Wa), hb: Le(Nat.mul(4n, Len(sb)), Wb),
+  hf: Le(C.Code.cost(f, False{}), most), uf: A.Under(f, most), uc: A.Under(c, most)) -> Fit(Nv.Out.run(Nv.Mask.or(sa, sb), Nv.Code.wait(sb, sa, f, c)), False{}, 16n+Nat.add(Wa, Wb), 16n+Nat.add(Wa, Wb), most):
+  pair.fit(sb, sa, Nv.Mask.or(sa, sb), or.max2(sa, sb), f, c, Wb, Wa, 16n+Nat.add(Wa, Wb), most, Li.lin([Wb, Wa], Nil{}, Li.Ex.add{Li.Ex.k{16n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}, Li.Ex.add{Li.Ex.k{16n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{0n}}}, {==}, {==}), hm, hb, ha, hf, uf, uc)
+
+def rwt.out(a: Nv.Out, b: Nv.Out, +Wa: Nat, +Wb: Nat, +most: Nat, +hm: Le(Nat.add(128n, Nat.add(16n, Nat.add(Wa, Wb))), most), h: Fit(a, False{}, Wa, Wa, most), g: Fit(b, False{}, Wb, Wb, most)) -> Fit(Nv.Rwt.out(a, b), False{}, 16n+Nat.add(Wa, Wb), 16n+Nat.add(Wa, Wb), most):
+  match a b:
+    case Nv.Out{+sa, +ca, _, _, _} Nv.Out{+sb, +cb, _, _, _}:
+      (h1, h2) = h
+      (_, h3) = h2
+      (_, h4) = h3
+      (_, h5) = h4
+      (ua, _) = h5
+      (g1, g2) = g
+      (_, g3) = g2
+      (_, g4) = g3
+      (_, g5) = g4
+      (ub, _) = g5
+      +j = g1
+      two.fit(sa, sb, Cd.Code.rfl{Cd.Atom.loc{1n}, Cd.Code.cut{[Nv.Atom.e()], cb}}, ca, Wa, Wb, most, hm, h1, Li.lin([Len(sb), C.Code.cost(cb, False{}), Wb], [Li.Hy{1n, Li.Ex.add{Li.Ex.mul{4n, Li.Ex.v{0n}}, Li.Ex.v{1n}}, Li.Ex.v{2n}}], Li.Ex.mul{4n, Li.Ex.v{0n}}, Li.Ex.v{2n}, {==}, (j, {==})),
+        Li.lin([Len(sb), C.Code.cost(cb, False{}), Wb, Wa, most], [Li.Hy{1n, Li.Ex.add{Li.Ex.mul{4n, Li.Ex.v{0n}}, Li.Ex.v{1n}}, Li.Ex.v{2n}}, Li.Hy{1n, Li.Ex.add{Li.Ex.k{128n}, Li.Ex.add{Li.Ex.k{16n}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{2n}}}}, Li.Ex.v{4n}}], Li.Ex.v{1n}, Li.Ex.v{4n}, {==}, (j, (hm, {==}))), ub, ua)
+
+def min.out(a: Nv.Out, b: Nv.Out, +Wa: Nat, +Wb: Nat, +most: Nat, +hm: Le(Nat.add(128n, Nat.add(16n, Nat.add(Wa, Wb))), most), h: Fit(a, False{}, Wa, Wa, most), g: Fit(b, False{}, Wb, Wb, most)) -> Fit(Nv.Min.out(a, b), False{}, 16n+Nat.add(Wa, Wb), 16n+Nat.add(Wa, Wb), most):
+  match a b:
+    case Nv.Out{+sa, +ca, _, _, _} Nv.Out{+sb, +cb, _, _, _}:
+      (h1, h2) = h
+      (_, h3) = h2
+      (_, h4) = h3
+      (_, h5) = h4
+      (ua, _) = h5
+      (g1, g2) = g
+      (_, g3) = g2
+      (_, g4) = g3
+      (_, g5) = g4
+      (ub, _) = g5
+      +j = g1
+      two.fit(sa, sb, Nv.Code.then(Cd.Code.min{Cd.Atom.loc{0n}, Cd.Atom.loc{1n}}, cb), ca, Wa, Wb, most, hm, h1, Li.lin([Len(sb), C.Code.cost(cb, False{}), Wb], [Li.Hy{1n, Li.Ex.add{Li.Ex.mul{4n, Li.Ex.v{0n}}, Li.Ex.v{1n}}, Li.Ex.v{2n}}], Li.Ex.mul{4n, Li.Ex.v{0n}}, Li.Ex.v{2n}, {==}, (j, {==})),
+        Li.lin([Len(sb), C.Code.cost(cb, False{}), Wb, Wa, most], [Li.Hy{1n, Li.Ex.add{Li.Ex.mul{4n, Li.Ex.v{0n}}, Li.Ex.v{1n}}, Li.Ex.v{2n}}, Li.Hy{1n, Li.Ex.add{Li.Ex.k{128n}, Li.Ex.add{Li.Ex.k{16n}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{2n}}}}, Li.Ex.v{4n}}], Li.Ex.add{Li.Ex.k{3n}, Li.Ex.v{1n}}, Li.Ex.v{4n}, {==}, (j, (hm, {==}))), (K.le.of_zero(most), ({==}, ub)), ua)
+
+def mat.front(+me: Me(), ds: List<&2, Nv.Pend>, o: Nv.Mode, -k: List<&2, Word(8n)>, a: Nv.Out, b: Nv.Out, -M: Nat, ok: Mode.ok(o, Nv.Pend.some(ds))) -> Front(ds, Nv.Mat.out(me, ds, o, k, a, b), M):
+  match ds o a b:
+    case Con{Nv.Pend.two{_}, _} Nv.Mode.two{} Nv.Out{_, _, _, _, _} Nv.Out{_, _, _, _, _}:
+      {==}
+    case Con{Nv.Pend.two{_}, _} Nv.Mode.case{_} Nv.Out{_, _, _, _, _} Nv.Out{_, _, _, _, _}:
+      {==}
+    case Con{Nv.Pend.two{_}, _} Nv.Mode.none{} Nv.Out{_, _, _, _, _} Nv.Out{_, _, _, _, _}:
+      {==}
+    case Con{Nv.Pend.two{+t}, +rest} Nv.Mode.one{} +a0 +b0:
+      K.ff(Front(Con{Nv.Pend.two{t}, rest}, Nv.Mat.out(me, Con{Nv.Pend.two{t}, rest}, Nv.Mode.one{}, k, a0, b0), M), ok)
+    case Con{Nv.Pend.two{+t}, +rest} Nv.Mode.unit{} +a0 +b0:
+      K.ff(Front(Con{Nv.Pend.two{t}, rest}, Nv.Mat.out(me, Con{Nv.Pend.two{t}, rest}, Nv.Mode.unit{}, k, a0, b0), M), ok)
+    case Con{Nv.Pend.arg{_}, _} _ Nv.Out{_, _, _, _, _} Nv.Out{_, _, _, _, _}:
+      {==}
+    case Con{Nv.Pend.field{_}, _} _ Nv.Out{_, _, _, _, _} Nv.Out{_, _, _, _, _}:
+      {==}
+    case Con{Nv.Pend.fields{_, _}, _} _ Nv.Out{_, _, _, _, _} Nv.Out{_, _, _, _, _}:
+      {==}
+    case Nil{} _ _ _:
+      {==}
+
+# Terms
+# -----
+
+# the code of the term t, when no argument waits
+def alone.fit(-ds: List<&2, Nv.Pend>, o: Nv.Out, +W: Nat, -most: Nat, h: Res(Nil{}, None{}, o, W, most)) -> Fit(o, False{}, W, W, most):
+  (i, _) = h
+  zero.plus(o, W, most, i)
+
+def term.fit(+sg: Nm.Trie<Nv.Sig>, t: Bk.Term, +tn: List<&2, Bool>, +me: Me(), +hd: Maybe<&2, Bool>, +ds: List<&2, Nv.Pend>, +most: Nat, +hm: Le(Nat.add(128n, C.Term.words(t)), most)) -> Res(ds, me, Nv.Term.out(sg, t, tn, me, hd, ds), C.Term.words(t), most):
+  match t:
+    case Bk.Term.Var{+i}:
+      +g = List.get(&2, Bool, tn, i)
+      leaf.res(ds, me, Nv.Var.out(i, g), VarW(i), most, var.fit(i, g, most))
+    case Bk.Term.Ref{+k}:
+      +g = Nm.Trie.get(Nv.Sig, k, sg)
+      leaf.res(ds, me, Nv.Ref.out(k, g), 8n, most, ref.fit(k, g, most))
+    case Bk.Term.Ann{+x, _}:
+      +a = Nv.Term.out(sg, x, tn, None{}, None{}, Nil{})
+      +W = C.Term.words(x)
+      leaf.res(ds, me, Nv.Ann.out(a), Nat.add(16n, W), most, ann.fit(a, W, most, hm, alone.fit(Nil{}, a, W, most, term.fit(sg, x, tn, None{}, None{}, Nil{}, most, Li.lin([W, most], [Li.Hy{1n, Li.Ex.add{Li.Ex.k{128n}, Li.Ex.add{Li.Ex.k{16n}, Li.Ex.v{0n}}}, Li.Ex.v{1n}}], Li.Ex.add{Li.Ex.k{128n}, Li.Ex.v{0n}}, Li.Ex.v{1n}, {==}, (hm, {==}))))))
+    case Bk.Term.Let{+q, +v, +f}:
+      +a = Nv.Term.out(sg, v, tn, None{}, None{}, Nil{})
+      +b = Nv.Term.out(sg, f, Con{Cd.Quan.is_dead(q), tn}, None{}, None{}, Nil{})
+      +Wa = C.Term.words(v)
+      +Wb = C.Term.words(f)
+      leaf.res(ds, me, Nv.Let.out(q, a, b), Nat.add(16n, Nat.add(Wa, Wb)), most, let.out(q, a, b, Wa, Wb, most, hm,
+        alone.fit(Nil{}, a, Wa, most, term.fit(sg, v, tn, None{}, None{}, Nil{}, most, Li.lin([Wa, Wb, most], [Li.Hy{1n, Li.Ex.add{Li.Ex.k{128n}, Li.Ex.add{Li.Ex.k{16n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}}, Li.Ex.v{2n}}], Li.Ex.add{Li.Ex.k{128n}, Li.Ex.v{0n}}, Li.Ex.v{2n}, {==}, (hm, {==})))),
+        alone.fit(Nil{}, b, Wb, most, term.fit(sg, f, Con{Cd.Quan.is_dead(q), tn}, None{}, None{}, Nil{}, most, Li.lin([Wa, Wb, most], [Li.Hy{1n, Li.Ex.add{Li.Ex.k{128n}, Li.Ex.add{Li.Ex.k{16n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}}, Li.Ex.v{2n}}], Li.Ex.add{Li.Ex.k{128n}, Li.Ex.v{1n}}, Li.Ex.v{2n}, {==}, (hm, {==}))))))
+    case Bk.Term.Min{+x, +y}:
+      +a = Nv.Term.out(sg, x, tn, None{}, None{}, Nil{})
+      +b = Nv.Term.out(sg, y, tn, None{}, None{}, Nil{})
+      +Wa = C.Term.words(x)
+      +Wb = C.Term.words(y)
+      leaf.res(ds, me, Nv.Min.out(a, b), Nat.add(16n, Nat.add(Wa, Wb)), most, min.out(a, b, Wa, Wb, most, hm,
+        alone.fit(Nil{}, a, Wa, most, term.fit(sg, x, tn, None{}, None{}, Nil{}, most, Li.lin([Wa, Wb, most], [Li.Hy{1n, Li.Ex.add{Li.Ex.k{128n}, Li.Ex.add{Li.Ex.k{16n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}}, Li.Ex.v{2n}}], Li.Ex.add{Li.Ex.k{128n}, Li.Ex.v{0n}}, Li.Ex.v{2n}, {==}, (hm, {==})))),
+        alone.fit(Nil{}, b, Wb, most, term.fit(sg, y, tn, None{}, None{}, Nil{}, most, Li.lin([Wa, Wb, most], [Li.Hy{1n, Li.Ex.add{Li.Ex.k{128n}, Li.Ex.add{Li.Ex.k{16n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}}, Li.Ex.v{2n}}], Li.Ex.add{Li.Ex.k{128n}, Li.Ex.v{1n}}, Li.Ex.v{2n}, {==}, (hm, {==}))))))
+    case Bk.Term.Tup{+q, +x, +y}:
+      +a = Nv.Term.out(sg, x, tn, None{}, None{}, Nil{})
+      +b = Nv.Term.out(sg, y, tn, None{}, None{}, Nil{})
+      +Wa = C.Term.words(x)
+      +Wb = C.Term.words(y)
+      leaf.res(ds, me, Nv.Tup.out(q, a, b), Nat.add(16n, Nat.add(Wa, Wb)), most, tup.out(q, a, b, Wa, Wb, most, hm,
+        alone.fit(Nil{}, a, Wa, most, term.fit(sg, x, tn, None{}, None{}, Nil{}, most, Li.lin([Wa, Wb, most], [Li.Hy{1n, Li.Ex.add{Li.Ex.k{128n}, Li.Ex.add{Li.Ex.k{16n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}}, Li.Ex.v{2n}}], Li.Ex.add{Li.Ex.k{128n}, Li.Ex.v{0n}}, Li.Ex.v{2n}, {==}, (hm, {==})))),
+        alone.fit(Nil{}, b, Wb, most, term.fit(sg, y, tn, None{}, None{}, Nil{}, most, Li.lin([Wa, Wb, most], [Li.Hy{1n, Li.Ex.add{Li.Ex.k{128n}, Li.Ex.add{Li.Ex.k{16n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}}, Li.Ex.v{2n}}], Li.Ex.add{Li.Ex.k{128n}, Li.Ex.v{1n}}, Li.Ex.v{2n}, {==}, (hm, {==}))))))
+    case Bk.Term.Rwt{+x, _, +y}:
+      +a = Nv.Term.out(sg, x, tn, None{}, None{}, Nil{})
+      +b = Nv.Term.out(sg, y, tn, None{}, None{}, Nil{})
+      +Wa = C.Term.words(x)
+      +Wb = C.Term.words(y)
+      leaf.res(ds, me, Nv.Rwt.out(a, b), Nat.add(16n, Nat.add(Wa, Wb)), most, rwt.out(a, b, Wa, Wb, most, hm,
+        alone.fit(Nil{}, a, Wa, most, term.fit(sg, x, tn, None{}, None{}, Nil{}, most, Li.lin([Wa, Wb, most], [Li.Hy{1n, Li.Ex.add{Li.Ex.k{128n}, Li.Ex.add{Li.Ex.k{16n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}}, Li.Ex.v{2n}}], Li.Ex.add{Li.Ex.k{128n}, Li.Ex.v{0n}}, Li.Ex.v{2n}, {==}, (hm, {==})))),
+        alone.fit(Nil{}, b, Wb, most, term.fit(sg, y, tn, None{}, None{}, Nil{}, most, Li.lin([Wa, Wb, most], [Li.Hy{1n, Li.Ex.add{Li.Ex.k{128n}, Li.Ex.add{Li.Ex.k{16n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}}, Li.Ex.v{2n}}], Li.Ex.add{Li.Ex.k{128n}, Li.Ex.v{1n}}, Li.Ex.v{2n}, {==}, (hm, {==}))))))
+    case Bk.Term.Lam{+q, +b}:
+      +ds1 = Nv.Pend.some(ds)
+      +rest = Nv.Lam.rest(ds1)
+      +tn2 = {Con{Nv.Lam.is_raw(Cd.Quan.is_dead(q), ds1), tn} : List<&2, Bool>}
+      +a = Nv.Term.out(sg, b, tn2, me, None{}, rest)
+      +W = C.Term.words(b)
+      (lam.fit(me, ds, q, a, W, most, hm, K.p2.fst(Fit(a, C.Pend.near(rest, me), Nat.add(W, Pw(rest, me)), W, most), Front(rest, a, Nat.add(W, Pw(rest, me))), term.fit(sg, b, tn2, me, None{}, rest, most, Li.lin([W, most], [Li.Hy{1n, Li.Ex.add{Li.Ex.k{128n}, Li.Ex.add{Li.Ex.k{24n}, Li.Ex.v{0n}}}, Li.Ex.v{1n}}], Li.Ex.add{Li.Ex.k{128n}, Li.Ex.v{0n}}, Li.Ex.v{1n}, {==}, (hm, {==}))))),
+        lam.front(me, ds, q, a, Nat.add(24n+W, Pw(ds, me))))
+    case Bk.Term.App{+q, +f, +x}:
+      +tk = Nv.Head.takes(hd, f)
+      +dead = Cd.Quan.is_dead(q)
+      +o = Nv.Call.mode(tk, Bool.or(Nv.Me.tree(me), dead), x, tn)
+      +me2 = Nv.Call.in_tree(o, me)
+      +ds2 = Nv.Call.args(o, ds)
+      +a = Nv.Term.out(sg, f, tn, me2, Some{tk}, ds2)
+      +b = Nv.Term.out(sg, x, tn, None{}, None{}, Nil{})
+      +Wf = C.Term.words(f)
+      +Wx = C.Term.words(x)
+      app.res(me, o, dead, ds, a, b, Wf, Wx, most, hm, mode.arg(tk, Bool.or(Nv.Me.tree(me), dead), x, tn),
+        K.p2.fst(Fit(a, C.Pend.near(ds2, me2), Nat.add(Wf, Pw(ds2, me2)), Wf, most), Front(ds2, a, Nat.add(Wf, Pw(ds2, me2))), term.fit(sg, f, tn, me2, Some{tk}, ds2, most, Li.lin([Wf, Wx, most], [Li.Hy{1n, Li.Ex.add{Li.Ex.k{128n}, Li.Ex.add{Li.Ex.k{28n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}}, Li.Ex.v{2n}}], Li.Ex.add{Li.Ex.k{128n}, Li.Ex.v{0n}}, Li.Ex.v{2n}, {==}, (hm, {==})))),
+        K.p2.fst(Fit(b, False{}, Nat.add(Wx, 0n), Wx, most), Front(Nil{}, b, Nat.add(Wx, 0n)), term.fit(sg, x, tn, None{}, None{}, Nil{}, most, Li.lin([Wf, Wx, most], [Li.Hy{1n, Li.Ex.add{Li.Ex.k{128n}, Li.Ex.add{Li.Ex.k{28n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}}, Li.Ex.v{2n}}], Li.Ex.add{Li.Ex.k{128n}, Li.Ex.v{1n}}, Li.Ex.v{2n}, {==}, (hm, {==})))))
+    case Bk.Term.Prj{+h}:
+      +ds2 = Nv.Prj.rest(Nv.Pend.some(ds))
+      +a = Nv.Term.out(sg, h, tn, me, None{}, ds2)
+      +W = C.Term.words(h)
+      +r = term.fit(sg, h, tn, me, None{}, ds2, most, Li.lin([W, most], [Li.Hy{1n, Li.Ex.add{Li.Ex.k{128n}, Li.Ex.add{Li.Ex.k{16n}, Li.Ex.v{0n}}}, Li.Ex.v{1n}}], Li.Ex.add{Li.Ex.k{128n}, Li.Ex.v{0n}}, Li.Ex.v{1n}, {==}, (hm, {==})))
+      (prj.fit(me, ds, a, W, most, hm, K.p2.fst(Fit(a, C.Pend.near(ds2, me), Nat.add(W, Pw(ds2, me)), W, most), Front(ds2, a, Nat.add(W, Pw(ds2, me))), r), K.p2.snd(Fit(a, C.Pend.near(ds2, me), Nat.add(W, Pw(ds2, me)), W, most), Front(ds2, a, Nat.add(W, Pw(ds2, me))), r)),
+        prj.front(me, ds, a, Nat.add(16n+W, Pw(ds, me))))
+    case Bk.Term.Mat{+k, +h, +m}:
+      +ds1 = Nv.Pend.some(ds)
+      +o = Nv.Mat.mode(ds1, Nv.Mat.fields(h))
+      +dh = Nv.Mat.hit(o, ds1)
+      +dm = Nv.Mat.miss(o, ds1)
+      +a = Nv.Term.out(sg, h, tn, me, None{}, dh)
+      +b = Nv.Term.out(sg, m, tn, me, None{}, dm)
+      +Wh = C.Term.words(h)
+      +Wm = C.Term.words(m)
+      (mat.fit(me, ds, o, k, a, b, Wh, Wm, most, hm, mode.ok(ds1, Nv.Mat.fields(h)),
+          K.p2.fst(Fit(a, C.Pend.near(dh, me), Nat.add(Wh, Pw(dh, me)), Wh, most), Front(dh, a, Nat.add(Wh, Pw(dh, me))), term.fit(sg, h, tn, me, None{}, dh, most, Li.lin([Wh, Wm, most], [Li.Hy{1n, Li.Ex.add{Li.Ex.k{128n}, Li.Ex.add{Li.Ex.k{30n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}}, Li.Ex.v{2n}}], Li.Ex.add{Li.Ex.k{128n}, Li.Ex.v{0n}}, Li.Ex.v{2n}, {==}, (hm, {==})))),
+          K.p2.fst(Fit(b, C.Pend.near(dm, me), Nat.add(Wm, Pw(dm, me)), Wm, most), Front(dm, b, Nat.add(Wm, Pw(dm, me))), term.fit(sg, m, tn, me, None{}, dm, most, Li.lin([Wh, Wm, most], [Li.Hy{1n, Li.Ex.add{Li.Ex.k{128n}, Li.Ex.add{Li.Ex.k{30n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}}, Li.Ex.v{2n}}], Li.Ex.add{Li.Ex.k{128n}, Li.Ex.v{1n}}, Li.Ex.v{2n}, {==}, (hm, {==}))))),
+        mat.front(me, ds, o, k, a, b, Nat.add(30n+Nat.add(Wh, Wm), Pw(ds, me)), mode.ok(ds1, Nv.Mat.fields(h))))
+    case Bk.Term.Efq{}:
+      (efq.fit(me, ds, most, hm), efq.front(me, ds, Nat.add(8n, Pw(ds, me))))
+    case Bk.Term.Lab{+k}:
+      leaf.res(ds, me, Nv.Out.value(Nil{}, Cd.Code.ret{Cd.Atom.lab{k}}), 8n, most, const.fit(Cd.Code.ret{Cd.Atom.lab{k}}, most, {==}, {==}))
+    case Bk.Term.Rfl{}:
+      leaf.res(ds, me, Nv.Out.value(Nil{}, Cd.Code.ret{Cd.Atom.rfl{}}), 8n, most, const.fit(Cd.Code.ret{Cd.Atom.rfl{}}, most, {==}, {==}))
+    case Bk.Term.Typ{_}:
+      leaf.res(ds, me, Nv.Out.value(Nil{}, Cd.Code.ret{Cd.Atom.opq{}}), 8n, most, const.fit(Cd.Code.ret{Cd.Atom.opq{}}, most, {==}, {==}))
+    case Bk.Term.All{_, _, _}:
+      leaf.res(ds, me, Nv.Out.value(Nil{}, Cd.Code.ret{Cd.Atom.opq{}}), 8n, most, const.fit(Cd.Code.ret{Cd.Atom.opq{}}, most, {==}, {==}))
+    case Bk.Term.Sig{_, _, _}:
+      leaf.res(ds, me, Nv.Out.value(Nil{}, Cd.Code.ret{Cd.Atom.opq{}}), 8n, most, const.fit(Cd.Code.ret{Cd.Atom.opq{}}, most, {==}, {==}))
+    case Bk.Term.Enu{_}:
+      leaf.res(ds, me, Nv.Out.value(Nil{}, Cd.Code.ret{Cd.Atom.opq{}}), 8n, most, const.fit(Cd.Code.ret{Cd.Atom.opq{}}, most, {==}, {==}))
+    case Bk.Term.Eql{_, _, _}:
+      leaf.res(ds, me, Nv.Out.value(Nil{}, Cd.Code.ret{Cd.Atom.opq{}}), 8n, most, const.fit(Cd.Code.ret{Cd.Atom.opq{}}, most, {==}, {==}))

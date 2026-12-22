@@ -8,19 +8,14 @@ import Base
 import ../../Code/impl.bend as Cd
 import ../../Code/spec.bend as Ks
 import ../../Naive/proofs/kit.bend as K
-import ../../Native/impl.bend as Nt
 import ../../Flow/impl.bend as Fl
-import ../../Flow/spec.bend as Fs
 import ../../Drive/proofs/den.bend as D
 import ../../Drive/proofs/rel.bend as R
-import ../../Drive/proofs/run.bend as N
-import ../../Drive/proofs/run_kit.bend as Rk
 import ../../Drive/proofs/val_spec.bend as V
 import ../../Drive/proofs/code_kit.bend as Ki
 import ../../Drive/proofs/code_sym.bend as Sy
 import ../../Drive/proofs/call_take.bend as Ta
 import ../../Drive/proofs/made_vals.bend as Mv
-import ../impl.bend as Fa
 import ./special_join.bend as J
 # the laws of other packages that the proofs use are filled in these files
 import ../../Drive/proofs/val_den.bend as Vd
