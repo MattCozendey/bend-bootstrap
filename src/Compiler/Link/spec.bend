@@ -24,7 +24,7 @@ type Source is Data:
 
 # the registers at the start: hp, lim, from, to, top, full, end and next
 def Start.regs() -> List<&2, Nt.Wd>:
-  [Nt.Wd.adr{Rt.Nursery.start()}, Nt.Wd.adr{Rt.Nursery.lim()}, Nt.Wd.adr{0n}, Nt.Wd.adr{0n}, Nt.Wd.adr{Rt.Old.start()},
+  [Nt.Wd.adr{Rt.Nursery.start()}, Nt.Wd.adr{Rt.Nursery.lim()}, Nt.Wd.adr{Rt.Old.start()}, Nt.Wd.adr{Nat.add(Rt.Old.slack(), Rt.Old.start())}, Nt.Wd.adr{Rt.Old.start()},
     Nt.Wd.adr{Nat.add(Rt.Old.slack(), Rt.Old.start())}, Nt.Wd.adr{Nat.mul(Rt.Start.pages(), Nt.Page.words())}, Nt.Wd.nil{}]
 
 def Source.program(c: Source) -> Nt.Program:

@@ -17,7 +17,7 @@ import ./gc_mem.bend as M
 def Where(+t: Nt.Cell, +xs: Sp.Tree, +m: List<&2, Nt.Wd>, +new: List<&2, Sp.Spot>, +old: List<&2, Sp.Spot>, +a: Nat) -> Data:
   +n = Sp.Tree.count(xs)
   Sp.Alt(Sp.And(Sp.Spots.has(new, a, n), Sp.Holds.list(xs, m, new, old, a)),
-    Sp.Alt(Sp.And(Sp.Spots.has(old, a, n), Sp.Holds.list(xs, m, Nil{}, old, a)),
+    Sp.Alt(Sp.And(Sp.Spots.has(old, a, n), Sp.Holds.list(xs, m, Nil{}, Sp.Spots.gen(old, a), a)),
       Sp.And({t == Nt.Cell.frame{} : Nt.Cell}, Sp.And({a == Rt.Bottom.frame() : Nat}, Sp.And({n == 2n : Nat}, Sp.Holds.leaves(xs, m, a))))))
 
 def Cell.in(+t: Nt.Cell, +xs: Sp.Tree, +m: List<&2, Nt.Wd>, +new: List<&2, Sp.Spot>, +old: List<&2, Sp.Spot>, +a: Nat) -> Data:
@@ -158,6 +158,58 @@ def same.trans(ps: List<&2, Sp.Spot>, +m: List<&2, Nt.Wd>, +n: List<&2, Nt.Wd>, 
       (g, u) = b
       (Equal.trans(List<&2, Nt.Wd>, Hp.Mem.words(j, o, c), Hp.Mem.words(j, n, c), Hp.Mem.words(j, m, c), g, h), same.trans(rest, m, n, o, t, u))
 
+def same.more(+ps: List<&2, Sp.Spot>, +qs: List<&2, Sp.Spot>, +m: List<&2, Nt.Wd>, +n: List<&2, Nt.Wd>, more: Hp.Spots.more(ps, qs), h: Hp.Spots.same(qs, m, n)) -> Hp.Spots.same(ps, m, n):
+  (+ks, e) = more
+  same.app(ks, ps, m, n, (%e : Hp.Spots.same(_, m, n); h : Hp.Spots.same(app(ks, ps), m, n)))
+
+# The cells that are not young
+# ---------------------------
+
+def past.more(ps: List<&2, Sp.Spot>) -> Hp.Spots.more(Sp.Spots.past(ps), ps):
+  match ps:
+    case Nil{}:
+      more.refl(Nil{})
+    case Con{Sp.Spot{+b, 0n}, +rest}:
+      more.con(Sp.Spot{b, 0n}, rest)
+    case Con{Sp.Spot{+b, 1n+(+n)}, +rest}:
+      more.trans(Sp.Spots.past(rest), rest, Con{Sp.Spot{b, 1n+n}, rest}, past.more(rest), more.con(Sp.Spot{b, 1n+n}, rest))
+
+def pick.more(b: Bool, +ps: List<&2, Sp.Spot>) -> Hp.Spots.more(Bool.pick(List<&2, Sp.Spot>, b, Sp.Spots.past(ps), ps), ps):
+  match b:
+    case True{}:
+      past.more(ps)
+    case False{}:
+      more.refl(ps)
+
+def gen.more(+ps: List<&2, Sp.Spot>, +a: Nat) -> Hp.Spots.more(Sp.Spots.gen(ps, a), ps):
+  pick.more(Sp.Spots.below(ps, a), ps)
+
+def same.gen(+ps: List<&2, Sp.Spot>, +a: Nat, +m: List<&2, Nt.Wd>, +n: List<&2, Nt.Wd>, h: Hp.Spots.same(ps, m, n)) -> Hp.Spots.same(Sp.Spots.gen(ps, a), m, n):
+  same.more(Sp.Spots.gen(ps, a), ps, m, n, gen.more(ps, a), h)
+
+# with more cells, a cell may still point to all that it could point to
+def gen.past(ks: List<&2, Sp.Spot>, +ps: List<&2, Sp.Spot>, +a: Nat, h: {Sp.Spots.below(app(ks, ps), a) == True{} : Bool}) -> Hp.Spots.more(Sp.Spots.gen(ps, a), Sp.Spots.past(app(ks, ps))):
+  match ks:
+    case Nil{}:
+      %Equal.sym(Bool, Sp.Spots.below(ps, a), True{}, h) : Hp.Spots.more(Bool.pick(List<&2, Sp.Spot>, _, Sp.Spots.past(ps), ps), Sp.Spots.past(ps))
+      more.refl(Sp.Spots.past(ps))
+    case Con{Sp.Spot{+b, 0n}, +rest}:
+      more.trans(Sp.Spots.gen(ps, a), ps, app(rest, ps), gen.more(ps, a), (rest, {==}))
+    case Con{Sp.Spot{_, 1n+_}, +rest}:
+      gen.past(rest, ps, a, h)
+
+def gen.pick(b: Bool, +ks: List<&2, Sp.Spot>, +ps: List<&2, Sp.Spot>, +a: Nat, e: {Sp.Spots.below(app(ks, ps), a) == b : Bool}) -> Hp.Spots.more(Sp.Spots.gen(ps, a), Bool.pick(List<&2, Sp.Spot>, b, Sp.Spots.past(app(ks, ps)), app(ks, ps))):
+  match b:
+    case True{}:
+      gen.past(ks, ps, a, e)
+    case False{}:
+      more.trans(Sp.Spots.gen(ps, a), ps, app(ks, ps), gen.more(ps, a), (ks, {==}))
+
+def more.gen(+ps: List<&2, Sp.Spot>, +qs: List<&2, Sp.Spot>, more: Hp.Spots.more(ps, qs), +a: Nat) -> Hp.Spots.more(Sp.Spots.gen(ps, a), Sp.Spots.gen(qs, a)):
+  (+ks, e) = more
+  %Equal.sym(List<&2, Sp.Spot>, qs, app(ks, ps), e) : Hp.Spots.more(Sp.Spots.gen(ps, a), Sp.Spots.gen(_, a))
+  gen.pick(Sp.Spots.below(app(ks, ps), a), ks, ps, a, {==})
+
 # the first word, and the others
 def words.first(k: Nat, +m: List<&2, Nt.Wd>, +n: List<&2, Nt.Wd>, +a: Nat, some: Sp.Le(1n, k), h: {Hp.Mem.words(k, n, a) == Hp.Mem.words(k, m, a) : List<&2, Nt.Wd>}) ->
   {Nt.Mem.get(n, a) == Nt.Mem.get(m, a) : Nt.Wd}:
@@ -243,7 +295,7 @@ def cell.keep(+t: Nt.Cell, +d: Bool, +xs: Sp.Tree, +m: List<&2, Nt.Wd>, +new: Li
       +same = same.at(old, m, n, a, k, so, has)
       %Equal.sym(Nt.Wd, w, Nt.Wd.ptr{t, d, a}, e) : Sp.Holds(Sp.Tree.cell{t, d, xs}, n, new2, old2, _)
       cell.out(t, d, xs, n, new2, old2, a, (size.keep(t, k, m, n, a, some, same, size), (some,
-        Inr{Inl{(has.more(old, old2, mo, a, k, has), ih(Nil{}, old, Nil{}, old2, (Unit{}, (so, (more.refl(Nil{}), (mo, sb)))), a, same, kids))}})))
+        Inr{Inl{(has.more(old, old2, mo, a, k, has), ih(Nil{}, Sp.Spots.gen(old, a), Nil{}, Sp.Spots.gen(old2, a), (Unit{}, (same.gen(old, a, m, n, so), (more.refl(Nil{}), (more.gen(old, old2, mo, a), sb)))), a, same, kids))}})))
     case Inr{Inr{(+f, (+g, (+c2, lv)))}}:
       +k = Sp.Tree.count(xs)
       +same = bottom.same(k, a, m, n, c2, g, sb)
@@ -306,10 +358,6 @@ def Hp.keep.all(xs, m, new, old, n, new2, old2, keeps, ws, holds):
 
 def Hp.keeps.refl(m, new, old):
   (same.refl(new, m), (same.refl(old, m), (more.refl(new), (more.refl(old), {==}))))
-
-def same.more(+ps: List<&2, Sp.Spot>, +qs: List<&2, Sp.Spot>, +m: List<&2, Nt.Wd>, +n: List<&2, Nt.Wd>, more: Hp.Spots.more(ps, qs), h: Hp.Spots.same(qs, m, n)) -> Hp.Spots.same(ps, m, n):
-  (+ks, e) = more
-  same.app(ks, ps, m, n, (%e : Hp.Spots.same(_, m, n); h : Hp.Spots.same(app(ks, ps), m, n)))
 
 def Hp.keeps.trans(m, new, old, n, new2, old2, o, new3, old3, a, b):
   (sn, (so, (+mn, (+mo, sb)))) = a

@@ -48,10 +48,10 @@ def low.of(+y: Rt.Layout, fine: Gc.Layout.fine(y)) -> Gc.And(Gc.Le(4n, Rt.Layout
 
 def past.of(+y: Rt.Layout, r: Gc.Regs, +new: List<&2, Gc.Spot>, +old: List<&2, Gc.Spot>, fit: Gc.Regs.fit(y, r, new, old), low: Gc.Le(4n, Rt.Layout.start(y)), +low1: Gc.Le(4n, Rt.Layout.old(y))) -> Past(new, old):
   match r fit:
-    case Gc.Regs{+hp, _, _, _, +top, _, _, _} Inl{Tuple{_, Tuple{fn, Tuple{_, Tuple{fo, _}}}}}:
-      (Hp.apart.below(new, Rt.Layout.start(y), hp, fn, Rt.Bottom.frame(), 2n, low), Hp.apart.below(old, Rt.Layout.old(y), top, fo, Rt.Bottom.frame(), 2n, low1))
-    case Gc.Regs{+hp, _, _, _, _, _, _, _} Inr{Tuple{_, Tuple{e, Tuple{fo, _}}}}:
-      ((%Equal.sym(List<&2, Gc.Spot>, new, Nil{}, e) : Hp.Spots.apart(_, Rt.Bottom.frame(), 2n); Unit{} : Hp.Spots.apart(new, Rt.Bottom.frame(), 2n)), Hp.apart.below(old, Rt.Layout.old(y), hp, fo, Rt.Bottom.frame(), 2n, low1))
+    case Gc.Regs{+hp, _, +from, +to, +top, _, _, _} Inl{Tuple{_, Tuple{fn, Tuple{_, Tuple{fo, _}}}}}:
+      (Hp.apart.below(new, Rt.Layout.start(y), hp, fn, Rt.Bottom.frame(), 2n, low), Wr.old.below(from, to, old, Rt.Layout.old(y), top, fo, Rt.Bottom.frame(), 2n, low1))
+    case Gc.Regs{+hp, _, +from, +to, _, _, _, _} Inr{Tuple{_, Tuple{e, Tuple{fo, _}}}}:
+      ((%Equal.sym(List<&2, Gc.Spot>, new, Nil{}, e) : Hp.Spots.apart(_, Rt.Bottom.frame(), 2n); Unit{} : Hp.Spots.apart(new, Rt.Bottom.frame(), 2n)), Wr.old.below(from, to, old, Rt.Layout.old(y), hp, fo, Rt.Bottom.frame(), 2n, low1))
 
 def stay.of(+new: List<&2, Gc.Spot>, +old: List<&2, Gc.Spot>, +m: List<&2, Nt.Wd>, past: Past(new, old)) -> Fr.Stay(new, old, m, Bottom.put(m)):
   (n, o) = past

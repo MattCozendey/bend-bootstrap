@@ -104,7 +104,7 @@ def past.free(+y: Rt.Layout, +fine: Gc.Layout.fine(y), r: Gc.Regs, +new: List<&2
       (el, (_, (_, (fo, _)))) = in
       +rs = {Gc.Regs{hp, lim, from, to, top, full, end, next} : Gc.Regs}
       free.le(y, rs, True{}, Nat.add(Fl.Split.room(), hp), Wr.small.yes(y, rs, new, old, in),
-        nursery.sum(Fl.Split.room(), hp, lim, Rt.Layout.spare(y), Rt.Layout.old(y), top, spare.room(y, fine), room, (%Equal.sym(Nat, lim, Rt.Layout.lim(y), el) : Gc.Le(Nat.add(Rt.Layout.spare(y), _), Rt.Layout.old(y)); lim.old(y, fine)), Wr.fit.le(old, Rt.Layout.old(y), top, fo)))
+        nursery.sum(Fl.Split.room(), hp, lim, Rt.Layout.spare(y), Rt.Layout.old(y), top, spare.room(y, fine), room, (%Equal.sym(Nat, lim, Rt.Layout.lim(y), el) : Gc.Le(Nat.add(Rt.Layout.spare(y), _), Rt.Layout.old(y)); lim.old(y, fine)), Wr.old.le(from, to, old, Rt.Layout.old(y), top, fo)))
     case Gc.Regs{+hp, +lim, +from, +to, +top, +full, +end, +next} Inr{in}:
       +rs = {Gc.Regs{hp, lim, from, to, top, full, end, next} : Gc.Regs}
       free.le(y, rs, False{}, Nat.add(Fl.Split.room(), hp), Wr.small.no(y, fine, rs, new, old, in), L.le.both(Fl.Split.room(), Rt.Layout.spare(y), hp, hp, spare.room(y, fine), K.le.refl(hp)))

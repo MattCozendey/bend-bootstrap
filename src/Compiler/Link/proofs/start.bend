@@ -198,13 +198,12 @@ def regs.of(+start: U32, +nursery: U32, +spare: U32, +slack: U32, +pages: U32, +
   +vfirst = {reg(n, x0, start, V.back(start), N.fits.more(20n, 9n, x0, few(start, a1))) : Sa.Val(n, Nt.Wd.adr{x0}, S.V(H.W64(0, U32.shln(start, 3n))))}
   +vlim = {reg(n, Nat.sub(old, x2), U32.sub(U32.add(start, nursery), spare), sub.is(old, x2, U32.add(start, nursery), spare, eo, V.back(spare), ls), N.fits.le(29n, Nat.sub(old, x2), old, Tu.sub.le(old, x2, ls), fo9)) :
     Sa.Val(n, Nt.Wd.adr{Nat.sub(old, x2)}, S.V(H.W64(0, U32.shln(U32.sub(U32.add(start, nursery), spare), 3n))))}
-  +vzero = {reg(n, 0n, 0, {==}, {==}) : Sa.Val(n, Nt.Wd.adr{0n}, S.V(H.W64(0, U32.shln(0, 3n))))}
   +vold = {reg(n, old, U32.add(start, nursery), eo, fo9) : Sa.Val(n, Nt.Wd.adr{old}, S.V(H.W64(0, U32.shln(U32.add(start, nursery), 3n))))}
   +vfull = {reg(n, full, U32.add(slack, U32.add(start, nursery)), sum.is(x3, old, slack, U32.add(start, nursery), V.back(slack), eo), N.fits.more(22n, 7n, full, U.fits.sum(x3, old, 21n, N.fits.more(20n, 1n, x3, few(slack, a3)), fo))) :
     Sa.Val(n, Nt.Wd.adr{full}, S.V(H.W64(0, U32.shln(U32.add(slack, U32.add(start, nursery)), 3n))))}
   +vend = {reg(n, end, U32.mul(pages, U.U(Nt.Page.words())), ee, (%Equal.sym(Nat, end, Q.times2(13n, x4), A.pages.words(x4)) : {N.fits(29n, _) == True{} : Bool}; A.fits.times2(13n, 16n, x4, a5) : {N.fits(29n, end) == True{} : Bool})) :
     Sa.Val(n, Nt.Wd.adr{end}, S.V(H.W64(0, U32.shln(U32.mul(pages, U.U(Nt.Page.words())), 3n))))}
-  (vfirst, (vlim, (vzero, (vzero, (vold, (vfull, (vend, (nil.is(n), Unit{}))))))))
+  (vfirst, (vlim, (vold, (vfull, (vold, (vfull, (vend, (nil.is(n), Unit{}))))))))
 
 def regs(y: Rt.Layout, +n: Nu.Nums, h: Fits(y)) -> Sa.Regs(Em.Hp.global{}, Gc.Regs.words(Gc.Start.regs(y)), In.Gls.values(Mp.Regs(Md.Regs.start(y))), Nil{}, n):
   match y:

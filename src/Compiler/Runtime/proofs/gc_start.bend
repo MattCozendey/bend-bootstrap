@@ -48,4 +48,4 @@ def Sp.start(y, fine, max, oks, few, most, q, grants):
   (_, (_, (_, (+big, _)))) = fine
   +a = Rt.Layout.start(y)
   +old = Rt.Layout.old(y)
-  (({==}, (Inl{({==}, (K.le.refl(a), (K.le.add(a, Rt.Layout.nursery(y)), (K.le.refl(old), big))))}, ({==}, (few, most)))), (grants, bounds(y, q)))
+  (({==}, (Inl{({==}, (K.le.refl(a), (K.le.add(a, Rt.Layout.nursery(y)), (({==}, ({==}, ({==}, K.le.refl(old)))), big))))}, ({==}, (few, most)))), (grants, bounds(y, q)))

@@ -31,15 +31,25 @@ import ./gc_gather.bend as Ga
 type Pre is Data:
   Pre{hp: Nat, top: Nat}
 
-def Pre.is(+y: Rt.Layout, +lq: Sp.Lim, +new: List<&2, Sp.Spot>, +old: List<&2, Sp.Spot>, +full: Nat, +end: Nat, p: Pre) -> Data:
+def Pre.is(+y: Rt.Layout, +lq: Sp.Lim, +new: List<&2, Sp.Spot>, +old: List<&2, Sp.Spot>, +from: Nt.Wd, +to: Nt.Wd, +full: Nat, +end: Nat, p: Pre) -> Data:
   match p:
     case Pre{+hp, +top}:
-      Sp.And(Sp.Spots.fit(new, Rt.Layout.start(y), hp), Sp.And(Sp.Le(hp, Rt.Layout.old(y)), Sp.And(Sp.Spots.fit(old, Rt.Layout.old(y), top), Sp.And(Sp.Le(top, end), Ga.Rooted(y, lq, Nat.sub(hp, Rt.Layout.start(y)), top, full, end)))))
+      Sp.And(Sp.Spots.fit(new, Rt.Layout.start(y), hp), Sp.And(Sp.Le(hp, Rt.Layout.old(y)), Sp.And(Sp.Regs.aged(from, to, old, Rt.Layout.old(y), top), Sp.And(Sp.Le(top, end), Ga.Rooted(y, lq, Nat.sub(hp, Rt.Layout.start(y)), top, full, end)))))
 
 def Pre.regs(+y: Rt.Layout, p: Pre, r: Sp.Regs) -> Sp.Regs:
   match p r:
     case Pre{hp, top} Sp.Regs{_, _, from, to, _, full, end, next}:
       Sp.Regs{hp, Rt.Layout.lim(y), from, to, top, full, end, next}
+
+def Regs.from(r: Sp.Regs) -> Nt.Wd:
+  match r:
+    case Sp.Regs{_, _, from, _, _, _, _, _}:
+      from
+
+def Regs.to(r: Sp.Regs) -> Nt.Wd:
+  match r:
+    case Sp.Regs{_, _, _, to, _, _, _, _}:
+      to
 
 def Regs.full(r: Sp.Regs) -> Nat:
   match r:
@@ -83,7 +93,7 @@ def rooted.room(+y: Rt.Layout, lq: Sp.Lim, +used: Nat, +hp: Nat, +lim: Nat, +fro
 
 def pre.of(+q: Nat, +y: Rt.Layout, +fine: Sp.Layout.fine(y), +lq: Sp.Lim, +fs: List<&2, Nt.Fun>, +found: {Nt.Fun.find(fs, Nt.Fn.rt{Rt.Rt.reserve()}) == Some{Rt.Fun.reserve(y)} : Maybe<&2, Nt.Fun>}, +n: Nat, +m: List<&2, Nt.Wd>, r: Sp.Regs, +g: Hp.Eng,
   +new: List<&2, Sp.Spot>, +old: List<&2, Sp.Spot>, +fit: Sp.Regs.fit(y, r, new, old), +b: Sp.Lim.bounds(y, lq, r)) ->
-  Hp.Ex(Pre, p => Sp.And(Pre.is(y, lq, new, old, Regs.full(r), Sp.Regs.end(r), p), {Reserve(1n+q, n, m, r, g, fs) == From(q, n, m, Pre.regs(y, p, r), g, fs) : Nt.Res})):
+  Hp.Ex(Pre, p => Sp.And(Pre.is(y, lq, new, old, Regs.from(r), Regs.to(r), Regs.full(r), Sp.Regs.end(r), p), {Reserve(1n+q, n, m, r, g, fs) == From(q, n, m, Pre.regs(y, p, r), g, fs) : Nt.Res})):
   match r fit:
     case Sp.Regs{+hp, +lim, +from, +to, +top, +full, +end, +next} Inl{Tuple{e, Tuple{fn, Tuple{ho, Tuple{fo, te}}}}}:
       +rg = {Sp.Regs{hp, lim, from, to, top, full, end, next} : Sp.Regs}
@@ -183,24 +193,24 @@ def from.of(+q: Nat, +y: Rt.Layout, +lq: Sp.Lim, +fs: List<&2, Nt.Fun>, +found: 
             Inl{({==}, (Nt.Wd.none{}, ({==}, {==})))})))))))))), (eng.of(m, rg1, h), (gr, (no, why))))))}
 
 def from.run(+q: Nat, +y: Rt.Layout, +fine: Sp.Layout.fine(y), +lq: Sp.Lim, +fs: List<&2, Nt.Fun>, +linked: Sp.Funs.in(Rt.Runtime.funs.of(y), fs), +n: Nat, +few: Sp.Le(n, 24n), +m: List<&2, Nt.Wd>, p: Pre, r: Sp.Regs, +g: Hp.Eng, +new: List<&2, Sp.Spot>, +old: List<&2, Sp.Spot>,
-  +pg: {Sp.Regs.end(r) == Nat.mul(Hp.Eng.pages(g), Nt.Page.words()) : Nat}, +ok: En.Engine(g), +enough: Rm.Enough(g, q), +b: Re.Bound(y, lq, g, Regs.full(r)), +pre: Pre.is(y, lq, new, old, Regs.full(r), Sp.Regs.end(r), p)) ->
+  +pg: {Sp.Regs.end(r) == Nat.mul(Hp.Eng.pages(g), Nt.Page.words()) : Nat}, +ok: En.Engine(g), +enough: Rm.Enough(g, q), +b: Re.Bound(y, lq, g, Regs.full(r)), +pre: Pre.is(y, lq, new, old, Regs.from(r), Regs.to(r), Regs.full(r), Sp.Regs.end(r), p)) ->
   Kept(y, lq, p, n, m, r, g, From(1n+q, n, m, Pre.regs(y, p, r), g, fs)):
   match p r pre:
     case Pre{+hp, +top} Sp.Regs{+hp0, +lim0, +from, +to, +top0, +full, +end, +next} Tuple{fn, Tuple{ho, Tuple{fo, Tuple{te, rt}}}}:
       +c = En.cap.of(g, end, ok, pg)
       +st = Wr.fit.le(new, Rt.Layout.start(y), hp, fn)
-      +he = K.le.trans(hp, Rt.Layout.old(y), end, ho, K.le.trans(Rt.Layout.old(y), top, end, Wr.fit.le(old, Rt.Layout.old(y), top, fo), te))
+      +he = K.le.trans(hp, Rt.Layout.old(y), end, ho, K.le.trans(Rt.Layout.old(y), top, end, Wr.old.le(from, to, old, Rt.Layout.old(y), top, fo), te))
       from.of(q, y, lq, fs, Fu.reserve.from(y, fs, linked), n, m, hp, hp0, lim0, from, to, top, top0, full, end, next, g, c, few, te, st, he,
         Re.reach.eng(q, y, lq, fs, Fu.ensure(y, fs, linked), Mj.fine.grow(y, fine), Ga.Gather.arg(y, hp, n, top), m, Sp.Regs{hp, Rt.Layout.lim(y), from, to, top, full, end, next}, g, pg, ok, Mj.steps.max(g, q, enough),
-          roomy.reserve(y, lq, g, n, top, hp, full, end, pg, b, rt, few, Ga.used.le(y, hp, ho, st), Wr.fit.le(old, Rt.Layout.old(y), top, fo))))
+          roomy.reserve(y, lq, g, n, top, hp, full, end, pg, b, rt, few, Ga.used.le(y, hp, ho, st), Wr.old.le(from, to, old, Rt.Layout.old(y), top, fo))))
 
 # Rt.reserve from a state between two functions
 def Reserved(+y: Rt.Layout, +lq: Sp.Lim, +k: Nat, +n: Nat, +m: List<&2, Nt.Wd>, +r: Sp.Regs, +g: Hp.Eng, +new: List<&2, Sp.Spot>, +old: List<&2, Sp.Spot>, +fs: List<&2, Nt.Fun>) -> Data:
-  Hp.Ex(Pre, p => Sp.And(Pre.is(y, lq, new, old, Regs.full(r), Sp.Regs.end(r), p), Kept(y, lq, p, n, m, r, g, Reserve(k, n, m, r, g, fs))))
+  Hp.Ex(Pre, p => Sp.And(Pre.is(y, lq, new, old, Regs.from(r), Regs.to(r), Regs.full(r), Sp.Regs.end(r), p), Kept(y, lq, p, n, m, r, g, Reserve(k, n, m, r, g, fs))))
 
 def reserved(+q: Nat, +y: Rt.Layout, +fine: Sp.Layout.fine(y), +lq: Sp.Lim, +fs: List<&2, Nt.Fun>, +linked: Sp.Funs.in(Rt.Runtime.funs.of(y), fs), +n: Nat, +few: Sp.Le(n, 24n), +m: List<&2, Nt.Wd>, +r: Sp.Regs, +g: Hp.Eng, +new: List<&2, Sp.Spot>, +old: List<&2, Sp.Spot>,
   +pg: {Sp.Regs.end(r) == Nat.mul(Hp.Eng.pages(g), Nt.Page.words()) : Nat}, +ok: En.Engine(g), +enough: Rm.Enough(g, q), +b: Re.Bound(y, lq, g, Regs.full(r)),
-  h: Hp.Ex(Pre, p => Sp.And(Pre.is(y, lq, new, old, Regs.full(r), Sp.Regs.end(r), p), {Reserve(2n+q, n, m, r, g, fs) == From(1n+q, n, m, Pre.regs(y, p, r), g, fs) : Nt.Res}))) -> Reserved(y, lq, 2n+q, n, m, r, g, new, old, fs):
+  h: Hp.Ex(Pre, p => Sp.And(Pre.is(y, lq, new, old, Regs.from(r), Regs.to(r), Regs.full(r), Sp.Regs.end(r), p), {Reserve(2n+q, n, m, r, g, fs) == From(1n+q, n, m, Pre.regs(y, p, r), g, fs) : Nt.Res}))) -> Reserved(y, lq, 2n+q, n, m, r, g, new, old, fs):
   (+p, (+pre, e)) = h
   (p, (pre, (%Equal.sym(Nt.Res, Reserve(2n+q, n, m, r, g, fs), From(1n+q, n, m, Pre.regs(y, p, r), g, fs), e) : Kept(y, lq, p, n, m, r, g, _);
     from.run(q, y, fine, lq, fs, linked, n, few, m, p, r, g, new, old, pg, ok, enough, b, pre) : Kept(y, lq, p, n, m, r, g, Reserve(2n+q, n, m, r, g, fs)))))

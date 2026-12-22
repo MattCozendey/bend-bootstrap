@@ -26,18 +26,18 @@ def start.four(+y: Rt.Layout, fine: Sp.Layout.fine(y)) -> Sp.Le(4n, Rt.Layout.st
 
 def below(+y: Rt.Layout, +fine: Sp.Layout.fine(y), r: Sp.Regs, +new: List<&2, Sp.Spot>, +old: List<&2, Sp.Spot>, +h: Sp.Regs.fit(y, r, new, old)) -> Below(y, r):
   match r h:
-    case Sp.Regs{+hp, +lim, _, _, +top, _, +end, _} Inl{Tuple{e, Tuple{fn, Tuple{_, Tuple{fo, te}}}}}:
+    case Sp.Regs{+hp, +lim, +from, +to, +top, _, +end, _} Inl{Tuple{e, Tuple{fn, Tuple{_, Tuple{fo, te}}}}}:
       +start = Rt.Layout.start(y)
       +old1 = Rt.Layout.old(y)
-      +o = Wr.fit.le(old, old1, top, fo)
+      +o = Wr.old.le(from, to, old, old1, top, fo)
       (K.le.trans(4n, start, hp, start.four(y, fine), Wr.fit.le(new, start, hp, fn)),
         (K.le.trans(4n, start, end, start.four(y, fine), K.le.trans(start, old1, end, K.le.add(start, Rt.Layout.nursery(y)), K.le.trans(old1, top, end, o, te))),
           (%Equal.sym(Nat, lim, Rt.Layout.lim(y), e) : Sp.Le(Nat.add(Rt.Layout.spare(y), _), end); %Equal.sym(Nat, Nat.add(Rt.Layout.spare(y), Rt.Layout.lim(y)), old1, Wr.lim.eq(y, fine)) : Sp.Le(_, end);
             K.le.trans(old1, top, end, o, te) : Sp.Le(Nat.add(Rt.Layout.spare(y), lim), end))))
-    case Sp.Regs{+hp, +lim, _, _, _, _, +end, _} Inr{Tuple{_, Tuple{_, Tuple{fo, Tuple{x, te}}}}}:
+    case Sp.Regs{+hp, +lim, +from, +to, _, _, +end, _} Inr{Tuple{_, Tuple{_, Tuple{fo, Tuple{x, te}}}}}:
       +start = Rt.Layout.start(y)
       +old1 = Rt.Layout.old(y)
-      +o = Wr.fit.le(old, old1, hp, fo)
+      +o = Wr.old.le(from, to, old, old1, hp, fo)
       +b = K.le.trans(4n, start, hp, start.four(y, fine), K.le.trans(start, old1, hp, K.le.add(start, Rt.Layout.nursery(y)), o))
       (b, (K.le.trans(4n, hp, end, b, K.le.trans(hp, Nat.add(Rt.Layout.spare(y), lim), end, x, te)), te))
 
@@ -55,11 +55,11 @@ def has.end(+a: Nat, -end: Nat, +pages: Nat, e: {end == Nat.mul(pages, Nt.Page.w
 
 # the old space, when new cells go to the nursery
 def old.apart(+y: Rt.Layout, +fine: Sp.Layout.fine(y), +r: Sp.Regs, +new: List<&2, Sp.Spot>, +old: List<&2, Sp.Spot>, +a: Nat, +n: Nat, +top: Nat, small: {Hp.Regs.is_small(y, r) == True{} : Bool},
-  e: {Hp.Regs.lim(r) == Rt.Layout.lim(y) : Nat}, +fo: Sp.Spots.fit(old, Rt.Layout.old(y), top),
+  e: {Hp.Regs.lim(r) == Rt.Layout.lim(y) : Nat}, +from: Nt.Wd, +to: Nt.Wd, +fo: Sp.Regs.aged(from, to, old, Rt.Layout.old(y), top),
   room: Sp.Alt(Sp.Le(Nat.add(n, a), Hp.Regs.most(y, r)), {Hp.Regs.is_small(y, r) == False{} : Bool})) -> Hp.Spots.apart(old, a, n):
   match room:
     case Inl{g}:
-      Hp.apart.below(old, Rt.Layout.old(y), top, fo, a, n,
+      Wr.old.below(from, to, old, Rt.Layout.old(y), top, fo, a, n,
         (%Wr.lim.eq(y, fine) : Sp.Le(Nat.add(n, a), _); %e : Sp.Le(Nat.add(n, a), Nat.add(Rt.Layout.spare(y), _)); g : Sp.Le(Nat.add(n, a), Rt.Layout.old(y))))
     case Inr{g}:
       K.ff(Hp.Spots.apart(old, a, n), Equal.trans(Bool, False{}, Hp.Regs.is_small(y, r), True{}, Equal.sym(Bool, Hp.Regs.is_small(y, r), False{}, g), small))
@@ -77,10 +77,10 @@ def hp.apart(+y: Rt.Layout, +fine: Sp.Layout.fine(y), r: Sp.Regs, +new: List<&2,
     case Sp.Regs{+hp, +lim, +from, +to, +top, +full, +end, +next} Inl{in}:
       (e, (fn, (_, (fo, _)))) = in
       (Hp.apart.above(new, Rt.Layout.start(y), hp, fn, a, n, past), old.apart(y, fine, Sp.Regs{hp, lim, from, to, top, full, end, next}, new, old, a, n, top,
-        Wr.small.yes(y, Sp.Regs{hp, lim, from, to, top, full, end, next}, new, old, in), e, fo, room))
-    case Sp.Regs{+hp, _, _, _, _, _, _, _} Inr{in}:
+        Wr.small.yes(y, Sp.Regs{hp, lim, from, to, top, full, end, next}, new, old, in), e, from, to, fo, room))
+    case Sp.Regs{+hp, _, +from, +to, _, _, _, _} Inr{in}:
       (_, (e, (fo, _))) = in
-      ((%Equal.sym(List<&2, Sp.Spot>, new, Nil{}, e) : Hp.Spots.apart(_, a, n); Unit{} : Hp.Spots.apart(new, a, n)), Hp.apart.above(old, Rt.Layout.old(y), hp, fo, a, n, past))
+      ((%Equal.sym(List<&2, Sp.Spot>, new, Nil{}, e) : Hp.Spots.apart(_, a, n); Unit{} : Hp.Spots.apart(new, a, n)), Wr.old.above(from, to, old, Rt.Layout.old(y), hp, fo, a, n, past))
 
 def Hp.apart.hp(y, fine, r, new, old, fit, a, n, past, room):
   (K.le.trans(4n, Sp.Regs.hp(r), a, low.of(y, fine, r, new, old, fit), past), hp.apart(y, fine, r, new, old, fit, a, n, past, room))
@@ -103,25 +103,35 @@ def room.new(+y: Rt.Layout, r: Sp.Regs, -new: List<&2, Sp.Spot>, -old: List<&2, 
       (_, (e, _)) = h
       e
 
+# a cell at hp in a room may point to all cells
+def room.gen(+y: Rt.Layout, r: Sp.Regs, -new: List<&2, Sp.Spot>, +old: List<&2, Sp.Spot>, +k: Nat, some: Sp.Le(1n, k), h: Sp.Regs.in_room(y, r, new, old)) ->
+  {Sp.Spots.gen(Con{Sp.Spot{Sp.Regs.hp(r), k}, old}, Sp.Regs.hp(r)) == Con{Sp.Spot{Sp.Regs.hp(r), k}, old} : List<&2, Sp.Spot>}:
+  match r h:
+    case Sp.Regs{+hp, _, +from, +to, _, _, _, _} Tuple{_, Tuple{_, Tuple{fo, _}}}:
+      Wr.gen.new(from, to, old, Rt.Layout.old(y), hp, k, some, fo)
+
 # where the new cell is
-def add.where(+y: Rt.Layout, +fine: Sp.Layout.fine(y), +r: Sp.Regs, +m: List<&2, Nt.Wd>, +new: List<&2, Sp.Spot>, +old: List<&2, Sp.Spot>, +fit: Sp.Regs.fit(y, r, new, old), +t: Nt.Cell, +xs: Sp.Tree, +a: Nat,
+def add.where(+y: Rt.Layout, +fine: Sp.Layout.fine(y), +r: Sp.Regs, +m: List<&2, Nt.Wd>, +new: List<&2, Sp.Spot>, +old: List<&2, Sp.Spot>, +fit: Sp.Regs.fit(y, r, new, old), +t: Nt.Cell, +xs: Sp.Tree, +some: Sp.Le(1n, Sp.Tree.count(xs)),
   small: Bool, +e: {Hp.Regs.is_small(y, r) == small : Bool},
-  +h: Sp.Holds.list(xs, m, Hp.New.add(small, Sp.Spot{a, Sp.Tree.count(xs)}, new), Hp.Old.add(small, Sp.Spot{a, Sp.Tree.count(xs)}, old), a)) ->
-  Kp.Where(t, xs, m, Hp.New.add(small, Sp.Spot{a, Sp.Tree.count(xs)}, new), Hp.Old.add(small, Sp.Spot{a, Sp.Tree.count(xs)}, old), a):
+  +h: Sp.Holds.list(xs, m, Hp.New.add(small, Sp.Spot{Sp.Regs.hp(r), Sp.Tree.count(xs)}, new), Hp.Old.add(small, Sp.Spot{Sp.Regs.hp(r), Sp.Tree.count(xs)}, old), Sp.Regs.hp(r))) ->
+  Kp.Where(t, xs, m, Hp.New.add(small, Sp.Spot{Sp.Regs.hp(r), Sp.Tree.count(xs)}, new), Hp.Old.add(small, Sp.Spot{Sp.Regs.hp(r), Sp.Tree.count(xs)}, old), Sp.Regs.hp(r)):
   match fit small:
     case _ True{}:
       Inl{(Inl{({==}, {==})}, h)}
     case Inl{in} False{}:
-      K.ff(Kp.Where(t, xs, m, new, Con{Sp.Spot{a, Sp.Tree.count(xs)}, old}, a), Equal.trans(Bool, False{}, Hp.Regs.is_small(y, r), True{}, Equal.sym(Bool, Hp.Regs.is_small(y, r), False{}, e), Wr.small.yes(y, r, new, old, in)))
-    case Inr{in} False{}:
-      Inr{Inl{(Inl{({==}, {==})}, (%room.new(y, r, new, old, in) : Sp.Holds.list(xs, m, _, Con{Sp.Spot{a, Sp.Tree.count(xs)}, old}, a); h : Sp.Holds.list(xs, m, Nil{}, Con{Sp.Spot{a, Sp.Tree.count(xs)}, old}, a)))}}
+      K.ff(Kp.Where(t, xs, m, new, Con{Sp.Spot{Sp.Regs.hp(r), Sp.Tree.count(xs)}, old}, Sp.Regs.hp(r)), Equal.trans(Bool, False{}, Hp.Regs.is_small(y, r), True{}, Equal.sym(Bool, Hp.Regs.is_small(y, r), False{}, e), Wr.small.yes(y, r, new, old, in)))
+    case Inr{+in} False{}:
+      +a = Sp.Regs.hp(r)
+      +ps = {Con{Sp.Spot{a, Sp.Tree.count(xs)}, old} : List<&2, Sp.Spot>}
+      Inr{Inl{(Inl{({==}, {==})}, (%Equal.sym(List<&2, Sp.Spot>, Sp.Spots.gen(ps, a), ps, room.gen(y, r, new, old, Sp.Tree.count(xs), some, in)) : Sp.Holds.list(xs, m, Nil{}, _, a);
+        %room.new(y, r, new, old, in) : Sp.Holds.list(xs, m, _, ps, a); h : Sp.Holds.list(xs, m, Nil{}, Sp.Spots.gen(ps, a), a)))}}
 
 def Hp.up.holds(y, fine, q, max, m, r, g, new, old, live, t, d, xs, holds, size, some):
   +a = Sp.Regs.hp(r)
   +p = {Sp.Spot{a, Sp.Tree.count(xs)} : Sp.Spot}
   +small = Hp.Regs.is_small(y, r)
   Kp.cell.out(t, d, xs, m, Hp.New.add(small, p, new), Hp.Old.add(small, p, old), a, (size, (some,
-    add.where(y, fine, r, m, new, old, Wr.live.fit(y, q, max, r, g, new, old, live), t, xs, a, small, {==},
+    add.where(y, fine, r, m, new, old, Wr.live.fit(y, q, max, r, g, new, old, live), t, xs, some, small, {==},
       Hp.keep.list(xs, m, new, old, m, Hp.New.add(small, p, new), Hp.Old.add(small, p, old), keeps.add(small, p, m, new, old), a, {==}, holds)))))
 
 # Stores and states

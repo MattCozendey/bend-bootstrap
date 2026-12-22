@@ -149,7 +149,7 @@ def cell.stays(+t: Nt.Cell, +d: Bool, +xs: Gc.Tree, +new: List<&2, Gc.Spot>, +ol
       +k = Gc.Tree.count(xs)
       +same = Hk.same.at(old, m, n, a, k, so, has)
       %Equal.sym(Nt.Wd, w, Nt.Wd.ptr{t, d, a}, e) : Gc.Holds(Gc.Tree.cell{t, d, xs}, n, new, old, _)
-      Hk.cell.out(t, d, xs, n, new, old, a, (Hk.size.keep(t, k, m, n, a, some, same, size), (some, Inr{Inl{(has, ih(Nil{}, old, (Unit{}, so), a, same, kids))}})))
+      Hk.cell.out(t, d, xs, n, new, old, a, (Hk.size.keep(t, k, m, n, a, some, same, size), (some, Inr{Inl{(has, ih(Nil{}, Gc.Spots.gen(old, a), (Unit{}, Hk.same.gen(old, a, m, n, so)), a, same, kids))}})))
     case Inr{Inr{(f, _)}}:
       K.ff(Gc.Holds(Gc.Tree.cell{t, d, xs}, n, new, old, w), (%f : Free(Gc.Tree.cell{_, d, xs}); no : Free(Gc.Tree.cell{Nt.Cell.frame{}, d, xs})))
 

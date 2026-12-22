@@ -344,7 +344,8 @@ def Reg.hp() -> Nat:
 def Reg.lim() -> Nat:
   1n
 
-# the region that a collection moves the cells of
+# the region that a collection moves the cells of. Between collections: where the
+# young part of the old space starts, and how far it may grow before it is moved
 def Reg.from() -> Nat:
   2n
 

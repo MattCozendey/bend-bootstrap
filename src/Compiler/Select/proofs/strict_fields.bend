@@ -107,22 +107,22 @@ def start.low(+y: Rt.Layout, fine: Gc.Layout.fine(y)) -> Gc.Le(24n, Rt.Layout.st
 
 def cells.low(+y: Rt.Layout, +layout: Gc.Layout.fine(y), r: Gc.Regs, +new: List<&2, Gc.Spot>, +old: List<&2, Gc.Spot>, +b: Nat, +le: Gc.Le(1n+b, 24n), fit: Gc.Regs.fit(y, r, new, old)) -> Gc.And(Hp.Spots.apart(new, b, 1n), Hp.Spots.apart(old, b, 1n)):
   match r fit:
-    case Gc.Regs{+hp, _, _, _, +top, _, _, _} Inl{Tuple{_, Tuple{fn, Tuple{_, Tuple{fo, _}}}}}:
+    case Gc.Regs{+hp, _, +from, +to, +top, _, _, _} Inl{Tuple{_, Tuple{fn, Tuple{_, Tuple{fo, _}}}}}:
       +start = Rt.Layout.start(y)
       +low = K.le.trans(1n+b, 24n, start, le, start.low(y, layout))
-      (Hp.apart.below(new, start, hp, fn, b, 1n, low), Hp.apart.below(old, Rt.Layout.old(y), top, fo, b, 1n, K.le.trans(1n+b, start, Rt.Layout.old(y), low, K.le.add(start, Rt.Layout.nursery(y)))))
-    case Gc.Regs{+hp, _, _, _, _, _, _, _} Inr{Tuple{_, Tuple{e, Tuple{fo, _}}}}:
+      (Hp.apart.below(new, start, hp, fn, b, 1n, low), Wr.old.below(from, to, old, Rt.Layout.old(y), top, fo, b, 1n, K.le.trans(1n+b, start, Rt.Layout.old(y), low, K.le.add(start, Rt.Layout.nursery(y)))))
+    case Gc.Regs{+hp, _, +from, +to, _, _, _, _} Inr{Tuple{_, Tuple{e, Tuple{fo, _}}}}:
       +start = Rt.Layout.start(y)
       +low = K.le.trans(1n+b, 24n, start, le, start.low(y, layout))
-      ((%Equal.sym(List<&2, Gc.Spot>, new, Nil{}, e) : Hp.Spots.apart(_, b, 1n); Unit{} : Hp.Spots.apart(new, b, 1n)), Hp.apart.below(old, Rt.Layout.old(y), hp, fo, b, 1n, K.le.trans(1n+b, start, Rt.Layout.old(y), low, K.le.add(start, Rt.Layout.nursery(y)))))
+      ((%Equal.sym(List<&2, Gc.Spot>, new, Nil{}, e) : Hp.Spots.apart(_, b, 1n); Unit{} : Hp.Spots.apart(new, b, 1n)), Wr.old.below(from, to, old, Rt.Layout.old(y), hp, fo, b, 1n, K.le.trans(1n+b, start, Rt.Layout.old(y), low, K.le.add(start, Rt.Layout.nursery(y)))))
 
 def hp.low(+y: Rt.Layout, +layout: Gc.Layout.fine(y), r: Gc.Regs, +new: List<&2, Gc.Spot>, +old: List<&2, Gc.Spot>, fit: Gc.Regs.fit(y, r, new, old)) -> Gc.Le(24n, Gc.Regs.hp(r)):
   match r fit:
     case Gc.Regs{+hp, _, _, _, _, _, _, _} Inl{Tuple{_, Tuple{fn, _}}}:
       K.le.trans(24n, Rt.Layout.start(y), hp, start.low(y, layout), Wr.fit.le(new, Rt.Layout.start(y), hp, fn))
-    case Gc.Regs{+hp, _, _, _, _, _, _, _} Inr{Tuple{_, Tuple{_, Tuple{fo, _}}}}:
+    case Gc.Regs{+hp, _, +from, +to, _, _, _, _} Inr{Tuple{_, Tuple{_, Tuple{fo, _}}}}:
       +start = Rt.Layout.start(y)
-      K.le.trans(24n, start, hp, start.low(y, layout), K.le.trans(start, Rt.Layout.old(y), hp, K.le.add(start, Rt.Layout.nursery(y)), Wr.fit.le(old, Rt.Layout.old(y), hp, fo)))
+      K.le.trans(24n, start, hp, start.low(y, layout), K.le.trans(start, Rt.Layout.old(y), hp, K.le.add(start, Rt.Layout.nursery(y)), Wr.old.le(from, to, old, Rt.Layout.old(y), hp, fo)))
 
 # the end of the memory is past the places
 def end.low(+y: Rt.Layout, +layout: Gc.Layout.fine(y), +q: Gc.Lim, +max: Nat, +r: Gc.Regs, +g: Hp.Eng, +new: List<&2, Gc.Spot>, +old: List<&2, Gc.Spot>, +live: Hp.Live(y, q, max, r, g, new, old), +spare: Gc.Le(Nat.add(Fl.Split.room(), Gc.Regs.hp(r)), Hp.Regs.most(y, r))) -> Gc.Le(24n, Gc.Regs.end(r)):

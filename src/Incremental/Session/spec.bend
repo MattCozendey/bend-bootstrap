@@ -176,12 +176,12 @@ def Session.module(s: Session) -> List<&2, Word(8n)>:
 
 # LAW, incremental equals fresh: after any steps xs and a compile, the pieces of the host
 # are exactly the module that a fresh compile with the same fuel n gives of the final
-# book; or of any book ds that has the same defs as the final one, in whatever order. rt:
-# the object of the runtime, which both put into the module
+# book; or of any book ds that has the same defs as the final one, in whatever order. o:
+# the runtime of the compiler, of which there is one
 law incremental_equals_fresh:
-  for +rt: Ob.Obj
+  for +o: Bd.Own
   for +n: Nat
   for +xs: List<&2, Step>
   for +ds: List<&2, Bk.Def>
   for +same: Books.same(ds, Book.steps(xs, Nil{}))
-  {Session.module(Session.steps(xs, Session{En.Engine.open(rt, n), Nil{}})) == Bd.Book.build(rt, n, ds) : List<&2, Word(8n)>}
+  {Session.module(Session.steps(xs, Session{En.Engine.open(Bd.Own.runtime(o), n), Nil{}})) == Bd.Book.build(Bd.Own.runtime(o), n, ds) : List<&2, Word(8n)>}

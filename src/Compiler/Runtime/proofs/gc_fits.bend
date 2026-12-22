@@ -42,26 +42,26 @@ def cap.le(+k: U32, +cap: Nat, +t: {M.Twice.fits(13n, k) == True{} : Bool}, c: C
 def cap.of(+k: U32, +n: Nat, h: Sp.Le(n, U32.to_nat(k))) -> Cap(k, Nat.mul(n, Nt.Page.words())):
   L.le.mul(n, U32.to_nat(k), Nt.Page.words(), h)
 
-def Near.test(+k: U32, +a: U32) -> Bool:
-  +b = M.Twice(13n, k)
-  M.Twice.fits(13n, k) && (Bool.not(H.carry(b, b)) && Bool.not(H.carry(a, U32.add(b, b))))
+# b is the words of k pages, as a literal: a kernel that evaluates without sharing doubles
+# k 13 times in each place where M.Twice(13n, k) stands
+def Near.test(+a: U32, +b: U32) -> Bool:
+  Bool.not(H.carry(b, b)) && Bool.not(H.carry(a, U32.add(b, b)))
 
-def near.of(+k: U32, +a: U32, +n: Nat, +cap: Nat, +t: {Near.test(k, a) == True{} : Bool}, +c: Cap(k, cap), +h: Sp.Le(n, Nat.add(U32.to_nat(a), Nat.add(cap, cap)))) -> {Nt.Nat.fits(n) == True{} : Bool}:
-  +b = M.Twice(13n, k)
-  +t1 = M.Twice.fits(13n, k)
-  +t2 = Bool.not(H.carry(b, b))
-  +t3 = Bool.not(H.carry(a, U32.add(b, b)))
-  +r = K.and.r(t1, t2 && t3, t)
+def near.of(+k: U32, +a: U32, +b: U32, +n: Nat, +cap: Nat, +hb: {M.Twice(13n, k) == b : U32}, +f: {M.Twice.fits(13n, k) == True{} : Bool}, +t: {Near.test(a, b) == True{} : Bool}, +c: Cap(k, cap),
+  +h: Sp.Le(n, Nat.add(U32.to_nat(a), Nat.add(cap, cap)))) -> {Nt.Nat.fits(n) == True{} : Bool}:
+  +t1 = Bool.not(H.carry(b, b))
+  +t2 = Bool.not(H.carry(a, U32.add(b, b)))
+  +most = {(%hb : Sp.Le(cap, U32.to_nat(_)); cap.le(k, cap, f, c)) : Sp.Le(cap, U32.to_nat(b))}
   fits.le(n, U32.add(a, U32.add(b, b)),
-    (%M.lit.add(a, U32.add(b, b), K.not.t(H.carry(a, U32.add(b, b)), K.and.r(t2, t3, r))) : Sp.Le(n, _);
-     %M.lit.add(b, b, K.not.t(H.carry(b, b), K.and.l(t2, t3, r))) : Sp.Le(n, Nat.add(U32.to_nat(a), _));
+    (%M.lit.add(a, U32.add(b, b), K.not.t(H.carry(a, U32.add(b, b)), K.and.r(t1, t2, t))) : Sp.Le(n, _);
+     %M.lit.add(b, b, K.not.t(H.carry(b, b), K.and.l(t1, t2, t))) : Sp.Le(n, Nat.add(U32.to_nat(a), _));
      L.lin([n, U32.to_nat(a), cap, U32.to_nat(b)], L.V{0n}, L.P{L.V{1n}, L.P{L.V{3n}, L.V{3n}}}, [L.F{L.V{0n}, L.P{L.V{1n}, L.P{L.V{2n}, L.V{2n}}}}, L.F{L.V{2n}, L.V{3n}}, L.F{L.V{2n}, L.V{3n}}],
-       (h, (cap.le(k, cap, K.and.l(t1, t2 && t3, t), c), (cap.le(k, cap, K.and.l(t1, t2 && t3, t), c), Unit{}))), {==})
+       (h, (most, (most, Unit{}))), {==})
      : Sp.Le(n, U32.to_nat(U32.add(a, U32.add(b, b))))))
 
 # a sum of two addresses and of the words that a function may ask for
 def near(+n: Nat, +cap: Nat, +c: Cap(Sp.Pages.most(), cap), +h: Sp.Le(n, Nat.add(U32.to_nat(Sp.Ask.most()), Nat.add(cap, cap)))) -> {Nt.Nat.fits(n) == True{} : Bool}:
-  near.of(Sp.Pages.most(), Sp.Ask.most(), n, cap, {==}, c, h)
+  near.of(Sp.Pages.most(), Sp.Ask.most(), 536870912, n, cap, {==}, {==}, {==}, c, h)
 
 def le.double(+a: Nat, +b: Nat, +h: Sp.Le(a, b)) -> Sp.Le(Nat.double(a), Nat.double(b)):
   %Equal.sym(Nat, Nat.double(a), Nat.add(a, a), M.double.add(a)) : {Nat.is_le(_, Nat.double(b)) == True{} : Bool}
@@ -127,4 +127,4 @@ def wide.twice(+x: Nat, +m: Nat, +hx: Sp.Le(x, U32.to_nat(Sp.Again.most())), +hm
   twice.le(x, m, Sp.Again.most(), Sp.Ask.most(), {==}, {==}, hx, hm)
 
 def wide(+n: Nat, +cap: Nat, +c: Cap(Sp.Pages.most(), cap), +h: Sp.Le(n, Nat.add(U32.to_nat(Wide.most()), Nat.add(cap, cap)))) -> {Nt.Nat.fits(n) == True{} : Bool}:
-  near.of(Sp.Pages.most(), Wide.most(), n, cap, {==}, c, h)
+  near.of(Sp.Pages.most(), Wide.most(), 536870912, n, cap, {==}, {==}, {==}, c, h)

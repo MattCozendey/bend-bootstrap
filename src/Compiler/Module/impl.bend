@@ -64,9 +64,9 @@ def Globals(as: List<&2, U32>, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
 # but for the last one, next, which starts as the empty list
 def Regs.start(y: Rt.Layout) -> List<&2, U32>:
   match y:
-    case Rt.Layout{+start, nursery, spare, slack, pages, _, _}:
+    case Rt.Layout{+start, nursery, spare, +slack, pages, _, _}:
       +old = U32.add(start, nursery)
-      [start, U32.sub(old, spare), 0, 0, old, U32.add(slack, old), U32.mul(pages, U32.from_nat(Nt.Page.words()))]
+      [start, U32.sub(old, spare), old, U32.add(slack, old), old, U32.add(slack, old), U32.mul(pages, U32.from_nat(Nt.Page.words()))]
 
 def Globals.content(+as: List<&2, U32>) -> List<&2, Word(8n)>:
   By.Uleb.nat(1n+List.length(&2, U32, as), Globals(as, By.Puts([126, 1, 66], By.Sleb(Em.Hi(Em.Kind.nil(), 0), 0, By.Put(11, Nil{})))))

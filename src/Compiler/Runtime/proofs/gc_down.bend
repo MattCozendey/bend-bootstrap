@@ -17,6 +17,7 @@ import ./gc_sim.bend as Sm
 import ./gc_words.bend as W
 import ./gc_list.bend as Li
 import ./gc_slide.bend as Sl
+import ./gc_young.bend as Yo
 
 # The words of a slide
 # --------------------
@@ -63,36 +64,52 @@ def plain.shift(+x: Nat, +to: Nat, w: Nt.Wd, h: {Sp.Wd.is_plain(w) == True{} : B
     case Nt.Wd.raw{+x1}:
       K.ff({Sl.Shift.word(x, to, Nt.Wd.raw{x1}) == Nt.Wd.raw{x1} : Nt.Wd}, h)
 
-def word.cell(+x: Nat, +to: Nat, +top: Nat, +m: List<&2, Nt.Wd>, +ns: List<&2, Sp.Spot>, +t: Nt.Cell, +d: Bool, +ks: Sp.Tree, +w: Nt.Wd, +fit: Sp.Spots.fit(ns, to, top), +low: Sp.Le(4n, to),
-  c: Hp.Ex(Nat, a => Sp.And({w == Nt.Wd.ptr{t, d, a} : Nt.Wd}, Kp.Cell.in(t, ks, m, Nil{}, ns, a)))) -> Sl.Slides.word(x, to, top, w):
-  (+a, (+e, (_, (_, wh)))) = c
+def side.out(-to: Nat, +top: Nat, +a: Nat, h: Sp.Alt(Sp.Le(1n+a, to), Sp.Le(top, a)), +e: Sp.Le(1n+a, top)) -> Sp.Alt(Sp.Le(1n+a, to), Sp.And(Sp.Le(to, a), Sp.Le(1n+a, top))):
+  match h:
+    case Inl{g}:
+      Inl{g}
+    case Inr{g}:
+      Sm.no.both(Sp.Alt(Sp.Le(1n+a, to), Sp.And(Sp.Le(to, a), Sp.Le(1n+a, top))), a, top, e, g)
+
+# the cells ns move and the cells rest stay
+def cell.side(+to: Nat, +top: Nat, +ns: List<&2, Sp.Spot>, +rest: List<&2, Sp.Spot>, +a: Nat, +k: Nat, +some: Sp.Le(1n, k), +fit: Sp.Spots.fit(ns, to, top), +fo: Sm.Spots.out(rest, to, top, top), h: Sp.Alt(Sp.Spots.has(ns, a, k), Sp.Spots.has(rest, a, k))) ->
+  Sp.Alt(Sp.Le(1n+a, to), Sp.And(Sp.Le(to, a), Sp.Le(1n+a, top))):
+  match h:
+    case Inl{+g}:
+      Inr{(Wr.has.start(ns, to, top, a, k, fit, g), Wr.has.below(ns, to, top, a, k, fit, g))}
+    case Inr{+g}:
+      side.out(to, top, a, Sm.out.first(to, top, a, k, some, Sm.out.has(rest, to, top, top, a, k, fo, g)), K.le.trans(1n+a, Nat.add(k, a), top, L.le.right(1n, k, a, some), Sm.out.end(rest, to, top, top, a, k, fo, g)))
+
+def word.cell(+x: Nat, +to: Nat, +top: Nat, +m: List<&2, Nt.Wd>, +ns: List<&2, Sp.Spot>, +rest: List<&2, Sp.Spot>, +t: Nt.Cell, +d: Bool, +ks: Sp.Tree, +w: Nt.Wd, +fit: Sp.Spots.fit(ns, to, top), +fo: Sm.Spots.out(rest, to, top, top), +low: Sp.Le(4n, to),
+  c: Hp.Ex(Nat, a => Sp.And({w == Nt.Wd.ptr{t, d, a} : Nt.Wd}, Kp.Cell.in(t, ks, m, Nil{}, Kp.app(ns, rest), a)))) -> Sl.Slides.word(x, to, top, w):
+  (+a, (+e, (_, (+some, wh)))) = c
   match wh:
     case Inl{(f, _)}:
       match f:
     case Inr{Inl{(+has, _)}}:
-      Inr{(t, (d, (a, (e, Inr{(Wr.has.start(ns, to, top, a, Sp.Tree.count(ks), fit, has), Wr.has.below(ns, to, top, a, Sp.Tree.count(ks), fit, has))}))))}
+      Inr{(t, (d, (a, (e, cell.side(to, top, ns, rest, a, Sp.Tree.count(ks), some, fit, fo, Yo.has.either(ns, rest, a, Sp.Tree.count(ks), has))))))}
     case Inr{Inr{(_, (+g, _))}}:
       Inr{(t, (d, (a, (e, Inl{(%Equal.sym(Nat, a, Rt.Bottom.frame(), g) : Sp.Le(1n+_, to); K.le.trans(3n, 4n, to, {==}, low) : Sp.Le(1n+a, to))}))))}
 
 # a word that holds a tree
-def word.of(x0: Sp.Tree, +x: Nat, +to: Nat, +top: Nat, +m: List<&2, Nt.Wd>, +ns: List<&2, Sp.Spot>, +w: Nt.Wd, +fit: Sp.Spots.fit(ns, to, top), +low: Sp.Le(4n, to), +h: Sp.Holds(x0, m, Nil{}, ns, w)) -> Sl.Slides.word(x, to, top, w):
+def word.of(x0: Sp.Tree, +x: Nat, +to: Nat, +top: Nat, +m: List<&2, Nt.Wd>, +ns: List<&2, Sp.Spot>, +rest: List<&2, Sp.Spot>, +w: Nt.Wd, +fit: Sp.Spots.fit(ns, to, top), +fo: Sm.Spots.out(rest, to, top, top), +low: Sp.Le(4n, to), +h: Sp.Holds(x0, m, Nil{}, Kp.app(ns, rest), w)) -> Sl.Slides.word(x, to, top, w):
   match x0:
     case Sp.Tree.leaf{+v}:
       +p = L.snd({v == w : Nt.Wd}, {Sp.Wd.is_plain(w) == True{} : Bool}, h)
       Inl{(Hd.plain.still(to, top, w, p), plain.shift(x, to, w, p))}
     case Sp.Tree.cell{+t, +d, +ks}:
-      word.cell(x, to, top, m, ns, t, d, ks, w, fit, low, Kp.cell.inv(t, d, ks, m, Nil{}, ns, w, h))
+      word.cell(x, to, top, m, ns, rest, t, d, ks, w, fit, fo, low, Kp.cell.inv(t, d, ks, m, Nil{}, Kp.app(ns, rest), w, h))
     case Sp.Tree.nil{}:
       match h:
     case Sp.Tree.con{_, _}:
       match h:
 
-def words.of(zs: Sp.Tree, +x: Nat, +to: Nat, +top: Nat, +m: List<&2, Nt.Wd>, +ns: List<&2, Sp.Spot>, +a: Nat, +fit: Sp.Spots.fit(ns, to, top), +low: Sp.Le(4n, to), h: Sp.Holds.list(zs, m, Nil{}, ns, a)) -> Sl.Slides(Sp.Tree.count(zs), x, to, top, m, a):
+def words.of(zs: Sp.Tree, +x: Nat, +to: Nat, +top: Nat, +m: List<&2, Nt.Wd>, +ns: List<&2, Sp.Spot>, +rest: List<&2, Sp.Spot>, +a: Nat, +fit: Sp.Spots.fit(ns, to, top), +fo: Sm.Spots.out(rest, to, top, top), +low: Sp.Le(4n, to), h: Sp.Holds.list(zs, m, Nil{}, Kp.app(ns, rest), a)) -> Sl.Slides(Sp.Tree.count(zs), x, to, top, m, a):
   match zs h:
     case Sp.Tree.nil{} _:
       Unit{}
-    case Sp.Tree.con{+z, +rest} Tuple{g, t}:
-      (word.of(z, x, to, top, m, ns, Nt.Mem.get(m, a), fit, low, g), words.of(rest, x, to, top, m, ns, 1n+a, fit, low, t))
+    case Sp.Tree.con{+z, +more} Tuple{g, t}:
+      (word.of(z, x, to, top, m, ns, rest, Nt.Mem.get(m, a), fit, fo, low, g), words.of(more, x, to, top, m, ns, rest, 1n+a, fit, fo, low, t))
     case Sp.Tree.leaf{_} g:
       match g:
     case Sp.Tree.cell{_, _, _} g:

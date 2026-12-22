@@ -19,8 +19,8 @@ import ./gc_marks.bend as Mk
 # -------------
 
 # what a scan does not change: the cells new lie between lo and hi, and move; the cells
-# old lie from hi to at, and stay; from at on there are the words of the roots xs, and
-# from base on the new places. top stays below ens
+# old lie below lo or from hi on, but below at, and stay; from at on there are the words of
+# the roots xs, and from base on the new places. top stays below ens
 type Zone is Data:
   Zone{lo: Nat, hi: Nat, at: Nat, base: Nat, ens: Nat, new: List<&2, Sp.Spot>, old: List<&2, Sp.Spot>, xs: Sp.Tree}
 
@@ -33,7 +33,7 @@ type Phase is Data:
 def Zone.fine(z: Zone) -> Data:
   match z:
     case Zone{+lo, +hi, +at, +base, _, +new, +old, _}:
-      Sp.And(Sp.Le(4n, lo), Sp.And(Sp.Spots.fit(new, lo, hi), Sp.And(Sp.Spots.fit(old, hi, at), Sp.Le(at, base))))
+      Sp.And(Sp.Le(4n, lo), Sp.And(Sp.Spots.fit(new, lo, hi), Sp.And(Sp.And(Sp.Le(hi, at), Sm.Spots.out(old, lo, hi, at)), Sp.Le(at, base))))
 
 def Inv(z: Zone, p: Phase) -> Data:
   match z p:
@@ -87,10 +87,10 @@ def Zone.in(z: Zone, +a: Nat) -> Data:
 # Order
 # -----
 
-def order(+lo: Nat, +hi: Nat, +at: Nat, +i: Nat, +j: Nat, +new: List<&2, Sp.Spot>, +old: List<&2, Sp.Spot>, a: Sp.Le(4n, lo), f: Sp.Spots.fit(new, lo, hi), +g: Sp.Spots.fit(old, hi, at), +e: {Nat.add(j, at) == i : Nat}) ->
+def order(+lo: Nat, +hi: Nat, +at: Nat, +i: Nat, +j: Nat, +new: List<&2, Sp.Spot>, +old: List<&2, Sp.Spot>, a: Sp.Le(4n, lo), f: Sp.Spots.fit(new, lo, hi), +g: Sp.And(Sp.Le(hi, at), Sm.Spots.out(old, lo, hi, at)), +e: {Nat.add(j, at) == i : Nat}) ->
   Sp.And(Sp.Le(4n, i), Sp.And(Sp.Le(hi, i), Sp.Le(at, i))):
   +b = Wr.fit.le(new, lo, hi, f)
-  +c = Wr.fit.le(old, hi, at, g)
+  +c = L.fst(Sp.Le(hi, at), Sm.Spots.out(old, lo, hi, at), g)
   +d = {(%e : Sp.Le(at, _); L.le.up(j, at)) : Sp.Le(at, i)}
   (K.le.trans(4n, lo, i, a, K.le.trans(lo, hi, i, b, K.le.trans(hi, at, i, c, d))), (K.le.trans(hi, at, i, c, d), d))
 
@@ -108,9 +108,9 @@ def skip(z: Zone, +h: List<&2, Nt.Wd>, +m: List<&2, Nt.Wd>, +top: Nat, +ns: List
           (Equal.cong(Nat, Nat, n => 1n+n, Nat.add(j, at), i, e), (Equal.trans(Nat, Nat.add(k, 1n+i), 1n+Nat.add(k, i), top, K.add.succ(k, i), n), (all, (r, (hq, (hz, hx))))))))))))
 
 # a write past all cells but the new ones
-def keeps.past(+hi: Nat, +at: Nat, +m: List<&2, Nt.Wd>, +old: List<&2, Sp.Spot>, +vs: List<&2, Nt.Wd>, +i: Nat, +fo: Sp.Spots.fit(old, hi, at), four: Sp.Le(4n, i), le: Sp.Le(at, i)) ->
+def keeps.past(+lo: Nat, +hi: Nat, +at: Nat, +m: List<&2, Nt.Wd>, +old: List<&2, Sp.Spot>, +vs: List<&2, Nt.Wd>, +i: Nat, +fo: Sp.And(Sp.Le(hi, at), Sm.Spots.out(old, lo, hi, at)), four: Sp.Le(4n, i), le: Sp.Le(at, i)) ->
   Hp.Keeps(m, Nil{}, old, Nt.Mem.put(vs, m, i), Nil{}, old):
-  Hp.put(m, Nil{}, old, vs, i, four, Unit{}, Hp.apart.above(old, hi, at, fo, i, List.length(&2, Nt.Wd, vs), le))
+  Hp.put(m, Nil{}, old, vs, i, four, Unit{}, Sm.out.apart(old, lo, hi, at, L.snd(Sp.Le(hi, at), Sm.Spots.out(old, lo, hi, at), fo), i, List.length(&2, Nt.Wd, vs), le))
 
 # the word at i becomes v
 def set(z: Zone, +h: List<&2, Nt.Wd>, +m: List<&2, Nt.Wd>, +top: Nat, +ns: List<&2, Sp.Spot>, +i: Nat, +j: Nat, +x: Sp.Tree, +q: Sp.Tree, +zs: Sp.Tree, +fine: Zone.fine(z), +inv: Inv(z, Phase{h, m, top, ns, i, j, Sp.Tree.con{x, q}, zs}), +v: Nt.Wd,
@@ -127,7 +127,7 @@ def set(z: Zone, +h: List<&2, Nt.Wd>, +m: List<&2, Nt.Wd>, +top: Nat, +ns: List<
       +to = {(%Equal.sym(Nat, Nat.add(j, at), i, e) : Sp.Le(_, i); K.le.refl(i)) : Sp.Le(Nat.add(j, at), i)}
       +mv2 = W.moves.words(j, lo, hi, m2, h, at, m, at, h, at, m2, at, {==}, M.words.low(j, m, i, v, at, to), Mk.moves.put(j, lo, hi, m, h, at, m, at, [v], i, o2, mv))
       (Mk.cells.put(new, lo, hi, m, h, ns, [v], i, Nil{}, base, top, ns, fn, o2, K.le.trans(hi, i, top, o2, it), fit, Kp.more.refl(ns), cells),
-        (Hp.keeps.trans(h, Nil{}, old, m, Nil{}, old, m2, Nil{}, old, keeps, keeps.past(hi, at, m, old, [v], i, fo, o1, o3)),
+        (Hp.keeps.trans(h, Nil{}, old, m, Nil{}, old, m2, Nil{}, old, keeps, keeps.past(lo, hi, at, m, old, [v], i, fo, o1, o3)),
           (W.moves.snoc(j, lo, hi, m2, h, at, m2, at, mv2, (%Equal.sym(Nat, Nat.add(j, at), i, e) : Sm.Moved(lo, hi, m2, Nt.Mem.get(h, _), Nt.Mem.get(m2, _));
               %Equal.sym(Nt.Wd, Nt.Mem.get(m2, i), v, M.get.same(m, i, v)) : Sm.Moved(lo, hi, m2, Nt.Mem.get(h, i), _);
               Mk.marks.put(lo, hi, m, Nt.Mem.get(h, i), v, [v], i, o2, w) : Sm.Moved(lo, hi, m2, Nt.Mem.get(h, Nat.add(j, at)), Nt.Mem.get(m2, Nat.add(j, at))))),

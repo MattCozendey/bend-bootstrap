@@ -99,7 +99,7 @@ def large.run(+p: Nat, +y: Rt.Layout, +fs: List<&2, Nt.Fun>, +found: {Nt.Fun.fin
   {By.Alloc(1n+p, b, Hp.State.of(m, r, g), fs) == Nt.Res.ret{Nt.Wd.none{}, Hp.State.of(m, r, g)} : Nt.Res}:
   +s = Hp.State.of(m, r, g)
   Equal.trans(Nt.Res, By.Alloc(1n+p, b, s, fs), Nt.Ins.run(1n+p, D.Fun.body(Rt.Fun.alloc(y)), [Nt.Wd.num{b}], s, fs), Nt.Res.ret{Nt.Wd.none{}, s}, St.fun.code(Rt.Fun.alloc(y), 1n+p, [Nt.Wd.num{b}], s, fs, found, {==}),
-    St.if.yes(p, Nt.Test.lt{}, Rt.N(Rt.Layout.input(y)), Rt.L(0n), Rt.Ret(Nt.Wd.none{}), Nt.Ins.let{Rt.Op1(Nt.Op.words{}, Rt.L(0n)), By.Code.reserve()}, [Nt.Wd.num{b}], s, fs, O.less.yes(Rt.Layout.input(y), b, lt)))
+    St.if.yes(p, Nt.Test.lt{}, Rt.N(Rt.Layout.input(y)), Rt.L(0n), Rt.Ret(Nt.Wd.none{}), Nt.Ins.let{Rt.Op1(Nt.Op.words{}, Rt.L(0n)), By.Code.reserve(y)}, [Nt.Wd.num{b}], s, fs, O.less.yes(Rt.Layout.input(y), b, lt)))
 
 # The law
 # -------

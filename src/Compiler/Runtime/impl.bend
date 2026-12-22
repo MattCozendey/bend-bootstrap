@@ -322,20 +322,21 @@ def Fun.reserve.from(+y: Layout) -> Nt.Fun:
     Nt.Ins.call{Rt.ensure(), [Plus(L(2n), Span(A(Layout.start(y)), Reg(Nt.Reg.hp())))],
       If1(Nt.Test.none{}, L(3n), Ret(Nt.Wd.none{}), Nt.Ins.set{Nt.Reg.top(), L(2n), Nt.Ins.ret{L(1n)}})}}})
 
-# r, n, m: collect, with the n words from r on; then there is room for m words.
-# Gives where the n words are. An old space that ends past Reg.full waits until it
-# has twice that size, if the memory to collect it then can be had now
+# r, n, m, u: collect, with the n words from r on; then there is room for m words.
+# Gives where the n words are. An old space that ends past u, which is Reg.full or 0, moves
+# too. If it has a part that is not young, only the young part moves, and not before it
+# ends past Reg.to: but this needs the memory to move all of it later
 def Fun.gather(+y: Layout) -> Nt.Fun:
   +top = Reg(Nt.Reg.top())
-  +full = Reg(Nt.Reg.full())
+  +old = A(Layout.old(y))
   +room = Go(Rt.room(), [L(0n), L(2n)])
   +major = Go(Rt.major(), [L(0n), L(1n), L(2n)])
-  Def(Rt.gather(), 3n, Nt.Ins.set{Nt.Reg.from(), A(Layout.start(y)), Nt.Ins.set{Nt.Reg.to(), Reg(Nt.Reg.hp()),
-    Nt.Ins.call{Rt.scan(), [L(0n)], Nt.Ins.set{Nt.Reg.hp(), A(Layout.start(y)), Lt(top, full, room,
-      Lt(Plus(top, N(Layout.old(y))), Plus(full, Span(A(0n), full)),
-        Nt.Ins.call{Rt.ensure(), [Plus(Plus(top, Span(A(Layout.old(y)), top)), Nt.Exp.op{Nt.Op.add{}, Nt.Exp.op{Nt.Op.add{}, L(2n), L(2n)}, N(Layout.again(y))})],
-          If1(Nt.Test.none{}, L(4n), major, room)},
-        major))}}}})
+  Def(Rt.gather(), 4n, Nt.Ins.let{Reg(Nt.Reg.from()), Nt.Ins.let{Reg(Nt.Reg.to()),
+    Nt.Ins.set{Nt.Reg.from(), A(Layout.start(y)), Nt.Ins.set{Nt.Reg.to(), Reg(Nt.Reg.hp()),
+      Nt.Ins.call{Rt.scan(), [L(0n)], Nt.Ins.set{Nt.Reg.hp(), A(Layout.start(y)), Nt.Ins.set{Nt.Reg.from(), L(4n), Nt.Ins.set{Nt.Reg.to(), L(5n),
+        Lt(top, L(3n), room,
+          Nt.Ins.call{Rt.ensure(), [Plus(Plus(top, Span(old, top)), Nt.Exp.op{Nt.Op.add{}, Nt.Exp.op{Nt.Op.add{}, L(2n), L(2n)}, N(Layout.again(y))})],
+            If1(Nt.Test.none{}, L(7n), Nt.Ins.set{Nt.Reg.from(), old, major}, Lt(top, L(5n), room, major))})}}}}}}}})
 
 # r, m: make room for m words; gives r
 def Fun.room(+y: Layout) -> Nt.Fun:
@@ -344,16 +345,17 @@ def Fun.room(+y: Layout) -> Nt.Fun:
       Nt.Ins.set{Nt.Reg.hp(), Reg(Nt.Reg.top()), Nt.Ins.set{Nt.Reg.lim(), Plus(Reg(Nt.Reg.top()), L(1n)), Nt.Ins.ret{L(0n)}}})},
     Nt.Ins.ret{L(0n)}))
 
-# r, n, m: the same as gather, for the cells of the old space
+# r, n, m: the same as gather, for the young part of the old space, or for all of it when
+# Reg.from is its start. Then Reg.full is new too
 def Fun.major(+y: Layout) -> Nt.Fun:
-  Def(Rt.major(), 3n, Nt.Ins.let{Reg(Nt.Reg.top()),
-    Nt.Ins.call{Rt.ensure(), [Plus(Plus(L(3n), L(1n)), Span(A(Layout.old(y)), L(3n)))], If1(Nt.Test.none{}, L(4n), Ret(Nt.Wd.none{}),
-      Nt.Ins.call{Rt.copy(), [L(0n), L(3n), L(1n)], Nt.Ins.set{Nt.Reg.top(), Plus(L(3n), L(1n)),
-        Nt.Ins.set{Nt.Reg.from(), A(Layout.old(y)), Nt.Ins.set{Nt.Reg.to(), L(3n),
-          Nt.Ins.call{Rt.scan(), [L(3n)], Nt.Ins.call{Rt.slide(), [L(3n), A(Layout.old(y))],
-            Nt.Ins.let{Span(L(3n), Reg(Nt.Reg.top())), Nt.Ins.set{Nt.Reg.top(), Plus(A(Layout.old(y)), L(8n)),
-              Nt.Ins.set{Nt.Reg.full(), Plus(Plus(Plus(A(Layout.old(y)), L(8n)), Op1(Nt.Op.half{}, L(8n))), N(Layout.slack(y))),
-                Go(Rt.room(), [A(Layout.old(y)), L(2n)])}}}}}}}}})}})
+  Def(Rt.major(), 3n, Nt.Ins.let{Reg(Nt.Reg.top()), Nt.Ins.let{Reg(Nt.Reg.from()),
+    Nt.Ins.call{Rt.ensure(), [Plus(Plus(L(3n), L(1n)), Span(L(4n), L(3n)))], If1(Nt.Test.none{}, L(5n), Ret(Nt.Wd.none{}),
+      Nt.Ins.call{Rt.copy(), [L(0n), L(3n), L(1n)], Nt.Ins.set{Nt.Reg.top(), Plus(L(3n), L(1n)), Nt.Ins.set{Nt.Reg.to(), L(3n),
+        Nt.Ins.call{Rt.scan(), [L(3n)], Nt.Ins.call{Rt.slide(), [L(3n), L(4n)],
+          Nt.Ins.let{Span(L(3n), Reg(Nt.Reg.top())), Nt.Ins.set{Nt.Reg.top(), Plus(L(4n), L(9n)),
+            Nt.Ins.set{Nt.Reg.to(), Plus(Plus(Reg(Nt.Reg.top()), L(9n)), N(Layout.slack(y))),
+              Nt.Ins.set{Nt.Reg.full(), Nt.Exp.if{Nt.Test.eq{}, L(4n), A(Layout.old(y)), Plus(Plus(Reg(Nt.Reg.top()), Op1(Nt.Op.half{}, L(9n))), N(Layout.slack(y))), Reg(Nt.Reg.full())},
+                Go(Rt.room(), [L(4n), L(2n)])}}}}}}}}})}}})
 
 # store the locals from i on, n of them, in the words of the cell a
 def Ins.save(n: Nat, +a: Nt.Exp, +i: Nat, c: Nt.Ins) -> Nt.Ins:
@@ -374,7 +376,7 @@ def Exp.loads(n: Nat, +a: Nt.Exp, +i: Nat) -> List<&2, Nt.Exp>:
 # words
 def Fun.collect(+n: Nat) -> Nt.Fun:
   Def(Sl.Rt.collect(n), 2n+n, Nt.Ins.call{Rt.reserve(), [N(n)], If1(Nt.Test.none{}, L(2n+n), Ret(Nt.Status.memory()),
-    Ins.save(n, L(2n+n), 0n, Nt.Ins.call{Rt.gather(), [L(2n+n), N(n), L(n)], If1(Nt.Test.none{}, L(3n+n), Ret(Nt.Status.memory()),
+    Ins.save(n, L(2n+n), 0n, Nt.Ins.call{Rt.gather(), [L(2n+n), N(n), L(n), Reg(Nt.Reg.full())], If1(Nt.Test.none{}, L(3n+n), Ret(Nt.Status.memory()),
       Nt.Ins.goto{L(1n+n), Exp.loads(n, L(3n+n), 0n)})}))})
 
 def Funs.collect(n: Nat, +i: Nat) -> List<&2, Nt.Fun>:
@@ -559,14 +561,29 @@ def Fun.stuck() -> Nt.Fun:
 def Bottom.frame() -> Nat:
   2n
 
-# n: the address of room for n bytes, and past it for the list of them; none
-# when there is no more memory
+# where the old space ends, or its start when it is small
+def Exp.settled(+y: Layout) -> Nt.Exp:
+  +top = Reg(Nt.Reg.top())
+  Nt.Exp.if{Nt.Test.lt{}, top, A(Nat.add(Layout.slack(y), Layout.old(y))), A(Layout.old(y)), top}
+
+# where the next collection of the old space starts: where its young part does, or at the
+# start of all when the other part has grown past Reg.full; twice as far for a turn with an
+# input, since a host that has none can wait. n is the size of the input
+def Exp.stale(+y: Layout, n: Nt.Exp) -> Nt.Exp:
+  +from = Reg(Nt.Reg.from())
+  +half = Op1(Nt.Op.half{}, Nt.Exp.op{Nt.Op.add{}, Span(A(0n), from), N(Layout.old(y))})
+  Nt.Exp.if{Nt.Test.lt{}, Nt.Exp.if{Nt.Test.eq{}, n, N(0n), from, Plus(A(0n), half)}, Reg(Nt.Reg.full()), from, A(Layout.old(y))}
+
+# n: the address of room for n bytes, and past it for the list of them; none when there is
+# no more memory. What the last turn left in the old space moves together, and is not
+# young from then on
 def Fun.alloc(+y: Layout) -> Nt.Fun:
   Def(Rt.alloc(), 1n, Lt(N(Layout.input(y)), L(0n), Ret(Nt.Wd.none{}), Nt.Ins.let{Op1(Nt.Op.words{}, L(0n)),
     Nt.Ins.call{Rt.reserve(), [N(1n)], If1(Nt.Test.none{}, L(2n), Ret(Nt.Wd.none{}), Nt.Ins.store{L(2n), 0n, Reg(Nt.Reg.next()),
-      Nt.Ins.call{Rt.gather(), [L(2n), N(1n), Nt.Exp.op{Nt.Op.add{}, Nt.Exp.op{Nt.Op.add{}, L(0n), L(0n)}, L(1n)}],
-        If1(Nt.Test.none{}, L(3n), Ret(Nt.Wd.none{}), Nt.Ins.set{Nt.Reg.next(), Nt.Exp.load{L(3n), 0n},
-          Nt.Ins.let{Reg(Nt.Reg.hp()), Nt.Ins.set{Nt.Reg.hp(), Plus(L(4n), L(1n)), Nt.Ins.ret{L(4n)}}}})}})}}))
+      Nt.Ins.set{Nt.Reg.from(), Exp.stale(y, L(0n)), Nt.Ins.set{Nt.Reg.to(), A(0n),
+        Nt.Ins.call{Rt.gather(), [L(2n), N(1n), Nt.Exp.op{Nt.Op.add{}, Nt.Exp.op{Nt.Op.add{}, L(0n), L(0n)}, L(1n)}, A(0n)],
+          If1(Nt.Test.none{}, L(3n), Ret(Nt.Wd.none{}), Nt.Ins.set{Nt.Reg.from(), Exp.settled(y), Nt.Ins.set{Nt.Reg.next(), Nt.Exp.load{L(3n), 0n},
+            Nt.Ins.let{Reg(Nt.Reg.hp()), Nt.Ins.set{Nt.Reg.hp(), Plus(L(4n), L(1n)), Nt.Ins.ret{L(4n)}}}}})}}}})}}))
 
 # p, n: a turn with the n bytes at p
 def Fun.run() -> Nt.Fun:

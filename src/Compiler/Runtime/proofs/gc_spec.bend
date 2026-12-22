@@ -65,7 +65,9 @@ def Tree.words(x: Tree) -> Nat:
 # Cells
 # -----
 
-# n words at the address a
+# n words at the address a. In the list of the cells of the old space, one with no words is
+# a mark: the cells from its address on are young, and those below it are not. A cell that
+# is not young points to no young one
 type Spot is Data:
   Spot{a: Nat, n: Nat}
 
@@ -77,6 +79,41 @@ def Spots.fit(ps: List<&2, Spot>, +lo: Nat, +hi: Nat) -> Data:
       Le(lo, hi)
     case Con{Spot{+a, +n}, rest}:
       And(Le(1n, n), And(Le(Nat.add(n, a), hi), Spots.fit(rest, lo, a)))
+
+# the old space: the cells ps, the last one first, lie between lo and hi, and no two of
+# them overlap. The young ones are those from the address b on: with no mark, all of them
+def Spots.aged(ps: List<&2, Spot>, +lo: Nat, +hi: Nat, +b: Nat) -> Data:
+  match ps:
+    case Nil{}:
+      And({b == lo : Nat}, Le(lo, hi))
+    case Con{Spot{+a, 0n}, rest}:
+      And({b == a : Nat}, And(Le(a, hi), Spots.fit(rest, lo, a)))
+    case Con{Spot{+a, 1n+(+n)}, rest}:
+      And(Le(Nat.add(1n+n, a), hi), Spots.aged(rest, lo, a, b))
+
+# whether the address a lies below the mark of ps
+def Spots.below(ps: List<&2, Spot>, +a: Nat) -> Bool:
+  match ps:
+    case Nil{}:
+      False{}
+    case Con{Spot{b, 0n}, _}:
+      Nat.is_lt(a, b)
+    case Con{Spot{_, 1n+_}, rest}:
+      Spots.below(rest, a)
+
+# the cells of ps that are not young
+def Spots.past(ps: List<&2, Spot>) -> List<&2, Spot>:
+  match ps:
+    case Nil{}:
+      Nil{}
+    case Con{Spot{_, 0n}, rest}:
+      rest
+    case Con{Spot{_, 1n+_}, rest}:
+      Spots.past(rest)
+
+# the cells of the old space ps that its cell at the address a may point to
+def Spots.gen(+ps: List<&2, Spot>, +a: Nat) -> List<&2, Spot>:
+  Bool.pick(List<&2, Spot>, Spots.below(ps, a), Spots.past(ps), ps)
 
 # one of the cells ps has n words at the address a
 def Spots.has(ps: List<&2, Spot>, +a: Nat, +n: Nat) -> Data:
@@ -123,8 +160,9 @@ type At is Data:
   At.list{a: Nat}
 
 # the tree x is at p in the memory m, whose nursery has the cells new and whose old
-# space has the cells old. A cell of the old space points to no cell of the nursery,
-# and the bottom frame, a cell of two words that is in neither, to none at all
+# space has the cells old. A cell of the old space points to no cell of the nursery, one
+# that is not young to no young one, and the bottom frame, a cell of two words that is in
+# neither space, to none at all
 def Holds.at(x: Tree, +m: List<&2, Nt.Wd>, +new: List<&2, Spot>, +old: List<&2, Spot>, p: At) -> Data:
   match x p:
     case Tree.leaf{v} At.word{+u}:
@@ -134,7 +172,7 @@ def Holds.at(x: Tree, +m: List<&2, Nt.Wd>, +new: List<&2, Spot>, +old: List<&2, 
       And({t == u : Nt.Cell}, And({d == e : Bool},
         And({Nt.Op.size.of(u, Nt.Mem.get(m, a)) == Some{Nt.Wd.num{n}} : Maybe<&2, Nt.Wd>}, And(Le(1n, n),
           Alt(And(Spots.has(new, a, n), Holds.at(xs, m, new, old, At.list{a})),
-            Alt(And(Spots.has(old, a, n), Holds.at(xs, m, Nil{}, old, At.list{a})),
+            Alt(And(Spots.has(old, a, n), Holds.at(xs, m, Nil{}, Spots.gen(old, a), At.list{a})),
               And({u == Nt.Cell.frame{} : Nt.Cell}, And({a == Rt.Bottom.frame() : Nat}, And({n == 2n : Nat}, Holds.leaves(xs, m, a))))))))))
     case Tree.nil{} At.list{_}:
       Unit
@@ -188,20 +226,33 @@ def Regs.next(r: Regs) -> Nt.Wd:
     case Regs{_, _, _, _, _, _, _, next}:
       next
 
+# the address in a register, which has one between collections
+def Wd.place(w: Nt.Wd) -> Nat:
+  match w:
+    case Nt.Wd.adr{a}:
+      a
+    case _:
+      0n
+
+# the cells old lie between lo and hi. from: the address of the young ones; to: how far they
+# may get before a collection moves them, which can be any address
+def Regs.aged(+from: Nt.Wd, +to: Nt.Wd, old: List<&2, Spot>, +lo: Nat, +hi: Nat) -> Data:
+  And({from == Nt.Wd.adr{Wd.place(from)} : Nt.Wd}, And({to == Nt.Wd.adr{Wd.place(to)} : Nt.Wd}, Spots.aged(old, lo, hi, Wd.place(from))))
+
 # new cells go to the nursery
 def Regs.in_nursery(+y: Rt.Layout, r: Regs, +new: List<&2, Spot>, +old: List<&2, Spot>) -> Data:
   match r:
-    case Regs{+hp, lim, _, _, +top, _, end, _}:
+    case Regs{+hp, lim, +from, +to, +top, _, end, _}:
       And({lim == Rt.Layout.lim(y) : Nat}, And(Spots.fit(new, Rt.Layout.start(y), hp), And(Le(hp, Rt.Layout.old(y)),
-        And(Spots.fit(old, Rt.Layout.old(y), top), Le(top, end)))))
+        And(Regs.aged(from, to, old, Rt.Layout.old(y), top), Le(top, end)))))
 
 # new cells go to a room at the end of the old space, since a function asked for
 # more than the nursery has. The room is a part of the old space, and the nursery
 # is empty
 def Regs.in_room(+y: Rt.Layout, r: Regs, new: List<&2, Spot>, +old: List<&2, Spot>) -> Data:
   match r:
-    case Regs{+hp, +lim, _, _, _, _, end, _}:
-      And(Le(Rt.Layout.old(y), lim), And({new == Nil{} : List<&2, Spot>}, And(Spots.fit(old, Rt.Layout.old(y), hp),
+    case Regs{+hp, +lim, +from, +to, _, _, end, _}:
+      And(Le(Rt.Layout.old(y), lim), And({new == Nil{} : List<&2, Spot>}, And(Regs.aged(from, to, old, Rt.Layout.old(y), hp),
         And(Le(hp, Nat.add(Rt.Layout.spare(y), lim)), Le(Nat.add(Rt.Layout.spare(y), lim), end)))))
 
 def Regs.fit(+y: Rt.Layout, +r: Regs, +new: List<&2, Spot>, +old: List<&2, Spot>) -> Data:
@@ -231,7 +282,8 @@ def State.max(s: Nt.State) -> Nat:
 
 # the registers that a module starts with (Link)
 def Start.regs(+y: Rt.Layout) -> Regs:
-  Regs{Rt.Layout.start(y), Rt.Layout.lim(y), Nt.Wd.adr{0n}, Nt.Wd.adr{0n}, Rt.Layout.old(y), Nat.add(Rt.Layout.slack(y), Rt.Layout.old(y)),
+  +full = Nat.add(Rt.Layout.slack(y), Rt.Layout.old(y))
+  Regs{Rt.Layout.start(y), Rt.Layout.lim(y), Nt.Wd.adr{Rt.Layout.old(y)}, Nt.Wd.adr{full}, Rt.Layout.old(y), full,
     Nat.mul(Rt.Layout.pages(y), Nt.Page.words()), Nt.Wd.nil{}}
 
 # the state before the first turn, on an engine that gives a memory at most max

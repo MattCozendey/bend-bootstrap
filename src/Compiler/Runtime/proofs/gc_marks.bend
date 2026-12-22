@@ -183,6 +183,28 @@ def add.eq(-a: Nat, -b: Nat, -c: Nat, -d: Nat, e: {a == c : Nat}, g: {b == d : N
   %g : {Nat.add(a, b) == Nat.add(a, _) : Nat}
   {==}
 
+# the words of the cells ps
+def Size(ps: List<&2, Sp.Spot>) -> Nat:
+  match ps:
+    case Nil{}:
+      0n
+    case Con{Sp.Spot{_, k}, rest}:
+      Nat.add(k, Size(rest))
+
+def left.size(ps: List<&2, Sp.Spot>, +m: List<&2, Nt.Wd>) -> Sp.Le(Left(ps, m), Size(ps)):
+  match ps:
+    case Nil{}:
+      {==}
+    case Con{Sp.Spot{+a, +k}, +rest}:
+      L.le.both(Bool.pick(Nat, Hd.Wd.is_fwd(Nt.Mem.get(m, a)), 0n, k), k, Left(rest, m), Size(rest), pick.zero(Hd.Wd.is_fwd(Nt.Mem.get(m, a)), k), left.size(rest, m))
+
+def size.le(ps: List<&2, Sp.Spot>, +lo: Nat, +hi: Nat, fits: Sp.Spots.fit(ps, lo, hi)) -> Sp.Le(Nat.add(Size(ps), lo), hi):
+  match ps fits:
+    case Nil{} e:
+      e
+    case Con{Sp.Spot{+a, +k}, +rest} Tuple{_, Tuple{e, f}}:
+      L.lin([k, Size(rest), lo, a, hi], L.P{L.P{L.V{0n}, L.V{1n}}, L.V{2n}}, L.V{4n}, [L.F{L.P{L.V{1n}, L.V{2n}}, L.V{3n}}, L.F{L.P{L.V{0n}, L.V{3n}}, L.V{4n}}], (size.le(rest, lo, a, f), (e, Unit{})), {==})
+
 # writes past the cells
 def left.put(ps: List<&2, Sp.Spot>, +lo: Nat, +hi: Nat, +m: List<&2, Nt.Wd>, +vs: List<&2, Nt.Wd>, +z: Nat, fits: Sp.Spots.fit(ps, lo, hi), +lz: Sp.Le(hi, z)) -> {Left(ps, Nt.Mem.put(vs, m, z)) == Left(ps, m) : Nat}:
   match ps fits:

@@ -19,6 +19,73 @@ import ./gc_mem.bend as M
 import ./gc_keep.bend as Kp
 import ./gc_write.bend as Wr
 import ./gc_held.bend as Hd
+import ./gc_ops.bend as O
+
+# Cells that stay
+# ---------------
+
+# the cells ps end below lo, or they start past hi; and they end below at
+def Spots.out(ps: List<&2, Sp.Spot>, +lo: Nat, +hi: Nat, +at: Nat) -> Data:
+  match ps:
+    case Nil{}:
+      Unit
+    case Con{Sp.Spot{+a, +k}, rest}:
+      Sp.And(Sp.Alt(Sp.Le(Nat.add(k, a), lo), Sp.Le(hi, a)), Sp.And(Sp.Le(Nat.add(k, a), at), Spots.out(rest, lo, hi, at)))
+
+def out.has(ps: List<&2, Sp.Spot>, +lo: Nat, +hi: Nat, +at: Nat, +a: Nat, +k: Nat, h: Spots.out(ps, lo, hi, at), g: Sp.Spots.has(ps, a, k)) -> Sp.Alt(Sp.Le(Nat.add(k, a), lo), Sp.Le(hi, a)):
+  match ps h g:
+    case Nil{} _ g0:
+      match g0:
+    case Con{Sp.Spot{+c, +n}, _} Tuple{o, _} Inl{Tuple{e, f}}:
+      %e : Sp.Alt(Sp.Le(Nat.add(k, _), lo), Sp.Le(hi, _))
+      %f : Sp.Alt(Sp.Le(Nat.add(_, c), lo), Sp.Le(hi, c))
+      o
+    case Con{Sp.Spot{+c, +n}, +rest} Tuple{_, Tuple{_, t}} Inr{g1}:
+      out.has(rest, lo, hi, at, a, k, t, g1)
+
+def out.end(ps: List<&2, Sp.Spot>, +lo: Nat, +hi: Nat, +at: Nat, +a: Nat, +k: Nat, h: Spots.out(ps, lo, hi, at), g: Sp.Spots.has(ps, a, k)) -> Sp.Le(Nat.add(k, a), at):
+  match ps h g:
+    case Nil{} _ g0:
+      match g0:
+    case Con{Sp.Spot{+c, +n}, _} Tuple{_, Tuple{o, _}} Inl{Tuple{e, f}}:
+      %e : Sp.Le(Nat.add(k, _), at)
+      %f : Sp.Le(Nat.add(_, c), at)
+      o
+    case Con{Sp.Spot{+c, +n}, +rest} Tuple{_, Tuple{_, t}} Inr{g1}:
+      out.end(rest, lo, hi, at, a, k, t, g1)
+
+# nor is a word between lo and hi
+def word.apart(+c: Nat, +k: Nat, +lo: Nat, +hi: Nat, +a: Nat, h: Sp.Alt(Sp.Le(Nat.add(k, c), lo), Sp.Le(hi, c)), from: Sp.Le(lo, a), to: Sp.Le(1n+a, hi)) -> Sp.Alt(Sp.Le(1n+a, c), Sp.Le(Nat.add(k, c), a)):
+  match h:
+    case Inl{e}:
+      Inr{K.le.trans(Nat.add(k, c), lo, a, e, from)}
+    case Inr{e}:
+      Inl{K.le.trans(1n+a, hi, c, to, e)}
+
+def out.mark(ps: List<&2, Sp.Spot>, +lo: Nat, +hi: Nat, +at: Nat, h: Spots.out(ps, lo, hi, at), +a: Nat, +from: Sp.Le(lo, a), +to: Sp.Le(1n+a, hi)) -> Hp.Spots.apart(ps, a, 1n):
+  match ps h:
+    case Nil{} _:
+      Unit{}
+    case Con{Sp.Spot{+c, +k}, +rest} Tuple{o, Tuple{_, t}}:
+      (word.apart(c, k, lo, hi, a, o, from, to), out.mark(rest, lo, hi, at, t, a, from, to))
+
+# words from at on are in none of them
+def out.apart(ps: List<&2, Sp.Spot>, +lo: Nat, +hi: Nat, +at: Nat, h: Spots.out(ps, lo, hi, at), +a: Nat, +n: Nat, +le: Sp.Le(at, a)) -> Hp.Spots.apart(ps, a, n):
+  match ps h:
+    case Nil{} _:
+      Unit{}
+    case Con{Sp.Spot{+c, +k}, +rest} Tuple{_, Tuple{e, t}}:
+      (Inr{K.le.trans(Nat.add(k, c), at, a, e, le)}, out.apart(rest, lo, hi, at, t, a, n, le))
+
+# a cell from at on is not below their mark
+def out.below(ps: List<&2, Sp.Spot>, +lo: Nat, +hi: Nat, +at: Nat, h: Spots.out(ps, lo, hi, at), +a: Nat, +le: Sp.Le(at, a)) -> {Sp.Spots.below(ps, a) == False{} : Bool}:
+  match ps h:
+    case Nil{} _:
+      {==}
+    case Con{Sp.Spot{+c, 0n}, _} Tuple{_, Tuple{e, _}}:
+      O.not.lt(a, c, K.le.trans(c, at, a, e, le))
+    case Con{Sp.Spot{+c, 1n+_}, +rest} Tuple{_, Tuple{_, t}}:
+      out.below(rest, lo, hi, at, t, a, le)
 
 # Words
 # -----
@@ -38,11 +105,11 @@ def Moves(n: Nat, +lo: Nat, +hi: Nat, +f: List<&2, Nt.Wd>, +h: List<&2, Nt.Wd>, 
     case 1n+p:
       Sp.And(Moved(lo, hi, f, Nt.Mem.get(h, a), Nt.Mem.get(m, b)), Moves(p, lo, hi, f, h, 1n+a, m, 1n+b))
 
-# the cell of k words at a in h is one of the cells cs of m now; or it has no mark: then
-# its first word is still there. A cell that nothing points to can have any words
+# the cell of k words at a in h is one of the cells cs of m now, a young one; or it has no
+# mark: then its first word is still there. A cell that nothing points to can have any words
 def Place(+a: Nat, +k: Nat, +lo: Nat, +hi: Nat, +f: List<&2, Nt.Wd>, +h: List<&2, Nt.Wd>, +m: List<&2, Nt.Wd>, +cs: List<&2, Sp.Spot>) -> Data:
   Sp.Alt({Nt.Mem.get(f, a) == Nt.Mem.get(h, a) : Nt.Wd},
-    Hp.Ex(Nat, b => Sp.And({Nt.Mem.get(f, a) == Nt.Wd.fwd{b} : Nt.Wd}, Sp.And(Sp.Spots.has(cs, b, k), Moves(k, lo, hi, f, h, a, m, b)))))
+    Hp.Ex(Nat, b => Sp.And({Nt.Mem.get(f, a) == Nt.Wd.fwd{b} : Nt.Wd}, Sp.And(Sp.Spots.has(cs, b, k), Sp.And({Sp.Spots.below(cs, b) == False{} : Bool}, Moves(k, lo, hi, f, h, a, m, b))))))
 
 def Places(ps: List<&2, Sp.Spot>, +lo: Nat, +hi: Nat, +f: List<&2, Nt.Wd>, +h: List<&2, Nt.Wd>, +m: List<&2, Nt.Wd>, +cs: List<&2, Sp.Spot>) -> Data:
   match ps:
@@ -51,10 +118,10 @@ def Places(ps: List<&2, Sp.Spot>, +lo: Nat, +hi: Nat, +f: List<&2, Nt.Wd>, +h: L
     case Con{Sp.Spot{+a, +k}, rest}:
       Sp.And(Place(a, k, lo, hi, f, h, m, cs), Places(rest, lo, hi, f, h, m, cs))
 
-# what the theorem asks: the cells new lie between lo and hi, and the others, the
-# cells old, past hi. Those have not moved
+# what the theorem asks: the cells new lie between lo and hi, and the others, the cells
+# old, do not. Those have not moved
 def Sim(+lo: Nat, +hi: Nat, +top: Nat, +f: List<&2, Nt.Wd>, +h: List<&2, Nt.Wd>, +m: List<&2, Nt.Wd>, +new: List<&2, Sp.Spot>, +old: List<&2, Sp.Spot>, +cs: List<&2, Sp.Spot>) -> Data:
-  Sp.And(Sp.Le(4n, lo), Sp.And(Sp.Spots.fit(new, lo, hi), Sp.And(Sp.Spots.fit(old, hi, top),
+  Sp.And(Sp.Le(4n, lo), Sp.And(Sp.Spots.fit(new, lo, hi), Sp.And(Spots.out(old, lo, hi, top),
     Sp.And(Places(new, lo, hi, f, h, m, cs), Hp.Keeps(h, Nil{}, old, m, Nil{}, cs)))))
 
 # Pointers
@@ -145,6 +212,14 @@ def still.no(-G: Type, +lo: Nat, +hi: Nat, +a: Nat, k: Nat, some: Sp.Le(1n, k), 
     case 1n+(+p) Inr{e}:
       no.both(G, Nat.add(p, a), hi, to, K.le.trans(hi, a, Nat.add(p, a), e, L.le.up(p, a)))
 
+# the first word of a cell is outside when the cell is
+def out.first(+lo: Nat, +hi: Nat, +a: Nat, +k: Nat, +some: Sp.Le(1n, k), h: Sp.Alt(Sp.Le(Nat.add(k, a), lo), Sp.Le(hi, a))) -> Sp.Alt(Sp.Le(1n+a, lo), Sp.Le(hi, a)):
+  match h:
+    case Inl{e}:
+      Inl{K.le.trans(1n+a, Nat.add(k, a), lo, L.le.right(1n, k, a, some), e)}
+    case Inr{e}:
+      Inr{e}
+
 def place.at(ps: List<&2, Sp.Spot>, +a: Nat, +k: Nat, +lo: Nat, +hi: Nat, +f: List<&2, Nt.Wd>, +h: List<&2, Nt.Wd>, +m: List<&2, Nt.Wd>, +cs: List<&2, Sp.Spot>,
   places: Places(ps, lo, hi, f, h, m, cs), has: Sp.Spots.has(ps, a, k)) -> Place(a, k, lo, hi, f, h, m, cs):
   match ps places has:
@@ -181,12 +256,12 @@ def cell.marked(+t: Nt.Cell, +d: Bool, +xs: Sp.Tree, +lo: Nat, +hi: Nat, +f: Lis
       +g = Equal.trans(Nt.Wd, Nt.Mem.get(h, a), Nt.Mem.get(f, a), Nt.Wd.fwd{b}, Equal.sym(Nt.Wd, Nt.Mem.get(f, a), Nt.Mem.get(h, a), e), mark)
       K.ft(Sp.Holds(Sp.Tree.cell{t, d, xs}, m, Nil{}, cs, Nt.Wd.ptr{t, d, b}), (%g : {Hd.Wd.is_fwd(_) == False{} : Bool};
         L.fst({Hd.Wd.is_fwd(Nt.Mem.get(h, a)) == False{} : Bool}, {Nt.Test.run(Nt.Test.fwd{}, Nt.Mem.get(h, a), Hd.any()) == Some{False{}} : Maybe<&2, Bool>}, Hd.first.quiet(xs, h, new, old, a, some, kids)) : {True{} == False{} : Bool}))
-    case Inr{(+c, (mark2, (has, mv)))}:
+    case Inr{(+c, (mark2, (has, (young, mv))))}:
       +k = Sp.Tree.count(xs)
       %same.fwd(c, b, Equal.trans(Nt.Wd, Nt.Wd.fwd{c}, Nt.Mem.get(f, a), Nt.Wd.fwd{b}, Equal.sym(Nt.Wd, Nt.Mem.get(f, a), Nt.Wd.fwd{c}, mark2), mark)) : Sp.Holds(Sp.Tree.cell{t, d, xs}, m, Nil{}, cs, Nt.Wd.ptr{t, d, _})
       Kp.cell.out(t, d, xs, m, Nil{}, cs, c, (Equal.trans(Maybe<&2, Nt.Wd>, Nt.Op.size.of(t, Nt.Mem.get(m, c)), Nt.Op.size.of(t, Nt.Mem.get(h, a)), Some{Nt.Wd.num{k}},
           Equal.sym(Maybe<&2, Nt.Wd>, Nt.Op.size.of(t, Nt.Mem.get(h, a)), Nt.Op.size.of(t, Nt.Mem.get(m, c)), size.moved(t, lo, hi, f, Nt.Mem.get(h, a), Nt.Mem.get(m, c), moves.first(k, lo, hi, f, h, a, m, c, some, mv))), size),
-        (some, Inr{Inl{(has, ih(a, c, mv, kids))}})))
+        (some, Inr{Inl{(has, (%Equal.sym(List<&2, Sp.Spot>, Sp.Spots.gen(cs, c), cs, Wr.gen.all(cs, c, young)) : Sp.Holds.list(xs, m, Nil{}, _, c); ih(a, c, mv, kids) : Sp.Holds.list(xs, m, Nil{}, Sp.Spots.gen(cs, c), c)))}})))
 
 def cell.moved(+t: Nt.Cell, +d: Bool, +xs: Sp.Tree, +lo: Nat, +hi: Nat, +top: Nat, +f: List<&2, Nt.Wd>, +h: List<&2, Nt.Wd>, +m: List<&2, Nt.Wd>, +new: List<&2, Sp.Spot>, +old: List<&2, Sp.Spot>, +cs: List<&2, Sp.Spot>,
   +sim: Sim(lo, hi, top, f, h, m, new, old, cs), +a: Nat, +b: Nat, +mark: {Nt.Mem.get(f, a) == Nt.Wd.fwd{b} : Nt.Wd}, +from: Sp.Le(lo, a), +to: Sp.Le(1n+a, hi),
@@ -197,7 +272,7 @@ def cell.moved(+t: Nt.Cell, +d: Bool, +xs: Sp.Tree, +lo: Nat, +hi: Nat, +top: Na
     case Inl{(+has, kids)}:
       cell.marked(t, d, xs, lo, hi, f, h, m, new, old, cs, a, b, mark, size, some, kids, place.at(new, a, Sp.Tree.count(xs), lo, hi, f, h, m, cs, pl, has), ih)
     case Inr{Inl{(+has, _)}}:
-      no.both(Sp.Holds(Sp.Tree.cell{t, d, xs}, m, Nil{}, cs, Nt.Wd.ptr{t, d, b}), a, hi, to, Wr.has.start(old, hi, top, a, Sp.Tree.count(xs), fo, has))
+      still.no(Sp.Holds(Sp.Tree.cell{t, d, xs}, m, Nil{}, cs, Nt.Wd.ptr{t, d, b}), lo, hi, a, 1n, {==}, out.first(lo, hi, a, Sp.Tree.count(xs), some, out.has(old, lo, hi, top, a, Sp.Tree.count(xs), fo, has)), from, to)
     case Inr{Inr{(_, (+g, _))}}:
       K.ff(Sp.Holds(Sp.Tree.cell{t, d, xs}, m, Nil{}, cs, Nt.Wd.ptr{t, d, b}), K.le.trans(4n, lo, Rt.Bottom.frame(), low, (%g : Sp.Le(lo, _); from : Sp.Le(lo, Rt.Bottom.frame()))))
 

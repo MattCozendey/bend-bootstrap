@@ -252,16 +252,17 @@ def scan.in(+v: Env, z: In.Zone, +most: Nat, +p: Nat, +h: List<&2, Nt.Wd>, +m: L
         (Wr.has.start(new, lo, hi, a, k, fn, has), ha), K.le.trans(1n+a, hi, top, ha, hi1), to, mark, Wr.has.below(ns, base, top, to, k, fit, hb), next)
 
 # The cells that stay, between hi and at, and the bottom frame
-def stays.old(z: In.Zone, +a: Nat, +k: Nat, +i: Nat, +top: Nat, fine: In.Zone.fine(z), +has: Sp.Spots.has(In.Zone.old(z), a, k), ai: Sp.Le(In.Zone.at(z), i), it: Sp.Le(i, top)) -> Sp.And(In.Zone.out(z, a), Sp.Le(a, top)):
+def stays.old(z: In.Zone, +a: Nat, +k: Nat, +some: Sp.Le(1n, k), +i: Nat, +top: Nat, fine: In.Zone.fine(z), +has: Sp.Spots.has(In.Zone.old(z), a, k), ai: Sp.Le(In.Zone.at(z), i), it: Sp.Le(i, top)) -> Sp.And(In.Zone.out(z, a), Sp.Le(a, top)):
   match z fine:
-    case In.Zone{_, +hi, +at, _, _, _, +old, _} Tuple{_, Tuple{_, Tuple{+fo, _}}}:
-      (Inr{Wr.has.start(old, hi, at, a, k, fo, has)}, K.le.trans(a, at, top, K.le.trans(a, Nat.add(k, a), at, L.le.up(k, a), Wr.has.end(old, hi, at, a, k, fo, has)), K.le.trans(at, i, top, ai, it)))
+    case In.Zone{+lo, +hi, +at, _, _, _, +old, _} Tuple{_, Tuple{_, Tuple{+fo, _}}}:
+      +out = L.snd(Sp.Le(hi, at), Sm.Spots.out(old, lo, hi, at), fo)
+      (Sm.out.first(lo, hi, a, k, some, Sm.out.has(old, lo, hi, at, a, k, out, has)), K.le.trans(a, at, top, K.le.trans(a, Nat.add(k, a), at, L.le.up(k, a), Sm.out.end(old, lo, hi, at, a, k, out, has)), K.le.trans(at, i, top, ai, it)))
 
 def stays.frame(z: In.Zone, -a: Nat, +i: Nat, +top: Nat, +fine: In.Zone.fine(z), g: {a == Rt.Bottom.frame() : Nat}, ai: Sp.Le(In.Zone.at(z), i), it: Sp.Le(i, top)) -> Sp.And(In.Zone.out(z, a), Sp.Le(a, top)):
   match z fine:
     case In.Zone{+lo, +hi, +at, _, _, +new, +old, _} Tuple{four, Tuple{fn, Tuple{fo, _}}}:
       %Equal.sym(Nat, a, Rt.Bottom.frame(), g) : Sp.And(Sp.Alt(Sp.Le(1n+_, lo), Sp.Le(hi, _)), Sp.Le(_, top))
-      (Inl{K.le.trans(3n, 4n, lo, {==}, four)}, K.le.trans(2n, 4n, top, {==}, K.le.trans(4n, lo, top, four, K.le.trans(lo, hi, top, Wr.fit.le(new, lo, hi, fn), K.le.trans(hi, at, top, Wr.fit.le(old, hi, at, fo), K.le.trans(at, i, top, ai, it))))))
+      (Inl{K.le.trans(3n, 4n, lo, {==}, four)}, K.le.trans(2n, 4n, top, {==}, K.le.trans(4n, lo, top, four, K.le.trans(lo, hi, top, Wr.fit.le(new, lo, hi, fn), K.le.trans(hi, at, top, L.fst(Sp.Le(hi, at), Sm.Spots.out(old, lo, hi, at), fo), K.le.trans(at, i, top, ai, it))))))
 
 def at.le(z: In.Zone, +h: List<&2, Nt.Wd>, +m: List<&2, Nt.Wd>, +top: Nat, +ns: List<&2, Sp.Spot>, +i: Nat, +j: Nat, +q: Sp.Tree, +zs: Sp.Tree, inv: In.Inv(z, In.Phase{h, m, top, ns, i, j, q, zs})) -> Sp.Le(In.Zone.at(z), i):
   match z inv:
@@ -292,7 +293,7 @@ def scan.cell(+v: Env, +z: In.Zone, +most: Nat, +p: Nat, +h: List<&2, Nt.Wd>, +m
     case Inr{Inl{(+has, _)}}:
       +x = {Sp.Tree.cell{t, d, ks} : Sp.Tree}
       out.of(v, z, most, 1n+p, h, m, top, ns, i, j, x, q, zs, fv, fine, inv, few, b, t, d, a, w,
-        stays.old(z, a, Sp.Tree.count(ks), i, top, fine, has, at.le(z, h, m, top, ns, i, j, Sp.Tree.con{x, q}, zs, inv), K.le.trans(i, 1n+i, top, K.le.succ(i, i, K.le.refl(i)), L.fst(Sp.Le(1n+i, top), Sp.Le(top, Env.end(v)), b))), next)
+        stays.old(z, a, Sp.Tree.count(ks), some, i, top, fine, has, at.le(z, h, m, top, ns, i, j, Sp.Tree.con{x, q}, zs, inv), K.le.trans(i, 1n+i, top, K.le.succ(i, i, K.le.refl(i)), L.fst(Sp.Le(1n+i, top), Sp.Le(top, Env.end(v)), b))), next)
     case Inr{Inr{(_, (g, _))}}:
       +x = {Sp.Tree.cell{t, d, ks} : Sp.Tree}
       out.of(v, z, most, 1n+p, h, m, top, ns, i, j, x, q, zs, fv, fine, inv, few, b, t, d, a, w,

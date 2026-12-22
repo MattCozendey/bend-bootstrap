@@ -89,16 +89,16 @@ def free.apart(+y: Rt.Layout, +fine: Sp.Layout.fine(y), r: Sp.Regs, +new: List<&
   Sp.And(Sp.Le(Sp.Regs.hp(r), a), Sp.And(Hp.Spots.apart(new, a, n), Hp.Spots.apart(old, a, n))):
   match r fit:
     case Sp.Regs{+hp, +lim, +from, +to, +top, +full, +end, +next} Inl{in}:
-      (_, (fn, (le, (fo, _)))) = in
+      (_, (fn, (le, (+fo, _)))) = in
       +rs = {Sp.Regs{hp, lim, from, to, top, full, end, next} : Sp.Regs}
       +p = free.past(y, rs, True{}, a, Wr.small.yes(y, rs, new, old, in), past)
-      +h = K.le.trans(hp, Rt.Layout.old(y), a, le, K.le.trans(Rt.Layout.old(y), top, a, Wr.fit.le(old, Rt.Layout.old(y), top, fo), p))
-      (h, (Hp.apart.above(new, Rt.Layout.start(y), hp, fn, a, n, h), Hp.apart.above(old, Rt.Layout.old(y), top, fo, a, n, p)))
+      +h = K.le.trans(hp, Rt.Layout.old(y), a, le, K.le.trans(Rt.Layout.old(y), top, a, Wr.old.le(from, to, old, Rt.Layout.old(y), top, fo), p))
+      (h, (Hp.apart.above(new, Rt.Layout.start(y), hp, fn, a, n, h), Wr.old.above(from, to, old, Rt.Layout.old(y), top, fo, a, n, p)))
     case Sp.Regs{+hp, +lim, +from, +to, +top, +full, +end, +next} Inr{in}:
       (_, (e, (fo, _))) = in
       +rs = {Sp.Regs{hp, lim, from, to, top, full, end, next} : Sp.Regs}
       +h = K.le.trans(hp, Nat.add(Rt.Layout.spare(y), hp), a, L.le.up(Rt.Layout.spare(y), hp), free.past(y, rs, False{}, a, Wr.small.no(y, fine, rs, new, old, in), past))
-      (h, ((%Equal.sym(List<&2, Sp.Spot>, new, Nil{}, e) : Hp.Spots.apart(_, a, n); Unit{} : Hp.Spots.apart(new, a, n)), Hp.apart.above(old, Rt.Layout.old(y), hp, fo, a, n, h)))
+      (h, ((%Equal.sym(List<&2, Sp.Spot>, new, Nil{}, e) : Hp.Spots.apart(_, a, n); Unit{} : Hp.Spots.apart(new, a, n)), Wr.old.above(from, to, old, Rt.Layout.old(y), hp, fo, a, n, h)))
 
 def Hp.apart.free(y, fine, r, new, old, fit, a, n, past):
   +ap = free.apart(y, fine, r, new, old, fit, a, n, past)
