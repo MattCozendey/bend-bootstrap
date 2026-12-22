@@ -102,7 +102,7 @@ def past64(+c: Nat, h: {Nat.is_lt(c, 64n) == False{} : Bool}) -> {Nat.add(32n, N
 def shln.if(b: Bool, +c: Nat, +lx: U32, +f: {N.fits(32n, c) == True{} : Bool}, +e: {Nat.is_lt(c, 64n) == b : Bool}) -> {U32.or(Bool.pick(U32, b, Fg.Shl.lo(Fg.Amount(1040, U.U(c)), lx), 0), 0) == U32.shln(lx, c) : U32}:
   match b:
     case True{}:
-      %Equal.sym(Nat, Fg.Amount(1040, U.U(c)), c, Am.amount(1040, c, e, f)) : {U32.or(Fg.Shl.lo(_, lx), 0) == U32.shln(lx, c) : U32}
+      %Equal.sym(Nat, Fg.Amount(1040, U.U(c)), c, Fg.amount(1040, c, e, f)) : {U32.or(Fg.Shl.lo(_, lx), 0) == U32.shln(lx, c) : U32}
       Equal.trans(U32, U32.or(Fg.Shl.lo(c, lx), 0), Fg.Shl.lo(c, lx), U32.shln(lx, c), H.u32.or.zero(Fg.Shl.lo(c, lx)), Fg.shl.lo(c, lx))
     case False{}:
       %past64(c, e) : {0 == U32.shln(lx, _) : U32}
@@ -129,7 +129,7 @@ def u32_shln.past(+p: Pc.Pl, +ps: Pc.Is(), +lx: U32, +c: Nat, +hc: {Nat.is_lt(c,
 def shrn.if(b: Bool, +c: Nat, +lx: U32, +f: {N.fits(32n, c) == True{} : Bool}, +e: {Nat.is_lt(c, 64n) == b : Bool}) -> {U32.or(Bool.pick(U32, b, Fg.Shr.lo(Fg.Amount(1040, U.U(c)), 0, lx), 0), 0) == U32.shrn(lx, c) : U32}:
   match b:
     case True{}:
-      %Equal.sym(Nat, Fg.Amount(1040, U.U(c)), c, Am.amount(1040, c, e, f)) : {U32.or(Fg.Shr.lo(_, 0, lx), 0) == U32.shrn(lx, c) : U32}
+      %Equal.sym(Nat, Fg.Amount(1040, U.U(c)), c, Fg.amount(1040, c, e, f)) : {U32.or(Fg.Shr.lo(_, 0, lx), 0) == U32.shrn(lx, c) : U32}
       Equal.trans(U32, U32.or(Fg.Shr.lo(c, 0, lx), 0), Fg.Shr.lo(c, 0, lx), U32.shrn(lx, c), H.u32.or.zero(Fg.Shr.lo(c, 0, lx)), K.p2.snd({Fg.Shr.hi(c, 0, lx) == 0 : U32}, {Fg.Shr.lo(c, 0, lx) == U32.shrn(lx, c) : U32}, Fg.shr.lo(c, lx)))
     case False{}:
       %past64(c, e) : {0 == U32.shrn(lx, _) : U32}

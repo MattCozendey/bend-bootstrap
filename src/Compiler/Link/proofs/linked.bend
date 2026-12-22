@@ -181,6 +181,16 @@ def count(+gs: Funs(), +rt: Ob.Obj, +er: {rt == Hm.Obj(Hm.Funs(gs, Hm.Exports())
   %Equal.sym(Nat, Lk.Obj.count(Hm.Obj(ts)), 2n+x, e) : {Nat.sub(_, 2n) == x : Nat}
   K.sub.zero(x)
 
+# The two modules, unfolded. Each stands alone: in a goal with other terms, the kernel in Lean
+# compares their bytes, and computes each part of them many times
+def mod.is(+rs: Funs(), +ss: Funs(), +ps: List<&2, Nt.Part>, +rt: Ob.Obj, +qs: List<&2, Nb.Part>, +l: Lk.Linked, +nb: La.Ns(), +k: Nat) ->
+  {Mp.Mod(k, Sl.Slots.fns(La.Slots.of(nb, Fd.All(rs, ss, ps)), Nu.Nums{rt, qs, l}), List.length(&2, Nt.Fun, Gs(rs, ss)), 1n+List.length(&2, Nt.Fun, Gs(rs, ss)), By.Uleb.nat(Nb.Slots.count(nb), Nb.Slots.named(nb, l))) == Sl.Linked.mod(Mod(rs, ss, ps, rt, qs, l, nb, k)) : M.Mod}:
+  {==}
+
+def module.is(+rt: Ob.Obj, +qs: List<&2, Nb.Part>, +l: Lk.Linked, +nb: La.Ns()) ->
+  {Md.Module.bytes(U32.to_nat(Nb.Slots.top(nb, 0)), List.length(&2, Nb.Slot, nb), Nb.Slots.types(nb), Nat.sub(Lk.Obj.count(rt), 2n), 1n+Nat.sub(Lk.Obj.count(rt), 2n), Nb.Slots.size(nb), Nb.Slots.code(nb, rt, qs, l, Md.Names.section(By.Uleb.nat(Nb.Slots.count(nb), Nb.Slots.named(nb, l))))) == Nb.Slots.module(nb, rt, qs, l) : Bs()}:
+  {==}
+
 # FACT: what the law says that the linker writes
 def bytes(+rs: Funs(), +ss: Funs(), +ps: List<&2, Nt.Part>, +rt: Ob.Obj, +qs: List<&2, Nb.Part>, +l: Lk.Linked, +nb: La.Ns(), +k: Nat, +er: {rt == Hm.Obj(Hm.Funs(Gs(rs, ss), Hm.Exports())) : Ob.Obj}, +a: Lb.All(nb, Fd.All(rs, ss, ps), rt, qs, l), +et: {1n+k == U32.to_nat(Nb.Slots.top(nb, 0)) : Nat}) ->
   {Nb.Slots.module(nb, rt, qs, l) == M.Mod.bytes(Sl.Linked.mod(Mod(rs, ss, ps, rt, qs, l, nb, k))) : List<&2, Word(8n)>}:
@@ -189,12 +199,14 @@ def bytes(+rs: Funs(), +ss: Funs(), +ps: List<&2, Nt.Part>, +rt: Ob.Obj, +qs: Li
   +ts = La.Slots.of(nb, hs)
   +fs = Sl.Slots.fns(ts, n)
   +x = List.length(&2, Nt.Fun, Gs(rs, ss))
-  +ns = Names(nb, l)
+  +ns = By.Uleb.nat(Nb.Slots.count(nb), Nb.Slots.named(nb, l))
   +sn = Md.Names.section(ns)
   +j = List.length(&2, Nb.Slot, nb)
   +z = Nb.Slots.size(nb)
   +t = U32.to_nat(Nb.Slots.top(nb, 0))
   +m = M.Mod.bytes(Mp.Mod(k, fs, x, 1n+x, ns))
+  %mod.is(rs, ss, ps, rt, qs, l, nb, k) : {Nb.Slots.module(nb, rt, qs, l) == M.Mod.bytes(_) : Bs()}
+  %module.is(rt, qs, l, nb) : {_ == m : Bs()}
   %Equal.sym(Nat, Nat.sub(Lk.Obj.count(rt), 2n), x, count(Gs(rs, ss), rt, er)) : {Md.Module.bytes(t, j, Nb.Slots.types(nb), _, 1n+_, z, Nb.Slots.code(nb, rt, qs, l, sn)) == m : Bs()}
   %et : {Md.Module.bytes(_, j, Nb.Slots.types(nb), x, 1n+x, z, Nb.Slots.code(nb, rt, qs, l, sn)) == m : Bs()}
   %Equal.sym(Bs(), Nb.Slots.types(nb), It.Nums.bytes(F.Fns.types(fs), Nil{}), Lb.types(nb, hs, rt, qs, l, a)) : {Md.Module.bytes(1n+k, j, _, x, 1n+x, z, Nb.Slots.code(nb, rt, qs, l, sn)) == m : Bs()}

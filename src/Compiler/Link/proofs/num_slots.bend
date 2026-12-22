@@ -9,6 +9,7 @@ import ../../../Shared/shared.bend as Sd
 import ../../shared/bytes.bend as By
 import ../../shared/wasm/kit.bend as K
 import ../../Native/impl.bend as Nt
+import ../../Names/impl.bend as Nm
 import ../../Object/impl.bend as Ob
 import ../../Module/impl.bend as Md
 import ../impl.bend as Lk
@@ -234,6 +235,32 @@ def names.size(ss: Ss(), +n: Nat, +ns: Ns(), o: Owned(ss)) -> {B.Size(Nb.Slots.n
 def Short(+h: Nt.Home, +u: Nat, +l: Lk.Linked) -> Maybe<&2, List<&2, U32>>:
   Lk.Short.digits(h, u, Lk.Home.hash(h), Lk.Linked.members(l))
 
+# (what the linker finds is written out below, and not as a def: the Lean kernel compares these
+# digits only when they are the same text)
+
+def first.is(+s: Nt.Side, +k: List<&2, Word(8n)>, +l: Lk.Linked) -> {Ob.Fns.at(Lk.Member.fns(Nm.Trie.find(Lk.Member, Lk.Homes.side(Lk.Member, s, Lk.Linked.members(l)), Lk.Home.hash(Nt.Home.def{s, k}), Lk.Home.hash(Nt.Home.def{s, k}), k)), 0n) == Nb.Num.fn(l, Nt.Home.def{s, k}, 0n) : U32}:
+  {==}
+
+# the digits ds with how many they are, then x
+def Sized(+ds: List<&2, U32>, +x: B.Bs()) -> B.Bs():
+  By.Uleb.nat(List.length(&2, U32, ds), Lk.Digits.put(ds, x))
+
+def short.some(+es: List<&2, U32>, -h: Nt.Home, -ds: List<&2, U32>, -m: Nat, +x: B.Bs()) -> {Lk.Short.name(Some{es}, h, ds, m, x) == Sized(es, x) : B.Bs()}:
+  {==}
+
+def short.digits(+s: Nt.Side, +k: List<&2, Word(8n)>, v: Nat, +l: Lk.Linked) -> {Short(Nt.Home.def{s, k}, 1n+v, l) == Some{Lk.Bits.digits(32n, Ob.Fns.at(Lk.Member.fns(Nm.Trie.find(Lk.Member, Lk.Homes.side(Lk.Member, s, Lk.Linked.members(l)), Lk.Home.hash(Nt.Home.def{s, k}), Lk.Home.hash(Nt.Home.def{s, k}), k)), 0n))} : Maybe<&2, List<&2, U32>>}:
+  {==}
+
+def name.short(+s: Nt.Side, +k: List<&2, Word(8n)>, v: Nat, +l: Lk.Linked, +x: B.Bs()) -> {Sized(Nb.Digits.of(U32.to_nat(Nb.Num.fn(l, Nt.Home.def{s, k}, 0n))), x) == Nb.Name.short(Nt.Home.def{s, k}, 1n+v, l, x) : B.Bs()}:
+  {==}
+
+def short.def(+s: Nt.Side, +k: List<&2, Word(8n)>, +v: Nat, +l: Lk.Linked, +x: B.Bs()) -> {Lk.Short.name(Short(Nt.Home.def{s, k}, 1n+v, l), Nt.Home.def{s, k}, Nb.Digits.of(1n+v), Long(Nt.Home.def{s, k}, 1n+v), x) == Nb.Name.short(Nt.Home.def{s, k}, 1n+v, l, x) : B.Bs()}:
+  %Equal.sym(Maybe<&2, List<&2, U32>>, Short(Nt.Home.def{s, k}, 1n+v, l), Some{Lk.Bits.digits(32n, Ob.Fns.at(Lk.Member.fns(Nm.Trie.find(Lk.Member, Lk.Homes.side(Lk.Member, s, Lk.Linked.members(l)), Lk.Home.hash(Nt.Home.def{s, k}), Lk.Home.hash(Nt.Home.def{s, k}), k)), 0n))}, short.digits(s, k, v, l)) : {Lk.Short.name(_, Nt.Home.def{s, k}, Nb.Digits.of(1n+v), Long(Nt.Home.def{s, k}, 1n+v), x) == Nb.Name.short(Nt.Home.def{s, k}, 1n+v, l, x) : B.Bs()}
+  %Equal.sym(B.Bs(), Lk.Short.name(Some{Lk.Bits.digits(32n, Ob.Fns.at(Lk.Member.fns(Nm.Trie.find(Lk.Member, Lk.Homes.side(Lk.Member, s, Lk.Linked.members(l)), Lk.Home.hash(Nt.Home.def{s, k}), Lk.Home.hash(Nt.Home.def{s, k}), k)), 0n))}, Nt.Home.def{s, k}, Nb.Digits.of(1n+v), Long(Nt.Home.def{s, k}, 1n+v), x), Sized(Lk.Bits.digits(32n, Ob.Fns.at(Lk.Member.fns(Nm.Trie.find(Lk.Member, Lk.Homes.side(Lk.Member, s, Lk.Linked.members(l)), Lk.Home.hash(Nt.Home.def{s, k}), Lk.Home.hash(Nt.Home.def{s, k}), k)), 0n)), x), short.some(Lk.Bits.digits(32n, Ob.Fns.at(Lk.Member.fns(Nm.Trie.find(Lk.Member, Lk.Homes.side(Lk.Member, s, Lk.Linked.members(l)), Lk.Home.hash(Nt.Home.def{s, k}), Lk.Home.hash(Nt.Home.def{s, k}), k)), 0n)), Nt.Home.def{s, k}, Nb.Digits.of(1n+v), Long(Nt.Home.def{s, k}, 1n+v), x)) : {_ == Nb.Name.short(Nt.Home.def{s, k}, 1n+v, l, x) : B.Bs()}
+  %Equal.sym(U32, Ob.Fns.at(Lk.Member.fns(Nm.Trie.find(Lk.Member, Lk.Homes.side(Lk.Member, s, Lk.Linked.members(l)), Lk.Home.hash(Nt.Home.def{s, k}), Lk.Home.hash(Nt.Home.def{s, k}), k)), 0n), Nb.Num.fn(l, Nt.Home.def{s, k}, 0n), first.is(s, k, l)) : {Sized(Lk.Bits.digits(32n, _), x) == Nb.Name.short(Nt.Home.def{s, k}, 1n+v, l, x) : B.Bs()}
+  %Equal.sym(List<&2, U32>, Lk.Bits.digits(32n, Nb.Num.fn(l, Nt.Home.def{s, k}, 0n)), Nb.Digits.of(U32.to_nat(Nb.Num.fn(l, Nt.Home.def{s, k}, 0n))), Dg.digits(Nb.Num.fn(l, Nt.Home.def{s, k}, 0n))) : {Sized(_, x) == Nb.Name.short(Nt.Home.def{s, k}, 1n+v, l, x) : B.Bs()}
+  name.short(s, k, v, l, x)
+
 def short.name(h: Nt.Home, u: Nat, +l: Lk.Linked, +x: B.Bs()) -> {Lk.Short.name(Short(h, u, l), h, Nb.Digits.of(u), Long(h, u), x) == Nb.Name.short(h, u, l, x) : B.Bs()}:
   match h u:
     case Nt.Home.rt{} 0n:
@@ -242,9 +269,8 @@ def short.name(h: Nt.Home, u: Nat, +l: Lk.Linked, +x: B.Bs()) -> {Lk.Short.name(
       {==}
     case Nt.Home.def{_, _} 0n:
       {==}
-    case Nt.Home.def{+s, +k} 1n+_:
-      +n = Nb.Num.fn(l, Nt.Home.def{s, k}, 0n)
-      Equal.cong(List<&2, U32>, B.Bs(), ds => By.Uleb.nat(List.length(&2, U32, ds), Lk.Digits.put(ds, x)), Lk.Bits.digits(32n, n), Nb.Digits.of(U32.to_nat(n)), Dg.digits(n))
+    case Nt.Home.def{+s, +k} 1n+v:
+      short.def(s, k, v, l, x)
 
 def short.then(h: Nt.Home, u: Nat, +l: Lk.Linked, +x: B.Bs(), +r: B.Bs()) -> {B.Then(Nb.Name.short(h, u, l, x), r) == Nb.Name.short(h, u, l, B.Then(x, r)) : B.Bs()}:
   match h u:

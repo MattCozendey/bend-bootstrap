@@ -257,9 +257,17 @@ def Spine.is_call(p: Nv.Spine) -> Bool:
     case Nv.Spine.none{}:
       False{}
 
+# a call with no argument yet is the name of a def, which needs no variable
+def Spine.free(p: Nv.Spine, s: List<&2, Bool>) -> Data:
+  match p:
+    case Nv.Spine.of{_, Nil{}, _}:
+      {s == Nil{} : List<&2, Bool>}
+    case _:
+      Ok(True{})
+
 def Listed(+p: Nv.Spine, +s: List<&2, Bool>, +a: Cd.Code, +w: Nat, +z: Size) -> Type:
   Ok(Spine.is_call(p)) -> @+e: By.Know -> @+k: Nat -> @+late: Bool -> Is.env(s, e, z) -> State(k, late, z) ->
-    Le(Nat.add(Nat.mul(150n, Spine.args(p)), Nat.add(Cost(a, z, [e], k, late), Charge(s))), w)
+    K.P2(Spine.free(p, s), Le(Nat.add(Nat.mul(150n, Spine.args(p)), Nat.add(Cost(a, z, [e], k, late), Charge(s))), w))
 
 # Results
 # -------

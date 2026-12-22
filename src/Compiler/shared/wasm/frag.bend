@@ -20,6 +20,7 @@ import ./access.bend as A
 import ./code.bend as C
 import ./cost.bend as Co
 import ./valid.bend as V
+import ./num.bend as N
 import ./amount.bend as Am
 import ./run.bend as R
 import ./step.bend as S
@@ -123,8 +124,17 @@ def shr.lo(+k: Nat, +l: U32) -> K.P2({Shr.hi(k, 0, l) == 0 : U32}, {Shr.lo(k, 0,
 # Operations
 # ----------
 
+# the amount of a shift: the low 6 bits of the word (h, l). The model reduces it mod 64 after each
+# of the 64 bits, and uses the number twice there (Int.mod_width): too much where nothing is shared
 def Amount(h: U32, l: U32) -> Nat:
-  In.Int.mod_width(64n, H.W64(h, l))
+  N.to(6n, Am.Six(64n, H.W64(h, l)))
+
+def amount.is(+h: U32, +l: U32) -> {Amount(h, l) == In.Int.mod_width(64n, H.W64(h, l)) : Nat}:
+  Equal.sym(Nat, In.Int.mod_width(64n, H.W64(h, l)), Amount(h, l), Am.six.go(64n, H.W64(h, l)))
+
+# by a number k < 64 in the low half
+def amount(+h: U32, +k: Nat, +g: {Nat.is_lt(k, 64n) == True{} : Bool}, +f: {N.fits(32n, k) == True{} : Bool}) -> {Amount(h, U32.from_nat(k)) == k : Nat}:
+  Equal.trans(Nat, Amount(h, U32.from_nat(k)), In.Int.mod_width(64n, H.W64(h, U32.from_nat(k))), k, amount.is(h, U32.from_nat(k)), Am.amount(h, k, g, f))
 
 # x o y, of the halves h1, l1 and h2, l2
 def Bin.exec(o: Sx.Wasm.Binop, +h1: U32, +l1: U32, +h2: U32, +l2: U32) -> Maybe<&2, El>:
@@ -282,11 +292,13 @@ def bin.of(o: Sx.Wasm.Binop, +h1: U32, +l1: U32, +h2: U32, +l2: U32, +x: El, h: 
       %K.some.inj(El, El.w{U32.xor(h1, h2), U32.xor(l1, l2)}, x, h) : K.P2({Some{Word.xor(64n, H.W64(h1, l1), H.W64(h2, l2))} == Some{El.word(_)} : Maybe<&2, Word(64n)>}, {S.V(El.word(_)) == El.val(_) : Sx.Wasm.Value})
       (some.eq(Word.xor(64n, H.W64(h1, l1), H.W64(h2, l2)), H.W64(U32.xor(h1, h2), U32.xor(l1, l2)), H.xor(h1, l1, h2, l2)), {==})
     case Sx.Wasm.Binop.shl{}:
+      %amount.is(h2, l2) : K.P2({Some{Sd.Word.shl_by(64n, _, H.W64(h1, l1))} == Some{El.word(x)} : Maybe<&2, Word(64n)>}, {S.V(El.word(x)) == El.val(x) : Sx.Wasm.Value})
       %K.some.inj(El, El.w{Shl.hi(Amount(h2, l2), h1, l1), Shl.lo(Amount(h2, l2), l1)}, x, h) : K.P2({Some{Sd.Word.shl_by(64n, Amount(h2, l2), H.W64(h1, l1))} == Some{El.word(_)} : Maybe<&2, Word(64n)>}, {S.V(El.word(_)) == El.val(_) : Sx.Wasm.Value})
       (some.eq(Sd.Word.shl_by(64n, Amount(h2, l2), H.W64(h1, l1)), H.W64(Shl.hi(Amount(h2, l2), h1, l1), Shl.lo(Amount(h2, l2), l1)), shl(Amount(h2, l2), h1, l1)), {==})
     case Sx.Wasm.Binop.shr{True{}}:
       K.none.some(El, K.P2({Ex.Wasm.ibinop(64n, Sx.Wasm.Binop.shr{True{}}, H.W64(h1, l1), H.W64(h2, l2)) == Some{El.word(x)} : Maybe<&2, Word(64n)>}, {S.V(El.word(x)) == El.val(x) : Sx.Wasm.Value}), x, h)
     case Sx.Wasm.Binop.shr{False{}}:
+      %amount.is(h2, l2) : K.P2({Some{Sd.Word.shr_by(64n, _, H.W64(h1, l1))} == Some{El.word(x)} : Maybe<&2, Word(64n)>}, {S.V(El.word(x)) == El.val(x) : Sx.Wasm.Value})
       %K.some.inj(El, El.w{Shr.hi(Amount(h2, l2), h1, l1), Shr.lo(Amount(h2, l2), h1, l1)}, x, h) : K.P2({Some{Sd.Word.shr_by(64n, Amount(h2, l2), H.W64(h1, l1))} == Some{El.word(_)} : Maybe<&2, Word(64n)>}, {S.V(El.word(_)) == El.val(_) : Sx.Wasm.Value})
       (some.eq(Sd.Word.shr_by(64n, Amount(h2, l2), H.W64(h1, l1)), H.W64(Shr.hi(Amount(h2, l2), h1, l1), Shr.lo(Amount(h2, l2), h1, l1)), shr(Amount(h2, l2), h1, l1)), {==})
     case Sx.Wasm.Binop.rotl{}:

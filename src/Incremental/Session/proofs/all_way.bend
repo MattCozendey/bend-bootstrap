@@ -31,13 +31,25 @@ def way.on(+t: Tn.Turn, +ts: Tn.Turns(), +deep: Nat, +s: Lk.Step, +l: Lk.Linked,
   e: {s == Lk.Step.on(Tn.Turns.linked(ts), Lk.Linked.edited(Tn.Turns.linked(ts), Tn.Turn.runtime(t), Tn.Turn.edits(t)), Tn.Turn.edits(t), deep) : Lk.Step}) -> On.Way(deep, Tn.Turns.linked(ts), Tn.Turns.homes(ts), Tn.Turn.runtime(t), Tn.Turn.edits(t), l):
   Inl{(st, Equal.trans(Lk.Linked, l, Lk.Step.linked(s), On.On(Tn.Turns.linked(ts), Tn.Turn.runtime(t), Tn.Turn.edits(t), deep), el, Equal.cong(Lk.Step, Lk.Linked, x => Lk.Step.linked(x), s, Lk.Step.on(Tn.Turns.linked(ts), Lk.Linked.edited(Tn.Turns.linked(ts), Tn.Turn.runtime(t), Tn.Turn.edits(t)), Tn.Turn.edits(t), deep), e)))}
 
+# The programs of turn_homes.bend are opened one name at a time: the kernel in Lean compares two
+# steps as they are written, or goes through all that they compute
+def edited.is(+t: Tn.Turn, +ts: Tn.Turns()) -> {Lk.Linked.edited(Tn.Turns.linked(ts), Tn.Turn.runtime(t), Tn.Turn.edits(t)) == Th.Edited(t, ts) : Lk.Linked}:
+  {==}
+
+def stepped.is(+t: Tn.Turn, +ts: Tn.Turns(), +deep: Nat) -> {Lk.Step.linked(Lk.Step.on(Tn.Turns.linked(ts), Th.Edited(t, ts), Tn.Turn.edits(t), deep)) == Th.Stepped(t, ts, deep) : Lk.Linked}:
+  {==}
+
 def way.named(+t: Tn.Turn, +ts: Tn.Turns(), +deep: Nat, +s: Lk.Step, +l: Lk.Linked, el: {l == Lk.Step.linked(s) : Lk.Linked}, c: La.Comes(t, ts),
   e: {s == Mk.Anew(Lk.Step.linked(Lk.Step.on(Tn.Turns.linked(ts), Lk.Linked.edited(Tn.Turns.linked(ts), Tn.Turn.runtime(t), Tn.Turn.edits(t)), Tn.Turn.edits(t), deep)), deep) : Lk.Step}) -> On.Way(deep, Tn.Turns.linked(ts), Tn.Turns.homes(ts), Tn.Turn.runtime(t), Tn.Turn.edits(t), l):
-  Inr{new.of(s, l, Th.Stepped(t, ts, deep), Tn.Turn.runtime(t), deep, Tn.Turns.homes(Con{t, ts}), el, e, On.runtime(Tn.Turns.linked(ts), Tn.Turn.runtime(t), Tn.Turn.edits(t), deep), Th.again.stepped(t, ts, c, deep))}
+  Inr{new.of(s, l, Th.Stepped(t, ts, deep), Tn.Turn.runtime(t), deep, Tn.Turns.homes(Con{t, ts}), el,
+    (%stepped.is(t, ts, deep) : {s == Mk.Anew(_, deep) : Lk.Step};
+     %edited.is(t, ts) : {s == Mk.Anew(Lk.Step.linked(Lk.Step.on(Tn.Turns.linked(ts), _, Tn.Turn.edits(t), deep)), deep) : Lk.Step};
+     e), On.runtime(Tn.Turns.linked(ts), Tn.Turn.runtime(t), Tn.Turn.edits(t), deep), Th.again.stepped(t, ts, c, deep))}
 
 def way.new(+t: Tn.Turn, +ts: Tn.Turns(), +deep: Nat, +s: Lk.Step, +l: Lk.Linked, el: {l == Lk.Step.linked(s) : Lk.Linked}, c: La.Comes(t, ts),
   e: {s == Mk.Anew(Lk.Linked.edited(Tn.Turns.linked(ts), Tn.Turn.runtime(t), Tn.Turn.edits(t)), deep) : Lk.Step}) -> On.Way(deep, Tn.Turns.linked(ts), Tn.Turns.homes(ts), Tn.Turn.runtime(t), Tn.Turn.edits(t), l):
-  Inr{new.of(s, l, Th.Edited(t, ts), Tn.Turn.runtime(t), deep, Tn.Turns.homes(Con{t, ts}), el, e, Th.edited.runtime(Tn.Turns.linked(ts), Tn.Turn.runtime(t), Tn.Turn.edits(t)), Th.again.edited(t, ts, c))}
+  Inr{new.of(s, l, Th.Edited(t, ts), Tn.Turn.runtime(t), deep, Tn.Turns.homes(Con{t, ts}), el, (%edited.is(t, ts) : {s == Mk.Anew(_, deep) : Lk.Step}; e),
+    Th.edited.runtime(Tn.Turns.linked(ts), Tn.Turn.runtime(t), Tn.Turn.edits(t)), Th.again.edited(t, ts, c))}
 
 def turn.is(+t: Tn.Turn, +ts: Tn.Turns()) -> {Tn.Turns.linked(Con{t, ts}) == Lk.Step.linked(Lk.Linked.step(Tn.Turns.linked(ts), Tn.Turn.runtime(t), Tn.Turn.edits(t))) : Lk.Linked}:
   {==}

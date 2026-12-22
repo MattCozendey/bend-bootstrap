@@ -168,7 +168,21 @@ def turned(+n: Op.Seed, +h: Op.Ops(), +ds: List<&2, Bk.Def>, +ts: Tn.Turns(), +g
 
 # What En.Compiled.of makes, from the program l0 with the engine st. Bend goes through the
 # linker when it compares two steps from a program that it knows, but not when they are
-# written the same. So a proof about a compile gives this for the parts as they are written
+# written the same. So a proof about a compile gives this for the parts as they are written.
+# The kernel in Lean goes through the linker also when a step has a name on one side only: so
+# each name of this file is exchanged alone
+def step.is(+l0: Lk.Linked, +rt: Ob.Obj, +es: List<&2, Lk.Edit>, +us: Tn.Turns(), el: {l0 == Tn.Turns.linked(us) : Lk.Linked}) -> {Step(rt, es, us) == Lk.Linked.step(l0, rt, es) : Lk.Step}:
+  %Equal.sym(Lk.Linked, l0, Tn.Turns.linked(us), el) : {Step(rt, es, us) == Lk.Linked.step(_, rt, es) : Lk.Step}
+  {==}
+
+def last.is(+rt: Ob.Obj, +es: List<&2, Lk.Edit>, +os: List<&2, Nt.Home>, +hs: Lk.Homes<Bd.Seen>, +k: Nat, +ss: List<&2, Nt.Home>, +us: Tn.Turns(), eh: {ss == Ob.Obj.homes(rt, Nil{}) : List<&2, Nt.Home>}) ->
+  {Last(rt, es, os, hs, k, us) == En.Last{Lk.Step.linked(Step(rt, es, us)), hs, k, ss, os, En.Picked.empty()} : En.Last}:
+  %Equal.sym(List<&2, Nt.Home>, ss, Ob.Obj.homes(rt, Nil{}), eh) : {Last(rt, es, os, hs, k, us) == En.Last{Lk.Step.linked(Step(rt, es, us)), hs, k, _, os, En.Picked.empty()} : En.Last}
+  {==}
+
+def the.is(+rt: Ob.Obj, +es: List<&2, Lk.Edit>, +st: En.Engine, +os: List<&2, Nt.Home>) -> {The(rt, es, st, os) == Tn.Turn{rt, es, En.Engine.users(st), os} : Tn.Turn}:
+  {==}
+
 def out(+n: Op.Seed, +h: Op.Ops(), +ds: List<&2, Bk.Def>, +ts: Tn.Turns(), +g: Op.Ops(), +us: Tn.Turns(), +l0: Lk.Linked, +rt: Ob.Obj, +es: List<&2, Lk.Edit>, +os: List<&2, Nt.Home>, +hs: Lk.Homes<Bd.Seen>, +k: Nat, +ss: List<&2, Nt.Home>, +st: En.Engine,
   +el: {l0 == Tn.Turns.linked(us) : Lk.Linked}, +eh: {ss == Ob.Obj.homes(rt, Nil{}) : List<&2, Nt.Home>}, +e: {st == Op.run(g, n) : En.Engine}, +eb: {Op.book(g) == Op.book(h) : List<&2, Bk.Def>}, +ea: La.After(us, ts),
   +er: {rt == La.Start(Op.Seed.runtime(n), Op.Seed.fuel(n), ds) : Ob.Obj}, +q: Good(n, ds, Op.run(g, n), rt, es, os, hs, k, us)) ->
@@ -177,10 +191,11 @@ def out(+n: Op.Seed, +h: Op.Ops(), +ds: List<&2, Bk.Def>, +ts: Tn.Turns(), +g: O
   %Equal.sym(En.Engine, st, Op.run(g, n), e) :
     La.Turned(Lk.Step.patches(Lk.Linked.step(l0, rt, es), En.Step.homes(Lk.Linked.step(l0, rt, es), En.Engine.users(_), os)), En.Engine.with(_, En.Last{Lk.Step.linked(Lk.Linked.step(l0, rt, es)), hs, k, ss, os, En.Picked.empty()}), Lk.Linked.fits(Lk.Step.linked(Lk.Linked.step(l0, rt, es))), n, h, ds, ts, g,
       En.Last{Lk.Step.linked(Lk.Linked.step(l0, rt, es)), hs, k, ss, os, En.Picked.empty()}, Tn.Turn{rt, es, En.Engine.users(_), os}, us)
-  %Equal.sym(Lk.Linked, l0, Tn.Turns.linked(us), el) :
-    La.Turned(Lk.Step.patches(Lk.Linked.step(_, rt, es), En.Step.homes(Lk.Linked.step(_, rt, es), En.Engine.users(Op.run(g, n)), os)), En.Engine.with(Op.run(g, n), En.Last{Lk.Step.linked(Lk.Linked.step(_, rt, es)), hs, k, ss, os, En.Picked.empty()}), Lk.Linked.fits(Lk.Step.linked(Lk.Linked.step(_, rt, es))), n, h, ds, ts, g,
-      En.Last{Lk.Step.linked(Lk.Linked.step(_, rt, es)), hs, k, ss, os, En.Picked.empty()}, Tn.Turn{rt, es, En.Engine.users(Op.run(g, n)), os}, us)
-  %Equal.sym(List<&2, Nt.Home>, ss, Ob.Obj.homes(rt, Nil{}), eh) :
-    La.Turned(Lk.Step.patches(Lk.Linked.step(Tn.Turns.linked(us), rt, es), En.Step.homes(Lk.Linked.step(Tn.Turns.linked(us), rt, es), En.Engine.users(Op.run(g, n)), os)), En.Engine.with(Op.run(g, n), En.Last{Lk.Step.linked(Lk.Linked.step(Tn.Turns.linked(us), rt, es)), hs, k, _, os, En.Picked.empty()}), Lk.Linked.fits(Lk.Step.linked(Lk.Linked.step(Tn.Turns.linked(us), rt, es))), n, h, ds, ts, g,
-      En.Last{Lk.Step.linked(Lk.Linked.step(Tn.Turns.linked(us), rt, es)), hs, k, _, os, En.Picked.empty()}, Tn.Turn{rt, es, En.Engine.users(Op.run(g, n)), os}, us)
+  %step.is(l0, rt, es, us, el) :
+    La.Turned(Lk.Step.patches(_, En.Step.homes(_, En.Engine.users(Op.run(g, n)), os)), En.Engine.with(Op.run(g, n), En.Last{Lk.Step.linked(_), hs, k, ss, os, En.Picked.empty()}), Lk.Linked.fits(Lk.Step.linked(_)), n, h, ds, ts, g,
+      En.Last{Lk.Step.linked(_), hs, k, ss, os, En.Picked.empty()}, Tn.Turn{rt, es, En.Engine.users(Op.run(g, n)), os}, us)
+  %last.is(rt, es, os, hs, k, ss, us, eh) :
+    La.Turned(Lk.Step.patches(Step(rt, es, us), En.Step.homes(Step(rt, es, us), En.Engine.users(Op.run(g, n)), os)), En.Engine.with(Op.run(g, n), _), Lk.Linked.fits(Lk.Step.linked(Step(rt, es, us))), n, h, ds, ts, g, _, Tn.Turn{rt, es, En.Engine.users(Op.run(g, n)), os}, us)
+  %the.is(rt, es, Op.run(g, n), os) :
+    La.Turned(Lk.Step.patches(Step(rt, es, us), En.Step.homes(Step(rt, es, us), En.Engine.users(Op.run(g, n)), os)), En.Engine.with(Op.run(g, n), Last(rt, es, os, hs, k, us)), Lk.Linked.fits(Lk.Step.linked(Step(rt, es, us))), n, h, ds, ts, g, Last(rt, es, os, hs, k, us), _, us)
   turned(n, h, ds, ts, g, us, rt, es, os, hs, k, eb, ea, er, q)

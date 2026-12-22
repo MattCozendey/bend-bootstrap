@@ -70,3 +70,8 @@ GOOD TO KNOW
   Layout.main(), 20 s for y), five.bytes in walk_secs.bend.
 - For the kernel each instance of a template is a def of its own. Two defs with the same body, given to one template, make
   two functions that are never equal there, though Bend finds them equal.
+- The general template goes to the kernel too, and bend -o must find an example of each ~argument by itself: it tries
+  constructors, and it evaluates. "no model for f~kn" means that it found none. So state a proof that is a ~argument as one
+  Bool that its example evaluates (kn in walk_go.bend, with known.or and known.by), not as an implication from an equation.
+- A ~argument goes out in its normal form. A proof that begins with a rewrite unfolds there, and then "a rewrite's evidence
+  with no known type" stops it. So a def that is given as a ~argument begins with a match (get.right in walk_book.bend).

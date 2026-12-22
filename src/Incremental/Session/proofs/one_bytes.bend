@@ -183,6 +183,12 @@ def codes.is(ps: List<&2, Lk.Part>, +l: Lk.Linked, +m: Lk.Linked, +q: Fa.Twins(l
 # Names
 # -----
 
+# the number of the first function of a name, written as Short.digits writes it: the kernel in
+# Lean compares the digits of two numbers as they are written, or goes through all of them
+def first.is(+l: Lk.Linked, +m: Lk.Linked, +q: Fa.Twins(l, m), +s: Nt.Side, +a: U32, +k: Fa.Name()) ->
+  {Ob.Fns.at(Lk.Member.fns(Nm.Trie.find(Lk.Member, Lk.Homes.side(Lk.Member, s, Lk.Linked.members(l)), a, a, k)), 0n) == Ob.Fns.at(Lk.Member.fns(Nm.Trie.find(Lk.Member, Lk.Homes.side(Lk.Member, s, Lk.Linked.members(m)), a, a, k)), 0n) : U32}:
+  Fa.twins.num(l, m, q, s, a, k, 0n)
+
 def digits.is(h: Nt.Home, u: Nat, +a: U32, +l: Lk.Linked, +m: Lk.Linked, +q: Fa.Twins(l, m)) -> {Lk.Short.digits(h, u, a, Lk.Linked.members(l)) == Lk.Short.digits(h, u, a, Lk.Linked.members(m)) : Maybe<&2, List<&2, U32>>}:
   match h u:
     case Nt.Home.rt{} _:
@@ -190,7 +196,7 @@ def digits.is(h: Nt.Home, u: Nat, +a: U32, +l: Lk.Linked, +m: Lk.Linked, +q: Fa.
     case Nt.Home.def{_, _} 0n:
       {==}
     case Nt.Home.def{+s, +k} 1n+_:
-      %Fa.twins.num(l, m, q, s, a, k, 0n) : {Some{Lk.Bits.digits(32n, Ob.Fns.at(Lk.Member.fns(Fa.Find(l, s, a, k)), 0n))} == Some{Lk.Bits.digits(32n, _)} : Maybe<&2, List<&2, U32>>}
+      %first.is(l, m, q, s, a, k) : {Some{Lk.Bits.digits(32n, Ob.Fns.at(Lk.Member.fns(Nm.Trie.find(Lk.Member, Lk.Homes.side(Lk.Member, s, Lk.Linked.members(l)), a, a, k)), 0n))} == Some{Lk.Bits.digits(32n, _)} : Maybe<&2, List<&2, U32>>}
       {==}
 
 def short.is(ss: List<&2, Lk.Slot>, +i: U32, +l: Lk.Linked, +m: Lk.Linked, +q: Fa.Twins(l, m), +r: Bs()) -> {Lk.Slots.short(ss, i, Lk.Linked.members(l), r) == Lk.Slots.short(ss, i, Lk.Linked.members(m), r) : Bs()}:

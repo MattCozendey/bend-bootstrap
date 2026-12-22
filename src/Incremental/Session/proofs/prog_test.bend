@@ -6,6 +6,7 @@
 # of each home of the program: this is the law a_tested_program.
 
 import Base
+import ../../../Book/impl.bend as Bk
 import ../../../Compiler/Names/impl.bend as Nm
 import ../../../Compiler/Native/impl.bend as Nt
 import ../../../Compiler/Object/impl.bend as Ob
@@ -527,6 +528,12 @@ def odd(gs: G.Reg(), +c: H.Cx, +g: H.Given(c), h: S.All(Nb.Part, gs, x => S.Has(
 def tested(+c: H.Cx, +g: H.Given(c), +l: Lk.Linked, +k: Nat, +os: List<&2, Nt.Home>) -> K.P2(E.Fair(Es(c), H.Reg(c)), K.P2(La.Program(Prog(c), H.Hs(c), H.Ss(c), Op.Seed.fuel(H.Seed(c)), H.Ds(c)), K.P2(Tn.Odd(Prog(c), En.Edits.odd(Es(c), En.Last.odd(H.Last(c)))), La.Stay(Prog(c), En.Last{l, H.Hs(c), k, H.Ss(c), os, En.Picked.empty()}, H.New(c))))):
   (fair(c, g), ((prog.is(c), (table(H.Hs(c), c, g, {==}), (there(H.Ss(c), c, g, H.starts.there(c, g)), reached(Prog(c), c, g, alls(c))))), (odd(Prog(c), c, g, alls(c)), stay(Prog(c), c, g, l, k, os, alls(c)))))
 
+# the turns of the law are those of c. This stands alone: the kernel in Lean compares the programs
+# of two turns as they are written, or goes through the linker
+def turns.cx(+n: Op.Seed, +h: Op.Ops(), +ds: List<&2, Bk.Def>, +t: Tn.Turn, +ts: Tn.Turns(), +as: List<&2, Nt.Home>, +js: List<&2, Nt.Home>, +ps: Lk.Homes<Bd.Seen>, +ss: List<&2, Nt.Home>) ->
+  {Con{t, ts} == Con{H.One(H.Cx{n, h, ds, t, ts, as, js, ps, ss}), H.Rest(H.Cx{n, h, ds, t, ts, as, js, ps, ss})} : Tn.Turns()}:
+  {==}
+
 # LAW: whatever the search proposes, it is the program when it passes the test
 def La.a_tested_program(n, h, ds, same, t, ts, kept, as, js, ps, ss, fine, l, k, os):
-  tested(H.Cx{n, h, ds, t, ts, as, js, ps, ss}, (same, (kept, fine)), l, k, os)
+  tested(H.Cx{n, h, ds, t, ts, as, js, ps, ss}, (same, ((%turns.cx(n, h, ds, t, ts, as, js, ps, ss) : La.Kept(n, h, _); kept), fine)), l, k, os)
