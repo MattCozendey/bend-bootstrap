@@ -86,11 +86,12 @@ def Def.names(d: Bk.Def) -> List<&2, List<&2, Word(8n)>>:
 # Signatures
 # ----------
 
-# as Nv.Sigs.of has it
-def Def.sig(d: Bk.Def) -> Nv.Sig:
-  match d:
-    case Bk.Def{_, _, +v, _}:
-      Nv.Sig.of(El.Term.takes(v), Nv.Term.arity(v))
+def Def.sig.of(+k: List<&2, Word(8n)>, d: Bk.Def) -> Maybe<&2, Nv.Sig>:
+  Nm.Trie.get(Nv.Sig, k, Nv.Sigs.of([d]))
+
+# that of a def: the one that it has in a book
+def Def.sig(+d: Bk.Def) -> Maybe<&2, Nv.Sig>:
+  Def.sig.of(Def.name(d), d)
 
 # Interfaces
 # ----------
@@ -388,16 +389,19 @@ def Known.plain(kn: Known) -> Known:
     case Known{_, sg, ifs}:
       Known{0n, sg, ifs}
 
-# the module m, or, when it is too large, the one of the plain code
-def Module.first(m: Maybe<&2, List<&2, Word(8n)>>, rt: Ob.Obj, ds: Nm.Trie<Bk.Def>, kn: Known) -> List<&2, Word(8n)>:
+# the module of the plain code, for a program that is too large
+def Book.plain(rt: Ob.Obj, ds: Nm.Trie<Bk.Def>, kn: Known) -> List<&2, Word(8n)>:
+  Maybe.default(&2, List<&2, Word(8n)>, Book.module(rt, ds, Known.plain(kn)), Nil{})
+
+def Module.first(m: Maybe<&2, List<&2, Word(8n)>>, plain: Unit -> List<&2, Word(8n)>) -> List<&2, Word(8n)>:
   match m:
     case Some{p}:
       p
     case None{}:
-      Maybe.default(&2, List<&2, Word(8n)>, Book.module(rt, ds, Known.plain(kn)), Nil{})
+      plain(Unit{})
 
 def Book.build.of(+rt: Ob.Obj, +ds: Nm.Trie<Bk.Def>, +kn: Known) -> List<&2, Word(8n)>:
-  Module.first(Book.module(rt, ds, kn), rt, ds, kn)
+  Module.first(Book.module(rt, ds, kn), u => Book.plain(rt, ds, kn))
 
 # the object of the runtime
 def Runtime.obj() -> Ob.Obj:

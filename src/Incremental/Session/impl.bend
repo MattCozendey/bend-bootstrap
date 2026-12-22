@@ -267,42 +267,49 @@ type Engine is Data:
     es: Nm.Trie<Entry>,
     us: Nm.Trie<List<&2, List<&2, Word(8n)>>>,
     # for each name, the defs that look at it to see whether they are primitives
-    ws: Nm.Trie<List<&2, List<&2, Word(8n)>>>}
+    ws: Nm.Trie<List<&2, List<&2, Word(8n)>>>,
+    # whether the last program was too large, so that it has only plain code
+    pl: Bool}
 
 # an engine with no defs. n: how many defs the optimizer may put in place of
 # calls, in each object
 def Engine.open(n: Nat) -> Engine:
-  Engine{Bd.Runtime.obj(), Nm.Trie.empty{}, Bd.Known{n, Nm.Trie.empty{}, Nm.Trie.empty{}}, Nm.Trie.empty{}, Nm.Trie.empty{}, Nm.Trie.empty{}}
+  Engine{Bd.Runtime.obj(), Nm.Trie.empty{}, Bd.Known{n, Nm.Trie.empty{}, Nm.Trie.empty{}}, Nm.Trie.empty{}, Nm.Trie.empty{}, Nm.Trie.empty{}, False{}}
 
 def Engine.runtime(st: Engine) -> Ob.Obj:
   match st:
-    case Engine{rt, _, _, _, _, _}:
+    case Engine{rt, _, _, _, _, _, _}:
       rt
 
 def Engine.defs(st: Engine) -> Nm.Trie<Bk.Def>:
   match st:
-    case Engine{_, ds, _, _, _, _}:
+    case Engine{_, ds, _, _, _, _, _}:
       ds
 
 def Engine.known(st: Engine) -> Bd.Known:
   match st:
-    case Engine{_, _, kn, _, _, _}:
+    case Engine{_, _, kn, _, _, _, _}:
       kn
 
 def Engine.entries(st: Engine) -> Nm.Trie<Entry>:
   match st:
-    case Engine{_, _, _, es, _, _}:
+    case Engine{_, _, _, es, _, _, _}:
       es
 
 def Engine.users(st: Engine) -> Nm.Trie<List<&2, List<&2, Word(8n)>>>:
   match st:
-    case Engine{_, _, _, _, us, _}:
+    case Engine{_, _, _, _, us, _, _}:
       us
 
 def Engine.lookers(st: Engine) -> Nm.Trie<List<&2, List<&2, Word(8n)>>>:
   match st:
-    case Engine{_, _, _, _, _, ws}:
+    case Engine{_, _, _, _, _, ws, _}:
       ws
+
+def Engine.is_plain(st: Engine) -> Bool:
+  match st:
+    case Engine{_, _, _, _, _, _, pl}:
+      pl
 
 def Entry.names(e: Maybe<&2, Entry>) -> List<&2, List<&2, Word(8n)>>:
   match e:
@@ -558,7 +565,7 @@ def Engine.renew(+js: List<&2, List<&2, Word(8n)>>, +r: Ifaces, +st: Engine, +ds
   Engine{Engine.runtime(st), ds, Bd.Known{Bd.Known.fuel(Engine.known(st)), sg, Ifaces.trie(r)},
     Entries.renew(js, ds, Entries.drop(Picked.names(Users.all(Ifaces.changed(r), us, Picked.empty())), es)),
     Users.renew(js, ds, es, us),
-    Lookers.adds(js, ds, Engine.lookers(st))}
+    Lookers.adds(js, ds, Engine.lookers(st)), Engine.is_plain(st)}
 
 def Engine.move.of(+js: List<&2, List<&2, Word(8n)>>, ss: Picked, +st: Engine, +ds: Nm.Trie<Bk.Def>, +sg: Nm.Trie<Nv.Sig>) -> Engine:
   Engine.renew(js, Ifaces.redo(js, Engine.defs(st), ds, sg, ss, Ifaces{Bd.Known.ifaces(Engine.known(st)), Nil{}}), st, ds, sg)
@@ -594,7 +601,7 @@ def Edits.names(es: List<&2, Inc.DefDelta>) -> List<&2, List<&2, Word(8n)>>:
 def Sig.of(d: Maybe<&2, Bk.Def>) -> Maybe<&2, Nv.Sig>:
   match d:
     case Some{d0}:
-      Some{Bd.Def.sig(d0)}
+      Bd.Def.sig(d0)
     case None{}:
       None{}
 
@@ -643,7 +650,7 @@ def Engine.keep.of(+new: Picked, o: Bd.Out, s: Nt.Side, +k: List<&2, Word(8n)>, 
   Engine{Engine.runtime(st), Engine.defs(st), Engine.known(st),
     Nm.Trie.set(Entry, k, Some{Entry.with(Maybe.default(&2, Entry, e, Entry.empty(Nil{})), s, o, Picked.names(new))}, Engine.entries(st)),
     Users.move(Picked.of(Entry.names(e)), new, k, Engine.users(st)),
-    Engine.lookers(st)}
+    Engine.lookers(st), Engine.is_plain(st)}
 
 def Engine.keep(+o: Bd.Out, s: Nt.Side, k: List<&2, Word(8n)>, st: Engine) -> Engine:
   Engine.keep.of(Picked.of(Bd.Out.names(o)), o, s, k, st)
@@ -686,16 +693,35 @@ def Compiled.engine(c: Compiled) -> Engine:
     case Compiled{_, st}:
       st
 
+def Engine.linked(st: Engine, pl: Bool) -> Engine:
+  match st:
+    case Engine{rt, ds, kn, es, us, ws, _}:
+      Engine{rt, ds, kn, es, us, ws, pl}
+
+def Compiled.end(m: Maybe<&2, List<&2, Word(8n)>>, +st: Engine) -> Compiled:
+  match m:
+    case Some{p}:
+      Compiled{p, Engine.linked(st, False{})}
+    case None{}:
+      Compiled{Bd.Book.plain(Engine.runtime(st), Engine.defs(st), Engine.known(st)), Engine.linked(st, True{})}
+
 def Compiled.of(w: Bd.Walked<Engine>) -> Compiled:
   match w:
-    case Bd.Walked{l, +st}:
-      Compiled{Bd.Module.first(Bd.Linker.module(l), Engine.runtime(st), Engine.defs(st), Engine.known(st)), st}
+    case Bd.Walked{l, st}:
+      Compiled.end(Bd.Linker.module(l), st)
 
 # the module of the defs, and the engine with all its objects
 def Engine.compile(+st: Engine) -> Compiled:
   Compiled.of(Bd.Program.walk(~Engine, ~Engine.get, Engine.runtime(st), Engine.known(st), st))
 
-# the log of the side s of the def k, when st has its object: the choices that the
-# optimizer made, or None{} when it left the plain code
-def Engine.log(st: Engine, s: Nt.Side, +k: List<&2, Word(8n)>) -> Maybe<&2, Maybe<&2, List<&2, Dr.Choice>>>:
-  Maybe.map(&2, Bd.Out, Maybe<&2, List<&2, Dr.Choice>>, o => Bd.Out.log(o), Entry.out(Nm.Trie.get(Entry, k, Engine.entries(st)), s))
+def Engine.log.of(plain: Bool, s: Nt.Side, +k: List<&2, Word(8n)>, +st: Engine) -> Maybe<&2, Maybe<&2, List<&2, Dr.Choice>>>:
+  match plain:
+    case False{}:
+      Maybe.map(&2, Bd.Out, Maybe<&2, List<&2, Dr.Choice>>, o => Bd.Out.log(o), Entry.out(Nm.Trie.get(Entry, k, Engine.entries(st)), s))
+    case True{}:
+      Maybe.map(&2, Bk.Def, Maybe<&2, List<&2, Dr.Choice>>, d => None{}, Nm.Trie.get(Bk.Def, k, Engine.defs(st)))
+
+# the log of the side s of the def k in the last program: the choices that the
+# optimizer made, or None{} for plain code; None{} when nothing is known of it
+def Engine.log(+st: Engine, s: Nt.Side, k: List<&2, Word(8n)>) -> Maybe<&2, Maybe<&2, List<&2, Dr.Choice>>>:
+  Engine.log.of(Engine.is_plain(st), s, k, st)

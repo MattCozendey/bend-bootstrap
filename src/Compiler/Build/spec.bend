@@ -206,11 +206,37 @@ def Obj.codes(o: Ob.Obj, t: Numbering) -> List<&2, List<&2, Word(8n)>>:
     case Ob.Obj{_, _, bs, tb} Numbering{fs, ls}:
       Bodies.codes(bs, Lk.Tables.rows(tb, fs, ls), Nil{})
 
-def Got.functions(g: Bd.Got<Bd.Book>, h: Nt.Home, t: Numbering) -> List<&2, Function>:
+def Objs.first(os: List<&2, Lk.Placed>) -> Maybe<&2, Ob.Obj>:
+  match os:
+    case Nil{}:
+      None{}
+    case Con{Lk.Placed{_, _, o}, _}:
+      Some{o}
+
+def Linker.first(l: Lk.Linker) -> Maybe<&2, Ob.Obj>:
+  match l:
+    case Lk.Linker{os, _, _, _, _}:
+      Objs.first(os)
+
+def Got.obj(g: Bd.Got<Bd.Book>) -> Maybe<&2, Ob.Obj>:
   match g:
-    case Bd.Got{Some{Bd.Out{ob, _, _}}, _}:
-      Functions.of(Obj.codes(ob, t), h)
-    case Bd.Got{None{}, _}:
+    case Bd.Got{o, _}:
+      Maybe.map(&2, Bd.Out, Ob.Obj, x => Bd.Out.obj(x), o)
+
+# the object of h for the book b. The compiler's own one has the runtime, the
+# functions that start the program of b, and the exports: a linker starts with it
+def Home.obj(h: Nt.Home, +b: Bd.Book) -> Maybe<&2, Ob.Obj>:
+  match h b:
+    case Nt.Home.rt{} Bd.Book{_, kn}:
+      Linker.first(Lk.Linker.start(Bd.Runtime.obj(), Bd.Start.funs(kn)))
+    case Nt.Home.def{s, k} Bd.Book{ds, kn}:
+      Got.obj(Bd.Book.get(Bd.Book{ds, kn}, Nt.Home.def{s, k}))
+
+def Home.functions(o: Maybe<&2, Ob.Obj>, h: Nt.Home, t: Numbering) -> List<&2, Function>:
+  match o:
+    case Some{o0}:
+      Functions.of(Obj.codes(o0, t), h)
+    case None{}:
       Nil{}
 
 # what the compiler makes for each of hs, from the book b
@@ -219,19 +245,18 @@ def Homes.functions(hs: List<&2, Nt.Home>, +b: Bd.Book, +t: Numbering) -> List<&
     case Nil{}:
       Nil{}
     case Con{+h, rest}:
-      List.append(&2, Function, Got.functions(Bd.Book.get(b, h), h, t), Homes.functions(rest, b, t))
+      List.append(&2, Function, Home.functions(Home.obj(h, b), h, t), Homes.functions(rest, b, t))
 
 # LAW, every function has the right origin: the functions of a program, read back
-# from its bytes with their names, are some of the compiler's own (cs), which are
-# marked as such, and then those that the compiler makes, for each of some hs, of
-# the def that their names say. m: the fuel, which is less than n when the program
-# is too large for a module otherwise
+# from its bytes with their names, are those of the compiler's own object, which are
+# marked as such, and then, for each of some hs, those that the compiler makes of
+# the def that their names say. m: the fuel: n, or 0 when the program is too large
+# for a module and is linked from plain code
 law every_function_has_the_right_origin:
   for +n: Nat
   for +ds: List<&2, Bk.Def>
   for has: {Bd.Book.build(n, ds) != Nil{} : List<&2, Word(8n)>}
   exs m: Nat
-  exs cs: List<&2, List<&2, Word(8n)>>
   exs hs: List<&2, Nt.Home>
   exs t: Numbering
-  {Module.functions(Bd.Book.build(n, ds)) == Some{List.append(&2, Function, Functions.of(cs, Nt.Home.rt{}), Homes.functions(hs, Bd.Book{Bd.Defs.of(ds), Bd.Known.of(m, ds)}, t))} : Maybe<&2, List<&2, Function>>}
+  {Module.functions(Bd.Book.build(n, ds)) == Some{Homes.functions(Con{Nt.Home.rt{}, hs}, Bd.Book{Bd.Defs.of(ds), Bd.Known.of(m, ds)}, t)} : Maybe<&2, List<&2, Function>>}
