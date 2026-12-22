@@ -12,7 +12,8 @@ capability-secured `std://` standard library—`std://base`, `std://eval` proof-
 `std://https/...`, `std://ws/...`, collections, etc.). **Obsess over these factors every time for
 every component—never let any of them slip.**
 
-The existing proven compiler (`src/Compiler/`) stays intact as the always-sound fallback.
+The new supercompiler replaces the existing proven compiler (`src/Compiler/`). The gap-closing PR (PR #12
+in Slice C1) deletes the old one, so there is no fallback.
 
 ---
 
@@ -60,7 +61,7 @@ The existing proven compiler (`src/Compiler/`) stays intact as the always-sound 
 
 4. **Incrementality, Interleaved Check+Compile, Multi-Agent Sharing, Traceability & Linting:**
    - **Core Delta Boundary:** `DefDelta` (`UpsertDef` / `RemoveDef`), fed either directly by agents/synthesizer/refuter, via linear-time per-def hash diff on `bend -o` books, or streamed per-def from skeleton/lazy parsing (Step 9).
-   - **Hash-Consed Arena:** Interned `u32`/`u64` IDs + SIMD structural hashes in persistent 16/32-way radix tries (in-place reuse when RC = 1).
+   - **Hash-Consed Arena:** Interned `u32`/`u64` IDs + SIMD structural hashes in persistent 16/32-way radix tries.
    - **Interleaved Per-SCC Check + Compile (Native NbE):** In topological SCC order, check SCC `X` using already-compiled native NbE closures of its dependencies `Y`, then supercompile + codegen `X` so downstream SCCs and agents get native-speed `{==}` normalization, refutation, and driving—without `compiler_opt_fuel` ever altering `checker_fuel` acceptance.
    - **Tiered JIT Supercompilation:** Just-edited/cold defs compile immediately at `compiler_opt_fuel = 0` (microseconds); profile-hot SCCs re-supercompile at higher fuel (Tier 1 driving/folding) and hot-swap into the live function table (proven sound because every tier preserves `Eval`).
    - **Salsa Query Engine:** `parse -> elab -> check -> supercompile(scc, fuel) -> lint(def) -> codegen(target, def) -> link(session)` with early cutoff and exact read sets.
@@ -115,7 +116,7 @@ Measured via `src/Backend/bench.ts` on **Bun 1.5.0 (JSC)** and **Node v24.20.0 (
 | **Session Incremental Link** (1k x 1 MB + 50 units) | `memory.copy` patch | **36.62 ms** [35.77..40.81] | **36.12 ms** [33.93..39.28] | **~36 µs/link** |
 | **Session ABI Turn** (200k turns, `status = 3`) | `alloc` + `run` | **6.06 ms** [5.89..6.48] | **16.06 ms** [15.52..16.99] | **30 ns/turn (Bun), 80 ns/turn (Node)** |
 
-**Locked Step 5 Runtime Winners (to prove in Phase C):**
+**Step 5 Runtime Winners (items 1 and 2 are replaced, see PR #12 in Slice C1):**
 1. **Heap:** Linear memory (64-bit tagged words, sized nodes, RC with in-place reuse when `rc == 1`). No Wasm GC needed—keeps `src/Wasm/impl.bend` Wasm 3.0 model untouched and carries cleanly to Native C / GPU.
 2. **Calls & Loops:** Direct `i64` value-passing params/returns; structured loops (`loop`/`br_table`) for self/mutual tail recursion; typed `call_ref` for open higher-order closures.
 3. **Bulk & Hash:** `v128` SIMD (`i8x16.eq` + `all_true`) for byte/name equality; `i64` scalar mix for structural hashing; bulk `memory.copy` for incremental Wasm patching.
@@ -132,8 +133,14 @@ Measured via `src/Backend/bench.ts` on **Bun 1.5.0 (JSC)** and **Node v24.20.0 (
 - [x] **Native Flat + Unboxed + Option D + Perceus RC Backend & Lean 4 Component Proofs (`31,140/31,140` `VERDICT: ALL PROOFS CHECK`):**
   - `src/Backend/Runtime/rt_dec_proof.bend` (iterative 1-Wasm-frame cascading `rt_dec`), `src/Backend/WasmEmit/{valid_bir_proof,call_sim_proof}.bend`, `src/Backend/Lower/{analysis,rc,rc_proof,flat,flat_proof,lift,bump_stack,slice2_proof,flat_bump,flat_bump_proof,book_sim_proof,session_rc}.bend`, `src/Backend/Router/{multi_def_proof,session_rc_proof}.bend`.
   - Live `108/108` `MATCH=OK` across 9 benchmarks (`rev`, `alias_test`, `invert_tail`, `inc`, `count`, `deep`, `partial`, `sort`, `s2_clos10`): **`1.2x–78.1x` faster than `src/main.wasm`**, beating Bend2 JS on **`8/9` programs on Bun (up to `23.9x`)** and **`7/9` on Node V8 (up to `11.6x`)**.
-- [x] `src/Backend/Router/impl.bend`: wired `Router.compile_opt` (4 unconditional README 2.5 laws), `Router.compile_native` (`Opt.book_tier1` -> `FBump.compile_slice2`), and `SRc.link_unified` (Option 1C unified batch+session).
-- [ ] **PR #12 (Gap-Closing & Old Cir Removal — before Step 8):** Close the whole-book `Bir` <-> `Eval` induction bridge for `FBump` (discharging `hsound_opt`/`hcomplete_nof`/`hcomplete_em` unconditionally), switch `src/main.bend` (`src/main.wasm`) onto the native backend, and delete old `src/Compiler/{Cir,Machine,Codegen}/`.
+- [x] `src/Backend/Router/impl.bend`: `Router.compile_opt` (the 4 README 2.5 laws hold for it without assumptions) and `Router.compile_native` (`Opt.book_tier1` -> `FBump.compile_slice2`). `src/main.bend` calls neither. `SRc.link_unified` (Option 1C unified batch+session, in `src/Backend/Lower/session_rc.bend`) is written, but nothing calls it.
+- [ ] **PR #12 (gap-closing, before Step 8): a new backend replaces `FBump`, and the old compiler goes.** The owner decided this after a check against `src/main.wasm` showed that the four README 2.5 laws are false for `FBump.compile_slice2`, so no proof can close that bridge:
+  - A `let` of quantity 2 that holds a function gives a result where `Eval` gives none.
+  - A program that takes a constructor apart, or builds one, as plain pairs gives no result where `Eval` gives one.
+  - A stuck call in an unused argument gives a module that is not valid Wasm.
+  - `main = f` (a partial application) gives no module.
+  - **The new design:** one state machine does the supercompilation and the code generation, so one simulation proof against `Eval` covers both, for every `compiler_opt_fuel`. Each state of the residual program is one loop-free Wasm function, and control moves by tail calls. Values are 64-bit tagged words in linear memory. A copying collector (nursery and old space) replaces the reference counts.
+  - **Then:** prove the 4 batch laws and the 4 session laws, switch `src/main.bend` (`src/main.wasm`) to the new backend, and delete `src/Compiler/{Cir,Machine,Codegen}/`, `FBump` and the other lowerings.
 
 #### Slice C2 — 2-Tier Per-SCC Supercompiler + Traceability
 - [x] `src/Supercompiler/Rules/{impl,spec,proof}.bend`: **ALL PROOFS CHECK** for `rule_step_is_eval_step` and `rule_reduce_is_eval_steps` (every book, typed or untyped).
@@ -144,7 +151,7 @@ Measured via `src/Backend/bench.ts` on **Bun 1.5.0 (JSC)** and **Node v24.20.0 (
 - [x] `src/Incremental/Trie/{impl,proof}.bend`: **ALL PROOFS CHECK** for persistent binary radix trie (`trie_get_after_set`, `trie_set_frame`, `trie_get_after_del`).
 - [x] `src/Incremental/Engine/{impl,proof}.bend`: **ALL PROOFS CHECK** for `EPr.apply_delta_early_cutoff` and `EPr.clean_unit_reused`; interned def arena, 64-bit interface/body hashes, `DefDelta` + whole-book hash-diff adapter (`Engine.diff_books`), exact `ReadSet` invalidation, resumable `Fuel.resume` refinement, and incremental `CompiledUnit` caching (`Engine.sync_units`).
 - [x] `src/Session/{impl,spec,proof}.bend` + `src/Session/Server/impl.bend`: **ALL PROOFS CHECK** for `SPr.run_to_session` and `SPr.batch_result_is_halt` (proving `Wasm.run_session` `status = 3` is a 100% backwards-compatible conservative extension of `Wasm.run`); pure multi-agent `Server.step` with flamegraph `ProfileSpan` recording; 886-byte emitted Wasm 3.0 multi-turn session binary verified end-to-end in both `src/Wasm/impl.bend` (`Wasm.run_session`) and Bun 1.5 (**13.1 ns/turn** across 100k live turns).
-- [ ] Full `Session.NoWrongTrace` / `Session.NoOtherFailure` / `Session.EnoughMemory` proofs for general compiled session books (tied to full native-backend simulation proof + `README.md` 1.3/1.6/2.5/3.1 update approval).
+- [ ] `Session.NoWrongTrace`, `Session.NoOtherFailure` and `Session.EnoughMemory` for the new backend, for every session book. (`Session.InSubset` is proven for the current output.)
 - [ ] **Formal Gating TODOs (in PR #12, before Step 8; the owner approved the 3 laws):**
   - [ ] **Traceability, 2 laws.** *The log is the truth:* for any def, replaying the rewrite log of the real compile on the source def gives exactly the optimized def. *Every function has the right origin:* each function of the final program that comes from the source names the source def it came from, and the compiler's own helper functions are marked as such. (A valid `OriginId` alone is not enough: a log that gives every event the same wrong def would pass.) Needed first:
     - The log must come from the optimizer that compiles. Today `Opt.trace_def` logs `Opt.def_one`, but the Router runs `Opt.book_tier1`.
@@ -152,13 +159,13 @@ Measured via `src/Backend/bench.ts` on **Bun 1.5.0 (JSC)** and **Node v24.20.0 (
     - Source spans are not part of these laws: they come with the frontend (Step 8b). Today neither `Origin` nor `Def` holds one.
   - [ ] **Incremental equals fresh, 1 law:** for any book and any list of deltas, the emitted Wasm bytes equal those of a fresh compile of the final book, with the same optimization fuel per def. How much work an edit costs is measured by a benchmark, not stated as a law. (`EPr.apply_deltas_sync_eq_from_scratch` is weaker: it re-lowers the same engine state and compares units, not linked bytes.) Needed first:
     - Def order and ids must not depend on the edit history. Today a def that is removed and added again gets a new id and moves to the front.
-    - Fix `Engine.diff_books`: it compares only the hashes of a def's name, type and body, so it misses an edit that changes only the def's `o` flag, and would miss a hash collision. `Engine.upsert.check` already compares the whole def.
-  - [ ] **Scoped gating discipline:** the 3 laws above are `law`s in their own modules, enforced by `verdict.ts`, apart from `README.md`'s 8 core compiler laws (`Statements.lean`). Each becomes a `law` in the source when its proof is ready.
+    - [x] `Engine.diff_books` compares whole defs. (It compared only the hashes of a def's name, type and body, so it missed an edit that changes only the def's `o` flag.)
+    - Diff a loaded book against the source defs. Today `Server.load_book.of` diffs it against `Engine.book_defs`, which holds the optimized bodies, so it sees an edit in each unchanged def that the optimizer changed.
+  - [ ] **Scoped gating discipline:** the 3 laws above are `law`s in their own modules, enforced by `verdict.ts`, apart from `README.md`'s 8 core compiler laws (`Statements.lean`). Their statements are written first and shown to the owner, and the proofs then fill them unchanged.
 - [ ] **Other known gaps (found in the review of PR #11 at `8d221a4`):**
-  - [ ] `hsound_opt`, `hcomplete_nof` and `hcomplete_em` are assumptions of theorems about `Rc.compile_slice1`. `Router.compile_native` runs `FBump.compile_slice2`, so the laws have to be proven for that function.
-  - [ ] `FBP.compile_slice2_valid` and `FBP.compile_slice2_in_subset` do not mention `FBump.compile_slice2`. They hold for any linked functions that meet their assumptions (well-formed functions, typed closures, a valid entry). Prove that the output of `FBump.compile_slice2` meets them.
-  - [ ] No compile path calls `Opt.drive` or `Opt.book_scc`. `Opt.book_tier1`, which the Router calls, does not go inside `Lam`, `Prj` or `Mat`. Connect driving and folding to the compile path.
-  - [ ] `Engine.sync_units` caches units from `Lower.def_to_unit`, not from `FBump`, and nothing links them. `ServerCmd.compile` returns Wasm only when `main` is the identity. Make the engine cache and link `FBump` units before the incremental proof, so that it is not done twice.
+  - [ ] No theorem says that the output of `FBump.compile_slice2` computes what `Eval` computes. `hsound_opt`, `hcomplete_nof` and `hcomplete_em` are assumptions of theorems about `Rc.compile_slice1`, and `FBP.compile_slice2_valid` and `FBP.compile_slice2_in_subset` do not mention `FBump.compile_slice2`. Prove the laws for the function that `src/main.bend` calls.
+  - [ ] No compile path calls `Opt.drive` or `Opt.book_scc`. `Opt.book_tier1`, which the Router calls, does not go inside `Lam`, `Prj` or `Mat`. The state machine of the new backend has to do the driving and the folding.
+  - [ ] `Engine.sync_units` caches units from `Lower.def_to_unit`, and nothing links them. `ServerCmd.compile` returns Wasm only when `main` is the identity. Make the engine cache and link the units of the new backend.
   - [ ] The script behind the 9-program benchmark (`108/108 MATCH=OK`) is not in the repo. Commit it.
 
 ### Later (Steps 8–9)
