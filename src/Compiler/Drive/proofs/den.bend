@@ -459,8 +459,8 @@ def Held.size(ys: Cd.Val) -> Nat:
   match ys:
     case Cd.Val.con{a, b}:
       1n+Nat.add(Sp.Val.words(a, False{}), Held.size(b))
-    case _:
-      0n
+    case ys0:
+      Sp.Val.words(ys0, True{})
 
 # the value v, which has as many words as a cell of Flow with the values ys
 def Holds.den(v: Maybe<&2, Cd.Val>, ys: Cd.Val) -> Maybe<&2, Cd.Val>:
