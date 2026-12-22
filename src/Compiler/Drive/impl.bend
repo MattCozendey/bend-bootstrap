@@ -219,8 +219,8 @@ type Fork is Data:
   # whether the numbers a and b are so
   Fork.test{r: Nt.Rel, a: Fl.Atom, b: Fl.Atom}
   Fork.mat{a: Fl.Atom, k: List<&2, Word(8n)>}
-  # o: the code for a constructor k that has not n fields
-  Fork.arm{a: Fl.Atom, k: List<&2, Word(8n)>, n: Nat, o: Fl.Code}
+  # whether the constructor a is k with n fields
+  Fork.arm{a: Fl.Atom, k: List<&2, Word(8n)>, n: Nat}
 
 # a frame: the block of the template h, which gets the values as
 type Push is Data:
@@ -282,13 +282,14 @@ def Bind.code(b: Bind, c: Fl.Code) -> Fl.Code:
     case Bind.norm{a}:
       Fl.Code.norm{a, c}
 
-def Fork.code(f: Fork, h: Fl.Code, m: Fl.Code) -> Fl.Code:
+# o: the code for a constructor k that has not n fields
+def Fork.code(f: Fork, o: Fl.Code, h: Fl.Code, m: Fl.Code) -> Fl.Code:
   match f:
     case Fork.test{r, a, b}:
       Fl.Code.test{r, a, b, h, m}
     case Fork.mat{a, k}:
       Fl.Code.mat{a, k, h, m}
-    case Fork.arm{a, k, n, o}:
+    case Fork.arm{a, k, n}:
       Fl.Code.arm{a, k, n, h, o, m}
 
 # Symbols and names
@@ -3366,7 +3367,7 @@ def St.case.of(l: Look, +s: St, +k: List<&2, Word(8n)>, +r: Nat, +h: Cd.Code, +m
     case Look.nam{+i, Ent{+at, Node.pick{+q, +a, +b, +x, +y}, Sort.data{}, +up}}:
       St.emit(s, u => St.build.num([a, b], s, z => St.case.pick.got(Tab.atoms(t, [a, b]), q, x, y, s, i, Ent{at, Node.pick{q, a, b, x, y}, Sort.data{}, up}, m)))
     case Look.nam{+i, Ent{+at, Node.norm{+a}, +so, +up}}:
-      St.emit(s, u => Act.test(Fork.arm{a, k, r, Fl.Code.stuck{}}, St.hit(s, h, e, a, i, Ent{at, Node.norm{a}, so, up}, k, r), St.go(s, m, e, t), m))
+      St.emit(s, u => Act.test(Fork.arm{a, k, r}, St.hit(s, h, e, a, i, Ent{at, Node.norm{a}, so, up}, k, r), St.go(s, m, e, t), m))
     case Look.nam{_, Ent{_, Node.fun{_, _, _}, _, _}}:
       Act.stuck()
     case Look.nam{_, Ent{_, Node.pap{_, _, _}, _, _}}:
@@ -4021,17 +4022,17 @@ def Driven.guard(t: Nt.Num, a: Fl.Atom, no: Fl.Code, r: Driven) -> Driven:
     case r0:
       r0
 
-def Driven.fork.of(f: Fork, c: Fl.Code, r: Driven) -> Driven:
+def Driven.fork.of(f: Fork, o: Fl.Code, c: Fl.Code, r: Driven) -> Driven:
   match r:
     case Driven{Some{d}, w, h}:
-      Driven{Some{Fork.code(f, c, d)}, w, h}
+      Driven{Some{Fork.code(f, o, c, d)}, w, h}
     case r0:
       r0
 
-def Driven.fork(f: Fork, r: Driven, next: World -> Chooser -> Driven) -> Driven:
+def Driven.fork(f: Fork, o: Fl.Code, r: Driven, next: World -> Chooser -> Driven) -> Driven:
   match r:
     case Driven{Some{c}, w, h}:
-      Driven.fork.of(f, c, next(w, h))
+      Driven.fork.of(f, o, c, next(w, h))
     case r0:
       r0
 
@@ -4261,11 +4262,12 @@ def Drive.run(n: Nat, +cx: Ctx, +t: Tpl, r: Acted, +h: Chooser) -> Driven:
       Drive.run(p, cx, t, World.recall(s, w), h)
     case 1n+(+p) Acted{Act.shape{+a, +k, +x, +y, +z, +s, +m, +g}, +w}:
       Shape.then(Drive.guess(U32.to_nat(400), cx, St.act(cx, St.opened(s, y, z, k))),
-        +r => Plain.jump(w, cx, t, o => w1 => Driven.fork(Fork.arm{a, k, r, o}, Drive.run(p, cx, t, World.next(cx, St.shaped(s, a, k, x, y, z, r), w1), h),
+        +r => Plain.jump(w, cx, t, o => w1 => Driven.fork(Fork.arm{a, k, r}, o, Drive.run(p, cx, t, World.next(cx, St.shaped(s, a, k, x, y, z, r), w1), h),
           w2 => h2 => Drive.run(p, cx, t, World.next(cx, m, w2), h2))),
         u => Drive.run(p, cx, t, World.next(cx, g, w), h))
+    # K is stuck where a constructor has other fields than the ones that it asks for
     case 1n+(+p) Acted{Act.fork{+f, s, +m}, w}:
-      Driven.fork(f, Drive.run(p, cx, t, World.next(cx, s, w), h), w2 => h2 => Drive.run(p, cx, t, World.next(cx, m, w2), h2))
+      Driven.fork(f, Fl.Code.stuck{}, Drive.run(p, cx, t, World.next(cx, s, w), h), w2 => h2 => Drive.run(p, cx, t, World.next(cx, m, w2), h2))
     case _ Acted{_, w}:
       Driven{None{}, w, h}
 

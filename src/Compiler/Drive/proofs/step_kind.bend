@@ -176,3 +176,64 @@ def kind(v: Fl.Val, +E: D.Env, +u: Cd.Val, d: R.Is(D.Val.den(E, v), u)) -> Of(u,
       Vk.is.use(Cd.Val.nil{}, z => Of(z, Form.nil{}), u, d, {==})
     case Fl.Val.con{+a, +b}:
       N.cons.use(D.Val.den(E, a), D.Val.den(E, b), z => Of(z, Form.con{}), u, d, y => z => i => j => {==})
+
+# Where K has no rule
+# -------------------
+
+def is_fun(k: Form) -> Bool:
+  match k:
+    case Form.fun{}:
+      True{}
+    case _:
+      False{}
+
+def is_exp(k: Form) -> Bool:
+  match k:
+    case Form.exp{}:
+      True{}
+    case _:
+      False{}
+
+# a call of a value that is no function
+def no.app(u: Cd.Val, -k: Form, -kd: List<&2, Cd.Def>, -d: Bool, -v: Cd.Val, -kf: List<&2, Cd.Frame>, h: Of(u, k), e: {is_fun(k) == False{} : Bool}) -> {Cd.Step.app(kd, d, u, v, kf) == Cd.Step.stuck{} : Cd.Step}:
+  match u:
+    case Cd.Val.fun{+d2, +f, +xs}:
+      K.ft({Cd.Step.app(kd, d, Cd.Val.fun{d2, f, xs}, v, kf) == Cd.Step.stuck{} : Cd.Step}, (%Equal.sym(Form, Form.fun{}, k, h) : {is_fun(_) == False{} : Bool}; e))
+    case Cd.Val.pap{+j, +d2, +xs}:
+      K.ft({Cd.Step.app(kd, d, Cd.Val.pap{j, d2, xs}, v, kf) == Cd.Step.stuck{} : Cd.Step}, (%Equal.sym(Form, Form.fun{}, k, h) : {is_fun(_) == False{} : Bool}; e))
+    case Cd.Val.exp{_, _}:
+      {==}
+    case Cd.Val.lab{_}:
+      {==}
+    case Cd.Val.rfl{}:
+      {==}
+    case Cd.Val.opq{}:
+      {==}
+    case Cd.Val.tup{_, _, _}:
+      {==}
+    case Cd.Val.nil{}:
+      {==}
+    case Cd.Val.con{_, _}:
+      {==}
+
+# a value that is no thunk and no pair is its own value
+def no.eval(u: Cd.Val, -k: Form, -kf: List<&2, Cd.Frame>, h: Of(u, k), e: {is_exp(k) == False{} : Bool}, p: {R.K.is_pair(u) == False{} : Bool}) -> {Cd.Step.eval(u, kf) == Cd.Step.ret(u, kf) : Cd.Step}:
+  match u:
+    case Cd.Val.exp{+f, +xs}:
+      K.ft({Cd.Step.eval(Cd.Val.exp{f, xs}, kf) == Cd.Step.ret(Cd.Val.exp{f, xs}, kf) : Cd.Step}, (%Equal.sym(Form, Form.exp{}, k, h) : {is_exp(_) == False{} : Bool}; e))
+    case Cd.Val.tup{+q, +a, +b}:
+      K.ft({Cd.Step.eval(Cd.Val.tup{q, a, b}, kf) == Cd.Step.ret(Cd.Val.tup{q, a, b}, kf) : Cd.Step}, p)
+    case Cd.Val.fun{_, _, _}:
+      {==}
+    case Cd.Val.pap{_, _, _}:
+      {==}
+    case Cd.Val.lab{_}:
+      {==}
+    case Cd.Val.rfl{}:
+      {==}
+    case Cd.Val.opq{}:
+      {==}
+    case Cd.Val.nil{}:
+      {==}
+    case Cd.Val.con{_, _}:
+      {==}

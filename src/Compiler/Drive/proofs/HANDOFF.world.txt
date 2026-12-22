@@ -1,0 +1,19 @@
+PACKAGE "world" (laws of run_spec.bend: tpl.same, place.fits, recall.fits, run.fits, rounds.made)
+=================================================================================================
+All five laws have their fill and use no open law. Check with chk.sh; it counts a def with a ?TODO as ok, so run
+preflight.ts too.
+
+FILES (each one imports only those above it)
+- world_eq.bend      LAW tpl.same. One lemma X.eq for each type that Tpl.is_eq looks into. The long tables (all pairs of
+                     constructors) come from the order of the tests in Drive's is_eq: when a type gets a constructor or
+                     a field, add its rows.
+- world_grows.bend   World.grows: grows.refl, grows.trans. find.more (what a world says of a number stays true when it
+                     grows), fits.down (the numbers of a true world go down). own.less, own.find (Todos.own).
+- world_fits.bend    LAWS place.fits, recall.fits. Placed.fits and place.go, Acted.same and recall.go say the same of the
+                     result itself, without an equation. new.of: a new block. memos.add, memos.find.
+- world_run.bend     LAW run.fits. Driven.fits(r, t, lo, w0): if r has code, its world is true and grew from w0; run.go says
+                     it of Drive.run. One lemma for each step: next.of, recalled, plain.jump, held.then, driven.fork,
+                     chosen.go, shape.then; end.code for the ends.
+- world_rounds.bend  LAW rounds.made. rounds.fits and rounds.down, with the premises of the law: the last world is true, and
+                     its numbers go down to lo. todos.run is one round, rounds.go all of them: the templates of a world
+                     are fresh (no block yet, numbers from u on), then done (Round.fits).

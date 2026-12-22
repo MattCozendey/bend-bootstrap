@@ -158,10 +158,10 @@ def arm.way(+y: Fl.Val, +one: Bool, +c: Cd.Code, +e: List<&2, Dr.Sym>, +fs: List
 
 def arm.act(a: Fl.Atom, +c: Cd.Code, +e: List<&2, Dr.Sym>, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n: Nat, +xs: Cd.Val, +gs: List<&2, Cd.Frame>, +sp: Pl.Spot(c, e, fs, t, o, x, env, r, n, xs, gs), +i: Nat, +v: Cd.Val, +at: Maybe<&2, Fl.Atom>, +so: Dr.Sort, +up: Maybe<&2, Nat>, +ke: R.EntOk(Dr.Ent{at, Dr.Node.norm{a}, so, up}, x, i, env, r, v), +g: R.Is(D.Rho.at(r, i), v), +k: List<&2, Word(8n)>, +l: Nat, +few: R.True(Nat.is_lt(l, 16n)),
   +h1: Cd.Code, +m1: Cd.Code, +kk: Kn.Casing(x, n, v, k, l, h1, m1, xs, gs), q: R.Known(Dr.Node.norm{a}, R.Cx.env(x), env, r, v)) ->
-  R.Act.is(Dr.Act.test(Dr.Fork.arm{a, k, l, Fl.Code.stuck{}}, Dr.St.hit(Sp.at(c, e, fs, t, o), h1, e, a, i, Dr.Ent{at, Dr.Node.norm{a}, so, up}, k, l), Dr.St.go(Sp.at(c, e, fs, t, o), m1, e, t), m1), x, env):
+  R.Act.is(Dr.Act.test(Dr.Fork.arm{a, k, l}, Dr.St.hit(Sp.at(c, e, fs, t, o), h1, e, a, i, Dr.Ent{at, Dr.Node.norm{a}, so, up}, k, l), Dr.St.go(Sp.at(c, e, fs, t, o), m1, e, t), m1), x, env):
   match a:
     case Fl.Atom.imm{+u}:
-      Empty.absurd(R.Act.is(Dr.Act.test(Dr.Fork.arm{Fl.Atom.imm{u}, k, l, Fl.Code.stuck{}}, Dr.St.hit(Sp.at(c, e, fs, t, o), h1, e, Fl.Atom.imm{u}, i, Dr.Ent{at, Dr.Node.norm{Fl.Atom.imm{u}}, so, up}, k, l), Dr.St.go(Sp.at(c, e, fs, t, o), m1, e, t), m1), x, env), q)
+      Empty.absurd(R.Act.is(Dr.Act.test(Dr.Fork.arm{Fl.Atom.imm{u}, k, l}, Dr.St.hit(Sp.at(c, e, fs, t, o), h1, e, Fl.Atom.imm{u}, i, Dr.Ent{at, Dr.Node.norm{Fl.Atom.imm{u}}, so, up}, k, l), Dr.St.go(Sp.at(c, e, fs, t, o), m1, e, t), m1), x, env), q)
     case Fl.Atom.loc{+j0}:
       (+y, q2) = q
       (+p, ny) = q2
@@ -172,6 +172,6 @@ def arm.act(a: Fl.Atom, +c: Cd.Code, +e: List<&2, Dr.Sym>, +fs: List<&2, Dr.Fr>,
 # ask the normal form at the atom a, which the entry of the name i knows
 def arm.ok(+a: Fl.Atom, +c: Cd.Code, +e: List<&2, Dr.Sym>, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n: Nat, +xs: Cd.Val, +gs: List<&2, Cd.Frame>, +sp: Pl.Spot(c, e, fs, t, o, x, env, r, n, xs, gs), +i: Nat, +v: Cd.Val, +at: Maybe<&2, Fl.Atom>, +so: Dr.Sort, +up: Maybe<&2, Nat>, +ke: R.EntOk(Dr.Ent{at, Dr.Node.norm{a}, so, up}, x, i, env, r, v), +g: R.Is(D.Rho.at(r, i), v), +k: List<&2, Word(8n)>, +l: Nat, +few: R.True(Nat.is_lt(l, 16n)),
   +h1: Cd.Code, +m1: Cd.Code, +kk: Kn.Casing(x, n, v, k, l, h1, m1, xs, gs)) ->
-  R.Act.is(Dr.St.emit(Sp.at(c, e, fs, t, o), u => Dr.Act.test(Dr.Fork.arm{a, k, l, Fl.Code.stuck{}}, Dr.St.hit(Sp.at(c, e, fs, t, o), h1, e, a, i, Dr.Ent{at, Dr.Node.norm{a}, so, up}, k, l), Dr.St.go(Sp.at(c, e, fs, t, o), m1, e, t), m1)), x, env):
-  Ac.emit.ok(Sp.at(c, e, fs, t, o), u => Dr.Act.test(Dr.Fork.arm{a, k, l, Fl.Code.stuck{}}, Dr.St.hit(Sp.at(c, e, fs, t, o), h1, e, a, i, Dr.Ent{at, Dr.Node.norm{a}, so, up}, k, l), Dr.St.go(Sp.at(c, e, fs, t, o), m1, e, t), m1), x, env, Pl.right(c, e, fs, t, o, x, env, r, n, xs, gs, sp),
+  R.Act.is(Dr.St.emit(Sp.at(c, e, fs, t, o), u => Dr.Act.test(Dr.Fork.arm{a, k, l}, Dr.St.hit(Sp.at(c, e, fs, t, o), h1, e, a, i, Dr.Ent{at, Dr.Node.norm{a}, so, up}, k, l), Dr.St.go(Sp.at(c, e, fs, t, o), m1, e, t), m1)), x, env):
+  Ac.emit.ok(Sp.at(c, e, fs, t, o), u => Dr.Act.test(Dr.Fork.arm{a, k, l}, Dr.St.hit(Sp.at(c, e, fs, t, o), h1, e, a, i, Dr.Ent{at, Dr.Node.norm{a}, so, up}, k, l), Dr.St.go(Sp.at(c, e, fs, t, o), m1, e, t), m1), x, env, Pl.right(c, e, fs, t, o, x, env, r, n, xs, gs, sp),
     arm.act(a, c, e, fs, t, o, x, env, r, n, xs, gs, sp, i, v, at, so, up, ke, g, k, l, few, h1, m1, kk, En.ent.known(Dr.Ent{at, Dr.Node.norm{a}, so, up}, x, i, env, r, v, ke)))

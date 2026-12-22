@@ -5,7 +5,6 @@
 # is compared as a whole.
 
 import Base
-import ../../Native/impl.bend as Nt
 import ../../Flow/impl.bend as Fl
 import ../../Naive/proofs/kit.bend as K
 import ../impl.bend as Dr

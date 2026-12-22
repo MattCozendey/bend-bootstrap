@@ -598,7 +598,7 @@ def Fork.way.of(f: Dr.Fork, +env: Fl.Val) -> Way:
       Way.test(Fl.Rel.maybe(r, Fl.Atom.val(env, a), Fl.Atom.val(env, b)), env)
     case Dr.Fork.mat{a, k}:
       Way.mat(Fl.Atom.val(env, a), k, env)
-    case Dr.Fork.arm{a, k, n, _}:
+    case Dr.Fork.arm{a, k, n}:
       Way.arm(Fl.Atom.val(env, a), k, n, env)
 
 def Way.if(fine: Bool, w: Way) -> Way:
@@ -610,7 +610,7 @@ def Way.if(fine: Bool, w: Way) -> Way:
 
 # Flow has a rule for the test only when its values are what it asks for
 def Fork.way(+f: Dr.Fork, +env: Fl.Val) -> Way:
-  Way.if(Fl.State.is_fine(Fl.State{Dr.Fork.code(f, Fl.Code.stuck{}, Fl.Code.stuck{}), env, Nil{}}), Fork.way.of(f, env))
+  Way.if(Fl.State.is_fine(Fl.State{Dr.Fork.code(f, Fl.Code.stuck{}, Fl.Code.stuck{}, Fl.Code.stuck{}), env, Nil{}}), Fork.way.of(f, env))
 
 # h and m: the states for yes and no. A constructor with other fields is stuck
 def Way.is(w: Way, -x: Cx, -env: Fl.Val, -h: Dr.St, -m: Dr.St) -> Data:

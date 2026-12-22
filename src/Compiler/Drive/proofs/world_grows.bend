@@ -5,7 +5,6 @@
 # stays true.
 
 import Base
-import ../../Native/impl.bend as Nt
 import ../../Naive/proofs/kit.bend as K
 import ../impl.bend as Dr
 import ./den.bend as D

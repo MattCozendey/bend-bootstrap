@@ -90,6 +90,42 @@ def tpl.leads(+w: Fl.Way, +c: Cd.Code, +e: List<&2, Dr.Sym>, +fs: List<&2, Dr.Fr
   Leads(Dr.Go.tpl(t, w, T.Way.abs(w), c, e, fs, sl), T.Way.is_first(w), t, x, env, r, gs, Cd.Step.next{Cd.State{c, xs, hs}}, hs):
   e0 => ys => d => T.go.ok(t, x, env, r, tb, w, c, e, xs, b, sl, fs, gs, hs, a, e0, ys, d)
 
+# The way of a template
+# ---------------------
+
+# the template of m, if it has one, has the way w
+def Made.way(m: Dr.Made, -w: Fl.Way) -> Data:
+  match m:
+    case Dr.Made.ok{h, _}:
+      {R.Tpl.way(h) == w : Fl.Way}
+    case _:
+      Unit
+
+def abs.way(b: Dr.Abs, -w: Fl.Way, -d: Dr.Body, -sl: Bool) -> Made.way(Dr.Abs.made(b, w, d, sl), w):
+  match b:
+    case Dr.Abs{_, _, _, None{}, True{}}:
+      {==}
+    case Dr.Abs{_, _, _, Some{_}, True{}}:
+      Unit{}
+    case Dr.Abs{_, _, _, None{}, False{}}:
+      Unit{}
+    case Dr.Abs{_, _, _, Some{_}, False{}}:
+      Unit{}
+
+def go.way(r: Dr.AbsFrs, -w: Fl.Way, -c: Cd.Code, -e: List<&2, Dr.Sym>, -n: Nat, -sl: Bool) -> Made.way(Dr.Go.made(r, w, c, e, n, sl), w):
+  match r:
+    case Dr.AbsFrs{fs, b}:
+      abs.way(b, w, Dr.Body.go{c, e, fs, n}, sl)
+
+def env.way(r: Dr.AbsSyms, +t: Dr.Tab, -w: Fl.Way, -c: Cd.Code, +fs: List<&2, Dr.Fr>, -sl: Bool) -> Made.way(Dr.Go.made.env(r, t, w, c, fs, sl), w):
+  match r:
+    case Dr.AbsSyms{ss, b}:
+      go.way(Dr.Abs.frs(t, fs, Dr.Mark.some{}, b), w, c, ss, Dr.Abs.count(b), sl)
+
+# Dr.St.tpl of a state gives a template of the way that it is asked for
+def tpl.way(+t: Dr.Tab, -w: Fl.Way, +b: Dr.Abs, -c: Cd.Code, +e: List<&2, Dr.Sym>, +fs: List<&2, Dr.Fr>, -sl: Bool) -> Made.way(Dr.Go.tpl(t, w, b, c, e, fs, sl), w):
+  env.way(Dr.Abs.syms(Dr.Abs.fuel(), t, False{}, e, b), t, w, c, fs, sl)
+
 # By a frame
 # ----------
 
