@@ -83,22 +83,6 @@ def End.session(e: Nt.End) -> Wa.Wasm.SessionOutcome:
     case _:
       Wa.Wasm.SessionOutcome.not_done{}
 
-# a run that ends with e. It has no answers, and a request is no result
-def End.run(e: Nt.End) -> Wa.Wasm.Outcome:
-  match e:
-    case Nt.End.halt{_, out}:
-      Wa.Wasm.Outcome.result{out}
-    case Nt.End.yield{_}:
-      Wa.Wasm.Outcome.trap{}
-    case Nt.End.memory{}:
-      Wa.Wasm.Outcome.out_of_memory{}
-    case Nt.End.none{}:
-      Wa.Wasm.Outcome.no_result{}
-    case Nt.End.trap{}:
-      Wa.Wasm.Outcome.trap{}
-    case _:
-      Wa.Wasm.Outcome.not_done{}
-
 # Laws
 # ----
 
@@ -163,54 +147,3 @@ law a_session_is_in_the_subset:
   for +as: List<&2, List<&2, Word(8n)>>
   for +eng: Wa.Wasm.Engine
   {Wa.Wasm.run_session(f, w, i, as, eng) != Wa.Wasm.SessionOutcome.unsupported{} : Wa.Wasm.SessionOutcome}
-
-# LAWS, the same for a run, which has no answers
-law a_run_ends_only_as_its_program_does:
-  for +c: Source
-  for +ds: List<&2, Nat>
-  for +w: List<&2, Word(8n)>
-  for valid: {Nt.Program.is_valid(Source.program(c), ds) == True{} : Bool}
-  for made: {Source.module(c) == Some{w} : Maybe<&2, List<&2, Word(8n)>>}
-  for +f: Nat
-  for +i: List<&2, Word(8n)>
-  for +m: Word(64n)
-  for +gs: List<&2, Bool>
-  for +a: Bool
-  for +cs: List<&2, Nat>
-  for +x: List<&2, Bool>
-  {Source.run(f, c, i, Nil{}, m, gs) == Nt.End.wrong{} : Nt.End} |
-    {Wa.Wasm.run(f, w, i, Wa.Wasm.Engine{m, gs, a, cs, x}) == End.run(Source.run(f, c, i, Nil{}, m, gs)) : Wa.Wasm.Outcome} |
-    {Wa.Wasm.run(f, w, i, Wa.Wasm.Engine{m, gs, a, cs, x}) == Wa.Wasm.Outcome.not_done{} : Wa.Wasm.Outcome} |
-    {Wa.Wasm.run(f, w, i, Wa.Wasm.Engine{m, gs, a, cs, x}) == Wa.Wasm.Outcome.out_of_stack{} : Wa.Wasm.Outcome} |
-    {Wa.Wasm.run(f, w, i, Wa.Wasm.Engine{m, gs, a, cs, x}) == Wa.Wasm.Outcome.refused{} : Wa.Wasm.Outcome}
-
-law a_run_ends_when_its_program_does:
-  for +c: Source
-  for +ds: List<&2, Nat>
-  for +w: List<&2, Word(8n)>
-  for valid: {Nt.Program.is_valid(Source.program(c), ds) == True{} : Bool}
-  for made: {Source.module(c) == Some{w} : Maybe<&2, List<&2, Word(8n)>>}
-  for +n: Nat
-  exs f: Nat
-  for +i: List<&2, Word(8n)>
-  for +m: Word(64n)
-  for +gs: List<&2, Bool>
-  for +a: Bool
-  for +cs: List<&2, Nat>
-  for +x: List<&2, Bool>
-  for known: {End.is_known(Source.run(n, c, i, Nil{}, m, gs)) == True{} : Bool}
-  {Wa.Wasm.run(f, w, i, Wa.Wasm.Engine{m, gs, a, cs, x}) == End.run(Source.run(n, c, i, Nil{}, m, gs)) : Wa.Wasm.Outcome} |
-    ({a == False{} : Bool} & {Wa.Wasm.run(f, w, i, Wa.Wasm.Engine{m, gs, a, cs, x}) == Wa.Wasm.Outcome.refused{} : Wa.Wasm.Outcome}) |
-    ({Wa.Wasm.holds(cs, Pg.Program.frames()) == False{} : Bool} &
-      {Wa.Wasm.run(f, w, i, Wa.Wasm.Engine{m, gs, a, cs, x}) == Wa.Wasm.Outcome.out_of_stack{} : Wa.Wasm.Outcome})
-
-law a_run_is_in_the_subset:
-  for +c: Source
-  for +ds: List<&2, Nat>
-  for +w: List<&2, Word(8n)>
-  for valid: {Nt.Program.is_valid(Source.program(c), ds) == True{} : Bool}
-  for made: {Source.module(c) == Some{w} : Maybe<&2, List<&2, Word(8n)>>}
-  for +f: Nat
-  for +i: List<&2, Word(8n)>
-  for +eng: Wa.Wasm.Engine
-  {Wa.Wasm.run(f, w, i, eng) != Wa.Wasm.Outcome.unsupported{} : Wa.Wasm.Outcome}

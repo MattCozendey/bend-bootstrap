@@ -358,15 +358,16 @@ def ended.eq(-none: Bool, -e: Nt.End, -f: Nt.End, -n: Nat, -b: Nat, q: {e == f :
   %Equal.sym(Nt.End, e, f, q) : Ended(none, _, n, b)
   h
 
-def prog.gen(-ps: List<&2, Nt.Part>, -al: Nat, -ru: Nat, -gs: List<&2, Nt.Wd>, -k: Nat, +n: Nat, +i: List<&2, Word(8n)>, +rs: List<&2, List<&2, Word(8n)>>, +max: Nat, +oks: List<&2, Bool>) ->
-  {Nt.Program.run(n, Nt.Program{ps, al, ru, gs, k}, i, rs, max, oks) ==
-    Nt.Program.run.if(Nat.is_le(k, max), u => Nt.Program.turns(rs, Nt.Program.turn(n, Nt.Program{ps, al, ru, gs, k}, i, Nt.State{Nil{}, gs, k, max, oks}), n, Nt.Program{ps, al, ru, gs, k})) : Nt.End}:
+# a run of the program p, whose parts are known
+def prog.gen(+p: Nt.Program, -ps: List<&2, Nt.Part>, -al: Nat, -ru: Nat, +gs: List<&2, Nt.Wd>, +k: Nat, +n: Nat, +i: List<&2, Word(8n)>, +rs: List<&2, List<&2, Word(8n)>>, +max: Nat, +oks: List<&2, Bool>, +e: {p == Nt.Program{ps, al, ru, gs, k} : Nt.Program}) ->
+  {Nt.Program.run(n, p, i, rs, max, oks) == Nt.Program.run.if(Nat.is_le(k, max), u => Nt.Program.turns(rs, Nt.Program.turn(n, p, i, Nt.State{Nil{}, gs, k, max, oks}), n, p)) : Nt.End}:
+  %Equal.sym(Nt.Program, p, Nt.Program{ps, al, ru, gs, k}, e) : {Nt.Program.run(n, _, i, rs, max, oks) == Nt.Program.run.if(Nat.is_le(k, max), u => Nt.Program.turns(rs, Nt.Program.turn(n, _, i, Nt.State{Nil{}, gs, k, max, oks}), n, _)) : Nt.End}
   {==}
 
 def prog.run(+n: Nat, +y: Rt.Layout, +none: Bool, +i: List<&2, Word(8n)>, +rs: List<&2, List<&2, Word(8n)>>, +max: Nat, +oks: List<&2, Bool>) ->
   {Nt.Program.run(n, Prog(y, none), i, rs, max, oks) ==
     Nt.Program.run.if(Nat.is_le(Rt.Start.pages(), max), u => Nt.Program.turns(rs, Nt.Program.turn(n, Prog(y, none), i, Nt.State{Nil{}, Ls.Start.regs(), Rt.Start.pages(), max, oks}), n, Prog(y, none))) : Nt.End}:
-  prog.gen([Nt.Part{Nt.Home.rt{}, List.append(&2, Nt.Fun, Rt.Runtime.funs.of(y), [Sv.Status.fun(none)])}], Rt.Rt.alloc(), Rt.Rt.run(), Ls.Start.regs(), Rt.Start.pages(), n, i, rs, max, oks)
+  prog.gen(Prog(y, none), [Nt.Part{Nt.Home.rt{}, List.append(&2, Nt.Fun, Rt.Runtime.funs.of(y), [Sv.Status.fun(none)])}], Rt.Rt.alloc(), Rt.Rt.run(), Ls.Start.regs(), Rt.Start.pages(), n, i, rs, max, oks, {==})
 
 # LAW: how the program with the layout y ends
 def ends.of(+n: Nat, +y: Rt.Layout, +fine: Gc.Layout.fine(y), +none: Bool, +i: List<&2, Word(8n)>, +rs: List<&2, List<&2, Word(8n)>>, +max: Nat, +oks: List<&2, Bool>, +eg: {Ls.Start.regs() == Gc.Regs.words(Gc.Start.regs(y)) : List<&2, Nt.Wd>}, +ep: {Rt.Start.pages() == Rt.Layout.pages(y) : Nat},
@@ -374,3 +375,20 @@ def ends.of(+n: Nat, +y: Rt.Layout, +fine: Gc.Layout.fine(y), +none: Bool, +i: L
   ended.eq(none, Nt.Program.run(n, Prog(y, none), i, rs, max, oks),
     Nt.Program.run.if(Nat.is_le(Rt.Start.pages(), max), u => Nt.Program.turns(rs, Nt.Program.turn(n, Prog(y, none), i, Nt.State{Nil{}, Ls.Start.regs(), Rt.Start.pages(), max, oks}), n, Prog(y, none))), n, Bound(max, Bytes.len(i)),
     prog.run(n, y, none, i, rs, max, oks), run.says(Nat.is_le(Rt.Start.pages(), max), n, y, fine, none, i, rs, max, oks, Ls.Start.regs(), Rt.Start.pages(), eg, ep, {==}, most))
+
+# the same, with the program as it is written: so Bend does not unfold it for the layout of a
+# module
+def ends.text(+n: Nat, +y: Rt.Layout, +fine: Gc.Layout.fine(y), +none: Bool, +i: List<&2, Word(8n)>, +rs: List<&2, List<&2, Word(8n)>>, +max: Nat, +oks: List<&2, Bool>, +eg: {Ls.Start.regs() == Gc.Regs.words(Gc.Start.regs(y)) : List<&2, Nt.Wd>}, +ep: {Rt.Start.pages() == Rt.Layout.pages(y) : Nat},
+  +most: Gc.Le(max, U32.to_nat(Gc.Pages.most()))) -> Ended(none, Nt.Program.run(n, Ls.Source.program(Ls.Source{Rt.Runtime.funs.of(y), [Sv.Status.fun(none)], Nil{}}), i, rs, max, oks), n, Bound(max, Bytes.len(i))):
+  ended.eq(none, Nt.Program.run(n, Ls.Source.program(Ls.Source{Rt.Runtime.funs.of(y), [Sv.Status.fun(none)], Nil{}}), i, rs, max, oks), Nt.Program.run(n, Prog(y, none), i, rs, max, oks), n, Bound(max, Bytes.len(i)),
+    Equal.cong(Nt.Program, Nt.End, p => Nt.Program.run(n, p, i, rs, max, oks), Ls.Source.program(Ls.Source{Rt.Runtime.funs.of(y), [Sv.Status.fun(none)], Nil{}}), Prog(y, none), {==}), ends.of(n, y, fine, none, i, rs, max, oks, eg, ep, most))
+
+# The laws
+# --------
+
+def ends.main(+n: Nat, +none: Bool, +i: List<&2, Word(8n)>, +rs: List<&2, List<&2, Word(8n)>>, +max: Nat, +oks: List<&2, Bool>, +few: Sp.Pages.fit(max)) ->
+  Ended(none, Nt.Program.run(n, Ls.Source.program(Sp.Status.source(none)), i, rs, max, oks), n, Bound(max, Bytes.len(i))):
+  +y = Rt.Layout.main()
+  %Equal.sym(Ls.Source, Sp.Status.source(none), Ls.Source{Rt.Runtime.funs.of(Rt.Layout.main()), [Sv.Status.fun(none)], Nil{}}, Sv.status.eq(none)) : Ended(none, Nt.Program.run(n, Ls.Source.program(_), i, rs, max, oks), n, Bound(max, Bytes.len(i)))
+  ends.text(n, Rt.Layout.main(), L.fst(Gc.Layout.fine(Rt.Layout.main()), Gc.Le(Gc.Need.fixed(Rt.Layout.main()), U32.to_nat(1050000)), Gc.layout()), none, i, rs, max, oks, St.regs.main(), {==},
+    (%Equal.sym(Nat, U32.to_nat(Gc.Pages.most()), 65536n, St.pages.most()) : Gc.Le(max, _); few : Gc.Le(max, U32.to_nat(Gc.Pages.most()))))
