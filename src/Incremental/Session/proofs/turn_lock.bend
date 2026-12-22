@@ -279,3 +279,18 @@ def both.edits(-w: Bd.Walk<En.Engine>, -v: Bd.Walk<Bd.Book>, +s: Src, q: Both(w,
 
 def edits.same(+s: Src, +ds: List<&2, Bk.Def>, +f: Fits(s, ds), +ss: List<&2, Nt.Home>) -> {La.Walk.edits(En.Engine, Src.engine(s, ss)) == La.Walk.edits(Bd.Book, Src.walk(s, ss)) : List<&2, Lk.Edit>}:
   both.edits(Src.engine(s, ss), Src.walk(s, ss), s, walk(s, ds, f, ss))
+
+# and the same table
+def both.table(-w: Bd.Walk<En.Engine>, -v: Bd.Walk<Bd.Book>, +s: Src, q: Both(w, v, s)) -> {La.Walk.table(En.Engine, w) == La.Walk.table(Bd.Book, v) : Lk.Homes<Bd.Seen>}:
+  (+ns, r1) = q
+  (+hs, r2) = r1
+  (+k, r3) = r2
+  (+ts, r4) = r3
+  (+as, r5) = r4
+  (e1, e2) = r5
+  %Equal.sym(Bd.Walk<En.Engine>, w, Bd.Walk{ns, hs, k, ts, Src.run(s, as)}, e1) : {La.Walk.table(En.Engine, _) == La.Walk.table(Bd.Book, v) : Lk.Homes<Bd.Seen>}
+  %Equal.sym(Bd.Walk<Bd.Book>, v, Bd.Walk{ns, hs, k, ts, Src.book(s)}, e2) : {La.Walk.table(En.Engine, Bd.Walk{ns, hs, k, ts, Src.run(s, as)}) == La.Walk.table(Bd.Book, _) : Lk.Homes<Bd.Seen>}
+  {==}
+
+def table.same(+s: Src, +ds: List<&2, Bk.Def>, +f: Fits(s, ds), +ss: List<&2, Nt.Home>) -> {La.Walk.table(En.Engine, Src.engine(s, ss)) == La.Walk.table(Bd.Book, Src.walk(s, ss)) : Lk.Homes<Bd.Seen>}:
+  both.table(Src.engine(s, ss), Src.walk(s, ss), s, walk(s, ds, f, ss))

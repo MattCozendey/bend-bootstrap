@@ -1,9 +1,9 @@
 # The engine: programs from a book that does not change
 # =====================================================
 #
-# From what holds of the walk of an engine (La.the_walked_program), by turn_lock.bend: a fresh
-# compile has each home once, and so has the program of an engine without the optimizer, which
-# is the one that a fresh compile makes.
+# What holds of the walk of an engine (La.the_walked_program) holds of these too, by
+# turn_lock.bend: a fresh compile finds the program of its book, and has each home once. An
+# engine without the optimizer does the same, and there is only one such program.
 
 import Base
 import ../../../Book/impl.bend as Bk
@@ -19,6 +19,8 @@ import ../impl.bend as En
 import ./ops.bend as Op
 import ./laws.bend as La
 import ./turn_lock.bend as Lo
+# the proof of a law that is used here
+import ./prog_one.bend as Po
 
 def fair.of(-w: Bd.Walk<En.Engine>, -n: Op.Seed, -h: Op.Ops(), -ds: List<&2, Bk.Def>, -ss: List<&2, Nt.Home>, q: Sigma<&2, &2, List<&2, Nt.Home>, as => La.Walked(w, as, n, h, ds, ss)>) -> E.Fair(La.Walk.edits(En.Engine, w), Nil{}):
   (_, r1) = q
@@ -42,22 +44,34 @@ def fair(+s: Lo.Src, +ds: List<&2, Bk.Def>, +f: Lo.Fits(s, ds), +ss: List<&2, Nt
   %Lo.edits.same(s, ds, f, ss) : E.Fair(_, Nil{})
   fair.of(Lo.Src.engine(s, ss), Lo.Src.seed(s), Lo.Src.ops(s), ds, ss, walked(s, ds, f, ss))
 
-# FACT: it is the one of a fresh compile, when it starts with the same homes
-def homes(+s: Lo.Src, +ds: List<&2, Bk.Def>, +f: Lo.Fits(s, ds), +rt: Ob.Obj, +u: Nat, +e: {Op.Seed.fuel(Lo.Src.seed(s)) == u : Nat}) ->
-  {G.Reg.edits(La.Walk.edits(Bd.Book, Lo.Src.walk(s, Ob.Obj.homes(La.Start(rt, u, ds), Nil{}))), Nil{}) == La.Fresh.homes(rt, u, ds) : G.Reg()}:
-  +ss = Ob.Obj.homes(La.Start(rt, u, ds), Nil{})
-  +w = Lo.Src.engine(s, ss)
-  %Lo.edits.same(s, ds, f, ss) : {G.Reg.edits(_, Nil{}) == La.Fresh.homes(rt, u, ds) : G.Reg()}
-  La.one_program(u, ds, ss, G.Reg.edits(La.Walk.edits(En.Engine, w), Nil{}), La.Walk.table(En.Engine, w), La.Fresh.homes(rt, u, ds), La.Walk.table(Bd.Book, La.Fresh.walk(rt, u, ds)),
-    (%e : La.Program(G.Reg.edits(La.Walk.edits(En.Engine, w), Nil{}), La.Walk.table(En.Engine, w), ss, _, ds); program.of(w, Lo.Src.seed(s), Lo.Src.ops(s), ds, ss, walked(s, ds, f, ss)) :
-      La.Program(G.Reg.edits(La.Walk.edits(En.Engine, w), Nil{}), La.Walk.table(En.Engine, w), ss, u, ds)),
-    La.the_fresh_program(rt, u, ds))
+# FACT: it is the program of the book ds
+def program(+s: Lo.Src, +ds: List<&2, Bk.Def>, +f: Lo.Fits(s, ds), +ss: List<&2, Nt.Home>, +u: Nat, +e: {Op.Seed.fuel(Lo.Src.seed(s)) == u : Nat}) ->
+  La.Program(G.Reg.edits(La.Walk.edits(Bd.Book, Lo.Src.walk(s, ss)), Nil{}), La.Walk.table(Bd.Book, Lo.Src.walk(s, ss)), ss, u, ds):
+  %Lo.edits.same(s, ds, f, ss) : La.Program(G.Reg.edits(_, Nil{}), La.Walk.table(Bd.Book, Lo.Src.walk(s, ss)), ss, u, ds)
+  %Lo.table.same(s, ds, f, ss) : La.Program(G.Reg.edits(La.Walk.edits(En.Engine, Lo.Src.engine(s, ss)), Nil{}), _, ss, u, ds)
+  %e : La.Program(G.Reg.edits(La.Walk.edits(En.Engine, Lo.Src.engine(s, ss)), Nil{}), La.Walk.table(En.Engine, Lo.Src.engine(s, ss)), ss, _, ds)
+  program.of(Lo.Src.engine(s, ss), Lo.Src.seed(s), Lo.Src.ops(s), ds, ss, walked(s, ds, f, ss))
 
+# A fresh compile
+# ---------------
+#
 # Bend would evaluate the code of the start, and the linker, to compare two forms of a program.
-# So each step is stated for any runtime r or any homes ss, where it stops at once
+# So each step is stated for any runtime r or any homes ss, where it stops at once.
 
 def fresh.edits(+f: Nat, +rt: Ob.Obj, +ds: List<&2, Bk.Def>, +r: Ob.Obj) -> {La.Walk.edits(Bd.Book, Lo.Src.walk(Lo.Src.fresh{f, rt, ds}, Ob.Obj.homes(r, Nil{}))) == La.Book.edits(r, Op.Fresh.book(f, ds)) : List<&2, Lk.Edit>}:
   {==}
+
+def fresh.homes(+f: Nat, +rt: Ob.Obj, +ds: List<&2, Bk.Def>, +r: Ob.Obj) -> {G.Reg.edits(La.Walk.edits(Bd.Book, Lo.Src.walk(Lo.Src.fresh{f, rt, ds}, Ob.Obj.homes(r, Nil{}))), Nil{}) == La.Book.homes(r, Op.Fresh.book(f, ds)) : G.Reg()}:
+  {==}
+
+def fresh.walk(+f: Nat, +rt: Ob.Obj, +ds: List<&2, Bk.Def>, +ss: List<&2, Nt.Home>) -> {Lo.Src.walk(Lo.Src.fresh{f, rt, ds}, ss) == Bd.Program.walk(~Bd.Book, ~Bd.Book.get, Bd.Defs.of(ds), ss, Op.Fresh.book(f, ds)) : Bd.Walk<Bd.Book>}:
+  {==}
+
+def La.the_fresh_program(rt, f, ds):
+  +ss = Ob.Obj.homes(La.Start(rt, f, ds), Nil{})
+  %fresh.homes(f, rt, ds, La.Start(rt, f, ds)) : La.Program(_, La.Walk.table(Bd.Book, La.Fresh.walk(rt, f, ds)), ss, f, ds)
+  %fresh.walk(f, rt, ds, ss) : La.Program(G.Reg.edits(La.Walk.edits(Bd.Book, Lo.Src.walk(Lo.Src.fresh{f, rt, ds}, ss)), Nil{}), La.Walk.table(Bd.Book, _), ss, f, ds)
+  program(Lo.Src.fresh{f, rt, ds}, ds, {==}, ss, f, {==})
 
 def La.a_fresh_program_is_new(rt, f, ds):
   %fresh.edits(f, rt, ds, La.Start(rt, f, ds)) : E.Fair(_, Nil{})
@@ -65,6 +79,13 @@ def La.a_fresh_program_is_new(rt, f, ds):
 
 # Without the optimizer
 # ---------------------
+
+# FACT: the homes are those of a fresh compile, when it starts with the same ones
+def homes(+s: Lo.Src, +ds: List<&2, Bk.Def>, +f: Lo.Fits(s, ds), +rt: Ob.Obj, +u: Nat, +e: {Op.Seed.fuel(Lo.Src.seed(s)) == u : Nat}) ->
+  {G.Reg.edits(La.Walk.edits(Bd.Book, Lo.Src.walk(s, Ob.Obj.homes(La.Start(rt, u, ds), Nil{}))), Nil{}) == La.Fresh.homes(rt, u, ds) : G.Reg()}:
+  +ss = Ob.Obj.homes(La.Start(rt, u, ds), Nil{})
+  La.one_program(u, ds, ss, G.Reg.edits(La.Walk.edits(Bd.Book, Lo.Src.walk(s, ss)), Nil{}), La.Walk.table(Bd.Book, Lo.Src.walk(s, ss)), La.Fresh.homes(rt, u, ds), La.Walk.table(Bd.Book, La.Fresh.walk(rt, u, ds)),
+    program(s, ds, f, ss, u, e), La.the_fresh_program(rt, u, ds))
 
 # two steps are compared by their parts, which are written alike
 def Step.same(c: Lk.Step, d: Lk.Step) -> Data:

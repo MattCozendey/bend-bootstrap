@@ -150,7 +150,7 @@ def fresh(+n: Op.Seed, +ds: List<&2, Bk.Def>, +g: G.Reg(), +hs: Lk.Homes<Bd.Seen
 
 # FACT: such a compile is one turn more
 def of(+n: Op.Seed, +h: Op.Ops(), +ds: List<&2, Bk.Def>, +ts: Tn.Turns(), +g: Op.Ops(), +us: Tn.Turns(), +rt: Ob.Obj, +es: List<&2, Lk.Edit>, +os: List<&2, Nt.Home>, +hs: Lk.Homes<Bd.Seen>, +k: Nat, +eb: {Op.book(g) == Op.book(h) : List<&2, Bk.Def>}, +ea: La.After(us, ts),
-  +er: {rt == La.Start(Op.Seed.runtime(n), Op.Seed.fuel(n), ds) : Ob.Obj}, +q: Good(n, ds, Op.run(g, n), rt, es, os, hs, k, us)) -> La.Ends(En.Compiled.of(Step(rt, es, us), os, hs, k, Ob.Obj.homes(rt, Nil{}), Op.run(g, n)), n, h, ds, ts):
+  +er: {rt == La.Start(Op.Seed.runtime(n), Op.Seed.fuel(n), ds) : Ob.Obj}, +q: Good(n, ds, Op.run(g, n), rt, es, os, hs, k, us)) -> La.Ends(En.Compiled.of(Lk.Linked.step(Tn.Turns.linked(us), rt, es), os, hs, k, Ob.Obj.homes(rt, Nil{}), Op.run(g, n)), n, h, ds, ts):
   +st = Op.run(g, n)
   +l = Lk.Step.linked(Step(rt, es, us))
   +t = The(rt, es, st, os)
