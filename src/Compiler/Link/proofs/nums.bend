@@ -15,6 +15,7 @@ import ../../shared/wasm/numop.bend as Q
 import ../impl.bend as Lk
 import ../numbers.bend as Nb
 import ./table.bend as Tb
+# the fills of the laws on labels, for label, used and apart
 import ./label_laws.bend as Ll
 
 # Numbers

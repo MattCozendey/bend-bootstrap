@@ -9,7 +9,6 @@ import ../../Native/impl.bend as Nt
 import ../../Emit/impl.bend as Em
 import ../../Object/impl.bend as Ob
 import ../../shared/wasm/kit.bend as K
-import ../impl.bend as Lk
 import ../numbers.bend as Nb
 import ./nums.bend as Nu
 import ./object.bend as Oj

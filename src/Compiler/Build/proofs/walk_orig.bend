@@ -175,14 +175,14 @@ def items.sized(qs: List<&2, H.Item>, +r: List<&2, Nu.Part>, +t: Nm.Trie<Bk.Def>
 # a walk k of a book, and the module w of what it links. rs: the functions of the runtime;
 # fs: those that start the program
 def walk.read(+rs: List<&2, Nt.Fun>, +fs: List<&2, Nt.Fun>, +t: Nm.Trie<Bk.Def>, +kn: Bd.Known, +w: List<&2, Word(8n)>, +k: Bd.Walk<Bd.Book>, +ss: List<&2, Nt.Home>,
-  h: O.Walked(Bd.Book, k, ss, g => Wb.Obj(Bd.Book{t, kn}, g), y => {y == Bd.Book{t, kn} : Bd.Book}), known: Numbers(),
+  h: O.Walked(Bd.Book, k, ss, g => Wb.Obj(Bd.Book{t, kn}, g), y => q => {y == Bd.Book{t, kn} : Bd.Book}), known: Numbers(),
   e: {Lk.Linked.module(Bd.Walk.linked(k, Lk.Runtime.with(Ob.Obj.of(rs), fs))) == Some{w} : Maybe<&2, List<&2, Word(8n)>>}) -> Read(Sp.Made.book{kn}, t, Lk.Runtime.with(Ob.Obj.of(rs), fs), w):
   (+qs, +x) = h
   +own = Lk.Runtime.with(Ob.Obj.of(rs), fs)
-  +io = {Wp.facts.items(qs, ss, g => Wb.Obj(Bd.Book{t, kn}, g), Wp.walk.facts(k, ss, g => Wb.Obj(Bd.Book{t, kn}, g), y => {y == Bd.Book{t, kn} : Bd.Book}, qs, x)) : S.Items.ok(qs, ss, g => Wb.Obj(Bd.Book{t, kn}, g))}
+  +io = {Wp.facts.items(qs, ss, g => Wb.Obj(Bd.Book{t, kn}, g), Wp.walk.facts(k, ss, g => Wb.Obj(Bd.Book{t, kn}, g), y => q => {y == Bd.Book{t, kn} : Bd.Book}, qs, x)) : S.Items.ok(qs, ss, g => Wb.Obj(Bd.Book{t, kn}, g))}
   parts.read(Sp.Made.book{kn}, t, own, Wb.Items.parts(qs, Nil{}), w, Sa.parts.made(qs, Nil{}, t, kn, ss, io, Unit{}), Sa.parts.once(qs, own, E.ok.once(qs, ss, g => Wb.Obj(Bd.Book{t, kn}, g), io)),
     (So.bodies.sized(own, So.with.sized(rs, fs)), items.sized(qs, Nil{}, t, kn, ss, io, Unit{})), known,
-    (%Wb.linked.same(k, own, qs, ss, g => Wb.Obj(Bd.Book{t, kn}, g), y => {y == Bd.Book{t, kn} : Bd.Book}, x) : {Lk.Linked.module(_) == Some{w} : Maybe<&2, List<&2, Word(8n)>>}; e))
+    (%Wb.linked.same(k, own, qs, ss, g => Wb.Obj(Bd.Book{t, kn}, g), y => q => {y == Bd.Book{t, kn} : Bd.Book}, x) : {Lk.Linked.module(_) == Some{w} : Maybe<&2, List<&2, Word(8n)>>}; e))
 
 # FACT: a module of the book ds
 def book.read(+rs: List<&2, Nt.Fun>, +n: Nat, +ds: List<&2, Bk.Def>, +w: List<&2, Word(8n)>, known: Numbers(), e: {Bd.Book.module(Ob.Obj.of(rs), Bd.Defs.of(ds), Bd.Known.of(n, ds)) == Some{w} : Maybe<&2, List<&2, Word(8n)>>}) ->

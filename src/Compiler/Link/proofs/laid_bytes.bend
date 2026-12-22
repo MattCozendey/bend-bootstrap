@@ -6,7 +6,6 @@
 # above the largest one.
 
 import Base
-import ../../Emit/impl.bend as Em
 import ../../Native/impl.bend as Nt
 import ../../Object/impl.bend as Ob
 import ../../Module/proof.bend as Mp

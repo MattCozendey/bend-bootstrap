@@ -26,6 +26,7 @@ import ./answers.bend as An
 import ./core.bend as Co
 import ./memory.bend as Me
 import ../Select/proofs/run_proof.bend as RunsFill
+import ../Link/proofs/laws.bend as LinkFill
 
 def Bytes() -> Data:
   List<&2, Word(8n)>

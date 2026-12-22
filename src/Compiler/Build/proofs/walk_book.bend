@@ -34,31 +34,32 @@ def Obj(b: Bd.Book, h: Nt.Home) -> Maybe<&2, Ob.Obj>:
     case Bd.Book{ds, kn}:
       Sp.Made.obj(Sp.Made.book{kn}, h, ds)
 
-def out.right(o: Bd.Out, +st: Bd.Book, -h: Nt.Home, -obj: Nt.Home -> Maybe<&2, Ob.Obj>, -I: Bd.Book -> Data, e: {obj(h) == Some{Bd.Out.obj(o)} : Maybe<&2, Ob.Obj>}, i: I(st)) -> G.Right(Bd.Book, Bd.Got{Some{o}, st}, h, obj, I):
+def out.right(o: Bd.Out, +st: Bd.Book, -s: Nt.Side, -k: List<&2, Word(8n)>, -p: Maybe<&2, Nt.Home>, -qs: List<&2, H.Item>, -obj: Nt.Home -> Maybe<&2, Ob.Obj>, -I: Bd.Book -> Data, e: {obj(Nt.Home.def{s, k}) == Some{Bd.Out.obj(o)} : Maybe<&2, Ob.Obj>}, i: I(st)) ->
+  G.Right(Bd.Book, Bd.Got{Some{o}, st}, Nt.Home.def{s, k}, p, qs, obj, y => q => I(y)):
   match o:
     case Bd.Out{_, _, _}:
       (e, i)
 
-def made.right(m: Maybe<&2, Bk.Def>, +ds: Nm.Trie<Bk.Def>, +kn: Bd.Known, +s: Nt.Side, +k: List<&2, Word(8n)>, e: {Nm.Trie.get(Bk.Def, k, ds) == m : Maybe<&2, Bk.Def>}) ->
-  G.Right(Bd.Book, Bd.Got{Bd.Known.made(m, kn, s), Bd.Book{ds, kn}}, Nt.Home.def{s, k}, g => Obj(Bd.Book{ds, kn}, g), y => {y == Bd.Book{ds, kn} : Bd.Book}):
+def made.right(m: Maybe<&2, Bk.Def>, +ds: Nm.Trie<Bk.Def>, +kn: Bd.Known, +s: Nt.Side, +k: List<&2, Word(8n)>, -p: Maybe<&2, Nt.Home>, -qs: List<&2, H.Item>, e: {Nm.Trie.get(Bk.Def, k, ds) == m : Maybe<&2, Bk.Def>}) ->
+  G.Right(Bd.Book, Bd.Got{Bd.Known.made(m, kn, s), Bd.Book{ds, kn}}, Nt.Home.def{s, k}, p, qs, g => Obj(Bd.Book{ds, kn}, g), y => q => {y == Bd.Book{ds, kn} : Bd.Book}):
   match m:
     case Some{+d}:
-      out.right(Bd.Known.out(kn, s, d), Bd.Book{ds, kn}, Nt.Home.def{s, k}, g => Obj(Bd.Book{ds, kn}, g), y => {y == Bd.Book{ds, kn} : Bd.Book},
+      out.right(Bd.Known.out(kn, s, d), Bd.Book{ds, kn}, s, k, p, qs, g => Obj(Bd.Book{ds, kn}, g), y => {y == Bd.Book{ds, kn} : Bd.Book},
         (%Equal.sym(Maybe<&2, Bk.Def>, Nm.Trie.get(Bk.Def, k, ds), Some{d}, e) : {Sp.Def.obj(kn, s, _) == Some{Bd.Out.obj(Bd.Known.out(kn, s, d))} : Maybe<&2, Ob.Obj>}; {==}), {==})
     case None{}:
       ((%Equal.sym(Maybe<&2, Bk.Def>, Nm.Trie.get(Bk.Def, k, ds), None{}, e) : {Sp.Def.obj(kn, s, _) == None{} : Maybe<&2, Ob.Obj>}; {==}), {==})
 
-def get.of(x: Bd.Book, h: Nt.Home) -> G.Right(Bd.Book, Bd.Book.get(x, h), h, g => Obj(x, g), y => {y == x : Bd.Book}):
+def get.of(x: Bd.Book, h: Nt.Home, -p: Maybe<&2, Nt.Home>, -qs: List<&2, H.Item>) -> G.Right(Bd.Book, Bd.Book.get(x, h), h, p, qs, g => Obj(x, g), y => q => {y == x : Bd.Book}):
   match x h:
     case Bd.Book{+ds, +kn} Nt.Home.def{+s, +k}:
-      made.right(Nm.Trie.get(Bk.Def, k, ds), ds, kn, s, k, {==})
+      made.right(Nm.Trie.get(Bk.Def, k, ds), ds, kn, s, k, p, qs, {==})
     case Bd.Book{_, _} Nt.Home.rt{}:
       ({==}, {==})
 
 # Book.get gives the object of a home, and leaves the book as it is
-def get.right(+x: Bd.Book, +st: Bd.Book, +h: Nt.Home, i: {st == x : Bd.Book}) -> G.Right(Bd.Book, Bd.Book.get(st, h), h, g => Obj(x, g), y => {y == x : Bd.Book}):
-  %Equal.sym(Bd.Book, st, x, i) : G.Right(Bd.Book, Bd.Book.get(_, h), h, g => Obj(x, g), y => {y == x : Bd.Book})
-  get.of(x, h)
+def get.right(+x: Bd.Book, +st: Bd.Book, +h: Nt.Home, -p: Maybe<&2, Nt.Home>, -qs: List<&2, H.Item>, i: {st == x : Bd.Book}) -> G.Right(Bd.Book, Bd.Book.get(st, h), h, p, qs, g => Obj(x, g), y => q => {y == x : Bd.Book}):
+  %Equal.sym(Bd.Book, st, x, i) : G.Right(Bd.Book, Bd.Book.get(_, h), h, p, qs, g => Obj(x, g), y => q => {y == x : Bd.Book})
+  get.of(x, h, p, qs)
 
 def known.if(m: Maybe<&2, Bk.Def>, -kn: Bd.Known, -s: Nt.Side, -o: Ob.Obj, e: {Sp.Def.obj(kn, s, m) == Some{o} : Maybe<&2, Ob.Obj>}) -> H.True(Maybe.is_some(&2, Bk.Def, m)):
   match m:
@@ -79,8 +80,8 @@ def known.of(x: Bd.Book, h: Nt.Home, -o: Ob.Obj, e: {Obj(x, h) == Some{o} : Mayb
           Empty.absurd(H.True(Bp.Home.is_known(Nt.Home.rt{}, Bd.Book.defs(Bd.Book{ds, kn}))), {(%e : {\{None: Unit; \{Some: f0 => Empty; \{}}} : Maybe<&2, Ob.Obj> -> Type}(_); Unit{}) : Empty})
 
 # FACT: what the walk of the book b from the homes ss gives (walk_ok.bend)
-def book.walk(+b: Bd.Book, +ss: List<&2, Nt.Home>) -> O.Walked(Bd.Book, Bd.Program.walk(~Bd.Book, ~Bd.Book.get, Bd.Book.defs(b), ss, b), ss, g => Obj(b, g), y => {y == b : Bd.Book}):
-  O.walk.ok(~Bd.Book, ~Bd.Book, ~Bd.Book.get, ~(x => st => {st == x : Bd.Book}), ~(x => h => Obj(x, h)), ~(x => Bd.Book.defs(x)), ~(+x => +st => +h => i => get.right(x, st, h, i)), ~(+x => +h => +o => e => known.of(x, h, o, e)), b, ss, b, {==})
+def book.walk(+b: Bd.Book, +ss: List<&2, Nt.Home>) -> O.Walked(Bd.Book, Bd.Program.walk(~Bd.Book, ~Bd.Book.get, Bd.Book.defs(b), ss, b), ss, g => Obj(b, g), y => q => {y == b : Bd.Book}):
+  O.walk.ok(~Bd.Book, ~Bd.Book, ~Bd.Book.get, ~(x => st => q => {st == x : Bd.Book}), ~(x => h => Obj(x, h)), ~(x => Bd.Book.defs(x)), ~(+x => +st => +h => +p => +qs => i => get.right(x, st, h, p, qs, i)), ~(+x => +h => +o => e => known.of(x, h, o, e)), b, ss, b, {==})
 
 # Parts
 # -----
@@ -164,7 +165,7 @@ def parts.made(+rt: Ob.Obj, +ps: List<&2, Nu.Part>) -> {Made(rt, Nu.Parts.edits(
   linked.eq(Made(rt, Nu.Parts.edits(ps)), Nu.Parts.linked(rt, ps), ({==}, ({==}, ({==}, ({==}, {==})))))
 
 # FACT: the walk links the program of its items
-def linked.same(w: Bd.Walk<Bd.Book>, +rt: Ob.Obj, +qs: List<&2, H.Item>, -ss: List<&2, Nt.Home>, -obj: Nt.Home -> Maybe<&2, Ob.Obj>, -I: Bd.Book -> Data, h: O.Ended(Bd.Book, w, ss, obj, I, qs)) -> {Bd.Walk.linked(w, rt) == Nu.Parts.linked(rt, Items.parts(qs, Nil{})) : Lk.Linked}:
+def linked.same(w: Bd.Walk<Bd.Book>, +rt: Ob.Obj, +qs: List<&2, H.Item>, -ss: List<&2, Nt.Home>, -obj: Nt.Home -> Maybe<&2, Ob.Obj>, -I: Bd.Book -> List<&2, H.Item> -> Data, h: O.Ended(Bd.Book, w, ss, obj, I, qs)) -> {Bd.Walk.linked(w, rt) == Nu.Parts.linked(rt, Items.parts(qs, Nil{})) : Lk.Linked}:
   match w:
     case Bd.Walk{+ns, +hs, +k, +ts, +st}:
       (e1, (_, (e3, (_, (io, _))))) = h

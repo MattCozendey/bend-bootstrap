@@ -6,9 +6,7 @@
 import Base
 import ../../../Shared/shared.bend as Sd
 import ../../../Book/impl.bend as Bk
-import ../../Names/proof.bend as Np
 import ../../Native/impl.bend as Nt
-import ../../Emit/impl.bend as Em
 import ../../shared/wasm/kit.bend as K
 import ../../shared/wasm/half.bend as H
 import ../../shared/wasm/num.bend as N

@@ -69,8 +69,17 @@ law weight:
   for +d: Bk.Def
   {Pl.Weight.is_light(Pl.Def.weight(sg, ns, d), Pl.Def.nodes(d)) == True{} : Bool}
 
-# LAW: the functions that start a program, with a main of any kind
+# LAW: the three objects of a def have at most one function for two nodes of the def in the
+# data form of its book, and at most one label for four
+law few:
+  for +sg: Nm.Trie<Nv.Sig>
+  for +ns: Nm.Trie<Fc.Info>
+  for +d: Bk.Def
+  {Pl.Weight.is_few(Pl.Def.weight(sg, ns, d), Pl.Def.nodes(d)) == True{} : Bool}
+
+# LAW: the functions that start a program, with a main of any kind, are no more than those of
+# 8 nodes
 law start:
   for +sg: Nm.Trie<Nv.Sig>
   for +ns: Nm.Trie<Fc.Info>
-  {Pl.Weight.is_light(Pl.Obj.weight(Ob.Obj.of(Sl.Blocks.funs(Fa.Start.flat(Rt.Rt.start(), ns, Nv.Book.start(sg, Pg.Program.name.main()))))), 8n) == True{} : Bool}
+  {Pl.Start.is_light(Ob.Obj.of(Sl.Blocks.funs(Fa.Start.flat(Rt.Rt.start(), ns, Nv.Book.start(sg, Pg.Program.name.main()))))) == True{} : Bool}

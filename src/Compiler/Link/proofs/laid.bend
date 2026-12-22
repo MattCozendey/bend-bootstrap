@@ -15,7 +15,6 @@ import ../numbers.bend as Nb
 import ./nums.bend as Nu
 import ./object.bend as Oj
 import ./slots.bend as Sl
-import ./fits.bend as Fi
 import ./homes.bend as Hm
 import ./homes_find.bend as Fd
 

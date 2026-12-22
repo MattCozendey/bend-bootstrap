@@ -5,7 +5,6 @@
 # subtraction and one comparison of 64 bits (Range).
 
 import Base
-import ../../Emit/impl.bend as Em
 import ../../shared/wasm/kit.bend as K
 import ../../shared/wasm/half.bend as H
 import ../../shared/wasm/num.bend as N
@@ -16,7 +15,6 @@ import ../../shared/wasm/valid.bend as V
 import ../../shared/wasm/frag.bend as Fg
 import ./table.bend as Tb
 import ./nums.bend as Nu
-import ./rel.bend as Re
 
 def Range(+k: U32, +c: U32, m: U32) -> Bool:
   Fg.Lt(H.minus(0, 0, U32.is_ge(k, c)), U32.sub(k, c), 0, m)

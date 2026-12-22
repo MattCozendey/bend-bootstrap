@@ -13,7 +13,6 @@ import ../../Native/impl.bend as Nt
 import ../../Emit/impl.bend as Em
 import ../../shared/wasm/kit.bend as K
 import ../../shared/wasm/half.bend as H
-import ../../shared/wasm/numop.bend as Q
 import ../../shared/wasm/fixed.bend as Fx
 import ../../shared/wasm/code.bend as C
 import ../../shared/wasm/frag.bend as Fg
@@ -26,15 +25,11 @@ import ./kinds.bend as Kd
 import ./equal.bend as Eq
 import ./compare.bend as Cm
 import ./rels.bend as Rl
-import ./special.bend as Sp
 import ./ctors.bend as Ct
 import ./finds.bend as Fi
 import ./place.bend as Pc
 import ./short.bend as Sh
 import ./seen.bend as Se
-import ./sim_test.bend as St
-import ./sim_ctor.bend as Sc
-import ./uses.bend as Us
 
 # Whole words
 # -----------

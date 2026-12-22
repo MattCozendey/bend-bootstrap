@@ -9,6 +9,7 @@ import Base
 import ../../Native/impl.bend as Nt
 import ../../Emit/impl.bend as Em
 import ../../Object/impl.bend as Ob
+import ../../Runtime/impl.bend as Rt
 import ../../Module/impl.bend as Md
 import ../../Module/proof.bend as Mp
 import ../../shared/bytes.bend as By
@@ -34,6 +35,9 @@ import ./homes_find.bend as Fd
 import ./laid.bend as La
 import ./laid_good.bend as Lg
 import ./laid_bytes.bend as Lb
+import ./labels.bend as Lx
+import ./world_of.bend as Wo
+import ./source.bend as So
 
 def Bs() -> Data:
   List<&2, Word(8n)>
@@ -195,3 +199,96 @@ def bytes(+rs: Funs(), +ss: Funs(), +ps: List<&2, Nt.Part>, +rt: Ob.Obj, +qs: Li
   %Equal.sym(Bs(), Nb.Slots.types(nb), It.Nums.bytes(F.Fns.types(fs), Nil{}), Lb.types(nb, hs, rt, qs, l, a)) : {Md.Module.bytes(1n+k, j, _, x, 1n+x, z, Nb.Slots.code(nb, rt, qs, l, sn)) == m : Bs()}
   %Equal.sym(Bs(), Nb.Slots.code(nb, rt, qs, l, sn), F.Fns.bytes(fs, sn), Lb.code(nb, hs, rt, qs, l, sn, a)) : {Md.Module.bytes(1n+k, j, It.Nums.bytes(F.Fns.types(fs), Nil{}), x, 1n+x, z, _) == m : Bs()}
   Mp.bytes(k, fs, x, 1n+x, ns, j, z, Equal.sym(Nat, List.length(&2, F.Fn, fs), j, Equal.trans(Nat, List.length(&2, F.Fn, fs), List.length(&2, Sl.Slot, ts), j, Fn.fns.len(ts, n), La.of.len(nb, hs))), Lb.size(nb, hs, rt, qs, l, a))
+
+# The module of a source
+# ----------------------
+
+def module.if(b: Bool, +l: Lk.Linked, +w: List<&2, Word(8n)>, e: {Lk.Linked.fits(l) == b : Bool}, h: {Lk.Linked.module.if(b, l) == Some{w} : Maybe<&2, List<&2, Word(8n)>>}) ->
+  K.P2({Lk.Linked.fits(l) == True{} : Bool}, {Lk.Linked.bytes(l) == w : List<&2, Word(8n)>}):
+  match b:
+    case True{}:
+      (e, K.some.inj(List<&2, Word(8n)>, Lk.Linked.bytes(l), w, h))
+    case False{}:
+      K.none.some(List<&2, Word(8n)>, K.P2({Lk.Linked.fits(l) == True{} : Bool}, {Lk.Linked.bytes(l) == w : List<&2, Word(8n)>}), w, h)
+
+# a linked program with a module fits
+def module.fits(+l: Lk.Linked, +w: List<&2, Word(8n)>, h: {Lk.Linked.module(l) == Some{w} : Maybe<&2, List<&2, Word(8n)>>}) -> K.P2({Lk.Linked.fits(l) == True{} : Bool}, {Lk.Linked.bytes(l) == w : List<&2, Word(8n)>}):
+  module.if(Lk.Linked.fits(l), l, w, {==}, h)
+
+# the largest type is that of run or more
+def top.one(+rs: Funs(), +ss: Funs(), +ps: List<&2, Nt.Part>, +rt: Ob.Obj, +qs: List<&2, Nb.Part>, +l: Lk.Linked, +nb: La.Ns(), +g: La.Given(Fd.All(rs, ss, ps), Nu.Nums{rt, qs, l}, nb), +a: Lb.All(nb, Fd.All(rs, ss, ps), rt, qs, l)) ->
+  {Nat.is_le(1n, U32.to_nat(Nb.Slots.top(nb, 0))) == True{} : Bool}:
+  Lb.type.le(nb, Nat.add(List.length(&2, Nt.Fun, Gs(rs, ss)), 1n), 0, Sl.Slot.run{}, Fd.All(rs, ss, ps), rt, qs, l, a, Lg.export(rs, ss, ps, Nu.Nums{rt, qs, l}, nb, g, 1n, Sl.Slot.run{}, {==}))
+
+# with any names for the parts of a linked program
+def of.all(+rs: Funs(), +ss: Funs(), +ps: List<&2, Nt.Part>, +rt: Ob.Obj, +qs: List<&2, Nb.Part>, +l: Lk.Linked, +nb: La.Ns(), +dp: List<&2, Nat>, +w: List<&2, Word(8n)>, +g: La.Given(Fd.All(rs, ss, ps), Nu.Nums{rt, qs, l}, nb),
+  +o: {Nt.Parts.are_named(Lg.Parts(Gs(rs, ss), ps)) == True{} : Bool}, +v: {Nt.Fun.all_valid(All(rs, ss, ps), All(rs, ss, ps), dp) == True{} : Bool}, +a: Lb.All(nb, Fd.All(rs, ss, ps), rt, qs, l), m: Small(nb, l),
+  +er: {rt == Hm.Obj(Hm.Funs(Gs(rs, ss), Hm.Exports())) : Ob.Obj}, +ew: {w == Nb.Slots.module(nb, rt, qs, l) : List<&2, Word(8n)>}, +lb: Wo.Labs(All(rs, ss, ps), Nu.Nums{rt, qs, l}), +ef: {All(rs, ss, ps) == So.Funs(Ls.Source{rs, ss, ps}) : Funs()}) -> So.Of(Ls.Source{rs, ss, ps}, w):
+  +t = U32.to_nat(Nb.Slots.top(nb, 0))
+  +k = Nat.sub(t, 1n)
+  +et = {K.le.sub(1n, t, top.one(rs, ss, ps, rt, qs, l, nb, g, a)) : {1n+k == t : Nat}}
+  (Mod(rs, ss, ps, rt, qs, l, nb, k),
+    ((%ef : Sl.Good(Mod(rs, ss, ps, rt, qs, l, nb, k), _); good(rs, ss, ps, rt, qs, l, nb, k, dp, g, o, v, a, et, m)),
+     ((%ef : Wo.Labs(_, Nu.Nums{rt, qs, l}); lb),
+      Equal.trans(List<&2, Word(8n)>, w, Nb.Slots.module(nb, rt, qs, l), M.Mod.bytes(Sl.Linked.mod(Mod(rs, ss, ps, rt, qs, l, nb, k))), ew, bytes(rs, ss, ps, rt, qs, l, nb, k, er, a, et)))))
+
+# rt, qs and nb are those of the source and of l
+def of.linked(+rs: Funs(), +ss: Funs(), +ps: List<&2, Nt.Part>, +dp: List<&2, Nat>, +w: List<&2, Word(8n)>, +l: Lk.Linked, +el: {l == Nb.Parts.linked(Lk.Runtime.with(Ob.Obj.of(rs), ss), Ls.Parts.objs(ps)) : Lk.Linked},
+  +o: {Nt.Parts.are_named(Lg.Parts(Gs(rs, ss), ps)) == True{} : Bool}, +v: {Nt.Fun.all_valid(All(rs, ss, ps), All(rs, ss, ps), dp) == True{} : Bool}, q: K.P2({Lk.Linked.fits(l) == True{} : Bool}, {Lk.Linked.bytes(l) == w : List<&2, Word(8n)>})) ->
+  So.Of(Ls.Source{rs, ss, ps}, w):
+  (+fits, +ew) = q
+  +rt = Lk.Runtime.with(Ob.Obj.of(rs), ss)
+  +qs = Ls.Parts.objs(ps)
+  +nb = Nb.Linked.slots(l)
+  +hs = Fd.All(rs, ss, ps)
+  +new = Fd.new(ps, Gs(rs, ss), rt, o)
+  +eh = Fd.objs(rs, ss, ps)
+  +g = {(eh, ({==}, (el, (new, fits)))) : La.Given(hs, Nu.Nums{rt, qs, l}, nb)}
+  of.all(rs, ss, ps, rt, qs, l, nb, dp, w, g, o, v, Lb.all(nb, hs, rt, qs, l, eh, known(rt, qs, l, nb, el, {==}, new, fits)), small(rt, qs, l, nb, el, {==}, new, fits), Hm.obj.rt(rs, ss),
+    Equal.trans(List<&2, Word(8n)>, w, Lk.Linked.bytes(l), Nb.Slots.module(nb, rt, qs, l), Equal.sym(List<&2, Word(8n)>, Lk.Linked.bytes(l), w, ew), module(rt, qs, l, nb, el, {==}, new, fits)), Lx.labels(rs, ss, ps, l, new), {==})
+
+# Bend does not unfold two linked programs when their fields are compared one by one
+def Same(c: Lk.Linked, d: Lk.Linked) -> Data:
+  match c d:
+    case Lk.Linked{+a1, +a2, +a3, +a4, +a5} Lk.Linked{+b1, +b2, +b3, +b4, +b5}:
+      K.P2({a1 == b1 : Ob.Obj}, K.P2({a2 == b2 : Lk.Homes<Lk.Member>}, K.P2({a3 == b3 : Lk.Labels}, K.P2({a4 == b4 : Nat}, {a5 == b5 : Lk.Pages}))))
+
+def same.eq(c: Lk.Linked, d: Lk.Linked, h: Same(c, d)) -> {c == d : Lk.Linked}:
+  match c d:
+    case Lk.Linked{+a1, +a2, +a3, +a4, +a5} Lk.Linked{+b1, +b2, +b3, +b4, +b5}:
+      (e1, h1) = h
+      (e2, h2) = h1
+      (e3, h3) = h2
+      (e4, e5) = h3
+      %e1 : {Lk.Linked{a1, a2, a3, a4, a5} == Lk.Linked{_, b2, b3, b4, b5} : Lk.Linked}
+      %e2 : {Lk.Linked{a1, a2, a3, a4, a5} == Lk.Linked{a1, _, b3, b4, b5} : Lk.Linked}
+      %e3 : {Lk.Linked{a1, a2, a3, a4, a5} == Lk.Linked{a1, a2, _, b4, b5} : Lk.Linked}
+      %e4 : {Lk.Linked{a1, a2, a3, a4, a5} == Lk.Linked{a1, a2, a3, _, b5} : Lk.Linked}
+      %e5 : {Lk.Linked{a1, a2, a3, a4, a5} == Lk.Linked{a1, a2, a3, a4, _} : Lk.Linked}
+      {==}
+
+def source.linked(+rs: Funs(), +ss: Funs(), +ps: List<&2, Nt.Part>) -> {Ls.Source.linked(Ls.Source{rs, ss, ps}) == Nb.Parts.linked(Lk.Runtime.with(Ob.Obj.of(rs), ss), Ls.Parts.objs(ps)) : Lk.Linked}:
+  same.eq(Ls.Source.linked(Ls.Source{rs, ss, ps}), Nb.Parts.linked(Lk.Runtime.with(Ob.Obj.of(rs), ss), Ls.Parts.objs(ps)), ({==}, ({==}, ({==}, ({==}, {==})))))
+
+def source.module(+c: Ls.Source) -> {Lk.Linked.module(Ls.Source.linked(c)) == Ls.Source.module(c) : Maybe<&2, List<&2, Word(8n)>>}:
+  {==}
+
+def named(+rs: Funs(), +ss: Funs(), +ps: List<&2, Nt.Part>, +dp: List<&2, Nat>, h: {Nt.Program.is_valid(Ls.Source.program(Ls.Source{rs, ss, ps}), dp) == True{} : Bool}) -> {Nt.Parts.are_named(Lg.Parts(Gs(rs, ss), ps)) == True{} : Bool}:
+  +fs = All(rs, ss, ps)
+  +b1 = Nt.Parts.are_named(Lg.Parts(Gs(rs, ss), ps))
+  +b2 = Nt.Fun.is_in(fs, Nt.Fn.rt{Rt.Rt.alloc()}, 1n)
+  +b3 = Nt.Fun.is_in(fs, Nt.Fn.rt{Rt.Rt.run()}, 2n)
+  +b4 = Nt.Fun.all_valid(fs, fs, dp)
+  +h1 = {h : {(b1 && b2 && b3 && b4) == True{} : Bool}}
+  K.and.l(b1, b2, K.and.l(b1 && b2, b3, K.and.l(b1 && b2 && b3, b4, h1)))
+
+def of.source(c: Ls.Source, +dp: List<&2, Nat>, +w: List<&2, Word(8n)>, +valid: {Nt.Program.is_valid(Ls.Source.program(c), dp) == True{} : Bool}, made: {Lk.Linked.module(Ls.Source.linked(c)) == Some{w} : Maybe<&2, List<&2, Word(8n)>>}) -> So.Of(c, w):
+  match c:
+    case Ls.Source{+rs, +ss, +ps}:
+      of.linked(rs, ss, ps, dp, w, Ls.Source.linked(Ls.Source{rs, ss, ps}), source.linked(rs, ss, ps), named(rs, ss, ps, dp, valid),
+        K.p2.fst({Nt.Fun.all_valid(All(rs, ss, ps), All(rs, ss, ps), dp) == True{} : Bool}, K.P2({Nt.Fun.is_in(All(rs, ss, ps), Nt.Fn.rt{Rt.Rt.alloc()}, 1n) == True{} : Bool}, {Nt.Fun.is_in(All(rs, ss, ps), Nt.Fn.rt{Rt.Rt.run()}, 2n) == True{} : Bool}), So.valid(Ls.Source{rs, ss, ps}, dp, valid)),
+        module.fits(Ls.Source.linked(Ls.Source{rs, ss, ps}), w, made))
+
+# FACT: what the laws of ../spec.bend need of the linker
+def of(+c: Ls.Source, +ds: List<&2, Nat>, +w: List<&2, Word(8n)>, +valid: {Nt.Program.is_valid(Ls.Source.program(c), ds) == True{} : Bool}, +made: {Ls.Source.module(c) == Some{w} : Maybe<&2, List<&2, Word(8n)>>}) -> So.Of(c, w):
+  of.source(c, ds, w, valid, (%Equal.sym(Maybe<&2, List<&2, Word(8n)>>, Lk.Linked.module(Ls.Source.linked(c)), Ls.Source.module(c), source.module(c)) : {_ == Some{w} : Maybe<&2, List<&2, Word(8n)>>}; made))

@@ -11,12 +11,9 @@ import ../../Names/proof.bend as Np
 import ../../Native/impl.bend as Nt
 import ../../Emit/impl.bend as Em
 import ../../shared/wasm/kit.bend as K
-import ../../shared/wasm/word.bend as W
 import ../../shared/wasm/half.bend as H
 import ../../shared/wasm/num.bend as N
 import ../../shared/wasm/numop.bend as Q
-import ../../shared/wasm/sums.bend as U
-import ../../shared/wasm/fixed.bend as Fx
 import ../../shared/wasm/memw.bend as Mw
 import ../../shared/wasm/code.bend as C
 import ../../shared/wasm/frag.bend as Fg

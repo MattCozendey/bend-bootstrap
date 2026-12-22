@@ -2,7 +2,7 @@
 # =======================================
 #
 # For any get that gives the objects obj(x, h) of the homes h, whatever its state is, as long
-# as I(x, state) holds. x is what all of it depends on. A home with an object is a side of a
+# as I(x, state, items) holds. x is what all of it depends on. A home with an object is a side of a
 # def of dom(x). These are templates, since a fact on a function can be used once only.
 
 import Base
@@ -21,13 +21,15 @@ import ./walk_step.bend as S
 # One home
 # --------
 
-# get gave the object of h
-def Right(-T: Data, g: Bd.Got<T>, -h: Nt.Home, -obj: Nt.Home -> Maybe<&2, Ob.Obj>, -I: T -> Data) -> Data:
-  match g:
-    case Bd.Got{Some{Bd.Out{ob, _, _}}, st}:
-      K.P2({obj(h) == Some{ob} : Maybe<&2, Ob.Obj>}, I(st))
-    case Bd.Got{None{}, st}:
-      K.P2({obj(h) == None{} : Maybe<&2, Ob.Obj>}, I(st))
+# get gave the object of h, which was wanted for p, after the items qs
+def Right(-T: Data, g: Bd.Got<T>, h: Nt.Home, -p: Maybe<&2, Nt.Home>, -qs: List<&2, H.Item>, -obj: Nt.Home -> Maybe<&2, Ob.Obj>, -I: T -> List<&2, H.Item> -> Data) -> Data:
+  match g h:
+    case Bd.Got{Some{Bd.Out{ob, _, _}}, st} Nt.Home.def{+s, +k}:
+      K.P2({obj(Nt.Home.def{s, k}) == Some{ob} : Maybe<&2, Ob.Obj>}, I(st, Con{H.Item{s, k, Bd.Seen{ob, List.length(&2, H.Item, qs), p}}, qs}))
+    case Bd.Got{Some{Bd.Out{ob, _, _}}, _} Nt.Home.rt{}:
+      {obj(Nt.Home.rt{}) == Some{ob} : Maybe<&2, Ob.Obj>}
+    case Bd.Got{None{}, st} g0:
+      K.P2({obj(g0) == None{} : Maybe<&2, Ob.Obj>}, I(st, qs))
 
 # an item is found by its home
 def item.found(+s: Nt.Side, +k: List<&2, Word(8n)>, -v: Bd.Seen, -qs: List<&2, H.Item>) -> {H.Items.find(Con{H.Item{s, k, v}, qs}, Nt.Home.def{s, k}) == Some{v} : Maybe<&2, Bd.Seen>}:
@@ -61,8 +63,8 @@ def Inv.old(+h: Nt.Home, -p: Maybe<&2, Nt.Home>, +js: List<&2, Bd.Want>, +ns: Li
   (io, ((n, wj), (wn, (cs, cl)))) = v
   (io, (wj, (wn, (S.covers.step(ss, h, p, js, ns, Nil{}, None{}, Nil{}, qs, obj, d, cs), S.closed.step(qs, h, p, js, ns, Nil{}, None{}, Nil{}, qs, obj, d, cl)))))
 
-def got.ok(~T: Data, g: Bd.Got<T>, h: Nt.Home, +p: Maybe<&2, Nt.Home>, +js: List<&2, Bd.Want>, +ns: List<&2, Bd.Want>, +qs: List<&2, H.Item>, +ss: List<&2, Nt.Home>, -obj: Nt.Home -> Maybe<&2, Ob.Obj>, -I: T -> Data, -n0: List<&2, Bd.Want>, +m: Nat, -ds: Nm.Trie<Bk.Def>,
-  r: Right(T, g, h, obj, I), f: {H.Items.find(qs, h) == None{} : Maybe<&2, Bd.Seen>}, kn: @+o: Ob.Obj -> @e: {obj(h) == Some{o} : Maybe<&2, Ob.Obj>} -> H.True(Bp.Home.is_known(h, ds)), v: S.Inv(Con{Bd.Want{h, p}, js}, ns, qs, ss, obj), mv: S.Moved(n0, m, ns, qs)) ->
+def got.ok(~T: Data, g: Bd.Got<T>, h: Nt.Home, +p: Maybe<&2, Nt.Home>, +js: List<&2, Bd.Want>, +ns: List<&2, Bd.Want>, +qs: List<&2, H.Item>, +ss: List<&2, Nt.Home>, -obj: Nt.Home -> Maybe<&2, Ob.Obj>, -I: T -> List<&2, H.Item> -> Data, -n0: List<&2, Bd.Want>, +m: Nat, -ds: Nm.Trie<Bk.Def>,
+  r: Right(T, g, h, p, qs, obj, I), f: {H.Items.find(qs, h) == None{} : Maybe<&2, Bd.Seen>}, kn: @+o: Ob.Obj -> @e: {obj(h) == Some{o} : Maybe<&2, Ob.Obj>} -> H.True(Bp.Home.is_known(h, ds)), v: S.Inv(Con{Bd.Want{h, p}, js}, ns, qs, ss, obj), mv: S.Moved(n0, m, ns, qs)) ->
   S.At(T, Bd.Walk.got(~T, g, h, p, ns, H.Items.table(qs), List.length(&2, H.Item, qs), H.Items.homes(qs)), js, ss, obj, I, n0, m):
   match g h:
     case Bd.Got{Some{Bd.Out{+o, +lg, +ks}}, +st} Nt.Home.def{+s, +k}:
@@ -70,8 +72,7 @@ def got.ok(~T: Data, g: Bd.Got<T>, h: Nt.Home, +p: Maybe<&2, Nt.Home>, +js: List
       (Con{H.Item{s, k, Bd.Seen{o, List.length(&2, H.Item, qs), p}}, qs}, ({==}, ({==}, ({==}, (i, (Inv.new(s, k, o, p, js, ns, qs, ss, obj, e, f, v),
         S.moved.more(n0, m, ns, Bd.Homes.wants(Ob.Obj.homes(o, Nil{}), Some{Nt.Home.def{s, k}}, ns), H.Item{s, k, Bd.Seen{o, List.length(&2, H.Item, qs), p}}, qs, mv)))))))
     case Bd.Got{Some{Bd.Out{+o, +lg, +ks}}, +st} Nt.Home.rt{}:
-      (e, i) = r
-      K.ff(S.At(T, Bd.Walk.got(~T, Bd.Got{Some{Bd.Out{o, lg, ks}}, st}, Nt.Home.rt{}, p, ns, H.Items.table(qs), List.length(&2, H.Item, qs), H.Items.homes(qs)), js, ss, obj, I, n0, m), kn(o, e))
+      K.ff(S.At(T, Bd.Walk.got(~T, Bd.Got{Some{Bd.Out{o, lg, ks}}, st}, Nt.Home.rt{}, p, ns, H.Items.table(qs), List.length(&2, H.Item, qs), H.Items.homes(qs)), js, ss, obj, I, n0, m), kn(o, r))
     case Bd.Got{None{}, +st} +h0:
       (e, i) = r
       (qs, ({==}, ({==}, ({==}, (i, (Inv.old(h0, p, js, ns, qs, ss, obj, none.done(h0, qs, obj(h0), e), v), mv))))))
@@ -83,31 +84,31 @@ def none.of(m: Maybe<&2, Bd.Seen>, e: {Maybe.is_some(&2, Bd.Seen, m) == False{} 
     case None{}:
       {==}
 
-def if.ok(~X: Data, ~T: Data, ~get: T -> Nt.Home -> Bd.Got<T>, ~I: X -> T -> Data, ~obj: X -> Nt.Home -> Maybe<&2, Ob.Obj>, ~dom: X -> Nm.Trie<Bk.Def>, ~ok: @+x: X -> @+st: T -> @+h: Nt.Home -> @i: I(x, st) -> Right(T, get(st, h), h, g => obj(x, g), s => I(x, s)),
+def if.ok(~X: Data, ~T: Data, ~get: T -> Nt.Home -> Bd.Got<T>, ~I: X -> T -> List<&2, H.Item> -> Data, ~obj: X -> Nt.Home -> Maybe<&2, Ob.Obj>, ~dom: X -> Nm.Trie<Bk.Def>, ~ok: @+x: X -> @+st: T -> @+h: Nt.Home -> @+p: Maybe<&2, Nt.Home> -> @+qs: List<&2, H.Item> -> @i: I(x, st, qs) -> Right(T, get(st, h), h, p, qs, g => obj(x, g), s => q => I(x, s, q)),
   ~kn: @+x: X -> @+h: Nt.Home -> @+o: Ob.Obj -> @e: {obj(x, h) == Some{o} : Maybe<&2, Ob.Obj>} -> H.True(Bp.Home.is_known(h, dom(x))),
-  has: Bool, +x: X, +h: Nt.Home, +p: Maybe<&2, Nt.Home>, +js: List<&2, Bd.Want>, +ns: List<&2, Bd.Want>, +qs: List<&2, H.Item>, +ss: List<&2, Nt.Home>, +st: T, -n0: List<&2, Bd.Want>, +m: Nat, +eq: {Bd.Homes.has(Bd.Seen, h, H.Items.table(qs)) == has : Bool}, i: I(x, st),
+  has: Bool, +x: X, +h: Nt.Home, +p: Maybe<&2, Nt.Home>, +js: List<&2, Bd.Want>, +ns: List<&2, Bd.Want>, +qs: List<&2, H.Item>, +ss: List<&2, Nt.Home>, +st: T, -n0: List<&2, Bd.Want>, +m: Nat, +eq: {Bd.Homes.has(Bd.Seen, h, H.Items.table(qs)) == has : Bool}, i: I(x, st, qs),
   v: S.Inv(Con{Bd.Want{h, p}, js}, ns, qs, ss, g => obj(x, g)), mv: S.Moved(n0, m, ns, qs)) ->
-  S.At(T, Bd.Walk.if(~T, ~get, has, h, p, ns, H.Items.table(qs), List.length(&2, H.Item, qs), H.Items.homes(qs), st), js, ss, g => obj(x, g), s => I(x, s), n0, m):
+  S.At(T, Bd.Walk.if(~T, ~get, has, h, p, ns, H.Items.table(qs), List.length(&2, H.Item, qs), H.Items.homes(qs), st), js, ss, g => obj(x, g), s => q => I(x, s, q), n0, m):
   match has:
     case True{}:
       (qs, ({==}, ({==}, ({==}, (i, (Inv.old(h, p, js, ns, qs, ss, g => obj(x, g), H.or.l(Maybe.is_some(&2, Bd.Seen, H.Items.find(qs, h)), Bool.not(Maybe.is_some(&2, Ob.Obj, obj(x, h))), (%H.table.find(qs, h) : H.True(Maybe.is_some(&2, Bd.Seen, _)); eq)), v), mv))))))
     case False{}:
-      got.ok(~T, get(st, h), h, p, js, ns, qs, ss, g => obj(x, g), s => I(x, s), n0, m, dom(x), ok(x, st, h, i), none.of(H.Items.find(qs, h), (%H.table.find(qs, h) : {Maybe.is_some(&2, Bd.Seen, _) == False{} : Bool}; eq)), o => e => kn(x, h, o, e), v, mv)
+      got.ok(~T, get(st, h), h, p, js, ns, qs, ss, g => obj(x, g), s => q => I(x, s, q), n0, m, dom(x), ok(x, st, h, p, qs, i), none.of(H.Items.find(qs, h), (%H.table.find(qs, h) : {Maybe.is_some(&2, Bd.Seen, _) == False{} : Bool}; eq)), o => e => kn(x, h, o, e), v, mv)
 
 # One round
 # ---------
 
-def round.ok(~X: Data, ~T: Data, ~get: T -> Nt.Home -> Bd.Got<T>, ~I: X -> T -> Data, ~obj: X -> Nt.Home -> Maybe<&2, Ob.Obj>, ~dom: X -> Nm.Trie<Bk.Def>, ~ok: @+x: X -> @+st: T -> @+h: Nt.Home -> @i: I(x, st) -> Right(T, get(st, h), h, g => obj(x, g), s => I(x, s)),
+def round.ok(~X: Data, ~T: Data, ~get: T -> Nt.Home -> Bd.Got<T>, ~I: X -> T -> List<&2, H.Item> -> Data, ~obj: X -> Nt.Home -> Maybe<&2, Ob.Obj>, ~dom: X -> Nm.Trie<Bk.Def>, ~ok: @+x: X -> @+st: T -> @+h: Nt.Home -> @+p: Maybe<&2, Nt.Home> -> @+qs: List<&2, H.Item> -> @i: I(x, st, qs) -> Right(T, get(st, h), h, p, qs, g => obj(x, g), s => q => I(x, s, q)),
   ~kn: @+x: X -> @+h: Nt.Home -> @+o: Ob.Obj -> @e: {obj(x, h) == Some{o} : Maybe<&2, Ob.Obj>} -> H.True(Bp.Home.is_known(h, dom(x))),
-  js: List<&2, Bd.Want>, w: Bd.Walk<T>, +x: X, +ss: List<&2, Nt.Home>, -n0: List<&2, Bd.Want>, +m: Nat, h: S.At(T, w, js, ss, g => obj(x, g), s => I(x, s), n0, m)) -> S.At(T, Bd.Walk.round(~T, ~get, js, w), Nil{}, ss, g => obj(x, g), s => I(x, s), n0, m):
+  js: List<&2, Bd.Want>, w: Bd.Walk<T>, +x: X, +ss: List<&2, Nt.Home>, -n0: List<&2, Bd.Want>, +m: Nat, h: S.At(T, w, js, ss, g => obj(x, g), s => q => I(x, s, q), n0, m)) -> S.At(T, Bd.Walk.round(~T, ~get, js, w), Nil{}, ss, g => obj(x, g), s => q => I(x, s, q), n0, m):
   match js w:
     case Nil{} +w0:
       h
     case Con{Bd.Want{+g, +p}, +rest} Bd.Walk{+ns, +hs, +k, +ts, +st}:
       (+qs, (e1, (e2, (e3, (i, (v, mv)))))) = h
-      %Equal.sym(Lk.Homes<Bd.Seen>, hs, H.Items.table(qs), e1) : S.At(T, Bd.Walk.round(~T, ~get, Con{Bd.Want{g, p}, rest}, Bd.Walk{ns, _, k, ts, st}), Nil{}, ss, a => obj(x, a), s => I(x, s), n0, m)
-      %Equal.sym(Nat, k, List.length(&2, H.Item, qs), e2) : S.At(T, Bd.Walk.round(~T, ~get, Con{Bd.Want{g, p}, rest}, Bd.Walk{ns, H.Items.table(qs), _, ts, st}), Nil{}, ss, a => obj(x, a), s => I(x, s), n0, m)
-      %Equal.sym(List<&2, Nt.Home>, ts, H.Items.homes(qs), e3) : S.At(T, Bd.Walk.round(~T, ~get, Con{Bd.Want{g, p}, rest}, Bd.Walk{ns, H.Items.table(qs), List.length(&2, H.Item, qs), _, st}), Nil{}, ss, a => obj(x, a), s => I(x, s), n0, m)
+      %Equal.sym(Lk.Homes<Bd.Seen>, hs, H.Items.table(qs), e1) : S.At(T, Bd.Walk.round(~T, ~get, Con{Bd.Want{g, p}, rest}, Bd.Walk{ns, _, k, ts, st}), Nil{}, ss, a => obj(x, a), s => q => I(x, s, q), n0, m)
+      %Equal.sym(Nat, k, List.length(&2, H.Item, qs), e2) : S.At(T, Bd.Walk.round(~T, ~get, Con{Bd.Want{g, p}, rest}, Bd.Walk{ns, H.Items.table(qs), _, ts, st}), Nil{}, ss, a => obj(x, a), s => q => I(x, s, q), n0, m)
+      %Equal.sym(List<&2, Nt.Home>, ts, H.Items.homes(qs), e3) : S.At(T, Bd.Walk.round(~T, ~get, Con{Bd.Want{g, p}, rest}, Bd.Walk{ns, H.Items.table(qs), List.length(&2, H.Item, qs), _, st}), Nil{}, ss, a => obj(x, a), s => q => I(x, s, q), n0, m)
       round.ok(~X, ~T, ~get, ~I, ~obj, ~dom, ~ok, ~kn, rest, Bd.Walk.if(~T, ~get, Bd.Homes.has(Bd.Seen, g, H.Items.table(qs)), g, p, ns, H.Items.table(qs), List.length(&2, H.Item, qs), H.Items.homes(qs), st), x, ss, n0, m,
         if.ok(~X, ~T, ~get, ~I, ~obj, ~dom, ~ok, ~kn, Bd.Homes.has(Bd.Seen, g, H.Items.table(qs)), x, g, p, rest, ns, qs, ss, st, n0, m, {==}, i, v, mv))
 
@@ -136,10 +137,10 @@ def Inv.swap(+ns: List<&2, Bd.Want>, +qs: List<&2, H.Item>, +ss: List<&2, Nt.Hom
   (io, (wn, (Unit{}, (covers.swap(ss, ns, qs, obj, cs), closed.swap(qs, ns, qs, obj, cl)))))
 
 # the walk is between two rounds
-def Between(-T: Data, w: Bd.Walk<T>, -ss: List<&2, Nt.Home>, -obj: Nt.Home -> Maybe<&2, Ob.Obj>, -I: T -> Data, -qs: List<&2, H.Item>) -> Data:
+def Between(-T: Data, w: Bd.Walk<T>, -ss: List<&2, Nt.Home>, -obj: Nt.Home -> Maybe<&2, Ob.Obj>, -I: T -> List<&2, H.Item> -> Data, -qs: List<&2, H.Item>) -> Data:
   match w:
     case Bd.Walk{ns, hs, k, ts, st}:
-      H.P5({hs == H.Items.table(qs) : Lk.Homes<Bd.Seen>}, {k == List.length(&2, H.Item, qs) : Nat}, {ts == H.Items.homes(qs) : List<&2, Nt.Home>}, I(st), S.Inv(Nil{}, ns, qs, ss, obj))
+      H.P5({hs == H.Items.table(qs) : Lk.Homes<Bd.Seen>}, {k == List.length(&2, H.Item, qs) : Nat}, {ts == H.Items.homes(qs) : List<&2, Nt.Home>}, I(st, qs), S.Inv(Nil{}, ns, qs, ss, obj))
 
 # no home is wanted
 def Walk.is_done(-T: Data, w: Bd.Walk<T>) -> Bool:
@@ -150,7 +151,7 @@ def Walk.is_done(-T: Data, w: Bd.Walk<T>) -> Bool:
       False{}
 
 # after n rounds more no home is wanted, or n items came
-def Went(-T: Data, w: Bd.Walk<T>, -n: Nat, -ss: List<&2, Nt.Home>, -obj: Nt.Home -> Maybe<&2, Ob.Obj>, -I: T -> Data) -> Data:
+def Went(-T: Data, w: Bd.Walk<T>, -n: Nat, -ss: List<&2, Nt.Home>, -obj: Nt.Home -> Maybe<&2, Ob.Obj>, -I: T -> List<&2, H.Item> -> Data) -> Data:
   Sigma<&2, &2, List<&2, H.Item>, qs => K.P2(Between(T, w, ss, obj, I, qs), H.Alt(H.True(Walk.is_done(T, w)), H.True(Nat.is_le(n, List.length(&2, H.Item, qs)))))>
 
 def go.done(~T: Data, ~get: T -> Nt.Home -> Bd.Got<T>, n: Nat, -hs: Lk.Homes<Bd.Seen>, -k: Nat, -ts: List<&2, Nt.Home>, -st: T) -> {Bd.Walk{Nil{}, hs, k, ts, st} == Bd.Walk.go(~T, ~get, n, Bd.Walk{Nil{}, hs, k, ts, st}) : Bd.Walk<T>}:
@@ -203,7 +204,7 @@ def moved.on(b: Bool, -m: Nat, -y: Bd.Want, -ns: List<&2, Bd.Want>, -qs: List<&2
       h
 
 # after a round: the walk is done, or it goes on with one item more
-def next.ok(~T: Data, ~get: T -> Nt.Home -> Bd.Got<T>, n: Nat, w: Bd.Walk<T>, +ss: List<&2, Nt.Home>, -obj: Nt.Home -> Maybe<&2, Ob.Obj>, -I: T -> Data, +m: Nat, +a: Nat, l: H.True(Nat.is_le(a, m)), h: S.At(T, w, Nil{}, ss, obj, I, Nil{}, m),
+def next.ok(~T: Data, ~get: T -> Nt.Home -> Bd.Got<T>, n: Nat, w: Bd.Walk<T>, +ss: List<&2, Nt.Home>, -obj: Nt.Home -> Maybe<&2, Ob.Obj>, -I: T -> List<&2, H.Item> -> Data, +m: Nat, +a: Nat, l: H.True(Nat.is_le(a, m)), h: S.At(T, w, Nil{}, ss, obj, I, Nil{}, m),
   go: @+qs: List<&2, H.Item> -> @b: Between(T, w, ss, obj, I, qs) -> @l: H.True(Nat.is_le(1n+a, List.length(&2, H.Item, qs))) -> Went(T, Bd.Walk.go(~T, ~get, n, w), Nat.add(n, 1n+a), ss, obj, I)) -> Went(T, Bd.Walk.go(~T, ~get, n, w), Nat.add(n, 1n+a), ss, obj, I):
   match w:
     case Bd.Walk{Nil{}, +hs, +k, +ts, +st}:
@@ -215,9 +216,9 @@ def next.ok(~T: Data, ~get: T -> Nt.Home -> Bd.Got<T>, n: Nat, w: Bd.Walk<T>, +s
       go(qs, (e1, (e2, (e3, (i, v)))), le.trans(1n+a, 1n+m, List.length(&2, H.Item, qs), l, lt.le(m, List.length(&2, H.Item, qs), moved.on(b, m, y, ns, qs, mv))))
 
 # n rounds, after a items
-def go.ok(~X: Data, ~T: Data, ~get: T -> Nt.Home -> Bd.Got<T>, ~I: X -> T -> Data, ~obj: X -> Nt.Home -> Maybe<&2, Ob.Obj>, ~dom: X -> Nm.Trie<Bk.Def>, ~ok: @+x: X -> @+st: T -> @+h: Nt.Home -> @i: I(x, st) -> Right(T, get(st, h), h, g => obj(x, g), s => I(x, s)),
+def go.ok(~X: Data, ~T: Data, ~get: T -> Nt.Home -> Bd.Got<T>, ~I: X -> T -> List<&2, H.Item> -> Data, ~obj: X -> Nt.Home -> Maybe<&2, Ob.Obj>, ~dom: X -> Nm.Trie<Bk.Def>, ~ok: @+x: X -> @+st: T -> @+h: Nt.Home -> @+p: Maybe<&2, Nt.Home> -> @+qs: List<&2, H.Item> -> @i: I(x, st, qs) -> Right(T, get(st, h), h, p, qs, g => obj(x, g), s => q => I(x, s, q)),
   ~kn: @+x: X -> @+h: Nt.Home -> @+o: Ob.Obj -> @e: {obj(x, h) == Some{o} : Maybe<&2, Ob.Obj>} -> H.True(Bp.Home.is_known(h, dom(x))),
-  n: Nat, w: Bd.Walk<T>, +x: X, +ss: List<&2, Nt.Home>, +qs: List<&2, H.Item>, b: Between(T, w, ss, g => obj(x, g), s => I(x, s), qs), +a: Nat, l: H.True(Nat.is_le(a, List.length(&2, H.Item, qs)))) -> Went(T, Bd.Walk.go(~T, ~get, n, w), Nat.add(n, a), ss, g => obj(x, g), s => I(x, s)):
+  n: Nat, w: Bd.Walk<T>, +x: X, +ss: List<&2, Nt.Home>, +qs: List<&2, H.Item>, b: Between(T, w, ss, g => obj(x, g), s => q => I(x, s, q), qs), +a: Nat, l: H.True(Nat.is_le(a, List.length(&2, H.Item, qs)))) -> Went(T, Bd.Walk.go(~T, ~get, n, w), Nat.add(n, a), ss, g => obj(x, g), s => q => I(x, s, q)):
   match n w:
     case 0n +w0:
       (qs, (b, (False{}, l)))
@@ -226,7 +227,7 @@ def go.ok(~X: Data, ~T: Data, ~get: T -> Nt.Home -> Bd.Got<T>, ~I: X -> T -> Dat
     case 1n+(+m) Bd.Walk{Con{+y, +ns}, +hs, +k, +ts, +st}:
       (e1, (e2, (e3, (i, v)))) = b
       +w1 = Bd.Walk.round(~T, ~get, Con{y, ns}, Bd.Walk{Nil{}, hs, k, ts, st})
-      %Nk.add_succ(m, a) : Went(T, Bd.Walk.go(~T, ~get, m, w1), _, ss, g => obj(x, g), s => I(x, s))
-      next.ok(~T, ~get, m, w1, ss, g => obj(x, g), s => I(x, s), List.length(&2, H.Item, qs), a, l,
+      %Nk.add_succ(m, a) : Went(T, Bd.Walk.go(~T, ~get, m, w1), _, ss, g => obj(x, g), s => q => I(x, s, q))
+      next.ok(~T, ~get, m, w1, ss, g => obj(x, g), s => q => I(x, s, q), List.length(&2, H.Item, qs), a, l,
         round.ok(~X, ~T, ~get, ~I, ~obj, ~dom, ~ok, ~kn, Con{y, ns}, Bd.Walk{Nil{}, hs, k, ts, st}, x, ss, Nil{}, List.length(&2, H.Item, qs), (qs, (e1, (e2, (e3, (i, (Inv.swap(Con{y, ns}, qs, ss, g => obj(x, g), v), (True{}, ({==}, {==}))))))))),
         qs2 => b2 => l2 => go.ok(~X, ~T, ~get, ~I, ~obj, ~dom, ~ok, ~kn, m, w1, x, ss, qs2, b2, 1n+a, l2))

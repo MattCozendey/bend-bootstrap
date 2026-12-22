@@ -272,11 +272,11 @@ def covers.new(gs: List<&2, Nt.Home>, +hs: List<&2, Nt.Home>, +q: Maybe<&2, Nt.H
 def Moved(-n0: List<&2, Bd.Want>, -m: Nat, -ns: List<&2, Bd.Want>, -qs: List<&2, H.Item>) -> Data:
   H.Alt(K.P2({ns == n0 : List<&2, Bd.Want>}, {List.length(&2, H.Item, qs) == m : Nat}), H.True(Nat.is_lt(m, List.length(&2, H.Item, qs))))
 
-# the walk w, with the wants js of this round. I: what is known of its state
-def At(-S: Data, w: Bd.Walk<S>, -js: List<&2, Bd.Want>, -ss: List<&2, Nt.Home>, -obj: Nt.Home -> Maybe<&2, Ob.Obj>, -I: S -> Data, -n0: List<&2, Bd.Want>, -m: Nat) -> Data:
+# the walk w, with the wants js of this round. I: what is known of its state and the items
+def At(-S: Data, w: Bd.Walk<S>, -js: List<&2, Bd.Want>, -ss: List<&2, Nt.Home>, -obj: Nt.Home -> Maybe<&2, Ob.Obj>, -I: S -> List<&2, H.Item> -> Data, -n0: List<&2, Bd.Want>, -m: Nat) -> Data:
   match w:
     case Bd.Walk{ns, hs, k, ts, st}:
-      Sigma<&2, &2, List<&2, H.Item>, qs => K.P2({hs == H.Items.table(qs) : Lk.Homes<Bd.Seen>}, H.P5({k == List.length(&2, H.Item, qs) : Nat}, {ts == H.Items.homes(qs) : List<&2, Nt.Home>}, I(st), Inv(js, ns, qs, ss, obj), Moved(n0, m, ns, qs)))>
+      Sigma<&2, &2, List<&2, H.Item>, qs => K.P2({hs == H.Items.table(qs) : Lk.Homes<Bd.Seen>}, H.P5({k == List.length(&2, H.Item, qs) : Nat}, {ts == H.Items.homes(qs) : List<&2, Nt.Home>}, I(st, qs), Inv(js, ns, qs, ss, obj), Moved(n0, m, ns, qs)))>
 
 def lt.succ(m: Nat) -> H.True(Nat.is_lt(m, 1n+m)):
   match m:

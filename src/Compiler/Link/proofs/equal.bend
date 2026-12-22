@@ -9,12 +9,8 @@ import ../../../Book/impl.bend as Bk
 import ../../Native/impl.bend as Nt
 import ../../Emit/impl.bend as Em
 import ../../shared/wasm/kit.bend as K
-import ../../shared/wasm/half.bend as H
-import ../../shared/wasm/num.bend as N
 import ../../shared/wasm/numop.bend as Q
 import ../../shared/wasm/fixed.bend as Fx
-import ../../shared/wasm/limits.bend as Lm
-import ../../shared/wasm/frag.bend as Fg
 import ./table.bend as Tb
 import ./nums.bend as Nu
 import ./tag.bend as Tg
