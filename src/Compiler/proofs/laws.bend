@@ -9,6 +9,7 @@ import ../../Book/impl.bend as Bk
 import ../../Program/impl.bend as Pg
 import ../../Session/impl.bend as Sn
 import ../../Session/spec.bend as Sp
+import ../../Session/proof.bend as Pf
 import ../../Wasm/impl.bend as Wa
 import ../Naive/proofs/kit.bend as K
 import ../Naive/proofs/lin.bend as Li
@@ -30,6 +31,7 @@ import ./arith.bend as Ar
 import ./core.bend as Co
 import ./modules.bend as Mo
 import ./build.bend as Bu
+import ./batch.bend as Ba
 import ./huge.bend as Hu
 
 # Books of a compile
@@ -228,3 +230,21 @@ def enough_memory(+n: Nat) -> Sp.Session.EnoughMemory(p => Bd.Bytes.build(n, p))
 
 def in_subset(+n: Nat) -> Sp.Session.InSubset(p => Bd.Bytes.build(n, p)):
   +f => +p => +i => +rs => +eng => inside(n, p, f, i, rs, eng)
+
+# The laws of a run, with no answers
+# ----------------------------------
+
+def run.right(+n: Nat, +f: Nat, +p: Mo.Bytes(), +i: Mo.Bytes(), +eng: Wa.Wasm.Engine, +o: Mo.Bytes(), e: {Wa.Wasm.run(f, Bd.Bytes.build(n, p), i, eng) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome}) ->
+  &k: Nat -> {Pg.Program.gives(p, i, k) == Some{o} : Maybe<&2, List<&2, Word(8n)>>}:
+  Ba.right(Bd.Bytes.build(n, p), Bk.Book.read(p), right(n, p), f, i, eng, o, e)
+
+def run.fine(+n: Nat, +p: Mo.Bytes(), +i: Mo.Bytes(), +k: Nat, +o: Mo.Bytes(), +m: Word(64n), e: {Pg.Program.gives(p, i, k) == Some{o} : Maybe<&2, List<&2, Word(8n)>>}) ->
+  &f: Nat -> @+gs: List<&2, Bool> -> @+a: Bool -> @+cs: List<&2, Nat> -> @+x: List<&2, Bool> -> Ba.Outcomes(Wa.Wasm.run(f, Bd.Bytes.build(n, p), i, Wa.Wasm.Engine{m, gs, a, cs, x}), o):
+  Ba.fine(Bd.Bytes.build(n, p), Bk.Book.read(p), fine(n, p), i, k, o, m, e)
+
+def run.holds(+n: Nat, +p: Mo.Bytes(), +i: Mo.Bytes(), +k: Nat, +o: Mo.Bytes(), +m: Word(64n), e: {Pg.Program.gives(p, i, k) == Some{o} : Maybe<&2, List<&2, Word(8n)>>}, big: {Nat.is_le(Pg.Program.need(p, i, k), Pg.Program.memory(m)) == True{} : Bool}) ->
+  &f: Nat -> @+cs: List<&2, Nat> -> @deep: {Wa.Wasm.holds(cs, Pg.Program.frames()) == True{} : Bool} -> @+x: List<&2, Bool> -> {Wa.Wasm.run(f, Bd.Bytes.build(n, p), i, Wa.Wasm.Engine{m, Nil{}, True{}, cs, x}) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome}:
+  Ba.holds(Bd.Bytes.build(n, p), Bk.Book.read(p), holds(n, p), i, k, o, m, e, Pf.SPr.session_largest_eq_program_largest.of(Bk.Book.read(p), i, k), big)
+
+def run.inside(+n: Nat, +f: Nat, +p: Mo.Bytes(), +i: Mo.Bytes(), +eng: Wa.Wasm.Engine) -> {Wa.Wasm.run(f, Bd.Bytes.build(n, p), i, eng) != Wa.Wasm.Outcome.unsupported{} : Wa.Wasm.Outcome}:
+  Ba.inside(Bd.Bytes.build(n, p), inside(n, p), f, i, eng)
