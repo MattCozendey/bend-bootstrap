@@ -82,6 +82,39 @@ def room.after(+a: Nat, h: Ss.Here, k: Ss.Here, after: Ss.Here.after(a, h, k), +
       (_, (_, (+c, (e, l)))) = after
       room.at(r, s, a, b, c, e, l, room)
 
+def space.up(a: Nat, +b: Nat, +h: Ss.Here, space: Ss.Here.space(h, Nat.add(a, 1n+b))) -> Ss.Here.room(h, Nat.add(a, 1n+b)):
+  match a:
+    case 0n:
+      space
+    case 1n+_:
+      space
+
+def space.after(b: Nat, +a: Nat, +h: Ss.Here, k: Ss.Here, after: Ss.Here.after(a, h, k), space: Ss.Here.space(h, Nat.add(a, b))) -> Ss.Here.space(k, b):
+  match b:
+    case 0n:
+      Unit{}
+    case 1n+(+p):
+      room.after(a, h, k, after, 1n+p, space.up(a, p, h, space))
+
+# a cell has words
+def shape.some(t: Nt.Cell, ws: List<&2, Nt.Wd>, +shape: Hp.Cell.shape(t, ws)) -> Ss.T(Nat.is_lt(0n, List.length(&2, Nt.Wd, ws))):
+  match t ws:
+    case +t0 Con{_, _}:
+      {==}
+    case Nt.Cell.ctor{_, _} Nil{}:
+      (_, (low, _)) = shape
+      low
+    case Nt.Cell.pair{_} Nil{}:
+      K.zero.succ(Ss.T(False{}), 1n, shape)
+    case Nt.Cell.con{} Nil{}:
+      K.zero.succ(Ss.T(False{}), 1n, shape)
+    case Nt.Cell.fun{} Nil{}:
+      Empty.absurd(Ss.T(False{}), shape)
+    case Nt.Cell.exp{} Nil{}:
+      Empty.absurd(Ss.T(False{}), shape)
+    case Nt.Cell.frame{} Nil{}:
+      Empty.absurd(Ss.T(False{}), shape)
+
 # Loads
 # -----
 

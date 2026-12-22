@@ -132,11 +132,10 @@ def pops.right(fs: List<&2, Fl.Frame>, +p: Fs.Prog, +x: R.Cx, has: S.Has(p, R.Cx
   h: N.Pops(fs, x, n, q, v)) -> S.Step.right(Fl.State.step(Fs.Prog.blocks(p), Fl.State{Fl.Code.ret{a}, env, fs}), p, x, n, q):
   match fs:
     case Con{Fl.Frame{+f, +vs}, +rest}:
-      (_, g) = h
       +bk = S.Env.names(R.Cx.env(x))
       +ps = S.Prog.parts(p)
       step.mk(Fs.Prog.blocks(p), Fl.State{Fl.Code.ret{a}, env, Con{Fl.Frame{f, vs}, rest}}, Fl.Step.ret(Fs.Prog.blocks(p), v, Con{Fl.Frame{f, vs}, rest}), p, x, n, q, {==}, e,
-        enters.right(p, x, has, f, Fl.Way.frame{}, Fl.Val.con{v, vs}, rest, n, q, K.and.l(H.Fn.in(f, bk, ps), H.Val.in(vs, bk, ps), K.and.l(Bool.and(H.Fn.in(f, bk, ps), H.Val.in(vs, bk, ps)), H.Frames.in(rest, bk, ps), hf)), g))
+        enters.right(p, x, has, f, Fl.Way.frame{}, Fl.Val.con{v, vs}, rest, n, q, K.and.l(H.Fn.in(f, bk, ps), H.Val.in(vs, bk, ps), K.and.l(Bool.and(H.Fn.in(f, bk, ps), H.Val.in(vs, bk, ps)), H.Frames.in(rest, bk, ps), hf)), h))
     case Nil{}:
       Empty.absurd(S.Step.right(Fl.State.step(Fs.Prog.blocks(p), Fl.State{Fl.Code.ret{a}, env, Nil{}}), p, x, n, q), h)
 
@@ -273,6 +272,8 @@ def ends(e: Fl.State, +p: Fs.Prog, +x: R.Cx, has: S.Has(p, R.Cx.env(x)), real: N
           stuck.end(p, x, Fl.State{Fl.Code.open{a, d}, env, fs}, n, q, {==}, r)
         case Fl.Code.split{+b, +a, +d}:
           stuck.end(p, x, Fl.State{Fl.Code.split{b, a, d}, env, fs}, n, q, {==}, r)
+        case Fl.Code.pair{+b, +a, +d}:
+          stuck.end(p, x, Fl.State{Fl.Code.pair{b, a, d}, env, fs}, n, q, {==}, r)
         case Fl.Code.unpair{+a, +d}:
           stuck.end(p, x, Fl.State{Fl.Code.unpair{a, d}, env, fs}, n, q, {==}, r)
         case Fl.Code.data{+a, +d}:

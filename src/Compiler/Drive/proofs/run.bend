@@ -189,12 +189,11 @@ def Rets(-x: R.Cx, -n: Nat, -v: Fl.Val, -fs: List<&2, Fl.Frame>) -> Data:
   Sigma<&2, &2, Cd.Val, u => Sigma<&2, &2, List<&2, Cd.Frame>, kf => Sigma<&2, &2, Bool, g =>
     R.P4(R.Is(D.Val.den(R.Cx.env(x), v), u), R.True(D.Val.fits(D.Fit.sort(g), u)), Below(R.Cx.env(x), g, fs, kf), Gets(x, n, Cd.Step.ret(u, kf), 4n, R.Hands(u, kf)))>>>
 
-# K does something else, but the block of the first frame, one of the optimizer's own,
-# starts right with v
+# K does something else, but the block of the first frame starts right with v
 def Pops(fs: List<&2, Fl.Frame>, -x: R.Cx, -n: Nat, -q: Nat, -v: Fl.Val) -> Data:
   match fs:
-    case Con{Fl.Frame{+g, vs}, rest}:
-      R.P2({D.Fn.gets(R.Cx.env(x), g) == D.Fit.terms{} : D.Fit}, Enters(g, Fl.Way.frame{}, x, n, q, Fl.Val.con{v, vs}, rest))
+    case Con{Fl.Frame{g, vs}, rest}:
+      Enters(g, Fl.Way.frame{}, x, n, q, Fl.Val.con{v, vs}, rest)
     case Nil{}:
       Empty
 

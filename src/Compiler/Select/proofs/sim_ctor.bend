@@ -91,6 +91,28 @@ def box.use(+x: Ss.Fix, +p: Nat, +k0: List<&2, Word(8n)>, +vs: Fl.Val, +d: Fl.Co
     case Tuple{+w, Tuple{+i, Tuple{g, Tuple{live, Tuple{after, holds}}}}}:
       box.end(x, p, k0, vs, d, room, env, k, m, ls, h, e, fs, at, o, ex, ey, er, es, ws, t, exps, good, ih, w, i, g, live, after, holds)
 
+def takes.one(s: Nt.Special) -> Ss.T(Nat.is_lt(0n, Ss.Box.takes(s))):
+  match s:
+    case Nt.Special.zero{}:
+      {==}
+    case Nt.Special.succ{}:
+      {==}
+    case Nt.Special.wnil{}:
+      {==}
+    case Nt.Special.wcon{}:
+      {==}
+    case Nt.Special.u32{}:
+      {==}
+    case Nt.Special.none{}:
+      {==}
+
+def takes.of(+n: Nat, +k1: Nat, e: {n == k1 : Nat}, h: Ss.T(Nat.is_lt(0n, k1))) -> Ss.T(Nat.is_lt(0n, n)):
+  %Equal.sym(Nat, n, k1, e) : Ss.T(Nat.is_lt(0n, _))
+  h
+
+def takes.some(+s: Nt.Special, +n: Nat, count: {n == Ss.Box.takes(s) : Nat}) -> Ss.T(Nat.is_lt(0n, n)):
+  takes.of(n, Ss.Box.takes(s), count, takes.one(s))
+
 def box.go(n: Nat, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +k0: List<&2, Word(8n)>, +vs: Fl.Val, +d: Fl.Code, +room: Nat, +env: Sl.Env, +k: Nt.Exp, +m: Nat, +ls: List<&2, Nt.Wd>, +h: Ss.Here, +e: Fl.Val, +fs: List<&2, Fl.Frame>, +at: Sp.At(x, Sp.Pt{env, k, m, ls, h, e, fs}, Nat.add(Fl.Val.length(vs), room)), +o: Nt.Test, +ex: Nt.Exp, +ey: Nt.Exp, +er: Nt.Exp, +es: List<&2, Nt.Exp>, +ws: List<&2, Nt.Wd>, +t: {Nt.State.test(Ss.Here.state(h), o, ex, ey, ls) == Some{False{}} : Maybe<&2, Bool>}, exps: {Nt.State.exps(Ss.Here.state(h), es, ls) == Some{ws} : Maybe<&2, List<&2, Nt.Wd>>},
   +all: Ss.Here.all(h, Re.Val.tree(vs, True{}), ws), +boxed: Ss.T(Ss.Box.is(Nt.Special.of(k0))), +count: {Fl.Val.length(vs) == Ss.Box.takes(Nt.Special.of(k0)) : Nat}, +terms: Ss.T(Re.Val.is_good(vs, Re.Place.fields{})), good: Ss.T(Re.Val.is_good(Fl.Val.ctor{k0, vs}, Re.Place.value{})), ih: @+q: Sp.Pt -> Sp.At(x, q, room) -> Sn.Sim(x, n, d, q)) ->
   Ss.Ends(x, Sn.Code.steps(), 1n, n, Fl.Step.next{Fl.State{d, Fl.Val.snoc(e, Fl.Val.ctor{k0, vs}), fs}}, Nt.Ins.run(n, Nt.Ins.fix{o, ex, ey, er, Sl.Rt.box(Nt.Special.of(k0)), es, Sn.Gen.code(Sl.Code.gen(d, Sl.Env.snoc(env, Nt.Exp.loc{m}), k, 1n+m))}, ls, Ss.Here.state(h), Ss.Fix.fs(x))):
@@ -99,7 +121,7 @@ def box.go(n: Nat, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +k0: List<&2, Word(8n)>, +
       Sn.ends.more(x, Sn.Code.steps(), 1n, 0n, Fl.Step.next{Fl.State{d, Fl.Val.snoc(e, Fl.Val.ctor{k0, vs}), fs}}, Nt.Ins.run(0n, Nt.Ins.fix{o, ex, ey, er, Sl.Rt.box(Nt.Special.of(k0)), es, Sn.Gen.code(Sl.Code.gen(d, Sl.Env.snoc(env, Nt.Exp.loc{m}), k, 1n+m))}, ls, Ss.Here.state(h), Ss.Fix.fs(x)),
         Sr.res.fix(Nt.State.test(Ss.Here.state(h), o, ex, ey, ls), False{}, Nt.State.exp(Ss.Here.state(h), er, ls), w => Nt.Ins.run(0n, Sn.Gen.code(Sl.Code.gen(d, Sl.Env.snoc(env, Nt.Exp.loc{m}), k, 1n+m)), Nt.Wds.snoc(ls, w), Ss.Here.state(h), Ss.Fix.fs(x)), u => Nt.Res.more{}, t), {==})
     case 1n+(+p):
-      box.use(x, p, k0, vs, d, room, env, k, m, ls, h, e, fs, at, o, ex, ey, er, es, ws, t, exps, good, ih, Ss.box(x, fine, h, Sa.at.live(x, Nat.add(Fl.Val.length(vs), room), env, k, m, ls, h, e, fs, at), k0, vs, boxed, count, Sa.at.room(x, Fl.Val.length(vs), room, env, k, m, ls, h, e, fs, at), terms, ws, all, p))
+      box.use(x, p, k0, vs, d, room, env, k, m, ls, h, e, fs, at, o, ex, ey, er, es, ws, t, exps, good, ih, Ss.box(x, fine, h, Sa.at.live(x, Nat.add(Fl.Val.length(vs), room), env, k, m, ls, h, e, fs, at), k0, vs, boxed, count, Sa.at.room(x, Fl.Val.length(vs), room, env, k, m, ls, h, e, fs, at, takes.some(Nt.Special.of(k0), Fl.Val.length(vs), count)), terms, ws, all, p))
 
 # Numbers
 # -------
@@ -1096,7 +1118,7 @@ def con.go(n: Nat, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +a: Fl.Atom, +b: Fl.Atom, 
     case 1n+(+p) Tuple{+i, Tuple{+o1, Tuple{+g1, h1}}} Tuple{+j, Tuple{+o2, Tuple{+g2, h2}}}:
       +good = K.and.i(Fl.Val.is_term(u) && Re.Val.is_good(u, Re.Place.value{}), Re.Val.is_good(v, Re.Place.value{}), K.and.i(Fl.Val.is_term(u), Re.Val.is_good(u, Re.Place.value{}), term, o1), o2)
       con.use(x, p, a, b, d, room, env, k, m, ls, h, e, fs, at, u, v, i, j, g1, g2, good, ih,
-        Ss.cons(x, fine, h, Sa.at.live(x, Nat.add(2n, room), env, k, m, ls, h, e, fs, at), Sa.at.room(x, 2n, room, env, k, m, ls, h, e, fs, at), u, v, good, Sv.Val.word(u, i), Sv.Val.word(v, j), h1, h2, p))
+        Ss.cons(x, fine, h, Sa.at.live(x, Nat.add(2n, room), env, k, m, ls, h, e, fs, at), Sa.at.room(x, 2n, room, env, k, m, ls, h, e, fs, at, {==}), u, v, good, Sv.Val.word(u, i), Sv.Val.word(v, j), h1, h2, p))
 
 def con.op(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +n: Nat, +a: Fl.Atom, +b: Fl.Atom, +d: Fl.Code, +room: Nat, +env: Sl.Env, +k: Nt.Exp, +m: Nat, +ls: List<&2, Nt.Wd>, +h: Ss.Here, +e: Fl.Val, +fs: List<&2, Fl.Frame>, +at: Sp.At(x, Sp.Pt{env, k, m, ls, h, e, fs}, Nat.add(2n, room)), +fits: Ss.T(Fl.Op.fits(Fl.Op.con{a, b})), +y: Fl.Val,
   i: So.Both(Fl.Atom.val(e, a), Fl.Atom.val(e, b), x => y => Some{Fl.Val.con{x, y}}, y), +terms: Ss.T(Fl.Op.is_fine(Fl.Op.con{a, b}, e)), ih: @+q: Sp.Pt -> Sp.At(x, q, room) -> Sn.Sim(x, n, d, q)) -> Ss.Ends(x, Sn.Code.steps(), 1n, n, Fl.Step.next{Fl.State{d, Fl.Val.snoc(e, y), fs}}, Nt.Ins.run(n, Nt.Ins.call{Sl.Rt.cons(), [Sl.Atom.exp(env, a), Sl.Atom.exp(env, b)], Sn.Gen.code(Sl.Code.gen(d, Sl.Env.snoc(env, Nt.Exp.loc{m}), k, 1n+m))}, ls, Ss.Here.state(h), Ss.Fix.fs(x))):

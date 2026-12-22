@@ -319,7 +319,7 @@ type Pt is Data:
 def At(+x: Ss.Fix, p: Pt, +a: Nat) -> Data:
   match p:
     case Pt{+env, k, +n, +ls, +h, +e, +fs}:
-      Gc.And(Ss.Here.live(x, h), Gc.And(Ss.Here.room(h, a), Gc.And({List.length(&2, Nt.Wd, ls) == n : Nat}, Gc.And(Se.Env.rel(e, env, 0n, ls, h),
+      Gc.And(Ss.Here.live(x, h), Gc.And(Ss.Here.space(h, a), Gc.And({List.length(&2, Nt.Wd, ls) == n : Nat}, Gc.And(Se.Env.rel(e, env, 0n, ls, h),
         Gc.And(Se.Exp.holds(k, Re.Frames.tree(fs), ls, h), Gc.And(Ss.T(Re.Val.is_good(e, Re.Place.held{})), Ss.T(Re.Frames.are_good(fs))))))))
 
 # one more local, and the heap i
@@ -440,7 +440,7 @@ def good.at(e: Fl.Val, i: Nat, +v: Fl.Val, +h: Ss.T(Re.Val.is_good(e, Re.Place.h
 def at.local(+x: Ss.Fix, +a: Nat, +b: Nat, p: Pt, at: At(x, p, Nat.add(a, b)), +w: Nt.Wd, +i: Ss.Here, live: Ss.Here.live(x, i), +after: Ss.Here.after(a, Pt.h(p), i)) -> At(x, Pt.local(p, w, i), b):
   match p at:
     case Pt{+env, +k, +n, +ls, +h, +e, +fs} Tuple{_, Tuple{room, Tuple{len, Tuple{rel, Tuple{top, Tuple{ge, gf}}}}}}:
-      (live, (Sh.room.after(a, h, i, after, b, room), ((%len : {List.length(&2, Nt.Wd, Nt.Wds.snoc(ls, w)) == 1n+_ : Nat}; Se.length.snoc(ls, w)),
+      (live, (Sh.space.after(b, a, h, i, after, room), ((%len : {List.length(&2, Nt.Wd, Nt.Wds.snoc(ls, w)) == 1n+_ : Nat}; Se.length.snoc(ls, w)),
         (Se.rel.next(e, env, 0n, ls, h, i, a, after, w, rel), (Se.exp.next(k, Re.Frames.tree(fs), ls, h, i, a, after, w, top), (ge, gf))))))
 
 def at.value(+x: Ss.Fix, +a: Nat, p: Pt, at: At(x, p, a), +z: Nt.Exp, +v: Fl.Val, holds: Se.Exp.holds(z, Re.Tree.of(v), Pt.ls(p), Pt.h(p)), good: Ss.T(Re.Val.is_good(v, Re.Place.value{}))) -> At(x, Pt.value(p, z, v), a):

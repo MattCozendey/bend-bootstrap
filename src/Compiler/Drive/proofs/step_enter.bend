@@ -15,6 +15,7 @@ import ./den.bend as D
 import ./rel.bend as R
 import ./tab_spec.bend as T
 import ./tab_kit.bend as K
+import ./tab_nat.bend as W
 import ./tab_tpl.bend as P
 import ./run.bend as N
 import ./run_kit.bend as Rk
@@ -43,6 +44,78 @@ def place.mk(-l: D.Fit, +t: Dr.Tpl, +x: R.Cx, -m: Nat, +env: Fl.Val, +kf: List<&
 def later.mk(-n: Nat, -m: Nat, -q: Nat, -r: Nat, h: R.True(Nat.is_lt(n, m))) -> R.True(N.Later(n, m, q, r)):
   %Equal.sym(Bool, Nat.is_lt(n, m), True{}, h) : R.True(Bool.or(_, Bool.and(Nat.is_eq(n, m), Nat.is_lt(r, q))))
   {==}
+
+# K is at a block after m steps: later than n steps, or at once at the start of a turn, whose
+# rank 8 is above that of each block
+def Soon(-n: Nat, -m: Nat, -q: Nat) -> Data:
+  N.Alt(R.True(Nat.is_lt(n, m)), R.P2({n == m : Nat}, {q == 8n : Nat}))
+
+def way.rank(w: Fl.Way) -> W.Le(N.Way.rank(w), 4n):
+  match w:
+    case Fl.Way.run{}:
+      {==}
+    case Fl.Way.exp{}:
+      {==}
+    case Fl.Way.frame{}:
+      {==}
+    case Fl.Way.fun{_}:
+      {==}
+
+def fn.rank(f: Nt.Fn) -> W.Le(N.Fn.rank(f), 2n):
+  match f:
+    case Nt.Fn.rt{_}:
+      {==}
+    case Nt.Fn.def{Nt.Side.call{}, _, 0n}:
+      {==}
+    case Nt.Fn.def{Nt.Side.call{}, _, 1n+_}:
+      {==}
+    case Nt.Fn.def{Nt.Side.value{}, _, _}:
+      {==}
+    case Nt.Fn.def{Nt.Side.tree{}, _, _}:
+      {==}
+
+def slow.rank(sl: Bool) -> W.Le(N.Slow.rank(sl), 1n):
+  match sl:
+    case True{}:
+      {==}
+    case False{}:
+      {==}
+
+def lt.of(a: Nat, b: Nat, h: W.Le(a, b)) -> R.True(Nat.is_lt(a, 1n+b)):
+  match a b:
+    case 0n _:
+      {==}
+    case 1n+a0 0n:
+      K.ff(R.True(Nat.is_lt(1n+a0, 1n)), h)
+    case 1n+a0 1n+b0:
+      lt.of(a0, b0, h)
+
+def rank.lt(+f: Nt.Fn, t: Dr.Tpl) -> R.True(Nat.is_lt(N.Rank.of(f, t), 8n)):
+  match t:
+    case Dr.Tpl{+w, _, _, +sl}:
+      lt.of(Nat.add(N.Way.rank(w), Nat.add(N.Fn.rank(f), N.Slow.rank(sl))), 7n,
+        W.le.add(N.Way.rank(w), 4n, Nat.add(N.Fn.rank(f), N.Slow.rank(sl)), 3n, way.rank(w), W.le.add(N.Fn.rank(f), 2n, N.Slow.rank(sl), 1n, fn.rank(f), slow.rank(sl))))
+
+def or.r(a: Bool, -b: Bool, h: R.True(b)) -> R.True(Bool.or(a, b)):
+  match a:
+    case True{}:
+      {==}
+    case False{}:
+      h
+
+def soon.if(b: Bool, +n: Nat, -m: Nat, -q: Nat, +f: Nt.Fn, +t: Dr.Tpl, h: R.Data.if(b, R.True(Nat.is_lt(n, m)), R.P2({n == m : Nat}, {q == 8n : Nat}))) -> R.True(N.Later(n, m, q, N.Rank.of(f, t))):
+  match b:
+    case True{}:
+      later.mk(n, m, q, N.Rank.of(f, t), h)
+    case False{}:
+      (e, i) = h
+      %e : R.True(N.Later(n, _, q, N.Rank.of(f, t)))
+      %Equal.sym(Nat, q, 8n, i) : R.True(N.Later(n, n, _, N.Rank.of(f, t)))
+      or.r(Nat.is_lt(n, n), Bool.and(Nat.is_eq(n, n), Nat.is_lt(N.Rank.of(f, t), 8n)), K.and.i(Nat.is_eq(n, n), Nat.is_lt(N.Rank.of(f, t), 8n), P.nat.same(n), rank.lt(f, t)))
+
+def soon.later(+n: Nat, -m: Nat, -q: Nat, +f: Nt.Fn, +t: Dr.Tpl, h: Soon(n, m, q)) -> R.True(N.Later(n, m, q, N.Rank.of(f, t))):
+  (b, k) = h
+  soon.if(b, n, m, q, f, t, k)
 
 # Blocks
 # ------

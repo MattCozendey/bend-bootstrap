@@ -334,16 +334,18 @@ def room.of(r: Gc.Regs, +a: Nat, +c: Nat, room: Gc.Regs.room(r, Nat.add(a, c))) 
       K.le.trans(Nat.add(a, hp), Nat.add(Nat.add(a, c), hp), lim, sum.le(a, c, hp), room)
 
 # room for a words and c more is room for a words
-def at.room(-x: Ss.Fix, +a: Nat, +c: Nat, -env: Sl.Env, -k: Nt.Exp, -m: Nat, -ls: List<&2, Nt.Wd>, h: Ss.Here, -e: Fl.Val, -fs: List<&2, Fl.Frame>, at: Sp.At(x, Sp.Pt{env, k, m, ls, h, e, fs}, Nat.add(a, c))) -> Ss.Here.room(h, a):
-  match h at:
-    case Ss.Here{_, +r, _, _, _} Tuple{_, Tuple{room, _}}:
-      room.of(r, a, c, room)
+def at.room(-x: Ss.Fix, a: Nat, +c: Nat, -env: Sl.Env, -k: Nt.Exp, -m: Nat, -ls: List<&2, Nt.Wd>, h: Ss.Here, -e: Fl.Val, -fs: List<&2, Fl.Frame>, at: Sp.At(x, Sp.Pt{env, k, m, ls, h, e, fs}, Nat.add(a, c)), some: Ss.T(Nat.is_lt(0n, a))) -> Ss.Here.room(h, a):
+  match a h at:
+    case 1n+(+p) Ss.Here{_, +r, _, _, _} Tuple{_, Tuple{room, _}}:
+      room.of(r, 1n+p, c, room)
+    case 0n +h0 _:
+      K.ff(Ss.Here.room(h0, 0n), some)
 
 def split.given(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +n: Nat, +c: Bool, +b: Fl.Atom, +d: Fl.Code, +room: Nat, +env: Sl.Env, +k: Nt.Exp, +m: Nat, +ls: List<&2, Nt.Wd>, +h: Ss.Here, +e: Fl.Val, +fs: List<&2, Fl.Frame>, +at: Sp.At(x, Sp.Pt{env, k, m, ls, h, e, fs}, Nat.add(Fl.Split.room(), room)), +v: Fl.Val, +a: Nat, term: Ss.T(Fl.Val.is_term(v)), given: St.Given(Sp.Pt{env, k, m, ls, h, e, fs}, b, v, a), ih: @+q: Sp.Pt -> Sp.At(x, q, room) -> Sn.Sim(x, n, d, q)) ->
   Ss.Ends(x, Sn.Code.steps(), 1n, n, Fl.Step.split(c, Fl.Val.two(v), d, e, fs), Nt.Ins.run(n, Sl.Ins.pair(Sl.Atom.exp(env, b), Nt.Ins.if{Sl.Test.first(c), Nt.Exp.loc{m}, Sl.Exp.any(), Sn.Gen.code(Sl.Code.gen(d, Sl.Env.with(Sl.Exp.loads(2n, m, 0n), env), k, 1n+m)), Sl.Ins.stuck()}), ls, Ss.Here.state(h), Ss.Fix.fs(x))):
   match given:
     case Tuple{good, Tuple{g, holds}}:
-      pair.all(v, n, x, fine, Nt.Ins.if{Sl.Test.first(c), Nt.Exp.loc{m}, Sl.Exp.any(), Sn.Gen.code(Sl.Code.gen(d, Sl.Env.with(Sl.Exp.loads(2n, m, 0n), env), k, 1n+m)), Sl.Ins.stuck()}, t => Fl.Step.split(c, t, d, e, fs), {==}, ls, h, at.live(x, Nat.add(Fl.Split.room(), room), env, k, m, ls, h, e, fs, at), at.room(x, Fl.Split.room(), room, env, k, m, ls, h, e, fs, at), Sl.Atom.exp(env, b), a, term, good, g, holds,
+      pair.all(v, n, x, fine, Nt.Ins.if{Sl.Test.first(c), Nt.Exp.loc{m}, Sl.Exp.any(), Sn.Gen.code(Sl.Code.gen(d, Sl.Env.with(Sl.Exp.loads(2n, m, 0n), env), k, 1n+m)), Sl.Ins.stuck()}, t => Fl.Step.split(c, t, d, e, fs), {==}, ls, h, at.live(x, Nat.add(Fl.Split.room(), room), env, k, m, ls, h, e, fs, at), at.room(x, Fl.Split.room(), room, env, k, m, ls, h, e, fs, at, {==}), Sl.Atom.exp(env, b), a, term, good, g, holds,
         split.cont(x, n, c, d, room, env, k, m, ls, h, e, fs, at, ih))
 
 def sim.split(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +n: Nat, +c: Bool, +b: Fl.Atom, +d: Fl.Code, +room: Nat, p: Sp.Pt, +at: Sp.At(x, p, Nat.add(Fl.Split.room(), room)), +fits: Ss.T(Fl.Atom.fits(b)), ih: @+q: Sp.Pt -> Sp.At(x, q, room) -> Sn.Sim(x, n, d, q)) -> Sn.Sim(x, n, Fl.Code.split{c, b, d}, p):
@@ -429,7 +431,7 @@ def unpair.given(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +n: Nat, +b: Fl.Atom, +d: Fl
   Ss.Ends(x, Sn.Code.steps(), 1n, n, Fl.Step.unpair(Fl.Val.two(v), d, e, fs), Nt.Ins.run(n, Sl.Ins.pair(Sl.Atom.exp(env, b), Nt.Ins.let{Sl.Exp.flag(Nt.Exp.loc{m}), Sn.Gen.code(Sl.Code.gen(d, Sl.Env.with(Con{Nt.Exp.loc{1n+m}, Sl.Exp.loads(2n, m, 0n)}, env), k, 2n+m))}), ls, Ss.Here.state(h), Ss.Fix.fs(x))):
   match given:
     case Tuple{good, Tuple{g, holds}}:
-      pair.all(v, n, x, fine, Nt.Ins.let{Sl.Exp.flag(Nt.Exp.loc{m}), Sn.Gen.code(Sl.Code.gen(d, Sl.Env.with(Con{Nt.Exp.loc{1n+m}, Sl.Exp.loads(2n, m, 0n)}, env), k, 2n+m))}, t => Fl.Step.unpair(t, d, e, fs), {==}, ls, h, at.live(x, Nat.add(Fl.Split.room(), room), env, k, m, ls, h, e, fs, at), at.room(x, Fl.Split.room(), room, env, k, m, ls, h, e, fs, at), Sl.Atom.exp(env, b), a, term, good, g, holds,
+      pair.all(v, n, x, fine, Nt.Ins.let{Sl.Exp.flag(Nt.Exp.loc{m}), Sn.Gen.code(Sl.Code.gen(d, Sl.Env.with(Con{Nt.Exp.loc{1n+m}, Sl.Exp.loads(2n, m, 0n)}, env), k, 2n+m))}, t => Fl.Step.unpair(t, d, e, fs), {==}, ls, h, at.live(x, Nat.add(Fl.Split.room(), room), env, k, m, ls, h, e, fs, at), at.room(x, Fl.Split.room(), room, env, k, m, ls, h, e, fs, at, {==}), Sl.Atom.exp(env, b), a, term, good, g, holds,
         unpair.cont(x, n, d, room, env, k, m, ls, h, e, fs, at, ih))
 
 def sim.unpair(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +n: Nat, +b: Fl.Atom, +d: Fl.Code, +room: Nat, p: Sp.Pt, +at: Sp.At(x, p, Nat.add(Fl.Split.room(), room)), +fits: Ss.T(Fl.Atom.fits(b)), ih: @+q: Sp.Pt -> Sp.At(x, q, room) -> Sn.Sim(x, n, d, q)) -> Sn.Sim(x, n, Fl.Code.unpair{b, d}, p):
@@ -618,7 +620,7 @@ def norm.other(n: Nat, +v: Fl.Val, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +d: Fl.Cod
       Sc.fix.zero(x, 1n, Fl.Step.bind(Fl.Val.norm(v), d, e, fs), Nt.Test.is_ctor{}, ea, Sl.Rt.norm(), Sn.Gen.code(Sl.Code.gen(d, Sl.Env.snoc(env, Nt.Exp.loc{m}), k, 1n+m)), ls, h, Ss.Fix.fs(x), Sv.Val.word(v, a), g, no.ctor(v, a, term, o1))
     case 1n+(+p):
       norm.res(Fl.Val.norm(v), x, p, d, room, env, k, m, ls, h, e, fs, at, ea, Sv.Val.word(v, a), g, no.ctor(v, a, term, o1), Sg.norm.good(v, good), +c => +y => norm.some(v, c, y),
-        Ss.norm(x, fine, h, at.live(x, Nat.add(Fl.Norm.room(), room), env, k, m, ls, h, e, fs, at), at.room(x, Fl.Norm.room(), room, env, k, m, ls, h, e, fs, at), v, term, good, o2, Sv.Val.word(v, a), holds, p), ih)
+        Ss.norm(x, fine, h, at.live(x, Nat.add(Fl.Norm.room(), room), env, k, m, ls, h, e, fs, at), at.room(x, Fl.Norm.room(), room, env, k, m, ls, h, e, fs, at, {==}), v, term, good, o2, Sv.Val.word(v, a), holds, p), ih)
 
 def norm.all(v: Fl.Val, +n: Nat, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +d: Fl.Code, +room: Nat, +env: Sl.Env, +k: Nt.Exp, +m: Nat, +ls: List<&2, Nt.Wd>, +h: Ss.Here, +e: Fl.Val, +fs: List<&2, Fl.Frame>, +at: Sp.At(x, Sp.Pt{env, k, m, ls, h, e, fs}, Nat.add(Fl.Norm.room(), room)), +ea: Nt.Exp, +a: Nat, +term: Ss.T(Fl.Val.is_term(v)), +good: Ss.T(Re.Val.is_good(v, Re.Place.value{})),
   +g: {Nt.State.exp(Ss.Here.state(h), ea, ls) == Some{Sv.Val.word(v, a)} : Maybe<&2, Nt.Wd>}, +holds: Ss.Here.holds(h, Re.Tree.of(v), Sv.Val.word(v, a)), ih: @+q: Sp.Pt -> Sp.At(x, q, room) -> Sn.Sim(x, n, d, q)) -> Ss.Ends(x, Sn.Code.steps(), 1n, n, Fl.Step.bind(Fl.Val.norm(v), d, e, fs), Nt.Ins.run(n, Nt.Ins.fix{Nt.Test.is_ctor{}, ea, Sl.Exp.any(), ea, Sl.Rt.norm(), [ea], Sn.Gen.code(Sl.Code.gen(d, Sl.Env.snoc(env, Nt.Exp.loc{m}), k, 1n+m))}, ls, Ss.Here.state(h), Ss.Fix.fs(x))):

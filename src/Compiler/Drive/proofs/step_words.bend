@@ -76,22 +76,178 @@ def place.ever(+x: R.Cx, +m: Nat, +w: Nat, +v: Nat, l: W.Le(v, 3n+w), h: R.Held(
 
 # The values of a frame
 # ---------------------
+#
+# K counts no word for an empty list. No block gets one (den.bend: Fit).
 
-def cost.term(+y: Cd.Val, +zs: Cd.Val, h: R.True(Ks.Val.is_term(y))) -> {W.cost(Cd.Val.con{y, zs}) == 1n+Nat.add(W.own(y), W.cost(zs)) : Nat}:
+def is_empty(v: Cd.Val) -> Bool:
+  match v:
+    case Cd.Val.nil{}:
+      True{}
+    case _:
+      False{}
+
+# no value of the list ys is an empty list
+def are_some(ys: Cd.Val) -> Bool:
+  match ys:
+    case Cd.Val.nil{}:
+      True{}
+    case Cd.Val.con{a, b}:
+      Bool.and(Bool.not(is_empty(a)), are_some(b))
+    case _:
+      False{}
+
+def term.some(v: Cd.Val, h: R.True(Ks.Val.is_term(v))) -> R.True(Bool.not(is_empty(v))):
+  match v:
+    case Cd.Val.nil{}:
+      h
+    case Cd.Val.con{_, _}:
+      {==}
+    case Cd.Val.lab{_}:
+      {==}
+    case Cd.Val.rfl{}:
+      {==}
+    case Cd.Val.opq{}:
+      {==}
+    case Cd.Val.tup{_, _, _}:
+      {==}
+    case Cd.Val.fun{_, _, _}:
+      {==}
+    case Cd.Val.pap{_, _, _}:
+      {==}
+    case Cd.Val.exp{_, _}:
+      {==}
+
+def long.some(-n: Nat, v: Cd.Val, h: R.True(D.Val.is_long(1n+n, v))) -> R.True(Bool.not(is_empty(v))):
+  match v:
+    case Cd.Val.nil{}:
+      h
+    case Cd.Val.con{_, _}:
+      {==}
+    case Cd.Val.lab{_}:
+      {==}
+    case Cd.Val.rfl{}:
+      {==}
+    case Cd.Val.opq{}:
+      {==}
+    case Cd.Val.tup{_, _, _}:
+      {==}
+    case Cd.Val.fun{_, _, _}:
+      {==}
+    case Cd.Val.pap{_, _, _}:
+      {==}
+    case Cd.Val.exp{_, _}:
+      {==}
+
+def fits.some(n: Nat, +v: Cd.Val, h: R.True(D.Val.fits(n, v))) -> R.True(Bool.not(is_empty(v))):
+  match n:
+    case 0n:
+      term.some(v, h)
+    case 1n+p:
+      long.some(p, v, h)
+
+def of.some(ns: List<&2, Nat>, ys: Cd.Val, +h: R.True(D.Vals.fit.of(ns, ys))) -> R.True(are_some(ys)):
+  match ns ys:
+    case Nil{} Cd.Val.nil{}:
+      {==}
+    case Con{+n, +rest} Cd.Val.con{+a, +b}:
+      K.and.i(Bool.not(is_empty(a)), are_some(b), fits.some(n, a, K.and.l(D.Val.fits(n, a), D.Vals.fit.of(rest, b), h)), of.some(rest, b, K.and.r(D.Val.fits(n, a), D.Vals.fit.of(rest, b), h)))
+    case Nil{} Cd.Val.con{+a, +b}:
+      K.ff(R.True(are_some(Cd.Val.con{a, b})), h)
+    case Con{_, _} Cd.Val.nil{}:
+      {==}
+    case Nil{} Cd.Val.lab{_}:
+      h
+    case Con{_, _} Cd.Val.lab{_}:
+      h
+    case Nil{} Cd.Val.rfl{}:
+      h
+    case Con{_, _} Cd.Val.rfl{}:
+      h
+    case Nil{} Cd.Val.opq{}:
+      h
+    case Con{_, _} Cd.Val.opq{}:
+      h
+    case Nil{} Cd.Val.tup{_, _, _}:
+      h
+    case Con{_, _} Cd.Val.tup{_, _, _}:
+      h
+    case Nil{} Cd.Val.fun{_, _, _}:
+      h
+    case Con{_, _} Cd.Val.fun{_, _, _}:
+      h
+    case Nil{} Cd.Val.pap{_, _, _}:
+      h
+    case Con{_, _} Cd.Val.pap{_, _, _}:
+      h
+    case Nil{} Cd.Val.exp{_, _}:
+      h
+    case Con{_, _} Cd.Val.exp{_, _}:
+      h
+
+def terms.some(ys: Cd.Val, +h: R.True(Ks.Val.are_terms(ys))) -> R.True(are_some(ys)):
+  match ys:
+    case Cd.Val.nil{}:
+      {==}
+    case Cd.Val.con{+a, +b}:
+      K.and.i(Bool.not(is_empty(a)), are_some(b), term.some(a, K.and.l(Ks.Val.is_term(a), Ks.Val.are_terms(b), h)), terms.some(b, K.and.r(Ks.Val.is_term(a), Ks.Val.are_terms(b), h)))
+    case Cd.Val.lab{_}:
+      h
+    case Cd.Val.rfl{}:
+      h
+    case Cd.Val.opq{}:
+      h
+    case Cd.Val.tup{_, _, _}:
+      h
+    case Cd.Val.fun{_, _, _}:
+      h
+    case Cd.Val.pap{_, _, _}:
+      h
+    case Cd.Val.exp{_, _}:
+      h
+
+def fit.some(l: D.Fit, +ys: Cd.Val, h: R.True(D.Vals.fit(l, ys))) -> R.True(are_some(ys)):
+  match l:
+    case D.Fit.terms{}:
+      terms.some(ys, h)
+    case D.Fit.of{_, ns}:
+      of.some(ns, ys, h)
+
+# K counts one word for such a value too
+def one.some(v: Cd.Val, h: R.True(Bool.not(is_empty(v)))) -> {W.one(v) == 1n+W.own(v) : Nat}:
+  match v:
+    case Cd.Val.nil{}:
+      K.ff({W.one(Cd.Val.nil{}) == 1n+W.own(Cd.Val.nil{}) : Nat}, h)
+    case Cd.Val.con{+a, +b}:
+      Equal.cong(Nat, Nat, n => 1n+n, Nat.add(W.own(Cd.Val.con{a, b}), 0n), W.own(Cd.Val.con{a, b}), W.add.zero(W.own(Cd.Val.con{a, b})))
+    case Cd.Val.lab{+i}:
+      W.one.term(Cd.Val.lab{i}, {==})
+    case Cd.Val.rfl{}:
+      W.one.term(Cd.Val.rfl{}, {==})
+    case Cd.Val.opq{}:
+      W.one.term(Cd.Val.opq{}, {==})
+    case Cd.Val.tup{+i, +j, +k}:
+      W.one.term(Cd.Val.tup{i, j, k}, {==})
+    case Cd.Val.fun{+i, +j, +k}:
+      W.one.term(Cd.Val.fun{i, j, k}, {==})
+    case Cd.Val.pap{+i, +j, +k}:
+      W.one.term(Cd.Val.pap{i, j, k}, {==})
+    case Cd.Val.exp{+i, +j}:
+      W.one.term(Cd.Val.exp{i, j}, {==})
+
+def cost.some(+y: Cd.Val, +zs: Cd.Val, h: R.True(Bool.not(is_empty(y)))) -> {W.cost(Cd.Val.con{y, zs}) == 1n+Nat.add(W.own(y), W.cost(zs)) : Nat}:
   Equal.trans(Nat, W.cost(Cd.Val.con{y, zs}), Nat.add(W.one(y), W.cost(zs)), 1n+Nat.add(W.own(y), W.cost(zs)), W.entry.add(y, W.own(y), W.cost(zs)),
-    Equal.cong(Nat, Nat, n => Nat.add(n, W.cost(zs)), W.one(y), 1n+W.own(y), W.one.term(y, h)))
+    Equal.cong(Nat, Nat, n => Nat.add(n, W.cost(zs)), W.one(y), 1n+W.own(y), one.some(y, h)))
 
-# K counts one word for each value of a term too
-def terms.words(vs: Fl.Val, +E: D.Env, +ys: Cd.Val, +d: R.Is(D.Val.den(E, vs), ys), +t: R.True(Ks.Val.are_terms(ys))) -> W.Le(Nat.add(Fl.Val.length(vs), Fs.Val.words(vs, True{})), W.cost(ys)):
+def some.words(vs: Fl.Val, +E: D.Env, +ys: Cd.Val, +d: R.Is(D.Val.den(E, vs), ys), +t: R.True(are_some(ys))) -> W.Le(Nat.add(Fl.Val.length(vs), Fs.Val.words(vs, True{})), W.cost(ys)):
   match vs:
     case Fl.Val.con{+a, +b}:
-      {N2.cons.use(D.Val.den(E, a), D.Val.den(E, b), z => R.True(Ks.Val.are_terms(z)) -> W.Le(1n+Nat.add(Fl.Val.length(b), Nat.add(Fs.Val.words(a, False{}), Fs.Val.words(b, True{}))), W.cost(z)), ys, d,
+      {N2.cons.use(D.Val.den(E, a), D.Val.den(E, b), z => R.True(are_some(z)) -> W.Le(1n+Nat.add(Fl.Val.length(b), Nat.add(Fs.Val.words(a, False{}), Fs.Val.words(b, True{}))), W.cost(z)), ys, d,
         y => zs => i => j => +k => W.le.to(1n+Nat.add(Fl.Val.length(b), Nat.add(Fs.Val.words(a, False{}), Fs.Val.words(b, True{}))), 1n+Nat.add(W.own(y), W.cost(zs)), W.cost(Cd.Val.con{y, zs}),
           W.le.from(Nat.add(Fl.Val.length(b), Nat.add(Fs.Val.words(a, False{}), Fs.Val.words(b, True{}))), Nat.add(Fs.Val.words(a, False{}), Nat.add(Fl.Val.length(b), Fs.Val.words(b, True{}))), Nat.add(W.own(y), W.cost(zs)),
             W.add.swap(Fl.Val.length(b), Fs.Val.words(a, False{}), Fs.Val.words(b, True{})),
-            W.le.add(Fs.Val.words(a, False{}), W.own(y), Nat.add(Fl.Val.length(b), Fs.Val.words(b, True{})), W.cost(zs), V.val.words(E, a, y, i), terms.words(b, E, zs, j, K.and.r(Ks.Val.is_term(y), Ks.Val.are_terms(zs), k)))),
-          Equal.sym(Nat, W.cost(Cd.Val.con{y, zs}), 1n+Nat.add(W.own(y), W.cost(zs)), cost.term(y, zs, K.and.l(Ks.Val.is_term(y), Ks.Val.are_terms(zs), k)))))
-        : R.True(Ks.Val.are_terms(ys)) -> W.Le(1n+Nat.add(Fl.Val.length(b), Nat.add(Fs.Val.words(a, False{}), Fs.Val.words(b, True{}))), W.cost(ys))}(t)
+            W.le.add(Fs.Val.words(a, False{}), W.own(y), Nat.add(Fl.Val.length(b), Fs.Val.words(b, True{})), W.cost(zs), V.val.words(E, a, y, i), some.words(b, E, zs, j, K.and.r(Bool.not(is_empty(y)), are_some(zs), k)))),
+          Equal.sym(Nat, W.cost(Cd.Val.con{y, zs}), 1n+Nat.add(W.own(y), W.cost(zs)), cost.some(y, zs, K.and.l(Bool.not(is_empty(y)), are_some(zs), k)))))
+        : R.True(are_some(ys)) -> W.Le(1n+Nat.add(Fl.Val.length(b), Nat.add(Fs.Val.words(a, False{}), Fs.Val.words(b, True{}))), W.cost(ys))}(t)
     case Fl.Val.lab{+k}:
       V.vals.words(E, Fl.Val.lab{k}, ys, d)
     case Fl.Val.rfl{}:
@@ -126,23 +282,23 @@ def frame.sum(+a: Nat, +n: Nat, +b: Nat, +c: Nat, +y: Nat, +z: Nat, +k: Nat, l: 
         Equal.sym(Nat, Nat.add(Nat.add(y, z), k), Nat.add(y, Nat.add(z, k)), W.add.assoc(y, z, k))),
       W.le.more(2n, Nat.add(Nat.add(y, z), k))))
 
-def frame.words(+E: D.Env, -g: Nt.Fn, +v: Fl.Val, +vs: Fl.Val, +rest: List<&2, Fl.Frame>, +ys: Cd.Val, +kf: List<&2, Cd.Frame>, d: R.Is(D.Val.den(E, Fl.Val.con{v, vs}), ys), t: R.True(Ks.Val.are_terms(ys)), j: W.Le(Fs.Frames.words(rest), Sp.Frames.words(kf))) ->
+def frame.words(+E: D.Env, -g: Nt.Fn, +v: Fl.Val, +vs: Fl.Val, +rest: List<&2, Fl.Frame>, +ys: Cd.Val, +kf: List<&2, Cd.Frame>, d: R.Is(D.Val.den(E, Fl.Val.con{v, vs}), ys), t: R.True(are_some(ys)), j: W.Le(Fs.Frames.words(rest), Sp.Frames.words(kf))) ->
   W.Le(Nat.add(Fs.Val.words(v, False{}), Fs.Frames.words(Con{Fl.Frame{g, vs}, rest})), 3n+R.Gives(ys, kf)):
-  {N2.cons.use(D.Val.den(E, v), D.Val.den(E, vs), z => R.True(Ks.Val.are_terms(z)) -> W.Le(Fs.Frames.words(rest), Sp.Frames.words(kf)) -> W.Le(Nat.add(Fs.Val.words(v, False{}), Fs.Frames.words(Con{Fl.Frame{g, vs}, rest})), 3n+R.Gives(z, kf)), ys, d,
-    y => zs => a => b => +k => i => (%Equal.sym(Nat, W.cost(Cd.Val.con{y, zs}), 1n+Nat.add(W.own(y), W.cost(zs)), cost.term(y, zs, K.and.l(Ks.Val.is_term(y), Ks.Val.are_terms(zs), k))) :
+  {N2.cons.use(D.Val.den(E, v), D.Val.den(E, vs), z => R.True(are_some(z)) -> W.Le(Fs.Frames.words(rest), Sp.Frames.words(kf)) -> W.Le(Nat.add(Fs.Val.words(v, False{}), Fs.Frames.words(Con{Fl.Frame{g, vs}, rest})), 3n+R.Gives(z, kf)), ys, d,
+    y => zs => a => b => +k => i => (%Equal.sym(Nat, W.cost(Cd.Val.con{y, zs}), 1n+Nat.add(W.own(y), W.cost(zs)), cost.some(y, zs, K.and.l(Bool.not(is_empty(y)), are_some(zs), k))) :
         W.Le(Nat.add(Fs.Val.words(v, False{}), Fs.Frames.words(Con{Fl.Frame{g, vs}, rest})), 3n+Nat.add(_, Sp.Frames.words(kf)));
-      frame.sum(Fs.Val.words(v, False{}), Fl.Val.length(vs), Fs.Val.words(vs, True{}), Fs.Frames.words(rest), W.own(y), W.cost(zs), Sp.Frames.words(kf), V.val.words(E, v, y, a), terms.words(vs, E, zs, b, K.and.r(Ks.Val.is_term(y), Ks.Val.are_terms(zs), k)), i)))
-    : R.True(Ks.Val.are_terms(ys)) -> W.Le(Fs.Frames.words(rest), Sp.Frames.words(kf)) -> W.Le(Nat.add(Fs.Val.words(v, False{}), Fs.Frames.words(Con{Fl.Frame{g, vs}, rest})), 3n+R.Gives(ys, kf))}(t, j)
+      frame.sum(Fs.Val.words(v, False{}), Fl.Val.length(vs), Fs.Val.words(vs, True{}), Fs.Frames.words(rest), W.own(y), W.cost(zs), Sp.Frames.words(kf), V.val.words(E, v, y, a), some.words(vs, E, zs, b, K.and.r(Bool.not(is_empty(y)), are_some(zs), k)), i)))
+    : R.True(are_some(ys)) -> W.Le(Fs.Frames.words(rest), Sp.Frames.words(kf)) -> W.Le(Nat.add(Fs.Val.words(v, False{}), Fs.Frames.words(Con{Fl.Frame{g, vs}, rest})), 3n+R.Gives(ys, kf))}(t, j)
 
-# the block of the first frame starts, and it gets terms only
-def frame.ever(+x: R.Cx, +g: Nt.Fn, -n: Nat, -q: Nat, +v: Fl.Val, +vs: Fl.Val, +rest: List<&2, Fl.Frame>, e: {D.Fn.gets(R.Cx.env(x), g) == D.Fit.terms{} : D.Fit}, h: N.Enters(g, Fl.Way.frame{}, x, n, q, Fl.Val.con{v, vs}, rest)) ->
+# the block of the first frame starts
+def frame.ever(+x: R.Cx, +g: Nt.Fn, -n: Nat, -q: Nat, +v: Fl.Val, +vs: Fl.Val, +rest: List<&2, Fl.Frame>, h: N.Enters(g, Fl.Way.frame{}, x, n, q, Fl.Val.con{v, vs}, rest)) ->
   R.Ever(x, Nat.add(Fs.Val.words(v, False{}), Fs.Frames.words(Con{Fl.Frame{g, vs}, rest}))):
   (+t, (+m, (+kf, (_, (_, (_, (b, ((p, (_, (+ys, (d0, a)))), _)))))))) = h
   +d = {d0 : R.Is(D.Val.den(R.Cx.env(x), Fl.Val.con{v, vs}), ys)}
+  +l = D.Fit.start(D.Fn.gets(R.Cx.env(x), g), R.Tpl.way(t))
   place.ever(x, m, R.Gives(ys, kf), Nat.add(Fs.Val.words(v, False{}), Fs.Frames.words(Con{Fl.Frame{g, vs}, rest})),
     frame.words(R.Cx.env(x), g, v, vs, rest, ys, kf, d,
-      (%e : R.True(D.Vals.fit(D.Fit.start(_, R.Tpl.way(t)), ys)); K.fst(R.True(D.Vals.fit(D.Fit.start(D.Fn.gets(R.Cx.env(x), g), R.Tpl.way(t)), ys)), {Fl.Val.length(Fl.Val.con{v, vs}) == Dr.Tpl.count(t) : Nat},
-        Pl.fits(t, D.Fn.gets(R.Cx.env(x), g), R.Cx.env(x), Fl.Val.con{v, vs}, kf, ys, R.Cx.at(x, m), d, p))),
+      fit.some(l, ys, K.fst(R.True(D.Vals.fit(l, ys)), {Fl.Val.length(Fl.Val.con{v, vs}) == Dr.Tpl.count(t) : Nat}, Pl.fits(t, D.Fn.gets(R.Cx.env(x), g), R.Cx.env(x), Fl.Val.con{v, vs}, kf, ys, R.Cx.at(x, m), d, p))),
       stack.words(R.Cx.env(x), N.Fn.gives(R.Cx.env(x), g), rest, kf, b)), a)
 
 # The law
@@ -195,8 +351,7 @@ def op.no(-G: Type, +o: Fl.Op, +c: Fl.Code, +env: Fl.Val, +fs: List<&2, Fl.Frame
 def pops.ever(fs: List<&2, Fl.Frame>, +x: R.Cx, -n: Nat, -q: Nat, +v: Fl.Val, h: N.Pops(fs, x, n, q, v)) -> R.Ever(x, Nat.add(Fs.Val.words(v, False{}), Fs.Frames.words(fs))):
   match fs:
     case Con{Fl.Frame{+g, +vs}, +rest}:
-      (e, k) = h
-      frame.ever(x, g, n, q, v, vs, rest, e, k)
+      frame.ever(x, g, n, q, v, vs, rest, h)
     case Nil{}:
       Empty.absurd(R.Ever(x, Nat.add(Fs.Val.words(v, False{}), Fs.Frames.words(Nil{}))), h)
 

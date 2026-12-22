@@ -84,7 +84,7 @@ def cell.op(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +n: Nat, +d: Fl.Code, +a: Nat, +r
   exps: {Nt.State.exps(Ss.Here.state(h), es, ls) == Some{ws} : Maybe<&2, List<&2, Nt.Wd>>}, +all: Ss.Here.all(h, zs, ws), +shape: Hp.Cell.shape(t, ws), +tree: {Gc.Tree.cell{t, Nt.Cell.is_data(t, ws), zs} == Re.Tree.of(v) : Gc.Tree},
   +len: {List.length(&2, Nt.Wd, ws) == a : Nat}, good: Ss.T(Re.Val.is_good(v, Re.Place.value{})), ih: @+q: Sp.Pt -> Sp.At(x, q, room) -> Sn.Sim(x, n, d, q)) -> Ss.Ends(x, Sn.Code.steps(), 1n, n, Fl.Step.next{Fl.State{d, Fl.Val.snoc(e, v), fs}}, Nt.Ins.run(n, Nt.Ins.cell{t, es, Sn.Gen.code(Sl.Code.gen(d, Sl.Env.snoc(env, Nt.Exp.loc{m}), k, 1n+m))}, ls, Ss.Here.state(h), Ss.Fix.fs(x))):
   Sa.cell.use(x, Sn.Code.steps(), 1n, n, Fl.Step.next{Fl.State{d, Fl.Val.snoc(e, v), fs}}, t, es, Sn.Gen.code(Sl.Code.gen(d, Sl.Env.snoc(env, Nt.Exp.loc{m}), k, 1n+m)), ls, h, Ss.Fix.fs(x), ws, zs, exps,
-    Sh.cell(x, fine, h, Sa.at.live(x, Nat.add(a, room), env, k, m, ls, h, e, fs, at), t, ws, zs, all, shape, (%Equal.sym(Nat, List.length(&2, Nt.Wd, ws), a, len) : Ss.Here.room(h, _); Sa.at.room(x, a, room, env, k, m, ls, h, e, fs, at))),
+    Sh.cell(x, fine, h, Sa.at.live(x, Nat.add(a, room), env, k, m, ls, h, e, fs, at), t, ws, zs, all, shape, (%Equal.sym(Nat, List.length(&2, Nt.Wd, ws), a, len) : Ss.Here.room(h, _); Sa.at.room(x, a, room, env, k, m, ls, h, e, fs, at, (%len : Ss.T(Nat.is_lt(0n, _)); Sh.shape.some(t, ws, shape))))),
     +w => +i => +live => +after => +holds => cell.point(x, n, d, a, room, env, k, m, ls, h, e, fs, at, v, t, ws, zs, tree, len, good, ih, w, i, live, after, holds))
 
 def cell.eq(+t: Nt.Cell, +a: Bool, +b: Bool, +zs: Gc.Tree, e: {a == b : Bool}) -> {Gc.Tree.cell{t, a, zs} == Gc.Tree.cell{t, b, zs} : Gc.Tree}:
@@ -306,7 +306,7 @@ def push.go(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +n: Nat, +f: Nt.Fn, +as: List<&2,
         Sh.cell(x, fine, h, Sa.at.live(x, Nat.add(Nat.add(2n, List.length(&2, Fl.Atom, as)), room), env, k, m, ls, h, e, fs, at), Nt.Cell.frame{}, ys, zs,
           Sa.all.con(h, Gc.Tree.leaf{Nt.Wd.hdr{Nat.add(2n, List.length(&2, Fl.Atom, as)), f}}, Gc.Tree.con{Re.Frames.tree(fs), Re.Val.tree(vs, True{})}, Nt.Wd.hdr{Nat.add(2n, List.length(&2, Fl.Atom, as)), f}, Con{wk, ws}, Sp.leaf.here(h, Nt.Wd.hdr{Nat.add(2n, List.length(&2, Fl.Atom, as)), f}, {==}), Sa.all.con(h, Re.Frames.tree(fs), Re.Val.tree(vs, True{}), wk, ws, hk, all)),
           frame.shape(Nat.add(2n, List.length(&2, Fl.Atom, as)), f, Con{wk, ws}, Nat.add(2n, List.length(&2, Fl.Atom, as)), {==}, Equal.sym(Nat, List.length(&2, Nt.Wd, ys), Nat.add(2n, List.length(&2, Fl.Atom, as)), len), K.le.add(2n, List.length(&2, Fl.Atom, as)), high),
-          (%Equal.sym(Nat, List.length(&2, Nt.Wd, ys), Nat.add(2n, List.length(&2, Fl.Atom, as)), len) : Ss.Here.room(h, _); Sa.at.room(x, Nat.add(2n, List.length(&2, Fl.Atom, as)), room, env, k, m, ls, h, e, fs, at))),
+          (%Equal.sym(Nat, List.length(&2, Nt.Wd, ys), Nat.add(2n, List.length(&2, Fl.Atom, as)), len) : Ss.Here.room(h, _); Sa.at.room(x, Nat.add(2n, List.length(&2, Fl.Atom, as)), room, env, k, m, ls, h, e, fs, at, {==}))),
         +w => +i => live => after => holds => push.made(x, n, d, Nat.add(2n, List.length(&2, Fl.Atom, as)), room, env, k, m, ls, h, e, fs, at, f, vs, good, ih, ys, zs,
           frames.eq(Nat.add(2n, List.length(&2, Fl.Atom, as)), f, vs, fs, Equal.cong(Nat, Nat, x => 2n+x, List.length(&2, Fl.Atom, as), Fl.Val.length(vs), Equal.sym(Nat, Fl.Val.length(vs), List.length(&2, Fl.Atom, as), lv))), len, w, i, live, after, holds))
 

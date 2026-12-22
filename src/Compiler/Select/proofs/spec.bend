@@ -139,3 +139,58 @@ law a_program_is_valid:
   for ok: {Fs.Prog.is_ok(p) == True{} : Bool}
   exs ds: List<&2, Nat>
   {Nt.Program.is_valid(Ls.Source.program(Prog.source(p)), ds) == True{} : Bool}
+
+# Programs that end at once
+# -------------------------
+#
+# Bytes that are no book, and a book that is too large, have a program that takes its input
+# and ends with a status (Build: Status.module).
+
+def Status.word(none: Bool) -> Nt.Wd:
+  match none:
+    case True{}:
+      Nt.Status.none()
+    case False{}:
+      Nt.Status.memory()
+
+# how it ends
+def Status.end(none: Bool) -> Nt.End:
+  match none:
+    case True{}:
+      Nt.End.none{}
+    case False{}:
+      Nt.End.memory{}
+
+def Status.source(none: Bool) -> Ls.Source:
+  Ls.Source{Rt.Runtime.funs(), [Nt.Fun{Nt.Fn.rt{Rt.Rt.start()}, 2n, Nt.Ins.ret{Nt.Exp.imm{Status.word(none)}}}], Nil{}}
+
+# LAW: it ends in no other way, but for want of memory for the input
+law a_status_ends_only_so:
+  for +none: Bool
+  for +i: List<&2, Word(8n)>
+  for +rs: List<&2, List<&2, Word(8n)>>
+  for +n: Nat
+  for +max: Nat
+  for few: Pages.fit(max)
+  for +oks: List<&2, Bool>
+  {Nt.Program.run(n, Ls.Source.program(Status.source(none)), i, rs, max, oks) == Status.end(none) : Nt.End} |
+    {Nt.Program.run(n, Ls.Source.program(Status.source(none)), i, rs, max, oks) == Nt.End.memory{} : Nt.End} |
+    {Nt.Program.run(n, Ls.Source.program(Status.source(none)), i, rs, max, oks) == Nt.End.more{} : Nt.End}
+
+# LAW: it ends, after one number of steps n for all engines
+law a_status_ends:
+  for +none: Bool
+  for +i: List<&2, Word(8n)>
+  for +rs: List<&2, List<&2, Word(8n)>>
+  exs n: Nat
+  for +max: Nat
+  for few: Pages.fit(max)
+  for +oks: List<&2, Bool>
+  {Nt.Program.run(n, Ls.Source.program(Status.source(none)), i, rs, max, oks) == Status.end(none) : Nt.End} |
+    {Nt.Program.run(n, Ls.Source.program(Status.source(none)), i, rs, max, oks) == Nt.End.memory{} : Nt.End}
+
+# LAW: it is valid
+law a_status_is_valid:
+  for +none: Bool
+  exs ds: List<&2, Nat>
+  {Nt.Program.is_valid(Ls.Source.program(Status.source(none)), ds) == True{} : Bool}

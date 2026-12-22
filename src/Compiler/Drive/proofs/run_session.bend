@@ -10,6 +10,7 @@ import Base
 import ../../../Book/impl.bend as Bk
 import ../../Code/impl.bend as Cd
 import ../../Naive/impl.bend as Nv
+import ../../Naive/spec.bend as Sp
 import ../../Naive/turns.bend as Nu
 import ../../Native/impl.bend as Nt
 import ../../Flow/impl.bend as Fl
@@ -490,3 +491,106 @@ def complete.all(rs: List<&2, List<&2, Word(8n)>>, +j: Nat, +ds: List<&2, Bk.Def
       +t = Nu.Book.turn(j, ds, u, i)
       complete.con(t, j, r, rest, ds, p, E, js, k, u, i, w, knownk.of(t, ds, p, E, a, js, k, u, w, h, i, j, {==}), {==}, o,
         f => g => +w2 => h2 => o2 => complete.all(rest, j, ds, p, E, a, Con{i, js}, Some{f}, Some{g}, w2, h2, r, o2))
+
+# What the program holds
+# ----------------------
+
+def max.le(a: Nat, b: Nat, c: Nat, l: T.Le(a, c), k: T.Le(b, c)) -> T.Le(Nat.max(a, b), c):
+  match a b c:
+    case 0n _ _:
+      k
+    case 1n+_ 0n _:
+      l
+    case 1n+a0 1n+_ 0n:
+      K.ff(T.Le(Nat.max(a, b), 0n), l)
+    case 1n+a0 1n+b0 1n+c0:
+      max.le(a0, b0, c0, l, k)
+
+# a longer run of the plain code holds at least as much
+def words.mono(n: Nat, m: Nat, +kd: List<&2, Cd.Def>, s: Cd.Step, l: T.Le(n, m)) -> T.Le(Nu.Run.words(n, kd, s), Nu.Run.words(m, kd, s)):
+  match n m s:
+    case 0n +m0 +s0:
+      T.le.zero(Nu.Run.words(m0, kd, s0))
+    case 1n+n0 0n +s0:
+      K.ff(T.Le(Nu.Run.words(1n+n0, kd, s0), 0n), l)
+    case 1n+(+n0) 1n+(+m0) Cd.Step.next{+t}:
+      +a = Nu.Words.or(Sp.State.words(kd, t))
+      +b = Nu.Run.words(n0, kd, Cd.State.step(kd, t))
+      +c = Nu.Run.words(m0, kd, Cd.State.step(kd, t))
+      max.le(a, b, Nat.max(a, c), Rk.max.l(a, c), T.le.trans(b, c, Nat.max(a, c), words.mono(n0, m0, kd, Cd.State.step(kd, t), l), Rk.max.r(a, c)))
+    case 1n+_ 1n+_ Cd.Step.done{_}:
+      {==}
+    case 1n+_ 1n+_ Cd.Step.stuck{}:
+      {==}
+    case 1n+_ 1n+_ Cd.Step.wrong{}:
+      {==}
+
+def turn.mono(+n: Nat, +m: Nat, +ds: List<&2, Bk.Def>, +u: Maybe<&2, Cd.Val>, +i: List<&2, Word(8n)>, l: T.Le(n, m)) -> T.Le(Nu.Turn.words(n, ds, u, i), Nu.Turn.words(m, ds, u, i)):
+  +a = Nu.Start.words(u, i)
+  +b = Nu.Run.words(n, Nv.Book.code(ds), Nu.Turn.start(u, ds, i))
+  +c = Nu.Run.words(m, Nv.Book.code(ds), Nu.Turn.start(u, ds, i))
+  max.le(a, b, Nat.max(a, c), Rk.max.l(a, c), T.le.trans(b, c, Nat.max(a, c), words.mono(n, m, Nv.Book.code(ds), Nu.Turn.start(u, ds, i), l), Rk.max.r(a, c)))
+
+# from some number of steps on, the session of u holds w words but for 8
+def Holds(-w: Nat, rs: List<&2, List<&2, Word(8n)>>, +ds: List<&2, Bk.Def>, +u: Maybe<&2, Cd.Val>, +i: List<&2, Word(8n)>) -> Type:
+  Sigma<&2, &1, Nat, n => @+k: Nat -> @l: T.Le(n, k) -> T.Le(w, 8n+Nat.max(Nu.Turn.words(k, ds, u, i), Nu.Book.turns.words(rs, Nu.Book.turn(k, ds, u, i), k, ds)))>
+
+# the same of the turns after this one
+def Rest(-w: Nat, rs: List<&2, List<&2, Word(8n)>>, +ds: List<&2, Bk.Def>, +u: Maybe<&2, Cd.Val>, +i: List<&2, Word(8n)>) -> Type:
+  Sigma<&2, &1, Nat, n => @+k: Nat -> @l: T.Le(n, k) -> T.Le(w, 8n+Nu.Book.turns.words(rs, Nu.Book.turn(k, ds, u, i), k, ds))>
+
+def holds.join(+v: Nat, +w: Nat, +rs: List<&2, List<&2, Word(8n)>>, +ds: List<&2, Bk.Def>, +u: Maybe<&2, Cd.Val>, +i: List<&2, Word(8n)>, a: Sigma<&2, &2, Nat, j => T.Le(v, 8n+Nu.Turn.words(j, ds, u, i))>, b: Rest(w, rs, ds, u, i)) -> Holds(Nat.max(v, w), rs, ds, u, i):
+  (+j, +g) = a
+  (+n, f) = b
+  (Nat.add(j, n), k => +l => max.le(v, w, 8n+Nat.max(Nu.Turn.words(k, ds, u, i), Nu.Book.turns.words(rs, Nu.Book.turn(k, ds, u, i), k, ds)),
+    T.le.trans(v, 8n+Nu.Turn.words(j, ds, u, i), 8n+Nat.max(Nu.Turn.words(k, ds, u, i), Nu.Book.turns.words(rs, Nu.Book.turn(k, ds, u, i), k, ds)), g,
+      T.le.trans(Nu.Turn.words(j, ds, u, i), Nu.Turn.words(k, ds, u, i), Nat.max(Nu.Turn.words(k, ds, u, i), Nu.Book.turns.words(rs, Nu.Book.turn(k, ds, u, i), k, ds)),
+        turn.mono(j, k, ds, u, i, T.le.trans(j, Nat.add(j, n), k, M.add.le.l(j, n), l)), Rk.max.l(Nu.Turn.words(k, ds, u, i), Nu.Book.turns.words(rs, Nu.Book.turn(k, ds, u, i), k, ds)))),
+    T.le.trans(w, 8n+Nu.Book.turns.words(rs, Nu.Book.turn(k, ds, u, i), k, ds), 8n+Nat.max(Nu.Turn.words(k, ds, u, i), Nu.Book.turns.words(rs, Nu.Book.turn(k, ds, u, i), k, ds)),
+      f(k, T.le.trans(n, Nat.add(j, n), k, T.le.more(j, n), l)), Rk.max.r(Nu.Turn.words(k, ds, u, i), Nu.Book.turns.words(rs, Nu.Book.turn(k, ds, u, i), k, ds)))))
+
+def rest.none(+rs: List<&2, List<&2, Word(8n)>>, +ds: List<&2, Bk.Def>, +u: Maybe<&2, Cd.Val>, +i: List<&2, Word(8n)>) -> Rest(0n, rs, ds, u, i):
+  (0n, k => l => T.le.zero(8n+Nu.Book.turns.words(rs, Nu.Book.turn(k, ds, u, i), k, ds)))
+
+def rest.ask(+w: Nat, +q: List<&2, Word(8n)>, +g: Cd.Val, +r: List<&2, Word(8n)>, +rest: List<&2, List<&2, Word(8n)>>, +ds: List<&2, Bk.Def>, +u: Maybe<&2, Cd.Val>, +i: List<&2, Word(8n)>, +j: Nat, +e: {Nu.Book.turn(j, ds, u, i) == Nu.Turn.ask{q, g} : Nu.Turn}, h: Holds(w, rest, ds, Some{g}, r)) ->
+  Rest(w, Con{r, rest}, ds, u, i):
+  (+n, f) = h
+  (Nat.add(j, n), k => +l => (%Equal.sym(Nu.Turn, Nu.Book.turn(k, ds, u, i), Nu.Turn.ask{q, g}, turn.later(j, k, ds, u, i, Nu.Turn.ask{q, g}, e, {==}, T.le.trans(j, Nat.add(j, n), k, M.add.le.l(j, n), l))) : T.Le(w, 8n+Nu.Book.turns.words(Con{r, rest}, _, k, ds));
+    f(k, T.le.trans(n, Nat.add(j, n), k, T.le.more(j, n), l))))
+
+# the words of the turns from the one of k on
+def Flow.held(rs: List<&2, List<&2, Word(8n)>>, +m: Nat, +bs: List<&2, Fl.Block>, +k: Maybe<&2, Fl.Val>, +i: List<&2, Word(8n)>) -> Nat:
+  Nat.max(Fs.Turn.words(m, bs, k, i), Fs.Flow.turns.words(rs, Fs.Flow.turn(m, bs, k, i), m, bs))
+
+def AfterWords(+m: Nat, +r: List<&2, Word(8n)>, rest: List<&2, List<&2, Word(8n)>>, +ds: List<&2, Bk.Def>, +p: Fs.Prog, -E: D.Env, js: List<&2, List<&2, Word(8n)>>) -> Type:
+  @+f: Fl.Val -> @+g: Cd.Val -> @w: Nu.Waits(js, Some{g}, ds) -> @h: B.Waiting(Some{f}, Some{g}, E, p) -> Holds(Flow.held(rest, m, Fs.Prog.blocks(p), Some{f}, r), rest, ds, Some{g}, r)
+
+def rest.next(+m: Nat, +q: List<&2, Word(8n)>, +f: Fl.Val, +r: List<&2, Word(8n)>, +rest: List<&2, List<&2, Word(8n)>>, +ds: List<&2, Bk.Def>, +p: Fs.Prog, +E: D.Env, +js: List<&2, List<&2, Word(8n)>>, +u: Maybe<&2, Cd.Val>, +i: List<&2, Word(8n)>, w: Nu.Waits(js, u, ds),
+  a: Asks(q, f, ds, p, E, u, i), ih: AfterWords(m, r, rest, ds, p, E, Con{i, js})) -> Rest(Flow.held(rest, m, Fs.Prog.blocks(p), Some{f}, r), Con{r, rest}, ds, u, i):
+  (+j, (+g, (e0, h))) = a
+  +e = {e0 : {Nu.Book.turn(j, ds, u, i) == Nu.Turn.ask{q, g} : Nu.Turn}}
+  rest.ask(Flow.held(rest, m, Fs.Prog.blocks(p), Some{f}, r), q, g, r, rest, ds, u, i, j, e, ih(f, g, waits.next(js, u, ds, i, j, q, g, w, e), h))
+
+def rest.of(t: Fs.Turn, +m: Nat, +r: List<&2, Word(8n)>, +rest: List<&2, List<&2, Word(8n)>>, +ds: List<&2, Bk.Def>, +p: Fs.Prog, +E: D.Env, +js: List<&2, List<&2, Word(8n)>>, +u: Maybe<&2, Cd.Val>, +i: List<&2, Word(8n)>, w: Nu.Waits(js, u, ds),
+  h: Known(t, ds, p, E, u, i), ih: AfterWords(m, r, rest, ds, p, E, Con{i, js})) -> Rest(Fs.Flow.turns.words(Con{r, rest}, t, m, Fs.Prog.blocks(p)), Con{r, rest}, ds, u, i):
+  match t:
+    case Fs.Turn.ask{+q, +f}:
+      rest.next(m, q, f, r, rest, ds, p, E, js, u, i, w, asks.of(q, f, ds, p, E, u, i, h), ih)
+    case Fs.Turn.halt{_}:
+      rest.none(Con{r, rest}, ds, u, i)
+    case Fs.Turn.none{}:
+      rest.none(Con{r, rest}, ds, u, i)
+    case Fs.Turn.wrong{}:
+      rest.none(Con{r, rest}, ds, u, i)
+    case Fs.Turn.more{}:
+      rest.none(Con{r, rest}, ds, u, i)
+
+def words.all(rs: List<&2, List<&2, Word(8n)>>, +m: Nat, +ds: List<&2, Bk.Def>, +p: Fs.Prog, +E: D.Env, +a: Of(ds, p, E), +js: List<&2, List<&2, Word(8n)>>, +k: Maybe<&2, Fl.Val>, +u: Maybe<&2, Cd.Val>, +w: Nu.Waits(js, u, ds), +h: B.Waiting(k, u, E, p), +i: List<&2, Word(8n)>) ->
+  Holds(Flow.held(rs, m, Fs.Prog.blocks(p), k, i), rs, ds, u, i):
+  match rs:
+    case Nil{}:
+      holds.join(Fs.Turn.words(m, Fs.Prog.blocks(p), k, i), 0n, Nil{}, ds, u, i, of.words(ds, p, E, a)(js, k, u, w, h, i, m), rest.none(Nil{}, ds, u, i))
+    case Con{+r, +rest}:
+      +t = Fs.Flow.turn(m, Fs.Prog.blocks(p), k, i)
+      holds.join(Fs.Turn.words(m, Fs.Prog.blocks(p), k, i), Fs.Flow.turns.words(Con{r, rest}, t, m, Fs.Prog.blocks(p)), Con{r, rest}, ds, u, i, of.words(ds, p, E, a)(js, k, u, w, h, i, m),
+        rest.of(t, m, r, rest, ds, p, E, js, u, i, w, known.of(t, ds, p, E, a, js, k, u, w, h, i, m, {==}), f => g => +w2 => +h2 => words.all(rest, m, ds, p, E, a, Con{i, js}, Some{f}, Some{g}, w2, h2, r)))

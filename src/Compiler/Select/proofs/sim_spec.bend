@@ -90,6 +90,15 @@ def Here.room(h: Here, a: Nat) -> Data:
     case Here{_, r, _, _, _}:
       Gc.Regs.room(r, a)
 
+# the same for a code: one that makes no cell asks for nothing, since the functions of the
+# runtime may have used spare words
+def Here.space(h: Here, a: Nat) -> Data:
+  match a:
+    case 0n:
+      Unit
+    case 1n+p:
+      Here.room(h, 1n+p)
+
 # what a word holds in h, it holds in k, whose new cells take at most a words
 def Here.after(+a: Nat, h: Here, k: Here) -> Data:
   match h k:

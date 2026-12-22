@@ -336,3 +336,8 @@ law module.plain:
   for few: {Nat.is_le(Pg.Form.size.defs(ds), U32.to_nat(66846720)) == True{} : Bool}
   exs w: List<&2, Word(8n)>
   {Bd.Book.module(Bd.Runtime.obj(), Bd.Defs.of(ds), Bd.Known.of(0n, ds)) == Some{w} : Maybe<&2, List<&2, Word(8n)>>}
+
+# LAW: the module that ends at once with a status is that of such a program
+law module.status:
+  for +none: Bool
+  {Ls.Source.module(Ss.Status.source(none)) == Some{Bd.Status.module(Bd.Runtime.obj(), Ss.Status.word(none))} : Maybe<&2, List<&2, Word(8n)>>}

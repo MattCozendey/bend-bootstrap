@@ -9,12 +9,9 @@ import ../../../Program/impl.bend as Pg
 import ../../Code/impl.bend as Cd
 import ../../Code/spec.bend as Ks
 import ../../Naive/spec.bend as Sp
-import ../../Native/impl.bend as Nt
-import ../../Flow/impl.bend as Fl
 import ../../Flow/spec.bend as Fs
 import ./den.bend as D
 import ./rel.bend as R
-import ./val_kit.bend as Vk
 import ./tab_kit.bend as K
 import ./tab_made.bend as M
 import ./run_book.bend as B

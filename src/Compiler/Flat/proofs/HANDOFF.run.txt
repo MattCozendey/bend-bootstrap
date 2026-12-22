@@ -1,0 +1,40 @@
+PLAINRUN: STATE OF THE PROOFS
+=============================
+
+STATE
+  Phase 1 (definitions and statements) is written and tested. Nothing of phase 2 is proven yet.
+
+FILES (each imports only files above it)
+  specs     the template of each plain block (Side.specs, Start.specs), with what it gets (D.Fit) and gives. A site
+            is a code of K that has a block of its own: Code.sites lists those in a code, in the order of their blocks.
+            Lv says what a level of K's environment is in a block: a value, a constant, or a list that it made itself.
+            The file does not import Flat/impl.bend; that Flat makes these blocks is a part of the laws below.
+  run_kind  when a code of K fits the plain code (Kd): it uses each value for what it is, it captures no list that
+            may be empty, and it does not go on after a test of a constant that fails. Sh: what a code knows of a value.
+            Laws: def.kinds (each def that its name stands for), start.kinds.
+  run_env   what the levels of a block stand for: Lvs.are(ls, E, env, xs) says that the block's values env and the
+            constants are K's environment xs. Lv.sh: the shape (Sh) of a level.
+  run_spec  the laws of the package: side.right (each plain block of a def) and start.right. Their premises:
+            - Has(specs, E): E has the templates of the def's own side
+            - S.Entries(E): the blocks for the calls of each def
+            - Trees(p, E): the templates of the tree side of each function whose tree the program p has
+            - Infos.are_true(ns, E): what Flat was told of the defs is true, or nothing
+            - Block.in(b, E, p): p has each home that the block names (from Prog.is_closed: prog_within, blocks.in)
+
+PLAN OF PHASE 2
+  1. The two laws of run_kind, by induction over Nv.Term.out, as ../../Code/proofs/{ops,codes,outs,nodes,mat,apps,
+     terms,book}.bend do it for the plain kinds. New are the lengths: the environment list has as many values as the
+     mask has variables, and it is the constant nil only for the empty mask; a mask never ends with False{}.
+  2. The plain code as a function of the levels (code, number of values, next block), and: Flat's blocks are those.
+  3. One lemma for each instruction of K: from Lvs.are, Kd and the place of K the next step of both. At the end of a
+     block K holds the same words, so R.Held is immediate there.
+  4. The special blocks: tree(k,1) and tree(k,2), which join two lists (Rt.spill, Rt.unspill, run_kit: after),
+     tree(k,3), call(k,0) of a function, value(k,i) before the last one. The last one is proven by "codes"
+     (made_last.bend).
+
+TESTS (scratchpad/plainrun; run.sh, OUT=now3)
+  kd.ts      Kd for all codes of random books: about 60,000 codes, none wrong but for defs that a def of the same name
+             hides (the law excludes them).
+  plain2.ts  the plain program and K in lockstep: each start of a block fulfils Begins, and each block of Flat has the
+             name, the way and the number of values of its template.
+  level.ts   Lvs.are after each step of K inside a block: about 69,000 steps, with every instruction of K.
