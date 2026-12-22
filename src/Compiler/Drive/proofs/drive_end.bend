@@ -190,7 +190,7 @@ def box.runs(+h: Dr.Tpl, +as: List<&2, Fl.Atom>, +cx: Dr.Ctx, +u: Nat, +env: Fl.
       Kt.step(p, x, R.Cx.start(x), q, Fl.State{Fl.Code.push{Dr.Ctx.fn(cx, u), as, Fl.Code.ret{Fl.Atom.imm{Fl.Val.rfl{}}}}, env, fs}, Fl.State{Fl.Code.ret{Fl.Atom.imm{Fl.Val.rfl{}}}, env, Con{Fl.Frame{Dr.Ctx.fn(cx, u), vs}, fs}},
         Op.push.then(Dr.Ctx.fn(cx, u), as, Fl.Code.ret{Fl.Atom.imm{Fl.Val.rfl{}}}, env, fs, Fs.Prog.blocks(p), vs, e), Kt.ever.zero(x),
         Kt.end(p, x, R.Cx.start(x), q, Fl.State{Fl.Code.ret{Fl.Atom.imm{Fl.Val.rfl{}}}, env, Con{Fl.Frame{Dr.Ctx.fn(cx, u), vs}, fs}},
-          (Fl.Val.rfl{}, ({==}, (False{}, (o2, enters.of(Dr.Ctx.fn(cx, u), h, Fl.Way.frame{}, x, q, Fl.Val.con{Fl.Val.rfl{}, vs}, fs, gs, m, way, o1, o2, o4, k, pl, b, Unit{})))))))
+          (Fl.Val.rfl{}, ({==}, (False{}, enters.of(Dr.Ctx.fn(cx, u), h, Fl.Way.frame{}, x, q, Fl.Val.con{Fl.Val.rfl{}, vs}, fs, gs, m, way, o1, o2, o4, k, pl, b, Unit{}))))))
 
 # The end
 # -------

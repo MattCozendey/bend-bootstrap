@@ -269,8 +269,32 @@ def two.right(+t: Nt.Num, +u: Nt.Num, +z: Fc.Does, +c: Cd.Code, +k: List<&2, Wor
 def code(+k: List<&2, Word(8n)>, +i: Fc.Info, +d: Cd.Def, ts: List<&2, Nt.Num>, z: Fc.Does, u: Nat) -> Fl.Code:
   Dr.Guards.code(ts, 0n, Fl.Code.jump{Nt.Fn.def{Nt.Side.call{}, k, u}, Dr.Levels.of(Dr.Tpl.count(entry(i, d)), 0n)}, Dr.Does.code(z, Dr.Tpl.count(entry(i, d))))
 
+def ds.args(i: Fc.Info) -> {Fc.Info.args(Some{i}) == Dr.Info.ds(i) : List<&2, Bool>}:
+  match i:
+    case Fc.Info{_, _, _, _}:
+      {==}
+
+def block.at(+k: List<&2, Word(8n)>, +i: Fc.Info, +d: Cd.Def, +ts: List<&2, Nt.Num>, +z: Fc.Does, +p: Fs.Prog, +x: R.Cx, +n: Nat, +env: Fl.Val, +fs: List<&2, Fl.Frame>, +kf: List<&2, Cd.Frame>, +hi: {D.Info.of(D.Env.book(R.Cx.env(x)), k) == Some{i} : Maybe<&2, Fc.Info>},
+  +hd: {Cd.Def.find(R.Cx.defs(x), k) == Some{d} : Maybe<&2, Cd.Def>}, +ha: {Ar.Info.arith(i) == Some{Fc.Arith{ts, z}} : Maybe<&2, Fc.Arith>}, mine: W.Own(R.Cx.env(x), f0(k), entry(i, d)), own: W.Own(R.Cx.env(x), f1(k), entry(i, d)), b: N.Begins(f0(k), entry(i, d), x, n, env, fs, kf)) ->
+  N.Runs(p, x, n, N.Rank.of(f0(k), entry(i, d)), Fl.State{code(k, i, d, ts, z, 1n), env, fs}):
+  Ms.size.use(Dr.Info.ds(i), ts, as => js => @+mine: W.Own(R.Cx.env(x), f0(k), Dr.Def.entry(as, Dr.Def.code(d))) -> @+own: W.Own(R.Cx.env(x), f1(k), Dr.Def.entry(as, Dr.Def.code(d))) -> @+b: N.Begins(f0(k), Dr.Def.entry(as, Dr.Def.code(d)), x, n, env, fs, kf) -> @+na: {Fc.Info.args(D.Info.of(D.Env.book(R.Cx.env(x)), k)) == as : List<&2, Bool>} ->
+      @+ha: {Ar.Info.arith(i) == Some{Fc.Arith{js, z}} : Maybe<&2, Fc.Arith>} -> N.Runs(p, x, n, N.Rank.of(f0(k), Dr.Def.entry(as, Dr.Def.code(d))), Fl.State{Dr.Guards.code(js, 0n, Fl.Code.jump{f1(k), Dr.Levels.of(Dr.Tpl.count(Dr.Def.entry(as, Dr.Def.code(d))), 0n)}, Dr.Does.code(z, Dr.Tpl.count(Dr.Def.entry(as, Dr.Def.code(d))))), env, fs}),
+    (%ds.args(i) : {Ms.Size.fits(_, ts) == True{} : Bool}; Ms.size(D.Env.book(R.Cx.env(x)), k, i, hi, Fc.Arith{ts, z}, ha)),
+    t => mine => own => b => na => ha => one.right(t, z, Dr.Def.code(d), k, p, x, n, fs, kf, env, open([False{}], Dr.Def.code(d), k, x, n, env, fs, kf, mine, b), xs => def.call(d, R.Cx.env(x), k, xs, kf, hd, False{}, Nil{}, na), own,
+      xs => hx => Ar.arith(D.Env.book(R.Cx.env(x)), k, i, hi, Fc.Arith{[t], z}, ha, xs, hx, kf)),
+    t => u => mine => own => b => na => ha => two.right(t, u, z, Dr.Def.code(d), k, p, x, n, fs, kf, env, open([False{}, False{}], Dr.Def.code(d), k, x, n, env, fs, kf, mine, b), xs => def.call(d, R.Cx.env(x), k, xs, kf, hd, False{}, [False{}], na), own,
+      xs => hx => Ar.arith(D.Env.book(R.Cx.env(x)), k, i, hi, Fc.Arith{[t, u], z}, ha, xs, hx, kf)))(mine, own, b,
+    Equal.trans(List<&2, Bool>, Fc.Info.args(D.Info.of(D.Env.book(R.Cx.env(x)), k)), Fc.Info.args(Some{i}), Dr.Info.ds(i), Equal.cong(Maybe<&2, Fc.Info>, List<&2, Bool>, m => Fc.Info.args(m), D.Info.of(D.Env.book(R.Cx.env(x)), k), Some{i}, hi), ds.args(i)), ha)
+
+def block.of(+E: D.Env, +k: List<&2, Word(8n)>, +i: Fc.Info, +d: Cd.Def, +ts: List<&2, Nt.Num>, +z: Fc.Does, +p: Fs.Prog, +x: R.Cx, +n: Nat, +env: Fl.Val, +fs: List<&2, Fl.Frame>, +kf: List<&2, Cd.Frame>, +e: {R.Cx.env(x) == E : D.Env},
+  hi: {D.Info.of(D.Env.book(E), k) == Some{i} : Maybe<&2, Fc.Info>}, hd: {Cd.Def.find(D.Env.defs(E), k) == Some{d} : Maybe<&2, Cd.Def>}, ha: {Ar.Info.arith(i) == Some{Fc.Arith{ts, z}} : Maybe<&2, Fc.Arith>}, mine: W.Own(E, f0(k), entry(i, d)), own: W.Own(E, f1(k), entry(i, d)),
+  b: N.Begins(f0(k), entry(i, d), x, n, env, fs, kf)) -> N.Runs(p, x, n, N.Rank.of(f0(k), entry(i, d)), Fl.State{code(k, i, d, ts, z, 1n), env, fs}):
+  +g = Equal.sym(D.Env, R.Cx.env(x), E, e)
+  block.at(k, i, d, ts, z, p, x, n, env, fs, kf, (%g : {D.Info.of(D.Env.book(_), k) == Some{i} : Maybe<&2, Fc.Info>}; hi), (%g : {Cd.Def.find(D.Env.defs(_), k) == Some{d} : Maybe<&2, Cd.Def>}; hd), ha,
+    (%g : W.Own(_, f0(k), entry(i, d)); mine), (%g : W.Own(_, f1(k), entry(i, d)); own), b)
+
 # LEMMA: it does what K does
 def block.right(+E: D.Env, +k: List<&2, Word(8n)>, +i: Fc.Info, +d: Cd.Def, +ts: List<&2, Nt.Num>, +z: Fc.Does, +p: Fs.Prog, +hi: {D.Info.of(D.Env.book(E), k) == Some{i} : Maybe<&2, Fc.Info>}, +hd: {Cd.Def.find(D.Env.defs(E), k) == Some{d} : Maybe<&2, Cd.Def>},
   +ha: {Ar.Info.arith(i) == Some{Fc.Arith{ts, z}} : Maybe<&2, Fc.Arith>}, +mine: W.Own(E, Nt.Fn.def{Nt.Side.call{}, k, 0n}, entry(i, d)), +own: W.Own(E, Nt.Fn.def{Nt.Side.call{}, k, 1n}, entry(i, d))) ->
   N.Block.right(p, E, Nt.Fn.def{Nt.Side.call{}, k, 0n}, entry(i, d), code(k, i, d, ts, z, 1n)):
-  ?TODO
+  x => n => env => fs => kf => e => b => r => block.of(E, k, i, d, ts, z, p, x, n, env, fs, kf, e, hi, hd, ha, mine, own, b)

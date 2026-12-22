@@ -8,15 +8,18 @@ LEFT   nothing.
 FILES (each one imports only those above it)
 - step_place.bend   fits: a block that starts (D.Tpl.pos.if gives a place) gets values that fit, as many as it takes.
 - step_words.bend   THE LAW end.words. hands.words: a value and the frames have at most the words of those of K.
-                    frame.words: the same for a frame that holds terms (N.Pops). alt.use: one of two (N.Alt).
+                    frame.words: the same for a frame that goes on by itself (N.Pops). fit.some: no block gets an empty
+                    list, for which K counts no word. alt.use: one of two (N.Alt).
 - step_kind.bend    kind: a value of Flow and its value of K have the same Form (a constructor and a number are pairs).
                     no.app, no.eval: where K has no rule for a value.
 - step_wait.bend    the runtime's own frames, 32 to 39. Waits: the code of K that each one is. frame.below: one more of
                     them on the frames fs.
 - step_enter.bend   enter.right: a block that has its template, its values and its place starts right (S.Step.right).
-                    found: the program has it (S.Has). place.mk: N.Place from T.Fits.
+                    found: the program has it (S.Has). place.mk: N.Place from T.Fits. Soon: K is there later, or at once
+                    at the start of a turn.
 - step_ret.bend     ret.right: a value goes to the first frame, or the turn is over.
-- step_app.bend     app.right: a call. With the wrong flag, or of a value that is no function, both are stuck.
+- step_app.bend     app.right: a call. With the wrong flag, or of a value that is no function, both are stuck. app.goes: the
+                    same where K may be at the call at once (Got).
 - step_eval.bend    eval.right: a value that is not evaluated. data.gets: K gets to the value of Data after some steps.
                     wait.right: one value runs, and a frame of the runtime keeps another one.
 - step_apply.bend   apply.right: a list of arguments. A list of another shape would be wrong in K (S.run.sane).

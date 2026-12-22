@@ -3,6 +3,7 @@
 
 import Base
 import ../../../Shared/shared.bend as Sd
+import ../../../Book/impl.bend as Bk
 import ../../../Program/impl.bend as Pg
 import ../../shared/wasm/kit.bend as K
 import ../../Code/impl.bend as Cd
@@ -534,3 +535,101 @@ def bind(m: Maybe<&2, Fl.Val>, +k: List<&2, Word(8n)>, h: Fit(m, True{})) -> Fit
       {==}
     case Some{+vs}:
       pack.of(Nt.Special.of(k), k, vs, h)
+
+def lit.const(v: Cd.Val, in: Bool) -> Fit(Fc.Lit.const(v, in), in):
+  match v in:
+    case Cd.Val.lab{k} True{}:
+      fields.end(Sd.Name.is_eq(k, Pg.Program.name.unit()))
+    case Cd.Val.lab{_} False{}:
+      {==}
+    case Cd.Val.tup{Bk.Quan.Q1{}, +a, +b} True{}:
+      fields.con(Fc.Lit.const(a, False{}), Fc.Lit.const(b, True{}), lit.const(a, False{}), lit.const(b, True{}))
+    case Cd.Val.tup{Bk.Quan.Q1{}, Cd.Val.lab{+k}, +b} False{}:
+      bind(Fc.Lit.const(b, True{}), k, lit.const(b, True{}))
+    case Cd.Val.tup{Bk.Quan.Q1{}, Cd.Val.rfl{}, _} False{}:
+      {==}
+    case Cd.Val.tup{Bk.Quan.Q1{}, Cd.Val.opq{}, _} False{}:
+      {==}
+    case Cd.Val.tup{Bk.Quan.Q1{}, Cd.Val.tup{_, _, _}, _} False{}:
+      {==}
+    case Cd.Val.tup{Bk.Quan.Q1{}, Cd.Val.fun{_, _, _}, _} False{}:
+      {==}
+    case Cd.Val.tup{Bk.Quan.Q1{}, Cd.Val.exp{_, _}, _} False{}:
+      {==}
+    case Cd.Val.tup{Bk.Quan.Q1{}, Cd.Val.pap{_, _, _}, _} False{}:
+      {==}
+    case Cd.Val.tup{Bk.Quan.Q1{}, Cd.Val.nil{}, _} False{}:
+      {==}
+    case Cd.Val.tup{Bk.Quan.Q1{}, Cd.Val.con{_, _}, _} False{}:
+      {==}
+    case Cd.Val.tup{Bk.Quan.Q0{}, _, _} _:
+      {==}
+    case Cd.Val.tup{Bk.Quan.Q2{}, _, _} _:
+      {==}
+    case Cd.Val.rfl{} _:
+      {==}
+    case Cd.Val.opq{} _:
+      {==}
+    case Cd.Val.fun{_, _, _} _:
+      {==}
+    case Cd.Val.exp{_, _} _:
+      {==}
+    case Cd.Val.pap{_, _, _} _:
+      {==}
+    case Cd.Val.nil{} _:
+      {==}
+    case Cd.Val.con{_, _} _:
+      {==}
+
+def number.if(s: Nt.Special, v: Unit -> Maybe<&2, Fl.Val>, h: Fit(v(Unit{}), False{})) -> Fit(Fc.Lit.number.if(s, v), False{}):
+  match s:
+    case Nt.Special.none{}:
+      {==}
+    case Nt.Special.zero{}:
+      h
+    case Nt.Special.succ{}:
+      h
+    case Nt.Special.wnil{}:
+      h
+    case Nt.Special.wcon{}:
+      h
+    case Nt.Special.u32{}:
+      h
+
+# the number that a constant is
+def number.fits(v: Cd.Val) -> Fit(Fc.Lit.number(v), False{}):
+  match v:
+    case Cd.Val.tup{+q, Cd.Val.lab{+k}, +b}:
+      number.if(Nt.Special.of(k), u => Fc.Lit.const(Cd.Val.tup{q, Cd.Val.lab{k}, b}, False{}), lit.const(Cd.Val.tup{q, Cd.Val.lab{k}, b}, False{}))
+    case Cd.Val.tup{_, Cd.Val.rfl{}, _}:
+      {==}
+    case Cd.Val.tup{_, Cd.Val.opq{}, _}:
+      {==}
+    case Cd.Val.tup{_, Cd.Val.tup{_, _, _}, _}:
+      {==}
+    case Cd.Val.tup{_, Cd.Val.fun{_, _, _}, _}:
+      {==}
+    case Cd.Val.tup{_, Cd.Val.exp{_, _}, _}:
+      {==}
+    case Cd.Val.tup{_, Cd.Val.pap{_, _, _}, _}:
+      {==}
+    case Cd.Val.tup{_, Cd.Val.nil{}, _}:
+      {==}
+    case Cd.Val.tup{_, Cd.Val.con{_, _}, _}:
+      {==}
+    case Cd.Val.lab{_}:
+      {==}
+    case Cd.Val.rfl{}:
+      {==}
+    case Cd.Val.opq{}:
+      {==}
+    case Cd.Val.fun{_, _, _}:
+      {==}
+    case Cd.Val.exp{_, _}:
+      {==}
+    case Cd.Val.pap{_, _, _}:
+      {==}
+    case Cd.Val.nil{}:
+      {==}
+    case Cd.Val.con{_, _}:
+      {==}

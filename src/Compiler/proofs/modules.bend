@@ -120,6 +120,9 @@ def Made(-w: Bytes(), +p: Fs.Prog) -> Data:
 def Valid(+p: Fs.Prog) -> Type:
   &ds: List<&2, Nat> -> {Nt.Program.is_valid(Ls.Source.program(Ss.Prog.source(p)), ds) == True{} : Bool}
 
+def valid(+p: Fs.Prog, +ok: {Fs.Prog.is_ok(p) == True{} : Bool}) -> Valid(p):
+  Ss.a_program_is_valid(p, ok)
+
 # when the module of p says tr, p does
 def prog.said(+p: Fs.Prog, +ok: {Fs.Prog.is_ok(p) == True{} : Bool}, +w: Bytes(), made: Made(w, p), v: Valid(p), +f: Nat, +i: Bytes(), +rs: List<&2, Bytes()>, +m: Word(64n), +gs: List<&2, Bool>, +a: Bool, +cs: List<&2, Nat>, +x: List<&2, Bool>, +tr: Sn.Session.Trace,
   safe: Fs.Safe(p, i, rs), h: {Wa.Wasm.run_session(f, w, i, rs, Wa.Wasm.Engine{m, gs, a, cs, x}) == Sp.Session.outcome_of(tr) : Wa.Wasm.SessionOutcome}) -> {Co.Low(f, p, i, rs, m, gs) == Nu.Trace.end(tr) : Nt.End}:
@@ -132,7 +135,7 @@ def right.at(+n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>, +hs.ok: Pr.
   h: {Wa.Wasm.run_session(f, w, i, rs, eng) == Sp.Session.outcome_of(tr) : Wa.Wasm.SessionOutcome}) -> &ns: List<&2, Nat> -> {Sn.Session.gives.of(Some{ds}, ns, i, rs) == Some{tr} : Maybe<&2, Sn.Session.Trace>}:
   match eng:
     case Wa.Wasm.Engine{+m, +gs, +a, +cs, +x}:
-      Co.sound(n, ds, hs, hs.ok, ok, f, i, rs, m, gs, tr, prog.said(Pr.Book.prog(n, ds, hs), ok, w, made, Ss.a_program_is_valid(Pr.Book.prog(n, ds, hs), ok), f, i, rs, m, gs, a, cs, x, tr, Pr.prog.safe(n, ds, hs, hs.ok, i, rs), h))
+      Co.sound(n, ds, hs, hs.ok, ok, f, i, rs, m, gs, tr, prog.said(Pr.Book.prog(n, ds, hs), ok, w, made, valid(Pr.Book.prog(n, ds, hs), ok), f, i, rs, m, gs, a, cs, x, tr, Pr.prog.safe(n, ds, hs, hs.ok, i, rs), h))
 
 def right.prog(+n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>, +hs.ok: Pr.Homes.are_ok(n, ds, hs), +ok: {Fs.Prog.is_ok(Pr.Book.prog(n, ds, hs)) == True{} : Bool}, +w: Bytes(), +made: Made(w, Pr.Book.prog(n, ds, hs))) -> Right(w, Some{ds}):
   f => i => rs => eng => tr => h => right.at(n, ds, hs, hs.ok, ok, w, made, f, i, rs, eng, tr, h)
@@ -192,3 +195,11 @@ def when.told(-e: Nt.End, -o: Wa.Wasm.SessionOutcome, -a: Bool, -cs: List<&2, Na
       Inr{Inr{Inr{g}}}
     case Inr{Inr{(_, g)}} _:
       Inr{Inr{Inl{g}}}
+
+# a program that says tr, or ends for want of memory, on each engine after f0 steps
+def fine.end(+p: Fs.Prog, +w: Bytes(), +i: Bytes(), +rs: List<&2, Bytes()>, +tr: Sn.Session.Trace, +m: Word(64n), +f0: Nat, k: @+m: Word(64n) -> @+gs: List<&2, Bool> -> Co.Says(Co.Low(f0, p, i, rs, m, gs), tr), +f: Nat,
+  ends: @+i: Bytes() -> @+m: Word(64n) -> @+gs: List<&2, Bool> -> @+a: Bool -> @+cs: List<&2, Nat> -> @+x: List<&2, Bool> -> @known: {Ls.End.is_known(Co.Low(f0, p, i, rs, m, gs)) == True{} : Bool} ->
+    When(Co.Low(f0, p, i, rs, m, gs), Wa.Wasm.run_session(f, w, i, rs, Wa.Wasm.Engine{m, gs, a, cs, x}), a, cs)) ->
+  Sigma<Nat, f => @+gs: List<&2, Bool> -> @+a: Bool -> @+cs: List<&2, Nat> -> @+x: List<&2, Bool> -> Outcomes(Wa.Wasm.run_session(f, w, i, rs, Wa.Wasm.Engine{m, gs, a, cs, x}), tr)>:
+  (f, gs => a => cs => x => says.then(Co.Low(f0, p, i, rs, m, gs), tr, Outcomes(Wa.Wasm.run_session(f, w, i, rs, Wa.Wasm.Engine{m, gs, a, cs, x}), tr), k(m, gs),
+    known => told => when.told(Co.Low(f0, p, i, rs, m, gs), Wa.Wasm.run_session(f, w, i, rs, Wa.Wasm.Engine{m, gs, a, cs, x}), a, cs, tr, ends(i, m, gs, a, cs, x, known), told)))

@@ -569,3 +569,99 @@ def start(w: Fl.Way, vs: Fl.Val, +x: Ss.Fix, +room: Nat, +h: Ss.Here, live: Ss.H
       K.ff(Sp.At(x, Sp.Pt{Way.env(Fl.Way.frame{}, Fl.Val.length(Fl.Val.exp{f1, vs1})), Way.frame(Fl.Way.frame{}, Fl.Val.length(Fl.Val.exp{f1, vs1})), Way.words(Fl.Way.frame{}, Fl.Val.length(Fl.Val.exp{f1, vs1})), ws, h, Fl.Val.exp{f1, vs1}, fs}, room), suits)
     case Fl.Way.frame{} Fl.Val.nil{}:
       K.ff(Sp.At(x, Sp.Pt{Way.env(Fl.Way.frame{}, Fl.Val.length(Fl.Val.nil{})), Way.frame(Fl.Way.frame{}, Fl.Val.length(Fl.Val.nil{})), Way.words(Fl.Way.frame{}, Fl.Val.length(Fl.Val.nil{})), ws, h, Fl.Val.nil{}, fs}, room), suits)
+
+# How many words
+# --------------
+
+def count.run(+vs: Fl.Val, +ls: List<&2, Nt.Wd>, +h: Ss.Here, +zk: Gc.Tree, +ws: List<&2, Nt.Wd>, i: Locs(vs, 0n, ls, h, zk, ws)) -> {List.length(&2, Nt.Wd, ws) == 1n+Fl.Val.length(vs) : Nat}:
+  match i:
+    case Tuple{_, Tuple{_, len}}:
+      len
+
+def count.two(+h: Ss.Here, +z1: Gc.Tree, +z2: Gc.Tree, +ws: List<&2, Nt.Wd>, i: Two(h, z1, z2, ws)) -> {List.length(&2, Nt.Wd, ws) == 2n : Nat}:
+  match i:
+    case Tuple{+w, Tuple{+y, Tuple{q, _}}}:
+      %Equal.sym(List<&2, Nt.Wd>, ws, [w, y], q) : {List.length(&2, Nt.Wd, _) == 2n : Nat}
+      {==}
+
+def count.three(+d: Bool, +h: Ss.Here, +z1: Gc.Tree, +z2: Gc.Tree, +zk: Gc.Tree, +ws: List<&2, Nt.Wd>, i: Three(d, h, z1, z2, zk, ws)) -> {List.length(&2, Nt.Wd, ws) == Sl.Fun.words(d) : Nat}:
+  match i:
+    case Tuple{+w, Tuple{+y, Tuple{+k0, Tuple{+more, Tuple{q, Tuple{len, _}}}}}}:
+      %Equal.sym(List<&2, Nt.Wd>, ws, Con{w, Con{y, Con{k0, more}}}, q) : {List.length(&2, Nt.Wd, _) == Sl.Fun.words(d) : Nat}
+      len
+
+# the words of a call are as many as the function of its way takes
+def count(w: Fl.Way, vs: Fl.Val, +h: Ss.Here, +fs: List<&2, Fl.Frame>, +f: Nt.Fn, +ws: List<&2, Nt.Wd>, +good: Ss.T(Re.Val.is_good(vs, Re.Place.held{})), suits: Ss.T(Ss.Way.suits(w, vs)), all: Ss.Here.all(h, Re.Block.trees(w, f, vs, fs), ws)) -> {List.length(&2, Nt.Wd, ws) == Way.words(w, Fl.Val.length(vs)) : Nat}:
+  match w vs:
+    case Fl.Way.run{} +vs0:
+      count.run(vs0, ws, h, Re.Frames.tree(fs), ws, locs.each(vs0, 0n, ws, h, Re.Frames.tree(fs), ws, {==}, good, all))
+    case Fl.Way.exp{} +vs0:
+      count.two(h, Re.Tree.of(Fl.Val.exp{f, vs0}), Re.Frames.tree(fs), ws, two(h, Re.Tree.of(Fl.Val.exp{f, vs0}), Re.Frames.tree(fs), ws, head(h, Re.Tree.of(Fl.Val.exp{f, vs0}), Gc.Tree.con{Re.Frames.tree(fs), Gc.Tree.nil{}}, ws, all)))
+    case Fl.Way.fun{+d} Fl.Val.con{+u, +cs}:
+      count.three(d, h, Re.Tree.of(Fl.Val.fun{f, cs}), Re.Tree.of(u), Re.Frames.tree(fs), ws, three(d, h, Re.Tree.of(Fl.Val.fun{f, cs}), Re.Tree.of(u), Re.Frames.tree(fs), ws,
+        head(h, Re.Tree.of(Fl.Val.fun{f, cs}), Gc.Tree.con{Re.Tree.of(u), Re.Flag.trees(d, Re.Frames.tree(fs))}, ws, all)))
+    case Fl.Way.frame{} Fl.Val.con{+v, +hs}:
+      count.two(h, Re.Tree.of(v), Re.Frames.tree(Con{Fl.Frame{f, hs}, fs}), ws, two(h, Re.Tree.of(v), Re.Frames.tree(Con{Fl.Frame{f, hs}, fs}), ws,
+        head(h, Re.Tree.of(v), Gc.Tree.con{Re.Frames.tree(Con{Fl.Frame{f, hs}, fs}), Gc.Tree.nil{}}, ws, all)))
+    case Fl.Way.fun{+d} Fl.Val.lab{+k1}:
+      K.ff({List.length(&2, Nt.Wd, ws) == Way.words(Fl.Way.fun{d}, Fl.Val.length(Fl.Val.lab{k1})) : Nat}, suits)
+    case Fl.Way.fun{+d} Fl.Val.rfl{}:
+      K.ff({List.length(&2, Nt.Wd, ws) == Way.words(Fl.Way.fun{d}, Fl.Val.length(Fl.Val.rfl{})) : Nat}, suits)
+    case Fl.Way.fun{+d} Fl.Val.opq{}:
+      K.ff({List.length(&2, Nt.Wd, ws) == Way.words(Fl.Way.fun{d}, Fl.Val.length(Fl.Val.opq{})) : Nat}, suits)
+    case Fl.Way.fun{+d} Fl.Val.tup{+q1, +a1, +b1}:
+      K.ff({List.length(&2, Nt.Wd, ws) == Way.words(Fl.Way.fun{d}, Fl.Val.length(Fl.Val.tup{q1, a1, b1})) : Nat}, suits)
+    case Fl.Way.fun{+d} Fl.Val.ctor{+k1, +vs1}:
+      K.ff({List.length(&2, Nt.Wd, ws) == Way.words(Fl.Way.fun{d}, Fl.Val.length(Fl.Val.ctor{k1, vs1})) : Nat}, suits)
+    case Fl.Way.fun{+d} Fl.Val.nat{+n1}:
+      K.ff({List.length(&2, Nt.Wd, ws) == Way.words(Fl.Way.fun{d}, Fl.Val.length(Fl.Val.nat{n1})) : Nat}, suits)
+    case Fl.Way.fun{+d} Fl.Val.u32{+u1}:
+      K.ff({List.length(&2, Nt.Wd, ws) == Way.words(Fl.Way.fun{d}, Fl.Val.length(Fl.Val.u32{u1})) : Nat}, suits)
+    case Fl.Way.fun{+d} Fl.Val.word{+n1, +w1}:
+      K.ff({List.length(&2, Nt.Wd, ws) == Way.words(Fl.Way.fun{d}, Fl.Val.length(Fl.Val.word{n1, w1})) : Nat}, suits)
+    case Fl.Way.fun{+d} Fl.Val.odd{+k1}:
+      K.ff({List.length(&2, Nt.Wd, ws) == Way.words(Fl.Way.fun{d}, Fl.Val.length(Fl.Val.odd{k1})) : Nat}, suits)
+    case Fl.Way.fun{+d} Fl.Val.fun{+f1, +vs1}:
+      K.ff({List.length(&2, Nt.Wd, ws) == Way.words(Fl.Way.fun{d}, Fl.Val.length(Fl.Val.fun{f1, vs1})) : Nat}, suits)
+    case Fl.Way.fun{+d} Fl.Val.exp{+f1, +vs1}:
+      K.ff({List.length(&2, Nt.Wd, ws) == Way.words(Fl.Way.fun{d}, Fl.Val.length(Fl.Val.exp{f1, vs1})) : Nat}, suits)
+    case Fl.Way.fun{+d} Fl.Val.nil{}:
+      K.ff({List.length(&2, Nt.Wd, ws) == Way.words(Fl.Way.fun{d}, Fl.Val.length(Fl.Val.nil{})) : Nat}, suits)
+    case Fl.Way.frame{} Fl.Val.lab{+k1}:
+      K.ff({List.length(&2, Nt.Wd, ws) == Way.words(Fl.Way.frame{}, Fl.Val.length(Fl.Val.lab{k1})) : Nat}, suits)
+    case Fl.Way.frame{} Fl.Val.rfl{}:
+      K.ff({List.length(&2, Nt.Wd, ws) == Way.words(Fl.Way.frame{}, Fl.Val.length(Fl.Val.rfl{})) : Nat}, suits)
+    case Fl.Way.frame{} Fl.Val.opq{}:
+      K.ff({List.length(&2, Nt.Wd, ws) == Way.words(Fl.Way.frame{}, Fl.Val.length(Fl.Val.opq{})) : Nat}, suits)
+    case Fl.Way.frame{} Fl.Val.tup{+q1, +a1, +b1}:
+      K.ff({List.length(&2, Nt.Wd, ws) == Way.words(Fl.Way.frame{}, Fl.Val.length(Fl.Val.tup{q1, a1, b1})) : Nat}, suits)
+    case Fl.Way.frame{} Fl.Val.ctor{+k1, +vs1}:
+      K.ff({List.length(&2, Nt.Wd, ws) == Way.words(Fl.Way.frame{}, Fl.Val.length(Fl.Val.ctor{k1, vs1})) : Nat}, suits)
+    case Fl.Way.frame{} Fl.Val.nat{+n1}:
+      K.ff({List.length(&2, Nt.Wd, ws) == Way.words(Fl.Way.frame{}, Fl.Val.length(Fl.Val.nat{n1})) : Nat}, suits)
+    case Fl.Way.frame{} Fl.Val.u32{+u1}:
+      K.ff({List.length(&2, Nt.Wd, ws) == Way.words(Fl.Way.frame{}, Fl.Val.length(Fl.Val.u32{u1})) : Nat}, suits)
+    case Fl.Way.frame{} Fl.Val.word{+n1, +w1}:
+      K.ff({List.length(&2, Nt.Wd, ws) == Way.words(Fl.Way.frame{}, Fl.Val.length(Fl.Val.word{n1, w1})) : Nat}, suits)
+    case Fl.Way.frame{} Fl.Val.odd{+k1}:
+      K.ff({List.length(&2, Nt.Wd, ws) == Way.words(Fl.Way.frame{}, Fl.Val.length(Fl.Val.odd{k1})) : Nat}, suits)
+    case Fl.Way.frame{} Fl.Val.fun{+f1, +vs1}:
+      K.ff({List.length(&2, Nt.Wd, ws) == Way.words(Fl.Way.frame{}, Fl.Val.length(Fl.Val.fun{f1, vs1})) : Nat}, suits)
+    case Fl.Way.frame{} Fl.Val.exp{+f1, +vs1}:
+      K.ff({List.length(&2, Nt.Wd, ws) == Way.words(Fl.Way.frame{}, Fl.Val.length(Fl.Val.exp{f1, vs1})) : Nat}, suits)
+    case Fl.Way.frame{} Fl.Val.nil{}:
+      K.ff({List.length(&2, Nt.Wd, ws) == Way.words(Fl.Way.frame{}, Fl.Val.length(Fl.Val.nil{})) : Nat}, suits)
+
+# the function of a block, from the way w and the number n of its values
+def few(w: Fl.Way, +n: Nat, h: Ss.T(Fl.Way.fits(w, n))) -> Gc.Le(Way.words(w, n), 24n):
+  match w:
+    case Fl.Way.run{}:
+      h
+    case Fl.Way.fun{True{}}:
+      {==}
+    case Fl.Way.fun{False{}}:
+      {==}
+    case Fl.Way.exp{}:
+      {==}
+    case Fl.Way.frame{}:
+      {==}

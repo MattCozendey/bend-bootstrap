@@ -1,0 +1,21 @@
+PACKAGE "turn": how a turn starts and ends. turn.begins, input.same, last.same of run_book.bend
+===============================================================================================
+
+DONE   all three laws. turn_input.bend and turn_last.bend check with chk.sh (fail=0). turn_begin.bend uses one open law
+       of others: book.has of run_book.bend. With it as given (co.sh) it has fail=0.
+LEFT   nothing. Import the file that fills book.has into turn_begin.bend when there is one.
+
+FILES
+- turn_input.bend   THE LAW input.same. bytes(i): the input i in K; bytes.term: it is a term. word.same: K.word of den.bend
+                    is the value of the term Pg.Program.word.
+- turn_last.bend    THE LAW last.same. same: a value of Flow and its value of K are the same term, so the same bytes
+                    (bytes.same). LiveIs, live.of: the same live pair. ask.same, fields.same, end.same: the three pairs of a
+                    request Do{req, k}, one after the other. no.*: where K sees no request.
+- turn_begin.bend   THE LAW turn.begins. call.begins: a later turn calls the function that waited (Ap.app.goes). start.*:
+                    the block rt{72} of the first turn, its template, its values and its words. find.skip, gets.skip,
+                    gives.skip: the templates for the calls of the defs come first and have other names.
+
+NOTES
+- K is at the first place after 0 steps, not later. En.Soon in step_enter.bend allows this for the rank 8 of the statement,
+  because each rank is less (rank.lt).
+- A change of Session.unstep or of the shape of a request: turn_last.bend from "Requests" on.

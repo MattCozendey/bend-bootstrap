@@ -106,3 +106,133 @@ def more.any(-P: Fa.Flat -> Data, s: Fa.Sym, -h: Unit -> Fa.Flat, -m: Unit -> Fa
       w
     case Fa.Sym.atom{Fl.Atom.imm{v}}:
       more.imm(P, v, h, m, both, z, w)
+
+def with.any(-P: Fl.Code -> Data, c: Fl.Code, -f: Fl.Code -> Fl.Code, x: P(Fl.Code.stuck{}), y: P(f(c))) -> P(Fa.Code.with(c, f)):
+  match c:
+    case Fl.Code.stuck{}:
+      x
+    case Fl.Code.op{_, _}:
+      y
+    case Fl.Code.push{_, _, _}:
+      y
+    case Fl.Code.open{_, _}:
+      y
+    case Fl.Code.split{_, _, _}:
+      y
+    case Fl.Code.unpair{_, _}:
+      y
+    case Fl.Code.pair{_, _, _}:
+      y
+    case Fl.Code.data{_, _}:
+      y
+    case Fl.Code.rfl{_, _}:
+      y
+    case Fl.Code.mat{_, _, _, _}:
+      y
+    case Fl.Code.norm{_, _}:
+      y
+    case Fl.Code.arm{_, _, _, _, _, _}:
+      y
+    case Fl.Code.more{_, _, _}:
+      y
+    case Fl.Code.num{_, _, _, _}:
+      y
+    case Fl.Code.test{_, _, _, _, _}:
+      y
+    case Fl.Code.ret{_}:
+      y
+    case Fl.Code.eval{_}:
+      y
+    case Fl.Code.app{_, _, _}:
+      y
+    case Fl.Code.apply{_, _, _}:
+      y
+    case Fl.Code.jump{_, _}:
+      y
+    case Fl.Code.min{_, _}:
+      y
+
+def or.any(-P: Fl.Code -> Data, c: Fl.Code, d: Fl.Code, -f: Fl.Code -> Fl.Code -> Fl.Code, x: P(Fl.Code.stuck{}), y: P(f(c, d))) -> P(Fa.Code.or(c, d, f)):
+  match c d:
+    case Fl.Code.stuck{} Fl.Code.stuck{}:
+      x
+    case Fl.Code.stuck{} Fl.Code.op{_, _}:
+      y
+    case Fl.Code.stuck{} Fl.Code.push{_, _, _}:
+      y
+    case Fl.Code.stuck{} Fl.Code.open{_, _}:
+      y
+    case Fl.Code.stuck{} Fl.Code.split{_, _, _}:
+      y
+    case Fl.Code.stuck{} Fl.Code.unpair{_, _}:
+      y
+    case Fl.Code.stuck{} Fl.Code.pair{_, _, _}:
+      y
+    case Fl.Code.stuck{} Fl.Code.data{_, _}:
+      y
+    case Fl.Code.stuck{} Fl.Code.rfl{_, _}:
+      y
+    case Fl.Code.stuck{} Fl.Code.mat{_, _, _, _}:
+      y
+    case Fl.Code.stuck{} Fl.Code.norm{_, _}:
+      y
+    case Fl.Code.stuck{} Fl.Code.arm{_, _, _, _, _, _}:
+      y
+    case Fl.Code.stuck{} Fl.Code.more{_, _, _}:
+      y
+    case Fl.Code.stuck{} Fl.Code.num{_, _, _, _}:
+      y
+    case Fl.Code.stuck{} Fl.Code.test{_, _, _, _, _}:
+      y
+    case Fl.Code.stuck{} Fl.Code.ret{_}:
+      y
+    case Fl.Code.stuck{} Fl.Code.eval{_}:
+      y
+    case Fl.Code.stuck{} Fl.Code.app{_, _, _}:
+      y
+    case Fl.Code.stuck{} Fl.Code.apply{_, _, _}:
+      y
+    case Fl.Code.stuck{} Fl.Code.jump{_, _}:
+      y
+    case Fl.Code.stuck{} Fl.Code.min{_, _}:
+      y
+    case Fl.Code.op{_, _} _:
+      y
+    case Fl.Code.push{_, _, _} _:
+      y
+    case Fl.Code.open{_, _} _:
+      y
+    case Fl.Code.split{_, _, _} _:
+      y
+    case Fl.Code.unpair{_, _} _:
+      y
+    case Fl.Code.pair{_, _, _} _:
+      y
+    case Fl.Code.data{_, _} _:
+      y
+    case Fl.Code.rfl{_, _} _:
+      y
+    case Fl.Code.mat{_, _, _, _} _:
+      y
+    case Fl.Code.norm{_, _} _:
+      y
+    case Fl.Code.arm{_, _, _, _, _, _} _:
+      y
+    case Fl.Code.more{_, _, _} _:
+      y
+    case Fl.Code.num{_, _, _, _} _:
+      y
+    case Fl.Code.test{_, _, _, _, _} _:
+      y
+    case Fl.Code.ret{_} _:
+      y
+    case Fl.Code.eval{_} _:
+      y
+    case Fl.Code.app{_, _, _} _:
+      y
+    case Fl.Code.apply{_, _, _} _:
+      y
+    case Fl.Code.jump{_, _} _:
+      y
+    case Fl.Code.min{_, _} _:
+      y
