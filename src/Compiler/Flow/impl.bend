@@ -176,6 +176,10 @@ def Rt.blocks() -> List<&2, Block>:
     Block.pair_b(Bk.Quan.Q0{}), Block.apply(False{}), Block.apply(True{}),
     Block{Rt.app(), Way.frame{}, 2n, Code.app{False{}, Atom.loc{1n}, Atom.loc{0n}}}]
 
+# the thunk that is stuck
+def Rt.thunk() -> Block:
+  Block{Rt.stuck(), Way.exp{}, 0n, Code.stuck{}}
+
 def Rt.lists() -> List<&2, Block>:
   [Block{Rt.spill(), Way.run{}, 3n, Code.more{Atom.loc{0n},
       Code.open{Atom.loc{0n}, Code.op{Op.con{Atom.loc{3n}, Atom.loc{1n}}, Code.jump{Rt.spill(), [Atom.loc{4n}, Atom.loc{5n}, Atom.loc{2n}]}}},

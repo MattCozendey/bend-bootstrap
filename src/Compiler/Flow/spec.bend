@@ -42,7 +42,7 @@ def Parts.blocks(ps: List<&2, Part>) -> List<&2, Fl.Block>:
 def Prog.blocks(p: Prog) -> List<&2, Fl.Block>:
   match p:
     case Prog{st, ps}:
-      List.append(&2, Fl.Block, Fl.Rt.blocks(), List.append(&2, Fl.Block, Fl.Rt.lists(), List.append(&2, Fl.Block, st, Parts.blocks(ps))))
+      List.append(&2, Fl.Block, Fl.Rt.blocks(), List.append(&2, Fl.Block, Fl.Rt.lists(), Con{Fl.Rt.thunk(), List.append(&2, Fl.Block, st, Parts.blocks(ps))}))
 
 # Bytes
 # -----
