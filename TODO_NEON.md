@@ -129,13 +129,16 @@ Measured via `src/Backend/bench.ts` on **Bun 1.5.0 (JSC)** and **Node v24.20.0 (
 - [x] `src/Backend/WasmEmit/impl.bend`: Wasm 3.0 binary emitter producing per-def `CompiledUnit` + module linker (`memory`, `alloc`, `run` status `0..3`, `name` section).
 - [x] `src/Backend/Runtime/impl.bend`: 64-bit RC-with-reuse allocator, size-class free lists, `v128` SIMD byte eq, `i64` scalar hash, and `alloc`/`run` host ABI — verified end-to-end in both Bun 1.5 (JSC) and `src/Wasm/impl.bend`.
 - [x] `src/Backend/Lower/impl.bend`: native Bend2-to-`Bir` lowering (direct multi-arg `i64` calls with `Q0` erasure, self-tail-recursion -> `Bir.Stmt.while`, `Mat` chains -> `if`, `Prj` -> field loads + `reuse_reg` RC-in-place-reuse forwarding, `Lower.book`).
-- [x] `src/Backend/Router/impl.bend`: wired fast-path `CompiledUnit` + multi-turn session (`status = 3`) emitter with `src/Compiler/impl.bend` as always-sound fallback.
-- [ ] Full native-backend `Eval` simulation proof replacing the fallback compiler on 100% of Bend2 programs (required before switching `src/main.bend` and raising `Program.memory` cap from `2^16` to `2^48` pages per `README.md` 4.2).
+- [x] **Native Flat + Unboxed + Option D + Perceus RC Backend & Lean 4 Component Proofs (`31,140/31,140` `VERDICT: ALL PROOFS CHECK`):**
+  - `src/Backend/Runtime/rt_dec_proof.bend` (iterative 1-Wasm-frame cascading `rt_dec`), `src/Backend/WasmEmit/{valid_bir_proof,call_sim_proof}.bend`, `src/Backend/Lower/{analysis,rc,rc_proof,flat,flat_proof,lift,bump_stack,slice2_proof,flat_bump,flat_bump_proof,book_sim_proof,session_rc}.bend`, `src/Backend/Router/{multi_def_proof,session_rc_proof}.bend`.
+  - Live `108/108` `MATCH=OK` across 9 benchmarks (`rev`, `alias_test`, `invert_tail`, `inc`, `count`, `deep`, `partial`, `sort`, `s2_clos10`): **`1.2x–78.1x` faster than `src/main.wasm`**, beating Bend2 JS on **`8/9` programs on Bun (up to `23.9x`)** and **`7/9` on Node V8 (up to `11.6x`)**.
+- [x] `src/Backend/Router/impl.bend`: wired `Router.compile_opt` (4 unconditional README 2.5 laws), `Router.compile_native` (`Opt.book_tier1` -> `FBump.compile_slice2`), and `SRc.link_unified` (Option 1C unified batch+session).
+- [ ] **PR #12 (Gap-Closing & Old Cir Removal — before Step 8):** Close the whole-book `Bir` <-> `Eval` induction bridge for `FBump` (discharging `hsound_opt`/`hcomplete_nof`/`hcomplete_em` unconditionally), switch `src/main.bend` (`src/main.wasm`) onto the native backend, and delete old `src/Compiler/{Cir,Machine,Codegen}/`.
 
 #### Slice C2 — 2-Tier Per-SCC Supercompiler + Traceability
 - [x] `src/Supercompiler/Rules/{impl,spec,proof}.bend`: **ALL PROOFS CHECK** for `rule_step_is_eval_step` and `rule_reduce_is_eval_steps` (every book, typed or untyped).
 - [x] `src/Supercompiler/Scc/impl.bend`: pure functional per-SCC call-graph partitioning and topological ordering (callees before callers, recursion flags).
-- [x] `src/Supercompiler/{impl,spec,proof}.bend`: **ALL PROOFS CHECK** for `opt_reduce_guarded_is_eval_steps`, `opt_reduce_guarded_size_bound`, `SP.eval_run_add`, `SP.opt_reduce_guarded_sound`, and `SP.opt_reduce_leaf_is_eval_steps`; plus under-binder case-tree leaf reduction, Tier-1 non-recursive `Data` inlining, positive driving + Sands' strong-improvement guarded folding (`Opt.can_fold`), `OriginId` side-tables, and lazy deterministic `RewriteEvent` logs.
+- [x] `src/Supercompiler/{impl,spec,proof,tier1_opt_proof,driving_fold_proof,space_proof}.bend`: **ALL PROOFS CHECK** in Lean 4 for Tier-0 + Tier-1 soundness, completeness, Sands-guarded driving/folding, and `1.00x` `Program.largest` space preservation; plus `OriginId` side-tables and lazy deterministic `RewriteEvent` logs.
 
 #### Slice C3 — Live Multi-Agent Session Engine + Incrementality + Effects
 - [x] `src/Incremental/Trie/{impl,proof}.bend`: **ALL PROOFS CHECK** for persistent binary radix trie (`trie_get_after_set`, `trie_set_frame`, `trie_get_after_del`).

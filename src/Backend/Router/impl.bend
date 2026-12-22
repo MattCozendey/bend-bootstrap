@@ -10,6 +10,7 @@ import ../Ir/impl.bend as Ir
 import ../WasmEmit/impl.bend as Em
 import ../Runtime/impl.bend as Rt
 import ../Lower/impl.bend as Lw
+import ../Lower/flat_bump.bend as FBump
 
 # Backend.Router
 # ==============
@@ -151,3 +152,31 @@ def Router.compile_opt(opt_fuel: U32, +p: List<&2, Word(8n)>) -> List<&2, Word(8
 
 def Router.compile(p: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
   Router.compile_opt(0, p)
+
+# Unified flat+unboxed native compiler (Tier-1 supercompiler -> FBump.compile_slice2
+# with flat constructors, unboxed Bool/Word(1..8)/Nat, Perceus RC+reuse, flat TRMC,
+# Option D br_table_bump_stack, and chunked closures), falling back to Router.compile_opt.
+def Router.compile_native.pick(
+  m: Maybe<&2, List<&2, Word(8n)>>,
+  opt_fuel: U32,
+  p: List<&2, Word(8n)>
+) -> List<&2, Word(8n)>:
+  match m:
+    case Some{bs}:
+      bs
+    case None{}:
+      Router.compile_opt(opt_fuel, p)
+
+def Router.compile_native.of(
+  +opt_fuel: U32,
+  read: Maybe<List<&2, Bk.Def>>,
+  p: List<&2, Word(8n)>
+) -> List<&2, Word(8n)>:
+  match read:
+    case None{}:
+      Router.compile_opt(opt_fuel, p)
+    case Some{ds}:
+      Router.compile_native.pick(FBump.FBump.compile_slice2(Opt.Opt.book_tier1(opt_fuel, ds)), opt_fuel, p)
+
+def Router.compile_native(opt_fuel: U32, +p: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
+  Router.compile_native.of(opt_fuel, Bk.Book.read(p), p)
