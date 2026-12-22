@@ -101,10 +101,6 @@ def frame.free(-x: Ss.Fix, -h: Ss.Here, -a: Nat, -z: Maybe<&2, Gc.Tree>, f: Fram
   (_, (_, (e, _))) = f
   e
 
-def frame.next(-x: Ss.Fix, -h: Ss.Here, -a: Nat, -z: Maybe<&2, Gc.Tree>, f: Frame(x, h, a, z)) -> Here.next(h, z):
-  (_, (_, (_, n))) = f
-  n
-
 def next.keep(z: Maybe<&2, Gc.Tree>, +m: List<&2, Nt.Wd>, r: Gc.Regs, +g: Hp.Eng, +new: List<&2, Gc.Spot>, +old: List<&2, Gc.Spot>, +n: List<&2, Nt.Wd>, +e: Nat, +i: Hp.Eng, +keep: Hp.Keeps(m, new, old, n, new, old), h: Here.next(Ss.Here{m, r, g, new, old}, z)) ->
   Here.next(Ss.Here{n, Hp.Regs.ended(r, e), i, new, old}, z):
   match z r:

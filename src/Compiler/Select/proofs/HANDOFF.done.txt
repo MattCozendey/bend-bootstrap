@@ -1,0 +1,28 @@
+PACKAGE "ends": how a turn ends (law ends of done_spec.bend) is proven
+======================================================================
+Rt.done reads the last value v of a turn as a constructor, Do{req, k} or a list of bytes, and Rt.output puts the bytes
+past the cells. The law says that both end as Flow does (Val.turn).
+
+THE WAY OF THE PROOF
+1. What is read. done_read.bend: Val.read(v) is the constructor that v is read as (v itself, or what Rt.strict makes of
+   pairs), Read(v) its name and fields; the bytes of v are those of Read(v) (bytes.read). done_ask.bend: the same for a
+   request (ask.read). done_parts.bend: the two fields of a list or a request are good values with fewer parts and fewer
+   words than v (read.fields), so the rounds end and the bytes fit in the memory that q allows. done_cases.bend: Read(v)
+   is Con, Nil or no list (list.case), and Do or no request (ask.case).
+2. What the code reads. strict.bend, ctor_open.bend, byte.bend (package "codes"): Rt.strict, Rt.Ctor and Rt.byte.
+   done_byte.bend: the instruction that reads one byte.
+3. The memory. done_bytes.bend: one byte more after the bytes xs (put.byte), and the host reads them all (read.all).
+   done_later.bend: Later(h, k): the heap k is h with other words past its cells and another end; Frame: what stays true.
+   done_put.bend: the write. done_grow.bend: Rt.ensure before it, when the memory must grow (put.goes).
+   done_slot.bend: the slot at the address 0 (nil.goes).
+4. The loop. done_goal.bend: law output, what Rt.output does with a list. done_loop.bend: its proof, by induction on the
+   steps, for any bytes that are there already (loop, round).
+5. Rt.done. done_ends.bend (by "selection"): the start, the two arms, and the fill of the law ends.
+
+WHAT TO KNOW
+- An empty output has the address 0 (Fun.output, arm Nil). The free address can be the end of a memory of 65,536 pages,
+  the word 2^29, and a slot can not hold it (fits8). Before this repair the law was false there.
+- State each step of the code for a variable program x, with named codes (Rf.Runs(x, n, code, ls, h)). For
+  Fix{y, q, max, st, ps} Bend unfolds the list of all functions as soon as two forms of a run differ.
+- No file here but strict_fields.bend opens the cells of the old space in Regs.fit. done_put.bend (free.two) opens Regs.fit
+  for the numbers only.

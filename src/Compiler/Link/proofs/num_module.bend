@@ -113,3 +113,29 @@ def parts(+ps: P.Ps(), +a: Nat, +names: Lk.Naming, +rt: Ob.Obj, +qs: List<&2, Nb
   %Equal.sym(B.Bs(), B.Then(h3, Lk.Parts.code(ps, ts, t0, y0)), y1, e.code(ps, rt, qs, l, ts, t0, y0, w)) : {B.Then(h1, Lk.Parts.types(ps, B.Then(h2, Lk.Parts.entries(ps, _)))) == m : B.Bs()}
   %Equal.sym(B.Bs(), B.Then(h2, Lk.Parts.entries(ps, y1)), y2, e.table(ps, a, y1, c)) : {B.Then(h1, Lk.Parts.types(ps, _)) == m : B.Bs()}
   e.start(ps, y2)
+
+def Names(t: Lk.Total) -> Nat:
+  match t:
+    case Lk.Total{_, z}:
+      z
+
+# FACT: with the right sizes, the linker's bytes are the module of its functions
+def of(t: Lk.Total, +n: Nat, +k: Nat, +ps: P.Ps(), +a: Nat, +names: Lk.Naming, +rt: Ob.Obj, +qs: List<&2, Nb.Part>, +l: Lk.Linked, +ts: Lk.Homes<Ob.Rows>, +t0: Ob.Rows, +x: B.Bs(), +c: P.Chain(ps, 0n), w: P.Each(ps, ss => C.Slots.All(ss, f => L.Rows(rt, qs, l, ts, t0, f))),
+  ex: {Lk.Parts.names(ps, names, Nil{}) == x : B.Bs()}, +hs: {P.Core(Lk.Total.sum(t)) == P.Sizes(Slots(ps), P.Total(ps), 0n) : Lk.Sum}, hn: {n == P.Total(ps) : Nat}, hk: {k == P.Fill(ps) : Nat}, hz: {Names(t) == B.Size(x) : Nat}) ->
+  {Lk.Module.of(t, n, a, k, ps, names, ts, t0) ==
+    Md.Module.bytes(U32.to_nat(Nb.Slots.top(Slots(ps), 0)), P.Total(ps), Nb.Slots.types(Slots(ps)), a, 1n+a, Nb.Slots.size(Slots(ps)), Nb.Slots.code(Slots(ps), rt, qs, l, Md.Names.section(By.Uleb.nat(P.Fill(ps), x)))) : B.Bs()}:
+  match t:
+    case Lk.Total{Lk.Sum{+size, +tz, +es, +m0, +top, +x0, +o0}, +z}:
+      +m = Md.Module.bytes(U32.to_nat(Nb.Slots.top(Slots(ps), 0)), P.Total(ps), Nb.Slots.types(Slots(ps)), a, 1n+a, Nb.Slots.size(Slots(ps)), Nb.Slots.code(Slots(ps), rt, qs, l, Md.Names.section(By.Uleb.nat(P.Fill(ps), x))))
+      +cs = {Lk.Sum{size, tz, es, 0, top, 0, 0n} : Lk.Sum}
+      +ss = P.Sizes(Slots(ps), P.Total(ps), 0n)
+      %Equal.sym(Nat, n, P.Total(ps), hn) : {Lk.Module.of(Lk.Total{Lk.Sum{size, tz, es, m0, top, x0, o0}, z}, _, a, k, ps, names, ts, t0) == m : B.Bs()}
+      %Equal.sym(Nat, k, P.Fill(ps), hk) : {Lk.Module.of(Lk.Total{Lk.Sum{size, tz, es, m0, top, x0, o0}, z}, P.Total(ps), a, _, ps, names, ts, t0) == m : B.Bs()}
+      %Equal.sym(Nat, z, B.Size(x), hz) : {Lk.Module.of(Lk.Total{Lk.Sum{size, tz, es, m0, top, x0, o0}, _}, P.Total(ps), a, P.Fill(ps), ps, names, ts, t0) == m : B.Bs()}
+      %Equal.sym(Nat, size, Nb.Slots.size(Slots(ps)), Equal.cong(Lk.Sum, Nat, s => Size(s), cs, ss, hs)) : {Lk.Module.of(Lk.Total{Lk.Sum{_, tz, es, m0, top, x0, o0}, B.Size(x)}, P.Total(ps), a, P.Fill(ps), ps, names, ts, t0) == m : B.Bs()}
+      %Equal.sym(Nat, tz, B.Size(Nb.Slots.types(Slots(ps))), Equal.cong(Lk.Sum, Nat, s => Types(s), cs, ss, hs)) : {Lk.Module.of(Lk.Total{Lk.Sum{Nb.Slots.size(Slots(ps)), _, es, m0, top, x0, o0}, B.Size(x)}, P.Total(ps), a, P.Fill(ps), ps, names, ts, t0) == m : B.Bs()}
+      %Equal.sym(Nat, es, B.Size(L.Up(P.Total(ps), 0n, Nil{})), Equal.cong(Lk.Sum, Nat, s => Entries(s), cs, ss, hs)) :
+        {Lk.Module.of(Lk.Total{Lk.Sum{Nb.Slots.size(Slots(ps)), B.Size(Nb.Slots.types(Slots(ps))), _, m0, top, x0, o0}, B.Size(x)}, P.Total(ps), a, P.Fill(ps), ps, names, ts, t0) == m : B.Bs()}
+      %Equal.sym(U32, top, Nb.Slots.top(Slots(ps), 0), Equal.cong(Lk.Sum, U32, s => Top(s), cs, ss, hs)) :
+        {Lk.Module.of(Lk.Total{Lk.Sum{Nb.Slots.size(Slots(ps)), B.Size(Nb.Slots.types(Slots(ps))), B.Size(L.Up(P.Total(ps), 0n, Nil{})), m0, _, x0, o0}, B.Size(x)}, P.Total(ps), a, P.Fill(ps), ps, names, ts, t0) == m : B.Bs()}
+      parts(ps, a, names, rt, qs, l, ts, t0, x, c, w, ex)

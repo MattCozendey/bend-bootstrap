@@ -279,10 +279,6 @@ def tup.a(+a: Fl.Val, +b: Fl.Val, +h: Ss.T(Fl.Val.is_term(a) && Fl.Val.is_term(b
 def tup.b(+a: Fl.Val, +b: Fl.Val, +h: Ss.T(Fl.Val.is_term(a) && Fl.Val.is_term(b) && Re.Val.is_good(a, Re.Place.value{}) && Re.Val.is_good(b, Re.Place.value{}))) -> Ss.T(Re.Val.is_good(b, Re.Place.value{})):
   Sg.and.r(Fl.Val.is_term(a) && Fl.Val.is_term(b) && Re.Val.is_good(a, Re.Place.value{}), Re.Val.is_good(b, Re.Place.value{}), h)
 
-# the words and the parts of a pair
-def tup.words(+q: Bk.Quan, +a: Fl.Val, +b: Fl.Val) -> {Nat.add(2n, Nat.add(Gc.Tree.words(Re.Tree.of(a)), Nat.add(Gc.Tree.words(Re.Tree.of(b)), 0n))) == Gc.Tree.words(Re.Tree.of(Fl.Val.tup{q, a, b})) : Nat}:
-  {==}
-
 def tup.first(+q: Bk.Quan, +a: Fl.Val, +b: Fl.Val, h: Ss.T(Fl.Val.is_term(a) && Re.Val.is_good(a, Re.Place.value{}))) -> Part(a, Ds.Val.size(Fl.Val.tup{q, a, b}), Gc.Tree.words(Re.Tree.of(Fl.Val.tup{q, a, b}))):
   +x = Gc.Tree.words(Re.Tree.of(a))
   +z = Nat.add(Gc.Tree.words(Re.Tree.of(b)), 0n)
