@@ -168,3 +168,56 @@ def step(r: Nt.Res, +k: Nat, +fx: Ex.Wasm.Fixed, +c: R.Cfg, +d: R.Cfg, +a: Nat, 
       Unit{}
     case Nt.Res.more{}:
       more.step(k, fx, c, d, a, b, cs, g, h)
+
+# The engine's answers left
+# -------------------------
+
+# an engine that refuses a call does what any result says
+def any(r: Nt.Res, -k: Nat, -fx: Ex.Wasm.Fixed, -c: R.Cfg, -a: Nat, -o: Ms.Out, -n: Nu.Nums, -callers: Frames(), -cs: Asks(), h: Refuse(fx, c, a, cs)) -> Does(r, k, fx, c, a, o, n, callers, cs):
+  match r:
+    case Nt.Res.ret{_, _}:
+      Inl{h}
+    case Nt.Res.trap{}:
+      Inl{h}
+    case Nt.Res.wrong{}:
+      Unit{}
+    case Nt.Res.more{}:
+      Inl{h}
+
+def refuse.before(-fx: Ex.Wasm.Fixed, -c: R.Cfg, -a: Nat, +cs: Asks(), +ds: Asks(), p: Keeps(cs, ds), h: Refuse(fx, c, a, ds)) -> Refuse(fx, c, a, cs):
+  (x, y) = h
+  (keeps.not(cs, ds, p, x), y)
+
+def gives.before(-fx: Ex.Wasm.Fixed, -c: R.Cfg, -a: Nat, -o: Ms.Out, -n: Nu.Nums, -callers: Frames(), +cs: Asks(), +ds: Asks(), -w: Nt.Wd, -s: Nt.State, p: Keeps(cs, ds), h: Gives(fx, c, a, o, n, callers, ds, w, s)) -> Gives(fx, c, a, o, n, callers, cs, w, s):
+  (+v, h1) = h
+  (+gl, h2) = h1
+  (+mem, h3) = h2
+  (+es, h4) = h3
+  (x, h5) = h4
+  (y, h6) = h5
+  (q, z) = h6
+  (v, (gl, (mem, (es, (x, (y, (keeps.then(cs, ds, es, p, q), z)))))))
+
+# ds are the answers of cs that are left
+def before(r: Nt.Res, -k: Nat, -fx: Ex.Wasm.Fixed, -c: R.Cfg, -a: Nat, -o: Ms.Out, -n: Nu.Nums, -callers: Frames(), +cs: Asks(), +ds: Asks(), p: Keeps(cs, ds), h: Does(r, k, fx, c, a, o, n, callers, ds)) -> Does(r, k, fx, c, a, o, n, callers, cs):
+  match r:
+    case Nt.Res.ret{+w, +s}:
+      match h:
+        case Inl{x}:
+          Inl{refuse.before(fx, c, a, cs, ds, p, x)}
+        case Inr{x}:
+          Inr{gives.before(fx, c, a, o, n, callers, cs, ds, w, s, p, x)}
+    case Nt.Res.trap{}:
+      match h:
+        case Inl{x}:
+          Inl{refuse.before(fx, c, a, cs, ds, p, x)}
+        case Inr{x}:
+          Inr{x}
+    case Nt.Res.wrong{}:
+      Unit{}
+    case Nt.Res.more{}:
+      match h:
+        case Inl{x}:
+          Inl{refuse.before(fx, c, a, cs, ds, p, x)}
+        case Inr{x}:
+          Inr{x}

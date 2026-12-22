@@ -50,6 +50,11 @@ def room.of(r: Gc.Regs, +a: Nat, +c: Nat, room: Gc.Regs.room(r, Nat.add(a, c))) 
       K.le.trans(Nat.add(a, hp), Nat.add(Nat.add(a, c), hp), lim, sum.le(a, c, hp), room)
 
 # room for a words and c more is room for a words
+def at.tight(+x: Ss.Fix, +a: Nat, -env: Sl.Env, -k: Nt.Exp, -m: Nat, -ls: List<&2, Nt.Wd>, h: Ss.Here, -e: Fl.Val, -fs: List<&2, Fl.Frame>, at: Sp.At(x, Sp.Pt{env, k, m, ls, h, e, fs}, a)) -> Ss.Here.tight(x, h):
+  match h at:
+    case Ss.Here{_, +r, _, _, _} Tuple{live, Tuple{room, _}}:
+      (live, room.of(r, 0n, a, room))
+
 def at.room(-x: Ss.Fix, a: Nat, +c: Nat, -env: Sl.Env, -k: Nt.Exp, -m: Nat, -ls: List<&2, Nt.Wd>, h: Ss.Here, -e: Fl.Val, -fs: List<&2, Fl.Frame>, at: Sp.At(x, Sp.Pt{env, k, m, ls, h, e, fs}, Nat.add(a, c)), some: Ss.T(Nat.is_lt(0n, a))) -> Ss.Here.room(h, a):
   match a h at:
     case 1n+(+p) Ss.Here{_, +r, _, _, _} Tuple{_, Tuple{room, _}}:

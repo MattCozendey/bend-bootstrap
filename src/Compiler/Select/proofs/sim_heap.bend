@@ -11,6 +11,7 @@ import ../../Runtime/proofs/gc_spec.bend as Gc
 import ../../Runtime/proofs/gc_heap.bend as Hp
 import ../../Runtime/proofs/gc_keep.bend as Hk
 import ../../Runtime/proofs/gc_new.bend as Hn
+import ../../Runtime/proofs/gc_lin.bend as L
 import ./sim_spec.bend as Ss
 import ../../Flow/impl.bend as Fl
 import ../../Flow/spec.bend as Fs
@@ -76,25 +77,33 @@ def room.at(r: Gc.Regs, +s: Gc.Regs, +a: Nat, +b: Nat, +c: Nat, e: {s == Hp.Regs
         (%K.add.assoc(b, a, hp) : Gc.Le(_, lim); %K.add.comm(a, b) : Gc.Le(Nat.add(_, hp), lim); h))
 
 # what is left of the room after a words of new cells
+def sum.le(+a: Nat, +c: Nat, +b: Nat) -> Gc.Le(Nat.add(a, b), Nat.add(Nat.add(a, c), b)):
+  L.lin([a, c, b], L.P{L.V{0n}, L.V{2n}}, L.P{L.P{L.V{0n}, L.V{1n}}, L.V{2n}}, Nil{}, Unit{}, {==})
+
+def room.sum(r: Gc.Regs, +a: Nat, +c: Nat, room: Gc.Regs.room(r, Nat.add(a, c))) -> Gc.Regs.room(r, a):
+  match r:
+    case Gc.Regs{+hp, +lim, _, _, _, _, _, _}:
+      K.le.trans(Nat.add(a, hp), Nat.add(Nat.add(a, c), hp), lim, sum.le(a, c, hp), room)
+
 def room.after(+a: Nat, h: Ss.Here, k: Ss.Here, after: Ss.Here.after(a, h, k), +b: Nat, room: Ss.Here.room(h, Nat.add(a, b))) -> Ss.Here.room(k, b):
   match h k:
     case Ss.Here{+m, +r, +g, +new, +old} Ss.Here{+n, +s, +i, +new2, +old2}:
       (_, (_, (+c, (e, l)))) = after
       room.at(r, s, a, b, c, e, l, room)
 
-def space.up(a: Nat, +b: Nat, +h: Ss.Here, space: Ss.Here.space(h, Nat.add(a, 1n+b))) -> Ss.Here.room(h, Nat.add(a, 1n+b)):
-  match a:
-    case 0n:
-      space
-    case 1n+_:
-      space
+def room.less(h: Ss.Here, +a: Nat, +c: Nat, room: Ss.Here.room(h, Nat.add(a, c))) -> Ss.Here.room(h, a):
+  match h:
+    case Ss.Here{_, +r, _, _, _}:
+      room.sum(r, a, c, room)
 
-def space.after(b: Nat, +a: Nat, +h: Ss.Here, k: Ss.Here, after: Ss.Here.after(a, h, k), space: Ss.Here.space(h, Nat.add(a, b))) -> Ss.Here.space(k, b):
-  match b:
-    case 0n:
-      Unit{}
-    case 1n+(+p):
-      room.after(a, h, k, after, 1n+p, space.up(a, p, h, space))
+# the two parts of Here.tight
+def tight.live(-x: Ss.Fix, -h: Ss.Here, t: Ss.Here.tight(x, h)) -> Ss.Here.live(x, h):
+  (live, _) = t
+  live
+
+def tight.room(-x: Ss.Fix, -h: Ss.Here, t: Ss.Here.tight(x, h)) -> Ss.Here.room(h, 0n):
+  (_, room) = t
+  room
 
 # a cell has words
 def shape.some(t: Nt.Cell, ws: List<&2, Nt.Wd>, +shape: Hp.Cell.shape(t, ws)) -> Ss.T(Nat.is_lt(0n, List.length(&2, Nt.Wd, ws))):

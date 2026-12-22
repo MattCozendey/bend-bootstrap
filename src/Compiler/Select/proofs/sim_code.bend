@@ -54,20 +54,11 @@ def room.less(h: Ss.Here, +a: Nat, +b: Nat, +le: Gc.Le(a, b), room: Ss.Here.room
     case Ss.Here{_, +r, _, _, _}:
       Sa.room.of(r, a, Nat.sub(b, a), (%Equal.sym(Nat, Nat.add(a, Nat.sub(b, a)), b, K.le.sub(a, b, le)) : Gc.Regs.room(r, _); room))
 
-def space.less(a: Nat, b: Nat, +h: Ss.Here, +le: Gc.Le(a, b), space: Ss.Here.space(h, b)) -> Ss.Here.space(h, a):
-  match a b:
-    case 0n _:
-      Unit{}
-    case 1n+(+p) 0n:
-      K.ff(Ss.Here.space(h, 1n+p), le)
-    case 1n+(+p) 1n+(+q):
-      room.less(h, 1n+p, 1n+q, le, space)
-
 # a point with room for b words has room for less
 def at.less(-x: Ss.Fix, p: Sp.Pt, +a: Nat, +b: Nat, +le: Gc.Le(a, b), at: Sp.At(x, p, b)) -> Sp.At(x, p, a):
   match p at:
     case Sp.Pt{+env, +k, +m, +ls, +h, +e, +fs} Tuple{live, Tuple{room, more}}:
-      (live, (space.less(a, b, h, le, room), more))
+      (live, (room.less(h, a, b, le, room), more))
 
 # Codes
 # -----

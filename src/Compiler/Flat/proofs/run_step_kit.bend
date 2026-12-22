@@ -194,6 +194,18 @@ def quiet(-p: Fs.Prog, -x: R.Cx, -n: Nat, -q: Nat, -s: Fl.State, -s2: Fl.State, 
 def with.stuck(+d: Fl.Code, -f: Fl.Code -> Fl.Code, -p: Fs.Prog, +x: R.Cx, -n: Nat, -q: Nat, +env: Fl.Val, +fs: List<&2, Fl.Frame>, h: R.Stuck(x), go: N.Runs(p, x, n, q, Fl.State{f(d), env, fs})) -> N.Runs(p, x, n, q, Fl.State{Fa.Code.with(d, f), env, fs}):
   with.use(d, f, z => N.Runs(p, x, n, q, Fl.State{z, env, fs}), _ => stuck.runs(p, x, n, q, env, fs, h), go)
 
+# the same for the two codes c and d after an instruction f
+def or.first(+c: Fl.Code, +d: Fl.Code, -f: Fl.Code -> Fl.Code -> Fl.Code, +p: Fs.Prog, +x: R.Cx, -n: Nat, -q: Nat, +env: Fl.Val, +fs: List<&2, Fl.Frame>, +env2: Fl.Val, +fs2: List<&2, Fl.Frame>, +h: N.Runs(p, x, n, q, Fl.State{c, env2, fs2}),
+  go: N.Runs(p, x, n, q, Fl.State{f(c, d), env, fs})) -> N.Runs(p, x, n, q, Fl.State{Fa.Code.or(c, d, f), env, fs}):
+  or.use(c, d, f, z => N.Runs(p, x, n, q, Fl.State{z, env, fs}), e => _ => stuck.runs(p, x, n, q, env, fs, stuck.back(p, x, n, q, env2, fs2, (%e : N.Runs(p, x, n, q, Fl.State{_, env2, fs2}); h))), go)
+
+def or.second(+c: Fl.Code, +d: Fl.Code, -f: Fl.Code -> Fl.Code -> Fl.Code, +p: Fs.Prog, +x: R.Cx, -n: Nat, -q: Nat, +env: Fl.Val, +fs: List<&2, Fl.Frame>, +env2: Fl.Val, +fs2: List<&2, Fl.Frame>, +h: N.Runs(p, x, n, q, Fl.State{d, env2, fs2}),
+  go: N.Runs(p, x, n, q, Fl.State{f(c, d), env, fs})) -> N.Runs(p, x, n, q, Fl.State{Fa.Code.or(c, d, f), env, fs}):
+  or.use(c, d, f, z => N.Runs(p, x, n, q, Fl.State{z, env, fs}), _ => e => stuck.runs(p, x, n, q, env, fs, stuck.back(p, x, n, q, env2, fs2, (%e : N.Runs(p, x, n, q, Fl.State{_, env2, fs2}); h))), go)
+
+def or.stuck(+c: Fl.Code, +d: Fl.Code, -f: Fl.Code -> Fl.Code -> Fl.Code, -p: Fs.Prog, +x: R.Cx, -n: Nat, -q: Nat, +env: Fl.Val, +fs: List<&2, Fl.Frame>, h: R.Stuck(x), go: N.Runs(p, x, n, q, Fl.State{f(c, d), env, fs})) -> N.Runs(p, x, n, q, Fl.State{Fa.Code.or(c, d, f), env, fs}):
+  or.use(c, d, f, z => N.Runs(p, x, n, q, Fl.State{z, env, fs}), _ => _ => stuck.runs(p, x, n, q, env, fs, h), go)
+
 # Steps of K
 # ----------
 

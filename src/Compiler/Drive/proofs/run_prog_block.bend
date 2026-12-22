@@ -166,7 +166,8 @@ def Get(-bs: List<&2, Fl.Block>, -u: Nat, -b: Fl.Block) -> Data:
 def plain.right(+n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>, +ok: Bp.Homes.are_ok(n, ds, hs), +s: Nt.Side, +ns: Nm.Trie<Fc.Info>, +d: Bk.Def, +at: S.Def.at(ds, Ow.Name(ds, d), d), infos: Infos(ns, n, ds, hs),
   a: Li.All(Ps.Side.specs(s, ns, Dr.Info.ds(S.Def.info(ds, d)), S.Def.code(ds, d)), H.Tpls(n, ds, hs)), +u: Nat, +b: Fl.Block, has: Get(Pl.Side.blocks(s, ns, Dr.Info.ds(S.Def.info(ds, d)), S.Def.code(ds, d)), u, b),
   w: Pr.Block.in(b, B.Book.env(n, ds, hs), Bp.Book.prog(n, ds, hs))) -> Right(n, ds, hs, Nt.Fn.def{s, Ow.Name(ds, d), u}, b):
-  Pr.side.right(B.Book.env(n, ds, hs), Ow.Name(ds, d), d, at, s, ns, infos, Px.side.has(s, ns, Dr.Info.ds(S.Def.info(ds, d)), S.Def.code(ds, d), ds, H.Tpls(n, ds, hs), a), B.book.entries(n, ds, hs), Bp.Book.prog(n, ds, hs), trees(n, ds, hs, ok), u, b, has, w)
+  Pr.side.right(B.Book.env(n, ds, hs), Ow.Name(ds, d), d, at, s, ns, infos, Px.side.has(s, ns, Dr.Info.ds(S.Def.info(ds, d)), S.Def.code(ds, d), ds, H.Tpls(n, ds, hs), a), B.book.entries(n, ds, hs),
+    B.book.entries(n, ds, hs)(Ow.Name(ds, d), S.Def.code(ds, d), Kn.code(ds, Ow.Name(ds, d), d, at)), Bp.Book.prog(n, ds, hs), trees(n, ds, hs, ok), u, b, has, w)
 
 # What the optimizer made
 # -----------------------
@@ -320,7 +321,7 @@ def start.place(+n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>, +u: Nat,
   +g = {g0 : {Nat.add(72n, i) == u : Nat}}
   %g : Bs.Place(Ph.Start(ds), 72n, _, b)
   Bs.find.place(Ph.Start(ds), Nt.Home.rt{}, 72n, 72n+i, b, Ph.start.named(ds), start.hit(n, ds, hs, i, t, b,
-    Ph.start.there(Ph.Start(ds), 72n+i, t, Pr.start.has(ds, Pg.Program.name.main(), 72n, W.Start.infos(ds), Nt.Fn.rt{72n+i}, t, (%Equal.sym(Nat, Nat.add(72n, i), u, g) : Lo.Found(B.Start.specs(ds), Nt.Fn.rt{_}, t); e))),
+    Ph.start.there(Ph.Start(ds), 72n+i, t, Pr.start.has(ds, Pg.Program.name.main(), W.Start.infos(ds), Nt.Fn.rt{72n+i}, t, (%Equal.sym(Nat, Nat.add(72n, i), u, g) : Lo.Found(B.Start.specs(ds), Nt.Fn.rt{_}, t); e))),
     (%Equal.sym(Nat, Nat.add(72n, i), u, g) : Bs.Hit(Ph.Blocks(n, ds, hs), Nt.Fn.rt{_}, b); has)))
 
 def rt.place(+n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>, +u: Nat, +t: Dr.Tpl, +b: Fl.Block, +e: Lo.Found(B.Start.specs(ds), Nt.Fn.rt{u}, t), has: Bs.Hit(Ph.Blocks(n, ds, hs), Nt.Fn.rt{u}, b)) -> Bs.Place(Ph.Start(ds), 72n, u, b):

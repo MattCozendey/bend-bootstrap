@@ -105,7 +105,7 @@ def ends.shift(+x: Ss.Fix, +a: Nat, +p: Nat, +t: Fl.Step, +r: Nt.Res, +few: Gc.L
 # ------------------
 
 def after(e: Hp.Turned, +y: Rt.Layout, +q: Gc.Lim, +max: Nat, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, +n0: Nat, +a: Nat, +xs: Gc.Tree, +k: Nat, +p: Nat, +few: Gc.Le(k, 2n), +t: Fl.Step, +c0: Nt.Ins, +r1: Nt.Res, er: {r1 == Hp.Turned.code(e, p, c0, F.Prog.funs(y, st, ps)) : Nt.Res}, mk: Hp.Turned.is(y, q, max, xs, n0, 1n+a, e),
-  body: @+p: Nat -> @+h2: Ss.Here -> @+ws2: List<&2, Nt.Wd> -> Ss.Here.live(Ss.Fix{y, q, max, st, ps}, h2) -> Ss.Here.space(h2, 1n+a) -> Ss.Here.all(h2, xs, ws2) -> {List.length(&2, Nt.Wd, ws2) == n0 : Nat} ->
+  body: @+p: Nat -> @+h2: Ss.Here -> @+ws2: List<&2, Nt.Wd> -> Ss.Here.live(Ss.Fix{y, q, max, st, ps}, h2) -> Ss.Here.room(h2, 1n+a) -> Ss.Here.all(h2, xs, ws2) -> {List.length(&2, Nt.Wd, ws2) == n0 : Nat} ->
     Ss.Ends(Ss.Fix{y, q, max, st, ps}, Sn.Code.steps(), 1n, p, t, Nt.Ins.run(p, c0, ws2, Ss.Here.state(h2), F.Prog.funs(y, st, ps)))) -> Ss.Ends(Ss.Fix{y, q, max, st, ps}, Nat.add(3n, Gc.Steps(max)), 3n, Nat.add(k, p), t, r1):
   match e er mk:
     case Hp.Turned.goes{+ws2, +m2, +r2, +g2, +new2, +old2} e1 Tuple{live, Tuple{all, Tuple{len, room}}}:
@@ -115,7 +115,7 @@ def after(e: Hp.Turned, +y: Rt.Layout, +q: Gc.Lim, +max: Nat, +st: List<&2, Fl.B
       Inr{Inr{Inr{Inl{((s, e1), Inl{no})}}}}
 
 def goes(e: Hp.Turned, +y: Rt.Layout, +q: Gc.Lim, +max: Nat, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, +n0: Nat, +a: Nat, +xs: Gc.Tree, +k: Nat, +p: Nat, +few: Gc.Le(k, 2n), +t: Fl.Step, +c0: Nt.Ins, +r1: Nt.Res, runs: Gc.Runs(p, max, r1, Hp.Turned.code(e, p, c0, F.Prog.funs(y, st, ps))), mk: Hp.Turned.is(y, q, max, xs, n0, 1n+a, e),
-  body: @+p: Nat -> @+h2: Ss.Here -> @+ws2: List<&2, Nt.Wd> -> Ss.Here.live(Ss.Fix{y, q, max, st, ps}, h2) -> Ss.Here.space(h2, 1n+a) -> Ss.Here.all(h2, xs, ws2) -> {List.length(&2, Nt.Wd, ws2) == n0 : Nat} ->
+  body: @+p: Nat -> @+h2: Ss.Here -> @+ws2: List<&2, Nt.Wd> -> Ss.Here.live(Ss.Fix{y, q, max, st, ps}, h2) -> Ss.Here.room(h2, 1n+a) -> Ss.Here.all(h2, xs, ws2) -> {List.length(&2, Nt.Wd, ws2) == n0 : Nat} ->
     Ss.Ends(Ss.Fix{y, q, max, st, ps}, Sn.Code.steps(), 1n, p, t, Nt.Ins.run(p, c0, ws2, Ss.Here.state(h2), F.Prog.funs(y, st, ps)))) -> Ss.Ends(Ss.Fix{y, q, max, st, ps}, Nat.add(3n, Gc.Steps(max)), 3n, Nat.add(k, p), t, r1):
   match runs:
     case Inl{er}:
@@ -124,7 +124,7 @@ def goes(e: Hp.Turned, +y: Rt.Layout, +q: Gc.Lim, +max: Nat, +st: List<&2, Fl.Bl
       Inr{Inr{Inl{(more, lt.shift(k, p, Gc.Steps(max), few, lt))}}}
 
 def entered.at(+n: Nat, +e: Hp.Turned, +k: Nat, +few: Gc.Le(k, 2n), +y: Rt.Layout, +q: Gc.Lim, +max: Nat, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, +m: List<&2, Nt.Wd>, +r: Gc.Regs, +g: Hp.Eng, +f: Nt.Fn, +n0: Nat, +a: Nat, +c0: Nt.Ins, +ws: List<&2, Nt.Wd>, +xs: Gc.Tree, +t: Fl.Step, mk: Hp.Turned.is(y, q, max, xs, n0, 1n+a, e), runs: (@+p: Nat -> Gc.Runs(p, max, Gc.Fn.run(Nat.add(k, p), f, ws, Hp.State.of(m, r, g), F.Prog.funs(y, st, ps)), Hp.Turned.code(e, p, c0, F.Prog.funs(y, st, ps)))),
-  less: (@+p: Nat -> Gc.Lt(p, k) -> {Gc.Fn.run(p, f, ws, Hp.State.of(m, r, g), F.Prog.funs(y, st, ps)) == Nt.Res.more{} : Nt.Res}), body: @+p: Nat -> @+h2: Ss.Here -> @+ws2: List<&2, Nt.Wd> -> Ss.Here.live(Ss.Fix{y, q, max, st, ps}, h2) -> Ss.Here.space(h2, 1n+a) -> Ss.Here.all(h2, xs, ws2) -> {List.length(&2, Nt.Wd, ws2) == n0 : Nat} ->
+  less: (@+p: Nat -> Gc.Lt(p, k) -> {Gc.Fn.run(p, f, ws, Hp.State.of(m, r, g), F.Prog.funs(y, st, ps)) == Nt.Res.more{} : Nt.Res}), body: @+p: Nat -> @+h2: Ss.Here -> @+ws2: List<&2, Nt.Wd> -> Ss.Here.live(Ss.Fix{y, q, max, st, ps}, h2) -> Ss.Here.room(h2, 1n+a) -> Ss.Here.all(h2, xs, ws2) -> {List.length(&2, Nt.Wd, ws2) == n0 : Nat} ->
     Ss.Ends(Ss.Fix{y, q, max, st, ps}, Sn.Code.steps(), 1n, p, t, Nt.Ins.run(p, c0, ws2, Ss.Here.state(h2), F.Prog.funs(y, st, ps))), o: Gc.Alt(Gc.Le(k, n), Gc.Le(1n+n, k))) -> Ss.Ends(Ss.Fix{y, q, max, st, ps}, Nat.add(3n, Gc.Steps(max)), 3n, n, t, Gc.Fn.run(n, f, ws, Hp.State.of(m, r, g), F.Prog.funs(y, st, ps))):
   match o:
     case Inl{le}:
@@ -133,7 +133,7 @@ def entered.at(+n: Nat, +e: Hp.Turned, +k: Nat, +few: Gc.Le(k, 2n), +y: Rt.Layou
     case Inr{+lt}:
       Inr{Inr{Inl{(less(n, K.le.lt(n, k, lt)), K.lt.le.lt(n, k, Nat.add(3n, Gc.Steps(max)), K.le.lt(n, k, lt), K.le.trans(k, 2n, Nat.add(3n, Gc.Steps(max)), few, {==})))}}}
 
-def entered(+n: Nat, +y: Rt.Layout, +q: Gc.Lim, +max: Nat, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, +m: List<&2, Nt.Wd>, +r: Gc.Regs, +g: Hp.Eng, +f: Nt.Fn, +n0: Nat, +a: Nat, +c0: Nt.Ins, +ws: List<&2, Nt.Wd>, +xs: Gc.Tree, +t: Fl.Step, en: En.Enters(y, F.Prog.funs(y, st, ps), q, max, m, r, g, f, n0, a, c0, ws, xs), body: @+p: Nat -> @+h2: Ss.Here -> @+ws2: List<&2, Nt.Wd> -> Ss.Here.live(Ss.Fix{y, q, max, st, ps}, h2) -> Ss.Here.space(h2, 1n+a) -> Ss.Here.all(h2, xs, ws2) -> {List.length(&2, Nt.Wd, ws2) == n0 : Nat} ->
+def entered(+n: Nat, +y: Rt.Layout, +q: Gc.Lim, +max: Nat, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, +m: List<&2, Nt.Wd>, +r: Gc.Regs, +g: Hp.Eng, +f: Nt.Fn, +n0: Nat, +a: Nat, +c0: Nt.Ins, +ws: List<&2, Nt.Wd>, +xs: Gc.Tree, +t: Fl.Step, en: En.Enters(y, F.Prog.funs(y, st, ps), q, max, m, r, g, f, n0, a, c0, ws, xs), body: @+p: Nat -> @+h2: Ss.Here -> @+ws2: List<&2, Nt.Wd> -> Ss.Here.live(Ss.Fix{y, q, max, st, ps}, h2) -> Ss.Here.room(h2, 1n+a) -> Ss.Here.all(h2, xs, ws2) -> {List.length(&2, Nt.Wd, ws2) == n0 : Nat} ->
     Ss.Ends(Ss.Fix{y, q, max, st, ps}, Sn.Code.steps(), 1n, p, t, Nt.Ins.run(p, c0, ws2, Ss.Here.state(h2), F.Prog.funs(y, st, ps)))) -> Ss.Ends(Ss.Fix{y, q, max, st, ps}, Nat.add(3n, Gc.Steps(max)), 3n, n, t, Gc.Fn.run(n, f, ws, Hp.State.of(m, r, g), F.Prog.funs(y, st, ps))):
   (+e, (+k, (mk, (+le, (runs, less))))) = en
   entered.at(n, e, k, le, y, q, max, st, ps, m, r, g, f, n0, a, c0, ws, xs, t, mk, runs, less, body, M.le.or(k, n))

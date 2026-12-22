@@ -76,7 +76,7 @@ law round:
   for +goes: Ss.T(Call.goes(c))
   for +good: Ss.T(Ss.Call.is_good(c))
   for +h: Ss.Here
-  for +live: Ss.Here.live(x, h)
+  for +live: Ss.Here.tight(x, h)
   for +ws: List<&2, Nt.Wd>
   for +holds: Ss.Here.all(h, Ss.Call.trees(c), ws)
   for +asks: Ss.Call.asks(x, c)

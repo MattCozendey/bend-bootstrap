@@ -135,10 +135,9 @@ law side.has:
 law start.has:
   for +ds: List<&2, Bk.Def>
   for +k: List<&2, Word(8n)>
-  for +u: Nat
   for +ns: Nm.Trie<Fc.Info>
   for +f: Nt.Fn
   for +t: Dr.Tpl
-  for e: {D.Spec.find(Ps.Start.specs(u, ns, Nv.Book.start(Nv.Sigs.of(ds), k)), f) == Some{t} : Maybe<&2, Dr.Tpl>}
+  for e: {D.Spec.find(Ps.Start.specs(Rt.Rt.start(), ns, Nv.Book.start(Nv.Sigs.of(ds), k)), f) == Some{t} : Maybe<&2, Dr.Tpl>}
   exs c: Fl.Code
-  {Fl.Block.find(Fa.Start.flat(u, ns, Nv.Book.start(Nv.Sigs.of(ds), k)), f) == Some{Dr.Tpl.block(t, f, c)} : Maybe<&2, Fl.Block>}
+  {Fl.Block.find(Fa.Start.flat(Rt.Rt.start(), ns, Nv.Book.start(Nv.Sigs.of(ds), k)), f) == Some{Dr.Tpl.block(t, f, c)} : Maybe<&2, Fl.Block>}

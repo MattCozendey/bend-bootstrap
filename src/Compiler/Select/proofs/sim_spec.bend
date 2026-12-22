@@ -90,14 +90,10 @@ def Here.room(h: Here, a: Nat) -> Data:
     case Here{_, r, _, _, _}:
       Gc.Regs.room(r, a)
 
-# the same for a code: one that makes no cell asks for nothing, since the functions of the
-# runtime may have used spare words
-def Here.space(h: Here, a: Nat) -> Data:
-  match a:
-    case 0n:
-      Unit
-    case 1n+p:
-      Here.room(h, 1n+p)
+# the heap of a call: hp is not past lim, so the spare words are free. Rt.strict, at the end of
+# a turn, takes some of them with no question
+def Here.tight(x: Fix, +h: Here) -> Data:
+  Gc.And(Here.live(x, h), Here.room(h, 0n))
 
 # what a word holds in h, it holds in k, whose new cells take at most a words
 def Here.after(+a: Nat, h: Here, k: Here) -> Data:
@@ -309,7 +305,7 @@ def Ends.memory(x: Fix, t: Fl.Step, r: Nt.Res) -> Data:
 # the low language makes the call c with the words ws in the heap h: it has p steps left
 def Is.call(+x: Fix, +c: Call, +p: Nat, r: Nt.Res) -> Data:
   Hp.Ex(Go, o => Hp.Ex(List<&2, Nt.Wd>, ws => Hp.Ex(Here, h => Gc.And({r == Go.run(p, o, ws, Here.state(h), Fix.fs(x)) : Nt.Res},
-    Gc.And(Gc.And({Go.fn(o) == Some{Call.fn(c)} : Maybe<&2, Nt.Fn>}, T(Go.suits(o, c))), Gc.And(Here.live(x, h), Gc.And(Here.all(h, Call.trees(c), ws), T(Call.is_good(c)))))))))
+    Gc.And(Gc.And({Go.fn(o) == Some{Call.fn(c)} : Maybe<&2, Nt.Fn>}, T(Go.suits(o, c))), Gc.And(Here.tight(x, h), Gc.And(Here.all(h, Call.trees(c), ws), T(Call.is_good(c)))))))))
 
 # Flow gets to the end of a block, where s calls c, and the low language makes this call, after
 # at least one step and at most k
@@ -545,7 +541,7 @@ law block:
   for +fs: List<&2, Fl.Frame>
   for +good: T(Call.is_good(Call.block{f, w, vs, fs}))
   for +h: Here
-  for +live: Here.live(x, h)
+  for +live: Here.tight(x, h)
   for +ws: List<&2, Nt.Wd>
   for +holds: Here.all(h, Call.trees(Call.block{f, w, vs, fs}), ws)
   for +asks: Call.asks(x, Call.block{f, w, vs, fs})

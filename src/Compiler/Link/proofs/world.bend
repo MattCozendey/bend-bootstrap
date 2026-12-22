@@ -20,6 +20,7 @@ import ../../shared/wasm/calls.bend as Ca
 import ../../shared/wasm/func.bend as F
 import ./nums.bend as Nu
 import ./low.bend as Lo
+import ./rel.bend as Re
 import ./uses.bend as Us
 import ./labs.bend as La
 import ./fits.bend as Fi
@@ -95,7 +96,8 @@ def Here(d: Nt.Fun, -fx: Ex.Wasm.Fixed, -o: Ms.Out, +n: Nu.Nums, +fs: List<&2, N
     case Nt.Fun{+f, +k, +c}:
       +i = U32.from_nat(Sl.Num(n, f))
       +b = {Nt.Fun{f, k, c} : Nt.Fun}
-      K.P2(Ca.Is(fx, i, Em.Type.words(k), Words(k), F.Locals.types(Body.ls(Em.Fun.put(b))), C.As.code(Code(b, n), Nil{})), K.P2(Entry(o, i),
+      # its number is in each word that names it
+      K.P2(Ca.Is(fx, i, Em.Type.words(k), Words(k), F.Locals.types(Body.ls(Em.Fun.put(b))), C.As.code(Code(b, n), Nil{})), K.P2(K.P2(Entry(o, i), {Re.Lw(n, Nt.Wd.fun{f}) == i : U32}),
         K.P2({Ex.Wasm.is_same(Ex.Wasm.Fixed.canon(fx), Em.Type.words(k), Em.Type.words(k)) == True{} : Bool}, K.P2({Nt.Ins.is_valid(c, k, fs, ds, Nt.Fn.depth(f, ds)) == True{} : Bool},
           K.P2({N.fits(32n, Nat.add(Cd.Ins.binds(c), 2n+k)) == True{} : Bool}, Ins.labs(c, n))))))
 

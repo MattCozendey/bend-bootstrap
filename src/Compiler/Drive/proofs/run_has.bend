@@ -16,6 +16,7 @@ import ../../Flat/impl.bend as Fa
 import ../../Flat/proofs/plain.bend as Pl
 import ../../Flat/proofs/specs.bend as Ps
 import ../../Flat/proofs/run_spec.bend as Pr
+import ../../Flat/proofs/run_side_has.bend as Sh
 import ../../Build/impl.bend as Bd
 import ../../Build/program.bend as Bp
 import ../impl.bend as Dr

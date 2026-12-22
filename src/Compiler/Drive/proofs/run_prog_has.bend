@@ -209,7 +209,7 @@ def start.at(+n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>, +u: Nat, +t
   (+i, g0) = s
   +g = {g0 : {Nat.add(72n, i) == u : Nat}}
   %g : Fi.There(Blocks(n, ds, hs), Nt.Fn.rt{_}, t)
-  start.prog(n, ds, hs, i, t, start.there(Start(ds), 72n+i, t, Pr.start.has(ds, Pg.Program.name.main(), 72n, W.Start.infos(ds), Nt.Fn.rt{72n+i}, t, (%Equal.sym(Nat, Nat.add(72n, i), u, g) : Lo.Found(B.Start.specs(ds), Nt.Fn.rt{_}, t); e))))
+  start.prog(n, ds, hs, i, t, start.there(Start(ds), 72n+i, t, Pr.start.has(ds, Pg.Program.name.main(), W.Start.infos(ds), Nt.Fn.rt{72n+i}, t, (%Equal.sym(Nat, Nat.add(72n, i), u, g) : Lo.Found(B.Start.specs(ds), Nt.Fn.rt{_}, t); e))))
 
 def start.case(+n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>, +u: Nat, +t: Dr.Tpl, +e: Lo.Found(B.Start.specs(ds), Nt.Fn.rt{u}, t)) -> Fi.There(Blocks(n, ds, hs), Nt.Fn.rt{u}, t):
   start.at(n, ds, hs, u, t, e, le.split(72n, u, found.from(B.Start.specs(ds), Nt.Home.rt{}, 72n, u, t, H.fine.named(B.Start.specs(ds), Nt.Home.rt{}, 72n, H.start.fine(ds)), e)))
