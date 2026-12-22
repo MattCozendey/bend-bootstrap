@@ -226,6 +226,28 @@ def Fn.pap(k: List<&2, Word(8n)>, d: Bool) -> Nt.Fn:
     case True{}:
       Nt.Fn.def{Nt.Side.tree{}, k, 2n}
 
+# Constants
+# ---------
+
+# go on with the value x, or with the pair that rest makes
+def Lit.or(x: Maybe<&2, Fl.Val>, +n: Nat, go: Fl.Atom -> Nat -> Fl.Code, rest: (Fl.Atom -> Nat -> Fl.Code) -> Fl.Code) -> Fl.Code:
+  match x:
+    case Some{v}:
+      go(Fl.Atom.imm{v}, n)
+    case None{}:
+      rest(go)
+
+# go on with the constant v; n: the next level
+def Lit.code(+v: Cd.Val, +n: Nat, go: Fl.Atom -> Nat -> Fl.Code) -> Fl.Code:
+  match v:
+    case Cd.Val.lab{k}:
+      go(Fl.Atom.imm{Fl.Val.lab{k}}, n)
+    case Cd.Val.tup{+q, +a, +b}:
+      Lit.or(Fc.Lit.number(Cd.Val.tup{q, a, b}), n, go,
+        go2 => Lit.code(a, n, x => n2 => Lit.code(b, n2, y => +n3 => Fl.Code.op{Fl.Op.tup{q, x, y}, go2(Fl.Atom.loc{n3}, 1n+n3)})))
+    case _:
+      go(Fl.Atom.imm{Fl.Val.rfl{}}, n)
+
 # Codes
 # -----
 
@@ -235,6 +257,8 @@ def Code.flat(c: Cd.Code, +o: Place, +env: List<&2, Fl.Atom>, +n: Nat, bs: List<
   match c:
     case Cd.Code.ret{a}:
       Flat{Fl.Code.ret{Atom.flat(env, a)}, bs, u}
+    case Cd.Code.lit{v}:
+      Flat{Lit.code(v, n, a => m => Fl.Code.ret{a}), bs, u}
     case Cd.Code.eval{a}:
       Flat{Fl.Code.eval{Atom.flat(env, a)}, bs, u}
     case Cd.Code.app{d, f, x}:

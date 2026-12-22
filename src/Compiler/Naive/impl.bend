@@ -789,13 +789,44 @@ def Let.out(+q: Bk.Quan, v: Out, f: Out) -> Out:
     case q1 Out{sv, cv, _, _, _} Out{sf, cf, _, _, _}:
       Let.live(q1, sf, cf, sv, cv)
 
-def Tup.out(+q: Bk.Quan, a: Out, b: Out) -> Out:
-  match a b:
-    case Out{+sa, ca, +ra, _, _} Out{+sb, cb, rb, _, _}:
+# the constant that the code c ends with
+def Code.const(c: Cd.Code) -> Maybe<&2, Cd.Val>:
+  match c:
+    case Cd.Code.ret{Cd.Atom.lab{k}}:
+      Some{Cd.Val.lab{k}}
+    case Cd.Code.ret{Cd.Atom.rfl{}}:
+      Some{Cd.Val.rfl{}}
+    case Cd.Code.lit{v}:
+      Some{v}
+    case _:
+      None{}
+
+# the pair of two constants, when its first component is live
+def Tup.const(q: Bk.Quan, a: Maybe<&2, Cd.Val>, b: Maybe<&2, Cd.Val>) -> Maybe<&2, Cd.Val>:
+  match q a b:
+    case Bk.Quan.Q0{} _ _:
+      None{}
+    case q1 Some{x} Some{y}:
+      Some{Cd.Val.tup{q1, x, y}}
+    case _ _ _:
+      None{}
+
+def Tup.out.of(v: Maybe<&2, Cd.Val>, +q: Bk.Quan, +sa: List<&2, Bool>, ca: Cd.Code, +ra: Cd.Code, +sb: List<&2, Bool>, cb: Cd.Code, rb: Cd.Code) -> Out:
+  match v:
+    case Some{x}:
+      Out.value(Nil{}, Cd.Code.lit{x})
+    case None{}:
       Out{Mask.or(sa, sb),
         Code.wait(sb, sa, Code.then(Cd.Code.pair_b(q), cb), Code.pick(Cd.Quan.is_dead(q), ca, ra)),
         Code.wait(sb, sa, Code.then(Cd.Code.pair_b(q), rb), ra),
         Cd.Code.stuck{}, Spine.none{}}
+
+# A pair of labels, of Rfl and of such pairs is one constant. (The raw code of
+# another term makes a thunk of it.)
+def Tup.out(+q: Bk.Quan, a: Out, b: Out) -> Out:
+  match a b:
+    case Out{sa, ca, +ra, _, _} Out{sb, cb, +rb, _, _}:
+      Tup.out.of(Tup.const(q, Code.const(ra), Code.const(rb)), q, sa, ca, ra, sb, cb, rb)
 
 def Rwt.out(e: Out, f: Out) -> Out:
   match e f:
@@ -930,20 +961,38 @@ def Sig.of(takes: Bool, n: Maybe<&2, Nat>) -> Sig:
     case False{} _:
       Sig.run{}
 
+# Whether a def of the body t is a function: its walk needs an argument
+# (El.Eval.callWalk). The body can also be a call of a case tree with variables
+# that no binder has: Eval walks into it.
+def Term.is_fun(t: Bk.Term) -> Bool:
+  match t:
+    case Bk.Term.App{q, f, Bk.Term.Var{v}}:
+      El.Eval.waits(El.Eval.walk(Bk.Term.App{q, f, Bk.Term.Var{v}}, Nil{}, Nil{}))
+    case t0:
+      El.Term.takes(t0)
+
 # the signatures of ds: the first def of a name counts
 def Sigs.of(ds: List<&2, Bk.Def>) -> Nm.Trie<Sig>:
   match ds:
     case Nil{}:
       Nm.Trie.empty{}
     case Con{Bk.Def{k, _, +v, _}, rest}:
-      Nm.Trie.set(Sig, k, Some{Sig.of(El.Term.takes(v), Term.arity(v))}, Sigs.of(rest))
+      Nm.Trie.set(Sig, k, Some{Sig.of(Term.is_fun(v), Term.arity(v))}, Sigs.of(rest))
+
+# whether the argument is dead that the walk of t needs after n variables
+def Term.dead_at(t: Bk.Term, n: Nat) -> Bool:
+  match t n:
+    case Bk.Term.Lam{q, _} 0n:
+      Cd.Quan.is_dead(q)
+    case Bk.Term.Lam{_, b} 1n+m:
+      Term.dead_at(b, m)
+    case Bk.Term.App{_, f, Bk.Term.Var{_}} m:
+      Term.dead_at(f, 1n+m)
+    case _ _:
+      False{}
 
 def Term.is_dead_fun(t: Bk.Term) -> Bool:
-  match t:
-    case Bk.Term.Lam{q, _}:
-      Cd.Quan.is_dead(q)
-    case _:
-      False{}
+  Term.dead_at(t, 0n)
 
 def Out.code(o: Out) -> Cd.Code:
   match o:
@@ -955,13 +1004,13 @@ def Def.code.of(g: Sig, +sg: Nm.Trie<Sig>, +k: List<&2, Word(8n)>, +v: Bk.Term) 
     case Sig.fun{_}:
       Cd.Def.fun{k, Term.is_dead_fun(v), Cd.Code.cut{[Cd.Atom.nil{}, Cd.Atom.loc{0n}, Cd.Atom.loc{0n}], Out.code(Term.out(sg, v, Nil{}, Some{k}, None{}, [Pend.arg{False{}}]))}}
     case Sig.run{}:
-      Cd.Def.run{k, Out.code(Term.out(sg, v, Nil{}, None{}, None{}, Nil{}))}
+      Cd.Def.run{k, Cd.Code.cut{[Cd.Atom.nil{}, Cd.Atom.nil{}, Cd.Atom.nil{}], Out.code(Term.out(sg, v, Nil{}, Some{k}, None{}, Nil{}))}}
 
 # the code of a def
 def Def.code(+sg: Nm.Trie<Sig>, d: Bk.Def) -> Cd.Def:
   match d:
     case Bk.Def{k, _, +v, _}:
-      Def.code.of(Sig.of(El.Term.takes(v), Term.arity(v)), sg, k, v)
+      Def.code.of(Sig.of(Term.is_fun(v), Term.arity(v)), sg, k, v)
 
 def Book.code.go(ds: List<&2, Bk.Def>, +sg: Nm.Trie<Sig>) -> List<&2, Cd.Def>:
   match ds:

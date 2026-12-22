@@ -1,7 +1,6 @@
 import Base
 import ../../Shared/shared.bend as Sd
 import ../../Book/impl.bend as Bk
-import ../../Eval/impl.bend as El
 import ../../Program/impl.bend as Pg
 import ../Code/impl.bend as Cd
 import ../Naive/impl.bend as Nv
@@ -264,6 +263,14 @@ def Arith.of(p: Pm.Prim) -> Maybe<&2, Arith>:
     case _:
       None{}
 
+# how many pairs the constant v has, and one more
+def Lit.size(v: Cd.Val) -> Nat:
+  match v:
+    case Cd.Val.tup{_, a, b}:
+      Nat.add(Lit.size(a), Lit.size(b))
+    case _:
+      1n
+
 # how many instructions c has
 def Code.size(c: Cd.Code) -> Nat:
   match c:
@@ -298,6 +305,8 @@ def Code.size(c: Cd.Code) -> Nat:
     # the arguments that come next are known in most cases
     case Cd.Code.more{_, h, _}:
       Code.size(h)
+    case Cd.Code.lit{v}:
+      Lit.size(v)
     case Cd.Code.stuck{}:
       0n
     case _:
@@ -407,6 +416,35 @@ def Term.const(t: Bk.Term, in: Bool) -> Maybe<&2, Fl.Val>:
     case _ _:
       None{}
 
+# the same for a constant of the naive code
+def Lit.const(v: Cd.Val, in: Bool) -> Maybe<&2, Fl.Val>:
+  match v in:
+    case Cd.Val.lab{k} True{}:
+      Fields.end(Sd.Name.is_eq(k, Pg.Program.name.unit()))
+    case Cd.Val.lab{k} False{}:
+      Some{Fl.Val.lab{k}}
+    case Cd.Val.tup{Bk.Quan.Q1{}, a, b} True{}:
+      Fields.con(Lit.const(a, False{}), Lit.const(b, True{}))
+    case Cd.Val.tup{Bk.Quan.Q1{}, Cd.Val.lab{+k}, b} False{}:
+      Maybe.bind(&2, Fl.Val, Fl.Val, Lit.const(b, True{}), vs => Val.flat(Fl.Val.pack(k, vs)))
+    case _ _:
+      None{}
+
+def Lit.number.if(s: Nt.Special, v: Unit -> Maybe<&2, Fl.Val>) -> Maybe<&2, Fl.Val>:
+  match s:
+    case Nt.Special.none{}:
+      None{}
+    case _:
+      v(Unit{})
+
+# the number that the constant v is, when it is one
+def Lit.number(+v: Cd.Val) -> Maybe<&2, Fl.Val>:
+  match v:
+    case Cd.Val.tup{+q, Cd.Val.lab{+k}, +b}:
+      Lit.number.if(Nt.Special.of(k), u => Lit.const(Cd.Val.tup{q, Cd.Val.lab{k}, b}, False{}))
+    case _:
+      None{}
+
 def Body.const(v: Maybe<&2, Fl.Val>, rest: Unit -> Maybe<&2, Body>) -> Maybe<&2, Body>:
   match v:
     case Some{x}:
@@ -437,7 +475,7 @@ def Info.of(+ds: List<&2, Bool>, w: Nat, b: Maybe<&2, Body>, a: Maybe<&2, Arith>
 def Def.info(+d: Bk.Def, code: Bk.Def -> Cd.Def, p: Maybe<&2, Pm.Prim>) -> Info:
   match d:
     case Bk.Def{+k, +t, +v, +o}:
-      Info.of(Def.args(El.Term.takes(v), v), Term.lams(v), Def.body(Bk.Def{k, t, v, o}, code), Maybe.bind(&2, Pm.Prim, Arith, p, q => Arith.of(q)))
+      Info.of(Def.args(Nv.Term.is_fun(v), v), Term.lams(v), Def.body(Bk.Def{k, t, v, o}, code), Maybe.bind(&2, Pm.Prim, Arith, p, q => Arith.of(q)))
 
 def Info.args(i: Maybe<&2, Info>) -> List<&2, Bool>:
   match i:

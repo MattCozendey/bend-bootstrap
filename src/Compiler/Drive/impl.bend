@@ -560,10 +560,24 @@ def Atoms.is_eq(as: List<&2, Cd.Atom>, bs: List<&2, Cd.Atom>) -> Bool:
     case _ _:
       False{}
 
+# of two constants
+def Lit.is_eq(a: Cd.Val, b: Cd.Val) -> Bool:
+  match a b:
+    case Cd.Val.lab{k} Cd.Val.lab{l}:
+      Sd.Name.is_eq(k, l)
+    case Cd.Val.rfl{} Cd.Val.rfl{}:
+      True{}
+    case Cd.Val.tup{p, x, y} Cd.Val.tup{q, z, w}:
+      Bool.all(Nt.Quan.is_eq(p, q), u => Bool.all(Lit.is_eq(x, z), u => Lit.is_eq(y, w)))
+    case _ _:
+      False{}
+
 def Code.is_eq(a: Cd.Code, b: Cd.Code) -> Bool:
   match a b:
     case Cd.Code.ret{x} Cd.Code.ret{y}:
       Atom.is_eq(x, y)
+    case Cd.Code.lit{x} Cd.Code.lit{y}:
+      Lit.is_eq(x, y)
     case Cd.Code.eval{x} Cd.Code.eval{y}:
       Atom.is_eq(x, y)
     case Cd.Code.app{d, f, x} Cd.Code.app{e, g, y}:
@@ -809,6 +823,16 @@ def Hash.atom(a: Cd.Atom, h: U32) -> U32:
     case _:
       Hash.mix(h, 77)
 
+# the first n levels of the constant v
+def Hash.lit(n: Nat, v: Cd.Val, h: U32) -> U32:
+  match n v:
+    case 1n+(+p) Cd.Val.tup{_, a, b}:
+      Hash.lit(p, b, Hash.lit(p, a, Hash.mix(h, 3)))
+    case _ Cd.Val.lab{k}:
+      Hash.name(k, h)
+    case _ _:
+      Hash.mix(h, 7)
+
 # the first n levels of the code c
 def Hash.code(n: Nat, c: Cd.Code, h: U32) -> U32:
   match n c:
@@ -816,6 +840,8 @@ def Hash.code(n: Nat, c: Cd.Code, h: U32) -> U32:
       h
     case 1n+_ Cd.Code.ret{a}:
       Hash.atom(a, Hash.mix(h, 1))
+    case 1n+_ Cd.Code.lit{v}:
+      Hash.lit(64n, v, Hash.mix(h, 23))
     case 1n+_ Cd.Code.eval{a}:
       Hash.atom(a, Hash.mix(h, 2))
     case 1n+_ Cd.Code.app{_, f, x}:
@@ -1347,11 +1373,23 @@ def World.place(+w: World, +t: Tpl) -> Placed:
 # Sizes
 # -----
 
+# n less the size of the constant v
+def Lit.left(v: Cd.Val, n: Nat) -> Nat:
+  match v n:
+    case _ 0n:
+      0n
+    case Cd.Val.tup{_, a, b} 1n+p:
+      Lit.left(a, Lit.left(b, p))
+    case _ 1n+p:
+      p
+
 # n less the size of c, a code with no case; 0 when it has one
 def Code.left(c: Cd.Code, n: Nat) -> Nat:
   match c n:
     case _ 0n:
       0n
+    case Cd.Code.lit{v} n0:
+      Lit.left(v, n0)
     case Cd.Code.push{f, _, d} 1n+p:
       Code.left(f, Code.left(d, p))
     case Cd.Code.tup{_, _, _, d} 1n+p:
@@ -1429,6 +1467,8 @@ def Hole.if(ok: Bool, next: Unit -> Bool) -> Bool:
 def Hole.is_used(c: Cd.Code, +l: Nat) -> Bool:
   match c:
     case Cd.Code.ret{_}:
+      True{}
+    case Cd.Code.lit{_}:
       True{}
     case Cd.Code.eval{a}:
       Atom.is_loc(a, l)
@@ -3346,6 +3386,24 @@ def St.eval(cx: Ctx, +s: St, +x: Sym, w: World) -> Acted:
 # Steps
 # -----
 
+def Lit.or(x: Maybe<&2, Fl.Val>, t: Tab, rest: Tab -> Named) -> Named:
+  match x:
+    case Some{v}:
+      Named{Sym.imm{v}, t}
+    case None{}:
+      rest(t)
+
+# the constant v
+def Lit.named(+v: Cd.Val, t: Tab) -> Named:
+  match v:
+    case Cd.Val.lab{k}:
+      Named{Sym.lab(k), t}
+    case Cd.Val.tup{+q, +a, +b}:
+      Lit.or(Fc.Lit.number(Cd.Val.tup{q, a, b}), t,
+        t2 => Named.with(Lit.named(a, t2), x => t3 => Named.with(Lit.named(b, t3), y => t4 => Pair.named(q, t4, x, y))))
+    case _:
+      Named{Sym.imm{Fl.Val.rfl{}}, t}
+
 def Look.kids(l: Look) -> List<&2, Sym>:
   match l:
     case Look.nam{_, Ent{None{}, nd, _, _}}:
@@ -3416,11 +3474,22 @@ def St.more(p: Sym, s: St, h: Cd.Code, m: Cd.Code, e: List<&2, Sym>, t: Tab, w: 
     case _:
       Acted.step(St.go(s, m, e, t), w)
 
+# s ends with the constant v. A large one is built from its components, one after
+# the other
+def St.lit(small: Bool, v: Cd.Val, +s: St) -> St:
+  match small v:
+    case False{} Cd.Val.tup{q, a, b}:
+      St.go(St.frame(s, Fr{Cd.Code.push{Cd.Code.pair_b(q), [Cd.Atom.loc{0n}], Cd.Code.lit{b}}, Nil{}, Mark.one{}}), Cd.Code.lit{a}, Nil{}, St.tab(s))
+    case _ v0:
+      St.named(s, Cd.Code.ret{Cd.Atom.loc{0n}}, Nil{}, Lit.named(v0, St.tab(s)))
+
 # what to do in the state s, whose code is c and whose environment is e
 def St.code(c: Cd.Code, +cx: Ctx, +s: St, +e: List<&2, Sym>, w: World) -> Acted:
   match c:
     case Cd.Code.ret{a}:
       St.ret(cx, s, Atom.sym(e, a), w)
+    case Cd.Code.lit{+v}:
+      Acted.step(St.lit(Nat.is_lt(0n, Lit.left(v, 64n)), v, s), w)
     case Cd.Code.eval{a}:
       St.eval(cx, s, Atom.sym(e, a), w)
     case Cd.Code.app{d, f, x}:
@@ -3469,13 +3538,45 @@ def St.code(c: Cd.Code, +cx: Ctx, +s: St, +e: List<&2, Sym>, w: World) -> Acted:
     case Cd.Code.stuck{}:
       Acted.stuck(w)
 
-# what to do in the state s
-def St.act(cx: Ctx, s: St, w: World) -> Acted:
+def St.do(cx: Ctx, s: St, w: World) -> Acted:
   match s:
     case St{+c, +e, +fs, +t, Mode{Con{+i, +tk}, +sh, +no, +sl}}:
       St.build(Tab.at(t, i), cx, St{c, e, fs, t, Mode{Con{i, tk}, sh, no, sl}}, i, w)
     case St{+c, +e, +fs, +t, +o}:
       St.code(c, cx, St{c, e, fs, t, o}, e, w)
+
+# how many values a block binds, before the next block goes on: an engine takes no
+# function of any size
+def Block.limit() -> Nat:
+  U32.to_nat(2000)
+
+def St.leave.if(few: Bool, cx: Ctx, +s: St, w: World, +t: Tpl, as: List<&2, Fl.Atom>) -> Acted:
+  match few:
+    case True{}:
+      St.memo.hit(Hit.open{}, cx, s, w, t, as)
+    case False{}:
+      St.box(cx, St.boxed(s), w)
+
+# go on with the state s in another block; m: the template of s
+def St.leave(m: Made, cx: Ctx, +s: St, w: World) -> Acted:
+  match m:
+    case Made.ok{t, +as}:
+      St.leave.if(Nat.is_le(List.length(&2, Fl.Atom, as), Jump.limit()), cx, s, w, t, as)
+    case Made.miss{+i, _}:
+      St.build(Tab.at(St.tab(s), i), cx, St.task(s, i), i, w)
+    case Made.no{}:
+      Acted.fail(w)
+
+def St.act.if(small: Bool, cx: Ctx, +s: St, w: World) -> Acted:
+  match small:
+    case True{}:
+      St.do(cx, s, w)
+    case False{}:
+      St.leave(St.made(St.topped(s)), cx, s, w)
+
+# what to do in the state s
+def St.act(cx: Ctx, +s: St, w: World) -> Acted:
+  St.act.if(Nat.is_lt(Tab.vals(St.tab(s)), Block.limit()), cx, s, w)
 
 # Blocks
 # ------

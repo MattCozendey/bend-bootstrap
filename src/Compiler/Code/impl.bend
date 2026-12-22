@@ -33,6 +33,8 @@ type Atom is Data:
 type Code is Data:
   # end with the value a
   Code.ret{a: Atom}
+  # end with the constant v, which is Data
+  Code.lit{v: Val}
   # end with the value of the unevaluated a
   Code.eval{a: Atom}
   # call the function f; d: x is dead
@@ -503,6 +505,8 @@ def State.step(+ds: List<&2, Def>, s: State) -> Step:
       match c:
         case Code.ret{a}:
           Step.with(Atom.val(ds, e, a), v => Step.ret(v, fs))
+        case Code.lit{v}:
+          Step.ret(v, fs)
         case Code.eval{a}:
           Step.with(Atom.val(ds, e, a), v => Step.eval(v, fs))
         case Code.app{d, f, x}:

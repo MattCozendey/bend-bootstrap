@@ -155,6 +155,8 @@ def State.words(+ds: List<&2, Cd.Def>, s: Cd.State) -> Maybe<&2, Nat>:
       match c:
         case Cd.Code.ret{a}:
           Some{Nat.add(Maybe.words(Cd.Atom.val(ds, e, a)), Frames.words(fs))}
+        case Cd.Code.lit{v}:
+          Some{Nat.add(Val.words(v, False{}), Frames.words(fs))}
         case Cd.Code.eval{a}:
           Some{Nat.add(Maybe.words(Cd.Atom.val(ds, e, a)), Frames.words(fs))}
         case Cd.Code.app{_, f, x}:
