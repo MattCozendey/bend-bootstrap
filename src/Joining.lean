@@ -1,5 +1,9 @@
 import Joining.Compiler
+import Joining.Generated.Build
+import Joining.Generated.Compile
 import Joining.Generated.Exists
+import Joining.Generated.Incremental
+import Joining.Generated.Sessions
 import Joining.Generated.Trusted
 import Joining.Gives
 import Joining.GivesRun
@@ -9,8 +13,11 @@ import Joining.Kit
 import Joining.Laws
 import Joining.NeedRun
 import Joining.OrLaw
+import Joining.Promises
+import Joining.Proved
 import Joining.Rename
 import Joining.SelfHost
+import Joining.Traces
 import Joining.Trusted
 import Joining.Unbytes
 import Joining.Values

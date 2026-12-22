@@ -3,13 +3,13 @@
 ;;
 ;; Tests of kind b (bend2 skill): the Bend version of WASM against the spec,
 ;; for the name section that the compiler writes after a module's other
-;; sections (Wasm.encode.named of src/Compiler/Cir/impl.bend): a custom
-;; section named name, of one subsection (id 1) that names each function.
-;; Its size depends on the program's compiled defs, so it takes each width
-;; that an LEB128 number of 32 bits can have, and no official test of the
-;; pinned commit runs a module with a custom section. A law cannot state
-;; them: we know of no Lean or Bend version of the spec. Each expected result
-;; is the spec's (convert.ts).
+;; sections (Names.section of src/Compiler/Module/impl.bend): a custom
+;; section named name, of one subsection (id 1) that names functions. Its
+;; size depends on the program, so it takes each width that an LEB128 number
+;; of 32 bits can have, and no official test of the pinned commit runs a
+;; module with a custom section. A law cannot state them: we know of no Lean
+;; or Bend version of the spec. Each expected result is the spec's
+;; (convert.ts).
 ;;
 ;; Each module is
 ;;   (module (func (export "f") (result i32) (i32.const n)))

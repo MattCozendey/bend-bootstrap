@@ -33,7 +33,7 @@ import {
 import { join, resolve } from "node:path";
 import { createInterface } from "node:readline";
 import { Readable } from "node:stream";
-import { getArgs, getBend, getBendCheck, getLake, REPO, run } from "./Shared/shared.ts";
+import { getArgs, getBend, getBendCheck, getFileHash, getLake, REPO, run } from "./Shared/shared.ts";
 
 // types
 
@@ -101,10 +101,6 @@ const openLog = (file: string) => createWriteStream(file, { flags: "a" });
 
 const closeLog = (log: ReturnType<typeof openLog>) =>
   new Promise<void>((done) => log.end(() => done()));
-
-// a hash of a file's bytes
-const getFileHash = (file: string): string =>
-  createHash("sha256").update(readFileSync(file)).digest("hex");
 
 // how far bend -o is, from its log: what bend2 does now and for how long, and the slowest defs
 const getLowerStatus = (log: string, now: number, since: number): string => {

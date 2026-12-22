@@ -65,3 +65,15 @@ theorem trusted_binary (hc : Book.check B = .ok ()) (hB : Trusted.missing B = []
     fun o n' m' g hm => enough_memory hc hB hn (prune_gives.2 g) hm, fun f' e' => in_subset hc hB hn⟩
   obtain ⟨n', g⟩ := no_wrong_result hc hB hn r
   exact ⟨n', prune_gives.1 g⟩
+
+-- one binary makes the next, with no run of the interpreter: wc is the binary of a book B
+-- that holds a compiler and its laws, C the book of the next compiler. wc writes w for C's
+-- pruned book, and w writes c for the same bytes. Then c is what the interpreter writes when it
+-- runs C on them, which is what trusted_binary asks of C's binary
+theorem next_binary {C : Book} {c : List UInt8} {e' : Engine} (hc : Book.check B = .ok ()) (hB : Trusted.missing B = [])
+    (hs : interp B fuel (write (prune B)) = some (wc, k))
+    (hw : Runs B (wasmRun f wc (write (prune C)) e) (resultOf w))
+    (hn : Runs B (wasmRun f' w (write (prune C)) e') (resultOf c)) :
+    ∃ n, interp C n (write (prune C)) = some (c, n) := by
+  obtain ⟨n, g⟩ := (trusted_binary hc hB hs hw).1 f' e' c hn
+  exact ⟨n, interp_iff.2 ⟨g, Nat.le_refl n⟩⟩

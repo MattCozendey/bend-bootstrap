@@ -1,172 +1,244 @@
 import Base
 import ../../Shared/shared.bend as Sd
 import ../../Book/impl.bend as Bk
-import ../../Program/impl.bend as Pg
-import ../../Backend/impl.bend as BkEnd
-import ../../Backend/Router/impl.bend as Rt
+import ../../Compiler/Native/impl.bend as Nt
+import ../../Compiler/Drive/impl.bend as Dr
+import ../../Compiler/Link/impl.bend as Lk
+import ../../Compiler/Build/impl.bend as Bd
 import ../../Incremental/impl.bend as Inc
-import ../../Incremental/Trie/impl.bend as Tr
-import ../../Incremental/Engine/impl.bend as Eng
-import ../../Supercompiler/impl.bend as Opt
+import ../../Incremental/Engine/impl.bend as En
 
-# Session.Server
+# Compile server
 # ==============
 #
-# Live multi-agent incremental compiler server over the pure Halt | Do(req, k)
-# interaction protocol. Holds one shared persistent EngineState (indexed radix
-# trie, resumable per-def supercompiler states, cached CompiledUnits) plus
-# structured flamegraph ProfileSpans (per-agent, Host / Worker / GpuKernel).
+# A compiler that many clients use at the same time: they all change and compile
+# one book. Each turn takes one command and ends as those of a session do (Halt or
+# Do of src/Session): with a reply, and, unless it is the last one, the server
+# that takes the next command.
+
+# Patches
+# -------
 #
-# Commands (from any agent):
-#   Cmd.apply_delta{agent_id, delta}       -> updates shared EngineState with early cutoff
-#   Cmd.load_book{agent_id, book_bytes}    -> hash-diffs against live state into minimal deltas
-#   Cmd.refine{agent_id, def_id, fuel}     -> resumes supercompilation via proven Fuel.resume
-#   Cmd.trace_def{agent_id, def_id, fuel}  -> returns deterministic lazy RewriteEvents
-#   Cmd.compile{agent_id, opt_fuel}        -> compiles current book via Router (fast + fallback)
-#   Cmd.profile_dump{agent_id}             -> returns flamegraph ProfileSpans
-#   Cmd.halt{agent_id}                     -> ends session cleanly (Halt)
+# The list of all bytes of a large module is so much memory that the collector would
+# move the whole engine at each compile. So the server sends a few patches at a time,
+# and writes their bytes when it is their turn.
 
-# Structured flamegraph span (kind: 0=Host, 1=ParallelWorker, 2=GpuKernel)
-type ProfileSpan is Data:
-  ProfileSpan{
-    agent_id: U32,
-    span_id: U32,
-    parent_span: U32,
-    origin_id: U32,
-    kind: U32,
-    ticks: U32,
-    alloc_bytes: U32
-  }
+# about how many bytes go out at once
+def Reply.room() -> Nat:
+  U32.to_nat(8192)
 
-type ServerCmd is Data:
-  ServerCmd.apply_delta{agent_id: U32, delta: Inc.DefDelta}
-  ServerCmd.load_book{agent_id: U32, book_bytes: List<&2, Word(8n)>}
-  ServerCmd.refine{agent_id: U32, def_id: U32, extra_fuel: U32}
-  ServerCmd.trace_def{agent_id: U32, def_id: U32, fuel: U32}
-  ServerCmd.compile{agent_id: U32, opt_fuel: U32}
-  ServerCmd.sync_units{agent_id: U32}
-  ServerCmd.profile_dump{agent_id: U32}
-  ServerCmd.halt{agent_id: U32}
+# the patches of a reply, the last one first, and those after them
+type Cut is Data:
+  Cut{xs: List<&2, Lk.Patch>, ps: List<&2, Lk.Patch>}
 
-type ServerReply is Data:
-  ServerReply.ack{revision: U32}
-  ServerReply.wasm{bytes: List<&2, Word(8n)>}
-  ServerReply.sync{recompiled: U32, reused: U32}
-  ServerReply.trace{events: List<&2, Opt.RewriteEvent>}
-  ServerReply.profile{spans: List<&2, ProfileSpan>}
-  ServerReply.err{code: U32}
+def Patches.cut(ps: List<&2, Lk.Patch>, room: Nat, r: List<&2, Lk.Patch>) -> Cut:
+  match ps room:
+    case Con{+p, rest} 1n+m:
+      Patches.cut(rest, Nat.sub(1n+m, Lk.Patch.room(p)), Con{p, r})
+    case ps0 _:
+      Cut{r, ps0}
 
-type ServerState is Data:
-  ServerState{
-    engine: Eng.EngineState,
-    spans: List<&2, ProfileSpan>,
-    next_span: U32
-  }
+def Patches.put(xs: List<&2, Lk.Patch>, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
+  match xs:
+    case Nil{}:
+      r
+    case Con{x, rest}:
+      Patches.put(rest, Lk.Patch.put(x, r))
 
-type ServerTurn is Data:
-  ServerTurn.halt{reply: ServerReply}
-  ServerTurn.do{reply: ServerReply, next: ServerState}
+# Commands
+# --------
 
-def Server.init() -> ServerState:
-  ServerState{Eng.Engine.empty(), [], 0}
+type Cmd is Data:
+  # take the book whose bytes are p in place of the one at hand
+  Cmd.load{p: List<&2, Word(8n)>}
+  # take the defs of the book whose bytes are p in place of those with their names
+  Cmd.upsert{p: List<&2, Word(8n)>}
+  # remove the def k
+  Cmd.remove{k: List<&2, Word(8n)>}
+  Cmd.compile{}
+  # the next part of the module
+  Cmd.next{}
+  # what the optimizer decided for the side s of the def k
+  Cmd.log{s: Nt.Side, k: List<&2, Word(8n)>}
+  Cmd.halt{}
+  # bytes that are no command
+  Cmd.bad{}
 
-def Server.revision(e: Eng.EngineState) -> U32:
-  match e:
-    case Eng.EngineState{_, _, _, rev, _, _}:
-      rev
+type Reply is Data:
+  # the book is changed; rev: how many times so far
+  Reply.ack{rev: U32}
+  # the last part of a module, and one that has others after it
+  Reply.module{p: List<&2, Word(8n)>}
+  Reply.part{p: List<&2, Word(8n)>}
+  # the calls that it put code in place of or left, in their order; None{}: it left
+  # the plain code
+  Reply.log{cs: Maybe<&2, List<&2, Dr.Choice>>}
+  # the program at hand has no such functions, or was not compiled
+  Reply.unknown{}
+  # there is no book in the bytes of the command
+  Reply.no_book{}
+  Reply.no_command{}
 
-def Server.record(
-  eng: Eng.EngineState,
-  spans: List<&2, ProfileSpan>,
-  +next_span: U32,
-  agent_id: U32,
-  origin_id: U32,
-  ticks: U32,
-  reply: ServerReply
-) -> ServerTurn:
-  +sp = {ProfileSpan{agent_id, next_span, 0, origin_id, 0, ticks, 0} : ProfileSpan}
-  ServerTurn.do{reply, ServerState{eng, Con{sp, spans}, U32.add(next_span, 1)}}
+# ps: the patches that the host does not have yet
+type Server is Data:
+  Server{st: En.Engine, rev: U32, ps: List<&2, Lk.Patch>}
 
-def Server.load_book.of(
-  +eng: Eng.EngineState,
-  spans: List<&2, ProfileSpan>,
-  next_span: U32,
-  agent_id: U32,
-  parsed: Maybe<List<&2, Bk.Def>>
-) -> ServerTurn:
-  match parsed:
+type Turn is Data:
+  Turn.halt{r: Reply}
+  Turn.do{r: Reply, next: Server}
+
+# a server without a book. n: how many defs the optimizer may put in place of
+# calls, in each object
+def Server.open(n: Nat) -> Server:
+  Server{En.Engine.open(Bd.Runtime.obj(), n), 0, Nil{}}
+
+# Turns
+# -----
+
+def Server.changed(st: En.Engine, +rev: U32, ps: List<&2, Lk.Patch>) -> Turn:
+  Turn.do{Reply.ack{U32.inc(rev)}, Server{st, U32.inc(rev), ps}}
+
+def Server.load(ds: Maybe<List<&2, Bk.Def>>, st: En.Engine, rev: U32, ps: List<&2, Lk.Patch>) -> Turn:
+  match ds:
+    case Some{ds0}:
+      Server.changed(En.Engine.load(ds0, st), rev, ps)
     case None{}:
-      Server.record(eng, spans, next_span, agent_id, 0, 1, ServerReply.err{1})
-    case Some{new_ds}:
-      +eng2 = Eng.Engine.apply_deltas(eng, Eng.Engine.diff_books(Eng.Engine.book_defs(eng), new_ds))
-      Server.record(eng2, spans, next_span, agent_id, 0, 10, ServerReply.ack{Server.revision(eng2)})
+      Turn.do{Reply.no_book{}, Server{st, rev, ps}}
 
-def Server.trace_def.of(
-  eng: Eng.EngineState,
-  spans: List<&2, ProfileSpan>,
-  next_span: U32,
-  agent_id: U32,
-  +def_id: U32,
-  +fuel: U32,
-  m: Maybe<&2, Eng.CachedDef>
-) -> ServerTurn:
-  match m:
+def Defs.upserts(ds: List<&2, Bk.Def>) -> List<&2, Inc.DefDelta>:
+  match ds:
+    case Nil{}:
+      Nil{}
+    case Con{d, rest}:
+      Con{Inc.DefDelta.upsert{d}, Defs.upserts(rest)}
+
+def Server.upsert(ds: Maybe<List<&2, Bk.Def>>, st: En.Engine, rev: U32, ps: List<&2, Lk.Patch>) -> Turn:
+  match ds:
+    case Some{ds0}:
+      Server.changed(En.Engine.edit(Defs.upserts(ds0), st), rev, ps)
     case None{}:
-      Server.record(eng, spans, next_span, agent_id, def_id, 1, ServerReply.err{2})
-    case Some{Eng.CachedDef{_, _, _, _, raw, _, _, _, _, _, _, _}}:
-      Server.record(eng, spans, next_span, agent_id, def_id, fuel,
-        ServerReply.trace{Opt.Opt.trace_def(fuel, raw, def_id)})
+      Turn.do{Reply.no_book{}, Server{st, rev, ps}}
 
-def Server.defs_trie(e: Eng.EngineState) -> Tr.Trie<Eng.CachedDef>:
-  match e:
-    case Eng.EngineState{defs, _, _, _, _, _}:
-      defs
+def Server.cut(c: Cut, st: En.Engine, rev: U32) -> Turn:
+  match c:
+    case Cut{xs, Nil{}}:
+      Turn.do{Reply.module{Patches.put(xs, Nil{})}, Server{st, rev, Nil{}}}
+    case Cut{xs, Con{p, ps}}:
+      Turn.do{Reply.part{Patches.put(xs, Nil{})}, Server{st, rev, Con{p, ps}}}
 
-def Server.compile.routed(
-  route: BkEnd.Router.Route,
-  +eng: Eng.EngineState,
-  spans: List<&2, ProfileSpan>,
-  next_span: U32,
-  aid: U32,
-  fuel: U32
-) -> ServerTurn:
-  match route:
-    case BkEnd.Router.Route.fast{}:
-      Server.record(eng, spans, next_span, aid, 0, fuel,
-        ServerReply.wasm{Rt.Router.link_fast(3n, [Rt.Router.id_entry_unit()], [4], [Pg.Program.name.main()])})
-    case BkEnd.Router.Route.fallback{}:
-      Server.record(eng, spans, next_span, aid, 0, fuel, ServerReply.ack{Server.revision(eng)})
+def Server.compiled(c: En.Compiled, ps: List<&2, Lk.Patch>, rev: U32) -> Turn:
+  match c:
+    case En.Compiled{qs, st, _}:
+      Server.cut(Patches.cut(List.append(&2, Lk.Patch, ps, qs), Reply.room(), Nil{}), st, rev)
 
-def Server.sync_units.of(
-  spans: List<&2, ProfileSpan>,
-  next_span: U32,
-  aid: U32,
-  out: Eng.EngineUnitsOut
-) -> ServerTurn:
-  match out:
-    case Eng.EngineUnitsOut{eng2, _, +rc, ru}:
-      Server.record(eng2, spans, next_span, aid, 0, rc, ServerReply.sync{rc, ru})
+def Reply.of(lg: Maybe<&2, Maybe<&2, List<&2, Dr.Choice>>>) -> Reply:
+  match lg:
+    case Some{cs}:
+      Reply.log{cs}
+    case None{}:
+      Reply.unknown{}
 
-# Execute one multi-agent command turn against the shared persistent ServerState
-def Server.step(st: ServerState, cmd: ServerCmd) -> ServerTurn:
-  match st cmd:
-    case ServerState{eng, spans, next_span} ServerCmd.apply_delta{aid, delta}:
-      +eng2 = Eng.Engine.apply_delta(eng, delta)
-      Server.record(eng2, spans, next_span, aid, 0, 1, ServerReply.ack{Server.revision(eng2)})
-    case ServerState{+eng, spans, next_span} ServerCmd.load_book{aid, bs}:
-      Server.load_book.of(eng, spans, next_span, aid, Bk.Book.read(bs))
-    case ServerState{eng, spans, next_span} ServerCmd.refine{aid, +did, +fuel}:
-      +eng2 = Eng.Engine.refine_def(eng, did, fuel)
-      Server.record(eng2, spans, next_span, aid, did, fuel, ServerReply.ack{Server.revision(eng2)})
-    case ServerState{+eng, spans, next_span} ServerCmd.trace_def{aid, +did, +fuel}:
-      Server.trace_def.of(eng, spans, next_span, aid, did, fuel,
-        Tr.Trie.get(Eng.CachedDef, did, Server.defs_trie(eng)))
-    case ServerState{+eng, spans, next_span} ServerCmd.compile{aid, +fuel}:
-      +ds = Opt.Opt.book_safe(fuel, Eng.Engine.book_defs(eng))
-      Server.compile.routed(Rt.Router.decide(ds), eng, spans, next_span, aid, fuel)
-    case ServerState{eng, spans, next_span} ServerCmd.sync_units{aid}:
-      Server.sync_units.of(spans, next_span, aid, Eng.Engine.sync_units(eng))
-    case ServerState{eng, +spans, next_span} ServerCmd.profile_dump{aid}:
-      Server.record(eng, spans, next_span, aid, 0, 1, ServerReply.profile{spans})
-    case ServerState{eng, _, _} ServerCmd.halt{_}:
-      ServerTurn.halt{ServerReply.ack{Server.revision(eng)}}
+def Server.step(sv: Server, c: Cmd) -> Turn:
+  match sv c:
+    case Server{st, rev, ps} Cmd.load{p}:
+      Server.load(Bk.Book.read(p), st, rev, ps)
+    case Server{st, rev, ps} Cmd.upsert{p}:
+      Server.upsert(Bk.Book.read(p), st, rev, ps)
+    case Server{st, rev, ps} Cmd.remove{k}:
+      Server.changed(En.Engine.edit([Inc.DefDelta.remove{k}], st), rev, ps)
+    case Server{st, rev, ps} Cmd.compile{}:
+      Server.compiled(En.Engine.compile(st), ps, rev)
+    case Server{st, rev, ps} Cmd.next{}:
+      Server.cut(Patches.cut(ps, Reply.room(), Nil{}), st, rev)
+    case Server{+st, rev, ps} Cmd.log{s, k}:
+      Turn.do{Reply.of(En.Engine.log(st, s, k)), Server{st, rev, ps}}
+    case Server{_, rev, _} Cmd.halt{}:
+      Turn.halt{Reply.ack{rev}}
+    case sv0 Cmd.bad{}:
+      Turn.do{Reply.no_command{}, sv0}
+
+# Bytes
+# -----
+#
+# A command is a letter and what it needs: L and U a book, R a name, G a name after
+# c (its calls) or v (its value), C, N (the next part) and H nothing. A reply is a
+# letter, too: A and the revision, T and a part of the module, M and its last part, G
+# and the choices, P (plain code), N (nothing known of it, or no part is left), B (no
+# book), or E (no command). A number has 4 bytes, the lowest one first.
+
+def Side.read(is_value: Bool) -> Nt.Side:
+  match is_value:
+    case True{}:
+      Nt.Side.value{}
+    case False{}:
+      Nt.Side.call{}
+
+def Cmd.log.read(p: List<&2, Word(8n)>) -> Cmd:
+  match p:
+    case Con{b, k}:
+      Cmd.log{Side.read(U32.is_eq(Sd.Byte.to_u32(b), 118)), k}
+    case Nil{}:
+      Cmd.bad{}
+
+def Cmd.if(is_it: Bool, c: Unit -> Cmd, other: Unit -> Cmd) -> Cmd:
+  match is_it:
+    case True{}:
+      c(Unit{})
+    case False{}:
+      other(Unit{})
+
+def Cmd.of(+b: U32, +p: List<&2, Word(8n)>) -> Cmd:
+  Cmd.if(U32.is_eq(b, 76), u => Cmd.load{p}, u =>
+    Cmd.if(U32.is_eq(b, 85), u => Cmd.upsert{p}, u =>
+      Cmd.if(U32.is_eq(b, 82), u => Cmd.remove{p}, u =>
+        Cmd.if(U32.is_eq(b, 67), u => Cmd.compile{}, u =>
+          Cmd.if(U32.is_eq(b, 71), u => Cmd.log.read(p), u =>
+            Cmd.if(U32.is_eq(b, 78), u => Cmd.next{}, u =>
+              Cmd.if(U32.is_eq(b, 72), u => Cmd.halt{}, u => Cmd.bad{})))))))
+
+def Cmd.read(p: List<&2, Word(8n)>) -> Cmd:
+  match p:
+    case Con{b, rest}:
+      Cmd.of(Sd.Byte.to_u32(b), rest)
+    case Nil{}:
+      Cmd.bad{}
+
+def Put(b: U32, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
+  Con{Sd.Byte.from_u32(b), r}
+
+def Put.number(+x: U32, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
+  Put(x, Put(U32.shrn(x, 8n), Put(U32.shrn(x, 16n), Put(U32.shrn(x, 24n), r))))
+
+def Bool.byte(b: Bool) -> U32:
+  match b:
+    case True{}:
+      1
+    case False{}:
+      0
+
+# for each call: whether code took its place, and the name of its def
+def Choices.put(cs: List<&2, Dr.Choice>) -> List<&2, Word(8n)>:
+  match cs:
+    case Nil{}:
+      Nil{}
+    case Con{Dr.Choice{+k, u}, rest}:
+      Put(Bool.byte(u), Put.number(U32.from_nat(List.length(&2, Word(8n), k)), List.append(&2, Word(8n), k, Choices.put(rest))))
+
+def Reply.put(r: Reply) -> List<&2, Word(8n)>:
+  match r:
+    case Reply.ack{rev}:
+      Put(65, Put.number(rev, Nil{}))
+    case Reply.module{p}:
+      Put(77, p)
+    case Reply.part{p}:
+      Put(84, p)
+    case Reply.log{Some{cs}}:
+      Put(71, Choices.put(cs))
+    case Reply.log{None{}}:
+      Put(80, Nil{})
+    case Reply.unknown{}:
+      Put(78, Nil{})
+    case Reply.no_book{}:
+      Put(66, Nil{})
+    case Reply.no_command{}:
+      Put(69, Nil{})

@@ -2,10 +2,9 @@
 ;; ======
 ;;
 ;; Tests of kind b (bend2 skill): the Bend version of WASM against the spec,
-;; for the forms of stores that the compiler emits and that no official test
-;; of the pinned commit runs (README 3.1). A law cannot state them: we
-;; know of no Lean or Bend version of the spec. Each expected result is the
-;; spec's (convert.ts).
+;; for forms of i32.store and i32.store8 that no official test of the pinned
+;; commit runs (README 3.1). A law cannot state them: we know of no Lean or
+;; Bend version of the spec. Each expected result is the spec's (convert.ts).
 
 (module
   (memory 1)

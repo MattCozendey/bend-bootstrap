@@ -3,12 +3,12 @@
 // (src/Wasm/scripts/Host.lean), and a real host, src/Compiler/tests/host.ts in bun's engine, give
 // the same outcome. A law cannot state it: the real host is not Bend. The cases are the paths of
 // host/cases.wasm and the modules host/init.wasm and host/nomemory.wasm, whose outcomes are also
-// fixed here, and a few compiled programs, which the compiler's own code compiles in the Lean
-// interpreter, all on an engine that grants each grow within 2^16 pages and each call, and accepts
-// each module, as bun does on these. Bun never refuses a grow, so on engines that refuse some (fewer
-// pages, answers that refuse a grow or a call, or a refused module: README 1.6), the model
-// alone runs paths of host/cases.wasm and a compiled program, and must give the outcome that the
-// spec gives on that engine, fixed here. WORK is a folder for what the tests write.
+// fixed here, and a few programs that src/main.wasm compiles, all on an engine that grants each
+// grow within 2^16 pages and each call, and accepts each module, as bun does on these. Bun never
+// refuses a grow, so on engines that refuse some (fewer pages, answers that refuse a grow or a
+// call, or a refused module: README 1.6), the model alone runs paths of host/cases.wasm and a
+// compiled program, and must give the outcome that the spec gives on that engine, fixed here. WORK
+// is a folder for what the tests write.
 //
 //   bun src/Wasm/tests/agree.ts WORK
 
@@ -16,7 +16,17 @@
 
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
-import { getArgs, getBend, getLake, REPO, run } from "../../Shared/shared.ts";
+import { writeBooks } from "../../Compiler/bench/books.ts";
+import {
+  getArgs,
+  getBend,
+  getLake,
+  getOutcome,
+  MAIN,
+  REPO,
+  run,
+  runModule,
+} from "../../Shared/shared.ts";
 
 // types
 
@@ -41,7 +51,6 @@ type Case = {
 // constants
 
 const HERE = import.meta.dir;
-const HOST = join(REPO, "src/Compiler/tests/host.ts");
 const CASES = join(HERE, "host", "cases.wasm");
 const INIT = join(HERE, "host", "init.wasm");
 const NOMEMORY = join(HERE, "host", "nomemory.wasm");
@@ -121,14 +130,21 @@ const ENGINES: readonly Case[] = [
     engine: { pages: 65536, grows: "", calls },
     want: "out_of_stack",
   })),
-  // alloc grows the memory for the input, and the engine refuses, as the spec lets it
-  // (memory.grow-fail): alloc gives -1
+  // a compiled program that the engine gives no more memory (memory.grow-fail): alloc finds no
+  // room for this input, and gives -1; it finds some for a small one, and the program runs
   {
-    name: "echo.g0",
+    name: "echo.full",
     module: { program: "echo" },
     input: "x".repeat(65536),
-    engine: { pages: 65536, grows: "0" },
+    engine: { pages: 65536, grows: "0".repeat(16) },
     want: "out_of_memory",
+  },
+  {
+    name: "echo.small",
+    module: { program: "echo" },
+    input: "hi",
+    engine: { pages: 65536, grows: "0".repeat(16) },
+    want: `result ${Buffer.from("hi").toString("hex")}`,
   },
 ];
 
@@ -147,9 +163,7 @@ const COMPILED: readonly Case[] = [
 // the outcome that bun's host.ts gives, as Host.lean writes the model's: it prints result,
 // out_of_memory or no_result, and anything else (another status, or an error) is a trap
 const getRealOutcome = (wasm: string, input: string, output: string): string => {
-  const said = Bun.spawnSync({ cmd: [process.execPath, HOST, wasm, input, output] })
-    .stdout.toString()
-    .trim();
+  const said = getOutcome(wasm, input, output);
   if (said === "result") return `result ${readFileSync(output).toString("hex")}`;
   return said === "out_of_memory" || said === "no_result" ? said : "trap";
 };
@@ -167,47 +181,41 @@ const work = resolve(workArg);
 const at = (file: string) => join(work, file);
 mkdirSync(work, { recursive: true });
 
-run(getBend(join(REPO, "src/main.bend"), at("main.bendtt")));
+run(getBend(join(REPO, "src/Wasm/impl.bend"), at("wasm.bendtt")));
 const cases = [...HOSTED, ...COMPILED, ...ENGINES];
 const programs = [
   ...new Set(cases.flatMap((c) => ("program" in c.module ? [c.module.program] : []))),
 ];
-programs.forEach((p) =>
-  run(getBend(join(REPO, "src/Compiler/tests/progs", `${p}.bend`), at(`${p}.bendtt`))),
+writeBooks(
+  programs.map((p) => join(REPO, "src/Compiler/tests/progs", `${p}.bend`)),
+  work,
 );
-writeFileSync(
-  at("write.jobs"),
-  programs.map((p) => `${at(`${p}.bendtt`)}\t${at(`${p}.book`)}\n`).join(""),
-);
-run({
-  ...getLake(["lean", "src/Book/scripts/Write.lean"], { JOBS: at("write.jobs") }),
-  stdout: "ignore",
-});
+programs.forEach((p) => runModule(MAIN, at(`${p}.book`), at(`${p}.wasm`)));
+const getWasm = ({ module }: Case) =>
+  "wasm" in module ? module.wasm : at(`${module.program}.wasm`);
 
 cases.forEach((c) => writeFileSync(at(`${c.name}.in`), c.input));
 writeFileSync(
   at("host.jobs"),
   cases
     .map((c) => {
-      const module = "wasm" in c.module ? c.module.wasm : at(`${c.module.program}.book`);
       const engine =
         c.engine === undefined
           ? ""
           : `\t${c.engine.pages}\t${c.engine.grows}\t${c.engine.accepts === false ? 0 : 1}` +
             `\t${(c.engine.calls ?? []).join(",")}`;
-      return `${module}\t${at(`${c.name}.in`)}\t${at(`${c.name}.model`)}${engine}\n`;
+      return `${getWasm(c)}\t${at(`${c.name}.in`)}\t${at(`${c.name}.model`)}${engine}\n`;
     })
     .join(""),
 );
 run(
   getLake(["lean", "src/Wasm/scripts/Host.lean"], {
-    BOOK: at("main.bendtt"),
+    BOOK: at("wasm.bendtt"),
     JOBS: at("host.jobs"),
   }),
 );
 
 const failures = cases.filter((c) => {
-  const wasm = "wasm" in c.module ? c.module.wasm : at(`${c.name}.model.wasm`);
   const model = getModelOutcome(at(`${c.name}.model`));
   const want = c.want === undefined ? "" : `, want ${c.want}`;
   if (c.engine !== undefined) {
@@ -219,7 +227,7 @@ const failures = cases.filter((c) => {
     );
     return !ok;
   }
-  const real = getRealOutcome(wasm, at(`${c.name}.in`), at(`${c.name}.bun`));
+  const real = getRealOutcome(getWasm(c), at(`${c.name}.in`), at(`${c.name}.bun`));
   const ok = model === real && (c.want === undefined || model === c.want);
   console.log(`${ok ? "ok  " : "FAIL"} ${c.name}: model ${model}, bun ${real}${want}`);
   return !ok;

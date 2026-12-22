@@ -1,17 +1,17 @@
 // differential.ts WORK: a test of kind b (bend2 skill) of the Bend version of WASM (the section
-// Wasm of src/Wasm/impl.bend) against a source that we do not own: the spec's reference
-// interpreter at the commit that the tests pin (spec.ts, README 3.1). Each seed makes a
-// module inside the subset (README 1.6): of the instructions and module parts that the
-// compiler emits, in their general forms (each block type, branches with values at each depth,
-// any number of results, memory 0 named or not, LEB128 numbers in their fewest bytes or padded),
-// but nothing outside the subset; most of them valid, with loops that end, and some made invalid or
-// cut short. oracle.ml gives what the reference interpreter gives for the module and for calls of
-// its exports, which become the assertions of a binary script; WasmTests.lean runs the model on
-// them as on the official tests. An assertion that fails, is unsupported or runs out of fuel is a
-// mismatch: the script prints the module's bytes in hex and the calls, and stops with 1. The
-// reference interpreter makes each memory in full, so a module's memory stays within a few pages:
-// a grow is by a few pages, or by one that must fail. It runs with the spec and the tools that
-// spec.ts pins; WORK is a folder for what it writes. SEEDS=n runs n seeds, not SEEDS.
+// Wasm of src/Wasm/impl.bend) against a source that we do not own: the spec's reference interpreter
+// at the commit that the tests pin (spec.ts, README 3.1). Each seed makes a module inside the
+// subset (README 1.6): of i32 instructions, blocks, branches, calls and a memory with its data, in
+// their general forms (each block type, branches with values at each depth, any number of results,
+// memory 0 named or not, LEB128 numbers in their fewest bytes or padded); most of them valid, with
+// loops that end, and some made invalid or cut short. oracle.ml gives what the reference
+// interpreter gives for the module and for calls of its exports, which become the assertions of a
+// binary script; WasmTests.lean runs the model on them as on the official tests. An assertion that
+// fails, is unsupported or runs out of fuel is a mismatch: the script prints the module's bytes in
+// hex and the calls, and stops with 1. The reference interpreter makes each memory in full, so a
+// module's memory stays within a few pages: a grow is by a few pages, or by one that must fail. It
+// runs with the spec and the tools that spec.ts pins; WORK is a folder for what it writes. SEEDS=n
+// runs n seeds, not SEEDS.
 //
 //   opam exec --switch=wasm-spec -- bun src/Wasm/tests/differential.ts WORK
 
@@ -106,7 +106,7 @@ const ADDRESSES = [
 const OFFSETS = [0, 0, 0, 1, 2, 3, 4, 8, 20, 255, 256, 65535, 65536, 0xfffffffc];
 // grows by a few pages, and by more than 2^16 pages, which must fail
 const DELTAS = [0, 0, 1, 1, 2, 65537, 0x80000000, 0xffffffff];
-// the opcodes of the binary operators and comparisons that the compiler emits, and eqz
+// the opcodes of binary operators and comparisons of i32, and of eqz
 const BINARY = [0x6a, 0x6b, 0x71, 0x72, 0x74, 0x76, 0x46, 0x47, 0x49, 0x4b, 0x4d, 0x4f];
 const EQZ = 0x45;
 const SUB = 0x6b;

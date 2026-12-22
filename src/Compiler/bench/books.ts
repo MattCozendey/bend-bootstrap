@@ -1,6 +1,6 @@
 // books.ts WORK FILE...: writes the book of each .bend program FILE, the input of the compiler of
 // README 2.5, to WORK/<name>.book, and with JS=1 also the JS that `bend -o` writes for it, to
-// WORK/<name>.mjs. As a module, it gives writeBooks to the tests of the compiler.
+// WORK/<name>.mjs. As a module, it gives writeBooks to the tests.
 //
 //   [JS=1] bun books.ts WORK FILE...
 

@@ -32,6 +32,7 @@ const OUTSIDE = [
 ];
 const OWN = [
   "stores", "loads", "branches", "invalid", "results", "encodings", "types", "names", "relaxed_trunc",
+  "modules", "words", "tail",
 ];
 const HOST = ["cases", "init", "nomemory"];
 const CORE = "test/core/";

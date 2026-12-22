@@ -22,7 +22,8 @@
 
 import { existsSync, mkdirSync, readFileSync, renameSync } from "node:fs";
 import { join, resolve } from "node:path";
-import { getArgs, getBend, getLake, REPO, run } from "./Shared/shared.ts";
+import { writeBooks } from "./Compiler/bench/books.ts";
+import { getArgs, getBend, getLake, MAIN, REPO, run, runModule } from "./Shared/shared.ts";
 
 // constants
 
@@ -50,12 +51,16 @@ run(getLake(["lean", "src/Joining/scripts/Trusted.lean"], { BOOK: at("main.bendt
 console.log("2. ok: main.bend's book holds the proven Bend versions exactly");
 
 run(getBend(join(REPO, "src/Wasm/impl.bend"), at("wasm.bendtt")));
+writeBooks([join(REPO, "src/Compiler/tests/forms.bend")], work);
+runModule(MAIN, at("forms.book"), at("forms.wasm"));
+// the program gives the same modules on each input
+runModule(at("forms.wasm"), at("forms.book"), at("forms.bin"));
 // an earlier run's report orders the scripts, slowest first, among the threads
 if (existsSync(at("wasm.log"))) renameSync(at("wasm.log"), at("wasm.prior.log"));
 run({
   ...getLake(["lean", "src/Wasm/scripts/WasmTests.lean"], {
     BOOK: at("wasm.bendtt"),
-    MAIN: at("main.bendtt"),
+    FORMS: at("forms.bin"),
     TESTS: join(REPO, "src/Wasm/tests/bin"),
     OUT: at("wasm.log"),
     PRIOR: at("wasm.prior.log"),

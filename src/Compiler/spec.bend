@@ -12,6 +12,8 @@
 import Base
 import ../Wasm/impl.bend as Wa
 import ../Program/impl.bend as Pg
+import ../Session/spec.bend as Sp
+import ./Build/impl.bend as Bd
 import ./impl.bend as C
 
 # LAW (README 2.5), no wrong result: a result that the compiled program
@@ -77,3 +79,25 @@ law in_subset:
   for +i: List<&2, Word(8n)>
   for +eng: Wa.Wasm.Engine
   {Wa.Wasm.run(f, C.Compiler.compile(p), i, eng) != Wa.Wasm.Outcome.unsupported{} : Wa.Wasm.Outcome}
+
+# Sessions
+# --------
+#
+# The same laws for a program that runs for many turns (src/Session/spec.bend says what
+# each one is), for each amount of optimization n, so also for Compiler.fuel()
+
+law no_wrong_trace:
+  for +n: Nat
+  Sp.Session.NoWrongTrace(p => Bd.Bytes.build(n, p))
+
+law no_other_failure_in_sessions:
+  for +n: Nat
+  Sp.Session.NoOtherFailure(p => Bd.Bytes.build(n, p))
+
+law enough_memory_in_sessions:
+  for +n: Nat
+  Sp.Session.EnoughMemory(p => Bd.Bytes.build(n, p))
+
+law in_subset_in_sessions:
+  for +n: Nat
+  Sp.Session.InSubset(p => Bd.Bytes.build(n, p))

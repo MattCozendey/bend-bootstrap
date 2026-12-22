@@ -1,26 +1,75 @@
-// selfhost.ts WORK: README 2.5. It lowers src/main.bend with `bend -o` into WORK, and runs
-// src/Joining/scripts/SelfHost.lean on that book, which checks it, prunes and writes it, and
-// interprets our compiler on it, fresh. On success, the binary that the interpreter
-// writes becomes src/main.wasm.
+// selfhost.ts WORK: README 2.5, from the proofs to the binary, in one run. src/verdict.ts checks
+// the proofs of src/main.bend, and leaves its book in WORK; nothing checks them a second time. On
+// that book, src/Joining/scripts/Trusted.lean checks that it holds what the theorems are about,
+// and src/Book/scripts/Write.lean writes its pruned book. Then src/main.wasm, the last trusted
+// binary, compiles that, and the result compiles it again, so that our compiler's own
+// optimizations apply to it. By next_binary (src/Joining/SelfHost.lean), this gives the binary
+// that the interpreter would write. Each of the two compiles runs in two engines, bun's
+// JavaScriptCore and node's V8, which must write the same bytes. On success, they become
+// src/main.wasm.
 //
-//   bun src/selfhost.ts WORK
+//   [FRESH=1] bun src/selfhost.ts WORK
+//
+// FRESH=1 is verdict.ts's: without it, the proofs that its cache says checked are skipped, which
+// is quick, and no verdict. A binary to commit needs it.
 
 // imports
 
-import { mkdirSync } from "node:fs";
+import { copyFileSync, mkdirSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
-import { getArgs, getBend, getLake, REPO, run } from "./Shared/shared.ts";
+import { getArgs, getFileHash, getLake, HOST, MAIN, REPO, run } from "./Shared/shared.ts";
+
+// constants
+
+const ENGINES = [
+  ["bun", process.execPath],
+  ["node", "node"],
+] as const;
+
+// functions
+
+// prints why there is no new binary, and stops the script
+const stop = (why: string): never => {
+  console.error(why);
+  process.exit(1);
+};
 
 // side effects
 
 const [workArg] = getArgs("WORK");
 const work = resolve(workArg);
+const at = (file: string) => join(work, file);
 mkdirSync(work, { recursive: true });
 
-run(getBend(join(REPO, "src/main.bend"), join(work, "main.bendtt")));
+run({ cmd: [process.execPath, join(REPO, "src/verdict.ts"), work] });
+const hash = getFileHash(at("main.bendtt"));
+run(getLake(["lean", "src/Joining/scripts/Trusted.lean"], { BOOK: at("main.bendtt") }));
 run(
-  getLake(["lean", "src/Joining/scripts/SelfHost.lean", "--", "-j", "1", "--tstack=4194304"], {
-    BOOK: join(work, "main.bendtt"),
-    OUTPUT: join(REPO, "src/main.wasm"),
+  getLake(["lean", "src/Book/scripts/Write.lean"], {
+    BOOK: at("main.bendtt"),
+    OUTPUT: at("main.book"),
   }),
+);
+
+// the file of what a module writes for the pruned book, in each engine at once
+const getBinary = async (module: string, name: string): Promise<string> => {
+  const start = performance.now();
+  const outputs = await Promise.all(
+    ENGINES.map(async ([engine, cmd]) => {
+      const output = at(`${name}.${engine}.wasm`);
+      const child = Bun.spawn([cmd, HOST, module, at("main.book"), output], { stdout: "ignore", stderr: "inherit" });
+      if ((await child.exited) !== 0) stop(`${engine}: ${module} has no result`);
+      return output;
+    }),
+  );
+  if (new Set(outputs.map(getFileHash)).size > 1) stop(`the engines differ: ${outputs.join(", ")}`);
+  console.log(`${name}: the same bytes in each engine, ${Math.round(performance.now() - start)} ms`);
+  return outputs[0] ?? stop("no engine");
+};
+const next = await getBinary(await getBinary(MAIN, "first"), "second");
+if (getFileHash(at("main.bendtt")) !== hash) stop("the book changed during the run");
+const kept = getFileHash(next) === getFileHash(MAIN);
+copyFileSync(next, MAIN);
+console.log(
+  `src/main.wasm: ${readFileSync(MAIN).length} bytes${kept ? ", as before" : ""}, from the book ${hash}`,
 );
