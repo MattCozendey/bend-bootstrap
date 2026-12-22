@@ -377,14 +377,14 @@ def Arg.soon(ds: List<&2, Nv.Pend>, c: Cd.Code) -> Data:
     case Con{_, _}:
       By.Ok(True{})
 
-def found.soon(+me: Me(), o: Nv.Ops, -dead: Bool, +s: List<&2, Bool>, +v: List<&2, Bool>, +t: Bool, ds: List<&2, Nv.Pend>, +c: Cd.Code, l: Ops.light(o)) -> Arg.soon(ds, Nv.Call.arg.found(me, o, dead, s, v, t, ds, c)):
+def found.soon(+me: Me(), o: Nv.Ops, +dead: Bool, +s: List<&2, Bool>, +v: List<&2, Bool>, +t: Bool, ds: List<&2, Nv.Pend>, +c: Cd.Code, l: Ops.light(o)) -> Arg.soon(ds, Nv.Call.arg.found(me, o, dead, s, v, t, ds, c)):
   match o ds:
     case Nv.Ops{+ops, +x, +n} Nil{}:
       ops.soon(ops, Cd.Code.con{x, Nv.Atom.p(), Cd.Code.con{Nv.Atom.flag(dead), Cd.Atom.loc{n}, Nv.Code.trim(me, s, v, Nv.Atom.e(), 2n+n, Con{Nv.Pend.arg{t}, Nil{}}, Cd.Atom.loc{1n+n}, c)}}, l, {==})
     case Nv.Ops{_, _, _} Con{_, _}:
       {==}
 
-def arg.soon(+me: Me(), v: Maybe<&2, Nat>, -dead: Bool, +s: List<&2, Bool>, +t: Bool, +ds: List<&2, Nv.Pend>, +c: Cd.Code) -> Arg.soon(ds, Nv.Call.arg.code(me, v, dead, s, t, ds, c)):
+def arg.soon(+me: Me(), v: Maybe<&2, Nat>, +dead: Bool, +s: List<&2, Bool>, +t: Bool, +ds: List<&2, Nv.Pend>, +c: Cd.Code) -> Arg.soon(ds, Nv.Call.arg.code(me, v, dead, s, t, ds, c)):
   match v:
     case Some{+i}:
       found.soon(me, Nv.Ops.entry(Nv.Mask.rank(s, i), Nv.Atom.e(), 3n, Nil{}), dead, s, Nv.Mask.one(i), t, ds, c, entry.light(Nv.Mask.rank(s, i), Nv.Atom.e(), 3n, Nil{}, {==}))
@@ -407,7 +407,7 @@ def spine.call(ds: List<&2, Bool>, -l: Cd.Atom, +n: Nat, -k: List<&2, Word(8n)>,
     case Con{+d, +rest}:
       spine.call(rest, Cd.Atom.loc{1n+n}, 2n+n, k, Con{Nv.Atom.flag(d), Con{Cd.Atom.loc{n}, as}})
 
-def spine.args(ds: List<&2, Bool>, +sf: List<&2, Bool>, -a: Cd.Code, +sx: List<&2, Bool>, -x: Cd.Code, h: By.Slim(a), g: By.Slim(x), +ja: Soon(a), +jx: Soon(x)) -> By.Slim(Nv.Spine.args(ds, sf, a, sx, x)):
+def spine.args(ds: List<&2, Bool>, +sf: List<&2, Bool>, +a: Cd.Code, +sx: List<&2, Bool>, -x: Cd.Code, h: By.Slim(a), g: By.Slim(x), +ja: Soon(a), +jx: Soon(x)) -> By.Slim(Nv.Spine.args(ds, sf, a, sx, x)):
   match ds:
     case Nil{}:
       (({==}, jx), ({==}, g))
@@ -452,7 +452,7 @@ def app.run(+dead: Bool, +sf: List<&2, Bool>, +cf: Cd.Code, +sx: List<&2, Bool>,
   +w = {Cd.Code.app{dead, Cd.Atom.loc{0n}, Cd.Atom.loc{1n}} : Cd.Code}
   run.both(Nv.Mask.or(sf, sx), Nv.Code.wait(sx, sf, Nv.Code.then(w, x), cf), wait(sx, sf, Nv.Code.then(w, x), cf, then(w, x, {==}, g, jx), f, jf), wait.soon(sx, sf, Nv.Code.then(w, x), cf))
 
-def run.out(+dead: Bool, p: Nv.Spine, +sf: List<&2, Bool>, -cf: Cd.Code, +af: Cd.Code, +sx: List<&2, Bool>, -x: Cd.Code, f: By.Slim(cf), a: By.Slim(af), +g: By.Slim(x), jf: Soon(cf), ja: Soon(af), +jx: Soon(x)) ->
+def run.out(+dead: Bool, p: Nv.Spine, +sf: List<&2, Bool>, +cf: Cd.Code, +af: Cd.Code, +sx: List<&2, Bool>, +x: Cd.Code, f: By.Slim(cf), a: By.Slim(af), +g: By.Slim(x), jf: Soon(cf), ja: Soon(af), +jx: Soon(x)) ->
   Both(Nv.Call.run.out(dead, p, sf, cf, af, sx, x)):
   match p:
     case Nv.Spine.of{+k, +ds, 1n+r}:

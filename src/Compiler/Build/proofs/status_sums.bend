@@ -157,17 +157,18 @@ def name.le(+u: Nat, +i: U32) -> {Nat.is_le(Nat.add(Lk.Uleb.room(i), Lk.Sized.ro
   Sm.le.two(Lk.Uleb.room(i), 5n, Lk.Sized.room(Nat.add(List.length(&2, U32, Nu.Digits.of(u)), 4n)), 10n+u, Sm.room.le(5n, i),
     Sm.sized.le(Nat.add(List.length(&2, U32, Nu.Digits.of(u)), 4n), 5n+u, (%Kt.add.comm(4n, List.length(&2, U32, Nu.Digits.of(u))) : {Nat.is_le(_, 5n+u) == True{} : Bool}; digits.le(u))))
 
-def free.names(k: Nat, +i: U32) -> {Nat.is_le(Lk.Slots.names.size(Lk.Slots.free(k, Nil{}), i), 0n) == True{} : Bool}:
+# the names of the runtime are full in each program. ms: the numbers of its homes
+def free.names(k: Nat, +i: U32, +ms: Lk.Homes<Lk.Member>) -> {Nat.is_le(Lk.Slots.short.size(Lk.Slots.free(k, Nil{}), i, ms), 0n) == True{} : Bool}:
   match k:
     case 0n:
       {==}
     case 1n+j:
-      free.names(j, U32.inc(i))
+      free.names(j, U32.inc(i), ms)
 
-def fns.names(bs: List<&2, Ob.Body>, +u: Nat, +i: U32, +k: Nat) -> {Nat.is_le(Lk.Slots.names.size(Lk.Funcs.slots(Nf.Fns.of(bs, Nt.Home.rt{}, u, Nil{}), Lk.Slots.free(k, Nil{})), i), Names.most(List.length(&2, Ob.Body, bs), u)) == True{} : Bool}:
+def fns.names(bs: List<&2, Ob.Body>, +u: Nat, +i: U32, +k: Nat, +ms: Lk.Homes<Lk.Member>) -> {Nat.is_le(Lk.Slots.short.size(Lk.Funcs.slots(Nf.Fns.of(bs, Nt.Home.rt{}, u, Nil{}), Lk.Slots.free(k, Nil{})), i, ms), Names.most(List.length(&2, Ob.Body, bs), u)) == True{} : Bool}:
   match bs:
     case Nil{}:
-      free.names(k, i)
+      free.names(k, i, ms)
     case Con{+b, +rest}:
-      Sm.le.two(Nat.add(Lk.Uleb.room(i), Lk.Sized.room(Nat.add(List.length(&2, U32, Nu.Digits.of(u)), 4n))), 15n+u, Lk.Slots.names.size(Lk.Funcs.slots(Nf.Fns.of(rest, Nt.Home.rt{}, 1n+u, Nil{}), Lk.Slots.free(k, Nil{})), U32.inc(i)), Names.most(List.length(&2, Ob.Body, rest), 1n+u),
-        name.le(u, i), fns.names(rest, 1n+u, U32.inc(i), k))
+      Sm.le.two(Nat.add(Lk.Uleb.room(i), Lk.Sized.room(Nat.add(List.length(&2, U32, Nu.Digits.of(u)), 4n))), 15n+u, Lk.Slots.short.size(Lk.Funcs.slots(Nf.Fns.of(rest, Nt.Home.rt{}, 1n+u, Nil{}), Lk.Slots.free(k, Nil{})), U32.inc(i), ms), Names.most(List.length(&2, Ob.Body, rest), 1n+u),
+        name.le(u, i), fns.names(rest, 1n+u, U32.inc(i), k, ms))

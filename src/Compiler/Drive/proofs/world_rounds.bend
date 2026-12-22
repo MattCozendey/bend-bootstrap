@@ -14,6 +14,7 @@ import ./code_kit.bend as Ki
 import ./world_grows.bend as G
 import ./world_fits.bend as F
 import ./world_run.bend as Ru
+import ./fast_run.bend as Fr
 
 # Numbers
 # -------
@@ -196,6 +197,7 @@ def driven.plain(r: Dr.Driven, -t: Dr.Tpl, -lo: Nat, +w: Dr.World, h: Ru.Driven.
 def drive.of(s: Maybe<&2, Dr.St>, +cx: Dr.Ctx, +t: Dr.Tpl, +w: Dr.World, +h: Dr.Chooser, +lo: Nat, f: Good(w, t, lo)) -> Ru.Driven.fits(Dr.Tpl.drive.of(s, cx, t, w, h), t, lo, w):
   match s:
     case Some{+s0}:
+      %Equal.sym(Dr.Driven, Dr.Tpl.drive.of(Some{s0}, cx, t, w, h), Dr.Drive.run(Dr.Drive.depth(Dr.World.left(w)), cx, t, Dr.World.next(cx, s0, Dr.World.plain(w, None{})), h), Fr.drive.of(s0, cx, t, w, h)) : Ru.Driven.fits(_, t, lo, w)
       driven.plain(Dr.Drive.run(Dr.Drive.depth(Dr.World.left(w)), cx, t, Dr.World.next(cx, s0, Dr.World.plain(w, None{})), h), t, lo, w,
         Ru.run.go(Dr.Drive.depth(Dr.World.left(w)), cx, t, Dr.World.next(cx, s0, Dr.World.plain(w, None{})), h, lo, Dr.World.plain(w, None{}),
           Ru.next.of(Dr.World.plain(w, None{}), cx, s0, t, lo, Dr.World.plain(w, None{}), f, G.grows.refl(Dr.World.plain(w, None{})))))

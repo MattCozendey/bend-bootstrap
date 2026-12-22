@@ -21,6 +21,7 @@ import ./rt_kit.bend as Rk
 import ./rt_fields.bend as Rf
 import ./done_spec.bend as Ds
 import ./ctor_open.bend as Co
+import ./byte.bend as Bt
 
 # Words
 # -----

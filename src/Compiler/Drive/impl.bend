@@ -184,7 +184,10 @@ type Memo is Data:
 # where to go on
 type Memos is Data:
   Memos.none{}
-  Memos.node{h: U32, m: Memo, lo: Memos, hi: Memos}
+  # ms: those with the hash h
+  Memos.node{h: U32, ms: List<&2, Memo>, lo: Memos, hi: Memos}
+  # when they are many: eq has them by a hash that reads more (Hash.read)
+  Memos.more{h: U32, eq: Memos, lo: Memos, hi: Memos}
 
 type Todo is Data:
   Todo{u: Nat, t: Tpl}
@@ -992,6 +995,134 @@ def St.hash(s: St) -> U32:
     case _:
       0
 
+# Hashes that read more
+#
+# Each rest of a long list of calls has a code of its own, but these differ only at
+# their ends, so they have one hash, and a look for one of them compares it with all.
+# So when many states have one hash, the next one reads four times as many codes.
+
+# h: of the first codes of a state; all: it has no others
+type Read is Data:
+  Read{h: U32, all: Bool}
+
+def Read.hash(r: Read) -> U32:
+  match r:
+    case Read{h, _}:
+      h
+
+def Read.is_all(r: Read) -> Bool:
+  match r:
+    case Read{_, all}:
+      all
+
+def Read.then(cs: List<&2, Cd.Code>, h: U32, next: Cd.Code -> List<&2, Cd.Code> -> U32 -> Read) -> Read:
+  match cs:
+    case Nil{}:
+      Read{Hash.mix(h, 1), True{}}
+    case Con{c, rest}:
+      next(c, rest, h)
+
+# h with the first n codes of c, and then of cs. The most frequent codes come first:
+# a match tries its cases one after the other
+def Hash.read(n: Nat, c: Cd.Code, cs: List<&2, Cd.Code>, h: U32) -> Read:
+  match n c:
+    case 0n _:
+      Read{h, False{}}
+    case 1n+p Cd.Code.open{_, d}:
+      Hash.read(p, d, cs, Hash.mix(h, 2))
+    case 1n+p Cd.Code.con{_, _, d}:
+      Hash.read(p, d, cs, Hash.mix(h, 3))
+    case 1n+p Cd.Code.cut{_, d}:
+      Hash.read(p, d, cs, Hash.mix(h, 4))
+    case 1n+p Cd.Code.push{f, _, d}:
+      Hash.read(p, d, Con{f, cs}, Hash.mix(h, 5))
+    case 1n+p Cd.Code.mat{_, k, d, e}:
+      Hash.read(p, d, Con{e, cs}, Hash.name(k, Hash.mix(h, 6)))
+    case 1n+p Cd.Code.case{_, k, _, d, e}:
+      Hash.read(p, d, Con{e, cs}, Hash.name(k, Hash.mix(h, 7)))
+    case 1n+p Cd.Code.call{k, _}:
+      Read.then(cs, Hash.name(k, Hash.mix(h, 8)), d => ds => i => Hash.read(p, d, ds, i))
+    case 1n+p Cd.Code.lit{v}:
+      Read.then(cs, Hash.lit(64n, v, Hash.mix(h, 9)), d => ds => i => Hash.read(p, d, ds, i))
+    case 1n+p Cd.Code.tup{_, _, _, d}:
+      Hash.read(p, d, cs, Hash.mix(h, 10))
+    case 1n+p Cd.Code.clo{_, f, _, d}:
+      Hash.read(p, d, Con{f, cs}, Hash.mix(h, 11))
+    case 1n+p Cd.Code.exp{f, _, d}:
+      Hash.read(p, d, Con{f, cs}, Hash.mix(h, 12))
+    case 1n+p Cd.Code.split{_, _, d}:
+      Hash.read(p, d, cs, Hash.mix(h, 13))
+    case 1n+p Cd.Code.unpair{_, d}:
+      Hash.read(p, d, cs, Hash.mix(h, 14))
+    case 1n+p Cd.Code.data{_, d}:
+      Hash.read(p, d, cs, Hash.mix(h, 15))
+    case 1n+p Cd.Code.rfl{_, d}:
+      Hash.read(p, d, cs, Hash.mix(h, 16))
+    case 1n+p Cd.Code.pap{k, _, _, d}:
+      Hash.read(p, d, cs, Hash.name(k, Hash.mix(h, 17)))
+    case 1n+p Cd.Code.more{_, d, e}:
+      Hash.read(p, d, Con{e, cs}, Hash.mix(h, 18))
+    case 1n+p Cd.Code.jump{k}:
+      Read.then(cs, Hash.name(k, Hash.mix(h, 19)), d => ds => i => Hash.read(p, d, ds, i))
+    case 1n+p _:
+      Read.then(cs, Hash.mix(h, 20), d => ds => i => Hash.read(p, d, ds, i))
+
+# where s has lists: a template has them where its state has them
+def Hash.sym(s: Sym, h: U32) -> U32:
+  match s:
+    case Sym.con{a, b}:
+      Hash.sym(b, Hash.sym(a, Hash.mix(h, 2)))
+    case _:
+      Hash.mix(h, 1)
+
+def Hash.syms(ss: List<&2, Sym>, h: U32) -> U32:
+  match ss:
+    case Nil{}:
+      Hash.mix(h, 3)
+    case Con{s, rest}:
+      Hash.syms(rest, Hash.sym(s, h))
+
+def Frs.codes(fs: List<&2, Fr>) -> List<&2, Cd.Code>:
+  match fs:
+    case Nil{}:
+      Nil{}
+    case Con{Fr{f, _, _}, rest}:
+      Con{f, Frs.codes(rest)}
+
+def Hash.values(fs: List<&2, Fr>, h: U32) -> U32:
+  match fs:
+    case Nil{}:
+      h
+    case Con{Fr{_, vs, _}, rest}:
+      Hash.values(rest, Hash.syms(vs, h))
+
+# the hash of b that reads n codes
+def Body.read(b: Body, n: Nat) -> Read:
+  match b:
+    case Body.fun{f, vs}:
+      Hash.read(n, f, Nil{}, Hash.syms(vs, 6))
+    case Body.pap{_, _, p}:
+      Read{Hash.sym(p, 7), True{}}
+    case Body.frs{+fs}:
+      Hash.read(n, Cd.Code.stuck{}, Frs.codes(fs), Hash.values(fs, 8))
+    case Body.go{c, e, +fs, _}:
+      Hash.read(n, c, Frs.codes(fs), Hash.values(fs, Hash.syms(e, 5)))
+
+def Tpl.read(t: Tpl, n: Nat) -> Read:
+  match t:
+    case Tpl{_, b, _, _}:
+      Body.read(b, n)
+
+# the same for the template of m
+def Memo.read(m: Memo, n: Nat) -> Read:
+  match m:
+    case Memo.raw{St{Run.code{c, e}, fs, _, _}}:
+      Body.read(Body.go{c, e, fs, 0n}, n)
+    case Memo.raw{_}:
+      Read{0, True{}}
+    case Memo.tpl{t, _}:
+      Tpl.read(t, n)
+
 # Sorts of nodes
 # --------------
 
@@ -1501,14 +1632,29 @@ def Bit.pick(~A: Type, zero: Bool, lo: Unit -> A, hi: Unit -> A) -> A:
 def Bit.is_zero(b: U32) -> Bool:
   U32.is_zero(U32.and(b, 1))
 
-# b: the bits of h that are left
-def Memos.find(ms: Memos, +b: U32, +h: U32, +t: Tpl) -> Hit:
+def Memo.find(ms: List<&2, Memo>, +t: Tpl) -> Hit:
+  match ms:
+    case Nil{}:
+      Hit.none{}
+    case Con{+m, +rest}:
+      Hit.pick(Memo.is(m, t), Memo.num(m), u => Memo.find(rest, t))
+
+# how many codes the first one of these hashes reads
+def Read.first() -> Nat:
+  64n
+
+# h: the hash of t; b: the bits of it that are left; n: how many codes the next hash
+# reads
+def Memos.find(ms: Memos, +b: U32, +h: U32, +n: Nat, +t: Tpl) -> Hit:
   match ms:
     case Memos.none{}:
       Hit.none{}
-    case Memos.node{i, +m, +lo, +hi}:
-      Hit.pick(Bool.all(U32.is_eq(i, h), x => Memo.is(m, t)), Memo.num(m),
-        x => Bit.pick(~Hit, Bit.is_zero(b), y => Memos.find(lo, U32.shr(b), h, t), y => Memos.find(hi, U32.shr(b), h, t)))
+    case Memos.node{i, +ms0, +lo, +hi}:
+      Bit.pick(~Hit, U32.is_eq(i, h), x => Memo.find(ms0, t),
+        x => Bit.pick(~Hit, Bit.is_zero(b), y => Memos.find(lo, U32.shr(b), h, n, t), y => Memos.find(hi, U32.shr(b), h, n, t)))
+    case Memos.more{i, +eq, +lo, +hi}:
+      Bit.pick(~Hit, U32.is_eq(i, h), x => (+j = Read.hash(Tpl.read(t, n)); Memos.find(eq, j, j, Nat.mul(4n, n), t)),
+        x => Bit.pick(~Hit, Bit.is_zero(b), y => Memos.find(lo, U32.shr(b), h, n, t), y => Memos.find(hi, U32.shr(b), h, n, t)))
 
 # whether there is a memo with the hash h
 def Memos.has(ms: Memos, +b: U32, +h: U32) -> Bool:
@@ -1517,19 +1663,58 @@ def Memos.has(ms: Memos, +b: U32, +h: U32) -> Bool:
       False{}
     case Memos.node{i, _, +lo, +hi}:
       Bool.any(U32.is_eq(i, h), x => Bit.pick(~Bool, Bit.is_zero(b), y => Memos.has(lo, U32.shr(b), h), y => Memos.has(hi, U32.shr(b), h)))
+    case Memos.more{i, _, +lo, +hi}:
+      Bool.any(U32.is_eq(i, h), x => Bit.pick(~Bool, Bit.is_zero(b), y => Memos.has(lo, U32.shr(b), h), y => Memos.has(hi, U32.shr(b), h)))
 
-def Memos.add(ms: Memos, +b: U32, +h: U32, +m: Memo) -> Memos:
+# ms with m, which has the hash h; ms is from Memos.split, so it has no Memos.more
+def Memos.put(ms: Memos, +b: U32, +h: U32, +m: Memo) -> Memos:
+  match ms:
+    case Memos.node{+i, +ms0, +lo, +hi}:
+      Bit.pick(~Memos, U32.is_eq(i, h), x => Memos.node{i, Con{m, ms0}, lo, hi},
+        x => Bit.pick(~Memos, Bit.is_zero(b), y => Memos.node{i, ms0, Memos.put(lo, U32.shr(b), h, m), hi}, y => Memos.node{i, ms0, lo, Memos.put(hi, U32.shr(b), h, m)}))
+    case _:
+      Memos.node{h, [m], Memos.none{}, Memos.none{}}
+
+# the memos ms by the hash that reads n codes
+def Memos.split(ms: List<&2, Memo>, +n: Nat) -> Memos:
+  match ms:
+    case Nil{}:
+      Memos.none{}
+    case Con{+m, rest}:
+      +h = Read.hash(Memo.read(m, n))
+      Memos.put(Memos.split(rest, n), h, h, m)
+
+# at most how many memos wait in a list for the next hash
+def Memos.limit() -> Nat:
+  8n
+
+# the memos ms and m, which have the hash h; few: a list can have them
+def Memos.join(few: Bool, h: U32, n: Nat, ms: List<&2, Memo>, m: Memo, lo: Memos, hi: Memos) -> Memos:
+  match few:
+    case True{}:
+      Memos.node{h, Con{m, ms}, lo, hi}
+    case False{}:
+      Memos.more{h, Memos.split(Con{m, ms}, n), lo, hi}
+
+# r: the hash of m; b and n as in Memos.find
+def Memos.add(ms: Memos, +b: U32, +r: Read, +n: Nat, +m: Memo) -> Memos:
   match ms:
     case Memos.none{}:
-      Memos.node{h, m, Memos.none{}, Memos.none{}}
-    case Memos.node{+i, +n, +lo, +hi}:
-      Bit.pick(~Memos, Bit.is_zero(b), y => Memos.node{i, n, Memos.add(lo, U32.shr(b), h, m), hi}, y => Memos.node{i, n, lo, Memos.add(hi, U32.shr(b), h, m)})
+      Memos.node{Read.hash(r), [m], Memos.none{}, Memos.none{}}
+    case Memos.node{+i, +ms0, +lo, +hi}:
+      Bit.pick(~Memos, U32.is_eq(i, Read.hash(r)),
+        x => Memos.join(Bool.or(Read.is_all(r), Nat.is_lt(List.length(&2, Memo, ms0), Memos.limit())), i, n, ms0, m, lo, hi),
+        x => Bit.pick(~Memos, Bit.is_zero(b), y => Memos.node{i, ms0, Memos.add(lo, U32.shr(b), r, n, m), hi}, y => Memos.node{i, ms0, lo, Memos.add(hi, U32.shr(b), r, n, m)}))
+    case Memos.more{+i, +eq, +lo, +hi}:
+      Bit.pick(~Memos, U32.is_eq(i, Read.hash(r)),
+        x => (+q = Memo.read(m, n); Memos.more{i, Memos.add(eq, Read.hash(q), q, Nat.mul(4n, n), m), lo, hi}),
+        x => Bit.pick(~Memos, Bit.is_zero(b), y => Memos.more{i, eq, Memos.add(lo, U32.shr(b), r, n, m), hi}, y => Memos.more{i, eq, lo, Memos.add(hi, U32.shr(b), r, n, m)}))
 
 def World.find(w: World, +t: Tpl) -> Hit:
   match w:
     case World{_, ms, _, _, _}:
       +h = Tpl.hash(t)
-      Memos.find(ms, h, h, t)
+      Memos.find(ms, h, h, Read.first(), t)
 
 def World.has(w: World, +h: U32) -> Bool:
   match w:
@@ -1537,10 +1722,10 @@ def World.has(w: World, +h: U32) -> Bool:
       Memos.has(ms, h, h)
 
 # w with a memo of the hash h
-def World.memo(w: World, +h: U32, m: Memo) -> World:
+def World.memo(w: World, +h: U32, +m: Memo) -> World:
   match w:
     case World{u, ms, td, z, pl}:
-      World{u, Memos.add(ms, h, h, m), td, z, pl}
+      World{u, Memos.add(ms, h, Read{h, False{}}, Read.first(), m), td, z, pl}
 
 # the number of the block of a template
 type Placed is Data:
@@ -1550,7 +1735,7 @@ def World.new(w: World, +t: Tpl) -> Placed:
   match w:
     case World{+u, ms, td, z, pl}:
       +h = Tpl.hash(t)
-      Placed{u, World{1n+u, Memos.add(ms, h, h, Memo.tpl{t, Some{u}}), Con{Todo{u, t}, td}, z, pl}}
+      Placed{u, World{1n+u, Memos.add(ms, h, Read{h, False{}}, Read.first(), Memo.tpl{t, Some{u}}), Con{Todo{u, t}, td}, z, pl}}
 
 def World.place.of(h: Hit, w: World, t: Tpl) -> Placed:
   match h:
@@ -3867,7 +4052,7 @@ def St.can_leave(s: St) -> Bool:
 
 # what to do in the state s
 def St.act(cx: Ctx, +s: St) -> Act:
-  St.act.if(Bool.or(Nat.is_lt(Tab.vals(St.tab(s)), Block.limit()), Bool.not(St.can_leave(s))), cx, s)
+  St.act.if(Bool.any(Nat.is_lt(Tab.vals(St.tab(s)), Block.limit()), u => Bool.not(St.can_leave(s))), cx, s)
 
 # Code
 # ----
@@ -4274,6 +4459,220 @@ def Drive.run(n: Nat, +cx: Ctx, +t: Tpl, r: Acted, +h: Chooser) -> Driven:
     case _ Acted{_, w}:
       Driven{None{}, w, h}
 
+# Long runs of lists
+# ------------------
+#
+# The naive code takes an environment list apart and builds another one value by
+# value (open, con). So a def with many variables has runs of hundreds of these
+# steps, and each one walks and copies the environment. Drive.fast has the
+# environment of a run as an index of its levels.
+
+type Tree is Data:
+  Tree.leaf{s: Sym}
+  # hi has the levels from m on, and lo those before m
+  Tree.node{m: Nat, lo: Tree, hi: Tree}
+
+# the z levels from b on
+type Part is Data:
+  Part{z: Nat, b: Nat, t: Tree}
+
+# n levels; ps: the parts that have them, the last levels first
+type Env is Data:
+  Env{n: Nat, ps: List<&2, Part>}
+
+def Tree.at(t: Tree, +i: Nat) -> Sym:
+  match t:
+    case Tree.leaf{s}:
+      s
+    case Tree.node{m, +lo, +hi}:
+      Bit.pick(~Sym, Nat.is_le(m, i), u => Tree.at(hi, i), u => Tree.at(lo, i))
+
+def Parts.at(ps: List<&2, Part>, +i: Nat) -> Sym:
+  match ps:
+    case Nil{}:
+      Sym.nil()
+    case Con{Part{_, b, +t}, +rest}:
+      Bit.pick(~Sym, Nat.is_le(b, i), u => Tree.at(t, i), u => Parts.at(rest, i))
+
+# ps, and then the z levels from b on, which are in t: two parts of one size become
+# one
+def Parts.add(ps: List<&2, Part>, +z: Nat, +b: Nat, +t: Tree) -> List<&2, Part>:
+  match ps:
+    case Nil{}:
+      [Part{z, b, t}]
+    case Con{Part{+y, +a, +s}, +rest}:
+      Bit.pick(~List<&2, Part>, Nat.is_eq(y, z), u => Parts.add(rest, Nat.add(y, z), a, Tree.node{b, s, t}), u => Con{Part{z, b, t}, Con{Part{y, a, s}, rest}})
+
+# as Syms.snoc
+def Env.add(e: Env, s: Sym) -> Env:
+  match e:
+    case Env{+n, ps}:
+      Env{1n+n, Parts.add(ps, 1n, n, Tree.leaf{s})}
+
+# e, and then ss
+def Env.adds(ss: List<&2, Sym>, e: Env) -> Env:
+  match ss:
+    case Nil{}:
+      e
+    case Con{s, rest}:
+      Env.adds(rest, Env.add(e, s))
+
+# the symbols of t, and then ss
+def Tree.syms(t: Tree, ss: List<&2, Sym>) -> List<&2, Sym>:
+  match t:
+    case Tree.leaf{s}:
+      Con{s, ss}
+    case Tree.node{_, lo, hi}:
+      Tree.syms(lo, Tree.syms(hi, ss))
+
+def Parts.syms(ps: List<&2, Part>, ss: List<&2, Sym>) -> List<&2, Sym>:
+  match ps:
+    case Nil{}:
+      ss
+    case Con{Part{_, _, t}, rest}:
+      Parts.syms(rest, Tree.syms(t, ss))
+
+def Env.syms(e: Env) -> List<&2, Sym>:
+  match e:
+    case Env{_, ps}:
+      Parts.syms(ps, Nil{})
+
+# as Syms.at
+def Env.at(e: Env, +i: Nat) -> Sym:
+  match e:
+    case Env{n, +ps}:
+      Bit.pick(~Sym, Nat.is_lt(i, n), u => Parts.at(ps, i), u => Sym.nil())
+
+# as Atom.sym
+def Env.sym(e: Env, a: Cd.Atom) -> Sym:
+  match a:
+    case Cd.Atom.loc{i}:
+      Env.at(e, i)
+    case a0:
+      Atom.sym(Nil{}, a0)
+
+# whether the first n steps of c are of a run
+def Code.lists(n: Nat, c: Cd.Code) -> Bool:
+  match n c:
+    case 0n _:
+      True{}
+    case 1n+p Cd.Code.open{_, d}:
+      Code.lists(p, d)
+    case 1n+p Cd.Code.con{_, _, d}:
+      Code.lists(p, d)
+    case _ _:
+      False{}
+
+# whether each step of a run from the environment e on does no more than the naive
+# code: no name waits to be built, and the block stays (St.can_leave), since an
+# environment with more symbols than ev never becomes ev
+def St.walks(s: St, e: List<&2, Sym>) -> Bool:
+  match s:
+    case St{_, _, t, Mode{Nil{}, _, _, _, _, True{}, ev}}:
+      Bool.any(Nat.is_lt(Tab.vals(t), Block.limit()),
+        u => Nat.is_lt(List.length(&2, Sym, Maybe.default(&2, List<&2, Sym>, ev, Nil{})), List.length(&2, Sym, e)))
+    case _:
+      False{}
+
+# what Drive.fast goes on with
+type Pace is Data:
+  Pace.act{a: Act, w: World}
+  # an act of the state s in a run, with the code c and the environment e
+  Pace.walk{c: Cd.Code, e: Env, s: St, w: World}
+
+def Pace.of(r: Acted) -> Pace:
+  match r:
+    case Acted{a, w}:
+      Pace.act{a, w}
+
+# w: the world after one act more, when it may do one; w0: before it
+def Pace.tick(w: Maybe<&2, World>, w0: World, next: World -> Pace) -> Pace:
+  match w:
+    case Some{w1}:
+      next(w1)
+    case None{}:
+      Pace.act{Act.fail{}, w0}
+
+# an act of the state s, whose code is c and whose environment is e; ok: in a run
+def Pace.start(ok: Bool, c: Cd.Code, e: List<&2, Sym>, cx: Ctx, s: St, w: World) -> Pace:
+  match ok:
+    case True{}:
+      Pace.walk{c, Env.adds(e, Env{0n, Nil{}}), s, w}
+    case False{}:
+      Pace.act{St.act(cx, s), w}
+
+# an act of the state s, which does r next. An index pays from 4 steps on
+def Pace.run(r: Run, cx: Ctx, +s: St, w: World) -> Pace:
+  match r:
+    case Run.code{Cd.Code.open{a, +d}, +e}:
+      Pace.start(Bool.all(Code.lists(3n, d), u => St.walks(s, e)), Cd.Code.open{a, d}, e, cx, s, w)
+    case Run.code{Cd.Code.con{a, b, +d}, +e}:
+      Pace.start(Bool.all(Code.lists(3n, d), u => St.walks(s, e)), Cd.Code.con{a, b, d}, e, cx, s, w)
+    case _:
+      Pace.act{St.act(cx, s), w}
+
+def St.next(s: St) -> Run:
+  match s:
+    case St{r, _, _, _}:
+      r
+
+# as World.next
+def Pace.next(cx: Ctx, +s: St, +w: World) -> Pace:
+  Pace.tick(World.tick(w), w, w1 => Pace.run(St.next(s), cx, s, w1))
+
+# the same in a run, after a step to the code c with the environment e
+def Pace.go(+c: Cd.Code, +e: Env, cx: Ctx, +s: St, +w: World) -> Pace:
+  Pace.tick(World.tick(w), w, +w1 =>
+    Bit.pick(~Pace, Code.lists(1n, c), u => Pace.walk{c, e, s, w1}, u => Pace.act{St.act(cx, St.as(s, Run.code{c, Env.syms(e)})), w1}))
+
+def Pace.open(p: Sym, c: Cd.Code, e: Env, cx: Ctx, s: St, w: World) -> Pace:
+  match p:
+    case Sym.con{a, b}:
+      Pace.go(c, Env.add(Env.add(e, a), b), cx, s, w)
+    case _:
+      Pace.act{Act.fail{}, w}
+
+# a step of a run (St.code)
+def Pace.step(c: Cd.Code, +e: Env, cx: Ctx, s: St, w: World) -> Pace:
+  match c:
+    case Cd.Code.open{a, d}:
+      Pace.open(Env.sym(e, a), d, e, cx, s, w)
+    case Cd.Code.con{a, b, d}:
+      Pace.go(d, Env.add(e, Sym.con{Env.sym(e, a), Env.sym(e, b)}), cx, s, w)
+    case _:
+      Pace.act{Act.fail{}, w}
+
+# as Drive.run, which is the simple form for the proofs
+def Drive.fast(n: Nat, +cx: Ctx, +t: Tpl, r: Pace, +h: Chooser) -> Driven:
+  match n r:
+    case _ Pace.act{Act.end{ps, e}, w}:
+      Coded.driven(End.code(e, ps, cx, w), h)
+    case 1n+p Pace.act{Act.step{s}, w}:
+      Drive.fast(p, cx, t, Pace.next(cx, s, w), h)
+    case 1n+p Pace.act{Act.bind{b, s}, w}:
+      Driven.bind(b, Drive.fast(p, cx, t, Pace.next(cx, s, w), h))
+    case 1n+p Pace.act{Act.hold{+f, as, i, nd, s}, w}:
+      Held.then(Placed.held(World.place(w, f), cx, f, as, i, nd, s), b => s2 => w2 => Driven.held(b, Drive.fast(p, cx, t, Pace.next(cx, s2, w2), h)))
+    case 1n+p Pace.act{Act.guard{u, a, s}, w}:
+      Plain.jump(w, cx, t, c => w2 => Driven.guard(u, a, c, Drive.fast(p, cx, t, Pace.next(cx, s, w2), h)))
+    case 1n+p Pace.act{Act.ask{z, k, yes, no}, w}:
+      Chosen.go(Chooser.ask(h, z, k), yes, no, s => h2 => Drive.fast(p, cx, t, Pace.next(cx, s, w), h2))
+    case 1n+p Pace.act{Act.memo{s}, w}:
+      Drive.fast(p, cx, t, Pace.of(World.recall(s, w)), h)
+    case 1n+(+p) Pace.act{Act.shape{+a, +k, +x, +y, +z, +s, +m, +g}, +w}:
+      Shape.then(Drive.guess(U32.to_nat(400), cx, St.act(cx, St.opened(s, y, z, k))),
+        +r => Plain.jump(w, cx, t, o => w1 => Driven.fork(Fork.arm{a, k, r}, o, Drive.fast(p, cx, t, Pace.next(cx, St.shaped(s, a, k, x, y, z, r), w1), h),
+          w2 => h2 => Drive.fast(p, cx, t, Pace.next(cx, m, w2), h2))),
+        u => Drive.fast(p, cx, t, Pace.next(cx, g, w), h))
+    case 1n+(+p) Pace.act{Act.fork{+f, s, +m}, w}:
+      Driven.fork(f, Fl.Code.stuck{}, Drive.fast(p, cx, t, Pace.next(cx, s, w), h), w2 => h2 => Drive.fast(p, cx, t, Pace.next(cx, m, w2), h2))
+    case 1n+p Pace.walk{c, e, s, w}:
+      Drive.fast(p, cx, t, Pace.step(c, e, cx, s, w), h)
+    case 0n Pace.walk{_, _, _, w}:
+      Driven{None{}, w, h}
+    case _ Pace.act{_, w}:
+      Driven{None{}, w, h}
+
 # Rounds
 # ------
 #
@@ -4377,7 +4776,7 @@ def World.left(w: World) -> Nat:
 def Tpl.drive.of(s: Maybe<&2, St>, +cx: Ctx, t: Tpl, +w: World, h: Chooser) -> Driven:
   match s:
     case Some{s0}:
-      Drive.run(Drive.depth(World.left(w)), cx, t, World.next(cx, s0, World.plain(w, None{})), h)
+      Drive.fast(Drive.depth(World.left(w)), cx, t, Pace.next(cx, s0, World.plain(w, None{})), h)
     case None{}:
       Driven{None{}, w, h}
 

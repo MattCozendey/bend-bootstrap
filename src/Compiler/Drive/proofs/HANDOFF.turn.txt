@@ -1,9 +1,9 @@
 PACKAGE "turn": how a turn starts and ends. turn.begins, input.same, last.same of run_book.bend
 ===============================================================================================
 
-DONE   all three laws. turn_input.bend and turn_last.bend check with chk.sh (fail=0). turn_begin.bend uses one open law
-       of others: book.has of run_book.bend. With it as given (co.sh) it has fail=0.
-LEFT   nothing. Import the file that fills book.has into turn_begin.bend when there is one.
+DONE   all three laws. The three files check with chk.sh (fail=0); turn_begin.bend imports run_prog_has.bend, the fill of
+       book.has.
+LEFT   nothing.
 
 FILES
 - turn_input.bend   THE LAW input.same. bytes(i): the input i in K; bytes.term: it is a term. word.same: K.word of den.bend

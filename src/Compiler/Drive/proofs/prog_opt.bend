@@ -38,6 +38,7 @@ import ./prog_find.bend as P
 import ./prog_list.bend as L
 import ./prog_run.bend as J
 import ./prog_land.bend as A
+import ./fast_run.bend as Fr
 
 # The jumps of blocks
 # -------------------
@@ -79,6 +80,7 @@ def tpl.to(t: Dr.Tpl, -f: Nt.Fn, -c: Fl.Code, -cx: Dr.Ctx, -td: List<&2, Dr.Todo
 def drive.of(s: Maybe<&2, Dr.St>, +cx: Dr.Ctx, +t: Dr.Tpl, +w: Dr.World, +h: Dr.Chooser, +lo: Nat, f: W.World.fits(Dr.World.plain(w, None{}), t, lo)) -> J.Driven.good(Dr.Tpl.drive.of(s, cx, t, w, h), cx, t, lo, Dr.World.plain(w, None{})):
   match s:
     case Some{+s0}:
+      %Equal.sym(Dr.Driven, Dr.Tpl.drive.of(Some{s0}, cx, t, w, h), Dr.Drive.run(Dr.Drive.depth(Dr.World.left(w)), cx, t, Dr.World.next(cx, s0, Dr.World.plain(w, None{})), h), Fr.drive.of(s0, cx, t, w, h)) : J.Driven.good(_, cx, t, lo, Dr.World.plain(w, None{}))
       J.run.go(Dr.Drive.depth(Dr.World.left(w)), cx, t, Dr.World.next(cx, s0, Dr.World.plain(w, None{})), h, lo, Dr.World.plain(w, None{}),
         U.next.of(Dr.World.plain(w, None{}), cx, s0, t, lo, Dr.World.plain(w, None{}), f, G.grows.refl(Dr.World.plain(w, None{}))))
     case None{}:

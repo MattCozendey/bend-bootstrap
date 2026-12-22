@@ -7,7 +7,6 @@
 
 import Base
 import ../../shared/leb.bend as Lb
-import ../../Names/impl.bend as Nm
 import ../../Native/impl.bend as Nt
 import ../../Emit/impl.bend as Em
 import ../../Object/impl.bend as Ob
@@ -298,20 +297,16 @@ def fn_low_tree.bck(a: Ob.Added, +t0: Tb.Tab(), +ls: Tb.Tab(), +cs: Tb.Tab(), +v
 # Tokens
 # ------
 
-# any numbers
-def Zero() -> Nu.Nums:
-  Nu.Nums{Nm.Trie.empty{}, Nm.Trie.empty{}, Nm.Trie.empty{}, Nm.Trie.empty{}}
-
 def tok.fwd(t: Tk.Tok, +o: Ob.Out, +w: Owns(Ot.tabs(o))) -> Fwd(o, Tk.Tok.out(t, o)):
   match t o:
     case Tk.Tok.byte{+b} +o0:
-      fwd.wr(o0, Ob.Out.byte(b, o0), Zero(), Ot.tabs(o0), Nil{}, L.Put(b, Nil{}), w, Ot.byte(b, o0, Zero(), Ot.tabs(o0), Nil{}))
+      fwd.wr(o0, Ob.Out.byte(b, o0), Nu.Nums.none(), Ot.tabs(o0), Nil{}, L.Put(b, Nil{}), w, Ot.byte(b, o0, Nu.Nums.none(), Ot.tabs(o0), Nil{}))
     case Tk.Tok.uleb{+x} +o0:
-      fwd.wr(o0, Ob.Out.uleb(x, o0), Zero(), Ot.tabs(o0), Nil{}, L.Uleb(x, Nil{}), w, Ot.uleb.go(5n, x, o0, Zero(), Ot.tabs(o0), Nil{}))
+      fwd.wr(o0, Ob.Out.uleb(x, o0), Nu.Nums.none(), Ot.tabs(o0), Nil{}, L.Uleb(x, Nil{}), w, Ot.uleb.go(5n, x, o0, Nu.Nums.none(), Ot.tabs(o0), Nil{}))
     case Tk.Tok.sleb{+hi, +lo} +o0:
-      fwd.wr(o0, Ob.Out.sleb(hi, lo, o0), Zero(), Ot.tabs(o0), Nil{}, L.Sleb(hi, lo, Nil{}), w, Ot.sleb.go(10n, hi, lo, o0, Zero(), Ot.tabs(o0), Nil{}))
+      fwd.wr(o0, Ob.Out.sleb(hi, lo, o0), Nu.Nums.none(), Ot.tabs(o0), Nil{}, L.Sleb(hi, lo, Nil{}), w, Ot.sleb.go(10n, hi, lo, o0, Nu.Nums.none(), Ot.tabs(o0), Nil{}))
     case Tk.Tok.high{+hi} +o0:
-      fwd.wr(o0, Ob.Out.high(hi, o0), Zero(), Ot.tabs(o0), Nil{}, L.Put(128, Lb.Leb.signed.go(~Word(8n), ~L.Put, 5n, 0, U32.shrn(hi, 3n), Nil{})), w, Ot.high(hi, o0, Zero(), Ot.tabs(o0), Nil{}))
+      fwd.wr(o0, Ob.Out.high(hi, o0), Nu.Nums.none(), Ot.tabs(o0), Nil{}, L.Put(128, Lb.Leb.signed.go(~Word(8n), ~L.Put, 5n, 0, U32.shrn(hi, 3n), Nil{})), w, Ot.high(hi, o0, Nu.Nums.none(), Ot.tabs(o0), Nil{}))
     case Tk.Tok.kind{+k} Ob.Out{+m, +w9, +ps, +z, Ob.Tables{+ls, +cs, +vs, +ts}}:
       (w0, w1) = w
       (w2, w3) = w1

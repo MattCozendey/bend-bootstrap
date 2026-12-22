@@ -64,7 +64,7 @@ def worker.start(i: Fc.Info, +k: List<&2, Word(8n)>, +d: Cd.Def, +cx: Dr.Ctx, +z
     case Fc.Info{+ds, +w, +b, Some{Fc.Arith{+ts, +o}}}:
       (Fl.Block{Dr.Ctx.fn(cx, 0n), Fl.Way.run{}, Dr.Tpl.count(Ma.entry(Fc.Info{ds, w, b, Some{Fc.Arith{ts, o}}}, d)),
         Dr.Guards.code(ts, 0n, Fl.Code.jump{Dr.Ctx.fn(cx, 1n), Dr.Levels.of(Dr.Tpl.count(Ma.entry(Fc.Info{ds, w, b, Some{Fc.Arith{ts, o}}}, d)), 0n)}, Dr.Does.code(o, Dr.Tpl.count(Ma.entry(Fc.Info{ds, w, b, Some{Fc.Arith{ts, o}}}, d))))},
-        ({==}, (({==}, (({==}, (Unit{}, Unit{})), Unit{})), (False{}, (ts, (o, ({==}, (Equal.cong(Nt.Fn, Fl.Block, g => Fl.Block{Dr.Ctx.fn(cx, 0n), Fl.Way.run{}, Dr.Tpl.count(Ma.entry(Fc.Info{ds, w, b, Some{Fc.Arith{ts, o}}}, d)),
+        ({==}, (({==}, ((({==}, Unit{}), (Unit{}, Unit{})), Unit{})), (False{}, (ts, (o, ({==}, (Equal.cong(Nt.Fn, Fl.Block, g => Fl.Block{Dr.Ctx.fn(cx, 0n), Fl.Way.run{}, Dr.Tpl.count(Ma.entry(Fc.Info{ds, w, b, Some{Fc.Arith{ts, o}}}, d)),
           Dr.Guards.code(ts, 0n, Fl.Code.jump{g, Dr.Levels.of(Dr.Tpl.count(Ma.entry(Fc.Info{ds, w, b, Some{Fc.Arith{ts, o}}}, d)), 0n)}, Dr.Does.code(o, Dr.Tpl.count(Ma.entry(Fc.Info{ds, w, b, Some{Fc.Arith{ts, o}}}, d))))},
           Dr.Ctx.fn(cx, 1n), Nt.Fn.def{Nt.Side.call{}, k, 1n}, n), {==}))))))))
     case Fc.Info{+ds, +w, +b, Some{Fc.Arith.word{+o}}}:

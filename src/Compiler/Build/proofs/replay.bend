@@ -14,6 +14,7 @@ import ../../Flow/impl.bend as Fl
 import ../../Face/impl.bend as Fc
 import ../../Flat/impl.bend as Fa
 import ../../Drive/impl.bend as Dr
+import ../../Drive/proofs/fast_run.bend as Fr
 
 # Lists of choices
 # ----------------
@@ -69,6 +70,13 @@ def use(-X: Data, -R: Data, -mk: X -> Dr.World -> Dr.Chooser -> R, -r: R, -lg: C
     (@+rest: Choices() -> {g(Told(then(cs, rest), lg)) == mk(x, w, Told(rest, Dr.Choices.rev(cs, lg))) : R}) -> P) -> P:
   (+cs, (+x, (+w, (+n, (+z, (+e, t)))))) = f
   k(cs, x, w, n, z, e, t)
+
+# the same for a run q that is r, from any chooser
+def same(-X: Data, -R: Data, -mk: X -> Dr.World -> Dr.Chooser -> R, -r: R, -q: R, +lg: Choices(), -g: Dr.Chooser -> R, -j: Dr.Chooser -> R, a: {q == r : R}, b: @+h: Dr.Chooser -> {j(h) == g(h) : R}, f: Follows(X, R, mk, r, lg, g)) -> Follows(X, R, mk, q, lg, j):
+  (+cs, (+x, (+w, (+n, (+z, (+e, t)))))) = f
+  Tuple{cs, Tuple{x, Tuple{w, Tuple{n, Tuple{z, Tuple{
+    (%Equal.sym(R, q, r, a) : {_ == mk(x, w, With(n, z, Dr.Choices.rev(cs, lg))) : R}; e),
+    +rest => (%Equal.sym(R, j(Told(then(cs, rest), lg)), g(Told(then(cs, rest), lg)), b(Told(then(cs, rest), lg))) : {_ == mk(x, w, Told(rest, Dr.Choices.rev(cs, lg))) : R}; t(rest))}}}}}}
 
 # a run that asks nothing
 def quiet(-X: Data, -R: Data, -mk: X -> Dr.World -> Dr.Chooser -> R, +x: X, +w: Dr.World, +n: Nat, +z: Nat, +lg: Choices()) -> Follows(X, R, mk, mk(x, w, With(n, z, lg)), lg, h => mk(x, w, h)):
@@ -300,7 +308,10 @@ def halt(+bs: Maybe<&2, List<&2, Fl.Block>>, +w: Dr.World, +m: Nat, +z: Nat, +lg
 def drive.of.ok(s: Maybe<&2, Dr.St>, +cx: Dr.Ctx, +t: Dr.Tpl, +w: Dr.World, +m: Nat, +z: Nat, +lg: Choices()) -> Drives(Dr.Tpl.drive.of(s, cx, t, w, With(m, z, lg)), lg, h => Dr.Tpl.drive.of(s, cx, t, w, h)):
   match s:
     case Some{+s0}:
-      run.ok(Dr.Drive.depth(Dr.World.left(w)), cx, t, Dr.World.next(cx, s0, Dr.World.plain(w, None{})), m, z, lg)
+      same(Maybe<&2, Fl.Code>, Dr.Driven, c => w1 => h => Dr.Driven{c, w1, h}, Dr.Drive.run(Dr.Drive.depth(Dr.World.left(w)), cx, t, Dr.World.next(cx, s0, Dr.World.plain(w, None{})), With(m, z, lg)), Dr.Tpl.drive.of(Some{s0}, cx, t, w, With(m, z, lg)), lg,
+        h => Dr.Drive.run(Dr.Drive.depth(Dr.World.left(w)), cx, t, Dr.World.next(cx, s0, Dr.World.plain(w, None{})), h), h => Dr.Tpl.drive.of(Some{s0}, cx, t, w, h),
+        Fr.drive.of(s0, cx, t, w, With(m, z, lg)), h => Fr.drive.of(s0, cx, t, w, h),
+        run.ok(Dr.Drive.depth(Dr.World.left(w)), cx, t, Dr.World.next(cx, s0, Dr.World.plain(w, None{})), m, z, lg))
     case None{}:
       stop(None{}, w, m, z, lg)
 

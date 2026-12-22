@@ -1,0 +1,38 @@
+PACKAGE "lets": defs with hundreds of lets or calls. Three changes in Drive/impl.bend and their proofs
+=====================================================================================================
+
+DONE   all. The modules are the same byte for byte; only the time changes.
+LEFT   nothing in Drive. See "WHAT STILL GROWS" for the costs that remain.
+
+THE CAUSES (counted)
+- Naive takes an environment list apart and builds it again value by value (open, con). A def with n live variables has runs
+  of about n such steps for each let, and each step walked and copied K's environment: n^3.
+- Hash.code reads 6 levels of a code. The rests of a long list of calls differ only at their ends, so all of them had one hash,
+  and each lookup compared its code with all earlier memos: n^3, also without any let.
+- St.act asked St.can_leave in each step, which matters only from Block.limit values on.
+
+THE CHANGES
+A. "Long runs of lists": Env is an index of levels (perfect trees, as a binary counter). Drive.fast is Drive.run in lockstep:
+   each of its steps is one step of Drive.run, with the same n and the same World. Only Tpl.drive.of calls it. Drive.run is not in
+   the module; it is there for the proofs.
+B. Memos.node has a list of memos with one hash. When there are more than Memos.limit, Memos.more has them in a trie of its own,
+   by a hash that reads 64, 256, 1024, .. codes (Hash.read).
+C. St.act: Bool.any in place of Bool.or, so St.can_leave runs only when it matters.
+
+DO NOT make the hash of World.has finer: Recall.of makes a template only for a hash that was there before, so the blocks depend on it.
+With a hash of the whole code, self.book got 20 % larger.
+
+FILES
+- fast_env.bend   Env.has(e, E): the index e has the symbols E. env.sym, env.add, env.adds, env.syms: it gives what the list gives.
+- fast_run.bend   Pace.acted(cx, q): the act and the world that the pace q stands for. Pace.fits(q): the index is right. act.at: in a
+                  run St.act is St.code. step.at: one step of a run. fast.same: THE FACT, Drive.fast gives what Drive.run gives.
+                  drive.of: the same for Tpl.drive.of. This is the one to use: prog_opt, drive_tpl, world_rounds and
+                  Build/proofs/replay rewrite with it where they open Tpl.drive.of.
+- world_fits.bend memos.add, memos.put, memos.split, memos.find: what the memos say stays true. No proof looks at a hash.
+
+A CHANGE OF Drive.run must also go into Drive.fast; fast.same shows a difference. A new Act needs a line for n = 0 and one for 1n+p there.
+
+WHAT STILL GROWS
+- A template with n names costs n^2 (Seen.find, Tab.at, Atoms.less), at most 512 names (Abs.limit).
+- Env.at of Select walks a list for each access: n^3 for a def with n live variables, 16 % of the time at n = 999.
+- The plain code itself has n^2 parts for n live variables, so 1600 of them run out of 4 GB, at fuel 0 too.

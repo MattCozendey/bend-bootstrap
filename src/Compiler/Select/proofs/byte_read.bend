@@ -53,15 +53,6 @@ def con.nobit(+p: Nat, ok: Bool, w: Maybe<&2, Word(p)>) -> {None{} == Pg.Program
     case False{}:
       {==}
 
-def con.noword(+p: Nat, ok: Bool, b: Maybe<&2, Bool>) -> {None{} == Pg.Program.unword.con(p, ok, b, None{}) : Maybe<&2, Word(1n+p)>}:
-  match ok b:
-    case True{} Some{_}:
-      {==}
-    case True{} None{}:
-      {==}
-    case False{} _:
-      {==}
-
 def con.no(+p: Nat, b: Maybe<&2, Bool>, w: Maybe<&2, Word(p)>) -> {None{} == Pg.Program.unword.con(p, False{}, b, w) : Maybe<&2, Word(1n+p)>}:
   {==}
 

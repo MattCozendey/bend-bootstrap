@@ -61,12 +61,12 @@ def range(+a: Nat, +c: Nat, +m: Nat, +ha: {N.fits(32n, a) == True{} : Bool}, +hc
   range.if(Nat.is_le(c, a), a, c, m, ha, hm, {==})
 
 # a label is past each range of kinds that ends before 64
-def lab(+n: Nu.Nums, +k: Tb.Key(), +c: Nat, +m: Nat, u: Nu.Used(n, k), +hc: {N.fits(32n, c) == True{} : Bool}, +hm: {N.fits(32n, m) == True{} : Bool}, h: @r: Nat -> {Bool.and(Nat.is_le(c, 64n+r), Nat.is_lt(Nat.sub(64n+r, c), m)) == False{} : Bool}) ->
+def lab(+n: Nu.Nums, +k: Tb.Key(), +c: Nat, +m: Nat, md: Nu.Made(n), u: Nu.Used(n, k), +hc: {N.fits(32n, c) == True{} : Bool}, +hm: {N.fits(32n, m) == True{} : Bool}, h: @r: Nat -> {Bool.and(Nat.is_le(c, 64n+r), Nat.is_lt(Nat.sub(64n+r, c), m)) == False{} : Bool}) ->
   {Range(Nu.Lab(n, k), U.U(c), U.U(m)) == False{} : Bool}:
   +x = Nu.Lab(n, k)
   +a = U32.to_nat(x)
   +r = Nat.sub(a, 64n)
   %V.back(x) : {Range(_, U.U(c), U.U(m)) == False{} : Bool}
   %Equal.sym(Bool, Range(U.U(a), U.U(c), U.U(m)), Bool.and(Nat.is_le(c, a), Nat.is_lt(Nat.sub(a, c), m)), range(a, c, m, A.fits.u32(x), hc, hm)) : {_ == False{} : Bool}
-  %K.le.sub(64n, a, Q.le.nat(64, x, Nu.used(n, k, u))) : {Bool.and(Nat.is_le(c, _), Nat.is_lt(Nat.sub(_, c), m)) == False{} : Bool}
+  %K.le.sub(64n, a, Q.le.nat(64, x, Nu.used(n, k, md, u))) : {Bool.and(Nat.is_le(c, _), Nat.is_lt(Nat.sub(_, c), m)) == False{} : Bool}
   h(r)

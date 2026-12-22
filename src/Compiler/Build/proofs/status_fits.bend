@@ -101,20 +101,24 @@ def slots.low(+rt: Ob.Obj, h: {So.Bodies.low(Oj.Obj.bs(rt), 32768) == True{} : B
   %Equal.sym(List<&2, Lk.Slot>, Lk.Runtime.slots(rt), Lk.Funcs.slots(Nf.Fns.of(Lk.Obj.bodies(rt), Nt.Home.rt{}, 0n, Nil{}), Lk.Slots.free(Lk.Runtime.free(Lk.Obj.count(rt)), Nil{})), slots.is(rt)) : {U32.is_lt(Lk.Slots.top(_), 32768) == True{} : Bool}
   Su.fns.low(Lk.Obj.bodies(rt), Nt.Home.rt{}, 0n, Lk.Runtime.free(Lk.Obj.count(rt)), 32768, Su.bodies.low(rt, 32768, h), {==})
 
-def slots.names(+rt: Ob.Obj, h: {Nat.is_le(Lk.Obj.count(rt), 255n) == True{} : Bool}) -> {Nat.is_le(Lk.Slots.names.size(Lk.Runtime.slots(rt), 0), Su.Names.most(255n, 0n)) == True{} : Bool}:
+def slots.names(+rt: Ob.Obj, +ms: Lk.Homes<Lk.Member>, h: {Nat.is_le(Lk.Obj.count(rt), 255n) == True{} : Bool}) -> {Nat.is_le(Lk.Slots.short.size(Lk.Runtime.slots(rt), 0, ms), Su.Names.most(255n, 0n)) == True{} : Bool}:
   +k = Lk.Runtime.free(Lk.Obj.count(rt))
-  %Equal.sym(List<&2, Lk.Slot>, Lk.Runtime.slots(rt), Lk.Funcs.slots(Nf.Fns.of(Lk.Obj.bodies(rt), Nt.Home.rt{}, 0n, Nil{}), Lk.Slots.free(k, Nil{})), slots.is(rt)) : {Nat.is_le(Lk.Slots.names.size(_, 0), Su.Names.most(255n, 0n)) == True{} : Bool}
-  Kt.le.trans(Lk.Slots.names.size(Lk.Funcs.slots(Nf.Fns.of(Lk.Obj.bodies(rt), Nt.Home.rt{}, 0n, Nil{}), Lk.Slots.free(k, Nil{})), 0), Su.Names.most(List.length(&2, Ob.Body, Lk.Obj.bodies(rt)), 0n), Su.Names.most(255n, 0n),
-    Su.fns.names(Lk.Obj.bodies(rt), 0n, 0, k),
+  %Equal.sym(List<&2, Lk.Slot>, Lk.Runtime.slots(rt), Lk.Funcs.slots(Nf.Fns.of(Lk.Obj.bodies(rt), Nt.Home.rt{}, 0n, Nil{}), Lk.Slots.free(k, Nil{})), slots.is(rt)) : {Nat.is_le(Lk.Slots.short.size(_, 0, ms), Su.Names.most(255n, 0n)) == True{} : Bool}
+  Kt.le.trans(Lk.Slots.short.size(Lk.Funcs.slots(Nf.Fns.of(Lk.Obj.bodies(rt), Nt.Home.rt{}, 0n, Nil{}), Lk.Slots.free(k, Nil{})), 0, ms), Su.Names.most(List.length(&2, Ob.Body, Lk.Obj.bodies(rt)), 0n), Su.Names.most(255n, 0n),
+    Su.fns.names(Lk.Obj.bodies(rt), 0n, 0, k, ms),
     (%Equal.sym(Nat, List.length(&2, Ob.Body, Lk.Obj.bodies(rt)), Lk.Obj.count(rt), Su.bodies.count(rt)) : {Nat.is_le(Su.Names.most(_, 0n), Su.Names.most(255n, 0n)) == True{} : Bool}; Su.names.mono(Lk.Obj.count(rt), 255n, 0n, h)))
 
 # The tests
 # ---------
 
+# the sums of a program without homes
+def Alone(+rt: Ob.Obj) -> Lk.Total:
+  Lk.Total{Lk.Sum.add(Lk.Slots.sum(Lk.Runtime.slots(rt), 0), Lk.Sum.zero()), Nat.add(Lk.Slots.short.size(Lk.Runtime.slots(rt), 0, Lk.Homes.none(Lk.Member)), 0n)}
+
 # what Linked.fits says when there is only the runtime
 def Tests(+rt: Ob.Obj) -> Bool:
   Bool.and(Nt.Nat.fits(Lk.Nat.twice(5n, 0n)), Bool.and(Nt.Nat.fits(Lk.Nat.twice(5n, Nat.add(Lk.Runtime.end(rt), 0n))), Bool.and(Nt.Nat.fits(Lk.Nat.twice(11n, 0n)),
-    Bool.and(Nt.Nat.fits(Lk.Nat.twice(8n, List.length(&2, List<&2, Word(8n)>, Lk.Labels.others(Lk.Labels.more(Lk.Obj.labels(rt), Lk.Labels.none()))))), Lk.Sum.fits(Lk.Sum.add(Lk.Slots.sum(Lk.Runtime.slots(rt), 0), Lk.Sum.zero()))))))
+    Bool.and(Nt.Nat.fits(Lk.Nat.twice(8n, List.length(&2, List<&2, Word(8n)>, Lk.Labels.others(Lk.Labels.more(Lk.Obj.labels(rt), Lk.Labels.none()))))), Lk.Total.fits(Alone(rt))))))
 
 def tests.is(+rt: Ob.Obj) -> {Lk.Linked.fits(Nu.Parts.linked(rt, Nil{})) == Tests(rt) : Bool}:
   {==}
@@ -132,27 +136,27 @@ def labels.fits(+rt: Ob.Obj, h: {Nat.is_le(Sc.Tabs.labs(Oj.Obj.tabs(rt)), 127n) 
   +n = List.length(&2, List<&2, Word(8n)>, Lk.Labels.others(Lk.Labels.more(Lk.Obj.labels(rt), Lk.Labels.none())))
   Li.fits.back(Lk.Nat.twice(8n, n), twice.bits(8n, 24n, n, Nw.fits.le(24n, n, Sl.Tri(127n), Sl.table.others(Lk.Obj.labels(rt), 127n, (%Equal.sym(Nat, Sc.Trie.count(Ob.Place, Lk.Obj.labels(rt)), Sc.Tabs.labs(Oj.Obj.tabs(rt)), labels.is(rt)) : {Nat.is_le(_, 127n) == True{} : Bool}; h)), {==})))
 
-def sum.is(+rt: Ob.Obj) -> {Lk.Sum.fits(Lk.Sum.add(Lk.Slots.sum(Lk.Runtime.slots(rt), 0), Lk.Sum.zero())) ==
-  Bool.and(U32.is_lt(U32.max(Lk.Slots.top(Lk.Runtime.slots(rt)), 0), 32768), Bool.and(Nt.Nat.fits(5n+Nat.add(Lk.Slots.size(Lk.Runtime.slots(rt)), 0n)), Nt.Nat.fits(32n+Nat.add(Lk.Slots.names.size(Lk.Runtime.slots(rt), 0), 0n)))) : Bool}:
+def sum.is(+rt: Ob.Obj) -> {Lk.Total.fits(Alone(rt)) ==
+  Bool.and(U32.is_lt(U32.max(Lk.Slots.top(Lk.Runtime.slots(rt)), 0), 32768), Bool.and(Nt.Nat.fits(5n+Nat.add(Lk.Slots.size(Lk.Runtime.slots(rt)), 0n)), Nt.Nat.fits(32n+Nat.add(Lk.Slots.short.size(Lk.Runtime.slots(rt), 0, Lk.Homes.none(Lk.Member)), 0n)))) : Bool}:
   {==}
 
 def sum.fits(+rt: Ob.Obj, +c: {Nat.is_le(Lk.Obj.count(rt), 255n) == True{} : Bool}, +t: {So.Bodies.low(Oj.Obj.bs(rt), 32768) == True{} : Bool}, +b: {Nt.Nat.fits(65n+So.Bodies.room(Oj.Obj.bs(rt))) == True{} : Bool}) ->
-  {Lk.Sum.fits(Lk.Sum.add(Lk.Slots.sum(Lk.Runtime.slots(rt), 0), Lk.Sum.zero())) == True{} : Bool}:
+  {Lk.Total.fits(Alone(rt)) == True{} : Bool}:
   +ss = Lk.Runtime.slots(rt)
   +z = Lk.Slots.size(ss)
-  +m = Lk.Slots.names.size(ss, 0)
+  +m = Lk.Slots.short.size(ss, 0, Lk.Homes.none(Lk.Member))
   +r = So.Bodies.room(Oj.Obj.bs(rt))
-  %Equal.sym(Bool, Lk.Sum.fits(Lk.Sum.add(Lk.Slots.sum(ss, 0), Lk.Sum.zero())), Bool.and(U32.is_lt(U32.max(Lk.Slots.top(ss), 0), 32768), Bool.and(Nt.Nat.fits(5n+Nat.add(z, 0n)), Nt.Nat.fits(32n+Nat.add(m, 0n)))), sum.is(rt)) : {_ == True{} : Bool}
+  %Equal.sym(Bool, Lk.Total.fits(Alone(rt)), Bool.and(U32.is_lt(U32.max(Lk.Slots.top(ss), 0), 32768), Bool.and(Nt.Nat.fits(5n+Nat.add(z, 0n)), Nt.Nat.fits(32n+Nat.add(m, 0n)))), sum.is(rt)) : {_ == True{} : Bool}
   Kt.and.i(U32.is_lt(U32.max(Lk.Slots.top(ss), 0), 32768), Bool.and(Nt.Nat.fits(5n+Nat.add(z, 0n)), Nt.Nat.fits(32n+Nat.add(m, 0n))), Su.max.low(Lk.Slots.top(ss), 0, 32768, slots.low(rt, t), {==}),
     Kt.and.i(Nt.Nat.fits(5n+Nat.add(z, 0n)), Nt.Nat.fits(32n+Nat.add(m, 0n)),
       (%Equal.sym(Nat, Nat.add(z, 0n), z, Kt.add.zero(z)) : {Nt.Nat.fits(5n+_) == True{} : Bool}; Li.fits.le(5n+z, 65n+r, (%Kt.add.comm(r, 60n) : {Nat.is_le(z, _) == True{} : Bool}; slots.size(rt)), b)),
-      (%Equal.sym(Nat, Nat.add(m, 0n), m, Kt.add.zero(m)) : {Nt.Nat.fits(32n+_) == True{} : Bool}; Li.fits.le(32n+m, 32n+Su.Names.most(255n, 0n), slots.names(rt, c), {==}))))
+      (%Equal.sym(Nat, Nat.add(m, 0n), m, Kt.add.zero(m)) : {Nt.Nat.fits(32n+_) == True{} : Bool}; Li.fits.le(32n+m, 32n+Su.Names.most(255n, 0n), slots.names(rt, Lk.Homes.none(Lk.Member), c), {==}))))
 
 # FACT: it fits, when the runtime has at most 255 functions, whose types have numbers below
 # 2^15, at most 127 labels, and nearly 2^32 bytes
 def none.fits(+rt: Ob.Obj, +c: {Nat.is_le(Lk.Obj.count(rt), 255n) == True{} : Bool}, +t: {So.Bodies.low(Oj.Obj.bs(rt), 32768) == True{} : Bool}, +l: {Nat.is_le(Sc.Tabs.labs(Oj.Obj.tabs(rt)), 127n) == True{} : Bool},
   +b: {Nt.Nat.fits(65n+So.Bodies.room(Oj.Obj.bs(rt))) == True{} : Bool}) -> {Lk.Linked.fits(Nu.Parts.linked(rt, Nil{})) == True{} : Bool}:
   +a4 = Nt.Nat.fits(Lk.Nat.twice(8n, List.length(&2, List<&2, Word(8n)>, Lk.Labels.others(Lk.Labels.more(Lk.Obj.labels(rt), Lk.Labels.none())))))
-  +a5 = Lk.Sum.fits(Lk.Sum.add(Lk.Slots.sum(Lk.Runtime.slots(rt), 0), Lk.Sum.zero()))
+  +a5 = Lk.Total.fits(Alone(rt))
   %Equal.sym(Bool, Lk.Linked.fits(Nu.Parts.linked(rt, Nil{})), Tests(rt), tests.is(rt)) : {_ == True{} : Bool}
   Kt.and.i(Nt.Nat.fits(Lk.Nat.twice(5n, Nat.add(Lk.Runtime.end(rt), 0n))), Bool.and(a4, a5), end.fits(rt, c), Kt.and.i(a4, a5, labels.fits(rt, l), sum.fits(rt, c, t, b)))

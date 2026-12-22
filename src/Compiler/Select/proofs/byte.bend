@@ -19,7 +19,6 @@ import ../../Runtime/proofs/gc_lin.bend as L
 import ../../Runtime/proofs/gc_fits.bend as Ft
 import ./rel.bend as Re
 import ./sim_spec.bend as Ss
-import ./sim_heap.bend as Sh
 import ./sim_run.bend as Sr
 import ./sim_val.bend as Sv
 import ./sim_arm.bend as Sm

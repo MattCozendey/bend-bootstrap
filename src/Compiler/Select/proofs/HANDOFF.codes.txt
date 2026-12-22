@@ -1,0 +1,36 @@
+PACKAGE "codes" (laws begins of turn_spec.bend; a_status_ends, a_status_ends_only_so, a_status_is_valid of spec.bend;
+strict and byte of done_spec.bend)
+=====================================================================================================================
+All six laws have their fill and reach no open law. Check with chk.sh. chk.sh trusts a law only when the file with its
+fill is imported: an import whose name is used nowhere can be such a file (gc_start and turn_begin in status_run.bend).
+
+FILES (each one imports only those above it)
+- turn_free.bend     free: the tree of a value has no frame (Tree.is_free). stays: such a tree holds in any memory in which
+                     the cells have the same words; the words of a frame may be new
+- turn_bytes.bend    byte.at: the byte n of the input, read in the words of the memory; take.at, back.*
+- turn_input.bend    the loop of Rt.input: Ready (its invariant), round.run (one byte); one.less (num{1+k} - 1)
+- turn_begin.bend    the frame at the bottom of the stack; Rt.run; LAW begins
+- status_valid.bend  LAW a_status_is_valid: the test of a module looks only at names and at numbers of words (ins.names),
+                     and both programs have the same (status.eq)
+- start.bend         regs.main, pages.most: Bend counts here for up to 20 s, so nothing else is in this file
+- status_run.bend    LAWS a_status_ends, a_status_ends_only_so
+- strict_fields.bend Rt.fields for Rt.strict: At (the heap with a new memory and a new top), Filled (the fields are at the
+                     words from Place() on), Same (what stays); end.low (the memory ends at 24 or later)
+- strict.bend        LAW strict; Says (the form of its result), top.low
+- ctor_open.bend     Rt.Ctor(e, c), which reads the constructor of a value, and lets Rt.strict make one of pairs.
+                     open.run: more steps, or the code c goes on with the constructor Dr.Val.read(v) in a new local
+                     (Goes, Opened); open.exact (the test of its name and the number of its fields), open.field
+- byte_read.bend     no run here. Program.unword on the term of a value reads what Dr.Read says of the value: bit.read,
+                     zero.read (no bits left), step.read (one bit and the rest)
+- byte.bend          Ends (a run that changes only the memory) with ends.*; with.* (the premises again for the new
+                     memory); bit.ends (Rt.bit), bits.ends (Rt.bits, by the bits left), LAW byte
+
+STATEMENTS THAT CHANGED IN THIS PACKAGE
+- Hp.Input.is (gc_heap.bend) says at the end that the input lies past the bottom frame: 2 + Rt.Bottom.frame() <= a.
+- begins has the premise free, that no cell of z is a frame (Tree.is_free), and Begun says Gc.Regs.room(r, 0n).
+  Without the two, begins was false: an input at the address 2, and a frame in Reg.next.
+- Linked (rt_links.bend) also says which words are new: Wrote(m, n, lo, hi).
+
+WHERE BEND IS SLOW
+ A comparison with Rt.Layout.main() in it unfolds the functions of the runtime, or counts to 2^27. State a lemma for
+ any layout y, or put a variable for the part that is the same on both sides, and use it with the real one.

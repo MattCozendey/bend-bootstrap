@@ -338,10 +338,6 @@ def Code.saves(c: Cd.Code) -> Nat:
   match c:
     case Cd.Code.push{_, _, _}:
       0n
-    case Cd.Code.clo{_, _, _, _}:
-      0n
-    case Cd.Code.exp{_, _, _}:
-      0n
     case Cd.Code.pap{_, _, _, _}:
       0n
     case Cd.Code.tup{_, _, _, _}:
@@ -349,6 +345,10 @@ def Code.saves(c: Cd.Code) -> Nat:
     case Cd.Code.lit{_}:
       0n
     case Cd.Code.open{_, d}:
+      Nat.max(1n, Code.saves(d))
+    case Cd.Code.clo{_, _, _, d}:
+      Nat.max(1n, Code.saves(d))
+    case Cd.Code.exp{_, _, d}:
       Nat.max(1n, Code.saves(d))
     case Cd.Code.cut{_, d}:
       Code.saves(d)

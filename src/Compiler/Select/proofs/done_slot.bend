@@ -87,6 +87,15 @@ def slot.run(+bs: List<&2, Word(8n)>, +h: Ss.Here, +w: Nt.Wd, +a: Nat, +st1: Nt.
   Rk.exp.op(h, Nt.Op.slot{}, Nt.Exp.if{Nt.Test.eq{}, Rt.L(2n), Rt.N(0n), Rt.A(0n), Rt.L(1n)}, Rt.L(2n), Args(w, a, By.len(bs), st1, w4), Nt.Wd.adr{At(bs, a)}, Nt.Wd.num{By.len(bs)}, Some{Nt.Wd.slot{At(bs, a), By.len(bs)}},
     at, Rk.exp.loc(h, 2n, Args(w, a, By.len(bs), st1, w4), Nt.Wd.num{By.len(bs)}, {==}), slot.op(At(bs, a), By.len(bs), f8, f))
 
+# the code, in any program
+def nil.run(+x: Ss.Fix, +p0: Nat, +ls: List<&2, Nt.Wd>, h: Ss.Here, k: Ss.Here, +v: Nt.Wd, +st1: Nt.Wd, he: {Nt.State.exp(Ss.Here.state(h), Slot.exp(), ls) == Some{v} : Maybe<&2, Nt.Wd>}, hs: {Nt.State.store(Ss.Here.state(h), 0n, v) == Some{Ss.Here.state(k)} : Maybe<&2, Nt.State>},
+  l3: {Nt.Wds.get(ls, 3n) == Some{st1} : Maybe<&2, Nt.Wd>}) -> {Rf.Runs(x, p0, Nil.code(), ls, h) == Nt.Res.ret{st1, Ss.Here.state(k)} : Nt.Res}:
+  match h k:
+    case Ss.Here{+m, +r, +g, _, _} Ss.Here{+m2, +r2, +g2, +new2, +old2}:
+      Equal.trans(Nt.Res, Nt.Ins.run(p0, Nil.code(), ls, Hp.State.of(m, r, g), Ss.Fix.fs(x)), Nt.Ins.run(p0, Nt.Ins.ret{Rt.L(3n)}, ls, Hp.State.of(m2, r2, g2), Ss.Fix.fs(x)), Nt.Res.ret{st1, Hp.State.of(m2, r2, g2)},
+        Rk.run.store(p0, Rt.A(0n), 0n, Slot.exp(), Nt.Ins.ret{Rt.L(3n)}, ls, Hp.State.of(m, r, g), Ss.Fix.fs(x), 0n, v, Hp.State.of(m2, r2, g2), {==}, he, hs),
+        Sr.run.ret(p0, Rt.L(3n), ls, Hp.State.of(m2, r2, g2), Ss.Fix.fs(x), st1, Rk.exp.loc(Ss.Here{m2, r2, g2, new2, old2}, 3n, ls, st1, l3)))
+
 # The address 0
 # -------------
 
@@ -128,14 +137,12 @@ def nil.goes(+n: Nat, +y: Rt.Layout, +fine: Gc.Layout.fine(y), +q: Gc.Lim, +max:
   +end = Gc.Regs.end(r)
   +sw = {Nt.Wd.slot{At(bs, a), By.len(bs)} : Nt.Wd}
   +m2 = Nt.Wds.set(m, 0n, sw)
-  +ls = Args(w, a, By.len(bs), st1, w4)
   +low = {L.fst(Gc.Le(4n, a), Gc.And(Hp.Spots.apart(new, a, 1n), Hp.Spots.apart(old, a, 1n)), Hp.apart.free(y, fine, r, new, old, fit, a, 1n, (%Equal.sym(Nat, Hp.Regs.free(y, r), a, free) : Gc.Le(_, a); K.le.refl(a)))) : Gc.Le(4n, a)}
   +one = K.le.trans(1n, 4n, a, {==}, low)
   +f8 = at.fits(bs, y, q, max, r, g, new, old, live, a, bound)
   +ee = L.fst(Gc.Le(4n, end), Gc.Le(Hp.Regs.most(y, r), end), Ce.end.of(y, fine, r, new, old, fit))
-  (Ss.Here{m2, r, g, new, old}, (Equal.trans(Nt.Res, Rf.Runs(Ss.Fix{y, q, max, st, ps}, n, Nil.code(), ls, Ss.Here{m, r, g, new, old}), Rf.Runs(Ss.Fix{y, q, max, st, ps}, n, Nt.Ins.ret{Rt.L(3n)}, ls, Ss.Here{m2, r, g, new, old}), Nt.Res.ret{st1, Hp.State.of(m2, r, g)},
-      Rk.run.store(n, Rt.A(0n), 0n, Slot.exp(), Nt.Ins.ret{Rt.L(3n)}, ls, Hp.State.of(m, r, g), Ss.Fix.fs(Ss.Fix{y, q, max, st, ps}), 0n, sw, Hp.State.of(m2, r, g), {==},
-        slot.run(bs, Ss.Here{m, r, g, new, old}, w, a, st1, w4, f8, len.fits(bs, y, q, max, r, g, new, old, live, a, one, bound), at.exp(bs, m, r, g, w, a, st1, w4)), Hp.store(y, q, max, m, r, g, new, old, live, 0n, sw, M.lt.of(0n, end, K.le.trans(1n, 4n, end, {==}, ee)))),
-      Sr.run.ret(n, Rt.L(3n), ls, Hp.State.of(m2, r, g), Ss.Fix.fs(Ss.Fix{y, q, max, st, ps}), st1, {==})),
+  +k = {Ss.Here{m2, r, g, new, old} : Ss.Here}
+  (k, (nil.run(Ss.Fix{y, q, max, st, ps}, n, Args(w, a, By.len(bs), st1, w4), Ss.Here{m, r, g, new, old}, k, sw, st1, slot.run(bs, Ss.Here{m, r, g, new, old}, w, a, st1, w4, f8, len.fits(bs, y, q, max, r, g, new, old, live, a, one, bound), at.exp(bs, m, r, g, w, a, st1, w4)),
+      Hp.store(y, q, max, m, r, g, new, old, live, 0n, sw, M.lt.of(0n, end, K.le.trans(1n, 4n, end, {==}, ee))), {==}),
     (Db.read.all(m2, Hp.Eng.pages(g), end, At(bs, a), bs, Gr.live.pages(y, q, max, r, g, new, old, live), M.get.same(m, 0n, sw), f8, at.bound(bs, a, end, bound), at.words(bs, m, sw, a, one, ws)),
       (live, next.zero(z, m, r, g, new, old, m2, zero.keeps(y, fine, r, new, old, fit, m, sw), next)))))

@@ -179,11 +179,11 @@ def lab.kind(+n: Nu.Nums, +k: Tb.Key(), +f: U32, m: Nu.Made(n), hf: Tg.Six(f)) -
   Tg.kind(Nu.Lab(n, k), f, few(n, k, m), hf)
 
 # it is none of the first 64, and not that of none{}
-def lab.past(+n: Nu.Nums, +k: Tb.Key(), +j: U32, u: Nu.Used(n, k), hj: {U32.is_lt(j, 64) == True{} : Bool}) -> {U32.is_lt(j, Nu.Lab(n, k)) == True{} : Bool}:
-  Q.lt.le.trans(j, 64, Nu.Lab(n, k), hj, Nu.used(n, k, u))
+def lab.past(+n: Nu.Nums, +k: Tb.Key(), +j: U32, m: Nu.Made(n), u: Nu.Used(n, k), hj: {U32.is_lt(j, 64) == True{} : Bool}) -> {U32.is_lt(j, Nu.Lab(n, k)) == True{} : Bool}:
+  Q.lt.le.trans(j, 64, Nu.Lab(n, k), hj, Nu.used(n, k, m, u))
 
-def lab.ne(+n: Nu.Nums, +k: Tb.Key(), +j: U32, u: Nu.Used(n, k), hj: {U32.is_lt(j, 64) == True{} : Bool}) -> {U32.is_eq(Nu.Lab(n, k), j) == False{} : Bool}:
-  Q.eq.sym(j, Nu.Lab(n, k), False{}, Q.lt.ne(j, Nu.Lab(n, k), lab.past(n, k, j, u, hj)))
+def lab.ne(+n: Nu.Nums, +k: Tb.Key(), +j: U32, m: Nu.Made(n), u: Nu.Used(n, k), hj: {U32.is_lt(j, 64) == True{} : Bool}) -> {U32.is_eq(Nu.Lab(n, k), j) == False{} : Bool}:
+  Q.eq.sym(j, Nu.Lab(n, k), False{}, Q.lt.ne(j, Nu.Lab(n, k), lab.past(n, k, j, m, u, hj)))
 
 def lab.none(+n: Nu.Nums, +k: Tb.Key(), m: Nu.Made(n)) -> {U32.is_eq(67108863, Nu.Lab(n, k)) == False{} : Bool}:
   Q.eq.sym(Nu.Lab(n, k), 67108863, False{}, Q.lt.ne(Nu.Lab(n, k), 67108863, Nu.label(n, k, m)))

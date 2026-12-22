@@ -120,12 +120,21 @@ def Memo.fits(m: Dr.Memo, -td: List<&2, Dr.Todo>) -> Data:
     case _:
       Unit
 
+def Memo.fit(ms: List<&2, Dr.Memo>, -td: List<&2, Dr.Todo>) -> Data:
+  match ms:
+    case Nil{}:
+      Unit
+    case Con{m, rest}:
+      R.P2(Memo.fits(m, td), Memo.fit(rest, td))
+
 def Memos.fit(ms: Dr.Memos, -td: List<&2, Dr.Todo>) -> Data:
   match ms:
     case Dr.Memos.none{}:
       Unit
-    case Dr.Memos.node{_, m, lo, hi}:
-      R.P3(Memo.fits(m, td), Memos.fit(lo, td), Memos.fit(hi, td))
+    case Dr.Memos.node{_, ms0, lo, hi}:
+      R.P3(Memo.fit(ms0, td), Memos.fit(lo, td), Memos.fit(hi, td))
+    case Dr.Memos.more{_, eq, lo, hi}:
+      R.P3(Memos.fit(eq, td), Memos.fit(lo, td), Memos.fit(hi, td))
 
 def Plain.fits(pl: Maybe<&2, Nat>, -td: List<&2, Dr.Todo>, -t: Dr.Tpl) -> Data:
   match pl:

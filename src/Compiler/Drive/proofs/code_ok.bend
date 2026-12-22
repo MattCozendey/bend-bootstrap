@@ -178,4 +178,4 @@ def act.if(small: Bool, +u: Dr.Run, +x: R.Cx, +cx: Dr.Ctx, hc: R.Ctx.fits(cx, R.
 def A.act.ok(x, cx, hc, s, env, r, n, h, hn, hm, hk):
   match s:
     case Dr.St{+u, +fs, +t, +o}:
-      act.if(Bool.or(Nat.is_lt(Dr.Tab.vals(t), Dr.Block.limit()), Bool.not(Dr.St.can_leave(Dr.St{u, fs, t, o}))), u, x, cx, hc, fs, t, o, env, r, n, h, hn, hm, hk)
+      act.if(Dr.Bool.any(Nat.is_lt(Dr.Tab.vals(t), Dr.Block.limit()), z => Bool.not(Dr.St.can_leave(Dr.St{u, fs, t, o}))), u, x, cx, hc, fs, t, o, env, r, n, h, hn, hm, hk)
