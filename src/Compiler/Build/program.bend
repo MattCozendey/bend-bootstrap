@@ -140,6 +140,8 @@ def Code.homes(c: Fl.Code, r: List<&2, Nt.Home>) -> List<&2, Nt.Home>:
       Atom.homes(a, Code.homes(d, r))
     case Fl.Code.unpair{a, d}:
       Atom.homes(a, Code.homes(d, r))
+    case Fl.Code.pair{_, a, d}:
+      Atom.homes(a, Code.homes(d, r))
     case Fl.Code.data{a, d}:
       Atom.homes(a, Code.homes(d, r))
     case Fl.Code.rfl{a, d}:

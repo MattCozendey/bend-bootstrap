@@ -813,6 +813,8 @@ def stuck.code(o: Fl.Code, +env: Sl.Env, +k: Nt.Exp, +m: Nat, h: Ss.T(Sl.Code.is
       K.ff({Sn.Gen.code(Sl.Code.gen(Fl.Code.split{q1, a1, c1}, env, k, m)) == Sl.Ins.stuck() : Nt.Ins}, h)
     case Fl.Code.unpair{+a1, +c1}:
       K.ff({Sn.Gen.code(Sl.Code.gen(Fl.Code.unpair{a1, c1}, env, k, m)) == Sl.Ins.stuck() : Nt.Ins}, h)
+    case Fl.Code.pair{+q1, +a1, +c1}:
+      K.ff({Sn.Gen.code(Sl.Code.gen(Fl.Code.pair{q1, a1, c1}, env, k, m)) == Sl.Ins.stuck() : Nt.Ins}, h)
     case Fl.Code.data{+a1, +c1}:
       K.ff({Sn.Gen.code(Sl.Code.gen(Fl.Code.data{a1, c1}, env, k, m)) == Sl.Ins.stuck() : Nt.Ins}, h)
     case Fl.Code.rfl{+a1, +c1}:

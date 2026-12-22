@@ -117,6 +117,10 @@ def code.room(c: Fl.Code, +env: Sl.Env, +k: Nt.Exp, +n: Nat) -> {Gen.room(Sl.Cod
     case Fl.Code.unpair{+a, +d}:
       +env2 = Sl.Env.with(Con{Nt.Exp.loc{1n+n}, Sl.Exp.loads(2n, n, 0n)}, env)
       room.with(Sl.Code.gen(d, env2, k, 2n+n), Fl.Split.room(), i => Sl.Ins.pair(Sl.Atom.exp(env, a), Nt.Ins.let{Sl.Exp.flag(Nt.Exp.loc{n}), i}), Fl.Code.room(d), code.room(d, env2, k, 2n+n))
+    case Fl.Code.pair{+q, +a, +d}:
+      +env2 = Sl.Env.with(Sl.Exp.loads(2n, n, 0n), env)
+      room.with(Sl.Code.gen(d, env2, k, 1n+n), 0n, i => Nt.Ins.let{Sl.Atom.exp(env, a), Nt.Ins.if{Sl.Test.first(q), Nt.Exp.loc{n}, Sl.Exp.any(), i, Sl.Ins.stuck()}},
+        Fl.Code.room(d), code.room(d, env2, k, 1n+n))
     case Fl.Code.data{+a, +d}:
       room.with(Sl.Code.gen(d, env, k, n), 0n, i => Nt.Ins.if{Nt.Test.data{}, Sl.Atom.exp(env, a), Sl.Exp.any(), i, Sl.Ins.stuck()}, Fl.Code.room(d), code.room(d, env, k, n))
     case Fl.Code.rfl{+a, +d}:

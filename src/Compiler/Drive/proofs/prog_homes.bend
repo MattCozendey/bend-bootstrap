@@ -80,6 +80,8 @@ def Code.in(c: Fl.Code, +bk: Nm.Trie<Bk.Def>, +ps: List<&2, Fs.Part>) -> Bool:
       Bool.and(Atom.in(a, bk, ps), Code.in(d, bk, ps))
     case Fl.Code.unpair{a, d}:
       Bool.and(Atom.in(a, bk, ps), Code.in(d, bk, ps))
+    case Fl.Code.pair{_, a, d}:
+      Bool.and(Atom.in(a, bk, ps), Code.in(d, bk, ps))
     case Fl.Code.data{a, d}:
       Bool.and(Atom.in(a, bk, ps), Code.in(d, bk, ps))
     case Fl.Code.rfl{a, d}:
@@ -225,6 +227,8 @@ def code.in(c: Fl.Code, +r: List<&2, Nt.Home>, +bk: Nm.Trie<Bk.Def>, +ps: List<&
     case Fl.Code.split{_, +a, +d}:
       two(Atom.in(a, bk, ps), Code.in(d, bk, ps), Bp.Atom.homes(a, Bp.Code.homes(d, r)), Bp.Code.homes(d, r), r, bk, ps, atom.in(a, Bp.Code.homes(d, r), bk, ps), code.in(d, r, bk, ps))
     case Fl.Code.unpair{+a, +d}:
+      two(Atom.in(a, bk, ps), Code.in(d, bk, ps), Bp.Atom.homes(a, Bp.Code.homes(d, r)), Bp.Code.homes(d, r), r, bk, ps, atom.in(a, Bp.Code.homes(d, r), bk, ps), code.in(d, r, bk, ps))
+    case Fl.Code.pair{_, +a, +d}:
       two(Atom.in(a, bk, ps), Code.in(d, bk, ps), Bp.Atom.homes(a, Bp.Code.homes(d, r)), Bp.Code.homes(d, r), r, bk, ps, atom.in(a, Bp.Code.homes(d, r), bk, ps), code.in(d, r, bk, ps))
     case Fl.Code.data{+a, +d}:
       two(Atom.in(a, bk, ps), Code.in(d, bk, ps), Bp.Atom.homes(a, Bp.Code.homes(d, r)), Bp.Code.homes(d, r), r, bk, ps, atom.in(a, Bp.Code.homes(d, r), bk, ps), code.in(d, r, bk, ps))

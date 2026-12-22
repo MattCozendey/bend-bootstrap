@@ -63,6 +63,8 @@ type Code is Data:
   Code.open{a: Atom, c: Code}
   Code.split{d: Bool, a: Atom, c: Code}
   Code.unpair{a: Atom, c: Code}
+  # split a, which is stored as a pair: any other value is stuck
+  Code.pair{d: Bool, a: Atom, c: Code}
   Code.data{a: Atom, c: Code}
   Code.rfl{a: Atom, c: Code}
   Code.mat{a: Atom, k: List<&2, Word(8n)>, h: Code, m: Code}
@@ -276,6 +278,14 @@ def Val.two(v: Val) -> Maybe<&2, Two>:
       Some{Two{q, a, b}}
     case v0:
       View.two(Val.view(v0))
+
+# the pair that v is stored as
+def Val.pair(v: Val) -> Maybe<&2, Two>:
+  match v:
+    case Val.tup{q, a, b}:
+      Some{Two{q, a, b}}
+    case _:
+      None{}
 
 # v is Data: it holds no function, type or thunk, but in dead components. in: v
 # is the list of a constructor's fields
@@ -616,6 +626,8 @@ def State.is_fine(s: State) -> Bool:
           Atom.is_term(e, a)
         case Code.unpair{a, _}:
           Atom.is_term(e, a)
+        case Code.pair{_, a, _}:
+          Atom.is_term(e, a)
         case Code.data{a, _}:
           Atom.is_term(e, a)
         case Code.rfl{a, _}:
@@ -887,6 +899,8 @@ def State.step.of(+bs: List<&2, Block>, s: State) -> Step:
           Step.with(Atom.val(e, a), v => Step.split(d, Val.two(v), c2, e, fs))
         case Code.unpair{a, c2}:
           Step.with(Atom.val(e, a), v => Step.unpair(Val.two(v), c2, e, fs))
+        case Code.pair{d, a, c2}:
+          Step.with(Atom.val(e, a), v => Step.split(d, Val.pair(v), c2, e, fs))
         case Code.data{a, c2}:
           Step.with(Atom.val(e, a), v => Step.if(Val.is_data(v), State{c2, e, fs}))
         case Code.rfl{a, c2}:
@@ -982,6 +996,8 @@ def Code.room(c: Code) -> Nat:
       Nat.add(Split.room(), Code.room(d))
     case Code.unpair{_, d}:
       Nat.add(Split.room(), Code.room(d))
+    case Code.pair{_, _, d}:
+      Code.room(d)
     case Code.data{_, d}:
       Code.room(d)
     case Code.rfl{_, d}:
@@ -1093,6 +1109,8 @@ def Code.fits(c: Code, +left: Nat) -> Bool:
       Atom.fits(a) && Nat.is_le(Split.room(), left) && Code.fits(d, Nat.sub(left, Split.room()))
     case Code.unpair{a, d}:
       Atom.fits(a) && Nat.is_le(Split.room(), left) && Code.fits(d, Nat.sub(left, Split.room()))
+    case Code.pair{_, a, d}:
+      Atom.fits(a) && Code.fits(d, left)
     case Code.data{a, d}:
       Atom.fits(a) && Code.fits(d, left)
     case Code.rfl{a, d}:

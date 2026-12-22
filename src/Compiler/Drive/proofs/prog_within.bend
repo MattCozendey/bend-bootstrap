@@ -684,6 +684,8 @@ def code.in(c: Fl.Code, +bs: List<&2, Fl.Block>, +e: Fl.Val, +fs: List<&2, Fl.Fr
       with.in(Fl.Atom.val(e, a), v => Fl.Step.split(l, Fl.Val.two(v), d, e, fs), bk, ps, V.atom.in(e, a, bk, ps, he, K.and.l(H.Atom.in(a, bk, ps), H.Code.in(d, bk, ps), hc)), x => i => split.in(l, Fl.Val.two(x), d, e, fs, bk, ps, K.and.r(H.Atom.in(a, bk, ps), H.Code.in(d, bk, ps), hc), V.two.in(x, bk, ps, i), he, hf))
     case Fl.Code.unpair{+a, +d}:
       with.in(Fl.Atom.val(e, a), v => Fl.Step.unpair(Fl.Val.two(v), d, e, fs), bk, ps, V.atom.in(e, a, bk, ps, he, K.and.l(H.Atom.in(a, bk, ps), H.Code.in(d, bk, ps), hc)), x => i => unpair.in(Fl.Val.two(x), d, e, fs, bk, ps, K.and.r(H.Atom.in(a, bk, ps), H.Code.in(d, bk, ps), hc), V.two.in(x, bk, ps, i), he, hf))
+    case Fl.Code.pair{+l, +a, +d}:
+      with.in(Fl.Atom.val(e, a), v => Fl.Step.split(l, Fl.Val.pair(v), d, e, fs), bk, ps, V.atom.in(e, a, bk, ps, he, K.and.l(H.Atom.in(a, bk, ps), H.Code.in(d, bk, ps), hc)), x => i => split.in(l, Fl.Val.pair(x), d, e, fs, bk, ps, K.and.r(H.Atom.in(a, bk, ps), H.Code.in(d, bk, ps), hc), V.pair.in(x, bk, ps, i), he, hf))
     case Fl.Code.data{+a, +d}:
       with.in(Fl.Atom.val(e, a), v => Fl.Step.if(Fl.Val.is_data(v), Fl.State{d, e, fs}), bk, ps, V.atom.in(e, a, bk, ps, he, K.and.l(H.Atom.in(a, bk, ps), H.Code.in(d, bk, ps), hc)), x => i => if.in(Fl.Val.is_data(x), Fl.State{d, e, fs}, bk, ps, next.in(d, e, fs, bk, ps, K.and.r(H.Atom.in(a, bk, ps), H.Code.in(d, bk, ps), hc), he, hf)))
     case Fl.Code.rfl{+a, +d}:

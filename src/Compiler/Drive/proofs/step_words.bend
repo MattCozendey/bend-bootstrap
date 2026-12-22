@@ -248,6 +248,8 @@ def ends(e: Fl.State, +x: R.Cx, -n: Nat, -q: Nat, r: N.End.right(e, x, n, q)) ->
           Rk.ever.zero(x)
         case Fl.Code.unpair{_, _}:
           Rk.ever.zero(x)
+        case Fl.Code.pair{_, _, _}:
+          Rk.ever.zero(x)
         case Fl.Code.data{_, _}:
           Rk.ever.zero(x)
         case Fl.Code.rfl{_, _}:

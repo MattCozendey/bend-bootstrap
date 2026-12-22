@@ -414,6 +414,9 @@ def Code.gen(c: Fl.Code, +env: Env, +k: Nt.Exp, +n: Nat) -> Gen:
     case Fl.Code.unpair{a, c2}:
       Gen.with(Code.gen(c2, Env.with(Con{Nt.Exp.loc{1n+n}, Exp.loads(2n, n, 0n)}, env), k, 2n+n), Fl.Split.room(),
         c3 => Ins.pair(Atom.exp(env, a), Nt.Ins.let{Exp.flag(Nt.Exp.loc{n}), c3}))
+    case Fl.Code.pair{d, a, c2}:
+      Gen.with(Code.gen(c2, Env.with(Exp.loads(2n, n, 0n), env), k, 1n+n), 0n,
+        c3 => Nt.Ins.let{Atom.exp(env, a), Nt.Ins.if{Test.first(d), Nt.Exp.loc{n}, Exp.any(), c3, Ins.stuck()}})
     case Fl.Code.data{a, c2}:
       Gen.with(Code.gen(c2, env, k, n), 0n, d => Nt.Ins.if{Nt.Test.data{}, Atom.exp(env, a), Exp.any(), d, Ins.stuck()})
     case Fl.Code.rfl{a, c2}:

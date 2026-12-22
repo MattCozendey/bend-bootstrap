@@ -19,6 +19,7 @@ import ../../Flow/proof.bend as Fp
 import ../../Face/impl.bend as Fc
 import ../../Flat/impl.bend as Fa
 import ../../Flat/proofs/plain.bend as Pl
+import ../../Build/impl.bend as Bd
 import ../../Build/program.bend as Bp
 import ../impl.bend as Dr
 import ./den.bend as D
@@ -280,6 +281,8 @@ def opt.code(c: Fl.Code, +bs: List<&2, Fl.Block>, +td: List<&2, Dr.Todo>, +o: Nt
     case Fl.Code.split{_, _, c2}:
       opt.code(c2, bs, td, o, d, ow, js, ds, i, lo, w, bs0, n, k, h)
     case Fl.Code.unpair{_, c2}:
+      opt.code(c2, bs, td, o, d, ow, js, ds, i, lo, w, bs0, n, k, h)
+    case Fl.Code.pair{_, _, c2}:
       opt.code(c2, bs, td, o, d, ow, js, ds, i, lo, w, bs0, n, k, h)
     case Fl.Code.data{_, c2}:
       opt.code(c2, bs, td, o, d, ow, js, ds, i, lo, w, bs0, n, k, h)
@@ -638,7 +641,65 @@ def call.entry(n: Nat, +i: Fc.Info, +d: Cd.Def, +ns: Nm.Trie<Fc.Info>, k: Takes(
     case 1n+(+p):
       +z = Fc.Def.size(d)
       +t = Dr.Def.entry(Dr.Info.ds(i), Dr.Def.code(d))
-      +b = Dr.Body.go{Dr.Def.code(d), [Dr.Args.zip(Dr.Info.ds(i), Dr.Sym.nams(List.length(&2, Bool, Dr.Info.ds(i)), 0n))], Nil{}, List.length(&2, Bool, Dr.Info.ds(i))}
+      +b = {Dr.Body.go{Dr.Def.code(d), [Dr.Args.zip(Dr.Info.ds(i), Dr.Sym.nams(List.length(&2, Bool, Dr.Info.ds(i)), 0n))], Nil{}, List.length(&2, Bool, Dr.Info.ds(i))} : Dr.Body}
       rounds.entry(Dr.Drive.depth(Dr.Acts.of(z)), Dr.Worker.run(i, t, Dr.Ctx{Dr.Def.home(d), d, ns}, Dr.Def.world(1n, Dr.Acts.of(z)), Dr.Chooser{Dr.Oracle.of(1n+p, z), Nil{}}), u => Fa.Def.call(ns, Dr.Info.ds(i), d), Dr.Def.home(d), d, ns, t,
         worker.good(i, b, Dr.Tab.args(List.length(&2, Bool, Dr.Info.ds(i))), False{}, Dr.Def.home(d), d, ns, Dr.Acts.of(z), Dr.Chooser{Dr.Oracle.of(1n+p, z), Nil{}}, t), List.length(&2, Bool, Dr.Info.ds(i)),
         worker.entry(i, b, Dr.Tab.args(List.length(&2, Bool, Dr.Info.ds(i))), False{}, Dr.Def.home(d), d, ns, Dr.Def.world(1n, Dr.Acts.of(z)), Dr.Chooser{Dr.Oracle.of(1n+p, z), Nil{}}, List.length(&2, Bool, Dr.Info.ds(i)), entry.vals(Dr.Info.ds(i))), k)
+
+# The value of a def
+# ------------------
+
+def levels.length(n: Nat, +i: Nat) -> {List.length(&2, Fl.Atom, List.append(&2, Fl.Atom, Fa.Atoms.levels(n, i), [Fl.Atom.loc{0n}])) == 1n+n : Nat}:
+  match n:
+    case 0n:
+      {==}
+    case 1n+(+p):
+      Equal.cong(Nat, Nat, m => 1n+m, List.length(&2, Fl.Atom, List.append(&2, Fl.Atom, Fa.Atoms.levels(p, 1n+i), [Fl.Atom.loc{0n}])), 1n+p, levels.length(p, 1n+i))
+
+# the calls of the def k take as many values as it has arguments
+def own.takes(-cx: Dr.Ctx, -k: List<&2, Word(8n)>, i: Fc.Info, +as: List<&2, Fl.Atom>, -lo: Nat, e: {Dr.Ctx.info(cx, k) == Some{i} : Maybe<&2, Fc.Info>}, g: {List.length(&2, Bool, Dr.Info.ds(i)) == lo : Nat}, h: {List.length(&2, Fl.Atom, as) == lo : Nat}) ->
+  R.True(Dr.Info.takes(Dr.Ctx.info(cx, k), as)):
+  match i:
+    case Fc.Info{+ds, +a, +b, +c}:
+      %Equal.sym(Maybe<&2, Fc.Info>, Dr.Ctx.info(cx, k), Some{Fc.Info{ds, a, b, c}}, e) : R.True(Dr.Info.takes(_, as))
+      %Equal.trans(Nat, List.length(&2, Fl.Atom, as), lo, List.length(&2, Bool, ds), h, Equal.sym(Nat, List.length(&2, Bool, ds), lo, g)) : R.True(Nat.is_eq(List.length(&2, Fl.Atom, as), _))
+      Nu.nat.same(List.length(&2, Fl.Atom, as))
+
+# the last function goes to the calls of the def with all arguments
+def last.good(+x: Bool, +i: Nat, +k: List<&2, Word(8n)>, +d: Cd.Def, +ns: Nm.Trie<Fc.Info>, +bs: List<&2, Fl.Block>, -w: Dr.World, -h: Dr.Chooser, -t0: Dr.Tpl, -lo: Nat, +j: Fc.Info, +e: {1n+i == lo : Nat}, a: {Dr.Ctx.info(Dr.Ctx{Nt.Home.def{Nt.Side.value{}, k}, d, ns}, k) == Some{j} : Maybe<&2, Fc.Info>},
+  b: {List.length(&2, Bool, Dr.Info.ds(j)) == lo : Nat}, f: W.World.fits(Dr.World.plain(w, None{}), t0, lo), g: L.Down(bs, Nt.Home.def{Nt.Side.value{}, k}, i), c: Blocks.to(bs, Dr.Ctx{Nt.Home.def{Nt.Side.value{}, k}, d, ns}, W.World.todos(w))) ->
+  First.good(Dr.Blocks{Some{Con{Fl.Block{Nt.Fn.value(k, i), Fl.Way.fun{x}, 1n+i, Fa.Val.code(True{}, k, i, Nil{})}, bs}}, w, h}, Dr.Ctx{Nt.Home.def{Nt.Side.value{}, k}, d, ns}, t0, lo, Nt.Home.def{Nt.Side.value{}, k}):
+  (f, ((%e : L.Down(Con{Fl.Block{Nt.Fn.value(k, i), Fl.Way.fun{x}, 1n+i, Fa.Val.code(True{}, k, i, Nil{})}, bs}, Nt.Home.def{Nt.Side.value{}, k}, _); (fn.refl(Nt.Fn.value(k, i)), g)),
+    ((False{}, (k, ({==}, own.takes(Dr.Ctx{Nt.Home.def{Nt.Side.value{}, k}, d, ns}, k, j, Fa.Vals.atoms(i), lo, a, b, Equal.trans(Nat, List.length(&2, Fl.Atom, Fa.Vals.atoms(i)), 1n+i, lo, levels.length(i, 1n), e))))), c)))
+
+# the functions that the def k is with its first arguments, from the first i ones on
+def vals.good(xs: List<&2, Bool>, +i: Nat, +k: List<&2, Word(8n)>, +all: List<&2, Bool>, +d: Cd.Def, +ns: Nm.Trie<Fc.Info>, +bs: List<&2, Fl.Block>, +w: Dr.World, +h: Dr.Chooser, +t0: Dr.Tpl, +lo: Nat, +j: Fc.Info, e: {Nat.add(List.length(&2, Bool, xs), i) == lo : Nat},
+  +a: {Dr.Ctx.info(Dr.Ctx{Nt.Home.def{Nt.Side.value{}, k}, d, ns}, k) == Some{j} : Maybe<&2, Fc.Info>}, +b: {List.length(&2, Bool, Dr.Info.ds(j)) == lo : Nat}, +f: W.World.fits(Dr.World.plain(w, None{}), t0, lo), g: L.Down(bs, Nt.Home.def{Nt.Side.value{}, k}, i),
+  c: Blocks.to(bs, Dr.Ctx{Nt.Home.def{Nt.Side.value{}, k}, d, ns}, W.World.todos(w))) -> First.good(Dr.Vals.run(xs, i, k, all, Dr.Ctx{Nt.Home.def{Nt.Side.value{}, k}, d, ns}, bs, w, h), Dr.Ctx{Nt.Home.def{Nt.Side.value{}, k}, d, ns}, t0, lo, Nt.Home.def{Nt.Side.value{}, k}):
+  match xs:
+    case Nil{}:
+      Unit{}
+    case Con{+x, Nil{}}:
+      last.good(x, i, k, d, ns, bs, w, h, t0, lo, j, e, a, b, f, g, c)
+    case Con{+x, Con{+y, +rest}}:
+      drive.first(Dr.Tpl.drive(Dr.Def.part(k, x, i, all), Dr.Ctx{Nt.Home.def{Nt.Side.value{}, k}, d, ns}, w, h), Dr.Def.part(k, x, i, all), Nt.Home.def{Nt.Side.value{}, k}, d, ns, i, bs, w,
+        bs2 => w2 => h2 => Dr.Vals.run(Con{y, rest}, 1n+i, k, all, Dr.Ctx{Nt.Home.def{Nt.Side.value{}, k}, d, ns}, bs2, w2, h2), t0, lo,
+        drive.good(Dr.Def.part(k, x, i, all), Dr.Ctx{Nt.Home.def{Nt.Side.value{}, k}, d, ns}, w, h, lo, O.good.any(w, t0, Dr.Def.part(k, x, i, all), lo, f)), g, c,
+        bs2 => w2 => h2 => f2 => g2 => c2 => vals.good(Con{y, rest}, 1n+i, k, all, d, ns, bs2, w2, h2, t0, lo, j, Equal.trans(Nat, Nat.add(1n+List.length(&2, Bool, rest), 1n+i), 1n+Nat.add(1n+List.length(&2, Bool, rest), i), lo, Kt.add_succ(1n+List.length(&2, Bool, rest), i), e), a, b, f2, g2, c2))
+
+def none.tpl() -> Dr.Tpl:
+  Dr.Tpl{Fl.Way.run{}, Dr.Body.frs{Nil{}}, Dr.Tab.args(0n), False{}}
+
+def value.good(n: Nat, +i: Fc.Info, +d: Cd.Def, +js: List<&2, List<&2, Word(8n)>>, +ds: List<&2, Bk.Def>, +e: {D.Info.of(ds, Cd.Def.name(d)) == Some{i} : Maybe<&2, Fc.Info>}, k: Object.good(Fa.Def.value(Dr.Info.ds(i), d), Dr.Val.home(d), ds)) ->
+  Object.good(Bp.Opt.blocks(Dr.Value.opt(n, Call.infos(d, i, js, ds), i, d)), Dr.Val.home(d), ds):
+  match n:
+    case 0n:
+      k
+    case 1n+(+p):
+      +ns = Call.infos(d, i, js, ds)
+      +z = Fc.Def.size(d)
+      +lo = List.length(&2, Bool, Dr.Info.ds(i))
+      rounds.good(Dr.Drive.depth(Dr.Acts.of(z)), Dr.Vals.run(Dr.Info.ds(i), 0n, Cd.Def.name(d), Dr.Info.ds(i), Dr.Ctx{Dr.Val.home(d), d, ns}, Nil{}, Dr.Def.world(lo, Dr.Acts.of(z)), Dr.Chooser{Dr.Oracle.of(1n+p, z), Nil{}}), u => Fa.Def.value(Dr.Info.ds(i), d), Dr.Val.home(d), d,
+        Some{A.Own{Cd.Def.name(d), i}}, js, ds, e, lo, none.tpl(),
+        vals.good(Dr.Info.ds(i), 0n, Cd.Def.name(d), Dr.Info.ds(i), d, ns, Nil{}, Dr.Def.world(lo, Dr.Acts.of(z)), Dr.Chooser{Dr.Oracle.of(1n+p, z), Nil{}}, none.tpl(), lo, i, Kt.add_zero(lo),
+          Np.get.same(Fc.Info, Cd.Def.name(d), Some{i}, Bd.Scope.infos(Bd.Scope.of(js, W.Defs.ifaces(ds)))), {==}, world.fits(lo, Dr.Acts.of(z), none.tpl()), Unit{}, Unit{}), k)

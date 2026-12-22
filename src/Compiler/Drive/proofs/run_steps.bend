@@ -48,6 +48,22 @@ def run.add(a: Nat, +b: Nat, +bs: List<&2, Fl.Block>, r: Fl.Step) -> {Fl.State.r
     case 1n+_ Fl.Step.wrong{}:
       Equal.sym(Fl.Step, Fl.State.run(b, bs, Fl.Step.wrong{}), Fl.Step.wrong{}, run.end(b, bs, Fl.Step.wrong{}, {==}))
 
+# where the program has ended after n steps, it is after m steps
+def run.stays(n: Nat, m: Nat, +bs: List<&2, Fl.Block>, r: Fl.Step, h: {Rk.is_next(Fl.State.run(n, bs, r)) == False{} : Bool}, l: T.Le(n, m)) -> {Fl.State.run(m, bs, r) == Fl.State.run(n, bs, r) : Fl.Step}:
+  match n m r:
+    case 0n +m0 +r0:
+      run.end(m0, bs, r0, h)
+    case 1n+n0 0n +r0:
+      K.ff({Fl.State.run(0n, bs, r0) == Fl.State.run(1n+n0, bs, r0) : Fl.Step}, l)
+    case 1n+n0 1n+m0 Fl.Step.next{+s}:
+      run.stays(n0, m0, bs, Fl.State.step(bs, s), h, l)
+    case 1n+n0 1n+m0 Fl.Step.done{_}:
+      {==}
+    case 1n+n0 1n+m0 Fl.Step.stuck{}:
+      {==}
+    case 1n+n0 1n+m0 Fl.Step.wrong{}:
+      {==}
+
 # K
 # -
 

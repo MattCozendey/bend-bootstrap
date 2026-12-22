@@ -23,21 +23,23 @@ def Def.name(d: Bk.Def) -> List<&2, Word(8n)>:
     case Bk.Def{k, _, _, _}:
       k
 
-# LAW: a block asks for few words: a bounded number, and four for each node of the def
+# LAW: a block asks for few words: a bounded number, and four for each node of the def in
+# the data form of its book
 law room:
   for +s: Nt.Side
   for +sg: Nm.Trie<Nv.Sig>
   for +ns: Nm.Trie<Fc.Info>
   for +d: Bk.Def
-  {Nat.is_le(Fs.Blocks.room(Pl.Plain.blocks(s, sg, ns, d)), Pl.Room.bound(Pl.Def.term(d))) == True{} : Bool}
+  {Nat.is_le(Fs.Blocks.room(Pl.Plain.blocks(s, sg, ns, d)), Pl.Room.bound(d)) == True{} : Bool}
 
-# LAW: Select can write the blocks of a def of fewer than 2^25 nodes
+# LAW: Select can write the blocks of a def of fewer than 2^25 nodes, where the index of a
+# variable counts too
 law fits:
   for +s: Nt.Side
   for +sg: Nm.Trie<Nv.Sig>
   for +ns: Nm.Trie<Fc.Info>
   for +d: Bk.Def
-  for small: {Nat.is_lt(Pg.Term.size(Pl.Def.term(d)), U32.to_nat(33554432)) == True{} : Bool}
+  for small: {Nat.is_lt(Pl.Term.units(Pl.Def.term(d)), U32.to_nat(33554432)) == True{} : Bool}
   {Pl.Blocks.fit(Pl.Plain.blocks(s, sg, ns, d), Fs.Room.most()) == True{} : Bool}
 
 # LAW: the blocks have the names of their places

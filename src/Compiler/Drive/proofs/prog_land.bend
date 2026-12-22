@@ -136,6 +136,8 @@ def Code.land(c: Fl.Code, -cs: List<&2, Fl.Block>, -ds: List<&2, Bk.Def>) -> Dat
       Code.land(d, cs, ds)
     case Fl.Code.unpair{_, d}:
       Code.land(d, cs, ds)
+    case Fl.Code.pair{_, _, d}:
+      Code.land(d, cs, ds)
     case Fl.Code.data{_, d}:
       Code.land(d, cs, ds)
     case Fl.Code.rfl{_, d}:
@@ -366,6 +368,8 @@ def plain.code(c: Fl.Code, +r: List<&2, Pl.Jump>, +cs: List<&2, Fl.Block>, +ds: 
     case Fl.Code.split{_, _, +d}:
       plain.code(d, r, cs, ds, o, js, h, e)
     case Fl.Code.unpair{_, +d}:
+      plain.code(d, r, cs, ds, o, js, h, e)
+    case Fl.Code.pair{_, _, +d}:
       plain.code(d, r, cs, ds, o, js, h, e)
     case Fl.Code.data{_, +d}:
       plain.code(d, r, cs, ds, o, js, h, e)

@@ -401,6 +401,8 @@ def Code.jumps(c: Fl.Code, +bs: List<&2, Fl.Block>) -> Bool:
       Code.jumps(d, bs)
     case Fl.Code.unpair{_, d}:
       Code.jumps(d, bs)
+    case Fl.Code.pair{_, _, d}:
+      Code.jumps(d, bs)
     case Fl.Code.data{_, d}:
       Code.jumps(d, bs)
     case Fl.Code.rfl{_, d}:

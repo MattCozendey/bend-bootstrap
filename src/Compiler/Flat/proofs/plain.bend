@@ -43,8 +43,54 @@ def Side.blocks(s: Nt.Side, ns: Nm.Trie<Fc.Info>, ds: List<&2, Bool>, d: Cd.Def)
 def Plain.blocks(s: Nt.Side, sg: Nm.Trie<Nv.Sig>, ns: Nm.Trie<Fc.Info>, +d: Bk.Def) -> List<&2, Fl.Block>:
   Side.blocks(s, ns, Def.args(d), Nv.Def.code(sg, d))
 
+# Sizes
+# -----
+
+# the nodes of the term t, and one more for each unit of a variable's index: a book has at
+# least so many tokens for t
+def Term.units(t: Bk.Term) -> Nat:
+  match t:
+    case Bk.Term.Var{i}:
+      1n+i
+    case Bk.Term.Ann{x, T}:
+      1n+Nat.add(Term.units(x), Term.units(T))
+    case Bk.Term.Let{_, v, f}:
+      1n+Nat.add(Term.units(v), Term.units(f))
+    case Bk.Term.Typ{q}:
+      1n+Term.units(q)
+    case Bk.Term.Min{a, b}:
+      1n+Nat.add(Term.units(a), Term.units(b))
+    case Bk.Term.All{_, A, B}:
+      1n+Nat.add(Term.units(A), Term.units(B))
+    case Bk.Term.Lam{_, f}:
+      1n+Term.units(f)
+    case Bk.Term.App{_, f, x}:
+      1n+Nat.add(Term.units(f), Term.units(x))
+    case Bk.Term.Sig{_, A, B}:
+      1n+Nat.add(Term.units(A), Term.units(B))
+    case Bk.Term.Tup{_, a, b}:
+      1n+Nat.add(Term.units(a), Term.units(b))
+    case Bk.Term.Prj{h}:
+      1n+Term.units(h)
+    case Bk.Term.Mat{_, h, m}:
+      1n+Nat.add(Term.units(h), Term.units(m))
+    case Bk.Term.Eql{a, b, T}:
+      1n+Nat.add(Term.units(a), Nat.add(Term.units(b), Term.units(T)))
+    case Bk.Term.Rwt{e, P, f}:
+      1n+Nat.add(Term.units(e), Nat.add(Term.units(P), Term.units(f)))
+    case _:
+      1n
+
+# the nodes of the def d in the data form of its book (Pg.Program.size)
+def Def.nodes(d: Bk.Def) -> Nat:
+  Nat.sub(Pg.Form.size.defs([d]), 3n)
+
 # Room
 # ----
+
+# at most how many words a block of the def d asks for
+def Room.bound(d: Bk.Def) -> Nat:
+  Nat.add(U32.to_nat(4096), Nat.mul(4n, Def.nodes(d)))
 
 def Blocks.fit(bs: List<&2, Fl.Block>, +most: U32) -> Bool:
   match bs:
@@ -52,10 +98,6 @@ def Blocks.fit(bs: List<&2, Fl.Block>, +most: U32) -> Bool:
       True{}
     case Con{b, rest}:
       Fl.Block.fits(b, most) && Blocks.fit(rest, most)
-
-# at most how many words a block of the term v asks for
-def Room.bound(v: Bk.Term) -> Nat:
-  Nat.add(U32.to_nat(8192), Nat.mul(4n, Pg.Term.size(v)))
 
 # Jumps
 # -----
@@ -76,6 +118,8 @@ def Code.jumps(c: Fl.Code, r: List<&2, Jump>) -> List<&2, Jump>:
     case Fl.Code.split{_, _, d}:
       Code.jumps(d, r)
     case Fl.Code.unpair{_, d}:
+      Code.jumps(d, r)
+    case Fl.Code.pair{_, _, d}:
       Code.jumps(d, r)
     case Fl.Code.data{_, d}:
       Code.jumps(d, r)
@@ -162,10 +206,6 @@ def Jumps.are_known(js: List<&2, Jump>, +cs: List<&2, Fl.Block>, +sg: Nm.Trie<Nv
 
 # Objects
 # -------
-
-# the nodes of the def d in the data form of its book (Pg.Program.size)
-def Def.nodes(d: Bk.Def) -> Nat:
-  Nat.sub(Pg.Form.size.defs([d]), 3n)
 
 # how many functions an object has, how many bytes they are, and how many labels they name
 type Weight is Data:

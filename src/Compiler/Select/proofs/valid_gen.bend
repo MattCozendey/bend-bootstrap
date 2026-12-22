@@ -237,6 +237,12 @@ def code.gen(c: Fl.Code, +left: Nat, +env: Sl.Env, +k: Nt.Exp, +n: Nat, +y: Rt.L
         i => Sl.Ins.pair(e, Nt.Ins.let{Sl.Exp.flag(Nt.Exp.loc{n}), i}), 2n+n, n, y, st, ps,
         code.gen(d, m, Sl.Env.with(Con{Nt.Exp.loc{1n+n}, Sl.Exp.loads(2n, n, 0n)}, env), k, 2n+n, y, st, ps, named, snd(t, Fl.Code.fits(d, m), fits), jumps, env.quan(env, n, he), exp.next2(k, n, hk)),
         i => h => ({==}, (ha, ({==}, (ha, ((ha, Unit{}), ({==}, (({==}, (E.lt.one(n), ({==}, ({==}, {==})))), h))))))))
+    case Fl.Code.pair{+q, +a, +d}:
+      +e = Sl.Atom.exp(env, a)
+      gen.with(Sl.Code.gen(d, Sl.Env.with(Sl.Exp.loads(2n, n, 0n), env), k, 1n+n), 0n,
+        i => Nt.Ins.let{e, Nt.Ins.if{Sl.Test.first(q), Nt.Exp.loc{n}, Sl.Exp.any(), i, Sl.Ins.stuck()}}, 1n+n, n, y, st, ps,
+        code.gen(d, left, Sl.Env.with(Sl.Exp.loads(2n, n, 0n), env), k, 1n+n, y, st, ps, named, snd(Fl.Atom.fits(a), Fl.Code.fits(d, left), fits), jumps, env.pair(env, n, he), exp.next(k, n, hk)),
+        i => h => (E.atom.ok(a, env, n, fst(Fl.Atom.fits(a), Fl.Code.fits(d, left), fits), he), (C.first.ok(q), (E.lt.one(n), ({==}, (h, {==}))))))
     case Fl.Code.data{+a, +d}:
       +e = Sl.Atom.exp(env, a)
       gen.with(Sl.Code.gen(d, env, k, n), 0n, i => Nt.Ins.if{Nt.Test.data{}, e, Sl.Exp.any(), i, Sl.Ins.stuck()}, n, n, y, st, ps,

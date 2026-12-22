@@ -39,6 +39,8 @@ def Code.to(c: Fl.Code, -cx: Dr.Ctx, -td: List<&2, Dr.Todo>) -> Data:
       Code.to(d, cx, td)
     case Fl.Code.unpair{_, d}:
       Code.to(d, cx, td)
+    case Fl.Code.pair{_, _, d}:
+      Code.to(d, cx, td)
     case Fl.Code.data{_, d}:
       Code.to(d, cx, td)
     case Fl.Code.rfl{_, d}:
@@ -90,6 +92,8 @@ def code.more(c: Fl.Code, +w: Dr.World, +w2: Dr.World, +lo: Nat, +m: More(w, w2,
     case Fl.Code.split{_, _, d}:
       code.more(d, w, w2, lo, m, cx, h)
     case Fl.Code.unpair{_, d}:
+      code.more(d, w, w2, lo, m, cx, h)
+    case Fl.Code.pair{_, _, d}:
       code.more(d, w, w2, lo, m, cx, h)
     case Fl.Code.data{_, d}:
       code.more(d, w, w2, lo, m, cx, h)

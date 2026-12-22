@@ -83,6 +83,8 @@ def code.room(c: Fl.Code, +m: Nat, +h: T(Fl.Code.fits(c, m))) -> Le(Fl.Code.room
       room.step(Fl.Atom.fits(a), Fl.Split.room(), Fl.Code.room(d), m, Fl.Code.fits(d, Nat.sub(m, Fl.Split.room())), h, g => code.room(d, Nat.sub(m, Fl.Split.room()), g))
     case Fl.Code.unpair{+a, +d}:
       room.step(Fl.Atom.fits(a), Fl.Split.room(), Fl.Code.room(d), m, Fl.Code.fits(d, Nat.sub(m, Fl.Split.room())), h, g => code.room(d, Nat.sub(m, Fl.Split.room()), g))
+    case Fl.Code.pair{_, +a, +d}:
+      code.room(d, m, snd(Fl.Atom.fits(a), Fl.Code.fits(d, m), h))
     case Fl.Code.data{+a, +d}:
       code.room(d, m, snd(Fl.Atom.fits(a), Fl.Code.fits(d, m), h))
     case Fl.Code.rfl{+a, +d}:
@@ -162,6 +164,8 @@ def code.more(c: Fl.Code, +m: Nat, +k: Nat, +h: T(Fl.Code.fits(c, m)), +l: Le(m,
     case Fl.Code.unpair{+a, +d}:
       +n = Fl.Split.room()
       more.step(Fl.Atom.fits(a), n, m, k, Fl.Code.fits(d, Nat.sub(m, n)), Fl.Code.fits(d, Nat.sub(k, n)), h, l, g => code.more(d, Nat.sub(m, n), Nat.sub(k, n), g, left.more(n, m, k, l)))
+    case Fl.Code.pair{_, +a, +d}:
+      more.one(Fl.Atom.fits(a), Fl.Code.fits(d, m), Fl.Code.fits(d, k), h, g => code.more(d, m, k, g, l))
     case Fl.Code.data{+a, +d}:
       more.one(Fl.Atom.fits(a), Fl.Code.fits(d, m), Fl.Code.fits(d, k), h, g => code.more(d, m, k, g, l))
     case Fl.Code.rfl{+a, +d}:

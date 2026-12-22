@@ -241,6 +241,36 @@ def two.in(+v: Fl.Val, +bk: Nm.Trie<Bk.Def>, +ps: List<&2, Fs.Part>, h: Ok(v, bk
     case Fl.Val.con{_, _}:
       two.of(Fl.Val.view(v), bk, ps, view.in(v, bk, ps, h))
 
+# the pair that v is stored as
+def pair.in(v: Fl.Val, -bk: Nm.Trie<Bk.Def>, -ps: List<&2, Fs.Part>, h: Ok(v, bk, ps)) -> R.True(Two.in(Fl.Val.pair(v), bk, ps)):
+  match v:
+    case Fl.Val.tup{_, _, _}:
+      h
+    case Fl.Val.lab{_}:
+      {==}
+    case Fl.Val.rfl{}:
+      {==}
+    case Fl.Val.opq{}:
+      {==}
+    case Fl.Val.ctor{_, _}:
+      {==}
+    case Fl.Val.nat{_}:
+      {==}
+    case Fl.Val.u32{_}:
+      {==}
+    case Fl.Val.word{_, _}:
+      {==}
+    case Fl.Val.odd{_}:
+      {==}
+    case Fl.Val.fun{_, _}:
+      {==}
+    case Fl.Val.exp{_, _}:
+      {==}
+    case Fl.Val.nil{}:
+      {==}
+    case Fl.Val.con{_, _}:
+      {==}
+
 # Fields
 # ------
 

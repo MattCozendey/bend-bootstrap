@@ -1,0 +1,98 @@
+# flat: each plain block does what K does
+# =======================================
+#
+# The laws of the package "plainrun". When a block is right, Drive/proofs/run.bend says:
+# from each right start its code comes to an end that is right.
+
+import Base
+import ../../../Book/impl.bend as Bk
+import ../../../Program/impl.bend as Pg
+import ../../Names/impl.bend as Nm
+import ../../Code/impl.bend as Cd
+import ../../Naive/impl.bend as Nv
+import ../../Native/impl.bend as Nt
+import ../../Flow/impl.bend as Fl
+import ../../Flow/spec.bend as Fs
+import ../../Face/impl.bend as Fc
+import ../../Runtime/impl.bend as Rt
+import ../../Drive/impl.bend as Dr
+import ../../Drive/proofs/den.bend as D
+import ../../Drive/proofs/rel.bend as R
+import ../../Drive/proofs/run.bend as N
+import ../../Drive/proofs/run_spec.bend as S
+import ../../Drive/proofs/prog_homes.bend as H
+import ../impl.bend as Fa
+import ./plain.bend as Pl
+import ./specs.bend as Ps
+
+# What a program says
+# -------------------
+
+# E has the templates ss, with what their blocks get and give
+def Has(ss: List<&2, D.Spec>, -E: D.Env) -> Data:
+  match ss:
+    case Nil{}:
+      Unit
+    case Con{D.Spec{+f, t, l, g}, rest}:
+      R.P2(R.P3({D.Spec.at(E, f) == Some{t} : Maybe<&2, Dr.Tpl>}, {D.Fn.gets(E, f) == l : D.Fit}, {N.Fn.gives(E, f) == g : Bool}), Has(rest, E))
+
+# E has the blocks for the code of each function whose tree the program p has
+def Trees(-p: Fs.Prog, -E: D.Env) -> Type:
+  @+k: List<&2, Word(8n)> -> @+dead: Bool -> @+c: Cd.Code -> @e: {Cd.Def.find(D.Env.defs(E), k) == Some{Cd.Def.fun{k, dead, c}} : Maybe<&2, Cd.Def>} ->
+    @h: R.True(Fs.Parts.has(S.Prog.parts(p), Nt.Home.def{Nt.Side.tree{}, k})) -> Has(Ps.Side.specs(Nt.Side.tree{}, Nm.Trie.empty{}, Nil{}, Cd.Def.fun{k, dead, c}), E)
+
+# what ns says of a def is true
+def Infos.are_true(-ns: Nm.Trie<Fc.Info>, -E: D.Env) -> Type:
+  @+k: List<&2, Word(8n)> -> R.Info.part(Nm.Trie.get(Fc.Info, k, ns), D.Info.of(D.Env.book(E), k))
+
+# the program p has each home that the code of b names
+def Block.in(b: Fl.Block, -E: D.Env, -p: Fs.Prog) -> Data:
+  match b:
+    case Fl.Block{_, _, _, c}:
+      R.True(H.Code.in(c, S.Env.names(E), S.Prog.parts(p)))
+
+# Laws
+# ----
+
+# b is the block f, it has a template in E, and it does what K does
+def Done(-p: Fs.Prog, -E: D.Env, -f: Nt.Fn, -b: Fl.Block) -> Type:
+  Sigma<&1, &1, Dr.Tpl, t => Sigma<&1, &1, Fl.Code, c =>
+    Sigma<&1, &1, R.P2({D.Spec.at(E, f) == Some{t} : Maybe<&2, Dr.Tpl>}, {b == Dr.Tpl.block(t, f, c) : Fl.Block}), _ => N.Block.right(p, E, f, t, c)>>>
+
+# LAW: each plain block of the side s of a def is right. as: the arguments that its calls
+# give at once
+law side.right:
+  for +E: D.Env
+  for +k: List<&2, Word(8n)>
+  for +d: Bk.Def
+  for at: S.Def.at(D.Env.book(E), k, d)
+  for +s: Nt.Side
+  for +ns: Nm.Trie<Fc.Info>
+  for infos: Infos.are_true(ns, E)
+  for own: Has(Ps.Side.specs(s, ns, Dr.Info.ds(S.Def.info(D.Env.book(E), d)), S.Def.code(D.Env.book(E), d)), E)
+  for calls: S.Entries(E)
+  for +p: Fs.Prog
+  for trees: Trees(p, E)
+  for +u: Nat
+  for +b: Fl.Block
+  for has: {List.get(&2, Fl.Block, Pl.Side.blocks(s, ns, Dr.Info.ds(S.Def.info(D.Env.book(E), d)), S.Def.code(D.Env.book(E), d)), u) == Some{b} : Maybe<&2, Fl.Block>}
+  for within: Block.in(b, E, p)
+  Done(p, E, Nt.Fn.def{s, k, u}, b)
+
+def Start.code(E: D.Env) -> Cd.Code:
+  Nv.Book.start(Nv.Sigs.of(D.Env.book(E)), Pg.Program.name.main())
+
+# LAW: so is each block that starts a program
+law start.right:
+  for +E: D.Env
+  for +ns: Nm.Trie<Fc.Info>
+  for infos: Infos.are_true(ns, E)
+  for own: Has(Ps.Start.specs(Rt.Rt.start(), ns, Start.code(E)), E)
+  for calls: S.Entries(E)
+  for +p: Fs.Prog
+  for trees: Trees(p, E)
+  for +u: Nat
+  for +b: Fl.Block
+  for has: {List.get(&2, Fl.Block, Fa.Start.flat(Rt.Rt.start(), ns, Start.code(E)), u) == Some{b} : Maybe<&2, Fl.Block>}
+  for within: Block.in(b, E, p)
+  Done(p, E, Nt.Fn.rt{Nat.add(u, Rt.Rt.start())}, b)

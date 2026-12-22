@@ -5,6 +5,7 @@ import ../Code/impl.bend as Cd
 import ../Native/impl.bend as Nt
 import ../Flow/impl.bend as Fl
 import ../Face/impl.bend as Fc
+import ../Levels/impl.bend as Lv
 
 # Flat code
 # =========
@@ -32,21 +33,17 @@ import ../Face/impl.bend as Fc
 type Flat is Data:
   Flat{c: Fl.Code, bs: List<&2, Fl.Block>, u: Nat}
 
-# what the code of a block knows of its level i: it is the list of the value a and the
-# list b
-type Known is Data:
-  Known{i: Nat, a: Fl.Atom, b: Fl.Atom}
-
-# the head and the tail of a list
-type Ends is Data:
-  Ends{a: Fl.Atom, b: Fl.Atom}
+# what a level of the naive environment is
+type Sym is Data:
+  Sym.atom{a: Fl.Atom}
+  # the block's level i, a list that the block made: its head and its tail
+  Sym.list{i: Nat, a: Sym, b: Sym}
 
 # where a code is: h names its blocks; ns: what is known of the defs
 type Place is Data:
   Place{h: Nt.Home, ns: Nm.Trie<Fc.Info>}
 
-# what a block captures: the atoms, and what the levels of its naive
-# environment are
+# what a block captures: the atoms, and what the levels of its naive environment are
 type Caps is Data:
   Caps{as: List<&2, Fl.Atom>, env: List<&2, Fl.Atom>}
 
@@ -57,75 +54,82 @@ def Val.glo(k: List<&2, Word(8n)>) -> Fl.Val:
 # Environments
 # ------------
 
-def Env.at(env: List<&2, Fl.Atom>, i: Nat) -> Fl.Atom:
-  match env i:
-    case Nil{} _:
-      Fl.Atom.imm{Fl.Val.nil{}}
-    case Con{a, _} 0n:
-      a
-    case Con{_, rest} 1n+p:
-      Env.at(rest, p)
+def Env() -> Data:
+  Lv.Levels<Sym>
 
-def Env.append(env: List<&2, Fl.Atom>, as: List<&2, Fl.Atom>) -> List<&2, Fl.Atom>:
-  match env:
-    case Nil{}:
-      as
-    case Con{a, rest}:
-      Con{a, Env.append(rest, as)}
+def Env.push(env: Env(), x: Sym) -> Env():
+  Lv.Levels.push(Sym, env, x)
 
-# n levels from i on
-def Env.levels(n: Nat, +i: Nat) -> List<&2, Fl.Atom>:
+# env, then the block's level i
+def Env.level(env: Env(), i: Nat) -> Env():
+  Env.push(env, Sym.atom{Fl.Atom.loc{i}})
+
+# env, then the n levels from i on
+def Env.levels(n: Nat, +i: Nat, env: Env()) -> Env():
   match n:
     case 0n:
-      Nil{}
+      env
     case 1n+p:
-      Con{Fl.Atom.loc{i}, Env.levels(p, 1n+i)}
+      Env.levels(p, 1n+i, Env.level(env, i))
 
-def Atom.flat(env: List<&2, Fl.Atom>, a: Cd.Atom) -> Fl.Atom:
+# env, then the atoms as
+def Env.with(as: List<&2, Fl.Atom>, env: Env()) -> Env():
+  match as:
+    case Nil{}:
+      env
+    case Con{a, rest}:
+      Env.with(rest, Env.push(env, Sym.atom{a}))
+
+def Env.of(as: List<&2, Fl.Atom>) -> Env():
+  Env.with(as, Lv.Levels.none(Sym))
+
+# the constant v
+def Sym.imm(v: Fl.Val) -> Sym:
+  Sym.atom{Fl.Atom.imm{v}}
+
+# what the atom a is
+def Env.sym(env: Env(), a: Cd.Atom) -> Sym:
   match a:
     case Cd.Atom.loc{i}:
-      Env.at(env, i)
+      Lv.Levels.at(Sym, env, i, Sym.imm(Fl.Val.nil{}))
     case Cd.Atom.lab{k}:
-      Fl.Atom.imm{Fl.Val.lab{k}}
+      Sym.imm(Fl.Val.lab{k})
     case Cd.Atom.rfl{}:
-      Fl.Atom.imm{Fl.Val.rfl{}}
+      Sym.imm(Fl.Val.rfl{})
     case Cd.Atom.opq{}:
-      Fl.Atom.imm{Fl.Val.opq{}}
+      Sym.imm(Fl.Val.opq{})
     case Cd.Atom.nil{}:
-      Fl.Atom.imm{Fl.Val.nil{}}
+      Sym.imm(Fl.Val.nil{})
     case Cd.Atom.glo{k}:
-      Fl.Atom.imm{Val.glo(k)}
+      Sym.imm(Val.glo(k))
     case Cd.Atom.bad{}:
-      Fl.Atom.imm{Fl.Val.exp{Fl.Rt.stuck(), Fl.Val.nil{}}}
+      Sym.imm(Fl.Val.exp{Fl.Rt.stuck(), Fl.Val.nil{}})
 
-def Atoms.flat(+env: List<&2, Fl.Atom>, as: List<&2, Cd.Atom>) -> List<&2, Fl.Atom>:
+# the atom that has the value of s
+def Sym.at(s: Sym) -> Fl.Atom:
+  match s:
+    case Sym.atom{a}:
+      a
+    case Sym.list{i, _, _}:
+      Fl.Atom.loc{i}
+
+def Atom.flat(env: Env(), a: Cd.Atom) -> Fl.Atom:
+  Sym.at(Env.sym(env, a))
+
+def Atoms.flat(+env: Env(), as: List<&2, Cd.Atom>) -> List<&2, Fl.Atom>:
   match as:
     case Nil{}:
       Nil{}
     case Con{a, rest}:
       Con{Atom.flat(env, a), Atoms.flat(env, rest)}
 
-def Known.find.if(hit: Bool, a: Fl.Atom, b: Fl.Atom, rest: Unit -> Maybe<&2, Ends>) -> Maybe<&2, Ends>:
-  match hit:
-    case True{}:
-      Some{Ends{a, b}}
-    case False{}:
-      rest(Unit{})
-
-def Known.find(ks: List<&2, Known>, +i: Nat) -> Maybe<&2, Ends>:
-  match ks:
+# new, then what the atoms as are in env
+def Env.cut(as: List<&2, Cd.Atom>, +env: Env(), new: Env()) -> Env():
+  match as:
     case Nil{}:
-      None{}
-    case Con{Known{j, a, b}, rest}:
-      Known.find.if(Nat.is_eq(j, i), a, b, u => Known.find(rest, i))
-
-# the head and the tail of the list a, when they are known
-def Known.at(ks: List<&2, Known>, a: Fl.Atom) -> Maybe<&2, Ends>:
-  match a:
-    case Fl.Atom.loc{i}:
-      Known.find(ks, i)
-    case Fl.Atom.imm{_}:
-      None{}
+      new
+    case Con{a, rest}:
+      Env.cut(rest, env, Env.push(new, Env.sym(env, a)))
 
 # Blocks
 # ------
@@ -151,28 +155,31 @@ def Caps.of(as: List<&2, Fl.Atom>, +i: Nat, last: List<&2, Fl.Atom>) -> Caps:
     case Con{Fl.Atom.loc{j}, rest}:
       Caps.con(Fl.Atom.loc{j}, Fl.Atom.loc{i}, Caps.of(rest, 1n+i, last))
 
+# c with an instruction in front (f): none when c is stuck, and so the whole is
+def Code.with(c: Fl.Code, f: Fl.Code -> Fl.Code) -> Fl.Code:
+  match c:
+    case Fl.Code.stuck{}:
+      Fl.Code.stuck{}
+    case c0:
+      f(c0)
+
+# the instruction f that goes on with c or with d: none when both are stuck
+def Code.or(c: Fl.Code, d: Fl.Code, f: Fl.Code -> Fl.Code -> Fl.Code) -> Fl.Code:
+  match c d:
+    case Fl.Code.stuck{} Fl.Code.stuck{}:
+      Fl.Code.stuck{}
+    case c0 d0:
+      f(c0, d0)
+
 def Flat.with(r: Flat, f: Fl.Code -> Fl.Code) -> Flat:
   match r:
     case Flat{c, bs, u}:
-      Flat{f(c), bs, u}
-
-# the instruction that f puts in front of d only binds values: none when d is stuck
-def Flat.op.of(d: Fl.Code, f: Fl.Code -> Fl.Code) -> Fl.Code:
-  match d:
-    case Fl.Code.stuck{}:
-      Fl.Code.stuck{}
-    case d0:
-      f(d0)
-
-def Flat.op(r: Flat, f: Fl.Code -> Fl.Code) -> Flat:
-  match r:
-    case Flat{c, bs, u}:
-      Flat{Flat.op.of(c, f), bs, u}
+      Flat{Code.with(c, f), bs, u}
 
 def Flat.or.of(r: Flat, c: Fl.Code, f: Fl.Code -> Fl.Code -> Fl.Code) -> Flat:
   match r:
     case Flat{d, bs, u}:
-      Flat{f(c, d), bs, u}
+      Flat{Code.or(c, d, f), bs, u}
 
 # the code r or the one that next gives, with the blocks of both
 def Flat.or(r: Flat, next: List<&2, Fl.Block> -> Nat -> Flat, f: Fl.Code -> Fl.Code -> Fl.Code) -> Flat:
@@ -205,7 +212,7 @@ def Flat.hold(as: List<&2, Fl.Atom>, w: Fl.Val, o: Fl.Op, +n: Nat, rest: Fl.Atom
     case Nil{}:
       rest(Fl.Atom.imm{w}, n)
     case Con{_, _}:
-      Flat.op(rest(Fl.Atom.loc{n}, 1n+n), c => Fl.Code.op{o, c})
+      Flat.with(rest(Fl.Atom.loc{n}, 1n+n), c => Fl.Code.op{o, c})
 
 def Flat.clo(r: Caps, o: Place, +d: Bool, +n: Nat, body: List<&2, Fl.Atom> -> Nat -> Flat, rest: List<&2, Fl.Block> -> Nat -> Fl.Atom -> Nat -> Flat) -> Flat:
   match r:
@@ -219,30 +226,107 @@ def Flat.exp(r: Caps, o: Place, +n: Nat, body: List<&2, Fl.Atom> -> Nat -> Flat,
       +m = List.length(&2, Fl.Atom, as)
       Flat.block(body(env, m), o, Fl.Way.exp{}, m, +f => bs => u => Flat.hold(as, Fl.Val.exp{f, Fl.Val.nil{}}, Fl.Op.exp{f, as}, n, rest(bs, u)))
 
-# go on with the head and the tail of the list a, of which k is known
-def Flat.open(k: Maybe<&2, Ends>, a: Fl.Atom, +n: Nat, body: List<&2, Fl.Atom> -> Nat -> Flat) -> Flat:
-  match k:
-    case Some{Ends{x, y}}:
-      body([x, y], n)
-    case None{}:
-      Flat.op(body(Env.levels(2n, n), 2n+n), d => Fl.Code.open{a, d})
+# go on with the head and the tail of the list s
+def Flat.open(s: Sym, +n: Nat, body: Sym -> Sym -> Nat -> Flat) -> Flat:
+  match s:
+    case Sym.list{_, a, b}:
+      body(a, b, n)
+    case Sym.atom{a}:
+      Flat.with(body(Sym.atom{Fl.Atom.loc{n}}, Sym.atom{Fl.Atom.loc{1n+n}}, 2n+n), d => Fl.Code.open{a, d})
 
-# whether a is the label k, when a is a constant
-def Atom.is_lab(a: Fl.Atom, k: List<&2, Word(8n)>) -> Maybe<&2, Bool>:
+def Atom.is_loc(a: Fl.Atom, i: Nat) -> Bool:
   match a:
-    case Fl.Atom.imm{Fl.Val.lab{j}}:
-      Some{Sd.Name.is_eq(j, k)}
-    case _:
-      None{}
+    case Fl.Atom.loc{j}:
+      Nat.is_eq(j, i)
+    case Fl.Atom.imm{_}:
+      False{}
 
-# the code h or m when a match is known (k), else both of them
-def Flat.mat(k: Maybe<&2, Bool>, h: Unit -> Flat, m: Unit -> Flat, both: Unit -> Flat) -> Flat:
-  match k:
-    case Some{True{}}:
+# whether d is stuck when its level i is a label: after at most n steps that are never
+# stuck, d takes this level as a pair
+def Code.needs_pair(d: Fl.Code, +i: Nat, n: Nat) -> Bool:
+  match d n:
+    case Fl.Code.op{_, d2} 1n+m:
+      Code.needs_pair(d2, i, m)
+    case Fl.Code.open{_, d2} 1n+m:
+      Code.needs_pair(d2, i, m)
+    case Fl.Code.split{_, a, _} _:
+      Atom.is_loc(a, i)
+    case Fl.Code.pair{_, a, _} _:
+      Atom.is_loc(a, i)
+    case Fl.Code.unpair{a, _} _:
+      Atom.is_loc(a, i)
+    case Fl.Code.norm{a, _} _:
+      Atom.is_loc(a, i)
+    case _ _:
+      False{}
+
+def Split.code.if(stored: Bool, q: Bool, a: Fl.Atom, d: Fl.Code) -> Fl.Code:
+  match stored:
+    case True{}:
+      Fl.Code.pair{q, a, d}
+    case False{}:
+      Fl.Code.split{q, a, d}
+
+# split a, then d, which has the components from the level n on. The first component of a
+# constructor or a number is a label: when d needs a pair there, only a stored pair is not
+# stuck
+def Split.code(q: Bool, a: Fl.Atom, n: Nat, +d: Fl.Code) -> Fl.Code:
+  Split.code.if(Code.needs_pair(d, n, 8n), q, a, d)
+
+# A test of a constant is decided here: a code after a test that fails never runs, and can
+# name a function that does not exist
+
+def Flat.stuck(bs: List<&2, Fl.Block>, u: Nat) -> Flat:
+  Flat{Fl.Code.stuck{}, bs, u}
+
+# r, which takes a apart: no constant is a pair
+def Flat.apart(a: Fl.Atom, bs: List<&2, Fl.Block>, u: Nat, r: Unit -> Flat) -> Flat:
+  match a:
+    case Fl.Atom.loc{_}:
+      r(Unit{})
+    case Fl.Atom.imm{_}:
+      Flat.stuck(bs, u)
+
+def Val.is_rfl(v: Fl.Val) -> Bool:
+  match v:
+    case Fl.Val.rfl{}:
+      True{}
+    case _:
+      False{}
+
+def Flat.if(ok: Bool, r: Unit -> Flat, s: Unit -> Flat) -> Flat:
+  match ok:
+    case True{}:
+      r(Unit{})
+    case False{}:
+      s(Unit{})
+
+# r, when a passes the test ok, which the instruction f makes
+def Flat.test(a: Fl.Atom, ok: Fl.Val -> Bool, bs: List<&2, Fl.Block>, u: Nat, r: Unit -> Flat, f: Fl.Code -> Fl.Code) -> Flat:
+  match a:
+    case Fl.Atom.loc{_}:
+      Flat.with(r(Unit{}), f)
+    case Fl.Atom.imm{v}:
+      Flat.if(ok(v), r, z => Flat.stuck(bs, u))
+
+# h when a is the label k, m when it is another one, and both of them when a is no constant
+def Flat.mat(a: Fl.Atom, k: List<&2, Word(8n)>, bs: List<&2, Fl.Block>, u: Nat, h: Unit -> Flat, m: Unit -> Flat, both: Unit -> Flat) -> Flat:
+  match a:
+    case Fl.Atom.loc{_}:
+      both(Unit{})
+    case Fl.Atom.imm{Fl.Val.lab{j}}:
+      Flat.if(Sd.Name.is_eq(j, k), h, m)
+    case Fl.Atom.imm{_}:
+      Flat.stuck(bs, u)
+
+# h when the list s has a value, else m; both of them when s is not known
+def Flat.more(s: Sym, h: Unit -> Flat, m: Unit -> Flat, both: Unit -> Flat) -> Flat:
+  match s:
+    case Sym.list{_, _, _}:
       h(Unit{})
-    case Some{False{}}:
+    case Sym.atom{Fl.Atom.imm{Fl.Val.nil{}}}:
       m(Unit{})
-    case None{}:
+    case _:
       both(Unit{})
 
 # Calls
@@ -321,9 +405,9 @@ def Lit.code(+v: Cd.Val, +n: Nat, go: Fl.Atom -> Nat -> Fl.Code) -> Fl.Code:
 # Codes
 # -----
 
-# the code c, whose naive environment has the atoms env, after n values, of which ks are
-# known; the blocks bs are there, and the next one has the number u
-def Code.flat(c: Cd.Code, +o: Place, +env: List<&2, Fl.Atom>, +ks: List<&2, Known>, +n: Nat, +bs: List<&2, Fl.Block>, +u: Nat) -> Flat:
+# the code c in the naive environment env, after n values; the blocks bs are there, and the
+# next one has the number u
+def Code.flat(c: Cd.Code, +o: Place, +env: Env(), +n: Nat, +bs: List<&2, Fl.Block>, +u: Nat) -> Flat:
   match c:
     case Cd.Code.ret{a}:
       Flat{Fl.Code.ret{Atom.flat(env, a)}, bs, u}
@@ -342,53 +426,67 @@ def Code.flat(c: Cd.Code, +o: Place, +env: List<&2, Fl.Atom>, +ks: List<&2, Know
       Flat{Fl.Code.jump{Nt.Fn.call(k), Nil{}}, bs, u}
     case Cd.Code.push{f, as, c2}:
       Flat.push(Caps.of(Atoms.flat(env, as), 1n, [Fl.Atom.loc{0n}]), o,
-        env2 => n2 => Code.flat(f, o, env2, Nil{}, n2, bs, u),
-        bs2 => u2 => Code.flat(c2, o, env, ks, n, bs2, u2))
+        as2 => n2 => Code.flat(f, o, Env.of(as2), n2, bs, u),
+        bs2 => u2 => Code.flat(c2, o, env, n, bs2, u2))
     case Cd.Code.tup{q, a, b, c2}:
-      Flat.op(Code.flat(c2, o, Env.append(env, [Fl.Atom.loc{n}]), ks, 1n+n, bs, u), d => Fl.Code.op{Fl.Op.tup{q, Atom.flat(env, a), Atom.flat(env, b)}, d})
+      Flat.with(Code.flat(c2, o, Env.level(env, n), 1n+n, bs, u), d => Fl.Code.op{Fl.Op.tup{q, Atom.flat(env, a), Atom.flat(env, b)}, d})
     case Cd.Code.con{a, b, c2}:
-      +x = Atom.flat(env, a)
-      +y = Atom.flat(env, b)
-      Flat.op(Code.flat(c2, o, Env.append(env, [Fl.Atom.loc{n}]), Con{Known{n, x, y}, ks}, 1n+n, bs, u), d => Fl.Code.op{Fl.Op.con{x, y}, d})
+      +x = Env.sym(env, a)
+      +y = Env.sym(env, b)
+      Flat.with(Code.flat(c2, o, Env.push(env, Sym.list{n, x, y}), 1n+n, bs, u), d => Fl.Code.op{Fl.Op.con{Sym.at(x), Sym.at(y)}, d})
     case Cd.Code.clo{d, f, as, c2}:
       Flat.clo(Caps.of(Atoms.flat(env, as), 1n, [Fl.Atom.loc{0n}]), o, d, n,
-        env2 => n2 => Code.flat(f, o, env2, Nil{}, n2, bs, u),
-        bs2 => u2 => a => n2 => Code.flat(c2, o, Env.append(env, [a]), ks, n2, bs2, u2))
+        as2 => n2 => Code.flat(f, o, Env.of(as2), n2, bs, u),
+        bs2 => u2 => a => n2 => Code.flat(c2, o, Env.push(env, Sym.atom{a}), n2, bs2, u2))
     case Cd.Code.exp{f, as, c2}:
       Flat.exp(Caps.of(Atoms.flat(env, as), 0n, Nil{}), o, n,
-        env2 => n2 => Code.flat(f, o, env2, Nil{}, n2, bs, u),
-        bs2 => u2 => a => n2 => Code.flat(c2, o, Env.append(env, [a]), ks, n2, bs2, u2))
+        as2 => n2 => Code.flat(f, o, Env.of(as2), n2, bs, u),
+        bs2 => u2 => a => n2 => Code.flat(c2, o, Env.push(env, Sym.atom{a}), n2, bs2, u2))
     case Cd.Code.pap{k, d, a, c2}:
-      Flat.op(Code.flat(c2, o, Env.append(env, [Fl.Atom.loc{n}]), ks, 1n+n, bs, u), c3 => Fl.Code.op{Fl.Op.fun{Fn.pap(k, d), [Atom.flat(env, a)]}, c3})
-    case Cd.Code.more{a, h, m}:
-      Flat.or(Code.flat(h, o, env, ks, n, bs, u), bs2 => u2 => Code.flat(m, o, env, ks, n, bs2, u2), ch => cm => Fl.Code.more{Atom.flat(env, a), ch, cm})
+      Flat.with(Code.flat(c2, o, Env.level(env, n), 1n+n, bs, u), c3 => Fl.Code.op{Fl.Op.fun{Fn.pap(k, d), [Atom.flat(env, a)]}, c3})
+    case Cd.Code.more{a, +h, +m}:
+      +s = Env.sym(env, a)
+      Flat.more(s, z => Code.flat(h, o, env, n, bs, u), z => Code.flat(m, o, env, n, bs, u),
+        z => Flat.or(Code.flat(h, o, env, n, bs, u), bs2 => u2 => Code.flat(m, o, env, n, bs2, u2), ch => cm => Fl.Code.more{Sym.at(s), ch, cm}))
     case Cd.Code.open{a, c2}:
-      +x = Atom.flat(env, a)
-      Flat.open(Known.at(ks, x), x, n, es => n2 => Code.flat(c2, o, Env.append(env, es), ks, n2, bs, u))
+      Flat.open(Env.sym(env, a), n, x => y => n2 => Code.flat(c2, o, Env.push(Env.push(env, x), y), n2, bs, u))
     case Cd.Code.split{q, a, c2}:
-      Flat.with(Code.flat(c2, o, Env.append(env, Env.levels(2n, n)), ks, 2n+n, bs, u), d => Fl.Code.split{q, Atom.flat(env, a), d})
+      +x = Atom.flat(env, a)
+      Flat.apart(x, bs, u, z => Flat.with(Code.flat(c2, o, Env.levels(2n, n, env), 2n+n, bs, u), d => Split.code(q, x, n, d)))
     case Cd.Code.unpair{a, c2}:
-      Flat.with(Code.flat(c2, o, Env.append(env, Env.levels(3n, n)), ks, 3n+n, bs, u), d => Fl.Code.unpair{Atom.flat(env, a), d})
+      +x = Atom.flat(env, a)
+      Flat.apart(x, bs, u, z => Flat.with(Code.flat(c2, o, Env.levels(3n, n, env), 3n+n, bs, u), d => Fl.Code.unpair{x, d}))
     case Cd.Code.data{a, c2}:
-      Flat.with(Code.flat(c2, o, env, ks, n, bs, u), d => Fl.Code.data{Atom.flat(env, a), d})
+      +x = Atom.flat(env, a)
+      Flat.test(x, v => Fl.Val.is_data(v), bs, u, z => Code.flat(c2, o, env, n, bs, u), d => Fl.Code.data{x, d})
     case Cd.Code.mat{a, +k, +h, +m}:
       +x = Atom.flat(env, a)
-      Flat.mat(Atom.is_lab(x, k), z => Code.flat(h, o, env, ks, n, bs, u), z => Code.flat(m, o, env, ks, n, bs, u),
-        z => Flat.or(Code.flat(h, o, env, ks, n, bs, u), bs2 => u2 => Code.flat(m, o, env, ks, n, bs2, u2), ch => cm => Fl.Code.mat{x, k, ch, cm}))
+      Flat.mat(x, k, bs, u, z => Code.flat(h, o, env, n, bs, u), z => Code.flat(m, o, env, n, bs, u),
+        z => Flat.or(Code.flat(h, o, env, n, bs, u), bs2 => u2 => Code.flat(m, o, env, n, bs2, u2), ch => cm => Fl.Code.mat{x, k, ch, cm}))
     case Cd.Code.case{a, k, +r, h, m}:
-      Flat.or(Code.flat(h, o, Env.append(env, Env.levels(r, 1n+n)), ks, Nat.add(r, 1n+n), bs, u), bs2 => u2 => Code.flat(m, o, env, ks, 1n+n, bs2, u2),
-        ch => cm => Fl.Code.norm{Atom.flat(env, a), Fl.Code.arm{Fl.Atom.loc{n}, k, r, ch, Fl.Code.stuck{}, cm}})
+      +x = Atom.flat(env, a)
+      Flat.apart(x, bs, u, z => Flat.or(Code.flat(h, o, Env.levels(r, 1n+n, env), Nat.add(r, 1n+n), bs, u), bs2 => u2 => Code.flat(m, o, env, 1n+n, bs2, u2),
+        ch => cm => Fl.Code.norm{x, Fl.Code.arm{Fl.Atom.loc{n}, k, r, ch, Fl.Code.stuck{}, cm}}))
     case Cd.Code.rfl{a, c2}:
-      Flat.with(Code.flat(c2, o, env, ks, n, bs, u), d => Fl.Code.rfl{Atom.flat(env, a), d})
+      +x = Atom.flat(env, a)
+      Flat.test(x, v => Val.is_rfl(v), bs, u, z => Code.flat(c2, o, env, n, bs, u), d => Fl.Code.rfl{x, d})
     case Cd.Code.min{a, b}:
       Flat{Fl.Code.min{Atom.flat(env, a), Atom.flat(env, b)}, bs, u}
     case Cd.Code.cut{as, c2}:
-      Code.flat(c2, o, Atoms.flat(env, as), ks, n, bs, u)
+      Code.flat(c2, o, Env.cut(as, env, Lv.Levels.none(Sym)), n, bs, u)
     case Cd.Code.stuck{}:
-      Flat{Fl.Code.stuck{}, bs, u}
+      Flat.stuck(bs, u)
 
 # Defs
 # ----
+
+# the n levels from i on
+def Atoms.levels(n: Nat, +i: Nat) -> List<&2, Fl.Atom>:
+  match n:
+    case 0n:
+      Nil{}
+    case 1n+p:
+      Con{Fl.Atom.loc{i}, Atoms.levels(p, 1n+i)}
 
 def Blocks.rev(bs: List<&2, Fl.Block>, r: List<&2, Fl.Block>) -> List<&2, Fl.Block>:
   match bs:
@@ -422,13 +520,13 @@ def Def.call(ns: Nm.Trie<Fc.Info>, +ds: List<&2, Bool>, d: Cd.Def) -> List<&2, F
   match d:
     case Cd.Def.fun{+k, _, _}:
       +n = List.length(&2, Bool, ds)
-      [Fl.Block{Nt.Fn.call(k), Fl.Way.run{}, n, Args.code(k, ds, Env.levels(n, 0n), n)}]
+      [Fl.Block{Nt.Fn.call(k), Fl.Way.run{}, n, Args.code(k, ds, Atoms.levels(n, 0n), n)}]
     case Cd.Def.run{+k, c}:
-      Flat.blocks(Code.flat(c, Place{Nt.Home.def{Nt.Side.call{}, k}, ns}, [Fl.Atom.imm{Fl.Val.nil{}}], Nil{}, 0n, Nil{}, 1n), Nt.Fn.call(k), 0n, Nil{})
+      Flat.blocks(Code.flat(c, Place{Nt.Home.def{Nt.Side.call{}, k}, ns}, Env.of([Fl.Atom.imm{Fl.Val.nil{}}]), 0n, Nil{}, 1n), Nt.Fn.call(k), 0n, Nil{})
 
 # the first 1 + i arguments in the function that takes the last one of them
 def Vals.atoms(+i: Nat) -> List<&2, Fl.Atom>:
-  List.append(&2, Fl.Atom, Env.levels(i, 1n), [Fl.Atom.loc{0n}])
+  List.append(&2, Fl.Atom, Atoms.levels(i, 1n), [Fl.Atom.loc{0n}])
 
 # what the function does that has the first 1 + i of the arguments all; last: they
 # are all of them
@@ -469,7 +567,7 @@ def Block.pap(+k: List<&2, Word(8n)>, +d: Bool) -> Fl.Block:
 def Def.tree(ns: Nm.Trie<Fc.Info>, d: Cd.Def) -> List<&2, Fl.Block>:
   match d:
     case Cd.Def.fun{+k, _, c}:
-      Flat.blocks(Code.flat(c, Place{Nt.Home.def{Nt.Side.tree{}, k}, ns}, [Fl.Atom.loc{0n}], Nil{}, 1n, Nil{}, 4n), Nt.Fn.tree(k), 1n,
+      Flat.blocks(Code.flat(c, Place{Nt.Home.def{Nt.Side.tree{}, k}, ns}, Env.of([Fl.Atom.loc{0n}]), 1n, Nil{}, 4n), Nt.Fn.tree(k), 1n,
         [Block.pap(k, False{}), Block.pap(k, True{}), Fl.Block{Nt.Fn.def{Nt.Side.tree{}, k, 3n}, Fl.Way.frame{}, 1n, Fl.Code.jump{Nt.Fn.tree(k), [Fl.Atom.loc{0n}]}}])
     case Cd.Def.run{_, _}:
       Nil{}
@@ -477,4 +575,4 @@ def Def.tree(ns: Nm.Trie<Fc.Info>, d: Cd.Def) -> List<&2, Fl.Block>:
 # the blocks that start a program with the code c, whose environment is the
 # input: the functions of the runtime from the number u on
 def Start.flat(+u: Nat, ns: Nm.Trie<Fc.Info>, c: Cd.Code) -> List<&2, Fl.Block>:
-  Flat.blocks(Code.flat(c, Place{Nt.Home.rt{}, ns}, [Fl.Atom.loc{0n}], Nil{}, 1n, Nil{}, 1n+u), Nt.Fn.rt{u}, 1n, Nil{})
+  Flat.blocks(Code.flat(c, Place{Nt.Home.rt{}, ns}, Env.of([Fl.Atom.loc{0n}]), 1n, Nil{}, 1n+u), Nt.Fn.rt{u}, 1n, Nil{})

@@ -273,17 +273,24 @@ def ok.once(qs: List<&2, H.Item>, -ss: List<&2, Nt.Home>, -obj: Nt.Home -> Maybe
   match qs:
     case Nil{}:
       Unit{}
-    case Con{head, tail}:
-      match head:
-        case H.Item{s, k, v}:
-          {\{Tuple: h1 => h2 => {\{Tuple: h21 => h22 => {\{Tuple: h221 => h222 => {\{Tuple: h2221 => h2222 => Tuple{h21, ok.once(tail, ss, obj, h2222)}} : K.P2(S.Named(Nt.Home.def{s, k}, S.Seen.for(v), tail, ss), S.Items.ok(tail, ss, obj)) -> Once(H.Item{s, k, v} <> tail)}(h222)} : H.P3({S.Seen.rank(v) == List.length(&2, H.Item, tail) : Nat}, S.Named(Nt.Home.def{s, k}, S.Seen.for(v), tail, ss), S.Items.ok(tail, ss, obj)) -> Once(H.Item{s, k, v} <> tail)}(h22)} : H.P4({H.Items.find(tail, Nt.Home.def{s, k}) == None{} : Maybe<&2, Bd.Seen>}, {S.Seen.rank(v) == List.length(&2, H.Item, tail) : Nat}, S.Named(Nt.Home.def{s, k}, S.Seen.for(v), tail, ss), S.Items.ok(tail, ss, obj)) -> Once(H.Item{s, k, v} <> tail)}(h2)} : S.Items.ok(H.Item{s, k, v} <> tail, ss, obj) -> Once(H.Item{s, k, v} <> tail)}(h)
+    case Con{H.Item{+s, +k, +v}, +rest}:
+      (_, (n, (_, (_, o)))) = h
+      (n, ok.once(rest, ss, obj, o))
 
 # each one is a side of a def of dom(x)
 def ok.each(~X: Data, ~obj: X -> Nt.Home -> Maybe<&2, Ob.Obj>, ~dom: X -> Nm.Trie<Bk.Def>, ~kn: @+x: X -> @+h: Nt.Home -> @+o: Ob.Obj -> @e: {obj(x, h) == Some{o} : Maybe<&2, Ob.Obj>} -> H.True(Bp.Home.is_known(h, dom(x))),
   qs: List<&2, H.Item>, +x: X, -ss: List<&2, Nt.Home>, h: S.Items.ok(qs, ss, g => obj(x, g))) -> Each(qs, All(Trie.names(Bk.Def, dom(x), Nil{}))):
-  ?TODO
+  match qs:
+    case Nil{}:
+      Unit{}
+    case Con{H.Item{+s, +k, +v}, +rest}:
+      (e, (_, (_, (_, o)))) = h
+      (all.in(s, Trie.names(Bk.Def, dom(x), Nil{}), k, names.get(Bk.Def, dom(x), k, kn(x, Nt.Home.def{s, k}, S.Seen.obj(v), e))), ok.each(~X, ~obj, ~dom, ~kn, rest, x, ss, o))
 
 # FACT: at most three homes for each def came
 def ok.few(~X: Data, ~obj: X -> Nt.Home -> Maybe<&2, Ob.Obj>, ~dom: X -> Nm.Trie<Bk.Def>, ~kn: @+x: X -> @+h: Nt.Home -> @+o: Ob.Obj -> @e: {obj(x, h) == Some{o} : Maybe<&2, Ob.Obj>} -> H.True(Bp.Home.is_known(h, dom(x))),
   +qs: List<&2, H.Item>, +x: X, +ss: List<&2, Nt.Home>, +h: S.Items.ok(qs, ss, g => obj(x, g))) -> H.True(Nat.is_le(List.length(&2, H.Item, qs), Nat.mul(3n, Bd.Trie.size(Bk.Def, dom(x), 0n)))):
-  ?TODO
+  +ks = Trie.names(Bk.Def, dom(x), Nil{})
+  %names.len(Bk.Def, dom(x), Nil{}) : H.True(Nat.is_le(List.length(&2, H.Item, qs), Nat.mul(3n, _)))
+  %all.len(ks) : H.True(Nat.is_le(List.length(&2, H.Item, qs), _))
+  pigeon(qs, All(ks), ok.once(qs, ss, g => obj(x, g), h), ok.each(~X, ~obj, ~dom, ~kn, qs, x, ss, h))

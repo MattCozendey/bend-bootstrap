@@ -171,9 +171,10 @@ def Held.count(ls: List<&2, Lv>) -> Nat:
 # -----
 
 # a code f of K that has a block of its own, which gets its values in the way w. ls: the
-# levels that it captured, as this block has them; l: it waits for a list
+# levels that it captured, as this block has them; l: it waits for a list; g: it ends with
+# one
 type Site is Data:
-  Site{w: Fl.Way, f: Cd.Code, ls: List<&2, Lv>, l: Bool}
+  Site{w: Fl.Way, f: Cd.Code, ls: List<&2, Lv>, l: Bool, g: Bool}
 
 # the code c ends with a list. Only the arguments of a call so far are one, and the code of
 # these has no branches
@@ -237,14 +238,14 @@ def Code.sites(c: Cd.Code, +ls: List<&2, Lv>, +n: Nat) -> List<&2, Site>:
     case Cd.Code.push{+f, as, +c2}:
       +xs = Held.levels(Atoms.lvs(ls, as), 1n)
       +l = Code.gives(c2)
-      List.append(&2, Site, Code.sites(f, Lvs.append(xs, [Lv.first(l)]), 1n+Held.count(xs)), Con{Site{Fl.Way.frame{}, f, xs, l}, Code.sites(c2, ls, n)})
+      List.append(&2, Site, Code.sites(f, Lvs.append(xs, [Lv.first(l)]), 1n+Held.count(xs)), Con{Site{Fl.Way.frame{}, f, xs, l, Code.gives(f)}, Code.sites(c2, ls, n)})
     # only Code.ret comes after a function or a thunk
     case Cd.Code.clo{d, +f, as, _}:
       +xs = Held.levels(Atoms.lvs(ls, as), 1n)
-      List.append(&2, Site, Code.sites(f, Lvs.append(xs, [Lv.first(False{})]), 1n+Held.count(xs)), [Site{Fl.Way.fun{d}, f, xs, False{}}])
+      List.append(&2, Site, Code.sites(f, Lvs.append(xs, [Lv.first(False{})]), 1n+Held.count(xs)), [Site{Fl.Way.fun{d}, f, xs, False{}, False{}}])
     case Cd.Code.exp{+f, as, _}:
       +xs = Held.levels(Atoms.lvs(ls, as), 0n)
-      List.append(&2, Site, Code.sites(f, xs, Held.count(xs)), [Site{Fl.Way.exp{}, f, xs, False{}}])
+      List.append(&2, Site, Code.sites(f, xs, Held.count(xs)), [Site{Fl.Way.exp{}, f, xs, False{}, False{}}])
     case Cd.Code.tup{_, _, _, d}:
       Code.sites(d, Lvs.append(ls, Lvs.terms(1n, n)), 1n+n)
     case Cd.Code.con{a, b, d}:
@@ -305,8 +306,8 @@ def Way.tpl(w: Fl.Way, f: Cd.Code, +ls: List<&2, Lv>) -> Dr.Tpl:
 # the block g of the site s
 def Site.spec(s: Site, g: Nt.Fn) -> D.Spec:
   match s:
-    case Site{w, +f, +ls, l}:
-      D.Spec{g, Way.tpl(w, f, ls), D.Fit.of{l, Held.sizes(ls)}, Code.gives(f)}
+    case Site{w, f, +ls, l, e}:
+      D.Spec{g, Way.tpl(w, f, ls), D.Fit.of{l, Held.sizes(ls)}, e}
 
 # those of the sites ss, whose blocks have the numbers from u on in the home h
 def Sites.specs(ss: List<&2, Site>, +h: Nt.Home, +u: Nat) -> List<&2, D.Spec>:
@@ -332,11 +333,11 @@ def Side.specs(s: Nt.Side, -ns: Nm.Trie<Fc.Info>, -ds: List<&2, Bool>, d: Cd.Def
     case Nt.Side.call{} Cd.Def.run{k, c}:
       Sites.specs(Code.sites(c, [Lv.list{Fl.Atom.imm{Fl.Val.nil{}}, 0n}], 0n), Nt.Home.def{Nt.Side.call{}, k}, 1n)
     case Nt.Side.tree{} Cd.Def.fun{+k, _, +c}:
-      Con{Site.spec(Site{Fl.Way.run{}, c, [Lv.args()], False{}}, Nt.Fn.tree(k)),
+      Con{Site.spec(Site{Fl.Way.run{}, c, [Lv.args()], False{}, False{}}, Nt.Fn.tree(k)),
         Con{Pap.spec(k, 1n, False{}),
         Con{Pap.spec(k, 2n, True{}),
         # it waits for the list of the arguments
-        Con{Site.spec(Site{Fl.Way.frame{}, c, Nil{}, True{}}, Nt.Fn.def{Nt.Side.tree{}, k, 3n}),
+        Con{Site.spec(Site{Fl.Way.frame{}, c, Nil{}, True{}, False{}}, Nt.Fn.def{Nt.Side.tree{}, k, 3n}),
           Sites.specs(Code.sites(c, [Lv.args()], 1n), Nt.Home.def{Nt.Side.tree{}, k}, 4n)}}}}
     case _ _:
       Nil{}
@@ -344,4 +345,4 @@ def Side.specs(s: Nt.Side, -ns: Nm.Trie<Fc.Info>, -ds: List<&2, Bool>, d: Cd.Def
 # those of the blocks of Fa.Start.flat(u, ns, c): the first one gets the input
 def Start.specs(+u: Nat, -ns: Nm.Trie<Fc.Info>, +c: Cd.Code) -> List<&2, D.Spec>:
   +ls = Lvs.terms(1n, 0n)
-  Con{Site.spec(Site{Fl.Way.run{}, c, ls, False{}}, Nt.Fn.rt{u}), Sites.specs(Code.sites(c, ls, 1n), Nt.Home.rt{}, 1n+u)}
+  Con{Site.spec(Site{Fl.Way.run{}, c, ls, False{}, False{}}, Nt.Fn.rt{u}), Sites.specs(Code.sites(c, ls, 1n), Nt.Home.rt{}, 1n+u)}
