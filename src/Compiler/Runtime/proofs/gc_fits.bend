@@ -59,9 +59,20 @@ def near.of(+k: U32, +a: U32, +b: U32, +n: Nat, +cap: Nat, +hb: {M.Twice(13n, k)
        (h, (most, (most, Unit{}))), {==})
      : Sp.Le(n, U32.to_nat(U32.add(a, U32.add(b, b))))))
 
+# These numbers stand alone: the kernel in Lean computes them once, but anew at each place in a
+# goal with a variable
+def most.twice() -> {M.Twice(13n, Sp.Pages.most()) == 536870912 : U32}:
+  {==}
+
+def most.fits() -> {M.Twice.fits(13n, Sp.Pages.most()) == True{} : Bool}:
+  {==}
+
+def near.test() -> {Near.test(Sp.Ask.most(), 536870912) == True{} : Bool}:
+  {==}
+
 # a sum of two addresses and of the words that a function may ask for
 def near(+n: Nat, +cap: Nat, +c: Cap(Sp.Pages.most(), cap), +h: Sp.Le(n, Nat.add(U32.to_nat(Sp.Ask.most()), Nat.add(cap, cap)))) -> {Nt.Nat.fits(n) == True{} : Bool}:
-  near.of(Sp.Pages.most(), Sp.Ask.most(), 536870912, n, cap, {==}, {==}, {==}, c, h)
+  near.of(Sp.Pages.most(), Sp.Ask.most(), 536870912, n, cap, most.twice(), most.fits(), near.test(), c, h)
 
 def le.double(+a: Nat, +b: Nat, +h: Sp.Le(a, b)) -> Sp.Le(Nat.double(a), Nat.double(b)):
   %Equal.sym(Nat, Nat.double(a), Nat.add(a, a), M.double.add(a)) : {Nat.is_le(_, Nat.double(b)) == True{} : Bool}
@@ -126,5 +137,8 @@ def wide.twice(+x: Nat, +m: Nat, +hx: Sp.Le(x, U32.to_nat(Sp.Again.most())), +hm
   %wide.eq() : Sp.Le(Nat.add(x, Nat.add(m, m)), U32.to_nat(_))
   twice.le(x, m, Sp.Again.most(), Sp.Ask.most(), {==}, {==}, hx, hm)
 
+def wide.test() -> {Near.test(Wide.most(), 536870912) == True{} : Bool}:
+  {==}
+
 def wide(+n: Nat, +cap: Nat, +c: Cap(Sp.Pages.most(), cap), +h: Sp.Le(n, Nat.add(U32.to_nat(Wide.most()), Nat.add(cap, cap)))) -> {Nt.Nat.fits(n) == True{} : Bool}:
-  near.of(Sp.Pages.most(), Wide.most(), 536870912, n, cap, {==}, {==}, {==}, c, h)
+  near.of(Sp.Pages.most(), Wide.most(), 536870912, n, cap, most.twice(), most.fits(), wide.test(), c, h)

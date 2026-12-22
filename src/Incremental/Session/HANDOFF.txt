@@ -1,45 +1,42 @@
 ENGINE: STATE OF THE WORK
 =========================
 src/Compiler/Build/impl.bend        a book to a module, in layers (fresh compile, both refusals)
-src/Compiler/Build/spec.bend        L2 (the log is the truth), L3 (origins), with the reader of function names
 src/Incremental/Session/impl.bend   the engine: Engine.open, load, edit, compile, log
-src/Incremental/Session/spec.bend   L1 (incremental equals fresh)
+src/Incremental/Session/spec.bend   law 1 (incremental equals fresh)
+src/Incremental/Session/proof.bend  its proof. Open below it: part B of proofs/laws.bend (the_host_has_the_module)
 src/Session/Compile/impl.bend       the server: Server.step(server, command) -> Turn.halt | Turn.do, and the bytes
                                     of commands and replies
-All of them check. The laws are stated and not proven yet.
 
 HOW IT WORKS
-- Build: Defs.of (cores: defs without type and opacity, by name) -> signatures (Nv.Sigs.of) -> Iface (Fc.Info, and the
-  names in the term when the def is small) -> Out (Known.out(kn, side, def): object, log, names that it comes from).
-  The optimizer gets only Scope.of(names of the def, ifaces): at most 1024 names past the direct ones. A program is
-  what Walk.go collects from the start functions on; get gives an object from a state (Book.get makes it, Engine.get
-  looks into the cache first), so the fresh and the incremental compile are the same walk.
-- Engine: ds, kn as in Build; es: for each def the names that it uses and its three objects; us: name -> defs that use
-  it; ws: name -> defs that look at it to see whether they are primitives (Prims.names). An edit: Diff (which defs and
-  signatures differ) -> Engine.again (the defs to do again) -> Ifaces.redo (which Iface differ) -> drop the objects of
-  the users of those, and of the defs done again. Nothing is compiled before the next compile asks for it.
+- Build: Defs.of (defs without type and opacity, by name) -> signatures (Nv.Sigs.of) -> Iface (Fc.Info, and the names
+  in the term when the def is small) -> Out (object, log, names that it comes from). Each side of a def (call, value,
+  tree) is a home with its own object. The optimizer gets only Scope.of(names of the def, ifaces). A program is what
+  Program.walk collects from the start on, round by round.
+- Tables of the engine: ds, kn as in Build; es: for each def the names that it uses and its three objects; us: name ->
+  defs that use it; ws: name -> defs that look at it to see whether they are primitives. An edit finds the defs that
+  differ, does their Iface again, and drops the objects of the users of those that differ. Nothing is compiled before
+  the next compile asks for it.
+- The last program (Last): the linked program, its homes with rank and parent, the start, the odd homes (those that name
+  hidden functions of others), and the names whose objects went since then.
+- A compile: the search (Loss, Doubt, Hold) proposes the homes that come and go. The search is not trusted:
+  Homes.are_program tests what it proposes, and when the test says no the program is walked from nothing.
+  Then Linked.step gives the new program, and Step.patches the pieces that the host needs.
+- Too large: the program without the optimizer, else one that says "memory". The engine keeps nothing of these.
+
+THE PROOF OF LAW 1
+laws.bend has the parts, each one a law: A one_module, B the_host_has_the_module, C the engine, D its tables,
+E programs as sets of homes, F what a program is after any turns. session.bend, law_compile.bend and law_steps.bend
+make law 1 from A, B and C. A state is given by the list of its operations (ops.bend) and turns (turns.bend), because
+a function can be used only once in a proof: so each fact "for all names" is a def by induction over the list.
+
+WHERE BEND IS SLOW
+Lk.Pages.depth() is 21, and two terms that contain it and are not written alike make Bend go through 2^21 pages. The
+same holds for the functions of the runtime. So state a fact for a variable, put the constant in at the end, and
+rewrite with an equality until both sides have one text. Two names for one type in {a == b : T} count as different too.
 
 TESTS (not in the repo: scratchpad/engine of the session)
-fuzzedit.ts (random edits, as JS, also checks each table of the engine), wfuzz.ts (the server as WASM against fresh
-sessions), laws2.ts and lawrun.ts (L2, L3 evaluated on books, with false logs), check.ts (the 11 small books),
-measure.ts (times), install.sh (private copy -> tree).
-
-PLAN OF THE PROOF OF L1
-A function value can be used once, so a fact "for all names" cannot be a premise that is used twice. So: a list of
-operations H (load, edit, get), run(n, H) the engine after them, and each fact a top-level def by induction on H:
-  sigs:   get k sg = Sig.of(get k ds)
-  users:  a name in Entry.names(k) has k among its users
-  names:  the names in the term of k are in Entry.names(k)
-  lookers: a name in Prims.names(ds, k) is k or has k among its lookers
-  ifaces: get k ifs = Iface.of(get k ds, sg, ds)         (from the four above, at H)
-  objects: a cached object is Known.made(get k ds, kn, side), and its names are in Entry.names(k)
-Then: the walk of the engine from run(n, H) gives the linker of the walk of the book, and an engine run(n, H2).
-Local facts (Build): the code of a def depends on the signatures of the names in its term only (done: proofs/code.bend
-in the private copy), Scope.of on the Iface of its names only, Prims.at on the defs of Prims.names only.
-Tries: src/Compiler/Names/proof.bend (get.same, get.other).
-PLAN OF L2: induction over the driver: when a run with fuel adds the choices D to its log, the run from the log D ++ R
-does the same steps and leaves R.
-PLAN OF L3: the LEB and section facts of src/Compiler/shared/wasm.
+pfuzz.ts (random commands to the server; what the host joins against a fresh server), live.sh (builds that server),
+edits.ts and parts.ts (times).
 
 THE SWITCH (src/main.bend belongs to the main session)
 1. delete src/Incremental/Engine, src/Incremental/Trie, src/Session/Server;
