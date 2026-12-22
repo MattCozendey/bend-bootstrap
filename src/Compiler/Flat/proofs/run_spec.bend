@@ -70,6 +70,10 @@ def Done(-p: Fs.Prog, -E: D.Env, -f: Nt.Fn, -b: Fl.Block) -> Type:
   Sigma<&1, &1, Dr.Tpl, t => Sigma<&1, &1, Fl.Code, c =>
     Sigma<&1, &1, R.P2({D.Spec.at(E, f) == Some{t} : Maybe<&2, Dr.Tpl>}, {b == Dr.Tpl.block(t, f, c) : Fl.Block}), _ => N.Block.right(p, E, f, t, c)>>>
 
+# what E says of the first block for the calls of the def k, which is d
+def Entry(-E: D.Env, -k: List<&2, Word(8n)>, -d: Bk.Def) -> Data:
+  R.P3({D.Spec.at(E, Nt.Fn.call(k)) == Some{R.Call.tpl(S.Def.code(D.Env.book(E), d), E, k)} : Maybe<&2, Dr.Tpl>}, {N.Fn.gives(E, Nt.Fn.call(k)) == False{} : Bool}, {D.Fn.gets(E, Nt.Fn.call(k)) == D.Fit.terms{} : D.Fit})
+
 # LAW: each plain block of the side s of a def is right. as: the arguments that its calls
 # give at once
 law side.right:
@@ -82,6 +86,7 @@ law side.right:
   for infos: Infos.are_true(ns, E)
   for own: Has(Ps.Side.specs(s, ns, Dr.Info.ds(S.Def.info(D.Env.book(E), d)), S.Def.code(D.Env.book(E), d)), E)
   for calls: S.Entries(E)
+  for first: Entry(E, k, d)
   for +p: Fs.Prog
   for trees: Trees(p, E)
   for +u: Nat

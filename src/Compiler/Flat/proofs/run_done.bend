@@ -47,37 +47,62 @@ def said.at(-E: D.Env, -x: R.Cx, -g: Nt.Fn, -t: Dr.Tpl, -l: D.Fit, -b: Bool, e: 
   %Equal.sym(D.Env, R.Cx.env(x), E, e) : Said(_, g, t, l, b)
   s
 
+def frame.run(+f: Cd.Code, +xs: List<&2, Ps.Lv>, +l: Bool, +e: Bool, +g: Nt.Fn, +p: Fs.Prog, +E: D.Env, +h: Nt.Home, +ns: Nm.Trie<Fc.Info>, infos: Pr.Infos.are_true(ns, E), calls: S.Entries(E), trees: Pr.Trees(p, E), +u: Nat, +hc: Sh.Caught(xs, 1n),
+  +s: Said(E, g, Ps.Way.tpl(Fl.Way.frame{}, f, xs), D.Fit.of{l, Ps.Held.sizes(xs)}, e), +k: Known(f, E, p, h, ns, Ps.Lvs.append(xs, [Ps.Lv.first(l)]), 1n+Ps.Held.count(xs), u, e), +x: R.Cx, +n: Nat, +env: Fl.Val, +fs: List<&2, Fl.Frame>, +kf: List<&2, Cd.Frame>, +i: {R.Cx.env(x) == E : D.Env},
+  b: N.Begins(g, Ps.Way.tpl(Fl.Way.frame{}, f, xs), x, n, env, fs, kf), r: N.Real(x)) -> N.Runs(p, x, n, N.Rank.of(g, Ps.Way.tpl(Fl.Way.frame{}, f, xs)), Fl.State{C.Code.plain(f, Fa.Place{h, ns}, Ps.Lvs.append(xs, [Ps.Lv.first(l)]), 1n+Ps.Held.count(xs), u), env, fs}):
+  code.done(f, p, E, h, ns, infos, calls, trees, Ps.Lvs.append(xs, [Ps.Lv.first(l)]), 1n+Ps.Held.count(xs), u, e, k, x, i, r, n, N.Rank.of(g, Ps.Way.tpl(Fl.Way.frame{}, f, xs)), env, fs,
+    He.frame.here(l, f, xs, e, x, n, env, fs, kf, hc, g, said.at(E, x, g, Ps.Way.tpl(Fl.Way.frame{}, f, xs), D.Fit.of{l, Ps.Held.sizes(xs)}, e, i, s), b))
+
 # LEMMA: the block of a frame, with the code f. l: it waits for a list
 def frame.right(+f: Cd.Code, +xs: List<&2, Ps.Lv>, +l: Bool, +e: Bool, +g: Nt.Fn, +p: Fs.Prog, +E: D.Env, +h: Nt.Home, +ns: Nm.Trie<Fc.Info>, infos: Pr.Infos.are_true(ns, E), calls: S.Entries(E), trees: Pr.Trees(p, E), +u: Nat, +hc: Sh.Caught(xs, 1n),
   +s: Said(E, g, Ps.Way.tpl(Fl.Way.frame{}, f, xs), D.Fit.of{l, Ps.Held.sizes(xs)}, e), +k: Known(f, E, p, h, ns, Ps.Lvs.append(xs, [Ps.Lv.first(l)]), 1n+Ps.Held.count(xs), u, e)) ->
   N.Block.right(p, E, g, Ps.Way.tpl(Fl.Way.frame{}, f, xs), C.Code.plain(f, Fa.Place{h, ns}, Ps.Lvs.append(xs, [Ps.Lv.first(l)]), 1n+Ps.Held.count(xs), u)):
-  x => n => env => fs => kf => i => b => r => code.done(f, p, E, h, ns, infos, calls, trees, Ps.Lvs.append(xs, [Ps.Lv.first(l)]), 1n+Ps.Held.count(xs), u, e, k, x, i, r, n, N.Rank.of(g, Ps.Way.tpl(Fl.Way.frame{}, f, xs)), env, fs,
-    He.frame.here(l, f, xs, e, x, n, env, fs, kf, hc, g, said.at(E, x, g, Ps.Way.tpl(Fl.Way.frame{}, f, xs), D.Fit.of{l, Ps.Held.sizes(xs)}, e, i, s), b))
+  x => n => env => fs => kf => i => b => r => frame.run(f, xs, l, e, g, p, E, h, ns, infos, calls, trees, u, hc, s, k, x, n, env, fs, kf, i, b, r)
+
+def fun.run(+q: Bool, +f: Cd.Code, +xs: List<&2, Ps.Lv>, +l: Bool, +e: Bool, +g: Nt.Fn, +p: Fs.Prog, +E: D.Env, +h: Nt.Home, +ns: Nm.Trie<Fc.Info>, infos: Pr.Infos.are_true(ns, E), calls: S.Entries(E), trees: Pr.Trees(p, E), +u: Nat, +hc: Sh.Caught(xs, 1n),
+  +s: Said(E, g, Ps.Way.tpl(Fl.Way.fun{q}, f, xs), D.Fit.of{l, Ps.Held.sizes(xs)}, e), +k: Known(f, E, p, h, ns, Ps.Lvs.append(xs, [Ps.Lv.first(False{})]), 1n+Ps.Held.count(xs), u, e), +x: R.Cx, +n: Nat, +env: Fl.Val, +fs: List<&2, Fl.Frame>, +kf: List<&2, Cd.Frame>, +i: {R.Cx.env(x) == E : D.Env},
+  b: N.Begins(g, Ps.Way.tpl(Fl.Way.fun{q}, f, xs), x, n, env, fs, kf), r: N.Real(x)) -> N.Runs(p, x, n, N.Rank.of(g, Ps.Way.tpl(Fl.Way.fun{q}, f, xs)), Fl.State{C.Code.plain(f, Fa.Place{h, ns}, Ps.Lvs.append(xs, [Ps.Lv.first(False{})]), 1n+Ps.Held.count(xs), u), env, fs}):
+  code.done(f, p, E, h, ns, infos, calls, trees, Ps.Lvs.append(xs, [Ps.Lv.first(False{})]), 1n+Ps.Held.count(xs), u, e, k, x, i, r, n, N.Rank.of(g, Ps.Way.tpl(Fl.Way.fun{q}, f, xs)), env, fs,
+    He.fun.here(q, l, f, xs, e, x, n, env, fs, kf, hc, g, said.at(E, x, g, Ps.Way.tpl(Fl.Way.fun{q}, f, xs), D.Fit.of{l, Ps.Held.sizes(xs)}, e, i, s), b))
 
 # LEMMA: the block of a function
 def fun.right(+q: Bool, +f: Cd.Code, +xs: List<&2, Ps.Lv>, +l: Bool, +e: Bool, +g: Nt.Fn, +p: Fs.Prog, +E: D.Env, +h: Nt.Home, +ns: Nm.Trie<Fc.Info>, infos: Pr.Infos.are_true(ns, E), calls: S.Entries(E), trees: Pr.Trees(p, E), +u: Nat, +hc: Sh.Caught(xs, 1n),
   +s: Said(E, g, Ps.Way.tpl(Fl.Way.fun{q}, f, xs), D.Fit.of{l, Ps.Held.sizes(xs)}, e), +k: Known(f, E, p, h, ns, Ps.Lvs.append(xs, [Ps.Lv.first(False{})]), 1n+Ps.Held.count(xs), u, e)) ->
   N.Block.right(p, E, g, Ps.Way.tpl(Fl.Way.fun{q}, f, xs), C.Code.plain(f, Fa.Place{h, ns}, Ps.Lvs.append(xs, [Ps.Lv.first(False{})]), 1n+Ps.Held.count(xs), u)):
-  x => n => env => fs => kf => i => b => r => code.done(f, p, E, h, ns, infos, calls, trees, Ps.Lvs.append(xs, [Ps.Lv.first(False{})]), 1n+Ps.Held.count(xs), u, e, k, x, i, r, n, N.Rank.of(g, Ps.Way.tpl(Fl.Way.fun{q}, f, xs)), env, fs,
-    He.fun.here(q, l, f, xs, e, x, n, env, fs, kf, hc, g, said.at(E, x, g, Ps.Way.tpl(Fl.Way.fun{q}, f, xs), D.Fit.of{l, Ps.Held.sizes(xs)}, e, i, s), b))
+  x => n => env => fs => kf => i => b => r => fun.run(q, f, xs, l, e, g, p, E, h, ns, infos, calls, trees, u, hc, s, k, x, n, env, fs, kf, i, b, r)
+
+def exp.run(+f: Cd.Code, +xs: List<&2, Ps.Lv>, +l: Bool, +e: Bool, +g: Nt.Fn, +p: Fs.Prog, +E: D.Env, +h: Nt.Home, +ns: Nm.Trie<Fc.Info>, infos: Pr.Infos.are_true(ns, E), calls: S.Entries(E), trees: Pr.Trees(p, E), +u: Nat, +hc: Sh.Caught(xs, 0n),
+  +s: Said(E, g, Ps.Way.tpl(Fl.Way.exp{}, f, xs), D.Fit.of{l, Ps.Held.sizes(xs)}, e), +k: Known(f, E, p, h, ns, xs, Ps.Held.count(xs), u, e), +x: R.Cx, +n: Nat, +env: Fl.Val, +fs: List<&2, Fl.Frame>, +kf: List<&2, Cd.Frame>, +i: {R.Cx.env(x) == E : D.Env},
+  b: N.Begins(g, Ps.Way.tpl(Fl.Way.exp{}, f, xs), x, n, env, fs, kf), r: N.Real(x)) -> N.Runs(p, x, n, N.Rank.of(g, Ps.Way.tpl(Fl.Way.exp{}, f, xs)), Fl.State{C.Code.plain(f, Fa.Place{h, ns}, xs, Ps.Held.count(xs), u), env, fs}):
+  code.done(f, p, E, h, ns, infos, calls, trees, xs, Ps.Held.count(xs), u, e, k, x, i, r, n, N.Rank.of(g, Ps.Way.tpl(Fl.Way.exp{}, f, xs)), env, fs,
+    He.exp.here(l, f, xs, e, x, n, env, fs, kf, hc, g, said.at(E, x, g, Ps.Way.tpl(Fl.Way.exp{}, f, xs), D.Fit.of{l, Ps.Held.sizes(xs)}, e, i, s), b))
 
 # LEMMA: the block of a thunk
 def exp.right(+f: Cd.Code, +xs: List<&2, Ps.Lv>, +l: Bool, +e: Bool, +g: Nt.Fn, +p: Fs.Prog, +E: D.Env, +h: Nt.Home, +ns: Nm.Trie<Fc.Info>, infos: Pr.Infos.are_true(ns, E), calls: S.Entries(E), trees: Pr.Trees(p, E), +u: Nat, +hc: Sh.Caught(xs, 0n),
   +s: Said(E, g, Ps.Way.tpl(Fl.Way.exp{}, f, xs), D.Fit.of{l, Ps.Held.sizes(xs)}, e), +k: Known(f, E, p, h, ns, xs, Ps.Held.count(xs), u, e)) ->
   N.Block.right(p, E, g, Ps.Way.tpl(Fl.Way.exp{}, f, xs), C.Code.plain(f, Fa.Place{h, ns}, xs, Ps.Held.count(xs), u)):
-  x => n => env => fs => kf => i => b => r => code.done(f, p, E, h, ns, infos, calls, trees, xs, Ps.Held.count(xs), u, e, k, x, i, r, n, N.Rank.of(g, Ps.Way.tpl(Fl.Way.exp{}, f, xs)), env, fs,
-    He.exp.here(l, f, xs, e, x, n, env, fs, kf, hc, g, said.at(E, x, g, Ps.Way.tpl(Fl.Way.exp{}, f, xs), D.Fit.of{l, Ps.Held.sizes(xs)}, e, i, s), b))
+  x => n => env => fs => kf => i => b => r => exp.run(f, xs, l, e, g, p, E, h, ns, infos, calls, trees, u, hc, s, k, x, n, env, fs, kf, i, b, r)
+
+def run.run(+f: Cd.Code, +xs: List<&2, Ps.Lv>, +l: Bool, +e: Bool, +g: Nt.Fn, +p: Fs.Prog, +E: D.Env, +h: Nt.Home, +ns: Nm.Trie<Fc.Info>, infos: Pr.Infos.are_true(ns, E), calls: S.Entries(E), trees: Pr.Trees(p, E), +u: Nat, +hc: Sh.Caught(xs, 0n),
+  +s: Said(E, g, Ps.Way.tpl(Fl.Way.run{}, f, xs), D.Fit.of{l, Ps.Held.sizes(xs)}, e), +k: Known(f, E, p, h, ns, xs, Ps.Held.count(xs), u, e), +x: R.Cx, +n: Nat, +env: Fl.Val, +fs: List<&2, Fl.Frame>, +kf: List<&2, Cd.Frame>, +i: {R.Cx.env(x) == E : D.Env},
+  b: N.Begins(g, Ps.Way.tpl(Fl.Way.run{}, f, xs), x, n, env, fs, kf), r: N.Real(x)) -> N.Runs(p, x, n, N.Rank.of(g, Ps.Way.tpl(Fl.Way.run{}, f, xs)), Fl.State{C.Code.plain(f, Fa.Place{h, ns}, xs, Ps.Held.count(xs), u), env, fs}):
+  code.done(f, p, E, h, ns, infos, calls, trees, xs, Ps.Held.count(xs), u, e, k, x, i, r, n, N.Rank.of(g, Ps.Way.tpl(Fl.Way.run{}, f, xs)), env, fs,
+    He.run.here(l, f, xs, e, x, n, env, fs, kf, hc, g, said.at(E, x, g, Ps.Way.tpl(Fl.Way.run{}, f, xs), D.Fit.of{l, Ps.Held.sizes(xs)}, e, i, s), b))
 
 # LEMMA: the first block of the tree of a function, or of a program
 def run.right(+f: Cd.Code, +xs: List<&2, Ps.Lv>, +l: Bool, +e: Bool, +g: Nt.Fn, +p: Fs.Prog, +E: D.Env, +h: Nt.Home, +ns: Nm.Trie<Fc.Info>, infos: Pr.Infos.are_true(ns, E), calls: S.Entries(E), trees: Pr.Trees(p, E), +u: Nat, +hc: Sh.Caught(xs, 0n),
   +s: Said(E, g, Ps.Way.tpl(Fl.Way.run{}, f, xs), D.Fit.of{l, Ps.Held.sizes(xs)}, e), +k: Known(f, E, p, h, ns, xs, Ps.Held.count(xs), u, e)) ->
   N.Block.right(p, E, g, Ps.Way.tpl(Fl.Way.run{}, f, xs), C.Code.plain(f, Fa.Place{h, ns}, xs, Ps.Held.count(xs), u)):
-  x => n => env => fs => kf => i => b => r => code.done(f, p, E, h, ns, infos, calls, trees, xs, Ps.Held.count(xs), u, e, k, x, i, r, n, N.Rank.of(g, Ps.Way.tpl(Fl.Way.run{}, f, xs)), env, fs,
-    He.run.here(l, f, xs, e, x, n, env, fs, kf, hc, g, said.at(E, x, g, Ps.Way.tpl(Fl.Way.run{}, f, xs), D.Fit.of{l, Ps.Held.sizes(xs)}, e, i, s), b))
+  x => n => env => fs => kf => i => b => r => run.run(f, xs, l, e, g, p, E, h, ns, infos, calls, trees, u, hc, s, k, x, n, env, fs, kf, i, b, r)
+
+def none.run(+f: Cd.Code, +e: Bool, +g: Nt.Fn, +p: Fs.Prog, +E: D.Env, +h: Nt.Home, +ns: Nm.Trie<Fc.Info>, infos: Pr.Infos.are_true(ns, E), calls: S.Entries(E), trees: Pr.Trees(p, E), +u: Nat,
+  +s: Said(E, g, Dr.Def.entry(Nil{}, f), D.Fit.terms{}, e), +k: Known(f, E, p, h, ns, He.none.levels(), 0n, u, e), +x: R.Cx, +n: Nat, +env: Fl.Val, +fs: List<&2, Fl.Frame>, +kf: List<&2, Cd.Frame>, +i: {R.Cx.env(x) == E : D.Env},
+  b: N.Begins(g, Dr.Def.entry(Nil{}, f), x, n, env, fs, kf), r: N.Real(x)) -> N.Runs(p, x, n, N.Rank.of(g, Dr.Def.entry(Nil{}, f)), Fl.State{C.Code.plain(f, Fa.Place{h, ns}, He.none.levels(), 0n, u), env, fs}):
+  code.done(f, p, E, h, ns, infos, calls, trees, He.none.levels(), 0n, u, e, k, x, i, r, n, N.Rank.of(g, Dr.Def.entry(Nil{}, f)), env, fs,
+    He.none.here(f, e, x, n, env, fs, kf, g, said.at(E, x, g, Dr.Def.entry(Nil{}, f), D.Fit.terms{}, e, i, s), b))
 
 # LEMMA: the first block for the calls of a def that is no function
 def none.right(+f: Cd.Code, +e: Bool, +g: Nt.Fn, +p: Fs.Prog, +E: D.Env, +h: Nt.Home, +ns: Nm.Trie<Fc.Info>, infos: Pr.Infos.are_true(ns, E), calls: S.Entries(E), trees: Pr.Trees(p, E), +u: Nat,
   +s: Said(E, g, Dr.Def.entry(Nil{}, f), D.Fit.terms{}, e), +k: Known(f, E, p, h, ns, He.none.levels(), 0n, u, e)) ->
   N.Block.right(p, E, g, Dr.Def.entry(Nil{}, f), C.Code.plain(f, Fa.Place{h, ns}, He.none.levels(), 0n, u)):
-  x => n => env => fs => kf => i => b => r => code.done(f, p, E, h, ns, infos, calls, trees, He.none.levels(), 0n, u, e, k, x, i, r, n, N.Rank.of(g, Dr.Def.entry(Nil{}, f)), env, fs,
-    He.none.here(f, e, x, n, env, fs, kf, g, said.at(E, x, g, Dr.Def.entry(Nil{}, f), D.Fit.terms{}, e, i, s), b))
+  x => n => env => fs => kf => i => b => r => none.run(f, e, g, p, E, h, ns, infos, calls, trees, u, s, k, x, n, env, fs, kf, i, b, r)

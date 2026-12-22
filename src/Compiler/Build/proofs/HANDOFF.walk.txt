@@ -1,0 +1,29 @@
+WALK: the module of a book is the module of its homes
+=====================================================
+Points 1 and 2 (the walk, module.prog) are proven, with no open law below them. Point 3 (the law on the origins) is in
+work: see the end.
+
+FILES, each one uses those above it
+walk_homes.bend  Item{s, k, v}: a home that came, with its Bd.Seen. Items.table(qs) is the table hs of the walk, Items.homes(qs)
+                 its list ts; table.find: a home is in the table exactly when Items.find finds it. home.eq, home.refl.
+walk_step.bend   the invariant Inv: Items.ok (object, new, rank, named by the start or by an item before it), Wants.ok, and
+                 Covers/Closed (each named home is there, or is wanted, or has no object).
+walk_go.bend     one home, one round, all rounds, as templates for any get (Right says what get must give).
+walk_ends.bend   a pigeonhole: at most three homes for each def, so the rounds are enough.
+walk_ok.bend     walk.ok: the FACT for any get. Facts(qs, ss, obj) is what the other files use.
+walk_bare.bend   no constant of a block has a cell, and Way.fits holds: from Fl.Block.fits, and from "plain"'s Goods.
+walk_names.bend  which functions a code of Native, or of Emit, names.
+walk_put.bend    Emit writes each name (..keep: what comes after stays; ..has: the words themselves). Made by a script.
+walk_ins.bend    the same for a whole function (fun.has).
+walk_obj.bend    an object has in its tables, and so in its homes, what its functions name (funs.has, obj.homes).
+walk_sel.bend    Select names what the blocks name (obj.has).
+walk_book.bend   the walk with Book.get (book.walk), and that it links Nu.Parts.linked of its items (linked.same).
+walk_prog.bend   homes.ok: the homes are a program of the book. Bp.module.prog, the law.
+
+GOOD TO KNOW
+- Bend compares two terms as they are written; when they differ, it evaluates both to the end, at each level. So keep the
+  runtime (rs, rt) and what is known of the book (kn) variables, and fill them in at the end. To unfold a def that gives a
+  constructor, take both sides apart at the constructor: linked.eq in walk_book.bend. For a def that gives a Maybe that
+  does not work: this is why Ls.Source.linked has its own name.
+- The operands of a primitive, and the first two of pick and test, are no homes of a code (number 41): Emit does not write
+  all of them.

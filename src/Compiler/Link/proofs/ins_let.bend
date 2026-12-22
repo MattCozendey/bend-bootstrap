@@ -21,6 +21,7 @@ import ../../shared/wasm/memstep.bend as Ms
 import ../../shared/wasm/frag.bend as Fg
 import ./nums.bend as Nu
 import ./low.bend as Lo
+import ./rel.bend as Re
 import ./place.bend as Pc
 import ./short.bend as Sh
 import ./steps.bend as Ps
@@ -34,14 +35,17 @@ import ./ends.bend as En
 # The next local
 # --------------
 
-def live.shape(-fx: Ex.Wasm.Fixed, -o: Ms.Out, -n: Nu.Nums, -z: Nat, -bs: En.Labels(), -callers: Do.Frames(), -cs: Do.Asks(), -base: Pc.Values(), -ls: Pc.Values(), -t: U32, -gl: Pc.Values(), -mem: Mm.Wasm.Bytes, -h: U32, -l: U32, -ws: Sa.Wds(), -m: Sa.Wds(), -gs: Sa.Wds(), -pages: Nat, -max: Nat, -oks: List<&2, Bool>, -hp: Em.Hp, lv: Li.Live(fx, n, hp, ws, ls, t, gl, mem, m, gs, pages, max)) -> Li.Shape(hp, ws, ls, t):
-  (_, k1) = lv
-  (_, k2) = k1
-  (_, k3) = k2
-  (_, k4) = k3
-  (_, k5) = k4
-  (_, k6) = k5
-  k6
+# the word w is on the stack, and the code binds it
+def bind.at(+r: Nt.Res, +k: Nat, +fx: Ex.Wasm.Fixed, +o: Ms.Out, +n: Nu.Nums, +z: Nat, +bs: En.Labels(), +callers: Do.Frames(), +cs: Do.Asks(), +base: Pc.Values(), +ls: Pc.Values(), +t: U32, +gl: Pc.Values(), +mem: Mm.Wasm.Bytes, +h: U32, +l: U32, +ws: Sa.Wds(), +m: Sa.Wds(), +gs: Sa.Wds(), +pages: Nat, +max: Nat, +oks: List<&2, Bool>, +hp: Em.Hp, +c0: R.Cfg, +q0: Nat, +ys: Pc.Is(), +w: Nt.Wd, +hi: U32, +lo: U32, ri: Re.Is(n, w, hi, lo), +lt: {Nat.is_lt(Sa.Len(ws), U32.to_nat(t)) == True{} : Bool}, +lv: Li.Live(fx, n, hp, ws, ls, t, gl, mem, m, gs, pages, max),
+  pre: R.Goes(fx, c0, Mo.Pos(S.Env{bs, 1n, callers, cs}, n, Em.Put.set(U32.from_nat(Sa.Len(ws)), ys), Con{Fg.El.w{hi, lo}, Nil{}}, base, ls, t, h, l, Ms.St(o, gl, pages, mem, oks)), q0, Mo.Cost(Em.Put.set(U32.from_nat(Sa.Len(ws)), ys), n, z)), ih: @+ls2: Pc.Values() -> @+h2: U32 -> @+l2: U32 -> @+lv2: Li.Live(fx, n, hp, Nt.Wds.snoc(ws, w), ls2, t, gl, mem, m, gs, pages, max) -> En.Code(r, k, fx, o, n, z, bs, callers, cs, base, ls2, t, gl, mem, h2, l2, pages, oks, ys)) -> Do.Does(r, k, fx, c0, Nat.add(En.Depth(bs), q0), o, n, callers, cs):
+  +i = Sa.Len(ws)
+  +zs = {Em.Put.set(U32.from_nat(Sa.Len(ws)), ys) : Pc.Is()}
+  +ls2 = {List.set(&2, Sx.Wasm.Value, ls, Sa.Len(ws), Ps.Value(hi, lo)) : Pc.Values()}
+  +fi = {N.fits.le(32n, i, U32.to_nat(t), K.lt.weak(i, U32.to_nat(t), lt), A.fits.u32(t)) : {N.fits(32n, i) == True{} : Bool}}
+  En.go(r, k, fx, c0, Mo.Pos(S.Env{bs, 1n, callers, cs}, n, zs, Con{Fg.El.w{hi, lo}, Nil{}}, base, ls, t, h, l, Ms.St(o, gl, pages, mem, oks)), En.Depth(bs), q0, Mo.Cost(zs, n, z), o, n, callers, cs, pre, 
+    En.go(r, k, fx, Mo.Pos(S.Env{bs, 1n, callers, cs}, n, zs, Con{Fg.El.w{hi, lo}, Nil{}}, base, ls, t, h, l, Ms.St(o, gl, pages, mem, oks)), Mo.Pos(S.Env{bs, 1n, callers, cs}, n, ys, Nil{}, base, ls2, t, h, l, Ms.St(o, gl, pages, mem, oks)), En.Depth(bs), Mo.Cost(zs, n, z), Mo.Cost(ys, n, z), o, n, callers, cs, 
+      Mo.set(fx, S.Env{bs, 1n, callers, cs}, n, z, base, ls, t, h, l, Ms.St(o, gl, pages, mem, oks), i, hi, lo, ys, Nil{}, fi, Sr.ne.flip(i, U32.to_nat(t), lt)), 
+      ih(ls2, h, l, Li.bind(fx, n, hp, ws, ls, t, gl, mem, m, gs, pages, max, w, Ps.Value(hi, lo), (hi, (lo, ({==}, ri))), lt, lv))))
 
 # the code pushes the word w, and binds it
 def bind(+r: Nt.Res, +k: Nat, +fx: Ex.Wasm.Fixed, +o: Ms.Out, +n: Nu.Nums, +z: Nat, +bs: En.Labels(), +callers: Do.Frames(), +cs: Do.Asks(), +base: Pc.Values(), +ls: Pc.Values(), +t: U32, +gl: Pc.Values(), +mem: Mm.Wasm.Bytes, +h: U32, +l: U32, +ws: Sa.Wds(), +m: Sa.Wds(), +gs: Sa.Wds(), +pages: Nat, +max: Nat, +oks: List<&2, Bool>, +hp: Em.Hp, +xs: Pc.Is(), +ys: Pc.Is(), +w: Nt.Wd, g: Sr.Gets(Pc.Pl{fx, o, n, z, S.Env{bs, 1n, callers, cs}, base, ls, t, gl, pages, mem, oks}, xs, Nil{}, h, l, Em.Put.set(U32.from_nat(Sa.Len(ws)), ys), Nil{}, w), +lt: {Nat.is_lt(Sa.Len(ws), U32.to_nat(t)) == True{} : Bool}, +lv: Li.Live(fx, n, hp, ws, ls, t, gl, mem, m, gs, pages, max),
@@ -51,14 +55,7 @@ def bind(+r: Nt.Res, +k: Nat, +fx: Ex.Wasm.Fixed, +o: Ms.Out, +n: Nu.Nums, +z: N
   (ri, g3) = g2
   (+h2, g4) = g3
   (+l2, g5) = g4
-  +i = Sa.Len(ws)
-  +zs = {Em.Put.set(U32.from_nat(Sa.Len(ws)), ys) : Pc.Is()}
-  +ls2 = {List.set(&2, Sx.Wasm.Value, ls, Sa.Len(ws), Ps.Value(hi, lo)) : Pc.Values()}
-  +fi = {N.fits.le(32n, i, U32.to_nat(t), K.lt.weak(i, U32.to_nat(t), lt), A.fits.u32(t)) : {N.fits(32n, i) == True{} : Bool}}
-  En.go(r, k, fx, Mo.Pos(S.Env{bs, 1n, callers, cs}, n, xs, Nil{}, base, ls, t, h, l, Ms.St(o, gl, pages, mem, oks)), Mo.Pos(S.Env{bs, 1n, callers, cs}, n, zs, Con{Fg.El.w{hi, lo}, Nil{}}, base, ls, t, h2, l2, Ms.St(o, gl, pages, mem, oks)), En.Depth(bs), Mo.Cost(xs, n, z), Mo.Cost(zs, n, z), o, n, callers, cs, g5, 
-    En.go(r, k, fx, Mo.Pos(S.Env{bs, 1n, callers, cs}, n, zs, Con{Fg.El.w{hi, lo}, Nil{}}, base, ls, t, h2, l2, Ms.St(o, gl, pages, mem, oks)), Mo.Pos(S.Env{bs, 1n, callers, cs}, n, ys, Nil{}, base, ls2, t, h2, l2, Ms.St(o, gl, pages, mem, oks)), En.Depth(bs), Mo.Cost(zs, n, z), Mo.Cost(ys, n, z), o, n, callers, cs, 
-      Mo.set(fx, S.Env{bs, 1n, callers, cs}, n, z, base, ls, t, h2, l2, Ms.St(o, gl, pages, mem, oks), i, hi, lo, ys, Nil{}, fi, Sr.ne.flip(i, U32.to_nat(t), lt)), 
-      ih(ls2, h2, l2, Li.bind(fx, n, hp, ws, ls, t, gl, mem, m, gs, pages, max, w, Ps.Value(hi, lo), (hi, (lo, ({==}, ri))), lt, lv))))
+  bind.at(r, k, fx, o, n, z, bs, callers, cs, base, ls, t, gl, mem, h2, l2, ws, m, gs, pages, max, oks, hp, Mo.Pos(S.Env{bs, 1n, callers, cs}, n, xs, Nil{}, base, ls, t, h, l, Ms.St(o, gl, pages, mem, oks)), Mo.Cost(xs, n, z), ys, w, hi, lo, ri, lt, lv, g5, ih)
 
 # Ins.let. a: the word of its expression
 def let(a: Maybe<&2, Nt.Wd>, -x0: Maybe<&2, Nt.Wd>, +ea: {x0 == a : Maybe<&2, Nt.Wd>}, f: Nt.Wd -> Nt.Res, +k: Nat, +fx: Ex.Wasm.Fixed, +o: Ms.Out, +n: Nu.Nums, +z: Nat, +bs: En.Labels(), +callers: Do.Frames(), +cs: Do.Asks(), +base: Pc.Values(), +ls: Pc.Values(), +t: U32, +gl: Pc.Values(), +mem: Mm.Wasm.Bytes, +h: U32, +l: U32, +ws: Sa.Wds(), +m: Sa.Wds(), +gs: Sa.Wds(), +pages: Nat, +max: Nat, +oks: List<&2, Bool>, +hp: Em.Hp, +xs: Pc.Is(), +ys: Pc.Is(), gx: @+w: Nt.Wd -> @ew: {x0 == Some{w} : Maybe<&2, Nt.Wd>} -> Sr.Gets(Pc.Pl{fx, o, n, z, S.Env{bs, 1n, callers, cs}, base, ls, t, gl, pages, mem, oks}, xs, Nil{}, h, l, Em.Put.set(U32.from_nat(Sa.Len(ws)), ys), Nil{}, w), +lt: {Nat.is_lt(Sa.Len(ws), U32.to_nat(t)) == True{} : Bool}, +lv: Li.Live(fx, n, hp, ws, ls, t, gl, mem, m, gs, pages, max),

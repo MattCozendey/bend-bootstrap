@@ -48,6 +48,11 @@ def has.use(-F: Cd.Val -> Data, -v: Maybe<&2, Cd.Val>, -w: Maybe<&2, Fl.Val>, -E
     case Tuple{+y, Tuple{+u, Tuple{e, Tuple{e2, Tuple{d, t}}}}}:
       f(y)(u)(e)(e2)(d)(t)
 
+def term.use(-v: Maybe<&2, Cd.Val>, -a: Fl.Atom, -E: D.Env, -env: Fl.Val, -G: Type, h: Se.Term(v, a, E, env), f: @+y: Cd.Val -> @+e: {v == Some{y} : Maybe<&2, Cd.Val>} -> @+i: Re.At.is(a, E, env, y) -> @+t: IsTerm(y) -> G) -> G:
+  match h:
+    case Tuple{+y, Tuple{e, Tuple{i, t}}}:
+      f(y)(e)(i)(t)
+
 def fine.val(+E: D.Env, +u: Fl.Val, +y: Cd.Val, d: R.Is(D.Val.den(E, u), y), t: IsTerm(y)) -> R.True(Fl.Val.is_term(u)):
   Equal.trans(Bool, Fl.Val.is_term(u), Ks.Val.is_term(y), True{}, V.val.term(E, u, y, d), t)
 

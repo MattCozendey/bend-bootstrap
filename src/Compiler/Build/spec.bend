@@ -189,9 +189,9 @@ type Made is Data:
 def Made.own(m: Made) -> Ob.Obj:
   match m:
     case Made.book{kn}:
-      Lk.Runtime.with(Bd.Runtime.obj(), Bd.Start.funs(kn))
+      Lk.Runtime.with(Ob.Obj.of(Rt.Runtime.funs()), Bd.Start.funs(kn))
     case Made.none{}:
-      Bd.Status.runtime(Bd.Runtime.obj(), Nt.Status.memory())
+      Bd.Status.runtime(Ob.Obj.of(Rt.Runtime.funs()), Nt.Status.memory())
 
 def Def.obj(kn: Bd.Known, s: Nt.Side, d: Maybe<&2, Bk.Def>) -> Maybe<&2, Ob.Obj>:
   match d:
@@ -270,4 +270,4 @@ law every_function_has_the_right_origin:
   exs ps: List<&2, Nu.Part>
   Parts.are_made(ps, Tried.made(c, n, ds), Bd.Defs.of(ds)) &
     {Nu.Parts.are_new(ps, [Nu.Part{Nt.Home.rt{}, Made.own(Tried.made(c, n, ds))}]) == True{} : Bool} &
-    {Module.functions(Bd.Book.build(Bd.Runtime.obj(), n, ds)) == Some{Parts.functions(Made.own(Tried.made(c, n, ds)), ps)} : Maybe<&2, List<&2, Function>>}
+    {Module.functions(Bd.Book.build(Ob.Obj.of(Rt.Runtime.funs()), n, ds)) == Some{Parts.functions(Made.own(Tried.made(c, n, ds)), ps)} : Maybe<&2, List<&2, Function>>}

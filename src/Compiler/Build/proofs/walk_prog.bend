@@ -17,7 +17,9 @@ import ../../Drive/proofs/prog_whole.bend as W
 import ../../Drive/proofs/prog_bare.bend as Ba
 import ../../Select/impl.bend as Sl
 import ../../Select/proofs/spec.bend as Ss
+import ../../Select/proofs/source.bend as So
 import ../../Object/impl.bend as Ob
+import ../../Runtime/impl.bend as Rt
 import ../../Link/impl.bend as Lk
 import ../../Link/numbers.bend as Nu
 import ../../Link/spec.bend as Ls
@@ -354,3 +356,40 @@ def module.from(+rt: Ob.Obj, +n: Nat, +ds: List<&2, Bk.Def>, +w: List<&2, Word(8
   +f = {walk.facts(k, Start.homes(rt, Bd.Known.of(n, ds)), g => The.obj(n, ds, g), y => {y == Bd.Book{Bd.Defs.of(ds), Bd.Known.of(n, ds)} : Bd.Book}, qs, x) : O.Facts(qs, Start.homes(rt, Bd.Known.of(n, ds)), g => The.obj(n, ds, g))}
   (Items.old(qs, Nil{}), (homes.ok(rt, n, ds, qs, f),
     (%linked.prog(rt, n, ds, qs, k, x, facts.items(qs, Start.homes(rt, Bd.Known.of(n, ds)), g => The.obj(n, ds, g), f)) : {Lk.Linked.module(_) == Some{w} : Maybe<&2, List<&2, Word(8n)>>}; e)))
+
+# the module of a source is that of its program
+def source.module(+c: Ls.Source) -> {Lk.Linked.module(Ls.Source.linked(c)) == Ls.Source.module(c) : Maybe<&2, List<&2, Word(8n)>>}:
+  {==}
+
+def source.linked(+rs: List<&2, Nt.Fun>, +ss: List<&2, Nt.Fun>, +ps: List<&2, Nt.Part>) -> {Nu.Parts.linked(Lk.Runtime.with(Ob.Obj.of(rs), ss), Ls.Parts.objs(ps)) == Ls.Source.linked(Ls.Source{rs, ss, ps}) : Lk.Linked}:
+  Wb.linked.eq(Nu.Parts.linked(Lk.Runtime.with(Ob.Obj.of(rs), ss), Ls.Parts.objs(ps)), Ls.Source.linked(Ls.Source{rs, ss, ps}), ({==}, ({==}, ({==}, ({==}, {==})))))
+
+def prog.source(+n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>) ->
+  {Ls.Source{Rt.Runtime.funs(), Sl.Blocks.funs(Bp.Start.blocks(Bd.Known.of(n, ds))), Ss.Parts.native(Bp.Homes.parts(hs, Bd.Defs.of(ds), Bd.Known.of(n, ds)))} == Ss.Prog.source(Bp.Book.prog(n, ds, hs)) : Ls.Source}:
+  So.source.same(Ls.Source{Rt.Runtime.funs(), Sl.Blocks.funs(Bp.Start.blocks(Bd.Known.of(n, ds))), Ss.Parts.native(Bp.Homes.parts(hs, Bd.Defs.of(ds), Bd.Known.of(n, ds)))}, Ss.Prog.source(Bp.Book.prog(n, ds, hs)), ({==}, ({==}, {==})))
+
+# what the walk of the book links
+def book.same(+rt: Ob.Obj, +t: Nm.Trie<Bk.Def>, +kn: Bd.Known) ->
+  {Bd.Book.module(rt, t, kn) == Lk.Linked.module(Bd.Walk.linked(Bd.Program.walk(~Bd.Book, ~Bd.Book.get, t, Ob.Obj.homes(Lk.Runtime.with(rt, Bd.Start.funs(kn)), Nil{}), Bd.Book{t, kn}), Lk.Runtime.with(rt, Bd.Start.funs(kn)))) : Maybe<&2, List<&2, Word(8n)>>}:
+  {==}
+
+# the law, for a module of Module.from
+def from.law(+n: Nat, +ds: List<&2, Bk.Def>, +w: List<&2, Word(8n)>, h: Module.from(Ob.Obj.of(Rt.Runtime.funs()), n, ds, w)) -> Bp.Module.of(n, ds, w):
+  (+hs, (ok, e)) = h
+  +fs = Sl.Blocks.funs(Bp.Start.blocks(Bd.Known.of(n, ds)))
+  +ps = Ss.Parts.native(Bp.Homes.parts(hs, Bd.Defs.of(ds), Bd.Known.of(n, ds)))
+  (hs, (ok, (%prog.source(n, ds, hs) : {Ls.Source.module(_) == Some{w} : Maybe<&2, List<&2, Word(8n)>>};
+    (%source.module(Ls.Source{Rt.Runtime.funs(), fs, ps}) : {_ == Some{w} : Maybe<&2, List<&2, Word(8n)>>};
+      (%source.linked(Rt.Runtime.funs(), fs, ps) : {Lk.Linked.module(_) == Some{w} : Maybe<&2, List<&2, Word(8n)>>}; e)))))
+
+# a module of the book. rt: the object of the runtime, which Bend must not evaluate
+def book.from(+rt: Ob.Obj, +n: Nat, +ds: List<&2, Bk.Def>, +w: List<&2, Word(8n)>, e: {Bd.Book.module(rt, Bd.Defs.of(ds), Bd.Known.of(n, ds)) == Some{w} : Maybe<&2, List<&2, Word(8n)>>}) -> Module.from(rt, n, ds, w):
+  +kn = Bd.Known.of(n, ds)
+  +b = {Bd.Book{Bd.Defs.of(ds), kn} : Bd.Book}
+  module.from(rt, n, ds, w, Bd.Program.walk(~Bd.Book, ~Bd.Book.get, Bd.Defs.of(ds), Start.homes(rt, kn), b), Wb.book.walk(b, Start.homes(rt, kn)),
+    (%start.same(kn) : {Lk.Linked.module(Bd.Walk.linked(Bd.Program.walk(~Bd.Book, ~Bd.Book.get, Bd.Defs.of(ds), Ob.Obj.homes(Lk.Runtime.with(rt, _), Nil{}), b), Lk.Runtime.with(rt, _))) == Some{w} : Maybe<&2, List<&2, Word(8n)>>};
+      (%book.same(rt, Bd.Defs.of(ds), kn) : {_ == Some{w} : Maybe<&2, List<&2, Word(8n)>>}; e)))
+
+# LAW
+def Bp.module.prog(n, ds, w, e):
+  from.law(n, ds, w, book.from(Ob.Obj.of(Rt.Runtime.funs()), n, ds, w, e))

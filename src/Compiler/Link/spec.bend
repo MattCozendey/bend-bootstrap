@@ -40,10 +40,14 @@ def Parts.objs(ps: List<&2, Nt.Part>) -> List<&2, Nu.Part>:
     case Con{Nt.Part{h, fs}, rest}:
       Con{Nu.Part{h, Ob.Obj.of(fs)}, Parts.objs(rest)}
 
-def Source.module(c: Source) -> Maybe<&2, List<&2, Word(8n)>>:
+# the program that the linker makes of c
+def Source.linked(c: Source) -> Lk.Linked:
   match c:
     case Source{rs, ss, ps}:
-      Lk.Linked.module(Nu.Parts.linked(Lk.Runtime.with(Ob.Obj.of(rs), ss), Parts.objs(ps)))
+      Nu.Parts.linked(Lk.Runtime.with(Ob.Obj.of(rs), ss), Parts.objs(ps))
+
+def Source.module(c: Source) -> Maybe<&2, List<&2, Word(8n)>>:
+  Lk.Linked.module(Source.linked(c))
 
 # Ends
 # ----
