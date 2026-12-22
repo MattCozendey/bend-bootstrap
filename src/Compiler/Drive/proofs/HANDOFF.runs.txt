@@ -2,8 +2,8 @@ PACKAGE "runs": from right blocks to a right program
 ====================================================
 
 STATE: prog.sound, prog.complete, prog.safe and prog.words of ../../Build/program.bend are filled (run_prog.bend). They
-reach four open laws, all on the plain blocks: side.right, start.right, side.has and start.has of
-../../Flat/proofs/run_spec.bend. In Drive/proofs no law is open for them.
+reach no open law. The laws on the plain blocks (../../Flat/proofs/run_spec.bend) are filled by
+../../Flat/proofs/run_right.bend, which run_prog_block.bend imports.
 
 THE STATEMENTS
 - run.bend       when a block is right, for the optimizer's blocks and for the plain ones. Block.right(p, E, f, t, c):

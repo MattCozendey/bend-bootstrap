@@ -7,21 +7,16 @@ import ../../../Program/impl.bend as Pg
 import ../../../Compiler/Names/impl.bend as Nm
 import ../../../Compiler/Native/impl.bend as Nt
 import ../../../Compiler/Naive/impl.bend as Nv
-import ../../../Compiler/Prims/impl.bend as Pm
 import ../../../Compiler/Object/impl.bend as Ob
 import ../../../Compiler/Build/impl.bend as Bd
 import ../../../Compiler/Build/proofs/kit.bend as K
 import ../../../Compiler/Build/proofs/known.bend as Kn
 import ../impl.bend as Eg
-import ../spec.bend as Sp
-import ./sets.bend as St
-import ./moves.bend as Mv
 import ./tables.bend as Tb
 import ./prims.bend as Pr
 import ./again.bend as Ag
 import ./ops.bend as Op
 import ./tab_history.bend as Hi
-import ./tab_names.bend as Na
 import ./tab_objects.bend as Oj
 import ./tab_books.bend as Bo
 

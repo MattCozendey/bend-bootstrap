@@ -7,8 +7,6 @@ import ../../../Book/impl.bend as Bk
 import ../../../Compiler/Names/impl.bend as Nm
 import ../../../Compiler/Names/proof.bend as Np
 import ../../../Compiler/Native/impl.bend as Nt
-import ../../../Compiler/Naive/impl.bend as Nv
-import ../../../Compiler/Prims/impl.bend as Pm
 import ../../../Compiler/Drive/impl.bend as Dr
 import ../../../Compiler/Object/impl.bend as Ob
 import ../../../Compiler/Build/impl.bend as Bd
@@ -17,31 +15,12 @@ import ../impl.bend as Eg
 import ./sets.bend as St
 import ./users.bend as Us
 import ./moves.bend as Mv
-import ./entries.bend as En
 import ./diff.bend as Df
 import ./direct.bend as Di
 import ./prims.bend as Pr
 import ./again.bend as Ag
 import ./ops.bend as Op
 import ./tab_history.bend as Hi
-
-# Lists of names
-# --------------
-
-def sub.at.if(b: Bool, +j: List<&2, Word(8n)>, +rest: List<&2, List<&2, Word(8n)>>, +ks: List<&2, List<&2, Word(8n)>>, +i: List<&2, Word(8n)>, e: {Sd.Name.is_eq(j, i) == b : Bool}, u: {Bool.or(b, Eg.Names.has(rest, i)) == True{} : Bool}, +s: St.Sub(Con{j, rest}, ks), next: St.Sub(rest, ks) -> St.In(rest, i) -> St.In(ks, i)) -> St.In(ks, i):
-  match b:
-    case True{}:
-      %Np.name.eq(j, i, e) : St.In(ks, _)
-      K.p2.fst(St.In(ks, j), St.Sub(rest, ks), s)
-    case False{}:
-      next(K.p2.snd(St.In(ks, j), St.Sub(rest, ks), s), u)
-
-def sub.at(js: List<&2, List<&2, Word(8n)>>, +ks: List<&2, List<&2, Word(8n)>>, +i: List<&2, Word(8n)>, +s: St.Sub(js, ks), u: St.In(js, i)) -> St.In(ks, i):
-  match js:
-    case Nil{}:
-      K.ff(St.In(ks, i), u)
-    case Con{+j, +rest}:
-      sub.at.if(Sd.Name.is_eq(j, i), j, rest, ks, i, {==}, u, s, x => y => sub.at(rest, ks, i, x, y))
 
 # The names of an entry with a new object
 # ----------------------------------------
@@ -64,14 +43,6 @@ def new.out(+o: Bd.Out, +j: List<&2, Word(8n)>, +st: Eg.Engine, +i: List<&2, Wor
 def new.used(+o: Bd.Out, +j: List<&2, Word(8n)>, +st: Eg.Engine, +i: List<&2, Word(8n)>, h: St.In(Eg.Entry.used(Ag.Entry.at(st, j)), i)) -> St.In(Eg.Picked.names(Hi.New(o, j, st)), i):
   homes.keep(Ob.Obj.homes(Bd.Out.obj(o), Nil{}), Eg.Picked.adds(Bd.Out.names(o), Eg.Picked.of(Eg.Entry.used(Ag.Entry.at(st, j)))), i,
     St.adds.keep(Bd.Out.names(o), Eg.Picked.of(Eg.Entry.used(Ag.Entry.at(st, j))), i, St.of.here(Eg.Entry.used(Ag.Entry.at(st, j)), i, h)))
-
-# js are names of a set of the names ks, when they are names of ks
-def sub.of(js: List<&2, List<&2, Word(8n)>>, +ks: List<&2, List<&2, Word(8n)>>, +s: St.Sub(js, ks)) -> St.Sub(js, Eg.Picked.names(Eg.Picked.of(ks))):
-  match js:
-    case Nil{}:
-      Unit{}
-    case Con{+j, +rest}:
-      Tuple{St.of.here(ks, j, K.p2.fst(St.In(ks, j), St.Sub(rest, ks), s)), sub.of(rest, ks, K.p2.snd(St.In(ks, j), St.Sub(rest, ks), s))}
 
 # Names in the term
 # -----------------

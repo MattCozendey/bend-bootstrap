@@ -169,3 +169,19 @@ def small(+deep: Nat, +l: Lk.Linked, +fits: {Lk.Linked.fits(l) == True{} : Bool}
       ((%Equal.sym(Nat, B.Size(By.Uleb.nat(Nb.Slots.count(ns), x)), Nat.add(Lk.Uleb.room(L.U(Nb.Slots.count(ns))), B.Size(x)), B.uleb.size(L.U(Nb.Slots.count(ns)), x)) : {N.fits(32n, Nat.add(11n, _)) == True{} : Bool};
         head.small(L.U(Nb.Slots.count(ns)), B.Size(x), (%hz : {Nt.Nat.fits(Nat.add(32n, _)) == True{} : Bool}; K.and.r(Nt.Nat.fits(Nat.add(5n, M.Size(P.Core(Lk.Total.sum(t))))), Nt.Nat.fits(Nat.add(32n, M.Names(t))), total.rest(t, ht))))),
        (%Equal.cong(Lk.Sum, U32, s => M.Top(s), P.Core(Lk.Total.sum(t)), P.Sizes(ns, P.Total(ps), 0n), hs) : {U32.is_lt(_, 32768) == True{} : Bool}; total.top(t, ht)))))
+
+def small.of(+deep: Nat, +g: G.Reg(), +l: Lk.Linked, fits: {Lk.Linked.fits(l) == True{} : Bool}, pa: {Lk.Linked.parts(l) == W.All(deep, l) : P.Ps()}, h: W.Facts(deep, g, l)) ->
+  {N.fits(27n, List.length(&2, Nb.Slot, Nb.Linked.slots(l))) == True{} : Bool} &
+    {N.fits(32n, Nat.add(5n, Nb.Slots.size(Nb.Linked.slots(l)))) == True{} : Bool} &
+    {N.fits(32n, Nat.add(11n, List.length(&2, Word(8n), By.Uleb.nat(Nb.Slots.count(Nb.Linked.slots(l)), Nb.Slots.named(Nb.Linked.slots(l), l))))) == True{} : Bool} &
+    {U32.is_lt(Nb.Slots.top(Nb.Linked.slots(l), 0), 32768) == True{} : Bool}:
+  (_, h1) = h
+  (_, h2) = h1
+  (hs, h3) = h2
+  (hn, h4) = h3
+  (_, hz) = h4
+  small(deep, l, fits, pa, hs, hn, hz)
+
+def Nb.a_module_that_fits_is_small(rt, ps, new, fits):
+  +f = fits
+  small.of(Lk.Pages.depth(), St.Homes.of(ps), Nb.Parts.linked(rt, ps), f, linked.parts(Nb.Parts.linked(rt, ps)), facts(rt, ps, new, f))

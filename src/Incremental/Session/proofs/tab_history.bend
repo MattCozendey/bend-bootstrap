@@ -10,10 +10,8 @@ import ../../../Compiler/Names/impl.bend as Nm
 import ../../../Compiler/Names/proof.bend as Np
 import ../../../Compiler/Native/impl.bend as Nt
 import ../../../Compiler/Naive/impl.bend as Nv
-import ../../../Compiler/Drive/impl.bend as Dr
 import ../../../Compiler/Object/impl.bend as Ob
 import ../../../Compiler/Build/impl.bend as Bd
-import ../../../Compiler/Build/proofs/kit.bend as K
 import ../../impl.bend as Inc
 import ../impl.bend as Eg
 import ./sets.bend as St
@@ -21,8 +19,6 @@ import ./users.bend as Us
 import ./moves.bend as Mv
 import ./ops.bend as Op
 import ./entries.bend as En
-import ./diff.bend as Df
-import ./direct.bend as Di
 import ./again.bend as Ag
 
 # what the engine st makes for the side s of the def k
