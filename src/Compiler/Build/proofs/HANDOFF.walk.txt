@@ -1,7 +1,7 @@
 WALK: the module of a book is the module of its homes
 =====================================================
-Points 1 and 2 (the walk, module.prog) are proven, with no open law below them. Point 3 (the law on the origins) is in
-work: see the end.
+Points 1 and 2 (the walk, module.prog) are proven, with no open law below them. Point 3, the law on the origins
+(../spec.bend, every_function_has_the_right_origin), is proven but for one fact on the numbers: see the end.
 
 FILES, each one uses those above it
 walk_homes.bend  Item{s, k, v}: a home that came, with its Bd.Seen. Items.table(qs) is the table hs of the walk, Items.homes(qs)
@@ -20,6 +20,18 @@ walk_sel.bend    Select names what the blocks name (obj.has).
 walk_book.bend   the walk with Book.get (book.walk), and that it links Nu.Parts.linked of its items (linked.same).
 walk_prog.bend   homes.ok: the homes are a program of the book. Bp.module.prog, the law.
 
+The law on the origins: the bytes of a module, read back
+walk_codes.bend   the section of the codes (codes.section).
+walk_label.bend   the name of a function gives back its home (label.home).
+walk_read.bend    sections, and the section of the names (names.section).
+walk_zip.bend     codes and names together are the functions of the slots (zip.ok).
+walk_secs.bend    a module is nine sections (module.bytes), and 32 bits hold the size of each (secs.fit).
+walk_module.bend  slots.read: the module of any slots, read back, is the functions of these slots.
+walk_same.bend    homes that Link finds equal are equal; the parts of a walk are new (parts.once) and made (parts.made).
+walk_sound.bend   each function of a program has the size of its bytes (slots.sized), from Slots.known.
+walk_orig.bend    the law for any runtime (right), in the words of the law (right.law), and that the program that ends at
+                  once has a module (status.fits, from the law module.status).
+
 GOOD TO KNOW
 - Bend compares two terms as they are written; when they differ, it evaluates both to the end, at each level. So keep the
   runtime (rs, rt) and what is known of the book (kn) variables, and fill them in at the end. To unfold a def that gives a
@@ -27,3 +39,12 @@ GOOD TO KNOW
   does not work: this is why Ls.Source.linked has its own name.
 - The operands of a primitive, and the first two of pick and test, are no homes of a code (number 41): Emit does not write
   all of them.
+- A type that is written in another way is enough to make Bend evaluate all: in a statement on a program, write
+  List<&2, Word(8n)> and not a def like Bs(). In a law, exs and & are Exists and Pair, not Sigma<&2, &2, ..>.
+
+LEFT
+The fill of the law, at the end of walk_orig.bend:
+  def Sp.every_function_has_the_right_origin(n, ds):
+    right.law(Rt.Runtime.funs(), n, ds, right(Rt.Runtime.funs(), n, ds, KNOWN, status.fits()))
+KNOWN: Numbers() is the fact that each slot of the linker is a function of the program (Slots.known in walk_sound.bend).
+The engine helper proves it in Link/proofs (slots.known). With a hole for it, the fill checks.

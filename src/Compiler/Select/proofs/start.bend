@@ -14,3 +14,7 @@ import ../../Runtime/proofs/gc_spec.bend as Gc
 # LAW: they are the registers at the start of the layout of a module
 def regs.main() -> {Ls.Start.regs() == Gc.Regs.words(Gc.Start.regs(Rt.Layout.main())) : List<&2, Nt.Wd>}:
   {==}
+
+# the most pages of a memory, as the laws of Select and those of the heap have it
+def pages.most() -> {U32.to_nat(Gc.Pages.most()) == 65536n : Nat}:
+  {==}

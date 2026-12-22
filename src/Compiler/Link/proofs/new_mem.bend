@@ -56,7 +56,7 @@ def put.past(us: Sa.Wds(), +a: Nat, +i: Nat, +j: Nat, +m: Sa.Wds(), +w: Nt.Wd, +
       {==}
     case Con{+x, +rest}:
       Equal.trans(Sa.Wds(), Nt.Wds.set(Put(rest, a, 1n+i, Nt.Wds.set(m, j, w)), Nat.add(i, a), x), Nt.Wds.set(Nt.Wds.set(Put(rest, a, 1n+i, m), j, w), Nat.add(i, a), x), Nt.Wds.set(Nt.Wds.set(Put(rest, a, 1n+i, m), Nat.add(i, a), x), j, w),
-        Equal.cong(Sa.Wds(), Sa.Wds(), y => Nt.Wds.set(y, Nat.add(i, a), x), Put(rest, a, 1n+i, Nt.Wds.set(m, j, w)), Nt.Wds.set(Put(rest, a, 1n+i, m), j, w), put.past(rest, a, 1n+i, j, m, w, K.lt.trans(j, Nat.add(i, a), 1n+Nat.add(i, a), l, Sa.next(Nat.add(i, a))))),
+        Equal.cong(Sa.Wds(), Sa.Wds(), y => Nt.Wds.set(y, Nat.add(i, a), x), Put(rest, a, 1n+i, Nt.Wds.set(m, j, w)), Nt.Wds.set(Put(rest, a, 1n+i, m), j, w), put.past(rest, a, 1n+i, j, m, w, K.lt.le.lt(j, Nat.add(i, a), 1n+Nat.add(i, a), l, K.lt.weak(Nat.add(i, a), 1n+Nat.add(i, a), Sa.next(Nat.add(i, a)))))),
         set.swap(Put(rest, a, 1n+i, m), j, Nat.add(i, a), w, x, K.lt.ne(j, Nat.add(i, a), l)))
 
 def put.native(us: Sa.Wds(), +a: Nat, +i: Nat, +m: Sa.Wds()) -> {Nt.Mem.put(us, m, Nat.add(i, a)) == Put(us, a, i, m) : Sa.Wds()}:

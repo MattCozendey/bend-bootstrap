@@ -138,13 +138,93 @@ def holds.many(-w: Mo.Bytes(), +p: Mo.Bytes(), r: Maybe<List<&2, Bk.Def>>, many:
       holds.large(w, ds, big.size(p, ds, g, many))
 
 # without a module of its plain code a book is too large
-def holds.made(-w: Mo.Bytes(), -ds: List<&2, Bk.Def>, +m: Maybe<&2, List<&2, Word(8n)>>, h: &u: List<&2, Word(8n)> -> {m == Some{u} : Maybe<&2, List<&2, Word(8n)>>}, no: {m == None{} : Maybe<&2, List<&2, Word(8n)>>}) -> Mo.Holds(w, Some{ds}):
+def none.there(+m: Maybe<&2, List<&2, Word(8n)>>, no: {m == None{} : Maybe<&2, List<&2, Word(8n)>>}, h: &u: List<&2, Word(8n)> -> {m == Some{u} : Maybe<&2, List<&2, Word(8n)>>}) -> Empty:
   (u, e) = h
-  some.none(u, m, e, no, Mo.Holds(w, Some{ds}))
+  some.none(u, m, e, no, Empty)
 
-def holds.quick(-w: Mo.Bytes(), +ds: List<&2, Bk.Def>, no: {Bd.Book.module(Ob.Obj.of(Rt.Runtime.funs()), Bd.Defs.of(ds), Bd.Known.of(0n, ds)) == None{} : Maybe<&2, List<&2, Word(8n)>>}, t: Li.Le(Pg.Form.size.defs(ds), U32.to_nat(66846720)) | Li.Le(1n+U32.to_nat(66846720), Pg.Form.size.defs(ds))) -> Mo.Holds(w, Some{ds}):
+def quick.size(+ds: List<&2, Bk.Def>, no: {Bd.Book.module(Ob.Obj.of(Rt.Runtime.funs()), Bd.Defs.of(ds), Bd.Known.of(0n, ds)) == None{} : Maybe<&2, List<&2, Word(8n)>>}, few: {Nat.is_le(Pg.Form.size.defs(ds), U32.to_nat(66846720)) == True{} : Bool}) -> Empty:
+  none.there(Bd.Book.module(Ob.Obj.of(Rt.Runtime.funs()), Bd.Defs.of(ds), Bd.Known.of(0n, ds)), no, Pr.module.plain(ds, few))
+
+def quick.of(-X: Type, +s: Nat, +a: Nat, t: Li.Le(s, a) | Li.Le(1n+a, s), few: @h: {Nat.is_le(s, a) == True{} : Bool} -> Empty, large: @+h: Li.Le(1n+a, s) -> X) -> X:
   match t:
-    case Inl{few}:
-      holds.made(w, ds, Bd.Book.module(Ob.Obj.of(Rt.Runtime.funs()), Bd.Defs.of(ds), Bd.Known.of(0n, ds)), Pr.module.plain(ds, few), no)
-    case Inr{+size}:
-      holds.large(w, ds, size)
+    case Inl{h}:
+      Empty.absurd(X, few(h))
+    case Inr{+h}:
+      large(h)
+
+def holds.quick(-w: Mo.Bytes(), +ds: List<&2, Bk.Def>, no: {Bd.Book.module(Ob.Obj.of(Rt.Runtime.funs()), Bd.Defs.of(ds), Bd.Known.of(0n, ds)) == None{} : Maybe<&2, List<&2, Word(8n)>>}) -> Mo.Holds(w, Some{ds}):
+  quick.of(Mo.Holds(w, Some{ds}), Pg.Form.size.defs(ds), U32.to_nat(66846720), Ar.total(Pg.Form.size.defs(ds), U32.to_nat(66846720)), quick.size(ds, no), h => holds.large(w, ds, h))
+
+# No other failure, enough memory, in the subset
+# ----------------------------------------------
+
+def fine.none(-w: Mo.Bytes()) -> Mo.Fine(w, None{}):
+  +i => +rs => +ns => +tr => +m => h => gives.none(Sigma<Nat, f => @+gs: List<&2, Bool> -> @+a: Bool -> @+cs: List<&2, Nat> -> @+x: List<&2, Bool> -> Mo.Outcomes(Wa.Wasm.run_session(f, w, i, rs, Wa.Wasm.Engine{m, gs, a, cs, x}), tr)>, ns, i, rs, tr, h)
+
+def fine.of(+n: Nat, +p: Mo.Bytes(), few: Bool, r: Maybe<List<&2, Bk.Def>>, e: {Bd.Bytes.are_few(p, 0) == few : Bool}, g: {Bk.Book.read(p) == r : Maybe<List<&2, Bk.Def>>}) -> Mo.Fine(Bd.Bytes.build.of(Bd.Own{}, few, n, r), r):
+  match few r:
+    case False{} r0:
+      Bu.case.big(w => Mo.Fine(w, r0), n, r0, Mo.status.fine(Bd.Status.module(Ob.Obj.of(Rt.Runtime.funs()), Ss.Status.word(False{})), Pr.module.status(False{}), r0))
+    case True{} None{}:
+      Bu.case.none(w => Mo.Fine(w, None{}), n, fine.none(Bd.Status.module(Ob.Obj.of(Rt.Runtime.funs()), Ss.Status.word(True{}))))
+    case True{} Some{+ds}:
+      +s = small(p, ds, g, e)
+      Bu.case.book(w => Mo.Fine(w, Some{ds}), n, ds, m => hs => h => w => made => Mo.fine.prog(m, ds, hs, h, ok(m, ds, hs, h, s), w, made),
+        no => Mo.status.fine(Bd.Status.module(Ob.Obj.of(Rt.Runtime.funs()), Ss.Status.word(False{})), Pr.module.status(False{}), Some{ds}))
+
+def holds.of(+n: Nat, +p: Mo.Bytes(), few: Bool, r: Maybe<List<&2, Bk.Def>>, e: {Bd.Bytes.are_few(p, 0) == few : Bool}, g: {Bk.Book.read(p) == r : Maybe<List<&2, Bk.Def>>}) -> Mo.Holds(Bd.Bytes.build.of(Bd.Own{}, few, n, r), r):
+  match few r:
+    case False{} r0:
+      holds.many(Bd.Bytes.build.of(Bd.Own{}, False{}, n, r0), p, r0, e, g)
+    case True{} None{}:
+      holds.none(Bd.Bytes.build.of(Bd.Own{}, True{}, n, None{}))
+    case True{} Some{+ds}:
+      +s = small(p, ds, g, e)
+      Bu.case.book(w => Mo.Holds(w, Some{ds}), n, ds, m => hs => h => w => made => Mo.holds.prog(m, ds, hs, h, ok(m, ds, hs, h, s), w, made),
+        no => holds.quick(Bd.Status.module(Ob.Obj.of(Rt.Runtime.funs()), Ss.Status.word(False{})), ds, no))
+
+# the program is a variable here: Bend would run the optimizer to compare two forms of it
+def inside.prog(+p: Fs.Prog, +ok: {Fs.Prog.is_ok(p) == True{} : Bool}, +w: Mo.Bytes(), +made: {Ls.Source.module(Ss.Prog.source(p)) == Some{w} : Maybe<&2, List<&2, Word(8n)>>}) -> Mo.Inside(w):
+  Mo.inside.of(Ss.Prog.source(p), w, made, Mo.valid(p, ok))
+
+def inside.of(+n: Nat, +p: Mo.Bytes(), few: Bool, r: Maybe<List<&2, Bk.Def>>, e: {Bd.Bytes.are_few(p, 0) == few : Bool}, g: {Bk.Book.read(p) == r : Maybe<List<&2, Bk.Def>>}) -> Mo.Inside(Bd.Bytes.build.of(Bd.Own{}, few, n, r)):
+  match few r:
+    case False{} r0:
+      Bu.case.big(w => Mo.Inside(w), n, r0, Mo.status.inside(False{}, Bd.Status.module(Ob.Obj.of(Rt.Runtime.funs()), Ss.Status.word(False{})), Pr.module.status(False{})))
+    case True{} None{}:
+      Bu.case.none(w => Mo.Inside(w), n, Mo.status.inside(True{}, Bd.Status.module(Ob.Obj.of(Rt.Runtime.funs()), Ss.Status.word(True{})), Pr.module.status(True{})))
+    case True{} Some{+ds}:
+      +s = small(p, ds, g, e)
+      Bu.case.book(w => Mo.Inside(w), n, ds, m => hs => h => w => made => inside.prog(Pr.Book.prog(m, ds, hs), ok(m, ds, hs, h, s), w, made),
+        no => Mo.status.inside(False{}, Bd.Status.module(Ob.Obj.of(Rt.Runtime.funs()), Ss.Status.word(False{})), Pr.module.status(False{})))
+
+# The laws
+# --------
+
+def right(+n: Nat, +p: Mo.Bytes()) -> Mo.Right(Bd.Bytes.build(n, p), Bk.Book.read(p)):
+  %Bu.form.build(n, p) : Mo.Right(_, Bk.Book.read(p))
+  right.of(n, p, Bd.Bytes.are_few(p, 0), Bk.Book.read(p), {==}, {==})
+
+def fine(+n: Nat, +p: Mo.Bytes()) -> Mo.Fine(Bd.Bytes.build(n, p), Bk.Book.read(p)):
+  %Bu.form.build(n, p) : Mo.Fine(_, Bk.Book.read(p))
+  fine.of(n, p, Bd.Bytes.are_few(p, 0), Bk.Book.read(p), {==}, {==})
+
+def holds(+n: Nat, +p: Mo.Bytes()) -> Mo.Holds(Bd.Bytes.build(n, p), Bk.Book.read(p)):
+  %Bu.form.build(n, p) : Mo.Holds(_, Bk.Book.read(p))
+  holds.of(n, p, Bd.Bytes.are_few(p, 0), Bk.Book.read(p), {==}, {==})
+
+def inside(+n: Nat, +p: Mo.Bytes()) -> Mo.Inside(Bd.Bytes.build(n, p)):
+  %Bu.form.build(n, p) : Mo.Inside(_)
+  inside.of(n, p, Bd.Bytes.are_few(p, 0), Bk.Book.read(p), {==}, {==})
+
+def no_wrong_trace(+n: Nat) -> Sp.Session.NoWrongTrace(p => Bd.Bytes.build(n, p)):
+  +f => +p => +i => +rs => +eng => +tr => h => right(n, p, f, i, rs, eng, tr, h)
+
+def no_other_failure(+n: Nat) -> Sp.Session.NoOtherFailure(p => Bd.Bytes.build(n, p)):
+  +p => +i => +rs => +ns => +tr => +m => h => fine(n, p, i, rs, ns, tr, m, h)
+
+def enough_memory(+n: Nat) -> Sp.Session.EnoughMemory(p => Bd.Bytes.build(n, p)):
+  +p => +i => +rs => +ns => +tr => +m => h => big => holds(n, p, i, rs, ns, tr, m, h, big)
+
+def in_subset(+n: Nat) -> Sp.Session.InSubset(p => Bd.Bytes.build(n, p)):
+  +f => +p => +i => +rs => +eng => inside(n, p, f, i, rs, eng)
