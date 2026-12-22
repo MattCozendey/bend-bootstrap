@@ -111,6 +111,15 @@ def Kind.u32() -> U32:
 def Kind.word(n: Nat) -> U32:
   U32.add(18, U32.from_nat(n))
 
+def Num.kind(t: Nt.Num) -> U32:
+  match t:
+    case Nt.Num.nat{}:
+      Kind.nat()
+    case Nt.Num.u32{}:
+      Kind.u32()
+    case Nt.Num.word{n}:
+      Kind.word(n)
+
 # the kind of the first label
 def Kind.label() -> U32:
   64
@@ -405,8 +414,17 @@ def Field.put(s: Nt.Special, +i: Nat, +t: U32, ps: List<&2, Piece>) -> List<&2, 
 # A test leaves an i32. Its code comes after that of the word x (Test.mid) and
 # after that of the word y (Test.fin).
 
+def Rel.is_two(r: Nt.Rel) -> Bool:
+  match r:
+    case Nt.Rel.bit{}:
+      False{}
+    case _:
+      True{}
+
 def Test.is_two(o: Nt.Test) -> Bool:
   match o:
+    case Nt.Test.rel{r}:
+      Rel.is_two(r)
     case Nt.Test.eq{}:
       True{}
     case Nt.Test.lt{}:
@@ -429,8 +447,21 @@ def Test.mid(o: Nt.Test, t: U32, ps: List<&2, Piece>) -> List<&2, Piece>:
     case _:
       ps
 
+def Rel.fin(r: Nt.Rel, ps: List<&2, Piece>) -> List<&2, Piece>:
+  match r:
+    case Nt.Rel.eq{}:
+      Put.eq(ps)
+    case Nt.Rel.lt{}:
+      Put.lt(ps)
+    case Nt.Rel.bit{}:
+      Is.set(0, ps)
+
 def Test.fin(o: Nt.Test, t: U32, ps: List<&2, Piece>) -> List<&2, Piece>:
   match o:
+    case Nt.Test.rel{r}:
+      Rel.fin(r, ps)
+    case Nt.Test.num{u}:
+      Is.kind(Num.kind(u), ps)
     case Nt.Test.eq{}:
       Put.eq(ps)
     case Nt.Test.lt{}:
@@ -469,16 +500,149 @@ def Test.fin(o: Nt.Test, t: U32, ps: List<&2, Piece>) -> List<&2, Piece>:
       I64(Hi(Kind.nat(), Flag.data()), 0, Put.sub(I64(0, 4294967295, Put.lt(ps))))
     case Nt.Test.bits{}:
       Is.kinds(Kind.word(0n), 32, Put.both(ps))
-    case Nt.Test.full{}:
-      Is.kind(Kind.word(32n), ps)
-    case Nt.Test.byte{}:
-      Is.kind(Kind.word(8n), ps)
     case Nt.Test.ptr{}:
       Is.set(37, ps)
     case Nt.Test.data{}:
       Is.set(36, ps)
     case Nt.Test.fwd{}:
       Is.kind(Kind.fwd(), ps)
+
+# Arithmetic
+# ----------
+#
+# In two parts, like a test: the words are numbers of the right kinds. The
+# result of an operation of 32 bits is on the stack as an i32 when Low.u32
+# comes.
+
+# the word of a U32, from its bits; the same for a Nat, from its low half
+def Low.u32(ps: List<&2, Piece>) -> List<&2, Piece>:
+  Put.extend(I64(Hi(Kind.u32(), Flag.data()), 0, Put.or(ps)))
+
+def High.nat(ps: List<&2, Piece>) -> List<&2, Piece>:
+  I64(Hi(Kind.nat(), Flag.data()), 0, Put.or(ps))
+
+# the word of another kind of number with the same bits: d kinds up or down
+def Kind.up(d: U32, ps: List<&2, Piece>) -> List<&2, Piece>:
+  I64(Hi(d, 0), 0, Put.add(ps))
+
+def Kind.down(d: U32, ps: List<&2, Piece>) -> List<&2, Piece>:
+  I64(Hi(d, 0), 0, Put.sub(ps))
+
+# x, y, i: x when the i32 i is not 0, else y
+def Put.select(ps: List<&2, Piece>) -> List<&2, Piece>:
+  B(27, ps)
+
+def Prim.is_two(p: Nt.Prim) -> Bool:
+  match p:
+    case Nt.Prim.nat_add{}:
+      True{}
+    case Nt.Prim.nat_sub{}:
+      True{}
+    case Nt.Prim.nat_mul{}:
+      True{}
+    case Nt.Prim.u32_add{}:
+      True{}
+    case Nt.Prim.u32_sub{}:
+      True{}
+    case Nt.Prim.u32_mul{}:
+      True{}
+    case Nt.Prim.u32_and{}:
+      True{}
+    case Nt.Prim.u32_or{}:
+      True{}
+    case Nt.Prim.u32_xor{}:
+      True{}
+    case Nt.Prim.u32_shln{}:
+      True{}
+    case Nt.Prim.u32_shrn{}:
+      True{}
+    case _:
+      False{}
+
+def Prim.mid(p: Nt.Prim, ps: List<&2, Piece>) -> List<&2, Piece>:
+  match p:
+    case Nt.Prim.nat_mul{}:
+      Put.low(ps)
+    case Nt.Prim.u32_add{}:
+      Put.wrap(ps)
+    case Nt.Prim.u32_sub{}:
+      Put.wrap(ps)
+    case Nt.Prim.u32_mul{}:
+      Put.wrap(ps)
+    case Nt.Prim.u32_shln{}:
+      Put.low(ps)
+    case Nt.Prim.u32_shrn{}:
+      Put.low(ps)
+    case _:
+      ps
+
+# the sum of a word of a Nat and a number below 2^32: none when it is too big
+def Sum.nat(+t: U32, ps: List<&2, Piece>) -> List<&2, Piece>:
+  Put.add(Put.tee(t, B(66, B(127, Put.get(t, Put.shr(32, I64(0, Hi(Kind.nat(), Flag.data()), Put.eq(Put.select(ps)))))))))
+
+# the number x shifted by the Nat y with the instruction b, which looks at 6
+# bits of y: 0 when y is 64 or more
+def Shift.put(b: U32, +t: U32, ps: List<&2, Piece>) -> List<&2, Piece>:
+  Put.tee(t, B(b, I64(0, 0, Put.get(t, Put.low(I64(0, 64, Put.lt(Put.select(Put.wrap(Low.u32(ps))))))))))
+
+def Prim.fin(p: Nt.Prim, +t: U32, ps: List<&2, Piece>) -> List<&2, Piece>:
+  match p:
+    case Nt.Prim.nat_add{}:
+      Put.low(Sum.nat(t, ps))
+    case Nt.Prim.nat_double{}:
+      Put.tee(t, Put.get(t, Put.low(Sum.nat(t, ps))))
+    case Nt.Prim.nat_pred{}:
+      I64(0, 1, Put.sub(ps))
+    case Nt.Prim.nat_sub{}:
+      Put.sub(Put.tee(t, I64(0, 0, Put.get(t, I64(0, 0, B(89, Put.select(High.nat(ps))))))))
+    case Nt.Prim.nat_mul{}:
+      Put.low(B(126, Put.tee(t, High.nat(B(66, B(127, Put.get(t, Put.shr(32, B(80, Put.select(ps))))))))))
+    case Nt.Prim.u32_add{}:
+      Put.wrap(B(106, Low.u32(ps)))
+    case Nt.Prim.u32_sub{}:
+      Put.wrap(B(107, Low.u32(ps)))
+    case Nt.Prim.u32_mul{}:
+      Put.wrap(B(108, Low.u32(ps)))
+    case Nt.Prim.u32_and{}:
+      Put.and(ps)
+    case Nt.Prim.u32_or{}:
+      Put.or(ps)
+    case Nt.Prim.u32_xor{}:
+      B(133, I64(Hi(Kind.u32(), Flag.data()), 0, Put.or(ps)))
+    case Nt.Prim.u32_not{}:
+      I64(0, 4294967295, B(133, ps))
+    case Nt.Prim.u32_inc{}:
+      Bytes([167, 65, 1, 106], Low.u32(ps))
+    case Nt.Prim.u32_shl{}:
+      Bytes([167, 65, 1, 116], Low.u32(ps))
+    case Nt.Prim.u32_shr{}:
+      Bytes([167, 65, 1, 118], Low.u32(ps))
+    case Nt.Prim.u32_shln{}:
+      Shift.put(134, t, ps)
+    case Nt.Prim.u32_shrn{}:
+      Shift.put(136, t, ps)
+    case Nt.Prim.u32_to_nat{}:
+      Kind.down(1, ps)
+    case Nt.Prim.u32_from_nat{}:
+      Kind.up(1, ps)
+    case Nt.Prim.u32_byte{}:
+      I64(0, 255, Put.and(I64(Hi(Kind.word(8n), Flag.data()), 0, Put.or(ps))))
+    case Nt.Prim.byte_u32{}:
+      Kind.down(9, ps)
+    case Nt.Prim.word_nat{n}:
+      Kind.down(U32.add(2, U32.from_nat(n)), ps)
+    case Nt.Prim.u32_word{}:
+      Kind.up(33, ps)
+    case Nt.Prim.word_tail{+n}:
+      Put.low(Put.shr(1, I64(Hi(Kind.word(n), Flag.data()), 0, Put.or(ps))))
+
+# the U32 on the stack shifted by the constant n < 32 with the instruction b
+def Shift.by(ok: Bool, b: U32, n: U32, ps: List<&2, Piece>) -> List<&2, Piece>:
+  match ok:
+    case True{}:
+      Bytes([167, 65, n, b], Low.u32(ps))
+    case False{}:
+      I64(0, 0, Put.and(Put.wrap(Low.u32(ps))))
 
 # Operations
 # ----------
@@ -487,6 +651,8 @@ def Test.fin(o: Nt.Test, t: U32, ps: List<&2, Piece>) -> List<&2, Piece>:
 
 def Op.is_two(o: Nt.Op) -> Bool:
   match o:
+    case Nt.Op.prim{p}:
+      Prim.is_two(p)
     case Nt.Op.cons{}:
       True{}
     case Nt.Op.snoc{}:
@@ -520,6 +686,8 @@ def Put.bit(ps: List<&2, Piece>) -> List<&2, Piece>:
 
 def Op.mid(o: Nt.Op, ps: List<&2, Piece>) -> List<&2, Piece>:
   match o:
+    case Nt.Op.prim{p}:
+      Prim.mid(p, ps)
     case Nt.Op.cons{}:
       Put.bit(ps)
     case Nt.Op.snoc{}:
@@ -535,6 +703,8 @@ def Op.mid(o: Nt.Op, ps: List<&2, Piece>) -> List<&2, Piece>:
 
 def Op.fin(o: Nt.Op, +t: U32, ps: List<&2, Piece>) -> List<&2, Piece>:
   match o:
+    case Nt.Op.prim{p}:
+      Prim.fin(p, t, ps)
     case Nt.Op.q1{}:
       I64(63, 4294967295, Put.and(I64(Hi(Kind.pair(Bk.Quan.Q1{}), 0), 0, Put.or(ps))))
     case Nt.Op.succ{}:
@@ -650,6 +820,10 @@ def Exp.put(e: Nt.Exp, +at: At, ps: List<&2, Piece>) -> List<&2, Piece>:
       Exp.put(x, at, I64(0, Eight(n), Put.add(ps)))
     case Nt.Exp.op{Nt.Op.minus{}, x, Nt.Exp.imm{Nt.Wd.num{n}}}:
       Exp.put(x, at, I64(0, Eight(n), Put.sub(ps)))
+    case Nt.Exp.op{Nt.Op.prim{Nt.Prim.u32_shln{}}, x, Nt.Exp.imm{Nt.Wd.nat{+n}}}:
+      Exp.put(x, at, Shift.by(Nat.is_lt(n, 32n), 116, U32.from_nat(n), ps))
+    case Nt.Exp.op{Nt.Op.prim{Nt.Prim.u32_shrn{}}, x, Nt.Exp.imm{Nt.Wd.nat{+n}}}:
+      Exp.put(x, at, Shift.by(Nat.is_lt(n, 32n), 118, U32.from_nat(n), ps))
     case Nt.Exp.op{+o, x, y}:
       Exp.put(x, at, Op.mid(o, Second.put(Op.is_two(o), qs => Exp.put(y, at, qs), Op.fin(o, At.tmp(at), ps))))
     case Nt.Exp.if{+o, x, y, a, b}:

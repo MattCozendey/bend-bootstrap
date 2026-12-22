@@ -13,6 +13,62 @@ import ../../Program/impl.bend as Pg
 # a loop is a function that ends with a call of itself. Each value that a code
 # binds is a new local, the next one.
 
+# Numbers
+# -------
+#
+# A Nat, a U32 and a Word are data in Bend: chains of constructors. A word holds
+# them as numbers, and an operation on them does what the function of Base with
+# its name does.
+
+# a kind of number
+type Num is Data:
+  Num.nat{}
+  Num.u32{}
+  Num.word{n: Nat}
+
+type Number is Data:
+  Number.nat{n: Nat}
+  Number.u32{x: U32}
+  Number.word{n: Nat, w: Word(n)}
+
+# an operation on one number or two
+type Prim is Data:
+  Prim.nat_add{}
+  Prim.nat_sub{}
+  Prim.nat_mul{}
+  Prim.nat_double{}
+  # the Nat before one that is not 0
+  Prim.nat_pred{}
+  Prim.u32_add{}
+  Prim.u32_sub{}
+  Prim.u32_mul{}
+  Prim.u32_and{}
+  Prim.u32_or{}
+  Prim.u32_xor{}
+  Prim.u32_not{}
+  Prim.u32_inc{}
+  Prim.u32_shl{}
+  Prim.u32_shr{}
+  # of a U32 and a Nat
+  Prim.u32_shln{}
+  Prim.u32_shrn{}
+  Prim.u32_to_nat{}
+  Prim.u32_from_nat{}
+  # the low 8 bits of a U32; the U32 of 8 bits
+  Prim.u32_byte{}
+  Prim.byte_u32{}
+  # the Nat of n bits; the bits of a U32; the bits of 1 + n after the first
+  Prim.word_nat{n: Nat}
+  Prim.u32_word{}
+  Prim.word_tail{n: Nat}
+
+# what a test asks of two numbers of one kind; or of the first bit of the first
+# number, which is a Word
+type Rel is Data:
+  Rel.eq{}
+  Rel.lt{}
+  Rel.bit{}
+
 # Words
 # -----
 
@@ -140,11 +196,12 @@ type Test is Data:
   Test.nil{}
   Test.none{}
   # x is a Nat and not the largest one; x is a Bool and y a Word that has room
-  # for it; x is a Word of 32 bits; of 8 bits
+  # for it
   Test.small{}
   Test.bits{}
-  Test.full{}
-  Test.byte{}
+  # x is a number of the kind t; x and y are numbers that are so
+  Test.num{t: Num}
+  Test.rel{r: Rel}
   # x is a pointer; Data; the mark of a cell that moved
   Test.ptr{}
   Test.data{}
@@ -168,6 +225,8 @@ type Op is Data:
   # Data
   Op.odd{}
   Op.data{}
+  # the number that p gives, or none when it is a Nat that no word holds
+  Op.prim{p: Prim}
   # the pointer x with the address y; the address of a pointer or a mark
   Op.move{}
   Op.adr{}
@@ -277,6 +336,16 @@ def Name.succ() -> List<&2, Word(8n)>:
 
 def Name.u32() -> List<&2, Word(8n)>:
   [Sd.Byte.from_u32(85), Sd.Byte.from_u32(51), Sd.Byte.from_u32(50)]
+
+# LT, EQ and GT
+def Name.lt() -> List<&2, Word(8n)>:
+  [Sd.Byte.from_u32(76), Sd.Byte.from_u32(84)]
+
+def Name.eq() -> List<&2, Word(8n)>:
+  [Sd.Byte.from_u32(69), Sd.Byte.from_u32(81)]
+
+def Name.gt() -> List<&2, Word(8n)>:
+  [Sd.Byte.from_u32(71), Sd.Byte.from_u32(84)]
 
 def Name.bool(b: Bool) -> List<&2, Word(8n)>:
   match b:
@@ -495,6 +564,198 @@ def Test.is_ok(o: Test, s: Sort) -> Bool:
     case _ _:
       False{}
 
+def Num.of(x: Number) -> Num:
+  match x:
+    case Number.nat{_}:
+      Num.nat{}
+    case Number.u32{_}:
+      Num.u32{}
+    case Number.word{n, _}:
+      Num.word{n}
+
+# the kind of the number that p gives
+def Prim.num(p: Prim) -> Num:
+  match p:
+    case Prim.nat_add{}:
+      Num.nat{}
+    case Prim.nat_sub{}:
+      Num.nat{}
+    case Prim.nat_mul{}:
+      Num.nat{}
+    case Prim.nat_double{}:
+      Num.nat{}
+    case Prim.nat_pred{}:
+      Num.nat{}
+    case Prim.u32_to_nat{}:
+      Num.nat{}
+    case Prim.word_nat{_}:
+      Num.nat{}
+    case Prim.u32_byte{}:
+      Num.word{8n}
+    case Prim.u32_word{}:
+      Num.word{32n}
+    case Prim.word_tail{n}:
+      Num.word{n}
+    case _:
+      Num.u32{}
+
+def Num.is_eq(t: Num, u: Num) -> Bool:
+  match t u:
+    case Num.nat{} Num.nat{}:
+      True{}
+    case Num.u32{} Num.u32{}:
+      True{}
+    case Num.word{n} Num.word{m}:
+      Nat.is_eq(n, m)
+    case _ _:
+      False{}
+
+def Prim.run(p: Prim, x: Number, y: Number) -> Maybe<&2, Number>:
+  match p x y:
+    case Prim.nat_add{} Number.nat{a} Number.nat{b}:
+      Some{Number.nat{Nat.add(a, b)}}
+    case Prim.nat_sub{} Number.nat{a} Number.nat{b}:
+      Some{Number.nat{Nat.sub(a, b)}}
+    case Prim.nat_mul{} Number.nat{a} Number.nat{b}:
+      Some{Number.nat{Nat.mul(a, b)}}
+    case Prim.nat_double{} Number.nat{a} _:
+      Some{Number.nat{Nat.double(a)}}
+    case Prim.nat_pred{} Number.nat{1n+a} _:
+      Some{Number.nat{a}}
+    case Prim.u32_add{} Number.u32{a} Number.u32{b}:
+      Some{Number.u32{U32.add(a, b)}}
+    case Prim.u32_sub{} Number.u32{a} Number.u32{b}:
+      Some{Number.u32{U32.sub(a, b)}}
+    case Prim.u32_mul{} Number.u32{a} Number.u32{b}:
+      Some{Number.u32{U32.mul(a, b)}}
+    case Prim.u32_and{} Number.u32{a} Number.u32{b}:
+      Some{Number.u32{U32.and(a, b)}}
+    case Prim.u32_or{} Number.u32{a} Number.u32{b}:
+      Some{Number.u32{U32.or(a, b)}}
+    case Prim.u32_xor{} Number.u32{a} Number.u32{b}:
+      Some{Number.u32{U32.xor(a, b)}}
+    case Prim.u32_not{} Number.u32{a} _:
+      Some{Number.u32{U32.not(a)}}
+    case Prim.u32_inc{} Number.u32{a} _:
+      Some{Number.u32{U32.inc(a)}}
+    case Prim.u32_shl{} Number.u32{a} _:
+      Some{Number.u32{U32.shl(a)}}
+    case Prim.u32_shr{} Number.u32{a} _:
+      Some{Number.u32{U32.shr(a)}}
+    case Prim.u32_shln{} Number.u32{a} Number.nat{n}:
+      Some{Number.u32{U32.shln(a, n)}}
+    case Prim.u32_shrn{} Number.u32{a} Number.nat{n}:
+      Some{Number.u32{U32.shrn(a, n)}}
+    case Prim.u32_to_nat{} Number.u32{a} _:
+      Some{Number.nat{U32.to_nat(a)}}
+    case Prim.u32_from_nat{} Number.nat{a} _:
+      Some{Number.u32{U32.from_nat(a)}}
+    case Prim.u32_byte{} Number.u32{a} _:
+      Some{Number.word{8n, Sd.Byte.from_u32(a)}}
+    case Prim.byte_u32{} Number.word{8n, w} _:
+      Some{Number.u32{Sd.Byte.to_u32(w)}}
+    case Prim.word_nat{_} Number.word{n, w} _:
+      Some{Number.nat{Word.to_nat(n, w)}}
+    case Prim.u32_word{} Number.u32{U32{w}} _:
+      Some{Number.word{32n, w}}
+    case Prim.word_tail{_} Number.word{1n+n, WCon{_, w}} _:
+      Some{Number.word{n, w}}
+    case _ _ _:
+      None{}
+
+# whether the numbers a and b, which stand for x and y, are so
+def Rel.nat(r: Rel, a: Nat, b: Nat) -> Maybe<&2, Bool>:
+  match r:
+    case Rel.eq{}:
+      Some{Nat.is_eq(a, b)}
+    case Rel.lt{}:
+      Some{Nat.is_lt(a, b)}
+    case Rel.bit{}:
+      None{}
+
+def Rel.u32(r: Rel, a: U32, b: U32) -> Maybe<&2, Bool>:
+  match r:
+    case Rel.eq{}:
+      Some{U32.is_eq(a, b)}
+    case Rel.lt{}:
+      Some{U32.is_lt(a, b)}
+    case Rel.bit{}:
+      None{}
+
+def Rel.word(same: Bool, r: Rel, a: Nat, b: Nat) -> Maybe<&2, Bool>:
+  match same:
+    case True{}:
+      Rel.nat(r, a, b)
+    case False{}:
+      None{}
+
+def Rel.run(r: Rel, x: Number, y: Number) -> Maybe<&2, Bool>:
+  match r x y:
+    case Rel.bit{} Number.word{1n+_, WCon{b, _}} _:
+      Some{b}
+    case r0 Number.nat{a} Number.nat{b}:
+      Rel.nat(r0, a, b)
+    case r0 Number.u32{a} Number.u32{b}:
+      Rel.u32(r0, a, b)
+    case r0 Number.word{+n, w} Number.word{+m, v}:
+      Rel.word(Nat.is_eq(n, m), r0, Word.to_nat(n, w), Word.to_nat(m, v))
+    case _ _ _:
+      None{}
+
+# the number that a word is, when it is one
+def Wd.number(w: Wd) -> Maybe<&2, Number>:
+  match w:
+    case Wd.nat{n}:
+      Some{Number.nat{n}}
+    case Wd.u32{x}:
+      Some{Number.u32{U32{x}}}
+    case Wd.word{n, x}:
+      Some{Number.word{n, x}}
+    case _:
+      None{}
+
+def Wd.nat.if(ok: Bool, n: Nat) -> Wd:
+  match ok:
+    case True{}:
+      Wd.nat{n}
+    case False{}:
+      Wd.none{}
+
+# the word of a number, or none when there is no such word
+def Number.wd(x: Number) -> Wd:
+  match x:
+    case Number.nat{+n}:
+      Wd.nat.if(Nat.fits(32n, n), n)
+    case Number.u32{U32{w}}:
+      Wd.u32{w}
+    case Number.word{n, w}:
+      Wd.word{n, w}
+
+def Number.has(x: Maybe<&2, Number>, t: Num) -> Bool:
+  match x:
+    case Some{x0}:
+      Num.is_eq(Num.of(x0), t)
+    case None{}:
+      False{}
+
+def Rel.maybe(r: Rel, x: Maybe<&2, Number>, y: Maybe<&2, Number>) -> Maybe<&2, Bool>:
+  match x y:
+    case Some{a} Some{b}:
+      Rel.run(r, a, b)
+    case Some{+a} None{}:
+      Rel.run(r, a, a)
+    case _ _:
+      None{}
+
+def Prim.maybe(p: Prim, x: Maybe<&2, Number>, y: Maybe<&2, Number>) -> Maybe<&2, Wd>:
+  match x y:
+    case Some{a} Some{b}:
+      Maybe.map(&2, Number, Wd, r => Number.wd(r), Prim.run(p, a, b))
+    case Some{+a} None{}:
+      Maybe.map(&2, Number, Wd, r => Number.wd(r), Prim.run(p, a, a))
+    case _ _:
+      None{}
+
 def Test.calc(o: Test, x: Wd, y: Wd) -> Maybe<&2, Bool>:
   match o x y:
     case Test.eq{} Wd.adr{a} Wd.adr{b}:
@@ -553,10 +814,10 @@ def Test.calc(o: Test, x: Wd, y: Wd) -> Maybe<&2, Bool>:
       Some{Bool.not(Nat.is_top(n))}
     case Test.bits{} w Wd.word{n, _}:
       Some{Maybe.is_some(&2, Bool, Wd.bit(w)) && Nat.is_lt(n, 32n)}
-    case Test.full{} Wd.word{n, _} _:
-      Some{Nat.is_eq(n, 32n)}
-    case Test.byte{} Wd.word{n, _} _:
-      Some{Nat.is_eq(n, 8n)}
+    case Test.num{t} w _:
+      Some{Number.has(Wd.number(w), t)}
+    case Test.rel{r} w v:
+      Rel.maybe(r, Wd.number(w), Wd.number(v))
     case Test.ptr{} Wd.ptr{_, _, _} _:
       Some{True{}}
     case Test.data{} w _:
@@ -708,6 +969,8 @@ def Op.calc(o: Op, x: Wd, y: Wd) -> Maybe<&2, Wd>:
       Some{Wd.odd{k}}
     case Op.data{} Wd.ptr{t, _, a} _:
       Some{Wd.ptr{t, True{}, a}}
+    case Op.prim{p} w v:
+      Prim.maybe(p, Wd.number(w), Wd.number(v))
     case Op.move{} Wd.ptr{t, d, _} Wd.adr{a}:
       Some{Wd.ptr{t, d, a}}
     case Op.adr{} Wd.ptr{_, _, a} _:

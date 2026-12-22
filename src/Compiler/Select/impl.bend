@@ -141,6 +141,15 @@ def Env.append(env: List<&2, Nt.Exp>, es: List<&2, Nt.Exp>) -> List<&2, Nt.Exp>:
     case Con{x, rest}:
       Con{x, Env.append(rest, es)}
 
+def Env.set(env: List<&2, Nt.Exp>, i: Nat, e: Nt.Exp) -> List<&2, Nt.Exp>:
+  match env i:
+    case Nil{} _:
+      Nil{}
+    case Con{_, rest} 0n:
+      Con{e, rest}
+    case Con{x, rest} 1n+p:
+      Con{x, Env.set(rest, p, e)}
+
 def Atom.exp(env: List<&2, Nt.Exp>, a: Fl.Atom) -> Nt.Exp:
   match a:
     case Fl.Atom.loc{i}:
@@ -277,11 +286,33 @@ def Ctor.special(s: Nt.Special, +k: List<&2, Word(8n)>, es: List<&2, Nt.Exp>, c:
     case Nt.Special.wcon{} Con{+x, Con{+y, Nil{}}}:
       Nt.Ins.fix{Nt.Test.bits{}, x, y, Nt.Exp.op{Nt.Op.cons{}, x, y}, Rt.box(Nt.Special.wcon{}), [x, y], c}
     case Nt.Special.u32{} Con{+x, Nil{}}:
-      Nt.Ins.fix{Nt.Test.full{}, x, Exp.any(), Nt.Exp.op{Nt.Op.to_u32{}, x, Exp.any()}, Rt.box(Nt.Special.u32{}), [x], c}
+      Nt.Ins.fix{Nt.Test.num{Nt.Num.word{32n}}, x, Exp.any(), Nt.Exp.op{Nt.Op.to_u32{}, x, Exp.any()}, Rt.box(Nt.Special.u32{}), [x], c}
     case _ +es0:
       Nt.Ins.cell{Nt.Cell.ctor{k, List.length(&2, Nt.Exp, es0)}, es0, c}
 
-def Op.ins(o: Fl.Op, +env: List<&2, Nt.Exp>, c: Nt.Ins) -> Nt.Ins:
+# whether p gives a Nat that can be larger than its operands
+def Prim.grows(p: Nt.Prim) -> Bool:
+  match p:
+    case Nt.Prim.nat_add{}:
+      True{}
+    case Nt.Prim.nat_mul{}:
+      True{}
+    case Nt.Prim.nat_double{}:
+      True{}
+    case _:
+      False{}
+
+# c, after the number in the local l: a Nat that no word holds is a term that no
+# memory holds
+def Prim.ins(grows: Bool, l: Nat, c: Nt.Ins) -> Nt.Ins:
+  match grows:
+    case True{}:
+      Nt.Ins.if{Nt.Test.none{}, Nt.Exp.loc{l}, Exp.any(), Nt.Ins.ret{Nt.Exp.imm{Nt.Status.memory()}}, c}
+    case False{}:
+      c
+
+# l: the local that o binds
+def Op.ins(o: Fl.Op, +env: List<&2, Nt.Exp>, +l: Nat, c: Nt.Ins) -> Nt.Ins:
   match o:
     case Fl.Op.tup{q, a, b}:
       Nt.Ins.cell{Nt.Cell.pair{q}, [Atom.exp(env, a), Atom.exp(env, b)], c}
@@ -293,8 +324,10 @@ def Op.ins(o: Fl.Op, +env: List<&2, Nt.Exp>, c: Nt.Ins) -> Nt.Ins:
       Hold.cell(Atom.exps(env, as), Nt.Wd.fun{f}, Nt.Cell.fun{}, f, c)
     case Fl.Op.exp{+f, as}:
       Hold.cell(Atom.exps(env, as), Nt.Wd.exp{f}, Nt.Cell.exp{}, f, c)
-    case _:
-      Nt.Ins.trap{}
+    case Fl.Op.prim{+p, a, b}:
+      Nt.Ins.let{Nt.Exp.op{Nt.Op.prim{p}, Atom.exp(env, a), Atom.exp(env, b)}, Prim.ins(Prim.grows(p), l, c)}
+    case Fl.Op.pick{r, a, b, x, y}:
+      Nt.Ins.let{Nt.Exp.if{Nt.Test.rel{r}, Atom.exp(env, a), Atom.exp(env, b), Atom.exp(env, x), Atom.exp(env, y)}, c}
 
 # the words that the cell of o takes
 def Op.room(o: Fl.Op) -> Nat:
@@ -342,11 +375,26 @@ def Arm.ins(last: Bool, +k: List<&2, Word(8n)>, n: Nat, +e: Nt.Exp, h: Nt.Ins, m
     case False{}:
       Nt.Ins.if{Nt.Test.ctor{k}, e, Exp.any(), Nt.Ins.if{Nt.Test.count{k, n}, e, Exp.any(), h, Ins.stuck()}, m}
 
+def Exp.local(e: Nt.Exp, i: Nat, +env: List<&2, Nt.Exp>, +n: Nat, go: Nt.Exp -> List<&2, Nt.Exp> -> Nat -> Gen) -> Gen:
+  match e:
+    case Nt.Exp.load{x, j}:
+      Gen.with(go(Nt.Exp.loc{n}, Env.set(env, i, Nt.Exp.loc{n}), 1n+n), 0n, c => Nt.Ins.let{Nt.Exp.load{x, j}, c})
+    case e0:
+      go(e0, env, n)
+
+# go on with the word of a in a local. n: the next local
+def Atom.local(a: Fl.Atom, +env: List<&2, Nt.Exp>, +n: Nat, go: Nt.Exp -> List<&2, Nt.Exp> -> Nat -> Gen) -> Gen:
+  match a:
+    case Fl.Atom.loc{+i}:
+      Exp.local(Env.at(env, i), i, env, n, go)
+    case Fl.Atom.imm{v}:
+      go(Nt.Exp.imm{Wd.of(v)}, env, n)
+
 # the instructions of c, with the environment env, the frame k and n locals
 def Code.gen(c: Fl.Code, +env: List<&2, Nt.Exp>, +k: Nt.Exp, +n: Nat) -> Gen:
   match c:
     case Fl.Code.op{+o, c2}:
-      Gen.with(Code.gen(c2, Env.snoc(env, Nt.Exp.loc{n}), k, 1n+n), Op.room(o), d => Op.ins(o, env, d))
+      Gen.with(Code.gen(c2, Env.snoc(env, Nt.Exp.loc{n}), k, 1n+n), Op.room(o), d => Op.ins(o, env, n, d))
     case Fl.Code.push{f, +as, c2}:
       +m = Nat.add(2n, List.length(&2, Fl.Atom, as))
       Gen.with(Code.gen(c2, env, Nt.Exp.loc{n}, 1n+n), m,
@@ -373,6 +421,12 @@ def Code.gen(c: Fl.Code, +env: List<&2, Nt.Exp>, +k: Nt.Exp, +n: Nat) -> Gen:
       +e = Atom.exp(env, a)
       Gen.or(Arm.gen(Fields.of(Nt.Special.of(j)), r, j, e, n, env, env2 => n2 => Code.gen(h, env2, k, n2)), Code.gen(m, env, k, n),
         ch => cm => Arm.ins(Code.is_stuck(m), j, r, e, ch, cm))
+    case Fl.Code.num{+t, a, h, m}:
+      Atom.local(a, env, n, +e => +env2 => +n2 => Gen.or(Code.gen(h, env2, k, n2), Code.gen(m, env2, k, n2),
+        ch => cm => Nt.Ins.if{Nt.Test.num{t}, e, Exp.any(), ch, cm}))
+    case Fl.Code.test{r, a, b, h, m}:
+      Gen.or(Code.gen(h, env, k, n), Code.gen(m, env, k, n),
+        ch => cm => Nt.Ins.if{Nt.Test.rel{r}, Atom.exp(env, a), Atom.exp(env, b), ch, cm})
     case Fl.Code.ret{a}:
       Gen{Ins.give(Atom.exp(env, a), k), 0n}
     case Fl.Code.eval{a}:

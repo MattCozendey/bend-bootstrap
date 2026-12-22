@@ -533,7 +533,7 @@ def Fun.output() -> Nt.Fun:
   +con = Pg.Program.name.con()
   Def(Rt.output(), 4n, Ctor(L(0n), If.ctor(con, 2n, L(4n),
     Nt.Ins.let{Nt.Exp.field{con, L(4n), 0n}, Nt.Ins.let{Nt.Exp.field{con, L(4n), 1n},
-      Nt.Ins.fix{Nt.Test.byte{}, L(5n), Sl.Exp.any(), L(5n), Rt.byte(), [L(5n)],
+      Nt.Ins.fix{Nt.Test.num{Nt.Num.word{8n}}, L(5n), Sl.Exp.any(), L(5n), Rt.byte(), [L(5n)],
         Nt.Ins.let{Nt.Exp.op{Nt.Op.at{}, L(1n), L(2n)}, Lt(L(8n), Reg(Nt.Reg.end()), Output.put(),
           Nt.Ins.call{Rt.ensure(), [Plus(L(8n), N(1n))], If1(Nt.Test.none{}, L(9n), Ret(Nt.Status.memory()), Output.put())})}}}},
     If.ctor(Pg.Program.name.nil(), 0n, L(4n),

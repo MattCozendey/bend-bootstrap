@@ -42,36 +42,6 @@ type Atom is Data:
   # a value that has no cell
   Atom.imm{v: Val}
 
-# a kind of number
-type Num is Data:
-  Num.nat{}
-  Num.u32{}
-  Num.word{n: Nat}
-
-# a primitive: what a def of Base does, on numbers
-type Prim is Data:
-  Prim.nat_add{}
-  Prim.nat_sub{}
-  Prim.nat_double{}
-  Prim.u32_inc{}
-  Prim.u32_add{}
-  Prim.u32_sub{}
-  Prim.u32_not{}
-  Prim.u32_and{}
-  Prim.u32_or{}
-  Prim.u32_xor{}
-  Prim.u32_shl{}
-  Prim.u32_shr{}
-  Prim.u32_shln{}
-  Prim.u32_shrn{}
-  Prim.u32_to_nat{}
-  Prim.u32_from_nat{}
-
-# a test of two numbers of one kind
-type Test is Data:
-  Test.eq{}
-  Test.lt{}
-
 # what a code can bind
 type Op is Data:
   Op.tup{q: Bk.Quan, a: Atom, b: Atom}
@@ -80,10 +50,10 @@ type Op is Data:
   Op.ctor{k: List<&2, Word(8n)>, as: List<&2, Atom>}
   Op.fun{f: Nt.Fn, as: List<&2, Atom>}
   Op.exp{f: Nt.Fn, as: List<&2, Atom>}
-  # a primitive of one argument does not look at b
-  Op.prim{p: Prim, a: Atom, b: Atom}
-  # the Bool of a test
-  Op.test{o: Test, a: Atom, b: Atom}
+  # an operation on one number does not look at b
+  Op.prim{p: Nt.Prim, a: Atom, b: Atom}
+  # x when the numbers a and b are so, else y
+  Op.pick{r: Nt.Rel, a: Atom, b: Atom, x: Atom, y: Atom}
 
 type Code is Data:
   Code.op{o: Op, c: Code}
@@ -102,8 +72,9 @@ type Code is Data:
   # constructor k, else m
   Code.arm{a: Atom, k: List<&2, Word(8n)>, n: Nat, h: Code, m: Code}
   # h when a is a number of the kind t, else m
-  Code.num{t: Num, a: Atom, h: Code, m: Code}
-  Code.test{o: Test, a: Atom, b: Atom, h: Code, m: Code}
+  Code.num{t: Nt.Num, a: Atom, h: Code, m: Code}
+  # h when the numbers a and b are so, else m
+  Code.test{r: Nt.Rel, a: Atom, b: Atom, h: Code, m: Code}
   Code.ret{a: Atom}
   Code.eval{a: Atom}
   Code.app{d: Bool, f: Atom, x: Atom}
@@ -399,101 +370,59 @@ def Pack.u32(n: Nat, w: Word(n), k: List<&2, Word(8n)>, vs: Val) -> Val:
     case _:
       Val.ctor{k, vs}
 
-# the constructor k, when it is Succ, WCon or U32 as they say
-def Val.pack.of(succ: Bool, wcon: Bool, u32: Bool, k: List<&2, Word(8n)>, +vs: Val) -> Val:
-  match succ wcon u32 vs:
-    case True{} _ _ Val.con{Val.nat{+n}, Val.nil{}}:
+# the constructor k of the label s
+def Val.pack.of(s: Nt.Special, k: List<&2, Word(8n)>, +vs: Val) -> Val:
+  match s vs:
+    case Nt.Special.zero{} Val.nil{}:
+      Val.nat{0n}
+    case Nt.Special.succ{} Val.con{Val.nat{+n}, Val.nil{}}:
       Pack.nat(Nt.Nat.is_top(n), n, k, vs)
-    case False{} True{} _ Val.con{Val.ctor{h, Val.nil{}}, Val.con{Val.word{+n, w}, Val.nil{}}}:
+    case Nt.Special.wnil{} Val.nil{}:
+      Val.word{0n, WNil{}}
+    case Nt.Special.wcon{} Val.con{Val.ctor{h, Val.nil{}}, Val.con{Val.word{+n, w}, Val.nil{}}}:
       Pack.con(Nat.is_lt(n, 32n), h, n, w, k, vs)
-    case False{} False{} True{} Val.con{Val.word{n, w}, Val.nil{}}:
+    case Nt.Special.u32{} Val.con{Val.word{n, w}, Val.nil{}}:
       Pack.u32(n, w, k, vs)
-    case _ _ _ _:
+    case _ _:
       Val.ctor{k, vs}
 
 # the constructor k with the fields vs: a number when it can be one
 def Val.pack(+k: List<&2, Word(8n)>, vs: Val) -> Val:
-  Val.pack.of(Sd.Name.is_eq(k, Nt.Name.succ()), Sd.Name.is_eq(k, Pg.Program.name.wcon()), Sd.Name.is_eq(k, Nt.Name.u32()), k, vs)
+  Val.pack.of(Nt.Special.of(k), k, vs)
 
-def Val.is_num(t: Num, v: Val) -> Bool:
-  match t v:
-    case Num.nat{} Val.nat{_}:
-      True{}
-    case Num.u32{} Val.u32{_}:
-      True{}
-    case Num.word{n} Val.word{m, _}:
-      Nat.is_eq(m, n)
-    case _ _:
-      False{}
-
-def Prim.run(p: Prim, a: Val, b: Val) -> Maybe<&2, Val>:
-  match p a b:
-    case Prim.nat_add{} Val.nat{x} Val.nat{y}:
-      Some{Val.nat{Nat.add(x, y)}}
-    case Prim.nat_sub{} Val.nat{x} Val.nat{y}:
-      Some{Val.nat{Nat.sub(x, y)}}
-    case Prim.nat_double{} Val.nat{x} _:
-      Some{Val.nat{Nat.double(x)}}
-    case Prim.u32_inc{} Val.u32{x} _:
-      Some{Val.u32{U32.inc(x)}}
-    case Prim.u32_add{} Val.u32{x} Val.u32{y}:
-      Some{Val.u32{U32.add(x, y)}}
-    case Prim.u32_sub{} Val.u32{x} Val.u32{y}:
-      Some{Val.u32{U32.sub(x, y)}}
-    case Prim.u32_not{} Val.u32{x} _:
-      Some{Val.u32{U32.not(x)}}
-    case Prim.u32_and{} Val.u32{x} Val.u32{y}:
-      Some{Val.u32{U32.and(x, y)}}
-    case Prim.u32_or{} Val.u32{x} Val.u32{y}:
-      Some{Val.u32{U32.or(x, y)}}
-    case Prim.u32_xor{} Val.u32{x} Val.u32{y}:
-      Some{Val.u32{U32.xor(x, y)}}
-    case Prim.u32_shl{} Val.u32{x} _:
-      Some{Val.u32{U32.shl(x)}}
-    case Prim.u32_shr{} Val.u32{x} _:
-      Some{Val.u32{U32.shr(x)}}
-    case Prim.u32_shln{} Val.u32{x} Val.nat{n}:
-      Some{Val.u32{U32.shln(x, n)}}
-    case Prim.u32_shrn{} Val.u32{x} Val.nat{n}:
-      Some{Val.u32{U32.shrn(x, n)}}
-    case Prim.u32_to_nat{} Val.u32{x} _:
-      Some{Val.nat{U32.to_nat(x)}}
-    case Prim.u32_from_nat{} Val.nat{x} _:
-      Some{Val.u32{U32.from_nat(x)}}
-    case _ _ _:
+# the number that v is, when it is one
+def Val.number(v: Val) -> Maybe<&2, Nt.Number>:
+  match v:
+    case Val.nat{n}:
+      Some{Nt.Number.nat{n}}
+    case Val.u32{x}:
+      Some{Nt.Number.u32{x}}
+    case Val.word{n, w}:
+      Some{Nt.Number.word{n, w}}
+    case _:
       None{}
 
-def Test.nat(o: Test, a: Nat, b: Nat) -> Bool:
-  match o:
-    case Test.eq{}:
-      Nat.is_eq(a, b)
-    case Test.lt{}:
-      Nat.is_lt(a, b)
+def Number.val(x: Nt.Number) -> Val:
+  match x:
+    case Nt.Number.nat{n}:
+      Val.nat{n}
+    case Nt.Number.u32{x0}:
+      Val.u32{x0}
+    case Nt.Number.word{n, w}:
+      Val.word{n, w}
 
-def Test.u32(o: Test, a: U32, b: U32) -> Bool:
-  match o:
-    case Test.eq{}:
-      U32.is_eq(a, b)
-    case Test.lt{}:
-      U32.is_lt(a, b)
+def Val.is_num(t: Nt.Num, v: Val) -> Bool:
+  Nt.Number.has(Val.number(v), t)
 
-def Test.word(ok: Bool, o: Test, a: Nat, b: Nat) -> Maybe<&2, Bool>:
-  match ok:
-    case True{}:
-      Some{Test.nat(o, a, b)}
-    case False{}:
-      None{}
+# a second number for an operation or a test that does not look at it
+def Number.or(x: Maybe<&2, Nt.Number>) -> Nt.Number:
+  Maybe.default(&2, Nt.Number, x, Nt.Number.nat{0n})
 
-def Test.run(o: Test, a: Val, b: Val) -> Maybe<&2, Bool>:
-  match a b:
-    case Val.nat{x} Val.nat{y}:
-      Some{Test.nat(o, x, y)}
-    case Val.u32{x} Val.u32{y}:
-      Some{Test.u32(o, x, y)}
-    case Val.word{+n, w} Val.word{+m, v}:
-      Test.word(Nat.is_eq(n, m), o, Word.to_nat(n, w), Word.to_nat(m, v))
-    case _ _:
-      None{}
+def Prim.run(p: Nt.Prim, a: Val, b: Val) -> Maybe<&2, Val>:
+  Maybe.bind(&2, Nt.Number, Val, Val.number(a), x => Maybe.map(&2, Nt.Number, Val, z => Number.val(z), Nt.Prim.run(p, x, Number.or(Val.number(b)))))
+
+def Rel.run(r: Nt.Rel, a: Val, b: Val) -> Maybe<&2, Bool>:
+  Maybe.bind(&2, Nt.Number, Bool, Val.number(a), x => Nt.Rel.run(r, x, Number.or(Val.number(b))))
 
 # Programs
 # --------
@@ -552,6 +481,20 @@ def Atom.vals(+e: Val, as: List<&2, Atom>) -> Maybe<&2, Val>:
     case Con{a, rest}:
       Atom.vals.con(Atom.val(e, a), Atom.vals(e, rest))
 
+def Rel.maybe(r: Nt.Rel, a: Maybe<&2, Val>, b: Maybe<&2, Val>) -> Maybe<&2, Bool>:
+  match a b:
+    case Some{x} Some{y}:
+      Rel.run(r, x, y)
+    case _ _:
+      None{}
+
+def Pick.atom(c: Bool, x: Atom, y: Atom) -> Atom:
+  match c:
+    case True{}:
+      x
+    case False{}:
+      y
+
 def Atom.val2(+e: Val, a: Atom, b: Atom, f: Val -> Val -> Maybe<&2, Val>) -> Maybe<&2, Val>:
   Maybe.bind(&2, Val, Val, Atom.val(e, a), x => Maybe.bind(&2, Val, Val, Atom.val(e, b), y => f(x, y)))
 
@@ -570,8 +513,8 @@ def Op.run(o: Op, +e: Val) -> Maybe<&2, Val>:
       Maybe.map(&2, Val, Val, vs => Val.exp{f, vs}, Atom.vals(e, as))
     case Op.prim{p, a, b}:
       Atom.val2(e, a, b, x => y => Prim.run(p, x, y))
-    case Op.test{o2, a, b}:
-      Atom.val2(e, a, b, x => y => Maybe.map(&2, Bool, Val, c => Val.bool(c), Test.run(o2, x, y)))
+    case Op.pick{r, a, b, x, y}:
+      Maybe.bind(&2, Bool, Val, Rel.maybe(r, Atom.val(e, a), Atom.val(e, b)), c => Atom.val(e, Pick.atom(c, x, y)))
 
 # Steps
 # -----
@@ -829,8 +772,8 @@ def State.step(+bs: List<&2, Block>, s: State) -> Step:
           Step.with(Atom.val(e, a), v => Step.arm(v, k, n, h, m, e, fs))
         case Code.num{t, a, h, m}:
           Step.with(Atom.val(e, a), v => Step.pick(Val.is_num(t, v), h, m, e, fs))
-        case Code.test{o, a, b, h, m}:
-          Step.with2(Atom.val(e, a), Atom.val(e, b), x => y => Step.test(Test.run(o, x, y), h, m, e, fs))
+        case Code.test{r, a, b, h, m}:
+          Step.with2(Atom.val(e, a), Atom.val(e, b), x => y => Step.test(Rel.run(r, x, y), h, m, e, fs))
         case Code.ret{a}:
           Step.with(Atom.val(e, a), v => Step.ret(bs, v, fs))
         case Code.eval{a}:

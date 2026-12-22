@@ -71,7 +71,7 @@ def Opt.funs(o: Dr.Opt) -> List<&2, Nt.Fun>:
 def Def.obj(n: Nat, kn: Known, +d: Bk.Def) -> Lk.Obj:
   match kn d:
     case Known{+sg, fs, bs} Bk.Def{+k, t, +v, o}:
-      Lk.Obj.of(Opt.funs(Dr.Def.opt(n, Dr.Ctx{k, fs, bs}, Fc.Face.args(Fc.Face.of(v)), Nv.Def.code(sg, Bk.Def{k, t, v, o}))))
+      Lk.Obj.of(Opt.funs(Dr.Def.opt(n, Dr.Ctx{k, fs, bs, Nm.Trie.empty{}}, Fc.Face.args(Fc.Face.of(v)), Nv.Def.code(sg, Bk.Def{k, t, v, o}))))
 
 def Defs.objs(t: Nm.Trie<Bk.Def>, +n: Nat, +kn: Known) -> Nm.Trie<Lk.Obj>:
   match t:
