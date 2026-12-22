@@ -186,9 +186,10 @@ type Todo is Data:
   Todo{u: Nat, t: Tpl}
 
 # u: the next number of a block; td: the blocks so far, the last one first; z:
-# how many acts it may still do
+# how many acts it may still do; pl: the number of the plain version of the block
+# at hand, once it has one
 type World is Data:
-  World{u: Nat, ms: Memos, td: List<&2, Todo>, z: Nat}
+  World{u: Nat, ms: Memos, td: List<&2, Todo>, z: Nat, pl: Maybe<&2, Nat>}
 
 # what is known of the defs, by their names: a call of another def stays as it is
 type Ctx is Data:
@@ -1399,20 +1400,20 @@ def Memos.add(ms: Memos, +b: U32, +h: U32, +m: Memo) -> Memos:
 
 def World.find(w: World, +t: Tpl) -> Hit:
   match w:
-    case World{_, ms, _, _}:
+    case World{_, ms, _, _, _}:
       +h = Tpl.hash(t)
       Memos.find(ms, h, h, t)
 
 def World.has(w: World, +h: U32) -> Bool:
   match w:
-    case World{_, ms, _, _}:
+    case World{_, ms, _, _, _}:
       Memos.has(ms, h, h)
 
 # w with a memo of the hash h
 def World.memo(w: World, +h: U32, m: Memo) -> World:
   match w:
-    case World{u, ms, td, z}:
-      World{u, Memos.add(ms, h, h, m), td, z}
+    case World{u, ms, td, z, pl}:
+      World{u, Memos.add(ms, h, h, m), td, z, pl}
 
 # the number of the block of a template
 type Placed is Data:
@@ -1420,9 +1421,9 @@ type Placed is Data:
 
 def World.new(w: World, +t: Tpl) -> Placed:
   match w:
-    case World{+u, ms, td, z}:
+    case World{+u, ms, td, z, pl}:
       +h = Tpl.hash(t)
-      Placed{u, World{1n+u, Memos.add(ms, h, h, Memo.tpl{t, Some{u}}), Con{Todo{u, t}, td}, z}}
+      Placed{u, World{1n+u, Memos.add(ms, h, h, Memo.tpl{t, Some{u}}), Con{Todo{u, t}, td}, z, pl}}
 
 def World.place.of(h: Hit, w: World, t: Tpl) -> Placed:
   match h:
@@ -3893,8 +3894,8 @@ def World.recall(+s: St, +w: World) -> Acted:
 # w, after one act more, when it may still do one
 def World.tick(w: World) -> Maybe<&2, World>:
   match w:
-    case World{u, ms, td, 1n+z}:
-      Some{World{u, ms, td, z}}
+    case World{u, ms, td, 1n+z, pl}:
+      Some{World{u, ms, td, z, pl}}
     case _:
       None{}
 
@@ -3982,15 +3983,28 @@ def Held.then(r: Held, next: Maybe<&2, Bind> -> St -> World -> Driven) -> Driven
     case Held{b, s, w}:
       next(b, s, w)
 
-# the jump back to the start of the block at hand, whose template is t, in its
-# plain version
-def Plain.of(r: Placed, cx: Ctx, t: Tpl, next: Fl.Code -> World -> Driven) -> Driven:
-  match r:
-    case Placed{u, w}:
-      next(Fl.Code.jump{Ctx.fn(cx, u), Levels.of(Tpl.count(t), 0n)}, w)
+# w, where the plain version of the block at hand has the number p, if any
+def World.plain(w: World, p: Maybe<&2, Nat>) -> World:
+  match w:
+    case World{u, ms, td, z, _}:
+      World{u, ms, td, z, p}
 
+def Plain.code(cx: Ctx, u: Nat, t: Tpl) -> Fl.Code:
+  Fl.Code.jump{Ctx.fn(cx, u), Levels.of(Tpl.count(t), 0n)}
+
+def Plain.new(r: Placed, cx: Ctx, t: Tpl, next: Fl.Code -> World -> Driven) -> Driven:
+  match r:
+    case Placed{+u, w}:
+      next(Plain.code(cx, u, t), World.plain(w, Some{u}))
+
+# go on with the jump back to the start of the block at hand, whose template is
+# t, in its plain version
 def Plain.jump(w: World, cx: Ctx, +t: Tpl, next: Fl.Code -> World -> Driven) -> Driven:
-  Plain.of(World.place(w, Tpl.plain(t)), cx, t, next)
+  match w:
+    case World{u, ms, td, z, Some{+p}}:
+      next(Plain.code(cx, p, t), World{u, ms, td, z, Some{p}})
+    case w0:
+      Plain.new(World.place(w0, Tpl.plain(t)), cx, t, next)
 
 # the code that does r and what follows, in the block of the template t; n: at
 # most how many acts on a path
@@ -4077,7 +4091,7 @@ def Drive.depth() -> Nat:
 def Tpl.drive.of(s: Maybe<&2, St>, +cx: Ctx, t: Tpl, w: World, h: Chooser) -> Driven:
   match s:
     case Some{s0}:
-      Drive.run(Drive.depth(), cx, t, World.next(cx, s0, w), h)
+      Drive.run(Drive.depth(), cx, t, World.next(cx, s0, World.plain(w, None{})), h)
     case None{}:
       Driven{None{}, w, h}
 
@@ -4113,12 +4127,12 @@ def Rounds.if(more: Bool, bs: List<&2, Fl.Block>, w: World, h: Chooser, next: Li
 # the blocks from the number u on, which have no code yet
 def Todos.new(w: World, u: Nat) -> List<&2, Todo>:
   match w:
-    case World{m, _, td, _}:
+    case World{m, _, td, _, _}:
       Todos.rev(List.take(&2, Todo, td, Nat.sub(m, u)), Nil{})
 
 def World.count(w: World) -> Nat:
   match w:
-    case World{u, _, _, _}:
+    case World{u, _, _, _, _}:
       u
 
 # write the blocks from the number u on, and those that they ask for; n: at most
@@ -4212,7 +4226,7 @@ def Worker.run(i: Fc.Info, +t: Tpl, +cx: Ctx, w: World, h: Chooser) -> Blocks:
       Tpl.first(t, cx, w, h)
 
 def Def.world(u: Nat, z: Nat) -> World:
-  World{u, Memos.none{}, Nil{}, z}
+  World{u, Memos.none{}, Nil{}, z, None{}}
 
 def Tab.args(n: Nat) -> Tab:
   Tab.news(n, Tab{Nil{}, 0n, 0n}, Sort.any{}, None{})
