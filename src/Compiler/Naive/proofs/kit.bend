@@ -288,26 +288,6 @@ def ke.pre(+kd: List<&2, Cd.Def>, +a: Cd.Step, -b: Cd.Step, -c: Cd.Step, +w: Nat
         path.then(i, 1n+j, kd, a, b, 0n, c, w, e, g) : {path(Nat.add(i, 1n+j), kd, a) == At{c, w} : At})
       : {path(1n+Nat.add(i, j), kd, a) == At{c, w} : At}))
 
-# the same for some number of words
-def KX(-kd: List<&2, Cd.Def>, -s: Cd.Step, -t: Cd.Step) -> Data:
-  Sigma<&2, &2, Nat, w => KE(kd, s, t, w)>
-
-def KY(-kd: List<&2, Cd.Def>, -s: Cd.Step, -t: Cd.Step) -> Data:
-  Sigma<&2, &2, Nat, w => KP(kd, s, t, w)>
-
-def ke.ky(+kd: List<&2, Cd.Def>, +a: Cd.Step, -b: Cd.Step, -c: Cd.Step, +w: Nat, p: KE(kd, a, b, w), q: KY(kd, b, c)) -> KY(kd, a, c):
-  (+v, k) = q
-  (Nat.max(v, w), kp.trans(kd, a, b, c, w, v, ke.kp(kd, a, b, w, p), k))
-
-def kx.pre(+kd: List<&2, Cd.Def>, +a: Cd.Step, -b: Cd.Step, -c: Cd.Step, p: KR(kd, a, b), q: KX(kd, b, c)) -> KX(kd, a, c):
-  (+w, k) = q
-  (w, ke.pre(kd, a, b, c, w, p, k))
-
-def kx.trans(+kd: List<&2, Cd.Def>, +a: Cd.Step, -b: Cd.Step, -c: Cd.Step, p: KX(kd, a, b), q: KX(kd, b, c)) -> KX(kd, a, c):
-  (+w, k) = p
-  (+v, l) = q
-  (Nat.max(v, w), ke.trans(kd, a, b, c, w, v, k, ke.kp(kd, b, c, v, l)))
-
 # some steps, then a step or more
 def kr.trans2(+kd: List<&2, Cd.Def>, +a: Cd.Step, -b: Cd.Step, -c: Cd.Step, p: KR(kd, a, b), q: KR1(kd, b, c)) -> KR1(kd, a, c):
   ke.pre(kd, a, b, c, 0n, p, q)

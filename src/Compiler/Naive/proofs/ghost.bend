@@ -241,27 +241,49 @@ def rapp(xs: List<&2, El.Arg>, ys: List<&2, El.Arg>) -> List<&2, El.Arg>:
     case Con{x, rest}:
       rapp(rest, Con{x, ys})
 
-def wf(g: G, -ds: List<&2, Bk.Def>) -> Data:
-  match g:
-    case G.opq{t}:
+type Md is Data:
+  Md.val{}
+  Md.env{}
+  Md.args{}
+
+# g is a good value, a good environment, or a good list of arguments. A list is
+# no value
+def wfm(g: G, m: Md, -ds: List<&2, Bk.Def>) -> Data:
+  match g m:
+    case G.opq{t} Md.val{}:
       {is_ty(t) == True{} : Bool}
-    case G.tup{_, a, b}:
-      K.P2(wf(a, ds), wf(b, ds))
-    case G.ref{+k, +v}:
+    case G.tup{_, a, b} Md.val{}:
+      K.P2(wfm(a, Md.val{}, ds), wfm(b, Md.val{}, ds))
+    case G.ref{+k, +v} Md.val{}:
       K.P2({bod(El.Book.get(ds, k)) == Some{v} : Maybe<Bk.Term>}, {Nv.Term.is_fun(v) == True{} : Bool})
-    case G.fun{u, es}:
-      K.P2({El.Term.takes(u) == True{} : Bool}, wf(es, ds))
-    case G.par{+k, +v, +xs, +u, +e}:
+    case G.fun{u, es} Md.val{}:
+      K.P2({El.Term.takes(u) == True{} : Bool}, wfm(es, Md.env{}, ds))
+    case G.par{+k, +v, +xs, +u, +e} Md.val{}:
       K.P2(K.P2({bod(El.Book.get(ds, k)) == Some{v} : Maybe<Bk.Term>}, {Nv.Term.is_fun(v) == True{} : Bool}), K.P2({El.Term.takes(u) == True{} : Bool},
-        K.P2({W.WP(v, Nil{}, rapp(xa(xs), Nil{})) == W.WR.waits{u, e} : W.WR}, wf(xs, ds))))
-    case G.thk{u, es}:
-      K.P2({runs(u) == True{} : Bool}, wf(es, ds))
-    case G.con{t, +a, b}:
-      K.P2({Bool.or(t, full(a)) == True{} : Bool}, K.P2(wf(a, ds), wf(b, ds)))
-    case G.arg{q, +a, b}:
-      K.P2({Bool.or(Cd.Quan.is_dead(q), full(a)) == True{} : Bool}, K.P2(wf(a, ds), wf(b, ds)))
-    case _:
+        K.P2({W.WP(v, Nil{}, rapp(xa(xs), Nil{})) == W.WR.waits{u, e} : W.WR}, wfm(xs, Md.args{}, ds))))
+    case G.thk{u, es} Md.val{}:
+      K.P2({runs(u) == True{} : Bool}, wfm(es, Md.env{}, ds))
+    case G.con{t, +a, b} Md.env{}:
+      K.P2({Bool.or(t, full(a)) == True{} : Bool}, K.P2(wfm(a, Md.val{}, ds), wfm(b, Md.env{}, ds)))
+    case G.arg{q, +a, b} Md.args{}:
+      K.P2({Bool.or(Cd.Quan.is_dead(q), full(a)) == True{} : Bool}, K.P2(wfm(a, Md.val{}, ds), wfm(b, Md.args{}, ds)))
+    case G.nil{} Md.val{}:
+      Empty
+    case G.con{_, _, _} Md.val{}:
+      Empty
+    case G.arg{_, _, _} Md.val{}:
+      Empty
+    case _ _:
       Tt()
+
+def wf(g: G, -ds: List<&2, Bk.Def>) -> Data:
+  wfm(g, Md.val{}, ds)
+
+def we(es: G, -ds: List<&2, Bk.Def>) -> Data:
+  wfm(es, Md.env{}, ds)
+
+def wa(xs: G, -ds: List<&2, Bk.Def>) -> Data:
+  wfm(xs, Md.args{}, ds)
 
 # Variables
 # ---------
@@ -389,7 +411,7 @@ def ng.val(es: G, i: Nat, +sg: Nm.Trie<Nv.Sig>) -> {val(sg, ng(es, i)) == P.nthv
         case 1n+p:
           nthv.nil(p)
 
-def ng.wf(es: G, i: Nat, -ds: List<&2, Bk.Def>, h: wf(es, ds)) -> wf(ng(es, i), ds):
+def ng.wf(es: G, i: Nat, -ds: List<&2, Bk.Def>, h: we(es, ds)) -> wf(ng(es, i), ds):
   match es:
     case G.con{+t, +a, +b}:
       match i:
@@ -443,7 +465,7 @@ def mb.get(m: Maybe<&2, Bool>) -> Bool:
       True{}
 
 # a variable that is not tainted holds a value of Eval
-def ng.full(es: G, i: Nat, -ds: List<&2, Bk.Def>, h: wf(es, ds), e: {List.get(&2, Bool, tns(es), i) == Some{False{}} : Maybe<&2, Bool>}) -> {full(ng(es, i)) == True{} : Bool}:
+def ng.full(es: G, i: Nat, -ds: List<&2, Bk.Def>, h: we(es, ds), e: {List.get(&2, Bool, tns(es), i) == Some{False{}} : Maybe<&2, Bool>}) -> {full(ng(es, i)) == True{} : Bool}:
   match es:
     case G.con{+t, +a, +b}:
       match i:

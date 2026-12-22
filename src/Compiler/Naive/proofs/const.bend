@@ -14,6 +14,11 @@ import ./nodes4.bend as L
 import ./ghost.bend as Gh
 import ./pend.bend as Pd
 import ./raw.bend as Rw
+import ./lin.bend as Li
+import ./size.bend as Sz
+import ./words.bend as Wd
+import ./peak.bend as Pk
+import ../spec.bend as Sp
 
 # Terms that have to run
 # ----------------------
@@ -67,7 +72,36 @@ def rt.app(o: Nv.Call, f: Nv.Out, x: Nv.Out, -dead: Bool) -> RT(Nv.App.out(None{
 # The machine builds a constant
 # -----------------------------
 
-def lit.k(v: Cd.Val, +kd: List<&2, Cd.Def>, +E: Cd.Val, +fs: List<&2, Cd.Frame>) -> K.KX(kd, N.St(Cd.Code.lit{v}, E, fs), Cd.Step.ret(v, fs)):
+# the nodes of the term of the constant v
+def dsz(v: Cd.Val) -> Nat:
+  match v:
+    case Cd.Val.tup{_, a, b}:
+      1n+Nat.add(dsz(a), dsz(b))
+    case v0:
+      1n+Wd.w(v0)
+
+def dsz.b(v: Cd.Val) -> Li.Le(Nat.add(Nat.mul(2n, Wd.w(v)), 5n), Nat.mul(5n, dsz(v))):
+  match v:
+    case Cd.Val.tup{+q, +a, +b}:
+      Li.lin([Wd.w(a), Wd.w(b), dsz(a), dsz(b)], [Li.Hy{1n, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{0n}}, Li.Ex.k{5n}}, Li.Ex.mul{5n, Li.Ex.v{2n}}}, Li.Hy{1n, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{1n}}, Li.Ex.k{5n}}, Li.Ex.mul{5n, Li.Ex.v{3n}}}], Li.Ex.add{Li.Ex.mul{2n, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}}, Li.Ex.k{5n}}, Li.Ex.mul{5n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}}}, {==}, (dsz.b(a), dsz.b(b), {==}))
+    case Cd.Val.lab{+y0}:
+      Li.lin([Wd.w(Cd.Val.lab{y0})], Nil{}, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{0n}}, Li.Ex.k{5n}}, Li.Ex.mul{5n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}}, {==}, {==})
+    case Cd.Val.rfl{}:
+      Li.lin([Wd.w(Cd.Val.rfl{})], Nil{}, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{0n}}, Li.Ex.k{5n}}, Li.Ex.mul{5n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}}, {==}, {==})
+    case Cd.Val.opq{}:
+      Li.lin([Wd.w(Cd.Val.opq{})], Nil{}, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{0n}}, Li.Ex.k{5n}}, Li.Ex.mul{5n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}}, {==}, {==})
+    case Cd.Val.fun{+y0, +y1, +y2}:
+      Li.lin([Wd.w(Cd.Val.fun{y0, y1, y2})], Nil{}, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{0n}}, Li.Ex.k{5n}}, Li.Ex.mul{5n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}}, {==}, {==})
+    case Cd.Val.exp{+y0, +y1}:
+      Li.lin([Wd.w(Cd.Val.exp{y0, y1})], Nil{}, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{0n}}, Li.Ex.k{5n}}, Li.Ex.mul{5n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}}, {==}, {==})
+    case Cd.Val.pap{+y0, +y1, +y2}:
+      Li.lin([Wd.w(Cd.Val.pap{y0, y1, y2})], Nil{}, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{0n}}, Li.Ex.k{5n}}, Li.Ex.mul{5n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}}, {==}, {==})
+    case Cd.Val.nil{}:
+      Li.lin([Wd.w(Cd.Val.nil{})], Nil{}, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{0n}}, Li.Ex.k{5n}}, Li.Ex.mul{5n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}}, {==}, {==})
+    case Cd.Val.con{+y0, +y1}:
+      Li.lin([Wd.w(Cd.Val.con{y0, y1})], Nil{}, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{0n}}, Li.Ex.k{5n}}, Li.Ex.mul{5n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}}, {==}, {==})
+
+def lit.k(v: Cd.Val, +kd: List<&2, Cd.Def>, +E: Cd.Val, +fs: List<&2, Cd.Frame>) -> Pk.KB(kd, N.St(Cd.Code.lit{v}, E, fs), Cd.Step.ret(v, fs), Nat.add(Nat.mul(5n, dsz(v)), Nat.mul(2n, Sp.Frames.words(fs)))):
   match v:
     case Cd.Val.tup{+q, +a, +b}:
       +F1 = {Con{Cd.Frame{Cd.Code.push{Cd.Code.pair_b(q), [Cd.Atom.loc{0n}], Cd.Code.lit{b}}, Cd.Val.nil{}}, fs} : List<&2, Cd.Frame>}
@@ -78,24 +112,27 @@ def lit.k(v: Cd.Val, +kd: List<&2, Cd.Def>, +E: Cd.Val, +fs: List<&2, Cd.Frame>)
       +s3 = N.St(Cd.Code.lit{b}, P.en1(a), F2)
       +s4 = Cd.Step.ret(b, F2)
       +s5 = Cd.Step.ret(Cd.Val.tup{q, a, b}, fs)
-      K.kx.trans(kd, s0, s1, s5, (K.rw(Cd.Val.tup{q, a, b}, fs), (0n, {==})), K.kx.trans(kd, s1, s2, s5, lit.k(a, kd, Cd.Val.nil{}, F1),
-        K.kx.pre(kd, s2, s3, s5, (1n, {==}), K.kx.trans(kd, s3, s4, s5, lit.k(b, kd, P.en1(a), F2), (K.rw(Cd.Val.tup{q, a, b}, fs), (1n, {==}))))))
-    case Cd.Val.lab{+z0}:
-      (K.rw(Cd.Val.lab{z0}, fs), (0n, {==}))
+      +w = K.rw(Cd.Val.tup{q, a, b}, fs)
+      +B = Nat.add(Nat.mul(5n, 1n+Nat.add(dsz(a), dsz(b))), Nat.mul(2n, Sp.Frames.words(fs)))
+      +hw = {Li.lin([Wd.w(a), Wd.w(b), dsz(a), dsz(b), Sp.Frames.words(fs)], [Li.Hy{1n, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{0n}}, Li.Ex.k{5n}}, Li.Ex.mul{5n, Li.Ex.v{2n}}}, Li.Hy{1n, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{1n}}, Li.Ex.k{5n}}, Li.Ex.mul{5n, Li.Ex.v{3n}}}], Li.Ex.mul{2n, Li.Ex.add{Li.Ex.add{Li.Ex.k{2n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}, Li.Ex.v{4n}}}, Li.Ex.add{Li.Ex.mul{5n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}}}, Li.Ex.mul{2n, Li.Ex.v{4n}}}, {==}, (dsz.b(a), dsz.b(b), {==})) : Pk.Hw(w, B)}
+      Pk.kb.trans(kd, s0, s1, s5, B, (w, (0n, {==}), hw), Pk.kb.trans(kd, s1, s2, s5, B, Pk.kb.mono(kd, s1, s2, Nat.add(Nat.mul(5n, dsz(a)), Nat.mul(2n, Sp.Frames.words(F1))), B, Li.lin([dsz(a), dsz(b), Sp.Frames.words(fs)], Nil{}, Li.Ex.add{Li.Ex.mul{5n, Li.Ex.v{0n}}, Li.Ex.mul{2n, Li.Ex.add{Li.Ex.add{Li.Ex.k{2n}, Li.Ex.k{0n}}, Li.Ex.v{2n}}}}, Li.Ex.add{Li.Ex.mul{5n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}}, Li.Ex.mul{2n, Li.Ex.v{2n}}}, {==}, {==}), lit.k(a, kd, Cd.Val.nil{}, F1)),
+        Pk.kb.pre(kd, s2, s3, s5, B, (1n, {==}), Pk.kb.trans(kd, s3, s4, s5, B, Pk.kb.mono(kd, s3, s4, Nat.add(Nat.mul(5n, dsz(b)), Nat.mul(2n, Sp.Frames.words(F2))), B, Li.lin([Wd.ew(P.en1(a)), Wd.w(a), dsz(a), dsz(b), Sp.Frames.words(fs)], [Li.Hy{2n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{1n}}}, Li.Hy{1n, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{1n}}, Li.Ex.k{5n}}, Li.Ex.mul{5n, Li.Ex.v{2n}}}], Li.Ex.add{Li.Ex.mul{5n, Li.Ex.v{3n}}, Li.Ex.mul{2n, Li.Ex.add{Li.Ex.add{Li.Ex.k{2n}, Li.Ex.v{0n}}, Li.Ex.v{4n}}}}, Li.Ex.add{Li.Ex.mul{5n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}}}, Li.Ex.mul{2n, Li.Ex.v{4n}}}, {==}, (Wd.ew.one(a), dsz.b(a), {==})), lit.k(b, kd, P.en1(a), F2)), (w, (1n, {==}), hw)))))
+    case Cd.Val.lab{+y0}:
+      (K.rw(Cd.Val.lab{y0}, fs), (0n, {==}), Li.lin([Wd.w(Cd.Val.lab{y0}), Sp.Frames.words(fs)], Nil{}, Li.Ex.mul{2n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}, Li.Ex.add{Li.Ex.mul{5n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}}, Li.Ex.mul{2n, Li.Ex.v{1n}}}, {==}, {==}))
     case Cd.Val.rfl{}:
-      (K.rw(Cd.Val.rfl{}, fs), (0n, {==}))
+      (K.rw(Cd.Val.rfl{}, fs), (0n, {==}), Li.lin([Wd.w(Cd.Val.rfl{}), Sp.Frames.words(fs)], Nil{}, Li.Ex.mul{2n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}, Li.Ex.add{Li.Ex.mul{5n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}}, Li.Ex.mul{2n, Li.Ex.v{1n}}}, {==}, {==}))
     case Cd.Val.opq{}:
-      (K.rw(Cd.Val.opq{}, fs), (0n, {==}))
-    case Cd.Val.fun{+z0, +z1, +z2}:
-      (K.rw(Cd.Val.fun{z0, z1, z2}, fs), (0n, {==}))
-    case Cd.Val.exp{+z0, +z1}:
-      (K.rw(Cd.Val.exp{z0, z1}, fs), (0n, {==}))
-    case Cd.Val.pap{+z0, +z1, +z2}:
-      (K.rw(Cd.Val.pap{z0, z1, z2}, fs), (0n, {==}))
+      (K.rw(Cd.Val.opq{}, fs), (0n, {==}), Li.lin([Wd.w(Cd.Val.opq{}), Sp.Frames.words(fs)], Nil{}, Li.Ex.mul{2n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}, Li.Ex.add{Li.Ex.mul{5n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}}, Li.Ex.mul{2n, Li.Ex.v{1n}}}, {==}, {==}))
+    case Cd.Val.fun{+y0, +y1, +y2}:
+      (K.rw(Cd.Val.fun{y0, y1, y2}, fs), (0n, {==}), Li.lin([Wd.w(Cd.Val.fun{y0, y1, y2}), Sp.Frames.words(fs)], Nil{}, Li.Ex.mul{2n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}, Li.Ex.add{Li.Ex.mul{5n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}}, Li.Ex.mul{2n, Li.Ex.v{1n}}}, {==}, {==}))
+    case Cd.Val.exp{+y0, +y1}:
+      (K.rw(Cd.Val.exp{y0, y1}, fs), (0n, {==}), Li.lin([Wd.w(Cd.Val.exp{y0, y1}), Sp.Frames.words(fs)], Nil{}, Li.Ex.mul{2n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}, Li.Ex.add{Li.Ex.mul{5n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}}, Li.Ex.mul{2n, Li.Ex.v{1n}}}, {==}, {==}))
+    case Cd.Val.pap{+y0, +y1, +y2}:
+      (K.rw(Cd.Val.pap{y0, y1, y2}, fs), (0n, {==}), Li.lin([Wd.w(Cd.Val.pap{y0, y1, y2}), Sp.Frames.words(fs)], Nil{}, Li.Ex.mul{2n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}, Li.Ex.add{Li.Ex.mul{5n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}}, Li.Ex.mul{2n, Li.Ex.v{1n}}}, {==}, {==}))
     case Cd.Val.nil{}:
-      (K.rw(Cd.Val.nil{}, fs), (0n, {==}))
-    case Cd.Val.con{+z0, +z1}:
-      (K.rw(Cd.Val.con{z0, z1}, fs), (0n, {==}))
+      (K.rw(Cd.Val.nil{}, fs), (0n, {==}), Li.lin([Wd.w(Cd.Val.nil{}), Sp.Frames.words(fs)], Nil{}, Li.Ex.mul{2n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}, Li.Ex.add{Li.Ex.mul{5n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}}, Li.Ex.mul{2n, Li.Ex.v{1n}}}, {==}, {==}))
+    case Cd.Val.con{+y0, +y1}:
+      (K.rw(Cd.Val.con{y0, y1}, fs), (0n, {==}), Li.lin([Wd.w(Cd.Val.con{y0, y1}), Sp.Frames.words(fs)], Nil{}, Li.Ex.mul{2n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}, Li.Ex.add{Li.Ex.mul{5n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}}, Li.Ex.mul{2n, Li.Ex.v{1n}}}, {==}, {==}))
 
 # Codes that are no constant
 # --------------------------
@@ -192,18 +229,19 @@ def ct.out(a: Nv.Out, b: Nv.Out, +q: Bk.Quan, -x: Cd.Val, h: {Nv.Code.const(N.rw
     case Nv.Out{+sa, +ca, +ra, _, _} Nv.Out{+sb, +cb, +rb, _, _}:
       ct.of(Nv.Tup.const(q, Nv.Code.const(ra), Nv.Code.const(rb)), q, sa, ca, ra, sb, cb, rb, x, h)
 
-# the constant x is the value of g, which has run
+# the constant x is the value of g, which has run, and g has a term of its size
 def CN(-g: Gh.G, -sg: Nm.Trie<Nv.Sig>, -x: Cd.Val) -> Data:
-  K.P2({Gh.val(sg, g) == x : Cd.Val}, {Gh.full(g) == True{} : Bool})
+  K.P2({Gh.val(sg, g) == x : Cd.Val}, K.P2({Gh.full(g) == True{} : Bool}, Li.Le(dsz(x), Sz.sz(Gh.tm(g)))))
 
-def ct.pair(+q: Bk.Quan, -sg: Nm.Trie<Nv.Sig>, +ga: Gh.G, +gb: Gh.G, -xa: Cd.Val, -xb: Cd.Val, -x: Cd.Val, ha: CN(ga, sg, xa), hb: CN(gb, sg, xb), e: {Cd.Val.tup{q, xa, xb} == x : Cd.Val}) -> CN(Gh.G.tup{q, ga, gb}, sg, x):
-  (ea, fa) = ha
-  (eb, fb) = hb
+def ct.pair(+q: Bk.Quan, -sg: Nm.Trie<Nv.Sig>, +ga: Gh.G, +gb: Gh.G, +xa: Cd.Val, +xb: Cd.Val, -x: Cd.Val, ha: CN(ga, sg, xa), hb: CN(gb, sg, xb), +e: {Cd.Val.tup{q, xa, xb} == x : Cd.Val}) -> CN(Gh.G.tup{q, ga, gb}, sg, x):
+  (ea, fa, da) = ha
+  (eb, fb, db) = hb
   ((%e : {Cd.Val.tup{q, Gh.val(sg, ga), Gh.val(sg, gb)} == _ : Cd.Val}; (%ea : {Cd.Val.tup{q, Gh.val(sg, ga), Gh.val(sg, gb)} == Cd.Val.tup{q, _, xb} : Cd.Val}; (%eb : {Cd.Val.tup{q, Gh.val(sg, ga), Gh.val(sg, gb)} == Cd.Val.tup{q, Gh.val(sg, ga), _} : Cd.Val}; {==}
         : {Cd.Val.tup{q, Gh.val(sg, ga), Gh.val(sg, gb)} == Cd.Val.tup{q, Gh.val(sg, ga), xb} : Cd.Val})
       : {Cd.Val.tup{q, Gh.val(sg, ga), Gh.val(sg, gb)} == Cd.Val.tup{q, xa, xb} : Cd.Val})
     : {Cd.Val.tup{q, Gh.val(sg, ga), Gh.val(sg, gb)} == x : Cd.Val}),
-   K.and.i(Bool.or(Cd.Quan.is_dead(q), Gh.full(ga)), Gh.full(gb), Pd.or.r(Cd.Quan.is_dead(q), Gh.full(ga), fa), fb))
+   K.and.i(Bool.or(Cd.Quan.is_dead(q), Gh.full(ga)), Gh.full(gb), Pd.or.r(Cd.Quan.is_dead(q), Gh.full(ga), fa), fb),
+   (%e : Li.Le(dsz(_), Sz.sz(Gh.tm(Gh.G.tup{q, ga, gb}))); Sz.le.add2(dsz(xa), Sz.sz(Gh.tm(ga)), dsz(xb), Sz.sz(Gh.tm(gb)), da, db) : Li.Le(dsz(x), Sz.sz(Gh.tm(Gh.G.tup{q, ga, gb})))))
 
 def ct.tup(q: Bk.Quan, ma: Maybe<&2, Cd.Val>, mb: Maybe<&2, Cd.Val>, -sg: Nm.Trie<Nv.Sig>, +ga: Gh.G, +gb: Gh.G, -x: Cd.Val, e: {Nv.Tup.const(q, ma, mb) == Some{x} : Maybe<&2, Cd.Val>},
   ha: @+y: Cd.Val -> @h: {ma == Some{y} : Maybe<&2, Cd.Val>} -> CN(ga, sg, y), hb: @+y: Cd.Val -> @h: {mb == Some{y} : Maybe<&2, Cd.Val>} -> CN(gb, sg, y)) -> CN(Gh.G.tup{q, ga, gb}, sg, x):
@@ -228,12 +266,12 @@ def ct.tup(q: Bk.Quan, ma: Maybe<&2, Cd.Val>, mb: Maybe<&2, Cd.Val>, -sg: Nm.Tri
       so.no(CN(Gh.G.tup{Bk.Quan.Q2{}, ga, gb}, sg, x), None{}, x, {==}, e)
 
 # a term whose raw code is the constant x has this value
-def ct.raw(u: Bk.Term, +ds: List<&2, Bk.Def>, +es: Gh.G, +x: Cd.Val, h: {Nv.Code.const(N.rw(Pd.OU(Nv.Sigs.of(ds), u, es, None{}, Nil{}))) == Some{x} : Maybe<&2, Cd.Val>}) -> CN(Rw.RAW(ds, u, es), Nv.Sigs.of(ds), x):
+def ct.raw(u: Bk.Term, +ds: List<&2, Bk.Def>, +es: Gh.G, +x: Cd.Val, +h: {Nv.Code.const(N.rw(Pd.OU(Nv.Sigs.of(ds), u, es, None{}, Nil{}))) == Some{x} : Maybe<&2, Cd.Val>}) -> CN(Rw.RAW(ds, u, es), Nv.Sigs.of(ds), x):
   match u:
     case Bk.Term.Lab{+k}:
-      (so.eq(Cd.Val.lab{k}, x, h), {==})
+      (so.eq(Cd.Val.lab{k}, x, h), {==}, (%so.eq(Cd.Val.lab{k}, x, h) : Li.Le(dsz(_), 1n); {==} : Li.Le(dsz(x), 1n)))
     case Bk.Term.Rfl{}:
-      (so.eq(Cd.Val.rfl{}, x, h), {==})
+      (so.eq(Cd.Val.rfl{}, x, h), {==}, (%so.eq(Cd.Val.rfl{}, x, h) : Li.Le(dsz(_), 1n); {==} : Li.Le(dsz(x), 1n)))
     case Bk.Term.Tup{+q, +a, +b}:
       +oa = Pd.OU(Nv.Sigs.of(ds), a, es, None{}, Nil{})
       +ob = Pd.OU(Nv.Sigs.of(ds), b, es, None{}, Nil{})
@@ -278,7 +316,3 @@ def ct.raw(u: Bk.Term, +ds: List<&2, Bk.Def>, +es: Gh.G, +x: Cd.Val, h: {Nv.Code
 def tup.cn(+q: Bk.Quan, +a: Bk.Term, +b: Bk.Term, +ds: List<&2, Bk.Def>, +es: Gh.G, +x: Cd.Val, e: {Nv.Tup.const(q, Nv.Code.const(N.rw(Pd.OU(Nv.Sigs.of(ds), a, es, None{}, Nil{}))), Nv.Code.const(N.rw(Pd.OU(Nv.Sigs.of(ds), b, es, None{}, Nil{})))) == Some{x} : Maybe<&2, Cd.Val>}) ->
   CN(Gh.G.tup{q, Rw.RAW(ds, a, es), Rw.RAW(ds, b, es)}, Nv.Sigs.of(ds), x):
   ct.tup(q, Nv.Code.const(N.rw(Pd.OU(Nv.Sigs.of(ds), a, es, None{}, Nil{}))), Nv.Code.const(N.rw(Pd.OU(Nv.Sigs.of(ds), b, es, None{}, Nil{}))), Nv.Sigs.of(ds), Rw.RAW(ds, a, es), Rw.RAW(ds, b, es), x, e, y => g => ct.raw(a, ds, es, y, g), y => g => ct.raw(b, ds, es, y, g))
-
-def tup.val(+q: Bk.Quan, +a: Bk.Term, +b: Bk.Term, +ds: List<&2, Bk.Def>, +es: Gh.G, +x: Cd.Val, e: {Nv.Tup.const(q, Nv.Code.const(N.rw(Pd.OU(Nv.Sigs.of(ds), a, es, None{}, Nil{}))), Nv.Code.const(N.rw(Pd.OU(Nv.Sigs.of(ds), b, es, None{}, Nil{})))) == Some{x} : Maybe<&2, Cd.Val>}) ->
-  {Cd.Val.tup{q, Gh.val(Nv.Sigs.of(ds), Rw.RAW(ds, a, es)), Gh.val(Nv.Sigs.of(ds), Rw.RAW(ds, b, es))} == x : Cd.Val}:
-  K.p2.fst({Gh.val(Nv.Sigs.of(ds), Gh.G.tup{q, Rw.RAW(ds, a, es), Rw.RAW(ds, b, es)}) == x : Cd.Val}, {Gh.full(Gh.G.tup{q, Rw.RAW(ds, a, es), Rw.RAW(ds, b, es)}) == True{} : Bool}, tup.cn(q, a, b, ds, es, x, e))

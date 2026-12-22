@@ -20,6 +20,8 @@ import ./evn.bend as Ev
 import ./pend.bend as Pd
 import ./sigs.bend as Sg
 import ./state.bend as S
+import ./peak.bend as Pk
+import ./bound.bend as Bd
 import ./state2.bend as S2
 
 # Contexts
@@ -121,11 +123,11 @@ def no.stk(-ds: List<&2, Bk.Def>, +t: Bk.Term, h: E.No(ds, t)) -> Ev.Stk(ds, t):
 # Calls that Eval may not get to
 # ------------------------------
 
-def sl.no(+ds: List<&2, Bk.Def>, +fs: List<&2, S.Fr>, h: S.FsOk(fs, ds), e: {S.al(fs) == True{} : Bool}, +k: List<&2, Word(8n)>, +v: Bk.Term, +R: Gh.G, hd: S.DefOk(ds, k, v), hr: Gh.wf(R, ds),
+def sl.no(+ds: List<&2, Bk.Def>, +fs: List<&2, S.Fr>, h: S.FsOk(fs, ds), e: {S.al(fs) == True{} : Bool}, +k: List<&2, Word(8n)>, +v: Bk.Term, +R: Gh.G, hd: S.DefOk(ds, k, v), hr: Gh.wa(R, ds),
   hf: S.Few(S.rln(R), v), +xs: List<&2, El.Arg>, hn: {S.isw(v, R) == False{} : Bool}) -> Ev.Stk(ds, Cx.plugs(S.cx(fs), El.Term.spine(xs, Gh.rt(Gh.xa(R), k)))):
   stk.plugs(S.cx(fs), ds, El.Term.spine(xs, Gh.rt(Gh.xa(R), k)), cs.ok(fs, ds, h, e), no.stk(ds, El.Term.spine(xs, Gh.rt(Gh.xa(R), k)), Cx.args.no(xs, ds, Gh.rt(Gh.xa(R), k), S2.rt.no(R, ds, k, v, hd, hr, hf, hn))))
 
-def rv.push.go(a: Bool, b: Bool, +ds: List<&2, Bk.Def>, +fs: List<&2, S.Fr>, h: S.FsOk(fs, ds), +k: List<&2, Word(8n)>, +v: Bk.Term, +R: Gh.G, hd: S.DefOk(ds, k, v), hr: Gh.wf(R, ds),
+def rv.push.go(a: Bool, b: Bool, +ds: List<&2, Bk.Def>, +fs: List<&2, S.Fr>, h: S.FsOk(fs, ds), +k: List<&2, Word(8n)>, +v: Bk.Term, +R: Gh.G, hd: S.DefOk(ds, k, v), hr: Gh.wa(R, ds),
   hf: S.Few(S.rln(R), v), +xs: List<&2, El.Arg>, -w: Nat, -x: Nat, d: Nat, g: {w == 1n+Nat.add(d, x) : Nat}, ea: {S.al(fs) == a : Bool}, eb: {S.isw(v, R) == b : Bool}) ->
   S.Rv(a, a && b, ds, Cx.plugs(S.cx(fs), El.Term.spine(xs, Gh.rt(Gh.xa(R), k))), w, Cx.plugs(S.cx(fs), El.Term.spine(xs, Gh.rt(Gh.xa(R), k))), x):
   match a b:
@@ -137,12 +139,12 @@ def rv.push.go(a: Bool, b: Bool, +ds: List<&2, Bk.Def>, +fs: List<&2, S.Fr>, h: 
       {==}
 
 # the call has the arguments R, and its next one starts to run
-def rv.push(+ds: List<&2, Bk.Def>, +fs: List<&2, S.Fr>, h: S.FsOk(fs, ds), +k: List<&2, Word(8n)>, +v: Bk.Term, +R: Gh.G, hd: S.DefOk(ds, k, v), hr: Gh.wf(R, ds),
+def rv.push(+ds: List<&2, Bk.Def>, +fs: List<&2, S.Fr>, h: S.FsOk(fs, ds), +k: List<&2, Word(8n)>, +v: Bk.Term, +R: Gh.G, hd: S.DefOk(ds, k, v), hr: Gh.wa(R, ds),
   hf: S.Few(S.rln(R), v), +xs: List<&2, El.Arg>, -w: Nat, -x: Nat, d: Nat, g: {w == 1n+Nat.add(d, x) : Nat}) ->
   S.Rv(S.al(fs), S.al(fs) && S.isw(v, R), ds, Cx.plugs(S.cx(fs), El.Term.spine(xs, Gh.rt(Gh.xa(R), k))), w, Cx.plugs(S.cx(fs), El.Term.spine(xs, Gh.rt(Gh.xa(R), k))), x):
   rv.push.go(S.al(fs), S.isw(v, R), ds, fs, h, k, v, R, hd, hr, hf, xs, w, x, d, g, {==}, {==})
 
-def rv.pop.go(a: Bool, b: Bool, +ds: List<&2, Bk.Def>, +fs: List<&2, S.Fr>, h: S.FsOk(fs, ds), +k: List<&2, Word(8n)>, +v: Bk.Term, +R: Gh.G, hd: S.DefOk(ds, k, v), hr: Gh.wf(R, ds),
+def rv.pop.go(a: Bool, b: Bool, +ds: List<&2, Bk.Def>, +fs: List<&2, S.Fr>, h: S.FsOk(fs, ds), +k: List<&2, Word(8n)>, +v: Bk.Term, +R: Gh.G, hd: S.DefOk(ds, k, v), hr: Gh.wa(R, ds),
   hf: S.Few(S.rln(R), v), +xs: List<&2, El.Arg>, -w: Nat, -x: Nat, d: Nat, g: {w == 1n+Nat.add(d, x) : Nat}, ea: {S.al(fs) == a : Bool}, eb: {S.isw(v, R) == b : Bool}) ->
   S.Rv(a && b, a, ds, Cx.plugs(S.cx(fs), El.Term.spine(xs, Gh.rt(Gh.xa(R), k))), w, Cx.plugs(S.cx(fs), El.Term.spine(xs, Gh.rt(Gh.xa(R), k))), x):
   match a b:
@@ -154,7 +156,7 @@ def rv.pop.go(a: Bool, b: Bool, +ds: List<&2, Bk.Def>, +fs: List<&2, S.Fr>, h: S
       {==}
 
 # the argument after R has its value
-def rv.pop(+ds: List<&2, Bk.Def>, +fs: List<&2, S.Fr>, h: S.FsOk(fs, ds), +k: List<&2, Word(8n)>, +v: Bk.Term, +R: Gh.G, hd: S.DefOk(ds, k, v), hr: Gh.wf(R, ds),
+def rv.pop(+ds: List<&2, Bk.Def>, +fs: List<&2, S.Fr>, h: S.FsOk(fs, ds), +k: List<&2, Word(8n)>, +v: Bk.Term, +R: Gh.G, hd: S.DefOk(ds, k, v), hr: Gh.wa(R, ds),
   hf: S.Few(S.rln(R), v), +xs: List<&2, El.Arg>, -w: Nat, -x: Nat, d: Nat, g: {w == 1n+Nat.add(d, x) : Nat}) ->
   S.Rv(S.al(fs) && S.isw(v, R), S.al(fs), ds, Cx.plugs(S.cx(fs), El.Term.spine(xs, Gh.rt(Gh.xa(R), k))), w, Cx.plugs(S.cx(fs), El.Term.spine(xs, Gh.rt(Gh.xa(R), k))), x):
   rv.pop.go(S.al(fs), S.isw(v, R), ds, fs, h, k, v, R, hd, hr, hf, xs, w, x, d, g, {==}, {==})
@@ -300,9 +302,9 @@ def raw.ok(+g: Gh.G, -fs: List<&2, S.Fr>, -ds: List<&2, Bk.Def>, h: Gh.wf(g, ds)
       ({==}, h, hf)
 
 # the state s runs the raw value g next
-def go.raw(+ds: List<&2, Bk.Def>, -kf: List<&2, Cd.Frame>, -s: S.Cf, +g: Gh.G, +fs: List<&2, S.Fr>, nf: {S.isfin(s) == False{} : Bool}, hg: Gh.wf(g, ds), hf: S.FsOk(fs, ds), w: Nat, k: K.KE(Nv.Book.code(ds), S.kst(ds, s, kf), Cd.Step.eval(Gh.val(Nv.Sigs.of(ds), g), S.kfs(Nv.Sigs.of(ds), fs, kf)), w),
+def go.raw(+ds: List<&2, Bk.Def>, +kf: List<&2, Cd.Frame>, +s: S.Cf, +g: Gh.G, +fs: List<&2, S.Fr>, nf: {S.isfin(s) == False{} : Bool}, hg: Gh.wf(g, ds), hf: S.FsOk(fs, ds), +w: Nat, b: Pk.Hw(w, S.Bo(S.tms(s), kf)), k: K.KE(Nv.Book.code(ds), S.kst(ds, s, kf), Cd.Step.eval(Gh.val(Nv.Sigs.of(ds), g), S.kfs(Nv.Sigs.of(ds), fs, kf)), w),
   r: S.Rv(S.als(s), S.al(fs), ds, S.tms(s), S.mw(s), Cx.plugs(S.cx(fs), Gh.tm(g)), Nat.add(Wt.gw(g), S.fw(fs)))) -> S.Res<ds, kf, s>:
-  S.Res.go{S.mkraw(g, fs), nf, raw.ok(g, fs, ds, hg, hf), w, K.ke.eq(Nv.Book.code(ds), S.kst(ds, s, kf), Cd.Step.eval(Gh.val(Nv.Sigs.of(ds), g), S.kfs(Nv.Sigs.of(ds), fs, kf)), S.kst(ds, S.mkraw(g, fs), kf), w, raw.kst(g, ds, fs, kf), k),
+  S.Res.go{S.mkraw(g, fs), nf, raw.ok(g, fs, ds, hg, hf), w, Bd.bl(w, ds, s, S.mkraw(g, fs), kf, b), K.ke.eq(Nv.Book.code(ds), S.kst(ds, s, kf), Cd.Step.eval(Gh.val(Nv.Sigs.of(ds), g), S.kfs(Nv.Sigs.of(ds), fs, kf)), S.kst(ds, S.mkraw(g, fs), kf), w, raw.kst(g, ds, fs, kf), k),
     (%raw.als(g, fs) : S.Rv(S.als(s), _, ds, S.tms(s), S.mw(s), S.tms(S.mkraw(g, fs)), S.mw(S.mkraw(g, fs)));
       (%raw.tms(g, fs) : S.Rv(S.als(s), S.al(fs), ds, S.tms(s), S.mw(s), _, S.mw(S.mkraw(g, fs)));
         (%raw.mw(g, fs) : S.Rv(S.als(s), S.al(fs), ds, S.tms(s), S.mw(s), Cx.plugs(S.cx(fs), Gh.tm(g)), _); r
@@ -311,10 +313,10 @@ def go.raw(+ds: List<&2, Bk.Def>, -kf: List<&2, Cd.Frame>, -s: S.Cf, +g: Gh.G, +
       : S.Rv(S.als(s), S.als(S.mkraw(g, fs)), ds, S.tms(s), S.mw(s), S.tms(S.mkraw(g, fs)), S.mw(S.mkraw(g, fs))))}
 
 # the state s goes to s2
-def go.x(-ds: List<&2, Bk.Def>, -kf: List<&2, Cd.Frame>, -s: S.Cf, s2: S.Cf, nf: {S.isfin(s) == False{} : Bool}, ok: S.Ok(s2, ds), k: K.KX(Nv.Book.code(ds), S.kst(ds, s, kf), S.kst(ds, s2, kf)),
+def go.x(+ds: List<&2, Bk.Def>, +kf: List<&2, Cd.Frame>, +s: S.Cf, +s2: S.Cf, nf: {S.isfin(s) == False{} : Bool}, ok: S.Ok(s2, ds), k: Pk.KB(Nv.Book.code(ds), S.kst(ds, s, kf), S.kst(ds, s2, kf), S.Bo(S.tms(s), kf)),
   r: S.Rv(S.als(s), S.als(s2), ds, S.tms(s), S.mw(s), S.tms(s2), S.mw(s2))) -> S.Res<ds, kf, s>:
-  (w, k1) = k
-  S.Res.go{s2, nf, ok, w, k1, r}
+  (+w, k1, b) = k
+  S.Res.go{s2, nf, ok, w, Bd.bl(w, ds, s, s2, kf, b), k1, r}
 
 # States that go on
 # -----------------

@@ -49,7 +49,7 @@ def mv.lam.data(+sg: Nm.Trie<Nv.Sig>, +q0: Bk.Quan, +b: Bk.Term, +es: Gh.G, +me:
 # -----------------
 
 def k.lam.arg(bl: Bool, bf: Bool, +ds: List<&2, Bk.Def>, +sg: Nm.Trie<Nv.Sig>, +kd: List<&2, Cd.Def>, +me: Maybe<&2, List<&2, Word(8n)>>, +Z: Cd.Val, +Y: List<&2, Pd.FI>, +kf: List<&2, Cd.Frame>, +F: Nat, +w: Nat, +es: Gh.G, +q0: Bk.Quan, +b: Bk.Term, +t: Bool, +q: Bk.Quan, +x: Gh.G, +xs: List<&2, Pd.AI>,
-  +hs: Gh.wf(es, ds), +hx: Pd.IOk(Nv.Me.tree(me), t, q, x, ds), hr: Pd.XOk(Pd.cat(xs, Y), Nv.Me.tree(me), ds),
+  +hs: Gh.we(es, ds), +hx: Pd.IOk(Nv.Me.tree(me), t, q, x, ds), hr: Pd.XOk(Pd.cat(xs, Y), Nv.Me.tree(me), ds),
   +el: {Cd.Bool.is_eq(Cd.Quan.is_dead(q0), Cd.Quan.is_dead(q)) == bl : Bool}, +ef: {N.fits(q0, Gh.val(sg, x)) == bf : Bool}, +eg: {N.fits(q0, Gh.val(sg, x)) == El.Quan.fits(q0, Gh.tm(x)) : Bool}, +hl: Kt.HL(Y, me, Bk.Term.Lam{q0, b}, es, Pd.Pn.args{Con{Pd.AI{t, q, x}, xs}}), f: Kt.IH(b, ds, sg, kd, me, Z, kf, F)) ->
   Kt.KWof(ds, sg, kd, me, Z, Y, kf, F, Bk.Term.Lam{q0, b}, es, Pd.Pn.args{Con{Pd.AI{t, q, x}, xs}}, w):
   match bl bf:
@@ -87,7 +87,7 @@ def mv.lam2(+sg: Nm.Trie<Nv.Sig>, +q0: Bk.Quan, +b: Bk.Term, +es: Gh.G, +me: May
     N.lam.two(me, Z, q0, r, t, rest, o, kd, Gh.val(sg, a), Gh.val(sg, c), Pd.plx(sg, Pd.cat(xs, Y)), vs, kf, hd, hf))
 
 def k.lam.two(bl: Bool, bf: Bool, +ds: List<&2, Bk.Def>, +sg: Nm.Trie<Nv.Sig>, +kd: List<&2, Cd.Def>, +me: Maybe<&2, List<&2, Word(8n)>>, +Z: Cd.Val, +Y: List<&2, Pd.FI>, +kf: List<&2, Cd.Frame>, +F: Nat, +w: Nat, +es: Gh.G, +q0: Bk.Quan, +b: Bk.Term, +t: Bool, +q: Bk.Quan, +r: Bk.Quan, +a: Gh.G, +c: Gh.G, +xs: List<&2, Pd.AI>,
-  +hs: Gh.wf(es, ds), +hq: {Cd.Quan.is_dead(q) == False{} : Bool}, +hx: Pd.IOk(Nv.Me.tree(me), t, El.Quan.fld(r, q), a, ds), hr: Pd.XOk(Pd.cat(Con{Pd.AI{t, q, c}, xs}, Y), Nv.Me.tree(me), ds),
+  +hs: Gh.we(es, ds), +hq: {Cd.Quan.is_dead(q) == False{} : Bool}, +hx: Pd.IOk(Nv.Me.tree(me), t, El.Quan.fld(r, q), a, ds), hr: Pd.XOk(Pd.cat(Con{Pd.AI{t, q, c}, xs}, Y), Nv.Me.tree(me), ds),
   +el: {Cd.Bool.is_eq(Cd.Quan.is_dead(q0), Cd.Quan.is_dead(r)) == bl : Bool}, +ef: {N.fits(q0, Gh.val(sg, a)) == bf : Bool}, +eg: {N.fits(q0, Gh.val(sg, a)) == El.Quan.fits(q0, Gh.tm(a)) : Bool}, +hl: Kt.HL(Y, me, Bk.Term.Lam{q0, b}, es, Pd.Pn.two{t, q, r, a, c, xs}), f: Kt.IH(b, ds, sg, kd, me, Z, kf, F)) ->
   Kt.KWof(ds, sg, kd, me, Z, Y, kf, F, Bk.Term.Lam{q0, b}, es, Pd.Pn.two{t, q, r, a, c, xs}, w):
   match bl bf:

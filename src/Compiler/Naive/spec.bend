@@ -171,3 +171,18 @@ def State.words(+ds: List<&2, Cd.Def>, s: Cd.State) -> Maybe<&2, Nat>:
           Some{Frames.words(fs)}
         case _:
           None{}
+
+# on the way to a result, a run holds at the end of each block 5/2 words at most
+# for each node of Eval's largest term
+law naive.memory:
+  for +ds: List<&2, Bk.Def>
+  for +i: List<&2, Word(8n)>
+  for +m: Nat
+  for +o: List<&2, Word(8n)>
+  for h: {Pg.Program.result(ds, El.Eval.steps(m, ds, Pg.Program.start(i))) == Some{o} : Maybe<&2, List<&2, Word(8n)>>}
+  for +n: Nat
+  for +s: Cd.State
+  for +w: Nat
+  for hs: {Book.run(n, ds, i) == Cd.Step.next{s} : Cd.Step}
+  for hw: {State.words(Nv.Book.code(ds), s) == Some{w} : Maybe<&2, Nat>}
+  {Nat.is_le(Nat.mul(2n, w), Nat.mul(5n, Pg.Program.largest.go(m, ds, Pg.Program.start(i)))) == True{} : Bool}

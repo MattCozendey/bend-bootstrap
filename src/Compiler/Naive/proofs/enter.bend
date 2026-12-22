@@ -116,7 +116,7 @@ def rv.vals(R: Gh.G, +Y: List<&2, Pd.FI>, +sg: Nm.Trie<Nv.Sig>) -> {Cd.Val.appen
     case Gh.G.con{_, _, _}:
       {==}
 
-def rv.ok(R: Gh.G, -Y: List<&2, Pd.FI>, -ds: List<&2, Bk.Def>, h: Gh.wf(R, ds), g: Pd.XOk(Pd.ay(Y), True{}, ds)) -> Pd.XOk(Pd.ay(rv(R, Y)), True{}, ds):
+def rv.ok(R: Gh.G, -Y: List<&2, Pd.FI>, -ds: List<&2, Bk.Def>, h: Gh.wa(R, ds), g: Pd.XOk(Pd.ay(Y), True{}, ds)) -> Pd.XOk(Pd.ay(rv(R, Y)), True{}, ds):
   match R:
     case Gh.G.arg{+q, +a, +b}:
       (hq, ha, hb) = h
@@ -223,7 +223,7 @@ def call.in(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +v: Bk.Term, +Z: Cd.V
     K.KR1(kd, Cd.Step.call(_, Z, kf), N.St(Nv.Out.code(o), N.en2(Z, Cd.Val.nil{}, Z), kf))
   (0n, {==})
 
-def call.go(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +v: Bk.Term, +q: Bk.Quan, +a: Gh.G, +R: Gh.G, +kf: List<&2, Cd.Frame>, +F: Nat, hd: S.DefOk(ds, k, v), hr: Gh.wf(Gh.G.arg{q, a, R}, ds),
+def call.go(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +v: Bk.Term, +q: Bk.Quan, +a: Gh.G, +R: Gh.G, +kf: List<&2, Cd.Frame>, +F: Nat, hd: S.DefOk(ds, k, v), hr: Gh.wa(Gh.G.arg{q, a, R}, ds),
   +q1: Bk.Quan, +x1: Gh.G, +Y: List<&2, Pd.FI>, +el: {rv(Gh.G.arg{q, a, R}, Nil{}) == Con{Pd.FI{q1, x1}, Y} : List<&2, Pd.FI>}, hl: Kt.HL(Y, Some{k}, v, Gh.G.nil{}, Pd.Pn.args{[Pd.AI{False{}, q1, x1}]})) -> CK<ds, k, v, Gh.G.arg{q, a, R}, kf, F>:
   (+hb, +ht) = hd
   +sg = Nv.Sigs.of(ds)
@@ -241,7 +241,7 @@ def call.go(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +v: Bk.Term, +q: Bk.Q
       Kb.kw(v, ds, sg, kd, Some{k}, Z, Y, kf, F, w0, Gh.G.nil{}, p, {==}, (%el : Pd.XOk(Pd.ay(_), True{}, ds); rv.ok(A, Nil{}, ds, hr, {==}) : Pd.POk(p, Y, True{}, ds)), {==}, Kb.mw.is(v, Gh.G.nil{}, p, Y, F), {==}, hl)
       : Kt.KW<ds, sg, kd, Some{k}, Z, s0, t0, w0, S2.rwp(v, A), kf, F>)}
 
-def call.of(M: List<&2, Pd.FI>, +ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +v: Bk.Term, +q: Bk.Quan, +a: Gh.G, +R: Gh.G, +kf: List<&2, Cd.Frame>, +F: Nat, hd: S.DefOk(ds, k, v), hr: Gh.wf(Gh.G.arg{q, a, R}, ds),
+def call.of(M: List<&2, Pd.FI>, +ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +v: Bk.Term, +q: Bk.Quan, +a: Gh.G, +R: Gh.G, +kf: List<&2, Cd.Frame>, +F: Nat, hd: S.DefOk(ds, k, v), hr: Gh.wa(Gh.G.arg{q, a, R}, ds),
   hn: {Ar.is_leaf(S2.rwp(v, R)) == False{} : Bool}, +e: {rv(R, Nil{}) == M : List<&2, Pd.FI>}) -> CK<ds, k, v, Gh.G.arg{q, a, R}, kf, F>:
   match M:
     case Nil{}:
@@ -257,6 +257,6 @@ def call.of(M: List<&2, Pd.FI>, +ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +
             : {Ar.is_leaf(W.WP(v, Nil{}, Pd.agx(Pd.ay(M1)))) == False{} : Bool})))
 
 # a call of the def k with the arguments R and then a, when it needs a
-def call(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +v: Bk.Term, +q: Bk.Quan, +a: Gh.G, +R: Gh.G, +kf: List<&2, Cd.Frame>, +F: Nat, hd: S.DefOk(ds, k, v), hr: Gh.wf(Gh.G.arg{q, a, R}, ds),
+def call(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +v: Bk.Term, +q: Bk.Quan, +a: Gh.G, +R: Gh.G, +kf: List<&2, Cd.Frame>, +F: Nat, hd: S.DefOk(ds, k, v), hr: Gh.wa(Gh.G.arg{q, a, R}, ds),
   hn: {Ar.is_leaf(S2.rwp(v, R)) == False{} : Bool}) -> CK<ds, k, v, Gh.G.arg{q, a, R}, kf, F>:
   call.of(rv(R, Nil{}), ds, k, v, q, a, R, kf, F, hd, hr, hn, {==})

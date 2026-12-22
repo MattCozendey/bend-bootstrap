@@ -127,7 +127,7 @@ def raw.tm(u: Bk.Term, +ds: List<&2, Bk.Def>, +es: Gh.G) -> {Gh.tm(RAW(ds, u, es
     case Bk.Term.Rwt{_, _, _}:
       {==}
 
-def rawf.wf(tk: Bool, -v: Bk.Term, -k: List<&2, Word(8n)>, -es: Gh.G, -ds: List<&2, Bk.Def>, h: Gh.wf(es, ds), e: {Gh.bod(El.Book.get(ds, k)) == Some{v} : Maybe<Bk.Term>}, g: {Nv.Term.is_fun(v) == tk : Bool}) ->
+def rawf.wf(tk: Bool, -v: Bk.Term, -k: List<&2, Word(8n)>, -es: Gh.G, -ds: List<&2, Bk.Def>, h: Gh.we(es, ds), e: {Gh.bod(El.Book.get(ds, k)) == Some{v} : Maybe<Bk.Term>}, g: {Nv.Term.is_fun(v) == tk : Bool}) ->
   Gh.wf(rawf(tk, v, k, es), ds):
   match tk:
     case True{}:
@@ -135,14 +135,14 @@ def rawf.wf(tk: Bool, -v: Bk.Term, -k: List<&2, Word(8n)>, -es: Gh.G, -ds: List<
     case False{}:
       ({==}, h)
 
-def rawr.wf(m: Maybe<Bk.Term>, -k: List<&2, Word(8n)>, -es: Gh.G, -ds: List<&2, Bk.Def>, h: Gh.wf(es, ds), e: {Gh.bod(El.Book.get(ds, k)) == m : Maybe<Bk.Term>}) -> Gh.wf(rawr(m, k, es), ds):
+def rawr.wf(m: Maybe<Bk.Term>, -k: List<&2, Word(8n)>, -es: Gh.G, -ds: List<&2, Bk.Def>, h: Gh.we(es, ds), e: {Gh.bod(El.Book.get(ds, k)) == m : Maybe<Bk.Term>}) -> Gh.wf(rawr(m, k, es), ds):
   match m:
     case Some{+v}:
       rawf.wf(Nv.Term.is_fun(v), v, k, es, ds, h, e, {==})
     case None{}:
       ({==}, h)
 
-def raw.wf(u: Bk.Term, +ds: List<&2, Bk.Def>, +es: Gh.G, +h: Gh.wf(es, ds)) -> Gh.wf(RAW(ds, u, es), ds):
+def raw.wf(u: Bk.Term, +ds: List<&2, Bk.Def>, +es: Gh.G, +h: Gh.we(es, ds)) -> Gh.wf(RAW(ds, u, es), ds):
   match u:
     case Bk.Term.Var{i}:
       Gh.ng.wf(es, i, ds, h)

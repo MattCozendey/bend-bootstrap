@@ -162,7 +162,7 @@ def so.end(+ds: List<&2, Bk.Def>, +kf: List<&2, Cd.Frame>, +e: Cd.Step, +f: Nat,
 
 def so.res0(+ds: List<&2, Bk.Def>, +kf: List<&2, Cd.Frame>, +e: Cd.Step, +h: {S3.nx(e) == False{} : Bool}, +s: S.Cf, okS: S.Ok(s, ds), r: S.Res<ds, kf, s>, +k0: {S.kst(ds, s, kf) == e : Cd.Step}) -> So(S.als(s), ds, kf, S.tms(s), e):
   match r:
-    case S.Res.go{+s2, nf, ok, w, k, r1}:
+    case S.Res.go{+s2, nf, ok, w, _, k, r1}:
       end.zero(So(S.als(s), ds, kf, S.tms(s), e), S.kst(ds, s, kf), e, h, S3.kst.nx(s, ds, kf, okS, nf), k0)
     case S.Res.stuck{w, k, r1}:
       end.stk(So(S.als(s), ds, kf, S.tms(s), e), Nv.Book.code(ds), S.kst(ds, s, kf), e, 0n, h, w, k, k0)
@@ -172,7 +172,7 @@ def so.res0(+ds: List<&2, Bk.Def>, +kf: List<&2, Cd.Frame>, +e: Cd.Step, +h: {S3
 def so.res1(+f: Nat, +ds: List<&2, Bk.Def>, +kf: List<&2, Cd.Frame>, +e: Cd.Step, +h: {S3.nx(e) == False{} : Bool}, +s: S.Cf, r: S.Res<ds, kf, s>, +k0: {Cd.State.run(1n+f, Nv.Book.code(ds), S.kst(ds, s, kf)) == e : Cd.Step},
   ih: @+s2: S.Cf -> @ok: S.Ok(s2, ds) -> @k1: {Cd.State.run(f, Nv.Book.code(ds), S.kst(ds, s2, kf)) == e : Cd.Step} -> So(S.als(s2), ds, kf, S.tms(s2), e)) -> So(S.als(s), ds, kf, S.tms(s), e):
   match r:
-    case S.Res.go{+s2, nf, ok, w, k, r1}:
+    case S.Res.go{+s2, nf, ok, w, _, k, r1}:
       so.rv(S.als(s), S.als(s2), ds, kf, S.tms(s), S.mw(s), S.tms(s2), S.mw(s2), e, r1, ih(s2, ok, run.past(Nv.Book.code(ds), S.kst(ds, s, kf), S.kst(ds, s2, kf), e, f, h, w, k, k0)))
     case S.Res.stuck{w, k, r1}:
       end.stk(So(S.als(s), ds, kf, S.tms(s), e), Nv.Book.code(ds), S.kst(ds, s, kf), e, 1n+f, h, w, k, k0)

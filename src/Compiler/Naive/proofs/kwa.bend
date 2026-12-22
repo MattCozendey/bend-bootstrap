@@ -117,7 +117,7 @@ def leaf.e(tree: Bool, -ds: List<&2, Bk.Def>, +u: Bk.Term, +es: Gh.G, +xs: List<
       Cx.Pg.same{{==}, 0n, hw}
 
 # the walk ends at u at once
-def k.leaf(+ds: List<&2, Bk.Def>, +sg: Nm.Trie<Nv.Sig>, +kd: List<&2, Cd.Def>, +me: Maybe<&2, List<&2, Word(8n)>>, +Z: Cd.Val, +Y: List<&2, Pd.FI>, +kf: List<&2, Cd.Frame>, +F: Nat, +w: Nat, +es: Gh.G, +u: Bk.Term, +p: Pd.Pn, hs: Gh.wf(es, ds), +hp: Pd.POk(p, Y, Nv.Me.tree(me), ds), +hn: {Pd.not.fl(p) == True{} : Bool}, eo: LO(sg, u, Gh.tns(es), me, Pd.sd(p)),
+def k.leaf(+ds: List<&2, Bk.Def>, +sg: Nm.Trie<Nv.Sig>, +kd: List<&2, Cd.Def>, +me: Maybe<&2, List<&2, Word(8n)>>, +Z: Cd.Val, +Y: List<&2, Pd.FI>, +kf: List<&2, Cd.Frame>, +F: Nat, +w: Nat, +es: Gh.G, +u: Bk.Term, +p: Pd.Pn, hs: Gh.we(es, ds), +hp: Pd.POk(p, Y, Nv.Me.tree(me), ds), +hn: {Pd.not.fl(p) == True{} : Bool}, eo: LO(sg, u, Gh.tns(es), me, Pd.sd(p)),
   ew: Gh.Imp(Nv.Me.tree(me), {W.WP(u, Gh.te(es), Pd.ag(p, Y)) == W.WR.leaf{u, Gh.te(es), Pd.ag(p, Y)} : W.WR}), hw: {w == Kt.uwP(u, es, p, Y, F) : Nat}, ha: {all(p, Y) == True{} : Bool}) -> Kt.KWof(ds, sg, kd, me, Z, Y, kf, F, u, es, p, w):
   +o = Pd.OU(sg, u, es, None{}, Nil{})
   +xs = Pd.cat(Pd.flat(p), Y)
@@ -138,7 +138,7 @@ def k.efq.a1(+ds: List<&2, Bk.Def>, +sg: Nm.Trie<Nv.Sig>, +kd: List<&2, Cd.Def>,
   ((+hv, +hg), _) = hp
   Kt.KW.none{(1n, {==}), Ev.efq.no(Nv.Me.tree(me), ds, Gh.te(es), q, Gh.tm(x), Pd.agx(Pd.cat(xs, Y)), Kt.vx.of(Nv.Me.tree(me), t, q, x, ds, (hv, hg)))}
 
-def k.efq(p: Pd.Pn, +ds: List<&2, Bk.Def>, +sg: Nm.Trie<Nv.Sig>, +kd: List<&2, Cd.Def>, +me: Maybe<&2, List<&2, Word(8n)>>, +Z: Cd.Val, +Y: List<&2, Pd.FI>, +kf: List<&2, Cd.Frame>, +F: Nat, +w: Nat, +es: Gh.G, +hs: Gh.wf(es, ds), +hp: Pd.POk(p, Y, Nv.Me.tree(me), ds), hf: Pd.Fit(p, Bk.Term.Efq{}), hw: Gh.Imp(Kt.nil(p), {w == Kt.uwP(Bk.Term.Efq{}, es, p, Y, F) : Nat}), +hl: Kt.HL(Y, me, Bk.Term.Efq{}, es, p)) ->
+def k.efq(p: Pd.Pn, +ds: List<&2, Bk.Def>, +sg: Nm.Trie<Nv.Sig>, +kd: List<&2, Cd.Def>, +me: Maybe<&2, List<&2, Word(8n)>>, +Z: Cd.Val, +Y: List<&2, Pd.FI>, +kf: List<&2, Cd.Frame>, +F: Nat, +w: Nat, +es: Gh.G, +hs: Gh.we(es, ds), +hp: Pd.POk(p, Y, Nv.Me.tree(me), ds), hf: Pd.Fit(p, Bk.Term.Efq{}), hw: Gh.Imp(Kt.nil(p), {w == Kt.uwP(Bk.Term.Efq{}, es, p, Y, F) : Nat}), +hl: Kt.HL(Y, me, Bk.Term.Efq{}, es, p)) ->
   Kt.KWof(ds, sg, kd, me, Z, Y, kf, F, Bk.Term.Efq{}, es, p, w):
   match p:
     case Pd.Pn.args{Nil{}}:

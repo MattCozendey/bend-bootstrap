@@ -2,11 +2,12 @@ NAIVE: STATE OF THE PROOFS
 ==========================
 
 STATE
-  naive.sound, naive.complete and naive.never_wrong of spec.bend are filled, in proofs/final.bend,
+  The four laws of spec.bend are filled, in proofs/final.bend: naive.sound, naive.complete,
+  naive.never_wrong and naive.memory,
   for the K of ../Code/impl.bend with Def.fun and Def.run, Val.pap, Code.call, Code.jump and
   Code.lit (a constant pair is built from its components). Each file of proofs/ checks with 0
   failures. proofs/calls.bend imports all the others: chk.sh src/Compiler/Naive/proofs/calls.bend
-  --all checks everything. The bound on memory is the next step (see its section).
+  --all checks everything.
 
 ROUTE
   A direct simulation of Eval.step (src/Eval/impl.bend) by the K machine (Code/impl.bend). No old
@@ -16,7 +17,7 @@ FILES (proofs/, each imports only files above it)
   kit     pairs, Bool, numbers; paths of K: path(n, kd, s) = where the run is, and the most words
           at a block end so far (Sp.State.words). KP(s, t, w): some steps with the peak w; KE: one
           step or more; KR, KR1: the same with the peak 0 (no block ends); KV: ends the block with a
-          value; KX, KY: KE, KP for some w; run.of: a path is a run of State.run
+          value; run.of: a path is a run of State.run
   vals    lists of values: Val.at, snoc, Ext (an environment that grew)
   ops     the instructions that take and build lists: Ex, Tr (the atom that Ops gives)
   pick    pick(mask, values): the environment list of a code; trim, wait, enter, entry
@@ -35,20 +36,28 @@ FILES (proofs/, each imports only files above it)
   ghost2  a full ghost is a value of Eval (vl.full); Data and pairs agree (data.eq, tv, lv)
   sigs    the signatures and the defs of a book: sig.get, find.code, glo.val, find.fun, find.run
   weight  uw, gw: the measure of a term and of a raw value
+  lin     lin(env, hs, l, r, {==}, facts): l <= r follows from the inequalities hs, by numbers
+  size    sz: the nodes of a term; out.sz: the variables that a code needs occur in the term
+  words   Vb: a value or a thunk has room in its term (val); env: an environment; args: arguments
+  peak    Hw(w, B): w words have room in B; KB, KZ: a path whose peak has room; at: so has each
+          state on the way
+  bound   the room of frames (frames), and of what each kind of move holds at the end of a block
   mask    cv: how App runs; ms.le: a code needs only variables that have binders
   pend    the arguments that wait (Pn), those that the code does not know of yet (Y: FI), their K
           list (pl), Eval's list (ag), what holds (POk); stP, stE: the states of a walk
   raw     RAW: the raw value of a term; clo.run: a node runs to its closure
-  const   Code.lit: which raw codes are constants (ct.raw), and that K builds the constant (lit.k)
+  const   Code.lit: which raw codes are constants (ct.raw), and that K builds the constant (lit.k);
+          dsz: the nodes of a constant
   evn     one step of Eval (or of its walk) at each node: lam.ok, lam.no, prj.ok, ...
   kwt     KW: the result of the walk of a case tree (leaf, wait, none); kw.map; HL: at a leaf no
           argument is unknown to the code
   kwl kwp Lam;  kwj Prj;  flds flds2 the fields of a constructor;  kwm kwm2 Mat
   kwa     leaves, Efq;  kwb: App, and kw: the walk of any term with any arguments, in both modes
-  rawk    raw.k: the raw code of a term gives RAW
+  rawk    raw.k: the raw code of a term gives RAW, within the room RB of that term
   state   the relation: Cf, Fr (states, frames), kst (the machine's state), tms (Eval's term),
           als (Eval is not stuck at an earlier argument), mw (the measure), Ok (the invariant),
-          Res (what a state does next, and the peak w of its words on the way)
+          Res (what a state does next, the peak w of its words on the way, and a term of Eval's
+          way with room for them, Rm)
   state2  a call with fewer arguments than the arity is a value or stuck
   state3  kst.nx: only a value with no frame ends the run; rv.lift, st.lift: a move under frames
   simr simr2   a value goes to a frame (r.fun, r.arg, ..., r.let, r.rwt, r.mina)
@@ -61,11 +70,12 @@ FILES (proofs/, each imports only files above it)
   sime simf simh   ev: a term runs (variables and names; its parts; App)
   step    step: every state that is Ok has a next move (S.Res)
   fwd     sound: what the machine gives, Eval gives, from any state that is Ok
-  bwd     complete: what Eval gives, the machine gives, from any state that is Ok
+  bwd     complete: what Eval gives, the machine gives, from any state that is Ok, and the room of
+          Eval's largest term (Lg) is enough on the way (BG)
   bytes   val.bytes: a value and its term hold the same bytes; val.data: a value whose term is made
           of pairs, labels and Rfl is Val.of of that term; gd: the ghost of such a term
   turn    THE MAIN LEMMA: from related starts (Same) to related ends (Of); see below
-  final   the three laws, as the case of the first turn
+  final   the four laws, as the case of the first turn
   calls   def.start, def.data: the call of a def; pair.k, pair.e, lab.k, lab.e: parts of a value
 
 THE RELATION
@@ -87,21 +97,32 @@ RUNS THAT START IN THE MIDDLE (turn.bend, calls.bend)
   Starts  first: main on the input; call: Step.app of a value on a value (Of, Of);
           calls.def.start: Step.call of a def on related arguments (Args)
   Ends    sound, complete, never_wrong: a turn (kf = Nil{}); mid: under any frames kf, K gets to
-          Step.ret(v, kf) with Of(ds, v, u) for Eval's value u; so: what K's end e says
+          Step.ret(v, kf) with Of(ds, v, u) for Eval's value u, and within the bound (To); so: what
+          K's end e says
+  Memory  memory: a turn; mid: under any frames; room: a value alone
   Values  input, data: Val.of(t) is t; out: the same bytes; vl: t is a value of Eval;
           calls.pair.k, pair.e: the components of a pair, from K's side and from Eval's side; Part:
           a component or an argument, raw when it is dead (part.of: a live one is Of)
   calls.def.data: what Eval gives for a call of a def on data, K gives, under any frames.
 
-A BOUND ON MEMORY (the measure is in spec.bend; the law is not proven yet)
-  Wanted: for each state of K at the end of a block on the way of a turn,
+THE BOUND ON MEMORY (naive.memory; the measure is in spec.bend)
+  For each state of K at the end of a block, on the way of a turn to Eval's value:
       2 x words(s) <= 5 x (the largest term of Eval's turn, Program.largest.go).
-  Each move carries the peak w of its words (S.Res.go). To do: the bound of w by the sizes of
-  Eval's terms before and after the move, and the induction of bwd with it. The parts:
-   1. a captured environment is not larger than the term it comes from: each variable that a code
-      needs (N.ms) occurs in the term
-   2. 2 x words(val g) + 5 <= 5 x size(tm g), for each ghost that is a value or a thunk
-   3. 2 x words(kfr f) <= 5 x (the nodes of the context cxf f), for each frame
+  turn.memory has this for each turn, from any Same: also for the call of a value on the next input
+  (turn.call), whose term is App{Q1, tf, tx}. turn.mid has it under the frames kf, with
+  2 x Frames.words(kf) more on the right: To is a path with such a peak, and peak.at takes a state on
+  the way out of it. turn.room is the bound of one value: 2 x words(v) + 5 <= 5 x (the nodes of t).
+  The parts:
+   1. a captured environment is not larger than the term it comes from: size.out.sz
+   2. 2 x words(val g) + 5 <= 5 x size(tm g), for each ghost that is a value or a thunk: words.val
+   3. 2 x words(kfr f) <= 5 x (the nodes of the context cxf f), for each frame: bound.frames
    4. the raw runs (rawk) and the constants (const.lit.k), which end many blocks
-  The worst case is a leaf of a case tree that runs while one argument waits: 5 words, 2 nodes.
-  The search for it: scratchpad/mem (lib.ts, fam*.ts, real*.ts, search.ts, slack.ts).
+   5. each move has a peak w, and a term on Eval's way with room for w (S.Rm). This is not always the
+      term before or after the move: when a code never uses the dead variable of a Let, the move
+      passes a term that is larger than both
+   6. bwd.complete: the induction, with the largest term G of the steps that are left
+  5/2 is the smallest constant: a leaf of a case tree that runs while one argument waits holds 5
+  words for 2 nodes.
+  The states in the middle of a block (Code.cut) have no such bound, with any constant:
+  k = \x. (\b1. .. (\bn. {A: \y. (b1, (b2, .. y))}) x ..) x, called as k x A, holds x under n names
+  after the test, and Eval's term is still k x A.

@@ -45,9 +45,9 @@ def EW(tree: Bool, -ds: List<&2, Bk.Def>, -t: Bk.Term, -w: Nat, -R: W.WR, -u: Bk
 # from the machine's step s, Eval's term t with the measure w, and Eval's walk
 # R, the machine and Eval both get to the end of the walk
 type KW<-ds: List<&2, Bk.Def>, -sg: Nm.Trie<Nv.Sig>, -kd: List<&2, Cd.Def>, -me: Maybe<&2, List<&2, Word(8n)>>, -Z: Cd.Val, -s: Cd.Step, -t: Bk.Term, -w: Nat, -R: W.WR, -kf: List<&2, Cd.Frame>, -F: Nat> is Data:
-  KW.leaf{u: Bk.Term, es: Gh.G, xs: List<&2, Pd.AI>, hs: Gh.wf(es, ds), hx: Pd.XOk(xs, Nv.Me.tree(me), ds),
+  KW.leaf{u: Bk.Term, es: Gh.G, xs: List<&2, Pd.AI>, hs: Gh.we(es, ds), hx: Pd.XOk(xs, Nv.Me.tree(me), ds),
     k: K.KR(kd, s, Pd.stE(sg, u, es, Pd.apf(sg, xs, kf))), e: EL(Nv.Me.tree(me), ds, t, w, R, u, es, xs, F)}
-  KW.wait{u: Bk.Term, es: Gh.G, ht: {El.Term.takes(u) == True{} : Bool}, hs: Gh.wf(es, ds),
+  KW.wait{u: Bk.Term, es: Gh.G, ht: {El.Term.takes(u) == True{} : Bool}, hs: Gh.we(es, ds),
     k: K.KV(kd, s, Pd.wv(sg, u, es, me, Z), kf), e: EW(Nv.Me.tree(me), ds, t, w, R, u, es, F)}
   KW.none{k: K.KR(kd, s, Cd.Step.stuck{}), e: Ev.EN(Nv.Me.tree(me), ds, t, R)}
 
@@ -76,7 +76,7 @@ def HL(Y: List<&2, Pd.FI>, me: Maybe<&2, List<&2, Word(8n)>>, -u: Bk.Term, -es: 
       {Ar.is_leaf(W.WP(u, Gh.te(es), Pd.ag(p, ini(rest, y)))) == False{} : Bool}
 
 def IH(-u: Bk.Term, -ds: List<&2, Bk.Def>, -sg: Nm.Trie<Nv.Sig>, -kd: List<&2, Cd.Def>, -me: Maybe<&2, List<&2, Word(8n)>>, -Z: Cd.Val, -kf: List<&2, Cd.Frame>, -F: Nat) -> Type:
-  @+Y: List<&2, Pd.FI> -> @+es: Gh.G -> @+p: Pd.Pn -> @+hs: Gh.wf(es, ds) -> @+hp: Pd.POk(p, Y, Nv.Me.tree(me), ds) -> @+hf: Pd.Fit(p, u) -> @+hl: HL(Y, me, u, es, p) -> KWof(ds, sg, kd, me, Z, Y, kf, F, u, es, p, uwP(u, es, p, Y, F))
+  @+Y: List<&2, Pd.FI> -> @+es: Gh.G -> @+p: Pd.Pn -> @+hs: Gh.we(es, ds) -> @+hp: Pd.POk(p, Y, Nv.Me.tree(me), ds) -> @+hf: Pd.Fit(p, u) -> @+hl: HL(Y, me, u, es, p) -> KWof(ds, sg, kd, me, Z, Y, kf, F, u, es, p, uwP(u, es, p, Y, F))
 
 # a move of the walk, with any arguments at the end
 def hl.map(Y: List<&2, Pd.FI>, me: Maybe<&2, List<&2, Word(8n)>>, -u: Bk.Term, -es: Gh.G, -p: Pd.Pn, -u2: Bk.Term, -es2: Gh.G, -p2: Pd.Pn,
@@ -372,7 +372,7 @@ def go.run(u: Bk.Term, +sg: Nm.Trie<Nv.Sig>, +es: Gh.G, +k: List<&2, Word(8n)>, 
 # No argument is left that the code knows of: the walk waits, or it goes on with
 # the first one of Y.
 def k.nil(Y: List<&2, Pd.FI>, me: Maybe<&2, List<&2, Word(8n)>>, +Z: Cd.Val, +u: Bk.Term, +ds: List<&2, Bk.Def>, +sg: Nm.Trie<Nv.Sig>, +kd: List<&2, Cd.Def>, +kf: List<&2, Cd.Frame>, +F: Nat, +es: Gh.G, +w: Nat,
-  hs: Gh.wf(es, ds), hp: Pd.POk(Pd.Pn.args{Nil{}}, Y, Nv.Me.tree(me), ds), +ht: {El.Term.takes(u) == True{} : Bool}, hl: HL(Y, me, u, es, Pd.Pn.args{Nil{}}), hw: {w == uwP(u, es, Pd.Pn.args{Nil{}}, Y, F) : Nat},
+  hs: Gh.we(es, ds), hp: Pd.POk(Pd.Pn.args{Nil{}}, Y, Nv.Me.tree(me), ds), +ht: {El.Term.takes(u) == True{} : Bool}, hl: HL(Y, me, u, es, Pd.Pn.args{Nil{}}), hw: {w == uwP(u, es, Pd.Pn.args{Nil{}}, Y, F) : Nat},
   f: @+q: Bk.Quan -> @+x: Gh.G -> @+Y2: List<&2, Pd.FI> -> @+hp2: Pd.POk(Pd.Pn.args{Con{Pd.AI{False{}, q, x}, Nil{}}}, Y2, Nv.Me.tree(me), ds) -> @+hl2: HL(Y2, me, u, es, Pd.Pn.args{Con{Pd.AI{False{}, q, x}, Nil{}}}) ->
     KWof(ds, sg, kd, me, Z, Y2, kf, F, u, es, Pd.Pn.args{Con{Pd.AI{False{}, q, x}, Nil{}}}, w)) -> KWof(ds, sg, kd, me, Z, Y, kf, F, u, es, Pd.Pn.args{Nil{}}, w):
   match Y me:

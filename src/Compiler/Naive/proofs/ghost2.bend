@@ -796,49 +796,98 @@ def lv.or(q: Bk.Quan, fa: Bool, -ds: List<&2, Bk.Def>, -a: Bk.Term, h: {Bool.or(
     case Bk.Quan.Q2{} False{}:
       K.ff({El.Eval.vals(ds, a, False{}) == True{} : Bool}, h)
 
-def VF(g: Gh.G, -ds: List<&2, Bk.Def>) -> Data:
-  K.P2(Gh.Imp(Gh.full(g), E.Vl(ds, Gh.tm(g))), {vargs(ds, Gh.xa(g)) == True{} : Bool})
+def VF(g: Gh.G, m: Gh.Md, -ds: List<&2, Bk.Def>) -> Data:
+  match m:
+    case Gh.Md.val{}:
+      Gh.Imp(Gh.full(g), E.Vl(ds, Gh.tm(g)))
+    case Gh.Md.env{}:
+      Gh.Tt()
+    case Gh.Md.args{}:
+      {vargs(ds, Gh.xa(g)) == True{} : Bool}
 
 def ref.vl(+k: List<&2, Word(8n)>, +v: Bk.Term, +ds: List<&2, Bk.Def>, hb: {Gh.bod(El.Book.get(ds, k)) == Some{v} : Maybe<Bk.Term>}, h: Sigma<&2, &2, Bk.Term, u => Sigma<&2, &2, List<&2, Bk.Term>, e => {W.WP(v, Nil{}, Nil{}) == W.WR.waits{u, e} : W.WR}>>) -> E.Vl(ds, Bk.Term.Ref{k}):
   (+u, +e, hw) = h
   rt.vl(Nil{}, k, v, ds, u, e, hb, hw, {==})
 
-def vf(g: Gh.G, +ds: List<&2, Bk.Def>, h: Gh.wf(g, ds)) -> VF(g, ds):
-  match g:
-    case Gh.G.opq{t}:
-      (ty.vl(t, ds, h), {==})
-    case Gh.G.tup{+q, +a, +b}:
+def vf(g: Gh.G, m: Gh.Md, +ds: List<&2, Bk.Def>, h: Gh.wfm(g, m, ds)) -> VF(g, m, ds):
+  match g m:
+    case Gh.G.opq{t} Gh.Md.val{}:
+      ty.vl(t, ds, h)
+    case Gh.G.tup{+q, +a, +b} Gh.Md.val{}:
       (ha, hb) = h
-      (tup.vl(q, Gh.full(a), Gh.full(b), ds, Gh.tm(a), Gh.tm(b),
-        K.p2.fst(Gh.Imp(Gh.full(a), E.Vl(ds, Gh.tm(a))), {vargs(ds, Gh.xa(a)) == True{} : Bool}, vf(a, ds, ha)),
-        K.p2.fst(Gh.Imp(Gh.full(b), E.Vl(ds, Gh.tm(b))), {vargs(ds, Gh.xa(b)) == True{} : Bool}, vf(b, ds, hb))), {==})
-    case Gh.G.ref{+k, +v}:
+      tup.vl(q, Gh.full(a), Gh.full(b), ds, Gh.tm(a), Gh.tm(b), vf(a, Gh.Md.val{}, ds, ha), vf(b, Gh.Md.val{}, ds, hb))
+    case Gh.G.ref{+k, +v} Gh.Md.val{}:
       (hb, hu) = h
-      (ref.vl(k, v, ds, hb, Kd.wr.wait(W.WP(v, Nil{}, Nil{}), Kd.fun.waits(v, hu))), {==})
-    case Gh.G.fun{u, es}:
+      ref.vl(k, v, ds, hb, Kd.wr.wait(W.WP(v, Nil{}, Nil{}), Kd.fun.waits(v, hu)))
+    case Gh.G.fun{u, es} Gh.Md.val{}:
       (hu, _) = h
-      (node.vl(u, ds, Gh.te(es), hu), {==})
-    case Gh.G.par{+k, +v, +xs, +u, +e}:
+      node.vl(u, ds, Gh.te(es), hu)
+    case Gh.G.par{+k, +v, +xs, +u, +e} Gh.Md.val{}:
       ((hb, _), hu, hw, hx) = h
-      (rt.vl(Gh.xa(xs), k, v, ds, u, e, hb, hw,
-        K.p2.snd(Gh.Imp(Gh.full(xs), E.Vl(ds, Gh.tm(xs))), {vargs(ds, Gh.xa(xs)) == True{} : Bool}, vf(xs, ds, hx))), {==})
-    case Gh.G.arg{+q, +a, +b}:
+      rt.vl(Gh.xa(xs), k, v, ds, u, e, hb, hw, vf(xs, Gh.Md.args{}, ds, hx))
+    case Gh.G.arg{+q, +a, +b} Gh.Md.args{}:
       (hf, ha, hb) = h
-      ({==}, K.and.i(vargs(ds, Gh.xa(b)), Bool.or(Bool.not(El.Quan.live(q)), El.Eval.vals(ds, Gh.tm(a), False{})),
-        K.p2.snd(Gh.Imp(Gh.full(b), E.Vl(ds, Gh.tm(b))), {vargs(ds, Gh.xa(b)) == True{} : Bool}, vf(b, ds, hb)),
-        lv.or(q, Gh.full(a), ds, Gh.tm(a), hf, K.p2.fst(Gh.Imp(Gh.full(a), E.Vl(ds, Gh.tm(a))), {vargs(ds, Gh.xa(a)) == True{} : Bool}, vf(a, ds, ha)))))
-    case Gh.G.lab{_}:
-      ({==}, {==})
-    case Gh.G.rfl{}:
-      ({==}, {==})
-    case Gh.G.bad{_}:
-      ({==}, {==})
-    case Gh.G.thk{_, _}:
-      ({==}, {==})
-    case Gh.G.nil{}:
-      ({==}, {==})
-    case Gh.G.con{_, _, _}:
-      ({==}, {==})
+      K.and.i(vargs(ds, Gh.xa(b)), Bool.or(Bool.not(El.Quan.live(q)), El.Eval.vals(ds, Gh.tm(a), False{})), vf(b, Gh.Md.args{}, ds, hb), lv.or(q, Gh.full(a), ds, Gh.tm(a), hf, vf(a, Gh.Md.val{}, ds, ha)))
+    case Gh.G.lab{_} Gh.Md.val{}:
+      {==}
+    case Gh.G.lab{_} Gh.Md.env{}:
+      {==}
+    case Gh.G.lab{_} Gh.Md.args{}:
+      {==}
+    case Gh.G.rfl{} Gh.Md.val{}:
+      {==}
+    case Gh.G.rfl{} Gh.Md.env{}:
+      {==}
+    case Gh.G.rfl{} Gh.Md.args{}:
+      {==}
+    case Gh.G.opq{_} Gh.Md.env{}:
+      {==}
+    case Gh.G.opq{_} Gh.Md.args{}:
+      {==}
+    case Gh.G.tup{_, _, _} Gh.Md.env{}:
+      {==}
+    case Gh.G.tup{_, _, _} Gh.Md.args{}:
+      {==}
+    case Gh.G.bad{_} Gh.Md.val{}:
+      {==}
+    case Gh.G.bad{_} Gh.Md.env{}:
+      {==}
+    case Gh.G.bad{_} Gh.Md.args{}:
+      {==}
+    case Gh.G.ref{_, _} Gh.Md.env{}:
+      {==}
+    case Gh.G.ref{_, _} Gh.Md.args{}:
+      {==}
+    case Gh.G.fun{_, _} Gh.Md.env{}:
+      {==}
+    case Gh.G.fun{_, _} Gh.Md.args{}:
+      {==}
+    case Gh.G.par{_, _, _, _, _} Gh.Md.env{}:
+      {==}
+    case Gh.G.par{_, _, _, _, _} Gh.Md.args{}:
+      {==}
+    case Gh.G.thk{_, _} Gh.Md.val{}:
+      {==}
+    case Gh.G.thk{_, _} Gh.Md.env{}:
+      {==}
+    case Gh.G.thk{_, _} Gh.Md.args{}:
+      {==}
+    case Gh.G.nil{} Gh.Md.val{}:
+      {==}
+    case Gh.G.nil{} Gh.Md.env{}:
+      {==}
+    case Gh.G.nil{} Gh.Md.args{}:
+      {==}
+    case Gh.G.con{_, _, _} Gh.Md.val{}:
+      {==}
+    case Gh.G.con{_, _, _} Gh.Md.env{}:
+      {==}
+    case Gh.G.con{_, _, _} Gh.Md.args{}:
+      {==}
+    case Gh.G.arg{_, _, _} Gh.Md.val{}:
+      {==}
+    case Gh.G.arg{_, _, _} Gh.Md.env{}:
+      {==}
 
 def imp.t(b: Bool, -A: Data, h: Gh.Imp(b, A), e: {b == True{} : Bool}) -> A:
   match b:
@@ -848,7 +897,7 @@ def imp.t(b: Bool, -A: Data, h: Gh.Imp(b, A), e: {b == True{} : Bool}) -> A:
       K.ff(A, e)
 
 def vl.full(+g: Gh.G, +ds: List<&2, Bk.Def>, h: Gh.wf(g, ds), e: {Gh.full(g) == True{} : Bool}) -> E.Vl(ds, Gh.tm(g)):
-  imp.t(Gh.full(g), E.Vl(ds, Gh.tm(g)), K.p2.fst(Gh.Imp(Gh.full(g), E.Vl(ds, Gh.tm(g))), {vargs(ds, Gh.xa(g)) == True{} : Bool}, vf(g, ds, h)), e)
+  imp.t(Gh.full(g), E.Vl(ds, Gh.tm(g)), vf(g, Gh.Md.val{}, ds, h), e)
 
-def args.full(+g: Gh.G, +ds: List<&2, Bk.Def>, h: Gh.wf(g, ds)) -> {vargs(ds, Gh.xa(g)) == True{} : Bool}:
-  K.p2.snd(Gh.Imp(Gh.full(g), E.Vl(ds, Gh.tm(g))), {vargs(ds, Gh.xa(g)) == True{} : Bool}, vf(g, ds, h))
+def args.full(+R: Gh.G, +ds: List<&2, Bk.Def>, h: Gh.wa(R, ds)) -> {vargs(ds, Gh.xa(R)) == True{} : Bool}:
+  vf(R, Gh.Md.args{}, ds, h)

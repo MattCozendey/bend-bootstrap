@@ -22,6 +22,10 @@ import ./ghost2.bend as G2
 import ./eval.bend as E
 import ./state.bend as S
 import ./state3.bend as S3
+import ./size.bend as Si
+import ./lin.bend as Li
+import ./words.bend as Wd
+import ./peak.bend as Pk
 import ./simsa.bend as Sz
 import ./fwd.bend as Fw
 import ./bwd.bend as Bw
@@ -35,6 +39,11 @@ def Of(+ds: List<&2, Bk.Def>, -v: Cd.Val, -t: Bk.Term) -> Data:
 # frames of K below it
 def Same(+ds: List<&2, Bk.Def>, -kf: List<&2, Cd.Frame>, -s: Cd.Step, -t: Bk.Term) -> Data:
   Sigma<&2, &2, S.Cf, c => K.P2(S.Ok(c, ds), K.P2({S.als(c) == True{} : Bool}, K.P2({S.kst(ds, c, kf) == s : Cd.Step}, {S.tms(c) == t : Bk.Term})))>
+
+# K gets from the step s to the value v, for the frames kf. The words that it holds
+# at the ends of the blocks on the way: 5/2 for each of G nodes, and kf, at most
+def To(+ds: List<&2, Bk.Def>, +kf: List<&2, Cd.Frame>, -s: Cd.Step, -v: Cd.Val, +G: Nat) -> Data:
+  Pk.KZ(Nv.Book.code(ds), s, Cd.Step.ret(v, kf), Bw.BG(G, kf))
 
 # K's run ends with the value v
 def Ends(+ds: List<&2, Bk.Def>, -s: Cd.Step, -v: Cd.Val) -> Data:
@@ -92,23 +101,43 @@ def wrong.of(+ds: List<&2, Bk.Def>, -t: Bk.Term, h: Fw.So(True{}, ds, Nil{}, t, 
 def never_wrong(+ds: List<&2, Bk.Def>, +s: Cd.Step, +t: Bk.Term, +h: Same(ds, Nil{}, s, t), +n: Nat, r: {Cd.State.run(n, Nv.Book.code(ds), s) == Cd.Step.wrong{} : Cd.Step}) -> Empty:
   wrong.of(ds, t, so(ds, Nil{}, s, t, h, n, Cd.Step.wrong{}, {==}, r))
 
-def mid.of(+ds: List<&2, Bk.Def>, -kf: List<&2, Cd.Frame>, -s: Cd.Step, -u: Bk.Term, h: Bw.Co(ds, kf, s, u)) -> Sigma<&2, &2, Cd.Val, v => K.P2(K.KY(Nv.Book.code(ds), s, Cd.Step.ret(v, kf)), Of(ds, v, u))>:
+def mid.of(+ds: List<&2, Bk.Def>, +kf: List<&2, Cd.Frame>, -s: Cd.Step, -u: Bk.Term, +G: Nat, h: Bw.Co(ds, kf, s, u, G)) -> Sigma<&2, &2, Cd.Val, v => K.P2(To(ds, kf, s, v, G), Of(ds, v, u))>:
   (+g, +hf, +hw, +et, k) = h
   (Gh.val(Nv.Sigs.of(ds), g), k, (g, hf, hw, {==}, et))
 
 # what Eval gives, the machine gives to the frames kf
-def mid(+ds: List<&2, Bk.Def>, +kf: List<&2, Cd.Frame>, +s: Cd.Step, +t: Bk.Term, +h: Same(ds, kf, s, t), +m: Nat, +u: Bk.Term, +hv: E.Vl(ds, u), r: {El.Eval.run(m, ds, Some{t}) == Some{u} : Maybe<Bk.Term>}) -> Sigma<&2, &2, Cd.Val, v => K.P2(K.KY(Nv.Book.code(ds), s, Cd.Step.ret(v, kf)), Of(ds, v, u))>:
+def mid(+ds: List<&2, Bk.Def>, +kf: List<&2, Cd.Frame>, +s: Cd.Step, +t: Bk.Term, +h: Same(ds, kf, s, t), +m: Nat, +u: Bk.Term, +hv: E.Vl(ds, u), r: {El.Eval.run(m, ds, Some{t}) == Some{u} : Maybe<Bk.Term>}) ->
+  Sigma<&2, &2, Cd.Val, v => K.P2(To(ds, kf, s, v, Pg.Program.largest.go(m, ds, t)), Of(ds, v, u))>:
   (+c, +ok, +a, +ks, +kt) = h
-  mid.of(ds, kf, s, u, (%ks : Bw.Co(ds, kf, _, u);
-    Bw.complete(m, S.mw(c), ds, kf, c, ok, a, u, hv, (m, 0n, {==}, (%Equal.sym(Bk.Term, S.tms(c), t, kt) : {El.Eval.run(m, ds, Some{_}) == Some{u} : Maybe<Bk.Term>}; r : {El.Eval.run(m, ds, Some{S.tms(c)}) == Some{u} : Maybe<Bk.Term>})), (0n, {==}))
-    : Bw.Co(ds, kf, s, u)))
+  +G = Pg.Program.largest.go(m, ds, t)
+  mid.of(ds, kf, s, u, G, (%ks : Bw.Co(ds, kf, _, u, G);
+    Bw.complete(m, S.mw(c), ds, kf, c, ok, a, u, G, hv, (m, 0n, {==}, (%Equal.sym(Bk.Term, S.tms(c), t, kt) : {El.Eval.run(m, ds, Some{_}) == Some{u} : Maybe<Bk.Term>}; r : {El.Eval.run(m, ds, Some{S.tms(c)}) == Some{u} : Maybe<Bk.Term>}),
+      (%Equal.sym(Bk.Term, S.tms(c), t, kt) : Li.Le(Bw.Lg(m, ds, _), G); Si.le.refl(G) : Li.Le(Bw.Lg(m, ds, S.tms(c)), G))), (0n, {==}))
+    : Bw.Co(ds, kf, s, u, G)))
 
-def complete.of(+ds: List<&2, Bk.Def>, +s: Cd.Step, -u: Bk.Term, h: Sigma<&2, &2, Cd.Val, v => K.P2(K.KY(Nv.Book.code(ds), s, Cd.Step.ret(v, Nil{})), Of(ds, v, u))>) -> Sigma<&2, &2, Cd.Val, v => K.P2(Ends(ds, s, v), Of(ds, v, u))>:
-  (+v, (+w, +j, ej), hv) = h
+def complete.of(+ds: List<&2, Bk.Def>, +s: Cd.Step, -u: Bk.Term, +G: Nat, h: Sigma<&2, &2, Cd.Val, v => K.P2(To(ds, Nil{}, s, v, G), Of(ds, v, u))>) -> Sigma<&2, &2, Cd.Val, v => K.P2(Ends(ds, s, v), Of(ds, v, u))>:
+  (+v, (+w, (+j, ej), _), hv) = h
   (v, (j, K.run.of(j, Nv.Book.code(ds), s, Cd.Step.done{v}, w, ej)), hv)
 
 def complete(+ds: List<&2, Bk.Def>, +s: Cd.Step, +t: Bk.Term, +h: Same(ds, Nil{}, s, t), +m: Nat, +u: Bk.Term, +hv: E.Vl(ds, u), r: {El.Eval.run(m, ds, Some{t}) == Some{u} : Maybe<Bk.Term>}) -> Sigma<&2, &2, Cd.Val, v => K.P2(Ends(ds, s, v), Of(ds, v, u))>:
-  complete.of(ds, s, u, mid(ds, Nil{}, s, t, h, m, u, hv, r))
+  complete.of(ds, s, u, Pg.Program.largest.go(m, ds, t), mid(ds, Nil{}, s, t, h, m, u, hv, r))
+
+def memory.of(+ds: List<&2, Bk.Def>, +s: Cd.Step, -u: Bk.Term, +G: Nat, h: Sigma<&2, &2, Cd.Val, v => K.P2(To(ds, Nil{}, s, v, G), Of(ds, v, u))>, +n: Nat, +x: Cd.State, +w: Nat, er: {Cd.State.run(n, Nv.Book.code(ds), s) == Cd.Step.next{x} : Cd.Step}, ew: {Sp.State.words(Nv.Book.code(ds), x) == Some{w} : Maybe<&2, Nat>}) -> Li.Le(Nat.mul(2n, w), Nat.mul(5n, G)):
+  (+v, k, _) = h
+  %K.add_zero(Nat.mul(5n, G)) : Li.Le(Nat.mul(2n, w), _)
+  Pk.way(Nv.Book.code(ds), s, v, Bw.BG(G, Nil{}), k, n, x, w, er, ew)
+
+# the words that K holds at the end of a block, on the way to what Eval gives
+def memory(+ds: List<&2, Bk.Def>, +s: Cd.Step, +t: Bk.Term, +h: Same(ds, Nil{}, s, t), +m: Nat, +u: Bk.Term, +hv: E.Vl(ds, u), r: {El.Eval.run(m, ds, Some{t}) == Some{u} : Maybe<Bk.Term>},
+  +n: Nat, +x: Cd.State, +w: Nat, er: {Cd.State.run(n, Nv.Book.code(ds), s) == Cd.Step.next{x} : Cd.Step}, ew: {Sp.State.words(Nv.Book.code(ds), x) == Some{w} : Maybe<&2, Nat>}) -> Li.Le(Nat.mul(2n, w), Nat.mul(5n, Pg.Program.largest.go(m, ds, t))):
+  memory.of(ds, s, u, Pg.Program.largest.go(m, ds, t), mid(ds, Nil{}, s, t, h, m, u, hv, r), n, x, w, er, ew)
+
+# a value has room in its term
+def room(+ds: List<&2, Bk.Def>, -v: Cd.Val, -t: Bk.Term, +h: Of(ds, v, t)) -> Li.Le(Nat.add(Nat.mul(2n, Sp.Val.words(v, False{})), 5n), Nat.mul(5n, Pg.Term.size(t))):
+  (+g, _, +hw, +ev, +et) = h
+  %ev : Li.Le(Nat.add(Nat.mul(2n, Sp.Val.words(_, False{})), 5n), Nat.mul(5n, Pg.Term.size(t)))
+  %et : Li.Le(Nat.add(Nat.mul(2n, Sp.Val.words(Gh.val(Nv.Sigs.of(ds), g), False{})), 5n), Nat.mul(5n, Pg.Term.size(_)))
+  Wd.val(g, ds, Nv.Sigs.of(ds), hw)
 
 # Starts
 # ------

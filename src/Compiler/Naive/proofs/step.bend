@@ -23,7 +23,7 @@ import ./sims.bend as Ss
 import ./simq.bend as Sq
 
 # the term u runs
-def ev(u: Bk.Term, +ds: List<&2, Bk.Def>, +kf: List<&2, Cd.Frame>, +es: Gh.G, +fs: List<&2, S.Fr>, +hs: Gh.wf(es, ds), +hf: S.FsOk(fs, ds)) -> S.Res<ds, kf, S.Cf.ev{u, es, fs}>:
+def ev(u: Bk.Term, +ds: List<&2, Bk.Def>, +kf: List<&2, Cd.Frame>, +es: Gh.G, +fs: List<&2, S.Fr>, +hs: Gh.we(es, ds), +hf: S.FsOk(fs, ds)) -> S.Res<ds, kf, S.Cf.ev{u, es, fs}>:
   match u:
     case Bk.Term.Var{+i}:
       Se.ev.var(List.get(&2, Bool, Gh.tns(es), i), i, ds, kf, es, fs, hs, hf, {==})

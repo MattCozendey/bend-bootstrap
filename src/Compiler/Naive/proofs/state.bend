@@ -10,7 +10,10 @@ import ../../../Eval/impl.bend as El
 import ../../Names/impl.bend as Nm
 import ../../Code/impl.bend as Cd
 import ../impl.bend as Nv
+import ../spec.bend as Sp
 import ./kit.bend as K
+import ./size.bend as Sz
+import ./peak.bend as Pk
 import ./pick.bend as P
 import ./nodes.bend as N
 import ./ghost.bend as Gh
@@ -450,7 +453,7 @@ def AOk(xs: List<&2, Pd.AI>, +t: Bool, -ds: List<&2, Bk.Def>) -> Data:
 def FrOk(f: Fr, -ds: List<&2, Bk.Def>) -> Data:
   match f:
     case Fr.arg{_, _, es}:
-      Gh.wf(es, ds)
+      Gh.we(es, ds)
     case Fr.fun{q, +f0}:
       K.P2({Cd.Quan.is_dead(q) == False{} : Bool}, K.P2({Gh.full(f0) == True{} : Bool}, Gh.wf(f0, ds)))
     case Fr.fun0{q, k, v}:
@@ -458,19 +461,19 @@ def FrOk(f: Fr, -ds: List<&2, Bk.Def>) -> Data:
     case Fr.app{+t, q, x, xs}:
       AOk(Con{Pd.AI{t, q, x}, xs}, t, ds)
     case Fr.sl{k, +v, +R, q, rest, es}:
-      K.P2({Cd.Quan.is_dead(q) == False{} : Bool}, K.P2(DefOk(ds, k, v), K.P2(Gh.wf(R, ds), K.P2(Gh.wf(es, ds), CntOk(rln(R), rest, v)))))
+      K.P2({Cd.Quan.is_dead(q) == False{} : Bool}, K.P2(DefOk(ds, k, v), K.P2(Gh.wa(R, ds), K.P2(Gh.we(es, ds), CntOk(rln(R), rest, v)))))
     case Fr.let{q, _, es}:
-      K.P2({Cd.Quan.is_dead(q) == False{} : Bool}, Gh.wf(es, ds))
+      K.P2({Cd.Quan.is_dead(q) == False{} : Bool}, Gh.we(es, ds))
     case Fr.tupb{q, _, es}:
-      K.P2({Cd.Quan.is_dead(q) == False{} : Bool}, Gh.wf(es, ds))
+      K.P2({Cd.Quan.is_dead(q) == False{} : Bool}, Gh.we(es, ds))
     case Fr.tupa{q, +a}:
       K.P2({Bool.or(Cd.Quan.is_dead(q), Gh.full(a)) == True{} : Bool}, Gh.wf(a, ds))
     case Fr.rawb{q, b}:
       K.P2({Cd.Quan.is_dead(q) == False{} : Bool}, Gh.wf(b, ds))
     case Fr.rwt{_, _, es}:
-      Gh.wf(es, ds)
+      Gh.we(es, ds)
     case Fr.minb{_, es}:
-      Gh.wf(es, ds)
+      Gh.we(es, ds)
     case Fr.mina{+a}:
       K.P2({Gh.full(a) == True{} : Bool}, Gh.wf(a, ds))
     case Fr.start{+x}:
@@ -498,11 +501,11 @@ def SaOk(-sg: Nm.Trie<Nv.Sig>, -u: Bk.Term, -es: Gh.G, -k: List<&2, Word(8n)>, -
 def Ok(s: Cf, -ds: List<&2, Bk.Def>) -> Data:
   match s:
     case Cf.ev{_, es, fs}:
-      K.P2(Gh.wf(es, ds), FsOk(fs, ds))
+      K.P2(Gh.we(es, ds), FsOk(fs, ds))
     case Cf.sa{u, +es, +k, +v, rest, fs}:
-      K.P2(DefOk(ds, k, v), K.P2(Gh.wf(es, ds), K.P2(FsOk(fs, ds), SaOk(Nv.Sigs.of(ds), u, es, k, rest, v))))
+      K.P2(DefOk(ds, k, v), K.P2(Gh.we(es, ds), K.P2(FsOk(fs, ds), SaOk(Nv.Sigs.of(ds), u, es, k, rest, v))))
     case Cf.sp{k, +v, q, +a, +R, rest, es, fs}:
-      K.P2(DefOk(ds, k, v), K.P2(Gh.wf(Gh.G.arg{q, a, R}, ds), K.P2(Gh.wf(es, ds), K.P2(FsOk(fs, ds), CntOk(rln(R), rest, v)))))
+      K.P2(DefOk(ds, k, v), K.P2(Gh.wa(Gh.G.arg{q, a, R}, ds), K.P2(Gh.we(es, ds), K.P2(FsOk(fs, ds), CntOk(rln(R), rest, v)))))
     case Cf.ret{+g, fs}:
       K.P2({Gh.full(g) == True{} : Bool}, K.P2(Gh.wf(g, ds), FsOk(fs, ds)))
     case Cf.tp{_, a, b, fs}:
@@ -512,7 +515,7 @@ def Ok(s: Cf, -ds: List<&2, Bk.Def>) -> Data:
     case Cf.cal{+f, q, +x, fs}:
       K.P2({Gh.full(f) == True{} : Bool}, K.P2(Gh.wf(f, ds), K.P2({Bool.or(Cd.Quan.is_dead(q), Gh.full(x)) == True{} : Bool}, K.P2(Gh.wf(x, ds), FsOk(fs, ds)))))
     case Cf.dc{+k, +v, q, +a, +R, fs}:
-      K.P2(DefOk(ds, k, v), K.P2(Gh.wf(Gh.G.arg{q, a, R}, ds), K.P2(Few(rln(R), v), FsOk(fs, ds))))
+      K.P2(DefOk(ds, k, v), K.P2(Gh.wa(Gh.G.arg{q, a, R}, ds), K.P2(Few(rln(R), v), FsOk(fs, ds))))
 
 # Moves
 # -----
@@ -538,10 +541,18 @@ def isfin(s: Cf) -> Bool:
     case _:
       False{}
 
+# the words, twice, that Eval's term t has room for, on the frames kf of K
+def Bo(t: Bk.Term, +kf: List<&2, Cd.Frame>) -> Nat:
+  Nat.add(Nat.mul(5n, Sz.sz(t)), Nat.mul(2n, Sp.Frames.words(kf)))
+
+# Eval gets from the term t to one that has room for w words
+def Rm(-w: Nat, -ds: List<&2, Bk.Def>, -t: Bk.Term, +kf: List<&2, Cd.Frame>) -> Data:
+  Sigma<&2, &2, Nat, i => Sigma<&2, &2, Bk.Term, u => K.P2({El.Eval.run(i, ds, Some{t}) == Some{u} : Maybe<Bk.Term>}, Pk.Hw(w, Bo(u, kf)))>>
+
 # What the state s does next. w: the most words that the machine holds where a
-# block ends, on the way to s2
+# block ends, on the way to s2; b: a term that Eval gets to has room for them
 type Res<-ds: List<&2, Bk.Def>, -kf: List<&2, Cd.Frame>, -s: Cf> is Data:
-  Res.go{s2: Cf, nf: {isfin(s) == False{} : Bool}, ok: Ok(s2, ds), w: Nat, k: K.KE(Nv.Book.code(ds), kst(ds, s, kf), kst(ds, s2, kf), w), r: Rv(als(s), als(s2), ds, tms(s), mw(s), tms(s2), mw(s2))}
+  Res.go{s2: Cf, nf: {isfin(s) == False{} : Bool}, ok: Ok(s2, ds), w: Nat, b: Gh.Imp(als(s) && als(s2), Rm(w, ds, tms(s), kf)), k: K.KE(Nv.Book.code(ds), kst(ds, s, kf), kst(ds, s2, kf), w), r: Rv(als(s), als(s2), ds, tms(s), mw(s), tms(s2), mw(s2))}
   Res.stuck{w: Nat, k: K.KP(Nv.Book.code(ds), kst(ds, s, kf), Cd.Step.stuck{}, w), r: Gh.Imp(als(s), Ev.Stk(ds, tms(s)))}
   # it is a value, with no frame
   Res.fin{g: Gh.G, hf: {Gh.full(g) == True{} : Bool}, hw: Gh.wf(g, ds), e: {s == Cf.ret{g, Nil{}} : Cf}}

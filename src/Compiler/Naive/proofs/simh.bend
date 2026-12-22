@@ -22,6 +22,11 @@ import ./kwb.bend as Kb
 import ./raw.bend as Rw
 import ./rawk.bend as Rk
 import ./state.bend as S
+import ./peak.bend as Pk
+import ./bound.bend as Bd
+import ./words.bend as Wd
+import ./lin.bend as Li
+import ./size.bend as Si
 import ./state3.bend as S3
 import ./simk.bend as Sk
 import ./simc.bend as Sc
@@ -76,7 +81,7 @@ def var.w(d: Bool, +f: Bk.Term, +ws: List<&2, Nat>, +n: Nat, +a: Nat, +b: Nat, e
           : {4n+Wt.uw(f, ws, 2n+Nat.add(n, 2n+a)) == 5n+Wt.uw(f, ws, 3n+Nat.add(n, a)) : Nat})
         : {4n+Wt.uw(f, ws, 2n+Nat.add(n, 2n+a)) == 5n+Wt.uw(f, ws, 3n+b) : Nat}))
 
-def app.var(+q: Bk.Quan, +f: Bk.Term, +v: Nat, +t: Maybe<&2, Bool>, +ds: List<&2, Bk.Def>, +kf: List<&2, Cd.Frame>, +es: Gh.G, +fs: List<&2, S.Fr>, +hs: Gh.wf(es, ds), +hf: S.FsOk(fs, ds), +eg: {List.get(&2, Bool, Gh.tns(es), v) == t : Maybe<&2, Bool>}, er: {Bool.or(Cd.Quan.is_dead(q), Mk.is_sf(t)) == True{} : Bool}, e: {Nv.Call.mode(El.Term.takes(El.Term.head(f)), Cd.Quan.is_dead(q), Bk.Term.Var{v}, Gh.tns(es)) == Mk.cva(v, t) : Nv.Call}) ->
+def app.var(+q: Bk.Quan, +f: Bk.Term, +v: Nat, +t: Maybe<&2, Bool>, +ds: List<&2, Bk.Def>, +kf: List<&2, Cd.Frame>, +es: Gh.G, +fs: List<&2, S.Fr>, +hs: Gh.we(es, ds), +hf: S.FsOk(fs, ds), +eg: {List.get(&2, Bool, Gh.tns(es), v) == t : Maybe<&2, Bool>}, er: {Bool.or(Cd.Quan.is_dead(q), Mk.is_sf(t)) == True{} : Bool}, e: {Nv.Call.mode(El.Term.takes(El.Term.head(f)), Cd.Quan.is_dead(q), Bk.Term.Var{v}, Gh.tns(es)) == Mk.cva(v, t) : Nv.Call}) ->
   S.Res<ds, kf, S.Cf.ev{Bk.Term.App{q, f, Bk.Term.Var{v}}, es, fs}>:
   +s = {S.Cf.ev{Bk.Term.App{q, f, Bk.Term.Var{v}}, es, fs} : S.Cf}
   +p = {Pd.Pn.args{[Pd.AI{Kb.tof(t), q, Gh.ng(es, v)}]} : Pd.Pn}
@@ -97,7 +102,7 @@ def app.var(+q: Bk.Quan, +f: Bk.Term, +v: Nat, +t: Maybe<&2, Bool>, +ds: List<&2
 # The function runs first
 # -----------------------
 
-def app.gen(+q: Bk.Quan, +f: Bk.Term, +x: Bk.Term, +ds: List<&2, Bk.Def>, +kf: List<&2, Cd.Frame>, +es: Gh.G, +fs: List<&2, S.Fr>, +hs: Gh.wf(es, ds), +hf: S.FsOk(fs, ds), +em: {Nv.Call.mode(El.Term.takes(El.Term.head(f)), Cd.Quan.is_dead(q), x, Gh.tns(es)) == Nv.Call.run{} : Nv.Call}, h: {Sn.goes(S.spn(S.xo(Nv.Sigs.of(ds), f, es))) == False{} : Bool}) -> S.Res<ds, kf, S.Cf.ev{Bk.Term.App{q, f, x}, es, fs}>:
+def app.gen(+q: Bk.Quan, +f: Bk.Term, +x: Bk.Term, +ds: List<&2, Bk.Def>, +kf: List<&2, Cd.Frame>, +es: Gh.G, +fs: List<&2, S.Fr>, +hs: Gh.we(es, ds), +hf: S.FsOk(fs, ds), +em: {Nv.Call.mode(El.Term.takes(El.Term.head(f)), Cd.Quan.is_dead(q), x, Gh.tns(es)) == Nv.Call.run{} : Nv.Call}, h: {Sn.goes(S.spn(S.xo(Nv.Sigs.of(ds), f, es))) == False{} : Bool}) -> S.Res<ds, kf, S.Cf.ev{Bk.Term.App{q, f, x}, es, fs}>:
   +s = {S.Cf.ev{Bk.Term.App{q, f, x}, es, fs} : S.Cf}
   +s2 = {S.Cf.ev{f, es, Con{S.Fr.arg{q, x, es}, fs}} : S.Cf}
   Sf.go.same(ds, kf, s, s2, fs, hf, El.Term.subst(Bk.Term.App{q, f, x}, Gh.te(es), 0n), {==}, (hs, (hs, hf)),
@@ -109,20 +114,20 @@ def app.gen(+q: Bk.Quan, +f: Bk.Term, +x: Bk.Term, +ds: List<&2, Bk.Def>, +kf: L
 # ---------------
 
 # the machine has a raw argument, and calls k
-def call0.d(+x: Bk.Term, +ds: List<&2, Bk.Def>, +kf: List<&2, Cd.Frame>, +es: Gh.G, +fs: List<&2, S.Fr>, +hs: Gh.wf(es, ds), +hf: S.FsOk(fs, ds), +k: List<&2, Word(8n)>, +v: Bk.Term, +hd: S.DefOk(ds, k, v),
-  h: K.KX(Nv.Book.code(ds), S.kst(ds, S.Cf.ev{Bk.Term.App{Bk.Quan.Q0{}, Bk.Term.Ref{k}, x}, es, fs}, kf), Cd.Step.call(Cd.Def.find(Nv.Book.code(ds), k), Gh.vl(Nv.Sigs.of(ds), Gh.G.arg{Bk.Quan.Q0{}, Rw.RAW(ds, x, es), Gh.G.nil{}}), S.kfs(Nv.Sigs.of(ds), fs, kf)))) ->
+def call0.d(+x: Bk.Term, +ds: List<&2, Bk.Def>, +kf: List<&2, Cd.Frame>, +es: Gh.G, +fs: List<&2, S.Fr>, +hs: Gh.we(es, ds), +hf: S.FsOk(fs, ds), +k: List<&2, Word(8n)>, +v: Bk.Term, +hd: S.DefOk(ds, k, v),
+  h: Pk.KB(Nv.Book.code(ds), S.kst(ds, S.Cf.ev{Bk.Term.App{Bk.Quan.Q0{}, Bk.Term.Ref{k}, x}, es, fs}, kf), Cd.Step.call(Cd.Def.find(Nv.Book.code(ds), k), Gh.vl(Nv.Sigs.of(ds), Gh.G.arg{Bk.Quan.Q0{}, Rw.RAW(ds, x, es), Gh.G.nil{}}), S.kfs(Nv.Sigs.of(ds), fs, kf)), S.Bo(S.tms(S.Cf.ev{Bk.Term.App{Bk.Quan.Q0{}, Bk.Term.Ref{k}, x}, es, fs}), kf))) ->
   S.Res<ds, kf, S.Cf.ev{Bk.Term.App{Bk.Quan.Q0{}, Bk.Term.Ref{k}, x}, es, fs}>:
-  (+w, k0) = h
+  (+w, k0, +b0) = h
   +s = {S.Cf.ev{Bk.Term.App{Bk.Quan.Q0{}, Bk.Term.Ref{k}, x}, es, fs} : S.Cf}
   +g = Rw.RAW(ds, x, es)
   +A = {Gh.G.arg{Bk.Quan.Q0{}, g, Gh.G.nil{}} : Gh.G}
   +kf2 = S.kfs(Nv.Sigs.of(ds), fs, kf)
-  +hr = {({==}, Rw.raw.wf(x, ds, es, hs), {==}) : Gh.wf(A, ds)}
+  +hr = {({==}, Rw.raw.wf(x, ds, es, hs), {==}) : Gh.wa(A, ds)}
   Sc.cal.k(ds, kf, s, k, v, A, fs, En.call(ds, k, v, Bk.Quan.Q0{}, g, Gh.G.nil{}, kf2, S.fw(fs), hd, hr, S2.nl(Gh.G.nil{}, v, S2.df.f(ds, k, v, hd), {==})), {==}, hf, hd, hr, S3.ref.vl(k, v, ds, hd),
-    w, K.ke.kp(Nv.Book.code(ds), S.kst(ds, s, kf), Cd.Step.call(Cd.Def.find(Nv.Book.code(ds), k), Gh.vl(Nv.Sigs.of(ds), A), kf2), w, k0), {==},
+    w, b0, K.ke.kp(Nv.Book.code(ds), S.kst(ds, s, kf), Cd.Step.call(Cd.Def.find(Nv.Book.code(ds), k), Gh.vl(Nv.Sigs.of(ds), A), kf2), w, k0), {==},
     Equal.cong(Bk.Term, Bk.Term, z => Cx.plugs(S.cx(fs), Bk.Term.App{Bk.Quan.Q0{}, Bk.Term.Ref{k}, z}), Gh.tm(g), El.Term.subst(x, Gh.te(es), 0n), Rw.raw.tm(x, ds, es)), 6n, {==})
 
-def call0(q: Bk.Quan, +x: Bk.Term, +ds: List<&2, Bk.Def>, +kf: List<&2, Cd.Frame>, +es: Gh.G, +fs: List<&2, S.Fr>, +hs: Gh.wf(es, ds), +hf: S.FsOk(fs, ds), +k: List<&2, Word(8n)>, +v: Bk.Term, +hd: S.DefOk(ds, k, v), +em: {Nv.Call.mode(El.Term.takes(El.Term.head(Bk.Term.Ref{k})), Cd.Quan.is_dead(q), x, Gh.tns(es)) == Nv.Call.run{} : Nv.Call}, -r: Nat, +ef: {S.spn(S.xo(Nv.Sigs.of(ds), Bk.Term.Ref{k}, es)) == Nv.Spine.of{k, Nil{}, 1n+r} : Nv.Spine}) -> S.Res<ds, kf, S.Cf.ev{Bk.Term.App{q, Bk.Term.Ref{k}, x}, es, fs}>:
+def call0(q: Bk.Quan, +x: Bk.Term, +ds: List<&2, Bk.Def>, +kf: List<&2, Cd.Frame>, +es: Gh.G, +fs: List<&2, S.Fr>, +hs: Gh.we(es, ds), +hf: S.FsOk(fs, ds), +k: List<&2, Word(8n)>, +v: Bk.Term, +hd: S.DefOk(ds, k, v), +em: {Nv.Call.mode(El.Term.takes(El.Term.head(Bk.Term.Ref{k})), Cd.Quan.is_dead(q), x, Gh.tns(es)) == Nv.Call.run{} : Nv.Call}, -r: Nat, +ef: {S.spn(S.xo(Nv.Sigs.of(ds), Bk.Term.Ref{k}, es)) == Nv.Spine.of{k, Nil{}, 1n+r} : Nv.Spine}) -> S.Res<ds, kf, S.Cf.ev{Bk.Term.App{q, Bk.Term.Ref{k}, x}, es, fs}>:
   match q:
     case Bk.Quan.Q0{}:
       +f = {Bk.Term.Ref{k} : Bk.Term}
@@ -132,11 +137,17 @@ def call0(q: Bk.Quan, +x: Bk.Term, +ds: List<&2, Bk.Def>, +kf: List<&2, Cd.Frame
       +kf2 = S.kfs(Nv.Sigs.of(ds), fs, kf)
       +T = Cd.Step.call(Cd.Def.find(Nv.Book.code(ds), k), Gh.vl(Nv.Sigs.of(ds), A), kf2)
       +F1 = {Con{Cd.Frame{Cd.Code.call{k, [Nv.Atom.flag(True{}), Cd.Atom.loc{0n}]}, Cd.Val.nil{}}, kf2} : List<&2, Cd.Frame>}
+      +x0 = El.Term.subst(x, Gh.te(es), 0n)
+      +tt = {Bk.Term.App{Bk.Quan.Q0{}, f, x0} : Bk.Term}
+      +B = S.Bo(S.tms(s), kf)
       call0.d(x, ds, kf, es, fs, hs, hf, k, v, hd,
-        K.kx.pre(Nv.Book.code(ds), S.kst(ds, s, kf), Rk.RS(ds, x, es, F1), T, K.kr.of1(Nv.Book.code(ds), S.kst(ds, s, kf), Rk.RS(ds, x, es, F1),
+        Pk.kb.pre(Nv.Book.code(ds), S.kst(ds, s, kf), Rk.RS(ds, x, es, F1), T, B, K.kr.of1(Nv.Book.code(ds), S.kst(ds, s, kf), Rk.RS(ds, x, es, F1),
           (%Sn.app.run(Nv.Sigs.of(ds), Gh.tns(es), Bk.Quan.Q0{}, f, x, em) : K.KR1(Nv.Book.code(ds), Sf.ST(_, Gh.val(Nv.Sigs.of(ds), es), kf2), Rk.RS(ds, x, es, F1));
             Sz.k.sp0(S.xo(Nv.Sigs.of(ds), f, es), S.xo(Nv.Sigs.of(ds), x, es), True{}, Nv.Book.code(ds), Gh.val(Nv.Sigs.of(ds), es), kf2, k, r, ef, Sz.ref.ms(Nm.Trie.get(Nv.Sig, k, Nv.Sigs.of(ds)), k)) : K.KR1(Nv.Book.code(ds), S.kst(ds, s, kf), Rk.RS(ds, x, es, F1)))),
-          K.kx.trans(Nv.Book.code(ds), Rk.RS(ds, x, es, F1), Cd.Step.ret(Gh.val(Nv.Sigs.of(ds), g), F1), T, Rk.raw.k(x, ds, es, F1), (K.rw(Gh.vl(Nv.Sigs.of(ds), A), kf2), (0n, {==})))))
+          Pk.kb.trans(Nv.Book.code(ds), Rk.RS(ds, x, es, F1), Cd.Step.ret(Gh.val(Nv.Sigs.of(ds), g), F1), T, B,
+            Pk.kb.mono(Nv.Book.code(ds), Rk.RS(ds, x, es, F1), Cd.Step.ret(Gh.val(Nv.Sigs.of(ds), g), F1), Rk.RB(x, es, F1), B, Bd.under(fs, ds, kf, Si.sz(x0), 0n, tt, hf, Li.lin([Si.sz(x0)], Nil{}, Li.Ex.add{Li.Ex.mul{5n, Li.Ex.v{0n}}, Li.Ex.mul{2n, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.k{0n}}}}, Li.Ex.mul{5n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}}}, {==}, {==})), Rk.raw.k(x, ds, es, F1, hs)),
+            (K.rw(Gh.vl(Nv.Sigs.of(ds), A), kf2), (0n, {==}), (%Rw.raw.tm(x, ds, es) : Pk.Hw(K.rw(Gh.vl(Nv.Sigs.of(ds), A), kf2), S.Bo(Cx.plugs(S.cx(fs), Bk.Term.App{Bk.Quan.Q0{}, f, _}), kf)); Bd.call(fs, ds, kf, A, k, hf, ({==}, Rw.raw.wf(x, ds, es, hs), {==}))
+              : Pk.Hw(K.rw(Gh.vl(Nv.Sigs.of(ds), A), kf2), B))))))
     case Bk.Quan.Q1{}:
       +f = {Bk.Term.Ref{k} : Bk.Term}
       +s = {S.Cf.ev{Bk.Term.App{Bk.Quan.Q1{}, f, x}, es, fs} : S.Cf}
@@ -156,7 +167,7 @@ def call0(q: Bk.Quan, +x: Bk.Term, +ds: List<&2, Bk.Def>, +kf: List<&2, Cd.Frame
           Sz.k.sp0(S.xo(Nv.Sigs.of(ds), f, es), S.xo(Nv.Sigs.of(ds), x, es), False{}, Nv.Book.code(ds), Gh.val(Nv.Sigs.of(ds), es), kf2, k, r, ef, Sz.ref.ms(Nm.Trie.get(Nv.Sig, k, Nv.Sigs.of(ds)), k)) : K.KR1(Nv.Book.code(ds), S.kst(ds, s, kf), S.kst(ds, s2, kf))),
         {==}, {==}, 5n, {==}, {==}, {==})
 
-def call0.f(+k: List<&2, Word(8n)>, +f: Bk.Term, e: {Bk.Term.Ref{k} == f : Bk.Term}, +q: Bk.Quan, +x: Bk.Term, +ds: List<&2, Bk.Def>, +kf: List<&2, Cd.Frame>, +es: Gh.G, +fs: List<&2, S.Fr>, +hs: Gh.wf(es, ds), +hf: S.FsOk(fs, ds), +v: Bk.Term, +hd: S.DefOk(ds, k, v), em: {Nv.Call.mode(El.Term.takes(El.Term.head(f)), Cd.Quan.is_dead(q), x, Gh.tns(es)) == Nv.Call.run{} : Nv.Call}, -r: Nat, ef: {S.spn(S.xo(Nv.Sigs.of(ds), f, es)) == Nv.Spine.of{k, Nil{}, 1n+r} : Nv.Spine}) -> S.Res<ds, kf, S.Cf.ev{Bk.Term.App{q, f, x}, es, fs}>:
+def call0.f(+k: List<&2, Word(8n)>, +f: Bk.Term, e: {Bk.Term.Ref{k} == f : Bk.Term}, +q: Bk.Quan, +x: Bk.Term, +ds: List<&2, Bk.Def>, +kf: List<&2, Cd.Frame>, +es: Gh.G, +fs: List<&2, S.Fr>, +hs: Gh.we(es, ds), +hf: S.FsOk(fs, ds), +v: Bk.Term, +hd: S.DefOk(ds, k, v), em: {Nv.Call.mode(El.Term.takes(El.Term.head(f)), Cd.Quan.is_dead(q), x, Gh.tns(es)) == Nv.Call.run{} : Nv.Call}, -r: Nat, ef: {S.spn(S.xo(Nv.Sigs.of(ds), f, es)) == Nv.Spine.of{k, Nil{}, 1n+r} : Nv.Spine}) -> S.Res<ds, kf, S.Cf.ev{Bk.Term.App{q, f, x}, es, fs}>:
   +e2 = {Equal.sym(Bk.Term, Bk.Term.Ref{k}, f, e) : {f == Bk.Term.Ref{k} : Bk.Term}}
   %Equal.sym(Bk.Term, f, Bk.Term.Ref{k}, e2) : S.Res<ds, kf, S.Cf.ev{Bk.Term.App{q, _, x}, es, fs}>
   call0(q, x, ds, kf, es, fs, hs, hf, k, v, hd,
@@ -170,7 +181,7 @@ def cnt.one(+p: Nat, -v: Bk.Term, h: S.Few(1n+p, v)) -> S.Few(Nat.add(p, 1n), v)
   %Equal.sym(Nat, Nat.add(p, 1n), 1n+p, one.r(p)) : S.Few(_, v)
   h
 
-def call(b: List<&2, Bool>, +q: Bk.Quan, +f: Bk.Term, +x: Bk.Term, +ds: List<&2, Bk.Def>, +kf: List<&2, Cd.Frame>, +es: Gh.G, +fs: List<&2, S.Fr>, +hs: Gh.wf(es, ds), +hf: S.FsOk(fs, ds), +k: List<&2, Word(8n)>, +em: {Nv.Call.mode(El.Term.takes(El.Term.head(f)), Cd.Quan.is_dead(q), x, Gh.tns(es)) == Nv.Call.run{} : Nv.Call}, +r: Nat, +ef: {S.spn(S.xo(Nv.Sigs.of(ds), f, es)) == Nv.Spine.of{k, b, 1n+r} : Nv.Spine}, d: Sz.DN(ds, k, S.bln(b))) -> S.Res<ds, kf, S.Cf.ev{Bk.Term.App{q, f, x}, es, fs}>:
+def call(b: List<&2, Bool>, +q: Bk.Quan, +f: Bk.Term, +x: Bk.Term, +ds: List<&2, Bk.Def>, +kf: List<&2, Cd.Frame>, +es: Gh.G, +fs: List<&2, S.Fr>, +hs: Gh.we(es, ds), +hf: S.FsOk(fs, ds), +k: List<&2, Word(8n)>, +em: {Nv.Call.mode(El.Term.takes(El.Term.head(f)), Cd.Quan.is_dead(q), x, Gh.tns(es)) == Nv.Call.run{} : Nv.Call}, +r: Nat, +ef: {S.spn(S.xo(Nv.Sigs.of(ds), f, es)) == Nv.Spine.of{k, b, 1n+r} : Nv.Spine}, d: Sz.DN(ds, k, S.bln(b))) -> S.Res<ds, kf, S.Cf.ev{Bk.Term.App{q, f, x}, es, fs}>:
   match b:
     case Nil{}:
       (+v, +hd, _) = d
@@ -198,14 +209,14 @@ def call(b: List<&2, Bool>, +q: Bk.Quan, +f: Bk.Term, +x: Bk.Term, +ds: List<&2,
 # App
 # ---
 
-def app.go(+q: Bk.Quan, +f: Bk.Term, +x: Bk.Term, +ds: List<&2, Bk.Def>, +kf: List<&2, Cd.Frame>, +es: Gh.G, +fs: List<&2, S.Fr>, +hs: Gh.wf(es, ds), +hf: S.FsOk(fs, ds), +em: {Nv.Call.mode(El.Term.takes(El.Term.head(f)), Cd.Quan.is_dead(q), x, Gh.tns(es)) == Nv.Call.run{} : Nv.Call}, -p: Nv.Spine, w: Sn.RP<S.spn(S.xo(Nv.Sigs.of(ds), f, es)), p, Cd.Quan.is_dead(q)>) -> S.Res<ds, kf, S.Cf.ev{Bk.Term.App{q, f, x}, es, fs}>:
+def app.go(+q: Bk.Quan, +f: Bk.Term, +x: Bk.Term, +ds: List<&2, Bk.Def>, +kf: List<&2, Cd.Frame>, +es: Gh.G, +fs: List<&2, S.Fr>, +hs: Gh.we(es, ds), +hf: S.FsOk(fs, ds), +em: {Nv.Call.mode(El.Term.takes(El.Term.head(f)), Cd.Quan.is_dead(q), x, Gh.tns(es)) == Nv.Call.run{} : Nv.Call}, -p: Nv.Spine, w: Sn.RP<S.spn(S.xo(Nv.Sigs.of(ds), f, es)), p, Cd.Quan.is_dead(q)>) -> S.Res<ds, kf, S.Cf.ev{Bk.Term.App{q, f, x}, es, fs}>:
   match w:
     case Sn.RP.of{+k, +b, +r, +ef, _}:
       call(b, q, f, x, ds, kf, es, fs, hs, hf, k, em, r, ef, Sz.def.of(ds, k, b, r, Sn.spg(f, Nv.Sigs.of(ds), Gh.tns(es), k, b, 1n+r, ef)))
     case Sn.RP.no{h, _}:
       app.gen(q, f, x, ds, kf, es, fs, hs, hf, em, h)
 
-def ev.app(+q: Bk.Quan, +f: Bk.Term, +x: Bk.Term, +ds: List<&2, Bk.Def>, +kf: List<&2, Cd.Frame>, +es: Gh.G, +fs: List<&2, S.Fr>, +hs: Gh.wf(es, ds), +hf: S.FsOk(fs, ds), c: Mk.CV<El.Term.takes(El.Term.head(f)), Cd.Quan.is_dead(q), x, Gh.tns(es)>) -> S.Res<ds, kf, S.Cf.ev{Bk.Term.App{q, f, x}, es, fs}>:
+def ev.app(+q: Bk.Quan, +f: Bk.Term, +x: Bk.Term, +ds: List<&2, Bk.Def>, +kf: List<&2, Cd.Frame>, +es: Gh.G, +fs: List<&2, S.Fr>, +hs: Gh.we(es, ds), +hf: S.FsOk(fs, ds), c: Mk.CV<El.Term.takes(El.Term.head(f)), Cd.Quan.is_dead(q), x, Gh.tns(es)>) -> S.Res<ds, kf, S.Cf.ev{Bk.Term.App{q, f, x}, es, fs}>:
   match c:
     case Mk.CV.run{+e, _}:
       app.go(q, f, x, ds, kf, es, fs, hs, hf, e, S.spn(Sn.AO(Cd.Quan.is_dead(q), S.xo(Nv.Sigs.of(ds), f, es), S.xo(Nv.Sigs.of(ds), x, es))), Sn.rp(S.xo(Nv.Sigs.of(ds), f, es), S.xo(Nv.Sigs.of(ds), x, es), Cd.Quan.is_dead(q)))

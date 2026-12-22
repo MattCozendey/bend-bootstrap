@@ -94,13 +94,13 @@ def wr.none(w: W.WR, h: {Ar.is_wait(w) == False{} : Bool}, g: {Ar.is_leaf(w) == 
 def rwp(v: Bk.Term, R: Gh.G) -> W.WR:
   W.WP(v, Nil{}, Gh.rapp(Gh.xa(R), Nil{}))
 
-def rt.val.go(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +v: Bk.Term, +R: Gh.G, hd: S.DefOk(ds, k, v), hr: Gh.wf(R, ds), h: Sigma<&2, &2, Bk.Term, u => Sigma<&2, &2, List<&2, Bk.Term>, e => {rwp(v, R) == W.WR.waits{u, e} : W.WR}>>) -> E.Vl(ds, Gh.rt(Gh.xa(R), k)):
+def rt.val.go(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +v: Bk.Term, +R: Gh.G, hd: S.DefOk(ds, k, v), hr: Gh.wa(R, ds), h: Sigma<&2, &2, Bk.Term, u => Sigma<&2, &2, List<&2, Bk.Term>, e => {rwp(v, R) == W.WR.waits{u, e} : W.WR}>>) -> E.Vl(ds, Gh.rt(Gh.xa(R), k)):
   (hb, _) = hd
   (+u, +e, hw) = h
   G2.rt.vl(Gh.xa(R), k, v, ds, u, e, hb, hw, G2.args.full(R, ds, hr))
 
 # the call is a value
-def rt.val(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +v: Bk.Term, +R: Gh.G, hd: S.DefOk(ds, k, v), hr: Gh.wf(R, ds), h: {S.isw(v, R) == True{} : Bool}) -> E.Vl(ds, Gh.rt(Gh.xa(R), k)):
+def rt.val(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +v: Bk.Term, +R: Gh.G, hd: S.DefOk(ds, k, v), hr: Gh.wa(R, ds), h: {S.isw(v, R) == True{} : Bool}) -> E.Vl(ds, Gh.rt(Gh.xa(R), k)):
   rt.val.go(ds, k, v, R, hd, hr, Kd.wr.wait(rwp(v, R), h))
 
 def few.rapp(+v: Bk.Term, +R: Gh.G, hf: {Ar.few(Nv.Term.arity(v), S.rln(R)) == True{} : Bool}) -> {Ar.few(Nv.Term.arity(v), Ar.alen(Gh.rapp(Gh.xa(R), Nil{}))) == True{} : Bool}:
@@ -175,12 +175,12 @@ def call.none(ok: Bool) -> {El.Eval.call.if(ok, None{}) == None{} : Maybe<Bk.Ter
     case False{}:
       {==}
 
-def vargs.of(+ds: List<&2, Bk.Def>, +R: Gh.G, +k: List<&2, Word(8n)>, hr: Gh.wf(R, ds)) -> {El.Eval.vals(ds, Gh.rt(Gh.xa(R), k), True{}) == True{} : Bool}:
+def vargs.of(+ds: List<&2, Bk.Def>, +R: Gh.G, +k: List<&2, Word(8n)>, hr: Gh.wa(R, ds)) -> {El.Eval.vals(ds, Gh.rt(Gh.xa(R), k), True{}) == True{} : Bool}:
   %G2.rt.args(Gh.xa(R), k, ds) : {_ == True{} : Bool}
   G2.args.full(R, ds, hr)
 
 # the call has no walk: the last argument
-def rt.no.last(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +v: Bk.Term, +q: Bk.Quan, +a: Gh.G, +R: Gh.G, +hb: {Gh.bod(El.Book.get(ds, k)) == Some{v} : Maybe<Bk.Term>}, +hr: Gh.wf(Gh.G.arg{q, a, R}, ds),
+def rt.no.last(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +v: Bk.Term, +q: Bk.Quan, +a: Gh.G, +R: Gh.G, +hb: {Gh.bod(El.Book.get(ds, k)) == Some{v} : Maybe<Bk.Term>}, +hr: Gh.wa(Gh.G.arg{q, a, R}, ds),
   hv: E.Vl(ds, Gh.rt(Gh.xa(R), k)), hn: {rwp(v, Gh.G.arg{q, a, R}) == W.WR.none{} : W.WR}) -> E.No(ds, Gh.rt(Gh.xa(Gh.G.arg{q, a, R}), k)):
   (+hq, +ha, +hR) = hr
   +f = Gh.rt(Gh.xa(R), k)
@@ -202,7 +202,7 @@ def df.f(-ds: List<&2, Bk.Def>, -k: List<&2, Word(8n)>, -v: Bk.Term, h: S.DefOk(
   (_, f) = h
   f
 
-def rt.no.arg(b: Bool, +ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +v: Bk.Term, +q: Bk.Quan, +a: Gh.G, +R: Gh.G, +hd: S.DefOk(ds, k, v), +hr: Gh.wf(Gh.G.arg{q, a, R}, ds), +hf: S.Few(1n+S.rln(R), v),
+def rt.no.arg(b: Bool, +ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +v: Bk.Term, +q: Bk.Quan, +a: Gh.G, +R: Gh.G, +hd: S.DefOk(ds, k, v), +hr: Gh.wa(Gh.G.arg{q, a, R}, ds), +hf: S.Few(1n+S.rln(R), v),
   hn: {S.isw(v, Gh.G.arg{q, a, R}) == False{} : Bool}, eb: {S.isw(v, R) == b : Bool}, ih: @e: {S.isw(v, R) == False{} : Bool} -> E.No(ds, Gh.rt(Gh.xa(R), k))) -> E.No(ds, Gh.rt(Gh.xa(Gh.G.arg{q, a, R}), k)):
   match b:
     case True{}:
@@ -215,7 +215,7 @@ def isw.nil(+v: Bk.Term, -X: Data, ht: {Nv.Term.is_fun(v) == True{} : Bool}, h: 
   K.ft(X, Equal.trans(Bool, True{}, Ar.is_wait(W.WP(v, Nil{}, Nil{})), False{}, Equal.sym(Bool, Ar.is_wait(W.WP(v, Nil{}, Nil{})), True{}, Kd.fun.waits(v, ht)), h))
 
 # the call has no walk: Eval is stuck
-def rt.no(R: Gh.G, +ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +v: Bk.Term, +hd: S.DefOk(ds, k, v), +hr: Gh.wf(R, ds), +hf: S.Few(S.rln(R), v), hn: {S.isw(v, R) == False{} : Bool}) -> E.No(ds, Gh.rt(Gh.xa(R), k)):
+def rt.no(R: Gh.G, +ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +v: Bk.Term, +hd: S.DefOk(ds, k, v), +hr: Gh.wa(R, ds), +hf: S.Few(S.rln(R), v), hn: {S.isw(v, R) == False{} : Bool}) -> E.No(ds, Gh.rt(Gh.xa(R), k)):
   match R:
     case Gh.G.arg{+q, +a, +b}:
       (_, _, hR) = hr

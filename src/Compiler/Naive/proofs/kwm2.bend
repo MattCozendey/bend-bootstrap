@@ -48,7 +48,7 @@ def mv.case.go(+sg: Nm.Trie<Nv.Sig>, +k: List<&2, Word(8n)>, +h: Bk.Term, +m: Bk
 # the case, on its fields
 def k.mat.flds(+ds: List<&2, Bk.Def>, +sg: Nm.Trie<Nv.Sig>, +kd: List<&2, Cd.Def>, +me: Maybe<&2, List<&2, Word(8n)>>, +Z: Cd.Val, +Y: List<&2, Pd.FI>, +kf: List<&2, Cd.Frame>, +F: Nat, +w: Nat, +es: Gh.G, +k: List<&2, Word(8n)>, +h: Bk.Term, +m: Bk.Term, +t: Bool, +q: Bk.Quan, +r: Bk.Quan, +j: List<&2, Word(8n)>, +b: Gh.G, +xs: List<&2, Pd.AI>, +fs: List<&2, Pd.FI>,
   +eo: {Nv.Mat.mode(Con{Nv.Pend.two{t}, Pd.sdx(xs)}, Nv.Mat.fields(h)) == Nv.Mode.case{Pd.flen(fs)} : Nv.Mode}, +em: {Nv.Mat.fields(h) == Some{Pd.flen(fs)} : Maybe<&2, Nat>},
-  +hs: Gh.wf(es, ds), +hq: {Cd.Quan.is_dead(q) == False{} : Bool}, +hd: {Cd.Quan.is_dead(r) == False{} : Bool}, +hx: Pd.IOk(Nv.Me.tree(me), t, El.Quan.fld(r, q), Gh.G.lab{j}, ds), +hr: Pd.XOk(Pd.cat(xs, Y), Nv.Me.tree(me), ds),
+  +hs: Gh.we(es, ds), +hq: {Cd.Quan.is_dead(q) == False{} : Bool}, +hd: {Cd.Quan.is_dead(r) == False{} : Bool}, +hx: Pd.IOk(Nv.Me.tree(me), t, El.Quan.fld(r, q), Gh.G.lab{j}, ds), +hr: Pd.XOk(Pd.cat(xs, Y), Nv.Me.tree(me), ds),
   +ej: {Sd.Name.is_eq(j, k) == True{} : Bool}, +ev: {Cd.Val.fields(Pd.flen(fs), Gh.val(sg, b)) == Some{N3.fds(Pd.fvs(sg, fs), Cd.Val.nil{})} : Maybe<&2, Cd.Val>}, +et: {Pd.bt(fs) == Gh.tm(b) : Bk.Term}, +hf: Pd.FOk(fs, Nv.Me.tree(me), t, ds), +hl: Kt.HL(Y, me, Bk.Term.Mat{k, h, m}, es, Pd.Pn.two{t, q, r, Gh.G.lab{j}, b, xs}),
   fh: Kt.IH(h, ds, sg, kd, me, Z, kf, F)) -> Kt.KWof(ds, sg, kd, me, Z, Y, kf, F, Bk.Term.Mat{k, h, m}, es, Pd.Pn.two{t, q, r, Gh.G.lab{j}, b, xs}, w):
   +t2 = Km.So(Z, Pd.OU(sg, h, es, me, Con{Nv.Pend.fields{Pd.flen(fs), t}, Pd.sdx(xs)}), Gh.val(sg, es), N3.fds(Pd.fvs(sg, fs), Pd.plx(sg, Pd.cat(xs, Y))), kf)
@@ -60,7 +60,7 @@ def k.mat.flds(+ds: List<&2, Bk.Def>, +sg: Nm.Trie<Nv.Sig>, +kd: List<&2, Cd.Def
 # the first component is a label
 def k.mat.cs.lab(hit: Bool, +ds: List<&2, Bk.Def>, +sg: Nm.Trie<Nv.Sig>, +kd: List<&2, Cd.Def>, +me: Maybe<&2, List<&2, Word(8n)>>, +Z: Cd.Val, +Y: List<&2, Pd.FI>, +kf: List<&2, Cd.Frame>, +F: Nat, +w: Nat, +es: Gh.G, +k: List<&2, Word(8n)>, +h: Bk.Term, +m: Bk.Term, +t: Bool, +q: Bk.Quan, +r: Bk.Quan, +j: List<&2, Word(8n)>, +b: Gh.G, +xs: List<&2, Pd.AI>, +n: Nat, v: F2.FV<sg, ds, Nv.Me.tree(me), t, n, b>,
   +eo: {Nv.Mat.mode(Con{Nv.Pend.two{t}, Pd.sdx(xs)}, Nv.Mat.fields(h)) == Nv.Mode.case{n} : Nv.Mode}, +em: {Nv.Mat.fields(h) == Some{n} : Maybe<&2, Nat>},
-  +hs: Gh.wf(es, ds), +hp: Pd.POk(Pd.Pn.two{t, q, r, Gh.G.lab{j}, b, xs}, Y, Nv.Me.tree(me), ds), +hq: {Cd.Quan.is_dead(q) == False{} : Bool}, +hd: {Cd.Quan.is_dead(r) == False{} : Bool}, +hx: Pd.IOk(Nv.Me.tree(me), t, El.Quan.fld(r, q), Gh.G.lab{j}, ds),
+  +hs: Gh.we(es, ds), +hp: Pd.POk(Pd.Pn.two{t, q, r, Gh.G.lab{j}, b, xs}, Y, Nv.Me.tree(me), ds), +hq: {Cd.Quan.is_dead(q) == False{} : Bool}, +hd: {Cd.Quan.is_dead(r) == False{} : Bool}, +hx: Pd.IOk(Nv.Me.tree(me), t, El.Quan.fld(r, q), Gh.G.lab{j}, ds),
   +hb: Pd.IOk(Nv.Me.tree(me), t, q, b, ds), +hr: Pd.XOk(Pd.cat(xs, Y), Nv.Me.tree(me), ds),
   +ej: {Sd.Name.is_eq(j, k) == hit : Bool}, +hl: Kt.HL(Y, me, Bk.Term.Mat{k, h, m}, es, Pd.Pn.two{t, q, r, Gh.G.lab{j}, b, xs}), fh: Kt.IH(h, ds, sg, kd, me, Z, kf, F), fm: Kt.IH(m, ds, sg, kd, me, Z, kf, F)) -> Kt.KWof(ds, sg, kd, me, Z, Y, kf, F, Bk.Term.Mat{k, h, m}, es, Pd.Pn.two{t, q, r, Gh.G.lab{j}, b, xs}, w):
   match hit v:
@@ -101,7 +101,7 @@ def bad.nl(d: Bool, l: Bool, h: {l == False{} : Bool}) -> {Bool.or(d, Bool.not(l
 
 def k.mat.cs(dr: Bool, +ds: List<&2, Bk.Def>, +sg: Nm.Trie<Nv.Sig>, +kd: List<&2, Cd.Def>, +me: Maybe<&2, List<&2, Word(8n)>>, +Z: Cd.Val, +Y: List<&2, Pd.FI>, +kf: List<&2, Cd.Frame>, +F: Nat, +w: Nat, +es: Gh.G, +k: List<&2, Word(8n)>, +h: Bk.Term, +m: Bk.Term, +t: Bool, +q: Bk.Quan, +r: Bk.Quan, +a: Gh.G, +b: Gh.G, +xs: List<&2, Pd.AI>, +n: Nat, v: G2.LV<sg, a>,
   +eo: {Nv.Mat.mode(Con{Nv.Pend.two{t}, Pd.sdx(xs)}, Nv.Mat.fields(h)) == Nv.Mode.case{n} : Nv.Mode}, +em: {Nv.Mat.fields(h) == Some{n} : Maybe<&2, Nat>},
-  +hs: Gh.wf(es, ds), +hp: Pd.POk(Pd.Pn.two{t, q, r, a, b, xs}, Y, Nv.Me.tree(me), ds), +hq: {Cd.Quan.is_dead(q) == False{} : Bool}, +hd: {Cd.Quan.is_dead(r) == dr : Bool}, +hx: Pd.IOk(Nv.Me.tree(me), t, El.Quan.fld(r, q), a, ds),
+  +hs: Gh.we(es, ds), +hp: Pd.POk(Pd.Pn.two{t, q, r, a, b, xs}, Y, Nv.Me.tree(me), ds), +hq: {Cd.Quan.is_dead(q) == False{} : Bool}, +hd: {Cd.Quan.is_dead(r) == dr : Bool}, +hx: Pd.IOk(Nv.Me.tree(me), t, El.Quan.fld(r, q), a, ds),
   +hb: Pd.IOk(Nv.Me.tree(me), t, q, b, ds), +hr: Pd.XOk(Pd.cat(xs, Y), Nv.Me.tree(me), ds), +hl: Kt.HL(Y, me, Bk.Term.Mat{k, h, m}, es, Pd.Pn.two{t, q, r, a, b, xs}), fh: Kt.IH(h, ds, sg, kd, me, Z, kf, F), fm: Kt.IH(m, ds, sg, kd, me, Z, kf, F)) -> Kt.KWof(ds, sg, kd, me, Z, Y, kf, F, Bk.Term.Mat{k, h, m}, es, Pd.Pn.two{t, q, r, a, b, xs}, w):
   match dr v:
     case True{} _:
@@ -133,7 +133,7 @@ def mode.eq(-few: Bool, +n: Nat, -t: Bool, -rest: List<&2, Nv.Pend>, -mf: Maybe<
   {==}
 
 def k.mat.some(few: Bool, +ds: List<&2, Bk.Def>, +sg: Nm.Trie<Nv.Sig>, +kd: List<&2, Cd.Def>, +me: Maybe<&2, List<&2, Word(8n)>>, +Z: Cd.Val, +Y: List<&2, Pd.FI>, +kf: List<&2, Cd.Frame>, +F: Nat, +w: Nat, +es: Gh.G, +k: List<&2, Word(8n)>, +h: Bk.Term, +m: Bk.Term, +t: Bool, +q: Bk.Quan, +r: Bk.Quan, +a: Gh.G, +b: Gh.G, +xs: List<&2, Pd.AI>, +n: Nat, +ew: {Nat.is_lt(n, 16n) == few : Bool},
-  +em: {Nv.Mat.fields(h) == Some{n} : Maybe<&2, Nat>}, +hs: Gh.wf(es, ds), +hp: Pd.POk(Pd.Pn.two{t, q, r, a, b, xs}, Y, Nv.Me.tree(me), ds), +hq: {Cd.Quan.is_dead(q) == False{} : Bool}, +hx: Pd.IOk(Nv.Me.tree(me), t, El.Quan.fld(r, q), a, ds), +hb: Pd.IOk(Nv.Me.tree(me), t, q, b, ds), +hr: Pd.XOk(Pd.cat(xs, Y), Nv.Me.tree(me), ds), +hl: Kt.HL(Y, me, Bk.Term.Mat{k, h, m}, es, Pd.Pn.two{t, q, r, a, b, xs}),
+  +em: {Nv.Mat.fields(h) == Some{n} : Maybe<&2, Nat>}, +hs: Gh.we(es, ds), +hp: Pd.POk(Pd.Pn.two{t, q, r, a, b, xs}, Y, Nv.Me.tree(me), ds), +hq: {Cd.Quan.is_dead(q) == False{} : Bool}, +hx: Pd.IOk(Nv.Me.tree(me), t, El.Quan.fld(r, q), a, ds), +hb: Pd.IOk(Nv.Me.tree(me), t, q, b, ds), +hr: Pd.XOk(Pd.cat(xs, Y), Nv.Me.tree(me), ds), +hl: Kt.HL(Y, me, Bk.Term.Mat{k, h, m}, es, Pd.Pn.two{t, q, r, a, b, xs}),
   fh: Kt.IH(h, ds, sg, kd, me, Z, kf, F), fm: Kt.IH(m, ds, sg, kd, me, Z, kf, F)) -> Kt.KWof(ds, sg, kd, me, Z, Y, kf, F, Bk.Term.Mat{k, h, m}, es, Pd.Pn.two{t, q, r, a, b, xs}, w):
   match few:
     case True{}:
@@ -144,7 +144,7 @@ def k.mat.some(few: Bool, +ds: List<&2, Bk.Def>, +sg: Nm.Trie<Nv.Sig>, +kd: List
       Km.k.mat.tw(Cd.Quan.is_dead(r), ds, sg, kd, me, Z, Y, kf, F, w, es, k, h, m, t, q, r, a, b, xs, G2.lv(a, sg, ds, hw), mode.eq(False{}, n, t, Pd.sdx(xs), Nv.Mat.fields(h), em, ew), hs, hq, {==}, (hv, hw), (hb, hr), hl, fh, fm)
 
 def k.mat.two(mf: Maybe<&2, Nat>, +ds: List<&2, Bk.Def>, +sg: Nm.Trie<Nv.Sig>, +kd: List<&2, Cd.Def>, +me: Maybe<&2, List<&2, Word(8n)>>, +Z: Cd.Val, +Y: List<&2, Pd.FI>, +kf: List<&2, Cd.Frame>, +F: Nat, +w: Nat, +es: Gh.G, +k: List<&2, Word(8n)>, +h: Bk.Term, +m: Bk.Term, +t: Bool, +q: Bk.Quan, +r: Bk.Quan, +a: Gh.G, +b: Gh.G, +xs: List<&2, Pd.AI>,
-  +em: {Nv.Mat.fields(h) == mf : Maybe<&2, Nat>}, +hs: Gh.wf(es, ds), +hp: Pd.POk(Pd.Pn.two{t, q, r, a, b, xs}, Y, Nv.Me.tree(me), ds), +hq: {Cd.Quan.is_dead(q) == False{} : Bool}, +h3: Pd.XOk(Pd.cat(Pd.flat(Pd.Pn.two{t, q, r, a, b, xs}), Y), Nv.Me.tree(me), ds), +hl: Kt.HL(Y, me, Bk.Term.Mat{k, h, m}, es, Pd.Pn.two{t, q, r, a, b, xs}), fh: Kt.IH(h, ds, sg, kd, me, Z, kf, F), fm: Kt.IH(m, ds, sg, kd, me, Z, kf, F)) -> Kt.KWof(ds, sg, kd, me, Z, Y, kf, F, Bk.Term.Mat{k, h, m}, es, Pd.Pn.two{t, q, r, a, b, xs}, w):
+  +em: {Nv.Mat.fields(h) == mf : Maybe<&2, Nat>}, +hs: Gh.we(es, ds), +hp: Pd.POk(Pd.Pn.two{t, q, r, a, b, xs}, Y, Nv.Me.tree(me), ds), +hq: {Cd.Quan.is_dead(q) == False{} : Bool}, +h3: Pd.XOk(Pd.cat(Pd.flat(Pd.Pn.two{t, q, r, a, b, xs}), Y), Nv.Me.tree(me), ds), +hl: Kt.HL(Y, me, Bk.Term.Mat{k, h, m}, es, Pd.Pn.two{t, q, r, a, b, xs}), fh: Kt.IH(h, ds, sg, kd, me, Z, kf, F), fm: Kt.IH(m, ds, sg, kd, me, Z, kf, F)) -> Kt.KWof(ds, sg, kd, me, Z, Y, kf, F, Bk.Term.Mat{k, h, m}, es, Pd.Pn.two{t, q, r, a, b, xs}, w):
   match mf:
     case None{}:
       ((+hv, +hw), hr) = h3
@@ -167,7 +167,7 @@ def unit.eq(+k: List<&2, Word(8n)>, ek: {Sd.Name.is_eq(k, Cd.Name.unit()) == Tru
 def fit.zero(+n: Nat, m: Bk.Term, +k: List<&2, Word(8n)>, +h: Bk.Term, -G: Type, e: {Nv.Mat.fields(Bk.Term.Mat{k, h, m}) == Some{1n+n} : Maybe<&2, Nat>}) -> G:
   fit.zero.go(n, m, k, G, Fl.fl.mat(m, k, h, 1n+n, e))
 
-def k.mat.unit(+ds: List<&2, Bk.Def>, +sg: Nm.Trie<Nv.Sig>, +kd: List<&2, Cd.Def>, +me: Maybe<&2, List<&2, Word(8n)>>, +Z: Cd.Val, +Y: List<&2, Pd.FI>, +kf: List<&2, Cd.Frame>, +F: Nat, +w: Nat, +es: Gh.G, +k: List<&2, Word(8n)>, +h: Bk.Term, +m: Bk.Term, +t: Bool, +q: Bk.Quan, +xs: List<&2, Pd.AI>, +hs: Gh.wf(es, ds), +hq: {Cd.Quan.is_dead(q) == False{} : Bool}, +hr: Pd.XOk(Pd.cat(xs, Y), Nv.Me.tree(me), ds), +ek: {Sd.Name.is_eq(k, Cd.Name.unit()) == True{} : Bool}, +hl: Kt.HL(Y, me, Bk.Term.Mat{k, h, m}, es, Pd.Pn.fds{t, q, Nil{}, xs}), fh: Kt.IH(h, ds, sg, kd, me, Z, kf, F)) -> Kt.KWof(ds, sg, kd, me, Z, Y, kf, F, Bk.Term.Mat{k, h, m}, es, Pd.Pn.fds{t, q, Nil{}, xs}, w):
+def k.mat.unit(+ds: List<&2, Bk.Def>, +sg: Nm.Trie<Nv.Sig>, +kd: List<&2, Cd.Def>, +me: Maybe<&2, List<&2, Word(8n)>>, +Z: Cd.Val, +Y: List<&2, Pd.FI>, +kf: List<&2, Cd.Frame>, +F: Nat, +w: Nat, +es: Gh.G, +k: List<&2, Word(8n)>, +h: Bk.Term, +m: Bk.Term, +t: Bool, +q: Bk.Quan, +xs: List<&2, Pd.AI>, +hs: Gh.we(es, ds), +hq: {Cd.Quan.is_dead(q) == False{} : Bool}, +hr: Pd.XOk(Pd.cat(xs, Y), Nv.Me.tree(me), ds), +ek: {Sd.Name.is_eq(k, Cd.Name.unit()) == True{} : Bool}, +hl: Kt.HL(Y, me, Bk.Term.Mat{k, h, m}, es, Pd.Pn.fds{t, q, Nil{}, xs}), fh: Kt.IH(h, ds, sg, kd, me, Z, kf, F)) -> Kt.KWof(ds, sg, kd, me, Z, Y, kf, F, Bk.Term.Mat{k, h, m}, es, Pd.Pn.fds{t, q, Nil{}, xs}, w):
   +rest = Pd.sdx(xs)
   +oh = Pd.OU(sg, h, es, me, rest)
   +om = Pd.OU(sg, m, es, me, Con{Nv.Pend.fields{0n, t}, rest})
@@ -180,12 +180,12 @@ def k.mat.unit(+ds: List<&2, Bk.Def>, +sg: Nm.Trie<Nv.Sig>, +kd: List<&2, Cd.Def
 # ---
 
 def k.mat.a1(+ds: List<&2, Bk.Def>, +sg: Nm.Trie<Nv.Sig>, +kd: List<&2, Cd.Def>, +me: Maybe<&2, List<&2, Word(8n)>>, +Z: Cd.Val, +Y: List<&2, Pd.FI>, +kf: List<&2, Cd.Frame>, +F: Nat, +w: Nat, +es: Gh.G, +k: List<&2, Word(8n)>, +h: Bk.Term, +m: Bk.Term, +t: Bool, +q: Bk.Quan, +x: Gh.G, +xs: List<&2, Pd.AI>,
-  +hs: Gh.wf(es, ds), +hp: Pd.POk(Pd.Pn.args{Con{Pd.AI{t, q, x}, xs}}, Y, Nv.Me.tree(me), ds), +hl: Kt.HL(Y, me, Bk.Term.Mat{k, h, m}, es, Pd.Pn.args{Con{Pd.AI{t, q, x}, xs}}), fh: Kt.IH(h, ds, sg, kd, me, Z, kf, F), fm: Kt.IH(m, ds, sg, kd, me, Z, kf, F)) ->
+  +hs: Gh.we(es, ds), +hp: Pd.POk(Pd.Pn.args{Con{Pd.AI{t, q, x}, xs}}, Y, Nv.Me.tree(me), ds), +hl: Kt.HL(Y, me, Bk.Term.Mat{k, h, m}, es, Pd.Pn.args{Con{Pd.AI{t, q, x}, xs}}), fh: Kt.IH(h, ds, sg, kd, me, Z, kf, F), fm: Kt.IH(m, ds, sg, kd, me, Z, kf, F)) ->
   Kt.KWof(ds, sg, kd, me, Z, Y, kf, F, Bk.Term.Mat{k, h, m}, es, Pd.Pn.args{Con{Pd.AI{t, q, x}, xs}}, w):
   ((+hv, +hg), hr) = hp
   Km.k.mat.arg(Cd.Quan.is_dead(q), ds, sg, kd, me, Z, Y, kf, F, w, es, k, h, m, t, q, x, xs, G2.lv(x, sg, ds, hg), hs, {==}, hr, (hv, hg), hl, fh, fm)
 
-def k.mat(p: Pd.Pn, +ds: List<&2, Bk.Def>, +sg: Nm.Trie<Nv.Sig>, +kd: List<&2, Cd.Def>, +me: Maybe<&2, List<&2, Word(8n)>>, +Z: Cd.Val, +Y: List<&2, Pd.FI>, +kf: List<&2, Cd.Frame>, +F: Nat, +w: Nat, +es: Gh.G, +k: List<&2, Word(8n)>, +h: Bk.Term, +m: Bk.Term, +hs: Gh.wf(es, ds), +hp: Pd.POk(p, Y, Nv.Me.tree(me), ds), hf: Pd.Fit(p, Bk.Term.Mat{k, h, m}), hw: Gh.Imp(Kt.nil(p), {w == Kt.uwP(Bk.Term.Mat{k, h, m}, es, p, Y, F) : Nat}), +hl: Kt.HL(Y, me, Bk.Term.Mat{k, h, m}, es, p), fh: Kt.IH(h, ds, sg, kd, me, Z, kf, F), fm: Kt.IH(m, ds, sg, kd, me, Z, kf, F)) -> Kt.KWof(ds, sg, kd, me, Z, Y, kf, F, Bk.Term.Mat{k, h, m}, es, p, w):
+def k.mat(p: Pd.Pn, +ds: List<&2, Bk.Def>, +sg: Nm.Trie<Nv.Sig>, +kd: List<&2, Cd.Def>, +me: Maybe<&2, List<&2, Word(8n)>>, +Z: Cd.Val, +Y: List<&2, Pd.FI>, +kf: List<&2, Cd.Frame>, +F: Nat, +w: Nat, +es: Gh.G, +k: List<&2, Word(8n)>, +h: Bk.Term, +m: Bk.Term, +hs: Gh.we(es, ds), +hp: Pd.POk(p, Y, Nv.Me.tree(me), ds), hf: Pd.Fit(p, Bk.Term.Mat{k, h, m}), hw: Gh.Imp(Kt.nil(p), {w == Kt.uwP(Bk.Term.Mat{k, h, m}, es, p, Y, F) : Nat}), +hl: Kt.HL(Y, me, Bk.Term.Mat{k, h, m}, es, p), fh: Kt.IH(h, ds, sg, kd, me, Z, kf, F), fm: Kt.IH(m, ds, sg, kd, me, Z, kf, F)) -> Kt.KWof(ds, sg, kd, me, Z, Y, kf, F, Bk.Term.Mat{k, h, m}, es, p, w):
   match p:
     case Pd.Pn.args{Nil{}}:
       Kt.k.nil(Y, me, Z, Bk.Term.Mat{k, h, m}, ds, sg, kd, kf, F, es, w, hs, hp, {==}, hl, hw, q => x => Y2 => hp2 => hl2 => k.mat.a1(ds, sg, kd, me, Z, Y2, kf, F, w, es, k, h, m, False{}, q, x, Nil{}, hs, hp2, hl2, fh, fm))

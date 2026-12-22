@@ -17,6 +17,11 @@ import ./raw.bend as Rw
 import ./rawk.bend as Rk
 import ./state.bend as S
 import ./state2.bend as S2
+import ./peak.bend as Pk
+import ./bound.bend as Bd
+import ./words.bend as Wd
+import ./lin.bend as Li
+import ./size.bend as Sz
 import ./state3.bend as S3
 import ./simk.bend as Sk
 import ./sims.bend as Ss
@@ -39,7 +44,7 @@ def sp.w1(+l: Nat, +x: Bk.Term, +ws: List<&2, Nat>, +b: Nat) -> {3n+Nat.add(l, 2
     Equal.cong(Nat, Nat, n => 3n+n, Nat.add(l, 2n+Wt.uw(x, ws, 3n+b)), 2n+Nat.add(l, Wt.uw(x, ws, 3n+b)), add2(l, Wt.uw(x, ws, 3n+b))),
     Equal.cong(Nat, Nat, n => 1n+n, 4n+Nat.add(l, Wt.uw(x, ws, 3n+b)), Wt.uw(x, ws, 4n+Nat.add(l, 3n+b)), Equal.sym(Nat, Wt.uw(x, ws, 4n+Nat.add(l, 3n+b)), 4n+Nat.add(l, Wt.uw(x, ws, 3n+b)), Wt.uw.add(4n+l, x, ws, 3n+b))))
 
-def sp.dead(+ds: List<&2, Bk.Def>, +kf: List<&2, Cd.Frame>, +k: List<&2, Word(8n)>, +v: Bk.Term, +q: Bk.Quan, +a: Gh.G, +R: Gh.G, +x2: Bk.Term, +r: List<&2, S.SI>, +es: Gh.G, +fs: List<&2, S.Fr>, +hd: S.DefOk(ds, k, v), +hr: Gh.wf(Gh.G.arg{q, a, R}, ds), +hs: Gh.wf(es, ds), +hf: S.FsOk(fs, ds), hc: S.CntOk(S.rln(R), Con{S.SI{Bk.Quan.Q0{}, x2}, r}, v)) -> S.Res<ds, kf, S.Cf.sp{k, v, q, a, R, Con{S.SI{Bk.Quan.Q0{}, x2}, r}, es, fs}>:
+def sp.dead(+ds: List<&2, Bk.Def>, +kf: List<&2, Cd.Frame>, +k: List<&2, Word(8n)>, +v: Bk.Term, +q: Bk.Quan, +a: Gh.G, +R: Gh.G, +x2: Bk.Term, +r: List<&2, S.SI>, +es: Gh.G, +fs: List<&2, S.Fr>, +hd: S.DefOk(ds, k, v), +hr: Gh.wa(Gh.G.arg{q, a, R}, ds), +hs: Gh.we(es, ds), +hf: S.FsOk(fs, ds), hc: S.CntOk(S.rln(R), Con{S.SI{Bk.Quan.Q0{}, x2}, r}, v)) -> S.Res<ds, kf, S.Cf.sp{k, v, q, a, R, Con{S.SI{Bk.Quan.Q0{}, x2}, r}, es, fs}>:
   +g = Rw.RAW(ds, x2, es)
   +R1 = {Gh.G.arg{q, a, R} : Gh.G}
   +s = {S.Cf.sp{k, v, q, a, R, Con{S.SI{Bk.Quan.Q0{}, x2}, r}, es, fs} : S.Cf}
@@ -51,14 +56,23 @@ def sp.dead(+ds: List<&2, Bk.Def>, +kf: List<&2, Cd.Frame>, +k: List<&2, Word(8n
   +x0 = El.Term.subst(x2, Gh.te(es), 0n)
   +b = S.spw(r, Wt.gws(es), S.fw(fs))
   +l2 = {Cd.Val.con{Gh.val(Nv.Sigs.of(ds), g), S.lst(Nv.Sigs.of(ds), R1)} : Cd.Val}
+  +tt = {Bk.Term.App{Bk.Quan.Q0{}, h0, x0} : Bk.Term}
+  +dd = {Con{True{}, S.dl(R1)} : List<&2, Bool>}
+  +B = S.Bo(S.tms(s), kf)
+  +sg = Nv.Sigs.of(ds)
+  +kd = Nv.Book.code(ds)
+  +W = Wd.w(S.lst(sg, R1))
   S3.go.x(ds, kf, s, s2, {==}, (hd, ({==}, Rw.raw.wf(x2, ds, es, hs), hr), hs, hf, cnt.s(R, r, v, hc)),
-    K.kx.pre(Nv.Book.code(ds), S.kst(ds, s, kf), Rk.RS(ds, x2, es, F1), S.kst(ds, s2, kf), (2n, {==}),
-      K.kx.trans(Nv.Book.code(ds), Rk.RS(ds, x2, es, F1), Cd.Step.ret(Gh.val(Nv.Sigs.of(ds), g), F1), S.kst(ds, s2, kf), Rk.raw.k(x2, ds, es, F1), (K.rw(l2, K1), (1n, {==})))),
+    Pk.kb.pre(kd, S.kst(ds, s, kf), Rk.RS(ds, x2, es, F1), S.kst(ds, s2, kf), B, (2n, {==}),
+      Pk.kb.trans(kd, Rk.RS(ds, x2, es, F1), Cd.Step.ret(Gh.val(sg, g), F1), S.kst(ds, s2, kf), B,
+        Pk.kb.mono(kd, Rk.RS(ds, x2, es, F1), Cd.Step.ret(Gh.val(sg, g), F1), Rk.RB(x2, es, F1), B, Bd.sp.raw(fs, ds, kf, r, es, k, dd, Sz.sz(x0), Wd.ew(P.en1(S.lst(sg, R1))), tt, hf, hs, Li.lin([W, Sz.sz(x0), Sz.sz(h0)], [Li.Hy{1n, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.v{0n}}}, Li.Ex.k{5n}}, Li.Ex.mul{5n, Li.Ex.v{2n}}}], Li.Ex.add{Li.Ex.add{Li.Ex.mul{5n, Li.Ex.v{1n}}, Li.Ex.mul{2n, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{0n}}}}}}, Li.Ex.k{4n}}, Li.Ex.mul{5n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{1n}}}}, {==}, (Bd.lst.b(R1, sg, k, Wd.args(R1, ds, sg, hr)), {==}))), Rk.raw.k(x2, ds, es, F1, hs)),
+        (K.rw(l2, K1), (1n, {==}), Bd.sp.end(fs, ds, kf, r, es, k, dd, Wd.w(l2), tt, hf, hs, (%Rw.raw.tm(x2, ds, es) : Li.Le(Nat.add(Nat.mul(2n, Wd.w(l2)), 4n), Nat.mul(5n, 1n+Nat.add(Sz.sz(h0), Sz.sz(_))));
+            Bd.lst.end(Bk.Quan.Q0{}, g, R1, ds, k, (Wd.val(g, ds, sg, Rw.raw.wf(x2, ds, es, hs)), Wd.args(R1, ds, sg, hr))) : Li.Le(Nat.add(Nat.mul(2n, Wd.w(l2)), 4n), Nat.mul(5n, Sz.sz(tt)))))))),
     S3.rv.lift(ds, fs, hf, El.Term.spine(ts, Bk.Term.App{Bk.Quan.Q0{}, h0, x0}), S.mw(s), El.Term.spine(ts, Bk.Term.App{Bk.Quan.Q0{}, h0, Gh.tm(g)}), S.mw(s2),
       Cx.Pg.same{Equal.cong(Bk.Term, Bk.Term, z => El.Term.spine(ts, Bk.Term.App{Bk.Quan.Q0{}, h0, z}), x0, Gh.tm(g), Equal.sym(Bk.Term, Gh.tm(g), x0, Rw.raw.tm(x2, ds, es))), 0n,
         Equal.cong(Nat, Nat, n1 => 3n+n1, Nat.add(S.lw(R), 4n+b), 4n+Nat.add(S.lw(R), b), add4(S.lw(R), b))}))
 
-def sp.next(+ds: List<&2, Bk.Def>, +kf: List<&2, Cd.Frame>, +k: List<&2, Word(8n)>, +v: Bk.Term, +q: Bk.Quan, +a: Gh.G, +R: Gh.G, q2: Bk.Quan, +x2: Bk.Term, +r: List<&2, S.SI>, +es: Gh.G, +fs: List<&2, S.Fr>, +hd: S.DefOk(ds, k, v), +hr: Gh.wf(Gh.G.arg{q, a, R}, ds), +hs: Gh.wf(es, ds), +hf: S.FsOk(fs, ds), +hc: S.CntOk(S.rln(R), Con{S.SI{q2, x2}, r}, v)) -> S.Res<ds, kf, S.Cf.sp{k, v, q, a, R, Con{S.SI{q2, x2}, r}, es, fs}>:
+def sp.next(+ds: List<&2, Bk.Def>, +kf: List<&2, Cd.Frame>, +k: List<&2, Word(8n)>, +v: Bk.Term, +q: Bk.Quan, +a: Gh.G, +R: Gh.G, q2: Bk.Quan, +x2: Bk.Term, +r: List<&2, S.SI>, +es: Gh.G, +fs: List<&2, S.Fr>, +hd: S.DefOk(ds, k, v), +hr: Gh.wa(Gh.G.arg{q, a, R}, ds), +hs: Gh.we(es, ds), +hf: S.FsOk(fs, ds), +hc: S.CntOk(S.rln(R), Con{S.SI{q2, x2}, r}, v)) -> S.Res<ds, kf, S.Cf.sp{k, v, q, a, R, Con{S.SI{q2, x2}, r}, es, fs}>:
   match q2:
     case Bk.Quan.Q0{}:
       sp.dead(ds, kf, k, v, q, a, R, x2, r, es, fs, hd, hr, hs, hf, hc)
@@ -66,19 +80,19 @@ def sp.next(+ds: List<&2, Bk.Def>, +kf: List<&2, Cd.Frame>, +k: List<&2, Word(8n
       +R1 = {Gh.G.arg{q, a, R} : Gh.G}
       +c1 = {cnt.s(R, r, v, hc) : S.CntOk(S.rln(R1), r, v)}
       +b = S.spw(r, Wt.gws(es), S.fw(fs))
-      S.Res.go{S.Cf.ev{x2, es, Con{S.Fr.sl{k, v, R1, Bk.Quan.Q1{}, r, es}, fs}}, {==}, (hs, ({==}, hd, hr, hs, c1), hf), 0n, (1n, {==}),
+      S.Res.go{S.Cf.ev{x2, es, Con{S.Fr.sl{k, v, R1, Bk.Quan.Q1{}, r, es}, fs}}, {==}, (hs, ({==}, hd, hr, hs, c1), hf), 0n, Bd.bz(ds, S.Cf.sp{k, v, q, a, R, Con{S.SI{q2, x2}, r}, es, fs}, S.Cf.ev{x2, es, Con{S.Fr.sl{k, v, R1, Bk.Quan.Q1{}, r, es}, fs}}, kf), (1n, {==}),
         S3.rv.push(ds, fs, hf, k, v, R1, hd, hr, S2.cnt.few(S.rln(R1), r, v, c1), Con{El.Arg{Bk.Quan.Q1{}, El.Term.subst(x2, Gh.te(es), 0n)}, S.agS(r, Gh.te(es))},
           3n+Nat.add(S.lw(R), 2n+Wt.uw(x2, Wt.gws(es), 3n+b)), Wt.uw(x2, Wt.gws(es), 4n+Nat.add(S.lw(R), 3n+b)), 0n, sp.w1(S.lw(R), x2, Wt.gws(es), b))}
     case Bk.Quan.Q2{}:
       +R1 = {Gh.G.arg{q, a, R} : Gh.G}
       +c1 = {cnt.s(R, r, v, hc) : S.CntOk(S.rln(R1), r, v)}
       +b = S.spw(r, Wt.gws(es), S.fw(fs))
-      S.Res.go{S.Cf.ev{x2, es, Con{S.Fr.sl{k, v, R1, Bk.Quan.Q2{}, r, es}, fs}}, {==}, (hs, ({==}, hd, hr, hs, c1), hf), 0n, (1n, {==}),
+      S.Res.go{S.Cf.ev{x2, es, Con{S.Fr.sl{k, v, R1, Bk.Quan.Q2{}, r, es}, fs}}, {==}, (hs, ({==}, hd, hr, hs, c1), hf), 0n, Bd.bz(ds, S.Cf.sp{k, v, q, a, R, Con{S.SI{q2, x2}, r}, es, fs}, S.Cf.ev{x2, es, Con{S.Fr.sl{k, v, R1, Bk.Quan.Q2{}, r, es}, fs}}, kf), (1n, {==}),
         S3.rv.push(ds, fs, hf, k, v, R1, hd, hr, S2.cnt.few(S.rln(R1), r, v, c1), Con{El.Arg{Bk.Quan.Q2{}, El.Term.subst(x2, Gh.te(es), 0n)}, S.agS(r, Gh.te(es))},
           3n+Nat.add(S.lw(R), 2n+Wt.uw(x2, Wt.gws(es), 3n+b)), Wt.uw(x2, Wt.gws(es), 4n+Nat.add(S.lw(R), 3n+b)), 0n, sp.w1(S.lw(R), x2, Wt.gws(es), b))}
 
 # the arguments R and then a are values
-def sp(+ds: List<&2, Bk.Def>, +kf: List<&2, Cd.Frame>, +k: List<&2, Word(8n)>, +v: Bk.Term, +q: Bk.Quan, +a: Gh.G, +R: Gh.G, rest: List<&2, S.SI>, +es: Gh.G, +fs: List<&2, S.Fr>, +hd: S.DefOk(ds, k, v), +hr: Gh.wf(Gh.G.arg{q, a, R}, ds), +hs: Gh.wf(es, ds), +hf: S.FsOk(fs, ds), +hc: S.CntOk(S.rln(R), rest, v)) ->
+def sp(+ds: List<&2, Bk.Def>, +kf: List<&2, Cd.Frame>, +k: List<&2, Word(8n)>, +v: Bk.Term, +q: Bk.Quan, +a: Gh.G, +R: Gh.G, rest: List<&2, S.SI>, +es: Gh.G, +fs: List<&2, S.Fr>, +hd: S.DefOk(ds, k, v), +hr: Gh.wa(Gh.G.arg{q, a, R}, ds), +hs: Gh.we(es, ds), +hf: S.FsOk(fs, ds), +hc: S.CntOk(S.rln(R), rest, v)) ->
   S.Res<ds, kf, S.Cf.sp{k, v, q, a, R, rest, es, fs}>:
   match rest:
     case Nil{}:
@@ -113,10 +127,10 @@ def sl.k(R: Gh.G, +sg: Nm.Trie<Nv.Sig>, -kd: List<&2, Cd.Def>, +g: Cd.Val, +K2: 
     case Gh.G.arg{_, _, _}:
       (1n, {==})
 
-def r.sl(+ds: List<&2, Bk.Def>, +kf: List<&2, Cd.Frame>, +g: Gh.G, +fs: List<&2, S.Fr>, +hg: {Gh.full(g) == True{} : Bool}, +hw: Gh.wf(g, ds), +hf: S.FsOk(fs, ds), +k: List<&2, Word(8n)>, +v: Bk.Term, +R: Gh.G, +q: Bk.Quan, +rest: List<&2, S.SI>, +es: Gh.G, +hd: S.DefOk(ds, k, v), +hr: Gh.wf(R, ds), +hs: Gh.wf(es, ds), +hc: S.CntOk(S.rln(R), rest, v)) -> S.Res<ds, kf, S.Cf.ret{g, Con{S.Fr.sl{k, v, R, q, rest, es}, fs}}>:
+def r.sl(+ds: List<&2, Bk.Def>, +kf: List<&2, Cd.Frame>, +g: Gh.G, +fs: List<&2, S.Fr>, +hg: {Gh.full(g) == True{} : Bool}, +hw: Gh.wf(g, ds), +hf: S.FsOk(fs, ds), +k: List<&2, Word(8n)>, +v: Bk.Term, +R: Gh.G, +q: Bk.Quan, +rest: List<&2, S.SI>, +es: Gh.G, +hd: S.DefOk(ds, k, v), +hr: Gh.wa(R, ds), +hs: Gh.we(es, ds), +hc: S.CntOk(S.rln(R), rest, v)) -> S.Res<ds, kf, S.Cf.ret{g, Con{S.Fr.sl{k, v, R, q, rest, es}, fs}}>:
   +b = S.spw(rest, Wt.gws(es), S.fw(fs))
   +K2 = S.spf(Nv.Sigs.of(ds), rest, es, k, Con{Cd.Quan.is_dead(q), S.dl(R)}, S.kfs(Nv.Sigs.of(ds), fs, kf))
-  S.Res.go{S.Cf.sp{k, v, q, g, R, rest, es, fs}, {==}, (hd, (Pd.or.r(Cd.Quan.is_dead(q), Gh.full(g), hg), hw, hr), hs, hf, hc), K.rw(Cd.Val.con{Gh.val(Nv.Sigs.of(ds), g), S.lst(Nv.Sigs.of(ds), R)}, K2), sl.k(R, Nv.Sigs.of(ds), Nv.Book.code(ds), Gh.val(Nv.Sigs.of(ds), g), K2),
+  S.Res.go{S.Cf.sp{k, v, q, g, R, rest, es, fs}, {==}, (hd, (Pd.or.r(Cd.Quan.is_dead(q), Gh.full(g), hg), hw, hr), hs, hf, hc), K.rw(Cd.Val.con{Gh.val(Nv.Sigs.of(ds), g), S.lst(Nv.Sigs.of(ds), R)}, K2), Bd.bl(K.rw(Cd.Val.con{Gh.val(Nv.Sigs.of(ds), g), S.lst(Nv.Sigs.of(ds), R)}, K2), ds, S.Cf.ret{g, Con{S.Fr.sl{k, v, R, q, rest, es}, fs}}, S.Cf.sp{k, v, q, g, R, rest, es, fs}, kf, Bd.sp.end(fs, ds, kf, rest, es, k, Con{Cd.Quan.is_dead(q), S.dl(R)}, Wd.w(Cd.Val.con{Gh.val(Nv.Sigs.of(ds), g), S.lst(Nv.Sigs.of(ds), R)}), Bk.Term.App{q, Gh.rt(Gh.xa(R), k), Gh.tm(g)}, hf, hs, Bd.lst.end(q, g, R, ds, k, (Wd.val(g, ds, Nv.Sigs.of(ds), hw), Wd.args(R, ds, Nv.Sigs.of(ds), hr))))), sl.k(R, Nv.Sigs.of(ds), Nv.Book.code(ds), Gh.val(Nv.Sigs.of(ds), g), K2),
     S3.rv.pop(ds, fs, hf, k, v, R, hd, hr, S2.cnt.few(S.rln(R), rest, v, hc), Con{El.Arg{q, Gh.tm(g)}, S.agS(rest, Gh.te(es))}, 1n+Nat.add(S.lw(R), 3n+b), 3n+Nat.add(S.lw(R), b), 0n,
       Equal.cong(Nat, Nat, n1 => 1n+n1, Nat.add(S.lw(R), 3n+b), 3n+Nat.add(S.lw(R), b), Sk.add3(S.lw(R), b)))}
 
@@ -136,15 +150,15 @@ def tp.wb(+x: Nat, +y: Nat, +F: Nat) -> {Nat.add(3n+Nat.add(x, y), F) == 1n+Nat.
 def tp(+ds: List<&2, Bk.Def>, +kf: List<&2, Cd.Frame>, q: Bk.Quan, +a: Gh.G, +b: Gh.G, +fs: List<&2, S.Fr>, +ha: Gh.wf(a, ds), +hb: Gh.wf(b, ds), +hf: S.FsOk(fs, ds)) -> S.Res<ds, kf, S.Cf.tp{q, a, b, fs}>:
   match q:
     case Bk.Quan.Q0{}:
-      S3.go.raw(ds, kf, S.Cf.tp{Bk.Quan.Q0{}, a, b, fs}, b, Con{S.Fr.tupa{Bk.Quan.Q0{}, a}, fs}, {==}, hb, (({==}, ha), hf), K.rw(Gh.val(Nv.Sigs.of(ds), b), S.kfs(Nv.Sigs.of(ds), Con{S.Fr.tupa{Bk.Quan.Q0{}, a}, fs}, kf)), (0n, {==}),
+      S3.go.raw(ds, kf, S.Cf.tp{Bk.Quan.Q0{}, a, b, fs}, b, Con{S.Fr.tupa{Bk.Quan.Q0{}, a}, fs}, {==}, hb, (({==}, ha), hf), K.rw(Gh.val(Nv.Sigs.of(ds), b), S.kfs(Nv.Sigs.of(ds), Con{S.Fr.tupa{Bk.Quan.Q0{}, a}, fs}, kf)), Bd.ret(Con{S.Fr.tupa{Bk.Quan.Q0{}, a}, fs}, ds, kf, Gh.val(Nv.Sigs.of(ds), b), Gh.tm(b), (({==}, ha), hf), Wd.val(b, ds, Nv.Sigs.of(ds), hb)), (0n, {==}),
         S3.rv.lift(ds, fs, hf, Bk.Term.Tup{Bk.Quan.Q0{}, Gh.tm(a), Gh.tm(b)}, Nat.add(3n+Nat.add(Wt.gw(a), Wt.gw(b)), S.fw(fs)), Bk.Term.Tup{Bk.Quan.Q0{}, Gh.tm(a), Gh.tm(b)}, Nat.add(Wt.gw(b), 1n+S.fw(fs)),
           Cx.Pg.same{{==}, 1n+Wt.gw(a), tp.wb(Wt.gw(a), Wt.gw(b), S.fw(fs))}))
     case Bk.Quan.Q1{}:
-      S3.go.raw(ds, kf, S.Cf.tp{Bk.Quan.Q1{}, a, b, fs}, a, Con{S.Fr.rawb{Bk.Quan.Q1{}, b}, fs}, {==}, ha, (({==}, hb), hf), K.rw(Gh.val(Nv.Sigs.of(ds), a), S.kfs(Nv.Sigs.of(ds), Con{S.Fr.rawb{Bk.Quan.Q1{}, b}, fs}, kf)), (0n, {==}),
+      S3.go.raw(ds, kf, S.Cf.tp{Bk.Quan.Q1{}, a, b, fs}, a, Con{S.Fr.rawb{Bk.Quan.Q1{}, b}, fs}, {==}, ha, (({==}, hb), hf), K.rw(Gh.val(Nv.Sigs.of(ds), a), S.kfs(Nv.Sigs.of(ds), Con{S.Fr.rawb{Bk.Quan.Q1{}, b}, fs}, kf)), Bd.ret(Con{S.Fr.rawb{Bk.Quan.Q1{}, b}, fs}, ds, kf, Gh.val(Nv.Sigs.of(ds), a), Gh.tm(a), (({==}, hb), hf), Wd.val(a, ds, Nv.Sigs.of(ds), ha)), (0n, {==}),
         S3.rv.lift(ds, fs, hf, Bk.Term.Tup{Bk.Quan.Q1{}, Gh.tm(a), Gh.tm(b)}, Nat.add(3n+Nat.add(Wt.gw(a), Wt.gw(b)), S.fw(fs)), Bk.Term.Tup{Bk.Quan.Q1{}, Gh.tm(a), Gh.tm(b)}, Nat.add(Wt.gw(a), 2n+Nat.add(Wt.gw(b), S.fw(fs))),
           Cx.Pg.same{{==}, 0n, tp.wa(Wt.gw(a), Wt.gw(b), S.fw(fs))}))
     case Bk.Quan.Q2{}:
-      S3.go.raw(ds, kf, S.Cf.tp{Bk.Quan.Q2{}, a, b, fs}, a, Con{S.Fr.rawb{Bk.Quan.Q2{}, b}, fs}, {==}, ha, (({==}, hb), hf), K.rw(Gh.val(Nv.Sigs.of(ds), a), S.kfs(Nv.Sigs.of(ds), Con{S.Fr.rawb{Bk.Quan.Q2{}, b}, fs}, kf)), (0n, {==}),
+      S3.go.raw(ds, kf, S.Cf.tp{Bk.Quan.Q2{}, a, b, fs}, a, Con{S.Fr.rawb{Bk.Quan.Q2{}, b}, fs}, {==}, ha, (({==}, hb), hf), K.rw(Gh.val(Nv.Sigs.of(ds), a), S.kfs(Nv.Sigs.of(ds), Con{S.Fr.rawb{Bk.Quan.Q2{}, b}, fs}, kf)), Bd.ret(Con{S.Fr.rawb{Bk.Quan.Q2{}, b}, fs}, ds, kf, Gh.val(Nv.Sigs.of(ds), a), Gh.tm(a), (({==}, hb), hf), Wd.val(a, ds, Nv.Sigs.of(ds), ha)), (0n, {==}),
         S3.rv.lift(ds, fs, hf, Bk.Term.Tup{Bk.Quan.Q2{}, Gh.tm(a), Gh.tm(b)}, Nat.add(3n+Nat.add(Wt.gw(a), Wt.gw(b)), S.fw(fs)), Bk.Term.Tup{Bk.Quan.Q2{}, Gh.tm(a), Gh.tm(b)}, Nat.add(Wt.gw(a), 2n+Nat.add(Wt.gw(b), S.fw(fs))),
           Cx.Pg.same{{==}, 0n, tp.wa(Wt.gw(a), Wt.gw(b), S.fw(fs))}))
 
