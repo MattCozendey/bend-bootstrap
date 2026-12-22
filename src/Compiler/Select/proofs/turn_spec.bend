@@ -1,0 +1,68 @@
+# selection: the beginning of a turn
+# ==================================
+#
+# The host puts its input in the memory and calls Rt.run (Native: Program.turn). Rt.run
+# writes the bottom frame, Rt.input makes the list of the bytes, and Rt.turn calls the
+# function that takes this list: the first one of the program, or what the last turn
+# left in Reg.next. The laws are for any program that has the runtime's functions.
+
+import Base
+import ../../Native/impl.bend as Nt
+import ../../Flow/spec.bend as Fs
+import ../impl.bend as Sl
+import ../../Runtime/impl.bend as Rt
+import ../../Runtime/proofs/gc_spec.bend as Gc
+import ../../Runtime/proofs/gc_heap.bend as Hp
+import ./rel.bend as Re
+import ./sim_spec.bend as Ss
+
+# the word of the bottom frame
+def Turn.frame() -> Nt.Wd:
+  Nt.Wd.ptr{Nt.Cell.frame{}, False{}, Rt.Bottom.frame()}
+
+# the code of Rt.turn, whose local is the list
+def Turn.first() -> Nt.Ins:
+  Rt.Go(Rt.Rt.start(), [Rt.L(0n), Rt.W(Turn.frame())])
+
+def Turn.next() -> Nt.Ins:
+  Sl.Ins.app(False{}, Rt.Reg(Nt.Reg.next()), Rt.L(0n), Rt.W(Turn.frame()))
+
+def Turn.code() -> Nt.Ins:
+  Rt.If1(Nt.Test.nil{}, Rt.Reg(Nt.Reg.next()), Turn.first(), Turn.next())
+
+# Rt.run on the b bytes at the address a
+def Turn.run(+n: Nat, +a: Nat, +b: Nat, +s: Nt.State, +fs: List<&2, Nt.Fun>) -> Nt.Res:
+  Gc.Fn.run(n, Nt.Fn.rt{Rt.Rt.run()}, [Nt.Wd.adr{a}, Nt.Wd.num{b}], s, fs)
+
+# the heap h where Rt.turn begins: w holds the list of the bytes i, the bottom frame is
+# there, and Reg.next holds the tree z still
+def Begun(+y: Rt.Layout, +q: Gc.Lim, +max: Nat, +z: Gc.Tree, +i: List<&2, Word(8n)>, h: Ss.Here, +w: Nt.Wd) -> Data:
+  match h:
+    case Ss.Here{+m, +r, +g, +new, +old}:
+      Gc.And(Hp.Live(y, q, max, r, g, new, old), Gc.And(Gc.Holds(z, m, new, old, Gc.Regs.next(r)),
+        Gc.Holds.all(Re.Pair.trees(Re.Tree.of(Fs.Bytes.val(i)), Re.Frames.tree(Nil{})), m, new, old, [w, Turn.frame()])))
+
+# LAW: from the input that law input leaves, Rt.run takes 2 steps, and one for each byte, to
+# get to the code of Rt.turn
+law begins:
+  for +y: Rt.Layout
+  for +fine: Gc.Layout.fine(y)
+  for +fs: List<&2, Nt.Fun>
+  for +linked: Gc.Funs.in(Rt.Runtime.funs.of(y), fs)
+  for +q: Gc.Lim
+  for +max: Nat
+  for +m: List<&2, Nt.Wd>
+  for +r: Gc.Regs
+  for +g: Hp.Eng
+  for +new: List<&2, Gc.Spot>
+  for +old: List<&2, Gc.Spot>
+  for +z: Gc.Tree
+  for +i: List<&2, Word(8n)>
+  for +a: Nat
+  for +ws: List<&2, Nt.Wd>
+  for +input: Hp.Input.is(y, q, max, z, i, a, Hp.Turned.goes{ws, m, r, g, new, old})
+  exs w: Nt.Wd
+  exs h: Ss.Here
+  Begun(y, q, max, z, i, h, w) &
+    (@+p: Nat -> {Turn.run(Nat.add(2n+List.length(&2, Word(8n), i), p), a, List.length(&2, Word(8n), i), Hp.State.of(m, r, g), fs) == Nt.Ins.run(p, Turn.code(), [w], Ss.Here.state(h), fs) : Nt.Res}) &
+    (@+p: Nat -> Gc.Lt(p, 2n+List.length(&2, Word(8n), i)) -> {Turn.run(p, a, List.length(&2, Word(8n), i), Hp.State.of(m, r, g), fs) == Nt.Res.more{} : Nt.Res})

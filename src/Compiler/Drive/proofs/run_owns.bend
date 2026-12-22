@@ -28,6 +28,8 @@ import ./run_lists.bend as Li
 import ./run_sides.bend as Sx
 import ./run_homes.bend as H
 import ./run_known.bend as Kn
+import ./made_values.bend as Mv
+import ./made_calls.bend as Mc
 
 # The templates of the last world
 # -------------------------------

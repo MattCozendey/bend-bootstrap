@@ -1,15 +1,45 @@
-PACKAGE "program": ctx.made, rt.ok, step.within (run_spec.bend); prog.is_ok, prog.room (Build/program.bend)
-==========================================================================================================
-DONE  step.within
-LEFT  ctx.made, rt.ok, prog.is_ok, prog.room
+PACKAGE "program" (laws ctx.made, rt.ok, step.within of run_spec.bend; prog.is_ok, prog.room of ../../Build/program.bend)
+=========================================================================================================================
+DONE. All five laws are filled, with no admitted fact and no hole. Two of them use open laws of ../../Flat/proofs/spec.bend
+(package "plain"): prog.is_ok uses jumps and fits (names is proven), prog.room uses room. chk.sh is red in three defs until
+these are filled, and nowhere else: small.fit and plain.good (prog_part.bend), plain.low (prog_room.bend).
 
-FILES (each one imports only those above it)
-- prog_homes.bend   Bp.Val.homes and the others make lists of homes, with a rest r. Here is a test for each part: Fn.in,
-                    Val.in, Atom.in, Op.in, Code.in, Frames.in, Blocks.in, State.in (the parts ps have the home of each
-                    function that it names). val.in .. state.in: the test is Bp.Homes.within of the list. two: one part
-                    after the other
-- prog_vals.bend    what Flow does with values names no new home: May.in, View.in, Two.in (values that may not be there),
-                    snoc.in, append.in, view.in, two.in, fields.in, norm.in, pack.in, atom.in, atoms.in, op.in
-- prog_within.bend  the same for steps: Step.in, find.in and enter.in (the code of a block of the program), one lemma for
-                    each Fl.Step.x, code.in (all instructions), blocks.in (a closed program, with the runtime's blocks);
-                    THE LAW step.within
+FILES (each imports only files above it, of this package)
+- prog_homes.bend   Which homes a value, a code, a frame, a state names, as tests: Fn.in .. State.in; they say the same as
+                    Bp.Homes.within of the lists of homes. bk: the defs of the book; a home without a def needs no part.
+- prog_vals.bend    Flow's operations on values name no new home.
+- prog_within.bend  THE LAW step.within; done.within: the last value of a run names only what the program has.
+- prog_ctx.bend     THE LAW ctx.made. told: an iface says what D.Info.of says. True.of(ns, ds): what a scope says is true.
+- prog_rt.bend      THE LAW rt.ok. Starts: a frame's block of the runtime starts with two values, a (it waited for it) and b
+                    (it held it), and K is at the code of the frame with their values. first.end .. app.end: one instruction
+                    or two, then the end. stuck.runs: the thunk 7.
+- prog_find.bend    Lists of blocks and parts: find.append, find.skip, find.other (the blocks of a home have no name of
+                    another one), parts.find (a program has the blocks of each of its parts), home.eq.
+- prog_run.bend     The jumps of a code that Drive.run writes. Jump.to: to a block that the World has, or to the calls of a
+                    def with the right number of values. run.go is the induction (the same as run.go of world_run.bend, with
+                    one fact more).
+- prog_list.bend    The optimizer writes its blocks from the last one to the first one. Down(bs, h, m): their numbers go from m
+                    down to 0. rev.names, rev.same: the turned list has the names of its places, and the same blocks.
+- prog_land.bend    Lands(f, n, cs, ds): where a jump of the object cs may go. One form for the optimizer and the plain code;
+                    plain.blocks goes from Pl.Jumps.are_known to it. Known.infos(o, js, ds): what the code of an object knows.
+- prog_opt.bend     The optimizer's objects, with world_rounds.bend: Object.good(cs, o, ds) = the names are those of the
+                    places, and each jump lands; Object.fit(cs) = Select can write them. call.good, value.good, call.entry (the
+                    first block takes the arguments of a call), call.fit, value.fit. call.eq and value.eq are slow (1 s):
+                    use them by name.
+- prog_part.bend    The three objects of a def, by side: side.good, side.fit, call.takes, tree.takes.
+- prog_whole.bend   THE LAW prog.is_ok. Home.blocks(h, n, ds): the blocks of a home. home.named, home.good, home.fit,
+                    parts.named, all.find (the block of a name in the whole program), code.ok (all jumps of a code find their
+                    blocks), start.names, start.takes, start.fit, start.jumps (the three kinds of main).
+- prog_room.bend    THE LAW prog.room. Low(cs, m): the blocks cs ask for at most m words. nodes.le: a def is not larger than
+                    its book in the data form.
+- prog_bare.bend    For ../../Build/proofs (module.prog): home.bare, start.bare: no constant of a block has a cell, for a book
+                    of any size.
+
+LARGE NUMBERS IN TYPES
+U32.to_nat(33554432), U32.to_nat(262144) and U32.to_nat(1073741824) stand in some laws. The checker compares two terms first
+as they are written, and then unfolds them: a comparison that unfolds one of these numbers counts it down one by one, and takes
+minutes. So the number must stand in a type exactly as the law writes it, and what is around it must not need unfolding:
+small.at of prog_whole.bend and low.eq, low.out of prog_room.bend change only the other part of such a type.
+
+SOURCES
+The .bend files are what counts. They were written with a small expander for long matches; no source is needed to change them.

@@ -29,6 +29,9 @@ import ./run_spec.bend as S
 import ./run_book.bend as B
 import ./run_steps.bend as M
 import ./run_long.bend as L
+import ./turn_last.bend as Tl
+import ./turn_input.bend as Ti
+import ./turn_begin.bend as Tb
 
 # The start of a turn
 # -------------------

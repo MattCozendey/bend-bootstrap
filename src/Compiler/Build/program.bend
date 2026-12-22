@@ -19,6 +19,7 @@ import ../Flat/impl.bend as Fa
 import ../Flat/proofs/plain.bend as Pl
 import ../Drive/impl.bend as Dr
 import ../Runtime/impl.bend as Rt
+import ../Object/impl.bend as Ob
 import ../Select/proofs/spec.bend as Ss
 import ../Link/spec.bend as Ls
 import ./impl.bend as Bd
@@ -330,7 +331,7 @@ law module.prog:
   for +n: Nat
   for +ds: List<&2, Bk.Def>
   for +w: List<&2, Word(8n)>
-  for e: {Bd.Book.module(Bd.Runtime.obj(), Bd.Defs.of(ds), Bd.Known.of(n, ds)) == Some{w} : Maybe<&2, List<&2, Word(8n)>>}
+  for e: {Bd.Book.module(Ob.Obj.of(Rt.Runtime.funs()), Bd.Defs.of(ds), Bd.Known.of(n, ds)) == Some{w} : Maybe<&2, List<&2, Word(8n)>>}
   Module.of(n, ds, w)
 
 # LAW: a book has a module of its plain code when its program may use less than 2^32 bytes
@@ -339,9 +340,9 @@ law module.plain:
   for +ds: List<&2, Bk.Def>
   for few: {Nat.is_le(Pg.Form.size.defs(ds), U32.to_nat(66846720)) == True{} : Bool}
   exs w: List<&2, Word(8n)>
-  {Bd.Book.module(Bd.Runtime.obj(), Bd.Defs.of(ds), Bd.Known.of(0n, ds)) == Some{w} : Maybe<&2, List<&2, Word(8n)>>}
+  {Bd.Book.module(Ob.Obj.of(Rt.Runtime.funs()), Bd.Defs.of(ds), Bd.Known.of(0n, ds)) == Some{w} : Maybe<&2, List<&2, Word(8n)>>}
 
 # LAW: the module that ends at once with a status is that of such a program
 law module.status:
   for +none: Bool
-  {Ls.Source.module(Ss.Status.source(none)) == Some{Bd.Status.module(Bd.Runtime.obj(), Ss.Status.word(none))} : Maybe<&2, List<&2, Word(8n)>>}
+  {Ls.Source.module(Ss.Status.source(none)) == Some{Bd.Status.module(Ob.Obj.of(Rt.Runtime.funs()), Ss.Status.word(none))} : Maybe<&2, List<&2, Word(8n)>>}

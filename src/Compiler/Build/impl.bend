@@ -473,19 +473,40 @@ def Book.build(rt: Ob.Obj, n: Nat, +ds: List<&2, Bk.Def>) -> List<&2, Word(8n)>:
 def Runtime.obj() -> Ob.Obj:
   Ob.Obj.of(Rt.Runtime.funs())
 
-# Refusals
+# Compiles
 # --------
 
-def Bytes.build.of(small: Bool, n: Nat, ds: Maybe<List<&2, Bk.Def>>) -> List<&2, Word(8n)>:
-  match small ds:
+# the runtime that a compile puts into the module. There is one; a proof takes it as a
+# variable, since Bend would evaluate all its functions to compare two forms of a module
+type Own is Data:
+  Own{}
+
+def Own.funs(o: Own) -> List<&2, Nt.Fun>:
+  match o:
+    case Own{}:
+      Rt.Runtime.funs()
+
+def Own.runtime(o: Own) -> Ob.Obj:
+  Ob.Obj.of(Own.funs(o))
+
+# whether p, past n bytes, has fewer than 2^26 bytes in all
+def Bytes.are_few(p: List<&2, Word(8n)>, +n: U32) -> Bool:
+  match p:
+    case Nil{}:
+      True{}
+    case Con{_, rest}:
+      U32.is_lt(n, 67108863) && Bytes.are_few(rest, U32.inc(n))
+
+def Bytes.build.of(+o: Own, few: Bool, n: Nat, ds: Maybe<List<&2, Bk.Def>>) -> List<&2, Word(8n)>:
+  match few ds:
     case False{} _:
-      Status.module(Runtime.obj(), Nt.Status.memory())
+      Status.module(Own.runtime(o), Nt.Status.memory())
     case True{} None{}:
-      Status.module(Runtime.obj(), Nt.Status.none())
+      Status.module(Own.runtime(o), Nt.Status.none())
     case True{} Some{ds0}:
-      Book.build(Runtime.obj(), n, ds0)
+      Book.build(Own.runtime(o), n, ds0)
 
 # the module of the book whose bytes are p. A book of 2^26 bytes or more needs
 # more memory than a module can have; bytes that are no book give no result
 def Bytes.build(n: Nat, +p: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
-  Bytes.build.of(Nat.is_lt(List.length(&2, Word(8n), p), U32.to_nat(67108864)), n, Bk.Book.read(p))
+  Bytes.build.of(Own{}, Bytes.are_few(p, 0), n, Bk.Book.read(p))

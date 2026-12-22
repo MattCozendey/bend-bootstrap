@@ -10,8 +10,11 @@ import ../../Flow/impl.bend as Fl
 import ../impl.bend as Sl
 import ../../Runtime/proofs/gc_spec.bend as Gc
 import ../../Runtime/proofs/gc_heap.bend as Hp
+import ../../Runtime/proofs/gc_keep.bend as Hk
+import ../../Runtime/proofs/gc_lin.bend as L
 import ./rel.bend as Re
 import ./sim_spec.bend as Ss
+import ./sim_heap.bend as Sh
 import ./sim_run.bend as Sr
 
 # Calls
@@ -98,3 +101,130 @@ def list.case(b: Fl.Val, -x: Gc.Tree, -y: Gc.Tree) -> Gc.Alt({b == Fl.Val.nil{} 
       Inr{{==}}
     case Fl.Val.con{_, _}:
       Inr{{==}}
+
+# Two steps in a row
+# ------------------
+
+def at.twice(r: Gc.Regs, -b: Nat, -c: Nat) -> {Hp.Regs.at(Hp.Regs.at(r, b), c) == Hp.Regs.at(r, c) : Gc.Regs}:
+  match r:
+    case Gc.Regs{_, _, _, _, _, _, _, _}:
+      {==}
+
+def at.hp(r: Gc.Regs, -b: Nat) -> {Gc.Regs.hp(Hp.Regs.at(r, b)) == b : Nat}:
+  match r:
+    case Gc.Regs{_, _, _, _, _, _, _, _}:
+      {==}
+
+def sum.le(+a: Nat, +b: Nat, +hp: Nat, +c: Nat, +d: Nat, +h1: Gc.Le(c, Nat.add(a, hp)), +h2: Gc.Le(d, Nat.add(b, c))) -> Gc.Le(d, Nat.add(Nat.add(a, b), hp)):
+  L.lin([a, b, hp, c, d], L.V{4n}, L.P{L.P{L.V{0n}, L.V{1n}}, L.V{2n}}, [L.F{L.V{3n}, L.P{L.V{0n}, L.V{2n}}}, L.F{L.V{4n}, L.P{L.V{1n}, L.V{3n}}}], (h1, (h2, Unit{})), {==})
+
+# at most a new words, then at most b
+def after.join(+a: Nat, +b: Nat, h: Ss.Here, k: Ss.Here, j: Ss.Here, one: Ss.Here.after(a, h, k), two: Ss.Here.after(b, k, j)) -> Ss.Here.after(Nat.add(a, b), h, j):
+  match h k j one two:
+    case Ss.Here{+m, +r, +g, +new, +old} Ss.Here{+n, +s, +i, +new2, +old2} Ss.Here{+o, +t, +u, +new3, +old3} Tuple{ka, Tuple{ga, Tuple{+c, Tuple{+ra, la}}}} Tuple{kb, Tuple{gb, Tuple{+d, Tuple{rb, lb}}}}:
+      (Hp.keeps.trans(m, new, old, n, new2, old2, o, new3, old3, ka, kb), (Equal.trans(Hp.Eng, u, i, g, gb, ga), (d,
+        (Equal.trans(Gc.Regs, t, Hp.Regs.at(s, d), Hp.Regs.at(r, d), rb, (%Equal.sym(Gc.Regs, s, Hp.Regs.at(r, c), ra) : {Hp.Regs.at(_, d) == Hp.Regs.at(r, d) : Gc.Regs}; at.twice(r, c, d) : {Hp.Regs.at(s, d) == Hp.Regs.at(r, d) : Gc.Regs})),
+          sum.le(a, b, Gc.Regs.hp(r), c, d, la, (%at.hp(r, c) : Gc.Le(d, Nat.add(b, _)); %ra : Gc.Le(d, Nat.add(b, Gc.Regs.hp(_))); lb : Gc.Le(d, Nat.add(b, c))))))))
+
+def after.up(+a: Nat, h: Ss.Here, k: Ss.Here, one: Ss.Here.after(0n, h, k)) -> Ss.Here.after(a, h, k):
+  match h k one:
+    case Ss.Here{_, +r, _, _, _} Ss.Here{_, _, _, _, _} Tuple{keeps, Tuple{e, Tuple{+b, Tuple{s, l}}}}:
+      (keeps, (e, (b, (s, K.le.trans(b, Gc.Regs.hp(r), Nat.add(a, Gc.Regs.hp(r)), l, Sh.le.up(a, Gc.Regs.hp(r)))))))
+
+# Results
+# -------
+
+def gives.eq(-x: Ss.Fix, -a: Nat, -h: Ss.Here, -z: Gc.Tree, -r: Nt.Res, -q: Nt.Res, e: {r == q : Nt.Res}, g: Ss.Gives(x, a, h, z, q)) -> Ss.Gives(x, a, h, z, r):
+  %Equal.sym(Nt.Res, r, q, e) : Ss.Gives(x, a, h, z, _)
+  g
+
+# a word of the heap itself
+def gives.old(+x: Ss.Fix, +a: Nat, +h: Ss.Here, +z: Gc.Tree, +w: Nt.Wd, live: Ss.Here.live(x, h), holds: Ss.Here.holds(h, z, w)) -> Ss.Gives(x, a, h, z, Nt.Res.ret{w, Ss.Here.state(h)}):
+  (w, (h, ({==}, (live, (after.up(a, h, h, Sh.after.refl(h)), holds)))))
+
+# after a step of a words from h to k
+def gives.after(-x: Ss.Fix, +a: Nat, +b: Nat, +h: Ss.Here, +k: Ss.Here, -z: Gc.Tree, -r: Nt.Res, one: Ss.Here.after(a, h, k), g: Ss.Gives(x, b, k, z, r)) -> Ss.Gives(x, Nat.add(a, b), h, z, r):
+  (+w, (+j, (e, (live, (two, holds))))) = g
+  (w, (j, (e, (live, (after.join(a, b, h, k, j, one, two), holds)))))
+
+# New cells
+# ---------
+
+# what the code c does with the new cell of the words ws
+def Cell.go(+x: Ss.Fix, +b: Nat, +n: Nat, +t: Nt.Cell, +c: Nt.Ins, +ls: List<&2, Nt.Wd>, +h: Ss.Here, +ws: List<&2, Nt.Wd>, +zs: Gc.Tree, +z: Gc.Tree) -> Type:
+  @+w: Nt.Wd -> @+k: Ss.Here -> Ss.Here.live(x, k) -> Ss.Here.after(List.length(&2, Nt.Wd, ws), h, k) -> Ss.Here.holds(k, Gc.Tree.cell{t, Nt.Cell.is_data(t, ws), zs}, w) ->
+    Ss.Gives(x, b, k, z, Nt.Ins.run(n, c, Nt.Wds.snoc(ls, w), Ss.Here.state(k), Ss.Fix.fs(x)))
+
+def cell.goes(+x: Ss.Fix, +b: Nat, +n: Nat, +t: Nt.Cell, +es: List<&2, Nt.Exp>, +c: Nt.Ins, +ls: List<&2, Nt.Wd>, +h: Ss.Here, +ws: List<&2, Nt.Wd>, +zs: Gc.Tree, +z: Gc.Tree,
+  exps: {Nt.State.exps(Ss.Here.state(h), es, ls) == Some{ws} : Maybe<&2, List<&2, Nt.Wd>>}, made: Sh.Made.here(x, h, t, ws, zs), go: Cell.go(x, b, n, t, c, ls, h, ws, zs, z)) ->
+  Ss.Gives(x, Nat.add(List.length(&2, Nt.Wd, ws), b), h, z, Nt.Ins.run(n, Nt.Ins.cell{t, es, c}, ls, Ss.Here.state(h), Ss.Fix.fs(x))):
+  (+w, (+k, (e, (live, (+after, holds))))) = made
+  gives.eq(x, Nat.add(List.length(&2, Nt.Wd, ws), b), h, z, Nt.Ins.run(n, Nt.Ins.cell{t, es, c}, ls, Ss.Here.state(h), Ss.Fix.fs(x)), Nt.Ins.run(n, c, Nt.Wds.snoc(ls, w), Ss.Here.state(k), Ss.Fix.fs(x)),
+    Sr.run.cell(n, t, es, c, ls, Ss.Here.state(h), Ss.Fix.fs(x), ws, w, Ss.Here.state(k), exps, e), gives.after(x, List.length(&2, Nt.Wd, ws), b, h, k, z, Nt.Ins.run(n, c, Nt.Wds.snoc(ls, w), Ss.Here.state(k), Ss.Fix.fs(x)), after, go(w, k, live, after, holds)))
+
+# a function ends with the new cell, which has the tree z
+def cell.last(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +n: Nat, +t: Nt.Cell, +es: List<&2, Nt.Exp>, +i: Nat, +ls: List<&2, Nt.Wd>, +h: Ss.Here, +live: Ss.Here.live(x, h), +ws: List<&2, Nt.Wd>, +zs: Gc.Tree, +z: Gc.Tree,
+  exps: {Nt.State.exps(Ss.Here.state(h), es, ls) == Some{ws} : Maybe<&2, List<&2, Nt.Wd>>}, all: Ss.Here.all(h, zs, ws), shape: Hp.Cell.shape(t, ws), room: Ss.Here.room(h, List.length(&2, Nt.Wd, ws)),
+  +tree: {Gc.Tree.cell{t, Nt.Cell.is_data(t, ws), zs} == z : Gc.Tree}, get: @+w: Nt.Wd -> {Nt.Wds.get(Nt.Wds.snoc(ls, w), i) == Some{w} : Maybe<&2, Nt.Wd>}) ->
+  Ss.Gives(x, List.length(&2, Nt.Wd, ws), h, z, Nt.Ins.run(n, Nt.Ins.cell{t, es, Nt.Ins.ret{Nt.Exp.loc{i}}}, ls, Ss.Here.state(h), Ss.Fix.fs(x))):
+  %K.add.zero(List.length(&2, Nt.Wd, ws)) : Ss.Gives(x, _, h, z, Nt.Ins.run(n, Nt.Ins.cell{t, es, Nt.Ins.ret{Nt.Exp.loc{i}}}, ls, Ss.Here.state(h), Ss.Fix.fs(x)))
+  cell.goes(x, 0n, n, t, es, Nt.Ins.ret{Nt.Exp.loc{i}}, ls, h, ws, zs, z, exps, Sh.cell(x, fine, h, live, t, ws, zs, all, shape, room),
+    +w => +k => +live2 => +after => +holds => gives.eq(x, 0n, k, z, Nt.Ins.run(n, Nt.Ins.ret{Nt.Exp.loc{i}}, Nt.Wds.snoc(ls, w), Ss.Here.state(k), Ss.Fix.fs(x)), Nt.Res.ret{w, Ss.Here.state(k)},
+      Sr.run.ret(n, Nt.Exp.loc{i}, Nt.Wds.snoc(ls, w), Ss.Here.state(k), Ss.Fix.fs(x), w, exp.loc(k, i, Nt.Wds.snoc(ls, w), w, get(w))), gives.old(x, 0n, k, z, w, live2, (%tree : Ss.Here.holds(k, _, w); holds : Ss.Here.holds(k, z, w)))))
+
+# the words of two expressions
+def exps.two(h: Ss.Here, +a: Nt.Exp, +b: Nt.Exp, +ls: List<&2, Nt.Wd>, +v: Nt.Wd, +w: Nt.Wd, ea: {Nt.State.exp(Ss.Here.state(h), a, ls) == Some{v} : Maybe<&2, Nt.Wd>}, eb: {Nt.State.exp(Ss.Here.state(h), b, ls) == Some{w} : Maybe<&2, Nt.Wd>}) ->
+  {Nt.State.exps(Ss.Here.state(h), [a, b], ls) == Some{[v, w]} : Maybe<&2, List<&2, Nt.Wd>>}:
+  match h:
+    case Ss.Here{+m, +r, +g, _, _}:
+      %Equal.sym(Maybe<&2, Nt.Wd>, Nt.State.exp(Hp.State.of(m, r, g), a, ls), Some{v}, ea) : {Nt.Wds.cons(_, Nt.Wds.cons(Nt.State.exp(Hp.State.of(m, r, g), b, ls), Some{Nil{}})) == Some{[v, w]} : Maybe<&2, List<&2, Nt.Wd>>}
+      %Equal.sym(Maybe<&2, Nt.Wd>, Nt.State.exp(Hp.State.of(m, r, g), b, ls), Some{w}, eb) : {Nt.Wds.cons(Some{v}, Nt.Wds.cons(_, Some{Nil{}})) == Some{[v, w]} : Maybe<&2, List<&2, Nt.Wd>>}
+      {==}
+
+def all.two(h: Ss.Here, -y: Gc.Tree, -z: Gc.Tree, -v: Nt.Wd, -w: Nt.Wd, a: Ss.Here.holds(h, y, v), b: Ss.Here.holds(h, z, w)) -> Ss.Here.all(h, Re.Pair.trees(y, z), [v, w]):
+  match h:
+    case Ss.Here{_, _, _, _, _}:
+      (a, (b, Unit{}))
+
+# Fields
+# ------
+
+# the parts of the fields a and b: a is the value of a term
+def field.term(+a: Fl.Val, +b: Fl.Val, good: Ss.T(Re.Val.is_good(Fl.Val.con{a, b}, Re.Place.fields{}))) -> Ss.T(Fl.Val.is_term(a)):
+  K.and.l(Fl.Val.is_term(a), Re.Val.is_good(a, Re.Place.value{}), K.and.l(Fl.Val.is_term(a) && Re.Val.is_good(a, Re.Place.value{}), Re.Val.is_good(b, Re.Place.fields{}), good))
+
+def field.good(+a: Fl.Val, +b: Fl.Val, good: Ss.T(Re.Val.is_good(Fl.Val.con{a, b}, Re.Place.fields{}))) -> Ss.T(Re.Val.is_good(a, Re.Place.value{})):
+  K.and.r(Fl.Val.is_term(a), Re.Val.is_good(a, Re.Place.value{}), K.and.l(Fl.Val.is_term(a) && Re.Val.is_good(a, Re.Place.value{}), Re.Val.is_good(b, Re.Place.fields{}), good))
+
+def field.rest(+a: Fl.Val, +b: Fl.Val, good: Ss.T(Re.Val.is_good(Fl.Val.con{a, b}, Re.Place.fields{}))) -> Ss.T(Re.Val.is_good(b, Re.Place.fields{})):
+  K.and.r(Fl.Val.is_term(a) && Re.Val.is_good(a, Re.Place.value{}), Re.Val.is_good(b, Re.Place.fields{}), good)
+
+# the fields of a constructor are values that a code can hold
+def held.of(vs: Fl.Val, +good: Ss.T(Re.Val.is_good(vs, Re.Place.fields{}))) -> Ss.T(Re.Val.is_good(vs, Re.Place.held{})):
+  match vs:
+    case Fl.Val.nil{}:
+      {==}
+    case Fl.Val.con{+a, +b}:
+      K.and.i(Re.Val.is_good(a, Re.Place.value{}), Re.Val.is_good(b, Re.Place.held{}), field.good(a, b, good), held.of(b, field.rest(a, b, good)))
+    case Fl.Val.lab{+k0}:
+      K.ff(Ss.T(Re.Val.is_good(Fl.Val.lab{k0}, Re.Place.held{})), good)
+    case Fl.Val.rfl{}:
+      K.ff(Ss.T(Re.Val.is_good(Fl.Val.rfl{}, Re.Place.held{})), good)
+    case Fl.Val.opq{}:
+      K.ff(Ss.T(Re.Val.is_good(Fl.Val.opq{}, Re.Place.held{})), good)
+    case Fl.Val.tup{+q0, +a0, +b0}:
+      K.ff(Ss.T(Re.Val.is_good(Fl.Val.tup{q0, a0, b0}, Re.Place.held{})), good)
+    case Fl.Val.ctor{+k0, +vs0}:
+      K.ff(Ss.T(Re.Val.is_good(Fl.Val.ctor{k0, vs0}, Re.Place.held{})), good)
+    case Fl.Val.nat{+n0}:
+      K.ff(Ss.T(Re.Val.is_good(Fl.Val.nat{n0}, Re.Place.held{})), good)
+    case Fl.Val.u32{+u0}:
+      K.ff(Ss.T(Re.Val.is_good(Fl.Val.u32{u0}, Re.Place.held{})), good)
+    case Fl.Val.word{+n0, +w0}:
+      K.ff(Ss.T(Re.Val.is_good(Fl.Val.word{n0, w0}, Re.Place.held{})), good)
+    case Fl.Val.odd{+k0}:
+      K.ff(Ss.T(Re.Val.is_good(Fl.Val.odd{k0}, Re.Place.held{})), good)
+    case Fl.Val.fun{+f0, +vs0}:
+      K.ff(Ss.T(Re.Val.is_good(Fl.Val.fun{f0, vs0}, Re.Place.held{})), good)
+    case Fl.Val.exp{+f0, +vs0}:
+      K.ff(Ss.T(Re.Val.is_good(Fl.Val.exp{f0, vs0}, Re.Place.held{})), good)

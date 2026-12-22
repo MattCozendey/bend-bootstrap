@@ -108,6 +108,11 @@ def Inputs(+y: Rt.Layout, +fs: List<&2, Nt.Fun>, +q: Sp.Lim, +max: Nat, +m: List
   Sigma<&1, &1, Hp.Turned, e => Sigma<&1, &1, Nat, a => Sigma<&1, &1, Nt.State, t => Sigma<&1, &1, Hp.Input.is(y, q, max, x, bs, a, e), u => Sigma<&1, &1, Hp.Input.run(e, bs, a, t), v =>
     (@+p: Nat -> Sp.Runs(p, max, By.Alloc(1n+p, List.length(&2, Word(8n), bs), Hp.State.of(m, r, g), fs), Nt.Res.ret{Hp.Input.word(e, a), t}))>>>>>
 
+def hp.at(r: Sp.Regs, +a: Nat) -> Sp.Le(a, Sp.Regs.hp(Hp.Regs.at(r, a))):
+  match r:
+    case Sp.Regs{_, _, _, _, _, _, _, _}:
+      K.le.refl(a)
+
 def next.at(r: Sp.Regs, -a: Nat) -> {Sp.Regs.next(Hp.Regs.at(r, a)) == Sp.Regs.next(r) : Nt.Wd}:
   match r:
     case Sp.Regs{_, _, _, _, _, _, _, _}:
@@ -171,7 +176,7 @@ def input.parts(+y: Rt.Layout, +fine: Sp.Layout.fine(y), +fs: List<&2, Nt.Fun>, 
   +t = Hp.State.of(m2, r3, g2)
   (Hp.Turned.goes{[Nt.Wd.adr{a}], m3, r3, g2, new2, old2}, (a, (t,
     ((Hp.up(y, fine, q, max, r2, g2, new2, old2, live2, a2, L.le.up(wb, a), b1), ((%Equal.sym(Nt.Wd, Sp.Regs.next(r3), Sp.Regs.next(r2), next.at(r2, a2)) : Sp.Holds(x, m3, new2, old2, _); hx : Sp.Holds(x, m3, new2, old2, Sp.Regs.next(r3))),
-        ({==}, (bytes.at(m2, a, bs), room.list(r2, wb, Nat.add(b, b), room))))),
+        ({==}, (bytes.at(m2, a, bs), (room.list(r2, wb, Nat.add(b, b), room), hp.at(r2, a2)))))),
       (write.ok(m2, r3, g2, a, bs, end, pg, En.cap.of(g2, end, Gr.live.engine(y, q, max, r2, g2, new2, old2, live2), pg), b2, b3),
         +p => (%state.at(s2, m2, r2, g2, a2, et) : Sp.Runs(p, max, By.Alloc(1n+p, b, Hp.State.of(m, r, g), fs), Nt.Res.ret{Nt.Wd.adr{a}, _}); runs(p) : Sp.Runs(p, max, By.Alloc(1n+p, b, Hp.State.of(m, r, g), fs), Nt.Res.ret{Nt.Wd.adr{a}, t})))))))
 

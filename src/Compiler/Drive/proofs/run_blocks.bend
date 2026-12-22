@@ -38,6 +38,19 @@ def fn.number(h: Nt.Home, +u: Nat, +v: Nat) -> {Nt.Fn.is_eq(Nt.Home.fn(h, u), Nt
     case Nt.Home.rt{}:
       {==}
 
+# a block of another number, and the one of this number
+def number.skip(+h: Nt.Home, +u: Nat, +v: Nat, -w: Fl.Way, -n: Nat, -c: Fl.Code, -rest: List<&2, Fl.Block>, q: {Nat.is_eq(u, v) == False{} : Bool}) ->
+  {Fl.Block.find(Con{Fl.Block{Nt.Home.fn(h, u), w, n, c}, rest}, Nt.Home.fn(h, v)) == Fl.Block.find(rest, Nt.Home.fn(h, v)) : Maybe<&2, Fl.Block>}:
+  %Equal.sym(Bool, Nt.Fn.is_eq(Nt.Home.fn(h, u), Nt.Home.fn(h, v)), False{}, Equal.trans(Bool, Nt.Fn.is_eq(Nt.Home.fn(h, u), Nt.Home.fn(h, v)), Nat.is_eq(u, v), False{}, fn.number(h, u, v), q)) :
+    {Fl.Block.find.if(_, Fl.Block{Nt.Home.fn(h, u), w, n, c}, z => Fl.Block.find(rest, Nt.Home.fn(h, v))) == Fl.Block.find(rest, Nt.Home.fn(h, v)) : Maybe<&2, Fl.Block>}
+  {==}
+
+def number.hit(+h: Nt.Home, +v: Nat, -w: Fl.Way, -n: Nat, -c: Fl.Code, -rest: List<&2, Fl.Block>) ->
+  {Fl.Block.find(Con{Fl.Block{Nt.Home.fn(h, v), w, n, c}, rest}, Nt.Home.fn(h, v)) == Some{Fl.Block{Nt.Home.fn(h, v), w, n, c}} : Maybe<&2, Fl.Block>}:
+  %Equal.sym(Bool, Nt.Fn.is_eq(Nt.Home.fn(h, v), Nt.Home.fn(h, v)), True{}, O.fn.refl(Nt.Home.fn(h, v))) :
+    {Fl.Block.find.if(_, Fl.Block{Nt.Home.fn(h, v), w, n, c}, z => Fl.Block.find(rest, Nt.Home.fn(h, v))) == Some{Fl.Block{Nt.Home.fn(h, v), w, n, c}} : Maybe<&2, Fl.Block>}
+  {==}
+
 # Places
 # ------
 

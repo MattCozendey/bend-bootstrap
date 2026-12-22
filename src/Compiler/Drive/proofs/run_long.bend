@@ -32,6 +32,8 @@ import ./run_sane.bend as Sn
 import ./prog_within.bend as W
 import ./step_end.bend as Se
 import ./step_next.bend as Sx
+import ./run_prog_block.bend as Pb
+import ./run_prog_has.bend as Ph
 
 # The program of a book
 # ---------------------

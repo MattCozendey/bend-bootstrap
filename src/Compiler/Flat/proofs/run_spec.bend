@@ -36,10 +36,21 @@ def Has(ss: List<&2, D.Spec>, -E: D.Env) -> Data:
     case Con{D.Spec{+f, t, l, g}, rest}:
       R.P2(R.P3({D.Spec.at(E, f) == Some{t} : Maybe<&2, Dr.Tpl>}, {D.Fn.gets(E, f) == l : D.Fit}, {N.Fn.gives(E, f) == g : Bool}), Has(rest, E))
 
-# E has the blocks for the code of each function whose tree the program p has
+# the frame of tree(k,1) and tree(k,2): it gets the list of the arguments, and gives it to
+# the code of k
+def Joined.block(+k: List<&2, Word(8n)>) -> Fl.Block:
+  Fl.Block{Nt.Fn.def{Nt.Side.tree{}, k, 3n}, Fl.Way.frame{}, 1n, Fl.Code.jump{Nt.Fn.tree(k), [Fl.Atom.loc{0n}]}}
+
+# p has it. K has no state where this frame starts, so a block that pushes it goes on
+# through it
+def Joined.in(-p: Fs.Prog, -k: List<&2, Word(8n)>) -> Data:
+  {Fl.Block.find(Fs.Prog.blocks(p), Nt.Fn.def{Nt.Side.tree{}, k, 3n}) == Some{Joined.block(k)} : Maybe<&2, Fl.Block>}
+
+# E has the blocks for the code of each function whose tree the program p has, and p has
+# them too
 def Trees(-p: Fs.Prog, -E: D.Env) -> Type:
   @+k: List<&2, Word(8n)> -> @+dead: Bool -> @+c: Cd.Code -> @e: {Cd.Def.find(D.Env.defs(E), k) == Some{Cd.Def.fun{k, dead, c}} : Maybe<&2, Cd.Def>} ->
-    @h: R.True(Fs.Parts.has(S.Prog.parts(p), Nt.Home.def{Nt.Side.tree{}, k})) -> Has(Ps.Side.specs(Nt.Side.tree{}, Nm.Trie.empty{}, Nil{}, Cd.Def.fun{k, dead, c}), E)
+    @h: R.True(Fs.Parts.has(S.Prog.parts(p), Nt.Home.def{Nt.Side.tree{}, k})) -> R.P2(Has(Ps.Side.specs(Nt.Side.tree{}, Nm.Trie.empty{}, Nil{}, Cd.Def.fun{k, dead, c}), E), Joined.in(p, k))
 
 # what ns says of a def is true
 def Infos.are_true(-ns: Nm.Trie<Fc.Info>, -E: D.Env) -> Type:

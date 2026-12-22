@@ -157,3 +157,92 @@ def there.same(-E: D.Env, -f: Nt.Fn, -b: Fl.Block, -bs: List<&2, Fl.Block>, -t: 
 def done.there(-p: Fs.Prog, +E: D.Env, +f: Nt.Fn, -b: Fl.Block, -bs: List<&2, Fl.Block>, +t: Dr.Tpl, h: Bs.Hit(bs, f, b), e: {D.Spec.at(E, f) == Some{t} : Maybe<&2, Dr.Tpl>}, d: S.Block.done(p, E, f, b)) -> There(bs, f, t):
   (t2, (c, (o, _))) = d
   there.same(E, f, b, bs, t, t2, c, h, e, o)
+
+# s: the optimizer has a block of this number
+def value.found(+n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>, +d: Bk.Def, +at: S.Def.at(ds, Ow.Name(ds, d), d), +or: Dr.Oracle, +z: Nat, +bs: List<&2, Fl.Block>, +w: Dr.World, +h: Dr.Chooser,
+  +q: {Dr.Def.values(S.Def.code(ds, d), S.Def.info(ds, d), S.Def.ctx(ds, Nt.Side.value{}, d), or, z) == Dr.Blocks{Some{bs}, w, h} : Dr.Blocks}, +g: R.True(S.Todos.go_down(S.World.todos(w), Dr.World.count(w), List.length(&2, Bool, Dr.Info.ds(S.Def.info(ds, d))))),
+  a: Li.All(B.Todos.specs(S.World.todos(w), S.Def.ctx(ds, Nt.Side.value{}, d)), H.Tpls(n, ds, hs)), +dn: L.Down(bs, Nt.Home.def{Nt.Side.value{}, Ow.Name(ds, d)}, Dr.World.count(w)), +u: Nat, +t: Dr.Tpl,
+  e: {D.Spec.at(B.Book.env(n, ds, hs), Nt.Fn.value(Ow.Name(ds, d), u)) == Some{t} : Maybe<&2, Dr.Tpl>}, s: Bs.Some.block(Fa.Blocks.rev(bs, Nil{}), Nt.Fn.value(Ow.Name(ds, d), u))) -> There(Fa.Blocks.rev(bs, Nil{}), Nt.Fn.value(Ow.Name(ds, d), u), t):
+  (+b, f0) = s
+  +o = {Nt.Home.def{Nt.Side.value{}, Ow.Name(ds, d)} : Nt.Home}
+  +rs = Fa.Blocks.rev(bs, Nil{})
+  +f = {f0 : Bs.Hit(rs, Nt.Fn.value(Ow.Name(ds, d), u), b)}
+  +p = Bp.Book.prog(n, ds, hs)
+  done.there(p, B.Book.env(n, ds, hs), Nt.Fn.value(Ow.Name(ds, d), u), b, rs, t, f, e,
+    Ow.values.done(n, ds, hs, d, at, or, z, bs, w, h, q, g, a, p, u, b, Bs.find.get(rs, o, u, b, L.rev.names(bs, Nil{}, o, Dr.World.count(w), dn, {==}), f)))
+
+# r: what the optimizer made of the values of the def d
+def value.kept(fit: Bool, +n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>, +d: Bk.Def, +at: S.Def.at(ds, Ow.Name(ds, d), d), +or: Dr.Oracle, +z: Nat, +bs: List<&2, Fl.Block>, +w: Dr.World, +h: Dr.Chooser, -lg: List<&2, Dr.Choice>, -plain: Unit -> List<&2, D.Spec>,
+  +q: {Dr.Def.values(S.Def.code(ds, d), S.Def.info(ds, d), S.Def.ctx(ds, Nt.Side.value{}, d), or, z) == Dr.Blocks{Some{bs}, w, h} : Dr.Blocks}, +g: R.True(S.Todos.go_down(S.World.todos(w), Dr.World.count(w), List.length(&2, Bool, Dr.Info.ds(S.Def.info(ds, d))))),
+  a: Li.All(B.Blocks.specs.if(fit, w, S.Def.ctx(ds, Nt.Side.value{}, d), plain), H.Tpls(n, ds, hs)), +dn: L.Down(bs, Nt.Home.def{Nt.Side.value{}, Ow.Name(ds, d)}, Dr.World.count(w)), +u: Nat, +t: Dr.Tpl, l: T.Le(1n+u, List.length(&2, Bool, Dr.Info.ds(S.Def.info(ds, d)))),
+  e: {D.Spec.at(B.Book.env(n, ds, hs), Nt.Fn.value(Ow.Name(ds, d), u)) == Some{t} : Maybe<&2, Dr.Tpl>}, k: There(Fa.Def.value(Dr.Info.ds(S.Def.info(ds, d)), S.Def.code(ds, d)), Nt.Fn.value(Ow.Name(ds, d), u), t)) ->
+  There(Bp.Opt.blocks(Dr.Opt.if(fit, bs, lg, x => Fa.Def.value(Dr.Info.ds(S.Def.info(ds, d)), S.Def.code(ds, d)))), Nt.Fn.value(Ow.Name(ds, d), u), t):
+  match fit:
+    case True{}:
+      +lo = List.length(&2, Bool, Dr.Info.ds(S.Def.info(ds, d)))
+      value.found(n, ds, hs, d, at, or, z, bs, w, h, q, g, a, dn, u, t, e, Bs.rev.has(bs, Nt.Home.def{Nt.Side.value{}, Ow.Name(ds, d)}, Dr.World.count(w), u, T.le.trans(1n+u, lo, Dr.World.count(w), l, Sx.down.le(S.World.todos(w), Dr.World.count(w), lo, g)), dn))
+    case False{}:
+      k
+
+def value.made(r: Dr.Blocks, +n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>, +d: Bk.Def, +at: S.Def.at(ds, Ow.Name(ds, d), d), +or: Dr.Oracle, +z: Nat, -plain: Unit -> List<&2, D.Spec>,
+  +q: {Dr.Def.values(S.Def.code(ds, d), S.Def.info(ds, d), S.Def.ctx(ds, Nt.Side.value{}, d), or, z) == r : Dr.Blocks}, kn: Sx.Kept(r, Nt.Home.def{Nt.Side.value{}, Ow.Name(ds, d)}, S.Def.code(ds, d), B.Def.own(ds, d), List.length(&2, Bool, Dr.Info.ds(S.Def.info(ds, d)))),
+  a: Li.All(B.Blocks.specs(r, S.Def.ctx(ds, Nt.Side.value{}, d), plain), H.Tpls(n, ds, hs)), +u: Nat, +t: Dr.Tpl, l: T.Le(1n+u, List.length(&2, Bool, Dr.Info.ds(S.Def.info(ds, d)))),
+  e: {D.Spec.at(B.Book.env(n, ds, hs), Nt.Fn.value(Ow.Name(ds, d), u)) == Some{t} : Maybe<&2, Dr.Tpl>}, k: There(Fa.Def.value(Dr.Info.ds(S.Def.info(ds, d)), S.Def.code(ds, d)), Nt.Fn.value(Ow.Name(ds, d), u), t)) ->
+  There(Bp.Opt.blocks(Dr.Blocks.opt(r, x => Fa.Def.value(Dr.Info.ds(S.Def.info(ds, d)), S.Def.code(ds, d)))), Nt.Fn.value(Ow.Name(ds, d), u), t):
+  match r:
+    case Dr.Blocks{Some{+bs}, +w, Dr.Chooser{+or2, +lg}}:
+      (g, (_, (_, dn))) = kn
+      value.kept(Dr.Blocks.fit(bs), n, ds, hs, d, at, or, z, bs, w, Dr.Chooser{or2, lg}, lg, plain, q, g, a, dn, u, t, l, e, k)
+    case Dr.Blocks{None{}, _, _}:
+      k
+
+# each argument of a def has its function
+def value.part(m: Nat, +n: Nat, +en: {m == n : Nat}, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>, +d: Bk.Def, +at: S.Def.at(ds, Ow.Name(ds, d), d), +u: Nat, +t: Dr.Tpl, a: Li.All(B.Def.specs(Nt.Side.value{}, m, ds, d), H.Tpls(n, ds, hs)),
+  +e: {D.Value.tpl(Dr.Info.ds(S.Def.info(ds, d)), Ow.Name(ds, d), u) == Some{t} : Maybe<&2, Dr.Tpl>}, s: {D.Spec.at(B.Book.env(n, ds, hs), Nt.Fn.value(Ow.Name(ds, d), u)) == Some{t} : Maybe<&2, Dr.Tpl>}) ->
+  There(Bp.Opt.blocks(Dr.Value.opt(m, B.Def.own(ds, d), S.Def.info(ds, d), S.Def.code(ds, d))), Nt.Fn.value(Ow.Name(ds, d), u), t):
+  match m:
+    case 0n:
+      +xs = Dr.Info.ds(S.Def.info(ds, d))
+      part.at(List.get(&2, Bool, xs, u), xs, Ow.Name(ds, d), u, t, {==}, e)
+    case 1n+(+p):
+      +c = S.Def.code(ds, d)
+      +z = Fc.Def.size(c)
+      +i = S.Def.info(ds, d)
+      +ns = B.Def.own(ds, d)
+      +xs = Dr.Info.ds(i)
+      %Equal.sym(Dr.Opt, Dr.Value.opt(1n+p, ns, i, c), Dr.Blocks.opt(Dr.Def.values(c, i, Dr.Ctx{Dr.Val.home(c), c, ns}, Dr.Oracle.of(1n+p, z), Dr.Acts.of(z)), x => Fa.Def.value(xs, c)), O.value.eq(p, ns, i, c)) : There(Bp.Opt.blocks(_), Nt.Fn.value(Ow.Name(ds, d), u), t)
+      value.made(Dr.Def.values(c, i, S.Def.ctx(ds, Nt.Side.value{}, d), Dr.Oracle.of(1n+p, z), Dr.Acts.of(z)), n, ds, hs, d, at, Dr.Oracle.of(1n+p, z), Dr.Acts.of(z), x => Ps.Side.specs(Nt.Side.value{}, ns, xs, c), {==},
+        Sx.values.kept(i, c, ns, Dr.Oracle.of(1n+p, z), Dr.Acts.of(z), H.own.info(ds, d)), a, u, t, get.less(xs, u, past.if(List.get(&2, Bool, xs, u), xs, Ow.Name(ds, d), u, t, e)), s, part.at(List.get(&2, Bool, xs, u), xs, Ow.Name(ds, d), u, t, {==}, e))
+
+# The two functions of a def that takes a list
+# --------------------------------------------
+
+def tree.two(xs: List<&2, Bool>, u: Nat, -k: List<&2, Word(8n)>, -x: Bool, -c: Cd.Code, -ns: Nm.Trie<Fc.Info>, -as: List<&2, Bool>, -ts: List<&2, D.Spec>, -t: Dr.Tpl, e: {D.Tree.tpl(xs, k, u) == Some{t} : Maybe<&2, Dr.Tpl>},
+  a: Li.All(Ps.Side.specs(Nt.Side.tree{}, ns, as, Cd.Def.fun{k, x, c}), ts)) -> Lo.Found(ts, Nt.Fn.def{Nt.Side.tree{}, k, u}, t):
+  match xs u:
+    case Con{_, _} 1n:
+      (_, ((f, _), _)) = a
+      %K.some.inj(Dr.Tpl, D.Tree.fun(k, False{}), t, e) : Lo.Found(ts, Nt.Fn.def{Nt.Side.tree{}, k, 1n}, _)
+      f
+    case Con{_, _} 2n:
+      (_, (_, ((f, _), _))) = a
+      %K.some.inj(Dr.Tpl, D.Tree.fun(k, True{}), t, e) : Lo.Found(ts, Nt.Fn.def{Nt.Side.tree{}, k, 2n}, _)
+      f
+    case Con{_, _} 0n:
+      K.none.some(Dr.Tpl, Lo.Found(ts, Nt.Fn.def{Nt.Side.tree{}, k, 0n}, t), t, e)
+    case Con{_, _} 3n+v:
+      K.none.some(Dr.Tpl, Lo.Found(ts, Nt.Fn.def{Nt.Side.tree{}, k, 3n+v}, t), t, e)
+    case Nil{} _:
+      K.none.some(Dr.Tpl, Lo.Found(ts, Nt.Fn.def{Nt.Side.tree{}, k, u}, t), t, e)
+
+def tree.nil(u: Nat, -k: List<&2, Word(8n)>, -t: Dr.Tpl, -G: Type, e: {D.Tree.tpl(Nil{}, k, u) == Some{t} : Maybe<&2, Dr.Tpl>}) -> G:
+  K.none.some(Dr.Tpl, G, t, e)
+
+# cd: the code of the def k. A def without arguments has no such functions
+def tree.of(cd: Cd.Def, +ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +u: Nat, -ns: Nm.Trie<Fc.Info>, -as: List<&2, Bool>, -ts: List<&2, D.Spec>, +t: Dr.Tpl, +q: {Cd.Def.find(Nv.Book.code(ds), k) == Some{cd} : Maybe<&2, Cd.Def>}, +nm: {k == Cd.Def.name(cd) : List<&2, Word(8n)>},
+  e: {D.Tree.tpl(Fc.Info.args(D.Info.of(ds, k)), k, u) == Some{t} : Maybe<&2, Dr.Tpl>}, a: Li.All(Ps.Side.specs(Nt.Side.tree{}, ns, as, cd), ts)) -> Lo.Found(ts, Nt.Fn.def{Nt.Side.tree{}, k, u}, t):
+  match cd:
+    case Cd.Def.run{+j, +c}:
+      tree.nil(u, k, t, Lo.Found(ts, Nt.Fn.def{Nt.Side.tree{}, k, u}, t), (%Cf.run.flags(ds, k, j, c, q) : {D.Tree.tpl(_, k, u) == Some{t} : Maybe<&2, Dr.Tpl>}; e))
+    case Cd.Def.fun{+j, +x, +c}:
+      tree.two(Fc.Info.args(D.Info.of(ds, k)), u, k, x, c, ns, as, ts, t, e, (%Equal.sym(List<&2, Word(8n)>, k, j, nm) : Li.All(Ps.Side.specs(Nt.Side.tree{}, ns, as, Cd.Def.fun{_, x, c}), ts); a))

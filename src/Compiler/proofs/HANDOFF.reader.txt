@@ -1,0 +1,13 @@
+PACKAGE "reader" (laws book.size and book.nodes of reader_spec.bend)
+===================================================================
+DONE. chk.sh: reader_took.bend ok=48 fail=0, reader.bend ok=37 fail=0, both in 0.1 s; preflight: 0 issues. The two laws
+reach no open law. The Lean kernel accepts them too: a book with only what they reach (222 defs) checks in 2 s.
+
+- reader_took.bend  read.took: the bytes of a book are T.Defs.bytes(ds, 0n), exactly. X.bytes(x, a) counts two for each
+                    token that made x, and a more; the parts stand as on the reader's stack. X.adds: a token of Book.read
+                    adds two. top: one eliminator for the kind of the item on top of the stack, so that a token lemma
+                    is one expression for each item that it pops, and not nine cases.
+- reader.bend       X.size: X.bytes(x, a) <= the nodes of the data form + a. X.node: 2 * the nodes of x + a <= X.bytes(x, a).
+                    One lemma for each shape of a constructor (Li.lin).
+
+Nothing comes from the old compiler: src/Compiler/need_big.bend can go away.

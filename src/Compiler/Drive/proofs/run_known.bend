@@ -112,3 +112,10 @@ def known.name(-ds: List<&2, Bk.Def>, -k: List<&2, Word(8n)>, -d: Bk.Def, h: Mn.
 
 def name(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +d: Bk.Def, at: S.Def.at(ds, k, d)) -> {k == Cd.Def.name(S.Def.code(ds, d)) : List<&2, Word(8n)>}:
   known.name(ds, k, d, Mn.known(ds, k, d, at))
+
+def known.info(-ds: List<&2, Bk.Def>, -k: List<&2, Word(8n)>, -d: Bk.Def, h: Mn.Known(ds, k, d)) -> {D.Info.of(ds, k) == Some{S.Def.info(ds, d)} : Maybe<&2, Fc.Info>}:
+  (_, (i, _)) = h
+  i
+
+def info(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +d: Bk.Def, at: S.Def.at(ds, k, d)) -> {D.Info.of(ds, k) == Some{S.Def.info(ds, d)} : Maybe<&2, Fc.Info>}:
+  known.info(ds, k, d, Mn.known(ds, k, d, at))
