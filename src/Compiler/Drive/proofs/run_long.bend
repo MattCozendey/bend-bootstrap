@@ -8,9 +8,7 @@
 
 import Base
 import ../../../Book/impl.bend as Bk
-import ../../Names/impl.bend as Nm
 import ../../Code/impl.bend as Cd
-import ../../Code/spec.bend as Ks
 import ../../Native/impl.bend as Nt
 import ../../Flow/impl.bend as Fl
 import ../../Flow/spec.bend as Fs

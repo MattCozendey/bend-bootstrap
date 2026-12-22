@@ -168,6 +168,28 @@ def no.rest(zs: Cd.Val, -k: Kd.Form, -t: Bool, -kf: List<&2, Cd.Frame>, h: Kd.Of
     case Cd.Val.con{+c1, +c2}:
       K.ft({Cd.Step.apply.rest(t, Cd.Val.con{c1, c2}, kf) == kf : List<&2, Cd.Frame>}, (%Equal.sym(Kd.Form, Kd.Form.con{}, k, h) : {is_con(_) == False{} : Bool}; e))
 
+# a list of terms is a list
+def no.terms(-g: Type, zs: Cd.Val, -k: Kd.Form, h: Kd.Of(zs, k), e: {is_list(k) == False{} : Bool}, r: R.True(Ks.Val.are_terms(zs))) -> g:
+  match zs:
+    case Cd.Val.lab{_}:
+      K.ff(g, r)
+    case Cd.Val.rfl{}:
+      K.ff(g, r)
+    case Cd.Val.opq{}:
+      K.ff(g, r)
+    case Cd.Val.tup{_, _, _}:
+      K.ff(g, r)
+    case Cd.Val.fun{_, _, _}:
+      K.ff(g, r)
+    case Cd.Val.pap{_, _, _}:
+      K.ff(g, r)
+    case Cd.Val.exp{_, _}:
+      K.ff(g, r)
+    case Cd.Val.nil{}:
+      K.ft(g, (%Equal.sym(Kd.Form, Kd.Form.nil{}, k, h) : {is_list(_) == False{} : Bool}; e))
+    case Cd.Val.con{_, _}:
+      K.ft(g, (%Equal.sym(Kd.Form, Kd.Form.con{}, k, h) : {is_list(_) == False{} : Bool}; e))
+
 # the frame with the arguments rest, which are zs in K
 def rest.below(rest: Fl.Val, +t: Bool, +E: D.Env, +fs: List<&2, Fl.Frame>, +zs: Cd.Val, +kf: List<&2, Cd.Frame>, +d: R.Is(D.Val.den(E, rest), zs), r: R.True(Ks.Val.are_terms(zs)), b: N.Below(E, False{}, fs, kf)) -> N.Below(E, False{}, Fl.Step.apply.rest(t, rest, fs), Cd.Step.apply.rest(t, zs, kf)):
   match rest:
@@ -176,38 +198,27 @@ def rest.below(rest: Fl.Val, +t: Bool, +E: D.Env, +fs: List<&2, Fl.Frame>, +zs: 
         y1 => y2 => i => j => e => k => a => Wa.frame.below(Fl.Rt.apply(t), Cd.Code.apply{t, Cd.Atom.loc{1n}, Cd.Atom.loc{0n}}, E, Fl.Val.con{c1, c2}, Cd.Val.con{y1, y2}, fs, kf, Wa.apply.waits(E, t), e, list.fits(E, t, y1, y2, k), list.one(y1, y2), a))
         : R.Is(D.Val.den(E, Fl.Val.con{c1, c2}), zs) -> R.True(Ks.Val.are_terms(zs)) -> N.Below(E, False{}, fs, kf) -> N.Below(E, False{}, Fl.Step.apply.rest(t, Fl.Val.con{c1, c2}, fs), Cd.Step.apply.rest(t, zs, kf))}(d, r, b)
     case Fl.Val.lab{+j}:
-      %Equal.sym(List<&2, Cd.Frame>, Cd.Step.apply.rest(t, zs, kf), kf, no.rest(zs, Kd.flow.form(Fl.Val.lab{j}), t, kf, Kd.kind(Fl.Val.lab{j}, E, zs, d), {==})) : N.Below(E, False{}, fs, _)
-      b
+      no.terms(N.Below(E, False{}, Fl.Step.apply.rest(t, Fl.Val.lab{j}, fs), Cd.Step.apply.rest(t, zs, kf)), zs, Kd.flow.form(Fl.Val.lab{j}), Kd.kind(Fl.Val.lab{j}, E, zs, d), {==}, r)
     case Fl.Val.rfl{}:
-      %Equal.sym(List<&2, Cd.Frame>, Cd.Step.apply.rest(t, zs, kf), kf, no.rest(zs, Kd.flow.form(Fl.Val.rfl{}), t, kf, Kd.kind(Fl.Val.rfl{}, E, zs, d), {==})) : N.Below(E, False{}, fs, _)
-      b
+      no.terms(N.Below(E, False{}, Fl.Step.apply.rest(t, Fl.Val.rfl{}, fs), Cd.Step.apply.rest(t, zs, kf)), zs, Kd.flow.form(Fl.Val.rfl{}), Kd.kind(Fl.Val.rfl{}, E, zs, d), {==}, r)
     case Fl.Val.opq{}:
-      %Equal.sym(List<&2, Cd.Frame>, Cd.Step.apply.rest(t, zs, kf), kf, no.rest(zs, Kd.flow.form(Fl.Val.opq{}), t, kf, Kd.kind(Fl.Val.opq{}, E, zs, d), {==})) : N.Below(E, False{}, fs, _)
-      b
-    case Fl.Val.tup{+r, +c1, +c2}:
-      %Equal.sym(List<&2, Cd.Frame>, Cd.Step.apply.rest(t, zs, kf), kf, no.rest(zs, Kd.flow.form(Fl.Val.tup{r, c1, c2}), t, kf, Kd.kind(Fl.Val.tup{r, c1, c2}, E, zs, d), {==})) : N.Below(E, False{}, fs, _)
-      b
+      no.terms(N.Below(E, False{}, Fl.Step.apply.rest(t, Fl.Val.opq{}, fs), Cd.Step.apply.rest(t, zs, kf)), zs, Kd.flow.form(Fl.Val.opq{}), Kd.kind(Fl.Val.opq{}, E, zs, d), {==}, r)
+    case Fl.Val.tup{+q1, +c1, +c2}:
+      no.terms(N.Below(E, False{}, Fl.Step.apply.rest(t, Fl.Val.tup{q1, c1, c2}, fs), Cd.Step.apply.rest(t, zs, kf)), zs, Kd.flow.form(Fl.Val.tup{q1, c1, c2}), Kd.kind(Fl.Val.tup{q1, c1, c2}, E, zs, d), {==}, r)
     case Fl.Val.ctor{+j, +us}:
-      %Equal.sym(List<&2, Cd.Frame>, Cd.Step.apply.rest(t, zs, kf), kf, no.rest(zs, Kd.flow.form(Fl.Val.ctor{j, us}), t, kf, Kd.kind(Fl.Val.ctor{j, us}, E, zs, d), {==})) : N.Below(E, False{}, fs, _)
-      b
+      no.terms(N.Below(E, False{}, Fl.Step.apply.rest(t, Fl.Val.ctor{j, us}, fs), Cd.Step.apply.rest(t, zs, kf)), zs, Kd.flow.form(Fl.Val.ctor{j, us}), Kd.kind(Fl.Val.ctor{j, us}, E, zs, d), {==}, r)
     case Fl.Val.nat{+i}:
-      %Equal.sym(List<&2, Cd.Frame>, Cd.Step.apply.rest(t, zs, kf), kf, no.rest(zs, Kd.flow.form(Fl.Val.nat{i}), t, kf, Kd.kind(Fl.Val.nat{i}, E, zs, d), {==})) : N.Below(E, False{}, fs, _)
-      b
+      no.terms(N.Below(E, False{}, Fl.Step.apply.rest(t, Fl.Val.nat{i}, fs), Cd.Step.apply.rest(t, zs, kf)), zs, Kd.flow.form(Fl.Val.nat{i}), Kd.kind(Fl.Val.nat{i}, E, zs, d), {==}, r)
     case Fl.Val.u32{+z}:
-      %Equal.sym(List<&2, Cd.Frame>, Cd.Step.apply.rest(t, zs, kf), kf, no.rest(zs, Kd.flow.form(Fl.Val.u32{z}), t, kf, Kd.kind(Fl.Val.u32{z}, E, zs, d), {==})) : N.Below(E, False{}, fs, _)
-      b
+      no.terms(N.Below(E, False{}, Fl.Step.apply.rest(t, Fl.Val.u32{z}, fs), Cd.Step.apply.rest(t, zs, kf)), zs, Kd.flow.form(Fl.Val.u32{z}), Kd.kind(Fl.Val.u32{z}, E, zs, d), {==}, r)
     case Fl.Val.word{+i, +w}:
-      %Equal.sym(List<&2, Cd.Frame>, Cd.Step.apply.rest(t, zs, kf), kf, no.rest(zs, Kd.flow.form(Fl.Val.word{i, w}), t, kf, Kd.kind(Fl.Val.word{i, w}, E, zs, d), {==})) : N.Below(E, False{}, fs, _)
-      b
+      no.terms(N.Below(E, False{}, Fl.Step.apply.rest(t, Fl.Val.word{i, w}, fs), Cd.Step.apply.rest(t, zs, kf)), zs, Kd.flow.form(Fl.Val.word{i, w}), Kd.kind(Fl.Val.word{i, w}, E, zs, d), {==}, r)
     case Fl.Val.odd{+j}:
-      %Equal.sym(List<&2, Cd.Frame>, Cd.Step.apply.rest(t, zs, kf), kf, no.rest(zs, Kd.flow.form(Fl.Val.odd{j}), t, kf, Kd.kind(Fl.Val.odd{j}, E, zs, d), {==})) : N.Below(E, False{}, fs, _)
-      b
+      no.terms(N.Below(E, False{}, Fl.Step.apply.rest(t, Fl.Val.odd{j}, fs), Cd.Step.apply.rest(t, zs, kf)), zs, Kd.flow.form(Fl.Val.odd{j}), Kd.kind(Fl.Val.odd{j}, E, zs, d), {==}, r)
     case Fl.Val.fun{+j, +us}:
-      %Equal.sym(List<&2, Cd.Frame>, Cd.Step.apply.rest(t, zs, kf), kf, no.rest(zs, Kd.flow.form(Fl.Val.fun{j, us}), t, kf, Kd.kind(Fl.Val.fun{j, us}, E, zs, d), {==})) : N.Below(E, False{}, fs, _)
-      b
+      no.terms(N.Below(E, False{}, Fl.Step.apply.rest(t, Fl.Val.fun{j, us}, fs), Cd.Step.apply.rest(t, zs, kf)), zs, Kd.flow.form(Fl.Val.fun{j, us}), Kd.kind(Fl.Val.fun{j, us}, E, zs, d), {==}, r)
     case Fl.Val.exp{+j, +us}:
-      %Equal.sym(List<&2, Cd.Frame>, Cd.Step.apply.rest(t, zs, kf), kf, no.rest(zs, Kd.flow.form(Fl.Val.exp{j, us}), t, kf, Kd.kind(Fl.Val.exp{j, us}, E, zs, d), {==})) : N.Below(E, False{}, fs, _)
-      b
+      no.terms(N.Below(E, False{}, Fl.Step.apply.rest(t, Fl.Val.exp{j, us}, fs), Cd.Step.apply.rest(t, zs, kf)), zs, Kd.flow.form(Fl.Val.exp{j, us}), Kd.kind(Fl.Val.exp{j, us}, E, zs, d), {==}, r)
     case Fl.Val.nil{}:
       %Equal.sym(List<&2, Cd.Frame>, Cd.Step.apply.rest(t, zs, kf), kf, no.rest(zs, Kd.flow.form(Fl.Val.nil{}), t, kf, Kd.kind(Fl.Val.nil{}, E, zs, d), {==})) : N.Below(E, False{}, fs, _)
       b

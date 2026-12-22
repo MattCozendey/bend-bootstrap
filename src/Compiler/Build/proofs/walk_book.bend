@@ -132,11 +132,6 @@ def edits.same(qs: List<&2, H.Item>, +all: List<&2, H.Item>, +r: List<&2, Nu.Par
         {Bd.Edits.new(H.Items.homes(rest), H.Items.table(all), Con{Lk.Edit{h, None{}, Bd.Seen.obj(_)}, Nu.Parts.edits(r)}) == Nu.Parts.edits(Items.parts(rest, Con{Nu.Part{h, o}, r})) : List<&2, Lk.Edit>}
       edits.same(rest, all, Con{Nu.Part{h, o}, r}, b)
 
-def step.same(s: Lk.Step) -> {Bd.Step.linked(s) == Nu.Step.linked(s) : Lk.Linked}:
-  match s:
-    case Lk.Step{l, ps, fs, bs, over, all}:
-      {==}
-
 # FACT: the walk links the program of its items
 def linked.same(w: Bd.Walk<Bd.Book>, +rt: Ob.Obj, +qs: List<&2, H.Item>, -ss: List<&2, Nt.Home>, -obj: Nt.Home -> Maybe<&2, Ob.Obj>, -I: Bd.Book -> Data, h: O.Ended(Bd.Book, w, ss, obj, I, qs)) -> {Bd.Walk.linked(w, rt) == Nu.Parts.linked(rt, Items.parts(qs, Nil{})) : Lk.Linked}:
   match w:
@@ -145,5 +140,5 @@ def linked.same(w: Bd.Walk<Bd.Book>, +rt: Ob.Obj, +qs: List<&2, H.Item>, -ss: Li
       +es = Nu.Parts.edits(Items.parts(qs, Nil{}))
       %Equal.sym(Lk.Homes<Bd.Seen>, hs, H.Items.table(qs), e1) : {Bd.Walk.linked(Bd.Walk{ns, _, k, ts, st}, rt) == Nu.Parts.linked(rt, Items.parts(qs, Nil{})) : Lk.Linked}
       %Equal.sym(List<&2, Nt.Home>, ts, H.Items.homes(qs), e3) : {Bd.Walk.linked(Bd.Walk{ns, H.Items.table(qs), k, _, st}, rt) == Nu.Parts.linked(rt, Items.parts(qs, Nil{})) : Lk.Linked}
-      %Equal.sym(List<&2, Lk.Edit>, Bd.Edits.new(H.Items.homes(qs), H.Items.table(qs), Nil{}), es, edits.same(qs, qs, Nil{}, found.all(qs, ss, obj, io))) : {Bd.Step.linked(Lk.Linked.step(Lk.Linked.empty(), rt, _)) == Nu.Parts.linked(rt, Items.parts(qs, Nil{})) : Lk.Linked}
-      step.same(Lk.Linked.step(Lk.Linked.empty(), rt, es))
+      %Equal.sym(List<&2, Lk.Edit>, Bd.Edits.new(H.Items.homes(qs), H.Items.table(qs), Nil{}), es, edits.same(qs, qs, Nil{}, found.all(qs, ss, obj, io))) : {Lk.Step.linked(Lk.Linked.step(Lk.Linked.empty(), rt, _)) == Nu.Parts.linked(rt, Items.parts(qs, Nil{})) : Lk.Linked}
+      {==}

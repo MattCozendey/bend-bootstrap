@@ -420,30 +420,38 @@ def Edits.new(ts: List<&2, Nt.Home>, +hs: Lk.Homes<Seen>, r: List<&2, Lk.Edit>) 
     case Con{+h, rest}:
       Edits.new(rest, hs, Con{Lk.Edit{h, None{}, Seen.obj(Lk.Homes.get(Seen, h, hs))}, r})
 
-def Step.linked(s: Lk.Step) -> Lk.Linked:
-  match s:
-    case Lk.Step{l, _, _, _, _, _}:
-      l
-
-def Walk.linked(w: Walk<Book>, rt: Ob.Obj) -> Lk.Linked:
+# the program of the walk w, from nothing
+def Walk.step(w: Walk<Book>, rt: Ob.Obj) -> Lk.Step:
   match w:
     case Walk{_, hs, _, ts, _}:
-      Step.linked(Lk.Linked.step(Lk.Linked.empty(), rt, Edits.new(ts, hs, Nil{})))
+      Lk.Linked.step(Lk.Linked.empty(), rt, Edits.new(ts, hs, Nil{}))
+
+def Walk.linked(w: Walk<Book>, rt: Ob.Obj) -> Lk.Linked:
+  Lk.Step.linked(Walk.step(w, rt))
 
 # rt: the object of the runtime, with the functions that start the program
-def Start.linked(+rt: Ob.Obj, +b: Book) -> Lk.Linked:
-  Walk.linked(Program.walk(~Book, ~Book.get, Book.defs(b), Ob.Obj.homes(rt, Nil{}), b), rt)
+def Start.step(+rt: Ob.Obj, +b: Book) -> Lk.Step:
+  Walk.step(Program.walk(~Book, ~Book.get, Book.defs(b), Ob.Obj.homes(rt, Nil{}), b), rt)
+
+def Start.linked(rt: Ob.Obj, b: Book) -> Lk.Linked:
+  Lk.Step.linked(Start.step(rt, b))
 
 # the program of the defs ds, of which kn is known. rt: the object of the runtime
-def Book.linked(rt: Ob.Obj, ds: Nm.Trie<Bk.Def>, +kn: Known) -> Lk.Linked:
-  Start.linked(Lk.Runtime.with(rt, Start.funs(kn)), Book{ds, kn})
+def Book.step(rt: Ob.Obj, ds: Nm.Trie<Bk.Def>, +kn: Known) -> Lk.Step:
+  Start.step(Lk.Runtime.with(rt, Start.funs(kn)), Book{ds, kn})
+
+def Book.linked(rt: Ob.Obj, ds: Nm.Trie<Bk.Def>, kn: Known) -> Lk.Linked:
+  Lk.Step.linked(Book.step(rt, ds, kn))
 
 # a program that ends at once with the status s
 def Status.runtime(rt: Ob.Obj, s: Nt.Wd) -> Ob.Obj:
   Lk.Runtime.with(rt, [Nt.Fun{Nt.Fn.rt{Rt.Rt.start()}, 2n, Nt.Ins.ret{Nt.Exp.imm{s}}}])
 
+def Status.step(rt: Ob.Obj, s: Nt.Wd) -> Lk.Step:
+  Lk.Linked.step(Lk.Linked.empty(), Status.runtime(rt, s), Nil{})
+
 def Status.linked(rt: Ob.Obj, s: Nt.Wd) -> Lk.Linked:
-  Step.linked(Lk.Linked.step(Lk.Linked.empty(), Status.runtime(rt, s), Nil{}))
+  Lk.Step.linked(Status.step(rt, s))
 
 # the module of the defs ds, of which kn is known; None{} when it is too large
 def Book.module(rt: Ob.Obj, ds: Nm.Trie<Bk.Def>, kn: Known) -> Maybe<&2, List<&2, Word(8n)>>:

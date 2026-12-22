@@ -3,7 +3,6 @@ import ../../Shared/shared.bend as Sd
 import ../shared/bytes.bend as By
 import ../Names/impl.bend as Nm
 import ../Native/impl.bend as Nt
-import ../Runtime/impl.bend as Rt
 import ../Object/impl.bend as Ob
 import ../Module/impl.bend as Md
 
@@ -25,21 +24,38 @@ import ../Module/impl.bend as Md
 # ---------
 
 # the function u of the home h, which is b. x: its hash, whose highest bit says that no
-# other home can name it; ds: the digits of u (Names); z: how many bytes its name is, and
-# w: how many its code is, each one with its size
+# other home can name it; a: the hash of the def's name; ds: the digits of u (Names); m: how
+# many bytes its name has; w: how many its code is, with its size
 type Func is Data:
-  Func{x: U32, h: Nt.Home, u: Nat, ds: List<&2, U32>, z: Nat, w: Nat, b: Ob.Body}
+  Func{x: U32, h: Nt.Home, u: Nat, a: U32, ds: List<&2, U32>, m: Nat, w: Nat, b: Ob.Body}
 
-# how many bytes the unsigned LEB128 of x has
-def Uleb.room.if(small: Bool, more: Unit -> Nat) -> Nat:
-  match small:
+def Func.x(f: Func) -> U32:
+  match f:
+    case Func{x, _, _, _, _, _, _, _}:
+      x
+
+def Func.type(f: Func) -> U32:
+  match f:
+    case Func{_, _, _, _, _, _, _, Ob.Body{t, _, _}}:
+      t
+
+def Room.if(last: Bool, more: Unit -> Nat) -> Nat:
+  match last:
     case True{}:
       1n
     case False{}:
       1n+more(Unit{})
 
-def Uleb.room(+x: U32) -> Nat:
-  Uleb.room.if(U32.is_lt(x, 128), a => Uleb.room.if(U32.is_lt(x, 16384), b => Uleb.room.if(U32.is_lt(x, 2097152), c => Uleb.room.if(U32.is_lt(x, 268435456), d => 1n))))
+# how many bytes the unsigned LEB128 of x has, when that is at most n
+def Uleb.room.go(n: Nat, +x: U32) -> Nat:
+  match n:
+    case 0n:
+      0n
+    case 1n+p:
+      Room.if(U32.is_lt(x, 128), u => Uleb.room.go(p, U32.shrn(x, 7n)))
+
+def Uleb.room(x: U32) -> Nat:
+  Uleb.room.go(5n, x)
 
 # how many bytes a list of n bytes is with its size
 def Sized.room(+n: Nat) -> Nat:
@@ -55,15 +71,21 @@ def Hash.mix(+h: U32) -> U32:
   +b = U32.mul(U32.xor(a, U32.shrn(a, 13n)), 3266489909)
   U32.xor(b, U32.shrn(b, 16n))
 
+# the hash of the def's name
 def Home.hash(h: Nt.Home) -> U32:
   match h:
-    case Nt.Home.def{Nt.Side.call{}, k}:
+    case Nt.Home.def{_, k}:
       Nm.Name.hash(k)
-    case Nt.Home.def{Nt.Side.value{}, k}:
-      U32.add(Nm.Name.hash(k), 2654435769)
-    case Nt.Home.def{Nt.Side.tree{}, k}:
-      U32.add(Nm.Name.hash(k), 1013904242)
     case Nt.Home.rt{}:
+      0
+
+def Side.hash(h: Nt.Home) -> U32:
+  match h:
+    case Nt.Home.def{Nt.Side.value{}, _}:
+      2654435769
+    case Nt.Home.def{Nt.Side.tree{}, _}:
+      1013904242
+    case _:
       0
 
 # whether only h itself can name its function u
@@ -81,9 +103,9 @@ def Hash.class(hidden: Bool, x: U32) -> U32:
     case False{}:
       U32.shr(x)
 
-# a: the hash of the home h
-def Func.hash(h: Nt.Home, a: U32, +u: Nat) -> U32:
-  Hash.class(Home.hides(h, u), Hash.mix(U32.add(a, U32.mul(U32.from_nat(u), 2654435769))))
+# a: Home.hash(h)
+def Func.hash(+h: Nt.Home, a: U32, +u: Nat) -> U32:
+  Hash.class(Home.hides(h, u), Hash.mix(U32.add(U32.add(a, Side.hash(h)), U32.mul(U32.from_nat(u), 2654435769))))
 
 def Digits.next.if(nine: Bool, d: U32, rest: List<&2, U32>, more: Unit -> List<&2, U32>) -> List<&2, U32>:
   match nine:
@@ -101,21 +123,7 @@ def Digits.next(ds: List<&2, U32>) -> List<&2, U32>:
     case Con{+d, +rest}:
       Digits.next.if(U32.is_eq(d, 57), d, rest, u => Digits.next(rest))
 
-def Bodies.rev(bs: List<&2, Ob.Body>, r: List<&2, Ob.Body>) -> List<&2, Ob.Body>:
-  match bs:
-    case Nil{}:
-      r
-    case Con{b, rest}:
-      Bodies.rev(rest, Con{b, r})
-
-# m: how many bytes a name of h has besides the digits
-def Bodies.funcs(bs: List<&2, Ob.Body>, +h: Nt.Home, +a: U32, +m: Nat, +u: Nat, +ds: List<&2, U32>, r: List<&2, Func>) -> List<&2, Func>:
-  match bs:
-    case Nil{}:
-      r
-    case Con{+b, rest}:
-      Bodies.funcs(rest, h, a, m, 1n+u, Digits.next(ds), Con{Func{Func.hash(h, a, u), h, u, ds, Sized.room(Nat.add(List.length(&2, U32, ds), m)), Body.room(b), b}, r})
-
+# how many bytes a name of h has besides the digits
 def Home.length(h: Nt.Home) -> Nat:
   match h:
     case Nt.Home.def{_, k}:
@@ -123,17 +131,33 @@ def Home.length(h: Nt.Home) -> Nat:
     case Nt.Home.rt{}:
       4n
 
+# the functions bs of the home h, from the one with the number u and the digits ds on;
+# then r. a: Home.hash(h); m: Home.length(h)
+def Bodies.funcs(bs: List<&2, Ob.Body>, +h: Nt.Home, +a: U32, +m: Nat, +u: Nat, +ds: List<&2, U32>, r: List<&2, Func>) -> List<&2, Func>:
+  match bs:
+    case Nil{}:
+      r
+    case Con{+b, rest}:
+      Con{Func{Func.hash(h, a, u), h, u, a, ds, Nat.add(List.length(&2, U32, ds), m), Body.room(b), b}, Bodies.funcs(rest, h, a, m, 1n+u, Digits.next(ds), r)}
+
+def Bodies.rev(bs: List<&2, Ob.Body>, r: List<&2, Ob.Body>) -> List<&2, Ob.Body>:
+  match bs:
+    case Nil{}:
+      r
+    case Con{b, rest}:
+      Bodies.rev(rest, Con{b, r})
+
 def Obj.bodies(o: Ob.Obj) -> List<&2, Ob.Body>:
   match o:
     case Ob.Obj{_, _, bs, _}:
       Bodies.rev(bs, Nil{})
 
-# the functions of the home h, whose object is o, the last one first; then r
+# the functions of the home h, whose object is o; then r
 def Home.funcs(+h: Nt.Home, o: Ob.Obj, r: List<&2, Func>) -> List<&2, Func>:
   Bodies.funcs(Obj.bodies(o), h, Home.hash(h), Home.length(h), 0n, [48], r)
 
-# Their order
-# -----------
+# Orders
+# ------
 
 def Cmp.or(c: Cmp, d: Unit -> Cmp) -> Cmp:
   match c:
@@ -155,14 +179,14 @@ def Name.cmp(j: List<&2, Word(8n)>, k: List<&2, Word(8n)>) -> Cmp:
     case Con{a, r} Con{b, s}:
       Cmp.or(U32.cmp(Sd.Byte.to_u32(a), Sd.Byte.to_u32(b)), u => Name.cmp(r, s))
 
-def Side.rank(s: Nt.Side) -> U32:
+def Side.rank(s: Nt.Side) -> Nat:
   match s:
     case Nt.Side.call{}:
-      0
+      0n
     case Nt.Side.value{}:
-      1
+      1n
     case Nt.Side.tree{}:
-      2
+      2n
 
 def Home.cmp(h: Nt.Home, i: Nt.Home) -> Cmp:
   match h i:
@@ -173,86 +197,80 @@ def Home.cmp(h: Nt.Home, i: Nt.Home) -> Cmp:
     case Nt.Home.def{_, _} Nt.Home.rt{}:
       GT{}
     case Nt.Home.def{s, j} Nt.Home.def{t, k}:
-      Cmp.or(Name.cmp(j, k), u => U32.cmp(Side.rank(s), Side.rank(t)))
+      Cmp.or(Name.cmp(j, k), u => Nat.cmp(Side.rank(s), Side.rank(t)))
 
+# two functions with the same place in this order have the same home and number there
 def Func.cmp(f: Func, g: Func) -> Cmp:
   match f g:
-    case Func{x, h, u, _, _, _, _} Func{y, i, v, _, _, _, _}:
+    case Func{x, h, u, _, _, _, _, _} Func{y, i, v, _, _, _, _, _}:
       Cmp.or(U32.cmp(x, y), a => Cmp.or(Home.cmp(h, i), b => Nat.cmp(u, v)))
 
-def Funcs.set.if(c: Cmp, f: Func, g: Func, +rest: List<&2, Func>, more: Unit -> List<&2, Func>) -> List<&2, Func>:
+# Sorted lists
+# ------------
+#
+# Lists in the order of cmp, which have no two things that are equal in it.
+
+def Sorted.set.if(-A: Data, c: Cmp, x: A, y: A, rest: List<&2, A>, more: Unit -> List<&2, A>) -> List<&2, A>:
   match c:
     case LT{}:
-      Con{f, Con{g, rest}}
+      Con{x, Con{y, rest}}
     case EQ{}:
-      Con{f, rest}
+      Con{x, rest}
     case GT{}:
-      Con{g, more(Unit{})}
+      Con{y, more(Unit{})}
 
-# fs, which are in order, with f, in place of the same function when it is there
-def Funcs.set(fs: List<&2, Func>, +f: Func) -> List<&2, Func>:
-  match fs:
+# xs with x, in place of the one that is equal to it
+def Sorted.set(~A: Data, ~cmp: A -> A -> Cmp, xs: List<&2, A>, +x: A) -> List<&2, A>:
+  match xs:
     case Nil{}:
-      [f]
-    case Con{+g, +rest}:
-      Funcs.set.if(Func.cmp(f, g), f, g, rest, u => Funcs.set(rest, f))
+      [x]
+    case Con{+y, +rest}:
+      Sorted.set.if(A, cmp(x, y), x, y, rest, u => Sorted.set(~A, ~cmp, rest, x))
 
-def Funcs.cut.if(c: Cmp, g: Func, +rest: List<&2, Func>, more: Unit -> List<&2, Func>) -> List<&2, Func>:
+def Sorted.cut.if(-A: Data, c: Cmp, y: A, rest: List<&2, A>, more: Unit -> List<&2, A>) -> List<&2, A>:
   match c:
     case LT{}:
-      Con{g, rest}
+      Con{y, rest}
     case EQ{}:
       rest
     case GT{}:
-      Con{g, more(Unit{})}
+      Con{y, more(Unit{})}
 
-# fs without the function f
-def Funcs.cut(fs: List<&2, Func>, +f: Func) -> List<&2, Func>:
-  match fs:
+# xs without the one that is equal to x
+def Sorted.cut(~A: Data, ~cmp: A -> A -> Cmp, xs: List<&2, A>, +x: A) -> List<&2, A>:
+  match xs:
     case Nil{}:
       Nil{}
-    case Con{+g, +rest}:
-      Funcs.cut.if(Func.cmp(f, g), g, rest, u => Funcs.cut(rest, f))
+    case Con{+y, +rest}:
+      Sorted.cut.if(A, cmp(x, y), y, rest, u => Sorted.cut(~A, ~cmp, rest, x))
+
+def Sorted.find.if(-A: Data, c: Cmp, y: A, more: Unit -> Maybe<&2, A>) -> Maybe<&2, A>:
+  match c:
+    case EQ{}:
+      Some{y}
+    case LT{}:
+      None{}
+    case GT{}:
+      more(Unit{})
+
+# the one of xs that is equal to x
+def Sorted.find(~A: Data, ~cmp: A -> A -> Cmp, xs: List<&2, A>, +x: A) -> Maybe<&2, A>:
+  match xs:
+    case Nil{}:
+      None{}
+    case Con{+y, +rest}:
+      Sorted.find.if(A, cmp(x, y), y, u => Sorted.find(~A, ~cmp, rest, x))
 
 # Forms
 # -----
 
-# how the numbers are laid out for n functions
+# how the numbers of n functions are laid out: a page has 2^w numbers, and there are b
 type Form is Data:
-  Form{
-    # a page has 2^w numbers
-    w: Nat,
-    # how many pages; m: the largest power of 2 below that; d: how deep their tree is
-    b: U32, m: U32, d: Nat}
-
-def Form.none() -> Form:
-  Form{0n, 0, 0, 0n}
-
-def Form.if(done: Bool, b: U32, m: U32, d: Nat, w: Nat, more: U32 -> Nat -> Form) -> Form:
-  match done:
-    case True{}:
-      Form{w, b, m, d}
-    case False{}:
-      more(m, d)
-
-def Form.level(k: Nat, +b: U32, +w: Nat, +m: U32, +d: Nat) -> Form:
-  match k:
-    case 0n:
-      Form{w, b, m, d}
-    case 1n+j:
-      Form.if(U32.is_ge(U32.shl(m), b), b, m, d, w, n => e => Form.level(j, b, w, U32.shl(n), 1n+e))
-
-def Form.one(few: Bool, w: Nat, +b: U32) -> Form:
-  match few:
-    case True{}:
-      Form{w, b, 0, 0n}
-    case False{}:
-      Form.level(32n, b, w, 1, 1n)
+  Form{w: Nat, b: U32}
 
 # about 27 of 32 numbers are used
 def Form.pages(+n: U32, +w: Nat) -> Form:
-  +b = U32.shrn(U32.add(U32.mul(n, 19), U32.sub(U32.shln(16, w), 1)), Nat.add(4n, w))
-  Form.one(U32.is_lt(b, 2), w, b)
+  Form{w, U32.shrn(U32.add(U32.mul(n, 19), U32.sub(U32.shln(16, w), 1)), Nat.add(4n, w))}
 
 def Form.pick(tiny: Bool, small: Bool, mid: Bool, n: U32) -> Form:
   match tiny small mid:
@@ -269,87 +287,119 @@ def Form.pick(tiny: Bool, small: Bool, mid: Bool, n: U32) -> Form:
 def Form.of(+n: U32) -> Form:
   Form.pick(U32.is_lt(n, 217), U32.is_lt(n, 433), U32.is_lt(n, 865), n)
 
-def Form.is_eq(f: Form, g: Form) -> Bool:
-  match f g:
-    case Form{w, b, _, _} Form{v, c, _, _}:
-      Bool.and(U32.is_eq(b, c), Nat.is_eq(w, v))
+def Form.places(f: Form) -> Nat:
+  match f:
+    case Form{w, _}:
+      w
+
+def Form.count(f: Form) -> U32:
+  match f:
+    case Form{_, b}:
+      b
 
 # The page of a function
 # ----------------------
 #
-# The pages from m on, for a power m of 2, are a level: the hash names one of the
-# numbers below 2 m. When this is a page of the level, the function is there; when it is
-# below m, a lower level says the page; and when there is no such page yet, it is asked
-# again. So a page more takes the functions that ask for it before they find another one.
+# The pages from m to 2 m - 1, for a power m of 2, are a level. The hash asks for one of
+# the numbers below 2 m. When this is a page of the level, the function is there; when it
+# is below m, a lower level says the page; and when there is no such page yet, the hash
+# asks again. So a page more takes the functions that ask for it before they find another
+# one.
 
 def Hash.ask(x: U32, +m: U32, i: U32) -> U32:
   U32.and(Hash.mix(U32.add(x, U32.add(U32.mul(m, 2654435769), U32.mul(i, 2246822519)))), U32.sub(U32.shl(m), 1))
 
-def Page.find.if(lower: Bool, there: Bool, q: U32, down: Unit -> U32, again: Unit -> U32) -> U32:
+def Page.ask.if(lower: Bool, there: Bool, q: U32, again: Unit -> Maybe<&2, U32>) -> Maybe<&2, U32>:
   match lower there:
     case True{} _:
-      down(Unit{})
+      None{}
     case False{} True{}:
-      q
+      Some{q}
     case False{} False{}:
       again(Unit{})
 
-def Page.zero(last: Bool, more: Unit -> U32) -> U32:
-  match last:
-    case True{}:
-      0
-    case False{}:
-      more(Unit{})
-
-# the page for the hash x among b ones; i: how often it was asked at the level m
-def Page.find(n: Nat, +x: U32, +m: U32, +i: U32, +b: U32) -> U32:
+# the page of the level m that the hash x finds among b pages; None{}: a lower level says
+# it. It asked i times before, and may ask n times
+def Page.ask(n: Nat, +x: U32, +m: U32, +i: U32, +b: U32) -> Maybe<&2, U32>:
   match n:
     case 0n:
-      0
-    case 1n++p:
+      None{}
+    case 1n+p:
       +q = Hash.ask(x, m, i)
-      Page.find.if(U32.is_lt(q, m), U32.is_lt(q, b), q, u => Page.zero(U32.is_eq(m, 1), v => Page.find(p, x, U32.shr(m), 0, b)), u => Page.find(p, x, m, U32.inc(i), b))
+      Page.ask.if(U32.is_lt(q, m), U32.is_lt(q, b), q, u => Page.ask(p, x, m, U32.inc(i), b))
 
-def Hash.page(x: U32, f: Form) -> U32:
-  match f:
-    case Form{_, b, +m, _}:
-      Page.zero(U32.is_zero(m), u => Page.find(256n, x, m, 0, b))
+def Page.or(q: Maybe<&2, U32>, lower: Unit -> U32) -> U32:
+  match q:
+    case Some{q0}:
+      q0
+    case None{}:
+      lower(Unit{})
+
+def Page.level(none: Bool, ask: Unit -> Maybe<&2, U32>) -> Maybe<&2, U32>:
+  match none:
+    case True{}:
+      None{}
+    case False{}:
+      ask(Unit{})
+
+# the page for the hash x among those below b and 2^d
+def Page.find(d: Nat, +x: U32, +b: U32) -> U32:
+  match d:
+    case 0n:
+      0
+    case 1n++e:
+      Page.or(Page.level(U32.is_le(b, U32.shln(1, e)), u => Page.ask(64n, x, U32.shln(1, e), 0, b)), u => Page.find(e, x, b))
+
+def Hash.page(x: U32, b: U32) -> U32:
+  Page.find(21n, x, b)
 
 # no page: larger than all of them
 def Page.never() -> U32:
   4294967295
 
-def Page.next.if(stop: Bool, found: Bool, last: Bool, best: U32, up: Unit -> U32, again: Unit -> U32) -> U32:
-  match stop found last:
-    case False{} _ _:
+def Page.skip.if(stop: Bool, s: U32, again: Unit -> U32) -> U32:
+  match stop:
+    case True{}:
+      s
+    case False{}:
       again(Unit{})
-    case True{} True{} _:
-      best
-    case True{} False{} True{}:
-      Page.never()
-    case True{} False{} False{}:
-      up(Unit{})
 
-# the first page from b on that takes a function with the hash x away from the pages
-# before it. best: the smallest one so far
-def Page.next(n: Nat, +x: U32, +m: U32, +i: U32, +b: U32, +best: U32) -> U32:
+# the first one of s and of the pages of the level m that the hash x asks for before it
+# finds one below b
+def Page.skip(n: Nat, +x: U32, +m: U32, +i: U32, +b: U32, +s: U32) -> U32:
   match n:
     case 0n:
-      best
-    case 1n++p:
+      s
+    case 1n+p:
       +q = Hash.ask(x, m, i)
-      Page.next.if(Bool.or(U32.is_lt(q, m), U32.is_lt(q, b)), Bool.not(U32.is_eq(best, Page.never())), U32.is_ge(m, 16777216), best,
-        u => Page.next(p, x, U32.shl(m), 0, b, Page.never()), u => Page.next(p, x, m, U32.inc(i), b, U32.min(best, q)))
+      Page.skip.if(Bool.or(U32.is_lt(q, m), U32.is_lt(q, b)), s, u => Page.skip(p, x, m, U32.inc(i), b, U32.min(s, q)))
 
-def Hash.next(x: U32, f: Form) -> U32:
-  match f:
-    case Form{_, b, m, _}:
-      Page.next(256n, x, U32.max(m, 1), 0, b, Page.never())
+def Page.up(full: Bool, s: Unit -> U32) -> U32:
+  match full:
+    case True{}:
+      Page.never()
+    case False{}:
+      s(Unit{})
 
-def Func.x(f: Func) -> U32:
-  match f:
-    case Func{x, _, _, _, _, _, _}:
-      x
+def Page.first(none: Bool, s: U32, up: Unit -> U32) -> U32:
+  match none:
+    case True{}:
+      up(Unit{})
+    case False{}:
+      s
+
+# the first page from b on, in the n levels from 2^e on, that takes a function with the
+# hash x away from the pages below b
+def Page.next(n: Nat, +x: U32, +e: Nat, +b: U32) -> U32:
+  match n:
+    case 0n:
+      Page.never()
+    case 1n+p:
+      +s = Page.up(U32.is_le(U32.shln(2, e), b), u => Page.skip(64n, x, U32.shln(1, e), 0, b, Page.never()))
+      Page.first(U32.is_eq(s, Page.never()), s, u => Page.next(p, x, 1n+e, b))
+
+def Hash.next(x: U32, b: U32) -> U32:
+  Page.next(21n, x, 0n, b)
 
 # Places in a page
 # ----------------
@@ -387,13 +437,14 @@ def Cells.lo(lo: Maybe<&2, Cells>, old: Cells, hi: Cells, other: Unit -> Maybe<&
     case None{}:
       Cells.hi(old, other(Unit{}))
 
-def Cells.go(first: Bool, +lo: Cells, +hi: Cells, put: Cells -> Maybe<&2, Cells>, next: Unit -> Maybe<&2, Cells>, last: Unit -> Maybe<&2, Cells>) -> Maybe<&2, Cells>:
+def Cells.go(first: Bool, +lo: Cells, +hi: Cells, put: Unit -> Maybe<&2, Cells>, next: Unit -> Maybe<&2, Cells>, last: Unit -> Maybe<&2, Cells>) -> Maybe<&2, Cells>:
   match first:
     case True{}:
-      Cells.lo(put(lo), lo, hi, next)
+      Cells.lo(put(Unit{}), lo, hi, next)
     case False{}:
       Cells.hi(lo, last(Unit{}))
 
+# whether the bit p of c is 0
 def Bit.is_low(c: U32, p: Nat) -> Bool:
   U32.is_zero(U32.and(U32.shrn(c, p), 1))
 
@@ -404,26 +455,37 @@ def Cells.put(n: Nat, t: Cells, +c: U32, +f: Func) -> Maybe<&2, Cells>:
     case 0n Cells.free{}:
       Some{Cells.fn{f}}
     case 1n++p Cells.free{}:
-      Cells.go(Bit.is_low(c, p), Cells.free{}, Cells.free{}, a => Cells.put(p, a, c, f), u => Cells.put(p, Cells.free{}, 0, f), u => Cells.put(p, Cells.free{}, c, f))
+      Cells.go(Bit.is_low(c, p), Cells.free{}, Cells.free{}, u => Cells.put(p, Cells.free{}, c, f), u => Cells.put(p, Cells.free{}, 0, f), u => Cells.put(p, Cells.free{}, c, f))
     case 1n++p Cells.node{False{}, +lo, +hi}:
-      Cells.go(Bit.is_low(c, p), lo, hi, a => Cells.put(p, a, c, f), u => Cells.put(p, hi, 0, f), u => Cells.put(p, hi, c, f))
+      Cells.go(Bit.is_low(c, p), lo, hi, u => Cells.put(p, lo, c, f), u => Cells.put(p, hi, 0, f), u => Cells.put(p, hi, c, f))
     case _ _:
       None{}
 
-def Cells.or(c: Maybe<&2, Cells>, d: Unit -> Maybe<&2, Cells>) -> Maybe<&2, Cells>:
-  match c:
-    case Some{t}:
-      Some{t}
-    case None{}:
-      d(Unit{})
+# what is at a number
+type Slot is Data:
+  # a function that does nothing
+  Slot.free{}
+  Slot.fn{f: Func}
+
+# the 2^n places of t, then r
+def Cells.slots(n: Nat, t: Cells, r: List<&2, Slot>) -> List<&2, Slot>:
+  match n t:
+    case 0n Cells.fn{f}:
+      Con{Slot.fn{f}, r}
+    case 0n _:
+      Con{Slot.free{}, r}
+    case 1n++p Cells.node{_, lo, hi}:
+      Cells.slots(p, lo, Cells.slots(p, hi, r))
+    case 1n++p _:
+      Cells.slots(p, Cells.free{}, Cells.slots(p, Cells.free{}, r))
 
 # Pages
 # -----
 
-# fs: its functions in their order; cs: where they are; os: those that found no place,
-# the last one first
+# fs: its functions in their order; ss: its numbers; os: the functions that found no
+# place, the last one first
 type Page is Data:
-  Page{fs: List<&2, Func>, cs: Cells, os: List<&2, Func>}
+  Page{fs: List<&2, Func>, ss: List<&2, Slot>, os: List<&2, Func>}
 
 def Page.put(c: Maybe<&2, Cells>, cs: Cells, os: List<&2, Func>, f: Func, next: Cells -> List<&2, Func> -> Page) -> Page:
   match c:
@@ -432,92 +494,131 @@ def Page.put(c: Maybe<&2, Cells>, cs: Cells, os: List<&2, Func>, f: Func, next: 
     case None{}:
       next(cs, Con{f, os})
 
-def Page.lay(gs: List<&2, Func>, +w: Nat, +fs: List<&2, Func>, +cs: Cells, os: List<&2, Func>) -> Page:
+def Cells.or(c: Maybe<&2, Cells>, d: Unit -> Maybe<&2, Cells>) -> Maybe<&2, Cells>:
+  match c:
+    case Some{t}:
+      Some{t}
+    case None{}:
+      d(Unit{})
+
+# the page of the functions fs, when those before gs are in cs and os
+def Page.lay(gs: List<&2, Func>, +w: Nat, fs: List<&2, Func>, +cs: Cells, os: List<&2, Func>) -> Page:
   match gs:
     case Nil{}:
-      Page{fs, cs, os}
+      Page{fs, Cells.slots(w, cs, Nil{}), os}
     case Con{+g, rest}:
       Page.put(Cells.or(Cells.put(w, cs, Func.x(g), g), u => Cells.put(w, cs, 0, g)), cs, os, g, t => ps => Page.lay(rest, w, fs, t, ps))
 
-# the page of the functions fs, which has 2^w places
+# the page of the functions fs, which has 2^w numbers
 def Page.of(+fs: List<&2, Func>, w: Nat) -> Page:
   Page.lay(fs, w, fs, Cells.free{}, Nil{})
+
+def Page.funcs(p: Page) -> List<&2, Func>:
+  match p:
+    case Page{fs, _, _}:
+      fs
+
+def Page.slots(p: Page) -> List<&2, Slot>:
+  match p:
+    case Page{_, ss, _}:
+      ss
+
+def Page.over(p: Page) -> List<&2, Func>:
+  match p:
+    case Page{_, _, os}:
+      os
 
 # Sums
 # ----
 
-# of some functions and fillers: how many bytes they are, how many bytes their types
-# and their names are, the largest type, the first page that takes one of them away, and
-# how many found no place in their page
+# of the functions at some numbers: how many bytes they are, how many bytes their types,
+# the numbers and their names are, and the largest type. For pages also the first page that
+# takes one of their functions away, and how many found no place
 type Sum is Data:
-  Sum{size: Nat, types: Nat, names: Nat, top: U32, next: U32, over: Nat}
+  Sum{size: Nat, types: Nat, entries: Nat, names: Nat, top: U32, next: U32, over: Nat}
 
 def Sum.zero() -> Sum:
-  Sum{0n, 0n, 0n, 0, 4294967295, 0n}
+  Sum{0n, 0n, 0n, 0n, 0, Page.never(), 0n}
 
 def Sum.add(a: Sum, b: Sum) -> Sum:
   match a b:
-    case Sum{z, t, m, p, x, o} Sum{y, u, n, q, v, w}:
-      Sum{Nat.add(z, y), Nat.add(t, u), Nat.add(m, n), U32.max(p, q), U32.min(x, v), Nat.add(o, w)}
+    case Sum{z, t, e, m, p, x, o} Sum{y, u, f, n, q, v, w}:
+      Sum{Nat.add(z, y), Nat.add(t, u), Nat.add(e, f), Nat.add(m, n), U32.max(p, q), U32.min(x, v), Nat.add(o, w)}
 
-# n fillers
-def Sum.fillers(+n: Nat) -> Sum:
-  Sum{Nat.add(Nat.add(n, n), Nat.add(n, n)), n, 0n, 0, 4294967295, 0n}
+# how many bytes the functions ss are, each one with its size; a free number has 4
+def Slots.size(ss: List<&2, Slot>) -> Nat:
+  match ss:
+    case Nil{}:
+      0n
+    case Con{Slot.fn{Func{_, _, _, _, _, _, w, _}}, rest}:
+      Nat.add(w, Slots.size(rest))
+    case Con{Slot.free{}, rest}:
+      Nat.add(4n, Slots.size(rest))
 
-def Body.type(b: Ob.Body) -> U32:
-  match b:
-    case Ob.Body{t, _, _}:
-      t
+def Slots.types.size(ss: List<&2, Slot>) -> Nat:
+  match ss:
+    case Nil{}:
+      0n
+    case Con{Slot.fn{f}, rest}:
+      Nat.add(Uleb.room(Func.type(f)), Slots.types.size(rest))
+    case Con{Slot.free{}, rest}:
+      1n+Slots.types.size(rest)
 
-# the function f, whose number is i
-def Func.sum(f: Func, i: U32) -> Sum:
-  match f:
-    case Func{_, _, _, _, z, w, b}:
-      +t = Body.type(b)
-      Sum{w, Uleb.room(t), Nat.add(Uleb.room(i), z), t, 4294967295, 0n}
+# i: the first number
+def Slots.entries.size(ss: List<&2, Slot>, +i: U32) -> Nat:
+  match ss:
+    case Nil{}:
+      0n
+    case Con{_, rest}:
+      Nat.add(Uleb.room(i), Slots.entries.size(rest, U32.inc(i)))
 
-# the w places of t, the first of which has the number i
-def Cells.sum(t: Cells, +w: U32, +i: U32) -> Sum:
-  match t:
-    case Cells.free{}:
-      Sum.fillers(U32.to_nat(w))
-    case Cells.fn{f}:
-      Func.sum(f, i)
-    case Cells.node{_, lo, hi}:
-      +v = U32.shr(w)
-      Sum.add(Cells.sum(lo, v, i), Cells.sum(hi, v, U32.add(i, v)))
+def Slots.names.size(ss: List<&2, Slot>, +i: U32) -> Nat:
+  match ss:
+    case Nil{}:
+      0n
+    case Con{Slot.fn{Func{_, _, _, _, _, m, _, _}}, rest}:
+      Nat.add(Nat.add(Uleb.room(i), Sized.room(m)), Slots.names.size(rest, U32.inc(i)))
+    case Con{Slot.free{}, rest}:
+      Slots.names.size(rest, U32.inc(i))
 
-def Funcs.next(fs: List<&2, Func>, +f: Form, +r: U32) -> U32:
+def Slots.top(ss: List<&2, Slot>) -> U32:
+  match ss:
+    case Nil{}:
+      0
+    case Con{Slot.fn{f}, rest}:
+      U32.max(Func.type(f), Slots.top(rest))
+    case Con{Slot.free{}, rest}:
+      Slots.top(rest)
+
+def Slots.sum(+ss: List<&2, Slot>, +i: U32) -> Sum:
+  Sum{Slots.size(ss), Slots.types.size(ss), Slots.entries.size(ss, i), Slots.names.size(ss, i), Slots.top(ss), Page.never(), 0n}
+
+# the first page from b on that takes one of fs away
+def Funcs.next(fs: List<&2, Func>, +b: U32) -> U32:
   match fs:
     case Nil{}:
-      r
-    case Con{g, rest}:
-      Funcs.next(rest, f, U32.min(r, Hash.next(Func.x(g), f)))
+      Page.never()
+    case Con{f, rest}:
+      U32.min(Hash.next(Func.x(f), b), Funcs.next(rest, b))
 
-def Sum.with(s: Sum, next: U32, over: Nat) -> Sum:
-  match s:
-    case Sum{z, t, m, p, _, _}:
-      Sum{z, t, m, p, next, over}
-
-def Form.width(f: Form) -> U32:
-  match f:
-    case Form{w, _, _, _}:
-      U32.shln(1, w)
-
-# the page p, whose first number is i
-def Page.sum(p: Page, i: U32, +f: Form) -> Sum:
+# the page a, whose first number is i
+def Page.sum(p: Page, a: U32, +i: U32) -> Sum:
   match p:
-    case Page{fs, cs, os}:
-      Sum.with(Cells.sum(cs, Form.width(f), i), Funcs.next(fs, f, Page.never()), List.length(&2, Func, os))
+    case Page{fs, +ss, os}:
+      Sum{Slots.size(ss), Slots.types.size(ss), Slots.entries.size(ss, i), Slots.names.size(ss, i), Slots.top(ss), Funcs.next(fs, U32.inc(a)), List.length(&2, Func, os)}
 
 # All pages
 # ---------
 
-# a tree by the bits of the page, the highest one first
+# a tree by the bits of the page, the highest one first. All pages of the form are there
 type Pages is Data:
   Pages.none{}
   Pages.page{s: Sum, p: Page}
   Pages.node{s: Sum, lo: Pages, hi: Pages}
+
+# how deep it is
+def Pages.depth() -> Nat:
+  21n
 
 def Pages.sum(t: Pages) -> Sum:
   match t:
@@ -528,8 +629,12 @@ def Pages.sum(t: Pages) -> Sum:
     case Pages.node{s, _, _}:
       s
 
-def Pages.pair(+lo: Pages, +hi: Pages) -> Pages:
-  Pages.node{Sum.add(Pages.sum(lo), Pages.sum(hi)), lo, hi}
+def Pages.pair(lo: Pages, hi: Pages) -> Pages:
+  match lo hi:
+    case Pages.none{} Pages.none{}:
+      Pages.none{}
+    case +l +h:
+      Pages.node{Sum.add(Pages.sum(l), Pages.sum(h)), l, h}
 
 def Pages.lo(t: Pages) -> Pages:
   match t:
@@ -545,49 +650,17 @@ def Pages.hi(t: Pages) -> Pages:
     case _:
       Pages.none{}
 
-# t, as the first pages of a tree that is k deeper; and back
-def Pages.raise(k: Nat, t: Pages) -> Pages:
-  match k:
-    case 0n:
-      t
-    case 1n+j:
-      Pages.raise(j, Pages.pair(t, Pages.none{}))
-
-def Pages.lower(k: Nat, t: Pages) -> Pages:
-  match k:
-    case 0n:
-      t
-    case 1n+j:
-      Pages.lower(j, Pages.lo(t))
-
-def Page.empty() -> Page:
-  Page{Nil{}, Cells.free{}, Nil{}}
-
-def Pages.fit.page(t: Pages, +w: U32) -> Pages:
+# the functions of the page at t
+def Pages.funcs(t: Pages) -> List<&2, Func>:
   match t:
-    case Pages.none{}:
-      Pages.page{Sum.fillers(U32.to_nat(w)), Page.empty()}
-    case t0:
-      t0
+    case Pages.page{_, p}:
+      Page.funcs(p)
+    case _:
+      Nil{}
 
-def Pages.fit.if(none: Bool, same: Bool, t: Pages, other: Pages -> Pages) -> Pages:
-  match none same:
-    case True{} _:
-      Pages.none{}
-    case False{} True{}:
-      t
-    case False{} False{}:
-      other(t)
-
-# the 2^d pages of t from the page a on, but with those below b, and no others; new ones
-# have no functions. old: those below it are there; w: how many places a page has
-def Pages.fit(d: Nat, t: Pages, +a: U32, +old: U32, +b: U32, +w: U32) -> Pages:
-  match d:
-    case 0n:
-      Pages.fit.if(U32.is_ge(a, b), False{}, t, u => Pages.fit.page(u, w))
-    case 1n++e:
-      Pages.fit.if(U32.is_ge(a, b), U32.is_le(U32.add(a, U32.shln(2, e)), U32.min(old, b)), t,
-        +u => Pages.pair(Pages.fit(e, Pages.lo(u), a, old, b, w), Pages.fit(e, Pages.hi(u), U32.add(a, U32.shln(1, e)), old, b, w)))
+# how many pages a tree of the depth e has
+def Pages.half(e: Nat) -> Nat:
+  U32.to_nat(U32.shln(1, e))
 
 # Changes
 # -------
@@ -597,7 +670,7 @@ type Change is Data:
   Change.set{f: Func}
   Change.cut{f: Func}
 
-# the changes of the pages, in a tree of the same form
+# the changes of the pages, in a tree of the same form; those of a page, the last one first
 type Changes is Data:
   Changes.none{}
   Changes.page{cs: List<&2, Change>}
@@ -624,348 +697,251 @@ def Changes.list(t: Changes) -> List<&2, Change>:
     case _:
       Nil{}
 
-def Changes.go(low: Bool, +t: Changes, lo: Changes -> Changes, hi: Changes -> Changes) -> Changes:
+def Changes.go(low: Bool, +t: Changes, go: Changes -> Changes) -> Changes:
   match low:
     case True{}:
-      Changes.node{lo(Changes.lo(t)), Changes.hi(t)}
+      Changes.node{go(Changes.lo(t)), Changes.hi(t)}
     case False{}:
-      Changes.node{Changes.lo(t), hi(Changes.hi(t))}
+      Changes.node{Changes.lo(t), go(Changes.hi(t))}
 
-# t with the change c of the page p before the others of this page
-def Changes.add(d: Nat, +t: Changes, +p: U32, +c: Change) -> Changes:
+# t with the change c of the page p after the others
+def Changes.add(d: Nat, t: Changes, +p: U32, +c: Change) -> Changes:
   match d:
     case 0n:
       Changes.page{Con{c, Changes.list(t)}}
     case 1n++e:
-      Changes.go(Bit.is_low(p, e), t, a => Changes.add(e, a, p, c), a => Changes.add(e, a, p, c))
+      Changes.go(Bit.is_low(p, e), t, a => Changes.add(e, a, p, c))
 
-# the functions fs come into their pages, or go out of them
-def Changes.sets(fs: List<&2, Func>, +d: Nat, +f: Form, t: Changes) -> Changes:
+# after t, the functions fs come into their pages, or go out of them, among b pages
+def Changes.sets(fs: List<&2, Func>, +b: U32, t: Changes) -> Changes:
   match fs:
     case Nil{}:
       t
-    case Con{+g, rest}:
-      Changes.sets(rest, d, f, Changes.add(d, t, Hash.page(Func.x(g), f), Change.set{g}))
+    case Con{+f, rest}:
+      Changes.sets(rest, b, Changes.add(Pages.depth(), t, Hash.page(Func.x(f), b), Change.set{f}))
 
-def Changes.cuts(fs: List<&2, Func>, +d: Nat, +f: Form, t: Changes) -> Changes:
+def Changes.cuts(fs: List<&2, Func>, +b: U32, t: Changes) -> Changes:
   match fs:
     case Nil{}:
       t
-    case Con{+g, rest}:
-      Changes.cuts(rest, d, f, Changes.add(d, t, Hash.page(Func.x(g), f), Change.cut{g}))
+    case Con{+f, rest}:
+      Changes.cuts(rest, b, Changes.add(Pages.depth(), t, Hash.page(Func.x(f), b), Change.cut{f}))
 
+def Range.if(same: Bool, cs: Changes, go: Changes -> Changes) -> Changes:
+  match same:
+    case True{}:
+      cs
+    case False{}:
+      go(cs)
+
+# whether a tree of the depth d with o of its first pages is one with n of them
+def Range.same(+o: Nat, +n: Nat, +z: Nat) -> Bool:
+  Nat.is_eq(Nat.min(o, z), Nat.min(n, z))
+
+# cs, with an empty list of changes for the pages that come when there were o of them and
+# are now n, or that go
+def Changes.range(d: Nat, +o: Nat, +n: Nat, cs: Changes) -> Changes:
+  match d:
+    case 0n:
+      Range.if(Range.same(o, n, 1n), cs, t => Changes.page{Changes.list(t)})
+    case 1n++e:
+      +z = Pages.half(e)
+      Range.if(Range.same(o, n, Nat.add(z, z)), cs, +t => Changes.node{Changes.range(e, o, n, Changes.lo(t)), Changes.range(e, Nat.sub(o, z), Nat.sub(n, z), Changes.hi(t))})
+
+# fs after the changes cs
 def Funcs.edit(cs: List<&2, Change>, fs: List<&2, Func>) -> List<&2, Func>:
   match cs:
     case Nil{}:
       fs
     case Con{Change.set{f}, rest}:
-      Funcs.edit(rest, Funcs.set(fs, f))
+      Sorted.set(~Func, ~Func.cmp, Funcs.edit(rest, fs), f)
     case Con{Change.cut{f}, rest}:
-      Funcs.edit(rest, Funcs.cut(fs, f))
+      Sorted.cut(~Func, ~Func.cmp, Funcs.edit(rest, fs), f)
 
-def Page.funcs(p: Page) -> List<&2, Func>:
-  match p:
-    case Page{fs, _, _}:
-      fs
+# where the numbers are: the pages of 2^w numbers come after the first r ones
+type Layout is Data:
+  Layout{r: U32, w: Nat}
 
-def Form.places(f: Form) -> Nat:
-  match f:
-    case Form{w, _, _, _}:
+# the first number of the page a
+def Layout.at(y: Layout, a: U32) -> U32:
+  match y:
+    case Layout{r, w}:
+      U32.add(r, U32.shln(a, w))
+
+def Layout.places(y: Layout) -> Nat:
+  match y:
+    case Layout{_, w}:
       w
 
-def Form.count(f: Form) -> U32:
-  match f:
-    case Form{_, b, _, _}:
-      b
+def Pages.made(+p: Page, +a: U32, y: Layout) -> Pages:
+  Pages.page{Page.sum(p, a, Layout.at(y, a)), p}
 
-def Form.depth(f: Form) -> Nat:
-  match f:
-    case Form{_, _, _, d}:
-      d
+def Pages.leaf(n: Nat, fs: List<&2, Func>, a: U32, +y: Layout) -> Pages:
+  match n:
+    case 0n:
+      Pages.none{}
+    case 1n+_:
+      Pages.made(Page.of(fs, Layout.places(y)), a, y)
 
-def Page.made(+p: Page, i: U32, f: Form) -> Pages:
-  Pages.page{Page.sum(p, i, f), p}
-
-# the 2^d pages of t after the changes cs; a: the first one; r: the first number of all
-# pages
-def Pages.change(d: Nat, t: Pages, cs: Changes, +a: U32, +r: U32, +f: Form) -> Pages:
+# the first n pages of the tree t, whose depth is d, after the changes cs. a: the first one
+def Pages.change(d: Nat, t: Pages, cs: Changes, +n: Nat, +a: U32, +y: Layout) -> Pages:
   match d t cs:
-    case 0n Pages.page{_, p} Changes.page{xs}:
-      Page.made(Page.of(Funcs.edit(xs, Page.funcs(p)), Form.places(f)), U32.add(r, U32.shln(a, Form.places(f))), f)
-    case 1n++e Pages.node{_, lo, hi} Changes.node{cl, ch}:
-      Pages.pair(Pages.change(e, lo, cl, a, r, f), Pages.change(e, hi, ch, U32.add(a, U32.shln(1, e)), r, f))
-    case _ t0 _:
+    case _ t0 Changes.none{}:
       t0
+    case 0n t0 +c0:
+      Pages.leaf(n, Funcs.edit(Changes.list(c0), Pages.funcs(t0)), a, y)
+    case 1n++e +t0 +c0:
+      Pages.pair(Pages.change(e, Pages.lo(t0), Changes.lo(c0), n, a, y), Pages.change(e, Pages.hi(t0), Changes.hi(c0), Nat.sub(n, Pages.half(e)), U32.add(a, U32.shln(1, e)), y))
 
-# the functions that the pages before b take away from t, then r
-def Funcs.leaving.if(leaves: Bool, g: Func, r: List<&2, Func>) -> List<&2, Func>:
-  match leaves:
-    case True{}:
-      Con{g, r}
-    case False{}:
-      r
-
-def Funcs.leaving(fs: List<&2, Func>, +f: Form, +b: U32, r: List<&2, Func>) -> List<&2, Func>:
-  match fs:
-    case Nil{}:
-      r
-    case Con{+g, rest}:
-      Funcs.leaving(rest, f, b, Funcs.leaving.if(U32.is_lt(Hash.next(Func.x(g), f), b), g, r))
-
-def Pages.next(t: Pages) -> U32:
-  match t:
-    case Pages.none{}:
-      Page.never()
-    case Pages.page{Sum{_, _, _, _, x, _}, _}:
-      x
-    case Pages.node{Sum{_, _, _, _, x, _}, _, _}:
-      x
-
-def Pages.leaving.if(some: Bool, r: List<&2, Func>, more: List<&2, Func> -> List<&2, Func>) -> List<&2, Func>:
+def Leaving.if(some: Bool, r: List<&2, Func>, more: List<&2, Func> -> List<&2, Func>) -> List<&2, Func>:
   match some:
     case True{}:
       more(r)
     case False{}:
       r
 
-def Pages.leaving(t: Pages, +f: Form, +b: U32, r: List<&2, Func>) -> List<&2, Func>:
-  match t:
-    case Pages.none{}:
+# those of the functions fs of the page before n that leave it when there are b pages,
+# then r
+def Funcs.leaving(fs: List<&2, Func>, +n: U32, +b: U32, r: List<&2, Func>) -> List<&2, Func>:
+  match fs:
+    case Nil{}:
       r
-    case Pages.page{Sum{_, _, _, _, x, _}, p}:
-      Pages.leaving.if(U32.is_lt(x, b), r, q => Funcs.leaving(Page.funcs(p), f, b, q))
-    case Pages.node{Sum{_, _, _, _, x, _}, +lo, +hi}:
-      Pages.leaving.if(U32.is_lt(x, b), r, q => Pages.leaving(lo, f, b, Pages.leaving(hi, f, b, q)))
+    case Con{+f, rest}:
+      Leaving.if(U32.is_lt(Hash.next(Func.x(f), n), b), Funcs.leaving(rest, n, b, r), q => Con{f, q})
 
-# the functions of the 2^d pages of t from the page a on that are in the page b or after
-# it, then r
-def Pages.beyond(d: Nat, t: Pages, +a: U32, +b: U32, r: List<&2, Func>) -> List<&2, Func>:
+def Sum.next(s: Sum) -> U32:
+  match s:
+    case Sum{_, _, _, _, _, x, _}:
+      x
+
+def Sum.over(s: Sum) -> Nat:
+  match s:
+    case Sum{_, _, _, _, _, _, o}:
+      o
+
+# those of the tree t, whose depth is d and whose first page is a, then r
+def Pages.leaving(d: Nat, t: Pages, +a: U32, +b: U32, r: List<&2, Func>) -> List<&2, Func>:
   match d t:
-    case 0n Pages.page{_, p}:
-      Pages.leaving.if(U32.is_ge(a, b), r, q => List.append(&2, Func, Page.funcs(p), q))
-    case 1n++e Pages.node{_, +lo, +hi}:
-      Pages.leaving.if(U32.is_lt(b, U32.add(a, U32.shln(2, e))), r, q => Pages.beyond(e, lo, a, b, Pages.beyond(e, hi, U32.add(a, U32.shln(1, e)), b, q)))
+    case _ Pages.page{s, +p}:
+      Leaving.if(U32.is_lt(Sum.next(s), b), r, q => Funcs.leaving(Page.funcs(p), U32.inc(a), b, q))
+    case 1n++e Pages.node{s, +lo, +hi}:
+      Leaving.if(U32.is_lt(Sum.next(s), b), r, q => Pages.leaving(e, lo, a, b, Pages.leaving(e, hi, U32.add(a, U32.shln(1, e)), b, q)))
     case _ _:
       r
 
-# What moves
-# ----------
-
-# the function f got the number i
-type Put is Data:
-  Put{f: Func, i: U32}
-
-# the 16 numbers from 16 j on are cs now
-type Block is Data:
-  Block{j: U32, cs: Cells}
-
-# c: how many places are not the same. ps: the functions with a new number; fs: the
-# numbers that are free now; bs: the blocks with another function or type; over: whether
-# a page has or had functions without a place
-type Diff is Data:
-  Diff{c: Nat, ps: List<&2, Put>, fs: List<&2, U32>, bs: List<&2, Block>, over: Bool}
-
-def Diff.none() -> Diff:
-  Diff{0n, Nil{}, Nil{}, Nil{}, False{}}
-
-def Diff.count(d: Diff) -> Nat:
-  match d:
-    case Diff{c, _, _, _, _}:
-      c
-
-def Diff.put(f: Func, i: U32, d: Diff) -> Diff:
-  match d:
-    case Diff{c, ps, fs, bs, o}:
-      Diff{1n+c, Con{Put{f, i}, ps}, fs, bs, o}
-
-def Diff.free(i: U32, d: Diff) -> Diff:
-  match d:
-    case Diff{c, ps, fs, bs, o}:
-      Diff{1n+c, ps, Con{i, fs}, bs, o}
-
-def Diff.type(same: Bool, d: Diff) -> Diff:
-  match same d:
-    case True{} d0:
-      d0
-    case False{} Diff{c, ps, fs, bs, o}:
-      Diff{1n+c, ps, fs, bs, o}
-
-def Diff.block(same: Bool, i: U32, cs: Cells, d: Diff) -> Diff:
-  match same d:
-    case True{} d0:
-      d0
-    case False{} Diff{c, ps, fs, bs, o}:
-      Diff{c, ps, fs, Con{Block{U32.shrn(i, 4n), cs}, bs}, o}
-
-def Diff.over(more: Bool, d: Diff) -> Diff:
-  match d:
-    case Diff{c, ps, fs, bs, o}:
-      Diff{c, ps, fs, bs, Bool.or(more, o)}
-
-def Func.type(f: Func) -> U32:
-  match f:
-    case Func{_, _, _, _, _, _, b}:
-      Body.type(b)
-
-def Cells.diff.fn(c: Cmp, f: Func, +g: Func, i: U32, d: Diff) -> Diff:
-  match c:
-    case EQ{}:
-      Diff.type(U32.is_eq(Func.type(f), Func.type(g)), d)
-    case _:
-      Diff.put(g, i, d)
-
-# new: there was no such number before
-def Cells.diff.one(new: Bool, t: Cells, u: Cells, i: U32, d: Diff) -> Diff:
-  match new t u:
-    case False{} Cells.fn{+f} Cells.fn{+g}:
-      Cells.diff.fn(Func.cmp(f, g), f, g, i, d)
-    case _ _ Cells.fn{g}:
-      Diff.put(g, i, d)
-    case False{} Cells.fn{_} _:
-      Diff.free(i, d)
-    case True{} _ _:
-      Diff.free(i, d)
-    case False{} _ _:
-      d
-
-def Cells.half.lo(t: Cells) -> Cells:
-  match t:
-    case Cells.node{_, lo, _}:
-      lo
-    case _:
-      Cells.free{}
-
-def Cells.half.hi(t: Cells) -> Cells:
-  match t:
-    case Cells.node{_, _, hi}:
-      hi
-    case _:
-      Cells.free{}
-
-def Diff.blocked(+e: Diff, c: Nat, i: U32, cs: Cells) -> Diff:
-  Diff.block(Nat.is_eq(Diff.count(e), c), i, cs, e)
-
-def Cells.diff.at(block: Bool, +i: U32, u: Cells, +d: Diff, go: Diff -> Diff) -> Diff:
-  match block:
-    case True{}:
-      Diff.blocked(go(d), Diff.count(d), i, u)
-    case False{}:
-      go(d)
-
-# d with what is not the same in the 2^n places t and u, the first of which has the
-# number i
-def Cells.diff(n: Nat, +new: Bool, +t: Cells, +u: Cells, +i: U32, d: Diff) -> Diff:
-  match n:
-    case 0n:
-      Cells.diff.one(new, t, u, i, d)
-    case 1n++p:
-      Cells.diff.at(Nat.is_eq(p, 3n), i, u, d,
-        e => Cells.diff(p, new, Cells.half.lo(t), Cells.half.lo(u), i, Cells.diff(p, new, Cells.half.hi(t), Cells.half.hi(u), U32.add(i, U32.shln(1, p)), e)))
-
-def Page.has_over(p: Page) -> Bool:
-  match p:
-    case Page{_, _, Con{_, _}}:
-      True{}
-    case Page{_, _, Nil{}}:
-      False{}
-
-def Page.cells(p: Page) -> Cells:
-  match p:
-    case Page{_, cs, _}:
-      cs
-
-def Page.diff(t: Pages, +q: Page, w: Nat, i: U32, d: Diff) -> Diff:
-  match t:
-    case Pages.page{_, +p}:
-      Diff.over(Bool.or(Page.has_over(p), Page.has_over(q)), Cells.diff(w, False{}, Page.cells(p), Page.cells(q), i, d))
-    case _:
-      Diff.over(Page.has_over(q), Cells.diff(w, True{}, Cells.free{}, Page.cells(q), i, d))
-
-def Changes.is_none(c: Changes) -> Bool:
-  match c:
-    case Changes.none{}:
-      True{}
-    case _:
-      False{}
-
-def Pages.diff.if(same: Bool, d: Diff, more: Diff -> Diff) -> Diff:
-  match same:
-    case True{}:
-      d
-    case False{}:
-      more(d)
-
-# d with what is not the same in the 2^n pages t and u, the first of which is a. cs:
-# the changes that made u; old: how many pages there were; r: the first number
-def Pages.diff(n: Nat, t: Pages, +u: Pages, cs: Changes, +a: U32, +old: U32, +r: U32, +w: Nat, d: Diff) -> Diff:
-  match n t u cs:
-    case _ _ Pages.none{} _:
-      d
-    case 0n +t0 Pages.page{_, +q} c0:
-      Pages.diff.if(Bool.and(Changes.is_none(c0), U32.is_lt(a, old)), d, e => Page.diff(t0, q, w, U32.add(r, U32.shln(a, w)), e))
-    case 1n++p +t0 Pages.node{_, +lo, +hi} +c0:
-      Pages.diff.if(Bool.and(Changes.is_none(c0), U32.is_le(U32.add(a, U32.shln(2, p)), old)), d,
-        e => Pages.diff(p, Pages.lo(t0), lo, Changes.lo(c0), a, old, r, w, Pages.diff(p, Pages.hi(t0), hi, Changes.hi(c0), U32.add(a, U32.shln(1, p)), old, r, w, e)))
-    case _ _ _ _:
-      d
-
-# the functions of t that found no place in their page, in the order of the pages; then r
-def Pages.over(t: Pages, r: List<&2, Func>) -> List<&2, Func>:
-  match t:
-    case Pages.node{Sum{_, _, _, _, _, 1n+_}, lo, hi}:
-      Pages.over(lo, Pages.over(hi, r))
-    case Pages.page{_, Page{_, _, os}}:
-      List.append(&2, Func, os, r)
-    case _:
+# the functions of the pages of the tree t after the first n, then r
+def Pages.beyond(d: Nat, t: Pages, +n: Nat, r: List<&2, Func>) -> List<&2, Func>:
+  match d t:
+    case _ Pages.page{_, +p}:
+      Leaving.if(Nat.is_eq(n, 0n), r, q => List.append(&2, Func, Page.funcs(p), q))
+    case 1n++e Pages.node{_, +lo, +hi}:
+      +z = Pages.half(e)
+      Leaving.if(Nat.is_lt(n, Nat.add(z, z)), r, q => Pages.beyond(e, lo, n, Pages.beyond(e, hi, Nat.sub(n, z), q)))
+    case _ _:
       r
 
-# the pages t of the form f after some functions came and others went, with what is not
-# the same. k: how many functions there are now
-type Moved is Data:
-  Moved{t: Pages, f: Form, d: Diff}
-
-def Moved.done(+t: Pages, +u: Pages, +f: Form, +g: Form, +n: Nat, cs: Changes, r: U32) -> Moved:
-  Moved{Pages.lower(Nat.sub(n, Form.depth(g)), u), g, Pages.diff(n, t, u, cs, 0, Form.count(f), r, Form.places(g), Diff.none())}
-
-# t is n deep; cs: all changes
-def Moved.change(+t: Pages, +f: Form, +g: Form, +n: Nat, +cs: Changes, +r: U32) -> Moved:
-  Moved.done(t, Pages.change(n, Pages.fit(n, t, 0, Form.count(f), Form.count(g), Form.width(g)), cs, 0, r, g), f, g, n, cs, r)
-
-# those that leave t for a page of g: when there are more pages, the new ones take some;
-# else the pages that are gone give theirs back
-def Moved.resize(more: Bool, +t: Pages, +f: Form, +g: Form, +n: Nat, +cs: Changes, r: U32) -> Moved:
+# the functions that have another page when there were b pages and are now c: when there
+# are more pages, the new ones take some; else the pages that are gone give theirs back
+def Pages.moving(more: Bool, t: Pages, b: U32, c: U32) -> List<&2, Func>:
   match more:
     case True{}:
-      +fs = Pages.leaving(t, f, Form.count(g), Nil{})
-      Moved.change(t, f, g, n, Changes.cuts(fs, n, f, Changes.sets(fs, n, g, cs)), r)
+      Pages.leaving(Pages.depth(), t, 0, c, Nil{})
     case False{}:
-      Moved.change(t, f, g, n, Changes.sets(Pages.beyond(n, t, 0, Form.count(g), Nil{}), n, g, cs), r)
+      Pages.beyond(Pages.depth(), t, U32.to_nat(c), Nil{})
 
-def Moved.start(t: Pages, +f: Form, +g: Form, +n: Nat, sets: List<&2, Func>, cuts: List<&2, Func>, r: U32) -> Moved:
-  Moved.resize(U32.is_lt(Form.count(f), Form.count(g)), Pages.raise(Nat.sub(n, Form.depth(f)), t), f, g, n, Changes.cuts(cuts, n, g, Changes.sets(sets, n, g, Changes.none{})), r)
+# the changes of t from b to c pages, when the functions cuts go, and then sets come
+def Pages.changes(t: Pages, +b: U32, +c: U32, cuts: List<&2, Func>, sets: List<&2, Func>) -> Changes:
+  +fs = Pages.moving(U32.is_lt(b, c), t, b, c)
+  Changes.range(Pages.depth(), U32.to_nat(b), U32.to_nat(c), Changes.sets(sets, c, Changes.cuts(cuts, c, Changes.sets(fs, c, Changes.cuts(fs, b, Changes.none{})))))
 
-# t, whose form is f, in the form g, with the functions sets, and without cuts. r: the
-# first number of all pages
-def Pages.move(t: Pages, +f: Form, +g: Form, sets: List<&2, Func>, cuts: List<&2, Func>, r: U32) -> Moved:
-  Moved.start(t, f, g, Nat.max(Form.depth(f), Form.depth(g)), sets, cuts, r)
+# the functions of t that found no place in their page, then r
+def Pages.over(t: Pages, r: List<&2, Func>) -> List<&2, Func>:
+  match t:
+    case Pages.none{}:
+      r
+    case Pages.page{_, p}:
+      List.append(&2, Func, Page.over(p), r)
+    case Pages.node{s, +lo, +hi}:
+      Leaving.if(Bool.not(Nat.is_eq(Sum.over(s), 0n)), r, q => Pages.over(lo, Pages.over(hi, q)))
+
+# Parts
+# -----
+#
+# The numbers of a program come in parts: the runtime, each page, and the functions that
+# found no place in their page.
+
+# j: its place among the parts; i: its first number
+type Part is Data:
+  Part{j: U32, i: U32, ss: List<&2, Slot>}
+
+def Part.sum(p: Part) -> Sum:
+  match p:
+    case Part{_, i, ss}:
+      Slots.sum(ss, i)
+
+def Part.size(p: Part) -> Nat:
+  match p:
+    case Part{_, _, ss}:
+      List.length(&2, Slot, ss)
+
+def Funcs.slots(fs: List<&2, Func>, r: List<&2, Slot>) -> List<&2, Slot>:
+  match fs:
+    case Nil{}:
+      r
+    case Con{f, rest}:
+      Con{Slot.fn{f}, Funcs.slots(rest, r)}
+
+def Slots.free(n: Nat, r: List<&2, Slot>) -> List<&2, Slot>:
+  match n:
+    case 0n:
+      r
+    case 1n+p:
+      Con{Slot.free{}, Slots.free(p, r)}
+
+# how many numbers stay free after the n functions of the runtime: these are a multiple of
+# 16, so one more or less of the functions that start the program seldom moves all others
+def Runtime.free(n: Nat) -> Nat:
+  U32.to_nat(U32.and(U32.sub(0, U32.from_nat(n)), 15))
+
+def Obj.count(o: Ob.Obj) -> Nat:
+  match o:
+    case Ob.Obj{_, _, bs, _}:
+      List.length(&2, Ob.Body, bs)
+
+def Runtime.end(rt: Ob.Obj) -> Nat:
+  +n = Obj.count(rt)
+  Nat.add(n, Runtime.free(n))
+
+def Runtime.slots(+rt: Ob.Obj) -> List<&2, Slot>:
+  Funcs.slots(Home.funcs(Nt.Home.rt{}, rt, Nil{}), Slots.free(Runtime.free(Obj.count(rt)), Nil{}))
+
+# the parts of the pages t, then r
+def Pages.parts(d: Nat, t: Pages, +a: U32, +y: Layout, r: List<&2, Part>) -> List<&2, Part>:
+  match d t:
+    case _ Pages.page{_, p}:
+      Con{Part{U32.inc(a), Layout.at(y, a), Page.slots(p)}, r}
+    case 1n++e Pages.node{_, lo, hi}:
+      Pages.parts(e, lo, a, y, Pages.parts(e, hi, U32.add(a, U32.shln(1, e)), y, r))
+    case _ _:
+      r
 
 # Numbers
 # -------
 
-def Fns.put.if(here: Bool, zero: Bool, n: U32, +t: Ob.Fns, lo: Ob.Fns -> Ob.Fns, hi: Ob.Fns -> Ob.Fns) -> Ob.Fns:
+def Fns.put.if(here: Bool, zero: Bool, n: U32, +t: Ob.Fns, go: Ob.Fns -> Ob.Fns) -> Ob.Fns:
   match here zero t:
     case True{} _ Ob.Fns.node{_, a, b}:
       Ob.Fns.node{n, a, b}
     case True{} _ Ob.Fns.none{}:
       Ob.Fns.node{n, Ob.Fns.none{}, Ob.Fns.none{}}
     case False{} True{} Ob.Fns.node{m, a, b}:
-      Ob.Fns.node{m, lo(a), b}
+      Ob.Fns.node{m, go(a), b}
     case False{} True{} Ob.Fns.none{}:
-      Ob.Fns.node{0, lo(Ob.Fns.none{}), Ob.Fns.none{}}
+      Ob.Fns.node{0, go(Ob.Fns.none{}), Ob.Fns.none{}}
     case False{} False{} Ob.Fns.node{m, a, b}:
-      Ob.Fns.node{m, a, hi(b)}
+      Ob.Fns.node{m, a, go(b)}
     case False{} False{} Ob.Fns.none{}:
-      Ob.Fns.node{0, Ob.Fns.none{}, hi(Ob.Fns.none{})}
+      Ob.Fns.node{0, Ob.Fns.none{}, go(Ob.Fns.none{})}
 
 # t with the number n at the way x (Ob.Fns.go); d: at most how long it is
 def Fns.put(d: Nat, t: Ob.Fns, +x: U32, +n: U32) -> Ob.Fns:
@@ -973,7 +949,7 @@ def Fns.put(d: Nat, t: Ob.Fns, +x: U32, +n: U32) -> Ob.Fns:
     case 0n:
       t
     case 1n++e:
-      Fns.put.if(U32.is_eq(x, 1), Nm.Bit.is_zero(x), n, t, a => Fns.put(e, a, U32.shr(x), n), a => Fns.put(e, a, U32.shr(x), n))
+      Fns.put.if(U32.is_eq(x, 1), Nm.Bit.is_zero(x), n, t, a => Fns.put(e, a, U32.shr(x), n))
 
 # t with the number n for the function u
 def Fns.set(t: Ob.Fns, u: Nat, n: U32) -> Ob.Fns:
@@ -1024,6 +1000,13 @@ def Member.fns(m: Maybe<&2, Member>) -> Ob.Fns:
     case None{}:
       Ob.Fns.none{}
 
+def Member.obj(m: Maybe<&2, Member>) -> Maybe<&2, Ob.Obj>:
+  match m:
+    case Some{Member{o, _}}:
+      Some{o}
+    case None{}:
+      None{}
+
 def Member.numbered(m: Maybe<&2, Member>, u: Nat, i: U32) -> Maybe<&2, Member>:
   match m:
     case Some{Member{o, ns}}:
@@ -1031,10 +1014,37 @@ def Member.numbered(m: Maybe<&2, Member>, u: Nat, i: U32) -> Maybe<&2, Member>:
     case None{}:
       None{}
 
-def Members.number(p: Put, +ms: Homes<Member>) -> Homes<Member>:
+# the function f got the number i
+type Put is Data:
+  Put{f: Func, i: U32}
+
+# t with the number i for the function u of the name k, whose hash is h (Nm.Trie.put)
+def Trie.number(t: Nm.Trie<Member>, +b: U32, +h: U32, +k: List<&2, Word(8n)>, +u: Nat, +i: U32) -> Nm.Trie<Member>:
+  match t:
+    case Nm.Trie.empty{}:
+      Nm.Trie.node{h, k, None{}, Nm.Trie.empty{}, Nm.Trie.empty{}}
+    case Nm.Trie.node{+j, +l, +m, +lo, +hi}:
+      Nm.Put.if(Member, Nm.Node.has(j, l, h, k), Nm.Bit.is_zero(b),
+        x => Nm.Trie.node{j, l, Member.numbered(m, u, i), lo, hi},
+        x => Nm.Trie.node{j, l, m, Trie.number(lo, U32.shr(b), h, k, u, i), hi},
+        x => Nm.Trie.node{j, l, m, lo, Trie.number(hi, U32.shr(b), h, k, u, i)})
+
+# a: Home.hash(h)
+def Homes.number(h: Nt.Home, +a: U32, u: Nat, i: U32, ms: Homes<Member>) -> Homes<Member>:
+  match h ms:
+    case Nt.Home.def{Nt.Side.call{}, k} Homes{cs, vs, ts}:
+      Homes{Trie.number(cs, a, a, k, u, i), vs, ts}
+    case Nt.Home.def{Nt.Side.value{}, k} Homes{cs, vs, ts}:
+      Homes{cs, Trie.number(vs, a, a, k, u, i), ts}
+    case Nt.Home.def{Nt.Side.tree{}, k} Homes{cs, vs, ts}:
+      Homes{cs, vs, Trie.number(ts, a, a, k, u, i)}
+    case Nt.Home.rt{} ms0:
+      ms0
+
+def Members.number(p: Put, ms: Homes<Member>) -> Homes<Member>:
   match p:
-    case Put{Func{_, +h, u, _, _, _, _}, i}:
-      Homes.set(Member, h, Member.numbered(Homes.get(Member, h, ms), u, i), ms)
+    case Put{Func{_, h, u, a, _, _, _, _}, i}:
+      Homes.number(h, a, u, i, ms)
 
 def Members.numbers(ps: List<&2, Put>, ms: Homes<Member>) -> Homes<Member>:
   match ps:
@@ -1043,208 +1053,160 @@ def Members.numbers(ps: List<&2, Put>, ms: Homes<Member>) -> Homes<Member>:
     case Con{p, rest}:
       Members.numbers(rest, Members.number(p, ms))
 
+# a function that is gone has no number
+def Members.zero(fs: List<&2, Func>, ms: Homes<Member>) -> Homes<Member>:
+  match fs:
+    case Nil{}:
+      ms
+    case Con{f, rest}:
+      Members.zero(rest, Members.number(Put{f, 0}, ms))
+
 # Labels
 # ------
 #
-# A label gets its number from the lowest 25 bits of its hash. Of the labels that have
-# these bits in common, only the least one does: the others get the numbers after all of
-# these, in the order of their names. There is seldom one.
+# A label gets its number from the lowest 24 bits of its hash. Of the labels that have
+# these bits in common, only the least one does: the others get small numbers, in the
+# order of their names. There is seldom one. The first 64 numbers are the runtime's, and
+# 2^26 - 1 is none.
 
-# how many homes use a label, and its number
-type Label is Data:
-  Label{c: Nat, n: U32}
+# a label, and how many objects use it
+type Use is Data:
+  Use{k: List<&2, Word(8n)>, c: Nat}
 
-# cs: for the bits of a hash, the labels that have them, in their order; os: those that
-# are not the least there; moved: whether a label got another number
+def Use.cmp(a: Use, b: Use) -> Cmp:
+  match a b:
+    case Use{j, _} Use{k, _}:
+      Name.cmp(j, k)
+
+# cs: for the bits of a hash, the labels that have them, in their order; os: all that are
+# not the first there, in their order
 type Labels is Data:
-  Labels{ls: Nm.Trie<Label>, cs: Nm.Trie<List<&2, List<&2, Word(8n)>>>, os: List<&2, List<&2, Word(8n)>>, moved: Bool}
+  Labels{cs: Nm.Trie<List<&2, Use>>, os: List<&2, List<&2, Word(8n)>>}
 
 def Labels.none() -> Labels:
-  Labels{Nm.Trie.empty{}, Nm.Trie.empty{}, Nil{}, False{}}
-
-def Labels.trie(ls: Labels) -> Nm.Trie<Label>:
-  match ls:
-    case Labels{t, _, _, _}:
-      t
+  Labels{Nm.Trie.empty{}, Nil{}}
 
 def Labels.others(ls: Labels) -> List<&2, List<&2, Word(8n)>>:
   match ls:
-    case Labels{_, _, os, _}:
+    case Labels{_, os}:
       os
 
-def Labels.moved(ls: Labels) -> Bool:
+def Label.cell(h: U32) -> U32:
+  U32.and(h, 16777215)
+
+# the labels with the bits c
+def Labels.at(ls: Labels, +c: U32) -> List<&2, Use>:
   match ls:
-    case Labels{_, _, _, m}:
-      m
+    case Labels{cs, _}:
+      Maybe.default(&2, List<&2, Use>, Nm.Trie.find(List<&2, Use>, cs, c, c, Nil{}), Nil{})
 
-# ls, as if no label had moved
-def Labels.rest(ls: Labels) -> Labels:
-  match ls:
-    case Labels{t, cs, os, _}:
-      Labels{t, cs, os, False{}}
-
-def Names.set.if(c: Cmp, k: List<&2, Word(8n)>, j: List<&2, Word(8n)>, +rest: List<&2, List<&2, Word(8n)>>, more: Unit -> List<&2, List<&2, Word(8n)>>) -> List<&2, List<&2, Word(8n)>>:
-  match c:
-    case LT{}:
-      Con{k, Con{j, rest}}
-    case EQ{}:
-      Con{k, rest}
-    case GT{}:
-      Con{j, more(Unit{})}
-
-# ks, which are in order, with k
-def Names.set(ks: List<&2, List<&2, Word(8n)>>, +k: List<&2, Word(8n)>) -> List<&2, List<&2, Word(8n)>>:
-  match ks:
-    case Nil{}:
-      [k]
-    case Con{+j, +rest}:
-      Names.set.if(Name.cmp(k, j), k, j, rest, u => Names.set(rest, k))
-
-def Names.cut.if(c: Cmp, j: List<&2, Word(8n)>, +rest: List<&2, List<&2, Word(8n)>>, more: Unit -> List<&2, List<&2, Word(8n)>>) -> List<&2, List<&2, Word(8n)>>:
-  match c:
-    case LT{}:
-      Con{j, rest}
-    case EQ{}:
-      rest
-    case GT{}:
-      Con{j, more(Unit{})}
-
-# ks without k
-def Names.cut(ks: List<&2, List<&2, Word(8n)>>, +k: List<&2, Word(8n)>) -> List<&2, List<&2, Word(8n)>>:
-  match ks:
+def Uses.names(us: List<&2, Use>) -> List<&2, List<&2, Word(8n)>>:
+  match us:
     case Nil{}:
       Nil{}
-    case Con{+j, +rest}:
-      Names.cut.if(Name.cmp(k, j), j, rest, u => Names.cut(rest, k))
+    case Con{Use{k, _}, rest}:
+      Con{k, Uses.names(rest)}
 
-def Label.cell(k: List<&2, Word(8n)>) -> U32:
-  U32.and(Nm.Name.hash(k), 33554431)
-
-# the bits c as a name
-def Cell.key(+c: U32) -> List<&2, Word(8n)>:
-  By.Put(c, By.Put(U32.shrn(c, 8n), By.Put(U32.shrn(c, 16n), By.Put(U32.shrn(c, 24n), Nil{}))))
-
-def Label.numbered(l: Maybe<&2, Label>, n: U32) -> Maybe<&2, Label>:
-  match l:
-    case Some{Label{c, _}}:
-      Some{Label{c, n}}
-    case None{}:
-      None{}
-
-def Labels.number(+k: List<&2, Word(8n)>, n: U32, +t: Nm.Trie<Label>) -> Nm.Trie<Label>:
-  Nm.Trie.set(Label, k, Label.numbered(Nm.Trie.get(Label, k, t), n), t)
-
-# t, where the labels os have the numbers from n on
-def Labels.count(os: List<&2, List<&2, Word(8n)>>, +n: U32, t: Nm.Trie<Label>) -> Nm.Trie<Label>:
-  match os:
-    case Nil{}:
-      t
-    case Con{k, rest}:
-      Labels.count(rest, U32.inc(n), Labels.number(k, n, t))
-
-def Names.tail(ks: List<&2, List<&2, Word(8n)>>) -> List<&2, List<&2, Word(8n)>>:
-  match ks:
+# the names after the first one
+def Uses.rest(us: List<&2, Use>) -> List<&2, List<&2, Word(8n)>>:
+  match us:
     case Nil{}:
       Nil{}
     case Con{_, rest}:
-      rest
-
-def Names.cuts(js: List<&2, List<&2, Word(8n)>>, ks: List<&2, List<&2, Word(8n)>>) -> List<&2, List<&2, Word(8n)>>:
-  match js:
-    case Nil{}:
-      ks
-    case Con{j, rest}:
-      Names.cuts(rest, Names.cut(ks, j))
+      Uses.names(rest)
 
 def Names.sets(js: List<&2, List<&2, Word(8n)>>, ks: List<&2, List<&2, Word(8n)>>) -> List<&2, List<&2, Word(8n)>>:
   match js:
     case Nil{}:
       ks
     case Con{j, rest}:
-      Names.sets(rest, Names.set(ks, j))
+      Sorted.set(~List<&2, Word(8n)>, ~Name.cmp, Names.sets(rest, ks), j)
 
-# the first of ks has the number that the bits c say
-def Labels.first(ks: List<&2, List<&2, Word(8n)>>, c: U32, t: Nm.Trie<Label>) -> Nm.Trie<Label>:
-  match ks:
+def Names.cuts(js: List<&2, List<&2, Word(8n)>>, ks: List<&2, List<&2, Word(8n)>>) -> List<&2, List<&2, Word(8n)>>:
+  match js:
     case Nil{}:
-      t
-    case Con{k, _}:
-      Labels.number(k, U32.add(64, c), t)
+      ks
+    case Con{j, rest}:
+      Sorted.cut(~List<&2, Word(8n)>, ~Name.cmp, Names.cuts(rest, ks), j)
 
-def Names.maybe(ks: List<&2, List<&2, Word(8n)>>) -> Maybe<&2, List<&2, List<&2, Word(8n)>>>:
-  match ks:
-    case Nil{}:
-      None{}
-    case Con{k, rest}:
-      Some{Con{k, rest}}
+# the labels with the bits c are now vs, and were us
+def Labels.put(+c: U32, us: List<&2, Use>, +vs: List<&2, Use>, ls: Labels) -> Labels:
+  match ls:
+    case Labels{cs, os}:
+      Labels{Nm.Trie.put(List<&2, Use>, cs, c, c, Nil{}, Some{vs}), Names.sets(Uses.rest(vs), Names.cuts(Uses.rest(us), os))}
 
-# the labels with the bits c are now ks, and not js
-def Labels.cell(lone: Bool, +c: U32, js: List<&2, List<&2, Word(8n)>>, +ks: List<&2, List<&2, Word(8n)>>, ls: Labels) -> Labels:
-  match lone ls:
-    case True{} Labels{t, cs, os, m}:
-      Labels{Labels.first(ks, c, t), Nm.Trie.set(List<&2, List<&2, Word(8n)>>, Cell.key(c), Names.maybe(ks), cs), os, m}
-    case False{} Labels{t, cs, os, _}:
-      +ps = Names.sets(Names.tail(ks), Names.cuts(Names.tail(js), os))
-      Labels{Labels.count(ps, 33554496, Labels.first(ks, c, t)), Nm.Trie.set(List<&2, List<&2, Word(8n)>>, Cell.key(c), Names.maybe(ks), cs), ps, True{}}
+def Use.more(u: Maybe<&2, Use>, k: List<&2, Word(8n)>) -> Use:
+  match u:
+    case Some{Use{_, c}}:
+      Use{k, 1n+c}
+    case None{}:
+      Use{k, 1n}
 
-def Names.is_lone(ks: List<&2, List<&2, Word(8n)>>) -> Bool:
-  match ks:
-    case Con{_, Con{_, _}}:
-      False{}
+# us, when one object more uses k
+def Uses.more(+us: List<&2, Use>, +k: List<&2, Word(8n)>) -> List<&2, Use>:
+  Sorted.set(~Use, ~Use.cmp, us, Use.more(Sorted.find(~Use, ~Use.cmp, us, Use{k, 0n}), k))
+
+def Uses.less.if(u: Maybe<&2, Use>, us: List<&2, Use>, +k: List<&2, Word(8n)>) -> List<&2, Use>:
+  match u:
+    case Some{Use{_, 1n+(1n+c)}}:
+      Sorted.set(~Use, ~Use.cmp, us, Use{k, 1n+c})
     case _:
-      True{}
+      Sorted.cut(~Use, ~Use.cmp, us, Use{k, 0n})
 
-def Labels.at(+c: U32, ls: Labels) -> List<&2, List<&2, Word(8n)>>:
-  match ls:
-    case Labels{_, cs, _, _}:
-      Maybe.default(&2, List<&2, List<&2, Word(8n)>>, Nm.Trie.get(List<&2, List<&2, Word(8n)>>, Cell.key(c), cs), Nil{})
+# us, when one object less does
+def Uses.less(+us: List<&2, Use>, +k: List<&2, Word(8n)>) -> List<&2, Use>:
+  Uses.less.if(Sorted.find(~Use, ~Use.cmp, us, Use{k, 0n}), us, k)
 
-def Labels.move(+c: U32, +js: List<&2, List<&2, Word(8n)>>, +ks: List<&2, List<&2, Word(8n)>>, ls: Labels) -> Labels:
-  Labels.cell(Bool.and(Names.is_lone(js), Names.is_lone(ks)), c, js, ks, ls)
+def Label.more(+c: U32, k: List<&2, Word(8n)>, +ls: Labels) -> Labels:
+  +us = Labels.at(ls, c)
+  Labels.put(c, us, Uses.more(us, k), ls)
 
-def Labels.set(k: List<&2, Word(8n)>, l: Maybe<&2, Label>, ls: Labels) -> Labels:
-  match ls:
-    case Labels{t, cs, os, m}:
-      Labels{Nm.Trie.set(Label, k, l, t), cs, os, m}
+def Label.less(+c: U32, k: List<&2, Word(8n)>, +ls: Labels) -> Labels:
+  +us = Labels.at(ls, c)
+  Labels.put(c, us, Uses.less(us, k), ls)
 
-# one home more uses the label k
-def Label.more(l: Maybe<&2, Label>, +k: List<&2, Word(8n)>, +ls: Labels) -> Labels:
-  match l:
-    case Some{Label{c, n}}:
-      Labels.set(k, Some{Label{1n+c, n}}, ls)
-    case None{}:
-      +c = Label.cell(k)
-      +js = Labels.at(c, ls)
-      Labels.move(c, js, Names.set(js, k), Labels.set(k, Some{Label{1n, 0}}, ls))
-
-# one home less uses it
-def Label.less(l: Maybe<&2, Label>, +k: List<&2, Word(8n)>, +ls: Labels) -> Labels:
-  match l:
-    case Some{Label{1n+(1n+c), n}}:
-      Labels.set(k, Some{Label{1n+c, n}}, ls)
-    case Some{Label{_, _}}:
-      +c = Label.cell(k)
-      +js = Labels.at(c, ls)
-      Labels.move(c, js, Names.cut(js, k), Labels.set(k, None{}, ls))
-    case None{}:
-      ls
-
-def Labels.find(+h: U32, k: List<&2, Word(8n)>, ls: Labels) -> Maybe<&2, Label>:
-  Nm.Trie.find(Label, Labels.trie(ls), h, h, k)
-
-def Labels.more(t: Nm.Trie<Ob.Place>, +ls: Labels) -> Labels:
+# one object more has the labels of t
+def Labels.more(t: Nm.Trie<Ob.Place>, ls: Labels) -> Labels:
   match t:
     case Nm.Trie.empty{}:
       ls
-    case Nm.Trie.node{h, +k, _, lo, hi}:
-      Labels.more(hi, Labels.more(lo, Label.more(Labels.find(h, k, ls), k, ls)))
+    case Nm.Trie.node{_, +k, _, lo, hi}:
+      Labels.more(hi, Labels.more(lo, Label.more(Label.cell(Nm.Name.hash(k)), k, ls)))
 
-def Labels.less(t: Nm.Trie<Ob.Place>, +ls: Labels) -> Labels:
+# one object less does
+def Labels.less(t: Nm.Trie<Ob.Place>, ls: Labels) -> Labels:
   match t:
     case Nm.Trie.empty{}:
       ls
-    case Nm.Trie.node{h, +k, _, lo, hi}:
-      Labels.less(hi, Labels.less(lo, Label.less(Labels.find(h, k, ls), k, ls)))
+    case Nm.Trie.node{_, +k, _, lo, hi}:
+      Labels.less(hi, Labels.less(lo, Label.less(Label.cell(Nm.Name.hash(k)), k, ls)))
+
+def Label.index.if(here: Bool, i: U32, more: Unit -> U32) -> U32:
+  match here:
+    case True{}:
+      i
+    case False{}:
+      more(Unit{})
+
+# the number of k when that of the first one of ks is i; 0 when it is none of them
+def Label.index(ks: List<&2, List<&2, Word(8n)>>, +k: List<&2, Word(8n)>, +i: U32) -> U32:
+  match ks:
+    case Nil{}:
+      0
+    case Con{j, rest}:
+      Label.index.if(Sd.Name.is_eq(j, k), i, u => Label.index(rest, k, U32.inc(i)))
+
+def Uses.is_first(us: List<&2, Use>, k: List<&2, Word(8n)>) -> Bool:
+  match us:
+    case Nil{}:
+      False{}
+    case Con{Use{j, _}, _}:
+      Sd.Name.is_eq(j, k)
+
+# the number of the label k, whose hash is h
+def Label.number(h: U32, +k: List<&2, Word(8n)>, +ls: Labels) -> U32:
+  +c = Label.cell(h)
+  Label.index.if(Uses.is_first(Labels.at(ls, c), k), U32.or(33554432, c), u => Label.index(Labels.others(ls), k, 64))
 
 def Obj.labels(o: Ob.Obj) -> Nm.Trie<Ob.Place>:
   match o:
@@ -1261,21 +1223,14 @@ def Table.fns(t: Nm.Trie<Ob.Place>, +ms: Nm.Trie<Member>) -> Ob.Row<Ob.Fns>:
     case Nm.Trie.node{+h, k, _, lo, hi}:
       Ob.Row.node{Member.fns(Nm.Trie.find(Member, ms, h, h, k)), Table.fns(lo, ms), Table.fns(hi, ms)}
 
-def Label.at(l: Maybe<&2, Label>) -> U32:
-  match l:
-    case Some{Label{_, n}}:
-      n
-    case None{}:
-      0
-
-def Table.kinds(t: Nm.Trie<Ob.Place>, +ls: Nm.Trie<Label>) -> Ob.Row<U32>:
+def Table.kinds(t: Nm.Trie<Ob.Place>, +ls: Labels) -> Ob.Row<U32>:
   match t:
     case Nm.Trie.empty{}:
       Ob.Row.none{}
-    case Nm.Trie.node{+h, k, _, lo, hi}:
-      Ob.Row.node{Label.at(Nm.Trie.find(Label, ls, h, h, k)), Table.kinds(lo, ls), Table.kinds(hi, ls)}
+    case Nm.Trie.node{h, k, _, lo, hi}:
+      Ob.Row.node{Label.number(h, k, ls), Table.kinds(lo, ls), Table.kinds(hi, ls)}
 
-def Members.rows(t: Ob.Tables, ms: Homes<Member>, ls: Nm.Trie<Label>) -> Ob.Rows:
+def Tables.rows(t: Ob.Tables, ms: Homes<Member>, ls: Labels) -> Ob.Rows:
   match t ms:
     case Ob.Tables{tl, tc, tv, tt} Homes{cs, vs, ts}:
       Ob.Rows{Table.kinds(tl, ls), Table.fns(tc, cs), Table.fns(tv, vs), Table.fns(tt, ts)}
@@ -1284,11 +1239,6 @@ def Obj.tables(o: Ob.Obj) -> Ob.Tables:
   match o:
     case Ob.Obj{_, _, _, t}:
       t
-
-def Obj.count(o: Ob.Obj) -> Nat:
-  match o:
-    case Ob.Obj{n, _, _, _}:
-      n
 
 # Hidden functions
 # ----------------
@@ -1366,7 +1316,7 @@ def Edits.labels(es: List<&2, Edit>, ls: Labels) -> Labels:
     case Nil{}:
       ls
     case Con{Edit{_, o, p}, rest}:
-      Labels.less(Maybe.labels(o), Edits.labels(rest, Labels.more(Maybe.labels(p), ls)))
+      Edits.labels(rest, Labels.less(Maybe.labels(o), Labels.more(Maybe.labels(p), ls)))
 
 def Edit.member(p: Maybe<&2, Ob.Obj>, m: Maybe<&2, Member>) -> Maybe<&2, Member>:
   match p:
@@ -1389,6 +1339,7 @@ def Maybe.count(o: Maybe<&2, Ob.Obj>) -> Nat:
     case None{}:
       0n
 
+# how many functions there are after the edits es, when there were n
 def Edits.count(es: List<&2, Edit>, n: Nat) -> Nat:
   match es:
     case Nil{}:
@@ -1403,66 +1354,49 @@ def Maybe.funcs(h: Nt.Home, o: Maybe<&2, Ob.Obj>, r: List<&2, Func>) -> List<&2,
     case None{}:
       r
 
-# the functions of the homes that the edits are about, now
-def Edits.sets(es: List<&2, Edit>, r: List<&2, Func>) -> List<&2, Func>:
+# the functions that the homes of the edits have now
+def Edits.sets(es: List<&2, Edit>) -> List<&2, Func>:
   match es:
     case Nil{}:
-      r
+      Nil{}
     case Con{Edit{h, _, p}, rest}:
-      Edits.sets(rest, Maybe.funcs(h, p, r))
+      Maybe.funcs(h, p, Edits.sets(rest))
 
-def Funcs.from.if(there: Bool, f: Func, r: List<&2, Func>) -> List<&2, Func>:
-  match there:
+def Funcs.from.if(before: Bool, f: Func, r: List<&2, Func>) -> List<&2, Func>:
+  match before:
     case True{}:
       r
     case False{}:
       Con{f, r}
 
-# those of fs from the place n on, then r
-def Funcs.from(fs: List<&2, Func>, +n: Nat, r: List<&2, Func>) -> List<&2, Func>:
+def Func.number(f: Func) -> Nat:
+  match f:
+    case Func{_, _, u, _, _, _, _, _}:
+      u
+
+# those of fs from the number n on
+def Funcs.from(fs: List<&2, Func>, +n: Nat) -> List<&2, Func>:
   match fs:
     case Nil{}:
-      r
-    case Con{Func{x, h, +u, ds, z, w, b}, rest}:
-      Funcs.from(rest, n, Funcs.from.if(Nat.is_lt(u, n), Func{x, h, u, ds, z, w, b}, r))
+      Nil{}
+    case Con{+f, rest}:
+      Funcs.from.if(Nat.is_lt(Func.number(f), n), f, Funcs.from(rest, n))
 
-def Edits.cuts.if(fewer: Bool, h: Nt.Home, o: Maybe<&2, Ob.Obj>, n: Nat, r: List<&2, Func>) -> List<&2, Func>:
-  match fewer:
+def Edits.cuts.if(none: Bool, h: Nt.Home, o: Maybe<&2, Ob.Obj>, n: Nat, r: List<&2, Func>) -> List<&2, Func>:
+  match none:
     case True{}:
-      Funcs.from(Maybe.funcs(h, o, Nil{}), n, r)
-    case False{}:
       r
+    case False{}:
+      List.append(&2, Func, Funcs.from(Maybe.funcs(h, o, Nil{}), n), r)
 
-# the functions that are no longer there
-def Edits.cuts(es: List<&2, Edit>, r: List<&2, Func>) -> List<&2, Func>:
+# the functions that they had, and have no more
+def Edits.cuts(es: List<&2, Edit>) -> List<&2, Func>:
   match es:
     case Nil{}:
-      r
+      Nil{}
     case Con{Edit{h, +o, p}, rest}:
       +n = Maybe.count(p)
-      Edits.cuts(rest, Edits.cuts.if(Nat.is_lt(n, Maybe.count(o)), h, o, n, r))
-
-def Member.funcs(m: Maybe<&2, Member>, h: Nt.Home, r: List<&2, Func>) -> List<&2, Func>:
-  match m:
-    case Some{Member{o, _}}:
-      Home.funcs(h, o, r)
-    case None{}:
-      r
-
-def Side.funcs(+s: Nt.Side, t: Nm.Trie<Member>, r: List<&2, Func>) -> List<&2, Func>:
-  match t:
-    case Nm.Trie.empty{}:
-      r
-    case Nm.Trie.node{_, k, m, lo, hi}:
-      Side.funcs(s, lo, Side.funcs(s, hi, Member.funcs(m, Nt.Home.def{s, k}, r)))
-
-def Members.funcs(ms: Homes<Member>) -> List<&2, Func>:
-  match ms:
-    case Homes{cs, vs, ts}:
-      Side.funcs(Nt.Side.call{}, cs, Side.funcs(Nt.Side.value{}, vs, Side.funcs(Nt.Side.tree{}, ts, Nil{})))
-
-# Linked programs
-# ---------------
+      Edits.cuts.if(Nat.is_le(Maybe.count(o), n), h, o, n, Edits.cuts(rest))
 
 # a program with its numbers
 type Linked is Data:
@@ -1470,155 +1404,230 @@ type Linked is Data:
     # the object of the runtime, with the functions that start the program and the exports
     rt: Ob.Obj,
     ms: Homes<Member>, ls: Labels,
-    # how many functions the homes have, their pages, and those that found no place there
-    n: Nat, f: Form, t: Pages, os: List<&2, Func>}
+    # how many functions the homes have, and their pages
+    n: Nat, t: Pages}
 
 def Linked.empty() -> Linked:
-  Linked{Ob.Obj.empty(), Homes.none(Member), Labels.none(), 0n, Form.none(), Pages.none{}, Nil{}}
+  Linked{Ob.Obj.empty(), Homes.none(Member), Labels.none(), 0n, Pages.none{}}
 
 def Linked.runtime(l: Linked) -> Ob.Obj:
   match l:
-    case Linked{rt, _, _, _, _, _, _}:
+    case Linked{rt, _, _, _, _}:
       rt
 
 def Linked.members(l: Linked) -> Homes<Member>:
   match l:
-    case Linked{_, ms, _, _, _, _, _}:
+    case Linked{_, ms, _, _, _}:
       ms
 
 def Linked.labels(l: Linked) -> Labels:
   match l:
-    case Linked{_, _, ls, _, _, _, _}:
+    case Linked{_, _, ls, _, _}:
       ls
 
 def Linked.count(l: Linked) -> Nat:
   match l:
-    case Linked{_, _, _, n, _, _, _}:
+    case Linked{_, _, _, n, _}:
       n
-
-def Linked.form(l: Linked) -> Form:
-  match l:
-    case Linked{_, _, _, _, f, _, _}:
-      f
 
 def Linked.pages(l: Linked) -> Pages:
   match l:
-    case Linked{_, _, _, _, _, t, _}:
+    case Linked{_, _, _, _, t}:
       t
 
-def Linked.over(l: Linked) -> List<&2, Func>:
-  match l:
-    case Linked{_, _, _, _, _, _, os}:
-      os
+def Linked.form(l: Linked) -> Form:
+  Form.of(U32.from_nat(Linked.count(l)))
 
-# n, or a few more: a multiple of 16
-def Blocks.count(n: U32) -> U32:
-  U32.shrn(U32.add(n, 15), 4n)
-
-# the first number of the pages after the r functions of the runtime
-def Runtime.end(r: Nat) -> U32:
-  U32.shln(Blocks.count(U32.from_nat(r)), 4n)
-
-# the first number after the pages
-def Pages.end(r: U32, f: Form) -> U32:
-  match f:
-    case Form{w, b, _, _}:
-      U32.add(r, U32.shln(b, w))
-
-# how many numbers there are
+# how many pages it has
 def Linked.width(l: Linked) -> U32:
-  match l:
-    case Linked{rt, _, _, _, f, _, os}:
-      U32.add(Pages.end(Runtime.end(Obj.count(rt)), f), U32.shln(Blocks.count(U32.from_nat(List.length(&2, Func, os))), 4n))
+  Form.count(Linked.form(l))
 
-def Over.if(same: Bool, f: Func, i: U32, r: List<&2, Put>) -> List<&2, Put>:
-  match same:
-    case True{}:
-      r
-    case False{}:
+def Linked.layout(+l: Linked) -> Layout:
+  Layout{U32.from_nat(Runtime.end(Linked.runtime(l))), Form.places(Linked.form(l))}
+
+# the part of the functions that found no place in their page
+def Linked.over(+l: Linked) -> Part:
+  +b = Linked.width(l)
+  Part{U32.inc(b), Layout.at(Linked.layout(l), b), Funcs.slots(Pages.over(Linked.pages(l), Nil{}), Nil{})}
+
+# Steps
+# -----
+
+def Slot.is_same(s: Slot, t: Slot) -> Bool:
+  match s t:
+    case Slot.free{} Slot.free{}:
+      True{}
+    case Slot.fn{+f} Slot.fn{+g}:
+      Bool.and(Cmp.is_eq(Func.cmp(f, g)), U32.is_eq(Func.type(f), Func.type(g)))
+    case _ _:
+      False{}
+
+def Slot.put(same: Bool, t: Slot, i: U32, r: List<&2, Put>) -> List<&2, Put>:
+  match same t:
+    case False{} Slot.fn{f}:
       Con{Put{f, i}, r}
-
-# the functions os get the numbers from i on. r has those whose number is another one
-# than before
-def Over.puts(os: List<&2, Func>, +i: U32, +ms: Homes<Member>, r: List<&2, Put>) -> List<&2, Put>:
-  match os:
-    case Nil{}:
+    case _ _:
       r
-    case Con{Func{x, +h, +u, ds, z, w, b}, rest}:
-      Over.puts(rest, U32.inc(i), ms, Over.if(U32.is_eq(Ob.Fns.at(Member.fns(Homes.get(Member, h, ms)), u), i), Func{x, h, u, ds, z, w, b}, i, r))
 
-# the next program; ps: the functions with a new number, or with none; fs: the numbers that are free
-# now; bs: the blocks that changed; over: the numbers after the pages did; all: all did
-type Step is Data:
-  Step{l: Linked, ps: List<&2, Put>, fs: List<&2, U32>, bs: List<&2, Block>, over: Bool, all: Bool}
-
-def Step.over(+qs: List<&2, Put>, d: Diff, l: Linked, all: Bool) -> Step:
-  match d l:
-    case Diff{_, ps, fs, bs, o} Linked{rt, ms, ls, n, f, t, os}:
-      Step{Linked{rt, Members.numbers(qs, ms), ls, n, f, t, os}, List.append(&2, Put, qs, ps), fs, bs, o, all}
-
-def Step.if(over: Bool, +t: Pages, d: Diff, +rt: Ob.Obj, +ms: Homes<Member>, ls: Labels, n: Nat, +f: Form, os: List<&2, Func>, all: Bool) -> Step:
-  match over:
-    case True{}:
-      +ps = Pages.over(t, Nil{})
-      Step.over(Over.puts(ps, Pages.end(Runtime.end(Obj.count(rt)), f), ms, Nil{}), Diff.over(True{}, d), Linked{rt, ms, ls, n, f, t, ps}, all)
-    case False{}:
-      Step.over(Nil{}, d, Linked{rt, ms, ls, n, f, t, os}, all)
-
-def Diff.has_over(d: Diff) -> Bool:
-  match d:
-    case Diff{_, _, _, _, o}:
-      o
-
-def Diff.puts(d: Diff) -> List<&2, Put>:
-  match d:
-    case Diff{_, ps, _, _, _}:
-      ps
-
-# g: the form before
-def Step.moved(m: Moved, g: Form, rt: Ob.Obj, ms: Homes<Member>, ls: Labels, n: Nat, os: List<&2, Func>, +all: Bool) -> Step:
-  match m:
-    case Moved{t, +f, +d}:
-      Step.if(Bool.or(all, Bool.or(Diff.has_over(d), Bool.not(Form.is_eq(f, g)))), t, d, rt, Members.numbers(Diff.puts(d), ms), ls, n, f, os, all)
-
-# a function that is gone has no number
-def Funcs.zero(fs: List<&2, Func>, ms: Homes<Member>) -> Homes<Member>:
-  match fs:
-    case Nil{}:
-      ms
-    case Con{f, rest}:
-      Funcs.zero(rest, Members.number(Put{f, 0}, ms))
-
-def Funcs.gone(fs: List<&2, Func>, r: List<&2, Put>) -> List<&2, Put>:
-  match fs:
-    case Nil{}:
+# the functions of ts that are not where they were, in ss, with their numbers; then r. i:
+# the first number
+def Slots.puts(ss: List<&2, Slot>, ts: List<&2, Slot>, +i: U32, r: List<&2, Put>) -> List<&2, Put>:
+  match ss ts:
+    case _ Nil{}:
       r
-    case Con{f, rest}:
-      Funcs.gone(rest, Con{Put{f, 0}, r})
+    case Nil{} Con{t, more}:
+      Slot.put(False{}, t, i, Slots.puts(Nil{}, more, U32.inc(i), r))
+    case Con{s, rest} Con{+t, more}:
+      Slot.put(Slot.is_same(s, t), t, i, Slots.puts(rest, more, U32.inc(i), r))
 
-def Step.gone(cuts: List<&2, Func>, s: Step) -> Step:
-  match s:
-    case Step{l, ps, fs, bs, over, all}:
-      Step{l, Funcs.gone(cuts, ps), fs, bs, over, all}
+# the numbers of the page at t, when there is one
+def Pages.slots(t: Pages) -> Maybe<&2, List<&2, Slot>>:
+  match t:
+    case Pages.page{_, p}:
+      Some{Page.slots(p)}
+    case _:
+      None{}
 
-def Step.pages(same: Bool, t: Pages, +g: Form, +f: Form, +es: List<&2, Edit>, rt: Ob.Obj, +ms: Homes<Member>, ls: Labels, n: Nat, os: List<&2, Func>, +r: U32) -> Step:
+def Slots.or(ss: Maybe<&2, List<&2, Slot>>) -> List<&2, Slot>:
+  match ss:
+    case Some{ss0}:
+      ss0
+    case None{}:
+      Nil{}
+
+# those of the pages u, which were t before the changes cs, then r
+def Pages.puts(d: Nat, t: Pages, u: Pages, cs: Changes, +a: U32, +y: Layout, r: List<&2, Put>) -> List<&2, Put>:
+  match d cs:
+    case _ Changes.none{}:
+      r
+    case 0n _:
+      Slots.puts(Slots.or(Pages.slots(t)), Slots.or(Pages.slots(u)), Layout.at(y, a), r)
+    case 1n++e +c0:
+      +t0 = t
+      +u0 = u
+      Pages.puts(e, Pages.lo(t0), Pages.lo(u0), Changes.lo(c0), a, y, Pages.puts(e, Pages.hi(t0), Pages.hi(u0), Changes.hi(c0), U32.add(a, U32.shln(1, e)), y, r))
+
+def Part.slots(p: Part) -> List<&2, Slot>:
+  match p:
+    case Part{_, _, ss}:
+      ss
+
+def Part.old.if(same: Bool, ss: List<&2, Slot>) -> Maybe<&2, List<&2, Slot>>:
   match same:
     case True{}:
-      +fs = Edits.cuts(es, Nil{})
-      Step.gone(fs, Step.moved(Pages.move(t, g, f, Edits.sets(es, Nil{}), fs, r), g, rt, ms, ls, n, os, False{}))
+      Some{ss}
     case False{}:
-      Step.moved(Pages.move(Pages.none{}, Form{Form.places(f), 0, 0, 0n}, f, Members.funcs(ms), Nil{}, r), g, rt, ms, ls, n, os, True{})
+      None{}
 
-def Step.count(l: Linked, +rt: Ob.Obj, +es: List<&2, Edit>, +n: Nat) -> Step:
+# the numbers of the part p, when q has the same place among the parts and the same first
+# number. A program without numbers has no parts
+def Part.old(p: Part, q: Part) -> Maybe<&2, List<&2, Slot>>:
+  match p q:
+    case Part{j, +i, ss} Part{k, x, _}:
+      Part.old.if(Bool.and(Bool.not(U32.is_zero(i)), Bool.and(U32.is_eq(j, k), U32.is_eq(i, x))), ss)
+
+def Part.puts(p: Part, +q: Part, r: List<&2, Put>) -> List<&2, Put>:
+  match q:
+    case Part{_, i, ts}:
+      Slots.puts(Slots.or(Part.old(p, q)), ts, i, r)
+
+# the program l after the edits es, from o: ps: the functions with a new number; cs: the
+# changes of the pages
+type Step is Data:
+  Step{o: Linked, l: Linked, es: List<&2, Edit>, ps: List<&2, Put>, cs: Changes}
+
+def Step.linked(s: Step) -> Linked:
+  match s:
+    case Step{_, l, _, _, _}:
+      l
+
+# l, where the functions ps have their new numbers
+def Linked.numbered(l: Linked, ps: List<&2, Put>) -> Linked:
   match l:
-    case Linked{+old, ms, ls, _, +g, t, os}:
-      +f = Form.of(U32.from_nat(n))
-      +r = Runtime.end(Obj.count(rt))
-      Step.pages(Bool.and(Nat.is_eq(Form.places(f), Form.places(g)), U32.is_eq(r, Runtime.end(Obj.count(old)))), t, g, f, es, rt, Funcs.zero(Edits.cuts(es, Nil{}), Edits.members(es, ms)), Labels.less(Obj.labels(old), Edits.labels(es, Labels.more(Obj.labels(rt), Labels.rest(ls)))), n, os, r)
+    case Linked{rt, ms, ls, n, t}:
+      Linked{rt, Members.numbers(ps, ms), ls, n, t}
 
-# the program l with the runtime rt after the edits es
+def Linked.puts(+o: Linked, +l: Linked, cs: Changes) -> List<&2, Put>:
+  Pages.puts(Pages.depth(), Linked.pages(o), Linked.pages(l), cs, 0, Linked.layout(l), Part.puts(Linked.over(o), Linked.over(l), Nil{}))
+
+def Step.of(+o: Linked, +l: Linked, es: List<&2, Edit>, +cs: Changes) -> Step:
+  +ps = Linked.puts(o, l, cs)
+  Step{o, Linked.numbered(l, ps), es, ps, cs}
+
+# the pages t of the program l after the changes cs
+def Linked.with(l: Linked, +t: Pages, +cs: Changes) -> Linked:
+  match l:
+    case Linked{+rt, ms, ls, +n, _}:
+      +f = Form.of(U32.from_nat(n))
+      Linked{rt, ms, ls, n, Pages.change(Pages.depth(), t, cs, U32.to_nat(Form.count(f)), 0, Layout{U32.from_nat(Runtime.end(rt)), Form.places(f)})}
+
+# o with the runtime rt after the edits es, but for the pages and the numbers
+def Linked.edited(o: Linked, +rt: Ob.Obj, +es: List<&2, Edit>) -> Linked:
+  match o:
+    case Linked{old, ms, ls, n, t}:
+      Linked{rt, Members.zero(Edits.cuts(es), Edits.members(es, ms)), Labels.less(Obj.labels(old), Labels.more(Obj.labels(rt), Edits.labels(es, ls))), Edits.count(es, n), t}
+
+def Step.on(+o: Linked, +l: Linked, +es: List<&2, Edit>) -> Step:
+  +cs = Pages.changes(Linked.pages(o), Linked.width(o), Linked.width(l), Edits.cuts(es), Edits.sets(es))
+  Step.of(o, Linked.with(l, Linked.pages(o), cs), es, cs)
+
+def Layout.is_eq(y: Layout, z: Layout) -> Bool:
+  match y z:
+    case Layout{r, v} Layout{s, w}:
+      Bool.and(U32.is_eq(r, s), Nat.is_eq(v, w))
+
+# the homes of the names in t that are in ms, then r
+def Trie.homes(+s: Nt.Side, t: Nm.Trie<Member>, +ms: Homes<Member>, r: List<&2, Nt.Home>) -> List<&2, Nt.Home>:
+  match t:
+    case Nm.Trie.empty{}:
+      r
+    case Nm.Trie.node{_, k, _, lo, hi}:
+      Con{Nt.Home.def{s, k}, Trie.homes(s, lo, ms, Trie.homes(s, hi, ms, r))}
+
+def Homes.all(+ms: Homes<Member>) -> List<&2, Nt.Home>:
+  match ms:
+    case Homes{+cs, +vs, +ts}:
+      Trie.homes(Nt.Side.call{}, cs, Homes{cs, vs, ts}, Trie.homes(Nt.Side.value{}, vs, Homes{cs, vs, ts}, Trie.homes(Nt.Side.tree{}, ts, Homes{cs, vs, ts}, Nil{})))
+
+def Homes.once.if(has: Bool, +h: Nt.Home, t: Homes<Unit>, next: Homes<Unit> -> List<&2, Nt.Home>) -> List<&2, Nt.Home>:
+  match has:
+    case True{}:
+      next(t)
+    case False{}:
+      Con{h, next(Homes.set(Unit, h, Some{Unit{}}, t))}
+
+# the homes hs but for those of t, each of them once
+def Homes.once(hs: List<&2, Nt.Home>, +t: Homes<Unit>) -> List<&2, Nt.Home>:
+  match hs:
+    case Nil{}:
+      Nil{}
+    case Con{+h, rest}:
+      Homes.once.if(Maybe.is_some(&2, Unit, Homes.get(Unit, h, t)), h, t, u => Homes.once(rest, u))
+
+# the edits that make the homes hs of ms out of nothing
+def Homes.edits(hs: List<&2, Nt.Home>, +ms: Homes<Member>) -> List<&2, Edit>:
+  match hs:
+    case Nil{}:
+      Nil{}
+    case Con{+h, rest}:
+      Con{Edit{h, None{}, Member.obj(Homes.get(Member, h, ms))}, Homes.edits(rest, ms)}
+
+# the program m, from no program
+def Step.whole(+m: Linked, +es: List<&2, Edit>) -> Step:
+  Step.on(Linked.empty(), Linked.edited(Linked.empty(), Linked.runtime(m), es), es)
+
+def Step.if(same: Bool, l: Linked, +m: Linked, es: List<&2, Edit>) -> Step:
+  match same:
+    case True{}:
+      Step.on(l, m, es)
+    case False{}:
+      Step.whole(m, Homes.edits(Homes.once(Homes.all(Linked.members(m)), Homes.none(Unit)), Linked.members(m)))
+
+# the program l with the runtime rt after the edits es. When the first number of the
+# pages or their size is another one, it is made again
 def Linked.step(+l: Linked, rt: Ob.Obj, +es: List<&2, Edit>) -> Step:
-  Step.count(l, rt, es, Edits.count(es, Linked.count(l)))
+  +m = Linked.edited(l, rt, es)
+  Step.if(Bool.or(Nat.is_eq(Linked.count(l), 0n), Layout.is_eq(Linked.layout(l), Linked.layout(m))), l, m, es)
 
 # Names
 # -----
@@ -1647,124 +1656,40 @@ def Side.sign(s: Nt.Side) -> U32:
     case Nt.Side.tree{}:
       126
 
-# the bytes of k, the last one first, then r
-def Bytes.back(k: List<&2, Word(8n)>, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
-  match k:
-    case Nil{}:
-      r
-    case Con{b, rest}:
-      Bytes.back(rest, Con{b, r})
-
-# the name of the function ds of h with its size, then r
-def Home.name(h: Nt.Home, +ds: List<&2, U32>, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
+# the name of the function ds of h, then r
+def Home.name(h: Nt.Home, ds: List<&2, U32>, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
   match h:
-    case Nt.Home.def{s, +k}:
-      By.Uleb.nat(1n+Nat.add(List.length(&2, U32, ds), List.length(&2, Word(8n), k)), Bytes.back(Bytes.back(k, Nil{}), By.Put(Side.sign(s), Digits.put(ds, r))))
+    case Nt.Home.def{s, k}:
+      List.append(&2, Word(8n), k, By.Put(Side.sign(s), Digits.put(ds, r)))
     case Nt.Home.rt{}:
-      By.Uleb.nat(Nat.add(4n, List.length(&2, U32, ds)), By.Puts([114, 116, 40], Digits.put(ds, By.Put(41, r))))
+      By.Puts([114, 116, 40], Digits.put(ds, By.Put(41, r)))
 
-def Func.name(f: Func, i: U32, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
-  match f:
-    case Func{_, h, _, ds, _, _, _}:
-      By.Uleb(i, Home.name(h, ds, r))
-
-# those of the w places of t, the first of which has the number i
-def Cells.names(t: Cells, +w: U32, +i: U32, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
-  match t:
-    case Cells.free{}:
-      r
-    case Cells.fn{f}:
-      Func.name(f, i, r)
-    case Cells.node{_, lo, hi}:
-      +v = U32.shr(w)
-      Cells.names(lo, v, i, Cells.names(hi, v, U32.add(i, v), r))
-
-def Fillers.types(n: Nat, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
-  match n:
-    case 0n:
-      r
-    case 1n+p:
-      Fillers.types(p, By.Put(0, r))
-
-def Cells.types(t: Cells, +w: U32, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
-  match t:
-    case Cells.free{}:
-      Fillers.types(U32.to_nat(w), r)
-    case Cells.fn{f}:
-      By.Uleb(Func.type(f), r)
-    case Cells.node{_, lo, hi}:
-      +v = U32.shr(w)
-      Cells.types(lo, v, Cells.types(hi, v, r))
-
-def Funcs.rev(fs: List<&2, Func>, r: List<&2, Func>) -> List<&2, Func>:
-  match fs:
+# the numbers of the functions ss and their names, then r. i: the first number
+def Slots.names(ss: List<&2, Slot>, +i: U32, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
+  match ss:
     case Nil{}:
       r
-    case Con{f, rest}:
-      Funcs.rev(rest, Con{f, r})
+    case Con{Slot.fn{Func{_, h, _, _, ds, m, _, _}}, rest}:
+      By.Uleb(i, By.Uleb.nat(m, Home.name(h, ds, Slots.names(rest, U32.inc(i), r))))
+    case Con{Slot.free{}, rest}:
+      Slots.names(rest, U32.inc(i), r)
 
-# Blocks
-# ------
-
-# the first functions of fs in 2^n places, and those after them
-type Taken is Data:
-  Taken{cs: Cells, fs: List<&2, Func>}
-
-def Taken.hi(lo: Cells, r: Taken) -> Taken:
-  match r:
-    case Taken{hi, fs}:
-      Taken{Cells.pair(lo, hi), fs}
-
-def Taken.lo(r: Taken, more: List<&2, Func> -> Taken) -> Taken:
-  match r:
-    case Taken{lo, fs}:
-      Taken.hi(lo, more(fs))
-
-def Cells.take(n: Nat, fs: List<&2, Func>) -> Taken:
-  match n fs:
-    case _ Nil{}:
-      Taken{Cells.free{}, Nil{}}
-    case 0n Con{f, rest}:
-      Taken{Cells.fn{f}, rest}
-    case 1n++p Con{f, rest}:
-      Taken.lo(Cells.take(p, Con{f, rest}), gs => Cells.take(p, gs))
-
-def Blocks.next(r: Taken, j: U32, more: List<&2, Func> -> List<&2, Block>) -> List<&2, Block>:
-  match r:
-    case Taken{cs, fs}:
-      Con{Block{j, cs}, more(fs)}
-
-# the functions fs in n blocks, the first of which is j
-def Funcs.blocks(n: Nat, fs: List<&2, Func>, +j: U32) -> List<&2, Block>:
-  match n:
-    case 0n:
-      Nil{}
-    case 1n+p:
-      Blocks.next(Cells.take(4n, fs), j, gs => Funcs.blocks(p, gs, U32.inc(j)))
-
-# their sum, but for next and over
-def Blocks.sum(bs: List<&2, Block>, s: Sum) -> Sum:
-  match bs:
+def Slots.types(ss: List<&2, Slot>, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
+  match ss:
     case Nil{}:
-      s
-    case Con{Block{j, cs}, rest}:
-      Blocks.sum(rest, Sum.add(Cells.sum(cs, 16, U32.shln(j, 4n)), s))
+      r
+    case Con{Slot.fn{f}, rest}:
+      By.Uleb(Func.type(f), Slots.types(rest, r))
+    case Con{Slot.free{}, rest}:
+      By.Uleb(0, Slots.types(rest, r))
 
-# the functions of the runtime
-def Runtime.blocks(+rt: Ob.Obj) -> List<&2, Block>:
-  Funcs.blocks(U32.to_nat(Blocks.count(U32.from_nat(Obj.count(rt)))), Funcs.rev(Home.funcs(Nt.Home.rt{}, rt, Nil{}), Nil{}), 0)
-
-# the functions os, which have the numbers from i on
-def Over.blocks(+os: List<&2, Func>, i: U32) -> List<&2, Block>:
-  Funcs.blocks(U32.to_nat(Blocks.count(U32.from_nat(List.length(&2, Func, os)))), os, U32.shrn(i, 4n))
-
-def Linked.end(l: Linked) -> U32:
-  match l:
-    case Linked{rt, _, _, _, f, _, _}:
-      Pages.end(Runtime.end(Obj.count(rt)), f)
-
-def Linked.sum(+l: Linked) -> Sum:
-  Blocks.sum(Runtime.blocks(Linked.runtime(l)), Blocks.sum(Over.blocks(Linked.over(l), Linked.end(l)), Pages.sum(Linked.pages(l))))
+# their numbers
+def Slots.entries(ss: List<&2, Slot>, +i: U32, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
+  match ss:
+    case Nil{}:
+      r
+    case Con{_, rest}:
+      By.Uleb(i, Slots.entries(rest, U32.inc(i), r))
 
 # Patches
 # -------
@@ -1772,19 +1697,18 @@ def Linked.sum(+l: Linked) -> Sum:
 # The host keeps the module as arrays of pieces, and gets only those that an edit
 # changes. A piece has a kind k and an index i. The module is the pieces of these kinds,
 # one kind after the other: A (all before the types), T (the types of the functions of a
-# block), E (the tables), X (the table's entries of a block), C (the head of the code), F
-# (a function), H (the head of the names), M (the names of a block). N says how many
-# numbers there are.
+# part), E (the tables), X (the entries of a part in the table), C (the head of the code),
+# F (a function), H (the head of the names), M (the names of a part). N says how many
+# functions there are, and P how many parts.
 
 type Patch is Data:
-  Patch.count{n: U32}
-  Patch.start{top: U32, n: U32, tz: Nat}
-  Patch.tables{n: U32, alloc: U32}
-  Patch.entries{j: U32}
-  Patch.code{n: U32, size: Nat}
-  Patch.names{n: Nat, z: Nat}
+  Patch.count{n: U32, p: U32}
+  Patch.start{top: U32, n: Nat, tz: Nat}
+  Patch.table{n: Nat, a: Nat, z: Nat}
+  Patch.code{n: Nat, size: Nat}
+  Patch.names{k: Nat, z: Nat}
+  Patch.part{p: Part}
   Patch.fn{i: U32, b: Ob.Body, t: Ob.Rows}
-  Patch.block{j: U32, cs: Cells}
 
 def Put.number(+x: U32, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
   By.Put(x, By.Put(U32.shrn(x, 8n), By.Put(U32.shrn(x, 16n), By.Put(U32.shrn(x, 24n), r))))
@@ -1798,46 +1722,39 @@ def Piece.put(p: Piece, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
     case Piece{k, i, +bs}:
       By.Put(k, Put.number(i, Put.number(U32.from_nat(List.length(&2, Word(8n), bs)), List.append(&2, Word(8n), bs, r))))
 
-# how many bytes the LEB128 of all numbers below n are
-def Counts.room(+n: U32) -> Nat:
-  Nat.add(U32.to_nat(n), Nat.add(U32.to_nat(U32.sub(U32.max(n, 128), 128)), Nat.add(U32.to_nat(U32.sub(U32.max(n, 16384), 16384)), U32.to_nat(U32.sub(U32.max(n, 2097152), 2097152)))))
+# all up to the types of the n functions, which take tz bytes. top: the largest type
+def Head.start(top: U32, n: Nat, tz: Nat) -> List<&2, Word(8n)>:
+  Md.Module.start(U32.to_nat(top), n, tz, Nil{})
 
-# the sections 4 to 9, up to the entries of the table, which take z bytes
-def Tables.head(+n: U32, z: Nat, alloc: U32, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
-  +a = alloc
-  Md.Section(4, By.Puts([1, 112, 0], By.Uleb(n, Nil{})),
-    Md.Section(5, By.Puts([1, 0], By.Uleb.nat(Rt.Start.pages(), Nil{})),
-    Md.Section(6, Md.Globals.content(Md.Regs.start(Rt.Layout.main())),
-    Md.Section(7, Md.Exports.content(U32.to_nat(a), 1n+U32.to_nat(a)),
-    By.Put(9, By.Uleb.nat(Nat.add(5n, Nat.add(Uleb.room(n), z)), By.Puts([1, 0, 65, 0, 11], By.Uleb(n, r))))))))
+# the sections after them, up to the entries of the table, which take z bytes. a: the
+# number of alloc
+def Head.table(n: Nat, +a: Nat, z: Nat) -> List<&2, Word(8n)>:
+  Md.Module.table(n, a, 1n+a, z, Nil{})
 
-# the numbers from i on, n of them
-def Counts.from(n: Nat, +i: U32, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
-  match n:
-    case 0n:
-      r
-    case 1n+p:
-      By.Uleb(i, Counts.from(p, U32.inc(i), r))
+def Head.code(n: Nat, size: Nat) -> List<&2, Word(8n)>:
+  Md.Module.code(n, size, Nil{})
+
+# what comes before the names of the k functions, which take z bytes
+def Head.names(+k: Nat, z: Nat) -> List<&2, Word(8n)>:
+  Md.Names.head(Nat.add(Uleb.room(U32.from_nat(k)), z), By.Uleb.nat(k, Nil{}))
 
 # the pieces of a patch
 def Patch.pieces(p: Patch) -> List<&2, Piece>:
   match p:
-    case Patch.count{n}:
-      [Piece{78, n, Nil{}}]
+    case Patch.count{n, q}:
+      [Piece{78, n, Nil{}}, Piece{80, q, Nil{}}]
     case Patch.start{top, n, tz}:
-      [Piece{65, 0, Md.Module.start(U32.to_nat(top), U32.to_nat(n), tz, Nil{})}]
-    case Patch.tables{+n, alloc}:
-      [Piece{69, 0, Tables.head(n, Counts.room(n), alloc, Nil{})}]
-    case Patch.entries{+j}:
-      [Piece{88, j, Counts.from(16n, U32.shln(j, 4n), Nil{})}]
+      [Piece{65, 0, Head.start(top, n, tz)}]
+    case Patch.table{n, a, z}:
+      [Piece{69, 0, Head.table(n, a, z)}]
     case Patch.code{n, size}:
-      [Piece{67, 0, Md.Module.code(U32.to_nat(n), size, Nil{})}]
-    case Patch.names{+n, z}:
-      [Piece{72, 0, Md.Names.head(Nat.add(Uleb.room(U32.from_nat(n)), z), By.Uleb.nat(n, Nil{}))}]
+      [Piece{67, 0, Head.code(n, size)}]
+    case Patch.names{k, z}:
+      [Piece{72, 0, Head.names(k, z)}]
+    case Patch.part{Part{+j, +i, +ss}}:
+      [Piece{84, j, Slots.types(ss, Nil{})}, Piece{88, j, Slots.entries(ss, i, Nil{})}, Piece{77, j, Slots.names(ss, i, Nil{})}]
     case Patch.fn{i, b, t}:
       [Piece{70, i, Ob.Body.bytes(b, t, Nil{})}]
-    case Patch.block{+j, +cs}:
-      [Piece{84, j, Cells.types(cs, 16, Nil{})}, Piece{77, j, Cells.names(cs, 16, U32.shln(j, 4n), Nil{})}]
 
 def Pieces.put(ps: List<&2, Piece>, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
   match ps:
@@ -1860,47 +1777,83 @@ def Patch.room(p: Patch) -> Nat:
   match p:
     case Patch.fn{_, b, _}:
       Nat.add(9n, Body.room(b))
-    case Patch.block{_, _}:
-      U32.to_nat(600)
+    case Patch.part{_}:
+      U32.to_nat(4000)
     case _:
-      64n
+      U32.to_nat(400)
+
+def Rows.none() -> Ob.Rows:
+  Ob.Rows{Ob.Row.none{}, Ob.Row.none{}, Ob.Row.none{}, Ob.Row.none{}}
 
 def Free.patch(i: U32) -> Patch:
-  Patch.fn{i, Ob.Body.filler(), Ob.Rows{Ob.Row.none{}, Ob.Row.none{}, Ob.Row.none{}, Ob.Row.none{}}}
+  Patch.fn{i, Ob.Body.filler(), Rows.none()}
 
-def Frees.patches(fs: List<&2, U32>, r: List<&2, Patch>) -> List<&2, Patch>:
-  match fs:
-    case Nil{}:
+def Slot.free.if(same: Bool, t: Slot, i: U32, r: List<&2, Patch>) -> List<&2, Patch>:
+  match same t:
+    case False{} Slot.free{}:
+      Con{Free.patch(i), r}
+    case _ _:
       r
-    case Con{i, rest}:
-      Frees.patches(rest, Con{Free.patch(i), r})
 
-# n fillers from the number i on
-def Fillers.patches(n: Nat, +i: U32, r: List<&2, Patch>) -> List<&2, Patch>:
-  match n:
-    case 0n:
+# the numbers of ts that are free, and were not in ss; then r
+def Slots.frees(ss: List<&2, Slot>, ts: List<&2, Slot>, +i: U32, r: List<&2, Patch>) -> List<&2, Patch>:
+  match ss ts:
+    case _ Nil{}:
       r
-    case 1n+p:
-      Fillers.patches(p, U32.inc(i), Con{Free.patch(i), r})
+    case Nil{} Con{t, more}:
+      Slot.free.if(False{}, t, i, Slots.frees(Nil{}, more, U32.inc(i), r))
+    case Con{s, rest} Con{+t, more}:
+      Slot.free.if(Slot.is_same(s, t), t, i, Slots.frees(rest, more, U32.inc(i), r))
 
-def Entries.patches(n: Nat, +j: U32, r: List<&2, Patch>) -> List<&2, Patch>:
-  match n:
-    case 0n:
-      r
-    case 1n+p:
-      Entries.patches(p, U32.inc(j), Con{Patch.entries{j}, r})
+def Slots.are_same(ss: List<&2, Slot>, ts: List<&2, Slot>) -> Bool:
+  match ss ts:
+    case Nil{} Nil{}:
+      True{}
+    case Con{s, +rest} Con{t, +more}:
+      Bool.and(Slot.is_same(s, t), Slots.are_same(rest, more))
+    case _ _:
+      False{}
 
-def Blocks.patches(bs: List<&2, Block>, r: List<&2, Patch>) -> List<&2, Patch>:
-  match bs:
-    case Nil{}:
+def Part.patch.if(same: Bool, ss: List<&2, Slot>, q: Part, r: List<&2, Patch>) -> List<&2, Patch>:
+  match same q:
+    case True{} _:
       r
-    case Con{Block{j, cs}, rest}:
-      Blocks.patches(rest, Con{Patch.block{j, cs}, r})
+    case False{} Part{j, +i, +ts}:
+      Con{Patch.part{Part{j, i, ts}}, Slots.frees(ss, ts, i, r)}
+
+# what changes at the part q, whose numbers were ss, but for the functions; then r. None{}:
+# the part is new
+def Part.patch(ss: Maybe<&2, List<&2, Slot>>, +q: Part, r: List<&2, Patch>) -> List<&2, Patch>:
+  match ss:
+    case Some{+ss0}:
+      Part.patch.if(Slots.are_same(ss0, Part.slots(q)), ss0, q, r)
+    case None{}:
+      Part.patch.if(False{}, Nil{}, q, r)
+
+# the same for a page, when it is there
+def Page.patch(ts: Maybe<&2, List<&2, Slot>>, ss: Maybe<&2, List<&2, Slot>>, j: U32, i: U32, r: List<&2, Patch>) -> List<&2, Patch>:
+  match ts:
+    case Some{ts0}:
+      Part.patch(ss, Part{j, i, ts0}, r)
+    case None{}:
+      r
+
+# the same for the pages u, which were t before the changes cs
+def Pages.patches(d: Nat, t: Pages, u: Pages, cs: Changes, +a: U32, +y: Layout, r: List<&2, Patch>) -> List<&2, Patch>:
+  match d cs:
+    case _ Changes.none{}:
+      r
+    case 0n _:
+      Page.patch(Pages.slots(u), Pages.slots(t), U32.inc(a), Layout.at(y, a), r)
+    case 1n++e +c0:
+      +t0 = t
+      +u0 = u
+      Pages.patches(e, Pages.lo(t0), Pages.lo(u0), Changes.lo(c0), a, y, Pages.patches(e, Pages.hi(t0), Pages.hi(u0), Changes.hi(c0), U32.add(a, U32.shln(1, e)), y, r))
 
 # Functions that are not what they were
 # -------------------------------------
 
-def Parts.same.if(same: Bool, rest: Unit -> Bool) -> Bool:
+def Same.if(same: Bool, rest: Unit -> Bool) -> Bool:
   match same:
     case True{}:
       rest(Unit{})
@@ -1914,29 +1867,28 @@ def Parts.same(ps: List<&2, Ob.Part>, qs: List<&2, Ob.Part>, +t: Ob.Rows, +u: Ob
     case Nil{} Nil{}:
       True{}
     case Con{Ob.Part.byte{a}, +ps2} Con{Ob.Part.byte{b}, +qs2}:
-      Parts.same.if(U32.is_eq(a, b), y => Parts.same(ps2, qs2, t, u))
+      Same.if(U32.is_eq(a, b), y => Parts.same(ps2, qs2, t, u))
     case Con{Ob.Part.four{a}, +ps2} Con{Ob.Part.four{b}, +qs2}:
-      Parts.same.if(U32.is_eq(a, b), y => Parts.same(ps2, qs2, t, u))
+      Same.if(U32.is_eq(a, b), y => Parts.same(ps2, qs2, t, u))
     case Con{Ob.Part.fn{r, p, x}, +ps2} Con{Ob.Part.fn{s, q, y}, +qs2}:
-      Parts.same.if(U32.is_eq(Ob.Rows.fn(r, p, x, t), Ob.Rows.fn(s, q, y, u)), z => Parts.same(ps2, qs2, t, u))
+      Same.if(U32.is_eq(Ob.Rows.fn(r, p, x, t), Ob.Rows.fn(s, q, y, u)), z => Parts.same(ps2, qs2, t, u))
     case Con{Ob.Part.fn_low{r, p, x}, +ps2} Con{Ob.Part.fn_low{s, q, y}, +qs2}:
-      Parts.same.if(U32.is_eq(Ob.Rows.fn(r, p, x, t), Ob.Rows.fn(s, q, y, u)), z => Parts.same(ps2, qs2, t, u))
+      Same.if(U32.is_eq(Ob.Rows.fn(r, p, x, t), Ob.Rows.fn(s, q, y, u)), z => Parts.same(ps2, qs2, t, u))
     case Con{Ob.Part.kind{p}, +ps2} Con{Ob.Part.kind{q}, +qs2}:
-      Parts.same.if(U32.is_eq(Ob.Rows.kind(p, t), Ob.Rows.kind(q, u)), y => Parts.same(ps2, qs2, t, u))
+      Same.if(U32.is_eq(Ob.Rows.kind(p, t), Ob.Rows.kind(q, u)), y => Parts.same(ps2, qs2, t, u))
     case Con{Ob.Part.kind_low{p}, +ps2} Con{Ob.Part.kind_low{q}, +qs2}:
-      Parts.same.if(U32.is_eq(Ob.Rows.kind(p, t), Ob.Rows.kind(q, u)), y => Parts.same(ps2, qs2, t, u))
+      Same.if(U32.is_eq(Ob.Rows.kind(p, t), Ob.Rows.kind(q, u)), y => Parts.same(ps2, qs2, t, u))
     case Con{Ob.Part.ctor{p, f, a}, +ps2} Con{Ob.Part.ctor{q, g, b}, +qs2}:
-      Parts.same.if(Bool.and(U32.is_eq(Ob.Rows.kind(p, t), Ob.Rows.kind(q, u)), Bool.and(U32.is_eq(f, g), U32.is_eq(a, b))), y => Parts.same(ps2, qs2, t, u))
+      Same.if(Bool.and(U32.is_eq(Ob.Rows.kind(p, t), Ob.Rows.kind(q, u)), Bool.and(U32.is_eq(f, g), U32.is_eq(a, b))), y => Parts.same(ps2, qs2, t, u))
     case _ _:
       False{}
 
 def Body.same(b: Ob.Body, c: Ob.Body, t: Ob.Rows, u: Ob.Rows) -> Bool:
   match b c:
     case Ob.Body{_, m, ps} Ob.Body{_, n, qs}:
-      Parts.same.if(Nat.is_eq(m, n), x => Parts.same(ps, qs, t, u))
+      Same.if(Nat.is_eq(m, n), x => Parts.same(ps, qs, t, u))
 
-# the numbers of the functions of one home, the last one first: all from 0 to n - 1 for
-# the runtime
+# the numbers of the functions of a home: the runtime's are their own
 type Numbers is Data:
   Numbers.of{ns: Ob.Fns}
   Numbers.all{}
@@ -1948,200 +1900,154 @@ def Numbers.at(ns: Numbers, u: Nat) -> U32:
     case Numbers.all{}:
       U32.from_nat(u)
 
-def Body.moved(same: Bool, i: U32, b: Ob.Body, t: Ob.Rows, r: List<&2, Patch>) -> List<&2, Patch>:
+def Body.patch(same: Bool, i: U32, b: Ob.Body, t: Ob.Rows, r: List<&2, Patch>) -> List<&2, Patch>:
   match same:
     case True{}:
       r
     case False{}:
       Con{Patch.fn{i, b, t}, r}
 
-# the functions bs of a home, the last one first, of which there are n, but for those that
-# are where they were and the same bytes. cs, m, ms, u: what the home was
-def Bodies.moved(bs: List<&2, Ob.Body>, n: Nat, cs: List<&2, Ob.Body>, m: Nat, +ns: Numbers, +ms: Numbers, +t: Ob.Rows, +u: Ob.Rows, r: List<&2, Patch>) -> List<&2, Patch>:
-  match bs n cs m:
-    case Con{+b, rest} 1n++p Con{c, more} 1n++q:
-      Bodies.moved(rest, p, more, q, ns, ms, t, u, Body.moved(Parts.same.if(U32.is_eq(Numbers.at(ns, p), Numbers.at(ms, q)), x => Body.same(b, c, t, u)), Numbers.at(ns, p), b, t, r))
-    case Con{b, rest} 1n++p Nil{} _:
-      Bodies.moved(rest, p, Nil{}, 0n, ns, ms, t, u, Con{Patch.fn{Numbers.at(ns, p), b, t}, r})
-    case Con{b, rest} 1n++p Con{_, _} 0n:
-      Bodies.moved(rest, p, Nil{}, 0n, ns, ms, t, u, Con{Patch.fn{Numbers.at(ns, p), b, t}, r})
-    case _ _ _ _:
+# the functions bs of a home, from the number u on, but for those that are where they were
+# and the same bytes. cs, ms, s: what the home had before
+def Bodies.patches(bs: List<&2, Ob.Body>, cs: List<&2, Ob.Body>, +u: Nat, +ns: Numbers, +ms: Numbers, +t: Ob.Rows, +s: Ob.Rows, r: List<&2, Patch>) -> List<&2, Patch>:
+  match bs cs:
+    case Nil{} _:
       r
+    case Con{b, rest} Nil{}:
+      Con{Patch.fn{Numbers.at(ns, u), b, t}, Bodies.patches(rest, Nil{}, 1n+u, ns, ms, t, s, r)}
+    case Con{+b, rest} Con{c, more}:
+      +i = Numbers.at(ns, u)
+      Body.patch(Same.if(U32.is_eq(i, Numbers.at(ms, u)), x => Body.same(b, c, t, s)), i, b, t, Bodies.patches(rest, more, 1n+u, ns, ms, t, s, r))
 
-# bs without its first n functions
-def Bodies.drop(n: Nat, bs: List<&2, Ob.Body>) -> List<&2, Ob.Body>:
-  List.drop(&2, Ob.Body, bs, n)
+# the numbers of the names in the tables of the object o, in the program l
+def Linked.rows(o: Ob.Obj, l: Linked) -> Ob.Rows:
+  match l:
+    case Linked{_, ms, ls, _, _}:
+      Tables.rows(Obj.tables(o), ms, ls)
 
-def Obj.list(o: Ob.Obj) -> List<&2, Ob.Body>:
-  match o:
-    case Ob.Obj{_, _, bs, _}:
-      bs
+# what the functions of a home are, and their numbers
+type Code is Data:
+  Code{bs: List<&2, Ob.Body>, ns: Numbers, t: Ob.Rows}
 
-# the last functions of bs, of which there are n, that the home did not have when it had
-# m; then those of the others that are not what they were
-def Obj.moved(+o: Ob.Obj, +p: Ob.Obj, +ns: Numbers, ms: Numbers, +t: Ob.Rows, u: Ob.Rows, r: List<&2, Patch>) -> List<&2, Patch>:
-  +n = Obj.count(o)
-  +m = Obj.count(p)
-  +k = Nat.min(n, m)
-  Bodies.moved(List.take(&2, Ob.Body, Obj.list(o), Nat.sub(n, k)), n, Nil{}, 0n, ns, Numbers.all{}, t, t,
-    Bodies.moved(Bodies.drop(Nat.sub(n, k), Obj.list(o)), k, Bodies.drop(Nat.sub(m, k), Obj.list(p)), k, ns, ms, t, u, r))
+def Member.code(m: Maybe<&2, Member>, l: Linked) -> Code:
+  match m:
+    case Some{Member{+o, ns}}:
+      Code{Obj.bodies(o), Numbers.of{ns}, Linked.rows(o, l)}
+    case None{}:
+      Code{Nil{}, Numbers.all{}, Rows.none()}
 
-# those of a home that is another one than before, or names functions that moved
-def Member.moved(m: Maybe<&2, Member>, was: Maybe<&2, Member>, +old: Linked, +new: Linked, r: List<&2, Patch>) -> List<&2, Patch>:
-  match m was:
-    case Some{Member{+o, ns}} Some{Member{+p, ms}}:
-      Obj.moved(o, p, Numbers.of{ns}, Numbers.of{ms}, Members.rows(Obj.tables(o), Linked.members(new), Labels.trie(Linked.labels(new))), Members.rows(Obj.tables(p), Linked.members(old), Labels.trie(Linked.labels(old))), r)
-    case Some{Member{+o, ns}} None{}:
-      +t = Members.rows(Obj.tables(o), Linked.members(new), Labels.trie(Linked.labels(new)))
-      Obj.moved(o, Ob.Obj.empty(), Numbers.of{ns}, Numbers.all{}, t, t, r)
-    case None{} _:
-      r
+def Home.code(h: Nt.Home, +l: Linked) -> Code:
+  match h:
+    case Nt.Home.rt{}:
+      +o = Linked.runtime(l)
+      Code{Obj.bodies(o), Numbers.all{}, Linked.rows(o, l)}
+    case Nt.Home.def{s, k}:
+      Member.code(Homes.get(Member, Nt.Home.def{s, k}, Linked.members(l)), l)
 
-def Homes.moved(hs: List<&2, Nt.Home>, +old: Linked, +new: Linked, r: List<&2, Patch>) -> List<&2, Patch>:
+def Code.patches(c: Code, d: Code, r: List<&2, Patch>) -> List<&2, Patch>:
+  match c d:
+    case Code{bs, ns, t} Code{cs, ms, s}:
+      Bodies.patches(bs, cs, 0n, ns, ms, t, s, r)
+
+# the functions of the homes hs in l that are not what they were in o, then r
+def Homes.patches(hs: List<&2, Nt.Home>, +o: Linked, +l: Linked, r: List<&2, Patch>) -> List<&2, Patch>:
   match hs:
     case Nil{}:
       r
     case Con{+h, rest}:
-      Homes.moved(rest, old, new, Member.moved(Homes.get(Member, h, Linked.members(new)), Homes.get(Member, h, Linked.members(old)), old, new, r))
+      Code.patches(Home.code(h, l), Home.code(h, o), Homes.patches(rest, o, l, r))
 
-def Side.patches(t: Nm.Trie<Member>, +new: Linked, r: List<&2, Patch>) -> List<&2, Patch>:
-  match t:
-    case Nm.Trie.empty{}:
-      r
-    case Nm.Trie.node{_, _, m, lo, hi}:
-      Side.patches(lo, new, Side.patches(hi, new, Member.moved(m, None{}, new, new, r)))
+# Programs as bytes
+# -----------------
 
-def Members.patches(ms: Homes<Member>, +new: Linked, r: List<&2, Patch>) -> List<&2, Patch>:
-  match ms:
-    case Homes{cs, vs, ts}:
-      Side.patches(cs, new, Side.patches(vs, new, Side.patches(ts, new, r)))
+# all but the part of the functions that found no place
+def Linked.sum(+l: Linked) -> Sum:
+  Sum.add(Slots.sum(Runtime.slots(Linked.runtime(l)), 0), Sum.add(Pages.sum(Linked.pages(l)), Part.sum(Linked.over(l))))
 
-def Linked.rows(o: Ob.Obj, l: Linked) -> Ob.Rows:
-  match l:
-    case Linked{_, ms, ls, _, _, _, _}:
-      Members.rows(Obj.tables(o), ms, Labels.trie(ls))
+# how many numbers there are
+def Linked.size(+l: Linked) -> Nat:
+  +f = Linked.form(l)
+  Nat.add(Runtime.end(Linked.runtime(l)), Nat.add(Nat.mul(U32.to_nat(Form.count(f)), Pages.half(Form.places(f))), Part.size(Linked.over(l))))
 
-# Steps
-# -----
+# how many functions there are at them
+def Linked.funcs(+l: Linked) -> Nat:
+  Nat.add(Obj.count(Linked.runtime(l)), Linked.count(l))
 
-def Patches.if(same: Bool, p: Unit -> List<&2, Patch>, r: List<&2, Patch>) -> List<&2, Patch>:
-  match same:
-    case True{}:
-      r
-    case False{}:
-      List.append(&2, Patch, p(Unit{}), r)
+# the number of the export alloc, the last function of the runtime but one
+def Linked.alloc(l: Linked) -> Nat:
+  Nat.sub(Obj.count(Linked.runtime(l)), 2n)
 
-# what comes before the functions, and between them. m and n: how many numbers there were,
-# and are; k: how many functions; a: the number of alloc, moved: which was another one
-def Sum.patches(v: Sum, w: Sum, +m: U32, +n: U32, k: Nat, a: U32, moved: Bool, r: List<&2, Patch>) -> List<&2, Patch>:
-  match v w:
-    case Sum{_, t, _, p, _, _} Sum{size, +u, z, +q, _, _}:
-      +same = U32.is_eq(m, n)
-      Con{Patch.code{n, size}, Con{Patch.names{k, z},
-        Patches.if(Bool.and(same, Bool.and(Nat.is_eq(t, u), U32.is_eq(p, q))), x => [Patch.start{q, n, u}],
-          Patches.if(Bool.and(same, Bool.not(moved)), x => [Patch.count{n}, Patch.tables{n, a}], Entries.patches(U32.to_nat(U32.sub(U32.shrn(U32.max(m, n), 4n), U32.shrn(m, 4n))), U32.shrn(m, 4n), r)))}}
+# m: how many numbers there were; 0 for no program
+def Start.is_same(s: Sum, t: Sum, +m: Nat, +n: Nat) -> Bool:
+  match s t:
+    case Sum{_, x, _, _, p, _, _} Sum{_, y, _, _, q, _, _}:
+      Bool.and(Bool.and(Bool.not(Nat.is_eq(m, 0n)), Nat.is_eq(m, n)), Bool.and(Nat.is_eq(x, y), U32.is_eq(p, q)))
 
-def Types.same(bs: List<&2, Ob.Body>, cs: List<&2, Ob.Body>) -> Bool:
-  match bs cs:
-    case Nil{} Nil{}:
-      True{}
-    case Con{b, +r} Con{c, +s}:
-      Parts.same.if(U32.is_eq(Body.type(b), Body.type(c)), x => Types.same(r, s))
-    case _ _:
-      False{}
-
-# the runtime's functions, and the free numbers after them
-def Runtime.patches(+o: Ob.Obj, +p: Ob.Obj, +old: Linked, +new: Linked, r: List<&2, Patch>) -> List<&2, Patch>:
-  +n = Obj.count(o)
-  Patches.if(Types.same(Obj.list(o), Obj.list(p)), x => Blocks.patches(Runtime.blocks(o), Fillers.patches(Nat.sub(U32.to_nat(Runtime.end(n)), n), U32.from_nat(n), Nil{})),
-    Obj.moved(o, p, Numbers.all{}, Numbers.all{}, Linked.rows(o, new), Linked.rows(p, old), r))
-
-# the numbers after the pages, but for the functions
-def Over.patches(+l: Linked, r: List<&2, Patch>) -> List<&2, Patch>:
-  +os = Linked.over(l)
-  +i = U32.add(Linked.end(l), U32.from_nat(List.length(&2, Func, os)))
-  Blocks.patches(Over.blocks(os, Linked.end(l)), Fillers.patches(U32.to_nat(U32.sub(Linked.width(l), i)), i, r))
-
-def Side.moved(+s: Nt.Side, t: Nm.Trie<Member>, +old: Linked, +new: Linked, r: List<&2, Patch>) -> List<&2, Patch>:
-  match t:
-    case Nm.Trie.empty{}:
-      r
-    case Nm.Trie.node{_, k, m, lo, hi}:
-      Side.moved(s, lo, old, new, Side.moved(s, hi, old, new, Member.moved(m, Homes.get(Member, Nt.Home.def{s, k}, Linked.members(old)), old, new, r)))
-
-def Members.moved(ms: Homes<Member>, +old: Linked, +new: Linked, r: List<&2, Patch>) -> List<&2, Patch>:
-  match ms:
-    case Homes{cs, vs, ts}:
-      Side.moved(Nt.Side.call{}, cs, old, new, Side.moved(Nt.Side.value{}, vs, old, new, Side.moved(Nt.Side.tree{}, ts, old, new, r)))
-
-# labels: whether one of them has another number, which any home may name
-def Step.homes(all: Bool, labels: Bool, hs: List<&2, Nt.Home>, +old: Linked, +new: Linked, r: List<&2, Patch>) -> List<&2, Patch>:
-  match all labels:
+def Start.patch(same: Bool, s: Sum, n: Nat, r: List<&2, Patch>) -> List<&2, Patch>:
+  match same s:
     case True{} _:
-      Members.patches(Linked.members(new), new, r)
-    case False{} True{}:
-      Members.moved(Linked.members(new), old, new, r)
-    case False{} False{}:
-      Homes.moved(hs, old, new, r)
+      r
+    case False{} Sum{_, tz, _, _, top, _, _}:
+      Con{Patch.start{top, n, tz}, r}
 
-# what the host needs to come from the program old to that of s. hs: the homes that are
-# not what they were, or may name a function that moved
-def Step.patches(s: Step, +old: Linked, hs: List<&2, Nt.Home>) -> List<&2, Patch>:
+# the heads of a program of p parts and n numbers with the sum s and k functions; a: the
+# number of alloc
+def Heads.patches(s: Sum, +n: Nat, p: U32, k: Nat, a: Nat, r: List<&2, Patch>) -> List<&2, Patch>:
   match s:
-    case Step{+new, _, fs, bs, over, all}:
-      +r = Obj.count(Linked.runtime(new))
-      Sum.patches(Linked.sum(old), Linked.sum(new), Linked.width(old), Linked.width(new), Nat.add(r, Linked.count(new)), U32.from_nat(Nat.sub(r, 2n)), Bool.not(Nat.is_eq(r, Obj.count(Linked.runtime(old)))),
-        Runtime.patches(Linked.runtime(new), Linked.runtime(old), old, new,
-          Patches.if(Bool.not(over), x => Over.patches(new, Nil{}),
-            Frees.patches(fs, Blocks.patches(bs, Step.homes(all, Labels.moved(Linked.labels(new)), hs, old, new, Nil{}))))))
+    case Sum{size, _, es, z, _, _, _}:
+      Con{Patch.count{U32.from_nat(n), p}, Con{Patch.table{n, a, es}, Con{Patch.code{n, size}, Con{Patch.names{k, z}, r}}}}
 
-def Sum.fits(s: Sum, n: U32) -> Bool:
+# the part of the runtime
+def Linked.first(l: Linked) -> Part:
+  Part{0, 0, Runtime.slots(Linked.runtime(l))}
+
+def Slots.some(ss: List<&2, Slot>) -> Maybe<&2, List<&2, Slot>>:
+  match ss:
+    case Nil{}:
+      None{}
+    case Con{s, rest}:
+      Some{Con{s, rest}}
+
+# its numbers; None{} when it has none
+def Linked.starts(l: Linked) -> Maybe<&2, List<&2, Slot>>:
+  Slots.some(Part.slots(Linked.first(l)))
+
+# what the host needs to come from the program of the step before it to the one after it.
+# hs: the homes that are not what they were, or that name a function or a label with
+# another number
+def Step.patches(s: Step, hs: List<&2, Nt.Home>) -> List<&2, Patch>:
   match s:
-    case Sum{size, _, z, _, _, _}:
-      Bool.and(U32.is_lt(n, 134217728), Bool.and(Nt.Nat.fits(Nat.add(5n, size)), Nt.Nat.fits(Nat.add(32n, z))))
+    case Step{+o, +l, _, _, cs}:
+      +z = Linked.sum(l)
+      +n = Linked.size(l)
+      +q = Linked.over(l)
+      Heads.patches(z, n, U32.inc(U32.inc(Linked.width(l))), Linked.funcs(l), Linked.alloc(l),
+        Start.patch(Start.is_same(Linked.sum(o), z, Linked.size(o), n), z, n,
+          Part.patch(Linked.starts(o), Linked.first(l),
+            Pages.patches(Pages.depth(), Linked.pages(o), Linked.pages(l), cs, 0, Linked.layout(l),
+              Part.patch(Part.old(Linked.over(o), q), q, Homes.patches(Con{Nt.Home.rt{}, hs}, o, l, Nil{}))))))
 
-# whether the numbers of l fit into the format
+# the section of the types has about n^2 / 2 bytes for functions that take up to n words
+def Sum.fits(s: Sum) -> Bool:
+  match s:
+    case Sum{size, _, _, z, top, _, _}:
+      Bool.and(U32.is_lt(top, 32768), Bool.and(Nt.Nat.fits(Nat.add(5n, size)), Nt.Nat.fits(Nat.add(32n, z))))
+
+# n doubled k times
+def Nat.twice(k: Nat, n: Nat) -> Nat:
+  match k:
+    case 0n:
+      n
+    case 1n+j:
+      Nat.twice(j, Nat.double(n))
+
+# whether the numbers of l fit into the format: fewer than 2^27 numbers, 2^21 pages and
+# 2^24 labels that are not the first with their bits, and sections of fewer than 2^32
+# bytes. A comparison with one of these numbers would have a proof count up to it
 def Linked.fits(+l: Linked) -> Bool:
-  Bool.and(Nat.is_lt(Nat.add(Obj.count(Linked.runtime(l)), Linked.count(l)), U32.to_nat(134217728)),
-    Bool.and(Nat.is_lt(List.length(&2, List<&2, Word(8n)>, Labels.others(Linked.labels(l))), U32.to_nat(33554368)), Sum.fits(Linked.sum(l), Linked.width(l))))
-
-# Modules
-# -------
-
-def Blocks.types(bs: List<&2, Block>, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
-  match bs:
-    case Nil{}:
-      r
-    case Con{Block{_, cs}, rest}:
-      Cells.types(cs, 16, Blocks.types(rest, r))
-
-def Pages.types(t: Pages, +w: U32, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
-  match t:
-    case Pages.none{}:
-      r
-    case Pages.page{_, p}:
-      Cells.types(Page.cells(p), w, r)
-    case Pages.node{_, lo, hi}:
-      Pages.types(lo, w, Pages.types(hi, w, r))
-
-def Blocks.names(bs: List<&2, Block>, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
-  match bs:
-    case Nil{}:
-      r
-    case Con{Block{j, cs}, rest}:
-      Cells.names(cs, 16, U32.shln(j, 4n), Blocks.names(rest, r))
-
-# d: how deep t is; a: its first page; i: the first number of all pages
-def Pages.names(d: Nat, t: Pages, +a: U32, +i: U32, +w: Nat, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
-  match d t:
-    case _ Pages.none{}:
-      r
-    case _ Pages.page{_, p}:
-      Cells.names(Page.cells(p), U32.shln(1, w), U32.add(i, U32.shln(a, w)), r)
-    case 1n++e Pages.node{_, lo, hi}:
-      Pages.names(e, lo, a, i, w, Pages.names(e, hi, U32.add(a, U32.shln(1, e)), i, w, r))
-    case 0n Pages.node{_, _, _}:
-      r
+  Bool.and(Nt.Nat.fits(Nat.twice(5n, Linked.size(l))),
+    Bool.and(Nt.Nat.fits(Nat.twice(11n, U32.to_nat(Linked.width(l)))),
+      Bool.and(Nt.Nat.fits(Nat.twice(8n, List.length(&2, List<&2, Word(8n)>, Labels.others(Linked.labels(l))))), Sum.fits(Linked.sum(l)))))
 
 # the numbers that the names of each home are, once for all of its functions
 def Trie.rows(t: Nm.Trie<Member>, +l: Linked) -> Nm.Trie<Ob.Rows>:
@@ -2158,71 +2064,66 @@ def Homes.rows(ms: Homes<Member>, +l: Linked) -> Homes<Ob.Rows>:
     case Homes{cs, vs, ts}:
       Homes{Trie.rows(cs, l), Trie.rows(vs, l), Trie.rows(ts, l)}
 
-def Rows.none() -> Ob.Rows:
-  Ob.Rows{Ob.Row.none{}, Ob.Row.none{}, Ob.Row.none{}, Ob.Row.none{}}
+# the numbers for the home h, of ts, or t0 for the runtime. a: Home.hash(h)
+def Homes.row(h: Nt.Home, +a: U32, ts: Homes<Ob.Rows>, t0: Ob.Rows) -> Ob.Rows:
+  match h:
+    case Nt.Home.def{s, k}:
+      Maybe.default(&2, Ob.Rows, Nm.Trie.find(Ob.Rows, Homes.side(Ob.Rows, s, ts), a, a, k), t0)
+    case Nt.Home.rt{}:
+      t0
 
-def Fillers.code(n: Nat, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
-  match n:
-    case 0n:
-      r
-    case 1n+p:
-      Ob.Body.bytes(Ob.Body.filler(), Rows.none(), Fillers.code(p, r))
-
-# the functions of the w places of t. ts: the numbers for the homes; t0: for the others
-def Func.code(f: Func, ts: Homes<Ob.Rows>, t0: Ob.Rows, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
-  match f:
-    case Func{_, h, _, _, _, _, b}:
-      Ob.Body.bytes(b, Maybe.default(&2, Ob.Rows, Homes.get(Ob.Rows, h, ts), t0), r)
-
-def Cells.code(t: Cells, +w: U32, +ts: Homes<Ob.Rows>, +t0: Ob.Rows, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
-  match t:
-    case Cells.free{}:
-      Fillers.code(U32.to_nat(w), r)
-    case Cells.fn{f}:
-      Func.code(f, ts, t0, r)
-    case Cells.node{_, lo, hi}:
-      +v = U32.shr(w)
-      Cells.code(lo, v, ts, t0, Cells.code(hi, v, ts, t0, r))
-
-def Blocks.code(bs: List<&2, Block>, +ts: Homes<Ob.Rows>, +t0: Ob.Rows, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
-  match bs:
+# the functions ss, then r. ts: the numbers for the homes; t0: for the runtime
+def Slots.code(ss: List<&2, Slot>, +ts: Homes<Ob.Rows>, +t0: Ob.Rows, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
+  match ss:
     case Nil{}:
       r
-    case Con{Block{_, cs}, rest}:
-      Cells.code(cs, 16, ts, t0, Blocks.code(rest, ts, t0, r))
+    case Con{Slot.fn{Func{_, h, _, a, _, _, _, b}}, rest}:
+      Ob.Body.bytes(b, Homes.row(h, a, ts, t0), Slots.code(rest, ts, t0, r))
+    case Con{Slot.free{}, rest}:
+      Ob.Body.bytes(Ob.Body.filler(), Rows.none(), Slots.code(rest, ts, t0, r))
 
-def Pages.code(t: Pages, +w: U32, +ts: Homes<Ob.Rows>, +t0: Ob.Rows, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
-  match t:
-    case Pages.none{}:
+def Parts.types(ps: List<&2, Part>, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
+  match ps:
+    case Nil{}:
       r
-    case Pages.page{_, p}:
-      Cells.code(Page.cells(p), w, ts, t0, r)
-    case Pages.node{_, lo, hi}:
-      Pages.code(lo, w, ts, t0, Pages.code(hi, w, ts, t0, r))
+    case Con{Part{_, _, ss}, rest}:
+      Slots.types(ss, Parts.types(rest, r))
 
-def Module.of(s: Sum, +n: U32, +a: U32, +k: Nat, types: List<&2, Word(8n)> -> List<&2, Word(8n)>, code: List<&2, Word(8n)> -> List<&2, Word(8n)>, names: List<&2, Word(8n)> -> List<&2, Word(8n)>) -> List<&2, Word(8n)>:
+def Parts.entries(ps: List<&2, Part>, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
+  match ps:
+    case Nil{}:
+      r
+    case Con{Part{_, i, ss}, rest}:
+      Slots.entries(ss, i, Parts.entries(rest, r))
+
+def Parts.code(ps: List<&2, Part>, +ts: Homes<Ob.Rows>, +t0: Ob.Rows, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
+  match ps:
+    case Nil{}:
+      r
+    case Con{Part{_, _, ss}, rest}:
+      Slots.code(ss, ts, t0, Parts.code(rest, ts, t0, r))
+
+def Parts.names(ps: List<&2, Part>, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
+  match ps:
+    case Nil{}:
+      r
+    case Con{Part{_, i, ss}, rest}:
+      Slots.names(ss, i, Parts.names(rest, r))
+
+def Linked.parts(+l: Linked) -> List<&2, Part>:
+  Con{Linked.first(l), Pages.parts(Pages.depth(), Linked.pages(l), 0, Linked.layout(l), [Linked.over(l)])}
+
+def Module.of(s: Sum, +n: Nat, a: Nat, k: Nat, +ps: List<&2, Part>, ts: Homes<Ob.Rows>, t0: Ob.Rows) -> List<&2, Word(8n)>:
   match s:
-    case Sum{size, tz, z, top, _, _}:
-      Md.Module.start(U32.to_nat(top), U32.to_nat(n), tz, types(
-        Tables.head(n, Counts.room(n), a, Counts.from(U32.to_nat(n), 0,
-          Md.Module.code(U32.to_nat(n), size, code(
-            Md.Names.head(Nat.add(Uleb.room(U32.from_nat(k)), z), By.Uleb.nat(k, names(Nil{})))))))))
+    case Sum{size, tz, es, z, top, _, _}:
+      List.append(&2, Word(8n), Head.start(top, n, tz), Parts.types(ps,
+        List.append(&2, Word(8n), Head.table(n, a, es), Parts.entries(ps,
+          List.append(&2, Word(8n), Head.code(n, size), Parts.code(ps, ts, t0,
+            List.append(&2, Word(8n), Head.names(k, z), Parts.names(ps, Nil{}))))))))
 
 # the module of the program l
 def Linked.bytes(+l: Linked) -> List<&2, Word(8n)>:
-  +rt = Linked.runtime(l)
-  +f = Linked.form(l)
-  +t = Linked.pages(l)
-  +w = Form.width(f)
-  +i = Runtime.end(Obj.count(rt))
-  +as = Runtime.blocks(rt)
-  +zs = Over.blocks(Linked.over(l), Linked.end(l))
-  +ts = Homes.rows(Linked.members(l), l)
-  +t0 = Linked.rows(rt, l)
-  Module.of(Linked.sum(l), Linked.width(l), U32.from_nat(Nat.sub(Obj.count(rt), 2n)), Nat.add(Obj.count(rt), Linked.count(l)),
-    r => Blocks.types(as, Pages.types(t, w, Blocks.types(zs, r))),
-    r => Blocks.code(as, ts, t0, Pages.code(t, w, ts, t0, Blocks.code(zs, ts, t0, r))),
-    r => Blocks.names(as, Pages.names(Form.depth(f), t, 0, i, Form.places(f), Blocks.names(zs, r))))
+  Module.of(Linked.sum(l), Linked.size(l), Linked.alloc(l), Linked.funcs(l), Linked.parts(l), Homes.rows(Linked.members(l), l), Linked.rows(Linked.runtime(l), l))
 
 def Linked.module.if(fits: Bool, l: Linked) -> Maybe<&2, List<&2, Word(8n)>>:
   match fits:

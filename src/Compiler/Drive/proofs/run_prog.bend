@@ -8,10 +8,8 @@ import Base
 import ../../../Book/impl.bend as Bk
 import ../../Naive/turns.bend as Nu
 import ../../Native/impl.bend as Nt
-import ../../Flow/impl.bend as Fl
 import ../../Flow/spec.bend as Fs
 import ../../Build/program.bend as Bp
-import ./den.bend as D
 import ./rel.bend as R
 import ./tab_nat.bend as T
 import ./run_book.bend as B

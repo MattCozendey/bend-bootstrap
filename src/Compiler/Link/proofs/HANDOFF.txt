@@ -31,8 +31,26 @@ IN THE SUBSET
  subset.bend   linked: a session of the module is never unsupported, on any engine
  source.bend   valid: what Nt.Program.is_valid gives; session, run: the two laws "in the subset", from Of(c, w)
 
+THE SIMULATION: the code of Emit does in Wasm what Native says
+ rel.bend      Is(n, w, hi, lo): two halves of 64 bits are the word w of Native; own, few, lab.*
+ tag.bend, look.bend, range.bend, kinds.bend, special.bend, short.bend, seen.bend, equal.bend, compare.bend,
+ rels.bend, ctors.bend, finds.bend, asks_*.bend: kinds, flags and what a test computes from them
+ place.bend    Pl: all that the code of an expression leaves as it is; Runs(p, xs, st, h, l, ys, su): from the code
+               xs to the code ys after it, and the operands st become su; frag: code without loads, by evaluation
+ steps.bend    the other instructions at a place: get, reg, load, load8; if (a branch at the place In(p, ps, st))
+ uses.bend     Knows: the program uses the labels that a code of Emit names
+ sim_test.bend, sim_ctor.bend, sim_test2.bend, sim_tests.bend: mid, fin: each test
+ sim_op.bend, sim_op2.bend, sim_op3.bend, sim_prim.bend, sim_prim2.bend: the code of each operation, on halves
+ good.bend     Good: the word of an operation, with its code; calc: Native's word, when it fits
+ ops_*.bend    each operation of Native: its word is there; sim_ops.bend: mid, fin for all of them
+ state.bend    Locs, Regs (Hold: the register hp), Mems; Sees: all of this at a place; writes of a word
+ sim_read.bend, sim_load.bend, sim_part.bend, sim_field.bend: locals, registers, loads, bytes, fields
+ labs.bend     Labs: the labels of an expression of Native; constants
+ sim_code.bend, sim_op_exp.bend: how the codes of parts go one after another
+ sim_exp.bend  exp: the code of any valid expression pushes its word
+
 LEFT
- 1. The simulation: Ins.run by its fuel; a relation of words, locals, registers and memory; a bound for the steps
-    that depends only on the program and the fuel.
+ 1. The simulation of instructions: Ins.run by its fuel; a bound for the steps that depends only on the program and
+    the fuel.
  2. The host and the turns, and the other laws.
  3. Of(c, w) from Source.module(c) == Some{w}, with the laws of the numbers.

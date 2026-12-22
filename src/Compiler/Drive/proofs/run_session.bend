@@ -24,7 +24,6 @@ import ./run.bend as N
 import ./run_kit.bend as Rk
 import ./run_book.bend as B
 import ./run_steps.bend as M
-import ./run_long.bend as L
 import ./run_turn.bend as U
 
 # The program of the book ds

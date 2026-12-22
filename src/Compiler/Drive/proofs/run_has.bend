@@ -6,40 +6,31 @@
 
 import Base
 import ../../../Book/impl.bend as Bk
-import ../../../Program/impl.bend as Pg
 import ../../Names/impl.bend as Nm
 import ../../Code/impl.bend as Cd
 import ../../Naive/impl.bend as Nv
 import ../../Face/impl.bend as Fc
 import ../../Native/impl.bend as Nt
 import ../../Flow/impl.bend as Fl
-import ../../Flow/spec.bend as Fs
 import ../../Flat/impl.bend as Fa
 import ../../Flat/proofs/plain.bend as Pl
 import ../../Flat/proofs/specs.bend as Ps
 import ../../Flat/proofs/run_spec.bend as Pr
-import ../../Runtime/impl.bend as Rt
 import ../../Build/impl.bend as Bd
 import ../../Build/program.bend as Bp
 import ../impl.bend as Dr
 import ./den.bend as D
 import ./rel.bend as R
 import ./tab_kit.bend as K
-import ./tab_nat.bend as T
 import ./code_kit.bend as Ki
-import ./run.bend as N
 import ./run_spec.bend as S
 import ./run_book.bend as B
-import ./run_lists.bend as Li
 import ./run_sides.bend as Sx
-import ./run_plain.bend as Px
 import ./run_homes.bend as H
 import ./run_look.bend as Lo
 import ./run_blocks.bend as Bs
 import ./made_names.bend as Mn
-import ./prog_find.bend as P
 import ./prog_opt.bend as O
-import ./prog_part.bend as Pt
 import ./prog_whole.bend as W
 
 # A home

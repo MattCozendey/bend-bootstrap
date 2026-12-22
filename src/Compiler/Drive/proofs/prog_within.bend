@@ -250,28 +250,28 @@ def rest.in(+t: Bool, xs: Fl.Val, +fs: List<&2, Fl.Frame>, +bk: Nm.Trie<Bk.Def>,
   match xs:
     case Fl.Val.con{+a, +b}:
       held.in(Fl.Rt.apply(t), Fl.Val.con{a, b}, fs, bk, ps, apply.fn(t, bk, ps), h, d)
-    case Fl.Val.lab{_}:
-      d
+    case Fl.Val.lab{+x0}:
+      held.in(Fl.Rt.apply(t), Fl.Val.lab{x0}, fs, bk, ps, apply.fn(t, bk, ps), h, d)
     case Fl.Val.rfl{}:
-      d
+      held.in(Fl.Rt.apply(t), Fl.Val.rfl{}, fs, bk, ps, apply.fn(t, bk, ps), h, d)
     case Fl.Val.opq{}:
-      d
-    case Fl.Val.tup{_, _, _}:
-      d
-    case Fl.Val.ctor{_, _}:
-      d
-    case Fl.Val.nat{_}:
-      d
-    case Fl.Val.u32{_}:
-      d
-    case Fl.Val.word{_, _}:
-      d
-    case Fl.Val.odd{_}:
-      d
-    case Fl.Val.fun{_, _}:
-      d
-    case Fl.Val.exp{_, _}:
-      d
+      held.in(Fl.Rt.apply(t), Fl.Val.opq{}, fs, bk, ps, apply.fn(t, bk, ps), h, d)
+    case Fl.Val.tup{+x0, +x1, +x2}:
+      held.in(Fl.Rt.apply(t), Fl.Val.tup{x0, x1, x2}, fs, bk, ps, apply.fn(t, bk, ps), h, d)
+    case Fl.Val.ctor{+x0, +x1}:
+      held.in(Fl.Rt.apply(t), Fl.Val.ctor{x0, x1}, fs, bk, ps, apply.fn(t, bk, ps), h, d)
+    case Fl.Val.nat{+x0}:
+      held.in(Fl.Rt.apply(t), Fl.Val.nat{x0}, fs, bk, ps, apply.fn(t, bk, ps), h, d)
+    case Fl.Val.u32{+x0}:
+      held.in(Fl.Rt.apply(t), Fl.Val.u32{x0}, fs, bk, ps, apply.fn(t, bk, ps), h, d)
+    case Fl.Val.word{+x0, +x1}:
+      held.in(Fl.Rt.apply(t), Fl.Val.word{x0, x1}, fs, bk, ps, apply.fn(t, bk, ps), h, d)
+    case Fl.Val.odd{+x0}:
+      held.in(Fl.Rt.apply(t), Fl.Val.odd{x0}, fs, bk, ps, apply.fn(t, bk, ps), h, d)
+    case Fl.Val.fun{+x0, +x1}:
+      held.in(Fl.Rt.apply(t), Fl.Val.fun{x0, x1}, fs, bk, ps, apply.fn(t, bk, ps), h, d)
+    case Fl.Val.exp{+x0, +x1}:
+      held.in(Fl.Rt.apply(t), Fl.Val.exp{x0, x1}, fs, bk, ps, apply.fn(t, bk, ps), h, d)
     case Fl.Val.nil{}:
       d
 

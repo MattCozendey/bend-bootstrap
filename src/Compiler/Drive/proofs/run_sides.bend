@@ -11,13 +11,11 @@ import ../../Face/impl.bend as Fc
 import ../../Names/impl.bend as Nm
 import ../../Native/impl.bend as Nt
 import ../../Flow/impl.bend as Fl
-import ../../Flat/impl.bend as Fa
 import ../impl.bend as Dr
 import ./den.bend as D
 import ./rel.bend as R
 import ./tab_kit.bend as K
 import ./tab_nat.bend as T
-import ./code_kit.bend as Ki
 import ./world_rounds.bend as Wr
 import ./run.bend as N
 import ./run_spec.bend as S

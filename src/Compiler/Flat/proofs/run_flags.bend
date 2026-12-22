@@ -2,13 +2,14 @@
 # =================================================================
 
 import Base
+import ../../Names/impl.bend as Nm
 import ../../Code/impl.bend as Cd
+import ../../Face/impl.bend as Fc
 import ../../Native/impl.bend as Nt
 import ../../Flow/impl.bend as Fl
 import ../../Drive/proofs/den.bend as D
 import ../../Drive/proofs/rel.bend as R
 import ../../Drive/proofs/run_lists.bend as Li
-import ../../Drive/proofs/run_plain.bend as Rp
 import ./specs.bend as Ps
 
 def site.flag(s: Ps.Site, +g: Nt.Fn, -rest: List<&2, D.Spec>, h: Li.Flags(rest)) -> Li.Flags(Con{Ps.Site.spec(s, g), rest}):
@@ -29,7 +30,8 @@ def sites.flags(ss: List<&2, Ps.Site>, +h: Nt.Home, +u: Nat) -> Li.Flags(Ps.Site
     case Con{s, rest}:
       site.flag(s, Nt.Home.fn(h, u), Ps.Sites.specs(rest, h, 1n+u), sites.flags(rest, h, 1n+u))
 
-def Rp.side.flags(s, ns, as, d):
+# LEMMA: a function or a thunk of the plain code gives a term
+def side.flags(s: Nt.Side, -ns: Nm.Trie<Fc.Info>, -as: List<&2, Bool>, d: Cd.Def) -> Li.Flags(Ps.Side.specs(s, ns, as, d)):
   match s d:
     case Nt.Side.call{} Cd.Def.run{+k, +c}:
       sites.flags(Ps.Code.sites(c, [Ps.Lv.list{Fl.Atom.imm{Fl.Val.nil{}}, 0n}], 0n), Nt.Home.def{Nt.Side.call{}, k}, 1n)
@@ -44,5 +46,5 @@ def Rp.side.flags(s, ns, as, d):
     case Nt.Side.tree{} Cd.Def.fun{+k, _, +c}:
       (Unit{}, ({==}, ({==}, (Unit{}, sites.flags(Ps.Code.sites(c, [Ps.Lv.args()], 1n), Nt.Home.def{Nt.Side.tree{}, k}, 4n)))))
 
-def Rp.start.flags(u, ns, c):
+def start.flags(+u: Nat, -ns: Nm.Trie<Fc.Info>, +c: Cd.Code) -> Li.Flags(Ps.Start.specs(u, ns, c)):
   (Unit{}, sites.flags(Ps.Code.sites(c, Ps.Lvs.terms(1n, 0n), 1n), Nt.Home.rt{}, 1n+u))

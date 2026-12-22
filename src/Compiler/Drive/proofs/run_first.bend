@@ -6,11 +6,9 @@
 
 import Base
 import ../../../Book/impl.bend as Bk
-import ../../../Eval/impl.bend as El
 import ../../Names/impl.bend as Nm
 import ../../Code/impl.bend as Cd
 import ../../Naive/impl.bend as Nv
-import ../../Naive/proofs/ghost.bend as Gh
 import ../../Face/impl.bend as Fc
 import ../../Native/impl.bend as Nt
 import ../../Flow/impl.bend as Fl
@@ -18,7 +16,6 @@ import ../../Flow/spec.bend as Fs
 import ../../Flat/impl.bend as Fa
 import ../../Flat/proofs/plain.bend as Pl
 import ../../Flat/proofs/specs.bend as Ps
-import ../../Build/impl.bend as Bd
 import ../../Build/program.bend as Bp
 import ../impl.bend as Dr
 import ./den.bend as D
@@ -28,7 +25,6 @@ import ./tab_nat.bend as T
 import ./val_num.bend as Nu
 import ./name_eq.bend as E
 import ./call_defs.bend as Cf
-import ./run.bend as N
 import ./run_spec.bend as S
 import ./run_book.bend as B
 import ./run_lists.bend as Li
@@ -36,15 +32,10 @@ import ./run_sides.bend as Sx
 import ./run_homes.bend as H
 import ./run_look.bend as Lo
 import ./run_blocks.bend as Bs
-import ./run_known.bend as Kn
 import ./run_owns.bend as Ow
-import ./run_has.bend as Ha
-import ./prog_find.bend as P
-import ./prog_homes.bend as Ph
 import ./prog_land.bend as A
 import ./prog_list.bend as L
 import ./prog_opt.bend as O
-import ./prog_whole.bend as W
 
 # A block that is there has the template t
 # ----------------------------------------

@@ -13,28 +13,14 @@ import ../../Face/impl.bend as Fc
 import ../../Native/impl.bend as Nt
 import ../../Flow/impl.bend as Fl
 import ../../Flat/proofs/specs.bend as Ps
+import ../../Flat/proofs/run_flags.bend as Pf
 import ../../Flat/proofs/run_spec.bend as Pr
 import ../impl.bend as Dr
 import ./den.bend as D
 import ./rel.bend as R
-import ./tab_kit.bend as K
 import ./run.bend as N
 import ./run_find.bend as F
 import ./run_lists.bend as Li
-
-# LAW: a function or a thunk of the plain code gives a term
-law side.flags:
-  for +s: Nt.Side
-  for +ns: Nm.Trie<Fc.Info>
-  for +as: List<&2, Bool>
-  for +d: Cd.Def
-  Li.Flags(Ps.Side.specs(s, ns, as, d))
-
-law start.flags:
-  for +u: Nat
-  for +ns: Nm.Trie<Fc.Info>
-  for +c: Cd.Code
-  Li.Flags(Ps.Start.specs(u, ns, c))
 
 # Names
 # -----
@@ -201,7 +187,7 @@ def has.start(ss: List<&2, D.Spec>, +ds: List<&2, Bk.Def>, +ts: List<&2, D.Spec>
 def side.has(s: Nt.Side, +ns: Nm.Trie<Fc.Info>, +as: List<&2, Bool>, d: Cd.Def, +ds: List<&2, Bk.Def>, +ts: List<&2, D.Spec>, a: Li.All(Ps.Side.specs(s, ns, as, d), ts)) -> Pr.Has(Ps.Side.specs(s, ns, as, d), D.Env{ds, ts}):
   match s d:
     case Nt.Side.call{} Cd.Def.run{+k, +c}:
-      has.call(Ps.Side.specs(Nt.Side.call{}, ns, as, Cd.Def.run{k, c}), ds, ts, k, 1n, a, side.up(Nt.Side.call{}, ns, as, Cd.Def.run{k, c}), side.flags(Nt.Side.call{}, ns, as, Cd.Def.run{k, c}))
+      has.call(Ps.Side.specs(Nt.Side.call{}, ns, as, Cd.Def.run{k, c}), ds, ts, k, 1n, a, side.up(Nt.Side.call{}, ns, as, Cd.Def.run{k, c}), Pf.side.flags(Nt.Side.call{}, ns, as, Cd.Def.run{k, c}))
     case Nt.Side.call{} Cd.Def.fun{_, _, _}:
       Unit{}
     case Nt.Side.value{} Cd.Def.run{_, _}:
@@ -218,4 +204,4 @@ def side.has(s: Nt.Side, +ns: Nm.Trie<Fc.Info>, +as: List<&2, Bool>, d: Cd.Def, 
       (one.tree(ds, ts, k, 0n, w, D.Fit.of{False{}, Ps.Held.sizes([Ps.Lv.args()])}, False{}, a0, Unit{}, tree.zero(xs, k, w)),
         (one.tree(ds, ts, k, 1n, D.Tree.fun(k, False{}), D.Fit.of{False{}, [1n]}, False{}, a1, {==}, tree.one(xs, k)),
         (one.tree(ds, ts, k, 2n, D.Tree.fun(k, True{}), D.Fit.of{False{}, [1n]}, False{}, a2, {==}, tree.two(xs, k)),
-          has.tree(rest, ds, ts, k, 0n, r, ({==}, sites.up(Ps.Code.sites(c, [Ps.Lv.args()], 1n), Nt.Home.def{Nt.Side.tree{}, k}, 4n)), flags.tree(Ps.Side.specs(Nt.Side.tree{}, ns, as, Cd.Def.fun{k, x, c}), side.flags(Nt.Side.tree{}, ns, as, Cd.Def.fun{k, x, c}))))))
+          has.tree(rest, ds, ts, k, 0n, r, ({==}, sites.up(Ps.Code.sites(c, [Ps.Lv.args()], 1n), Nt.Home.def{Nt.Side.tree{}, k}, 4n)), flags.tree(Ps.Side.specs(Nt.Side.tree{}, ns, as, Cd.Def.fun{k, x, c}), Pf.side.flags(Nt.Side.tree{}, ns, as, Cd.Def.fun{k, x, c}))))))

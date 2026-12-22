@@ -9,14 +9,12 @@ import Base
 import ../../../Book/impl.bend as Bk
 import ../../../Program/impl.bend as Pg
 import ../../Code/impl.bend as Cd
-import ../../Code/spec.bend as Ks
 import ../../Naive/impl.bend as Nv
 import ../../Naive/spec.bend as Sp
 import ../../Naive/turns.bend as Nu
 import ../../Native/impl.bend as Nt
 import ../../Flow/impl.bend as Fl
 import ../../Flow/spec.bend as Fs
-import ../../Build/impl.bend as Bd
 import ../../Build/program.bend as Bp
 import ./den.bend as D
 import ./rel.bend as R

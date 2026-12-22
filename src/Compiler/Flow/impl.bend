@@ -736,13 +736,14 @@ def Step.app(+bs: List<&2, Block>, d: Bool, f: Val, x: Val, fs: List<&2, Frame>)
     case _:
       Step.stuck{}
 
-# fs, with a frame that calls the function it waits for with the list xs
+# fs, with a frame that calls the function it waits for with the list xs. A tail that is no
+# list goes there too, and is wrong when the frame takes it: the low language keeps it
 def Step.apply.rest(t: Bool, xs: Val, fs: List<&2, Frame>) -> List<&2, Frame>:
   match xs:
-    case Val.con{a, b}:
-      Con{Frame{Rt.apply(t), Val.con{Val.con{a, b}, Val.nil{}}}, fs}
-    case _:
+    case Val.nil{}:
       fs
+    case xs0:
+      Con{Frame{Rt.apply(t), Val.con{xs0, Val.nil{}}}, fs}
 
 def Step.apply.if(dead: Bool, t: Bool, +bs: List<&2, Block>, f: Val, x: Val, fs: List<&2, Frame>) -> Step:
   match dead t:

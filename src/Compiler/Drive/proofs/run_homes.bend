@@ -14,9 +14,7 @@ import ../../Code/impl.bend as Cd
 import ../../Naive/impl.bend as Nv
 import ../../Face/impl.bend as Fc
 import ../../Native/impl.bend as Nt
-import ../../Flow/impl.bend as Fl
 import ../../Flat/proofs/specs.bend as Ps
-import ../../Runtime/impl.bend as Rt
 import ../../Build/impl.bend as Bd
 import ../../Build/program.bend as Bp
 import ../impl.bend as Dr
@@ -24,10 +22,8 @@ import ./den.bend as D
 import ./rel.bend as R
 import ./tab_kit.bend as K
 import ./tab_nat.bend as T
-import ./run.bend as N
 import ./run_spec.bend as S
 import ./run_book.bend as B
-import ./run_find.bend as F
 import ./run_lists.bend as Li
 import ./run_sides.bend as Sx
 import ./run_plain.bend as Px

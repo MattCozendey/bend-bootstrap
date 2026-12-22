@@ -13,11 +13,7 @@ import ../../Face/impl.bend as Fc
 import ../../Native/impl.bend as Nt
 import ../../Flow/impl.bend as Fl
 import ../../Flow/spec.bend as Fs
-import ../../Flat/impl.bend as Fa
-import ../../Flat/proofs/plain.bend as Pl
-import ../../Flat/proofs/specs.bend as Ps
 import ../../Flat/proofs/run_spec.bend as Pr
-import ../../Runtime/impl.bend as Rt
 import ../../Build/impl.bend as Bd
 import ../../Build/program.bend as Bp
 import ../impl.bend as Dr
@@ -42,7 +38,6 @@ import ./run_first.bend as Fi
 import ./prog_find.bend as P
 import ./prog_rt.bend as Pt
 import ./prog_homes.bend as Ph
-import ./prog_opt.bend as O
 import ./prog_whole.bend as W
 
 # The program of a book

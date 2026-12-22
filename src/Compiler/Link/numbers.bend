@@ -56,14 +56,9 @@ def Parts.edits(ps: List<&2, Part>) -> List<&2, Lk.Edit>:
     case Con{Part{h, o}, rest}:
       Con{Lk.Edit{h, None{}, Some{o}}, Parts.edits(rest)}
 
-def Step.linked(s: Lk.Step) -> Lk.Linked:
-  match s:
-    case Lk.Step{l, _, _, _, _, _}:
-      l
-
 # the program of the homes ps. rt: the object of the runtime
 def Parts.linked(rt: Ob.Obj, ps: List<&2, Part>) -> Lk.Linked:
-  Step.linked(Lk.Linked.step(Lk.Linked.empty(), rt, Parts.edits(ps)))
+  Lk.Step.linked(Lk.Linked.step(Lk.Linked.empty(), rt, Parts.edits(ps)))
 
 # Numbers
 # -------
@@ -77,8 +72,8 @@ def Num.fn(l: Lk.Linked, h: Nt.Home, u: Nat) -> U32:
       Ob.Fns.at(Lk.Member.fns(Lk.Homes.get(Lk.Member, Nt.Home.def{s, k}, Lk.Linked.members(l))), u)
 
 # the number of the label k; 0 when the program does not have it
-def Num.label(l: Lk.Linked, k: List<&2, Word(8n)>) -> U32:
-  Lk.Label.at(Nm.Trie.get(Lk.Label, k, Lk.Labels.trie(Lk.Linked.labels(l))))
+def Num.label(l: Lk.Linked, +k: List<&2, Word(8n)>) -> U32:
+  Lk.Label.number(Nm.Name.hash(k), k, Lk.Linked.labels(l))
 
 # Functions by their numbers
 # --------------------------
@@ -89,43 +84,30 @@ type Slot is Data:
   # no function has this number: a function that does nothing is there
   Slot.empty{}
 
-def Slots.empty(n: Nat, r: List<&2, Slot>) -> List<&2, Slot>:
-  match n:
-    case 0n:
-      r
-    case 1n+p:
-      Con{Slot.empty{}, Slots.empty(p, r)}
+def Slot.of(s: Lk.Slot) -> Slot:
+  match s:
+    case Lk.Slot.fn{Lk.Func{_, h, u, _, _, _, _, b}}:
+      Slot.fn{h, u, b}
+    case Lk.Slot.free{}:
+      Slot.empty{}
 
-# the w places of t, then r
-def Cells.slots(t: Lk.Cells, +w: U32, r: List<&2, Slot>) -> List<&2, Slot>:
-  match t:
-    case Lk.Cells.free{}:
-      Slots.empty(U32.to_nat(w), r)
-    case Lk.Cells.fn{Lk.Func{_, h, u, _, _, _, b}}:
-      Con{Slot.fn{h, u, b}, r}
-    case Lk.Cells.node{_, lo, hi}:
-      +v = U32.shr(w)
-      Cells.slots(lo, v, Cells.slots(hi, v, r))
-
-def Blocks.slots(bs: List<&2, Lk.Block>, r: List<&2, Slot>) -> List<&2, Slot>:
-  match bs:
+def Slots.of(ss: List<&2, Lk.Slot>, r: List<&2, Slot>) -> List<&2, Slot>:
+  match ss:
     case Nil{}:
       r
-    case Con{Lk.Block{_, cs}, rest}:
-      Cells.slots(cs, 16, Blocks.slots(rest, r))
+    case Con{s, rest}:
+      Con{Slot.of(s), Slots.of(rest, r)}
 
-def Pages.slots(t: Lk.Pages, +w: U32, r: List<&2, Slot>) -> List<&2, Slot>:
-  match t:
-    case Lk.Pages.none{}:
-      r
-    case Lk.Pages.page{_, p}:
-      Cells.slots(Lk.Page.cells(p), w, r)
-    case Lk.Pages.node{_, lo, hi}:
-      Pages.slots(lo, w, Pages.slots(hi, w, r))
+def Parts.slots(ps: List<&2, Lk.Part>) -> List<&2, Slot>:
+  match ps:
+    case Nil{}:
+      Nil{}
+    case Con{Lk.Part{_, _, ss}, rest}:
+      Slots.of(ss, Parts.slots(rest))
 
 # the functions of the program l in the order of their numbers
-def Linked.slots(+l: Lk.Linked) -> List<&2, Slot>:
-  Blocks.slots(Lk.Runtime.blocks(Lk.Linked.runtime(l)), Pages.slots(Lk.Linked.pages(l), Lk.Form.width(Lk.Linked.form(l)), Blocks.slots(Lk.Over.blocks(Lk.Linked.over(l), Lk.Linked.end(l)), Nil{})))
+def Linked.slots(l: Lk.Linked) -> List<&2, Slot>:
+  Parts.slots(Lk.Linked.parts(l))
 
 # The bytes of these functions
 # ----------------------------
@@ -137,19 +119,24 @@ def Slot.body(s: Slot) -> Ob.Body:
     case Slot.empty{}:
       Ob.Body.filler()
 
+def Body.type(b: Ob.Body) -> U32:
+  match b:
+    case Ob.Body{t, _, _}:
+      t
+
 def Slots.top(ss: List<&2, Slot>, r: U32) -> U32:
   match ss:
     case Nil{}:
       r
     case Con{s, rest}:
-      Slots.top(rest, U32.max(Lk.Body.type(Slot.body(s)), r))
+      Slots.top(rest, U32.max(Body.type(Slot.body(s)), r))
 
 def Slots.types(ss: List<&2, Slot>) -> List<&2, Word(8n)>:
   match ss:
     case Nil{}:
       Nil{}
     case Con{s, rest}:
-      By.Uleb(Lk.Body.type(Slot.body(s)), Slots.types(rest))
+      By.Uleb(Body.type(Slot.body(s)), Slots.types(rest))
 
 def Slots.size(ss: List<&2, Slot>) -> Nat:
   match ss:
@@ -182,13 +169,17 @@ def Digits.of(n: Nat) -> List<&2, U32>:
     case 1n+p:
       Lk.Digits.next(Digits.of(p))
 
+# the name of the function u of h with its size, then r
+def Name.bytes(+h: Nt.Home, +ds: List<&2, U32>, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
+  By.Uleb.nat(Nat.add(List.length(&2, U32, ds), Lk.Home.length(h)), Lk.Home.name(h, ds, r))
+
 # the number and the name of each function, from the number i on
 def Slots.names(ss: List<&2, Slot>, +i: U32) -> List<&2, Word(8n)>:
   match ss:
     case Nil{}:
       Nil{}
     case Con{Slot.fn{h, u, _}, rest}:
-      By.Uleb(i, Lk.Home.name(h, Digits.of(u), Slots.names(rest, U32.inc(i))))
+      By.Uleb(i, Name.bytes(h, Digits.of(u), Slots.names(rest, U32.inc(i))))
     case Con{Slot.empty{}, rest}:
       Slots.names(rest, U32.inc(i))
 
@@ -303,7 +294,8 @@ law the_module_is_its_functions:
   {Lk.Linked.bytes(Parts.linked(rt, ps)) == Slots.module(Linked.slots(Parts.linked(rt, ps)), rt, ps, Parts.linked(rt, ps)) : List<&2, Word(8n)>}
 
 # LAW, what Linked.fits says: there are at most 2^27 numbers, and the sections of the
-# code and of the names have fewer than 2^32 bytes, each with its head
+# code and of the names have fewer than 2^32 bytes, each with its head; and no function
+# takes 2^15 words
 law a_module_that_fits_is_small:
   for +rt: Ob.Obj
   for +ps: List<&2, Part>
@@ -311,4 +303,5 @@ law a_module_that_fits_is_small:
   for fits: {Lk.Linked.fits(Parts.linked(rt, ps)) == True{} : Bool}
   {N.fits(27n, List.length(&2, Slot, Linked.slots(Parts.linked(rt, ps)))) == True{} : Bool} &
     {N.fits(32n, Nat.add(5n, Slots.size(Linked.slots(Parts.linked(rt, ps))))) == True{} : Bool} &
-    {N.fits(32n, Nat.add(11n, List.length(&2, Word(8n), By.Uleb.nat(Slots.count(Linked.slots(Parts.linked(rt, ps))), Slots.names(Linked.slots(Parts.linked(rt, ps)), 0))))) == True{} : Bool}
+    {N.fits(32n, Nat.add(11n, List.length(&2, Word(8n), By.Uleb.nat(Slots.count(Linked.slots(Parts.linked(rt, ps))), Slots.names(Linked.slots(Parts.linked(rt, ps)), 0))))) == True{} : Bool} &
+    {U32.is_lt(Slots.top(Linked.slots(Parts.linked(rt, ps)), 0), 32768) == True{} : Bool}

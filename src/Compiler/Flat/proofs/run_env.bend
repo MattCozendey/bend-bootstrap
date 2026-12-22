@@ -60,6 +60,24 @@ def Lvs.shs(ls: List<&2, Ps.Lv>) -> List<&2, K.Sh>:
 # Values
 # ------
 
+# the constants of the plain code. None of them is a pair (specs.bend: Atom.lv)
+def Imm.is_plain(v: Fl.Val) -> Bool:
+  match v:
+    case Fl.Val.lab{_}:
+      True{}
+    case Fl.Val.rfl{}:
+      True{}
+    case Fl.Val.opq{}:
+      True{}
+    case Fl.Val.nil{}:
+      True{}
+    case Fl.Val.fun{_, _}:
+      True{}
+    case Fl.Val.exp{_, _}:
+      True{}
+    case _:
+      False{}
+
 # the atom a stands for the value x of K, in a block with the values env. A constant is one
 # that a template can name
 def At.is(a: Fl.Atom, -E: D.Env, -env: Fl.Val, -x: Cd.Val) -> Data:
@@ -67,7 +85,7 @@ def At.is(a: Fl.Atom, -E: D.Env, -env: Fl.Val, -x: Cd.Val) -> Data:
     case Fl.Atom.loc{i}:
       R.Is(D.Vals.den(Fl.Val.at(env, i), E), x)
     case Fl.Atom.imm{v}:
-      R.Is(D.Imm.den(D.Env.defs(E), v), x)
+      R.P2(R.Is(D.Imm.den(D.Env.defs(E), v), x), R.True(Imm.is_plain(v)))
 
 # so does the level l, and x is what l says of it
 def Lv.is(l: Ps.Lv, -E: D.Env, -env: Fl.Val, -x: Cd.Val) -> Data:
@@ -76,8 +94,9 @@ def Lv.is(l: Ps.Lv, -E: D.Env, -env: Fl.Val, -x: Cd.Val) -> Data:
       R.P2(At.is(a, E, env, x), R.True(Ks.Val.is_term(x)))
     case Ps.Lv.list{a, n}:
       R.P2(At.is(a, E, env, x), R.True(D.Val.is_long(n, x)))
-    case Ps.Lv.con{i, a, b}:
-      R.P2(At.is(Fl.Atom.loc{i}, E, env, x), Sigma<&2, &2, Cd.Val, y => Sigma<&2, &2, Cd.Val, ys =>
+    # all its values are those of terms, and there are as many as b says
+    case Ps.Lv.con{i, a, +b}:
+      R.P3(At.is(Fl.Atom.loc{i}, E, env, x), R.True(D.Val.is_long(1n+Ps.Lv.size(b), x)), Sigma<&2, &2, Cd.Val, y => Sigma<&2, &2, Cd.Val, ys =>
         R.P3({x == Cd.Val.con{y, ys} : Cd.Val}, Lv.is(a, E, env, y), Lv.is(b, E, env, ys))>>)
 
 # the levels ls stand for the environment xs of K

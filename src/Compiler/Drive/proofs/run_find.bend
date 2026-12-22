@@ -11,14 +11,12 @@ import ../../../Book/impl.bend as Bk
 import ../../Code/impl.bend as Cd
 import ../../Naive/impl.bend as Nv
 import ../../Native/impl.bend as Nt
-import ../../Flow/impl.bend as Fl
 import ../impl.bend as Dr
 import ./den.bend as D
 import ./rel.bend as R
 import ./tab_kit.bend as K
 import ./val_kit.bend as Vk
 import ./run.bend as N
-import ./run_spec.bend as S
 import ./run_book.bend as B
 
 # the first entry of the name f in ts

@@ -6,15 +6,12 @@
 # in the list of a home are its numbers, going up or down.
 
 import Base
-import ../../../Shared/shared.bend as Sd
 import ../../Native/impl.bend as Nt
 import ../../Flow/impl.bend as Fl
 import ../impl.bend as Dr
 import ./den.bend as D
 import ./rel.bend as R
-import ./tab_kit.bend as K
 import ./tab_nat.bend as T
-import ./run.bend as N
 import ./run_find.bend as F
 import ./prog_find.bend as P
 import ./prog_list.bend as L

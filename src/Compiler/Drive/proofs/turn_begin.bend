@@ -31,6 +31,7 @@ import ./step_app.bend as Ap
 import ./step_end.bend as Se
 import ./turn_input.bend as Ti
 import ./turn_last.bend as Tl
+import ./run_prog_has.bend as Ph
 
 # K holds w words at the start of its run
 def first.held(+E: D.Env, -s: Cd.Step, +w: Nat, +c: Nat, +v: Nat, l: W.Le(v, Nat.add(c, w))) -> R.Held(R.Cx{E, s, w, 0n, Nil{}, False{}}, 0n, c, v):

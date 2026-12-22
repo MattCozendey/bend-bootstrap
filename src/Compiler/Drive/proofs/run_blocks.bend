@@ -23,7 +23,6 @@ import ./val_num.bend as Nu
 import ./run_spec.bend as S
 import ./run_book.bend as B
 import ./run_look.bend as Lo
-import ./run_sides.bend as Sx
 import ./prog_find.bend as P
 import ./prog_list.bend as L
 import ./prog_opt.bend as O

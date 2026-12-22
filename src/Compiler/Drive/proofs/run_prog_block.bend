@@ -18,14 +18,12 @@ import ../../Flat/impl.bend as Fa
 import ../../Flat/proofs/plain.bend as Pl
 import ../../Flat/proofs/specs.bend as Ps
 import ../../Flat/proofs/run_spec.bend as Pr
-import ../../Runtime/impl.bend as Rt
 import ../../Build/impl.bend as Bd
 import ../../Build/program.bend as Bp
 import ../impl.bend as Dr
 import ./den.bend as D
 import ./rel.bend as R
 import ./tab_kit.bend as K
-import ./tab_nat.bend as T
 import ./run.bend as N
 import ./run_spec.bend as S
 import ./run_book.bend as B
@@ -42,7 +40,6 @@ import ./run_prog_has.bend as Ph
 import ./prog_find.bend as P
 import ../../Flat/proofs/run_flags.bend as Pf
 import ./prog_ctx.bend as X
-import ./prog_homes.bend as Hm
 import ./prog_opt.bend as O
 import ./prog_whole.bend as W
 import ./prog_within.bend as Wi
@@ -306,7 +303,7 @@ def start.right(+n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>, +ok: Bp.
   +E = B.Book.env(n, ds, hs)
   +ns = W.Start.infos(ds)
   %Equal.sym(Nat, u, Nat.add(i, 72n), g) : Right(n, ds, hs, Nt.Fn.rt{_}, b)
-  Pr.start.right(E, ns, X.scope.ok([W.Main()], ds), Px.has.start(B.Start.specs(ds), ds, H.Tpls(n, ds, hs), 0n, H.start.all(n, ds, hs), Px.start.up(72n, ns, Pr.Start.code(E)), Px.start.flags(72n, ns, Pr.Start.code(E))),
+  Pr.start.right(E, ns, X.scope.ok([W.Main()], ds), Px.has.start(B.Start.specs(ds), ds, H.Tpls(n, ds, hs), 0n, H.start.all(n, ds, hs), Px.start.up(72n, ns, Pr.Start.code(E)), Pf.start.flags(72n, ns, Pr.Start.code(E))),
     B.book.entries(n, ds, hs), Bp.Book.prog(n, ds, hs), trees(n, ds, hs, ok), i, b, e, w)
 
 # the program has the blocks of the start as they are

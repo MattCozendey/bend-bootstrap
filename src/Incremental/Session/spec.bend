@@ -93,15 +93,20 @@ def Host.at(ps: List<&2, Lk.Piece>, +k: U32, +i: U32) -> List<&2, Word(8n)>:
     case Con{+p, rest}:
       Host.at.if(Piece.is(p, k, i), p, u => Host.at(rest, k, i))
 
-# how many numbers there are: the index of the newest piece of the kind N
-def Host.count(ps: List<&2, Lk.Piece>) -> U32:
+def Host.count.if(it: Bool, i: U32, rest: Unit -> U32) -> U32:
+  match it:
+    case True{}:
+      i
+    case False{}:
+      rest(Unit{})
+
+# the index of the newest piece of the kind k
+def Host.count(ps: List<&2, Lk.Piece>, +k: U32) -> U32:
   match ps:
     case Nil{}:
       0
-    case Con{Lk.Piece{78, i, _}, _}:
-      i
-    case Con{_, rest}:
-      Host.count(rest)
+    case Con{Lk.Piece{l, i, _}, rest}:
+      Host.count.if(U32.is_eq(k, l), i, u => Host.count(rest, k))
 
 # the n pieces of the kind k from the index i on, then r
 def Host.row(n: Nat, +ps: List<&2, Lk.Piece>, +k: U32, +i: U32, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
@@ -111,14 +116,15 @@ def Host.row(n: Nat, +ps: List<&2, Lk.Piece>, +k: U32, +i: U32, r: List<&2, Word
     case 1n+m:
       List.append(&2, Word(8n), Host.at(ps, k, i), Host.row(m, ps, k, U32.inc(i), r))
 
-# the module: the kinds are A, T, E, X, C, F, H and M
+# the module: the kinds are A, T, E, X, C, F, H and M. N says how many pieces of the kind F
+# there are, and P how many of the kinds T, X and M
 def Host.join(+ps: List<&2, Lk.Piece>) -> List<&2, Word(8n)>:
-  +n = U32.to_nat(Host.count(ps))
-  +b = U32.to_nat(U32.shrn(Host.count(ps), 4n))
-  Host.row(1n, ps, 65, 0, Host.row(b, ps, 84, 0,
-    Host.row(1n, ps, 69, 0, Host.row(b, ps, 88, 0,
+  +n = U32.to_nat(Host.count(ps, 78))
+  +p = U32.to_nat(Host.count(ps, 80))
+  Host.row(1n, ps, 65, 0, Host.row(p, ps, 84, 0,
+    Host.row(1n, ps, 69, 0, Host.row(p, ps, 88, 0,
       Host.row(1n, ps, 67, 0, Host.row(n, ps, 70, 0,
-        Host.row(1n, ps, 72, 0, Host.row(b, ps, 77, 0, Nil{}))))))))
+        Host.row(1n, ps, 72, 0, Host.row(p, ps, 77, 0, Nil{}))))))))
 
 def Host.pieces(qs: List<&2, Lk.Piece>, ps: List<&2, Lk.Piece>) -> List<&2, Lk.Piece>:
   match qs:
