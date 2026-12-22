@@ -88,8 +88,9 @@ def Plus(x: Nt.Exp, n: Nt.Exp) -> Nt.Exp:
 def Sub(x: Nt.Exp, n: Nt.Exp) -> Nt.Exp:
   Nt.Exp.op{Nt.Op.sub{}, x, n}
 
+# how many words there are from the address x to the address y
 def Span(x: Nt.Exp, y: Nt.Exp) -> Nt.Exp:
-  Nt.Exp.op{Nt.Op.span{}, x, y}
+  Nt.Exp.op{Nt.Op.span{}, y, x}
 
 def Reg(i: Nat) -> Nt.Exp:
   Nt.Exp.reg{i}
@@ -248,7 +249,7 @@ def Fun.copy() -> Nt.Fun:
 def Fun.move() -> Nt.Fun:
   Def(Rt.move(), 1n, Nt.Ins.let{Nt.Exp.load{L(0n), 0n}, If1(Nt.Test.fwd{}, L(1n),
     Nt.Ins.ret{Nt.Exp.op{Nt.Op.move{}, L(0n), Op1(Nt.Op.adr{}, L(1n))}},
-    Nt.Ins.let{Nt.Exp.op{Nt.Op.size{}, L(0n), L(1n)}, Nt.Ins.let{Reg(Nt.Reg.top()),
+    Nt.Ins.let{Nt.Exp.op{Nt.Op.size{}, L(1n), L(0n)}, Nt.Ins.let{Reg(Nt.Reg.top()),
       Nt.Ins.set{Nt.Reg.top(), Plus(L(3n), L(2n)), Nt.Ins.store{L(3n), 0n, L(1n),
         Nt.Ins.call{Rt.copy(), [Plus(Op1(Nt.Op.adr{}, L(0n)), N(1n)), Plus(L(3n), N(1n)), Sub(L(2n), N(1n))],
           Nt.Ins.store{L(0n), 0n, Op1(Nt.Op.fwd{}, L(3n)), Nt.Ins.ret{Nt.Exp.op{Nt.Op.move{}, L(0n), L(3n)}}}}}}}})})
@@ -403,7 +404,7 @@ def Fun.split() -> Nt.Fun:
   +u32 = Nt.Name.u32()
   Def(Sl.Rt.split(), 1n, If1(Nt.Test.is_ctor{}, L(0n),
     If1(Nt.Test.ptr{}, L(0n),
-      Go(Rt.chain(), [Op1(Nt.Op.adr{}, L(0n)), Nt.Exp.op{Nt.Op.size{}, L(0n), Nt.Exp.load{L(0n), 0n}}, L(0n), unit]),
+      Go(Rt.chain(), [Op1(Nt.Op.adr{}, L(0n)), Nt.Exp.op{Nt.Op.size{}, Nt.Exp.load{L(0n), 0n}, L(0n)}, L(0n), unit]),
       If1(Nt.Test.ctor{succ}, L(0n),
         Two(Nt.Exp.field{succ, L(0n), 0n}, unit, Two(Lab(succ), L(1n), Nt.Ins.ret{L(2n)})),
         If1(Nt.Test.ctor{wcon}, L(0n),
@@ -599,7 +600,7 @@ def Fun.bits() -> Nt.Fun:
     Ctor(L(0n), wcon, 2n, If.ctor(wcon, 2n, L(3n),
       Nt.Ins.let{Nt.Exp.field{wcon, L(3n), 0n}, Nt.Ins.let{Nt.Exp.field{wcon, L(3n), 1n},
         Nt.Ins.call{Rt.bit(), [L(4n)], If1(Nt.Test.none{}, L(6n), no,
-          Go(Rt.bits(), [L(5n), Nt.Exp.op{Nt.Op.snoc{}, L(1n), L(6n)}, Sub(L(2n), N(1n))]))}}},
+          Go(Rt.bits(), [L(5n), Nt.Exp.op{Nt.Op.snoc{}, L(6n), L(1n)}, Sub(L(2n), N(1n))]))}}},
       no))))
 
 # w: the Bool that w is, or none

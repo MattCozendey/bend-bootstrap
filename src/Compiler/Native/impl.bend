@@ -144,8 +144,8 @@ type Test is Data:
 type Op is Data:
   # the pair x, of the quantity Q1
   Op.q1{}
-  # the Nat after x; the Word of the first bit x and the others y; the Word x
-  # with the last bit y; the U32 of the Word x
+  # the Nat after x; the Word of the first bit x and the others y; the Word y,
+  # then the last bit x; the U32 of the Word x
   Op.succ{}
   Op.cons{}
   Op.snoc{}
@@ -159,13 +159,13 @@ type Op is Data:
   Op.adr{}
   # the mark of the address x
   Op.fwd{}
-  # the number of words of the cell of a pointer x whose first word is y
+  # the number of words of the cell of the pointer y, whose first word is x
   Op.size{}
   # an address and a number: x + y, x - y; the address of the byte y from x on
   Op.plus{}
   Op.minus{}
   Op.at{}
-  # y - x of two addresses
+  # x - y of two addresses
   Op.span{}
   # numbers: x + y, x - y, half of x, the words of x bytes
   Op.add{}
@@ -630,7 +630,7 @@ def Op.calc(o: Op, x: Wd, y: Wd) -> Maybe<&2, Wd>:
       Some{Wd.nat{1n+n}}
     case Op.cons{} w Wd.word{n, x0}:
       Op.cons.of(Wd.bit(w), n, x0)
-    case Op.snoc{} Wd.word{n, x0} w:
+    case Op.snoc{} w Wd.word{n, x0}:
       Op.snoc.of(Wd.bit(w), n, x0)
     case Op.to_u32{} Wd.word{+n, w} _:
       Op.to_u32.if(Nat.is_eq(n, 32n), Sd.Word.resize(n, 32n, w))
@@ -648,7 +648,7 @@ def Op.calc(o: Op, x: Wd, y: Wd) -> Maybe<&2, Wd>:
       Some{Wd.adr{a}}
     case Op.fwd{} Wd.adr{a} _:
       Some{Wd.fwd{a}}
-    case Op.size{} Wd.ptr{t, _, _} w:
+    case Op.size{} w Wd.ptr{t, _, _}:
       Op.size.of(t, w)
     case Op.plus{} Wd.adr{a} Wd.num{n}:
       Some{Wd.adr{Nat.add(n, a)}}
@@ -657,7 +657,7 @@ def Op.calc(o: Op, x: Wd, y: Wd) -> Maybe<&2, Wd>:
     case Op.at{} Wd.adr{a} Wd.num{n}:
       Some{Place.adr(Place.of(n, a))}
     case Op.span{} Wd.adr{+a} Wd.adr{+b}:
-      Op.fit(Nat.is_le(a, b), Wd.num{Nat.sub(b, a)})
+      Op.fit(Nat.is_le(b, a), Wd.num{Nat.sub(a, b)})
     case Op.add{} Wd.num{a} Wd.num{n}:
       Some{Wd.num{Nat.add(n, a)}}
     case Op.sub{} Wd.num{+a} Wd.num{+n}:
@@ -892,6 +892,24 @@ type Made is Data:
   Made{w: Wd, s: State}
   Made.wrong{}
 
+# the most words that the first word of a cell can count
+def Cell.limit() -> Nat:
+  U32.to_nat(524287)
+
+# whether the words ws, n of them, are those of a cell of the kind t
+def Cell.fits(t: Cell, +n: Nat, ws: List<&2, Wd>) -> Bool:
+  match t ws:
+    case Cell.ctor{_, m} _:
+      Nat.is_eq(m, n) && Nat.is_lt(0n, n) && Nat.is_lt(n, 16n)
+    case Cell.pair{_} _:
+      Nat.is_eq(n, 2n)
+    case Cell.con{} _:
+      Nat.is_eq(n, 2n)
+    case _ Con{Wd.hdr{m, _}, _}:
+      Nat.is_eq(m, n) && Nat.is_lt(1n, n) && Nat.is_le(n, Cell.limit())
+    case _ _:
+      False{}
+
 def State.cell.if(ok: Bool, +t: Cell, +ws: List<&2, Wd>, +h: Nat, m: List<&2, Wd>, gs: List<&2, Wd>, pages: Nat, max: Nat, oks: List<&2, Bool>) -> Made:
   match ok:
     case True{}:
@@ -900,10 +918,11 @@ def State.cell.if(ok: Bool, +t: Cell, +ws: List<&2, Wd>, +h: Nat, m: List<&2, Wd
       Made.wrong{}
 
 # a new cell of the words ws
-def State.cell(s: State, t: Cell, +ws: List<&2, Wd>) -> Made:
+def State.cell(s: State, +t: Cell, +ws: List<&2, Wd>) -> Made:
   match s:
     case State{m, Con{Wd.adr{+h}, gs}, +pages, max, oks}:
-      State.cell.if(Nat.is_le(Nat.add(List.length(&2, Wd, ws), h), Nat.mul(pages, Page.words())), t, ws, h, m, gs, pages, max, oks)
+      +n = List.length(&2, Wd, ws)
+      State.cell.if(Nat.is_le(Nat.add(n, h), Nat.mul(pages, Page.words())) && Cell.fits(t, n, ws), t, ws, h, m, gs, pages, max, oks)
     case _:
       Made.wrong{}
 
