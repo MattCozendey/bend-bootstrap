@@ -29,6 +29,13 @@ import ./core.bend as Co
 # Numbers
 # -------
 
+# Bend compares the two forms of the claim here, for variables, and not for large numbers
+def le.of(-a: Nat, -b: Nat, h: {Nat.is_le(a, b) == True{} : Bool}) -> Li.Le(a, b):
+  h
+
+def le.to(-a: Nat, -b: Nat, h: Li.Le(a, b)) -> {Nat.is_le(a, b) == True{} : Bool}:
+  h
+
 def mul.comm(a: Nat, +b: Nat) -> {Nat.mul(a, b) == Nat.mul(b, a) : Nat}:
   match a:
     case 0n:
@@ -114,3 +121,59 @@ def low.all(+p: Fs.Prog, +i: An.Bytes(), +rs: List<&2, An.Bytes()>, +m: Word(64n
   h: Co.Lows(p, i, An.used(rs, An.reqs(tr)), tr)) -> Enough(p, i, rs, m, tr):
   (+f, k) = h
   (f, An.same.run(f, Ls.Source.program(Ss.Prog.source(p)), i, rs, Nat.min(Word.to_nat(64n, m), 65536n), Nil{}, tr, decide(Co.Low(f, p, i, An.used(rs, An.reqs(tr)), m, Nil{}), tr, k(m, Nil{}), no(f))))
+
+# The program of a book
+# ---------------------
+
+# the premises of `need`, from the laws on the program p of the book ds. B: the words of
+# its plain code within j steps
+def book.need(+n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>, +hs.ok: Pr.Homes.are_ok(n, ds, hs), +i: An.Bytes(), +us: List<&2, An.Bytes()>, +ns: List<&2, Nat>, +tr: Sn.Session.Trace,
+  +g: {Sn.Session.gives.of(Some{ds}, ns, i, us) == Some{tr} : Maybe<&2, Sn.Session.Trace>}, +L: Nat, +e: {Sn.Session.largest.of(Some{ds}, ns, i, us) == L : Nat}, hi: An.Few(Con{i, us}, L), +k: Nat, +max: Nat,
+  big: Li.Le(Nat.add(Nat.mul(64n, Nat.add(Pg.Form.size.defs(ds), L)), 16777216n), Nat.mul(65536n, max)),
+  h: Sigma<Nat, j => {Nat.is_le(Fs.Flow.words(k, Pr.Book.prog(n, ds, hs), i, us), 8n+Nu.Book.words(j, ds, i, us)) == True{} : Bool}>) ->
+  Li.Le(Ss.Need.words(Fs.Flow.words(k, Pr.Book.prog(n, ds, hs), i, us), Fs.Prog.room(Pr.Book.prog(n, ds, hs), i, us), U32.to_nat(1051000)), Nat.mul(max, Nt.Page.words())):
+  (+j, hw) = h
+  +p = Pr.Book.prog(n, ds, hs)
+  +B = Nu.Book.words(j, ds, i, us)
+  need(p, i, us, k, B, Pg.Form.size.defs(ds), L, max, le.of(Fs.Flow.words(k, p, i, us), 8n+B, hw),
+    (%e : Li.Le(Nat.mul(2n, B), Nat.mul(5n, _)); le.of(Nat.mul(2n, B), Nat.mul(5n, Sn.Session.largest.of(Some{ds}, ns, i, us)), Nu.session.memory(ds, i, us, ns, tr, g, j)) : Li.Le(Nat.mul(2n, B), Nat.mul(5n, L))),
+    le.of(Fs.Blocks.room(Fs.Prog.blocks(p)), Nat.add(U32.to_nat(262144), Nat.mul(4n, Pg.Form.size.defs(ds))), Pr.prog.room(n, ds, hs, hs.ok)), hi, big)
+
+def never(+p: Fs.Prog, +ok: {Fs.Prog.is_ok(p) == True{} : Bool}, +i: An.Bytes(), +us: List<&2, An.Bytes()>, +k: Nat, said: {Ss.End.is_said(Fs.Flow.run(k, p, i, us)) == True{} : Bool}, +m: Word(64n),
+  big: Li.Le(Ss.Need.words(Fs.Flow.words(k, p, i, us), Fs.Prog.room(p, i, us), U32.to_nat(1051000)), Nat.mul(Nat.min(Word.to_nat(64n, m), 65536n), Nt.Page.words()))) ->
+  @+f: Nat -> {Co.Low(f, p, i, us, m, Nil{}) != Nt.End.memory{} : Nt.End}:
+  f => Ss.a_run_has_enough_memory(p, ok, i, us, k, said, Nat.min(Word.to_nat(64n, m), 65536n), Co.pages.fit(m),
+    le.to(Ss.Need.words(Fs.Flow.words(k, p, i, us), Fs.Prog.room(p, i, us), U32.to_nat(1051000)), Nat.mul(Nat.min(Word.to_nat(64n, m), 65536n), Nt.Page.words()), big), f)
+
+# a run that ends with a trace says something: both facts from the one that it does
+def ran(-E: Nt.End, +tr: Sn.Session.Trace, -G: Type, r: {E == Nu.Trace.end(tr) : Nt.End}, f: @a: {Ss.End.is_said(E) == True{} : Bool} -> @b: {E == Nu.Trace.end(tr) : Nt.End} -> G) -> G:
+  Co.use(@a: {Ss.End.is_said(E) == True{} : Bool} -> @b: {E == Nu.Trace.end(tr) : Nt.End} -> G, G,
+    (%Equal.sym(Nt.End, E, Nu.Trace.end(tr), r) : @f: (@a: {Ss.End.is_said(_) == True{} : Bool} -> @b: {_ == Nu.Trace.end(tr) : Nt.End} -> G) -> G; f => f(Co.said(tr), {==})
+      : @f: (@a: {Ss.End.is_said(E) == True{} : Bool} -> @b: {E == Nu.Trace.end(tr) : Nt.End} -> G) -> G), f)
+
+def to.low(+p: Fs.Prog, +ok: {Fs.Prog.is_ok(p) == True{} : Bool}, +i: An.Bytes(), +us: List<&2, An.Bytes()>, +tr: Sn.Session.Trace, +k: Nat, r: {Fs.Flow.run(k, p, i, us) == Nu.Trace.end(tr) : Nt.End}) -> Co.Lows(p, i, us, tr):
+  Co.flow.low(p, ok, i, us, tr, (k, r))
+
+# us: the answers that the run uses
+def enough.at(+n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>, +hs.ok: Pr.Homes.are_ok(n, ds, hs), +ok: {Fs.Prog.is_ok(Pr.Book.prog(n, ds, hs)) == True{} : Bool}, +i: An.Bytes(), +rs: List<&2, An.Bytes()>, +ns: List<&2, Nat>, +tr: Sn.Session.Trace,
+  +m: Word(64n), +g: {Sn.Session.gives.of(Some{ds}, ns, i, An.used(rs, An.reqs(tr))) == Some{tr} : Maybe<&2, Sn.Session.Trace>}, +L: Nat, +e: {Sn.Session.largest.of(Some{ds}, ns, i, An.used(rs, An.reqs(tr))) == L : Nat},
+  hi: An.Few(Con{i, An.used(rs, An.reqs(tr))}, L), big: Li.Le(Nat.add(Nat.mul(64n, Nat.add(Pg.Form.size.defs(ds), L)), 16777216n), Nat.mul(65536n, Nat.min(Word.to_nat(64n, m), 65536n))),
+  h: &k: Nat -> {Fs.Flow.run(k, Pr.Book.prog(n, ds, hs), i, An.used(rs, An.reqs(tr))) == Nu.Trace.end(tr) : Nt.End}) -> Enough(Pr.Book.prog(n, ds, hs), i, rs, m, tr):
+  (+k, r) = h
+  +p = Pr.Book.prog(n, ds, hs)
+  +us = An.used(rs, An.reqs(tr))
+  ran(Fs.Flow.run(k, p, i, us), tr, Enough(p, i, rs, m, tr), r, s => q => low.all(p, i, rs, m, tr, never(p, ok, i, us, k, s, m,
+    book.need(n, ds, hs, hs.ok, i, us, ns, tr, g, L, e, hi, k, Nat.min(Word.to_nat(64n, m), 65536n), big, Pr.prog.words(n, ds, hs, hs.ok, i, us, k))), to.low(p, ok, i, us, tr, k, q)))
+
+def enough.used(+n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>, +hs.ok: Pr.Homes.are_ok(n, ds, hs), +ok: {Fs.Prog.is_ok(Pr.Book.prog(n, ds, hs)) == True{} : Bool}, +i: An.Bytes(), +rs: List<&2, An.Bytes()>, +ns: List<&2, Nat>, +tr: Sn.Session.Trace, +m: Word(64n),
+  big: Li.Le(Nat.add(Nat.mul(64n, Nat.add(Pg.Form.size.defs(ds), Sn.Session.largest.of(Some{ds}, ns, i, rs))), 16777216n), Nat.mul(65536n, Nat.min(Word.to_nat(64n, m), 65536n))),
+  u: An.Used(ds, ns, i, rs, An.used(rs, An.reqs(tr)), tr)) -> Enough(Pr.Book.prog(n, ds, hs), i, rs, m, tr):
+  (+g, (+e, hi)) = u
+  enough.at(n, ds, hs, hs.ok, ok, i, rs, ns, tr, m, g, Sn.Session.largest.of(Some{ds}, ns, i, rs), e, hi, big, Co.eval.flow(n, ds, hs, hs.ok, i, An.used(rs, An.reqs(tr)), ns, tr, g))
+
+# what Eval says of the book ds, its program says, with the memory of README 3.1 and an
+# engine that grants each grow
+def enough(+n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>, +hs.ok: Pr.Homes.are_ok(n, ds, hs), +ok: {Fs.Prog.is_ok(Pr.Book.prog(n, ds, hs)) == True{} : Bool}, +i: An.Bytes(), +rs: List<&2, An.Bytes()>, +ns: List<&2, Nat>, +tr: Sn.Session.Trace, +m: Word(64n),
+  h: {Sn.Session.gives.of(Some{ds}, ns, i, rs) == Some{tr} : Maybe<&2, Sn.Session.Trace>},
+  big: Li.Le(Nat.add(Nat.mul(64n, Nat.add(Pg.Form.size.defs(ds), Sn.Session.largest.of(Some{ds}, ns, i, rs))), 16777216n), Nat.mul(65536n, Nat.min(Word.to_nat(64n, m), 65536n)))) -> Enough(Pr.Book.prog(n, ds, hs), i, rs, m, tr):
+  enough.used(n, ds, hs, hs.ok, ok, i, rs, ns, tr, m, big, An.eval.used(ds, ns, i, rs, tr, h))

@@ -3,7 +3,8 @@
 #
 # Program.need has 16777216 bytes for what every program needs. Bend and the kernel can only
 # count to such a number, one unit after the other, and the kernel takes at most 400,000,000
-# steps for one def. So two defs count, once each, as far as the proof needs (first, second).
+# steps for one def. So three defs count, once each, as far as the proof needs (first, second,
+# third).
 # All else speaks of U32 numbers, which nothing counts.
 
 import Base
@@ -26,10 +27,13 @@ def Drop(k: Nat, x: Nat) -> Nat:
     case 1n+_ _:
       0n
 
-def first() -> {Drop(196864n, 16777216n) == 10477568n : Nat}:
+def first() -> {Drop(131328n, 16777216n) == 12574720n : Nat}:
   {==}
 
-def second() -> {Drop(196992n, 10477568n) == 4173824n : Nat}:
+def second() -> {Drop(131328n, 12574720n) == 8372224n : Nat}:
+  {==}
+
+def third() -> {Drop(131200n, 8372224n) == 4173824n : Nat}:
   {==}
 
 def is_more(n: Nat) -> Bool:
@@ -115,11 +119,13 @@ def drop.at(+k: Nat, +x: Nat, +d: Nat, +e: {Drop(k, x) == d : Nat}, m: {is_more(
   %e : Li.Le(Nat.add(Nat.mul(32n, k), _), x)
   drop.le(k, x, (%Equal.sym(Nat, Drop(k, x), d, e) : {is_more(_) == True{} : Bool}; m : {is_more(Drop(k, x)) == True{} : Bool}))
 
-# c has n times 32 units, when k times 32 leave d of it, l times 32 leave e of d, and k + l is n
-def both(+k: Nat, +l: Nat, +c: Nat, +d: Nat, +e: Nat, +n: Nat, h: {Drop(k, c) == d : Nat}, g: {Drop(l, d) == e : Nat}, p: {is_more(d) == True{} : Bool}, q: {is_more(e) == True{} : Bool}, s: {Nat.add(k, l) == n : Nat}) -> Li.Le(Nat.mul(32n, n), c):
+# c has n times 32 units, when k times 32 leave d of it, l times 32 leave e of d, m times 32
+# leave f of e, and k + l + m is n
+def all(+k: Nat, +l: Nat, +m: Nat, +c: Nat, +d: Nat, +e: Nat, +f: Nat, +n: Nat, h: {Drop(k, c) == d : Nat}, g: {Drop(l, d) == e : Nat}, i: {Drop(m, e) == f : Nat}, p: {is_more(d) == True{} : Bool}, q: {is_more(e) == True{} : Bool}, r: {is_more(f) == True{} : Bool},
+  s: {Nat.add(k, Nat.add(l, m)) == n : Nat}) -> Li.Le(Nat.mul(32n, n), c):
   %s : Li.Le(Nat.mul(32n, _), c)
-  Li.lin([k, l, c, d, e], [Li.Hy{1n, Li.Ex.add{Li.Ex.mul{32n, Li.Ex.v{0n}}, Li.Ex.v{3n}}, Li.Ex.v{2n}}, Li.Hy{1n, Li.Ex.add{Li.Ex.mul{32n, Li.Ex.v{1n}}, Li.Ex.v{4n}}, Li.Ex.v{3n}}],
-    Li.Ex.mul{32n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}, Li.Ex.v{2n}, {==}, (drop.at(k, c, d, h, p), (drop.at(l, d, e, g, q), {==})))
+  Li.lin([k, l, m, c, d, e, f], [Li.Hy{1n, Li.Ex.add{Li.Ex.mul{32n, Li.Ex.v{0n}}, Li.Ex.v{4n}}, Li.Ex.v{3n}}, Li.Hy{1n, Li.Ex.add{Li.Ex.mul{32n, Li.Ex.v{1n}}, Li.Ex.v{5n}}, Li.Ex.v{4n}}, Li.Hy{1n, Li.Ex.add{Li.Ex.mul{32n, Li.Ex.v{2n}}, Li.Ex.v{6n}}, Li.Ex.v{5n}}],
+    Li.Ex.mul{32n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}}, Li.Ex.v{3n}, {==}, (drop.at(k, c, d, h, p), (drop.at(l, d, e, g, q), (drop.at(m, e, f, i, r), {==}))))
 
 # U32 numbers
 # -----------
@@ -145,7 +151,7 @@ def under(+a: U32, +r: U32, +k: U32, +u: U32, +n: Nat, +c: Nat, fits: {Nm.Times.
   Si.le.trans(x, Nat.mul(32n, U32.to_nat(u)), c, (%Equal.sym(Nat, Nat.mul(32n, U32.to_nat(u)), U32.to_nat(Nm.Times(32n, u)), Nm.lit.mul(32n, u, fits)) : Li.Le(x, _); h : Li.Le(x, Nat.mul(32n, U32.to_nat(u)))), le)
 
 def counted() -> Li.Le(Nat.mul(32n, U32.to_nat(393856)), 16777216n):
-  both(196864n, 196992n, 16777216n, 10477568n, 4173824n, U32.to_nat(393856), first(), second(), {==}, {==}, {==})
+  all(131328n, 131328n, 131200n, 16777216n, 12574720n, 8372224n, 4173824n, U32.to_nat(393856), first(), second(), third(), {==}, {==}, {==}, {==})
 
 # what every run needs is in what every program gets. 262144: the room that the optimizer
 # allows for a block (Build/program.bend: prog.room); 1051000: Select/proofs/spec.bend, Need.words

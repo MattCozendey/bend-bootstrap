@@ -95,6 +95,8 @@ def code.sim(c: Fl.Code, +left: Nat, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +n: Nat,
       Sr.sim.split(x, fine, n, q1, a, d, Fl.Code.room(d), p, at, and.l(Fl.Atom.fits(a), Nat.is_le(Fl.Split.room(), left), and.l(Fl.Atom.fits(a) && Nat.is_le(Fl.Split.room(), left), Fl.Code.fits(d, Nat.sub(left, Fl.Split.room())), fits)), +q => +at2 => code.sim(d, Nat.sub(left, Fl.Split.room()), x, fine, n, and.r(Fl.Atom.fits(a) && Nat.is_le(Fl.Split.room(), left), Fl.Code.fits(d, Nat.sub(left, Fl.Split.room())), fits), q, at2))
     case Fl.Code.unpair{+a, +d}:
       Sr.sim.unpair(x, fine, n, a, d, Fl.Code.room(d), p, at, and.l(Fl.Atom.fits(a), Nat.is_le(Fl.Split.room(), left), and.l(Fl.Atom.fits(a) && Nat.is_le(Fl.Split.room(), left), Fl.Code.fits(d, Nat.sub(left, Fl.Split.room())), fits)), +q => +at2 => code.sim(d, Nat.sub(left, Fl.Split.room()), x, fine, n, and.r(Fl.Atom.fits(a) && Nat.is_le(Fl.Split.room(), left), Fl.Code.fits(d, Nat.sub(left, Fl.Split.room())), fits), q, at2))
+    case Fl.Code.pair{+q1, +a, +d}:
+      Sr.sim.pair(x, fine, n, q1, a, d, Fl.Code.room(d), p, at, and.l(Fl.Atom.fits(a), Fl.Code.fits(d, left), fits), +q => +at2 => code.sim(d, left, x, fine, n, and.r(Fl.Atom.fits(a), Fl.Code.fits(d, left), fits), q, at2))
     case Fl.Code.norm{+a, +d}:
       Sr.sim.norm(x, fine, n, a, d, Fl.Code.room(d), p, at, and.l(Fl.Atom.fits(a), Nat.is_le(Fl.Norm.room(), left), and.l(Fl.Atom.fits(a) && Nat.is_le(Fl.Norm.room(), left), Fl.Code.fits(d, Nat.sub(left, Fl.Norm.room())), fits)), +q => +at2 => code.sim(d, Nat.sub(left, Fl.Norm.room()), x, fine, n, and.r(Fl.Atom.fits(a) && Nat.is_le(Fl.Norm.room(), left), Fl.Code.fits(d, Nat.sub(left, Fl.Norm.room())), fits), q, at2))
     case Fl.Code.data{+a, +d}:

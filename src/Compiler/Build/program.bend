@@ -16,6 +16,7 @@ import ../Native/impl.bend as Nt
 import ../Flow/impl.bend as Fl
 import ../Flow/spec.bend as Fs
 import ../Flat/impl.bend as Fa
+import ../Flat/proofs/plain.bend as Pl
 import ../Drive/impl.bend as Dr
 import ../Runtime/impl.bend as Rt
 import ../Select/proofs/spec.bend as Ss
@@ -224,14 +225,14 @@ def Homes.are_ok(n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>) -> Data:
 # Sizes
 # -----
 
-# the nodes of the book ds, each def with one more: a book of n bytes has at most n / 2
-# of them (Book.read: a token of two bytes makes one)
+# the nodes of the book ds, each variable with its index, and each def with one more: a book
+# of n bytes has at most n / 2 of them (Book.read: a token of two bytes makes one)
 def Book.nodes(ds: List<&2, Bk.Def>) -> Nat:
   match ds:
     case Nil{}:
       0n
     case Con{Bk.Def{_, T, v, _}, rest}:
-      1n+Nat.add(Nat.add(Pg.Term.size(T), Pg.Term.size(v)), Book.nodes(rest))
+      1n+Nat.add(Nat.add(Pl.Term.units(T), Pl.Term.units(v)), Book.nodes(rest))
 
 # a book that the compiler takes has fewer than 2^25 nodes
 def Book.is_small(ds: List<&2, Bk.Def>) -> Data:

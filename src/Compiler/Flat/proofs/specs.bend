@@ -216,18 +216,52 @@ def Open.sites(l: Lv, +n: Nat, body: List<&2, Lv> -> Nat -> List<&2, Site>) -> L
     case l0:
       body([Lv.term{Fl.Atom.loc{n}}, Lv.list{Fl.Atom.loc{1n+n}, Nat.less(Lv.size(l0))}], 2n+n)
 
-def Mat.sites.if(hit: Bool, h: Unit -> List<&2, Site>, m: Unit -> List<&2, Site>) -> List<&2, Site>:
-  match hit:
+# A test of a constant is decided: a test that fails has no code after it
+
+def Sites.if(ok: Bool, h: Unit -> List<&2, Site>, m: Unit -> List<&2, Site>) -> List<&2, Site>:
+  match ok:
     case True{}:
       h(Unit{})
     case False{}:
       m(Unit{})
 
-# only the way that is taken when a is a label
+# those after an instruction that takes a apart: no constant is a pair
+def Apart.sites(a: Fl.Atom, ss: Unit -> List<&2, Site>) -> List<&2, Site>:
+  match a:
+    case Fl.Atom.loc{_}:
+      ss(Unit{})
+    case Fl.Atom.imm{_}:
+      Nil{}
+
+def Test.sites(a: Fl.Atom, ok: Fl.Val -> Bool, ss: Unit -> List<&2, Site>) -> List<&2, Site>:
+  match a:
+    case Fl.Atom.loc{_}:
+      ss(Unit{})
+    case Fl.Atom.imm{v}:
+      Sites.if(ok(v), ss, u => Nil{})
+
+def Val.is_rfl(v: Fl.Val) -> Bool:
+  match v:
+    case Fl.Val.rfl{}:
+      True{}
+    case _:
+      False{}
+
 def Mat.sites(a: Fl.Atom, k: List<&2, Word(8n)>, h: Unit -> List<&2, Site>, m: Unit -> List<&2, Site>) -> List<&2, Site>:
   match a:
+    case Fl.Atom.loc{_}:
+      List.append(&2, Site, h(Unit{}), m(Unit{}))
     case Fl.Atom.imm{Fl.Val.lab{j}}:
-      Mat.sites.if(Sd.Name.is_eq(j, k), h, m)
+      Sites.if(Sd.Name.is_eq(j, k), h, m)
+    case Fl.Atom.imm{_}:
+      Nil{}
+
+def More.sites(l: Lv, h: Unit -> List<&2, Site>, m: Unit -> List<&2, Site>) -> List<&2, Site>:
+  match l:
+    case Lv.con{_, _, _}:
+      h(Unit{})
+    case Lv.list{Fl.Atom.imm{_}, _}:
+      m(Unit{})
     case _:
       List.append(&2, Site, h(Unit{}), m(Unit{}))
 
@@ -252,22 +286,22 @@ def Code.sites(c: Cd.Code, +ls: List<&2, Lv>, +n: Nat) -> List<&2, Site>:
       Code.sites(d, Lvs.append(ls, [Lv.con{n, Atom.lv(ls, a), Atom.lv(ls, b)}]), 1n+n)
     case Cd.Code.pap{_, _, _, d}:
       Code.sites(d, Lvs.append(ls, Lvs.terms(1n, n)), 1n+n)
-    case Cd.Code.more{a, h, m}:
-      List.append(&2, Site, Code.sites(h, Atom.fill(ls, a), n), Code.sites(m, ls, n))
+    case Cd.Code.more{+a, h, m}:
+      More.sites(Atom.lv(ls, a), u => Code.sites(h, Atom.fill(ls, a), n), u => Code.sites(m, ls, n))
     case Cd.Code.open{a, d}:
       Open.sites(Atom.lv(ls, a), n, es => n2 => Code.sites(d, Lvs.append(ls, es), n2))
-    case Cd.Code.split{_, _, d}:
-      Code.sites(d, Lvs.append(ls, Lvs.terms(2n, n)), 2n+n)
-    case Cd.Code.unpair{_, d}:
-      Code.sites(d, Lvs.append(ls, Lvs.terms(3n, n)), 3n+n)
-    case Cd.Code.data{_, d}:
-      Code.sites(d, ls, n)
+    case Cd.Code.split{_, a, d}:
+      Apart.sites(Lv.at(Atom.lv(ls, a)), u => Code.sites(d, Lvs.append(ls, Lvs.terms(2n, n)), 2n+n))
+    case Cd.Code.unpair{a, d}:
+      Apart.sites(Lv.at(Atom.lv(ls, a)), u => Code.sites(d, Lvs.append(ls, Lvs.terms(3n, n)), 3n+n))
+    case Cd.Code.data{a, d}:
+      Test.sites(Lv.at(Atom.lv(ls, a)), v => Fl.Val.is_data(v), u => Code.sites(d, ls, n))
     case Cd.Code.mat{a, k, h, m}:
       Mat.sites(Lv.at(Atom.lv(ls, a)), k, u => Code.sites(h, ls, n), u => Code.sites(m, ls, n))
-    case Cd.Code.case{_, _, +r, h, m}:
-      List.append(&2, Site, Code.sites(h, Lvs.append(ls, Lvs.terms(r, 1n+n)), Nat.add(r, 1n+n)), Code.sites(m, ls, 1n+n))
-    case Cd.Code.rfl{_, d}:
-      Code.sites(d, ls, n)
+    case Cd.Code.case{a, _, +r, h, m}:
+      Apart.sites(Lv.at(Atom.lv(ls, a)), u => List.append(&2, Site, Code.sites(h, Lvs.append(ls, Lvs.terms(r, 1n+n)), Nat.add(r, 1n+n)), Code.sites(m, ls, 1n+n)))
+    case Cd.Code.rfl{a, d}:
+      Test.sites(Lv.at(Atom.lv(ls, a)), v => Val.is_rfl(v), u => Code.sites(d, ls, n))
     case Cd.Code.cut{as, d}:
       Code.sites(d, Atoms.lvs(ls, as), n)
     case _:

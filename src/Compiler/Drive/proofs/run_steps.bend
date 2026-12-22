@@ -121,6 +121,13 @@ def nat.eq(n: Nat, m: Nat, h: R.True(Nat.is_eq(n, m))) -> {n == m : Nat}:
     case 1n+n0 1n+m0:
       Equal.cong(Nat, Nat, z => 1n+z, n0, m0, nat.eq(n0, m0, h))
 
+def add.le.l(n: Nat, +m: Nat) -> T.Le(n, Nat.add(n, m)):
+  match n:
+    case 0n:
+      T.le.zero(m)
+    case 1n+n0:
+      add.le.l(n0, m)
+
 # n is less than m
 def lt.to(n: Nat, m: Nat, h: R.True(Nat.is_lt(n, m))) -> T.Le(1n+n, m):
   match n m:

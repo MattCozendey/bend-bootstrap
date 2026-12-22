@@ -110,9 +110,9 @@ def Own.is(o: Maybe<&2, Own>, -ds: List<&2, Bk.Def>) -> Data:
 def infos.ok(o: Maybe<&2, Own>, +js: List<&2, List<&2, Word(8n)>>, +ds: List<&2, Bk.Def>, h: Own.is(o, ds), +k: List<&2, Word(8n)>) -> R.Info.part(Nm.Trie.get(Fc.Info, k, Known.infos(o, js, ds)), D.Info.of(ds, k)):
   match o:
     case Some{Own{+j, +i}}:
-      X.set.ok(j, i, Bd.Scope.infos(Bd.Scope.of(js, W.Defs.ifaces(ds))), ds, h, X.scope.ok(js, ds), k)
+      {X.set.ok(j, i, Bd.Scope.infos(Bd.Scope.of(js, W.Defs.ifaces(ds))), ds, h, X.scope.ok(js, ds)) : X.True.of(Nm.Trie.set(Fc.Info, j, Some{i}, Bd.Scope.infos(Bd.Scope.of(js, W.Defs.ifaces(ds)))), ds)}(k)
     case None{}:
-      X.scope.ok(js, ds, k)
+      {X.scope.ok(js, ds) : X.True.of(Bd.Scope.infos(Bd.Scope.of(js, W.Defs.ifaces(ds))), ds)}(k)
 
 # Jumps
 # -----

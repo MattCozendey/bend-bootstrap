@@ -688,7 +688,7 @@ def first.not(c: Bool, w: Nt.Wd, value: {Nt.Wd.sort(w) == Nt.Sort.value{} : Nt.S
     case True{} Nt.Wd.ptr{Nt.Cell.ctor{+k1, +n1}, +d1, +a1}:
       {==}
     case True{} Nt.Wd.ptr{Nt.Cell.pair{+q1}, +d1, +a1}:
-      K.ft({Nt.Test.run(Sl.Test.first(True{}), Nt.Wd.ptr{Nt.Cell.pair{q1}, d1, a1}, Nt.Wd.none{}) == Some{False{}} : Maybe<&2, Bool>}, Equal.sym(Bool, True{}, False{}, K.some.inj(Bool, True{}, False{}, no)))
+      K.ft({Nt.Test.run(Sl.Test.first(True{}), Nt.Wd.ptr{Nt.Cell.pair{q1}, d1, a1}, Nt.Wd.none{}) == Some{False{}} : Maybe<&2, Bool>}, K.some.inj(Bool, True{}, False{}, no))
     case True{} Nt.Wd.ptr{Nt.Cell.con{}, +d1, +a1}:
       {==}
     case True{} Nt.Wd.ptr{Nt.Cell.fun{}, +d1, +a1}:
@@ -736,7 +736,7 @@ def first.not(c: Bool, w: Nt.Wd, value: {Nt.Wd.sort(w) == Nt.Sort.value{} : Nt.S
     case False{} Nt.Wd.ptr{Nt.Cell.ctor{+k1, +n1}, +d1, +a1}:
       {==}
     case False{} Nt.Wd.ptr{Nt.Cell.pair{+q1}, +d1, +a1}:
-      K.ft({Nt.Test.run(Sl.Test.first(False{}), Nt.Wd.ptr{Nt.Cell.pair{q1}, d1, a1}, Nt.Wd.none{}) == Some{False{}} : Maybe<&2, Bool>}, Equal.sym(Bool, True{}, False{}, K.some.inj(Bool, True{}, False{}, no)))
+      K.ft({Nt.Test.run(Sl.Test.first(False{}), Nt.Wd.ptr{Nt.Cell.pair{q1}, d1, a1}, Nt.Wd.none{}) == Some{False{}} : Maybe<&2, Bool>}, K.some.inj(Bool, True{}, False{}, no))
     case False{} Nt.Wd.ptr{Nt.Cell.con{}, +d1, +a1}:
       {==}
     case False{} Nt.Wd.ptr{Nt.Cell.fun{}, +d1, +a1}:

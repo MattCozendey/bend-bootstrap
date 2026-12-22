@@ -620,18 +620,28 @@ def rounds.entry(m: Nat, r: Dr.Blocks, -flat: Unit -> List<&2, Fl.Block>, +o: Nt
 def Call.infos(+d: Cd.Def, i: Fc.Info, +js: List<&2, List<&2, Word(8n)>>, +ds: List<&2, Bk.Def>) -> Nm.Trie<Fc.Info>:
   A.Known.infos(Some{A.Own{Cd.Def.name(d), i}}, js, ds)
 
+# the state of the names before the first block of the calls
+def Call.body(+d: Cd.Def, +i: Fc.Info) -> Dr.Body:
+  Dr.Body.go{Dr.Def.code(d), [Dr.Args.zip(Dr.Info.ds(i), Dr.Sym.nams(List.length(&2, Bool, Dr.Info.ds(i)), 0n))], Nil{}, List.length(&2, Bool, Dr.Info.ds(i))}
+
+def calls.good(+or: Dr.Oracle, +z: Nat, +i: Fc.Info, +d: Cd.Def, +js: List<&2, List<&2, Word(8n)>>, +ds: List<&2, Bk.Def>, -flat: Unit -> List<&2, Fl.Block>, +e: {D.Info.of(ds, Cd.Def.name(d)) == Some{i} : Maybe<&2, Fc.Info>}, k: Object.good(flat(Unit{}), Dr.Def.home(d), ds)) ->
+  Object.good(Bp.Opt.blocks(Dr.Blocks.opt(Dr.Def.calls(d, i, Dr.Ctx{Dr.Def.home(d), d, Call.infos(d, i, js, ds)}, or, z), flat)), Dr.Def.home(d), ds):
+  rounds.good(Dr.Drive.depth(z), Dr.Worker.run(i, Dr.Def.entry(Dr.Info.ds(i), Dr.Def.code(d)), Dr.Ctx{Dr.Def.home(d), d, Call.infos(d, i, js, ds)}, Dr.Def.world(1n, z), Dr.Chooser{or, Nil{}}), flat, Dr.Def.home(d), d, Some{A.Own{Cd.Def.name(d), i}}, js, ds, e, 1n,
+    Dr.Def.entry(Dr.Info.ds(i), Dr.Def.code(d)), worker.good(i, Call.body(d, i), Dr.Tab.args(List.length(&2, Bool, Dr.Info.ds(i))), False{}, Dr.Def.home(d), d, Call.infos(d, i, js, ds), z, Dr.Chooser{or, Nil{}}, Dr.Def.entry(Dr.Info.ds(i), Dr.Def.code(d))), k)
+
+def calls.entry(+or: Dr.Oracle, +z: Nat, +i: Fc.Info, +d: Cd.Def, +ns: Nm.Trie<Fc.Info>, -flat: Unit -> List<&2, Fl.Block>, k: Takes(flat(Unit{}), Nt.Home.fn(Dr.Def.home(d), 0n), List.length(&2, Bool, Dr.Info.ds(i)))) ->
+  Takes(Bp.Opt.blocks(Dr.Blocks.opt(Dr.Def.calls(d, i, Dr.Ctx{Dr.Def.home(d), d, ns}, or, z), flat)), Nt.Home.fn(Dr.Def.home(d), 0n), List.length(&2, Bool, Dr.Info.ds(i))):
+  rounds.entry(Dr.Drive.depth(z), Dr.Worker.run(i, Dr.Def.entry(Dr.Info.ds(i), Dr.Def.code(d)), Dr.Ctx{Dr.Def.home(d), d, ns}, Dr.Def.world(1n, z), Dr.Chooser{or, Nil{}}), flat, Dr.Def.home(d), d, ns, Dr.Def.entry(Dr.Info.ds(i), Dr.Def.code(d)),
+    worker.good(i, Call.body(d, i), Dr.Tab.args(List.length(&2, Bool, Dr.Info.ds(i))), False{}, Dr.Def.home(d), d, ns, z, Dr.Chooser{or, Nil{}}, Dr.Def.entry(Dr.Info.ds(i), Dr.Def.code(d))), List.length(&2, Bool, Dr.Info.ds(i)),
+    worker.entry(i, Call.body(d, i), Dr.Tab.args(List.length(&2, Bool, Dr.Info.ds(i))), False{}, Dr.Def.home(d), d, ns, Dr.Def.world(1n, z), Dr.Chooser{or, Nil{}}, List.length(&2, Bool, Dr.Info.ds(i)), entry.vals(Dr.Info.ds(i))), k)
+
 def call.good(n: Nat, +i: Fc.Info, +d: Cd.Def, +js: List<&2, List<&2, Word(8n)>>, +ds: List<&2, Bk.Def>, +e: {D.Info.of(ds, Cd.Def.name(d)) == Some{i} : Maybe<&2, Fc.Info>}, k: Object.good(Fa.Def.call(Call.infos(d, i, js, ds), Dr.Info.ds(i), d), Dr.Def.home(d), ds)) ->
   Object.good(Bp.Opt.blocks(Dr.Call.opt(n, Call.infos(d, i, js, ds), i, d)), Dr.Def.home(d), ds):
   match n:
     case 0n:
       k
     case 1n+(+p):
-      +ns = Call.infos(d, i, js, ds)
-      +z = Fc.Def.size(d)
-      +t = Dr.Def.entry(Dr.Info.ds(i), Dr.Def.code(d))
-      rounds.good(Dr.Drive.depth(Dr.Acts.of(z)), Dr.Worker.run(i, t, Dr.Ctx{Dr.Def.home(d), d, ns}, Dr.Def.world(1n, Dr.Acts.of(z)), Dr.Chooser{Dr.Oracle.of(1n+p, z), Nil{}}), u => Fa.Def.call(ns, Dr.Info.ds(i), d), Dr.Def.home(d), d, Some{A.Own{Cd.Def.name(d), i}}, js, ds, e, 1n, t,
-        worker.good(i, Dr.Body.go{Dr.Def.code(d), [Dr.Args.zip(Dr.Info.ds(i), Dr.Sym.nams(List.length(&2, Bool, Dr.Info.ds(i)), 0n))], Nil{}, List.length(&2, Bool, Dr.Info.ds(i))}, Dr.Tab.args(List.length(&2, Bool, Dr.Info.ds(i))), False{}, Dr.Def.home(d), d, ns,
-          Dr.Acts.of(z), Dr.Chooser{Dr.Oracle.of(1n+p, z), Nil{}}, t), k)
+      calls.good(Dr.Oracle.of(1n+p, Fc.Def.size(d)), Dr.Acts.of(Fc.Def.size(d)), i, d, js, ds, u => Fa.Def.call(Call.infos(d, i, js, ds), Dr.Info.ds(i), d), e, k)
 
 def call.entry(n: Nat, +i: Fc.Info, +d: Cd.Def, +ns: Nm.Trie<Fc.Info>, k: Takes(Fa.Def.call(ns, Dr.Info.ds(i), d), Nt.Home.fn(Dr.Def.home(d), 0n), List.length(&2, Bool, Dr.Info.ds(i)))) ->
   Takes(Bp.Opt.blocks(Dr.Call.opt(n, ns, i, d)), Nt.Home.fn(Dr.Def.home(d), 0n), List.length(&2, Bool, Dr.Info.ds(i))):
@@ -639,12 +649,7 @@ def call.entry(n: Nat, +i: Fc.Info, +d: Cd.Def, +ns: Nm.Trie<Fc.Info>, k: Takes(
     case 0n:
       k
     case 1n+(+p):
-      +z = Fc.Def.size(d)
-      +t = Dr.Def.entry(Dr.Info.ds(i), Dr.Def.code(d))
-      +b = {Dr.Body.go{Dr.Def.code(d), [Dr.Args.zip(Dr.Info.ds(i), Dr.Sym.nams(List.length(&2, Bool, Dr.Info.ds(i)), 0n))], Nil{}, List.length(&2, Bool, Dr.Info.ds(i))} : Dr.Body}
-      rounds.entry(Dr.Drive.depth(Dr.Acts.of(z)), Dr.Worker.run(i, t, Dr.Ctx{Dr.Def.home(d), d, ns}, Dr.Def.world(1n, Dr.Acts.of(z)), Dr.Chooser{Dr.Oracle.of(1n+p, z), Nil{}}), u => Fa.Def.call(ns, Dr.Info.ds(i), d), Dr.Def.home(d), d, ns, t,
-        worker.good(i, b, Dr.Tab.args(List.length(&2, Bool, Dr.Info.ds(i))), False{}, Dr.Def.home(d), d, ns, Dr.Acts.of(z), Dr.Chooser{Dr.Oracle.of(1n+p, z), Nil{}}, t), List.length(&2, Bool, Dr.Info.ds(i)),
-        worker.entry(i, b, Dr.Tab.args(List.length(&2, Bool, Dr.Info.ds(i))), False{}, Dr.Def.home(d), d, ns, Dr.Def.world(1n, Dr.Acts.of(z)), Dr.Chooser{Dr.Oracle.of(1n+p, z), Nil{}}, List.length(&2, Bool, Dr.Info.ds(i)), entry.vals(Dr.Info.ds(i))), k)
+      calls.entry(Dr.Oracle.of(1n+p, Fc.Def.size(d)), Dr.Acts.of(Fc.Def.size(d)), i, d, ns, u => Fa.Def.call(ns, Dr.Info.ds(i), d), k)
 
 # The value of a def
 # ------------------
@@ -690,16 +695,18 @@ def vals.good(xs: List<&2, Bool>, +i: Nat, +k: List<&2, Word(8n)>, +all: List<&2
 def none.tpl() -> Dr.Tpl:
   Dr.Tpl{Fl.Way.run{}, Dr.Body.frs{Nil{}}, Dr.Tab.args(0n), False{}}
 
+def values.good(+or: Dr.Oracle, +z: Nat, +i: Fc.Info, +d: Cd.Def, +js: List<&2, List<&2, Word(8n)>>, +ds: List<&2, Bk.Def>, -flat: Unit -> List<&2, Fl.Block>, +e: {D.Info.of(ds, Cd.Def.name(d)) == Some{i} : Maybe<&2, Fc.Info>}, k: Object.good(flat(Unit{}), Dr.Val.home(d), ds)) ->
+  Object.good(Bp.Opt.blocks(Dr.Blocks.opt(Dr.Def.values(d, i, Dr.Ctx{Dr.Val.home(d), d, Call.infos(d, i, js, ds)}, or, z), flat)), Dr.Val.home(d), ds):
+  +lo = List.length(&2, Bool, Dr.Info.ds(i))
+  +ns = Call.infos(d, i, js, ds)
+  rounds.good(Dr.Drive.depth(z), Dr.Vals.run(Dr.Info.ds(i), 0n, Cd.Def.name(d), Dr.Info.ds(i), Dr.Ctx{Dr.Val.home(d), d, ns}, Nil{}, Dr.Def.world(lo, z), Dr.Chooser{or, Nil{}}), flat, Dr.Val.home(d), d, Some{A.Own{Cd.Def.name(d), i}}, js, ds, e, lo, none.tpl(),
+    vals.good(Dr.Info.ds(i), 0n, Cd.Def.name(d), Dr.Info.ds(i), d, ns, Nil{}, Dr.Def.world(lo, z), Dr.Chooser{or, Nil{}}, none.tpl(), lo, i, Kt.add_zero(lo),
+      Np.get.same(Fc.Info, Cd.Def.name(d), Some{i}, Bd.Scope.infos(Bd.Scope.of(js, W.Defs.ifaces(ds)))), {==}, world.fits(lo, z, none.tpl()), Unit{}, Unit{}), k)
+
 def value.good(n: Nat, +i: Fc.Info, +d: Cd.Def, +js: List<&2, List<&2, Word(8n)>>, +ds: List<&2, Bk.Def>, +e: {D.Info.of(ds, Cd.Def.name(d)) == Some{i} : Maybe<&2, Fc.Info>}, k: Object.good(Fa.Def.value(Dr.Info.ds(i), d), Dr.Val.home(d), ds)) ->
   Object.good(Bp.Opt.blocks(Dr.Value.opt(n, Call.infos(d, i, js, ds), i, d)), Dr.Val.home(d), ds):
   match n:
     case 0n:
       k
     case 1n+(+p):
-      +ns = Call.infos(d, i, js, ds)
-      +z = Fc.Def.size(d)
-      +lo = List.length(&2, Bool, Dr.Info.ds(i))
-      rounds.good(Dr.Drive.depth(Dr.Acts.of(z)), Dr.Vals.run(Dr.Info.ds(i), 0n, Cd.Def.name(d), Dr.Info.ds(i), Dr.Ctx{Dr.Val.home(d), d, ns}, Nil{}, Dr.Def.world(lo, Dr.Acts.of(z)), Dr.Chooser{Dr.Oracle.of(1n+p, z), Nil{}}), u => Fa.Def.value(Dr.Info.ds(i), d), Dr.Val.home(d), d,
-        Some{A.Own{Cd.Def.name(d), i}}, js, ds, e, lo, none.tpl(),
-        vals.good(Dr.Info.ds(i), 0n, Cd.Def.name(d), Dr.Info.ds(i), d, ns, Nil{}, Dr.Def.world(lo, Dr.Acts.of(z)), Dr.Chooser{Dr.Oracle.of(1n+p, z), Nil{}}, none.tpl(), lo, i, Kt.add_zero(lo),
-          Np.get.same(Fc.Info, Cd.Def.name(d), Some{i}, Bd.Scope.infos(Bd.Scope.of(js, W.Defs.ifaces(ds)))), {==}, world.fits(lo, Dr.Acts.of(z), none.tpl()), Unit{}, Unit{}), k)
+      values.good(Dr.Oracle.of(1n+p, Fc.Def.size(d)), Dr.Acts.of(Fc.Def.size(d)), i, d, js, ds, u => Fa.Def.value(Dr.Info.ds(i), d), e, k)
