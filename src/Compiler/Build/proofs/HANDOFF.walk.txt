@@ -43,7 +43,9 @@ status_objs.bend  the same for all functions of an object: bytes, how many, thei
 status_sums.bend  what the linker counts of the functions of the runtime.
 status_labs.bend  few labels are not the first with their bits.
 status_fits.bend  none.fits: the five tests of Linked.fits. When its text changes, change Tests here.
-status.bend       runtime.few: Bend evaluates that the real runtime is small. Bp.module.status, the law.
+status.bend       layout.few: the runtime is small, for each layout of the memory: Bend evaluates it with a variable layout.
+                  With the real one the kernel in Lean counts up to each address (no end after 3 minutes; now 20 s).
+                  Bp.module.status, the law.
 
 GOOD TO KNOW
 - Bend compares two terms as they are written; when they differ, it evaluates both to the end, at each level. So keep the
@@ -54,3 +56,5 @@ GOOD TO KNOW
   all of them.
 - A type that is written in another way is enough to make Bend evaluate all: in a statement on a program, write
   List<&2, Word(8n)> and not a def like Bs(). In a law, exs and & are Exists and Pair, not Sigma<&2, &2, ..>.
+- The kernel evaluates each closed argument that is used twice to its end, also a Nat of many thousands. So keep a
+  variable in a fact that both checkers evaluate.

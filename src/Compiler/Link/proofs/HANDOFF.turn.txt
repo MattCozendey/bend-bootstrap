@@ -21,12 +21,21 @@ SESSIONS
                  regs.of has one entry for each register
  arity.bend      kinds: two functions have the same type only when they take as many words
  world_of.bend   linked: Wl.World of a linked module, from Sl.Good, Fn.Valid and Labs (the labels of the code are used)
- session_of.bend module: a session of a linked module on any engine. Of(c, w): what the linker must give. ends_only,
-                 ends_when: the laws a_session_ends_only_as_its_program_does and a_session_ends_when_its_program_does
+ session_of.bend module: a session of a linked module on any engine. ends_only, ends_when: the laws
+                 a_session_ends_only_as_its_program_does and a_session_ends_when_its_program_does, from So.Of(c, w)
+ source.bend     Of(c, w): what the linker must give (the only place that says it); session: the law "in the subset"
+THE LABELS: the program uses each label of its code (Wo.Labs)
+ labels_there    there, first: one finds each home of a program with its object, when no home is there twice
+ labels_out      tokens (toks.bend): Object puts each label in the table of the object, and never takes one away
+ labels_obj      from the tokens to the codes (names), and to all functions of an object: home, helpers, starts
+ labels_emit     exp: when the program uses the labels that the code of an expression names, it uses those of the
+                 expression (La.Labs), and those of the code after it
+ labels_ins      the same for instructions (ins) and functions (fun). A cell names its label only when the register hp is
+                 in a local; Emit puts it there in each function that makes cells (Lc.Cells)
+ labels.bend     labels: all functions of Ls.Source{rs, ss, ps}. Its only premise: no home is there twice
 
 BEND COUNTS LARGE NUMBERS when it compares two names of the same thing (Ls.Start.regs(), Rt.Old.start()). So each
 equation there is stated for any numbers, or only once (Ss.regs.main), and the others rewrite with it.
 
-LEFT
- Of(c, w) from Ls.Source.module(c) == Some{w}, with the laws of ../numbers.bend. Then each of the two laws is one line:
- ends_only(c, ds, w, valid, OF, f, i, as, m, gs, a, cs, x) and ends_when(c, ds, w, valid, OF, n, as).
+THE LAWS
+ laws.bend       the three laws of ../spec.bend, from linked.of (linked.bend): So.Of(c, w) from Ls.Source.module(c) == Some{w}

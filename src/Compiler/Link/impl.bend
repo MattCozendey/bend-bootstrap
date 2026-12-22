@@ -1301,10 +1301,22 @@ def Bodies.keep(bs: List<&2, Ob.Body>, +q: Maybe<&2, Ob.Place>) -> Bool:
     case Con{Ob.Body{_, _, ps}, rest}:
       Bool.and(Parts.keep(ps, q), Bodies.keep(rest, q))
 
+# the way to the name k in t, whatever place t has for it; b: the bits of its hash h that
+# are left
+def Table.way(t: Nm.Trie<Ob.Place>, +b: U32, +h: U32, +k: List<&2, Word(8n)>) -> Maybe<&2, Ob.Place>:
+  match t:
+    case Nm.Trie.empty{}:
+      None{}
+    case Nm.Trie.node{i, j, _, lo, hi}:
+      Nm.Find.if(Ob.Place, Nm.Node.has(i, j, h, k), Nm.Bit.is_zero(b), Some{Ob.Place.here{}},
+        u => Maybe.map(&2, Ob.Place, Ob.Place, p => Ob.Place.lo{p}, Table.way(lo, U32.shr(b), h, k)),
+        u => Maybe.map(&2, Ob.Place, Ob.Place, p => Ob.Place.hi{p}, Table.way(hi, U32.shr(b), h, k)))
+
 def Home.place(h: Nt.Home, t: Ob.Tables) -> Maybe<&2, Ob.Place>:
   match h t:
-    case Nt.Home.def{Nt.Side.call{}, k} Ob.Tables{_, cs, _, _}:
-      Nm.Trie.get(Ob.Place, k, cs)
+    case Nt.Home.def{Nt.Side.call{}, +k} Ob.Tables{_, cs, _, _}:
+      +h0 = Nm.Name.hash(k)
+      Table.way(cs, h0, h0, k)
     case _ _:
       None{}
 

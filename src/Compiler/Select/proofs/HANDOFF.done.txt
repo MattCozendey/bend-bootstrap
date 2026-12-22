@@ -24,5 +24,6 @@ WHAT TO KNOW
   the word 2^29, and a slot can not hold it (fits8). Before this repair the law was false there.
 - State each step of the code for a variable program x, with named codes (Rf.Runs(x, n, code, ls, h)). For
   Fix{y, q, max, st, ps} Bend unfolds the list of all functions as soon as two forms of a run differ.
-- No file here but strict_fields.bend opens the cells of the old space in Regs.fit. done_put.bend (free.two) opens Regs.fit
-  for the numbers only.
+- With the new cleanup of "collector" the part of Regs.fit about the old space gets another form (Gc.Regs.aged). Two
+  lemmas read that part: cells.low (strict_fields.bend), and past.free (done_ends.bend), where Wr.fit.le becomes
+  Wr.old.le. free.two (done_put.bend) opens Regs.fit too, but only for the numbers.

@@ -299,11 +299,6 @@ def source.run(+k: Nat, +c: Ls.Source, +i: Bs(), +as: List<&2, Bs()>, +lim: Word
 # What the laws say
 # -----------------
 
-# w is the module of a linked program with the functions of c, and with the labels of their
-# code: what the linker guarantees of the module of c
-def Of(-c: Ls.Source, -w: Bs()) -> Data:
-  Sigma<&2, &2, Sl.Linked, l => K.P2(Sl.Good(l, So.Funs(c)), K.P2(Wo.Labs(So.Funs(c), Wo.Nums(l)), {w == M.Mod.bytes(Sl.Linked.mod(l)) : Bs()}))>
-
 # a session of the module of c, with the fuel k for c and g for the module
 def source(+l: Sl.Linked, +c: Ls.Source, +ds: List<&2, Nat>, +valid: {Nt.Program.is_valid(Ls.Source.program(c), ds) == True{} : Bool}, h: Sl.Good(l, So.Funs(c)), lb: Wo.Labs(So.Funs(c), Wo.Nums(l)), +k: Nat, +g: Nat, +i: Bs(), +as: List<&2, Bs()>, +lim: Word(64n), +oks: List<&2, Bool>, +acc: Bool, +cs: Do.Asks(), +bits: List<&2, Bool>) ->
   Final(Ls.Source.run(k, c, i, as, lim, oks), k, g, Se.Total(as, Tu.Cost(k, So.Funs(c), Wo.Nums(l))), acc, cs, Wm.Wasm.run_session(g, M.Mod.bytes(Sl.Linked.mod(l)), i, as, Wm.Wasm.Engine{lim, oks, acc, cs, bits})):
@@ -315,7 +310,7 @@ def source(+l: Sl.Linked, +c: Ls.Source, +ds: List<&2, Nat>, +valid: {Nt.Program
     (%funs(c) : Wo.Labs(_, Wo.Nums(l)); lb : Wo.Labs(Nt.Parts.funs(Parts(c)), Wo.Nums(l))))
 
 # a_session_ends_only_as_its_program_does
-def ends_only(+c: Ls.Source, +ds: List<&2, Nat>, +w: Bs(), +valid: {Nt.Program.is_valid(Ls.Source.program(c), ds) == True{} : Bool}, o: Of(c, w), +f: Nat, +i: Bs(), +as: List<&2, Bs()>, +m: Word(64n), +gs: List<&2, Bool>, +a: Bool, +cs: List<&2, Nat>, +x: List<&2, Bool>) ->
+def ends_only(+c: Ls.Source, +ds: List<&2, Nat>, +w: Bs(), +valid: {Nt.Program.is_valid(Ls.Source.program(c), ds) == True{} : Bool}, o: So.Of(c, w), +f: Nat, +i: Bs(), +as: List<&2, Bs()>, +m: Word(64n), +gs: List<&2, Bool>, +a: Bool, +cs: List<&2, Nat>, +x: List<&2, Bool>) ->
   {Ls.Source.run(f, c, i, as, m, gs) == Nt.End.wrong{} : Nt.End} |
     {Wm.Wasm.run_session(f, w, i, as, Wm.Wasm.Engine{m, gs, a, cs, x}) == Ls.End.session(Ls.Source.run(f, c, i, as, m, gs)) : Wm.Wasm.SessionOutcome} |
     {Wm.Wasm.run_session(f, w, i, as, Wm.Wasm.Engine{m, gs, a, cs, x}) == Wm.Wasm.SessionOutcome.not_done{} : Wm.Wasm.SessionOutcome} |
@@ -337,7 +332,7 @@ def when.source(+l: Sl.Linked, +c: Ls.Source, +ds: List<&2, Nat>, +w: Bs(), +val
      : When(Ls.Source.run(n, c, i, as, m, gs), a, cs, Wm.Wasm.run_session(b, w, i, as, Wm.Wasm.Engine{m, gs, a, cs, x}))))
 
 # a_session_ends_when_its_program_does
-def ends_when(+c: Ls.Source, +ds: List<&2, Nat>, +w: Bs(), +valid: {Nt.Program.is_valid(Ls.Source.program(c), ds) == True{} : Bool}, o: Of(c, w), +n: Nat, +as: List<&2, Bs()>) ->
+def ends_when(+c: Ls.Source, +ds: List<&2, Nat>, +w: Bs(), +valid: {Nt.Program.is_valid(Ls.Source.program(c), ds) == True{} : Bool}, o: So.Of(c, w), +n: Nat, +as: List<&2, Bs()>) ->
   &f: Nat -> @+i: Bs() -> @+m: Word(64n) -> @+gs: List<&2, Bool> -> @+a: Bool -> @+cs: List<&2, Nat> -> @+x: List<&2, Bool> -> @known: {Ls.End.is_known(Ls.Source.run(n, c, i, as, m, gs)) == True{} : Bool} ->
   {Wm.Wasm.run_session(f, w, i, as, Wm.Wasm.Engine{m, gs, a, cs, x}) == Ls.End.session(Ls.Source.run(n, c, i, as, m, gs)) : Wm.Wasm.SessionOutcome} |
     ({a == False{} : Bool} & {Wm.Wasm.run_session(f, w, i, as, Wm.Wasm.Engine{m, gs, a, cs, x}) == Wm.Wasm.SessionOutcome.refused{} : Wm.Wasm.SessionOutcome}) |

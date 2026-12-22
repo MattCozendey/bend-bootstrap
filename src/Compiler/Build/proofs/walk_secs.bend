@@ -46,8 +46,26 @@ def Ends(n: Nat, c: Bs(), +ns: Bs()) -> List<&2, Sc.Sec>:
 def Secs(+top: Nat, +n: Nat, ts: Bs(), a: Nat, r: Nat, c: Bs(), ns: Bs()) -> List<&2, Sc.Sec>:
   Con{Sc.Sec{1, Md.Types.content(top)}, Con{Sc.Sec{3, Sc.List.of(n, ts)}, List.append(&2, Sc.Sec, Mid(n, a, r), Ends(n, c, ns))}}
 
-def mid.bytes(+n: Nat, +a: Nat, +r: Nat, +s: Bs()) -> {Mp.Tables(n, a, r, s) == Sc.Secs.bytes(Mid(n, a, r), s) : Bs()}:
+# five sections with any contents. The kernel in Lean would compute the real ones, with the
+# numbers of the registers, again for each byte: so they come in only as equal text
+def five.bytes(+b: Bs(), +c: Bs(), +d: Bs(), +e: Bs(), +f: Bs(), +s: Bs()) -> {L.Put(4, F.Sized(b, L.Put(5, F.Sized(c, L.Put(6, F.Sized(d, L.Put(7, F.Sized(e, L.Put(9, F.Sized(f, s)))))))))) == Sc.Secs.bytes([Sc.Sec{4, b}, Sc.Sec{5, c}, Sc.Sec{6, d}, Sc.Sec{7, e}, Sc.Sec{9, f}], s) : Bs()}:
   {==}
+
+def tables.text(+n: Nat, +a: Nat, +r: Nat, +s: Bs()) -> {Mp.Tables(n, a, r, s) ==
+  L.Put(4, F.Sized(Sc.Table.bytes(U32.from_nat(n)), L.Put(5, F.Sized(Sc.Mem.bytes(U32.from_nat(Rt.Start.pages())), L.Put(6, F.Sized(Sc.List.of(List.length(&2, List<&2, C.As>, Mp.Regs(Md.Regs.start(Rt.Layout.main()))), It.Gls.bytes(Mp.Regs(Md.Regs.start(Rt.Layout.main())), Nil{})),
+    L.Put(7, F.Sized(Sc.List.of(List.length(&2, It.Xp, Mp.Exports(a, r)), It.Xps.bytes(Mp.Exports(a, r), Nil{})), L.Put(9, F.Sized(Sc.Elem.bytes(M.Upto(n, 0n)), s)))))))))) : Bs()}:
+  {==}
+
+def mid.text(+n: Nat, +a: Nat, +r: Nat) -> {[Sc.Sec{4, Sc.Table.bytes(U32.from_nat(n))}, Sc.Sec{5, Sc.Mem.bytes(U32.from_nat(Rt.Start.pages()))},
+  Sc.Sec{6, Sc.List.of(List.length(&2, List<&2, C.As>, Mp.Regs(Md.Regs.start(Rt.Layout.main()))), It.Gls.bytes(Mp.Regs(Md.Regs.start(Rt.Layout.main())), Nil{}))},
+  Sc.Sec{7, Sc.List.of(List.length(&2, It.Xp, Mp.Exports(a, r)), It.Xps.bytes(Mp.Exports(a, r), Nil{}))}, Sc.Sec{9, Sc.Elem.bytes(M.Upto(n, 0n))}] == Mid(n, a, r) : List<&2, Sc.Sec>}:
+  {==}
+
+def mid.bytes(+n: Nat, +a: Nat, +r: Nat, +s: Bs()) -> {Mp.Tables(n, a, r, s) == Sc.Secs.bytes(Mid(n, a, r), s) : Bs()}:
+  %mid.text(n, a, r) : {Mp.Tables(n, a, r, s) == Sc.Secs.bytes(_, s) : Bs()}
+  %five.bytes(Sc.Table.bytes(U32.from_nat(n)), Sc.Mem.bytes(U32.from_nat(Rt.Start.pages())), Sc.List.of(List.length(&2, List<&2, C.As>, Mp.Regs(Md.Regs.start(Rt.Layout.main()))), It.Gls.bytes(Mp.Regs(Md.Regs.start(Rt.Layout.main())), Nil{})),
+    Sc.List.of(List.length(&2, It.Xp, Mp.Exports(a, r)), It.Xps.bytes(Mp.Exports(a, r), Nil{})), Sc.Elem.bytes(M.Upto(n, 0n)), s) : {Mp.Tables(n, a, r, s) == _ : Bs()}
+  tables.text(n, a, r, s)
 
 def secs.app(xs: List<&2, Sc.Sec>, +ys: List<&2, Sc.Sec>, +r: Bs()) -> {Sc.Secs.bytes(List.append(&2, Sc.Sec, xs, ys), r) == Sc.Secs.bytes(xs, Sc.Secs.bytes(ys, r)) : Bs()}:
   match xs:

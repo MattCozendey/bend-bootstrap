@@ -18,6 +18,7 @@ import ./num_func.bend as F
 import ./num_cells.bend as C
 import ./num_bytes.bend as B
 import ./num_long.bend as Lo
+import ./num_digits.bend as Dg
 import ./lab_nums.bend as Ln
 
 def Ss() -> Data:
@@ -230,11 +231,6 @@ def names.size(ss: Ss(), +n: Nat, +ns: Ns(), o: Owned(ss)) -> {B.Size(Nb.Slots.n
 # Short names
 # -----------
 
-# the digits of the number of the function 0 of a home
-law digits:
-  for +x: U32
-  {Lk.Bits.digits(32n, x) == Nb.Digits.of(U32.to_nat(x)) : List<&2, U32>}
-
 def Short(+h: Nt.Home, +u: Nat, +l: Lk.Linked) -> Maybe<&2, List<&2, U32>>:
   Lk.Short.digits(h, u, Lk.Home.hash(h), Lk.Linked.members(l))
 
@@ -248,7 +244,7 @@ def short.name(h: Nt.Home, u: Nat, +l: Lk.Linked, +x: B.Bs()) -> {Lk.Short.name(
       {==}
     case Nt.Home.def{+s, +k} 1n+_:
       +n = Nb.Num.fn(l, Nt.Home.def{s, k}, 0n)
-      Equal.cong(List<&2, U32>, B.Bs(), ds => By.Uleb.nat(List.length(&2, U32, ds), Lk.Digits.put(ds, x)), Lk.Bits.digits(32n, n), Nb.Digits.of(U32.to_nat(n)), digits(n))
+      Equal.cong(List<&2, U32>, B.Bs(), ds => By.Uleb.nat(List.length(&2, U32, ds), Lk.Digits.put(ds, x)), Lk.Bits.digits(32n, n), Nb.Digits.of(U32.to_nat(n)), Dg.digits(n))
 
 def short.then(h: Nt.Home, u: Nat, +l: Lk.Linked, +x: B.Bs(), +r: B.Bs()) -> {B.Then(Nb.Name.short(h, u, l, x), r) == Nb.Name.short(h, u, l, B.Then(x, r)) : B.Bs()}:
   match h u:
