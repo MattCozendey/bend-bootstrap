@@ -161,17 +161,20 @@ law st.task:
   for +n: Nat
   for h: R.StOk(s, x, env, r, n)
   for +i: Nat
+  for k: R.Named(r, i)
   R.StOk(Dr.St.task(s, i), x, env, r, n)
 
 # Atoms
 # -----
 
-# the values of the symbols ss are at the atoms
-def Got.is(g: Dr.Got, -x: R.Cx, -env: Fl.Val, -xs: Cd.Val) -> Data:
+# the values of the symbols ss are at the atoms, or a name must be built first
+def Got.is(g: Dr.Got, -x: R.Cx, -env: Fl.Val, -r: D.Rho(), -xs: Cd.Val) -> Data:
   match g:
     case Dr.Got.ok{as}:
       Sigma<&2, &2, Fl.Val, vs => R.Atoms.are(R.Cx.env(x), env, as, vs, xs)>
-    case _:
+    case Dr.Got.miss{i}:
+      R.Named(r, i)
+    case Dr.Got.no{}:
       Unit
 
 law atoms.ok:
@@ -183,7 +186,7 @@ law atoms.ok:
   for +ss: List<&2, Dr.Sym>
   for +xs: Cd.Val
   for e: R.Is(D.Syms.den(R.Cx.defs(x), r, ss), xs)
-  Got.is(Dr.Tab.atoms(t, ss), x, env, xs)
+  Got.is(Dr.Tab.atoms(t, ss), x, env, r, xs)
 
 # Templates
 # ---------
@@ -192,6 +195,16 @@ law atoms.ok:
 def Closes(-h: Dr.Tpl, -as: List<&2, Fl.Atom>, -x: R.Cx, -env: Fl.Val, -v: Cd.Val) -> Data:
   Sigma<&2, &2, Fl.Val, us => Sigma<&2, &2, Cd.Val, ys =>
     R.P2(R.Atoms.are(R.Cx.env(x), env, as, us, ys), R.Is(R.Clo.den(h, R.Cx.defs(x), us, ys), v))>>
+
+# m makes the function or the thunk v, or a name must be built first
+def Made.closes(m: Dr.Made, -x: R.Cx, -env: Fl.Val, -r: D.Rho(), -v: Cd.Val) -> Data:
+  match m:
+    case Dr.Made.ok{h, as}:
+      Closes(h, as, x, env, v)
+    case Dr.Made.miss{i, _}:
+      R.Named(r, i)
+    case Dr.Made.no{}:
+      Unit
 
 law fun.tpl:
   for +t: Dr.Tab
@@ -204,10 +217,7 @@ law fun.tpl:
   for +vs: List<&2, Dr.Sym>
   for +xs: Cd.Val
   for e: R.Is(D.Syms.den(R.Cx.defs(x), r, vs), xs)
-  for +g: Dr.Tpl
-  for +as: List<&2, Fl.Atom>
-  for m: {Dr.Fun.tpl(t, d, f, vs) == Dr.Made.ok{g, as} : Dr.Made}
-  Closes(g, as, x, env, Cd.Val.fun{d, f, xs})
+  Made.closes(Dr.Fun.tpl(t, d, f, vs), x, env, r, Cd.Val.fun{d, f, xs})
 
 law pap.tpl:
   for +t: Dr.Tab
@@ -220,10 +230,7 @@ law pap.tpl:
   for +p: Dr.Sym
   for +xs: Cd.Val
   for e: R.Is(D.Sym.den(R.Cx.defs(x), r, p), xs)
-  for +g: Dr.Tpl
-  for +as: List<&2, Fl.Atom>
-  for m: {Dr.Pap.tpl(t, k, d, p) == Dr.Made.ok{g, as} : Dr.Made}
-  Closes(g, as, x, env, Cd.Val.pap{k, d, xs})
+  Made.closes(Dr.Pap.tpl(t, k, d, p), x, env, r, Cd.Val.pap{k, d, xs})
 
 law exp.tpl:
   for +t: Dr.Tab
@@ -235,12 +242,18 @@ law exp.tpl:
   for +vs: List<&2, Dr.Sym>
   for +xs: Cd.Val
   for e: R.Is(D.Syms.den(R.Cx.defs(x), r, vs), xs)
-  for +g: Dr.Tpl
-  for +as: List<&2, Fl.Atom>
-  for m: {Dr.Exp.tpl(t, f, vs) == Dr.Made.ok{g, as} : Dr.Made}
-  Closes(g, as, x, env, Cd.Val.exp{f, xs})
+  Made.closes(Dr.Exp.tpl(t, f, vs), x, env, r, Cd.Val.exp{f, xs})
 
-# the frames fs, as blocks on the frames gs
+# the pushes make the frames hs on the frames gs
+def Pushes.make(ps: Dr.Pushes, -x: R.Cx, -env: Fl.Val, -r: D.Rho(), -gs: List<&2, Cd.Frame>, -hs: List<&2, Cd.Frame>) -> Data:
+  match ps:
+    case Dr.Pushes.ok{ps0}:
+      {R.Pushes.den(ps0, R.Cx.env(x), env, gs) == Some{hs} : Maybe<&2, List<&2, Cd.Frame>>}
+    case Dr.Pushes.miss{i}:
+      R.Named(r, i)
+    case Dr.Pushes.no{}:
+      Unit
+
 law pushes.ok:
   for +t: Dr.Tab
   for +x: R.Cx
@@ -253,15 +266,57 @@ law pushes.ok:
   for +gs: List<&2, Cd.Frame>
   for +hs: List<&2, Cd.Frame>
   for e: {D.Frs.den(R.Cx.defs(x), r, fs, gs) == Some{hs} : Maybe<&2, List<&2, Cd.Frame>>}
-  for +ps: List<&2, Dr.Push>
-  for m: {Dr.Frs.pushes(n, t, sl, fs) == Dr.Pushes.ok{ps} : Dr.Pushes}
-  {R.Pushes.den(ps, R.Cx.env(x), env, gs) == Some{hs} : Maybe<&2, List<&2, Cd.Frame>>}
+  Pushes.make(Dr.Frs.pushes(n, t, sl, fs), x, env, r, gs, hs)
 
 # Jumps
 # -----
 
-# a jump that gives the value at a, and then what the template h of the frames fs
-# captures, gives the value v to these frames
+# w words are enough for a block of the template t with the values env: for what it
+# needs, and for what it gets
+def Fits(-t: Dr.Tpl, -E: D.Env, -env: Fl.Val, -kf: List<&2, Cd.Frame>, -w: Nat) -> Data:
+  R.P2(R.True(Nat.is_le(D.Tpl.words(t, E, env, kf), w)),
+    Sigma<&2, &2, Cd.Val, ys => R.P2(R.Is(D.Val.den(E, env), ys), R.True(Nat.is_le(R.Gives(ys, kf), w)))>)
+
+def First.of(first: Bool, vs: Fl.Val) -> Fl.Val:
+  match first:
+    case True{}:
+      Fl.Val.con{Fl.Val.nil{}, vs}
+    case False{}:
+      vs
+
+def Kept.if(ok: Bool, m: Dr.Made) -> Dr.Made:
+  match ok:
+    case True{}:
+      m
+    case False{}:
+      Dr.Made.no{}
+
+# a jump to the block of the template h with the values as gets to the place p of K,
+# on the frames gs; w words are enough for it. first: the block gets a value before
+# them
+def Jumps(-h: Dr.Tpl, -as: List<&2, Fl.Atom>, -first: Bool, -x: R.Cx, -env: Fl.Val, -gs: List<&2, Cd.Frame>, -p: Cd.Step, -w: Nat) -> Data:
+  Sigma<&2, &2, Fl.Val, us =>
+    R.P3({Fl.Atom.vals(env, as) == Some{us} : Maybe<&2, Fl.Val>}, {D.Tpl.pos(h, R.Cx.env(x), First.of(first, us), gs) == Some{p} : Maybe<&2, Cd.Step>},
+      Fits(h, R.Cx.env(x), First.of(first, us), gs, w))>
+
+def Made.jumps(m: Dr.Made, -first: Bool, -x: R.Cx, -env: Fl.Val, -r: D.Rho(), -gs: List<&2, Cd.Frame>, -p: Cd.Step, -w: Nat) -> Data:
+  match m:
+    case Dr.Made.ok{h, as}:
+      Jumps(h, as, first, x, env, gs, p, w)
+    case Dr.Made.miss{i, _}:
+      R.Named(r, i)
+    case Dr.Made.no{}:
+      Unit
+
+# m, when its block also gets the value at a before the values that it captures
+def Made.first(m: Dr.Made, a: Fl.Atom) -> Dr.Made:
+  match m:
+    case Dr.Made.ok{h, as}:
+      Dr.Made.ok{h, Con{a, as}}
+    case m0:
+      m0
+
+# a jump that gives the value v at a to the frames fs
 law join.ok:
   for +t: Dr.Tab
   for +x: R.Cx
@@ -273,24 +328,18 @@ law join.ok:
   for +gs: List<&2, Cd.Frame>
   for +hs: List<&2, Cd.Frame>
   for e: {D.Frs.den(R.Cx.defs(x), r, fs, gs) == Some{hs} : Maybe<&2, List<&2, Cd.Frame>>}
-  for +g: Dr.Tpl
-  for +as: List<&2, Fl.Atom>
-  for m: {Dr.Frs.tpl(t, Fl.Way.run{}, fs, sl) == Dr.Made.ok{g, as} : Dr.Made}
   for +a: Fl.Atom
   for +v: Cd.Val
   for k: R.Atom.is(R.Cx.env(x), env, a, v)
-  exs us: Fl.Val
-  exs ys: Cd.Val
-  R.P3(R.Atoms.are(R.Cx.env(x), env, Con{a, as}, us, ys), {D.Tpl.pos(g, R.Cx.env(x), us, gs) == Some{Cd.Step.ret(v, hs)} : Maybe<&2, Cd.Step>},
-    R.True(Nat.is_le(R.Gives(ys, gs), 2n+R.Hands(v, hs))))
+  Made.jumps(Made.first(Dr.Frs.tpl(t, Fl.Way.run{}, fs, sl), a), False{}, x, env, r, gs, Cd.Step.ret(v, hs), R.Hands(v, hs))
 
 # what a block of the way w gets before the values that it captures
-def Way.first(w: Fl.Way, vs: Fl.Val) -> Fl.Val:
+def Way.is_first(w: Fl.Way) -> Bool:
   match w:
     case Fl.Way.frame{}:
-      Fl.Val.con{Fl.Val.nil{}, vs}
+      True{}
     case _:
-      vs
+      False{}
 
 def Way.abs(w: Fl.Way) -> Dr.Abs:
   match w:
@@ -299,8 +348,16 @@ def Way.abs(w: Fl.Way) -> Dr.Abs:
     case _:
       Dr.Abs.start()
 
-# a jump to the block of the code c with the environment e, for the frames fs. e0:
-# an environment that has the values of the jump (Dr.St.keeps)
+# the same as m, when the values of its environment are among those of e0
+def Made.kept(m: Dr.Made, t: Dr.Tab, e0: List<&2, Dr.Sym>) -> Dr.Made:
+  match m:
+    case Dr.Made.ok{+h, +as}:
+      Kept.if(Dr.Atoms.within(Dr.Tpl.env(h, as), Dr.Env.atoms(t, e0)), Dr.Made.ok{h, as})
+    case m0:
+      m0
+
+# a jump to the code c with the environment e, for the frames fs. e0: the
+# environment that K held, with the values that the jump needs (Dr.St.keeps)
 law go.ok:
   for +t: Dr.Tab
   for +x: R.Cx
@@ -317,18 +374,10 @@ law go.ok:
   for +gs: List<&2, Cd.Frame>
   for +hs: List<&2, Cd.Frame>
   for hf: {D.Frs.den(R.Cx.defs(x), r, fs, gs) == Some{hs} : Maybe<&2, List<&2, Cd.Frame>>}
-  for +g: Dr.Tpl
-  for +as: List<&2, Fl.Atom>
-  for m: {Dr.Go.tpl(t, w, Way.abs(w), c, e, fs, sl) == Dr.Made.ok{g, as} : Dr.Made}
   for +e0: List<&2, Dr.Sym>
-  for +ys0: Cd.Val
-  for h0: R.Is(D.Syms.den(R.Cx.defs(x), r, e0), ys0)
-  for k: R.True(Dr.Atoms.within(as, Dr.Env.atoms(t, e0, fs)))
-  exs us: Fl.Val
-  exs ys: Cd.Val
-  R.P3(R.Atoms.are(R.Cx.env(x), env, as, us, ys),
-    {D.Tpl.pos(g, R.Cx.env(x), Way.first(w, us), gs) == Some{Cd.Step.next{Cd.State{c, xs, hs}}} : Maybe<&2, Cd.Step>},
-    R.True(Nat.is_le(R.Gives(ys, gs), R.Gives(ys0, hs))))
+  for +ys: Cd.Val
+  for h0: R.Is(D.Syms.den(R.Cx.defs(x), r, e0), ys)
+  Made.jumps(Made.kept(Dr.Go.tpl(t, w, Way.abs(w), c, e, fs, sl), t, e0), Way.is_first(w), x, env, r, gs, Cd.Step.next{Cd.State{c, xs, hs}}, R.Gives(ys, hs))
 
 # Starts
 # ------
@@ -347,9 +396,10 @@ law app.starts:
   exs t: Dr.Tpl
   exs d: Bool
   R.P3({D.Spec.at(E, f) == Some{t} : Maybe<&2, Dr.Tpl>}, {R.Tpl.way(t) == Fl.Way.fun{d} : Fl.Way},
-    R.P3({Fl.Val.length(Fl.Val.con{a, vs}) == Dr.Tpl.count(t) : Nat},
+    R.P4({Fl.Val.length(Fl.Val.con{a, vs}) == Dr.Tpl.count(t) : Nat},
       {D.Tpl.pos(t, E, Fl.Val.con{a, vs}, kf) == Some{Cd.Step.app(D.Env.defs(E), d, u, v, kf)} : Maybe<&2, Cd.Step>},
-      {Cd.Step.app(D.Env.defs(E), Bool.not(d), u, v, kf) == Cd.Step.stuck{} : Cd.Step}))
+      {Cd.Step.app(D.Env.defs(E), Bool.not(d), u, v, kf) == Cd.Step.stuck{} : Cd.Step},
+      Fits(t, E, Fl.Val.con{a, vs}, kf, 4n+Nat.add(Sp.Val.words(u, False{}), R.Hands(v, kf)))))
 
 # where the thunk u goes
 law eval.starts:
@@ -360,8 +410,8 @@ law eval.starts:
   for h: R.Is(D.Val.den(E, Fl.Val.exp{f, vs}), u)
   for +kf: List<&2, Cd.Frame>
   exs t: Dr.Tpl
-  R.P4({D.Spec.at(E, f) == Some{t} : Maybe<&2, Dr.Tpl>}, {R.Tpl.way(t) == Fl.Way.exp{} : Fl.Way},
-    {Fl.Val.length(vs) == Dr.Tpl.count(t) : Nat}, {D.Tpl.pos(t, E, vs, kf) == Some{Cd.Step.eval(u, kf)} : Maybe<&2, Cd.Step>})
+  R.P5({D.Spec.at(E, f) == Some{t} : Maybe<&2, Dr.Tpl>}, {R.Tpl.way(t) == Fl.Way.exp{} : Fl.Way},
+    {Fl.Val.length(vs) == Dr.Tpl.count(t) : Nat}, {D.Tpl.pos(t, E, vs, kf) == Some{Cd.Step.eval(u, kf)} : Maybe<&2, Cd.Step>}, Fits(t, E, vs, kf, R.Hands(u, kf)))
 
 # where the first frame of Flow goes, which gets the value a
 law ret.starts:
@@ -377,8 +427,8 @@ law ret.starts:
   exs t: Dr.Tpl
   exs kf: List<&2, Cd.Frame>
   R.P3({D.Spec.at(E, f) == Some{t} : Maybe<&2, Dr.Tpl>}, {R.Tpl.way(t) == Fl.Way.frame{} : Fl.Way},
-    R.P3({Fl.Val.length(Fl.Val.con{a, vs}) == Dr.Tpl.count(t) : Nat}, {D.Stack.den(E, fs) == Some{kf} : Maybe<&2, List<&2, Cd.Frame>>},
-      {D.Tpl.pos(t, E, Fl.Val.con{a, vs}, kf) == Some{Cd.Step.ret(v, hs)} : Maybe<&2, Cd.Step>}))
+    R.P4({Fl.Val.length(Fl.Val.con{a, vs}) == Dr.Tpl.count(t) : Nat}, {D.Stack.den(E, fs) == Some{kf} : Maybe<&2, List<&2, Cd.Frame>>},
+      {D.Tpl.pos(t, E, Fl.Val.con{a, vs}, kf) == Some{Cd.Step.ret(v, hs)} : Maybe<&2, Cd.Step>}, Fits(t, E, Fl.Val.con{a, vs}, kf, R.Hands(v, hs))))
 
 # the state that a block starts with is right
 law start.ok:

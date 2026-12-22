@@ -388,7 +388,7 @@ def Rt.frame(f: Cd.Code) -> Maybe<&2, Dr.Tpl>:
 def Rt.tpl(u: Nat) -> Maybe<&2, Dr.Tpl>:
   match u:
     case 7n:
-      Some{Dr.Tpl{Fl.Way.exp{}, Dr.Body.go{Cd.Code.stuck{}, Nil{}, Nil{}}, Dr.Tab.args(0n), False{}}}
+      Some{Dr.Tpl{Fl.Way.exp{}, Dr.Body.go{Cd.Code.stuck{}, Nil{}, Nil{}, 0n}, Dr.Tab.args(0n), False{}}}
     case 32n:
       Rt.frame(Cd.Code.pair_a(Bk.Quan.Q1{}))
     case 33n:
@@ -451,7 +451,7 @@ def Fun.den.body(b: Dr.Body, +kd: List<&2, Cd.Def>, r: Rho(), d: Bool) -> Maybe<
 
 def Exp.den.body(b: Dr.Body, +kd: List<&2, Cd.Def>, r: Rho()) -> Maybe<&2, Cd.Val>:
   match b:
-    case Dr.Body.go{f, vs, Nil{}}:
+    case Dr.Body.go{f, vs, Nil{}, _}:
       Val.map(Syms.den(kd, r, vs), xs => Cd.Val.exp{f, xs})
     case _:
       None{}
@@ -620,7 +620,7 @@ def Body.pos(b: Dr.Body, +kd: List<&2, Cd.Def>, +p: Rho(), +kf: List<&2, Cd.Fram
       Step.map2(Sym.den(kd, p, l), Rho.at(p, 0n), xs => x => Cd.Step.call(Cd.Def.find(kd, k), Cd.Val.append(xs, Cd.Val.con{Cd.Val.lab{Cd.Name.quan(d)}, Cd.Val.con{x, Cd.Val.nil{}}}), kf))
     case Dr.Body.frs{fs}:
       Frames.then(Frs.den(kd, p, fs, kf), gs => Step.map(Rho.at(p, 0n), x => Cd.Step.ret(x, gs)))
-    case Dr.Body.go{c, e, fs}:
+    case Dr.Body.go{c, e, fs, _}:
       Frames.then(Frs.den(kd, p, fs, kf), gs => Step.map(Syms.den(kd, p, e), xs => Cd.Step.next{Cd.State{c, xs, gs}}))
 
 def Step.when(ok: Bool, v: Unit -> Maybe<&2, Cd.Step>) -> Maybe<&2, Cd.Step>:
@@ -635,3 +635,40 @@ def Tpl.pos(t: Dr.Tpl, +E: Env, +env: Fl.Val, kf: List<&2, Cd.Frame>) -> Maybe<&
   match t:
     case Dr.Tpl{_, b, +t2, _}:
       Step.when(Tab.fits(False{}, t2, env), u => Body.pos(b, Env.defs(E), Tab.eval(Env.defs(E), t2, Vals.rho(E, env)), kf))
+
+# Memory
+# ------
+
+def Maybe.words(v: Maybe<&2, Cd.Val>, in: Bool) -> Nat:
+  match v:
+    case Some{x}:
+      Sp.Val.words(x, in)
+    case None{}:
+      0n
+
+def Frames.words(fs: Maybe<&2, List<&2, Cd.Frame>>) -> Nat:
+  match fs:
+    case Some{gs}:
+      Sp.Frames.words(gs)
+    case None{}:
+      0n
+
+# the words of K at the place where a block of the body b starts: those of the
+# environment of a code, and of the frames. For Body.go, only the values that the
+# block gets count, each one once: the code's environment can have one many times
+def Body.words(b: Dr.Body, w: Fl.Way, t: Dr.Tab, +kd: List<&2, Cd.Def>, +p: Rho(), +kf: List<&2, Cd.Frame>) -> Nat:
+  match b:
+    case Dr.Body.fun{_, vs}:
+      Nat.add(Maybe.words(Syms.den(kd, p, Dr.Syms.snoc(vs, Dr.Sym.nam{0n})), True{}), Sp.Frames.words(kf))
+    case Dr.Body.pap{_, d, l}:
+      Nat.add(Maybe.words(Syms.den(kd, p, [Dr.Args.snoc(l, d, Dr.Sym.nam{0n})]), True{}), Sp.Frames.words(kf))
+    case Dr.Body.frs{fs}:
+      Nat.add(Maybe.words(Rho.at(p, 0n), False{}), Frames.words(Frs.den(kd, p, fs, kf)))
+    case Dr.Body.go{_, _, fs, n}:
+      Nat.add(Maybe.words(Syms.den(kd, p, Dr.Tab.first(t, Dr.Way.count(w, n))), True{}), Frames.words(Frs.den(kd, p, fs, kf)))
+
+# the same for a block of the template t, with the values env
+def Tpl.words(t: Dr.Tpl, +E: Env, +env: Fl.Val, kf: List<&2, Cd.Frame>) -> Nat:
+  match t:
+    case Dr.Tpl{w, b, +t2, _}:
+      Body.words(b, w, t2, Env.defs(E), Tab.eval(Env.defs(E), t2, Vals.rho(E, env)), kf)

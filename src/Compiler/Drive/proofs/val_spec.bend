@@ -41,19 +41,12 @@ law val.term:
   for h: Is(E, v, x)
   {Fl.Val.is_term(v) == Ks.Val.is_term(x) : Bool}
 
-def K.is_pair(x: Cd.Val) -> Bool:
-  match x:
-    case Cd.Val.tup{_, _, _}:
-      True{}
-    case _:
-      False{}
-
 def Two.is(t: Maybe<&2, Fl.Two>, -E: D.Env, -x: Cd.Val) -> Data:
   match t:
     case Some{Fl.Two{q, a, b}}:
       Sigma<&2, &2, Cd.Val, y => Sigma<&2, &2, Cd.Val, z => R.P3(Is(E, a, y), Is(E, b, z), {x == Cd.Val.tup{q, y, z} : Cd.Val})>>
     case None{}:
-      {K.is_pair(x) == False{} : Bool}
+      {R.K.is_pair(x) == False{} : Bool}
 
 law val.two:
   for +E: D.Env

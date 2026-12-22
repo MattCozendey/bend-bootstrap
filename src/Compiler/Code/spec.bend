@@ -36,6 +36,18 @@ def Val.are_terms(v: Cd.Val) -> Bool:
     case _:
       False{}
 
+# a constant: a label, Rfl, or a pair of constants
+def Val.is_const(v: Cd.Val) -> Bool:
+  match v:
+    case Cd.Val.lab{_}:
+      True{}
+    case Cd.Val.rfl{}:
+      True{}
+    case Cd.Val.tup{_, a, b}:
+      Bool.and(Val.is_const(a), Val.is_const(b))
+    case _:
+      False{}
+
 def Maybe.holds(v: Maybe<&2, Cd.Val>, f: Cd.Val -> Bool) -> Bool:
   match v:
     case Some{x}:
@@ -61,7 +73,7 @@ def State.is_fine(+ds: List<&2, Cd.Def>, s: Cd.State) -> Bool:
         case Cd.Code.ret{a}:
           Atom.is_term(ds, e, a)
         case Cd.Code.lit{v}:
-          Cd.Val.is_data(v)
+          Val.is_const(v)
         case Cd.Code.eval{a}:
           Atom.is_term(ds, e, a)
         case Cd.Code.app{_, f, x}:

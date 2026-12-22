@@ -1,0 +1,41 @@
+KINDS: STATE OF THE WORK
+========================
+
+STATE
+  Nothing is proven here. The law code.fine of ../spec.bend is FALSE as it is written, so the work
+  stopped before the proofs (rule of the brief). The rest of State.is_fine held in all tests.
+
+THE COUNTEREXAMPLE
+  f = \a. \b. a, main = \x. f x x, on the empty input. After 19 steps the state is Code.ret{loc 1} in
+  the environment [x, [x]], under a frame: Nv.Spine.first ends with the LIST of the arguments so far
+  (Nv.Spine.next too), for the frame that waits for it. State.is_fine asks for a term there.
+  Each run of a call of a def with two arguments or more gets to such a state.
+  scratchpad/kinds/refute.bend: refuted: the law gives Empty (it checks); the_state: what the state is.
+
+THE CASE THAT WORKS (a change of ../spec.bend, which is not decided)
+  Code.ret{a}: a term, or a list of terms when a frame waits (fs is not empty). With no frame left, the
+  value of the run is a term. A later stage may store [x] as x there: the frame that gets it takes it as
+  a list, and the states after it are fine too.
+
+THE STATIC CHECK (tested, not proven)
+  Two kinds: a term, and a list of terms. A code has the kinds of its environment, and it GIVES a kind
+  too: a frame waits for a term or for a list. (The brief had a term only.) Code.stuck gives any kind.
+  A def's code starts with [list] and gives a term; the start of a book has [term] and gives a term.
+
+TESTS (scratchpad/kinds; build: bun ../fuzz/build.ts FILE.bend FILE.mjs)
+  fine.bend     the law as it is written;  fine3.bend: with the case that works;  rand.ts runs both
+  mid3.bend     the same for starts in the middle: each function def of a book on the input, and the
+                functions in the results on the input again
+  static.bend   the static check on each def and on the start of a book; static_books.ts, static_rand.ts
+  control.bend  the static check refuses six wrong codes
+
+PLAN FOR THE PROOFS, once the statement is decided
+  1. Relations by recursion, not Bools: Kd(c, ks, r): the code c, from the kinds ks, gives the kind r
+     (push: there is a kind that the inner code gives and the frame takes); Wf(v, s): v is a term, a list
+     of terms, or an environment of the kinds ks (one def with s as an argument, since Bend has no mutual
+     recursion); frames and states on a base of any frames.
+  2. A step keeps a state well formed; a well formed state is fine; so does a run.
+  3. Ops: the instructions of Nv.Ops.trim, entry, rebuild, bind take ks to longer kinds (as Ex and Tr in
+     ../../Naive/proofs/ops.bend do for values). The masks do not matter.
+  4. Nv.Term.out by induction: c and r give a term, a gives a list, from [list] or [list, list, list].
+  5. The defs of a book (Naive/proofs/sigs.bend has find.code), the law, the starts in the middle.
