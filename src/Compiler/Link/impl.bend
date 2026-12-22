@@ -313,6 +313,82 @@ def Counts(n: Nat, +i: U32, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
     case 1n+p:
       Uleb(i, Counts(p, U32.inc(i), r))
 
+# Names
+# -----
+#
+# The last section is the custom section "name", which engines and their tools
+# read (WASM spec, appendix 7.4.1). It gives each function a name that says where
+# it comes from: the function 3 of the def k is k:3, and one of the compiler's
+# own is rt(3). A def can have any name, but the last byte tells the two apart: a
+# digit, or not.
+
+def Digits.next.if(nine: Bool, d: U32, rest: List<&2, U32>, more: Unit -> List<&2, U32>) -> List<&2, U32>:
+  match nine:
+    case True{}:
+      Con{48, more(Unit{})}
+    case False{}:
+      Con{U32.inc(d), rest}
+
+# the number after ds; a number is the list of its decimal digits in ASCII, the
+# lowest one first
+def Digits.next(ds: List<&2, U32>) -> List<&2, U32>:
+  match ds:
+    case Nil{}:
+      [49]
+    case Con{+d, +rest}:
+      Digits.next.if(U32.is_eq(d, 57), d, rest, u => Digits.next(rest))
+
+# the number ds as one reads it, then r
+def Digits.put(ds: List<&2, U32>, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
+  match ds:
+    case Nil{}:
+      r
+    case Con{d, rest}:
+      Digits.put(rest, Put(d, r))
+
+def Digits.size(ds: List<&2, U32>, m: U32) -> U32:
+  match ds:
+    case Nil{}:
+      m
+    case Con{_, rest}:
+      Digits.size(rest, U32.inc(m))
+
+# the names of n functions of the def k: from the function ds of k on, which is
+# the function i of the module. m: how many bytes k has, and one more
+def Names.def(n: Nat, +k: List<&2, Word(8n)>, +m: U32, +ds: List<&2, U32>, +i: U32, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
+  match n:
+    case 0n:
+      r
+    case 1n+p:
+      Uleb(i, Uleb(Digits.size(ds, m), List.append(&2, Word(8n), k, Put(58, Digits.put(ds, Names.def(p, k, m, Digits.next(ds), U32.inc(i), r))))))
+
+# the names of n functions of the compiler: from the function i of the module on,
+# whose digits are ds
+def Names.rt(n: Nat, +ds: List<&2, U32>, +i: U32, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
+  match n:
+    case 0n:
+      r
+    case 1n+p:
+      Uleb(i, Uleb(Digits.size(ds, 4), Puts([114, 116, 40], Digits.put(ds, Put(41, Names.rt(p, Digits.next(ds), U32.inc(i), r))))))
+
+# the names of the functions of us, from the function i of the module on
+def Objs.names(us: List<&2, Obj>, +i: U32, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
+  match us:
+    case Nil{}:
+      r
+    case Con{Obj{Home.def{+k}, +n, _, _}, rest}:
+      Names.def(U32.to_nat(n), k, U32.inc(U32.from_nat(List.length(&2, Word(8n), k))), [48], i, Objs.names(rest, U32.add(i, n), r))
+    case Con{Obj{Home.rt{}, +n, _, _}, rest}:
+      Names.rt(U32.to_nat(n), [48], i, Objs.names(rest, U32.add(i, n), r))
+
+# a section with the content c, at the end
+def Section.last(id: U32, +c: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
+  Put(id, Uleb(U32.from_nat(List.length(&2, Word(8n), c)), c))
+
+# the names of the n functions of the module: m of the compiler, then those of us
+def Names.section(us: List<&2, Obj>, +m: U32, n: U32) -> List<&2, Word(8n)>:
+  Section.last(0, Puts([4, 110, 97, 109, 101], Section.last(1, Uleb(n, Names.rt(U32.to_nat(m), [48], 0, Objs.names(us, m, Nil{}))))))
+
 # Module
 # ------
 
@@ -360,11 +436,12 @@ def Module.of(+rt: Obj, +us: List<&2, Obj>, +t: Table, +m: U32, +n: U32) -> List
     Section(7, Exports.content(m),
     Section(9, Puts([1, 0, 65, 0, 11], Uleb(n, Counts(U32.to_nat(n), 0, Nil{}))),
     Put(10, Uleb(U32.add(U32.add(Uleb.size(n), 27), Objs.size(us, Obj.size(rt))),
-      Uleb(n, Bodies.link(Obj.bodies(rt), t, Pieces.link(Export.alloc(), t, Pieces.link(Export.run(), t, Objs.link(us, t, Nil{})))))))))))))))
+      Uleb(n, Bodies.link(Obj.bodies(rt), t, Pieces.link(Export.alloc(), t, Pieces.link(Export.run(), t, Objs.link(us, t,
+    Names.section(us, U32.add(m, 2), n))))))))))))))))
 
 # the module of the objects of the defs of a program and of its start function
 def Module.link(+objs: Nm.Trie<Obj>, start: List<&2, Nt.Fun>) -> List<&2, Word(8n)>:
-  +rt = Obj.of(List.append(&2, Nt.Fun, Rt.Runtime.funs(), start))
+  +rt = Obj.of(List.append(&2, Nt.Fun, Rt.Runtime.funs(), start), Home.rt{})
   +us = Trie.values(Obj, objs, Nil{})
   +m = Obj.count(rt)
   +labels = Objs.labels(us, Bodies.labels(Obj.bodies(rt), Nm.Trie.empty{}))

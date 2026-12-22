@@ -1,7 +1,7 @@
 PRIMS: STATE OF THE WORK
 ========================
 impl.bend  Prims.of(t): from the defs of a book by name (first def of a name) to the primitives by name.
-spec.bend  36 laws, one for each primitive of group a (the old 36). None is filled yet.
+spec.bend  42 laws, one for each primitive that the optimizer uses. None is filled yet.
 proofs/    not started.
 
 HOW THE RECOGNITION WORKS
@@ -26,7 +26,5 @@ PLAN OF THE PROOFS
   src/Compiler/Machine/prims/impl.bend (sections 3 to 5), whose names are fixed.
 
 LEFT
-1. the proofs of the 36 laws;
-2. group b: U32.mul xor min div mod, Nat.mul min cmp is_ne is_le is_gt divmod div mod; rows and laws;
-3. group c: Word.* at any width, and Word.resize from_nat shl_by shr_by of shared.bend: rows (many exist already as
-   parts of others) and laws.
+1. the proofs of the 42 laws;
+2. U32.div, U32.mod, Nat.divmod, Nat.div, Nat.mod: rows and laws.

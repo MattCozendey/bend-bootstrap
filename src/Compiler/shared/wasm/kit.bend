@@ -306,6 +306,13 @@ def lt.not(a: Nat, b: Nat, h: {Nat.is_lt(a, b) == False{} : Bool}) -> {Nat.is_le
     case 1n+p 1n+q:
       lt.not(p, q, h)
 
+def lt.zero(-G: Type, a: Nat, h: {Nat.is_lt(a, 0n) == True{} : Bool}) -> G:
+  match a:
+    case 0n:
+      ff(G, h)
+    case 1n+_:
+      ff(G, h)
+
 def lt.succ(a: Nat, b: Nat, h: {Nat.is_lt(a, b) == True{} : Bool}) -> {Nat.is_lt(a, 1n+b) == True{} : Bool}:
   match a b:
     case 0n _:
@@ -323,6 +330,26 @@ def lt.pred(a: Nat, b: Nat, h: {Nat.is_lt(1n+a, b) == True{} : Bool}) -> {Nat.is
       {==}
     case 1n+p 1n+q:
       lt.pred(p, q, h)
+
+def lt.one(a: Nat, h: {Nat.is_lt(a, 1n) == True{} : Bool}) -> {a == 0n : Nat}:
+  match a:
+    case 0n:
+      {==}
+    case 1n+0n:
+      ff({1n == 0n : Nat}, h)
+    case 2n++p:
+      ff({2n+p == 0n : Nat}, h)
+
+def lt.le.lt(a: Nat, b: Nat, c: Nat, h: {Nat.is_lt(a, b) == True{} : Bool}, g: {Nat.is_le(b, c) == True{} : Bool}) -> {Nat.is_lt(a, c) == True{} : Bool}:
+  match a b c:
+    case +a0 0n +c0:
+      lt.zero({Nat.is_lt(a0, c0) == True{} : Bool}, a0, h)
+    case +a0 1n++q 0n:
+      ff({Nat.is_lt(a0, 0n) == True{} : Bool}, g)
+    case 0n 1n+_ 1n+_:
+      {==}
+    case 1n+p 1n+q 1n+r:
+      lt.le.lt(p, q, r, h, g)
 
 def lt.ne(a: Nat, b: Nat, h: {Nat.is_lt(a, b) == True{} : Bool}) -> {Nat.is_eq(a, b) == False{} : Bool}:
   match a b:

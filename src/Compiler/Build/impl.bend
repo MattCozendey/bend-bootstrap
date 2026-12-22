@@ -4,6 +4,7 @@ import ../../Eval/impl.bend as El
 import ../../Program/impl.bend as Pg
 import ../Names/impl.bend as Nm
 import ../Face/impl.bend as Fc
+import ../Code/impl.bend as Cd
 import ../Naive/impl.bend as Nv
 import ../Native/impl.bend as Nt
 import ../Flat/impl.bend as Fa
@@ -224,49 +225,62 @@ def Scope.of(+js: List<&2, List<&2, Word(8n)>>, ifs: Nm.Trie<Iface>) -> Scope:
 # Objects
 # -------
 
+# what the objects of all defs come from. n: how many defs the optimizer may put
+# in place of calls, in each def
+type Known is Data:
+  Known{n: Nat, sg: Nm.Trie<Nv.Sig>, ifs: Nm.Trie<Iface>}
+
+def Known.at(n: Nat, +t: Nm.Trie<Bk.Def>, +sg: Nm.Trie<Nv.Sig>) -> Known:
+  Known{n, sg, Defs.ifaces(t, sg)}
+
+# what is known of the defs t
+def Known.of(n: Nat, +t: Nm.Trie<Bk.Def>) -> Known:
+  Known.at(n, t, Defs.sigs(t))
+
+def Scope.ctx(r: Scope, d: Bk.Def) -> Dr.Ctx:
+  match r:
+    case Scope{fs, bs, _, _}:
+      Dr.Ctx{Def.name(d), fs, bs, Nm.Trie.empty{}}
+
+# the optimized blocks of the def d, whose scope is r
+def Def.opt(n: Nat, sg: Nm.Trie<Nv.Sig>, r: Scope, +d: Bk.Def) -> Dr.Opt:
+  Dr.Def.opt(n, Scope.ctx(r, d), Fc.Face.args(Def.face(d)), Nv.Def.code(sg, d))
+
 # what the compiler makes of a def
 type Out is Data:
   Out{
     ob: Lk.Obj,
     # the choices of the optimizer, or None{} when it left the plain code
     lg: Maybe<&2, List<&2, Dr.Choice>>,
-    # the names that this comes from, with those in the def's own term
+    # the names that this comes from: those in the def's own term, and more
     ks: List<&2, List<&2, Word(8n)>>}
 
-# the optimized blocks of the def d, whose scope is r. n: how many defs the
-# optimizer may put in place of calls
-def Def.opt(n: Nat, sg: Nm.Trie<Nv.Sig>, r: Scope, +d: Bk.Def) -> Dr.Opt:
-  match r:
-    case Scope{fs, bs, _, _}:
-      Dr.Def.opt(n, Dr.Ctx{Def.name(d), fs, bs, Nm.Trie.empty{}}, Fc.Face.args(Def.face(d)), Nv.Def.code(sg, d))
-
-def Out.of(o: Dr.Opt, r: Scope) -> Out:
+def Out.of(o: Dr.Opt, r: Scope, d: Bk.Def) -> Out:
   match o r:
     case Dr.Opt{bs, lg} Scope{_, _, ks, _}:
-      Out{Lk.Obj.of(Sl.Blocks.funs(bs)), lg, ks}
+      Out{Lk.Obj.of(Sl.Blocks.funs(bs), Lk.Home.def{Def.name(d)}), lg, ks}
 
-def Def.out.in(n: Nat, sg: Nm.Trie<Nv.Sig>, +r: Scope, d: Bk.Def) -> Out:
-  Out.of(Def.opt(n, sg, r, d), r)
+def Def.out(n: Nat, sg: Nm.Trie<Nv.Sig>, +r: Scope, +d: Bk.Def) -> Out:
+  Out.of(Def.opt(n, sg, r, d), r, d)
 
-def Def.out(n: Nat, sg: Nm.Trie<Nv.Sig>, ifs: Nm.Trie<Iface>, +d: Bk.Def) -> Out:
-  Def.out.in(n, sg, Scope.of(Def.names(d), ifs), d)
+# the optimized blocks of the def d
+def Known.opt(kn: Known, +d: Bk.Def) -> Dr.Opt:
+  match kn:
+    case Known{n, sg, ifs}:
+      Def.opt(n, sg, Scope.of(Def.names(d), ifs), d)
+
+def Known.out(kn: Known, +d: Bk.Def) -> Out:
+  match kn:
+    case Known{n, sg, ifs}:
+      Def.out(n, sg, Scope.of(Def.names(d), ifs), d)
 
 def Out.obj(o: Out) -> Lk.Obj:
   match o:
     case Out{ob, _, _}:
       ob
 
-# what the objects of all defs come from
-type Known is Data:
-  Known{n: Nat, sg: Nm.Trie<Nv.Sig>, ifs: Nm.Trie<Iface>}
-
-def Known.obj(kn: Known, d: Bk.Def) -> Lk.Obj:
-  match kn:
-    case Known{n, sg, ifs}:
-      Out.obj(Def.out(n, sg, ifs, d))
-
 def Defs.objs(t: Nm.Trie<Bk.Def>, kn: Known) -> Nm.Trie<Lk.Obj>:
-  Trie.map(~Known, ~Bk.Def, ~Lk.Obj, ~(k => d => Known.obj(k, d)), t, kn)
+  Trie.map(~Known, ~Bk.Def, ~Lk.Obj, ~(k => d => Out.obj(Known.out(k, d))), t, kn)
 
 # Programs
 # --------
@@ -279,16 +293,20 @@ def Start.funs(sg: Nm.Trie<Nv.Sig>) -> List<&2, Nt.Fun>:
 def Program.link(os: Nm.Trie<Lk.Obj>, sg: Nm.Trie<Nv.Sig>) -> List<&2, Word(8n)>:
   Lk.Module.link(os, Start.funs(sg))
 
-def Defs.compile.known(n: Nat, +t: Nm.Trie<Bk.Def>, +sg: Nm.Trie<Nv.Sig>) -> List<&2, Word(8n)>:
-  Program.link(Defs.objs(t, Known{n, sg, Defs.ifaces(t, sg)}), sg)
+def Known.sigs(kn: Known) -> Nm.Trie<Nv.Sig>:
+  match kn:
+    case Known{_, sg, _}:
+      sg
 
-def Defs.compile(n: Nat, +t: Nm.Trie<Bk.Def>) -> List<&2, Word(8n)>:
-  Defs.compile.known(n, t, Defs.sigs(t))
+def Program.of(t: Nm.Trie<Bk.Def>, +kn: Known) -> List<&2, Word(8n)>:
+  Program.link(Defs.objs(t, kn), Known.sigs(kn))
 
-# the module of the book ds. n: how many defs the optimizer may put in place of
-# calls, in each def
+def Defs.build(n: Nat, +t: Nm.Trie<Bk.Def>) -> List<&2, Word(8n)>:
+  Program.of(t, Known.of(n, t))
+
+# the module of the book ds
 def Book.build(n: Nat, ds: List<&2, Bk.Def>) -> List<&2, Word(8n)>:
-  Defs.compile(n, Defs.of(ds))
+  Defs.build(n, Defs.of(ds))
 
 def Book.build.maybe(n: Nat, ds: Maybe<&1, List<&2, Bk.Def>>) -> List<&2, Word(8n)>:
   match ds:
@@ -300,3 +318,25 @@ def Book.build.maybe(n: Nat, ds: Maybe<&1, List<&2, Bk.Def>>) -> List<&2, Word(8
 # the module of the book whose bytes are p; no bytes when they are none
 def Bytes.build(n: Nat, p: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
   Book.build.maybe(n, Bk.Book.read(p))
+
+# Logs
+# ----
+
+def Out.log(o: Out) -> Maybe<&2, List<&2, Dr.Choice>>:
+  match o:
+    case Out{_, lg, _}:
+      lg
+
+def Replay.of(lg: Maybe<&2, List<&2, Dr.Choice>>, cx: Dr.Ctx, +as: List<&2, Bool>, +c: Cd.Def) -> Dr.Opt:
+  match lg:
+    case None{}:
+      Dr.Opt{Fa.Def.flat(as, c), None{}}
+    case Some{cs}:
+      Dr.Blocks.opt(Dr.Def.blocks(c, cx, as, Dr.Oracle.log{cs}, Dr.Acts.of(Dr.Def.size(c))), u => Fa.Def.flat(as, c))
+
+# the blocks of the def d, when the optimizer takes the choices of the log lg in
+# place of its own: it has no fuel to go by
+def Known.replay(lg: Maybe<&2, List<&2, Dr.Choice>>, kn: Known, +d: Bk.Def) -> Dr.Opt:
+  match kn:
+    case Known{_, +sg, ifs}:
+      Replay.of(lg, Scope.ctx(Scope.of(Def.names(d), ifs), d), Fc.Face.args(Def.face(d)), Nv.Def.code(sg, d))

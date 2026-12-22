@@ -9,19 +9,18 @@ import ../../Compiler/Link/impl.bend as Lk
 import ../../Compiler/Build/impl.bend as Bd
 import ../impl.bend as Inc
 
-# Sessions
-# ========
+# Engine
+# ======
 #
-# The compiler of a book that changes. A session holds the defs, and what each
-# layer of src/Compiler/Build says of them. An edit does again only what it can
-# change:
+# The compiler of a book that changes: it holds the defs, and what each layer of
+# src/Compiler/Build says of them. An edit does again only what it can change:
 #
 #   1. the signatures of the defs that are not what they were
-#   2. the Iface of these, and of the defs that name one with a new signature
-#   3. the objects of these, and of the defs with a new Iface in their scope
+#   2. the Iface of these, and of the defs that use one with a new signature
+#   3. the objects of all these, and of the defs that use one with a new Iface
 #
-# So an edit in the body of a large def compiles this def alone. The program of a
-# session is the one that a fresh compile of its defs gives (spec.bend).
+# So an edit in the body of a large def compiles this def alone. The program that
+# comes out is the one that a fresh compile of the defs gives (spec.bend).
 
 # Equality
 # --------
@@ -184,7 +183,7 @@ def Picked.misses(ks: List<&2, List<&2, Word(8n)>>, +s: Picked) -> Bool:
 # Users
 # -----
 #
-# For each name, the defs whose objects come from it.
+# For each name, the defs that use it: those whose objects come from it.
 
 def Users.get(us: Nm.Trie<List<&2, List<&2, Word(8n)>>>, j: List<&2, Word(8n)>) -> List<&2, List<&2, Word(8n)>>:
   Maybe.default(&2, List<&2, List<&2, Word(8n)>>, Nm.Trie.get(List<&2, List<&2, Word(8n)>>, j, us), Nil{})
@@ -237,7 +236,7 @@ def Users.drop(js: List<&2, List<&2, Word(8n)>>, +k: List<&2, Word(8n)>, +us: Nm
     case Con{+j, rest}:
       Users.drop(rest, k, Users.set(j, Names.without(Users.get(us, j), k), us))
 
-# the def k, which used the names is, now uses the names js
+# the def k, which used the names old, now uses the names new
 def Users.move(same: Bool, old: List<&2, List<&2, Word(8n)>>, new: List<&2, List<&2, Word(8n)>>, +k: List<&2, Word(8n)>, us: Nm.Trie<List<&2, List<&2, Word(8n)>>>) -> Nm.Trie<List<&2, List<&2, Word(8n)>>>:
   match same:
     case True{}:
@@ -245,27 +244,31 @@ def Users.move(same: Bool, old: List<&2, List<&2, Word(8n)>>, new: List<&2, List
     case False{}:
       Users.add(new, k, Users.drop(old, k, us))
 
-# Sessions
-# --------
+# Engines
+# -------
 
-# what a session keeps of an object, besides its code: the log of the
-# optimizer, and the names that it comes from
+# what an engine keeps of a def besides its object: the log of the optimizer, and
+# the names that it uses
 type Trace is Data:
   Trace{lg: Maybe<&2, List<&2, Dr.Choice>>, ks: List<&2, List<&2, Word(8n)>>}
 
-type Session is Data:
-  Session{
-    # how many defs the optimizer may put in place of calls, in each def
-    n: Nat,
+type Engine is Data:
+  Engine{
     ds: Nm.Trie<Bk.Def>,
-    sg: Nm.Trie<Nv.Sig>,
-    ifs: Nm.Trie<Bd.Iface>,
+    kn: Bd.Known,
     os: Nm.Trie<Lk.Obj>,
     ts: Nm.Trie<Trace>,
     us: Nm.Trie<List<&2, List<&2, Word(8n)>>>}
 
-def Session.open(n: Nat) -> Session:
-  Session{n, Nm.Trie.empty{}, Nm.Trie.empty{}, Nm.Trie.empty{}, Nm.Trie.empty{}, Nm.Trie.empty{}, Nm.Trie.empty{}}
+# an engine with no defs. n: how many defs the optimizer may put in place of
+# calls, in each def
+def Engine.open(n: Nat) -> Engine:
+  Engine{Nm.Trie.empty{}, Bd.Known{n, Nm.Trie.empty{}, Nm.Trie.empty{}}, Nm.Trie.empty{}, Nm.Trie.empty{}, Nm.Trie.empty{}}
+
+def Engine.defs(st: Engine) -> Nm.Trie<Bk.Def>:
+  match st:
+    case Engine{ds, _, _, _, _}:
+      ds
 
 # What an edit changes
 # --------------------
@@ -335,7 +338,7 @@ def Ifaces.get(r: Ifaces, k: List<&2, Word(8n)>) -> Maybe<&2, Bd.Iface>:
     case Ifaces{ifs, _}:
       Nm.Trie.get(Bd.Iface, k, ifs)
 
-def Iface.of(d: Maybe<&2, Bk.Def>, +sg: Nm.Trie<Nv.Sig>) -> Maybe<&2, Bd.Iface>:
+def Iface.of(d: Maybe<&2, Bk.Def>, sg: Nm.Trie<Nv.Sig>) -> Maybe<&2, Bd.Iface>:
   match d:
     case Some{d0}:
       Some{Bd.Def.iface(sg, d0)}
@@ -345,8 +348,8 @@ def Iface.of(d: Maybe<&2, Bk.Def>, +sg: Nm.Trie<Nv.Sig>) -> Maybe<&2, Bd.Iface>:
 def Ifaces.step(+k: List<&2, Word(8n)>, +i: Maybe<&2, Bd.Iface>, +d: Maybe<&2, Bk.Def>, +e: Maybe<&2, Bk.Def>, +ss: Picked, +r: Ifaces) -> Ifaces:
   Ifaces.if(Iface.same(Ifaces.get(r, k), i, u => Small.same(d, e, ss)), k, i, r)
 
-# do those of the names js again. es: the defs before the edit; ds, sg: what
-# they and their signatures are now
+# r with those of the names js done again. es: the defs before; ds, sg: the defs
+# now, and their signatures
 def Ifaces.redo(js: List<&2, List<&2, Word(8n)>>, +es: Nm.Trie<Bk.Def>, +ds: Nm.Trie<Bk.Def>, +sg: Nm.Trie<Nv.Sig>, +ss: Picked, r: Ifaces) -> Ifaces:
   match js:
     case Nil{}:
@@ -371,7 +374,7 @@ def Trace.names(t: Maybe<&2, Trace>) -> List<&2, List<&2, Word(8n)>>:
 def Objs.move(+old: List<&2, List<&2, Word(8n)>>, +new: List<&2, List<&2, Word(8n)>>, +k: List<&2, Word(8n)>, us: Nm.Trie<List<&2, List<&2, Word(8n)>>>) -> Nm.Trie<List<&2, List<&2, Word(8n)>>>:
   Users.move(Names.same(old, new), old, new, k, us)
 
-# the def k became o
+# r, where the def k is now o
 def Objs.put(o: Maybe<&2, Bd.Out>, +k: List<&2, Word(8n)>, r: Objs) -> Objs:
   match o r:
     case Some{Bd.Out{ob, lg, +ks}} Objs{os, +ts, us}:
@@ -379,53 +382,59 @@ def Objs.put(o: Maybe<&2, Bd.Out>, +k: List<&2, Word(8n)>, r: Objs) -> Objs:
     case None{} Objs{os, +ts, us}:
       Objs{Bd.Trie.put(Lk.Obj, k, None{}, os), Bd.Trie.put(Trace, k, None{}, ts), Objs.move(Trace.names(Nm.Trie.get(Trace, k, ts)), Nil{}, k, us)}
 
-def Out.of(d: Maybe<&2, Bk.Def>, n: Nat, sg: Nm.Trie<Nv.Sig>, ifs: Nm.Trie<Bd.Iface>) -> Maybe<&2, Bd.Out>:
+def Out.of(d: Maybe<&2, Bk.Def>, kn: Bd.Known) -> Maybe<&2, Bd.Out>:
   match d:
     case Some{d0}:
-      Some{Bd.Def.out(n, sg, ifs, d0)}
+      Some{Bd.Known.out(kn, d0)}
     case None{}:
       None{}
 
-# do those of the names js again
-def Objs.redo(js: List<&2, List<&2, Word(8n)>>, +n: Nat, +ds: Nm.Trie<Bk.Def>, +sg: Nm.Trie<Nv.Sig>, +ifs: Nm.Trie<Bd.Iface>, r: Objs) -> Objs:
+# r with the objects of the names js done again
+def Objs.redo(js: List<&2, List<&2, Word(8n)>>, +ds: Nm.Trie<Bk.Def>, +kn: Bd.Known, r: Objs) -> Objs:
   match js:
     case Nil{}:
       r
     case Con{+k, rest}:
-      Objs.redo(rest, n, ds, sg, ifs, Objs.put(Out.of(Nm.Trie.get(Bk.Def, k, ds), n, sg, ifs), k, r))
+      Objs.redo(rest, ds, kn, Objs.put(Out.of(Nm.Trie.get(Bk.Def, k, ds), kn), k, r))
+
+# Moves
+# -----
+
+def Engine.of(r: Objs, ds: Nm.Trie<Bk.Def>, kn: Bd.Known) -> Engine:
+  match r:
+    case Objs{os, ts, us}:
+      Engine{ds, kn, os, ts, us}
+
+# the step 3, once the Iface of the defs js are done
+def Engine.objs(js: Picked, r: Ifaces, n: Nat, +ds: Nm.Trie<Bk.Def>, sg: Nm.Trie<Nv.Sig>, o: Objs) -> Engine:
+  match r o:
+    case Ifaces{ifs, cs} Objs{os, ts, +us}:
+      +kn = {Bd.Known{n, sg, ifs} : Bd.Known}
+      Engine.of(Objs.redo(Picked.names(Users.all(cs, us, js)), ds, kn, Objs{os, ts, us}), ds, kn)
+
+# the steps 2 and 3, for the defs js and what uses them. ss: the names whose
+# signatures are not what they were
+def Engine.ifaces(+js: Picked, ss: Picked, st: Engine, +ds: Nm.Trie<Bk.Def>, +sg: Nm.Trie<Nv.Sig>) -> Engine:
+  match st:
+    case Engine{es, Bd.Known{n, _, ifs}, os, ts, us}:
+      Engine.objs(js, Ifaces.redo(Picked.names(js), es, ds, sg, ss, Ifaces{ifs, Nil{}}), n, ds, sg, Objs{os, ts, us})
+
+def Engine.diff(r: Diff, +st: Engine, ds: Nm.Trie<Bk.Def>, sg: Nm.Trie<Nv.Sig>) -> Engine:
+  match r st:
+    case Diff{ks, +ss} Engine{_, _, _, _, us}:
+      Engine.ifaces(Users.all(Picked.names(ss), us, ks), ss, st, ds, sg)
+
+# st with the defs ds, whose signatures are sg. js: the names that may have
+# another def than before, all of them
+def Engine.move(js: List<&2, List<&2, Word(8n)>>, +st: Engine, +ds: Nm.Trie<Bk.Def>, +sg: Nm.Trie<Nv.Sig>) -> Engine:
+  match st:
+    case Engine{+es, Bd.Known{n, +fg, ifs}, os, ts, us}:
+      Engine.diff(Diff.of(js, es, fg, ds, sg, Diff{Picked.empty(), Picked.empty()}), Engine{es, Bd.Known{n, fg, ifs}, os, ts, us}, ds, sg)
 
 # Edits
 # -----
 
-def Session.of(n: Nat, ds: Nm.Trie<Bk.Def>, sg: Nm.Trie<Nv.Sig>, ifs: Nm.Trie<Bd.Iface>, r: Objs) -> Session:
-  match r:
-    case Objs{os, ts, us}:
-      Session{n, ds, sg, ifs, os, ts, us}
-
-# the defs in js1, and those that use a def with another Iface
-def Session.objs(r: Ifaces, js: Picked, +n: Nat, +ds: Nm.Trie<Bk.Def>, +sg: Nm.Trie<Nv.Sig>, os: Nm.Trie<Lk.Obj>, ts: Nm.Trie<Trace>, +us: Nm.Trie<List<&2, List<&2, Word(8n)>>>) -> Session:
-  match r:
-    case Ifaces{+ifs, cs}:
-      Session.of(n, ds, sg, ifs, Objs.redo(Picked.names(Users.all(cs, us, js)), n, ds, sg, ifs, Objs{os, ts, us}))
-
-def Session.ifaces(+js: Picked, ss: Picked, st: Session, +ds: Nm.Trie<Bk.Def>, +sg: Nm.Trie<Nv.Sig>) -> Session:
-  match st:
-    case Session{n, es, _, ifs, os, ts, us}:
-      Session.objs(Ifaces.redo(Picked.names(js), es, ds, sg, ss, Ifaces{ifs, Nil{}}), js, n, ds, sg, os, ts, us)
-
-def Session.diff(r: Diff, +st: Session, ds: Nm.Trie<Bk.Def>, sg: Nm.Trie<Nv.Sig>) -> Session:
-  match r st:
-    case Diff{ks, +ss} Session{_, _, _, _, _, _, us}:
-      Session.ifaces(Users.all(Picked.names(ss), us, ks), ss, st, ds, sg)
-
-# st with the defs ds, whose signatures are sg; js: at least the names whose
-# defs are not those of st
-def Session.move(js: List<&2, List<&2, Word(8n)>>, +st: Session, +ds: Nm.Trie<Bk.Def>, +sg: Nm.Trie<Nv.Sig>) -> Session:
-  match st:
-    case Session{n, +es, +fg, ifs, os, ts, us}:
-      Session.diff(Diff.of(js, es, fg, ds, sg, Diff{Picked.empty(), Picked.empty()}), Session{n, es, fg, ifs, os, ts, us}, ds, sg)
-
-# the defs after the edits es
+# the defs ds after the edits es
 def Defs.edit(es: List<&2, Inc.DefDelta>, +ds: Nm.Trie<Bk.Def>) -> Nm.Trie<Bk.Def>:
   match es:
     case Nil{}:
@@ -444,27 +453,29 @@ def Edits.names(es: List<&2, Inc.DefDelta>) -> List<&2, List<&2, Word(8n)>>:
     case Con{Inc.DefDelta.remove{k}, rest}:
       Con{k, Edits.names(rest)}
 
-# the signatures sg, with those of the names js in ds
+def Sig.of(d: Maybe<&2, Bk.Def>) -> Maybe<&2, Nv.Sig>:
+  match d:
+    case Some{d0}:
+      Some{Bd.Def.sig(d0)}
+    case None{}:
+      None{}
+
+# sg, with the signatures of the names js in ds
 def Sigs.redo(js: List<&2, List<&2, Word(8n)>>, +ds: Nm.Trie<Bk.Def>, +sg: Nm.Trie<Nv.Sig>) -> Nm.Trie<Nv.Sig>:
   match js:
     case Nil{}:
       sg
     case Con{+k, rest}:
-      Sigs.redo(rest, ds, Bd.Trie.put(Nv.Sig, k, Maybe.map(&2, Bk.Def, Nv.Sig, d => Bd.Def.sig(d), Nm.Trie.get(Bk.Def, k, ds)), sg))
+      Sigs.redo(rest, ds, Bd.Trie.put(Nv.Sig, k, Sig.of(Nm.Trie.get(Bk.Def, k, ds)), sg))
 
-def Session.edit.of(+js: List<&2, List<&2, Word(8n)>>, +ds: Nm.Trie<Bk.Def>, +st: Session) -> Session:
+def Engine.edit.of(+js: List<&2, List<&2, Word(8n)>>, +ds: Nm.Trie<Bk.Def>, +st: Engine) -> Engine:
   match st:
-    case Session{n, es, +sg, ifs, os, ts, us}:
-      Session.move(js, Session{n, es, sg, ifs, os, ts, us}, ds, Sigs.redo(js, ds, sg))
-
-def Session.defs(st: Session) -> Nm.Trie<Bk.Def>:
-  match st:
-    case Session{_, ds, _, _, _, _, _}:
-      ds
+    case Engine{_, Bd.Known{_, sg, _}, _, _, _}:
+      Engine.move(js, st, ds, Sigs.redo(js, ds, sg))
 
 # st after the edits es
-def Session.edit(+es: List<&2, Inc.DefDelta>, +st: Session) -> Session:
-  Session.edit.of(Edits.names(es), Defs.edit(es, Session.defs(st)), st)
+def Engine.edit(+es: List<&2, Inc.DefDelta>, +st: Engine) -> Engine:
+  Engine.edit.of(Edits.names(es), Defs.edit(es, Engine.defs(st)), st)
 
 # the names of the defs ds, then js
 def Defs.names(ds: List<&2, Bk.Def>, js: List<&2, List<&2, Word(8n)>>) -> List<&2, List<&2, Word(8n)>>:
@@ -474,21 +485,21 @@ def Defs.names(ds: List<&2, Bk.Def>, js: List<&2, List<&2, Word(8n)>>) -> List<&
     case Con{d, rest}:
       Con{Bd.Def.name(d), Defs.names(rest, js)}
 
-def Session.load.of(js: List<&2, List<&2, Word(8n)>>, +ds: Nm.Trie<Bk.Def>, st: Session) -> Session:
-  Session.move(js, st, ds, Bd.Defs.sigs(ds))
+def Engine.load.of(js: List<&2, List<&2, Word(8n)>>, +ds: Nm.Trie<Bk.Def>, st: Engine) -> Engine:
+  Engine.move(js, st, ds, Bd.Defs.sigs(ds))
 
-# st with the defs of the book ds in place of its own
-def Session.load(+ds: List<&2, Bk.Def>, +st: Session) -> Session:
-  Session.load.of(Defs.names(ds, Defs.names(Lk.Trie.values(Bk.Def, Session.defs(st), Nil{}), Nil{})), Bd.Defs.of(ds), st)
+# st with the defs of the book ds, and no others
+def Engine.load(+ds: List<&2, Bk.Def>, +st: Engine) -> Engine:
+  Engine.load.of(Defs.names(ds, Defs.names(Lk.Trie.values(Bk.Def, Engine.defs(st), Nil{}), Nil{})), Bd.Defs.of(ds), st)
 
-# What a session gives
-# --------------------
+# Results
+# -------
 
-# the module of its defs
-def Session.compile(st: Session) -> List<&2, Word(8n)>:
+# the module of the defs
+def Engine.compile(st: Engine) -> List<&2, Word(8n)>:
   match st:
-    case Session{_, _, sg, _, os, _, _}:
-      Bd.Program.link(os, sg)
+    case Engine{_, kn, os, _, _}:
+      Bd.Program.link(os, Bd.Known.sigs(kn))
 
 def Trace.log(t: Trace) -> Maybe<&2, List<&2, Dr.Choice>>:
   match t:
@@ -496,8 +507,8 @@ def Trace.log(t: Trace) -> Maybe<&2, List<&2, Dr.Choice>>:
       lg
 
 # the log of the def k, when there is such a def: the choices that the optimizer
-# made, or None{} when it left the plain code
-def Session.log(st: Session, k: List<&2, Word(8n)>) -> Maybe<&2, Maybe<&2, List<&2, Dr.Choice>>>:
+# made in it, or None{} when it left the plain code
+def Engine.log(st: Engine, k: List<&2, Word(8n)>) -> Maybe<&2, Maybe<&2, List<&2, Dr.Choice>>>:
   match st:
-    case Session{_, _, _, _, _, ts, _}:
+    case Engine{_, _, _, ts, _}:
       Maybe.map(&2, Trace, Maybe<&2, List<&2, Dr.Choice>>, t => Trace.log(t), Nm.Trie.get(Trace, k, ts))
