@@ -399,13 +399,20 @@ def Status.more() -> Wd:
 #
 # None{}: no code of the compiler does this.
 
-# w bits hold the number n
-def Nat.fits(+w: Nat, +n: Nat) -> Bool:
-  Nat.is_eq(Word.to_nat(w, Sd.Word.from_nat(w, n)), n)
+# the largest Nat of a word: 32 bits hold it
+def Nat.top() -> Nat:
+  U32.to_nat(4294967295)
 
-# the largest Nat of a word
 def Nat.is_top(n: Nat) -> Bool:
-  Bool.not(Nat.fits(32n, 1n+n))
+  Nat.is_eq(n, Nat.top())
+
+# a word holds the Nat n
+def Nat.fits(n: Nat) -> Bool:
+  Nat.is_le(n, Nat.top())
+
+# a word holds 8 times n
+def Nat.fits8(n: Nat) -> Bool:
+  Nat.is_lt(n, U32.to_nat(536870912))
 
 # the constructor that a word is, when it is one
 def Wd.label(w: Wd) -> Maybe<&2, List<&2, Word(8n)>>:
@@ -725,7 +732,7 @@ def Wd.nat.if(ok: Bool, n: Nat) -> Wd:
 def Number.wd(x: Number) -> Wd:
   match x:
     case Number.nat{+n}:
-      Wd.nat.if(Nat.fits(32n, n), n)
+      Wd.nat.if(Nat.fits(n), n)
     case Number.u32{U32{w}}:
       Wd.u32{w}
     case Number.word{n, w}:
@@ -933,17 +940,17 @@ def Byte.words(n: Nat) -> Nat:
 def Wd.fit(+w: Wd) -> Maybe<&2, Wd>:
   match w:
     case Wd.ptr{t, d, +a}:
-      Op.fit(Nat.fits(29n, a), Wd.ptr{t, d, a})
+      Op.fit(Nat.fits8(a), Wd.ptr{t, d, a})
     case Wd.nat{+n}:
-      Op.fit(Nat.fits(32n, n), Wd.nat{n})
+      Op.fit(Nat.fits(n), Wd.nat{n})
     case Wd.word{+n, w0}:
       Op.fit(Nat.is_le(n, 32n), Wd.word{n, w0})
     case Wd.num{+n}:
-      Op.fit(Nat.fits(32n, n), Wd.num{n})
+      Op.fit(Nat.fits(n), Wd.num{n})
     case Wd.adr{+a}:
-      Op.fit(Nat.fits(32n, a), Wd.adr{a})
+      Op.fit(Nat.fits(a), Wd.adr{a})
     case Wd.slot{+a, +n}:
-      Op.fit(Nat.fits(29n, a) && Nat.fits(32n, n), Wd.slot{a, n})
+      Op.fit(Nat.fits8(a) && Nat.fits(n), Wd.slot{a, n})
     case w0:
       Some{w0}
 
