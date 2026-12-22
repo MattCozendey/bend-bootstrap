@@ -150,9 +150,12 @@ type Plain is Data:
 type World is Data:
   World{u: Nat, ms: Memos, td: List<&2, Todo>, or: Oracle, lg: List<&2, Choice>, z: Nat, pl: Plain}
 
-# the code of a def that is small enough to go in place of a call, and its size
+# a def that can go in place of its calls
 type Body is Data:
+  # its code, and how much that is
   Body{z: Nat, d: Cd.Def}
+  # a constant that has no cell
+  Body.val{v: Fl.Val}
 
 # what a def of Base does with numbers
 type Does is Data:
@@ -2546,6 +2549,17 @@ def Ent.num(e: Ent, t: Nt.Num) -> Ent:
     case Ent{at, nd, _, up}:
       Ent{at, nd, Sort.num{t}, up}
 
+# the block at hand has no plain version to go back to
+def St.is_plain(s: St, w: World) -> Bool:
+  Bool.or(Mode.is_held(St.mode(s)), Plain.is_none(World.plain(w)))
+
+def St.arith.ask(plain: Bool, other: World -> Acted, w: World, ask: Unit -> Acted) -> Acted:
+  match plain:
+    case True{}:
+      other(w)
+    case False{}:
+      ask(Unit{})
+
 # the call of a def that is the arithmetic d on the arguments xs of the kinds
 # ts; other: leave it as it is
 def St.arith.of(f: Fit, d: Does, ts: List<&2, Nt.Num>, xs: List<&2, Sym>, +cx: Ctx, +s: St, +w: World, other: World -> Acted) -> Acted:
@@ -2557,8 +2571,8 @@ def St.arith.of(f: Fit, d: Does, ts: List<&2, Nt.Num>, xs: List<&2, Sym>, +cx: C
     case Fit.miss{+i}:
       St.emit(cx, s, w, z => Acted.step(St.task(s, i), w))
     case Fit.ask{+i, +t, +a}:
-      St.emit(cx, s, w, z => Plain.act(World.plain(w), cx, w,
-        c => w2 => Acted{Act.guard{t, a, c, St.names(s, Tab.set(St.tab(s), i, Ent.num(Tab.at(St.tab(s), i), t)))}, w2}))
+      St.arith.ask(St.is_plain(s, w), other, w, z => St.emit(cx, s, w, y => Plain.act(World.plain(w), cx, w,
+        c => w2 => Acted{Act.guard{t, a, c, St.names(s, Tab.set(St.tab(s), i, Ent.num(Tab.at(St.tab(s), i), t)))}, w2})))
 
 def St.arith.word(small: Bool, +n: Nat, d: Does, +xs: List<&2, Sym>, cx: Ctx, +s: St, w: World, other: World -> Acted) -> Acted:
   match small:
@@ -2577,17 +2591,11 @@ def St.arith(g: Maybe<&2, Arith>, rest: Sym, +xs: List<&2, Sym>, cx: Ctx, +s: St
     case _ _ _:
       other(w)
 
-# what the def k does with numbers. off: the code at hand does not use it
-def Ctx.arith(cx: Ctx, k: List<&2, Word(8n)>, off: Bool) -> Maybe<&2, Arith>:
-  match cx off:
-    case Ctx{_, _, _, ar} False{}:
+# what the def k does with numbers
+def Ctx.arith(cx: Ctx, k: List<&2, Word(8n)>) -> Maybe<&2, Arith>:
+  match cx:
+    case Ctx{_, _, _, ar}:
       Nm.Trie.get(Arith, k, ar)
-    case _ _:
-      None{}
-
-# the block at hand has no plain version to go back to
-def St.is_plain(s: St, w: World) -> Bool:
-  Bool.or(Mode.is_held(St.mode(s)), Plain.is_none(World.plain(w)))
 
 # Calls
 # -----
@@ -2808,7 +2816,7 @@ def St.apply.known(g: Maybe<&2, Known>, +cx: Ctx, +s: St, +t: Bool, f: Sym, +p: 
   match g:
     case Some{Known{+k, +xs, +rest}}:
       +w0 = w
-      St.arith(Ctx.arith(cx, k, St.is_plain(s, w0)), rest, xs, cx, s, w0,
+      St.arith(Ctx.arith(cx, k), rest, xs, cx, s, w0,
         w1 => Body.act(Ctx.body(cx, k), Mode.stays(St.mode(s)), Def.is_fun, k, s, w1,
           c => w2 => St.apply.body(Args.first(p), s, t, c, w2),
           w2 => St.leave(cx, s, t, k, xs, rest, w2)))
@@ -2849,7 +2857,7 @@ def St.app.known(g: Maybe<&2, List<&2, Word(8n)>>, +cx: Ctx, +s: St, d: Bool, f:
   match g:
     case Some{+k}:
       +w0 = w
-      St.arith(Ctx.arith(cx, k, St.is_plain(s, w0)), Sym.nil(), [x], cx, s, w0,
+      St.arith(Ctx.arith(cx, k), Sym.nil(), [x], cx, s, w0,
         w1 => Body.act(Ctx.body(cx, k), Mode.stays(St.mode(s)), Def.is_fun, k, s, w1,
           c => w2 => Acted.step(St.enter(s, c, [Sym.nil(), x]), w2),
           w2 => St.leave(cx, s, False{}, k, [x], Sym.nil(), w2)))
@@ -2859,11 +2867,21 @@ def St.app.known(g: Maybe<&2, List<&2, Word(8n)>>, +cx: Ctx, +s: St, d: Bool, f:
 def St.app(+cx: Ctx, s: St, +d: Bool, +f: Sym, x: Sym, w: World) -> Acted:
   St.app.known(Call.one(cx, d, f), cx, s, d, f, x, w)
 
-# the code of the def k, which is no function
-def St.jump(+cx: Ctx, +s: St, +k: List<&2, Word(8n)>, w: World) -> Acted:
-  Body.act(Ctx.body(cx, k), Mode.stays(St.mode(s)), Def.is_run, k, s, w,
+def St.jump.code(b: Maybe<&2, Body>, +cx: Ctx, +s: St, +k: List<&2, Word(8n)>, w: World) -> Acted:
+  Body.act(b, Mode.stays(St.mode(s)), Def.is_run, k, s, w,
     c => w2 => Acted.step(St.enter(s, c, [Sym.nil()]), w2),
     w2 => St.tail(cx, s, s, w2, Nil{}, as => Fl.Code.jump{Nt.Fn.def{k, 0n}, as}))
+
+def St.jump.of(b: Maybe<&2, Body>, +cx: Ctx, +s: St, +k: List<&2, Word(8n)>, w: World) -> Acted:
+  match b:
+    case Some{Body.val{v}}:
+      Named.ret(Some{Named{Sym.imm{v}, St.tab(s)}}, s, w)
+    case b0:
+      St.jump.code(b0, cx, s, k, w)
+
+# go on with the def k, which is no function
+def St.jump(+cx: Ctx, s: St, +k: List<&2, Word(8n)>, w: World) -> Acted:
+  St.jump.of(Ctx.body(cx, k), cx, s, k, w)
 
 # Tests
 # -----
@@ -3621,7 +3639,7 @@ def Blocks.worker(b: Blocks, +cx: Ctx, +c: Cd.Code, +ds: List<&2, Bool>, next: L
   match b:
     case Blocks{Some{bs}, w}:
       +n = List.length(&2, Bool, ds)
-      Worker.run(Ctx.arith(cx, Ctx.own(cx), False{}), Tpl{Fl.Way.run{}, Walk.state(c, ds, Sym.nams(n, 0n), n, End.ret{})}, cx, bs, w, next)
+      Worker.run(Ctx.arith(cx, Ctx.own(cx)), Tpl{Fl.Way.run{}, Walk.state(c, ds, Sym.nams(n, 0n), n, End.ret{})}, cx, bs, w, next)
     case b0:
       b0
 
@@ -3755,6 +3773,42 @@ def Body.of(+d: Cd.Def) -> Maybe<&2, Body>:
   +z = Def.size(d)
   Body.fit(Nat.is_le(z, Body.limit()), z, d)
 
+def Fields.con(v: Maybe<&2, Fl.Val>, rest: Maybe<&2, Fl.Val>) -> Maybe<&2, Fl.Val>:
+  match v rest:
+    case Some{x} Some{xs}:
+      Some{Fl.Val.con{x, xs}}
+    case _ _:
+      None{}
+
+def Fields.end(ok: Bool) -> Maybe<&2, Fl.Val>:
+  match ok:
+    case True{}:
+      Some{Fl.Val.nil{}}
+    case False{}:
+      None{}
+
+# the value of the term t, when it is Data without a cell. in: t is the rest of
+# a constructor, whose fields this gives as a list
+def Term.const(t: Bk.Term, in: Bool) -> Maybe<&2, Fl.Val>:
+  match t in:
+    case Bk.Term.Lab{k} True{}:
+      Fields.end(Sd.Name.is_eq(k, Pg.Program.name.unit()))
+    case Bk.Term.Lab{k} False{}:
+      Some{Fl.Val.lab{k}}
+    case Bk.Term.Tup{Bk.Quan.Q1{}, a, b} True{}:
+      Fields.con(Term.const(a, False{}), Term.const(b, True{}))
+    case Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{+k}, b} False{}:
+      Maybe.bind(&2, Fl.Val, Fl.Val, Term.const(b, True{}), vs => Val.flat(Fl.Val.pack(k, vs)))
+    case _ _:
+      None{}
+
+def Body.const(v: Maybe<&2, Fl.Val>, rest: Unit -> Maybe<&2, Body>) -> Maybe<&2, Body>:
+  match v:
+    case Some{x}:
+      Some{Body.val{x}}
+    case None{}:
+      rest(Unit{})
+
 def Body.if(ok: Bool, d: Unit -> Cd.Def) -> Maybe<&2, Body>:
   match ok:
     case True{}:
@@ -3762,8 +3816,8 @@ def Body.if(ok: Bool, d: Unit -> Cd.Def) -> Maybe<&2, Body>:
     case False{}:
       None{}
 
-# the code of the def d, when it can go in place of a call
+# what goes in place of a call of the def d, when something can
 def Def.body(+d: Bk.Def, code: Bk.Def -> Cd.Def) -> Maybe<&2, Body>:
   match d:
     case Bk.Def{+k, t, +v, o}:
-      Body.if(Nat.is_lt(0n, Term.left(v, k, U32.to_nat(80))), u => code(Bk.Def{k, t, v, o}))
+      Body.const(Term.const(v, False{}), u => Body.if(Nat.is_lt(0n, Term.left(v, k, U32.to_nat(80))), z => code(Bk.Def{k, t, v, o})))
