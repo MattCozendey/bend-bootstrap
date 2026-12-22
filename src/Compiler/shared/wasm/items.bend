@@ -6,6 +6,7 @@
 # the number of its items, then the items.
 
 import Base
+import ../bytes.bend as By
 import ../../../Shared/shared.bend as Sd
 import ../../../Wasm/shared/shared/syntax.bend as Sx
 import ../../../Wasm/shared/decode.bend as Dc
@@ -37,12 +38,12 @@ def More(-s: List<&2, Word(8n)>, -m: List<&2, Word(8n)>) -> Data:
 def more.put(-b: Word(8n), +s: List<&2, Word(8n)>, +m: List<&2, Word(8n)>, h: R.Skips(s, m)) -> More(Con{b, s}, m):
   F.skips.le(s, m, h)
 
-def more.uleb.if(z: Bool, -b: U32, +x: U32, +m: List<&2, Word(8n)>) -> More(Lb.Leb.if(~Word(8n), ~L.Put, z, b, m, s => Lb.Leb.unsigned.go(~Word(8n), ~L.Put, 4n, x, s)), m):
+def more.uleb.if(z: Bool, -b: U32, +x: U32, +m: List<&2, Word(8n)>) -> More(Lb.Leb.if(~Word(8n), ~By.Put, z, b, m, s => Lb.Leb.unsigned.go(~Word(8n), ~By.Put, 4n, x, s)), m):
   match z:
     case True{}:
       K.le.refl(F.len(m))
     case False{}:
-      F.skips.le(Lb.Leb.unsigned.go(~Word(8n), ~L.Put, 4n, x, m), m, R.skip.uleb.go(4n, x, m))
+      F.skips.le(Lb.Leb.unsigned.go(~Word(8n), ~By.Put, 4n, x, m), m, R.skip.uleb.go(4n, x, m))
 
 def more.uleb(+x: U32, +m: List<&2, Word(8n)>) -> More(L.Uleb(x, m), m):
   more.uleb.if(U32.is_lt(x, 128), U32.and(x, 127), U32.shrn(x, 7n), m)

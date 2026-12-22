@@ -1,17 +1,17 @@
 THE PROOF THAT A MODULE DOES WHAT ITS PROGRAM DOES (../spec.bend)
 =================================================================
 Check a file: tools/bend-synth/chk.sh FILE. The facts about Wasm are in src/Compiler/shared/wasm (its HANDOFF.txt).
-No file here knows Flat, Drive or how the linker chooses the numbers; nums.bend and slots.bend say what it must
-give (Sl.Good), and source.bend what the laws need of it (Of).
+No file here knows Flat, Drive or how the linker chooses the numbers: slots.bend says what it must give (Sl.Good),
+source.bend what the laws need of it (Of), and linked.bend proves that from the laws of ../numbers.bend.
 
 BYTES: what Emit, Object and Module write is M.Mod.bytes of a module that the proofs can talk about
  table.bend    places in the tables of an object
- nums.bend     the numbers of functions and labels (Nums), and their rows for an object. A stand-in: to be
-               replaced by the numbers of the linker (laws of the engine helper: numbers.bend)
+ nums.bend     Nums: the homes of a program, and what the linker makes of them; the numbers of functions and labels
+               (Fun, Lab), their rows for an object (kind, fn); Made, Used: what the laws on labels ask for
  low.bend      Low.code: the code of Emit with the numbers of a module, as code of shared/wasm (As)
  toks.bend     the pieces that Object makes of a code; out.bend: its state; named.bend: the names of a code are at
                their places, and with the numbers there the parts have the bytes of the code
- object.bend   all: each function of an object has its type, the size and the bytes of its code; Filler
+ object.bend   adds.all: each function of an object has its type, the size and the bytes of its code; Filler
 VALID: the engine accepts the code of each function
  adds.bend     Adds: what a piece of code does to the checks (types, locals, numbers) of what comes after it
  limit.bend    the largest header of a cell; in its own file, because a check takes 10 s
@@ -27,7 +27,7 @@ THE MODULE
  fine.bend     fine: In.Mod.fine of the module, which is all that the facts about Wasm ask of it
 IN THE SUBSET
  host.bend     what the host finds (Host), and what its two calls run
- batch.bend    run: Wasm.run is Wasm.run_session with no answers (Out)
+ batch.bend    run: Wasm.run is Wasm.run_session with no answers (Out); src/Compiler/proofs/batch.bend uses it
  subset.bend   linked: a session of the module is never unsupported, on any engine
  source.bend   valid: what Nt.Program.is_valid gives; session, run: the two laws "in the subset", from Of(c, w)
 
@@ -48,7 +48,6 @@ THE SIMULATION: the code of Emit does in Wasm what Native says
  labs.bend     Labs: the labels of an expression of Native; constants
  sim_code.bend, sim_op_exp.bend: how the codes of parts go one after another
  sim_exp.bend  exp: the code of any valid expression pushes its word
-
 
 THE INSTRUCTIONS: calls.bend is the end of this part
  does.bend     Does(r, k, fx, c, a, ...): from the configuration c the run does what the result r of Native says, in at
@@ -71,7 +70,20 @@ SESSIONS (files of "turn")
 
 THE NUMBERS OF THE LINKER (files of "runs"): num_*.bend, label_laws.bend, lab_nums.bend: the laws of ../numbers.bend
 
+THE LINKER: from Source.module(c) == Some{w} to Of(c, w)
+ homes.bend       a home as a list of slots, and its object (Obj); at, has: what is at a number of the object
+ homes_find.bend  one finds each home of a valid program, once (each), and all of them are new for the linker (new)
+ laid.bend        Slots.of: the functions of the linker as slots; laid: each function is at its number
+ laid_good.bend   placed, from, export: the parts of Sl.Good that speak of functions
+ laid_bytes.bend  types, code, size: the lists of the linker are those of the module; type.le: the largest type
+ linked.bend      good: Sl.Good; bytes: the module; of: the fact
+ labels*.bend     (by "program") labels: the program uses each label of its code
+ laws.bend        (by "program") the three laws of ../spec.bend
+
+BEND UNFOLDS THE LINKER when two types on a linked program are not written alike: then a check does not end. So l is a
+variable with an equation (el), the types have the words of the laws (List<&2, Word(8n)>, not Bs()), and two linked
+programs are compared field by field (same.eq).
+
 LEFT
- nums.bend is a stand-in. To do: Nums is the linked program (Lk.Linked), and Made, Used and the lookups are those of
- ../numbers.bend; the labels of the code of a function are in the table of its object, so the program uses them (Labs);
- Sl.Good and Of(c, w) (source.bend) from Source.module(c) == Some{w}.
+ Four laws of ../numbers.bend have no fill yet: a_function_is_at_its_number and two_functions_have_two_numbers ("codes"),
+ the_module_is_its_functions and a_module_that_fits_is_small ("runs"). linked.bend uses all but the second one.

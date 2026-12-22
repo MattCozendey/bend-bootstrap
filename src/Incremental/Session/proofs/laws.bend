@@ -17,6 +17,10 @@
 #      the_fresh_program, the_walked_program, a_tested_program
 #                                each compile finds such homes
 #      the_search_only_asks      what the search proposes needs no proof: it is tested
+#
+# and A and B from what a program is after any turns:
+#
+#   F  the_turns_*               its homes, objects, labels, pages and numbers
 
 import Base
 import ../../../Book/impl.bend as Bk
@@ -25,10 +29,14 @@ import ../../../Compiler/Native/impl.bend as Nt
 import ../../../Compiler/Object/impl.bend as Ob
 import ../../../Compiler/Link/impl.bend as Lk
 import ../../../Compiler/Link/numbers.bend as Nb
+import ../../../Compiler/Link/proofs/num_func.bend as F
 import ../../../Compiler/Link/proofs/num_reg.bend as G
 import ../../../Compiler/Link/proofs/num_edit.bend as E
+import ../../../Compiler/Link/proofs/num_mem.bend as Me
+import ../../../Compiler/Link/proofs/num_state.bend as Sa
 import ../../../Compiler/Build/impl.bend as Bd
 import ../../../Compiler/shared/wasm/kit.bend as K
+import ../../../Compiler/shared/wasm/num.bend as N
 import ../impl.bend as En
 import ../spec.bend as Sp
 import ./sets.bend as St
@@ -429,3 +437,98 @@ law a_tested_program:
   for +os: List<&2, Nt.Home>
   Tested(Looked(En.Engine.last(Op.run(h, n)), js), En.Homes.renew(Looked(En.Engine.last(Op.run(h, n)), js), ps, Op.run(Op.asks(as, h), n), En.Last.homes(En.Engine.last(Op.run(h, n)))), ss,
     En.Engine.last(Op.run(h, n)), Op.run(Op.asks(as, h), n), Con{t, ts}, Op.Seed.fuel(n), ds, l, k, os)
+
+# F. After any turns
+# ------------------
+#
+# The turn t comes after turns ts that are right. Its own program can be too large
+
+def Comes(+t: Tn.Turn, +ts: Tn.Turns()) -> Data:
+  K.P2(Tn.Right(ts), E.Fair(Tn.Turn.edits(t), Tn.Turns.homes(ts)))
+
+# the program l has fewer than 2^27 functions
+def Few(+l: Lk.Linked) -> Data:
+  {N.fits(27n, Lk.Linked.count(l)) == True{} : Bool}
+
+# the program of these homes from nothing
+def Alone(+t: Tn.Turn, +ts: Tn.Turns()) -> Lk.Linked:
+  Nb.Parts.linked(Tn.Turn.runtime(t), Tn.Turns.homes(Con{t, ts}))
+
+# LAW: the homes are in their order
+law the_turns_order:
+  for +t: Tn.Turn
+  for +ts: Tn.Turns()
+  for comes: Comes(t, ts)
+  G.Is(Tn.Turns.homes(Con{t, ts}))
+
+# LAW: each of them is there once, and none is the runtime
+law the_turns_new:
+  for +t: Tn.Turn
+  for +ts: Tn.Turns()
+  for comes: Comes(t, ts)
+  {Nb.Parts.are_new(Tn.Turns.homes(Con{t, ts}), [Nb.Part{Nt.Home.rt{}, Tn.Turn.runtime(t)}]) == True{} : Bool}
+
+# LAW: from nothing they make the same homes
+law the_turns_homes:
+  for +t: Tn.Turn
+  for +ts: Tn.Turns()
+  for comes: Comes(t, ts)
+  {Sa.Homes.of(Tn.Turns.homes(Con{t, ts})) == Tn.Turns.homes(Con{t, ts}) : G.Reg()}
+
+# LAW: the program has the runtime of the last turn
+law the_turns_runtime:
+  for +t: Tn.Turn
+  for +ts: Tn.Turns()
+  {Lk.Linked.runtime(Tn.Turns.linked(Con{t, ts})) == Tn.Turn.runtime(t) : Ob.Obj}
+
+# LAW: it has the object of each home
+law the_turns_objects:
+  for +t: Tn.Turn
+  for +ts: Tn.Turns()
+  for comes: Comes(t, ts)
+  for +h: Nt.Home
+  for side: {E.Def.is(h) == True{} : Bool}
+  {Me.Its(Lk.Linked.members(Tn.Turns.linked(Con{t, ts})), h) == G.Get(Tn.Turns.homes(Con{t, ts}), h) : G.Obj()}
+
+# LAW: it has as many functions as they have
+law the_turns_count:
+  for +t: Tn.Turn
+  for +ts: Tn.Turns()
+  for comes: Comes(t, ts)
+  {Lk.Linked.count(Tn.Turns.linked(Con{t, ts})) == Sa.Count(Tn.Turns.homes(Con{t, ts})) : Nat}
+
+# LAW: the labels with the bits c are those of the homes and the runtime
+law the_turns_labels:
+  for +t: Tn.Turn
+  for +ts: Tn.Turns()
+  for comes: Comes(t, ts)
+  for +c: U32
+  {Lk.Labels.at(Lk.Linked.labels(Tn.Turns.linked(Con{t, ts})), c) == Lk.Labels.at(Lk.Linked.labels(Alone(t, ts)), c) : List<&2, Lk.Use>}
+
+# LAW: and so are those that are not the first with their bits
+law the_turns_others:
+  for +t: Tn.Turn
+  for +ts: Tn.Turns()
+  for comes: Comes(t, ts)
+  {Lk.Labels.others(Lk.Linked.labels(Tn.Turns.linked(Con{t, ts}))) == Lk.Labels.others(Lk.Linked.labels(Alone(t, ts))) : List<&2, List<&2, Word(8n)>>}
+
+# LAW: the pages are those of the homes
+law the_turns_pages:
+  for +t: Tn.Turn
+  for +ts: Tn.Turns()
+  for comes: Comes(t, ts)
+  for few: Few(Tn.Turns.linked(Con{t, ts}))
+  Sa.Paged(Lk.Pages.depth(), Tn.Turns.homes(Con{t, ts}), Tn.Turns.linked(Con{t, ts}))
+
+# LAW: each function has the number of its slot; 0 when the program does not have it
+law the_turns_numbers:
+  for +t: Tn.Turn
+  for +ts: Tn.Turns()
+  for comes: Comes(t, ts)
+  for few: Few(Tn.Turns.linked(Con{t, ts}))
+  for +h: Nt.Home
+  for side: {E.Def.is(h) == True{} : Bool}
+  for +u: Nat
+  for low: {N.fits(32n, 1n+u) == True{} : Bool}
+  for +b: Ob.Body
+  {Nb.Num.fn(Tn.Turns.linked(Con{t, ts}), h, u) == Sa.Where(Tn.Turns.linked(Con{t, ts}), F.Fn(h, u, b)) : U32}

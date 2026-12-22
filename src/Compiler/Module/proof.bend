@@ -77,7 +77,7 @@ def Mod(k: Nat, fs: List<&2, F.Fn>, a: Nat, r: Nat, ns: Bs()) -> M.Mod:
 # ---------------
 
 def uleb.len.if(z: Bool, -b: U32, -r: Bs(), -f: List<&2, U32> -> List<&2, U32>, -g: Bs() -> Bs(), h: {Nat.add(List.length(&2, U32, f(Nil{})), F.len(r)) == F.len(g(r)) : Nat}) ->
-  {Nat.add(List.length(&2, U32, Lb.Leb.if(~U32, ~Ob.Byte.put, z, b, Nil{}, f)), F.len(r)) == F.len(Lb.Leb.if(~Word(8n), ~L.Put, z, b, r, g)) : Nat}:
+  {Nat.add(List.length(&2, U32, Lb.Leb.if(~U32, ~Ob.Byte.put, z, b, Nil{}, f)), F.len(r)) == F.len(Lb.Leb.if(~Word(8n), ~By.Put, z, b, r, g)) : Nat}:
   match z:
     case True{}:
       {==}
@@ -85,12 +85,12 @@ def uleb.len.if(z: Bool, -b: U32, -r: Bs(), -f: List<&2, U32> -> List<&2, U32>, 
       Equal.cong(Nat, Nat, x => 1n+x, Nat.add(List.length(&2, U32, f(Nil{})), F.len(r)), F.len(g(r)), h)
 
 def uleb.len.go(k: Nat, +x: U32, +r: Bs()) ->
-  {Nat.add(List.length(&2, U32, Lb.Leb.unsigned.go(~U32, ~Ob.Byte.put, k, x, Nil{})), F.len(r)) == F.len(Lb.Leb.unsigned.go(~Word(8n), ~L.Put, k, x, r)) : Nat}:
+  {Nat.add(List.length(&2, U32, Lb.Leb.unsigned.go(~U32, ~Ob.Byte.put, k, x, Nil{})), F.len(r)) == F.len(Lb.Leb.unsigned.go(~Word(8n), ~By.Put, k, x, r)) : Nat}:
   match k:
     case 0n:
       {==}
     case 1n++p:
-      uleb.len.if(U32.is_lt(x, 128), U32.and(x, 127), r, s => Lb.Leb.unsigned.go(~U32, ~Ob.Byte.put, p, U32.shrn(x, 7n), s), s => Lb.Leb.unsigned.go(~Word(8n), ~L.Put, p, U32.shrn(x, 7n), s), uleb.len.go(p, U32.shrn(x, 7n), r))
+      uleb.len.if(U32.is_lt(x, 128), U32.and(x, 127), r, s => Lb.Leb.unsigned.go(~U32, ~Ob.Byte.put, p, U32.shrn(x, 7n), s), s => Lb.Leb.unsigned.go(~Word(8n), ~By.Put, p, U32.shrn(x, 7n), s), uleb.len.go(p, U32.shrn(x, 7n), r))
 
 def uleb.len(+m: Nat, +r: Bs()) -> {Nat.add(Ob.Uleb.size(m), F.len(r)) == F.len(L.Uleb(U32.from_nat(m), r)) : Nat}:
   uleb.len.go(5n, U32.from_nat(m), r)
@@ -143,9 +143,6 @@ def regs.len(as: List<&2, U32>) -> {List.length(&2, List<&2, C.As>, Regs(as)) ==
 def globals(+as: List<&2, U32>) -> {Md.Globals.content(as) == Sc.List.of(List.length(&2, List<&2, C.As>, Regs(as)), It.Gls.bytes(Regs(as), Nil{})) : Bs()}:
   %Equal.sym(Nat, List.length(&2, List<&2, C.As>, Regs(as)), 1n+List.length(&2, U32, as), regs.len(as)) : {Md.Globals.content(as) == Sc.List.of(_, It.Gls.bytes(Regs(as), Nil{})) : Bs()}
   Equal.cong(Bs(), Bs(), x => L.Uleb(U32.from_nat(1n+List.length(&2, U32, as)), x), Md.Globals(as, By.Puts([126, 1, 66], By.Sleb(Em.Hi(Em.Kind.nil(), 0), 0, By.Put(11, Nil{})))), It.Gls.bytes(Regs(as), Nil{}), regs(as))
-
-def exports(+a: Nat, +r: Nat) -> {Md.Exports.content(a, r) == Sc.List.of(List.length(&2, It.Xp, Exports(a, r)), It.Xps.bytes(Exports(a, r), Nil{})) : Bs()}:
-  {==}
 
 def upto.snoc(n: Nat, +i: Nat, +r: Bs()) -> {It.Nums.bytes(M.Upto(1n+n, i), r) == It.Nums.bytes(M.Upto(n, i), L.Uleb(U32.from_nat(Nat.add(n, i)), r)) : Bs()}:
   match n:

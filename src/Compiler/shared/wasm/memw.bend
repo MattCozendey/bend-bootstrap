@@ -123,11 +123,6 @@ def at.other(+i: Word(29n), +j: Word(29n), +m: Mm.Wasm.Bytes, +v: Word(64n), +h:
     M.get.other(29n, j, i, M.hi(M.hi(M.lo(m))), Sd.Word.low(8n, 8n, Sd.Word.high(8n, 16n, Sd.Word.high(8n, 24n, Sd.Word.high(8n, 32n, Sd.Word.high(8n, 40n, Sd.Word.high(8n, 48n, Sd.Word.high(8n, 56n, v))))))), h),
     M.get.other(29n, j, i, M.hi(M.hi(M.hi(m))), Sd.Word.low(8n, 0n, Sd.Word.high(8n, 8n, Sd.Word.high(8n, 16n, Sd.Word.high(8n, 24n, Sd.Word.high(8n, 32n, Sd.Word.high(8n, 40n, Sd.Word.high(8n, 48n, Sd.Word.high(8n, 56n, v)))))))), h))
 
-# a memory of zeros
-def at.zero(+j: Word(29n)) -> {Mem.at(j, Mm.Wasm.Bytes.zero{}) == Word.zero(64n) : Word(64n)}:
-  join.eq(M.Tree.get(29n, j, Mm.Wasm.Bytes.zero{}), Word.zero(8n), M.Tree.get(29n, j, Mm.Wasm.Bytes.zero{}), Word.zero(8n), M.Tree.get(29n, j, Mm.Wasm.Bytes.zero{}), Word.zero(8n), M.Tree.get(29n, j, Mm.Wasm.Bytes.zero{}), Word.zero(8n), M.Tree.get(29n, j, Mm.Wasm.Bytes.zero{}), Word.zero(8n), M.Tree.get(29n, j, Mm.Wasm.Bytes.zero{}), Word.zero(8n), M.Tree.get(29n, j, Mm.Wasm.Bytes.zero{}), Word.zero(8n), M.Tree.get(29n, j, Mm.Wasm.Bytes.zero{}), Word.zero(8n),
-    M.get.zero(29n, j), M.get.zero(29n, j), M.get.zero(29n, j), M.get.zero(29n, j), M.get.zero(29n, j), M.get.zero(29n, j), M.get.zero(29n, j), M.get.zero(29n, j))
-
 # Single bytes
 # ------------
 

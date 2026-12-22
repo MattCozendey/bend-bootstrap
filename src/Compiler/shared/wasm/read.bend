@@ -6,6 +6,7 @@
 # a function's body it gives them (expr).
 
 import Base
+import ../bytes.bend as By
 import ../../../Shared/shared.bend as Sd
 import ../../../Wasm/shared/shared/syntax.bend as Sx
 import ../../../Wasm/shared/decode.bend as Dc
@@ -37,29 +38,29 @@ def skip.one(-b: Word(8n), +m: List<&2, Word(8n)>) -> Skips(Con{b, m}, m):
   skip.put(b, m, m, skip.none(m))
 
 def skip.if(z: Bool, -b: U32, +m: List<&2, Word(8n)>, -more: List<&2, Word(8n)> -> List<&2, Word(8n)>, h: Skips(more(m), m)) ->
-  Skips(Lb.Leb.if(~Word(8n), ~L.Put, z, b, m, more), m):
+  Skips(Lb.Leb.if(~Word(8n), ~By.Put, z, b, m, more), m):
   match z:
     case True{}:
       skip.one(Sd.Byte.from_u32(b), m)
     case False{}:
       skip.put(Sd.Byte.from_u32(U32.or(b, 128)), more(m), m, h)
 
-def skip.uleb.go(n: Nat, +x: U32, +m: List<&2, Word(8n)>) -> Skips(Lb.Leb.unsigned.go(~Word(8n), ~L.Put, n, x, m), m):
+def skip.uleb.go(n: Nat, +x: U32, +m: List<&2, Word(8n)>) -> Skips(Lb.Leb.unsigned.go(~Word(8n), ~By.Put, n, x, m), m):
   match n:
     case 0n:
       skip.none(m)
     case 1n++p:
-      skip.if(U32.is_lt(x, 128), U32.and(x, 127), m, s => Lb.Leb.unsigned.go(~Word(8n), ~L.Put, p, U32.shrn(x, 7n), s), skip.uleb.go(p, U32.shrn(x, 7n), m))
+      skip.if(U32.is_lt(x, 128), U32.and(x, 127), m, s => Lb.Leb.unsigned.go(~Word(8n), ~By.Put, p, U32.shrn(x, 7n), s), skip.uleb.go(p, U32.shrn(x, 7n), m))
 
 def skip.uleb(+x: U32, +m: List<&2, Word(8n)>) -> Skips(L.Uleb(x, m), m):
   skip.uleb.go(5n, x, m)
 
-def skip.sleb.go(n: Nat, +hi: U32, +lo: U32, +m: List<&2, Word(8n)>) -> Skips(Lb.Leb.signed.go(~Word(8n), ~L.Put, n, hi, lo, m), m):
+def skip.sleb.go(n: Nat, +hi: U32, +lo: U32, +m: List<&2, Word(8n)>) -> Skips(Lb.Leb.signed.go(~Word(8n), ~By.Put, n, hi, lo, m), m):
   match n:
     case 0n:
       skip.none(m)
     case 1n++p:
-      skip.if(U32.is_zero(hi) && U32.is_lt(lo, 64), U32.and(lo, 127), m, s => Lb.Leb.signed.go(~Word(8n), ~L.Put, p, U32.shrn(hi, 7n), Lb.Leb.next(hi, lo), s),
+      skip.if(U32.is_zero(hi) && U32.is_lt(lo, 64), U32.and(lo, 127), m, s => Lb.Leb.signed.go(~Word(8n), ~By.Put, p, U32.shrn(hi, 7n), Lb.Leb.next(hi, lo), s),
         skip.sleb.go(p, U32.shrn(hi, 7n), Lb.Leb.next(hi, lo), m))
 
 def skip.sleb(+hi: U32, +lo: U32, +m: List<&2, Word(8n)>) -> Skips(L.Sleb(hi, lo, m), m):
@@ -69,7 +70,7 @@ def skip.four(+x: U32, +m: List<&2, Word(8n)>) -> Skips(Fx.Four(x, m), m):
   (4n, K.add.comm(4n, len(m)))
 
 def skip.low(+hi: U32, +x: U32, +m: List<&2, Word(8n)>) -> Skips(Fx.Low(hi, x, m), m):
-  +t = Lb.Leb.signed.go(~Word(8n), ~L.Put, 5n, 0, U32.shrn(hi, 3n), m)
+  +t = Lb.Leb.signed.go(~Word(8n), ~By.Put, 5n, 0, U32.shrn(hi, 3n), m)
   skip.put(Sd.Byte.from_u32(Lb.Leb.more(x)), L.Put(Lb.Leb.more(U32.shrn(x, 7n)), L.Put(Lb.Leb.more(U32.shrn(x, 14n)), L.Put(Lb.Leb.more(U32.shrn(x, 21n)), L.Put(128, t)))), m,
     skip.put(Sd.Byte.from_u32(Lb.Leb.more(U32.shrn(x, 7n))), L.Put(Lb.Leb.more(U32.shrn(x, 14n)), L.Put(Lb.Leb.more(U32.shrn(x, 21n)), L.Put(128, t))), m,
       skip.put(Sd.Byte.from_u32(Lb.Leb.more(U32.shrn(x, 14n))), L.Put(Lb.Leb.more(U32.shrn(x, 21n)), L.Put(128, t)), m,

@@ -134,15 +134,6 @@ def set.same(-A: Data, xs: List<&2, A>, i: Nat, +y: A, h: {List.get(&2, A, xs, i
     case Con{+x, +rest} 1n++p:
       Equal.cong(List<&2, A>, List<&2, A>, l => Con{x, l}, List.set(&2, A, rest, p, y), rest, set.same(A, rest, p, y, h))
 
-def get.len(-A: Data, xs: List<&2, A>, i: Nat, -y: A, h: {List.get(&2, A, xs, i) == Some{y} : Maybe<&2, A>}) -> {Nat.is_lt(i, List.length(&2, A, xs)) == True{} : Bool}:
-  match xs i:
-    case Nil{} +i0:
-      K.none.some(A, {Nat.is_lt(i0, 0n) == True{} : Bool}, y, h)
-    case Con{_, _} 0n:
-      {==}
-    case Con{_, +rest} 1n+p:
-      get.len(A, rest, p, y, h)
-
 def get.rep(-A: Data, n: Nat, +x: A, i: Nat, h: {Nat.is_lt(i, n) == True{} : Bool}) -> {List.get(&2, A, List.replicate(A, n, x), i) == Some{x} : Maybe<&2, A>}:
   match n i:
     case 0n 0n:
@@ -153,19 +144,6 @@ def get.rep(-A: Data, n: Nat, +x: A, i: Nat, h: {Nat.is_lt(i, n) == True{} : Boo
       {==}
     case 1n+p 1n+q:
       get.rep(A, p, x, q, h)
-
-# the items of xs, then those of ys
-def get.app(-A: Data, xs: List<&2, A>, +ys: List<&2, A>, i: Nat, h: {Nat.is_lt(i, List.length(&2, A, xs)) == True{} : Bool}) ->
-  {List.get(&2, A, K.app(A, xs, ys), i) == List.get(&2, A, xs, i) : Maybe<&2, A>}:
-  match xs i:
-    case Nil{} 0n:
-      K.ff({List.get(&2, A, ys, 0n) == None{} : Maybe<&2, A>}, h)
-    case Nil{} 1n++q:
-      K.ff({List.get(&2, A, ys, 1n+q) == None{} : Maybe<&2, A>}, h)
-    case Con{_, _} 0n:
-      {==}
-    case Con{_, +rest} 1n+p:
-      get.app(A, rest, ys, p, h)
 
 def get.past(-A: Data, xs: List<&2, A>, +ys: List<&2, A>, +i: Nat) ->
   {List.get(&2, A, K.app(A, xs, ys), Nat.add(List.length(&2, A, xs), i)) == List.get(&2, A, ys, i) : Maybe<&2, A>}:

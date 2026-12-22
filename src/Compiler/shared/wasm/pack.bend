@@ -138,9 +138,6 @@ def byte(+u: U32) -> {B0(u) == Sd.Byte.from_u32(u) : Word(8n)}:
   %cut(u) : {B0(u) == Sd.Byte.from_u32(_) : Word(8n)}
   Equal.sym(Word(8n), Sd.Byte.from_u32(Of(B0(u), B1(u), B2(u), B3(u))), B0(u), byte.of(B0(u), B1(u), B2(u), B3(u)))
 
-def cut4(+u: U32) -> {u == Of(B0(u), B1(u), B2(u), B3(u)) : U32}:
-  Equal.sym(U32, Of(B0(u), B1(u), B2(u), B3(u)), u, cut(u))
-
 # One byte more
 # -------------
 

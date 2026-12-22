@@ -468,11 +468,6 @@ def call(+n: Cn, +w: Bool, +lb: List<&2, List<&2, Sx.Wasm.Valtype>>, +vs: List<&
 # Ends
 # ----
 
-def ret.of(n: Cn, -w: Bool, -lb: List<&2, List<&2, Sx.Wasm.Valtype>>) -> {Vd.Wasm.Ctx.ret(Cx(n, w, lb)) == [It.Width.type(w)] : List<&2, Sx.Wasm.Valtype>}:
-  match n:
-    case Cn{_, _, _, _, _, _, _}:
-      {==}
-
 def ret(n: Cn, w: Bool, -lb: List<&2, List<&2, Sx.Wasm.Valtype>>, -vs: List<&2, Bool>, -k: Nat, -r: Code()) ->
   {go(Con{C.Op.instr(C.Op.return{}), r}, n, w, lb, St(w, Con{w, vs}, k)) == go(r, n, w, lb, Dead(w, k)) : Maybe<&2, Vd.Wasm.Stack>}:
   match n w:

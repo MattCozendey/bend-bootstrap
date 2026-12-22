@@ -36,9 +36,6 @@ def wide(+n: Nat, +h: {N.fits(32n, n) == True{} : Bool}) -> {Ex.Wasm.w64(U.U(n))
 def Limit(lim: Word(64n)) -> Nat:
   U32.to_nat(Ex.Wasm.limit32(lim, None{}))
 
-def limit.fits(+lim: Word(64n)) -> {N.fits(32n, Limit(lim)) == True{} : Bool}:
-  A.fits.u32(Ex.Wasm.limit32(lim, None{}))
-
 # a word of 64 bits that is no more than a number of 32 bits is one
 def small(+w: Word(64n), +u: U32, h: {Nat.is_le(N.to(64n, w), U32.to_nat(u)) == True{} : Bool}) -> {U32.to_nat(Ex.Wasm.u32(w)) == N.to(64n, w) : Nat}:
   +n = N.to(64n, w)

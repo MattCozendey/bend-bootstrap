@@ -153,10 +153,3 @@ def Low.fn(b: Em.Body, +n: Nu.Nums) -> F.Fn:
   match b:
     case Em.Body{t, ls, xs}:
       F.Fn{t, ls, Low.code(xs, n)}
-
-def Low.fns(bs: List<&2, Em.Body>, +n: Nu.Nums) -> List<&2, F.Fn>:
-  match bs:
-    case Nil{}:
-      Nil{}
-    case Con{b, rest}:
-      Con{Low.fn(b, n), Low.fns(rest, n)}

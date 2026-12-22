@@ -89,36 +89,6 @@ def u32.zero.or(a: U32) -> {U32.or(0, a) == a : U32}:
     case U32{+w}:
       Equal.cong(Word(32n), U32, x => U32{x}, Word.or(32n, Word.zero(32n), w), w, W.zero.or(32n, w))
 
-# the low half alone, and the high one
-def low(+h: U32, +l: U32) -> {Word.and(64n, W64(h, l), W64(0, 4294967295)) == W64(0, l) : Word(64n)}:
-  %u32.and.zero(h) : {Word.and(64n, W64(h, l), W64(0, 4294967295)) == W64(_, l) : Word(64n)}
-  %u32.and.ones(l) : {Word.and(64n, W64(h, l), W64(0, 4294967295)) == W64(U32.and(h, 0), _) : Word(64n)}
-  and(h, l, 0, 4294967295)
-
-def high(+h: U32, +l: U32) -> {Word.and(64n, W64(h, l), W64(4294967295, 0)) == W64(h, 0) : Word(64n)}:
-  %u32.and.ones(h) : {Word.and(64n, W64(h, l), W64(4294967295, 0)) == W64(_, 0) : Word(64n)}
-  %u32.and.zero(l) : {Word.and(64n, W64(h, l), W64(4294967295, 0)) == W64(U32.and(h, 4294967295), _) : Word(64n)}
-  and(h, l, 4294967295, 0)
-
-# a word with no low half, or'ed with one with no high half
-def join(+h: U32, +l: U32) -> {Word.or(64n, W64(h, 0), W64(0, l)) == W64(h, l) : Word(64n)}:
-  %u32.or.zero(h) : {Word.or(64n, W64(h, 0), W64(0, l)) == W64(_, l) : Word(64n)}
-  %u32.zero.or(l) : {Word.or(64n, W64(h, 0), W64(0, l)) == W64(U32.or(h, 0), _) : Word(64n)}
-  or(h, 0, 0, l)
-
-# more bits in the high half
-def or.hi(+h: U32, +l: U32, +k: U32) -> {Word.or(64n, W64(h, l), W64(k, 0)) == W64(U32.or(h, k), l) : Word(64n)}:
-  %u32.or.zero(l) : {Word.or(64n, W64(h, l), W64(k, 0)) == W64(U32.or(h, k), _) : Word(64n)}
-  or(h, l, k, 0)
-
-def and.hi(+h: U32, +l: U32, +k: U32) -> {Word.and(64n, W64(h, l), W64(k, 4294967295)) == W64(U32.and(h, k), l) : Word(64n)}:
-  %u32.and.ones(l) : {Word.and(64n, W64(h, l), W64(k, 4294967295)) == W64(U32.and(h, k), _) : Word(64n)}
-  and(h, l, k, 4294967295)
-
-def and.lo(+h: U32, +l: U32, +k: U32) -> {Word.and(64n, W64(h, l), W64(0, k)) == W64(0, U32.and(l, k)) : Word(64n)}:
-  %u32.and.zero(h) : {Word.and(64n, W64(h, l), W64(0, k)) == W64(_, U32.and(l, k)) : Word(64n)}
-  and(h, l, 0, k)
-
 # Sums and differences
 # --------------------
 
@@ -145,13 +115,6 @@ def plus.f(a: U32, b: U32) -> {plus(a, b, False{}) == U32.add(a, b) : U32}:
     case U32{_} U32{_}:
       {==}
 
-# a sum with no carry
-def add.nc(+h1: U32, +l1: U32, +h2: U32, +l2: U32, +e: {carry(l1, l2) == False{} : Bool}) ->
-  {Word.add(64n, W64(h1, l1), W64(h2, l2)) == W64(U32.add(h1, h2), U32.add(l1, l2)) : Word(64n)}:
-  %plus.f(h1, h2) : {Word.add(64n, W64(h1, l1), W64(h2, l2)) == W64(_, U32.add(l1, l2)) : Word(64n)}
-  %e : {Word.add(64n, W64(h1, l1), W64(h2, l2)) == W64(plus(h1, h2, _), U32.add(l1, l2)) : Word(64n)}
-  add(h1, l1, h2, l2)
-
 def u32.add.zero(a: U32) -> {U32.add(a, 0) == a : U32}:
   match a:
     case U32{+w}:
@@ -166,15 +129,6 @@ def carry.zero(a: U32) -> {carry(a, 0) == False{} : Bool}:
   match a:
     case U32{+w}:
       W.out.zero(32n, w)
-
-# more in the high half; more in the low half
-def add.hi(+h: U32, +l: U32, +k: U32) -> {Word.add(64n, W64(h, l), W64(k, 0)) == W64(U32.add(h, k), l) : Word(64n)}:
-  %u32.add.zero(l) : {Word.add(64n, W64(h, l), W64(k, 0)) == W64(U32.add(h, k), _) : Word(64n)}
-  add.nc(h, l, k, 0, carry.zero(l))
-
-def add.lo(+h: U32, +l: U32, +k: U32, e: {carry(l, k) == False{} : Bool}) -> {Word.add(64n, W64(h, l), W64(0, k)) == W64(h, U32.add(l, k)) : Word(64n)}:
-  %u32.add.zero(h) : {Word.add(64n, W64(h, l), W64(0, k)) == W64(_, U32.add(l, k)) : Word(64n)}
-  add.nc(h, l, 0, k, e)
 
 def over.ge(c: Cmp) -> {W.over(c, True{}) == Cmp.is_ge(c) : Bool}:
   match c:
@@ -207,23 +161,11 @@ def minus.t(a: U32, b: U32) -> {minus(a, b, True{}) == U32.sub(a, b) : U32}:
     case U32{_} U32{_}:
       {==}
 
-# a difference with no borrow
-def sub.nb(+h1: U32, +l1: U32, +h2: U32, +l2: U32, +e: {U32.is_ge(l1, l2) == True{} : Bool}) ->
-  {Word.sub(64n, W64(h1, l1), W64(h2, l2)) == W64(U32.sub(h1, h2), U32.sub(l1, l2)) : Word(64n)}:
-  %minus.t(h1, h2) : {Word.sub(64n, W64(h1, l1), W64(h2, l2)) == W64(_, U32.sub(l1, l2)) : Word(64n)}
-  %e : {Word.sub(64n, W64(h1, l1), W64(h2, l2)) == W64(minus(h1, h2, _), U32.sub(l1, l2)) : Word(64n)}
-  sub(h1, l1, h2, l2)
-
 def ge.zero(a: U32) -> {U32.is_ge(a, 0) == True{} : Bool}:
   match a:
     case U32{+w}:
       Equal.trans(Bool, Cmp.is_ge(Word.cmp(32n, w, Word.zero(32n))), W.out(32n, w, Word.zero(32n), True{}, True{}), True{},
         Equal.sym(Bool, W.out(32n, w, Word.zero(32n), True{}, True{}), Cmp.is_ge(Word.cmp(32n, w, Word.zero(32n))), no_borrow(U32{w}, 0)), W.bout.zero(32n, w))
-
-# less in the high half
-def sub.hi(+h: U32, +l: U32, +k: U32) -> {Word.sub(64n, W64(h, l), W64(k, 0)) == W64(U32.sub(h, k), l) : Word(64n)}:
-  %u32.sub.zero(l) : {Word.sub(64n, W64(h, l), W64(k, 0)) == W64(U32.sub(h, k), _) : Word(64n)}
-  sub.nb(h, l, k, 0, ge.zero(l))
 
 # Order
 # -----

@@ -241,22 +241,12 @@ def Op.exec(o: C.Op, st: Els()) -> Maybe<&2, Els()>:
 # What the model does
 # -------------------
 
-def bin.add(+h1: U32, +l1: U32, +h2: U32, +l2: U32) -> {Some{Word.add(64n, H.W64(h1, l1), H.W64(h2, l2))} == Some{H.W64(H.plus(h1, h2, H.carry(l1, l2)), U32.add(l1, l2))} : Maybe<&2, Word(64n)>}:
-  Equal.cong(Word(64n), Maybe<&2, Word(64n)>, w => Some{w}, Word.add(64n, H.W64(h1, l1), H.W64(h2, l2)), H.W64(H.plus(h1, h2, H.carry(l1, l2)), U32.add(l1, l2)), H.add(h1, l1, h2, l2))
-
 def El.word(x: El) -> Word(64n):
   match x:
     case El.w{h, l}:
       H.W64(h, l)
     case _:
       Word.zero(64n)
-
-def El.is_w(x: El) -> Bool:
-  match x:
-    case El.w{_, _}:
-      True{}
-    case _:
-      False{}
 
 def some.eq(-a: Word(64n), -b: Word(64n), h: {a == b : Word(64n)}) -> {Some{a} == Some{b} : Maybe<&2, Word(64n)>}:
   Equal.cong(Word(64n), Maybe<&2, Word(64n)>, w => Some{w}, a, b, h)
@@ -352,16 +342,6 @@ def rel.of(o: Sx.Wasm.Relop, +h1: U32, +l1: U32, +h2: U32, +l2: U32) -> {Ex.Wasm
       {==}
     case Sx.Wasm.Relop.fge{}:
       {==}
-
-# a result of 32 bits as the model has it
-def El.u32(x: El) -> U32:
-  match x:
-    case El.u{y}:
-      y
-    case El.t{b}:
-      Bool.to_u32(b)
-    case El.w{_, _}:
-      0
 
 def and.one(x: U32) -> {U32.and(x, 1) == Bool.to_u32(Bit(x)) : U32}:
   match x:

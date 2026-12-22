@@ -101,12 +101,6 @@ def reg_set(-fx: Ex.Wasm.Fixed, e: Env, -i: U32, -v: Sx.Wasm.Value, -k: List<&2,
 # Arithmetic on 64 bits
 # ---------------------
 
-def un(-fx: Ex.Wasm.Fixed, +e: Env, -o: Sx.Wasm.Unop, -x: Word(64n), -k: List<&2, Sx.Wasm.Instr>, -st: List<&2, Sx.Wasm.Value>, -ls: List<&2, Sx.Wasm.Value>, +s: Ex.Wasm.Store) ->
-  {R.Cfg.step(fx, At(e, Con{C.Op.instr(C.Op.un{o}), k}, Con{V(x), st}, ls, s)) == At(e, k, Con{V(Ex.Wasm.iunop64(o, x)), st}, ls, s) : R.Cfg}:
-  match e:
-    case Env{+labels, +results, +callers, +cs}:
-      kept(Env{labels, results, callers, cs}, k, Con{V(Ex.Wasm.iunop64(o, x)), st}, ls, s, R.Cfg.step(fx, At(Env{labels, results, callers, cs}, Con{C.Op.instr(C.Op.un{o}), k}, Con{V(x), st}, ls, s)), {==})
-
 # z is what o gives of x and y
 def bin(-fx: Ex.Wasm.Fixed, +e: Env, -o: Sx.Wasm.Binop, -x: Word(64n), -y: Word(64n), -z: Word(64n), -k: List<&2, Sx.Wasm.Instr>, -st: List<&2, Sx.Wasm.Value>, -ls: List<&2, Sx.Wasm.Value>, +s: Ex.Wasm.Store,
   h: {Ex.Wasm.ibinop(64n, o, x, y) == Some{z} : Maybe<&2, Word(64n)>}) ->

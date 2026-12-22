@@ -37,9 +37,6 @@ def t1(+t: U32, +c: Ad.Cx, -b: Bool, h: Ok(t, c)) -> {Bool.and(L(t, c), b) == b 
 def t2(+t: U32, +c: Ad.Cx, -b: Bool, +h: Ok(t, c)) -> {Bool.and(L(t, c), Bool.and(L(t, c), b)) == b : Bool}:
   Equal.trans(Bool, Bool.and(L(t, c), Bool.and(L(t, c), b)), Bool.and(L(t, c), b), b, t1(t, c, Bool.and(L(t, c), b), h), t1(t, c, b, h))
 
-def t3(+t: U32, +c: Ad.Cx, -b: Bool, +h: Ok(t, c)) -> {Bool.and(L(t, c), Bool.and(L(t, c), Bool.and(L(t, c), b))) == b : Bool}:
-  Equal.trans(Bool, Bool.and(L(t, c), Bool.and(L(t, c), Bool.and(L(t, c), b))), Bool.and(L(t, c), Bool.and(L(t, c), b)), b, t1(t, c, Bool.and(L(t, c), Bool.and(L(t, c), b)), h), t2(t, c, b, h))
-
 def t4(+t: U32, +c: Ad.Cx, -b: Bool, +h: Ok(t, c)) -> {Bool.and(L(t, c), Bool.and(L(t, c), Bool.and(L(t, c), Bool.and(L(t, c), b)))) == b : Bool}:
   Equal.trans(Bool, Bool.and(L(t, c), Bool.and(L(t, c), Bool.and(L(t, c), Bool.and(L(t, c), b)))), Bool.and(L(t, c), Bool.and(L(t, c), b)), b, t2(t, c, Bool.and(L(t, c), Bool.and(L(t, c), b)), h), t2(t, c, b, h))
 
@@ -51,20 +48,8 @@ def l1(-t: U32, +k: Key(), +c: Ad.Cx, -b: Bool, h: Ok(t, c)) -> {Bool.and(Fx.sma
 # Tests of kinds
 # --------------
 
-def kind(-kind: U32, -ps: Is(), -us: Vs(), +t: U32, +c: Ad.Cx, +h: Ok(t, c)) -> Ad.Adds(Em.Is.kind(kind, ps), ps, Con{True{}, us}, Con{False{}, us}, c):
-  ({==}, ({==}, ({==}, (0n, {==}))))
-def kinds(-kind: U32, -n: U32, -ps: Is(), -us: Vs(), +t: U32, +c: Ad.Cx, +h: Ok(t, c)) -> Ad.Adds(Em.Is.kinds(kind, n, ps), ps, Con{True{}, us}, Con{False{}, us}, c):
-  ({==}, ({==}, ({==}, (0n, {==}))))
 def label(+k: Key(), -ps: Is(), -us: Vs(), +t: U32, +c: Ad.Cx, +h: Ok(t, c)) -> Ad.Adds(Em.Is.label(k, ps), ps, Con{True{}, us}, Con{False{}, us}, c):
   ({==}, ({==}, (l1(t, k, c, Ad.Fits(ps, c), h), (0n, {==}))))
-def odd(-ps: Is(), -us: Vs(), +t: U32, +c: Ad.Cx, +h: Ok(t, c)) -> Ad.Adds(Em.Is.odd(ps), ps, Con{True{}, us}, Con{False{}, us}, c):
-  ({==}, ({==}, ({==}, (0n, {==}))))
-def set(-i: U32, -ps: Is(), -us: Vs(), +t: U32, +c: Ad.Cx, +h: Ok(t, c)) -> Ad.Adds(Em.Is.set(i, ps), ps, Con{True{}, us}, Con{False{}, us}, c):
-  ({==}, ({==}, ({==}, (0n, {==}))))
-def never(-ps: Is(), -us: Vs(), +t: U32, +c: Ad.Cx, +h: Ok(t, c)) -> Ad.Adds(Em.Is.never(ps), ps, Con{True{}, us}, Con{False{}, us}, c):
-  ({==}, ({==}, ({==}, (0n, {==}))))
-def packed(-ps: Is(), -us: Vs(), +t: U32, +c: Ad.Cx, +h: Ok(t, c)) -> Ad.Adds(Em.Is.packed(ps), ps, Con{True{}, us}, Con{False{}, us}, c):
-  ({==}, ({==}, ({==}, (0n, {==}))))
 # whether it is the word w
 def word(w: Nt.Wd, -ps: Is(), -us: Vs(), +c: Ad.Cx, h: {Nt.Wd.is_const(w) == True{} : Bool}) -> Ad.Adds(Em.Is.word(w, ps), ps, Con{True{}, us}, Con{False{}, us}, c):
   Ad.then(Em.Is.word(w, ps), Em.Put.eq(ps), ps, Con{True{}, us}, Con{True{}, Con{True{}, us}}, Con{False{}, us}, c, Wo.put(w, Em.Put.eq(ps), Con{True{}, us}, c, h), ({==}, ({==}, ({==}, (0n, {==})))))

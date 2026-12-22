@@ -17,6 +17,7 @@ import ./object.bend as Oj
 import ./slots.bend as Sl
 import ./homes.bend as Hm
 import ./homes_find.bend as Fd
+import ./fn_laws.bend as FnLaws
 
 def Ns() -> Data:
   List<&2, Nb.Slot>

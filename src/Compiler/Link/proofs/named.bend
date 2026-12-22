@@ -6,6 +6,7 @@
 # have with the numbers of the module (toks.bytes).
 
 import Base
+import ../../shared/bytes.bend as By
 import ../../shared/leb.bend as Lb
 import ../../Native/impl.bend as Nt
 import ../../Emit/impl.bend as Em
@@ -306,7 +307,7 @@ def tok.fwd(t: Tk.Tok, +o: Ob.Out, +w: Owns(Ot.tabs(o))) -> Fwd(o, Tk.Tok.out(t,
     case Tk.Tok.sleb{+hi, +lo} +o0:
       fwd.wr(o0, Ob.Out.sleb(hi, lo, o0), Nu.Nums.none(), Ot.tabs(o0), Nil{}, L.Sleb(hi, lo, Nil{}), w, Ot.sleb.go(10n, hi, lo, o0, Nu.Nums.none(), Ot.tabs(o0), Nil{}))
     case Tk.Tok.high{+hi} +o0:
-      fwd.wr(o0, Ob.Out.high(hi, o0), Nu.Nums.none(), Ot.tabs(o0), Nil{}, L.Put(128, Lb.Leb.signed.go(~Word(8n), ~L.Put, 5n, 0, U32.shrn(hi, 3n), Nil{})), w, Ot.high(hi, o0, Nu.Nums.none(), Ot.tabs(o0), Nil{}))
+      fwd.wr(o0, Ob.Out.high(hi, o0), Nu.Nums.none(), Ot.tabs(o0), Nil{}, L.Put(128, Lb.Leb.signed.go(~Word(8n), ~By.Put, 5n, 0, U32.shrn(hi, 3n), Nil{})), w, Ot.high(hi, o0, Nu.Nums.none(), Ot.tabs(o0), Nil{}))
     case Tk.Tok.kind{+k} Ob.Out{+m, +w9, +ps, +z, Ob.Tables{+ls, +cs, +vs, +ts}}:
       (w0, w1) = w
       (w2, w3) = w1
@@ -362,7 +363,7 @@ def tok.bck(t: Tk.Tok, +o: Ob.Out, +n: Nu.Nums, +tf: Ob.Tables, +r: Bs(), +w: Ow
     case Tk.Tok.sleb{+hi, +lo} +o0 +n0 +t0:
       bck.wr(o0, Ob.Out.sleb(hi, lo, o0), n0, t0, r, L.Sleb(hi, lo, r), Ot.sleb.go(10n, hi, lo, o0, n0, t0, r))
     case Tk.Tok.high{+hi} +o0 +n0 +t0:
-      bck.wr(o0, Ob.Out.high(hi, o0), n0, t0, r, L.Put(128, Lb.Leb.signed.go(~Word(8n), ~L.Put, 5n, 0, U32.shrn(hi, 3n), r)), Ot.high(hi, o0, n0, t0, r))
+      bck.wr(o0, Ob.Out.high(hi, o0), n0, t0, r, L.Put(128, Lb.Leb.signed.go(~Word(8n), ~By.Put, 5n, 0, U32.shrn(hi, 3n), r)), Ot.high(hi, o0, n0, t0, r))
     case Tk.Tok.kind{+k} Ob.Out{+m, +w9, +ps, +z, Ob.Tables{+ls, +cs, +vs, +ts}} +n0 Ob.Tables{+tl, +tc, +tv, +tt}:
       (w0, w1) = w
       (w2, w3) = w1

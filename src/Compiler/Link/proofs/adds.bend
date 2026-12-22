@@ -149,10 +149,6 @@ def Has(-i: U32, -c: Cx) -> Data:
 def Whole(-xs: Is(), -c: Cx, -m: Nat) -> Data:
   K.P2({T.Ends.one(Typed(xs, c, Nil{}), True{}) == True{} : Bool}, K.P2({Seen(xs, c) == True{} : Bool}, K.P2({Fits(xs, c) == True{} : Bool}, {Nat.is_le(m, Sets(xs)) == True{} : Bool})))
 
-# it leaves nothing
-def Leaves(-xs: Is(), -c: Cx) -> Data:
-  K.P2({T.Ends.none(Typed(xs, c, Nil{})) == True{} : Bool}, K.P2({Seen(xs, c) == True{} : Bool}, {Fits(xs, c) == True{} : Bool}))
-
 def le.more(j: Nat, +m: Nat, +n: Nat, h: {Nat.is_le(m, n) == True{} : Bool}) -> {Nat.is_le(m, Nat.add(j, n)) == True{} : Bool}:
   match j:
     case 0n:
@@ -247,9 +243,3 @@ def whole.join(-xs: Is(), +ps: Is(), -c: Cx, +m: Nat, p: Adds(xs, ps, Nil{}, [Fa
 # after the code xs, a or b, and nothing more
 def whole.if(-xs: Is(), +a: Is(), +b: Is(), +c: Cx, +m: Nat, +n: Nat, p: Adds(xs, Em.Put.if(a, b, Nil{}), Nil{}, [False{}], c), +ha: Whole(a, c, m), +hb: Whole(b, c, n)) -> Whole(xs, c, Nat.add(m, n)):
   whole.join(xs, Em.Put.if(a, b, Nil{}), c, Nat.add(m, n), p, if(a, b, Nil{}, Nil{}, c, m, n, ha, hb), sum.sets(a, b, c, m, n, ha, hb))
-
-def when(+a: Is(), -ps: Is(), -us: Vs(), +c: Cx, ha: Leaves(a, c)) -> Adds(Con{Em.Instr.when{a}, ps}, ps, Con{False{}, us}, us, c):
-  (a1, a2) = ha
-  (a3, a4) = a2
-  (when.t(T.Ends.none(Typed(a, c, Nil{})), Typed(ps, c, us), Typed(ps, c, us), a1, {==}),
-    (and(Seen(a, c), Seen(ps, c), Seen(ps, c), a3, {==}), (and(Fits(a, c), Fits(ps, c), Fits(ps, c), a4, {==}), (Sets(a), {==}))))

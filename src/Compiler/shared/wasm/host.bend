@@ -87,13 +87,6 @@ def write8(+a: Nat, +m: Mm.Wasm.Bytes, +b: Word(8n)) -> {Ex.Wasm.write8(m, U.U(a
   %Equal.sym(U32, U.U(a), U32{N.from(32n, a)}, N.u32.from(a)) : {Ex.Wasm.write8(m, _, b) == Put(a, m, b) : Mm.Wasm.Bytes}
   set.tree(32n, N.from(32n, a), m, b)
 
-def at.set(+a: Nat, +m: Mm.Wasm.Bytes, +b: Word(8n)) -> {At(a, Put(a, m, b)) == b : Word(8n)}:
-  M.get.set(32n, N.from(32n, a), m, b)
-
-def at.other(+i: Nat, +a: Nat, +m: Mm.Wasm.Bytes, +b: Word(8n), +hi: {N.fits(32n, i) == True{} : Bool}, +ha: {N.fits(32n, a) == True{} : Bool}, h: {Nat.is_eq(a, i) == False{} : Bool}) -> {At(i, Put(a, m, b)) == At(i, m) : Word(8n)}:
-  M.get.other(32n, N.from(32n, a), N.from(32n, i), m, b,
-    (%Equal.sym(Cmp, Word.cmp(32n, N.from(32n, a), N.from(32n, i)), Nat.cmp(a, i), Q.cmp(32n, a, i, ha, hi)) : {Cmp.is_eq(_) == False{} : Bool}; h : M.Other(32n, N.from(32n, a), N.from(32n, i))))
-
 # Lists of bytes
 # --------------
 
@@ -133,64 +126,9 @@ def write(xs: List<&2, Word(8n)>, +a: Nat, +m: Mm.Wasm.Bytes) -> {Ex.Wasm.write.
 def Len(xs: List<&2, Word(8n)>) -> Nat:
   List.length(&2, Word(8n), xs)
 
-def end.next(+n: Nat, +a: Nat, h: {N.fits(32n, 1n+Nat.add(n, a)) == True{} : Bool}) -> {N.fits(32n, Nat.add(n, 1n+a)) == True{} : Bool}:
-  %Equal.sym(Nat, Nat.add(n, 1n+a), 1n+Nat.add(n, a), K.add.succ(n, a)) : {N.fits(32n, _) == True{} : Bool}
-  h
-
-def next(a: Nat) -> {Nat.is_lt(a, 1n+a) == True{} : Bool}:
-  match a:
-    case 0n:
-      {==}
-    case 1n+p:
-      next(p)
-
 def up(+n: Nat, +a: Nat) -> {Nat.is_le(1n+a, 1n+Nat.add(n, a)) == True{} : Bool}:
   %K.add.comm(a, n) : {Nat.is_le(1n+a, 1n+_) == True{} : Bool}
   K.le.add(a, n)
-
-def ne.sym(a: Nat, b: Nat, h: {Nat.is_eq(a, b) == False{} : Bool}) -> {Nat.is_eq(b, a) == False{} : Bool}:
-  match a b:
-    case 0n 0n:
-      h
-    case 0n 1n+_:
-      {==}
-    case 1n+_ 0n:
-      {==}
-    case 1n+p 1n+q:
-      ne.sym(p, q, h)
-
-# what is before a stays
-def write.before(xs: List<&2, Word(8n)>, +a: Nat, +m: Mm.Wasm.Bytes, +i: Nat, +h: {N.fits(32n, Nat.add(Len(xs), a)) == True{} : Bool}, +l: {Nat.is_lt(i, a) == True{} : Bool}) -> {At(i, Write(xs, a, m)) == At(i, m) : Word(8n)}:
-  match xs:
-    case Nil{}:
-      {==}
-    case Con{+x, +rest}:
-      +ha = N.fits.part(1n+Len(rest), 32n, a, h)
-      Equal.trans(Word(8n), At(i, Write(rest, 1n+a, Put(a, m, x))), At(i, Put(a, m, x)), At(i, m),
-        write.before(rest, 1n+a, Put(a, m, x), i, end.next(Len(rest), a, h), K.lt.succ(i, a, l)),
-        at.other(i, a, m, x, N.fits.le(32n, i, a, K.lt.weak(i, a, l), ha), ha, ne.sym(i, a, K.lt.ne(i, a, l))))
-
-# what is after them stays
-def write.after(xs: List<&2, Word(8n)>, +a: Nat, +m: Mm.Wasm.Bytes, +i: Nat, +hi: {N.fits(32n, i) == True{} : Bool}, +l: {Nat.is_le(Nat.add(Len(xs), a), i) == True{} : Bool}) -> {At(i, Write(xs, a, m)) == At(i, m) : Word(8n)}:
-  match xs:
-    case Nil{}:
-      {==}
-    case Con{+x, +rest}:
-      +la = K.le.trans(1n+a, 1n+Nat.add(Len(rest), a), i, up(Len(rest), a), l)
-      Equal.trans(Word(8n), At(i, Write(rest, 1n+a, Put(a, m, x))), At(i, Put(a, m, x)), At(i, m),
-        write.after(rest, 1n+a, Put(a, m, x), i, hi, (%Equal.sym(Nat, Nat.add(Len(rest), 1n+a), 1n+Nat.add(Len(rest), a), K.add.succ(Len(rest), a)) : {Nat.is_le(_, i) == True{} : Bool}; l : {Nat.is_le(Nat.add(Len(rest), 1n+a), i) == True{} : Bool})),
-        at.other(i, a, m, x, hi, N.fits.le(32n, a, i, K.le.trans(a, 1n+a, i, K.le.succ(a, a, K.le.refl(a)), la), hi), K.lt.ne(a, i, K.le.lt(a, i, la))))
-
-# the bytes that were written
-def written(xs: List<&2, Word(8n)>, +a: Nat, +m: Mm.Wasm.Bytes, +h: {N.fits(32n, Nat.add(Len(xs), a)) == True{} : Bool}) -> {Read(Len(xs), a, Write(xs, a, m)) == xs : List<&2, Word(8n)>}:
-  match xs:
-    case Nil{}:
-      {==}
-    case Con{+x, +rest}:
-      +m1 = Put(a, m, x)
-      %Equal.sym(Word(8n), At(a, Write(rest, 1n+a, m1)), x, Equal.trans(Word(8n), At(a, Write(rest, 1n+a, m1)), At(a, m1), x, write.before(rest, 1n+a, m1, a, end.next(Len(rest), a, h), next(a)), at.set(a, m, x))) :
-        {Con{_, Read(Len(rest), 1n+a, Write(rest, 1n+a, m1))} == Con{x, rest} : List<&2, Word(8n)>}
-      Equal.cong(List<&2, Word(8n)>, List<&2, Word(8n)>, l => Con{x, l}, Read(Len(rest), 1n+a, Write(rest, 1n+a, m1)), rest, written(rest, 1n+a, m1, end.next(Len(rest), a, h)))
 
 # Bytes of words
 # --------------

@@ -4,6 +4,7 @@
 # When the code and the names do (fit).
 
 import Base
+import ../../shared/bytes.bend as By
 import ../../shared/leb.bend as Lb
 import ../../Native/impl.bend as Nt
 import ../../Runtime/impl.bend as Rt
@@ -35,7 +36,7 @@ def le.more(k: Nat, +m: Nat) -> {Nat.is_le(1n+m, 1n+Nat.add(k, m)) == True{} : B
       K.le.succ(m, Nat.add(p, m), le.more(p, m))
 
 def leb.size.if(z: Bool, -b: U32, +r: Bs(), -more: Bs() -> Bs(), +m: Bs(), e: {more(r) == m : Bs()}, +k: Nat, h: {Nat.is_le(F.len(m), Nat.add(k, F.len(r))) == True{} : Bool}) ->
-  {Nat.is_le(F.len(Lb.Leb.if(~Word(8n), ~L.Put, z, b, r, more)), 1n+Nat.add(k, F.len(r))) == True{} : Bool}:
+  {Nat.is_le(F.len(Lb.Leb.if(~Word(8n), ~By.Put, z, b, r, more)), 1n+Nat.add(k, F.len(r))) == True{} : Bool}:
   match z:
     case True{}:
       le.more(k, F.len(r))
@@ -44,12 +45,12 @@ def leb.size.if(z: Bool, -b: U32, +r: Bs(), -more: Bs() -> Bs(), +m: Bs(), e: {m
       h
 
 # x is k bytes or fewer
-def leb.size(k: Nat, +x: U32, +r: Bs()) -> {Nat.is_le(F.len(Lb.Leb.unsigned.go(~Word(8n), ~L.Put, k, x, r)), Nat.add(k, F.len(r))) == True{} : Bool}:
+def leb.size(k: Nat, +x: U32, +r: Bs()) -> {Nat.is_le(F.len(Lb.Leb.unsigned.go(~Word(8n), ~By.Put, k, x, r)), Nat.add(k, F.len(r))) == True{} : Bool}:
   match k:
     case 0n:
       K.le.refl(F.len(r))
     case 1n++p:
-      leb.size.if(U32.is_lt(x, 128), U32.and(x, 127), r, s => Lb.Leb.unsigned.go(~Word(8n), ~L.Put, p, U32.shrn(x, 7n), s), Lb.Leb.unsigned.go(~Word(8n), ~L.Put, p, U32.shrn(x, 7n), r), {==}, p, leb.size(p, U32.shrn(x, 7n), r))
+      leb.size.if(U32.is_lt(x, 128), U32.and(x, 127), r, s => Lb.Leb.unsigned.go(~Word(8n), ~By.Put, p, U32.shrn(x, 7n), s), Lb.Leb.unsigned.go(~Word(8n), ~By.Put, p, U32.shrn(x, 7n), r), {==}, p, leb.size(p, U32.shrn(x, 7n), r))
 
 def uleb.size(+x: U32, +r: Bs()) -> {Nat.is_le(F.len(L.Uleb(x, r)), 5n+F.len(r)) == True{} : Bool}:
   leb.size(5n, x, r)

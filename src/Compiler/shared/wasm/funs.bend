@@ -2,8 +2,8 @@
 # ==============================================
 #
 # What the facts on calls ask for, for the instance of a module of ours: each
-# function is at its number (fun), also in the table (entry), and its type is the
-# same as itself (canon). invoked: a call of an export by the host.
+# function is at its number (fun), also in the table (entry). invoked: a call of an
+# export by the host.
 
 import Base
 import ../../../Wasm/shared/shared/syntax.bend as Sx
@@ -14,7 +14,6 @@ import ../../../Wasm/impl.bend as Wm
 import ./kit.bend as K
 import ./num.bend as N
 import ./index.bend as I
-import ./access.bend as A
 import ./code.bend as C
 import ./func.bend as F
 import ./items.bend as It
@@ -85,61 +84,6 @@ def sig(m: M.Mod, -lim: Word(64n), -bits: List<&2, Bool>, +t: U32, +ty: It.Ty, +
 def fun(+m: M.Mod, -lim: Word(64n), -bits: List<&2, Bool>, +i: Nat, +t: U32, -ls: Maybe<&2, U32>, -xs: List<&2, C.As>, +p: Nat, +hi: {N.fits(32n, i) == True{} : Bool}, +hf: Has(m, i, F.Fn{t, ls, xs}),
   +ht: Types(m, t, It.Ty{p, True{}})) -> Ca.Is(In.Fx(m, lim, bits), U32.from_nat(i), t, List.replicate(Sx.Wasm.Valtype, p, C.i64()), F.Locals.types(ls), C.As.code(xs, Nil{})):
   (func(m, lim, bits, i, F.Fn{t, ls, xs}, hi, hf), sig(m, lim, bits, t, It.Ty{p, True{}}, ht))
-
-# The types
-# ---------
-
-def snoc.len(xs: List<&2, U32>, -y: U32) -> {List.length(&2, U32, List.append(&2, U32, xs, [y])) == 1n+List.length(&2, U32, xs) : Nat}:
-  match xs:
-    case Nil{}:
-      {==}
-    case Con{+x, +rest}:
-      Equal.cong(Nat, Nat, n => 1n+n, List.length(&2, U32, List.append(&2, U32, rest, [y])), 1n+List.length(&2, U32, rest), snoc.len(rest, y))
-
-def canon.len(ts: List<&2, Sx.Wasm.Functype>, +all: List<&2, Sx.Wasm.Functype>, +c: List<&2, U32>, +i: U32) ->
-  {List.length(&2, U32, Vd.Wasm.valid.canon(ts, all, c, i)) == Nat.add(List.length(&2, Sx.Wasm.Functype, ts), List.length(&2, U32, c)) : Nat}:
-  match ts:
-    case Nil{}:
-      {==}
-    case Con{+t, +rest}:
-      +d = List.append(&2, U32, c, [Vd.Wasm.valid.canon.of(all, c, i, t, 0)])
-      %K.add.succ(List.length(&2, Sx.Wasm.Functype, rest), List.length(&2, U32, c)) : {List.length(&2, U32, Vd.Wasm.valid.canon(rest, all, d, U32.inc(i))) == _ : Nat}
-      %snoc.len(c, Vd.Wasm.valid.canon.of(all, c, i, t, 0)) : {List.length(&2, U32, Vd.Wasm.valid.canon(rest, all, d, U32.inc(i))) == Nat.add(List.length(&2, Sx.Wasm.Functype, rest), _) : Nat}
-      canon.len(rest, all, d, U32.inc(i))
-
-def types.len(ts: List<&2, It.Ty>) -> {List.length(&2, Sx.Wasm.Functype, It.Tys.types(ts)) == List.length(&2, It.Ty, ts) : Nat}:
-  match ts:
-    case Nil{}:
-      {==}
-    case Con{+t, +rest}:
-      Equal.cong(Nat, Nat, n => 1n+n, List.length(&2, Sx.Wasm.Functype, It.Tys.types(rest)), List.length(&2, It.Ty, rest), types.len(rest))
-
-def found(+ts: List<&2, It.Ty>, +t: U32, -ty: It.Ty, h: {Vd.Wasm.at(It.Ty, ts, t) == Some{ty} : Maybe<&2, It.Ty>}) -> {Nat.is_lt(U32.to_nat(t), List.length(&2, It.Ty, ts)) == True{} : Bool}:
-  I.get.len(It.Ty, ts, U32.to_nat(t), ty,
-    (%I.vat(It.Ty, ts, U32.to_nat(t), A.fits.u32(t)) : {_ == Some{ty} : Maybe<&2, It.Ty>};
-     %Equal.sym(U32, U32.from_nat(U32.to_nat(t)), t, V.back(t)) : {Vd.Wasm.at(It.Ty, ts, _) == Some{ty} : Maybe<&2, It.Ty>};
-     h
-     : {List.get(&2, It.Ty, ts, U32.to_nat(t)) == Some{ty} : Maybe<&2, It.Ty>}))
-
-def same.of(+c: List<&2, U32>, +t: U32, +h: {Nat.is_lt(U32.to_nat(t), List.length(&2, U32, c)) == True{} : Bool}) -> {Ex.Wasm.is_same(c, t, t) == True{} : Bool}:
-  +y = K.Maybe.or_else(U32, List.get(&2, U32, c, U32.to_nat(t)), 0)
-  %V.back(t) : {Ex.Wasm.is_same(c, _, _) == True{} : Bool}
-  %Equal.sym(Maybe<&2, U32>, Ex.Wasm.at(U32, c, U32.from_nat(U32.to_nat(t))), Some{y},
-    Equal.trans(Maybe<&2, U32>, Ex.Wasm.at(U32, c, U32.from_nat(U32.to_nat(t))), List.get(&2, U32, c, U32.to_nat(t)), Some{y}, I.at(U32, c, U32.to_nat(t), A.fits.u32(t)), Mv.get.has(c, U32.to_nat(t), h))) :
-    {Ex.Wasm.is_same.of(_, _) == True{} : Bool}
-  Mv.u32.same(y)
-
-# a type of m is the same as itself
-def canon(m: M.Mod, -lim: Word(64n), -bits: List<&2, Bool>, +t: U32, -ty: It.Ty, +h: Types(m, t, ty)) -> {Ex.Wasm.is_same(Ex.Wasm.Fixed.canon(In.Fx(m, lim, bits)), t, t) == True{} : Bool}:
-  match m:
-    case M.Mod{+ts, +fs, +p, +gs, +xs, +ns}:
-      +fts = It.Tys.types(ts)
-      same.of(Vd.Wasm.valid.canon(fts, fts, Nil{}, 0), t,
-        (%Equal.sym(Nat, List.length(&2, U32, Vd.Wasm.valid.canon(fts, fts, Nil{}, 0)), Nat.add(List.length(&2, Sx.Wasm.Functype, fts), 0n), canon.len(fts, fts, Nil{}, 0)) : {Nat.is_lt(U32.to_nat(t), _) == True{} : Bool};
-         %Equal.sym(Nat, Nat.add(List.length(&2, Sx.Wasm.Functype, fts), 0n), List.length(&2, Sx.Wasm.Functype, fts), K.add.zero(List.length(&2, Sx.Wasm.Functype, fts))) : {Nat.is_lt(U32.to_nat(t), _) == True{} : Bool};
-         %Equal.sym(Nat, List.length(&2, Sx.Wasm.Functype, fts), List.length(&2, It.Ty, ts), types.len(ts)) : {Nat.is_lt(U32.to_nat(t), _) == True{} : Bool};
-         found(ts, t, ty, h)
-         : {Nat.is_lt(U32.to_nat(t), List.length(&2, U32, Vd.Wasm.valid.canon(fts, fts, Nil{}, 0))) == True{} : Bool}))
 
 # The table
 # ---------

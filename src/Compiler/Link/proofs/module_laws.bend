@@ -22,6 +22,7 @@ import ./num_cells.bend as C
 import ./num_first.bend as Fi
 import ./num_new.bend as Nw
 import ./num_known.bend as Kn
+import ./num_rows.bend as Rw
 import ./num_bytes.bend as B
 import ./num_slots.bend as L
 import ./num_parts.bend as P
@@ -33,15 +34,6 @@ import ./num_whole.bend as W
 
 # The numbers for the names in the code
 # -------------------------------------
-
-law rows:
-  for +rt: Ob.Obj
-  for +ps: List<&2, Nb.Part>
-  for +f: Lk.Func
-  for +new: {Nb.Parts.are_new(ps, [Nb.Part{Nt.Home.rt{}, rt}]) == True{} : Bool}
-  for +fits: {Lk.Linked.fits(Nb.Parts.linked(rt, ps)) == True{} : Bool}
-  for own: F.Own(f)
-  L.Rows(rt, ps, Nb.Parts.linked(rt, ps), Lk.Homes.rows(Lk.Linked.members(Nb.Parts.linked(rt, ps)), Nb.Parts.linked(rt, ps)), Lk.Linked.rows(Lk.Linked.runtime(Nb.Parts.linked(rt, ps)), Nb.Parts.linked(rt, ps)), f)
 
 # the code of the functions ss has the right numbers
 def Right(ss: L.Ss(), rt: Ob.Obj, ps: List<&2, Nb.Part>, +l: Lk.Linked) -> Data:
@@ -56,7 +48,7 @@ def slots.right(ss: L.Ss(), +rt: Ob.Obj, +ps: List<&2, Nb.Part>, +l: Lk.Linked, 
       (Unit{}, slots.right(rest, rt, ps, l, e, new, fits, b))
     case Con{Lk.Slot.fn{+f}, +rest}:
       (a, b) = o
-      ((%e : L.Rows(rt, ps, _, Lk.Homes.rows(Lk.Linked.members(_), _), Lk.Linked.rows(Lk.Linked.runtime(_), _), f); rows(rt, ps, f, new, fits, a)), slots.right(rest, rt, ps, l, e, new, fits, b))
+      ((%e : L.Rows(rt, ps, _, Lk.Homes.rows(Lk.Linked.members(_), _), Lk.Linked.rows(Lk.Linked.runtime(_), _), f); Rw.rows(rt, ps, f, new, fits, a)), slots.right(rest, rt, ps, l, e, new, fits, b))
 
 def parts.right(qs: P.Ps(), +rt: Ob.Obj, +ps: List<&2, Nb.Part>, +l: Lk.Linked, +e: {Nb.Parts.linked(rt, ps) == l : Lk.Linked}, +new: {Nb.Parts.are_new(ps, [Nb.Part{Nt.Home.rt{}, rt}]) == True{} : Bool}, +fits: {Lk.Linked.fits(Nb.Parts.linked(rt, ps)) == True{} : Bool}, o: P.Owned(qs)) -> P.Each(qs, ss => Right(ss, rt, ps, l)):
   match qs:

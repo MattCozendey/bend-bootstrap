@@ -7,7 +7,6 @@ import Base
 import ../../../Wasm/shared/shared/syntax.bend as Sx
 import ../../Native/impl.bend as Nt
 import ../../Emit/impl.bend as Em
-import ../../shared/wasm/kit.bend as K
 import ../../shared/wasm/half.bend as H
 import ../../shared/wasm/fixed.bend as Fx
 import ../../shared/wasm/code.bend as C
@@ -25,9 +24,6 @@ def kind(+p: Pc.Pl, +k: U32, +ps: Pc.Is(), +hx: U32, +lx: U32, +st: Pc.Els(), +h
 
 def kinds(+p: Pc.Pl, +k: U32, +m: U32, +ps: Pc.Is(), +hx: U32, +lx: U32, +st: Pc.Els(), +h: U32, +l: U32, +r: Pc.Ready(p)) -> Fin(p, Em.Is.kinds(k, m, ps), Con{Fg.El.w{hx, lx}, st}, h, l, ps, Ra.Range(U32.shrn(hx, 6n), k, m), st):
   Pc.frag(p, Em.Is.kinds(k, m, ps), ps, [Fg.Fr.as{C.As.i64{0, 38}}, Fg.Fr.as{C.As.op{C.Op.bin{Sx.Wasm.Binop.shr{False{}}}}}, Fg.Fr.as{C.As.i64{0, k}}, Fg.Fr.as{C.As.op{C.Op.bin{Sx.Wasm.Binop.sub{}}}}, Fg.Fr.as{C.As.i64{0, m}}, Fg.Fr.as{C.As.op{C.Op.rel{Sx.Wasm.Relop.lt{False{}}}}}], Con{Fg.El.w{hx, lx}, st}, h, l, Con{Fg.El.t{Ra.Range(U32.shrn(hx, 6n), k, m)}, st}, h, l, r, {==}, {==})
-
-def label(+p: Pc.Pl, +k: Tb.Key(), +ps: Pc.Is(), +hx: U32, +lx: U32, +st: Pc.Els(), +h: U32, +l: U32, +r: Pc.Ready(p)) -> Fin(p, Em.Is.label(k, ps), Con{Fg.El.w{hx, lx}, st}, h, l, ps, U32.is_eq(U32.shrn(hx, 6n), Nu.Lab(Pc.Pl.n(p), k)), st):
-  Pc.frag(p, Em.Is.label(k, ps), ps, [Fg.Fr.as{C.As.i64{0, 38}}, Fg.Fr.as{C.As.op{C.Op.bin{Sx.Wasm.Binop.shr{False{}}}}}, Fg.Fr.as{C.As.four{Nu.Lab(Pc.Pl.n(p), k)}}, Fg.Fr.as{C.As.op{C.Op.rel{Sx.Wasm.Relop.eq{}}}}], Con{Fg.El.w{hx, lx}, st}, h, l, Con{Fg.El.t{U32.is_eq(U32.shrn(hx, 6n), Nu.Lab(Pc.Pl.n(p), k))}, st}, h, l, r, {==}, {==})
 
 def data(+p: Pc.Pl, +ps: Pc.Is(), +hx: U32, +lx: U32, +st: Pc.Els(), +h: U32, +l: U32, +r: Pc.Ready(p)) -> Fin(p, Em.Is.set(36, ps), Con{Fg.El.w{hx, lx}, st}, h, l, ps, Fg.Bit(U32.shrn(hx, 4n)), st):
   Pc.frag(p, Em.Is.set(36, ps), ps, [Fg.Fr.as{C.As.i64{0, 36}}, Fg.Fr.as{C.As.op{C.Op.bin{Sx.Wasm.Binop.shr{False{}}}}}, Fg.Fr.as{C.As.op{C.Op.wrap{}}}, Fg.Fr.as{C.As.i32{1}}, Fg.Fr.as{C.As.op{C.Op.bin32{Sx.Wasm.Binop.and{}}}}], Con{Fg.El.w{hx, lx}, st}, h, l, Con{Fg.El.t{Fg.Bit(U32.shrn(hx, 4n))}, st}, h, l, r, {==}, {==})

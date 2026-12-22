@@ -370,9 +370,6 @@ def word.other(+i: Nat, +j: Nat, +m: Mm.Wasm.Bytes, +v: Word(64n), +hi: {N.fits(
   {Mem.word(i, Mem.set(j, m, v)) == Mem.word(i, m) : Word(64n)}:
   Mw.at.other(N.from(29n, i), N.from(29n, j), m, v, other(i, j, hi, hj, h))
 
-def word.zero(+j: Nat) -> {Mem.word(j, Mm.Wasm.Bytes.zero{}) == Word.zero(64n) : Word(64n)}:
-  Mw.at.zero(N.from(29n, j))
-
 def word.byte(+b0: Bool, +b1: Bool, +b2: Bool, +j: Nat, +m: Mm.Wasm.Bytes, +b: Word(8n)) ->
   {Mem.word(j, Mem.byte.set(b0, b1, b2, j, m, b)) == Mw.nth.put(Mw.place(b0, b1, b2), 8n, Mem.word(j, m), b) : Word(64n)}:
   Mw.at.byte(b0, b1, b2, N.from(29n, j), m, b)

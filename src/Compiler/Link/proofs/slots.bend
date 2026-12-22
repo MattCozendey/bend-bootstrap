@@ -62,11 +62,6 @@ type Linked is Data:
     # the names of the functions, after their count
     ns: List<&2, Word(8n)>}
 
-def Linked.fns(l: Linked) -> List<&2, F.Fn>:
-  match l:
-    case Linked{ss, n, _, _, _, _}:
-      Slots.fns(ss, n)
-
 def Linked.mod(l: Linked) -> M.Mod:
   match l:
     case Linked{ss, n, w, a, r, ns}:

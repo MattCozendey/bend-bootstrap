@@ -7,6 +7,7 @@
 # (code), and as many as the object counts (size).
 
 import Base
+import ../../shared/bytes.bend as By
 import ../../shared/leb.bend as Lb
 import ../../Native/impl.bend as Nt
 import ../../Emit/impl.bend as Em
@@ -75,7 +76,7 @@ def Tok.bytes(t: Tok, +n: Nu.Nums, r: Bs()) -> Bs():
     case Tok.sleb{hi, lo}:
       L.Sleb(hi, lo, r)
     case Tok.high{hi}:
-      L.Put(128, Lb.Leb.signed.go(~Word(8n), ~L.Put, 5n, 0, U32.shrn(hi, 3n), r))
+      L.Put(128, Lb.Leb.signed.go(~Word(8n), ~By.Put, 5n, 0, U32.shrn(hi, 3n), r))
     case Tok.fn{s, k, u}:
       Fx.Four(Nu.Fun(n, s, k, u), r)
     case Tok.kind{k}:
@@ -334,11 +335,11 @@ def bytes(xs: List<&2, Em.Instr>, +ts: List<&2, Tok>, +n: Nu.Nums, +r: Bs()) -> 
     case Con{Em.Instr.kind{+k}, +rest}:
       Equal.cong(Bs(), Bs(), x => L.Put(66, Fx.Four(Nu.Lab(n, k), x)), C.As.bytes(Lo.Low.code(rest, n), Toks.bytes(ts, n, r)), Toks.bytes(toks(rest, ts), n, r), bytes(rest, ts, n, r))
     case Con{Em.Instr.lab{+k}, +rest}:
-      %Equal.sym(Bs(), C.As.bytes(Lo.Low.code(rest, n), Toks.bytes(ts, n, r)), Toks.bytes(toks(rest, ts), n, r), bytes(rest, ts, n, r)) : {L.Put(66, Fx.Low(Em.Hi(Em.Kind.lab(), Em.Flag.data()), Fx.Cut(Nu.Lab(n, k)), _)) == L.Put(66, Fx.Low4(Nu.Lab(n, k), L.Put(128, Lb.Leb.signed.go(~Word(8n), ~L.Put, 5n, 0, U32.shrn(Em.Hi(Em.Kind.lab(), Em.Flag.data()), 3n), Toks.bytes(toks(rest, ts), n, r))))) : Bs()}
-      Equal.cong(Bs(), Bs(), x => L.Put(66, x), Fx.Low4(Fx.Cut(Nu.Lab(n, k)), L.Put(128, Lb.Leb.signed.go(~Word(8n), ~L.Put, 5n, 0, U32.shrn(Em.Hi(Em.Kind.lab(), Em.Flag.data()), 3n), Toks.bytes(toks(rest, ts), n, r)))), Fx.Low4(Nu.Lab(n, k), L.Put(128, Lb.Leb.signed.go(~Word(8n), ~L.Put, 5n, 0, U32.shrn(Em.Hi(Em.Kind.lab(), Em.Flag.data()), 3n), Toks.bytes(toks(rest, ts), n, r)))), Equal.sym(Bs(), Fx.Low4(Nu.Lab(n, k), L.Put(128, Lb.Leb.signed.go(~Word(8n), ~L.Put, 5n, 0, U32.shrn(Em.Hi(Em.Kind.lab(), Em.Flag.data()), 3n), Toks.bytes(toks(rest, ts), n, r)))), Fx.Low4(Fx.Cut(Nu.Lab(n, k)), L.Put(128, Lb.Leb.signed.go(~Word(8n), ~L.Put, 5n, 0, U32.shrn(Em.Hi(Em.Kind.lab(), Em.Flag.data()), 3n), Toks.bytes(toks(rest, ts), n, r)))), Fx.low4.cut(Nu.Lab(n, k), L.Put(128, Lb.Leb.signed.go(~Word(8n), ~L.Put, 5n, 0, U32.shrn(Em.Hi(Em.Kind.lab(), Em.Flag.data()), 3n), Toks.bytes(toks(rest, ts), n, r))))))
+      %Equal.sym(Bs(), C.As.bytes(Lo.Low.code(rest, n), Toks.bytes(ts, n, r)), Toks.bytes(toks(rest, ts), n, r), bytes(rest, ts, n, r)) : {L.Put(66, Fx.Low(Em.Hi(Em.Kind.lab(), Em.Flag.data()), Fx.Cut(Nu.Lab(n, k)), _)) == L.Put(66, Fx.Low4(Nu.Lab(n, k), L.Put(128, Lb.Leb.signed.go(~Word(8n), ~By.Put, 5n, 0, U32.shrn(Em.Hi(Em.Kind.lab(), Em.Flag.data()), 3n), Toks.bytes(toks(rest, ts), n, r))))) : Bs()}
+      Equal.cong(Bs(), Bs(), x => L.Put(66, x), Fx.Low4(Fx.Cut(Nu.Lab(n, k)), L.Put(128, Lb.Leb.signed.go(~Word(8n), ~By.Put, 5n, 0, U32.shrn(Em.Hi(Em.Kind.lab(), Em.Flag.data()), 3n), Toks.bytes(toks(rest, ts), n, r)))), Fx.Low4(Nu.Lab(n, k), L.Put(128, Lb.Leb.signed.go(~Word(8n), ~By.Put, 5n, 0, U32.shrn(Em.Hi(Em.Kind.lab(), Em.Flag.data()), 3n), Toks.bytes(toks(rest, ts), n, r)))), Equal.sym(Bs(), Fx.Low4(Nu.Lab(n, k), L.Put(128, Lb.Leb.signed.go(~Word(8n), ~By.Put, 5n, 0, U32.shrn(Em.Hi(Em.Kind.lab(), Em.Flag.data()), 3n), Toks.bytes(toks(rest, ts), n, r)))), Fx.Low4(Fx.Cut(Nu.Lab(n, k)), L.Put(128, Lb.Leb.signed.go(~Word(8n), ~By.Put, 5n, 0, U32.shrn(Em.Hi(Em.Kind.lab(), Em.Flag.data()), 3n), Toks.bytes(toks(rest, ts), n, r)))), Fx.low4.cut(Nu.Lab(n, k), L.Put(128, Lb.Leb.signed.go(~Word(8n), ~By.Put, 5n, 0, U32.shrn(Em.Hi(Em.Kind.lab(), Em.Flag.data()), 3n), Toks.bytes(toks(rest, ts), n, r))))))
     case Con{Em.Instr.ref{+hi, +s, +k, +u}, +rest}:
-      %Equal.sym(Bs(), C.As.bytes(Lo.Low.code(rest, n), Toks.bytes(ts, n, r)), Toks.bytes(toks(rest, ts), n, r), bytes(rest, ts, n, r)) : {L.Put(66, Fx.Low(hi, Fx.Cut(Nu.Fun(n, s, k, u)), _)) == L.Put(66, Fx.Low4(Nu.Fun(n, s, k, u), L.Put(128, Lb.Leb.signed.go(~Word(8n), ~L.Put, 5n, 0, U32.shrn(hi, 3n), Toks.bytes(toks(rest, ts), n, r))))) : Bs()}
-      Equal.cong(Bs(), Bs(), x => L.Put(66, x), Fx.Low4(Fx.Cut(Nu.Fun(n, s, k, u)), L.Put(128, Lb.Leb.signed.go(~Word(8n), ~L.Put, 5n, 0, U32.shrn(hi, 3n), Toks.bytes(toks(rest, ts), n, r)))), Fx.Low4(Nu.Fun(n, s, k, u), L.Put(128, Lb.Leb.signed.go(~Word(8n), ~L.Put, 5n, 0, U32.shrn(hi, 3n), Toks.bytes(toks(rest, ts), n, r)))), Equal.sym(Bs(), Fx.Low4(Nu.Fun(n, s, k, u), L.Put(128, Lb.Leb.signed.go(~Word(8n), ~L.Put, 5n, 0, U32.shrn(hi, 3n), Toks.bytes(toks(rest, ts), n, r)))), Fx.Low4(Fx.Cut(Nu.Fun(n, s, k, u)), L.Put(128, Lb.Leb.signed.go(~Word(8n), ~L.Put, 5n, 0, U32.shrn(hi, 3n), Toks.bytes(toks(rest, ts), n, r)))), Fx.low4.cut(Nu.Fun(n, s, k, u), L.Put(128, Lb.Leb.signed.go(~Word(8n), ~L.Put, 5n, 0, U32.shrn(hi, 3n), Toks.bytes(toks(rest, ts), n, r))))))
+      %Equal.sym(Bs(), C.As.bytes(Lo.Low.code(rest, n), Toks.bytes(ts, n, r)), Toks.bytes(toks(rest, ts), n, r), bytes(rest, ts, n, r)) : {L.Put(66, Fx.Low(hi, Fx.Cut(Nu.Fun(n, s, k, u)), _)) == L.Put(66, Fx.Low4(Nu.Fun(n, s, k, u), L.Put(128, Lb.Leb.signed.go(~Word(8n), ~By.Put, 5n, 0, U32.shrn(hi, 3n), Toks.bytes(toks(rest, ts), n, r))))) : Bs()}
+      Equal.cong(Bs(), Bs(), x => L.Put(66, x), Fx.Low4(Fx.Cut(Nu.Fun(n, s, k, u)), L.Put(128, Lb.Leb.signed.go(~Word(8n), ~By.Put, 5n, 0, U32.shrn(hi, 3n), Toks.bytes(toks(rest, ts), n, r)))), Fx.Low4(Nu.Fun(n, s, k, u), L.Put(128, Lb.Leb.signed.go(~Word(8n), ~By.Put, 5n, 0, U32.shrn(hi, 3n), Toks.bytes(toks(rest, ts), n, r)))), Equal.sym(Bs(), Fx.Low4(Nu.Fun(n, s, k, u), L.Put(128, Lb.Leb.signed.go(~Word(8n), ~By.Put, 5n, 0, U32.shrn(hi, 3n), Toks.bytes(toks(rest, ts), n, r)))), Fx.Low4(Fx.Cut(Nu.Fun(n, s, k, u)), L.Put(128, Lb.Leb.signed.go(~Word(8n), ~By.Put, 5n, 0, U32.shrn(hi, 3n), Toks.bytes(toks(rest, ts), n, r)))), Fx.low4.cut(Nu.Fun(n, s, k, u), L.Put(128, Lb.Leb.signed.go(~Word(8n), ~By.Put, 5n, 0, U32.shrn(hi, 3n), Toks.bytes(toks(rest, ts), n, r))))))
     case Con{Em.Instr.i32{+x0}, +rest}:
       Equal.cong(Bs(), Bs(), x => L.Put(65, L.Put(x0, x)), C.As.bytes(Lo.Low.code(rest, n), Toks.bytes(ts, n, r)), Toks.bytes(toks(rest, ts), n, r), bytes(rest, ts, n, r))
     case Con{Em.Instr.get{+i}, +rest}:

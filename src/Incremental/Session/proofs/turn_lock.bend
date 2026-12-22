@@ -19,6 +19,8 @@ import ../spec.bend as Sp
 import ./moves.bend as Mv
 import ./ops.bend as Op
 import ./laws.bend as La
+# the proofs of the laws that are used here
+import ./tab_laws.bend as Ta
 
 # The defs of an engine
 # ---------------------

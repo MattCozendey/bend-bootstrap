@@ -34,6 +34,8 @@ import ./walk_short.bend as Sh
 import ./walk_same.bend as Sa
 import ./walk_sound.bend as So
 import ./status.bend as St
+import ../../Link/proofs/module_laws.bend as ModuleLaws
+import ../../Link/proofs/fn_laws.bend as FnLaws
 
 # Programs, read back
 # -------------------

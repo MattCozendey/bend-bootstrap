@@ -38,6 +38,7 @@ import ./laid_bytes.bend as Lb
 import ./labels.bend as Lx
 import ./world_of.bend as Wo
 import ./source.bend as So
+import ./module_laws.bend as ModuleLaws
 
 def Bs() -> Data:
   List<&2, Word(8n)>

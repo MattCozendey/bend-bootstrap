@@ -211,7 +211,6 @@ def eq.sym(a: U32, b: U32, c: Bool, h: {U32.is_eq(a, b) == c : Bool}) -> {U32.is
       %Equal.sym(Bool, Nat.is_eq(N.to(32n, y), N.to(32n, x)), Nat.is_eq(N.to(32n, x), N.to(32n, y)), neq.sym(N.to(32n, y), N.to(32n, x))) : {_ == c : Bool}
       (%cmp.to(32n, x, y) : {Cmp.is_eq(_) == c : Bool}; h : {Nat.is_eq(N.to(32n, x), N.to(32n, y)) == c : Bool})
 
-
 # the bits of a double
 def from.double(n: Nat, +w: Nat) -> {N.from(1n+w, Nat.double(n)) == WCon{False{}, N.from(w, n)} : Word(1n+w)}:
   match n:
@@ -231,11 +230,6 @@ def inc.to(w: Nat, x: Word(w)) -> {N.from(w, N.to(w, x)) == x : Word(w)}:
       Equal.cong(Word(1n+p), Word(1n+p), y => Word.inc(1n+p, y), N.from(1n+p, Nat.double(N.to(p, t))), WCon{False{}, t},
         Equal.trans(Word(1n+p), N.from(1n+p, Nat.double(N.to(p, t))), WCon{False{}, N.from(p, N.to(p, t))}, WCon{False{}, t},
           from.double(N.to(p, t), p), W.con.eq(p, False{}, N.from(p, N.to(p, t)), t, inc.to(p, t))))
-
-# the same number, the same word
-def inj(+w: Nat, +a: Word(w), +b: Word(w), h: {N.to(w, a) == N.to(w, b) : Nat}) -> {a == b : Word(w)}:
-  Equal.trans(Word(w), a, N.from(w, N.to(w, a)), b, Equal.sym(Word(w), N.from(w, N.to(w, a)), a, inc.to(w, a)),
-    (%Equal.sym(Nat, N.to(w, a), N.to(w, b), h) : {N.from(w, _) == b : Word(w)}; inc.to(w, b) : {N.from(w, N.to(w, a)) == b : Word(w)}))
 
 # Doubles
 # -------

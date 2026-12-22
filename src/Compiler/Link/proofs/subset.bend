@@ -31,7 +31,6 @@ import ./slots.bend as Sl
 import ./fine.bend as Fi
 import ./host.bend as Ho
 import ./valid.bend as Va
-import ./batch.bend as Ba
 
 def Bs() -> Data:
   List<&2, Word(8n)>
@@ -403,35 +402,3 @@ def linked(l: Sl.Linked, +fs: List<&2, Nt.Fun>, +ds: List<&2, Nat>, +h: Sl.Good(
 
 def inside(o: Wm.Wasm.SessionOutcome, h: Inside(o), e: {o == Wm.Wasm.SessionOutcome.unsupported{} : Wm.Wasm.SessionOutcome}) -> Empty:
   K.ft(Empty, (%e : Inside(_); h : Inside(Wm.Wasm.SessionOutcome.unsupported{})))
-
-def Known(o: Wm.Wasm.Outcome) -> Bool:
-  match o:
-    case Wm.Wasm.Outcome.unsupported{}:
-      False{}
-    case _:
-      True{}
-
-def no(-o: Wm.Wasm.Outcome, e: {o == Wm.Wasm.Outcome.unsupported{} : Wm.Wasm.Outcome}, h: {Known(o) == True{} : Bool}) -> Empty:
-  K.ff(Empty, (%e : {Known(_) == True{} : Bool}; h : {Known(Wm.Wasm.Outcome.unsupported{}) == True{} : Bool}))
-
-# the same for the outcome of a run
-def out.inside(o: Wm.Wasm.SessionOutcome, h: Inside(o), e: {Ba.Out(o) == Wm.Wasm.Outcome.unsupported{} : Wm.Wasm.Outcome}) -> Empty:
-  match o:
-    case Wm.Wasm.SessionOutcome.unsupported{}:
-      K.ft(Empty, h)
-    case Wm.Wasm.SessionOutcome.halt{_, +out}:
-      no(Wm.Wasm.Outcome.result{out}, e, {==})
-    case Wm.Wasm.SessionOutcome.yield{_}:
-      no(Wm.Wasm.Outcome.trap{}, e, {==})
-    case Wm.Wasm.SessionOutcome.out_of_memory{}:
-      no(Wm.Wasm.Outcome.out_of_memory{}, e, {==})
-    case Wm.Wasm.SessionOutcome.out_of_stack{}:
-      no(Wm.Wasm.Outcome.out_of_stack{}, e, {==})
-    case Wm.Wasm.SessionOutcome.refused{}:
-      no(Wm.Wasm.Outcome.refused{}, e, {==})
-    case Wm.Wasm.SessionOutcome.no_result{}:
-      no(Wm.Wasm.Outcome.no_result{}, e, {==})
-    case Wm.Wasm.SessionOutcome.trap{}:
-      no(Wm.Wasm.Outcome.trap{}, e, {==})
-    case Wm.Wasm.SessionOutcome.not_done{}:
-      no(Wm.Wasm.Outcome.not_done{}, e, {==})

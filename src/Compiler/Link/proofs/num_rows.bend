@@ -13,6 +13,7 @@ import ../numbers.bend as Nb
 import ./num_func.bend as F
 import ./num_known.bend as Kn
 import ./num_slots.bend as L
+import ./num_members.bend as Mb
 
 # the numbers for an object that is there
 def Found(m: Maybe<&2, Ob.Obj>, +l: Lk.Linked) -> Maybe<&2, Ob.Rows>:
@@ -102,3 +103,8 @@ def rows.of(+rt: Ob.Obj, +ps: List<&2, Nb.Part>, +l: Lk.Linked, +f: Lk.Func, own
   L.Rows(rt, ps, l, Lk.Homes.rows(Lk.Linked.members(l), l), Lk.Linked.rows(Lk.Linked.runtime(l), l), f):
   %Equal.sym(Lk.Func, f, F.Fn(F.H(f), F.U(f), F.B(f)), F.own.eq(f, own)) : L.Rows(rt, ps, l, Lk.Homes.rows(Lk.Linked.members(l), l), Lk.Linked.rows(Lk.Linked.runtime(l), l), _)
   home(F.H(f), rt, ps, l, run, members)
+
+# LEMMA: the same for the program that the homes ps make
+def rows(+rt: Ob.Obj, +ps: List<&2, Nb.Part>, +f: Lk.Func, +new: {Nb.Parts.are_new(ps, [Nb.Part{Nt.Home.rt{}, rt}]) == True{} : Bool}, +fits: {Lk.Linked.fits(Nb.Parts.linked(rt, ps)) == True{} : Bool}, own: F.Own(f)) ->
+  L.Rows(rt, ps, Nb.Parts.linked(rt, ps), Lk.Homes.rows(Lk.Linked.members(Nb.Parts.linked(rt, ps)), Nb.Parts.linked(rt, ps)), Lk.Linked.rows(Lk.Linked.runtime(Nb.Parts.linked(rt, ps)), Nb.Parts.linked(rt, ps)), f):
+  rows.of(rt, ps, Nb.Parts.linked(rt, ps), f, own, Kn.runtime.is(rt, ps), +s => +k => Mb.member.obj(rt, ps, Nt.Home.def{s, k}, new, fits, {==}))

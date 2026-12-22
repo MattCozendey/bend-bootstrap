@@ -2,7 +2,7 @@
 # ================================
 #
 # The object of some functions has for each of them its type and the bytes of its code,
-# with any numbers (all).
+# with any numbers (adds.all).
 
 import Base
 import ../../shared/leb.bend as Lb
@@ -91,16 +91,6 @@ def body.bck(+b: Em.Body, +t: Ob.Tables, +n: Nu.Nums, +tf: Ob.Tables, +r: Bs(), 
 
 # Objects
 # -------
-
-def Obj.n(o: Ob.Obj) -> Nat:
-  match o:
-    case Ob.Obj{n, _, _, _}:
-      n
-
-def Obj.size(o: Ob.Obj) -> Nat:
-  match o:
-    case Ob.Obj{_, m, _, _}:
-      m
 
 def Obj.bs(o: Ob.Obj) -> List<&2, Ob.Body>:
   match o:
@@ -241,20 +231,6 @@ def funs(ds: List<&2, Nt.Fun>, +o: Ob.Obj) -> {Ob.Obj.funs(ds, o) == adds(Funs.p
 
 def no.tabs() -> Nd.Owns(Obj.tabs(Ob.Obj.empty())):
   (Unit{}, (Unit{}, (Unit{}, Unit{})))
-
-# in the tables of an object each name is where Table.add put it
-def fine(+ds: List<&2, Nt.Fun>) -> Nd.Owns(Obj.tabs(Ob.Obj.of(ds))):
-  %Equal.sym(Ob.Obj, Ob.Obj.of(ds), adds(Funs.put(ds), Ob.Obj.empty()), funs(ds, Ob.Obj.empty())) : Nd.Owns(Obj.tabs(_))
-  fwd.own(Ob.Obj.empty(), adds(Funs.put(ds), Ob.Obj.empty()), adds.fwd(Funs.put(ds), Ob.Obj.empty(), no.tabs()))
-
-# the object of the functions ds has their codes, for any numbers n; it has the last one
-# first
-def all(+ds: List<&2, Nt.Fun>, +n: Nu.Nums) -> All(Obj.bs(Ob.Obj.of(ds)), K.rev(Em.Body, Funs.put(ds), Nil{}), n, Obj.tabs(Ob.Obj.of(ds))):
-  +o = Ob.Obj.empty()
-  +fs = Funs.put(ds)
-  +t = Obj.tabs(adds(fs, o))
-  %Equal.sym(Ob.Obj, Ob.Obj.of(ds), adds(fs, o), funs(ds, o)) : All(Obj.bs(_), K.rev(Em.Body, fs, Nil{}), n, Obj.tabs(_))
-  adds.all(fs, o, Nil{}, n, t, no.tabs(), fwd.own(o, adds(fs, o), adds.fwd(fs, o, no.tabs())), Nd.subs.refl(t), Unit{})
 
 # What a linker writes
 # --------------------

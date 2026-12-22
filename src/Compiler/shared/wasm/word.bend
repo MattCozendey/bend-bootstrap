@@ -58,20 +58,6 @@ def zero.cat(n: Nat, +m: Nat) -> {cat(n, m, Word.zero(n), Word.zero(m)) == Word.
     case 1n++p:
       con.eq(Nat.add(p, m), False{}, cat(p, m, Word.zero(p), Word.zero(m)), Word.zero(Nat.add(p, m)), zero.cat(p, m))
 
-def ones.cat(n: Nat, +m: Nat) -> {cat(n, m, ones(n), ones(m)) == ones(Nat.add(n, m)) : Word(Nat.add(n, m))}:
-  match n:
-    case 0n:
-      {==}
-    case 1n++p:
-      con.eq(Nat.add(p, m), True{}, cat(p, m, ones(p), ones(m)), ones(Nat.add(p, m)), ones.cat(p, m))
-
-def not.zero(n: Nat) -> {Word.not(n, Word.zero(n)) == ones(n) : Word(n)}:
-  match n:
-    case 0n:
-      {==}
-    case 1n++p:
-      con.eq(p, True{}, Word.not(p, Word.zero(p)), ones(p), not.zero(p))
-
 # And, or, xor
 # ------------
 
@@ -136,25 +122,12 @@ def zero.or(n: Nat, a: Word(n)) -> {Word.or(n, Word.zero(n), a) == a : Word(n)}:
     case 1n++p WCon{+x, +t}:
       con.eq(p, x, Word.or(p, Word.zero(p), t), t, zero.or(p, t))
 
-def zero.and(n: Nat, a: Word(n)) -> {Word.and(n, Word.zero(n), a) == Word.zero(n) : Word(n)}:
-  match n a:
-    case 0n WNil{}:
-      {==}
-    case 1n++p WCon{+x, +t}:
-      con.eq(p, False{}, Word.and(p, Word.zero(p), t), Word.zero(p), zero.and(p, t))
-
 # the mask of the low n bits, and of the others
 def mask.low(+n: Nat, +m: Nat, +a: Word(n), +b: Word(m)) ->
   {Word.and(Nat.add(n, m), cat(n, m, a, b), cat(n, m, ones(n), Word.zero(m))) == cat(n, m, a, Word.zero(m)) : Word(Nat.add(n, m))}:
   %and.ones(n, a) : {Word.and(Nat.add(n, m), cat(n, m, a, b), cat(n, m, ones(n), Word.zero(m))) == cat(n, m, _, Word.zero(m)) : Word(Nat.add(n, m))}
   %and.zero(m, b) : {Word.and(Nat.add(n, m), cat(n, m, a, b), cat(n, m, ones(n), Word.zero(m))) == cat(n, m, Word.and(n, a, ones(n)), _) : Word(Nat.add(n, m))}
   and.cat(n, m, a, ones(n), b, Word.zero(m))
-
-def mask.high(+n: Nat, +m: Nat, +a: Word(n), +b: Word(m)) ->
-  {Word.and(Nat.add(n, m), cat(n, m, a, b), cat(n, m, Word.zero(n), ones(m))) == cat(n, m, Word.zero(n), b) : Word(Nat.add(n, m))}:
-  %and.zero(n, a) : {Word.and(Nat.add(n, m), cat(n, m, a, b), cat(n, m, Word.zero(n), ones(m))) == cat(n, m, _, b) : Word(Nat.add(n, m))}
-  %and.ones(m, b) : {Word.and(Nat.add(n, m), cat(n, m, a, b), cat(n, m, Word.zero(n), ones(m))) == cat(n, m, Word.and(n, a, Word.zero(n)), _) : Word(Nat.add(n, m))}
-  and.cat(n, m, a, Word.zero(n), b, ones(m))
 
 # Sums and differences
 # --------------------
@@ -380,10 +353,3 @@ def zero.eq(n: Nat, w: Word(n), +h: {is_zero(n, w) == True{} : Bool}) -> {w == W
       {==}
     case 1n++p WCon{+b, +t}:
       con2.eq(p, b, False{}, t, Word.zero(p), K.not.t(b, K.and.l(Bool.not(b), is_zero(p, t), h)), zero.eq(p, t, K.and.r(Bool.not(b), is_zero(p, t), h)))
-
-def is_zero.zero(n: Nat) -> {is_zero(n, Word.zero(n)) == True{} : Bool}:
-  match n:
-    case 0n:
-      {==}
-    case 1n++p:
-      is_zero.zero(p)

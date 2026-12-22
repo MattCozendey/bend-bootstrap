@@ -222,9 +222,6 @@ def at.funcs(+ss: List<&2, Dc.Wasm.Section>, ts: List<&2, Sx.Wasm.Functype>) -> 
 def at.imports(+ss: List<&2, Dc.Wasm.Section>, ts: List<&2, Sx.Wasm.Functype>) -> Maybe<&2, Sx.Wasm.Module>:
   Maybe.bind(&2, List<&2, Unit>, Sx.Wasm.Module, Dc.Wasm.decode.part(~Unit, ~(f => b => Dc.Wasm.decode.import(b)), Dc.Wasm.sections.find(ss, 2n)), ims => at.funcs(ss, ts))
 
-def at.types(+ss: List<&2, Dc.Wasm.Section>) -> Maybe<&2, Sx.Wasm.Module>:
-  Maybe.bind(&2, List<&2, Sx.Wasm.Functype>, Sx.Wasm.Module, Dc.Wasm.decode.part(~Sx.Wasm.Functype, ~(f => b => Dc.Wasm.decode.rectype(b)), Dc.Wasm.sections.find(ss, 1n)), ts => at.imports(ss, ts))
-
 def ordered(c1: List<&2, Word(8n)>, c3: List<&2, Word(8n)>, c4: List<&2, Word(8n)>, c5: List<&2, Word(8n)>, c6: List<&2, Word(8n)>, c7: List<&2, Word(8n)>, c9: List<&2, Word(8n)>, c10: List<&2, Word(8n)>) -> List<&2, Dc.Wasm.Section>:
   Con{Sc.Sec.value(Sc.Sec{1, c1}), Con{Sc.Sec.value(Sc.Sec{3, c3}), Con{Sc.Sec.value(Sc.Sec{4, c4}), Con{Sc.Sec.value(Sc.Sec{5, c5}), Con{Sc.Sec.value(Sc.Sec{6, c6}), Con{Sc.Sec.value(Sc.Sec{7, c7}), Con{Sc.Sec.value(Sc.Sec{9, c9}), Con{Sc.Sec.value(Sc.Sec{10, c10}), Nil{}}}}}}}}}
 

@@ -5,6 +5,7 @@
 # follow it, and the numbers of a fixed size that the linker writes (Four, Ten).
 
 import Base
+import ../bytes.bend as By
 import ../../../Shared/shared.bend as Sd
 import ../../../Wasm/shared/decode.bend as Dc
 import ../leb.bend as Lb
@@ -20,10 +21,10 @@ def Put(b: U32, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
   Con{Sd.Byte.from_u32(b), r}
 
 def Uleb(x: U32, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
-  Lb.Leb.unsigned(~Word(8n), ~Put, x, r)
+  Lb.Leb.unsigned(~Word(8n), ~By.Put, x, r)
 
 def Sleb(hi: U32, lo: U32, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
-  Lb.Leb.signed(~Word(8n), ~Put, hi, lo, r)
+  Lb.Leb.signed(~Word(8n), ~By.Put, hi, lo, r)
 
 # the bits of a number: the 7 low ones, and the others
 def cut(a: Word(7n), c: Word(25n)) -> U32:
@@ -157,8 +158,8 @@ def lt128(+a: Word(7n), +c: Word(25n), +h: {U32.is_lt(cut(a, c), 128) == True{} 
 # one group of 7 bits: with z, the last one
 def step(-p: Nat, +k: Nat, +a: Word(7n), +b: Word(25n), +c: Word(1n+p), +r: List<&2, Word(8n)>, z: Bool, +e: {U32.is_lt(cut(a, b), 128) == z : Bool},
   hz: {b == Word.zero(25n) : Word(25n)} -> {c == Word.zero(1n+p) : Word(1n+p)},
-  ih: {Dc.Wasm.decode.uleb(1n+p, Lb.Leb.unsigned.go(~Word(8n), ~Put, k, U32.shrn(cut(a, b), 7n), r)) == Got(Word(1n+p), c, r) : Maybe<&2, Dc.Wasm.Decoded<Word(1n+p)>>}) ->
-  {Dc.Wasm.decode.uleb(8n+p, Lb.Leb.if(~Word(8n), ~Put, z, U32.and(cut(a, b), 127), r, s => Lb.Leb.unsigned.go(~Word(8n), ~Put, k, U32.shrn(cut(a, b), 7n), s))) ==
+  ih: {Dc.Wasm.decode.uleb(1n+p, Lb.Leb.unsigned.go(~Word(8n), ~By.Put, k, U32.shrn(cut(a, b), 7n), r)) == Got(Word(1n+p), c, r) : Maybe<&2, Dc.Wasm.Decoded<Word(1n+p)>>}) ->
+  {Dc.Wasm.decode.uleb(8n+p, Lb.Leb.if(~Word(8n), ~By.Put, z, U32.and(cut(a, b), 127), r, s => Lb.Leb.unsigned.go(~Word(8n), ~By.Put, k, U32.shrn(cut(a, b), 7n), s))) ==
     Got(Word(8n+p), W.cat(7n, 1n+p, a, c), r) : Maybe<&2, Dc.Wasm.Decoded<Word(8n+p)>>}:
   match z:
     case True{}:
@@ -168,10 +169,10 @@ def step(-p: Nat, +k: Nat, +a: Word(7n), +b: Word(25n), +c: Word(1n+p), +r: List
         {Dc.Wasm.decode.uleb(8n+p, Con{last(a), r}) == Got(Word(8n+p), W.cat(7n, 1n+p, a, _), r) : Maybe<&2, Dc.Wasm.Decoded<Word(8n+p)>>}
       read.last(p, a, r)
     case False{}:
-      %Equal.sym(List<&2, Word(8n)>, Put(U32.or(U32.and(cut(a, b), 127), 128), Lb.Leb.unsigned.go(~Word(8n), ~Put, k, U32.shrn(cut(a, b), 7n), r)), Con{more(a), Lb.Leb.unsigned.go(~Word(8n), ~Put, k, U32.shrn(cut(a, b), 7n), r)},
-        put.more(a, b, Lb.Leb.unsigned.go(~Word(8n), ~Put, k, U32.shrn(cut(a, b), 7n), r))) :
+      %Equal.sym(List<&2, Word(8n)>, Put(U32.or(U32.and(cut(a, b), 127), 128), Lb.Leb.unsigned.go(~Word(8n), ~By.Put, k, U32.shrn(cut(a, b), 7n), r)), Con{more(a), Lb.Leb.unsigned.go(~Word(8n), ~By.Put, k, U32.shrn(cut(a, b), 7n), r)},
+        put.more(a, b, Lb.Leb.unsigned.go(~Word(8n), ~By.Put, k, U32.shrn(cut(a, b), 7n), r))) :
         {Dc.Wasm.decode.uleb(8n+p, _) == Got(Word(8n+p), W.cat(7n, 1n+p, a, c), r) : Maybe<&2, Dc.Wasm.Decoded<Word(8n+p)>>}
-      read.more(p, a, c, Lb.Leb.unsigned.go(~Word(8n), ~Put, k, U32.shrn(cut(a, b), 7n), r), r, ih)
+      read.more(p, a, c, Lb.Leb.unsigned.go(~Word(8n), ~By.Put, k, U32.shrn(cut(a, b), 7n), r), r, ih)
 
 # The groups of a number of 32 bits, read as 32 bits and as 64
 # ------------------------------------------------------------
@@ -184,7 +185,7 @@ def pad.zero(+n: Nat, +m: Nat, +w: Word(n), h: {Sd.Word.pad(n, m, w) == Word.zer
   W.low.cat(n, m, Word.zero(n), Word.zero(m))
 
 def u32.g4(+w: Word(4n), +r: List<&2, Word(8n)>) ->
-  {Dc.Wasm.decode.uleb(4n, Lb.Leb.unsigned.go(~Word(8n), ~Put, 1n, U32{Sd.Word.pad(4n, 28n, w)}, r)) == Got(Word(4n), w, r) : Maybe<&2, Dc.Wasm.Decoded<Word(4n)>>}:
+  {Dc.Wasm.decode.uleb(4n, Lb.Leb.unsigned.go(~Word(8n), ~By.Put, 1n, U32{Sd.Word.pad(4n, 28n, w)}, r)) == Got(Word(4n), w, r) : Maybe<&2, Dc.Wasm.Decoded<Word(4n)>>}:
   match w:
     case WCon{+e0, WCon{+e1, WCon{+e2, WCon{+e3, WNil{}}}}}:
       %Equal.sym(List<&2, Word(8n)>, Put(U32.and(cut(WCon{e0, WCon{e1, WCon{e2, WCon{e3, WCon{False{}, WCon{False{}, WCon{False{}, WNil{}}}}}}}}, Word.zero(25n)), 127), r), Con{last(WCon{e0, WCon{e1, WCon{e2, WCon{e3, WCon{False{}, WCon{False{}, WCon{False{}, WNil{}}}}}}}}), r}, put.last(WCon{e0, WCon{e1, WCon{e2, WCon{e3, WCon{False{}, WCon{False{}, WCon{False{}, WNil{}}}}}}}}, Word.zero(25n), r)) :
@@ -192,35 +193,35 @@ def u32.g4(+w: Word(4n), +r: List<&2, Word(8n)>) ->
       {==}
 
 def u32.g3(+w: Word(11n), +r: List<&2, Word(8n)>) ->
-  {Dc.Wasm.decode.uleb(11n, Lb.Leb.unsigned.go(~Word(8n), ~Put, 2n, U32{Sd.Word.pad(11n, 21n, w)}, r)) == Got(Word(11n), w, r) : Maybe<&2, Dc.Wasm.Decoded<Word(11n)>>}:
+  {Dc.Wasm.decode.uleb(11n, Lb.Leb.unsigned.go(~Word(8n), ~By.Put, 2n, U32{Sd.Word.pad(11n, 21n, w)}, r)) == Got(Word(11n), w, r) : Maybe<&2, Dc.Wasm.Decoded<Word(11n)>>}:
   match w:
     case WCon{+a0, WCon{+a1, WCon{+a2, WCon{+a3, WCon{+a4, WCon{+a5, WCon{+a6, WCon{+a7, WCon{+a8, WCon{+a9, WCon{+a10, WNil{}}}}}}}}}}}}:
       step(3n, 1n, WCon{a0, WCon{a1, WCon{a2, WCon{a3, WCon{a4, WCon{a5, WCon{a6, WNil{}}}}}}}}, Sd.Word.pad(4n, 21n, WCon{a7, WCon{a8, WCon{a9, WCon{a10, WNil{}}}}}), WCon{a7, WCon{a8, WCon{a9, WCon{a10, WNil{}}}}}, r, U32.is_lt(cut(WCon{a0, WCon{a1, WCon{a2, WCon{a3, WCon{a4, WCon{a5, WCon{a6, WNil{}}}}}}}}, Sd.Word.pad(4n, 21n, WCon{a7, WCon{a8, WCon{a9, WCon{a10, WNil{}}}}})), 128), {==},
         u => pad.zero(4n, 21n, WCon{a7, WCon{a8, WCon{a9, WCon{a10, WNil{}}}}}, u), u32.g4(WCon{a7, WCon{a8, WCon{a9, WCon{a10, WNil{}}}}}, r))
 
 def u32.g2(+w: Word(18n), +r: List<&2, Word(8n)>) ->
-  {Dc.Wasm.decode.uleb(18n, Lb.Leb.unsigned.go(~Word(8n), ~Put, 3n, U32{Sd.Word.pad(18n, 14n, w)}, r)) == Got(Word(18n), w, r) : Maybe<&2, Dc.Wasm.Decoded<Word(18n)>>}:
+  {Dc.Wasm.decode.uleb(18n, Lb.Leb.unsigned.go(~Word(8n), ~By.Put, 3n, U32{Sd.Word.pad(18n, 14n, w)}, r)) == Got(Word(18n), w, r) : Maybe<&2, Dc.Wasm.Decoded<Word(18n)>>}:
   match w:
     case WCon{+a0, WCon{+a1, WCon{+a2, WCon{+a3, WCon{+a4, WCon{+a5, WCon{+a6, WCon{+a7, WCon{+a8, WCon{+a9, WCon{+a10, WCon{+a11, WCon{+a12, WCon{+a13, WCon{+a14, WCon{+a15, WCon{+a16, WCon{+a17, WNil{}}}}}}}}}}}}}}}}}}}:
       step(10n, 2n, WCon{a0, WCon{a1, WCon{a2, WCon{a3, WCon{a4, WCon{a5, WCon{a6, WNil{}}}}}}}}, Sd.Word.pad(11n, 14n, WCon{a7, WCon{a8, WCon{a9, WCon{a10, WCon{a11, WCon{a12, WCon{a13, WCon{a14, WCon{a15, WCon{a16, WCon{a17, WNil{}}}}}}}}}}}}), WCon{a7, WCon{a8, WCon{a9, WCon{a10, WCon{a11, WCon{a12, WCon{a13, WCon{a14, WCon{a15, WCon{a16, WCon{a17, WNil{}}}}}}}}}}}}, r, U32.is_lt(cut(WCon{a0, WCon{a1, WCon{a2, WCon{a3, WCon{a4, WCon{a5, WCon{a6, WNil{}}}}}}}}, Sd.Word.pad(11n, 14n, WCon{a7, WCon{a8, WCon{a9, WCon{a10, WCon{a11, WCon{a12, WCon{a13, WCon{a14, WCon{a15, WCon{a16, WCon{a17, WNil{}}}}}}}}}}}})), 128), {==},
         u => pad.zero(11n, 14n, WCon{a7, WCon{a8, WCon{a9, WCon{a10, WCon{a11, WCon{a12, WCon{a13, WCon{a14, WCon{a15, WCon{a16, WCon{a17, WNil{}}}}}}}}}}}}, u), u32.g3(WCon{a7, WCon{a8, WCon{a9, WCon{a10, WCon{a11, WCon{a12, WCon{a13, WCon{a14, WCon{a15, WCon{a16, WCon{a17, WNil{}}}}}}}}}}}}, r))
 
 def u32.g1(+w: Word(25n), +r: List<&2, Word(8n)>) ->
-  {Dc.Wasm.decode.uleb(25n, Lb.Leb.unsigned.go(~Word(8n), ~Put, 4n, U32{Sd.Word.pad(25n, 7n, w)}, r)) == Got(Word(25n), w, r) : Maybe<&2, Dc.Wasm.Decoded<Word(25n)>>}:
+  {Dc.Wasm.decode.uleb(25n, Lb.Leb.unsigned.go(~Word(8n), ~By.Put, 4n, U32{Sd.Word.pad(25n, 7n, w)}, r)) == Got(Word(25n), w, r) : Maybe<&2, Dc.Wasm.Decoded<Word(25n)>>}:
   match w:
     case WCon{+a0, WCon{+a1, WCon{+a2, WCon{+a3, WCon{+a4, WCon{+a5, WCon{+a6, WCon{+a7, WCon{+a8, WCon{+a9, WCon{+a10, WCon{+a11, WCon{+a12, WCon{+a13, WCon{+a14, WCon{+a15, WCon{+a16, WCon{+a17, WCon{+a18, WCon{+a19, WCon{+a20, WCon{+a21, WCon{+a22, WCon{+a23, WCon{+a24, WNil{}}}}}}}}}}}}}}}}}}}}}}}}}}:
       step(17n, 3n, WCon{a0, WCon{a1, WCon{a2, WCon{a3, WCon{a4, WCon{a5, WCon{a6, WNil{}}}}}}}}, Sd.Word.pad(18n, 7n, WCon{a7, WCon{a8, WCon{a9, WCon{a10, WCon{a11, WCon{a12, WCon{a13, WCon{a14, WCon{a15, WCon{a16, WCon{a17, WCon{a18, WCon{a19, WCon{a20, WCon{a21, WCon{a22, WCon{a23, WCon{a24, WNil{}}}}}}}}}}}}}}}}}}}), WCon{a7, WCon{a8, WCon{a9, WCon{a10, WCon{a11, WCon{a12, WCon{a13, WCon{a14, WCon{a15, WCon{a16, WCon{a17, WCon{a18, WCon{a19, WCon{a20, WCon{a21, WCon{a22, WCon{a23, WCon{a24, WNil{}}}}}}}}}}}}}}}}}}}, r, U32.is_lt(cut(WCon{a0, WCon{a1, WCon{a2, WCon{a3, WCon{a4, WCon{a5, WCon{a6, WNil{}}}}}}}}, Sd.Word.pad(18n, 7n, WCon{a7, WCon{a8, WCon{a9, WCon{a10, WCon{a11, WCon{a12, WCon{a13, WCon{a14, WCon{a15, WCon{a16, WCon{a17, WCon{a18, WCon{a19, WCon{a20, WCon{a21, WCon{a22, WCon{a23, WCon{a24, WNil{}}}}}}}}}}}}}}}}}}})), 128), {==},
         u => pad.zero(18n, 7n, WCon{a7, WCon{a8, WCon{a9, WCon{a10, WCon{a11, WCon{a12, WCon{a13, WCon{a14, WCon{a15, WCon{a16, WCon{a17, WCon{a18, WCon{a19, WCon{a20, WCon{a21, WCon{a22, WCon{a23, WCon{a24, WNil{}}}}}}}}}}}}}}}}}}}, u), u32.g2(WCon{a7, WCon{a8, WCon{a9, WCon{a10, WCon{a11, WCon{a12, WCon{a13, WCon{a14, WCon{a15, WCon{a16, WCon{a17, WCon{a18, WCon{a19, WCon{a20, WCon{a21, WCon{a22, WCon{a23, WCon{a24, WNil{}}}}}}}}}}}}}}}}}}}, r))
 
 def u32.g0(+w: Word(32n), +r: List<&2, Word(8n)>) ->
-  {Dc.Wasm.decode.uleb(32n, Lb.Leb.unsigned.go(~Word(8n), ~Put, 5n, U32{w}, r)) == Got(Word(32n), w, r) : Maybe<&2, Dc.Wasm.Decoded<Word(32n)>>}:
+  {Dc.Wasm.decode.uleb(32n, Lb.Leb.unsigned.go(~Word(8n), ~By.Put, 5n, U32{w}, r)) == Got(Word(32n), w, r) : Maybe<&2, Dc.Wasm.Decoded<Word(32n)>>}:
   match w:
     case WCon{+a0, WCon{+a1, WCon{+a2, WCon{+a3, WCon{+a4, WCon{+a5, WCon{+a6, WCon{+a7, WCon{+a8, WCon{+a9, WCon{+a10, WCon{+a11, WCon{+a12, WCon{+a13, WCon{+a14, WCon{+a15, WCon{+a16, WCon{+a17, WCon{+a18, WCon{+a19, WCon{+a20, WCon{+a21, WCon{+a22, WCon{+a23, WCon{+a24, WCon{+a25, WCon{+a26, WCon{+a27, WCon{+a28, WCon{+a29, WCon{+a30, WCon{+a31, WNil{}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}:
       step(24n, 4n, WCon{a0, WCon{a1, WCon{a2, WCon{a3, WCon{a4, WCon{a5, WCon{a6, WNil{}}}}}}}}, Sd.Word.pad(25n, 0n, WCon{a7, WCon{a8, WCon{a9, WCon{a10, WCon{a11, WCon{a12, WCon{a13, WCon{a14, WCon{a15, WCon{a16, WCon{a17, WCon{a18, WCon{a19, WCon{a20, WCon{a21, WCon{a22, WCon{a23, WCon{a24, WCon{a25, WCon{a26, WCon{a27, WCon{a28, WCon{a29, WCon{a30, WCon{a31, WNil{}}}}}}}}}}}}}}}}}}}}}}}}}}), WCon{a7, WCon{a8, WCon{a9, WCon{a10, WCon{a11, WCon{a12, WCon{a13, WCon{a14, WCon{a15, WCon{a16, WCon{a17, WCon{a18, WCon{a19, WCon{a20, WCon{a21, WCon{a22, WCon{a23, WCon{a24, WCon{a25, WCon{a26, WCon{a27, WCon{a28, WCon{a29, WCon{a30, WCon{a31, WNil{}}}}}}}}}}}}}}}}}}}}}}}}}}, r, U32.is_lt(cut(WCon{a0, WCon{a1, WCon{a2, WCon{a3, WCon{a4, WCon{a5, WCon{a6, WNil{}}}}}}}}, Sd.Word.pad(25n, 0n, WCon{a7, WCon{a8, WCon{a9, WCon{a10, WCon{a11, WCon{a12, WCon{a13, WCon{a14, WCon{a15, WCon{a16, WCon{a17, WCon{a18, WCon{a19, WCon{a20, WCon{a21, WCon{a22, WCon{a23, WCon{a24, WCon{a25, WCon{a26, WCon{a27, WCon{a28, WCon{a29, WCon{a30, WCon{a31, WNil{}}}}}}}}}}}}}}}}}}}}}}}}}})), 128), {==},
         u => pad.zero(25n, 0n, WCon{a7, WCon{a8, WCon{a9, WCon{a10, WCon{a11, WCon{a12, WCon{a13, WCon{a14, WCon{a15, WCon{a16, WCon{a17, WCon{a18, WCon{a19, WCon{a20, WCon{a21, WCon{a22, WCon{a23, WCon{a24, WCon{a25, WCon{a26, WCon{a27, WCon{a28, WCon{a29, WCon{a30, WCon{a31, WNil{}}}}}}}}}}}}}}}}}}}}}}}}}}, u), u32.g1(WCon{a7, WCon{a8, WCon{a9, WCon{a10, WCon{a11, WCon{a12, WCon{a13, WCon{a14, WCon{a15, WCon{a16, WCon{a17, WCon{a18, WCon{a19, WCon{a20, WCon{a21, WCon{a22, WCon{a23, WCon{a24, WCon{a25, WCon{a26, WCon{a27, WCon{a28, WCon{a29, WCon{a30, WCon{a31, WNil{}}}}}}}}}}}}}}}}}}}}}}}}}}, r))
 
 def u64.g4(+w: Word(4n), +r: List<&2, Word(8n)>) ->
-  {Dc.Wasm.decode.uleb(36n, Lb.Leb.unsigned.go(~Word(8n), ~Put, 1n, U32{Sd.Word.pad(4n, 28n, w)}, r)) == Got(Word(36n), Sd.Word.pad(4n, 32n, w), r) : Maybe<&2, Dc.Wasm.Decoded<Word(36n)>>}:
+  {Dc.Wasm.decode.uleb(36n, Lb.Leb.unsigned.go(~Word(8n), ~By.Put, 1n, U32{Sd.Word.pad(4n, 28n, w)}, r)) == Got(Word(36n), Sd.Word.pad(4n, 32n, w), r) : Maybe<&2, Dc.Wasm.Decoded<Word(36n)>>}:
   match w:
     case WCon{+e0, WCon{+e1, WCon{+e2, WCon{+e3, WNil{}}}}}:
       %Equal.sym(List<&2, Word(8n)>, Put(U32.and(cut(WCon{e0, WCon{e1, WCon{e2, WCon{e3, WCon{False{}, WCon{False{}, WCon{False{}, WNil{}}}}}}}}, Word.zero(25n)), 127), r), Con{last(WCon{e0, WCon{e1, WCon{e2, WCon{e3, WCon{False{}, WCon{False{}, WCon{False{}, WNil{}}}}}}}}), r}, put.last(WCon{e0, WCon{e1, WCon{e2, WCon{e3, WCon{False{}, WCon{False{}, WCon{False{}, WNil{}}}}}}}}, Word.zero(25n), r)) :
@@ -228,28 +229,28 @@ def u64.g4(+w: Word(4n), +r: List<&2, Word(8n)>) ->
       read.last(28n, WCon{e0, WCon{e1, WCon{e2, WCon{e3, WCon{False{}, WCon{False{}, WCon{False{}, WNil{}}}}}}}}, r)
 
 def u64.g3(+w: Word(11n), +r: List<&2, Word(8n)>) ->
-  {Dc.Wasm.decode.uleb(43n, Lb.Leb.unsigned.go(~Word(8n), ~Put, 2n, U32{Sd.Word.pad(11n, 21n, w)}, r)) == Got(Word(43n), Sd.Word.pad(11n, 32n, w), r) : Maybe<&2, Dc.Wasm.Decoded<Word(43n)>>}:
+  {Dc.Wasm.decode.uleb(43n, Lb.Leb.unsigned.go(~Word(8n), ~By.Put, 2n, U32{Sd.Word.pad(11n, 21n, w)}, r)) == Got(Word(43n), Sd.Word.pad(11n, 32n, w), r) : Maybe<&2, Dc.Wasm.Decoded<Word(43n)>>}:
   match w:
     case WCon{+a0, WCon{+a1, WCon{+a2, WCon{+a3, WCon{+a4, WCon{+a5, WCon{+a6, WCon{+a7, WCon{+a8, WCon{+a9, WCon{+a10, WNil{}}}}}}}}}}}}:
       step(35n, 1n, WCon{a0, WCon{a1, WCon{a2, WCon{a3, WCon{a4, WCon{a5, WCon{a6, WNil{}}}}}}}}, Sd.Word.pad(4n, 21n, WCon{a7, WCon{a8, WCon{a9, WCon{a10, WNil{}}}}}), Sd.Word.pad(4n, 32n, WCon{a7, WCon{a8, WCon{a9, WCon{a10, WNil{}}}}}), r, U32.is_lt(cut(WCon{a0, WCon{a1, WCon{a2, WCon{a3, WCon{a4, WCon{a5, WCon{a6, WNil{}}}}}}}}, Sd.Word.pad(4n, 21n, WCon{a7, WCon{a8, WCon{a9, WCon{a10, WNil{}}}}})), 128), {==},
         u => Equal.cong(Word(4n), Word(36n), y => Sd.Word.pad(4n, 32n, y), WCon{a7, WCon{a8, WCon{a9, WCon{a10, WNil{}}}}}, Word.zero(4n), pad.zero(4n, 21n, WCon{a7, WCon{a8, WCon{a9, WCon{a10, WNil{}}}}}, u)), u64.g4(WCon{a7, WCon{a8, WCon{a9, WCon{a10, WNil{}}}}}, r))
 
 def u64.g2(+w: Word(18n), +r: List<&2, Word(8n)>) ->
-  {Dc.Wasm.decode.uleb(50n, Lb.Leb.unsigned.go(~Word(8n), ~Put, 3n, U32{Sd.Word.pad(18n, 14n, w)}, r)) == Got(Word(50n), Sd.Word.pad(18n, 32n, w), r) : Maybe<&2, Dc.Wasm.Decoded<Word(50n)>>}:
+  {Dc.Wasm.decode.uleb(50n, Lb.Leb.unsigned.go(~Word(8n), ~By.Put, 3n, U32{Sd.Word.pad(18n, 14n, w)}, r)) == Got(Word(50n), Sd.Word.pad(18n, 32n, w), r) : Maybe<&2, Dc.Wasm.Decoded<Word(50n)>>}:
   match w:
     case WCon{+a0, WCon{+a1, WCon{+a2, WCon{+a3, WCon{+a4, WCon{+a5, WCon{+a6, WCon{+a7, WCon{+a8, WCon{+a9, WCon{+a10, WCon{+a11, WCon{+a12, WCon{+a13, WCon{+a14, WCon{+a15, WCon{+a16, WCon{+a17, WNil{}}}}}}}}}}}}}}}}}}}:
       step(42n, 2n, WCon{a0, WCon{a1, WCon{a2, WCon{a3, WCon{a4, WCon{a5, WCon{a6, WNil{}}}}}}}}, Sd.Word.pad(11n, 14n, WCon{a7, WCon{a8, WCon{a9, WCon{a10, WCon{a11, WCon{a12, WCon{a13, WCon{a14, WCon{a15, WCon{a16, WCon{a17, WNil{}}}}}}}}}}}}), Sd.Word.pad(11n, 32n, WCon{a7, WCon{a8, WCon{a9, WCon{a10, WCon{a11, WCon{a12, WCon{a13, WCon{a14, WCon{a15, WCon{a16, WCon{a17, WNil{}}}}}}}}}}}}), r, U32.is_lt(cut(WCon{a0, WCon{a1, WCon{a2, WCon{a3, WCon{a4, WCon{a5, WCon{a6, WNil{}}}}}}}}, Sd.Word.pad(11n, 14n, WCon{a7, WCon{a8, WCon{a9, WCon{a10, WCon{a11, WCon{a12, WCon{a13, WCon{a14, WCon{a15, WCon{a16, WCon{a17, WNil{}}}}}}}}}}}})), 128), {==},
         u => Equal.cong(Word(11n), Word(43n), y => Sd.Word.pad(11n, 32n, y), WCon{a7, WCon{a8, WCon{a9, WCon{a10, WCon{a11, WCon{a12, WCon{a13, WCon{a14, WCon{a15, WCon{a16, WCon{a17, WNil{}}}}}}}}}}}}, Word.zero(11n), pad.zero(11n, 14n, WCon{a7, WCon{a8, WCon{a9, WCon{a10, WCon{a11, WCon{a12, WCon{a13, WCon{a14, WCon{a15, WCon{a16, WCon{a17, WNil{}}}}}}}}}}}}, u)), u64.g3(WCon{a7, WCon{a8, WCon{a9, WCon{a10, WCon{a11, WCon{a12, WCon{a13, WCon{a14, WCon{a15, WCon{a16, WCon{a17, WNil{}}}}}}}}}}}}, r))
 
 def u64.g1(+w: Word(25n), +r: List<&2, Word(8n)>) ->
-  {Dc.Wasm.decode.uleb(57n, Lb.Leb.unsigned.go(~Word(8n), ~Put, 4n, U32{Sd.Word.pad(25n, 7n, w)}, r)) == Got(Word(57n), Sd.Word.pad(25n, 32n, w), r) : Maybe<&2, Dc.Wasm.Decoded<Word(57n)>>}:
+  {Dc.Wasm.decode.uleb(57n, Lb.Leb.unsigned.go(~Word(8n), ~By.Put, 4n, U32{Sd.Word.pad(25n, 7n, w)}, r)) == Got(Word(57n), Sd.Word.pad(25n, 32n, w), r) : Maybe<&2, Dc.Wasm.Decoded<Word(57n)>>}:
   match w:
     case WCon{+a0, WCon{+a1, WCon{+a2, WCon{+a3, WCon{+a4, WCon{+a5, WCon{+a6, WCon{+a7, WCon{+a8, WCon{+a9, WCon{+a10, WCon{+a11, WCon{+a12, WCon{+a13, WCon{+a14, WCon{+a15, WCon{+a16, WCon{+a17, WCon{+a18, WCon{+a19, WCon{+a20, WCon{+a21, WCon{+a22, WCon{+a23, WCon{+a24, WNil{}}}}}}}}}}}}}}}}}}}}}}}}}}:
       step(49n, 3n, WCon{a0, WCon{a1, WCon{a2, WCon{a3, WCon{a4, WCon{a5, WCon{a6, WNil{}}}}}}}}, Sd.Word.pad(18n, 7n, WCon{a7, WCon{a8, WCon{a9, WCon{a10, WCon{a11, WCon{a12, WCon{a13, WCon{a14, WCon{a15, WCon{a16, WCon{a17, WCon{a18, WCon{a19, WCon{a20, WCon{a21, WCon{a22, WCon{a23, WCon{a24, WNil{}}}}}}}}}}}}}}}}}}}), Sd.Word.pad(18n, 32n, WCon{a7, WCon{a8, WCon{a9, WCon{a10, WCon{a11, WCon{a12, WCon{a13, WCon{a14, WCon{a15, WCon{a16, WCon{a17, WCon{a18, WCon{a19, WCon{a20, WCon{a21, WCon{a22, WCon{a23, WCon{a24, WNil{}}}}}}}}}}}}}}}}}}}), r, U32.is_lt(cut(WCon{a0, WCon{a1, WCon{a2, WCon{a3, WCon{a4, WCon{a5, WCon{a6, WNil{}}}}}}}}, Sd.Word.pad(18n, 7n, WCon{a7, WCon{a8, WCon{a9, WCon{a10, WCon{a11, WCon{a12, WCon{a13, WCon{a14, WCon{a15, WCon{a16, WCon{a17, WCon{a18, WCon{a19, WCon{a20, WCon{a21, WCon{a22, WCon{a23, WCon{a24, WNil{}}}}}}}}}}}}}}}}}}})), 128), {==},
         u => Equal.cong(Word(18n), Word(50n), y => Sd.Word.pad(18n, 32n, y), WCon{a7, WCon{a8, WCon{a9, WCon{a10, WCon{a11, WCon{a12, WCon{a13, WCon{a14, WCon{a15, WCon{a16, WCon{a17, WCon{a18, WCon{a19, WCon{a20, WCon{a21, WCon{a22, WCon{a23, WCon{a24, WNil{}}}}}}}}}}}}}}}}}}}, Word.zero(18n), pad.zero(18n, 7n, WCon{a7, WCon{a8, WCon{a9, WCon{a10, WCon{a11, WCon{a12, WCon{a13, WCon{a14, WCon{a15, WCon{a16, WCon{a17, WCon{a18, WCon{a19, WCon{a20, WCon{a21, WCon{a22, WCon{a23, WCon{a24, WNil{}}}}}}}}}}}}}}}}}}}, u)), u64.g2(WCon{a7, WCon{a8, WCon{a9, WCon{a10, WCon{a11, WCon{a12, WCon{a13, WCon{a14, WCon{a15, WCon{a16, WCon{a17, WCon{a18, WCon{a19, WCon{a20, WCon{a21, WCon{a22, WCon{a23, WCon{a24, WNil{}}}}}}}}}}}}}}}}}}}, r))
 
 def u64.g0(+w: Word(32n), +r: List<&2, Word(8n)>) ->
-  {Dc.Wasm.decode.uleb(64n, Lb.Leb.unsigned.go(~Word(8n), ~Put, 5n, U32{w}, r)) == Got(Word(64n), Sd.Word.pad(32n, 32n, w), r) : Maybe<&2, Dc.Wasm.Decoded<Word(64n)>>}:
+  {Dc.Wasm.decode.uleb(64n, Lb.Leb.unsigned.go(~Word(8n), ~By.Put, 5n, U32{w}, r)) == Got(Word(64n), Sd.Word.pad(32n, 32n, w), r) : Maybe<&2, Dc.Wasm.Decoded<Word(64n)>>}:
   match w:
     case WCon{+a0, WCon{+a1, WCon{+a2, WCon{+a3, WCon{+a4, WCon{+a5, WCon{+a6, WCon{+a7, WCon{+a8, WCon{+a9, WCon{+a10, WCon{+a11, WCon{+a12, WCon{+a13, WCon{+a14, WCon{+a15, WCon{+a16, WCon{+a17, WCon{+a18, WCon{+a19, WCon{+a20, WCon{+a21, WCon{+a22, WCon{+a23, WCon{+a24, WCon{+a25, WCon{+a26, WCon{+a27, WCon{+a28, WCon{+a29, WCon{+a30, WCon{+a31, WNil{}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}:
       step(56n, 4n, WCon{a0, WCon{a1, WCon{a2, WCon{a3, WCon{a4, WCon{a5, WCon{a6, WNil{}}}}}}}}, Sd.Word.pad(25n, 0n, WCon{a7, WCon{a8, WCon{a9, WCon{a10, WCon{a11, WCon{a12, WCon{a13, WCon{a14, WCon{a15, WCon{a16, WCon{a17, WCon{a18, WCon{a19, WCon{a20, WCon{a21, WCon{a22, WCon{a23, WCon{a24, WCon{a25, WCon{a26, WCon{a27, WCon{a28, WCon{a29, WCon{a30, WCon{a31, WNil{}}}}}}}}}}}}}}}}}}}}}}}}}}), Sd.Word.pad(25n, 32n, WCon{a7, WCon{a8, WCon{a9, WCon{a10, WCon{a11, WCon{a12, WCon{a13, WCon{a14, WCon{a15, WCon{a16, WCon{a17, WCon{a18, WCon{a19, WCon{a20, WCon{a21, WCon{a22, WCon{a23, WCon{a24, WCon{a25, WCon{a26, WCon{a27, WCon{a28, WCon{a29, WCon{a30, WCon{a31, WNil{}}}}}}}}}}}}}}}}}}}}}}}}}}), r, U32.is_lt(cut(WCon{a0, WCon{a1, WCon{a2, WCon{a3, WCon{a4, WCon{a5, WCon{a6, WNil{}}}}}}}}, Sd.Word.pad(25n, 0n, WCon{a7, WCon{a8, WCon{a9, WCon{a10, WCon{a11, WCon{a12, WCon{a13, WCon{a14, WCon{a15, WCon{a16, WCon{a17, WCon{a18, WCon{a19, WCon{a20, WCon{a21, WCon{a22, WCon{a23, WCon{a24, WCon{a25, WCon{a26, WCon{a27, WCon{a28, WCon{a29, WCon{a30, WCon{a31, WNil{}}}}}}}}}}}}}}}}}}}}}}}}}})), 128), {==},

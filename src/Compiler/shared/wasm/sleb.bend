@@ -6,6 +6,7 @@
 # and Four, a small number in 4 bytes.
 
 import Base
+import ../bytes.bend as By
 import ../../../Shared/shared.bend as Sd
 import ../../../Wasm/shared/decode.bend as Dc
 import ../leb.bend as Lb
@@ -87,9 +88,9 @@ def tail(-p: Nat, w: Word(1n+p)) -> Word(p):
 def step(+p: Nat, +k: Nat, +a: Word(6n), +q: Bool, +b: Word(25n), +h: Word(32n), +c: Word(1n+p), +r: List<&2, Word(8n)>, z: Bool,
   +e: {is_last(U32{h}, L.cut(six(a, q), b)) == z : Bool},
   hz: {b == Word.zero(25n) : Word(25n)} -> {h == Word.zero(32n) : Word(32n)} -> {c == Word.zero(1n+p) : Word(1n+p)},
-  ih: {Dc.Wasm.decode.sleb(1n+p, Lb.Leb.signed.go(~Word(8n), ~L.Put, k, U32.shrn(U32{h}, 7n), U32{W.cat(25n, 7n, b, Sd.Word.low(7n, 25n, h))}, r)) == L.Got(Word(1n+p), c, r) : Maybe<&2, Dc.Wasm.Decoded<Word(1n+p)>>}) ->
-  {Dc.Wasm.decode.sleb(8n+p, Lb.Leb.if(~Word(8n), ~L.Put, z, U32.and(L.cut(six(a, q), b), 127), r,
-    s => Lb.Leb.signed.go(~Word(8n), ~L.Put, k, U32.shrn(U32{h}, 7n), Lb.Leb.next(U32{h}, L.cut(six(a, q), b)), s))) ==
+  ih: {Dc.Wasm.decode.sleb(1n+p, Lb.Leb.signed.go(~Word(8n), ~By.Put, k, U32.shrn(U32{h}, 7n), U32{W.cat(25n, 7n, b, Sd.Word.low(7n, 25n, h))}, r)) == L.Got(Word(1n+p), c, r) : Maybe<&2, Dc.Wasm.Decoded<Word(1n+p)>>}) ->
+  {Dc.Wasm.decode.sleb(8n+p, Lb.Leb.if(~Word(8n), ~By.Put, z, U32.and(L.cut(six(a, q), b), 127), r,
+    s => Lb.Leb.signed.go(~Word(8n), ~By.Put, k, U32.shrn(U32{h}, 7n), Lb.Leb.next(U32{h}, L.cut(six(a, q), b)), s))) ==
     L.Got(Word(8n+p), W.cat(7n, 1n+p, six(a, q), c), r) : Maybe<&2, Dc.Wasm.Decoded<Word(8n+p)>>}:
   match z:
     case True{}:
@@ -105,13 +106,13 @@ def step(+p: Nat, +k: Nat, +a: Word(6n), +q: Bool, +b: Word(25n), +h: Word(32n),
       read.last(p, a, r)
     case False{}:
       %Equal.sym(U32, Lb.Leb.next(U32{h}, L.cut(six(a, q), b)), U32{W.cat(25n, 7n, b, Sd.Word.low(7n, 25n, h))}, next(six(a, q), b, h)) :
-        {Dc.Wasm.decode.sleb(8n+p, L.Put(U32.or(U32.and(L.cut(six(a, q), b), 127), 128), Lb.Leb.signed.go(~Word(8n), ~L.Put, k, U32.shrn(U32{h}, 7n), _, r))) ==
+        {Dc.Wasm.decode.sleb(8n+p, L.Put(U32.or(U32.and(L.cut(six(a, q), b), 127), 128), Lb.Leb.signed.go(~Word(8n), ~By.Put, k, U32.shrn(U32{h}, 7n), _, r))) ==
           L.Got(Word(8n+p), W.cat(7n, 1n+p, six(a, q), c), r) : Maybe<&2, Dc.Wasm.Decoded<Word(8n+p)>>}
-      %Equal.sym(List<&2, Word(8n)>, L.Put(U32.or(U32.and(L.cut(six(a, q), b), 127), 128), Lb.Leb.signed.go(~Word(8n), ~L.Put, k, U32.shrn(U32{h}, 7n), U32{W.cat(25n, 7n, b, Sd.Word.low(7n, 25n, h))}, r)),
-        Con{L.more(six(a, q)), Lb.Leb.signed.go(~Word(8n), ~L.Put, k, U32.shrn(U32{h}, 7n), U32{W.cat(25n, 7n, b, Sd.Word.low(7n, 25n, h))}, r)},
-        L.put.more(six(a, q), b, Lb.Leb.signed.go(~Word(8n), ~L.Put, k, U32.shrn(U32{h}, 7n), U32{W.cat(25n, 7n, b, Sd.Word.low(7n, 25n, h))}, r))) :
+      %Equal.sym(List<&2, Word(8n)>, L.Put(U32.or(U32.and(L.cut(six(a, q), b), 127), 128), Lb.Leb.signed.go(~Word(8n), ~By.Put, k, U32.shrn(U32{h}, 7n), U32{W.cat(25n, 7n, b, Sd.Word.low(7n, 25n, h))}, r)),
+        Con{L.more(six(a, q)), Lb.Leb.signed.go(~Word(8n), ~By.Put, k, U32.shrn(U32{h}, 7n), U32{W.cat(25n, 7n, b, Sd.Word.low(7n, 25n, h))}, r)},
+        L.put.more(six(a, q), b, Lb.Leb.signed.go(~Word(8n), ~By.Put, k, U32.shrn(U32{h}, 7n), U32{W.cat(25n, 7n, b, Sd.Word.low(7n, 25n, h))}, r))) :
         {Dc.Wasm.decode.sleb(8n+p, _) == L.Got(Word(8n+p), W.cat(7n, 1n+p, six(a, q), c), r) : Maybe<&2, Dc.Wasm.Decoded<Word(8n+p)>>}
-      read.more(p, six(a, q), c, Lb.Leb.signed.go(~Word(8n), ~L.Put, k, U32.shrn(U32{h}, 7n), U32{W.cat(25n, 7n, b, Sd.Word.low(7n, 25n, h))}, r), r, ih)
+      read.more(p, six(a, q), c, Lb.Leb.signed.go(~Word(8n), ~By.Put, k, U32.shrn(U32{h}, 7n), U32{W.cat(25n, 7n, b, Sd.Word.low(7n, 25n, h))}, r), r, ih)
 
 # The groups of a number that is not negative
 # -------------------------------------------
@@ -122,7 +123,7 @@ def fill(n: Nat, m: Nat, w: Word(n)) -> Word(Nat.add(n, m)):
 
 def go(k: Nat, w: Word(64n), r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
   +v = w
-  Lb.Leb.signed.go(~Word(8n), ~L.Put, k, H.hi(v), H.lo(v), r)
+  Lb.Leb.signed.go(~Word(8n), ~By.Put, k, H.hi(v), H.lo(v), r)
 
 def sign.end(+r: List<&2, Word(8n)>) -> {Dc.Wasm.decode.sleb(1n, go(1n, Word.zero(64n), r)) == L.Got(Word(1n), neg0(), r) : Maybe<&2, Dc.Wasm.Decoded<Word(1n)>>}:
   {==}

@@ -18,6 +18,7 @@ import ../../../Compiler/Link/proofs/num_reg.bend as G
 import ../../../Compiler/Build/impl.bend as Bd
 import ../../../Compiler/shared/wasm/kit.bend as K
 import ../impl.bend as En
+import ./sets.bend as St
 import ./moves.bend as Mv
 import ./ops.bend as Op
 import ./turns.bend as Tn
@@ -110,6 +111,18 @@ def moved.quiet(-b: En.Last, +a: En.Last, +k: Name(), h: Moved(b, a), g: {En.Pic
   (+js, r) = h
   (+ks, e) = r
   quiet.changed(js, a, k, quiet.changed(ks, En.Last.changed(js, a), k, (%e : {En.Picked.has(En.Last.changes(_), k) == False{} : Bool}; g)))
+
+# the marks are a set that adds has made
+def changed.good(+js: List<&2, Name()>, la: En.Last, g: St.Good(En.Last.changes(la))) -> St.Good(En.Last.changes(En.Last.changed(js, la))):
+  match la:
+    case En.Last{_, _, _, _, _, +ch}:
+      St.adds.good(js, ch, g)
+
+def moved.good(-b: En.Last, +a: En.Last, h: Moved(b, a), g: St.Good(En.Last.changes(a))) -> St.Good(En.Last.changes(b)):
+  (+js, r) = h
+  (+ks, e) = r
+  %Equal.sym(En.Last, b, En.Last.changed(ks, En.Last.changed(js, a)), e) : St.Good(En.Last.changes(_))
+  changed.good(ks, En.Last.changed(js, a), changed.good(js, a, g))
 
 # One home
 # --------
@@ -230,13 +243,14 @@ def kept(ts: Tn.Turns(), +n: Op.Seed, +h: Op.Ops(), +m: Mv.Move, +a: Alike(En.En
       (k2, q2) = q1
       (k3, q3) = q2
       (k4, q4) = q3
-      (k5, k6) = q4
+      (kg, q5) = q4
+      (k5, k6) = q5
       +ts0 = {Con{t, rest} : Tn.Turns()}
       +la = En.Engine.last(Old(n, h))
       +lb = En.Engine.last(New(n, h, m))
       (Equal.trans(Lk.Linked, En.Last.linked(lb), En.Last.linked(la), Tn.Turns.linked(ts0), el, k1), (k2,
         ((%Equal.sym(List<&2, Nt.Home>, En.Last.odd(lb), En.Last.odd(la), eo) : Tn.Odd(Tn.Turns.homes(ts0), _); k3), (Equal.trans(List<&2, Nt.Home>, En.Last.start(lb), En.Last.start(la), Ob.Obj.homes(Tn.Turn.runtime(t), Nil{}), es, k4),
-          ((%Equal.sym(Lk.Homes<Bd.Seen>, En.Last.homes(lb), En.Last.homes(la), eh) : La.Table(_, Tn.Turns.homes(ts0)); k5), stay(Tn.Turns.homes(ts0), n, h, m, a, k6))))))
+          (moved.good(lb, la, last.moved(n, h, m), kg), ((%Equal.sym(Lk.Homes<Bd.Seen>, En.Last.homes(lb), En.Last.homes(la), eh) : La.Table(_, Tn.Turns.homes(ts0)); k5), stay(Tn.Turns.homes(ts0), n, h, m, a, k6)))))))
 
 def La.a_move_keeps_the_turns(n, h, m, ts, k):
   kept(ts, n, h, m, moved.alike(En.Engine.last(New(n, h, m)), En.Engine.last(Old(n, h)), last.moved(n, h, m)), k)
