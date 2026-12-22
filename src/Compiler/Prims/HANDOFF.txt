@@ -32,12 +32,11 @@ PROOFS (in the order in which they build on each other)
 - same: bodies that compare equal are equal. fit: what Def.fit says. ids: Prim.id says which primitive it is; depth.
 - sound: at.ok: Holds and Is(t, k, p) give Good<ds, p, k>.
 - laws: the 42 laws.
-- takes: at.fun: a recognized def is a function: its body takes arguments (all but U32.lit0).
-- depth, change: at_same.
+- depth, change: at_same. laws.bend imports change.bend, so that its fill is in reach.
 
 A NEW PRIMITIVE
 1. impl.bend: a constructor of Prim, its number in Prim.id, its Row in Prim.row, its name in one of Names.*.
-2. proofs/ids.bend: all, id.nth, depth; proofs/depth.bend: us.depth, depth.top; proofs/takes.bend: tm.takes. These are
+2. proofs/ids.bend: all, id.nth, depth; proofs/depth.bend: us.depth, depth.top. These are
    lists of all primitives with {==} for each.
 3. a law in spec.bend, its lemma (see proofs/nat.bend for the shape) and its line in proofs/laws.bend.
 

@@ -19,6 +19,8 @@ import ./word.bend as Wd
 import ./u32.bend as U
 import ./byte.bend as By
 import ./sound.bend as So
+# the fill of the law at_same
+import ./change.bend as Ch
 
 # From the def to its calls
 # -------------------------
