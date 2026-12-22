@@ -170,7 +170,7 @@ def Env.has(e: Dr.Env, -E: List<&2, Dr.Sym>) -> Data:
 # Reading
 # -------
 
-def pick.is(-A: Data, z: Bool, -x: A, -y: A, -v: A, a: @e: {z == True{} : Bool} -> {x == v : A}, b: @e: {z == False{} : Bool} -> {y == v : A}) -> {Dr.Bit.pick(~A, z, u => x, u => y) == v : A}:
+def pick.is(~A: Data, z: Bool, -x: A, -y: A, -v: A, a: @e: {z == True{} : Bool} -> {x == v : A}, b: @e: {z == False{} : Bool} -> {y == v : A}) -> {Dr.Bit.pick(~A, z, u => x, u => y) == v : A}:
   match z:
     case True{}:
       a({==})
@@ -184,7 +184,7 @@ def tree.at(t: Dr.Tree, +lo: Nat, +hi: Nat, -E: List<&2, Dr.Sym>, +i: Nat, h: Tr
         (%le.only(lo, i, a, (%e : R.True(Nat.is_lt(i, _)); b)) : {s == Dr.Syms.at(E, _) : Dr.Sym}; Equal.sym(Dr.Sym, Dr.Syms.at(E, lo), s, g)))
     case Dr.Tree.node{+m, +l, +r}:
       Ki.p2.use(Tree.has(l, lo, m, E), Tree.has(r, m, hi, E), {Dr.Tree.at(Dr.Tree.node{m, l, r}, i) == Dr.Syms.at(E, i) : Dr.Sym}, h, g => k =>
-        pick.is(Dr.Sym, Nat.is_le(m, i), Dr.Tree.at(r, i), Dr.Tree.at(l, i), Dr.Syms.at(E, i),
+        pick.is(~Dr.Sym, Nat.is_le(m, i), Dr.Tree.at(r, i), Dr.Tree.at(l, i), Dr.Syms.at(E, i),
           e => tree.at(r, m, hi, E, i, k, e, b),
           e => tree.at(l, lo, m, E, i, g, a, le.no(m, i, e))))
 
@@ -194,7 +194,7 @@ def parts.at(ps: List<&2, Dr.Part>, +hi: Nat, -E: List<&2, Dr.Sym>, +i: Nat, h: 
       lt.zero({Dr.Sym.nil() == Dr.Syms.at(E, i) : Dr.Sym}, i, (%h : R.True(Nat.is_lt(i, _)); b))
     case Con{Dr.Part{z, +lo, +t}, +rest}:
       Ki.p2.use(Tree.has(t, lo, hi, E), Parts.has(rest, lo, E), {Dr.Parts.at(Con{Dr.Part{z, lo, t}, rest}, i) == Dr.Syms.at(E, i) : Dr.Sym}, h, g => k =>
-        pick.is(Dr.Sym, Nat.is_le(lo, i), Dr.Tree.at(t, i), Dr.Parts.at(rest, i), Dr.Syms.at(E, i),
+        pick.is(~Dr.Sym, Nat.is_le(lo, i), Dr.Tree.at(t, i), Dr.Parts.at(rest, i), Dr.Syms.at(E, i),
           e => tree.at(t, lo, hi, E, i, g, e, b),
           e => parts.at(rest, lo, E, i, k, le.no(lo, i, e))))
 
@@ -202,7 +202,7 @@ def env.at(e: Dr.Env, +E: List<&2, Dr.Sym>, +i: Nat, h: Env.has(e, E)) -> {Dr.En
   match e:
     case Dr.Env{+n, +ps}:
       Ki.p2.use({n == Len(E) : Nat}, Parts.has(ps, n, E), {Dr.Env.at(Dr.Env{n, ps}, i) == Dr.Syms.at(E, i) : Dr.Sym}, h, q => g =>
-        pick.is(Dr.Sym, Nat.is_lt(i, n), Dr.Parts.at(ps, i), Dr.Sym.nil(), Dr.Syms.at(E, i),
+        pick.is(~Dr.Sym, Nat.is_lt(i, n), Dr.Parts.at(ps, i), Dr.Sym.nil(), Dr.Syms.at(E, i),
           e => parts.at(ps, n, E, i, g, e),
           e => at.end(E, i, (%q : {Nat.is_lt(i, _) == False{} : Bool}; e))))
 

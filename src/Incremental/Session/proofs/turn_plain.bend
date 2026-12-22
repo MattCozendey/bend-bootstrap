@@ -21,6 +21,7 @@ import ./laws.bend as La
 import ./turn_lock.bend as Lo
 # the proof of a law that is used here
 import ./prog_one.bend as Po
+import ./prog_laws.bend as Pl
 
 def fair.of(-w: Bd.Walk<En.Engine>, -n: Op.Seed, -h: Op.Ops(), -ds: List<&2, Bk.Def>, -ss: List<&2, Nt.Home>, q: Sigma<&2, &2, List<&2, Nt.Home>, as => La.Walked(w, as, n, h, ds, ss)>) -> E.Fair(La.Walk.edits(En.Engine, w), Nil{}):
   (_, r1) = q
