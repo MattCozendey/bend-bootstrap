@@ -5,7 +5,9 @@ import ../../Program/impl.bend as Pg
 import ../Names/impl.bend as Nm
 import ../Face/impl.bend as Fc
 import ../Naive/impl.bend as Nv
+import ../Native/impl.bend as Nt
 import ../Flat/impl.bend as Fa
+import ../Drive/impl.bend as Dr
 import ../Select/impl.bend as Sl
 import ../Runtime/impl.bend as Rt
 import ../Link/impl.bend as Lk
@@ -45,36 +47,66 @@ def Trie.map(~A: Data, ~B: Data, ~f: A -> B, t: Nm.Trie<A>) -> Nm.Trie<B>:
     case Nm.Trie.node{None{}, lo, hi}:
       Nm.Trie.node{None{}, Trie.map(~A, ~B, ~f, lo), Trie.map(~A, ~B, ~f, hi)}
 
-# the object of a def
-def Def.obj(+sg: Nm.Trie<Nv.Sig>, +dd: Nm.Trie<Bool>, +d: Bk.Def) -> Lk.Obj:
-  Lk.Obj.of(Sl.Blocks.funs(Fa.Def.flat(dd, Fc.Face.args(Def.face(d)), Nv.Def.code(sg, d))))
+# what the optimizer knows of all defs: what they are to their callers, and the
+# small ones
+type Known is Data:
+  Known{sg: Nm.Trie<Nv.Sig>, dd: Nm.Trie<Bool>, fs: Nm.Trie<Fc.Face>, bs: Nm.Trie<Dr.Body>}
 
-def Defs.objs(t: Nm.Trie<Bk.Def>, +sg: Nm.Trie<Nv.Sig>, +dd: Nm.Trie<Bool>) -> Nm.Trie<Lk.Obj>:
+# the small defs of t
+def Defs.bodies(t: Nm.Trie<Bk.Def>, +sg: Nm.Trie<Nv.Sig>) -> Nm.Trie<Dr.Body>:
   match t:
     case Nm.Trie.empty{}:
       Nm.Trie.empty{}
     case Nm.Trie.node{Some{d}, lo, hi}:
-      Nm.Trie.node{Some{Def.obj(sg, dd, d)}, Defs.objs(lo, sg, dd), Defs.objs(hi, sg, dd)}
+      Nm.Trie.node{Dr.Def.body(d, d2 => Nv.Def.code(sg, d2)), Defs.bodies(lo, sg), Defs.bodies(hi, sg)}
     case Nm.Trie.node{None{}, lo, hi}:
-      Nm.Trie.node{None{}, Defs.objs(lo, sg, dd), Defs.objs(hi, sg, dd)}
+      Nm.Trie.node{None{}, Defs.bodies(lo, sg), Defs.bodies(hi, sg)}
 
-def Book.module(+t: Nm.Trie<Bk.Def>, +sg: Nm.Trie<Nv.Sig>, +dd: Nm.Trie<Bool>) -> List<&2, Word(8n)>:
-  Lk.Module.link(Defs.objs(t, sg, dd), Sl.Blocks.funs(Fa.Start.flat(dd, Rt.Rt.start(), Nv.Book.start(sg, Pg.Program.name.main()))))
+def Opt.funs(o: Dr.Opt) -> List<&2, Nt.Fun>:
+  match o:
+    case Dr.Opt{bs, _}:
+      Sl.Blocks.funs(bs)
 
-def Book.build.of(+t: Nm.Trie<Bk.Def>, +fs: Nm.Trie<Fc.Face>) -> List<&2, Word(8n)>:
-  Book.module(t, Trie.map(~Fc.Face, ~Nv.Sig, ~Face.sig, fs), Trie.map(~Fc.Face, ~Bool, ~Fc.Face.is_dead, fs))
+# the object of a def. n: how many defs the optimizer may put in place of calls
+def Def.obj(n: Nat, kn: Known, +d: Bk.Def) -> Lk.Obj:
+  match kn d:
+    case Known{+sg, dd, fs, bs} Bk.Def{+k, t, +v, o}:
+      Lk.Obj.of(Opt.funs(Dr.Def.opt(n, Dr.Ctx{k, fs, bs}, dd, Fc.Face.args(Fc.Face.of(v)), Nv.Def.code(sg, Bk.Def{k, t, v, o}))))
+
+def Defs.objs(t: Nm.Trie<Bk.Def>, +n: Nat, +kn: Known) -> Nm.Trie<Lk.Obj>:
+  match t:
+    case Nm.Trie.empty{}:
+      Nm.Trie.empty{}
+    case Nm.Trie.node{Some{d}, lo, hi}:
+      Nm.Trie.node{Some{Def.obj(n, kn, d)}, Defs.objs(lo, n, kn), Defs.objs(hi, n, kn)}
+    case Nm.Trie.node{None{}, lo, hi}:
+      Nm.Trie.node{None{}, Defs.objs(lo, n, kn), Defs.objs(hi, n, kn)}
+
+def Start.funs(kn: Known) -> List<&2, Nt.Fun>:
+  match kn:
+    case Known{sg, dd, _, _}:
+      Sl.Blocks.funs(Fa.Start.flat(dd, Rt.Rt.start(), Nv.Book.start(sg, Pg.Program.name.main())))
+
+def Book.module(+n: Nat, +t: Nm.Trie<Bk.Def>, +kn: Known) -> List<&2, Word(8n)>:
+  Lk.Module.link(Defs.objs(t, n, kn), Start.funs(kn))
+
+def Known.of(+t: Nm.Trie<Bk.Def>, +sg: Nm.Trie<Nv.Sig>, +fs: Nm.Trie<Fc.Face>) -> Known:
+  Known{sg, Trie.map(~Fc.Face, ~Bool, ~Fc.Face.is_dead, fs), fs, Defs.bodies(t, sg)}
+
+def Defs.known(+t: Nm.Trie<Bk.Def>, +fs: Nm.Trie<Fc.Face>) -> Known:
+  Known.of(t, Trie.map(~Fc.Face, ~Nv.Sig, ~Face.sig, fs), fs)
 
 # the module of the book ds
-def Book.build(ds: List<&2, Bk.Def>) -> List<&2, Word(8n)>:
+def Book.build(n: Nat, ds: List<&2, Bk.Def>) -> List<&2, Word(8n)>:
   +t = Defs.of(ds)
-  Book.build.of(t, Trie.map(~Bk.Def, ~Fc.Face, ~Def.face, t))
+  Book.module(n, t, Defs.known(t, Trie.map(~Bk.Def, ~Fc.Face, ~Def.face, t)))
 
-def Book.build.maybe(ds: Maybe<&1, List<&2, Bk.Def>>) -> List<&2, Word(8n)>:
+def Book.build.maybe(n: Nat, ds: Maybe<&1, List<&2, Bk.Def>>) -> List<&2, Word(8n)>:
   match ds:
     case Some{ds0}:
-      Book.build(ds0)
+      Book.build(n, ds0)
     case None{}:
       Nil{}
 
-def Bytes.build(p: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
-  Book.build.maybe(Bk.Book.read(p))
+def Bytes.build(n: Nat, p: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
+  Book.build.maybe(n, Bk.Book.read(p))
