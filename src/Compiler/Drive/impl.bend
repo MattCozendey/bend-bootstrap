@@ -3532,6 +3532,58 @@ def St.norm(+x: Ent, +s: St, +i: Nat) -> Act:
   +t = St.tab(s)
   St.use(x, s, i, a => Act.bind{Bind.norm{a}, St.names(s, Tab.bind(Tab.set(t, i, Ent.with(x, Node.norm{Fl.Atom.loc{Tab.vals(t)}}))))})
 
+# the fields of a constructor that a case has taken apart
+def Ent.fields(e: Ent) -> List<&2, Sym>:
+  match e:
+    case Ent{_, Node.view{_, as}, _, _}:
+      as
+    case _:
+      Nil{}
+
+# whether the value i is one of ss, or a field of one of them; n: how many symbols to
+# look at
+def Tab.holds(n: Nat, +t: Tab, ss: List<&2, Sym>, +i: Nat) -> Bool:
+  match n ss:
+    case 1n+(+p) Con{Sym.nam{+j}, +rest}:
+      Bool.any(Nat.is_eq(i, j), u => Tab.holds(p, t, Syms.append(rest, Ent.fields(Tab.at(t, j))), i))
+    case 1n+(+p) Con{Sym.con{+a, +b}, +rest}:
+      Tab.holds(p, t, Con{a, Con{b, rest}}, i)
+    case 1n+(+p) Con{Sym.imm{_}, +rest}:
+      Tab.holds(p, t, rest, i)
+    case _ _:
+      False{}
+
+# whether the block has a plain version, and the naive code at hand started with the
+# value i: then a number that i is has no more units than the naive code has held
+def St.holds(s: St, +i: Nat) -> Bool:
+  match s:
+    case St{_, _, +t, Mode{_, _, _, _, True{}, _, Some{e}}}:
+      Tab.holds(48n, t, e, i)
+    case _:
+      False{}
+
+# go on with the value i as a Nat; when it is no number, start again in the plain version
+def St.count(+x: Ent, +s: St, +i: Nat) -> Act:
+  St.use(x, s, i, a => Act.guard{Nt.Num.nat{}, a, St.names(s, Tab.set(St.tab(s), i, Ent.num(x, Nt.Num.nat{})))})
+
+def St.look.if(held: Bool, +x: Ent, +s: St, +i: Nat) -> Act:
+  match held:
+    case True{}:
+      St.count(x, s, i)
+    case False{}:
+      St.norm(x, s, i)
+
+# look into the value i, where the code looks for the constructor u. It takes a number
+# apart in fewer instructions than a cell, so a value that can be a Nat is a number first
+def St.look(u: Nt.Special, +x: Ent, +s: St, +i: Nat) -> Act:
+  match u:
+    case Nt.Special.zero{}:
+      St.look.if(St.holds(s, i), x, s, i)
+    case Nt.Special.succ{}:
+      St.look.if(St.holds(s, i), x, s, i)
+    case _:
+      St.norm(x, s, i)
+
 # a value that no code has looked into; or a row whose first symbol is a label by
 # now
 def St.case.other(l: Maybe<&2, List<&2, Word(8n)>>, as: List<&2, Sym>, x: Ent, +s: St, i: Nat, k: List<&2, Word(8n)>, r: Nat, h: Cd.Code, m: Cd.Code, e: List<&2, Sym>, t: Tab) -> Act:
@@ -3539,7 +3591,7 @@ def St.case.other(l: Maybe<&2, List<&2, Word(8n)>>, as: List<&2, Sym>, x: Ent, +
     case Some{j}:
       St.case.known(s, j, as, k, r, h, m, e, t)
     case None{}:
-      St.norm(x, s, i)
+      St.look(Nt.Special.of(k), x, s, i)
 
 # the label of a pair that can be a constructor, and the fields that follow it
 # the label of a pair that can be a constructor, and the fields that follow it
