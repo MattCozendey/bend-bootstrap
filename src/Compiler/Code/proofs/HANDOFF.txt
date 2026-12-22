@@ -10,12 +10,14 @@ THE COUNTEREXAMPLE
   the environment [x, [x]], under a frame: Nv.Spine.first ends with the LIST of the arguments so far
   (Nv.Spine.next too), for the frame that waits for it. State.is_fine asks for a term there.
   Each run of a call of a def with two arguments or more gets to such a state.
-  scratchpad/kinds/refute.bend: refuted: the law gives Empty (it checks); the_state: what the state is.
+  scratchpad/kinds/refute.bend: refuted: the law gives Empty (it checks, also with Val.is_const in the
+  case Code.lit); the_state: what the state is.
 
 THE CASE THAT WORKS (a change of ../spec.bend, which is not decided)
-  Code.ret{a}: a term, or a list of terms when a frame waits (fs is not empty). With no frame left, the
-  value of the run is a term. A later stage may store [x] as x there: the frame that gets it takes it as
-  a list, and the states after it are fine too.
+  Code.ret{a}: a term, or a list of terms when a frame waits:
+    Bool.or(Atom.is_term(ds, e, a), Bool.and(Frames.wait(fs), Atom.are_terms(ds, e, a)))
+  (Frames.wait: fs is not empty). With no frame left, the value of the run is a term. A later stage may
+  store [x] as x there: the frame that gets it takes it as a list, and the states after it are fine too.
 
 THE STATIC CHECK (tested, not proven)
   Two kinds: a term, and a list of terms. A code has the kinds of its environment, and it GIVES a kind
@@ -23,10 +25,11 @@ THE STATIC CHECK (tested, not proven)
   A def's code starts with [list] and gives a term; the start of a book has [term] and gives a term.
 
 TESTS (scratchpad/kinds; build: bun ../fuzz/build.ts FILE.bend FILE.mjs)
-  fine.bend     the law as it is written;  fine3.bend: with the case that works;  rand.ts runs both
-  mid3.bend     the same for starts in the middle: each function def of a book on the input, and the
-                functions in the results on the input again
-  static.bend   the static check on each def and on the start of a book; static_books.ts, static_rand.ts
+  fine4.bend    the law as it is written;  fine5.bend: with the case that works;  rand.ts runs both
+  mid5.bend     the same for starts in the middle: each function def of a book on the input, and the
+                functions in the results on the input again (mid5_rand.ts)
+  static.bend   the static check on each def and on the start of a book; static_books.ts, static_rand.ts.
+                Not tested: books f 47 and f 70 (1.1 MB in 6 defs), where this tool is too slow
   control.bend  the static check refuses six wrong codes
 
 PLAN FOR THE PROOFS, once the statement is decided

@@ -3,6 +3,7 @@
 
 import Base
 import ../../Code/impl.bend as Cd
+import ../../Code/spec.bend as Ks
 import ../../Naive/spec.bend as Sp
 import ../../Native/impl.bend as Nt
 import ../../Flow/impl.bend as Fl
@@ -280,7 +281,7 @@ def Fits(-t: Dr.Tpl, -E: D.Env, -env: Fl.Val, -kf: List<&2, Cd.Frame>, -w: Nat) 
 def First.of(first: Bool, vs: Fl.Val) -> Fl.Val:
   match first:
     case True{}:
-      Fl.Val.con{Fl.Val.nil{}, vs}
+      Fl.Val.con{Fl.Val.rfl{}, vs}
     case False{}:
       vs
 
@@ -331,6 +332,7 @@ law join.ok:
   for +a: Fl.Atom
   for +v: Cd.Val
   for k: R.Atom.is(R.Cx.env(x), env, a, v)
+  for w: R.True(Ks.Val.is_term(v))
   Made.jumps(Made.first(Dr.Frs.tpl(t, Fl.Way.run{}, fs, sl), a), False{}, x, env, r, gs, Cd.Step.ret(v, hs), R.Hands(v, hs))
 
 # what a block of the way w gets before the values that it captures
@@ -389,9 +391,11 @@ law app.starts:
   for +vs: Fl.Val
   for +u: Cd.Val
   for h: R.Is(D.Val.den(E, Fl.Val.fun{f, vs}), u)
+  for l: {D.Fn.gets_lists(f) == False{} : Bool}
   for +a: Fl.Val
   for +v: Cd.Val
   for k: R.Is(D.Val.den(E, a), v)
+  for w: R.True(Ks.Val.is_term(v))
   for +kf: List<&2, Cd.Frame>
   exs t: Dr.Tpl
   exs d: Bool
@@ -408,6 +412,7 @@ law eval.starts:
   for +vs: Fl.Val
   for +u: Cd.Val
   for h: R.Is(D.Val.den(E, Fl.Val.exp{f, vs}), u)
+  for l: {D.Fn.gets_lists(f) == False{} : Bool}
   for +kf: List<&2, Cd.Frame>
   exs t: Dr.Tpl
   R.P5({D.Spec.at(E, f) == Some{t} : Maybe<&2, Dr.Tpl>}, {R.Tpl.way(t) == Fl.Way.exp{} : Fl.Way},
@@ -421,9 +426,11 @@ law ret.starts:
   for +fs: List<&2, Fl.Frame>
   for +hs: List<&2, Cd.Frame>
   for h: {D.Stack.den(E, Con{Fl.Frame{f, vs}, fs}) == Some{hs} : Maybe<&2, List<&2, Cd.Frame>>}
+  for l: {D.Fn.gets_lists(f) == False{} : Bool}
   for +a: Fl.Val
   for +v: Cd.Val
   for k: R.Is(D.Val.den(E, a), v)
+  for w: R.True(Ks.Val.is_term(v))
   exs t: Dr.Tpl
   exs kf: List<&2, Cd.Frame>
   R.P3({D.Spec.at(E, f) == Some{t} : Maybe<&2, Dr.Tpl>}, {R.Tpl.way(t) == Fl.Way.frame{} : Fl.Way},

@@ -41,6 +41,15 @@ law val.term:
   for h: Is(E, v, x)
   {Fl.Val.is_term(v) == Ks.Val.is_term(x) : Bool}
 
+# the value of a term has no list inside
+law val.clean:
+  for +E: D.Env
+  for +v: Fl.Val
+  for +x: Cd.Val
+  for h: Is(E, v, x)
+  for t: R.True(Ks.Val.is_term(x))
+  R.True(Ks.Val.is_clean(x))
+
 def Two.is(t: Maybe<&2, Fl.Two>, -E: D.Env, -x: Cd.Val) -> Data:
   match t:
     case Some{Fl.Two{q, a, b}}:
@@ -163,6 +172,7 @@ law fields.row:
   for +xs: Cd.Val
   for +E: D.Env
   for h: Is(E, vs, xs)
+  for t: R.True(Ks.Val.are_terms(xs))
   R.Is(Cd.Val.fields(Fl.Val.length(vs), D.K.row(xs)), xs)
 
 # Memory

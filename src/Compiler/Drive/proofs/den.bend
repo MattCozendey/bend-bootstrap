@@ -18,6 +18,8 @@ import ../../Native/impl.bend as Nt
 import ../../Flow/impl.bend as Fl
 import ../../Face/impl.bend as Fc
 import ../../Flat/impl.bend as Fa
+import ../../Prims/impl.bend as Pm
+import ../../Build/impl.bend as Bd
 import ../impl.bend as Dr
 
 # Constructors of K
@@ -323,23 +325,30 @@ def Rho.of(v: Cd.Val) -> Rho():
 type Spec is Data:
   Spec{f: Nt.Fn, t: Dr.Tpl}
 
-# the book, what is known of its defs, and the templates that the optimizer made
+# the book, and the templates that the optimizer made
 type Env is Data:
-  Env{bk: List<&2, Bk.Def>, ns: Nm.Trie<Fc.Info>, ts: List<&2, Spec>}
+  Env{bk: List<&2, Bk.Def>, ts: List<&2, Spec>}
 
 def Env.book(E: Env) -> List<&2, Bk.Def>:
   match E:
-    case Env{bk, _, _}:
+    case Env{bk, _}:
       bk
 
 # the program of K
 def Env.defs(E: Env) -> List<&2, Cd.Def>:
   Nv.Book.code(Env.book(E))
 
-def Env.infos(E: Env) -> Nm.Trie<Fc.Info>:
-  match E:
-    case Env{_, ns, _}:
-      ns
+# what is known of the def d of the book ds, as Build computes it
+def Info.made(d: Maybe<&2, Bk.Def>, +ds: List<&2, Bk.Def>) -> Maybe<&2, Fc.Info>:
+  match d:
+    case Some{+d0}:
+      Some{Fc.Def.info(d0, u => Nv.Def.code(Nv.Sigs.of(ds), d0), Pm.Prims.at(Bd.Defs.of(ds), Bd.Def.name(d0)))}
+    case None{}:
+      None{}
+
+# what is known of the def k of the book ds
+def Info.of(+ds: List<&2, Bk.Def>, k: List<&2, Word(8n)>) -> Maybe<&2, Fc.Info>:
+  Info.made(Nm.Trie.get(Bk.Def, k, Bd.Defs.of(ds)), ds)
 
 def Spec.find.if(hit: Bool, t: Dr.Tpl, rest: Unit -> Maybe<&2, Dr.Tpl>) -> Maybe<&2, Dr.Tpl>:
   match hit:
@@ -419,26 +428,47 @@ def Tpl.or(t: Maybe<&2, Dr.Tpl>, other: Unit -> Maybe<&2, Dr.Tpl>) -> Maybe<&2, 
 def Spec.at(E: Env, f: Nt.Fn) -> Maybe<&2, Dr.Tpl>:
   match E f:
     # after the runtime's blocks come those that start the program
-    case Env{_, _, ts} Nt.Fn.rt{+u}:
+    case Env{_, ts} Nt.Fn.rt{+u}:
       Tpl.or(Rt.tpl(u), z => Spec.find(ts, Nt.Fn.rt{u}))
-    case Env{_, ns, ts} Nt.Fn.def{Nt.Side.value{}, +k, +u}:
-      Tpl.or(Value.tpl(Fc.Info.args(Nm.Trie.get(Fc.Info, k, ns)), k, u), z => Spec.find(ts, Nt.Fn.def{Nt.Side.value{}, k, u}))
-    case Env{_, _, ts} Nt.Fn.def{Nt.Side.tree{}, +k, +u}:
+    case Env{bk, ts} Nt.Fn.def{Nt.Side.value{}, +k, +u}:
+      Tpl.or(Value.tpl(Fc.Info.args(Info.of(bk, k)), k, u), z => Spec.find(ts, Nt.Fn.def{Nt.Side.value{}, k, u}))
+    case Env{_, ts} Nt.Fn.def{Nt.Side.tree{}, +k, +u}:
       Tpl.or(Tree.tpl(k, u), z => Spec.find(ts, Nt.Fn.def{Nt.Side.tree{}, k, u}))
-    case Env{_, _, ts} Nt.Fn.def{Nt.Side.call{}, k, u}:
+    case Env{_, ts} Nt.Fn.def{Nt.Side.call{}, k, u}:
       Spec.find(ts, Nt.Fn.def{Nt.Side.call{}, k, u})
 
 # Values of Flow
 # --------------
 
-# the value v, which holds the values ys that a block captured: so it has as many
-# words as they have
+# the values ys as a cell of Flow holds them: a word for each, and their own words
+def Held.size(ys: Cd.Val) -> Nat:
+  match ys:
+    case Cd.Val.con{a, b}:
+      1n+Nat.add(Sp.Val.words(a, False{}), Held.size(b))
+    case _:
+      0n
+
+# the value v, which has as many words as a cell of Flow with the values ys
 def Holds.den(v: Maybe<&2, Cd.Val>, ys: Cd.Val) -> Maybe<&2, Cd.Val>:
   match v:
     case Some{+x}:
-      Maybe.when(Nat.is_le(Sp.Val.words(ys, True{}), Sp.Val.words(x, False{})), u => Some{x})
+      Maybe.when(Nat.is_le(Sp.Cell.words(Held.size(ys)), Sp.Val.words(x, False{})), u => Some{x})
     case None{}:
       None{}
+
+# a block of the runtime, or of the plain code of a def as one tree, can get a list
+# as one value; any other block gets values of terms
+def Fn.gets_lists(f: Nt.Fn) -> Bool:
+  match f:
+    case Nt.Fn.rt{_}:
+      True{}
+    case Nt.Fn.def{Nt.Side.tree{}, _, _}:
+      True{}
+    case _:
+      False{}
+
+def Vals.fit(lists: Bool, ys: Cd.Val) -> Bool:
+  Bool.or(lists, Ks.Val.are_terms(ys))
 
 def Fun.den.body(b: Dr.Body, +kd: List<&2, Cd.Def>, r: Rho(), d: Bool) -> Maybe<&2, Cd.Val>:
   match b:
@@ -465,19 +495,19 @@ def Body.takes(b: Dr.Body, d: Bool) -> Bool:
       True{}
 
 # the function whose block has the template t, with the values vs, which are the
-# list xs in K
-def Fun.den(t: Maybe<&2, Dr.Tpl>, +kd: List<&2, Cd.Def>, vs: Fl.Val, xs: Maybe<&2, Cd.Val>) -> Maybe<&2, Cd.Val>:
+# list xs in K; lists: some can be lists
+def Fun.den(t: Maybe<&2, Dr.Tpl>, +kd: List<&2, Cd.Def>, lists: Bool, vs: Fl.Val, xs: Maybe<&2, Cd.Val>) -> Maybe<&2, Cd.Val>:
   match t xs:
     case Some{Dr.Tpl{Fl.Way.fun{+d}, +b, +t2, _}} Some{+ys}:
-      Maybe.when(Bool.and(Body.takes(b, d), Tab.fits(True{}, t2, Fl.Val.con{Fl.Val.nil{}, vs})), u => Holds.den(Fun.den.body(b, kd, Tab.eval(kd, t2, Con{None{}, Rho.of(ys)}), d), ys))
+      Maybe.when(Bool.and(Vals.fit(lists, ys), Bool.and(Body.takes(b, d), Tab.fits(True{}, t2, Fl.Val.con{Fl.Val.nil{}, vs}))), u => Holds.den(Fun.den.body(b, kd, Tab.eval(kd, t2, Con{None{}, Rho.of(ys)}), d), ys))
     case _ _:
       None{}
 
 # the thunk
-def Exp.den(t: Maybe<&2, Dr.Tpl>, +kd: List<&2, Cd.Def>, vs: Fl.Val, xs: Maybe<&2, Cd.Val>) -> Maybe<&2, Cd.Val>:
+def Exp.den(t: Maybe<&2, Dr.Tpl>, +kd: List<&2, Cd.Def>, lists: Bool, vs: Fl.Val, xs: Maybe<&2, Cd.Val>) -> Maybe<&2, Cd.Val>:
   match t xs:
     case Some{Dr.Tpl{Fl.Way.exp{}, b, +t2, _}} Some{+ys}:
-      Maybe.when(Tab.fits(False{}, t2, vs), u => Holds.den(Exp.den.body(b, kd, Tab.eval(kd, t2, Rho.of(ys))), ys))
+      Maybe.when(Bool.and(Vals.fit(lists, ys), Tab.fits(False{}, t2, vs)), u => Holds.den(Exp.den.body(b, kd, Tab.eval(kd, t2, Rho.of(ys))), ys))
     case _ _:
       None{}
 
@@ -502,10 +532,10 @@ def Val.den(+E: Env, v: Fl.Val) -> Maybe<&2, Cd.Val>:
       Some{K.word(n, w)}
     case Fl.Val.odd{_}:
       None{}
-    case Fl.Val.fun{f, +vs}:
-      Fun.den(Spec.at(E, f), Env.defs(E), vs, Val.den(E, vs))
-    case Fl.Val.exp{f, +vs}:
-      Exp.den(Spec.at(E, f), Env.defs(E), vs, Val.den(E, vs))
+    case Fl.Val.fun{+f, +vs}:
+      Fun.den(Spec.at(E, f), Env.defs(E), Fn.gets_lists(f), vs, Val.den(E, vs))
+    case Fl.Val.exp{+f, +vs}:
+      Exp.den(Spec.at(E, f), Env.defs(E), Fn.gets_lists(f), vs, Val.den(E, vs))
     case Fl.Val.nil{}:
       Some{Cd.Val.nil{}}
     case Fl.Val.con{a, b}:
@@ -517,14 +547,6 @@ def Vals.den(v: Maybe<&2, Fl.Val>, E: Env) -> Maybe<&2, Cd.Val>:
       Val.den(E, x)
     case None{}:
       None{}
-
-# the values of an environment
-def Vals.rho(+E: Env, env: Fl.Val) -> Rho():
-  match env:
-    case Fl.Val.con{a, b}:
-      Con{Val.den(E, a), Vals.rho(E, b)}
-    case _:
-      Nil{}
 
 # Frames of Flow
 # --------------
@@ -547,15 +569,15 @@ def Frame.when(ok: Bool, v: Unit -> Maybe<&2, List<&2, Cd.Frame>>) -> Maybe<&2, 
 def Holds.frames(fs: Maybe<&2, List<&2, Cd.Frame>>, ys: Cd.Val, kf: List<&2, Cd.Frame>) -> Maybe<&2, List<&2, Cd.Frame>>:
   match fs:
     case Some{+gs}:
-      Frame.when(Nat.is_le(2n+Nat.add(Sp.Val.words(ys, True{}), Sp.Frames.words(kf)), Sp.Frames.words(gs)), u => Some{gs})
+      Frame.when(Nat.is_le(2n+Nat.add(Held.size(ys), Sp.Frames.words(kf)), Sp.Frames.words(gs)), u => Some{gs})
     case None{}:
       None{}
 
 # the frames of the block t with the values vs, then the frames kf
-def Frame.den(t: Maybe<&2, Dr.Tpl>, +kd: List<&2, Cd.Def>, vs: Fl.Val, xs: Maybe<&2, Cd.Val>, kf: Maybe<&2, List<&2, Cd.Frame>>) -> Maybe<&2, List<&2, Cd.Frame>>:
+def Frame.den(t: Maybe<&2, Dr.Tpl>, +kd: List<&2, Cd.Def>, lists: Bool, vs: Fl.Val, xs: Maybe<&2, Cd.Val>, kf: Maybe<&2, List<&2, Cd.Frame>>) -> Maybe<&2, List<&2, Cd.Frame>>:
   match t xs kf:
     case Some{Dr.Tpl{Fl.Way.frame{}, b, +t2, _}} Some{+ys} Some{+gs}:
-      Frame.when(Tab.fits(True{}, t2, Fl.Val.con{Fl.Val.nil{}, vs}), u => Holds.frames(Frame.den.body(b, kd, Tab.eval(kd, t2, Con{None{}, Rho.of(ys)}), gs), ys, gs))
+      Frame.when(Bool.and(Vals.fit(lists, ys), Tab.fits(True{}, t2, Fl.Val.con{Fl.Val.nil{}, vs})), u => Holds.frames(Frame.den.body(b, kd, Tab.eval(kd, t2, Con{None{}, Rho.of(ys)}), gs), ys, gs))
     case _ _ _:
       None{}
 
@@ -563,8 +585,8 @@ def Stack.den(+E: Env, fs: List<&2, Fl.Frame>) -> Maybe<&2, List<&2, Cd.Frame>>:
   match fs:
     case Nil{}:
       Some{Nil{}}
-    case Con{Fl.Frame{f, +vs}, rest}:
-      Frame.den(Spec.at(E, f), Env.defs(E), vs, Val.den(E, vs), Stack.den(E, rest))
+    case Con{Fl.Frame{+f, +vs}, rest}:
+      Frame.den(Spec.at(E, f), Env.defs(E), Fn.gets_lists(f), vs, Val.den(E, vs), Stack.den(E, rest))
 
 # Places of a run of K
 # --------------------
@@ -630,11 +652,19 @@ def Step.when(ok: Bool, v: Unit -> Maybe<&2, Cd.Step>) -> Maybe<&2, Cd.Step>:
     case False{}:
       None{}
 
-# the place where a block of the template t starts, with the values env
+def Tpl.pos.of(ys: Maybe<&2, Cd.Val>, b: Dr.Body, +t: Dr.Tab, +kd: List<&2, Cd.Def>, env: Fl.Val, +kf: List<&2, Cd.Frame>) -> Maybe<&2, Cd.Step>:
+  match ys:
+    case Some{+xs}:
+      Step.when(Bool.and(Ks.Val.are_terms(xs), Tab.fits(False{}, t, env)), u => Body.pos(b, kd, Tab.eval(kd, t, Rho.of(xs)), kf))
+    case None{}:
+      None{}
+
+# the place where a block of the template t starts, with the values env, which are
+# values of terms
 def Tpl.pos(t: Dr.Tpl, +E: Env, +env: Fl.Val, kf: List<&2, Cd.Frame>) -> Maybe<&2, Cd.Step>:
   match t:
-    case Dr.Tpl{_, b, +t2, _}:
-      Step.when(Tab.fits(False{}, t2, env), u => Body.pos(b, Env.defs(E), Tab.eval(Env.defs(E), t2, Vals.rho(E, env)), kf))
+    case Dr.Tpl{_, b, t2, _}:
+      Tpl.pos.of(Val.den(E, env), b, t2, Env.defs(E), env, kf)
 
 # Memory
 # ------
@@ -667,8 +697,15 @@ def Body.words(b: Dr.Body, w: Fl.Way, t: Dr.Tab, +kd: List<&2, Cd.Def>, +p: Rho(
     case Dr.Body.go{_, _, fs, n}:
       Nat.add(Maybe.words(Syms.den(kd, p, Dr.Tab.first(t, Dr.Way.count(w, n))), True{}), Frames.words(Frs.den(kd, p, fs, kf)))
 
+def Tpl.words.of(ys: Maybe<&2, Cd.Val>, w: Fl.Way, b: Dr.Body, +t: Dr.Tab, +kd: List<&2, Cd.Def>, kf: List<&2, Cd.Frame>) -> Nat:
+  match ys:
+    case Some{xs}:
+      Body.words(b, w, t, kd, Tab.eval(kd, t, Rho.of(xs)), kf)
+    case None{}:
+      0n
+
 # the same for a block of the template t, with the values env
-def Tpl.words(t: Dr.Tpl, +E: Env, +env: Fl.Val, kf: List<&2, Cd.Frame>) -> Nat:
+def Tpl.words(t: Dr.Tpl, +E: Env, env: Fl.Val, kf: List<&2, Cd.Frame>) -> Nat:
   match t:
-    case Dr.Tpl{w, b, +t2, _}:
-      Body.words(b, w, t2, Env.defs(E), Tab.eval(Env.defs(E), t2, Vals.rho(E, env)), kf)
+    case Dr.Tpl{w, b, t2, _}:
+      Tpl.words.of(Val.den(E, env), w, b, t2, Env.defs(E), kf)

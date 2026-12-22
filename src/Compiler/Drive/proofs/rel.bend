@@ -11,6 +11,7 @@ import ../../../Book/impl.bend as Bk
 import ../../../Program/impl.bend as Pg
 import ../../Names/impl.bend as Nm
 import ../../Code/impl.bend as Cd
+import ../../Code/spec.bend as Ks
 import ../../Naive/impl.bend as Nv
 import ../../Naive/spec.bend as Sp
 import ../../Prims/impl.bend as Pm
@@ -336,7 +337,7 @@ def Sorted(so: Dr.Sort, at: Maybe<&2, Fl.Atom>, -x: Cx, -i: Nat, -env: Fl.Val, -
 def EntOk(e: Dr.Ent, -x: Cx, -i: Nat, -env: Fl.Val, -r: D.Rho(), -v: Cd.Val) -> Data:
   match e:
     case Dr.Ent{at, nd, so, _}:
-      P3(Built(at, nd, Cx.env(x), env, v), Known(nd, Cx.env(x), env, r, v), Sorted(so, at, x, i, env, v))
+      P4(True(Ks.Val.is_clean(v)), Built(at, nd, Cx.env(x), env, v), Known(nd, Cx.env(x), env, r, v), Sorted(so, at, x, i, env, v))
 
 # the same for a name that may stand for nothing
 def NameOk(v: Maybe<&2, Cd.Val>, e: Dr.Ent, -x: Cx, -i: Nat, -env: Fl.Val, -r: D.Rho()) -> Data:
@@ -607,7 +608,7 @@ def Shape.is(v: Maybe<&2, Fl.Val>, -x: Cx, -env: Fl.Val, -a: Fl.Atom, +k: List<&
 def Push.den(vs: Maybe<&2, Fl.Val>, h: Dr.Tpl, +E: D.Env, kf: Maybe<&2, List<&2, Cd.Frame>>) -> Maybe<&2, List<&2, Cd.Frame>>:
   match vs:
     case Some{+v}:
-      D.Frame.den(Some{h}, D.Env.defs(E), v, D.Val.den(E, v), kf)
+      D.Frame.den(Some{h}, D.Env.defs(E), False{}, v, D.Val.den(E, v), kf)
     case None{}:
       None{}
 
@@ -637,7 +638,7 @@ def Hands(v: Cd.Val, gs: List<&2, Cd.Frame>) -> Nat:
 
 # the template of the block where the calls of the def d go
 def Call.tpl(d: Cd.Def, E: D.Env, k: List<&2, Word(8n)>) -> Dr.Tpl:
-  Dr.Def.entry(Fc.Info.args(Nm.Trie.get(Fc.Info, k, D.Env.infos(E))), Dr.Def.code(d))
+  Dr.Def.entry(Fc.Info.args(D.Info.of(D.Env.book(E), k)), Dr.Def.code(d))
 
 # the words of the values xs, each one counted alone, and of the frames
 def Gives(xs: Cd.Val, gs: List<&2, Cd.Frame>) -> Nat:
@@ -672,7 +673,7 @@ def End.is(e: Dr.End, -x: Cx, -env: Fl.Val, -gs: List<&2, Cd.Frame>) -> Data:
     case Dr.End.goto{h, as}:
       Sigma<&2, &2, Fl.Val, vs => P2({Fl.Atom.vals(env, as) == Some{vs} : Maybe<&2, Fl.Val>}, Enters(h, x, vs, gs))>
     case Dr.End.box{h, as}:
-      Sigma<&2, &2, Fl.Val, vs => P2({Fl.Atom.vals(env, as) == Some{vs} : Maybe<&2, Fl.Val>}, Enters(h, x, Fl.Val.con{Fl.Val.nil{}, vs}, gs))>
+      Sigma<&2, &2, Fl.Val, vs => P2({Fl.Atom.vals(env, as) == Some{vs} : Maybe<&2, Fl.Val>}, Enters(h, x, Fl.Val.con{Fl.Val.rfl{}, vs}, gs))>
     case Dr.End.stuck{}:
       Stuck(x)
     case Dr.End.none{}:
@@ -685,9 +686,9 @@ def End.is(e: Dr.End, -x: Cx, -env: Fl.Val, -gs: List<&2, Cd.Frame>) -> Data:
 def Clo.den(h: Dr.Tpl, kd: List<&2, Cd.Def>, vs: Fl.Val, xs: Cd.Val) -> Maybe<&2, Cd.Val>:
   match h:
     case Dr.Tpl{Fl.Way.fun{d}, b, t, sl}:
-      D.Fun.den(Some{Dr.Tpl{Fl.Way.fun{d}, b, t, sl}}, kd, vs, Some{xs})
+      D.Fun.den(Some{Dr.Tpl{Fl.Way.fun{d}, b, t, sl}}, kd, False{}, vs, Some{xs})
     case h0:
-      D.Exp.den(Some{h0}, kd, vs, Some{xs})
+      D.Exp.den(Some{h0}, kd, False{}, vs, Some{xs})
 
 # the name i of the state s stands for the closure of h with the values as
 def Hold.is(-h: Dr.Tpl, -as: List<&2, Fl.Atom>, -i: Nat, -nd: Dr.Node, -s: Dr.St, -x: Cx, -env: Fl.Val) -> Data:
@@ -738,17 +739,6 @@ def Tpl.way(t: Dr.Tpl) -> Fl.Way:
 # The optimizer of a def sees what is known of the defs that this one names (Dr.Ctx),
 # which is a part of what is known of the whole book.
 
-# what is known of the def k of the book ds, as Build computes it
-def Info.made(d: Maybe<&2, Bk.Def>, +ds: List<&2, Bk.Def>) -> Maybe<&2, Fc.Info>:
-  match d:
-    case Some{+d0}:
-      Some{Fc.Def.info(d0, u => Nv.Def.code(Nv.Sigs.of(ds), d0), Pm.Prims.at(Bd.Defs.of(ds), Bd.Def.name(d0)))}
-    case None{}:
-      None{}
-
-def Info.of(+ds: List<&2, Bk.Def>, k: List<&2, Word(8n)>) -> Maybe<&2, Fc.Info>:
-  Info.made(Nm.Trie.get(Bk.Def, k, Bd.Defs.of(ds)), ds)
-
 # the optimizer knows all of i, or nothing
 def Info.part(i: Maybe<&2, Fc.Info>, -j: Maybe<&2, Fc.Info>) -> Data:
   match i:
@@ -758,9 +748,8 @@ def Info.part(i: Maybe<&2, Fc.Info>, -j: Maybe<&2, Fc.Info>) -> Data:
       Unit
 
 # what the proof needs of the name k
-def Name.known(-cx: Dr.Ctx, -E: D.Env, -k: List<&2, Word(8n)>) -> Data:
-  P2({Nm.Trie.get(Fc.Info, k, D.Env.infos(E)) == Info.of(D.Env.book(E), k) : Maybe<&2, Fc.Info>},
-    Info.part(Dr.Ctx.info(cx, k), Nm.Trie.get(Fc.Info, k, D.Env.infos(E))))
+def Name.known(+cx: Dr.Ctx, -E: D.Env, +k: List<&2, Word(8n)>) -> Data:
+  Info.part(Dr.Ctx.info(cx, k), D.Info.of(D.Env.book(E), k))
 
 # the def at hand is a def of the book
 def Ctx.own(cx: Dr.Ctx, -E: D.Env) -> Data:
@@ -769,5 +758,5 @@ def Ctx.own(cx: Dr.Ctx, -E: D.Env) -> Data:
       {Cd.Def.find(D.Env.defs(E), Cd.Def.name(d)) == Some{d} : Maybe<&2, Cd.Def>}
 
 # what the optimizer knows, in the book of E. An act looks at one name
-def Ctx.fits(-cx: Dr.Ctx, -E: D.Env) -> Type:
+def Ctx.fits(+cx: Dr.Ctx, -E: D.Env) -> Type:
   Sigma<&1, &1, Ctx.own(cx, E), _ => @+k: List<&2, Word(8n)> -> Name.known(cx, E, k)>

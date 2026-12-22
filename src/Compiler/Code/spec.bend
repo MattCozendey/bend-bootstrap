@@ -26,6 +26,18 @@ def Val.is_term(v: Cd.Val) -> Bool:
 def Val.is_list(v: Cd.Val) -> Bool:
   Bool.not(Val.is_term(v))
 
+# the value of a term, whose components are so too
+def Val.is_clean(v: Cd.Val) -> Bool:
+  match v:
+    case Cd.Val.nil{}:
+      False{}
+    case Cd.Val.con{_, _}:
+      False{}
+    case Cd.Val.tup{_, a, b}:
+      Bool.and(Val.is_clean(a), Val.is_clean(b))
+    case _:
+      True{}
+
 # a list of terms
 def Val.are_terms(v: Cd.Val) -> Bool:
   match v:
@@ -65,13 +77,22 @@ def Atom.is_list(ds: List<&2, Cd.Def>, e: Cd.Val, a: Cd.Atom) -> Bool:
 def Atom.are_terms(ds: List<&2, Cd.Def>, e: Cd.Val, a: Cd.Atom) -> Bool:
   Maybe.holds(Cd.Atom.val(ds, e, a), v => Val.are_terms(v))
 
+# a frame waits for the value that the code gives
+def Frames.wait(fs: List<&2, Cd.Frame>) -> Bool:
+  match fs:
+    case Nil{}:
+      False{}
+    case Con{_, _}:
+      True{}
+
 # the instruction of the state s takes each value for what it is
 def State.is_fine(+ds: List<&2, Cd.Def>, s: Cd.State) -> Bool:
   match s:
     case Cd.State{c, +e, fs}:
       match c:
-        case Cd.Code.ret{a}:
-          Atom.is_term(ds, e, a)
+        # a frame can wait for a list: the arguments of a call so far
+        case Cd.Code.ret{+a}:
+          Bool.or(Atom.is_term(ds, e, a), Bool.and(Frames.wait(fs), Atom.are_terms(ds, e, a)))
         case Cd.Code.lit{v}:
           Val.is_const(v)
         case Cd.Code.eval{a}:

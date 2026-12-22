@@ -3850,7 +3850,7 @@ def End.code(e: End, ps: List<&2, Push>, +cx: Ctx, w: World) -> Coded:
     case End.goto{h, as}:
       Placed.then(World.place(w, h), cx, g => w2 => Push.codes(ps, cx, Fl.Code.jump{g, as}, w2))
     case End.box{h, as}:
-      Placed.then(World.place(w, h), cx, g => w2 => Push.codes(ps, cx, Fl.Code.push{g, as, Fl.Code.ret{Fl.Atom.imm{Fl.Val.nil{}}}}, w2))
+      Placed.then(World.place(w, h), cx, g => w2 => Push.codes(ps, cx, Fl.Code.push{g, as, Fl.Code.ret{Fl.Atom.imm{Fl.Val.rfl{}}}}, w2))
     case End.stuck{}:
       Coded{Some{Fl.Code.stuck{}}, w}
     case End.none{}:
