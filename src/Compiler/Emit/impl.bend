@@ -167,6 +167,8 @@ def Wd.put(w: Nt.Wd, ps: List<&2, Piece>) -> List<&2, Piece>:
       Ptr.put(t, d, Eight(a), ps)
     case Nt.Wd.ctor{k}:
       B(66, Con{Piece.ctor{k, Flag.data(), 0}, ps})
+    case Nt.Wd.odd{k}:
+      B(66, Con{Piece.ctor{k, 0, 0}, ps})
     case Nt.Wd.lab{k}:
       B(66, Con{Piece.lab{k}, ps})
     case Nt.Wd.rfl{}:
@@ -293,9 +295,13 @@ def Is.word(w: Nt.Wd, ps: List<&2, Piece>) -> List<&2, Piece>:
 def Is.set(i: U32, ps: List<&2, Piece>) -> List<&2, Piece>:
   Put.shr(i, Bytes([167, 65, 1, 113], ps))
 
-# whether its flags count n words
+# whether it, a constructor, has n fields
 def Is.count(n: Nat, ps: List<&2, Piece>) -> List<&2, Piece>:
-  Put.shr(32, I64(0, 15, Put.and(I64(0, U32.from_nat(n), Put.eq(ps)))))
+  match n:
+    case 0n:
+      Put.shr(32, I64(0, 63, Put.and(I64(0, Flag.data(), Put.eq(ps)))))
+    case 1n+p:
+      Put.shr(32, I64(0, 47, Put.and(I64(0, U32.or(Flag.ptr(), U32.from_nat(1n+p)), Put.eq(ps)))))
 
 # whether it is a constructor with no cell that has fields: a number or a Word
 def Is.packed(ps: List<&2, Piece>) -> List<&2, Piece>:
@@ -308,57 +314,34 @@ def Is.packed(ps: List<&2, Piece>) -> List<&2, Piece>:
 # may have a cell too, when its field is not a value of its type. So the code
 # of a test or a field looks for both. It keeps the word in the local t.
 
-type Special is Data:
-  Special.zero{}
-  Special.succ{}
-  Special.wnil{}
-  Special.wcon{}
-  Special.u32{}
-  # any other label
-  Special.none{}
-
-def Special.if(hit: Bool, s: Special, rest: Unit -> Special) -> Special:
-  match hit:
-    case True{}:
-      s
-    case False{}:
-      rest(Unit{})
-
-def Special.of(+k: List<&2, Word(8n)>) -> Special:
-  Special.if(Sd.Name.is_eq(k, Nt.Name.zero()), Special.zero{}, u =>
-    Special.if(Sd.Name.is_eq(k, Nt.Name.succ()), Special.succ{}, u =>
-      Special.if(Sd.Name.is_eq(k, Pg.Program.name.wnil()), Special.wnil{}, u =>
-        Special.if(Sd.Name.is_eq(k, Pg.Program.name.wcon()), Special.wcon{}, u =>
-          Special.if(Sd.Name.is_eq(k, Nt.Name.u32()), Special.u32{}, u => Special.none{})))))
-
 # or whether the word in the local t is a constructor of the label k
 def Or.label(k: List<&2, Word(8n)>, t: U32, ps: List<&2, Piece>) -> List<&2, Piece>:
   Put.get(t, Is.label(k, Put.either(ps)))
 
 # whether the word on the stack is the constructor k
-def Is.ctor(s: Special, k: List<&2, Word(8n)>, +t: U32, ps: List<&2, Piece>) -> List<&2, Piece>:
+def Is.ctor(s: Nt.Special, k: List<&2, Word(8n)>, +t: U32, ps: List<&2, Piece>) -> List<&2, Piece>:
   match s:
-    case Special.zero{}:
+    case Nt.Special.zero{}:
       Put.tee(t, Is.word(Nt.Wd.nat{0n}, Or.label(k, t, ps)))
-    case Special.succ{}:
+    case Nt.Special.succ{}:
       Put.tee(t, I64(Hi(Kind.nat(), Flag.data()), 1, Put.sub(I64(0, 4294967295, Put.lt(Or.label(k, t, ps))))))
-    case Special.wnil{}:
+    case Nt.Special.wnil{}:
       Put.tee(t, Is.word(Nt.Wd.word{0n, WNil{}}, Or.label(k, t, ps)))
-    case Special.wcon{}:
+    case Nt.Special.wcon{}:
       Put.tee(t, Is.kinds(Kind.word(1n), 32, Or.label(k, t, ps)))
-    case Special.u32{}:
+    case Nt.Special.u32{}:
       Put.tee(t, Is.kind(Kind.u32(), Or.label(k, t, ps)))
-    case Special.none{}:
+    case Nt.Special.none{}:
       Is.label(k, ps)
 
 # how many fields such a constructor has
-def Special.count(s: Special) -> Nat:
+def Special.count(s: Nt.Special) -> Nat:
   match s:
-    case Special.succ{}:
+    case Nt.Special.succ{}:
       1n
-    case Special.wcon{}:
+    case Nt.Special.wcon{}:
       2n
-    case Special.u32{}:
+    case Nt.Special.u32{}:
       1n
     case _:
       0n
@@ -371,29 +354,52 @@ def Is.fields.if(same: Bool, n: Nat, +t: U32, ps: List<&2, Piece>) -> List<&2, P
       Put.tee(t, Is.packed(B(69, Put.get(t, Is.count(n, Put.both(ps))))))
 
 # whether the constructor on the stack, of the label s, has n fields
-def Is.fields(s: Special, +n: Nat, t: U32, ps: List<&2, Piece>) -> List<&2, Piece>:
+def Is.fields(s: Nt.Special, +n: Nat, t: U32, ps: List<&2, Piece>) -> List<&2, Piece>:
   match s:
-    case Special.none{}:
+    case Nt.Special.none{}:
       Is.count(n, ps)
     case +s0:
       Is.fields.if(Nat.is_eq(Special.count(s0), n), n, t, ps)
 
+# whether the word on the stack is the constructor k with a cell of n fields
+def Is.cell(n: Nat, k: List<&2, Word(8n)>, ps: List<&2, Piece>) -> List<&2, Piece>:
+  match n:
+    case 0n:
+      B(66, Con{Piece.ctor{k, Flag.data(), 0}, Put.eq(ps)})
+    case 1n+p:
+      Bytes([66, 128, 128, 128, 128, 240, 125], Put.and(B(66, Con{Piece.ctor{k, U32.or(Flag.ptr(), U32.from_nat(1n+p)), 0}, Put.eq(ps)})))
+
+def Is.exact.if(same: Bool, s: Nt.Special, +k: List<&2, Word(8n)>, n: Nat, +t: U32, ps: List<&2, Piece>) -> List<&2, Piece>:
+  match same:
+    case True{}:
+      Is.ctor(s, k, t, Put.get(t, Is.packed(Put.get(t, Is.cell(n, k, Put.either(Put.both(ps)))))))
+    case False{}:
+      Is.cell(n, k, ps)
+
+# whether it is the constructor k, of the label s, with n fields
+def Is.exact(s: Nt.Special, k: List<&2, Word(8n)>, +n: Nat, t: U32, ps: List<&2, Piece>) -> List<&2, Piece>:
+  match s:
+    case Nt.Special.none{}:
+      Is.cell(n, k, ps)
+    case +s0:
+      Is.exact.if(Nat.is_eq(Special.count(s0), n), s0, k, n, t, ps)
+
 # the field i of a number or a Word in the local t, where the word is
-def Special.field(s: Special, i: Nat, +t: U32, ps: List<&2, Piece>) -> List<&2, Piece>:
+def Special.field(s: Nt.Special, i: Nat, +t: U32, ps: List<&2, Piece>) -> List<&2, Piece>:
   match s i:
-    case Special.succ{} _:
+    case Nt.Special.succ{} _:
       Put.get(t, I64(0, 1, Put.sub(ps)))
-    case Special.wcon{} 0n:
+    case Nt.Special.wcon{} 0n:
       Wd.put(Nt.Wd.ctor{Nt.Name.bool(True{})}, Wd.put(Nt.Wd.ctor{Nt.Name.bool(False{})}, Put.get(t, Bytes([167, 65, 1, 113, 27], ps))))
-    case Special.wcon{} _:
+    case Nt.Special.wcon{} _:
       Put.get(t, Put.high(I64(Hi(1, 0), 0, Put.sub(Put.get(t, Put.low(Put.shr(1, Put.or(ps))))))))
     case _ _:
       Put.get(t, I64(Hi(33, 0), 0, Put.add(ps)))
 
 # the field i of the constructor on the stack, of the label s
-def Field.put(s: Special, +i: Nat, +t: U32, ps: List<&2, Piece>) -> List<&2, Piece>:
+def Field.put(s: Nt.Special, +i: Nat, +t: U32, ps: List<&2, Piece>) -> List<&2, Piece>:
   match s:
-    case Special.none{}:
+    case Nt.Special.none{}:
       Put.load(i, ps)
     case +s0:
       Put.tee(t, Is.packed(Put.if(Special.field(s0, i, t, Put.else(Put.get(t, Put.load(i, Put.end(ps))))))))
@@ -437,9 +443,11 @@ def Test.fin(o: Nt.Test, t: U32, ps: List<&2, Piece>) -> List<&2, Piece>:
     case Nt.Test.is_ctor{}:
       I64(Hi(Kind.nat(), 0), 0, B(90, ps))
     case Nt.Test.ctor{+k}:
-      Is.ctor(Special.of(k), k, t, ps)
+      Is.ctor(Nt.Special.of(k), k, t, ps)
     case Nt.Test.count{k, n}:
-      Is.fields(Special.of(k), n, t, ps)
+      Is.fields(Nt.Special.of(k), n, t, ps)
+    case Nt.Test.exact{+k, n}:
+      Is.exact(Nt.Special.of(k), k, n, t, ps)
     case Nt.Test.is_pair{}:
       Is.kinds(Kind.pair(Bk.Quan.Q0{}), 3, ps)
     case Nt.Test.pair{q}:
@@ -546,6 +554,10 @@ def Op.fin(o: Nt.Op, +t: U32, ps: List<&2, Piece>) -> List<&2, Piece>:
       Put.shr(38, I64(Hi(Kind.lab(), Flag.data()), 0, Put.or(ps)))
     case Nt.Op.build{}:
       Put.tee(t, Put.shl(32, Put.or(I64(Flag.data(), 0, I64(Flag.ptr(), 0, Put.get(t, Bytes([80, 27], Put.or(ps))))))))
+    case Nt.Op.odd{}:
+      Put.shl(38, ps)
+    case Nt.Op.data{}:
+      I64(Flag.data(), 0, Put.or(ps))
     case Nt.Op.move{}:
       Put.or(ps)
     case Nt.Op.adr{}:
@@ -636,7 +648,7 @@ def Exp.put(e: Nt.Exp, +at: At, ps: List<&2, Piece>) -> List<&2, Piece>:
     case Nt.Exp.load{x, i}:
       Exp.put(x, at, Put.load(i, ps))
     case Nt.Exp.field{k, x, i}:
-      Exp.put(x, at, Field.put(Special.of(k), i, At.tmp(at), ps))
+      Exp.put(x, at, Field.put(Nt.Special.of(k), i, At.tmp(at), ps))
     case Nt.Exp.byte{x, y}:
       Exp.put(x, at, Exp.put(y, at, Put.add(Bytes([167, 49, 0, 0], I64(Hi(Kind.word(8n), Flag.data()), 0, Put.or(ps))))))
     case Nt.Exp.op{Nt.Op.plus{}, x, Nt.Exp.imm{Nt.Wd.num{n}}}:
@@ -814,6 +826,10 @@ def Call.put(u: Nat, es: List<&2, Nt.Exp>, +at: At, ps: List<&2, Piece>) -> List
 def Type.words(n: Nat) -> U32:
   U32.add(2, U32.from_nat(n))
 
+# the word on the stack, once it is not none: with none, the function ends
+def Need.put(+t: U32, ps: List<&2, Piece>) -> List<&2, Piece>:
+  Put.tee(t, Is.word(Nt.Wd.none{}, Bytes([4, 64], Wd.put(Nt.Status.none(), Bytes([15, 11], Put.get(t, ps))))))
+
 # the code c, whose next local is n
 def Ins.put(c: Nt.Ins, +n: U32, +at: At, ps: List<&2, Piece>) -> List<&2, Piece>:
   match c:
@@ -826,7 +842,7 @@ def Ins.put(c: Nt.Ins, +n: U32, +at: At, ps: List<&2, Piece>) -> List<&2, Piece>
     case Nt.Ins.call{u, es, c2}:
       Call.put(u, es, at, Put.set(n, Ins.put(c2, U32.inc(n), at, ps)))
     case Nt.Ins.fix{o, x, y, a, u, es, c2}:
-      Test.put(o, x, y, at, Put.if(Exp.put(a, at, Put.else(Call.put(u, es, at, Put.end(Put.set(n, Ins.put(c2, U32.inc(n), at, ps))))))))
+      Test.put(o, x, y, at, Put.if(Exp.put(a, at, Put.else(Call.put(u, es, at, Need.put(At.tmp(at), Put.end(Put.set(n, Ins.put(c2, U32.inc(n), at, ps)))))))))
     case Nt.Ins.store{a, i, e, c2}:
       Exp.put(a, at, Put.wrap(Exp.put(e, at, Bytes([55, 3], Uleb(Eight(i), Ins.put(c2, n, at, ps))))))
     case Nt.Ins.set{0n, e, c2}:

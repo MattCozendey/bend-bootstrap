@@ -37,8 +37,9 @@ type Cell is Data:
 type Wd is Data:
   # a pointer to a cell at the address a; d: the value is Data
   Wd.ptr{t: Cell, d: Bool, a: Nat}
-  # the constructor k with no fields
+  # the constructor k with no fields; and with fields that fit no test
   Wd.ctor{k: List<&2, Word(8n)>}
+  Wd.odd{k: List<&2, Word(8n)>}
   Wd.lab{k: List<&2, Word(8n)>}
   Wd.rfl{}
   Wd.opq{}
@@ -84,6 +85,13 @@ def Wd.is_data(w: Wd) -> Bool:
     case _:
       False{}
 
+def Wd.is_none(w: Wd) -> Bool:
+  match w:
+    case Wd.none{}:
+      True{}
+    case _:
+      False{}
+
 def Wd.all_data(ws: List<&2, Wd>) -> Bool:
   match ws:
     case Nil{}:
@@ -111,10 +119,12 @@ type Test is Data:
   # of two addresses or of two numbers
   Test.eq{}
   Test.lt{}
-  # x is a constructor; the constructor k; k, with n fields, when it is k
+  # x is a constructor; the constructor k; k, with n fields, when it is k; k
+  # with n fields
   Test.is_ctor{}
   Test.ctor{k: List<&2, Word(8n)>}
   Test.count{k: List<&2, Word(8n)>, n: Nat}
+  Test.exact{k: List<&2, Word(8n)>, n: Nat}
   # x is a pair; of the quantity q; of a live first component
   Test.is_pair{}
   Test.pair{q: Bk.Quan}
@@ -154,6 +164,10 @@ type Op is Data:
   # constructor of the label x with y < 16 fields, at no address
   Op.label{}
   Op.build{}
+  # the constructor of the label x whose fields fit no test; the pointer x, as
+  # Data
+  Op.odd{}
+  Op.data{}
   # the pointer x with the address y; the address of a pointer or a mark
   Op.move{}
   Op.adr{}
@@ -198,7 +212,8 @@ type Ins is Data:
   Ins.cell{t: Cell, es: List<&2, Exp>, c: Ins}
   # bind the word that the function u of the runtime gives
   Ins.call{u: Nat, es: List<&2, Exp>, c: Ins}
-  # bind the word of a when the test holds, else what u gives
+  # bind the word of a when the test holds, else what u gives; when that is
+  # none, end with the status that says that the program has no result
   Ins.fix{o: Test, x: Exp, y: Exp, a: Exp, u: Nat, es: List<&2, Exp>, c: Ins}
   # put e in the word i of the cell at the address a; in the register i
   Ins.store{a: Exp, i: Nat, e: Exp, c: Ins}
@@ -269,6 +284,46 @@ def Name.bool(b: Bool) -> List<&2, Word(8n)>:
     case False{}:
       Pg.Program.name.false()
 
+# the constructors that can be numbers
+type Special is Data:
+  Special.zero{}
+  Special.succ{}
+  Special.wnil{}
+  Special.wcon{}
+  Special.u32{}
+  # any other label
+  Special.none{}
+
+def Special.if(hit: Bool, s: Special, rest: Unit -> Special) -> Special:
+  match hit:
+    case True{}:
+      s
+    case False{}:
+      rest(Unit{})
+
+def Special.of(+k: List<&2, Word(8n)>) -> Special:
+  Special.if(Sd.Name.is_eq(k, Name.zero()), Special.zero{}, u =>
+    Special.if(Sd.Name.is_eq(k, Name.succ()), Special.succ{}, u =>
+      Special.if(Sd.Name.is_eq(k, Pg.Program.name.wnil()), Special.wnil{}, u =>
+        Special.if(Sd.Name.is_eq(k, Pg.Program.name.wcon()), Special.wcon{}, u =>
+          Special.if(Sd.Name.is_eq(k, Name.u32()), Special.u32{}, u => Special.none{})))))
+
+# Statuses
+# --------
+
+# the status of a run: a result, no more memory, no result, a request
+def Status.ok() -> Wd:
+  Wd.num{0n}
+
+def Status.memory() -> Wd:
+  Wd.num{1n}
+
+def Status.none() -> Wd:
+  Wd.num{2n}
+
+def Status.more() -> Wd:
+  Wd.num{3n}
+
 # Meaning of the tests and operations
 # -----------------------------------
 #
@@ -288,6 +343,8 @@ def Wd.label(w: Wd) -> Maybe<&2, List<&2, Word(8n)>>:
     case Wd.ptr{Cell.ctor{k, _}, _, _}:
       Some{k}
     case Wd.ctor{k}:
+      Some{k}
+    case Wd.odd{k}:
       Some{k}
     case Wd.nat{0n}:
       Some{Name.zero()}
@@ -455,8 +512,14 @@ def Test.calc(o: Test, x: Wd, y: Wd) -> Maybe<&2, Bool>:
       Some{Maybe.is_some(&2, List<&2, Word(8n)>, Wd.label(w))}
     case Test.ctor{k} w _:
       Some{Label.is(Wd.label(w), k)}
+    case Test.count{_, _} Wd.odd{_} _:
+      Some{False{}}
     case Test.count{k, n} +w _:
       Test.count.if(Label.is(Wd.label(w), k), n, Wd.count(w))
+    case Test.exact{_, _} Wd.odd{_} _:
+      Some{False{}}
+    case Test.exact{k, n} +w _:
+      Some{Label.is(Wd.label(w), k) && Nat.is_eq(n, Wd.count(w))}
     case Test.is_pair{} Wd.ptr{Cell.pair{_}, _, _} _:
       Some{True{}}
     case Test.pair{q} Wd.ptr{Cell.pair{p}, _, _} _:
@@ -640,6 +703,10 @@ def Op.calc(o: Op, x: Wd, y: Wd) -> Maybe<&2, Wd>:
       Some{Wd.lab{k}}
     case Op.build{} Wd.lab{k} Wd.num{n}:
       Op.build.of(k, n)
+    case Op.odd{} Wd.lab{k} _:
+      Some{Wd.odd{k}}
+    case Op.data{} Wd.ptr{t, _, a} _:
+      Some{Wd.ptr{t, True{}, a}}
     case Op.move{} Wd.ptr{t, d, _} Wd.adr{a}:
       Some{Wd.ptr{t, d, a}}
     case Op.adr{} Wd.ptr{_, _, a} _:
@@ -1156,6 +1223,21 @@ def Res.adr(a: Maybe<&2, Nat>, f: Nat -> Res) -> Res:
     case None{}:
       Res.wrong{}
 
+def Res.need.if(none: Bool, w: Wd, s: State, f: Wd -> State -> Res) -> Res:
+  match none:
+    case True{}:
+      Res.ret{Status.none(), s}
+    case False{}:
+      f(w, s)
+
+# the same, but the word none ends the run
+def Res.need(r: Res, f: Wd -> State -> Res) -> Res:
+  match r:
+    case Res.ret{+w, s}:
+      Res.need.if(Wd.is_none(w), w, s, f)
+    case r0:
+      r0
+
 def Res.fix(b: Maybe<&2, Bool>, w: Maybe<&2, Wd>, f: Wd -> Res, g: Unit -> Res) -> Res:
   match b:
     case Some{True{}}:
@@ -1195,7 +1277,7 @@ def Ins.run(n: Nat, c: Ins, +ls: List<&2, Wd>, +s: State, +fs: List<&2, Fun>) ->
     case 1n+(+p) Ins.fix{o, x, y, a, f, es, +d}:
       Res.fix(State.test(s, o, x, y, ls), State.exp(s, a, ls), w => Ins.run(1n+p, d, Wds.snoc(ls, w), s, fs), u =>
         Res.words(State.exps(s, es, ls), +ws => Res.code(Fun.code(Fun.find(fs, Fn.rt{f}), List.length(&2, Wd, ws)), b =>
-          Res.then(Ins.run(p, b, ws, s, fs), w => s2 => Ins.run(1n+p, d, Wds.snoc(ls, w), s2, fs)))))
+          Res.need(Ins.run(p, b, ws, s, fs), w => s2 => Ins.run(1n+p, d, Wds.snoc(ls, w), s2, fs)))))
     case 0n Ins.jump{_, _}:
       Res.more{}
     case 1n+p Ins.jump{f, es}:

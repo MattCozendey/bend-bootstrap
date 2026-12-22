@@ -1,23 +1,23 @@
 import Base
-import ../../Shared/shared.bend as Sd
 import ../../Book/impl.bend as Bk
 import ../../Program/impl.bend as Pg
-import ../Names/impl.bend as Nm
 import ../Code/impl.bend as Cd
 import ../Native/impl.bend as Nt
+import ../Flow/impl.bend as Fl
 
 # Selection
 # =========
 #
-# The functions of the low language (Native) for a code (Code): one for each
-# def, and one for each code that a frame, a function or a thunk holds. A
-# value is one word, and the environment of a code is static: each level is a
-# local or a word that is known.
+# The functions of the low language (Native) for the blocks of a program
+# (Flow), one for each. A value is one word, and the environment of a code is
+# static: each level is an expression, a local or a load from a cell that a
+# local points to.
 #
-# A function's code takes its cell, the argument and the frame below; a
-# thunk's code takes its cell and the frame below; a frame's code takes the
-# value that it waited for and its cell; and a def that is a code to run takes
-# its values and the frame below. All of them end with the status of the run.
+# The words of a function: those that it is called with, then the frame below.
+# A function's code is called with its cell and the argument, a thunk's code
+# with its cell, a frame's code with the value that it waited for and its cell,
+# and any other block with its values. A frame's cell has the frame below. All
+# of them end with the status of the run.
 
 # Functions of the runtime
 # ------------------------
@@ -26,9 +26,9 @@ import ../Native/impl.bend as Nt
 def Rt.done() -> Nat:
   0n
 
-# the constructor that a word is, from its label and how many fields it has;
-# and the pair that a constructor is
-def Rt.case() -> Nat:
+# Flow's Code.norm of a word that is no constructor, or none; and the pair that
+# a constructor is, or none
+def Rt.norm() -> Nat:
   1n
 
 def Rt.split() -> Nat:
@@ -50,50 +50,68 @@ def Rt.apply(t: Bool) -> Nat:
     case True{}:
       6n
 
-# the code of a thunk that is stuck
-def Rt.stuck() -> Nat:
-  7n
+# a cell of the constructor Succ, WCon or U32, whose fields make no number
+def Rt.box(s: Nt.Special) -> Nat:
+  match s:
+    case Nt.Special.succ{}:
+      18n
+    case Nt.Special.wcon{}:
+      40n
+    case _:
+      41n
 
 # collect, and go on with a function of n words
 def Rt.collect(n: Nat) -> Nat:
-  Nat.add(40n, n)
+  Nat.add(42n, n)
 
-# the words that Rt.split may take
+# the words that Rt.norm and Rt.split may take
+def Norm.room() -> Nat:
+  16n
+
 def Split.room() -> Nat:
   32n
 
 # Words
 # -----
 
-# the status of a run: a result, no more memory, no result, a request
-def Status.ok() -> Nt.Wd:
-  Nt.Wd.num{0n}
-
-def Status.memory() -> Nt.Wd:
-  Nt.Wd.num{1n}
-
-def Status.none() -> Nt.Wd:
-  Nt.Wd.num{2n}
-
-def Status.more() -> Nt.Wd:
-  Nt.Wd.num{3n}
-
 # an expression that a test or an operation of one word does not look at
 def Exp.any() -> Nt.Exp:
   Nt.Exp.imm{Nt.Wd.none{}}
 
-def Wd.ctor.if(zero: Bool, wnil: Bool, k: List<&2, Word(8n)>) -> Nt.Wd:
-  match zero wnil:
-    case True{} _:
-      Nt.Wd.nat{0n}
-    case False{} True{}:
-      Nt.Wd.word{0n, WNil{}}
-    case False{} False{}:
-      Nt.Wd.ctor{k}
+def Wd.fun(vs: Fl.Val, w: Nt.Wd) -> Nt.Wd:
+  match vs:
+    case Fl.Val.nil{}:
+      w
+    case _:
+      Nt.Wd.none{}
 
-# the constructor k with no fields
-def Wd.ctor(+k: List<&2, Word(8n)>) -> Nt.Wd:
-  Wd.ctor.if(Sd.Name.is_eq(k, Nt.Name.zero()), Sd.Name.is_eq(k, Pg.Program.name.wnil()), k)
+# the word of a value that has no cell
+def Wd.of(v: Fl.Val) -> Nt.Wd:
+  match v:
+    case Fl.Val.lab{k}:
+      Nt.Wd.lab{k}
+    case Fl.Val.rfl{}:
+      Nt.Wd.rfl{}
+    case Fl.Val.opq{}:
+      Nt.Wd.opq{}
+    case Fl.Val.nil{}:
+      Nt.Wd.nil{}
+    case Fl.Val.ctor{k, vs}:
+      Wd.fun(vs, Nt.Wd.ctor{k})
+    case Fl.Val.odd{k}:
+      Nt.Wd.odd{k}
+    case Fl.Val.nat{n}:
+      Nt.Wd.nat{n}
+    case Fl.Val.u32{U32{w}}:
+      Nt.Wd.u32{w}
+    case Fl.Val.word{n, w}:
+      Nt.Wd.word{n, w}
+    case Fl.Val.fun{d, f, vs}:
+      Wd.fun(vs, Nt.Wd.fun{d, f})
+    case Fl.Val.exp{f, vs}:
+      Wd.fun(vs, Nt.Wd.exp{f})
+    case _:
+      Nt.Wd.none{}
 
 # Environments
 # ------------
@@ -115,78 +133,26 @@ def Env.snoc(env: List<&2, Nt.Exp>, e: Nt.Exp) -> List<&2, Nt.Exp>:
     case Con{x, rest}:
       Con{x, Env.snoc(rest, e)}
 
-def Dead.of(d: Maybe<&2, Bool>) -> Bool:
-  match d:
-    case Some{b}:
-      b
-    case None{}:
-      False{}
+def Env.append(env: List<&2, Nt.Exp>, es: List<&2, Nt.Exp>) -> List<&2, Nt.Exp>:
+  match env:
+    case Nil{}:
+      es
+    case Con{x, rest}:
+      Con{x, Env.append(rest, es)}
 
-# the word of an atom. dd: which defs are functions of a dead argument
-def Atom.exp(+dd: Nm.Trie<Bool>, env: List<&2, Nt.Exp>, a: Cd.Atom) -> Nt.Exp:
+def Atom.exp(env: List<&2, Nt.Exp>, a: Fl.Atom) -> Nt.Exp:
   match a:
-    case Cd.Atom.loc{i}:
+    case Fl.Atom.loc{i}:
       Env.at(env, i)
-    case Cd.Atom.lab{k}:
-      Nt.Exp.imm{Nt.Wd.lab{k}}
-    case Cd.Atom.rfl{}:
-      Nt.Exp.imm{Nt.Wd.rfl{}}
-    case Cd.Atom.opq{}:
-      Nt.Exp.imm{Nt.Wd.opq{}}
-    case Cd.Atom.nil{}:
-      Nt.Exp.imm{Nt.Wd.nil{}}
-    case Cd.Atom.glo{+k}:
-      Nt.Exp.imm{Nt.Wd.fun{Dead.of(Nm.Trie.get(Bool, k, dd)), Nt.Fn.def{k, 0n}}}
-    case Cd.Atom.bad{}:
-      Nt.Exp.imm{Nt.Wd.exp{Nt.Fn.rt{Rt.stuck()}}}
+    case Fl.Atom.imm{v}:
+      Nt.Exp.imm{Wd.of(v)}
 
-def Atom.exps(+dd: Nm.Trie<Bool>, +env: List<&2, Nt.Exp>, as: List<&2, Cd.Atom>) -> List<&2, Nt.Exp>:
+def Atom.exps(+env: List<&2, Nt.Exp>, as: List<&2, Fl.Atom>) -> List<&2, Nt.Exp>:
   match as:
     case Nil{}:
       Nil{}
     case Con{a, rest}:
-      Con{Atom.exp(dd, env, a), Atom.exps(dd, env, rest)}
-
-# What a code captures
-# --------------------
-
-# the words that a cell stores, the environment of its code, and how many
-# words the cell stores
-type Caps is Data:
-  Caps{es: List<&2, Nt.Exp>, env: List<&2, Nt.Exp>, n: Nat}
-
-def Caps.con(e: Nt.Exp, l: Nt.Exp, r: Caps) -> Caps:
-  match r:
-    case Caps{es, env, n}:
-      Caps{Con{e, es}, Con{l, env}, 1n+n}
-
-def Caps.known(e: Nt.Exp, r: Caps) -> Caps:
-  match r:
-    case Caps{es, env, n}:
-      Caps{es, Con{e, env}, n}
-
-# the captured values es; the code finds each in a local, from l on, or knows
-# it; last: the environment after them
-def Caps.of(es: List<&2, Nt.Exp>, +l: Nat, last: List<&2, Nt.Exp>) -> Caps:
-  match es:
-    case Nil{}:
-      Caps{Nil{}, last, 0n}
-    case Con{Nt.Exp.imm{w}, rest}:
-      Caps.known(Nt.Exp.imm{w}, Caps.of(rest, l, last))
-    case Con{e, rest}:
-      Caps.con(e, Nt.Exp.loc{l}, Caps.of(rest, 1n+l, last))
-
-# c, after it binds the n words of the cell e from the word i on
-def Caps.load(n: Nat, e: Nt.Exp, +i: Nat, c: Nt.Ins) -> Nt.Ins:
-  match n:
-    case 0n:
-      c
-    case 1n+p:
-      +e0 = e
-      Nt.Ins.let{Nt.Exp.load{e0, i}, Caps.load(p, e0, 1n+i, c)}
-
-# Functions
-# ---------
+      Con{Atom.exp(env, a), Atom.exps(env, rest)}
 
 # the first n locals, before es
 def Exp.locs(n: Nat, +i: Nat, es: List<&2, Nt.Exp>) -> List<&2, Nt.Exp>:
@@ -196,63 +162,20 @@ def Exp.locs(n: Nat, +i: Nat, es: List<&2, Nt.Exp>) -> List<&2, Nt.Exp>:
     case 1n+p:
       Con{Nt.Exp.loc{i}, Exp.locs(p, 1n+i, es)}
 
-# the function f of n words and of the code c, which takes m words for cells
-def Fun.of(m: Nat, +f: Nt.Fn, +n: Nat, c: Nt.Ins) -> Nt.Fun:
-  match m:
+# n words of the cell at the local l, from the word i on
+def Exp.loads(n: Nat, +l: Nat, +i: Nat) -> List<&2, Nt.Exp>:
+  match n:
     case 0n:
-      Nt.Fun{f, n, c}
-    case 1n+(+p):
-      Nt.Fun{f, n, Nt.Ins.if{Nt.Test.lt{}, Nt.Exp.reg{Nt.Reg.lim()}, Nt.Exp.op{Nt.Op.plus{}, Nt.Exp.reg{Nt.Reg.hp()}, Nt.Exp.imm{Nt.Wd.num{1n+p}}},
-        Nt.Ins.jump{Nt.Fn.rt{Rt.collect(n)}, Exp.locs(n, 0n, [Nt.Exp.imm{Nt.Wd.num{1n+p}}, Nt.Exp.imm{Nt.Wd.hdr{0n, f}}])}, c}}
-
-# where the code belongs: to the def k, or to the runtime
-type Home is Data:
-  Home.def{k: List<&2, Word(8n)>}
-  Home.rt{}
-
-# its function u
-def Home.fn(o: Home, u: Nat) -> Nt.Fn:
-  match o:
-    case Home.def{k}:
-      Nt.Fn.def{k, u}
-    case Home.rt{}:
-      Nt.Fn.rt{u}
-
-# the instructions of a code, the words that they take for cells, the functions
-# made so far, the last one first, and the next function's number
-type Gen is Data:
-  Gen{c: Nt.Ins, m: Nat, fs: List<&2, Nt.Fun>, u: Nat}
-
-def Gen.with(g: Gen, m: Nat, f: Nt.Ins -> Nt.Ins) -> Gen:
-  match g:
-    case Gen{c, m0, fs, u}:
-      Gen{f(c), Nat.add(m, m0), fs, u}
-
-def Gen.or.of(g: Gen, c: Nt.Ins, m: Nat, f: Nt.Ins -> Nt.Ins -> Nt.Ins) -> Gen:
-  match g:
-    case Gen{c2, m2, fs, u}:
-      Gen{f(c, c2), Nat.max(m, m2), fs, u}
-
-# the code g or the code that next gives, with the functions of both
-def Gen.or(g: Gen, next: List<&2, Nt.Fun> -> Nat -> Gen, f: Nt.Ins -> Nt.Ins -> Nt.Ins) -> Gen:
-  match g:
-    case Gen{c, m, fs, u}:
-      Gen.or.of(next(fs, u), c, m, f)
-
-# g is the code of a function of n words, which first does f; next gets the
-# function's name
-def Gen.fun(g: Gen, +o: Home, n: Nat, f: Nt.Ins -> Nt.Ins, next: Nt.Fn -> List<&2, Nt.Fun> -> Nat -> Gen) -> Gen:
-  match g:
-    case Gen{c, m, fs, +u}:
-      +fn = Home.fn(o, u)
-      next(fn, Con{Fun.of(m, fn, n, f(c)), fs}, 1n+u)
+      Nil{}
+    case 1n+p:
+      Con{Nt.Exp.load{Nt.Exp.loc{l}, i}, Exp.loads(p, l, 1n+i)}
 
 # Instructions
 # ------------
 
 # end with the status that says that the program has no result
 def Ins.stuck() -> Nt.Ins:
-  Nt.Ins.ret{Nt.Exp.imm{Status.none()}}
+  Nt.Ins.ret{Nt.Exp.imm{Nt.Status.none()}}
 
 # give the word e to the frame k
 def Ins.give(e: Nt.Exp, +k: Nt.Exp) -> Nt.Ins:
@@ -283,13 +206,9 @@ def Ins.eval(+e: Nt.Exp, +k: Nt.Exp) -> Nt.Ins:
     Nt.Ins.if{Nt.Test.exp{}, e, Exp.any(), Nt.Ins.goto{Exp.code(e), [e, k]},
       Nt.Ins.jump{Nt.Fn.rt{Rt.eval()}, [e, k]}}}
 
-# bind the pair that e is, or none
+# bind the pair that e is
 def Ins.pair(+e: Nt.Exp, c: Nt.Ins) -> Nt.Ins:
   Nt.Ins.fix{Nt.Test.is_pair{}, e, Exp.any(), e, Rt.split(), [e], c}
-
-# bind the two words of the cell e
-def Ins.both(+e: Nt.Exp, c: Nt.Ins) -> Nt.Ins:
-  Nt.Ins.let{Nt.Exp.load{e, 0n}, Nt.Ins.let{Nt.Exp.load{e, 1n}, c}}
 
 def Test.first(d: Bool) -> Nt.Test:
   match d:
@@ -302,11 +221,18 @@ def Test.first(d: Bool) -> Nt.Test:
 def Exp.flag(e: Nt.Exp) -> Nt.Exp:
   Nt.Exp.if{Nt.Test.pair{Bk.Quan.Q0{}}, e, Exp.any(), Nt.Exp.imm{Nt.Wd.lab{Cd.Name.quan(True{})}}, Nt.Exp.imm{Nt.Wd.lab{Cd.Name.quan(False{})}}}
 
-# bind e as a constructor: the constructor k with n fields, when it is that
-def Ins.ctor(+e: Nt.Exp, k: List<&2, Word(8n)>, n: Nat, c: Nt.Ins) -> Nt.Ins:
-  Nt.Ins.fix{Nt.Test.is_ctor{}, e, Exp.any(), e, Rt.case(), [e, Nt.Exp.imm{Nt.Wd.lab{k}}, Nt.Exp.imm{Nt.Wd.num{n}}], c}
+# bind e as a constructor
+def Ins.norm(+e: Nt.Exp, c: Nt.Ins) -> Nt.Ins:
+  Nt.Ins.fix{Nt.Test.is_ctor{}, e, Exp.any(), e, Rt.norm(), [e], c}
 
-# bind the n fields of e, the constructor k, from the field i on
+def Code.is_stuck(c: Fl.Code) -> Bool:
+  match c:
+    case Fl.Code.stuck{}:
+      True{}
+    case _:
+      False{}
+
+# bind the fields from i on, n of them, of e, the constructor k
 def Ins.fields(n: Nat, +k: List<&2, Word(8n)>, +e: Nt.Exp, +i: Nat, c: Nt.Ins) -> Nt.Ins:
   match n:
     case 0n:
@@ -317,152 +243,190 @@ def Ins.fields(n: Nat, +k: List<&2, Word(8n)>, +e: Nt.Exp, +i: Nat, c: Nt.Ins) -
 # Codes
 # -----
 
-# a frame, from what its code captures: body gives the code of the frame, and
-# rest the code that runs before it
-def Push.gen(r: Caps, +o: Home, +k: Nt.Exp, body: List<&2, Nt.Exp> -> Nat -> Gen, rest: List<&2, Nt.Fun> -> Nat -> Gen) -> Gen:
-  match r:
-    case Caps{+es, env, +m}:
-      Gen.fun(body(env, 3n+m), o, 2n, c => Nt.Ins.let{Nt.Exp.load{Nt.Exp.loc{1n}, 1n}, Caps.load(m, Nt.Exp.loc{1n}, 2n, c)},
-        +fn => fs => u => Gen.with(rest(fs, u), 2n+m, c => Nt.Ins.cell{Nt.Cell.frame{}, Con{Nt.Exp.imm{Nt.Wd.hdr{2n+m, fn}}, Con{k, es}}, c}))
+# the instructions of a code, and the words that they take for cells
+type Gen is Data:
+  Gen{c: Nt.Ins, m: Nat}
 
-# a cell of the kind t, or the word w when the code captures nothing
-def Hold.gen(+m: Nat, w: Nt.Wd, +t: Nt.Cell, +fn: Nt.Fn, +es: List<&2, Nt.Exp>, +n: Nat, fs: List<&2, Nt.Fun>, u: Nat, rest: Nt.Exp -> Nat -> List<&2, Nt.Fun> -> Nat -> Gen) -> Gen:
+def Gen.with(g: Gen, m: Nat, f: Nt.Ins -> Nt.Ins) -> Gen:
+  match g:
+    case Gen{c, m0}:
+      Gen{f(c), Nat.add(m, m0)}
+
+def Gen.or(g: Gen, h: Gen, f: Nt.Ins -> Nt.Ins -> Nt.Ins) -> Gen:
+  match g h:
+    case Gen{c, m} Gen{d, n}:
+      Gen{f(c, d), Nat.max(m, n)}
+
+# a cell whose first word names its code: the function f, or the word w when
+# it captures nothing
+def Hold.cell(es: List<&2, Nt.Exp>, w: Nt.Wd, t: Nt.Cell, f: Nt.Fn, c: Nt.Ins) -> Nt.Ins:
+  match es:
+    case Nil{}:
+      Nt.Ins.let{Nt.Exp.imm{w}, c}
+    case Con{e, +rest}:
+      Nt.Ins.cell{t, Con{Nt.Exp.imm{Nt.Wd.hdr{2n+List.length(&2, Nt.Exp, rest), f}}, Con{e, rest}}, c}
+
+# a constructor that can be a number: s names it
+def Ctor.special(s: Nt.Special, +k: List<&2, Word(8n)>, es: List<&2, Nt.Exp>, c: Nt.Ins) -> Nt.Ins:
+  match s es:
+    case Nt.Special.succ{} Con{+x, Nil{}}:
+      Nt.Ins.fix{Nt.Test.small{}, x, Exp.any(), Nt.Exp.op{Nt.Op.succ{}, x, Exp.any()}, Rt.box(Nt.Special.succ{}), [x], c}
+    case Nt.Special.wcon{} Con{+x, Con{+y, Nil{}}}:
+      Nt.Ins.fix{Nt.Test.bits{}, x, y, Nt.Exp.op{Nt.Op.cons{}, x, y}, Rt.box(Nt.Special.wcon{}), [x, y], c}
+    case Nt.Special.u32{} Con{+x, Nil{}}:
+      Nt.Ins.fix{Nt.Test.full{}, x, Exp.any(), Nt.Exp.op{Nt.Op.to_u32{}, x, Exp.any()}, Rt.box(Nt.Special.u32{}), [x], c}
+    case _ +es0:
+      Nt.Ins.cell{Nt.Cell.ctor{k, List.length(&2, Nt.Exp, es0)}, es0, c}
+
+def Op.ins(o: Fl.Op, +env: List<&2, Nt.Exp>, c: Nt.Ins) -> Nt.Ins:
+  match o:
+    case Fl.Op.tup{q, a, b}:
+      Nt.Ins.cell{Nt.Cell.pair{q}, [Atom.exp(env, a), Atom.exp(env, b)], c}
+    case Fl.Op.con{a, b}:
+      Nt.Ins.cell{Nt.Cell.con{}, [Atom.exp(env, a), Atom.exp(env, b)], c}
+    case Fl.Op.ctor{+k, as}:
+      Ctor.special(Nt.Special.of(k), k, Atom.exps(env, as), c)
+    case Fl.Op.fun{+d, +f, as}:
+      Hold.cell(Atom.exps(env, as), Nt.Wd.fun{d, f}, Nt.Cell.fun{d}, f, c)
+    case Fl.Op.exp{+f, as}:
+      Hold.cell(Atom.exps(env, as), Nt.Wd.exp{f}, Nt.Cell.exp{}, f, c)
+    case _:
+      Nt.Ins.trap{}
+
+# the words that the cell of o takes
+def Op.room(o: Fl.Op) -> Nat:
+  match o:
+    case Fl.Op.tup{_, _, _}:
+      2n
+    case Fl.Op.con{_, _}:
+      2n
+    case Fl.Op.ctor{_, as}:
+      List.length(&2, Fl.Atom, as)
+    case Fl.Op.fun{_, _, as}:
+      1n+List.length(&2, Fl.Atom, as)
+    case Fl.Op.exp{_, as}:
+      1n+List.length(&2, Fl.Atom, as)
+    case _:
+      0n
+
+# the fields of the constructor k at the local l: loads, or locals when k can
+# be a number
+type Fields is Data:
+  Fields.load{}
+  Fields.let{}
+
+def Fields.of(s: Nt.Special) -> Fields:
+  match s:
+    case Nt.Special.none{}:
+      Fields.load{}
+    case _:
+      Fields.let{}
+
+# the case of the constructor k with the fields r of the word e: go gives the
+# code of the case from its environment and its next local
+def Arm.gen(s: Fields, +r: Nat, +k: List<&2, Word(8n)>, +e: Nt.Exp, +n: Nat, env: List<&2, Nt.Exp>, go: List<&2, Nt.Exp> -> Nat -> Gen) -> Gen:
+  match s e:
+    case Fields.load{} Nt.Exp.loc{l}:
+      go(Env.append(env, Exp.loads(r, l, 0n)), n)
+    case _ e0:
+      Gen.with(go(Env.append(env, Exp.locs(r, n, Nil{})), Nat.add(r, n)), 0n, c => Ins.fields(r, k, e0, 0n, c))
+
+# h when e is the constructor k with n fields; last: m is stuck
+def Arm.ins(last: Bool, +k: List<&2, Word(8n)>, n: Nat, +e: Nt.Exp, h: Nt.Ins, m: Nt.Ins) -> Nt.Ins:
+  match last:
+    case True{}:
+      Nt.Ins.if{Nt.Test.exact{k, n}, e, Exp.any(), h, m}
+    case False{}:
+      Nt.Ins.if{Nt.Test.ctor{k}, e, Exp.any(), Nt.Ins.if{Nt.Test.count{k, n}, e, Exp.any(), h, Ins.stuck()}, m}
+
+# the instructions of c, with the environment env, the frame k and n locals
+def Code.gen(c: Fl.Code, +env: List<&2, Nt.Exp>, +k: Nt.Exp, +n: Nat) -> Gen:
+  match c:
+    case Fl.Code.op{+o, c2}:
+      Gen.with(Code.gen(c2, Env.snoc(env, Nt.Exp.loc{n}), k, 1n+n), Op.room(o), d => Op.ins(o, env, d))
+    case Fl.Code.push{f, +as, c2}:
+      +m = Nat.add(2n, List.length(&2, Fl.Atom, as))
+      Gen.with(Code.gen(c2, env, Nt.Exp.loc{n}, 1n+n), m,
+        d => Nt.Ins.cell{Nt.Cell.frame{}, Con{Nt.Exp.imm{Nt.Wd.hdr{m, f}}, Con{k, Atom.exps(env, as)}}, d})
+    case Fl.Code.open{a, c2}:
+      Gen.with(Code.gen(c2, Env.append(env, Exp.loads(2n, n, 0n)), k, 1n+n), 0n, d => Nt.Ins.let{Atom.exp(env, a), d})
+    case Fl.Code.split{d, a, c2}:
+      Gen.with(Code.gen(c2, Env.append(env, Exp.loads(2n, n, 0n)), k, 1n+n), Split.room(),
+        c3 => Ins.pair(Atom.exp(env, a), Nt.Ins.if{Test.first(d), Nt.Exp.loc{n}, Exp.any(), c3, Ins.stuck()}))
+    case Fl.Code.unpair{a, c2}:
+      Gen.with(Code.gen(c2, Env.append(env, Con{Nt.Exp.loc{1n+n}, Exp.loads(2n, n, 0n)}), k, 2n+n), Split.room(),
+        c3 => Ins.pair(Atom.exp(env, a), Nt.Ins.let{Exp.flag(Nt.Exp.loc{n}), c3}))
+    case Fl.Code.data{a, c2}:
+      Gen.with(Code.gen(c2, env, k, n), 0n, d => Nt.Ins.if{Nt.Test.data{}, Atom.exp(env, a), Exp.any(), d, Ins.stuck()})
+    case Fl.Code.rfl{a, c2}:
+      Gen.with(Code.gen(c2, env, k, n), 0n, d => Nt.Ins.if{Nt.Test.rfl{}, Atom.exp(env, a), Exp.any(), d, Ins.stuck()})
+    case Fl.Code.mat{a, +j, h, m}:
+      +e = Atom.exp(env, a)
+      Gen.or(Code.gen(h, env, k, n), Code.gen(m, env, k, n),
+        ch => cm => Nt.Ins.if{Nt.Test.lab{j}, e, Exp.any(), ch, Nt.Ins.if{Nt.Test.is_lab{}, e, Exp.any(), cm, Ins.stuck()}})
+    case Fl.Code.norm{a, c2}:
+      Gen.with(Code.gen(c2, Env.snoc(env, Nt.Exp.loc{n}), k, 1n+n), Norm.room(), d => Ins.norm(Atom.exp(env, a), d))
+    case Fl.Code.arm{a, +j, +r, h, +m}:
+      +e = Atom.exp(env, a)
+      Gen.or(Arm.gen(Fields.of(Nt.Special.of(j)), r, j, e, n, env, env2 => n2 => Code.gen(h, env2, k, n2)), Code.gen(m, env, k, n),
+        ch => cm => Arm.ins(Code.is_stuck(m), j, r, e, ch, cm))
+    case Fl.Code.ret{a}:
+      Gen{Ins.give(Atom.exp(env, a), k), 0n}
+    case Fl.Code.eval{a}:
+      Gen{Ins.eval(Atom.exp(env, a), k), 0n}
+    case Fl.Code.app{d, f, x}:
+      Gen{Ins.app(d, Atom.exp(env, f), Atom.exp(env, x), k), 0n}
+    case Fl.Code.apply{t, f, p}:
+      Gen{Nt.Ins.jump{Nt.Fn.rt{Rt.apply(t)}, [Atom.exp(env, f), Atom.exp(env, p), k]}, 0n}
+    case Fl.Code.jump{f, as}:
+      Gen{Nt.Ins.jump{f, Env.snoc(Atom.exps(env, as), k)}, 0n}
+    case Fl.Code.min{a, b}:
+      Gen{Nt.Ins.call{Rt.min(), [Atom.exp(env, a), Atom.exp(env, b)],
+        Nt.Ins.if{Nt.Test.none{}, Nt.Exp.loc{n}, Exp.any(), Ins.stuck(), Ins.give(Nt.Exp.loc{n}, k)}}, 0n}
+    case _:
+      Gen{Ins.stuck(), 0n}
+
+# Functions
+# ---------
+
+# the function f of n words and of the code c, which takes m words for cells
+def Fun.of(m: Nat, +f: Nt.Fn, +n: Nat, c: Nt.Ins) -> Nt.Fun:
   match m:
     case 0n:
-      rest(Nt.Exp.imm{w}, n, fs, u)
+      Nt.Fun{f, n, c}
     case 1n+(+p):
-      Gen.with(rest(Nt.Exp.loc{n}, 1n+n, fs, u), 2n+p, c => Nt.Ins.cell{t, Con{Nt.Exp.imm{Nt.Wd.hdr{2n+p, fn}}, es}, c})
+      Nt.Fun{f, n, Nt.Ins.if{Nt.Test.lt{}, Nt.Exp.reg{Nt.Reg.lim()}, Nt.Exp.op{Nt.Op.plus{}, Nt.Exp.reg{Nt.Reg.hp()}, Nt.Exp.imm{Nt.Wd.num{1n+p}}},
+        Nt.Ins.jump{Nt.Fn.rt{Rt.collect(n)}, Exp.locs(n, 0n, [Nt.Exp.imm{Nt.Wd.num{1n+p}}, Nt.Exp.imm{Nt.Wd.hdr{0n, f}}])}, c}}
 
-# a function of an argument that is dead (d) or not
-def Clo.gen(r: Caps, +o: Home, +d: Bool, +n: Nat, body: List<&2, Nt.Exp> -> Nat -> Gen, rest: Nt.Exp -> Nat -> List<&2, Nt.Fun> -> Nat -> Gen) -> Gen:
-  match r:
-    case Caps{es, env, +m}:
-      Gen.fun(body(env, 3n+m), o, 3n, c => Caps.load(m, Nt.Exp.loc{0n}, 1n, c),
-        +fn => fs => u => Hold.gen(m, Nt.Wd.fun{d, fn}, Nt.Cell.fun{d}, fn, es, n, fs, u, rest))
-
-def Thunk.gen(r: Caps, +o: Home, +n: Nat, body: List<&2, Nt.Exp> -> Nat -> Gen, rest: Nt.Exp -> Nat -> List<&2, Nt.Fun> -> Nat -> Gen) -> Gen:
-  match r:
-    case Caps{es, env, +m}:
-      Gen.fun(body(env, 2n+m), o, 2n, c => Caps.load(m, Nt.Exp.loc{0n}, 1n, c),
-        +fn => fs => u => Hold.gen(m, Nt.Wd.exp{fn}, Nt.Cell.exp{}, fn, es, n, fs, u, rest))
-
-def Env.append(env: List<&2, Nt.Exp>, es: List<&2, Nt.Exp>) -> List<&2, Nt.Exp>:
-  match env:
-    case Nil{}:
-      es
-    case Con{x, rest}:
-      Con{x, Env.append(rest, es)}
-
-# the instructions of c, with the environment env, the frame k and n locals.
-# dd: which defs are functions of a dead argument
-def Code.gen(c: Cd.Code, +dd: Nm.Trie<Bool>, +o: Home, +env: List<&2, Nt.Exp>, +k: Nt.Exp, +n: Nat, fs: List<&2, Nt.Fun>, u: Nat) -> Gen:
-  match c:
-    case Cd.Code.ret{a}:
-      Gen{Ins.give(Atom.exp(dd, env, a), k), 0n, fs, u}
-    case Cd.Code.eval{a}:
-      Gen{Ins.eval(Atom.exp(dd, env, a), k), 0n, fs, u}
-    case Cd.Code.app{d, f, x}:
-      Gen{Ins.app(d, Atom.exp(dd, env, f), Atom.exp(dd, env, x), k), 0n, fs, u}
-    case Cd.Code.apply{t, f, p}:
-      Gen{Nt.Ins.jump{Nt.Fn.rt{Rt.apply(t)}, [Atom.exp(dd, env, f), Atom.exp(dd, env, p), k]}, 0n, fs, u}
-    case Cd.Code.jump{j, i, as}:
-      Gen{Nt.Ins.jump{Nt.Fn.def{j, i}, Env.snoc(Atom.exps(dd, env, as), k)}, 0n, fs, u}
-    case Cd.Code.push{f, as, c2}:
-      Push.gen(Caps.of(Atom.exps(dd, env, as), 3n, [Nt.Exp.loc{0n}]), o, k,
-        env2 => n2 => Code.gen(f, dd, o, env2, Nt.Exp.loc{2n}, n2, fs, u),
-        fs2 => u2 => Code.gen(c2, dd, o, env, Nt.Exp.loc{n}, 1n+n, fs2, u2))
-    case Cd.Code.tup{+q, a, b, c2}:
-      +ea = Atom.exp(dd, env, a)
-      +eb = Atom.exp(dd, env, b)
-      Gen.with(Code.gen(c2, dd, o, Env.snoc(env, Nt.Exp.loc{n}), k, 1n+n, fs, u), 2n, d => Nt.Ins.cell{Nt.Cell.pair{q}, [ea, eb], d})
-    case Cd.Code.con{a, b, c2}:
-      +ea = Atom.exp(dd, env, a)
-      +eb = Atom.exp(dd, env, b)
-      Gen.with(Code.gen(c2, dd, o, Env.snoc(env, Nt.Exp.loc{n}), k, 1n+n, fs, u), 2n, d => Nt.Ins.cell{Nt.Cell.con{}, [ea, eb], d})
-    case Cd.Code.clo{d, f, as, c2}:
-      Clo.gen(Caps.of(Atom.exps(dd, env, as), 3n, [Nt.Exp.loc{1n}]), o, d, n,
-        env2 => n2 => Code.gen(f, dd, o, env2, Nt.Exp.loc{2n}, n2, fs, u),
-        e => n2 => fs2 => u2 => Code.gen(c2, dd, o, Env.snoc(env, e), k, n2, fs2, u2))
-    case Cd.Code.exp{f, as, c2}:
-      Thunk.gen(Caps.of(Atom.exps(dd, env, as), 2n, Nil{}), o, n,
-        env2 => n2 => Code.gen(f, dd, o, env2, Nt.Exp.loc{1n}, n2, fs, u),
-        e => n2 => fs2 => u2 => Code.gen(c2, dd, o, Env.snoc(env, e), k, n2, fs2, u2))
-    case Cd.Code.open{a, c2}:
-      +e = Atom.exp(dd, env, a)
-      Gen.with(Code.gen(c2, dd, o, Env.append(env, [Nt.Exp.loc{n}, Nt.Exp.loc{1n+n}]), k, 2n+n, fs, u), 0n, d => Ins.both(e, d))
-    case Cd.Code.split{+d, a, c2}:
-      +e = Atom.exp(dd, env, a)
-      Gen.with(Code.gen(c2, dd, o, Env.append(env, [Nt.Exp.loc{1n+n}, Nt.Exp.loc{2n+n}]), k, 3n+n, fs, u), Split.room(),
-        c3 => Ins.pair(e, Nt.Ins.if{Test.first(d), Nt.Exp.loc{n}, Exp.any(), Ins.both(Nt.Exp.loc{n}, c3), Ins.stuck()}))
-    case Cd.Code.unpair{a, c2}:
-      +e = Atom.exp(dd, env, a)
-      Gen.with(Code.gen(c2, dd, o, Env.append(env, [Nt.Exp.loc{1n+n}, Nt.Exp.loc{2n+n}, Nt.Exp.loc{3n+n}]), k, 4n+n, fs, u), Split.room(),
-        c3 => Ins.pair(e, Nt.Ins.if{Nt.Test.is_pair{}, Nt.Exp.loc{n}, Exp.any(), Nt.Ins.let{Exp.flag(Nt.Exp.loc{n}), Ins.both(Nt.Exp.loc{n}, c3)}, Ins.stuck()}))
-    case Cd.Code.data{a, c2}:
-      +e = Atom.exp(dd, env, a)
-      Gen.with(Code.gen(c2, dd, o, env, k, n, fs, u), 0n, d => Nt.Ins.if{Nt.Test.data{}, e, Exp.any(), d, Ins.stuck()})
-    case Cd.Code.mat{a, +j, h, m}:
-      +e = Atom.exp(dd, env, a)
-      Gen.or(Code.gen(h, dd, o, env, k, n, fs, u), fs2 => u2 => Code.gen(m, dd, o, env, k, n, fs2, u2),
-        ch => cm => Nt.Ins.if{Nt.Test.lab{j}, e, Exp.any(), ch, Nt.Ins.if{Nt.Test.is_lab{}, e, Exp.any(), cm, Ins.stuck()}})
-    case Cd.Code.case{a, +j, +r, h, m}:
-      +e = Atom.exp(dd, env, a)
-      Gen.or(Code.gen(h, dd, o, Env.append(env, Exp.locs(r, 1n+n, Nil{})), k, Nat.add(r, 1n+n), fs, u), fs2 => u2 => Code.gen(m, dd, o, env, k, 1n+n, fs2, u2),
-        ch => cm => Ins.ctor(e, j, r, Nt.Ins.if{Nt.Test.ctor{j}, Nt.Exp.loc{n}, Exp.any(),
-          Nt.Ins.if{Nt.Test.count{j, r}, Nt.Exp.loc{n}, Exp.any(), Ins.fields(r, j, Nt.Exp.loc{n}, 0n, ch), Ins.stuck()}, cm}))
-    case Cd.Code.rfl{a, c2}:
-      +e = Atom.exp(dd, env, a)
-      Gen.with(Code.gen(c2, dd, o, env, k, n, fs, u), 0n, d => Nt.Ins.if{Nt.Test.rfl{}, e, Exp.any(), d, Ins.stuck()})
-    case Cd.Code.min{a, b}:
-      Gen{Nt.Ins.call{Rt.min(), [Atom.exp(dd, env, a), Atom.exp(dd, env, b)],
-        Nt.Ins.if{Nt.Test.none{}, Nt.Exp.loc{n}, Exp.any(), Ins.stuck(), Ins.give(Nt.Exp.loc{n}, k)}}, 0n, fs, u}
-    case Cd.Code.cut{as, c2}:
-      Code.gen(c2, dd, o, Atom.exps(dd, env, as), k, n, fs, u)
-    case Cd.Code.mark{_, _, c2}:
-      Code.gen(c2, dd, o, env, k, n, fs, u)
-    case Cd.Code.stuck{}:
-      Gen{Ins.stuck(), 0n, fs, u}
-
-# Defs
-# ----
-
-# the blocks of a def, the last one first, and the functions that they hold
-type Blocks is Data:
-  Blocks{bs: List<&2, Nt.Fun>, fs: List<&2, Nt.Fun>, u: Nat}
-
-def Block.of(g: Gen, f: Nt.Fn, n: Nat, bs: List<&2, Nt.Fun>) -> Blocks:
+def Gen.fun(g: Gen, f: Nt.Fn, n: Nat) -> Nt.Fun:
   match g:
-    case Gen{c, m, fs, u}:
-      Blocks{Con{Fun.of(m, f, n, c), bs}, fs, u}
+    case Gen{c, m}:
+      Fun.of(m, f, n, c)
 
-# the function of a def: a function has its cell, the argument and the frame
-def Def.block(+dd: Nm.Trie<Bool>, d: Cd.Def, bs: List<&2, Nt.Fun>, fs: List<&2, Nt.Fun>, u: Nat) -> Blocks:
-  match d:
-    case Cd.Def.fun{+k, j, _, f}:
-      Block.of(Code.gen(f, dd, Home.def{k}, [Nt.Exp.imm{Nt.Wd.nil{}}, Nt.Exp.loc{1n}], Nt.Exp.loc{2n}, 3n, fs, u), Nt.Fn.def{k, j}, 3n, bs)
-    case Cd.Def.run{+k, j, f}:
-      Block.of(Code.gen(f, dd, Home.def{k}, [Nt.Exp.loc{0n}], Nt.Exp.loc{1n}, 2n, fs, u), Nt.Fn.def{k, j}, 2n, bs)
+# the environment of a block, from its extra value: what it captured is at the
+# local l, from the word i on
+def Held.env(n: Nat, x: Nt.Exp, l: Nat, i: Nat) -> List<&2, Nt.Exp>:
+  match n:
+    case 0n:
+      Nil{}
+    case 1n+p:
+      Con{x, Exp.loads(p, l, i)}
 
-def Funs.rev(fs: List<&2, Nt.Fun>, r: List<&2, Nt.Fun>) -> List<&2, Nt.Fun>:
-  match fs:
-    case Nil{}:
-      r
-    case Con{f, rest}:
-      Funs.rev(rest, Con{f, r})
-
-def Blocks.funs(b: Blocks) -> List<&2, Nt.Fun>:
+# the function of a block
+def Block.fun(b: Fl.Block) -> Nt.Fun:
   match b:
-    case Blocks{bs, fs, _}:
-      Funs.rev(bs, Funs.rev(fs, Nil{}))
+    case Fl.Block{f, Fl.Way.run{}, +n, c}:
+      Gen.fun(Code.gen(c, Exp.locs(n, 0n, Nil{}), Nt.Exp.loc{n}, 1n+n), f, 1n+n)
+    case Fl.Block{f, Fl.Way.fun{_}, n, c}:
+      Gen.fun(Code.gen(c, Held.env(n, Nt.Exp.loc{1n}, 0n, 1n), Nt.Exp.loc{2n}, 3n), f, 3n)
+    case Fl.Block{f, Fl.Way.exp{}, n, c}:
+      Gen.fun(Code.gen(c, Exp.loads(n, 0n, 1n), Nt.Exp.loc{1n}, 2n), f, 2n)
+    case Fl.Block{f, Fl.Way.frame{}, n, c}:
+      Gen.fun(Code.gen(c, Held.env(n, Nt.Exp.loc{0n}, 1n, 2n), Nt.Exp.load{Nt.Exp.loc{1n}, 1n}, 2n), f, 2n)
 
-def Defs.blocks(ds: List<&2, Cd.Def>, +dd: Nm.Trie<Bool>, b: Blocks) -> Blocks:
-  match ds b:
-    case Nil{} b0:
-      b0
-    case Con{d, rest} Blocks{bs, fs, u}:
-      Defs.blocks(rest, dd, Def.block(dd, d, bs, fs, u))
-
-# the functions of the defs ds, all of one name: the number of a function is
-# its place in the list
-def Defs.funs(+ds: List<&2, Cd.Def>, +dd: Nm.Trie<Bool>) -> List<&2, Nt.Fun>:
-  Blocks.funs(Defs.blocks(ds, dd, Blocks{Nil{}, Nil{}, List.length(&2, Cd.Def, ds)}))
+def Blocks.funs(bs: List<&2, Fl.Block>) -> List<&2, Nt.Fun>:
+  match bs:
+    case Nil{}:
+      Nil{}
+    case Con{b, rest}:
+      Con{Block.fun(b), Blocks.funs(rest)}
