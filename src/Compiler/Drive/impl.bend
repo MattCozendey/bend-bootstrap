@@ -4274,11 +4274,11 @@ def Vals.run(ds: List<&2, Bool>, +i: Nat, +k: List<&2, Word(8n)>, +all: List<&2,
     case Nil{}:
       Blocks{None{}, w, h}
 
-# the blocks for the value of the def k, a function, of which i is known
-def Def.values(k: List<&2, Word(8n)>, i: Fc.Info, +cx: Ctx, or: Oracle, z: Nat) -> Blocks:
+# the blocks for the value of the def d, a function, of which i is known
+def Def.values(d: Cd.Def, i: Fc.Info, +cx: Ctx, or: Oracle, z: Nat) -> Blocks:
   +ds = Info.ds(i)
   +n = List.length(&2, Bool, ds)
-  Rounds.run(Drive.depth(), cx, n, Vals.run(ds, 0n, k, ds, cx, Nil{}, Def.world(n, z), Chooser{or, Nil{}}))
+  Rounds.run(Drive.depth(), cx, n, Vals.run(ds, 0n, Cd.Def.name(d), ds, cx, Nil{}, Def.world(n, z), Chooser{or, Nil{}}))
 
 # Results
 # -------
@@ -4348,7 +4348,7 @@ def Value.opt(n: Nat, +ns: Nm.Trie<Fc.Info>, +i: Fc.Info, +d: Cd.Def) -> Opt:
       Opt{Fa.Def.value(Info.ds(i), d), None{}}
     case 1n+p:
       +z = Fc.Def.size(d)
-      Blocks.opt(Def.values(Cd.Def.name(d), i, Ctx{Val.home(d), d, ns}, Oracle.of(1n+p, z), Acts.of(z)), u => Fa.Def.value(Info.ds(i), d))
+      Blocks.opt(Def.values(d, i, Ctx{Val.home(d), d, ns}, Oracle.of(1n+p, z), Acts.of(z)), u => Fa.Def.value(Info.ds(i), d))
 
 # the best blocks for the calls of the def d that n defs in place of calls allow.
 # i: what is known of d; ns: what is known of the defs that it calls

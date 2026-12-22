@@ -13,6 +13,7 @@ import ../../Native/impl.bend as Nt
 import ../../Flow/impl.bend as Fl
 import ../impl.bend as Sl
 import ../../Runtime/impl.bend as Rt
+import ../../Runtime/proofs/gc_spec.bend as Gc
 
 # Programs
 # --------
@@ -542,3 +543,174 @@ def Inputs.room(rs: List<&2, List<&2, Word(8n)>>) -> Nat:
 # the most words that a block of p asks for, or the host for an input
 def Prog.room(p: Prog, i: List<&2, Word(8n)>, rs: List<&2, List<&2, Word(8n)>>) -> Nat:
   Nat.max(Blocks.room(Prog.blocks(p)), Inputs.room(Con{i, rs}))
+
+# Well formed programs
+# --------------------
+#
+# What Select needs so that its functions make a valid program (Nt.Program.is_valid),
+# and so that a word holds each constant. The rest is a matter of the run: a step that
+# names no block, or gives a block other values than it takes, is wrong.
+
+# a word holds the value v: it has no cell, and its number fits
+def Val.is_flat(v: Fl.Val) -> Bool:
+  match v:
+    case Fl.Val.tup{_, _, _}:
+      False{}
+    case Fl.Val.con{_, _}:
+      False{}
+    case Fl.Val.ctor{_, vs}:
+      Nat.is_eq(Fl.Val.length(vs), 0n)
+    case Fl.Val.fun{_, vs}:
+      Nat.is_eq(Fl.Val.length(vs), 0n)
+    case Fl.Val.exp{_, vs}:
+      Nat.is_eq(Fl.Val.length(vs), 0n)
+    case Fl.Val.nat{n}:
+      Nt.Nat.fits(n)
+    case Fl.Val.word{n, _}:
+      Nat.is_le(n, 32n)
+    case _:
+      True{}
+
+def Atom.is_ok(a: Fl.Atom) -> Bool:
+  match a:
+    case Fl.Atom.loc{_}:
+      True{}
+    case Fl.Atom.imm{v}:
+      Val.is_flat(v)
+
+def Atoms.are_ok(as: List<&2, Fl.Atom>) -> Bool:
+  match as:
+    case Nil{}:
+      True{}
+    case Con{a, rest}:
+      Atom.is_ok(a) && Atoms.are_ok(rest)
+
+# the first word of a cell can count these values and i words more
+def Atoms.fit(as: List<&2, Fl.Atom>, i: Nat) -> Bool:
+  Nat.is_le(Nat.add(i, List.length(&2, Fl.Atom, as)), Nt.Cell.limit())
+
+# a constructor with a cell has 1 to 15 fields
+def Fields.fit(+n: Nat) -> Bool:
+  Nat.is_lt(0n, n) && Nat.is_lt(n, 16n)
+
+def Op.is_ok(o: Fl.Op) -> Bool:
+  match o:
+    case Fl.Op.tup{_, a, b}:
+      Atom.is_ok(a) && Atom.is_ok(b)
+    case Fl.Op.con{a, b}:
+      Atom.is_ok(a) && Atom.is_ok(b)
+    case Fl.Op.ctor{_, +as}:
+      Atoms.are_ok(as) && Fields.fit(List.length(&2, Fl.Atom, as))
+    case Fl.Op.fun{_, +as}:
+      Atoms.are_ok(as) && Atoms.fit(as, 1n)
+    case Fl.Op.exp{_, +as}:
+      Atoms.are_ok(as) && Atoms.fit(as, 1n)
+    case Fl.Op.prim{p, a, b}:
+      Nt.Op.is_valid(Nt.Op.prim{p}) && Atom.is_ok(a) && Atom.is_ok(b)
+    case Fl.Op.pick{_, a, b, x, y}:
+      Atom.is_ok(a) && Atom.is_ok(b) && Atom.is_ok(x) && Atom.is_ok(y)
+
+# b takes n values from a jump
+def Block.takes(b: Maybe<&2, Fl.Block>, n: Nat) -> Bool:
+  match b:
+    case Some{Fl.Block{_, Fl.Way.run{}, m, _}}:
+      Nat.is_eq(m, n)
+    case _:
+      False{}
+
+# the code c of a program with the blocks bs
+def Code.is_ok(c: Fl.Code, +bs: List<&2, Fl.Block>) -> Bool:
+  match c:
+    case Fl.Code.op{o, d}:
+      Op.is_ok(o) && Code.is_ok(d, bs)
+    case Fl.Code.push{_, +as, d}:
+      Atoms.are_ok(as) && Atoms.fit(as, 2n) && Code.is_ok(d, bs)
+    case Fl.Code.open{a, d}:
+      Atom.is_ok(a) && Code.is_ok(d, bs)
+    case Fl.Code.split{_, a, d}:
+      Atom.is_ok(a) && Code.is_ok(d, bs)
+    case Fl.Code.unpair{a, d}:
+      Atom.is_ok(a) && Code.is_ok(d, bs)
+    case Fl.Code.data{a, d}:
+      Atom.is_ok(a) && Code.is_ok(d, bs)
+    case Fl.Code.rfl{a, d}:
+      Atom.is_ok(a) && Code.is_ok(d, bs)
+    case Fl.Code.mat{a, _, h, m}:
+      Atom.is_ok(a) && Code.is_ok(h, bs) && Code.is_ok(m, bs)
+    case Fl.Code.norm{a, d}:
+      Atom.is_ok(a) && Code.is_ok(d, bs)
+    case Fl.Code.arm{a, _, _, h, o, m}:
+      Atom.is_ok(a) && Code.is_ok(h, bs) && Code.is_ok(o, bs) && Code.is_ok(m, bs)
+    case Fl.Code.more{a, h, m}:
+      Atom.is_ok(a) && Code.is_ok(h, bs) && Code.is_ok(m, bs)
+    case Fl.Code.num{t, a, h, m}:
+      Nt.Num.is_valid(t) && Atom.is_ok(a) && Code.is_ok(h, bs) && Code.is_ok(m, bs)
+    case Fl.Code.test{_, a, b, h, m}:
+      Atom.is_ok(a) && Atom.is_ok(b) && Code.is_ok(h, bs) && Code.is_ok(m, bs)
+    case Fl.Code.ret{a}:
+      Atom.is_ok(a)
+    case Fl.Code.eval{a}:
+      Atom.is_ok(a)
+    case Fl.Code.app{_, f, x}:
+      Atom.is_ok(f) && Atom.is_ok(x)
+    case Fl.Code.apply{_, f, p}:
+      Atom.is_ok(f) && Atom.is_ok(p)
+    case Fl.Code.jump{f, +as}:
+      Atoms.are_ok(as) && Block.takes(Fl.Block.find(bs, f), List.length(&2, Fl.Atom, as))
+    case Fl.Code.min{a, b}:
+      Atom.is_ok(a) && Atom.is_ok(b)
+    case Fl.Code.stuck{}:
+      True{}
+
+# how many values a block may get in the way w: a collection keeps at most 24 words,
+# and one of them is the frame
+def Way.most(w: Fl.Way) -> Nat:
+  match w:
+    case Fl.Way.run{}:
+      23n
+    case _:
+      Nat.sub(Nt.Cell.limit(), 1n)
+
+def Block.is_ok(b: Fl.Block, +bs: List<&2, Fl.Block>) -> Bool:
+  match b:
+    case Fl.Block{_, w, n, +c}:
+      Nat.is_le(n, Way.most(w)) && Nat.is_le(Code.room(c), Gc.Ask.most()) && Code.is_ok(c, bs)
+
+def Blocks.are_ok(cs: List<&2, Fl.Block>, +bs: List<&2, Fl.Block>) -> Bool:
+  match cs:
+    case Nil{}:
+      True{}
+    case Con{b, rest}:
+      Block.is_ok(b, bs) && Blocks.are_ok(rest, bs)
+
+# the blocks bs are those of h from the number u on
+def Blocks.are_of(bs: List<&2, Fl.Block>, +h: Nt.Home, +u: Nat) -> Bool:
+  match bs:
+    case Nil{}:
+      True{}
+    case Con{b, rest}:
+      Fl.Block.is_at(b, Nt.Home.fn(h, u)) && Blocks.are_of(rest, h, 1n+u)
+
+def Parts.has(ps: List<&2, Part>, +h: Nt.Home) -> Bool:
+  match ps:
+    case Nil{}:
+      False{}
+    case Con{Part{g, _}, rest}:
+      Bool.or(Nt.Home.is_eq(g, h), Parts.has(rest, h))
+
+# each home is there once, and each block has the name of its place
+def Parts.are_named(ps: List<&2, Part>) -> Bool:
+  match ps:
+    case Nil{}:
+      True{}
+    case Con{Part{+h, bs}, +rest}:
+      Bool.not(Nt.Home.is_eq(h, Nt.Home.rt{})) && Bool.not(Parts.has(rest, h)) && Blocks.are_of(bs, h, 0n) && Parts.are_named(rest)
+
+def Prog.is_ok.of(+st: List<&2, Fl.Block>, +ps: List<&2, Part>, bs: List<&2, Fl.Block>) -> Bool:
+  Blocks.are_of(st, Nt.Home.rt{}, Rt.Rt.start()) && Parts.are_named(ps) && Blocks.are_ok(List.append(&2, Fl.Block, st, Parts.blocks(ps)), bs)
+
+# the program p is well formed
+def Prog.is_ok(+p: Prog) -> Bool:
+  match p:
+    case Prog{+st, +ps}:
+      Prog.is_ok.of(st, ps, Prog.blocks(Prog{st, ps}))
