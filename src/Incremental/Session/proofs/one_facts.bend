@@ -27,6 +27,7 @@ import ../../../Compiler/shared/wasm/numop.bend as Q
 import ./turns.bend as Tn
 import ./laws.bend as Lw
 import ./turn_homes.bend as Th
+import ./all_laws.bend as Al
 import ./one_tries.bend as Tr
 import ./one_numbers.bend as Nu
 

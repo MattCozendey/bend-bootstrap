@@ -1,0 +1,24 @@
+LAW 1, PART C: A COMPILE IS A TURN
+==================================
+Check a file: tools/bend-synth/chk.sh FILE.
+
+ turn_move.bend     a_move_keeps_the_turns: a load or an edit changes only the marks of the last program (Alike); a home
+                    whose def has no mark keeps its object (law a_quiet_def_stays)
+ turn_new.bend      odd: the list of Edits.odd has each home that names a hidden function of another one. stay: a program
+                    whose objects the engine has, stays (La.Stay)
+ turn_of.bend       turned, out: one step of the linker to the program of the book is one turn more (La.Turned)
+ turn_compile.bend  fresh: a compile from nothing (law the_walked_program)
+ turn_next.bend     tested: one that goes on from the last program, when the program passes the test (law
+                    a_tested_program); else it is a fresh one. a_compile_is_a_turn: both kinds
+ turn_lock.bend, turn_plain.bend (of "plainrun"): the walk over a book that does not change makes the same steps as the
+                    walk of an engine; the_plain_program, a_fresh_program_is_new, the_fresh_program
+
+BEND GOES THROUGH THE LINKER when it compares two terms that have Lk.Linked.step(Lk.Linked.empty(), ..) in them and are
+not written the same: first it compares both as they are written, with no def unfolded; when this fails, it evaluates each
+part. Two ways out, both used here:
+ - state a lemma for any program l0 with {l0 == Lk.Linked.empty()}, or for any turns us: then the linker stops at once;
+ - where the goal has the constant (En.Compiled.walked of a walk that is known), give the parts one by one, each written
+   as the code of the compile writes it (fresh.of in turn_compile.bend). No `+x = ..` in such a type: a name for a term is
+   not the term as it is written.
+
+LEFT: turn_next.bend needs `import ./FILE.bend` of the proof of a_tested_program, for the strict check.

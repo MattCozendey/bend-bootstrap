@@ -1,15 +1,16 @@
 WALK: the module of a book is the module of its homes
 =====================================================
-The walk and module.prog are proven, with no open law below them. The law on the origins (../spec.bend,
-every_function_has_the_right_origin) is proven from three other laws, all in Link/numbers.bend: the_module_is_its_functions,
-a_module_that_fits_is_small and a_function_is_at_its_number. module.status (../program.bend) is proven, with no open law.
+The walk, module.prog, module.status (../program.bend) and the law on the origins (../spec.bend,
+every_function_has_the_right_origin) are proven, with no open law below them. The law on the origins uses three laws of
+Link/numbers.bend: the_module_is_its_functions, a_module_that_fits_is_small and a_function_is_at_its_number.
 
 FILES, each one uses those above it
 walk_homes.bend  Item{s, k, v}: a home that came, with its Bd.Seen. Items.table(qs) is the table hs of the walk, Items.homes(qs)
                  its list ts; table.find: a home is in the table exactly when Items.find finds it. home.eq, home.refl.
 walk_step.bend   the invariant Inv: Items.ok (object, new, rank, named by the start or by an item before it), Wants.ok, and
                  Covers/Closed (each named home is there, or is wanted, or has no object).
-walk_go.bend     one home, one round, all rounds, as templates for any get (Right says what get must give).
+walk_go.bend     one home, one round, all rounds, as templates for any get (Right says what get must give). I(state, items)
+                 is what the user of the templates wants to know of the state: it may speak of the homes found so far.
 walk_ends.bend   a pigeonhole: at most three homes for each def, so the rounds are enough.
 walk_ok.bend     walk.ok: the FACT for any get. Facts(qs, ss, obj) is what the other files use.
 walk_bare.bend   no constant of a block has a cell, and Way.fits holds: from Fl.Block.fits, and from "plain"'s Goods.
@@ -46,6 +47,13 @@ status_fits.bend  none.fits: the five tests of Linked.fits. When its text change
 status.bend       layout.few: the runtime is small, for each layout of the memory: Bend evaluates it with a variable layout.
                   With the real one the kernel in Lean counts up to each address (no end after 3 minutes; now 20 s).
                   Bp.module.status, the law.
+
+The walk of the engine: law 1, part E, the_walked_program (src/Incremental/Session/proofs/laws.bend)
+prog_tabs.bend    one finds each def that an object lists in its tables (names.at), for each object that Object writes.
+prog_items.bend   the items as a sorted program (Reg): get says that both have the same objects; fair: each home is new.
+prog_walk.bend    found: any walk that gives the objects of a fresh compile finds the program of the book (La.Program).
+prog_laws.bend    get.right: the engine is such a walk, and it only asks for objects (Asked); the fill of the law.
+                  The law the_fresh_program follows from this one, in turn_plain.bend.
 
 GOOD TO KNOW
 - Bend compares two terms as they are written; when they differ, it evaluates both to the end, at each level. So keep the

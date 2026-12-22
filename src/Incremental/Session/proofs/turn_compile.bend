@@ -21,6 +21,8 @@ import ./turns.bend as Tn
 import ./laws.bend as La
 import ./turn_new.bend as Nw
 import ./turn_of.bend as Of
+# the proof of a law that is used here
+import ./prog_laws.bend as Pr
 
 def Walk.rank(w: Bd.Walk<En.Engine>) -> Nat:
   match w:

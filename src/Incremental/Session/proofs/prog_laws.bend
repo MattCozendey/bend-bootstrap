@@ -4,6 +4,8 @@
 # The law the_walked_program of laws.bend. The engine only keeps the objects that the walk asks
 # it for. So its state is always the one after some questions more, and it has an object for
 # each home that came.
+#
+# tab_laws.bend is imported since it proves the laws of part D that are used here.
 
 import Base
 import ../../../Book/impl.bend as Bk

@@ -20,6 +20,9 @@ import ./sets.bend as St
 import ./ops.bend as Op
 import ./turns.bend as Tn
 import ./laws.bend as La
+# the proofs of the laws that are used here
+import ./prog_one.bend as Po
+import ./turn_plain.bend as Pl
 
 # The engine after a compile
 # --------------------------

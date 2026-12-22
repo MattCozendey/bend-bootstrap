@@ -20,6 +20,8 @@ import ../impl.bend as En
 import ./ops.bend as Op
 import ./turns.bend as Tn
 import ./laws.bend as La
+# the proof of a law that is used here
+import ./tab_laws.bend as Ta
 
 # Hidden functions
 # ----------------

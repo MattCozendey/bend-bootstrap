@@ -23,6 +23,8 @@ import ./moves.bend as Mv
 import ./ops.bend as Op
 import ./turns.bend as Tn
 import ./laws.bend as La
+# the proof of a law that is used here
+import ./tab_laws.bend as Ta
 
 def Name() -> Data:
   List<&2, Word(8n)>
