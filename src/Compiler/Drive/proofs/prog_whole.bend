@@ -105,7 +105,7 @@ def units.le(ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +v: Bk.Term, e: {Gh.b
       units.if(Sd.Name.is_eq(n, k), n, S, w, o, El.Book.get(rest, k), v, Bp.Book.nodes(rest), e, z => units.le(rest, k, v, z))
 
 # the premise that the plain blocks need. Its number stays as it is written (prog_part.bend)
-def small.at(+ds: List<&2, Bk.Def>, small: Bp.Book.is_small(ds), +k: List<&2, Word(8n)>, +v: Bk.Term, e: {Gh.bod(El.Book.get(ds, k)) == Some{v} : Maybe<Bk.Term>}) -> {Nat.is_lt(Pl.Term.units(Pl.Def.term(Cf.core(k, v))), U32.to_nat(33554432)) == True{} : Bool}:
+def small.at(+ds: List<&2, Bk.Def>, small: {Nat.is_lt(Bp.Book.nodes(ds), U32.to_nat(33554432)) == True{} : Bool}, +k: List<&2, Word(8n)>, +v: Bk.Term, e: {Gh.bod(El.Book.get(ds, k)) == Some{v} : Maybe<Bk.Term>}) -> {Nat.is_lt(Pl.Term.units(Pl.Def.term(Cf.core(k, v))), U32.to_nat(33554432)) == True{} : Bool}:
   lt.of(Pl.Term.units(Pl.Def.term(Cf.core(k, v))), Bp.Book.nodes(ds), U32.to_nat(33554432), units.le(ds, k, v, e), (%small : {Nat.is_lt(Bp.Book.nodes(ds), U32.to_nat(33554432)) == _ : Bool}; {==}))
 
 # The object of a home
@@ -148,7 +148,7 @@ def home.good(h: Nt.Home, +n: Nat, +ds: List<&2, Bk.Def>) -> O.Object.good(Home.
 def home.named(+h: Nt.Home, +n: Nat, +ds: List<&2, Bk.Def>) -> R.True(Fs.Blocks.are_of(Home.blocks(h, n, ds), h, 0n)):
   Ki.fst(R.True(Fs.Blocks.are_of(Home.blocks(h, n, ds), h, 0n)), A.Blocks.land(Home.blocks(h, n, ds), Home.blocks(h, n, ds), ds), home.good(h, n, ds))
 
-def fit.of(m: Maybe<Bk.Term>, +s: Nt.Side, +n: Nat, +ds: List<&2, Bk.Def>, small: Bp.Book.is_small(ds), +k: List<&2, Word(8n)>, e: {Gh.bod(El.Book.get(ds, k)) == m : Maybe<Bk.Term>}, +g: {Nm.Trie.get(Bk.Def, k, Bd.Defs.of(ds)) == Cf.core.of(m, k) : Maybe<&2, Bk.Def>}) ->
+def fit.of(m: Maybe<Bk.Term>, +s: Nt.Side, +n: Nat, +ds: List<&2, Bk.Def>, small: {Nat.is_lt(Bp.Book.nodes(ds), U32.to_nat(33554432)) == True{} : Bool}, +k: List<&2, Word(8n)>, e: {Gh.bod(El.Book.get(ds, k)) == m : Maybe<Bk.Term>}, +g: {Nm.Trie.get(Bk.Def, k, Bd.Defs.of(ds)) == Cf.core.of(m, k) : Maybe<&2, Bk.Def>}) ->
   O.Object.fit(Home.blocks(Nt.Home.def{s, k}, n, ds)):
   match m:
     case Some{+v}:
@@ -159,7 +159,7 @@ def fit.of(m: Maybe<Bk.Term>, +s: Nt.Side, +n: Nat, +ds: List<&2, Bk.Def>, small
       {==}
 
 # and Select can write them when the book is small
-def home.fit(h: Nt.Home, +n: Nat, +ds: List<&2, Bk.Def>, small: Bp.Book.is_small(ds)) -> O.Object.fit(Home.blocks(h, n, ds)):
+def home.fit(h: Nt.Home, +n: Nat, +ds: List<&2, Bk.Def>, small: {Nat.is_lt(Bp.Book.nodes(ds), U32.to_nat(33554432)) == True{} : Bool}) -> O.Object.fit(Home.blocks(h, n, ds)):
   match h:
     case Nt.Home.def{+s, +k}:
       fit.of(Gh.bod(El.Book.get(ds, k)), s, n, ds, small, k, {==}, Cf.get(ds, k))
@@ -605,19 +605,19 @@ def sub.refl(hs: List<&2, Nt.Home>) -> R.True(Homes.sub(hs, hs)):
       K.and.i(Bool.or(Nt.Home.is_eq(h, h), Bp.Homes.has(rest, h)), Homes.sub(rest, Con{h, rest}), or.first(Nt.Home.is_eq(h, h), Bp.Homes.has(rest, h), home.refl(h)), sub.more(rest, rest, h, sub.refl(rest)))
 
 # the object of the home def{s, k}, when k has a def in the book
-def home.ok(+st: List<&2, Fl.Block>, +hs: List<&2, Nt.Home>, +n: Nat, +ds: List<&2, Bk.Def>, small: Bp.Book.is_small(ds), +s: Nt.Side, +k: List<&2, Word(8n)>, +g: Named(st, hs, n, ds), +has: R.True(Fs.Parts.has(Parts.of(hs, n, ds), Nt.Home.def{s, k})),
+def home.ok(+st: List<&2, Fl.Block>, +hs: List<&2, Nt.Home>, +n: Nat, +ds: List<&2, Bk.Def>, small: {Nat.is_lt(Bp.Book.nodes(ds), U32.to_nat(33554432)) == True{} : Bool}, +s: Nt.Side, +k: List<&2, Word(8n)>, +g: Named(st, hs, n, ds), +has: R.True(Fs.Parts.has(Parts.of(hs, n, ds), Nt.Home.def{s, k})),
   +w: R.True(H.Blocks.in(Home.blocks(Nt.Home.def{s, k}, n, ds), Bd.Defs.of(ds), Parts.of(hs, n, ds)))) -> R.True(Fs.Blocks.are_ok(Home.blocks(Nt.Home.def{s, k}, n, ds), All.blocks(st, hs, n, ds))):
   blocks.ok(Home.blocks(Nt.Home.def{s, k}, n, ds), All.blocks(st, hs, n, ds),
     jumps.ok(Home.blocks(Nt.Home.def{s, k}, n, ds), st, hs, n, ds, s, k, g, has, home.named(Nt.Home.def{s, k}, n, ds),
       Ki.snd(R.True(Fs.Blocks.are_of(Home.blocks(Nt.Home.def{s, k}, n, ds), Nt.Home.def{s, k}, 0n)), A.Blocks.land(Home.blocks(Nt.Home.def{s, k}, n, ds), Home.blocks(Nt.Home.def{s, k}, n, ds), ds), home.good(Nt.Home.def{s, k}, n, ds)), w),
     home.fit(Nt.Home.def{s, k}, n, ds, small))
 
-def some.ok(+st: List<&2, Fl.Block>, +hs: List<&2, Nt.Home>, +n: Nat, +ds: List<&2, Bk.Def>, small: Bp.Book.is_small(ds), +s: Nt.Side, +k: List<&2, Word(8n)>, +d: Bk.Def, +g: Named(st, hs, n, ds), +e: {Nm.Trie.get(Bk.Def, k, Bd.Defs.of(ds)) == Some{d} : Maybe<&2, Bk.Def>},
+def some.ok(+st: List<&2, Fl.Block>, +hs: List<&2, Nt.Home>, +n: Nat, +ds: List<&2, Bk.Def>, small: {Nat.is_lt(Bp.Book.nodes(ds), U32.to_nat(33554432)) == True{} : Bool}, +s: Nt.Side, +k: List<&2, Word(8n)>, +d: Bk.Def, +g: Named(st, hs, n, ds), +e: {Nm.Trie.get(Bk.Def, k, Bd.Defs.of(ds)) == Some{d} : Maybe<&2, Bk.Def>},
   +has: R.True(Fs.Parts.has(Parts.of(hs, n, ds), Nt.Home.def{s, k})), w: R.True(H.Blocks.in(Bp.Def.blocks(Bd.Known.of(n, ds), s, d), Bd.Defs.of(ds), Parts.of(hs, n, ds)))) -> R.True(Fs.Blocks.are_ok(Bp.Def.blocks(Bd.Known.of(n, ds), s, d), All.blocks(st, hs, n, ds))):
   %e : R.True(Fs.Blocks.are_ok(Side.blocks(_, s, Bd.Known.of(n, ds)), All.blocks(st, hs, n, ds)))
   home.ok(st, hs, n, ds, small, s, k, g, has, (%Equal.sym(Maybe<&2, Bk.Def>, Nm.Trie.get(Bk.Def, k, Bd.Defs.of(ds)), Some{d}, e) : R.True(H.Blocks.in(Side.blocks(_, s, Bd.Known.of(n, ds)), Bd.Defs.of(ds), Parts.of(hs, n, ds))); w))
 
-def part.ok(m: Maybe<&2, Bk.Def>, +st: List<&2, Fl.Block>, +hs: List<&2, Nt.Home>, +n: Nat, +ds: List<&2, Bk.Def>, small: Bp.Book.is_small(ds), +s: Nt.Side, +k: List<&2, Word(8n)>, +ps: List<&2, Fs.Part>, +g: Named(st, hs, n, ds), +e: {Nm.Trie.get(Bk.Def, k, Bd.Defs.of(ds)) == m : Maybe<&2, Bk.Def>},
+def part.ok(m: Maybe<&2, Bk.Def>, +st: List<&2, Fl.Block>, +hs: List<&2, Nt.Home>, +n: Nat, +ds: List<&2, Bk.Def>, small: {Nat.is_lt(Bp.Book.nodes(ds), U32.to_nat(33554432)) == True{} : Bool}, +s: Nt.Side, +k: List<&2, Word(8n)>, +ps: List<&2, Fs.Part>, +g: Named(st, hs, n, ds), +e: {Nm.Trie.get(Bk.Def, k, Bd.Defs.of(ds)) == m : Maybe<&2, Bk.Def>},
   h: R.True(Bp.Homes.has(hs, Nt.Home.def{s, k})), +w: R.True(H.Blocks.in(Fs.Parts.blocks(Bp.Part.con(m, Nt.Home.def{s, k}, s, Bd.Known.of(n, ds), ps)), Bd.Defs.of(ds), Parts.of(hs, n, ds))),
   r: R.True(H.Blocks.in(Fs.Parts.blocks(ps), Bd.Defs.of(ds), Parts.of(hs, n, ds))) -> R.True(Fs.Blocks.are_ok(Fs.Parts.blocks(ps), All.blocks(st, hs, n, ds)))) -> R.True(Fs.Blocks.are_ok(Fs.Parts.blocks(Bp.Part.con(m, Nt.Home.def{s, k}, s, Bd.Known.of(n, ds), ps)), All.blocks(st, hs, n, ds))):
   match m:
@@ -629,7 +629,7 @@ def part.ok(m: Maybe<&2, Bk.Def>, +st: List<&2, Fl.Block>, +hs: List<&2, Nt.Home
         x => y => append.ok(Bp.Def.blocks(Bd.Known.of(n, ds), s, d), Fs.Parts.blocks(ps), All.blocks(st, hs, n, ds), some.ok(st, hs, n, ds, small, s, k, d, g, e, has.part(hs, n, ds, s, k, d, e, h), x), r(y)))
 
 # the parts of the homes js, which are some of the homes hs of the program
-def parts.ok(js: List<&2, Nt.Home>, +st: List<&2, Fl.Block>, +hs: List<&2, Nt.Home>, +n: Nat, +ds: List<&2, Bk.Def>, +small: Bp.Book.is_small(ds), +g: Named(st, hs, n, ds), +h: R.True(Homes.sub(js, hs)), w: R.True(H.Blocks.in(Fs.Parts.blocks(Parts.of(js, n, ds)), Bd.Defs.of(ds), Parts.of(hs, n, ds)))) ->
+def parts.ok(js: List<&2, Nt.Home>, +st: List<&2, Fl.Block>, +hs: List<&2, Nt.Home>, +n: Nat, +ds: List<&2, Bk.Def>, +small: {Nat.is_lt(Bp.Book.nodes(ds), U32.to_nat(33554432)) == True{} : Bool}, +g: Named(st, hs, n, ds), +h: R.True(Homes.sub(js, hs)), w: R.True(H.Blocks.in(Fs.Parts.blocks(Parts.of(js, n, ds)), Bd.Defs.of(ds), Parts.of(hs, n, ds)))) ->
   R.True(Fs.Blocks.are_ok(Fs.Parts.blocks(Parts.of(js, n, ds)), All.blocks(st, hs, n, ds))):
   match js:
     case Nil{}:
@@ -704,7 +704,7 @@ def start.jumps(g: Maybe<&2, Nv.Sig>, +ns: Nm.Trie<Fc.Info>, +hs: List<&2, Nt.Ho
 # The law
 # -------
 
-def prog.of(+g: Maybe<&2, Nv.Sig>, +ns: Nm.Trie<Fc.Info>, +hs: List<&2, Nt.Home>, +n: Nat, +ds: List<&2, Bk.Def>, +small: Bp.Book.is_small(ds), +a: Named(Start.of(g, ns), hs, n, ds), e: {Nm.Trie.get(Nv.Sig, Main(), Nv.Sigs.of(ds)) == g : Maybe<&2, Nv.Sig>},
+def prog.of(+g: Maybe<&2, Nv.Sig>, +ns: Nm.Trie<Fc.Info>, +hs: List<&2, Nt.Home>, +n: Nat, +ds: List<&2, Bk.Def>, +small: {Nat.is_lt(Bp.Book.nodes(ds), U32.to_nat(33554432)) == True{} : Bool}, +a: Named(Start.of(g, ns), hs, n, ds), e: {Nm.Trie.get(Nv.Sig, Main(), Nv.Sigs.of(ds)) == g : Maybe<&2, Nv.Sig>},
   w: R.P2(R.True(H.Blocks.in(Start.of(g, ns), Bd.Defs.of(ds), Parts.of(hs, n, ds))), R.True(H.Blocks.in(Fs.Parts.blocks(Parts.of(hs, n, ds)), Bd.Defs.of(ds), Parts.of(hs, n, ds))))) -> R.True(Fs.Prog.is_ok.of(Start.of(g, ns), Parts.of(hs, n, ds), All.blocks(Start.of(g, ns), hs, n, ds))):
   (x, y) = w
   +st = Start.of(g, ns)
@@ -716,7 +716,7 @@ def prog.of(+g: Maybe<&2, Nv.Sig>, +ns: Nm.Trie<Fc.Info>, +hs: List<&2, Nt.Home>
   K.and.i(Bool.and(Bool.and(i, j), k), Fs.Blocks.are_ok(List.append(&2, Fl.Block, st, Fs.Parts.blocks(ps)), all), K.and.i(Bool.and(i, j), k, K.and.i(i, j, Ki.fst(R.True(i), R.True(j), a), Ki.snd(R.True(i), R.True(j), a)), start.takes(g, ns, hs, n, ds)),
     append.ok(st, Fs.Parts.blocks(ps), all, blocks.ok(st, all, start.jumps(g, ns, hs, n, ds, a, e, x), start.fit(g, ns)), parts.ok(hs, st, hs, n, ds, small, a, sub.refl(hs), y)))
 
-def law.of(+n: Nat, +ds: List<&2, Bk.Def>, +small: Bp.Book.is_small(ds), +hs: List<&2, Nt.Home>, +ok: Bp.Homes.are_ok(n, ds, hs)) -> {Fs.Prog.is_ok(Bp.Book.prog(n, ds, hs)) == True{} : Bool}:
+def law.of(+n: Nat, +ds: List<&2, Bk.Def>, +small: {Nat.is_lt(Bp.Book.nodes(ds), U32.to_nat(33554432)) == True{} : Bool}, +hs: List<&2, Nt.Home>, +ok: Bp.Homes.are_ok(n, ds, hs)) -> {Fs.Prog.is_ok(Bp.Book.prog(n, ds, hs)) == True{} : Bool}:
   +g = Nm.Trie.get(Nv.Sig, Main(), Nv.Sigs.of(ds))
   +once = Bp.Homes.are_once(hs)
   +closed = Bp.Prog.is_closed(Bp.Book.prog(n, ds, hs), Bd.Defs.of(ds))

@@ -236,18 +236,15 @@ def Book.nodes(ds: List<&2, Bk.Def>) -> Nat:
     case Con{Bk.Def{_, T, v, _}, rest}:
       1n+Nat.add(Nat.add(Pl.Term.units(T), Pl.Term.units(v)), Book.nodes(rest))
 
-# a book that the compiler takes has fewer than 2^25 nodes
-def Book.is_small(ds: List<&2, Bk.Def>) -> Data:
-  {Nat.is_lt(Book.nodes(ds), U32.to_nat(33554432)) == True{} : Bool}
-
 # Laws of the blocks (Drive and Flat)
 # -----------------------------------
 
-# LAW: the program is well formed
+# LAW: the program is well formed, when the book has fewer than 2^25 nodes, as each one that
+# the compiler takes
 law prog.is_ok:
   for +n: Nat
   for +ds: List<&2, Bk.Def>
-  for small: Book.is_small(ds)
+  for small: {Nat.is_lt(Book.nodes(ds), U32.to_nat(33554432)) == True{} : Bool}
   for +hs: List<&2, Nt.Home>
   for ok: Homes.are_ok(n, ds, hs)
   {Fs.Prog.is_ok(Book.prog(n, ds, hs)) == True{} : Bool}

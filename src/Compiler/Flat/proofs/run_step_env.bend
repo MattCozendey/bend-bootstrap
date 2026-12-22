@@ -113,3 +113,100 @@ def atom.known(a: Cd.Atom, +ls: List<&2, Ps.Lv>, +xs: Cd.Val, +E: D.Env, -env: F
       glo.known(Cd.Def.find(D.Env.defs(E), k), k, s, E, env, {==}, e)
     case Cd.Atom.bad{}:
       (Cd.Val.exp{Cd.Code.stuck{}, Cd.Val.nil{}}, ({==}, (Ki.some.inj(K.Sh, K.Sh.bad{}, s, e), ({==}, {==}))))
+
+# Lists of atoms
+# --------------
+
+# the levels ms of the block have the shapes ss, and stand for the values vs of K
+def Knowns(-ms: List<&2, Ps.Lv>, -ss: List<&2, K.Sh>, -vs: Maybe<&2, Cd.Val>, -E: D.Env, -env: Fl.Val) -> Data:
+  Sigma<&2, &2, Cd.Val, ys => R.P3({vs == Some{ys} : Maybe<&2, Cd.Val>}, {E.Lvs.shs(ms) == ss : List<&2, K.Sh>}, E.Lvs.are(ms, E, env, ys))>
+
+def none.shs(-G: Type, -ss: List<&2, K.Sh>, h: {None{} == Some{ss} : Maybe<&2, List<&2, K.Sh>>}) -> G:
+  Ki.none.some(List<&2, K.Sh>, G, ss, h)
+
+# a list of shapes has a first one and other ones
+def shs.use(m: Maybe<&2, K.Sh>, n: Maybe<&2, List<&2, K.Sh>>, -G: List<&2, K.Sh> -> Type, -ss: List<&2, K.Sh>, h: {K.Shs.con(m, n) == Some{ss} : Maybe<&2, List<&2, K.Sh>>},
+  f: @+s: K.Sh -> @+rest: List<&2, K.Sh> -> @+a: {m == Some{s} : Maybe<&2, K.Sh>} -> @+b: {n == Some{rest} : Maybe<&2, List<&2, K.Sh>>} -> G(Con{s, rest})) -> G(ss):
+  match m n:
+    case Some{+s} Some{+rest}:
+      %(Ki.some.inj(List<&2, K.Sh>, Con{s, rest}, ss, h)) : G(_)
+      f(s)(rest)({==})({==})
+    case Some{_} None{}:
+      none.shs(G(ss), ss, h)
+    case None{} _:
+      none.shs(G(ss), ss, h)
+
+# a known atom before known ones
+def knowns.con(+l: Ps.Lv, +ms: List<&2, Ps.Lv>, +s: K.Sh, +ss: List<&2, K.Sh>, -v: Maybe<&2, Cd.Val>, -vs: Maybe<&2, Cd.Val>, -E: D.Env, -env: Fl.Val, h: Known(l, s, v, E, env), g: Knowns(ms, ss, vs, E, env)) ->
+  Knowns(Con{l, ms}, Con{s, ss}, Cd.Atom.vals.con(v, vs), E, env):
+  match h g:
+    case Tuple{+x, Tuple{a, Tuple{b, c}}} Tuple{+ys, Tuple{d, Tuple{e, f}}}:
+      (Cd.Val.con{x, ys}, ((%Equal.sym(Maybe<&2, Cd.Val>, v, Some{x}, a) : {Cd.Atom.vals.con(_, vs) == Some{Cd.Val.con{x, ys}} : Maybe<&2, Cd.Val>}; %Equal.sym(Maybe<&2, Cd.Val>, vs, Some{ys}, d) : {Cd.Atom.vals.con(Some{x}, _) == Some{Cd.Val.con{x, ys}} : Maybe<&2, Cd.Val>}; {==}),
+        ((%Equal.sym(K.Sh, E.Lv.sh(l), s, b) : {Con{_, E.Lvs.shs(ms)} == Con{s, ss} : List<&2, K.Sh>}; Equal.cong(List<&2, K.Sh>, List<&2, K.Sh>, z => Con{s, z}, E.Lvs.shs(ms), ss, e)), (c, f))))
+
+def atoms.known(as: List<&2, Cd.Atom>, +ls: List<&2, Ps.Lv>, +xs: Cd.Val, +E: D.Env, -env: Fl.Val, -ss: List<&2, K.Sh>, +h: E.Lvs.are(ls, E, env, xs), e: {K.Atoms.shs(as, D.Env.defs(E), E.Lvs.shs(ls)) == Some{ss} : Maybe<&2, List<&2, K.Sh>>}) ->
+  Knowns(Ps.Atoms.lvs(ls, as), ss, Cd.Atom.vals(D.Env.defs(E), xs, as), E, env):
+  match as:
+    case Nil{}:
+      (Cd.Val.nil{}, ({==}, (Ki.some.inj(List<&2, K.Sh>, Nil{}, ss, e), Unit{})))
+    case Con{+a, +rest}:
+      shs.use(K.Atom.sh(a, D.Env.defs(E), E.Lvs.shs(ls)), K.Atoms.shs(rest, D.Env.defs(E), E.Lvs.shs(ls)), z => Knowns(Ps.Atoms.lvs(ls, Con{a, rest}), z, Cd.Atom.vals(D.Env.defs(E), xs, Con{a, rest}), E, env), ss, e,
+        s => zs => p => q => knowns.con(Ps.Atom.lv(ls, a), Ps.Atoms.lvs(ls, rest), s, zs, Cd.Atom.val(D.Env.defs(E), xs, a), Cd.Atom.vals(D.Env.defs(E), xs, rest), E, env, atom.known(a, ls, xs, E, env, s, h, p), atoms.known(rest, ls, xs, E, env, zs, h, q)))
+
+# More values
+# -----------
+
+# the levels ls, then the levels ms
+def append.shs(ls: List<&2, Ps.Lv>, +ms: List<&2, Ps.Lv>) -> {E.Lvs.shs(Ps.Lvs.append(ls, ms)) == K.Shs.append(E.Lvs.shs(ls), E.Lvs.shs(ms)) : List<&2, K.Sh>}:
+  match ls:
+    case Nil{}:
+      {==}
+    case Con{+l, +rest}:
+      Equal.cong(List<&2, K.Sh>, List<&2, K.Sh>, z => Con{E.Lv.sh(l), z}, E.Lvs.shs(Ps.Lvs.append(rest, ms)), K.Shs.append(E.Lvs.shs(rest), E.Lvs.shs(ms)), append.shs(rest, ms))
+
+def append.are(ls: List<&2, Ps.Lv>, +ms: List<&2, Ps.Lv>, xs: Cd.Val, +ys: Cd.Val, -E: D.Env, -env: Fl.Val, h: E.Lvs.are(ls, E, env, xs), g: E.Lvs.are(ms, E, env, ys)) -> E.Lvs.are(Ps.Lvs.append(ls, ms), E, env, Cd.Val.append(xs, ys)):
+  match ls:
+    case Nil{}:
+      nil.use(xs, E, env, z => E.Lvs.are(ms, E, env, Cd.Val.append(z, ys)), h, g)
+    case Con{+l, +rest}:
+      con.use(xs, l, rest, E, env, z => E.Lvs.are(Con{l, Ps.Lvs.append(rest, ms)}, E, env, Cd.Val.append(z, ys)), h, x => zs => a => b => (a, append.are(rest, ms, zs, ys, E, env, b, g)))
+
+def vals.use(m: Maybe<&2, Fl.Val>, -E: D.Env, -x: Cd.Val, -G: Type, h: R.Is(D.Vals.den(m, E), x), f: @+u: Fl.Val -> @+e: {m == Some{u} : Maybe<&2, Fl.Val>} -> @+d: R.Is(D.Val.den(E, u), x) -> G) -> G:
+  match m:
+    case Some{+u}:
+      f(u)({==})(h)
+    case None{}:
+      Ki.none.some(Cd.Val, G, x, h)
+
+# the value of the atom a stands for x
+def at.val(a: Fl.Atom, +E: D.Env, +env: Fl.Val, +x: Cd.Val, h: E.At.is(a, E, env, x)) -> Sigma<&2, &2, Fl.Val, u => R.P2({Fl.Atom.val(env, a) == Some{u} : Maybe<&2, Fl.Val>}, R.Is(D.Val.den(E, u), x))>:
+  match a:
+    case Fl.Atom.loc{+i}:
+      vals.use(Fl.Val.at(env, i), E, x, Sigma<&2, &2, Fl.Val, u => R.P2({Fl.Val.at(env, i) == Some{u} : Maybe<&2, Fl.Val>}, R.Is(D.Val.den(E, u), x))>, h, u => e => d => (u, (e, d)))
+    case Fl.Atom.imm{+v}:
+      (v, ({==}, V.val.imm(E, v, x, h)))
+
+# a block with more values has the old ones at their places
+def at.more(a: Fl.Atom, -E: D.Env, +env: Fl.Val, +env2: Fl.Val, -x: Cd.Val, m: Tk.More(env, env2), h: E.At.is(a, E, env, x)) -> E.At.is(a, E, env2, x):
+  match a:
+    case Fl.Atom.loc{+i}:
+      vals.use(Fl.Val.at(env, i), E, x, R.Is(D.Vals.den(Fl.Val.at(env2, i), E), x), h,
+        u => e => d => (%Equal.sym(Maybe<&2, Fl.Val>, Fl.Val.at(env2, i), Some{u}, Tk.at.grow(env, env2, i, u, m, e)) : R.Is(D.Vals.den(_, E), x); d))
+    case Fl.Atom.imm{_}:
+      h
+
+def level.more(l: Ps.Lv, -E: D.Env, +env: Fl.Val, +env2: Fl.Val, -x: Cd.Val, +m: Tk.More(env, env2), h: E.Lv.is(l, E, env, x)) -> E.Lv.is(l, E, env2, x):
+  match l h:
+    case Ps.Lv.term{+a} Tuple{p, t}:
+      (at.more(a, E, env, env2, x, m, p), t)
+    case Ps.Lv.list{+a, _} Tuple{p, t}:
+      (at.more(a, E, env, env2, x, m, p), t)
+    case Ps.Lv.con{+i, +a, +b} Tuple{p, Tuple{+y, Tuple{+ys, Tuple{e, Tuple{q, r}}}}}:
+      (at.more(Fl.Atom.loc{i}, E, env, env2, x, m, p), (y, (ys, (e, (level.more(a, E, env, env2, y, m, q), level.more(b, E, env, env2, ys, m, r))))))
+
+def levels.more(ls: List<&2, Ps.Lv>, -E: D.Env, +env: Fl.Val, +env2: Fl.Val, +xs: Cd.Val, +m: Tk.More(env, env2), h: E.Lvs.are(ls, E, env, xs)) -> E.Lvs.are(ls, E, env2, xs):
+  match ls:
+    case Nil{}:
+      nil.use(xs, E, env, z => E.Lvs.are(Nil{}, E, env2, z), h, Unit{})
+    case Con{+l, +rest}:
+      con.use(xs, l, rest, E, env, z => E.Lvs.are(Con{l, rest}, E, env2, z), h, x => ys => a => b => (level.more(l, E, env, env2, x, m, a), levels.more(rest, E, env, env2, ys, m, b)))
