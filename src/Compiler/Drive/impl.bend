@@ -1198,12 +1198,28 @@ def Abs.ent(e: Ent, bd: Bool, b: Abs, i: Nat) -> Visit:
     case _:
       Abs.fail(b)
 
-def Abs.nam(hit: Maybe<&2, Sym>, t: Tab, bd: Bool, b: Abs, +i: Nat) -> Visit:
+# at most how many names a template has
+def Abs.limit() -> Nat:
+  U32.to_nat(512)
+
+def Abs.has_room(b: Abs) -> Bool:
+  match b:
+    case Abs{_, _, t, _, _}:
+      Nat.is_lt(Tab.names(t), Abs.limit())
+
+def Abs.new(ok: Bool, t: Tab, bd: Bool, b: Abs, +i: Nat) -> Visit:
+  match ok:
+    case True{}:
+      Abs.ent(Tab.at(t, i), bd, b, i)
+    case False{}:
+      Abs.fail(b)
+
+def Abs.nam(hit: Maybe<&2, Sym>, t: Tab, bd: Bool, +b: Abs, i: Nat) -> Visit:
   match hit:
     case Some{s}:
       Visit.done{s, b}
     case None{}:
-      Abs.ent(Tab.at(t, i), bd, b, i)
+      Abs.new(Abs.has_room(b), t, bd, b, i)
 
 # bd: a pair must be built before the block captures it
 def Abs.visit(s: Sym, t: Tab, bd: Bool, +b: Abs) -> Visit:
@@ -1930,7 +1946,7 @@ def Frs.count(fs: List<&2, Fr>, first: Bool, +room: Nat) -> Nat:
     case Nil{}:
       0n
     case Con{Fr{f, +vs, _}, +rest}:
-      +n = Syms.weight(vs)
+      +n = Nat.max(1n, Syms.weight(vs))
       Frs.count.if(Bool.or(Bool.or(first, Nat.is_le(n, room)), List.waits(f, List.length(&2, Sym, vs))), u => Frs.count(rest, False{}, Nat.sub(room, n)))
 
 def Frs.room() -> Nat:
@@ -3821,7 +3837,7 @@ def St.do(+cx: Ctx, s: St) -> Act:
 # how many values a block binds, before the next block goes on: an engine takes no
 # function of any size
 def Block.limit() -> Nat:
-  U32.to_nat(2000)
+  U32.to_nat(256)
 
 # go on with the state s in another block, when it can; m: the template of s
 def St.leave.made(m: Made, +cx: Ctx, +s: St) -> Act:
@@ -3840,11 +3856,11 @@ def St.act.if(small: Bool, cx: Ctx, +s: St) -> Act:
     case False{}:
       St.leave.made(St.made(St.topped(s)), cx, s)
 
-# another block can perhaps go on with s
+# another block can perhaps go on with s: a code of K is about to start
 def St.can_leave(s: St) -> Bool:
   match s:
-    case St{Run.code{_, _}, _, _, Mode{_, _, _, _, _, go, Some{_}}}:
-      go
+    case St{Run.code{_, e}, _, _, Mode{_, _, _, _, _, go, Some{ev}}}:
+      Bool.all(go, u => Syms.is_eq(e, ev))
     case _:
       False{}
 

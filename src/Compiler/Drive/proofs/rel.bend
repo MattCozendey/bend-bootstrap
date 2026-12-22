@@ -592,7 +592,7 @@ def Way.arm(v: Maybe<&2, Fl.Val>, k: List<&2, Word(8n)>, n: Nat, env: Fl.Val) ->
     case None{}:
       Way.wrong{}
 
-def Fork.way(f: Dr.Fork, +env: Fl.Val) -> Way:
+def Fork.way.of(f: Dr.Fork, +env: Fl.Val) -> Way:
   match f:
     case Dr.Fork.test{r, a, b}:
       Way.test(Fl.Rel.maybe(r, Fl.Atom.val(env, a), Fl.Atom.val(env, b)), env)
@@ -600,6 +600,17 @@ def Fork.way(f: Dr.Fork, +env: Fl.Val) -> Way:
       Way.mat(Fl.Atom.val(env, a), k, env)
     case Dr.Fork.arm{a, k, n, _}:
       Way.arm(Fl.Atom.val(env, a), k, n, env)
+
+def Way.if(fine: Bool, w: Way) -> Way:
+  match fine:
+    case True{}:
+      w
+    case False{}:
+      Way.wrong{}
+
+# Flow has a rule for the test only when its values are what it asks for
+def Fork.way(+f: Dr.Fork, +env: Fl.Val) -> Way:
+  Way.if(Fl.State.is_fine(Fl.State{Dr.Fork.code(f, Fl.Code.stuck{}, Fl.Code.stuck{}), env, Nil{}}), Fork.way.of(f, env))
 
 # h and m: the states for yes and no. A constructor with other fields is stuck
 def Way.is(w: Way, -x: Cx, -env: Fl.Val, -h: Dr.St, -m: Dr.St) -> Data:
@@ -618,8 +629,8 @@ def Way.is(w: Way, -x: Cx, -env: Fl.Val, -h: Dr.St, -m: Dr.St) -> Data:
 # a test of a number: when it says no, the plain version of the block starts
 def Guard.is(v: Maybe<&2, Fl.Val>, t: Nt.Num, -x: Cx, -env: Fl.Val, -s: Dr.St) -> Data:
   match v:
-    case Some{u}:
-      Data.if(Fl.Val.is_num(t, u), Right(s, x, env), Unit)
+    case Some{+u}:
+      P2(True(Fl.Val.is_term(u)), Data.if(Fl.Val.is_num(t, u), Right(s, x, env), Unit))
     case None{}:
       Empty
 
