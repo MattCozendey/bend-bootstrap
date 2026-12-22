@@ -366,11 +366,26 @@ def Up(up: Maybe<&2, Nat>, -r: D.Rho()) -> Data:
     case None{}:
       Unit
 
+def Val.pick(c: Bool, a: Fl.Val, b: Fl.Val) -> Fl.Val:
+  match c:
+    case True{}:
+      a
+    case False{}:
+      b
+
+# a pick of two constants that is built is one of them itself, as it is stored
+def Picked(at: Maybe<&2, Fl.Atom>, nd: Dr.Node, -env: Fl.Val) -> Data:
+  match at nd:
+    case Some{a} Dr.Node.pick{_, _, _, Dr.Sym.imm{x}, Dr.Sym.imm{y}}:
+      Sigma<&2, &2, Bool, c => {Fl.Atom.val(env, a) == Some{Val.pick(c, x, y)} : Maybe<&2, Fl.Val>}>
+    case _ _:
+      Unit
+
 # the entry e of the name i is right when the name stands for v
 def EntOk(e: Dr.Ent, -x: Cx, -i: Nat, -env: Fl.Val, -r: D.Rho(), -v: Cd.Val) -> Data:
   match e:
     case Dr.Ent{at, nd, so, up}:
-      P5(True(Ks.Val.is_clean(v)), Built(at, nd, Cx.env(x), env, v), Known(nd, Cx.env(x), env, r, v), Sorted(so, at, x, i, env, v), Up(up, r))
+      P6(True(Ks.Val.is_clean(v)), Built(at, nd, Cx.env(x), env, v), Known(nd, Cx.env(x), env, r, v), Sorted(so, at, x, i, env, v), Up(up, r), Picked(at, nd, env))
 
 # the same for a name that may stand for nothing
 def NameOk(v: Maybe<&2, Cd.Val>, e: Dr.Ent, -x: Cx, -i: Nat, -env: Fl.Val, -r: D.Rho()) -> Data:

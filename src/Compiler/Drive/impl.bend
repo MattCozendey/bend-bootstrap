@@ -2233,19 +2233,19 @@ def Row.split(as: List<&2, Sym>, +t: Tab, i: Nat, a: Sym) -> Tab:
     case Con{b, rest}:
       Tab.set(Tab.add(t, Ent{None{}, Node.row{Con{b, rest}}, Sort.any{}, None{}}), i, Ent{None{}, Node.tup{Bk.Quan.Q1{}, a, Tab.next(t)}, Sort.any{}, None{}})
 
-def Tab.half(t: Tab, j: Maybe<&2, Nat>, a: Fl.Atom) -> Tab:
+def Tab.half(+t: Tab, j: Maybe<&2, Nat>, a: Fl.Atom) -> Tab:
   match j:
-    case Some{j0}:
-      Tab.put(t, j0, a, Node.any{})
+    case Some{+j0}:
+      Tab.set(t, j0, Ent{Some{a}, Node.any{}, Sort.part(Ent.sort(Tab.at(t, j0))), None{}})
     case None{}:
       t
 
-def Tab.halves(t: Tab, fst: Bool, +i: Nat, j: Maybe<&2, Nat>, +n: Nat) -> Tab:
+def Tab.halves(t: Tab, fst: Bool, i: Nat, j: Maybe<&2, Nat>, +n: Nat) -> Tab:
   match fst:
     case True{}:
-      Tab.half(Tab.put(t, i, Fl.Atom.loc{n}, Node.any{}), j, Fl.Atom.loc{1n+n})
+      Tab.half(Tab.half(t, Some{i}, Fl.Atom.loc{n}), j, Fl.Atom.loc{1n+n})
     case False{}:
-      Tab.put(Tab.half(t, j, Fl.Atom.loc{n}), i, Fl.Atom.loc{1n+n}, Node.any{})
+      Tab.half(Tab.half(t, j, Fl.Atom.loc{n}), Some{i}, Fl.Atom.loc{1n+n})
 
 # take the pair apart whose components are the names i and j
 def St.build.part(g: Got, +s: St, i: Nat, fst: Bool, j: Maybe<&2, Nat>) -> Act:
@@ -2294,7 +2294,7 @@ def Args.prefix(ds: List<&2, Bool>, +d: Bool, p: Sym) -> Maybe<&2, List<&2, Sym>
   match ds p:
     case Con{+e, rest} Sym.con{Sym.imm{Fl.Val.lab{q}}, Sym.con{x, p2}}:
       Args.prefix.if(Sd.Name.is_eq(q, Cd.Name.quan(e)), x, u => Args.prefix(rest, d, p2))
-    case Con{e, _} Sym.imm{_}:
+    case Con{e, _} Sym.imm{Fl.Val.nil{}}:
       Args.prefix.end(Nt.Bool.is_eq(e, d))
     case _ _:
       None{}
@@ -2351,6 +2351,9 @@ def St.build(e: Ent, cx: Ctx, +s: St, +i: Nat) -> Act:
   match e:
     case Ent{Some{_}, _, _, _}:
       Act.step{St.done(s, St.tab(s))}
+    # what the sort of a name says of its value must be true of what is stored
+    case Ent{None{}, Node.tup{_, _, _}, Sort.num{_}, _}:
+      Act.fail{}
     case Ent{None{}, Node.tup{+q, +a, +b}, _, _}:
       St.build.got(Tab.atoms(St.tab(s), [a, b]), s, i, Node.tup{q, a, b}, as => Tup.op(q, as))
     case Ent{None{}, Node.ctor{+k, Con{+p, Nil{}}}, Sort.num{Nt.Num.nat{}}, _}:
@@ -2361,8 +2364,10 @@ def St.build(e: Ent, cx: Ctx, +s: St, +i: Nat) -> Act:
       Act.step{St.names(s, Tab.rest(St.tab(s), i, x, n, so))}
     case Ent{None{}, Node.tail{x, n, _}, so, _}:
       Act.step{St.names(s, Tab.rest(St.tab(s), i, x, n, so))}
-    case Ent{None{}, Node.prim{+p, +a, +b}, _, _}:
+    case Ent{None{}, Node.prim{+p, +a, +b}, Sort.num{_}, _}:
       St.build.num([a, b], s, u => St.build.got(Tab.atoms(St.tab(s), [a, b]), s, i, Node.prim{p, a, b}, bs => Prim.op(p, bs)))
+    case Ent{None{}, Node.pick{+r, +a, +b, +x, +y}, Sort.num{_}, _}:
+      St.build.num([a, b, x, y], s, u => St.build.got(Tab.atoms(St.tab(s), [a, b, x, y]), s, i, Node.pick{r, a, b, x, y}, bs => Pick.op(r, bs)))
     case Ent{None{}, Node.pick{+r, +a, +b, +x, +y}, _, _}:
       St.build.num([a, b], s, u => St.build.got(Tab.atoms(St.tab(s), [a, b, x, y]), s, i, Node.pick{r, a, b, x, y}, bs => Pick.op(r, bs)))
     case Ent{None{}, Node.ctor{+k, +as}, Sort.num{t}, _}:
@@ -2661,7 +2666,7 @@ def Tab.opened(+t: Tab, i: Nat) -> Parts:
 def Look.parts(l: Look, t: Tab) -> Parts:
   match l:
     case Look.nam{_, Ent{_, Node.tail{x, i, Con{a, as}}, so, _}}:
-      Parts.live(a, Tail.named(t, x, 1n+i, as, so))
+      Parts.live(a, Tail.named(t, x, 1n+i, as, Sort.part(so)))
     case Look.nam{_, Ent{_, Node.open{i}, _, _}}:
       Tab.opened(t, i)
     case Look.imm{v}:
@@ -2686,7 +2691,7 @@ def Look.parts(l: Look, t: Tab) -> Parts:
     case Look.nam{i, Ent{_, Node.norm{_}, so, _}}:
       Tab.parts(t, i, so)
     case Look.nam{i, Ent{_, Node.view{k, as}, so, _}}:
-      Parts.live(Sym.lab(k), Tail.named(t, Sym.nam{i}, 0n, as, so))
+      Parts.live(Sym.lab(k), Tail.named(t, Sym.nam{i}, 0n, as, Sort.part(so)))
     case Look.nam{i, Ent{_, Node.pick{_, _, _, _, _}, so, _}}:
       Tab.parts(t, i, so)
     case Look.nam{i, Ent{_, _, Sort.num{u}, _}}:
