@@ -704,6 +704,18 @@ def Place(-t: Dr.Tpl, -x: Cx, -n: Nat, -vs: Fl.Val, -gs: List<&2, Cd.Frame>) -> 
 def Enters(-t: Dr.Tpl, -x: Cx, -vs: Fl.Val, -gs: List<&2, Cd.Frame>) -> Data:
   Sigma<&2, &2, Nat, n => P2(True(Nat.is_lt(Cx.start(x), n)), Place(t, x, n, vs, gs))>
 
+# the words of the environment and the frames at the place p
+def Step.size(p: Cd.Step) -> Nat:
+  match p:
+    case Cd.Step.next{Cd.State{_, e, fs}}:
+      Nat.add(Sp.Val.words(e, True{}), Sp.Frames.words(fs))
+    case _:
+      0n
+
+# the same for a call of a def, where K held the list of all arguments too
+def Calls(-t: Dr.Tpl, -x: Cx, -vs: Fl.Val, -gs: List<&2, Cd.Frame>) -> Data:
+  Sigma<&2, &2, Nat, n => P3(True(Nat.is_lt(Cx.start(x), n)), Place(t, x, n, vs, gs), Held(x, n, 4n, Step.size(Cx.at(x, n))))>
+
 # the end e is right on the frames gs
 def End.is(e: Dr.End, -x: Cx, -env: Fl.Val, -gs: List<&2, Cd.Frame>) -> Data:
   match e:
@@ -719,7 +731,7 @@ def End.is(e: Dr.End, -x: Cx, -env: Fl.Val, -gs: List<&2, Cd.Frame>) -> Data:
         Goes(x, Cd.Step.min(u, v, gs), 0n, Nat.add(Sp.Val.words(u, False{}), Hands(v, gs))))>>
     case Dr.End.call{k, as}:
       Sigma<&2, &2, Fl.Val, vs => Sigma<&2, &2, Cd.Def, d =>
-        P3({Fl.Atom.vals(env, as) == Some{vs} : Maybe<&2, Fl.Val>}, {Cd.Def.find(Cx.defs(x), k) == Some{d} : Maybe<&2, Cd.Def>}, Enters(Call.tpl(d, Cx.env(x), k), x, vs, gs))>>
+        P3({Fl.Atom.vals(env, as) == Some{vs} : Maybe<&2, Fl.Val>}, {Cd.Def.find(Cx.defs(x), k) == Some{d} : Maybe<&2, Cd.Def>}, Calls(Call.tpl(d, Cx.env(x), k), x, vs, gs))>>
     case Dr.End.goto{h, as}:
       Sigma<&2, &2, Fl.Val, vs => P2({Fl.Atom.vals(env, as) == Some{vs} : Maybe<&2, Fl.Val>}, Enters(h, x, vs, gs))>
     case Dr.End.box{h, as}:

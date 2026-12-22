@@ -1,0 +1,33 @@
+PACKAGE "calls": the facts on K are proven, the three laws are open
+===================================================================
+Laws of this package in act_spec.bend: call.ok, args.ok, code.calls. Filled so far: info.code of info_spec.bend.
+Each file checks alone with chk.sh (fail=0) and uses no open law.
+
+FILES (each imports only files above it)
+- call_on.bend     K looks into no frame before it gives a value to it. step.on: one step above the frames kf; run.on:
+                   a run. gets.on: a run with no frames that ends with v gives v to any frames kf, and its last block
+                   holds v and kf (Gets). holds: the state whose step ends a run is the end of a block with that value.
+- call_defs.bend   found(ds, k): the book has no def k, or its first one has the body v, and then K's def is
+                   code(ds, k, v) and what Build knows is info(ds, k, v). FACTS 1a fun.flags, run.flags; 1b info.code
+                   (the law).
+- call_const.bend  FACT 1b const: a def that Build gives as the constant x: x stands for a value y (Den: as D.Imm.den and
+                   as D.Val.den), and K's code of the def gives y to any frames.
+- call_few.bend    FACT 1c few: with the arguments xs, of the flags d and pr, at most as many as Info says, the call
+                   gives Val.pap{k, e, xs} to any frames; e: the flag that comes next. Fits(ds, r): the list r has an
+                   argument for each flag of ds.
+- call_num.bend    numbers as terms and as values; comparisons (rev, word.nat). Does.val(d, x, y): the value that
+                   Dr.Does.named stands for; Arith.val(a, xs), Arith.fits(a, xs): the same for the arguments of a call.
+                   r.*: this is what each primitive gives.
+- call_prim.bend   has: a def that Prims takes for p has the body of p. k.*: K's call of each of the 42 primitives.
+- call_arith.bend  FACT 1d arith: Build says that the def k is the arithmetic a: on numbers xs with Arith.fits(a, xs),
+                   K's call gives Arith.val(a, xs) to any frames. arith.live: all arguments of such a def are live.
+- call_held.bend   gave: Gets in a run of the relation: the run is at Cd.Step.ret(v, kf) after more steps, and there
+                   R.Held(x, m, 0n, R.Hands(v, kf)).
+
+preflight.ts reports "takes 0 argument(s)" for the laws of Prims/spec.bend in call_prim.bend: their types are defs (One,
+Two), which it does not unfold. The checker accepts them.
+
+NEXT
+- Args.take (Drive): what Take.all and Take.some say of the list that p stands for (Fits of call_few.bend).
+- Does.named stands for Does.val, with the table that it makes (the laws on tables).
+- args.ok: all: arith, small, tail; some: few, part.call; else inline. Then call.ok and code.calls.

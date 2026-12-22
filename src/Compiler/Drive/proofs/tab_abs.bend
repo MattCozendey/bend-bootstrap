@@ -101,10 +101,10 @@ def post(b: Dr.Abs, -G: D.Rho() -> Data, -H: D.Rho() -> Data, -x: R.Cx, -env: Fl
 
 # more words
 def weak(b: Dr.Abs, -G: D.Rho() -> Data, -H: D.Rho() -> Data, -x: R.Cx, -env: Fl.Val, -r: D.Rho(), -hole: Bool, -q: Maybe<&2, D.Rho()>, +w: Nat, +w2: Nat, l: W.Le(w, w2), h: Out(b, G, x, env, r, hole, q, w),
-  k: @-p: D.Rho() -> G(p) -> H(p)) -> Out(b, H, x, env, r, hole, q, w2):
+  k: @+p: D.Rho() -> G(p) -> H(p)) -> Out(b, H, x, env, r, hole, q, w2):
   match b:
     case Dr.Abs{sn, as, t, None{}, True{}}:
-      (us, (+ys, ((a, (b, c)), (p, (m, (d, (s, g))))))) = h
+      (us, (+ys, ((a, (b, c)), (+p, (m, (d, (s, g))))))) = h
       (us, (ys, ((a, (b, W.le.trans(D.Held.size(ys), w, w2, c, l))), (p, (m, (d, (s, k(p, g))))))))
     case Dr.Abs{_, _, _, Some{_}, True{}}:
       (us, (+ys, ((a, (b, c)), g))) = h
@@ -124,3 +124,288 @@ def then(b: Dr.Abs, c: Dr.Abs, -G: D.Rho() -> Data, -H: D.Rho() -> Data, -I: D.R
       post(c, H, I, x, env, r, hole, None{}, q, w2, f(None{}, h), p2 => m => j => Empty.absurd(R.P2(Past(q, p2), I(p2)), m))
     case Dr.Abs{sn, as, t, ms, False{}}:
       post(c, H, I, x, env, r, hole, None{}, q, w2, f(None{}, h), p2 => m => j => Empty.absurd(R.P2(Past(q, p2), I(p2)), m))
+
+# One more name
+# -------------
+
+def seens.less(sn: List<&2, Dr.Seen>, +kd: List<&2, Cd.Def>, -r: D.Rho(), +p: D.Rho(), +q: D.Rho(), +l: L.Less(p, q), h: Seens(sn, kd, r, p)) -> Seens(sn, kd, r, q):
+  match sn:
+    case Nil{}:
+      Unit{}
+    case Con{Dr.Seen{i, s}, rest}:
+      ((v, (a, b)), g) = h
+      ((v, (a, L.sym(kd, p, q, l, s, v, b))), seens.less(rest, kd, r, p, q, l, g))
+
+# what the name of the last entry stands for
+def last.at(-m: Nat, +p: D.Rho(), +y: Cd.Val, e: {m == D.Rho.length(p) : Nat}) -> R.Is(D.Rho.at(D.Rho.snoc(p, Some{y}), m), y):
+  %Equal.sym(Nat, m, D.Rho.length(p), e) : R.Is(D.Rho.at(D.Rho.snoc(p, Some{y}), _), y)
+  N.rho.last(p, Some{y})
+
+# the symbol s stands for y
+def Named(-s: Dr.Sym, -x: R.Cx, -y: Cd.Val, -p: D.Rho()) -> Data:
+  R.Is(D.Sym.den(R.Cx.defs(x), p, s), y)
+
+# a new name for the name i of the state, which stands for y, as its node nd does
+def add.ok(+sn: List<&2, Dr.Seen>, -as: List<&2, Fl.Atom>, t: Dr.Tab, ms: Maybe<&2, Nat>, ok: Bool, -i: Nat, +nd: Dr.Node, +so: Dr.Sort, +x: R.Cx, -env: Fl.Val, -r: D.Rho(), +hole: Bool, +q: Maybe<&2, D.Rho()>, -w: Nat, +y: Cd.Val, hy: R.Is(D.Rho.at(r, i), y),
+  h: Out(Dr.Abs{sn, as, t, ms, ok}, p => R.Is(D.Node.den(R.Cx.defs(x), p, nd), y), x, env, r, hole, q, w)) ->
+  Out(Dr.Abs{Con{Dr.Seen{i, Dr.Tab.next(t)}, sn}, as, Dr.Tab.add(t, Dr.Ent{None{}, nd, Dr.Node.sort(nd, so, t), None{}}), ms, ok}, p => Named(Dr.Tab.next(t), x, y, p), x, env, r, hole, q, w):
+  match t ms ok:
+    case Dr.Tab{+es, +m, +n} None{} True{}:
+      (us, (+ys, (a, (+p, (l, (+d, (s, g))))))) = h
+      +e = {last.at(m, p, y, P.tab.length(es, m, n, hole, R.Cx.defs(x), us, ys, p, d)) : R.Is(D.Rho.at(D.Rho.snoc(p, Some{y}), m), y)}
+      (us, (ys, (a, (D.Rho.snoc(p, Some{y}), (past.trans(q, p, D.Rho.snoc(p, Some{y}), l, N.less.snoc(p, Some{y})),
+        (P.tab.none(es, m, n, hole, R.Cx.defs(x), us, ys, p, nd, so, y, d, g), (((y, (hy, e)), seens.less(sn, R.Cx.defs(x), r, p, D.Rho.snoc(p, Some{y}), N.less.snoc(p, Some{y}), s)), e)))))))
+    case t0 Some{_} True{}:
+      h
+    case t0 ms0 False{}:
+      h
+
+# the value u at the atom a is one more captured value
+def held.more(+as: List<&2, Fl.Atom>, +a: Fl.Atom, +x: R.Cx, +env: Fl.Val, +us: Fl.Val, +ys: Cd.Val, +w: Nat, +u: Fl.Val, +v: Cd.Val, h: Held(as, x, env, us, ys, w), e: {Fl.Atom.val(env, a) == Some{u} : Maybe<&2, Fl.Val>}, d: R.Is(D.Val.den(R.Cx.env(x), u), v), +c: R.True(Ks.Val.is_term(v))) ->
+  Held(Con{a, as}, x, env, Fl.Val.snoc(us, u), Cd.Val.snoc(ys, v), Nat.add(W.one(v), w)):
+  ((i, j), (k, l)) = h
+  ((%Equal.sym(List<&2, Fl.Atom>, List.reverse(&2, Fl.Atom, Con{a, as}), List.append(&2, Fl.Atom, List.reverse(&2, Fl.Atom, as), [a]), P.rev.con(a, as)) : R.Atoms.are(R.Cx.env(x), env, _, Fl.Val.snoc(us, u), Cd.Val.snoc(ys, v));
+      P.atoms.snoc(List.reverse(&2, Fl.Atom, as), a, R.Cx.env(x), env, us, ys, u, v, i, j, e, d)),
+    (P.terms.snoc(ys, v, k, c),
+      W.le.trans(D.Held.size(Cd.Val.snoc(ys, v)), Nat.add(1n+W.own(v), D.Held.size(ys)), Nat.add(W.one(v), w), W.size.snoc(ys, v),
+        W.le.add(1n+W.own(v), W.one(v), D.Held.size(ys), w, W.le.eq(1n+W.own(v), W.one(v), Equal.sym(Nat, W.one(v), 1n+W.own(v), W.one.term(v, c))), l))))
+
+# the sort of a value that a block captures fits
+def Sorts(so: Dr.Sort, u: Fl.Val) -> Data:
+  R.True(D.Sort.has(so, Some{u}))
+
+# a new name for the name i of the state, whose value is at the atom a
+def capture.ok(+sn: List<&2, Dr.Seen>, +as: List<&2, Fl.Atom>, t: Dr.Tab, ms: Maybe<&2, Nat>, ok: Bool, -i: Nat, +a: Fl.Atom, +so: Dr.Sort, +x: R.Cx, +env: Fl.Val, -r: D.Rho(), +hole: Bool, +q: Maybe<&2, D.Rho()>, +w: Nat, +y: Cd.Val, hy: R.Is(D.Rho.at(r, i), y),
+  +u: Fl.Val, +e: {Fl.Atom.val(env, a) == Some{u} : Maybe<&2, Fl.Val>}, +d: R.Is(D.Val.den(R.Cx.env(x), u), y), +c: R.True(Ks.Val.is_term(y)), +k: Sorts(so, u), h: Out(Dr.Abs{sn, as, t, ms, ok}, p => Any(p), x, env, r, hole, q, w)) ->
+  Out(Dr.Abs{Con{Dr.Seen{i, Dr.Tab.next(t)}, sn}, Con{a, as}, Dr.Tab.new(t, Dr.Node.any{}, so, None{}), ms, ok}, p => Named(Dr.Tab.next(t), x, y, p), x, env, r, hole, q, Nat.add(W.one(y), w)):
+  match t ms ok:
+    case Dr.Tab{+es, +m, +n} None{} True{}:
+      (+us, (+ys, (b, (+p, (l, (+f, (s, _))))))) = h
+      +p2 = P.Next(es, hole, R.Cx.defs(x), ys, y)
+      +g = {P.tab.loc.less(es, hole, R.Cx.defs(x), ys, y, p, P.tab.eval(es, m, n, hole, R.Cx.defs(x), us, ys, p, f)) : L.Less(p, P.Next(es, hole, R.Cx.defs(x), ys, y))}
+      +j = {last.at(m, D.Ents.eval(R.Cx.defs(x), es, P.Stand(hole, Cd.Val.snoc(ys, y))), y,
+          P.next.length(es, hole, R.Cx.defs(x), ys, y, m, p, P.tab.eval(es, m, n, hole, R.Cx.defs(x), us, ys, p, f), P.tab.length(es, m, n, hole, R.Cx.defs(x), us, ys, p, f))) : R.Is(D.Rho.at(P.Next(es, hole, R.Cx.defs(x), ys, y), m), y)}
+      (Fl.Val.snoc(us, u), (Cd.Val.snoc(ys, y), (held.more(as, a, x, env, us, ys, w, u, y, b, e, d, c),
+        (p2, (past.trans(q, p, p2, l, g), (P.tab.loc(es, m, n, hole, R.Cx.defs(x), us, ys, p, so, u, y, f, k), (((y, (hy, j)), seens.less(sn, R.Cx.defs(x), r, p, p2, g, s)), j)))))))
+    case t0 Some{_} True{}:
+      (+us, (+ys, (b, g))) = h
+      (Fl.Val.snoc(us, u), (Cd.Val.snoc(ys, y), (held.more(as, a, x, env, us, ys, w, u, y, b, e, d, c), g)))
+    case t0 ms0 False{}:
+      (+us, (+ys, (b, g))) = h
+      (Fl.Val.snoc(us, u), (Cd.Val.snoc(ys, y), (held.more(as, a, x, env, us, ys, w, u, y, b, e, d, c), g)))
+
+# a name that must be built first: the value of the name i of the state is missing
+def miss.ok(-sn: List<&2, Dr.Seen>, -as: List<&2, Fl.Atom>, -t: Dr.Tab, ms: Maybe<&2, Nat>, ok: Bool, -i: Nat, -sn2: List<&2, Dr.Seen>, -t2: Dr.Tab, -G: D.Rho() -> Data, -x: R.Cx, -env: Fl.Val, -r: D.Rho(), -hole: Bool, -q: Maybe<&2, D.Rho()>, -w: Nat, +y: Cd.Val, hy: R.Is(D.Rho.at(r, i), y),
+  h: Out(Dr.Abs{sn, as, t, ms, ok}, p => Any(p), x, env, r, hole, q, w)) -> Out(Dr.Abs{sn2, as, t2, Dr.Miss.or(ms, i), ok}, G, x, env, r, hole, q, w):
+  match ms ok:
+    case None{} True{}:
+      (us, (ys, (a, _))) = h
+      (us, (ys, (a, (y, hy))))
+    case Some{_} True{}:
+      h
+    case None{} False{}:
+      h
+    case Some{_} False{}:
+      h
+
+# Visits
+# ------
+
+# what to do for a symbol that stands for y
+def Visits(v: Dr.Visit, -x: R.Cx, -env: Fl.Val, -r: D.Rho(), -hole: Bool, -q: Maybe<&2, D.Rho()>, -w: Nat, -y: Cd.Val) -> Data:
+  match v:
+    case Dr.Visit.done{s, b}:
+      Out(b, p => Named(s, x, y, p), x, env, r, hole, q, Nat.add(W.one(y), w))
+    case Dr.Visit.con{a, b}:
+      Sigma<&2, &2, Cd.Val, u => Sigma<&2, &2, Cd.Val, v => R.P3({y == Cd.Val.con{u, v} : Cd.Val}, R.Is(D.Sym.den(R.Cx.defs(x), r, a), u), R.Is(D.Sym.den(R.Cx.defs(x), r, b), v))>>
+    case Dr.Visit.node{i, nd, _}:
+      R.P2(R.Is(D.Rho.at(r, i), y), R.Is(D.Node.den(R.Cx.defs(x), r, nd), y))
+
+def nat.eq(a: Nat, b: Nat, h: R.True(Nat.is_eq(a, b))) -> {a == b : Nat}:
+  match a b:
+    case 0n 0n:
+      {==}
+    case 0n 1n+n:
+      K.ff({0n == 1n+n : Nat}, h)
+    case 1n+n 0n:
+      K.ff({1n+n == 0n : Nat}, h)
+    case 1n+(+n) 1n+(+m):
+      Equal.cong(Nat, Nat, i => 1n+i, n, m, nat.eq(n, m, h))
+
+# a name that was visited
+def seen.if(hit: Bool, -s2: Dr.Sym, -rest: Maybe<&2, Dr.Sym>, -G: Dr.Sym -> Data, -s: Dr.Sym, e: {Dr.Seen.find.if(hit, s2, u => rest) == Some{s} : Maybe<&2, Dr.Sym>}, f: R.True(hit) -> G(s2), g: {rest == Some{s} : Maybe<&2, Dr.Sym>} -> G(s)) -> G(s):
+  match hit:
+    case True{}:
+      %K.some.inj(Dr.Sym, s2, s, e) : G(_)
+      f({==})
+    case False{}:
+      g(e)
+
+def seen.ok(sn: List<&2, Dr.Seen>, +i: Nat, -s: Dr.Sym, -x: R.Cx, -r: D.Rho(), -p: D.Rho(), -y: Cd.Val, +hy: R.Is(D.Rho.at(r, i), y), h: Seens(sn, R.Cx.defs(x), r, p), e: {Dr.Seen.find(sn, i) == Some{s} : Maybe<&2, Dr.Sym>}) -> Named(s, x, y, p):
+  match sn:
+    case Nil{}:
+      K.none.some(Dr.Sym, Named(s, x, y, p), s, e)
+    case Con{Dr.Seen{+j, s2}, +rest}:
+      ((v, (a, b)), g) = h
+      seen.if(Nat.is_eq(j, i), s2, Dr.Seen.find(rest, i), s0 => Named(s0, x, y, p), s, e,
+        m => (%K.some.inj(Cd.Val, v, y, Equal.trans(Maybe<&2, Cd.Val>, Some{v}, D.Rho.at(r, i), Some{y}, Equal.sym(Maybe<&2, Cd.Val>, D.Rho.at(r, i), Some{v}, (%nat.eq(j, i, m) : R.Is(D.Rho.at(r, _), v); a)), hy)) : Named(s2, x, _, p); b),
+        m => seen.ok(rest, i, s, x, r, p, y, hy, g, m))
+
+def seen.out(b: Dr.Abs, +i: Nat, -s: Dr.Sym, -x: R.Cx, -env: Fl.Val, -r: D.Rho(), -hole: Bool, -q: Maybe<&2, D.Rho()>, -w: Nat, -y: Cd.Val, hy: R.Is(D.Rho.at(r, i), y), e: {Dr.Abs.seen(b, i) == Some{s} : Maybe<&2, Dr.Sym>}, h: Out(b, p => Any(p), x, env, r, hole, q, w)) ->
+  Out(b, p => Named(s, x, y, p), x, env, r, hole, q, w):
+  match b:
+    case Dr.Abs{+sn, as, t, None{}, True{}}:
+      (us, (ys, (a, (p, (l, (d, (+g, _))))))) = h
+      (us, (ys, (a, (p, (l, (d, (g, seen.ok(sn, i, s, x, r, p, y, hy, g, e))))))))
+    case Dr.Abs{_, _, _, Some{_}, True{}}:
+      h
+    case Dr.Abs{_, _, _, _, False{}}:
+      h
+
+def out.miss(+sn: List<&2, Dr.Seen>, +as: List<&2, Fl.Atom>, +t: Dr.Tab, +ms: Maybe<&2, Nat>, +ok: Bool, +i: Nat, +so: Dr.Sort, -x: R.Cx, -env: Fl.Val, -r: D.Rho(), -hole: Bool, -q: Maybe<&2, D.Rho()>, +w: Nat, +y: Cd.Val, hy: R.Is(D.Rho.at(r, i), y),
+  h: Out(Dr.Abs{sn, as, t, ms, ok}, p => Any(p), x, env, r, hole, q, w)) -> Visits(Dr.Abs.miss(Dr.Abs{sn, as, t, ms, ok}, i, so), x, env, r, hole, q, w, y):
+  weak(Dr.Abs{Con{Dr.Seen{i, Dr.Tab.next(t)}, sn}, as, Dr.Tab.new(t, Dr.Node.any{}, so, None{}), Dr.Miss.or(ms, i), ok}, p => Named(Dr.Tab.next(t), x, y, p), p => Named(Dr.Tab.next(t), x, y, p), x, env, r, hole, q, w, Nat.add(W.one(y), w),
+    W.le.more(W.one(y), w), miss.ok(sn, as, t, ms, ok, i, Con{Dr.Seen{i, Dr.Tab.next(t)}, sn}, Dr.Tab.new(t, Dr.Node.any{}, so, None{}), p => Named(Dr.Tab.next(t), x, y, p), x, env, r, hole, q, w, y, hy, h), p => g => g)
+
+# the values of a pair or of a row, which a block can not capture unless they are built (bd)
+def data.ok(bd: Bool, b: Dr.Abs, +i: Nat, -nd: Dr.Node, +so: Dr.Sort, -x: R.Cx, -env: Fl.Val, -r: D.Rho(), -hole: Bool, -q: Maybe<&2, D.Rho()>, +w: Nat, +y: Cd.Val, hy: R.Is(D.Rho.at(r, i), y), d: R.Is(D.Node.den(R.Cx.defs(x), r, nd), y),
+  h: Out(b, p => Any(p), x, env, r, hole, q, w)) -> Visits(Dr.Abs.data(bd, b, i, nd, so), x, env, r, hole, q, w, y):
+  match bd b:
+    case True{} Dr.Abs{+sn, +as, +t, +ms, +ok}:
+      out.miss(sn, as, t, ms, ok, i, so, x, env, r, hole, q, w, y, hy, h)
+    case False{} _:
+      (hy, d)
+
+def miss.any(b: Dr.Abs, +i: Nat, +so: Dr.Sort, -x: R.Cx, -env: Fl.Val, -r: D.Rho(), -hole: Bool, -q: Maybe<&2, D.Rho()>, +w: Nat, +y: Cd.Val, hy: R.Is(D.Rho.at(r, i), y), h: Out(b, p => Any(p), x, env, r, hole, q, w)) ->
+  Visits(Dr.Abs.miss(b, i, so), x, env, r, hole, q, w, y):
+  match b:
+    case Dr.Abs{+sn, +as, +t, +ms, +ok}:
+      out.miss(sn, as, t, ms, ok, i, so, x, env, r, hole, q, w, y, hy, h)
+
+# what has failed once is known no more
+def fail.any(b: Dr.Abs, -x: R.Cx, -env: Fl.Val, -r: D.Rho(), -hole: Bool, -q: Maybe<&2, D.Rho()>, +w: Nat, +y: Cd.Val, h: Out(b, p => Any(p), x, env, r, hole, q, w)) -> Visits(Dr.Abs.fail(b), x, env, r, hole, q, w, y):
+  match b:
+    case Dr.Abs{sn, as, t, ms, ok}:
+      (us, (+ys, ((a, (c, l)), _))) = h
+      (us, (ys, ((a, (c, W.le.trans(D.Held.size(ys), w, Nat.add(W.one(y), w), l, W.le.more(W.one(y), w)))), Unit{})))
+
+def capture.loc(b: Dr.Abs, +i: Nat, +j: Nat, +so: Dr.Sort, +x: R.Cx, +env: Fl.Val, -r: D.Rho(), +hole: Bool, +q: Maybe<&2, D.Rho()>, +w: Nat, +y: Cd.Val, hy: R.Is(D.Rho.at(r, i), y), c: R.True(Ks.Val.is_clean(y)), s: R.Sorted(so, Some{Fl.Atom.loc{j}}, x, i, env, y),
+  g: Sigma<&2, &2, Fl.Val, u => R.P2({Fl.Val.at(env, j) == Some{u} : Maybe<&2, Fl.Val>}, R.Is(D.Val.den(R.Cx.env(x), u), y))>, h: Out(b, p => Any(p), x, env, r, hole, q, w)) -> Visits(Dr.Abs.capture(b, i, Fl.Atom.loc{j}, so), x, env, r, hole, q, w, y):
+  match b:
+    case Dr.Abs{+sn, +as, t, ms, ok}:
+      (+u, (+e, d0)) = g
+      +d = {d0 : R.Is(D.Val.den(R.Cx.env(x), u), y)}
+      capture.ok(sn, as, t, ms, ok, i, Fl.Atom.loc{j}, so, x, env, r, hole, q, w, y, hy, u, e, d, N.clean.term(y, c), P.has.of(so, Fl.Atom.loc{j}, x, i, env, y, R.Cx.env(x), u, s, e, d), h)
+
+# the entry e of the name i, which was not visited
+def ent.ok(e: Dr.Ent, +bd: Bool, +b: Dr.Abs, +i: Nat, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +hole: Bool, +q: Maybe<&2, D.Rho()>, +w: Nat, +y: Cd.Val, +hy: R.Is(D.Rho.at(r, i), y), k: R.EntOk(e, x, i, env, r, y),
+  h: Out(b, p => Any(p), x, env, r, hole, q, w)) -> Visits(Dr.Abs.ent(e, bd, b, i), x, env, r, hole, q, w, y):
+  match e:
+    case Dr.Ent{Some{Fl.Atom.imm{_}}, Dr.Node.fun{+d, +f, +vs}, _, _}:
+      (_, (_, (n, _))) = k
+      (hy, n)
+    case Dr.Ent{Some{Fl.Atom.imm{_}}, Dr.Node.pap{+k0, +d, +a}, _, _}:
+      (_, (_, (n, _))) = k
+      (hy, n)
+    case Dr.Ent{Some{Fl.Atom.imm{_}}, Dr.Node.exp{+f, +vs}, _, _}:
+      (_, (_, (n, _))) = k
+      (hy, n)
+    case Dr.Ent{Some{Fl.Atom.imm{+u}}, Dr.Node.tup{_, _, _}, _, _}:
+      (_, (d, _)) = k
+      weak(b, p => Any(p), p => Named(Dr.Sym.imm{u}, x, y, p), x, env, r, hole, q, w, Nat.add(W.one(y), w), W.le.more(W.one(y), w), h, p => g => d)
+    case Dr.Ent{Some{Fl.Atom.imm{+u}}, Dr.Node.row{_}, _, _}:
+      (_, (d, _)) = k
+      weak(b, p => Any(p), p => Named(Dr.Sym.imm{u}, x, y, p), x, env, r, hole, q, w, Nat.add(W.one(y), w), W.le.more(W.one(y), w), h, p => g => d)
+    case Dr.Ent{Some{Fl.Atom.imm{+u}}, Dr.Node.ctor{_, _}, _, _}:
+      (_, (d, _)) = k
+      weak(b, p => Any(p), p => Named(Dr.Sym.imm{u}, x, y, p), x, env, r, hole, q, w, Nat.add(W.one(y), w), W.le.more(W.one(y), w), h, p => g => d)
+    case Dr.Ent{Some{Fl.Atom.imm{+u}}, Dr.Node.any{}, _, _}:
+      (_, (d, _)) = k
+      weak(b, p => Any(p), p => Named(Dr.Sym.imm{u}, x, y, p), x, env, r, hole, q, w, Nat.add(W.one(y), w), W.le.more(W.one(y), w), h, p => g => d)
+    case Dr.Ent{Some{Fl.Atom.imm{+u}}, Dr.Node.norm{_}, _, _}:
+      (_, (d, _)) = k
+      weak(b, p => Any(p), p => Named(Dr.Sym.imm{u}, x, y, p), x, env, r, hole, q, w, Nat.add(W.one(y), w), W.le.more(W.one(y), w), h, p => g => d)
+    case Dr.Ent{Some{Fl.Atom.imm{+u}}, Dr.Node.view{_, _}, _, _}:
+      (_, (d, _)) = k
+      weak(b, p => Any(p), p => Named(Dr.Sym.imm{u}, x, y, p), x, env, r, hole, q, w, Nat.add(W.one(y), w), W.le.more(W.one(y), w), h, p => g => d)
+    case Dr.Ent{Some{Fl.Atom.imm{+u}}, Dr.Node.two{_, _, _}, _, _}:
+      (_, (d, _)) = k
+      weak(b, p => Any(p), p => Named(Dr.Sym.imm{u}, x, y, p), x, env, r, hole, q, w, Nat.add(W.one(y), w), W.le.more(W.one(y), w), h, p => g => d)
+    case Dr.Ent{Some{Fl.Atom.imm{+u}}, Dr.Node.part{_, _, _}, _, _}:
+      (_, (d, _)) = k
+      weak(b, p => Any(p), p => Named(Dr.Sym.imm{u}, x, y, p), x, env, r, hole, q, w, Nat.add(W.one(y), w), W.le.more(W.one(y), w), h, p => g => d)
+    case Dr.Ent{Some{Fl.Atom.imm{+u}}, Dr.Node.rest{_, _}, _, _}:
+      (_, (d, _)) = k
+      weak(b, p => Any(p), p => Named(Dr.Sym.imm{u}, x, y, p), x, env, r, hole, q, w, Nat.add(W.one(y), w), W.le.more(W.one(y), w), h, p => g => d)
+    case Dr.Ent{Some{Fl.Atom.imm{+u}}, Dr.Node.tail{_, _, _}, _, _}:
+      (_, (d, _)) = k
+      weak(b, p => Any(p), p => Named(Dr.Sym.imm{u}, x, y, p), x, env, r, hole, q, w, Nat.add(W.one(y), w), W.le.more(W.one(y), w), h, p => g => d)
+    case Dr.Ent{Some{Fl.Atom.imm{+u}}, Dr.Node.open{_}, _, _}:
+      (_, (d, _)) = k
+      weak(b, p => Any(p), p => Named(Dr.Sym.imm{u}, x, y, p), x, env, r, hole, q, w, Nat.add(W.one(y), w), W.le.more(W.one(y), w), h, p => g => d)
+    case Dr.Ent{Some{Fl.Atom.imm{+u}}, Dr.Node.prim{_, _, _}, _, _}:
+      (_, (d, _)) = k
+      weak(b, p => Any(p), p => Named(Dr.Sym.imm{u}, x, y, p), x, env, r, hole, q, w, Nat.add(W.one(y), w), W.le.more(W.one(y), w), h, p => g => d)
+    case Dr.Ent{Some{Fl.Atom.imm{+u}}, Dr.Node.pick{_, _, _, _, _}, _, _}:
+      (_, (d, _)) = k
+      weak(b, p => Any(p), p => Named(Dr.Sym.imm{u}, x, y, p), x, env, r, hole, q, w, Nat.add(W.one(y), w), W.le.more(W.one(y), w), h, p => g => d)
+    case Dr.Ent{Some{Fl.Atom.loc{+j}}, nd, +so, up}:
+      (c, (d, (_, (s, _)))) = k
+      capture.loc(b, i, j, so, x, env, r, hole, q, w, y, hy, c, s, N.vals.at(Fl.Val.at(env, j), R.Cx.env(x), y, d), h)
+    case Dr.Ent{None{}, Dr.Node.fun{+d, +f, +vs}, _, _}:
+      (_, (_, (n, _))) = k
+      (hy, n)
+    case Dr.Ent{None{}, Dr.Node.pap{+k0, +d, +a}, _, _}:
+      (_, (_, (n, _))) = k
+      (hy, n)
+    case Dr.Ent{None{}, Dr.Node.exp{+f, +vs}, _, _}:
+      (_, (_, (n, _))) = k
+      (hy, n)
+    case Dr.Ent{None{}, Dr.Node.tup{+k0, +a, +c}, +so, _}:
+      (_, (_, (n, _))) = k
+      data.ok(bd, b, i, Dr.Node.tup{k0, a, c}, so, x, env, r, hole, q, w, y, hy, n, h)
+    case Dr.Ent{None{}, Dr.Node.row{+vs}, +so, _}:
+      (_, (_, (n, _))) = k
+      data.ok(bd, b, i, Dr.Node.row{vs}, so, x, env, r, hole, q, w, y, hy, n, h)
+    case Dr.Ent{None{}, Dr.Node.ctor{+k0, +vs}, +so, _}:
+      (_, (_, (n, _))) = k
+      data.ok(bd, b, i, Dr.Node.ctor{k0, vs}, so, x, env, r, hole, q, w, y, hy, n, h)
+    case Dr.Ent{None{}, Dr.Node.part{_, _, _}, +so, _}:
+      miss.any(b, i, so, x, env, r, hole, q, w, y, hy, h)
+    case Dr.Ent{None{}, Dr.Node.tail{_, _, _}, +so, _}:
+      miss.any(b, i, so, x, env, r, hole, q, w, y, hy, h)
+    case Dr.Ent{None{}, Dr.Node.prim{_, _, _}, +so, _}:
+      miss.any(b, i, so, x, env, r, hole, q, w, y, hy, h)
+    case Dr.Ent{None{}, Dr.Node.pick{_, _, _, _, _}, +so, _}:
+      miss.any(b, i, so, x, env, r, hole, q, w, y, hy, h)
+    case Dr.Ent{None{}, Dr.Node.any{}, _, _}:
+      fail.any(b, x, env, r, hole, q, w, y, h)
+    case Dr.Ent{None{}, Dr.Node.norm{_}, _, _}:
+      fail.any(b, x, env, r, hole, q, w, y, h)
+    case Dr.Ent{None{}, Dr.Node.view{_, _}, _, _}:
+      fail.any(b, x, env, r, hole, q, w, y, h)
+    case Dr.Ent{None{}, Dr.Node.two{_, _, _}, _, _}:
+      fail.any(b, x, env, r, hole, q, w, y, h)
+    case Dr.Ent{None{}, Dr.Node.rest{_, _}, _, _}:
+      fail.any(b, x, env, r, hole, q, w, y, h)
+    case Dr.Ent{None{}, Dr.Node.open{_}, _, _}:
+      fail.any(b, x, env, r, hole, q, w, y, h)
+
+def nam.ok(hit: Maybe<&2, Dr.Sym>, +t: Dr.Tab, +bd: Bool, +b: Dr.Abs, +i: Nat, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +hole: Bool, +q: Maybe<&2, D.Rho()>, +w: Nat, +y: Cd.Val, +hy: R.Is(D.Rho.at(r, i), y), tk: R.TabOk(t, x, env, r), e: {Dr.Abs.seen(b, i) == hit : Maybe<&2, Dr.Sym>},
+  h: Out(b, p => Any(p), x, env, r, hole, q, w)) -> Visits(Dr.Abs.nam(hit, t, bd, b, i), x, env, r, hole, q, w, y):
+  match hit:
+    case Some{+s}:
+      weak(b, p => Named(s, x, y, p), p => Named(s, x, y, p), x, env, r, hole, q, w, Nat.add(W.one(y), w), W.le.more(W.one(y), w), seen.out(b, i, s, x, env, r, hole, q, w, y, hy, e, h), p => g => g)
+    case None{}:
+      ent.ok(Dr.Tab.at(t, i), bd, b, i, x, env, r, hole, q, w, y, hy, N.tab.at(t, x, env, r, tk, i, y, hy), h)
+
+# a symbol that stands for y
+def visit.ok(s: Dr.Sym, +t: Dr.Tab, +bd: Bool, +b: Dr.Abs, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +hole: Bool, +q: Maybe<&2, D.Rho()>, +w: Nat, +y: Cd.Val, +hy: R.Is(D.Sym.den(R.Cx.defs(x), r, s), y), tk: R.TabOk(t, x, env, r), h: Out(b, p => Any(p), x, env, r, hole, q, w)) ->
+  Visits(Dr.Abs.visit(s, t, bd, b), x, env, r, hole, q, w, y):
+  match s:
+    case Dr.Sym.imm{+u}:
+      weak(b, p => Any(p), p => Named(Dr.Sym.imm{u}, x, y, p), x, env, r, hole, q, w, Nat.add(W.one(y), w), W.le.more(W.one(y), w), h, p => g => hy)
+    case Dr.Sym.con{+a, +c}:
+      N.con.look(D.Sym.den(R.Cx.defs(x), r, a), D.Sym.den(R.Cx.defs(x), r, c), y, hy)
+    case Dr.Sym.nam{+i}:
+      nam.ok(Dr.Abs.seen(b, i), t, bd, b, i, x, env, r, hole, q, w, y, hy, tk, {==}, h)

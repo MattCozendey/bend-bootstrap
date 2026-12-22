@@ -4,6 +4,8 @@
 # Build gives the constant x for a def of the body v (Fc.Term.const) only when v is a
 # label or a constructor of such terms. Then K's code of the def gives the value of v,
 # and x stands for it.
+#
+# val_pack.bend is imported only for the fill of a law of val_spec.bend.
 
 import Base
 import ../../../Shared/shared.bend as Sd
@@ -28,6 +30,7 @@ import ../../Face/impl.bend as Fc
 import ./den.bend as D
 import ./rel.bend as R
 import ./val_spec.bend as Vs
+import ./val_pack.bend as Vp
 import ./info_spec.bend as Is
 import ./call_on.bend as O
 import ./call_defs.bend as Df

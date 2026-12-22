@@ -1,0 +1,14 @@
+Drive, package "names": pair.named, lit.named, parts.ok, build.ok of act_spec.bend
+==================================================================================
+
+FILES (each checks alone in a second)
+- name_eq.bend     what the optimizer's tests of equality say: sym.eq, syms.eq, val.eq (constants), fn.eq, word.inj
+                   (a Word is the only one of its number)
+- name_const.bend  constants: Imms.den (a list of constants), syms.vals, flat.pack (a constructor that is a constant)
+- name_sort.bend   what sorts claim: Says (a sort, of a value alone), look.kind, look.bit (Look.is_bool), few.succ,
+                   ctor.claim (what Dr.Ctor.sort claims is true)
+- name_pair.bend   grown.refl, grown.snoc, grown.trans; node.makes (a new name for a node), same.makes (an old symbol);
+                   look.row, look.label, look.clean; ctor.old; ctor.named, row.named, tup.named; THE LAW pair.named
+
+DONE   pair.named
+LEFT   lit.named, parts.ok, build.ok

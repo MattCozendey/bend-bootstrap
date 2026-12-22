@@ -62,7 +62,7 @@ def next.den(+t: Dr.Tab, +x: R.Cx, -env: Fl.Val, +r: D.Rho(), h: R.TabOk(t, x, e
 # a name for the value v, of which the node nd says what it is
 def makes.node(+t: Dr.Tab, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +h: R.TabOk(t, x, env, r), +nd: Dr.Node, +v: Cd.Val, c: R.True(Ks.Val.is_clean(v)), s: R.Node.says(nd),
   k: R.Known(nd, R.Cx.env(x), env, D.Rho.snoc(r, Some{v}), v)) -> A.Makes(Dr.Tab.node(t, nd, Dr.Sort.any{}), x, env, r, v):
-  (D.Rho.snoc(r, Some{v}), (grown.snoc(r, Some{v}), (T.tab.add(t, x, env, r, h, Dr.Ent{None{}, nd, Dr.Sort.any{}, None{}}, v, (c, (s, (k, (Unit{}, Unit{}))))), next.den(t, x, env, r, h, v))))
+  (D.Rho.snoc(r, Some{v}), (grown.snoc(r, Some{v}), (T.tab.add(t, x, env, r, h, Dr.Ent{None{}, nd, Dr.Sort.any{}, None{}}, v, (c, (s, (k, (Unit{}, (Unit{}, Unit{})))))), next.den(t, x, env, r, h, v))))
 
 # States
 # ------

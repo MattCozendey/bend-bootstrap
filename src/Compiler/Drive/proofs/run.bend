@@ -1,0 +1,226 @@
+# Drive: blocks that do what K does
+# =================================
+#
+# A program in Flow and the plain code of the book (K) run side by side. Here is when a
+# block of the program is right: from each right start, its code comes to an end that is
+# right, further on in the run of K. The blocks of the optimizer fulfil it, and those of
+# the plain code (../../Flat) too, so that a program can have both.
+#
+# x: the run of K. Only its E, s0 and w0 say something here.
+
+import Base
+import ../../../Book/impl.bend as Bk
+import ../../Code/impl.bend as Cd
+import ../../Code/spec.bend as Ks
+import ../../Naive/spec.bend as Sp
+import ../../Naive/turns.bend as Nu
+import ../../Native/impl.bend as Nt
+import ../../Flow/impl.bend as Fl
+import ../../Flow/spec.bend as Fs
+import ../impl.bend as Dr
+import ./den.bend as D
+import ./rel.bend as R
+
+def Alt(-A: Data, -B: Data) -> Data:
+  Sigma<&2, &2, Bool, b => R.Data.if(b, A, B)>
+
+# the run of x is a turn of a session with its book
+def Real(+x: R.Cx) -> Data:
+  Sigma<&2, &2, List<&2, List<&2, Word(8n)>>, js => Sigma<&2, &2, Maybe<&2, Cd.Val>, k => Sigma<&2, &2, List<&2, Word(8n)>, i =>
+    R.P3(Nu.Waits(js, k, D.Env.book(R.Cx.env(x))), {R.Cx.at(x, 0n) == Nu.Turn.start(k, D.Env.book(R.Cx.env(x)), i) : Cd.Step},
+      {R.Cx.words(x) == Nu.Start.words(k, i) : Nat})>>>
+
+# Lists
+# -----
+#
+# In the plain code a frame can wait for a list, the arguments of a call so far, and a
+# block can end with one. Each frame waits for what the one above it gives.
+
+def Specs.waits(ts: List<&2, D.Spec>, +f: Nt.Fn) -> Bool:
+  match ts:
+    case Nil{}:
+      False{}
+    case Con{D.Spec{g, _, _, w, _}, rest}:
+      D.Specs.lists.if(Nt.Fn.is_eq(g, f), w, u => Specs.waits(rest, f))
+
+def Specs.gives(ts: List<&2, D.Spec>, +f: Nt.Fn) -> Bool:
+  match ts:
+    case Nil{}:
+      False{}
+    case Con{D.Spec{h, _, _, _, g}, rest}:
+      D.Specs.lists.if(Nt.Fn.is_eq(h, f), g, u => Specs.gives(rest, f))
+
+def Env.specs(E: D.Env) -> List<&2, D.Spec>:
+  match E:
+    case D.Env{_, ts}:
+      ts
+
+# the frame f waits for a list
+def Fn.waits(+E: D.Env, +f: Nt.Fn) -> Bool:
+  Bool.and(D.Fn.gets_lists(E, f), Specs.waits(Env.specs(E), f))
+
+# the block f ends with a list
+def Fn.gives(E: D.Env, f: Nt.Fn) -> Bool:
+  Specs.gives(Env.specs(E), f)
+
+# the frames fs take a list (g), or a term
+def Stack.takes(+E: D.Env, fs: List<&2, Fl.Frame>, g: Bool) -> Bool:
+  match fs:
+    case Nil{}:
+      Bool.not(g)
+    case Con{Fl.Frame{+f, _}, rest}:
+      Bool.and(Cd.Bool.is_eq(Fn.waits(E, f), g), Stack.takes(E, rest, Fn.gives(E, f)))
+
+# fs are the frames kf of K, and they take a list (g) or a term
+def Below(-E: D.Env, -g: Bool, -fs: List<&2, Fl.Frame>, -kf: List<&2, Cd.Frame>) -> Data:
+  R.P2({D.Stack.den(E, fs) == Some{kf} : Maybe<&2, List<&2, Cd.Frame>>}, R.True(Stack.takes(E, fs, g)))
+
+# Starts
+# ------
+
+# after n steps, K is where a block of the template t starts with the values env on the
+# frames kf; and K held what the block needs, and what it gets (R.Place). lists: some of
+# the values can be lists
+def Place(-lists: Bool, -t: Dr.Tpl, -x: R.Cx, -n: Nat, -env: Fl.Val, -kf: List<&2, Cd.Frame>) -> Data:
+  R.P3(R.At(x, n, D.Tpl.pos.if(lists, t, R.Cx.env(x), env, kf)), R.Held(x, n, 4n, D.Tpl.words(t, R.Cx.env(x), env, kf)),
+    Sigma<&2, &2, Cd.Val, ys => R.P2(R.Is(D.Val.den(R.Cx.env(x), env), ys), R.Held(x, n, 5n, R.Gives(ys, kf)))>)
+
+# the words of K's state at the place s
+def Step.size(s: Cd.Step) -> Nat:
+  match s:
+    case Cd.Step.next{Cd.State{_, e, fs}}:
+      Nat.add(Sp.Val.words(e, True{}), Sp.Frames.words(fs))
+    case _:
+      0n
+
+# K has the arguments of a call in one list, and held it: the plain code makes this list
+# again from the values that the block of the calls gets
+def Called(f: Nt.Fn, -x: R.Cx, -n: Nat) -> Data:
+  match f:
+    case Nt.Fn.def{Nt.Side.call{}, _, 0n}:
+      R.Held(x, n, 4n, Step.size(R.Cx.at(x, n)))
+    case _:
+      Unit
+
+# the block f, of the template t, starts with the values env on the frames fs, and K is
+# there after n steps
+def Begins(-f: Nt.Fn, -t: Dr.Tpl, -x: R.Cx, -n: Nat, -env: Fl.Val, -fs: List<&2, Fl.Frame>, -kf: List<&2, Cd.Frame>) -> Data:
+  R.P4({D.Spec.at(R.Cx.env(x), f) == Some{t} : Maybe<&2, Dr.Tpl>}, Below(R.Cx.env(x), Fn.gives(R.Cx.env(x), f), fs, kf),
+    Place(D.Fn.gets_lists(R.Cx.env(x), f), t, x, n, env, kf), Called(f, x, n))
+
+# Ranks
+# -----
+#
+# Blocks can start one after the other at the same place of K: the function that a def
+# is, the block of its calls, the block of its code, and the plain version of that one.
+# Each has a smaller rank than the one before, so there are only a few.
+
+def Way.rank(w: Fl.Way) -> Nat:
+  match w:
+    case Fl.Way.fun{_}:
+      4n
+    case _:
+      0n
+
+# the first block of the calls of a def
+def Fn.rank(f: Nt.Fn) -> Nat:
+  match f:
+    case Nt.Fn.def{Nt.Side.call{}, _, 0n}:
+      2n
+    case _:
+      0n
+
+def Slow.rank(sl: Bool) -> Nat:
+  match sl:
+    case True{}:
+      0n
+    case False{}:
+      1n
+
+# that of the block f, which has the template t
+def Rank.of(f: Nt.Fn, t: Dr.Tpl) -> Nat:
+  match t:
+    case Dr.Tpl{w, _, _, sl}:
+      Nat.add(Way.rank(w), Nat.add(Fn.rank(f), Slow.rank(sl)))
+
+# a block of the rank r where K is after m steps comes later than one of the rank q where
+# K is after n steps
+def Later(+n: Nat, +m: Nat, q: Nat, r: Nat) -> Bool:
+  Bool.or(Nat.is_lt(n, m), Bool.and(Nat.is_eq(n, m), Nat.is_lt(r, q)))
+
+# Ends
+# ----
+#
+# The last instruction of a block hands its values on: to the frames, to a function, or to
+# another block. It is right when K hands on the same.
+
+# K is at p after more than n steps, and held w words but for 4
+def Gets(-x: R.Cx, -n: Nat, -p: Cd.Step, -w: Nat) -> Data:
+  Sigma<&2, &2, Nat, m => R.P3(R.True(Nat.is_lt(n, m)), {R.Cx.at(x, m) == p : Cd.Step}, R.Held(x, m, 4n, w))>
+
+# the value of the atom a is u in K, and no list
+def Term(-x: R.Cx, -env: Fl.Val, -a: Fl.Atom, -u: Cd.Val) -> Data:
+  R.Atom.term(R.Cx.env(x), env, a, u)
+
+# the block g gets the values env in the way w; it comes later than a block of the rank q
+# that started after n steps
+def Enters(-g: Nt.Fn, -w: Fl.Way, -x: R.Cx, -n: Nat, -q: Nat, -env: Fl.Val, -fs: List<&2, Fl.Frame>) -> Data:
+  Sigma<&2, &2, Dr.Tpl, t => Sigma<&2, &2, Nat, m => Sigma<&2, &2, List<&2, Cd.Frame>, kf =>
+    R.P3({R.Tpl.way(t) == w : Fl.Way}, R.True(Later(n, m, q, Rank.of(g, t))), Begins(g, t, x, m, env, fs, kf))>>>
+
+# K gives the value v to the frames fs too. Only a frame that waits for a list gets one
+def Rets(-x: R.Cx, -n: Nat, -v: Fl.Val, -fs: List<&2, Fl.Frame>) -> Data:
+  Sigma<&2, &2, Cd.Val, u => Sigma<&2, &2, List<&2, Cd.Frame>, kf =>
+    R.P3(R.Is(D.Val.den(R.Cx.env(x), v), u), Below(R.Cx.env(x), Bool.not(Ks.Val.is_term(u)), fs, kf), Gets(x, n, Cd.Step.ret(u, kf), R.Hands(u, kf)))>>
+
+# K does something else, but the block of the first frame starts right with v
+def Pops(fs: List<&2, Fl.Frame>, -x: R.Cx, -n: Nat, -q: Nat, -v: Fl.Val) -> Data:
+  match fs:
+    case Con{Fl.Frame{g, vs}, rest}:
+      Enters(g, Fl.Way.frame{}, x, n, q, Fl.Val.con{v, vs}, rest)
+    case Nil{}:
+      Empty
+
+# a block that started after n steps, and has the rank q, comes to its end in the state e
+def End.right(e: Fl.State, -x: R.Cx, -n: Nat, -q: Nat) -> Data:
+  match e:
+    case Fl.State{c, +env, +fs}:
+      match c:
+        case Fl.Code.ret{a}:
+          Sigma<&2, &2, Fl.Val, v => R.P2({Fl.Atom.val(env, a) == Some{v} : Maybe<&2, Fl.Val>}, Alt(Rets(x, n, v, fs), Pops(fs, x, n, q, v)))>
+        case Fl.Code.eval{a}:
+          Sigma<&2, &2, Cd.Val, u => Sigma<&2, &2, List<&2, Cd.Frame>, kf =>
+            R.P3(Term(x, env, a, u), Below(R.Cx.env(x), False{}, fs, kf), Gets(x, n, Cd.Step.eval(u, kf), R.Hands(u, kf)))>>
+        case Fl.Code.app{d, f, a}:
+          Sigma<&2, &2, Cd.Val, u => Sigma<&2, &2, Cd.Val, v => Sigma<&2, &2, List<&2, Cd.Frame>, kf =>
+            R.P4(Term(x, env, f, u), Term(x, env, a, v), Below(R.Cx.env(x), False{}, fs, kf),
+              Gets(x, n, Cd.Step.app(R.Cx.defs(x), d, u, v, kf), Nat.add(Sp.Val.words(u, False{}), R.Hands(v, kf))))>>>
+        case Fl.Code.apply{t, f, a}:
+          Sigma<&2, &2, Cd.Val, u => Sigma<&2, &2, Cd.Val, v => Sigma<&2, &2, List<&2, Cd.Frame>, kf =>
+            R.P5(Term(x, env, f, u), R.Atom.is(R.Cx.env(x), env, a, v), R.True(Ks.Val.are_terms(v)), Below(R.Cx.env(x), False{}, fs, kf),
+              Gets(x, n, Cd.Step.apply(R.Cx.defs(x), t, u, v, kf), Nat.add(Sp.Val.words(u, False{}), R.Hands(v, kf))))>>>
+        case Fl.Code.min{a, b}:
+          Sigma<&2, &2, Cd.Val, u => Sigma<&2, &2, Cd.Val, v => Sigma<&2, &2, List<&2, Cd.Frame>, kf =>
+            R.P4(Term(x, env, a, u), Term(x, env, b, v), Below(R.Cx.env(x), False{}, fs, kf),
+              Gets(x, n, Cd.Step.min(u, v, kf), Nat.add(Sp.Val.words(u, False{}), R.Hands(v, kf))))>>>
+        case Fl.Code.jump{g, as}:
+          Sigma<&2, &2, Fl.Val, vs => R.P2({Fl.Atom.vals(env, as) == Some{vs} : Maybe<&2, Fl.Val>}, Enters(g, Fl.Way.run{}, x, n, q, vs, fs))>
+        # an instruction that is stuck, where K is stuck too
+        case c0:
+          R.P2({Fl.State.step(Nil{}, Fl.State{c0, env, fs}) == Fl.Step.stuck{} : Fl.Step}, R.Stuck(x))
+
+# Blocks
+# ------
+
+# from the state s on, the program p comes to the end of a block that started after n
+# steps and has the rank q. On the way it holds at most 8 words more than K did
+def Runs(-p: Fs.Prog, -x: R.Cx, -n: Nat, -q: Nat, -s: Fl.State) -> Data:
+  Sigma<&2, &2, Nat, j => Sigma<&2, &2, Fl.State, e =>
+    R.P3({Fl.State.run(j, Fs.Prog.blocks(p), Fl.Step.next{s}) == Fl.Step.next{e} : Fl.Step},
+      R.Ever(x, Fs.Run.words(j, Fs.Prog.blocks(p), Fl.Step.next{s})), End.right(e, x, n, q))>>
+
+# the block f of the program p, with the template t and the code c, does what K does. E:
+# the templates of all blocks
+def Block.right(-p: Fs.Prog, -E: D.Env, -f: Nt.Fn, -t: Dr.Tpl, -c: Fl.Code) -> Type:
+  @+x: R.Cx -> @+n: Nat -> @+env: Fl.Val -> @+fs: List<&2, Fl.Frame> -> @+kf: List<&2, Cd.Frame> ->
+    @e: {R.Cx.env(x) == E : D.Env} -> @+b: Begins(f, t, x, n, env, fs, kf) -> @+r: Real(x) -> Runs(p, x, n, Rank.of(f, t), Fl.State{c, env, fs})

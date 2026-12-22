@@ -124,9 +124,14 @@ def end.if(p: Dr.Pushes, go: Bool, +s: Dr.St, +e: Dr.End, +x: R.Cx, +env: Fl.Val
     case Dr.Pushes.no{} False{}:
       Unit{}
 
-# end the state s with e, when the frames fs wait
+# Drive's fuel (Dr.Abs.fuel) is large, and Bend compares it one by one when it unfolds a
+# def that has it: so push.ok speaks of what Dr.St.push is, and each place that ends a
+# block has one def that compares the two.
+
+# end the state s with e, when the frames fs wait: this is Dr.St.push
 def push.ok(+u: Dr.Run, +fs0: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +go: Bool, +fs: List<&2, Dr.Fr>, +e: Dr.End, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n: Nat, +h: R.StOk(Dr.St{u, fs0, t, o}, x, env, r, n),
-  +gs: List<&2, Cd.Frame>, a: St.Below(fs, x, r, gs), en: @q: {go == True{} : Bool} -> R.End.is(e, x, env, gs)) -> R.Act.is(Dr.St.push(Dr.St{u, fs0, t, o}, go, fs, e), x, env):
+  +gs: List<&2, Cd.Frame>, a: St.Below(fs, x, r, gs), en: @q: {go == True{} : Bool} -> R.End.is(e, x, env, gs)) ->
+  R.Act.is(Dr.St.end(Dr.Frs.pushes(Dr.Abs.fuel(), t, Dr.St.is_slow(Dr.St{u, fs0, t, o}), fs), go, Dr.St{u, fs0, t, o}, e), x, env):
   end.if(Dr.Frs.pushes(Dr.Abs.fuel(), t, Dr.St.is_slow(Dr.St{u, fs0, t, o}), fs), go, Dr.St{u, fs0, t, o}, e, x, env, r, n, h, gs,
     T.pushes.ok(t, x, env, r, St.tab.of(u, fs0, t, o, x, env, r, n, h), Dr.Abs.fuel(), Dr.St.is_slow(Dr.St{u, fs0, t, o}), fs, R.Cx.frames(x), gs, a), en)
 

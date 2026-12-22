@@ -140,11 +140,58 @@ def up.less(up: Maybe<&2, Nat>, +p: D.Rho(), +q: D.Rho(), +l: L.Less(p, q), h: R
     case None{}:
       h
 
+def picked.grow(at: Maybe<&2, Fl.Atom>, nd: Dr.Node, +env: Fl.Val, +env2: Fl.Val, +m: K.More(env, env2), h: R.Picked(at, nd, env)) -> R.Picked(at, nd, env2):
+  match at nd:
+    case None{} _:
+      Unit{}
+    case Some{a} Dr.Node.pick{_, _, _, Dr.Sym.imm{x}, Dr.Sym.imm{y}}:
+      (+c, e) = h
+      (c, K.atom.grow(a, env, env2, R.Val.pick(c, x, y), m, e))
+    case Some{_} Dr.Node.any{}:
+      Unit{}
+    case Some{_} Dr.Node.tup{_, _, _}:
+      Unit{}
+    case Some{_} Dr.Node.row{_}:
+      Unit{}
+    case Some{_} Dr.Node.ctor{_, _}:
+      Unit{}
+    case Some{_} Dr.Node.norm{_}:
+      Unit{}
+    case Some{_} Dr.Node.view{_, _}:
+      Unit{}
+    case Some{_} Dr.Node.two{_, _, _}:
+      Unit{}
+    case Some{_} Dr.Node.fun{_, _, _}:
+      Unit{}
+    case Some{_} Dr.Node.pap{_, _, _}:
+      Unit{}
+    case Some{_} Dr.Node.exp{_, _}:
+      Unit{}
+    case Some{_} Dr.Node.part{_, _, _}:
+      Unit{}
+    case Some{_} Dr.Node.rest{_, _}:
+      Unit{}
+    case Some{_} Dr.Node.tail{_, _, _}:
+      Unit{}
+    case Some{_} Dr.Node.open{_}:
+      Unit{}
+    case Some{_} Dr.Node.prim{_, _, _}:
+      Unit{}
+    case Some{_} Dr.Node.pick{_, _, _, Dr.Sym.nam{_}, _}:
+      Unit{}
+    case Some{_} Dr.Node.pick{_, _, _, Dr.Sym.con{_, _}, _}:
+      Unit{}
+    case Some{_} Dr.Node.pick{_, _, _, Dr.Sym.imm{_}, Dr.Sym.nam{_}}:
+      Unit{}
+    case Some{_} Dr.Node.pick{_, _, _, Dr.Sym.imm{_}, Dr.Sym.con{_, _}}:
+      Unit{}
+
 def ent.grow(e: Dr.Ent, +x: R.Cx, -i: Nat, +env: Fl.Val, +env2: Fl.Val, +m: K.More(env, env2), +p: D.Rho(), +q: D.Rho(), +l: L.Less(p, q), -v: Cd.Val, h: R.EntOk(e, x, i, env, p, v)) -> R.EntOk(e, x, i, env2, q, v):
   match e:
     case Dr.Ent{+at, +nd, so, up}:
-      (c, (b, (k, (s, u)))) = h
-      (c, (built.grow(at, nd, R.Cx.env(x), env, env2, m, v, b), (known.grow(nd, R.Cx.env(x), env, env2, m, p, q, l, v, k), (sorted.grow(so, at, x, i, env, env2, m, v, s), up.less(up, p, q, l, u)))))
+      (c, (b, (k, (s, (u, w))))) = h
+      (c, (built.grow(at, nd, R.Cx.env(x), env, env2, m, v, b), (known.grow(nd, R.Cx.env(x), env, env2, m, p, q, l, v, k),
+        (sorted.grow(so, at, x, i, env, env2, m, v, s), (up.less(up, p, q, l, u), picked.grow(at, nd, env, env2, m, w))))))
 
 def T.ent.grow(e, x, i, env, env2, l, r, p, g, v, h):
   (vs, q) = l

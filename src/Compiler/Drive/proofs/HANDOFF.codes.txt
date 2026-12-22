@@ -1,0 +1,32 @@
+PACKAGE "codes" (laws of act_spec.bend: ret.ok, leave.ok, code.ok, act.ok)
+==========================================================================
+Check with scratchpad/t3codes/tool/co.sh FILE (open laws of other packages are taken as given).
+
+FILES (each one imports only those above it)
+- code_kit.bend   pairs (p2.use .. p4.use, sig.use), Maybe (some.inj, none.some, some.one), Le and Lt
+- code_run.bend   runs of K. Gets, Ends (a state ends with the value v and holds its words), lit.run, eval.run
+                  (Data). At a Cx: at.next, at.ends; Held: held.later, .less, .more, .now, .one; ever.none = Ever(x, 0n)
+- code_sym.bend   is.use, con.use, con.mk; atom.sym, atom.syms (the symbol of an atom stands for its value);
+                  syms.snoc, .append, .more2, .more3, append.two, append.three
+- code_st.bend    states: ok.use takes a StOk apart for any Mode; here.use (K is at next{State{c, xs, gs}}), give.use
+                  (K gives v to gs); Below(fs, x, r, gs). BUILD the next state: go.at (StOk at 1n+n), go.next (Right, new
+                  table, names and values), go.same (same table), go.frame (one frame more), val.at (a value for the
+                  frames). moved.*, framed.*, went.*, kept.*, tasks.*, plain.* for the parts; tab.of
+- code_step.bend  the step of an instruction: step.use; one.use, two.use, many.use (atoms have values, their symbols
+                  stand for them, and at(1n+n) is F of them); takes.at (State.is_fine of the state), fine.next, not.wrong
+- code_name.bend  names.of, vals.of (sizes of a right table), next.den, grown.snoc, makes.node; named.next (St.named),
+                  named.ret (St.named.ret)
+- code_act.bend   stuck.act, task.act, shared.ok, memo.ok, emit.ok, use.ok (St.use), Ent.at
+- code_bind.bend  code.push, con, tup, clo, exp, pap, lit; holds.use, map.mk
+- code_go.bend    code.open, more, cut, stuck
+- code_tail.bend  Each (values at atoms, one by one), each.got; cons.use, cons.mk, frs.part (frames cut in two);
+                  push.ok, tail.ok (St.push, St.tail), enters.of (T.Jumps to R.Enters)
+
+HOW AN INSTRUCTION GOES (example: code_go.bend, code.open)
+ one.use(c, a, F, .., h, Sp.fine.next(x, n, hn), xs => gs => {==}, xs => gs => v => .. => k => ..), then one lemma
+ x.of that matches on what Drive matches on, and in each case go.same / go.next, stuck.act, task.act, use.ok or Unit{}.
+ A destructuring let of a pair takes no + on its last part: use p2.use then.
+
+LEFT
+- code_ret.bend: ret.ok; code_leave.bend: leave.ok; split, unpair, data, rfl, min, eval; code.ok and act.ok together.
+- case and mat: package "values" (law code.tests).
