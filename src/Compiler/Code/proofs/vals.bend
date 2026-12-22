@@ -310,7 +310,7 @@ def flds(n: Nat, v: Cd.Val, -kd: List<&2, Cd.Def>, h: K.Wf(v, kd, K.Shape.one{K.
   match n:
     case 0n:
       flds.end(Cd.Val.is_unit(v), kd)
-    case 1n+ +p:
+    case 1n++p:
       match v:
         case Cd.Val.tup{q, +a, +b}:
           (ha, hb) = h

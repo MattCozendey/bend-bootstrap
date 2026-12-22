@@ -33,14 +33,14 @@ def run.terms(n: Nat) -> Run(n, K.Sorts.terms(n), 0n):
   match n:
     case 0n:
       Unit{}
-    case 1n+ +p:
+    case 1n++p:
       ({==}, run.con(p, K.Sorts.terms(p), K.Sort.term{}, 0n, run.terms(p)))
 
 def len.terms(n: Nat) -> {O.len(K.Sorts.terms(n)) == n : Nat}:
   match n:
     case 0n:
       {==}
-    case 1n+ +p:
+    case 1n++p:
       Equal.cong(Nat, Nat, m => 1n+m, O.len(K.Sorts.terms(p)), p, len.terms(p))
 
 def from.terms(n: Nat, +i: Nat, +xs: List<&2, Cd.Atom>, -kd: List<&2, Cd.Def>, -X: List<&2, K.Sort>, h: Run(n, X, i), g: K.Terms(xs, kd, X)) -> K.Terms(Nv.Atoms.from(n, i, xs), kd, X):

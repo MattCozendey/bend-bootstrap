@@ -65,6 +65,33 @@ def less.at(p: D.Rho(), q: D.Rho(), i: Nat, -v: Cd.Val, l: Less(p, q), h: R.Is(D
     case Con{_, _} Nil{} _:
       Empty.absurd(R.Is(None{}, v), l)
 
+def less.trans(p: D.Rho(), q: D.Rho(), r: D.Rho(), l: Less(p, q), m: Less(q, r)) -> Less(p, r):
+  match p q r:
+    case Nil{} _ _:
+      Unit{}
+    case Con{None{}, p1} Con{None{}, q1} Con{_, r1}:
+      less.trans(p1, q1, r1, l, m)
+    case Con{None{}, p1} Con{Some{_}, q1} Con{_, r1}:
+      (_, m1) = m
+      less.trans(p1, q1, r1, l, m1)
+    case Con{None{}, p1} Con{None{}, q1} Nil{}:
+      Empty.absurd(Less(p, Nil{}), m)
+    case Con{None{}, p1} Con{Some{_}, q1} Nil{}:
+      Empty.absurd(Less(p, Nil{}), m)
+    case Con{Some{v}, p1} Con{None{}, q1} _:
+      (e, _) = l
+      K.no(Less(p, r), v, e)
+    case Con{Some{v}, p1} Con{Some{u}, q1} Con{w, r1}:
+      (e, l1) = l
+      (f, m1) = m
+      (Equal.trans(Maybe<&2, Cd.Val>, w, Some{u}, Some{v}, f, e), less.trans(p1, q1, r1, l1, m1))
+    case Con{Some{v}, p1} Con{Some{u}, q1} Nil{}:
+      Empty.absurd(Less(p, Nil{}), m)
+    case Con{None{}, _} Nil{} _:
+      Empty.absurd(Less(p, r), l)
+    case Con{Some{_}, _} Nil{} _:
+      Empty.absurd(Less(p, r), l)
+
 # Symbols
 # -------
 

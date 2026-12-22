@@ -225,20 +225,20 @@ def tr.trim.go(a: List<&2, Bool>, b: List<&2, Bool>, r: Nat, +kd: List<&2, Cd.De
       tr.rebuild(xs, kd, X0, X, e, n, ops, he, hn, hb, hw)
     case Nil{} _ 1n+_:
       tr.rebuild(xs, kd, X0, X, Cd.Atom.nil{}, n, ops, he, hn, {==}, hw)
-    case Con{True{}, +a2} Nil{} 1n+ +r2:
+    case Con{True{}, +a2} Nil{} 1n++r2:
       tr.ext2(kd, X0, X, K.Sort.term{}, K.Sort.list{}, Nv.Ops.trim.go(a2, Nil{}, 1n+r2, Cd.Atom.loc{1n+n}, 2n+n, Con{Nv.Op.open{e}, ops}, Con{Cd.Atom.loc{n}, xs}), K.Sort.list{},
         tr.trim.go(a2, Nil{}, 1n+r2, kd, Cd.Atom.loc{1n+n}, 2n+n, Con{Nv.Op.open{e}, ops}, Con{Cd.Atom.loc{n}, xs}, X0, Xo(X), (X, he, hb, {==}), open.n(X, n, hn), open.tail(kd, X, n, hn),
           (open.head(kd, X, n, hn), terms.open(xs, kd, X, hw))))
-    case Con{True{}, +a2} Con{_, +b2} 1n+ +r2:
+    case Con{True{}, +a2} Con{_, +b2} 1n++r2:
       tr.ext2(kd, X0, X, K.Sort.term{}, K.Sort.list{}, Nv.Ops.trim.go(a2, b2, 1n+r2, Cd.Atom.loc{1n+n}, 2n+n, Con{Nv.Op.open{e}, ops}, Con{Cd.Atom.loc{n}, xs}), K.Sort.list{},
         tr.trim.go(a2, b2, 1n+r2, kd, Cd.Atom.loc{1n+n}, 2n+n, Con{Nv.Op.open{e}, ops}, Con{Cd.Atom.loc{n}, xs}, X0, Xo(X), (X, he, hb, {==}), open.n(X, n, hn), open.tail(kd, X, n, hn),
           (open.head(kd, X, n, hn), terms.open(xs, kd, X, hw))))
-    case Con{False{}, +a2} Nil{} 1n+ +r2:
+    case Con{False{}, +a2} Nil{} 1n++r2:
       tr.trim.go(a2, Nil{}, 1n+r2, kd, e, n, ops, xs, X0, X, he, hn, hb, hw)
-    case Con{False{}, +a2} Con{True{}, +b2} 1n+ +r2:
+    case Con{False{}, +a2} Con{True{}, +b2} 1n++r2:
       tr.ext2(kd, X0, X, K.Sort.term{}, K.Sort.list{}, Nv.Ops.trim.go(a2, b2, r2, Cd.Atom.loc{1n+n}, 2n+n, Con{Nv.Op.open{e}, ops}, xs), K.Sort.list{},
         tr.trim.go(a2, b2, r2, kd, Cd.Atom.loc{1n+n}, 2n+n, Con{Nv.Op.open{e}, ops}, xs, X0, Xo(X), (X, he, hb, {==}), open.n(X, n, hn), open.tail(kd, X, n, hn), terms.open(xs, kd, X, hw)))
-    case Con{False{}, +a2} Con{False{}, +b2} 1n+ +r2:
+    case Con{False{}, +a2} Con{False{}, +b2} 1n++r2:
       tr.trim.go(a2, b2, 1n+r2, kd, e, n, ops, xs, X0, X, he, hn, hb, hw)
 
 def tr.trim(+a: List<&2, Bool>, +b: List<&2, Bool>, +kd: List<&2, Cd.Def>, +e: Cd.Atom, +n: Nat, +ops: List<&2, Nv.Op>, +X0: List<&2, K.Sort>, +X: List<&2, K.Sort>,
@@ -251,7 +251,7 @@ def tr.entry(p: Nat, +kd: List<&2, Cd.Def>, +e: Cd.Atom, +n: Nat, +ops: List<&2,
   match p:
     case 0n:
       (Xo(X), (X, he, hb, {==}), ([K.Sort.term{}, K.Sort.list{}], {==}), open.head(kd, X, n, hn), open.n(X, n, hn))
-    case 1n+ +q:
+    case 1n++q:
       tr.ext2(kd, X0, X, K.Sort.term{}, K.Sort.list{}, Nv.Ops.entry(q, Cd.Atom.loc{1n+n}, 2n+n, Con{Nv.Op.open{e}, ops}), K.Sort.term{},
         tr.entry(q, kd, Cd.Atom.loc{1n+n}, 2n+n, Con{Nv.Op.open{e}, ops}, X0, Xo(X), (X, he, hb, {==}), open.n(X, n, hn), open.tail(kd, X, n, hn)))
 

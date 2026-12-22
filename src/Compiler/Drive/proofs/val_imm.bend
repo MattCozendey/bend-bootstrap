@@ -3,12 +3,9 @@
 
 import Base
 import ../../../Book/impl.bend as Bk
-import ../../Names/impl.bend as Nm
 import ../../Code/impl.bend as Cd
 import ../../Naive/impl.bend as Nv
 import ../../Native/impl.bend as Nt
-import ../../Prims/impl.bend as Pm
-import ../../Build/impl.bend as Bd
 import ../../Flow/impl.bend as Fl
 import ../../Face/impl.bend as Fc
 import ../impl.bend as Dr
@@ -20,13 +17,6 @@ import ./call_defs.bend as Df
 
 # Functions
 # ---------
-
-# what K finds for the name k is the function j, whose first argument is dead (d) or not
-def Flags(-ds: List<&2, Bk.Def>, -k: List<&2, Word(8n)>, -j: List<&2, Word(8n)>, -d: Bool) -> Data:
-  Sigma<&2, &2, List<&2, Bool>, rest => R.P2({k == j : List<&2, Word(8n)>}, {Fc.Info.args(D.Info.of(ds, k)) == Con{d, rest} : List<&2, Bool>})>
-
-def fun.flags(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +j: List<&2, Word(8n)>, +d: Bool, +c: Cd.Code, h: {Cd.Def.find(Nv.Book.code(ds), k) == Some{Cd.Def.fun{j, d, c}} : Maybe<&2, Cd.Def>}) -> Flags(ds, k, j, d):
-  ?TODO
 
 # a def that is a function, as a value
 def glo.use(m: Maybe<&2, Cd.Def>, -G: Cd.Val -> Type, -x: Cd.Val, h: R.Is(Cd.Val.glo(m), x),
@@ -52,10 +42,11 @@ def part.den(lists: Bool, d: Bool, +k: List<&2, Word(8n)>, +rest: List<&2, Bool>
     case False{} False{}:
       {==}
 
-def glo.den(+ds: List<&2, Bk.Def>, +ts: List<&2, D.Spec>, +k: List<&2, Word(8n)>, -j: List<&2, Word(8n)>, +d: Bool, h: Flags(ds, k, j, d)) ->
+# what K finds for the name k is the function j, whose first argument is dead (d) or not
+def glo.den(+ds: List<&2, Bk.Def>, +ts: List<&2, D.Spec>, +k: List<&2, Word(8n)>, -j: List<&2, Word(8n)>, +d: Bool, h: R.P2({j == k : List<&2, Word(8n)>}, Df.Starts(Fc.Info.args(D.Info.of(ds, k)), d))) ->
   S.Is(D.Env{ds, ts}, Fl.Val.fun{Nt.Fn.def{Nt.Side.value{}, k, 0n}, Fl.Val.nil{}}, Cd.Val.pap{j, d, Cd.Val.nil{}}):
-  (+rest, e, g) = h
-  %e : S.Is(D.Env{ds, ts}, Fl.Val.fun{Nt.Fn.def{Nt.Side.value{}, k, 0n}, Fl.Val.nil{}}, Cd.Val.pap{_, d, Cd.Val.nil{}})
+  (e, +rest, g) = h
+  %Equal.sym(List<&2, Word(8n)>, j, k, e) : S.Is(D.Env{ds, ts}, Fl.Val.fun{Nt.Fn.def{Nt.Side.value{}, k, 0n}, Fl.Val.nil{}}, Cd.Val.pap{_, d, Cd.Val.nil{}})
   %Equal.sym(List<&2, Bool>, Fc.Info.args(D.Info.of(ds, k)), Con{d, rest}, g) :
     R.Is(D.Fun.den(D.Tpl.or(D.Value.tpl(_, k, 0n), z => D.Spec.find(ts, Nt.Fn.def{Nt.Side.value{}, k, 0n})), D.Env.defs(D.Env{ds, ts}), D.Fn.gets_lists(D.Env{ds, ts}, Nt.Fn.def{Nt.Side.value{}, k, 0n}),
       Fl.Val.nil{}, Some{Cd.Val.nil{}}), Cd.Val.pap{k, d, Cd.Val.nil{}})
@@ -91,7 +82,7 @@ def thunk.den(u: Nat, -ds: List<&2, Bk.Def>, -ts: List<&2, D.Spec>, -x: Cd.Val, 
 def S.val.imm(E, v, x, h):
   match E v:
     case D.Env{+ds, +ts} Fl.Val.fun{Nt.Fn.def{Nt.Side.value{}, +k, 0n}, Fl.Val.nil{}}:
-      glo.use(Cd.Def.find(Nv.Book.code(ds), k), z => S.Is(D.Env{ds, ts}, Fl.Val.fun{Nt.Fn.def{Nt.Side.value{}, k, 0n}, Fl.Val.nil{}}, z), x, h, +j => +d => +c => e => glo.den(ds, ts, k, j, d, fun.flags(ds, k, j, d, c, e)))
+      glo.use(Cd.Def.find(Nv.Book.code(ds), k), z => S.Is(D.Env{ds, ts}, Fl.Val.fun{Nt.Fn.def{Nt.Side.value{}, k, 0n}, Fl.Val.nil{}}, z), x, h, +j => +d => +c => e => glo.den(ds, ts, k, j, d, Df.fun.flags(ds, k, j, d, c, e)))
     case D.Env{+ds, +ts} Fl.Val.exp{Nt.Fn.rt{+u}, Fl.Val.nil{}}:
       thunk.den(u, ds, ts, x, h)
     case D.Env{_, _} Fl.Val.ctor{_, Fl.Val.nil{}}:

@@ -1,44 +1,39 @@
-KINDS: STATE OF THE WORK
-========================
+KINDS: STATE OF THE PROOFS
+==========================
 
 STATE
-  Nothing is proven here. The law code.fine of ../spec.bend is FALSE as it is written, so the work
-  stopped before the proofs (rule of the brief). The rest of State.is_fine held in all tests.
+  The law code.fine of ../spec.bend is proven (book.bend). Each file checks with 0 failures, in less
+  than a second. Left: the theorems for the runs that start in the middle (see the end).
 
-THE COUNTEREXAMPLE
-  f = \a. \b. a, main = \x. f x x, on the empty input. After 19 steps the state is Code.ret{loc 1} in
-  the environment [x, [x]], under a frame: Nv.Spine.first ends with the LIST of the arguments so far
-  (Nv.Spine.next too), for the frame that waits for it. State.is_fine asks for a term there.
-  Each run of a call of a def with two arguments or more gets to such a state.
-  scratchpad/kinds/refute.bend: refuted: the law gives Empty (it checks, also with Val.is_const in the
-  case Code.lit); the_state: what the state is.
+IDEA
+  A value is of one of two sorts: the value of a term, or a list of such values. A code is right (Kd)
+  when it uses each value of its environment for what it is, and it gives a value of one known sort: a
+  frame waits for a term or for a list (Nv.Spine.first and Nv.Spine.next give the list of the arguments
+  so far). A value is well formed (Wf) when each code in it is right for what it captured. A step keeps
+  a well formed state well formed, and a well formed state is fine. Each code of Naive is right.
 
-THE CASE THAT WORKS (a change of ../spec.bend, which is not decided)
-  Code.ret{a}: a term, or a list of terms when a frame waits:
-    Bool.or(Atom.is_term(ds, e, a), Bool.and(Frames.wait(fs), Atom.are_terms(ds, e, a)))
-  (Frames.wait: fs is not empty). With no frame left, the value of the run is a term. A later stage may
-  store [x] as x there: the frame that gets it takes it as a list, and the states after it are fine too.
+FILES (each imports only files above it)
+  kinds   the definitions. Sort: term, list. Kd(c, kd, ks, r): the code c is right in an environment of
+          the sorts ks and gives the sort r. Wf(v, kd, s): the value v has the shape s (one sort, or an
+          environment of the sorts ks). Fr: frames. Ws: a state. Wp: a place of a run (Cd.Step).
+          Dfs(ds, kd): each def of ds is right in the program kd
+  vals    values at a level, longer environments, atoms and lists of atoms, fields
+  step    what each kind of step does with well formed values (Cd.Step.*)
+  run     step.wp: a step of a well formed state;  run.wp: each place of a run
+  fine    ws.fine: a well formed state is fine;  run.fine: so is each state of a run, for any program kd
+          and any well formed start;  clean.is: the value of a term holds no list (Ks.Val.is_clean)
+  ops     the sorts that the instructions of Nv.Ops make: Ex, and Tr (the atom that Ops gives)
+  codes   E1, E3, Env: the environments of a naive code;  enter, trim, wait
+  outs    OutK: the codes of a term are right;  leaves, functions
+  nodes   Lam, Prj;  mat: Mat;  apps: App, calls of a def
+  terms   the other terms;  out.k: each term, by induction, for any pending arguments, in both modes
+  book    book.k: each def of Nv.Book.code(ds) is right;  begin.wp: the start;  the law
 
-THE STATIC CHECK (tested, not proven)
-  Two kinds: a term, and a list of terms. A code has the kinds of its environment, and it GIVES a kind
-  too: a frame waits for a term or for a list. (The brief had a term only.) Code.stuck gives any kind.
-  A def's code starts with [list] and gives a term; the start of a book has [term] and gives a term.
+LEFT
+  The runs that start in the middle, for kd = Nv.Book.code(ds): run.wp and run.fine take any well formed
+  start, so what is left is that each start is well formed: each def on its arguments (step.call.wp,
+  step.jump.wp), a function value on a term (step.app.wp), a frame on what it waits for (step.ret.wp), a
+  thunk (step.eval.wp); and a run on frames that nothing is known of, until it gives them a value.
 
-TESTS (scratchpad/kinds; build: bun ../fuzz/build.ts FILE.bend FILE.mjs)
-  fine4.bend    the law as it is written;  fine5.bend: with the case that works;  rand.ts runs both
-  mid5.bend     the same for starts in the middle: each function def of a book on the input, and the
-                functions in the results on the input again (mid5_rand.ts)
-  static.bend   the static check on each def and on the start of a book; static_books.ts, static_rand.ts.
-                Not tested: books f 47 and f 70 (1.1 MB in 6 defs), where this tool is too slow
-  control.bend  the static check refuses six wrong codes
-
-PLAN FOR THE PROOFS, once the statement is decided
-  1. Relations by recursion, not Bools: Kd(c, ks, r): the code c, from the kinds ks, gives the kind r
-     (push: there is a kind that the inner code gives and the frame takes); Wf(v, s): v is a term, a list
-     of terms, or an environment of the kinds ks (one def with s as an argument, since Bend has no mutual
-     recursion); frames and states on a base of any frames.
-  2. A step keeps a state well formed; a well formed state is fine; so does a run.
-  3. Ops: the instructions of Nv.Ops.trim, entry, rebuild, bind take ks to longer kinds (as Ex and Tr in
-     ../../Naive/proofs/ops.bend do for values). The masks do not matter.
-  4. Nv.Term.out by induction: c and r give a term, a gives a list, from [list] or [list, list, list].
-  5. The defs of a book (Naive/proofs/sigs.bend has find.code), the law, the starts in the middle.
+TESTS (scratchpad/kinds): the law and the static check on real and random books; refute.bend refutes the
+  first text of the law, whose case Code.ret asked for a term.

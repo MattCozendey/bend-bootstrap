@@ -268,3 +268,9 @@ def at.ends(+x: R.Cx, +n: Nat, +s: Cd.State, +v: Cd.Val, +fs: List<&2, Cd.Frame>
         Sigma<&2, &2, Nat, j => R.P2({R.Cx.at(x, 1n+Nat.add(n, j)) == Cd.Step.ret(v, fs) : Cd.Step}, R.Held(x, 1n+Nat.add(n, j), 4n, R.Hands(v, fs)))>, at.gets(x, n, s, t, e, g),
         j => f => (j, (Equal.trans(Cd.Step, R.Cx.at(x, 1n+Nat.add(n, j)), Cd.State.step(R.Cx.defs(x), t), Cd.Step.ret(v, fs), at.next(x, Nat.add(n, j), t, f), k),
           held.more(x, 1n+Nat.add(n, j), 0n, 4n, R.Hands(v, fs), held.now(x, Nat.add(n, j), t, f, R.Hands(v, fs), m)))))))
+
+# w2 is at most one word more than w
+def held.one(-x: R.Cx, -n: Nat, +c: Nat, +w: Nat, +w2: Nat, h: R.Held(x, n, c, w), l: Ki.Le(w2, 1n+w)) -> R.Held(x, n, 1n+c, w2):
+  match h:
+    case (b, (+u, (a, le))):
+      (b, (u, (a, Ki.le.trans(w2, 1n+w, 1n+Nat.add(c, u), l, le))))

@@ -202,6 +202,34 @@ law code.calls:
   for hm: Sane(x, 1n+n)
   Code.right(c, e, fs, t, o, cx, x, env)
 
+# a code that looks for a constructor or a label
+def Code.is_test(c: Cd.Code) -> Bool:
+  match c:
+    case Cd.Code.case{_, _, _, _, _}:
+      True{}
+    case Cd.Code.mat{_, _, _, _}:
+      True{}
+    case _:
+      False{}
+
+law code.tests:
+  for +x: R.Cx
+  for +cx: Dr.Ctx
+  for hc: R.Ctx.fits(cx, R.Cx.env(x))
+  for +c: Cd.Code
+  for ic: R.True(Code.is_test(c))
+  for +e: List<&2, Dr.Sym>
+  for +fs: List<&2, Dr.Fr>
+  for +t: Dr.Tab
+  for +o: Dr.Mode
+  for +env: Fl.Val
+  for +r: D.Rho()
+  for +n: Nat
+  for h: R.StOk(Dr.St{Dr.Run.code{c, e}, fs, t, o}, x, env, r, n)
+  for hn: Sane(x, n)
+  for hm: Sane(x, 1n+n)
+  Code.right(c, e, fs, t, o, cx, x, env)
+
 law code.ok:
   for +x: R.Cx
   for +cx: Dr.Ctx
