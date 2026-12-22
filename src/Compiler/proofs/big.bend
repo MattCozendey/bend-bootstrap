@@ -27,13 +27,13 @@ def Drop(k: Nat, x: Nat) -> Nat:
     case 1n+_ _:
       0n
 
-def first() -> {Drop(131328n, 16777216n) == 12574720n : Nat}:
+def first() -> {Drop(U32.to_nat(131328), 16777216n) == 12574720n : Nat}:
   {==}
 
-def second() -> {Drop(131328n, 12574720n) == 8372224n : Nat}:
+def second() -> {Drop(U32.to_nat(131328), 12574720n) == 8372224n : Nat}:
   {==}
 
-def third() -> {Drop(131200n, 8372224n) == 4173824n : Nat}:
+def third() -> {Drop(U32.to_nat(131200), 8372224n) == 4173824n : Nat}:
   {==}
 
 def is_more(n: Nat) -> Bool:
@@ -130,6 +130,12 @@ def all(+k: Nat, +l: Nat, +m: Nat, +c: Nat, +d: Nat, +e: Nat, +f: Nat, +n: Nat, 
 # U32 numbers
 # -----------
 
+# a and x, when x is the number r
+def sum.one(+a: U32, +r: U32, +n: U32, +x: Nat, +e: {x == U32.to_nat(r) : Nat}, f: {H.carry(a, r) == False{} : Bool}, g: {U32.add(a, r) == n : U32}) -> {Nat.add(U32.to_nat(a), x) == U32.to_nat(n) : Nat}:
+  %g : {Nat.add(U32.to_nat(a), x) == U32.to_nat(_) : Nat}
+  %Equal.sym(Nat, x, U32.to_nat(r), e) : {Nat.add(U32.to_nat(a), _) == U32.to_nat(U32.add(a, r)) : Nat}
+  Nm.lit.add(a, r, f)
+
 # eight times the sum of a, 2 r and k is at most m. n: a, as a Nat
 def sum.le(+a: U32, +r: U32, +k: U32, +m: U32, +n: Nat, e: {U32.to_nat(a) == n : Nat}, +f1: {Nm.Times.fits(2n, r) == True{} : Bool}, +f2: {H.carry(Nm.Times(2n, r), k) == False{} : Bool}, +f3: {H.carry(a, U32.add(Nm.Times(2n, r), k)) == False{} : Bool},
   +f4: {Nm.Times.fits(8n, U32.add(a, U32.add(Nm.Times(2n, r), k))) == True{} : Bool}, +le: {U32.is_le(Nm.Times(8n, U32.add(a, U32.add(Nm.Times(2n, r), k))), m) == True{} : Bool}) ->
@@ -151,7 +157,8 @@ def under(+a: U32, +r: U32, +k: U32, +u: U32, +n: Nat, +c: Nat, fits: {Nm.Times.
   Si.le.trans(x, Nat.mul(32n, U32.to_nat(u)), c, (%Equal.sym(Nat, Nat.mul(32n, U32.to_nat(u)), U32.to_nat(Nm.Times(32n, u)), Nm.lit.mul(32n, u, fits)) : Li.Le(x, _); h : Li.Le(x, Nat.mul(32n, U32.to_nat(u)))), le)
 
 def counted() -> Li.Le(Nat.mul(32n, U32.to_nat(393856)), 16777216n):
-  all(131328n, 131328n, 131200n, 16777216n, 12574720n, 8372224n, 4173824n, U32.to_nat(393856), first(), second(), third(), {==}, {==}, {==}, {==})
+  all(U32.to_nat(131328), U32.to_nat(131328), U32.to_nat(131200), 16777216n, 12574720n, 8372224n, 4173824n, U32.to_nat(393856), first(), second(), third(), {==}, {==}, {==},
+    sum.one(131328, 262528, 393856, Nat.add(U32.to_nat(131328), U32.to_nat(131200)), sum.one(131328, 131200, 262528, U32.to_nat(131200), {==}, {==}, {==}), {==}, {==}))
 
 # what every run needs is in what every program gets. 262144: the room that the optimizer
 # allows for a block (Build/program.bend: prog.room); 1051000: Select/proofs/spec.bend, Need.words

@@ -34,10 +34,10 @@ def fewer(+s: Nat, +l: Nat, +b: Nat, +t: Nat, +v: Nat, +h: Li.Le(Nat.add(Nat.mul
   cancel.of(x, v, Li.lin([s, l, b, t, v], [Li.Hy{1n, Li.Ex.add{Li.Ex.mul{64n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}, Li.Ex.v{2n}}, Li.Ex.mul{32n, Li.Ex.v{4n}}}, Li.Hy{1n, Li.Ex.mul{32n, Li.Ex.v{3n}}, Li.Ex.v{2n}}],
     Li.Ex.mul{32n, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}, Li.Ex.v{3n}}}, Li.Ex.mul{32n, Li.Ex.v{4n}}, {==}, (h, (g, {==}))), Ar.total(x, v))
 
-# w: 2^18; y: the pages
-def over(+s: Nat, +l: Nat, +b: Nat, +w: Nat, +t: Nat, +y: Nat, +h: Li.Le(Nat.add(Nat.mul(64n, Nat.add(s, l)), b), Nat.mul(Nat.mul(32n, 2048n), y)), +pages: Li.Le(Nat.mul(4n, y), w), +size: Li.Le(1n+Nat.mul(Nat.mul(17n, 15n), w), s), +g: Li.Le(Nat.mul(32n, t), b), +few: Li.Le(Nat.mul(2n, w), 1n+t)) -> Empty:
+# w: 2^18; y: the pages; q: the bytes of one
+def over(+s: Nat, +l: Nat, +b: Nat, +w: Nat, +t: Nat, +y: Nat, +q: Nat, +e: {Nat.mul(32n, 2048n) == q : Nat}, +h: Li.Le(Nat.add(Nat.mul(64n, Nat.add(s, l)), b), Nat.mul(q, y)), +pages: Li.Le(Nat.mul(4n, y), w), +size: Li.Le(1n+Nat.mul(Nat.mul(17n, 15n), w), s), +g: Li.Le(Nat.mul(32n, t), b), +few: Li.Le(Nat.mul(2n, w), 1n+t)) -> Empty:
   +v = Nat.mul(2048n, y)
-  +f = {fewer(s, l, b, t, v, (%Equal.sym(Nat, Nat.mul(32n, Nat.mul(2048n, y)), Nat.mul(Nat.mul(32n, 2048n), y), Li.mul.mul(32n, 2048n, y)) : Li.Le(Nat.add(Nat.mul(64n, Nat.add(s, l)), b), _); h : Li.Le(Nat.add(Nat.mul(64n, Nat.add(s, l)), b), Nat.mul(32n, Nat.mul(2048n, y)))), g) : Li.Le(Nat.add(Nat.mul(2n, Nat.add(s, l)), t), Nat.mul(2048n, y))}
+  +f = {fewer(s, l, b, t, v, (%Equal.sym(Nat, Nat.mul(32n, Nat.mul(2048n, y)), Nat.mul(Nat.mul(32n, 2048n), y), Li.mul.mul(32n, 2048n, y)) : Li.Le(Nat.add(Nat.mul(64n, Nat.add(s, l)), b), _); %Equal.sym(Nat, Nat.mul(32n, 2048n), q, e) : Li.Le(Nat.add(Nat.mul(64n, Nat.add(s, l)), b), Nat.mul(_, y)); h : Li.Le(Nat.add(Nat.mul(64n, Nat.add(s, l)), b), Nat.mul(32n, Nat.mul(2048n, y)))), g) : Li.Le(Nat.add(Nat.mul(2n, Nat.add(s, l)), t), Nat.mul(2048n, y))}
   Ar.no.less(Nat.mul(512n, w), Empty, Li.lin([s, l, w, t, y],
     [Li.Hy{1n, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}, Li.Ex.v{3n}}, Li.Ex.mul{2048n, Li.Ex.v{4n}}}, Li.Hy{512n, Li.Ex.mul{4n, Li.Ex.v{4n}}, Li.Ex.v{2n}},
       Li.Hy{2n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.mul{255n, Li.Ex.v{2n}}}, Li.Ex.v{0n}}, Li.Hy{1n, Li.Ex.mul{2n, Li.Ex.v{2n}}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{3n}}}],
@@ -46,7 +46,7 @@ def over(+s: Nat, +l: Nat, +b: Nat, +w: Nat, +t: Nat, +y: Nat, +h: Li.Le(Nat.add
 # Counting
 # --------
 
-def fourth() -> {Bg.Drop(130431n, 4173824n) == 32n : Nat}:
+def fourth() -> {Bg.Drop(U32.to_nat(130431), 4173824n) == 32n : Nat}:
   {==}
 
 # c has n times 32 units, when k, l, m and o times 32 leave d, e, f and g, and n is their sum
@@ -58,7 +58,9 @@ def parts(+k: Nat, +l: Nat, +m: Nat, +o: Nat, +c: Nat, +d: Nat, +e: Nat, +f: Nat
     Li.Ex.mul{32n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}}}}, Li.Ex.v{4n}, {==}, (Bg.drop.at(k, c, d, hk, pd), (Bg.drop.at(l, d, e, hl, pe), (Bg.drop.at(m, e, f, hm, pf), (Bg.drop.at(o, f, g, ho, pg), {==})))))
 
 def counted() -> Li.Le(Nat.mul(32n, U32.to_nat(524287)), 16777216n):
-  parts(131328n, 131328n, 131200n, 130431n, 16777216n, 12574720n, 8372224n, 4173824n, 32n, U32.to_nat(524287), Bg.first(), Bg.second(), Bg.third(), fourth(), {==}, {==}, {==}, {==}, {==})
+  parts(U32.to_nat(131328), U32.to_nat(131328), U32.to_nat(131200), U32.to_nat(130431), 16777216n, 12574720n, 8372224n, 4173824n, 32n, U32.to_nat(524287), Bg.first(), Bg.second(), Bg.third(), fourth(), {==}, {==}, {==}, {==},
+    Bg.sum.one(131328, 392959, 524287, Nat.add(U32.to_nat(131328), Nat.add(U32.to_nat(131200), U32.to_nat(130431))),
+      Bg.sum.one(131328, 261631, 392959, Nat.add(U32.to_nat(131200), U32.to_nat(130431)), Bg.sum.one(131200, 130431, 261631, U32.to_nat(130431), {==}, {==}, {==}), {==}, {==}), {==}, {==}))
 
 # U32 numbers
 # -----------
@@ -91,8 +93,19 @@ def many() -> {Nat.mul(Nat.mul(17n, 15n), U32.to_nat(262144)) == U32.to_nat(6684
 # Books
 # -----
 
+def lit.le(+a: U32, +b: U32, h: {U32.is_le(a, b) == True{} : Bool}) -> Li.Le(U32.to_nat(a), U32.to_nat(b)):
+  Nm.lit.le(a, b, h)
+
+def most() -> {U32.to_nat(65536) == 65536n : Nat}:
+  {==}
+
 def four() -> Li.Le(Nat.mul(4n, 65536n), U32.to_nat(262144)):
-  Si.le.refl(262144n)
+  %most() : Li.Le(Nat.mul(4n, _), U32.to_nat(262144))
+  %Equal.sym(Nat, Nat.mul(4n, U32.to_nat(65536)), U32.to_nat(Nm.Times(4n, 65536)), Nm.lit.mul(4n, 65536, {==})) : Li.Le(_, U32.to_nat(262144))
+  lit.le(Nm.Times(4n, 65536), 262144, {==})
+
+def page() -> {Nat.mul(32n, 2048n) == 65536n : Nat}:
+  {==}
 
 def pages.of(+x: Nat, +u: Nat, +w: Nat, +h: Li.Le(Nat.min(x, u), u), +g: Li.Le(Nat.mul(4n, u), w)) -> Li.Le(Nat.mul(4n, Nat.min(x, u)), w):
   Li.lin([Nat.min(x, u), u, w], [Li.Hy{4n, Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Hy{1n, Li.Ex.mul{4n, Li.Ex.v{1n}}, Li.Ex.v{2n}}], Li.Ex.mul{4n, Li.Ex.v{0n}}, Li.Ex.v{2n}, {==}, (h, (g, {==})))
@@ -105,6 +118,6 @@ def size.of(+a: Nat, +w: Nat, +s: Nat, +e: {Nat.mul(Nat.mul(17n, 15n), w) == a :
 # no memory is enough for a program of more than 2^26 - 2^18 nodes
 def none.fits(+ds: List<&2, Bk.Def>, +l: Nat, +m: Word(64n), +size: Li.Le(1n+U32.to_nat(66846720), Pg.Form.size.defs(ds)),
   +big: {Nat.is_le(Nat.add(Nat.mul(64n, Nat.add(Pg.Program.size.of(Some{ds}), l)), 16777216n), Pg.Program.memory(m)) == True{} : Bool}) -> Empty:
-  over(Pg.Form.size.defs(ds), l, 16777216n, U32.to_nat(262144), U32.to_nat(524287), Nat.min(Word.to_nat(64n, m), 65536n), Mo.big.to(ds, l, m, big),
+  over(Pg.Form.size.defs(ds), l, 16777216n, U32.to_nat(262144), U32.to_nat(524287), Nat.min(Word.to_nat(64n, m), 65536n), 65536n, page(), Mo.big.to(ds, l, m, big),
     pages.of(Word.to_nat(64n, m), 65536n, U32.to_nat(262144), Me.le.of(Nat.min(Word.to_nat(64n, m), 65536n), 65536n, Co.min.le(Word.to_nat(64n, m), 65536n)), four()),
     size.of(U32.to_nat(66846720), U32.to_nat(262144), Pg.Form.size.defs(ds), many(), size), counted(), few())
