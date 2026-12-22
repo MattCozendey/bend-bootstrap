@@ -277,6 +277,17 @@ def nat.same(n: Nat) -> R.True(Nat.is_eq(n, n)):
     case 1n+m:
       nat.same(m)
 
+def nat.eq(a: Nat, b: Nat, h: R.True(Nat.is_eq(a, b))) -> {a == b : Nat}:
+  match a b:
+    case 0n 0n:
+      {==}
+    case 0n 1n+n:
+      K.ff({0n == 1n+n : Nat}, h)
+    case 1n+n 0n:
+      K.ff({1n+n == 0n : Nat}, h)
+    case 1n+(+n) 1n+(+m):
+      Equal.cong(Nat, Nat, i => 1n+i, n, m, nat.eq(n, m, h))
+
 def sort.same(so: Dr.Sort) -> R.True(Dr.Sort.is_eq(so, so)):
   match so:
     case Dr.Sort.any{}:

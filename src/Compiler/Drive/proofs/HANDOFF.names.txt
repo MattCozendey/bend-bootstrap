@@ -9,6 +9,12 @@ FILES (each checks alone in a second)
                    ctor.claim (what Dr.Ctor.sort claims is true)
 - name_pair.bend   grown.refl, grown.snoc, grown.trans; node.makes (a new name for a node), same.makes (an old symbol);
                    look.row, look.label, look.clean; ctor.old; ctor.named, row.named, tup.named; THE LAW pair.named
+- name_lit.bend    lit.const, lit.number (Face's constants); with.makes (one name after another); THE LAW lit.named
+- name_tab.bend    tab.add2: two new names at once, whose entries speak of each other; snoc2.*
+- name_parts.bend  rest.named, tail.named (what follows some fields); Labelled (a live pair that starts with a label):
+                   view.pair, norm.seen, ctor.label, num.label; parts.of (two names for the halves); THE LAW parts.ok
 
-DONE   pair.named
-LEFT   lit.named, parts.ok, build.ok
+DONE   pair.named, lit.named, parts.ok
+LEFT   build.ok
+
+A NOTE  Dr.Look.parts reduces only when the sort of the entry is known, whatever its node is.

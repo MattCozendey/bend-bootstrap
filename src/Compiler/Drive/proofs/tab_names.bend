@@ -12,6 +12,8 @@ import ./den.bend as D
 import ./rel.bend as R
 import ./tab_spec.bend as T
 import ./val_spec.bend as V
+import ./val_den.bend as Vd
+import ./val_imm.bend as Vi
 import ./tab_kit.bend as K
 import ./tab_less.bend as L
 
@@ -98,8 +100,9 @@ def known.grow(nd: Dr.Node, +E: D.Env, +env: Fl.Val, +env2: Fl.Val, +m: K.More(e
       (x, (y, (z, (da, (db, r))))) = h
       (x, (y, (z, (L.sym(D.Env.defs(E), p, q, l, a, D.K.num(x), da), (L.sym(D.Env.defs(E), p, q, l, b, D.K.num(y), db), r)))))
     case Dr.Node.pick{_, +a, +b, +s, +t}:
-      (x, (y, (+c, (da, (db, (r, (d, k))))))) = h
-      (x, (y, (c, (L.sym(D.Env.defs(E), p, q, l, a, D.K.num(x), da), (L.sym(D.Env.defs(E), p, q, l, b, D.K.num(y), db), (r, (L.sym(D.Env.defs(E), p, q, l, R.K.pick(c, s, t), v, d), k)))))))
+      (x, (y, (+c, (da, (db, (r, (d, (k, (w, o))))))))) = h
+      (x, (y, (c, (L.sym(D.Env.defs(E), p, q, l, a, D.K.num(x), da), (L.sym(D.Env.defs(E), p, q, l, b, D.K.num(y), db), (r, (L.sym(D.Env.defs(E), p, q, l, R.K.pick(c, s, t), v, d),
+        (k, (w, L.sym(D.Env.defs(E), p, q, l, R.K.pick(Bool.not(c), s, t), w, o))))))))))
     case Dr.Node.tup{k, a, b}:
       L.node(D.Env.defs(E), p, q, l, Dr.Node.tup{k, a, b}, v, h)
     case Dr.Node.row{as}:

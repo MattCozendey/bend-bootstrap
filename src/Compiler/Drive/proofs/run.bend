@@ -146,9 +146,9 @@ def Later(+n: Nat, +m: Nat, q: Nat, r: Nat) -> Bool:
 # The last instruction of a block hands its values on: to the frames, to a function, or to
 # another block. It is right when K hands on the same.
 
-# K is at p after more than n steps, and held w words but for 4
-def Gets(-x: R.Cx, -n: Nat, -p: Cd.Step, -w: Nat) -> Data:
-  Sigma<&2, &2, Nat, m => R.P3(R.True(Nat.is_lt(n, m)), {R.Cx.at(x, m) == p : Cd.Step}, R.Held(x, m, 4n, w))>
+# K is at p after more than n steps, and held w words but for c
+def Gets(-x: R.Cx, -n: Nat, -p: Cd.Step, -c: Nat, -w: Nat) -> Data:
+  Sigma<&2, &2, Nat, m => R.P3(R.True(Nat.is_lt(n, m)), {R.Cx.at(x, m) == p : Cd.Step}, R.Held(x, m, c, w))>
 
 # the value of the atom a is u in K, and no list
 def Term(-x: R.Cx, -env: Fl.Val, -a: Fl.Atom, -u: Cd.Val) -> Data:
@@ -163,7 +163,7 @@ def Enters(-g: Nt.Fn, -w: Fl.Way, -x: R.Cx, -n: Nat, -q: Nat, -env: Fl.Val, -fs:
 # K gives the value v to the frames fs too. Only a frame that waits for a list gets one
 def Rets(-x: R.Cx, -n: Nat, -v: Fl.Val, -fs: List<&2, Fl.Frame>) -> Data:
   Sigma<&2, &2, Cd.Val, u => Sigma<&2, &2, List<&2, Cd.Frame>, kf =>
-    R.P3(R.Is(D.Val.den(R.Cx.env(x), v), u), Below(R.Cx.env(x), Bool.not(Ks.Val.is_term(u)), fs, kf), Gets(x, n, Cd.Step.ret(u, kf), R.Hands(u, kf)))>>
+    R.P3(R.Is(D.Val.den(R.Cx.env(x), v), u), Below(R.Cx.env(x), Bool.not(Ks.Val.is_term(u)), fs, kf), Gets(x, n, Cd.Step.ret(u, kf), 4n, R.Hands(u, kf)))>>
 
 # K does something else, but the block of the first frame starts right with v
 def Pops(fs: List<&2, Fl.Frame>, -x: R.Cx, -n: Nat, -q: Nat, -v: Fl.Val) -> Data:
@@ -182,19 +182,19 @@ def End.right(e: Fl.State, -x: R.Cx, -n: Nat, -q: Nat) -> Data:
           Sigma<&2, &2, Fl.Val, v => R.P2({Fl.Atom.val(env, a) == Some{v} : Maybe<&2, Fl.Val>}, Alt(Rets(x, n, v, fs), Pops(fs, x, n, q, v)))>
         case Fl.Code.eval{a}:
           Sigma<&2, &2, Cd.Val, u => Sigma<&2, &2, List<&2, Cd.Frame>, kf =>
-            R.P3(Term(x, env, a, u), Below(R.Cx.env(x), False{}, fs, kf), Gets(x, n, Cd.Step.eval(u, kf), R.Hands(u, kf)))>>
+            R.P3(Term(x, env, a, u), Below(R.Cx.env(x), False{}, fs, kf), Gets(x, n, Cd.Step.eval(u, kf), 0n, R.Hands(u, kf)))>>
         case Fl.Code.app{d, f, a}:
           Sigma<&2, &2, Cd.Val, u => Sigma<&2, &2, Cd.Val, v => Sigma<&2, &2, List<&2, Cd.Frame>, kf =>
             R.P4(Term(x, env, f, u), Term(x, env, a, v), Below(R.Cx.env(x), False{}, fs, kf),
-              Gets(x, n, Cd.Step.app(R.Cx.defs(x), d, u, v, kf), Nat.add(Sp.Val.words(u, False{}), R.Hands(v, kf))))>>>
+              Gets(x, n, Cd.Step.app(R.Cx.defs(x), d, u, v, kf), 0n, Nat.add(Sp.Val.words(u, False{}), R.Hands(v, kf))))>>>
         case Fl.Code.apply{t, f, a}:
           Sigma<&2, &2, Cd.Val, u => Sigma<&2, &2, Cd.Val, v => Sigma<&2, &2, List<&2, Cd.Frame>, kf =>
             R.P5(Term(x, env, f, u), R.Atom.is(R.Cx.env(x), env, a, v), R.True(Ks.Val.are_terms(v)), Below(R.Cx.env(x), False{}, fs, kf),
-              Gets(x, n, Cd.Step.apply(R.Cx.defs(x), t, u, v, kf), Nat.add(Sp.Val.words(u, False{}), R.Hands(v, kf))))>>>
+              Gets(x, n, Cd.Step.apply(R.Cx.defs(x), t, u, v, kf), 0n, Nat.add(Sp.Val.words(u, False{}), R.Hands(v, kf))))>>>
         case Fl.Code.min{a, b}:
           Sigma<&2, &2, Cd.Val, u => Sigma<&2, &2, Cd.Val, v => Sigma<&2, &2, List<&2, Cd.Frame>, kf =>
             R.P4(Term(x, env, a, u), Term(x, env, b, v), Below(R.Cx.env(x), False{}, fs, kf),
-              Gets(x, n, Cd.Step.min(u, v, kf), Nat.add(Sp.Val.words(u, False{}), R.Hands(v, kf))))>>>
+              Gets(x, n, Cd.Step.min(u, v, kf), 0n, Nat.add(Sp.Val.words(u, False{}), R.Hands(v, kf))))>>>
         case Fl.Code.jump{g, as}:
           Sigma<&2, &2, Fl.Val, vs => R.P2({Fl.Atom.vals(env, as) == Some{vs} : Maybe<&2, Fl.Val>}, Enters(g, Fl.Way.run{}, x, n, q, vs, fs))>
         # an instruction that is stuck, where K is stuck too

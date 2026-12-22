@@ -19,6 +19,8 @@ import ./code_run.bend as Ru
 import ./code_sym.bend as Sy
 import ./code_st.bend as St
 import ./code_act.bend as Ac
+# the laws of other packages that the proofs use are filled in these files
+import ./tab_push.bend as Tp
 
 # Values at atoms
 # ---------------
@@ -125,15 +127,15 @@ def end.if(p: Dr.Pushes, go: Bool, +s: Dr.St, +e: Dr.End, +x: R.Cx, +env: Fl.Val
       Unit{}
 
 # Drive's fuel (Dr.Abs.fuel) is large, and Bend compares it one by one when it unfolds a
-# def that has it: so push.ok speaks of what Dr.St.push is, and each place that ends a
-# block has one def that compares the two.
+# def that has it: so push.ok speaks of what Dr.St.push is, for any fuel, and each place
+# that ends a block has one def that compares the two.
 
-# end the state s with e, when the frames fs wait: this is Dr.St.push
-def push.ok(+u: Dr.Run, +fs0: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +go: Bool, +fs: List<&2, Dr.Fr>, +e: Dr.End, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n: Nat, +h: R.StOk(Dr.St{u, fs0, t, o}, x, env, r, n),
+# end the state s with e, when the frames fs wait: this is Dr.St.push with the fuel fu
+def push.ok(+fu: Nat, +u: Dr.Run, +fs0: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +go: Bool, +fs: List<&2, Dr.Fr>, +e: Dr.End, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n: Nat, +h: R.StOk(Dr.St{u, fs0, t, o}, x, env, r, n),
   +gs: List<&2, Cd.Frame>, a: St.Below(fs, x, r, gs), en: @q: {go == True{} : Bool} -> R.End.is(e, x, env, gs)) ->
-  R.Act.is(Dr.St.end(Dr.Frs.pushes(Dr.Abs.fuel(), t, Dr.St.is_slow(Dr.St{u, fs0, t, o}), fs), go, Dr.St{u, fs0, t, o}, e), x, env):
-  end.if(Dr.Frs.pushes(Dr.Abs.fuel(), t, Dr.St.is_slow(Dr.St{u, fs0, t, o}), fs), go, Dr.St{u, fs0, t, o}, e, x, env, r, n, h, gs,
-    T.pushes.ok(t, x, env, r, St.tab.of(u, fs0, t, o, x, env, r, n, h), Dr.Abs.fuel(), Dr.St.is_slow(Dr.St{u, fs0, t, o}), fs, R.Cx.frames(x), gs, a), en)
+  R.Act.is(Dr.St.end(Dr.Frs.pushes(fu, t, Dr.St.is_slow(Dr.St{u, fs0, t, o}), fs), go, Dr.St{u, fs0, t, o}, e), x, env):
+  end.if(Dr.Frs.pushes(fu, t, Dr.St.is_slow(Dr.St{u, fs0, t, o}), fs), go, Dr.St{u, fs0, t, o}, e, x, env, r, n, h, gs,
+    T.pushes.ok(t, x, env, r, St.tab.of(u, fs0, t, o, x, env, r, n, h), fu, Dr.St.is_slow(Dr.St{u, fs0, t, o}), fs, R.Cx.frames(x), gs, a), en)
 
 def tail.got(g: Dr.Got, +u: Dr.Run, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +go: Bool, +f: Dr.Fin, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n: Nat, +h: R.StOk(Dr.St{u, fs, t, o}, x, env, r, n),
   +gs: List<&2, Cd.Frame>, +a: St.Below(fs, x, r, gs), +xs: Cd.Val, k: T.Got.is(g, x, env, r, xs),
@@ -141,7 +143,7 @@ def tail.got(g: Dr.Got, +u: Dr.Run, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mod
   match g:
     case Dr.Got.ok{+as}:
       Ki.p2.use(Sigma<&2, &2, Fl.Val, vs => R.Atoms.are(R.Cx.env(x), env, as, vs, xs)>, R.True(Ks.Val.are_terms(xs)), R.Act.is(Dr.St.tail.got(Dr.Got.ok{as}, Dr.St{u, fs, t, o}, go, f), x, env), k,
-        i => w => push.ok(u, fs, t, o, go, fs, Dr.Fin.end(f, as), x, env, r, n, h, gs, a, en(as, each.got(as, R.Cx.env(x), env, xs, i), w)))
+        i => w => push.ok(Dr.Abs.fuel(), u, fs, t, o, go, fs, Dr.Fin.end(f, as), x, env, r, n, h, gs, a, en(as, each.got(as, R.Cx.env(x), env, xs, i), w)))
     case Dr.Got.miss{+i}:
       Ac.task.act(Dr.St{u, fs, t, o}, x, env, r, n, h, i, k)
     case Dr.Got.no{}:

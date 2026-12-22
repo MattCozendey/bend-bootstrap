@@ -1,0 +1,31 @@
+PACKAGE "tests" (law of act_spec.bend: code.tests, the instructions case and mat of K)
+=====================================================================================
+DONE. Check with tools/bend-synth/chk.sh FILE: no file uses an open law. test_code.bend has the law.
+
+FILES (each one imports only those above it)
+- test_ent.bend     entries that say more: with.ok (Dr.Ent.with: another node), known.ok and known.of (Dr.Ent.known: a
+                    constant), ent.clean, .built, .known, .sorted (the parts of a R.EntOk)
+- test_mark.bend    marks of frames change nothing: frs.mark, mark.at (R.StOk) and mark.ok (R.Right) of Dr.St.mark.if
+- test_fields.bend  the fields of a constructor in K: Datas (Data, when a sort says so), Each (a list of clean values),
+                    view.use and view.each (what R.View says of the value and of its fields), ctor.clean, ctor.data
+- test_hit.bend     Dr.Tab.news and Dr.Tab.hit.of: news.ok (a name for each value that the code binds), hit.tab (the table
+                    after a hit), Hit.rho (what its names stand for)
+- test_step.bend    K's step of a case (case.view, case.none, step.hit, step.miss, step.other) and of a mat (mat.*)
+- test_spot.bend    Spot: a state with a code, with the values and the frames of K. go, go.same: the next state of K;
+                    names, names.same: another table at the same place of K
+- test_known.bend   a constructor that the table knows: known.ok (Dr.St.case.known), ctor.ok, view.ok, row.ok, const.ok
+- test_norm.bend    norm.ok: Dr.St.norm. split needs it too
+- test_arm.bend     arm.ok: the test of a normal form (Fork.arm) and its three ways
+- test_num.bend     num.ok: Dr.St.case.num. field.tab, bits.tab (the fields of a number), nat.way (is it 0?)
+- test_pick.bend    pick.ok: the case of a pick. two.stored (the numbers of a test are at their atoms), as.ok (Dr.Ent.as)
+- test_case.bend    case.of: Dr.St.case.of, one case for each node and sort of the entry
+- test_shape.bend   shape.ok: Dr.St.shape. shaped.ok (Dr.St.shaped), tail.ok (Dr.Tail.ent)
+- test_mat.bend     mat.of: Dr.St.mat, one case for each place and node of the entry; node.lab (nodes that are no labels)
+- test_code.bend    code.case, code.mat, THE LAW A.code.tests
+
+WHAT TO CHANGE WHEN THE RELATION CHANGES
+- R.Known of a node: with.ok does not look into it. pick: bit.ent (test_num), pick.known (test_pick), node.lab (test_mat).
+  view: view.ent (test_num), hit.view (test_hit). tail: tail.ok (test_shape). norm: norm.tab (test_norm).
+- a part of R.EntOk: with.of and known.of (test_ent), hit.ctor and new.entry (test_hit), prim.ent and bit.ent (test_num),
+  tail.ok (test_shape), as.ok (test_pick).
+- R.Fork.way: nat.act (test_num), got.two (test_pick), arm.act (test_arm), mat.act (test_mat).

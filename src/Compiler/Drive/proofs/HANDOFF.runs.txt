@@ -1,0 +1,43 @@
+PACKAGE "runs": from right acts to a right program
+==================================================
+
+STATE: phase 1 (statements and tests). run.bend and run_kit.bend are done and check. The laws of run_spec.bend are
+stated, none is proven yet. run_book.bend (the program of a book, and its turns) is ready in scratchpad/lock, and
+comes here once src/Compiler/Flat/proofs/specs.bend exists (Side.specs, Start.specs: the templates of the plain blocks).
+
+FILES
+- run.bend       WHEN A BLOCK IS RIGHT, for the optimizer's blocks and for the plain ones. Block.right(p, E, f, t, c):
+                 from each right start (Begins) in a turn of a session (Real), the code c Runs to its last instruction,
+                 which is right there (End.right). Stack.takes: each frame waits for what the one above it gives (a
+                 list of arguments, or a term). Rank.of, Later: blocks that start one after the other at one place of K.
+- run_kit.bend   to put Runs together: step (one instruction), end (the last one), after (many at once); ever.*, held.*
+- run_spec.bend  THE LAWS: run.sane, ctx.made; tpl.same, place.fits, recall.fits, run.fits (what the World says is
+                 true); recall.ok, run.ok (Drive.run), tpl.ok, calls.ok, values.ok (all blocks of a def); step.within,
+                 end.step, end.words, eval.step, block.next (from block to block); rt.ok (the runtime's own frames).
+- run_book.bend  (scratchpad/lock) Book.env: the templates of all blocks of Bp.Book.prog(n, ds, hs). book.entries,
+                 book.has, book.block; turn.sound, turn.complete, turn.words. Build/program.bend's prog.sound, .complete,
+                 .safe and .words follow turn by turn.
+
+THE PROOF, PLANNED
+ 1. run_eq: tpl.same (name_eq.bend has the symbols). run_world: place.fits, recall.fits, run.fits, by induction on
+    Drive.run; all of World is Data.
+ 2. run_drive: run.ok, by induction on Drive.run's n, one lemma for each act. act.ok gives the next act: its premises
+    are run.sane and ctx.made (a function hypothesis can be used only once in Bend, so these are laws on Data).
+    A hold: the new entry is right by T.tab.bind and T.tab.set. The plain version: same place, smaller rank; its
+    words, also for a block of the way frame, whose first value is ignored.
+ 3. run_calls: the rounds. For each block keep as Data how it was made (the equation of Dr.Tpl.drive, the worlds before
+    and after); tpl.ok gives Block.right from it. The block of an arithmetic def: fact 1d of "calls".
+ 4. run_names (step.within), run_end (end.step from T.app.starts, eval.starts, ret.starts), run_rt.
+ 5. run_turn: over the steps of Flow for turn.sound (each block does a step), over (steps that K has left, rank) for
+    turn.complete. No block starts where K has ended (D.Body.pos), so the second one ends.
+
+TESTS (scratchpad/lock; OUT=<dir> ./all.sh run builds the modules from the files as they are now)
+ prop.py turns the text of the proof files into values that a solver evaluates (lib.ts): each def to Data, and each law
+ as law.X.pre and law.X. So the tests follow every change of the files.
+- go.ts MODES FROM COUNT   K and St.act in lockstep under any policy; Starts, start.ok, Sane, StOk, Act.is. Mode k: from
+                           random states of K with random code. LAWS=0.3 PERTURB=1: all laws of tab_spec and act_spec with
+                           random symbols, on tables whose names got other true entries, for any name built at any time.
+- blocks.ts                the real code of the optimizer's blocks beside K: Begins, End.right, words.
+- syn.ts                   World.fits, World.grows, place.fits, recall.fits, tpl.same; Def.ctx is what Build uses.
+- whole.ts                 prog.sound, complete, safe, words, is_ok on whole programs and sessions at 4 fuels.
+ The perturbed laws find the errors of older versions (items 13, 14 and 22 of design/brief-t3.txt) in a minute or two.

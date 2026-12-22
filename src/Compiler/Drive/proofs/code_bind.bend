@@ -21,6 +21,8 @@ import ./code_sym.bend as Sy
 import ./code_st.bend as St
 import ./code_step.bend as Sp
 import ./code_name.bend as Na
+# the laws of other packages that the proofs use are filled in these files
+import ./name_lit.bend as Nl
 
 # Terms
 # -----

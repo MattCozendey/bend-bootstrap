@@ -1,0 +1,79 @@
+# Drive: the frames that a block pushes
+# =====================================
+
+import Base
+import ../../Code/impl.bend as Cd
+import ../../Code/spec.bend as Ks
+import ../../Naive/spec.bend as Sp
+import ../../Flow/impl.bend as Fl
+import ../impl.bend as Dr
+import ./den.bend as D
+import ./rel.bend as R
+import ./tab_spec.bend as T
+import ./tab_kit.bend as K
+import ./tab_less.bend as L
+import ./tab_nat.bend as W
+import ./tab_abs.bend as A
+import ./tab_frs.bend as F
+import ./tab_made.bend as M
+
+# a frame of Flow for the block h, on the frames of the pushes ps
+def push.den(-h: Dr.Tpl, -as: List<&2, Fl.Atom>, -ps: List<&2, Dr.Push>, -E: D.Env, -env: Fl.Val, -us: Fl.Val, -ys: Cd.Val, -gs: List<&2, Cd.Frame>, -js: List<&2, Cd.Frame>, -hs: List<&2, Cd.Frame>, e: R.Atoms.are(E, env, as, us, ys),
+  g: L.FramesAre(R.Pushes.den(ps, E, env, gs), js), d: L.FramesAre(D.Frame.den(Some{h}, D.Env.defs(E), False{}, us, Some{ys}, Some{js}), hs)) -> L.FramesAre(R.Pushes.den(Con{Dr.Push{h, as}, ps}, E, env, gs), hs):
+  (e1, e2) = e
+  %Equal.sym(Maybe<&2, Fl.Val>, Fl.Atom.vals(env, as), Some{us}, e1) : L.FramesAre(R.Push.den(_, h, E, R.Pushes.den(ps, E, env, gs)), hs)
+  %Equal.sym(Maybe<&2, List<&2, Cd.Frame>>, R.Pushes.den(ps, E, env, gs), Some{js}, g) : L.FramesAre(R.Push.den(Some{us}, h, E, _), hs)
+  %Equal.sym(Maybe<&2, Cd.Val>, D.Val.den(E, us), Some{ys}, e2) : L.FramesAre(D.Frame.den(Some{h}, D.Env.defs(E), False{}, us, _, Some{js}), hs)
+  d
+
+# the words of the captured values, when the visit started with none
+def frame.of(+n: Nat, +a: Nat, +b: Nat, +c: Nat, h: W.Le(n, Nat.add(a, 0n)), g: W.Le(2n+Nat.add(a, b), c)) -> W.Le(2n+Nat.add(n, b), c):
+  W.le.trans(2n+Nat.add(n, b), 2n+Nat.add(a, b), c, W.le.add(n, a, b, b, W.le.to(n, Nat.add(a, 0n), a, h, W.add.zero(a)), W.le.refl(b)), g)
+
+# res: the pushes of the older frames, which are js
+def push.made(a: Dr.AbsFrs, res: Dr.Pushes, -sl: Bool, +x: R.Cx, -env: Fl.Val, -r: D.Rho(), -q: Maybe<&2, D.Rho()>, +gs: List<&2, Cd.Frame>, +js: List<&2, Cd.Frame>, +hs: List<&2, Cd.Frame>, +w: Nat, h: F.FrsOut(a, x, env, r, True{}, q, js, hs, Nat.add(w, 0n)),
+  l: W.Le(2n+Nat.add(w, Sp.Frames.words(js)), Sp.Frames.words(hs)), g: T.Pushes.make(res, x, env, r, gs, js)) -> T.Pushes.make(Dr.Made.push(Dr.Frs.made(a, Fl.Way.frame{}, sl), u => res), x, env, r, gs, hs):
+  match a res:
+    case Dr.AbsFrs{+fs, Dr.Abs{_, as, +t, None{}, True{}}} Dr.Pushes.ok{ps}:
+      (+us, (+ys, ((e, (c, m)), (+p, (_, (k, (_, d))))))) = h
+      push.den(Dr.Tpl{Fl.Way.frame{}, Dr.Body.frs{fs}, t, sl}, List.reverse(&2, Fl.Atom, as), ps, R.Cx.env(x), env, us, ys, gs, js, hs, e, g,
+        M.frs.den(fs, t, sl, R.Cx.defs(x), us, ys, p, js, hs, c, k, d, frame.of(D.Held.size(ys), w, Sp.Frames.words(js), Sp.Frames.words(hs), m, l)))
+    case Dr.AbsFrs{_, Dr.Abs{_, _, _, None{}, True{}}} Dr.Pushes.miss{_}:
+      g
+    case Dr.AbsFrs{_, Dr.Abs{_, _, _, None{}, True{}}} Dr.Pushes.no{}:
+      Unit{}
+    case Dr.AbsFrs{_, Dr.Abs{_, _, _, Some{i}, True{}}} _:
+      (_, (_, (_, d))) = h
+      d
+    case Dr.AbsFrs{_, Dr.Abs{_, _, _, None{}, False{}}} _:
+      Unit{}
+    case Dr.AbsFrs{_, Dr.Abs{_, _, _, Some{_}, False{}}} _:
+      Unit{}
+
+# the first frames in one block, and the older ones, which are js
+def push.step(+f: Cd.Code, +vs: List<&2, Dr.Sym>, +mk: Dr.Mark, +top: List<&2, Dr.Fr>, +old: List<&2, Dr.Fr>, res: Dr.Pushes, +t: Dr.Tab, +sl: Bool, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +tk: R.TabOk(t, x, env, r), +gs: List<&2, Cd.Frame>, +hs: List<&2, Cd.Frame>,
+  s: Sigma<&2, &2, List<&2, Cd.Frame>, js => R.P2(L.FramesAre(D.Frs.den(R.Cx.defs(x), r, old, gs), js), L.FramesAre(D.Frs.den(R.Cx.defs(x), r, Con{Dr.Fr{f, vs, mk}, top}, js), hs))>,
+  g: @+js: List<&2, Cd.Frame> -> L.FramesAre(D.Frs.den(R.Cx.defs(x), r, old, gs), js) -> T.Pushes.make(res, x, env, r, gs, js)) ->
+  T.Pushes.make(Dr.Made.push(Dr.Frs.tpl(t, Fl.Way.frame{}, Con{Dr.Fr{f, vs, mk}, top}, sl), u => res), x, env, r, gs, hs):
+  (+js, (b, c0)) = s
+  +c = {c0 : L.FramesAre(D.Frs.den(R.Cx.defs(x), r, Con{Dr.Fr{f, vs, mk}, top}, js), hs)}
+  push.made(Dr.Abs.frs(t, Con{Dr.Fr{f, vs, mk}, top}, Dr.Mark.one{}, Dr.Abs.hole()), res, sl, x, env, r, Some{Nil{}}, gs, js, hs, F.cost(Con{Dr.Fr{f, vs, mk}, top}, R.Cx.defs(x), r),
+    F.frs.ok(Con{Dr.Fr{f, vs, mk}, top}, t, Dr.Mark.one{}, Dr.Abs.hole(), x, env, r, True{}, tk, Some{Nil{}}, 0n, js, hs, c, M.start.hole(x, env, r)),
+    F.more.words(f, vs, mk, top, R.Cx.defs(x), r, js, hs, c, i => j => F.frs.words(top, R.Cx.defs(x), r, js, i, j)), g(js, b))
+
+def pushes(n: Nat, fs: List<&2, Dr.Fr>, +t: Dr.Tab, +sl: Bool, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +tk: R.TabOk(t, x, env, r), +gs: List<&2, Cd.Frame>, +hs: List<&2, Cd.Frame>, e: L.FramesAre(D.Frs.den(R.Cx.defs(x), r, fs, gs), hs)) ->
+  T.Pushes.make(Dr.Frs.pushes(n, t, sl, fs), x, env, r, gs, hs):
+  match n fs:
+    case 0n Nil{}:
+      e
+    case 1n+_ Nil{}:
+      e
+    case 0n Con{_, _}:
+      Unit{}
+    case 1n+(+m) Con{Dr.Fr{+f, +vs, +mk}, +rest}:
+      +k = Dr.Frs.count(rest, False{}, Nat.sub(Dr.Frs.room(), Nat.max(1n, Dr.Syms.weight(vs))))
+      push.step(f, vs, mk, List.take(&2, Dr.Fr, rest, k), List.drop(&2, Dr.Fr, rest, k), Dr.Frs.pushes(m, t, sl, List.drop(&2, Dr.Fr, rest, k)), t, sl, x, env, r, tk, gs, hs,
+        M.frs.split(Con{Dr.Fr{f, vs, mk}, rest}, 1n+k, R.Cx.defs(x), r, gs, hs, e), js => b => pushes(m, List.drop(&2, Dr.Fr, rest, k), t, sl, x, env, r, tk, gs, js, b))
+
+def T.pushes.ok(t, x, env, r, h, n, sl, fs, gs, hs, e):
+  pushes(n, fs, t, sl, x, env, r, h, gs, hs, e)

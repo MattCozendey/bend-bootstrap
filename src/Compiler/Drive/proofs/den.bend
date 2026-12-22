@@ -395,13 +395,14 @@ def Value.tpl(+ds: List<&2, Bool>, k: List<&2, Word(8n)>, +u: Nat) -> Maybe<&2, 
 def Tree.fun(k: List<&2, Word(8n)>, +d: Bool) -> Dr.Tpl:
   Dr.Tpl{Fl.Way.fun{d}, Dr.Body.pap{k, d, Dr.Sym.nam{1n}}, Dr.Tab.args(2n), False{}}
 
-def Tree.tpl(k: List<&2, Word(8n)>, u: Nat) -> Maybe<&2, Dr.Tpl>:
-  match u:
-    case 1n:
+# ds: the arguments of k, none when it is no function
+def Tree.tpl(ds: List<&2, Bool>, k: List<&2, Word(8n)>, u: Nat) -> Maybe<&2, Dr.Tpl>:
+  match ds u:
+    case Con{_, _} 1n:
       Some{Tree.fun(k, False{})}
-    case 2n:
+    case Con{_, _} 2n:
       Some{Tree.fun(k, True{})}
-    case _:
+    case _ _:
       None{}
 
 # a frame of the runtime that has one value: the frame of the code f
@@ -447,8 +448,8 @@ def Spec.at(E: Env, f: Nt.Fn) -> Maybe<&2, Dr.Tpl>:
       Tpl.or(Rt.tpl(u), z => Spec.find(ts, Nt.Fn.rt{u}))
     case Env{bk, ts} Nt.Fn.def{Nt.Side.value{}, +k, +u}:
       Tpl.or(Value.tpl(Fc.Info.args(Info.of(bk, k)), k, u), z => Spec.find(ts, Nt.Fn.def{Nt.Side.value{}, k, u}))
-    case Env{_, ts} Nt.Fn.def{Nt.Side.tree{}, +k, +u}:
-      Tpl.or(Tree.tpl(k, u), z => Spec.find(ts, Nt.Fn.def{Nt.Side.tree{}, k, u}))
+    case Env{bk, ts} Nt.Fn.def{Nt.Side.tree{}, +k, +u}:
+      Tpl.or(Tree.tpl(Fc.Info.args(Info.of(bk, k)), k, u), z => Spec.find(ts, Nt.Fn.def{Nt.Side.tree{}, k, u}))
     case Env{_, ts} Nt.Fn.def{Nt.Side.call{}, k, u}:
       Spec.find(ts, Nt.Fn.def{Nt.Side.call{}, k, u})
 

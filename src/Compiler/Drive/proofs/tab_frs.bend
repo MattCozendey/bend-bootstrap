@@ -48,7 +48,7 @@ def cons.use(-f: Cd.Code, m: Maybe<&2, Cd.Val>, n: Maybe<&2, List<&2, Cd.Frame>>
     case None{} _:
       K.none.some(List<&2, Cd.Frame>, G(hs), hs, h)
 
-# the frame f, whose list js xs, and then more frames
+# the frame f, whose list is xs, and then more frames
 def frs.con(res: Dr.AbsFrs, +b: Dr.Abs, +f: Cd.Code, +vs: List<&2, Dr.Sym>, +mk: Dr.Mark, +x: R.Cx, -env: Fl.Val, -r: D.Rho(), -hole: Bool, +q: Maybe<&2, D.Rho()>, -w: Nat, -w2: Nat, +kf: List<&2, Cd.Frame>, -xs: Cd.Val, -hs: List<&2, Cd.Frame>,
   h: A.Out(b, p => R.Is(D.Syms.den(R.Cx.defs(x), p, vs), xs), x, env, r, hole, q, w),
   g: @+q2: Maybe<&2, D.Rho()> -> A.Out(b, p => A.Any(p), x, env, r, hole, q2, w) -> FrsOut(res, x, env, r, hole, q2, kf, hs, w2)) -> FrsOut(Dr.AbsFrs.con(Dr.Fr{f, vs, mk}, res), x, env, r, hole, q, kf, Con{Cd.Frame{f, xs}, hs}, w2):

@@ -16,6 +16,8 @@ import ./tab_spec.bend as T
 import ./act_spec.bend as A
 import ./code_kit.bend as Ki
 import ./code_run.bend as Ru
+# the laws of other packages that the proofs use are filled in these files
+import ./tab_names.bend as Tn
 
 # Modes
 # -----

@@ -9,6 +9,8 @@ import ./den.bend as D
 import ./rel.bend as R
 import ./tab_spec.bend as T
 import ./act_spec.bend as A
+# the laws of other packages that the proofs use are filled in these files
+import ./tab_names.bend as Tn
 
 # K is stuck after m steps
 def stuck.act(+x: R.Cx, +env: Fl.Val, +m: Nat, k: {R.Cx.at(x, m) == Cd.Step.stuck{} : Cd.Step}) -> R.Act.is(Dr.Act.stuck(), x, env):

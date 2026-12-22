@@ -1,6 +1,9 @@
 PACKAGE "codes" (laws of act_spec.bend: ret.ok, leave.ok, code.ok, act.ok)
 ==========================================================================
-Check with scratchpad/t3codes/tool/co.sh FILE (open laws of other packages are taken as given).
+All four laws have their fill. code_ok.bend uses three laws that have none yet: call.ok and code.calls (package
+"calls") and build.ok (package "names"). When they are filled, import their files at the end of the imports of
+code_ok.bend: chk.sh trusts a law only then. Until then chk.sh gives fail=4 for code_ok.bend, one for each def that
+uses them; scratchpad/t3codes/tool/co.sh FILE takes open laws as given. All other files: chk.sh.
 
 FILES (each one imports only those above it)
 - code_kit.bend   pairs (p2.use .. p4.use, sig.use), Maybe (some.inj, none.some, some.one), Le and Lt
@@ -21,12 +24,29 @@ FILES (each one imports only those above it)
 - code_go.bend    code.open, more, cut, stuck
 - code_tail.bend  Each (values at atoms, one by one), each.got; cons.use, cons.mk, frs.part (frames cut in two);
                   push.ok, tail.ok (St.push, St.tail), enters.of (T.Jumps to R.Enters)
+- code_pop.bend   st.enter (StOk after St.enter), room.val, pop.ok (St.pop)
+- code_ret.bend   LAW ret.ok: the end of a run, a jump to the block of the first frames (join.*), or pop.ok
+- code_leave.bend tpl.leads (what a template of a state says), miss.of (a missed name stands for a value), goto.ok
+                  (St.goto), box.ok (St.box, for any number of frames)
+- code_out.bend   LAW leave.ok
+- code_end.bend   ret.next (K ends the state with v: a value for the frames); code.ret, code.min
+- code_look.bend  place.use (St.use got the atom a of a name: a stands for its value), ran.data, .rfl, .split, .unpair,
+                  .norm (R.Ran of a Bind for its step in Flow)
+- code_data.bend  dat.all (Tab.data says the truth of the values), all_data, append.data, one.data
+- code_imm.bend   imm.ends (K gives a constant back when it evaluates it)
+- code_check.bend code.data
+- code_rfl.bend   code.rfl; norm.view, view.of (R.Norm and R.View give a constructor)
+- code_two.bend   new.ok (a new name with a value of the program), two.ok (Tab.two), first.den, second.den
+- code_pair.bend  split, when the optimizer knows the components (split.label) or asks for them (split.new);
+                  split.off, unpair.off (no pair: K is stuck), pair.open, label.of
+- code_mat.bend   norm.if (St.norm, also for a function or a thunk), split.stuck (a split that looks for a constructor
+                  is stuck when there is none)
+- code_split.bend code.split, code.unpair
+- code_eval.bend  code.eval
+- code_ok.bend    LAWS code.ok (one lemma for each instruction) and act.ok
 
 HOW AN INSTRUCTION GOES (example: code_go.bend, code.open)
  one.use(c, a, F, .., h, Sp.fine.next(x, n, hn), xs => gs => {==}, xs => gs => v => .. => k => ..), then one lemma
  x.of that matches on what Drive matches on, and in each case go.same / go.next, stuck.act, task.act, use.ok or Unit{}.
  A destructuring let of a pair takes no + on its last part: use p2.use then.
-
-LEFT
-- code_ret.bend: ret.ok; code_leave.bend: leave.ok; split, unpair, data, rfl, min, eval; code.ok and act.ok together.
-- case and mat: package "values" (law code.tests).
+ Dr.Abs.fuel() is a large number: a comparison that unfolds it takes 2 s. push.ok has it unfolded once for all.

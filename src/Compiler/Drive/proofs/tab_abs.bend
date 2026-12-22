@@ -221,17 +221,6 @@ def Visits(v: Dr.Visit, -x: R.Cx, -env: Fl.Val, -r: D.Rho(), -hole: Bool, -q: Ma
     case Dr.Visit.node{i, nd, _}:
       R.P2(R.Is(D.Rho.at(r, i), y), R.Is(D.Node.den(R.Cx.defs(x), r, nd), y))
 
-def nat.eq(a: Nat, b: Nat, h: R.True(Nat.is_eq(a, b))) -> {a == b : Nat}:
-  match a b:
-    case 0n 0n:
-      {==}
-    case 0n 1n+n:
-      K.ff({0n == 1n+n : Nat}, h)
-    case 1n+n 0n:
-      K.ff({1n+n == 0n : Nat}, h)
-    case 1n+(+n) 1n+(+m):
-      Equal.cong(Nat, Nat, i => 1n+i, n, m, nat.eq(n, m, h))
-
 # a name that was visited
 def seen.if(hit: Bool, -s2: Dr.Sym, -rest: Maybe<&2, Dr.Sym>, -G: Dr.Sym -> Data, -s: Dr.Sym, e: {Dr.Seen.find.if(hit, s2, u => rest) == Some{s} : Maybe<&2, Dr.Sym>}, f: R.True(hit) -> G(s2), g: {rest == Some{s} : Maybe<&2, Dr.Sym>} -> G(s)) -> G(s):
   match hit:
@@ -248,7 +237,7 @@ def seen.ok(sn: List<&2, Dr.Seen>, +i: Nat, -s: Dr.Sym, -x: R.Cx, -r: D.Rho(), -
     case Con{Dr.Seen{+j, s2}, +rest}:
       ((v, (a, b)), g) = h
       seen.if(Nat.is_eq(j, i), s2, Dr.Seen.find(rest, i), s0 => Named(s0, x, y, p), s, e,
-        m => (%K.some.inj(Cd.Val, v, y, Equal.trans(Maybe<&2, Cd.Val>, Some{v}, D.Rho.at(r, i), Some{y}, Equal.sym(Maybe<&2, Cd.Val>, D.Rho.at(r, i), Some{v}, (%nat.eq(j, i, m) : R.Is(D.Rho.at(r, _), v); a)), hy)) : Named(s2, x, _, p); b),
+        m => (%K.some.inj(Cd.Val, v, y, Equal.trans(Maybe<&2, Cd.Val>, Some{v}, D.Rho.at(r, i), Some{y}, Equal.sym(Maybe<&2, Cd.Val>, D.Rho.at(r, i), Some{v}, (%P.nat.eq(j, i, m) : R.Is(D.Rho.at(r, _), v); a)), hy)) : Named(s2, x, _, p); b),
         m => seen.ok(rest, i, s, x, r, p, y, hy, g, m))
 
 def seen.out(b: Dr.Abs, +i: Nat, -s: Dr.Sym, -x: R.Cx, -env: Fl.Val, -r: D.Rho(), -hole: Bool, -q: Maybe<&2, D.Rho()>, -w: Nat, -y: Cd.Val, hy: R.Is(D.Rho.at(r, i), y), e: {Dr.Abs.seen(b, i) == Some{s} : Maybe<&2, Dr.Sym>}, h: Out(b, p => Any(p), x, env, r, hole, q, w)) ->
@@ -391,13 +380,22 @@ def ent.ok(e: Dr.Ent, +bd: Bool, +b: Dr.Abs, +i: Nat, +x: R.Cx, +env: Fl.Val, +r
     case Dr.Ent{None{}, Dr.Node.open{_}, _, _}:
       fail.any(b, x, env, r, hole, q, w, y, h)
 
+# a template with many names takes no more
+def new.ok(room: Bool, +t: Dr.Tab, +bd: Bool, +b: Dr.Abs, +i: Nat, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +hole: Bool, +q: Maybe<&2, D.Rho()>, +w: Nat, +y: Cd.Val, +hy: R.Is(D.Rho.at(r, i), y), tk: R.TabOk(t, x, env, r),
+  h: Out(b, p => Any(p), x, env, r, hole, q, w)) -> Visits(Dr.Abs.new(room, t, bd, b, i), x, env, r, hole, q, w, y):
+  match room:
+    case True{}:
+      ent.ok(Dr.Tab.at(t, i), bd, b, i, x, env, r, hole, q, w, y, hy, N.tab.at(t, x, env, r, tk, i, y, hy), h)
+    case False{}:
+      fail.any(b, x, env, r, hole, q, w, y, h)
+
 def nam.ok(hit: Maybe<&2, Dr.Sym>, +t: Dr.Tab, +bd: Bool, +b: Dr.Abs, +i: Nat, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +hole: Bool, +q: Maybe<&2, D.Rho()>, +w: Nat, +y: Cd.Val, +hy: R.Is(D.Rho.at(r, i), y), tk: R.TabOk(t, x, env, r), e: {Dr.Abs.seen(b, i) == hit : Maybe<&2, Dr.Sym>},
   h: Out(b, p => Any(p), x, env, r, hole, q, w)) -> Visits(Dr.Abs.nam(hit, t, bd, b, i), x, env, r, hole, q, w, y):
   match hit:
     case Some{+s}:
       weak(b, p => Named(s, x, y, p), p => Named(s, x, y, p), x, env, r, hole, q, w, Nat.add(W.one(y), w), W.le.more(W.one(y), w), seen.out(b, i, s, x, env, r, hole, q, w, y, hy, e, h), p => g => g)
     case None{}:
-      ent.ok(Dr.Tab.at(t, i), bd, b, i, x, env, r, hole, q, w, y, hy, N.tab.at(t, x, env, r, tk, i, y, hy), h)
+      new.ok(Dr.Abs.has_room(b), t, bd, b, i, x, env, r, hole, q, w, y, hy, tk, h)
 
 # a symbol that stands for y
 def visit.ok(s: Dr.Sym, +t: Dr.Tab, +bd: Bool, +b: Dr.Abs, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +hole: Bool, +q: Maybe<&2, D.Rho()>, +w: Nat, +y: Cd.Val, +hy: R.Is(D.Sym.den(R.Cx.defs(x), r, s), y), tk: R.TabOk(t, x, env, r), h: Out(b, p => Any(p), x, env, r, hole, q, w)) ->

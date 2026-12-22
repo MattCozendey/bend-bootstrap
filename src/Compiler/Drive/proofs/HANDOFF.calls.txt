@@ -1,7 +1,7 @@
-PACKAGE "calls": the facts on K are proven, the three laws are open
-===================================================================
-Laws of this package in act_spec.bend: call.ok, args.ok, code.calls. Filled so far: info.code of info_spec.bend.
-Each file checks alone with chk.sh (fail=0) and uses no open law.
+PACKAGE "calls": the facts on K and args.ok are proven; call.ok and code.calls are open
+=======================================================================================
+Laws of this package in act_spec.bend: call.ok, args.ok, code.calls. Filled so far: args.ok; info.code of info_spec.bend.
+Each file checks alone with chk.sh (fail=0).
 
 FILES (each imports only files above it)
 - call_on.bend     K looks into no frame before it gives a value to it. step.on: one step above the frames kf; run.on:
@@ -27,7 +27,22 @@ FILES (each imports only files above it)
 preflight.ts reports "takes 0 argument(s)" for the laws of Prims/spec.bend in call_prim.bend: their types are defs (One,
 Two), which it does not unfold. The checker accepts them.
 
+THE LAW args.ok (each file imports only files above it)
+- call_take.bend   Dr.Args.take: Took says what each answer means for the list xs of K. zip(ds, vs): the values vs as
+                   arguments; Same(ds, vs): one value for each flag. next.flag: the flag that Drive reads is the next one.
+- call_words.bend  words of lists: one(v), all(v) (each value alone), in(v) (inside a value). held.by: from one bound on
+                   held words to another one. snoc.le, snoc.ge: a list with one argument more. all.zip, all.one.
+- call_state.bend  a state with Dr.Run.args or Dr.Run.app taken apart (args.use, app.use) and built (st.args, st.app);
+                   enter.ok (Dr.St.enter), stay.ok (Dr.St.stay).
+- call_does.bend   does.ok: the name that Dr.Does.named gives stands for Does.val. Num(t, s, x, r, z): the symbol s is the
+                   number z, and a constant is stored as one. Big(v, x): K held v; few.ok: so R.Few holds. prim.kind: the
+                   kind of what a primitive gives. look.old: an old symbol looks the same in a table with one name more.
+- call_fit.bend    Dr.Look.fit for one argument; call_calc.bend: Dr.Args.fit for all, the guard (guard.ent), and arith.ok
+                   (Dr.St.arith).
+- call_ret.bend    ret.ok (Dr.Named.ret): the frames get the value that K gave (Gave of call_held.bend).
+- call_goes.bend   calls.ok: a call of the code c with the flags ds goes to Dr.Def.entry(ds, c), with R.Calls.
+- call_args.bend   few.ok, part.ok, small.ok, inline.ok, tail.ok, and THE LAW args.ok.
+
 NEXT
-- Args.take (Drive): what Take.all and Take.some say of the list that p stands for (Fits of call_few.bend).
-- Does.named stands for Does.val, with the table that it makes (the laws on tables).
-- args.ok: all: arith, small, tail; some: few, part.call; else inline. Then call.ok and code.calls.
+- call.ok (call_app.bend): by Look.is of the function; args.ok for the list with one argument more.
+- code.calls (call_code.bend): app, apply, call, jump.

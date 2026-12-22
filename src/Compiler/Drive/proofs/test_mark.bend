@@ -55,3 +55,10 @@ def mark.ok(one: Bool, +s: Dr.St, +x: R.Cx, +env: Fl.Val, h: R.Right(s, x, env))
     case False{}:
       (+r, (+n, k)) = h
       (r, (n, st.mark(s, x, env, r, n, k)))
+
+def mark.at(one: Bool, +s: Dr.St, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n: Nat, h: R.StOk(s, x, env, r, n)) -> R.StOk(Dr.St.mark.if(one, s), x, env, r, n):
+  match one:
+    case True{}:
+      h
+    case False{}:
+      st.mark(s, x, env, r, n, h)
