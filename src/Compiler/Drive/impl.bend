@@ -549,6 +549,8 @@ def Got.then(g: Got, next: Unit -> Got) -> Got:
 
 def Look.atom(l: Look) -> Got:
   match l:
+    case Look.imm{Fl.Val.nil{}}:
+      Got.no{}
     case Look.imm{v}:
       Got.ok{[Fl.Atom.imm{v}]}
     case Look.nam{_, Ent{Some{a}, _, _, _}}:
@@ -772,10 +774,12 @@ def Val.sort(x: Maybe<&2, Nt.Number>) -> Sort:
 # what is known of a part of a value: only Data has Data parts for sure
 def Sort.part(so: Sort) -> Sort:
   match so:
-    case Sort.any{}:
-      Sort.any{}
-    case _:
+    case Sort.data{}:
       Sort.data{}
+    case Sort.num{_}:
+      Sort.data{}
+    case _:
+      Sort.any{}
 
 def Sort.when(b: Bool, so: Sort) -> Sort:
   match b:
@@ -987,6 +991,92 @@ def St.hash(s: St) -> U32:
     case _:
       0
 
+# Sorts of nodes
+# --------------
+
+def Ent.sort(e: Ent) -> Sort:
+  match e:
+    case Ent{_, _, so, _}:
+      so
+
+def Look.sort(l: Look) -> Sort:
+  match l:
+    case Look.imm{v}:
+      Val.sort(Fl.Val.number(v))
+    case Look.nam{_, e}:
+      Ent.sort(e)
+    case Look.con{_, _}:
+      Sort.any{}
+
+# x is a Bool
+def Val.is_bool(v: Fl.Val) -> Bool:
+  match v:
+    case Fl.Val.ctor{k, Fl.Val.nil{}}:
+      Maybe.is_some(&2, Bool, Pg.Program.unbit(k))
+    case _:
+      False{}
+
+def Look.is_bool(l: Look) -> Bool:
+  match l:
+    case Look.imm{v}:
+      Val.is_bool(v)
+    case Look.nam{_, Ent{_, Node.pick{_, _, _, Sym.imm{x}, Sym.imm{y}}, _, _}}:
+      Bool.and(Val.is_bool(x), Val.is_bool(y))
+    case _:
+      False{}
+
+def Ctor.sort.nat(so: Sort) -> Sort:
+  match so:
+    case Sort.num{Nt.Num.nat{}}:
+      Sort.num{Nt.Num.nat{}}
+    case _:
+      Sort.any{}
+
+# that of Succ of l. No word holds the successor of a constant that is still a node
+# (Ctor.named)
+def Ctor.sort.succ(l: Look) -> Sort:
+  match l:
+    case Look.imm{_}:
+      Sort.any{}
+    case l0:
+      Ctor.sort.nat(Look.sort(l0))
+
+def Ctor.sort.u32(so: Sort) -> Sort:
+  match so:
+    case Sort.num{Nt.Num.word{32n}}:
+      Sort.num{Nt.Num.u32{}}
+    case _:
+      Sort.any{}
+
+def Ctor.sort.word(bit: Bool, so: Sort) -> Sort:
+  match bit so:
+    case True{} Sort.num{Nt.Num.word{+n}}:
+      Sort.when(Nat.is_lt(n, 32n), Sort.num{Nt.Num.word{1n+n}})
+    case _ _:
+      Sort.any{}
+
+# whether the constructor of the label s is a number for sure
+def Ctor.sort(s: Nt.Special, as: List<&2, Sym>, +t: Tab) -> Sort:
+  match s as:
+    case Nt.Special.succ{} Con{p, Nil{}}:
+      Ctor.sort.succ(Tab.look(t, p))
+    case Nt.Special.wcon{} Con{b, Con{w, Nil{}}}:
+      Ctor.sort.word(Look.is_bool(Tab.look(t, b)), Look.sort(Tab.look(t, w)))
+    case Nt.Special.u32{} Con{w, Nil{}}:
+      Ctor.sort.u32(Look.sort(Tab.look(t, w)))
+    case _ _:
+      Sort.any{}
+
+# that of a name whose node nd is not built. so: what the state says of it
+def Node.sort(nd: Node, so: Sort, t: Tab) -> Sort:
+  match nd so:
+    case Node.ctor{k, as} _:
+      Ctor.sort(Nt.Special.of(k), as, t)
+    case _ Sort.free{}:
+      Sort.free{}
+    case _ _:
+      Sort.any{}
+
 # Templates
 # ---------
 #
@@ -1180,10 +1270,18 @@ def Visit.con.end(r: AbsSyms, next: Abs -> AbsSyms) -> AbsSyms:
     case AbsSyms{_, b}:
       next(b)
 
+def Abs.tab(b: Abs) -> Tab:
+  match b:
+    case Abs{_, _, t, _, _}:
+      t
+
+def Visit.node.add(+b: Abs, i: Nat, +nd: Node, so: Sort, next: Abs -> AbsSyms) -> AbsSyms:
+  Visit.end(Abs.add(b, i, Ent{None{}, nd, Node.sort(nd, so, Abs.tab(b)), None{}}), next)
+
 def Visit.node.end(r: AbsSyms, i: Nat, nd: Node, so: Sort, next: Abs -> AbsSyms) -> AbsSyms:
   match r:
     case AbsSyms{ss, b}:
-      Visit.end(Abs.add(b, i, Ent{None{}, Node.with(nd, ss), so, None{}}), next)
+      Visit.node.add(b, i, Node.with(nd, ss), so, next)
 
 def Visit.then(v: Visit, b: Abs, kids: List<&2, Sym> -> Abs -> AbsSyms, next: Abs -> AbsSyms) -> AbsSyms:
   match v:
@@ -2081,11 +2179,6 @@ def St.emit(+s: St, act: Unit -> Act) -> Act:
 # Building
 # --------
 
-def Ent.sort(e: Ent) -> Sort:
-  match e:
-    case Ent{_, _, so, _}:
-      so
-
 def Tab.put(+t: Tab, +i: Nat, a: Fl.Atom, nd: Node) -> Tab:
   Tab.set(t, i, Ent{Some{a}, nd, Ent.sort(Tab.at(t, i)), None{}})
 
@@ -2220,65 +2313,6 @@ def Ctx.info(cx: Ctx, k: List<&2, Word(8n)>) -> Maybe<&2, Fc.Info>:
     case Ctx{_, _, ns}:
       Nm.Trie.get(Fc.Info, k, ns)
 
-def Look.sort(l: Look) -> Sort:
-  match l:
-    case Look.imm{v}:
-      Val.sort(Fl.Val.number(v))
-    case Look.nam{_, e}:
-      Ent.sort(e)
-    case Look.con{_, _}:
-      Sort.any{}
-
-# x is a Bool
-def Val.is_bool(v: Fl.Val) -> Bool:
-  match v:
-    case Fl.Val.ctor{k, Fl.Val.nil{}}:
-      Maybe.is_some(&2, Bool, Pg.Program.unbit(k))
-    case _:
-      False{}
-
-def Look.is_bool(l: Look) -> Bool:
-  match l:
-    case Look.imm{v}:
-      Val.is_bool(v)
-    case Look.nam{_, Ent{_, Node.pick{_, _, _, Sym.imm{x}, Sym.imm{y}}, _, _}}:
-      Bool.and(Val.is_bool(x), Val.is_bool(y))
-    case _:
-      False{}
-
-def Ctor.sort.succ(so: Sort) -> Sort:
-  match so:
-    case Sort.num{Nt.Num.nat{}}:
-      Sort.num{Nt.Num.nat{}}
-    case _:
-      Sort.any{}
-
-def Ctor.sort.u32(so: Sort) -> Sort:
-  match so:
-    case Sort.num{Nt.Num.word{32n}}:
-      Sort.num{Nt.Num.u32{}}
-    case _:
-      Sort.any{}
-
-def Ctor.sort.word(bit: Bool, so: Sort) -> Sort:
-  match bit so:
-    case True{} Sort.num{Nt.Num.word{+n}}:
-      Sort.when(Nat.is_lt(n, 32n), Sort.num{Nt.Num.word{1n+n}})
-    case _ _:
-      Sort.any{}
-
-# whether the constructor of the label s is a number for sure
-def Ctor.sort(s: Nt.Special, as: List<&2, Sym>, +t: Tab) -> Sort:
-  match s as:
-    case Nt.Special.succ{} Con{p, Nil{}}:
-      Ctor.sort.succ(Look.sort(Tab.look(t, p)))
-    case Nt.Special.wcon{} Con{b, Con{w, Nil{}}}:
-      Ctor.sort.word(Look.is_bool(Tab.look(t, b)), Look.sort(Tab.look(t, w)))
-    case Nt.Special.u32{} Con{w, Nil{}}:
-      Ctor.sort.u32(Look.sort(Tab.look(t, w)))
-    case _ _:
-      Sort.any{}
-
 # l is a number, and so is stored as one
 def Look.is_num(l: Look) -> Bool:
   match l:
@@ -2375,6 +2409,8 @@ def St.pop(s: St, x: Sym) -> St:
 def Look.is_list(l: Look) -> Bool:
   match l:
     case Look.con{_, _}:
+      True{}
+    case Look.imm{Fl.Val.nil{}}:
       True{}
     case _:
       False{}
@@ -3240,13 +3276,13 @@ def St.case.num(u: Nt.Num, +s: St, +i: Nat, +e: Ent, +t: Tab, +m: Cd.Code) -> Ac
     case Nt.Num.word{1n+n}:
       Act.step{St.names(s, Tab.bits(t, i, e, n))}
 
-# e, whose value is that of the symbol l
+# e, whose value is Data, and that of the symbol l
 def Ent.as(e: Ent, l: Look) -> Ent:
   match l:
     case Look.imm{v}:
       Ent.known(e, v)
-    case Look.nam{_, Ent{_, nd, so, _}}:
-      Ent{None{}, nd, so, None{}}
+    case Look.nam{_, Ent{at, nd, _, _}}:
+      Ent{at, nd, Sort.data{}, None{}}
     case _:
       e
 
@@ -3350,12 +3386,10 @@ def St.split.label(l: Maybe<&2, List<&2, Word(8n)>>, s: St, +d: Bool, c: Cd.Code
     case None{}:
       Act.fail{}
 
-# whether c first looks for a label at the level l
+# whether c looks for a label at the level l, once it has made its two environments
 def Code.is_mat(c: Cd.Code, +l: Nat) -> Bool:
   match c:
-    case Cd.Code.con{_, _, c2}:
-      Code.is_mat(c2, l)
-    case Cd.Code.mat{Cd.Atom.loc{i}, _, _, _}:
+    case Cd.Code.con{_, _, Cd.Code.con{_, _, Cd.Code.mat{Cd.Atom.loc{i}, _, _, _}}}:
       Nat.is_eq(i, l)
     case _:
       False{}
@@ -4209,26 +4243,30 @@ def First.if(ok: Bool, i: Nat, rest: List<&2, Sym>) -> List<&2, Sym>:
     case False{}:
       rest
 
-def First.con(at: Maybe<&2, Fl.Atom>, i: Nat, n: Nat, rest: List<&2, Sym>) -> List<&2, Sym>:
+def First.con(at: Maybe<&2, Fl.Atom>, i: Nat, lo: Nat, hi: Nat, rest: List<&2, Sym>) -> List<&2, Sym>:
   match at:
-    case Some{Fl.Atom.loc{j}}:
-      First.if(Nat.is_lt(j, n), i, rest)
+    case Some{Fl.Atom.loc{+j}}:
+      First.if(Bool.and(Nat.is_le(lo, j), Nat.is_lt(j, hi)), i, rest)
     case _:
       rest
 
-# the names of the entries es that are one of the first n values; m: how many
-# entries there are
-def Ents.first(es: List<&2, Ent>, m: Nat, +n: Nat) -> List<&2, Sym>:
+# the names of the entries es that are one of the values from lo to hi, without hi; m:
+# how many entries there are
+def Ents.first(es: List<&2, Ent>, m: Nat, +lo: Nat, +hi: Nat) -> List<&2, Sym>:
   match es m:
     case Con{Ent{at, _, _, _}, rest} 1n+(+i):
-      First.con(at, i, n, Ents.first(rest, i, n))
+      First.con(at, i, lo, hi, Ents.first(rest, i, lo, hi))
     case _ _:
       Nil{}
 
-def Tab.first(t: Tab, n: Nat) -> List<&2, Sym>:
-  match t:
-    case Tab{es, m, _}:
-      Ents.first(es, m, n)
+# the names of the first n values that a block of the way w captured. A frame's block
+# ignores the value that it waited for
+def Tab.first(t: Tab, w: Fl.Way, n: Nat) -> List<&2, Sym>:
+  match t w:
+    case Tab{es, m, _} Fl.Way.frame{}:
+      Ents.first(es, m, 1n, 1n+n)
+    case Tab{es, m, _} _:
+      Ents.first(es, m, 0n, n)
 
 # the state that starts the code c with the environment e, for the frames fs. ev:
 # the values that K holds for it; sl and pl as in Mode.new
@@ -4245,14 +4283,6 @@ def Pap.start(c: Maybe<&2, Cd.Code>, p: Sym, t: Tab, sl: Bool, pl: Bool) -> Mayb
     case None{}:
       None{}
 
-# one value more, for a block that gets a value first
-def Way.count(w: Fl.Way, n: Nat) -> Nat:
-  match w:
-    case Fl.Way.frame{}:
-      1n+n
-    case _:
-      n
-
 # the state that a block starts with
 def Body.start(b: Body, w: Fl.Way, +cx: Ctx, +t: Tab, sl: Bool, pl: Bool) -> Maybe<&2, St>:
   match b:
@@ -4263,7 +4293,7 @@ def Body.start(b: Body, w: Fl.Way, +cx: Ctx, +t: Tab, sl: Bool, pl: Bool) -> May
     case Body.frs{fs}:
       Some{St{Run.val{Sym.nam{0n}}, fs, t, Mode.new(sl, pl, None{})}}
     case Body.go{c, e, fs, n}:
-      Some{Go.start(c, e, Tab.first(t, Way.count(w, n)), fs, t, sl, pl)}
+      Some{Go.start(c, e, Tab.first(t, w, n), fs, t, sl, pl)}
 
 def Tpl.start(t: Tpl, cx: Ctx) -> Maybe<&2, St>:
   match t:

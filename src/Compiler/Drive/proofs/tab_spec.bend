@@ -168,11 +168,12 @@ law st.task:
 # Atoms
 # -----
 
-# the values of the symbols ss are at the atoms, or a name must be built first
+# the values xs of the symbols ss are at the atoms, and no one is a list; or a name must
+# be built first
 def Got.is(g: Dr.Got, -x: R.Cx, -env: Fl.Val, -r: D.Rho(), -xs: Cd.Val) -> Data:
   match g:
     case Dr.Got.ok{as}:
-      Sigma<&2, &2, Fl.Val, vs => R.Atoms.are(R.Cx.env(x), env, as, vs, xs)>
+      R.P2(Sigma<&2, &2, Fl.Val, vs => R.Atoms.are(R.Cx.env(x), env, as, vs, xs)>, R.True(Ks.Val.are_terms(xs)))
     case Dr.Got.miss{i}:
       R.Named(r, i)
     case Dr.Got.no{}:
@@ -273,10 +274,10 @@ law pushes.ok:
 # -----
 
 # w words are enough for a block of the template t with the values env: for what it
-# needs, and for what it gets
+# needs, and for what it gets, but for one word of the value that a frame's block ignores
 def Fits(-t: Dr.Tpl, -E: D.Env, -env: Fl.Val, -kf: List<&2, Cd.Frame>, -w: Nat) -> Data:
   R.P2(R.True(Nat.is_le(D.Tpl.words(t, E, env, kf), w)),
-    Sigma<&2, &2, Cd.Val, ys => R.P2(R.Is(D.Val.den(E, env), ys), R.True(Nat.is_le(R.Gives(ys, kf), w)))>)
+    Sigma<&2, &2, Cd.Val, ys => R.P2(R.Is(D.Val.den(E, env), ys), R.True(Nat.is_le(R.Gives(ys, kf), 1n+w)))>)
 
 def First.of(first: Bool, vs: Fl.Val) -> Fl.Val:
   match first:

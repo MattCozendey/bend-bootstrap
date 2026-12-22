@@ -217,6 +217,7 @@ law code.ok:
   for h: R.StOk(Dr.St{Dr.Run.code{c, e}, fs, t, o}, x, env, r, n)
   for hn: Sane(x, n)
   for hm: Sane(x, 1n+n)
+  for hk: Sane(x, 2n+n)
   Code.right(c, e, fs, t, o, cx, x, env)
 
 # Going on in another block
@@ -258,4 +259,5 @@ law act.ok:
   for h: R.StOk(s, x, env, r, n)
   for hn: Sane(x, n)
   for hm: Sane(x, 1n+n)
+  for hk: Sane(x, 2n+n)
   R.Act.is(Dr.St.act(cx, s), x, env)

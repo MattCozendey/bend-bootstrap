@@ -201,8 +201,8 @@ def Node.den(+kd: List<&2, Cd.Def>, +r: Rho(), nd: Dr.Node) -> Maybe<&2, Cd.Val>
   match nd:
     case Dr.Node.tup{q, a, b}:
       Pair.den(q, Sym.den(kd, r, a), Sym.den(kd, r, b))
-    case Dr.Node.row{as}:
-      Row.den(Syms.den(kd, r, as))
+    case Dr.Node.row{Con{a, as}}:
+      Row.den(Syms.den(kd, r, Con{a, as}))
     case Dr.Node.ctor{k, as}:
       Ctor.den(k, Syms.den(kd, r, as))
     case Dr.Node.fun{d, f, vs}:
@@ -298,12 +298,25 @@ def Ents.hole(es: List<&2, Dr.Ent>) -> Bool:
     case _:
       False{}
 
+# es has m names for n values, each value once and in their order; a name that is no
+# value of the block is not built, and its sort is the one that its node has
+def Ents.are_right(es: List<&2, Dr.Ent>, m: Nat, +n: Nat) -> Bool:
+  match es m:
+    case Nil{} 0n:
+      Nat.is_eq(n, 0n)
+    case Con{Dr.Ent{Some{Fl.Atom.loc{+j}}, Dr.Node.any{}, _, _}, rest} 1n+p:
+      Bool.and(Nat.is_eq(n, 1n+j), Ents.are_right(rest, p, j))
+    case Con{Dr.Ent{None{}, nd, +so, _}, +rest} 1n+(+p):
+      Bool.and(Dr.Sort.is_eq(so, Dr.Node.sort(nd, so, Dr.Tab{rest, p, n})), Ents.are_right(rest, p, n))
+    case _ _:
+      False{}
+
 # the table t is right for a block that gets the values env; hole: the block does
 # not know the first one
 def Tab.fits(hole: Bool, t: Dr.Tab, +env: Fl.Val) -> Bool:
   match t:
-    case Dr.Tab{+es, m, n}:
-      Bool.and(Bool.or(Bool.not(hole), Ents.hole(es)), Bool.and(Nat.is_eq(m, List.length(&2, Dr.Ent, es)), Bool.and(Nat.is_eq(n, Fl.Val.length(env)), Ents.fit(es, env))))
+    case Dr.Tab{+es, m, +n}:
+      Bool.and(Bool.or(Bool.not(hole), Ents.hole(es)), Bool.and(Ents.are_right(es, m, n), Bool.and(Nat.is_eq(n, Fl.Val.length(env)), Ents.fit(es, env))))
 
 def Tab.eval(kd: List<&2, Cd.Def>, t: Dr.Tab, gs: Rho()) -> Rho():
   match t:
@@ -716,7 +729,7 @@ def Body.words(b: Dr.Body, w: Fl.Way, t: Dr.Tab, +kd: List<&2, Cd.Def>, +p: Rho(
     case Dr.Body.frs{fs}:
       Nat.add(Maybe.words(Rho.at(p, 0n), False{}), Frames.words(Frs.den(kd, p, fs, kf)))
     case Dr.Body.go{_, _, fs, n}:
-      Nat.add(Maybe.words(Syms.den(kd, p, Dr.Tab.first(t, Dr.Way.count(w, n))), True{}), Frames.words(Frs.den(kd, p, fs, kf)))
+      Nat.add(Maybe.words(Syms.den(kd, p, Dr.Tab.first(t, w, n)), True{}), Frames.words(Frs.den(kd, p, fs, kf)))
 
 def Tpl.words.of(ys: Maybe<&2, Cd.Val>, w: Fl.Way, b: Dr.Body, +t: Dr.Tab, +kd: List<&2, Cd.Def>, kf: List<&2, Cd.Frame>) -> Nat:
   match ys:
