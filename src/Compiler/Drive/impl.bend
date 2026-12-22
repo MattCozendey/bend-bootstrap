@@ -4225,14 +4225,20 @@ def Driven.block(r: Driven, b: Fl.Code -> Fl.Block, bs: List<&2, Fl.Block>, next
     case Driven{None{}, w, h}:
       Blocks{None{}, w, h}
 
-# at most how many acts there are on a path: World counts all of them
-def Drive.depth() -> Nat:
-  U32.to_nat(4294967295)
+# at most how many steps there are on a path that may do z acts: after an act there
+# can be a look into the memos (World.recall)
+def Drive.depth(+z: Nat) -> Nat:
+  Nat.add(2n, Nat.add(z, z))
 
-def Tpl.drive.of(s: Maybe<&2, St>, +cx: Ctx, t: Tpl, w: World, h: Chooser) -> Driven:
+def World.left(w: World) -> Nat:
+  match w:
+    case World{_, _, _, z, _}:
+      z
+
+def Tpl.drive.of(s: Maybe<&2, St>, +cx: Ctx, t: Tpl, +w: World, h: Chooser) -> Driven:
   match s:
     case Some{s0}:
-      Drive.run(Drive.depth(), cx, t, World.next(cx, s0, World.plain(w, None{})), h)
+      Drive.run(Drive.depth(World.left(w)), cx, t, World.next(cx, s0, World.plain(w, None{})), h)
     case None{}:
       Driven{None{}, w, h}
 
@@ -4391,8 +4397,8 @@ def Def.code(d: Cd.Def) -> Cd.Code:
 
 # the blocks for the calls of the def d, of which i is known. z: how many acts
 # they may take
-def Def.calls(d: Cd.Def, +i: Fc.Info, +cx: Ctx, or: Oracle, z: Nat) -> Blocks:
-  Rounds.run(Drive.depth(), cx, 1n, Worker.run(i, Def.entry(Info.ds(i), Def.code(d)), cx, Def.world(1n, z), Chooser{or, Nil{}}))
+def Def.calls(d: Cd.Def, +i: Fc.Info, +cx: Ctx, or: Oracle, +z: Nat) -> Blocks:
+  Rounds.run(Drive.depth(z), cx, 1n, Worker.run(i, Def.entry(Info.ds(i), Def.code(d)), cx, Def.world(1n, z), Chooser{or, Nil{}}))
 
 # The value of a def
 # ------------------
@@ -4416,10 +4422,10 @@ def Vals.run(ds: List<&2, Bool>, +i: Nat, +k: List<&2, Word(8n)>, +all: List<&2,
       Blocks{None{}, w, h}
 
 # the blocks for the value of the def d, a function, of which i is known
-def Def.values(d: Cd.Def, i: Fc.Info, +cx: Ctx, or: Oracle, z: Nat) -> Blocks:
+def Def.values(d: Cd.Def, i: Fc.Info, +cx: Ctx, or: Oracle, +z: Nat) -> Blocks:
   +ds = Info.ds(i)
   +n = List.length(&2, Bool, ds)
-  Rounds.run(Drive.depth(), cx, n, Vals.run(ds, 0n, Cd.Def.name(d), ds, cx, Nil{}, Def.world(n, z), Chooser{or, Nil{}}))
+  Rounds.run(Drive.depth(z), cx, n, Vals.run(ds, 0n, Cd.Def.name(d), ds, cx, Nil{}, Def.world(n, z), Chooser{or, Nil{}}))
 
 # Results
 # -------

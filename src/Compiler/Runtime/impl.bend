@@ -24,42 +24,95 @@ import ../Select/impl.bend as Sl
 # slides them down. A function that needs more room than the nursery has gets
 # it at the end of the old space, which the room is a part of from then on.
 #
-# Past the room there are always Room.spare() words, for the pairs that
+# Past the room there are always Layout.spare words, for the pairs that
 # Rt.split makes when Rt.fields looks for the fields of a constructor.
 
 # Places
 # ------
 
-def Nursery.start() -> Nat:
-  U32.to_nat(1024)
+# The numbers of a memory, which the functions below take as a parameter: a proof
+# that has a large number in it counts up to it.
+type Layout is Data:
+  Layout{
+    # the first word of the nursery, and how many words it has
+    start: U32, nursery: U32,
+    # how many words there are past the room for cells
+    spare: U32,
+    # how many words the old space may grow by, past half of what it holds, before
+    # a collection moves it
+    slack: U32,
+    # the pages that the memory starts with, and those that it grows by
+    pages: U32, grow: U32,
+    # the most bytes that the host may give
+    input: U32}
 
-def Nursery.words() -> Nat:
-  U32.to_nat(131072)
+# those of a module
+def Layout.main() -> Layout:
+  Layout{1024, 131072, 64, 262144, 17, 16, 134217727}
 
-def Room.spare() -> Nat:
-  64n
+def Layout.start(y: Layout) -> Nat:
+  match y:
+    case Layout{start, _, _, _, _, _, _}:
+      U32.to_nat(start)
+
+def Layout.nursery(y: Layout) -> Nat:
+  match y:
+    case Layout{_, nursery, _, _, _, _, _}:
+      U32.to_nat(nursery)
+
+def Layout.spare(y: Layout) -> Nat:
+  match y:
+    case Layout{_, _, spare, _, _, _, _}:
+      U32.to_nat(spare)
+
+def Layout.slack(y: Layout) -> Nat:
+  match y:
+    case Layout{_, _, _, slack, _, _, _}:
+      U32.to_nat(slack)
+
+def Layout.pages(y: Layout) -> Nat:
+  match y:
+    case Layout{_, _, _, _, pages, _, _}:
+      U32.to_nat(pages)
+
+def Layout.grow(y: Layout) -> Nat:
+  match y:
+    case Layout{_, _, _, _, _, grow, _}:
+      U32.to_nat(grow)
+
+def Layout.input(y: Layout) -> Nat:
+  match y:
+    case Layout{_, _, _, _, _, _, input}:
+      U32.to_nat(input)
+
+# the first word of the old space
+def Layout.old(+y: Layout) -> Nat:
+  Nat.add(Layout.start(y), Layout.nursery(y))
+
+# the end of the room for cells in the nursery
+def Layout.lim(+y: Layout) -> Nat:
+  Nat.sub(Layout.old(y), Layout.spare(y))
 
 # where Rt.strict puts the fields of a constructor
 def Strict.fields() -> Nat:
   8n
 
-def Old.start() -> Nat:
-  Nat.add(Nursery.start(), Nursery.words())
+# the numbers of a module that the linker needs
+
+def Nursery.start() -> Nat:
+  Layout.start(Layout.main())
 
 def Nursery.lim() -> Nat:
-  Nat.sub(Old.start(), Room.spare())
+  Layout.lim(Layout.main())
 
-# how many words the old space may grow by, past half of what it holds, before
-# a collection moves it
+def Old.start() -> Nat:
+  Layout.old(Layout.main())
+
 def Old.slack() -> Nat:
-  U32.to_nat(262144)
-
-# the pages that the memory grows by, and those that it starts with
-def Grow.pages() -> Nat:
-  16n
+  Layout.slack(Layout.main())
 
 def Start.pages() -> Nat:
-  17n
+  Layout.pages(Layout.main())
 
 # Code
 # ----
@@ -203,10 +256,10 @@ def Rt.start() -> Nat:
 # -------------
 
 # e: make the memory reach the address e
-def Fun.ensure() -> Nt.Fun:
+def Fun.ensure(+y: Layout) -> Nt.Fun:
   Def(Rt.ensure(), 1n, Lt(Reg(Nt.Reg.end()), L(0n),
-    Nt.Ins.grow{N(Grow.pages()), If1(Nt.Test.none{}, L(1n), Ret(Nt.Wd.none{}),
-      Nt.Ins.set{Nt.Reg.end(), Plus(Reg(Nt.Reg.end()), N(Nat.mul(Grow.pages(), Nt.Page.words()))), Go(Rt.ensure(), [L(0n)])})},
+    Nt.Ins.grow{N(Layout.grow(y)), If1(Nt.Test.none{}, L(1n), Ret(Nt.Wd.none{}),
+      Nt.Ins.set{Nt.Reg.end(), Plus(Reg(Nt.Reg.end()), N(Nat.mul(Layout.grow(y), Nt.Page.words()))), Go(Rt.ensure(), [L(0n)])})},
     Ret(Nt.Wd.num{0n})))
 
 # copy the words from i on, at most n of them; then c
@@ -254,40 +307,40 @@ def Fun.slide() -> Nt.Fun:
 
 # n: start a collection; gives the address of n words at the end of the old
 # space
-def Fun.reserve() -> Nt.Fun:
-  Def(Rt.reserve(), 1n, Eq(Reg(Nt.Reg.lim()), A(Nursery.lim()), Go(Rt.reserve.from(), [L(0n)]),
-    Nt.Ins.set{Nt.Reg.top(), Reg(Nt.Reg.hp()), Nt.Ins.set{Nt.Reg.hp(), A(Nursery.start()), Nt.Ins.set{Nt.Reg.lim(), A(Nursery.lim()),
+def Fun.reserve(+y: Layout) -> Nt.Fun:
+  Def(Rt.reserve(), 1n, Eq(Reg(Nt.Reg.lim()), A(Layout.lim(y)), Go(Rt.reserve.from(), [L(0n)]),
+    Nt.Ins.set{Nt.Reg.top(), Reg(Nt.Reg.hp()), Nt.Ins.set{Nt.Reg.hp(), A(Layout.start(y)), Nt.Ins.set{Nt.Reg.lim(), A(Layout.lim(y)),
       Go(Rt.reserve.from(), [L(0n)])}}}))
 
-def Fun.reserve.from() -> Nt.Fun:
+def Fun.reserve.from(+y: Layout) -> Nt.Fun:
   Def(Rt.reserve.from(), 1n, Nt.Ins.let{Reg(Nt.Reg.top()), Nt.Ins.let{Plus(L(1n), L(0n)),
-    Nt.Ins.call{Rt.ensure(), [Plus(L(2n), Span(A(Nursery.start()), Reg(Nt.Reg.hp())))],
+    Nt.Ins.call{Rt.ensure(), [Plus(L(2n), Span(A(Layout.start(y)), Reg(Nt.Reg.hp())))],
       If1(Nt.Test.none{}, L(3n), Ret(Nt.Wd.none{}), Nt.Ins.set{Nt.Reg.top(), L(2n), Nt.Ins.ret{L(1n)}})}}})
 
 # r, n, m: collect, with the n words from r on; then there is room for m words.
 # Gives where the n words are
-def Fun.gather() -> Nt.Fun:
-  Def(Rt.gather(), 3n, Nt.Ins.set{Nt.Reg.from(), A(Nursery.start()), Nt.Ins.set{Nt.Reg.to(), Reg(Nt.Reg.hp()),
-    Nt.Ins.call{Rt.scan(), [L(0n)], Nt.Ins.set{Nt.Reg.hp(), A(Nursery.start()),
+def Fun.gather(+y: Layout) -> Nt.Fun:
+  Def(Rt.gather(), 3n, Nt.Ins.set{Nt.Reg.from(), A(Layout.start(y)), Nt.Ins.set{Nt.Reg.to(), Reg(Nt.Reg.hp()),
+    Nt.Ins.call{Rt.scan(), [L(0n)], Nt.Ins.set{Nt.Reg.hp(), A(Layout.start(y)),
       Lt(Reg(Nt.Reg.top()), Reg(Nt.Reg.full()), Go(Rt.room(), [L(0n), L(2n)]), Go(Rt.major(), [L(0n), L(1n), L(2n)]))}}}})
 
 # r, m: make room for m words; gives r
-def Fun.room() -> Nt.Fun:
-  Def(Rt.room(), 2n, Lt(N(Nat.sub(Nursery.words(), Room.spare())), L(1n),
-    Nt.Ins.call{Rt.ensure(), [Plus(Plus(Reg(Nt.Reg.top()), L(1n)), N(Room.spare()))], If1(Nt.Test.none{}, L(2n), Ret(Nt.Wd.none{}),
+def Fun.room(+y: Layout) -> Nt.Fun:
+  Def(Rt.room(), 2n, Lt(N(Nat.sub(Layout.nursery(y), Layout.spare(y))), L(1n),
+    Nt.Ins.call{Rt.ensure(), [Plus(Plus(Reg(Nt.Reg.top()), L(1n)), N(Layout.spare(y)))], If1(Nt.Test.none{}, L(2n), Ret(Nt.Wd.none{}),
       Nt.Ins.set{Nt.Reg.hp(), Reg(Nt.Reg.top()), Nt.Ins.set{Nt.Reg.lim(), Plus(Reg(Nt.Reg.top()), L(1n)), Nt.Ins.ret{L(0n)}}})},
     Nt.Ins.ret{L(0n)}))
 
 # r, n, m: the same as gather, for the cells of the old space
-def Fun.major() -> Nt.Fun:
+def Fun.major(+y: Layout) -> Nt.Fun:
   Def(Rt.major(), 3n, Nt.Ins.let{Reg(Nt.Reg.top()),
-    Nt.Ins.call{Rt.ensure(), [Plus(Plus(L(3n), L(1n)), Span(A(Old.start()), L(3n)))], If1(Nt.Test.none{}, L(4n), Ret(Nt.Wd.none{}),
+    Nt.Ins.call{Rt.ensure(), [Plus(Plus(L(3n), L(1n)), Span(A(Layout.old(y)), L(3n)))], If1(Nt.Test.none{}, L(4n), Ret(Nt.Wd.none{}),
       Nt.Ins.call{Rt.copy(), [L(0n), L(3n), L(1n)], Nt.Ins.set{Nt.Reg.top(), Plus(L(3n), L(1n)),
-        Nt.Ins.set{Nt.Reg.from(), A(Old.start()), Nt.Ins.set{Nt.Reg.to(), L(3n),
-          Nt.Ins.call{Rt.scan(), [L(3n)], Nt.Ins.call{Rt.slide(), [L(3n), A(Old.start())],
-            Nt.Ins.let{Span(L(3n), Reg(Nt.Reg.top())), Nt.Ins.set{Nt.Reg.top(), Plus(A(Old.start()), L(8n)),
-              Nt.Ins.set{Nt.Reg.full(), Plus(Plus(Plus(A(Old.start()), L(8n)), Op1(Nt.Op.half{}, L(8n))), N(Old.slack())),
-                Go(Rt.room(), [A(Old.start()), L(2n)])}}}}}}}}})}})
+        Nt.Ins.set{Nt.Reg.from(), A(Layout.old(y)), Nt.Ins.set{Nt.Reg.to(), L(3n),
+          Nt.Ins.call{Rt.scan(), [L(3n)], Nt.Ins.call{Rt.slide(), [L(3n), A(Layout.old(y))],
+            Nt.Ins.let{Span(L(3n), Reg(Nt.Reg.top())), Nt.Ins.set{Nt.Reg.top(), Plus(A(Layout.old(y)), L(8n)),
+              Nt.Ins.set{Nt.Reg.full(), Plus(Plus(Plus(A(Layout.old(y)), L(8n)), Op1(Nt.Op.half{}, L(8n))), N(Layout.slack(y))),
+                Go(Rt.room(), [A(Layout.old(y)), L(2n)])}}}}}}}}})}})
 
 # store the locals from i on, n of them, in the words of the cell a
 def Ins.save(n: Nat, +a: Nt.Exp, +i: Nat, c: Nt.Ins) -> Nt.Ins:
@@ -493,14 +546,10 @@ def Fun.stuck() -> Nt.Fun:
 def Bottom.frame() -> Nat:
   2n
 
-# the most bytes that the host may give
-def Input.limit() -> Nat:
-  U32.to_nat(134217727)
-
 # n: the address of room for n bytes, and past it for the list of them; none
 # when there is no more memory
-def Fun.alloc() -> Nt.Fun:
-  Def(Rt.alloc(), 1n, Lt(N(Input.limit()), L(0n), Ret(Nt.Wd.none{}), Nt.Ins.let{Op1(Nt.Op.words{}, L(0n)),
+def Fun.alloc(+y: Layout) -> Nt.Fun:
+  Def(Rt.alloc(), 1n, Lt(N(Layout.input(y)), L(0n), Ret(Nt.Wd.none{}), Nt.Ins.let{Op1(Nt.Op.words{}, L(0n)),
     Nt.Ins.call{Rt.reserve(), [N(1n)], If1(Nt.Test.none{}, L(2n), Ret(Nt.Wd.none{}), Nt.Ins.store{L(2n), 0n, Reg(Nt.Reg.next()),
       Nt.Ins.call{Rt.gather(), [L(2n), N(1n), Nt.Exp.op{Nt.Op.add{}, Nt.Exp.op{Nt.Op.add{}, L(0n), L(0n)}, L(1n)}],
         If1(Nt.Test.none{}, L(3n), Ret(Nt.Wd.none{}), Nt.Ins.set{Nt.Reg.next(), Nt.Exp.load{L(3n), 0n},
@@ -533,16 +582,16 @@ def If.ctor(k: List<&2, Word(8n)>, n: Nat, e: Nt.Exp, h: Nt.Ins, m: Nt.Ins) -> N
   If1(Nt.Test.exact{k, n}, e, h, m)
 
 # where the bytes of the program go: past the cells that Rt.strict makes
-def Exp.free() -> Nt.Exp:
-  Nt.Exp.if{Nt.Test.eq{}, Reg(Nt.Reg.lim()), A(Nursery.lim()), Reg(Nt.Reg.top()), Plus(Reg(Nt.Reg.hp()), N(Room.spare()))}
+def Exp.free(+y: Layout) -> Nt.Exp:
+  Nt.Exp.if{Nt.Test.eq{}, Reg(Nt.Reg.lim()), A(Layout.lim(y)), Reg(Nt.Reg.top()), Plus(Reg(Nt.Reg.hp()), N(Layout.spare(y)))}
 
 # v, the bottom frame: end the turn with the value v
-def Fun.done() -> Nt.Fun:
+def Fun.done(+y: Layout) -> Nt.Fun:
   +ask = Sn.Session.name.do()
   Def(Sl.Rt.done(), 2n, Ctor(L(0n), If.ctor(ask, 2n, L(2n),
     Nt.Ins.let{Nt.Exp.field{ask, L(2n), 0n}, Nt.Ins.let{Nt.Exp.field{ask, L(2n), 1n}, Nt.Ins.set{Nt.Reg.next(), L(4n),
-      Go(Rt.output(), [L(3n), Exp.free(), N(0n), W(Nt.Status.more())])}}},
-    Go(Rt.output(), [L(0n), Exp.free(), N(0n), W(Nt.Status.ok())]))))
+      Go(Rt.output(), [L(3n), Exp.free(y), N(0n), W(Nt.Status.more())])}}},
+    Go(Rt.output(), [L(0n), Exp.free(y), N(0n), W(Nt.Status.ok())]))))
 
 # put the byte at the local 7, then go on with the list at the local 6
 def Output.put() -> Nt.Ins:
@@ -588,13 +637,16 @@ def Fun.bit() -> Nt.Fun:
 # All of them
 # -----------
 
-def Runtime.funs() -> List<&2, Nt.Fun>:
+def Runtime.funs.of(+y: Layout) -> List<&2, Nt.Fun>:
   List.append(&2, Nt.Fun, [
-    Fun.done(), Norm.of(Sl.Rt.norm(), 0n, L(2n), Sl.Norm.room(), Nt.Wd.none{}), Fun.split(), Fun.min(), Fun.eval(), Fun.apply(False{}), Fun.apply(True{}), Fun.stuck(),
-    Fun.ensure(), Fun.copy(), Fun.move(), Fun.scan(), Fun.slide(), Fun.reserve(), Fun.reserve.from(), Fun.gather(),
-    Fun.room(), Fun.major(), Fun.box(Nt.Special.succ{}, Nt.Name.succ(), 1n), Fun.fields(), Fun.chain(), Fun.call(False{}), Fun.call(True{}), Fun.alloc(),
+    Fun.done(y), Norm.of(Sl.Rt.norm(), 0n, L(2n), Sl.Norm.room(), Nt.Wd.none{}), Fun.split(), Fun.min(), Fun.eval(), Fun.apply(False{}), Fun.apply(True{}), Fun.stuck(),
+    Fun.ensure(y), Fun.copy(), Fun.move(), Fun.scan(), Fun.slide(), Fun.reserve(y), Fun.reserve.from(y), Fun.gather(y),
+    Fun.room(y), Fun.major(y), Fun.box(Nt.Special.succ{}, Nt.Name.succ(), 1n), Fun.fields(), Fun.chain(), Fun.call(False{}), Fun.call(True{}), Fun.alloc(y),
     Fun.run(), Fun.input(), Fun.turn(), Fun.output(), Fun.byte(), Fun.bits(), Fun.bit(),
     Norm.of(Rt.strict(), 1n, A(Strict.fields()), 0n, Nt.Wd.odd{Pg.Program.name.unit()})],
     List.append(&2, Nt.Fun, Sl.Blocks.funs(Fl.Rt.blocks()),
       Con{Fun.box(Nt.Special.wcon{}, Pg.Program.name.wcon(), 2n), Con{Fun.box(Nt.Special.u32{}, Nt.Name.u32(), 1n),
         List.append(&2, Nt.Fun, Funs.collect(25n, 0n), List.append(&2, Nt.Fun, Sl.Blocks.funs(Fl.Rt.lists()), [Fun.head(), Fun.tail(), Fun.cons()]))}}))
+
+def Runtime.funs() -> List<&2, Nt.Fun>:
+  Runtime.funs.of(Layout.main())

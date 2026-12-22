@@ -223,7 +223,7 @@ def Call.words(d: Bool, f: Nt.Exp, x: Nt.Exp, k: Nt.Exp) -> List<&2, Nt.Exp>:
     case False{}:
       [f, x, k]
     case True{}:
-      [f, x, k, Exp.any()]
+      [f, x, k, Nt.Exp.imm{Nt.Wd.nil{}}]
 
 # call the function f, whose argument is dead (d) or not
 def Ins.app(d: Bool, f: Nt.Exp, x: Nt.Exp, k: Nt.Exp) -> Nt.Ins:
