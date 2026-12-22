@@ -1,0 +1,35 @@
+THE ENGINE: ITS SEARCH AND ITS TEST (LAW 1, PART E)
+===================================================
+Three laws of laws.bend are proven here: one_program (prog_one.bend), the_search_only_asks (prog_search.bend) and
+a_tested_program (prog_test.bend). The other two of part E are the_fresh_program (turn_plain.bend) and the_walked_program
+(prog_laws.bend).
+
+FILES
+  prog_one.bend      Facts on programs, and one_program: by induction on the rank, a home of one program is in each other
+                     one (into); two lists in their order with the same homes are one list (Link/proofs/num_sorted.bend).
+  prog_search.bend   Asked: the engine after some questions. A walk only asks (go.asked), and what the search does with the
+                     homes in doubt does not touch the engine (lose).
+  prog_names.bend    An object of the compiler finds each home that it lists (names.found). prog_tabs.bend has the same
+                     fact in another form (out.full, obj.names), for the walk; one of the two can go.
+  prog_looked.bend   The table after renew, lists with each home once, and what a test says of one home of its list.
+  prog_held.bend     Cx: all that the law is about, as one value. For each home of the new table: its object is the one of the
+                     engine now (object) and of a compile (compiled), it is there for the start or for a home that names it
+                     (held), and each home that it names is there or has no def (there).
+  prog_test.bend     The edits of a compile make the new table out of the last program (edited, fair, reg); then the law.
+
+WHY THE TEST IS ENOUGH
+  The engine tests only the homes that it looked at (Us): the ones that the search proposes, and those of each def with a
+  mark. A home i that was not looked at has no mark, so its object is the same, and it was right before (Kept):
+   - it was there for a home h. If h was looked at, the test asks all homes that the old object of h names, so i too; if not,
+     h is as it was;
+   - a home j that i names was there, or had no def. If j is gone, it was looked at, and the test asks the users of j whether one
+     of them names it. The def of i is one of them (law the_users), and one finds j in the object of i (prog_names.bend).
+
+WHAT THE STATEMENT NEEDS
+  Op.last can put any last program into the engine. So Kept says that the marks are a set that Picked.adds made (St.Good), and
+  Table asks with get. Without these two the law is false: scratchpad/select/cx/cx.bend has both cases, evaluated by the checker
+  ("scratchpad" is /tmp/claude-0/s/983920848563/scratchpad).
+
+A LARGE NUMBER IN THE CODE
+  Bend compares two terms once with no def unfolded, then with all defs unfolded, and there it counts a Nat to the end. So the
+  rounds of the walk in the search go down as a U32 (Engine.reach, Reach.next, Loss.reach): a literal U32 is compared at once.

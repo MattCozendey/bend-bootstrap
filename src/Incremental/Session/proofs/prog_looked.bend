@@ -11,7 +11,6 @@ import ../../../Book/impl.bend as Bk
 import ../../../Compiler/Names/impl.bend as Nm
 import ../../../Compiler/Names/proof.bend as Np
 import ../../../Compiler/Native/impl.bend as Nt
-import ../../../Compiler/Object/impl.bend as Ob
 import ../../../Compiler/Link/impl.bend as Lk
 import ../../../Compiler/Link/proofs/num_order.bend as O
 import ../../../Compiler/Link/proofs/num_edit.bend as E
@@ -128,13 +127,6 @@ def once.in(hs: Homes(), +t: Marks(), +i: Nt.Home, +d: T(E.Def.is(i)), e: T(En.H
       K.ff(T(Bool.or(marked(i, t), False{})), e)
     case Con{+h, +rest}:
       once.in.if(marked(h, t), h, i, t, rest, d, {==}, e, +u => x => once.in(rest, u, i, d, x))
-
-def not.or(a: Bool, -b: Bool, h: F(Bool.or(a, b))) -> F(a):
-  match a:
-    case True{}:
-      h
-    case False{}:
-      {==}
 
 def not.or.r(a: Bool, -b: Bool, h: F(Bool.or(a, b))) -> F(b):
   match a:

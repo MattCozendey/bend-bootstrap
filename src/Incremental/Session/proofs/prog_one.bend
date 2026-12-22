@@ -7,7 +7,6 @@
 # programs that this rests on are for the proof of a_tested_program as well (prog_test.bend).
 
 import Base
-import ../../../Shared/shared.bend as Sd
 import ../../../Book/impl.bend as Bk
 import ../../../Compiler/Names/impl.bend as Nm
 import ../../../Compiler/Names/proof.bend as Np

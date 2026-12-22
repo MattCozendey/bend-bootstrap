@@ -6,7 +6,6 @@
 # of each home of the program: this is the law a_tested_program.
 
 import Base
-import ../../../Book/impl.bend as Bk
 import ../../../Compiler/Names/impl.bend as Nm
 import ../../../Compiler/Native/impl.bend as Nt
 import ../../../Compiler/Object/impl.bend as Ob

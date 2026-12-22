@@ -7,7 +7,6 @@
 # that names it (held), and each home that it names is there or has no def (there).
 
 import Base
-import ../../../Shared/shared.bend as Sd
 import ../../../Book/impl.bend as Bk
 import ../../../Compiler/Names/impl.bend as Nm
 import ../../../Compiler/Native/impl.bend as Nt
