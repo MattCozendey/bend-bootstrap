@@ -12,6 +12,7 @@ import ../../shared/wasm/kit.bend as K
 import ../../shared/wasm/num.bend as N
 import ../../shared/wasm/numop.bend as Q
 import ../../shared/wasm/half.bend as H32
+import ../../shared/wasm/access.bend as A
 import ../../Names/impl.bend as Nm
 import ../../Naive/impl.bend as Nv
 import ../../Naive/proofs/lin.bend as Li
@@ -29,6 +30,7 @@ import ../../Link/proofs/num_tree.bend as R
 import ../../Link/proofs/num_state.bend as St
 import ../../Link/proofs/num_hash.bend as Hs
 import ../../Link/proofs/num_long.bend as Lo
+import ../../Link/proofs/num_form.bend as Fo
 import ../../Link/proofs/num_made.bend as Mk
 import ../../Link/proofs/num_new.bend as Nw
 import ../../Link/proofs/num_known.bend as Kn
@@ -105,7 +107,7 @@ def linked.count(+rt: Ob.Obj, +ps: List<&2, Nb.Part>) -> {Lk.Linked.count(Nb.Par
 # the program of rt and ps fits (plain_fits.bend)
 def program(+rt: Ob.Obj, +ps: List<&2, Nb.Part>, +s: Nat, +q: Nat, +w: Nat, +new: {Nb.Parts.are_new(ps, [Nb.Part{Nt.Home.rt{}, rt}]) == True{} : Bool},
   +f1: Le(Sz.Load(ps), Nat.mul(64n, s)), +f2: Le(Nat.mul(2n, Sz.Count(ps)), s), +f3: Le(Nat.mul(4n, Lb.Labs(ps)), s), +f4: Le(Na.Names(ps), Nat.mul(2n, s)), +f5: It.Lows(ps), +f6: Na.Defs(ps), +fk: Le(Sz.Large(Sz.Load(ps)), Nat.add(q, q)),
-  +r1: Le(Lk.Obj.count(rt), 255n), +r2: Le(Sc.Trie.count(Ob.Place, Lk.Obj.labels(rt)), 127n), +r3: Pt.Lows(rt), +fr: Le(So.Bodies.room(Oj.Obj.bs(rt)), q), +ew: {w == Pt.Heads() : Nat}, +hw: {N.fits(16n, w) == True{} : Bool}, +wq: Le(w, q), +hq: Le(5000n, q), +hy: {N.fits(26n, Nat.add(s, q)) == True{} : Bool}) ->
+  +r1: Le(Lk.Obj.count(rt), 255n), +r2: Le(Sc.Trie.count(Ob.Place, Lk.Obj.labels(rt)), 127n), +r3: Pt.Lows(rt), +fr: Le(So.Bodies.room(Oj.Obj.bs(rt)), q), +ew: {w == Pt.Heads() : Nat}, +hw: {N.fits(16n, w) == True{} : Bool}, +wq: Le(w, q), +hq: Le(5000n, q), +hv: Le(Pf.More(Fo.Few(Sz.Count(ps)), Sz.Count(ps)), Nat.mul(144n, q)), +hy: {N.fits(26n, Nat.add(s, q)) == True{} : Bool}) ->
   {Lk.Linked.fits(Nb.Parts.linked(rt, ps)) == True{} : Bool}:
   +l = Nb.Parts.linked(rt, ps)
   +d = Lk.Pages.depth()
@@ -113,7 +115,7 @@ def program(+rt: Ob.Obj, +ps: List<&2, Nb.Part>, +s: Nat, +q: Nat, +w: Nat, +new
   +ec = linked.count(rt, ps)
   +p = {Nw.paged.few(rt, ps, new, (%Equal.sym(Nat, Lk.Linked.count(Lk.Linked.edited(Lk.Linked.empty(), rt, Nb.Parts.edits(ps))), Sz.Count(ps), edited.count(rt, ps)) : {N.fits(27n, _) == True{} : Bool}; c27)) : St.Paged(d, St.Homes.of(ps), l)}
   +tl = Ml.linked.tail(l)
-  Pt.tests(d, l, rt, ps, s, q, w, Hs.deep(), {==}, tl, Kn.runtime.is(rt, ps), ec, Lb.others(rt, ps), new, p, f1, f2, f3, f4, f5, f6, fk, r1, r2, r3, fr, ew, hw, wq, hq, hy,
+  Pt.tests(d, l, rt, ps, s, q, w, Hs.deep(), {==}, tl, Kn.runtime.is(rt, ps), ec, Lb.others(rt, ps), new, p, f1, f2, f3, f4, f5, f6, fk, r1, r2, r3, fr, ew, hw, wq, hq, (%Equal.sym(Nat, Lk.Linked.count(l), Sz.Count(ps), ec) : Le(Pf.More(Fo.Few(_), _), Nat.mul(144n, q)); hv), hy,
     W.facts(d, St.Homes.of(ps), l, G.edits.is(Nb.Parts.edits(ps), Nil{}, Unit{}), Hs.deep(), W.few.at(d, l, {==}, Pf.wide(l, (%Equal.sym(Nat, Lk.Linked.count(l), Sz.Count(ps), ec) : {N.fits(27n, _) == True{} : Bool}; c27))), tl, p))
 
 # The numbers
@@ -133,6 +135,17 @@ def half.two(+e: Nat, +x: Nat, +he: {Nat.is_le(1n+e, 32n) == True{} : Bool}, h: 
 # at most 64 s bytes, in units of 2^14
 def large.le(+e: Nat, +x: Nat, +s: Nat, +q: Nat, +he: {Nat.is_le(1n+e, 32n) == True{} : Bool}, +e18: {18n == 1n+e : Nat}, h: Le(x, Nat.mul(64n, s)), +hy: {N.fits(26n, Nat.add(s, q)) == True{} : Bool}) -> Le(Sz.Large(x), Nat.add(Lk.Pages.half(e), Lk.Pages.half(e))):
   half.two(e, Sz.Large(x), he, (%e18 : {N.fits(_, Sz.Large(x)) == True{} : Bool}; Pf.halved.fits(14n, 18n, x, Pt.fits.up(6n, 26n, x, s, K.le.trans(x, Nat.mul(64n, s), Q.times2(6n, s), h, Pf.sixty.up(s)), N.fits.add(26n, s, q, hy)))))
+
+# n functions, when there are fewer than 2^(4 + e): 9 n is at most 144 * 2^e
+def more.fit(b: Bool, +n: Nat, +e: Nat, +q: Nat, +he: {Nat.is_le(1n+e, 32n) == True{} : Bool}, +e21: {21n == 4n+e : Nat}, +eq: {q == Lk.Pages.half(e) : Nat}, +hn: {N.fits(27n, n) == True{} : Bool}, eb: {Fo.Few(n) == b : Bool}) -> Le(Pf.More(b, n), Nat.mul(144n, q)):
+  match b:
+    case True{}:
+      +w = {K.lt.weak(n, R.Two(4n+e), W.fits.two(4n+e, n, (%e21 : {N.fits(_, n) == True{} : Bool}; Fo.few.bits(n, hn, eb)))) : Le(n, R.Two(4n+e))}
+      +m = {(%Equal.sym(Nat, Nat.mul(16n, R.Two(e)), Q.times2(e, 16n), A.mul.times2(e, 16n)) : Le(n, _); w) : Le(n, Nat.mul(16n, R.Two(e)))}
+      +d = {Equal.trans(Nat, q, Lk.Pages.half(e), R.Two(e), eq, R.half.two(e, he)) : {q == R.Two(e) : Nat}}
+      Li.lin([n, q], [Li.Hy{9n, Li.Ex.v{0n}, Li.Ex.mul{16n, Li.Ex.v{1n}}}], Li.Ex.mul{9n, Li.Ex.v{0n}}, Li.Ex.mul{144n, Li.Ex.v{1n}}, {==}, ((%Equal.sym(Nat, q, R.Two(e), d) : Le(n, Nat.mul(16n, _)); m), {==}))
+    case False{}:
+      K.le.of_zero(Nat.mul(144n, q))
 
 # s nodes, and 2^e. a and u are literals: u is 2^e, and v is 5000. The premise stands here as
 # the law writes it: else a checker counts up to a, to compare the two
@@ -171,7 +184,8 @@ def items.fit(+rt: Ob.Obj, +ds: List<&2, Bk.Def>, +qs: Wa.Qs(), +e: Nat, +q: Nat
   +ps = Wb.Items.parts(qs, Nil{})
   +s = Pg.Form.size.defs(ds)
   +f1 = It.fit.load(ds, ps, f)
-  program(rt, ps, s, q, w, Wm.parts.once(qs, rt, o), f1, It.fit.count(ds, ps, f), It.fit.labs(ds, ps, f), It.fit.names(ds, ps, f), It.fit.lows(ds, ps, f), It.fit.defs(ds, ps, f), (%Equal.sym(Nat, q, Lk.Pages.half(e), eq) : Le(Sz.Large(Sz.Load(ps)), Nat.add(_, _)); large.le(e, Sz.Load(ps), s, q, he, e18, f1, hy)), Pr.small.count(rt, sm), Pr.small.labs(rt, sm), Pr.small.low(rt, sm), fr, ew, hw, wq, hq, hy)
+  program(rt, ps, s, q, w, Wm.parts.once(qs, rt, o), f1, It.fit.count(ds, ps, f), It.fit.labs(ds, ps, f), It.fit.names(ds, ps, f), It.fit.lows(ds, ps, f), It.fit.defs(ds, ps, f), (%Equal.sym(Nat, q, Lk.Pages.half(e), eq) : Le(Sz.Large(Sz.Load(ps)), Nat.add(_, _)); large.le(e, Sz.Load(ps), s, q, he, e18, f1, hy)), Pr.small.count(rt, sm), Pr.small.labs(rt, sm), Pr.small.low(rt, sm), fr, ew, hw, wq, hq,
+    more.fit(Fo.Few(Sz.Count(ps)), Sz.Count(ps), e, q, he, Equal.cong(Nat, Nat, k => 3n+k, 18n, 1n+e, e18), eq, Pt.count.fits(Sz.Count(ps), s, q, It.fit.count(ds, ps, f), hy), {==}), hy)
 
 # what a walk of the book has: its state is the book
 def Same(+ds: List<&2, Bk.Def>, y: Bd.Book) -> Data:

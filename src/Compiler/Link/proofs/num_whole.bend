@@ -179,20 +179,16 @@ def few.at(+deep: Nat, +l: Lk.Linked, e: {21n == deep : Nat}, h: {N.fits(21n, Wi
 def few(+l: Lk.Linked, h: {Lk.Linked.fits(l) == True{} : Bool}) -> Fits(Lk.Pages.depth(), l):
   few.at(Lk.Pages.depth(), l, {==}, Fi.fits.width(l, h))
 
-def places.if(a: Bool, b: Bool, c: Bool, +n: U32) -> {Nat.is_le(1n+Lk.Form.places(Lk.Form.pick(a, b, c, n)), 32n) == True{} : Bool}:
-  match a b c:
-    case True{} _ _:
+def places.if(b: Bool, +n: U32) -> {Nat.is_le(1n+Lk.Form.places(Lk.Form.pick(b, n)), 32n) == True{} : Bool}:
+  match b:
+    case True{}:
       {==}
-    case False{} True{} _:
-      {==}
-    case False{} False{} True{}:
-      {==}
-    case False{} False{} False{}:
+    case False{}:
       {==}
 
 def places(+l: Lk.Linked) -> {Nat.is_le(1n+W(l), 32n) == True{} : Bool}:
   +n = U32.from_nat(Lk.Linked.count(l))
-  places.if(U32.is_lt(n, 217), U32.is_lt(n, 433), U32.is_lt(n, 865), n)
+  places.if(U32.is_zero(U32.shrn(n, 21n)), n)
 
 def pages.len(+l: Lk.Linked) -> {Nat.mul(Wide(l), Lk.Pages.half(W(l))) == Q.times2(W(l), Wide(l)) : Nat}:
   Equal.trans(Nat, Nat.mul(Wide(l), Lk.Pages.half(W(l))), Nat.mul(Wide(l), R.Two(W(l))), Q.times2(W(l), Wide(l)),

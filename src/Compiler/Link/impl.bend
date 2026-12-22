@@ -17,8 +17,8 @@ import ../Module/impl.bend as Md
 # would like to be; the functions of a page take their places in a fixed order, each one
 # the next place that is free. So one function more moves only a few others, all in its
 # page. The functions that other homes can name come first in this order, so the other
-# ones never move them. About one number in six stays free: there is a function that does
-# nothing. A page more takes only the functions that go into it from the other ones.
+# ones never move them. Some numbers stay free: there is a function that does nothing. A
+# page more takes only the functions that go into it from the other ones.
 
 # Functions
 # ---------
@@ -268,24 +268,22 @@ def Sorted.find(~A: Data, ~cmp: A -> A -> Cmp, xs: List<&2, A>, +x: A) -> Maybe<
 type Form is Data:
   Form{w: Nat, b: U32}
 
-# about 27 of 32 numbers are used
-def Form.pages(+n: U32, +w: Nat) -> Form:
-  Form{w, U32.shrn(U32.add(U32.mul(n, 19), U32.sub(U32.shln(16, w), 1)), Nat.add(4n, w))}
+# k numbers for 16 functions
+def Form.pages(+n: U32, +w: Nat, k: U32) -> Form:
+  Form{w, U32.shrn(U32.add(U32.mul(n, k), U32.sub(U32.shln(16, w), 1)), Nat.add(4n, w))}
 
-def Form.pick(tiny: Bool, small: Bool, mid: Bool, n: U32) -> Form:
-  match tiny small mid:
-    case True{} _ _:
-      Form.pages(n, 4n)
-    case False{} True{} _:
-      Form.pages(n, 5n)
-    case False{} False{} True{}:
-      Form.pages(n, 6n)
-    case False{} False{} False{}:
-      Form.pages(n, 7n)
+def Form.pick(few: Bool, n: U32) -> Form:
+  match few:
+    case True{}:
+      Form.pages(n, 5n, 28)
+    case False{}:
+      Form.pages(n, 7n, 19)
 
-# a program of few functions has small pages, so that few numbers stay free
+# An edit lays out again the pages of the functions that it changes, and a page more takes
+# functions from the others. So pages are small, with many numbers free. For 2^21 functions
+# and more these would take too many bytes: such a program has large pages and few free numbers
 def Form.of(+n: U32) -> Form:
-  Form.pick(U32.is_lt(n, 217), U32.is_lt(n, 433), U32.is_lt(n, 865), n)
+  Form.pick(U32.is_zero(U32.shrn(n, 21n)), n)
 
 def Form.places(f: Form) -> Nat:
   match f:

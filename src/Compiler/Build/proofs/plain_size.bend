@@ -19,6 +19,7 @@ import ../../Link/impl.bend as Lk
 import ../../Link/numbers.bend as Nb
 import ../../Link/proofs/object.bend as Oj
 import ../../Link/proofs/num_nat.bend as T
+import ../../Link/proofs/num_form.bend as Fo
 import ../../Link/proofs/num_func.bend as F
 import ../../Link/proofs/num_slots.bend as L
 import ../../Link/proofs/num_parts.bend as P
@@ -77,15 +78,6 @@ def halved.add(k: Nat, +a: Nat, +b: Nat) -> Le(Nat.add(Q.halved(k, a), Q.halved(
       +d = Q.half(b)
       K.le.trans(Nat.add(Q.halved(j, c), Q.halved(j, d)), Q.halved(j, Nat.add(c, d)), Q.halved(j, Q.half(Nat.add(a, b))), halved.add(j, c, d), halved.mono(j, Nat.add(c, d), Q.half(Nat.add(a, b)), half.add(a, b)))
 
-def zero.fits(k: Nat, +n: Nat, e: {Q.halved(k, n) == 0n : Nat}) -> {N.fits(k, n) == True{} : Bool}:
-  match k:
-    case 0n:
-      %Equal.sym(Nat, n, 0n, e) : {N.fits(0n, _) == True{} : Bool}
-      {==}
-    case 1n++j:
-      %Q.halves(n) : {N.fits(1n+j, _) == True{} : Bool}
-      Q.fits.bit(Q.odd(n), Q.half(n), j, zero.fits(j, Q.half(n), e))
-
 # One function
 # ------------
 
@@ -115,7 +107,7 @@ def uleb.two(+m: Nat, h: {N.fits(14n, m) == True{} : Bool}) -> Le(Lk.Uleb.room(U
 def body.if(q: Nat, +m: Nat, e: {Q.halved(14n, m) == q : Nat}) -> Le(Nat.add(Nat.mul(4n, Lk.Sized.room(m)), 19n), Nat.add(Nat.mul(4n, 7n+m), Nat.mul(11n, q))):
   match q:
     case 0n:
-      Li.lin([Lk.Uleb.room(U32.from_nat(m)), m], [Li.Hy{4n, Li.Ex.v{0n}, Li.Ex.k{2n}}], Li.Ex.add{Li.Ex.mul{4n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}, Li.Ex.k{19n}}, Li.Ex.add{Li.Ex.mul{4n, Li.Ex.add{Li.Ex.k{7n}, Li.Ex.v{1n}}}, Li.Ex.mul{11n, Li.Ex.k{0n}}}, {==}, (uleb.two(m, zero.fits(14n, m, e)), {==}))
+      Li.lin([Lk.Uleb.room(U32.from_nat(m)), m], [Li.Hy{4n, Li.Ex.v{0n}, Li.Ex.k{2n}}], Li.Ex.add{Li.Ex.mul{4n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}, Li.Ex.k{19n}}, Li.Ex.add{Li.Ex.mul{4n, Li.Ex.add{Li.Ex.k{7n}, Li.Ex.v{1n}}}, Li.Ex.mul{11n, Li.Ex.k{0n}}}, {==}, (uleb.two(m, Fo.zero.fits(14n, m, e)), {==}))
     case 1n++j:
       Li.lin([Lk.Uleb.room(U32.from_nat(m)), m, j], [Li.Hy{4n, Li.Ex.v{0n}, Li.Ex.k{5n}}], Li.Ex.add{Li.Ex.mul{4n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}, Li.Ex.k{19n}}, Li.Ex.add{Li.Ex.mul{4n, Li.Ex.add{Li.Ex.k{7n}, Li.Ex.v{1n}}}, Li.Ex.mul{11n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{2n}}}}, {==}, (Sm.room.le(5n, U32.from_nat(m)), {==}))
 

@@ -24,6 +24,7 @@ import ../../Link/proofs/num_edit.bend as E
 import ../../Link/proofs/num_state.bend as St
 import ../../Link/proofs/num_hash.bend as Hs
 import ../../Link/proofs/num_first.bend as Fi
+import ../../Link/proofs/num_form.bend as Fo
 import ../../Link/proofs/num_known.bend as Kn
 import ../../Link/proofs/num_slots.bend as L
 import ../../Link/proofs/num_parts.bend as P
@@ -77,12 +78,13 @@ def twice(+k: Nat, +w: Nat, +n: Nat, e: {Nat.add(k, w) == 32n : Nat}, h: {N.fits
 def count.fits(+c: Nat, +s: Nat, +q: Nat, h: Le(Nat.mul(2n, c), s), +hy: {N.fits(26n, Nat.add(s, q)) == True{} : Bool}) -> {N.fits(27n, c) == True{} : Bool}:
   N.fits.more(26n, 1n, c, N.fits.le(26n, c, Nat.add(s, q), Li.lin([c, s, q], [Li.Hy{1n, Li.Ex.mul{2n, Li.Ex.v{0n}}, Li.Ex.v{1n}}], Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}, {==}, (h, {==})), hy))
 
-# z numbers: those of the pages, of the runtime (e) and of the functions without a place (o)
-def size.fits(+z: Nat, +c: Nat, +e: Nat, +o: Nat, +s: Nat, +q: Nat, +hz: Le(Nat.mul(16n, z), Nat.add(Nat.mul(16n, e), Nat.add(Nat.add(Nat.mul(19n, c), 2047n), Nat.mul(16n, o)))), +ho: Le(o, c), +he: Le(e, 270n), +hc: Le(Nat.mul(2n, c), s), +hq: Le(5000n, q),
+# z numbers: those of the pages, of the runtime (e) and of the functions without a place (o).
+# v: what few functions have more (plain_form.bend)
+def size.fits(+z: Nat, +c: Nat, +e: Nat, +o: Nat, +v: Nat, +s: Nat, +q: Nat, +hz: Le(Nat.mul(16n, z), Nat.add(Nat.mul(16n, e), Nat.add(Nat.add(Nat.add(Nat.mul(19n, c), 2047n), v), Nat.mul(16n, o)))), +hv: Le(v, Nat.mul(9n, c)), +ho: Le(o, c), +he: Le(e, 270n), +hc: Le(Nat.mul(2n, c), s), +hq: Le(5000n, q),
   +hy: {N.fits(26n, Nat.add(s, q)) == True{} : Bool}) -> {N.fits(27n, z) == True{} : Bool}:
   +y = Nat.add(s, q)
   fits.up(1n, 26n, z, y, K.le.trans(z, Nat.add(y, y), Nat.double(y), many.if(Nat.is_lt(Nat.add(y, y), z), z, Nat.add(y, y), {==},
-    Li.lin([z, e, c, o, s, q], [Li.Hy{2n, Li.Ex.mul{16n, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.mul{16n, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.add{Li.Ex.mul{19n, Li.Ex.v{2n}}, Li.Ex.k{2047n}}, Li.Ex.mul{16n, Li.Ex.v{3n}}}}}, Li.Hy{32n, Li.Ex.v{1n}, Li.Ex.k{270n}}, Li.Hy{32n, Li.Ex.v{3n}, Li.Ex.v{2n}}, Li.Hy{35n, Li.Ex.mul{2n, Li.Ex.v{2n}}, Li.Ex.v{4n}}, Li.Hy{3n, Li.Ex.k{5000n}, Li.Ex.v{5n}}], Li.Ex.mul{32n, Li.Ex.v{0n}}, Li.Ex.mul{32n, Li.Ex.add{Li.Ex.add{Li.Ex.v{4n}, Li.Ex.v{5n}}, Li.Ex.add{Li.Ex.v{4n}, Li.Ex.v{5n}}}}, {==}, (hz, (he, (ho, (hc, (hq, {==}))))))), Pf.two.up(y)), hy)
+    Li.lin([z, e, c, o, s, q, v], [Li.Hy{2n, Li.Ex.mul{16n, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.mul{16n, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.add{Li.Ex.add{Li.Ex.mul{19n, Li.Ex.v{2n}}, Li.Ex.k{2047n}}, Li.Ex.v{6n}}, Li.Ex.mul{16n, Li.Ex.v{3n}}}}}, Li.Hy{2n, Li.Ex.v{6n}, Li.Ex.mul{9n, Li.Ex.v{2n}}}, Li.Hy{32n, Li.Ex.v{1n}, Li.Ex.k{270n}}, Li.Hy{32n, Li.Ex.v{3n}, Li.Ex.v{2n}}, Li.Hy{44n, Li.Ex.mul{2n, Li.Ex.v{2n}}, Li.Ex.v{4n}}, Li.Hy{3n, Li.Ex.k{5000n}, Li.Ex.v{5n}}], Li.Ex.mul{32n, Li.Ex.v{0n}}, Li.Ex.mul{32n, Li.Ex.add{Li.Ex.add{Li.Ex.v{4n}, Li.Ex.v{5n}}, Li.Ex.add{Li.Ex.v{4n}, Li.Ex.v{5n}}}}, {==}, (hz, (hv, (he, (ho, (hc, (hq, {==})))))))), Pf.two.up(y)), hy)
 
 def labels.fits(+x: Nat, +a: Nat, +b: Nat, +s: Nat, +q: Nat, h: Le(x, Nat.add(a, b)), ha: Le(a, 127n), hb: Le(Nat.mul(4n, b), s), hq: Le(5000n, q), +hy: {N.fits(26n, Nat.add(s, q)) == True{} : Bool}) -> {N.fits(24n, x) == True{} : Bool}:
   +y = Nat.add(s, q)
@@ -93,14 +95,15 @@ def labels.fits(+x: Nat, +a: Nat, +b: Nat, +s: Nat, +q: Nat, h: Le(x, Nat.add(a,
 # -----
 
 # x: the bytes of all numbers; rr: those of the runtime, and xr: of the other functions; ld:
-# the load of the objects (plain_size.bend), and kx: what its large functions add
-def bytes.sum(+x: Nat, +rr: Nat, +xr: Nat, +c: Nat, +n: Nat, +cr: Nat, +z: Nat, +en: Nat, +ov: Nat, +ld: Nat, +kx: Nat, +s: Nat, +q: Nat,
-  +h1: Le(Nat.add(x, Nat.mul(4n, Nat.add(cr, n))), Nat.add(Nat.add(rr, xr), Nat.mul(4n, z))), +h2: Le(Nat.mul(16n, z), Nat.add(Nat.mul(16n, en), Nat.add(Nat.add(Nat.mul(19n, n), 2047n), Nat.mul(16n, ov)))),
+# the load of the objects (plain_size.bend), and kx: what its large functions add. The
+# numbers that few functions have more (v) are paid by q
+def bytes.sum(+x: Nat, +rr: Nat, +xr: Nat, +c: Nat, +n: Nat, +cr: Nat, +z: Nat, +en: Nat, +ov: Nat, +v: Nat, +ld: Nat, +kx: Nat, +s: Nat, +q: Nat,
+  +h1: Le(Nat.add(x, Nat.mul(4n, Nat.add(cr, n))), Nat.add(Nat.add(rr, xr), Nat.mul(4n, z))), +h2: Le(Nat.mul(16n, z), Nat.add(Nat.mul(16n, en), Nat.add(Nat.add(Nat.add(Nat.mul(19n, n), 2047n), v), Nat.mul(16n, ov)))), +hv: Le(v, Nat.mul(144n, q)),
   +h3: Le(en, Nat.add(cr, 15n)), +h4: Le(ov, c), +h5: Le(n, c), +h6: Le(Nat.add(Nat.mul(4n, xr), Nat.mul(19n, c)), Nat.add(Nat.mul(4n, ld), Nat.mul(11n, kx))), +h7: Le(ld, Nat.mul(64n, s)), +h8: Le(kx, Nat.add(q, q)), +h9: Le(rr, q), +hq: Le(5000n, q)) ->
   Le(Nat.add(5n, x), Nat.mul(64n, Nat.add(s, q))):
   +y = Nat.mul(64n, Nat.add(s, q))
   four.if(Nat.is_lt(y, Nat.add(5n, x)), Nat.add(5n, x), y, {==},
-    Li.lin([x, cr, n, rr, xr, z, en, ov, c, ld, kx, s, q], [Li.Hy{4n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.mul{4n, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}}, Li.Ex.add{Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{4n}}, Li.Ex.mul{4n, Li.Ex.v{5n}}}}, Li.Hy{1n, Li.Ex.mul{16n, Li.Ex.v{5n}}, Li.Ex.add{Li.Ex.mul{16n, Li.Ex.v{6n}}, Li.Ex.add{Li.Ex.add{Li.Ex.mul{19n, Li.Ex.v{2n}}, Li.Ex.k{2047n}}, Li.Ex.mul{16n, Li.Ex.v{7n}}}}}, Li.Hy{16n, Li.Ex.v{6n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.k{15n}}}, Li.Hy{16n, Li.Ex.v{7n}, Li.Ex.v{8n}}, Li.Hy{3n, Li.Ex.v{2n}, Li.Ex.v{8n}}, Li.Hy{1n, Li.Ex.add{Li.Ex.mul{4n, Li.Ex.v{4n}}, Li.Ex.mul{19n, Li.Ex.v{8n}}}, Li.Ex.add{Li.Ex.mul{4n, Li.Ex.v{9n}}, Li.Ex.mul{11n, Li.Ex.v{10n}}}}, Li.Hy{4n, Li.Ex.v{9n}, Li.Ex.mul{64n, Li.Ex.v{11n}}}, Li.Hy{11n, Li.Ex.v{10n}, Li.Ex.add{Li.Ex.v{12n}, Li.Ex.v{12n}}}, Li.Hy{4n, Li.Ex.v{3n}, Li.Ex.v{12n}}, Li.Hy{1n, Li.Ex.k{5000n}, Li.Ex.v{12n}}], Li.Ex.mul{4n, Li.Ex.add{Li.Ex.k{5n}, Li.Ex.v{0n}}}, Li.Ex.mul{4n, Li.Ex.mul{64n, Li.Ex.add{Li.Ex.v{11n}, Li.Ex.v{12n}}}}, {==}, (h1, (h2, (h3, (h4, (h5, (h6, (h7, (h8, (h9, (hq, {==}))))))))))))
+    Li.lin([x, cr, n, rr, xr, z, en, ov, c, ld, kx, s, q, v], [Li.Hy{4n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.mul{4n, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}}, Li.Ex.add{Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{4n}}, Li.Ex.mul{4n, Li.Ex.v{5n}}}}, Li.Hy{1n, Li.Ex.mul{16n, Li.Ex.v{5n}}, Li.Ex.add{Li.Ex.mul{16n, Li.Ex.v{6n}}, Li.Ex.add{Li.Ex.add{Li.Ex.add{Li.Ex.mul{19n, Li.Ex.v{2n}}, Li.Ex.k{2047n}}, Li.Ex.v{13n}}, Li.Ex.mul{16n, Li.Ex.v{7n}}}}}, Li.Hy{1n, Li.Ex.v{13n}, Li.Ex.mul{144n, Li.Ex.v{12n}}}, Li.Hy{16n, Li.Ex.v{6n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.k{15n}}}, Li.Hy{16n, Li.Ex.v{7n}, Li.Ex.v{8n}}, Li.Hy{3n, Li.Ex.v{2n}, Li.Ex.v{8n}}, Li.Hy{1n, Li.Ex.add{Li.Ex.mul{4n, Li.Ex.v{4n}}, Li.Ex.mul{19n, Li.Ex.v{8n}}}, Li.Ex.add{Li.Ex.mul{4n, Li.Ex.v{9n}}, Li.Ex.mul{11n, Li.Ex.v{10n}}}}, Li.Hy{4n, Li.Ex.v{9n}, Li.Ex.mul{64n, Li.Ex.v{11n}}}, Li.Hy{11n, Li.Ex.v{10n}, Li.Ex.add{Li.Ex.v{12n}, Li.Ex.v{12n}}}, Li.Hy{4n, Li.Ex.v{3n}, Li.Ex.v{12n}}, Li.Hy{1n, Li.Ex.k{5000n}, Li.Ex.v{12n}}], Li.Ex.mul{4n, Li.Ex.add{Li.Ex.k{5n}, Li.Ex.v{0n}}}, Li.Ex.mul{4n, Li.Ex.mul{64n, Li.Ex.add{Li.Ex.v{11n}, Li.Ex.v{12n}}}}, {==}, (h1, (h2, (hv, (h3, (h4, (h5, (h6, (h7, (h8, (h9, (hq, {==})))))))))))))
 
 # The functions without a place
 # -----------------------------
@@ -268,7 +271,7 @@ def eq.le(+a: Nat, -b: Nat, e: {a == b : Nat}) -> Le(a, b):
   K.le.refl(a)
 
 # the bytes of the code
-def bytes(+deep: Nat, +l: Lk.Linked, +rt: Ob.Obj, +ps: List<&2, Nb.Part>, +s: Nat, +q: Nat, +dp: Hs.Deep(deep), +p: St.Paged(deep, St.Homes.of(ps), l), +run: {Lk.Linked.runtime(l) == rt : Ob.Obj}, +ec: {Lk.Linked.count(l) == Sz.Count(ps) : Nat}, +f1: Le(Sz.Load(ps), Nat.mul(64n, s)), +fk: Le(Sz.Large(Sz.Load(ps)), Nat.add(q, q)), +fr: Le(So.Bodies.room(Oj.Obj.bs(rt)), q), +hn: {Lk.Linked.size(l) == P.Total(W.All(deep, l)) : Nat}, +hk: {Lk.Linked.funcs(l) == P.Fill(W.All(deep, l)) : Nat}, +h27: {N.fits(27n, Lk.Linked.count(l)) == True{} : Bool}, +hq: Le(5000n, q)) ->
+def bytes(+deep: Nat, +l: Lk.Linked, +rt: Ob.Obj, +ps: List<&2, Nb.Part>, +s: Nat, +q: Nat, +dp: Hs.Deep(deep), +p: St.Paged(deep, St.Homes.of(ps), l), +run: {Lk.Linked.runtime(l) == rt : Ob.Obj}, +ec: {Lk.Linked.count(l) == Sz.Count(ps) : Nat}, +f1: Le(Sz.Load(ps), Nat.mul(64n, s)), +fk: Le(Sz.Large(Sz.Load(ps)), Nat.add(q, q)), +fr: Le(So.Bodies.room(Oj.Obj.bs(rt)), q), +hn: {Lk.Linked.size(l) == P.Total(W.All(deep, l)) : Nat}, +hk: {Lk.Linked.funcs(l) == P.Fill(W.All(deep, l)) : Nat}, +h27: {N.fits(27n, Lk.Linked.count(l)) == True{} : Bool}, +hv: Le(Pf.Extra(l), Nat.mul(144n, q)), +hq: Le(5000n, q)) ->
   Le(Nat.add(5n, M.Size(P.Sum(W.All(deep, l)))), Nat.mul(64n, Nat.add(s, q))):
   +cr = Lk.Obj.count(rt)
   +x = M.Size(P.Sum(W.All(deep, l)))
@@ -278,12 +281,12 @@ def bytes(+deep: Nat, +l: Lk.Linked, +rt: Ob.Obj, +ps: List<&2, Nb.Part>, +s: Na
   +c = Sz.Count(ps)
   +ld = Sz.Load(ps)
   +kx = Sz.Large(ld)
-  bytes.sum(x, rr, xr, c, Lk.Linked.count(l), cr, Lk.Linked.size(l), W.End(l), L.Len(W.Over(l)), ld, kx, s, q,
+  bytes.sum(x, rr, xr, c, Lk.Linked.count(l), cr, Lk.Linked.size(l), W.End(l), L.Len(W.Over(l)), Pf.Extra(l), ld, kx, s, q,
     (%run : Le(Nat.add(x, Nat.mul(4n, Nat.add(Lk.Obj.count(_), Lk.Linked.count(l)))), Nat.add(Nat.add(Ps.Ss(~Sz.Room, Lk.Runtime.slots(_)), xr), Nat.mul(4n, Lk.Linked.size(l))));
       (%Equal.sym(Nat, Lk.Linked.size(l), P.Total(W.All(deep, l)), hn) : Le(Nat.add(x, Nat.mul(4n, Nat.add(Lk.Obj.count(Lk.Linked.runtime(l)), Lk.Linked.count(l)))), Nat.add(Nat.add(Ps.Ss(~Sz.Room, Lk.Runtime.slots(Lk.Linked.runtime(l))), xr), Nat.mul(4n, _)));
         (%Equal.sym(Nat, Lk.Linked.funcs(l), P.Fill(W.All(deep, l)), hk) : Le(Nat.add(x, Nat.mul(4n, _)), Nat.add(Nat.add(Ps.Ss(~Sz.Room, Lk.Runtime.slots(Lk.Linked.runtime(l))), xr), Nat.mul(4n, P.Total(W.All(deep, l)))));
           Sz.sum(W.All(deep, l))))),
-    Pf.size(l, h27),
+    Pf.size(l, h27), hv,
     (%run : Le(W.End(l), Nat.add(Lk.Obj.count(_), 15n)); K.le.mono(Lk.Obj.count(Lk.Linked.runtime(l)), Lk.Runtime.free(Lk.Obj.count(Lk.Linked.runtime(l))), 15n, Sf.free.le(Lk.Obj.count(Lk.Linked.runtime(l))))),
     over.few(deep, l, ps, Ps.parts(~One, deep, ps, l, dp, p)),
     eq.le(Lk.Linked.count(l), c, ec),
@@ -313,7 +316,7 @@ def Heads() -> Nat:
 def tests(+deep: Nat, +l: Lk.Linked, +rt: Ob.Obj, +ps: List<&2, Nb.Part>, +s: Nat, +q: Nat, +w: Nat, +dp: Hs.Deep(deep), +ed: {21n == deep : Nat}, +tl: {Lk.Linked.tail(l) == W.Tail(deep, l) : P.Ps()}, +run: {Lk.Linked.runtime(l) == rt : Ob.Obj}, +ec: {Lk.Linked.count(l) == Sz.Count(ps) : Nat},
   +lab: Le(Lb.Len(Lk.Labels.others(Lk.Linked.labels(l))), Nat.add(Sc.Trie.count(Ob.Place, Lk.Obj.labels(rt)), Lb.Labs(ps))), +new: {Nb.Parts.are_new(ps, [Nb.Part{Nt.Home.rt{}, rt}]) == True{} : Bool}, +p: St.Paged(deep, St.Homes.of(ps), l),
   +f1: Le(Sz.Load(ps), Nat.mul(64n, s)), +f2: Le(Nat.mul(2n, Sz.Count(ps)), s), +f3: Le(Nat.mul(4n, Lb.Labs(ps)), s), +f4: Le(Na.Names(ps), Nat.mul(2n, s)), +f5: It.Lows(ps), +f6: Na.Defs(ps), +fk: Le(Sz.Large(Sz.Load(ps)), Nat.add(q, q)),
-  +r1: Le(Lk.Obj.count(rt), 255n), +r2: Le(Sc.Trie.count(Ob.Place, Lk.Obj.labels(rt)), 127n), +r3: Lows(rt), +fr: Le(So.Bodies.room(Oj.Obj.bs(rt)), q), +ew: {w == Heads() : Nat}, +hw: {N.fits(16n, w) == True{} : Bool}, +wq: Le(w, q), +hq: Le(5000n, q), +hy: {N.fits(26n, Nat.add(s, q)) == True{} : Bool},
+  +r1: Le(Lk.Obj.count(rt), 255n), +r2: Le(Sc.Trie.count(Ob.Place, Lk.Obj.labels(rt)), 127n), +r3: Lows(rt), +fr: Le(So.Bodies.room(Oj.Obj.bs(rt)), q), +ew: {w == Heads() : Nat}, +hw: {N.fits(16n, w) == True{} : Bool}, +wq: Le(w, q), +hq: Le(5000n, q), +hv: Le(Pf.Extra(l), Nat.mul(144n, q)), +hy: {N.fits(26n, Nat.add(s, q)) == True{} : Bool},
   fa: W.Facts(deep, St.Homes.of(ps), l)) -> {Lk.Linked.fits(l) == True{} : Bool}:
   (_, fa1) = fa
   (_, fa2) = fa1
@@ -329,7 +332,8 @@ def tests(+deep: Nat, +l: Lk.Linked, +rt: Ob.Obj, +ps: List<&2, Nb.Part>, +s: Na
   +ov = {over.few(deep, l, ps, Ps.parts(~One, deep, ps, l, dp, p)) : Le(L.Len(W.Over(l)), c)}
   +en = {(%Equal.sym(Ob.Obj, Lk.Linked.runtime(l), rt, run) : Le(Lk.Runtime.end(_), 270n); Li.lin([Lk.Obj.count(rt), Lk.Runtime.free(Lk.Obj.count(rt))], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.k{255n}}, Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.k{15n}}], Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Ex.k{270n}, {==}, (r1, (Sf.free.le(Lk.Obj.count(rt)), {==})))) : Le(W.End(l), 270n)}
   five(l, h27,
-    size.fits(Lk.Linked.size(l), c, W.End(l), L.Len(W.Over(l)), s, q, (%ec : Le(Nat.mul(16n, Lk.Linked.size(l)), Nat.add(Nat.mul(16n, W.End(l)), Nat.add(Nat.add(Nat.mul(19n, _), 2047n), Nat.mul(16n, L.Len(W.Over(l)))))); Pf.size(l, h27)), ov, en, f2, hq, hy),
+    size.fits(Lk.Linked.size(l), c, W.End(l), L.Len(W.Over(l)), Pf.Extra(l), s, q, (%ec : Le(Nat.mul(16n, Lk.Linked.size(l)), Nat.add(Nat.mul(16n, W.End(l)), Nat.add(Nat.add(Nat.add(Nat.mul(19n, _), 2047n), Pf.Extra(l)), Nat.mul(16n, L.Len(W.Over(l)))))); Pf.size(l, h27)),
+      (%ec : Le(Pf.Extra(l), Nat.mul(9n, _)); Pf.more.le(Fo.Few(n), n)), ov, en, f2, hq, hy),
     Pf.wide(l, h27),
     labels.fits(Lb.Len(Lk.Labels.others(Lk.Linked.labels(l))), Sc.Trie.count(Ob.Place, Lk.Obj.labels(rt)), Lb.Labs(ps), s, q, lab, r2, f3, hq, hy),
     total.of(Lk.Linked.total(l),
@@ -338,7 +342,7 @@ def tests(+deep: Nat, +l: Lk.Linked, +rt: Ob.Obj, +ps: List<&2, Nb.Part>, +s: Na
       fits.sixty(Nat.add(5n, M.Size(P.Core(Lk.Total.sum(Lk.Linked.total(l))))), Nat.add(s, q),
         (%Equal.sym(Lk.Sum, P.Core(Lk.Total.sum(Lk.Linked.total(l))), P.Sum(W.All(deep, l)), W.sum(deep, l, K.p2.fst(W.Good(deep, l), K.P2(St.Sound(deep, deep, St.Homes.of(ps), Lk.Linked.width(l), 0n, Lk.Linked.pages(l)), St.Whole(St.Homes.of(ps), deep, Lk.Linked.width(l), Lk.Linked.pages(l))), K.p2.snd({Lk.Linked.count(l) == St.Count(St.Homes.of(ps)) : Nat}, K.P2(W.Good(deep, l), K.P2(St.Sound(deep, deep, St.Homes.of(ps), Lk.Linked.width(l), 0n, Lk.Linked.pages(l)), St.Whole(St.Homes.of(ps), deep, Lk.Linked.width(l), Lk.Linked.pages(l)))), p)))) :
             Le(Nat.add(5n, M.Size(_)), Nat.mul(64n, Nat.add(s, q)));
-          bytes(deep, l, rt, ps, s, q, dp, p, run, ec, f1, fk, fr, hn, hk, h27, hq)), hy),
+          bytes(deep, l, rt, ps, s, q, dp, p, run, ec, f1, fk, fr, hn, hk, h27, hv, hq)), hy),
       names.if(Lk.Sum.is_full(Lk.Linked.defs(l)), deep, l, a, w, s, q, {==}, tl,
         (%Equal.sym(Nat, w, Heads(), ew) : Le(32n+a, _); (%Equal.sym(Ob.Obj, Lk.Linked.runtime(l), rt, run) : Le(32n+Lk.Slots.short.size(Lk.Runtime.slots(_), 0, Lk.Linked.members(l)), Heads()); Sf.slots.names(rt, Lk.Linked.members(l), r1))), hw, wq,
         Li.lin([t, Ps.Homes(~Na.Named, ps), c, Na.Names(ps), s], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.add{Li.Ex.mul{48n, Li.Ex.v{2n}}, Li.Ex.v{3n}}}, Li.Hy{24n, Li.Ex.mul{2n, Li.Ex.v{2n}}, Li.Ex.v{4n}}, Li.Hy{1n, Li.Ex.v{3n}, Li.Ex.mul{2n, Li.Ex.v{4n}}}], Li.Ex.v{0n}, Li.Ex.mul{26n, Li.Ex.v{4n}}, {==}, (Ps.parts(~Na.Named, deep, ps, l, dp, p), (Na.homes(ps, f6), (f2, (f4, {==}))))), hy)))
