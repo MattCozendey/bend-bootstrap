@@ -235,6 +235,8 @@ type End is Data:
   End.call{k: List<&2, Word(8n)>, as: List<&2, Fl.Atom>}
   # with a jump to the block of the template h
   End.goto{h: Tpl, as: List<&2, Fl.Atom>}
+  # the same by a frame, which gets a value that it does not use
+  End.box{h: Tpl, as: List<&2, Fl.Atom>}
   End.stuck{}
   End.none{}
 
@@ -2000,7 +2002,7 @@ def St.box.made(m: Made, +s: St, +n: Nat) -> Maybe<&2, Act>:
   match m:
     case Made.ok{h, +as}:
       Act.if(St.keeps(s, List.take(&2, Fr, St.frames(s), n), as),
-        u => St.end(Pushes.con(Push{h, as}, Frs.pushes(Abs.fuel(), St.tab(s), St.is_slow(s), List.drop(&2, Fr, St.frames(s), n))), St.goes(s), s, End.ret{Fl.Atom.imm{Fl.Val.nil{}}}))
+        u => St.push(s, St.goes(s), List.drop(&2, Fr, St.frames(s), n), End.box{h, as}))
     case Made.miss{i, _}:
       Some{Act.step{St.task(s, i)}}
     case Made.no{}:
@@ -3833,6 +3835,8 @@ def End.code(e: End, ps: List<&2, Push>, +cx: Ctx, w: World) -> Coded:
       Push.codes(ps, cx, Fl.Code.jump{Nt.Fn.call(k), as}, w)
     case End.goto{h, as}:
       Placed.then(World.place(w, h), cx, g => w2 => Push.codes(ps, cx, Fl.Code.jump{g, as}, w2))
+    case End.box{h, as}:
+      Placed.then(World.place(w, h), cx, g => w2 => Push.codes(ps, cx, Fl.Code.push{g, as, Fl.Code.ret{Fl.Atom.imm{Fl.Val.nil{}}}}, w2))
     case End.stuck{}:
       Coded{Some{Fl.Code.stuck{}}, w}
     case End.none{}:
