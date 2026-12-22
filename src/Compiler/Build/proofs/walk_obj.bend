@@ -152,7 +152,7 @@ def set.keep(hit: Bool, +j: N.Name(), +k: N.Name(), +q: Ob.Place, +t: Tab(), e: 
       %Equal.sym(Maybe<&2, Ob.Place>, Nm.Trie.get(Ob.Place, k, Nm.Trie.set(Ob.Place, j, Some{q}, t)), Nm.Trie.get(Ob.Place, k, t), Np.get.other(Ob.Place, k, j, Some{q}, t, e)) : H.True(Maybe.is_some(&2, Ob.Place, _))
       h
 
-def add.keep.if(m: Maybe<&2, Ob.Place>, +j: N.Name(), +k: N.Name(), +t: Tab(), h: H.True(Tab.has(t, k))) -> H.True(Tab.has(Added.t(Ob.Table.add.if(m, j, t)), k)):
+def add.keep.if(m: Maybe<&2, Ob.Place>, +j: N.Name(), +k: N.Name(), +t: Tab(), h: H.True(Tab.has(t, k))) -> H.True(Tab.has(Added.t(Ob.Table.add.if(m, Nm.Name.hash(j), j, t)), k)):
   match m:
     case Some{_}:
       h
@@ -163,7 +163,7 @@ def add.keep.if(m: Maybe<&2, Ob.Place>, +j: N.Name(), +k: N.Name(), +t: Tab(), h
 def add.keep(+j: N.Name(), +k: N.Name(), +t: Tab(), h: H.True(Tab.has(t, k))) -> H.True(Tab.has(Added.t(Ob.Table.add(j, t)), k)):
   add.keep.if(Nm.Trie.get(Ob.Place, j, t), j, k, t, h)
 
-def add.new.if(m: Maybe<&2, Ob.Place>, +k: N.Name(), +t: Tab(), e: {Nm.Trie.get(Ob.Place, k, t) == m : Maybe<&2, Ob.Place>}) -> H.True(Tab.has(Added.t(Ob.Table.add.if(m, k, t)), k)):
+def add.new.if(m: Maybe<&2, Ob.Place>, +k: N.Name(), +t: Tab(), e: {Nm.Trie.get(Ob.Place, k, t) == m : Maybe<&2, Ob.Place>}) -> H.True(Tab.has(Added.t(Ob.Table.add.if(m, Nm.Name.hash(k), k, t)), k)):
   match m:
     case Some{+p}:
       %Equal.sym(Maybe<&2, Ob.Place>, Nm.Trie.get(Ob.Place, k, t), Some{p}, e) : H.True(Maybe.is_some(&2, Ob.Place, _))

@@ -47,17 +47,19 @@ def Table.free(t: Nm.Trie<Place>, +b: U32) -> Place:
 type Added is Data:
   Added{t: Nm.Trie<Place>, p: Place}
 
-def Table.add.if(p: Maybe<&2, Place>, +k: List<&2, Word(8n)>, +t: Nm.Trie<Place>) -> Added:
+# p: the place of k in t; h: its hash
+def Table.add.if(p: Maybe<&2, Place>, +h: U32, +k: List<&2, Word(8n)>, +t: Nm.Trie<Place>) -> Added:
   match p:
     case Some{p0}:
       Added{t, p0}
     case None{}:
-      +q = Table.free(t, Nm.Name.hash(k))
-      Added{Nm.Trie.set(Place, k, Some{q}, t), q}
+      +q = Table.free(t, h)
+      Added{Nm.Trie.put(Place, t, h, h, k, Some{q}), q}
 
 # t with the name k
 def Table.add(+k: List<&2, Word(8n)>, +t: Nm.Trie<Place>) -> Added:
-  Table.add.if(Nm.Trie.get(Place, k, t), k, t)
+  +h = Nm.Name.hash(k)
+  Table.add.if(Nm.Trie.find(Place, t, h, h, k), h, k, t)
 
 # Parts
 # -----

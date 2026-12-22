@@ -197,7 +197,7 @@ def size.put(t: Tab(), +b: U32, +h: U32, +k: Key(), +v: Maybe<&2, Ob.Place>) -> 
 def Fit(+t: Tab(), +xs: Keys()) -> Data:
   Le(Pl.Table.size(t), hits(xs, t))
 
-def add.if(p: Maybe<&2, Ob.Place>, +k: Key(), +t: Tab(), +xs: Keys(), e: {Nm.Trie.get(Ob.Place, k, t) == p : Maybe<&2, Ob.Place>}, h: In(xs, k), g: Fit(t, xs)) -> Fit(Lo.Added.t(Ob.Table.add.if(p, k, t)), xs):
+def add.if(p: Maybe<&2, Ob.Place>, +k: Key(), +t: Tab(), +xs: Keys(), e: {Nm.Trie.get(Ob.Place, k, t) == p : Maybe<&2, Ob.Place>}, h: In(xs, k), g: Fit(t, xs)) -> Fit(Lo.Added.t(Ob.Table.add.if(p, Nm.Name.hash(k), k, t)), xs):
   match p:
     case Some{_}:
       g

@@ -68,7 +68,7 @@ def Added.table(a: Ob.Added) -> Nm.Trie<Ob.Place>:
     case Ob.Added{t, _}:
       t
 
-def add.if(p: Maybe<&2, Ob.Place>, +k: List<&2, Word(8n)>, +t: Nm.Trie<Ob.Place>) -> {Nat.is_le(Trie.count(Ob.Place, Added.table(Ob.Table.add.if(p, k, t))), 1n+Trie.count(Ob.Place, t)) == True{} : Bool}:
+def add.if(p: Maybe<&2, Ob.Place>, +k: List<&2, Word(8n)>, +t: Nm.Trie<Ob.Place>) -> {Nat.is_le(Trie.count(Ob.Place, Added.table(Ob.Table.add.if(p, Nm.Name.hash(k), k, t))), 1n+Trie.count(Ob.Place, t)) == True{} : Bool}:
   match p:
     case Some{_}:
       Kt.le.succ(Trie.count(Ob.Place, t), Trie.count(Ob.Place, t), Kt.le.refl(Trie.count(Ob.Place, t)))

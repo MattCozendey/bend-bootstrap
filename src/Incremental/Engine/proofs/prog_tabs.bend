@@ -73,7 +73,7 @@ def set.new(+k: N.Name(), +q: Ob.Place, +t: O.Tab()) -> H.True(O.Tab.has(Nm.Trie
   %Equal.sym(Maybe<&2, Ob.Place>, Nm.Trie.get(Ob.Place, k, Nm.Trie.set(Ob.Place, k, Some{q}, t)), Some{q}, Np.get.same(Ob.Place, k, Some{q}, t)) : H.True(Maybe.is_some(&2, Ob.Place, _))
   {==}
 
-def add.if(m: Maybe<&2, Ob.Place>, +k: N.Name(), +t: O.Tab(), f: Found(t, t)) -> Found(O.Added.t(Ob.Table.add.if(m, k, t)), O.Added.t(Ob.Table.add.if(m, k, t))):
+def add.if(m: Maybe<&2, Ob.Place>, +k: N.Name(), +t: O.Tab(), f: Found(t, t)) -> Found(O.Added.t(Ob.Table.add.if(m, Nm.Name.hash(k), k, t)), O.Added.t(Ob.Table.add.if(m, Nm.Name.hash(k), k, t))):
   match m:
     case Some{_}:
       f

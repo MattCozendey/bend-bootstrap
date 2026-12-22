@@ -211,7 +211,7 @@ def add.free(+t: Tab(), +k: Key(), -q: Ob.Place, r: Put(Nm.Trie.set(Ob.Place, k,
   (o, a) = r
   (o, (s, a))
 
-def add.if(m: Maybe<&2, Ob.Place>, +t: Tab(), +k: Key(), +o: Fine(t), e: {Nm.Trie.get(Ob.Place, k, t) == m : Maybe<&2, Ob.Place>}) -> Added(t, k, Ob.Table.add.if(m, k, t)):
+def add.if(m: Maybe<&2, Ob.Place>, +t: Tab(), +k: Key(), +o: Fine(t), e: {Nm.Trie.get(Ob.Place, k, t) == m : Maybe<&2, Ob.Place>}) -> Added(t, k, Ob.Table.add.if(m, Nm.Name.hash(k), k, t)):
   match m:
     case Some{+p}:
       add.found(t, k, p, o, found(t, q => q, Nm.Name.hash(k), Nm.Name.hash(k), k, p, o, e))

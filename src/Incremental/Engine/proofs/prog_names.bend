@@ -119,7 +119,7 @@ def set.fair(hit: Bool, +j: Name(), +k: Name(), +q: Ob.Place, +t: Tab(), +e: {Sd
     case False{}:
       then.of(Listed(Nm.Trie.set(Ob.Place, j, Some{q}, t), k), has(Nm.Trie.set(Ob.Place, j, Some{q}, t), k), x => set.other(j, k, Some{q}, t, e, h, x))
 
-def add.if(m: Maybe<&2, Ob.Place>, +j: Name(), +k: Name(), +t: Tab(), h: T(Fair(t, k))) -> T(Fair(Wo.Added.t(Ob.Table.add.if(m, j, t)), k)):
+def add.if(m: Maybe<&2, Ob.Place>, +j: Name(), +k: Name(), +t: Tab(), h: T(Fair(t, k))) -> T(Fair(Wo.Added.t(Ob.Table.add.if(m, Nm.Name.hash(j), j, t)), k)):
   match m:
     case Some{_}:
       h
