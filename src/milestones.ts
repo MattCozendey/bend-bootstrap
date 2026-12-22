@@ -6,6 +6,8 @@
 //      (src/Bootstrap.lean's guard). README 2.1 to 2.3 and 2.5.
 //   2. src/Joining/scripts/Trusted.lean on the book of src/main.bend: the
 //      book holds the Bend versions that the theorems are about, exactly. README 2.2, 2.3 and 2.5.
+//      A book that an earlier run, or src/verdict.ts, left in WORK is kept when what it was lowered
+//      from is the same.
 //   3. src/Wasm/scripts/WasmTests.lean on src/Wasm/tests/bin: no assertion fails or runs out of
 //      fuel, each unsupported one has a cause outside the subset, and passing assertions run each
 //      form of instruction, module part and encoding that the compiler emits (README
@@ -20,10 +22,21 @@
 
 // imports
 
-import { existsSync, mkdirSync, readFileSync, renameSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { writeBooks } from "./Compiler/bench/books.ts";
-import { getArgs, getBend, getLake, MAIN, REPO, run, runModule } from "./Shared/shared.ts";
+import {
+  getArgs,
+  getBend,
+  getInputsHash,
+  getLake,
+  getStamp,
+  isKept,
+  MAIN,
+  REPO,
+  run,
+  runModule,
+} from "./Shared/shared.ts";
 
 // constants
 
@@ -46,8 +59,14 @@ mkdirSync(work, { recursive: true });
 run(getLake(["build"]));
 console.log("1. ok: the Lean library checks, with no axiom but Lean's own");
 
-run(getBend(join(REPO, "src/main.bend"), at("main.bendtt")));
-run(getLake(["lean", "src/Joining/scripts/Trusted.lean"], { BOOK: at("main.bendtt") }));
+const book = at("main.bendtt");
+const inputs = getInputsHash();
+if (!isKept(book, inputs)) {
+  rmSync(getStamp(book), { force: true });
+  run(getBend(join(REPO, "src/main.bend"), book));
+  writeFileSync(getStamp(book), inputs);
+}
+run(getLake(["lean", "src/Joining/scripts/Trusted.lean"], { BOOK: book }));
 console.log("2. ok: main.bend's book holds the proven Bend versions exactly");
 
 run(getBend(join(REPO, "src/Wasm/impl.bend"), at("wasm.bendtt")));

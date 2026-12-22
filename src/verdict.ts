@@ -20,20 +20,22 @@
 
 // imports
 
-import { createHash } from "node:crypto";
-import {
-  createWriteStream,
-  existsSync,
-  globSync,
-  mkdirSync,
-  readFileSync,
-  rmSync,
-  writeFileSync,
-} from "node:fs";
+import { createWriteStream, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { createInterface } from "node:readline";
 import { Readable } from "node:stream";
-import { getArgs, getBend, getBendCheck, getFileHash, getLake, REPO, run } from "./Shared/shared.ts";
+import {
+  getArgs,
+  getBend,
+  getBendCheck,
+  getFileHash,
+  getInputsHash,
+  getLake,
+  getStamp,
+  isKept,
+  REPO,
+  run,
+} from "./Shared/shared.ts";
 
 // types
 
@@ -51,8 +53,6 @@ const FRESH = process.env.FRESH === "1";
 // the kernel's processes, one thread each (measured: ~30 times faster per def than 20 threads
 // sharing one book); at least 1
 const SHARDS = Math.max(1, Math.trunc(Number(process.env.SHARDS ?? "8")) || 1);
-// what `bend -o` reads: bend2, and the source that src/main.bend can import
-const INPUTS = ["bend/bend2/*.{bend,ts}", "src/**/*.bend"];
 
 // functions
 
@@ -134,17 +134,6 @@ const getLowerStatus = (log: string, now: number, since: number): string => {
 // the lines of a child's stream, as they come
 const getLines = (stream: ReadableStream<Uint8Array>) =>
   createInterface({ input: Readable.fromWeb(stream as never), crlfDelay: Infinity });
-
-// a hash of the files that `bend -o` reads, with their paths
-const getInputsHash = (): string =>
-  INPUTS.flatMap((pattern) => globSync(pattern, { cwd: REPO }))
-    .map((file) => file.replaceAll("\\", "/"))
-    .sort()
-    .reduce(
-      (hash, file) => hash.update(`${file}\0`).update(readFileSync(join(REPO, file))),
-      createHash("sha256"),
-    )
-    .digest("hex");
 
 // runs `bend -o` (by src/Shared/progress.ts for a forecast): each line of its stderr goes to the
 // log, the ones that progress.ts adds aside also to the screen, and a status line every STATUS_MS;
@@ -241,12 +230,11 @@ mkdirSync(work, { recursive: true });
 mkdirSync(join(REPO, ".cache", "verdict"), { recursive: true });
 
 const inputs = getInputsHash();
-const stamp = `${book}.sha256`;
-const kept = !FRESH && existsSync(stamp) && readFileSync(stamp, "utf8") === inputs;
+const kept = !FRESH && isKept(book, inputs);
 if (kept) console.log(`bend -o: kept ${book}, whose inputs are the same`);
-if (!kept) rmSync(stamp, { force: true });
+if (!kept) rmSync(getStamp(book), { force: true });
 if (!kept && !(await lowerBook(book, join(work, "bend2.log")))) process.exit(1);
-if (!kept) writeFileSync(stamp, inputs);
+if (!kept) writeFileSync(getStamp(book), inputs);
 const { cmd: checkCmd, ...checkOptions } = getBendCheck(join(REPO, "src/main.bend"));
 const bend2 = FRESH
   ? Bun.spawn(checkCmd, { ...checkOptions, stdout: "inherit", stderr: "inherit" })

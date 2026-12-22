@@ -3,7 +3,7 @@
 // imports
 
 import { createHash } from "node:crypto";
-import { readFileSync } from "node:fs";
+import { existsSync, globSync, readFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { delimiter, join, resolve } from "node:path";
 
@@ -23,6 +23,9 @@ export const REPO = resolve(import.meta.dirname, "../..");
 // on the bytes of a file, in the engine that runs the script
 export const MAIN = join(REPO, "src/main.wasm");
 export const HOST = join(REPO, "src/Compiler/tests/host.ts");
+
+// what `bend -o` reads for src/main.bend: bend2, and the source that src/main.bend can import
+const INPUTS = ["bend/bend2/*.{bend,ts}", "src/**/*.bend"];
 
 // the env of lake: elan's folder first on PATH (whose key is Path on Windows)
 const PATH_KEY = Object.keys(process.env).find((key) => key.toUpperCase() === "PATH") ?? "PATH";
@@ -69,6 +72,24 @@ const BEND_BUN =
 // a hash of a file's bytes
 export const getFileHash = (file: string): string =>
   createHash("sha256").update(readFileSync(file)).digest("hex");
+
+// a hash of the files that `bend -o` reads for src/main.bend, with their paths
+export const getInputsHash = (): string =>
+  INPUTS.flatMap((pattern) => globSync(pattern, { cwd: REPO }))
+    .map((file) => file.replaceAll("\\", "/"))
+    .sort()
+    .reduce(
+      (hash, file) => hash.update(`${file}\0`).update(readFileSync(join(REPO, file))),
+      createHash("sha256"),
+    )
+    .digest("hex");
+
+// the file that keeps, for a book of src/main.bend, the hash of what it was lowered from
+export const getStamp = (book: string): string => `${book}.sha256`;
+
+// whether this book, of an earlier run, was lowered from the inputs with this hash
+export const isKept = (book: string, inputs: string): boolean =>
+  existsSync(getStamp(book)) && readFileSync(getStamp(book), "utf8") === inputs;
 
 // `bend file -o out`, with the Bend of the bend submodule, run by its CLI or by another script
 // that runs it (src/Shared/progress.ts)

@@ -83,8 +83,10 @@ const VERSIONS: readonly Version[] = [
     types: { "Compiler/impl": ["Compiler.fuel"] },
   },
 ];
-// the files whose names Trusted.lean has without their prefix
+// the files whose names Trusted.lean has without their prefix, as the Lean versions of our code have them
 const STRIPPED = ["Shared/shared", "Book/impl", "Eval/impl", "Wasm/impl", "Program/impl", "Compiler/impl"];
+const OWN = ["Eval/Generated/Eval", "Book/Generated/Reader", "Program/Generated/Program", "Program/Generated/Need"];
+const NAME = /\w[\w.]*/g;
 
 // functions
 
@@ -97,37 +99,68 @@ const getNames = (defs: Version["defs"]): readonly string[] =>
     names.map((name) => getPrefix(file) + name.replaceAll("_", "__")),
   );
 
-// side effects
-
-const [bookArg] = getArgs("BOOK");
-const book = resolve(bookArg);
-const all = [...readFileSync(book, "utf8").matchAll(/^(?:opaque )?(\S+) : /gm)].map(([, name = ""]) => name);
-
-VERSIONS.forEach(({ file, name, files = [], defs, types, main = false }) => {
+// the names of a version's defs, and of its laws, in the book whose defs have these names and texts;
+// and what it uses: the texts of the defs, and the types of the laws
+const getChosen = ({ files = [], defs, types }: Version, texts: ReadonlyMap<string, string>) => {
   const laws = files.flatMap((f) =>
     [...readFileSync(join(REPO, "src", `${f}.bend`), "utf8").matchAll(/^law (\w+):/gm)].flatMap(
       ([, law = ""]) => getNames({ [f]: [law] }),
     ),
   );
-  const only = [
-    ...getNames(defs),
-    ...all.filter((n) => files.some((f) => n.startsWith(getPrefix(f))) && !laws.includes(n)),
-  ];
+  const all = [...texts.keys()].filter(
+    (name) => files.some((f) => name.startsWith(getPrefix(f))) && !laws.includes(name),
+  );
+  const only = [...getNames(defs), ...all];
   const typed = getNames(types);
-  const missing = [...only, ...typed].filter((n) => !all.includes(n));
-  if (missing.length > 0) {
-    console.error(`${book} has no ${missing.join(", ")}`);
-    process.exit(1);
-  }
+  const uses = [...only, ...typed].map((name) => {
+    const text = texts.get(name) ?? "";
+    return typed.includes(name) ? text.slice(0, text.indexOf("\n")) : text;
+  });
+  return { only, typed, uses };
+};
+
+// the names in the book, with a prefix, that these Lean versions or these texts have
+const getUsed = (book: string, uses: readonly string[]): readonly string[] => {
+  const prefixes = STRIPPED.map(getPrefix);
+  const own = new Set(
+    OWN.flatMap((file) =>
+      [...readFileSync(join(REPO, "src", `${file}.lean`), "utf8").matchAll(/"([^"]+)"/g)].map(([, name]) => name),
+    ),
+  );
+  const used = new Set(uses.flatMap((text) => text.match(NAME) ?? []));
+  return [...new Set(book.match(new RegExp(`(?:${prefixes.join("|")})[\\w.]+`, "g")))]
+    .filter((name) => used.has(name) || prefixes.some((p) => name.startsWith(p) && own.has(name.slice(p.length))))
+    .sort();
+};
+
+// side effects
+
+const [bookArg] = getArgs("BOOK");
+const file = resolve(bookArg);
+const book = readFileSync(file, "utf8");
+// a def is two lines: its name and its type, and its body
+const texts = new Map(
+  [...book.matchAll(/^(?:opaque )?(\S+) : .*\n.*$/gm)].map(([text, name = ""]) => [name, text]),
+);
+const chosen = VERSIONS.map((version) => ({ version, ...getChosen(version, texts) }));
+const missing = chosen.flatMap(({ only, typed }) => [...only, ...typed]).filter((name) => !texts.has(name));
+if (missing.length > 0) {
+  console.error(`${file} has no ${missing.join(", ")}`);
+  process.exit(1);
+}
+
+chosen.forEach(({ version, only, typed, uses }) =>
   run(
     getLake(["lean", "src/Shared/scripts/Defs.lean", "--", "--tstack=4194304"], {
-      BOOK: book,
-      NAME: name,
+      BOOK: file,
+      NAME: version.name,
       SOURCE: "src/main.bend (src/Joining/generate.ts)",
-      OUTPUT: join(REPO, "src/Joining/Generated", `${file}.lean`),
+      OUTPUT: join(REPO, "src/Joining/Generated", `${version.file}.lean`),
       ONLY: only.join(","),
       TYPES: typed.join(","),
-      ...(main ? { NAMES: "1", STRIP: STRIPPED.map(getPrefix).join(",") } : {}),
+      ...(version.main
+        ? { NAMES: getUsed(book, uses).join(","), STRIP: STRIPPED.map(getPrefix).join(",") }
+        : {}),
     }),
-  );
-});
+  ),
+);
