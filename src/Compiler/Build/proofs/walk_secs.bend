@@ -162,17 +162,14 @@ def five.fit(+b: Bs(), +c: Bs(), +d: Bs(), +e: Bs(), +f: Bs(), h4: {Nw.fits(32n,
       Kt.and.i(Nw.fits(32n, F.len(d)), Sc.Secs.fit([Sc.Sec{7, e}, Sc.Sec{9, f}]), h6,
         Kt.and.i(Nw.fits(32n, F.len(e)), Sc.Secs.fit([Sc.Sec{9, f}]), h7, Kt.and.i(Nw.fits(32n, F.len(f)), True{}, h9, {==})))))
 
-# the memory and the registers are the same in each module
+# the memory is the same in each module
 def mem.fit() -> {Nw.fits(32n, F.len(Sc.Mem.bytes(U32.from_nat(Rt.Start.pages())))) == True{} : Bool}:
-  {==}
-
-def regs.fit() -> {Nw.fits(32n, F.len(Sc.List.of(List.length(&2, List<&2, C.As>, Mp.Regs(Md.Regs.start(Rt.Layout.main()))), It.Gls.bytes(Mp.Regs(Md.Regs.start(Rt.Layout.main())), Nil{})))) == True{} : Bool}:
   {==}
 
 def mid.fit(+n: Nat, +a: Nat, +r: Nat, +h: {Nw.fits(27n, n) == True{} : Bool}) -> {Sc.Secs.fit(Mid(n, a, r)) == True{} : Bool}:
   %mid.text(n, a, r) : {Sc.Secs.fit(_) == True{} : Bool}
   five.fit(Sc.Table.bytes(U32.from_nat(n)), Sc.Mem.bytes(U32.from_nat(Rt.Start.pages())), Sc.List.of(List.length(&2, List<&2, C.As>, Mp.Regs(Md.Regs.start(Rt.Layout.main()))), It.Gls.bytes(Mp.Regs(Md.Regs.start(Rt.Layout.main())), Nil{})),
-    Sc.List.of(List.length(&2, It.Xp, Mp.Exports(a, r)), It.Xps.bytes(Mp.Exports(a, r), Nil{})), Sc.Elem.bytes(M.Upto(n, 0n)), Sz.table.fit(U32.from_nat(n)), mem.fit(), regs.fit(), Sz.exports.fit(a, r), Sz.elem.fit(n, h))
+    Sc.List.of(List.length(&2, It.Xp, Mp.Exports(a, r)), It.Xps.bytes(Mp.Exports(a, r), Nil{})), Sc.Elem.bytes(M.Upto(n, 0n)), Sz.table.fit(U32.from_nat(n)), mem.fit(), Sz.regs.fit(), Sz.exports.fit(a, r), Sz.elem.fit(n, h))
 
 # FACT: 32 bits hold the size of each section
 def secs.fit(+top: Nat, +ss: List<&2, Nu.Slot>, +a: Nat, +r: Nat, +c: Bs(), +ns: Bs(), ht: {Nat.is_lt(top, Nt.Fun.limit()) == True{} : Bool}, +hn: {Nw.fits(27n, List.length(&2, Nu.Slot, ss)) == True{} : Bool},

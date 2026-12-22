@@ -7,6 +7,7 @@ import Base
 import ../../shared/bytes.bend as By
 import ../../shared/leb.bend as Lb
 import ../../Native/impl.bend as Nt
+import ../../Emit/impl.bend as Em
 import ../../Runtime/impl.bend as Rt
 import ../../Module/impl.bend as Md
 import ../../Module/proof.bend as Mp
@@ -170,17 +171,28 @@ def code.fit(+n: Nat, +m: Bs(), +h: {N.fits(32n, 5n+F.len(m)) == True{} : Bool})
 # The registers: a bound for any addresses, so that no checker evaluates the real ones
 # a signed number is k bytes or fewer
 def sleb.size(k: Nat, +hi: U32, +lo: U32, +r: Bs()) -> {Nat.is_le(F.len(Lb.Leb.signed.go(~Word(8n), ~By.Put, k, hi, lo, r)), Nat.add(k, F.len(r))) == True{} : Bool}:
-  ?TODO
+  match k:
+    case 0n:
+      K.le.refl(F.len(r))
+    case 1n++p:
+      leb.size.if(U32.is_zero(hi) && U32.is_lt(lo, 64), U32.and(lo, 127), r, s => Lb.Leb.signed.go(~Word(8n), ~By.Put, p, U32.shrn(hi, 7n), Lb.Leb.next(hi, lo), s), Lb.Leb.signed.go(~Word(8n), ~By.Put, p, U32.shrn(hi, 7n), Lb.Leb.next(hi, lo), r), {==}, p,
+        sleb.size(p, U32.shrn(hi, 7n), Lb.Leb.next(hi, lo), r))
 
 def reg.size(+hi: U32, +lo: U32, +m: Bs()) -> {Nat.is_le(F.len(It.Gl.bytes([C.As.i64{hi, lo}], m)), 14n+F.len(m)) == True{} : Bool}:
-  ?TODO
+  sleb.size(10n, hi, lo, L.Put(11, m))
 
 def regs.size(as: List<&2, U32>) -> {Nat.is_le(F.len(It.Gls.bytes(Mp.Regs(as), Nil{})), 14n+Nat.mul(List.length(&2, U32, as), 14n)) == True{} : Bool}:
-  ?TODO
+  match as:
+    case Nil{}:
+      reg.size(Em.Hi(Em.Kind.nil(), 0), 0, Nil{})
+    case Con{+a, +rest}:
+      +m = It.Gls.bytes(Mp.Regs(rest), Nil{})
+      le.app(F.len(It.Gl.bytes(Mp.Reg(a), m)), 14n, F.len(m), 14n+Nat.mul(List.length(&2, U32, rest), 14n), reg.size(0, U32.shln(a, 3n), m), regs.size(rest))
 
-def regs.fit(+as: List<&2, U32>, h: {N.fits(32n, 19n+Nat.mul(List.length(&2, U32, as), 14n)) == True{} : Bool}) ->
+def regs.any(+as: List<&2, U32>, h: {N.fits(32n, 19n+Nat.mul(List.length(&2, U32, as), 14n)) == True{} : Bool}) ->
   {N.fits(32n, F.len(Sc.List.of(List.length(&2, List<&2, C.As>, Mp.Regs(as)), It.Gls.bytes(Mp.Regs(as), Nil{})))) == True{} : Bool}:
-  ?TODO
+  +m = It.Gls.bytes(Mp.Regs(as), Nil{})
+  code.fit(List.length(&2, List<&2, C.As>, Mp.Regs(as)), m, N.fits.le(32n, 5n+F.len(m), 19n+Nat.mul(List.length(&2, U32, as), 14n), regs.size(as), h))
 
 # the names
 def names.fit(+ns: Bs(), +h: {N.fits(32n, 11n+F.len(ns)) == True{} : Bool}) -> {N.fits(32n, F.len(F.Sized(M.Name.names(), Mp.Names(ns)))) == True{} : Bool}:
@@ -198,7 +210,7 @@ def exports.fit(+a: Nat, +r: Nat) -> {N.fits(32n, F.len(Sc.List.of(List.length(&
 # A closed fact, a module of any parts, and the parts of one: each stands alone, since the kernel
 # in Lean computes a part anew at each place where it is not the same text on both sides
 def regs.fit() -> {N.fits(32n, F.len(Sc.List.of(List.length(&2, List<&2, C.As>, Mp.Regs(Md.Regs.start(Rt.Layout.main()))), It.Gls.bytes(Mp.Regs(Md.Regs.start(Rt.Layout.main())), Nil{})))) == True{} : Bool}:
-  {==}
+  regs.any(Md.Regs.start(Rt.Layout.main()), {==})
 
 def mod.fit(+ts: List<&2, It.Ty>, +fs: List<&2, F.Fn>, +p: U32, +gs: List<&2, List<&2, C.As>>, +xs: List<&2, It.Xp>, +ns: Maybe<&2, Bs()>) ->
   {N.fits(32n, F.len(Sc.List.of(List.length(&2, It.Ty, ts), It.Tys.bytes(ts, Nil{})))) && (N.fits(32n, F.len(Sc.List.of(List.length(&2, F.Fn, fs), It.Nums.bytes(F.Fns.types(fs), Nil{})))) && (N.fits(32n, F.len(Sc.Table.bytes(U32.from_nat(List.length(&2, F.Fn, fs))))) && (N.fits(32n, F.len(Sc.Mem.bytes(p))) && (N.fits(32n, F.len(Sc.List.of(List.length(&2, List<&2, C.As>, gs), It.Gls.bytes(gs, Nil{})))) && (N.fits(32n, F.len(Sc.List.of(List.length(&2, It.Xp, xs), It.Xps.bytes(xs, Nil{})))) && (N.fits(32n, F.len(Sc.Elem.bytes(M.Upto(List.length(&2, F.Fn, fs), 0n)))) && (N.fits(32n, F.len(Sc.List.of(List.length(&2, F.Fn, fs), F.Fns.bytes(fs, Nil{})))) && Sc.Secs.fit(M.names.secs(ns))))))))) == Sc.Secs.fit(M.Mod.secs(M.Mod{ts, fs, p, gs, xs, ns})) : Bool}:
