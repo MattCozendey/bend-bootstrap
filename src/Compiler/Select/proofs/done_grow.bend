@@ -14,16 +14,13 @@ import ../impl.bend as Sl
 import ../../Runtime/impl.bend as Rt
 import ../../Runtime/proofs/gc_spec.bend as Gc
 import ../../Runtime/proofs/gc_heap.bend as Hp
-import ../../Runtime/proofs/gc_keep.bend as Hk
 import ../../Runtime/proofs/gc_lin.bend as L
 import ../../Runtime/proofs/gc_mem.bend as M
 import ../../Runtime/proofs/gc_ops.bend as O
 import ../../Runtime/proofs/gc_write.bend as Wr
-import ../../Runtime/proofs/gc_free.bend as Fr
 import ../../Runtime/proofs/gc_ensure.bend as En
 import ../../Runtime/proofs/gc_grow.bend as Gr
 import ../../Runtime/proofs/gc_funs.bend as Fu
-import ../../Runtime/proofs/gc_more.bend as Mo
 import ./sim_spec.bend as Ss
 import ./sim_run.bend as Sr
 import ./sim_good.bend as Sg

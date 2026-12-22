@@ -289,7 +289,7 @@ def status.word() -> {Ss.Status.word(False{}) == Nt.Status.memory() : Nt.Wd}:
 
 def status.fits() -> {Lk.Linked.module(Nu.Parts.linked(Bd.Status.runtime(Ob.Obj.of(Rt.Runtime.funs()), Nt.Status.memory()), Nil{})) == Some{Bd.Status.module(Ob.Obj.of(Rt.Runtime.funs()), Nt.Status.memory())} : Maybe<&2, List<&2, Word(8n)>>}:
   %status.word() : {Lk.Linked.module(Nu.Parts.linked(Bd.Status.runtime(Ob.Obj.of(Rt.Runtime.funs()), _), Nil{})) == Some{Bd.Status.module(Ob.Obj.of(Rt.Runtime.funs()), _)} : Maybe<&2, List<&2, Word(8n)>>}
-  St.own.module(Rt.Runtime.funs(), Ss.Status.word(False{}), St.runtime.few(False{}))
+  St.own.module(Rt.Runtime.funs(), Ss.Status.word(False{}), St.runtime.few(), St.rest.little(False{}))
 
 # LAW
 def Sp.every_function_has_the_right_origin(n, ds):

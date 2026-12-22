@@ -3,10 +3,9 @@ SELECTION: STATE OF THE WORK
 Brief: scratchpad/design/brief-select.txt. "scratchpad" is /tmp/claude-0/s/983920848563/scratchpad.
 
 STATE
-  The five laws of spec.bend are filled: a_program_is_valid in proof.bend, the four laws of the runs in run_proof.bend.
-  Under the four laws of the runs one law is open: ends (done_spec.bend), the last call of a turn. Its proof belongs in
-  done_ends.bend, which run_calls.bend, run_turns.bend, run_session.bend and run_proof.bend import. While that file is not
-  there, these four are checked in a view of the sources with a stub (overlay.sh, below). Such a check proves nothing alone.
+  Done: all laws of spec.bend are proven, and no law of this folder is open. a_program_is_valid is filled in proof.bend, the
+  four laws of the runs in run_proof.bend, the three laws of a module that only says a status in status_run.bend and
+  status_valid.bend. A file that uses one of these laws imports the file that fills it.
 
 STATEMENTS
   ../../Flow/spec.bend   programs, turns and sessions of Flow; Prog.is_ok, Safe; Flow.words and Prog.room (what a run needs)
@@ -29,9 +28,13 @@ HOW THE PROOF GOES
   3. The runtime between blocks   rt_*.bend (its helpers); sim_rstart, sim_rkit, sim_take, then sim_rcall, sim_rapply,
                                   sim_rapply2, sim_reval, sim_chain, sim_rsplit -> sim_rounds (law round). Flow makes a step in each
                                   round, or the next call does the same step with a smaller rank (Round.pass).
-  4. A turn                       run_says (what N says, Flow says), run_goes (Flow ends, so N ends within Bound steps)
-                                  -> run_calls; run_open, run_input (the beginning) -> run_turn, run_turns
-  5. A session and a program      run_answers -> run_session; run_start (the first heap), run_mono (one bound for all
+  4. The end of a turn            strict, strict_fields (law strict), byte, byte_read (law byte), ctor_open (Rt.Ctor);
+                                  done_read, done_ask, done_cases, done_parts (what is read in the last value), done_later,
+                                  done_byte, done_bytes, done_grow, done_put, done_slot -> done_loop (Rt.output, law output of
+                                  done_goal) -> done_ends (Rt.done, law ends)
+  5. A turn                       turn_*.bend (how it begins); run_says (what N says, Flow says), run_goes (Flow ends, so N
+                                  ends within Bound steps) -> run_calls; run_open, run_input -> run_turn, run_turns
+  6. A session and a program      run_answers -> run_session; run_start (the first heap), run_mono (one bound for all
                                   engines), run_memory (the numbers of the memory law) -> run_proof
 
 WHY A STATE HAS TO BE FINE
@@ -66,7 +69,7 @@ TESTS (scratchpad/select; run.sh SCRIPT.ts args gives bun a deep stack)
   help.ts             the laws of the runtime's helpers on random values
 
 CHECKS (scratchpad/select)
-  overlay.sh          w/ is a view of the sources; a law that has no proof file yet has a stub there (stubs/)
+  overlay.sh          w/ is a view of the sources, where a law without a proof file can have a stub (stubs/, now empty)
   tchk.sh NAME [DEF]  checks proofs/NAME.bend in this view, T= seconds; says at which def it stopped
   *.py                many files were written by generators (NAME.py for sim_NAME.bend or run_NAME.bend). They only save typing:
                       the .bend files are the source, so edit those when the generators are gone.
@@ -87,8 +90,3 @@ WHAT COSTS THE CHECKER TIME
    - a def that holds a large number is unfolded with a type that is computed (source.bend, Same and Source.same): the type is a
      match on it, so Bend unfolds it that far only, and compares its parts as they are written.
   Files that count: valid_head.bend (7 s), start.bend (13 s, the registers of a module, proven there once).
-
-LEFT
-  1. Law ends in done_ends.bend, as Ds.ends(x, fine, v, good, h, live, ws, holds, asks, o, names, n); law byte below it.
-  2. Then check run_calls, run_turns, run_session and run_proof in the repository, with no stub.
-  3. The files that use the laws of the runs import run_proof.bend (../../proofs/core.bend, memory.bend, modules.bend).

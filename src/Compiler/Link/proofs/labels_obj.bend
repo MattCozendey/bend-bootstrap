@@ -8,6 +8,7 @@ import Base
 import ../../Emit/impl.bend as Em
 import ../../Native/impl.bend as Nt
 import ../../Object/impl.bend as Ob
+import ../../Module/impl.bend as Md
 import ../../shared/wasm/kit.bend as K
 import ../impl.bend as Lk
 import ./table.bend as Tb
@@ -394,3 +395,29 @@ def adds.it(es: List<&2, Em.Body>, +more: List<&2, Em.Body>, +o: Ob.Obj) -> Code
 def home(+fs: List<&2, Nt.Fun>) -> Codes(Oj.Funs.put(fs), Lk.Obj.labels(Ob.Obj.of(fs))):
   %Equal.sym(Ob.Obj, Ob.Obj.of(fs), Oj.adds(Oj.Funs.put(fs), Ob.Obj.empty()), Oj.funs(fs, Ob.Obj.empty())) : Codes(Oj.Funs.put(fs), Lk.Obj.labels(_))
   adds.it(Oj.Funs.put(fs), Nil{}, Ob.Obj.empty())
+
+def adds.app(xs: List<&2, Em.Body>, +ys: List<&2, Em.Body>, +o: Ob.Obj) -> {Oj.adds(List.append(&2, Em.Body, xs, ys), o) == Oj.adds(ys, Oj.adds(xs, o)) : Ob.Obj}:
+  match xs:
+    case Nil{}:
+      {==}
+    case Con{+b, +rest}:
+      adds.app(rest, ys, Ob.Obj.add(b, o))
+
+# what Lk.Runtime.with puts after the functions that start the program
+def Exports() -> List<&2, Em.Body>:
+  [Md.Export.alloc(), Md.Export.run()]
+
+# FACT: the object of the runtime has the labels of the functions that start the program
+def starts(+rs: List<&2, Nt.Fun>, +ss: List<&2, Nt.Fun>) -> Codes(Oj.Funs.put(ss), Lk.Obj.labels(Lk.Runtime.with(Ob.Obj.of(rs), ss))):
+  %Equal.sym(Ob.Obj, Ob.Obj.funs(ss, Ob.Obj.of(rs)), Oj.adds(Oj.Funs.put(ss), Ob.Obj.of(rs)), Oj.funs(ss, Ob.Obj.of(rs))) : Codes(Oj.Funs.put(ss), Lk.Obj.labels(Oj.adds(Exports(), _)))
+  adds.it(Oj.Funs.put(ss), Exports(), Ob.Obj.of(rs))
+
+# FACT: and those of the functions of the runtime
+def helpers(+rs: List<&2, Nt.Fun>, +ss: List<&2, Nt.Fun>) -> Codes(Oj.Funs.put(rs), Lk.Obj.labels(Lk.Runtime.with(Ob.Obj.of(rs), ss))):
+  +gs = Oj.Funs.put(rs)
+  +hs = Oj.Funs.put(ss)
+  +o = Ob.Obj.empty()
+  %Equal.sym(Ob.Obj, Ob.Obj.funs(ss, Ob.Obj.of(rs)), Oj.adds(hs, Ob.Obj.of(rs)), Oj.funs(ss, Ob.Obj.of(rs))) : Codes(gs, Lk.Obj.labels(Oj.adds(Exports(), _)))
+  %Equal.sym(Ob.Obj, Ob.Obj.of(rs), Oj.adds(gs, o), Oj.funs(rs, o)) : Codes(gs, Lk.Obj.labels(Oj.adds(Exports(), Oj.adds(hs, _))))
+  %adds.app(hs, Exports(), Oj.adds(gs, o)) : Codes(gs, Lk.Obj.labels(_))
+  adds.it(gs, List.append(&2, Em.Body, hs, Exports()), o)

@@ -5,18 +5,14 @@
 # has the same cells and registers, but for the end of the memory.
 
 import Base
-import ../../shared/wasm/kit.bend as K
 import ../../Native/impl.bend as Nt
 import ../../Flow/impl.bend as Fl
-import ../../Flow/spec.bend as Fs
 import ../../Runtime/impl.bend as Rt
 import ../../Runtime/proofs/gc_spec.bend as Gc
 import ../../Runtime/proofs/gc_heap.bend as Hp
-import ../../Runtime/proofs/gc_keep.bend as Hk
 import ./sim_spec.bend as Ss
 import ./turn_bytes.bend as By
 import ./done_spec.bend as Ds
-import ./done_bytes.bend as Db
 
 # Registers
 # ---------

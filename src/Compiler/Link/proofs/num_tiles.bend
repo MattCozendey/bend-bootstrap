@@ -18,6 +18,7 @@ import ./num_tree.bend as R
 import ./num_cells.bend as C
 import ./num_slots.bend as L
 import ./num_parts.bend as P
+import ./num_long.bend as Lo
 
 # The first n of 2^d
 # ------------------
@@ -612,3 +613,96 @@ def fill(d: Nat, +n: Nat, +a: Nat, +y: Lk.Layout, +deep: Nat, +t: Lk.Pages, +r: 
       %Equal.sym(Nat, Fl(Then(Flat(e, lo), Flat(e, hi))), Nat.add(Fl(Flat(e, lo)), Fl(Flat(e, hi))), then.len(Flat(e, lo), Flat(e, hi))) : {Nat.add(P.Fill(P.Of(e, lo, a, y, s)), Nat.add(Fl(Plain(lo)), Fl(Plain(hi)))) == Nat.add(_, P.Fill(r)) : Nat}
       fill.sum(P.Fill(P.Of(e, lo, a, y, s)), Fl(Plain(lo)), Fl(Plain(hi)), Fl(Flat(e, lo)), Fl(Flat(e, hi)), P.Fill(s), P.Fill(r), fill(e, n, a, y, deep, lo, s, good.lo(e, n, a, y, deep, t, g)),
         fill(e, Nat.sub(n, Lk.Pages.half(e)), Nat.add(a, R.Two(e)), y, deep, hi, r, good.hi(e, n, a, y, deep, t, g)))
+
+# Names
+# -----
+
+# how many bytes the names have, as the sum s says
+def Long(s: Lk.Sum) -> U32:
+  match s:
+    case Lk.Sum{_, _, _, m, _, _, _}:
+      m
+
+def long.add(a: Lk.Sum, b: Lk.Sum) -> {Long(Lk.Sum.add(a, b)) == Lk.Long.add(Long(a), Long(b)) : U32}:
+  match a b:
+    case Lk.Sum{_, _, _, _, _, _, _} Lk.Sum{_, _, _, _, _, _, _}:
+      {==}
+
+def exact.leaf(n: Nat, +fs: R.Fns(), +a: Nat, +y: Lk.Layout, +deep: Nat, +r: P.Ps()) ->
+  {P.Exact(P.Of(0n, Lk.Pages.leaf(n, fs, L.U(a), y, deep), a, y, r)) == Nat.add(P.Exact(P.Of(0n, Lk.Pages.leaf(n, fs, L.U(a), y, deep), a, y, Nil{})), P.Exact(r)) : Nat}:
+  match n:
+    case 0n:
+      {==}
+    case 1n+_:
+      +x = L.Exact(Lk.Page.slots(Lk.Page.of(fs, Lk.Layout.places(y))), Lk.Layout.at(y, L.U(a)))
+      %Equal.sym(Nat, Nat.add(x, 0n), x, K.add.zero(x)) : {Nat.add(x, P.Exact(r)) == Nat.add(_, P.Exact(r)) : Nat}
+      {==}
+
+# FACT: the names of the pages, then those of the parts after them
+def exact(d: Nat, +n: Nat, +a: Nat, +y: Lk.Layout, +deep: Nat, +t: Lk.Pages, +r: P.Ps(), +g: R.Good(d, n, a, y, deep, t)) -> {P.Exact(P.Of(d, t, a, y, r)) == Nat.add(P.Exact(P.Of(d, t, a, y, Nil{})), P.Exact(r)) : Nat}:
+  match d:
+    case 0n:
+      %Equal.sym(Lk.Pages, t, Lk.Pages.leaf(n, Lk.Pages.funcs(t), L.U(a), y, deep), g) : {P.Exact(P.Of(0n, _, a, y, r)) == Nat.add(P.Exact(P.Of(0n, _, a, y, Nil{})), P.Exact(r)) : Nat}
+      exact.leaf(n, Lk.Pages.funcs(t), a, y, deep, r)
+    case 1n++e:
+      +q = good.is(e, n, a, y, deep, t, g)
+      +lo = Lk.Pages.lo(t)
+      +hi = Lk.Pages.hi(t)
+      +z = Nat.add(a, R.Two(e))
+      +gl = good.lo(e, n, a, y, deep, t, g)
+      +gh = good.hi(e, n, a, y, deep, t, g)
+      +m = Nat.sub(n, Lk.Pages.half(e))
+      +u = P.Exact(P.Of(e, lo, a, y, Nil{}))
+      +v = P.Exact(P.Of(e, hi, z, y, Nil{}))
+      %Equal.sym(P.Ps(), P.Of(1n+e, t, a, y, r), P.Of(e, lo, a, y, P.Of(e, hi, z, y, r)), P.node.parts(e, n, a, y, deep, t, r, q)) : {P.Exact(_) == Nat.add(P.Exact(P.Of(1n+e, t, a, y, Nil{})), P.Exact(r)) : Nat}
+      %Equal.sym(P.Ps(), P.Of(1n+e, t, a, y, Nil{}), P.Of(e, lo, a, y, P.Of(e, hi, z, y, Nil{})), P.node.parts(e, n, a, y, deep, t, Nil{}, q)) : {P.Exact(P.Of(e, lo, a, y, P.Of(e, hi, z, y, r))) == Nat.add(P.Exact(_), P.Exact(r)) : Nat}
+      %Equal.sym(Nat, P.Exact(P.Of(e, lo, a, y, P.Of(e, hi, z, y, r))), Nat.add(u, P.Exact(P.Of(e, hi, z, y, r))), exact(e, n, a, y, deep, lo, P.Of(e, hi, z, y, r), gl)) : {_ == Nat.add(P.Exact(P.Of(e, lo, a, y, P.Of(e, hi, z, y, Nil{}))), P.Exact(r)) : Nat}
+      %Equal.sym(Nat, P.Exact(P.Of(e, lo, a, y, P.Of(e, hi, z, y, Nil{}))), Nat.add(u, v), exact(e, n, a, y, deep, lo, P.Of(e, hi, z, y, Nil{}), gl)) : {Nat.add(u, P.Exact(P.Of(e, hi, z, y, r))) == Nat.add(_, P.Exact(r)) : Nat}
+      %Equal.sym(Nat, P.Exact(P.Of(e, hi, z, y, r)), Nat.add(v, P.Exact(r)), exact(e, m, z, y, deep, hi, r, gh)) : {Nat.add(u, _) == Nat.add(Nat.add(u, v), P.Exact(r)) : Nat}
+      Equal.sym(Nat, Nat.add(Nat.add(u, v), P.Exact(r)), Nat.add(u, Nat.add(v, P.Exact(r))), K.add.assoc(u, v, P.Exact(r)))
+
+def page.long(g: Lk.Page, -a: U32, +i: U32, -deep: Nat) -> {Long(Lk.Page.sum(g, a, i, deep)) == Lk.Long.of(L.Exact(Lk.Page.slots(g), i)) : U32}:
+  match g:
+    case Lk.Page{_, +ss, _}:
+      L.names.long(ss, i)
+
+def long.leaf(n: Nat, +fs: R.Fns(), +a: Nat, +y: Lk.Layout, +deep: Nat) -> {Long(Lk.Pages.sum(Lk.Pages.leaf(n, fs, L.U(a), y, deep))) == Lk.Long.of(P.Exact(P.Of(0n, Lk.Pages.leaf(n, fs, L.U(a), y, deep), a, y, Nil{}))) : U32}:
+  match n:
+    case 0n:
+      {==}
+    case 1n+_:
+      +x = L.Exact(Lk.Page.slots(Lk.Page.of(fs, Lk.Layout.places(y))), Lk.Layout.at(y, L.U(a)))
+      %Equal.sym(Nat, Nat.add(x, 0n), x, K.add.zero(x)) : {Long(Lk.Pages.sum(Lk.Pages.leaf(1n, fs, L.U(a), y, deep))) == Lk.Long.of(_) : U32}
+      page.long(Lk.Page.of(fs, Lk.Layout.places(y)), L.U(a), Lk.Layout.at(y, L.U(a)), deep)
+
+def long.pair(+l: Lk.Pages, +h: Lk.Pages, c: Two(l, h)) -> {Long(Lk.Pages.sum(Lk.Pages.pair(l, h))) == Lk.Long.add(Long(Lk.Pages.sum(l)), Long(Lk.Pages.sum(h))) : U32}:
+  match c:
+    case Inl{v}:
+      (a, b) = v
+      %Equal.sym(Lk.Pages, l, Lk.Pages.none{}, a) : {Long(Lk.Pages.sum(Lk.Pages.pair(_, h))) == Lk.Long.add(Long(Lk.Pages.sum(_)), Long(Lk.Pages.sum(h))) : U32}
+      %Equal.sym(Lk.Pages, h, Lk.Pages.none{}, b) : {Long(Lk.Pages.sum(Lk.Pages.pair(Lk.Pages.none{}, _))) == Lk.Long.add(Long(Lk.Pages.sum(Lk.Pages.none{})), Long(Lk.Pages.sum(_))) : U32}
+      {==}
+    case Inr{e}:
+      Equal.trans(U32, Long(Lk.Pages.sum(Lk.Pages.pair(l, h))), Long(Lk.Sum.add(Lk.Pages.sum(l), Lk.Pages.sum(h))), Lk.Long.add(Long(Lk.Pages.sum(l)), Long(Lk.Pages.sum(h))),
+        Equal.cong(Lk.Pages, U32, u => Long(Lk.Pages.sum(u)), Lk.Pages.pair(l, h), Lk.Pages.node{Lk.Sum.add(Lk.Pages.sum(l), Lk.Pages.sum(h)), l, h}, e), long.add(Lk.Pages.sum(l), Lk.Pages.sum(h)))
+
+# FACT: the sum at the tree has their size, up to 2^26
+def long(d: Nat, +n: Nat, +a: Nat, +y: Lk.Layout, +deep: Nat, +t: Lk.Pages, +g: R.Good(d, n, a, y, deep, t)) -> {Long(Lk.Pages.sum(t)) == Lk.Long.of(P.Exact(P.Of(d, t, a, y, Nil{}))) : U32}:
+  match d:
+    case 0n:
+      %Equal.sym(Lk.Pages, t, Lk.Pages.leaf(n, Lk.Pages.funcs(t), L.U(a), y, deep), g) : {Long(Lk.Pages.sum(_)) == Lk.Long.of(P.Exact(P.Of(0n, _, a, y, Nil{}))) : U32}
+      long.leaf(n, Lk.Pages.funcs(t), a, y, deep)
+    case 1n++e:
+      +q = good.is(e, n, a, y, deep, t, g)
+      +lo = Lk.Pages.lo(t)
+      +hi = Lk.Pages.hi(t)
+      +z = Nat.add(a, R.Two(e))
+      +gl = good.lo(e, n, a, y, deep, t, g)
+      +u = P.Exact(P.Of(e, lo, a, y, Nil{}))
+      +v = P.Exact(P.Of(e, hi, z, y, Nil{}))
+      %Equal.sym(P.Ps(), P.Of(1n+e, t, a, y, Nil{}), P.Of(e, lo, a, y, P.Of(e, hi, z, y, Nil{})), P.node.parts(e, n, a, y, deep, t, Nil{}, q)) : {Long(Lk.Pages.sum(t)) == Lk.Long.of(P.Exact(_)) : U32}
+      %Equal.sym(Nat, P.Exact(P.Of(e, lo, a, y, P.Of(e, hi, z, y, Nil{}))), Nat.add(u, v), exact(e, n, a, y, deep, lo, P.Of(e, hi, z, y, Nil{}), gl)) : {Long(Lk.Pages.sum(t)) == Lk.Long.of(_) : U32}
+      %Lo.add(u, v) : {Long(Lk.Pages.sum(t)) == _ : U32}
+      %long(e, n, a, y, deep, lo, gl) : {Long(Lk.Pages.sum(t)) == Lk.Long.add(_, Lk.Long.of(v)) : U32}
+      %long(e, Nat.sub(n, Lk.Pages.half(e)), z, y, deep, hi, good.hi(e, n, a, y, deep, t, g)) : {Long(Lk.Pages.sum(t)) == Lk.Long.add(Long(Lk.Pages.sum(lo)), _) : U32}
+      Equal.trans(U32, Long(Lk.Pages.sum(t)), Long(Lk.Pages.sum(Lk.Pages.pair(lo, hi))), Lk.Long.add(Long(Lk.Pages.sum(lo)), Long(Lk.Pages.sum(hi))), Equal.cong(Lk.Pages, U32, x => Long(Lk.Pages.sum(x)), t, Lk.Pages.pair(lo, hi), q), long.pair(lo, hi, two.is(lo, hi)))

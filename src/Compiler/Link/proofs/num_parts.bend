@@ -85,18 +85,64 @@ def entries(ps: Ps(), +n: Nat, +r: B.Bs(), c: Chain(ps, n)) -> {Lk.Parts.entries
       Equal.trans(B.Bs(), Lk.Slots.entries(ss, L.U(n), L.Up(Total(rest), Nat.add(n, L.Len(ss)), r)), L.Up(L.Len(ss), n, L.Up(Total(rest), Nat.add(n, L.Len(ss)), r)), L.Up(Nat.add(L.Len(ss), Total(rest)), n, r), L.entries(ss, n, L.Up(Total(rest), Nat.add(n, L.Len(ss)), r)),
         Equal.sym(B.Bs(), L.Up(Nat.add(L.Len(ss), Total(rest)), n, r), L.Up(L.Len(ss), n, L.Up(Total(rest), Nat.add(n, L.Len(ss)), r)), L.up.add(L.Len(ss), Total(rest), n, r)))
 
-# FACT
-def names(ps: Ps(), +n: Nat, +r: B.Bs(), c: Chain(ps, n), o: Owned(ps)) -> {Lk.Parts.names(ps, r) == B.Then(Nb.Slots.names(Nb.Parts.slots(ps), L.U(n)), r) : B.Bs()}:
+# FACT: full names
+def names(ps: Ps(), +n: Nat, +r: B.Bs(), c: Chain(ps, n), o: Owned(ps)) -> {Lk.Parts.names(ps, Lk.Naming.full{}, r) == B.Then(Nb.Slots.names(Nb.Parts.slots(ps), L.U(n)), r) : B.Bs()}:
   match ps:
     case Nil{}:
       {==}
     case Con{Lk.Part{_, +i, +ss}, +rest}:
       (e, k) = c
       (os, ok) = o
-      %Equal.sym(U32, i, L.U(n), e) : {Lk.Slots.names(ss, _, Lk.Parts.names(rest, r)) == B.Then(Nb.Slots.names(Nb.Slots.of(ss, Nb.Parts.slots(rest)), L.U(n)), r) : B.Bs()}
-      %Equal.sym(B.Bs(), Lk.Parts.names(rest, r), B.Then(Nb.Slots.names(Nb.Parts.slots(rest), L.U(Nat.add(n, L.Len(ss)))), r), names(rest, Nat.add(n, L.Len(ss)), r, k, ok)) :
+      %Equal.sym(U32, i, L.U(n), e) : {Lk.Slots.names(ss, _, Lk.Parts.names(rest, Lk.Naming.full{}, r)) == B.Then(Nb.Slots.names(Nb.Slots.of(ss, Nb.Parts.slots(rest)), L.U(n)), r) : B.Bs()}
+      %Equal.sym(B.Bs(), Lk.Parts.names(rest, Lk.Naming.full{}, r), B.Then(Nb.Slots.names(Nb.Parts.slots(rest), L.U(Nat.add(n, L.Len(ss)))), r), names(rest, Nat.add(n, L.Len(ss)), r, k, ok)) :
         {Lk.Slots.names(ss, L.U(n), _) == B.Then(Nb.Slots.names(Nb.Slots.of(ss, Nb.Parts.slots(rest)), L.U(n)), r) : B.Bs()}
       L.names(ss, n, Nb.Parts.slots(rest), r, os)
+
+# FACT: short names
+def short(ps: Ps(), +n: Nat, +l: Lk.Linked, +r: B.Bs(), c: Chain(ps, n), o: Owned(ps)) -> {Lk.Parts.names(ps, Lk.Naming.short{Lk.Linked.members(l)}, r) == B.Then(Nb.Slots.short(Nb.Parts.slots(ps), L.U(n), l), r) : B.Bs()}:
+  match ps:
+    case Nil{}:
+      {==}
+    case Con{Lk.Part{_, +i, +ss}, +rest}:
+      (e, k) = c
+      (os, ok) = o
+      +q = {Lk.Naming.short{Lk.Linked.members(l)} : Lk.Naming}
+      %Equal.sym(U32, i, L.U(n), e) : {Lk.Slots.short(ss, _, Lk.Linked.members(l), Lk.Parts.names(rest, q, r)) == B.Then(Nb.Slots.short(Nb.Slots.of(ss, Nb.Parts.slots(rest)), L.U(n), l), r) : B.Bs()}
+      %Equal.sym(B.Bs(), Lk.Parts.names(rest, q, r), B.Then(Nb.Slots.short(Nb.Parts.slots(rest), L.U(Nat.add(n, L.Len(ss))), l), r), short(rest, Nat.add(n, L.Len(ss)), l, r, k, ok)) :
+        {Lk.Slots.short(ss, L.U(n), Lk.Linked.members(l), _) == B.Then(Nb.Slots.short(Nb.Slots.of(ss, Nb.Parts.slots(rest)), L.U(n), l), r) : B.Bs()}
+      L.short(ss, n, Nb.Parts.slots(rest), l, r, os)
+
+# how many bytes the full names of the parts are
+def Exact(ps: Ps()) -> Nat:
+  match ps:
+    case Nil{}:
+      0n
+    case Con{Lk.Part{_, i, ss}, rest}:
+      Nat.add(L.Exact(ss, i), Exact(rest))
+
+# FACT
+def names.size(ps: Ps(), +n: Nat, c: Chain(ps, n), o: Owned(ps)) -> {B.Size(Nb.Slots.names(Nb.Parts.slots(ps), L.U(n))) == Exact(ps) : Nat}:
+  match ps:
+    case Nil{}:
+      {==}
+    case Con{Lk.Part{_, +i, +ss}, +rest}:
+      (e, k) = c
+      (os, ok) = o
+      %Equal.sym(U32, i, L.U(n), e) : {B.Size(Nb.Slots.names(Nb.Slots.of(ss, Nb.Parts.slots(rest)), L.U(n))) == Nat.add(L.Exact(ss, _), Exact(rest)) : Nat}
+      %names.size(rest, Nat.add(n, L.Len(ss)), k, ok) : {B.Size(Nb.Slots.names(Nb.Slots.of(ss, Nb.Parts.slots(rest)), L.U(n))) == Nat.add(L.Exact(ss, L.U(n)), _) : Nat}
+      L.names.size(ss, n, Nb.Parts.slots(rest), os)
+
+# FACT
+def short.size(ps: Ps(), +n: Nat, +l: Lk.Linked, c: Chain(ps, n), o: Owned(ps)) -> {B.Size(Nb.Slots.short(Nb.Parts.slots(ps), L.U(n), l)) == Lk.Parts.short.size(ps, Lk.Linked.members(l)) : Nat}:
+  match ps:
+    case Nil{}:
+      {==}
+    case Con{Lk.Part{_, +i, +ss}, +rest}:
+      (e, k) = c
+      (os, ok) = o
+      %Equal.sym(U32, i, L.U(n), e) : {B.Size(Nb.Slots.short(Nb.Slots.of(ss, Nb.Parts.slots(rest)), L.U(n), l)) == Nat.add(Lk.Slots.short.size(ss, _, Lk.Linked.members(l)), Lk.Parts.short.size(rest, Lk.Linked.members(l))) : Nat}
+      %short.size(rest, Nat.add(n, L.Len(ss)), l, k, ok) : {B.Size(Nb.Slots.short(Nb.Slots.of(ss, Nb.Parts.slots(rest)), L.U(n), l)) == Nat.add(Lk.Slots.short.size(ss, L.U(n), Lk.Linked.members(l)), _) : Nat}
+      L.short.size(ss, n, Nb.Parts.slots(rest), l, os)
 
 # FACT
 def code(ps: Ps(), +rt: Ob.Obj, +qs: List<&2, Nb.Part>, +l: Lk.Linked, +ts: Lk.Homes<Ob.Rows>, +t0: Ob.Rows, +r: B.Bs(), h: Each(ps, ss => C.Slots.All(ss, f => L.Rows(rt, qs, l, ts, t0, f)))) ->
@@ -113,19 +159,19 @@ def code(ps: Ps(), +rt: Ob.Obj, +qs: List<&2, Nb.Part>, +l: Lk.Linked, +ts: Lk.H
 # Sums
 # ----
 
-# the fields of a sum that speak of the module
+# the fields of a sum that speak of the module, but for the names
 def Core(s: Lk.Sum) -> Lk.Sum:
   match s:
-    case Lk.Sum{z, t, e, m, p, _, _}:
-      Lk.Sum{z, t, e, m, p, 0, 0n}
+    case Lk.Sum{z, t, e, _, p, _, _}:
+      Lk.Sum{z, t, e, 0, p, 0, 0n}
 
 def Plus(a: Lk.Sum, b: Lk.Sum) -> Lk.Sum:
   match a b:
-    case Lk.Sum{z, t, e, m, p, _, _} Lk.Sum{y, u, f, n, q, _, _}:
-      Lk.Sum{Nat.add(z, y), Nat.add(t, u), Nat.add(e, f), Nat.add(m, n), U32.max(p, q), 0, 0n}
+    case Lk.Sum{z, t, e, _, p, _, _} Lk.Sum{y, u, f, _, q, _, _}:
+      Lk.Sum{Nat.add(z, y), Nat.add(t, u), Nat.add(e, f), 0, U32.max(p, q), 0, 0n}
 
 def Zero() -> Lk.Sum:
-  Lk.Sum{0n, 0n, 0n, 0n, 0, 0, 0n}
+  Lk.Sum{0n, 0n, 0n, 0, 0, 0, 0n}
 
 # the sum of all parts
 def Sum(ps: Ps()) -> Lk.Sum:
@@ -140,30 +186,29 @@ def core.add(a: Lk.Sum, b: Lk.Sum) -> {Core(Lk.Sum.add(a, b)) == Plus(Core(a), C
     case Lk.Sum{_, _, _, _, _, _, _} Lk.Sum{_, _, _, _, _, _, _}:
       {==}
 
-def sum.eq(-z: Nat, -t: Nat, -e: Nat, -m: Nat, -p: U32, -y: Nat, -u: Nat, -f: Nat, -n: Nat, -q: U32, hz: {z == y : Nat}, ht: {t == u : Nat}, he: {e == f : Nat}, hm: {m == n : Nat}, hp: {p == q : U32}) ->
-  {Lk.Sum{z, t, e, m, p, 0, 0n} == Lk.Sum{y, u, f, n, q, 0, 0n} : Lk.Sum}:
-  %hz : {Lk.Sum{z, t, e, m, p, 0, 0n} == Lk.Sum{_, u, f, n, q, 0, 0n} : Lk.Sum}
-  %ht : {Lk.Sum{z, t, e, m, p, 0, 0n} == Lk.Sum{z, _, f, n, q, 0, 0n} : Lk.Sum}
-  %he : {Lk.Sum{z, t, e, m, p, 0, 0n} == Lk.Sum{z, t, _, n, q, 0, 0n} : Lk.Sum}
-  %hm : {Lk.Sum{z, t, e, m, p, 0, 0n} == Lk.Sum{z, t, e, _, q, 0, 0n} : Lk.Sum}
-  %hp : {Lk.Sum{z, t, e, m, p, 0, 0n} == Lk.Sum{z, t, e, m, _, 0, 0n} : Lk.Sum}
+def sum.eq(-z: Nat, -t: Nat, -e: Nat, -p: U32, -y: Nat, -u: Nat, -f: Nat, -q: U32, hz: {z == y : Nat}, ht: {t == u : Nat}, he: {e == f : Nat}, hp: {p == q : U32}) ->
+  {Lk.Sum{z, t, e, 0, p, 0, 0n} == Lk.Sum{y, u, f, 0, q, 0, 0n} : Lk.Sum}:
+  %hz : {Lk.Sum{z, t, e, 0, p, 0, 0n} == Lk.Sum{_, u, f, 0, q, 0, 0n} : Lk.Sum}
+  %ht : {Lk.Sum{z, t, e, 0, p, 0, 0n} == Lk.Sum{z, _, f, 0, q, 0, 0n} : Lk.Sum}
+  %he : {Lk.Sum{z, t, e, 0, p, 0, 0n} == Lk.Sum{z, t, _, 0, q, 0, 0n} : Lk.Sum}
+  %hp : {Lk.Sum{z, t, e, 0, p, 0, 0n} == Lk.Sum{z, t, e, 0, _, 0, 0n} : Lk.Sum}
   {==}
 
 def plus.assoc(a: Lk.Sum, b: Lk.Sum, c: Lk.Sum) -> {Plus(Plus(a, b), c) == Plus(a, Plus(b, c)) : Lk.Sum}:
   match a b c:
-    case Lk.Sum{+z, +t, +e, +m, +p, _, _} Lk.Sum{+y, +u, +f, +n, +q, _, _} Lk.Sum{+x, +v, +g, +o, +r, _, _}:
-      sum.eq(Nat.add(Nat.add(z, y), x), Nat.add(Nat.add(t, u), v), Nat.add(Nat.add(e, f), g), Nat.add(Nat.add(m, n), o), U32.max(U32.max(p, q), r), Nat.add(z, Nat.add(y, x)), Nat.add(t, Nat.add(u, v)), Nat.add(e, Nat.add(f, g)), Nat.add(m, Nat.add(n, o)), U32.max(p, U32.max(q, r)),
-        K.add.assoc(z, y, x), K.add.assoc(t, u, v), K.add.assoc(e, f, g), K.add.assoc(m, n, o), L.max.assoc(p, q, r))
+    case Lk.Sum{+z, +t, +e, _, +p, _, _} Lk.Sum{+y, +u, +f, _, +q, _, _} Lk.Sum{+x, +v, +g, _, +r, _, _}:
+      sum.eq(Nat.add(Nat.add(z, y), x), Nat.add(Nat.add(t, u), v), Nat.add(Nat.add(e, f), g), U32.max(U32.max(p, q), r), Nat.add(z, Nat.add(y, x)), Nat.add(t, Nat.add(u, v)), Nat.add(e, Nat.add(f, g)), U32.max(p, U32.max(q, r)),
+        K.add.assoc(z, y, x), K.add.assoc(t, u, v), K.add.assoc(e, f, g), L.max.assoc(p, q, r))
 
 def zero.plus(s: Lk.Sum) -> {Plus(Zero(), s) == Core(s) : Lk.Sum}:
   match s:
-    case Lk.Sum{+z, +t, +e, +m, +p, _, _}:
-      sum.eq(z, t, e, m, U32.max(0, p), z, t, e, m, p, {==}, {==}, {==}, {==}, L.max.zero(p))
+    case Lk.Sum{+z, +t, +e, _, +p, _, _}:
+      sum.eq(z, t, e, U32.max(0, p), z, t, e, p, {==}, {==}, {==}, L.max.zero(p))
 
 def plus.zero(s: Lk.Sum) -> {Plus(s, Zero()) == Core(s) : Lk.Sum}:
   match s:
-    case Lk.Sum{+z, +t, +e, +m, +p, _, _}:
-      sum.eq(Nat.add(z, 0n), Nat.add(t, 0n), Nat.add(e, 0n), Nat.add(m, 0n), U32.max(p, 0), z, t, e, m, p, K.add.zero(z), K.add.zero(t), K.add.zero(e), K.add.zero(m), Equal.trans(U32, U32.max(p, 0), U32.max(0, p), p, L.max.comm(p, 0), L.max.zero(p)))
+    case Lk.Sum{+z, +t, +e, _, +p, _, _}:
+      sum.eq(Nat.add(z, 0n), Nat.add(t, 0n), Nat.add(e, 0n), U32.max(p, 0), z, t, e, p, K.add.zero(z), K.add.zero(t), K.add.zero(e), Equal.trans(U32, U32.max(p, 0), U32.max(0, p), p, L.max.comm(p, 0), L.max.zero(p)))
 
 def core.plus(a: Lk.Sum, b: Lk.Sum) -> {Core(Plus(a, b)) == Plus(a, b) : Lk.Sum}:
   match a b:
@@ -195,17 +240,16 @@ def top.from(ns: L.Ns(), +x: U32) -> {Nb.Slots.top(ns, x) == U32.max(x, Nb.Slots
 
 # the sum that the numbers ns from n on should have
 def Sizes(+ns: L.Ns(), +k: Nat, +n: Nat) -> Lk.Sum:
-  Lk.Sum{Nb.Slots.size(ns), B.Size(Nb.Slots.types(ns)), B.Size(L.Up(k, n, Nil{})), B.Size(Nb.Slots.names(ns, L.U(n))), Nb.Slots.top(ns, 0), 0, 0n}
+  Lk.Sum{Nb.Slots.size(ns), B.Size(Nb.Slots.types(ns)), B.Size(L.Up(k, n, Nil{})), 0, Nb.Slots.top(ns, 0), 0, 0n}
 
 def sizes.step(+ss: L.Ss(), +ns: L.Ns(), +j: Nat, +n: Nat, +os: L.Owned(ss)) -> {Plus(Lk.Slots.sum(ss, L.U(n)), Sizes(ns, j, Nat.add(n, L.Len(ss)))) == Sizes(Nb.Slots.of(ss, ns), Nat.add(L.Len(ss), j), n) : Lk.Sum}:
   +m = Nat.add(n, L.Len(ss))
-  sum.eq(Nat.add(Lk.Slots.size(ss), Nb.Slots.size(ns)), Nat.add(Lk.Slots.types.size(ss), B.Size(Nb.Slots.types(ns))), Nat.add(Lk.Slots.entries.size(ss, L.U(n)), B.Size(L.Up(j, m, Nil{}))), Nat.add(Lk.Slots.names.size(ss, L.U(n)), B.Size(Nb.Slots.names(ns, L.U(m)))), U32.max(Lk.Slots.top(ss), Nb.Slots.top(ns, 0)),
-    Nb.Slots.size(Nb.Slots.of(ss, ns)), B.Size(Nb.Slots.types(Nb.Slots.of(ss, ns))), B.Size(L.Up(Nat.add(L.Len(ss), j), n, Nil{})), B.Size(Nb.Slots.names(Nb.Slots.of(ss, ns), L.U(n))), Nb.Slots.top(Nb.Slots.of(ss, ns), 0),
+  sum.eq(Nat.add(Lk.Slots.size(ss), Nb.Slots.size(ns)), Nat.add(Lk.Slots.types.size(ss), B.Size(Nb.Slots.types(ns))), Nat.add(Lk.Slots.entries.size(ss, L.U(n)), B.Size(L.Up(j, m, Nil{}))), U32.max(Lk.Slots.top(ss), Nb.Slots.top(ns, 0)),
+    Nb.Slots.size(Nb.Slots.of(ss, ns)), B.Size(Nb.Slots.types(Nb.Slots.of(ss, ns))), B.Size(L.Up(Nat.add(L.Len(ss), j), n, Nil{})), Nb.Slots.top(Nb.Slots.of(ss, ns), 0),
     Equal.sym(Nat, Nb.Slots.size(Nb.Slots.of(ss, ns)), Nat.add(Lk.Slots.size(ss), Nb.Slots.size(ns)), L.size(ss, ns, os)),
     Equal.sym(Nat, B.Size(Nb.Slots.types(Nb.Slots.of(ss, ns))), Nat.add(Lk.Slots.types.size(ss), B.Size(Nb.Slots.types(ns))), L.types.size(ss, ns)),
     (%Equal.sym(B.Bs(), L.Up(Nat.add(L.Len(ss), j), n, Nil{}), L.Up(L.Len(ss), n, L.Up(j, m, Nil{})), L.up.add(L.Len(ss), j, n, Nil{})) : {Nat.add(Lk.Slots.entries.size(ss, L.U(n)), B.Size(L.Up(j, m, Nil{}))) == B.Size(_) : Nat};
       Equal.sym(Nat, B.Size(L.Up(L.Len(ss), n, L.Up(j, m, Nil{}))), Nat.add(Lk.Slots.entries.size(ss, L.U(n)), B.Size(L.Up(j, m, Nil{}))), L.entries.size(ss, n, L.Up(j, m, Nil{})))),
-    Equal.sym(Nat, B.Size(Nb.Slots.names(Nb.Slots.of(ss, ns), L.U(n))), Nat.add(Lk.Slots.names.size(ss, L.U(n)), B.Size(Nb.Slots.names(ns, L.U(m)))), L.names.size(ss, n, ns, os)),
     (%Equal.sym(U32, Nb.Slots.top(Nb.Slots.of(ss, ns), 0), Nb.Slots.top(ns, U32.max(Lk.Slots.top(ss), 0)), L.top(ss, ns, 0)) : {U32.max(Lk.Slots.top(ss), Nb.Slots.top(ns, 0)) == _ : U32};
       (%Equal.sym(U32, U32.max(Lk.Slots.top(ss), 0), Lk.Slots.top(ss), Equal.trans(U32, U32.max(Lk.Slots.top(ss), 0), U32.max(0, Lk.Slots.top(ss)), Lk.Slots.top(ss), L.max.comm(Lk.Slots.top(ss), 0), L.max.zero(Lk.Slots.top(ss)))) :
       {U32.max(Lk.Slots.top(ss), Nb.Slots.top(ns, 0)) == Nb.Slots.top(ns, _) : U32};

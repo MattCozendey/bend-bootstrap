@@ -95,17 +95,21 @@ def tabs.of(o: Ob.Obj) -> {Lk.Obj.tables(o) == Oj.Obj.tabs(o) : Ob.Tables}:
     case Ob.Obj{_, _, _, _}:
       {==}
 
-# in their order, for any numbers n
-def whole(+ts: Ss(), +n: Nu.Nums) -> Oj.All(Lk.Obj.bodies(Obj(ts)), Codes(ts), n, Oj.Obj.tabs(Obj(ts))):
+# an object has its last function first; n: any numbers
+def raw(+ts: Ss(), +n: Nu.Nums) -> Oj.All(Oj.Obj.bs(Obj(ts)), K.rev(Em.Body, Codes(ts), Nil{}), n, Oj.Obj.tabs(Obj(ts))):
   +o = Ob.Obj.empty()
   +fs = Codes(ts)
-  +t = Oj.Obj.tabs(Oj.adds(fs, o))
-  +bs = Oj.Obj.bs(Oj.adds(fs, o))
+  Oj.adds.all(fs, o, Nil{}, n, Oj.Obj.tabs(Oj.adds(fs, o)), Oj.no.tabs(), Oj.fwd.own(o, Oj.adds(fs, o), Oj.adds.fwd(fs, o, Oj.no.tabs())), Nd.subs.refl(Oj.Obj.tabs(Oj.adds(fs, o))), Unit{})
+
+# in their order
+def whole(+ts: Ss(), +n: Nu.Nums) -> Oj.All(Lk.Obj.bodies(Obj(ts)), Codes(ts), n, Oj.Obj.tabs(Obj(ts))):
+  +fs = Codes(ts)
+  +t = Oj.Obj.tabs(Obj(ts))
+  +bs = Oj.Obj.bs(Obj(ts))
   +e = {Equal.trans(List<&2, Em.Body>, K.rev(Em.Body, K.rev(Em.Body, fs, Nil{}), Nil{}), K.app(Em.Body, fs, Nil{}), fs, K.rev.rev(Em.Body, fs, Nil{}, Nil{}), K.app.nil(Em.Body, fs)) : {K.rev(Em.Body, K.rev(Em.Body, fs, Nil{}), Nil{}) == fs : List<&2, Em.Body>}}
-  %Equal.sym(List<&2, Ob.Body>, Lk.Obj.bodies(Oj.adds(fs, o)), Lk.Bodies.rev(bs, Nil{}), bodies.of(Oj.adds(fs, o))) : Oj.All(_, fs, n, t)
+  %Equal.sym(List<&2, Ob.Body>, Lk.Obj.bodies(Obj(ts)), Lk.Bodies.rev(bs, Nil{}), bodies.of(Obj(ts))) : Oj.All(_, fs, n, t)
   %e : Oj.All(Lk.Bodies.rev(bs, Nil{}), _, n, t)
-  all.rev(bs, K.rev(Em.Body, fs, Nil{}), Nil{}, Nil{}, n, t,
-    Oj.adds.all(fs, o, Nil{}, n, t, Oj.no.tabs(), Oj.fwd.own(o, Oj.adds(fs, o), Oj.adds.fwd(fs, o, Oj.no.tabs())), Nd.subs.refl(t), Unit{}), Unit{})
+  all.rev(bs, K.rev(Em.Body, fs, Nil{}), Nil{}, Nil{}, n, t, raw(ts, n), Unit{})
 
 # the function b of an object with the tables t is the slot number u of ts
 def Is(-ts: Ss(), -u: Nat, -b: Ob.Body, -n: Nu.Nums, -t: Ob.Tables) -> Data:

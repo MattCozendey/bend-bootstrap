@@ -8,13 +8,10 @@ import Base
 import ../../../Shared/shared.bend as Sd
 import ../../../Book/impl.bend as Bk
 import ../../../Program/impl.bend as Pg
-import ../../../Session/impl.bend as Sn
 import ../../shared/wasm/kit.bend as K
 import ../../Native/impl.bend as Nt
 import ../../Flow/impl.bend as Fl
 import ../../Flow/spec.bend as Fs
-import ./rel.bend as Re
-import ./sim_spec.bend as Ss
 import ./done_spec.bend as Ds
 
 # The constructor

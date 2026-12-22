@@ -10,7 +10,6 @@ import ../../../Program/impl.bend as Pg
 import ../../../Session/impl.bend as Sn
 import ../../shared/wasm/kit.bend as K
 import ../../Prims/proofs/kit.bend as Nm
-import ../../Native/impl.bend as Nt
 import ../../Flow/impl.bend as Fl
 import ../../Flow/spec.bend as Fs
 import ../../Runtime/proofs/gc_spec.bend as Gc
