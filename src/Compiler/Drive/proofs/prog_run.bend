@@ -330,20 +330,26 @@ def plain.takes(t: Dr.Tpl) -> R.True(Dr.Tpl.takes(Dr.Tpl.plain(t), Dr.Levels.of(
 def plain.to(-cx: Dr.Ctx, +u: Nat, +t: Dr.Tpl, -td: List<&2, Dr.Todo>, e: {W.Todos.find(td, u) == Some{Dr.Tpl.plain(t)} : Maybe<&2, Dr.Tpl>}) -> Code.to(Dr.Plain.code(cx, u, t), cx, td):
   (True{}, (u, (Dr.Tpl.plain(t), ({==}, (e, plain.takes(t))))))
 
+# go on at the world with the plain version of t, which is the block u
+def plain.at(+cx: Dr.Ctx, +t: Dr.Tpl, next: Fl.Code -> Dr.World -> Dr.Driven, -lo: Nat, -w0: Dr.World, +v: Nat, +ms: List<&2, Dr.Memo>, +td: List<&2, Dr.Todo>, +z: List<&2, Dr.Tpl>, +u: Nat,
+  f: R.True(W.Todos.go_down(td, v, lo)), m: W.Memos.fit(ms, td, t), +e: {W.Todos.find(td, u) == Some{Dr.Tpl.plain(t)} : Maybe<&2, Dr.Tpl>}, g: W.World.grows(w0, Dr.World{v, ms, td, z, Some{u}}),
+  k: @+c: Fl.Code -> @+w: Dr.World -> @f: W.World.fits(w, t, lo) -> @j: Code.to(c, cx, W.World.todos(w)) -> Driven.good(next(c, w), cx, t, lo, w)) -> Driven.good(next(Dr.Plain.code(cx, u, t), Dr.World{v, ms, td, z, Some{u}}), cx, t, lo, w0):
+  driven.from(next(Dr.Plain.code(cx, u, t), Dr.World{v, ms, td, z, Some{u}}), cx, t, lo, w0, Dr.World{v, ms, td, z, Some{u}}, g, k(Dr.Plain.code(cx, u, t), Dr.World{v, ms, td, z, Some{u}}, (f, (m, e)), plain.to(cx, u, t, td, e)))
+
 def plain.new(r: Dr.Placed, +cx: Dr.Ctx, +t: Dr.Tpl, next: Fl.Code -> Dr.World -> Dr.Driven, -lo: Nat, -w0: Dr.World, p: F.Placed.fits(r, Dr.Tpl.plain(t), t, lo, w0),
   k: @+c: Fl.Code -> @+w: Dr.World -> @f: W.World.fits(w, t, lo) -> @j: Code.to(c, cx, W.World.todos(w)) -> Driven.good(next(c, w), cx, t, lo, w)) -> Driven.good(Dr.Plain.new(r, cx, t, next), cx, t, lo, w0):
   match r:
     case Dr.Placed{+u, Dr.World{+v, +ms, +td, +z, pl}}:
       match p:
-        case ((a, (b, _)), (g, +e)):
-          driven.from(next(Dr.Plain.code(cx, u, t), Dr.World{v, ms, td, z, Some{u}}), cx, t, lo, w0, Dr.World{v, ms, td, z, Some{u}}, g, k(Dr.Plain.code(cx, u, t), Dr.World{v, ms, td, z, Some{u}}, (a, (b, e)), plain.to(cx, u, t, td, e)))
+        case ((a, (b, _)), (g, e)):
+          plain.at(cx, t, next, lo, w0, v, ms, td, z, u, a, b, e, g, k)
 
 def plain.jump(w: Dr.World, +cx: Dr.Ctx, +t: Dr.Tpl, next: Fl.Code -> Dr.World -> Dr.Driven, +lo: Nat, -w0: Dr.World, f: W.World.fits(w, t, lo), g: W.World.grows(w0, w),
   k: @+c: Fl.Code -> @+w: Dr.World -> @f: W.World.fits(w, t, lo) -> @j: Code.to(c, cx, W.World.todos(w)) -> Driven.good(next(c, w), cx, t, lo, w)) -> Driven.good(Dr.Plain.jump(w, cx, t, next), cx, t, lo, w0):
   match w:
     case Dr.World{+u, +ms, +td, +z, Some{+p}}:
-      (a, (b, +e)) = f
-      driven.from(next(Dr.Plain.code(cx, p, t), Dr.World{u, ms, td, z, Some{p}}), cx, t, lo, w0, Dr.World{u, ms, td, z, Some{p}}, g, k(Dr.Plain.code(cx, p, t), Dr.World{u, ms, td, z, Some{p}}, (a, (b, e)), plain.to(cx, p, t, td, e)))
+      (a, (b, e)) = f
+      plain.at(cx, t, next, lo, w0, u, ms, td, z, p, a, b, e, g, k)
     case Dr.World{+u, +ms, +td, +z, None{}}:
       plain.new(Dr.World.place(Dr.World{u, ms, td, z, None{}}, Dr.Tpl.plain(t)), cx, t, next, lo, w0, U.place(Dr.World{u, ms, td, z, None{}}, Dr.Tpl.plain(t), t, lo, w0, f, g), k)
 

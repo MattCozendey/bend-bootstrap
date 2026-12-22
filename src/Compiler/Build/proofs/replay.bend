@@ -139,24 +139,24 @@ def guard.at(+t: Nt.Num, +a: Fl.Atom, +no: Fl.Code, c: Maybe<&2, Fl.Code>, +w: D
 def guard.ok(+t: Nt.Num, +a: Fl.Atom, +no: Fl.Code, -r: Dr.Driven, -g: Dr.Chooser -> Dr.Driven, +lg: Choices(), f: Drives(r, lg, g)) -> Drives(Dr.Driven.guard(t, a, no, r), lg, h => Dr.Driven.guard(t, a, no, g(h))):
   and.then(x => Dr.Driven.guard(t, a, no, x), r, g, lg, f, +c => +w => +n => +z => +l => guard.at(t, a, no, c, w, n, z, l))
 
-def fork.of.at(+f: Dr.Fork, +c: Fl.Code, d: Maybe<&2, Fl.Code>, +w: Dr.World, +n: Nat, +z: Nat, +l: Choices()) -> Drives(Dr.Driven.fork.of(f, c, Dr.Driven{d, w, With(n, z, l)}), l, h => Dr.Driven.fork.of(f, c, Dr.Driven{d, w, h})):
+def fork.of.at(+f: Dr.Fork, +o: Fl.Code, +c: Fl.Code, d: Maybe<&2, Fl.Code>, +w: Dr.World, +n: Nat, +z: Nat, +l: Choices()) -> Drives(Dr.Driven.fork.of(f, o, c, Dr.Driven{d, w, With(n, z, l)}), l, h => Dr.Driven.fork.of(f, o, c, Dr.Driven{d, w, h})):
   match d:
     case Some{+d0}:
-      stop(Some{Dr.Fork.code(f, c, d0)}, w, n, z, l)
+      stop(Some{Dr.Fork.code(f, o, c, d0)}, w, n, z, l)
     case None{}:
       stop(None{}, w, n, z, l)
 
-def fork.at(+f: Dr.Fork, -next: Dr.World -> Dr.Chooser -> Dr.Driven, c: Maybe<&2, Fl.Code>, +w: Dr.World, +n: Nat, +z: Nat, +l: Choices(), k: Drives(next(w, With(n, z, l)), l, h => next(w, h))) ->
-  Drives(Dr.Driven.fork(f, Dr.Driven{c, w, With(n, z, l)}, next), l, h => Dr.Driven.fork(f, Dr.Driven{c, w, h}, next)):
+def fork.at(+f: Dr.Fork, +o: Fl.Code, -next: Dr.World -> Dr.Chooser -> Dr.Driven, c: Maybe<&2, Fl.Code>, +w: Dr.World, +n: Nat, +z: Nat, +l: Choices(), k: Drives(next(w, With(n, z, l)), l, h => next(w, h))) ->
+  Drives(Dr.Driven.fork(f, o, Dr.Driven{c, w, With(n, z, l)}, next), l, h => Dr.Driven.fork(f, o, Dr.Driven{c, w, h}, next)):
   match c:
     case Some{+c0}:
-      and.then(x => Dr.Driven.fork.of(f, c0, x), next(w, With(n, z, l)), h => next(w, h), l, k, +d => +w1 => +n1 => +z1 => +l1 => fork.of.at(f, c0, d, w1, n1, z1, l1))
+      and.then(x => Dr.Driven.fork.of(f, o, c0, x), next(w, With(n, z, l)), h => next(w, h), l, k, +d => +w1 => +n1 => +z1 => +l1 => fork.of.at(f, o, c0, d, w1, n1, z1, l1))
     case None{}:
       stop(None{}, w, n, z, l)
 
-def fork.ok(+f: Dr.Fork, -r: Dr.Driven, -g: Dr.Chooser -> Dr.Driven, -next: Dr.World -> Dr.Chooser -> Dr.Driven, +lg: Choices(), a: Drives(r, lg, g),
-  k: @+w: Dr.World -> @+n: Nat -> @+z: Nat -> @+l: Choices() -> Drives(next(w, With(n, z, l)), l, h => next(w, h))) -> Drives(Dr.Driven.fork(f, r, next), lg, h => Dr.Driven.fork(f, g(h), next)):
-  and.then(x => Dr.Driven.fork(f, x, next), r, g, lg, a, +c => +w => +n => +z => +l => fork.at(f, next, c, w, n, z, l, k(w, n, z, l)))
+def fork.ok(+f: Dr.Fork, +o: Fl.Code, -r: Dr.Driven, -g: Dr.Chooser -> Dr.Driven, -next: Dr.World -> Dr.Chooser -> Dr.Driven, +lg: Choices(), a: Drives(r, lg, g),
+  k: @+w: Dr.World -> @+n: Nat -> @+z: Nat -> @+l: Choices() -> Drives(next(w, With(n, z, l)), l, h => next(w, h))) -> Drives(Dr.Driven.fork(f, o, r, next), lg, h => Dr.Driven.fork(f, o, g(h), next)):
+  and.then(x => Dr.Driven.fork(f, o, x, next), r, g, lg, a, +c => +w => +n => +z => +l => fork.at(f, o, next, c, w, n, z, l, k(w, n, z, l)))
 
 # next: what follows a jump to the plain version
 def new.ok(r: Dr.Placed, +cx: Dr.Ctx, +t: Dr.Tpl, -next: Fl.Code -> Dr.World -> Dr.Chooser -> Dr.Driven, +n: Nat, +z: Nat, +lg: Choices(),
@@ -278,12 +278,12 @@ def run.ok(n: Nat, +cx: Dr.Ctx, +t: Dr.Tpl, r: Dr.Acted, +m: Nat, +z: Nat, +lg: 
     case 1n+(+p) Dr.Acted{Dr.Act.memo{+s}, +w}:
       run.ok(p, cx, t, Dr.World.recall(s, w), m, z, lg)
     case 1n+(+p) Dr.Acted{Dr.Act.fork{+f, +s, +mm}, +w}:
-      fork.ok(f, Dr.Drive.run(p, cx, t, Dr.World.next(cx, s, w), With(m, z, lg)), h => Dr.Drive.run(p, cx, t, Dr.World.next(cx, s, w), h), w2 => h2 => Dr.Drive.run(p, cx, t, Dr.World.next(cx, mm, w2), h2), lg, run.ok(p, cx, t, Dr.World.next(cx, s, w), m, z, lg),
+      fork.ok(f, Fl.Code.stuck{}, Dr.Drive.run(p, cx, t, Dr.World.next(cx, s, w), With(m, z, lg)), h => Dr.Drive.run(p, cx, t, Dr.World.next(cx, s, w), h), w2 => h2 => Dr.Drive.run(p, cx, t, Dr.World.next(cx, mm, w2), h2), lg, run.ok(p, cx, t, Dr.World.next(cx, s, w), m, z, lg),
         +w2 => +m1 => +z1 => +l1 => run.ok(p, cx, t, Dr.World.next(cx, mm, w2), m1, z1, l1))
     case 1n+(+p) Dr.Acted{Dr.Act.shape{+a, +k, +x, +y, +v, +s, +mm, +g}, +w}:
-      shape.ok(Dr.Drive.guess(U32.to_nat(400), cx, Dr.St.act(cx, Dr.St.opened(s, y, v, k))), r => h => Dr.Plain.jump(w, cx, t, o => w1 => Dr.Driven.fork(Dr.Fork.arm{a, k, r, o}, Dr.Drive.run(p, cx, t, Dr.World.next(cx, Dr.St.shaped(s, a, k, x, y, v, r), w1), h), w2 => h2 => Dr.Drive.run(p, cx, t, Dr.World.next(cx, mm, w2), h2))), h => Dr.Drive.run(p, cx, t, Dr.World.next(cx, g, w), h), m, z, lg,
-        +r => jump.ok(w, cx, t, o => w1 => h => Dr.Driven.fork(Dr.Fork.arm{a, k, r, o}, Dr.Drive.run(p, cx, t, Dr.World.next(cx, Dr.St.shaped(s, a, k, x, y, v, r), w1), h), w2 => h2 => Dr.Drive.run(p, cx, t, Dr.World.next(cx, mm, w2), h2)), m, z, lg,
-          +o => +w1 => fork.ok(Dr.Fork.arm{a, k, r, o}, Dr.Drive.run(p, cx, t, Dr.World.next(cx, Dr.St.shaped(s, a, k, x, y, v, r), w1), With(m, z, lg)), h => Dr.Drive.run(p, cx, t, Dr.World.next(cx, Dr.St.shaped(s, a, k, x, y, v, r), w1), h), w2 => h2 => Dr.Drive.run(p, cx, t, Dr.World.next(cx, mm, w2), h2), lg, run.ok(p, cx, t, Dr.World.next(cx, Dr.St.shaped(s, a, k, x, y, v, r), w1), m, z, lg),
+      shape.ok(Dr.Drive.guess(U32.to_nat(400), cx, Dr.St.act(cx, Dr.St.opened(s, y, v, k))), r => h => Dr.Plain.jump(w, cx, t, o => w1 => Dr.Driven.fork(Dr.Fork.arm{a, k, r}, o, Dr.Drive.run(p, cx, t, Dr.World.next(cx, Dr.St.shaped(s, a, k, x, y, v, r), w1), h), w2 => h2 => Dr.Drive.run(p, cx, t, Dr.World.next(cx, mm, w2), h2))), h => Dr.Drive.run(p, cx, t, Dr.World.next(cx, g, w), h), m, z, lg,
+        +r => jump.ok(w, cx, t, o => w1 => h => Dr.Driven.fork(Dr.Fork.arm{a, k, r}, o, Dr.Drive.run(p, cx, t, Dr.World.next(cx, Dr.St.shaped(s, a, k, x, y, v, r), w1), h), w2 => h2 => Dr.Drive.run(p, cx, t, Dr.World.next(cx, mm, w2), h2)), m, z, lg,
+          +o => +w1 => fork.ok(Dr.Fork.arm{a, k, r}, o, Dr.Drive.run(p, cx, t, Dr.World.next(cx, Dr.St.shaped(s, a, k, x, y, v, r), w1), With(m, z, lg)), h => Dr.Drive.run(p, cx, t, Dr.World.next(cx, Dr.St.shaped(s, a, k, x, y, v, r), w1), h), w2 => h2 => Dr.Drive.run(p, cx, t, Dr.World.next(cx, mm, w2), h2), lg, run.ok(p, cx, t, Dr.World.next(cx, Dr.St.shaped(s, a, k, x, y, v, r), w1), m, z, lg),
             +w2 => +m1 => +z1 => +l1 => run.ok(p, cx, t, Dr.World.next(cx, mm, w2), m1, z1, l1))),
         run.ok(p, cx, t, Dr.World.next(cx, g, w), m, z, lg))
 

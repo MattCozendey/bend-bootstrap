@@ -323,3 +323,19 @@ def sim.push(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +n: Nat, +f: Nt.Fn, +as: List<&2
         with.op(x, Sn.Code.steps(), 1n, n, s, Fl.Atom.vals(e, as), True{}, vs => Fl.Step.next{Fl.State{d, e, Con{Fl.Frame{f, vs}, fs}}}, Nt.Ins.run(n, Nt.Ins.cell{Nt.Cell.frame{}, Con{Nt.Exp.imm{Nt.Wd.hdr{Nat.add(2n, List.length(&2, Fl.Atom, as)), f}}, Con{k, Sl.Atom.exps(env, as)}}, Sn.Gen.code(Sl.Code.gen(d, env, Nt.Exp.loc{m}, 1n+m))}, ls, Ss.Here.state(h), Ss.Fix.fs(x)),
           has.step(Fl.Atom.vals(e, as), True{}, Ss.Fix.bs(x), s, vs => Fl.Step.next{Fl.State{d, e, Con{Fl.Frame{f, vs}, fs}}}, {==}, {==}),
           +vs => +ev => _ => push.op(x, fine, n, f, as, d, room, env, k, m, ls, h, e, fs, at, vs, ev, push.high(as, fits), ih)))
+
+# Operations of words
+# -------------------
+
+def op.two(h: Ss.Here, +o: Nt.Op, +e: Nt.Exp, +e2: Nt.Exp, +ls: List<&2, Nt.Wd>, +w: Nt.Wd, +y: Nt.Wd, +r: Maybe<&2, Nt.Wd>, g1: {Nt.State.exp(Ss.Here.state(h), e, ls) == Some{w} : Maybe<&2, Nt.Wd>}, g2: {Nt.State.exp(Ss.Here.state(h), e2, ls) == Some{y} : Maybe<&2, Nt.Wd>},
+  t: {Nt.Op.run(o, w, y) == r : Maybe<&2, Nt.Wd>}) -> {Nt.State.exp(Ss.Here.state(h), Nt.Exp.op{o, e, e2}, ls) == r : Maybe<&2, Nt.Wd>}:
+  match h:
+    case Ss.Here{+m, +r0, +g0, +new, +old}:
+      %Equal.sym(Maybe<&2, Nt.Wd>, Nt.State.exp(Hp.State.of(m, r0, g0), e, ls), Some{w}, g1) : {Nt.Exp.op.run(o, _, Nt.State.exp(Hp.State.of(m, r0, g0), e2, ls)) == r : Maybe<&2, Nt.Wd>}
+      %Equal.sym(Maybe<&2, Nt.Wd>, Nt.State.exp(Hp.State.of(m, r0, g0), e2, ls), Some{y}, g2) : {Nt.Exp.op.run(o, Some{w}, _) == r : Maybe<&2, Nt.Wd>}
+      t
+
+def op.one(+h: Ss.Here, +o: Nt.Op, +e: Nt.Exp, +ls: List<&2, Nt.Wd>, +w: Nt.Wd, +r: Maybe<&2, Nt.Wd>, g: {Nt.State.exp(Ss.Here.state(h), e, ls) == Some{w} : Maybe<&2, Nt.Wd>}, t: {Nt.Op.run(o, w, Nt.Wd.none{}) == r : Maybe<&2, Nt.Wd>}) ->
+  {Nt.State.exp(Ss.Here.state(h), Nt.Exp.op{o, e, Sl.Exp.any()}, ls) == r : Maybe<&2, Nt.Wd>}:
+  op.two(h, o, e, Sl.Exp.any(), ls, w, Nt.Wd.none{}, r, g, Se.exp.imm(h, Nt.Wd.none{}, ls), t)
+

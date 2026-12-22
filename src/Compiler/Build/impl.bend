@@ -320,39 +320,55 @@ def Homes.wants(hs: List<&2, Nt.Home>, +p: Maybe<&2, Nt.Home>, r: List<&2, Want>
     case Con{h, rest}:
       Homes.wants(rest, p, Con{Want{h, p}, r})
 
-# a walk: the homes that are wanted (js, and then ns), those that are there (hs), and the
-# ones that came (ts); k: the next rank
+# a walk: the homes that are wanted in its next round (ns), those that are there (hs), and
+# the ones that came (ts), each of them once; k: the next rank
 type Walk<-S: Data> is Data:
-  Walk{js: List<&2, Want>, ns: List<&2, Want>, hs: Lk.Homes<Seen>, k: Nat, ts: List<&2, Nt.Home>, st: S}
+  Walk{ns: List<&2, Want>, hs: Lk.Homes<Seen>, k: Nat, ts: List<&2, Nt.Home>, st: S}
 
-def Walk.got(~S: Data, g: Got<S>, +h: Nt.Home, p: Maybe<&2, Nt.Home>, js: List<&2, Want>, ns: List<&2, Want>, hs: Lk.Homes<Seen>, +k: Nat, ts: List<&2, Nt.Home>) -> Walk<S>:
+def Walk.got(~S: Data, g: Got<S>, +h: Nt.Home, p: Maybe<&2, Nt.Home>, ns: List<&2, Want>, hs: Lk.Homes<Seen>, +k: Nat, ts: List<&2, Nt.Home>) -> Walk<S>:
   match g:
     case Got{Some{Out{+ob, _, _}}, st}:
-      Walk{js, Homes.wants(Ob.Obj.homes(ob, Nil{}), Some{h}, ns), Lk.Homes.set(Seen, h, Some{Seen{ob, k, p}}, hs), 1n+k, Con{h, ts}, st}
+      Walk{Homes.wants(Ob.Obj.homes(ob, Nil{}), Some{h}, ns), Lk.Homes.set(Seen, h, Some{Seen{ob, k, p}}, hs), 1n+k, Con{h, ts}, st}
     case Got{None{}, st}:
-      Walk{js, ns, hs, k, ts, st}
+      Walk{ns, hs, k, ts, st}
 
 def Homes.has(-V: Data, h: Nt.Home, hs: Lk.Homes<V>) -> Bool:
   Maybe.is_some(&2, V, Lk.Homes.get(V, h, hs))
 
-def Walk.if(~S: Data, ~get: S -> Nt.Home -> Got<S>, has: Bool, +h: Nt.Home, p: Maybe<&2, Nt.Home>, js: List<&2, Want>, ns: List<&2, Want>, hs: Lk.Homes<Seen>, k: Nat, ts: List<&2, Nt.Home>, st: S) -> Walk<S>:
+def Walk.if(~S: Data, ~get: S -> Nt.Home -> Got<S>, has: Bool, +h: Nt.Home, p: Maybe<&2, Nt.Home>, ns: List<&2, Want>, hs: Lk.Homes<Seen>, k: Nat, ts: List<&2, Nt.Home>, st: S) -> Walk<S>:
   match has:
     case True{}:
-      Walk{js, ns, hs, k, ts, st}
+      Walk{ns, hs, k, ts, st}
     case False{}:
-      Walk.got(~S, get(st, h), h, p, js, ns, hs, k, ts)
+      Walk.got(~S, get(st, h), h, p, ns, hs, k, ts)
 
-# w after 2^n homes more, or fewer when none is wanted: the nearest to the start first
+# w with the homes js, which are wanted
+def Walk.round(~S: Data, ~get: S -> Nt.Home -> Got<S>, js: List<&2, Want>, w: Walk<S>) -> Walk<S>:
+  match js w:
+    case Nil{} w0:
+      w0
+    case Con{Want{+h, p}, rest} Walk{ns, +hs, k, ts, st}:
+      Walk.round(~S, ~get, rest, Walk.if(~S, ~get, Homes.has(Seen, h, hs), h, p, ns, hs, k, ts, st))
+
+# w after n rounds more, or fewer when no home is wanted: the nearest to the start first
 def Walk.go(~S: Data, ~get: S -> Nt.Home -> Got<S>, n: Nat, w: Walk<S>) -> Walk<S>:
   match n w:
-    case _ Walk{Nil{}, Nil{}, hs, k, ts, st}:
-      Walk{Nil{}, Nil{}, hs, k, ts, st}
-    case 0n Walk{Nil{}, Con{x, ns}, hs, k, ts, st}:
-      Walk{Con{x, ns}, Nil{}, hs, k, ts, st}
-    case 0n Walk{Con{Want{+h, p}, js}, ns, +hs, k, ts, st}:
-      Walk.if(~S, ~get, Homes.has(Seen, h, hs), h, p, js, ns, hs, k, ts, st)
-    case 1n++q w0:
-      Walk.go(~S, ~get, q, Walk.go(~S, ~get, q, w0))
+    case 1n+m Walk{Con{x, ns}, hs, k, ts, st}:
+      Walk.go(~S, ~get, m, Walk.round(~S, ~get, Con{x, ns}, Walk{Nil{}, hs, k, ts, st}))
+    case _ w0:
+      w0
+
+def Trie.size(-V: Data, t: Nm.Trie<V>, n: Nat) -> Nat:
+  match t:
+    case Nm.Trie.empty{}:
+      n
+    case Nm.Trie.node{_, _, _, lo, hi}:
+      Trie.size(V, lo, Trie.size(V, hi, 1n+n))
+
+# the walk over the whole program of the defs ds that starts with the homes ss. Each round
+# but the last one adds a home that has an object, and a def has three: so it ends
+def Program.walk(~S: Data, ~get: S -> Nt.Home -> Got<S>, ds: Nm.Trie<Bk.Def>, ss: List<&2, Nt.Home>, st: S) -> Walk<S>:
+  Walk.go(~S, ~get, 1n+Nat.mul(3n, Trie.size(Bk.Def, ds, 0n)), Walk{Homes.wants(ss, None{}, Nil{}), Lk.Homes.none(Seen), 0n, Nil{}, st})
 
 # the functions that start the program
 def Start.funs(kn: Known) -> List<&2, Nt.Fun>:
@@ -371,6 +387,11 @@ def Known.plain(kn: Known) -> Known:
 
 type Book is Data:
   Book{ds: Nm.Trie<Bk.Def>, kn: Known}
+
+def Book.defs(b: Book) -> Nm.Trie<Bk.Def>:
+  match b:
+    case Book{ds, _}:
+      ds
 
 def Book.made(+b: Book, s: Nt.Side, +k: List<&2, Word(8n)>) -> Got<Book>:
   match b:
@@ -406,12 +427,12 @@ def Step.linked(s: Lk.Step) -> Lk.Linked:
 
 def Walk.linked(w: Walk<Book>, rt: Ob.Obj) -> Lk.Linked:
   match w:
-    case Walk{_, _, hs, _, ts, _}:
+    case Walk{_, hs, _, ts, _}:
       Step.linked(Lk.Linked.step(Lk.Linked.empty(), rt, Edits.new(ts, hs, Nil{})))
 
 # rt: the object of the runtime, with the functions that start the program
-def Start.linked(+rt: Ob.Obj, b: Book) -> Lk.Linked:
-  Walk.linked(Walk.go(~Book, ~Book.get, 32n, Walk{Homes.wants(Ob.Obj.homes(rt, Nil{}), None{}, Nil{}), Nil{}, Lk.Homes.none(Seen), 0n, Nil{}, b}), rt)
+def Start.linked(+rt: Ob.Obj, +b: Book) -> Lk.Linked:
+  Walk.linked(Program.walk(~Book, ~Book.get, Book.defs(b), Ob.Obj.homes(rt, Nil{}), b), rt)
 
 # the program of the defs ds, of which kn is known. rt: the object of the runtime
 def Book.linked(rt: Ob.Obj, ds: Nm.Trie<Bk.Def>, +kn: Known) -> Lk.Linked:

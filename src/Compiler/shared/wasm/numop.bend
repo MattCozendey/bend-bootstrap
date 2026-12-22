@@ -151,6 +151,18 @@ def lt.le.trans(a: U32, b: U32, c: U32, h: {U32.is_lt(a, b) == True{} : Bool}, g
       K.lt.le.lt(N.to(32n, x), N.to(32n, y), N.to(32n, z), (%cmp.to(32n, x, y) : {Cmp.is_lt(_) == True{} : Bool}; h : {Nat.is_lt(N.to(32n, x), N.to(32n, y)) == True{} : Bool}),
         (%cmp.to(32n, y, z) : {Cmp.is_le(_) == True{} : Bool}; g : {Nat.is_le(N.to(32n, y), N.to(32n, z)) == True{} : Bool}))
 
+def le.nat(a: U32, b: U32, h: {U32.is_le(a, b) == True{} : Bool}) -> {Nat.is_le(U32.to_nat(a), U32.to_nat(b)) == True{} : Bool}:
+  match a b:
+    case U32{+x} U32{+y}:
+      %cmp.to(32n, x, y) : {Cmp.is_le(_) == True{} : Bool}
+      h
+
+def lt.nat(a: U32, b: U32, h: {U32.is_lt(a, b) == True{} : Bool}) -> {Nat.is_lt(U32.to_nat(a), U32.to_nat(b)) == True{} : Bool}:
+  match a b:
+    case U32{+x} U32{+y}:
+      %cmp.to(32n, x, y) : {Cmp.is_lt(_) == True{} : Bool}
+      h
+
 # one is not less than the other
 def lt.not(a: U32, b: U32, h: {U32.is_lt(a, b) == True{} : Bool}) -> {U32.is_lt(b, a) == False{} : Bool}:
   match a b:

@@ -800,20 +800,20 @@ type Loss is Data:
 def Loss.got(g: Bd.Got<Engine>, +h: Nt.Home, o: Ob.Obj, k: Nat, p: Maybe<&2, Nt.Home>, js: List<&2, Bd.Want>, +hs: Lk.Homes<Bd.Seen>, n: Nat, ts: List<&2, Nt.Home>, ls: List<&2, Nt.Home>) -> Loss:
   match g:
     case Bd.Got{Some{Bd.Out{+ob, _, _}}, st}:
-      Loss{Bd.Walk{Bd.Homes.wants(Ob.Obj.homes(ob, Nil{}), Some{h}, js), Nil{}, Lk.Homes.set(Bd.Seen, h, Some{Bd.Seen{ob, k, p}}, hs), n, Con{h, ts}, st}, Homes.below(Homes.others(Ob.Obj.homes(o, Nil{}), ob, Nil{}), Some{h}, hs, ls)}
+      Loss{Bd.Walk{Bd.Homes.wants(Ob.Obj.homes(ob, Nil{}), Some{h}, js), Lk.Homes.set(Bd.Seen, h, Some{Bd.Seen{ob, k, p}}, hs), n, Con{h, ts}, st}, Homes.below(Homes.others(Ob.Obj.homes(o, Nil{}), ob, Nil{}), Some{h}, hs, ls)}
     case Bd.Got{None{}, st}:
-      Loss{Bd.Walk{js, Nil{}, Lk.Homes.set(Bd.Seen, h, None{}, hs), n, Con{h, ts}, st}, Homes.below(Ob.Obj.homes(o, Nil{}), Some{h}, hs, ls)}
+      Loss{Bd.Walk{js, Lk.Homes.set(Bd.Seen, h, None{}, hs), n, Con{h, ts}, st}, Homes.below(Ob.Obj.homes(o, Nil{}), Some{h}, hs, ls)}
 
 def Loss.again(m: Maybe<&2, Bd.Seen>, +h: Nt.Home, r: Loss) -> Loss:
   match m r:
-    case Some{Bd.Seen{o, k, p}} Loss{Bd.Walk{js, _, hs, n, ts, st}, ls}:
+    case Some{Bd.Seen{o, k, p}} Loss{Bd.Walk{js, hs, n, ts, st}, ls}:
       Loss.got(Engine.get(st, h), h, o, k, p, js, hs, n, ts, ls)
     case None{} r0:
       r0
 
 def Loss.homes(r: Loss) -> Lk.Homes<Bd.Seen>:
   match r:
-    case Loss{Bd.Walk{_, _, hs, _, _, _}, _}:
+    case Loss{Bd.Walk{_, hs, _, _, _}, _}:
       hs
 
 def Loss.home(+h: Nt.Home, +r: Loss) -> Loss:
@@ -954,7 +954,7 @@ def Homes.gone.if(gone: Bool, +h: Nt.Home, hs: Lk.Homes<Bd.Seen>, ts: List<&2, N
 def Homes.gone(ds: List<&2, Nt.Home>, +qs: Lk.Homes<Unit>, hs: Lk.Homes<Bd.Seen>, k: Nat, ts: List<&2, Nt.Home>, st: Engine) -> Bd.Walk<Engine>:
   match ds:
     case Nil{}:
-      Bd.Walk{Nil{}, Nil{}, hs, k, ts, st}
+      Bd.Walk{Nil{}, hs, k, ts, st}
     case Con{+h, rest}:
       Homes.gone.if(Bd.Homes.has(Unit, h, qs), h, hs, ts, u => ns => Homes.gone(rest, qs, u, k, ns, st))
 
@@ -972,13 +972,13 @@ def Reach.doubt(d: Doubt, ss: List<&2, Nt.Home>, hs: Lk.Homes<Bd.Seen>, k: Nat, 
 # the homes that are still there once the links of ls are gone
 def Reach.lose(r: Bd.Walk<Engine>, ls: List<&2, Nt.Home>, ss: List<&2, Nt.Home>) -> Bd.Walk<Engine>:
   match r:
-    case Bd.Walk{_, _, +hs, k, ts, st}:
+    case Bd.Walk{_, +hs, k, ts, st}:
       Reach.doubt(Doubt.go(32n, hs, Doubt{ls, Lk.Homes.none(Unit), Nil{}}), ss, hs, k, ts, st)
 
 def Loss.reach(r: Loss, ss: List<&2, Nt.Home>) -> Bd.Walk<Engine>:
   match r:
     case Loss{r0, ls}:
-      Reach.lose(Bd.Walk.go(~Engine, ~Engine.get, 32n, r0), ls, ss)
+      Reach.lose(Bd.Walk.go(~Engine, ~Engine.get, U32.to_nat(4294967295), r0), ls, ss)
 
 def Homes.list(hs: List<&2, Nt.Home>, r: Lk.Homes<Unit>) -> Lk.Homes<Unit>:
   match hs:
@@ -1000,7 +1000,7 @@ def Homes.minus(hs: List<&2, Nt.Home>, +s: Lk.Homes<Unit>, r: List<&2, Nt.Home>)
 def Reach.next(la: Last, +st: Engine, +ss: List<&2, Nt.Home>) -> Bd.Walk<Engine>:
   match la:
     case Last{_, +hs, k, ps, _, ch}:
-      Loss.reach(Loss.all(Picked.names(ch), Loss{Bd.Walk{Bd.Homes.wants(ss, None{}, Nil{}), Nil{}, hs, k, Nil{}, st}, Homes.below(Homes.minus(ps, Homes.list(ss, Lk.Homes.none(Unit)), Nil{}), None{}, hs, Nil{})}), ss)
+      Loss.reach(Loss.all(Picked.names(ch), Loss{Bd.Walk{Bd.Homes.wants(ss, None{}, Nil{}), hs, k, Nil{}, st}, Homes.below(Homes.minus(ps, Homes.list(ss, Lk.Homes.none(Unit)), Nil{}), None{}, hs, Nil{})}), ss)
 
 def Last.homes(la: Last) -> Lk.Homes<Bd.Seen>:
   match la:
@@ -1149,7 +1149,7 @@ def Compiled.of(+s: Lk.Step, es: List<&2, Lk.Edit>, old: Lk.Linked, +os: List<&2
 
 def Compiled.reach(r: Bd.Walk<Engine>, +la: Last, rt: Ob.Obj, ss: List<&2, Nt.Home>) -> Compiled:
   match r:
-    case Bd.Walk{_, _, +hs, k, ts, st}:
+    case Bd.Walk{_, +hs, k, ts, st}:
       +es = Edits.of(Homes.once(ts, Lk.Homes.none(Unit), Nil{}), Last.homes(la), hs, Last.changes(la), Nil{})
       Compiled.of(Lk.Linked.step(Last.linked(la), rt, es), es, Last.linked(la), Edits.odd(es, Last.odd(la)), hs, k, ss, st)
 

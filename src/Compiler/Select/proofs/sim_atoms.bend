@@ -302,3 +302,9 @@ def pair.data(+q1: Bk.Quan, +u: Fl.Val, +v: Fl.Val, +w: Nt.Wd, +y: Nt.Wd, eu: {N
   %ev : {Nt.Cell.is_data(Nt.Cell.pair{q1}, [w, y]) == Bool.and(Bool.or(Cd.Quan.is_dead(q1), Fl.Val.is_data(u)), _) : Bool}
   %eu : {Nt.Cell.is_data(Nt.Cell.pair{q1}, [w, y]) == Bool.and(Bool.or(Cd.Quan.is_dead(q1), _), Nt.Wd.is_data(y)) : Bool}
   pair.words(q1, w, y)
+
+# the word of a new local
+def at.new(+x: Ss.Fix, +a: Nat, p: Sp.Pt, at: Sp.At(x, p, a), +w: Nt.Wd, +i: Ss.Here) -> {Nt.State.exp(Ss.Here.state(i), Nt.Exp.loc{Sp.Pt.n(p)}, Nt.Wds.snoc(Sp.Pt.ls(p), w)) == Some{w} : Maybe<&2, Nt.Wd>}:
+  match p at:
+    case Sp.Pt{+env, +k, +m, +ls, +h, +e, +fs} Tuple{_, Tuple{_, Tuple{len, _}}}:
+      Se.exp.loc(i, m, Nt.Wds.snoc(ls, w), w, (%len : {Nt.Wds.get(Nt.Wds.snoc(ls, w), _) == Some{w} : Maybe<&2, Nt.Wd>}; Se.get.last(ls, w)))

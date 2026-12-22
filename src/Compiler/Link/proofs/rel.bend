@@ -86,7 +86,7 @@ def Sound(+n: Nu.Nums, w: Nt.Wd) -> Data:
     case Nt.Wd.lab{+k}:
       Nu.Used(n, k)
     case Nt.Wd.hdr{+m, _}:
-      {Nat.is_le(m, Nt.Cell.limit()) == True{} : Bool}
+      {N.fits(18n, m) == True{} : Bool}
     case _:
       Unit
 
