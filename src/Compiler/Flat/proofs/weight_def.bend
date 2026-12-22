@@ -1,0 +1,282 @@
+# flat: a def takes at most 64 bytes for each of its nodes
+# =======================================================
+#
+# From the claim for its term (weight_term.bend), the bytes that a code really takes
+# (bytes_spec.bend), the fixed blocks and the two small sides (weight_spec.bend).
+
+import Base
+import ../../../Book/impl.bend as Bk
+import ../../../Program/impl.bend as Pg
+import ../../shared/wasm/kit.bend as K
+import ../../Names/impl.bend as Nm
+import ../../Code/impl.bend as Cd
+import ../../Naive/impl.bend as Nv
+import ../../Naive/proofs/lin.bend as Li
+import ../../Native/impl.bend as Nt
+import ../../Flow/impl.bend as Fl
+import ../../Face/impl.bend as Fc
+import ../impl.bend as Fa
+import ./bytes.bend as By
+import ./bytes_spec.bend as Bs
+import ./plain.bend as Pl
+import ./slim.bend as Sm
+import ./spec.bend as Sp
+import ./weight_place.bend as Pc
+import ./weight_spec.bend as Ws
+import ./weight_kit.bend as Kt
+import ./weight_term.bend as Te
+
+def Le(a: Nat, b: Nat) -> Data:
+  {Nat.is_le(a, b) == True{} : Bool}
+
+def Load(bs: List<&2, Fl.Block>) -> Nat:
+  Ws.Blocks.load(bs)
+
+# The main block
+# --------------
+
+def env.nil(s: List<&2, Bool>, -z: Pc.Size) -> Pc.Is.env(s, By.Know.nil{}, z):
+  match s:
+    case Nil{}:
+      {==}
+    case Con{_, _}:
+      {==}
+
+def code.of(o: Nv.Out) -> {Pc.Out.of(False{}, o) == Nv.Out.code(o) : Cd.Code}:
+  match o:
+    case Nv.Out{_, _, _, _, _}:
+      {==}
+
+def Args() -> List<&2, Nv.Pend>:
+  [Nv.Pend.arg{False{}}]
+
+# the code of the term of a def, with the arguments ds
+def Main(+sg: Nm.Trie<Nv.Sig>, +k: List<&2, Word(8n)>, +v: Bk.Term, +ds: List<&2, Nv.Pend>) -> Cd.Code:
+  Nv.Out.code(Nv.Term.out(sg, v, Nil{}, Some{k}, None{}, ds))
+
+def Two() -> By.Know:
+  By.Know.at{2n}
+
+def path.any(path: Bool, +k: List<&2, Word(8n)>) -> Pc.Ok(Ws.Path.ok(path, Some{k})):
+  match path:
+    case True{}:
+      {==}
+    case False{}:
+      {==}
+
+def two.list(z: Pc.Size) -> K.P2(Le(By.Price(Two(), Pc.Size.r(z)), 7n), Pc.Is.list(Two(), z)):
+  match z:
+    case Pc.Size.small{}:
+      ({==}, {==})
+    case Pc.Size.mid{}:
+      ({==}, {==})
+    case Pc.Size.large{}:
+      ({==}, {==})
+
+def nil.list(z: Pc.Size) -> K.P2(Le(By.Price(By.Know.nil{}, Pc.Size.r(z)), 7n), Pc.Is.list(By.Know.nil{}, z)):
+  match z:
+    case Pc.Size.small{}:
+      ({==}, {==})
+    case Pc.Size.mid{}:
+      ({==}, {==})
+    case Pc.Size.large{}:
+      ({==}, {==})
+
+# the potential of a term with an argument does not depend on its variables
+def pot.any(path: Bool, +k: List<&2, Word(8n)>, s: List<&2, Bool>, z: Pc.Size, +x: Nat, +w: Nat, h: Le(x, Nat.add(w, Pc.Pot(Args(), Some{k}, path, s, z)))) -> Le(x, Nat.add(w, Pc.Pot(Args(), Some{k}, path, Nil{}, z))):
+  match path:
+    case True{}:
+      h
+    case False{}:
+      h
+
+# a function, with the list of its arguments in its first local
+def fun.main(+sg: Nm.Trie<Nv.Sig>, +k: List<&2, Word(8n)>, +v: Bk.Term, +path: Bool, +z: Pc.Size) ->
+  Le(Nat.add(320n, Nat.add(Nat.add(Pc.Path.pay(path, Te.count(v), z), 0n), Pc.Cost(Main(sg, k, v, Args()), z, [By.Know.nil{}, Two(), Two()], 2n, False{}))), Nat.add(Pc.Room(v), Pc.Pot(Args(), Some{k}, path, Nil{}, z))):
+  +o = Nv.Term.out(sg, v, Nil{}, Some{k}, None{}, Args())
+  +s = Pc.Out.needs(o)
+  +x = Pc.Path.pay(path, Te.count(v), z)
+  +u = Pc.Cost(Pc.Out.of(False{}, o), z, [By.Know.nil{}, Two(), Two()], 2n, False{})
+  +c = Pc.Charge(s)
+  +w = Pc.Room(v)
+  +r = Pc.Pot(Args(), Some{k}, path, Nil{}, z)
+  +t = {two.list(z) : K.P2(Le(By.Price(Two(), Pc.Size.r(z)), 7n), Pc.Is.list(Two(), z))}
+  +a = {K.p2.fst(Le(By.Price(Two(), Pc.Size.r(z)), 7n), Pc.Is.list(Two(), z), t) : Le(By.Price(Two(), Pc.Size.r(z)), 7n)}
+  +b = {K.p2.snd(Le(By.Price(Two(), Pc.Size.r(z)), 7n), Pc.Is.list(Two(), z), t) : Pc.Is.list(Two(), z)}
+  +h = {Te.term(sg, v, Nil{}, Some{k}, None{}, Args(), path, False{}, z, True{})({==}, path.any(path, k), {==})(By.Know.nil{}, Two(), Two(), 2n, False{}, ((env.nil(s, z), b), ((a, {==}), {==}))) : Le(Nat.add(320n, Nat.add(Nat.add(x, 0n), Nat.add(u, c))), Nat.add(w, Pc.Pot(Args(), Some{k}, path, s, z)))}
+  %code.of(o) : Le(Nat.add(320n, Nat.add(Nat.add(x, 0n), Pc.Cost(_, z, [By.Know.nil{}, Two(), Two()], 2n, False{}))), Nat.add(w, r))
+  Li.lin([x, u, c, w, r], [Li.Hy{1n, Li.Ex.add{Li.Ex.k{320n}, Li.Ex.add{Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{0n}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{4n}}}], Li.Ex.add{Li.Ex.k{320n}, Li.Ex.add{Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{0n}}, Li.Ex.v{1n}}}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{4n}}, {==}, (pot.any(path, k, s, z, Nat.add(320n, Nat.add(Nat.add(x, 0n), Nat.add(u, c))), w, h), {==}))
+
+# a def that runs
+def run.main(+sg: Nm.Trie<Nv.Sig>, +k: List<&2, Word(8n)>, +v: Bk.Term, +z: Pc.Size) ->
+  Le(Nat.add(320n, Pc.Cost(Main(sg, k, v, Nil{}), z, [By.Know.nil{}, By.Know.nil{}, By.Know.nil{}], 2n, False{})), Nat.add(Pc.Room(v), Pc.Size.pick(z, 396n, 406n, 534n))):
+  +o = Nv.Term.out(sg, v, Nil{}, Some{k}, None{}, Nil{})
+  +s = Pc.Out.needs(o)
+  +u = Pc.Cost(Pc.Out.of(False{}, o), z, [By.Know.nil{}, By.Know.nil{}, By.Know.nil{}], 2n, False{})
+  +c = Pc.Charge(s)
+  +w = Pc.Room(v)
+  +r = Pc.Size.pick(z, 396n, 406n, 534n)
+  +t = {nil.list(z) : K.P2(Le(By.Price(By.Know.nil{}, Pc.Size.r(z)), 7n), Pc.Is.list(By.Know.nil{}, z))}
+  +a = {K.p2.fst(Le(By.Price(By.Know.nil{}, Pc.Size.r(z)), 7n), Pc.Is.list(By.Know.nil{}, z), t) : Le(By.Price(By.Know.nil{}, Pc.Size.r(z)), 7n)}
+  +b = {K.p2.snd(Le(By.Price(By.Know.nil{}, Pc.Size.r(z)), 7n), Pc.Is.list(By.Know.nil{}, z), t) : Pc.Is.list(By.Know.nil{}, z)}
+  %code.of(o) : Le(Nat.add(320n, Pc.Cost(_, z, [By.Know.nil{}, By.Know.nil{}, By.Know.nil{}], 2n, False{})), Nat.add(w, r))
+  Li.lin([u, c, w, r], [Li.Hy{1n, Li.Ex.add{Li.Ex.k{320n}, Li.Ex.add{Li.Ex.add{Li.Ex.k{0n}, Li.Ex.k{0n}}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}}], Li.Ex.add{Li.Ex.k{320n}, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}, {==}, (Te.term(sg, v, Nil{}, Some{k}, None{}, Nil{}, False{}, False{}, z, True{})({==}, {==}, {==})(By.Know.nil{}, By.Know.nil{}, By.Know.nil{}, 2n, False{}, ((env.nil(s, z), b), ((a, {==}), {==}))), {==}))
+
+# Arguments
+# ---------
+
+# the arguments after the first one
+def Rest(r: Maybe<&2, List<&2, Bool>>) -> List<&2, Bool>:
+  match r:
+    case Some{Con{_, ds}}:
+      Fc.Flags.take(15n, ds)
+    case _:
+      Nil{}
+
+def first(d: Bool, r: Maybe<&2, List<&2, Bool>>) -> {Fc.Flags.first(d, r) == Con{d, Rest(r)} : List<&2, Bool>}:
+  match r:
+    case Some{Con{_, _}}:
+      {==}
+    case Some{Nil{}}:
+      {==}
+    case None{}:
+      {==}
+
+def take.few(n: Nat, ds: List<&2, Bool>) -> K.P2(Le(List.length(&2, Bool, Fc.Flags.take(n, ds)), n), Le(List.length(&2, Bool, Fc.Flags.take(n, ds)), List.length(&2, Bool, ds))):
+  match n ds:
+    case 0n Nil{}:
+      ({==}, {==})
+    case 0n Con{_, +r}:
+      ({==}, {==})
+    case 1n+_ Nil{}:
+      ({==}, {==})
+    case 1n+(+p) Con{_, +r}:
+      take.few(p, r)
+
+# The three objects
+# -----------------
+
+def Def.fun(+sg: Nm.Trie<Nv.Sig>, +k: List<&2, Word(8n)>, +v: Bk.Term) -> Cd.Code:
+  Cd.Code.cut{[Cd.Atom.nil{}, Cd.Atom.loc{0n}, Cd.Atom.loc{0n}], Main(sg, k, v, Args())}
+
+def Def.run(+sg: Nm.Trie<Nv.Sig>, +k: List<&2, Word(8n)>, +v: Bk.Term) -> Cd.Code:
+  Cd.Code.cut{[Cd.Atom.nil{}, Cd.Atom.nil{}, Cd.Atom.nil{}], Main(sg, k, v, Nil{})}
+
+# all three together. takes: the def is a function; n: how many arguments it takes at least
+def Total(+takes: Bool, n: Maybe<&2, Nat>, +sg: Nm.Trie<Nv.Sig>, +ns: Nm.Trie<Fc.Info>, +k: List<&2, Word(8n)>, +v: Bk.Term) -> Nat:
+  +ds = Fc.Def.args(takes, v)
+  +d = Nv.Def.code.of(Nv.Sig.of(takes, n), sg, k, v)
+  Nat.add(Load(Fa.Def.call(ns, ds, d)), Nat.add(Load(Fa.Def.value(ds, d)), Load(Fa.Def.tree(ns, d))))
+
+# the bytes that the nodes of the def may take: l bytes in its name
+def Nodes(l: Nat, +T: Bk.Term, +v: Bk.Term) -> Nat:
+  Nat.mul(64n, Nat.add(15n, Nat.add(Nat.add(Nat.mul(72n, l), Nat.add(Pg.Form.size.term(T), Pg.Form.size.term(v))), 3n)))
+
+def Fun(+ns: Nm.Trie<Fc.Info>, +k: List<&2, Word(8n)>, +dead: Bool, +c: Cd.Code, +ds: List<&2, Bool>) -> Nat:
+  +d = {Cd.Def.fun{k, dead, c} : Cd.Def}
+  Nat.add(Load(Fa.Def.call(ns, ds, d)), Nat.add(Load(Fa.Def.value(ds, d)), Load(Fa.Def.tree(ns, d))))
+
+# the tree side: the main block and the fixed ones
+def tree.le(+sg: Nm.Trie<Nv.Sig>, +ns: Nm.Trie<Fc.Info>, +k: List<&2, Word(8n)>, +v: Bk.Term, +dead: Bool) -> Le(Load(Fa.Def.tree(ns, Cd.Def.fun{k, dead, Def.fun(sg, k, v)})), Nat.add(By.Main.cost(Def.fun(sg, k, v), Two(), 2n), 330n)):
+  +a = Load(Fa.Def.tree(ns, Cd.Def.fun{k, dead, Def.fun(sg, k, v)}))
+  +b = By.Main.cost(Def.fun(sg, k, v), Two(), 2n)
+  +c = Load(Ws.Fixed.blocks(k))
+  Li.lin([a, b, c], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}, Li.Hy{1n, Li.Ex.v{2n}, Li.Ex.k{330n}}], Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.k{330n}}, {==}, (Bs.count(Def.fun(sg, k, v), Sm.def.of(Nv.Sig.fun{1n}, sg, k, v), True{}, Nt.Home.def{Nt.Side.tree{}, k}, ns, Nt.Fn.tree(k), 4n, Ws.Fixed.blocks(k)), (Ws.fixed(k), {==})))
+
+def fun.some(+sg: Nm.Trie<Nv.Sig>, +ns: Nm.Trie<Fc.Info>, +k: List<&2, Word(8n)>, +T: Bk.Term, +v: Bk.Term, +dead: Bool, +qs: List<&2, Bool>, +few: Le(List.length(&2, Bool, qs), 15n), +some: Le(1n+List.length(&2, Bool, qs), Te.count(v))) -> Le(Fun(ns, k, dead, Def.fun(sg, k, v), Con{dead, qs}), Nodes(List.length(&2, Word(8n), k), T, v)):
+  +l = List.length(&2, Word(8n), k)
+  +t = Pg.Form.size.term(T)
+  +n = Pg.Form.size.term(v)
+  +j = List.length(&2, Bool, qs)
+  +i = Te.count(v)
+  +d = {Cd.Def.fun{k, dead, Def.fun(sg, k, v)} : Cd.Def}
+  +a = Load(Fa.Def.call(ns, Con{dead, qs}, d))
+  +b = Load(Fa.Def.value(Con{dead, qs}, d))
+  +c = Load(Fa.Def.tree(ns, d))
+  +m = Nodes(l, T, v)
+  +q = Nat.add(613n, Nat.mul(273n, j))
+  +x1 = Pc.Cost(Main(sg, k, v, Args()), Pc.Size.small{}, [By.Know.nil{}, Two(), Two()], 2n, False{})
+  +x2 = Pc.Cost(Main(sg, k, v, Args()), Pc.Size.mid{}, [By.Know.nil{}, Two(), Two()], 2n, False{})
+  +x3 = Pc.Cost(Main(sg, k, v, Args()), Pc.Size.large{}, [By.Know.nil{}, Two(), Two()], 2n, False{})
+  +f = By.Fun.cost(2n, x1, x2, x3)
+  +hf = {Kt.with.fun(q, 2n, x1, x2, x3, m,
+    Li.lin([i, x1, n, j, l, t], [Li.Hy{1n, Li.Ex.add{Li.Ex.k{320n}, Li.Ex.add{Li.Ex.add{Li.Ex.mul{273n, Li.Ex.v{0n}}, Li.Ex.k{0n}}, Li.Ex.v{1n}}}, Li.Ex.add{Li.Ex.mul{64n, Li.Ex.v{2n}}, Li.Ex.k{494n}}}, Li.Hy{273n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{3n}}, Li.Ex.v{0n}}], Li.Ex.add{Li.Ex.add{Li.Ex.k{613n}, Li.Ex.mul{273n, Li.Ex.v{3n}}}, Li.Ex.add{Li.Ex.k{42n}, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.k{2n}}, Li.Ex.v{1n}}}}, Li.Ex.mul{64n, Li.Ex.add{Li.Ex.k{15n}, Li.Ex.add{Li.Ex.add{Li.Ex.mul{72n, Li.Ex.v{4n}}, Li.Ex.add{Li.Ex.v{5n}, Li.Ex.v{2n}}}, Li.Ex.k{3n}}}}, {==}, (fun.main(sg, k, v, True{}, Pc.Size.small{}), (some, {==}))),
+    Li.lin([i, x2, n, j, l, t], [Li.Hy{1n, Li.Ex.add{Li.Ex.k{320n}, Li.Ex.add{Li.Ex.add{Li.Ex.mul{273n, Li.Ex.v{0n}}, Li.Ex.k{0n}}, Li.Ex.v{1n}}}, Li.Ex.add{Li.Ex.mul{64n, Li.Ex.v{2n}}, Li.Ex.k{528n}}}, Li.Hy{273n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{3n}}, Li.Ex.v{0n}}], Li.Ex.add{Li.Ex.add{Li.Ex.k{613n}, Li.Ex.mul{273n, Li.Ex.v{3n}}}, Li.Ex.add{Li.Ex.k{47n}, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.k{2n}}, Li.Ex.v{1n}}}}, Li.Ex.add{Li.Ex.k{123n}, Li.Ex.mul{64n, Li.Ex.add{Li.Ex.k{15n}, Li.Ex.add{Li.Ex.add{Li.Ex.mul{72n, Li.Ex.v{4n}}, Li.Ex.add{Li.Ex.v{5n}, Li.Ex.v{2n}}}, Li.Ex.k{3n}}}}}, {==}, (fun.main(sg, k, v, True{}, Pc.Size.mid{}), (some, {==}))),
+    Li.lin([i, x3, n, j, l, t], [Li.Hy{1n, Li.Ex.add{Li.Ex.k{320n}, Li.Ex.add{Li.Ex.add{Li.Ex.mul{0n, Li.Ex.v{0n}}, Li.Ex.k{0n}}, Li.Ex.v{1n}}}, Li.Ex.add{Li.Ex.mul{64n, Li.Ex.v{2n}}, Li.Ex.k{410n}}}, Li.Hy{273n, Li.Ex.v{3n}, Li.Ex.k{15n}}], Li.Ex.add{Li.Ex.add{Li.Ex.k{613n}, Li.Ex.mul{273n, Li.Ex.v{3n}}}, Li.Ex.add{Li.Ex.k{61n}, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.k{2n}}, Li.Ex.v{1n}}}}, Li.Ex.add{Li.Ex.k{5000n}, Li.Ex.mul{64n, Li.Ex.add{Li.Ex.k{15n}, Li.Ex.add{Li.Ex.add{Li.Ex.mul{72n, Li.Ex.v{4n}}, Li.Ex.add{Li.Ex.v{5n}, Li.Ex.v{2n}}}, Li.Ex.k{3n}}}}}, {==}, (fun.main(sg, k, v, True{}, Pc.Size.large{}), (few, {==})))) : Le(Nat.add(q, f), m)}
+  Li.lin([j, f, m, a, b, c], [Li.Hy{1n, Li.Ex.add{Li.Ex.add{Li.Ex.k{613n}, Li.Ex.mul{273n, Li.Ex.v{0n}}}, Li.Ex.v{1n}}, Li.Ex.v{2n}}, Li.Hy{1n, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{4n}}, Li.Ex.add{Li.Ex.k{283n}, Li.Ex.mul{273n, Li.Ex.v{0n}}}}, Li.Hy{1n, Li.Ex.v{5n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.k{330n}}}], Li.Ex.add{Li.Ex.v{3n}, Li.Ex.add{Li.Ex.v{4n}, Li.Ex.v{5n}}}, Li.Ex.v{2n}, {==}, (hf, (Ws.sides(ns, k, dead, Def.fun(sg, k, v), dead, qs, few), (tree.le(sg, ns, k, v, dead), {==}))))
+
+def fun.none(+sg: Nm.Trie<Nv.Sig>, +ns: Nm.Trie<Fc.Info>, +k: List<&2, Word(8n)>, +T: Bk.Term, +v: Bk.Term, +dead: Bool, +qs: List<&2, Bool>, +few: Le(List.length(&2, Bool, qs), 15n), +some: {List.length(&2, Bool, qs) == 0n : Nat}) -> Le(Fun(ns, k, dead, Def.fun(sg, k, v), Con{dead, qs}), Nodes(List.length(&2, Word(8n), k), T, v)):
+  +l = List.length(&2, Word(8n), k)
+  +t = Pg.Form.size.term(T)
+  +n = Pg.Form.size.term(v)
+  +j = List.length(&2, Bool, qs)
+  +i = Te.count(v)
+  +d = {Cd.Def.fun{k, dead, Def.fun(sg, k, v)} : Cd.Def}
+  +a = Load(Fa.Def.call(ns, Con{dead, qs}, d))
+  +b = Load(Fa.Def.value(Con{dead, qs}, d))
+  +c = Load(Fa.Def.tree(ns, d))
+  +m = Nodes(l, T, v)
+  +q = Nat.add(613n, Nat.mul(273n, j))
+  +x1 = Pc.Cost(Main(sg, k, v, Args()), Pc.Size.small{}, [By.Know.nil{}, Two(), Two()], 2n, False{})
+  +x2 = Pc.Cost(Main(sg, k, v, Args()), Pc.Size.mid{}, [By.Know.nil{}, Two(), Two()], 2n, False{})
+  +x3 = Pc.Cost(Main(sg, k, v, Args()), Pc.Size.large{}, [By.Know.nil{}, Two(), Two()], 2n, False{})
+  +f = By.Fun.cost(2n, x1, x2, x3)
+  +zero = {(%Equal.sym(Nat, j, 0n, some) : Le(_, 0n); {==}) : Le(j, 0n)}
+  +hf = {Kt.with.fun(q, 2n, x1, x2, x3, m,
+    Li.lin([x1, n, j, l, t], [Li.Hy{1n, Li.Ex.add{Li.Ex.k{320n}, Li.Ex.add{Li.Ex.add{Li.Ex.k{0n}, Li.Ex.k{0n}}, Li.Ex.v{0n}}}, Li.Ex.add{Li.Ex.mul{64n, Li.Ex.v{1n}}, Li.Ex.k{246n}}}, Li.Hy{273n, Li.Ex.v{2n}, Li.Ex.k{0n}}], Li.Ex.add{Li.Ex.add{Li.Ex.k{613n}, Li.Ex.mul{273n, Li.Ex.v{2n}}}, Li.Ex.add{Li.Ex.k{42n}, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.k{2n}}, Li.Ex.v{0n}}}}, Li.Ex.mul{64n, Li.Ex.add{Li.Ex.k{15n}, Li.Ex.add{Li.Ex.add{Li.Ex.mul{72n, Li.Ex.v{3n}}, Li.Ex.add{Li.Ex.v{4n}, Li.Ex.v{1n}}}, Li.Ex.k{3n}}}}, {==}, (fun.main(sg, k, v, False{}, Pc.Size.small{}), (zero, {==}))),
+    Li.lin([x2, n, j, l, t], [Li.Hy{1n, Li.Ex.add{Li.Ex.k{320n}, Li.Ex.add{Li.Ex.add{Li.Ex.k{0n}, Li.Ex.k{0n}}, Li.Ex.v{0n}}}, Li.Ex.add{Li.Ex.mul{64n, Li.Ex.v{1n}}, Li.Ex.k{264n}}}, Li.Hy{273n, Li.Ex.v{2n}, Li.Ex.k{0n}}], Li.Ex.add{Li.Ex.add{Li.Ex.k{613n}, Li.Ex.mul{273n, Li.Ex.v{2n}}}, Li.Ex.add{Li.Ex.k{47n}, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.k{2n}}, Li.Ex.v{0n}}}}, Li.Ex.add{Li.Ex.k{123n}, Li.Ex.mul{64n, Li.Ex.add{Li.Ex.k{15n}, Li.Ex.add{Li.Ex.add{Li.Ex.mul{72n, Li.Ex.v{3n}}, Li.Ex.add{Li.Ex.v{4n}, Li.Ex.v{1n}}}, Li.Ex.k{3n}}}}}, {==}, (fun.main(sg, k, v, False{}, Pc.Size.mid{}), (zero, {==}))),
+    Li.lin([x3, n, j, l, t], [Li.Hy{1n, Li.Ex.add{Li.Ex.k{320n}, Li.Ex.add{Li.Ex.add{Li.Ex.k{0n}, Li.Ex.k{0n}}, Li.Ex.v{0n}}}, Li.Ex.add{Li.Ex.mul{64n, Li.Ex.v{1n}}, Li.Ex.k{406n}}}, Li.Hy{273n, Li.Ex.v{2n}, Li.Ex.k{0n}}], Li.Ex.add{Li.Ex.add{Li.Ex.k{613n}, Li.Ex.mul{273n, Li.Ex.v{2n}}}, Li.Ex.add{Li.Ex.k{61n}, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.k{2n}}, Li.Ex.v{0n}}}}, Li.Ex.add{Li.Ex.k{5000n}, Li.Ex.mul{64n, Li.Ex.add{Li.Ex.k{15n}, Li.Ex.add{Li.Ex.add{Li.Ex.mul{72n, Li.Ex.v{3n}}, Li.Ex.add{Li.Ex.v{4n}, Li.Ex.v{1n}}}, Li.Ex.k{3n}}}}}, {==}, (fun.main(sg, k, v, False{}, Pc.Size.large{}), (zero, {==})))) : Le(Nat.add(q, f), m)}
+  Li.lin([j, f, m, a, b, c], [Li.Hy{1n, Li.Ex.add{Li.Ex.add{Li.Ex.k{613n}, Li.Ex.mul{273n, Li.Ex.v{0n}}}, Li.Ex.v{1n}}, Li.Ex.v{2n}}, Li.Hy{1n, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{4n}}, Li.Ex.add{Li.Ex.k{283n}, Li.Ex.mul{273n, Li.Ex.v{0n}}}}, Li.Hy{1n, Li.Ex.v{5n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.k{330n}}}], Li.Ex.add{Li.Ex.v{3n}, Li.Ex.add{Li.Ex.v{4n}, Li.Ex.v{5n}}}, Li.Ex.v{2n}, {==}, (hf, (Ws.sides(ns, k, dead, Def.fun(sg, k, v), dead, qs, few), (tree.le(sg, ns, k, v, dead), {==}))))
+
+def fun.of(r: Maybe<&2, List<&2, Bool>>, +sg: Nm.Trie<Nv.Sig>, +ns: Nm.Trie<Fc.Info>, +k: List<&2, Word(8n)>, +T: Bk.Term, +v: Bk.Term, +dead: Bool, e: {Fc.Term.flags(v) == r : Maybe<&2, List<&2, Bool>>}) ->
+  Le(Fun(ns, k, dead, Def.fun(sg, k, v), Con{dead, Rest(r)}), Nodes(List.length(&2, Word(8n), k), T, v)):
+  match r:
+    case Some{Con{+x, +ds}}:
+      +n = List.length(&2, Bool, Fc.Flags.take(15n, ds))
+      +h = {take.few(15n, ds) : K.P2(Le(n, 15n), Le(n, List.length(&2, Bool, ds)))}
+      fun.some(sg, ns, k, T, v, dead, Fc.Flags.take(15n, ds), K.p2.fst(Le(n, 15n), Le(n, List.length(&2, Bool, ds)), h),
+        %Equal.sym(Maybe<&2, List<&2, Bool>>, Fc.Term.flags(v), Some{Con{x, ds}}, e) : Le(1n+n, Te.Flags.count(_)); K.p2.snd(Le(n, 15n), Le(n, List.length(&2, Bool, ds)), h))
+    case Some{Nil{}}:
+      fun.none(sg, ns, k, T, v, dead, Nil{}, {==}, {==})
+    case None{}:
+      fun.none(sg, ns, k, T, v, dead, Nil{}, {==}, {==})
+
+def fun.le(+sg: Nm.Trie<Nv.Sig>, +ns: Nm.Trie<Fc.Info>, +k: List<&2, Word(8n)>, +T: Bk.Term, +v: Bk.Term) ->
+  Le(Fun(ns, k, Nv.Term.is_dead_fun(v), Def.fun(sg, k, v), Fc.Flags.first(Nv.Term.is_dead_fun(v), Fc.Term.flags(v))), Nodes(List.length(&2, Word(8n), k), T, v)):
+  +d = Nv.Term.is_dead_fun(v)
+  +r = Fc.Term.flags(v)
+  %Equal.sym(List<&2, Bool>, Fc.Flags.first(d, r), Con{d, Rest(r)}, first(d, r)) : Le(Fun(ns, k, d, Def.fun(sg, k, v), _), Nodes(List.length(&2, Word(8n), k), T, v))
+  fun.of(r, sg, ns, k, T, v, d, {==})
+
+def run.le(+sg: Nm.Trie<Nv.Sig>, +ns: Nm.Trie<Fc.Info>, +k: List<&2, Word(8n)>, +T: Bk.Term, +v: Bk.Term) ->
+  Le(Nat.add(Load(Fa.Def.call(ns, Nil{}, Cd.Def.run{k, Def.run(sg, k, v)})), 0n), Nodes(List.length(&2, Word(8n), k), T, v)):
+  +l = List.length(&2, Word(8n), k)
+  +t = Pg.Form.size.term(T)
+  +n = Pg.Form.size.term(v)
+  +a = Load(Fa.Def.call(ns, Nil{}, Cd.Def.run{k, Def.run(sg, k, v)}))
+  +m = Nodes(l, T, v)
+  +x1 = Pc.Cost(Main(sg, k, v, Nil{}), Pc.Size.small{}, [By.Know.nil{}, By.Know.nil{}, By.Know.nil{}], 2n, False{})
+  +x2 = Pc.Cost(Main(sg, k, v, Nil{}), Pc.Size.mid{}, [By.Know.nil{}, By.Know.nil{}, By.Know.nil{}], 2n, False{})
+  +x3 = Pc.Cost(Main(sg, k, v, Nil{}), Pc.Size.large{}, [By.Know.nil{}, By.Know.nil{}, By.Know.nil{}], 2n, False{})
+  +f = By.Fun.cost(1n, x1, x2, x3)
+  +hf = {Kt.with.fun(0n, 1n, x1, x2, x3, m,
+    Li.lin([x1, n, l, t], [Li.Hy{1n, Li.Ex.add{Li.Ex.k{320n}, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.mul{64n, Li.Ex.v{1n}}, Li.Ex.k{396n}}}], Li.Ex.add{Li.Ex.k{0n}, Li.Ex.add{Li.Ex.k{42n}, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.k{1n}}, Li.Ex.v{0n}}}}, Li.Ex.mul{64n, Li.Ex.add{Li.Ex.k{15n}, Li.Ex.add{Li.Ex.add{Li.Ex.mul{72n, Li.Ex.v{2n}}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{1n}}}, Li.Ex.k{3n}}}}, {==}, (run.main(sg, k, v, Pc.Size.small{}), {==})),
+    Li.lin([x2, n, l, t], [Li.Hy{1n, Li.Ex.add{Li.Ex.k{320n}, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.mul{64n, Li.Ex.v{1n}}, Li.Ex.k{406n}}}], Li.Ex.add{Li.Ex.k{0n}, Li.Ex.add{Li.Ex.k{47n}, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.k{1n}}, Li.Ex.v{0n}}}}, Li.Ex.add{Li.Ex.k{123n}, Li.Ex.mul{64n, Li.Ex.add{Li.Ex.k{15n}, Li.Ex.add{Li.Ex.add{Li.Ex.mul{72n, Li.Ex.v{2n}}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{1n}}}, Li.Ex.k{3n}}}}}, {==}, (run.main(sg, k, v, Pc.Size.mid{}), {==})),
+    Li.lin([x3, n, l, t], [Li.Hy{1n, Li.Ex.add{Li.Ex.k{320n}, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.mul{64n, Li.Ex.v{1n}}, Li.Ex.k{534n}}}], Li.Ex.add{Li.Ex.k{0n}, Li.Ex.add{Li.Ex.k{61n}, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.k{1n}}, Li.Ex.v{0n}}}}, Li.Ex.add{Li.Ex.k{5000n}, Li.Ex.mul{64n, Li.Ex.add{Li.Ex.k{15n}, Li.Ex.add{Li.Ex.add{Li.Ex.mul{72n, Li.Ex.v{2n}}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{1n}}}, Li.Ex.k{3n}}}}}, {==}, (run.main(sg, k, v, Pc.Size.large{}), {==}))) : Le(Nat.add(0n, f), m)}
+  Li.lin([f, m, a], [Li.Hy{1n, Li.Ex.add{Li.Ex.k{0n}, Li.Ex.v{0n}}, Li.Ex.v{1n}}, Li.Hy{1n, Li.Ex.v{2n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{0n}}}], Li.Ex.add{Li.Ex.v{2n}, Li.Ex.k{0n}}, Li.Ex.v{1n}, {==}, (hf, (Bs.count(Def.run(sg, k, v), Sm.def.of(Nv.Sig.run{}, sg, k, v), False{}, Nt.Home.def{Nt.Side.call{}, k}, ns, Nt.Fn.call(k), 1n, Nil{}), {==})))
+
+def total.le(takes: Bool, n: Maybe<&2, Nat>, +sg: Nm.Trie<Nv.Sig>, +ns: Nm.Trie<Fc.Info>, +k: List<&2, Word(8n)>, +T: Bk.Term, +v: Bk.Term) -> Le(Total(takes, n, sg, ns, k, v), Nodes(List.length(&2, Word(8n), k), T, v)):
+  match takes n:
+    case True{} Some{1n+_}:
+      fun.le(sg, ns, k, T, v)
+    case True{} Some{0n}:
+      fun.le(sg, ns, k, T, v)
+    case True{} None{}:
+      fun.le(sg, ns, k, T, v)
+    case False{} _:
+      run.le(sg, ns, k, T, v)
+
+def Sp.weight(sg, ns, d):
+  match d:
+    case Bk.Def{+k, +T, +v, _}:
+      total.le(Nv.Term.is_fun(v), Nv.Term.arity(v), sg, ns, k, T, v)
