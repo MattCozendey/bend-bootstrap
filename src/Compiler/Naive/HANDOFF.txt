@@ -1,0 +1,65 @@
+NAIVE: STATE OF THE PROOF OF THE THREE LAWS
+===========================================
+
+GOAL
+  naive.sound, naive.complete, naive.never_wrong of spec.bend, filled in proofs/final.bend.
+
+ROUTE
+  A direct simulation of Eval.step (src/Eval/impl.bend) by the K machine (Code/impl.bend). The old
+  abstract machine (Machine/am, canon) is not used. Old files that are imported:
+  Codegen/sem_subst.bend (ssb.inst_subst; it imports Machine/shared.bend) and
+  Wasm/proofs/run_names.bend (name.eq, name.refl).
+
+FILES (proofs/, each imports only files above it)
+  kit     pairs, Bool, runs of K: KR (some steps), KR1 (one step or more), their composition
+  vals    lists of values: Val.at, snoc, Ext (an environment that grew)
+  ops     the instructions that take and build lists: Ex, Tr (the atom that Ops gives)
+  pick    pick(mask, values): the environment list of a code; trim, wait, enter, entry
+  nodes   Lam;  nodes2: Prj, Mat (one, two);  nodes3: Mat (case, unit)
+  nodes4  leaves, an argument that is a variable, closures, calls of closures
+  bogus   a child that waits for a pair and gets no pair is stuck
+  walk    WP: Eval.walk with the position where it ends; wp.eval, wp.app
+  arity   no_leaf: fewer arguments than Term.arity never reach a leaf
+  eval    a value has no step (vl.none); the parts of a value are values
+  ctx     contexts C of Eval: a step of a part is a step of the whole, a stuck part makes the whole
+          stuck; Pg: progress of Eval (steps, or the same term with a smaller measure)
+  ghost   the values with their meaning: G, tm, te, xa, val, wf, full, ng (a variable)
+  ghost2  a full ghost is a value of Eval (vl.full); Data and pairs agree (data.eq, tv, lv)
+  sigs    the signatures and the defs of a book: sig.get, find.code, glo.val, find.run
+  weight  uw, gw: the measure of a term and of a raw value
+  mask    cv: how App runs; ms.le: a code needs only variables that have binders
+  pend    the arguments that wait (Pn), their K list (pl), Eval's list (ag), what holds (POk)
+  raw     RAW: the raw value of a term; clo.run: a node runs to its closure
+  rawk    raw.k: the raw code of a term gives RAW
+  evn     one step of Eval (or of its walk) at each node: lam.ok, lam.no, prj.ok, ...
+  kwt     KW: the result of the walk of a case tree (leaf, wait, none); kw.map
+  kwl kwp Lam;  kwj Prj;  flds flds2 the fields of a constructor;  kwm kwm2 Mat
+  kwa     leaves, Efq;  kwb: App, and kw: the walk of any term with any arguments, in both modes
+  state   the relation: Cf, Fr (states, frames), kst (the machine's state), tms (Eval's term),
+          als (Eval is not stuck at an earlier argument), mw (the measure), Ok (the invariant),
+          Res (what a state does next)
+  state2  a call with fewer arguments than the arity is a value or stuck
+  state3  kst.nx: only a value with no frame ends the run; rv.lift, st.lift: a move under frames
+  simr simr2   a value goes to a frame (r.fun, r.arg, ..., r.let, r.rwt, r.mina)
+  simk    the end of a walk is a move of the state: kw.f (a function), kw.t (a def)
+  simc    cal: a call;  sima: r.app, the rest of the arguments of a call
+  sims simq    the arguments of a call of a def: sp, r.sl;  tp, bd: raw pairs, free variables
+  spine simsa  sv, spg: the terms that are a spine of a def's call;  sa: the spine runs
+  sime simf simh   ev: a term runs (variables and names; its parts; App)
+  step    step: every state that is Ok has a next move (S.Res)
+
+THE RELATION
+  A ghost G is a value of K with its meaning: val(sg, g) is the K value, tm(g) is the term. An
+  environment list is a ghost too: con{t, a, b}, t: the variable is tainted. wf(g, ds): the
+  invariant (a variable that is not tainted holds a full value: a value of Eval).
+  fun{u, es}   a closure of the node u, made outside of a def's tree
+  par{k, v, xs, u, es}   the def k (body v) on the arguments xs (last first): its walk waits at u
+  thk{u, es}   the thunk of u
+  A state is a Cf on a list of frames Fr (state.bend), on any base stack kf of the machine.
+  Each move (S.Res): one K step or more, and Eval's steps, or no Eval step and a smaller mw.
+  A spine of a def's call evaluates all arguments first, also when Eval is stuck at an earlier one.
+  als(s) says whether this did not happen; a state that is not alive never ends with a value.
+
+PROVEN AND CHECKED (0 failures): all files above. No law is filled yet.
+LEFT: the theorems for both directions from any state that is Ok, the start state, the bytes at the
+  end, final.bend. In kit.bend the last section (am) is not used: delete it at the end.
