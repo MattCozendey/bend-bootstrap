@@ -217,7 +217,7 @@ def body.if(b: Bool, +c: Nt.Ins, +n: Nat, +m: Nat, +ty: U32, +cn: V.Cn, +ns: Nu.
       +ll = {(%Equal.sym(Nat, Lc.Last(c, n, 0n), m, hm) : {Nat.is_lt(_, k) == True{} : Bool}; lt : {Nat.is_lt(Lc.Last(c, n, 0n), k) == True{} : Bool}) : {Nat.is_lt(Lc.Last(c, n, 0n), k) == True{} : Bool}}
       +hp = {Em.Hp.global{} : Em.Hp}
       fine.of(Em.Ins.put(c, U32.from_nat(n), Em.At{t, hp}), l, n, k, ty, cn, ns, Co.Ins.binds(c), ht, declared(m, n, hn, f), Co.code(c, t, hp, n, cx, fs, ds, d, w, start(cn, ns, fs, w, Ad.Lim.at{k}, t, hp, n, h, Ex.has.at(m, k, lt, f), Unit{}, hs),
-        here.good(cn, ns, fs, w, Ad.Lim.at{k}, h), v, Lc.room(c, n, 0n, False{}, k, False{}, ll, (%Equal.sym(Bool, Lc.Cells(c, False{}), False{}, e) : {Lc.Imp(_, False{}) == True{} : Bool}; {==} : {Lc.Imp(Lc.Cells(c, False{}), False{}) == True{} : Bool}))))
+        here.good(cn, ns, fs, w, Ad.Lim.at{k}, h), v, Lc.room(c, n, 0n, False{}, k, False{}, K.lt.weak(Lc.Last(c, n, 0n), k, ll), (%Equal.sym(Bool, Lc.Cells(c, False{}), False{}, e) : {Lc.Imp(_, False{}) == True{} : Bool}; {==} : {Lc.Imp(Lc.Cells(c, False{}), False{}) == True{} : Bool}))))
     case True{}:
       +k: Nat = 2n+m
       +cx = {Ad.Cx{cn, ns, Ad.Lim.at{k}} : Ad.Cx}
@@ -233,7 +233,7 @@ def body.if(b: Bool, +c: Nt.Ins, +n: Nat, +m: Nat, +ty: U32, +cn: V.Cn, +ns: Nu.
       +ok = start(cn, ns, fs, w, Ad.Lim.at{k}, t, hp, n, h, Ex.has.at(m, k, lt, f), hj, hs)
       fine.of(Con{Em.Instr.reg{0}, Em.Put.set(j, q)}, l, n, k, ty, cn, ns, Co.Ins.binds(c), ht, declared(m, n, hn, f), Ad.whole.add(Con{Em.Instr.reg{0}, Em.Put.set(j, q)}, q, cx, Co.Ins.binds(c),
         Ad.then(Con{Em.Instr.reg{0}, Em.Put.set(j, q)}, Em.Put.set(j, q), q, Nil{}, [True{}], Nil{}, cx, Ex.reg(0, Em.Put.set(j, q), Nil{}, cx, {==}, {==}, Ex.ok.regs(Em.At{t, hp}, cx, n, ok)), Ex.set(j, q, Nil{}, cx, hj)),
-        Co.code(c, t, hp, n, cx, fs, ds, d, w, ok, here.good(cn, ns, fs, w, Ad.Lim.at{k}, h), v, Lc.room(c, n, 0n, False{}, k, True{}, ll, imp.true(Lc.Cells(c, False{}))))))
+        Co.code(c, t, hp, n, cx, fs, ds, d, w, ok, here.good(cn, ns, fs, w, Ad.Lim.at{k}, h), v, Lc.room(c, n, 0n, False{}, k, True{}, K.lt.weak(Lc.Last(c, n, 0n), k, ll), imp.true(Lc.Cells(c, False{}))))))
 
 def two(+a: Nat, +b: Nat) -> {Nat.add(a, 2n+b) == 2n+Nat.add(a, b) : Nat}:
   Equal.trans(Nat, Nat.add(a, 2n+b), 1n+Nat.add(a, 1n+b), 2n+Nat.add(a, b), K.add.succ(a, 1n+b), Equal.cong(Nat, Nat, x => 1n+x, Nat.add(a, 1n+b), 1n+Nat.add(a, b), K.add.succ(a, b)))

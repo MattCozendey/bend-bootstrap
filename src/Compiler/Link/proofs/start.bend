@@ -27,6 +27,7 @@ import ../../shared/wasm/index.bend as I
 import ../../shared/wasm/valid.bend as V
 import ../../shared/wasm/eight.bend as Ei
 import ../../shared/wasm/func.bend as F
+import ../../shared/wasm/code.bend as C
 import ../../shared/wasm/cost.bend as Co
 import ../../shared/wasm/step.bend as S
 import ../../shared/wasm/grow.bend as Gw
@@ -220,6 +221,14 @@ def regs.main(+n: Nu.Nums) -> Sa.Regs(Em.Hp.global{}, Ls.Start.regs(), In.Gls.va
   %Equal.sym(List<&2, Nt.Wd>, Ls.Start.regs(), Gc.Regs.words(Gc.Start.regs(Rt.Layout.main())), Ss.regs.main()) : Sa.Regs(Em.Hp.global{}, _, In.Gls.values(Mp.Regs(Md.Regs.start(Rt.Layout.main()))), Nil{}, n)
   regs(Rt.Layout.main(), n, (({==}, {==}), ({==}, ({==}, {==}))))
 
+# Bend compares the two lists here, and not the numbers of the program with them
+def globals(+w: Nat, +gs: List<&2, F.Fn>, +a: Nat, +r: Nat, +ns: List<&2, Word(8n)>) -> {In.Mod.gs(Mp.Mod(w, gs, a, r, ns)) == Mp.Regs(Md.Regs.start(Rt.Layout.main())) : List<&2, List<&2, C.As>>}:
+  {==}
+
+def regs.mod(+w: Nat, +gs: List<&2, F.Fn>, +a: Nat, +r: Nat, +ns: List<&2, Word(8n)>, +n: Nu.Nums) -> Sa.Regs(Em.Hp.global{}, Ls.Start.regs(), In.Gls.values(In.Mod.gs(Mp.Mod(w, gs, a, r, ns))), Nil{}, n):
+  %Equal.sym(List<&2, List<&2, C.As>>, In.Mod.gs(Mp.Mod(w, gs, a, r, ns)), Mp.Regs(Md.Regs.start(Rt.Layout.main())), globals(w, gs, a, r, ns)) : Sa.Regs(Em.Hp.global{}, Ls.Start.regs(), In.Gls.values(_), Nil{}, n)
+  regs.main(n)
+
 # The start
 # ---------
 
@@ -229,4 +238,4 @@ def State(max: Nat, oks: List<&2, Bool>) -> Nt.State:
 
 def glob(+w: Nat, +gs: List<&2, F.Fn>, +a: Nat, +r: Nat, +ns: List<&2, Word(8n)>, -lim: Word(64n), -bits: List<&2, Bool>, +n: Nu.Nums, +max: Nat, -oks: List<&2, Bool>, em: {max == Gw.Limit(lim) : Nat}, l: {Nat.is_le(Rt.Start.pages(), max) == True{} : Bool}) ->
   Do.Glob(In.Fx(Mp.Mod(w, gs, a, r, ns), lim, bits), n, In.Gls.values(In.Mod.gs(Mp.Mod(w, gs, a, r, ns))), Mm.Wasm.Bytes.zero{}, State(max, oks)):
-  (regs.main(n), (Unit{}, (K.le.of_zero(A.Pages.words(Rt.Start.pages())), (l, (em, {==})))))
+  (regs.mod(w, gs, a, r, ns, n), (Unit{}, (K.le.of_zero(A.Pages.words(Rt.Start.pages())), (l, (em, {==})))))

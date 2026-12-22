@@ -361,19 +361,16 @@ def imp.first(b: Bool, +c: Nt.Ins, -l: Bool, h: {Imp(Cells(c, b), l) == True{} :
 def imp.t(+c: Nt.Ins, -l: Bool, h: {Imp(Cells(c, True{}), l) == True{} : Bool}) -> {l == True{} : Bool}:
   imp.first(True{}, c, l, h)
 
-def below(+n: Nat, +l: Nat, +k: Nat, e: {Nat.is_le(1n+n, l) == True{} : Bool}, h: {Nat.is_lt(l, k) == True{} : Bool}) -> {Nat.is_lt(n, k) == True{} : Bool}:
-  K.lt.le.lt(n, l, k, K.le.lt(n, l, e), K.lt.weak(l, k, h))
+def below(+n: Nat, +l: Nat, +k: Nat, e: {Nat.is_le(1n+n, l) == True{} : Bool}, h: {Nat.is_le(l, k) == True{} : Bool}) -> {Nat.is_lt(n, k) == True{} : Bool}:
+  K.lt.le.lt(n, l, k, K.le.lt(n, l, e), h)
 
-def le.lt.lt(+a: Nat, +b: Nat, +c: Nat, h: {Nat.is_le(a, b) == True{} : Bool}, g: {Nat.is_lt(b, c) == True{} : Bool}) -> {Nat.is_lt(a, c) == True{} : Bool}:
-  K.le.lt(a, c, K.le.trans(1n+a, 1n+b, c, h, K.lt.le(b, c, g)))
-
-# each local that c binds is below k, when Last is
-def room(c: Nt.Ins, +n: Nat, +m: Nat, +b: Bool, +k: Nat, +l: Bool, +e: {Nat.is_lt(Last(c, n, m), k) == True{} : Bool}, +g: {Imp(Cells(c, b), l) == True{} : Bool}) -> {Co.Ins.room(c, n, Ad.Lim.at{k}, l) == True{} : Bool}:
+# each local that c binds is below k, when Last is not above it
+def room(c: Nt.Ins, +n: Nat, +m: Nat, +b: Bool, +k: Nat, +l: Bool, +e: {Nat.is_le(Last(c, n, m), k) == True{} : Bool}, +g: {Imp(Cells(c, b), l) == True{} : Bool}) -> {Co.Ins.room(c, n, Ad.Lim.at{k}, l) == True{} : Bool}:
   match c:
     case Nt.Ins.let{_, +c2}:
       K.and.i(Nat.is_lt(n, k), Co.Ins.room(c2, 1n+n, Ad.Lim.at{k}, l), below(n, Last(c2, 1n+n, m), k, last.n(c2, 1n+n, m), e), room(c2, 1n+n, m, b, k, l, e, g))
     case Nt.Ins.if{_, _, _, +h, +k0}:
-      K.and.i(Co.Ins.room(h, n, Ad.Lim.at{k}, l), Co.Ins.room(k0, n, Ad.Lim.at{k}, l), room(h, n, m, b, k, l, le.lt.lt(Last(h, n, m), Last(k0, n, Last(h, n, m)), k, last.m(k0, n, Last(h, n, m)), e), imp.first(Cells(h, b), k0, l, g)), room(k0, n, Last(h, n, m), Cells(h, b), k, l, e, g))
+      K.and.i(Co.Ins.room(h, n, Ad.Lim.at{k}, l), Co.Ins.room(k0, n, Ad.Lim.at{k}, l), room(h, n, m, b, k, l, K.le.trans(Last(h, n, m), Last(k0, n, Last(h, n, m)), k, last.m(k0, n, Last(h, n, m)), e), imp.first(Cells(h, b), k0, l, g)), room(k0, n, Last(h, n, m), Cells(h, b), k, l, e, g))
     case Nt.Ins.cell{_, _, +c2}:
       K.and.i(l, Nat.is_lt(n, k) && Co.Ins.room(c2, 1n+n, Ad.Lim.at{k}, l), imp.t(c2, l, g), K.and.i(Nat.is_lt(n, k), Co.Ins.room(c2, 1n+n, Ad.Lim.at{k}, l), below(n, Last(c2, 1n+n, m), k, last.n(c2, 1n+n, m), e), room(c2, 1n+n, m, True{}, k, l, e, g)))
     case Nt.Ins.call{_, _, +c2}:
