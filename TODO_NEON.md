@@ -197,7 +197,7 @@ Baseline rule: **assume current Bend2 syntax unless stated differently below.** 
 
 ## Proposed Radically Different Syntax (Non-Indent-Based Is Likely Better for Incrementality)
 
-Exploratory alternative for Step 8b: a **TypeScript-like, brace-delimited (`{ ... }`), non-indent syntax** with consistent casing (only types are `PascalCase`; values, fields, functions, and tags are `camelCase`), utility types replacing sigils (`Erased<T>` for `Q0`, `Shared<T>` for `Q2`, default linear `Q1`, `Comptime<T>` for compile-time folding), dot-call sugar (`x.f(y)` -> `f(x, y)`), `device.strategy([...])` for explicit parallelism, and pure fluent proof expressions (`equalIf(...)`). Eliminates whitespace sensitivity for incremental parsing, error recovery, mechanical formatting, and multi-session AI patching while lowering 1-to-1 to BendTT Core:
+Exploratory alternative for Step 8b: a **TypeScript-like, brace-delimited (`{ ... }`), non-indent syntax** with consistent casing (only types are `PascalCase`; values, fields, functions, and tags are `camelCase`), utility types replacing sigils (`Erased<T>` for `Q0`, `Shared<T>` for `Q2`, default linear `Q1`, `Comptime<T>` for compile-time folding), dependent indexed types (`type Vec<T, n: Nat> = switch (n) { ... }`), dot-call sugar (`x.f(y)` -> `f(x, y)`), `device.strategy([...])` for explicit parallelism, pure fluent proof expressions (`equalIf(...)`), and `law` + TypeScript's `satisfies` (plus intrinsic `Erased<...>` return fields) for proving one or many laws. Eliminates whitespace sensitivity for incremental parsing, error recovery, mechanical formatting, and multi-session AI patching while lowering 1-to-1 to BendTT Core:
 
 ```ts
 import { List, Nat } from "std://base"
@@ -205,6 +205,12 @@ import { List, Nat } from "std://base"
 type List<T> =
   | "empty"
   | { tag: "node", head: T, tail: List<T> }
+
+// Dependent indexed type (value inside a type)
+type Vec<T, n: Nat> = switch (n) {
+  case 0: "empty"
+  case k + 1: { tag: "node", head: T, tail: Vec<T, k> }
+}
 
 // Default = linear (Q1, guaranteed in-place Perceus reuse)
 // Shared<T> = multi-use (Q2)
@@ -222,9 +228,31 @@ const reverse = <T>(items: List<T>, acc: List<T>): List<T> =>
     case { tag: "node", head, tail }: reverse(tail, { tag: "node", head, tail: acc })
   }
 
-const reverseTwice = <T>(items: List<T>): Erased<items.reverse("empty").reverse("empty") == items> =>
+// Spec — human-owned laws (erased Q0 automatically)
+law reverseTwice = <T>(items: List<T>) =>
+  items.reverse("empty").reverse("empty") == items
+
+law preservesLength = <T>(items: List<T>) =>
+  items.reverse("empty").length() == items.length()
+
+// Impl — proving ONE law with `satisfies`
+const proveReverseTwice = (<T>(items: List<T>) =>
   switch (items) {
     case "empty": equalIf()
     case { tag: "node", head, tail }: equalIf(reverseAppend(tail, { tag: "node", head, tail: "empty" }))
   }
+) satisfies reverseTwice
+
+// Impl — proving MULTIPLE laws in one verified bundle
+export const reverseProofs = {
+  reverseTwice: proveReverseTwice,
+  preservesLength: <T>(items: List<T>) => ...,
+} satisfies [reverseTwice, preservesLength]
+
+// Mixture — runtime function carrying multiple erased proofs inline (0 runtime cost)
+const sort = (items: List<Nat>): {
+  result: List<Nat>,
+  sorted: Erased<IsSorted<result>>,
+  sameItems: Erased<IsPermutation<items, result>>,
+} => ...
 ```
