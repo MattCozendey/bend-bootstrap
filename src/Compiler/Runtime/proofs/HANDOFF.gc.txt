@@ -1,47 +1,53 @@
 collector: state of the work
 ============================
 
-Laws: gc_spec.bend (layout, start, collect, alloc) and gc_heap.bend (32 laws for the
-proofs on the code of a program). Filled: layout, start, and 29 of gc_heap.
-Open: collect, alloc (gc_spec); enter, ensure, input (gc_heap).
+All 36 laws are proven: 4 in gc_spec.bend (layout, start, collect, alloc) and 32 in
+gc_heap.bend (for the proofs on the code of a program). No law is open, and no proof
+relies on unsafe code. `bend --check-only` on a file that imports all of them says
+"ALL PROOFS CHECK". Not confirmed yet: `bend --verdict` (the proven kernel) did not end
+in 100 seconds.
 
-Files, in the order of their imports
-------------------------------------
+Where each law is filled
+------------------------
+gc_layout layout; gc_start start; gc_collect collect; gc_alloc alloc
+gc_keep   keep, keep.list, keep.all, keeps.refl, keeps.trans, pointer, load.at,
+          holds.words, words.hold, holds.count
+gc_mem    put.words
+gc_write  put, apart.below, apart.above, up, up.cell, set.hp, set.next, next
+gc_cells  apart.hp, up.holds, store, state
+gc_new    cell, load
+gc_free   free, apart.free, free.le
+gc_more   more
+gc_grow   ensure;  gc_enter enter;  gc_input input
+
+How the proof goes, from the bottom
+-----------------------------------
 gc_lin     sums and their order: lin (a <= b from facts), ring, tr
-gc_mem     words of a memory after writes
-gc_keep    what a word holds, when cells stay (laws keep, load.at, ...)
-gc_write   writes and registers (laws put, up, up.cell, ...)
 gc_num, gc_fits   U32 constants; when a sum or an address fits in a word
-gc_cells, gc_size, gc_head, gc_new, gc_free   the other laws of gc_heap
-gc_more    more steps do not change how a run ends (law more)
-gc_does    Does(code, ...): what must hold so that a code gives a result
-gc_ops     what each operation of the machine gives
-gc_funs    the collector's functions in a linked program
-gc_held    words that hold trees carry no mark
+gc_does    Does(code, ...): what must hold so that a code gives a result. A proof of a
+           run is the list of its words and tests, and never repeats the code
+gc_ops, gc_funs   what each operation gives; the collector's functions in a program
+gc_steps   runs in parts, and with fewer steps (from the law more)
 gc_sim     THE theorem on trees: cells that have moved hold the same trees. Used for
-           the nursery, the old space and the slide
+           the nursery, for the old space and for the slide
+gc_held, gc_words, gc_marks, gc_list   words that hold trees, ranges, marks, lists
 gc_copy, gc_move   the runs of Rt.copy and Rt.move
-gc_words, gc_marks, gc_list   ranges of words, marks, lists of trees
-gc_inv, gc_fresh   the invariant of a scan and its steps: skip, set, fresh
-gc_pass, gc_scan   the run of Rt.scan, by induction on its steps
-gc_done, gc_all    the heap after a scan; a whole scan (scan.all)
-gc_slide, gc_down, gc_low   the run of Rt.slide, and the heap after it (slid.list)
-gc_ensure  the run of Rt.ensure (ensure.run)
-
-Plan for the rest
------------------
-1. Rt.reserve, Rt.gather, Rt.room, Rt.major: their runs with Does, from scan.all,
-   slide.run, slid.list, ensure.run.
-2. Rt.collect (saves n words, loads them again) and Rt.alloc: the laws. A run is
-   first shown for one number of steps that is large enough; law more gives the others.
-3. Bounds of Lim.most: Rt.reserve asks for top + n + used words, Rt.major for
-   2 top + n - old, Rt.room for top + m + spare.
-4. enter from collect, ensure from ensure.run, input from alloc.
+gc_inv, gc_fresh   the invariant of a scan and its steps (skip, set, fresh). It speaks
+           of a second memory h, which has no marks: what h's words hold never changes
+gc_pass, gc_scan, gc_done, gc_all   the run of Rt.scan, and the heap after it
+gc_slide, gc_down, gc_low   the run of Rt.slide, and the heap after it
+gc_ensure, gc_need, gc_reach   Rt.ensure; it never fails within the bounds of Lim.most
+gc_room, gc_major, gc_gather, gc_reserve   these functions; Got and Kept say how they end
+gc_code, gc_locals, gc_bytes   the codes of Rt.collect and Rt.alloc in parts
+gc_size, gc_head   Native's test of a new cell. gc_head counts up to Cell.limit() three
+           times (about 20 s), so it is a file of its own
 
 Ways of working
 ---------------
-- chk.sh FILE checks the proofs; scratchpad/gc/mirror.sh checks statements of laws too.
-- Bend must not unfold two terms with a large number: state a fact for variables,
-  and give constants exactly as in the goal.
+- chk.sh FILE checks the proofs, but not the statements of laws. `bun run bendcheck FILE`
+  checks both.
+- Bend must not unfold two terms with a large number, or it counts: state a fact for
+  variables, give constants exactly as in the goal, and do not mix Sp.Le(a, b) with
+  {Nat.is_le(a, b) == True{} : Bool} when a or b has a large number.
 - match only parameters, in the order of their declaration, before any let.
 - To use a part of a pair twice, mark the whole parameter with +, not the part.
