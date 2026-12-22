@@ -97,9 +97,10 @@ def seq.two(-X: Data, -R: Data, -mk: X -> Dr.World -> Dr.Chooser -> R, -Y: Data,
 # FACT: when a run follows its log, and what comes after it too, then both together
 def seq(-X: Data, -R: Data, -mk: X -> Dr.World -> Dr.Chooser -> R, -Y: Data, -S: Data, -nk: Y -> Dr.World -> Dr.Chooser -> S, -post: R -> S, -r: R, -g: Dr.Chooser -> R, +lg: Choices(), f: Follows(X, R, mk, r, lg, g),
   next: @+x: X -> @+w: Dr.World -> @+n: Nat -> @+z: Nat -> @+l: Choices() -> Follows(Y, S, nk, post(mk(x, w, With(n, z, l))), l, h => post(mk(x, w, h)))) -> Follows(Y, S, nk, post(r), lg, h => post(g(h))):
-  (+cs, (+x, (+w, (+n, (+z, (+e, t)))))) = f
-  %Equal.sym(R, r, mk(x, w, With(n, z, Dr.Choices.rev(cs, lg))), e) : Follows(Y, S, nk, post(_), lg, h => post(g(h)))
-  seq.two(X, R, mk, Y, S, nk, post, post(mk(x, w, With(n, z, Dr.Choices.rev(cs, lg)))), g, lg, cs, x, w, t, next(x, w, n, z, Dr.Choices.rev(cs, lg)))
+  use(X, R, mk, r, lg, g, Follows(Y, S, nk, post(r), lg, h => post(g(h))), f, +cs => +x => +w => +n => +z => +e => t =>
+    (%Equal.sym(R, r, mk(x, w, With(n, z, Dr.Choices.rev(cs, lg))), e) : Follows(Y, S, nk, post(_), lg, h => post(g(h)));
+     seq.two(X, R, mk, Y, S, nk, post, post(mk(x, w, With(n, z, Dr.Choices.rev(cs, lg)))), g, lg, cs, x, w, t, next(x, w, n, z, Dr.Choices.rev(cs, lg)))
+     : Follows(Y, S, nk, post(r), lg, h => post(g(h)))))
 
 # Acts
 # ----

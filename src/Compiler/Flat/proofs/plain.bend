@@ -241,12 +241,6 @@ def Weight.is_few(w: Weight, +n: Nat) -> Bool:
     case Weight{f, _, l}:
       Nat.is_le(Nat.mul(2n, f), n) && Nat.is_le(Nat.mul(4n, l), n)
 
-# at most one function and one label for each node, and 64 bytes
-def Weight.is_light(w: Weight, +n: Nat) -> Bool:
-  match w:
-    case Weight{f, x, l}:
-      Nat.is_le(f, n) && Nat.is_le(l, n) && Nat.is_le(x, Nat.mul(64n, n))
-
 # what functions take of a module: a function whose code has m bytes counts as m + 7, 2 for
 # its size in front of it, and 5 for its share of the numbers that the linker leaves free
 def Bodies.load(bs: List<&2, Ob.Body>) -> Nat:
@@ -260,6 +254,13 @@ def Obj.load(o: Ob.Obj) -> Nat:
   match o:
     case Ob.Obj{_, _, bs, _}:
       Bodies.load(bs)
+
+def Plain.load(s: Nt.Side, sg: Nm.Trie<Nv.Sig>, ns: Nm.Trie<Fc.Info>, d: Bk.Def) -> Nat:
+  Obj.load(Ob.Obj.of(Sl.Blocks.funs(Plain.blocks(s, sg, ns, d))))
+
+# that of the three objects of d
+def Def.load(+sg: Nm.Trie<Nv.Sig>, +ns: Nm.Trie<Fc.Info>, +d: Bk.Def) -> Nat:
+  Nat.add(Plain.load(Nt.Side.call{}, sg, ns, d), Nat.add(Plain.load(Nt.Side.value{}, sg, ns, d), Plain.load(Nt.Side.tree{}, sg, ns, d)))
 
 def Start.is_light(+o: Ob.Obj) -> Bool:
   Weight.is_few(Obj.weight(o), 8n) && Nat.is_le(Obj.load(o), 512n)
