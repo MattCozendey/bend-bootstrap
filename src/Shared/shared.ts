@@ -37,7 +37,15 @@ const LAKE_ENV = {
 const STACK_BYTES = 2_000_000_000;
 const STACK_VAR = "BUN_JSC_maxPerThreadStackUsage";
 const STACK_LIMIT = `ulimit -s ${STACK_BYTES / 1024}`;
-const STACK_ENV = { ...process.env, [STACK_VAR]: String(STACK_BYTES) };
+// JavaScriptCore collects later on a machine with more memory. Told RAM_BYTES, it holds 4.4 GB while
+// Bend checks the book of src/main.bend, and 6.8 GB at most while Bend writes it
+const RAM_BYTES = 4_000_000_000;
+const RAM_VAR = "BUN_JSC_forceRAMSize";
+const BEND_ENV = {
+  ...process.env,
+  [STACK_VAR]: String(STACK_BYTES),
+  [RAM_VAR]: String(RAM_BYTES),
+};
 const BIG_STACK =
   process.platform === "win32" ? [] : ["sh", "-c", `${STACK_LIMIT} && exec "$0" "$@"`];
 
@@ -50,7 +58,7 @@ const BEND_BUN =
         "-e",
         "bash",
         "-lc",
-        `${STACK_LIMIT} && export ${STACK_VAR}=${STACK_BYTES} && ` +
+        `${STACK_LIMIT} && export ${STACK_VAR}=${STACK_BYTES} ${RAM_VAR}=${RAM_BYTES} && ` +
           'for a; do case $a in [A-Za-z]:[\\\\/]*) a=$(wslpath -a "$a");; esac; set -- "$@" "$a"; shift; done; exec bun "$@"',
         "bun",
       ]
@@ -66,7 +74,7 @@ export const getFileHash = (file: string): string =>
 // that runs it (src/Shared/progress.ts)
 export const getBend = (file: string, out: string, cli = join(REPO, "bend/bend2/main.ts")) => ({
   cmd: [...BEND_BUN, cli, file, "-o", out],
-  env: STACK_ENV,
+  env: BEND_ENV,
   stdout: "ignore" as const,
 });
 
@@ -74,7 +82,7 @@ export const getBend = (file: string, out: string, cli = join(REPO, "bend/bend2/
 // kernel's, which --verdict adds
 export const getBendCheck = (file: string) => ({
   cmd: [...BEND_BUN, join(REPO, "bend/bend2/main.ts"), file, "--check-only"],
-  env: STACK_ENV,
+  env: BEND_ENV,
 });
 
 // `lake <args>` at the root of the Lean project (the repo), with these variables
