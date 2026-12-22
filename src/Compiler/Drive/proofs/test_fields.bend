@@ -253,13 +253,36 @@ def view.tup(q: Bk.Quan, +j: List<&2, Word(8n)>, +z: Cd.Val, -k: List<&2, Word(8
       %Equal.sym(Maybe<&2, R.Ctor>, Some{R.Ctor{j, z}}, Some{R.Ctor{k, t}}, h) : G(Cd.Val.tup{Bk.Quan.Q2{}, Cd.Val.lab{Ctor.name(_)}, Ctor.rest(_)})
       f(Bk.Quan.Q2{}, {==})
 
+def view.not(+q: Bk.Quan, +y: Cd.Val, +z: Cd.Val, -k: List<&2, Word(8n)>, -t: Cd.Val, -G: Type, h: {R.K.view(Cd.Val.tup{q, y, z}) == Some{R.Ctor{k, t}} : Maybe<&2, R.Ctor>}, e: {No.Val.is_lab(y) == False{} : Bool}) -> G:
+  K.none.some(R.Ctor, G, R.Ctor{k, t}, Equal.trans(Maybe<&2, R.Ctor>, None{}, R.K.view(Cd.Val.tup{q, y, z}), Some{R.Ctor{k, t}}, Equal.sym(Maybe<&2, R.Ctor>, R.K.view(Cd.Val.tup{q, y, z}), None{}, No.view.none(q, y, z, e)), h))
+
+def view.pair(+q: Bk.Quan, +y: Cd.Val, +z: Cd.Val, -k: List<&2, Word(8n)>, -t: Cd.Val, -G: Cd.Val -> Type, h: {R.K.view(Cd.Val.tup{q, y, z}) == Some{R.Ctor{k, t}} : Maybe<&2, R.Ctor>},
+  f: @+p: Bk.Quan -> @+d: {Cd.Quan.is_dead(p) == False{} : Bool} -> G(Cd.Val.tup{p, Cd.Val.lab{k}, t})) -> G(Cd.Val.tup{q, y, z}):
+  match y:
+    case Cd.Val.lab{+j}:
+      view.tup(q, j, z, k, t, G, h, f)
+    case Cd.Val.rfl{}:
+      view.not(q, y, z, k, t, G(Cd.Val.tup{q, y, z}), h, {==})
+    case Cd.Val.opq{}:
+      view.not(q, y, z, k, t, G(Cd.Val.tup{q, y, z}), h, {==})
+    case Cd.Val.tup{_, _, _}:
+      view.not(q, y, z, k, t, G(Cd.Val.tup{q, y, z}), h, {==})
+    case Cd.Val.fun{_, _, _}:
+      view.not(q, y, z, k, t, G(Cd.Val.tup{q, y, z}), h, {==})
+    case Cd.Val.exp{_, _}:
+      view.not(q, y, z, k, t, G(Cd.Val.tup{q, y, z}), h, {==})
+    case Cd.Val.pap{_, _, _}:
+      view.not(q, y, z, k, t, G(Cd.Val.tup{q, y, z}), h, {==})
+    case Cd.Val.nil{}:
+      view.not(q, y, z, k, t, G(Cd.Val.tup{q, y, z}), h, {==})
+    case Cd.Val.con{_, _}:
+      view.not(q, y, z, k, t, G(Cd.Val.tup{q, y, z}), h, {==})
+
 def view.use(v: Cd.Val, -k: List<&2, Word(8n)>, -t: Cd.Val, -G: Cd.Val -> Type, h: {R.K.view(v) == Some{R.Ctor{k, t}} : Maybe<&2, R.Ctor>},
   f: @+q: Bk.Quan -> @+d: {Cd.Quan.is_dead(q) == False{} : Bool} -> G(Cd.Val.tup{q, Cd.Val.lab{k}, t})) -> G(v):
   match v:
-    case Cd.Val.tup{q, Cd.Val.lab{+j}, +z}:
-      view.tup(q, j, z, k, t, G, h, f)
     case Cd.Val.tup{+q, +y, +z}:
-      K.none.some(R.Ctor, G(v), R.Ctor{k, t}, Equal.trans(Maybe<&2, R.Ctor>, None{}, R.K.view(v), Some{R.Ctor{k, t}}, Equal.sym(Maybe<&2, R.Ctor>, R.K.view(v), None{}, No.view.none(q, y, z, ?A)), h))
+      view.pair(q, y, z, k, t, G, h, f)
     case Cd.Val.lab{_}:
       K.none.some(R.Ctor, G(v), R.Ctor{k, t}, h)
     case Cd.Val.rfl{}:
@@ -276,3 +299,16 @@ def view.use(v: Cd.Val, -k: List<&2, Word(8n)>, -t: Cd.Val, -G: Cd.Val -> Type, 
       K.none.some(R.Ctor, G(v), R.Ctor{k, t}, h)
     case Cd.Val.con{_, _}:
       K.none.some(R.Ctor, G(v), R.Ctor{k, t}, h)
+
+# the fields of a value that is clean, and Data when so says so
+def view.each(+v: Cd.Val, -k: List<&2, Word(8n)>, +n: Nat, -xs: Cd.Val, +so: Dr.Sort, h: R.View(v, k, n, xs), c: R.True(Ks.Val.is_clean(v)), d: Datas(so, v)) -> Each(xs, so):
+  (+t, (e, g)) = h
+  view.use(v, k, t, w => R.True(Ks.Val.is_clean(w)) -> Datas(so, w) -> Each(xs, so), e,
+    q => l => a => b => fields.each(n, t, so, xs, K.and.r(True{}, Ks.Val.is_clean(t), a), datas.map(so, Cd.Val.tup{q, Cd.Val.lab{k}, t}, t, b, z => K.and.r(Bool.or(Cd.Quan.is_dead(q), True{}), Cd.Val.is_data(t), z)), g))(c, d)
+
+# the constructor that has these fields
+def ctor.clean(-k: List<&2, Word(8n)>, +xs: Cd.Val, -so: Dr.Sort, h: Each(xs, so)) -> R.True(Ks.Val.is_clean(D.K.ctor(k, xs))):
+  K.and.i(True{}, Ks.Val.is_clean(D.K.row(xs)), {==}, Each.clean(xs, so, h))
+
+def ctor.data(-k: List<&2, Word(8n)>, +xs: Cd.Val, +so: Dr.Sort, h: Each(xs, so)) -> Datas(so, D.K.ctor(k, xs)):
+  datas.map(so, D.K.row(xs), D.K.ctor(k, xs), Each.data(xs, so, h), z => K.and.i(True{}, Cd.Val.is_data(D.K.row(xs)), {==}, z))

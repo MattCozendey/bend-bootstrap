@@ -85,20 +85,12 @@ def Place(-lists: Bool, -t: Dr.Tpl, -x: R.Cx, -n: Nat, -env: Fl.Val, -kf: List<&
   R.P3(R.At(x, n, D.Tpl.pos.if(lists, t, R.Cx.env(x), env, kf)), R.Held(x, n, 4n, D.Tpl.words(t, R.Cx.env(x), env, kf)),
     Sigma<&2, &2, Cd.Val, ys => R.P2(R.Is(D.Val.den(R.Cx.env(x), env), ys), R.Held(x, n, 5n, R.Gives(ys, kf)))>)
 
-# the words of K's state at the place s
-def Step.size(s: Cd.Step) -> Nat:
-  match s:
-    case Cd.Step.next{Cd.State{_, e, fs}}:
-      Nat.add(Sp.Val.words(e, True{}), Sp.Frames.words(fs))
-    case _:
-      0n
-
 # K has the arguments of a call in one list, and held it: the plain code makes this list
 # again from the values that the block of the calls gets
 def Called(f: Nt.Fn, -x: R.Cx, -n: Nat) -> Data:
   match f:
     case Nt.Fn.def{Nt.Side.call{}, _, 0n}:
-      R.Held(x, n, 4n, Step.size(R.Cx.at(x, n)))
+      R.Held(x, n, 4n, R.Step.size(R.Cx.at(x, n)))
     case _:
       Unit
 

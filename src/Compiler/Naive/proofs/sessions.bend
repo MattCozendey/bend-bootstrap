@@ -655,7 +655,53 @@ def mem.con(+ds: List<&2, Bk.Def>, +n: Nat, +r: List<&2, Word(8n)>, +rest: List<
   (+t, +g, _) = hc
   mem.val(ds, n, r, rest, q, k, tk, ho, t, m, ns, ai(El.Eval.steps(m, ds, Sn.Session.resume(tk, r)), ds), g, ih(t))
 
-# no words after a turn that asks for nothing
-def mem.zero(rs: List<&2, List<&2, Word(8n)>>, +ds: List<&2, Bk.Def>, +n: Nat, -T: Nu.Turn, +G: Nat, e: @+r: List<&2, List<&2, Word(8n)>> -> {Nu.Book.turns.words(r, T, n, ds) == 0n : Nat}) -> Hd(Nu.Book.turns.words(rs, T, n, ds), G):
-  %Equal.sym(Nat, Nu.Book.turns.words(rs, T, n, ds), 0n, e(rs)) : Hd(_, G)
-  hd.zero(G)
+# T and S: how the turn at hand ended, for K in at most n steps and for Eval
+def mem.go(rs: List<&2, List<&2, Word(8n)>>, ns: List<&2, Nat>, +ds: List<&2, Bk.Def>, +n: Nat, T: Nu.Turn, S: Maybe<&2, Sn.Session.Step>, rel: MRel(ds, T, S), -tr: Sn.Session.Trace,
+  g: {Sn.Session.gives.turn(ds, rs, S, ns) == Some{tr} : Maybe<&2, Sn.Session.Trace>}) -> Ms(ds, n, rs, ns, T, S):
+  match rs ns T S:
+    case Nil{} ns0 T0 S0:
+      hd.zero(Sn.Session.largest.turn(ds, Nil{}, S0, ns0))
+    case Con{r, rest} ns0 Nu.Turn.halt{_} S0:
+      hd.zero(Sn.Session.largest.turn(ds, Con{r, rest}, S0, ns0))
+    case Con{r, rest} ns0 Nu.Turn.none{} S0:
+      hd.zero(Sn.Session.largest.turn(ds, Con{r, rest}, S0, ns0))
+    case Con{r, rest} ns0 Nu.Turn.wrong{} S0:
+      hd.zero(Sn.Session.largest.turn(ds, Con{r, rest}, S0, ns0))
+    case Con{r, rest} ns0 Nu.Turn.more{} S0:
+      hd.zero(Sn.Session.largest.turn(ds, Con{r, rest}, S0, ns0))
+    case Con{r, rest} ns0 Nu.Turn.ask{q, k} None{}:
+      Empty.absurd(Ms(ds, n, Con{r, rest}, ns0, Nu.Turn.ask{q, k}, None{}), rel)
+    case Con{r, rest} ns0 Nu.Turn.ask{q, k} Some{Sn.Session.Step.halt{o}}:
+      Empty.absurd(Ms(ds, n, Con{r, rest}, ns0, Nu.Turn.ask{q, k}, Some{Sn.Session.Step.halt{o}}), rel)
+    case Con{r, rest} Nil{} Nu.Turn.ask{q, k} Some{Sn.Session.Step.do{p, tk}}:
+      tr.no(Ms(ds, n, Con{r, rest}, Nil{}, Nu.Turn.ask{q, k}, Some{Sn.Session.Step.do{p, tk}}), tr, g)
+    case Con{+r, +rest} Con{+m, +ns2} Nu.Turn.ask{+q, +k} Some{Sn.Session.Step.do{+p, +tk}}:
+      mem.con(ds, n, r, rest, q, k, tk, rel, tr, m, ns2, p, cons.inv(p, Sn.Session.gives.turn(ds, rest, At(ds, m, Sn.Session.resume(tk, r)), ns2), tr, g),
+        t => rl => h => mem.go(rest, ns2, ds, n, Nu.Book.turn(n, ds, Some{k}, r), At(ds, m, Sn.Session.resume(tk, r)), rl, t, h))
+
+def ends.first(+ds: List<&2, Bk.Def>, +i: List<&2, Word(8n)>, -u: Bk.Term, h: Sigma<&2, &2, Cd.Val, v => K.P2(Tn.Ends(ds, Cd.State.run(2n, Nv.Book.code(ds), Sp.Book.begin(ds, i)), v), Tn.Of(ds, v, u))>) ->
+  Sigma<&2, &2, Cd.Val, v => K.P2(Tn.Ends(ds, Sp.Book.begin(ds, i), v), Tn.Of(ds, v, u))>:
+  (+v, (+n, e), hv) = h
+  (v, (2n+n, Equal.trans(Cd.Step, Sp.Book.run(2n+n, ds, i), Cd.State.run(n, Nv.Book.code(ds), Cd.State.run(2n, Nv.Book.code(ds), Sp.Book.begin(ds, i))), Cd.Step.done{v}, K.run_add(2n, n, Nv.Book.code(ds), Sp.Book.begin(ds, i)), e)), hv)
+
+def mem.first(+ds: List<&2, Bk.Def>, +i: List<&2, Word(8n)>, +rs: List<&2, List<&2, Word(8n)>>, +n: Nat, +m: Nat, +ns: List<&2, Nat>, -tr: Sn.Session.Trace, a: AI<ds, El.Eval.steps(m, ds, Pg.Program.start(i))>,
+  g: {Sn.Session.gives.turn(ds, rs, At(ds, m, Pg.Program.start(i)), ns) == Some{tr} : Maybe<&2, Sn.Session.Trace>}) -> Hd(Nu.Book.words(n, ds, i, rs), Sn.Session.largest.of(Some{ds}, Con{m, ns}, i, rs)):
+  match a:
+    case AI.val{+u, +e, +hv}:
+      +s = Sp.Book.begin(ds, i)
+      +x = Pg.Program.start(i)
+      +G = Pg.Program.largest.go(m, ds, x)
+      hd.max(Nu.Turn.words(n, ds, None{}, i), Nu.Book.turns.words(rs, Nu.Book.turn(n, ds, None{}, i), n, ds), G, Sn.Session.largest.turn(ds, rs, At(ds, m, x), ns),
+        Pk.hw.max(Nu.Start.words(None{}, i), Nu.Run.words(n, Nv.Book.code(ds), s), Nat.mul(5n, G), start.few0(ds, i, m), run.few0(n, 0n, ds, i, m, u, hv, e, s, {==})),
+        mem.go(rs, ns, ds, n, Nu.Book.turn(n, ds, None{}, i), At(ds, m, x),
+          (%Equal.sym(Maybe<&2, Sn.Session.Step>, At(ds, m, x), Sn.Session.unstep(u), at.val(ds, m, x, u, e, hv)) : MRel(ds, Nu.Book.turn(n, ds, None{}, i), _);
+            mrel.run(ds, s, u, n, Cd.State.run(n, Nv.Book.code(ds), s), {==}, ends.first(ds, i, u, Tn.complete(ds, Cd.State.run(2n, Nv.Book.code(ds), s), x, Tn.first(ds, i), m, u, hv, e))) : MRel(ds, Nu.Book.turn(n, ds, None{}, i), At(ds, m, x))), tr, g))
+    case AI.no{e}:
+      gives.no(rs, Hd(Nu.Book.words(n, ds, i, rs), Sn.Session.largest.of(Some{ds}, Con{m, ns}, i, rs)), ds, At(ds, m, Pg.Program.start(i)), ns, tr, e, g)
+
+def Nu.session.memory(ds, i, rs, ns, tr, h, n):
+  match ns:
+    case Nil{}:
+      tr.no(Hd(Nu.Book.words(n, ds, i, rs), Sn.Session.largest.of(Some{ds}, Nil{}, i, rs)), tr, h)
+    case Con{+m, +ns2}:
+      mem.first(ds, i, rs, n, m, ns2, tr, ai(El.Eval.steps(m, ds, Pg.Program.start(i)), ds), h)
