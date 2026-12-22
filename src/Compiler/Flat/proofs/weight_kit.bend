@@ -50,28 +50,29 @@ def words.le(dead: Bool) -> Le(Nat.mul(2n, By.Fun.words(dead)), 8n):
 def least.left(+a: Nat, +b: Nat, +m: Nat, h: Le(Nat.add(a, b), m)) -> Le(a, m):
   K.le.trans(a, Nat.add(a, b), m, K.le.add(a, b), h)
 
+# By.Fun.cost with b for its 5000 bytes. In sums b is a variable: the Lean kernel counts a number of
+# 5000 down one by one where it compares two sums
+def Cost(+b: Nat, +nw: Nat, x: Nat, m: Nat, y: Nat) -> Nat:
+  Nat.max(Nat.add(42n, Nat.add(Nat.mul(2n, nw), x)),
+    Nat.max(Nat.sub(Nat.add(47n, Nat.add(Nat.mul(2n, nw), m)), 123n), Nat.sub(Nat.add(61n, Nat.add(Nat.mul(2n, nw), y)), b)))
+
 # a function of nw words in a sum: each of its three forms fits
-def with.fun(+q: Nat, +nw: Nat, +x: Nat, +y: Nat, +z: Nat, +m: Nat, +h: Le(Nat.add(q, Nat.add(42n, Nat.add(Nat.mul(2n, nw), x))), m), g: Le(Nat.add(q, Nat.add(47n, Nat.add(Nat.mul(2n, nw), y))), Nat.add(123n, m)), i: Le(Nat.add(q, Nat.add(61n, Nat.add(Nat.mul(2n, nw), z))), Nat.add(5000n, m))) ->
-  Le(Nat.add(q, By.Fun.cost(nw, x, y, z)), m):
+def with.any(+b: Nat, +q: Nat, +nw: Nat, +x: Nat, +y: Nat, +z: Nat, +m: Nat, +h: Le(Nat.add(q, Nat.add(42n, Nat.add(Nat.mul(2n, nw), x))), m), g: Le(Nat.add(q, Nat.add(47n, Nat.add(Nat.mul(2n, nw), y))), Nat.add(123n, m)), i: Le(Nat.add(q, Nat.add(61n, Nat.add(Nat.mul(2n, nw), z))), Nat.add(b, m))) -> Le(Nat.add(q, Cost(b, nw, x, y, z)), m):
   +a = Nat.add(42n, Nat.add(Nat.mul(2n, nw), x))
-  +b = Nat.add(47n, Nat.add(Nat.mul(2n, nw), y))
-  +c = Nat.add(61n, Nat.add(Nat.mul(2n, nw), z))
+  +c = Nat.add(47n, Nat.add(Nat.mul(2n, nw), y))
+  +d = Nat.add(61n, Nat.add(Nat.mul(2n, nw), z))
   +h0 = least.left(q, a, m, h)
-  with.max(q, a, Nat.max(Nat.sub(b, 123n), Nat.sub(c, 5000n)), m, h, with.max(q, Nat.sub(b, 123n), Nat.sub(c, 5000n), m, with.sub(q, b, 123n, m, h0, g), with.sub(q, c, 5000n, m, h0, i)))
+  with.max(q, a, Nat.max(Nat.sub(c, 123n), Nat.sub(d, b)), m, h, with.max(q, Nat.sub(c, 123n), Nat.sub(d, b), m, with.sub(q, c, 123n, m, h0, g), with.sub(q, d, b, m, h0, i)))
 
-def above(p: Nat, +m: Nat) -> Le(m, Nat.add(p, m)):
-  match p:
-    case 0n:
-      K.le.refl(m)
-    case 1n+(+r):
-      K.le.succ(m, Nat.add(r, m), above(r, m))
+def with.fun(+q: Nat, +nw: Nat, +x: Nat, +y: Nat, +z: Nat, +m: Nat, +h: Le(Nat.add(q, Nat.add(42n, Nat.add(Nat.mul(2n, nw), x))), m), g: Le(Nat.add(q, Nat.add(47n, Nat.add(Nat.mul(2n, nw), y))), Nat.add(123n, m)), i: Le(Nat.add(q, Nat.add(61n, Nat.add(Nat.mul(2n, nw), z))), Nat.add(5000n, m))) -> Le(Nat.add(q, By.Fun.cost(nw, x, y, z)), m):
+  with.any(5000n, q, nw, x, y, z, m, h, g, i)
 
-# the same with 400 bytes for the largest form. It is enough each time, and a sum with 5000 takes the
-# Lean kernel some seconds
-def with.near(+q: Nat, +nw: Nat, +x: Nat, +y: Nat, +z: Nat, +m: Nat, +h: Le(Nat.add(q, Nat.add(42n, Nat.add(Nat.mul(2n, nw), x))), m), g: Le(Nat.add(q, Nat.add(47n, Nat.add(Nat.mul(2n, nw), y))), Nat.add(123n, m)), i: Le(Nat.add(q, Nat.add(61n, Nat.add(Nat.mul(2n, nw), z))), Nat.add(400n, m))) ->
-  Le(Nat.add(q, By.Fun.cost(nw, x, y, z)), m):
-  +c = Nat.add(q, Nat.add(61n, Nat.add(Nat.mul(2n, nw), z)))
-  with.fun(q, nw, x, y, z, m, h, g, K.le.trans(c, Nat.add(400n, m), Nat.add(5000n, m), i, above(4600n, m)))
+def up(+a: Nat, +b: Nat, +c: Nat, +m: Nat, h: Le(c, Nat.add(a, m)), e: Le(a, b)) -> Le(c, Nat.add(b, m)):
+  Li.lin([a, b, c, m], [Li.Hy{1n, Li.Ex.v{2n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{3n}}}, Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.v{1n}}], Li.Ex.v{2n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{3n}}, {==}, (h, (e, {==})))
+
+# the same with 400 bytes for the largest form, which is enough nearly each time
+def with.near(+q: Nat, +nw: Nat, +x: Nat, +y: Nat, +z: Nat, +m: Nat, +h: Le(Nat.add(q, Nat.add(42n, Nat.add(Nat.mul(2n, nw), x))), m), g: Le(Nat.add(q, Nat.add(47n, Nat.add(Nat.mul(2n, nw), y))), Nat.add(123n, m)), i: Le(Nat.add(q, Nat.add(61n, Nat.add(Nat.mul(2n, nw), z))), Nat.add(400n, m))) -> Le(Nat.add(q, By.Fun.cost(nw, x, y, z)), m):
+  with.any(5000n, q, nw, x, y, z, m, h, g, up(400n, 5000n, Nat.add(q, Nat.add(61n, Nat.add(Nat.mul(2n, nw), z))), m, i, {==}))
 
 def max.l(+a: Nat, +b: Nat) -> Le(a, Nat.max(a, b)):
   A.max.l(a, b)

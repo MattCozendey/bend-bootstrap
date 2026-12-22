@@ -34,6 +34,8 @@ import ./build.bend as Bu
 import ./batch.bend as Ba
 import ./huge.bend as Hu
 import ../shared/wasm/kit.bend as Wk
+# the proofs of the laws that are used here
+import ../Build/proofs/status.bend as Bt
 
 # Books of a compile
 # ------------------
