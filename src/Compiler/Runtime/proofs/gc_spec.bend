@@ -1,0 +1,444 @@
+# collector: what a collection keeps, and how much memory it needs
+# ================================================================
+#
+# Rt.collect and Rt.alloc of ../impl.bend, as Ins.run of Native runs them. A
+# value is a tree here, without addresses: a collection moves its cells, and
+# gives words that hold the same trees.
+#
+# A collection happens at two places:
+#   Rt.collect  at the start of a function that asks for room (Select's Fun.of).
+#               It keeps the words of this function, and the last one, a frame,
+#               holds all that the run needs later. It forgets Reg.next, which
+#               nothing reads between Rt.turn and Rt.done.
+#   Rt.alloc    between two turns. It keeps Reg.next, the only word that the
+#               next turn needs.
+
+import Base
+import ../../Native/impl.bend as Nt
+import ../../Select/impl.bend as Sl
+import ../impl.bend as Rt
+
+def And(-A: Data, -B: Data) -> Data:
+  Sigma<&2, &2, A, _ => B>
+
+def Alt(-A: Data, -B: Data) -> Data:
+  Either<&2, &2, A, B>
+
+def Le(a: Nat, b: Nat) -> Data:
+  {Nat.is_le(a, b) == True{} : Bool}
+
+def Lt(a: Nat, b: Nat) -> Data:
+  {Nat.is_lt(a, b) == True{} : Bool}
+
+# Trees
+# -----
+
+# what a word holds; a cell that two words point to is there twice
+type Tree is Data:
+  # a word that is no pointer
+  Tree.leaf{w: Nt.Wd}
+  # a pointer to a cell of the kind t with the words xs; d: the value is Data
+  Tree.cell{t: Nt.Cell, d: Bool, xs: Tree}
+  # a list of words
+  Tree.nil{}
+  Tree.con{x: Tree, xs: Tree}
+
+# how many words the list xs has
+def Tree.count(xs: Tree) -> Nat:
+  match xs:
+    case Tree.con{_, rest}:
+      1n+Tree.count(rest)
+    case _:
+      0n
+
+# the words of all cells of x
+def Tree.words(x: Tree) -> Nat:
+  match x:
+    case Tree.cell{_, _, +xs}:
+      Nat.add(Tree.count(xs), Tree.words(xs))
+    case Tree.con{y, xs}:
+      Nat.add(Tree.words(y), Tree.words(xs))
+    case _:
+      0n
+
+# Cells
+# -----
+
+# n words at the address a
+type Spot is Data:
+  Spot{a: Nat, n: Nat}
+
+# the cells ps, the last one first, lie between the addresses lo and hi, and no
+# two of them overlap
+def Spots.fit(ps: List<&2, Spot>, +lo: Nat, +hi: Nat) -> Data:
+  match ps:
+    case Nil{}:
+      Le(lo, hi)
+    case Con{Spot{+a, +n}, rest}:
+      And(Le(1n, n), And(Le(Nat.add(n, a), hi), Spots.fit(rest, lo, a)))
+
+# one of the cells ps has n words at the address a
+def Spots.has(ps: List<&2, Spot>, +a: Nat, +n: Nat) -> Data:
+  match ps:
+    case Nil{}:
+      Empty
+    case Con{Spot{b, m}, rest}:
+      Alt(And({b == a : Nat}, {m == n : Nat}), Spots.has(rest, a, n))
+
+# whether w is a value with no cell or the first word of a cell, which a
+# collection copies as it is
+def Wd.is_plain(w: Nt.Wd) -> Bool:
+  match w:
+    case Nt.Wd.ptr{_, _, _}:
+      False{}
+    case Nt.Wd.none{}:
+      False{}
+    case Nt.Wd.fwd{_}:
+      False{}
+    case Nt.Wd.adr{_}:
+      False{}
+    case Nt.Wd.num{_}:
+      False{}
+    case Nt.Wd.slot{_, _}:
+      False{}
+    case Nt.Wd.raw{_}:
+      False{}
+    case _:
+      True{}
+
+# the words from the address a on are the leaves xs
+def Holds.leaves(xs: Tree, +m: List<&2, Nt.Wd>, +a: Nat) -> Data:
+  match xs:
+    case Tree.nil{}:
+      Unit
+    case Tree.con{Tree.leaf{w}, rest}:
+      And({w == Nt.Mem.get(m, a) : Nt.Wd}, Holds.leaves(rest, m, 1n+a))
+    case _:
+      Empty
+
+# the word w holds the tree x in the memory m, whose nursery has the cells new
+# and whose old space has the cells old. A cell of the old space points to no
+# cell of the nursery, and one below the nursery, the bottom frame, to none at
+# all. An address w holds the list x when the words from w on do
+def Holds(x: Tree, +m: List<&2, Nt.Wd>, +new: List<&2, Spot>, +old: List<&2, Spot>, w: Nt.Wd) -> Data:
+  match x w:
+    case Tree.leaf{v} +u:
+      And({v == u : Nt.Wd}, {Wd.is_plain(u) == True{} : Bool})
+    case Tree.cell{t, d, +xs} Nt.Wd.ptr{+u, e, +a}:
+      +n = Tree.count(xs)
+      And({t == u : Nt.Cell}, And({d == e : Bool},
+        And({Nt.Op.size.of(u, Nt.Mem.get(m, a)) == Some{Nt.Wd.num{n}} : Maybe<&2, Nt.Wd>},
+          Alt(And(Spots.has(new, a, n), Holds(xs, m, new, old, Nt.Wd.adr{a})),
+            Alt(And(Spots.has(old, a, n), Holds(xs, m, Nil{}, old, Nt.Wd.adr{a})),
+              And(Le(1n, n), And(Le(Nat.add(n, a), Rt.Nursery.start()), Holds.leaves(xs, m, a))))))))
+    case Tree.nil{} Nt.Wd.adr{_}:
+      Unit
+    case Tree.con{y, xs} Nt.Wd.adr{+a}:
+      And(Holds(y, m, new, old, Nt.Mem.get(m, a)), Holds(xs, m, new, old, Nt.Wd.adr{1n+a}))
+    case _ _:
+      Empty
+
+# the words ws hold the trees of the list xs
+def Holds.all(xs: Tree, +m: List<&2, Nt.Wd>, +new: List<&2, Spot>, +old: List<&2, Spot>, ws: List<&2, Nt.Wd>) -> Data:
+  match xs ws:
+    case Tree.nil{} Nil{}:
+      Unit
+    case Tree.con{x, rest} Con{w, more}:
+      And(Holds(x, m, new, old, w), Holds.all(rest, m, new, old, more))
+    case _ _:
+      Empty
+
+# States
+# ------
+
+# the registers of a state (Nt.Reg)
+type Regs is Data:
+  Regs{hp: Nat, lim: Nat, from: Nt.Wd, to: Nt.Wd, top: Nat, full: Nat, end: Nat, next: Nt.Wd}
+
+def Regs.words(r: Regs) -> List<&2, Nt.Wd>:
+  match r:
+    case Regs{hp, lim, from, to, top, full, end, next}:
+      [Nt.Wd.adr{hp}, Nt.Wd.adr{lim}, from, to, Nt.Wd.adr{top}, Nt.Wd.adr{full}, Nt.Wd.adr{end}, next]
+
+def Regs.hp(r: Regs) -> Nat:
+  match r:
+    case Regs{hp, _, _, _, _, _, _, _}:
+      hp
+
+def Regs.end(r: Regs) -> Nat:
+  match r:
+    case Regs{_, _, _, _, _, _, end, _}:
+      end
+
+def Regs.next(r: Regs) -> Nt.Wd:
+  match r:
+    case Regs{_, _, _, _, _, _, _, next}:
+      next
+
+# new cells go to the nursery
+def Regs.in_nursery(r: Regs, +new: List<&2, Spot>, +old: List<&2, Spot>) -> Data:
+  match r:
+    case Regs{+hp, lim, _, _, +top, _, end, _}:
+      And({lim == Rt.Nursery.lim() : Nat}, And(Spots.fit(new, Rt.Nursery.start(), hp), And(Le(hp, Rt.Old.start()),
+        And(Spots.fit(old, Rt.Old.start(), top), Le(top, end)))))
+
+# new cells go to a room at the end of the old space, since a function asked for
+# more than the nursery has; and the nursery is empty
+def Regs.in_room(r: Regs, new: List<&2, Spot>, +old: List<&2, Spot>) -> Data:
+  match r:
+    case Regs{+hp, +lim, _, _, _, _, end, _}:
+      And(Le(Rt.Old.start(), lim), And({new == Nil{} : List<&2, Spot>}, And(Spots.fit(old, Rt.Old.start(), hp),
+        And(Le(hp, Nat.add(Rt.Room.spare(), lim)), Le(Nat.add(Rt.Room.spare(), lim), end)))))
+
+# the most pages of a memory: its addresses have 32 bits
+def Pages.most() -> Nat:
+  U32.to_nat(65536)
+
+# the state s between two functions: its registers are r, and its heap has the
+# cells new in the nursery and the cells old in the old space
+def Heap(s: Nt.State, +r: Regs, +new: List<&2, Spot>, +old: List<&2, Spot>) -> Data:
+  match s:
+    case Nt.State{_, gs, +pages, +max, _}:
+      And({gs == Regs.words(r) : List<&2, Nt.Wd>}, And(Alt(Regs.in_nursery(r, new, old), Regs.in_room(r, new, old)),
+        And({Regs.end(r) == Nat.mul(pages, Nt.Page.words()) : Nat}, And(Le(pages, max), Le(max, Pages.most())))))
+
+def State.mem(s: Nt.State) -> List<&2, Nt.Wd>:
+  match s:
+    case Nt.State{m, _, _, _, _}:
+      m
+
+def State.max(s: Nt.State) -> Nat:
+  match s:
+    case Nt.State{_, _, _, max, _}:
+      max
+
+# the registers that a module starts with (Link)
+def Start.regs() -> Regs:
+  Regs{Rt.Nursery.start(), Rt.Nursery.lim(), Nt.Wd.adr{0n}, Nt.Wd.adr{0n}, Rt.Old.start(), Nat.add(Rt.Old.slack(), Rt.Old.start()),
+    Nat.mul(Rt.Start.pages(), Nt.Page.words()), Nt.Wd.nil{}}
+
+# the state before the first turn, on an engine that gives a memory at most max
+# pages and has the answers oks to grows
+def Start.state(max: Nat, oks: List<&2, Bool>) -> Nt.State:
+  Nt.State{Nil{}, Regs.words(Start.regs()), Rt.Start.pages(), max, oks}
+
+# Memory
+# ------
+
+# what is known of a run: nothing; or that each collection finds at most l words
+# of cells and asks for at most m words of room, that the engine grants each
+# grow, and that it has the memory for this
+type Lim is Data:
+  Lim.none{}
+  Lim.most{l: Nat, m: Nat}
+
+# the most words that a function takes, which are what a collection starts from
+def Roots.most() -> Nat:
+  24n
+
+# the largest Reg.full
+def Full.most(l: Nat) -> Nat:
+  +x = Nat.add(Roots.most(), l)
+  Nat.add(Rt.Old.start(), Nat.add(x, Nat.add(Nt.Nat.half(x), Rt.Old.slack())))
+
+# the words of memory for such a run. Rt.major asks for room for a second copy
+# of the old space, which can have 3/2 l words, before it knows what is garbage
+def Need.words(+l: Nat, +m: Nat) -> Nat:
+  Nat.add(Nat.mul(3n, l), Nat.add(Nat.mul(2n, m), U32.to_nat(1050000)))
+
+# an engine of max pages with the answers oks is one of q
+def Lim.grants(q: Lim, max: Nat, oks: List<&2, Bool>) -> Data:
+  match q:
+    case Lim.none{}:
+      Unit
+    case Lim.most{l, m}:
+      And({oks == Nil{} : List<&2, Bool>}, Le(Need.words(l, m), Nat.mul(max, Nt.Page.words())))
+
+# the old space of r is as large as q allows
+def Lim.bounds(q: Lim, r: Regs) -> Data:
+  match q r:
+    case Lim.none{} _:
+      Unit
+    case Lim.most{l, +m} Regs{_, lim, _, _, top, +full, _, _}:
+      And(Le(full, Full.most(l)), And(Le(top, Nat.add(m, full)), Le(lim, Nat.add(m, full))))
+
+def Lim.fits(+q: Lim, s: Nt.State, r: Regs) -> Data:
+  match s:
+    case Nt.State{_, _, _, max, oks}:
+      And(Lim.grants(q, max, oks), Lim.bounds(q, r))
+
+# a collection for the trees xs that asks for a words of room is one of q
+def Lim.asks(q: Lim, xs: Tree, a: Nat) -> Data:
+  match q:
+    case Lim.none{}:
+      Unit
+    case Lim.most{l, m}:
+      And(Le(Tree.words(xs), l), Le(a, m))
+
+# whether the engine refuses a grow
+def Answers.refuse(oks: List<&2, Bool>) -> Bool:
+  match oks:
+    case Nil{}:
+      False{}
+    case Con{ok, rest}:
+      Bool.not(ok) || Answers.refuse(rest)
+
+# why the run from the state s ended with the state t for want of memory: the
+# engine refused to grow it, or its limit is reached; and nothing excludes this
+def Lim.passed(q: Lim, s: Nt.State, t: Nt.State) -> Data:
+  match q s t:
+    case Lim.none{} Nt.State{_, _, _, _, oks} Nt.State{_, _, pages, max, _}:
+      Alt({Answers.refuse(oks) == True{} : Bool}, Lt(max, Nat.add(Rt.Grow.pages(), pages)))
+    case Lim.most{_, _} _ _:
+      Empty
+
+# Runs
+# ----
+
+# fs has each of the functions ds under its name
+def Funs.in(ds: List<&2, Nt.Fun>, +fs: List<&2, Nt.Fun>) -> Data:
+  match ds:
+    case Nil{}:
+      Unit
+    case Con{Nt.Fun{+f, n, c}, rest}:
+      And({Nt.Fun.find(fs, f) == Some{Nt.Fun{f, n, c}} : Maybe<&2, Nt.Fun>}, Funs.in(rest, fs))
+
+# the function f of the program fs with the words ws, as Ins.jump, Ins.call and
+# the host run it
+def Fn.run(+p: Nat, f: Nt.Fn, +ws: List<&2, Nt.Wd>, +s: Nt.State, +fs: List<&2, Nt.Fun>) -> Nt.Res:
+  Nt.Res.code(Nt.Fun.code(Nt.Fun.find(fs, f), List.length(&2, Nt.Wd, ws)), c => Nt.Ins.run(p, c, ws, s, fs))
+
+# the function that the word x names, as Ins.goto runs it
+def Wd.run(+p: Nat, x: Nt.Wd, +ws: List<&2, Nt.Wd>, +s: Nt.State, +fs: List<&2, Nt.Fun>) -> Nt.Res:
+  Nt.Res.goto(Nt.Fun.named(fs, Nt.Wd.fn(x)), List.length(&2, Nt.Wd, ws), c => Nt.Ins.run(p, c, ws, s, fs))
+
+# enough steps for a collection in a memory of at most max pages, whatever the
+# engine answers
+def Steps(max: Nat) -> Nat:
+  Nat.add(64n, Nat.double(Nat.mul(max, Nt.Page.words())))
+
+# the run r, which had p steps, is e; or p was too small
+def Runs(+p: Nat, max: Nat, +r: Nt.Res, e: Nt.Res) -> Data:
+  Alt({r == e : Nt.Res}, And({r == Nt.Res.more{} : Nt.Res}, Lt(p, Steps(max))))
+
+# the most words of room that a function may ask for: a sum of addresses and of
+# these has 32 bits
+def Ask.most() -> Nat:
+  U32.to_nat(1073741824)
+
+# how a collection ends
+type End is Data:
+  # with the words ws and the state s, as in Heap
+  End.goes{ws: List<&2, Nt.Wd>, s: Nt.State, r: Regs, new: List<&2, Spot>, old: List<&2, Spot>}
+  # with no more memory
+  End.full{s: Nt.State}
+
+# there is room for a words
+def Regs.room(r: Regs, a: Nat) -> Data:
+  match r:
+    case Regs{hp, lim, _, _, _, _, _, _}:
+      Le(Nat.add(a, hp), lim)
+
+# e is an end of a collection from the state s, for the trees xs and a words of
+# room: the words hold these trees, and there is the room
+def End.is(e: End, +xs: Tree, +a: Nat, +q: Lim, +s: Nt.State) -> Data:
+  match e:
+    case End.goes{ws, +t, +r, +new, +old}:
+      And(Heap(t, r, new, old), And(Holds.all(xs, State.mem(t), new, old, ws), And(Regs.room(r, a),
+        And({State.max(t) == State.max(s) : Nat}, Lim.fits(q, t, r)))))
+    case End.full{t}:
+      Lim.passed(q, s, t)
+
+# the run after Rt.collect, which goes on with the function f
+def End.collected(e: End, +p: Nat, f: Nt.Fn, +fs: List<&2, Nt.Fun>) -> Nt.Res:
+  match e:
+    case End.goes{ws, s, _, _, _}:
+      Wd.run(p, Nt.Wd.hdr{0n, f}, ws, s, fs)
+    case End.full{s}:
+      Nt.Res.ret{Nt.Status.memory(), s}
+
+# the run after Rt.alloc: the address of the room for b bytes, and hp is past it
+def End.alloced(e: End, b: Nat) -> Nt.Res:
+  match e:
+    case End.goes{_, s, +r, _, _}:
+      Nt.Res.ret{Nt.Wd.adr{Regs.hp(r)}, Nt.State.set(s, Nt.Reg.hp(), Nt.Wd.adr{Nat.add(Nt.Byte.words(b), Regs.hp(r))})}
+    case End.full{s}:
+      Nt.Res.ret{Nt.Wd.none{}, s}
+
+# the word that Rt.alloc keeps is in Reg.next
+def End.next(e: End) -> Data:
+  match e:
+    case End.goes{ws, _, r, _, _}:
+      {ws == [Regs.next(r)] : List<&2, Nt.Wd>}
+    case End.full{_}:
+      Unit
+
+# the room that Rt.alloc asks for: b bytes, and the cells of the list of them
+def Alloc.words(+b: Nat) -> Nat:
+  Nat.add(Nt.Byte.words(b), Nat.add(b, b))
+
+# Laws
+# ----
+
+# LAW: before the first turn the heap is empty, and in the bounds of q
+law start:
+  for +max: Nat
+  for +oks: List<&2, Bool>
+  for few: Le(Rt.Start.pages(), max)
+  for most: Le(max, Pages.most())
+  for +q: Lim
+  for grants: Lim.grants(q, max, oks)
+  And(Heap(Start.state(max, oks), Start.regs(), Nil{}, Nil{}), Lim.fits(q, Start.state(max, oks), Start.regs()))
+
+# LAW: when a function f of n words asks for a words of room, it goes on with
+# words that hold the same trees, and with the room; or the run ends with the
+# status that says that there is no more memory, which the bounds of
+# Lim.most exclude. The end is the same for each number of steps p that is
+# large enough
+law collect:
+  for +fs: List<&2, Nt.Fun>
+  for +linked: Funs.in(Rt.Runtime.funs(), fs)
+  for +s: Nt.State
+  for +r: Regs
+  for +new: List<&2, Spot>
+  for +old: List<&2, Spot>
+  for +heap: Heap(s, r, new, old)
+  for +n: Nat
+  for few: Le(n, Roots.most())
+  for +ws: List<&2, Nt.Wd>
+  for all: {List.length(&2, Nt.Wd, ws) == n : Nat}
+  for +xs: Tree
+  for +holds: Holds.all(xs, State.mem(s), new, old, ws)
+  for +a: Nat
+  for small: Le(a, Ask.most())
+  for +f: Nt.Fn
+  for +q: Lim
+  for +fits: Lim.fits(q, s, r)
+  for +asks: Lim.asks(q, xs, a)
+  exs e: End
+  End.is(e, xs, a, q, s) &
+    (@+p: Nat -> Runs(p, State.max(s),
+      Fn.run(1n+p, Nt.Fn.rt{Sl.Rt.collect(n)}, List.append(&2, Nt.Wd, ws, [Nt.Wd.num{a}, Nt.Wd.hdr{0n, f}]), s, fs),
+      End.collected(e, p, f, fs)))
+
+# LAW: the host gets an address with room for its b bytes and, past them, for
+# the cells of the list of them, and Reg.next holds the same tree; or it gets
+# none, for want of memory, which the bounds of Lim.most exclude
+law alloc:
+  for +fs: List<&2, Nt.Fun>
+  for +linked: Funs.in(Rt.Runtime.funs(), fs)
+  for +s: Nt.State
+  for +r: Regs
+  for +new: List<&2, Spot>
+  for +old: List<&2, Spot>
+  for +heap: Heap(s, r, new, old)
+  for +x: Tree
+  for +holds: Holds(x, State.mem(s), new, old, Regs.next(r))
+  for +b: Nat
+  for small: Le(b, Rt.Input.limit())
+  for +q: Lim
+  for +fits: Lim.fits(q, s, r)
+  for +asks: Lim.asks(q, x, Alloc.words(b))
+  exs e: End
+  End.is(e, Tree.con{x, Tree.nil{}}, Alloc.words(b), q, s) & End.next(e) &
+    (@+p: Nat -> Runs(p, State.max(s), Fn.run(1n+p, Nt.Fn.rt{Rt.Rt.alloc()}, [Nt.Wd.num{b}], s, fs), End.alloced(e, b)))

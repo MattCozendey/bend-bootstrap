@@ -185,6 +185,11 @@ def Ptr.put(t: Nt.Cell, d: Bool, a: U32, ps: List<&2, Piece>) -> List<&2, Piece>
 def Eight(n: Nat) -> U32:
   U32.shln(U32.from_nat(n), 3n)
 
+# push it, when 32 bits may not hold it
+def Eight.put(n: Nat, ps: List<&2, Piece>) -> List<&2, Piece>:
+  +x = U32.from_nat(n)
+  I64(U32.shrn(x, 29n), U32.shln(x, 3n), ps)
+
 # push the word w
 def Wd.put(w: Nt.Wd, ps: List<&2, Piece>) -> List<&2, Piece>:
   match w:
@@ -219,7 +224,7 @@ def Wd.put(w: Nt.Wd, ps: List<&2, Piece>) -> List<&2, Piece>:
     case Nt.Wd.fwd{a}:
       I64(Hi(Kind.fwd(), 0), Eight(a), ps)
     case Nt.Wd.adr{a}:
-      I64(0, Eight(a), ps)
+      Eight.put(a, ps)
     case Nt.Wd.num{n}:
       I64(0, U32.from_nat(n), ps)
     case Nt.Wd.slot{a, n}:
@@ -320,13 +325,24 @@ def Is.word(w: Nt.Wd, ps: List<&2, Piece>) -> List<&2, Piece>:
 def Is.set(i: U32, ps: List<&2, Piece>) -> List<&2, Piece>:
   Put.shr(i, Bytes([167, 65, 1, 113], ps))
 
-# whether it, a constructor, has n fields
+# no: the test of a word that no word passes
+def Is.never(ps: List<&2, Piece>) -> List<&2, Piece>:
+  I64(0, 0, Put.lt(ps))
+
+# whether it, a constructor, has n fields. No cell has 16 or more
+def Is.count.if(few: Bool, n: Nat, ps: List<&2, Piece>) -> List<&2, Piece>:
+  match few:
+    case True{}:
+      Put.shr(32, I64(0, 47, Put.and(I64(0, U32.or(Flag.ptr(), U32.from_nat(n)), Put.eq(ps)))))
+    case False{}:
+      Is.never(ps)
+
 def Is.count(n: Nat, ps: List<&2, Piece>) -> List<&2, Piece>:
   match n:
     case 0n:
       Put.shr(32, I64(0, 63, Put.and(I64(0, Flag.data(), Put.eq(ps)))))
-    case 1n+p:
-      Put.shr(32, I64(0, 47, Put.and(I64(0, U32.or(Flag.ptr(), U32.from_nat(1n+p)), Put.eq(ps)))))
+    case 1n+(+p):
+      Is.count.if(Nat.is_lt(p, 15n), 1n+p, ps)
 
 # whether it is a constructor with no cell that has fields: a number or a Word
 def Is.packed(ps: List<&2, Piece>) -> List<&2, Piece>:
@@ -387,12 +403,19 @@ def Is.fields(s: Nt.Special, +n: Nat, t: U32, ps: List<&2, Piece>) -> List<&2, P
       Is.fields.if(Nat.is_eq(Special.count(s0), n), n, t, ps)
 
 # whether the word on the stack is the constructor k with a cell of n fields
+def Is.cell.if(few: Bool, n: Nat, k: List<&2, Word(8n)>, ps: List<&2, Piece>) -> List<&2, Piece>:
+  match few:
+    case True{}:
+      Bytes([66, 128, 128, 128, 128, 240, 125], Put.and(B(66, Con{Piece.ctor{k, U32.or(Flag.ptr(), U32.from_nat(n)), 0}, Put.eq(ps)})))
+    case False{}:
+      Is.never(ps)
+
 def Is.cell(n: Nat, k: List<&2, Word(8n)>, ps: List<&2, Piece>) -> List<&2, Piece>:
   match n:
     case 0n:
       B(66, Con{Piece.ctor{k, Flag.data(), 0}, Put.eq(ps)})
-    case 1n+p:
-      Bytes([66, 128, 128, 128, 128, 240, 125], Put.and(B(66, Con{Piece.ctor{k, U32.or(Flag.ptr(), U32.from_nat(1n+p)), 0}, Put.eq(ps)})))
+    case 1n+(+p):
+      Is.cell.if(Nat.is_lt(p, 15n), 1n+p, k, ps)
 
 def Is.exact.if(same: Bool, s: Nt.Special, +k: List<&2, Word(8n)>, n: Nat, +t: U32, ps: List<&2, Piece>) -> List<&2, Piece>:
   match same:
@@ -435,17 +458,10 @@ def Field.put(s: Nt.Special, +i: Nat, +t: U32, ps: List<&2, Piece>) -> List<&2, 
 # A test leaves an i32. Its code comes after that of the word x (Test.mid) and
 # after that of the word y (Test.fin).
 
-def Rel.is_two(r: Nt.Rel) -> Bool:
-  match r:
-    case Nt.Rel.bit{}:
-      False{}
-    case _:
-      True{}
-
 def Test.is_two(o: Nt.Test) -> Bool:
   match o:
     case Nt.Test.rel{r}:
-      Rel.is_two(r)
+      Nt.Rel.is_two(r)
     case Nt.Test.eq{}:
       True{}
     case Nt.Test.lt{}:
@@ -555,33 +571,6 @@ def Kind.down(d: U32, ps: List<&2, Piece>) -> List<&2, Piece>:
 def Put.select(ps: List<&2, Piece>) -> List<&2, Piece>:
   B(27, ps)
 
-def Prim.is_two(p: Nt.Prim) -> Bool:
-  match p:
-    case Nt.Prim.nat_add{}:
-      True{}
-    case Nt.Prim.nat_sub{}:
-      True{}
-    case Nt.Prim.nat_mul{}:
-      True{}
-    case Nt.Prim.u32_add{}:
-      True{}
-    case Nt.Prim.u32_sub{}:
-      True{}
-    case Nt.Prim.u32_mul{}:
-      True{}
-    case Nt.Prim.u32_and{}:
-      True{}
-    case Nt.Prim.u32_or{}:
-      True{}
-    case Nt.Prim.u32_xor{}:
-      True{}
-    case Nt.Prim.u32_shln{}:
-      True{}
-    case Nt.Prim.u32_shrn{}:
-      True{}
-    case _:
-      False{}
-
 def Prim.mid(p: Nt.Prim, ps: List<&2, Piece>) -> List<&2, Piece>:
   match p:
     case Nt.Prim.nat_mul{}:
@@ -675,7 +664,7 @@ def Shift.by(ok: Bool, b: U32, n: U32, ps: List<&2, Piece>) -> List<&2, Piece>:
 def Op.is_two(o: Nt.Op) -> Bool:
   match o:
     case Nt.Op.prim{p}:
-      Prim.is_two(p)
+      Nt.Prim.is_two(p)
     case Nt.Op.cons{}:
       True{}
     case Nt.Op.snoc{}:
@@ -779,8 +768,8 @@ def Op.fin(o: Nt.Op, +t: U32, ps: List<&2, Piece>) -> List<&2, Piece>:
 # where the code of a function finds what it needs besides its locals: a local
 # for a word that a test or an operation uses twice; and the register hp. A
 # function that makes cells keeps it in the local h, less the bytes n of the
-# cells that the code has made so far: before a call and at the end, the code
-# puts it in its global.
+# cells that the code has made since the last call: before a call and at the end,
+# the code puts it in its global.
 type Hp is Data:
   Hp.global{}
   Hp.local{h: U32, n: U32}
@@ -798,9 +787,16 @@ def At.hp(at: At) -> Hp:
     case At{_, hp}:
       hp
 
-# n more, when n is not 0
+# add n
+def Put.more.if(zero: Bool, n: U32, ps: List<&2, Piece>) -> List<&2, Piece>:
+  match zero:
+    case True{}:
+      ps
+    case False{}:
+      I64(0, n, Put.add(ps))
+
 def Put.more(+n: U32, ps: List<&2, Piece>) -> List<&2, Piece>:
-  I64(0, n, Put.add(ps))
+  Put.more.if(U32.is_zero(n), n, ps)
 
 def Hp.get(hp: Hp, ps: List<&2, Piece>) -> List<&2, Piece>:
   match hp:
@@ -840,9 +836,9 @@ def Exp.put(e: Nt.Exp, +at: At, ps: List<&2, Piece>) -> List<&2, Piece>:
     case Nt.Exp.byte{x, y}:
       Exp.put(x, at, Exp.put(y, at, Put.add(Bytes([167, 49, 0, 0], I64(Hi(Kind.word(8n), Flag.data()), 0, Put.or(ps))))))
     case Nt.Exp.op{Nt.Op.plus{}, x, Nt.Exp.imm{Nt.Wd.num{n}}}:
-      Exp.put(x, at, I64(0, Eight(n), Put.add(ps)))
+      Exp.put(x, at, Eight.put(n, Put.add(ps)))
     case Nt.Exp.op{Nt.Op.minus{}, x, Nt.Exp.imm{Nt.Wd.num{n}}}:
-      Exp.put(x, at, I64(0, Eight(n), Put.sub(ps)))
+      Exp.put(x, at, Eight.put(n, Put.sub(ps)))
     case Nt.Exp.op{Nt.Op.prim{Nt.Prim.u32_shln{}}, x, Nt.Exp.imm{Nt.Wd.nat{+n}}}:
       Exp.put(x, at, Shift.by(Nat.is_lt(n, 32n), 116, U32.from_nat(n), ps))
     case Nt.Exp.op{Nt.Op.prim{Nt.Prim.u32_shrn{}}, x, Nt.Exp.imm{Nt.Wd.nat{+n}}}:
@@ -990,6 +986,19 @@ def At.past(at: At, n: Nat) -> At:
     case At{t, hp}:
       At{t, Hp.past(hp, n)}
 
+def Hp.whole(hp: Hp) -> Hp:
+  match hp:
+    case Hp.global{}:
+      Hp.global{}
+    case Hp.local{h, _}:
+      Hp.local{h, 0}
+
+# where it does once the local has all of the register hp
+def At.whole(at: At) -> At:
+  match at:
+    case At{t, hp}:
+      At{t, Hp.whole(hp)}
+
 # Functions
 # ---------
 
@@ -1006,8 +1015,31 @@ def Hp.load(hp: Hp, ps: List<&2, Piece>) -> List<&2, Piece>:
   match hp:
     case Hp.global{}:
       ps
-    case Hp.local{h, n}:
-      Bytes([35, 0], I64(0, n, Put.sub(Put.set(h, ps))))
+    case Hp.local{h, _}:
+      Bytes([35, 0], Put.set(h, ps))
+
+# give it the word on the stack
+def Hp.set(hp: Hp, ps: List<&2, Piece>) -> List<&2, Piece>:
+  match hp:
+    case Hp.global{}:
+      Bytes([36, 0], ps)
+    case Hp.local{h, _}:
+      Put.set(h, ps)
+
+# put all of it in the local
+def Hp.fill.if(zero: Bool, +h: U32, n: U32, ps: List<&2, Piece>) -> List<&2, Piece>:
+  match zero:
+    case True{}:
+      ps
+    case False{}:
+      Put.get(h, I64(0, n, Put.add(Put.set(h, ps))))
+
+def Hp.fill(hp: Hp, ps: List<&2, Piece>) -> List<&2, Piece>:
+  match hp:
+    case Hp.global{}:
+      ps
+    case Hp.local{h, +n}:
+      Hp.fill.if(U32.is_zero(n), h, n, ps)
 
 # call the function u of the runtime with the words es; push what it gives
 def Call.put(u: Nat, es: List<&2, Nt.Exp>, +at: At, ps: List<&2, Piece>) -> List<&2, Piece>:
@@ -1032,13 +1064,14 @@ def Ins.put(c: Nt.Ins, +n: U32, +at: At, ps: List<&2, Piece>) -> List<&2, Piece>
     case Nt.Ins.cell{t, +es, c2}:
       Cell.put(t, es, at, Put.set(n, Ins.put(c2, U32.inc(n), At.past(at, List.length(&2, Nt.Exp, es)), ps)))
     case Nt.Ins.call{u, es, c2}:
-      Call.put(u, es, at, Put.set(n, Ins.put(c2, U32.inc(n), at, ps)))
+      Call.put(u, es, at, Put.set(n, Ins.put(c2, U32.inc(n), At.whole(at), ps)))
     case Nt.Ins.fix{o, x, y, a, u, es, c2}:
-      Test.put(o, x, y, at, Put.if(Exp.put(a, at, Put.else(Call.put(u, es, at, Need.put(At.tmp(at), Put.end(Put.set(n, Ins.put(c2, U32.inc(n), at, ps)))))))))
+      Test.put(o, x, y, at, Put.if(Exp.put(a, at, Hp.fill(At.hp(at), Put.else(Call.put(u, es, at, Need.put(At.tmp(at), Put.end(
+        Put.set(n, Ins.put(c2, U32.inc(n), At.whole(at), ps))))))))))
     case Nt.Ins.store{a, i, e, c2}:
       Exp.put(a, at, Put.wrap(Exp.put(e, at, Bytes([55, 3], Uleb(Eight(i), Ins.put(c2, n, at, ps))))))
     case Nt.Ins.set{0n, e, c2}:
-      Exp.put(e, at, Bytes([36, 0], Hp.load(At.hp(at), Ins.put(c2, n, at, ps))))
+      Exp.put(e, at, Hp.set(At.hp(at), Ins.put(c2, n, At.whole(at), ps)))
     case Nt.Ins.set{i, e, c2}:
       Exp.put(e, at, Bytes([36, U32.from_nat(i)], Ins.put(c2, n, at, ps)))
     case Nt.Ins.put{a, x, e, c2}:

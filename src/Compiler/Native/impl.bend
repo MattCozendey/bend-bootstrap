@@ -440,20 +440,18 @@ def Status.more() -> Wd:
 #
 # None{}: no code of the compiler does this.
 
-# the largest Nat of a word: 32 bits hold it
-def Nat.top() -> Nat:
-  U32.to_nat(4294967295)
-
-def Nat.is_top(n: Nat) -> Bool:
-  Nat.is_eq(n, Nat.top())
-
-# a word holds the Nat n
-def Nat.fits(n: Nat) -> Bool:
-  Nat.is_le(n, Nat.top())
+# a word holds the Nat n: 32 bits give it back. A proof can not unfold a comparison
+# with the largest one
+def Nat.fits(+n: Nat) -> Bool:
+  Nat.is_eq(U32.to_nat(U32.from_nat(n)), n)
 
 # a word holds 8 times n
 def Nat.fits8(n: Nat) -> Bool:
-  Nat.is_lt(n, U32.to_nat(536870912))
+  Nat.fits(Nat.double(Nat.double(Nat.double(n))))
+
+# n is the largest Nat that a word holds
+def Nat.is_top(+n: Nat) -> Bool:
+  Nat.fits(n) && Bool.not(Nat.fits(1n+n))
 
 # the constructor that a word is, when it is one
 def Wd.label(w: Wd) -> Maybe<&2, List<&2, Word(8n)>>:
@@ -558,10 +556,11 @@ def Test.count.if(ok: Bool, n: Nat, m: Nat) -> Maybe<&2, Bool>:
 type Sort is Data:
   # the value of a term
   Sort.value{}
-  # none{}, the first word of a cell, a number or an address
+  # none{}, the first word of a cell, a number or an address, bytes of the host
   Sort.none{}
   Sort.head{}
   Sort.other{}
+  Sort.raw{}
 
 def Wd.sort(w: Wd) -> Sort:
   match w:
@@ -578,7 +577,7 @@ def Wd.sort(w: Wd) -> Sort:
     case Wd.slot{_, _}:
       Sort.other{}
     case Wd.raw{_}:
-      Sort.other{}
+      Sort.raw{}
     case _:
       Sort.value{}
 
@@ -600,6 +599,8 @@ def Test.is_ok(o: Test, s: Sort) -> Bool:
     case Test.fwd{} Sort.head{}:
       True{}
     case Test.none{} Sort.none{}:
+      True{}
+    case Test.none{} Sort.other{}:
       True{}
     case Test.ctor{_} Sort.none{}:
       True{}
@@ -658,6 +659,13 @@ def Num.is_eq(t: Num, u: Num) -> Bool:
     case _ _:
       False{}
 
+def Number.if(ok: Bool, x: Number) -> Maybe<&2, Number>:
+  match ok:
+    case True{}:
+      Some{x}
+    case False{}:
+      None{}
+
 def Prim.run(p: Prim, x: Number, y: Number) -> Maybe<&2, Number>:
   match p x y:
     case Prim.nat_add{} Number.nat{a} Number.nat{b}:
@@ -702,12 +710,12 @@ def Prim.run(p: Prim, x: Number, y: Number) -> Maybe<&2, Number>:
       Some{Number.word{8n, Sd.Byte.from_u32(a)}}
     case Prim.byte_u32{} Number.word{8n, w} _:
       Some{Number.u32{Sd.Byte.to_u32(w)}}
-    case Prim.word_nat{_} Number.word{n, w} _:
-      Some{Number.nat{Word.to_nat(n, w)}}
+    case Prim.word_nat{m} Number.word{+n, w} _:
+      Number.if(Nat.is_eq(m, n), Number.nat{Word.to_nat(n, w)})
     case Prim.u32_word{} Number.u32{U32{w}} _:
       Some{Number.word{32n, w}}
-    case Prim.word_tail{_} Number.word{1n+n, WCon{_, w}} _:
-      Some{Number.word{n, w}}
+    case Prim.word_tail{m} Number.word{1n+(+n), WCon{_, w}} _:
+      Number.if(Nat.is_eq(m, n), Number.word{n, w})
     case _ _ _:
       None{}
 
@@ -786,23 +794,55 @@ def Number.has(x: Maybe<&2, Number>, t: Num) -> Bool:
     case None{}:
       False{}
 
-def Rel.maybe(r: Rel, x: Maybe<&2, Number>, y: Maybe<&2, Number>) -> Maybe<&2, Bool>:
-  match x y:
-    case Some{a} Some{b}:
-      Rel.run(r, a, b)
-    case Some{+a} None{}:
-      Rel.run(r, a, a)
-    case _ _:
-      None{}
+# whether a relation or an operation looks at its second number
+def Rel.is_two(r: Rel) -> Bool:
+  match r:
+    case Rel.bit{}:
+      False{}
+    case _:
+      True{}
 
-def Prim.maybe(p: Prim, x: Maybe<&2, Number>, y: Maybe<&2, Number>) -> Maybe<&2, Wd>:
-  match x y:
-    case Some{a} Some{b}:
-      Maybe.map(&2, Number, Wd, r => Number.wd(r), Prim.run(p, a, b))
-    case Some{+a} None{}:
-      Maybe.map(&2, Number, Wd, r => Number.wd(r), Prim.run(p, a, a))
-    case _ _:
-      None{}
+def Prim.is_two(p: Prim) -> Bool:
+  match p:
+    case Prim.nat_add{}:
+      True{}
+    case Prim.nat_sub{}:
+      True{}
+    case Prim.nat_mul{}:
+      True{}
+    case Prim.u32_add{}:
+      True{}
+    case Prim.u32_sub{}:
+      True{}
+    case Prim.u32_mul{}:
+      True{}
+    case Prim.u32_and{}:
+      True{}
+    case Prim.u32_or{}:
+      True{}
+    case Prim.u32_xor{}:
+      True{}
+    case Prim.u32_shln{}:
+      True{}
+    case Prim.u32_shrn{}:
+      True{}
+    case _:
+      False{}
+
+# the second number: x in place of one that nothing looks at
+def Number.second(is_two: Bool, x: Number, y: Maybe<&2, Number>) -> Maybe<&2, Number>:
+  match is_two:
+    case True{}:
+      y
+    case False{}:
+      Some{x}
+
+def Rel.maybe(+r: Rel, x: Maybe<&2, Number>, y: Maybe<&2, Number>) -> Maybe<&2, Bool>:
+  Maybe.bind(&2, Number, Bool, x, +a => Maybe.bind(&2, Number, Bool, Number.second(Rel.is_two(r), a, y), b => Rel.run(r, a, b)))
+
+def Prim.maybe(+p: Prim, x: Maybe<&2, Number>, y: Maybe<&2, Number>) -> Maybe<&2, Wd>:
+  Maybe.bind(&2, Number, Wd, x, +a => Maybe.bind(&2, Number, Wd, Number.second(Prim.is_two(p), a, y), b =>
+    Maybe.map(&2, Number, Wd, r => Number.wd(r), Prim.run(p, a, b))))
 
 def Test.calc(o: Test, x: Wd, y: Wd) -> Maybe<&2, Bool>:
   match o x y:
@@ -994,6 +1034,8 @@ def Wd.fit(+w: Wd) -> Maybe<&2, Wd>:
       Op.fit(Nat.fits(a), Wd.adr{a})
     case Wd.slot{+a, +n}:
       Op.fit(Nat.fits8(a) && Nat.fits(n), Wd.slot{a, n})
+    case Wd.fwd{+a}:
+      Op.fit(Nat.fits8(a), Wd.fwd{a})
     case w0:
       Some{w0}
 
@@ -1275,15 +1317,37 @@ type Made is Data:
 
 # the most words that the first word of a cell can count
 def Cell.limit() -> Nat:
-  U32.to_nat(524287)
+  U32.to_nat(262143)
 
-# whether the words ws, n of them, are those of a cell of the kind t
+# the bit of the word w that says that a value is Data says whether w is
+def Wd.is_flagged(w: Wd) -> Bool:
+  match w:
+    case Wd.none{}:
+      False{}
+    case Wd.slot{_, _}:
+      False{}
+    case Wd.raw{_}:
+      False{}
+    case _:
+      True{}
+
+def Wd.all_flagged(ws: List<&2, Wd>) -> Bool:
+  match ws:
+    case Nil{}:
+      True{}
+    case Con{w, rest}:
+      Wd.is_flagged(w) && Wd.all_flagged(rest)
+
+# whether the words ws, n of them, are those of a cell of the kind t. The code
+# that makes the cell asks those bits whether it is Data (Cell.is_data)
 def Cell.fits(t: Cell, +n: Nat, ws: List<&2, Wd>) -> Bool:
   match t ws:
-    case Cell.ctor{_, m} _:
-      Nat.is_eq(m, n) && Nat.is_lt(0n, n) && Nat.is_lt(n, 16n)
-    case Cell.pair{_} _:
-      Nat.is_eq(n, 2n)
+    case Cell.ctor{_, m} ws0:
+      Nat.is_eq(m, n) && Nat.is_lt(0n, n) && Nat.is_lt(n, 16n) && Wd.all_flagged(ws0)
+    case Cell.pair{Bk.Quan.Q0{}} Con{_, rest}:
+      Nat.is_eq(n, 2n) && Wd.all_flagged(rest)
+    case Cell.pair{_} ws0:
+      Nat.is_eq(n, 2n) && Wd.all_flagged(ws0)
     case Cell.con{} _:
       Nat.is_eq(n, 2n)
     case _ Con{Wd.hdr{m, _}, _}:
@@ -1298,12 +1362,12 @@ def State.cell.if(ok: Bool, +t: Cell, +ws: List<&2, Wd>, +h: Nat, m: List<&2, Wd
     case False{}:
       Made.wrong{}
 
-# a new cell of the words ws
+# a new cell of the words ws. No cell is at the address 0
 def State.cell(s: State, +t: Cell, +ws: List<&2, Wd>) -> Made:
   match s:
     case State{m, Con{Wd.adr{+h}, gs}, +pages, max, oks}:
       +n = List.length(&2, Wd, ws)
-      State.cell.if(Nat.is_le(Nat.add(n, h), Nat.mul(pages, Page.words())) && Cell.fits(t, n, ws), t, ws, h, m, gs, pages, max, oks)
+      State.cell.if(Nat.is_lt(0n, h) && Nat.is_le(Nat.add(n, h), Nat.mul(pages, Page.words())) && Cell.fits(t, n, ws), t, ws, h, m, gs, pages, max, oks)
     case _:
       Made.wrong{}
 
@@ -1564,18 +1628,20 @@ def Res.adr(a: Maybe<&2, Nat>, f: Nat -> Res) -> Res:
     case None{}:
       Res.wrong{}
 
-def Res.need.if(none: Bool, w: Wd, s: State, f: Wd -> State -> Res) -> Res:
+def Res.need.if(none: Maybe<&2, Bool>, w: Wd, s: State, f: Wd -> State -> Res) -> Res:
   match none:
-    case True{}:
+    case Some{True{}}:
       Res.ret{Status.none(), s}
-    case False{}:
+    case Some{False{}}:
       f(w, s)
+    case None{}:
+      Res.wrong{}
 
 # the same, but the word none ends the run
 def Res.need(r: Res, f: Wd -> State -> Res) -> Res:
   match r:
     case Res.ret{+w, s}:
-      Res.need.if(Wd.is_none(w), w, s, f)
+      Res.need.if(Test.run(Test.none{}, w, w), w, s, f)
     case r0:
       r0
 
@@ -1632,3 +1698,414 @@ def Ins.run(n: Nat, c: Ins, +ls: List<&2, Wd>, +s: State, +fs: List<&2, Fun>) ->
       Res.word(State.exp(s, e, ls), w => Res.ret{w, s})
     case _ Ins.trap{}:
       Res.trap{}
+
+# Programs
+# --------
+
+# the functions that come from h, in the order of their numbers
+type Part is Data:
+  Part{h: Home, fs: List<&2, Fun>}
+
+type Program is Data:
+  Program{
+    # the first part is the runtime
+    ps: List<&2, Part>,
+    # the functions of the runtime that the host calls, by their numbers
+    alloc: Nat, run: Nat,
+    # the registers and the pages that it starts with
+    gs: List<&2, Wd>, pages: Nat}
+
+def Parts.funs(ps: List<&2, Part>) -> List<&2, Fun>:
+  match ps:
+    case Nil{}:
+      Nil{}
+    case Con{Part{_, fs}, rest}:
+      List.append(&2, Fun, fs, Parts.funs(rest))
+
+# Turns
+# -----
+#
+# How the host uses a program. In a turn it calls alloc with the number of bytes of
+# its input, puts them at the address that alloc gives, and calls run with this
+# address and this number. Run gives the status. After a result or a request, the
+# word 0 says where its bytes are. The answer to a request is the next turn's input.
+
+type Turn is Data:
+  # a result
+  Turn.halt{out: List<&2, Word(8n)>}
+  # a request, and the state that the next turn starts from
+  Turn.ask{req: List<&2, Word(8n)>, s: State}
+  Turn.memory{}
+  Turn.none{}
+  Turn.trap{}
+  # no program of the compiler does this
+  Turn.wrong{}
+  # it takes more steps
+  Turn.more{}
+
+# the words that the bytes bs are in
+def Bytes.words(bs: List<&2, Word(8n)>) -> List<&2, Wd>:
+  match bs:
+    case Nil{}:
+      Nil{}
+    case Con{a, Con{b, Con{c, Con{d, Con{e, Con{f, Con{g, Con{h, rest}}}}}}}}:
+      Con{Wd.raw{[a, b, c, d, e, f, g, h]}, Bytes.words(rest)}
+    case bs0:
+      [Wd.raw{bs0}]
+
+# a memory of so many pages has n bytes from the address a on
+def Mem.has_bytes(+a: Nat, n: Nat, pages: Nat) -> Bool:
+  Nat.fits8(a) && Nat.is_le(Nat.add(Byte.words(n), a), Nat.mul(pages, Page.words()))
+
+def Bytes.con(w: Maybe<&2, Wd>, bs: Maybe<&2, List<&2, Word(8n)>>) -> Maybe<&2, List<&2, Word(8n)>>:
+  match w bs:
+    case Some{Wd.word{8n, b}} Some{rest}:
+      Some{Con{b, rest}}
+    case _ _:
+      None{}
+
+# n bytes, from the byte x after the address a on
+def Mem.bytes(n: Nat, +x: Nat, +a: Nat, +m: List<&2, Wd>, +pages: Nat) -> Maybe<&2, List<&2, Word(8n)>>:
+  match n:
+    case 0n:
+      Some{Nil{}}
+    case 1n+p:
+      Bytes.con(Mem.byte(m, pages, Place.of(x, a)), Mem.bytes(p, 1n+x, a, m, pages))
+
+def State.write.if(ok: Bool, s: State) -> Maybe<&2, State>:
+  match ok:
+    case True{}:
+      Some{s}
+    case False{}:
+      None{}
+
+# s with the bytes bs from the address a on
+def State.write(s: State, +a: Nat, +bs: List<&2, Word(8n)>) -> Maybe<&2, State>:
+  match s:
+    case State{m, gs, +pages, max, oks}:
+      State.write.if(Mem.has_bytes(a, List.length(&2, Word(8n), bs), pages), State{Mem.put(Bytes.words(bs), m, a), gs, pages, max, oks})
+
+def State.read.if(ok: Bool, bs: Maybe<&2, List<&2, Word(8n)>>) -> Maybe<&2, List<&2, Word(8n)>>:
+  match ok:
+    case True{}:
+      bs
+    case False{}:
+      None{}
+
+def Mem.read(m: List<&2, Wd>, +pages: Nat, w: Wd) -> Maybe<&2, List<&2, Word(8n)>>:
+  match w:
+    case Wd.slot{+a, +n}:
+      State.read.if(Mem.has_bytes(a, n, pages), Mem.bytes(n, 0n, a, m, pages))
+    case _:
+      None{}
+
+# the bytes that the word 0 of the memory names
+def State.read(s: State) -> Maybe<&2, List<&2, Word(8n)>>:
+  match s:
+    case State{+m, _, pages, _, _}:
+      Mem.read(m, pages, Mem.get(m, 0n))
+
+def Turn.read(bs: Maybe<&2, List<&2, Word(8n)>>, f: List<&2, Word(8n)> -> Turn) -> Turn:
+  match bs:
+    case Some{bs0}:
+      f(bs0)
+    case None{}:
+      Turn.wrong{}
+
+# the end of a turn with the status w
+def Turn.status(w: Wd, +s: State) -> Turn:
+  match w:
+    case Wd.num{0n}:
+      Turn.read(State.read(s), bs => Turn.halt{bs})
+    case Wd.num{1n}:
+      Turn.memory{}
+    case Wd.num{2n}:
+      Turn.none{}
+    case Wd.num{3n}:
+      Turn.read(State.read(s), bs => Turn.ask{bs, s})
+    case _:
+      Turn.wrong{}
+
+def Turn.then(r: Res, f: Wd -> State -> Turn) -> Turn:
+  match r:
+    case Res.ret{w, s}:
+      f(w, s)
+    case Res.trap{}:
+      Turn.trap{}
+    case Res.wrong{}:
+      Turn.wrong{}
+    case Res.more{}:
+      Turn.more{}
+
+# go on with what the function u of the runtime gives for the words ws
+def Turn.call(n: Nat, u: Nat, +ws: List<&2, Wd>, s: State, +fs: List<&2, Fun>, f: Wd -> State -> Turn) -> Turn:
+  Turn.then(Res.code(Fun.code(Fun.find(fs, Fn.rt{u}), List.length(&2, Wd, ws)), c => Ins.run(n, c, ws, s, fs)), f)
+
+def Turn.state(s: Maybe<&2, State>, f: State -> Turn) -> Turn:
+  match s:
+    case Some{t}:
+      f(t)
+    case None{}:
+      Turn.wrong{}
+
+# go on with the address w that alloc gave
+def Turn.alloced(w: Wd, f: Nat -> Turn) -> Turn:
+  match w:
+    case Wd.none{}:
+      Turn.memory{}
+    case Wd.adr{a}:
+      f(a)
+    case _:
+      Turn.wrong{}
+
+def Turn.sized(ok: Bool, f: Unit -> Turn) -> Turn:
+  match ok:
+    case True{}:
+      f(Unit{})
+    case False{}:
+      Turn.memory{}
+
+# the turn of p with the input i. n: as in Ins.run, for each of the two calls
+def Program.turn(+n: Nat, p: Program, +i: List<&2, Word(8n)>, s: State) -> Turn:
+  match p:
+    case Program{+ps, alloc, +run, _, _}:
+      +fs = Parts.funs(ps)
+      +k = List.length(&2, Word(8n), i)
+      Turn.sized(Nat.fits(k), u => Turn.call(n, alloc, [Wd.num{k}], s, fs, w => t => Turn.alloced(w, +a =>
+        Turn.state(State.write(t, a, i), t2 => Turn.call(n, run, [Wd.adr{a}, Wd.num{k}], t2, fs, st => t3 => Turn.status(st, t3))))))
+
+# Ends
+# ----
+
+# how a run of a program ends
+type End is Data:
+  # the result out, after the requests reqs
+  End.halt{reqs: List<&2, List<&2, Word(8n)>>, out: List<&2, Word(8n)>}
+  # the requests reqs, the last one with no answer
+  End.yield{reqs: List<&2, List<&2, Word(8n)>>}
+  End.memory{}
+  End.none{}
+  End.trap{}
+  End.wrong{}
+  End.more{}
+
+def End.after(req: List<&2, Word(8n)>, e: End) -> End:
+  match e:
+    case End.halt{reqs, out}:
+      End.halt{Con{req, reqs}, out}
+    case End.yield{reqs}:
+      End.yield{Con{req, reqs}}
+    case e0:
+      e0
+
+# how a run ends whose turn ended with t. rs: the answers that the host still has
+def Program.turns(rs: List<&2, List<&2, Word(8n)>>, t: Turn, +n: Nat, +p: Program) -> End:
+  match rs t:
+    case _ Turn.halt{out}:
+      End.halt{Nil{}, out}
+    case Nil{} Turn.ask{req, _}:
+      End.yield{[req]}
+    case Con{r, rest} Turn.ask{req, s}:
+      End.after(req, Program.turns(rest, Program.turn(n, p, r, s), n, p))
+    case _ Turn.memory{}:
+      End.memory{}
+    case _ Turn.none{}:
+      End.none{}
+    case _ Turn.trap{}:
+      End.trap{}
+    case _ Turn.wrong{}:
+      End.wrong{}
+    case _ Turn.more{}:
+      End.more{}
+
+def Program.run.if(ok: Bool, f: Unit -> End) -> End:
+  match ok:
+    case True{}:
+      f(Unit{})
+    case False{}:
+      End.memory{}
+
+# the run of p with the input i and the answers rs to its requests, on an engine that
+# gives a memory at most max pages and has the answers oks to grows
+def Program.run(+n: Nat, +p: Program, i: List<&2, Word(8n)>, rs: List<&2, List<&2, Word(8n)>>, +max: Nat, oks: List<&2, Bool>) -> End:
+  match p:
+    case Program{ps, alloc, run, gs, +pages}:
+      Program.run.if(Nat.is_le(pages, max), u => Program.turns(rs, Program.turn(n, p, i, State{Nil{}, gs, pages, max, oks}), n, p))
+
+# Valid programs
+# --------------
+#
+# What a program needs besides, so that its module does what its run says. It
+# concerns code that never runs too: an engine looks at a module before it runs it.
+
+# a code may have the constant w
+def Wd.is_const(w: Wd) -> Bool:
+  match w:
+    case Wd.ptr{Cell.ctor{_, +n}, _, a}:
+      Nat.is_lt(0n, n) && Nat.is_lt(n, 16n) && Nat.fits8(a)
+    case Wd.hdr{n, _}:
+      Nat.is_le(n, Cell.limit())
+    case Wd.slot{_, _}:
+      False{}
+    case Wd.raw{_}:
+      False{}
+    case w0:
+      Maybe.is_some(&2, Wd, Wd.fit(w0))
+
+def Num.is_valid(t: Num) -> Bool:
+  match t:
+    case Num.word{n}:
+      Nat.is_le(n, 32n)
+    case _:
+      True{}
+
+def Test.is_valid(o: Test) -> Bool:
+  match o:
+    case Test.num{t}:
+      Num.is_valid(t)
+    case _:
+      True{}
+
+def Op.is_valid(o: Op) -> Bool:
+  match o:
+    case Op.prim{Prim.word_nat{n}}:
+      Nat.is_le(n, 32n)
+    case Op.prim{Prim.word_tail{n}}:
+      Nat.is_le(n, 32n)
+    case _:
+      True{}
+
+# e, in a code that has bound n locals
+def Exp.is_valid(e: Exp, +n: Nat) -> Bool:
+  match e:
+    case Exp.loc{i}:
+      Nat.is_lt(i, n)
+    case Exp.imm{w}:
+      Wd.is_const(w)
+    case Exp.reg{i}:
+      Nat.is_lt(i, 8n)
+    case Exp.load{x, _}:
+      Exp.is_valid(x, n)
+    case Exp.field{_, x, _}:
+      Exp.is_valid(x, n)
+    case Exp.byte{x, y}:
+      Exp.is_valid(x, n) && Exp.is_valid(y, n)
+    case Exp.op{o, x, y}:
+      Op.is_valid(o) && Exp.is_valid(x, n) && Exp.is_valid(y, n)
+    case Exp.if{o, x, y, a, b}:
+      Test.is_valid(o) && Exp.is_valid(x, n) && Exp.is_valid(y, n) && Exp.is_valid(a, n) && Exp.is_valid(b, n)
+
+def Exp.all_valid(es: List<&2, Exp>, +n: Nat) -> Bool:
+  match es:
+    case Nil{}:
+      True{}
+    case Con{e, rest}:
+      Exp.is_valid(e, n) && Exp.all_valid(rest, n)
+
+# the function f is in fs, and takes n words
+def Fun.is_in(fs: List<&2, Fun>, f: Fn, n: Nat) -> Bool:
+  Maybe.is_some(&2, Ins, Fun.code(Fun.find(fs, f), n))
+
+# a function of fs takes n words or more
+def Fun.any_takes(fs: List<&2, Fun>, +n: Nat) -> Bool:
+  match fs:
+    case Nil{}:
+      False{}
+    case Con{Fun{_, m, _}, rest}:
+      Bool.or(Nat.is_le(n, m), Fun.any_takes(rest, n))
+
+# how many calls a function may be in, one in the other. The stack holds
+# Program.frames() frames, also those of the export and of the function that it calls
+def Call.limit() -> Nat:
+  Nat.sub(Pg.Program.frames(), 2n)
+
+# a bound of this for the function f. ds has those of the runtime, by their numbers;
+# any other function gets the largest one
+def Fn.depth(f: Fn, ds: List<&2, Nat>) -> Nat:
+  match f:
+    case Fn.rt{u}:
+      Nat.min(Maybe.default(&2, Nat, List.get(&2, Nat, ds, u), Call.limit()), Call.limit())
+    case _:
+      Call.limit()
+
+# the call of the function u of the runtime with n words, in a function of the bound d
+def Call.is_valid(+u: Nat, n: Nat, fs: List<&2, Fun>, ds: List<&2, Nat>, d: Nat) -> Bool:
+  Fun.is_in(fs, Fn.rt{u}, n) && Nat.is_lt(Fn.depth(Fn.rt{u}, ds), d)
+
+# c, which has bound n locals, in a function of the bound d of the program fs. A
+# word can name any function, so only a function of the largest bound may go on with
+# one that a word names
+def Ins.is_valid(c: Ins, +n: Nat, +fs: List<&2, Fun>, +ds: List<&2, Nat>, +d: Nat) -> Bool:
+  match c:
+    case Ins.let{e, c2}:
+      Exp.is_valid(e, n) && Ins.is_valid(c2, 1n+n, fs, ds, d)
+    case Ins.if{o, x, y, h, m}:
+      Test.is_valid(o) && Exp.is_valid(x, n) && Exp.is_valid(y, n) && Ins.is_valid(h, n, fs, ds, d) && Ins.is_valid(m, n, fs, ds, d)
+    case Ins.cell{_, es, c2}:
+      Exp.all_valid(es, n) && Ins.is_valid(c2, 1n+n, fs, ds, d)
+    case Ins.call{u, +es, c2}:
+      Exp.all_valid(es, n) && Call.is_valid(u, List.length(&2, Exp, es), fs, ds, d) && Ins.is_valid(c2, 1n+n, fs, ds, d)
+    case Ins.fix{o, x, y, a, u, +es, c2}:
+      Test.is_valid(o) && Exp.is_valid(x, n) && Exp.is_valid(y, n) && Exp.is_valid(a, n) &&
+        Exp.all_valid(es, n) && Call.is_valid(u, List.length(&2, Exp, es), fs, ds, d) && Ins.is_valid(c2, 1n+n, fs, ds, d)
+    case Ins.store{a, _, e, c2}:
+      Exp.is_valid(a, n) && Exp.is_valid(e, n) && Ins.is_valid(c2, n, fs, ds, d)
+    case Ins.set{i, e, c2}:
+      Nat.is_lt(i, 8n) && Exp.is_valid(e, n) && Ins.is_valid(c2, n, fs, ds, d)
+    case Ins.put{a, x, e, c2}:
+      Exp.is_valid(a, n) && Exp.is_valid(x, n) && Exp.is_valid(e, n) && Ins.is_valid(c2, n, fs, ds, d)
+    case Ins.grow{e, c2}:
+      Exp.is_valid(e, n) && Ins.is_valid(c2, 1n+n, fs, ds, d)
+    case Ins.jump{+f, +es}:
+      Exp.all_valid(es, n) && Fun.is_in(fs, f, List.length(&2, Exp, es)) && Nat.is_le(Fn.depth(f, ds), d)
+    case Ins.goto{e, +es}:
+      Exp.is_valid(e, n) && Exp.all_valid(es, n) && Fun.any_takes(fs, List.length(&2, Exp, es)) && Nat.is_le(Call.limit(), d)
+    case Ins.ret{e}:
+      Exp.is_valid(e, n)
+    case Ins.trap{}:
+      True{}
+
+# each function takes fewer words than this: a module has a type for each number of
+# words up to the largest one, and all of them together take its square in bytes
+def Fun.limit() -> Nat:
+  U32.to_nat(32768)
+
+# the functions gs of the program fs
+def Fun.all_valid(gs: List<&2, Fun>, +fs: List<&2, Fun>, +ds: List<&2, Nat>) -> Bool:
+  match gs:
+    case Nil{}:
+      True{}
+    case Con{Fun{f, +n, c}, rest}:
+      Nat.is_lt(n, Fun.limit()) && Ins.is_valid(c, n, fs, ds, Fn.depth(f, ds)) && Fun.all_valid(rest, fs, ds)
+
+def Home.is_eq(h: Home, g: Home) -> Bool:
+  Fn.is_eq(Home.fn(h, 0n), Home.fn(g, 0n))
+
+def Parts.has(ps: List<&2, Part>, +h: Home) -> Bool:
+  match ps:
+    case Nil{}:
+      False{}
+    case Con{Part{g, _}, rest}:
+      Bool.or(Home.is_eq(g, h), Parts.has(rest, h))
+
+# the functions fs are those of h from the number u on
+def Fun.are_of(fs: List<&2, Fun>, +h: Home, +u: Nat) -> Bool:
+  match fs:
+    case Nil{}:
+      True{}
+    case Con{Fun{f, _, _}, rest}:
+      Fn.is_eq(f, Home.fn(h, u)) && Fun.are_of(rest, h, 1n+u)
+
+# each home is there once, and each function has the name of its place
+def Parts.are_named(ps: List<&2, Part>) -> Bool:
+  match ps:
+    case Nil{}:
+      True{}
+    case Con{Part{+h, fs}, +rest}:
+      Bool.not(Parts.has(rest, h)) && Fun.are_of(fs, h, 0n) && Parts.are_named(rest)
+
+def Program.is_valid(p: Program, +ds: List<&2, Nat>) -> Bool:
+  match p:
+    case Program{+ps, alloc, run, _, _}:
+      +fs = Parts.funs(ps)
+      Parts.are_named(ps) && Fun.is_in(fs, Fn.rt{alloc}, 1n) && Fun.is_in(fs, Fn.rt{run}, 2n) && Fun.all_valid(fs, fs, ds)

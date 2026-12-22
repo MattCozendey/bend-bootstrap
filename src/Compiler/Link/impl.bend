@@ -328,21 +328,29 @@ def Home.names(h: Nt.Home, n: Nat, i: Nat, r: List<&2, Word(8n)>) -> List<&2, Wo
     case Nt.Home.rt{}:
       Names.funs(n, Puts([114, 116, 40], Nil{}), 4n, [41], [48], i, r)
 
-# the names of the objects os, for at most m functions of each, then r
-def Objs.names(os: List<&2, Placed>, +m: Nat, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
+# how many of the n functions of an object have a name: all, or the first one
+def Names.count(all: Bool, n: Nat) -> Nat:
+  match all:
+    case True{}:
+      n
+    case False{}:
+      Nat.min(n, 1n)
+
+# the names of the objects os, then r
+def Objs.names(os: List<&2, Placed>, +all: Bool, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
   match os:
     case Nil{}:
       r
     case Con{Placed{h, i, Ob.Obj{n, _, _, _}}, rest}:
-      Objs.names(rest, m, Home.names(h, Nat.min(n, m), i, r))
+      Objs.names(rest, all, Home.names(h, Names.count(all, n), i, r))
 
 # how many they are
-def Objs.named(os: List<&2, Placed>, +m: Nat, r: Nat) -> Nat:
+def Objs.named(os: List<&2, Placed>, +all: Bool, r: Nat) -> Nat:
   match os:
     case Nil{}:
       r
     case Con{Placed{_, _, Ob.Obj{n, _, _, _}}, rest}:
-      Objs.named(rest, m, Nat.add(Nat.min(n, m), r))
+      Objs.named(rest, all, Nat.add(Names.count(all, n), r))
 
 # at most how many bytes the name of a function of h takes, with its number and
 # its size
@@ -353,19 +361,17 @@ def Home.room(h: Nt.Home) -> Nat:
     case Nt.Home.rt{}:
       24n
 
-def Objs.room(os: List<&2, Placed>, r: Nat) -> Nat:
+# the same for the names of the objects os, and r bytes more
+def Objs.room(os: List<&2, Placed>, +all: Bool, r: Nat) -> Nat:
   match os:
     case Nil{}:
       r
     case Con{Placed{h, _, Ob.Obj{n, _, _, _}}, rest}:
-      Objs.room(rest, Nat.add(Nat.mul(n, Home.room(h)), r))
+      Objs.room(rest, all, Nat.add(Nat.mul(Names.count(all, n), Home.room(h)), r))
 
-def Names.most(fits: Bool) -> Nat:
-  match fits:
-    case True{}:
-      Nt.Nat.top()
-    case False{}:
-      1n
+# whether a section has room for them. It has up to 32 other bytes
+def Names.fit(os: List<&2, Placed>, +all: Bool) -> Bool:
+  Nt.Nat.fits(Objs.room(os, all, 32n))
 
 # Sections
 # --------
@@ -378,8 +384,8 @@ def Section(id: U32, +c: List<&2, Word(8n)>, r: List<&2, Word(8n)>) -> List<&2, 
 def Section.last(id: U32, +c: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
   Put(id, Uleb.nat(Bytes.size(c), c))
 
-def Names.section(+os: List<&2, Placed>, +m: Nat) -> List<&2, Word(8n)>:
-  Section.last(0, Puts([4, 110, 97, 109, 101], Section.last(1, Uleb.nat(Objs.named(os, m, 0n), Objs.names(os, m, Nil{})))))
+def Names.section(+os: List<&2, Placed>, +all: Bool) -> List<&2, Word(8n)>:
+  Section.last(0, Puts([4, 110, 97, 109, 101], Section.last(1, Uleb.nat(Objs.named(os, all, 0n), Objs.names(os, all, Nil{})))))
 
 # n times the byte b, then r
 def Puts.times(n: Nat, +b: U32, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
@@ -477,7 +483,7 @@ def Module.bytes(+os: List<&2, Placed>, fs: Firsts, ls: Nm.Trie<Nat>, +n: Nat, s
     Section(7, Exports.content(Nat.sub(Objs.first(os), 2n)),
     Section(9, Puts([1, 0, 65, 0, 11], Uleb.nat(n, Counts(n, Nil{}))),
     Put(10, Uleb.nat(Nat.add(Ob.Uleb.size(n), size), Uleb.nat(n, Objs.link(os, fs, ls,
-      Names.section(os, Names.most(Nat.is_lt(Objs.room(os, 0n), Nt.Nat.top())))))))))))))))
+      Names.section(os, Names.fit(os, True{}))))))))))))))
 
 def Module.if(fits: Bool, bs: Unit -> List<&2, Word(8n)>) -> Maybe<&2, List<&2, Word(8n)>>:
   match fits:
@@ -489,6 +495,6 @@ def Module.if(fits: Bool, bs: Unit -> List<&2, Word(8n)>) -> Maybe<&2, List<&2, 
 # the module of l; None{} when it is too large for the numbers of the format
 def Linker.module(l: Linker) -> Maybe<&2, List<&2, Word(8n)>>:
   match l:
-    case Linker{os, fs, Numbers{ls, m}, +n, +size}:
-      Module.if(Nat.is_lt(n, U32.to_nat(134217728)) && Nat.is_lt(m, U32.to_nat(67108864)) && Nat.is_lt(Nat.add(5n, size), Nt.Nat.top()),
-        u => Module.bytes(os, fs, ls, n, size))
+    case Linker{+os, fs, Numbers{ls, m}, +n, +size}:
+      Module.if(Nat.is_lt(n, U32.to_nat(134217728)) && Nat.is_lt(m, U32.to_nat(67108864)) && Nt.Nat.fits(Nat.add(5n, size)) &&
+        Names.fit(os, False{}), u => Module.bytes(os, fs, ls, n, size))
