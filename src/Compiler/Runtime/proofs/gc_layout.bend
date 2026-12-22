@@ -8,6 +8,7 @@ import Base
 import ../../shared/wasm/kit.bend as K
 import ../../shared/wasm/half.bend as H
 import ../../Native/impl.bend as Nt
+import ../../Flow/impl.bend as Fl
 import ../impl.bend as Rt
 import ./gc_spec.bend as Sp
 import ./gc_num.bend as M
@@ -55,12 +56,12 @@ def start.le(y: Rt.Layout, h: {Start.test(y) == True{} : Bool}) -> Sp.Le(Nat.add
 def Spare.test(y: Rt.Layout) -> Bool:
   match y:
     case Rt.Layout{_, _, c, _, _, _, _}:
-      U32.is_lt(0, c)
+      U32.is_le(32, c)
 
-def spare.lt(y: Rt.Layout, h: {Spare.test(y) == True{} : Bool}) -> Sp.Lt(0n, Rt.Layout.spare(y)):
+def spare.le(y: Rt.Layout, h: {Spare.test(y) == True{} : Bool}) -> Sp.Le(Fl.Split.room(), Rt.Layout.spare(y)):
   match y:
     case Rt.Layout{_, _, +c, _, _, _, _}:
-      M.lit.lt(0, c, h)
+      M.lit.le(32, c, h)
 
 def Nursery.test(y: Rt.Layout) -> Bool:
   match y:
@@ -262,7 +263,7 @@ def again.le(y: Rt.Layout, +k: U32, +h: {Again.test(y, k) == True{} : Bool}) -> 
 def fine(+y: Rt.Layout, h1: {Start.test(y) == True{} : Bool}, h2: {Spare.test(y) == True{} : Bool}, h3: {Nursery.test(y) == True{} : Bool}, h4: {Old.test(y) == True{} : Bool},
   h5: {Grow.test(y) == True{} : Bool}, h6: {Slack.test(y, Sp.Ask.most()) == True{} : Bool}, h7: {Input.test(y, Sp.Ask.most()) == True{} : Bool}, h8: {Most.test(y, Sp.Pages.most()) == True{} : Bool},
   h9: {Turn.test(y) == True{} : Bool}, h10: {Again.test(y, Sp.Again.most()) == True{} : Bool}) -> Sp.Layout.fine(y):
-  (start.le(y, h1), (spare.lt(y, h2), (nursery.le(y, h3), (old.le(y, h4), (grow.lt(y, h5), (slack.le(y, Sp.Ask.most(), h6), (input.le(y, Sp.Ask.most(), h7), (most.le(y, Sp.Pages.most(), h8),
+  (start.le(y, h1), (spare.le(y, h2), (nursery.le(y, h3), (old.le(y, h4), (grow.lt(y, h5), (slack.le(y, Sp.Ask.most(), h6), (input.le(y, Sp.Ask.most(), h7), (most.le(y, Sp.Pages.most(), h8),
     (turn.le(y, h9), again.le(y, Sp.Again.most(), h10))))))))))
 
 def fine.main() -> Sp.Layout.fine(Rt.Layout.main()):

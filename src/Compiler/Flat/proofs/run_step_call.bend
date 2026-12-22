@@ -65,34 +65,11 @@ def Ats.are(bs: List<&2, Fl.Atom>, -E: D.Env, -env: Fl.Val, vs: Cd.Val) -> Data:
     case _ _:
       Empty
 
-# such an atom
-def Term(-v: Maybe<&2, Cd.Val>, -b: Fl.Atom, -E: D.Env, -env: Fl.Val) -> Data:
-  Sigma<&2, &2, Cd.Val, y => R.P3({v == Some{y} : Maybe<&2, Cd.Val>}, Re.At.is(b, E, env, y), R.True(Ks.Val.is_term(y)))>
-
-def term.at(+l: Ps.Lv, -E: D.Env, -env: Fl.Val, -v: Maybe<&2, Cd.Val>, -s: K.Sh, +y: Cd.Val, a: {v == Some{y} : Maybe<&2, Cd.Val>}, q: {Re.Lv.sh(l) == s : K.Sh}, k: R.True(K.Sh.is_term(Some{s})), +i: Re.Lv.is(l, E, env, y)) -> Term(v, Ps.Lv.at(l), E, env):
-  (y, (a, (Se.level.at(l, E, env, y, i), Se.level.term(l, E, env, y, s, q, k, i))))
-
-def term.of(+l: Ps.Lv, -E: D.Env, -env: Fl.Val, -v: Maybe<&2, Cd.Val>, -s: K.Sh, k: R.True(K.Sh.is_term(Some{s})), h: Se.Known(l, s, v, E, env)) -> Term(v, Ps.Lv.at(l), E, env):
-  match h:
-    case Tuple{+y, Tuple{a, Tuple{q, i}}}:
-      term.at(l, E, env, v, s, y, a, q, k, i)
-
-def term.sh(m: Maybe<&2, K.Sh>, -G: Type, h: R.True(K.Sh.is_term(m)), f: @+s: K.Sh -> @+e: {m == Some{s} : Maybe<&2, K.Sh>} -> @+h: R.True(K.Sh.is_term(Some{s})) -> G) -> G:
-  match m:
-    case Some{+s}:
-      f(s)({==})(h)
-    case None{}:
-      Tk.ff(G, h)
-
-def atom.term(+a: Cd.Atom, +ls: List<&2, Ps.Lv>, +xs: Cd.Val, +E: D.Env, +env: Fl.Val, +i: Re.Lvs.are(ls, E, env, xs), k: R.True(K.Sh.is_term(K.Atom.sh(a, D.Env.defs(E), Re.Lvs.shs(ls))))) -> Term(Cd.Atom.val(D.Env.defs(E), xs, a), C.Atom.at(ls, a), E, env):
-  term.sh(K.Atom.sh(a, D.Env.defs(E), Re.Lvs.shs(ls)), Term(Cd.Atom.val(D.Env.defs(E), xs, a), C.Atom.at(ls, a), E, env), k,
-    s => e => k2 => term.of(Ps.Atom.lv(ls, a), E, env, Cd.Atom.val(D.Env.defs(E), xs, a), s, k2, Se.atom.known(a, ls, xs, E, env, s, i, e)))
-
 # the values of K at the atoms of a call
 def Terms(-vs: Maybe<&2, Cd.Val>, -bs: List<&2, Fl.Atom>, -E: D.Env, -env: Fl.Val) -> Data:
   Sigma<&2, &2, Cd.Val, ys => R.P2({vs == Some{ys} : Maybe<&2, Cd.Val>}, Ats.are(bs, E, env, ys))>
 
-def terms.con(-v: Maybe<&2, Cd.Val>, -vs: Maybe<&2, Cd.Val>, -b: Fl.Atom, -bs: List<&2, Fl.Atom>, -E: D.Env, -env: Fl.Val, h: Term(v, b, E, env), g: Terms(vs, bs, E, env)) -> Terms(Cd.Atom.vals.con(v, vs), Con{b, bs}, E, env):
+def terms.con(-v: Maybe<&2, Cd.Val>, -vs: Maybe<&2, Cd.Val>, -b: Fl.Atom, -bs: List<&2, Fl.Atom>, -E: D.Env, -env: Fl.Val, h: Se.Term(v, b, E, env), g: Terms(vs, bs, E, env)) -> Terms(Cd.Atom.vals.con(v, vs), Con{b, bs}, E, env):
   match h g:
     case Tuple{+y, Tuple{e, Tuple{a, t}}} Tuple{+ys, Tuple{e2, r}}:
       (Cd.Val.con{y, ys}, ((%Equal.sym(Maybe<&2, Cd.Val>, v, Some{y}, e) : {Cd.Atom.vals.con(_, vs) == Some{Cd.Val.con{y, ys}} : Maybe<&2, Cd.Val>};
@@ -105,7 +82,7 @@ def atoms.terms(as: List<&2, Cd.Atom>, +ls: List<&2, Ps.Lv>, +xs: Cd.Val, +E: D.
       (Cd.Val.nil{}, ({==}, Unit{}))
     case Con{+a, +rest}:
       terms.con(Cd.Atom.val(D.Env.defs(E), xs, a), Cd.Atom.vals(D.Env.defs(E), xs, rest), C.Atom.at(ls, a), C.Atoms.at(ls, rest), E, env,
-        atom.term(a, ls, xs, E, env, i, Tk.and.l(K.Sh.is_term(K.Atom.sh(a, D.Env.defs(E), Re.Lvs.shs(ls))), K.Atoms.are_terms(rest, D.Env.defs(E), Re.Lvs.shs(ls)), k)),
+        Se.atom.term(a, ls, xs, E, env, i, Tk.and.l(K.Sh.is_term(K.Atom.sh(a, D.Env.defs(E), Re.Lvs.shs(ls))), K.Atoms.are_terms(rest, D.Env.defs(E), Re.Lvs.shs(ls)), k)),
         atoms.terms(rest, ls, xs, E, env, i, Tk.and.r(K.Sh.is_term(K.Atom.sh(a, D.Env.defs(E), Re.Lvs.shs(ls))), K.Atoms.are_terms(rest, D.Env.defs(E), Re.Lvs.shs(ls)), k)))
 
 # Arguments that fit
@@ -336,14 +313,14 @@ def known.if(b: Bool, -has: Bool, k: {b == True{} : Bool}, h: R.True(Bool.or(Boo
       Tk.ff(R.True(has), k)
 
 # k is a function with the code c: the program has the blocks of its code
-def fun.tree(+p: Fs.Prog, +E: D.Env, trees: Pr.Trees(p, E), +k: List<&2, Word(8n)>, +j: List<&2, Word(8n)>, +dead: Bool, +c: Cd.Code, +e: {Cd.Def.find(D.Env.defs(E), k) == Some{Cd.Def.fun{j, dead, c}} : Maybe<&2, Cd.Def>},
-  +h: R.True(H.Fn.in(Nt.Fn.tree(k), S.Env.names(E), S.Prog.parts(p)))) -> Tr.Zero(E, k, c):
+def fun.side(+p: Fs.Prog, +E: D.Env, trees: Pr.Trees(p, E), +k: List<&2, Word(8n)>, +j: List<&2, Word(8n)>, +dead: Bool, +c: Cd.Code, +e: {Cd.Def.find(D.Env.defs(E), k) == Some{Cd.Def.fun{j, dead, c}} : Maybe<&2, Cd.Def>},
+  +h: R.True(H.Fn.in(Nt.Fn.tree(k), S.Env.names(E), S.Prog.parts(p)))) -> Pr.Has(Ps.Side.specs(Nt.Side.tree{}, Nm.Trie.empty{}, Nil{}, Cd.Def.fun{k, dead, c}), E):
   +has = {Kn.book.case(D.Env.book(E), k, R.True(Fs.Parts.has(S.Prog.parts(p), Nt.Home.def{Nt.Side.tree{}, k})),
     _ => f => Tk.none.some(Cd.Def, R.True(Fs.Parts.has(S.Prog.parts(p), Nt.Home.def{Nt.Side.tree{}, k})), Cd.Def.fun{j, dead, c}, (%f : {_ == Some{Cd.Def.fun{j, dead, c}} : Maybe<&2, Cd.Def>}; e)),
     d => at => known.if(Bp.Home.is_known(Nt.Home.def{Nt.Side.tree{}, k}, S.Env.names(E)), Fs.Parts.has(S.Prog.parts(p), Nt.Home.def{Nt.Side.tree{}, k}),
       Equal.cong(Maybe<&2, Bk.Def>, Bool, z => Maybe.is_some(&2, Bk.Def, z), Nm.Trie.get(Bk.Def, k, Bd.Defs.of(D.Env.book(E))), Some{d}, at), h)) : R.True(Fs.Parts.has(S.Prog.parts(p), Nt.Home.def{Nt.Side.tree{}, k}))}
   +q = {Tk.fst({j == k : List<&2, Word(8n)>}, Cf.Starts(Fc.Info.args(D.Info.of(D.Env.book(E), k)), dead), Cf.fun.flags(D.Env.book(E), k, j, dead, c, e)) : {j == k : List<&2, Word(8n)>}}
-  Tr.zero.of(E, k, dead, c, Tk.fst(Pr.Has(Ps.Side.specs(Nt.Side.tree{}, Nm.Trie.empty{}, Nil{}, Cd.Def.fun{k, dead, c}), E), Pr.Joined.in(p, k), trees(k)(dead)(c)((%q : {Cd.Def.find(D.Env.defs(E), k) == Some{Cd.Def.fun{_, dead, c}} : Maybe<&2, Cd.Def>}; e))(has)))
+  Tk.fst(Pr.Has(Ps.Side.specs(Nt.Side.tree{}, Nm.Trie.empty{}, Nil{}, Cd.Def.fun{k, dead, c}), E), Pr.Joined.in(p, k), trees(k)(dead)(c)((%q : {Cd.Def.find(D.Env.defs(E), k) == Some{Cd.Def.fun{_, dead, c}} : Maybe<&2, Cd.Def>}; e))(has))
 
 # K's call
 # --------
@@ -441,8 +418,8 @@ def call.pick(f: Maybe<&2, List<&2, Fl.Atom>>, +p: Fs.Prog, +x: R.Cx, +n0: Nat, 
     case None{}:
       list.runs(Con{b0, bs}, vs, p, x, n0, q, env, fs, n, len, a => _ => Fl.Code.jump{Nt.Fn.tree(k), [a]}, ats, env2 => a => _ => _ => _ => y =>
         tree.near(p, x, n0, q, k, c, env2, a, fs, kf, vs, m, l,
-          fun.tree(p, R.Cx.env(x), trees, k, j, dead, c, fd, list.in(Con{b0, bs}, n, a => _ => Fl.Code.jump{Nt.Fn.tree(k), [a]}, S.Env.names(R.Cx.env(x)), S.Prog.parts(p), R.True(H.Fn.in(Nt.Fn.tree(k), S.Env.names(R.Cx.env(x)), S.Prog.parts(p))), w,
-            a => _ => h => Tk.and.l(H.Fn.in(Nt.Fn.tree(k), S.Env.names(R.Cx.env(x)), S.Prog.parts(p)), H.Atoms.in([a], S.Env.names(R.Cx.env(x)), S.Prog.parts(p)), h))),
+          Tr.zero.of(R.Cx.env(x), k, dead, c, fun.side(p, R.Cx.env(x), trees, k, j, dead, c, fd, list.in(Con{b0, bs}, n, a => _ => Fl.Code.jump{Nt.Fn.tree(k), [a]}, S.Env.names(R.Cx.env(x)), S.Prog.parts(p), R.True(H.Fn.in(Nt.Fn.tree(k), S.Env.names(R.Cx.env(x)), S.Prog.parts(p))), w,
+            a => _ => h => Tk.and.l(H.Fn.in(Nt.Fn.tree(k), S.Env.names(R.Cx.env(x)), S.Prog.parts(p)), H.Atoms.in([a], S.Env.names(R.Cx.env(x)), S.Prog.parts(p)), h)))),
           b, ats.long(b0, bs, R.Cx.env(x), env, vs, ats), k0, hd, Se.at.val(a, R.Cx.env(x), env2, vs, y)))
 
 def call.run(+p: Fs.Prog, +x: R.Cx, +n0: Nat, +q: Nat, +k: List<&2, Word(8n)>, +i: Maybe<&2, Fc.Info>, +b0: Fl.Atom, +bs: List<&2, Fl.Atom>, +n: Nat, +env: Fl.Val, len: {Fl.Val.length(env) == n : Nat}, +fs: List<&2, Fl.Frame>, +kf: List<&2, Cd.Frame>, +vs: Cd.Val, +m: Nat,

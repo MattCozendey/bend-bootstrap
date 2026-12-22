@@ -17,6 +17,7 @@ import ../../Flow/impl.bend as Fl
 import ../../Flow/spec.bend as Fs
 import ../../Face/impl.bend as Fc
 import ../../Runtime/proofs/gc_num.bend as N
+import ../../shared/wasm/half.bend as H
 import ../impl.bend as Fa
 import ./plain.bend as Pl
 import ./spec.bend as Sp
@@ -402,7 +403,8 @@ def blocks.fit(bs: List<&2, Fl.Block>, +most: U32, -sg: G.Sigs, -ns: Nm.Trie<Fc.
       +l = U32.to_nat(most)
       K.and.i(Fl.Block.fits(Fl.Block{f, w, n, c}, most), Pl.Blocks.fit(rest, most), K.and.i(Fl.Way.fits(w, n), Fl.Code.fits(c, l), x, code.fits(c, l, sg, ns, y, r1)), blocks.fit(rest, most, sg, ns, h2, r2))
 
-def lt.le(a: Nat, b: Nat, h: {Nat.is_lt(a, b) == True{} : Bool}) -> Le(1n+a, b):
+# (Its sum is written like the one of most.sum: the checker does not have to open b.)
+def lt.le(a: Nat, b: Nat, h: {Nat.is_lt(a, b) == True{} : Bool}) -> Le(Nat.add(1n, a), b):
   match a b:
     case 0n 1n+(+q):
       K.le.of_zero(q)
@@ -413,18 +415,23 @@ def lt.le(a: Nat, b: Nat, h: {Nat.is_lt(a, b) == True{} : Bool}) -> Le(1n+a, b):
     case 1n+(+p) 0n:
       K.ff(Le(2n+p, 0n), h)
 
-# The numbers are too large to count: 32 times 2^25 is added up as words
-def most.eq() -> {Nat.mul(32n, U32.to_nat(33554432)) == U32.to_nat(Fs.Room.most()) : Nat}:
-  Equal.trans(Nat, Nat.mul(32n, U32.to_nat(33554432)), U32.to_nat(N.Times(32n, 33554432)), U32.to_nat(Fs.Room.most()), N.lit.mul(32n, 33554432, {==}),
-    Equal.cong(U32, Nat, u => U32.to_nat(u), N.Times(32n, 33554432), Fs.Room.most(), {==}))
+# Twice the number a. The checker cannot count to such numbers, so it adds the words
+def twice(+a: U32, +b: U32, h: {H.carry(a, a) == False{} : Bool}, e: {U32.add(a, a) == b : U32}) -> {Nat.add(U32.to_nat(a), U32.to_nat(a)) == U32.to_nat(b) : Nat}:
+  Equal.trans(Nat, Nat.add(U32.to_nat(a), U32.to_nat(a)), U32.to_nat(U32.add(a, a)), U32.to_nat(b), N.lit.add(a, a, h), Equal.cong(U32, Nat, u => U32.to_nat(u), U32.add(a, a), b, e))
 
-def most.sum(+w: Nat, +u: Nat, +n: Nat, h: Le(w, Nat.mul(31n, u)), g: Le(Nat.add(1n, u), n), f: Le(128n, n)) -> Le(Nat.add(128n, w), Nat.mul(32n, n)):
-  Li.lin([w, u, n], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.mul{31n, Li.Ex.v{1n}}}, Li.Hy{31n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{1n}}, Li.Ex.v{2n}}, Li.Hy{1n, Li.Ex.k{128n}, Li.Ex.v{2n}}], Li.Ex.add{Li.Ex.k{128n}, Li.Ex.v{0n}}, Li.Ex.mul{32n, Li.Ex.v{2n}}, {==}, (h, (g, (f, {==}))))
+def most.sum(+w: Nat, +u: Nat, +n: Nat, +n1: Nat, +n2: Nat, +n3: Nat, +n4: Nat, +n5: Nat, h: Le(w, Nat.mul(31n, u)), g: Le(Nat.add(1n, u), n), f: Le(128n, n),
+  e1: {Nat.add(n, n) == n1 : Nat}, e2: {Nat.add(n1, n1) == n2 : Nat}, e3: {Nat.add(n2, n2) == n3 : Nat}, e4: {Nat.add(n3, n3) == n4 : Nat}, e5: {Nat.add(n4, n4) == n5 : Nat}) -> Le(Nat.add(128n, w), n5):
+  %e5 : Le(Nat.add(128n, w), _)
+  %e4 : Le(Nat.add(128n, w), Nat.add(_, _))
+  %e3 : Le(Nat.add(128n, w), Nat.add(Nat.add(_, _), Nat.add(_, _)))
+  %e2 : Le(Nat.add(128n, w), Nat.add(Nat.add(Nat.add(_, _), Nat.add(_, _)), Nat.add(Nat.add(_, _), Nat.add(_, _))))
+  %e1 : Le(Nat.add(128n, w), Nat.add(Nat.add(Nat.add(Nat.add(_, _), Nat.add(_, _)), Nat.add(Nat.add(_, _), Nat.add(_, _))), Nat.add(Nat.add(Nat.add(_, _), Nat.add(_, _)), Nat.add(Nat.add(_, _), Nat.add(_, _)))))
+  Li.lin([w, u, n], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.mul{31n, Li.Ex.v{1n}}}, Li.Hy{31n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{1n}}, Li.Ex.v{2n}}, Li.Hy{1n, Li.Ex.k{128n}, Li.Ex.v{2n}}], Li.Ex.add{Li.Ex.k{128n}, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.add{Li.Ex.add{Li.Ex.add{Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{2n}}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{2n}}}, Li.Ex.add{Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{2n}}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{2n}}}}, Li.Ex.add{Li.Ex.add{Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{2n}}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{2n}}}, Li.Ex.add{Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{2n}}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{2n}}}}}, Li.Ex.add{Li.Ex.add{Li.Ex.add{Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{2n}}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{2n}}}, Li.Ex.add{Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{2n}}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{2n}}}}, Li.Ex.add{Li.Ex.add{Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{2n}}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{2n}}}, Li.Ex.add{Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{2n}}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{2n}}}}}}, {==}, (h, (g, (f, {==}))))
 
 # 128 words more than the words of a term of fewer than 2^25 units are at most 2^30
 def most.le(+w: Nat, +u: Nat, h: Le(w, Nat.mul(31n, u)), small: {Nat.is_lt(u, U32.to_nat(33554432)) == True{} : Bool}) -> Le(Nat.add(128n, w), U32.to_nat(Fs.Room.most())):
-  %most.eq() : Le(Nat.add(128n, w), _)
-  most.sum(w, u, U32.to_nat(33554432), h, lt.le(u, U32.to_nat(33554432), small), N.lit.le(128, 33554432, {==}))
+  most.sum(w, u, U32.to_nat(33554432), U32.to_nat(67108864), U32.to_nat(134217728), U32.to_nat(268435456), U32.to_nat(536870912), U32.to_nat(Fs.Room.most()), h, lt.le(u, U32.to_nat(33554432), small), N.lit.le(128, 33554432, {==}),
+    twice(33554432, 67108864, {==}, {==}), twice(67108864, 134217728, {==}, {==}), twice(134217728, 268435456, {==}, {==}), twice(268435456, 536870912, {==}, {==}), twice(536870912, Fs.Room.most(), {==}, {==}))
 
 def Sp.fits(s, sg, ns, d, small):
   +bs = Pl.Plain.blocks(s, sg, ns, d)

@@ -190,6 +190,10 @@ def quiet(-p: Fs.Prog, -x: R.Cx, -n: Nat, -q: Nat, -s: Fl.State, -s2: Fl.State, 
       (1n+j, (t, ((%Equal.sym(Fl.Step, Fl.State.step(Fs.Prog.blocks(p), s), Fl.Step.next{s2}, e) : {Fl.State.run(j, Fs.Prog.blocks(p), _) == Fl.Step.next{t} : Fl.Step}; r),
         ((%w : R.Ever(x, Nat.max(_, Fs.Run.words(j, Fs.Prog.blocks(p), Fl.State.step(Fs.Prog.blocks(p), s)))); (%Equal.sym(Fl.Step, Fl.State.step(Fs.Prog.blocks(p), s), Fl.Step.next{s2}, e) : R.Ever(x, Fs.Run.words(j, Fs.Prog.blocks(p), _)); v)), g))))
 
+# the block is stuck too, at the instruction or before it
+def with.stuck(+d: Fl.Code, -f: Fl.Code -> Fl.Code, -p: Fs.Prog, +x: R.Cx, -n: Nat, -q: Nat, +env: Fl.Val, +fs: List<&2, Fl.Frame>, h: R.Stuck(x), go: N.Runs(p, x, n, q, Fl.State{f(d), env, fs})) -> N.Runs(p, x, n, q, Fl.State{Fa.Code.with(d, f), env, fs}):
+  with.use(d, f, z => N.Runs(p, x, n, q, Fl.State{z, env, fs}), _ => stuck.runs(p, x, n, q, env, fs, h), go)
+
 # Steps of K
 # ----------
 
@@ -198,6 +202,10 @@ def gets.now(+x: R.Cx, +n: Nat, +m: Nat, +s: Cd.State, +p: Cd.Step, +c: Nat, +w:
   v: {Sp.State.words(R.Cx.defs(x), s) == Some{w} : Maybe<&2, Nat>}) -> N.Gets(x, n, p, c, w):
   (1n+m, (Wr.le.lt(n, m, l), (Equal.trans(Cd.Step, R.Cx.at(x, 1n+m), Cd.State.step(R.Cx.defs(x), s), p, Ru.at.next(x, m, s, e), e2),
     Kt.held.more(x, 1n+m, 0n, c, w, Tn.le.zero(c), Ru.held.now(x, m, s, e, w, v)))))
+
+# K is stuck after its next step
+def stuck.now(+x: R.Cx, +m: Nat, +s: Cd.State, e: {R.Cx.at(x, m) == Cd.Step.next{s} : Cd.Step}, st: {Cd.State.step(R.Cx.defs(x), s) == Cd.Step.stuck{} : Cd.Step}) -> R.Stuck(x):
+  (1n+m, Equal.trans(Cd.Step, R.Cx.at(x, 1n+m), Cd.State.step(R.Cx.defs(x), s), Cd.Step.stuck{}, Ru.at.next(x, m, s, e), st))
 
 # the next step of K from the state s is not wrong
 def step.fine(+x: R.Cx, real: N.Real(x), +m: Nat, +s: Cd.State, e: {R.Cx.at(x, m) == Cd.Step.next{s} : Cd.Step}) -> {R.Step.is_wrong(Cd.State.step(R.Cx.defs(x), s)) == False{} : Bool}:

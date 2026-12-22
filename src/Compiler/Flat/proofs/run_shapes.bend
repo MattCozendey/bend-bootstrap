@@ -15,13 +15,19 @@ import ./specs.bend as Ps
 import ./run_kind.bend as K
 import ./run_env.bend as Re
 
-# Constant lists
-# --------------
+# Constants
+# ---------
+
+# a constant that is the value of a term, and no pair
+def Const(-v: Fl.Val) -> Data:
+  K.P2(K.True(Re.Imm.is_plain(v)), K.True(Fl.Val.is_term(v)))
 
 # the only constant list is nil
 def Good(l: Ps.Lv) -> Data:
   match l:
-    case Ps.Lv.term{_}:
+    case Ps.Lv.term{Fl.Atom.imm{v}}:
+      Const(v)
+    case Ps.Lv.term{Fl.Atom.loc{_}}:
       Unit
     case Ps.Lv.list{Fl.Atom.imm{v}, n}:
       K.P2({v == Fl.Val.nil{} : Fl.Val}, {n == 0n : Nat})
@@ -57,17 +63,17 @@ def lv.good(a: Cd.Atom, +ls: List<&2, Ps.Lv>, h: Sized(ls)) -> Good(Ps.Atom.lv(l
     case Cd.Atom.loc{i}:
       at.good(ls, i, h)
     case Cd.Atom.lab{_}:
-      Unit{}
+      ({==}, {==})
     case Cd.Atom.rfl{}:
-      Unit{}
+      ({==}, {==})
     case Cd.Atom.opq{}:
-      Unit{}
+      ({==}, {==})
     case Cd.Atom.nil{}:
       ({==}, {==})
     case Cd.Atom.glo{_}:
-      Unit{}
+      ({==}, {==})
     case Cd.Atom.bad{}:
-      Unit{}
+      ({==}, {==})
 
 def lvs.good(as: List<&2, Cd.Atom>, +ls: List<&2, Ps.Lv>, +h: Sized(ls)) -> Sized(Ps.Atoms.lvs(ls, as)):
   match as:
@@ -352,7 +358,7 @@ def moved.sh(l: Ps.Lv, -i: Nat, +s: K.Sh, h: Good(l), e: {K.Sh.held(Some{Re.Lv.s
 def moved.good(l: Ps.Lv, -i: Nat, h: Good(l)) -> Good(Moved(Ps.Lv.at(l), l, i)):
   match l:
     case Ps.Lv.term{Fl.Atom.imm{_}}:
-      Unit{}
+      h
     case Ps.Lv.term{Fl.Atom.loc{_}}:
       Unit{}
     case Ps.Lv.list{Fl.Atom.imm{_}, _}:
@@ -412,6 +418,56 @@ def levels.shs(as: List<&2, Cd.Atom>, +ls: List<&2, Ps.Lv>, +kd: List<&2, Cd.Def
             {Con{_, Re.Lvs.shs(Ps.Held.levels(ms, j))} == Con{s, ss} : List<&2, K.Sh>};
           Equal.cong(List<&2, K.Sh>, List<&2, K.Sh>, r => Con{s, r}, Re.Lvs.shs(Ps.Held.levels(ms, j)), ss, levels.shs(rest, ls, kd, j, ss, hs, eb))))
 
+# the levels xs are values that a block captured: its values from i on, terms and lists with
+# a value, and the constants among them
+def Caught(xs: List<&2, Ps.Lv>, +i: Nat) -> Data:
+  match xs:
+    case Nil{}:
+      Unit
+    case Con{Ps.Lv.term{Fl.Atom.loc{j}}, rest}:
+      K.P2({j == i : Nat}, Caught(rest, 1n+i))
+    case Con{Ps.Lv.term{Fl.Atom.imm{v}}, rest}:
+      K.P2(Const(v), Caught(rest, i))
+    case Con{Ps.Lv.list{Fl.Atom.loc{j}, n}, rest}:
+      K.P3({j == i : Nat}, K.True(Nat.is_lt(0n, n)), Caught(rest, 1n+i))
+    case Con{Ps.Lv.list{Fl.Atom.imm{v}, n}, rest}:
+      K.P3({v == Fl.Val.nil{} : Fl.Val}, {n == 0n : Nat}, Caught(rest, i))
+    case Con{Ps.Lv.con{_, _, _}, _}:
+      Empty
+
+def held.full(n: Nat, +s: K.Sh, e: {K.Sh.held(Some{K.Sh.list{n}}) == Some{s} : Maybe<&2, K.Sh>}) -> K.True(Nat.is_lt(0n, n)):
+  match n:
+    case 0n:
+      B.none.some(K.Sh, K.True(Nat.is_lt(0n, 0n)), s, e)
+    case 1n+_:
+      {==}
+
+def caught.con(l: Ps.Lv, -ms: List<&2, Ps.Lv>, +i: Nat, +s: K.Sh, h: Good(l), e: {K.Sh.held(Some{Re.Lv.sh(l)}) == Some{s} : Maybe<&2, K.Sh>}, k: Caught(ms, next(Ps.Lv.at(l), i))) -> Caught(Con{Moved(Ps.Lv.at(l), l, i), ms}, i):
+  match l:
+    case Ps.Lv.term{Fl.Atom.imm{_}}:
+      (h, k)
+    case Ps.Lv.term{Fl.Atom.loc{_}}:
+      ({==}, k)
+    case Ps.Lv.list{Fl.Atom.imm{_}, _}:
+      (hv, hn) = h
+      (hv, (hn, k))
+    case Ps.Lv.list{Fl.Atom.loc{_}, +n}:
+      ({==}, (held.full(n, s, e), k))
+    case Ps.Lv.con{_, _, _}:
+      ({==}, ({==}, k))
+
+def caught.of(as: List<&2, Cd.Atom>, +ls: List<&2, Ps.Lv>, +kd: List<&2, Cd.Def>, +i: Nat, +vs: List<&2, K.Sh>, +hs: Sized(ls), e: {K.Atoms.held(as, kd, Re.Lvs.shs(ls)) == Some{vs} : Maybe<&2, List<&2, K.Sh>>}) -> Caught(Ps.Held.levels(Ps.Atoms.lvs(ls, as), i), i):
+  match as:
+    case Nil{}:
+      Unit{}
+    case Con{+a, +rest}:
+      +l = Ps.Atom.lv(ls, a)
+      +j = next(Ps.Lv.at(l), i)
+      +ms = Ps.Atoms.lvs(ls, rest)
+      %Equal.sym(List<&2, Ps.Lv>, Ps.Held.levels(Con{l, ms}, i), Con{Moved(Ps.Lv.at(l), l, i), Ps.Held.levels(ms, j)}, levels.con(Ps.Lv.at(l), l, ms, i)) : Caught(_, i)
+      con.some(K.Sh.held(K.Atom.sh(a, kd, Re.Lvs.shs(ls))), K.Atoms.held(rest, kd, Re.Lvs.shs(ls)), Caught(Con{Moved(Ps.Lv.at(l), l, i), Ps.Held.levels(ms, j)}, i), vs, e,
+        s => ss => ea => eb => ec => caught.con(l, Ps.Held.levels(ms, j), i, s, lv.good(a, ls, hs), held.lv(K.Atom.sh(a, kd, Re.Lvs.shs(ls)), a, ls, kd, s, {==}, ea), caught.of(rest, ls, kd, j, ss, hs, eb)))
+
 # the code f of a block that captured the values as, from its value i on, and has the
 # levels ms after them
 def held.fit(+as: List<&2, Cd.Atom>, -f: Cd.Code, +kd: List<&2, Cd.Def>, +ls: List<&2, Ps.Lv>, +i: Nat, +vs: List<&2, K.Sh>, +ms: List<&2, Ps.Lv>, -ss: List<&2, K.Sh>, -g: Bool, +hs: Sized(ls), hm: Sized(ms), em: {Re.Lvs.shs(ms) == ss : List<&2, K.Sh>},
@@ -436,6 +492,12 @@ def push.fit(-f: Cd.Code, +as: List<&2, Cd.Atom>, +c: Cd.Code, +kd: List<&2, Cd.
   with.use(K.Atoms.held(as, kd, Re.Lvs.shs(ls)), vs => K.P3({Ps.Code.gives(f) == g : Bool}, K.Kd(c, kd, Re.Lvs.shs(ls), Ps.Code.gives(c)), K.Kd(f, kd, K.Shs.append(vs, [K.Sh.first(Ps.Code.gives(c))]), g)),
     K.P3({Ps.Code.gives(f) == g : Bool}, Fit(f, kd, Ps.Lvs.append(Ps.Held.levels(Ps.Atoms.lvs(ls, as), 1n), [Ps.Lv.first(Ps.Code.gives(c))]), g), Fit(c, kd, ls, Ps.Code.gives(c))), k,
     vs => e => k2 => push.parts(f, as, c, kd, ls, vs, Ps.Code.gives(c), g, hs, e, k2))
+
+# LEMMA: what it captured
+def push.caught(-f: Cd.Code, +as: List<&2, Cd.Atom>, +c: Cd.Code, +kd: List<&2, Cd.Def>, +ls: List<&2, Ps.Lv>, -g: Bool, h: Fit(Cd.Code.push{f, as, c}, kd, ls, g)) -> Caught(Ps.Held.levels(Ps.Atoms.lvs(ls, as), 1n), 1n):
+  (+hs, k) = h
+  with.use(K.Atoms.held(as, kd, Re.Lvs.shs(ls)), vs => K.P3({Ps.Code.gives(f) == g : Bool}, K.Kd(c, kd, Re.Lvs.shs(ls), Ps.Code.gives(c)), K.Kd(f, kd, K.Shs.append(vs, [K.Sh.first(Ps.Code.gives(c))]), g)),
+    Caught(Ps.Held.levels(Ps.Atoms.lvs(ls, as), 1n), 1n), k, vs => e => k2 => caught.of(as, ls, kd, 1n, vs, hs, e))
 
 # Functions and thunks
 # --------------------
@@ -543,6 +605,18 @@ def exp.fit(-f: Cd.Code, +as: List<&2, Cd.Atom>, +c: Cd.Code, +kd: List<&2, Cd.D
   with.use(K.Atoms.held(as, kd, Re.Lvs.shs(ls)), vs => K.P4(K.False(g), K.Last(c, K.Shs.length(Re.Lvs.shs(ls))), K.False(Ps.Code.gives(f)), K.Kd(f, kd, vs, False{})),
     K.P4(K.False(g), {c == Cd.Code.ret{Cd.Atom.loc{List.length(&2, Ps.Lv, ls)}} : Cd.Code}, K.False(Ps.Code.gives(f)), Fit(f, kd, Ps.Held.levels(Ps.Atoms.lvs(ls, as), 0n), False{})), k,
     vs => e => k2 => exp.parts(f, as, c, kd, ls, vs, g, hs, e, k2))
+
+# LEMMA: what a function captured
+def clo.caught(-q: Bool, -f: Cd.Code, +as: List<&2, Cd.Atom>, +c: Cd.Code, +kd: List<&2, Cd.Def>, +ls: List<&2, Ps.Lv>, -g: Bool, h: Fit(Cd.Code.clo{q, f, as, c}, kd, ls, g)) -> Caught(Ps.Held.levels(Ps.Atoms.lvs(ls, as), 1n), 1n):
+  (+hs, k) = h
+  with.use(K.Atoms.held(as, kd, Re.Lvs.shs(ls)), vs => K.P4(K.False(g), K.Last(c, K.Shs.length(Re.Lvs.shs(ls))), K.False(Ps.Code.gives(f)), K.Kd(f, kd, K.Shs.append(vs, [K.Sh.term{}]), False{})),
+    Caught(Ps.Held.levels(Ps.Atoms.lvs(ls, as), 1n), 1n), k, vs => e => k2 => caught.of(as, ls, kd, 1n, vs, hs, e))
+
+# LEMMA: what a thunk captured
+def exp.caught(-f: Cd.Code, +as: List<&2, Cd.Atom>, +c: Cd.Code, +kd: List<&2, Cd.Def>, +ls: List<&2, Ps.Lv>, -g: Bool, h: Fit(Cd.Code.exp{f, as, c}, kd, ls, g)) -> Caught(Ps.Held.levels(Ps.Atoms.lvs(ls, as), 0n), 0n):
+  (+hs, k) = h
+  with.use(K.Atoms.held(as, kd, Re.Lvs.shs(ls)), vs => K.P4(K.False(g), K.Last(c, K.Shs.length(Re.Lvs.shs(ls))), K.False(Ps.Code.gives(f)), K.Kd(f, kd, vs, False{})),
+    Caught(Ps.Held.levels(Ps.Atoms.lvs(ls, as), 0n), 0n), k, vs => e => k2 => caught.of(as, ls, kd, 0n, vs, hs, e))
 
 # Tests
 # -----
@@ -969,7 +1043,7 @@ def NoConst(l: Ps.Lv) -> Data:
 def fill.good(l: Ps.Lv, h: Good(l), n: NoConst(l)) -> Good(Ps.Lv.fill(l)):
   match l:
     case Ps.Lv.term{_}:
-      Unit{}
+      h
     case Ps.Lv.list{Fl.Atom.loc{_}, 0n}:
       Unit{}
     case Ps.Lv.list{Fl.Atom.loc{_}, 1n+_}:

@@ -1,8 +1,7 @@
 PACKAGE "program" (laws ctx.made, rt.ok, step.within of run_spec.bend; prog.is_ok, prog.room of ../../Build/program.bend)
 =========================================================================================================================
-DONE. All five laws are filled, with no admitted fact and no hole. Two of them each use one open law of
-../../Flat/proofs/spec.bend (package "plain"): prog.is_ok uses fits, prog.room uses room (names and jumps are proven).
-chk.sh is red in two defs until these are filled, and nowhere else: small.fit (prog_part.bend), plain.low (prog_room.bend).
+DONE. All five laws are filled, with no admitted fact and no hole, and they use no open law. Each file checks alone with
+tools/bend-synth/chk.sh (fail=0); `bun run bendcheck` finds nothing wrong either.
 
 FILES (each imports only files above it, of this package)
 - prog_homes.bend   Which homes a value, a code, a frame, a state names, as tests: Fn.in .. State.in; they say the same as

@@ -14,6 +14,10 @@ import ../../Face/impl.bend as Fc
 import ../../Flat/impl.bend as Fa
 import ../../Flat/proofs/good.bend as Gd
 import ../../Drive/impl.bend as Dr
+import ../../shared/wasm/kit.bend as Ki
+import ../../Runtime/proofs/gc_spec.bend as Gc
+import ../../Select/proofs/valid.bend as V
+import ../../Select/proofs/valid_head.bend as Vh
 import ./kit.bend as K
 import ./walk_homes.bend as H
 
@@ -169,16 +173,18 @@ def atoms.fits(as: List<&2, Fl.Atom>, +h: H.True(Fl.Atoms.fit(as))) -> H.True(At
     case Con{+a, +rest}:
       H.and.i(Atom.is_bare(a), Atoms.are_bare(rest), atom.fits(a, K.and.l(Fl.Atom.fits(a), Fl.Atoms.fit(rest), h)), atoms.fits(rest, K.and.r(Fl.Atom.fits(a), Fl.Atoms.fit(rest), h)))
 
-# le: whether a cell holds so many
-def hold.of(+a: Fl.Atom, +rest: List<&2, Fl.Atom>, -le: Bool, +h: H.True(Bool.and(Bool.and(Fl.Atom.fits(a), Fl.Atoms.fit(rest)), le))) -> H.True(Atoms.are_bare(Con{a, rest})):
-  atoms.fits(Con{a, rest}, K.and.l(Bool.and(Fl.Atom.fits(a), Fl.Atoms.fit(rest)), le, h))
+# le: a cell holds so many. Bend counts up to the most words of a cell when it compares two
+# forms of this, so the types are written as in valid_head.bend
+def hold.two(+a: Fl.Atom, +rest: List<&2, Fl.Atom>, -le: Data, h: Ki.P2(V.T(Fl.Atom.fits(a) && Fl.Atoms.fit(rest)), le)) -> H.True(Atoms.are_bare(Con{a, rest})):
+  (+x, _) = h
+  atoms.fits(Con{a, rest}, x)
 
-def hold.fits(as: List<&2, Fl.Atom>, +i: Nat, h: H.True(Fl.Atoms.hold(as, i))) -> H.True(Atoms.are_bare(as)):
+def hold.fits(as: List<&2, Fl.Atom>, +i: Nat, h: V.T(Fl.Atoms.hold(as, i))) -> H.True(Atoms.are_bare(as)):
   match as:
     case Nil{}:
       {==}
     case Con{+a, +rest}:
-      hold.of(a, rest, Nat.is_le(Nat.add(i, 1n+List.length(&2, Fl.Atom, rest)), Nt.Cell.limit()), h)
+      hold.two(a, rest, Gc.Le(Nat.add(i, 1n+List.length(&2, Fl.Atom, rest)), Nt.Cell.limit()), Vh.hold.con(a, rest, i, h))
 
 def two.fits(+a: Fl.Atom, +b: Fl.Atom, +h: H.True(Bool.and(Fl.Atom.fits(a), Fl.Atom.fits(b)))) -> H.True(Bool.and(Atom.is_bare(a), Atom.is_bare(b))):
   H.and.i(Atom.is_bare(a), Atom.is_bare(b), atom.fits(a, K.and.l(Fl.Atom.fits(a), Fl.Atom.fits(b), h)), atom.fits(b, K.and.r(Fl.Atom.fits(a), Fl.Atom.fits(b), h)))

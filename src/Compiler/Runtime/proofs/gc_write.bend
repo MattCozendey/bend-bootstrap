@@ -88,9 +88,13 @@ def Hp.put(m, new, old, vs, a, low, n, o):
 def Nums(+a: Nat, +b: Nat, +c: Nat) -> Data:
   Sp.And(Sp.Le(4n, a), Sp.And(Sp.Le(1n, c), Sp.Le(c, b)))
 
+def fine.some(+y: Rt.Layout, fine: Sp.Layout.fine(y)) -> Sp.Le(1n, Rt.Layout.spare(y)):
+  (_, (h, _)) = fine
+  K.le.trans(1n, 32n, Rt.Layout.spare(y), {==}, h)
+
 def nums(+y: Rt.Layout, fine: Sp.Layout.fine(y)) -> Nums(Rt.Layout.start(y), Rt.Layout.nursery(y), Rt.Layout.spare(y)):
   (a, (b, (c, _))) = fine
-  (a, (K.lt.le(0n, Rt.Layout.spare(y), b), c))
+  (a, (K.le.trans(1n, 32n, Rt.Layout.spare(y), {==}, b), c))
 
 # the end of the room for cells of the nursery and the spare words make the old
 # space's start
@@ -99,9 +103,8 @@ def lim.eq(+y: Rt.Layout, fine: Sp.Layout.fine(y)) -> {Nat.add(Rt.Layout.spare(y
   K.le.sub(Rt.Layout.spare(y), Rt.Layout.old(y), L.lin([Rt.Layout.start(y), Rt.Layout.nursery(y), Rt.Layout.spare(y)], L.V{2n}, L.P{L.V{0n}, L.V{1n}}, [L.F{L.V{2n}, L.V{1n}}], (c, Unit{}), {==}))
 
 def lim.lt(+y: Rt.Layout, +fine: Sp.Layout.fine(y)) -> Sp.Le(1n+Rt.Layout.lim(y), Rt.Layout.old(y)):
-  (_, (b, _)) = fine
   L.lin([Rt.Layout.spare(y), Rt.Layout.lim(y), Rt.Layout.old(y)], L.P{L.C{1n}, L.V{1n}}, L.V{2n}, [L.F{L.C{1n}, L.V{0n}}, L.F{L.P{L.V{0n}, L.V{1n}}, L.V{2n}}],
-    (K.lt.le(0n, Rt.Layout.spare(y), b), (L.le.eq(Nat.add(Rt.Layout.spare(y), Rt.Layout.lim(y)), Rt.Layout.old(y), lim.eq(y, fine)), Unit{})), {==})
+    (fine.some(y, fine), (L.le.eq(Nat.add(Rt.Layout.spare(y), Rt.Layout.lim(y)), Rt.Layout.old(y), lim.eq(y, fine)), Unit{})), {==})
 
 # Registers
 # ---------

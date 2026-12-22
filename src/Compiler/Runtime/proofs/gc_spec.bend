@@ -15,6 +15,7 @@
 
 import Base
 import ../../Native/impl.bend as Nt
+import ../../Flow/impl.bend as Fl
 import ../../Select/impl.bend as Sl
 import ../impl.bend as Rt
 
@@ -408,11 +409,12 @@ def Alloc.words(+b: Nat) -> Nat:
 def Again.most() -> U32:
   536870912
 
-# what the laws ask of a layout. The last facts: no memory has room for an input
-# that is larger than the most that the host may give; and the nursery is not small
-# compared to a grow, and not too large
+# what the laws ask of a layout. Past the room for cells there are words for one run of
+# Rt.split, which Rt.norm may call. The last facts: no memory has room for an input that
+# is larger than the most that the host may give; and the nursery is not small compared
+# to a grow, and not too large
 def Layout.fine(+y: Rt.Layout) -> Data:
-  And(Le(Nat.add(2n, Rt.Bottom.frame()), Rt.Layout.start(y)), And(Lt(0n, Rt.Layout.spare(y)), And(Le(Rt.Layout.spare(y), Rt.Layout.nursery(y)),
+  And(Le(Nat.add(2n, Rt.Bottom.frame()), Rt.Layout.start(y)), And(Le(Fl.Split.room(), Rt.Layout.spare(y)), And(Le(Rt.Layout.spare(y), Rt.Layout.nursery(y)),
     And(Le(Rt.Layout.old(y), Nat.mul(Rt.Layout.pages(y), Nt.Page.words())), And(Lt(0n, Rt.Layout.grow(y)),
       And(Le(Rt.Layout.slack(y), U32.to_nat(Ask.most())), And(Le(Alloc.words(Rt.Layout.input(y)), U32.to_nat(Ask.most())),
         And(Le(Nat.mul(U32.to_nat(Pages.most()), Nt.Page.words()), Nat.mul(4n, 1n+Rt.Layout.input(y))),

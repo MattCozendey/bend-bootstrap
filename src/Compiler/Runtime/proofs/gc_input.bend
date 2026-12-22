@@ -135,10 +135,6 @@ def below.lim(r: Sp.Regs, +wb: Nat, +two: Nat, +spare: Nat, +end: Nat, +some: Sp
       (L.lin(env, L.P{L.V{0n}, L.V{2n}}, L.P{L.V{4n}, L.V{3n}}, [f1], (g, Unit{}), {==}),
         (L.lin(env, L.P{L.C{1n}, L.V{2n}}, L.V{5n}, [f1, f2, L.F{L.C{1n}, L.V{4n}}], (g, (most, (some, Unit{}))), {==}), L.lin(env, L.P{L.V{0n}, L.V{2n}}, L.V{5n}, [f1, f2], (g, (most, Unit{})), {==})))
 
-def fine.some(+y: Rt.Layout, fine: Sp.Layout.fine(y)) -> Sp.Le(1n, Rt.Layout.spare(y)):
-  (_, (h, _)) = fine
-  M.lt.to(0n, Rt.Layout.spare(y), h)
-
 def state.at(+s: Nt.State, +m: List<&2, Nt.Wd>, +r: Sp.Regs, +g: Hp.Eng, +a: Nat, e: {s == Hp.State.of(m, r, g) : Nt.State}) -> {Nt.State.set(s, Nt.Reg.hp(), Nt.Wd.adr{a}) == Hp.State.of(m, Hp.Regs.at(r, a), g) : Nt.State}:
   %Equal.sym(Nt.State, s, Hp.State.of(m, r, g), e) : {Nt.State.set(_, Nt.Reg.hp(), Nt.Wd.adr{a}) == Hp.State.of(m, Hp.Regs.at(r, a), g) : Nt.State}
   Hp.set.hp(m, r, g, a)
@@ -163,7 +159,7 @@ def input.parts(+y: Rt.Layout, +fine: Sp.Layout.fine(y), +fs: List<&2, Nt.Fun>, 
   +end = Sp.Regs.end(r2)
   +pg = Gr.live.pages(y, q, max, r2, g2, new2, old2, live2)
   +most = L.snd(Sp.Le(4n, end), Sp.Le(Hp.Regs.most(y, r2), end), Ce.end.of(y, fine, r2, new2, old2, fit))
-  +bl = below.lim(r2, wb, Nat.add(b, b), Rt.Layout.spare(y), end, fine.some(y, fine), room, most)
+  +bl = below.lim(r2, wb, Nat.add(b, b), Rt.Layout.spare(y), end, Wr.fine.some(y, fine), room, most)
   +b1 = L.fst(Sp.Le(a2, Hp.Regs.most(y, r2)), Sp.And(Sp.Le(1n+a, end), Sp.Le(a2, end)), bl)
   +b2 = L.fst(Sp.Le(1n+a, end), Sp.Le(a2, end), L.snd(Sp.Le(a2, Hp.Regs.most(y, r2)), Sp.And(Sp.Le(1n+a, end), Sp.Le(a2, end)), bl))
   +b3 = L.snd(Sp.Le(1n+a, end), Sp.Le(a2, end), L.snd(Sp.Le(a2, Hp.Regs.most(y, r2)), Sp.And(Sp.Le(1n+a, end), Sp.Le(a2, end)), bl))

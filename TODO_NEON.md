@@ -178,6 +178,14 @@ Measured via `src/Backend/bench.ts` on **Bun 1.5.0 (JSC)** and **Node v24.20.0 (
   - A JIT that swaps functions while the program runs needs counters in the runtime and new laws about the swap. The laws of PR #12 don't change.
   - Tier 0 (compile an edited def with fuel 0 first, and with more fuel later) saves little at present: optimizing a def takes 2 to 3 ms on average. The code for fuel 0 is also larger, 25 times as large in one test.
 
+### After PR #12: one copy of equal functions (idea)
+
+- [ ] **Decide whether the compiler should keep only one copy of functions that are equal.** The compiler makes one or more functions of each def. Two functions are equal when their code is the same, or when it differs only in calls to functions that are equal themselves. Two functions that call themselves, and are the same in all else, are equal too.
+  - **Gain:** a smaller compiled program. It runs the same steps, so it is not faster for this reason alone. So the idea is worth its cost only if the size matters, for example when a program is sent over a network.
+  - **Measured (2026-12-22, once, by hand):** PR #12's compiler makes a Wasm module of 2.22 MB from our own compiler (`src/main.bend`). With one copy of each function, its code would be 75 KB smaller, which is 3.9%. A generated program that repeats 6 patterns 1,000 times would be 82% smaller, so the gain depends on how much a program repeats itself.
+  - **Cost:** when someone edits one of two defs that share a function, the compiler has to split the function again and update everything that calls it. A shared function also comes from more than one def, so the law *Every function has the right origin* would have to name all of them.
+  - **Copies that the optimizer makes:** when it puts the code of a small def in place of a call, parts of that code can become functions of the caller. Two callers then have a copy each. The number above includes these copies.
+
 ### Later (Steps 8–9)
 
 - **Step 8a (Core — Checker, Refuter–Synthesizer & `std://` Stdlib):**

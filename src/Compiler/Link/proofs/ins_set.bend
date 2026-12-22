@@ -37,7 +37,7 @@ def regs.put(+hp: Em.Hp, gs: Sa.Wds(), gl: Pc.Values(), +j: Nat, -ls: Pc.Values(
   match gs gl:
     case Con{+g, +rest} Con{_, +us}:
       (a, b) = h
-      (a, Sa.locs.set(rest, us, j, n, w, v, b, (%c : {Nat.is_lt(1n+j, _) == True{} : Bool}; l : {Nat.is_lt(j, Sa.Len(rest)) == True{} : Bool}), hv))
+      (a, Sa.locs.set(rest, us, j, n, w, v, b, (%Equal.sym(Nat, Sa.Len(Con{g, rest}), 8n, c) : {Nat.is_lt(1n+j, _) == True{} : Bool}; l : {Nat.is_lt(j, Sa.Len(rest)) == True{} : Bool}), hv))
     case Nil{} +gl0:
       K.ff(Sa.Regs(hp, Nt.Wds.set(Nil{}, 1n+j, w), List.set(&2, Sx.Wasm.Value, gl0, 1n+j, v), ls, n), h)
     case Con{+g, +rest} Nil{}:

@@ -25,6 +25,7 @@ import ../../Flat/proofs/plain.bend as Pl
 import ../../Flat/proofs/spec.bend as Ps
 import ../../Flat/proofs/names.bend as Pn
 import ../../Flat/proofs/jumps.bend as Pj
+import ../../Flat/proofs/room.bend as Pr
 import ../../Build/impl.bend as Bd
 import ../../Build/program.bend as Bp
 import ../impl.bend as Dr
