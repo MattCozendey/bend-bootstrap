@@ -201,6 +201,122 @@ def label.home(h: Nt.Home, +u: Nat) -> {Sp.Name.home(Label(h, u)) == h : Nt.Home
       %Equal.sym(Bs(), back(Lk.Digits.put(ds, By.Put(41, Nil{})), m), back(By.Put(41, Nil{}), Digits.bytes(ds, m)), digits.back(ds, By.Put(41, Nil{}), m)) : {Sp.Name.home.back(_) == Nt.Home.rt{} : Nt.Home}
       {==}
 
+# Numbers as names
+# ----------------
+
+def at.none(b: Bool, +x: U32, +n: Nat, -f: Nat -> Maybe<&2, Nat>, h: @+m: Nat -> {f(m) == None{} : Maybe<&2, Nat>}) -> {Sp.Name.number.at(b, x, n, f) == None{} : Maybe<&2, Nat>}:
+  match b:
+    case True{}:
+      h(Nat.add(Nat.sub(U32.to_nat(x), 48n), Nat.mul(n, 10n)))
+    case False{}:
+      {==}
+
+# the sign of a side is no digit
+def sign.number(k: Bs(), s: Nt.Side, +r: Bs(), +n: Nat) -> {Sp.Name.number(Pt.app(k, By.Put(Lk.Side.sign(s), r)), n) == None{} : Maybe<&2, Nat>}:
+  match k s:
+    case Nil{} Nt.Side.call{}:
+      {==}
+    case Nil{} Nt.Side.value{}:
+      {==}
+    case Nil{} Nt.Side.tree{}:
+      {==}
+    case Con{+c, +rest} +t:
+      +x = Sd.Byte.to_u32(c)
+      at.none(U32.is_ge(x, 48) && U32.is_le(x, 57), x, n, m => Sp.Name.number(Pt.app(rest, By.Put(Lk.Side.sign(t), r)), m), m => sign.number(rest, t, r, m))
+
+# FACT: a full name is no number
+def label.number(h: Nt.Home, +u: Nat) -> {Sp.Name.number(Label(h, u), 0n) == None{} : Maybe<&2, Nat>}:
+  match h:
+    case Nt.Home.def{+s, +k}:
+      sign.number(k, s, Lk.Digits.put(Nu.Digits.of(u), Nil{}), 0n)
+    case Nt.Home.rt{}:
+      {==}
+
+# the number with the digits ds, the lowest one first, after those of n
+def Value(ds: List<&2, U32>, n: Nat) -> Nat:
+  match ds:
+    case Nil{}:
+      n
+    case Con{d, rest}:
+      Nat.add(Nat.sub(U32.to_nat(d), 48n), Nat.mul(Value(rest, n), 10n))
+
+def digit.number(t: Ten, +r: Bs(), +n: Nat) -> {Sp.Name.number(By.Put(Ten.digit(t), r), n) == Sp.Name.number(r, Nat.add(Nat.sub(U32.to_nat(Ten.digit(t)), 48n), Nat.mul(n, 10n))) : Maybe<&2, Nat>}:
+  match t:
+    case T0{}:
+      {==}
+    case T1{}:
+      {==}
+    case T2{}:
+      {==}
+    case T3{}:
+      {==}
+    case T4{}:
+      {==}
+    case T5{}:
+      {==}
+    case T6{}:
+      {==}
+    case T7{}:
+      {==}
+    case T8{}:
+      {==}
+    case T9{}:
+      {==}
+
+def digits.number(ds: List<&2, U32>, +r: Bs(), +n: Nat, h: Tens(ds)) -> {Sp.Name.number(Lk.Digits.put(ds, r), n) == Sp.Name.number(r, Value(ds, n)) : Maybe<&2, Nat>}:
+  match ds:
+    case Nil{}:
+      {==}
+    case Con{+d, +rest}:
+      ((+t, e), b) = h
+      %e : {Sp.Name.number(Lk.Digits.put(rest, By.Put(_, r)), n) == Sp.Name.number(r, Nat.add(Nat.sub(U32.to_nat(_), 48n), Nat.mul(Value(rest, n), 10n))) : Maybe<&2, Nat>}
+      Equal.trans(Maybe<&2, Nat>, Sp.Name.number(Lk.Digits.put(rest, By.Put(Ten.digit(t), r)), n), Sp.Name.number(By.Put(Ten.digit(t), r), Value(rest, n)), Sp.Name.number(r, Nat.add(Nat.sub(U32.to_nat(Ten.digit(t)), 48n), Nat.mul(Value(rest, n), 10n))),
+        digits.number(rest, By.Put(Ten.digit(t), r), n, b), digit.number(t, r, Value(rest, n)))
+
+def value.ten(t: Ten, +rest: List<&2, U32>, h: {Value(Lk.Digits.next(rest), 0n) == 1n+Value(rest, 0n) : Nat}) -> {Value(Lk.Digits.next(Con{Ten.digit(t), rest}), 0n) == 1n+Value(Con{Ten.digit(t), rest}, 0n) : Nat}:
+  match t:
+    case T0{}:
+      {==}
+    case T1{}:
+      {==}
+    case T2{}:
+      {==}
+    case T3{}:
+      {==}
+    case T4{}:
+      {==}
+    case T5{}:
+      {==}
+    case T6{}:
+      {==}
+    case T7{}:
+      {==}
+    case T8{}:
+      {==}
+    case T9{}:
+      Equal.cong(Nat, Nat, x => Nat.mul(x, 10n), Value(Lk.Digits.next(rest), 0n), 1n+Value(rest, 0n), h)
+
+def value.next(ds: List<&2, U32>, h: Tens(ds)) -> {Value(Lk.Digits.next(ds), 0n) == 1n+Value(ds, 0n) : Nat}:
+  match ds:
+    case Nil{}:
+      {==}
+    case Con{+d, +rest}:
+      ((+t, e), b) = h
+      %e : {Value(Lk.Digits.next(Con{_, rest}), 0n) == 1n+Value(Con{_, rest}, 0n) : Nat}
+      value.ten(t, rest, value.next(rest, b))
+
+def value.of(n: Nat) -> {Value(Nu.Digits.of(n), 0n) == n : Nat}:
+  match n:
+    case 0n:
+      {==}
+    case 1n++p:
+      Equal.trans(Nat, Value(Lk.Digits.next(Nu.Digits.of(p)), 0n), 1n+Value(Nu.Digits.of(p), 0n), 1n+p, value.next(Nu.Digits.of(p), tens.of(p)), Equal.cong(Nat, Nat, x => 1n+x, Value(Nu.Digits.of(p), 0n), p, value.of(p)))
+
+# FACT: the digits of n, read back, are n
+def short.number(+n: Nat) -> {Sp.Name.number(Lk.Digits.put(Nu.Digits.of(n), Nil{}), 0n) == Some{n} : Maybe<&2, Nat>}:
+  Equal.trans(Maybe<&2, Nat>, Sp.Name.number(Lk.Digits.put(Nu.Digits.of(n), Nil{}), 0n), Some{Value(Nu.Digits.of(n), 0n)}, Some{n}, digits.number(Nu.Digits.of(n), Nil{}, 0n, tens.of(n)),
+    Equal.cong(Nat, Maybe<&2, Nat>, x => Some{x}, Value(Nu.Digits.of(n), 0n), n, value.of(n)))
+
 # The bytes of a name
 # -------------------
 

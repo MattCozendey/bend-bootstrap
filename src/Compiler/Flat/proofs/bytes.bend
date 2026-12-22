@@ -11,6 +11,7 @@
 # code that makes it gets these back (Fun.bytes).
 
 import Base
+import ../../shared/wasm/kit.bend as K
 import ../../Code/impl.bend as Cd
 
 # What a code knows of a value
@@ -318,7 +319,7 @@ def Code.bytes(c: Cd.Code, +big: Bool, +env: List<&2, Know>, +k: Nat, +late: Boo
     case Cd.Code.more{a, h, m}:
       More.bytes(Atom.know(a, env), big, late, Code.bytes(h, big, env, k, late), Code.bytes(m, big, env, k, late))
     case Cd.Code.case{a, _, +n, h, m}:
-      Nat.add(Two(big, 140n, 180n), Nat.add(Nat.add(Fill(late, big), Nat.add(Nat.mul(3n, Atom.bytes(a, env, big)), Nat.mul(Two(big, 60n, 70n), n))),
+      Nat.add(Two(big, 140n, 190n), Nat.add(Nat.add(Fill(late, big), Nat.add(Nat.mul(3n, Atom.bytes(a, env, big)), Nat.mul(Two(big, 60n, 84n), n))),
         Nat.add(Code.bytes(h, big, Env.with(env, Con{Know.loc(big), Loads.know(n, big)}), k, False{}), Code.bytes(m, big, Env.with(env, [Know.loc(big)]), k, False{}))))
     case Cd.Code.cut{as, d}:
       Code.bytes(d, big, Atoms.know(as, env), k, late)
@@ -328,3 +329,98 @@ def Code.bytes(c: Cd.Code, +big: Bool, +env: List<&2, Know>, +k: Nat, +late: Boo
 def Main.bytes(+c: Cd.Code, x: Know, nw: Nat) -> Nat:
   +env = {[x] : List<&2, Know>}
   Block.bytes(c, env, nw, 2n, Code.bytes(c, False{}, env, 2n, False{}), Code.bytes(c, True{}, env, 2n, False{}))
+
+# Slim codes
+# ----------
+
+# how often the code c pays Late at most, on all its ways to the next call
+def Code.saves(c: Cd.Code) -> Nat:
+  match c:
+    case Cd.Code.push{_, _, _}:
+      0n
+    case Cd.Code.clo{_, _, _, _}:
+      0n
+    case Cd.Code.exp{_, _, _}:
+      0n
+    case Cd.Code.pap{_, _, _, _}:
+      0n
+    case Cd.Code.tup{_, _, _, _}:
+      0n
+    case Cd.Code.lit{_}:
+      0n
+    case Cd.Code.open{_, d}:
+      Nat.max(1n, Code.saves(d))
+    case Cd.Code.cut{_, d}:
+      Code.saves(d)
+    case Cd.Code.data{_, d}:
+      1n+Code.saves(d)
+    case Cd.Code.rfl{_, d}:
+      1n+Code.saves(d)
+    case Cd.Code.mat{_, _, h, m}:
+      2n+Nat.add(Code.saves(h), Code.saves(m))
+    case Cd.Code.more{_, h, m}:
+      1n+Nat.add(Code.saves(h), Code.saves(m))
+    case Cd.Code.split{_, _, _}:
+      4n
+    case Cd.Code.unpair{_, _}:
+      4n
+    case Cd.Code.case{_, _, _, _, _}:
+      4n
+    case Cd.Code.eval{_}:
+      3n
+    case Cd.Code.app{_, _, _}:
+      2n
+    case _:
+      1n
+
+def Ok(b: Bool) -> Data:
+  {b == True{} : Bool}
+
+# at most one captured value
+def One(as: List<&2, Cd.Atom>) -> Data:
+  Ok(Nat.is_lt(List.length(&2, Cd.Atom, as), 2n))
+
+def Code.is_ret(c: Cd.Code) -> Bool:
+  match c:
+    case Cd.Code.ret{_}:
+      True{}
+    case _:
+      False{}
+
+# what the naive compiler gives: a block captures at most one value; a pair, a function or a
+# thunk is given back at once; the code after a push soon makes a call; and a constructor has
+# fewer than 16 fields
+def Slim(c: Cd.Code) -> Data:
+  match c:
+    case Cd.Code.push{f, as, +d}:
+      K.P2(K.P2(One(as), Ok(Nat.is_lt(Code.saves(d), 4n))), K.P2(Slim(f), Slim(d)))
+    case Cd.Code.clo{_, f, as, d}:
+      K.P2(K.P2(One(as), Ok(Code.is_ret(d))), Slim(f))
+    case Cd.Code.exp{f, as, d}:
+      K.P2(K.P2(One(as), Ok(Code.is_ret(d))), Slim(f))
+    case Cd.Code.tup{_, _, _, d}:
+      Ok(Code.is_ret(d))
+    case Cd.Code.pap{_, _, _, d}:
+      Ok(Code.is_ret(d))
+    case Cd.Code.con{_, _, d}:
+      Slim(d)
+    case Cd.Code.open{_, d}:
+      Slim(d)
+    case Cd.Code.split{_, _, d}:
+      Slim(d)
+    case Cd.Code.unpair{_, d}:
+      Slim(d)
+    case Cd.Code.data{_, d}:
+      Slim(d)
+    case Cd.Code.rfl{_, d}:
+      Slim(d)
+    case Cd.Code.cut{_, d}:
+      Slim(d)
+    case Cd.Code.mat{_, _, h, m}:
+      K.P2(Slim(h), Slim(m))
+    case Cd.Code.more{_, h, m}:
+      K.P2(Slim(h), Slim(m))
+    case Cd.Code.case{_, _, n, h, m}:
+      K.P2(Ok(Nat.is_lt(n, 16n)), K.P2(Slim(h), Slim(m)))
+    case _:
+      Ok(True{})

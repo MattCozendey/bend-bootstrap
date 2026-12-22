@@ -14,11 +14,9 @@ import ../../Native/impl.bend as Nt
 import ../../Runtime/impl.bend as Rt
 import ../../Select/impl.bend as Sl
 import ../../Select/proofs/spec.bend as Ss
-import ../../Select/proofs/source.bend as Se
 import ../../Object/impl.bend as Ob
 import ../../Link/impl.bend as Lk
 import ../../Link/numbers.bend as Nu
-import ../../Link/spec.bend as Ls
 import ../../Link/proofs/object.bend as Oj
 import ../../Link/proofs/num_known.bend as Nk
 import ../impl.bend as Bd
@@ -32,29 +30,62 @@ import ./walk_ok.bend as O
 import ./walk_book.bend as Wb
 import ./walk_prog.bend as Wp
 import ./walk_module.bend as Mo
+import ./walk_short.bend as Sh
 import ./walk_same.bend as Sa
 import ./walk_sound.bend as So
+import ./status.bend as St
 
 # Programs, read back
 # -------------------
 
-# what the laws of the numbers say of the size, for any functions ss
-def small.of(+ss: List<&2, Nu.Slot>, h: {Nw.fits(27n, List.length(&2, Nu.Slot, ss)) == True{} : Bool} & {Nw.fits(32n, Nat.add(5n, Nu.Slots.size(ss))) == True{} : Bool} &
-  {Nw.fits(32n, Nat.add(11n, List.length(&2, Word(8n), By.Uleb.nat(Nu.Slots.count(ss), Nu.Slots.names(ss, 0))))) == True{} : Bool} & {U32.is_lt(Nu.Slots.top(ss, 0), 32768) == True{} : Bool}) -> Mo.Small(ss):
+# what the laws of the numbers say of the size, for any functions ss of a program l
+def small.of(+ss: List<&2, Nu.Slot>, +l: Lk.Linked, h: {Nw.fits(27n, List.length(&2, Nu.Slot, ss)) == True{} : Bool} & {Nw.fits(32n, Nat.add(5n, Nu.Slots.size(ss))) == True{} : Bool} &
+  {Nw.fits(32n, Nat.add(11n, List.length(&2, Word(8n), By.Uleb.nat(Nu.Slots.count(ss), Nu.Slots.named(ss, l))))) == True{} : Bool} & {U32.is_lt(Nu.Slots.top(ss, 0), 32768) == True{} : Bool}) -> Mo.Small(ss, l):
   (a, (b, (c, d))) = h
   (a, (b, (c, d)))
+
+def small.len(+ss: List<&2, Nu.Slot>, +l: Lk.Linked, h: Mo.Small(ss, l)) -> {Nw.fits(32n, List.length(&2, Nu.Slot, ss)) == True{} : Bool}:
+  (a, _) = h
+  Nw.fits.more(27n, 5n, List.length(&2, Nu.Slot, ss), a)
+
+# an object with some function has the function 0
+def body.first(bs: List<&2, Ob.Body>, u: Nat, -b: Ob.Body, e: {List.get(&2, Ob.Body, bs, u) == Some{b} : Maybe<&2, Ob.Body>}) -> Sigma<&2, &2, Ob.Body, a => {List.get(&2, Ob.Body, bs, 0n) == Some{a} : Maybe<&2, Ob.Body>}>:
+  match bs:
+    case Nil{}:
+      Nk.some.no(Sigma<&2, &2, Ob.Body, a => {List.get(&2, Ob.Body, Nil{}, 0n) == Some{a} : Maybe<&2, Ob.Body>}>, Ob.Body, b, e)
+    case Con{+a, _}:
+      (a, {==})
+
+def each.at(+h: Nt.Home, +o: Ob.Obj, +rt: Ob.Obj, +ps: List<&2, Nu.Part>, +new: {Nu.Parts.are_new(ps, [Nu.Part{Nt.Home.rt{}, rt}]) == True{} : Bool}, +fits: {Lk.Linked.fits(Nu.Parts.linked(rt, ps)) == True{} : Bool},
+  e: {Nu.Parts.find(Con{Nu.Part{Nt.Home.rt{}, rt}, ps}, h) == Some{o} : Maybe<&2, Ob.Obj>}, f: Sigma<&2, &2, Ob.Body, a => {List.get(&2, Ob.Body, Lk.Obj.bodies(o), 0n) == Some{a} : Maybe<&2, Ob.Body>}>) ->
+  Sigma<&2, &2, Ob.Body, b => {List.get(&2, Nu.Slot, Nu.Linked.slots(Nu.Parts.linked(rt, ps)), U32.to_nat(Nu.Num.fn(Nu.Parts.linked(rt, ps), h, 0n))) == Some{Nu.Slot.fn{h, 0n, b}} : Maybe<&2, Nu.Slot>}>:
+  (+a, g) = f
+  (a, Nu.a_function_is_at_its_number(rt, ps, new, fits, h, o, 0n, a, e, g))
+
+# the function 0 of each home is at its number
+def each.of(ms: List<&2, Nu.Slot>, +rt: Ob.Obj, +ps: List<&2, Nu.Part>, +new: {Nu.Parts.are_new(ps, [Nu.Part{Nt.Home.rt{}, rt}]) == True{} : Bool}, +fits: {Lk.Linked.fits(Nu.Parts.linked(rt, ps)) == True{} : Bool},
+  k: Nk.Slots.known(ms, Con{Nu.Part{Nt.Home.rt{}, rt}, ps})) -> Sh.Each(ms, Nu.Linked.slots(Nu.Parts.linked(rt, ps)), Nu.Parts.linked(rt, ps)):
+  match ms:
+    case Nil{}:
+      Unit{}
+    case Con{Nu.Slot.fn{+h, +u, +b}, +rest}:
+      ((+o, (e, g)), r) = k
+      Sh.each.con(h, u, b, rest, Nu.Linked.slots(Nu.Parts.linked(rt, ps)), Nu.Parts.linked(rt, ps), each.at(h, o, rt, ps, new, fits, e, body.first(Lk.Obj.bodies(o), u, b, g)), each.of(rest, rt, ps, new, fits, r))
+    case Con{Nu.Slot.empty{}, +rest}:
+      Sh.each.skip(rest, Nu.Linked.slots(Nu.Parts.linked(rt, ps)), Nu.Parts.linked(rt, ps), each.of(rest, rt, ps, new, fits, k))
 
 def functions.of(+l: Lk.Linked, +rt: Ob.Obj, +ps: List<&2, Nu.Part>) -> {Sp.Slots.functions(Nu.Linked.slots(l), rt, ps, l) == Sp.Linked.functions(l, rt, ps) : List<&2, Sp.Function>}:
   {==}
 
 def linked.read(+rt: Ob.Obj, +ps: List<&2, Nu.Part>, +new: {Nu.Parts.are_new(ps, [Nu.Part{Nt.Home.rt{}, rt}]) == True{} : Bool}, +fits: {Lk.Linked.fits(Nu.Parts.linked(rt, ps)) == True{} : Bool},
-  known: Nk.Slots.known(Nu.Linked.slots(Nu.Parts.linked(rt, ps)), Con{Nu.Part{Nt.Home.rt{}, rt}, ps}), sized: So.Parts.sized(Con{Nu.Part{Nt.Home.rt{}, rt}, ps})) ->
+  +known: Nk.Slots.known(Nu.Linked.slots(Nu.Parts.linked(rt, ps)), Con{Nu.Part{Nt.Home.rt{}, rt}, ps}), sized: So.Parts.sized(Con{Nu.Part{Nt.Home.rt{}, rt}, ps})) ->
   {Sp.Module.functions(Lk.Linked.bytes(Nu.Parts.linked(rt, ps))) == Some{Sp.Linked.functions(Nu.Parts.linked(rt, ps), rt, ps)} : Maybe<&2, List<&2, Sp.Function>>}:
+  +s = {small.of(Nu.Linked.slots(Nu.Parts.linked(rt, ps)), Nu.Parts.linked(rt, ps), Nu.a_module_that_fits_is_small(rt, ps, new, fits)) : Mo.Small(Nu.Linked.slots(Nu.Parts.linked(rt, ps)), Nu.Parts.linked(rt, ps))}
   %functions.of(Nu.Parts.linked(rt, ps), rt, ps) : {Sp.Module.functions(Lk.Linked.bytes(Nu.Parts.linked(rt, ps))) == Some{_} : Maybe<&2, List<&2, Sp.Function>>}
   %Equal.sym(List<&2, Word(8n)>, Lk.Linked.bytes(Nu.Parts.linked(rt, ps)), Nu.Slots.module(Nu.Linked.slots(Nu.Parts.linked(rt, ps)), rt, ps, Nu.Parts.linked(rt, ps)), Nu.the_module_is_its_functions(rt, ps, new, fits)) :
     {Sp.Module.functions(_) == Some{Sp.Slots.functions(Nu.Linked.slots(Nu.Parts.linked(rt, ps)), rt, ps, Nu.Parts.linked(rt, ps))} : Maybe<&2, List<&2, Sp.Function>>}
-  Mo.slots.read(Nu.Linked.slots(Nu.Parts.linked(rt, ps)), rt, ps, Nu.Parts.linked(rt, ps), So.slots.sized(Nu.Linked.slots(Nu.Parts.linked(rt, ps)), Con{Nu.Part{Nt.Home.rt{}, rt}, ps}, known, sized),
-    small.of(Nu.Linked.slots(Nu.Parts.linked(rt, ps)), Nu.a_module_that_fits_is_small(rt, ps, new, fits)))
+  Mo.slots.read(Nu.Linked.slots(Nu.Parts.linked(rt, ps)), rt, ps, Nu.Parts.linked(rt, ps), So.slots.sized(Nu.Linked.slots(Nu.Parts.linked(rt, ps)), Con{Nu.Part{Nt.Home.rt{}, rt}, ps}, known, sized), s,
+    Sh.named.right(Nu.Linked.slots(Nu.Parts.linked(rt, ps)), Nu.Parts.linked(rt, ps), small.len(Nu.Linked.slots(Nu.Parts.linked(rt, ps)), Nu.Parts.linked(rt, ps), s), each.of(Nu.Linked.slots(Nu.Parts.linked(rt, ps)), rt, ps, new, fits, known)))
 
 # Modules of homes
 # ----------------
@@ -165,19 +196,12 @@ def book.read(+rs: List<&2, Nt.Fun>, +n: Nat, +ds: List<&2, Bk.Def>, +w: List<&2
 # No book
 # -------
 
-# the function that starts a program that ends at once with the status s
-def Status.start(s: Nt.Wd) -> List<&2, Nt.Fun>:
-  [Nt.Fun{Nt.Fn.rt{Rt.Rt.start()}, 2n, Nt.Ins.ret{Nt.Exp.imm{s}}}]
-
-def status.own(+rt: Ob.Obj, +s: Nt.Wd) -> {Lk.Runtime.with(rt, Status.start(s)) == Bd.Status.runtime(rt, s) : Ob.Obj}:
-  {==}
-
 # FACT: the module of no book. fits: it has one
 def status.read(+rs: List<&2, Nt.Fun>, +t: Nm.Trie<Bk.Def>, +w: List<&2, Word(8n)>, known: Numbers(), fits: {Lk.Linked.module(Nu.Parts.linked(Bd.Status.runtime(Ob.Obj.of(rs), Nt.Status.memory()), Nil{})) == Some{w} : Maybe<&2, List<&2, Word(8n)>>}) ->
   Read(Sp.Made.none{}, t, Bd.Status.runtime(Ob.Obj.of(rs), Nt.Status.memory()), w):
   +own = Bd.Status.runtime(Ob.Obj.of(rs), Nt.Status.memory())
   parts.read(Sp.Made.none{}, t, own, Nil{}, w, Unit{}, {==},
-    (So.bodies.sized(own, (%status.own(Ob.Obj.of(rs), Nt.Status.memory()) : So.Bodies.sized(Oj.Obj.bs(_)); So.with.sized(rs, Status.start(Nt.Status.memory())))), Unit{}), known, fits)
+    (So.bodies.sized(own, (%St.status.own(Ob.Obj.of(rs), Nt.Status.memory()) : So.Bodies.sized(Oj.Obj.bs(_)); So.with.sized(rs, St.Status.start(Nt.Status.memory())))), Unit{}), known, fits)
 
 # The law
 # -------
@@ -259,26 +283,13 @@ def right.law(+rs: List<&2, Nt.Fun>, +n: Nat, +ds: List<&2, Bk.Def>, h: Any(Ob.O
   (c, (ps, (a, (b, (d, e))))) = h
   (c, (ps, (a, (b, (d, e)))))
 
-# The runtime of a compile: its program that ends at once is that of Ss.Status.source
-def status.source() -> {Ss.Status.source(False{}) == Ls.Source{Rt.Runtime.funs(), Status.start(Nt.Status.memory()), Nil{}} : Ls.Source}:
-  Se.source.same(Ss.Status.source(False{}), Ls.Source{Rt.Runtime.funs(), Status.start(Nt.Status.memory()), Nil{}}, ({==}, ({==}, {==})))
-
+# the runtime of a compile has such a module
 def status.word() -> {Ss.Status.word(False{}) == Nt.Status.memory() : Nt.Wd}:
   {==}
 
-def objs.nil() -> {Ls.Parts.objs(Nil{}) == Nil{} : List<&2, Nu.Part>}:
-  {==}
-
 def status.fits() -> {Lk.Linked.module(Nu.Parts.linked(Bd.Status.runtime(Ob.Obj.of(Rt.Runtime.funs()), Nt.Status.memory()), Nil{})) == Some{Bd.Status.module(Ob.Obj.of(Rt.Runtime.funs()), Nt.Status.memory())} : Maybe<&2, List<&2, Word(8n)>>}:
-  %status.own(Ob.Obj.of(Rt.Runtime.funs()), Nt.Status.memory()) : {Lk.Linked.module(Nu.Parts.linked(_, Nil{})) == Some{Bd.Status.module(Ob.Obj.of(Rt.Runtime.funs()), Nt.Status.memory())} : Maybe<&2, List<&2, Word(8n)>>}
-  %objs.nil() : {Lk.Linked.module(Nu.Parts.linked(Lk.Runtime.with(Ob.Obj.of(Rt.Runtime.funs()), Status.start(Nt.Status.memory())), _)) == Some{Bd.Status.module(Ob.Obj.of(Rt.Runtime.funs()), Nt.Status.memory())} : Maybe<&2, List<&2, Word(8n)>>}
-  %Equal.sym(Lk.Linked, Nu.Parts.linked(Lk.Runtime.with(Ob.Obj.of(Rt.Runtime.funs()), Status.start(Nt.Status.memory())), Ls.Parts.objs(Nil{})), Ls.Source.linked(Ls.Source{Rt.Runtime.funs(), Status.start(Nt.Status.memory()), Nil{}}),
-    Wp.source.linked(Rt.Runtime.funs(), Status.start(Nt.Status.memory()), Nil{})) : {Lk.Linked.module(_) == Some{Bd.Status.module(Ob.Obj.of(Rt.Runtime.funs()), Nt.Status.memory())} : Maybe<&2, List<&2, Word(8n)>>}
-  %Equal.sym(Maybe<&2, List<&2, Word(8n)>>, Lk.Linked.module(Ls.Source.linked(Ls.Source{Rt.Runtime.funs(), Status.start(Nt.Status.memory()), Nil{}})), Ls.Source.module(Ls.Source{Rt.Runtime.funs(), Status.start(Nt.Status.memory()), Nil{}}),
-    Wp.source.module(Ls.Source{Rt.Runtime.funs(), Status.start(Nt.Status.memory()), Nil{}})) : {_ == Some{Bd.Status.module(Ob.Obj.of(Rt.Runtime.funs()), Nt.Status.memory())} : Maybe<&2, List<&2, Word(8n)>>}
-  %status.source() : {Ls.Source.module(_) == Some{Bd.Status.module(Ob.Obj.of(Rt.Runtime.funs()), Nt.Status.memory())} : Maybe<&2, List<&2, Word(8n)>>}
-  %status.word() : {Ls.Source.module(Ss.Status.source(False{})) == Some{Bd.Status.module(Ob.Obj.of(Rt.Runtime.funs()), _)} : Maybe<&2, List<&2, Word(8n)>>}
-  Bp.module.status(False{})
+  %status.word() : {Lk.Linked.module(Nu.Parts.linked(Bd.Status.runtime(Ob.Obj.of(Rt.Runtime.funs()), _), Nil{})) == Some{Bd.Status.module(Ob.Obj.of(Rt.Runtime.funs()), _)} : Maybe<&2, List<&2, Word(8n)>>}
+  St.own.module(Rt.Runtime.funs(), Ss.Status.word(False{}), St.runtime.few(False{}))
 
 # LAW
 def Sp.every_function_has_the_right_origin(n, ds):

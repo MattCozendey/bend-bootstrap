@@ -1,8 +1,8 @@
 WALK: the module of a book is the module of its homes
 =====================================================
 The walk and module.prog are proven, with no open law below them. The law on the origins (../spec.bend,
-every_function_has_the_right_origin) is proven from three other laws: the_module_is_its_functions and
-a_module_that_fits_is_small (Link/numbers.bend), and module.status (../program.bend).
+every_function_has_the_right_origin) is proven from three other laws, all in Link/numbers.bend: the_module_is_its_functions,
+a_module_that_fits_is_small and a_function_is_at_its_number. module.status (../program.bend) is proven, with no open law.
 
 FILES, each one uses those above it
 walk_homes.bend  Item{s, k, v}: a home that came, with its Bd.Seen. Items.table(qs) is the table hs of the walk, Items.homes(qs)
@@ -23,16 +23,27 @@ walk_prog.bend   homes.ok: the homes are a program of the book. Bp.module.prog, 
 
 The law on the origins: the bytes of a module, read back
 walk_codes.bend   the section of the codes (codes.section).
-walk_label.bend   the name of a function gives back its home (label.home).
-walk_read.bend    sections, and the section of the names (names.section).
-walk_zip.bend     codes and names together are the functions of the slots (zip.ok).
+walk_label.bend   a full name gives back its home (label.home) and is no number (label.number); digits give back their
+                  number (short.number).
+walk_read.bend    sections; the section of any names (names.section); the names of a program, full or short (Named.of).
+walk_zip.bend     codes, and any names that lead to the homes (Right), are the functions of the slots (zip.ok).
 walk_secs.bend    a module is nine sections (module.bytes), and 32 bits hold the size of each (secs.fit).
 walk_module.bend  slots.read: the module of any slots, read back, is the functions of these slots.
+walk_short.bend   the names of a program lead to the homes, also the short ones (named.right): the function 0 of a home is at
+                  its number (Each), and has its full name there.
 walk_same.bend    homes that Link finds equal are equal; the parts of a walk are new (parts.once) and made (parts.made).
 walk_sound.bend   each function of a program has the size of its bytes (slots.sized). That each one is a function of its
                   home is slots.known in Link/proofs/num_known.bend.
-walk_orig.bend    the law for any runtime (right), in the words of the law (right.law), and its fill. The program that ends
-                  at once has a module (status.fits): from the law module.status.
+walk_orig.bend    the law for any runtime (right), in the words of the law (right.law), and its fill.
+
+The module that ends at once with a status: a program without homes fits when its runtime is small
+status_code.bend  how many bytes Object makes of a code, exactly (Code.size, code.more), and of a function (Fun.size).
+status_most.bend  a bound with a constant for each instruction, which Bend evaluates fast. Made by a script.
+status_objs.bend  the same for all functions of an object: bytes, how many, their types, uses of labels.
+status_sums.bend  what the linker counts of the functions of the runtime.
+status_labs.bend  few labels are not the first with their bits.
+status_fits.bend  none.fits: the five tests of Linked.fits. When its text changes, change Tests here.
+status.bend       runtime.few: Bend evaluates that the real runtime is small. Bp.module.status, the law.
 
 GOOD TO KNOW
 - Bend compares two terms as they are written; when they differ, it evaluates both to the end, at each level. So keep the

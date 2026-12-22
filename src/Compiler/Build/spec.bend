@@ -103,6 +103,68 @@ def Named.read(bs: List<&2, Word(8n)>) -> Maybe<&2, Dc.Wasm.Decoded<Named>>:
   Dc.Wasm.decode.bind(U32, Named, Dc.Wasm.decode.u32(bs), i => r =>
     Dc.Wasm.decode.map(List<&2, Word(8n)>, Named, k => Named{i, k}, Dc.Wasm.decode.bytes(r)))
 
+# Short names
+# -----------
+#
+# When the names of a program would take too many bytes, each function of a def but the
+# first one of its home has only the number of that first one, in decimal digits
+# (Link/numbers.bend: Name.short). The full name of a function of a def has one of the
+# bytes : = ~ in it, so it is no such number.
+
+def Name.number.at(is_digit: Bool, x: U32, n: Nat, more: Nat -> Maybe<&2, Nat>) -> Maybe<&2, Nat>:
+  match is_digit:
+    case True{}:
+      more(Nat.add(Nat.sub(U32.to_nat(x), 48n), Nat.mul(n, 10n)))
+    case False{}:
+      None{}
+
+# the number with the digits bs after those of n; None{}: bs has another byte
+def Name.number(bs: List<&2, Word(8n)>, n: Nat) -> Maybe<&2, Nat>:
+  match bs:
+    case Nil{}:
+      Some{n}
+    case Con{b, rest}:
+      +x = Sd.Byte.to_u32(b)
+      Name.number.at(U32.is_ge(x, 48) && U32.is_le(x, 57), x, n, m => Name.number(rest, m))
+
+def Names.at.if(here: Bool, k: List<&2, Word(8n)>, more: Unit -> Maybe<&2, List<&2, Word(8n)>>) -> Maybe<&2, List<&2, Word(8n)>>:
+  match here:
+    case True{}:
+      Some{k}
+    case False{}:
+      more(Unit{})
+
+# the name of the function i
+def Names.at(ns: List<&2, Named>, +i: U32) -> Maybe<&2, List<&2, Word(8n)>>:
+  match ns:
+    case Nil{}:
+      None{}
+    case Con{Named{j, k}, rest}:
+      Names.at.if(U32.is_eq(j, i), k, u => Names.at(rest, i))
+
+def Name.full.of(n: Maybe<&2, Nat>, k: List<&2, Word(8n)>, ns: List<&2, Named>) -> List<&2, Word(8n)>:
+  match n:
+    case Some{m}:
+      Maybe.default(&2, List<&2, Word(8n)>, Names.at(ns, U32.from_nat(m)), k)
+    case None{}:
+      k
+
+# a full name for the home of the function with the name k: when k is a number, it is the
+# name of the function with this number. ns: all names
+def Name.full(+k: List<&2, Word(8n)>, ns: List<&2, Named>) -> List<&2, Word(8n)>:
+  Name.full.of(Name.number(k, 0n), k, ns)
+
+# the names ms with full ones for the short ones
+def Names.full(ms: List<&2, Named>, +ns: List<&2, Named>) -> List<&2, Named>:
+  match ms:
+    case Nil{}:
+      Nil{}
+    case Con{Named{i, k}, rest}:
+      Con{Named{i, Name.full(k, ns)}, Names.full(rest, ns)}
+
+# Sections
+# --------
+
 def Bytes.sections(+bs: List<&2, Word(8n)>) -> Maybe<&2, List<&2, Dc.Wasm.Section>>:
   Dc.Wasm.decode.sections(List.length(&2, Word(8n), bs), bs)
 
@@ -167,9 +229,9 @@ def Functions.zip(cs: List<&2, List<&2, Word(8n)>>, ns: List<&2, Named>, +i: U32
       None{}
 
 def Module.functions.of(+p: List<&2, Word(8n)>) -> Maybe<&2, List<&2, Function>>:
-  Maybe.bind(&2, List<&2, Named>, List<&2, Function>, Maybe.bind(&2, List<&2, Word(8n)>, List<&2, Named>, Bytes.section(p, 0n), c => Names.section(c)), ns =>
+  Maybe.bind(&2, List<&2, Named>, List<&2, Function>, Maybe.bind(&2, List<&2, Word(8n)>, List<&2, Named>, Bytes.section(p, 0n), c => Names.section(c)), +ns =>
     Maybe.bind(&2, List<&2, List<&2, Word(8n)>>, List<&2, Function>, Maybe.bind(&2, List<&2, Word(8n)>, List<&2, List<&2, Word(8n)>>, Bytes.section(p, 10n), c => Codes.section(c)), cs =>
-      Functions.zip(cs, ns, 0)))
+      Functions.zip(cs, Names.full(ns, ns), 0)))
 
 # the functions of the module with the bytes p, in the order of their numbers
 def Module.functions(p: List<&2, Word(8n)>) -> Maybe<&2, List<&2, Function>>:

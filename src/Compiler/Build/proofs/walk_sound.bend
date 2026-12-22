@@ -36,7 +36,7 @@ def Bodies.sized(bs: List<&2, Ob.Body>) -> Data:
 
 # numbers for no name at all: the size does not depend on them
 def No.nums() -> Ns.Nums:
-  Ns.Nums{Nm.Trie.empty{}, Nm.Trie.empty{}, Nm.Trie.empty{}, Nm.Trie.empty{}}
+  Ns.Nums.none()
 
 def one.sized(b: Ob.Body, -f: Em.Body, +t: Ob.Tables, h: Oj.One(b, f, No.nums(), t)) -> Cd.Sized(b):
   match b:

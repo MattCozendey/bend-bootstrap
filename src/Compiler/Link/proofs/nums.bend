@@ -20,6 +20,10 @@ import ./table.bend as Tb
 type Nums is Data:
   Nums{ls: Nm.Trie<U32>, cs: Nm.Trie<Ob.Fns>, vs: Nm.Trie<Ob.Fns>, ts: Nm.Trie<Ob.Fns>}
 
+# those of no home
+def Nums.none() -> Nums:
+  Nums{Nm.Trie.empty{}, Nm.Trie.empty{}, Nm.Trie.empty{}, Nm.Trie.empty{}}
+
 def Nums.labels(n: Nums) -> Nm.Trie<U32>:
   match n:
     case Nums{ls, _, _, _}:

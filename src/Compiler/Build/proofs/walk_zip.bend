@@ -2,7 +2,8 @@
 # ============================================
 #
 # A free number has no name, so the names are fewer than the codes; the number before each
-# name says which code it is for (Sp.Functions.zip).
+# name says which code it is for (Sp.Functions.zip). The names can be any that lead to the
+# homes of the functions (Right).
 
 import Base
 import ../../shared/wasm/kit.bend as Kt
@@ -15,9 +16,7 @@ import ../../Link/impl.bend as Lk
 import ../../Link/numbers.bend as Nu
 import ../spec.bend as Sp
 import ./kit.bend as K
-import ./walk_label.bend as Lb
 import ./walk_codes.bend as Cd
-import ./walk_read.bend as Rd
 
 def Fs() -> Data:
   Maybe<&2, List<&2, Sp.Function>>
@@ -50,19 +49,34 @@ def Later(ns: List<&2, Sp.Named>, -i: U32) -> Data:
     case Con{Sp.Named{j, _}, _}:
       {U32.is_eq(j, i) == False{} : Bool}
 
+# ns has a name for each function of ss, from the number i on, which leads to its home
+def Right(ss: List<&2, Nu.Slot>, ns: List<&2, Sp.Named>, +i: U32) -> Data:
+  match ss:
+    case Nil{}:
+      {ns == Nil{} : List<&2, Sp.Named>}
+    case Con{Nu.Slot.fn{h, _, _}, rest}:
+      Sigma<&2, &2, List<&2, Word(8n)>, k => Sigma<&2, &2, List<&2, Sp.Named>, ms =>
+        K.P2({ns == Con{Sp.Named{i, k}, ms} : List<&2, Sp.Named>}, K.P2({Sp.Name.home(k) == h : Nt.Home}, Right(rest, ms, U32.inc(i))))>>
+    case Con{Nu.Slot.empty{}, rest}:
+      Right(rest, ns, U32.inc(i))
+
 def fits.next(+m: Nat, +n: Nat, h: {Nw.fits(32n, Nat.add(m, 1n+n)) == True{} : Bool}) -> {Nw.fits(32n, Nat.add(1n+m, n)) == True{} : Bool}:
   %Kt.add.succ(m, n) : {Nw.fits(32n, _) == True{} : Bool}
   h
 
 # m: a number before the number n of the first function of ss
-def later.of(ss: List<&2, Nu.Slot>, +n: Nat, +m: Nat, +lt: {Nat.is_lt(m, n) == True{} : Bool}, +fm: {Nw.fits(32n, m) == True{} : Bool}, +h: {Nw.fits(32n, Nat.add(n, List.length(&2, Nu.Slot, ss))) == True{} : Bool}) -> Later(Rd.Nameds(ss, U32.from_nat(n)), U32.from_nat(m)):
+def later.of(ss: List<&2, Nu.Slot>, +ns: List<&2, Sp.Named>, +n: Nat, +m: Nat, +lt: {Nat.is_lt(m, n) == True{} : Bool}, +fm: {Nw.fits(32n, m) == True{} : Bool}, +h: {Nw.fits(32n, Nat.add(n, List.length(&2, Nu.Slot, ss))) == True{} : Bool},
+  r: Right(ss, ns, U32.from_nat(n))) -> Later(ns, U32.from_nat(m)):
   match ss:
     case Nil{}:
+      %Equal.sym(List<&2, Sp.Named>, ns, Nil{}, r) : Later(_, U32.from_nat(m))
       Unit{}
     case Con{Nu.Slot.fn{+g, +u, +b}, +rest}:
+      (+k, (+ms, (e, _))) = r
+      %Equal.sym(List<&2, Sp.Named>, ns, Con{Sp.Named{U32.from_nat(n), k}, ms}, e) : Later(_, U32.from_nat(m))
       later.ne(m, n, lt, Nw.fits.add(32n, n, 1n+List.length(&2, Nu.Slot, rest), h), fm)
     case Con{Nu.Slot.empty{}, +rest}:
-      later.of(rest, 1n+n, m, Kt.lt.succ(m, n, lt), fm, fits.next(n, List.length(&2, Nu.Slot, rest), h))
+      later.of(rest, ns, 1n+n, m, Kt.lt.succ(m, n, lt), fm, fits.next(n, List.length(&2, Nu.Slot, rest), h), r)
 
 # a code whose number has no name is the compiler's own
 def zip.skip(ns: List<&2, Sp.Named>, +c: Cd.Bs(), +cs: List<&2, Cd.Bs()>, +i: U32, -fs: List<&2, Sp.Function>, l: Later(ns, i), e: {Sp.Functions.zip(cs, ns, U32.inc(i)) == Some{fs} : Fs()}) -> {Sp.Functions.zip(Con{c, cs}, ns, i) == Some{Con{Sp.Function{Nt.Home.rt{}, c}, fs}} : Fs()}:
@@ -77,25 +91,26 @@ def zip.skip(ns: List<&2, Sp.Named>, +c: Cd.Bs(), +cs: List<&2, Cd.Bs()>, +i: U3
 # ---------
 
 # FACT: the codes and the names of the functions ss, from the number m on, are these functions
-def zip.ok(ss: List<&2, Nu.Slot>, +rt: Ob.Obj, +ps: List<&2, Nu.Part>, +l: Lk.Linked, +m: Nat, +h: {Nw.fits(32n, Nat.add(m, List.length(&2, Nu.Slot, ss))) == True{} : Bool}) ->
-  {Sp.Functions.zip(Cd.Codes(ss, rt, ps, l), Rd.Nameds(ss, U32.from_nat(m)), U32.from_nat(m)) == Some{Sp.Slots.functions(ss, rt, ps, l)} : Fs()}:
+def zip.ok(ss: List<&2, Nu.Slot>, +ns: List<&2, Sp.Named>, +rt: Ob.Obj, +ps: List<&2, Nu.Part>, +l: Lk.Linked, +m: Nat, +h: {Nw.fits(32n, Nat.add(m, List.length(&2, Nu.Slot, ss))) == True{} : Bool}, +r: Right(ss, ns, U32.from_nat(m))) ->
+  {Sp.Functions.zip(Cd.Codes(ss, rt, ps, l), ns, U32.from_nat(m)) == Some{Sp.Slots.functions(ss, rt, ps, l)} : Fs()}:
   match ss:
     case Nil{}:
+      %Equal.sym(List<&2, Sp.Named>, ns, Nil{}, r) : {Sp.Functions.zip(Nil{}, _, U32.from_nat(m)) == Some{Nil{}} : Fs()}
       {==}
     case Con{Nu.Slot.fn{+g, +u, +b}, +rest}:
+      (+k, (+ms, (e, (eh, r2)))) = r
       +i = U32.from_nat(m)
       +s = {Nu.Slot.fn{g, u, b} : Nu.Slot}
       +c = Sp.Body.code(b, Nu.Slot.rows(s, rt, ps, l))
       +cs = Cd.Codes(rest, rt, ps, l)
-      +ns = Rd.Nameds(rest, U32.inc(i))
-      +k = Lb.Label(g, u)
       +fs = Sp.Slots.functions(rest, rt, ps, l)
-      %Equal.sym(Bool, U32.is_eq(i, i), True{}, Q.eq.same(i)) : {Sp.Functions.con(Sp.Named.home(_, k), c, Sp.Functions.zip(cs, Sp.Names.next(_, Sp.Named{i, k}, ns), U32.inc(i))) == Some{Con{Sp.Function{g, c}, fs}} : Fs()}
-      %Equal.sym(Nt.Home, Sp.Name.home(k), g, Lb.label.home(g, u)) : {Sp.Functions.con(_, c, Sp.Functions.zip(cs, ns, U32.inc(i))) == Some{Con{Sp.Function{g, c}, fs}} : Fs()}
-      Equal.cong(Fs(), Fs(), x => Sp.Functions.con(g, c, x), Sp.Functions.zip(cs, ns, U32.inc(i)), Some{fs}, zip.ok(rest, rt, ps, l, 1n+m, fits.next(m, List.length(&2, Nu.Slot, rest), h)))
+      %Equal.sym(List<&2, Sp.Named>, ns, Con{Sp.Named{i, k}, ms}, e) : {Sp.Functions.zip(Con{c, cs}, _, i) == Some{Con{Sp.Function{g, c}, fs}} : Fs()}
+      %Equal.sym(Bool, U32.is_eq(i, i), True{}, Q.eq.same(i)) : {Sp.Functions.con(Sp.Named.home(_, k), c, Sp.Functions.zip(cs, Sp.Names.next(_, Sp.Named{i, k}, ms), U32.inc(i))) == Some{Con{Sp.Function{g, c}, fs}} : Fs()}
+      %Equal.sym(Nt.Home, Sp.Name.home(k), g, eh) : {Sp.Functions.con(_, c, Sp.Functions.zip(cs, ms, U32.inc(i))) == Some{Con{Sp.Function{g, c}, fs}} : Fs()}
+      Equal.cong(Fs(), Fs(), x => Sp.Functions.con(g, c, x), Sp.Functions.zip(cs, ms, U32.inc(i)), Some{fs}, zip.ok(rest, ms, rt, ps, l, 1n+m, fits.next(m, List.length(&2, Nu.Slot, rest), h), r2))
     case Con{Nu.Slot.empty{}, +rest}:
       +i = U32.from_nat(m)
       +c = Sp.Body.code(Ob.Body.filler(), Nu.Slot.rows(Nu.Slot.empty{}, rt, ps, l))
-      zip.skip(Rd.Nameds(rest, U32.inc(i)), c, Cd.Codes(rest, rt, ps, l), i, Sp.Slots.functions(rest, rt, ps, l),
-        later.of(rest, 1n+m, m, Kt.le.lt(m, 1n+m, Kt.le.refl(1n+m)), Nw.fits.add(32n, m, 1n+List.length(&2, Nu.Slot, rest), h), fits.next(m, List.length(&2, Nu.Slot, rest), h)),
-        zip.ok(rest, rt, ps, l, 1n+m, fits.next(m, List.length(&2, Nu.Slot, rest), h)))
+      zip.skip(ns, c, Cd.Codes(rest, rt, ps, l), i, Sp.Slots.functions(rest, rt, ps, l),
+        later.of(rest, ns, 1n+m, m, Kt.le.lt(m, 1n+m, Kt.le.refl(1n+m)), Nw.fits.add(32n, m, 1n+List.length(&2, Nu.Slot, rest), h), fits.next(m, List.length(&2, Nu.Slot, rest), h), r),
+        zip.ok(rest, ns, rt, ps, l, 1n+m, fits.next(m, List.length(&2, Nu.Slot, rest), h), r))
