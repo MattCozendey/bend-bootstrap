@@ -102,6 +102,21 @@ def eight.most(z: Pc.Size) -> Le(8n, Most(z)):
     case Pc.Size.large{}:
       {==}
 
+# the claims in all three sizes give the one in this size
+def pick(z: Pc.Size, +ds: List<&2, Nv.Pend>, +me: Pc.Me(), +path: Bool, +n: Nat, +s: Pc.Mask(), +c: Cd.Code, +w: Nat, h: Pc.Claims(ds, me, path, n, s, c, w)) -> Pc.Claim(ds, me, path, n, s, c, w, z):
+  match z:
+    case Pc.Size.small{}:
+      (a, _) = h
+      a
+    case Pc.Size.mid{}:
+      (_, b) = h
+      (a, _) = b
+      a
+    case Pc.Size.large{}:
+      (_, b) = h
+      (_, a) = b
+      a
+
 # a list takes at most 7 bytes
 def list.seven(y: By.Know, +z: Pc.Size, h: Pc.Is.list(y, z)) -> Le(By.Price(y, R(z)), 7n):
   match y:

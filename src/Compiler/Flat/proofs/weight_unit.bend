@@ -80,4 +80,4 @@ def Ws.unit(z, ds, me, fs, k, path, on, i, m, raw, h, d, w, pends, tree, pays, h
     case Con{Nv.Pend.fields{0n, +t}, +rest} Nv.Out{+sh, +ch, +c1, +c2, +p1} Nv.Out{+sm, +cm, +d1, +d2, +p2}:
       Fn.wait(raw, z, path, Nv.Pend.fields{0n, t}, rest, me, m, False{}, sh, Nv.Code.enter(rest, me, Cd.Atom.loc{0n}, Cd.Atom.loc{1n}, ch), Nat.add(576n, w),
         +e => +p => +a => +l => +late => pl => Ma.placed(Nv.Pend.fields{0n, t}, rest, me, path, m, sh, Nv.Code.enter(rest, me, Cd.Atom.loc{0n}, Cd.Atom.loc{1n}, ch), Nat.add(576n, w), z, fields.zero(z), e, p, a, l, late, pl,
-          +ie => +ip => +ha => +hk => own(z, me, t, rest, path, on, i, m, sh, ch, w, pends, tree, pays, e, p, a, l, ie, ip, ha, hk, Ma.pick(z, rest, me, on, i, sh, ch, w, hit))))
+          +ie => +ip => +ha => +hk => own(z, me, t, rest, path, on, i, m, sh, ch, w, pends, tree, pays, e, p, a, l, ie, ip, ha, hk, Tr.pick(z, rest, me, on, i, sh, ch, w, hit))))

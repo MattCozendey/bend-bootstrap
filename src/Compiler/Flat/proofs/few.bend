@@ -110,14 +110,15 @@ def run.labs(+l: Nat, +s: Nat, +n: Nat, h: N.Le(3n+M.Four(l), Nat.add(s, 0n)), h
 # Defs
 # ----
 
-def Sides(+ns: Nm.Trie<Fc.Info>, +ds: List<&2, Bool>, +c: Cd.Def) -> Pl.Weight:
-  Pl.Weight.add(Of(Fa.Def.call(ns, ds, c)), Pl.Weight.add(Of(Fa.Def.value(ds, c)), Of(Fa.Def.tree(ns, c))))
+# ns: what the calls know of the defs of the book; nt: what the code of the case tree knows
+def Sides(+ns: Nm.Trie<Fc.Info>, +nt: Nm.Trie<Fc.Info>, +ds: List<&2, Bool>, +c: Cd.Def) -> Pl.Weight:
+  Pl.Weight.add(Of(Fa.Def.call(ns, ds, c)), Pl.Weight.add(Of(Fa.Def.value(ds, c)), Of(Fa.Def.tree(nt, c))))
 
 def value(+ds: List<&2, Bool>, +k: N.Key(), -d: Bool, -c: Cd.Code) -> C.Few(Fa.Def.value(ds, Cd.Def.fun{k, d, c}), Quans(), List.length(&2, Bool, ds)):
   (D.value.only(ds, k, 0n, ds, Quans(), D.quans(ds, Quans(), ({==}, {==}))), L.le.eq(C.Len(Fa.Vals.blocks(ds, k, 0n, ds)), List.length(&2, Bool, ds), D.value.len(ds, k, 0n, ds)))
 
-def fun(-g: Nat, +sg: Nm.Trie<Nv.Sig>, +ns: Nm.Trie<Fc.Info>, +k: N.Key(), +v: Bk.Term, +ds: List<&2, Bool>, +n: Nat, ha: N.Le(List.length(&2, Bool, ds), 1n+M.Arms(v)), +hn: N.Le(21n+M.Size(v), n)) ->
-  {Pl.Weight.is_few(Sides(ns, ds, Nv.Def.code.of(Nv.Sig.fun{g}, sg, k, v)), n) == True{} : Bool}:
+def fun(-g: Nat, +sg: Nm.Trie<Nv.Sig>, +ns: Nm.Trie<Fc.Info>, +nt: Nm.Trie<Fc.Info>, +k: N.Key(), +v: Bk.Term, +ds: List<&2, Bool>, +n: Nat, ha: N.Le(List.length(&2, Bool, ds), 1n+M.Arms(v)), +hn: N.Le(21n+M.Size(v), n)) ->
+  {Pl.Weight.is_few(Sides(ns, nt, ds, Nv.Def.code.of(Nv.Sig.fun{g}, sg, k, v)), n) == True{} : Bool}:
   +d = Nv.Term.is_dead_fun(v)
   +c = Body(sg, k, v, [Nv.Pend.arg{False{}}])
   +w = {Cd.Code.cut{[Cd.Atom.nil{}, Cd.Atom.loc{0n}, Cd.Atom.loc{0n}], c} : Cd.Code}
@@ -125,12 +126,12 @@ def fun(-g: Nat, +sg: Nm.Trie<Nv.Sig>, +ns: Nm.Trie<Fc.Info>, +k: N.Key(), +v: B
   +a = List.length(&2, Bool, ds)
   +l = M.Len(M.Term.names(v, Nil{}))
   +b = body(sg, k, v, [Nv.Pend.arg{False{}}])
-  sum(Of(Fa.Def.call(ns, ds, Cd.Def.fun{k, d, w})), Of(Fa.Def.value(ds, Cd.Def.fun{k, d, w})), Of(Fa.Def.tree(ns, Cd.Def.fun{k, d, w})), n, 1n, a, 4n+f, 2n, 2n, 2n+l,
+  sum(Of(Fa.Def.call(ns, ds, Cd.Def.fun{k, d, w})), Of(Fa.Def.value(ds, Cd.Def.fun{k, d, w})), Of(Fa.Def.tree(nt, Cd.Def.fun{k, d, w})), n, 1n, a, 4n+f, 2n, 2n, 2n+l,
     obj(Fa.Def.call(ns, ds, Cd.Def.fun{k, d, w}), Quans(), 1n, D.call(ns, ds, k, d, w, Quans(), D.quans(ds, Quans(), ({==}, {==})))), obj(Fa.Def.value(ds, Cd.Def.fun{k, d, w}), Quans(), a, value(ds, k, d, w)),
-    obj(Fa.Def.tree(ns, Cd.Def.fun{k, d, w}), Names(v), 4n+f, D.tree(ns, k, d, w, Names(v), names.quans(v), K.p2.fst(F.Code.only(c, Names(v)), N.Le(1n+Nat.add(f, f), 2n+T.Cap(v)), b))),
+    obj(Fa.Def.tree(nt, Cd.Def.fun{k, d, w}), Names(v), 4n+f, D.tree(nt, k, d, w, Names(v), names.quans(v), K.p2.fst(F.Code.only(c, Names(v)), N.Le(1n+Nat.add(f, f), 2n+T.Cap(v)), b))),
     fun.funs(a, f, T.Cap(v), M.Arms(v), M.Size(v), n, ha, R.good.le(c, Names(v), 2n+T.Cap(v), b), M.cap(v), hn), fun.labs(l, M.Size(v), n, M.room(v, Nil{}), hn))
 
-def run(+sg: Nm.Trie<Nv.Sig>, +ns: Nm.Trie<Fc.Info>, +k: N.Key(), +v: Bk.Term, +n: Nat, +hn: N.Le(21n+M.Size(v), n)) -> {Pl.Weight.is_few(Sides(ns, Nil{}, Nv.Def.code.of(Nv.Sig.run{}, sg, k, v)), n) == True{} : Bool}:
+def run(+sg: Nm.Trie<Nv.Sig>, +ns: Nm.Trie<Fc.Info>, +nt: Nm.Trie<Fc.Info>, +k: N.Key(), +v: Bk.Term, +n: Nat, +hn: N.Le(21n+M.Size(v), n)) -> {Pl.Weight.is_few(Sides(ns, nt, Nil{}, Nv.Def.code.of(Nv.Sig.run{}, sg, k, v)), n) == True{} : Bool}:
   +c = Body(sg, k, v, Nil{})
   +w = {Cd.Code.cut{[Cd.Atom.nil{}, Cd.Atom.nil{}, Cd.Atom.nil{}], c} : Cd.Code}
   +f = F.Code.funs(c)
@@ -140,19 +141,19 @@ def run(+sg: Nm.Trie<Nv.Sig>, +ns: Nm.Trie<Fc.Info>, +k: N.Key(), +v: Bk.Term, +
     obj(Fa.Def.call(ns, Nil{}, Cd.Def.run{k, w}), Names(v), 1n+f, D.run(ns, k, w, Names(v), K.p2.fst(F.Code.only(c, Names(v)), N.Le(1n+Nat.add(f, f), T.Cap(v)), b))), ({==}, {==}), ({==}, {==}),
     run.funs(f, T.Cap(v), M.Arms(v), M.Size(v), n, R.good.le(c, Names(v), T.Cap(v), b), M.cap(v), hn), run.labs(l, M.Size(v), n, M.room(v, Nil{}), hn))
 
-def any(takes: Bool, a: Maybe<&2, Nat>, +sg: Nm.Trie<Nv.Sig>, +ns: Nm.Trie<Fc.Info>, +k: N.Key(), +v: Bk.Term, +n: Nat, +hn: N.Le(21n+M.Size(v), n)) ->
-  {Pl.Weight.is_few(Sides(ns, Fc.Def.args(takes, v), Nv.Def.code.of(Nv.Sig.of(takes, a), sg, k, v)), n) == True{} : Bool}:
+def any(takes: Bool, a: Maybe<&2, Nat>, +sg: Nm.Trie<Nv.Sig>, +ns: Nm.Trie<Fc.Info>, +nt: Nm.Trie<Fc.Info>, +k: N.Key(), +v: Bk.Term, +n: Nat, +hn: N.Le(21n+M.Size(v), n)) ->
+  {Pl.Weight.is_few(Sides(ns, nt, Fc.Def.args(takes, v), Nv.Def.code.of(Nv.Sig.of(takes, a), sg, k, v)), n) == True{} : Bool}:
   match takes a:
     case True{} Some{1n+(+m)}:
-      fun(Nat.min(1n+m, Nv.Sig.limit()), sg, ns, k, v, Fc.Def.args(True{}, v), n, M.args(True{}, v), hn)
+      fun(Nat.min(1n+m, Nv.Sig.limit()), sg, ns, nt, k, v, Fc.Def.args(True{}, v), n, M.args(True{}, v), hn)
     case True{} Some{0n}:
-      fun(1n, sg, ns, k, v, Fc.Def.args(True{}, v), n, M.args(True{}, v), hn)
+      fun(1n, sg, ns, nt, k, v, Fc.Def.args(True{}, v), n, M.args(True{}, v), hn)
     case True{} None{}:
-      fun(1n, sg, ns, k, v, Fc.Def.args(True{}, v), n, M.args(True{}, v), hn)
+      fun(1n, sg, ns, nt, k, v, Fc.Def.args(True{}, v), n, M.args(True{}, v), hn)
     case False{} _:
-      run(sg, ns, k, v, n, hn)
+      run(sg, ns, nt, k, v, n, hn)
 
 def Sp.few(sg, ns, d):
   match d:
     case Bk.Def{+k, +T1, +v, +o}:
-      any(Nv.Term.is_fun(v), Nv.Term.arity(v), sg, ns, k, v, Pl.Def.nodes(Bk.Def{k, T1, v, o}), M.nodes(k, T1, v, o))
+      any(Nv.Term.is_fun(v), Nv.Term.arity(v), sg, ns, ns, k, v, Pl.Def.nodes(Bk.Def{k, T1, v, o}), M.nodes(k, T1, v, o))
