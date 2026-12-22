@@ -9,18 +9,13 @@ import ../../Native/impl.bend as Nt
 import ../../Flow/impl.bend as Fl
 import ../../Flow/spec.bend as Fs
 import ../impl.bend as Dr
-import ./den.bend as D
 import ./rel.bend as R
 import ./tab_spec.bend as T
 import ./act_spec.bend as A
-import ./tab_kit.bend as Tk
 import ./code_kit.bend as Ki
 import ./run.bend as N
 import ./run_spec.bend as W
 import ./run_kit.bend as Kt
-import ./run_sane.bend as Rs
-import ./prog_ctx.bend as Pc
-import ./code_ok.bend as Co
 import ./world_grows.bend as G
 import ./world_fits.bend as F
 import ./world_run.bend as Ru
@@ -31,6 +26,10 @@ import ./drive_plain.bend as Pn
 import ./drive_back.bend as Ba
 import ./drive_hold.bend as Hd
 import ./drive_end.bend as En
+# the laws of other packages that the proofs use are filled in these files
+import ./run_sane.bend as Rs
+import ./prog_ctx.bend as Pc
+import ./code_ok.bend as Co
 
 # The next act
 # ------------

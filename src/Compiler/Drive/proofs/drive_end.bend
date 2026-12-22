@@ -5,7 +5,6 @@
 
 import Base
 import ../../Code/impl.bend as Cd
-import ../../Code/spec.bend as Ks
 import ../../Native/impl.bend as Nt
 import ../../Flow/impl.bend as Fl
 import ../../Flow/spec.bend as Fs

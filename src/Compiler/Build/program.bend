@@ -74,7 +74,8 @@ def Book.prog(n: Nat, +ds: List<&2, Bk.Def>, hs: List<&2, Nt.Home>) -> Fs.Prog:
 # Names
 # -----
 #
-# The homes of the functions that a code names.
+# The homes of the functions that a code names, but for the operands that it only compares
+# or computes a number of: no function comes from there, and Emit does not write all of them.
 
 def Fn.home(f: Nt.Fn) -> Nt.Home:
   match f:
@@ -124,10 +125,10 @@ def Op.homes(o: Fl.Op, r: List<&2, Nt.Home>) -> List<&2, Nt.Home>:
       Con{Fn.home(f), Atoms.homes(as, r)}
     case Fl.Op.exp{f, as}:
       Con{Fn.home(f), Atoms.homes(as, r)}
-    case Fl.Op.prim{_, a, b}:
-      Atom.homes(a, Atom.homes(b, r))
-    case Fl.Op.pick{_, a, b, x, y}:
-      Atom.homes(a, Atom.homes(b, Atom.homes(x, Atom.homes(y, r))))
+    case Fl.Op.prim{_, _, _}:
+      r
+    case Fl.Op.pick{_, _, _, x, y}:
+      Atom.homes(x, Atom.homes(y, r))
 
 def Code.homes(c: Fl.Code, r: List<&2, Nt.Home>) -> List<&2, Nt.Home>:
   match c:
@@ -157,8 +158,8 @@ def Code.homes(c: Fl.Code, r: List<&2, Nt.Home>) -> List<&2, Nt.Home>:
       Atom.homes(a, Code.homes(h, Code.homes(m, r)))
     case Fl.Code.num{_, a, h, m}:
       Atom.homes(a, Code.homes(h, Code.homes(m, r)))
-    case Fl.Code.test{_, a, b, h, m}:
-      Atom.homes(a, Atom.homes(b, Code.homes(h, Code.homes(m, r))))
+    case Fl.Code.test{_, _, _, h, m}:
+      Code.homes(h, Code.homes(m, r))
     case Fl.Code.ret{a}:
       Atom.homes(a, r)
     case Fl.Code.eval{a}:

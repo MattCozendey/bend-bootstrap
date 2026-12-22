@@ -284,13 +284,15 @@ def More(s: Maybe<&2, Sh>, H: Data, M: Data) -> Data:
     case _:
       Empty
 
-# the head and the tail of the list s
+# the head and the tail of the list s. No run opens the empty list
 def Open(s: Maybe<&2, Sh>, f: List<&2, Sh> -> Data) -> Data:
   match s:
     case Some{Sh.con{a, b}}:
       f([a, b])
     case Some{Sh.list{n}}:
       f([Sh.term{}, Sh.list{Ps.Nat.less(n)}])
+    case Some{Sh.nil{}}:
+      f([Sh.term{}, Sh.list{0n}])
     case _:
       Empty
 

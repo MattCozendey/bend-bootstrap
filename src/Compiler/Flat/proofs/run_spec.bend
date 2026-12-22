@@ -96,3 +96,33 @@ law start.right:
   for has: {List.get(&2, Fl.Block, Fa.Start.flat(Rt.Rt.start(), ns, Start.code(E)), u) == Some{b} : Maybe<&2, Fl.Block>}
   for within: Block.in(b, E, p)
   Done(p, E, Nt.Fn.rt{Nat.add(u, Rt.Rt.start())}, b)
+
+# The other way round
+# -------------------
+
+# LAW: when a side of a def has the template of a block, Flat makes this block
+law side.has:
+  for +ds: List<&2, Bk.Def>
+  for +k: List<&2, Word(8n)>
+  for +d: Bk.Def
+  for at: S.Def.at(ds, k, d)
+  for +s: Nt.Side
+  for +ns: Nm.Trie<Fc.Info>
+  for +as: List<&2, Bool>
+  for +f: Nt.Fn
+  for +t: Dr.Tpl
+  for e: {D.Spec.find(Ps.Side.specs(s, ns, as, S.Def.code(ds, d)), f) == Some{t} : Maybe<&2, Dr.Tpl>}
+  exs c: Fl.Code
+  {Fl.Block.find(Pl.Side.blocks(s, ns, as, S.Def.code(ds, d)), f) == Some{Dr.Tpl.block(t, f, c)} : Maybe<&2, Fl.Block>}
+
+# LAW: so it does for the blocks that start a program with the def k
+law start.has:
+  for +ds: List<&2, Bk.Def>
+  for +k: List<&2, Word(8n)>
+  for +u: Nat
+  for +ns: Nm.Trie<Fc.Info>
+  for +f: Nt.Fn
+  for +t: Dr.Tpl
+  for e: {D.Spec.find(Ps.Start.specs(u, ns, Nv.Book.start(Nv.Sigs.of(ds), k)), f) == Some{t} : Maybe<&2, Dr.Tpl>}
+  exs c: Fl.Code
+  {Fl.Block.find(Fa.Start.flat(u, ns, Nv.Book.start(Nv.Sigs.of(ds), k)), f) == Some{Dr.Tpl.block(t, f, c)} : Maybe<&2, Fl.Block>}

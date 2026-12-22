@@ -63,10 +63,10 @@ def Op.in(o: Fl.Op, +bk: Nm.Trie<Bk.Def>, +ps: List<&2, Fs.Part>) -> Bool:
       Bool.and(Fn.in(f, bk, ps), Atoms.in(as, bk, ps))
     case Fl.Op.exp{f, as}:
       Bool.and(Fn.in(f, bk, ps), Atoms.in(as, bk, ps))
-    case Fl.Op.prim{_, a, b}:
-      Bool.and(Atom.in(a, bk, ps), Atom.in(b, bk, ps))
-    case Fl.Op.pick{_, a, b, x, y}:
-      Bool.and(Atom.in(a, bk, ps), Bool.and(Atom.in(b, bk, ps), Bool.and(Atom.in(x, bk, ps), Atom.in(y, bk, ps))))
+    case Fl.Op.prim{_, _, _}:
+      True{}
+    case Fl.Op.pick{_, _, _, x, y}:
+      Bool.and(Atom.in(x, bk, ps), Atom.in(y, bk, ps))
 
 def Code.in(c: Fl.Code, +bk: Nm.Trie<Bk.Def>, +ps: List<&2, Fs.Part>) -> Bool:
   match c:
@@ -96,8 +96,8 @@ def Code.in(c: Fl.Code, +bk: Nm.Trie<Bk.Def>, +ps: List<&2, Fs.Part>) -> Bool:
       Bool.and(Atom.in(a, bk, ps), Bool.and(Code.in(h, bk, ps), Code.in(m, bk, ps)))
     case Fl.Code.num{_, a, h, m}:
       Bool.and(Atom.in(a, bk, ps), Bool.and(Code.in(h, bk, ps), Code.in(m, bk, ps)))
-    case Fl.Code.test{_, a, b, h, m}:
-      Bool.and(Atom.in(a, bk, ps), Bool.and(Atom.in(b, bk, ps), Bool.and(Code.in(h, bk, ps), Code.in(m, bk, ps))))
+    case Fl.Code.test{_, _, _, h, m}:
+      Bool.and(Code.in(h, bk, ps), Code.in(m, bk, ps))
     case Fl.Code.ret{a}:
       Atom.in(a, bk, ps)
     case Fl.Code.eval{a}:
@@ -205,12 +205,10 @@ def op.in(o: Fl.Op, +r: List<&2, Nt.Home>, +bk: Nm.Trie<Bk.Def>, +ps: List<&2, F
       held.in(f, as, r, bk, ps)
     case Fl.Op.exp{f, as}:
       held.in(f, as, r, bk, ps)
-    case Fl.Op.prim{_, a, b}:
-      both.in(a, b, r, bk, ps)
-    case Fl.Op.pick{_, +a, +b, +x, +y}:
-      two(Atom.in(a, bk, ps), Bool.and(Atom.in(b, bk, ps), Bool.and(Atom.in(x, bk, ps), Atom.in(y, bk, ps))), Bp.Atom.homes(a, Bp.Atom.homes(b, Bp.Atom.homes(x, Bp.Atom.homes(y, r)))), Bp.Atom.homes(b, Bp.Atom.homes(x, Bp.Atom.homes(y, r))), r, bk, ps,
-        atom.in(a, Bp.Atom.homes(b, Bp.Atom.homes(x, Bp.Atom.homes(y, r))), bk, ps),
-        two(Atom.in(b, bk, ps), Bool.and(Atom.in(x, bk, ps), Atom.in(y, bk, ps)), Bp.Atom.homes(b, Bp.Atom.homes(x, Bp.Atom.homes(y, r))), Bp.Atom.homes(x, Bp.Atom.homes(y, r)), r, bk, ps, atom.in(b, Bp.Atom.homes(x, Bp.Atom.homes(y, r)), bk, ps), both.in(x, y, r, bk, ps)))
+    case Fl.Op.prim{_, _, _}:
+      {==}
+    case Fl.Op.pick{_, _, _, x, y}:
+      both.in(x, y, r, bk, ps)
 
 # Codes
 # -----
@@ -250,11 +248,8 @@ def code.in(c: Fl.Code, +r: List<&2, Nt.Home>, +bk: Nm.Trie<Bk.Def>, +ps: List<&
         atom.in(a, Bp.Code.homes(h, Bp.Code.homes(o, Bp.Code.homes(m, r))), bk, ps),
         two(Code.in(h, bk, ps), Bool.and(Code.in(o, bk, ps), Code.in(m, bk, ps)), Bp.Code.homes(h, Bp.Code.homes(o, Bp.Code.homes(m, r))), Bp.Code.homes(o, Bp.Code.homes(m, r)), r, bk, ps, code.in(h, Bp.Code.homes(o, Bp.Code.homes(m, r)), bk, ps),
           two(Code.in(o, bk, ps), Code.in(m, bk, ps), Bp.Code.homes(o, Bp.Code.homes(m, r)), Bp.Code.homes(m, r), r, bk, ps, code.in(o, Bp.Code.homes(m, r), bk, ps), code.in(m, r, bk, ps))))
-    case Fl.Code.test{_, +a, +b, +h, +m}:
-      two(Atom.in(a, bk, ps), Bool.and(Atom.in(b, bk, ps), Bool.and(Code.in(h, bk, ps), Code.in(m, bk, ps))), Bp.Atom.homes(a, Bp.Atom.homes(b, Bp.Code.homes(h, Bp.Code.homes(m, r)))), Bp.Atom.homes(b, Bp.Code.homes(h, Bp.Code.homes(m, r))), r, bk, ps,
-        atom.in(a, Bp.Atom.homes(b, Bp.Code.homes(h, Bp.Code.homes(m, r))), bk, ps),
-        two(Atom.in(b, bk, ps), Bool.and(Code.in(h, bk, ps), Code.in(m, bk, ps)), Bp.Atom.homes(b, Bp.Code.homes(h, Bp.Code.homes(m, r))), Bp.Code.homes(h, Bp.Code.homes(m, r)), r, bk, ps, atom.in(b, Bp.Code.homes(h, Bp.Code.homes(m, r)), bk, ps),
-          two(Code.in(h, bk, ps), Code.in(m, bk, ps), Bp.Code.homes(h, Bp.Code.homes(m, r)), Bp.Code.homes(m, r), r, bk, ps, code.in(h, Bp.Code.homes(m, r), bk, ps), code.in(m, r, bk, ps))))
+    case Fl.Code.test{_, _, _, +h, +m}:
+      two(Code.in(h, bk, ps), Code.in(m, bk, ps), Bp.Code.homes(h, Bp.Code.homes(m, r)), Bp.Code.homes(m, r), r, bk, ps, code.in(h, Bp.Code.homes(m, r), bk, ps), code.in(m, r, bk, ps))
     case Fl.Code.ret{a}:
       atom.in(a, r, bk, ps)
     case Fl.Code.eval{a}:

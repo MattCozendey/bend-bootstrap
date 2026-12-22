@@ -989,6 +989,17 @@ def val2.in(m: Maybe<&2, Fl.Val>, n: Maybe<&2, Fl.Val>, -f: Fl.Val -> Fl.Val -> 
     case None{} _:
       {==}
 
+# the same when nothing of the two values stays
+def val2.any(m: Maybe<&2, Fl.Val>, n: Maybe<&2, Fl.Val>, -f: Fl.Val -> Fl.Val -> Maybe<&2, Fl.Val>, +bk: Nm.Trie<Bk.Def>, +ps: List<&2, Fs.Part>, k: @+x: Fl.Val -> @+y: Fl.Val -> R.True(May.in(f(x, y), bk, ps))) ->
+  R.True(May.in(Maybe.bind(&2, Fl.Val, Fl.Val, m, x => Maybe.bind(&2, Fl.Val, Fl.Val, n, y => f(x, y))), bk, ps)):
+  match m n:
+    case Some{+x} Some{+y}:
+      k(x, y)
+    case Some{_} None{}:
+      {==}
+    case None{} _:
+      {==}
+
 def map.in(m: Maybe<&2, Fl.Val>, -f: Fl.Val -> Fl.Val, +bk: Nm.Trie<Bk.Def>, +ps: List<&2, Fs.Part>, h: R.True(May.in(m, bk, ps)), k: @+x: Fl.Val -> Ok(x, bk, ps) -> Ok(f(x), bk, ps)) -> R.True(May.in(Maybe.map(&2, Fl.Val, Fl.Val, f, m), bk, ps)):
   match m:
     case Some{+x}:
@@ -1021,9 +1032,8 @@ def op.in(o: Fl.Op, +e: Fl.Val, +bk: Nm.Trie<Bk.Def>, +ps: List<&2, Fs.Part>, +h
     case Fl.Op.exp{+f, +as}:
       map.in(Fl.Atom.vals(e, as), vs => Fl.Val.exp{f, vs}, bk, ps, atoms.in(as, e, bk, ps, h, K.and.r(H.Fn.in(f, bk, ps), H.Atoms.in(as, bk, ps), g)), vs => i => K.and.i(H.Fn.in(f, bk, ps), H.Val.in(vs, bk, ps), K.and.l(H.Fn.in(f, bk, ps), H.Atoms.in(as, bk, ps), g), i))
     case Fl.Op.prim{+p, +a, +b}:
-      val2.in(Fl.Atom.val(e, a), Fl.Atom.val(e, b), x => y => Fl.Prim.run(p, x, y), bk, ps, atom.in(e, a, bk, ps, h, K.and.l(H.Atom.in(a, bk, ps), H.Atom.in(b, bk, ps), g)), atom.in(e, b, bk, ps, h, K.and.r(H.Atom.in(a, bk, ps), H.Atom.in(b, bk, ps), g)),
-        x => y => i => j => prim.in(p, x, y, bk, ps))
+      val2.any(Fl.Atom.val(e, a), Fl.Atom.val(e, b), x => y => Fl.Prim.run(p, x, y), bk, ps, x => y => prim.in(p, x, y, bk, ps))
     case Fl.Op.pick{+l, +a, +b, +x, +y}:
       pick.in(Fl.Rel.maybe(l, Fl.Atom.val(e, a), Fl.Atom.val(e, b)), e, x, y, bk, ps,
-        atom.in(e, x, bk, ps, h, K.and.l(H.Atom.in(x, bk, ps), H.Atom.in(y, bk, ps), K.and.r(H.Atom.in(b, bk, ps), Bool.and(H.Atom.in(x, bk, ps), H.Atom.in(y, bk, ps)), K.and.r(H.Atom.in(a, bk, ps), Bool.and(H.Atom.in(b, bk, ps), Bool.and(H.Atom.in(x, bk, ps), H.Atom.in(y, bk, ps))), g)))),
-        atom.in(e, y, bk, ps, h, K.and.r(H.Atom.in(x, bk, ps), H.Atom.in(y, bk, ps), K.and.r(H.Atom.in(b, bk, ps), Bool.and(H.Atom.in(x, bk, ps), H.Atom.in(y, bk, ps)), K.and.r(H.Atom.in(a, bk, ps), Bool.and(H.Atom.in(b, bk, ps), Bool.and(H.Atom.in(x, bk, ps), H.Atom.in(y, bk, ps))), g)))))
+        atom.in(e, x, bk, ps, h, K.and.l(H.Atom.in(x, bk, ps), H.Atom.in(y, bk, ps), g)),
+        atom.in(e, y, bk, ps, h, K.and.r(H.Atom.in(x, bk, ps), H.Atom.in(y, bk, ps), g)))

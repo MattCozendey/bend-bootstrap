@@ -186,6 +186,8 @@ def Code.gives(c: Cd.Code) -> Bool:
       Code.gives(d)
     case Cd.Code.open{_, d}:
       Code.gives(d)
+    case Cd.Code.unpair{_, d}:
+      Code.gives(d)
     case Cd.Code.cut{_, d}:
       Code.gives(d)
     case Cd.Code.push{f, _, _}:
@@ -337,11 +339,21 @@ def Way.tpl(w: Fl.Way, f: Cd.Code, +ls: List<&2, Lv>) -> Dr.Tpl:
     case Fl.Way.run{}:
       Dr.Tpl{Fl.Way.run{}, Dr.Body.go{f, Syms.of(ls), Nil{}, Held.count(ls)}, Dr.Tab.args(Held.count(ls)), True{}}
 
+# a function and a thunk never end with a list
+def Way.gives(w: Fl.Way, g: Bool) -> Bool:
+  match w:
+    case Fl.Way.fun{_}:
+      False{}
+    case Fl.Way.exp{}:
+      False{}
+    case _:
+      g
+
 # the block g of the site s
 def Site.spec(s: Site, g: Nt.Fn) -> D.Spec:
   match s:
-    case Site{w, f, +ls, l, e}:
-      D.Spec{g, Way.tpl(w, f, ls), D.Fit.of{l, Held.sizes(ls)}, e}
+    case Site{+w, f, +ls, l, e}:
+      D.Spec{g, Way.tpl(w, f, ls), D.Fit.of{l, Held.sizes(ls)}, Way.gives(w, e)}
 
 # those of the sites ss, whose blocks have the numbers from u on in the home h
 def Sites.specs(ss: List<&2, Site>, +h: Nt.Home, +u: Nat) -> List<&2, D.Spec>:

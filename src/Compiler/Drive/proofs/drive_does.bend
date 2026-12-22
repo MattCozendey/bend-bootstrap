@@ -6,15 +6,11 @@
 # world of the run, so it has those of each world before.
 
 import Base
-import ../../Code/impl.bend as Cd
 import ../../Native/impl.bend as Nt
 import ../../Flow/impl.bend as Fl
 import ../../Flow/spec.bend as Fs
-import ../../Naive/proofs/kit.bend as K
 import ../impl.bend as Dr
-import ./den.bend as D
 import ./rel.bend as R
-import ./tab_spec.bend as T
 import ./run.bend as N
 import ./run_spec.bend as W
 import ./run_kit.bend as Kt
