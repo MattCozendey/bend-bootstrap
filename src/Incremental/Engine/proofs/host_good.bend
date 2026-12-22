@@ -27,6 +27,9 @@ import ./laws.bend as Lw
 import ./host_fns.bend as Fn
 import ./host_nums.bend as M
 import ./host_turn.bend as T
+# the proofs of the laws that are used here
+import ./all_laws.bend as Al
+import ./all_homes.bend as Ah
 
 # A right program
 # ---------------
