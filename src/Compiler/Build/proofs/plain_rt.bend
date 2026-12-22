@@ -108,3 +108,27 @@ def layout.small(+y: Rt.Layout) -> {N.fits(16n, Sm.Funs.most(Oj.Funs.put(Rt.Runt
 def runtime.small() -> {N.fits(16n, Sm.Funs.most(Oj.Funs.put(Rt.Runtime.funs()))) == True{} : Bool}:
   %Equal.sym(List<&2, Nt.Fun>, Rt.Runtime.funs(), Rt.Runtime.funs.of(Rt.Layout.main()), Se.runtime.eq()) : {N.fits(16n, Sm.Funs.most(Oj.Funs.put(_))) == True{} : Bool}
   layout.small(Rt.Layout.main())
+
+# One by one
+# ----------
+
+def small.count(+o: Ob.Obj, h: Small(o)) -> Le(Lk.Obj.count(o), 255n):
+  (a, _) = h
+  a
+
+def small.labs(+o: Ob.Obj, h: Small(o)) -> Le(Sc.Trie.count(Ob.Place, Lk.Obj.labels(o)), 127n):
+  (_, r) = h
+  (a, _) = r
+  a
+
+def small.low(+o: Ob.Obj, h: Small(o)) -> {So.Bodies.low(Oj.Obj.bs(o), 32768) == True{} : Bool}:
+  (_, r) = h
+  (_, r2) = r
+  (a, _) = r2
+  a
+
+def small.room(+o: Ob.Obj, h: Small(o)) -> {N.fits(17n, So.Bodies.room(Oj.Obj.bs(o))) == True{} : Bool}:
+  (_, r) = h
+  (_, r2) = r
+  (_, a) = r2
+  a

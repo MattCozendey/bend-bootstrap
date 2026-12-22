@@ -17,151 +17,49 @@ import ./tag.bend as Tg
 import ./rel.bend as Re
 import ./look.bend as Lk
 import ./range.bend as Ra
+import ./words.bend as Wo
 
 # Words
 # -----
 
-def word.least(m: Nat, h: {Nat.is_le(m, 32n) == True{} : Bool}) -> {U32.is_le(18, Em.Kind.word(m)) == True{} : Bool}:
-  match m:
-    case 0n:
-      {==}
-    case 1n:
-      {==}
-    case 2n:
-      {==}
-    case 3n:
-      {==}
-    case 4n:
-      {==}
-    case 5n:
-      {==}
-    case 6n:
-      {==}
-    case 7n:
-      {==}
-    case 8n:
-      {==}
-    case 9n:
-      {==}
-    case 10n:
-      {==}
-    case 11n:
-      {==}
-    case 12n:
-      {==}
-    case 13n:
-      {==}
-    case 14n:
-      {==}
-    case 15n:
-      {==}
-    case 16n:
-      {==}
-    case 17n:
-      {==}
-    case 18n:
-      {==}
-    case 19n:
-      {==}
-    case 20n:
-      {==}
-    case 21n:
-      {==}
-    case 22n:
-      {==}
-    case 23n:
-      {==}
-    case 24n:
-      {==}
-    case 25n:
-      {==}
-    case 26n:
-      {==}
-    case 27n:
-      {==}
-    case 28n:
-      {==}
-    case 29n:
-      {==}
-    case 30n:
-      {==}
-    case 31n:
-      {==}
-    case 32n:
-      {==}
-    case 33n++q:
-      K.ff({U32.is_le(18, Em.Kind.word(33n+q)) == True{} : Bool}, h)
+# a and b are the same
+def Same(a: Bool, b: Bool) -> Bool:
+  match a:
+    case False{}:
+      Bool.not(b)
+    case True{}:
+      b
 
-def word.most(m: Nat, h: {Nat.is_le(m, 32n) == True{} : Bool}) -> {U32.is_lt(Em.Kind.word(m), 64) == True{} : Bool}:
-  match m:
-    case 0n:
+def same(a: Bool, b: Bool, h: {Same(a, b) == True{} : Bool}) -> {a == b : Bool}:
+  match a b:
+    case False{} False{}:
       {==}
-    case 1n:
+    case True{} True{}:
       {==}
-    case 2n:
-      {==}
-    case 3n:
-      {==}
-    case 4n:
-      {==}
-    case 5n:
-      {==}
-    case 6n:
-      {==}
-    case 7n:
-      {==}
-    case 8n:
-      {==}
-    case 9n:
-      {==}
-    case 10n:
-      {==}
-    case 11n:
-      {==}
-    case 12n:
-      {==}
-    case 13n:
-      {==}
-    case 14n:
-      {==}
-    case 15n:
-      {==}
-    case 16n:
-      {==}
-    case 17n:
-      {==}
-    case 18n:
-      {==}
-    case 19n:
-      {==}
-    case 20n:
-      {==}
-    case 21n:
-      {==}
-    case 22n:
-      {==}
-    case 23n:
-      {==}
-    case 24n:
-      {==}
-    case 25n:
-      {==}
-    case 26n:
-      {==}
-    case 27n:
-      {==}
-    case 28n:
-      {==}
-    case 29n:
-      {==}
-    case 30n:
-      {==}
-    case 31n:
-      {==}
-    case 32n:
-      {==}
-    case 33n++q:
-      K.ff({U32.is_lt(Em.Kind.word(33n+q), 64) == True{} : Bool}, h)
+    case False{} True{}:
+      K.ff({False{} == True{} : Bool}, h)
+    case True{} False{}:
+      K.ff({True{} == False{} : Bool}, h)
+
+# Each table is a def without parameters, where the Lean kernel shares what it computes.
+
+def Least(n: Nat) -> Bool:
+  U32.is_le(18, Em.Kind.word(n))
+
+def word.least.all() -> {Wo.Each(~Least, 32n, 0n) == True{} : Bool}:
+  {==}
+
+def word.least(+m: Nat, h: {Nat.is_le(m, 32n) == True{} : Bool}) -> {U32.is_le(18, Em.Kind.word(m)) == True{} : Bool}:
+  Wo.each(~Least, 32n, m, word.least.all(), h)
+
+def Most(n: Nat) -> Bool:
+  U32.is_lt(Em.Kind.word(n), 64)
+
+def word.most.all() -> {Wo.Each(~Most, 32n, 0n) == True{} : Bool}:
+  {==}
+
+def word.most(+m: Nat, h: {Nat.is_le(m, 32n) == True{} : Bool}) -> {U32.is_lt(Em.Kind.word(m), 64) == True{} : Bool}:
+  Wo.each(~Most, 32n, m, word.most.all(), h)
 
 # the kinds below 18 are of no Word
 def word.ne(+m: Nat, +j: U32, h: {Nat.is_le(m, 32n) == True{} : Bool}, hj: {U32.is_lt(j, 18) == True{} : Bool}) -> {U32.is_eq(Em.Kind.word(m), j) == False{} : Bool}:
@@ -178,289 +76,47 @@ def size(-n: Nu.Nums, +m: Nat, -x: Word(m), o: Re.Ok(n, Nt.Wd.word{m, x})) -> {N
   (e, _) = o
   Lk.word.fits(m, x, Nt.Wd.word{m, x}, e)
 
-def word.no_pair(m: Nat, h: {Nat.is_le(m, 32n) == True{} : Bool}) -> {Ra.Range(Em.Kind.word(m), 6, 3) == False{} : Bool}:
-  match m:
-    case 0n:
-      {==}
-    case 1n:
-      {==}
-    case 2n:
-      {==}
-    case 3n:
-      {==}
-    case 4n:
-      {==}
-    case 5n:
-      {==}
-    case 6n:
-      {==}
-    case 7n:
-      {==}
-    case 8n:
-      {==}
-    case 9n:
-      {==}
-    case 10n:
-      {==}
-    case 11n:
-      {==}
-    case 12n:
-      {==}
-    case 13n:
-      {==}
-    case 14n:
-      {==}
-    case 15n:
-      {==}
-    case 16n:
-      {==}
-    case 17n:
-      {==}
-    case 18n:
-      {==}
-    case 19n:
-      {==}
-    case 20n:
-      {==}
-    case 21n:
-      {==}
-    case 22n:
-      {==}
-    case 23n:
-      {==}
-    case 24n:
-      {==}
-    case 25n:
-      {==}
-    case 26n:
-      {==}
-    case 27n:
-      {==}
-    case 28n:
-      {==}
-    case 29n:
-      {==}
-    case 30n:
-      {==}
-    case 31n:
-      {==}
-    case 32n:
-      {==}
-    case 33n++q:
-      K.ff({Ra.Range(Em.Kind.word(33n+q), 6, 3) == False{} : Bool}, h)
+def No.pair(n: Nat) -> Bool:
+  Bool.not(Ra.Range(Em.Kind.word(n), 6, 3))
 
-def word.no_live(m: Nat, h: {Nat.is_le(m, 32n) == True{} : Bool}) -> {Ra.Range(Em.Kind.word(m), 7, 2) == False{} : Bool}:
-  match m:
-    case 0n:
-      {==}
-    case 1n:
-      {==}
-    case 2n:
-      {==}
-    case 3n:
-      {==}
-    case 4n:
-      {==}
-    case 5n:
-      {==}
-    case 6n:
-      {==}
-    case 7n:
-      {==}
-    case 8n:
-      {==}
-    case 9n:
-      {==}
-    case 10n:
-      {==}
-    case 11n:
-      {==}
-    case 12n:
-      {==}
-    case 13n:
-      {==}
-    case 14n:
-      {==}
-    case 15n:
-      {==}
-    case 16n:
-      {==}
-    case 17n:
-      {==}
-    case 18n:
-      {==}
-    case 19n:
-      {==}
-    case 20n:
-      {==}
-    case 21n:
-      {==}
-    case 22n:
-      {==}
-    case 23n:
-      {==}
-    case 24n:
-      {==}
-    case 25n:
-      {==}
-    case 26n:
-      {==}
-    case 27n:
-      {==}
-    case 28n:
-      {==}
-    case 29n:
-      {==}
-    case 30n:
-      {==}
-    case 31n:
-      {==}
-    case 32n:
-      {==}
-    case 33n++q:
-      K.ff({Ra.Range(Em.Kind.word(33n+q), 7, 2) == False{} : Bool}, h)
+def word.no_pair.all() -> {Wo.Each(~No.pair, 32n, 0n) == True{} : Bool}:
+  {==}
 
-def word.con(m: Nat, h: {Nat.is_le(m, 32n) == True{} : Bool}) -> {Ra.Range(Em.Kind.word(m), 19, 32) == Nat.is_lt(0n, m) : Bool}:
-  match m:
-    case 0n:
-      {==}
-    case 1n:
-      {==}
-    case 2n:
-      {==}
-    case 3n:
-      {==}
-    case 4n:
-      {==}
-    case 5n:
-      {==}
-    case 6n:
-      {==}
-    case 7n:
-      {==}
-    case 8n:
-      {==}
-    case 9n:
-      {==}
-    case 10n:
-      {==}
-    case 11n:
-      {==}
-    case 12n:
-      {==}
-    case 13n:
-      {==}
-    case 14n:
-      {==}
-    case 15n:
-      {==}
-    case 16n:
-      {==}
-    case 17n:
-      {==}
-    case 18n:
-      {==}
-    case 19n:
-      {==}
-    case 20n:
-      {==}
-    case 21n:
-      {==}
-    case 22n:
-      {==}
-    case 23n:
-      {==}
-    case 24n:
-      {==}
-    case 25n:
-      {==}
-    case 26n:
-      {==}
-    case 27n:
-      {==}
-    case 28n:
-      {==}
-    case 29n:
-      {==}
-    case 30n:
-      {==}
-    case 31n:
-      {==}
-    case 32n:
-      {==}
-    case 33n++q:
-      K.ff({Ra.Range(Em.Kind.word(33n+q), 19, 32) == Nat.is_lt(0n, 33n+q) : Bool}, h)
+def word.no_pair(+m: Nat, h: {Nat.is_le(m, 32n) == True{} : Bool}) -> {Ra.Range(Em.Kind.word(m), 6, 3) == False{} : Bool}:
+  K.not.t(Ra.Range(Em.Kind.word(m), 6, 3), Wo.each(~No.pair, 32n, m, word.no_pair.all(), h))
 
-def word.room(m: Nat, h: {Nat.is_le(m, 32n) == True{} : Bool}) -> {Ra.Range(Em.Kind.word(m), 18, 32) == Nat.is_lt(m, 32n) : Bool}:
-  match m:
-    case 0n:
-      {==}
-    case 1n:
-      {==}
-    case 2n:
-      {==}
-    case 3n:
-      {==}
-    case 4n:
-      {==}
-    case 5n:
-      {==}
-    case 6n:
-      {==}
-    case 7n:
-      {==}
-    case 8n:
-      {==}
-    case 9n:
-      {==}
-    case 10n:
-      {==}
-    case 11n:
-      {==}
-    case 12n:
-      {==}
-    case 13n:
-      {==}
-    case 14n:
-      {==}
-    case 15n:
-      {==}
-    case 16n:
-      {==}
-    case 17n:
-      {==}
-    case 18n:
-      {==}
-    case 19n:
-      {==}
-    case 20n:
-      {==}
-    case 21n:
-      {==}
-    case 22n:
-      {==}
-    case 23n:
-      {==}
-    case 24n:
-      {==}
-    case 25n:
-      {==}
-    case 26n:
-      {==}
-    case 27n:
-      {==}
-    case 28n:
-      {==}
-    case 29n:
-      {==}
-    case 30n:
-      {==}
-    case 31n:
-      {==}
-    case 32n:
-      {==}
-    case 33n++q:
-      K.ff({Ra.Range(Em.Kind.word(33n+q), 18, 32) == Nat.is_lt(33n+q, 32n) : Bool}, h)
+def No.live(n: Nat) -> Bool:
+  Bool.not(Ra.Range(Em.Kind.word(n), 7, 2))
+
+def word.no_live.all() -> {Wo.Each(~No.live, 32n, 0n) == True{} : Bool}:
+  {==}
+
+def word.no_live(+m: Nat, h: {Nat.is_le(m, 32n) == True{} : Bool}) -> {Ra.Range(Em.Kind.word(m), 7, 2) == False{} : Bool}:
+  K.not.t(Ra.Range(Em.Kind.word(m), 7, 2), Wo.each(~No.live, 32n, m, word.no_live.all(), h))
+
+def Con.at(+n: Nat) -> Bool:
+  Same(Ra.Range(Em.Kind.word(n), 19, 32), Nat.is_lt(0n, n))
+
+def Con.is(n: Nat) -> Bool:
+  Con.at(n)
+
+def word.con.all() -> {Wo.Each(~Con.is, 32n, 0n) == True{} : Bool}:
+  {==}
+
+def word.con(+m: Nat, h: {Nat.is_le(m, 32n) == True{} : Bool}) -> {Ra.Range(Em.Kind.word(m), 19, 32) == Nat.is_lt(0n, m) : Bool}:
+  same(Ra.Range(Em.Kind.word(m), 19, 32), Nat.is_lt(0n, m), Wo.each(~Con.is, 32n, m, word.con.all(), h))
+
+def Room.at(+n: Nat) -> Bool:
+  Same(Ra.Range(Em.Kind.word(n), 18, 32), Nat.is_lt(n, 32n))
+
+def Room.is(n: Nat) -> Bool:
+  Room.at(n)
+
+def word.room.all() -> {Wo.Each(~Room.is, 32n, 0n) == True{} : Bool}:
+  {==}
+
+def word.room(+m: Nat, h: {Nat.is_le(m, 32n) == True{} : Bool}) -> {Ra.Range(Em.Kind.word(m), 18, 32) == Nat.is_lt(m, 32n) : Bool}:
+  same(Ra.Range(Em.Kind.word(m), 18, 32), Nat.is_lt(m, 32n), Wo.each(~Room.is, 32n, m, word.room.all(), h))
 
 # the first word of a cell is not the mark of a moved one
 def bit1(x: U32) -> Bool:

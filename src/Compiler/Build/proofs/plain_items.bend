@@ -258,3 +258,44 @@ def fit(+ds: List<&2, Bk.Def>, +qs: Wa.Qs(), +o: E.Once(qs), +a: All(ds, qs)) ->
       (Li.lin([Lb.Labs(ps), Wa.Items(~De.Labs, ds, qs, t), Wa.Defs(~De.Labs, ds, ds), n], [Li.Hy{4n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.k{0n}}}, Li.Hy{4n, Li.Ex.v{1n}, Li.Ex.v{2n}}, Li.Hy{1n, Li.Ex.mul{4n, Li.Ex.v{2n}}, Li.Ex.v{3n}}], Li.Ex.mul{4n, Li.Ex.v{0n}}, Li.Ex.v{3n}, {==}, (labs(qs, ds, Nil{}, a), (Wa.book(~De.Labs, ds, ds, qs, o), (De.labs.all(ds, ds), {==})))),
         (Li.lin([Na.Names(ps), Wa.Items(~De.Long, ds, qs, t), Wa.Defs(~De.Long, ds, ds), n], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.k{0n}}}, Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.v{2n}}, Li.Hy{1n, Li.Ex.v{2n}, Li.Ex.mul{2n, Li.Ex.v{3n}}}], Li.Ex.v{0n}, Li.Ex.mul{2n, Li.Ex.v{3n}}, {==}, (long(qs, ds, Nil{}, a), (Wa.book(~De.Long, ds, ds, qs, o), (De.long.all(ds, ds), {==})))),
           (lows(qs, ds, Nil{}, a, Unit{}), defs(qs, Nil{}, Unit{}))))))
+
+# One by one
+# ----------
+
+def fit.load(+ds: List<&2, Bk.Def>, +ps: List<&2, Nb.Part>, h: Fit(ds, ps)) -> Le(Sz.Load(ps), Nat.mul(64n, Pg.Form.size.defs(ds))):
+  (a, _) = h
+  a
+
+def fit.count(+ds: List<&2, Bk.Def>, +ps: List<&2, Nb.Part>, h: Fit(ds, ps)) -> Le(Nat.mul(2n, Sz.Count(ps)), Pg.Form.size.defs(ds)):
+  (_, r0) = h
+  (a, _) = r0
+  a
+
+def fit.labs(+ds: List<&2, Bk.Def>, +ps: List<&2, Nb.Part>, h: Fit(ds, ps)) -> Le(Nat.mul(4n, Lb.Labs(ps)), Pg.Form.size.defs(ds)):
+  (_, r0) = h
+  (_, r1) = r0
+  (a, _) = r1
+  a
+
+def fit.names(+ds: List<&2, Bk.Def>, +ps: List<&2, Nb.Part>, h: Fit(ds, ps)) -> Le(Na.Names(ps), Nat.mul(2n, Pg.Form.size.defs(ds))):
+  (_, r0) = h
+  (_, r1) = r0
+  (_, r2) = r1
+  (a, _) = r2
+  a
+
+def fit.lows(+ds: List<&2, Bk.Def>, +ps: List<&2, Nb.Part>, h: Fit(ds, ps)) -> Lows(ps):
+  (_, r0) = h
+  (_, r1) = r0
+  (_, r2) = r1
+  (_, r3) = r2
+  (a, _) = r3
+  a
+
+def fit.defs(+ds: List<&2, Bk.Def>, +ps: List<&2, Nb.Part>, h: Fit(ds, ps)) -> Na.Defs(ps):
+  (_, r0) = h
+  (_, r1) = r0
+  (_, r2) = r1
+  (_, r3) = r2
+  (_, a) = r3
+  a
