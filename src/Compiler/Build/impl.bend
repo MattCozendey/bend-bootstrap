@@ -50,7 +50,7 @@ def Trie.map(~A: Data, ~B: Data, ~f: A -> B, t: Nm.Trie<A>) -> Nm.Trie<B>:
 # what the optimizer knows of all defs: what they are to their callers, and the
 # small ones
 type Known is Data:
-  Known{sg: Nm.Trie<Nv.Sig>, dd: Nm.Trie<Bool>, fs: Nm.Trie<Fc.Face>, bs: Nm.Trie<Dr.Body>}
+  Known{sg: Nm.Trie<Nv.Sig>, fs: Nm.Trie<Fc.Face>, bs: Nm.Trie<Dr.Body>}
 
 # the small defs of t
 def Defs.bodies(t: Nm.Trie<Bk.Def>, +sg: Nm.Trie<Nv.Sig>) -> Nm.Trie<Dr.Body>:
@@ -70,8 +70,8 @@ def Opt.funs(o: Dr.Opt) -> List<&2, Nt.Fun>:
 # the object of a def. n: how many defs the optimizer may put in place of calls
 def Def.obj(n: Nat, kn: Known, +d: Bk.Def) -> Lk.Obj:
   match kn d:
-    case Known{+sg, dd, fs, bs} Bk.Def{+k, t, +v, o}:
-      Lk.Obj.of(Opt.funs(Dr.Def.opt(n, Dr.Ctx{k, fs, bs}, dd, Fc.Face.args(Fc.Face.of(v)), Nv.Def.code(sg, Bk.Def{k, t, v, o}))))
+    case Known{+sg, fs, bs} Bk.Def{+k, t, +v, o}:
+      Lk.Obj.of(Opt.funs(Dr.Def.opt(n, Dr.Ctx{k, fs, bs}, Fc.Face.args(Fc.Face.of(v)), Nv.Def.code(sg, Bk.Def{k, t, v, o}))))
 
 def Defs.objs(t: Nm.Trie<Bk.Def>, +n: Nat, +kn: Known) -> Nm.Trie<Lk.Obj>:
   match t:
@@ -84,14 +84,14 @@ def Defs.objs(t: Nm.Trie<Bk.Def>, +n: Nat, +kn: Known) -> Nm.Trie<Lk.Obj>:
 
 def Start.funs(kn: Known) -> List<&2, Nt.Fun>:
   match kn:
-    case Known{sg, dd, _, _}:
-      Sl.Blocks.funs(Fa.Start.flat(dd, Rt.Rt.start(), Nv.Book.start(sg, Pg.Program.name.main())))
+    case Known{sg, _, _}:
+      Sl.Blocks.funs(Fa.Start.flat(Rt.Rt.start(), Nv.Book.start(sg, Pg.Program.name.main())))
 
 def Book.module(+n: Nat, +t: Nm.Trie<Bk.Def>, +kn: Known) -> List<&2, Word(8n)>:
   Lk.Module.link(Defs.objs(t, n, kn), Start.funs(kn))
 
 def Known.of(+t: Nm.Trie<Bk.Def>, +sg: Nm.Trie<Nv.Sig>, +fs: Nm.Trie<Fc.Face>) -> Known:
-  Known{sg, Trie.map(~Fc.Face, ~Bool, ~Fc.Face.is_dead, fs), fs, Defs.bodies(t, sg)}
+  Known{sg, fs, Defs.bodies(t, sg)}
 
 def Defs.known(+t: Nm.Trie<Bk.Def>, +fs: Nm.Trie<Fc.Face>) -> Known:
   Known.of(t, Trie.map(~Fc.Face, ~Nv.Sig, ~Face.sig, fs), fs)

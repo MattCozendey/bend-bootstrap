@@ -110,11 +110,3 @@ def Face.args(f: Face) -> List<&2, Bool>:
       ds
     case Face.run{}:
       Nil{}
-
-# a function of a dead argument
-def Face.is_dead(f: Face) -> Bool:
-  match f:
-    case Face.fun{Con{d, _}}:
-      d
-    case _:
-      False{}

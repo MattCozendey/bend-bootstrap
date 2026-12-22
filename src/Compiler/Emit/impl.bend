@@ -84,22 +84,17 @@ def Kind.pair(q: Bk.Quan) -> U32:
 def Kind.con() -> U32:
   9
 
-# a function of a dead argument (d) or of a live one
-def Kind.fun(d: Bool) -> U32:
-  match d:
-    case False{}:
-      10
-    case True{}:
-      11
+def Kind.fun() -> U32:
+  10
 
 def Kind.exp() -> U32:
-  12
+  11
 
 def Kind.frame() -> U32:
-  13
+  12
 
 def Kind.fwd() -> U32:
-  14
+  13
 
 # the first word of a cell of n words: 15 + 128n
 def Kind.hdr(n: Nat) -> U32:
@@ -149,8 +144,8 @@ def Ptr.put(t: Nt.Cell, d: Bool, a: U32, ps: List<&2, Piece>) -> List<&2, Piece>
       I64(Hi(Kind.pair(q), Wd.ptr.flags(d, 2n)), a, ps)
     case Nt.Cell.con{}:
       I64(Hi(Kind.con(), Wd.ptr.flags(d, 2n)), a, ps)
-    case Nt.Cell.fun{b}:
-      I64(Hi(Kind.fun(b), Wd.ptr.flags(d, 0n)), a, ps)
+    case Nt.Cell.fun{}:
+      I64(Hi(Kind.fun(), Wd.ptr.flags(d, 0n)), a, ps)
     case Nt.Cell.exp{}:
       I64(Hi(Kind.exp(), Wd.ptr.flags(d, 0n)), a, ps)
     case Nt.Cell.frame{}:
@@ -183,8 +178,8 @@ def Wd.put(w: Nt.Wd, ps: List<&2, Piece>) -> List<&2, Piece>:
       I64(Hi(Kind.word(n), Flag.data()), U32{Sd.Word.resize(n, 32n, w0)}, ps)
     case Nt.Wd.u32{w0}:
       I64(Hi(Kind.u32(), Flag.data()), U32{w0}, ps)
-    case Nt.Wd.fun{d, f}:
-      B(66, Con{Piece.ref{Hi(Kind.fun(d), 0), f}, ps})
+    case Nt.Wd.fun{f}:
+      B(66, Con{Piece.ref{Hi(Kind.fun(), 0), f}, ps})
     case Nt.Wd.exp{f}:
       B(66, Con{Piece.ref{Hi(Kind.exp(), 0), f}, ps})
     case Nt.Wd.none{}:
@@ -454,8 +449,8 @@ def Test.fin(o: Nt.Test, t: U32, ps: List<&2, Piece>) -> List<&2, Piece>:
       Is.kind(Kind.pair(q), ps)
     case Nt.Test.live{}:
       Is.kinds(Kind.pair(Bk.Quan.Q1{}), 2, ps)
-    case Nt.Test.fun{d}:
-      Is.kind(Kind.fun(d), ps)
+    case Nt.Test.fun{}:
+      Is.kind(Kind.fun(), ps)
     case Nt.Test.exp{}:
       Is.kind(Kind.exp(), ps)
     case Nt.Test.is_lab{}:

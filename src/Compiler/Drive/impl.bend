@@ -223,16 +223,7 @@ def Syms.snoc(e: List<&2, Sym>, s: Sym) -> List<&2, Sym>:
 def Syms.append(e: List<&2, Sym>, ss: List<&2, Sym>) -> List<&2, Sym>:
   List.append(&2, Sym, e, ss)
 
-def Ctx.is_dead(cx: Ctx, k: List<&2, Word(8n)>) -> Bool:
-  match cx:
-    case Ctx{_, fs, _}:
-      Fc.Face.is_dead(Maybe.default(&2, Fc.Face, Nm.Trie.get(Fc.Face, k, fs), Fc.Face.run{}))
-
-# the function that the def k is
-def Ctx.glo(cx: Ctx, +k: List<&2, Word(8n)>) -> Sym:
-  Sym.imm{Fl.Val.fun{Ctx.is_dead(cx, k), Nt.Fn.def{k, 0n}, Fl.Val.nil{}}}
-
-def Atom.sym(+cx: Ctx, e: List<&2, Sym>, a: Cd.Atom) -> Sym:
+def Atom.sym(e: List<&2, Sym>, a: Cd.Atom) -> Sym:
   match a:
     case Cd.Atom.loc{i}:
       Syms.at(e, i)
@@ -245,16 +236,16 @@ def Atom.sym(+cx: Ctx, e: List<&2, Sym>, a: Cd.Atom) -> Sym:
     case Cd.Atom.nil{}:
       Sym.nil()
     case Cd.Atom.glo{k}:
-      Ctx.glo(cx, k)
+      Sym.imm{Fa.Val.glo(k)}
     case Cd.Atom.bad{}:
       Sym.imm{Fl.Val.exp{Fl.Rt.stuck(), Fl.Val.nil{}}}
 
-def Atom.syms(+cx: Ctx, +e: List<&2, Sym>, as: List<&2, Cd.Atom>) -> List<&2, Sym>:
+def Atom.syms(+e: List<&2, Sym>, as: List<&2, Cd.Atom>) -> List<&2, Sym>:
   match as:
     case Nil{}:
       Nil{}
     case Con{a, rest}:
-      Con{Atom.sym(cx, e, a), Atom.syms(cx, e, rest)}
+      Con{Atom.sym(e, a), Atom.syms(e, rest)}
 
 def Ent.none() -> Ent:
   Ent{None{}, Node.any{}, False{}, None{}}
@@ -586,8 +577,8 @@ def Val.is_eq(a: Fl.Val, b: Fl.Val) -> Bool:
       U32.is_eq(x, y)
     case Fl.Val.word{+m, v} Fl.Val.word{+n, w}:
       Bool.all(Nat.is_eq(m, n), u => Nat.is_eq(Word.to_nat(m, v), Word.to_nat(n, w)))
-    case Fl.Val.fun{d, f, Fl.Val.nil{}} Fl.Val.fun{e, g, Fl.Val.nil{}}:
-      Bool.all(Nt.Bool.is_eq(d, e), u => Nt.Fn.is_eq(f, g))
+    case Fl.Val.fun{f, Fl.Val.nil{}} Fl.Val.fun{g, Fl.Val.nil{}}:
+      Nt.Fn.is_eq(f, g)
     case Fl.Val.exp{f, Fl.Val.nil{}} Fl.Val.exp{g, Fl.Val.nil{}}:
       Nt.Fn.is_eq(f, g)
     case _ _:
@@ -1792,7 +1783,7 @@ def St.build(e: Ent, cx: Ctx, +s: St, +i: Nat, w: World) -> Acted:
       Acted.step(St.names(s, Row.split(as, St.tab(s), i, a)), w)
     case Ent{None{}, Node.fun{+d, +f, +vs}, _, _}:
       Made.act(Fun.tpl(St.tab(s), d, f, vs), cx, s, w,
-        +g => as => w2 => Hold.of(as, s, i, Node.fun{d, f, vs}, Fl.Val.fun{d, g, Fl.Val.nil{}}, bs => Fl.Op.fun{d, g, bs}, w2))
+        +g => as => w2 => Hold.of(as, s, i, Node.fun{d, f, vs}, Fl.Val.fun{g, Fl.Val.nil{}}, bs => Fl.Op.fun{g, bs}, w2))
     case Ent{None{}, Node.exp{+f, +vs}, _, _}:
       Made.act(Exp.tpl(St.tab(s), f, vs), cx, s, w,
         +g => as => w2 => Hold.of(as, s, i, Node.exp{f, vs}, Fl.Val.exp{g, Fl.Val.nil{}}, bs => Fl.Op.exp{g, bs}, w2))
@@ -1883,7 +1874,7 @@ def St.give(copy: Bool, cx: Ctx, +s: St, +x: Sym, w: World) -> Acted:
 def Pap.act(ok: Bool, i: Nat, d: Bool, as: List<&2, Fl.Atom>, cx: Ctx, +s: St, x: Sym, w: World) -> Acted:
   match ok:
     case True{}:
-      Acted.end(Fl.Code.op{Fl.Op.fun{d, Ctx.fn(cx, i), as}, Fl.Code.ret{Fl.Atom.loc{Tab.vals(St.tab(s))}}}, w)
+      Acted.end(Fl.Code.op{Fl.Op.fun{Ctx.fn(cx, i), as}, Fl.Code.ret{Fl.Atom.loc{Tab.vals(St.tab(s))}}}, w)
     case False{}:
       St.tail(cx, s, s, w, [x], Ret.code)
 
@@ -2152,8 +2143,8 @@ def Call.if(ok: Bool, w: World, next: World -> Acted) -> Acted:
 # call f, which is l, with x, in the state r; s is the state to look at again
 def St.call.of(l: Look, cx: Ctx, s: St, +r: St, +d: Bool, +f: Sym, +x: Sym, w: World) -> Acted:
   match l:
-    case Look.imm{Fl.Val.fun{e, _, _}}:
-      Call.if(Nt.Bool.is_eq(d, e), w, w2 => St.tail(cx, s, r, w2, [f, x], as => App.code(d, as)))
+    case Look.imm{Fl.Val.fun{_, _}}:
+      St.tail(cx, s, r, w, [f, x], as => App.code(d, as))
     case Look.nam{_, Ent{_, Node.fun{e, c, vs}, _, _}}:
       Call.if(Nt.Bool.is_eq(d, e), w, w2 => Acted.step(St.enter(r, c, Syms.snoc(vs, x)), w2))
     case Look.nam{_, Ent{_, Node.any{}, False{}, _}}:
@@ -2221,7 +2212,7 @@ def Ctx.body(cx: Ctx, k: List<&2, Word(8n)>) -> Maybe<&2, Body>:
 # t: the live arguments are unevaluated
 def Call.known(cx: Ctx, t: Bool, f: Sym, p: Sym) -> Maybe<&2, Known>:
   match t f:
-    case False{} Sym.imm{Fl.Val.fun{_, Nt.Fn.def{+k, 0n}, _}}:
+    case False{} Sym.imm{Fl.Val.fun{Nt.Fn.def{+k, 0n}, _}}:
       Known.of(Ctx.args(cx, k), k, p)
     case _ _:
       None{}
@@ -2353,7 +2344,7 @@ def Call.one.of(ds: List<&2, Bool>, d: Bool, k: List<&2, Word(8n)>) -> Maybe<&2,
 # the def that f is, when it takes just one argument, dead or not (d)
 def Call.one(cx: Ctx, d: Bool, f: Sym) -> Maybe<&2, List<&2, Word(8n)>>:
   match f:
-    case Sym.imm{Fl.Val.fun{_, Nt.Fn.def{+k, 0n}, _}}:
+    case Sym.imm{Fl.Val.fun{Nt.Fn.def{+k, 0n}, _}}:
       Call.one.of(Ctx.args(cx, k), d, k)
     case _:
       None{}
@@ -2757,46 +2748,46 @@ def St.cut(sh: Bool, cx: Ctx, s: St, w: World) -> Acted:
 def St.code(c: Cd.Code, +cx: Ctx, +s: St, +e: List<&2, Sym>, w: World) -> Acted:
   match c:
     case Cd.Code.ret{a}:
-      St.ret(cx, s, Atom.sym(cx, e, a), w)
+      St.ret(cx, s, Atom.sym(e, a), w)
     case Cd.Code.eval{a}:
-      St.eval(cx, s, Atom.sym(cx, e, a), w)
+      St.eval(cx, s, Atom.sym(e, a), w)
     case Cd.Code.app{d, f, x}:
-      St.app(cx, s, d, Atom.sym(cx, e, f), Atom.sym(cx, e, x), w)
+      St.app(cx, s, d, Atom.sym(e, f), Atom.sym(e, x), w)
     case Cd.Code.apply{t, f, p}:
-      St.apply(cx, s, t, Atom.sym(cx, e, f), Atom.sym(cx, e, p), w)
+      St.apply(cx, s, t, Atom.sym(e, f), Atom.sym(e, p), w)
     case Cd.Code.jump{k, _, _}:
       St.jump(cx, s, k, w)
     case Cd.Code.push{f, as, c2}:
-      Acted.step(St.go(St.frame(s, Fr{f, Atom.syms(cx, e, as), Mark.one{}}), c2, e, St.tab(s)), w)
+      Acted.step(St.go(St.frame(s, Fr{f, Atom.syms(e, as), Mark.one{}}), c2, e, St.tab(s)), w)
     case Cd.Code.tup{q, a, b, c2}:
-      Acted.step(St.named(s, c2, e, Pair.named(q, St.tab(s), Atom.sym(cx, e, a), Atom.sym(cx, e, b))), w)
+      Acted.step(St.named(s, c2, e, Pair.named(q, St.tab(s), Atom.sym(e, a), Atom.sym(e, b))), w)
     case Cd.Code.con{a, b, c2}:
-      Acted.step(St.go(s, c2, Syms.snoc(e, Sym.con{Atom.sym(cx, e, a), Atom.sym(cx, e, b)}), St.tab(s)), w)
+      Acted.step(St.go(s, c2, Syms.snoc(e, Sym.con{Atom.sym(e, a), Atom.sym(e, b)}), St.tab(s)), w)
     case Cd.Code.clo{d, f, as, c2}:
-      Acted.step(St.named(s, c2, e, Tab.node(St.tab(s), Node.fun{d, f, Atom.syms(cx, e, as)})), w)
+      Acted.step(St.named(s, c2, e, Tab.node(St.tab(s), Node.fun{d, f, Atom.syms(e, as)})), w)
     case Cd.Code.exp{f, as, c2}:
-      Acted.step(St.named(s, c2, e, Tab.node(St.tab(s), Node.exp{f, Atom.syms(cx, e, as)})), w)
+      Acted.step(St.named(s, c2, e, Tab.node(St.tab(s), Node.exp{f, Atom.syms(e, as)})), w)
     case Cd.Code.open{a, c2}:
-      St.open(Atom.sym(cx, e, a), s, c2, e, w)
+      St.open(Atom.sym(e, a), s, c2, e, w)
     case Cd.Code.split{d, a, c2}:
-      St.split(Look.parts(Tab.look(St.tab(s), Atom.sym(cx, e, a)), St.tab(s)), cx, s, d, c2, e, w)
+      St.split(Look.parts(Tab.look(St.tab(s), Atom.sym(e, a)), St.tab(s)), cx, s, d, c2, e, w)
     case Cd.Code.unpair{a, c2}:
-      St.unpair(Look.parts(Tab.look(St.tab(s), Atom.sym(cx, e, a)), St.tab(s)), cx, s, c2, e, w)
+      St.unpair(Look.parts(Tab.look(St.tab(s), Atom.sym(e, a)), St.tab(s)), cx, s, c2, e, w)
     case Cd.Code.data{a, c2}:
-      +x = Atom.sym(cx, e, a)
+      +x = Atom.sym(e, a)
       St.data(Tab.data(Data.limit(), St.tab(s), [x]), cx, s, x, c2, e, w)
     case Cd.Code.mat{a, k, h, m}:
-      St.mat(Tab.look(St.tab(s), Atom.sym(cx, e, a)), cx, s, k, h, m, e, w)
+      St.mat(Tab.look(St.tab(s), Atom.sym(e, a)), cx, s, k, h, m, e, w)
     case Cd.Code.case{a, k, n, h, m}:
-      St.case(cx, s, Atom.sym(cx, e, a), k, n, h, m, e, w)
+      St.case(cx, s, Atom.sym(e, a), k, n, h, m, e, w)
     case Cd.Code.rfl{a, c2}:
-      St.rfl(Tab.look(St.tab(s), Atom.sym(cx, e, a)), cx, s, c2, e, w)
+      St.rfl(Tab.look(St.tab(s), Atom.sym(e, a)), cx, s, c2, e, w)
     case Cd.Code.min{a, b}:
-      +x = Atom.sym(cx, e, a)
-      +y = Atom.sym(cx, e, b)
+      +x = Atom.sym(e, a)
+      +y = Atom.sym(e, b)
       St.min(Tab.look(St.tab(s), x), Tab.look(St.tab(s), y), cx, s, x, y, w)
     case Cd.Code.cut{as, c2}:
-      St.cut(Mode.is_shared(St.mode(s)), cx, St.go(s, c2, Atom.syms(cx, e, as), St.tab(s)), w)
+      St.cut(Mode.is_shared(St.mode(s)), cx, St.go(s, c2, Atom.syms(e, as), St.tab(s)), w)
     case Cd.Code.mark{_, _, c2}:
       Acted.step(St.go(s, c2, e, St.tab(s)), w)
     case Cd.Code.stuck{}:
@@ -3071,15 +3062,14 @@ def Growth.of(+z: Nat) -> Nat:
 def Acts.of(+z: Nat) -> Nat:
   Nat.add(U32.to_nat(20000), Nat.mul(U32.to_nat(200), z))
 
-# the best blocks of the def d that n defs in place of their calls allow. dd:
-# which defs are functions of a dead argument
-def Def.opt(n: Nat, +cx: Ctx, +dd: Nm.Trie<Bool>, +ds: List<&2, Bool>, +d: Cd.Def) -> Opt:
+# the best blocks of the def d that n defs in place of their calls allow
+def Def.opt(n: Nat, +cx: Ctx, +ds: List<&2, Bool>, +d: Cd.Def) -> Opt:
   match n:
     case 0n:
-      Opt{Fa.Def.flat(dd, ds, d), None{}}
+      Opt{Fa.Def.flat(ds, d), None{}}
     case 1n+p:
       +z = Def.size(d)
-      Blocks.opt(Def.blocks(d, cx, ds, Oracle.fuel{1n+p, Growth.of(z)}, Acts.of(z)), u => Fa.Def.flat(dd, ds, d))
+      Blocks.opt(Def.blocks(d, cx, ds, Oracle.fuel{1n+p, Growth.of(z)}, Acts.of(z)), u => Fa.Def.flat(ds, d))
 
 # Small bodies
 # ------------

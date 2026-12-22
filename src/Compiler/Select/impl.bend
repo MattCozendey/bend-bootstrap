@@ -17,7 +17,8 @@ import ../Flow/impl.bend as Fl
 # A function's code is called with its cell and the argument, a thunk's code
 # with its cell, a frame's code with the value that it waited for and its cell,
 # and any other block with its values. A frame's cell has the frame below. All
-# of them end with the status of the run.
+# of them end with the status of the run. A function of a dead argument takes
+# one word more: so a call that disagrees with it on this traps.
 
 # Functions of the runtime
 # ------------------------
@@ -106,8 +107,8 @@ def Wd.of(v: Fl.Val) -> Nt.Wd:
       Nt.Wd.u32{w}
     case Fl.Val.word{n, w}:
       Nt.Wd.word{n, w}
-    case Fl.Val.fun{d, f, vs}:
-      Wd.fun(vs, Nt.Wd.fun{d, f})
+    case Fl.Val.fun{f, vs}:
+      Wd.fun(vs, Nt.Wd.fun{f})
     case Fl.Val.exp{f, vs}:
       Wd.fun(vs, Nt.Wd.exp{f})
     case _:
@@ -185,20 +186,22 @@ def Ins.give(e: Nt.Exp, +k: Nt.Exp) -> Nt.Ins:
 def Exp.code(+e: Nt.Exp) -> Nt.Exp:
   Nt.Exp.if{Nt.Test.ptr{}, e, Exp.any(), Nt.Exp.load{e, 0n}, e}
 
-def Ins.app.known(ok: Bool, d: Bool, +g: Nt.Fn, x: Nt.Exp, k: Nt.Exp) -> Nt.Ins:
-  match ok:
-    case True{}:
-      Nt.Ins.jump{g, [Nt.Exp.imm{Nt.Wd.fun{d, g}}, x, k]}
+# the words for a function: its cell f, its argument, dead (d) or not, and the
+# frame below
+def Call.words(d: Bool, f: Nt.Exp, x: Nt.Exp, k: Nt.Exp) -> List<&2, Nt.Exp>:
+  match d:
     case False{}:
-      Ins.stuck()
+      [f, x, k]
+    case True{}:
+      [f, x, k, Exp.any()]
 
 # call the function f, whose argument is dead (d) or not
 def Ins.app(d: Bool, f: Nt.Exp, x: Nt.Exp, k: Nt.Exp) -> Nt.Ins:
   match f:
-    case Nt.Exp.imm{Nt.Wd.fun{+b, +g}}:
-      Ins.app.known(Nt.Bool.is_eq(b, d), b, g, x, k)
+    case Nt.Exp.imm{Nt.Wd.fun{+g}}:
+      Nt.Ins.goto{Nt.Exp.imm{Nt.Wd.fun{g}}, Call.words(d, Nt.Exp.imm{Nt.Wd.fun{g}}, x, k)}
     case +f0:
-      Nt.Ins.if{Nt.Test.fun{d}, f0, Exp.any(), Nt.Ins.goto{Exp.code(f0), [f0, x, k]}, Ins.stuck()}
+      Nt.Ins.if{Nt.Test.fun{}, f0, Exp.any(), Nt.Ins.goto{Exp.code(f0), Call.words(d, f0, x, k)}, Ins.stuck()}
 
 # run the unevaluated value e
 def Ins.eval(+e: Nt.Exp, +k: Nt.Exp) -> Nt.Ins:
@@ -286,8 +289,8 @@ def Op.ins(o: Fl.Op, +env: List<&2, Nt.Exp>, c: Nt.Ins) -> Nt.Ins:
       Nt.Ins.cell{Nt.Cell.con{}, [Atom.exp(env, a), Atom.exp(env, b)], c}
     case Fl.Op.ctor{+k, as}:
       Ctor.special(Nt.Special.of(k), k, Atom.exps(env, as), c)
-    case Fl.Op.fun{+d, +f, as}:
-      Hold.cell(Atom.exps(env, as), Nt.Wd.fun{d, f}, Nt.Cell.fun{d}, f, c)
+    case Fl.Op.fun{+f, as}:
+      Hold.cell(Atom.exps(env, as), Nt.Wd.fun{f}, Nt.Cell.fun{}, f, c)
     case Fl.Op.exp{+f, as}:
       Hold.cell(Atom.exps(env, as), Nt.Wd.exp{f}, Nt.Cell.exp{}, f, c)
     case _:
@@ -302,7 +305,7 @@ def Op.room(o: Fl.Op) -> Nat:
       2n
     case Fl.Op.ctor{_, as}:
       List.length(&2, Fl.Atom, as)
-    case Fl.Op.fun{_, _, as}:
+    case Fl.Op.fun{_, as}:
       1n+List.length(&2, Fl.Atom, as)
     case Fl.Op.exp{_, as}:
       1n+List.length(&2, Fl.Atom, as)
@@ -412,13 +415,22 @@ def Held.env(n: Nat, x: Nt.Exp, l: Nat, i: Nat) -> List<&2, Nt.Exp>:
     case 1n+p:
       Con{x, Exp.loads(p, l, i)}
 
+# how many words the code of a function takes, whose argument is dead (d) or not
+def Fun.words(d: Bool) -> Nat:
+  match d:
+    case False{}:
+      3n
+    case True{}:
+      4n
+
 # the function of a block
 def Block.fun(b: Fl.Block) -> Nt.Fun:
   match b:
     case Fl.Block{f, Fl.Way.run{}, +n, c}:
       Gen.fun(Code.gen(c, Exp.locs(n, 0n, Nil{}), Nt.Exp.loc{n}, 1n+n), f, 1n+n)
-    case Fl.Block{f, Fl.Way.fun{_}, n, c}:
-      Gen.fun(Code.gen(c, Held.env(n, Nt.Exp.loc{1n}, 0n, 1n), Nt.Exp.loc{2n}, 3n), f, 3n)
+    case Fl.Block{f, Fl.Way.fun{d}, n, c}:
+      +m = Fun.words(d)
+      Gen.fun(Code.gen(c, Held.env(n, Nt.Exp.loc{1n}, 0n, 1n), Nt.Exp.loc{2n}, m), f, m)
     case Fl.Block{f, Fl.Way.exp{}, n, c}:
       Gen.fun(Code.gen(c, Exp.loads(n, 0n, 1n), Nt.Exp.loc{1n}, 2n), f, 2n)
     case Fl.Block{f, Fl.Way.frame{}, n, c}:

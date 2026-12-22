@@ -28,8 +28,8 @@ type Cell is Data:
   Cell.pair{q: Bk.Quan}
   # a list of values: head and tail
   Cell.con{}
-  # a header, then the values that the code captured; d: of a dead argument
-  Cell.fun{d: Bool}
+  # a header, then the values that the code captured
+  Cell.fun{}
   Cell.exp{}
   # a header, the frame below, then the values
   Cell.frame{}
@@ -49,7 +49,7 @@ type Wd is Data:
   Wd.word{n: Nat, w: Word(n)}
   Wd.u32{w: Word(32n)}
   # a function and a thunk that captured no value
-  Wd.fun{d: Bool, f: Fn}
+  Wd.fun{f: Fn}
   Wd.exp{f: Fn}
   # no value: what a helper gives when it fails
   Wd.none{}
@@ -129,8 +129,8 @@ type Test is Data:
   Test.is_pair{}
   Test.pair{q: Bk.Quan}
   Test.live{}
-  # x is a function of a dead argument (d) or of a live one; a thunk
-  Test.fun{d: Bool}
+  # x is a function; a thunk
+  Test.fun{}
   Test.exp{}
   # x is a label; the label k; x and y are the same label, when both are labels
   Test.is_lab{}
@@ -223,7 +223,8 @@ type Ins is Data:
   Ins.put{a: Exp, x: Exp, e: Exp, c: Ins}
   # add so many pages to the memory; bind the number of pages before, or none
   Ins.grow{e: Exp, c: Ins}
-  # go on with the function f, or with the one that the word i names
+  # go on with the function f, or with the one that the word i names, which
+  # traps when it takes another number of words
   Ins.jump{f: Fn, es: List<&2, Exp>}
   Ins.goto{i: Exp, es: List<&2, Exp>}
   Ins.ret{e: Exp}
@@ -526,10 +527,10 @@ def Test.calc(o: Test, x: Wd, y: Wd) -> Maybe<&2, Bool>:
       Some{Quan.is_eq(p, q)}
     case Test.live{} Wd.ptr{Cell.pair{p}, _, _} _:
       Some{El.Quan.live(p)}
-    case Test.fun{d} Wd.ptr{Cell.fun{b}, _, _} _:
-      Some{Bool.is_eq(b, d)}
-    case Test.fun{d} Wd.fun{b, _} _:
-      Some{Bool.is_eq(b, d)}
+    case Test.fun{} Wd.ptr{Cell.fun{}, _, _} _:
+      Some{True{}}
+    case Test.fun{} Wd.fun{_} _:
+      Some{True{}}
     case Test.exp{} Wd.ptr{Cell.exp{}, _, _} _:
       Some{True{}}
     case Test.exp{} Wd.exp{_} _:
@@ -1165,19 +1166,35 @@ def Wd.fn(w: Wd) -> Maybe<&2, Fn>:
   match w:
     case Wd.hdr{_, f}:
       Some{f}
-    case Wd.fun{_, f}:
+    case Wd.fun{f}:
       Some{f}
     case Wd.exp{f}:
       Some{f}
     case _:
       None{}
 
-def Fun.named(fs: List<&2, Fun>, f: Maybe<&2, Fn>, n: Nat) -> Maybe<&2, Ins>:
+def Fun.named(fs: List<&2, Fun>, f: Maybe<&2, Fn>) -> Maybe<&2, Fun>:
   match f:
     case Some{g}:
-      Fun.code(Fun.find(fs, g), n)
+      Fun.find(fs, g)
     case None{}:
       None{}
+
+def Res.goto.if(ok: Bool, c: Ins, f: Ins -> Res) -> Res:
+  match ok:
+    case True{}:
+      f(c)
+    case False{}:
+      Res.trap{}
+
+# go on with the code of the function d, which gets n words: a trap when it
+# takes another number of them
+def Res.goto(d: Maybe<&2, Fun>, n: Nat, f: Ins -> Res) -> Res:
+  match d:
+    case Some{Fun{_, m, c}}:
+      Res.goto.if(Nat.is_eq(m, n), c, f)
+    case None{}:
+      Res.wrong{}
 
 def Res.byte(w: Maybe<&2, Wd>, f: Word(8n) -> Res) -> Res:
   match w:
@@ -1286,7 +1303,7 @@ def Ins.run(n: Nat, c: Ins, +ls: List<&2, Wd>, +s: State, +fs: List<&2, Fun>) ->
       Res.more{}
     case 1n+p Ins.goto{i, es}:
       Res.words(State.exps(s, es, ls), +ws => Res.word(State.exp(s, i, ls), x =>
-        Res.code(Fun.named(fs, Wd.fn(x), List.length(&2, Wd, ws)), b => Ins.run(p, b, ws, s, fs))))
+        Res.goto(Fun.named(fs, Wd.fn(x)), List.length(&2, Wd, ws), b => Ins.run(p, b, ws, s, fs))))
     case _ Ins.ret{e}:
       Res.word(State.exp(s, e, ls), w => Res.ret{w, s})
     case _ Ins.trap{}:

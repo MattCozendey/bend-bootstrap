@@ -30,8 +30,7 @@ type Val is Data:
   Val.word{n: Nat, w: Word(n)}
   # what Code.norm gives for a pair with the label k that is no constructor
   Val.odd{k: List<&2, Word(8n)>}
-  # d: of a dead argument
-  Val.fun{d: Bool, f: Nt.Fn, vs: Val}
+  Val.fun{f: Nt.Fn, vs: Val}
   Val.exp{f: Nt.Fn, vs: Val}
   # a list of values
   Val.nil{}
@@ -79,7 +78,7 @@ type Op is Data:
   Op.con{a: Atom, b: Atom}
   # a constructor with a field
   Op.ctor{k: List<&2, Word(8n)>, as: List<&2, Atom>}
-  Op.fun{d: Bool, f: Nt.Fn, as: List<&2, Atom>}
+  Op.fun{f: Nt.Fn, as: List<&2, Atom>}
   Op.exp{f: Nt.Fn, as: List<&2, Atom>}
   # a primitive of one argument does not look at b
   Op.prim{p: Prim, a: Atom, b: Atom}
@@ -118,7 +117,7 @@ type Code is Data:
 type Way is Data:
   # from a jump
   Way.run{}
-  # the argument of a function, then what the function captured
+  # the argument of a function, dead (d) or not, then what the function captured
   Way.fun{d: Bool}
   # what a thunk captured
   Way.exp{}
@@ -565,8 +564,8 @@ def Op.run(o: Op, +e: Val) -> Maybe<&2, Val>:
       Atom.val2(e, a, b, x => y => Some{Val.con{x, y}})
     case Op.ctor{k, as}:
       Maybe.map(&2, Val, Val, vs => Val.pack(k, vs), Atom.vals(e, as))
-    case Op.fun{d, f, as}:
-      Maybe.map(&2, Val, Val, vs => Val.fun{d, f, vs}, Atom.vals(e, as))
+    case Op.fun{f, as}:
+      Maybe.map(&2, Val, Val, vs => Val.fun{f, vs}, Atom.vals(e, as))
     case Op.exp{f, as}:
       Maybe.map(&2, Val, Val, vs => Val.exp{f, vs}, Atom.vals(e, as))
     case Op.prim{p, a, b}:
@@ -634,18 +633,26 @@ def Step.if(ok: Bool, s: State) -> Step:
     case False{}:
       Step.stuck{}
 
-def Step.app.if(ok: Bool, +bs: List<&2, Block>, d: Bool, f: Nt.Fn, vs: Val, fs: List<&2, Frame>) -> Step:
-  match ok:
+def Step.app.if(same: Bool, ok: Bool, c: Code, vs: Val, fs: List<&2, Frame>) -> Step:
+  match same:
     case True{}:
-      Step.enter(Block.find(bs, f), Way.fun{d}, vs, fs)
+      Step.start(ok, c, vs, fs)
     case False{}:
       Step.stuck{}
 
+# go on with a function that gets the values vs, the first one dead (d) or not
+def Step.app.enter(b: Maybe<&2, Block>, d: Bool, +vs: Val, fs: List<&2, Frame>) -> Step:
+  match b:
+    case Some{Block{_, Way.fun{d2}, n, c}}:
+      Step.app.if(Nt.Bool.is_eq(d, d2), Nat.is_eq(n, Val.length(vs)), c, vs, fs)
+    case _:
+      Step.wrong{}
+
 # call f with x; d: x is dead
-def Step.app(+bs: List<&2, Block>, +d: Bool, f: Val, x: Val, fs: List<&2, Frame>) -> Step:
+def Step.app(+bs: List<&2, Block>, d: Bool, f: Val, x: Val, fs: List<&2, Frame>) -> Step:
   match f:
-    case Val.fun{d2, g, vs}:
-      Step.app.if(Nt.Bool.is_eq(d, d2), bs, d, g, Val.con{x, vs}, fs)
+    case Val.fun{g, vs}:
+      Step.app.enter(Block.find(bs, g), d, Val.con{x, vs}, fs)
     case _:
       Step.stuck{}
 
