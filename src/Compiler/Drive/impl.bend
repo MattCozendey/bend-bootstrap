@@ -53,6 +53,11 @@ type Node is Data:
   # the first component (fst) or the second one of x, a pair with a live first
   # component; j: the name of the other one
   Node.part{x: Sym, fst: Bool, j: Nat}
+  # what follows the first i fields of the constructor x: pairs of the values
+  # as, then the label ()
+  Node.tail{x: Sym, i: Nat, as: List<&2, Sym>}
+  # the same when how many fields follow is what Drive.guess looks for
+  Node.open{i: Nat}
   # the number that p gives
   Node.prim{p: Nt.Prim, a: Sym, b: Sym}
   # x when the numbers a and b are so, else y
@@ -201,7 +206,8 @@ type Fork is Data:
   # whether the numbers a and b are so
   Fork.test{r: Nt.Rel, a: Fl.Atom, b: Fl.Atom}
   Fork.mat{a: Fl.Atom, k: List<&2, Word(8n)>}
-  Fork.arm{a: Fl.Atom, k: List<&2, Word(8n)>, n: Nat}
+  # o: the code for a constructor k that has not n fields
+  Fork.arm{a: Fl.Atom, k: List<&2, Word(8n)>, n: Nat, o: Fl.Code}
 
 # what to do in a state
 type Act is Data:
@@ -213,6 +219,13 @@ type Act is Data:
   Act.guard{t: Nt.Num, a: Fl.Atom, c: Fl.Code, s: St}
   # end with the code c
   Act.tail{c: Fl.Code}
+  # is the value at a, which the code has as a constructor, the constructor k?
+  # The names x, y and z are that value, its label and its other fields, and s
+  # and m the states for yes and no. o: the code that knows nothing of its
+  # fields; g: the state that takes the pair apart
+  Act.shape{a: Fl.Atom, k: List<&2, Word(8n)>, x: Nat, y: Nat, z: Nat, o: Fl.Code, s: St, m: St, g: St}
+  # so many fields has the constructor that Drive.guess asks for
+  Act.fields{n: Nat}
   # give up
   Act.fail{}
 
@@ -240,8 +253,8 @@ def Fork.code(f: Fork, h: Fl.Code, m: Fl.Code) -> Fl.Code:
       Fl.Code.test{r, a, b, h, m}
     case Fork.mat{a, k}:
       Fl.Code.mat{a, k, h, m}
-    case Fork.arm{a, k, n}:
-      Fl.Code.arm{a, k, n, h, m}
+    case Fork.arm{a, k, n, o}:
+      Fl.Code.arm{a, k, n, h, o, m}
 
 # Symbols and names
 # -----------------
@@ -446,6 +459,8 @@ def Ent.dig(i: Nat, e: Ent) -> Dig:
     case Ent{_, Node.row{as}, _, _}:
       Dig.more{as}
     case Ent{_, Node.ctor{_, as}, _, _}:
+      Dig.more{as}
+    case Ent{_, Node.tail{_, _, as}, _, _}:
       Dig.more{as}
     case Ent{_, Node.fun{_, _, _}, _, _}:
       Dig.no{}
@@ -986,6 +1001,8 @@ def Abs.ent(e: Ent, bd: Bool, b: Abs, i: Nat) -> Visit:
       Abs.data(bd, b, i, Node.ctor{k, as}, so)
     case Ent{None{}, Node.part{_, _, _}, so, _}:
       Abs.miss(b, i, so)
+    case Ent{None{}, Node.tail{_, _, _}, so, _}:
+      Abs.miss(b, i, so)
     case Ent{None{}, Node.prim{_, _, _}, so, _}:
       Abs.miss(b, i, so)
     case Ent{None{}, Node.pick{_, _, _, _, _}, so, _}:
@@ -1024,6 +1041,8 @@ def Node.kids(nd: Node) -> List<&2, Sym>:
       vs
     case Node.part{x, _, _}:
       [x]
+    case Node.tail{x, _, as}:
+      Con{x, as}
     case Node.prim{_, a, b}:
       [a, b]
     case Node.pick{_, a, b, x, y}:
@@ -1963,6 +1982,11 @@ def St.build(e: Ent, cx: Ctx, +s: St, +i: Nat, w: World) -> Acted:
       St.build.got(Tab.atoms(St.tab(s), [p]), s, i, Node.ctor{k, [p]}, w, bs => Prim.op(Nt.Prim.nat_add{}, Con{Fl.Atom.imm{Fl.Val.nat{1n}}, bs}))
     case Ent{None{}, Node.part{+x, +fst, +j}, _, _}:
       St.build.part(Tab.atoms(St.tab(s), [x]), s, i, x, fst, j, w)
+    case Ent{None{}, Node.tail{+x, 0n, _}, +so, _}:
+      Acted.step(St.names(s, Tab.set(St.tab(s), i, Ent{None{}, Node.part{x, False{}, i}, so, None{}})), w)
+    case Ent{None{}, Node.tail{+x, 1n+(+p), +as}, +so, _}:
+      +t = St.tab(s)
+      Acted.step(St.names(s, Tab.set(Tab.add(t, Ent{None{}, Node.tail{x, p, Con{Sym.nil(), as}}, Sort.any{}, None{}}), i, Ent{None{}, Node.part{Tab.next(t), False{}, i}, so, None{}})), w)
     case Ent{None{}, Node.prim{+p, +a, +b}, _, _}:
       St.build.got(Tab.atoms(St.tab(s), [a, b]), s, i, Node.prim{p, a, b}, w, bs => Prim.op(p, bs))
     case Ent{None{}, Node.pick{+r, +a, +b, +x, +y}, _, _}:
@@ -2022,6 +2046,8 @@ def Look.is_plain(l: Look) -> Bool:
     case Look.nam{_, Ent{_, Node.prim{_, _, _}, _, _}}:
       True{}
     case Look.nam{_, Ent{_, Node.part{_, _, _}, _, _}}:
+      True{}
+    case Look.nam{_, Ent{_, Node.tail{_, _, _}, _, _}}:
       True{}
     case _:
       False{}
@@ -2340,8 +2366,26 @@ def Tab.parts(+t: Tab, +i: Nat, so: Sort) -> Parts:
   Parts.ok{Sym.quan(False{}), Sym.nam{m}, Sym.nam{1n+m},
     Tab.add(Tab.add(t, Ent{None{}, Node.part{Sym.nam{i}, True{}, 1n+m}, Sort.data{}, None{}}), Ent{None{}, Node.part{Sym.nam{i}, False{}, m}, Sort.part(so), None{}})}
 
+# the symbol for what follows i fields of the constructor x, which has the
+# values as from there on
+def Tail.named(+t: Tab, x: Sym, i: Nat, as: List<&2, Sym>, so: Sort) -> Named:
+  match as:
+    case Nil{}:
+      Named{Sym.unit(), t}
+    case Con{a, rest}:
+      Tab.node(t, Node.tail{x, i, Con{a, rest}}, so)
+
+# the components of a tail that is open
+def Tab.opened(+t: Tab, i: Nat) -> Parts:
+  +m = Tab.names(t)
+  Parts.ok{Sym.quan(False{}), Sym.nam{m}, Sym.nam{1n+m}, Tab.add(Tab.add(t, Ent{Some{Fl.Atom.loc{0n}}, Node.any{}, Sort.any{}, None{}}), Ent{None{}, Node.open{1n+i}, Sort.any{}, None{}})}
+
 def Look.parts(l: Look, t: Tab) -> Parts:
   match l:
+    case Look.nam{_, Ent{_, Node.tail{x, i, Con{a, as}}, so, _}}:
+      Parts.live(a, Tail.named(t, x, 1n+i, as, so))
+    case Look.nam{_, Ent{_, Node.open{i}, _, _}}:
+      Tab.opened(t, i)
     case Look.imm{v}:
       View.parts(Fl.Val.view(v), t)
     case Look.con{_, _}:
@@ -2361,8 +2405,8 @@ def Look.parts(l: Look, t: Tab) -> Parts:
     # a constructor, whatever the quantities of its pairs are
     case Look.nam{i, Ent{_, Node.norm{_}, so, _}}:
       Tab.parts(t, i, so)
-    case Look.nam{i, Ent{_, Node.view{_, _}, so, _}}:
-      Tab.parts(t, i, so)
+    case Look.nam{i, Ent{_, Node.view{k, as}, so, _}}:
+      Parts.live(Sym.lab(k), Tail.named(t, Sym.nam{i}, 0n, as, so))
     case Look.nam{i, Ent{_, Node.pick{_, _, _, _, _}, so, _}}:
       Tab.parts(t, i, so)
     case Look.nam{i, Ent{_, _, Sort.num{u}, _}}:
@@ -3082,7 +3126,7 @@ def St.case.of(l: Look, +cx: Ctx, +s: St, +k: List<&2, Word(8n)>, +r: Nat, +h: C
     case Look.nam{+i, Ent{+at, Node.pick{+q, +a, +b, +x, +y}, Sort.data{}, +up}}:
       St.emit(cx, s, w, u => St.case.pick.got(Tab.atoms(t, [a, b]), q, x, y, cx, s, i, Ent{at, Node.pick{q, a, b, x, y}, Sort.data{}, up}, m, w))
     case Look.nam{+i, Ent{+at, Node.norm{+a}, +so, +up}}:
-      St.emit(cx, s, w, u => Acted.fork(Fork.arm{a, k, r}, St.hit(s, h, e, a, i, Ent{at, Node.norm{a}, so, up}, k, r), St.go(s, m, e, t), m, w))
+      St.emit(cx, s, w, u => Acted.fork(Fork.arm{a, k, r, Fl.Code.stuck{}}, St.hit(s, h, e, a, i, Ent{at, Node.norm{a}, so, up}, k, r), St.go(s, m, e, t), m, w))
     case Look.nam{_, Ent{_, Node.fun{_, _, _}, _, _}}:
       Acted.stuck(w)
     case Look.nam{_, Ent{_, Node.exp{_, _}, _, _}}:
@@ -3173,8 +3217,32 @@ def St.pick(same: Bool, +s: St, h: Cd.Code, m: Cd.Code, e: List<&2, Sym>, w: Wor
     case False{}:
       Acted.step(St.go(s, m, e, St.tab(s)), w)
 
+# whether the constructor x, whose entry is v, has the label k: y is the name of
+# its label, and z of the rest. The program asks for all its fields at once when
+# it can go back to the plain version of the block
+def St.shape(v: Ent, plain: Bool, +cx: Ctx, +s: St, +x: Nat, +y: Nat, +z: Nat, +k: List<&2, Word(8n)>, +h: Cd.Code, +m: Cd.Code, +e: List<&2, Sym>, +w: World) -> Acted:
+  match v plain:
+    case Ent{_, Node.norm{+a}, _, _} False{}:
+      +t = St.tab(s)
+      +one = Code.is_stuck(m)
+      St.emit(cx, s, w, u => Plain.act(World.plain(w), cx, w,
+        o => w2 => Acted{Act.shape{a, k, x, y, z, o, St.mark.if(one, St.go(s, h, e, t)), St.mark.if(one, St.go(s, m, e, t)), St.task(s, y)}, w2}))
+    case _ _:
+      Acted.step(St.task(s, y), w)
+
+def Open.fields(end: Bool, i: Nat, w: World) -> Acted:
+  match end:
+    case True{}:
+      Acted{Act.fields{i}, w}
+    case False{}:
+      Acted.fail(w)
+
 def St.mat(l: Look, +cx: Ctx, +s: St, +k: List<&2, Word(8n)>, +h: Cd.Code, +m: Cd.Code, +e: List<&2, Sym>, +w: World) -> Acted:
   match l:
+    case Look.nam{+i, Ent{None{}, Node.part{Sym.nam{+x}, True{}, +j}, _, _}}:
+      St.shape(Tab.at(St.tab(s), x), St.is_plain(s, w), cx, s, x, i, j, k, h, m, e, w)
+    case Look.nam{_, Ent{_, Node.open{i}, _, _}}:
+      Open.fields(Sd.Name.is_eq(k, Pg.Program.name.unit()), i, w)
     case Look.imm{Fl.Val.lab{j}}:
       St.pick(Sd.Name.is_eq(j, k), s, h, m, e, w)
     case Look.nam{+i, Ent{Some{+a}, Node.any{}, +so, +up}}:
@@ -3471,6 +3539,64 @@ def World.act(w: Maybe<&2, World>, cx: Ctx, s: St, w0: World) -> Acted:
 def World.next(cx: Ctx, s: St, +w: World) -> Acted:
   World.act(World.tick(w), cx, s, w)
 
+# The fields of a constructor
+#
+# The code of a def takes a constructor apart pair by pair, when it looks into
+# its fields on the way. Drive.guess runs that code on a constructor with any
+# number of fields, up to where it wants them to end; then one test does for all
+# of them.
+
+# s, where the name y is the label k, and z what follows it, with any number of
+# fields
+def St.opened(+s: St, y: Nat, z: Nat, k: List<&2, Word(8n)>) -> St:
+  St.names(s, Tab.set(Tab.set(St.tab(s), y, Ent.known(Ent.none(), Fl.Val.lab{k})), z, Ent{None{}, Node.open{0n}, Sort.any{}, None{}}))
+
+def Drive.guess(n: Nat, +cx: Ctx, r: Acted) -> Maybe<&2, Nat>:
+  match n r:
+    case _ Acted{Act.fields{i}, _}:
+      Some{i}
+    case 1n+p Acted{Act.step{s}, w}:
+      Drive.guess(p, cx, World.next(cx, s, w))
+    case 1n+p Acted{Act.bind{_, s}, w}:
+      Drive.guess(p, cx, World.next(cx, s, w))
+    case 1n+p Acted{Act.guard{_, _, _, s}, w}:
+      Drive.guess(p, cx, World.next(cx, s, w))
+    case 1n+p Acted{Act.fork{_, h, _}, w}:
+      Drive.guess(p, cx, World.next(cx, h, w))
+    case 1n+p Acted{Act.shape{_, _, _, _, _, _, _, _, g}, w}:
+      Drive.guess(p, cx, World.next(cx, g, w))
+    case _ _:
+      None{}
+
+def Tail.ent(x: Nat, as: List<&2, Sym>, so: Sort) -> Ent:
+  match as:
+    case Nil{}:
+      Ent.known(Ent.none(), Fl.Val.lab{Pg.Program.name.unit()})
+    case Con{a, rest}:
+      Ent{None{}, Node.tail{Sym.nam{x}, 0n, Con{a, rest}}, so, None{}}
+
+# s, where the value x, whose normal form is at a, is the constructor k with r
+# fields: the names y and z are its label and what follows
+def St.shaped(+s: St, a: Fl.Atom, +k: List<&2, Word(8n)>, +x: Nat, y: Nat, z: Nat, +r: Nat) -> St:
+  +t = St.tab(s)
+  +v = Tab.at(t, x)
+  +as = Sym.nams(r, Tab.names(t))
+  St.names(s, Tab.set(Tab.set(Tab.hit.of(r, t, a, x, k, v, as), y, Ent.known(Ent.none(), Fl.Val.lab{k})), z, Tail.ent(x, as, Sort.part(Ent.sort(v)))))
+
+def Shape.if(small: Bool, n: Nat, yes: Nat -> Driven, no: Unit -> Driven) -> Driven:
+  match small:
+    case True{}:
+      yes(n)
+    case False{}:
+      no(Unit{})
+
+def Shape.then(r: Maybe<&2, Nat>, yes: Nat -> Driven, no: Unit -> Driven) -> Driven:
+  match r:
+    case Some{+n}:
+      Shape.if(Nat.is_lt(n, 16n), n, yes, no)
+    case None{}:
+      no(Unit{})
+
 # the code that does r and what follows; n: at most how many acts on a path
 def Drive.run(n: Nat, +cx: Ctx, r: Acted) -> Driven:
   match n r:
@@ -3482,6 +3608,10 @@ def Drive.run(n: Nat, +cx: Ctx, r: Acted) -> Driven:
       Driven.bind(b, Drive.run(p, cx, World.next(cx, s, w)))
     case 1n+p Acted{Act.guard{t, a, c, s}, w}:
       Driven.guard(t, a, c, Drive.run(p, cx, World.next(cx, s, w)))
+    case 1n+(+p) Acted{Act.shape{+a, +k, +x, +y, +z, +o, +s, +m, +g}, +w}:
+      Shape.then(Drive.guess(U32.to_nat(400), cx, World.next(cx, St.opened(s, y, z, k), w)),
+        +r => Driven.fork(Fork.arm{a, k, r, o}, Drive.run(p, cx, World.next(cx, St.shaped(s, a, k, x, y, z, r), w)), w2 => Drive.run(p, cx, World.next(cx, m, w2))),
+        u => Drive.run(p, cx, World.next(cx, g, w)))
     case 1n+(+p) Acted{Act.fork{+f, h, +m}, w}:
       Driven.fork(f, Drive.run(p, cx, World.next(cx, h, w)), w2 => Drive.run(p, cx, World.next(cx, m, w2)))
     case _ Acted{_, w}:

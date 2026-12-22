@@ -69,8 +69,8 @@ type Code is Data:
   # bind a as a constructor: the pairs of its fields get the quantity Q1
   Code.norm{a: Atom, c: Code}
   # a comes from Code.norm: h, which binds the n fields, when a is the
-  # constructor k, else m
-  Code.arm{a: Atom, k: List<&2, Word(8n)>, n: Nat, h: Code, m: Code}
+  # constructor k with n fields; o when it is k with others; else m
+  Code.arm{a: Atom, k: List<&2, Word(8n)>, n: Nat, h: Code, o: Code, m: Code}
   # h when a is a number of the kind t, else m
   Code.num{t: Nt.Num, a: Atom, h: Code, m: Code}
   # h when the numbers a and b are so, else m
@@ -668,40 +668,33 @@ def Step.bind(v: Maybe<&2, Val>, c: Code, e: Val, fs: List<&2, Frame>) -> Step:
     case None{}:
       Step.stuck{}
 
-def Step.arm.hit(ok: Bool, vs: Val, h: Code, e: Val, fs: List<&2, Frame>) -> Step:
+def Step.arm.hit(ok: Bool, vs: Val, h: Code, o: Code, e: Val, fs: List<&2, Frame>) -> Step:
   match ok:
     case True{}:
       Step.next{State{h, Val.append(e, vs), fs}}
     case False{}:
-      Step.stuck{}
+      Step.next{State{o, e, fs}}
 
-def Step.arm.if(hit: Bool, n: Nat, +vs: Val, h: Code, m: Code, e: Val, fs: List<&2, Frame>) -> Step:
+def Step.arm.if(hit: Bool, n: Nat, +vs: Val, h: Code, o: Code, m: Code, e: Val, fs: List<&2, Frame>) -> Step:
   match hit:
     case True{}:
-      Step.arm.hit(Nat.is_eq(n, Val.length(vs)), vs, h, e, fs)
+      Step.arm.hit(Nat.is_eq(n, Val.length(vs)), vs, h, o, e, fs)
     case False{}:
       Step.next{State{m, e, fs}}
 
-def Step.arm.odd(hit: Bool, m: Code, e: Val, fs: List<&2, Frame>) -> Step:
-  match hit:
-    case True{}:
-      Step.stuck{}
-    case False{}:
-      Step.next{State{m, e, fs}}
-
-def Step.arm.of(v: Maybe<&2, View>, k: List<&2, Word(8n)>, n: Nat, h: Code, m: Code, e: Val, fs: List<&2, Frame>) -> Step:
+def Step.arm.of(v: Maybe<&2, View>, k: List<&2, Word(8n)>, n: Nat, h: Code, o: Code, m: Code, e: Val, fs: List<&2, Frame>) -> Step:
   match v:
     case Some{View{j, vs}}:
-      Step.arm.if(Sd.Name.is_eq(j, k), n, vs, h, m, e, fs)
+      Step.arm.if(Sd.Name.is_eq(j, k), n, vs, h, o, m, e, fs)
     case None{}:
       Step.wrong{}
 
-def Step.arm(v: Val, k: List<&2, Word(8n)>, n: Nat, h: Code, m: Code, e: Val, fs: List<&2, Frame>) -> Step:
+def Step.arm(v: Val, k: List<&2, Word(8n)>, n: Nat, h: Code, o: Code, m: Code, e: Val, fs: List<&2, Frame>) -> Step:
   match v:
     case Val.odd{j}:
-      Step.arm.odd(Sd.Name.is_eq(j, k), m, e, fs)
+      Step.pick(Sd.Name.is_eq(j, k), o, m, e, fs)
     case v0:
-      Step.arm.of(Val.view(v0), k, n, h, m, e, fs)
+      Step.arm.of(Val.view(v0), k, n, h, o, m, e, fs)
 
 def Step.test(r: Maybe<&2, Bool>, h: Code, m: Code, e: Val, fs: List<&2, Frame>) -> Step:
   match r:
@@ -768,8 +761,8 @@ def State.step(+bs: List<&2, Block>, s: State) -> Step:
           Step.with(Atom.val(e, a), v => Step.mat(v, k, h, m, e, fs))
         case Code.norm{a, c2}:
           Step.with(Atom.val(e, a), v => Step.bind(Val.norm(v), c2, e, fs))
-        case Code.arm{a, k, n, h, m}:
-          Step.with(Atom.val(e, a), v => Step.arm(v, k, n, h, m, e, fs))
+        case Code.arm{a, k, n, h, o, m}:
+          Step.with(Atom.val(e, a), v => Step.arm(v, k, n, h, o, m, e, fs))
         case Code.num{t, a, h, m}:
           Step.with(Atom.val(e, a), v => Step.pick(Val.is_num(t, v), h, m, e, fs))
         case Code.test{r, a, b, h, m}:

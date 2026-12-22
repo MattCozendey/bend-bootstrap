@@ -269,6 +269,11 @@ def Gen.or(g: Gen, h: Gen, f: Nt.Ins -> Nt.Ins -> Nt.Ins) -> Gen:
     case Gen{c, m} Gen{d, n}:
       Gen{f(c, d), Nat.max(m, n)}
 
+def Gen.or3(g: Gen, h: Gen, i: Gen, f: Nt.Ins -> Nt.Ins -> Nt.Ins -> Nt.Ins) -> Gen:
+  match g h i:
+    case Gen{c, m} Gen{d, n} Gen{e, o}:
+      Gen{f(c, d, e), Nat.max(m, Nat.max(n, o))}
+
 # a cell whose first word names its code: the function f, or the word w when
 # it captures nothing
 def Hold.cell(es: List<&2, Nt.Exp>, w: Nt.Wd, t: Nt.Cell, f: Nt.Fn, c: Nt.Ins) -> Nt.Ins:
@@ -367,13 +372,14 @@ def Arm.gen(s: Fields, +r: Nat, +k: List<&2, Word(8n)>, +e: Nt.Exp, +n: Nat, env
     case _ e0:
       Gen.with(go(Env.append(env, Exp.locs(r, n, Nil{})), Nat.add(r, n)), 0n, c => Ins.fields(r, k, e0, 0n, c))
 
-# h when e is the constructor k with n fields; last: m is stuck
-def Arm.ins(last: Bool, +k: List<&2, Word(8n)>, n: Nat, +e: Nt.Exp, h: Nt.Ins, m: Nt.Ins) -> Nt.Ins:
-  match last:
+# h when e is the constructor k with n fields; o when it is k with others; else
+# m. only: o and m are stuck
+def Arm.ins(only: Bool, +k: List<&2, Word(8n)>, n: Nat, +e: Nt.Exp, h: Nt.Ins, o: Nt.Ins, m: Nt.Ins) -> Nt.Ins:
+  match only:
     case True{}:
       Nt.Ins.if{Nt.Test.exact{k, n}, e, Exp.any(), h, m}
     case False{}:
-      Nt.Ins.if{Nt.Test.ctor{k}, e, Exp.any(), Nt.Ins.if{Nt.Test.count{k, n}, e, Exp.any(), h, Ins.stuck()}, m}
+      Nt.Ins.if{Nt.Test.ctor{k}, e, Exp.any(), Nt.Ins.if{Nt.Test.count{k, n}, e, Exp.any(), h, o}, m}
 
 def Exp.local(e: Nt.Exp, i: Nat, +env: List<&2, Nt.Exp>, +n: Nat, go: Nt.Exp -> List<&2, Nt.Exp> -> Nat -> Gen) -> Gen:
   match e:
@@ -417,10 +423,10 @@ def Code.gen(c: Fl.Code, +env: List<&2, Nt.Exp>, +k: Nt.Exp, +n: Nat) -> Gen:
         ch => cm => Nt.Ins.if{Nt.Test.lab{j}, e, Exp.any(), ch, Nt.Ins.if{Nt.Test.is_lab{}, e, Exp.any(), cm, Ins.stuck()}})
     case Fl.Code.norm{a, c2}:
       Gen.with(Code.gen(c2, Env.snoc(env, Nt.Exp.loc{n}), k, 1n+n), Norm.room(), d => Ins.norm(Atom.exp(env, a), d))
-    case Fl.Code.arm{a, +j, +r, h, +m}:
+    case Fl.Code.arm{a, +j, +r, h, +o, +m}:
       +e = Atom.exp(env, a)
-      Gen.or(Arm.gen(Fields.of(Nt.Special.of(j)), r, j, e, n, env, env2 => n2 => Code.gen(h, env2, k, n2)), Code.gen(m, env, k, n),
-        ch => cm => Arm.ins(Code.is_stuck(m), j, r, e, ch, cm))
+      Gen.or3(Arm.gen(Fields.of(Nt.Special.of(j)), r, j, e, n, env, env2 => n2 => Code.gen(h, env2, k, n2)), Code.gen(o, env, k, n), Code.gen(m, env, k, n),
+        ch => co => cm => Arm.ins(Code.is_stuck(o) && Code.is_stuck(m), j, r, e, ch, co, cm))
     case Fl.Code.num{+t, a, h, m}:
       Atom.local(a, env, n, +e => +env2 => +n2 => Gen.or(Code.gen(h, env2, k, n2), Code.gen(m, env2, k, n2),
         ch => cm => Nt.Ins.if{Nt.Test.num{t}, e, Exp.any(), ch, cm}))

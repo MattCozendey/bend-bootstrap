@@ -216,7 +216,7 @@ def Code.flat(c: Cd.Code, +o: Home, +env: List<&2, Fl.Atom>, +n: Nat, bs: List<&
         ch => cm => Fl.Code.mat{Atom.flat(env, a), k, ch, cm})
     case Cd.Code.case{a, k, +r, h, m}:
       Flat.or(Code.flat(h, o, Env.append(env, Env.levels(r, 1n+n)), Nat.add(r, 1n+n), bs, u), bs2 => u2 => Code.flat(m, o, env, 1n+n, bs2, u2),
-        ch => cm => Fl.Code.norm{Atom.flat(env, a), Fl.Code.arm{Fl.Atom.loc{n}, k, r, ch, cm}})
+        ch => cm => Fl.Code.norm{Atom.flat(env, a), Fl.Code.arm{Fl.Atom.loc{n}, k, r, ch, Fl.Code.stuck{}, cm}})
     case Cd.Code.rfl{a, c2}:
       Flat.with(Code.flat(c2, o, env, n, bs, u), d => Fl.Code.rfl{Atom.flat(env, a), d})
     case Cd.Code.min{a, b}:

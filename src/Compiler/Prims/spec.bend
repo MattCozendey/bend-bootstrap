@@ -1,0 +1,229 @@
+# prims: what Eval gives for a call of a primitive
+# =================================================
+#
+# In a book whose def k is recognized as a primitive, Eval takes a call of k on
+# numbers to the number that the function of Base gives (or the one of
+# src/Shared/shared.bend, for bytes), at every live quantity of each argument.
+
+import Base
+import ../../Shared/shared.bend as Sd
+import ../../Book/impl.bend as Bk
+import ../../Eval/impl.bend as El
+import ../../Program/impl.bend as Pg
+import ../Names/impl.bend as Nm
+import ./impl.bend as Pm
+
+# Numbers as terms
+# ----------------
+#
+# The value that `bend -o` writes for each of them.
+
+def Name.zero() -> List<&2, Word(8n)>:
+  [Sd.Byte.from_u32(90), Sd.Byte.from_u32(101), Sd.Byte.from_u32(114), Sd.Byte.from_u32(111)]
+
+def Name.succ() -> List<&2, Word(8n)>:
+  [Sd.Byte.from_u32(83), Sd.Byte.from_u32(117), Sd.Byte.from_u32(99), Sd.Byte.from_u32(99)]
+
+def Name.u32() -> List<&2, Word(8n)>:
+  [Sd.Byte.from_u32(85), Sd.Byte.from_u32(51), Sd.Byte.from_u32(50)]
+
+def Name.cmp(c: Cmp) -> List<&2, Word(8n)>:
+  match c:
+    case LT{}:
+      [Sd.Byte.from_u32(76), Sd.Byte.from_u32(84)]
+    case EQ{}:
+      [Sd.Byte.from_u32(69), Sd.Byte.from_u32(81)]
+    case GT{}:
+      [Sd.Byte.from_u32(71), Sd.Byte.from_u32(84)]
+
+def T.nat(n: Nat) -> Bk.Term:
+  match n:
+    case 0n:
+      Pg.Program.ctor(Name.zero(), [])
+    case 1n+p:
+      Pg.Program.ctor(Name.succ(), [T.nat(p)])
+
+def T.word(n: Nat, w: Word(n)) -> Bk.Term:
+  Pg.Program.word(n, w)
+
+def T.byte(b: Word(8n)) -> Bk.Term:
+  T.word(8n, b)
+
+def T.u32(x: U32) -> Bk.Term:
+  match x:
+    case U32{w}:
+      Pg.Program.ctor(Name.u32(), [T.word(32n, w)])
+
+def T.bool(b: Bool) -> Bk.Term:
+  Pg.Program.bit(b)
+
+def T.cmp(c: Cmp) -> Bk.Term:
+  Pg.Program.ctor(Name.cmp(c), [])
+
+def T.bytes(bs: List<&2, Word(8n)>) -> Bk.Term:
+  Pg.Program.bytes(bs)
+
+# Calls
+# -----
+
+def Defs.first(d: Maybe<&2, Bk.Def>) -> Maybe<Bk.Def>:
+  match d:
+    case Some{d0}:
+      Some{d0}
+    case None{}:
+      None{}
+
+# the trie t has the first def of each name in the book ds
+def Holds(-t: Nm.Trie<Bk.Def>, -ds: List<&2, Bk.Def>) -> Type:
+  @+k: List<&2, Word(8n)> -> {Defs.first(Nm.Trie.get(Bk.Def, k, t)) == El.Book.get(ds, k) : Maybe<Bk.Def>}
+
+# the def k of the defs t is recognized as p
+def Is(-t: Nm.Trie<Bk.Def>, -k: List<&2, Word(8n)>, -p: Pm.Prim) -> Data:
+  {Nm.Trie.get(Pm.Prim, k, Pm.Prims.of(t)) == Some{p} : Maybe<&2, Pm.Prim>}
+
+def Live(-q: Bk.Quan) -> Data:
+  {El.Quan.live(q) == True{} : Bool}
+
+# in the book ds, the call of the def k with the arguments xs evaluates to v
+def Gives(-ds: List<&2, Bk.Def>, -k: List<&2, Word(8n)>, -xs: List<&2, El.Arg>, -v: Bk.Term) -> Data:
+  Sigma<&2, &2, Nat, m => {El.Eval.run(m, ds, Some{El.Term.spine(xs, Bk.Term.Ref{k})}) == Some{v} : Maybe<Bk.Term>}>
+
+# a def that is recognized as p takes the term of each x: A to r(x)
+def One(-p: Pm.Prim, -A: Data, -a: A -> Bk.Term, -r: A -> Bk.Term) -> Type:
+  @+ds: List<&2, Bk.Def> -> @+t: Nm.Trie<Bk.Def> -> Holds(t, ds) -> @+k: List<&2, Word(8n)> -> Is(t, k, p) ->
+    @+q: Bk.Quan -> @+hq: Live(q) -> @+x: A -> Gives(ds, k, [El.Arg{q, a(x)}], r(x))
+
+# a def that is recognized as p takes the terms of each x: A and y: B to r(x, y)
+def Two(-p: Pm.Prim, -A: Data, -B: Data, -a: A -> Bk.Term, -b: B -> Bk.Term, -r: A -> B -> Bk.Term) -> Type:
+  @+ds: List<&2, Bk.Def> -> @+t: Nm.Trie<Bk.Def> -> Holds(t, ds) -> @+k: List<&2, Word(8n)> -> Is(t, k, p) ->
+    @+q1: Bk.Quan -> @+h1: Live(q1) -> @+q2: Bk.Quan -> @+h2: Live(q2) ->
+      @+x: A -> @+y: B -> Gives(ds, k, [El.Arg{q1, a(x)}, El.Arg{q2, b(y)}], r(x, y))
+
+# a def that is recognized as p takes n and each word w of n bits to r(n, w)
+def OneWord(-p: Pm.Prim, -r: @n: Nat -> Word(n) -> Bk.Term) -> Type:
+  @+ds: List<&2, Bk.Def> -> @+t: Nm.Trie<Bk.Def> -> Holds(t, ds) -> @+k: List<&2, Word(8n)> -> Is(t, k, p) ->
+    @+q1: Bk.Quan -> @+h1: Live(q1) -> @+q2: Bk.Quan -> @+h2: Live(q2) ->
+      @+n: Nat -> @+w: Word(n) -> Gives(ds, k, [El.Arg{q1, T.nat(n)}, El.Arg{q2, T.word(n, w)}], r(n, w))
+
+# Bool
+# ----
+
+law bool_not:
+  One(Pm.Prim.bool_not{}, Bool, T.bool, a => T.bool(Bool.not(a)))
+
+law bool_and:
+  Two(Pm.Prim.bool_and{}, Bool, Bool, T.bool, T.bool, a => b => T.bool(Bool.and(a, b)))
+
+law bool_or:
+  Two(Pm.Prim.bool_or{}, Bool, Bool, T.bool, T.bool, a => b => T.bool(Bool.or(a, b)))
+
+# Nat
+# ---
+
+law nat_double:
+  One(Pm.Prim.nat_double{}, Nat, T.nat, n => T.nat(Nat.double(n)))
+
+law nat_add:
+  Two(Pm.Prim.nat_add{}, Nat, Nat, T.nat, T.nat, a => b => T.nat(Nat.add(a, b)))
+
+law nat_sub:
+  Two(Pm.Prim.nat_sub{}, Nat, Nat, T.nat, T.nat, a => b => T.nat(Nat.sub(a, b)))
+
+law nat_max:
+  Two(Pm.Prim.nat_max{}, Nat, Nat, T.nat, T.nat, a => b => T.nat(Nat.max(a, b)))
+
+law nat_is_eq:
+  Two(Pm.Prim.nat_is_eq{}, Nat, Nat, T.nat, T.nat, a => b => T.bool(Nat.is_eq(a, b)))
+
+law nat_is_lt:
+  Two(Pm.Prim.nat_is_lt{}, Nat, Nat, T.nat, T.nat, a => b => T.bool(Nat.is_lt(a, b)))
+
+law nat_is_ge:
+  Two(Pm.Prim.nat_is_ge{}, Nat, Nat, T.nat, T.nat, a => b => T.bool(Nat.is_ge(a, b)))
+
+# Word
+# ----
+
+law word_to_nat:
+  OneWord(Pm.Prim.word_to_nat{}, n => w => T.nat(Word.to_nat(n, w)))
+
+# U32
+# ---
+
+law u32_inc:
+  One(Pm.Prim.u32_inc{}, U32, T.u32, a => T.u32(U32.inc(a)))
+
+law u32_shl:
+  One(Pm.Prim.u32_shl{}, U32, T.u32, a => T.u32(U32.shl(a)))
+
+law u32_shr:
+  One(Pm.Prim.u32_shr{}, U32, T.u32, a => T.u32(U32.shr(a)))
+
+law u32_not:
+  One(Pm.Prim.u32_not{}, U32, T.u32, a => T.u32(U32.not(a)))
+
+law u32_from_nat:
+  One(Pm.Prim.u32_from_nat{}, Nat, T.nat, n => T.u32(U32.from_nat(n)))
+
+law u32_to_nat:
+  One(Pm.Prim.u32_to_nat{}, U32, T.u32, a => T.nat(U32.to_nat(a)))
+
+law u32_add:
+  Two(Pm.Prim.u32_add{}, U32, U32, T.u32, T.u32, a => b => T.u32(U32.add(a, b)))
+
+law u32_sub:
+  Two(Pm.Prim.u32_sub{}, U32, U32, T.u32, T.u32, a => b => T.u32(U32.sub(a, b)))
+
+law u32_and:
+  Two(Pm.Prim.u32_and{}, U32, U32, T.u32, T.u32, a => b => T.u32(U32.and(a, b)))
+
+law u32_or:
+  Two(Pm.Prim.u32_or{}, U32, U32, T.u32, T.u32, a => b => T.u32(U32.or(a, b)))
+
+law u32_max:
+  Two(Pm.Prim.u32_max{}, U32, U32, T.u32, T.u32, a => b => T.u32(U32.max(a, b)))
+
+law u32_shln:
+  Two(Pm.Prim.u32_shln{}, U32, Nat, T.u32, T.nat, a => n => T.u32(U32.shln(a, n)))
+
+law u32_shrn:
+  Two(Pm.Prim.u32_shrn{}, U32, Nat, T.u32, T.nat, a => n => T.u32(U32.shrn(a, n)))
+
+law u32_cmp:
+  Two(Pm.Prim.u32_cmp{}, U32, U32, T.u32, T.u32, a => b => T.cmp(U32.cmp(a, b)))
+
+law u32_is_eq:
+  Two(Pm.Prim.u32_is_eq{}, U32, U32, T.u32, T.u32, a => b => T.bool(U32.is_eq(a, b)))
+
+law u32_is_ne:
+  Two(Pm.Prim.u32_is_ne{}, U32, U32, T.u32, T.u32, a => b => T.bool(U32.is_ne(a, b)))
+
+law u32_is_lt:
+  Two(Pm.Prim.u32_is_lt{}, U32, U32, T.u32, T.u32, a => b => T.bool(U32.is_lt(a, b)))
+
+law u32_is_le:
+  Two(Pm.Prim.u32_is_le{}, U32, U32, T.u32, T.u32, a => b => T.bool(U32.is_le(a, b)))
+
+law u32_is_gt:
+  Two(Pm.Prim.u32_is_gt{}, U32, U32, T.u32, T.u32, a => b => T.bool(U32.is_gt(a, b)))
+
+law u32_is_ge:
+  Two(Pm.Prim.u32_is_ge{}, U32, U32, T.u32, T.u32, a => b => T.bool(U32.is_ge(a, b)))
+
+law u32_is_zero:
+  One(Pm.Prim.u32_is_zero{}, U32, T.u32, a => T.bool(U32.is_zero(a)))
+
+# Bytes and names
+# ---------------
+
+law byte_from_u32:
+  One(Pm.Prim.byte_from_u32{}, U32, T.u32, a => T.byte(Sd.Byte.from_u32(a)))
+
+law byte_to_u32:
+  One(Pm.Prim.byte_to_u32{}, Word(8n), T.byte, b => T.u32(Sd.Byte.to_u32(b)))
+
+law byte_is_eq:
+  Two(Pm.Prim.byte_is_eq{}, Word(8n), Word(8n), T.byte, T.byte, a => b => T.bool(Sd.Byte.is_eq(a, b)))
+
+law name_is_eq:
+  Two(Pm.Prim.name_is_eq{}, List<&2, Word(8n)>, List<&2, Word(8n)>, T.bytes, T.bytes, a => b => T.bool(Sd.Name.is_eq(a, b)))

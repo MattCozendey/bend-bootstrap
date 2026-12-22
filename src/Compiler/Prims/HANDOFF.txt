@@ -1,0 +1,32 @@
+PRIMS: STATE OF THE WORK
+========================
+impl.bend  Prims.of(t): from the defs of a book by name (first def of a name) to the primitives by name.
+spec.bend  36 laws, one for each primitive of group a (the old 36). None is filled yet.
+proofs/    not started.
+
+HOW THE RECOGNITION WORKS
+- A table row: Row{k, p, us, v}: the name (without the start that its table has), the primitive, the defs that it
+  calls, and its body as a pattern (Pat: a term in fewer cells; Pat.def{0n} is the def itself, Pat.def{i} the i-th
+  of us). Rows are in order: a def comes after those that it calls. Table.parts has all tables of Base with the
+  starts of their names; Table.shared is the one of src/Shared/shared.bend.
+- Table.known goes over the rows with a list ks of what is known so far (Known{i, p, k}: the def k of the book is p,
+  i = Prim.id(p)). A def is added when all of us are in ks and its body is exactly Pat.term(v, [its name, their
+  names]). Each body is compared once.
+- The byte functions: their names start with the path from the main file of the book. Prims.of looks at
+  Shared/shared: at the root (src/main.bend) and, by a walk over the parts of paths (Files.known; it stops at the ":"
+  of each file, so it does not see their defs), at all files .../Shared/shared.bend below ../ .
+- Only the search is by names. What counts is the body, so a wrong candidate can only cost speed.
+
+PLAN OF THE PROOFS
+- Good<ds, p, n>: the def n of ds has the body Pat.term(v, n :: ns) for the row (us, v) of p, and Good for each of
+  us with its name in ns. Invariant of ks: i = Prim.id(p) and Good<ds, p, k> for each entry. Needs: Term.is_eq is
+  sound; the trie lemmas of src/Compiler/Naive/proofs/sigs.bend (get.same, ld, get.diff); every def that a part of
+  the trie gives is the first of its name in ds (from Holds).
+- Then one lemma of Eval for each p, from Good<ds, p, n> only, names general: copy them from the old
+  src/Compiler/Machine/prims/impl.bend (sections 3 to 5), whose names are fixed.
+
+LEFT
+1. the proofs of the 36 laws;
+2. group b: U32.mul xor min div mod, Nat.mul min cmp is_ne is_le is_gt divmod div mod; rows and laws;
+3. group c: Word.* at any width, and Word.resize from_nat shl_by shr_by of shared.bend: rows (many exist already as
+   parts of others) and laws.
