@@ -1,11 +1,13 @@
 import Base
 import ../../Shared/shared.bend as Sd
 import ../shared/leb.bend as Lb
+import ../shared/bytes.bend as By
 import ../Names/impl.bend as Nm
 import ../Native/impl.bend as Nt
 import ../Emit/impl.bend as Em
 import ../Runtime/impl.bend as Rt
 import ../Object/impl.bend as Ob
+import ../Module/impl.bend as Md
 
 # Linker
 # ======
@@ -21,34 +23,17 @@ import ../Object/impl.bend as Ob
 # Bytes
 # -----
 
-# add a byte
-def Put(b: U32, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
-  Con{Sd.Byte.from_u32(b), r}
-
-# the bytes bs, then r
-def Puts(bs: List<&2, U32>, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
-  match bs:
-    case Nil{}:
-      r
-    case Con{b, rest}:
-      Put(b, Puts(rest, r))
-
-def Uleb(x: U32, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
-  Lb.Leb.unsigned(~Word(8n), ~Put, x, r)
-
-def Uleb.nat(n: Nat, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
-  Uleb(U32.from_nat(n), r)
-
-def Sleb(hi: U32, lo: U32, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
-  Lb.Leb.signed(~Word(8n), ~Put, hi, lo, r)
-
 # the four bytes in w, the lowest one first
 def Four(+w: U32, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
-  Put(w, Put(U32.shrn(w, 8n), Put(U32.shrn(w, 16n), Put(U32.shrn(w, 24n), r))))
+  By.Put(w, By.Put(U32.shrn(w, 8n), By.Put(U32.shrn(w, 16n), By.Put(U32.shrn(w, 24n), r))))
 
 # the LEB128 of x in 4 bytes, for x < 2^27
 def Leb4(+x: U32, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
-  Put(Lb.Leb.more(x), Put(Lb.Leb.more(U32.shrn(x, 7n)), Put(Lb.Leb.more(U32.shrn(x, 14n)), Put(U32.shrn(x, 21n), r))))
+  By.Put(Lb.Leb.more(x), By.Put(Lb.Leb.more(U32.shrn(x, 7n)), By.Put(Lb.Leb.more(U32.shrn(x, 14n)), By.Put(U32.shrn(x, 21n), r))))
+
+# the first 4 bytes of the LEB128 of a number with the low half x < 2^28, when there are more
+def Low4(+x: U32, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
+  By.Put(Lb.Leb.more(x), By.Put(Lb.Leb.more(U32.shrn(x, 7n)), By.Put(Lb.Leb.more(U32.shrn(x, 14n)), By.Put(Lb.Leb.more(U32.shrn(x, 21n)), r))))
 
 def Sign.byte(is_neg: Bool) -> U32:
   match is_neg:
@@ -62,9 +47,9 @@ def Sign.byte(is_neg: Bool) -> U32:
 def Leb10(n: Nat, +hi: U32, +lo: U32, is_neg: Bool, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
   match n:
     case 0n:
-      Put(Sign.byte(is_neg), r)
+      By.Put(Sign.byte(is_neg), r)
     case 1n+p:
-      Put(Lb.Leb.more(lo), Leb10(p, U32.shrn(hi, 7n), Lb.Leb.next(hi, lo), is_neg, r))
+      By.Put(Lb.Leb.more(lo), Leb10(p, U32.shrn(hi, 7n), Lb.Leb.next(hi, lo), is_neg, r))
 
 # Numbers
 # -------
@@ -176,18 +161,11 @@ def Linker.has(l: Linker, h: Nt.Home) -> Bool:
     case Linker{_, fs, _, _, _}:
       Firsts.has(h, fs)
 
-# the exports: they call the functions of the runtime with 64-bit words
-def Export.alloc() -> Em.Body:
-  Em.Body{0, Em.Bytes([0, 32, 0, 173, 16], Em.Fn.put(Nt.Fn.rt{Rt.Rt.alloc()}, Em.Bytes([167, 11], Nil{})))}
-
-def Export.run() -> Em.Body:
-  Em.Body{1, Em.Bytes([0, 32, 0, 173, 32, 1, 173, 16], Em.Fn.put(Nt.Fn.rt{Rt.Rt.run()}, Em.Bytes([167, 11], Nil{})))}
-
 # the linker of a program that starts with the functions fs. rt: the object of the
 # runtime
 def Linker.start(rt: Ob.Obj, fs: List<&2, Nt.Fun>) -> Linker:
   Linker.add(Linker{Nil{}, Firsts{Nm.Trie.empty{}, Nm.Trie.empty{}, Nm.Trie.empty{}}, Numbers{Nm.Trie.empty{}, U32.to_nat(Em.Kind.label())}, 0n, 0n},
-    Nt.Home.rt{}, Ob.Obj.add(Export.run(), Ob.Obj.add(Export.alloc(), Ob.Obj.funs(fs, rt))))
+    Nt.Home.rt{}, Ob.Obj.add(Md.Export.run(), Ob.Obj.add(Md.Export.alloc(), Ob.Obj.funs(fs, rt))))
 
 # Code
 # ----
@@ -225,26 +203,26 @@ def Parts.link(ps: List<&2, Ob.Part>, +t: Rows, r: List<&2, Word(8n)>) -> List<&
     case Nil{}:
       r
     case Con{Ob.Part.byte{b}, rest}:
-      Parts.link(rest, t, Put(b, r))
+      Parts.link(rest, t, By.Put(b, r))
     case Con{Ob.Part.four{w}, rest}:
       Parts.link(rest, t, Four(w, r))
     case Con{Ob.Part.fn{s, p, u}, rest}:
       Parts.link(rest, t, Leb4(Rows.fn(s, p, u, t), r))
-    case Con{Ob.Part.ref{hi, s, p, u}, rest}:
-      Parts.link(rest, t, Sleb(hi, Rows.fn(s, p, u, t), r))
     case Con{Ob.Part.kind{p}, rest}:
       Parts.link(rest, t, Leb4(Rows.kind(p, t), r))
+    case Con{Ob.Part.fn_low{s, p, u}, rest}:
+      Parts.link(rest, t, Low4(Rows.fn(s, p, u, t), r))
+    case Con{Ob.Part.kind_low{p}, rest}:
+      Parts.link(rest, t, Low4(Rows.kind(p, t), r))
     case Con{Ob.Part.ctor{p, flags, lo}, rest}:
       Parts.link(rest, t, Ctor.bytes(Em.Hi(Rows.kind(p, t), flags), lo, r))
-    case Con{Ob.Part.lab{p}, rest}:
-      Parts.link(rest, t, Sleb(Em.Hi(Em.Kind.lab(), Em.Flag.data()), Rows.kind(p, t), r))
 
 def Bodies.link(bs: List<&2, Ob.Body>, +t: Rows, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
   match bs:
     case Nil{}:
       r
     case Con{Ob.Body{_, size, ps}, rest}:
-      Bodies.link(rest, t, Uleb.nat(size, Parts.link(ps, t, r)))
+      Bodies.link(rest, t, By.Uleb.nat(size, Parts.link(ps, t, r)))
 
 def Tables.rows(t: Ob.Tables, fs: Firsts, ls: Nm.Trie<Nat>) -> Rows:
   match t fs:
@@ -291,7 +269,7 @@ def Digits.put(ds: List<&2, U32>, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
     case Nil{}:
       r
     case Con{d, rest}:
-      Digits.put(rest, Put(d, r))
+      Digits.put(rest, By.Put(d, r))
 
 # the names of n functions: from the function ds of an object on, which is the
 # function i of the module. A name is pre, which has m bytes, the number, and the
@@ -301,14 +279,11 @@ def Names.funs(n: Nat, +pre: List<&2, Word(8n)>, +m: Nat, +end: List<&2, U32>, +
     case 0n:
       r
     case 1n+p:
-      Uleb.nat(i, Uleb.nat(Nat.add(List.length(&2, U32, ds), m),
-        List.append(&2, Word(8n), pre, Digits.put(ds, Puts(end, Names.funs(p, pre, m, end, Digits.next(ds), 1n+i, r))))))
-
-def Bytes.size(k: List<&2, Word(8n)>) -> Nat:
-  List.length(&2, Word(8n), k)
+      By.Uleb.nat(i, By.Uleb.nat(Nat.add(List.length(&2, U32, ds), m),
+        List.append(&2, Word(8n), pre, Digits.put(ds, By.Puts(end, Names.funs(p, pre, m, end, Digits.next(ds), 1n+i, r))))))
 
 def Bytes.snoc(k: List<&2, Word(8n)>, b: U32) -> List<&2, Word(8n)>:
-  List.append(&2, Word(8n), k, Put(b, Nil{}))
+  List.append(&2, Word(8n), k, By.Put(b, Nil{}))
 
 # :, = and ~
 def Side.sign(s: Nt.Side) -> U32:
@@ -324,9 +299,9 @@ def Side.sign(s: Nt.Side) -> U32:
 def Home.names(h: Nt.Home, n: Nat, i: Nat, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
   match h:
     case Nt.Home.def{s, +k}:
-      Names.funs(n, Bytes.snoc(k, Side.sign(s)), 1n+Bytes.size(k), Nil{}, [48], i, r)
+      Names.funs(n, Bytes.snoc(k, Side.sign(s)), 1n+Md.Bytes.size(k), Nil{}, [48], i, r)
     case Nt.Home.rt{}:
-      Names.funs(n, Puts([114, 116, 40], Nil{}), 4n, [41], [48], i, r)
+      Names.funs(n, By.Puts([114, 116, 40], Nil{}), 4n, [41], [48], i, r)
 
 # how many of the n functions of an object have a name: all, or the first one
 def Names.count(all: Bool, n: Nat) -> Nat:
@@ -357,7 +332,7 @@ def Objs.named(os: List<&2, Placed>, +all: Bool, r: Nat) -> Nat:
 def Home.room(h: Nt.Home) -> Nat:
   match h:
     case Nt.Home.def{_, k}:
-      Nat.add(24n, Bytes.size(k))
+      Nat.add(24n, Md.Bytes.size(k))
     case Nt.Home.rt{}:
       24n
 
@@ -373,40 +348,8 @@ def Objs.room(os: List<&2, Placed>, +all: Bool, r: Nat) -> Nat:
 def Names.fit(os: List<&2, Placed>, +all: Bool) -> Bool:
   Nt.Nat.fits(Objs.room(os, all, 32n))
 
-# Sections
-# --------
-
-# the section of the number id with the content c, then r
-def Section(id: U32, +c: List<&2, Word(8n)>, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
-  Put(id, Uleb.nat(Bytes.size(c), List.append(&2, Word(8n), c, r)))
-
-# a section with the content c, at the end
-def Section.last(id: U32, +c: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
-  Put(id, Uleb.nat(Bytes.size(c), c))
-
-def Names.section(+os: List<&2, Placed>, +all: Bool) -> List<&2, Word(8n)>:
-  Section.last(0, Puts([4, 110, 97, 109, 101], Section.last(1, Uleb.nat(Objs.named(os, all, 0n), Objs.names(os, all, Nil{})))))
-
-# n times the byte b, then r
-def Puts.times(n: Nat, +b: U32, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
-  match n:
-    case 0n:
-      r
-    case 1n+p:
-      Put(b, Puts.times(p, b, r))
-
-# the types of the functions that take i words, and up to n - 1 more
-def Types.words(n: Nat, +i: Nat, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
-  match n:
-    case 0n:
-      r
-    case 1n+p:
-      Put(96, Uleb.nat(i, Puts.times(i, 126, Puts([1, 126], Types.words(p, 1n+i, r)))))
-
-# the types: those of alloc and run, then one for each number of words (Emit);
-# top: the last one
-def Types.content(+top: Nat) -> List<&2, Word(8n)>:
-  Uleb.nat(1n+top, Puts([96, 1, 127, 1, 127, 96, 2, 127, 127, 1, 127], Types.words(Nat.sub(top, 1n), 0n, Nil{})))
+# Types
+# -----
 
 def Bodies.top(bs: List<&2, Ob.Body>, r: U32) -> U32:
   match bs:
@@ -427,7 +370,7 @@ def Bodies.types(bs: List<&2, Ob.Body>, r: List<&2, Word(8n)>) -> List<&2, Word(
     case Nil{}:
       r
     case Con{Ob.Body{t, _, _}, rest}:
-      Bodies.types(rest, Uleb(t, r))
+      Bodies.types(rest, By.Uleb(t, r))
 
 # the type of each function
 def Objs.types(os: List<&2, Placed>, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
@@ -436,28 +379,6 @@ def Objs.types(os: List<&2, Placed>, r: List<&2, Word(8n)>) -> List<&2, Word(8n)
       r
     case Con{Placed{_, _, Ob.Obj{_, _, bs, _}}, rest}:
       Objs.types(rest, Bodies.types(bs, r))
-
-# a register that starts at the address a
-def Global(a: Nat, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
-  Puts([126, 1, 66], Sleb(0, Em.Eight(a), Put(11, r)))
-
-# the registers (Native), in the order of their numbers
-def Globals.content() -> List<&2, Word(8n)>:
-  Put(8, Global(Rt.Nursery.start(), Global(Rt.Nursery.lim(), Global(0n, Global(0n, Global(Rt.Old.start(),
-    Global(Nat.add(Rt.Old.slack(), Rt.Old.start()), Global(Nat.mul(Rt.Start.pages(), Nt.Page.words()),
-      Puts([126, 1, 66], Sleb(Em.Hi(Em.Kind.nil(), 0), 0, Put(11, Nil{})))))))))))
-
-# memory, alloc and run, the functions n and n + 1
-def Exports.content(+n: Nat) -> List<&2, Word(8n)>:
-  Puts([3, 6, 109, 101, 109, 111, 114, 121, 2, 0, 5, 97, 108, 108, 111, 99, 0], Uleb.nat(n, Puts([3, 114, 117, 110, 0], Uleb.nat(1n+n, Nil{}))))
-
-# the numbers below n, then r
-def Counts(n: Nat, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
-  match n:
-    case 0n:
-      r
-    case 1n+(+p):
-      Counts(p, Uleb.nat(p, r))
 
 # Module
 # ------
@@ -473,17 +394,25 @@ def Objs.first(os: List<&2, Placed>) -> Nat:
       Objs.first(rest)
 
 # the module of the objects os, which have n functions and size bytes of code
-def Module.bytes(+os: List<&2, Placed>, fs: Firsts, ls: Nm.Trie<Nat>, +n: Nat, size: Nat) -> List<&2, Word(8n)>:
-  Puts([0, 97, 115, 109, 1, 0, 0, 0],
-    Section(1, Types.content(U32.to_nat(Objs.top(os, 0))),
-    Section(3, Uleb.nat(n, Objs.types(os, Nil{})),
-    Section(4, Puts([1, 112, 0], Uleb.nat(n, Nil{})),
-    Section(5, Puts([1, 0], Uleb.nat(Rt.Start.pages(), Nil{})),
-    Section(6, Globals.content(),
-    Section(7, Exports.content(Nat.sub(Objs.first(os), 2n)),
-    Section(9, Puts([1, 0, 65, 0, 11], Uleb.nat(n, Counts(n, Nil{}))),
-    Put(10, Uleb.nat(Nat.add(Ob.Uleb.size(n), size), Uleb.nat(n, Objs.link(os, fs, ls,
-      Names.section(os, Names.fit(os, True{}))))))))))))))
+def Module.bytes(+os: List<&2, Placed>, fs: Firsts, ls: Nm.Trie<Nat>, n: Nat, size: Nat) -> List<&2, Word(8n)>:
+  +alloc = Nat.sub(Objs.first(os), 2n)
+  +all = Names.fit(os, True{})
+  Md.Module.bytes(U32.to_nat(Objs.top(os, 0)), n, Objs.types(os, Nil{}), alloc, 1n+alloc, size,
+    Objs.link(os, fs, ls, Md.Names.section(By.Uleb.nat(Objs.named(os, all, 0n), Objs.names(os, all, Nil{})))))
+
+# whether n has at most 32 - k bits
+def Nat.leaves(k: Nat, n: Nat) -> Bool:
+  match k:
+    case 0n:
+      Nt.Nat.fits(n)
+    case 1n+p:
+      Nat.leaves(p, Nat.double(n))
+
+# whether the format holds a module with n functions and size bytes of code, when m is
+# the number after that of the last label: a number of a function or of a label has 4
+# bytes in LEB128 (Object), and a label has 26 bits of a word (Emit)
+def Module.fits(os: List<&2, Placed>, m: Nat, n: Nat, size: Nat) -> Bool:
+  Nat.leaves(5n, n) && Nat.leaves(6n, m) && Nt.Nat.fits(Nat.add(5n, size)) && Names.fit(os, False{})
 
 def Module.if(fits: Bool, bs: Unit -> List<&2, Word(8n)>) -> Maybe<&2, List<&2, Word(8n)>>:
   match fits:
@@ -492,9 +421,8 @@ def Module.if(fits: Bool, bs: Unit -> List<&2, Word(8n)>) -> Maybe<&2, List<&2, 
     case False{}:
       None{}
 
-# the module of l; None{} when it is too large for the numbers of the format
+# the module of l; None{} when it is too large
 def Linker.module(l: Linker) -> Maybe<&2, List<&2, Word(8n)>>:
   match l:
     case Linker{+os, fs, Numbers{ls, m}, +n, +size}:
-      Module.if(Nat.is_lt(n, U32.to_nat(134217728)) && Nat.is_lt(m, U32.to_nat(67108864)) && Nt.Nat.fits(Nat.add(5n, size)) &&
-        Names.fit(os, False{}), u => Module.bytes(os, fs, ls, n, size))
+      Module.if(Module.fits(os, m, n, size), u => Module.bytes(os, fs, ls, n, size))

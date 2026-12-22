@@ -1,8 +1,9 @@
-# Facts about Wasm: four bytes in one number
-# ==========================================
+# Facts about Wasm: up to four bytes in one number
+# ================================================
 #
-# Pack puts the low bytes of four numbers in one, the first one lowest; Four
-# writes the bytes of a number, the lowest one first: the four bytes again.
+# Object keeps up to three bytes of code in a number, the first one lowest, until the
+# fourth one comes: more1, more2 and more3 are for one byte more after 1, 2 and 3.
+# Four writes the bytes of a number, the lowest one first.
 
 import Base
 import ../../../Shared/shared.bend as Sd
@@ -10,9 +11,6 @@ import ./kit.bend as K
 import ./word.bend as W
 import ./half.bend as H
 import ./leb.bend as L
-
-def Pack(a: U32, b: U32, c: U32, d: U32) -> U32:
-  U32.or(U32.and(a, 255), U32.or(U32.shln(U32.and(b, 255), 8n), U32.or(U32.shln(U32.and(c, 255), 16n), U32.shln(d, 24n))))
 
 def Four(+w: U32, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
   L.Put(w, L.Put(U32.shrn(w, 8n), L.Put(U32.shrn(w, 16n), L.Put(U32.shrn(w, 24n), r))))
@@ -39,59 +37,54 @@ def or.of(+a: Word(8n), +b: Word(8n), +c: Word(8n), +d: Word(8n), +a1: Word(8n),
     Sd.Word.cat(8n, 24n, Word.or(8n, a, a1), Word.or(24n, Sd.Word.cat(8n, 16n, b, Sd.Word.cat(8n, 8n, c, Sd.Word.cat(8n, 0n, d, WNil{}))), Sd.Word.cat(8n, 16n, b1, Sd.Word.cat(8n, 8n, c1, Sd.Word.cat(8n, 0n, d1, WNil{}))))),
     W.or.cat(8n, 24n, a, a1, Sd.Word.cat(8n, 16n, b, Sd.Word.cat(8n, 8n, c, Sd.Word.cat(8n, 0n, d, WNil{}))), Sd.Word.cat(8n, 16n, b1, Sd.Word.cat(8n, 8n, c1, Sd.Word.cat(8n, 0n, d1, WNil{})))))
 
-def low.of(+a: Word(8n), +b: Word(8n), +c: Word(8n), +d: Word(8n)) -> {U32.and(Of(a, b, c, d), 255) == Of(a, Z(), Z(), Z()) : U32}:
-  +r = Sd.Word.cat(8n, 16n, b, Sd.Word.cat(8n, 8n, c, Sd.Word.cat(8n, 0n, d, WNil{})))
-  Equal.cong(Word(32n), U32, w => U32{w}, Word.and(32n, Sd.Word.cat(8n, 24n, a, r), Sd.Word.cat(8n, 24n, W.ones(8n), Word.zero(24n))), Sd.Word.cat(8n, 24n, a, Word.zero(24n)), W.mask.low(8n, 24n, a, r))
+def and.of(+a: Word(8n), +b: Word(8n), +c: Word(8n), +d: Word(8n), +a1: Word(8n), +b1: Word(8n), +c1: Word(8n), +d1: Word(8n)) ->
+  {U32.and(Of(a, b, c, d), Of(a1, b1, c1, d1)) == Of(Word.and(8n, a, a1), Word.and(8n, b, b1), Word.and(8n, c, c1), Word.and(8n, d, d1)) : U32}:
+  %W.and.cat(8n, 0n, d, d1, WNil{}, WNil{}) : {U32.and(Of(a, b, c, d), Of(a1, b1, c1, d1)) == U32{Sd.Word.cat(8n, 24n, Word.and(8n, a, a1), Sd.Word.cat(8n, 16n, Word.and(8n, b, b1), Sd.Word.cat(8n, 8n, Word.and(8n, c, c1), _)))} : U32}
+  %W.and.cat(8n, 8n, c, c1, Sd.Word.cat(8n, 0n, d, WNil{}), Sd.Word.cat(8n, 0n, d1, WNil{})) : {U32.and(Of(a, b, c, d), Of(a1, b1, c1, d1)) == U32{Sd.Word.cat(8n, 24n, Word.and(8n, a, a1), Sd.Word.cat(8n, 16n, Word.and(8n, b, b1), _))} : U32}
+  %W.and.cat(8n, 16n, b, b1, Sd.Word.cat(8n, 8n, c, Sd.Word.cat(8n, 0n, d, WNil{})), Sd.Word.cat(8n, 8n, c1, Sd.Word.cat(8n, 0n, d1, WNil{}))) :
+    {U32.and(Of(a, b, c, d), Of(a1, b1, c1, d1)) == U32{Sd.Word.cat(8n, 24n, Word.and(8n, a, a1), _)} : U32}
+  Equal.cong(Word(32n), U32, w => U32{w}, Word.and(32n, Sd.Word.cat(8n, 24n, a, Sd.Word.cat(8n, 16n, b, Sd.Word.cat(8n, 8n, c, Sd.Word.cat(8n, 0n, d, WNil{})))), Sd.Word.cat(8n, 24n, a1, Sd.Word.cat(8n, 16n, b1, Sd.Word.cat(8n, 8n, c1, Sd.Word.cat(8n, 0n, d1, WNil{}))))),
+    Sd.Word.cat(8n, 24n, Word.and(8n, a, a1), Word.and(24n, Sd.Word.cat(8n, 16n, b, Sd.Word.cat(8n, 8n, c, Sd.Word.cat(8n, 0n, d, WNil{}))), Sd.Word.cat(8n, 16n, b1, Sd.Word.cat(8n, 8n, c1, Sd.Word.cat(8n, 0n, d1, WNil{}))))),
+    W.and.cat(8n, 24n, a, a1, Sd.Word.cat(8n, 16n, b, Sd.Word.cat(8n, 8n, c, Sd.Word.cat(8n, 0n, d, WNil{}))), Sd.Word.cat(8n, 16n, b1, Sd.Word.cat(8n, 8n, c1, Sd.Word.cat(8n, 0n, d1, WNil{})))))
 
-def up8(a: Word(8n)) -> {U32.shln(Of(a, Z(), Z(), Z()), 8n) == Of(Z(), a, Z(), Z()) : U32}:
-  match a:
-    case WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WNil{}}}}}}}}}:
+def of.eq(-a: Word(8n), -b: Word(8n), -c: Word(8n), -d: Word(8n), -a1: Word(8n), -b1: Word(8n), -c1: Word(8n), -d1: Word(8n), ea: {a == a1 : Word(8n)}, eb: {b == b1 : Word(8n)}, ec: {c == c1 : Word(8n)}, ed: {d == d1 : Word(8n)}) ->
+  {Of(a, b, c, d) == Of(a1, b1, c1, d1) : U32}:
+  %ea : {Of(a, b, c, d) == Of(_, b1, c1, d1) : U32}
+  %eb : {Of(a, b, c, d) == Of(a, _, c1, d1) : U32}
+  %ec : {Of(a, b, c, d) == Of(a, b, _, d1) : U32}
+  %ed : {Of(a, b, c, d) == Of(a, b, c, _) : U32}
+  {==}
+
+def M() -> Word(8n):
+  W.ones(8n)
+
+# the lowest byte; the two lowest ones; the three
+def low1(+a: Word(8n), +b: Word(8n), +c: Word(8n), +d: Word(8n)) -> {U32.and(Of(a, b, c, d), 255) == Of(a, Z(), Z(), Z()) : U32}:
+  Equal.trans(U32, U32.and(Of(a, b, c, d), Of(M(), Z(), Z(), Z())), Of(Word.and(8n, a, M()), Word.and(8n, b, Z()), Word.and(8n, c, Z()), Word.and(8n, d, Z())), Of(a, Z(), Z(), Z()), and.of(a, b, c, d, M(), Z(), Z(), Z()),
+    of.eq(Word.and(8n, a, M()), Word.and(8n, b, Z()), Word.and(8n, c, Z()), Word.and(8n, d, Z()), a, Z(), Z(), Z(), W.and.ones(8n, a), W.and.zero(8n, b), W.and.zero(8n, c), W.and.zero(8n, d)))
+
+def low2(+a: Word(8n), +b: Word(8n), +c: Word(8n), +d: Word(8n)) -> {U32.and(Of(a, b, c, d), 65535) == Of(a, b, Z(), Z()) : U32}:
+  Equal.trans(U32, U32.and(Of(a, b, c, d), Of(M(), M(), Z(), Z())), Of(Word.and(8n, a, M()), Word.and(8n, b, M()), Word.and(8n, c, Z()), Word.and(8n, d, Z())), Of(a, b, Z(), Z()), and.of(a, b, c, d, M(), M(), Z(), Z()),
+    of.eq(Word.and(8n, a, M()), Word.and(8n, b, M()), Word.and(8n, c, Z()), Word.and(8n, d, Z()), a, b, Z(), Z(), W.and.ones(8n, a), W.and.ones(8n, b), W.and.zero(8n, c), W.and.zero(8n, d)))
+
+def low3(+a: Word(8n), +b: Word(8n), +c: Word(8n), +d: Word(8n)) -> {U32.and(Of(a, b, c, d), 16777215) == Of(a, b, c, Z()) : U32}:
+  Equal.trans(U32, U32.and(Of(a, b, c, d), Of(M(), M(), M(), Z())), Of(Word.and(8n, a, M()), Word.and(8n, b, M()), Word.and(8n, c, M()), Word.and(8n, d, Z())), Of(a, b, c, Z()), and.of(a, b, c, d, M(), M(), M(), Z()),
+    of.eq(Word.and(8n, a, M()), Word.and(8n, b, M()), Word.and(8n, c, M()), Word.and(8n, d, Z()), a, b, c, Z(), W.and.ones(8n, a), W.and.ones(8n, b), W.and.ones(8n, c), W.and.zero(8n, d)))
+
+def up8(a: Word(8n), b: Word(8n), c: Word(8n), d: Word(8n)) -> {U32.shln(Of(a, b, c, d), 8n) == Of(Z(), a, b, c) : U32}:
+  match a b c d:
+    case WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WNil{}}}}}}}}} WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WNil{}}}}}}}}} WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WNil{}}}}}}}}} WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WNil{}}}}}}}}}:
       {==}
 
-def up16(a: Word(8n)) -> {U32.shln(Of(a, Z(), Z(), Z()), 16n) == Of(Z(), Z(), a, Z()) : U32}:
-  match a:
-    case WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WNil{}}}}}}}}}:
+def up16(a: Word(8n), b: Word(8n), c: Word(8n), d: Word(8n)) -> {U32.shln(Of(a, b, c, d), 16n) == Of(Z(), Z(), a, b) : U32}:
+  match a b c d:
+    case WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WNil{}}}}}}}}} WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WNil{}}}}}}}}} WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WNil{}}}}}}}}} WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WNil{}}}}}}}}}:
       {==}
 
 def up24(a: Word(8n), b: Word(8n), c: Word(8n), d: Word(8n)) -> {U32.shln(Of(a, b, c, d), 24n) == Of(Z(), Z(), Z(), a) : U32}:
   match a b c d:
     case WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WNil{}}}}}}}}} WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WNil{}}}}}}}}} WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WNil{}}}}}}}}} WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WNil{}}}}}}}}}:
       {==}
-
-def pack.of(+a: Word(8n), +b: Word(8n), +c: Word(8n), +d: Word(8n)) ->
-  {U32.or(Of(a, Z(), Z(), Z()), U32.or(Of(Z(), b, Z(), Z()), U32.or(Of(Z(), Z(), c, Z()), Of(Z(), Z(), Z(), d)))) == Of(a, b, c, d) : U32}:
-  %Equal.sym(U32, U32.or(Of(Z(), Z(), c, Z()), Of(Z(), Z(), Z(), d)), Of(Z(), Z(), Word.or(8n, c, Z()), Word.or(8n, Z(), d)), or.of(Z(), Z(), c, Z(), Z(), Z(), Z(), d)) :
-    {U32.or(Of(a, Z(), Z(), Z()), U32.or(Of(Z(), b, Z(), Z()), _)) == Of(a, b, c, d) : U32}
-  %Equal.sym(Word(8n), Word.or(8n, c, Z()), c, W.or.zero(8n, c)) : {U32.or(Of(a, Z(), Z(), Z()), U32.or(Of(Z(), b, Z(), Z()), Of(Z(), Z(), _, Word.or(8n, Z(), d)))) == Of(a, b, c, d) : U32}
-  %Equal.sym(Word(8n), Word.or(8n, Z(), d), d, W.zero.or(8n, d)) : {U32.or(Of(a, Z(), Z(), Z()), U32.or(Of(Z(), b, Z(), Z()), Of(Z(), Z(), c, _))) == Of(a, b, c, d) : U32}
-  %Equal.sym(U32, U32.or(Of(Z(), b, Z(), Z()), Of(Z(), Z(), c, d)), Of(Z(), Word.or(8n, b, Z()), Word.or(8n, Z(), c), Word.or(8n, Z(), d)), or.of(Z(), b, Z(), Z(), Z(), Z(), c, d)) :
-    {U32.or(Of(a, Z(), Z(), Z()), _) == Of(a, b, c, d) : U32}
-  %Equal.sym(Word(8n), Word.or(8n, b, Z()), b, W.or.zero(8n, b)) : {U32.or(Of(a, Z(), Z(), Z()), Of(Z(), _, Word.or(8n, Z(), c), Word.or(8n, Z(), d))) == Of(a, b, c, d) : U32}
-  %Equal.sym(Word(8n), Word.or(8n, Z(), c), c, W.zero.or(8n, c)) : {U32.or(Of(a, Z(), Z(), Z()), Of(Z(), b, _, Word.or(8n, Z(), d))) == Of(a, b, c, d) : U32}
-  %Equal.sym(Word(8n), Word.or(8n, Z(), d), d, W.zero.or(8n, d)) : {U32.or(Of(a, Z(), Z(), Z()), Of(Z(), b, c, _)) == Of(a, b, c, d) : U32}
-  %Equal.sym(U32, U32.or(Of(a, Z(), Z(), Z()), Of(Z(), b, c, d)), Of(Word.or(8n, a, Z()), Word.or(8n, Z(), b), Word.or(8n, Z(), c), Word.or(8n, Z(), d)), or.of(a, Z(), Z(), Z(), Z(), b, c, d)) : {_ == Of(a, b, c, d) : U32}
-  %Equal.sym(Word(8n), Word.or(8n, a, Z()), a, W.or.zero(8n, a)) : {Of(_, Word.or(8n, Z(), b), Word.or(8n, Z(), c), Word.or(8n, Z(), d)) == Of(a, b, c, d) : U32}
-  %Equal.sym(Word(8n), Word.or(8n, Z(), b), b, W.zero.or(8n, b)) : {Of(a, _, Word.or(8n, Z(), c), Word.or(8n, Z(), d)) == Of(a, b, c, d) : U32}
-  %Equal.sym(Word(8n), Word.or(8n, Z(), c), c, W.zero.or(8n, c)) : {Of(a, b, _, Word.or(8n, Z(), d)) == Of(a, b, c, d) : U32}
-  %Equal.sym(Word(8n), Word.or(8n, Z(), d), d, W.zero.or(8n, d)) : {Of(a, b, c, _) == Of(a, b, c, d) : U32}
-  {==}
-
-# four numbers, of which only the low bytes a, b, c, d matter
-def packed(+a: Word(8n), +b: Word(8n), +c: Word(8n), +d: Word(8n), +a1: Word(8n), +a2: Word(8n), +a3: Word(8n), +b1: Word(8n), +b2: Word(8n), +b3: Word(8n), +c1: Word(8n), +c2: Word(8n), +c3: Word(8n), +d1: Word(8n), +d2: Word(8n), +d3: Word(8n)) ->
-  {Pack(Of(a, a1, a2, a3), Of(b, b1, b2, b3), Of(c, c1, c2, c3), Of(d, d1, d2, d3)) == Of(a, b, c, d) : U32}:
-  %Equal.sym(U32, U32.and(Of(a, a1, a2, a3), 255), Of(a, Z(), Z(), Z()), low.of(a, a1, a2, a3)) :
-    {U32.or(_, U32.or(U32.shln(U32.and(Of(b, b1, b2, b3), 255), 8n), U32.or(U32.shln(U32.and(Of(c, c1, c2, c3), 255), 16n), U32.shln(Of(d, d1, d2, d3), 24n)))) == Of(a, b, c, d) : U32}
-  %Equal.sym(U32, U32.and(Of(b, b1, b2, b3), 255), Of(b, Z(), Z(), Z()), low.of(b, b1, b2, b3)) :
-    {U32.or(Of(a, Z(), Z(), Z()), U32.or(U32.shln(_, 8n), U32.or(U32.shln(U32.and(Of(c, c1, c2, c3), 255), 16n), U32.shln(Of(d, d1, d2, d3), 24n)))) == Of(a, b, c, d) : U32}
-  %Equal.sym(U32, U32.and(Of(c, c1, c2, c3), 255), Of(c, Z(), Z(), Z()), low.of(c, c1, c2, c3)) :
-    {U32.or(Of(a, Z(), Z(), Z()), U32.or(U32.shln(Of(b, Z(), Z(), Z()), 8n), U32.or(U32.shln(_, 16n), U32.shln(Of(d, d1, d2, d3), 24n)))) == Of(a, b, c, d) : U32}
-  %Equal.sym(U32, U32.shln(Of(b, Z(), Z(), Z()), 8n), Of(Z(), b, Z(), Z()), up8(b)) :
-    {U32.or(Of(a, Z(), Z(), Z()), U32.or(_, U32.or(U32.shln(Of(c, Z(), Z(), Z()), 16n), U32.shln(Of(d, d1, d2, d3), 24n)))) == Of(a, b, c, d) : U32}
-  %Equal.sym(U32, U32.shln(Of(c, Z(), Z(), Z()), 16n), Of(Z(), Z(), c, Z()), up16(c)) :
-    {U32.or(Of(a, Z(), Z(), Z()), U32.or(Of(Z(), b, Z(), Z()), U32.or(_, U32.shln(Of(d, d1, d2, d3), 24n)))) == Of(a, b, c, d) : U32}
-  %Equal.sym(U32, U32.shln(Of(d, d1, d2, d3), 24n), Of(Z(), Z(), Z(), d), up24(d, d1, d2, d3)) :
-    {U32.or(Of(a, Z(), Z(), Z()), U32.or(Of(Z(), b, Z(), Z()), U32.or(Of(Z(), Z(), c, Z()), _))) == Of(a, b, c, d) : U32}
-  pack.of(a, b, c, d)
 
 def byte.of(a: Word(8n), -b: Word(8n), -c: Word(8n), -d: Word(8n)) -> {Sd.Byte.from_u32(Of(a, b, c, d)) == a : Word(8n)}:
   match a:
@@ -146,18 +139,112 @@ def byte(+u: U32) -> {B0(u) == Sd.Byte.from_u32(u) : Word(8n)}:
   %cut(u) : {B0(u) == Sd.Byte.from_u32(_) : Word(8n)}
   Equal.sym(Word(8n), Sd.Byte.from_u32(Of(B0(u), B1(u), B2(u), B3(u))), B0(u), byte.of(B0(u), B1(u), B2(u), B3(u)))
 
-# the four bytes that were packed
-def four(+a: U32, +b: U32, +c: U32, +d: U32, +r: List<&2, Word(8n)>) -> {Four(Pack(a, b, c, d), r) == L.Put(a, L.Put(b, L.Put(c, L.Put(d, r)))) : List<&2, Word(8n)>}:
-  +w = Of(B0(a), B0(b), B0(c), B0(d))
-  %Equal.sym(U32, Pack(a, b, c, d), w,
-    (%cut(a) : {Pack(_, b, c, d) == w : U32};
-     %cut(b) : {Pack(Of(B0(a), B1(a), B2(a), B3(a)), _, c, d) == w : U32};
-     %cut(c) : {Pack(Of(B0(a), B1(a), B2(a), B3(a)), Of(B0(b), B1(b), B2(b), B3(b)), _, d) == w : U32};
-     %cut(d) : {Pack(Of(B0(a), B1(a), B2(a), B3(a)), Of(B0(b), B1(b), B2(b), B3(b)), Of(B0(c), B1(c), B2(c), B3(c)), _) == w : U32};
-     packed(B0(a), B0(b), B0(c), B0(d), B1(a), B2(a), B3(a), B1(b), B2(b), B3(b), B1(c), B2(c), B3(c), B1(d), B2(d), B3(d))
-     : {Pack(a, b, c, d) == w : U32})) : {Four(_, r) == L.Put(a, L.Put(b, L.Put(c, L.Put(d, r)))) : List<&2, Word(8n)>}
-  %byte(a) : {Four(w, r) == Con{_, L.Put(b, L.Put(c, L.Put(d, r)))} : List<&2, Word(8n)>}
-  %byte(b) : {Four(w, r) == Con{B0(a), Con{_, L.Put(c, L.Put(d, r))}} : List<&2, Word(8n)>}
-  %byte(c) : {Four(w, r) == Con{B0(a), Con{B0(b), Con{_, L.Put(d, r)}}} : List<&2, Word(8n)>}
-  %byte(d) : {Four(w, r) == Con{B0(a), Con{B0(b), Con{B0(c), Con{_, r}}}} : List<&2, Word(8n)>}
-  four.of(B0(a), B0(b), B0(c), B0(d), r)
+def cut4(+u: U32) -> {u == Of(B0(u), B1(u), B2(u), B3(u)) : U32}:
+  Equal.sym(U32, Of(B0(u), B1(u), B2(u), B3(u)), u, cut(u))
+
+# One byte more
+# -------------
+
+def More1(w: U32, b: U32) -> U32:
+  U32.or(U32.and(w, 255), U32.shln(b, 8n))
+
+def More2(w: U32, b: U32) -> U32:
+  U32.or(U32.and(w, 65535), U32.shln(b, 16n))
+
+def More3(w: U32, b: U32) -> U32:
+  U32.or(U32.and(w, 16777215), U32.shln(b, 24n))
+
+def more1.of(+a: Word(8n), +b: Word(8n), +c: Word(8n), +d: Word(8n), +e: Word(8n), +f: Word(8n), +g: Word(8n), +h: Word(8n)) -> {More1(Of(a, b, c, d), Of(e, f, g, h)) == Of(a, e, f, g) : U32}:
+  %Equal.sym(U32, U32.and(Of(a, b, c, d), 255), Of(a, Z(), Z(), Z()), low1(a, b, c, d)) : {U32.or(_, U32.shln(Of(e, f, g, h), 8n)) == Of(a, e, f, g) : U32}
+  %Equal.sym(U32, U32.shln(Of(e, f, g, h), 8n), Of(Z(), e, f, g), up8(e, f, g, h)) : {U32.or(Of(a, Z(), Z(), Z()), _) == Of(a, e, f, g) : U32}
+  Equal.trans(U32, U32.or(Of(a, Z(), Z(), Z()), Of(Z(), e, f, g)), Of(Word.or(8n, a, Z()), Word.or(8n, Z(), e), Word.or(8n, Z(), f), Word.or(8n, Z(), g)), Of(a, e, f, g), or.of(a, Z(), Z(), Z(), Z(), e, f, g),
+    of.eq(Word.or(8n, a, Z()), Word.or(8n, Z(), e), Word.or(8n, Z(), f), Word.or(8n, Z(), g), a, e, f, g, W.or.zero(8n, a), W.zero.or(8n, e), W.zero.or(8n, f), W.zero.or(8n, g)))
+
+def more1.eq(+w: U32, +b: U32) -> {More1(w, b) == Of(B0(w), B0(b), B1(b), B2(b)) : U32}:
+  Equal.trans(U32, More1(w, b), More1(Of(B0(w), B1(w), B2(w), B3(w)), Of(B0(b), B1(b), B2(b), B3(b))), Of(B0(w), B0(b), B1(b), B2(b)),
+    (%cut(w) : {More1(_, b) == More1(Of(B0(w), B1(w), B2(w), B3(w)), Of(B0(b), B1(b), B2(b), B3(b))) : U32}; %cut(b) : {More1(Of(B0(w), B1(w), B2(w), B3(w)), _) == More1(Of(B0(w), B1(w), B2(w), B3(w)), Of(B0(b), B1(b), B2(b), B3(b))) : U32}; {==} : {More1(w, b) == More1(Of(B0(w), B1(w), B2(w), B3(w)), Of(B0(b), B1(b), B2(b), B3(b))) : U32}),
+    more1.of(B0(w), B1(w), B2(w), B3(w), B0(b), B1(b), B2(b), B3(b)))
+
+def more2.of(+a: Word(8n), +b: Word(8n), +c: Word(8n), +d: Word(8n), +e: Word(8n), +f: Word(8n), +g: Word(8n), +h: Word(8n)) -> {More2(Of(a, b, c, d), Of(e, f, g, h)) == Of(a, b, e, f) : U32}:
+  %Equal.sym(U32, U32.and(Of(a, b, c, d), 65535), Of(a, b, Z(), Z()), low2(a, b, c, d)) : {U32.or(_, U32.shln(Of(e, f, g, h), 16n)) == Of(a, b, e, f) : U32}
+  %Equal.sym(U32, U32.shln(Of(e, f, g, h), 16n), Of(Z(), Z(), e, f), up16(e, f, g, h)) : {U32.or(Of(a, b, Z(), Z()), _) == Of(a, b, e, f) : U32}
+  Equal.trans(U32, U32.or(Of(a, b, Z(), Z()), Of(Z(), Z(), e, f)), Of(Word.or(8n, a, Z()), Word.or(8n, b, Z()), Word.or(8n, Z(), e), Word.or(8n, Z(), f)), Of(a, b, e, f), or.of(a, b, Z(), Z(), Z(), Z(), e, f),
+    of.eq(Word.or(8n, a, Z()), Word.or(8n, b, Z()), Word.or(8n, Z(), e), Word.or(8n, Z(), f), a, b, e, f, W.or.zero(8n, a), W.or.zero(8n, b), W.zero.or(8n, e), W.zero.or(8n, f)))
+
+def more2.eq(+w: U32, +b: U32) -> {More2(w, b) == Of(B0(w), B1(w), B0(b), B1(b)) : U32}:
+  Equal.trans(U32, More2(w, b), More2(Of(B0(w), B1(w), B2(w), B3(w)), Of(B0(b), B1(b), B2(b), B3(b))), Of(B0(w), B1(w), B0(b), B1(b)),
+    (%cut(w) : {More2(_, b) == More2(Of(B0(w), B1(w), B2(w), B3(w)), Of(B0(b), B1(b), B2(b), B3(b))) : U32}; %cut(b) : {More2(Of(B0(w), B1(w), B2(w), B3(w)), _) == More2(Of(B0(w), B1(w), B2(w), B3(w)), Of(B0(b), B1(b), B2(b), B3(b))) : U32}; {==} : {More2(w, b) == More2(Of(B0(w), B1(w), B2(w), B3(w)), Of(B0(b), B1(b), B2(b), B3(b))) : U32}),
+    more2.of(B0(w), B1(w), B2(w), B3(w), B0(b), B1(b), B2(b), B3(b)))
+
+def more3.of(+a: Word(8n), +b: Word(8n), +c: Word(8n), +d: Word(8n), +e: Word(8n), +f: Word(8n), +g: Word(8n), +h: Word(8n)) -> {More3(Of(a, b, c, d), Of(e, f, g, h)) == Of(a, b, c, e) : U32}:
+  %Equal.sym(U32, U32.and(Of(a, b, c, d), 16777215), Of(a, b, c, Z()), low3(a, b, c, d)) : {U32.or(_, U32.shln(Of(e, f, g, h), 24n)) == Of(a, b, c, e) : U32}
+  %Equal.sym(U32, U32.shln(Of(e, f, g, h), 24n), Of(Z(), Z(), Z(), e), up24(e, f, g, h)) : {U32.or(Of(a, b, c, Z()), _) == Of(a, b, c, e) : U32}
+  Equal.trans(U32, U32.or(Of(a, b, c, Z()), Of(Z(), Z(), Z(), e)), Of(Word.or(8n, a, Z()), Word.or(8n, b, Z()), Word.or(8n, c, Z()), Word.or(8n, Z(), e)), Of(a, b, c, e), or.of(a, b, c, Z(), Z(), Z(), Z(), e),
+    of.eq(Word.or(8n, a, Z()), Word.or(8n, b, Z()), Word.or(8n, c, Z()), Word.or(8n, Z(), e), a, b, c, e, W.or.zero(8n, a), W.or.zero(8n, b), W.or.zero(8n, c), W.zero.or(8n, e)))
+
+def more3.eq(+w: U32, +b: U32) -> {More3(w, b) == Of(B0(w), B1(w), B2(w), B0(b)) : U32}:
+  Equal.trans(U32, More3(w, b), More3(Of(B0(w), B1(w), B2(w), B3(w)), Of(B0(b), B1(b), B2(b), B3(b))), Of(B0(w), B1(w), B2(w), B0(b)),
+    (%cut(w) : {More3(_, b) == More3(Of(B0(w), B1(w), B2(w), B3(w)), Of(B0(b), B1(b), B2(b), B3(b))) : U32}; %cut(b) : {More3(Of(B0(w), B1(w), B2(w), B3(w)), _) == More3(Of(B0(w), B1(w), B2(w), B3(w)), Of(B0(b), B1(b), B2(b), B3(b))) : U32}; {==} : {More3(w, b) == More3(Of(B0(w), B1(w), B2(w), B3(w)), Of(B0(b), B1(b), B2(b), B3(b))) : U32}),
+    more3.of(B0(w), B1(w), B2(w), B3(w), B0(b), B1(b), B2(b), B3(b)))
+
+# the bytes of u, from its parts
+def at0(+u: U32) -> {Sd.Byte.from_u32(u) == B0(u) : Word(8n)}:
+  Equal.sym(Word(8n), B0(u), Sd.Byte.from_u32(u), byte(u))
+
+def at8(+u: U32) -> {Sd.Byte.from_u32(U32.shrn(u, 8n)) == B1(u) : Word(8n)}:
+  %cut(u) : {Sd.Byte.from_u32(U32.shrn(_, 8n)) == B1(u) : Word(8n)}
+  %Equal.sym(U32, U32.shrn(Of(B0(u), B1(u), B2(u), B3(u)), 8n), Of(B1(u), B2(u), B3(u), Z()), down8(B0(u), B1(u), B2(u), B3(u))) : {Sd.Byte.from_u32(_) == B1(u) : Word(8n)}
+  byte.of(B1(u), B2(u), B3(u), Z())
+
+def at16(+u: U32) -> {Sd.Byte.from_u32(U32.shrn(u, 16n)) == B2(u) : Word(8n)}:
+  %cut(u) : {Sd.Byte.from_u32(U32.shrn(_, 16n)) == B2(u) : Word(8n)}
+  %Equal.sym(U32, U32.shrn(Of(B0(u), B1(u), B2(u), B3(u)), 16n), Of(B2(u), B3(u), Z(), Z()), down16(B0(u), B1(u), B2(u), B3(u))) : {Sd.Byte.from_u32(_) == B2(u) : Word(8n)}
+  byte.of(B2(u), B3(u), Z(), Z())
+
+def con2.eq(-a: Word(8n), -b: Word(8n), -a1: Word(8n), -b1: Word(8n), -r: List<&2, Word(8n)>, ea: {a == a1 : Word(8n)}, eb: {b == b1 : Word(8n)}) -> {Con{a, Con{b, r}} == Con{a1, Con{b1, r}} : List<&2, Word(8n)>}:
+  %ea : {Con{a, Con{b, r}} == Con{_, Con{b1, r}} : List<&2, Word(8n)>}
+  %eb : {Con{a, Con{b, r}} == Con{a, Con{_, r}} : List<&2, Word(8n)>}
+  {==}
+
+# the bytes of a number, when it has the parts a, b, c, d
+def put0(+u: U32, +a: Word(8n), -b: Word(8n), -c: Word(8n), -d: Word(8n), e: {u == Of(a, b, c, d) : U32}) -> {Sd.Byte.from_u32(u) == a : Word(8n)}:
+  %Equal.sym(U32, u, Of(a, b, c, d), e) : {Sd.Byte.from_u32(_) == a : Word(8n)}
+  byte.of(a, b, c, d)
+
+def put8(+u: U32, +a: Word(8n), +b: Word(8n), +c: Word(8n), +d: Word(8n), e: {u == Of(a, b, c, d) : U32}) -> {Sd.Byte.from_u32(U32.shrn(u, 8n)) == b : Word(8n)}:
+  %Equal.sym(U32, u, Of(a, b, c, d), e) : {Sd.Byte.from_u32(U32.shrn(_, 8n)) == b : Word(8n)}
+  %Equal.sym(U32, U32.shrn(Of(a, b, c, d), 8n), Of(b, c, d, Z()), down8(a, b, c, d)) : {Sd.Byte.from_u32(_) == b : Word(8n)}
+  byte.of(b, c, d, Z())
+
+def put16(+u: U32, +a: Word(8n), +b: Word(8n), +c: Word(8n), +d: Word(8n), e: {u == Of(a, b, c, d) : U32}) -> {Sd.Byte.from_u32(U32.shrn(u, 16n)) == c : Word(8n)}:
+  %Equal.sym(U32, u, Of(a, b, c, d), e) : {Sd.Byte.from_u32(U32.shrn(_, 16n)) == c : Word(8n)}
+  %Equal.sym(U32, U32.shrn(Of(a, b, c, d), 16n), Of(c, d, Z(), Z()), down16(a, b, c, d)) : {Sd.Byte.from_u32(_) == c : Word(8n)}
+  byte.of(c, d, Z(), Z())
+
+def same(-x: Word(8n), -y: Word(8n), -z: Word(8n), p: {x == z : Word(8n)}, q: {y == z : Word(8n)}) -> {x == y : Word(8n)}:
+  Equal.trans(Word(8n), x, z, y, p, Equal.sym(Word(8n), y, z, q))
+
+def more1(+w: U32, +b: U32, -r: List<&2, Word(8n)>) -> {L.Put(More1(w, b), L.Put(U32.shrn(More1(w, b), 8n), r)) == L.Put(w, L.Put(b, r)) : List<&2, Word(8n)>}:
+  +u = More1(w, b)
+  con2.eq(Sd.Byte.from_u32(u), Sd.Byte.from_u32(U32.shrn(u, 8n)), Sd.Byte.from_u32(w), Sd.Byte.from_u32(b), r,
+    same(Sd.Byte.from_u32(u), Sd.Byte.from_u32(w), B0(w), put0(u, B0(w), B0(b), B1(b), B2(b), more1.eq(w, b)), at0(w)),
+    same(Sd.Byte.from_u32(U32.shrn(u, 8n)), Sd.Byte.from_u32(b), B0(b), put8(u, B0(w), B0(b), B1(b), B2(b), more1.eq(w, b)), at0(b)))
+
+def more2(+w: U32, +b: U32, +r: List<&2, Word(8n)>) ->
+  {L.Put(More2(w, b), L.Put(U32.shrn(More2(w, b), 8n), L.Put(U32.shrn(More2(w, b), 16n), r))) == L.Put(w, L.Put(U32.shrn(w, 8n), L.Put(b, r))) : List<&2, Word(8n)>}:
+  +u = More2(w, b)
+  %same(Sd.Byte.from_u32(u), Sd.Byte.from_u32(w), B0(w), put0(u, B0(w), B1(w), B0(b), B1(b), more2.eq(w, b)), at0(w)) :
+    {L.Put(u, L.Put(U32.shrn(u, 8n), L.Put(U32.shrn(u, 16n), r))) == Con{_, L.Put(U32.shrn(w, 8n), L.Put(b, r))} : List<&2, Word(8n)>}
+  %same(Sd.Byte.from_u32(U32.shrn(u, 8n)), Sd.Byte.from_u32(U32.shrn(w, 8n)), B1(w), put8(u, B0(w), B1(w), B0(b), B1(b), more2.eq(w, b)), at8(w)) :
+    {L.Put(u, L.Put(U32.shrn(u, 8n), L.Put(U32.shrn(u, 16n), r))) == L.Put(u, Con{_, L.Put(b, r)}) : List<&2, Word(8n)>}
+  %same(Sd.Byte.from_u32(U32.shrn(u, 16n)), Sd.Byte.from_u32(b), B0(b), put16(u, B0(w), B1(w), B0(b), B1(b), more2.eq(w, b)), at0(b)) :
+    {L.Put(u, L.Put(U32.shrn(u, 8n), L.Put(U32.shrn(u, 16n), r))) == L.Put(u, L.Put(U32.shrn(u, 8n), Con{_, r})) : List<&2, Word(8n)>}
+  {==}
+
+def more3(+w: U32, +b: U32, +r: List<&2, Word(8n)>) ->
+  {Four(More3(w, b), r) == L.Put(w, L.Put(U32.shrn(w, 8n), L.Put(U32.shrn(w, 16n), L.Put(b, r)))) : List<&2, Word(8n)>}:
+  %Equal.sym(U32, More3(w, b), Of(B0(w), B1(w), B2(w), B0(b)), more3.eq(w, b)) : {Four(_, r) == L.Put(w, L.Put(U32.shrn(w, 8n), L.Put(U32.shrn(w, 16n), L.Put(b, r)))) : List<&2, Word(8n)>}
+  Equal.trans(List<&2, Word(8n)>, Four(Of(B0(w), B1(w), B2(w), B0(b)), r), Con{B0(w), Con{B1(w), Con{B2(w), Con{B0(b), r}}}}, L.Put(w, L.Put(U32.shrn(w, 8n), L.Put(U32.shrn(w, 16n), L.Put(b, r)))),
+    four.of(B0(w), B1(w), B2(w), B0(b), r),
+    bytes.eq(B0(w), B1(w), B2(w), B0(b), Sd.Byte.from_u32(w), Sd.Byte.from_u32(U32.shrn(w, 8n)), Sd.Byte.from_u32(U32.shrn(w, 16n)), Sd.Byte.from_u32(b), r,
+      byte(w), Equal.sym(Word(8n), Sd.Byte.from_u32(U32.shrn(w, 8n)), B1(w), at8(w)), Equal.sym(Word(8n), Sd.Byte.from_u32(U32.shrn(w, 16n)), B2(w), at16(w)), byte(b)))

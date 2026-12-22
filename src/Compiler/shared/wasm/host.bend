@@ -235,8 +235,8 @@ def quad(+a: Word(8n), +b: Word(8n), +c: Word(8n), +d: Word(8n)) -> {Quad(a, b, 
   %Equal.sym(U32, Sd.Byte.to_u32(b), Pk.Of(b, z, z, z), value(b)) : {U32.or(U32.or(U32.or(Pk.Of(a, z, z, z), U32.shln(_, 8n)), U32.shln(Sd.Byte.to_u32(c), 16n)), U32.shln(Sd.Byte.to_u32(d), 24n)) == Pk.Of(a, b, c, d) : U32}
   %Equal.sym(U32, Sd.Byte.to_u32(c), Pk.Of(c, z, z, z), value(c)) : {U32.or(U32.or(U32.or(Pk.Of(a, z, z, z), U32.shln(Pk.Of(b, z, z, z), 8n)), U32.shln(_, 16n)), U32.shln(Sd.Byte.to_u32(d), 24n)) == Pk.Of(a, b, c, d) : U32}
   %Equal.sym(U32, Sd.Byte.to_u32(d), Pk.Of(d, z, z, z), value(d)) : {U32.or(U32.or(U32.or(Pk.Of(a, z, z, z), U32.shln(Pk.Of(b, z, z, z), 8n)), U32.shln(Pk.Of(c, z, z, z), 16n)), U32.shln(_, 24n)) == Pk.Of(a, b, c, d) : U32}
-  %Equal.sym(U32, U32.shln(Pk.Of(b, z, z, z), 8n), Pk.Of(z, b, z, z), Pk.up8(b)) : {U32.or(U32.or(U32.or(Pk.Of(a, z, z, z), _), U32.shln(Pk.Of(c, z, z, z), 16n)), U32.shln(Pk.Of(d, z, z, z), 24n)) == Pk.Of(a, b, c, d) : U32}
-  %Equal.sym(U32, U32.shln(Pk.Of(c, z, z, z), 16n), Pk.Of(z, z, c, z), Pk.up16(c)) : {U32.or(U32.or(U32.or(Pk.Of(a, z, z, z), Pk.Of(z, b, z, z)), _), U32.shln(Pk.Of(d, z, z, z), 24n)) == Pk.Of(a, b, c, d) : U32}
+  %Equal.sym(U32, U32.shln(Pk.Of(b, z, z, z), 8n), Pk.Of(z, b, z, z), Pk.up8(b, z, z, z)) : {U32.or(U32.or(U32.or(Pk.Of(a, z, z, z), _), U32.shln(Pk.Of(c, z, z, z), 16n)), U32.shln(Pk.Of(d, z, z, z), 24n)) == Pk.Of(a, b, c, d) : U32}
+  %Equal.sym(U32, U32.shln(Pk.Of(c, z, z, z), 16n), Pk.Of(z, z, c, z), Pk.up16(c, z, z, z)) : {U32.or(U32.or(U32.or(Pk.Of(a, z, z, z), Pk.Of(z, b, z, z)), _), U32.shln(Pk.Of(d, z, z, z), 24n)) == Pk.Of(a, b, c, d) : U32}
   %Equal.sym(U32, U32.shln(Pk.Of(d, z, z, z), 24n), Pk.Of(z, z, z, d), Pk.up24(d, z, z, z)) : {U32.or(U32.or(U32.or(Pk.Of(a, z, z, z), Pk.Of(z, b, z, z)), Pk.Of(z, z, c, z)), _) == Pk.Of(a, b, c, d) : U32}
   %Equal.sym(U32, U32.or(Pk.Of(a, z, z, z), Pk.Of(z, b, z, z)), Pk.Of(a, b, z, z), or.last(a, z, z, z, z, b, z, z, a, b, z, z, W.or.zero(8n, a), W.zero.or(8n, b), {==}, {==})) :
     {U32.or(U32.or(_, Pk.Of(z, z, c, z)), Pk.Of(z, z, z, d)) == Pk.Of(a, b, c, d) : U32}

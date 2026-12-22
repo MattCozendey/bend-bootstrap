@@ -1,0 +1,349 @@
+# Link: the codes of operations and expressions fit
+# =================================================
+#
+# The code of an expression pushes its word (put). It is valid when the expression is
+# (Nt.Exp.is_valid).
+
+import Base
+import ../../../Shared/shared.bend as Sd
+import ../../../Book/impl.bend as Bk
+import ../../Native/impl.bend as Nt
+import ../../Emit/impl.bend as Em
+import ../../shared/wasm/kit.bend as K
+import ../../shared/wasm/half.bend as H
+import ./nums.bend as Nu
+import ./low.bend as Lo
+import ./adds.bend as Ad
+import ./words.bend as Wo
+import ./tests.bend as Te
+
+def Is() -> Data:
+  Ad.Is()
+
+def Vs() -> Data:
+  Ad.Vs()
+
+# Operations
+# ----------
+
+# the width of what Prim.mid leaves
+def Prim.wide(p: Nt.Prim) -> Bool:
+  match p:
+    case Nt.Prim.u32_add{}:
+      False{}
+    case Nt.Prim.u32_sub{}:
+      False{}
+    case Nt.Prim.u32_mul{}:
+      False{}
+    case _:
+      True{}
+
+def prim.mid(p: Nt.Prim, -ps: Is(), -us: Vs(), -c: Ad.Cx) -> Ad.Adds(Em.Prim.mid(p, ps), ps, Con{True{}, us}, Con{Prim.wide(p), us}, c):
+  match p:
+    case Nt.Prim.nat_add{}:
+      ({==}, ({==}, {==}))
+    case Nt.Prim.nat_sub{}:
+      ({==}, ({==}, {==}))
+    case Nt.Prim.nat_mul{}:
+      ({==}, ({==}, {==}))
+    case Nt.Prim.nat_double{}:
+      ({==}, ({==}, {==}))
+    case Nt.Prim.nat_pred{}:
+      ({==}, ({==}, {==}))
+    case Nt.Prim.u32_add{}:
+      ({==}, ({==}, {==}))
+    case Nt.Prim.u32_sub{}:
+      ({==}, ({==}, {==}))
+    case Nt.Prim.u32_mul{}:
+      ({==}, ({==}, {==}))
+    case Nt.Prim.u32_and{}:
+      ({==}, ({==}, {==}))
+    case Nt.Prim.u32_or{}:
+      ({==}, ({==}, {==}))
+    case Nt.Prim.u32_xor{}:
+      ({==}, ({==}, {==}))
+    case Nt.Prim.u32_not{}:
+      ({==}, ({==}, {==}))
+    case Nt.Prim.u32_inc{}:
+      ({==}, ({==}, {==}))
+    case Nt.Prim.u32_shl{}:
+      ({==}, ({==}, {==}))
+    case Nt.Prim.u32_shr{}:
+      ({==}, ({==}, {==}))
+    case Nt.Prim.u32_shln{}:
+      ({==}, ({==}, {==}))
+    case Nt.Prim.u32_shrn{}:
+      ({==}, ({==}, {==}))
+    case Nt.Prim.u32_to_nat{}:
+      ({==}, ({==}, {==}))
+    case Nt.Prim.u32_from_nat{}:
+      ({==}, ({==}, {==}))
+    case Nt.Prim.u32_byte{}:
+      ({==}, ({==}, {==}))
+    case Nt.Prim.byte_u32{}:
+      ({==}, ({==}, {==}))
+    case Nt.Prim.word_nat{_}:
+      ({==}, ({==}, {==}))
+    case Nt.Prim.u32_word{}:
+      ({==}, ({==}, {==}))
+    case Nt.Prim.word_tail{_}:
+      ({==}, ({==}, {==}))
+
+# d kinds less, for d <= 34
+def Down.plus(n: Nat) -> Bool:
+  Bool.not(H.sign(Em.Hi(U32.add(2, U32.from_nat(n)), 0)))
+
+def Tail.plus(n: Nat) -> Bool:
+  Bool.not(H.sign(Em.Hi(Em.Kind.word(n), Em.Flag.data())))
+
+def down(+d: U32, -ps: Is(), -us: Vs(), -c: Ad.Cx, h: Wo.Plus(Em.Hi(d, 0))) -> Ad.Adds(Em.Kind.down(d, ps), ps, Con{True{}, us}, Con{True{}, us}, c):
+  ({==}, ({==}, Ad.and(Bool.not(H.sign(Em.Hi(d, 0))), Ad.Fits(ps, c), Ad.Fits(ps, c), h, {==})))
+
+def tail(+n: Nat, -ps: Is(), -us: Vs(), -c: Ad.Cx, h: {Nat.is_le(n, 32n) == True{} : Bool}) -> Ad.Adds(Em.Put.low(Em.Put.shr(1, Em.I64(Em.Hi(Em.Kind.word(n), Em.Flag.data()), 0, Em.Put.or(ps)))), ps, Con{True{}, us}, Con{True{}, us}, c):
+  ({==}, ({==}, Ad.and(Tail.plus(n), Ad.Fits(ps, c), Ad.Fits(ps, c), Wo.each(~Tail.plus, 32n, n, {==}, h), {==})))
+
+# p: its number of bits is no more than 32
+def Prim.is_valid(p: Nt.Prim) -> Bool:
+  match p:
+    case Nt.Prim.word_nat{n}:
+      Nat.is_le(n, 32n)
+    case Nt.Prim.word_tail{n}:
+      Nat.is_le(n, 32n)
+    case _:
+      True{}
+
+def prim.fin(p: Nt.Prim, -ps: Is(), -us: Vs(), +t: U32, +c: Ad.Cx, +h: Te.Ok(t, c), v: {Prim.is_valid(p) == True{} : Bool}) -> Ad.Adds(Em.Prim.fin(p, t, ps), ps, Te.Two(Nt.Prim.is_two(p), Prim.wide(p), us), Con{True{}, us}, c):
+  match p:
+    case Nt.Prim.nat_add{}:
+      ({==}, (Te.t2(t, c, Ad.Seen(ps, c), h), {==}))
+    case Nt.Prim.nat_sub{}:
+      ({==}, (Te.t2(t, c, Ad.Seen(ps, c), h), {==}))
+    case Nt.Prim.nat_mul{}:
+      ({==}, (Te.t2(t, c, Ad.Seen(ps, c), h), {==}))
+    case Nt.Prim.nat_double{}:
+      ({==}, (Te.t4(t, c, Ad.Seen(ps, c), h), {==}))
+    case Nt.Prim.nat_pred{}:
+      ({==}, ({==}, {==}))
+    case Nt.Prim.u32_add{}:
+      ({==}, ({==}, {==}))
+    case Nt.Prim.u32_sub{}:
+      ({==}, ({==}, {==}))
+    case Nt.Prim.u32_mul{}:
+      ({==}, ({==}, {==}))
+    case Nt.Prim.u32_and{}:
+      ({==}, ({==}, {==}))
+    case Nt.Prim.u32_or{}:
+      ({==}, ({==}, {==}))
+    case Nt.Prim.u32_xor{}:
+      ({==}, ({==}, {==}))
+    case Nt.Prim.u32_not{}:
+      ({==}, ({==}, {==}))
+    case Nt.Prim.u32_inc{}:
+      ({==}, ({==}, {==}))
+    case Nt.Prim.u32_shl{}:
+      ({==}, ({==}, {==}))
+    case Nt.Prim.u32_shr{}:
+      ({==}, ({==}, {==}))
+    case Nt.Prim.u32_shln{}:
+      ({==}, (Te.t2(t, c, Ad.Seen(ps, c), h), {==}))
+    case Nt.Prim.u32_shrn{}:
+      ({==}, (Te.t2(t, c, Ad.Seen(ps, c), h), {==}))
+    case Nt.Prim.u32_to_nat{}:
+      ({==}, ({==}, {==}))
+    case Nt.Prim.u32_from_nat{}:
+      ({==}, ({==}, {==}))
+    case Nt.Prim.u32_byte{}:
+      ({==}, ({==}, {==}))
+    case Nt.Prim.byte_u32{}:
+      ({==}, ({==}, {==}))
+    case Nt.Prim.word_nat{+n}:
+      down(U32.add(2, U32.from_nat(n)), ps, us, c, Wo.each(~Down.plus, 32n, n, {==}, v))
+    case Nt.Prim.u32_word{}:
+      ({==}, ({==}, {==}))
+    case Nt.Prim.word_tail{+n}:
+      tail(n, ps, us, c, v)
+
+def Op.wide(o: Nt.Op) -> Bool:
+  match o:
+    case Nt.Op.prim{p}:
+      Prim.wide(p)
+    case _:
+      True{}
+
+def op.mid(o: Nt.Op, -ps: Is(), -us: Vs(), -c: Ad.Cx) -> Ad.Adds(Em.Op.mid(o, ps), ps, Con{True{}, us}, Con{Op.wide(o), us}, c):
+  match o:
+    case Nt.Op.q1{}:
+      ({==}, ({==}, {==}))
+    case Nt.Op.succ{}:
+      ({==}, ({==}, {==}))
+    case Nt.Op.cons{}:
+      ({==}, ({==}, {==}))
+    case Nt.Op.snoc{}:
+      ({==}, ({==}, {==}))
+    case Nt.Op.to_u32{}:
+      ({==}, ({==}, {==}))
+    case Nt.Op.label{}:
+      ({==}, ({==}, {==}))
+    case Nt.Op.build{}:
+      ({==}, ({==}, {==}))
+    case Nt.Op.odd{}:
+      ({==}, ({==}, {==}))
+    case Nt.Op.data{}:
+      ({==}, ({==}, {==}))
+    case Nt.Op.prim{+p}:
+      prim.mid(p, ps, us, c)
+    case Nt.Op.move{}:
+      ({==}, ({==}, {==}))
+    case Nt.Op.adr{}:
+      ({==}, ({==}, {==}))
+    case Nt.Op.fwd{}:
+      ({==}, ({==}, {==}))
+    case Nt.Op.size{}:
+      ({==}, ({==}, {==}))
+    case Nt.Op.plus{}:
+      ({==}, ({==}, {==}))
+    case Nt.Op.minus{}:
+      ({==}, ({==}, {==}))
+    case Nt.Op.at{}:
+      ({==}, ({==}, {==}))
+    case Nt.Op.span{}:
+      ({==}, ({==}, {==}))
+    case Nt.Op.add{}:
+      ({==}, ({==}, {==}))
+    case Nt.Op.sub{}:
+      ({==}, ({==}, {==}))
+    case Nt.Op.half{}:
+      ({==}, ({==}, {==}))
+    case Nt.Op.words{}:
+      ({==}, ({==}, {==}))
+    case Nt.Op.slot{}:
+      ({==}, ({==}, {==}))
+
+def prim.valid(p: Nt.Prim, h: {Nt.Op.is_valid(Nt.Op.prim{p}) == True{} : Bool}) -> {Prim.is_valid(p) == True{} : Bool}:
+  match p:
+    case Nt.Prim.nat_add{}:
+      {==}
+    case Nt.Prim.nat_sub{}:
+      {==}
+    case Nt.Prim.nat_mul{}:
+      {==}
+    case Nt.Prim.nat_double{}:
+      {==}
+    case Nt.Prim.nat_pred{}:
+      {==}
+    case Nt.Prim.u32_add{}:
+      {==}
+    case Nt.Prim.u32_sub{}:
+      {==}
+    case Nt.Prim.u32_mul{}:
+      {==}
+    case Nt.Prim.u32_and{}:
+      {==}
+    case Nt.Prim.u32_or{}:
+      {==}
+    case Nt.Prim.u32_xor{}:
+      {==}
+    case Nt.Prim.u32_not{}:
+      {==}
+    case Nt.Prim.u32_inc{}:
+      {==}
+    case Nt.Prim.u32_shl{}:
+      {==}
+    case Nt.Prim.u32_shr{}:
+      {==}
+    case Nt.Prim.u32_shln{}:
+      {==}
+    case Nt.Prim.u32_shrn{}:
+      {==}
+    case Nt.Prim.u32_to_nat{}:
+      {==}
+    case Nt.Prim.u32_from_nat{}:
+      {==}
+    case Nt.Prim.u32_byte{}:
+      {==}
+    case Nt.Prim.byte_u32{}:
+      {==}
+    case Nt.Prim.word_nat{_}:
+      h
+    case Nt.Prim.u32_word{}:
+      {==}
+    case Nt.Prim.word_tail{_}:
+      h
+
+def op.fin(o: Nt.Op, -ps: Is(), -us: Vs(), +t: U32, +c: Ad.Cx, +h: Te.Ok(t, c), v: {Nt.Op.is_valid(o) == True{} : Bool}) -> Ad.Adds(Em.Op.fin(o, t, ps), ps, Te.Two(Em.Op.is_two(o), Op.wide(o), us), Con{True{}, us}, c):
+  match o:
+    case Nt.Op.q1{}:
+      ({==}, ({==}, {==}))
+    case Nt.Op.succ{}:
+      ({==}, ({==}, {==}))
+    case Nt.Op.cons{}:
+      ({==}, (Te.t2(t, c, Ad.Seen(ps, c), h), {==}))
+    case Nt.Op.snoc{}:
+      ({==}, (Te.t2(t, c, Ad.Seen(ps, c), h), {==}))
+    case Nt.Op.to_u32{}:
+      ({==}, ({==}, {==}))
+    case Nt.Op.label{}:
+      ({==}, ({==}, {==}))
+    case Nt.Op.build{}:
+      ({==}, (Te.t2(t, c, Ad.Seen(ps, c), h), {==}))
+    case Nt.Op.odd{}:
+      ({==}, ({==}, {==}))
+    case Nt.Op.data{}:
+      ({==}, ({==}, {==}))
+    case Nt.Op.prim{+p}:
+      prim.fin(p, ps, us, t, c, h, prim.valid(p, v))
+    case Nt.Op.move{}:
+      ({==}, ({==}, {==}))
+    case Nt.Op.adr{}:
+      ({==}, ({==}, {==}))
+    case Nt.Op.fwd{}:
+      ({==}, ({==}, {==}))
+    case Nt.Op.size{}:
+      ({==}, (Te.t2(t, c, Ad.Seen(ps, c), h), {==}))
+    case Nt.Op.plus{}:
+      ({==}, ({==}, {==}))
+    case Nt.Op.minus{}:
+      ({==}, ({==}, {==}))
+    case Nt.Op.at{}:
+      ({==}, ({==}, {==}))
+    case Nt.Op.span{}:
+      ({==}, ({==}, {==}))
+    case Nt.Op.add{}:
+      ({==}, ({==}, {==}))
+    case Nt.Op.sub{}:
+      ({==}, ({==}, {==}))
+    case Nt.Op.half{}:
+      ({==}, ({==}, {==}))
+    case Nt.Op.words{}:
+      ({==}, ({==}, {==}))
+    case Nt.Op.slot{}:
+      ({==}, ({==}, {==}))
+
+def Shift.small(n: Nat) -> Bool:
+  U32.is_lt(U32.from_nat(n), 64)
+
+def shift.small(+n: Nat, h: {Nat.is_lt(n, 32n) == True{} : Bool}) -> {U32.is_lt(U32.from_nat(n), 64) == True{} : Bool}:
+  Wo.each(~Shift.small, 31n, n, {==}, K.lt.le(n, 32n, h))
+
+# a shift by a constant
+def by.shl.if(ok: Bool, +n: Nat, -ps: Is(), -us: Vs(), -c: Ad.Cx, e: {Nat.is_lt(n, 32n) == ok : Bool}) -> Ad.Adds(Em.Shift.by(ok, Em.Opcode.shl32{}, U32.from_nat(n), ps), ps, Con{True{}, us}, Con{True{}, us}, c):
+  match ok:
+    case True{}:
+      ({==}, ({==}, Ad.and(U32.is_lt(U32.from_nat(n), 64), Ad.Fits(ps, c), Ad.Fits(ps, c), shift.small(n, e), {==})))
+    case False{}:
+      ({==}, ({==}, {==}))
+
+def by.shl(+n: Nat, -ps: Is(), -us: Vs(), -c: Ad.Cx) -> Ad.Adds(Em.Shift.by(Nat.is_lt(n, 32n), Em.Opcode.shl32{}, U32.from_nat(n), ps), ps, Con{True{}, us}, Con{True{}, us}, c):
+  by.shl.if(Nat.is_lt(n, 32n), n, ps, us, c, {==})
+
+# a shift by a constant
+def by.shr.if(ok: Bool, +n: Nat, -ps: Is(), -us: Vs(), -c: Ad.Cx, e: {Nat.is_lt(n, 32n) == ok : Bool}) -> Ad.Adds(Em.Shift.by(ok, Em.Opcode.shr32{}, U32.from_nat(n), ps), ps, Con{True{}, us}, Con{True{}, us}, c):
+  match ok:
+    case True{}:
+      ({==}, ({==}, Ad.and(U32.is_lt(U32.from_nat(n), 64), Ad.Fits(ps, c), Ad.Fits(ps, c), shift.small(n, e), {==})))
+    case False{}:
+      ({==}, ({==}, {==}))
+
+def by.shr(+n: Nat, -ps: Is(), -us: Vs(), -c: Ad.Cx) -> Ad.Adds(Em.Shift.by(Nat.is_lt(n, 32n), Em.Opcode.shr32{}, U32.from_nat(n), ps), ps, Con{True{}, us}, Con{True{}, us}, c):
+  by.shr.if(Nat.is_lt(n, 32n), n, ps, us, c, {==})
+

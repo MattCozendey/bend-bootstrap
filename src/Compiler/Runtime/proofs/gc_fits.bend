@@ -89,3 +89,11 @@ def eight.of(+k: U32, +p: U32, +a: Nat, +cap: Nat, +t: {Eight.test(k, p) == True
 # the address of a word of the memory
 def eight(+a: Nat, +cap: Nat, +c: Cap(Sp.Pages.most(), cap), +h: Sp.Le(1n+a, cap)) -> {Nt.Nat.fits8(a) == True{} : Bool}:
   eight.of(Sp.Pages.most(), 536870911, a, cap, {==}, c, h)
+
+# a sum is stated for any number ask: with the large one Bend would count
+def below.sum(+n: Nat, +cap: Nat, +ask: Nat, +h: Sp.Le(n, cap)) -> Sp.Le(n, Nat.add(ask, Nat.add(cap, cap))):
+  L.lin([n, cap, ask], L.V{0n}, L.P{L.V{2n}, L.P{L.V{1n}, L.V{1n}}}, [L.F{L.V{0n}, L.V{1n}}], (h, Unit{}), {==})
+
+# what is below the end of a memory
+def below(+n: Nat, +cap: Nat, +c: Cap(Sp.Pages.most(), cap), h: Sp.Le(n, cap)) -> {Nt.Nat.fits(n) == True{} : Bool}:
+  near(n, cap, c, below.sum(n, cap, U32.to_nat(Sp.Ask.most()), h))

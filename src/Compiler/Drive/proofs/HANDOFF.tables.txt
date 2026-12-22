@@ -1,0 +1,18 @@
+Drive, package "tables": the laws of tab_spec.bend
+==================================================
+
+FILES
+- tab_kit.bend    small tools: pairs, Bools, lift/lift2 (a function of a Maybe that gives nothing for nothing),
+                  Spot (where the entry of a name is, seen from the last one), More (an environment with more values).
+- tab_less.bend   Less(p, q): each name that stands for a value in p stands for the same one in q. A table that grows
+                  and a hole that becomes known are both so. L.sym, L.syms, L.node, L.frs, L.run, L.pos: what a symbol,
+                  a list, a node, frames, a Run and a state stand for stays.
+- tab_names.bend  the laws sym.grow to atoms.ok (all proven).
+
+FOR OTHER PACKAGES
+- tab_less.bend: L.less.grown makes Less from R.Grown; L.then.use, L.step, L.step2 take a place of K apart.
+- tab_names.bend: clean.term (a clean value is a term), look (look.ok with a value that can be used many times),
+  cons.use and con.look (a list of values taken apart), vals.at, imm.den (a constant at an atom, closure or not).
+
+LEFT
+- Abs.syms, Abs.frs; fun.tpl, pap.tpl, exp.tpl, pushes.ok, join.ok, go.ok; app.starts, eval.starts, ret.starts, start.ok.

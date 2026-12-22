@@ -304,9 +304,9 @@ def Ents.are_right(es: List<&2, Dr.Ent>, m: Nat, +n: Nat) -> Bool:
   match es m:
     case Nil{} 0n:
       Nat.is_eq(n, 0n)
-    case Con{Dr.Ent{Some{Fl.Atom.loc{+j}}, Dr.Node.any{}, _, _}, rest} 1n+p:
+    case Con{Dr.Ent{Some{Fl.Atom.loc{+j}}, Dr.Node.any{}, _, None{}}, rest} 1n+p:
       Bool.and(Nat.is_eq(n, 1n+j), Ents.are_right(rest, p, j))
-    case Con{Dr.Ent{None{}, nd, +so, _}, +rest} 1n+(+p):
+    case Con{Dr.Ent{None{}, nd, +so, None{}}, +rest} 1n+(+p):
       Bool.and(Dr.Sort.is_eq(so, Dr.Node.sort(nd, so, Dr.Tab{rest, p, n})), Ents.are_right(rest, p, n))
     case _ _:
       False{}

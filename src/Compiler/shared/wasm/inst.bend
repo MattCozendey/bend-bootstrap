@@ -40,6 +40,8 @@ def As.value(x: C.As) -> Word(64n):
       H.W64(hi, lo)
     case C.As.ten{hi, lo}:
       H.W64(hi, lo)
+    case C.As.low{hi, lo}:
+      H.W64(hi, lo)
     case C.As.four{y}:
       H.W64(0, y)
     case C.As.mask{m}:
@@ -64,6 +66,8 @@ def eval.const(x: C.As, -s: Ex.Wasm.Store, h: {Mv.As.is_const(x) == True{} : Boo
     case C.As.i64{_, _}:
       {==}
     case C.As.ten{_, _}:
+      {==}
+    case C.As.low{_, _}:
       {==}
     case C.As.four{_}:
       {==}
@@ -91,8 +95,8 @@ def eval.const(x: C.As, -s: Ex.Wasm.Store, h: {Mv.As.is_const(x) == True{} : Boo
       K.ff({Wm.Wasm.eval(C.As.code([C.As.grow{}], Nil{}), s) == Some{S.V(As.value(C.As.grow{}))} : Maybe<&2, Sx.Wasm.Value>}, h)
     case C.As.call{+f}:
       K.ff({Wm.Wasm.eval(C.As.code([C.As.call{f}], Nil{}), s) == Some{S.V(As.value(C.As.call{f}))} : Maybe<&2, Sx.Wasm.Value>}, h)
-    case C.As.tail{+f}:
-      K.ff({Wm.Wasm.eval(C.As.code([C.As.tail{f}], Nil{}), s) == Some{S.V(As.value(C.As.tail{f}))} : Maybe<&2, Sx.Wasm.Value>}, h)
+    case C.As.tail{+y, +f}:
+      K.ff({Wm.Wasm.eval(C.As.code([C.As.tail{y, f}], Nil{}), s) == Some{S.V(As.value(C.As.tail{y, f}))} : Maybe<&2, Sx.Wasm.Value>}, h)
     case C.As.goto{+t}:
       K.ff({Wm.Wasm.eval(C.As.code([C.As.goto{t}], Nil{}), s) == Some{S.V(As.value(C.As.goto{t}))} : Maybe<&2, Sx.Wasm.Value>}, h)
     case C.As.if{+a, +b}:
@@ -300,14 +304,14 @@ def accepted(-fuel: Nat, m: M.Mod, +lim: Word(64n), +gr: List<&2, Bool>, +cs: Li
 
 # all that a module of ours must fulfil
 def Mod.fine(+m: M.Mod) -> Bool:
-  M.Mod.ok(m) && (Mv.Mod.valid(m) && N.fits(32n, F.len(M.Mod.bytes(m))))
+  M.Mod.ok(m) && (Mv.Mod.valid(m) && Sc.Secs.fit(M.Mod.secs(m)))
 
 # the instance that the host gets from the bytes of m
 def started(+fuel: Nat, +m: M.Mod, +lim: Word(64n), +gr: List<&2, Bool>, +cs: List<&2, Nat>, +bits: List<&2, Bool>, +h: {Mod.fine(m) == True{} : Bool}, +hn: {N.fits(32n, Mod.count(m)) == True{} : Bool}, +hl: {Allows(lim, m) == True{} : Bool}) ->
   {Wm.Wasm.instantiate(fuel, M.Mod.bytes(m), Wm.Wasm.Engine{lim, gr, True{}, cs, bits}) == Wm.Wasm.Made.instance{Wm.Wasm.Instance{Fx(m, lim, bits), Start(m, gr, bits), cs}, 0n} : Wm.Wasm.Made}:
   +ok = M.Mod.ok(m)
   +va = Mv.Mod.valid(m)
-  +le = N.fits(32n, F.len(M.Mod.bytes(m)))
+  +le = Sc.Secs.fit(M.Mod.secs(m))
   +h2 = K.and.r(ok, Bool.and(va, le), h)
   +hv = K.and.l(va, le, h2)
   %Equal.sym(Maybe<&2, Sx.Wasm.Module>, Dc.Wasm.decode.module(M.Mod.bytes(m)), Some{M.Mod.module(m)}, M.read(m, K.and.l(ok, Bool.and(va, le), h), K.and.r(va, le, h2))) :

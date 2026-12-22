@@ -363,3 +363,27 @@ def out.cmp(n: Nat, a: Word(n), b: Word(n), +k: Bool) -> {out(n, a, b, True{}, k
     case 1n++p WCon{+x, +t} WCon{+y, +u}:
       Equal.trans(Bool, out(p, t, u, True{}, out.next(x, Bool.not(y), k)), over(Word.cmp(p, t, u), out.next(x, Bool.not(y), k)),
         over(Word.cmp.fin(x, y, Word.cmp(p, t, u)), k), out.cmp(p, t, u, out.next(x, Bool.not(y), k)), over.fin(Word.cmp(p, t, u), x, y, k))
+
+# No bit is set
+# -------------
+
+def is_zero(n: Nat, w: Word(n)) -> Bool:
+  match n w:
+    case 0n WNil{}:
+      True{}
+    case 1n+p WCon{b, t}:
+      Bool.not(b) && is_zero(p, t)
+
+def zero.eq(n: Nat, w: Word(n), +h: {is_zero(n, w) == True{} : Bool}) -> {w == Word.zero(n) : Word(n)}:
+  match n w:
+    case 0n WNil{}:
+      {==}
+    case 1n++p WCon{+b, +t}:
+      con2.eq(p, b, False{}, t, Word.zero(p), K.not.t(b, K.and.l(Bool.not(b), is_zero(p, t), h)), zero.eq(p, t, K.and.r(Bool.not(b), is_zero(p, t), h)))
+
+def is_zero.zero(n: Nat) -> {is_zero(n, Word.zero(n)) == True{} : Bool}:
+  match n:
+    case 0n:
+      {==}
+    case 1n++p:
+      is_zero.zero(p)

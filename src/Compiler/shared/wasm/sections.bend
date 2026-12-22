@@ -53,9 +53,15 @@ def section(+id: U32, +c: List<&2, Word(8n)>, +r: List<&2, Word(8n)>, +h: {N.fit
   Equal.cong(Maybe<&2, Dc.Wasm.Decoded<List<&2, Word(8n)>>>, Maybe<&2, Dc.Wasm.Decoded<Dc.Wasm.Section>>, m => Dc.Wasm.decode.map(List<&2, Word(8n)>, Dc.Wasm.Section, d => Dc.Wasm.Section{v, d}, m),
     Dc.Wasm.decode.take(F.len(c), P.app(c, r)), L.Got(List<&2, Word(8n)>, c, r), F.take(c, r))
 
-# all sections, when 32 bits hold the number lim of their bytes
-def secs(ss: List<&2, Sec>, f: Nat, +lim: Nat, +h: {N.fits(32n, lim) == True{} : Bool}, +g: {Nat.is_le(F.len(Secs.bytes(ss, Nil{})), lim) == True{} : Bool},
-  l: {Nat.is_le(F.len(Secs.bytes(ss, Nil{})), f) == True{} : Bool}) ->
+# whether 32 bits hold the size of each section
+def Secs.fit(ss: List<&2, Sec>) -> Bool:
+  match ss:
+    case Nil{}:
+      True{}
+    case Con{Sec{_, c}, rest}:
+      N.fits(32n, F.len(c)) && Secs.fit(rest)
+
+def secs(ss: List<&2, Sec>, f: Nat, +h: {Secs.fit(ss) == True{} : Bool}, l: {Nat.is_le(F.len(Secs.bytes(ss, Nil{})), f) == True{} : Bool}) ->
   {Dc.Wasm.decode.sections(f, Secs.bytes(ss, Nil{})) == Some{Secs.values(ss)} : Maybe<&2, List<&2, Dc.Wasm.Section>>}:
   match ss f:
     case Nil{} 0n:
@@ -67,13 +73,11 @@ def secs(ss: List<&2, Sec>, f: Nat, +lim: Nat, +h: {N.fits(32n, lim) == True{} :
     case Con{Sec{+id, +c}, +rest} 1n++e:
       +m = Secs.bytes(rest, Nil{})
       +s = F.Sized(c, m)
-      +g2 = K.le.trans(F.len(s), 1n+F.len(s), lim, K.le.succ(F.len(s), F.len(s), K.le.refl(F.len(s))), g)
-      %Equal.sym(Maybe<&2, Dc.Wasm.Decoded<Dc.Wasm.Section>>, Dc.Wasm.decode.section(L.Put(id, s)), L.Got(Dc.Wasm.Section, Sec.value(Sec{id, c}), m),
-        section(id, c, m, N.fits.le(32n, F.len(c), lim, K.le.trans(F.len(c), F.len(s), lim, F.sized.le(c, m), g2), h))) :
+      %Equal.sym(Maybe<&2, Dc.Wasm.Decoded<Dc.Wasm.Section>>, Dc.Wasm.decode.section(L.Put(id, s)), L.Got(Dc.Wasm.Section, Sec.value(Sec{id, c}), m), section(id, c, m, K.and.l(N.fits(32n, F.len(c)), Secs.fit(rest), h))) :
         {Dc.Wasm.decode.sections.got(_, r => Dc.Wasm.decode.sections(e, r)) == Some{Con{Sec.value(Sec{id, c}), Secs.values(rest)}} : Maybe<&2, List<&2, Dc.Wasm.Section>>}
       Equal.cong(Maybe<&2, List<&2, Dc.Wasm.Section>>, Maybe<&2, List<&2, Dc.Wasm.Section>>, u => Dc.Wasm.decode.sections.cons(Sec.value(Sec{id, c}), u),
         Dc.Wasm.decode.sections(e, m), Some{Secs.values(rest)},
-        secs(rest, e, lim, h, K.le.trans(F.len(m), F.len(s), lim, F.sized.le.r(c, m), g2), K.le.trans(F.len(m), F.len(s), e, F.sized.le.r(c, m), l)))
+        secs(rest, e, K.and.r(N.fits(32n, F.len(c)), Secs.fit(rest), h), K.le.trans(F.len(m), F.len(s), e, F.sized.le.r(c, m), l)))
 
 # Contents
 # --------

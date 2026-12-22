@@ -122,6 +122,8 @@ def code.no_data(xs: List<&2, C.As>) -> {Dc.Wasm.instrs.has_data(C.As.code(xs, N
       code.no_data(rest)
     case Con{C.As.ten{_, _}, rest}:
       code.no_data(rest)
+    case Con{C.As.low{_, _}, rest}:
+      code.no_data(rest)
     case Con{C.As.four{_}, rest}:
       code.no_data(rest)
     case Con{C.As.mask{_}, rest}:
@@ -148,7 +150,7 @@ def code.no_data(xs: List<&2, C.As>) -> {Dc.Wasm.instrs.has_data(C.As.code(xs, N
       code.no_data(rest)
     case Con{C.As.call{_}, rest}:
       code.no_data(rest)
-    case Con{C.As.tail{_}, rest}:
+    case Con{C.As.tail{_, _}, rest}:
       code.no_data(rest)
     case Con{C.As.goto{_}, rest}:
       code.no_data(rest)
@@ -260,26 +262,10 @@ def parts(+c1: List<&2, Word(8n)>, +c3: List<&2, Word(8n)>, +c4: List<&2, Word(8
 # Reading a module
 # ----------------
 
-def fits.of(+a: Nat, +lim: Nat, +l: {Nat.is_le(a, lim) == True{} : Bool}, +h: {N.fits(32n, lim) == True{} : Bool}) -> {N.fits(32n, a) == True{} : Bool}:
-  N.fits.le(32n, a, lim, l, h)
-
-# the content of the first section, and the sections after it, are no longer
-# than all of them
-def sec.head(-id: U32, +c: List<&2, Word(8n)>, +rest: List<&2, Sc.Sec>, +lim: Nat, +l: {Nat.is_le(F.len(Sc.Secs.bytes(Con{Sc.Sec{id, c}, rest}, Nil{})), lim) == True{} : Bool}) ->
-  {Nat.is_le(F.len(c), lim) == True{} : Bool}:
-  +s = F.Sized(c, Sc.Secs.bytes(rest, Nil{}))
-  K.le.trans(F.len(c), 1n+F.len(s), lim, K.le.succ(F.len(c), F.len(s), F.sized.le(c, Sc.Secs.bytes(rest, Nil{}))), l)
-
-def sec.tail(-id: U32, +c: List<&2, Word(8n)>, +rest: List<&2, Sc.Sec>, +lim: Nat, +l: {Nat.is_le(F.len(Sc.Secs.bytes(Con{Sc.Sec{id, c}, rest}, Nil{})), lim) == True{} : Bool}) ->
-  {Nat.is_le(F.len(Sc.Secs.bytes(rest, Nil{})), lim) == True{} : Bool}:
-  +m = Sc.Secs.bytes(rest, Nil{})
-  +s = F.Sized(c, m)
-  K.le.trans(F.len(m), 1n+F.len(s), lim, K.le.succ(F.len(m), F.len(s), F.sized.le.r(c, m)), l)
-
 # a list has no more items than bytes
-def list.fits(+n: Nat, +b: List<&2, Word(8n)>, +lim: Nat, +g: {Nat.is_le(n, F.len(b)) == True{} : Bool}, +l: {Nat.is_le(F.len(Sc.List.of(n, b)), lim) == True{} : Bool}, +h: {N.fits(32n, lim) == True{} : Bool}) ->
-  {N.fits(32n, n) == True{} : Bool}:
-  fits.of(n, lim, K.le.trans(n, F.len(b), lim, g, K.le.trans(F.len(b), F.len(Sc.List.of(n, b)), lim, F.skips.le(Sc.List.of(n, b), b, R.skip.uleb(U32.from_nat(n), b)), l)), h)
+def list.fits(+n: Nat, +b: List<&2, Word(8n)>, +g: {Nat.is_le(n, F.len(b)) == True{} : Bool}, +h: {N.fits(32n, F.len(Sc.List.of(n, b))) == True{} : Bool}) -> {N.fits(32n, n) == True{} : Bool}:
+  +c = Sc.List.of(n, b)
+  N.fits.le(32n, n, F.len(c), K.le.trans(n, F.len(b), F.len(c), g, F.skips.le(c, b, R.skip.uleb(U32.from_nat(n), b))), h)
 
 def upto.len(n: Nat, +i: Nat) -> {List.length(&2, U32, Upto(n, i)) == n : Nat}:
   match n:
@@ -341,8 +327,9 @@ def joined(+fs: List<&2, F.Fn>, -ts: List<&2, Sx.Wasm.Functype>, -tabs: List<&2,
       Some{Sx.Wasm.Module{ts, F.Fns.funcs(fs), tabs, mems, gs, Nil{}, els, Nil{}, None{}, es}} : Maybe<&2, Sx.Wasm.Module>}
   {==}
 
-# the decoder reads the bytes of the module m, when 32 bits hold their number
-def read(m: Mod, +h: {Mod.ok(m) == True{} : Bool}, +e: {N.fits(32n, F.len(Mod.bytes(m))) == True{} : Bool}) ->
+# the decoder reads the bytes of the module m, when 32 bits hold the size of each
+# section
+def read(m: Mod, +h: {Mod.ok(m) == True{} : Bool}, +e: {Sc.Secs.fit(Mod.secs(m)) == True{} : Bool}) ->
   {Dc.Wasm.decode.module(Mod.bytes(m)) == Some{Mod.module(m)} : Maybe<&2, Sx.Wasm.Module>}:
   match m:
     case Mod{+ts, +fs, +pages, +gs, +xs, +ns}:
@@ -357,25 +344,25 @@ def read(m: Mod, +h: {Mod.ok(m) == True{} : Bool}, +e: {N.fits(32n, F.len(Mod.by
       +c10 = Sc.List.of(n, F.Fns.bytes(fs, Nil{}))
       +ss = Mod.secs(Mod{ts, fs, pages, gs, xs, ns})
       +b = Sc.Secs.bytes(ss, Nil{})
-      +lim = F.len(b)
-      +fl = N.fits.part(8n, 32n, lim, e)
-      +l0 = K.le.refl(lim)
-      +k1 = sec.head(1, c1, Con{Sc.Sec{3, c3}, Con{Sc.Sec{4, c4}, Con{Sc.Sec{5, c5}, Con{Sc.Sec{6, c6}, Con{Sc.Sec{7, c7}, Con{Sc.Sec{9, c9}, Con{Sc.Sec{10, c10}, names.secs(ns)}}}}}}}, lim, l0)
-      +l1 = sec.tail(1, c1, Con{Sc.Sec{3, c3}, Con{Sc.Sec{4, c4}, Con{Sc.Sec{5, c5}, Con{Sc.Sec{6, c6}, Con{Sc.Sec{7, c7}, Con{Sc.Sec{9, c9}, Con{Sc.Sec{10, c10}, names.secs(ns)}}}}}}}, lim, l0)
-      +k3 = sec.head(3, c3, Con{Sc.Sec{4, c4}, Con{Sc.Sec{5, c5}, Con{Sc.Sec{6, c6}, Con{Sc.Sec{7, c7}, Con{Sc.Sec{9, c9}, Con{Sc.Sec{10, c10}, names.secs(ns)}}}}}}, lim, l1)
-      +l2 = sec.tail(3, c3, Con{Sc.Sec{4, c4}, Con{Sc.Sec{5, c5}, Con{Sc.Sec{6, c6}, Con{Sc.Sec{7, c7}, Con{Sc.Sec{9, c9}, Con{Sc.Sec{10, c10}, names.secs(ns)}}}}}}, lim, l1)
-      +k4 = sec.head(4, c4, Con{Sc.Sec{5, c5}, Con{Sc.Sec{6, c6}, Con{Sc.Sec{7, c7}, Con{Sc.Sec{9, c9}, Con{Sc.Sec{10, c10}, names.secs(ns)}}}}}, lim, l2)
-      +l3 = sec.tail(4, c4, Con{Sc.Sec{5, c5}, Con{Sc.Sec{6, c6}, Con{Sc.Sec{7, c7}, Con{Sc.Sec{9, c9}, Con{Sc.Sec{10, c10}, names.secs(ns)}}}}}, lim, l2)
-      +k5 = sec.head(5, c5, Con{Sc.Sec{6, c6}, Con{Sc.Sec{7, c7}, Con{Sc.Sec{9, c9}, Con{Sc.Sec{10, c10}, names.secs(ns)}}}}, lim, l3)
-      +l4 = sec.tail(5, c5, Con{Sc.Sec{6, c6}, Con{Sc.Sec{7, c7}, Con{Sc.Sec{9, c9}, Con{Sc.Sec{10, c10}, names.secs(ns)}}}}, lim, l3)
-      +k6 = sec.head(6, c6, Con{Sc.Sec{7, c7}, Con{Sc.Sec{9, c9}, Con{Sc.Sec{10, c10}, names.secs(ns)}}}, lim, l4)
-      +l5 = sec.tail(6, c6, Con{Sc.Sec{7, c7}, Con{Sc.Sec{9, c9}, Con{Sc.Sec{10, c10}, names.secs(ns)}}}, lim, l4)
-      +k7 = sec.head(7, c7, Con{Sc.Sec{9, c9}, Con{Sc.Sec{10, c10}, names.secs(ns)}}, lim, l5)
-      +l6 = sec.tail(7, c7, Con{Sc.Sec{9, c9}, Con{Sc.Sec{10, c10}, names.secs(ns)}}, lim, l5)
-      +k9 = sec.head(9, c9, Con{Sc.Sec{10, c10}, names.secs(ns)}, lim, l6)
-      +l7 = sec.tail(9, c9, Con{Sc.Sec{10, c10}, names.secs(ns)}, lim, l6)
-      +k10 = sec.head(10, c10, names.secs(ns), lim, l7)
-      +fn = list.fits(n, F.Fns.bytes(fs, Nil{}), lim, Sc.fns.le(fs, Nil{}), k10, fl)
+      +s9 = {Con{Sc.Sec{10, c10}, names.secs(ns)} : List<&2, Sc.Sec>}
+      +s7 = {Con{Sc.Sec{9, c9}, s9} : List<&2, Sc.Sec>}
+      +s6 = {Con{Sc.Sec{7, c7}, s7} : List<&2, Sc.Sec>}
+      +s5 = {Con{Sc.Sec{6, c6}, s6} : List<&2, Sc.Sec>}
+      +s4 = {Con{Sc.Sec{5, c5}, s5} : List<&2, Sc.Sec>}
+      +s3 = {Con{Sc.Sec{4, c4}, s4} : List<&2, Sc.Sec>}
+      +s1 = {Con{Sc.Sec{3, c3}, s3} : List<&2, Sc.Sec>}
+      +l1 = K.and.r(N.fits(32n, F.len(c1)), Sc.Secs.fit(s1), e)
+      +l3 = K.and.r(N.fits(32n, F.len(c3)), Sc.Secs.fit(s3), l1)
+      +l4 = K.and.r(N.fits(32n, F.len(c4)), Sc.Secs.fit(s4), l3)
+      +l5 = K.and.r(N.fits(32n, F.len(c5)), Sc.Secs.fit(s5), l4)
+      +l6 = K.and.r(N.fits(32n, F.len(c6)), Sc.Secs.fit(s6), l5)
+      +l7 = K.and.r(N.fits(32n, F.len(c7)), Sc.Secs.fit(s7), l6)
+      +l9 = K.and.r(N.fits(32n, F.len(c9)), Sc.Secs.fit(s9), l7)
+      +k1 = K.and.l(N.fits(32n, F.len(c1)), Sc.Secs.fit(s1), e)
+      +k6 = K.and.l(N.fits(32n, F.len(c6)), Sc.Secs.fit(s6), l5)
+      +k7 = K.and.l(N.fits(32n, F.len(c7)), Sc.Secs.fit(s7), l6)
+      +k10 = K.and.l(N.fits(32n, F.len(c10)), Sc.Secs.fit(names.secs(ns)), l9)
+      +fn = list.fits(n, F.Fns.bytes(fs, Nil{}), Sc.fns.le(fs, Nil{}), k10)
       +h1 = K.and.l(It.Tys.ok(ts), F.Fns.ok(fs) && (It.Gls.ok(gs) && It.Xps.ok(xs)), h)
       +h2 = K.and.r(It.Tys.ok(ts), F.Fns.ok(fs) && (It.Gls.ok(gs) && It.Xps.ok(xs)), h)
       +hf = K.and.l(F.Fns.ok(fs), It.Gls.ok(gs) && It.Xps.ok(xs), h2)
@@ -383,16 +370,16 @@ def read(m: Mod, +h: {Mod.ok(m) == True{} : Bool}, +e: {N.fits(32n, F.len(Mod.by
       +hg = K.and.l(It.Gls.ok(gs), It.Xps.ok(xs), h3)
       +hx = K.and.r(It.Gls.ok(gs), It.Xps.ok(xs), h3)
       Equal.trans(Maybe<&2, Sx.Wasm.Module>, Dc.Wasm.decode.module(Header(b)), Dc.Wasm.decode.module.sections(Some{Sc.Secs.values(ss)}), Some{Mod.module(Mod{ts, fs, pages, gs, xs, ns})},
-        header(b, Sc.Secs.values(ss), Sc.secs(ss, lim, lim, fl, K.le.refl(lim), K.le.refl(lim))),
+        header(b, Sc.Secs.values(ss), Sc.secs(ss, F.len(b), e, K.le.refl(F.len(b)))),
         sorted(c1, c3, c4, c5, c6, c7, c9, c10, ns, Mod.module(Mod{ts, fs, pages, gs, xs, ns}),
           parts(c1, c3, c4, c5, c6, c7, c9, c10, It.Tys.types(ts), F.Fns.types(fs), [Sc.Table.of(U32.from_nat(n))], [Sc.Mem.of(pages)], It.Gls.globals(gs), It.Xps.exports(xs), [Sc.Elem.of(Upto(n, 0n))], F.Fns.codes(fs),
             Mod.module(Mod{ts, fs, pages, gs, xs, ns}),
-            Sc.types(ts, h1, list.fits(List.length(&2, It.Ty, ts), It.Tys.bytes(ts, Nil{}), lim, It.tys.le(ts, Nil{}), k1, fl)),
+            Sc.types(ts, h1, list.fits(List.length(&2, It.Ty, ts), It.Tys.bytes(ts, Nil{}), It.tys.le(ts, Nil{}), k1)),
             funcs.nums(fs, fn),
             Sc.table(U32.from_nat(n)),
             Sc.mem(pages),
-            Sc.globals(gs, hg, list.fits(List.length(&2, List<&2, C.As>, gs), It.Gls.bytes(gs, Nil{}), lim, It.gls.le(gs, Nil{}), k6, fl)),
-            Sc.exports(xs, hx, list.fits(List.length(&2, It.Xp, xs), It.Xps.bytes(xs, Nil{}), lim, It.xps.le(xs, Nil{}), k7, fl)),
+            Sc.globals(gs, hg, list.fits(List.length(&2, List<&2, C.As>, gs), It.Gls.bytes(gs, Nil{}), It.gls.le(gs, Nil{}), k6)),
+            Sc.exports(xs, hx, list.fits(List.length(&2, It.Xp, xs), It.Xps.bytes(xs, Nil{}), It.xps.le(xs, Nil{}), k7)),
             Sc.elem(Upto(n, 0n), upto.fits(n, fn)),
-            Sc.codes(fs, lim, hf, fl, k10, Sc.fns.le(fs, Nil{})),
+            Sc.codes(fs, F.len(c10), hf, k10, K.le.refl(F.len(c10)), Sc.fns.le(fs, Nil{})),
             joined(fs, It.Tys.types(ts), [Sc.Table.of(U32.from_nat(n))], [Sc.Mem.of(pages)], It.Gls.globals(gs), It.Xps.exports(xs), [Sc.Elem.of(Upto(n, 0n))]))))

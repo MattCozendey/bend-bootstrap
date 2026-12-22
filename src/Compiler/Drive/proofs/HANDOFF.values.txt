@@ -1,0 +1,20 @@
+PACKAGE "values": the laws of val_spec.bend
+===========================================
+Files (each checks alone in some seconds, with chk.sh):
+- val_kit.bend     tools: Booleans, Maybe, names that compare equal, and the lemmas *.use, which take a fact
+                   {den(..) == Some{x}} apart and prove a goal G(x) from the parts: is.use, no.use, when.use, con.use,
+                   pair.use, ctor.use, fun.use, exp.use. The other way: con.mk, pair.mk, ctor.mk.
+- val_num.bend     numbers: val.number, val.is_number, num.one, num.data, and what others need (below)
+- val_fields.bend  fields of K alone: fields.count, fields.one, row.fields, row.many
+- val_den.bend     val.term, val.data, val.clean; fun.parts and exp.parts (a function, a thunk of Flow taken apart),
+                   no.list (only nil and con stand for lists), nat.term, word.term, num.clean
+- val_view.bend    val.view, view.val, val.two; chain.den (the pairs of a list of fields)
+- val_norm.bend    fields.row, val.norm; fields.ok (Flow's fields are those of K), length.same, lab.not, view.dead
+- val_pack.bend    val.pack; pack.view: Val.view(Val.pack(k, vs)) is Some{View{k, vs}}; special.named, unbit.name
+- val_words.bend   num.words, val.words, vals.words, stack.words; small (the three measures at once), frame.use
+- val_imm.bend     val.imm
+
+HOW TO WRITE SUCH A PROOF
+- Match on the value of Flow first; then use the .use lemma of its case with the goal as a function of x.
+- A wildcard case gives no information in a proof: write each constructor.
+- R.K.view(tup{Q0, y, z}) does not compute until y is a constructor: use val_norm's view.dead.

@@ -233,6 +233,8 @@ def As.is_const(x: C.As) -> Bool:
       True{}
     case C.As.ten{_, _}:
       True{}
+    case C.As.low{_, _}:
+      True{}
     case C.As.four{_}:
       True{}
     case C.As.mask{_}:
@@ -260,6 +262,8 @@ def global(x: C.As, -c: Vd.Wasm.Ctx, -hs: List<&2, Sx.Wasm.Globaltype>, h: {As.i
       {==}
     case C.As.ten{_, _}:
       {==}
+    case C.As.low{_, _}:
+      {==}
     case C.As.four{_}:
       {==}
     case C.As.mask{_}:
@@ -286,8 +290,8 @@ def global(x: C.As, -c: Vd.Wasm.Ctx, -hs: List<&2, Sx.Wasm.Globaltype>, h: {As.i
       K.ff({Vd.Wasm.valid.is_global(c, hs, V.Global(), C.As.code([C.As.grow{}], Nil{})) == True{} : Bool}, h)
     case C.As.call{+f}:
       K.ff({Vd.Wasm.valid.is_global(c, hs, V.Global(), C.As.code([C.As.call{f}], Nil{})) == True{} : Bool}, h)
-    case C.As.tail{+f}:
-      K.ff({Vd.Wasm.valid.is_global(c, hs, V.Global(), C.As.code([C.As.tail{f}], Nil{})) == True{} : Bool}, h)
+    case C.As.tail{+y, +f}:
+      K.ff({Vd.Wasm.valid.is_global(c, hs, V.Global(), C.As.code([C.As.tail{y, f}], Nil{})) == True{} : Bool}, h)
     case C.As.goto{+t}:
       K.ff({Vd.Wasm.valid.is_global(c, hs, V.Global(), C.As.code([C.As.goto{t}], Nil{})) == True{} : Bool}, h)
     case C.As.if{+a, +b}:
@@ -546,6 +550,8 @@ def const.refs(x: C.As, -r: List<&2, U32>, h: {As.is_const(x) == True{} : Bool})
       {==}
     case C.As.ten{_, _}:
       {==}
+    case C.As.low{_, _}:
+      {==}
     case C.As.four{_}:
       {==}
     case C.As.mask{_}:
@@ -572,8 +578,8 @@ def const.refs(x: C.As, -r: List<&2, U32>, h: {As.is_const(x) == True{} : Bool})
       K.ff({Vd.Wasm.valid.refs.expr(C.As.code([C.As.grow{}], Nil{}), r) == r : List<&2, U32>}, h)
     case C.As.call{+f}:
       K.ff({Vd.Wasm.valid.refs.expr(C.As.code([C.As.call{f}], Nil{}), r) == r : List<&2, U32>}, h)
-    case C.As.tail{+f}:
-      K.ff({Vd.Wasm.valid.refs.expr(C.As.code([C.As.tail{f}], Nil{}), r) == r : List<&2, U32>}, h)
+    case C.As.tail{+y, +f}:
+      K.ff({Vd.Wasm.valid.refs.expr(C.As.code([C.As.tail{y, f}], Nil{}), r) == r : List<&2, U32>}, h)
     case C.As.goto{+t}:
       K.ff({Vd.Wasm.valid.refs.expr(C.As.code([C.As.goto{t}], Nil{}), r) == r : List<&2, U32>}, h)
     case C.As.if{+a, +b}:

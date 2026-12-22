@@ -112,6 +112,8 @@ def As.typed(xs: List<&2, C.As>, +n: V.Cn, +w: Bool, vs: List<&2, Bool>) -> Mayb
       As.typed(rest, n, w, Con{True{}, us})
     case Con{C.As.ten{_, _}, rest} us:
       As.typed(rest, n, w, Con{True{}, us})
+    case Con{C.As.low{_, _}, rest} us:
+      As.typed(rest, n, w, Con{True{}, us})
     case Con{C.As.four{_}, rest} us:
       As.typed(rest, n, w, Con{True{}, us})
     case Con{C.As.mask{_}, rest} us:
@@ -138,7 +140,7 @@ def As.typed(xs: List<&2, C.As>, +n: V.Cn, +w: Bool, vs: List<&2, Bool>) -> Mayb
       when(V.same(b, w), As.typed(rest, n, w, Con{w, us}))
     case Con{C.As.call{f}, rest} us:
       Call.typed(V.Cn.sig(n, f), us, r => As.typed(rest, n, w, r))
-    case Con{C.As.tail{f}, Nil{}} us:
+    case Con{C.As.tail{_, f}, Nil{}} us:
       Tail.typed(V.Cn.sig(n, f), w, us)
     case Con{C.As.goto{t}, Nil{}} Con{False{}, us}:
       Tail.typed(V.Cn.type(n, t), w, us)
@@ -254,20 +256,20 @@ def tail.pops(m: Maybe<&2, List<&2, Bool>>, +t: Out, e: {Tail.after(m) == Some{t
     case None{}:
       K.none.some(Out, K.P2({Some{Out.dead{}} == Some{t} : Maybe<&2, Out>}, {None{} == Some{K.Maybe.or_else(List<&2, Bool>, None{}, Nil{})} : Maybe<&2, List<&2, Bool>>}), t, e)
 
-def tail.of(+n: V.Cn, +w: Bool, +lb: Labels(), +vs: List<&2, Bool>, +k: Nat, +t: Out, +f: U32, +p: Nat, h: {V.Cn.sig(n, f) == Some{It.Ty{p, w}} : Maybe<&2, It.Ty>},
-  r: K.P2({Some{Out.dead{}} == Some{t} : Maybe<&2, Out>}, {V.Pops(p, w, vs) == Some{K.Maybe.or_else(List<&2, Bool>, V.Pops(p, w, vs), Nil{})} : Maybe<&2, List<&2, Bool>>})) -> Sound([C.As.tail{f}], n, w, lb, vs, k, t):
+def tail.of(+y: Bool, +n: V.Cn, +w: Bool, +lb: Labels(), +vs: List<&2, Bool>, +k: Nat, +t: Out, +f: U32, +p: Nat, h: {V.Cn.sig(n, f) == Some{It.Ty{p, w}} : Maybe<&2, It.Ty>},
+  r: K.P2({Some{Out.dead{}} == Some{t} : Maybe<&2, Out>}, {V.Pops(p, w, vs) == Some{K.Maybe.or_else(List<&2, Bool>, V.Pops(p, w, vs), Nil{})} : Maybe<&2, List<&2, Bool>>})) -> Sound([C.As.tail{y, f}], n, w, lb, vs, k, t):
   (e, hp) = r
-  stop(Sx.Wasm.Instr.return_call{f}, n, w, lb, vs, k, t, [C.As.tail{f}], {==}, V.tail(n, w, lb, vs, K.Maybe.or_else(List<&2, Bool>, V.Pops(p, w, vs), Nil{}), k, Nil{}, f, p, h, hp), e)
+  stop(Sx.Wasm.Instr.return_call{f}, n, w, lb, vs, k, t, [C.As.tail{y, f}], {==}, V.tail(n, w, lb, vs, K.Maybe.or_else(List<&2, Bool>, V.Pops(p, w, vs), Nil{}), k, Nil{}, f, p, h, hp), e)
 
-def tail(s: Maybe<&2, It.Ty>, +n: V.Cn, +w: Bool, +lb: Labels(), +vs: List<&2, Bool>, +k: Nat, +t: Out, +f: U32, +h: {V.Cn.sig(n, f) == s : Maybe<&2, It.Ty>}, +e: {Tail.typed(s, w, vs) == Some{t} : Maybe<&2, Out>}) ->
-  Sound([C.As.tail{f}], n, w, lb, vs, k, t):
+def tail(s: Maybe<&2, It.Ty>, +y: Bool, +n: V.Cn, +w: Bool, +lb: Labels(), +vs: List<&2, Bool>, +k: Nat, +t: Out, +f: U32, +h: {V.Cn.sig(n, f) == s : Maybe<&2, It.Ty>}, +e: {Tail.typed(s, w, vs) == Some{t} : Maybe<&2, Out>}) ->
+  Sound([C.As.tail{y, f}], n, w, lb, vs, k, t):
   match s:
     case Some{It.Ty{+p, +v}}:
       +q = V.same.eq(v, w, when.ok(V.same(v, w), Tail.after(V.Pops(p, v, vs)), t, e))
-      tail.of(n, w, lb, vs, k, t, f, p, (%q : {V.Cn.sig(n, f) == Some{It.Ty{p, _}} : Maybe<&2, It.Ty>}; h : {V.Cn.sig(n, f) == Some{It.Ty{p, w}} : Maybe<&2, It.Ty>}),
+      tail.of(y, n, w, lb, vs, k, t, f, p, (%q : {V.Cn.sig(n, f) == Some{It.Ty{p, _}} : Maybe<&2, It.Ty>}; h : {V.Cn.sig(n, f) == Some{It.Ty{p, w}} : Maybe<&2, It.Ty>}),
         tail.pops(V.Pops(p, w, vs), t, (%q : {Tail.after(V.Pops(p, _, vs)) == Some{t} : Maybe<&2, Out>}; when.r(V.same(v, w), Tail.after(V.Pops(p, v, vs)), t, e) : {Tail.after(V.Pops(p, w, vs)) == Some{t} : Maybe<&2, Out>})))
     case None{}:
-      K.none.some(Out, Sound([C.As.tail{f}], n, w, lb, vs, k, t), t, e)
+      K.none.some(Out, Sound([C.As.tail{y, f}], n, w, lb, vs, k, t), t, e)
 
 def goto.of(+n: V.Cn, +w: Bool, +lb: Labels(), +vs: List<&2, Bool>, +k: Nat, +t: Out, +y: U32, +p: Nat, h: {V.Cn.type(n, y) == Some{It.Ty{p, w}} : Maybe<&2, It.Ty>},
   r: K.P2({Some{Out.dead{}} == Some{t} : Maybe<&2, Out>}, {V.Pops(p, w, vs) == Some{K.Maybe.or_else(List<&2, Bool>, V.Pops(p, w, vs), Nil{})} : Maybe<&2, List<&2, Bool>>})) -> Sound([C.As.goto{y}], n, w, lb, Con{False{}, vs}, k, t):
@@ -468,6 +470,8 @@ def sound(xs: List<&2, C.As>, +n: V.Cn, +w: Bool, +lb: Labels(), vs: List<&2, Bo
       step(Sx.Wasm.Instr.const{Sx.Wasm.Value.i64{H.W64(hi, lo)}}, rest, n, w, lb, us, Con{True{}, us}, k, t, Con{C.As.i64{hi, lo}, rest}, {==}, V.const64(H.W64(hi, lo), n, w, lb, us, k, C.As.code(rest, Nil{})), sound(rest, n, w, lb, Con{True{}, us}, k, t, hs, e))
     case Con{C.As.ten{+hi, +lo}, +rest} +us:
       step(Sx.Wasm.Instr.const{Sx.Wasm.Value.i64{H.W64(hi, lo)}}, rest, n, w, lb, us, Con{True{}, us}, k, t, Con{C.As.ten{hi, lo}, rest}, {==}, V.const64(H.W64(hi, lo), n, w, lb, us, k, C.As.code(rest, Nil{})), sound(rest, n, w, lb, Con{True{}, us}, k, t, hs, e))
+    case Con{C.As.low{+hi, +lo}, +rest} +us:
+      step(Sx.Wasm.Instr.const{Sx.Wasm.Value.i64{H.W64(hi, lo)}}, rest, n, w, lb, us, Con{True{}, us}, k, t, Con{C.As.low{hi, lo}, rest}, {==}, V.const64(H.W64(hi, lo), n, w, lb, us, k, C.As.code(rest, Nil{})), sound(rest, n, w, lb, Con{True{}, us}, k, t, hs, e))
     case Con{C.As.four{+x}, +rest} +us:
       step(Sx.Wasm.Instr.const{Sx.Wasm.Value.i64{H.W64(0, x)}}, rest, n, w, lb, us, Con{True{}, us}, k, t, Con{C.As.four{x}, rest}, {==}, V.const64(H.W64(0, x), n, w, lb, us, k, C.As.code(rest, Nil{})), sound(rest, n, w, lb, Con{True{}, us}, k, t, hs, e))
     case Con{C.As.mask{+m}, +rest} +us:
@@ -533,10 +537,10 @@ def sound(xs: List<&2, C.As>, +n: V.Cn, +w: Bool, +lb: Labels(), vs: List<&2, Bo
         sound(rest, n, w, lb, Con{w, us}, k, t, K.and.r(Nat.is_lt(U32.to_nat(i), k), As.seen(rest, n, k), hs), e))
     case Con{C.As.call{+f}, +rest} +us:
       call(V.Cn.sig(n, f), n, w, lb, us, k, t, f, rest, {==}, e, r => d => sound(rest, n, w, lb, r, k, t, hs, d))
-    case Con{C.As.tail{+f}, Nil{}} +us:
-      tail(V.Cn.sig(n, f), n, w, lb, us, k, t, f, {==}, e)
-    case Con{C.As.tail{+f}, Con{+x, +rest}} +us:
-      K.none.some(Out, Sound(Con{C.As.tail{f}, Con{x, rest}}, n, w, lb, us, k, t), t, e)
+    case Con{C.As.tail{+y, +f}, Nil{}} +us:
+      tail(V.Cn.sig(n, f), y, n, w, lb, us, k, t, f, {==}, e)
+    case Con{C.As.tail{+y, +f}, Con{+x, +rest}} +us:
+      K.none.some(Out, Sound(Con{C.As.tail{y, f}, Con{x, rest}}, n, w, lb, us, k, t), t, e)
     case Con{C.As.goto{+y}, Nil{}} Con{False{}, +us}:
       goto(V.Cn.type(n, y), n, w, lb, us, k, t, y, {==}, e)
     case Con{C.As.goto{+y}, Nil{}} Nil{}:

@@ -266,11 +266,13 @@ def Mask.word(m: Mask) -> Word(64n):
 
 type As is Data:
   As.op{o: Op}
-  # constants: 32 bits, below 64; 64 bits that are not negative; the same in 10
-  # bytes, and below 2^27 in 4 bytes; and a mask
+  # constants: 32 bits, below 64; 64 bits that are not negative; any in 10 bytes; one
+  # with a low half below 2^28 in 4 bytes, and a high half whose 3 lowest bits are 0;
+  # below 2^27 in 4 bytes; and a mask
   As.i32{x: U32}
   As.i64{hi: U32, lo: U32}
   As.ten{hi: U32, lo: U32}
+  As.low{hi: U32, lo: U32}
   As.four{x: U32}
   As.mask{m: Mask}
   # the local i
@@ -286,10 +288,10 @@ type As is Data:
   As.load8{}
   As.store8{}
   As.grow{}
-  # call the function f < 2^27; go on with it; go on with the function whose
-  # number is on the stack, of the type t
+  # call the function f; go on with it: its number is below 2^27 and takes 4 bytes
+  # when long; go on with the function whose number is on the stack, of the type t
   As.call{f: U32}
-  As.tail{f: U32}
+  As.tail{long: Bool, f: U32}
   As.goto{t: U32}
   # if, of one result of 64 bits; and of none, with no else
   As.if{a: List<&2, As>, b: List<&2, As>}
@@ -301,6 +303,21 @@ def Op.put(b: Maybe<&2, U32>, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
       L.Put(x, r)
     case None{}:
       r
+
+# the number of a function, in 4 bytes when long
+def Num.put(long: Bool, f: U32, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
+  match long:
+    case True{}:
+      Fx.Four(f, r)
+    case False{}:
+      L.Uleb(f, r)
+
+def Num.fits(long: Bool, f: U32) -> Bool:
+  match long:
+    case True{}:
+      Fx.small(f)
+    case False{}:
+      True{}
 
 # the bytes of the code xs, then r
 def As.bytes(xs: List<&2, As>, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
@@ -315,6 +332,8 @@ def As.bytes(xs: List<&2, As>, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
       L.Put(66, L.Sleb(hi, lo, As.bytes(rest, r)))
     case Con{As.ten{+hi, lo}, rest}:
       L.Put(66, Fx.Ten(9n, hi, lo, U32.is_ge(hi, 2147483648), As.bytes(rest, r)))
+    case Con{As.low{hi, lo}, rest}:
+      L.Put(66, Fx.Low(hi, lo, As.bytes(rest, r)))
     case Con{As.four{x}, rest}:
       L.Put(66, Fx.Four(x, As.bytes(rest, r)))
     case Con{As.mask{m}, rest}:
@@ -340,9 +359,9 @@ def As.bytes(xs: List<&2, As>, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
     case Con{As.grow{}, rest}:
       L.Put(64, L.Put(0, As.bytes(rest, r)))
     case Con{As.call{f}, rest}:
-      L.Put(16, Fx.Four(f, As.bytes(rest, r)))
-    case Con{As.tail{f}, rest}:
-      L.Put(18, Fx.Four(f, As.bytes(rest, r)))
+      L.Put(16, L.Uleb(f, As.bytes(rest, r)))
+    case Con{As.tail{long, f}, rest}:
+      L.Put(18, Num.put(long, f, As.bytes(rest, r)))
     case Con{As.goto{t}, rest}:
       L.Put(19, L.Uleb(t, L.Put(0, As.bytes(rest, r))))
     case Con{As.if{a, b}, rest}:
@@ -373,6 +392,8 @@ def As.code(xs: List<&2, As>, k: List<&2, Sx.Wasm.Instr>) -> List<&2, Sx.Wasm.In
       Con{Sx.Wasm.Instr.const{Sx.Wasm.Value.i64{H.W64(hi, lo)}}, As.code(rest, k)}
     case Con{As.ten{hi, lo}, rest}:
       Con{Sx.Wasm.Instr.const{Sx.Wasm.Value.i64{H.W64(hi, lo)}}, As.code(rest, k)}
+    case Con{As.low{hi, lo}, rest}:
+      Con{Sx.Wasm.Instr.const{Sx.Wasm.Value.i64{H.W64(hi, lo)}}, As.code(rest, k)}
     case Con{As.four{x}, rest}:
       Con{Sx.Wasm.Instr.const{Sx.Wasm.Value.i64{H.W64(0, x)}}, As.code(rest, k)}
     case Con{As.mask{m}, rest}:
@@ -399,7 +420,7 @@ def As.code(xs: List<&2, As>, k: List<&2, Sx.Wasm.Instr>) -> List<&2, Sx.Wasm.In
       Con{Sx.Wasm.Instr.memory_grow{0}, As.code(rest, k)}
     case Con{As.call{f}, rest}:
       Con{Sx.Wasm.Instr.call{f}, As.code(rest, k)}
-    case Con{As.tail{f}, rest}:
+    case Con{As.tail{_, f}, rest}:
       Con{Sx.Wasm.Instr.return_call{f}, As.code(rest, k)}
     case Con{As.goto{t}, rest}:
       Con{Sx.Wasm.Instr.return_call_indirect{0, t}, As.code(rest, k)}
@@ -417,16 +438,16 @@ def As.fits(x: As) -> Bool:
       U32.is_lt(y, 64)
     case As.i64{hi, _}:
       Bool.not(H.sign(hi))
+    case As.low{hi, lo}:
+      Fx.High(hi) && Fx.is_cut(lo)
     case As.four{y}:
       Fx.small(y)
     case As.reg{i}:
       U32.is_lt(i, 128)
     case As.reg_set{i}:
       U32.is_lt(i, 128)
-    case As.call{f}:
-      Fx.small(f)
-    case As.tail{f}:
-      Fx.small(f)
+    case As.tail{long, f}:
+      Num.fits(long, f)
     case _:
       True{}
 
