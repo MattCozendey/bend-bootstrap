@@ -180,6 +180,19 @@ def exports.fit(+a: Nat, +r: Nat) -> {N.fits(32n, F.len(Sc.List.of(List.length(&
   N.fits.le(32n, F.len(Sc.List.of(List.length(&2, It.Xp, Mp.Exports(a, r)), It.Xps.bytes(Mp.Exports(a, r), Nil{}))), 32n,
     K.le.trans(17n+F.len(L.Uleb(U32.from_nat(a), y)), 22n+F.len(y), 32n, uleb.size(U32.from_nat(a), y), uleb.size(U32.from_nat(r), Nil{})), {==})
 
+# A closed fact, a module of any parts, and the parts of one: each stands alone, since the kernel
+# in Lean computes a part anew at each place where it is not the same text on both sides
+def regs.fit() -> {N.fits(32n, F.len(Sc.List.of(List.length(&2, List<&2, C.As>, Mp.Regs(Md.Regs.start(Rt.Layout.main()))), It.Gls.bytes(Mp.Regs(Md.Regs.start(Rt.Layout.main())), Nil{})))) == True{} : Bool}:
+  {==}
+
+def mod.fit(+ts: List<&2, It.Ty>, +fs: List<&2, F.Fn>, +p: U32, +gs: List<&2, List<&2, C.As>>, +xs: List<&2, It.Xp>, +ns: Maybe<&2, Bs()>) ->
+  {N.fits(32n, F.len(Sc.List.of(List.length(&2, It.Ty, ts), It.Tys.bytes(ts, Nil{})))) && (N.fits(32n, F.len(Sc.List.of(List.length(&2, F.Fn, fs), It.Nums.bytes(F.Fns.types(fs), Nil{})))) && (N.fits(32n, F.len(Sc.Table.bytes(U32.from_nat(List.length(&2, F.Fn, fs))))) && (N.fits(32n, F.len(Sc.Mem.bytes(p))) && (N.fits(32n, F.len(Sc.List.of(List.length(&2, List<&2, C.As>, gs), It.Gls.bytes(gs, Nil{})))) && (N.fits(32n, F.len(Sc.List.of(List.length(&2, It.Xp, xs), It.Xps.bytes(xs, Nil{})))) && (N.fits(32n, F.len(Sc.Elem.bytes(M.Upto(List.length(&2, F.Fn, fs), 0n)))) && (N.fits(32n, F.len(Sc.List.of(List.length(&2, F.Fn, fs), F.Fns.bytes(fs, Nil{})))) && Sc.Secs.fit(M.names.secs(ns))))))))) == Sc.Secs.fit(M.Mod.secs(M.Mod{ts, fs, p, gs, xs, ns})) : Bool}:
+  {==}
+
+def mod.of(+w: Nat, +fs: List<&2, F.Fn>, +a: Nat, +r: Nat, +ns: Bs()) ->
+  {M.Mod{Mp.Types(w), fs, U32.from_nat(Rt.Start.pages()), Mp.Regs(Md.Regs.start(Rt.Layout.main())), Mp.Exports(a, r), Some{Mp.Names(ns)}} == Mp.Mod(w, fs, a, r, ns) : M.Mod}:
+  {==}
+
 # all sections
 def fit(+w: Nat, +fs: List<&2, F.Fn>, +a: Nat, +r: Nat, +ns: Bs(), +hw: {Nat.is_le(w, Nt.Fun.limit()) == True{} : Bool}, +hn: {N.fits(27n, List.length(&2, F.Fn, fs)) == True{} : Bool},
   +hc: {N.fits(32n, 5n+F.len(F.Fns.bytes(fs, Nil{}))) == True{} : Bool}, +hs: {N.fits(32n, 11n+F.len(ns)) == True{} : Bool}) -> {Sc.Secs.fit(M.Mod.secs(Mp.Mod(w, fs, a, r, ns))) == True{} : Bool}:
@@ -200,11 +213,13 @@ def fit(+w: Nat, +fs: List<&2, F.Fn>, +a: Nat, +r: Nat, +ns: Bs(), +hw: {Nat.is_
   +t9 = N.fits(32n, F.len(c9)) && (N.fits(32n, F.len(c10)) && Sc.Secs.fit(M.names.secs(Some{Mp.Names(ns)})))
   +f7 = K.and.i(N.fits(32n, F.len(c7)), t9, exports.fit(a, r), f9)
   +t7 = N.fits(32n, F.len(c7)) && t9
-  +f6 = K.and.i(N.fits(32n, F.len(c6)), t7, {==}, f7)
+  +f6 = K.and.i(N.fits(32n, F.len(c6)), t7, regs.fit(), f7)
   +t6 = N.fits(32n, F.len(c6)) && t7
   +f5 = K.and.i(N.fits(32n, F.len(c5)), t6, {==}, f6)
   +t5 = N.fits(32n, F.len(c5)) && t6
   +f4 = K.and.i(N.fits(32n, F.len(c4)), t5, table.fit(U32.from_nat(n)), f5)
   +t4 = N.fits(32n, F.len(c4)) && t5
   +f3 = K.and.i(N.fits(32n, F.len(c3)), t4, funcs.fit(n, F.Fns.types(fs), M.types.len(fs), hn), f4)
+  %mod.of(w, fs, a, r, ns) : {Sc.Secs.fit(M.Mod.secs(_)) == True{} : Bool}
+  %mod.fit(Mp.Types(w), fs, U32.from_nat(Rt.Start.pages()), rg, Mp.Exports(a, r), Some{Mp.Names(ns)}) : {_ == True{} : Bool}
   K.and.i(N.fits(32n, F.len(c1)), N.fits(32n, F.len(c3)) && t4, types.fit(w, hw), f3)

@@ -37,6 +37,8 @@ import ./host_sends.bend as Se
 import ./host_any.bend as An
 import ./host_kept.bend as Kp
 import ./host_fresh.bend as Fr
+# the proofs of the laws that are used here
+import ./quiet_home.bend as Qh
 
 # One part for a place
 # --------------------

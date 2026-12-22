@@ -36,6 +36,8 @@ import ./host_good.bend as Gd
 import ./host_slot.bend as Sl
 import ./host_sends.bend as Se
 import ./host_turns.bend as Ts
+# the proofs of the laws that are used here
+import ./all_homes.bend as New
 
 # Parts
 # -----

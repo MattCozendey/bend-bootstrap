@@ -59,5 +59,19 @@ def with.fun(+q: Nat, +nw: Nat, +x: Nat, +y: Nat, +z: Nat, +m: Nat, +h: Le(Nat.a
   +h0 = least.left(q, a, m, h)
   with.max(q, a, Nat.max(Nat.sub(b, 123n), Nat.sub(c, 5000n)), m, h, with.max(q, Nat.sub(b, 123n), Nat.sub(c, 5000n), m, with.sub(q, b, 123n, m, h0, g), with.sub(q, c, 5000n, m, h0, i)))
 
+def above(p: Nat, +m: Nat) -> Le(m, Nat.add(p, m)):
+  match p:
+    case 0n:
+      K.le.refl(m)
+    case 1n+(+r):
+      K.le.succ(m, Nat.add(r, m), above(r, m))
+
+# the same with 400 bytes for the largest form. It is enough each time, and a sum with 5000 takes the
+# Lean kernel some seconds
+def with.near(+q: Nat, +nw: Nat, +x: Nat, +y: Nat, +z: Nat, +m: Nat, +h: Le(Nat.add(q, Nat.add(42n, Nat.add(Nat.mul(2n, nw), x))), m), g: Le(Nat.add(q, Nat.add(47n, Nat.add(Nat.mul(2n, nw), y))), Nat.add(123n, m)), i: Le(Nat.add(q, Nat.add(61n, Nat.add(Nat.mul(2n, nw), z))), Nat.add(400n, m))) ->
+  Le(Nat.add(q, By.Fun.cost(nw, x, y, z)), m):
+  +c = Nat.add(q, Nat.add(61n, Nat.add(Nat.mul(2n, nw), z)))
+  with.fun(q, nw, x, y, z, m, h, g, K.le.trans(c, Nat.add(400n, m), Nat.add(5000n, m), i, above(4600n, m)))
+
 def max.l(+a: Nat, +b: Nat) -> Le(a, Nat.max(a, b)):
   A.max.l(a, b)

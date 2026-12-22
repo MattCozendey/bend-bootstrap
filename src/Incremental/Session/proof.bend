@@ -5,7 +5,7 @@
 # law_compile.bend and law_steps.bend. The imports below bring the proof of each part:
 #
 #   A  one_module.bend
-#   B  host_module.bend
+#   B  host_module.bend, quiet_home.bend
 #   C  turn_next.bend, turn_move.bend, turn_plain.bend
 #   D  tab_laws.bend
 #   E  prog_one.bend, prog_laws.bend, prog_search.bend, prog_test.bend, turn_plain.bend
@@ -24,6 +24,7 @@ import ./proofs/law_compile.bend as Lc
 import ./proofs/law_steps.bend as Ls
 import ./proofs/room.bend as Ro
 import ./proofs/one_module.bend as One
+import ./proofs/quiet_home.bend as Quiet
 import ./proofs/host_module.bend as Host
 import ./proofs/turn_next.bend as Next
 import ./proofs/turn_move.bend as Move

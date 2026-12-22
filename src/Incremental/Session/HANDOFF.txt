@@ -3,7 +3,7 @@ ENGINE: STATE OF THE WORK
 src/Compiler/Build/impl.bend        a book to a module, in layers (fresh compile, both refusals)
 src/Incremental/Session/impl.bend   the engine: Engine.open, load, edit, compile, log
 src/Incremental/Session/spec.bend   law 1 (incremental equals fresh)
-src/Incremental/Session/proof.bend  its proof. Open below it: part B of proofs/laws.bend (the_host_has_the_module)
+src/Incremental/Session/proof.bend  its proof. No law is open below it
 src/Session/Compile/impl.bend       the server: Server.step(server, command) -> Turn.halt | Turn.do, and the bytes
                                     of commands and replies
 
@@ -26,7 +26,8 @@ HOW IT WORKS
 THE PROOF OF LAW 1
 laws.bend has the parts, each one a law: A one_module, B the_host_has_the_module, C the engine, D its tables,
 E programs as sets of homes, F what a program is after any turns. session.bend, law_compile.bend and law_steps.bend
-make law 1 from A, B and C. A state is given by the list of its operations (ops.bend) and turns (turns.bend), because
+make law 1 from A, B and C. In B, the functions of a home that does not go out stay as they are: quiet_home.bend.
+A state is given by the list of its operations (ops.bend) and turns (turns.bend), because
 a function can be used only once in a proof: so each fact "for all names" is a def by induction over the list.
 
 WHERE BEND IS SLOW
