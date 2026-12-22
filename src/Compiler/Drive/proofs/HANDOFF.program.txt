@@ -1,0 +1,15 @@
+PACKAGE "program": ctx.made, rt.ok, step.within (run_spec.bend); prog.is_ok, prog.room (Build/program.bend)
+==========================================================================================================
+DONE  step.within
+LEFT  ctx.made, rt.ok, prog.is_ok, prog.room
+
+FILES (each one imports only those above it)
+- prog_homes.bend   Bp.Val.homes and the others make lists of homes, with a rest r. Here is a test for each part: Fn.in,
+                    Val.in, Atom.in, Op.in, Code.in, Frames.in, Blocks.in, State.in (the parts ps have the home of each
+                    function that it names). val.in .. state.in: the test is Bp.Homes.within of the list. two: one part
+                    after the other
+- prog_vals.bend    what Flow does with values names no new home: May.in, View.in, Two.in (values that may not be there),
+                    snoc.in, append.in, view.in, two.in, fields.in, norm.in, pack.in, atom.in, atoms.in, op.in
+- prog_within.bend  the same for steps: Step.in, find.in and enter.in (the code of a block of the program), one lemma for
+                    each Fl.Step.x, code.in (all instructions), blocks.in (a closed program, with the runtime's blocks);
+                    THE LAW step.within

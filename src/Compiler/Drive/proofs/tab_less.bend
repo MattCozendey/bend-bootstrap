@@ -94,9 +94,6 @@ def less.trans(p: D.Rho(), q: D.Rho(), r: D.Rho(), l: Less(p, q), m: Less(q, r))
 # Symbols
 # -------
 
-def con.none(-y: Cd.Val) -> {Cd.Atom.vals.con(Some{y}, None{}) == None{} : Maybe<&2, Cd.Val>}:
-  {==}
-
 def sym(+kd: List<&2, Cd.Def>, +p: D.Rho(), +q: D.Rho(), +l: Less(p, q), s: Dr.Sym, -v: Cd.Val, h: R.Is(D.Sym.den(kd, p, s), v)) -> R.Is(D.Sym.den(kd, q, s), v):
   match s:
     case Dr.Sym.nam{i}:

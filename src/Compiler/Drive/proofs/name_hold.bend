@@ -59,6 +59,20 @@ def pap.hold(+k: List<&2, Word(8n)>, +d: Bool, +p: Dr.Sym, +s: Dr.St, +x: R.Cx, 
   hold.ok(Dr.Pap.tpl(Dr.St.tab(s), k, d, p), s, x, env, r, n, h, i, Dr.Node.pap{k, d, p}, Cd.Val.pap{k, d, xs}, hi, {==}, Sm.map.mk(D.Sym.den(R.Cx.defs(x), r, p), z => Cd.Val.pap{k, d, z}, xs, a),
     T.pap.tpl(Dr.St.tab(s), x, env, r, O.tab.of(s, x, env, r, n, h), k, d, p, xs, a))
 
+# The checker unfolds a template with all its fuel when it compares two acts, which takes
+# seconds. So there is one def for each step that needs this: *.none, *.build
+def pap.none(+k: List<&2, Word(8n)>, +d: Bool, +p: Dr.Sym, +s: Dr.St, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n: Nat, +h: R.StOk(s, x, env, r, n), +i: Nat, +xs: Cd.Val, hi: R.Is(D.Rho.at(r, i), Cd.Val.pap{k, d, xs}), +a: R.Is(D.Sym.den(R.Cx.defs(x), r, p), xs)) ->
+  R.Act.is(Dr.St.build.pap(None{}, s, i, k, d, p), x, env):
+  pap.hold(k, d, p, s, x, env, r, n, h, i, xs, hi, a)
+
+def fun.build(+so: Dr.Sort, +up: Maybe<&2, Nat>, +cx: Dr.Ctx, +d: Bool, +f: Cd.Code, +vs: List<&2, Dr.Sym>, +s: Dr.St, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n: Nat, +h: R.StOk(s, x, env, r, n), +i: Nat, +v: Cd.Val, hi: R.Is(D.Rho.at(r, i), v), +k: R.Is(D.Node.den(R.Cx.defs(x), r, Dr.Node.fun{d, f, vs}), v)) ->
+  R.Act.is(Dr.St.build(Dr.Ent{None{}, Dr.Node.fun{d, f, vs}, so, up}, cx, s, i), x, env):
+  fun.ok(d, f, vs, s, x, env, r, n, h, i, v, hi, k)
+
+def exp.build(+so: Dr.Sort, +up: Maybe<&2, Nat>, +cx: Dr.Ctx, +f: Cd.Code, +vs: List<&2, Dr.Sym>, +s: Dr.St, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n: Nat, +h: R.StOk(s, x, env, r, n), +i: Nat, +v: Cd.Val, hi: R.Is(D.Rho.at(r, i), v), +k: R.Is(D.Node.den(R.Cx.defs(x), r, Dr.Node.exp{f, vs}), v)) ->
+  R.Act.is(Dr.St.build(Dr.Ent{None{}, Dr.Node.exp{f, vs}, so, up}, cx, s, i), x, env):
+  exp.ok(f, vs, s, x, env, r, n, h, i, v, hi, k)
+
 def pair.no(-G: Type, +z: Nt.Number, -v: Cd.Val, n: {R.K.is_pair(v) == False{} : Bool}, e: {v == D.K.num(z) : Cd.Val}, c: Sigma<&2, &2, List<&2, Word(8n)>, k => Sigma<&2, &2, Cd.Val, ys => R.P2({D.K.num(z) == D.K.ctor(k, ys) : Cd.Val}, R.True(Ks.Val.are_terms(ys)))>>) -> G:
   match c:
     case (+k, (+ys, (e2, _))):
@@ -120,7 +134,10 @@ def pap.at(m: Maybe<&2, List<&2, Dr.Sym>>, +ds: List<&2, Bool>, +k: List<&2, Wor
     case Some{+ss}:
       pap.got(ss, ds, k, x, eds, d, p, so, up, s, env, r, n, h, i, xs, hi, e, he, F.prefix.ok(ds, p, d, R.Cx.defs(x), r, ss, xs, em, a))
     case None{}:
-      pap.hold(k, d, p, s, x, env, r, n, h, i, xs, hi, a)
+      pap.none(k, d, p, s, x, env, r, n, h, i, xs, hi, a)
+
+def no.args(-d: Bool, -p: Dr.Sym) -> {None{} == Dr.Args.prefix(Fc.Info.args(None{}), d, p) : Maybe<&2, List<&2, Dr.Sym>>}:
+  {==}
 
 # j: what the optimizer knows of the def k
 def pap.known(j: Maybe<&2, Fc.Info>, +k: List<&2, Word(8n)>, +x: R.Cx, hj: R.Info.part(j, D.Info.of(D.Env.book(R.Cx.env(x)), k)), +d: Bool, +p: Dr.Sym, +so: Dr.Sort, +up: Maybe<&2, Nat>, +s: Dr.St, +env: Fl.Val, +r: D.Rho(), +n: Nat, +h: R.StOk(s, x, env, r, n),
@@ -130,7 +147,8 @@ def pap.known(j: Maybe<&2, Fc.Info>, +k: List<&2, Word(8n)>, +x: R.Cx, hj: R.Inf
     case Some{+j0}:
       pap.at(Dr.Args.prefix(Fc.Info.args(Some{j0}), d, p), Fc.Info.args(Some{j0}), k, x, Equal.cong(Maybe<&2, Fc.Info>, List<&2, Bool>, z => Fc.Info.args(z), D.Info.of(D.Env.book(R.Cx.env(x)), k), Some{j0}, hj), d, p, so, up, s, env, r, n, h, i, xs, hi, e, he, a, {==})
     case None{}:
-      pap.hold(k, d, p, s, x, env, r, n, h, i, xs, hi, a)
+      %no.args(d, p) : R.Act.is(Dr.St.build.pap(_, s, i, k, d, p), x, env)
+      pap.none(k, d, p, s, x, env, r, n, h, i, xs, hi, a)
 
 # the name i stands for the def k on the list p of arguments
 def pap.ok(+cx: Dr.Ctx, +k: List<&2, Word(8n)>, +x: R.Cx, hk: R.Name.known(cx, R.Cx.env(x), k), +d: Bool, +p: Dr.Sym, +so: Dr.Sort, +up: Maybe<&2, Nat>, +s: Dr.St, +env: Fl.Val, +r: D.Rho(), +n: Nat, +h: R.StOk(s, x, env, r, n), +i: Nat, +v: Cd.Val, hi: R.Is(D.Rho.at(r, i), v),

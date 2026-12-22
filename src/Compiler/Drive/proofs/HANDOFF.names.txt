@@ -1,7 +1,7 @@
 Drive, package "names": pair.named, lit.named, parts.ok, build.ok of act_spec.bend
 ==================================================================================
 
-FILES (each checks alone in a second)
+FILES (each checks alone in a second, name_hold.bend in 4)
 - name_eq.bend     what the optimizer's tests of equality say: sym.eq, syms.eq, val.eq (constants), fn.eq, word.inj
                    (a Word is the only one of its number)
 - name_const.bend  constants: Imms.den (a list of constants), syms.vals, flat.pack (a constructor that is a constant)
@@ -13,8 +13,24 @@ FILES (each checks alone in a second)
 - name_tab.bend    tab.add2: two new names at once, whose entries speak of each other; snoc2.*
 - name_parts.bend  rest.named, tail.named (what follows some fields); Labelled (a live pair that starts with a label):
                    view.pair, norm.seen, ctor.label, num.label; parts.of (two names for the halves); THE LAW parts.ok
+- name_op.bend     Does (what an operation must give for a name), built.ok, got.ok (the act of St.build.got); done.ok (the
+                   first task is done), task.ok (another name first), tab.of; ever.* (words of a number that no word holds)
+- name_ops.bend    does.tup, does.ctor, does.prim, does.pick; atoms.terms
+- name_num.bend    atoms.split, one.at, two.at, four.at (the atoms of a row of symbols); look.stored, look.bool, look.den
+                   (what is at the atom of a symbol); ctor.stores (a constructor that Dr.Ctor.sort confirms is stored as
+                   that number)
+- name_build.bend  tup.ok, ctor.ok, succ.ok, prim.ok, pick.ok, pick.num; name.lt, names.of
+- name_half.bend   part.ok (a pair taken apart: two names get their places)
+- name_rest.bend   rest.ok, row.ok (one pair more, with at most one new name); rest.last, rest.clean, sym.rest
+- name_fun.bend    value.den (a def with its first arguments, as a value of Flow), prefix.ok (what Dr.Args.prefix finds)
+- name_hold.bend   hold.ok (the act of a closure); fun.build, exp.build, pap.ok
+- name_act.bend    build.ent (all entries); THE LAW build.ok
 
-DONE   pair.named, lit.named, parts.ok
-LEFT   build.ok
+DONE   pair.named, lit.named, parts.ok, build.ok
+LEFT   nothing
 
-A NOTE  Dr.Look.parts reduces only when the sort of the entry is known, whatever its node is.
+NOTES
+- Dr.Look.parts reduces only when the sort of the entry is known, whatever its node is.
+- The checker unfolds a template (Dr.Fun.tpl, Dr.Pap.tpl, Dr.Exp.tpl) with all its fuel when it compares two different
+  acts, which takes 2 or 3 seconds each time. Do it once, in a def of its own (name_hold: pap.none, fun.build).
+- Dr.St.build matches the fields of a constructor before its sort, so its cases need both.

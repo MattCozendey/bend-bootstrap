@@ -119,9 +119,9 @@ def build.ent(e: Dr.Ent, +cx: Dr.Ctx, +s: Dr.St, +x: R.Cx, f: @+k: List<&2, Word
     case Dr.Ent{None{}, Dr.Node.row{Nil{}}, _, _}:
       Unit{}
     case Dr.Ent{None{}, Dr.Node.fun{+d, +c, +vs}, +so, +up}:
-      Ho.fun.ok(d, c, vs, s, x, env, r, n, h, i, v, hi, En.ent.known(Dr.Ent{None{}, Dr.Node.fun{d, c, vs}, so, up}, x, i, env, r, v, he))
+      Ho.fun.build(so, up, cx, d, c, vs, s, x, env, r, n, h, i, v, hi, En.ent.known(Dr.Ent{None{}, Dr.Node.fun{d, c, vs}, so, up}, x, i, env, r, v, he))
     case Dr.Ent{None{}, Dr.Node.exp{+c, +vs}, +so, +up}:
-      Ho.exp.ok(c, vs, s, x, env, r, n, h, i, v, hi, En.ent.known(Dr.Ent{None{}, Dr.Node.exp{c, vs}, so, up}, x, i, env, r, v, he))
+      Ho.exp.build(so, up, cx, c, vs, s, x, env, r, n, h, i, v, hi, En.ent.known(Dr.Ent{None{}, Dr.Node.exp{c, vs}, so, up}, x, i, env, r, v, he))
     case Dr.Ent{None{}, Dr.Node.pap{+k, +d, +p}, +so, +up}:
       Ho.pap.ok(cx, k, x, f(k), d, p, so, up, s, env, r, n, h, i, v, hi, q, he, En.ent.known(Dr.Ent{None{}, Dr.Node.pap{k, d, p}, so, up}, x, i, env, r, v, he))
     case Dr.Ent{None{}, Dr.Node.any{}, _, _}:

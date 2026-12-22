@@ -1,5 +1,9 @@
 # Drive: a jump to a code with its environment, for some frames
 # =============================================================
+#
+# The optimizer visits the environment first, then the frames. So the values of the
+# environment are the first ones that the block captures, and they are among those that K
+# held (T.Made.kept): the block starts with no more words than K has there.
 
 import Base
 import ../../Code/impl.bend as Cd

@@ -894,3 +894,105 @@ def pack.of(s: Nt.Special, +k: List<&2, Word(8n)>, +vs: Fl.Val, +ps: List<&2, Fs
 
 def pack.in(+k: List<&2, Word(8n)>, +vs: Fl.Val, +ps: List<&2, Fs.Part>, h: Ok(vs, ps)) -> Ok(Fl.Val.pack(k, vs), ps):
   pack.of(Nt.Special.of(k), k, vs, ps, h)
+
+# Operations
+# ----------
+
+def atom.in(+e: Fl.Val, a: Fl.Atom, +ps: List<&2, Fs.Part>, h: Ok(e, ps), g: R.True(H.Atom.in(a, ps))) -> R.True(May.in(Fl.Atom.val(e, a), ps)):
+  match a:
+    case Fl.Atom.loc{+i}:
+      at.in(e, i, ps, h)
+    case Fl.Atom.imm{+v}:
+      g
+
+def con.in(m: Maybe<&2, Fl.Val>, n: Maybe<&2, Fl.Val>, +ps: List<&2, Fs.Part>, h: R.True(May.in(m, ps)), g: R.True(May.in(n, ps))) -> R.True(May.in(Fl.Atom.vals.con(m, n), ps)):
+  match m n:
+    case Some{+x} Some{+xs}:
+      K.and.i(H.Val.in(x, ps), H.Val.in(xs, ps), h, g)
+    case Some{_} None{}:
+      {==}
+    case None{} _:
+      {==}
+
+def atoms.in(as: List<&2, Fl.Atom>, +e: Fl.Val, +ps: List<&2, Fs.Part>, +h: Ok(e, ps), +g: R.True(H.Atoms.in(as, ps))) -> R.True(May.in(Fl.Atom.vals(e, as), ps)):
+  match as:
+    case Nil{}:
+      {==}
+    case Con{+a, +rest}:
+      con.in(Fl.Atom.val(e, a), Fl.Atom.vals(e, rest), ps, atom.in(e, a, ps, h, K.and.l(H.Atom.in(a, ps), H.Atoms.in(rest, ps), g)), atoms.in(rest, e, ps, h, K.and.r(H.Atom.in(a, ps), H.Atoms.in(rest, ps), g)))
+
+def num.in(z: Nt.Number, +ps: List<&2, Fs.Part>) -> Ok(Fl.Number.val(z), ps):
+  match z:
+    case Nt.Number.nat{_}:
+      {==}
+    case Nt.Number.u32{_}:
+      {==}
+    case Nt.Number.word{_, _}:
+      {==}
+
+def prim.num(m: Maybe<&2, Nt.Number>, +ps: List<&2, Fs.Part>) -> R.True(May.in(Maybe.map(&2, Nt.Number, Fl.Val, z => Fl.Number.val(z), m), ps)):
+  match m:
+    case Some{z}:
+      num.in(z, ps)
+    case None{}:
+      {==}
+
+def prim.of(m: Maybe<&2, Nt.Number>, +p: Nt.Prim, +y: Nt.Number, +ps: List<&2, Fs.Part>) -> R.True(May.in(Maybe.bind(&2, Nt.Number, Fl.Val, m, x => Maybe.map(&2, Nt.Number, Fl.Val, z => Fl.Number.val(z), Nt.Prim.run(p, x, y))), ps)):
+  match m:
+    case Some{x}:
+      prim.num(Nt.Prim.run(p, x, y), ps)
+    case None{}:
+      {==}
+
+def prim.in(+p: Nt.Prim, +a: Fl.Val, +b: Fl.Val, +ps: List<&2, Fs.Part>) -> R.True(May.in(Fl.Prim.run(p, a, b), ps)):
+  prim.of(Fl.Val.number(a), p, Fl.Number.or(Fl.Val.number(b)), ps)
+
+# two values, and what f makes of them
+def val2.in(m: Maybe<&2, Fl.Val>, n: Maybe<&2, Fl.Val>, -f: Fl.Val -> Fl.Val -> Maybe<&2, Fl.Val>, +ps: List<&2, Fs.Part>, h: R.True(May.in(m, ps)), g: R.True(May.in(n, ps)), k: @+x: Fl.Val -> @+y: Fl.Val -> Ok(x, ps) -> Ok(y, ps) -> R.True(May.in(f(x, y), ps))) ->
+  R.True(May.in(Maybe.bind(&2, Fl.Val, Fl.Val, m, x => Maybe.bind(&2, Fl.Val, Fl.Val, n, y => f(x, y))), ps)):
+  match m n:
+    case Some{+x} Some{+y}:
+      k(x, y, h, g)
+    case Some{_} None{}:
+      {==}
+    case None{} _:
+      {==}
+
+def map.in(m: Maybe<&2, Fl.Val>, -f: Fl.Val -> Fl.Val, +ps: List<&2, Fs.Part>, h: R.True(May.in(m, ps)), k: @+x: Fl.Val -> Ok(x, ps) -> Ok(f(x), ps)) -> R.True(May.in(Maybe.map(&2, Fl.Val, Fl.Val, f, m), ps)):
+  match m:
+    case Some{+x}:
+      k(x, h)
+    case None{}:
+      {==}
+
+def pick.in(c: Maybe<&2, Bool>, +e: Fl.Val, +x: Fl.Atom, +y: Fl.Atom, +ps: List<&2, Fs.Part>, h: R.True(May.in(Fl.Atom.val(e, x), ps)), g: R.True(May.in(Fl.Atom.val(e, y), ps))) ->
+  R.True(May.in(Maybe.bind(&2, Bool, Fl.Val, c, b => Fl.Atom.val(e, Fl.Pick.atom(b, x, y))), ps)):
+  match c:
+    case Some{True{}}:
+      h
+    case Some{False{}}:
+      g
+    case None{}:
+      {==}
+
+def op.in(o: Fl.Op, +e: Fl.Val, +ps: List<&2, Fs.Part>, +h: Ok(e, ps), +g: R.True(H.Op.in(o, ps))) -> R.True(May.in(Fl.Op.run(o, e), ps)):
+  match o:
+    case Fl.Op.tup{+q, +a, +b}:
+      val2.in(Fl.Atom.val(e, a), Fl.Atom.val(e, b), x => y => Some{Fl.Val.tup{q, x, y}}, ps, atom.in(e, a, ps, h, K.and.l(H.Atom.in(a, ps), H.Atom.in(b, ps), g)), atom.in(e, b, ps, h, K.and.r(H.Atom.in(a, ps), H.Atom.in(b, ps), g)),
+        x => y => i => j => K.and.i(H.Val.in(x, ps), H.Val.in(y, ps), i, j))
+    case Fl.Op.con{+a, +b}:
+      val2.in(Fl.Atom.val(e, a), Fl.Atom.val(e, b), x => y => Some{Fl.Val.con{x, y}}, ps, atom.in(e, a, ps, h, K.and.l(H.Atom.in(a, ps), H.Atom.in(b, ps), g)), atom.in(e, b, ps, h, K.and.r(H.Atom.in(a, ps), H.Atom.in(b, ps), g)),
+        x => y => i => j => K.and.i(H.Val.in(x, ps), H.Val.in(y, ps), i, j))
+    case Fl.Op.ctor{+k, +as}:
+      map.in(Fl.Atom.vals(e, as), vs => Fl.Val.pack(k, vs), ps, atoms.in(as, e, ps, h, g), vs => i => pack.in(k, vs, ps, i))
+    case Fl.Op.fun{+f, +as}:
+      map.in(Fl.Atom.vals(e, as), vs => Fl.Val.fun{f, vs}, ps, atoms.in(as, e, ps, h, K.and.r(H.Fn.in(f, ps), H.Atoms.in(as, ps), g)), vs => i => K.and.i(H.Fn.in(f, ps), H.Val.in(vs, ps), K.and.l(H.Fn.in(f, ps), H.Atoms.in(as, ps), g), i))
+    case Fl.Op.exp{+f, +as}:
+      map.in(Fl.Atom.vals(e, as), vs => Fl.Val.exp{f, vs}, ps, atoms.in(as, e, ps, h, K.and.r(H.Fn.in(f, ps), H.Atoms.in(as, ps), g)), vs => i => K.and.i(H.Fn.in(f, ps), H.Val.in(vs, ps), K.and.l(H.Fn.in(f, ps), H.Atoms.in(as, ps), g), i))
+    case Fl.Op.prim{+p, +a, +b}:
+      val2.in(Fl.Atom.val(e, a), Fl.Atom.val(e, b), x => y => Fl.Prim.run(p, x, y), ps, atom.in(e, a, ps, h, K.and.l(H.Atom.in(a, ps), H.Atom.in(b, ps), g)), atom.in(e, b, ps, h, K.and.r(H.Atom.in(a, ps), H.Atom.in(b, ps), g)),
+        x => y => i => j => prim.in(p, x, y, ps))
+    case Fl.Op.pick{+l, +a, +b, +x, +y}:
+      pick.in(Fl.Rel.maybe(l, Fl.Atom.val(e, a), Fl.Atom.val(e, b)), e, x, y, ps,
+        atom.in(e, x, ps, h, K.and.l(H.Atom.in(x, ps), H.Atom.in(y, ps), K.and.r(H.Atom.in(b, ps), Bool.and(H.Atom.in(x, ps), H.Atom.in(y, ps)), K.and.r(H.Atom.in(a, ps), Bool.and(H.Atom.in(b, ps), Bool.and(H.Atom.in(x, ps), H.Atom.in(y, ps))), g)))),
+        atom.in(e, y, ps, h, K.and.r(H.Atom.in(x, ps), H.Atom.in(y, ps), K.and.r(H.Atom.in(b, ps), Bool.and(H.Atom.in(x, ps), H.Atom.in(y, ps)), K.and.r(H.Atom.in(a, ps), Bool.and(H.Atom.in(b, ps), Bool.and(H.Atom.in(x, ps), H.Atom.in(y, ps))), g)))))
