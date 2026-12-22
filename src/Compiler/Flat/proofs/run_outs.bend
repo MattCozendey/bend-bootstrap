@@ -227,6 +227,6 @@ def fun.k(ps: List<&2, Nv.Pend>, me: Maybe<&2, List<&2, Word(8n)>>, +dead: Bool,
       value.k(s, Cd.Code.clo{dead, Nv.Fun.code(dead, c), [Nv.Atom.e()], Cd.Code.ret{Cd.Atom.loc{1n}}}, kd, Nil{}, None{}, hs, ({==}, fun.clo(dead, c, kd, s, M.held.wk(s, M.Wk(s), hs, L.le.refl(M.Wk(s))), k)))
     case Nil{} Some{+n}:
       (gc, kc) = k
-      value.k(s, Cd.Code.more{Nv.Atom.p(), c, Cd.Code.pap{n, dead, Nv.Atom.all(), Cd.Code.ret{Cd.Atom.loc{3n}}}}, kd, Nil{}, Some{n}, hs, ({==}, (kc, (hm, ({==}, {==})))))
+      value.k(s, Cd.Code.more{Nv.Atom.p(), c, Cd.Code.pap{n, dead, Nv.Atom.all(), Cd.Code.ret{Cd.Atom.loc{3n}}}}, kd, Nil{}, Some{n}, hs, ({==}, (kc, ({==}, (hm, ({==}, {==}))))))
     case Con{+d, +rest} +m:
       value.k(s, c, kd, Con{d, rest}, m, hs, k)

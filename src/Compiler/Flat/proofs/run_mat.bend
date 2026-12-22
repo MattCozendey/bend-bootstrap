@@ -142,7 +142,7 @@ def case.code(+me: Maybe<&2, List<&2, Word(8n)>>, o: Nv.Ops, +sh: List<&2, Bool>
           C.pv.of(ps, me, kd, X, p, ha, N.see(Nv.Atom.all(), kd, X, K.Sh.list{C.all(me)}, O.as.ext(Nv.Atom.all(), kd, X0, X, K.Sh.list{C.all(me)}, x, hz))), k))
 
 def mat.case(+me: Maybe<&2, List<&2, Word(8n)>>, +n: Nat, -k: List<&2, Word(8n)>, +t: Bool, +rest: List<&2, Nv.Pend>, +sh: List<&2, Bool>, +ch: Cd.Code, +sm: List<&2, Bool>, +cm: Cd.Code, +kd: List<&2, Cd.Def>,
-  kh: Ou.Fits(ch, kd, C.Env(sh, Con{Nv.Pend.fields{n, t}, rest}, me)), km: Ou.Fits(cm, kd, C.Env(sm, Con{Nv.Pend.two{t}, rest}, me))) ->
+  few: K.True(Nat.is_lt(n, 16n)), kh: Ou.Fits(ch, kd, C.Env(sh, Con{Nv.Pend.fields{n, t}, rest}, me)), km: Ou.Fits(cm, kd, C.Env(sm, Con{Nv.Pend.two{t}, rest}, me))) ->
   Ou.Fits(Nv.Mat.code(me, Nv.Mode.case{n}, k, Con{Nv.Pend.two{t}, rest}, sh, ch, sm, cm), kd, C.E3(Nv.Mask.or(sh, sm), Con{Nv.Pend.two{t}, rest}, me)):
   +hs = {Con{Nv.Pend.fields{n, t}, rest} : List<&2, Nv.Pend>}
   +ms = {Con{Nv.Pend.two{t}, rest} : List<&2, Nv.Pend>}
@@ -152,12 +152,12 @@ def mat.case(+me: Maybe<&2, List<&2, Word(8n)>>, +n: Nat, -k: List<&2, Word(8n)>
   +Y = Xn(u, c, C.all(me), n)
   +xs = Nv.Atoms.from(n, 5n, Nil{})
   +o = Nv.Ops.rebuild(xs, Cd.Atom.loc{4n}, Nat.add(5n, n), Nil{})
-  ({==}, (
+  ({==}, (few, (
     case.code(me, o, sh, sm, hs, ch, kd, Y,
       (%acc.from(n, 5n, Nil{}, C.cnt(rest)) : O.Tr(kd, Y, Y, o, K.Sh.list{_});
         O.tr.rebuild(xs, kd, Y, Y, Cd.Atom.loc{4n}, Nat.add(5n, n), Nil{}, K.Sh.list{Ps.Nat.less(c)}, C.cnt(rest), {==}, xn.len(u, c, C.all(me), n), {==}, N.left.two(rest, t), from.terms(n, 5n, Nil{}, kd, Y, xn.run(u, c, C.all(me), n), {==}))),
       {==}, {==}, kh),
-    miss.k(ms, me, sh, sm, 5n, Nv.Atom.p(), cm, kd, X, {==}, {==}, (N.see(Nv.Atom.p(), kd, X, K.Sh.list{c}, {==}), N.see(Nv.Atom.all(), kd, X, K.Sh.list{C.all(me)}, {==})), km)))
+    miss.k(ms, me, sh, sm, 5n, Nv.Atom.p(), cm, kd, X, {==}, {==}, (N.see(Nv.Atom.p(), kd, X, K.Sh.list{c}, {==}), N.see(Nv.Atom.all(), kd, X, K.Sh.list{C.all(me)}, {==})), km))))
 
 # the label () after the fields, which the code knows
 def mat.unit(+me: Maybe<&2, List<&2, Word(8n)>>, -k: List<&2, Word(8n)>, +t: Bool, +rest: List<&2, Nv.Pend>, +sh: List<&2, Bool>, +ch: Cd.Code, -sm: List<&2, Bool>, -cm: Cd.Code, +kd: List<&2, Cd.Def>,

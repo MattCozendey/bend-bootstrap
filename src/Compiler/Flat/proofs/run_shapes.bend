@@ -186,7 +186,7 @@ def tup.fit(-q: Bk.Quan, -a: Cd.Atom, -b: Cd.Atom, -d: Cd.Code, -kd: List<&2, Cd
 
 # LEMMA: after Code.pap
 def pap.fit(-j: List<&2, Word(8n)>, -q: Bool, -a: Cd.Atom, -d: Cd.Code, -kd: List<&2, Cd.Def>, +ls: List<&2, Ps.Lv>, +i: Nat, -g: Bool, h: Fit(Cd.Code.pap{j, q, a, d}, kd, ls, g)) -> Fit(d, kd, Ps.Lvs.append(ls, Ps.Lvs.terms(1n, i)), g):
-  (hs, (_, (_, k))) = h
+  (hs, (_, (_, (_, k)))) = h
   terms.fit(d, kd, ls, 1n, i, g, hs, k)
 
 def con.of(ma: Maybe<&2, K.Sh>, mb: Maybe<&2, K.Sh>, +a: Cd.Atom, +b: Cd.Atom, -d: Cd.Code, +kd: List<&2, Cd.Def>, +ls: List<&2, Ps.Lv>, +i: Nat, -g: Bool, +hs: Sized(ls),
@@ -680,7 +680,7 @@ def case.parts(+r: Nat, -c: Cd.Code, -d: Cd.Code, -kd: List<&2, Cd.Def>, +ls: Li
 # LEMMA: both codes of Code.case of a value, which binds the r fields from the value n on
 def case.fit(+a: Cd.Atom, -j: List<&2, Word(8n)>, +r: Nat, -c: Cd.Code, -d: Cd.Code, +kd: List<&2, Cd.Def>, +ls: List<&2, Ps.Lv>, +n: Nat, -i: Nat, -g: Bool, e: {Ps.Lv.at(Ps.Atom.lv(ls, a)) == Fl.Atom.loc{i} : Fl.Atom}, h: Fit(Cd.Code.case{a, j, r, c, d}, kd, ls, g)) ->
   K.P2(Fit(c, kd, Ps.Lvs.append(ls, Ps.Lvs.terms(r, n)), g), Fit(d, kd, ls, g)):
-  (+hs, k) = h
+  (+hs, (_, k)) = h
   case.parts(r, c, d, kd, ls, n, g, hs, apart.loc(a, ls, kd, i, K.P2(K.Kd(c, kd, K.Shs.append(Re.Lvs.shs(ls), K.Shs.terms(r)), g), K.Kd(d, kd, Re.Lvs.shs(ls), g)), e, k))
 
 def is_exp(v: Fl.Val) -> Bool:

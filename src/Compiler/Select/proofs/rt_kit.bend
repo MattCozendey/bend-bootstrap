@@ -31,6 +31,29 @@ def fn.run(+n: Nat, +f: Nt.Fn, +k: Nat, +c: Nt.Ins, +ws: List<&2, Nt.Wd>, +s: Nt
   %Equal.sym(Maybe<&2, Nt.Ins>, Nt.Fun.code.if(Nat.is_eq(k, List.length(&2, Nt.Wd, ws)), c), Some{c}, code.if(Nat.is_eq(k, List.length(&2, Nt.Wd, ws)), c, len)) : {Nt.Res.code(_, d => Nt.Ins.run(n, d, ws, s, fs)) == Nt.Ins.run(n, c, ws, s, fs) : Nt.Res}
   {==}
 
+def run.set(n: Nat, +i: Nat, +e: Nt.Exp, +d: Nt.Ins, +ls: List<&2, Nt.Wd>, +s: Nt.State, +fs: List<&2, Nt.Fun>, +w: Nt.Wd, h: {Nt.State.exp(s, e, ls) == Some{w} : Maybe<&2, Nt.Wd>}) ->
+  {Nt.Ins.run(n, Nt.Ins.set{i, e, d}, ls, s, fs) == Nt.Ins.run(n, d, ls, Nt.State.set(s, i, w), fs) : Nt.Res}:
+  match n:
+    case 0n:
+      Sr.res.word(Nt.State.exp(s, e, ls), w, w => Nt.Ins.run(0n, d, ls, Nt.State.set(s, i, w), fs), h)
+    case 1n+(+p):
+      Sr.res.word(Nt.State.exp(s, e, ls), w, w => Nt.Ins.run(1n+p, d, ls, Nt.State.set(s, i, w), fs), h)
+
+def res.store(-m: Maybe<&2, Nat>, -b: Nat, -v: Maybe<&2, Nt.Wd>, -w: Nt.Wd, -s: Nt.State, -t: Nt.State, -f: Nt.State -> Nt.Res, ha: {m == Some{b} : Maybe<&2, Nat>}, he: {v == Some{w} : Maybe<&2, Nt.Wd>}, hs: {Nt.State.store(s, b, w) == Some{t} : Maybe<&2, Nt.State>}) ->
+  {Nt.Res.adr(m, b => Nt.Res.word(v, w => Nt.Res.state(Nt.State.store(s, b, w), f))) == f(t) : Nt.Res}:
+  %Equal.sym(Maybe<&2, Nat>, m, Some{b}, ha) : {Nt.Res.adr(_, b => Nt.Res.word(v, w => Nt.Res.state(Nt.State.store(s, b, w), f))) == f(t) : Nt.Res}
+  %Equal.sym(Maybe<&2, Nt.Wd>, v, Some{w}, he) : {Nt.Res.word(_, w => Nt.Res.state(Nt.State.store(s, b, w), f)) == f(t) : Nt.Res}
+  %Equal.sym(Maybe<&2, Nt.State>, Nt.State.store(s, b, w), Some{t}, hs) : {Nt.Res.state(_, f) == f(t) : Nt.Res}
+  {==}
+
+def run.store(n: Nat, +a: Nt.Exp, +i: Nat, +e: Nt.Exp, +d: Nt.Ins, +ls: List<&2, Nt.Wd>, +s: Nt.State, +fs: List<&2, Nt.Fun>, +b: Nat, +w: Nt.Wd, +t: Nt.State, ha: {Nt.Wd.plus(Nt.State.exp(s, a, ls), i) == Some{b} : Maybe<&2, Nat>}, he: {Nt.State.exp(s, e, ls) == Some{w} : Maybe<&2, Nt.Wd>},
+  hs: {Nt.State.store(s, b, w) == Some{t} : Maybe<&2, Nt.State>}) -> {Nt.Ins.run(n, Nt.Ins.store{a, i, e, d}, ls, s, fs) == Nt.Ins.run(n, d, ls, t, fs) : Nt.Res}:
+  match n:
+    case 0n:
+      res.store(Nt.Wd.plus(Nt.State.exp(s, a, ls), i), b, Nt.State.exp(s, e, ls), w, s, t, s2 => Nt.Ins.run(0n, d, ls, s2, fs), ha, he, hs)
+    case 1n+(+p):
+      res.store(Nt.Wd.plus(Nt.State.exp(s, a, ls), i), b, Nt.State.exp(s, e, ls), w, s, t, s2 => Nt.Ins.run(1n+p, d, ls, s2, fs), ha, he, hs)
+
 # Expressions
 # -----------
 
@@ -189,6 +212,20 @@ def cell.last(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +n: Nat, +t: Nt.Cell, +es: List
   cell.goes(x, 0n, n, t, es, Nt.Ins.ret{Nt.Exp.loc{i}}, ls, h, ws, zs, z, exps, Sh.cell(x, fine, h, live, t, ws, zs, all, shape, room),
     +w => +k => +live2 => +after => +holds => gives.eq(x, 0n, k, z, Nt.Ins.run(n, Nt.Ins.ret{Nt.Exp.loc{i}}, Nt.Wds.snoc(ls, w), Ss.Here.state(k), Ss.Fix.fs(x)), Nt.Res.ret{w, Ss.Here.state(k)},
       Sr.run.ret(n, Nt.Exp.loc{i}, Nt.Wds.snoc(ls, w), Ss.Here.state(k), Ss.Fix.fs(x), w, exp.loc(k, i, Nt.Wds.snoc(ls, w), w, get(w))), gives.old(x, 0n, k, z, w, live2, (%tree : Ss.Here.holds(k, _, w); holds : Ss.Here.holds(k, z, w)))))
+
+# the words of a row of expressions, one by one
+def exps.nil(h: Ss.Here, +ls: List<&2, Nt.Wd>) -> {Nt.State.exps(Ss.Here.state(h), Nil{}, ls) == Some{Nil{}} : Maybe<&2, List<&2, Nt.Wd>>}:
+  match h:
+    case Ss.Here{_, _, _, _, _}:
+      {==}
+
+def exps.con(h: Ss.Here, +e: Nt.Exp, +es: List<&2, Nt.Exp>, +ls: List<&2, Nt.Wd>, +w: Nt.Wd, +ws: List<&2, Nt.Wd>, a: {Nt.State.exp(Ss.Here.state(h), e, ls) == Some{w} : Maybe<&2, Nt.Wd>}, b: {Nt.State.exps(Ss.Here.state(h), es, ls) == Some{ws} : Maybe<&2, List<&2, Nt.Wd>>}) ->
+  {Nt.State.exps(Ss.Here.state(h), Con{e, es}, ls) == Some{Con{w, ws}} : Maybe<&2, List<&2, Nt.Wd>>}:
+  match h:
+    case Ss.Here{+m, +r, +g, _, _}:
+      %Equal.sym(Maybe<&2, Nt.Wd>, Nt.State.exp(Hp.State.of(m, r, g), e, ls), Some{w}, a) : {Nt.Wds.cons(_, Nt.State.exps(Hp.State.of(m, r, g), es, ls)) == Some{Con{w, ws}} : Maybe<&2, List<&2, Nt.Wd>>}
+      %Equal.sym(Maybe<&2, List<&2, Nt.Wd>>, Nt.State.exps(Hp.State.of(m, r, g), es, ls), Some{ws}, b) : {Nt.Wds.cons(Some{w}, _) == Some{Con{w, ws}} : Maybe<&2, List<&2, Nt.Wd>>}
+      {==}
 
 # the words of two expressions
 def exps.two(h: Ss.Here, +a: Nt.Exp, +b: Nt.Exp, +ls: List<&2, Nt.Wd>, +v: Nt.Wd, +w: Nt.Wd, ea: {Nt.State.exp(Ss.Here.state(h), a, ls) == Some{v} : Maybe<&2, Nt.Wd>}, eb: {Nt.State.exp(Ss.Here.state(h), b, ls) == Some{w} : Maybe<&2, Nt.Wd>}) ->

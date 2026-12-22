@@ -125,6 +125,10 @@ def frames.next(+x: Nat, +d: Nat, +c: Nat, +m: Nat, h: {Nat.is_lt(x, d) == True{
   %Equal.sym(Nat, Nat.add(x, 2n+c), 1n+Nat.add(x, 1n+c), K.add.succ(x, 1n+c)) : {Nat.is_le(_, m) == True{} : Bool}
   K.le.trans(1n+Nat.add(x, 1n+c), Nat.add(d, 1n+c), m, (%K.add.comm(1n+c, 1n+x) : {Nat.is_le(_, Nat.add(d, 1n+c)) == True{} : Bool}; %K.add.comm(1n+c, d) : {Nat.is_le(Nat.add(1n+c, 1n+x), _) == True{} : Bool}; K.le.mono(1n+c, 1n+x, d, K.lt.le(x, d, h)) : {Nat.is_le(1n+Nat.add(x, 1n+c), Nat.add(d, 1n+c)) == True{} : Bool}), g)
 
+# and goes on with one of the bound x <= d
+def frames.same(+x: Nat, +d: Nat, +c: Nat, +m: Nat, h: {Nat.is_le(x, d) == True{} : Bool}, g: {Nat.is_le(Nat.add(d, 1n+c), m) == True{} : Bool}) -> {Nat.is_le(Nat.add(x, 1n+c), m) == True{} : Bool}:
+  K.le.trans(Nat.add(x, 1n+c), Nat.add(d, 1n+c), m, (%K.add.comm(1n+c, x) : {Nat.is_le(_, Nat.add(d, 1n+c)) == True{} : Bool}; %K.add.comm(1n+c, d) : {Nat.is_le(Nat.add(1n+c, x), _) == True{} : Bool}; K.le.mono(1n+c, x, d, h) : {Nat.is_le(Nat.add(x, 1n+c), Nat.add(d, 1n+c)) == True{} : Bool}), g)
+
 def frames.few(+x: Nat, +c: Nat, +m: Nat, h: {Nat.is_le(Nat.add(x, 2n+c), m) == True{} : Bool}) -> {Nat.is_le(2n+c, m) == True{} : Bool}:
   K.le.trans(2n+c, Nat.add(x, 2n+c), m, Co.add.r(x, 2n+c), h)
 

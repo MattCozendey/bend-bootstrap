@@ -273,3 +273,128 @@ def count.take(ms: List<&2, Ps.Lv>, +E: D.Env, +env: Fl.Val, +X: Cd.Val, h: All(
     case Con{+l, +rest}:
       all.use(X, l, rest, E, env, z => {D.Rho.length(D.Rho.of(Take(Con{l, rest}, z))) == Ps.Held.count(Con{l, rest}) : Nat}, h,
         x => ys => a => b => count.con(Ps.Lv.at(l), Ps.Lv.size(l), Ps.Held.sizes(rest), x, Take(rest, ys), count.take(rest, E, env, ys, b)))
+
+# The names of the site's block
+# -----------------------------
+
+def moved.sizes(l: Ps.Lv, -i: Nat, -ns: List<&2, Nat>) -> {Ps.Held.sizes.con(Ps.Lv.at(Sh.Moved(Ps.Lv.at(l), l, i)), Ps.Lv.size(Sh.Moved(Ps.Lv.at(l), l, i)), ns) == Ps.Held.sizes.con(Ps.Lv.at(l), Ps.Lv.size(l), ns) : List<&2, Nat>}:
+  match l:
+    case Ps.Lv.term{Fl.Atom.loc{_}}:
+      {==}
+    case Ps.Lv.term{Fl.Atom.imm{_}}:
+      {==}
+    case Ps.Lv.list{Fl.Atom.loc{_}, _}:
+      {==}
+    case Ps.Lv.list{Fl.Atom.imm{_}, _}:
+      {==}
+    case Ps.Lv.con{_, _, _}:
+      {==}
+
+# LEMMA: the block of the site gets what was captured
+def sizes.levels(ms: List<&2, Ps.Lv>, +i: Nat) -> {Ps.Held.sizes(Ps.Held.levels(ms, i)) == Ps.Held.sizes(ms) : List<&2, Nat>}:
+  match ms:
+    case Nil{}:
+      {==}
+    case Con{+l, +rest}:
+      +a = Ps.Lv.at(l)
+      +l2 = Sh.Moved(a, l, i)
+      %Equal.sym(List<&2, Ps.Lv>, Ps.Held.levels(Con{l, rest}, i), Con{l2, Ps.Held.levels(rest, Sh.next(a, i))}, Sh.levels.con(a, l, rest, i)) : {Ps.Held.sizes(_) == Ps.Held.sizes(Con{l, rest}) : List<&2, Nat>}
+      %Equal.sym(List<&2, Nat>, Ps.Held.sizes(Ps.Held.levels(rest, Sh.next(a, i))), Ps.Held.sizes(rest), sizes.levels(rest, Sh.next(a, i))) : {Ps.Held.sizes.con(Ps.Lv.at(l2), Ps.Lv.size(l2), _) == Ps.Held.sizes(Con{l, rest}) : List<&2, Nat>}
+      moved.sizes(l, i, Ps.Held.sizes(rest))
+
+def Syms(-ls: List<&2, Ps.Lv>, -kd: List<&2, Cd.Def>, -r: D.Rho(), -X: Cd.Val) -> Data:
+  R.Is(D.Syms.den(kd, r, Ps.Syms.of(ls)), X)
+
+def syms.loc(+i: Nat, -rest: List<&2, Ps.Lv>, +kd: List<&2, Cd.Def>, +r: D.Rho(), +x: Cd.Val, +ys: Cd.Val, +zs: Cd.Val, +e: {Go.past(r, i) == Con{Some{x}, D.Rho.of(zs)} : D.Rho()},
+  k: @+j: Nat -> @+e: {Go.past(r, j) == D.Rho.of(zs) : D.Rho()} -> Syms(Ps.Held.levels(rest, j), kd, r, ys)) -> R.Is(Cd.Atom.vals.con(D.Rho.at(r, i), D.Syms.den(kd, r, Ps.Syms.of(Ps.Held.levels(rest, 1n+i)))), Cd.Val.con{x, ys}):
+  Ki.p2.use({D.Rho.at(r, i) == Some{x} : Maybe<&2, Cd.Val>}, {Go.past(r, 1n+i) == D.Rho.of(zs) : D.Rho()}, R.Is(Cd.Atom.vals.con(D.Rho.at(r, i), D.Syms.den(kd, r, Ps.Syms.of(Ps.Held.levels(rest, 1n+i)))), Cd.Val.con{x, ys}),
+    Go.past.at(r, i, Some{x}, D.Rho.of(zs), e), a => b => Sy.con.mk(D.Rho.at(r, i), D.Syms.den(kd, r, Ps.Syms.of(Ps.Held.levels(rest, 1n+i))), x, ys, a, k(1n+i)(b)))
+
+def syms.con(l: Ps.Lv, -rest: List<&2, Ps.Lv>, +i: Nat, +E: D.Env, -env: Fl.Val, +r: D.Rho(), +x: Cd.Val, +ys: Cd.Val, +zs: Cd.Val, o: One(Ps.Lv.at(l), Ps.Lv.size(l), E, env, x), +e: {Go.past(r, i) == D.Rho.of(Take.con(Ps.Lv.at(l), x, zs)) : D.Rho()},
+  k: @+j: Nat -> @+e: {Go.past(r, j) == D.Rho.of(zs) : D.Rho()} -> Syms(Ps.Held.levels(rest, j), D.Env.defs(E), r, ys)) -> Syms(Con{Sh.Moved(Ps.Lv.at(l), l, i), Ps.Held.levels(rest, Sh.next(Ps.Lv.at(l), i))}, D.Env.defs(E), r, Cd.Val.con{x, ys}):
+  match l:
+    case Ps.Lv.term{Fl.Atom.loc{_}}:
+      syms.loc(i, rest, D.Env.defs(E), r, x, ys, zs, e, k)
+    case Ps.Lv.term{Fl.Atom.imm{+v}}:
+      Sy.con.mk(D.Imm.den(D.Env.defs(E), v), D.Syms.den(D.Env.defs(E), r, Ps.Syms.of(Ps.Held.levels(rest, i))), x, ys, o, k(i)(e))
+    case Ps.Lv.list{Fl.Atom.loc{_}, _}:
+      syms.loc(i, rest, D.Env.defs(E), r, x, ys, zs, e, k)
+    case Ps.Lv.list{Fl.Atom.imm{+v}, _}:
+      Sy.con.mk(D.Imm.den(D.Env.defs(E), v), D.Syms.den(D.Env.defs(E), r, Ps.Syms.of(Ps.Held.levels(rest, i))), x, ys, o, k(i)(e))
+    case Ps.Lv.con{_, _, _}:
+      syms.loc(i, rest, D.Env.defs(E), r, x, ys, zs, e, k)
+
+# LEMMA: its levels stand for all that K captured, when the names from i on are the captured
+# values
+def syms.take(ms: List<&2, Ps.Lv>, +i: Nat, +E: D.Env, +env: Fl.Val, +r: D.Rho(), +X: Cd.Val, h: All(ms, E, env, X), +e: {Go.past(r, i) == D.Rho.of(Take(ms, X)) : D.Rho()}) -> Syms(Ps.Held.levels(ms, i), D.Env.defs(E), r, X):
+  match ms:
+    case Nil{}:
+      all.nil(X, E, env, z => Syms(Nil{}, D.Env.defs(E), r, z), h, {==})
+    case Con{+l, +rest}:
+      +a = Ps.Lv.at(l)
+      %Equal.sym(List<&2, Ps.Lv>, Ps.Held.levels(Con{l, rest}, i), Con{Sh.Moved(a, l, i), Ps.Held.levels(rest, Sh.next(a, i))}, Sh.levels.con(a, l, rest, i)) : Syms(_, D.Env.defs(E), r, X)
+      all.use(X, l, rest, E, env, z => (@e: {Go.past(r, i) == D.Rho.of(Take(Con{l, rest}, z)) : D.Rho()} -> Syms(Con{Sh.Moved(a, l, i), Ps.Held.levels(rest, Sh.next(a, i))}, D.Env.defs(E), r, z)), h,
+        x => ys => o => b => +e => syms.con(l, rest, i, E, env, r, x, ys, Take(rest, ys), o, e, j => e2 => syms.take(rest, j, E, env, r, ys, b, e2)))(e)
+
+# What a site stands for
+# ----------------------
+
+# what is known of the values Y that a block with the levels ls gets, where K has X. r: its names
+def Gets(-ls: List<&2, Ps.Lv>, -kd: List<&2, Cd.Def>, -r: D.Rho(), -V: Fl.Val, -Y: Cd.Val, -X: Cd.Val) -> Data:
+  R.P5(R.True(D.Vals.fit.of(Ps.Held.sizes(ls), Y)), {Fl.Val.length(V) == Ps.Held.count(ls) : Nat}, {D.Rho.length(D.Rho.of(Y)) == Ps.Held.count(ls) : Nat}, Syms(ls, kd, r, X), W.Le(D.Held.size(Y), W.cost(X)))
+
+def gets.of(+ms: List<&2, Ps.Lv>, +i: Nat, +E: D.Env, +env: Fl.Val, +r: D.Rho(), +X: Cd.Val, +V: Fl.Val, +h: All(ms, E, env, X), +d: R.Is(D.Val.den(E, V), Take(ms, X)), +e: {Go.past(r, i) == D.Rho.of(Take(ms, X)) : D.Rho()}) -> Gets(Ps.Held.levels(ms, i), D.Env.defs(E), r, V, Take(ms, X), X):
+  +Y = Take(ms, X)
+  +n = {count.take(ms, E, env, X, h) : {D.Rho.length(D.Rho.of(Y)) == Ps.Held.count(ms) : Nat}}
+  +q = {Equal.sym(List<&2, Nat>, Ps.Held.sizes(Ps.Held.levels(ms, i)), Ps.Held.sizes(ms), sizes.levels(ms, i)) : {Ps.Held.sizes(ms) == Ps.Held.sizes(Ps.Held.levels(ms, i)) : List<&2, Nat>}}
+  ((%q : R.True(D.Vals.fit.of(_, Y)); fit.take(ms, E, env, X, h)),
+    ((%q : {Fl.Val.length(V) == List.length(&2, Nat, _) : Nat}; Equal.trans(Nat, Fl.Val.length(V), D.Rho.length(D.Rho.of(Y)), Ps.Held.count(ms), St.den.length(V, E, Y, d), n)),
+      ((%q : {D.Rho.length(D.Rho.of(Y)) == List.length(&2, Nat, _) : Nat}; n), (syms.take(ms, i, E, env, r, X, h, e), size.take(ms, E, env, X, h)))))
+
+def fun.den(+q: Bool, +f: Cd.Code, +ls: List<&2, Ps.Lv>, +kd: List<&2, Cd.Def>, +V: Fl.Val, +Y: Cd.Val, +X: Cd.Val, g: Gets(ls, kd, Con{None{}, D.Rho.of(Y)}, V, Y, X)) ->
+  R.Is(D.Fun.den(Some{Ps.Way.tpl(Fl.Way.fun{q}, f, ls)}, kd, D.Fit.of{False{}, Ps.Held.sizes(ls)}, V, Some{Y}), Cd.Val.fun{q, f, X}):
+  (t, (lv, (ly, (s, w)))) = g
+  +u = Ps.Held.count(ls)
+  +ss = Ps.Syms.of(ls)
+  +b = {Dr.Body.fun{f, ss} : Dr.Body}
+  +gs = {Con{None{}, D.Rho.of(Y)} : D.Rho()}
+  +v = {Cd.Val.fun{q, f, X} : Cd.Val}
+  +l = {D.Fit.of{False{}, Ps.Held.sizes(ls)} : D.Fit}
+  %Equal.sym(Dr.Tab, Dr.Tab.args(1n+u), Nf.table(u), Go.args.tab(1n+u)) : R.Is(D.Fun.den(Some{Dr.Tpl{Fl.Way.fun{q}, b, _, False{}}}, kd, l, V, Some{Y}), v)
+  Md.when.mk(Bool.and(D.Vals.fit(l, Y), Bool.and(D.Body.takes(b, q), D.Tab.fits(True{}, Nf.table(u), Fl.Val.con{Fl.Val.nil{}, V}))), z => D.Holds.den(D.Fun.den.body(b, kd, D.Tab.eval(kd, Nf.table(u), gs), q), Y), v,
+    Tk.and.i(D.Vals.fit(l, Y), Bool.and(D.Body.takes(b, q), D.Tab.fits(True{}, Nf.table(u), Fl.Val.con{Fl.Val.nil{}, V})), t, Nf.table.fits(u, V, lv)),
+    (%Equal.sym(D.Rho(), D.Tab.eval(kd, Nf.table(u), gs), gs, Go.seq.all(1n+u, kd, gs, Equal.cong(Nat, Nat, n => 1n+n, D.Rho.length(D.Rho.of(Y)), u, ly))) : R.Is(D.Holds.den(D.Fun.den.body(b, kd, _, q), Y), v);
+      Md.holds.mk(D.Fun.den.body(b, kd, gs, q), Y, v, Sm.map.mk(D.Syms.den(kd, gs, ss), z => Cd.Val.fun{q, f, z}, X, s), W.cell.mono(D.Held.size(Y), W.cost(X), w))))
+
+def exp.den(+f: Cd.Code, +ls: List<&2, Ps.Lv>, +kd: List<&2, Cd.Def>, +V: Fl.Val, +Y: Cd.Val, +X: Cd.Val, g: Gets(ls, kd, D.Rho.of(Y), V, Y, X)) ->
+  R.Is(D.Exp.den(Some{Ps.Way.tpl(Fl.Way.exp{}, f, ls)}, kd, D.Fit.of{False{}, Ps.Held.sizes(ls)}, V, Some{Y}), Cd.Val.exp{f, X}):
+  (t, (lv, (ly, (s, w)))) = g
+  +u = Ps.Held.count(ls)
+  +ss = Ps.Syms.of(ls)
+  +b = {Dr.Body.go{f, ss, Nil{}, u} : Dr.Body}
+  +gs = D.Rho.of(Y)
+  +v = {Cd.Val.exp{f, X} : Cd.Val}
+  +l = {D.Fit.of{False{}, Ps.Held.sizes(ls)} : D.Fit}
+  +tb = {Dr.Tab{Go.seq(u), u, u} : Dr.Tab}
+  %Equal.sym(Dr.Tab, Dr.Tab.args(u), tb, Go.args.tab(u)) : R.Is(D.Exp.den(Some{Dr.Tpl{Fl.Way.exp{}, b, _, False{}}}, kd, l, V, Some{Y}), v)
+  Md.when.mk(Bool.and(D.Vals.fit(l, Y), D.Tab.fits(False{}, tb, V)), z => D.Holds.den(D.Exp.den.body(b, kd, D.Tab.eval(kd, tb, gs)), Y), v,
+    Tk.and.i(D.Vals.fit(l, Y), D.Tab.fits(False{}, tb, V), t, Go.seq.fits(u, V, lv)),
+    (%Equal.sym(D.Rho(), D.Tab.eval(kd, tb, gs), gs, Go.seq.all(u, kd, gs, ly)) : R.Is(D.Holds.den(D.Exp.den.body(b, kd, _), Y), v);
+      Md.holds.mk(D.Exp.den.body(b, kd, gs), Y, v, Sm.map.mk(D.Syms.den(kd, gs, ss), z => Cd.Val.exp{f, z}, X, s), W.cell.mono(D.Held.size(Y), W.cost(X), w))))
+
+def frame.den(+f: Cd.Code, +ls: List<&2, Ps.Lv>, +l: Bool, +kd: List<&2, Cd.Def>, +V: Fl.Val, +Y: Cd.Val, +X: Cd.Val, +kf: List<&2, Cd.Frame>, g: Gets(ls, kd, Con{None{}, D.Rho.of(Y)}, V, Y, X)) ->
+  L.FramesAre(D.Frame.den(Some{Ps.Way.tpl(Fl.Way.frame{}, f, ls)}, kd, D.Fit.of{l, Ps.Held.sizes(ls)}, V, Some{Y}, Some{kf}), Con{Cd.Frame{f, X}, kf}):
+  (t, (lv, (ly, (s, w)))) = g
+  +u = Ps.Held.count(ls)
+  +ss = Ps.Syms.of(ls)
+  +fr = {[Dr.Fr{f, ss, Dr.Mark.one{}}] : List<&2, Dr.Fr>}
+  +b = {Dr.Body.frs{fr} : Dr.Body}
+  +gs = {Con{None{}, D.Rho.of(Y)} : D.Rho()}
+  +hs = {Con{Cd.Frame{f, X}, kf} : List<&2, Cd.Frame>}
+  +l0 = {D.Fit.of{l, Ps.Held.sizes(ls)} : D.Fit}
+  %Equal.sym(Dr.Tab, Dr.Tab.args(1n+u), Nf.table(u), Go.args.tab(1n+u)) : L.FramesAre(D.Frame.den(Some{Dr.Tpl{Fl.Way.frame{}, b, _, False{}}}, kd, l0, V, Some{Y}, Some{kf}), hs)
+  Md.frame.mk(Bool.and(D.Vals.fit(l0, Y), D.Tab.fits(True{}, Nf.table(u), Fl.Val.con{Fl.Val.nil{}, V})), z => D.Holds.frames(D.Frame.den.body(b, kd, D.Tab.eval(kd, Nf.table(u), gs), kf), Y, kf), hs,
+    Tk.and.i(D.Vals.fit(l0, Y), D.Tab.fits(True{}, Nf.table(u), Fl.Val.con{Fl.Val.nil{}, V}), t, Nf.table.fits(u, V, lv)),
+    (%Equal.sym(D.Rho(), D.Tab.eval(kd, Nf.table(u), gs), gs, Go.seq.all(1n+u, kd, gs, Equal.cong(Nat, Nat, n => 1n+n, D.Rho.length(D.Rho.of(Y)), u, ly))) : L.FramesAre(D.Holds.frames(D.Frame.den.body(b, kd, _, kf), Y, kf), hs);
+      Md.holds.frames(D.Frs.den(kd, gs, fr, kf), Y, kf, hs, F.cons.mk(f, D.Syms.den(kd, gs, ss), Some{kf}, X, kf, s, {==}),
+        W.le.add(D.Held.size(Y), W.cost(X), Sp.Frames.words(kf), Sp.Frames.words(kf), w, W.le.refl(Sp.Frames.words(kf))))))

@@ -53,11 +53,11 @@ def prj.bl(h: Nv.Out, -k: List<&2, Word(8n)>, -t: Bool, -rest: List<&2, Nv.Pend>
     case Nv.Out{_, _, _, _, _}:
       Unit{}
 
-def mat.few(few: Bool, -n: Nat, -k: List<&2, Word(8n)>, -j: List<&2, Word(8n)>, -t: Bool, -rest: List<&2, Nv.Pend>, -sh: List<&2, Bool>, -ch: Cd.Code, -sm: List<&2, Bool>, -cm: Cd.Code, -kd: List<&2, Cd.Def>, -E: K.Sh, -X: K.Sh, -Z: K.Sh) ->
+def mat.few(few: Bool, -n: Nat, -k: List<&2, Word(8n)>, -j: List<&2, Word(8n)>, -t: Bool, -rest: List<&2, Nv.Pend>, -sh: List<&2, Bool>, -ch: Cd.Code, -sm: List<&2, Bool>, -cm: Cd.Code, -kd: List<&2, Cd.Def>, -E: K.Sh, -X: K.Sh, -Z: K.Sh, ew: {Nat.is_lt(n, 16n) == few : Bool}) ->
   K.Kd(Nv.Mat.code(Some{k}, Nv.Mat.mode.case(few, n), j, Con{Nv.Pend.two{t}, rest}, sh, ch, sm, cm), kd, [E, K.Sh.con{K.Sh.bad{}, X}, Z], False{}):
   match few:
     case True{}:
-      Unit{}
+      (ew, Unit{})
     case False{}:
       Unit{}
 
@@ -65,7 +65,7 @@ def mat.bl(h: Nv.Out, m: Nv.Out, nf: Maybe<&2, Nat>, -k: List<&2, Word(8n)>, -j:
   Bl(Nv.Mat.out(Some{k}, Con{Nv.Pend.two{t}, rest}, Nv.Mat.mode(Con{Nv.Pend.two{t}, rest}, nf), j, h, m), kd, X, Z):
   match h m nf:
     case Nv.Out{sh, ch, _, _, _} Nv.Out{sm, cm, _, _, _} Some{+n}:
-      mat.few(Nat.is_lt(n, 16n), n, k, j, t, rest, sh, ch, sm, cm, kd, M.Wk(Nv.Mat.needs(Nv.Mat.mode.case(Nat.is_lt(n, 16n), n), sh, sm)), X, Z)
+      mat.few(Nat.is_lt(n, 16n), n, k, j, t, rest, sh, ch, sm, cm, kd, M.Wk(Nv.Mat.needs(Nv.Mat.mode.case(Nat.is_lt(n, 16n), n), sh, sm)), X, Z, {==})
     case Nv.Out{_, _, _, _, _} Nv.Out{_, _, _, _, _} None{}:
       Unit{}
 

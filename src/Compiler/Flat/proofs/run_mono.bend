@@ -275,8 +275,8 @@ def mono(c: Cd.Code, +kd: List<&2, Cd.Def>, +ws: List<&2, K.Sh>, +ss: List<&2, K
       made.le(K.Atom.sh(a, kd, ws), K.Atom.sh(b, kd, ws), K.Atom.sh(a, kd, ss), K.Atom.sh(b, kd, ss), L.atom.le(a, kd, ws, ss, h), L.atom.le(b, kd, ws, ss, h),
         s => K.Kd(c2, kd, K.Shs.append(ws, [s]), g), s => K.Kd(c2, kd, K.Shs.append(ss, [s]), g), k, w => s => r => x => mono(c2, kd, K.Shs.append(ws, [w]), K.Shs.append(ss, [s]), g, L.append.le(ws, ss, [w], [s], h, (r, Unit{})), x))
     case Cd.Code.pap{_, _, +a, +c2}:
-      (z, (t, x)) = k
-      (z, (L.full.le(K.Atom.sh(a, kd, ws), K.Atom.sh(a, kd, ss), L.atom.le(a, kd, ws, ss, h), t), mono(c2, kd, K.Shs.append(ws, [K.Sh.term{}]), K.Shs.append(ss, [K.Sh.term{}]), g, L.append.le(ws, ss, [K.Sh.term{}], [K.Sh.term{}], h, (Unit{}, Unit{})), x)))
+      (y, (z, (t, x))) = k
+      (last.le(c2, ws, ss, h, y), (z, (L.full.le(K.Atom.sh(a, kd, ws), K.Atom.sh(a, kd, ss), L.atom.le(a, kd, ws, ss, h), t), mono(c2, kd, K.Shs.append(ws, [K.Sh.term{}]), K.Shs.append(ss, [K.Sh.term{}]), g, L.append.le(ws, ss, [K.Sh.term{}], [K.Sh.term{}], h, (Unit{}, Unit{})), x))))
     case Cd.Code.open{+a, +c2}:
       open.le(K.Atom.sh(a, kd, ws), K.Atom.sh(a, kd, ss), L.atom.le(a, kd, ws, ss, h), vs => K.Kd(c2, kd, K.Shs.append(ws, vs), g), vs => K.Kd(c2, kd, K.Shs.append(ss, vs), g), k,
         vs => us => r => x => mono(c2, kd, K.Shs.append(ws, vs), K.Shs.append(ss, us), g, L.append.le(ws, ss, vs, us, h, r), x))
@@ -291,9 +291,10 @@ def mono(c: Cd.Code, +kd: List<&2, Cd.Def>, +ws: List<&2, K.Sh>, +ss: List<&2, K
     case Cd.Code.rfl{+a, +c2}:
       apart.le(K.Atom.sh(a, kd, ws), K.Atom.sh(a, kd, ss), L.atom.le(a, kd, ws, ss, h), K.Kd(c2, kd, ws, g), K.Kd(c2, kd, ss, g), k, x => mono(c2, kd, ws, ss, g, h, x))
     case Cd.Code.case{+a, _, +n, +c2, +c3}:
-      apart.le(K.Atom.sh(a, kd, ws), K.Atom.sh(a, kd, ss), L.atom.le(a, kd, ws, ss, h), K.P2(K.Kd(c2, kd, K.Shs.append(ws, K.Shs.terms(n)), g), K.Kd(c3, kd, ws, g)), K.P2(K.Kd(c2, kd, K.Shs.append(ss, K.Shs.terms(n)), g), K.Kd(c3, kd, ss, g)), k,
+      (few, k2) = k
+      (few, apart.le(K.Atom.sh(a, kd, ws), K.Atom.sh(a, kd, ss), L.atom.le(a, kd, ws, ss, h), K.P2(K.Kd(c2, kd, K.Shs.append(ws, K.Shs.terms(n)), g), K.Kd(c3, kd, ws, g)), K.P2(K.Kd(c2, kd, K.Shs.append(ss, K.Shs.terms(n)), g), K.Kd(c3, kd, ss, g)), k2,
         x => both(K.Kd(c2, kd, K.Shs.append(ws, K.Shs.terms(n)), g), K.Kd(c3, kd, ws, g), K.Kd(c2, kd, K.Shs.append(ss, K.Shs.terms(n)), g), K.Kd(c3, kd, ss, g), x,
-          y => mono(c2, kd, K.Shs.append(ws, K.Shs.terms(n)), K.Shs.append(ss, K.Shs.terms(n)), g, L.append.le(ws, ss, K.Shs.terms(n), K.Shs.terms(n), h, L.les.refl(K.Shs.terms(n))), y), y => mono(c3, kd, ws, ss, g, h, y)))
+          y => mono(c2, kd, K.Shs.append(ws, K.Shs.terms(n)), K.Shs.append(ss, K.Shs.terms(n)), g, L.append.le(ws, ss, K.Shs.terms(n), K.Shs.terms(n), h, L.les.refl(K.Shs.terms(n))), y), y => mono(c3, kd, ws, ss, g, h, y))))
     case Cd.Code.mat{+a, +j, +c2, +c3}:
       mat.le(K.Atom.sh(a, kd, ws), K.Atom.sh(a, kd, ss), L.atom.le(a, kd, ws, ss, h), j, K.Kd(c2, kd, ws, g), K.Kd(c3, kd, ws, g), K.Kd(c2, kd, ss, g), K.Kd(c3, kd, ss, g), k, x => mono(c2, kd, ws, ss, g, h, x), x => mono(c3, kd, ws, ss, g, h, x))
     case Cd.Code.more{+a, +c2, +c3}:

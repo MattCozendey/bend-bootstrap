@@ -352,7 +352,7 @@ def Kd(c: Cd.Code, +kd: List<&2, Cd.Def>, +ss: List<&2, Sh>, +g: Bool) -> Data:
     case Cd.Code.con{a, b, c2}:
       Made(Atom.sh(a, kd, ss), Atom.sh(b, kd, ss), s => Kd(c2, kd, Shs.append(ss, [s]), g))
     case Cd.Code.pap{k, _, a, c2}:
-      P3(True(Def.is_fun(Cd.Def.find(kd, k))), True(Sh.is_full(Atom.sh(a, kd, ss))), Kd(c2, kd, Shs.append(ss, [Sh.term{}]), g))
+      P4(Last(c2, Shs.length(ss)), True(Def.is_fun(Cd.Def.find(kd, k))), True(Sh.is_full(Atom.sh(a, kd, ss))), Kd(c2, kd, Shs.append(ss, [Sh.term{}]), g))
     case Cd.Code.open{a, c2}:
       Open(Atom.sh(a, kd, ss), vs => Kd(c2, kd, Shs.append(ss, vs), g))
     case Cd.Code.split{_, a, c2}:
@@ -363,8 +363,9 @@ def Kd(c: Cd.Code, +kd: List<&2, Cd.Def>, +ss: List<&2, Sh>, +g: Bool) -> Data:
       Apart(Atom.sh(a, kd, ss), Kd(c2, kd, ss, g))
     case Cd.Code.rfl{a, c2}:
       Apart(Atom.sh(a, kd, ss), Kd(c2, kd, ss, g))
-    case Cd.Code.case{a, _, n, h, m}:
-      Apart(Atom.sh(a, kd, ss), P2(Kd(h, kd, Shs.append(ss, Shs.terms(n)), g), Kd(m, kd, ss, g)))
+    # Flow reads at most 15 fields
+    case Cd.Code.case{a, _, +n, h, m}:
+      P2(True(Nat.is_lt(n, 16n)), Apart(Atom.sh(a, kd, ss), P2(Kd(h, kd, Shs.append(ss, Shs.terms(n)), g), Kd(m, kd, ss, g))))
     case Cd.Code.mat{a, k, h, m}:
       Mat(Atom.sh(a, kd, ss), k, Kd(h, kd, ss, g), Kd(m, kd, ss, g))
     case Cd.Code.more{+a, h, m}:
