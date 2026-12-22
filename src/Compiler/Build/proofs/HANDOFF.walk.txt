@@ -68,6 +68,11 @@ GOOD TO KNOW
   also a Nat of many thousands, and shares nothing in open terms. So state a fact that both checkers evaluate for a
   variable, and fill in the constant as equal text: layout.few(+y: Rt.Layout) in status.bend (no end in 3 minutes for
   Layout.main(), 20 s for y), five.bytes in walk_secs.bend.
+- The kernel compares two terms as text. When they differ in one place, it evaluates both from the top, a whole program with
+  them. So open one def in a lemma of its own, for variables ({its text == its name}, {==}), and rewrite with it: then each
+  step is equal text (module.is, secs.is in walk_module.bend). When the def itself would be evaluated far, open it as a
+  function: {f == (x => its body)} is equal text after one step, whatever the body does (build.of in walk_orig.bend: 27 s
+  before, 0 s now).
 - For the kernel each instance of a template is a def of its own. Two defs with the same body, given to one template, make
   two functions that are never equal there, though Bend finds them equal.
 - The general template goes to the kernel too, and bend -o must find an example of each ~argument by itself: it tries

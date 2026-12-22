@@ -167,6 +167,21 @@ def elem.fit(+n: Nat, +h: {N.fits(27n, n) == True{} : Bool}) -> {N.fits(32n, F.l
 def code.fit(+n: Nat, +m: Bs(), +h: {N.fits(32n, 5n+F.len(m)) == True{} : Bool}) -> {N.fits(32n, F.len(Sc.List.of(n, m))) == True{} : Bool}:
   N.fits.le(32n, F.len(Sc.List.of(n, m)), 5n+F.len(m), uleb.size(U32.from_nat(n), m), h)
 
+# The registers: a bound for any addresses, so that no checker evaluates the real ones
+# a signed number is k bytes or fewer
+def sleb.size(k: Nat, +hi: U32, +lo: U32, +r: Bs()) -> {Nat.is_le(F.len(Lb.Leb.signed.go(~Word(8n), ~By.Put, k, hi, lo, r)), Nat.add(k, F.len(r))) == True{} : Bool}:
+  ?TODO
+
+def reg.size(+hi: U32, +lo: U32, +m: Bs()) -> {Nat.is_le(F.len(It.Gl.bytes([C.As.i64{hi, lo}], m)), 14n+F.len(m)) == True{} : Bool}:
+  ?TODO
+
+def regs.size(as: List<&2, U32>) -> {Nat.is_le(F.len(It.Gls.bytes(Mp.Regs(as), Nil{})), 14n+Nat.mul(List.length(&2, U32, as), 14n)) == True{} : Bool}:
+  ?TODO
+
+def regs.fit(+as: List<&2, U32>, h: {N.fits(32n, 19n+Nat.mul(List.length(&2, U32, as), 14n)) == True{} : Bool}) ->
+  {N.fits(32n, F.len(Sc.List.of(List.length(&2, List<&2, C.As>, Mp.Regs(as)), It.Gls.bytes(Mp.Regs(as), Nil{})))) == True{} : Bool}:
+  ?TODO
+
 # the names
 def names.fit(+ns: Bs(), +h: {N.fits(32n, 11n+F.len(ns)) == True{} : Bool}) -> {N.fits(32n, F.len(F.Sized(M.Name.names(), Mp.Names(ns)))) == True{} : Bool}:
   +s = F.Sized(ns, Nil{})

@@ -90,6 +90,10 @@ def known.of(x: Bd.Book, h: Nt.Home, -o: Ob.Obj, e: {Obj(x, h) == Some{o} : Mayb
 def book.walk(+b: Bd.Book, +ss: List<&2, Nt.Home>) -> O.Walked(Bd.Book, Bd.Program.walk(~Bd.Book, ~Bd.Book.get, Bd.Book.defs(b), ss, b), ss, g => Obj(b, g), y => q => {y == b : Bd.Book}):
   O.walk.ok(~Bd.Book, ~Bd.Book, ~Bd.Book.get, ~(x => st => q => {st == x : Bd.Book}), ~(x => h => Obj(x, h)), ~(x => Bd.Book.defs(x)), ~(+x => +st => +h => +p => +qs => i => get.right(x, st, h, p, qs, i)), ~(+x => +h => S.known.or(Obj(x, h), Bp.Home.is_known(h, Bd.Book.defs(x)), +o => e => known.of(x, h, o, e))), b, ss, b, {==})
 
+# the same with the parts of the book
+def defs.walk(+t: Nm.Trie<Bk.Def>, +kn: Bd.Known, +ss: List<&2, Nt.Home>) -> O.Walked(Bd.Book, Bd.Program.walk(~Bd.Book, ~Bd.Book.get, t, ss, Bd.Book{t, kn}), ss, g => Obj(Bd.Book{t, kn}, g), y => q => {y == Bd.Book{t, kn} : Bd.Book}):
+  book.walk(Bd.Book{t, kn}, ss)
+
 # Parts
 # -----
 

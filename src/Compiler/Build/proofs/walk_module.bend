@@ -73,11 +73,25 @@ def Slots.secs(+ss: List<&2, Nu.Slot>, +rt: Ob.Obj, +c: Bs(), +ns: Bs()) -> List
 def Text(+ss: List<&2, Nu.Slot>, +l: Lk.Linked) -> Bs():
   By.Uleb.nat(Nu.Slots.count(ss), Nu.Slots.named(ss, l))
 
-def slots.bytes(+ss: List<&2, Nu.Slot>, +rt: Ob.Obj, +ps: List<&2, Nu.Part>, +l: Lk.Linked, +h: Cd.All.sized(ss)) -> {Nu.Slots.module(ss, rt, ps, l) == M.Header(Sc.Secs.bytes(Slots.secs(ss, rt, Nu.Slots.code(ss, rt, ps, l, Nil{}), Text(ss, l)), Nil{})) : Bs()}:
-  +a = Nat.sub(Lk.Obj.count(rt), 2n)
-  +ns = Text(ss, l)
-  Se.module.bytes(U32.to_nat(Nu.Slots.top(ss, 0)), List.length(&2, Nu.Slot, ss), Nu.Slots.types(ss), a, 1n+a, Nu.Slots.size(ss), Nu.Slots.code(ss, rt, ps, l, Md.Names.section(ns)), Nu.Slots.code(ss, rt, ps, l, Nil{}), ns,
-    Cd.code.app(ss, rt, ps, l, Md.Names.section(ns), h), Cd.code.len(ss, rt, ps, l, h))
+# Three defs, each opened alone. Next to a whole module the kernel would evaluate the module to open one
+def text.is(+ss: List<&2, Nu.Slot>, +l: Lk.Linked) -> {Text(ss, l) == By.Uleb.nat(Nu.Slots.count(ss), Nu.Slots.named(ss, l)) : List<&2, Word(8n)>}:
+  {==}
+
+def secs.is(+ss: List<&2, Nu.Slot>, +rt: Ob.Obj, +c: Bs(), +ns: Bs()) -> {Slots.secs(ss, rt, c, ns) == Se.Secs(U32.to_nat(Nu.Slots.top(ss, 0)), List.length(&2, Nu.Slot, ss), Nu.Slots.types(ss), Nat.sub(Lk.Obj.count(rt), 2n), 1n+Nat.sub(Lk.Obj.count(rt), 2n), c, ns) : List<&2, Sc.Sec>}:
+  {==}
+
+def module.is(+ss: List<&2, Nu.Slot>, +rt: Ob.Obj, +ps: List<&2, Nu.Part>, +l: Lk.Linked) -> {Nu.Slots.module(ss, rt, ps, l) ==
+  Md.Module.bytes(U32.to_nat(Nu.Slots.top(ss, 0)), List.length(&2, Nu.Slot, ss), Nu.Slots.types(ss), Nat.sub(Lk.Obj.count(rt), 2n), 1n+Nat.sub(Lk.Obj.count(rt), 2n), Nu.Slots.size(ss), Nu.Slots.code(ss, rt, ps, l, Md.Names.section(By.Uleb.nat(Nu.Slots.count(ss), Nu.Slots.named(ss, l))))) : List<&2, Word(8n)>}:
+  {==}
+
+def slots.bytes(+ss: List<&2, Nu.Slot>, +rt: Ob.Obj, +ps: List<&2, Nu.Part>, +l: Lk.Linked, +h: Cd.All.sized(ss)) -> {Nu.Slots.module(ss, rt, ps, l) == M.Header(Sc.Secs.bytes(Slots.secs(ss, rt, Nu.Slots.code(ss, rt, ps, l, Nil{}), Text(ss, l)), Nil{})) : List<&2, Word(8n)>}:
+  %Equal.sym(List<&2, Word(8n)>, Nu.Slots.module(ss, rt, ps, l), Md.Module.bytes(U32.to_nat(Nu.Slots.top(ss, 0)), List.length(&2, Nu.Slot, ss), Nu.Slots.types(ss), Nat.sub(Lk.Obj.count(rt), 2n), 1n+Nat.sub(Lk.Obj.count(rt), 2n), Nu.Slots.size(ss), Nu.Slots.code(ss, rt, ps, l, Md.Names.section(By.Uleb.nat(Nu.Slots.count(ss), Nu.Slots.named(ss, l))))), module.is(ss, rt, ps, l)) :
+    {_ == M.Header(Sc.Secs.bytes(Slots.secs(ss, rt, Nu.Slots.code(ss, rt, ps, l, Nil{}), Text(ss, l)), Nil{})) : List<&2, Word(8n)>}
+  %Equal.sym(List<&2, Sc.Sec>, Slots.secs(ss, rt, Nu.Slots.code(ss, rt, ps, l, Nil{}), Text(ss, l)), Se.Secs(U32.to_nat(Nu.Slots.top(ss, 0)), List.length(&2, Nu.Slot, ss), Nu.Slots.types(ss), Nat.sub(Lk.Obj.count(rt), 2n), 1n+Nat.sub(Lk.Obj.count(rt), 2n), Nu.Slots.code(ss, rt, ps, l, Nil{}), Text(ss, l)), secs.is(ss, rt, Nu.Slots.code(ss, rt, ps, l, Nil{}), Text(ss, l))) :
+    {Md.Module.bytes(U32.to_nat(Nu.Slots.top(ss, 0)), List.length(&2, Nu.Slot, ss), Nu.Slots.types(ss), Nat.sub(Lk.Obj.count(rt), 2n), 1n+Nat.sub(Lk.Obj.count(rt), 2n), Nu.Slots.size(ss), Nu.Slots.code(ss, rt, ps, l, Md.Names.section(By.Uleb.nat(Nu.Slots.count(ss), Nu.Slots.named(ss, l))))) == M.Header(Sc.Secs.bytes(_, Nil{})) : List<&2, Word(8n)>}
+  %text.is(ss, l) : {Md.Module.bytes(U32.to_nat(Nu.Slots.top(ss, 0)), List.length(&2, Nu.Slot, ss), Nu.Slots.types(ss), Nat.sub(Lk.Obj.count(rt), 2n), 1n+Nat.sub(Lk.Obj.count(rt), 2n), Nu.Slots.size(ss), Nu.Slots.code(ss, rt, ps, l, Md.Names.section(_))) == M.Header(Sc.Secs.bytes(Se.Secs(U32.to_nat(Nu.Slots.top(ss, 0)), List.length(&2, Nu.Slot, ss), Nu.Slots.types(ss), Nat.sub(Lk.Obj.count(rt), 2n), 1n+Nat.sub(Lk.Obj.count(rt), 2n), Nu.Slots.code(ss, rt, ps, l, Nil{}), Text(ss, l)), Nil{})) : List<&2, Word(8n)>}
+  Se.module.bytes(U32.to_nat(Nu.Slots.top(ss, 0)), List.length(&2, Nu.Slot, ss), Nu.Slots.types(ss), Nat.sub(Lk.Obj.count(rt), 2n), 1n+Nat.sub(Lk.Obj.count(rt), 2n), Nu.Slots.size(ss), Nu.Slots.code(ss, rt, ps, l, Md.Names.section(Text(ss, l))), Nu.Slots.code(ss, rt, ps, l, Nil{}), Text(ss, l),
+    Cd.code.app(ss, rt, ps, l, Md.Names.section(Text(ss, l)), h), Cd.code.len(ss, rt, ps, l, h))
 
 # what the law on sizes says of the slots ss
 def Small(-ss: List<&2, Nu.Slot>, -l: Lk.Linked) -> Data:

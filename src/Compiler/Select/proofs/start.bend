@@ -3,17 +3,57 @@
 #
 # The proofs are for any layout of the memory; a module has Rt.Layout.main(). Its numbers have
 # names of their own in Link (Start.regs), and Bend counts them up to compare them. That takes
-# 20 seconds, so it is done once, here.
+# 10 seconds, so it is done once, here.
 
 import Base
 import ../../Native/impl.bend as Nt
 import ../../Runtime/impl.bend as Rt
+import ../../shared/wasm/kit.bend as K
 import ../../Link/spec.bend as Ls
 import ../../Runtime/proofs/gc_spec.bend as Gc
 
+# two lists have the same words, one by one: this takes one field at a time out of Start.regs,
+# without counting it
+def Same(xs: List<&2, Nt.Wd>, ys: List<&2, Nt.Wd>) -> Data:
+  match xs ys:
+    case Nil{} Nil{}:
+      Unit
+    case Con{x, xs} Con{y, ys}:
+      K.P2({x == y : Nt.Wd}, Same(xs, ys))
+    case _ _:
+      Empty
+
+def same.eq(xs: List<&2, Nt.Wd>, ys: List<&2, Nt.Wd>, h: Same(xs, ys)) -> {xs == ys : List<&2, Nt.Wd>}:
+  match xs ys:
+    case Nil{} Nil{}:
+      {==}
+    case Nil{} Con{_, _}:
+      match h:
+    case Con{_, _} Nil{}:
+      match h:
+    case Con{x, +xs} Con{y, +ys}:
+      (e, r) = h
+      %same.eq(xs, ys, r) : {Con{x, xs} == Con{y, _} : List<&2, Nt.Wd>}
+      %e : {Con{x, xs} == Con{_, xs} : List<&2, Nt.Wd>}
+      {==}
+
+# y stands for the layout of a module: the kernel in Lean counts each number up when there is no
+# variable
+def regs.of(+y: Rt.Layout, +e: {Rt.Layout.main() == y : Rt.Layout}) -> Same(Ls.Start.regs(), Gc.Regs.words(Gc.Start.regs(y))):
+  +eo = {(%e : {Rt.Old.start() == Rt.Layout.old(_) : Nat}; {==}) : {Rt.Old.start() == Rt.Layout.old(y) : Nat}}
+  +ek = {(%e : {Rt.Old.slack() == Rt.Layout.slack(_) : Nat}; {==}) : {Rt.Old.slack() == Rt.Layout.slack(y) : Nat}}
+  +ep = {(%e : {Rt.Start.pages() == Rt.Layout.pages(_) : Nat}; {==}) : {Rt.Start.pages() == Rt.Layout.pages(y) : Nat}}
+  +old = {(%eo : {Nt.Wd.adr{Rt.Old.start()} == Nt.Wd.adr{_} : Nt.Wd}; {==}) : {Nt.Wd.adr{Rt.Old.start()} == Nt.Wd.adr{Rt.Layout.old(y)} : Nt.Wd}}
+  +full = {(%eo : {Nt.Wd.adr{Nat.add(Rt.Old.slack(), Rt.Old.start())} == Nt.Wd.adr{Nat.add(Rt.Layout.slack(y), _)} : Nt.Wd}; %ek : {Nt.Wd.adr{Nat.add(Rt.Old.slack(), Rt.Old.start())} == Nt.Wd.adr{Nat.add(_, Rt.Old.start())} : Nt.Wd}; {==}) : {Nt.Wd.adr{Nat.add(Rt.Old.slack(), Rt.Old.start())} == Nt.Wd.adr{Nat.add(Rt.Layout.slack(y), Rt.Layout.old(y))} : Nt.Wd}}
+  ((%e : {Nt.Wd.adr{Rt.Nursery.start()} == Nt.Wd.adr{Rt.Layout.start(_)} : Nt.Wd}; {==}),
+    ((%e : {Nt.Wd.adr{Rt.Nursery.lim()} == Nt.Wd.adr{Rt.Layout.lim(_)} : Nt.Wd}; {==}),
+      (old, (full, (old, (full,
+        ((%ep : {Nt.Wd.adr{Nat.mul(Rt.Start.pages(), Nt.Page.words())} == Nt.Wd.adr{Nat.mul(_, Nt.Page.words())} : Nt.Wd}; {==}),
+          ({==}, Unit{}))))))))
+
 # LAW: they are the registers at the start of the layout of a module
 def regs.main() -> {Ls.Start.regs() == Gc.Regs.words(Gc.Start.regs(Rt.Layout.main())) : List<&2, Nt.Wd>}:
-  {==}
+  same.eq(Ls.Start.regs(), Gc.Regs.words(Gc.Start.regs(Rt.Layout.main())), regs.of(Rt.Layout.main(), {==}))
 
 # the most pages of a memory, as the laws of Select and those of the heap have it
 def pages.most() -> {U32.to_nat(Gc.Pages.most()) == 65536n : Nat}:

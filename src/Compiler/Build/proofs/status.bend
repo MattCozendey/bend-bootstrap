@@ -188,6 +188,12 @@ def module.bytes(+l: Lk.Linked, h: {Lk.Linked.fits(l) == True{} : Bool}) -> {Lk.
   %Equal.sym(Bool, Lk.Linked.fits(l), True{}, h) : {Lk.Linked.module.if(_, l) == Some{Lk.Linked.bytes(l)} : Maybe<&2, List<&2, Word(8n)>>}
   module.true(l)
 
+def rest.is(+s: Nt.Wd) -> {List.append(&2, Em.Body, Oj.Funs.put(Status.start(s)), Ws.Ends()) == Status.rest(s) : List<&2, Em.Body>}:
+  {==}
+
+def both.is(+fs: List<&2, Em.Body>, +gs: List<&2, Em.Body>) -> {List.append(&2, Em.Body, fs, gs) == Both(fs, gs) : List<&2, Em.Body>}:
+  {==}
+
 # FACT: the module that ends at once with s is that of its program. rs: the runtime
 def own.module(+rs: List<&2, Nt.Fun>, +s: Nt.Wd, h: {Few(Oj.Funs.put(rs)) == True{} : Bool}, g: {Little(Status.rest(s)) == True{} : Bool}) ->
   {Lk.Linked.module(Nu.Parts.linked(Bd.Status.runtime(Ob.Obj.of(rs), s), Nil{})) == Some{Bd.Status.module(Ob.Obj.of(rs), s)} : Maybe<&2, List<&2, Word(8n)>>}:
@@ -197,7 +203,10 @@ def own.module(+rs: List<&2, Nt.Fun>, +s: Nt.Wd, h: {Few(Oj.Funs.put(rs)) == Tru
     {Lk.Linked.module(Nu.Parts.linked(Bd.Status.runtime(Ob.Obj.of(rs), s), Nil{})) == Some{Lk.Linked.bytes(_)} : Maybe<&2, List<&2, Word(8n)>>}
   module.bytes(Nu.Parts.linked(Bd.Status.runtime(Ob.Obj.of(rs), s), Nil{}),
     (%status.own(Ob.Obj.of(rs), s) : {Lk.Linked.fits(Nu.Parts.linked(_, Nil{})) == True{} : Bool};
-      %Ws.with.made(rs, Status.start(s)) : {Lk.Linked.fits(Nu.Parts.linked(_, Nil{})) == True{} : Bool}; both.fit(Oj.Funs.put(rs), Status.rest(s), h, g)))
+      %Ws.with.made(rs, Status.start(s)) : {Lk.Linked.fits(Nu.Parts.linked(_, Nil{})) == True{} : Bool};
+      %Equal.sym(List<&2, Em.Body>, List.append(&2, Em.Body, Oj.Funs.put(Status.start(s)), Ws.Ends()), Status.rest(s), rest.is(s)) : {Lk.Linked.fits(Nu.Parts.linked(Ws.Made(List.append(&2, Em.Body, Oj.Funs.put(rs), _)), Nil{})) == True{} : Bool};
+      %Equal.sym(List<&2, Em.Body>, List.append(&2, Em.Body, Oj.Funs.put(rs), Status.rest(s)), Both(Oj.Funs.put(rs), Status.rest(s)), both.is(Oj.Funs.put(rs), Status.rest(s))) : {Lk.Linked.fits(Nu.Parts.linked(Ws.Made(_), Nil{})) == True{} : Bool};
+      both.fit(Oj.Funs.put(rs), Status.rest(s), h, g)))
 
 # the program as Link and Select speak of it
 def status.source(+none: Bool) -> {Ls.Source{Rt.Runtime.funs(), Status.start(Ss.Status.word(none)), Nil{}} == Ss.Status.source(none) : Ls.Source}:

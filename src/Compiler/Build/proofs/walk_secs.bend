@@ -89,21 +89,21 @@ def ends.bytes(+n: Nat, +m: Nat, +code: Bs(), +c: Bs(), +ns: Bs(), e: {code == P
   codes.raw(n, c, z)
 
 # what comes after the 8 bytes that begin a module
-def start.bytes(+top: Nat, +n: Nat, +ts: Bs(), +x: Bs()) -> {Md.Module.start(top, n, Md.Bytes.size(ts), Pt.app(ts, x)) == M.Header(L.Put(1, F.Sized(Md.Types.content(top), L.Put(3, F.Sized(Sc.List.of(n, ts), x))))) : Bs()}:
-  %Mp.funcs(n, ts, x) : {Md.Module.start(top, n, Md.Bytes.size(ts), Pt.app(ts, x)) == M.Header(L.Put(1, F.Sized(Md.Types.content(top), _))) : Bs()}
+def start.bytes(+top: Nat, +n: Nat, +ts: Bs(), +x: Bs()) -> {Md.Module.start(top, n, Md.Bytes.size(ts), Pt.app(ts, x)) == M.Header(L.Put(1, F.Sized(Md.Types.content(top), L.Put(3, F.Sized(Sc.List.of(n, ts), x))))) : List<&2, Word(8n)>}:
+  %Mp.funcs(n, ts, x) : {Md.Module.start(top, n, Md.Bytes.size(ts), Pt.app(ts, x)) == M.Header(L.Put(1, F.Sized(Md.Types.content(top), _))) : List<&2, Word(8n)>}
   {==}
 
 # FACT: the bytes of a module are those of its sections
 def module.bytes(+top: Nat, +n: Nat, +ts: Bs(), +a: Nat, +r: Nat, +m: Nat, +code: Bs(), +c: Bs(), +ns: Bs(), e: {code == Pt.app(c, Md.Names.section(ns)) : Bs()}, g: {m == F.len(c) : Nat}) ->
-  {Md.Module.bytes(top, n, ts, a, r, m, code) == M.Header(Sc.Secs.bytes(Secs(top, n, ts, a, r, c, ns), Nil{})) : Bs()}:
+  {Md.Module.bytes(top, n, ts, a, r, m, code) == M.Header(Sc.Secs.bytes(Secs(top, n, ts, a, r, c, ns), Nil{})) : List<&2, Word(8n)>}:
   +en = Sc.Secs.bytes(Ends(n, c, ns), Nil{})
   +hd = Md.Types.content(top)
   +tl = Sc.List.of(n, ts)
   %Equal.sym(Bs(), Sc.Secs.bytes(List.append(&2, Sc.Sec, Mid(n, a, r), Ends(n, c, ns)), Nil{}), Sc.Secs.bytes(Mid(n, a, r), en), secs.app(Mid(n, a, r), Ends(n, c, ns), Nil{})) :
-    {Md.Module.bytes(top, n, ts, a, r, m, code) == M.Header(L.Put(1, F.Sized(hd, L.Put(3, F.Sized(tl, _))))) : Bs()}
-  %mid.bytes(n, a, r, en) : {Md.Module.bytes(top, n, ts, a, r, m, code) == M.Header(L.Put(1, F.Sized(hd, L.Put(3, F.Sized(tl, _))))) : Bs()}
-  %Mp.tables(n, a, r, en) : {Md.Module.bytes(top, n, ts, a, r, m, code) == M.Header(L.Put(1, F.Sized(hd, L.Put(3, F.Sized(tl, _))))) : Bs()}
-  %ends.bytes(n, m, code, c, ns, e, g) : {Md.Module.bytes(top, n, ts, a, r, m, code) == M.Header(L.Put(1, F.Sized(hd, L.Put(3, F.Sized(tl, Md.Module.tables(n, a, r, _)))))) : Bs()}
+    {Md.Module.bytes(top, n, ts, a, r, m, code) == M.Header(L.Put(1, F.Sized(hd, L.Put(3, F.Sized(tl, _))))) : List<&2, Word(8n)>}
+  %mid.bytes(n, a, r, en) : {Md.Module.bytes(top, n, ts, a, r, m, code) == M.Header(L.Put(1, F.Sized(hd, L.Put(3, F.Sized(tl, _))))) : List<&2, Word(8n)>}
+  %Mp.tables(n, a, r, en) : {Md.Module.bytes(top, n, ts, a, r, m, code) == M.Header(L.Put(1, F.Sized(hd, L.Put(3, F.Sized(tl, _))))) : List<&2, Word(8n)>}
+  %ends.bytes(n, m, code, c, ns, e, g) : {Md.Module.bytes(top, n, ts, a, r, m, code) == M.Header(L.Put(1, F.Sized(hd, L.Put(3, F.Sized(tl, Md.Module.tables(n, a, r, _)))))) : List<&2, Word(8n)>}
   start.bytes(top, n, ts, Md.Module.tables(n, a, r, Md.Module.code(n, m, code)))
 
 # Sizes
@@ -154,20 +154,25 @@ def app.fit(xs: List<&2, Sc.Sec>, +ys: List<&2, Sc.Sec>, +h: {Sc.Secs.fit(xs) ==
 def one.fit(+id: U32, +c: Bs(), h: {Nw.fits(32n, F.len(c)) == True{} : Bool}) -> {Sc.Secs.fit([Sc.Sec{id, c}]) == True{} : Bool}:
   Kt.and.i(Nw.fits(32n, F.len(c)), True{}, h, {==})
 
+# for any contents: the kernel would evaluate the contents of each section to compare two forms of a module
+def five.fit(+b: Bs(), +c: Bs(), +d: Bs(), +e: Bs(), +f: Bs(), h4: {Nw.fits(32n, F.len(b)) == True{} : Bool}, h5: {Nw.fits(32n, F.len(c)) == True{} : Bool}, h6: {Nw.fits(32n, F.len(d)) == True{} : Bool}, h7: {Nw.fits(32n, F.len(e)) == True{} : Bool}, h9: {Nw.fits(32n, F.len(f)) == True{} : Bool}) ->
+  {Sc.Secs.fit([Sc.Sec{4, b}, Sc.Sec{5, c}, Sc.Sec{6, d}, Sc.Sec{7, e}, Sc.Sec{9, f}]) == True{} : Bool}:
+  Kt.and.i(Nw.fits(32n, F.len(b)), Sc.Secs.fit([Sc.Sec{5, c}, Sc.Sec{6, d}, Sc.Sec{7, e}, Sc.Sec{9, f}]), h4,
+    Kt.and.i(Nw.fits(32n, F.len(c)), Sc.Secs.fit([Sc.Sec{6, d}, Sc.Sec{7, e}, Sc.Sec{9, f}]), h5,
+      Kt.and.i(Nw.fits(32n, F.len(d)), Sc.Secs.fit([Sc.Sec{7, e}, Sc.Sec{9, f}]), h6,
+        Kt.and.i(Nw.fits(32n, F.len(e)), Sc.Secs.fit([Sc.Sec{9, f}]), h7, Kt.and.i(Nw.fits(32n, F.len(f)), True{}, h9, {==})))))
+
 # the memory and the registers are the same in each module
-def fixed.fit() -> {Sc.Secs.fit([Sc.Sec{5, Sc.Mem.bytes(U32.from_nat(Rt.Start.pages()))}, Sc.Sec{6, Sc.List.of(List.length(&2, List<&2, C.As>, Mp.Regs(Md.Regs.start(Rt.Layout.main()))), It.Gls.bytes(Mp.Regs(Md.Regs.start(Rt.Layout.main())), Nil{}))}]) == True{} : Bool}:
+def mem.fit() -> {Nw.fits(32n, F.len(Sc.Mem.bytes(U32.from_nat(Rt.Start.pages())))) == True{} : Bool}:
+  {==}
+
+def regs.fit() -> {Nw.fits(32n, F.len(Sc.List.of(List.length(&2, List<&2, C.As>, Mp.Regs(Md.Regs.start(Rt.Layout.main()))), It.Gls.bytes(Mp.Regs(Md.Regs.start(Rt.Layout.main())), Nil{})))) == True{} : Bool}:
   {==}
 
 def mid.fit(+n: Nat, +a: Nat, +r: Nat, +h: {Nw.fits(27n, n) == True{} : Bool}) -> {Sc.Secs.fit(Mid(n, a, r)) == True{} : Bool}:
-  +xs = Mp.Exports(a, r)
-  +rg = Mp.Regs(Md.Regs.start(Rt.Layout.main()))
-  +s4 = {Sc.Sec{4, Sc.Table.bytes(U32.from_nat(n))} : Sc.Sec}
-  +s5 = {Sc.Sec{5, Sc.Mem.bytes(U32.from_nat(Rt.Start.pages()))} : Sc.Sec}
-  +s6 = {Sc.Sec{6, Sc.List.of(List.length(&2, List<&2, C.As>, rg), It.Gls.bytes(rg, Nil{}))} : Sc.Sec}
-  +s7 = {Sc.Sec{7, Sc.List.of(List.length(&2, It.Xp, xs), It.Xps.bytes(xs, Nil{}))} : Sc.Sec}
-  +s9 = {Sc.Sec{9, Sc.Elem.bytes(M.Upto(n, 0n))} : Sc.Sec}
-  app.fit([s4], [s5, s6, s7, s9], one.fit(4, Sc.Table.bytes(U32.from_nat(n)), Sz.table.fit(U32.from_nat(n))),
-    app.fit([s5, s6], [s7, s9], fixed.fit(), app.fit([s7], [s9], one.fit(7, Sc.List.of(List.length(&2, It.Xp, xs), It.Xps.bytes(xs, Nil{})), Sz.exports.fit(a, r)), one.fit(9, Sc.Elem.bytes(M.Upto(n, 0n)), Sz.elem.fit(n, h)))))
+  %mid.text(n, a, r) : {Sc.Secs.fit(_) == True{} : Bool}
+  five.fit(Sc.Table.bytes(U32.from_nat(n)), Sc.Mem.bytes(U32.from_nat(Rt.Start.pages())), Sc.List.of(List.length(&2, List<&2, C.As>, Mp.Regs(Md.Regs.start(Rt.Layout.main()))), It.Gls.bytes(Mp.Regs(Md.Regs.start(Rt.Layout.main())), Nil{})),
+    Sc.List.of(List.length(&2, It.Xp, Mp.Exports(a, r)), It.Xps.bytes(Mp.Exports(a, r), Nil{})), Sc.Elem.bytes(M.Upto(n, 0n)), Sz.table.fit(U32.from_nat(n)), mem.fit(), regs.fit(), Sz.exports.fit(a, r), Sz.elem.fit(n, h))
 
 # FACT: 32 bits hold the size of each section
 def secs.fit(+top: Nat, +ss: List<&2, Nu.Slot>, +a: Nat, +r: Nat, +c: Bs(), +ns: Bs(), ht: {Nat.is_lt(top, Nt.Fun.limit()) == True{} : Bool}, +hn: {Nw.fits(27n, List.length(&2, Nu.Slot, ss)) == True{} : Bool},
