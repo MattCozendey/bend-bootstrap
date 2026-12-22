@@ -1010,3 +1010,198 @@ def Wasm.run.made(f: Nat, made: Wasm.Made, i: List<&2, Word(8n)>) -> Wasm.Outcom
 # steps of its functions, on the engine e
 def Wasm.run(+f: Nat, w: List<&2, Word(8n)>, i: List<&2, Word(8n)>, e: Wasm.Engine) -> Wasm.Outcome:
   Wasm.run.made(f, Wasm.instantiate(f, w, e), i)
+
+# Sessions (status 3 = effect)
+# ----------------------------
+#
+# Same 3 exports (memory, alloc, run) as Wasm.run, extended with status 3
+# (effect): run emits request bytes at mem[0..8] while keeping the instance
+# alive; the host passes each response via alloc + run. Batch programs never
+# return status 3.
+
+type Wasm.SessionOutcome is Data:
+  Wasm.SessionOutcome.halt{reqs: List<&2, List<&2, Word(8n)>>, out: List<&2, Word(8n)>}
+  Wasm.SessionOutcome.yield{reqs: List<&2, List<&2, Word(8n)>>}
+  Wasm.SessionOutcome.out_of_memory{}
+  Wasm.SessionOutcome.out_of_stack{}
+  Wasm.SessionOutcome.refused{}
+  Wasm.SessionOutcome.no_result{}
+  Wasm.SessionOutcome.unsupported{}
+  Wasm.SessionOutcome.trap{}
+  Wasm.SessionOutcome.not_done{}
+
+type Wasm.Turn is Data:
+  Wasm.Turn.halt{out: List<&2, Word(8n)>}
+  Wasm.Turn.effect{req: List<&2, Word(8n)>, inst: Wasm.Instance, left: Nat}
+  Wasm.Turn.out_of_memory{}
+  Wasm.Turn.out_of_stack{}
+  Wasm.Turn.no_result{}
+  Wasm.Turn.unsupported{}
+  Wasm.Turn.trap{}
+  Wasm.Turn.not_done{}
+
+def Wasm.turn.out_halt(r: Wasm.Outcome) -> Wasm.Turn:
+  match r:
+    case Wasm.Outcome.result{bs}:
+      Wasm.Turn.halt{bs}
+    case _:
+      Wasm.Turn.trap{}
+
+def Wasm.turn.out_effect(r: Wasm.Outcome, inst: Wasm.Instance, left: Nat) -> Wasm.Turn:
+  match r:
+    case Wasm.Outcome.result{req}:
+      Wasm.Turn.effect{req, inst, left}
+    case _:
+      Wasm.Turn.trap{}
+
+def Wasm.turn.status(zero: Bool, one: Bool, two: Bool, three: Bool, +inst: Wasm.Instance, left: Nat) -> Wasm.Turn:
+  match zero one two three:
+    case True{} _ _ _:
+      Wasm.turn.out_halt(Wasm.run.output(Wasm.run.mem(inst)))
+    case False{} True{} _ _:
+      Wasm.Turn.out_of_memory{}
+    case False{} False{} True{} _:
+      Wasm.Turn.no_result{}
+    case False{} False{} False{} True{}:
+      Wasm.turn.out_effect(Wasm.run.output(Wasm.run.mem(inst)), inst, left)
+    case False{} False{} False{} False{}:
+      Wasm.Turn.trap{}
+
+def Wasm.turn.ran(r: Wasm.Invoked, f: Nat) -> Wasm.Turn:
+  match r:
+    case Wasm.Invoked.values{Con{Sx.Wasm.Value.i32{+s}, _}, inst, used}:
+      Wasm.turn.status(U32.is_eq(s, 0), U32.is_eq(s, 1), U32.is_eq(s, 2), U32.is_eq(s, 3), inst, Nat.sub(f, used))
+    case Wasm.Invoked.trap{_}:
+      Wasm.Turn.trap{}
+    case Wasm.Invoked.exception{_}:
+      Wasm.Turn.trap{}
+    case Wasm.Invoked.out_of_stack{_}:
+      Wasm.Turn.out_of_stack{}
+    case Wasm.Invoked.not_done{}:
+      Wasm.Turn.not_done{}
+    case Wasm.Invoked.unsupported{}:
+      Wasm.Turn.unsupported{}
+    case _:
+      Wasm.Turn.trap{}
+
+def Wasm.turn.written(m: Maybe<&2, Mm.Wasm.Mem>, +f: Nat, inst: Wasm.Instance, a: U32, n: U32) -> Wasm.Turn:
+  match m inst:
+    case Some{mem} Wasm.Instance{+fx, s, cs}:
+      Wasm.turn.ran(Wasm.invoke(f,
+        Wasm.Instance{fx, Ex.Wasm.Store.with_mem(s, Maybe.default(&2, U32, Wasm.host.index(fx), 0), mem), cs}, Wasm.name.run(),
+        [Sx.Wasm.Value.i32{a}, Sx.Wasm.Value.i32{n}]), f)
+    case None{} _:
+      Wasm.Turn.trap{}
+
+def Wasm.turn.written32(ok: Bool, f: Nat, inst: Wasm.Instance, m: Mm.Wasm.Mem, a: U32, n: U32) -> Wasm.Turn:
+  match ok:
+    case True{}:
+      Wasm.turn.written(Some{m}, f, inst, a, n)
+    case False{}:
+      Wasm.Turn.trap{}
+
+def Wasm.turn.input.of(m: Maybe<&2, Mm.Wasm.Mem>, f: Nat, inst: Wasm.Instance, +a: U32, +n: U32, i: List<&2, Word(8n)>) -> Wasm.Turn:
+  match m:
+    case Some{Mm.Wasm.Mem{False{}, +pages, max, bytes}}:
+      Wasm.turn.written32(Ex.Wasm.fits(Ex.Wasm.u32(pages), a, n), f, inst,
+        Mm.Wasm.Mem{False{}, pages, max, Ex.Wasm.write.bytes(i, a, bytes)}, a, n)
+    case Some{Mm.Wasm.Mem{True{}, pages, max, bytes}}:
+      Wasm.turn.written(Mm.Wasm.Mem.write(Mm.Wasm.Mem{True{}, pages, max, bytes}, Ex.Wasm.w64(a), i), f, inst, a, n)
+    case None{}:
+      Wasm.Turn.trap{}
+
+def Wasm.turn.alloced.if(full: Bool, f: Nat, +inst: Wasm.Instance, a: U32, n: U32, i: List<&2, Word(8n)>) -> Wasm.Turn:
+  match full:
+    case True{}:
+      Wasm.Turn.out_of_memory{}
+    case False{}:
+      Wasm.turn.input.of(Wasm.run.mem(inst), f, inst, a, n, i)
+
+def Wasm.turn.alloced(r: Wasm.Invoked, f: Nat, n: U32, i: List<&2, Word(8n)>) -> Wasm.Turn:
+  match r:
+    case Wasm.Invoked.values{Con{Sx.Wasm.Value.i32{+a}, _}, inst, used}:
+      Wasm.turn.alloced.if(U32.is_eq(a, 4294967295), Nat.sub(f, used), inst, a, n, i)
+    case Wasm.Invoked.trap{_}:
+      Wasm.Turn.trap{}
+    case Wasm.Invoked.exception{_}:
+      Wasm.Turn.trap{}
+    case Wasm.Invoked.out_of_stack{_}:
+      Wasm.Turn.out_of_stack{}
+    case Wasm.Invoked.not_done{}:
+      Wasm.Turn.not_done{}
+    case Wasm.Invoked.unsupported{}:
+      Wasm.Turn.unsupported{}
+    case _:
+      Wasm.Turn.trap{}
+
+def Wasm.turn.sized(n: Maybe<&2, U32>, +f: Nat, inst: Wasm.Instance, i: List<&2, Word(8n)>) -> Wasm.Turn:
+  match n:
+    case None{}:
+      Wasm.Turn.out_of_memory{}
+    case Some{+k}:
+      Wasm.turn.alloced(Wasm.invoke(f, inst, Wasm.name.alloc(), [Sx.Wasm.Value.i32{k}]), f, k, i)
+
+# run one turn (alloc + write + run) on an instantiated module
+def Wasm.turn(f: Nat, inst: Wasm.Instance, +i: List<&2, Word(8n)>) -> Wasm.Turn:
+  Wasm.turn.sized(Wasm.length32(i), f, inst, i)
+
+def Wasm.session.cons(req: List<&2, Word(8n)>, o: Wasm.SessionOutcome) -> Wasm.SessionOutcome:
+  match o:
+    case Wasm.SessionOutcome.halt{reqs, out}:
+      Wasm.SessionOutcome.halt{Con{req, reqs}, out}
+    case Wasm.SessionOutcome.yield{reqs}:
+      Wasm.SessionOutcome.yield{Con{req, reqs}}
+    case other:
+      other
+
+def Wasm.run_session.turn(rs: List<&2, List<&2, Word(8n)>>, t: Wasm.Turn) -> Wasm.SessionOutcome:
+  match rs t:
+    case _ Wasm.Turn.halt{out}:
+      Wasm.SessionOutcome.halt{[], out}
+    case _ Wasm.Turn.out_of_memory{}:
+      Wasm.SessionOutcome.out_of_memory{}
+    case _ Wasm.Turn.out_of_stack{}:
+      Wasm.SessionOutcome.out_of_stack{}
+    case _ Wasm.Turn.no_result{}:
+      Wasm.SessionOutcome.no_result{}
+    case _ Wasm.Turn.unsupported{}:
+      Wasm.SessionOutcome.unsupported{}
+    case _ Wasm.Turn.trap{}:
+      Wasm.SessionOutcome.trap{}
+    case _ Wasm.Turn.not_done{}:
+      Wasm.SessionOutcome.not_done{}
+    case Nil{} Wasm.Turn.effect{req, _, _}:
+      Wasm.SessionOutcome.yield{[req]}
+    case Con{r, rs2} Wasm.Turn.effect{req, inst, left}:
+      Wasm.session.cons(req, Wasm.run_session.turn(rs2, Wasm.turn(left, inst, r)))
+
+def Wasm.run_session.instance(ok: Bool, f: Nat, inst: Wasm.Instance, i: List<&2, Word(8n)>, rs: List<&2, List<&2, Word(8n)>>) -> Wasm.SessionOutcome:
+  match ok:
+    case True{}:
+      Wasm.run_session.turn(rs, Wasm.turn(f, inst, i))
+    case False{}:
+      Wasm.SessionOutcome.unsupported{}
+
+def Wasm.run_session.made(f: Nat, made: Wasm.Made, i: List<&2, Word(8n)>, rs: List<&2, List<&2, Word(8n)>>) -> Wasm.SessionOutcome:
+  match made:
+    case Wasm.Made.instance{+inst, used}:
+      Wasm.run_session.instance(Wasm.run.is_host(inst), Nat.sub(f, used), inst, i, rs)
+    case Wasm.Made.unsupported{}:
+      Wasm.SessionOutcome.unsupported{}
+    case Wasm.Made.refused{}:
+      Wasm.SessionOutcome.refused{}
+    case Wasm.Made.out_of_memory{}:
+      Wasm.SessionOutcome.out_of_memory{}
+    case Wasm.Made.trap{}:
+      Wasm.SessionOutcome.trap{}
+    case Wasm.Made.exception{}:
+      Wasm.SessionOutcome.trap{}
+    case Wasm.Made.out_of_stack{}:
+      Wasm.SessionOutcome.out_of_stack{}
+    case Wasm.Made.not_done{}:
+      Wasm.SessionOutcome.not_done{}
+
+# a multi-turn session run of module w on initial input i and subsequent host
+# responses rs, in at most f total steps across all turns, on engine e
+def Wasm.run_session(+f: Nat, w: List<&2, Word(8n)>, i: List<&2, Word(8n)>, rs: List<&2, List<&2, Word(8n)>>, e: Wasm.Engine) -> Wasm.SessionOutcome:
+  Wasm.run_session.made(f, Wasm.instantiate(f, w, e), i, rs)
