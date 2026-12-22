@@ -142,6 +142,10 @@ Measured via `src/Backend/bench.ts` on **Bun 1.5.0 (JSC)** and **Node v24.20.0 (
 - [x] `src/Incremental/Engine/{impl,proof}.bend`: **ALL PROOFS CHECK** for `EPr.apply_delta_early_cutoff` and `EPr.clean_unit_reused`; interned def arena, 64-bit interface/body hashes, `DefDelta` + whole-book hash-diff adapter (`Engine.diff_books`), exact `ReadSet` invalidation, resumable `Fuel.resume` refinement, and incremental `CompiledUnit` caching (`Engine.sync_units`).
 - [x] `src/Session/{impl,spec,proof}.bend` + `src/Session/Server/impl.bend`: **ALL PROOFS CHECK** for `SPr.run_to_session` and `SPr.batch_result_is_halt` (proving `Wasm.run_session` `status = 3` is a 100% backwards-compatible conservative extension of `Wasm.run`); pure multi-agent `Server.step` with flamegraph `ProfileSpan` recording; 886-byte emitted Wasm 3.0 multi-turn session binary verified end-to-end in both `src/Wasm/impl.bend` (`Wasm.run_session`) and Bun 1.5 (**13.1 ns/turn** across 100k live turns).
 - [ ] Full `Session.NoWrongTrace` / `Session.NoOtherFailure` / `Session.EnoughMemory` proofs for general compiled session books (tied to full native-backend simulation proof + `README.md` 1.3/1.6/2.5/3.1 update approval).
+- [ ] **Formal Gating TODOs (reviewer question on PR #11 — tackle before Step 8?):**
+  - [ ] **Traceability proof:** formally prove that every `RewriteEvent` and emitted `CompiledUnit` maps back to a valid source `OriginId` (and that span-only edits preserve hashes / early cutoff).
+  - [ ] **End-to-end incremental equivalence (`incremental == scratch`):** prove that incremental multi-delta session recompilation emits the exact same Wasm bytes as a fresh from-scratch compile.
+  - [ ] **Scoped gating discipline:** keep incrementality & traceability guarantees as Lean-checked `def` theorems (or module-scoped laws) enforced by `verdict.ts` without bloating `README.md`'s 8 core compiler laws (`Statements.lean`).
 
 ### Later (Steps 8–9)
 
