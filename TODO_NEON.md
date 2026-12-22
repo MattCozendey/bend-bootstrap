@@ -192,3 +192,39 @@ Baseline rule: **assume current Bend2 syntax unless stated differently below.** 
      - Single-binding offload uses the exact same block (`res = on simt(gpu) | fork_join(cpu):\n  pow2(20n)`), visually marking the device boundary.
      - Concurrent external effects use `a, b <- on concurrent:\n  req1\n  req2` (lowering to batched `Do{Batch{...}, k}`), while compute strategies (`fork_join`, `simd`, `simt`) reject external effects at compile time.
    - **Zero proof cost:** all compute policies preserve exact `Eval` semantics (`README.md` 1.2 untouched) and map directly onto `Offload.Kind` (`src/Backend/impl.bend`) and `ProfileSpan.kind`.
+
+---
+
+## Proposed Radically Different Syntax (Non-Indent-Based Is Likely Better for Incrementality)
+
+Exploratory alternative for Step 8b: a **TypeScript-like, brace-delimited (`{ ... }`), non-indent syntax** with consistent casing (only types are `PascalCase`; values, fields, functions, and tags are `camelCase`), utility types replacing sigils (`Erased<T>` for `Q0`, `Shared<T>` for `Q2`, default linear `Q1`, `Comptime<T>` for compile-time folding), dot-call sugar (`x.f(y)` -> `f(x, y)`), `device.strategy([...])` for explicit parallelism, and pure fluent proof expressions (`equalIf(...)`). Eliminates whitespace sensitivity for incremental parsing, error recovery, mechanical formatting, and multi-session AI patching while lowering 1-to-1 to BendTT Core:
+
+```ts
+import { List, Nat } from "std://base"
+
+type List<T> =
+  | "empty"
+  | { tag: "node", head: T, tail: List<T> }
+
+// Default = linear (Q1, guaranteed in-place Perceus reuse)
+// Shared<T> = multi-use (Q2)
+// Erased<T> = compile-time only, 0 bytes at runtime (Q0: types, ==, bounds, logic, Never)
+// Comptime<T> = folded at compile time
+
+const maxMana: Comptime<Nat> = 100
+
+const both = (p: Shared<Nat>): [Nat, Nat] =>
+  cpu.forkJoin([pow(p), pow2(p)])
+
+const reverse = <T>(items: List<T>, acc: List<T>): List<T> =>
+  switch (items) {
+    case "empty": acc
+    case { tag: "node", head, tail }: reverse(tail, { tag: "node", head, tail: acc })
+  }
+
+const reverseTwice = <T>(items: List<T>): Erased<items.reverse("empty").reverse("empty") == items> =>
+  switch (items) {
+    case "empty": equalIf()
+    case { tag: "node", head, tail }: equalIf(reverseAppend(tail, { tag: "node", head, tail: "empty" }))
+  }
+```
