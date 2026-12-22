@@ -147,10 +147,10 @@ def says.is(f: Maybe<&2, Pm.Fit>, p: Pm.Prim, go: List<&2, Pm.Prim> -> List<&2, 
 # the check at the depth m is the answer, when m is enough for p
 def deep(+m: Nat, +t: Nm.Trie<Bk.Def>, +c: List<&2, Word(8n)>, +p: Pm.Prim, +hm: {D.le(I.depth(p), m) == True{} : Bool}) ->
   {Pm.Fit.is(So.fit(t, c), p, vs => es => Pm.Prims.are(m, t, vs, es)) == says(Pm.Prims.at(t, c), p) : Bool}:
-  %Equal.sym(Bool, says(Pm.Prims.at(t, c), p), Pm.Fit.is(So.fit(t, c), p, vs => es => Pm.Prims.are(8n, t, vs, es)), says.is(So.fit(t, c), p, vs => es => Pm.Prims.are(8n, t, vs, es))) :
+  %Equal.sym(Bool, says(Pm.Prims.at(t, c), p), Pm.Fit.is(So.fit(t, c), p, vs => es => Pm.Prims.are(Pm.Prims.depth(), t, vs, es)), says.is(So.fit(t, c), p, vs => es => Pm.Prims.are(Pm.Prims.depth(), t, vs, es))) :
     {Pm.Fit.is(So.fit(t, c), p, vs => es => Pm.Prims.are(m, t, vs, es)) == _ : Bool}
-  D.is.same(So.fit(t, c), p, vs => es => Pm.Prims.are(m, t, vs, es), vs => es => Pm.Prims.are(8n, t, vs, es), c, L.bod(Sp.Defs.first(Nm.Trie.get(Bk.Def, c, t))), es => Unit, F.fit.ok(Nm.Trie.get(Bk.Def, c, t), c), Unit{},
-    vs => es => r => e => D.fuel(m, 8n, t, vs, es, D.ranks.of(vs, p, m, D.us.ranks(p, m, hm), e), D.ranks.of(vs, p, 8n, D.us.ranks(p, 8n, D.depth.top(p)), e)))
+  D.is.same(So.fit(t, c), p, vs => es => Pm.Prims.are(m, t, vs, es), vs => es => Pm.Prims.are(Pm.Prims.depth(), t, vs, es), c, L.bod(Sp.Defs.first(Nm.Trie.get(Bk.Def, c, t))), es => Unit, F.fit.ok(Nm.Trie.get(Bk.Def, c, t), c), Unit{},
+    vs => es => r => e => D.fuel(m, Pm.Prims.depth(), t, vs, es, D.ranks.of(vs, p, m, D.us.ranks(p, m, hm), e), D.ranks.of(vs, p, Pm.Prims.depth(), D.us.ranks(p, Pm.Prims.depth(), D.depth.top(p)), e)))
 
 # Two books
 # ---------
@@ -203,16 +203,16 @@ def prim.same(f: Maybe<&2, Pm.Fit>, -ga: List<&2, Pm.Prim> -> List<&2, List<&2, 
       %ih(us, es, q, hr, hu) : {Pm.Prim.if(ga(us, es), q) == Pm.Prim.if(_, q) : Maybe<&2, Pm.Prim>}
       {==}
 
-def at.same(+t: Nm.Trie<Bk.Def>, +u: Nm.Trie<Bk.Def>, +k: List<&2, Word(8n)>, h: One(8n, t, u, k)) -> {Pm.Prims.at(t, k) == Pm.Prims.at(u, k) : Maybe<&2, Pm.Prim>}:
+def at.same(+t: Nm.Trie<Bk.Def>, +u: Nm.Trie<Bk.Def>, +k: List<&2, Word(8n)>, h: One(Pm.Prims.depth(), t, u, k)) -> {Pm.Prims.at(t, k) == Pm.Prims.at(u, k) : Maybe<&2, Pm.Prim>}:
   match h:
     case Inl{e}:
       e
     case Inr{g}:
       (e, hs) = g
-      %e : {Pm.Prims.at(t, k) == Pm.Fit.prim(Pm.Def.fit(_, k), vs => es => Pm.Prims.are(8n, u, vs, es)) : Maybe<&2, Pm.Prim>}
-      prim.same(So.fit(t, k), vs => es => Pm.Prims.are(8n, t, vs, es), vs => es => Pm.Prims.are(8n, u, vs, es), k, L.bod(Sp.Defs.first(Nm.Trie.get(Bk.Def, k, t))), es => Sp.Same(8n, t, u, es),
-        F.fit.ok(Nm.Trie.get(Bk.Def, k, t), k), calls.same(8n, t, u, Nm.Trie.get(Bk.Def, k, t), k, hs),
-        vs => es => q => r => e2 => are.same(8n, t, u, vs, es, D.ranks.of(vs, q, 8n, D.us.ranks(q, 8n, D.depth.top(q)), e2), r))
+      %e : {Pm.Prims.at(t, k) == Pm.Fit.prim(Pm.Def.fit(_, k), vs => es => Pm.Prims.are(Pm.Prims.depth(), u, vs, es)) : Maybe<&2, Pm.Prim>}
+      prim.same(So.fit(t, k), vs => es => Pm.Prims.are(Pm.Prims.depth(), t, vs, es), vs => es => Pm.Prims.are(Pm.Prims.depth(), u, vs, es), k, L.bod(Sp.Defs.first(Nm.Trie.get(Bk.Def, k, t))), es => Sp.Same(Pm.Prims.depth(), t, u, es),
+        F.fit.ok(Nm.Trie.get(Bk.Def, k, t), k), calls.same(Pm.Prims.depth(), t, u, Nm.Trie.get(Bk.Def, k, t), k, hs),
+        vs => es => q => r => e2 => are.same(Pm.Prims.depth(), t, u, vs, es, D.ranks.of(vs, q, Pm.Prims.depth(), D.us.ranks(q, Pm.Prims.depth(), D.depth.top(q)), e2), r))
 
 def Sp.at_same(t, u, k, h):
   (h1, _) = h

@@ -183,7 +183,7 @@ def path.add(a: Nat, +b: Nat, +kd: List<&2, Cd.Def>, s: Cd.Step) -> {path(Nat.ad
   match a s:
     case 0n _:
       {==}
-    case 1n+p Cd.Step.next{+t}:
+    case 1n+ +p Cd.Step.next{+t}:
       %Equal.sym(At, path(Nat.add(p, b), kd, Cd.State.step(kd, t)), path.on(path(p, kd, Cd.State.step(kd, t)), b, kd), path.add(p, b, kd, Cd.State.step(kd, t))) :
         {At.add(Sp.State.words(kd, t), _) == path.on(At.add(Sp.State.words(kd, t), path(p, kd, Cd.State.step(kd, t))), b, kd) : At}
       at.add.on(Sp.State.words(kd, t), path(p, kd, Cd.State.step(kd, t)), b, kd)
@@ -203,6 +203,12 @@ def path.then(+i: Nat, +j: Nat, +kd: List<&2, Cd.Def>, +a: Cd.Step, -b: Cd.Step,
         : {path.on(At{b, w}, j, kd) == At{c, Nat.max(v, w)} : At})
       : {path.on(path(i, kd, a), j, kd) == At{c, Nat.max(v, w)} : At}))
 
+# one step in the middle of a block
+def one(-kd: List<&2, Cd.Def>, +t: Cd.State, -u: Cd.Step, e: {Cd.State.run(1n, kd, Cd.Step.next{t}) == u : Cd.Step}, m: {Sp.State.words(kd, t) == None{} : Maybe<&2, Nat>}) ->
+  {path(1n, kd, Cd.Step.next{t}) == At{u, 0n} : At}:
+  %Equal.sym(Maybe<&2, Nat>, Sp.State.words(kd, t), None{}, m) : {At.add(_, At{Cd.State.step(kd, t), 0n}) == At{u, 0n} : At}
+  Equal.cong(Cd.Step, At, x => At{x, 0n}, Cd.State.step(kd, t), u, e)
+
 # s goes to t in some number of steps, and no block ends on the way
 def KR(-kd: List<&2, Cd.Def>, -s: Cd.Step, -t: Cd.Step) -> Data:
   Sigma<&2, &2, Nat, j => {path(j, kd, s) == At{t, 0n} : At}>
@@ -214,6 +220,14 @@ def KR1(-kd: List<&2, Cd.Def>, -s: Cd.Step, -t: Cd.Step) -> Data:
 # s goes to t in one step or more, and holds at most w words where a block ends
 def KE(-kd: List<&2, Cd.Def>, -s: Cd.Step, -t: Cd.Step, -w: Nat) -> Data:
   Sigma<&2, &2, Nat, j => {path(1n+j, kd, s) == At{t, w} : At}>
+
+# the words that a block holds when it ends with the value v
+def rw(v: Cd.Val, fs: List<&2, Cd.Frame>) -> Nat:
+  Nat.add(Sp.Val.words(v, False{}), Sp.Frames.words(fs))
+
+# s ends its block with the value v
+def KV(-kd: List<&2, Cd.Def>, -s: Cd.Step, -v: Cd.Val, -fs: List<&2, Cd.Frame>) -> Data:
+  KE(kd, s, Cd.Step.ret(v, fs), rw(v, fs))
 
 def kr.trans(+kd: List<&2, Cd.Def>, +a: Cd.Step, -b: Cd.Step, -c: Cd.Step, p: KR(kd, a, b), q: KR(kd, b, c)) -> KR(kd, a, c):
   (+i, e) = p

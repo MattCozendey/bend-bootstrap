@@ -245,6 +245,10 @@ def Home.opt(h: Nt.Home, n: Nat, ns: Nm.Trie<Fc.Info>, i: Fc.Info, d: Cd.Def) ->
     case Nt.Home.rt{}:
       Dr.Opt{Nil{}, None{}}
 
+# those of the object h, which is one of the def d, whose scope is r
+def Def.opt(h: Nt.Home, n: Nat, sg: Nm.Trie<Nv.Sig>, r: Scope, i: Fc.Info, d: Bk.Def) -> Dr.Opt:
+  Home.opt(h, n, Scope.infos(r), i, Nv.Def.code(sg, d))
+
 # what the compiler makes of a def
 type Out is Data:
   Out{
@@ -270,7 +274,7 @@ def Out.of(o: Dr.Opt, ks: List<&2, List<&2, Word(8n)>>) -> Out:
       Out{Ob.Obj.of(Sl.Blocks.funs(bs)), lg, ks}
 
 def Def.out(h: Nt.Home, n: Nat, sg: Nm.Trie<Nv.Sig>, +r: Scope, i: Fc.Info, d: Bk.Def) -> Out:
-  Out.of(Home.opt(h, n, Scope.infos(r), i, Nv.Def.code(sg, d)), Scope.names(r))
+  Out.of(Def.opt(h, n, sg, r, i, d), Scope.names(r))
 
 # the object h, which is one of the def d
 def Known.out(kn: Known, h: Nt.Home, +d: Bk.Def) -> Out:

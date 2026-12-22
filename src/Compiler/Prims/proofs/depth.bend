@@ -1,5 +1,5 @@
-# Prims: a depth of 8 is enough
-# =============================
+# Prims: the depth is enough
+# ==========================
 #
 # Each primitive has a rank: more than those of the defs that it calls. A check
 # that is as deep as the ranks say does not change when it goes deeper.
@@ -212,7 +212,7 @@ def us.depth(p: Pm.Prim) -> {ranks(G.us(p), I.depth(p)) == True{} : Bool}:
     case Pm.Prim.u32_lit0{}:
       {==}
 
-def depth.top(p: Pm.Prim) -> {le(I.depth(p), 8n) == True{} : Bool}:
+def depth.top(p: Pm.Prim) -> {le(I.depth(p), Pm.Prims.depth()) == True{} : Bool}:
   match p:
     case Pm.Prim.nat_add{}:
       {==}

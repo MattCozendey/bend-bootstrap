@@ -108,7 +108,7 @@ def are.ok(n: Nat, +t: Nm.Trie<Bk.Def>, -ds: List<&2, Bk.Def>, ps: List<&2, Pm.P
 
 # the names that Prims.at looks at for k
 def at.reach(+t: Nm.Trie<Bk.Def>, +k: List<&2, Word(8n)>) -> List<&2, List<&2, Word(8n)>>:
-  Con{k, reach(8n, t, calls(fit(t, k)))}
+  Con{k, reach(Pm.Prims.depth(), t, calls(fit(t, k)))}
 
 def prim.if(ok: Bool, +p: Pm.Prim, +q: Pm.Prim, h: {Pm.Prim.if(ok, p) == Some{q} : Maybe<&2, Pm.Prim>}) -> K.P2({ok == True{} : Bool}, {p == q : Pm.Prim}):
   match ok:
@@ -131,8 +131,8 @@ def prim.ok(f: Maybe<&2, Pm.Fit>, +p: Pm.Prim, go: List<&2, Pm.Prim> -> List<&2,
 # a def that is recognized as p has the body of p, and so do the defs that it calls
 def at.ok.of(+t: Nm.Trie<Bk.Def>, -ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, h: Sp.Holds.at(t, ds, at.reach(t, k)), +p: Pm.Prim, hp: Sp.Is(t, k, p)) -> G.Good<ds, p, k>:
   (hc, h2) = h
-  prim.ok(fit(t, k), p, vs => es => Pm.Prims.are(8n, t, vs, es), ds, k, L.bod(Sp.Defs.first(Nm.Trie.get(Bk.Def, k, t))), es => Sp.Holds.at(t, ds, reach(8n, t, es)),
-    F.fit.ok(Nm.Trie.get(Bk.Def, k, t), k), body.eq(t, ds, k, hc), h2, hp, vs => es => hr => hg => are.ok(8n, t, ds, vs, es, hr, hg))
+  prim.ok(fit(t, k), p, vs => es => Pm.Prims.are(Pm.Prims.depth(), t, vs, es), ds, k, L.bod(Sp.Defs.first(Nm.Trie.get(Bk.Def, k, t))), es => Sp.Holds.at(t, ds, reach(Pm.Prims.depth(), t, es)),
+    F.fit.ok(Nm.Trie.get(Bk.Def, k, t), k), body.eq(t, ds, k, hc), h2, hp, vs => es => hr => hg => are.ok(Pm.Prims.depth(), t, ds, vs, es, hr, hg))
 
 def at.ok(+t: Nm.Trie<Bk.Def>, -ds: List<&2, Bk.Def>, h: Sp.Holds(t, ds), +k: List<&2, Word(8n)>, +p: Pm.Prim, hp: Sp.Is(t, k, p)) -> G.Good<ds, p, k>:
   at.ok.of(t, ds, k, h(at.reach(t, k)), p, hp)

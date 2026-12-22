@@ -6,18 +6,21 @@
 # much work an edit does: that is measured.
 
 import Base
-import ../../Shared/shared.bend as Sd
 import ../../Book/impl.bend as Bk
 import ../../Eval/impl.bend as El
 import ../../Compiler/Build/impl.bend as Bd
 import ../impl.bend as Inc
 import ./impl.bend as En
 
-# what one does to an engine: give it a book in place of the one it has, or edit
-# some defs
+# Steps
+# -----
+
+# what one does to an engine: give it a book in place of the one it has, edit some
+# defs, or compile
 type Step is Data:
   Step.load{ds: List<&2, Bk.Def>}
   Step.edit{es: List<&2, Inc.DefDelta>}
+  Step.compile{}
 
 def Engine.steps(xs: List<&2, Step>, st: En.Engine) -> En.Engine:
   match xs:
@@ -27,34 +30,10 @@ def Engine.steps(xs: List<&2, Step>, st: En.Engine) -> En.Engine:
       Engine.steps(rest, En.Engine.load(ds, st))
     case Con{Step.edit{es}, rest}:
       Engine.steps(rest, En.Engine.edit(es, st))
+    case Con{Step.compile{}, rest}:
+      Engine.steps(rest, En.Compiled.engine(En.Engine.compile(st)))
 
 # the same, to a book that is just a list of defs
-# -----------------------------------------------
-
-def Book.without.if(is_k: Bool, d: Bk.Def, rest: List<&2, Bk.Def>) -> List<&2, Bk.Def>:
-  match is_k:
-    case True{}:
-      rest
-    case False{}:
-      Con{d, rest}
-
-# ds without the defs of the name k
-def Book.without(ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>) -> List<&2, Bk.Def>:
-  match ds:
-    case Nil{}:
-      Nil{}
-    case Con{Bk.Def{+j, t, v, o}, rest}:
-      Book.without.if(Sd.Name.is_eq(j, k), Bk.Def{j, t, v, o}, Book.without(rest, k))
-
-def Book.edit(es: List<&2, Inc.DefDelta>, ds: List<&2, Bk.Def>) -> List<&2, Bk.Def>:
-  match es:
-    case Nil{}:
-      ds
-    case Con{Inc.DefDelta.upsert{Bk.Def{+k, t, v, o}}, rest}:
-      Book.edit(rest, Con{Bk.Def{k, t, v, o}, Book.without(ds, k)})
-    case Con{Inc.DefDelta.remove{k}, rest}:
-      Book.edit(rest, Book.without(ds, k))
-
 def Book.steps(xs: List<&2, Step>, ds: List<&2, Bk.Def>) -> List<&2, Bk.Def>:
   match xs:
     case Nil{}:
@@ -62,7 +41,32 @@ def Book.steps(xs: List<&2, Step>, ds: List<&2, Bk.Def>) -> List<&2, Bk.Def>:
     case Con{Step.load{es}, rest}:
       Book.steps(rest, es)
     case Con{Step.edit{es}, rest}:
-      Book.steps(rest, Book.edit(es, ds))
+      Book.steps(rest, Inc.Book.apply_deltas(ds, es))
+    case Con{Step.compile{}, rest}:
+      Book.steps(rest, ds)
+
+# The same defs
+# -------------
+
+# the names of the defs ds, then ks
+def Book.names(ds: List<&2, Bk.Def>, ks: List<&2, List<&2, Word(8n)>>) -> List<&2, List<&2, Word(8n)>>:
+  match ds:
+    case Nil{}:
+      ks
+    case Con{Bk.Def{k, _, _, _}, rest}:
+      Con{k, Book.names(rest, ks)}
+
+# the books ds and es have the same def for each of the names ks
+def Books.agree(ks: List<&2, List<&2, Word(8n)>>, -ds: List<&2, Bk.Def>, -es: List<&2, Bk.Def>) -> Data:
+  match ks:
+    case Nil{}:
+      Unit
+    case Con{k, rest}:
+      Sigma<&2, &2, {El.Book.get(ds, k) == El.Book.get(es, k) : Maybe<Bk.Def>}, _ => Books.agree(rest, ds, es)>
+
+# the books ds and es have the same defs, in whatever order
+def Books.same(+ds: List<&2, Bk.Def>, +es: List<&2, Bk.Def>) -> Data:
+  Books.agree(Book.names(ds, Book.names(es, Nil{})), ds, es)
 
 # LAW, incremental equals fresh: after any steps xs, an engine of the fuel n gives
 # exactly the bytes that a fresh compile with the fuel n gives of the final book;
@@ -71,5 +75,5 @@ law incremental_equals_fresh:
   for +n: Nat
   for +xs: List<&2, Step>
   for +ds: List<&2, Bk.Def>
-  for same: @+k: List<&2, Word(8n)> -> {El.Book.get(ds, k) == El.Book.get(Book.steps(xs, Nil{}), k) : Maybe<Bk.Def>}
-  {En.Engine.compile(Engine.steps(xs, En.Engine.open(n))) == Bd.Book.build(n, ds) : List<&2, Word(8n)>}
+  for +same: Books.same(ds, Book.steps(xs, Nil{}))
+  {En.Compiled.module(En.Engine.compile(Engine.steps(xs, En.Engine.open(n)))) == Bd.Book.build(n, ds) : List<&2, Word(8n)>}

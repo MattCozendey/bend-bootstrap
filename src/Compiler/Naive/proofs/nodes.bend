@@ -63,10 +63,10 @@ def data.run(q: Bk.Quan, +kd: List<&2, Cd.Def>, +X: Cd.Val, +x: Cd.Atom, +v: Cd.
     case Bk.Quan.Q1{}:
       (0n, {==})
     case Bk.Quan.Q2{}:
-      (1n, (%Equal.sym(Maybe<&2, Cd.Val>, Cd.Atom.val(kd, X, x), Some{v}, hx) :
+      (1n, K.one(kd, Cd.State{Cd.Code.data{x, c}, X, fs}, St(c, X, fs), (%Equal.sym(Maybe<&2, Cd.Val>, Cd.Atom.val(kd, X, x), Some{v}, hx) :
           {Cd.Step.with(_, z => Cd.Step.if(Cd.Val.is_data(z), Cd.State{c, X, fs})) == St(c, X, fs) : Cd.Step};
         (%Equal.sym(Bool, Cd.Val.is_data(v), True{}, hq) : {Cd.Step.if(_, Cd.State{c, X, fs}) == St(c, X, fs) : Cd.Step}; {==})
-        : {Cd.State.run(1n, kd, St(Cd.Code.data{x, c}, X, fs)) == St(c, X, fs) : Cd.Step}))
+        : {Cd.State.run(1n, kd, St(Cd.Code.data{x, c}, X, fs)) == St(c, X, fs) : Cd.Step}), {==}))
 
 def data.stuck(q: Bk.Quan, +kd: List<&2, Cd.Def>, +X: Cd.Val, +x: Cd.Atom, +v: Cd.Val, +c: Cd.Code, +fs: List<&2, Cd.Frame>,
   hx: {Cd.Atom.val(kd, X, x) == Some{v} : Maybe<&2, Cd.Val>}, hq: {fits(q, v) == False{} : Bool}) ->
@@ -77,10 +77,10 @@ def data.stuck(q: Bk.Quan, +kd: List<&2, Cd.Def>, +X: Cd.Val, +x: Cd.Atom, +v: C
     case Bk.Quan.Q1{}:
       K.ft(K.KR(kd, St(c, X, fs), Cd.Step.stuck{}), hq)
     case Bk.Quan.Q2{}:
-      (1n, (%Equal.sym(Maybe<&2, Cd.Val>, Cd.Atom.val(kd, X, x), Some{v}, hx) :
+      (1n, K.one(kd, Cd.State{Cd.Code.data{x, c}, X, fs}, Cd.Step.stuck{}, (%Equal.sym(Maybe<&2, Cd.Val>, Cd.Atom.val(kd, X, x), Some{v}, hx) :
           {Cd.Step.with(_, z => Cd.Step.if(Cd.Val.is_data(z), Cd.State{c, X, fs})) == Cd.Step.stuck{} : Cd.Step};
         (%Equal.sym(Bool, Cd.Val.is_data(v), False{}, hq) : {Cd.Step.if(_, Cd.State{c, X, fs}) == Cd.Step.stuck{} : Cd.Step}; {==})
-        : {Cd.State.run(1n, kd, St(Cd.Code.data{x, c}, X, fs)) == Cd.Step.stuck{} : Cd.Step}))
+        : {Cd.State.run(1n, kd, St(Cd.Code.data{x, c}, X, fs)) == Cd.Step.stuck{} : Cd.Step}), {==}))
 
 def tr.bind(s: List<&2, Bool>, +kd: List<&2, Cd.Def>, +X: Cd.Val, +x: Cd.Atom, +e: Cd.Atom, +n: Nat, +v: Cd.Val, +vs: Cd.Val,
   hn: {V.len(X) == n : Nat}, hx: {Cd.Atom.val(kd, X, x) == Some{v} : Maybe<&2, Cd.Val>},

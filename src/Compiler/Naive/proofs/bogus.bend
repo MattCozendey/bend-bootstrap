@@ -18,10 +18,10 @@ import ./nodes.bend as N
 import ./nodes2.bend as M
 
 def split.no(d: Bool, v: Cd.Val, -c: Cd.Code, -e: Cd.Val, -fs: List<&2, Cd.Frame>, h: {M.is_tup(v) == False{} : Bool}) ->
-  {Cd.Step.split(d, v, c, e, fs) == Cd.Step.stuck{} : Cd.Step}:
+  {K.At{Cd.Step.split(d, v, c, e, fs), 0n} == K.At{Cd.Step.stuck{}, 0n} : K.At}:
   match v:
     case Cd.Val.tup{q, a, b}:
-      K.ft({Cd.Step.split(d, Cd.Val.tup{q, a, b}, c, e, fs) == Cd.Step.stuck{} : Cd.Step}, h)
+      K.ft({K.At{Cd.Step.split(d, Cd.Val.tup{q, a, b}, c, e, fs), 0n} == K.At{Cd.Step.stuck{}, 0n} : K.At}, h)
     case Cd.Val.lab{_}:
       {==}
     case Cd.Val.rfl{}:
@@ -40,10 +40,10 @@ def split.no(d: Bool, v: Cd.Val, -c: Cd.Code, -e: Cd.Val, -fs: List<&2, Cd.Frame
       {==}
 
 def unpair.no(v: Cd.Val, -c: Cd.Code, -e: Cd.Val, -fs: List<&2, Cd.Frame>, h: {M.is_tup(v) == False{} : Bool}) ->
-  {Cd.Step.unpair(v, c, e, fs) == Cd.Step.stuck{} : Cd.Step}:
+  {K.At{Cd.Step.unpair(v, c, e, fs), 0n} == K.At{Cd.Step.stuck{}, 0n} : K.At}:
   match v:
     case Cd.Val.tup{q, a, b}:
-      K.ft({Cd.Step.unpair(Cd.Val.tup{q, a, b}, c, e, fs) == Cd.Step.stuck{} : Cd.Step}, h)
+      K.ft({K.At{Cd.Step.unpair(Cd.Val.tup{q, a, b}, c, e, fs), 0n} == K.At{Cd.Step.stuck{}, 0n} : K.At}, h)
     case Cd.Val.lab{_}:
       {==}
     case Cd.Val.rfl{}:
@@ -62,10 +62,10 @@ def unpair.no(v: Cd.Val, -c: Cd.Code, -e: Cd.Val, -fs: List<&2, Cd.Frame>, h: {M
       {==}
 
 def case.no(v: Cd.Val, -k: List<&2, Word(8n)>, -n: Nat, -h: Cd.Code, -m: Cd.Code, -e: Cd.Val, -fs: List<&2, Cd.Frame>, g: {M.is_tup(v) == False{} : Bool}) ->
-  {Cd.Step.case(v, k, n, h, m, e, fs) == Cd.Step.stuck{} : Cd.Step}:
+  {K.At{Cd.Step.case(v, k, n, h, m, e, fs), 0n} == K.At{Cd.Step.stuck{}, 0n} : K.At}:
   match v:
     case Cd.Val.tup{q, a, b}:
-      K.ft({Cd.Step.case(Cd.Val.tup{q, a, b}, k, n, h, m, e, fs) == Cd.Step.stuck{} : Cd.Step}, g)
+      K.ft({K.At{Cd.Step.case(Cd.Val.tup{q, a, b}, k, n, h, m, e, fs), 0n} == K.At{Cd.Step.stuck{}, 0n} : K.At}, g)
     case Cd.Val.lab{_}:
       {==}
     case Cd.Val.rfl{}:
@@ -150,8 +150,8 @@ def bog.found(+me: Maybe<&2, List<&2, Word(8n)>>, +Z: Cd.Val, o: Nv.Ops, +dead: 
         K.kr.trans1(kd, N.St(Cd.Code.open{Nv.Atom.p(), c2}, X, fs), N.St(c2, X2, fs), Cd.Step.stuck{},
           (0n, O.op.run(kd, Nv.Op.open{Nv.Atom.p()}, X, X2, c2, fs, (x, r, V.atom.ext(kd, X0, X, Nv.Atom.p(), Cd.Val.con{x, r}, hx2, hp), {==}))),
           (1n, (%Equal.sym(Maybe<&2, Cd.Val>, Cd.Atom.val(kd, X2, Cd.Atom.loc{n}), Some{x}, V.atom.old(kd, X1, Cd.Atom.loc{n}, r, x, V.at.new2(X, x, n, hn))) :
-              {Cd.Step.with(_, z => Cd.Step.unpair(z, c1, X2, fs)) == Cd.Step.stuck{} : Cd.Step};
-            unpair.no(x, c1, X2, fs, hx) : {Cd.State.run(1n, kd, N.St(c2, X2, fs)) == Cd.Step.stuck{} : Cd.Step}))))
+              {K.At{Cd.Step.with(_, z => Cd.Step.unpair(z, c1, X2, fs)), 0n} == K.At{Cd.Step.stuck{}, 0n} : K.At};
+            unpair.no(x, c1, X2, fs, hx) : {K.path(1n, kd, N.St(c2, X2, fs)) == K.At{Cd.Step.stuck{}, 0n} : K.At}))))
 
 def bog.arg(+me: Maybe<&2, List<&2, Word(8n)>>, +Z: Cd.Val, v: Maybe<&2, Nat>, +t2: Bool, +dead: Bool, +t: Bool, +rest: List<&2, Nv.Pend>, f: Nv.Out, g: Nv.Out,
   +kd: List<&2, Cd.Def>, +vs: Cd.Val, +x: Cd.Val, +r: Cd.Val, +fs: List<&2, Cd.Frame>, h: {M.is_tup(x) == False{} : Bool}) ->

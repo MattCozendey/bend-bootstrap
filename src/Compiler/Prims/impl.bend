@@ -1023,10 +1023,14 @@ def Fit.prim(f: Maybe<&2, Fit>, go: List<&2, Prim> -> List<&2, List<&2, Word(8n)
     case None{}:
       None{}
 
-# what the def d of the name k is in the book t: this looks at d, at the defs that
-# it calls, and so on. No primitive is more than 8 defs deep
+# no primitive goes deeper than this: U32.mul calls a def that calls a def, and so
+# on, 8 with itself
+def Prims.depth() -> Nat:
+  8n
+
+# what the def d of the name k is in the book t
 def Def.prim(d: Maybe<&2, Bk.Def>, k: List<&2, Word(8n)>, +t: Nm.Trie<Bk.Def>) -> Maybe<&2, Prim>:
-  Fit.prim(Def.fit(d, k), us => cs => Prims.are(8n, t, us, cs))
+  Fit.prim(Def.fit(d, k), us => cs => Prims.are(Prims.depth(), t, us, cs))
 
 # what the def k of the book t is
 def Prims.at(+t: Nm.Trie<Bk.Def>, +k: List<&2, Word(8n)>) -> Maybe<&2, Prim>:

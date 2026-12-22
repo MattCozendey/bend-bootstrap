@@ -5,6 +5,7 @@ import Base
 import ../../../Book/impl.bend as Bk
 import ../../Code/impl.bend as Cd
 import ../impl.bend as Nv
+import ../spec.bend as Sp
 import ./kit.bend as K
 import ./vals.bend as V
 
@@ -43,7 +44,7 @@ def ops.one(op: Nv.Op, c: Cd.Code) -> Cd.Code:
     case Nv.Op.unpair{a}:
       Cd.Code.unpair{a, c}
 
-def op.run(+kd: List<&2, Cd.Def>, op: Nv.Op, +X: Cd.Val, -Y: Cd.Val, +c: Cd.Code, +fs: List<&2, Cd.Frame>, h: OpS(op, kd, X, Y)) ->
+def op.step(+kd: List<&2, Cd.Def>, op: Nv.Op, +X: Cd.Val, -Y: Cd.Val, +c: Cd.Code, +fs: List<&2, Cd.Frame>, h: OpS(op, kd, X, Y)) ->
   {Cd.State.run(1n, kd, Cd.Step.next{Cd.State{ops.one(op, c), X, fs}}) == Cd.Step.next{Cd.State{c, Y, fs}} : Cd.Step}:
   match op:
     case Nv.Op.open{+a}:
@@ -69,6 +70,19 @@ def op.run(+kd: List<&2, Cd.Def>, op: Nv.Op, +X: Cd.Val, -Y: Cd.Val, +c: Cd.Code
         {Cd.Step.with(_, x => Cd.Step.unpair(x, c, X, fs)) ==
           Cd.Step.next{Cd.State{c, Cd.Val.snoc(Cd.Val.snoc(Cd.Val.snoc(X, Cd.Val.lab{Cd.Name.quan(Cd.Quan.is_dead(q))}), v), w), fs}} : Cd.Step}
       {==}
+
+def op.mid(op: Nv.Op, -c: Cd.Code, -kd: List<&2, Cd.Def>, -X: Cd.Val, -fs: List<&2, Cd.Frame>) -> {Sp.State.words(kd, Cd.State{ops.one(op, c), X, fs}) == None{} : Maybe<&2, Nat>}:
+  match op:
+    case Nv.Op.open{_}:
+      {==}
+    case Nv.Op.con{_, _}:
+      {==}
+    case Nv.Op.unpair{_}:
+      {==}
+
+def op.run(+kd: List<&2, Cd.Def>, +op: Nv.Op, +X: Cd.Val, -Y: Cd.Val, +c: Cd.Code, +fs: List<&2, Cd.Frame>, h: OpS(op, kd, X, Y)) ->
+  {K.path(1n, kd, Cd.Step.next{Cd.State{ops.one(op, c), X, fs}}) == K.At{Cd.Step.next{Cd.State{c, Y, fs}}, 0n} : K.At}:
+  K.one(kd, Cd.State{ops.one(op, c), X, fs}, Cd.Step.next{Cd.State{c, Y, fs}}, op.step(kd, op, X, Y, c, fs, h), op.mid(op, c, kd, X, fs))
 
 def ops.code_con(op: Nv.Op, +rest: List<&2, Nv.Op>, +c: Cd.Code) ->
   {Nv.Ops.code(rest, ops.one(op, c)) == Nv.Ops.code(Con{op, rest}, c) : Cd.Code}:

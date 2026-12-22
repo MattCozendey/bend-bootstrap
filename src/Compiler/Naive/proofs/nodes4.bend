@@ -241,22 +241,22 @@ def arg0() -> List<&2, Nv.Pend>:
   [Nv.Pend.arg{False{}}]
 
 def clo.lam(+q: Bk.Quan, o: Nv.Out, -kd: List<&2, Cd.Def>, +vs: Cd.Val, +fs: List<&2, Cd.Frame>) ->
-  K.KR1(kd, N.St(Nv.Out.code(Nv.Lam.out(None{}, Nil{}, q, o)), P.en1(P.pick(N.ms(Nv.Lam.out(None{}, Nil{}, q, o)), vs)), fs),
-    Cd.Step.ret(clov(Cd.Quan.is_dead(q), Nv.Lam.out(None{}, arg0(), q, o), vs), fs)):
+  K.KV(kd, N.St(Nv.Out.code(Nv.Lam.out(None{}, Nil{}, q, o)), P.en1(P.pick(N.ms(Nv.Lam.out(None{}, Nil{}, q, o)), vs)), fs),
+    clov(Cd.Quan.is_dead(q), Nv.Lam.out(None{}, arg0(), q, o), vs), fs):
   match o:
     case Nv.Out{+s, +c, _, _, _}:
       (1n, {==})
 
 def clo.prj(o: Nv.Out, -kd: List<&2, Cd.Def>, +vs: Cd.Val, +fs: List<&2, Cd.Frame>) ->
-  K.KR1(kd, N.St(Nv.Out.code(Nv.Prj.out(None{}, Nil{}, o)), P.en1(P.pick(N.ms(Nv.Prj.out(None{}, Nil{}, o)), vs)), fs),
-    Cd.Step.ret(clov(False{}, Nv.Prj.out(None{}, arg0(), o), vs), fs)):
+  K.KV(kd, N.St(Nv.Out.code(Nv.Prj.out(None{}, Nil{}, o)), P.en1(P.pick(N.ms(Nv.Prj.out(None{}, Nil{}, o)), vs)), fs),
+    clov(False{}, Nv.Prj.out(None{}, arg0(), o), vs), fs):
   match o:
     case Nv.Out{+s, +c, _, _, _}:
       (1n, {==})
 
 def clo.mat(+m: Nv.Mode, +k: List<&2, Word(8n)>, h: Nv.Out, d: Nv.Out, -kd: List<&2, Cd.Def>, +vs: Cd.Val, +fs: List<&2, Cd.Frame>) ->
-  K.KR1(kd, N.St(Nv.Out.code(Nv.Mat.out(None{}, Nil{}, m, k, h, d)), P.en1(P.pick(N.ms(Nv.Mat.out(None{}, Nil{}, m, k, h, d)), vs)), fs),
-    Cd.Step.ret(clov(False{}, Nv.Mat.out(None{}, arg0(), m, k, h, d), vs), fs)):
+  K.KV(kd, N.St(Nv.Out.code(Nv.Mat.out(None{}, Nil{}, m, k, h, d)), P.en1(P.pick(N.ms(Nv.Mat.out(None{}, Nil{}, m, k, h, d)), vs)), fs),
+    clov(False{}, Nv.Mat.out(None{}, arg0(), m, k, h, d), vs), fs):
   match h d:
     case Nv.Out{+sh, +ch, _, _, _} Nv.Out{+sm, +cm, _, _, _}:
       (1n, {==})
@@ -297,7 +297,7 @@ def call.bad(-kd: List<&2, Cd.Def>, d: Bool, dead: Bool, -f: Cd.Code, -vs: Cd.Va
 # a node of the case tree of k that finds no argument ends with the def k on the
 # arguments Z
 def wait.run(+k: List<&2, Word(8n)>, +dead: Bool, +s: List<&2, Bool>, +c: Cd.Code, -kd: List<&2, Cd.Def>, +E: Cd.Val, +Z: Cd.Val, +fs: List<&2, Cd.Frame>) ->
-  K.KR1(kd, N.St(Nv.Out.code(Nv.Fun.out(Nil{}, Some{k}, dead, s, c)), N.en2(Z, E, Cd.Val.nil{}), fs), Cd.Step.ret(Cd.Val.pap{k, dead, Z}, fs)):
+  K.KV(kd, N.St(Nv.Out.code(Nv.Fun.out(Nil{}, Some{k}, dead, s, c)), N.en2(Z, E, Cd.Val.nil{}), fs), Cd.Val.pap{k, dead, Z}, fs):
   (2n, {==})
 
 # and it goes on when there is one

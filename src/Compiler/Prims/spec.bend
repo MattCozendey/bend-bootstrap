@@ -283,4 +283,4 @@ def Same(n: Nat, -t: Nm.Trie<Bk.Def>, -u: Nm.Trie<Bk.Def>, ks: List<&2, List<&2,
       Unit
 
 law at_same:
-  @+t: Nm.Trie<Bk.Def> -> @+u: Nm.Trie<Bk.Def> -> @+k: List<&2, Word(8n)> -> @+h: Same(9n, t, u, [k]) -> {Pm.Prims.at(t, k) == Pm.Prims.at(u, k) : Maybe<&2, Pm.Prim>}
+  @+t: Nm.Trie<Bk.Def> -> @+u: Nm.Trie<Bk.Def> -> @+k: List<&2, Word(8n)> -> @+h: Same(1n+Pm.Prims.depth(), t, u, [k]) -> {Pm.Prims.at(t, k) == Pm.Prims.at(u, k) : Maybe<&2, Pm.Prim>}
