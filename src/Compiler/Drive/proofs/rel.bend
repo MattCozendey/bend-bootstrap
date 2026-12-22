@@ -18,6 +18,7 @@ import ../../Prims/impl.bend as Pm
 import ../../Build/impl.bend as Bd
 import ../../Native/impl.bend as Nt
 import ../../Flow/impl.bend as Fl
+import ../../Flow/spec.bend as Fs
 import ../../Face/impl.bend as Fc
 import ../impl.bend as Dr
 import ./den.bend as D
@@ -36,6 +37,9 @@ def P4(-A: Data, -B: Data, -C: Data, -E: Data) -> Data:
 
 def P5(-A: Data, -B: Data, -C: Data, -E: Data, -F: Data) -> Data:
   P2(A, P4(B, C, E, F))
+
+def P6(-A: Data, -B: Data, -C: Data, -E: Data, -F: Data, -G: Data) -> Data:
+  P2(A, P5(B, C, E, F, G))
 
 def Data.if(b: Bool, A: Data, B: Data) -> Data:
   match b:
@@ -57,18 +61,18 @@ def True(-b: Bool) -> Data:
 # what is fixed while a block is written. E: the book, and what the blocks are; s0:
 # the place where the run of K starts, and w0: how many words its values have; nb:
 # after how many steps the run is at the start of the block; kf: the frames of K
-# below the block
+# below the block; pl: the block has a plain version, where it can start again
 type Cx is Data:
-  Cx{E: D.Env, s0: Cd.Step, w0: Nat, nb: Nat, kf: List<&2, Cd.Frame>}
+  Cx{E: D.Env, s0: Cd.Step, w0: Nat, nb: Nat, kf: List<&2, Cd.Frame>, pl: Bool}
 
 def Cx.env(x: Cx) -> D.Env:
   match x:
-    case Cx{E, _, _, _, _}:
+    case Cx{E, _, _, _, _, _}:
       E
 
 def Cx.words(x: Cx) -> Nat:
   match x:
-    case Cx{_, _, w0, _, _}:
+    case Cx{_, _, w0, _, _, _}:
       w0
 
 # the program of K
@@ -77,18 +81,23 @@ def Cx.defs(x: Cx) -> List<&2, Cd.Def>:
 
 def Cx.start(x: Cx) -> Nat:
   match x:
-    case Cx{_, _, _, nb, _}:
+    case Cx{_, _, _, nb, _, _}:
       nb
 
 def Cx.frames(x: Cx) -> List<&2, Cd.Frame>:
   match x:
-    case Cx{_, _, _, _, kf}:
+    case Cx{_, _, _, _, kf, _}:
       kf
+
+def Cx.plain(x: Cx) -> Bool:
+  match x:
+    case Cx{_, _, _, _, _, pl}:
+      pl
 
 # where the run is after n steps
 def Cx.at(x: Cx, n: Nat) -> Cd.Step:
   match x:
-    case Cx{E, s0, _, _, _}:
+    case Cx{E, s0, _, _, _, _}:
       Cd.State.run(n, D.Env.defs(E), s0)
 
 def Step.is_wrong(s: Cd.Step) -> Bool:
@@ -314,12 +323,12 @@ def Stored(at: Maybe<&2, Fl.Atom>, -env: Fl.Val, -x: Nt.Number) -> Data:
     case None{}:
       Unit
 
-# the number z is not much larger than what the run held: a Nat counts its units.
-# i: the name that stands for it; each name can count one more
+# the number z is not much larger than what the run held, which has more than two words
+# for each unit of a Nat. i: the name that stands for it; each name can count one more
 def Few(z: Nt.Number, -x: Cx, -i: Nat) -> Data:
   match z:
     case Nt.Number.nat{n}:
-      Sigma<&2, &2, Nat, w => P2(Ever(x, w), True(Nat.is_le(n, Nat.add(w, i))))>
+      Sigma<&2, &2, Nat, w => P2(Ever(x, w), True(Nat.is_le(Nat.double(n), Nat.add(w, Nat.double(i)))))>
     case _:
       Unit
 
@@ -441,8 +450,8 @@ def Tasks(tk: List<&2, Nat>, -r: D.Rho()) -> Data:
 # and the run of K is there after n steps
 def StOk(s: Dr.St, -x: Cx, -env: Fl.Val, -r: D.Rho(), -n: Nat) -> Data:
   match s:
-    case Dr.St{u, fs, t, Dr.Mode{tk, _, _, _, _, go, ev}}:
-      P5(TabOk(t, x, env, r), At(x, n, D.St.pos(s, Cx.defs(x), r, Cx.frames(x))), Went(go, x, n), Room(u, fs, ev, x, r, n), Tasks(tk, r))
+    case Dr.St{u, fs, t, Dr.Mode{tk, _, _, _, pl, go, ev}}:
+      P6(TabOk(t, x, env, r), At(x, n, D.St.pos(s, Cx.defs(x), r, Cx.frames(x))), Went(go, x, n), Room(u, fs, ev, x, r, n), Tasks(tk, r), {pl == Cx.plain(x) : Bool})
 
 # the state s is right for the values env
 def Right(-s: Dr.St, -x: Cx, -env: Fl.Val) -> Data:
@@ -570,7 +579,7 @@ def Way.is(w: Way, -x: Cx, -env: Fl.Val, -h: Dr.St, -m: Dr.St) -> Data:
     case Way.wrong{}:
       Empty
 
-# a test of a number: when it says no, the block starts again
+# a test of a number: when it says no, the plain version of the block starts
 def Guard.is(v: Maybe<&2, Fl.Val>, t: Nt.Num, -x: Cx, -env: Fl.Val, -s: Dr.St) -> Data:
   match v:
     case Some{u}:
@@ -578,7 +587,8 @@ def Guard.is(v: Maybe<&2, Fl.Val>, t: Nt.Num, -x: Cx, -env: Fl.Val, -s: Dr.St) -
     case None{}:
       Empty
 
-# Act.shape: a constructor with r fields goes to the state St.shaped of r
+# Act.shape: a constructor with r fields goes to the state St.shaped of r, or to the
+# plain version of the block when the optimizer took another number of fields
 def Shape.hit(same: Bool, -x: Cx, -env: Fl.Val, vs: Fl.Val, -a: Fl.Atom, +k: List<&2, Word(8n)>, -i: Nat, -y: Nat, -z: Nat, -s: Dr.St, -m: Dr.St) -> Data:
   match same:
     case True{}:
@@ -701,16 +711,17 @@ def Act.is(a: Dr.Act, -x: Cx, +env: Fl.Val) -> Data:
   match a:
     case Dr.Act.step{s}:
       Right(s, x, env)
-    case Dr.Act.bind{b, s}:
-      Ran.is(Bind.ran(b, env), x, s)
+    # a number that an operation makes, and that no word holds, was held by K
+    case Dr.Act.bind{+b, s}:
+      P2(Ran.is(Bind.ran(b, env), x, s), Ever(x, Fs.State.words(Fl.State{Dr.Bind.code(b, Fl.Code.stuck{}), env, Nil{}})))
     case Dr.Act.hold{h, as, i, nd, s}:
       Hold.is(h, as, i, nd, s, x, env)
     case Dr.Act.fork{f, h, m}:
       Way.is(Fork.way(f, env), x, env, h, m)
     case Dr.Act.guard{t, a0, s}:
-      Guard.is(Fl.Atom.val(env, a0), t, x, env, s)
+      P2(True(Cx.plain(x)), Guard.is(Fl.Atom.val(env, a0), t, x, env, s))
     case Dr.Act.shape{a0, k, i, y, z, s, m, g}:
-      P2(Shape.is(Fl.Atom.val(env, a0), x, env, a0, k, i, y, z, s, m), Right(g, x, env))
+      P3(True(Cx.plain(x)), Shape.is(Fl.Atom.val(env, a0), x, env, a0, k, i, y, z, s, m), Right(g, x, env))
     case Dr.Act.ask{_, _, yes, no}:
       P2(Right(yes, x, env), Right(no, x, env))
     case Dr.Act.memo{s}:

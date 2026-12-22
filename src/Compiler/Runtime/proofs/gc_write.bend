@@ -41,6 +41,12 @@ def has.fit(ps: List<&2, Sp.Spot>, +lo: Nat, +hi: Nat, +a: Nat, +k: Nat, h: Sp.S
     case Con{Sp.Spot{+b, +j}, rest} Tuple{_, Tuple{+le, t}} Inr{g0}:
       has.fit(rest, lo, hi, a, k, fit.up(rest, lo, b, hi, t, L.lin([j, b, hi], L.V{1n}, L.V{2n}, [L.F{L.P{L.V{0n}, L.V{1n}}, L.V{2n}}], (le, Unit{}), {==})), g0)
 
+def has.end(+ps: List<&2, Sp.Spot>, +lo: Nat, +hi: Nat, +a: Nat, +k: Nat, h: Sp.Spots.fit(ps, lo, hi), g: Sp.Spots.has(ps, a, k)) -> Sp.Le(Nat.add(k, a), hi):
+  L.snd(Sp.Le(lo, a), Sp.Le(Nat.add(k, a), hi), L.snd(Sp.Le(1n, k), Sp.And(Sp.Le(lo, a), Sp.Le(Nat.add(k, a), hi)), has.fit(ps, lo, hi, a, k, h, g)))
+
+def has.start(+ps: List<&2, Sp.Spot>, +lo: Nat, +hi: Nat, +a: Nat, +k: Nat, h: Sp.Spots.fit(ps, lo, hi), g: Sp.Spots.has(ps, a, k)) -> Sp.Le(lo, a):
+  L.fst(Sp.Le(lo, a), Sp.Le(Nat.add(k, a), hi), L.snd(Sp.Le(1n, k), Sp.And(Sp.Le(lo, a), Sp.Le(Nat.add(k, a), hi)), has.fit(ps, lo, hi, a, k, h, g)))
+
 def Hp.apart.below(ps, lo, hi, fit, a, n, le):
   match ps fit:
     case Nil{} _:

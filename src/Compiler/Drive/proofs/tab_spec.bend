@@ -317,7 +317,7 @@ def Made.first(m: Dr.Made, a: Fl.Atom) -> Dr.Made:
     case m0:
       m0
 
-# a jump that gives the value v at a to the frames fs
+# a jump that gives the value v at a to the frames f, fs
 law join.ok:
   for +t: Dr.Tab
   for +x: R.Cx
@@ -325,15 +325,16 @@ law join.ok:
   for +r: D.Rho()
   for h: R.TabOk(t, x, env, r)
   for +sl: Bool
+  for +f: Dr.Fr
   for +fs: List<&2, Dr.Fr>
   for +gs: List<&2, Cd.Frame>
   for +hs: List<&2, Cd.Frame>
-  for e: {D.Frs.den(R.Cx.defs(x), r, fs, gs) == Some{hs} : Maybe<&2, List<&2, Cd.Frame>>}
+  for e: {D.Frs.den(R.Cx.defs(x), r, Con{f, fs}, gs) == Some{hs} : Maybe<&2, List<&2, Cd.Frame>>}
   for +a: Fl.Atom
   for +v: Cd.Val
   for k: R.Atom.is(R.Cx.env(x), env, a, v)
   for w: R.True(Ks.Val.is_term(v))
-  Made.jumps(Made.first(Dr.Frs.tpl(t, Fl.Way.run{}, fs, sl), a), False{}, x, env, r, gs, Cd.Step.ret(v, hs), R.Hands(v, hs))
+  Made.jumps(Made.first(Dr.Frs.tpl(t, Fl.Way.run{}, Con{f, fs}, sl), a), False{}, x, env, r, gs, Cd.Step.ret(v, hs), R.Hands(v, hs))
 
 # what a block of the way w gets before the values that it captures
 def Way.is_first(w: Fl.Way) -> Bool:
@@ -391,7 +392,7 @@ law app.starts:
   for +vs: Fl.Val
   for +u: Cd.Val
   for h: R.Is(D.Val.den(E, Fl.Val.fun{f, vs}), u)
-  for l: {D.Fn.gets_lists(f) == False{} : Bool}
+  for l: {D.Fn.gets_lists(E, f) == False{} : Bool}
   for +a: Fl.Val
   for +v: Cd.Val
   for k: R.Is(D.Val.den(E, a), v)
@@ -412,7 +413,7 @@ law eval.starts:
   for +vs: Fl.Val
   for +u: Cd.Val
   for h: R.Is(D.Val.den(E, Fl.Val.exp{f, vs}), u)
-  for l: {D.Fn.gets_lists(f) == False{} : Bool}
+  for l: {D.Fn.gets_lists(E, f) == False{} : Bool}
   for +kf: List<&2, Cd.Frame>
   exs t: Dr.Tpl
   R.P5({D.Spec.at(E, f) == Some{t} : Maybe<&2, Dr.Tpl>}, {R.Tpl.way(t) == Fl.Way.exp{} : Fl.Way},
@@ -426,7 +427,7 @@ law ret.starts:
   for +fs: List<&2, Fl.Frame>
   for +hs: List<&2, Cd.Frame>
   for h: {D.Stack.den(E, Con{Fl.Frame{f, vs}, fs}) == Some{hs} : Maybe<&2, List<&2, Cd.Frame>>}
-  for l: {D.Fn.gets_lists(f) == False{} : Bool}
+  for l: {D.Fn.gets_lists(E, f) == False{} : Bool}
   for +a: Fl.Val
   for +v: Cd.Val
   for k: R.Is(D.Val.den(E, a), v)
@@ -437,10 +438,17 @@ law ret.starts:
     R.P4({Fl.Val.length(Fl.Val.con{a, vs}) == Dr.Tpl.count(t) : Nat}, {D.Stack.den(E, fs) == Some{kf} : Maybe<&2, List<&2, Cd.Frame>>},
       {D.Tpl.pos(t, E, Fl.Val.con{a, vs}, kf) == Some{Cd.Step.ret(v, hs)} : Maybe<&2, Cd.Step>}, Fits(t, E, Fl.Val.con{a, vs}, kf, R.Hands(v, hs))))
 
+# whether the block of the template t has a plain version (Dr.Tpl.start)
+def Tpl.has_plain(t: Dr.Tpl) -> Bool:
+  match t:
+    case Dr.Tpl{_, _, t2, sl}:
+      Dr.Plain.fits(sl, Dr.Tab.vals(t2))
+
 # the state that a block starts with is right
 law start.ok:
   for +t: Dr.Tpl
   for +x: R.Cx
+  for p: {R.Cx.plain(x) == Tpl.has_plain(t) : Bool}
   for +env: Fl.Val
   for +fs: List<&2, Fl.Frame>
   for h: R.Starts(t, x, env, fs)

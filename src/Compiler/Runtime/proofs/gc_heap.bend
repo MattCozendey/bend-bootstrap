@@ -513,6 +513,31 @@ law state:
 # Laws: cells
 # -----------
 
+# the first of the words ws counts them
+def Head.shape(ws: List<&2, Nt.Wd>) -> Data:
+  match ws:
+    case Con{Nt.Wd.hdr{+m, _}, +rest}:
+      Sp.And({m == 1n+List.length(&2, Nt.Wd, rest) : Nat}, Sp.And(Sp.Le(2n, m), Sp.Le(m, Nt.Cell.limit())))
+    case _:
+      Empty
+
+# the words ws are as many as a cell of the kind t has
+def Cell.shape(t: Nt.Cell, +ws: List<&2, Nt.Wd>) -> Data:
+  match t:
+    case Nt.Cell.ctor{_, m}:
+      +n = List.length(&2, Nt.Wd, ws)
+      Sp.And({m == n : Nat}, Sp.And(Sp.Le(1n, n), Sp.Le(n, 15n)))
+    case Nt.Cell.pair{_}:
+      {List.length(&2, Nt.Wd, ws) == 2n : Nat}
+    case Nt.Cell.con{}:
+      {List.length(&2, Nt.Wd, ws) == 2n : Nat}
+    case Nt.Cell.fun{}:
+      Head.shape(ws)
+    case Nt.Cell.exp{}:
+      Head.shape(ws)
+    case Nt.Cell.frame{}:
+      Head.shape(ws)
+
 # the new cell of the kind t with the words ws, which hold the trees xs
 def Cell.made(+y: Rt.Layout, +q: Sp.Lim, +max: Nat, +m: List<&2, Nt.Wd>, +r: Sp.Regs, +g: Eng, +new: List<&2, Sp.Spot>, +old: List<&2, Sp.Spot>,
   +t: Nt.Cell, +ws: List<&2, Nt.Wd>, +xs: Sp.Tree) -> Data:
@@ -543,7 +568,7 @@ law cell:
   for +ws: List<&2, Nt.Wd>
   for +xs: Sp.Tree
   for +holds: Sp.Holds.all(xs, m, new, old, ws)
-  for +fits: {Nt.Cell.fits(t, List.length(&2, Nt.Wd, ws), ws) == True{} : Bool}
+  for +shape: Cell.shape(t, ws)
   for +room: Sp.Le(Nat.add(List.length(&2, Nt.Wd, ws), Sp.Regs.hp(r)), Regs.most(y, r))
   Cell.made(y, q, max, m, r, g, new, old, t, ws, xs)
 

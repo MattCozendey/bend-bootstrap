@@ -21,24 +21,71 @@ def fits.of(+n: Nat, h: {N.fits(32n, n) == True{} : Bool}) -> {Nt.Nat.fits(n) ==
 def fits.le(+n: Nat, +k: U32, +h: Sp.Le(n, U32.to_nat(k))) -> {Nt.Nat.fits(n) == True{} : Bool}:
   fits.of(n, N.fits.le(32n, n, U32.to_nat(k), h, M.lit.fits(k)))
 
-# the most words of a memory, as a U32
-def Top() -> U32:
-  M.Twice(13n, Sp.Pages.most())
+# The largest memory
+# ------------------
+#
+# Each fact is proven for any number of pages k and any bound a, from a test that
+# Bend evaluates for Pages.most() and Ask.most() (gc_layout.bend says why).
 
-def Words() -> Nat:
-  Nat.mul(U32.to_nat(Sp.Pages.most()), Nt.Page.words())
+# cap is at most the words of k pages
+def Cap(+k: U32, +cap: Nat) -> Data:
+  Sp.Le(cap, Nat.mul(U32.to_nat(k), Nt.Page.words()))
 
 def words.eq(+k: U32, +h: {M.Twice.fits(13n, k) == True{} : Bool}) -> {U32.to_nat(M.Twice(13n, k)) == Nat.mul(U32.to_nat(k), Nt.Page.words()) : Nat}:
   Equal.trans(Nat, U32.to_nat(M.Twice(13n, k)), M.Nat.twice(13n, U32.to_nat(k)), Nat.mul(U32.to_nat(k), Nt.Page.words()), M.lit.twice(13n, k, h), M.pages.twice(U32.to_nat(k)))
 
-# the words of a memory of at most n pages, which are at most k
-def pages.le(+n: Nat, +k: Nat, +w: Nat, h: Sp.Le(n, k)) -> Sp.Le(Nat.mul(n, w), Nat.mul(k, w)):
-  L.le.mul(n, k, w, h)
+def cap.le(+k: U32, +cap: Nat, +t: {M.Twice.fits(13n, k) == True{} : Bool}, c: Cap(k, cap)) -> Sp.Le(cap, U32.to_nat(M.Twice(13n, k))):
+  %Equal.sym(Nat, U32.to_nat(M.Twice(13n, k)), Nat.mul(U32.to_nat(k), Nt.Page.words()), words.eq(k, t)) : {Nat.is_le(cap, _) == True{} : Bool}
+  c
 
-def sum.le(+n: Nat, +a: U32, +b: U32, +x: Nat, +e: {U32.to_nat(b) == x : Nat}, +t: {H.carry(b, b) == False{} : Bool}, +u: {H.carry(a, U32.add(b, b)) == False{} : Bool},
-  +h: Sp.Le(n, Nat.add(U32.to_nat(a), Nat.add(x, x)))) -> {Nt.Nat.fits(n) == True{} : Bool}:
+# the words of a memory of at most k pages
+def cap.of(+k: U32, +n: Nat, h: Sp.Le(n, U32.to_nat(k))) -> Cap(k, Nat.mul(n, Nt.Page.words())):
+  L.le.mul(n, U32.to_nat(k), Nt.Page.words(), h)
+
+def Near.test(+k: U32, +a: U32) -> Bool:
+  +b = M.Twice(13n, k)
+  M.Twice.fits(13n, k) && (Bool.not(H.carry(b, b)) && Bool.not(H.carry(a, U32.add(b, b))))
+
+def near.of(+k: U32, +a: U32, +n: Nat, +cap: Nat, +t: {Near.test(k, a) == True{} : Bool}, +c: Cap(k, cap), +h: Sp.Le(n, Nat.add(U32.to_nat(a), Nat.add(cap, cap)))) -> {Nt.Nat.fits(n) == True{} : Bool}:
+  +b = M.Twice(13n, k)
+  +t1 = M.Twice.fits(13n, k)
+  +t2 = Bool.not(H.carry(b, b))
+  +t3 = Bool.not(H.carry(a, U32.add(b, b)))
+  +r = K.and.r(t1, t2 && t3, t)
   fits.le(n, U32.add(a, U32.add(b, b)),
-    (%M.lit.add(a, U32.add(b, b), u) : Sp.Le(n, _);
-     %M.lit.add(b, b, t) : Sp.Le(n, Nat.add(U32.to_nat(a), _));
-     %Equal.sym(Nat, U32.to_nat(b), x, e) : Sp.Le(n, Nat.add(U32.to_nat(a), Nat.add(_, _)));
-     h : Sp.Le(n, U32.to_nat(U32.add(a, U32.add(b, b))))))
+    (%M.lit.add(a, U32.add(b, b), K.not.t(H.carry(a, U32.add(b, b)), K.and.r(t2, t3, r))) : Sp.Le(n, _);
+     %M.lit.add(b, b, K.not.t(H.carry(b, b), K.and.l(t2, t3, r))) : Sp.Le(n, Nat.add(U32.to_nat(a), _));
+     L.lin([n, U32.to_nat(a), cap, U32.to_nat(b)], L.V{0n}, L.P{L.V{1n}, L.P{L.V{3n}, L.V{3n}}}, [L.F{L.V{0n}, L.P{L.V{1n}, L.P{L.V{2n}, L.V{2n}}}}, L.F{L.V{2n}, L.V{3n}}, L.F{L.V{2n}, L.V{3n}}],
+       (h, (cap.le(k, cap, K.and.l(t1, t2 && t3, t), c), (cap.le(k, cap, K.and.l(t1, t2 && t3, t), c), Unit{}))), {==})
+     : Sp.Le(n, U32.to_nat(U32.add(a, U32.add(b, b))))))
+
+# a sum of two addresses and of the words that a function may ask for
+def near(+n: Nat, +cap: Nat, +c: Cap(Sp.Pages.most(), cap), +h: Sp.Le(n, Nat.add(U32.to_nat(Sp.Ask.most()), Nat.add(cap, cap)))) -> {Nt.Nat.fits(n) == True{} : Bool}:
+  near.of(Sp.Pages.most(), Sp.Ask.most(), n, cap, {==}, c, h)
+
+def le.double(+a: Nat, +b: Nat, +h: Sp.Le(a, b)) -> Sp.Le(Nat.double(a), Nat.double(b)):
+  %Equal.sym(Nat, Nat.double(a), Nat.add(a, a), M.double.add(a)) : {Nat.is_le(_, Nat.double(b)) == True{} : Bool}
+  %Equal.sym(Nat, Nat.double(b), Nat.add(b, b), M.double.add(b)) : {Nat.is_le(Nat.add(a, a), _) == True{} : Bool}
+  L.le.both(a, b, a, b, h, h)
+
+def Eight.test(+k: U32, +p: U32) -> Bool:
+  M.Twice.fits(13n, k) && (Bool.not(H.carry(1, p)) && (U32.is_le(M.Twice(13n, k), U32.add(1, p)) && M.Twice.fits(3n, p)))
+
+def eight.of(+k: U32, +p: U32, +a: Nat, +cap: Nat, +t: {Eight.test(k, p) == True{} : Bool}, +c: Cap(k, cap), +h: Sp.Le(1n+a, cap)) -> {Nt.Nat.fits8(a) == True{} : Bool}:
+  +t1 = M.Twice.fits(13n, k)
+  +t2 = Bool.not(H.carry(1, p))
+  +t3 = U32.is_le(M.Twice(13n, k), U32.add(1, p))
+  +t4 = M.Twice.fits(3n, p)
+  +r1 = K.and.r(t1, t2 && (t3 && t4), t)
+  +r2 = K.and.r(t2, t3 && t4, r1)
+  +top = K.le.trans(1n+a, cap, U32.to_nat(U32.add(1, p)), h, K.le.trans(cap, U32.to_nat(M.Twice(13n, k)), U32.to_nat(U32.add(1, p)), cap.le(k, cap, K.and.l(t1, t2 && (t3 && t4), t), c),
+    M.lit.le(M.Twice(13n, k), U32.add(1, p), K.and.l(t3, t4, r2))))
+  +low = {(%Equal.sym(Nat, Nat.add(1n, U32.to_nat(p)), U32.to_nat(U32.add(1, p)), M.lit.add(1, p, K.not.t(H.carry(1, p), K.and.l(t2, t3 && t4, r1)))) : Sp.Le(1n+a, _); top) : Sp.Le(a, U32.to_nat(p))}
+  fits.le(M.Nat.twice(3n, a), M.Twice(3n, p),
+    (%Equal.sym(Nat, U32.to_nat(M.Twice(3n, p)), M.Nat.twice(3n, U32.to_nat(p)), M.lit.twice(3n, p, K.and.r(t3, t4, r2))) : Sp.Le(M.Nat.twice(3n, a), _);
+     le.double(Nat.double(Nat.double(a)), Nat.double(Nat.double(U32.to_nat(p))), le.double(Nat.double(a), Nat.double(U32.to_nat(p)), le.double(a, U32.to_nat(p), low)))
+     : Sp.Le(M.Nat.twice(3n, a), U32.to_nat(M.Twice(3n, p)))))
+
+# the address of a word of the memory
+def eight(+a: Nat, +cap: Nat, +c: Cap(Sp.Pages.most(), cap), +h: Sp.Le(1n+a, cap)) -> {Nt.Nat.fits8(a) == True{} : Bool}:
+  eight.of(Sp.Pages.most(), 536870911, a, cap, {==}, c, h)

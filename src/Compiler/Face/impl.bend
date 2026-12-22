@@ -148,13 +148,20 @@ def Def.args(takes: Bool, +v: Bk.Term) -> List<&2, Bool>:
     case False{}:
       Nil{}
 
-# how many λs v starts with that take any value
+# with so many arguments or fewer, a def of the body v waits for the next one, and
+# has looked into none: a λ counts when its body takes the next argument itself
 def Term.lams(v: Bk.Term) -> Nat:
   match v:
     case Bk.Term.Lam{Bk.Quan.Q2{}, _}:
       0n
-    case Bk.Term.Lam{_, b}:
-      1n+Term.lams(b)
+    case Bk.Term.Lam{_, Bk.Term.Lam{q, b}}:
+      1n+Term.lams(Bk.Term.Lam{q, b})
+    case Bk.Term.Lam{_, Bk.Term.Prj{_}}:
+      1n
+    case Bk.Term.Lam{_, Bk.Term.Mat{_, _, _}}:
+      1n
+    case Bk.Term.Lam{_, Bk.Term.Efq{}}:
+      1n
     case _:
       0n
 
