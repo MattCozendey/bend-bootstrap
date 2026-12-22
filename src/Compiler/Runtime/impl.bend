@@ -432,13 +432,15 @@ def Frame(f: Nt.Fn, k: Nt.Exp, e: Nt.Exp, c: Nt.Ins) -> Nt.Ins:
 
 # w, k: give the value of the unevaluated w to the frame k
 def Fun.eval() -> Nt.Fun:
-  +p = L(2n)
-  Main(Sl.Rt.eval(), 2n, Nat.add(3n, Sl.Split.room()), If1(Nt.Test.data{}, L(0n), Sl.Ins.give(L(0n), L(1n)),
-    If1(Nt.Test.exp{}, L(0n), Nt.Ins.goto{Sl.Exp.code(L(0n)), [L(0n), L(1n)]},
-      Sl.Ins.pair(L(0n), If1(Nt.Test.pair{Bk.Quan.Q0{}}, p, Frame(Fl.Rt.pair_b(Bk.Quan.Q0{}), L(1n), Nt.Exp.load{p, 0n}, Go(Sl.Rt.eval(), [Nt.Exp.load{p, 1n}, L(3n)])),
-        If1(Nt.Test.pair{Bk.Quan.Q1{}}, p, Frame(Fl.Rt.pair_a(Bk.Quan.Q1{}), L(1n), Nt.Exp.load{p, 1n}, Go(Sl.Rt.eval(), [Nt.Exp.load{p, 0n}, L(3n)])),
-          If1(Nt.Test.pair{Bk.Quan.Q2{}}, p, Frame(Fl.Rt.pair_a(Bk.Quan.Q2{}), L(1n), Nt.Exp.load{p, 1n}, Go(Sl.Rt.eval(), [Nt.Exp.load{p, 0n}, L(3n)])),
-            Sl.Ins.give(L(0n), L(1n)))))))))
+  +w = L(0n)
+  +k = L(1n)
+  Main(Sl.Rt.eval(), 2n, Nat.add(3n, Sl.Split.room()), If1(Nt.Test.data{}, w, Sl.Ins.give(w, k),
+    If1(Nt.Test.exp{}, w, Nt.Ins.goto{Sl.Exp.code(w), [w, k]},
+      If1(Nt.Test.is_ctor{}, w, Nt.Ins.call{Sl.Rt.split(), [w], Go(Sl.Rt.eval(), [L(2n), k])},
+        If1(Nt.Test.pair{Bk.Quan.Q0{}}, w, Frame(Fl.Rt.pair_b(Bk.Quan.Q0{}), k, Nt.Exp.load{w, 0n}, Go(Sl.Rt.eval(), [Nt.Exp.load{w, 1n}, L(2n)])),
+          If1(Nt.Test.pair{Bk.Quan.Q1{}}, w, Frame(Fl.Rt.pair_a(Bk.Quan.Q1{}), k, Nt.Exp.load{w, 1n}, Go(Sl.Rt.eval(), [Nt.Exp.load{w, 0n}, L(2n)])),
+            If1(Nt.Test.pair{Bk.Quan.Q2{}}, w, Frame(Fl.Rt.pair_a(Bk.Quan.Q2{}), k, Nt.Exp.load{w, 1n}, Go(Sl.Rt.eval(), [Nt.Exp.load{w, 0n}, L(2n)])),
+              Sl.Ins.give(w, k))))))))
 
 # f, p, k: call f with the list p of its arguments, for the frame k
 def Fun.apply(+t: Bool) -> Nt.Fun:
