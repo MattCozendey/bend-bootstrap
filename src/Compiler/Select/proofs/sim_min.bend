@@ -24,106 +24,8 @@ import ./sim_call.bend as Sc
 import ./sim_atoms.bend as Sa
 import ./sim_tail.bend as Tl
 import ./rt_help.bend as Rh
+import ./sim_meet.bend as Mt
 
-# with frames and without, the step is the same
-def Meet(+s: Fl.Step, +t: Fl.Step, +bs: List<&2, Fl.Block>, +fs: List<&2, Fl.Frame>) -> Data:
-  Gc.Alt(Hp.Ex(List<&2, Word(8n)>, j => Gc.And({s == Fl.Step.done{Fl.Val.lab{j}} : Fl.Step}, {t == Fl.Step.ret(bs, Fl.Val.lab{j}, fs) : Fl.Step})), Gc.And({s == Fl.Step.stuck{} : Fl.Step}, {t == Fl.Step.stuck{} : Fl.Step}))
-
-def meet.of(m: Maybe<Bk.Term>, +bs: List<&2, Fl.Block>, +fs: List<&2, Fl.Frame>) -> Meet(Fl.Step.min.of(m, Nil{}, Nil{}), Fl.Step.min.of(m, bs, fs), bs, fs):
-  match m:
-    case None{}:
-      Inr{({==}, {==})}
-    case Some{Bk.Term.Var{_}}:
-      Inr{({==}, {==})}
-    case Some{Bk.Term.Ref{_}}:
-      Inr{({==}, {==})}
-    case Some{Bk.Term.Ann{_, _}}:
-      Inr{({==}, {==})}
-    case Some{Bk.Term.Let{_, _, _}}:
-      Inr{({==}, {==})}
-    case Some{Bk.Term.Typ{_}}:
-      Inr{({==}, {==})}
-    case Some{Bk.Term.Min{_, _}}:
-      Inr{({==}, {==})}
-    case Some{Bk.Term.All{_, _, _}}:
-      Inr{({==}, {==})}
-    case Some{Bk.Term.Lam{_, _}}:
-      Inr{({==}, {==})}
-    case Some{Bk.Term.App{_, _, _}}:
-      Inr{({==}, {==})}
-    case Some{Bk.Term.Sig{_, _, _}}:
-      Inr{({==}, {==})}
-    case Some{Bk.Term.Tup{_, _, _}}:
-      Inr{({==}, {==})}
-    case Some{Bk.Term.Prj{_}}:
-      Inr{({==}, {==})}
-    case Some{Bk.Term.Enu{_}}:
-      Inr{({==}, {==})}
-    case Some{Bk.Term.Lab{+j}}:
-      Inl{(j, ({==}, {==}))}
-    case Some{Bk.Term.Mat{_, _, _}}:
-      Inr{({==}, {==})}
-    case Some{Bk.Term.Efq{}}:
-      Inr{({==}, {==})}
-    case Some{Bk.Term.Eql{_, _, _}}:
-      Inr{({==}, {==})}
-    case Some{Bk.Term.Rfl{}}:
-      Inr{({==}, {==})}
-    case Some{Bk.Term.Rwt{_, _, _}}:
-      Inr{({==}, {==})}
-
-def meet(u: Fl.Val, v: Fl.Val, +bs: List<&2, Fl.Block>, +fs: List<&2, Fl.Frame>) -> Meet(Fl.Step.min(u, v, Nil{}, Nil{}), Fl.Step.min(u, v, bs, fs), bs, fs):
-  match u v:
-    case Fl.Val.lab{+i} Fl.Val.lab{+j}:
-      meet.of(El.Eval.meet(Bk.Term.Lab{i}, Bk.Term.Lab{j}), bs, fs)
-    case Fl.Val.lab{_} Fl.Val.rfl{}:
-      Inr{({==}, {==})}
-    case Fl.Val.lab{_} Fl.Val.opq{}:
-      Inr{({==}, {==})}
-    case Fl.Val.lab{_} Fl.Val.tup{_, _, _}:
-      Inr{({==}, {==})}
-    case Fl.Val.lab{_} Fl.Val.ctor{_, _}:
-      Inr{({==}, {==})}
-    case Fl.Val.lab{_} Fl.Val.nat{_}:
-      Inr{({==}, {==})}
-    case Fl.Val.lab{_} Fl.Val.u32{_}:
-      Inr{({==}, {==})}
-    case Fl.Val.lab{_} Fl.Val.word{_, _}:
-      Inr{({==}, {==})}
-    case Fl.Val.lab{_} Fl.Val.odd{_}:
-      Inr{({==}, {==})}
-    case Fl.Val.lab{_} Fl.Val.fun{_, _}:
-      Inr{({==}, {==})}
-    case Fl.Val.lab{_} Fl.Val.exp{_, _}:
-      Inr{({==}, {==})}
-    case Fl.Val.lab{_} Fl.Val.nil{}:
-      Inr{({==}, {==})}
-    case Fl.Val.lab{_} Fl.Val.con{_, _}:
-      Inr{({==}, {==})}
-    case Fl.Val.rfl{} _:
-      Inr{({==}, {==})}
-    case Fl.Val.opq{} _:
-      Inr{({==}, {==})}
-    case Fl.Val.tup{_, _, _} _:
-      Inr{({==}, {==})}
-    case Fl.Val.ctor{_, _} _:
-      Inr{({==}, {==})}
-    case Fl.Val.nat{_} _:
-      Inr{({==}, {==})}
-    case Fl.Val.u32{_} _:
-      Inr{({==}, {==})}
-    case Fl.Val.word{_, _} _:
-      Inr{({==}, {==})}
-    case Fl.Val.odd{_} _:
-      Inr{({==}, {==})}
-    case Fl.Val.fun{_, _} _:
-      Inr{({==}, {==})}
-    case Fl.Val.exp{_, _} _:
-      Inr{({==}, {==})}
-    case Fl.Val.nil{} _:
-      Inr{({==}, {==})}
-    case Fl.Val.con{_, _} _:
-      Inr{({==}, {==})}
 
 # The code
 # --------
@@ -203,7 +105,7 @@ def min.some(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +p: Nat, +a: Fl.Atom, +b: Fl.Ato
     case Tuple{+w, Tuple{+l, Tuple{g, Tuple{live, Tuple{after, holds}}}}}:
       min.some.has(x, fine, p, a, b, room, env, k, m, ls, h, e, fs, at, u, v, i, j, eu, ev, g1, g2, c, step, tail, w, l, g, live, after, holds)
 
-def min.any(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +p: Nat, +a: Fl.Atom, +b: Fl.Atom, +room: Nat, +env: Sl.Env, +k: Nt.Exp, +m: Nat, +ls: List<&2, Nt.Wd>, +h: Ss.Here, +e: Fl.Val, +fs: List<&2, Fl.Frame>, +at: Sp.At(x, Sp.Pt{env, k, m, ls, h, e, fs}, room), +u: Fl.Val, +v: Fl.Val, +i: Nat, +j: Nat, +eu: {Fl.Atom.val(e, a) == Some{u} : Maybe<&2, Fl.Val>}, +ev: {Fl.Atom.val(e, b) == Some{v} : Maybe<&2, Fl.Val>}, +g1: {Nt.State.exp(Ss.Here.state(h), Sl.Atom.exp(env, a), ls) == Some{Sv.Val.word(u, i)} : Maybe<&2, Nt.Wd>}, +g2: {Nt.State.exp(Ss.Here.state(h), Sl.Atom.exp(env, b), ls) == Some{Sv.Val.word(v, j)} : Maybe<&2, Nt.Wd>}, +step: {Fl.State.step(Ss.Fix.bs(x), Fl.State{Fl.Code.min{a, b}, e, fs}) == Fl.Step.min(u, v, Ss.Fix.bs(x), fs) : Fl.Step}, r: Ss.Gives.maybe(x, 0n, h, Ss.Min.val(Fl.Step.min(u, v, Nil{}, Nil{})), Ss.Helper.run(x, p, Sl.Rt.min(), [Sv.Val.word(u, i), Sv.Val.word(v, j)], h)), mt: Meet(Fl.Step.min(u, v, Nil{}, Nil{}), Fl.Step.min(u, v, Ss.Fix.bs(x), fs), Ss.Fix.bs(x), fs)) -> Ss.Ends(x, Sn.Code.steps(), 1n, 1n+p, Fl.Step.next{Fl.State{Fl.Code.min{a, b}, e, fs}}, Nt.Ins.run(1n+p, Nt.Ins.call{Sl.Rt.min(), [Sl.Atom.exp(env, a), Sl.Atom.exp(env, b)], Nt.Ins.if{Nt.Test.none{}, Nt.Exp.loc{m}, Sl.Exp.any(), Sl.Ins.stuck(), Sl.Ins.give(Nt.Exp.loc{m}, k)}}, ls, Ss.Here.state(h), Ss.Fix.fs(x))):
+def min.any(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +p: Nat, +a: Fl.Atom, +b: Fl.Atom, +room: Nat, +env: Sl.Env, +k: Nt.Exp, +m: Nat, +ls: List<&2, Nt.Wd>, +h: Ss.Here, +e: Fl.Val, +fs: List<&2, Fl.Frame>, +at: Sp.At(x, Sp.Pt{env, k, m, ls, h, e, fs}, room), +u: Fl.Val, +v: Fl.Val, +i: Nat, +j: Nat, +eu: {Fl.Atom.val(e, a) == Some{u} : Maybe<&2, Fl.Val>}, +ev: {Fl.Atom.val(e, b) == Some{v} : Maybe<&2, Fl.Val>}, +g1: {Nt.State.exp(Ss.Here.state(h), Sl.Atom.exp(env, a), ls) == Some{Sv.Val.word(u, i)} : Maybe<&2, Nt.Wd>}, +g2: {Nt.State.exp(Ss.Here.state(h), Sl.Atom.exp(env, b), ls) == Some{Sv.Val.word(v, j)} : Maybe<&2, Nt.Wd>}, +step: {Fl.State.step(Ss.Fix.bs(x), Fl.State{Fl.Code.min{a, b}, e, fs}) == Fl.Step.min(u, v, Ss.Fix.bs(x), fs) : Fl.Step}, r: Ss.Gives.maybe(x, 0n, h, Ss.Min.val(Fl.Step.min(u, v, Nil{}, Nil{})), Ss.Helper.run(x, p, Sl.Rt.min(), [Sv.Val.word(u, i), Sv.Val.word(v, j)], h)), mt: Mt.Meet(Fl.Step.min(u, v, Nil{}, Nil{}), Fl.Step.min(u, v, Ss.Fix.bs(x), fs), Ss.Fix.bs(x), fs)) -> Ss.Ends(x, Sn.Code.steps(), 1n, 1n+p, Fl.Step.next{Fl.State{Fl.Code.min{a, b}, e, fs}}, Nt.Ins.run(1n+p, Nt.Ins.call{Sl.Rt.min(), [Sl.Atom.exp(env, a), Sl.Atom.exp(env, b)], Nt.Ins.if{Nt.Test.none{}, Nt.Exp.loc{m}, Sl.Exp.any(), Sl.Ins.stuck(), Sl.Ins.give(Nt.Exp.loc{m}, k)}}, ls, Ss.Here.state(h), Ss.Fix.fs(x))):
   match mt:
     case Inl{Tuple{+c, Tuple{+q0, q1}}}:
       min.some(x, fine, p, a, b, room, env, k, m, ls, h, e, fs, at, u, v, i, j, eu, ev, g1, g2, c, Equal.trans(Fl.Step, Fl.State.step(Ss.Fix.bs(x), Fl.State{Fl.Code.min{a, b}, e, fs}), Fl.Step.min(u, v, Ss.Fix.bs(x), fs), Fl.Step.ret(Ss.Fix.bs(x), Fl.Val.lab{c}, fs), step, q1), min.tail(a, b, e, fs, u, v, Fl.Val.lab{c}, eu, ev, q0),
@@ -217,7 +119,7 @@ def min.go(n: Nat, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +a: Fl.Atom, +b: Fl.Atom, 
     case 0n _ _:
       Sn.ends.more(x, Sn.Code.steps(), 1n, 0n, Fl.Step.next{Fl.State{Fl.Code.min{a, b}, e, fs}}, Nt.Ins.run(0n, Nt.Ins.call{Sl.Rt.min(), [Sl.Atom.exp(env, a), Sl.Atom.exp(env, b)], Nt.Ins.if{Nt.Test.none{}, Nt.Exp.loc{m}, Sl.Exp.any(), Sl.Ins.stuck(), Sl.Ins.give(Nt.Exp.loc{m}, k)}}, ls, Ss.Here.state(h), Ss.Fix.fs(x)), {==}, {==})
     case 1n+(+p) Tuple{_, Tuple{+g1, h1}} Tuple{_, Tuple{+g2, h2}}:
-      min.any(x, fine, p, a, b, room, env, k, m, ls, h, e, fs, at, u, v, i, j, eu, ev, g1, g2, step, Ss.min(x, fine, h, Sa.at.live(x, room, env, k, m, ls, h, e, fs, at), u, v, t1, t2, Sv.Val.word(u, i), Sv.Val.word(v, j), h1, h2, p), meet(u, v, Ss.Fix.bs(x), fs))
+      min.any(x, fine, p, a, b, room, env, k, m, ls, h, e, fs, at, u, v, i, j, eu, ev, g1, g2, step, Ss.min(x, fine, h, Sa.at.live(x, room, env, k, m, ls, h, e, fs, at), u, v, t1, t2, Sv.Val.word(u, i), Sv.Val.word(v, j), h1, h2, p), Mt.meet(u, v, Ss.Fix.bs(x), fs))
 
 def sim.min(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +n: Nat, +a: Fl.Atom, +b: Fl.Atom, +room: Nat, p0: Sp.Pt, +at: Sp.At(x, p0, room), +fits: Ss.T(Fl.Atom.fits(a) && Fl.Atom.fits(b))) -> Sn.Sim(x, n, Fl.Code.min{a, b}, p0):
   match p0:

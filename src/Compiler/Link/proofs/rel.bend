@@ -87,6 +87,9 @@ def Sound(+n: Nu.Nums, w: Nt.Wd) -> Data:
       Nu.Used(n, k)
     case Nt.Wd.hdr{+m, _}:
       {N.fits(18n, m) == True{} : Bool}
+    # bytes of the host are not a word that a code makes
+    case Nt.Wd.raw{_}:
+      {False{} == True{} : Bool}
     case _:
       Unit
 
@@ -111,6 +114,49 @@ def Is(+n: Nu.Nums, w: Nt.Wd, +hi: U32, +lo: U32) -> Data:
       K.P2({Nat.is_le(List.length(&2, Word(8n), bs), 8n) == True{} : Bool}, Bytes(bs, 0n, H.W64(hi, lo)))
     case +w0:
       Whole(n, w0, hi, lo)
+
+# a word that a code makes, with its own halves
+def own(+n: Nu.Nums, w: Nt.Wd, h: Ok(n, w)) -> Is(n, w, Hi(n, w), Lw(n, w)):
+  match w:
+    case Nt.Wd.ptr{_, _, _}:
+      (h, ({==}, {==}))
+    case Nt.Wd.ctor{_}:
+      (h, ({==}, {==}))
+    case Nt.Wd.odd{_}:
+      (h, ({==}, {==}))
+    case Nt.Wd.lab{_}:
+      (h, ({==}, {==}))
+    case Nt.Wd.rfl{}:
+      (h, ({==}, {==}))
+    case Nt.Wd.opq{}:
+      (h, ({==}, {==}))
+    case Nt.Wd.nil{}:
+      (h, ({==}, {==}))
+    case Nt.Wd.nat{_}:
+      (h, ({==}, {==}))
+    case Nt.Wd.word{_, _}:
+      (h, ({==}, {==}))
+    case Nt.Wd.u32{_}:
+      (h, ({==}, {==}))
+    case Nt.Wd.fun{_}:
+      (h, ({==}, {==}))
+    case Nt.Wd.exp{_}:
+      (h, ({==}, {==}))
+    case Nt.Wd.none{}:
+      (h, ({==}, {==}))
+    case Nt.Wd.hdr{_, _}:
+      (h, ({==}, {==}))
+    case Nt.Wd.fwd{_}:
+      (h, ({==}, {==}))
+    case Nt.Wd.adr{_}:
+      (h, ({==}, {==}))
+    case Nt.Wd.num{_}:
+      (h, ({==}, {==}))
+    case Nt.Wd.slot{_, _}:
+      (h, ({==}, {==}))
+    case Nt.Wd.raw{+bs}:
+      (_, x) = h
+      K.ff(Is(n, Nt.Wd.raw{bs}, Hi(n, Nt.Wd.raw{bs}), Lw(n, Nt.Wd.raw{bs})), x)
 
 # What fits
 # ---------

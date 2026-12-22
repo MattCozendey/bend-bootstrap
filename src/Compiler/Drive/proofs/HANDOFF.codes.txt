@@ -1,9 +1,7 @@
 PACKAGE "codes" (laws of act_spec.bend: ret.ok, leave.ok, code.ok, act.ok)
 ==========================================================================
-All four laws have their fill. code_ok.bend uses three laws that have none yet: call.ok and code.calls (package
-"calls") and build.ok (package "names"). When they are filled, import their files at the end of the imports of
-code_ok.bend: chk.sh trusts a law only then. Until then chk.sh gives fail=4 for code_ok.bend, one for each def that
-uses them; scratchpad/t3codes/tool/co.sh FILE takes open laws as given. All other files: chk.sh.
+All four laws have their fill and reach no open law. Check with chk.sh. code_ok.bend imports the files that fill
+call.ok, code.calls (package "calls") and build.ok (package "names"): chk.sh trusts a law only when its fill is imported.
 
 FILES (each one imports only those above it)
 - code_kit.bend   pairs (p2.use .. p4.use, sig.use), Maybe (some.inj, none.some, some.one), Le and Lt

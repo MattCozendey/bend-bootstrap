@@ -23,6 +23,7 @@ import ../../Face/impl.bend as Fc
 import ../../Flat/impl.bend as Fa
 import ../../Flat/proofs/plain.bend as Pl
 import ../../Flat/proofs/spec.bend as Ps
+import ../../Flat/proofs/names.bend as Pn
 import ../../Build/impl.bend as Bd
 import ../../Build/program.bend as Bp
 import ../impl.bend as Dr

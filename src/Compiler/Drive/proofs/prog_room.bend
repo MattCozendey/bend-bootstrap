@@ -231,11 +231,16 @@ def nodes.le(ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +v: Bk.Term, e: {Gh.b
 
 # The limit of a program
 # ----------------------
+#
+# The large number stays as the law has it, in all places: a comparison that looks into it
+# takes long. low.eq changes the blocks alone.
 
-# at most how many words a block of the book ds asks for. Its first number stays as it is
-# written: a comparison that looks into it takes long
-def Most(+ds: List<&2, Bk.Def>) -> Nat:
-  Nat.add(U32.to_nat(262144), Nat.mul(4n, Pg.Form.size.defs(ds)))
+def low.eq(-a: List<&2, Fl.Block>, -b: List<&2, Fl.Block>, -m: Nat, e: {a == b : List<&2, Fl.Block>}, h: Low(a, m)) -> Low(b, m):
+  %e : Low(_, m)
+  h
+
+def low.nil(+m: Nat) -> Low(Nil{}, m):
+  zero.le(m)
 
 def four.le(+a: Nat, +b: Nat, +h: Ki.Le(a, b)) -> Ki.Le(Nat.mul(4n, a), Nat.mul(4n, b)):
   Ki.le.plus(a, b, Nat.mul(3n, a), Nat.mul(3n, b), h, Ki.le.plus(a, b, Nat.mul(2n, a), Nat.mul(2n, b), h, Ki.le.plus(a, b, Nat.mul(1n, a), Nat.mul(1n, b), h, Ki.le.plus(a, b, 0n, 0n, h, {==}))))
@@ -244,5 +249,76 @@ def limit.le(+ds: List<&2, Bk.Def>) -> Ki.Le(U32.to_nat(Dr.Room.limit()), Nat.ad
   %{{==} : {262144 == Dr.Room.limit() : U32}} : Ki.Le(U32.to_nat(_), Nat.add(U32.to_nat(262144), Nat.mul(4n, Pg.Form.size.defs(ds))))
   W.le.before(U32.to_nat(262144), Nat.mul(4n, Pg.Form.size.defs(ds)))
 
-def bound.le(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +v: Bk.Term, e: {Gh.bod(El.Book.get(ds, k)) == Some{v} : Maybe<Bk.Term>}) -> Ki.Le(Nat.add(U32.to_nat(4096), Nat.mul(4n, Pl.Def.nodes(Cf.core(k, v)))), Nat.add(U32.to_nat(262144), Nat.mul(4n, Pg.Form.size.defs(ds)))):
+def bound.eq(+d: Bk.Def) -> {Nat.add(U32.to_nat(4096), Nat.mul(4n, Pl.Def.nodes(d))) == Pl.Room.bound(d) : Nat}:
+  {==}
+
+def bound.le(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +v: Bk.Term, e: {Gh.bod(El.Book.get(ds, k)) == Some{v} : Maybe<Bk.Term>}) -> Ki.Le(Pl.Room.bound(Cf.core(k, v)), Nat.add(U32.to_nat(262144), Nat.mul(4n, Pg.Form.size.defs(ds)))):
+  %bound.eq(Cf.core(k, v)) : Ki.Le(_, Nat.add(U32.to_nat(262144), Nat.mul(4n, Pg.Form.size.defs(ds))))
   Ki.le.plus(U32.to_nat(4096), U32.to_nat(262144), Nat.mul(4n, Pl.Def.nodes(Cf.core(k, v))), Nat.mul(4n, Pg.Form.size.defs(ds)), Fp.u32.le(4096, 262144, {==}), four.le(Pl.Def.nodes(Cf.core(k, v)), Pg.Form.size.defs(ds), nodes.le(ds, k, v, e)))
+
+# The parts and the start
+# -----------------------
+
+def home.of(q: Maybe<Bk.Term>, +s: Nt.Side, +n: Nat, +ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +m: Nat, l: Ki.Le(U32.to_nat(Dr.Room.limit()), m), +g: {Nm.Trie.get(Bk.Def, k, Bd.Defs.of(ds)) == Cf.core.of(q, k) : Maybe<&2, Bk.Def>},
+  b: @+v: Bk.Term -> {q == Some{v} : Maybe<Bk.Term>} -> Ki.Le(Pl.Room.bound(Cf.core(k, v)), m)) -> Low(W.Home.blocks(Nt.Home.def{s, k}, n, ds), m):
+  match q:
+    case Some{+v}:
+      %Equal.sym(Maybe<&2, Bk.Def>, Nm.Trie.get(Bk.Def, k, Bd.Defs.of(ds)), Some{Cf.core(k, v)}, g) : Low(W.Side.blocks(_, s, Bd.Known.of(n, ds)), m)
+      side.low(s, n, ds, k, v, g, m, l, b(v, {==}))
+    case None{}:
+      %Equal.sym(Maybe<&2, Bk.Def>, Nm.Trie.get(Bk.Def, k, Bd.Defs.of(ds)), None{}, g) : Low(W.Side.blocks(_, s, Bd.Known.of(n, ds)), m)
+      zero.le(m)
+
+# an object of the book asks for no more than its program may
+def home.low(h: Nt.Home, +n: Nat, +ds: List<&2, Bk.Def>) -> Low(W.Home.blocks(h, n, ds), Nat.add(U32.to_nat(262144), Nat.mul(4n, Pg.Form.size.defs(ds)))):
+  match h:
+    case Nt.Home.def{+s, +k}:
+      home.of(Gh.bod(El.Book.get(ds, k)), s, n, ds, k, Nat.add(U32.to_nat(262144), Nat.mul(4n, Pg.Form.size.defs(ds))), limit.le(ds), Cf.get(ds, k), v => e => bound.le(ds, k, v, e))
+    case Nt.Home.rt{}:
+      low.eq(Nil{}, W.Home.blocks(Nt.Home.rt{}, n, ds), Nat.add(U32.to_nat(262144), Nat.mul(4n, Pg.Form.size.defs(ds))), {==}, low.nil(Nat.add(U32.to_nat(262144), Nat.mul(4n, Pg.Form.size.defs(ds)))))
+
+def part.low(q: Maybe<&2, Bk.Def>, +s: Nt.Side, +k: List<&2, Word(8n)>, +kn: Bd.Known, +ps: List<&2, Fs.Part>, +m: Nat, a: Low(W.Side.blocks(q, s, kn), m), b: Low(Fs.Parts.blocks(ps), m)) -> Low(Fs.Parts.blocks(Bp.Part.con(q, Nt.Home.def{s, k}, s, kn, ps)), m):
+  match q:
+    case Some{+d}:
+      low.append(Bp.Def.blocks(kn, s, d), Fs.Parts.blocks(ps), m, a, b)
+    case None{}:
+      b
+
+def parts.low(hs: List<&2, Nt.Home>, +n: Nat, +ds: List<&2, Bk.Def>) -> Low(Fs.Parts.blocks(W.Parts.of(hs, n, ds)), Nat.add(U32.to_nat(262144), Nat.mul(4n, Pg.Form.size.defs(ds)))):
+  match hs:
+    case Nil{}:
+      low.eq(Nil{}, Fs.Parts.blocks(W.Parts.of(Nil{}, n, ds)), Nat.add(U32.to_nat(262144), Nat.mul(4n, Pg.Form.size.defs(ds))), {==}, low.nil(Nat.add(U32.to_nat(262144), Nat.mul(4n, Pg.Form.size.defs(ds)))))
+    case Con{Nt.Home.rt{}, +rest}:
+      low.eq(Fs.Parts.blocks(W.Parts.of(rest, n, ds)), Fs.Parts.blocks(W.Parts.of(Con{Nt.Home.rt{}, rest}, n, ds)), Nat.add(U32.to_nat(262144), Nat.mul(4n, Pg.Form.size.defs(ds))), {==}, parts.low(rest, n, ds))
+    case Con{Nt.Home.def{+s, +k}, +rest}:
+      low.eq(Fs.Parts.blocks(Bp.Part.con(Nm.Trie.get(Bk.Def, k, Bd.Defs.of(ds)), Nt.Home.def{s, k}, s, Bd.Known.of(n, ds), W.Parts.of(rest, n, ds))), Fs.Parts.blocks(W.Parts.of(Con{Nt.Home.def{s, k}, rest}, n, ds)), Nat.add(U32.to_nat(262144), Nat.mul(4n, Pg.Form.size.defs(ds))), {==},
+        part.low(Nm.Trie.get(Bk.Def, k, Bd.Defs.of(ds)), s, k, Bd.Known.of(n, ds), W.Parts.of(rest, n, ds), Nat.add(U32.to_nat(262144), Nat.mul(4n, Pg.Form.size.defs(ds))),
+          low.eq(W.Home.blocks(Nt.Home.def{s, k}, n, ds), W.Side.blocks(Nm.Trie.get(Bk.Def, k, Bd.Defs.of(ds)), s, Bd.Known.of(n, ds)), Nat.add(U32.to_nat(262144), Nat.mul(4n, Pg.Form.size.defs(ds))), {==}, home.low(Nt.Home.def{s, k}, n, ds)), parts.low(rest, n, ds)))
+
+def start.low(g: Maybe<&2, Nv.Sig>, -ns: Nm.Trie<Fc.Info>, -ds: List<&2, Bk.Def>) -> Low(W.Start.of(g, ns), Nat.add(U32.to_nat(262144), Nat.mul(4n, Pg.Form.size.defs(ds)))):
+  match g:
+    case None{}:
+      {==}
+    case Some{Nv.Sig.run{}}:
+      {==}
+    case Some{Nv.Sig.fun{_}}:
+      {==}
+
+# The law
+# -------
+
+def low.out(-a: List<&2, Fl.Block>, -b: List<&2, Fl.Block>, -m: Nat, e: {a == b : List<&2, Fl.Block>}, h: Low(a, m)) -> {Nat.is_le(Fs.Blocks.room(b), m) == True{} : Bool}:
+  %e : Low(_, m)
+  h
+
+# the blocks of the runtime come first
+def all.low(+st: List<&2, Fl.Block>, +ps: List<&2, Fl.Block>, +m: Nat, a: Low(Fl.Rt.blocks(), m), b: Low(Fl.Rt.lists(), m), c: Low(st, m), d: Low(ps, m)) ->
+  Low(List.append(&2, Fl.Block, Fl.Rt.blocks(), List.append(&2, Fl.Block, Fl.Rt.lists(), Con{Fl.Rt.thunk(), List.append(&2, Fl.Block, st, ps)})), m):
+  low.append(Fl.Rt.blocks(), List.append(&2, Fl.Block, Fl.Rt.lists(), Con{Fl.Rt.thunk(), List.append(&2, Fl.Block, st, ps)}), m, a,
+    low.append(Fl.Rt.lists(), Con{Fl.Rt.thunk(), List.append(&2, Fl.Block, st, ps)}, m, b, low.con(Fl.Rt.thunk(), List.append(&2, Fl.Block, st, ps), m, zero.le(m), low.append(st, ps, m, c, d))))
+
+def Bp.prog.room(n, ds, hs, ok):
+  +st = W.Start.of(Nm.Trie.get(Nv.Sig, W.Main(), Nv.Sigs.of(ds)), W.Start.infos(ds))
+  +ps = Fs.Parts.blocks(W.Parts.of(hs, n, ds))
+  low.out(List.append(&2, Fl.Block, Fl.Rt.blocks(), List.append(&2, Fl.Block, Fl.Rt.lists(), Con{Fl.Rt.thunk(), List.append(&2, Fl.Block, st, ps)})), Fs.Prog.blocks(Bp.Book.prog(n, ds, hs)), Nat.add(U32.to_nat(262144), Nat.mul(4n, Pg.Form.size.defs(ds))), {==},
+    all.low(st, ps, Nat.add(U32.to_nat(262144), Nat.mul(4n, Pg.Form.size.defs(ds))), {==}, {==}, start.low(Nm.Trie.get(Nv.Sig, W.Main(), Nv.Sigs.of(ds)), W.Start.infos(ds), ds), parts.low(hs, n, ds)))

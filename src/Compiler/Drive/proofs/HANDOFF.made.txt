@@ -1,0 +1,22 @@
+PACKAGE "made" (laws of run_spec.bend: calls.ok, values.ok)
+============================================================
+Both laws have their fill and reach no open law. A file that uses calls.ok imports made_calls.bend; one that uses
+values.ok imports made_values.bend: chk.sh trusts a law only then. chk.sh counts a def with a ?TODO as ok, so run
+preflight.ts too.
+
+FILES (each one imports only those above it)
+- made_list.bend    at(bs, u): the block of the number u; the last block comes first. get.at: W.Block.at says it.
+- made_names.bend   Known, known.at: from W.Def.at, what D.Info.of and Cd.Def.find give for the def k of the book.
+- made_size.bend    size, size.use: a def that is arithmetic has one or two arguments, and they are live. The table has
+                    a row for each primitive: when Build gets one more, add its row.
+- made_does.bend    does.runs: the code of Dr.Does.code computes what Nu.Does.val says.
+- made_vals.bend    none.use, more.use: take the values of a block and the list that they are in K apart together.
+- made_arith.bend   block.right: the first block of an arithmetic def. def.call: K's call of a def with arguments starts
+                    its code, with the list of them all. later.same: a block of a lower rank may start at the same step.
+- made_rounds.bend  made.done: a block that was made for a template is right (law tpl.ok). rounds.done: each block after
+                    the rounds is right, if the blocks from before them are (premise first).
+- made_calls.bend   LAW calls.ok. The first block, and the worker of an arithmetic def.
+- made_last.bend    last.right: the block of the last argument, for the plain code too (the list r is free). part.pos,
+                    part.words: where K is at the start of a value block, and the words that it needs, for any number of
+                    captured arguments. atoms.last: the values at Fa.Vals.atoms.
+- made_values.bend  LAW values.ok. Parts: which argument each block before the last one is for; vals.run keeps it.
