@@ -54,13 +54,6 @@ def goes.step(+y: Rt.Layout, +q: Gc.Lim, +max: Nat, +z: Gc.Tree, +i: List<&2, Wo
   (w, (h, (b, (+p => Equal.trans(Nt.Res, run(1n+Nat.add(k, p)), run2(Nat.add(k, p)), Nt.Ins.run(p, Ts.Turn.code(), [w], Ss.Here.state(h), fs), one(Nat.add(k, p)), goes(p)),
     +p => lt => step.less(p, k, run, run2, two, none, less, lt)))))
 
-def lt.zero(-G: Type, p: Nat, h: Gc.Lt(p, 0n)) -> G:
-  match p:
-    case 0n:
-      K.ff(G, h)
-    case 1n+_:
-      K.ff(G, h)
-
 # The list of bytes
 # -----------------
 
@@ -286,7 +279,7 @@ def last.all(+y: Rt.Layout, +fs: List<&2, Nt.Fun>, +linked: Gc.Funs.in(Rt.Runtim
   Goes(y, q, max, z, xs, fs, 1n, p => Input.run(p, a, 0n, w, Hp.State.of(m, r, g), fs)):
   +s = Hp.State.of(m, r, g)
   goes.step(y, q, max, z, xs, fs, 0n, p => Input.run(p, a, 0n, w, s, fs), p => Nt.Ins.run(p, Ts.Turn.code(), [w], s, fs), +p => last.goes(p, y, fs, linked, a, w, m, r, g), +p => last.goes(p, y, fs, linked, a, w, m, r, g),
-    last.run(0n, y, fs, linked, a, w, m, r, g), (w, (Ss.Here{m, r, g, new, old}, (last.begun(y, q, max, z, a, xs, w, m, r, g, new, old, ready), (+p => {==}, +p => lt => lt.zero({Nt.Ins.run(p, Ts.Turn.code(), [w], s, fs) == Nt.Res.more{} : Nt.Res}, p, lt))))))
+    last.run(0n, y, fs, linked, a, w, m, r, g), (w, (Ss.Here{m, r, g, new, old}, (last.begun(y, q, max, z, a, xs, w, m, r, g, new, old, ready), (+p => {==}, +p => lt => K.lt.zero({Nt.Ins.run(p, Ts.Turn.code(), [w], s, fs) == Nt.Res.more{} : Nt.Res}, p, lt))))))
 
 # the types are written alike below, so that Bend compares them as they are written: they hold
 # large numbers

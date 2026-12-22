@@ -325,6 +325,14 @@ def All(-A: Data, xs: List<&2, A>, -p: A -> Data) -> Data:
     case Con{x, rest}:
       K.P2(p(x), All(A, rest, p))
 
+def all.head(-A: Data, -x: A, -rest: List<&2, A>, -p: A -> Data, h: All(A, Con{x, rest}, p)) -> p(x):
+  (a, _) = h
+  a
+
+def all.tail(-A: Data, -x: A, -rest: List<&2, A>, -p: A -> Data, h: All(A, Con{x, rest}, p)) -> All(A, rest, p):
+  (_, a) = h
+  a
+
 # one finds x itself in xs
 def Has(~A: Data, ~cmp: A -> A -> Cmp, -xs: List<&2, A>, -x: A) -> Data:
   {Lk.Sorted.find(~A, ~cmp, xs, x) == Some{x} : Maybe<&2, A>}
@@ -347,6 +355,34 @@ def after(~A: Data, ~cmp: A -> A -> Cmp,
   %Equal.sym(Cmp, cmp(z, x), GT{}, Equal.trans(Cmp, cmp(z, x), O.flip(cmp(x, z)), GT{}, flip(x, z), Equal.cong(Cmp, Cmp, k => O.flip(k), cmp(x, z), LT{}, h))) :
     {Lk.Sorted.find.if(A, _, x, u => Lk.Sorted.find(~A, ~cmp, rest, z)) == Lk.Sorted.find(~A, ~cmp, rest, z) : Maybe<&2, A>}
   {==}
+
+def self.head(~A: Data, ~cmp: A -> A -> Cmp, ~refl: @+a: A -> {cmp(a, a) == EQ{} : Cmp}, +x: A, +rest: List<&2, A>) -> Has(~A, ~cmp, Con{x, rest}, x):
+  %Equal.sym(Cmp, cmp(x, x), EQ{}, refl(x)) : {Lk.Sorted.find.if(A, _, x, u => Lk.Sorted.find(~A, ~cmp, rest, x)) == Some{x} : Maybe<&2, A>}
+  {==}
+
+def self.tail(~A: Data, ~cmp: A -> A -> Cmp,
+  ~flip: @+a: A -> @+b: A -> {cmp(b, a) == O.flip(cmp(a, b)) : Cmp},
+  zs: List<&2, A>, +x: A, +ys: List<&2, A>, l: All(A, zs, z => {cmp(x, z) == LT{} : Cmp}), h: All(A, zs, z => Has(~A, ~cmp, ys, z))) -> All(A, zs, z => Has(~A, ~cmp, Con{x, ys}, z)):
+  match zs:
+    case Nil{}:
+      Unit{}
+    case Con{+z, +rest}:
+      (lz, lr) = l
+      (hz, hr) = h
+      (Equal.trans(Maybe<&2, A>, Lk.Sorted.find(~A, ~cmp, Con{x, ys}, z), Lk.Sorted.find(~A, ~cmp, ys, z), Some{z}, after(~A, ~cmp, ~flip, x, ys, z, lz), hz), self.tail(~A, ~cmp, ~flip, rest, x, ys, lr, hr))
+
+# FACT: one finds each thing of a list in order
+def self.all(~A: Data, ~cmp: A -> A -> Cmp,
+  ~flip: @+a: A -> @+b: A -> {cmp(b, a) == O.flip(cmp(a, b)) : Cmp},
+  ~trans: @+a: A -> @+b: A -> @+c: A -> {cmp(a, b) == LT{} : Cmp} -> {cmp(b, c) == LT{} : Cmp} -> {cmp(a, c) == LT{} : Cmp},
+  ~refl: @+a: A -> {cmp(a, a) == EQ{} : Cmp},
+  xs: List<&2, A>, h: Is(~A, ~cmp, xs)) -> All(A, xs, x => Has(~A, ~cmp, xs, x)):
+  match xs:
+    case Nil{}:
+      Unit{}
+    case Con{+x, +rest}:
+      (lo, +hr) = h
+      (self.head(~A, ~cmp, ~refl, x, rest), self.tail(~A, ~cmp, ~flip, rest, x, rest, lows(~A, ~cmp, ~trans, rest, x, lo, hr), self.all(~A, ~cmp, ~flip, ~trans, ~refl, rest, hr)))
 
 def tails(~A: Data, ~cmp: A -> A -> Cmp,
   ~flip: @+a: A -> @+b: A -> {cmp(b, a) == O.flip(cmp(a, b)) : Cmp},

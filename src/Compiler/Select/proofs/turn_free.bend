@@ -8,8 +8,6 @@ import Base
 import ../../shared/wasm/kit.bend as K
 import ../../Native/impl.bend as Nt
 import ../../Flow/impl.bend as Fl
-import ../impl.bend as Sl
-import ../../Runtime/impl.bend as Rt
 import ../../Runtime/proofs/gc_spec.bend as Gc
 import ../../Runtime/proofs/gc_heap.bend as Hp
 import ../../Runtime/proofs/gc_keep.bend as Hk

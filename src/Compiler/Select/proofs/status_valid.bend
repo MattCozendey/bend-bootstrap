@@ -6,10 +6,8 @@
 # runtime are valid here, as they are in a program of Flow with one block of this name.
 
 import Base
-import ../../shared/wasm/kit.bend as K
 import ../../Native/impl.bend as Nt
 import ../../Flow/impl.bend as Fl
-import ../impl.bend as Sl
 import ../../Runtime/impl.bend as Rt
 import ../../Link/spec.bend as Ls
 import ./spec.bend as Sp

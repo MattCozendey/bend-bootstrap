@@ -79,18 +79,33 @@ def count.lt(+i: Nat, +M: U32, +h: Li.Le(i, U32.to_nat(M))) -> {U32.is_lt(U32.fr
   %Equal.sym(Nat, U32.to_nat(U32.from_nat(i)), i, count.to(i, M, h)) : {Cmp.is_lt(Nat.cmp(_, U32.to_nat(M))) == Nat.is_lt(i, U32.to_nat(M)) : Bool}
   {==}
 
+# one byte: it is counted, and then the others
+def few.and(p: List<&2, Word(8n)>, b: Bool, -n: U32) -> {Bd.Bytes.few.go(p, b, n) == Bool.and(b, Bd.Bytes.are_few(p, n)) : Bool}:
+  match p b:
+    case _ True{}:
+      {==}
+    case Nil{} False{}:
+      {==}
+    case Con{_, _} False{}:
+      {==}
+
+def few.of(+c: Bool, +i: Nat, -x: Word(8n), +rest: List<&2, Word(8n)>, e: {Bd.Bytes.are_few(Con{x, rest}, U32.from_nat(i)) == c : Bool}) -> {Bool.and(U32.is_lt(U32.from_nat(i), 67108863), Bd.Bytes.are_few(rest, U32.from_nat(1n+i))) == c : Bool}:
+  %few.and(rest, U32.is_lt(U32.from_nat(i), 67108863), U32.from_nat(1n+i)) : {_ == c : Bool}
+  e
+
 # after i bytes, the bytes p are few: together at most M
 def yes.go(p: List<&2, Word(8n)>, +i: Nat, +M: U32, +q: {M == 67108863 : U32}, +h: Li.Le(i, U32.to_nat(M)), +e: {Bd.Bytes.are_few(p, U32.from_nat(i)) == True{} : Bool}) -> Li.Le(Nat.add(i, List.length(&2, Word(8n), p)), U32.to_nat(M)):
   match p:
     case Nil{}:
       %Equal.sym(Nat, Nat.add(i, 0n), i, K.add_zero(i)) : Li.Le(_, U32.to_nat(M))
       h
-    case Con{_, +rest}:
+    case Con{+x, +rest}:
+      +f = {few.of(True{}, i, x, rest, e) : {Bool.and(U32.is_lt(U32.from_nat(i), 67108863), Bd.Bytes.are_few(rest, U32.from_nat(1n+i))) == True{} : Bool}}
       +l = List.length(&2, Word(8n), rest)
       +m = U32.to_nat(M)
-      +a = {(%Equal.sym(U32, M, 67108863, q) : {U32.is_lt(U32.from_nat(i), _) == True{} : Bool}; K.and.l(U32.is_lt(U32.from_nat(i), 67108863), Bd.Bytes.are_few(rest, U32.from_nat(1n+i)), e)) : {U32.is_lt(U32.from_nat(i), M) == True{} : Bool}}
+      +a = {(%Equal.sym(U32, M, 67108863, q) : {U32.is_lt(U32.from_nat(i), _) == True{} : Bool}; K.and.l(U32.is_lt(U32.from_nat(i), 67108863), Bd.Bytes.are_few(rest, U32.from_nat(1n+i)), f)) : {U32.is_lt(U32.from_nat(i), M) == True{} : Bool}}
       +b = {lt.le(i, m, (%count.lt(i, M, h) : {_ == True{} : Bool}; a)) : Li.Le(1n+i, m)}
-      +c = {yes.go(rest, 1n+i, M, q, b, K.and.r(U32.is_lt(U32.from_nat(i), 67108863), Bd.Bytes.are_few(rest, U32.from_nat(1n+i)), e)) : Li.Le(Nat.add(1n+i, l), m)}
+      +c = {yes.go(rest, 1n+i, M, q, b, K.and.r(U32.is_lt(U32.from_nat(i), 67108863), Bd.Bytes.are_few(rest, U32.from_nat(1n+i)), f)) : Li.Le(Nat.add(1n+i, l), m)}
       Li.lin([i, l, m], [Li.Hy{1n, Li.Ex.add{Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}, Li.Ex.v{1n}}, Li.Ex.v{2n}}], Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{1n}}}, Li.Ex.v{2n}, {==}, (c, {==}))
 
 # b: whether the count i is less than M
@@ -106,10 +121,10 @@ def no.go(p: List<&2, Word(8n)>, +i: Nat, +M: U32, +q: {M == 67108863 : U32}, +h
   match p:
     case Nil{}:
       K.ft(Li.Le(1n+U32.to_nat(M), Nat.add(i, 0n)), e)
-    case Con{_, +rest}:
+    case Con{+x, +rest}:
       +m = U32.to_nat(M)
       no.step(Nat.is_lt(i, m), i, List.length(&2, Word(8n), rest), m, {==}, a => no.go(rest, 1n+i, M, q, a,
-        (%(Equal.trans(Bool, U32.is_lt(U32.from_nat(i), 67108863), Nat.is_lt(i, m), True{}, (%q : {U32.is_lt(U32.from_nat(i), _) == Nat.is_lt(i, m) : Bool}; count.lt(i, M, h)), lt.of(i, m, a))) : {Bool.and(_, Bd.Bytes.are_few(rest, U32.from_nat(1n+i))) == False{} : Bool}; e)))
+        (%(Equal.trans(Bool, U32.is_lt(U32.from_nat(i), 67108863), Nat.is_lt(i, m), True{}, (%q : {U32.is_lt(U32.from_nat(i), _) == Nat.is_lt(i, m) : Bool}; count.lt(i, M, h)), lt.of(i, m, a))) : {Bool.and(_, Bd.Bytes.are_few(rest, U32.from_nat(1n+i))) == False{} : Bool}; few.of(False{}, i, x, rest, e))))
 
 # The laws
 # --------

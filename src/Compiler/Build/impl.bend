@@ -497,13 +497,19 @@ def Own.funs(o: Own) -> List<&2, Nt.Fun>:
 def Own.runtime(o: Own) -> Ob.Obj:
   Ob.Obj.of(Own.funs(o))
 
-# whether p, past n bytes, has fewer than 2^26 bytes in all
-def Bytes.are_few(p: List<&2, Word(8n)>, +n: U32) -> Bool:
-  match p:
-    case Nil{}:
+# whether p, past n bytes, has fewer than 2^26 bytes in all. few: whether the bytes before
+# are few
+def Bytes.few.go(p: List<&2, Word(8n)>, few: Bool, +n: U32) -> Bool:
+  match p few:
+    case Con{_, rest} True{}:
+      Bytes.few.go(rest, U32.is_lt(n, 67108863), U32.inc(n))
+    case Nil{} True{}:
       True{}
-    case Con{_, rest}:
-      U32.is_lt(n, 67108863) && Bytes.are_few(rest, U32.inc(n))
+    case _ False{}:
+      False{}
+
+def Bytes.are_few(p: List<&2, Word(8n)>, n: U32) -> Bool:
+  Bytes.few.go(p, True{}, n)
 
 def Bytes.build.of(+o: Own, few: Bool, n: Nat, ds: Maybe<List<&2, Bk.Def>>) -> List<&2, Word(8n)>:
   match few ds:

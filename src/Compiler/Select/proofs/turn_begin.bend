@@ -7,7 +7,6 @@ import Base
 import ../../shared/wasm/kit.bend as K
 import ../../../Program/impl.bend as Pg
 import ../../Native/impl.bend as Nt
-import ../../Flow/spec.bend as Fs
 import ../impl.bend as Sl
 import ../../Runtime/impl.bend as Rt
 import ../../Runtime/proofs/gc_spec.bend as Gc
