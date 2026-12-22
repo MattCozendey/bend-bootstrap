@@ -160,17 +160,22 @@ def Call.step(+bs: List<&2, Fl.Block>, c: Call) -> Fl.Step:
     case Call.call{t, q, f, x, fs}:
       Fl.Step.apply.if(Sd.Name.is_eq(q, Cd.Name.quan(True{})), t, bs, f, x, fs)
 
+def Val.is_con(vs: Fl.Val) -> Bool:
+  match vs:
+    case Fl.Val.con{_, _}:
+      True{}
+    case _:
+      False{}
+
 # a function comes with its argument, and a frame with the value that it waited for
 def Way.suits(w: Fl.Way, vs: Fl.Val) -> Bool:
-  match w vs:
-    case Fl.Way.run{} _:
+  match w:
+    case Fl.Way.run{}:
       True{}
-    case Fl.Way.exp{} _:
+    case Fl.Way.exp{}:
       True{}
-    case _ Fl.Val.con{_, _}:
-      True{}
-    case _ _:
-      False{}
+    case _:
+      Val.is_con(vs)
 
 # its values are what the checked steps of Flow make
 def Call.is_good(c: Call) -> Bool:

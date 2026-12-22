@@ -166,11 +166,12 @@ def calls.of(r: Dr.Blocks, +ds: List<&2, Bk.Def>, +d: Bk.Def, +z: Nat, q: Start(
     case Dr.Blocks{None{}, +w0, +h0}:
       blocks.no(W.Block.done(p, E, Nt.Fn.def{Nt.Side.call{}, name(ds, d), u}, b), w0, h0, bs, w, h, e)
 
-def calls.known(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +d: Bk.Def, kn: Na.Known(ds, k, d), +at: W.Def.at(ds, k, d), +o: Dr.Oracle, +z: Nat, +bs: List<&2, Fl.Block>, +w: Dr.World, +h: Dr.Chooser,
+def calls.known(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +d: Bk.Def, kn: R.P2(W.Def.at(ds, k, d), Na.Known(ds, k, d)), +o: Dr.Oracle, +z: Nat, +bs: List<&2, Fl.Block>, +w: Dr.World, +h: Dr.Chooser,
   +e: {Dr.Def.calls(W.Def.code(ds, d), W.Def.info(ds, d), ctx(ds, d), o, z) == Dr.Blocks{Some{bs}, w, h} : Dr.Blocks}, +E: D.Env, +book: {D.Env.book(E) == ds : List<&2, Bk.Def>}, own: W.Todos.own(W.World.todos(w), ctx(ds, d), E),
   first: W.Own(E, Nt.Fn.def{Nt.Side.call{}, k, 0n}, W.Call.entry(ds, d)), calls: W.Entries(E), +p: Fs.Prog, +u: Nat, +b: Fl.Block, has: W.Block.at(bs, u, b)) -> W.Block.done(p, E, Nt.Fn.def{Nt.Side.call{}, k, u}, b):
-  (+n, kn1) = kn
-  (hi, hd) = kn1
+  (at, kn1) = kn
+  (+n, kn2) = kn1
+  (hi, hd) = kn2
   +sb = Equal.sym(List<&2, Bk.Def>, D.Env.book(E), ds, book)
   %Equal.sym(List<&2, Word(8n)>, k, name(ds, d), n) : W.Block.done(p, E, Nt.Fn.def{Nt.Side.call{}, _, u}, b)
   calls.of(Dr.Worker.run(W.Def.info(ds, d), W.Call.entry(ds, d), ctx(ds, d), Dr.Def.world(1n, z), Dr.Chooser{o, Nil{}}), ds, d, z, worker.start(W.Def.info(ds, d), name(ds, d), W.Def.code(ds, d), ctx(ds, d), z, Dr.Chooser{o, Nil{}}, {==}), bs, w, h, e, E,
@@ -180,4 +181,4 @@ def calls.known(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +d: Bk.Def, kn: N
     (%n : {Cd.Def.find(D.Env.defs(E), _) == Some{W.Def.code(ds, d)} : Maybe<&2, Cd.Def>}; (%sb : {Cd.Def.find(Nv.Book.code(_), k) == Some{W.Def.code(ds, d)} : Maybe<&2, Cd.Def>}; hd)), calls, p, u, b, has)
 
 def W.calls.ok(ds, k, d, at, o, z, bs, w, h, e, E, book, own, first, calls, p, u, b, has):
-  calls.known(ds, k, d, Na.known(ds, k, d, at), at, o, z, bs, w, h, e, E, book, own, first, calls, p, u, b, has)
+  calls.known(ds, k, d, Na.known.at(ds, k, d, at), o, z, bs, w, h, e, E, book, own, first, calls, p, u, b, has)

@@ -33,3 +33,7 @@ def known.of(m: Maybe<Bk.Term>, +ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +
 
 def known(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +d: Bk.Def, h: W.Def.at(ds, k, d)) -> Known(ds, k, d):
   known.of(Gh.bod(El.Book.get(ds, k)), ds, k, d, {==}, Cf.get(ds, k), h)
+
+# the same, and that it is in the book
+def known.at(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +d: Bk.Def, +h: W.Def.at(ds, k, d)) -> R.P2(W.Def.at(ds, k, d), Known(ds, k, d)):
+  (h, known(ds, k, d, h))
