@@ -212,3 +212,68 @@ def if(has: Bool, +s: Src, +ds: List<&2, Bk.Def>, +f: Fits(s, ds), +as: List<&2,
       +q = Bd.Book.get(Src.book(s), i)
       got(g, q, s, Con{i, as}, i, p, ns, hs, k, ts, Equal.trans(G.Obj(), La.Got.obj(En.Engine, g), La.Object(Op.Seed.fuel(Src.seed(s)), ds, i), La.Got.obj(Bd.Book, q), run.object(s, ds, f, as, i), Equal.sym(G.Obj(), La.Got.obj(Bd.Book, q), La.Object(Op.Seed.fuel(Src.seed(s)), ds, i), book.object(s, ds, f, i))),
         get.state(i, s, as), get.book(Src.book(s), i))
+
+# Rounds
+# ------
+
+# after two walks with the same homes come two again
+def then(-w: Bd.Walk<En.Engine>, -v: Bd.Walk<Bd.Book>, +s: Src, -F: Bd.Walk<En.Engine> -> Bd.Walk<En.Engine>, -H: Bd.Walk<Bd.Book> -> Bd.Walk<Bd.Book>, q: Both(w, v, s),
+  ih: @+ns: List<&2, Bd.Want> -> @+hs: Lk.Homes<Bd.Seen> -> @+k: Nat -> @+ts: List<&2, Nt.Home> -> @+as: List<&2, Nt.Home> -> Both(F(Bd.Walk{ns, hs, k, ts, Src.run(s, as)}), H(Bd.Walk{ns, hs, k, ts, Src.book(s)}), s)) -> Both(F(w), H(v), s):
+  (+ns, r1) = q
+  (+hs, r2) = r1
+  (+k, r3) = r2
+  (+ts, r4) = r3
+  (+as, r5) = r4
+  (e1, e2) = r5
+  %Equal.sym(Bd.Walk<En.Engine>, w, Bd.Walk{ns, hs, k, ts, Src.run(s, as)}, e1) : Both(F(_), H(v), s)
+  %Equal.sym(Bd.Walk<Bd.Book>, v, Bd.Walk{ns, hs, k, ts, Src.book(s)}, e2) : Both(F(Bd.Walk{ns, hs, k, ts, Src.run(s, as)}), H(_), s)
+  ih(ns, hs, k, ts, as)
+
+def round(js: List<&2, Bd.Want>, +s: Src, +ds: List<&2, Bk.Def>, +f: Fits(s, ds), +ns: List<&2, Bd.Want>, +hs: Lk.Homes<Bd.Seen>, +k: Nat, +ts: List<&2, Nt.Home>, +as: List<&2, Nt.Home>) ->
+  Both(Bd.Walk.round(~En.Engine, ~En.Engine.get, js, Bd.Walk{ns, hs, k, ts, Src.run(s, as)}), Bd.Walk.round(~Bd.Book, ~Bd.Book.get, js, Bd.Walk{ns, hs, k, ts, Src.book(s)}), s):
+  match js:
+    case Nil{}:
+      (ns, (hs, (k, (ts, (as, ({==}, {==}))))))
+    case Con{Bd.Want{+i, +p}, +rest}:
+      +b = Bd.Homes.has(Bd.Seen, i, hs)
+      then(Bd.Walk.if(~En.Engine, ~En.Engine.get, b, i, p, ns, hs, k, ts, Src.run(s, as)), Bd.Walk.if(~Bd.Book, ~Bd.Book.get, b, i, p, ns, hs, k, ts, Src.book(s)), s,
+        w => Bd.Walk.round(~En.Engine, ~En.Engine.get, rest, w), v => Bd.Walk.round(~Bd.Book, ~Bd.Book.get, rest, v), if(b, s, ds, f, as, i, p, ns, hs, k, ts), xs => t => j => us => bs => round(rest, s, ds, f, xs, t, j, us, bs))
+
+def go(n: Nat, ns: List<&2, Bd.Want>, +s: Src, +ds: List<&2, Bk.Def>, +f: Fits(s, ds), +hs: Lk.Homes<Bd.Seen>, +k: Nat, +ts: List<&2, Nt.Home>, +as: List<&2, Nt.Home>) ->
+  Both(Bd.Walk.go(~En.Engine, ~En.Engine.get, n, Bd.Walk{ns, hs, k, ts, Src.run(s, as)}), Bd.Walk.go(~Bd.Book, ~Bd.Book.get, n, Bd.Walk{ns, hs, k, ts, Src.book(s)}), s):
+  match n ns:
+    case 0n +xs:
+      (xs, (hs, (k, (ts, (as, ({==}, {==}))))))
+    case 1n+_ Nil{}:
+      (Nil{}, (hs, (k, (ts, (as, ({==}, {==}))))))
+    case 1n++m Con{+x, +rest}:
+      +js = {Con{x, rest} : List<&2, Bd.Want>}
+      then(Bd.Walk.round(~En.Engine, ~En.Engine.get, js, Bd.Walk{Nil{}, hs, k, ts, Src.run(s, as)}), Bd.Walk.round(~Bd.Book, ~Bd.Book.get, js, Bd.Walk{Nil{}, hs, k, ts, Src.book(s)}), s,
+        w => Bd.Walk.go(~En.Engine, ~En.Engine.get, m, w), v => Bd.Walk.go(~Bd.Book, ~Bd.Book.get, m, v), round(js, s, ds, f, Nil{}, hs, k, ts, as), xs => t => j => us => bs => go(m, xs, s, ds, f, t, j, us, bs))
+
+# the walk over the book of s, from the homes ss on
+def Src.walk(+s: Src, +ss: List<&2, Nt.Home>) -> Bd.Walk<Bd.Book>:
+  Bd.Program.walk(~Bd.Book, ~Bd.Book.get, Bd.Book.defs(Src.book(s)), ss, Src.book(s))
+
+def Src.engine(+s: Src, +ss: List<&2, Nt.Home>) -> Bd.Walk<En.Engine>:
+  La.Engine.walk(Src.seed(s), Src.ops(s), ss)
+
+# FACT: the engine makes the same steps
+def walk(+s: Src, +ds: List<&2, Bk.Def>, +f: Fits(s, ds), +ss: List<&2, Nt.Home>) -> Both(Src.engine(s, ss), Src.walk(s, ss), s):
+  %book.defs(s) : Both(Src.engine(s, ss), Bd.Program.walk(~Bd.Book, ~Bd.Book.get, _, ss, Src.book(s)), s)
+  go(1n+Nat.mul(3n, Bd.Trie.size(Bk.Def, En.Engine.defs(Src.run(s, Nil{})), 0n)), Bd.Homes.wants(ss, None{}, Nil{}), s, ds, f, Lk.Homes.none(Bd.Seen), 0n, Nil{}, Nil{})
+
+# so it has the same edits
+def both.edits(-w: Bd.Walk<En.Engine>, -v: Bd.Walk<Bd.Book>, +s: Src, q: Both(w, v, s)) -> {La.Walk.edits(En.Engine, w) == La.Walk.edits(Bd.Book, v) : List<&2, Lk.Edit>}:
+  (+ns, r1) = q
+  (+hs, r2) = r1
+  (+k, r3) = r2
+  (+ts, r4) = r3
+  (+as, r5) = r4
+  (e1, e2) = r5
+  %Equal.sym(Bd.Walk<En.Engine>, w, Bd.Walk{ns, hs, k, ts, Src.run(s, as)}, e1) : {La.Walk.edits(En.Engine, _) == La.Walk.edits(Bd.Book, v) : List<&2, Lk.Edit>}
+  %Equal.sym(Bd.Walk<Bd.Book>, v, Bd.Walk{ns, hs, k, ts, Src.book(s)}, e2) : {La.Walk.edits(En.Engine, Bd.Walk{ns, hs, k, ts, Src.run(s, as)}) == La.Walk.edits(Bd.Book, _) : List<&2, Lk.Edit>}
+  {==}
+
+def edits.same(+s: Src, +ds: List<&2, Bk.Def>, +f: Fits(s, ds), +ss: List<&2, Nt.Home>) -> {La.Walk.edits(En.Engine, Src.engine(s, ss)) == La.Walk.edits(Bd.Book, Src.walk(s, ss)) : List<&2, Lk.Edit>}:
+  both.edits(Src.engine(s, ss), Src.walk(s, ss), s, walk(s, ds, f, ss))
