@@ -46,11 +46,9 @@ def Alloced(+n: Nat, +fs: List<&2, Nt.Fun>, +i: List<&2, Word(8n)>, r: Nt.Res) -
 def Turn.of(+n: Nat, +fs: List<&2, Nt.Fun>, +i: List<&2, Word(8n)>, +s: Nt.State) -> Nt.Turn:
   Nt.Turn.sized(Nt.Nat.fits(List.length(&2, Word(8n), i)), _ => Alloced(n, fs, i, Gc.Fn.run(n, Nt.Fn.rt{Rt.Rt.alloc()}, [Nt.Wd.num{List.length(&2, Word(8n), i)}], s, fs)))
 
-# the program in the low language, for any layout of the memory
-def Prog.low(+y: Rt.Layout, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>) -> Nt.Program:
-  Ls.Source.program(So.Source.of(y, st, ps))
-
-def turn.eq(+n: Nat, +y: Rt.Layout, +q: Gc.Lim, +max: Nat, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, +i: List<&2, Word(8n)>, +s: Nt.State) -> {Nt.Program.turn(n, Prog.low(y, st, ps), i, s) == Turn.of(n, Ss.Fix.fs(Ss.Fix{y, q, max, st, ps}), i, s) : Nt.Turn}:
+# the program in the low language is Ls.Source.program(So.Source.of(y, st, ps)), for any layout y
+# of the memory
+def turn.eq(+n: Nat, +y: Rt.Layout, +q: Gc.Lim, +max: Nat, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, +i: List<&2, Word(8n)>, +s: Nt.State) -> {Nt.Program.turn(n, Ls.Source.program(So.Source.of(y, st, ps)), i, s) == Turn.of(n, Ss.Fix.fs(Ss.Fix{y, q, max, st, ps}), i, s) : Nt.Turn}:
   {==}
 
 # Rt.alloc
@@ -202,8 +200,8 @@ def sized(b: Bool, +y: Rt.Layout, +q: Gc.Lim, +max: Nat, +st: List<&2, Fl.Block>
       Inr{Inl{({==}, input.large(q, f, i, lim, fits))}}
 
 # LAW: a turn in the low language opens as in Flow, or it ends before
-def opens(+y: Rt.Layout, +q: Gc.Lim, +max: Nat, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, +fine: Ss.Fix.fine(Ss.Fix{y, q, max, st, ps}), +n: Nat, +f: Maybe<&2, Fl.Val>, +i: List<&2, Word(8n)>, h: Ss.Here, ready: Ready(Ss.Fix{y, q, max, st, ps}, h, f), lim: Lim.input(q, f, i)) -> TurnOpens(Ss.Fix{y, q, max, st, ps}, f, i, n, Nt.Program.turn(n, Prog.low(y, st, ps), i, Ss.Here.state(h))):
+def opens(+y: Rt.Layout, +q: Gc.Lim, +max: Nat, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, +fine: Ss.Fix.fine(Ss.Fix{y, q, max, st, ps}), +n: Nat, +f: Maybe<&2, Fl.Val>, +i: List<&2, Word(8n)>, h: Ss.Here, ready: Ready(Ss.Fix{y, q, max, st, ps}, h, f), lim: Lim.input(q, f, i)) -> TurnOpens(Ss.Fix{y, q, max, st, ps}, f, i, n, Nt.Program.turn(n, Ls.Source.program(So.Source.of(y, st, ps)), i, Ss.Here.state(h))):
   match h ready:
     case Ss.Here{+m, +r, +g, +new, +old} Tuple{live, Tuple{hn, good}}:
-      %Equal.sym(Nt.Turn, Nt.Program.turn(n, Prog.low(y, st, ps), i, Hp.State.of(m, r, g)), Turn.of(n, Ss.Fix.fs(Ss.Fix{y, q, max, st, ps}), i, Hp.State.of(m, r, g)), turn.eq(n, y, q, max, st, ps, i, Hp.State.of(m, r, g))) : TurnOpens(Ss.Fix{y, q, max, st, ps}, f, i, n, _)
+      %Equal.sym(Nt.Turn, Nt.Program.turn(n, Ls.Source.program(So.Source.of(y, st, ps)), i, Hp.State.of(m, r, g)), Turn.of(n, Ss.Fix.fs(Ss.Fix{y, q, max, st, ps}), i, Hp.State.of(m, r, g)), turn.eq(n, y, q, max, st, ps, i, Hp.State.of(m, r, g))) : TurnOpens(Ss.Fix{y, q, max, st, ps}, f, i, n, _)
       sized(Nt.Nat.fits(List.length(&2, Word(8n), i)), y, q, max, st, ps, fine, n, f, i, good, m, r, g, new, old, Sh.live.out(y, q, max, st, ps, m, r, g, new, old, live), hn, lim, {==})
