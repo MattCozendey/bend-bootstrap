@@ -6,7 +6,7 @@
 # and their proofs (Compiler/proof.bend) are in this file's book, so that a book that
 # --verdict accepts for this file holds them. So are the laws of the log and of the origins
 # (Compiler/Build/spec.bend), and that the incremental compile gives what a fresh one gives
-# (Incremental/Engine/spec.bend).
+# (Incremental/Engine/spec.bend), and the laws of the compile server (Session/Server/spec.bend).
 
 import Base
 import ./Compiler/impl.bend as C
@@ -15,6 +15,7 @@ import ./Compiler/Build/proof.bend as BuildProof
 import ./Compiler/Build/proofs/walk_orig.bend as OriginProof
 import ./Incremental/Engine/proof.bend as IncrementalProof
 import ./Session/proof.bend as SessionProof
+import ./Session/Server/proof.bend as ServerProof
 import ./Session/Server/impl.bend as Server
 
 def main(+p: List<&2, Word(8n)>) -> List<&2, Word(8n)>:

@@ -87,10 +87,10 @@ type Turn is Data:
   Turn.halt{r: Reply}
   Turn.do{r: Reply, next: Server}
 
-# a server without a book. n: how many defs the optimizer may put in place of
-# calls, in each object
-def Server.open(n: Nat) -> Server:
-  Server{En.Engine.open(Bd.Runtime.obj(), n), 0, Nil{}}
+# a server without a book. o: the runtime that it puts into modules; n: how many defs the
+# optimizer may put in place of calls, in each object
+def Server.open(o: Bd.Own, n: Nat) -> Server:
+  Server{En.Engine.open(Bd.Own.runtime(o), n), 0, Nil{}}
 
 # Turns
 # -----
@@ -242,3 +242,34 @@ def Reply.put(r: Reply) -> List<&2, Word(8n)>:
       Put(66, Nil{})
     case Reply.no_command{}:
       Put(69, Nil{})
+
+# The session
+# -----------
+#
+# The server as a session (README 1.3): the requests and responses of its host are the
+# commands, and what it asks is the reply to each. L: the type of the session, which the
+# program has in its own file (src/server.bend); ask: a request of the host, and what comes
+# after its response; end: after the last reply
+
+def Turn.session(~L: Type, ~ask: List<&2, Word(8n)> -> (List<&2, Word(8n)> -> L) -> L, ~end: L, t: Turn, go: Server -> List<&2, Word(8n)> -> L) -> L:
+  match t:
+    case Turn.halt{r}:
+      ask(Reply.put(r), q => end)
+    case Turn.do{r, sv}:
+      ask(Reply.put(r), go(sv))
+
+# the session of the server sv that starts with the command q. n: how many commands it takes
+def Server.session(~L: Type, ~ask: List<&2, Word(8n)> -> (List<&2, Word(8n)> -> L) -> L, ~end: L, n: Nat, sv: Server, q: List<&2, Word(8n)>) -> L:
+  match n:
+    case 0n:
+      end
+    case 1n+m:
+      Turn.session(~L, ~ask, ~end, Server.step(sv, Cmd.read(q)), next => r => Server.session(~L, ~ask, ~end, m, next, r))
+
+# the one that the laws are about (spec.bend)
+type Live is Type:
+  Do{r: List<&2, Word(8n)>, k: List<&2, Word(8n)> -> Live}
+  End{}
+
+def Live.run(n: Nat, sv: Server, q: List<&2, Word(8n)>) -> Live:
+  Server.session(~Live, ~(r => k => Do{r, k}), ~End{}, n, sv, q)
