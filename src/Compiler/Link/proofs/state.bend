@@ -139,14 +139,22 @@ def Hold.of(j: Nat, +g: Nt.Wd, +i: Nat, +ls: Pc.Values(), +n: Nu.Nums) -> Data:
     case 1n+(+q):
       Sigma<&2, &2, Nat, a => K.P2(K.P2({g == Nt.Wd.adr{Nat.add(1n+q, a)} : Nt.Wd}, K.P2({N.fits(32n, Nat.add(1n+q, a)) == True{} : Bool}, {Nat.is_lt(0n, a) == True{} : Bool})), Sigma<&2, &2, U32, hi => Sigma<&2, &2, U32, lo => K.P2(At(ls, i, Ps.Value(hi, lo)), Re.Is(n, Nt.Wd.adr{a}, hi, lo))>>)>
 
-# k: these words, in bytes
-def Hold(hp: Em.Hp, +g: Nt.Wd, -v: Sx.Wasm.Value, +ls: Pc.Values(), +n: Nu.Nums) -> Data:
+# p, when b is True
+def When(b: Bool, p: Data) -> Data:
+  match b:
+    case True{}:
+      p
+    case False{}:
+      Unit
+
+# k: these words, in bytes. When there are none, the global has the register too
+def Hold(hp: Em.Hp, +g: Nt.Wd, +v: Sx.Wasm.Value, +ls: Pc.Values(), +n: Nu.Nums) -> Data:
   match hp:
     case Em.Hp.global{}:
       Val(n, g, v)
     case Em.Hp.local{h, +k}:
       +i = U32.to_nat(h)
-      Sigma<&2, &2, Nat, j => K.P2({k == U32.from_nat(Q.times2(3n, j)) : U32}, K.P2({N.fits(32n, Q.times2(3n, j)) == True{} : Bool}, Hold.of(j, g, i, ls, n)))>
+      K.P2(When(U32.is_zero(k), At(ls, i, v)), Sigma<&2, &2, Nat, j => K.P2({k == U32.from_nat(Q.times2(3n, j)) : U32}, K.P2({N.fits(32n, Q.times2(3n, j)) == True{} : Bool}, Hold.of(j, g, i, ls, n)))>)
 
 def Regs(hp: Em.Hp, gs: Wds(), gl: Pc.Values(), +ls: Pc.Values(), +n: Nu.Nums) -> Data:
   match gs gl:

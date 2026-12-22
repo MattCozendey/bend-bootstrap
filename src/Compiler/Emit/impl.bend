@@ -815,8 +815,9 @@ def Op.fin(o: Nt.Op, +t: U32, ps: List<&2, Instr>) -> List<&2, Instr>:
 # where the code of a function finds what it needs besides its locals: a local
 # for a word that a test or an operation uses twice; and the register hp. A
 # function that makes cells keeps it in the local h, less the bytes n of the
-# cells that the code has made since the last call: before a call and at the end,
-# the code puts it in its global.
+# cells that the code has made since the last call. Its global has the same word
+# as the local: so before a call and at the end, the code gives it the register
+# only when n is not 0.
 type Hp is Data:
   Hp.global{}
   Hp.local{h: U32, n: U32}
@@ -1050,12 +1051,19 @@ def At.whole(at: At) -> At:
 # ---------
 
 # put the register hp in its global
+def Hp.save.if(zero: Bool, h: U32, n: U32, ps: List<&2, Instr>) -> List<&2, Instr>:
+  match zero:
+    case True{}:
+      ps
+    case False{}:
+      Put.get(h, I64(0, n, Put.add(Con{Instr.reg_set{0}, ps})))
+
 def Hp.save(hp: Hp, ps: List<&2, Instr>) -> List<&2, Instr>:
   match hp:
     case Hp.global{}:
       ps
-    case Hp.local{h, n}:
-      Put.get(h, Put.more(n, Con{Instr.reg_set{0}, ps}))
+    case Hp.local{h, +n}:
+      Hp.save.if(U32.is_zero(n), h, n, ps)
 
 # take it back from there
 def Hp.load(hp: Hp, ps: List<&2, Instr>) -> List<&2, Instr>:
@@ -1071,15 +1079,15 @@ def Hp.set(hp: Hp, ps: List<&2, Instr>) -> List<&2, Instr>:
     case Hp.global{}:
       Con{Instr.reg_set{0}, ps}
     case Hp.local{h, _}:
-      Put.set(h, ps)
+      Put.tee(h, Con{Instr.reg_set{0}, ps})
 
-# put all of it in the local
+# put all of it in the local, and in its global
 def Hp.fill.if(zero: Bool, +h: U32, n: U32, ps: List<&2, Instr>) -> List<&2, Instr>:
   match zero:
     case True{}:
       ps
     case False{}:
-      Put.get(h, I64(0, n, Put.add(Put.set(h, ps))))
+      Put.get(h, I64(0, n, Put.add(Put.tee(h, Con{Instr.reg_set{0}, ps}))))
 
 def Hp.fill(hp: Hp, ps: List<&2, Instr>) -> List<&2, Instr>:
   match hp:

@@ -450,12 +450,19 @@ def reg(i: Nat, hp: Em.Hp, -ps: Is(), -xs: N.Keys(), g: O.Only(ps, xs)) -> O.Onl
     case 1n+_:
       g
 
+def save.if(zero: Bool, -h: U32, -n: U32, -ps: Is(), -xs: N.Keys(), g: O.Only(ps, xs)) -> O.Only(Em.Hp.save.if(zero, h, n, ps), xs):
+  match zero:
+    case True{}:
+      g
+    case False{}:
+      g
+
 def save(hp: Em.Hp, -ps: Is(), -xs: N.Keys(), g: O.Only(ps, xs)) -> O.Only(Em.Hp.save(hp, ps), xs):
   match hp:
     case Em.Hp.global{}:
       g
-    case Em.Hp.local{_, +n}:
-      more(U32.is_zero(n), n, Con{Em.Instr.reg_set{0}, ps}, xs, g)
+    case Em.Hp.local{+h, +n}:
+      save.if(U32.is_zero(n), h, n, ps, xs, g)
 
 def load(hp: Em.Hp, -ps: Is(), -xs: N.Keys(), g: O.Only(ps, xs)) -> O.Only(Em.Hp.load(hp, ps), xs):
   match hp:

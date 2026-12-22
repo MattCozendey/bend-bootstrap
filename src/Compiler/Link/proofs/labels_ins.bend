@@ -49,12 +49,19 @@ def local.whole(at: Em.At) -> {Local(Em.At.whole(at)) == Local(at) : Bool}:
     case Em.At{_, Em.Hp.local{_, _}}:
       {==}
 
+def save.if(zero: Bool, -j: U32, -c: U32, -ps: Is(), -n: Nu.Nums, h: Us.Knows(Em.Hp.save.if(zero, j, c, ps), n)) -> Us.Knows(ps, n):
+  match zero:
+    case True{}:
+      h
+    case False{}:
+      h
+
 def save(hp: Em.Hp, -ps: Is(), -n: Nu.Nums, h: Us.Knows(Em.Hp.save(hp, ps), n)) -> Us.Knows(ps, n):
   match hp:
     case Em.Hp.global{}:
       h
-    case Em.Hp.local{_, +c}:
-      Le.more(U32.is_zero(c), c, Con{Em.Instr.reg_set{0}, ps}, n, h)
+    case Em.Hp.local{+j, +c}:
+      save.if(U32.is_zero(c), j, c, ps, n, h)
 
 def load(hp: Em.Hp, -ps: Is(), -n: Nu.Nums, h: Us.Knows(Em.Hp.load(hp, ps), n)) -> Us.Knows(ps, n):
   match hp:

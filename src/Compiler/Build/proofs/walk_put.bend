@@ -1052,12 +1052,19 @@ def cell.has(hp: Em.Hp, +t: Nt.Cell, +es: List<&2, Nt.Exp>, +at: Em.At, +ps: N.I
 # Calls
 # -----
 
+def save.if.keep(zero: Bool, +j: U32, +n: U32, +ps: N.Is(), +s: Nt.Side, +k: N.Name(), h: N.Has(ps, s, k)) -> N.Has(Em.Hp.save.if(zero, j, n, ps), s, k):
+  match zero:
+    case True{}:
+      h
+    case False{}:
+      h
+
 def save.keep(hp: Em.Hp, +ps: N.Is(), +s: Nt.Side, +k: N.Name(), h: N.Has(ps, s, k)) -> N.Has(Em.Hp.save(hp, ps), s, k):
   match hp:
     case Em.Hp.global{}:
       h
-    case Em.Hp.local{_, +n}:
-      more.keep(n, Con{Em.Instr.reg_set{0}, ps}, s, k, h)
+    case Em.Hp.local{+j, +n}:
+      save.if.keep(U32.is_zero(n), j, n, ps, s, k, h)
 
 def load.keep(hp: Em.Hp, +ps: N.Is(), +s: Nt.Side, +k: N.Name(), h: N.Has(ps, s, k)) -> N.Has(Em.Hp.load(hp, ps), s, k):
   match hp:

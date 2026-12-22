@@ -464,15 +464,15 @@ def edits.homed(es: List<&2, Lk.Edit>, +g: G.Reg(), -f: G.Reg(), fr: E.Fair(es, 
       (_, f3) = f2
       edits.homed(rest, G.Reg.put(g, h, p), f, f3, put.homed(p, g, h, d, hg))
 
-def same.in(~X: Data, ~a: X -> G.Reg(), ~b: X -> G.Reg(), ~same: @+x: X -> @+h: Nt.Home -> @+d: {E.Def.is(h) == True{} : Bool} -> {G.Get(a(x), h) == G.Get(b(x), h) : G.Obj()}, +x: X, ps: G.Reg(), +ds: Homed(ps), +hs: S.All(Nb.Part, ps, p => S.Has(~Nb.Part, ~G.cmp, a(x), p))) ->
+def same.in(~X: Data, ~a: X -> G.Reg(), ~b: X -> G.Reg(), ~same: @+x: X -> @+h: Nt.Home -> @+d: {E.Def.is(h) == True{} : Bool} -> {G.Get(a(x), h) == G.Get(b(x), h) : G.Obj()}, +x: X, ps: G.Reg(), ds: Homed(ps), hs: S.All(Nb.Part, ps, p => S.Has(~Nb.Part, ~G.cmp, a(x), p))) ->
   S.All(Nb.Part, ps, p => S.Has(~Nb.Part, ~G.cmp, b(x), p)):
   match ps:
     case Nil{}:
       Unit{}
     case Con{Nb.Part{+h, +o}, +rest}:
-      (get.has(b(x), h, o, Equal.trans(G.Obj(), G.Get(b(x), h), G.Get(a(x), h), Some{o}, Equal.sym(G.Obj(), G.Get(a(x), h), G.Get(b(x), h), same(x, h, S.all.head(Nb.Part, Nb.Part{h, o}, rest, p => {E.Def.is(G.home(p)) == True{} : Bool}, ds))),
-          has.get(a(x), h, o, S.all.head(Nb.Part, Nb.Part{h, o}, rest, p => S.Has(~Nb.Part, ~G.cmp, a(x), p), hs)))),
-        same.in(~X, ~a, ~b, ~same, x, rest, S.all.tail(Nb.Part, Nb.Part{h, o}, rest, p => {E.Def.is(G.home(p)) == True{} : Bool}, ds), S.all.tail(Nb.Part, Nb.Part{h, o}, rest, p => S.Has(~Nb.Part, ~G.cmp, a(x), p), hs)))
+      (d, dr) = ds
+      (e, er) = hs
+      (get.has(b(x), h, o, Equal.trans(G.Obj(), G.Get(b(x), h), G.Get(a(x), h), Some{o}, Equal.sym(G.Obj(), G.Get(a(x), h), G.Get(b(x), h), same(x, h, d)), has.get(a(x), h, o, e))), same.in(~X, ~a, ~b, ~same, x, rest, dr, er))
 
 # FACT: two programs in which each home has the same object have the same homes. x: what the
 # programs a and b, and the fact, rest on

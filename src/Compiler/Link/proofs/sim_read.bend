@@ -137,7 +137,8 @@ def hold(hp: Em.Hp, +p: Pc.Pl, +ps: Pc.Is(), +st: Pc.Els(), +h: U32, +l: U32, +r
     case Em.Hp.global{}:
       reg.val(Pc.Pl.n(p), g, Con{v, us}, 0n, val.first(Pc.Pl.n(p), g, v, us, hd), p, ps, st, h, l, {==}, eg, {==})
     case Em.Hp.local{+hr, +k}:
-      (+j, d1) = hd
+      (_, d0) = hd
+      (+j, d1) = d0
       (ek, d2) = d1
       (fi, d3) = d2
       hold.of(j, p, hr, k, ps, st, h, l, r, g, ek, fi, d3, ap)

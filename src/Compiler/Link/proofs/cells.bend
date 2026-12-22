@@ -202,14 +202,22 @@ def cell(+t: Nt.Cell, +es: List<&2, Nt.Exp>, +at: Em.At, +ps: Is(), +us: Vs(), +
 # Calls
 # -----
 
+def save.if(zero: Bool, +j: U32, +n: U32, +ps: Is(), +us: Vs(), +c: Ad.Cx, h: Ad.Has(j, c), e: {Ex.Cn.regs(Ad.Cx.cn(c)) == 8n : Nat}) -> Ad.Adds(Em.Hp.save.if(zero, j, n, ps), ps, us, us, c):
+  match zero:
+    case True{}:
+      Ad.none(ps, us, c)
+    case False{}:
+      +q = {Con{Em.Instr.reg_set{0}, ps} : Is()}
+      +r = {Em.I64(0, n, Em.Put.add(q)) : Is()}
+      Ad.then(Em.Put.get(j, r), r, ps, us, Con{True{}, us}, us, c, Ex.get(j, r, us, c, h),
+        Ad.then(r, q, ps, Con{True{}, us}, Con{True{}, us}, us, c, Ex.more.if(False{}, n, q, us, c), Ex.reg_set(0, ps, us, c, {==}, {==}, e)))
+
 def save(hp: Em.Hp, +ps: Is(), +us: Vs(), +c: Ad.Cx, h: Ex.Hp.ok(hp, c), e: {Ex.Cn.regs(Ad.Cx.cn(c)) == 8n : Nat}) -> Ad.Adds(Em.Hp.save(hp, ps), ps, us, us, c):
   match hp:
     case Em.Hp.global{}:
       Ad.none(ps, us, c)
     case Em.Hp.local{+j, +n}:
-      +q = {Con{Em.Instr.reg_set{0}, ps} : Is()}
-      Ad.then(Em.Put.get(j, Em.Put.more(n, q)), Em.Put.more(n, q), ps, us, Con{True{}, us}, us, c, Ex.get(j, Em.Put.more(n, q), us, c, h),
-        Ad.then(Em.Put.more(n, q), q, ps, Con{True{}, us}, Con{True{}, us}, us, c, Ex.more.if(U32.is_zero(n), n, q, us, c), Ex.reg_set(0, ps, us, c, {==}, {==}, e)))
+      save.if(U32.is_zero(n), j, n, ps, us, c, h, e)
 
 def load(hp: Em.Hp, +ps: Is(), +us: Vs(), +c: Ad.Cx, h: Ex.Hp.ok(hp, c), e: {Ex.Cn.regs(Ad.Cx.cn(c)) == 8n : Nat}) -> Ad.Adds(Em.Hp.load(hp, ps), ps, us, us, c):
   match hp:
@@ -218,27 +226,35 @@ def load(hp: Em.Hp, +ps: Is(), +us: Vs(), +c: Ad.Cx, h: Ex.Hp.ok(hp, c), e: {Ex.
     case Em.Hp.local{+j, +n}:
       Ad.then(Con{Em.Instr.reg{0}, Em.Put.set(j, ps)}, Em.Put.set(j, ps), ps, us, Con{True{}, us}, us, c, Ex.reg(0, Em.Put.set(j, ps), us, c, {==}, {==}, e), Ex.set(j, ps, us, c, h))
 
+def tee(+i: U32, -ps: Is(), -us: Vs(), +c: Ad.Cx, h: Ad.Has(i, c)) -> Ad.Adds(Em.Put.tee(i, ps), ps, Con{True{}, us}, Con{True{}, us}, c):
+  ({==}, (Ad.and(Ad.Lim.has(Ad.Cx.l(c), i), Ad.Seen(ps, c), Ad.Seen(ps, c), h, {==}), ({==}, (0n, {==}))))
+
+# the word on the stack, in the local and in the global
+def both(+j: U32, +ps: Is(), +us: Vs(), +c: Ad.Cx, h: Ad.Has(j, c), e: {Ex.Cn.regs(Ad.Cx.cn(c)) == 8n : Nat}) -> Ad.Adds(Em.Put.tee(j, Con{Em.Instr.reg_set{0}, ps}), ps, Con{True{}, us}, us, c):
+  Ad.then(Em.Put.tee(j, Con{Em.Instr.reg_set{0}, ps}), Con{Em.Instr.reg_set{0}, ps}, ps, Con{True{}, us}, Con{True{}, us}, us, c, tee(j, Con{Em.Instr.reg_set{0}, ps}, us, c, h), Ex.reg_set(0, ps, us, c, {==}, {==}, e))
+
 def hp.set(hp: Em.Hp, +ps: Is(), +us: Vs(), +c: Ad.Cx, h: Ex.Hp.ok(hp, c), e: {Ex.Cn.regs(Ad.Cx.cn(c)) == 8n : Nat}) -> Ad.Adds(Em.Hp.set(hp, ps), ps, Con{True{}, us}, us, c):
   match hp:
     case Em.Hp.global{}:
       Ex.reg_set(0, ps, us, c, {==}, {==}, e)
     case Em.Hp.local{+j, _}:
-      Ex.set(j, ps, us, c, h)
+      both(j, ps, us, c, h, e)
 
-def fill.if(zero: Bool, +j: U32, -n: U32, +ps: Is(), +us: Vs(), +c: Ad.Cx, +h: Ad.Has(j, c)) -> Ad.Adds(Em.Hp.fill.if(zero, j, n, ps), ps, us, us, c):
+def fill.if(zero: Bool, +j: U32, -n: U32, +ps: Is(), +us: Vs(), +c: Ad.Cx, +h: Ad.Has(j, c), e: {Ex.Cn.regs(Ad.Cx.cn(c)) == 8n : Nat}) -> Ad.Adds(Em.Hp.fill.if(zero, j, n, ps), ps, us, us, c):
   match zero:
     case True{}:
       Ad.none(ps, us, c)
     case False{}:
-      Ad.then(Em.Put.get(j, Em.I64(0, n, Em.Put.add(Em.Put.set(j, ps)))), Em.Put.set(j, ps), ps, us, Con{True{}, us}, us, c,
-        ({==}, (Ad.and(Ad.Lim.has(Ad.Cx.l(c), j), Ad.Seen(Em.Put.set(j, ps), c), Ad.Seen(Em.Put.set(j, ps), c), h, {==}), ({==}, (0n, {==})))), Ex.set(j, ps, us, c, h))
+      +q = {Em.Put.tee(j, Con{Em.Instr.reg_set{0}, ps}) : Is()}
+      Ad.then(Em.Put.get(j, Em.I64(0, n, Em.Put.add(q))), q, ps, us, Con{True{}, us}, us, c,
+        ({==}, (Ad.and(Ad.Lim.has(Ad.Cx.l(c), j), Ad.Seen(q, c), Ad.Seen(q, c), h, {==}), ({==}, (0n, {==})))), both(j, ps, us, c, h, e))
 
-def fill(hp: Em.Hp, +ps: Is(), +us: Vs(), +c: Ad.Cx, h: Ex.Hp.ok(hp, c)) -> Ad.Adds(Em.Hp.fill(hp, ps), ps, us, us, c):
+def fill(hp: Em.Hp, +ps: Is(), +us: Vs(), +c: Ad.Cx, h: Ex.Hp.ok(hp, c), e: {Ex.Cn.regs(Ad.Cx.cn(c)) == 8n : Nat}) -> Ad.Adds(Em.Hp.fill(hp, ps), ps, us, us, c):
   match hp:
     case Em.Hp.global{}:
       Ad.none(ps, us, c)
     case Em.Hp.local{+j, +n}:
-      fill.if(U32.is_zero(n), j, n, ps, us, c, h)
+      fill.if(U32.is_zero(n), j, n, ps, us, c, h, e)
 
 # the call of a function of n words
 def called(+u: Nat, +n: Nat, -ps: Is(), +us: Vs(), +c: Ad.Cx, h: Fi.Typed(Nt.Fn.rt{u}, n, c)) -> Ad.Adds(Con{Em.Instr.call{U32.from_nat(u)}, ps}, ps, Ones(n, us), Con{True{}, us}, c):

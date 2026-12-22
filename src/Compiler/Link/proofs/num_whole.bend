@@ -328,7 +328,7 @@ def Ns(+deep: Nat, +l: Lk.Linked) -> L.Ns():
   Nb.Parts.slots(All(deep, l))
 
 # FACT: the names of the whole program
-def names.if(full: Bool, +deep: Nat, +l: Lk.Linked, +c: P.Chain(All(deep, l), 0n), +o: P.Owned(All(deep, l))) -> {Lk.Parts.names(All(deep, l), Lk.Naming.if(full, Lk.Linked.members(l)), Nil{}) == Nb.Slots.named.if(full, Ns(deep, l), l) : B.Bs()}:
+def names.if(full: Bool, +deep: Nat, +l: Lk.Linked, +c: P.Chain(All(deep, l), 0n), o: P.Owned(All(deep, l))) -> {Lk.Parts.names(All(deep, l), Lk.Naming.if(full, Lk.Linked.members(l)), Nil{}) == Nb.Slots.named.if(full, Ns(deep, l), l) : B.Bs()}:
   match full:
     case True{}:
       Equal.trans(B.Bs(), Lk.Parts.names(All(deep, l), Lk.Naming.full{}, Nil{}), B.Then(Nb.Slots.names(Ns(deep, l), L.U(0n)), Nil{}), Nb.Slots.names(Ns(deep, l), 0),
@@ -398,7 +398,7 @@ def full.few(s: Lk.Sum, h: {Lk.Sum.is_full(s) == True{} : Bool}) -> {U32.is_lt(T
       K.and.l(U32.is_lt(m, 67108864), U32.is_le(U32.shrn(m, 3n), U32.add(131072, U32.from_nat(z))), h)
 
 # FACT: the linker knows how many bytes all names have
-def names.size(full: Bool, +deep: Nat, +l: Lk.Linked, +c: P.Chain(All(deep, l), 0n), +o: P.Owned(All(deep, l)), +g: Good(deep, l), +e: {Lk.Sum.is_full(Lk.Linked.defs(l)) == full : Bool}, +tl: {Lk.Linked.tail(l) == Tail(deep, l) : P.Ps()}) ->
+def names.size(full: Bool, +deep: Nat, +l: Lk.Linked, +c: P.Chain(All(deep, l), 0n), o: P.Owned(All(deep, l)), +g: Good(deep, l), +e: {Lk.Sum.is_full(Lk.Linked.defs(l)) == full : Bool}, +tl: {Lk.Linked.tail(l) == Tail(deep, l) : P.Ps()}) ->
   {Nat.add(Lk.Slots.short.size(Lk.Runtime.slots(Lk.Linked.runtime(l)), 0, Lk.Linked.members(l)), Lk.Sum.names(full, Lk.Linked.defs(l), l)) == B.Size(Nb.Slots.named.if(full, Ns(deep, l), l)) : Nat}:
   match full:
     case True{}:
@@ -428,12 +428,22 @@ def Facts(+deep: Nat, +g: G.Reg(), +l: Lk.Linked) -> Data:
     K.P2({Lk.Linked.size(l) == P.Total(All(deep, l)) : Nat}, K.P2({Lk.Linked.funcs(l) == P.Fill(All(deep, l)) : Nat},
       {M.Names(Lk.Linked.total(l)) == B.Size(Nb.Slots.named(Ns(deep, l), l)) : Nat})))))
 
+# the fact three times. The list is a variable here: where it has a first part the type of the fact
+# has a lambda in it that the Lean kernel gives no type, so no + parameter has that type
+def owned.more(+ps: P.Ps(), +o: P.Owned(ps)) -> K.P2(P.Owned(ps), K.P2(P.Owned(ps), P.Owned(ps))):
+  (o, (o, o))
+
+def facts.go(+deep: Nat, +g: G.Reg(), +l: Lk.Linked, +gi: G.Is(g), +dp: Hs.Deep(deep), +h: Fits(deep, l), +tl: {Lk.Linked.tail(l) == Tail(deep, l) : P.Ps()},
+  +ec: {Lk.Linked.count(l) == St.Count(g) : Nat}, +good: Good(deep, l), +s: St.Sound(deep, deep, g, Lk.Linked.width(l), 0n, Lk.Linked.pages(l)), +w: St.Whole(g, deep, Lk.Linked.width(l), Lk.Linked.pages(l)), oo: K.P2(P.Owned(All(deep, l)), K.P2(P.Owned(All(deep, l)), P.Owned(All(deep, l))))) -> Facts(deep, g, l):
+  (o1, o4) = oo
+  (o2, o3) = o4
+  +c = chain(deep, l, dp, good, h)
+  (c, (o1, (Equal.trans(Lk.Sum, P.Core(Lk.Total.sum(Lk.Linked.total(l))), P.Sum(All(deep, l)), P.Sizes(Ns(deep, l), P.Total(All(deep, l)), 0n), sum(deep, l, good), P.sizes(All(deep, l), 0n, c, o2)),
+    (size(deep, l, dp, good, h), (fill(deep, g, l, gi, dp, ec, good, s, w), names.size(Lk.Linked.is_full(l), deep, l, c, o3, good, {==}, tl))))))
+
 def facts.of(+deep: Nat, +g: G.Reg(), +l: Lk.Linked, +gi: G.Is(g), +dp: Hs.Deep(deep), +h: Fits(deep, l), +tl: {Lk.Linked.tail(l) == Tail(deep, l) : P.Ps()},
   +ec: {Lk.Linked.count(l) == St.Count(g) : Nat}, +good: Good(deep, l), +s: St.Sound(deep, deep, g, Lk.Linked.width(l), 0n, Lk.Linked.pages(l)), +w: St.Whole(g, deep, Lk.Linked.width(l), Lk.Linked.pages(l))) -> Facts(deep, g, l):
-  +c = chain(deep, l, dp, good, h)
-  +o = owned(deep, g, l, good, s)
-  (c, (o, (Equal.trans(Lk.Sum, P.Core(Lk.Total.sum(Lk.Linked.total(l))), P.Sum(All(deep, l)), P.Sizes(Ns(deep, l), P.Total(All(deep, l)), 0n), sum(deep, l, good), P.sizes(All(deep, l), 0n, c, o)),
-    (size(deep, l, dp, good, h), (fill(deep, g, l, gi, dp, ec, good, s, w), names.size(Lk.Linked.is_full(l), deep, l, c, o, good, {==}, tl))))))
+  facts.go(deep, g, l, gi, dp, h, tl, ec, good, s, w, owned.more(All(deep, l), owned(deep, g, l, good, s)))
 
 # FACT
 def facts(+deep: Nat, +g: G.Reg(), +l: Lk.Linked, +gi: G.Is(g), +dp: Hs.Deep(deep), +h: Fits(deep, l), +tl: {Lk.Linked.tail(l) == Tail(deep, l) : P.Ps()}, p: St.Paged(deep, g, l)) -> Facts(deep, g, l):

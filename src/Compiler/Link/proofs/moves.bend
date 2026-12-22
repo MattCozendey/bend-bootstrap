@@ -81,6 +81,17 @@ def set(-fx: Ex.Wasm.Fixed, +e: S.Env, +n: Nu.Nums, +z: Nat, +base: Pc.Values(),
      S.set(fx, e, U32.from_nat(i), v, C.As.code(k, Nil{}), Fg.Vals(st, base), Fg.put(ls, t, Ps.Value(h, l)), s)
      : {R.Cfg.step(fx, Fg.Pos(e, Con{C.As.set{U32.from_nat(i)}, k}, Con{Fg.El.w{hi, lo}, st}, base, ls, t, h, l, s)) == Fg.Pos(e, k, st, base, List.set(&2, Sx.Wasm.Value, ls, i, v), t, h, l, s) : R.Cfg}))
 
+# local.tee: the word stays on the stack
+def tee(-fx: Ex.Wasm.Fixed, +e: S.Env, +n: Nu.Nums, +z: Nat, +base: Pc.Values(), +ls: Pc.Values(), +t: U32, +h: U32, +l: U32, +s: Ex.Wasm.Store, +i: Nat, +hi: U32, +lo: U32, +ys: Pc.Is(), +st: Pc.Els(),
+  +fi: {N.fits(32n, i) == True{} : Bool}, +ne: {Nat.is_eq(U32.to_nat(t), i) == False{} : Bool}) ->
+  Goes(fx, Pos(e, n, Em.Put.tee(U32.from_nat(i), ys), Con{Fg.El.w{hi, lo}, st}, base, ls, t, h, l, s), Pos(e, n, ys, Con{Fg.El.w{hi, lo}, st}, base, List.set(&2, Sx.Wasm.Value, ls, i, Ps.Value(hi, lo)), t, h, l, s), Em.Put.tee(U32.from_nat(i), ys), ys, n, z):
+  +k = Lo.Low.code(ys, n)
+  +v = Ps.Value(hi, lo)
+  R.one(fx, Fg.Pos(e, Con{C.As.tee{U32.from_nat(i)}, k}, Con{Fg.El.w{hi, lo}, st}, base, ls, t, h, l, s), Fg.Pos(e, k, Con{Fg.El.w{hi, lo}, st}, base, List.set(&2, Sx.Wasm.Value, ls, i, v), t, h, l, s), Co.Cost(k, z),
+    (%put.swap(ls, t, i, Ps.Value(h, l), v, fi, ne) : {R.Cfg.step(fx, Fg.Pos(e, Con{C.As.tee{U32.from_nat(i)}, k}, Con{Fg.El.w{hi, lo}, st}, base, ls, t, h, l, s)) == S.At(e, C.As.code(k, Nil{}), Fg.Vals(Con{Fg.El.w{hi, lo}, st}, base), _, s) : R.Cfg};
+     S.tee(fx, e, U32.from_nat(i), v, C.As.code(k, Nil{}), Fg.Vals(st, base), Fg.put(ls, t, Ps.Value(h, l)), s)
+     : {R.Cfg.step(fx, Fg.Pos(e, Con{C.As.tee{U32.from_nat(i)}, k}, Con{Fg.El.w{hi, lo}, st}, base, ls, t, h, l, s)) == Fg.Pos(e, k, Con{Fg.El.w{hi, lo}, st}, base, List.set(&2, Sx.Wasm.Value, ls, i, v), t, h, l, s) : R.Cfg}))
+
 # global.set
 def regs.set(+o: Ms.Out, +gl: Pc.Values(), +pages: Nat, +mem: Mm.Wasm.Bytes, +oks: List<&2, Bool>, +i: Nat, +v: Sx.Wasm.Value, +fi: {N.fits(32n, i) == True{} : Bool}) ->
   {Ex.Wasm.Store.with_globals(Ms.St(o, gl, pages, mem, oks), Ex.Wasm.put(Sx.Wasm.Value, Ex.Wasm.Store.globals(Ms.St(o, gl, pages, mem, oks)), U32.from_nat(i), v)) == Ms.St(o, List.set(&2, Sx.Wasm.Value, gl, i, v), pages, mem, oks) : Ex.Wasm.Store}:
@@ -164,3 +175,14 @@ def store8(-fx: Ex.Wasm.Fixed, +e: S.Env, +n: Nu.Nums, +z: Nat, +base: Pc.Values
        S.At(e, C.As.code(k, Nil{}), Fg.Vals(st, base), vs, Ms.St(o, gl, pages, A.Mem.byte.set(b0, b1, b2, j, mem, _), oks)) : R.Cfg};
      Ms.store8(fx, e, o, gl, pages, mem, oks, b0, b1, b2, j, H.W64(hi, lo), C.As.code(k, Nil{}), Fg.Vals(st, base), vs, few, has)
      : {R.Cfg.step(fx, S.At(e, C.As.code(Con{C.As.store8{}, k}, Nil{}), Fg.Vals(Con{Fg.El.w{hi, lo}, Con{Fg.El.u{y}, st}}, base), vs, s)) == S.At(e, C.As.code(k, Nil{}), Fg.Vals(st, base), vs, Ms.St(o, gl, pages, A.Mem.byte.set(b0, b1, b2, j, mem, b), oks)) : R.Cfg}))
+
+# the register hp: the local i and its global get the word on the stack
+def both(-fx: Ex.Wasm.Fixed, +e: S.Env, +n: Nu.Nums, +z: Nat, +base: Pc.Values(), +ls: Pc.Values(), +t: U32, +h: U32, +l: U32, +o: Ms.Out, +gl: Pc.Values(), +pages: Nat, +mem: Mm.Wasm.Bytes, +oks: List<&2, Bool>, +i: Nat, +hi: U32, +lo: U32, +ys: Pc.Is(), +st: Pc.Els(),
+  +fi: {N.fits(32n, i) == True{} : Bool}, +ne: {Nat.is_eq(U32.to_nat(t), i) == False{} : Bool}) ->
+  Goes(fx, Pos(e, n, Em.Put.tee(U32.from_nat(i), Con{Em.Instr.reg_set{0}, ys}), Con{Fg.El.w{hi, lo}, st}, base, ls, t, h, l, Ms.St(o, gl, pages, mem, oks)),
+    Pos(e, n, ys, st, base, List.set(&2, Sx.Wasm.Value, ls, i, Ps.Value(hi, lo)), t, h, l, Ms.St(o, List.set(&2, Sx.Wasm.Value, gl, 0n, Ps.Value(hi, lo)), pages, mem, oks)), Em.Put.tee(U32.from_nat(i), Con{Em.Instr.reg_set{0}, ys}), ys, n, z):
+  +zs = {Con{Em.Instr.reg_set{0}, ys} : Pc.Is()}
+  +ls2 = {List.set(&2, Sx.Wasm.Value, ls, i, Ps.Value(hi, lo)) : Pc.Values()}
+  R.trans(fx, Pos(e, n, Em.Put.tee(U32.from_nat(i), zs), Con{Fg.El.w{hi, lo}, st}, base, ls, t, h, l, Ms.St(o, gl, pages, mem, oks)), Pos(e, n, zs, Con{Fg.El.w{hi, lo}, st}, base, ls2, t, h, l, Ms.St(o, gl, pages, mem, oks)),
+    Pos(e, n, ys, st, base, ls2, t, h, l, Ms.St(o, List.set(&2, Sx.Wasm.Value, gl, 0n, Ps.Value(hi, lo)), pages, mem, oks)), Cost(Em.Put.tee(U32.from_nat(i), zs), n, z), Cost(zs, n, z), Cost(ys, n, z),
+    tee(fx, e, n, z, base, ls, t, h, l, Ms.St(o, gl, pages, mem, oks), i, hi, lo, zs, st, fi, ne), reg_set(fx, e, n, z, base, ls2, t, h, l, o, gl, pages, mem, oks, 0n, hi, lo, ys, st, {==}))

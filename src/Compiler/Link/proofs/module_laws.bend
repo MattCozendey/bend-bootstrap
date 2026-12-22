@@ -62,9 +62,11 @@ def parts.right(qs: P.Ps(), +rt: Ob.Obj, +ps: List<&2, Nb.Part>, +l: Lk.Linked, 
 # ----------
 
 def bytes(+deep: Nat, +l: Lk.Linked, +rt: Ob.Obj, +qs: List<&2, Nb.Part>, +e: {Nb.Parts.linked(rt, qs) == l : Lk.Linked}, +new: {Nb.Parts.are_new(qs, [Nb.Part{Nt.Home.rt{}, rt}]) == True{} : Bool}, +fits: {Lk.Linked.fits(Nb.Parts.linked(rt, qs)) == True{} : Bool},
-  +run: {Lk.Linked.runtime(l) == rt : Ob.Obj}, +pa: {Lk.Linked.parts(l) == W.All(deep, l) : P.Ps()}, +c: P.Chain(W.All(deep, l), 0n), +o: P.Owned(W.All(deep, l)),
+  +run: {Lk.Linked.runtime(l) == rt : Ob.Obj}, +pa: {Lk.Linked.parts(l) == W.All(deep, l) : P.Ps()}, +c: P.Chain(W.All(deep, l), 0n), oo: K.P2(P.Owned(W.All(deep, l)), K.P2(P.Owned(W.All(deep, l)), P.Owned(W.All(deep, l)))),
   +hs: {P.Core(Lk.Total.sum(Lk.Linked.total(l))) == P.Sizes(W.Ns(deep, l), P.Total(W.All(deep, l)), 0n) : Lk.Sum}, +hn: {Lk.Linked.size(l) == P.Total(W.All(deep, l)) : Nat}, +hk: {Lk.Linked.funcs(l) == P.Fill(W.All(deep, l)) : Nat},
   +hz: {M.Names(Lk.Linked.total(l)) == B.Size(Nb.Slots.named(W.Ns(deep, l), l)) : Nat}) -> {Lk.Linked.bytes(l) == Nb.Slots.module(Nb.Linked.slots(l), rt, qs, l) : List<&2, Word(8n)>}:
+  (o1, o4) = oo
+  (o2, _) = o4
   +ps = W.All(deep, l)
   +ns = W.Ns(deep, l)
   +ts = Lk.Homes.rows(Lk.Linked.members(l), l)
@@ -77,7 +79,7 @@ def bytes(+deep: Nat, +l: Lk.Linked, +rt: Ob.Obj, +qs: List<&2, Nb.Part>, +e: {N
   %Equal.sym(Nat, List.length(&2, Nb.Slot, ns), P.Total(ps), P.len(ps)) : {m == Md.Module.bytes(U32.to_nat(Nb.Slots.top(ns, 0)), _, Nb.Slots.types(ns), b, 1n+b, Nb.Slots.size(ns), Nb.Slots.code(ns, rt, qs, l, Md.Names.section(By.Uleb.nat(Nb.Slots.count(ns), x)))) : B.Bs()}
   %Equal.sym(Nat, Nb.Slots.count(ns), P.Fill(ps), P.count(ps)) : {m == Md.Module.bytes(U32.to_nat(Nb.Slots.top(ns, 0)), P.Total(ps), Nb.Slots.types(ns), b, 1n+b, Nb.Slots.size(ns), Nb.Slots.code(ns, rt, qs, l, Md.Names.section(By.Uleb.nat(_, x)))) : B.Bs()}
   %Equal.cong(Ob.Obj, Nat, u => Nat.sub(Lk.Obj.count(u), 2n), Lk.Linked.runtime(l), rt, run) : {m == Md.Module.bytes(U32.to_nat(Nb.Slots.top(ns, 0)), P.Total(ps), Nb.Slots.types(ns), _, 1n+_, Nb.Slots.size(ns), Nb.Slots.code(ns, rt, qs, l, Md.Names.section(By.Uleb.nat(P.Fill(ps), x)))) : B.Bs()}
-  M.of(Lk.Linked.total(l), Lk.Linked.size(l), Lk.Linked.funcs(l), ps, a, Lk.Linked.naming(l), rt, qs, l, ts, t0, x, c, parts.right(ps, rt, qs, l, e, new, fits, o), W.names.if(Lk.Linked.is_full(l), deep, l, c, o), hs, hn, hk, hz)
+  M.of(Lk.Linked.total(l), Lk.Linked.size(l), Lk.Linked.funcs(l), ps, a, Lk.Linked.naming(l), rt, qs, l, ts, t0, x, c, parts.right(ps, rt, qs, l, e, new, fits, o1), W.names.if(Lk.Linked.is_full(l), deep, l, c, o2), hs, hn, hk, hz)
 
 def linked.parts(+l: Lk.Linked) -> {Lk.Linked.parts(l) == W.All(Lk.Pages.depth(), l) : P.Ps()}:
   {==}
@@ -96,7 +98,7 @@ def module.of(+deep: Nat, +g: G.Reg(), +l: Lk.Linked, +rt: Ob.Obj, +ps: List<&2,
   (hs, h3) = h2
   (hn, h4) = h3
   (hk, hz) = h4
-  bytes(deep, l, rt, ps, e, new, fits, run, pa, c, o, hs, hn, hk, hz)
+  bytes(deep, l, rt, ps, e, new, fits, run, pa, c, W.owned.more(W.All(deep, l), o), hs, hn, hk, hz)
 
 def Nb.the_module_is_its_functions(rt, ps, new, fits):
   +n = new

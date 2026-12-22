@@ -93,15 +93,25 @@ def Apart(hp: Em.Hp, +k: Nat) -> Data:
     case Em.Hp.local{h, _}:
       {Nat.is_eq(k, U32.to_nat(h)) == False{} : Bool}
 
-def hp.set(hp: Em.Hp, +g: Nt.Wd, +k: Nat, -x: Sx.Wasm.Value, +ls: Pc.Values(), -n: Nu.Nums, +v: Sx.Wasm.Value, ne: Apart(hp, k), h: Sa.Hold(hp, g, x, ls, n)) -> Sa.Hold(hp, g, x, List.set(&2, Sx.Wasm.Value, ls, k, v), n):
+def when.set(b: Bool, +i: Nat, +k: Nat, +ls: Pc.Values(), +v: Sx.Wasm.Value, -x: Sx.Wasm.Value, ne: {Nat.is_eq(k, i) == False{} : Bool}, h: Sa.When(b, Sa.At(ls, i, x))) -> Sa.When(b, Sa.At(List.set(&2, Sx.Wasm.Value, ls, k, v), i, x)):
+  match b:
+    case False{}:
+      Unit{}
+    case True{}:
+      %h :
+        {List.get(&2, Sx.Wasm.Value, List.set(&2, Sx.Wasm.Value, ls, k, v), i) == _ : Maybe<&2, Sx.Wasm.Value>}
+      I.get.other(Sx.Wasm.Value, ls, k, i, v, ne)
+
+def hp.set(hp: Em.Hp, +g: Nt.Wd, +k: Nat, -x: Sx.Wasm.Value, +ls: Pc.Values(), -n: Nu.Nums, +v: Sx.Wasm.Value, +ne: Apart(hp, k), h: Sa.Hold(hp, g, x, ls, n)) -> Sa.Hold(hp, g, x, List.set(&2, Sx.Wasm.Value, ls, k, v), n):
   match hp:
     case Em.Hp.global{}:
       h
-    case Em.Hp.local{+j, _}:
-      (+q, h1) = h
+    case Em.Hp.local{+j, +k0}:
+      (e, h0) = h
+      (+q, h1) = h0
       (a, h2) = h1
       (b, h3) = h2
-      (q, (a, (b, hold.set(q, g, U32.to_nat(j), k, ls, n, v, ne, h3))))
+      (when.set(U32.is_zero(k0), U32.to_nat(j), k, ls, v, x, ne, e), (q, (a, (b, hold.set(q, g, U32.to_nat(j), k, ls, n, v, ne, h3)))))
 
 def regs.set(+hp: Em.Hp, gs: Sa.Wds(), gl: Pc.Values(), +k: Nat, +ls: Pc.Values(), -n: Nu.Nums, +v: Sx.Wasm.Value, ne: Apart(hp, k), h: Sa.Regs(hp, gs, gl, ls, n)) -> Sa.Regs(hp, gs, gl, List.set(&2, Sx.Wasm.Value, ls, k, v), n):
   match gs gl:
