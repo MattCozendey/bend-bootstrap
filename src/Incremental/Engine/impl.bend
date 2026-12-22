@@ -338,7 +338,8 @@ def Engine.diff_upserts.check(prev: Maybe<&2, Bk.Def>, +d: Bk.Def, rest: List<&2
     case Some{+p}:
       Engine.diff_upserts.if(
         Engine.w64_eq(Engine.hash_def_iface(p), Engine.hash_def_iface(d)) &&
-        Engine.w64_eq(Engine.hash_def_body(p), Engine.hash_def_body(d)),
+        Engine.w64_eq(Engine.hash_def_body(p), Engine.hash_def_body(d)) &&
+        Engine.def_eq(p, d),
         d, rest)
 
 def Engine.diff_upserts(new_ds: List<&2, Bk.Def>, +old_ds: List<&2, Bk.Def>) -> List<&2, Inc.DefDelta>:
