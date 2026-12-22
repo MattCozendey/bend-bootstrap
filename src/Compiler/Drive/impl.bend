@@ -2961,11 +2961,11 @@ def Take.if(ok: Bool, d: Bool, x: Sym, rest: Unit -> Take) -> Take:
 # ds: the arguments that the def takes; p: the list of the arguments
 def Args.take(ds: List<&2, Bool>, p: Sym) -> Take:
   match ds p:
-    case Nil{} Sym.imm{_}:
+    case Nil{} Sym.imm{Fl.Val.nil{}}:
       Take.all{Nil{}}
     case Con{+d, rest} Sym.con{Sym.imm{Fl.Val.lab{q}}, Sym.con{x, p2}}:
       Take.if(Sd.Name.is_eq(q, Cd.Name.quan(d)), d, x, u => Args.take(rest, p2))
-    case Con{_, _} Sym.imm{_}:
+    case Con{_, _} Sym.imm{Fl.Val.nil{}}:
       Take.end{}
     case _ _:
       Take.no{}
@@ -3088,6 +3088,9 @@ def St.call.of(l: Look, +cx: Ctx, +s: St, +d: Bool, +f: Sym, x: Sym) -> Act:
       Act.when(Nt.Bool.is_eq(d, e), u => Act.step{St.enter(s, c, Syms.snoc(vs, x))})
     case Look.nam{_, Ent{_, Node.pap{k, e, p}, _, _}}:
       St.call.pap(Mode.calls(St.mode(s)), cx, s, d, f, x, k, e, p)
+    # a closure of which nothing else is known
+    case Look.nam{_, Ent{_, _, Sort.free{}, _}}:
+      St.tail(s, St.goes(s), [f, x], Fin.app{d})
     case Look.nam{_, Ent{_, Node.any{}, Sort.any{}, _}}:
       St.tail(s, St.goes(s), [f, x], Fin.app{d})
     case Look.nam{i, Ent{_, Node.part{_, _, _}, Sort.any{}, _}}:
