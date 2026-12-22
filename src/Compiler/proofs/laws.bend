@@ -138,10 +138,13 @@ def holds.many(-w: Mo.Bytes(), +p: Mo.Bytes(), r: Maybe<List<&2, Bk.Def>>, many:
       holds.large(w, ds, big.size(p, ds, g, many))
 
 # without a module of its plain code a book is too large
+def holds.made(-w: Mo.Bytes(), -ds: List<&2, Bk.Def>, +m: Maybe<&2, List<&2, Word(8n)>>, h: &u: List<&2, Word(8n)> -> {m == Some{u} : Maybe<&2, List<&2, Word(8n)>>}, no: {m == None{} : Maybe<&2, List<&2, Word(8n)>>}) -> Mo.Holds(w, Some{ds}):
+  (u, e) = h
+  some.none(u, m, e, no, Mo.Holds(w, Some{ds}))
+
 def holds.quick(-w: Mo.Bytes(), +ds: List<&2, Bk.Def>, no: {Bd.Book.module(Ob.Obj.of(Rt.Runtime.funs()), Bd.Defs.of(ds), Bd.Known.of(0n, ds)) == None{} : Maybe<&2, List<&2, Word(8n)>>}, t: Li.Le(Pg.Form.size.defs(ds), U32.to_nat(66846720)) | Li.Le(1n+U32.to_nat(66846720), Pg.Form.size.defs(ds))) -> Mo.Holds(w, Some{ds}):
   match t:
     case Inl{few}:
-      (u, e) = Pr.module.plain(ds, few)
-      some.none(u, Bd.Book.module(Ob.Obj.of(Rt.Runtime.funs()), Bd.Defs.of(ds), Bd.Known.of(0n, ds)), e, no, Mo.Holds(w, Some{ds}))
+      holds.made(w, ds, Bd.Book.module(Ob.Obj.of(Rt.Runtime.funs()), Bd.Defs.of(ds), Bd.Known.of(0n, ds)), Pr.module.plain(ds, few), no)
     case Inr{+size}:
       holds.large(w, ds, size)

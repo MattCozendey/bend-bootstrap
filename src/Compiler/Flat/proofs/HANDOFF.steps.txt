@@ -1,7 +1,7 @@
 THE INSTRUCTIONS OF THE PLAIN CODE (law code.right of run_code.bend)
 ====================================================================
-DONE. def C.code.right in run_step.bend. Each file checks in less than a second (chk.sh fail=0, preflight 0 issues), and
-the law reaches no open law.
+DONE. def C.code.right in run_step.bend. Each file checks in a second or less (chk.sh fail=0, preflight 0 issues), and
+the law reaches no open law. The Lean kernel accepts it with all that it reaches (3935 definitions, 45 s).
 
 HOW THE PROOF GOES
 - run_step.bend is the induction on the code of K. For each instruction it calls one lemma X.right, and gives it the run

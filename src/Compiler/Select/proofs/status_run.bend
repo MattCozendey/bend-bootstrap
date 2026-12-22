@@ -28,6 +28,7 @@ import ./rt_kit.bend as Rk
 import ./turn_spec.bend as Ts
 import ./turn_begin.bend as Tb
 import ./status_valid.bend as Sv
+import ./start.bend as St
 
 # The program
 # -----------
@@ -36,5 +37,13 @@ import ./status_valid.bend as Sv
 def Status.program(+y: Rt.Layout, +none: Bool) -> Nt.Program:
   Nt.Program{[Nt.Part{Nt.Home.rt{}, List.append(&2, Nt.Fun, Rt.Runtime.funs.of(y), [Sv.Status.fun(none)])}], Rt.Rt.alloc(), Rt.Rt.run(), Gc.Regs.words(Gc.Start.regs(y)), Rt.Layout.pages(y)}
 
-def most.eq() -> {U32.to_nat(Gc.Pages.most()) == 65536n : Nat}:
+# two programs that differ in the names of their parts only
+def program.same(-as: List<&2, Nt.Fun>, -bs: List<&2, Nt.Fun>, -a: Nat, -b: Nat, -gs: List<&2, Nt.Wd>, -hs: List<&2, Nt.Wd>, -k: Nat, e: {gs == hs : List<&2, Nt.Wd>}) ->
+  {Nt.Program{[Nt.Part{Nt.Home.rt{}, List.append(&2, Nt.Fun, as, bs)}], a, b, gs, k} == Nt.Program{[Nt.Part{Nt.Home.rt{}, List.append(&2, Nt.Fun, as, bs)}], a, b, hs, k} : Nt.Program}:
+  %e : {Nt.Program{[Nt.Part{Nt.Home.rt{}, List.append(&2, Nt.Fun, as, bs)}], a, b, gs, k} == Nt.Program{[Nt.Part{Nt.Home.rt{}, List.append(&2, Nt.Fun, as, bs)}], a, b, _, k} : Nt.Program}
   {==}
+
+# the program of the module has the layout of a module
+def program.main(+none: Bool) -> {Ls.Source.program(Sp.Status.source(none)) == Status.program(Rt.Layout.main(), none) : Nt.Program}:
+  %Equal.sym(Ls.Source, Sp.Status.source(none), Ls.Source{Rt.Runtime.funs.of(Rt.Layout.main()), [Sv.Status.fun(none)], Nil{}}, Sv.status.eq(none)) : {Ls.Source.program(_) == Status.program(Rt.Layout.main(), none) : Nt.Program}
+  program.same(Rt.Runtime.funs.of(Rt.Layout.main()), [Sv.Status.fun(none)], Rt.Rt.alloc(), Rt.Rt.run(), Ls.Start.regs(), Gc.Regs.words(Gc.Start.regs(Rt.Layout.main())), Rt.Start.pages(), St.regs.main())
