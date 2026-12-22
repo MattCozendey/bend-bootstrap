@@ -34,16 +34,29 @@ def Turn.code() -> Nt.Ins:
 def Turn.run(+n: Nat, +a: Nat, +b: Nat, +s: Nt.State, +fs: List<&2, Nt.Fun>) -> Nt.Res:
   Gc.Fn.run(n, Nt.Fn.rt{Rt.Rt.run()}, [Nt.Wd.adr{a}, Nt.Wd.num{b}], s, fs)
 
+# no cell of the tree z is a frame. No value has one (turn_free.bend), and between two turns
+# Reg.next holds a value
+def Tree.is_free(z: Gc.Tree) -> Bool:
+  match z:
+    case Gc.Tree.cell{Nt.Cell.frame{}, _, _}:
+      False{}
+    case Gc.Tree.cell{_, _, xs}:
+      Tree.is_free(xs)
+    case Gc.Tree.con{x, xs}:
+      Bool.and(Tree.is_free(x), Tree.is_free(xs))
+    case _:
+      True{}
+
 # the heap h where Rt.turn begins: w holds the list of the bytes i, the bottom frame is
-# there, and Reg.next holds the tree z still
+# there, Reg.next holds the tree z still, and hp is not past lim
 def Begun(+y: Rt.Layout, +q: Gc.Lim, +max: Nat, +z: Gc.Tree, +i: List<&2, Word(8n)>, h: Ss.Here, +w: Nt.Wd) -> Data:
   match h:
     case Ss.Here{+m, +r, +g, +new, +old}:
-      Gc.And(Hp.Live(y, q, max, r, g, new, old), Gc.And(Gc.Holds(z, m, new, old, Gc.Regs.next(r)),
-        Gc.Holds.all(Re.Pair.trees(Re.Tree.of(Fs.Bytes.val(i)), Re.Frames.tree(Nil{})), m, new, old, [w, Turn.frame()])))
+      Gc.And(Hp.Live(y, q, max, r, g, new, old), Gc.And(Gc.Regs.room(r, 0n), Gc.And(Gc.Holds(z, m, new, old, Gc.Regs.next(r)),
+        Gc.Holds.all(Re.Pair.trees(Re.Tree.of(Fs.Bytes.val(i)), Re.Frames.tree(Nil{})), m, new, old, [w, Turn.frame()]))))
 
 # LAW: from the input that law input leaves, Rt.run takes 2 steps, and one for each byte, to
-# get to the code of Rt.turn
+# get to the code of Rt.turn. It writes the bottom frame, so Reg.next may hold no frame
 law begins:
   for +y: Rt.Layout
   for +fine: Gc.Layout.fine(y)
@@ -61,6 +74,7 @@ law begins:
   for +a: Nat
   for +ws: List<&2, Nt.Wd>
   for +input: Hp.Input.is(y, q, max, z, i, a, Hp.Turned.goes{ws, m, r, g, new, old})
+  for +free: Ss.T(Tree.is_free(z))
   exs w: Nt.Wd
   exs h: Ss.Here
   Begun(y, q, max, z, i, h, w) &

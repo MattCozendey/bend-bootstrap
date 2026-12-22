@@ -21,8 +21,11 @@ import ../Select/proofs/spec.bend as Ss
 import ../Link/spec.bend as Ls
 import ../Build/impl.bend as Bd
 import ../Build/program.bend as Pr
+import ../Drive/proofs/prog_whole.bend as Ho
 import ../Runtime/proofs/gc_num.bend as Nm
 import ./reader_spec.bend as Rd
+import ./reader.bend as Re
+import ./reader_few.bend as Rf
 import ./arith.bend as Ar
 import ./core.bend as Co
 import ./modules.bend as Mo

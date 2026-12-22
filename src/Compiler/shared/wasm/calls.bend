@@ -223,3 +223,17 @@ def goto(+fx: Ex.Wasm.Fixed, e: S.Env, -i: U32, -f: U32, +t: U32, -ps: List<&2, 
         Ex.Wasm.step.checked(fx, Ex.Wasm.at(Sx.Wasm.Func, Ex.Wasm.Fixed.funcs(fx), f), t, True{}, k, labels, results, Args(ws, st), ls, s),
         Ex.Wasm.step.called(True{}, Callee(body, Locals(ws, vs)), Ex.Wasm.Frame{k, labels, results, st, ls}, s),
         checked(fx, f, t, ps, vs, body, ws, k, labels, results, st, ls, s, h, hn, hc))
+
+# when that function has another type, the run ends
+def goto.other(+fx: Ex.Wasm.Fixed, e: S.Env, -i: U32, -f: U32, -t: U32, -y: U32, -vs: List<&2, Sx.Wasm.Valtype>, -body: List<&2, Sx.Wasm.Instr>, -k: List<&2, Sx.Wasm.Instr>, -st: Vals(), -ls: Vals(), -s: Ex.Wasm.Store,
+  hf: {Ex.Wasm.at(Sx.Wasm.Func, Ex.Wasm.Fixed.funcs(fx), f) == Some{Sx.Wasm.Func{t, vs, body}} : Maybe<&2, Sx.Wasm.Func>}, hi: Entry(s, i, f), hc: {Ex.Wasm.is_same(Ex.Wasm.Fixed.canon(fx), t, y) == False{} : Bool}) ->
+  {R.Cfg.step(fx, S.At(e, Con{Sx.Wasm.Instr.return_call_indirect{0, y}, k}, Con{S.I(i), st}, ls, s)) == S.Env.traps(e, s) : R.Cfg}:
+  match e:
+    case S.Env{+labels, +results, +callers, +cs}:
+      %Equal.sym(Maybe<&2, Sx.Wasm.Value>, Ex.Wasm.table.entry(Ex.Wasm.at(Ex.Wasm.Tab, Ex.Wasm.Store.tables(s), 0), Ex.Wasm.addr(S.I(i))), Some{Sx.Wasm.Value.func{f}}, hi) :
+        {R.Cfg.stepped(Ex.Wasm.step.indirect(fx, _, y, True{}, k, labels, results, st, ls, s), callers, cs) == R.Cfg.off{R.End.trap{}, s, cs} : R.Cfg}
+      %Equal.sym(Maybe<&2, Sx.Wasm.Func>, Ex.Wasm.at(Sx.Wasm.Func, Ex.Wasm.Fixed.funcs(fx), f), Some{Sx.Wasm.Func{t, vs, body}}, hf) :
+        {R.Cfg.stepped(Ex.Wasm.step.checked(fx, _, y, True{}, k, labels, results, st, ls, s), callers, cs) == R.Cfg.off{R.End.trap{}, s, cs} : R.Cfg}
+      %Equal.sym(Bool, Ex.Wasm.is_same(Ex.Wasm.Fixed.canon(fx), t, y), False{}, hc) :
+        {R.Cfg.stepped(Ex.Wasm.step.checked.if(_, s, s2 => Ex.Wasm.step.invoke.of(Ex.Wasm.at(Sx.Wasm.Functype, Ex.Wasm.Fixed.types(fx), t), vs, body, True{}, k, labels, results, st, ls, s2)), callers, cs) == R.Cfg.off{R.End.trap{}, s, cs} : R.Cfg}
+      {==}

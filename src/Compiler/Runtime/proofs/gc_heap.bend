@@ -657,13 +657,14 @@ law ensure:
       Nt.Res.ret{Bool.pick(Nt.Wd, ok, Nt.Wd.num{0n}, Nt.Wd.none{}), State.of(m, Regs.ended(r, end), h)}))
 
 # the state of m, r and g has the input bs of the host at the address a, below the next
-# new cell, room for the cells of the list of its bytes, and x in Reg.next
+# new cell and past the bottom frame, room for the cells of the list of its bytes, and x in
+# Reg.next
 def Input.is(+y: Rt.Layout, +q: Sp.Lim, +max: Nat, +x: Sp.Tree, +bs: List<&2, Word(8n)>, +a: Nat, e: Turned) -> Data:
   match e:
     case Turned.goes{ws, +m, +r, +g, +new, +old}:
       +b = List.length(&2, Word(8n), bs)
       Sp.And(Live(y, q, max, r, g, new, old), Sp.And(Sp.Holds(x, m, new, old, Sp.Regs.next(r)), Sp.And({ws == [Nt.Wd.adr{a}] : List<&2, Nt.Wd>},
-        Sp.And({Mem.words(Nt.Byte.words(b), m, a) == Nt.Bytes.words(bs) : List<&2, Nt.Wd>}, Sp.And(Sp.Regs.room(r, Nat.add(b, b)), Sp.Le(Nat.add(Nt.Byte.words(b), a), Sp.Regs.hp(r)))))))
+        Sp.And({Mem.words(Nt.Byte.words(b), m, a) == Nt.Bytes.words(bs) : List<&2, Nt.Wd>}, Sp.And(Sp.Regs.room(r, Nat.add(b, b)), Sp.And(Sp.Le(Nat.add(Nt.Byte.words(b), a), Sp.Regs.hp(r)), Sp.Le(Nat.add(2n, Rt.Bottom.frame()), a)))))))
     case Turned.full{_}:
       {Lim.is_none(q) == True{} : Bool}
 

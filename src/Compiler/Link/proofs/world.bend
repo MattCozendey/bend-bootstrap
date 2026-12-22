@@ -91,6 +91,56 @@ def Words(k: Nat) -> List<&2, Sx.Wasm.Valtype>:
 def Entry(-o: Ms.Out, -i: U32) -> Data:
   {Ex.Wasm.table.entry(Ex.Wasm.at(Ex.Wasm.Tab, Ms.Out.tables(o), 0), Ex.Wasm.addr(S.I(i))) == Some{Sx.Wasm.Value.func{i}} : Maybe<&2, Sx.Wasm.Value>}
 
+# the functions of k words have the type of those of m words only when k is m
+def Arity(-fx: Ex.Wasm.Fixed, -k: Nat, -m: Nat) -> Data:
+  {Ex.Wasm.is_same(Ex.Wasm.Fixed.canon(fx), Em.Type.words(k), Em.Type.words(m)) == Nat.is_eq(k, m) : Bool}
+
+# for the d numbers after m too
+def Upto(d: Nat, -fx: Ex.Wasm.Fixed, +k: Nat, +m: Nat) -> Data:
+  match d:
+    case 0n:
+      Arity(fx, k, m)
+    case 1n+e:
+      K.P2(Arity(fx, k, m), Upto(e, fx, k, 1n+m))
+
+def upto(d: Nat, i: Nat, -fx: Ex.Wasm.Fixed, +k: Nat, +m: Nat, h: Upto(d, fx, k, m), l: {Nat.is_le(i, d) == True{} : Bool}) -> Arity(fx, k, Nat.add(i, m)):
+  match d i:
+    case 0n 0n:
+      h
+    case 1n+_ 0n:
+      (a, _) = h
+      a
+    case 0n 1n++j:
+      K.ff(Arity(fx, k, Nat.add(1n+j, m)), l)
+    case 1n+e 1n++j:
+      (_, b) = h
+      %K.add.succ(j, m) : Arity(fx, k, _)
+      upto(e, j, fx, k, 1n+m, b, l)
+
+# for each number of words up to the largest of fs
+def Kinds(fs: List<&2, Nt.Fun>, -fx: Ex.Wasm.Fixed, +k: Nat) -> Data:
+  match fs:
+    case Nil{}:
+      Unit
+    case Con{Nt.Fun{_, m, _}, rest}:
+      K.P2(Upto(m, fx, k, 0n), Kinds(rest, fx, k))
+
+def kinds.if(b: Bool, +k: Nat, +m: Nat, +j: Nat, -fx: Ex.Wasm.Fixed, -more: Bool, eb: {Nat.is_le(m, j) == b : Bool}, h: {Bool.or(b, more) == True{} : Bool}, g: Upto(j, fx, k, 0n), ih: {more == True{} : Bool} -> Arity(fx, k, m)) -> Arity(fx, k, m):
+  match b:
+    case True{}:
+      %K.add.zero(m) : Arity(fx, k, _)
+      upto(j, m, fx, k, 0n, g, eb)
+    case False{}:
+      ih(h)
+
+def kinds(fs: List<&2, Nt.Fun>, -fx: Ex.Wasm.Fixed, +k: Nat, +m: Nat, h: Kinds(fs, fx, k), e: {Nt.Fun.any_takes(fs, m) == True{} : Bool}) -> Arity(fx, k, m):
+  match fs:
+    case Nil{}:
+      K.ff(Arity(fx, k, m), e)
+    case Con{Nt.Fun{_, +j, _}, +rest}:
+      (a, b) = h
+      kinds.if(Nat.is_le(m, j), k, m, j, fx, Nt.Fun.any_takes(rest, m), {==}, e, a, e2 => kinds(rest, fx, k, m, b, e2))
+
 def Here(d: Nt.Fun, -fx: Ex.Wasm.Fixed, -o: Ms.Out, +n: Nu.Nums, +fs: List<&2, Nt.Fun>, +ds: List<&2, Nat>) -> Data:
   match d:
     case Nt.Fun{+f, +k, +c}:
@@ -98,7 +148,7 @@ def Here(d: Nt.Fun, -fx: Ex.Wasm.Fixed, -o: Ms.Out, +n: Nu.Nums, +fs: List<&2, N
       +b = {Nt.Fun{f, k, c} : Nt.Fun}
       # its number is in each word that names it
       K.P2(Ca.Is(fx, i, Em.Type.words(k), Words(k), F.Locals.types(Body.ls(Em.Fun.put(b))), C.As.code(Code(b, n), Nil{})), K.P2(K.P2(Entry(o, i), {Re.Lw(n, Nt.Wd.fun{f}) == i : U32}),
-        K.P2({Ex.Wasm.is_same(Ex.Wasm.Fixed.canon(fx), Em.Type.words(k), Em.Type.words(k)) == True{} : Bool}, K.P2({Nt.Ins.is_valid(c, k, fs, ds, Nt.Fn.depth(f, ds)) == True{} : Bool},
+        K.P2(Kinds(fs, fx, k), K.P2({Nt.Ins.is_valid(c, k, fs, ds, Nt.Fn.depth(f, ds)) == True{} : Bool},
           K.P2({N.fits(32n, Nat.add(Cd.Ins.binds(c), 2n+k)) == True{} : Bool}, Ins.labs(c, n))))))
 
 def World(gs: List<&2, Nt.Fun>, +fx: Ex.Wasm.Fixed, +o: Ms.Out, +n: Nu.Nums, +fs: List<&2, Nt.Fun>, +ds: List<&2, Nat>) -> Data:

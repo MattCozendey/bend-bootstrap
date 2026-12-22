@@ -20,6 +20,7 @@ import ../Runtime/impl.bend as Rt
 import ../Object/impl.bend as Ob
 import ../Build/impl.bend as Bd
 import ../Build/program.bend as Pr
+import ../Build/proofs/walk_prog.bend as Wp
 import ../Runtime/proofs/gc_num.bend as Nm
 import ./reader_spec.bend as Rd
 import ./core.bend as Co

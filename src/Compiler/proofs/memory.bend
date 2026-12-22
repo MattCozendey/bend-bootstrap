@@ -21,6 +21,7 @@ import ../Flow/spec.bend as Fs
 import ../Select/proofs/spec.bend as Ss
 import ../Link/spec.bend as Ls
 import ../Build/program.bend as Pr
+import ../Drive/proofs/prog_room.bend as Ro
 import ./answers.bend as An
 import ./arith.bend as Ar
 import ./big.bend as Bg

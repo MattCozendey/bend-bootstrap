@@ -350,9 +350,6 @@ def Page.find(d: Nat, +x: U32, +b: U32) -> U32:
     case 1n++e:
       Page.or(Page.level(U32.is_le(b, U32.shln(1, e)), u => Page.ask(64n, x, U32.shln(1, e), 0, b)), u => Page.find(e, x, b))
 
-def Hash.page(x: U32, b: U32) -> U32:
-  Page.find(21n, x, b)
-
 # no page: larger than all of them
 def Page.never() -> U32:
   4294967295
@@ -398,8 +395,8 @@ def Page.next(n: Nat, +x: U32, +e: Nat, +b: U32) -> U32:
       +s = Page.up(U32.is_le(U32.shln(2, e), b), u => Page.skip(64n, x, U32.shln(1, e), 0, b, Page.never()))
       Page.first(U32.is_eq(s, Page.never()), s, u => Page.next(p, x, 1n+e, b))
 
-def Hash.next(x: U32, b: U32) -> U32:
-  Page.next(21n, x, 0n, b)
+def Hash.next(deep: Nat, x: U32, b: U32) -> U32:
+  Page.next(deep, x, 0n, b)
 
 # Places in a page
 # ----------------
@@ -594,29 +591,31 @@ def Slots.sum(+ss: List<&2, Slot>, +i: U32) -> Sum:
   Sum{Slots.size(ss), Slots.types.size(ss), Slots.entries.size(ss, i), Slots.names.size(ss, i), Slots.top(ss), Page.never(), 0n}
 
 # the first page from b on that takes one of fs away
-def Funcs.next(fs: List<&2, Func>, +b: U32) -> U32:
+def Funcs.next(fs: List<&2, Func>, +b: U32, +deep: Nat) -> U32:
   match fs:
     case Nil{}:
       Page.never()
     case Con{f, rest}:
-      U32.min(Hash.next(Func.x(f), b), Funcs.next(rest, b))
+      U32.min(Hash.next(deep, Func.x(f), b), Funcs.next(rest, b, deep))
 
 # the page a, whose first number is i
-def Page.sum(p: Page, a: U32, +i: U32) -> Sum:
+def Page.sum(p: Page, a: U32, +i: U32, deep: Nat) -> Sum:
   match p:
     case Page{fs, +ss, os}:
-      Sum{Slots.size(ss), Slots.types.size(ss), Slots.entries.size(ss, i), Slots.names.size(ss, i), Slots.top(ss), Funcs.next(fs, U32.inc(a)), List.length(&2, Func, os)}
+      Sum{Slots.size(ss), Slots.types.size(ss), Slots.entries.size(ss, i), Slots.names.size(ss, i), Slots.top(ss), Funcs.next(fs, U32.inc(a), deep), List.length(&2, Func, os)}
 
 # All pages
 # ---------
 
-# a tree by the bits of the page, the highest one first. All pages of the form are there
+# a tree of the pages in their order, of which half are on each side. All pages of the form
+# are there
 type Pages is Data:
   Pages.none{}
   Pages.page{s: Sum, p: Page}
   Pages.node{s: Sum, lo: Pages, hi: Pages}
 
-# how deep it is
+# how deep it is. The functions take it as a parameter, deep: a proof has a variable there,
+# since Bend would go through a tree of 2^21 pages to compare two forms of it
 def Pages.depth() -> Nat:
   21n
 
@@ -697,35 +696,36 @@ def Changes.list(t: Changes) -> List<&2, Change>:
     case _:
       Nil{}
 
-def Changes.go(low: Bool, +t: Changes, go: Changes -> Changes) -> Changes:
+def Changes.go(low: Bool, +t: Changes, lo: Changes -> Changes, hi: Changes -> Changes) -> Changes:
   match low:
     case True{}:
-      Changes.node{go(Changes.lo(t)), Changes.hi(t)}
+      Changes.node{lo(Changes.lo(t)), Changes.hi(t)}
     case False{}:
-      Changes.node{Changes.lo(t), go(Changes.hi(t))}
+      Changes.node{Changes.lo(t), hi(Changes.hi(t))}
 
 # t with the change c of the page p after the others
-def Changes.add(d: Nat, t: Changes, +p: U32, +c: Change) -> Changes:
+def Changes.add(d: Nat, t: Changes, +p: Nat, +c: Change) -> Changes:
   match d:
     case 0n:
       Changes.page{Con{c, Changes.list(t)}}
     case 1n++e:
-      Changes.go(Bit.is_low(p, e), t, a => Changes.add(e, a, p, c))
+      +z = Pages.half(e)
+      Changes.go(Nat.is_lt(p, z), t, a => Changes.add(e, a, p, c), a => Changes.add(e, a, Nat.sub(p, z), c))
 
 # after t, the functions fs come into their pages, or go out of them, among b pages
-def Changes.sets(fs: List<&2, Func>, +b: U32, t: Changes) -> Changes:
+def Changes.sets(fs: List<&2, Func>, +b: U32, +deep: Nat, t: Changes) -> Changes:
   match fs:
     case Nil{}:
       t
     case Con{+f, rest}:
-      Changes.sets(rest, b, Changes.add(Pages.depth(), t, Hash.page(Func.x(f), b), Change.set{f}))
+      Changes.sets(rest, b, deep, Changes.add(deep, t, U32.to_nat(Page.find(deep, Func.x(f), b)), Change.set{f}))
 
-def Changes.cuts(fs: List<&2, Func>, +b: U32, t: Changes) -> Changes:
+def Changes.cuts(fs: List<&2, Func>, +b: U32, +deep: Nat, t: Changes) -> Changes:
   match fs:
     case Nil{}:
       t
     case Con{+f, rest}:
-      Changes.cuts(rest, b, Changes.add(Pages.depth(), t, Hash.page(Func.x(f), b), Change.cut{f}))
+      Changes.cuts(rest, b, deep, Changes.add(deep, t, U32.to_nat(Page.find(deep, Func.x(f), b)), Change.cut{f}))
 
 def Range.if(same: Bool, cs: Changes, go: Changes -> Changes) -> Changes:
   match same:
@@ -773,25 +773,25 @@ def Layout.places(y: Layout) -> Nat:
     case Layout{_, w}:
       w
 
-def Pages.made(+p: Page, +a: U32, y: Layout) -> Pages:
-  Pages.page{Page.sum(p, a, Layout.at(y, a)), p}
+def Pages.made(+p: Page, +a: U32, y: Layout, deep: Nat) -> Pages:
+  Pages.page{Page.sum(p, a, Layout.at(y, a), deep), p}
 
-def Pages.leaf(n: Nat, fs: List<&2, Func>, a: U32, +y: Layout) -> Pages:
+def Pages.leaf(n: Nat, fs: List<&2, Func>, a: U32, +y: Layout, deep: Nat) -> Pages:
   match n:
     case 0n:
       Pages.none{}
     case 1n+_:
-      Pages.made(Page.of(fs, Layout.places(y)), a, y)
+      Pages.made(Page.of(fs, Layout.places(y)), a, y, deep)
 
 # the first n pages of the tree t, whose depth is d, after the changes cs. a: the first one
-def Pages.change(d: Nat, t: Pages, cs: Changes, +n: Nat, +a: U32, +y: Layout) -> Pages:
+def Pages.change(d: Nat, t: Pages, cs: Changes, +n: Nat, +a: U32, +y: Layout, +deep: Nat) -> Pages:
   match d t cs:
     case _ t0 Changes.none{}:
       t0
     case 0n t0 +c0:
-      Pages.leaf(n, Funcs.edit(Changes.list(c0), Pages.funcs(t0)), a, y)
+      Pages.leaf(n, Funcs.edit(Changes.list(c0), Pages.funcs(t0)), a, y, deep)
     case 1n++e +t0 +c0:
-      Pages.pair(Pages.change(e, Pages.lo(t0), Changes.lo(c0), n, a, y), Pages.change(e, Pages.hi(t0), Changes.hi(c0), Nat.sub(n, Pages.half(e)), U32.add(a, U32.shln(1, e)), y))
+      Pages.pair(Pages.change(e, Pages.lo(t0), Changes.lo(c0), n, a, y, deep), Pages.change(e, Pages.hi(t0), Changes.hi(c0), Nat.sub(n, Pages.half(e)), U32.add(a, U32.shln(1, e)), y, deep))
 
 def Leaving.if(some: Bool, r: List<&2, Func>, more: List<&2, Func> -> List<&2, Func>) -> List<&2, Func>:
   match some:
@@ -802,12 +802,12 @@ def Leaving.if(some: Bool, r: List<&2, Func>, more: List<&2, Func> -> List<&2, F
 
 # those of the functions fs of the page before n that leave it when there are b pages,
 # then r
-def Funcs.leaving(fs: List<&2, Func>, +n: U32, +b: U32, r: List<&2, Func>) -> List<&2, Func>:
+def Funcs.leaving(fs: List<&2, Func>, +n: U32, +b: U32, +deep: Nat, r: List<&2, Func>) -> List<&2, Func>:
   match fs:
     case Nil{}:
       r
     case Con{+f, rest}:
-      Leaving.if(U32.is_lt(Hash.next(Func.x(f), n), b), Funcs.leaving(rest, n, b, r), q => Con{f, q})
+      Leaving.if(U32.is_lt(Hash.next(deep, Func.x(f), n), b), Funcs.leaving(rest, n, b, deep, r), q => Con{f, q})
 
 def Sum.next(s: Sum) -> U32:
   match s:
@@ -820,12 +820,12 @@ def Sum.over(s: Sum) -> Nat:
       o
 
 # those of the tree t, whose depth is d and whose first page is a, then r
-def Pages.leaving(d: Nat, t: Pages, +a: U32, +b: U32, r: List<&2, Func>) -> List<&2, Func>:
+def Pages.leaving(d: Nat, t: Pages, +a: U32, +b: U32, +deep: Nat, r: List<&2, Func>) -> List<&2, Func>:
   match d t:
     case _ Pages.page{s, +p}:
-      Leaving.if(U32.is_lt(Sum.next(s), b), r, q => Funcs.leaving(Page.funcs(p), U32.inc(a), b, q))
+      Leaving.if(U32.is_lt(Sum.next(s), b), r, q => Funcs.leaving(Page.funcs(p), U32.inc(a), b, deep, q))
     case 1n++e Pages.node{s, +lo, +hi}:
-      Leaving.if(U32.is_lt(Sum.next(s), b), r, q => Pages.leaving(e, lo, a, b, Pages.leaving(e, hi, U32.add(a, U32.shln(1, e)), b, q)))
+      Leaving.if(U32.is_lt(Sum.next(s), b), r, q => Pages.leaving(e, lo, a, b, deep, Pages.leaving(e, hi, U32.add(a, U32.shln(1, e)), b, deep, q)))
     case _ _:
       r
 
@@ -842,17 +842,17 @@ def Pages.beyond(d: Nat, t: Pages, +n: Nat, r: List<&2, Func>) -> List<&2, Func>
 
 # the functions that have another page when there were b pages and are now c: when there
 # are more pages, the new ones take some; else the pages that are gone give theirs back
-def Pages.moving(more: Bool, t: Pages, b: U32, c: U32) -> List<&2, Func>:
+def Pages.moving(more: Bool, t: Pages, c: U32, +deep: Nat) -> List<&2, Func>:
   match more:
     case True{}:
-      Pages.leaving(Pages.depth(), t, 0, c, Nil{})
+      Pages.leaving(deep, t, 0, c, deep, Nil{})
     case False{}:
-      Pages.beyond(Pages.depth(), t, U32.to_nat(c), Nil{})
+      Pages.beyond(deep, t, U32.to_nat(c), Nil{})
 
 # the changes of t from b to c pages, when the functions cuts go, and then sets come
-def Pages.changes(t: Pages, +b: U32, +c: U32, cuts: List<&2, Func>, sets: List<&2, Func>) -> Changes:
-  +fs = Pages.moving(U32.is_lt(b, c), t, b, c)
-  Changes.range(Pages.depth(), U32.to_nat(b), U32.to_nat(c), Changes.sets(sets, c, Changes.cuts(cuts, c, Changes.sets(fs, c, Changes.cuts(fs, b, Changes.none{})))))
+def Pages.changes(t: Pages, +b: U32, +c: U32, cuts: List<&2, Func>, sets: List<&2, Func>, +deep: Nat) -> Changes:
+  +fs = Pages.moving(U32.is_lt(b, c), t, c, deep)
+  Changes.range(deep, U32.to_nat(b), U32.to_nat(c), Changes.sets(sets, c, deep, Changes.cuts(cuts, c, deep, Changes.sets(fs, c, deep, Changes.cuts(fs, b, deep, Changes.none{})))))
 
 # the functions of t that found no place in their page, then r
 def Pages.over(t: Pages, r: List<&2, Func>) -> List<&2, Func>:
@@ -1547,19 +1547,19 @@ def Linked.numbered(l: Linked, ps: List<&2, Put>) -> Linked:
     case Linked{rt, ms, ls, n, t}:
       Linked{rt, Members.numbers(ps, ms), ls, n, t}
 
-def Linked.puts(+o: Linked, +l: Linked, cs: Changes) -> List<&2, Put>:
-  Pages.puts(Pages.depth(), Linked.pages(o), Linked.pages(l), cs, 0, Linked.layout(l), Part.puts(Linked.over(o), Linked.over(l), Nil{}))
+def Linked.puts(+o: Linked, +l: Linked, cs: Changes, deep: Nat) -> List<&2, Put>:
+  Pages.puts(deep, Linked.pages(o), Linked.pages(l), cs, 0, Linked.layout(l), Part.puts(Linked.over(o), Linked.over(l), Nil{}))
 
-def Step.of(+o: Linked, +l: Linked, es: List<&2, Edit>, +cs: Changes) -> Step:
-  +ps = Linked.puts(o, l, cs)
+def Step.of(+o: Linked, +l: Linked, es: List<&2, Edit>, +cs: Changes, deep: Nat) -> Step:
+  +ps = Linked.puts(o, l, cs, deep)
   Step{o, Linked.numbered(l, ps), es, ps, cs}
 
 # the pages t of the program l after the changes cs
-def Linked.with(l: Linked, +t: Pages, +cs: Changes) -> Linked:
+def Linked.with(l: Linked, +t: Pages, +cs: Changes, +deep: Nat) -> Linked:
   match l:
     case Linked{+rt, ms, ls, +n, _}:
       +f = Form.of(U32.from_nat(n))
-      Linked{rt, ms, ls, n, Pages.change(Pages.depth(), t, cs, U32.to_nat(Form.count(f)), 0, Layout{U32.from_nat(Runtime.end(rt)), Form.places(f)})}
+      Linked{rt, ms, ls, n, Pages.change(deep, t, cs, U32.to_nat(Form.count(f)), 0, Layout{U32.from_nat(Runtime.end(rt)), Form.places(f)}, deep)}
 
 # o with the runtime rt after the edits es, but for the pages and the numbers
 def Linked.edited(o: Linked, +rt: Ob.Obj, +es: List<&2, Edit>) -> Linked:
@@ -1567,9 +1567,9 @@ def Linked.edited(o: Linked, +rt: Ob.Obj, +es: List<&2, Edit>) -> Linked:
     case Linked{old, ms, ls, n, t}:
       Linked{rt, Members.zero(Edits.cuts(es), Edits.members(es, ms)), Labels.less(Obj.labels(old), Labels.more(Obj.labels(rt), Edits.labels(es, ls))), Edits.count(es, n), t}
 
-def Step.on(+o: Linked, +l: Linked, +es: List<&2, Edit>) -> Step:
-  +cs = Pages.changes(Linked.pages(o), Linked.width(o), Linked.width(l), Edits.cuts(es), Edits.sets(es))
-  Step.of(o, Linked.with(l, Linked.pages(o), cs), es, cs)
+def Step.on(+o: Linked, +l: Linked, +es: List<&2, Edit>, +deep: Nat) -> Step:
+  +cs = Pages.changes(Linked.pages(o), Linked.width(o), Linked.width(l), Edits.cuts(es), Edits.sets(es), deep)
+  Step.of(o, Linked.with(l, Linked.pages(o), cs, deep), es, cs, deep)
 
 def Layout.is_eq(y: Layout, z: Layout) -> Bool:
   match y z:
@@ -1613,21 +1613,21 @@ def Homes.edits(hs: List<&2, Nt.Home>, +ms: Homes<Member>) -> List<&2, Edit>:
       Con{Edit{h, None{}, Member.obj(Homes.get(Member, h, ms))}, Homes.edits(rest, ms)}
 
 # the program m, from no program
-def Step.whole(+m: Linked, +es: List<&2, Edit>) -> Step:
-  Step.on(Linked.empty(), Linked.edited(Linked.empty(), Linked.runtime(m), es), es)
+def Step.whole(+m: Linked, +es: List<&2, Edit>, deep: Nat) -> Step:
+  Step.on(Linked.empty(), Linked.edited(Linked.empty(), Linked.runtime(m), es), es, deep)
 
-def Step.if(same: Bool, l: Linked, +m: Linked, es: List<&2, Edit>) -> Step:
+def Step.if(same: Bool, l: Linked, +m: Linked, es: List<&2, Edit>, deep: Nat) -> Step:
   match same:
     case True{}:
-      Step.on(l, m, es)
+      Step.on(l, m, es, deep)
     case False{}:
-      Step.whole(m, Homes.edits(Homes.once(Homes.all(Linked.members(m)), Homes.none(Unit)), Linked.members(m)))
+      Step.whole(m, Homes.edits(Homes.once(Homes.all(Linked.members(m)), Homes.none(Unit)), Linked.members(m)), deep)
 
 # the program l with the runtime rt after the edits es. When the first number of the
 # pages or their size is another one, it is made again
 def Linked.step(+l: Linked, rt: Ob.Obj, +es: List<&2, Edit>) -> Step:
   +m = Linked.edited(l, rt, es)
-  Step.if(Bool.or(Nat.is_eq(Linked.count(l), 0n), Layout.is_eq(Linked.layout(l), Linked.layout(m))), l, m, es)
+  Step.if(Bool.or(Nat.is_eq(Linked.count(l), 0n), Layout.is_eq(Linked.layout(l), Linked.layout(m))), l, m, es, Pages.depth())
 
 # Names
 # -----
@@ -2041,13 +2041,15 @@ def Nat.twice(k: Nat, n: Nat) -> Nat:
     case 1n+j:
       Nat.twice(j, Nat.double(n))
 
-# whether the numbers of l fit into the format: fewer than 2^27 numbers, 2^21 pages and
-# 2^24 labels that are not the first with their bits, and sections of fewer than 2^32
-# bytes. A comparison with one of these numbers would have a proof count up to it
+# whether the numbers of l fit into the format: fewer than 2^27 functions and numbers, 2^21
+# pages and 2^24 labels that are not the first with their bits, and sections of fewer than
+# 2^32 bytes. A comparison with one of these numbers would have a proof count up to it
 def Linked.fits(+l: Linked) -> Bool:
-  Bool.and(Nt.Nat.fits(Nat.twice(5n, Linked.size(l))),
-    Bool.and(Nt.Nat.fits(Nat.twice(11n, U32.to_nat(Linked.width(l)))),
-      Bool.and(Nt.Nat.fits(Nat.twice(8n, List.length(&2, List<&2, Word(8n)>, Labels.others(Linked.labels(l))))), Sum.fits(Linked.sum(l)))))
+  # with fewer than 2^27 functions Form.of does not overflow: so each one has a page
+  Bool.and(Nt.Nat.fits(Nat.twice(5n, Linked.count(l))),
+    Bool.and(Nt.Nat.fits(Nat.twice(5n, Linked.size(l))),
+      Bool.and(Nt.Nat.fits(Nat.twice(11n, U32.to_nat(Linked.width(l)))),
+        Bool.and(Nt.Nat.fits(Nat.twice(8n, List.length(&2, List<&2, Word(8n)>, Labels.others(Linked.labels(l))))), Sum.fits(Linked.sum(l))))))
 
 # the numbers that the names of each home are, once for all of its functions
 def Trie.rows(t: Nm.Trie<Member>, +l: Linked) -> Nm.Trie<Ob.Rows>:

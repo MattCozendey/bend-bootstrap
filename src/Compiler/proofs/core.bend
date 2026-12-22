@@ -18,6 +18,7 @@ import ../Flow/spec.bend as Fs
 import ../Select/proofs/spec.bend as Ss
 import ../Link/spec.bend as Ls
 import ../Build/program.bend as Pr
+import ../Drive/proofs/run_prog.bend as Rp
 
 # Engines
 # -------
