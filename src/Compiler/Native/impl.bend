@@ -1,6 +1,8 @@
 import Base
 import ../../Shared/shared.bend as Sd
 import ../../Book/impl.bend as Bk
+import ../../Eval/impl.bend as El
+import ../../Program/impl.bend as Pg
 
 # Native
 # ======
@@ -14,10 +16,10 @@ import ../../Book/impl.bend as Bk
 # Words
 # -----
 
-# a function: the code j of the def k, or a function of the runtime
+# a function: the code u of the def k, or a function of the runtime
 type Fn is Data:
-  Fn.def{k: List<&2, Word(8n)>, j: Nat}
-  Fn.rt{j: Nat}
+  Fn.def{k: List<&2, Word(8n)>, u: Nat}
+  Fn.rt{u: Nat}
 
 # a kind of cell
 type Cell is Data:
@@ -41,14 +43,14 @@ type Wd is Data:
   Wd.rfl{}
   Wd.opq{}
   Wd.nil{}
-  # a Nat, a Word of n <= 32 bits and a U32
+  # a Nat, a Word of n <= 32 bits and a U32: constructors with no cell
   Wd.nat{n: Nat}
   Wd.word{n: Nat, w: Word(n)}
   Wd.u32{w: Word(32n)}
   # a function and a thunk that captured no value
   Wd.fun{d: Bool, f: Fn}
   Wd.exp{f: Fn}
-  # no value: what a helper gives when a match fails
+  # no value: what a helper gives when it fails
   Wd.none{}
   # the first word of a cell of n words, whose code is f
   Wd.hdr{n: Nat, f: Fn}
@@ -57,6 +59,11 @@ type Wd is Data:
   # an address and a number
   Wd.adr{a: Nat}
   Wd.num{n: Nat}
+  # an address of bytes and how many there are: what a run gives the host
+  Wd.slot{a: Nat, n: Nat}
+  # eight bytes of the host, of which these are the first ones; with none, any
+  # word at all
+  Wd.raw{bs: List<&2, Word(8n)>}
 
 def Wd.is_data(w: Wd) -> Bool:
   match w:
@@ -104,51 +111,49 @@ type Test is Data:
   # of two addresses or of two numbers
   Test.eq{}
   Test.lt{}
-  # x is a constructor; the constructor k; one of n fields
+  # x is a constructor; the constructor k; k, with n fields, when it is k
   Test.is_ctor{}
   Test.ctor{k: List<&2, Word(8n)>}
-  Test.count{n: Nat}
-  # x is a pair; one of the quantity q
+  Test.count{k: List<&2, Word(8n)>, n: Nat}
+  # x is a pair; of the quantity q; of a live first component
   Test.is_pair{}
   Test.pair{q: Bk.Quan}
+  Test.live{}
   # x is a function of a dead argument (d) or of a live one; a thunk
   Test.fun{d: Bool}
   Test.exp{}
-  # x is a label; the label k
+  # x is a label; the label k; x and y are the same label, when both are labels
   Test.is_lab{}
   Test.lab{k: List<&2, Word(8n)>}
+  Test.same{}
   Test.rfl{}
   Test.nil{}
   Test.none{}
-  # x is a Nat; the Nat 0; the largest one
-  Test.is_nat{}
-  Test.zero{}
-  Test.top{}
-  # x is a Word; the Word of no bits; one of 32 bits
-  Test.is_word{}
-  Test.empty{}
+  # x is a Nat and not the largest one; x is a Bool and y a Word that has room
+  # for it; x is a Word of 32 bits; of 8 bits
+  Test.small{}
+  Test.bits{}
   Test.full{}
-  Test.is_u32{}
+  Test.byte{}
+  # x is a pointer; Data; the mark of a cell that moved
   Test.ptr{}
   Test.data{}
   Test.fwd{}
-  Test.hdr{}
 
-# an operation on the words x and y; most use only x
+# an operation on the words x and y; some use only x
 type Op is Data:
   # the pair x, of the quantity Q1
   Op.q1{}
-  # the Nat before x, and after x when it is less than the largest one
-  Op.pred{}
+  # the Nat after x; the Word of the first bit x and the others y; the Word x
+  # with the last bit y; the U32 of the Word x
   Op.succ{}
-  # the first bit of the word x, as a Bool; the others; the word of the bit x
-  # and the others y
-  Op.head{}
-  Op.tail{}
   Op.cons{}
-  # between a U32 and its word
-  Op.to_word{}
+  Op.snoc{}
   Op.to_u32{}
+  # the label of the constructor x, when x is no Nat, Word or U32; and the
+  # constructor of the label x with y < 16 fields, at no address
+  Op.label{}
+  Op.build{}
   # the pointer x with the address y; the address of a pointer or a mark
   Op.move{}
   Op.adr{}
@@ -156,10 +161,19 @@ type Op is Data:
   Op.fwd{}
   # the number of words of the cell of a pointer x whose first word is y
   Op.size{}
-  # numbers: x + y, x - y, and for an address x too; y - x of two addresses
+  # an address and a number: x + y, x - y; the address of the byte y from x on
+  Op.plus{}
+  Op.minus{}
+  Op.at{}
+  # y - x of two addresses
+  Op.span{}
+  # numbers: x + y, x - y, half of x, the words of x bytes
   Op.add{}
   Op.sub{}
-  Op.span{}
+  Op.half{}
+  Op.words{}
+  # the address x of y bytes
+  Op.slot{}
 
 # an expression: it changes nothing
 type Exp is Data:
@@ -169,10 +183,12 @@ type Exp is Data:
   Exp.reg{i: Nat}
   # the word i of the cell that e, a pointer or an address, points to
   Exp.load{e: Exp, i: Nat}
+  # the field i of e, the constructor k
+  Exp.field{k: List<&2, Word(8n)>, e: Exp, i: Nat}
+  # the byte x from the address e on, as a Word
+  Exp.byte{e: Exp, x: Exp}
   Exp.op{o: Op, x: Exp, y: Exp}
   Exp.if{o: Test, x: Exp, y: Exp, a: Exp, b: Exp}
-  # the byte x of the input
-  Exp.in{x: Exp}
 
 type Ins is Data:
   # bind the word of e
@@ -180,15 +196,16 @@ type Ins is Data:
   Ins.if{o: Test, x: Exp, y: Exp, h: Ins, m: Ins}
   # bind a new cell of the words es
   Ins.cell{t: Cell, es: List<&2, Exp>, c: Ins}
-  # bind the word that the function f of the runtime gives
-  Ins.call{f: Nat, es: List<&2, Exp>, c: Ins}
-  # bind the word of a when the test holds, else what f gives
-  Ins.fix{o: Test, x: Exp, y: Exp, a: Exp, f: Nat, es: List<&2, Exp>, c: Ins}
+  # bind the word that the function u of the runtime gives
+  Ins.call{u: Nat, es: List<&2, Exp>, c: Ins}
+  # bind the word of a when the test holds, else what u gives
+  Ins.fix{o: Test, x: Exp, y: Exp, a: Exp, u: Nat, es: List<&2, Exp>, c: Ins}
   # put e in the word i of the cell at the address a; in the register i
   Ins.store{a: Exp, i: Nat, e: Exp, c: Ins}
   Ins.set{i: Nat, e: Exp, c: Ins}
-  # put the byte e at the end of the output
-  Ins.out{e: Exp, c: Ins}
+  # put the Word e of 8 bits in the byte x from the address a on, after the
+  # bytes before it
+  Ins.put{a: Exp, x: Exp, e: Exp, c: Ins}
   # add so many pages to the memory; bind the number of pages before, or none
   Ins.grow{e: Exp, c: Ins}
   # go on with the function f, or with the one that the word i names
@@ -201,6 +218,57 @@ type Ins is Data:
 type Fun is Data:
   Fun{f: Fn, n: Nat, c: Ins}
 
+# Registers
+# ---------
+
+# the address of the next cell, and the end of the room for cells
+def Reg.hp() -> Nat:
+  0n
+
+def Reg.lim() -> Nat:
+  1n
+
+# the region that a collection moves the cells of
+def Reg.from() -> Nat:
+  2n
+
+def Reg.to() -> Nat:
+  3n
+
+# the end of the old space, how far it may grow before a collection moves it
+# too, and the end of the memory
+def Reg.top() -> Nat:
+  4n
+
+def Reg.full() -> Nat:
+  5n
+
+def Reg.end() -> Nat:
+  6n
+
+# the function that takes the next input of the host; nil at first
+def Reg.next() -> Nat:
+  7n
+
+# Names
+# -----
+
+def Name.zero() -> List<&2, Word(8n)>:
+  [Sd.Byte.from_u32(90), Sd.Byte.from_u32(101), Sd.Byte.from_u32(114), Sd.Byte.from_u32(111)]
+
+def Name.succ() -> List<&2, Word(8n)>:
+  [Sd.Byte.from_u32(83), Sd.Byte.from_u32(117), Sd.Byte.from_u32(99), Sd.Byte.from_u32(99)]
+
+def Name.u32() -> List<&2, Word(8n)>:
+  [Sd.Byte.from_u32(85), Sd.Byte.from_u32(51), Sd.Byte.from_u32(50)]
+
+def Name.bool(b: Bool) -> List<&2, Word(8n)>:
+  match b:
+    case True{}:
+      Pg.Program.name.true()
+    case False{}:
+      Pg.Program.name.false()
+
 # Meaning of the tests and operations
 # -----------------------------------
 #
@@ -210,32 +278,63 @@ type Fun is Data:
 def Nat.fits(+w: Nat, +n: Nat) -> Bool:
   Nat.is_eq(Word.to_nat(w, Sd.Word.from_nat(w, n)), n)
 
-def Cell.is_ctor(t: Cell) -> Bool:
-  match t:
-    case Cell.ctor{_, _}:
-      True{}
-    case _:
-      False{}
+# the largest Nat of a word
+def Nat.is_top(n: Nat) -> Bool:
+  Bool.not(Nat.fits(32n, 1n+n))
 
-def Cell.is_ctor_of(t: Cell, k: List<&2, Word(8n)>) -> Bool:
-  match t:
-    case Cell.ctor{j, _}:
-      Sd.Name.is_eq(j, k)
+# the constructor that a word is, when it is one
+def Wd.label(w: Wd) -> Maybe<&2, List<&2, Word(8n)>>:
+  match w:
+    case Wd.ptr{Cell.ctor{k, _}, _, _}:
+      Some{k}
+    case Wd.ctor{k}:
+      Some{k}
+    case Wd.nat{0n}:
+      Some{Name.zero()}
+    case Wd.nat{1n+_}:
+      Some{Name.succ()}
+    case Wd.word{0n, _}:
+      Some{Pg.Program.name.wnil()}
+    case Wd.word{1n+_, _}:
+      Some{Pg.Program.name.wcon()}
+    case Wd.u32{_}:
+      Some{Name.u32()}
     case _:
-      False{}
+      None{}
 
-def Cell.has_count(t: Cell, n: Nat) -> Bool:
-  match t:
-    case Cell.ctor{_, m}:
-      Nat.is_eq(m, n)
+# how many fields it has
+def Wd.count(w: Wd) -> Nat:
+  match w:
+    case Wd.ptr{Cell.ctor{_, n}, _, _}:
+      n
+    case Wd.nat{1n+_}:
+      1n
+    case Wd.word{1n+_, _}:
+      2n
+    case Wd.u32{_}:
+      1n
     case _:
-      False{}
+      0n
 
-def Cell.is_pair(t: Cell) -> Bool:
-  match t:
-    case Cell.pair{_}:
-      True{}
-    case _:
+# the field i of a constructor with no cell
+def Wd.part(w: Wd, i: Nat) -> Maybe<&2, Wd>:
+  match w i:
+    case Wd.nat{1n+n} 0n:
+      Some{Wd.nat{n}}
+    case Wd.word{1n+_, WCon{b, _}} 0n:
+      Some{Wd.ctor{Name.bool(b)}}
+    case Wd.word{1n+n, WCon{_, t}} 1n:
+      Some{Wd.word{n, t}}
+    case Wd.u32{x} 0n:
+      Some{Wd.word{32n, x}}
+    case _ _:
+      None{}
+
+def Label.is(k: Maybe<&2, List<&2, Word(8n)>>, j: List<&2, Word(8n)>) -> Bool:
+  match k:
+    case Some{h}:
+      Sd.Name.is_eq(h, j)
+    case None{}:
       False{}
 
 def Quan.is_eq(p: Bk.Quan, q: Bk.Quan) -> Bool:
@@ -249,13 +348,6 @@ def Quan.is_eq(p: Bk.Quan, q: Bk.Quan) -> Bool:
     case _ _:
       False{}
 
-def Cell.is_pair_of(t: Cell, q: Bk.Quan) -> Bool:
-  match t:
-    case Cell.pair{p}:
-      Quan.is_eq(p, q)
-    case _:
-      False{}
-
 def Bool.is_eq(a: Bool, b: Bool) -> Bool:
   match a b:
     case True{} True{}:
@@ -265,21 +357,87 @@ def Bool.is_eq(a: Bool, b: Bool) -> Bool:
     case _ _:
       False{}
 
-def Cell.is_fun_of(t: Cell, d: Bool) -> Bool:
-  match t:
-    case Cell.fun{b}:
-      Bool.is_eq(b, d)
-    case _:
-      False{}
+# the Bool that a constructor's name is
+def Name.unbool(k: Maybe<&2, List<&2, Word(8n)>>) -> Maybe<&2, Bool>:
+  match k:
+    case Some{h}:
+      Pg.Program.unbit(h)
+    case None{}:
+      None{}
 
-def Cell.is_exp(t: Cell) -> Bool:
-  match t:
-    case Cell.exp{}:
+def Wd.bit(w: Wd) -> Maybe<&2, Bool>:
+  match w:
+    case Wd.ctor{k}:
+      Pg.Program.unbit(k)
+    case _:
+      None{}
+
+def Test.count.if(ok: Bool, n: Nat, m: Nat) -> Maybe<&2, Bool>:
+  match ok:
+    case True{}:
+      Some{Nat.is_eq(n, m)}
+    case False{}:
+      None{}
+
+# how a word may be tested
+type Sort is Data:
+  # the value of a term
+  Sort.value{}
+  # none{}, the first word of a cell, a number or an address
+  Sort.none{}
+  Sort.head{}
+  Sort.other{}
+
+def Wd.sort(w: Wd) -> Sort:
+  match w:
+    case Wd.none{}:
+      Sort.none{}
+    case Wd.hdr{_, _}:
+      Sort.head{}
+    case Wd.fwd{_}:
+      Sort.head{}
+    case Wd.adr{_}:
+      Sort.other{}
+    case Wd.num{_}:
+      Sort.other{}
+    case Wd.slot{_, _}:
+      Sort.other{}
+    case Wd.raw{_}:
+      Sort.other{}
+    case _:
+      Sort.value{}
+
+# a word of the sort s may take the test o
+def Test.is_ok(o: Test, s: Sort) -> Bool:
+  match o s:
+    case Test.eq{} Sort.other{}:
       True{}
-    case _:
+    case Test.eq{} _:
+      False{}
+    case Test.lt{} Sort.other{}:
+      True{}
+    case Test.lt{} _:
+      False{}
+    case _ Sort.value{}:
+      True{}
+    case Test.ptr{} Sort.head{}:
+      True{}
+    case Test.fwd{} Sort.head{}:
+      True{}
+    case Test.none{} Sort.none{}:
+      True{}
+    case Test.ctor{_} Sort.none{}:
+      True{}
+    case Test.is_pair{} Sort.none{}:
+      True{}
+    case Test.pair{_} Sort.none{}:
+      True{}
+    case Test.live{} Sort.none{}:
+      True{}
+    case _ _:
       False{}
 
-def Test.run(o: Test, x: Wd, y: Wd) -> Maybe<&2, Bool>:
+def Test.calc(o: Test, x: Wd, y: Wd) -> Maybe<&2, Bool>:
   match o x y:
     case Test.eq{} Wd.adr{a} Wd.adr{b}:
       Some{Nat.is_eq(a, b)}
@@ -293,85 +451,102 @@ def Test.run(o: Test, x: Wd, y: Wd) -> Maybe<&2, Bool>:
       Some{Nat.is_lt(a, b)}
     case Test.lt{} _ _:
       None{}
-    case Test.is_ctor{} Wd.ptr{t, _, _} _:
-      Some{Cell.is_ctor(t)}
-    case Test.is_ctor{} Wd.ctor{_} _:
+    case Test.is_ctor{} w _:
+      Some{Maybe.is_some(&2, List<&2, Word(8n)>, Wd.label(w))}
+    case Test.ctor{k} w _:
+      Some{Label.is(Wd.label(w), k)}
+    case Test.count{k, n} +w _:
+      Test.count.if(Label.is(Wd.label(w), k), n, Wd.count(w))
+    case Test.is_pair{} Wd.ptr{Cell.pair{_}, _, _} _:
       Some{True{}}
-    case Test.ctor{k} Wd.ptr{t, _, _} _:
-      Some{Cell.is_ctor_of(t, k)}
-    case Test.ctor{k} Wd.ctor{j} _:
-      Some{Sd.Name.is_eq(j, k)}
-    case Test.count{n} Wd.ptr{t, _, _} _:
-      Some{Cell.has_count(t, n)}
-    case Test.count{n} Wd.ctor{_} _:
-      Some{Nat.is_eq(n, 0n)}
-    case Test.is_pair{} Wd.ptr{t, _, _} _:
-      Some{Cell.is_pair(t)}
-    case Test.pair{q} Wd.ptr{t, _, _} _:
-      Some{Cell.is_pair_of(t, q)}
-    case Test.fun{d} Wd.ptr{t, _, _} _:
-      Some{Cell.is_fun_of(t, d)}
+    case Test.pair{q} Wd.ptr{Cell.pair{p}, _, _} _:
+      Some{Quan.is_eq(p, q)}
+    case Test.live{} Wd.ptr{Cell.pair{p}, _, _} _:
+      Some{El.Quan.live(p)}
+    case Test.fun{d} Wd.ptr{Cell.fun{b}, _, _} _:
+      Some{Bool.is_eq(b, d)}
     case Test.fun{d} Wd.fun{b, _} _:
       Some{Bool.is_eq(b, d)}
-    case Test.exp{} Wd.ptr{t, _, _} _:
-      Some{Cell.is_exp(t)}
+    case Test.exp{} Wd.ptr{Cell.exp{}, _, _} _:
+      Some{True{}}
     case Test.exp{} Wd.exp{_} _:
       Some{True{}}
     case Test.is_lab{} Wd.lab{_} _:
       Some{True{}}
     case Test.lab{k} Wd.lab{j} _:
       Some{Sd.Name.is_eq(j, k)}
+    case Test.same{} Wd.lab{j} Wd.lab{k}:
+      Some{Sd.Name.is_eq(j, k)}
+    case Test.same{} _ _:
+      None{}
     case Test.rfl{} Wd.rfl{} _:
       Some{True{}}
     case Test.nil{} Wd.nil{} _:
       Some{True{}}
     case Test.none{} Wd.none{} _:
       Some{True{}}
-    case Test.is_nat{} Wd.nat{_} _:
-      Some{True{}}
-    case Test.zero{} Wd.nat{n} _:
-      Some{Nat.is_eq(n, 0n)}
-    case Test.top{} Wd.nat{n} _:
-      Some{Bool.not(Nat.fits(32n, 1n+n))}
-    case Test.is_word{} Wd.word{_, _} _:
-      Some{True{}}
-    case Test.empty{} Wd.word{n, _} _:
-      Some{Nat.is_eq(n, 0n)}
+    case Test.small{} Wd.nat{n} _:
+      Some{Bool.not(Nat.is_top(n))}
+    case Test.bits{} w Wd.word{n, _}:
+      Some{Maybe.is_some(&2, Bool, Wd.bit(w)) && Nat.is_lt(n, 32n)}
     case Test.full{} Wd.word{n, _} _:
       Some{Nat.is_eq(n, 32n)}
-    case Test.is_u32{} Wd.u32{_} _:
-      Some{True{}}
+    case Test.byte{} Wd.word{n, _} _:
+      Some{Nat.is_eq(n, 8n)}
     case Test.ptr{} Wd.ptr{_, _, _} _:
       Some{True{}}
     case Test.data{} w _:
       Some{Wd.is_data(w)}
     case Test.fwd{} Wd.fwd{_} _:
       Some{True{}}
-    case Test.hdr{} Wd.hdr{_, _} _:
-      Some{True{}}
     case _ _ _:
       Some{False{}}
 
-def Name.true() -> List<&2, Word(8n)>:
-  [Sd.Byte.from_u32(84), Sd.Byte.from_u32(114), Sd.Byte.from_u32(117), Sd.Byte.from_u32(101)]
-
-def Name.false() -> List<&2, Word(8n)>:
-  [Sd.Byte.from_u32(70), Sd.Byte.from_u32(97), Sd.Byte.from_u32(108), Sd.Byte.from_u32(115), Sd.Byte.from_u32(101)]
-
-def Wd.bool(b: Bool) -> Wd:
-  match b:
+def Op.fit(ok: Bool, w: Wd) -> Maybe<&2, Wd>:
+  match ok:
     case True{}:
-      Wd.ctor{Name.true()}
+      Some{w}
     case False{}:
-      Wd.ctor{Name.false()}
+      None{}
 
-def Op.cons.if(is_true: Bool, is_false: Bool, n: Nat, w: Word(n)) -> Maybe<&2, Wd>:
-  match is_true is_false:
-    case True{} _:
-      Some{Wd.word{1n+n, WCon{True{}, w}}}
-    case False{} True{}:
-      Some{Wd.word{1n+n, WCon{False{}, w}}}
-    case False{} False{}:
+def Op.build.of(k: List<&2, Word(8n)>, n: Nat) -> Maybe<&2, Wd>:
+  match n:
+    case 0n:
+      Some{Wd.ctor{k}}
+    case 1n+(+p):
+      Op.fit(Nat.is_lt(p, 15n), Wd.ptr{Cell.ctor{k, 1n+p}, False{}, 0n})
+
+# the word of the bit b and the word w
+def Op.cons.of(b: Maybe<&2, Bool>, n: Nat, w: Word(n)) -> Maybe<&2, Wd>:
+  match b:
+    case Some{c}:
+      Some{Wd.word{1n+n, WCon{c, w}}}
+    case None{}:
+      None{}
+
+def Test.run.if(ok: Bool, r: Maybe<&2, Bool>) -> Maybe<&2, Bool>:
+  match ok:
+    case True{}:
+      r
+    case False{}:
+      None{}
+
+def Test.run(+o: Test, +x: Wd, y: Wd) -> Maybe<&2, Bool>:
+  Test.run.if(Test.is_ok(o, Wd.sort(x)), Test.calc(o, x, y))
+
+# the word w, then the bit b
+def Word.snoc(n: Nat, w: Word(n), b: Bool) -> Word(1n+n):
+  match n w:
+    case 0n WNil{}:
+      WCon{b, WNil{}}
+    case 1n+p WCon{c, t}:
+      WCon{c, Word.snoc(p, t, b)}
+
+def Op.snoc.of(b: Maybe<&2, Bool>, +n: Nat, w: Word(n)) -> Maybe<&2, Wd>:
+  match b:
+    case Some{c}:
+      Some{Wd.word{1n+n, Word.snoc(n, w, c)}}
+    case None{}:
       None{}
 
 # the number of words of the cell of the kind t whose first word is x
@@ -395,22 +570,55 @@ def Op.to_u32.if(ok: Bool, w: Word(32n)) -> Maybe<&2, Wd>:
     case False{}:
       None{}
 
-def Op.fit(ok: Bool, w: Wd) -> Maybe<&2, Wd>:
-  match ok:
-    case True{}:
-      Some{w}
-    case False{}:
-      None{}
+def Nat.half(n: Nat) -> Nat:
+  match n:
+    case 2n+m:
+      1n+Nat.half(m)
+    case _:
+      0n
 
-# w, when 64 bits can hold it: an address is of 8 bytes for each word
+# the byte i of the word at the address a
+type Place is Data:
+  Place{a: Nat, i: Nat}
+
+# the byte x from the address a on
+def Place.of(x: Nat, a: Nat) -> Place:
+  match x:
+    case 8n+p:
+      Place.of(p, 1n+a)
+    case i:
+      Place{a, i}
+
+def Place.adr(p: Place) -> Wd:
+  match p:
+    case Place{a, _}:
+      Wd.adr{a}
+
+# the words that n bytes take
+def Byte.words(n: Nat) -> Nat:
+  match n:
+    case 0n:
+      0n
+    case 8n+p:
+      1n+Byte.words(p)
+    case _:
+      1n
+
+# w, when 64 bits can hold it: an address counts 8 bytes for each word
 def Wd.fit(+w: Wd) -> Maybe<&2, Wd>:
   match w:
+    case Wd.ptr{t, d, +a}:
+      Op.fit(Nat.fits(29n, a), Wd.ptr{t, d, a})
     case Wd.nat{+n}:
       Op.fit(Nat.fits(32n, n), Wd.nat{n})
+    case Wd.word{+n, w0}:
+      Op.fit(Nat.is_le(n, 32n), Wd.word{n, w0})
     case Wd.num{+n}:
       Op.fit(Nat.fits(32n, n), Wd.num{n})
-    case Wd.adr{+n}:
-      Op.fit(Nat.fits(30n, n), Wd.adr{n})
+    case Wd.adr{+a}:
+      Op.fit(Nat.fits(32n, a), Wd.adr{a})
+    case Wd.slot{+a, +n}:
+      Op.fit(Nat.fits(29n, a) && Nat.fits(32n, n), Wd.slot{a, n})
     case w0:
       Some{w0}
 
@@ -418,20 +626,20 @@ def Op.calc(o: Op, x: Wd, y: Wd) -> Maybe<&2, Wd>:
   match o x y:
     case Op.q1{} Wd.ptr{Cell.pair{_}, d, a} _:
       Some{Wd.ptr{Cell.pair{Bk.Quan.Q1{}}, d, a}}
-    case Op.pred{} Wd.nat{1n+n} _:
-      Some{Wd.nat{n}}
     case Op.succ{} Wd.nat{n} _:
       Some{Wd.nat{1n+n}}
-    case Op.head{} Wd.word{1n+_, WCon{b, _}} _:
-      Some{Wd.bool(b)}
-    case Op.tail{} Wd.word{1n+n, WCon{_, w}} _:
-      Some{Wd.word{n, w}}
-    case Op.cons{} Wd.ctor{+k} Wd.word{n, w}:
-      Op.cons.if(Sd.Name.is_eq(k, Name.true()), Sd.Name.is_eq(k, Name.false()), n, w)
-    case Op.to_word{} Wd.u32{w} _:
-      Some{Wd.word{32n, w}}
+    case Op.cons{} w Wd.word{n, x0}:
+      Op.cons.of(Wd.bit(w), n, x0)
+    case Op.snoc{} Wd.word{n, x0} w:
+      Op.snoc.of(Wd.bit(w), n, x0)
     case Op.to_u32{} Wd.word{+n, w} _:
       Op.to_u32.if(Nat.is_eq(n, 32n), Sd.Word.resize(n, 32n, w))
+    case Op.label{} Wd.ptr{Cell.ctor{k, _}, _, _} _:
+      Some{Wd.lab{k}}
+    case Op.label{} Wd.ctor{k} _:
+      Some{Wd.lab{k}}
+    case Op.build{} Wd.lab{k} Wd.num{n}:
+      Op.build.of(k, n)
     case Op.move{} Wd.ptr{t, d, _} Wd.adr{a}:
       Some{Wd.ptr{t, d, a}}
     case Op.adr{} Wd.ptr{_, _, a} _:
@@ -442,40 +650,32 @@ def Op.calc(o: Op, x: Wd, y: Wd) -> Maybe<&2, Wd>:
       Some{Wd.fwd{a}}
     case Op.size{} Wd.ptr{t, _, _} w:
       Op.size.of(t, w)
-    case Op.add{} Wd.adr{a} Wd.num{n}:
+    case Op.plus{} Wd.adr{a} Wd.num{n}:
       Some{Wd.adr{Nat.add(n, a)}}
+    case Op.minus{} Wd.adr{+a} Wd.num{+n}:
+      Op.fit(Nat.is_le(n, a), Wd.adr{Nat.sub(a, n)})
+    case Op.at{} Wd.adr{a} Wd.num{n}:
+      Some{Place.adr(Place.of(n, a))}
+    case Op.span{} Wd.adr{+a} Wd.adr{+b}:
+      Op.fit(Nat.is_le(a, b), Wd.num{Nat.sub(b, a)})
     case Op.add{} Wd.num{a} Wd.num{n}:
       Some{Wd.num{Nat.add(n, a)}}
-    case Op.sub{} Wd.adr{a} Wd.num{n}:
-      Some{Wd.adr{Nat.sub(a, n)}}
-    case Op.sub{} Wd.num{a} Wd.num{n}:
-      Some{Wd.num{Nat.sub(a, n)}}
-    case Op.span{} Wd.adr{a} Wd.adr{b}:
-      Some{Wd.num{Nat.sub(b, a)}}
+    case Op.sub{} Wd.num{+a} Wd.num{+n}:
+      Op.fit(Nat.is_le(n, a), Wd.num{Nat.sub(a, n)})
+    case Op.half{} Wd.num{a} _:
+      Some{Wd.num{Nat.half(a)}}
+    case Op.words{} Wd.num{a} _:
+      Some{Wd.num{Byte.words(a)}}
+    case Op.slot{} Wd.adr{a} Wd.num{n}:
+      Some{Wd.slot{a, n}}
     case _ _ _:
       None{}
 
 def Op.run(o: Op, x: Wd, y: Wd) -> Maybe<&2, Wd>:
   Maybe.bind(&2, Wd, Wd, Op.calc(o, x, y), w => Wd.fit(w))
 
-# Runs
-# ----
-
-# the state of a run: the words of the memory, the registers (the register 0
-# is the address of the next cell), the memory's pages and the most that it may
-# have, the engine's next answers to grows, the input, and the output so far
-type State is Data:
-  State{m: List<&2, Wd>, gs: List<&2, Wd>, pages: Nat, max: Nat, ok: List<&2, Bool>, inp: List<&2, Word(8n)>, out: List<&2, Word(8n)>}
-
-type Res is Data:
-  # the function's word
-  Res.ret{w: Wd, s: State}
-  # the run ends with no result
-  Res.trap{}
-  # no code of the compiler does this
-  Res.wrong{}
-  # it takes more steps
-  Res.more{}
+# Memory
+# ------
 
 def Wds.get(ws: List<&2, Wd>, i: Nat) -> Maybe<&2, Wd>:
   match ws i:
@@ -498,15 +698,15 @@ def Wds.set(ws: List<&2, Wd>, i: Nat, w: Wd) -> List<&2, Wd>:
     case Nil{} 0n:
       [w]
     case Nil{} 1n+p:
-      Con{Wd.num{0n}, Wds.set(Nil{}, p, w)}
+      Con{Wd.raw{Nil{}}, Wds.set(Nil{}, p, w)}
     case Con{_, rest} 0n:
       Con{w, rest}
     case Con{x, rest} 1n+p:
       Con{x, Wds.set(rest, p, w)}
 
-# the word at an address; 0 where nothing was written
+# the word at an address: any word where nothing was written
 def Mem.get(m: List<&2, Wd>, i: Nat) -> Wd:
-  Maybe.default(&2, Wd, Wds.get(m, i), Wd.num{0n})
+  Maybe.default(&2, Wd, Wds.get(m, i), Wd.raw{Nil{}})
 
 # m with the words ws from the address a on
 def Mem.put(ws: List<&2, Wd>, m: List<&2, Wd>, +a: Nat) -> List<&2, Wd>:
@@ -542,6 +742,39 @@ def Mem.load(m: List<&2, Wd>, pages: Nat, w: Wd, i: Nat) -> Maybe<&2, Wd>:
     case _:
       None{}
 
+# the byte i of the word w of a memory
+def Raw.get(w: Maybe<&2, Wd>, i: Nat) -> Maybe<&2, Wd>:
+  match w:
+    case Some{Wd.raw{bs}}:
+      Maybe.map(&2, Word(8n), Wd, b => Wd.word{8n, b}, List.get(&2, Word(8n), bs, i))
+    case _:
+      None{}
+
+def Mem.byte(m: List<&2, Wd>, pages: Nat, p: Place) -> Maybe<&2, Wd>:
+  match p:
+    case Place{a, i}:
+      Raw.get(Mem.load(m, pages, Wd.adr{a}, 0n), i)
+
+def Raw.put.if(ok: Bool, bs: List<&2, Word(8n)>, b: Word(8n)) -> Maybe<&2, Wd>:
+  match ok:
+    case True{}:
+      Some{Wd.raw{List.append(&2, Word(8n), bs, [b])}}
+    case False{}:
+      None{}
+
+# the word w with the byte b in the place i, after the i bytes before it
+def Raw.put(i: Nat, w: Wd, b: Word(8n)) -> Maybe<&2, Wd>:
+  match i w:
+    case 0n _:
+      Some{Wd.raw{[b]}}
+    case 1n+j Wd.raw{+bs}:
+      Raw.put.if(Nat.is_eq(List.length(&2, Word(8n), bs), 1n+j), bs, b)
+    case _ _:
+      None{}
+
+# Expressions
+# -----------
+
 def Exp.op.run(o: Op, x: Maybe<&2, Wd>, y: Maybe<&2, Wd>) -> Maybe<&2, Wd>:
   match x y:
     case Some{a} Some{b}:
@@ -572,15 +805,32 @@ def Exp.load.run(m: List<&2, Wd>, pages: Nat, w: Maybe<&2, Wd>, i: Nat) -> Maybe
     case None{}:
       None{}
 
-def Exp.in.run(inp: List<&2, Word(8n)>, i: Maybe<&2, Wd>) -> Maybe<&2, Wd>:
-  match i:
-    case Some{Wd.num{n}}:
-      Maybe.map(&2, Word(8n), Wd, b => Wd.word{8n, b}, List.get(&2, Word(8n), inp, n))
-    case _:
+def Exp.field.if(ok: Bool, m: List<&2, Wd>, pages: Nat, w: Wd, i: Nat) -> Maybe<&2, Wd>:
+  match ok w:
+    case True{} Wd.ptr{t, d, a}:
+      Mem.load(m, pages, Wd.ptr{t, d, a}, i)
+    case True{} w0:
+      Wd.part(w0, i)
+    case False{} _:
       None{}
 
-# the word of e, with the locals ls
-def Exp.run(e: Exp, +ls: List<&2, Wd>, +m: List<&2, Wd>, +gs: List<&2, Wd>, +pages: Nat, +inp: List<&2, Word(8n)>) -> Maybe<&2, Wd>:
+def Exp.field.run(m: List<&2, Wd>, pages: Nat, k: List<&2, Word(8n)>, w: Maybe<&2, Wd>, +i: Nat) -> Maybe<&2, Wd>:
+  match w:
+    case Some{+x}:
+      Exp.field.if(Label.is(Wd.label(x), k) && Nat.is_lt(i, Wd.count(x)), m, pages, x, i)
+    case None{}:
+      None{}
+
+def Exp.byte.run(m: List<&2, Wd>, pages: Nat, a: Maybe<&2, Wd>, x: Maybe<&2, Wd>) -> Maybe<&2, Wd>:
+  match a x:
+    case Some{Wd.adr{b}} Some{Wd.num{n}}:
+      Mem.byte(m, pages, Place.of(n, b))
+    case _ _:
+      None{}
+
+# the word of e, with the locals ls, the memory m of so many pages and the
+# registers gs
+def Exp.run(e: Exp, +ls: List<&2, Wd>, +m: List<&2, Wd>, +gs: List<&2, Wd>, +pages: Nat) -> Maybe<&2, Wd>:
   match e:
     case Exp.loc{i}:
       Wds.get(ls, i)
@@ -589,14 +839,16 @@ def Exp.run(e: Exp, +ls: List<&2, Wd>, +m: List<&2, Wd>, +gs: List<&2, Wd>, +pag
     case Exp.reg{i}:
       Wds.get(gs, i)
     case Exp.load{x, i}:
-      Exp.load.run(m, pages, Exp.run(x, ls, m, gs, pages, inp), i)
+      Exp.load.run(m, pages, Exp.run(x, ls, m, gs, pages), i)
+    case Exp.field{k, x, i}:
+      Exp.field.run(m, pages, k, Exp.run(x, ls, m, gs, pages), i)
+    case Exp.byte{x, y}:
+      Exp.byte.run(m, pages, Exp.run(x, ls, m, gs, pages), Exp.run(y, ls, m, gs, pages))
     case Exp.op{o, x, y}:
-      Exp.op.run(o, Exp.run(x, ls, m, gs, pages, inp), Exp.run(y, ls, m, gs, pages, inp))
+      Exp.op.run(o, Exp.run(x, ls, m, gs, pages), Exp.run(y, ls, m, gs, pages))
     case Exp.if{o, x, y, a, b}:
-      Exp.if.run(Exp.test.run(o, Exp.run(x, ls, m, gs, pages, inp), Exp.run(y, ls, m, gs, pages, inp)),
-        Exp.run(a, ls, m, gs, pages, inp), Exp.run(b, ls, m, gs, pages, inp))
-    case Exp.in{x}:
-      Exp.in.run(inp, Exp.run(x, ls, m, gs, pages, inp))
+      Exp.if.run(Exp.test.run(o, Exp.run(x, ls, m, gs, pages), Exp.run(y, ls, m, gs, pages)),
+        Exp.run(a, ls, m, gs, pages), Exp.run(b, ls, m, gs, pages))
 
 def Wds.cons(w: Maybe<&2, Wd>, ws: Maybe<&2, List<&2, Wd>>) -> Maybe<&2, List<&2, Wd>>:
   match w ws:
@@ -606,22 +858,31 @@ def Wds.cons(w: Maybe<&2, Wd>, ws: Maybe<&2, List<&2, Wd>>) -> Maybe<&2, List<&2
       None{}
 
 # the words of the expressions es
-def Exp.runs(es: List<&2, Exp>, +ls: List<&2, Wd>, +m: List<&2, Wd>, +gs: List<&2, Wd>, +pages: Nat, +inp: List<&2, Word(8n)>) -> Maybe<&2, List<&2, Wd>>:
+def Exp.runs(es: List<&2, Exp>, +ls: List<&2, Wd>, +m: List<&2, Wd>, +gs: List<&2, Wd>, +pages: Nat) -> Maybe<&2, List<&2, Wd>>:
   match es:
     case Nil{}:
       Some{Nil{}}
     case Con{e, rest}:
-      Wds.cons(Exp.run(e, ls, m, gs, pages, inp), Exp.runs(rest, ls, m, gs, pages, inp))
+      Wds.cons(Exp.run(e, ls, m, gs, pages), Exp.runs(rest, ls, m, gs, pages))
+
+# States
+# ------
+
+# the state of a run: the words of the memory, the registers (the register 0
+# is the address of the next cell), the memory's pages and the most that it may
+# have, and the engine's next answers to grows
+type State is Data:
+  State{m: List<&2, Wd>, gs: List<&2, Wd>, pages: Nat, max: Nat, oks: List<&2, Bool>}
 
 def State.exp(s: State, e: Exp, ls: List<&2, Wd>) -> Maybe<&2, Wd>:
   match s:
-    case State{m, gs, pages, _, _, inp, _}:
-      Exp.run(e, ls, m, gs, pages, inp)
+    case State{m, gs, pages, _, _}:
+      Exp.run(e, ls, m, gs, pages)
 
 def State.exps(s: State, es: List<&2, Exp>, ls: List<&2, Wd>) -> Maybe<&2, List<&2, Wd>>:
   match s:
-    case State{m, gs, pages, _, _, inp, _}:
-      Exp.runs(es, ls, m, gs, pages, inp)
+    case State{m, gs, pages, _, _}:
+      Exp.runs(es, ls, m, gs, pages)
 
 def State.test(+s: State, o: Test, x: Exp, y: Exp, +ls: List<&2, Wd>) -> Maybe<&2, Bool>:
   Exp.test.run(o, State.exp(s, x, ls), State.exp(s, y, ls))
@@ -631,66 +892,91 @@ type Made is Data:
   Made{w: Wd, s: State}
   Made.wrong{}
 
-def State.cell.if(ok: Bool, +t: Cell, +ws: List<&2, Wd>, +h: Nat, m: List<&2, Wd>, gs: List<&2, Wd>, pages: Nat, max: Nat, oks: List<&2, Bool>, inp: List<&2, Word(8n)>, out: List<&2, Word(8n)>) -> Made:
+def State.cell.if(ok: Bool, +t: Cell, +ws: List<&2, Wd>, +h: Nat, m: List<&2, Wd>, gs: List<&2, Wd>, pages: Nat, max: Nat, oks: List<&2, Bool>) -> Made:
   match ok:
     case True{}:
-      Made{Wd.ptr{t, Cell.is_data(t, ws), h},
-        State{Mem.put(ws, m, h), Con{Wd.adr{Nat.add(List.length(&2, Wd, ws), h)}, gs}, pages, max, oks, inp, out}}
+      Made{Wd.ptr{t, Cell.is_data(t, ws), h}, State{Mem.put(ws, m, h), Con{Wd.adr{Nat.add(List.length(&2, Wd, ws), h)}, gs}, pages, max, oks}}
     case False{}:
       Made.wrong{}
 
 # a new cell of the words ws
 def State.cell(s: State, t: Cell, +ws: List<&2, Wd>) -> Made:
   match s:
-    case State{m, Con{Wd.adr{+h}, gs}, +pages, max, oks, inp, out}:
-      State.cell.if(Nat.is_le(Nat.add(List.length(&2, Wd, ws), h), Nat.mul(pages, Page.words())), t, ws, h, m, gs, pages, max, oks, inp, out)
+    case State{m, Con{Wd.adr{+h}, gs}, +pages, max, oks}:
+      State.cell.if(Nat.is_le(Nat.add(List.length(&2, Wd, ws), h), Nat.mul(pages, Page.words())), t, ws, h, m, gs, pages, max, oks)
     case _:
       Made.wrong{}
 
-def State.store.if(ok: Bool, a: Nat, w: Wd, m: List<&2, Wd>, gs: List<&2, Wd>, pages: Nat, max: Nat, oks: List<&2, Bool>, inp: List<&2, Word(8n)>, out: List<&2, Word(8n)>) -> Maybe<&2, State>:
+def State.store.if(ok: Bool, a: Nat, w: Wd, m: List<&2, Wd>, gs: List<&2, Wd>, pages: Nat, max: Nat, oks: List<&2, Bool>) -> Maybe<&2, State>:
   match ok:
     case True{}:
-      Some{State{Wds.set(m, a, w), gs, pages, max, oks, inp, out}}
+      Some{State{Wds.set(m, a, w), gs, pages, max, oks}}
     case False{}:
       None{}
 
 # s with the word w at the address a
 def State.store(s: State, +a: Nat, w: Wd) -> Maybe<&2, State>:
   match s:
-    case State{m, gs, +pages, max, oks, inp, out}:
-      State.store.if(Mem.has(a, pages), a, w, m, gs, pages, max, oks, inp, out)
+    case State{m, gs, +pages, max, oks}:
+      State.store.if(Mem.has(a, pages), a, w, m, gs, pages, max, oks)
+
+def State.get(s: State, a: Nat) -> Wd:
+  match s:
+    case State{m, _, _, _, _}:
+      Mem.get(m, a)
+
+def State.put.of(w: Maybe<&2, Wd>, s: State, a: Nat) -> Maybe<&2, State>:
+  match w:
+    case Some{x}:
+      State.store(s, a, x)
+    case None{}:
+      None{}
+
+# s with the byte b in the place i of the word at the address a
+def State.put(+s: State, p: Place, b: Word(8n)) -> Maybe<&2, State>:
+  match p:
+    case Place{+a, i}:
+      State.put.of(Raw.put(i, State.get(s, a), b), s, a)
 
 def State.set(s: State, i: Nat, w: Wd) -> State:
   match s:
-    case State{m, gs, pages, max, oks, inp, out}:
-      State{m, Wds.set(gs, i, w), pages, max, oks, inp, out}
+    case State{m, gs, pages, max, oks}:
+      State{m, Wds.set(gs, i, w), pages, max, oks}
 
-def State.out(s: State, b: Word(8n)) -> State:
-  match s:
-    case State{m, gs, pages, max, oks, inp, out}:
-      State{m, gs, pages, max, oks, inp, List.append(&2, Word(8n), out, [b])}
-
-def State.grow.ok(ok: Bool, n: Nat, m: List<&2, Wd>, gs: List<&2, Wd>, +pages: Nat, max: Nat, oks: List<&2, Bool>, inp: List<&2, Word(8n)>, out: List<&2, Word(8n)>) -> Made:
+def State.grow.ok(ok: Bool, n: Nat, m: List<&2, Wd>, gs: List<&2, Wd>, +pages: Nat, max: Nat, oks: List<&2, Bool>) -> Made:
   match ok:
     case True{}:
-      Made{Wd.num{pages}, State{m, gs, Nat.add(n, pages), max, oks, inp, out}}
+      Made{Wd.num{pages}, State{m, gs, Nat.add(n, pages), max, oks}}
     case False{}:
-      Made{Wd.none{}, State{m, gs, pages, max, oks, inp, out}}
+      Made{Wd.none{}, State{m, gs, pages, max, oks}}
 
-def State.grow.if(in: Bool, n: Nat, m: List<&2, Wd>, gs: List<&2, Wd>, pages: Nat, max: Nat, oks: List<&2, Bool>, inp: List<&2, Word(8n)>, out: List<&2, Word(8n)>) -> Made:
+def State.grow.if(in: Bool, n: Nat, m: List<&2, Wd>, gs: List<&2, Wd>, pages: Nat, max: Nat, oks: List<&2, Bool>) -> Made:
   match in oks:
     case True{} Con{ok, rest}:
-      State.grow.ok(ok, n, m, gs, pages, max, rest, inp, out)
+      State.grow.ok(ok, n, m, gs, pages, max, rest)
     case True{} Nil{}:
-      State.grow.ok(True{}, n, m, gs, pages, max, Nil{}, inp, out)
+      State.grow.ok(True{}, n, m, gs, pages, max, Nil{})
     case False{} oks0:
-      Made{Wd.none{}, State{m, gs, pages, max, oks0, inp, out}}
+      Made{Wd.none{}, State{m, gs, pages, max, oks0}}
 
 # the memory of n pages more: the engine grants it within the limit
 def State.grow(s: State, +n: Nat) -> Made:
   match s:
-    case State{m, gs, +pages, +max, oks, inp, out}:
-      State.grow.if(Nat.is_le(Nat.add(n, pages), max), n, m, gs, pages, max, oks, inp, out)
+    case State{m, gs, +pages, +max, oks}:
+      State.grow.if(Nat.is_le(Nat.add(n, pages), max), n, m, gs, pages, max, oks)
+
+# Runs
+# ----
+
+type Res is Data:
+  # the function's word
+  Res.ret{w: Wd, s: State}
+  # the run ends with no result
+  Res.trap{}
+  # no code of the compiler does this
+  Res.wrong{}
+  # it takes more steps
+  Res.more{}
 
 def Res.word(w: Maybe<&2, Wd>, f: Wd -> Res) -> Res:
   match w:
@@ -814,6 +1100,20 @@ def Res.byte(w: Maybe<&2, Wd>, f: Word(8n) -> Res) -> Res:
     case _:
       Res.wrong{}
 
+def Wd.place(a: Maybe<&2, Wd>, x: Maybe<&2, Wd>) -> Maybe<&2, Place>:
+  match a x:
+    case Some{Wd.adr{b}} Some{Wd.num{n}}:
+      Some{Place.of(n, b)}
+    case _ _:
+      None{}
+
+def Res.place(p: Maybe<&2, Place>, f: Place -> Res) -> Res:
+  match p:
+    case Some{x}:
+      f(x)
+    case None{}:
+      Res.wrong{}
+
 def Res.num(w: Maybe<&2, Wd>, f: Nat -> Res) -> Res:
   match w:
     case Some{Wd.num{n}}:
@@ -861,8 +1161,9 @@ def Ins.run(n: Nat, c: Ins, +ls: List<&2, Wd>, +s: State, +fs: List<&2, Fun>) ->
         Res.state(State.store(s, b, w), s2 => Ins.run(n0, d, ls, s2, fs))))
     case +n0 Ins.set{i, e, d}:
       Res.word(State.exp(s, e, ls), w => Ins.run(n0, d, ls, State.set(s, i, w), fs))
-    case +n0 Ins.out{e, d}:
-      Res.byte(State.exp(s, e, ls), b => Ins.run(n0, d, ls, State.out(s, b), fs))
+    case +n0 Ins.put{a, x, e, d}:
+      Res.place(Wd.place(State.exp(s, a, ls), State.exp(s, x, ls)), p => Res.byte(State.exp(s, e, ls), b =>
+        Res.state(State.put(s, p, b), s2 => Ins.run(n0, d, ls, s2, fs))))
     case +n0 Ins.grow{e, d}:
       Res.num(State.exp(s, e, ls), k => Res.made(State.grow(s, k), w => s2 => Ins.run(n0, d, Wds.snoc(ls, w), s2, fs)))
     case 0n Ins.call{_, _, _}:
