@@ -3,6 +3,7 @@ import ../../Shared/shared.bend as Sd
 import ../../Book/impl.bend as Bk
 import ../../Eval/impl.bend as El
 import ../../Program/impl.bend as Pg
+import ../Names/impl.bend as Nm
 
 # Native
 # ======
@@ -413,12 +414,28 @@ def Special.if(hit: Bool, s: Special, rest: Unit -> Special) -> Special:
     case False{}:
       rest(Unit{})
 
+# whether the first byte of k is one from S to Z, as it is in the five names
+def Special.may(k: List<&2, Word(8n)>) -> Bool:
+  match k:
+    case Nil{}:
+      False{}
+    case Con{b, _}:
+      U32.is_lt(U32.sub(Sd.Byte.to_u32(b), 83), 8)
+
+def Special.pick(may: Bool, +k: List<&2, Word(8n)>) -> Special:
+  match may:
+    case False{}:
+      Special.none{}
+    case True{}:
+      Special.if(Nm.Name.same(k, Name.zero()), Special.zero{}, u =>
+      Special.if(Nm.Name.same(k, Name.succ()), Special.succ{}, u =>
+        Special.if(Nm.Name.same(k, Pg.Program.name.wnil()), Special.wnil{}, u =>
+          Special.if(Nm.Name.same(k, Pg.Program.name.wcon()), Special.wcon{}, u =>
+            Special.if(Nm.Name.same(k, Name.u32()), Special.u32{}, u => Special.none{})))))
+
+# the compiler asks this for each label again and again, and nearly all are none of these
 def Special.of(+k: List<&2, Word(8n)>) -> Special:
-  Special.if(Sd.Name.is_eq(k, Name.zero()), Special.zero{}, u =>
-    Special.if(Sd.Name.is_eq(k, Name.succ()), Special.succ{}, u =>
-      Special.if(Sd.Name.is_eq(k, Pg.Program.name.wnil()), Special.wnil{}, u =>
-        Special.if(Sd.Name.is_eq(k, Pg.Program.name.wcon()), Special.wcon{}, u =>
-          Special.if(Sd.Name.is_eq(k, Name.u32()), Special.u32{}, u => Special.none{})))))
+  Special.pick(Special.may(k), k)
 
 # Statuses
 # --------

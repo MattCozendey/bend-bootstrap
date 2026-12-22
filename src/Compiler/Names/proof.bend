@@ -134,24 +134,53 @@ def name.sym.go(b: Bool, +j: List<&2, Word(8n)>, +k: List<&2, Word(8n)>, e: {Sd.
 def name.sym(+j: List<&2, Word(8n)>, +k: List<&2, Word(8n)>, h: {Sd.Name.is_eq(j, k) == False{} : Bool}) -> {Sd.Name.is_eq(k, j) == False{} : Bool}:
   name.sym.go(Sd.Name.is_eq(k, j), j, k, {==}, h)
 
+# The twin
+# --------
+
+def rest.and(b: Bool, -c: Bool) -> {Nm.Name.rest(b, u => c) == Bool.and(b, c) : Bool}:
+  match b:
+    case True{}:
+      {==}
+    case False{}:
+      {==}
+
+# FACT: the comparison that stops early says what the other one says
+def same.is(j: List<&2, Word(8n)>, k: List<&2, Word(8n)>) -> {Nm.Name.same(j, k) == Sd.Name.is_eq(j, k) : Bool}:
+  match j k:
+    case Nil{} Nil{}:
+      {==}
+    case Nil{} Con{_, _}:
+      {==}
+    case Con{_, _} Nil{}:
+      {==}
+    case Con{+a, +r} Con{+b, +s}:
+      %Equal.sym(Bool, Nm.Name.same(r, s), Sd.Name.is_eq(r, s), same.is(r, s)) : {Nm.Name.rest(Sd.Byte.is_eq(a, b), u => _) == Bool.and(Sd.Byte.is_eq(a, b), Sd.Name.is_eq(r, s)) : Bool}
+      rest.and(Sd.Byte.is_eq(a, b), Sd.Name.is_eq(r, s))
+
+def same.eq(+j: List<&2, Word(8n)>, +k: List<&2, Word(8n)>, +h: {Nm.Name.same(j, k) == True{} : Bool}) -> {j == k : List<&2, Word(8n)>}:
+  name.eq(j, k, (%same.is(j, k) : {_ == True{} : Bool}; h))
+
 # Nodes
 # -----
 
 # a node with the name of the def has it
 def has.same(+h: U32, +k: List<&2, Word(8n)>) -> {Nm.Node.has(h, k, h, k) == True{} : Bool}:
   %Equal.sym(Bool, U32.is_eq(h, h), True{}, u32.refl(h)) : {Nm.Same.if(_, k, k) == True{} : Bool}
+  %Equal.sym(Bool, Nm.Name.same(k, k), Sd.Name.is_eq(k, k), same.is(k, k)) : {_ == True{} : Bool}
   name.refl(k)
 
-def same.f(b: Bool, -j: List<&2, Word(8n)>, -k: List<&2, Word(8n)>, h: {Sd.Name.is_eq(j, k) == False{} : Bool}) -> {Nm.Same.if(b, j, k) == False{} : Bool}:
+def same.f(b: Bool, +j: List<&2, Word(8n)>, +k: List<&2, Word(8n)>, h: {Sd.Name.is_eq(j, k) == False{} : Bool}) -> {Nm.Same.if(b, j, k) == False{} : Bool}:
   match b:
     case True{}:
+      %Equal.sym(Bool, Nm.Name.same(j, k), Sd.Name.is_eq(j, k), same.is(j, k)) : {_ == False{} : Bool}
       h
     case False{}:
       {==}
 
-def same.t(b: Bool, -j: List<&2, Word(8n)>, -k: List<&2, Word(8n)>, h: {Nm.Same.if(b, j, k) == True{} : Bool}) -> {Sd.Name.is_eq(j, k) == True{} : Bool}:
+def same.t(b: Bool, +j: List<&2, Word(8n)>, +k: List<&2, Word(8n)>, h: {Nm.Same.if(b, j, k) == True{} : Bool}) -> {Sd.Name.is_eq(j, k) == True{} : Bool}:
   match b:
     case True{}:
+      %same.is(j, k) : {_ == True{} : Bool}
       h
     case False{}:
       ft({Sd.Name.is_eq(j, k) == True{} : Bool}, h)

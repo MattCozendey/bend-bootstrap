@@ -7,6 +7,7 @@ import ../../../Program/impl.bend as Pg
 import ../../Code/impl.bend as Cd
 import ../../Code/spec.bend as Ks
 import ../../Native/impl.bend as Nt
+import ../../Native/proofs/special.bend as Sn
 import ../../Flow/impl.bend as Fl
 import ./den.bend as D
 import ./rel.bend as R
@@ -41,6 +42,7 @@ def if.named(hit: Bool, s: Nt.Special, -rest: Unit -> Nt.Special, -k: List<&2, W
       g
 
 def special.named(+k: List<&2, Word(8n)>) -> Named(Nt.Special.of(k), k):
+  %Equal.sym(Nt.Special, Nt.Special.of(k), Sn.Plain(k), Sn.of.is(k)) : Named(_, k)
   if.named(Sd.Name.is_eq(k, Nt.Name.zero()), Nt.Special.zero{}, u =>
     Nt.Special.if(Sd.Name.is_eq(k, Nt.Name.succ()), Nt.Special.succ{}, u =>
       Nt.Special.if(Sd.Name.is_eq(k, Pg.Program.name.wnil()), Nt.Special.wnil{}, u =>

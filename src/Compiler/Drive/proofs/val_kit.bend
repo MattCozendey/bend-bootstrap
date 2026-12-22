@@ -8,6 +8,8 @@
 import Base
 import ../../../Shared/shared.bend as Sd
 import ../../../Book/impl.bend as Bk
+import ../../Names/impl.bend as Nm
+import ../../Names/proof.bend as Np
 import ../../Code/impl.bend as Cd
 import ../../Code/spec.bend as Ks
 import ../../Naive/spec.bend as Sp
@@ -161,6 +163,9 @@ def name.eq(a: List<&2, Word(8n)>, b: List<&2, Word(8n)>, +h: R.True(Sd.Name.is_
       %e1 : {Con{x, xs} == Con{_, ys} : List<&2, Word(8n)>}
       %e2 : {Con{x, xs} == Con{x, _} : List<&2, Word(8n)>}
       {==}
+
+def same.eq(+a: List<&2, Word(8n)>, +b: List<&2, Word(8n)>, +h: R.True(Nm.Name.same(a, b))) -> {a == b : List<&2, Word(8n)>}:
+  Np.same.eq(a, b, h)
 
 # Parts of values
 # ---------------

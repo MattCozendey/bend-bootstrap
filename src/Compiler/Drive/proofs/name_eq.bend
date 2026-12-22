@@ -174,7 +174,7 @@ def fn.eq(f: Nt.Fn, g: Nt.Fn, +h: R.True(Nt.Fn.is_eq(f, g))) -> {f == g : Nt.Fn}
 def lab.eq(+k: List<&2, Word(8n)>, b: Fl.Val, +h: R.True(Dr.Val.is_eq(Fl.Val.lab{k}, b))) -> {Fl.Val.lab{k} == b : Fl.Val}:
   match b:
     case Fl.Val.lab{+l}:
-      %K.name.eq(k, l, h) : {Fl.Val.lab{k} == Fl.Val.lab{_} : Fl.Val}
+      %K.same.eq(k, l, h) : {Fl.Val.lab{k} == Fl.Val.lab{_} : Fl.Val}
       {==}
     case Fl.Val.rfl{}:
       K.ff({Fl.Val.lab{k} == Fl.Val.rfl{} : Fl.Val}, h)
@@ -386,7 +386,7 @@ def word.eq(+m: Nat, +v: Word(m), b: Fl.Val, +h: R.True(Dr.Val.is_eq(Fl.Val.word
 def ctor.nil(+k: List<&2, Word(8n)>, +l: List<&2, Word(8n)>, us: Fl.Val, +h: R.True(Dr.Val.is_eq(Fl.Val.ctor{k, Fl.Val.nil{}}, Fl.Val.ctor{l, us}))) -> {Fl.Val.ctor{k, Fl.Val.nil{}} == Fl.Val.ctor{l, us} : Fl.Val}:
   match us:
     case Fl.Val.nil{}:
-      %K.name.eq(k, l, h) : {Fl.Val.ctor{k, Fl.Val.nil{}} == Fl.Val.ctor{_, Fl.Val.nil{}} : Fl.Val}
+      %K.same.eq(k, l, h) : {Fl.Val.ctor{k, Fl.Val.nil{}} == Fl.Val.ctor{_, Fl.Val.nil{}} : Fl.Val}
       {==}
     case Fl.Val.lab{+r0}:
       K.ff({Fl.Val.ctor{k, Fl.Val.nil{}} == Fl.Val.ctor{l, Fl.Val.lab{r0}} : Fl.Val}, h)

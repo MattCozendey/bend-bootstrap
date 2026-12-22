@@ -9,6 +9,7 @@ import ../../../Shared/shared.bend as Sd
 import ../../../Program/impl.bend as Pg
 import ../../Names/proof.bend as Np
 import ../../Native/impl.bend as Nt
+import ../../Native/proofs/special.bend as Sn
 import ../../shared/wasm/kit.bend as K
 import ./table.bend as Tb
 
@@ -50,6 +51,7 @@ def says.if(a: Bool, b: Bool, c: Bool, d: Bool, f: Bool, +k: Tb.Key(), +ea: {Sd.
       (ea, (eb, (ec, (ed, ef))))
 
 def says(+k: Tb.Key()) -> Says(Nt.Special.of(k), k):
+  %Equal.sym(Nt.Special, Nt.Special.of(k), Sn.Plain(k), Sn.of.is(k)) : Says(_, k)
   says.if(Sd.Name.is_eq(k, Nt.Name.zero()), Sd.Name.is_eq(k, Nt.Name.succ()), Sd.Name.is_eq(k, Pg.Program.name.wnil()), Sd.Name.is_eq(k, Pg.Program.name.wcon()), Sd.Name.is_eq(k, Nt.Name.u32()), k, {==}, {==}, {==}, {==}, {==})
 
 # the label is not the name of a number

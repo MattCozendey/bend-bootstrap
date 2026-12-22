@@ -31,13 +31,33 @@ def Hash.end(+h: U32) -> U32:
 def Name.hash(k: List<&2, Word(8n)>) -> U32:
   Hash.end(Name.hash.go(k, 2166136261))
 
+# Equal names
+# -----------
+
+def Name.rest(same: Bool, rest: Unit -> Bool) -> Bool:
+  match same:
+    case True{}:
+      rest(Unit{})
+    case False{}:
+      False{}
+
+# Sd.Name.is_eq, but it stops at the first byte that differs, and needs no frame for a byte
+def Name.same(j: List<&2, Word(8n)>, k: List<&2, Word(8n)>) -> Bool:
+  match j k:
+    case Nil{} Nil{}:
+      True{}
+    case Con{a, r} Con{b, s}:
+      Name.rest(Sd.Byte.is_eq(a, b), u => Name.same(r, s))
+    case _ _:
+      False{}
+
 # Ways
 # ----
 
 def Same.if(same: Bool, j: List<&2, Word(8n)>, k: List<&2, Word(8n)>) -> Bool:
   match same:
     case True{}:
-      Sd.Name.is_eq(j, k)
+      Name.same(j, k)
     case False{}:
       False{}
 

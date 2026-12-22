@@ -10,6 +10,7 @@ import ../../../Program/impl.bend as Pg
 import ../../shared/wasm/kit.bend as K
 import ../../Prims/proofs/kit.bend as Nm
 import ../../Native/impl.bend as Nt
+import ../../Native/proofs/special.bend as Sn
 import ../../Flow/impl.bend as Fl
 import ../impl.bend as Sl
 import ../../Runtime/impl.bend as Rt
@@ -58,7 +59,8 @@ def name.pick(a: Bool, b: Bool, c: Bool, d: Bool, e: Bool, +k: List<&2, Word(8n)
       K.ff({k == Nil{} : List<&2, Word(8n)>}, no)
 
 def box.name(+k: List<&2, Word(8n)>, boxed: Ss.T(Ss.Box.is(Nt.Special.of(k)))) -> {k == Box.name(Nt.Special.of(k)) : List<&2, Word(8n)>}:
-  name.pick(Sd.Name.is_eq(k, Nt.Name.zero()), Sd.Name.is_eq(k, Nt.Name.succ()), Sd.Name.is_eq(k, Pg.Program.name.wnil()), Sd.Name.is_eq(k, Pg.Program.name.wcon()), Sd.Name.is_eq(k, Nt.Name.u32()), k, {==}, {==}, {==}, boxed)
+  %Equal.sym(Nt.Special, Nt.Special.of(k), Sn.Plain(k), Sn.of.is(k)) : {k == Box.name(_) : List<&2, Word(8n)>}
+  name.pick(Sd.Name.is_eq(k, Nt.Name.zero()), Sd.Name.is_eq(k, Nt.Name.succ()), Sd.Name.is_eq(k, Pg.Program.name.wnil()), Sd.Name.is_eq(k, Pg.Program.name.wcon()), Sd.Name.is_eq(k, Nt.Name.u32()), k, {==}, {==}, {==}, (%Sn.of.is(k) : Ss.T(Ss.Box.is(_)); boxed))
 
 # The function
 # ------------

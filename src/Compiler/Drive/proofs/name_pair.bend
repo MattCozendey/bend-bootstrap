@@ -9,6 +9,7 @@ import Base
 import ../../../Shared/shared.bend as Sd
 import ../../../Book/impl.bend as Bk
 import ../../../Program/impl.bend as Pg
+import ../../Names/impl.bend as Nm
 import ../../Code/impl.bend as Cd
 import ../../Code/spec.bend as Ks
 import ../../Native/impl.bend as Nt
@@ -299,13 +300,13 @@ def syms.same(+kd: List<&2, Cd.Def>, +r: D.Rho(), +as: List<&2, Dr.Sym>, +bs: Li
 
 # the node of a name that is the constructor k with the fields as
 def ctor.same(+l: List<&2, Word(8n)>, +bs: List<&2, Dr.Sym>, +kd: List<&2, Cd.Def>, +r: D.Rho(), -w: Cd.Val, +k: List<&2, Word(8n)>, +as: List<&2, Dr.Sym>, +ys: Cd.Val, +d: R.Is(D.Syms.den(kd, r, as), ys),
-  +b: R.True(Dr.Bool.all(Sd.Name.is_eq(k, l), u => Dr.Syms.is_eq(as, bs))), h: R.Is(D.Ctor.den(l, D.Syms.den(kd, r, bs)), w)) -> {w == D.K.ctor(k, ys) : Cd.Val}:
+  +b: R.True(Dr.Bool.all(Nm.Name.same(k, l), u => Dr.Syms.is_eq(as, bs))), h: R.Is(D.Ctor.den(l, D.Syms.den(kd, r, bs)), w)) -> {w == D.K.ctor(k, ys) : Cd.Val}:
   K.ctor.use(l, D.Syms.den(kd, r, bs), v => {v == D.K.ctor(k, ys) : Cd.Val}, w, h, zs => a => t =>
-    (%K.name.eq(k, l, Q.all.l(Sd.Name.is_eq(k, l), u => Dr.Syms.is_eq(as, bs), b)) : {D.K.ctor(_, zs) == D.K.ctor(k, ys) : Cd.Val};
-      Equal.cong(Cd.Val, Cd.Val, y => D.K.ctor(k, y), zs, ys, Equal.sym(Cd.Val, ys, zs, syms.same(kd, r, as, bs, ys, zs, Q.syms.eq(as, bs, Q.all.r(Sd.Name.is_eq(k, l), u => Dr.Syms.is_eq(as, bs), b)), d, a)))))
+    (%K.same.eq(k, l, Q.all.l(Nm.Name.same(k, l), u => Dr.Syms.is_eq(as, bs), b)) : {D.K.ctor(_, zs) == D.K.ctor(k, ys) : Cd.Val};
+      Equal.cong(Cd.Val, Cd.Val, y => D.K.ctor(k, y), zs, ys, Equal.sym(Cd.Val, ys, zs, syms.same(kd, r, as, bs, ys, zs, Q.syms.eq(as, bs, Q.all.r(Nm.Name.same(k, l), u => Dr.Syms.is_eq(as, bs), b)), d, a)))))
 
 def view.of(+l: List<&2, Word(8n)>, +bs: List<&2, Dr.Sym>, +kd: List<&2, Cd.Def>, +r: D.Rho(), +w: Cd.Val, +k: List<&2, Word(8n)>, +as: List<&2, Dr.Sym>, +ys: Cd.Val, +d: R.Is(D.Syms.den(kd, r, as), ys),
-  +b: R.True(Dr.Bool.all(Sd.Name.is_eq(k, l), u => Dr.Syms.is_eq(as, bs))), +z: Nt.Number, c: Sigma<&2, &2, List<&2, Word(8n)>, j => Sigma<&2, &2, Cd.Val, zs => R.P2({D.K.num(z) == D.K.ctor(j, zs) : Cd.Val}, R.True(Ks.Val.are_terms(zs)))>>,
+  +b: R.True(Dr.Bool.all(Nm.Name.same(k, l), u => Dr.Syms.is_eq(as, bs))), +z: Nt.Number, c: Sigma<&2, &2, List<&2, Word(8n)>, j => Sigma<&2, &2, Cd.Val, zs => R.P2({D.K.num(z) == D.K.ctor(j, zs) : Cd.Val}, R.True(Ks.Val.are_terms(zs)))>>,
   -t: Nt.Num, n: R.P2({w == D.K.num(z) : Cd.Val}, N.Of(z, t)), h: Sigma<&2, &2, Cd.Val, xs => R.P2(R.Is(D.Syms.den(kd, r, bs), xs), R.View(w, l, List.length(&2, Dr.Sym, bs), xs))>) -> {w == D.K.ctor(k, ys) : Cd.Val}:
   (+j, c1) = c
   (+zs, c2) = c1
@@ -316,12 +317,12 @@ def view.of(+l: List<&2, Word(8n)>, +bs: List<&2, Dr.Sym>, +kd: List<&2, Cd.Def>
   +q = {Equal.trans(Cd.Val, w, D.K.num(z), D.K.ctor(j, zs), g, e) : {w == D.K.ctor(j, zs) : Cd.Val}}
   Equal.trans(Cd.Val, w, D.K.ctor(l, xs), D.K.ctor(k, ys),
     Equal.trans(Cd.Val, w, D.K.ctor(j, zs), D.K.ctor(l, xs), q, view.ctor(j, zs, t0, l, List.length(&2, Dr.Sym, bs), xs, (%q : R.View(_, l, List.length(&2, Dr.Sym, bs), xs); v))),
-    (%K.name.eq(k, l, Q.all.l(Sd.Name.is_eq(k, l), u => Dr.Syms.is_eq(as, bs), b)) : {D.K.ctor(_, xs) == D.K.ctor(k, ys) : Cd.Val};
-      Equal.cong(Cd.Val, Cd.Val, y => D.K.ctor(k, y), xs, ys, Equal.sym(Cd.Val, ys, xs, syms.same(kd, r, as, bs, ys, xs, Q.syms.eq(as, bs, Q.all.r(Sd.Name.is_eq(k, l), u => Dr.Syms.is_eq(as, bs), b)), d, a)))))
+    (%K.same.eq(k, l, Q.all.l(Nm.Name.same(k, l), u => Dr.Syms.is_eq(as, bs), b)) : {D.K.ctor(_, xs) == D.K.ctor(k, ys) : Cd.Val};
+      Equal.cong(Cd.Val, Cd.Val, y => D.K.ctor(k, y), xs, ys, Equal.sym(Cd.Val, ys, xs, syms.same(kd, r, as, bs, ys, xs, Q.syms.eq(as, bs, Q.all.r(Nm.Name.same(k, l), u => Dr.Syms.is_eq(as, bs), b)), d, a)))))
 
 # the same for a number that a case took apart
 def view.same(+l: List<&2, Word(8n)>, +bs: List<&2, Dr.Sym>, +kd: List<&2, Cd.Def>, +r: D.Rho(), +w: Cd.Val, +k: List<&2, Word(8n)>, +as: List<&2, Dr.Sym>, +ys: Cd.Val, +d: R.Is(D.Syms.den(kd, r, as), ys),
-  +b: R.True(Dr.Bool.all(Sd.Name.is_eq(k, l), u => Dr.Syms.is_eq(as, bs))), -t: Nt.Num, n: S.Says(Dr.Sort.num{t}, w),
+  +b: R.True(Dr.Bool.all(Nm.Name.same(k, l), u => Dr.Syms.is_eq(as, bs))), -t: Nt.Num, n: S.Says(Dr.Sort.num{t}, w),
   h: Sigma<&2, &2, Cd.Val, xs => R.P2(R.Is(D.Syms.den(kd, r, bs), xs), R.View(w, l, List.length(&2, Dr.Sym, bs), xs))>) -> {w == D.K.ctor(k, ys) : Cd.Val}:
   (+z, e) = n
   view.of(l, bs, kd, r, w, k, as, ys, d, b, z, num.ctor(z), t, e, h)

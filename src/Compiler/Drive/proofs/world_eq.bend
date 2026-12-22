@@ -4,6 +4,7 @@
 import Base
 import ../../../Shared/shared.bend as Sd
 import ../../../Book/impl.bend as Bk
+import ../../Names/impl.bend as Nm
 import ../../Code/impl.bend as Cd
 import ../../Native/impl.bend as Nt
 import ../../Flow/impl.bend as Fl
@@ -295,7 +296,7 @@ def atom.eq(a: Cd.Atom, b: Cd.Atom, +h: R.True(Dr.Atom.is_eq(a, b))) -> {a == b 
         case Cd.Atom.loc{+yi}:
           K.ff({Cd.Atom.lab{xk} == Cd.Atom.loc{yi} : Cd.Atom}, h)
         case Cd.Atom.lab{+yk}:
-          %K.name.eq(xk, yk, h) : {Cd.Atom.lab{xk} == Cd.Atom.lab{_} : Cd.Atom}
+          %K.same.eq(xk, yk, h) : {Cd.Atom.lab{xk} == Cd.Atom.lab{_} : Cd.Atom}
           {==}
         case Cd.Atom.rfl{}:
           K.ff({Cd.Atom.lab{xk} == Cd.Atom.rfl{} : Cd.Atom}, h)
@@ -368,7 +369,7 @@ def atom.eq(a: Cd.Atom, b: Cd.Atom, +h: R.True(Dr.Atom.is_eq(a, b))) -> {a == b 
         case Cd.Atom.nil{}:
           K.ff({Cd.Atom.glo{xk} == Cd.Atom.nil{} : Cd.Atom}, h)
         case Cd.Atom.glo{+yk}:
-          %K.name.eq(xk, yk, h) : {Cd.Atom.glo{xk} == Cd.Atom.glo{_} : Cd.Atom}
+          %K.same.eq(xk, yk, h) : {Cd.Atom.glo{xk} == Cd.Atom.glo{_} : Cd.Atom}
           {==}
         case Cd.Atom.bad{}:
           K.ff({Cd.Atom.glo{xk} == Cd.Atom.bad{} : Cd.Atom}, h)
@@ -408,7 +409,7 @@ def lit.eq(a: Cd.Val, b: Cd.Val, +h: R.True(Dr.Lit.is_eq(a, b))) -> {a == b : Cd
     case Cd.Val.lab{+xk}:
       match b:
         case Cd.Val.lab{+yk}:
-          %K.name.eq(xk, yk, h) : {Cd.Val.lab{xk} == Cd.Val.lab{_} : Cd.Val}
+          %K.same.eq(xk, yk, h) : {Cd.Val.lab{xk} == Cd.Val.lab{_} : Cd.Val}
           {==}
         case Cd.Val.rfl{}:
           K.ff({Cd.Val.lab{xk} == Cd.Val.rfl{} : Cd.Val}, h)
@@ -762,8 +763,8 @@ def code.eq(a: Cd.Code, b: Cd.Code, +h: R.True(Dr.Code.is_eq(a, b))) -> {a == b 
         case Cd.Code.apply{+yd, +yf, +ya}:
           K.ff({Cd.Code.call{xk, xw} == Cd.Code.apply{yd, yf, ya} : Cd.Code}, h)
         case Cd.Code.call{+yk, +yw}:
-          +h1 = Q.all.r(Sd.Name.is_eq(xk, yk), u => Dr.Atoms.is_eq(xw, yw), h)
-          %K.name.eq(xk, yk, Q.all.l(Sd.Name.is_eq(xk, yk), u => Dr.Atoms.is_eq(xw, yw), h)) : {Cd.Code.call{xk, xw} == Cd.Code.call{_, yw} : Cd.Code}
+          +h1 = Q.all.r(Nm.Name.same(xk, yk), u => Dr.Atoms.is_eq(xw, yw), h)
+          %K.same.eq(xk, yk, Q.all.l(Nm.Name.same(xk, yk), u => Dr.Atoms.is_eq(xw, yw), h)) : {Cd.Code.call{xk, xw} == Cd.Code.call{_, yw} : Cd.Code}
           %atoms.eq(xw, yw, h1) : {Cd.Code.call{xk, xw} == Cd.Code.call{xk, _} : Cd.Code}
           {==}
         case Cd.Code.jump{+yk}:
@@ -817,7 +818,7 @@ def code.eq(a: Cd.Code, b: Cd.Code, +h: R.True(Dr.Code.is_eq(a, b))) -> {a == b 
         case Cd.Code.call{+yk, +yw}:
           K.ff({Cd.Code.jump{xk} == Cd.Code.call{yk, yw} : Cd.Code}, h)
         case Cd.Code.jump{+yk}:
-          %K.name.eq(xk, yk, h) : {Cd.Code.jump{xk} == Cd.Code.jump{_} : Cd.Code}
+          %K.same.eq(xk, yk, h) : {Cd.Code.jump{xk} == Cd.Code.jump{_} : Cd.Code}
           {==}
         case Cd.Code.push{+yf, +yw, +yc}:
           K.ff({Cd.Code.jump{xk} == Cd.Code.push{yf, yw, yc} : Cd.Code}, h)
@@ -1159,12 +1160,12 @@ def code.eq(a: Cd.Code, b: Cd.Code, +h: R.True(Dr.Code.is_eq(a, b))) -> {a == b 
         case Cd.Code.exp{+yf, +yw, +yc}:
           K.ff({Cd.Code.pap{xk, xd, xa, xc} == Cd.Code.exp{yf, yw, yc} : Cd.Code}, h)
         case Cd.Code.pap{+yk, +yd, +ya, +yc}:
-          +h1 = Q.all.r(Nt.Bool.is_eq(xd, yd), u => Dr.Bool.all(Dr.Atom.is_eq(xa, ya), u => Dr.Bool.all(Sd.Name.is_eq(xk, yk), u => Dr.Code.is_eq(xc, yc))), h)
-          +h2 = Q.all.r(Dr.Atom.is_eq(xa, ya), u => Dr.Bool.all(Sd.Name.is_eq(xk, yk), u => Dr.Code.is_eq(xc, yc)), h1)
-          +h3 = Q.all.r(Sd.Name.is_eq(xk, yk), u => Dr.Code.is_eq(xc, yc), h2)
-          %bool.eq(xd, yd, Q.all.l(Nt.Bool.is_eq(xd, yd), u => Dr.Bool.all(Dr.Atom.is_eq(xa, ya), u => Dr.Bool.all(Sd.Name.is_eq(xk, yk), u => Dr.Code.is_eq(xc, yc))), h)) : {Cd.Code.pap{xk, xd, xa, xc} == Cd.Code.pap{yk, _, ya, yc} : Cd.Code}
-          %atom.eq(xa, ya, Q.all.l(Dr.Atom.is_eq(xa, ya), u => Dr.Bool.all(Sd.Name.is_eq(xk, yk), u => Dr.Code.is_eq(xc, yc)), h1)) : {Cd.Code.pap{xk, xd, xa, xc} == Cd.Code.pap{yk, xd, _, yc} : Cd.Code}
-          %K.name.eq(xk, yk, Q.all.l(Sd.Name.is_eq(xk, yk), u => Dr.Code.is_eq(xc, yc), h2)) : {Cd.Code.pap{xk, xd, xa, xc} == Cd.Code.pap{_, xd, xa, yc} : Cd.Code}
+          +h1 = Q.all.r(Nt.Bool.is_eq(xd, yd), u => Dr.Bool.all(Dr.Atom.is_eq(xa, ya), u => Dr.Bool.all(Nm.Name.same(xk, yk), u => Dr.Code.is_eq(xc, yc))), h)
+          +h2 = Q.all.r(Dr.Atom.is_eq(xa, ya), u => Dr.Bool.all(Nm.Name.same(xk, yk), u => Dr.Code.is_eq(xc, yc)), h1)
+          +h3 = Q.all.r(Nm.Name.same(xk, yk), u => Dr.Code.is_eq(xc, yc), h2)
+          %bool.eq(xd, yd, Q.all.l(Nt.Bool.is_eq(xd, yd), u => Dr.Bool.all(Dr.Atom.is_eq(xa, ya), u => Dr.Bool.all(Nm.Name.same(xk, yk), u => Dr.Code.is_eq(xc, yc))), h)) : {Cd.Code.pap{xk, xd, xa, xc} == Cd.Code.pap{yk, _, ya, yc} : Cd.Code}
+          %atom.eq(xa, ya, Q.all.l(Dr.Atom.is_eq(xa, ya), u => Dr.Bool.all(Nm.Name.same(xk, yk), u => Dr.Code.is_eq(xc, yc)), h1)) : {Cd.Code.pap{xk, xd, xa, xc} == Cd.Code.pap{yk, xd, _, yc} : Cd.Code}
+          %K.same.eq(xk, yk, Q.all.l(Nm.Name.same(xk, yk), u => Dr.Code.is_eq(xc, yc), h2)) : {Cd.Code.pap{xk, xd, xa, xc} == Cd.Code.pap{_, xd, xa, yc} : Cd.Code}
           %code.eq(xc, yc, h3) : {Cd.Code.pap{xk, xd, xa, xc} == Cd.Code.pap{xk, xd, xa, _} : Cd.Code}
           {==}
         case Cd.Code.open{+ya, +yc}:
@@ -1440,11 +1441,11 @@ def code.eq(a: Cd.Code, b: Cd.Code, +h: R.True(Dr.Code.is_eq(a, b))) -> {a == b 
         case Cd.Code.data{+ya, +yc}:
           K.ff({Cd.Code.mat{xa, xk, xh, xm} == Cd.Code.data{ya, yc} : Cd.Code}, h)
         case Cd.Code.mat{+ya, +yk, +yh, +ym}:
-          +h1 = Q.all.r(Dr.Atom.is_eq(xa, ya), u => Dr.Bool.all(Sd.Name.is_eq(xk, yk), u => Dr.Bool.all(Dr.Code.is_eq(xh, yh), u => Dr.Code.is_eq(xm, ym))), h)
-          +h2 = Q.all.r(Sd.Name.is_eq(xk, yk), u => Dr.Bool.all(Dr.Code.is_eq(xh, yh), u => Dr.Code.is_eq(xm, ym)), h1)
+          +h1 = Q.all.r(Dr.Atom.is_eq(xa, ya), u => Dr.Bool.all(Nm.Name.same(xk, yk), u => Dr.Bool.all(Dr.Code.is_eq(xh, yh), u => Dr.Code.is_eq(xm, ym))), h)
+          +h2 = Q.all.r(Nm.Name.same(xk, yk), u => Dr.Bool.all(Dr.Code.is_eq(xh, yh), u => Dr.Code.is_eq(xm, ym)), h1)
           +h3 = Q.all.r(Dr.Code.is_eq(xh, yh), u => Dr.Code.is_eq(xm, ym), h2)
-          %atom.eq(xa, ya, Q.all.l(Dr.Atom.is_eq(xa, ya), u => Dr.Bool.all(Sd.Name.is_eq(xk, yk), u => Dr.Bool.all(Dr.Code.is_eq(xh, yh), u => Dr.Code.is_eq(xm, ym))), h)) : {Cd.Code.mat{xa, xk, xh, xm} == Cd.Code.mat{_, yk, yh, ym} : Cd.Code}
-          %K.name.eq(xk, yk, Q.all.l(Sd.Name.is_eq(xk, yk), u => Dr.Bool.all(Dr.Code.is_eq(xh, yh), u => Dr.Code.is_eq(xm, ym)), h1)) : {Cd.Code.mat{xa, xk, xh, xm} == Cd.Code.mat{xa, _, yh, ym} : Cd.Code}
+          %atom.eq(xa, ya, Q.all.l(Dr.Atom.is_eq(xa, ya), u => Dr.Bool.all(Nm.Name.same(xk, yk), u => Dr.Bool.all(Dr.Code.is_eq(xh, yh), u => Dr.Code.is_eq(xm, ym))), h)) : {Cd.Code.mat{xa, xk, xh, xm} == Cd.Code.mat{_, yk, yh, ym} : Cd.Code}
+          %K.same.eq(xk, yk, Q.all.l(Nm.Name.same(xk, yk), u => Dr.Bool.all(Dr.Code.is_eq(xh, yh), u => Dr.Code.is_eq(xm, ym)), h1)) : {Cd.Code.mat{xa, xk, xh, xm} == Cd.Code.mat{xa, _, yh, ym} : Cd.Code}
           %code.eq(xh, yh, Q.all.l(Dr.Code.is_eq(xh, yh), u => Dr.Code.is_eq(xm, ym), h2)) : {Cd.Code.mat{xa, xk, xh, xm} == Cd.Code.mat{xa, xk, _, ym} : Cd.Code}
           %code.eq(xm, ym, h3) : {Cd.Code.mat{xa, xk, xh, xm} == Cd.Code.mat{xa, xk, xh, _} : Cd.Code}
           {==}
@@ -1499,12 +1500,12 @@ def code.eq(a: Cd.Code, b: Cd.Code, +h: R.True(Dr.Code.is_eq(a, b))) -> {a == b 
         case Cd.Code.mat{+ya, +yk, +yh, +ym}:
           K.ff({Cd.Code.case{xa, xk, xn, xh, xm} == Cd.Code.mat{ya, yk, yh, ym} : Cd.Code}, h)
         case Cd.Code.case{+ya, +yk, +yn, +yh, +ym}:
-          +h1 = Q.all.r(Dr.Atom.is_eq(xa, ya), u => Dr.Bool.all(Sd.Name.is_eq(xk, yk), u => Dr.Bool.all(Nat.is_eq(xn, yn), u => Dr.Bool.all(Dr.Code.is_eq(xh, yh), u => Dr.Code.is_eq(xm, ym)))), h)
-          +h2 = Q.all.r(Sd.Name.is_eq(xk, yk), u => Dr.Bool.all(Nat.is_eq(xn, yn), u => Dr.Bool.all(Dr.Code.is_eq(xh, yh), u => Dr.Code.is_eq(xm, ym))), h1)
+          +h1 = Q.all.r(Dr.Atom.is_eq(xa, ya), u => Dr.Bool.all(Nm.Name.same(xk, yk), u => Dr.Bool.all(Nat.is_eq(xn, yn), u => Dr.Bool.all(Dr.Code.is_eq(xh, yh), u => Dr.Code.is_eq(xm, ym)))), h)
+          +h2 = Q.all.r(Nm.Name.same(xk, yk), u => Dr.Bool.all(Nat.is_eq(xn, yn), u => Dr.Bool.all(Dr.Code.is_eq(xh, yh), u => Dr.Code.is_eq(xm, ym))), h1)
           +h3 = Q.all.r(Nat.is_eq(xn, yn), u => Dr.Bool.all(Dr.Code.is_eq(xh, yh), u => Dr.Code.is_eq(xm, ym)), h2)
           +h4 = Q.all.r(Dr.Code.is_eq(xh, yh), u => Dr.Code.is_eq(xm, ym), h3)
-          %atom.eq(xa, ya, Q.all.l(Dr.Atom.is_eq(xa, ya), u => Dr.Bool.all(Sd.Name.is_eq(xk, yk), u => Dr.Bool.all(Nat.is_eq(xn, yn), u => Dr.Bool.all(Dr.Code.is_eq(xh, yh), u => Dr.Code.is_eq(xm, ym)))), h)) : {Cd.Code.case{xa, xk, xn, xh, xm} == Cd.Code.case{_, yk, yn, yh, ym} : Cd.Code}
-          %K.name.eq(xk, yk, Q.all.l(Sd.Name.is_eq(xk, yk), u => Dr.Bool.all(Nat.is_eq(xn, yn), u => Dr.Bool.all(Dr.Code.is_eq(xh, yh), u => Dr.Code.is_eq(xm, ym))), h1)) : {Cd.Code.case{xa, xk, xn, xh, xm} == Cd.Code.case{xa, _, yn, yh, ym} : Cd.Code}
+          %atom.eq(xa, ya, Q.all.l(Dr.Atom.is_eq(xa, ya), u => Dr.Bool.all(Nm.Name.same(xk, yk), u => Dr.Bool.all(Nat.is_eq(xn, yn), u => Dr.Bool.all(Dr.Code.is_eq(xh, yh), u => Dr.Code.is_eq(xm, ym)))), h)) : {Cd.Code.case{xa, xk, xn, xh, xm} == Cd.Code.case{_, yk, yn, yh, ym} : Cd.Code}
+          %K.same.eq(xk, yk, Q.all.l(Nm.Name.same(xk, yk), u => Dr.Bool.all(Nat.is_eq(xn, yn), u => Dr.Bool.all(Dr.Code.is_eq(xh, yh), u => Dr.Code.is_eq(xm, ym))), h1)) : {Cd.Code.case{xa, xk, xn, xh, xm} == Cd.Code.case{xa, _, yn, yh, ym} : Cd.Code}
           %N.eq.nat(xn, yn, Q.all.l(Nat.is_eq(xn, yn), u => Dr.Bool.all(Dr.Code.is_eq(xh, yh), u => Dr.Code.is_eq(xm, ym)), h2)) : {Cd.Code.case{xa, xk, xn, xh, xm} == Cd.Code.case{xa, xk, _, yh, ym} : Cd.Code}
           %code.eq(xh, yh, Q.all.l(Dr.Code.is_eq(xh, yh), u => Dr.Code.is_eq(xm, ym), h3)) : {Cd.Code.case{xa, xk, xn, xh, xm} == Cd.Code.case{xa, xk, xn, _, ym} : Cd.Code}
           %code.eq(xm, ym, h4) : {Cd.Code.case{xa, xk, xn, xh, xm} == Cd.Code.case{xa, xk, xn, xh, _} : Cd.Code}
@@ -1906,8 +1907,8 @@ def node.eq(a: Dr.Node, b: Dr.Node, +h: R.True(Dr.Node.is_eq(a, b))) -> {a == b 
         case Dr.Node.row{+yw}:
           K.ff({Dr.Node.ctor{xk, xw} == Dr.Node.row{yw} : Dr.Node}, h)
         case Dr.Node.ctor{+yk, +yw}:
-          +h1 = Q.all.r(Sd.Name.is_eq(xk, yk), u => Dr.Syms.is_eq(xw, yw), h)
-          %K.name.eq(xk, yk, Q.all.l(Sd.Name.is_eq(xk, yk), u => Dr.Syms.is_eq(xw, yw), h)) : {Dr.Node.ctor{xk, xw} == Dr.Node.ctor{_, yw} : Dr.Node}
+          +h1 = Q.all.r(Nm.Name.same(xk, yk), u => Dr.Syms.is_eq(xw, yw), h)
+          %K.same.eq(xk, yk, Q.all.l(Nm.Name.same(xk, yk), u => Dr.Syms.is_eq(xw, yw), h)) : {Dr.Node.ctor{xk, xw} == Dr.Node.ctor{_, yw} : Dr.Node}
           %Q.syms.eq(xw, yw, h1) : {Dr.Node.ctor{xk, xw} == Dr.Node.ctor{xk, _} : Dr.Node}
           {==}
         case Dr.Node.norm{+ya}:
@@ -1998,10 +1999,10 @@ def node.eq(a: Dr.Node, b: Dr.Node, +h: R.True(Dr.Node.is_eq(a, b))) -> {a == b 
         case Dr.Node.fun{+yd, +yf, +yw}:
           K.ff({Dr.Node.pap{xk, xd, xa} == Dr.Node.fun{yd, yf, yw} : Dr.Node}, h)
         case Dr.Node.pap{+yk, +yd, +ya}:
-          +h1 = Q.all.r(Nt.Bool.is_eq(xd, yd), u => Dr.Bool.all(Sd.Name.is_eq(xk, yk), u => Dr.Sym.is_eq(xa, ya)), h)
-          +h2 = Q.all.r(Sd.Name.is_eq(xk, yk), u => Dr.Sym.is_eq(xa, ya), h1)
-          %bool.eq(xd, yd, Q.all.l(Nt.Bool.is_eq(xd, yd), u => Dr.Bool.all(Sd.Name.is_eq(xk, yk), u => Dr.Sym.is_eq(xa, ya)), h)) : {Dr.Node.pap{xk, xd, xa} == Dr.Node.pap{yk, _, ya} : Dr.Node}
-          %K.name.eq(xk, yk, Q.all.l(Sd.Name.is_eq(xk, yk), u => Dr.Sym.is_eq(xa, ya), h1)) : {Dr.Node.pap{xk, xd, xa} == Dr.Node.pap{_, xd, ya} : Dr.Node}
+          +h1 = Q.all.r(Nt.Bool.is_eq(xd, yd), u => Dr.Bool.all(Nm.Name.same(xk, yk), u => Dr.Sym.is_eq(xa, ya)), h)
+          +h2 = Q.all.r(Nm.Name.same(xk, yk), u => Dr.Sym.is_eq(xa, ya), h1)
+          %bool.eq(xd, yd, Q.all.l(Nt.Bool.is_eq(xd, yd), u => Dr.Bool.all(Nm.Name.same(xk, yk), u => Dr.Sym.is_eq(xa, ya)), h)) : {Dr.Node.pap{xk, xd, xa} == Dr.Node.pap{yk, _, ya} : Dr.Node}
+          %K.same.eq(xk, yk, Q.all.l(Nm.Name.same(xk, yk), u => Dr.Sym.is_eq(xa, ya), h1)) : {Dr.Node.pap{xk, xd, xa} == Dr.Node.pap{_, xd, ya} : Dr.Node}
           %Q.sym.eq(xa, ya, h2) : {Dr.Node.pap{xk, xd, xa} == Dr.Node.pap{xk, xd, _} : Dr.Node}
           {==}
         case Dr.Node.exp{+yf, +yw}:
@@ -2145,11 +2146,11 @@ def body.eq(a: Dr.Body, b: Dr.Body, +h: R.True(Dr.Body.is_eq(a, b))) -> {a == b 
         case Dr.Body.fun{+yf, +yw}:
           K.ff({Dr.Body.pap{xk, xd, xa} == Dr.Body.fun{yf, yw} : Dr.Body}, h)
         case Dr.Body.pap{+yk, +yd, +ya}:
-          +h1 = Q.all.r(Nt.Bool.is_eq(xd, yd), u => Dr.Bool.all(Dr.Sym.is_eq(xa, ya), u => Sd.Name.is_eq(xk, yk)), h)
-          +h2 = Q.all.r(Dr.Sym.is_eq(xa, ya), u => Sd.Name.is_eq(xk, yk), h1)
-          %bool.eq(xd, yd, Q.all.l(Nt.Bool.is_eq(xd, yd), u => Dr.Bool.all(Dr.Sym.is_eq(xa, ya), u => Sd.Name.is_eq(xk, yk)), h)) : {Dr.Body.pap{xk, xd, xa} == Dr.Body.pap{yk, _, ya} : Dr.Body}
-          %Q.sym.eq(xa, ya, Q.all.l(Dr.Sym.is_eq(xa, ya), u => Sd.Name.is_eq(xk, yk), h1)) : {Dr.Body.pap{xk, xd, xa} == Dr.Body.pap{yk, xd, _} : Dr.Body}
-          %K.name.eq(xk, yk, h2) : {Dr.Body.pap{xk, xd, xa} == Dr.Body.pap{_, xd, xa} : Dr.Body}
+          +h1 = Q.all.r(Nt.Bool.is_eq(xd, yd), u => Dr.Bool.all(Dr.Sym.is_eq(xa, ya), u => Nm.Name.same(xk, yk)), h)
+          +h2 = Q.all.r(Dr.Sym.is_eq(xa, ya), u => Nm.Name.same(xk, yk), h1)
+          %bool.eq(xd, yd, Q.all.l(Nt.Bool.is_eq(xd, yd), u => Dr.Bool.all(Dr.Sym.is_eq(xa, ya), u => Nm.Name.same(xk, yk)), h)) : {Dr.Body.pap{xk, xd, xa} == Dr.Body.pap{yk, _, ya} : Dr.Body}
+          %Q.sym.eq(xa, ya, Q.all.l(Dr.Sym.is_eq(xa, ya), u => Nm.Name.same(xk, yk), h1)) : {Dr.Body.pap{xk, xd, xa} == Dr.Body.pap{yk, xd, _} : Dr.Body}
+          %K.same.eq(xk, yk, h2) : {Dr.Body.pap{xk, xd, xa} == Dr.Body.pap{_, xd, xa} : Dr.Body}
           {==}
         case Dr.Body.frs{+yr}:
           K.ff({Dr.Body.pap{xk, xd, xa} == Dr.Body.frs{yr} : Dr.Body}, h)
