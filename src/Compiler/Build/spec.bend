@@ -6,67 +6,92 @@ import ../../Shared/shared.bend as Sd
 import ../../Book/impl.bend as Bk
 import ../../Wasm/shared/decode.bend as Dc
 import ../Names/impl.bend as Nm
-import ../Emit/impl.bend as Em
-import ../Link/impl.bend as Lk
+import ../Code/impl.bend as Cd
+import ../Naive/impl.bend as Nv
+import ../Native/impl.bend as Nt
+import ../Flow/impl.bend as Fl
+import ../Face/impl.bend as Fc
 import ../Drive/impl.bend as Dr
+import ../Select/impl.bend as Sl
+import ../Object/impl.bend as Ob
+import ../Link/impl.bend as Lk
 import ./impl.bend as Bd
 
 # Logs
 # ----
 
-def Opt.log(o: Dr.Opt) -> Maybe<&2, List<&2, Dr.Choice>>:
+def Opt.blocks(o: Dr.Opt) -> List<&2, Fl.Block>:
   match o:
-    case Dr.Opt{_, lg}:
-      lg
+    case Dr.Opt{bs, _}:
+      bs
 
-# what the compile of the book ds with the fuel n knows of its defs
-def Book.known(n: Nat, ds: List<&2, Bk.Def>) -> Bd.Known:
-  Bd.Known.of(n, Bd.Defs.of(ds))
+# the blocks of the side s of the def with the code d, when the optimizer takes all
+# its decisions from the log lg: Some{} when these are the ones that it asks for, no
+# more and no less. A log None{} says that the def has its plain code
+def Side.replay(s: Nt.Side, lg: Maybe<&2, List<&2, Dr.Choice>>, ns: Nm.Trie<Fc.Info>, +i: Fc.Info, +d: Cd.Def) -> Maybe<&2, List<&2, Fl.Block>>:
+  match s lg:
+    case Nt.Side.call{} Some{cs}:
+      Dr.Blocks.replayed(Dr.Def.calls(d, i, Dr.Ctx{Dr.Def.home(d), d, Dr.Info.own(ns, i, d)}, Dr.Oracle.log{cs}, Dr.Acts.of(Fc.Def.size(d))))
+    case Nt.Side.value{} Some{cs}:
+      Dr.Blocks.replayed(Dr.Def.values(d, i, Dr.Ctx{Dr.Val.home(d), d, Dr.Info.own(ns, i, d)}, Dr.Oracle.log{cs}, Dr.Acts.of(Fc.Def.size(d))))
+    case s0 _:
+      Some{Opt.blocks(Bd.Side.opt(s0, 0n, ns, i, d))}
+
+# the object of the side s of the def d that the log lg gives
+def Known.replay(+kn: Bd.Known, s: Nt.Side, lg: Maybe<&2, List<&2, Dr.Choice>>, +d: Bk.Def) -> Maybe<&2, Ob.Obj>:
+  Maybe.map(&2, List<&2, Fl.Block>, Ob.Obj, bs => Ob.Obj.of(Sl.Blocks.funs(bs)),
+    Side.replay(s, lg, Bd.Scope.infos(Bd.Scope.of(Bd.Def.names(d), Bd.Known.ifaces(kn))),
+      Bd.Iface.info(Nm.Trie.get(Bd.Iface, Bd.Def.name(d), Bd.Known.ifaces(kn))), Nv.Def.code(Bd.Known.sigs(kn), d)))
 
 # LAW, the log is the truth: whoever replays the log of the compile of a def, on
-# the source of this def, gets exactly the optimized def; and the replay makes the
-# choices of the log, all of them and no others. The replay gets no fuel (it is a
-# compile with the fuel 0), so a choice that the log does not show, or shows
-# wrong, breaks the law
+# the source of this def, gets exactly the object that the compile made of it. The
+# replay has no fuel (it knows what a compile with the fuel 0 knows), and it wants
+# a log with the choices that it asks for and no others: so a choice that the log
+# does not show, shows wrong, or shows without need breaks the law
 law the_log_is_the_truth:
   for +n: Nat
   for +ds: List<&2, Bk.Def>
+  for +s: Nt.Side
   for +d: Bk.Def
-  {Bd.Known.replay(Opt.log(Bd.Known.opt(Book.known(n, ds), d)), Book.known(0n, ds), d) == Bd.Known.opt(Book.known(n, ds), d) : Dr.Opt}
+  {Known.replay(Bd.Known.of(0n, ds), s, Bd.Out.log(Bd.Known.out(Bd.Known.of(n, ds), s, d)), d) == Some{Bd.Out.obj(Bd.Known.out(Bd.Known.of(n, ds), s, d))} : Maybe<&2, Ob.Obj>}
 
-# Origins
-# -------
+# Names of functions
+# ------------------
 
-# where a function of a module comes from
-type Origin is Data:
-  Origin.def{k: List<&2, Word(8n)>}
-  # the compiler itself
-  Origin.own{}
-
-def Name.origin.at(colon: Bool, digit: Bool, rest: List<&2, Word(8n)>, more: Unit -> Origin) -> Origin:
-  match colon digit:
-    case True{} _:
-      Origin.def{List.reverse(&2, Word(8n), rest)}
-    case False{} True{}:
+def Name.home.at(call: Bool, value: Bool, tree: Bool, digit: Bool, rest: List<&2, Word(8n)>, more: Unit -> Nt.Home) -> Nt.Home:
+  match call value tree digit:
+    case True{} _ _ _:
+      Nt.Home.def{Nt.Side.call{}, List.reverse(&2, Word(8n), rest)}
+    case False{} True{} _ _:
+      Nt.Home.def{Nt.Side.value{}, List.reverse(&2, Word(8n), rest)}
+    case False{} False{} True{} _:
+      Nt.Home.def{Nt.Side.tree{}, List.reverse(&2, Word(8n), rest)}
+    case False{} False{} False{} True{}:
       more(Unit{})
-    case False{} False{}:
-      Origin.own{}
+    case False{} False{} False{} False{}:
+      Nt.Home.rt{}
 
-def Name.origin.back(bs: List<&2, Word(8n)>) -> Origin:
+# bs: a name from its last byte on
+def Name.home.back(bs: List<&2, Word(8n)>) -> Nt.Home:
   match bs:
     case Nil{}:
-      Origin.own{}
+      Nt.Home.rt{}
     case Con{b, +rest}:
       +x = Sd.Byte.to_u32(b)
-      Name.origin.at(U32.is_eq(x, 58), U32.is_ge(x, 48) && U32.is_le(x, 57), rest, u => Name.origin.back(rest))
+      Name.home.at(U32.is_eq(x, 58), U32.is_eq(x, 61), U32.is_eq(x, 126), U32.is_ge(x, 48) && U32.is_le(x, 57), rest, u => Name.home.back(rest))
 
-# what the name bs of a function says: the def k for k, a colon and digits; for
-# any other name, the compiler
-def Name.origin(bs: List<&2, Word(8n)>) -> Origin:
-  Name.origin.back(List.reverse(&2, Word(8n), bs))
+# where the function with the name bs comes from. The name of a def k, one of the
+# bytes : = ~ and digits say that it is of the calls, the value or the plain code of
+# k; any other name says that it is the compiler's own
+def Name.home(bs: List<&2, Word(8n)>) -> Nt.Home:
+  Name.home.back(List.reverse(&2, Word(8n), bs))
 
+# Functions of a module
+# ---------------------
+
+# a function: where its name says that it comes from, and its code
 type Function is Data:
-  Function{o: Origin, code: List<&2, Word(8n)>}
+  Function{h: Nt.Home, code: List<&2, Word(8n)>}
 
 type Named is Data:
   Named{i: U32, name: List<&2, Word(8n)>}
@@ -83,7 +108,7 @@ def Bytes.sections(+bs: List<&2, Word(8n)>) -> Maybe<&2, List<&2, Dc.Wasm.Sectio
 def Bytes.section(bs: List<&2, Word(8n)>, +id: Nat) -> Maybe<&2, List<&2, Word(8n)>>:
   Maybe.bind(&2, List<&2, Dc.Wasm.Section>, List<&2, Word(8n)>, Bytes.sections(bs), ss => Dc.Wasm.sections.find(ss, id))
 
-def Name.section.if(ok: Bool, rest: List<&2, Word(8n)>) -> Maybe<&2, List<&2, Named>>:
+def Names.section.if(ok: Bool, rest: List<&2, Word(8n)>) -> Maybe<&2, List<&2, Named>>:
   match ok:
     case True{}:
       Maybe.bind(&2, List<&2, Word(8n)>, List<&2, Named>, Bytes.section(rest, 1n), c =>
@@ -91,84 +116,122 @@ def Name.section.if(ok: Bool, rest: List<&2, Word(8n)>) -> Maybe<&2, List<&2, Na
     case False{}:
       None{}
 
-def Name.section.of(r: Dc.Wasm.Decoded<List<&2, Word(8n)>>) -> Maybe<&2, List<&2, Named>>:
+def Names.section.of(r: Dc.Wasm.Decoded<List<&2, Word(8n)>>) -> Maybe<&2, List<&2, Named>>:
   match r:
     case Dc.Wasm.Decoded{k, rest}:
-      Name.section.if(Sd.Name.is_eq(k, [Sd.Byte.from_u32(110), Sd.Byte.from_u32(97), Sd.Byte.from_u32(109), Sd.Byte.from_u32(101)]), rest)
+      Names.section.if(Sd.Name.is_eq(k, [Sd.Byte.from_u32(110), Sd.Byte.from_u32(97), Sd.Byte.from_u32(109), Sd.Byte.from_u32(101)]), rest)
 
-# the function names in the content c of the custom section "name"
-def Name.section(c: List<&2, Word(8n)>) -> Maybe<&2, List<&2, Named>>:
-  Maybe.bind(&2, Dc.Wasm.Decoded<List<&2, Word(8n)>>, List<&2, Named>, Dc.Wasm.decode.bytes(c), r => Name.section.of(r))
+# the names of functions in the content c of the custom section "name"
+def Names.section(c: List<&2, Word(8n)>) -> Maybe<&2, List<&2, Named>>:
+  Maybe.bind(&2, Dc.Wasm.Decoded<List<&2, Word(8n)>>, List<&2, Named>, Dc.Wasm.decode.bytes(c), r => Names.section.of(r))
 
 # the codes of the functions, from the content c of the code section
-def Code.section(c: List<&2, Word(8n)>) -> Maybe<&2, List<&2, List<&2, Word(8n)>>>:
+def Codes.section(c: List<&2, Word(8n)>) -> Maybe<&2, List<&2, List<&2, Word(8n)>>>:
   Dc.Wasm.decode.done(List<&2, List<&2, Word(8n)>>, Dc.Wasm.decode.list(~List<&2, Word(8n)>, ~(f => b => Dc.Wasm.decode.bytes(b)), 0n, c))
 
-def Functions.cons(ok: Bool, f: Function, r: Maybe<&2, List<&2, Function>>) -> Maybe<&2, List<&2, Function>>:
-  match ok r:
-    case True{} Some{fs}:
-      Some{Con{f, fs}}
+def Functions.con(h: Maybe<&2, Nt.Home>, c: List<&2, Word(8n)>, r: Maybe<&2, List<&2, Function>>) -> Maybe<&2, List<&2, Function>>:
+  match h r:
+    case Some{h0} Some{fs}:
+      Some{Con{Function{h0, c}, fs}}
     case _ _:
       None{}
 
-# the functions from the number i on: each one has a name, and no other names are
-# there
-def Functions.zip(ns: List<&2, Named>, cs: List<&2, List<&2, Word(8n)>>, +i: U32) -> Maybe<&2, List<&2, Function>>:
-  match ns cs:
+def Names.next(is_it: Bool, n: Named, ns: List<&2, Named>) -> List<&2, Named>:
+  match is_it:
+    case True{}:
+      ns
+    case False{}:
+      Con{n, ns}
+
+def Home.next(is_it: Bool, k: List<&2, Word(8n)>, h: Maybe<&2, Nt.Home>) -> Maybe<&2, Nt.Home>:
+  match is_it:
+    case True{}:
+      Some{Name.home(k)}
+    case False{}:
+      h
+
+# the functions with the codes cs, from the number i on. A function without a name
+# comes from where the one before it does (h). None{}: the first function has no
+# name, or there is a name without a function
+def Functions.zip(cs: List<&2, List<&2, Word(8n)>>, ns: List<&2, Named>, +i: U32, +h: Maybe<&2, Nt.Home>) -> Maybe<&2, List<&2, Function>>:
+  match cs ns:
     case Nil{} Nil{}:
       Some{Nil{}}
-    case Con{Named{j, k}, ns2} Con{c, cs2}:
-      Functions.cons(U32.is_eq(j, i), Function{Name.origin(k), c}, Functions.zip(ns2, cs2, U32.inc(i)))
-    case _ _:
+    case Con{c, cs2} Con{Named{+j, +k}, ns2}:
+      +is_it = U32.is_eq(j, i)
+      +h2 = Home.next(is_it, k, h)
+      Functions.con(h2, c, Functions.zip(cs2, Names.next(is_it, Named{j, k}, ns2), U32.inc(i), h2))
+    case Con{c, cs2} Nil{}:
+      Functions.con(h, c, Functions.zip(cs2, Nil{}, U32.inc(i), h))
+    case Nil{} Con{_, _}:
       None{}
 
 def Module.functions.of(+p: List<&2, Word(8n)>) -> Maybe<&2, List<&2, Function>>:
-  Maybe.bind(&2, List<&2, Named>, List<&2, Function>, Maybe.bind(&2, List<&2, Word(8n)>, List<&2, Named>, Bytes.section(p, 0n), c => Name.section(c)), ns =>
-    Maybe.bind(&2, List<&2, List<&2, Word(8n)>>, List<&2, Function>, Maybe.bind(&2, List<&2, Word(8n)>, List<&2, List<&2, Word(8n)>>, Bytes.section(p, 10n), c => Code.section(c)), cs =>
-      Functions.zip(ns, cs, 0)))
+  Maybe.bind(&2, List<&2, Named>, List<&2, Function>, Maybe.bind(&2, List<&2, Word(8n)>, List<&2, Named>, Bytes.section(p, 0n), c => Names.section(c)), ns =>
+    Maybe.bind(&2, List<&2, List<&2, Word(8n)>>, List<&2, Function>, Maybe.bind(&2, List<&2, Word(8n)>, List<&2, List<&2, Word(8n)>>, Bytes.section(p, 10n), c => Codes.section(c)), cs =>
+      Functions.zip(cs, ns, 0, None{})))
 
-# the functions of the module of the bytes p, in the order of their numbers: what
-# the name of each says, and its code
+# the functions of the module with the bytes p, in the order of their numbers
 def Module.functions(p: List<&2, Word(8n)>) -> Maybe<&2, List<&2, Function>>:
   Module.functions.of(List.drop(&2, Word(8n), p, 8n))
 
-# functions of the origin o, with the codes cs
-def Functions.of(cs: List<&2, List<&2, Word(8n)>>, +o: Origin) -> List<&2, Function>:
+# Functions of a book
+# -------------------
+
+# the numbers of a program: of the first function of each side of a def, and of the
+# labels
+type Numbering is Data:
+  Numbering{fs: Lk.Firsts, ls: Nm.Trie<Nat>}
+
+# the functions of h with the codes cs
+def Functions.of(cs: List<&2, List<&2, Word(8n)>>, +h: Nt.Home) -> List<&2, Function>:
   match cs:
     case Nil{}:
       Nil{}
     case Con{c, rest}:
-      Con{Function{o, c}, Functions.of(rest, o)}
+      Con{Function{h, c}, Functions.of(rest, h)}
 
-# the codes of the functions of an object. t: the numbers of the functions and of
-# the labels
-def Bodies.codes(bs: List<&2, Em.Body>, +t: Lk.Table) -> List<&2, List<&2, Word(8n)>>:
+# the codes of the functions bs, the last one first, then r. t: the numbers of the
+# names in the tables of their object
+def Bodies.codes(bs: List<&2, Ob.Body>, +t: Lk.Rows, r: List<&2, List<&2, Word(8n)>>) -> List<&2, List<&2, Word(8n)>>:
   match bs:
     case Nil{}:
-      Nil{}
-    case Con{Em.Body{_, _, ps}, rest}:
-      Con{Lk.Pieces.link(ps, t, Nil{}), Bodies.codes(rest, t)}
+      r
+    case Con{Ob.Body{_, _, ps}, rest}:
+      Bodies.codes(rest, t, Con{Lk.Parts.link(ps, t, Nil{}), r})
 
-# the functions that the compiler makes of the defs ds, def by def
-def Defs.functions(ds: List<&2, Bk.Def>, +kn: Bd.Known, +t: Lk.Table) -> List<&2, Function>:
-  match ds:
+# the codes of the functions of o in a program with the numbers t
+def Obj.codes(o: Ob.Obj, t: Numbering) -> List<&2, List<&2, Word(8n)>>:
+  match o t:
+    case Ob.Obj{_, _, bs, tb} Numbering{fs, ls}:
+      Bodies.codes(bs, Lk.Tables.rows(tb, fs, ls), Nil{})
+
+def Got.functions(g: Bd.Got<Bd.Book>, h: Nt.Home, t: Numbering) -> List<&2, Function>:
+  match g:
+    case Bd.Got{Some{Bd.Out{ob, _, _}}, _}:
+      Functions.of(Obj.codes(ob, t), h)
+    case Bd.Got{None{}, _}:
+      Nil{}
+
+# what the compiler makes for each of hs, from the book b
+def Homes.functions(hs: List<&2, Nt.Home>, +b: Bd.Book, +t: Numbering) -> List<&2, Function>:
+  match hs:
     case Nil{}:
       Nil{}
-    case Con{+d, rest}:
-      List.append(&2, Function, Functions.of(Bodies.codes(Lk.Obj.bodies(Bd.Out.obj(Bd.Known.out(kn, d))), t), Origin.def{Bd.Def.name(d)}), Defs.functions(rest, kn, t))
-
-# the defs of a book, each name once, in the order of their names
-def Book.defs(ds: List<&2, Bk.Def>) -> List<&2, Bk.Def>:
-  Lk.Trie.values(Bk.Def, Bd.Defs.of(ds), Nil{})
+    case Con{+h, rest}:
+      List.append(&2, Function, Got.functions(Bd.Book.get(b, h), h, t), Homes.functions(rest, b, t))
 
 # LAW, every function has the right origin: the functions of a program, read back
 # from its bytes with their names, are some of the compiler's own (cs), which are
-# marked as such, and then those that the compiler makes of each def of the book,
-# with the name of this def. small: the sizes in a module are numbers of 32 bits
+# marked as such, and then those that the compiler makes, for each of some hs, of
+# the def that their names say. m: the fuel, which is less than n when the program
+# is too large for a module otherwise
 law every_function_has_the_right_origin:
   for +n: Nat
   for +ds: List<&2, Bk.Def>
-  for small: {U32.to_nat(U32.from_nat(List.length(&2, Word(8n), Bd.Book.build(n, ds)))) == List.length(&2, Word(8n), Bd.Book.build(n, ds)) : Nat}
+  for has: {Bd.Book.build(n, ds) != Nil{} : List<&2, Word(8n)>}
+  exs m: Nat
   exs cs: List<&2, List<&2, Word(8n)>>
-  exs t: Lk.Table
-  {Module.functions(Bd.Book.build(n, ds)) == Some{List.append(&2, Function, Functions.of(cs, Origin.own{}), Defs.functions(Book.defs(ds), Book.known(n, ds), t))} : Maybe<&2, List<&2, Function>>}
+  exs hs: List<&2, Nt.Home>
+  exs t: Numbering
+  {Module.functions(Bd.Book.build(n, ds)) == Some{List.append(&2, Function, Functions.of(cs, Nt.Home.rt{}), Homes.functions(hs, Bd.Book{Bd.Defs.of(ds), Bd.Known.of(m, ds)}, t))} : Maybe<&2, List<&2, Function>>}

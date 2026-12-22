@@ -35,9 +35,9 @@ type Fr is Data:
   Fr.fun0{q: Bk.Quan, k: List<&2, Word(8n)>, v: Bk.Term}
   # the values x and xs are the arguments; t: they are raw
   Fr.app{t: Bool, q: Bk.Quan, x: Gh.G, xs: List<&2, Pd.AI>}
-  # one of the 1n+n arguments of a call of k runs: R are those before, the last
-  # one first, and rest those after
-  Fr.sl{k: List<&2, Word(8n)>, v: Bk.Term, R: Gh.G, q: Bk.Quan, rest: List<&2, SI>, es: Gh.G, n: Nat}
+  # one of the arguments of a call of k runs: R are those before, the last one
+  # first, and rest those after
+  Fr.sl{k: List<&2, Word(8n)>, v: Bk.Term, R: Gh.G, q: Bk.Quan, rest: List<&2, SI>, es: Gh.G}
   Fr.let{q: Bk.Quan, f: Bk.Term, es: Gh.G}
   Fr.tupb{q: Bk.Quan, b: Bk.Term, es: Gh.G}
   Fr.tupa{q: Bk.Quan, a: Gh.G}
@@ -53,9 +53,9 @@ type Cf is Data:
   # the term u runs
   Cf.ev{u: Bk.Term, es: Gh.G, fs: List<&2, Fr>}
   # the arguments of the spine u run, then rest
-  Cf.sa{u: Bk.Term, es: Gh.G, k: List<&2, Word(8n)>, v: Bk.Term, rest: List<&2, SI>, n: Nat, fs: List<&2, Fr>}
+  Cf.sa{u: Bk.Term, es: Gh.G, k: List<&2, Word(8n)>, v: Bk.Term, rest: List<&2, SI>, fs: List<&2, Fr>}
   # the arguments R and then a are values, and rest runs next
-  Cf.sp{k: List<&2, Word(8n)>, v: Bk.Term, q: Bk.Quan, a: Gh.G, R: Gh.G, rest: List<&2, SI>, es: Gh.G, n: Nat, fs: List<&2, Fr>}
+  Cf.sp{k: List<&2, Word(8n)>, v: Bk.Term, q: Bk.Quan, a: Gh.G, R: Gh.G, rest: List<&2, SI>, es: Gh.G, fs: List<&2, Fr>}
   # g is the value
   Cf.ret{g: Gh.G, fs: List<&2, Fr>}
   # a raw pair runs
@@ -90,9 +90,17 @@ def spn(o: Nv.Out) -> Nv.Spine:
     case Nv.Out{_, _, _, _, p}:
       p
 
+# which arguments of the spine p are dead, the last one first
+def spd(p: Nv.Spine) -> List<&2, Bool>:
+  match p:
+    case Nv.Spine.of{_, ds, _}:
+      ds
+    case Nv.Spine.none{}:
+      Nil{}
+
 # the code of the term x
 def xo(+sg: Nm.Trie<Nv.Sig>, x: Bk.Term, es: Gh.G) -> Nv.Out:
-  Pd.OU(sg, x, es, False{}, Nil{})
+  Pd.OU(sg, x, es, None{}, Nil{})
 
 # the environment list of the code o
 def xe(o: Nv.Out, +vs: Cd.Val) -> Cd.Val:
@@ -102,33 +110,43 @@ def xe(o: Nv.Out, +vs: Cd.Val) -> Cd.Val:
 def xc(dead: Bool, +o: Nv.Out) -> Cd.Code:
   Nv.Code.pick(dead, Nv.Out.code(o), N.rw(o))
 
-# the list of the values R
+# the values R, the last one first
 def lst(+sg: Nm.Trie<Nv.Sig>, R: Gh.G) -> Cd.Val:
   match R:
-    case Gh.G.arg{q, a, b}:
-      N.ar(Cd.Quan.is_dead(q), Gh.val(sg, a), lst(sg, b))
+    case Gh.G.arg{_, a, b}:
+      Cd.Val.con{Gh.val(sg, a), lst(sg, b)}
     case _:
       Cd.Val.nil{}
+
+# which of them are dead
+def dl(R: Gh.G) -> List<&2, Bool>:
+  match R:
+    case Gh.G.arg{q, _, b}:
+      Con{Cd.Quan.is_dead(q), dl(b)}
+    case _:
+      Nil{}
 
 # the frame that waits for the value of f, and then runs x
 def kf.x(+sg: Nm.Trie<Nv.Sig>, f: Cd.Code, dead: Bool, x: Bk.Term, +es: Gh.G) -> Cd.Frame:
   +o = xo(sg, x, es)
   Cd.Frame{Nv.Code.then(f, xc(dead, o)), xe(o, Gh.val(sg, es))}
 
-def kf.slot(R: Gh.G, d: Bool, +sg: Nm.Trie<Nv.Sig>) -> Cd.Frame:
+# the frame that waits for the argument after R
+def kf.slot(R: Gh.G, +sg: Nm.Trie<Nv.Sig>) -> Cd.Frame:
   match R:
-    case Gh.G.arg{q, a, b}:
-      Cd.Frame{Nv.Spine.next(d), P.en1(N.ar(Cd.Quan.is_dead(q), Gh.val(sg, a), lst(sg, b)))}
+    case Gh.G.arg{_, a, b}:
+      Cd.Frame{Nv.Spine.next(), P.en1(Cd.Val.con{Gh.val(sg, a), lst(sg, b)})}
     case _:
-      Cd.Frame{Nv.Spine.first(d), Cd.Val.nil{}}
+      Cd.Frame{Nv.Spine.first(), Cd.Val.nil{}}
 
-# the frames of the arguments that have not run, and of the call
-def spf(+sg: Nm.Trie<Nv.Sig>, rest: List<&2, SI>, +es: Gh.G, +k: List<&2, Word(8n)>, +n: Nat, kf: List<&2, Cd.Frame>) -> List<&2, Cd.Frame>:
+# the frames of the arguments that have not run, and of the call; ds: which of
+# the arguments before are dead, the last one first
+def spf(+sg: Nm.Trie<Nv.Sig>, rest: List<&2, SI>, +es: Gh.G, +k: List<&2, Word(8n)>, ds: List<&2, Bool>, kf: List<&2, Cd.Frame>) -> List<&2, Cd.Frame>:
   match rest:
     case Nil{}:
-      Con{Cd.Frame{Nv.Spine.call(1n+n, k), Cd.Val.nil{}}, kf}
+      Con{Cd.Frame{Nv.Spine.call(ds, Nv.Atom.e(), 1n, k, Nil{}), Cd.Val.nil{}}, kf}
     case Con{SI{+q, x}, r}:
-      Con{kf.x(sg, Nv.Spine.next(Cd.Quan.is_dead(q)), Cd.Quan.is_dead(q), x, es), spf(sg, r, es, k, n, kf)}
+      Con{kf.x(sg, Nv.Spine.next(), Cd.Quan.is_dead(q), x, es), spf(sg, r, es, k, Con{Cd.Quan.is_dead(q), ds}, kf)}
 
 def kfr(+sg: Nm.Trie<Nv.Sig>, f: Fr, kf: List<&2, Cd.Frame>) -> List<&2, Cd.Frame>:
   match f:
@@ -137,14 +155,14 @@ def kfr(+sg: Nm.Trie<Nv.Sig>, f: Fr, kf: List<&2, Cd.Frame>) -> List<&2, Cd.Fram
     case Fr.fun{q, f0}:
       Con{Cd.Frame{Cd.Code.app{Cd.Quan.is_dead(q), Cd.Atom.loc{0n}, Cd.Atom.loc{1n}}, P.en1(Gh.val(sg, f0))}, kf}
     case Fr.fun0{q, k, _}:
-      Con{Cd.Frame{Cd.Code.app{Cd.Quan.is_dead(q), Cd.Atom.glo{k}, Cd.Atom.loc{0n}}, Cd.Val.nil{}}, kf}
+      Con{Cd.Frame{Cd.Code.call{k, [Nv.Atom.flag(Cd.Quan.is_dead(q)), Cd.Atom.loc{0n}]}, Cd.Val.nil{}}, kf}
     case Fr.app{t, q, x, xs}:
       Con{Cd.Frame{Cd.Code.apply{t, Cd.Atom.loc{1n}, Cd.Atom.loc{0n}}, P.en1(N.ar(Cd.Quan.is_dead(q), Gh.val(sg, x), Pd.plx(sg, xs)))}, kf}
-    case Fr.sl{k, _, R, q, rest, es, n}:
-      Con{kf.slot(R, Cd.Quan.is_dead(q), sg), spf(sg, rest, es, k, n, kf)}
+    case Fr.sl{k, _, +R, q, rest, es}:
+      Con{kf.slot(R, sg), spf(sg, rest, es, k, Con{Cd.Quan.is_dead(q), dl(R)}, kf)}
     case Fr.let{+q, f0, +es}:
-      +o = Nv.Term.out(sg, f0, Con{Cd.Quan.is_dead(q), Gh.tns(es)}, False{}, None{}, Nil{})
-      Con{Cd.Frame{Nv.Lam.bind(q, N.ms(o), Cd.Atom.loc{1n}, 2n, Nil{}, Nv.Atom.p(), Nv.Out.code(o)), P.en1(P.pick(Nv.Mask.tail(N.ms(o)), Gh.val(sg, es)))}, kf}
+      +o = Nv.Term.out(sg, f0, Con{Cd.Quan.is_dead(q), Gh.tns(es)}, None{}, None{}, Nil{})
+      Con{Cd.Frame{Nv.Lam.bind(None{}, q, N.ms(o), Cd.Atom.loc{1n}, 2n, Nil{}, Nv.Atom.p(), Nv.Out.code(o)), P.en1(P.pick(Nv.Mask.tail(N.ms(o)), Gh.val(sg, es)))}, kf}
     case Fr.tupb{q, b, es}:
       Con{kf.x(sg, Cd.Code.pair_b(q), False{}, b, es), kf}
     case Fr.tupa{q, a}:
@@ -169,23 +187,23 @@ def kfs(+sg: Nm.Trie<Nv.Sig>, fs: List<&2, Fr>, kf: List<&2, Cd.Frame>) -> List<
     case Con{f, rest}:
       kfr(sg, f, kfs(sg, rest, kf))
 
-def kst(+sg: Nm.Trie<Nv.Sig>, s: Cf, kf: List<&2, Cd.Frame>) -> Cd.Step:
+def kst(+ds: List<&2, Bk.Def>, s: Cf, kf: List<&2, Cd.Frame>) -> Cd.Step:
   match s:
     case Cf.ev{u, es, fs}:
-      Pd.stE(sg, u, es, False{}, kfs(sg, fs, kf))
-    case Cf.sa{u, +es, k, _, rest, n, fs}:
-      +o = xo(sg, u, es)
-      N.St(ac(o), xe(o, Gh.val(sg, es)), spf(sg, rest, es, k, n, kfs(sg, fs, kf)))
-    case Cf.sp{k, _, q, a, R, rest, es, n, fs}:
-      Cd.Step.ret(N.ar(Cd.Quan.is_dead(q), Gh.val(sg, a), lst(sg, R)), spf(sg, rest, es, k, n, kfs(sg, fs, kf)))
+      Pd.stE(Nv.Sigs.of(ds), u, es, kfs(Nv.Sigs.of(ds), fs, kf))
+    case Cf.sa{u, +es, k, _, rest, fs}:
+      +o = xo(Nv.Sigs.of(ds), u, es)
+      N.St(ac(o), xe(o, Gh.val(Nv.Sigs.of(ds), es)), spf(Nv.Sigs.of(ds), rest, es, k, spd(spn(o)), kfs(Nv.Sigs.of(ds), fs, kf)))
+    case Cf.sp{k, _, +q, a, +R, rest, es, fs}:
+      Cd.Step.ret(Cd.Val.con{Gh.val(Nv.Sigs.of(ds), a), lst(Nv.Sigs.of(ds), R)}, spf(Nv.Sigs.of(ds), rest, es, k, Con{Cd.Quan.is_dead(q), dl(R)}, kfs(Nv.Sigs.of(ds), fs, kf)))
     case Cf.ret{g, fs}:
-      Cd.Step.ret(Gh.val(sg, g), kfs(sg, fs, kf))
+      Cd.Step.ret(Gh.val(Nv.Sigs.of(ds), g), kfs(Nv.Sigs.of(ds), fs, kf))
     case Cf.tp{q, a, b, fs}:
-      Cd.Step.eval(Cd.Val.tup{q, Gh.val(sg, a), Gh.val(sg, b)}, kfs(sg, fs, kf))
+      Cd.Step.eval(Cd.Val.tup{q, Gh.val(Nv.Sigs.of(ds), a), Gh.val(Nv.Sigs.of(ds), b)}, kfs(Nv.Sigs.of(ds), fs, kf))
     case Cf.bd{_, fs}:
-      N.St(Cd.Code.stuck{}, Cd.Val.nil{}, kfs(sg, fs, kf))
+      N.St(Cd.Code.stuck{}, Cd.Val.nil{}, kfs(Nv.Sigs.of(ds), fs, kf))
     case Cf.cal{f, q, x, fs}:
-      Cd.Step.app(Cd.Quan.is_dead(q), Gh.val(sg, f), Gh.val(sg, x), kfs(sg, fs, kf))
+      Cd.Step.app(Nv.Book.code(ds), Cd.Quan.is_dead(q), Gh.val(Nv.Sigs.of(ds), f), Gh.val(Nv.Sigs.of(ds), x), kfs(Nv.Sigs.of(ds), fs, kf))
 
 # Eval
 # ----
@@ -207,7 +225,7 @@ def cxf(f: Fr, cs: List<&2, Cx.C>) -> List<&2, Cx.C>:
       Con{Cx.C.fun{q, Bk.Term.Ref{k}}, cs}
     case Fr.app{_, q, x, xs}:
       Con{Cx.C.args{Con{El.Arg{q, Gh.tm(x)}, Pd.agx(xs)}}, cs}
-    case Fr.sl{k, _, R, q, rest, es, _}:
+    case Fr.sl{k, _, R, q, rest, es}:
       Con{Cx.C.fun{q, Gh.rt(Gh.xa(R), k)}, Con{Cx.C.args{agS(rest, Gh.te(es))}, cs}}
     case Fr.let{q, f0, es}:
       Con{Cx.C.let{q, El.Term.subst(f0, Gh.te(es), 1n)}, cs}
@@ -237,9 +255,9 @@ def tms(s: Cf) -> Bk.Term:
   match s:
     case Cf.ev{u, es, fs}:
       Cx.plugs(cx(fs), El.Term.subst(u, Gh.te(es), 0n))
-    case Cf.sa{u, +es, _, _, rest, _, fs}:
+    case Cf.sa{u, +es, _, _, rest, fs}:
       Cx.plugs(cx(fs), El.Term.spine(agS(rest, Gh.te(es)), El.Term.subst(u, Gh.te(es), 0n)))
-    case Cf.sp{k, _, q, a, R, rest, es, _, fs}:
+    case Cf.sp{k, _, q, a, R, rest, es, fs}:
       Cx.plugs(cx(fs), El.Term.spine(agS(rest, Gh.te(es)), Bk.Term.App{q, Gh.rt(Gh.xa(R), k), Gh.tm(a)}))
     case Cf.ret{g, fs}:
       Cx.plugs(cx(fs), Gh.tm(g))
@@ -262,7 +280,7 @@ def isw(v: Bk.Term, R: Gh.G) -> Bool:
 
 def alf(f: Fr, b: Bool) -> Bool:
   match f:
-    case Fr.sl{_, v, R, _, _, _, _}:
+    case Fr.sl{_, v, R, _, _, _}:
       b && isw(v, R)
     case _:
       b
@@ -278,9 +296,9 @@ def als(s: Cf) -> Bool:
   match s:
     case Cf.ev{_, _, fs}:
       al(fs)
-    case Cf.sa{_, _, _, _, _, _, fs}:
+    case Cf.sa{_, _, _, _, _, fs}:
       al(fs)
-    case Cf.sp{_, _, _, _, _, _, _, _, fs}:
+    case Cf.sp{_, _, _, _, _, _, _, fs}:
       al(fs)
     case Cf.ret{_, fs}:
       al(fs)
@@ -334,7 +352,7 @@ def fwf(f: Fr, +a: Nat) -> Nat:
       2n+a
     case Fr.app{+t, q, x, xs}:
       aw(t, Con{Pd.AI{t, q, x}, xs}, a)
-    case Fr.sl{_, _, R, _, rest, es, _}:
+    case Fr.sl{_, _, R, _, rest, es}:
       1n+Nat.add(lw(R), 3n+spw(rest, Wt.gws(es), a))
     case Fr.let{_, _, _}:
       a
@@ -364,9 +382,9 @@ def mw(s: Cf) -> Nat:
   match s:
     case Cf.ev{u, es, fs}:
       Wt.uw(u, Wt.gws(es), fw(fs))
-    case Cf.sa{u, +es, _, _, rest, _, fs}:
+    case Cf.sa{u, +es, _, _, rest, fs}:
       Wt.uw(u, Wt.gws(es), spw(rest, Wt.gws(es), fw(fs)))
-    case Cf.sp{_, _, _, _, R, rest, es, _, fs}:
+    case Cf.sp{_, _, _, _, R, rest, es, fs}:
       3n+Nat.add(lw(R), spw(rest, Wt.gws(es), fw(fs)))
     case Cf.ret{_, fs}:
       fw(fs)
@@ -398,10 +416,10 @@ def sln(rest: List<&2, SI>) -> Nat:
     case Con{_, r}:
       1n+sln(r)
 
-# i arguments, one more, and rest are the 1n+n arguments of a call of a def of
-# the body v, which takes more than n
-def CntOk(-i: Nat, -rest: List<&2, SI>, -n: Nat, -v: Bk.Term) -> Data:
-  K.P2({Nat.add(i, sln(rest)) == n : Nat}, {Ar.few(Nv.Term.arity(v), n) == True{} : Bool})
+# i arguments, one more, and rest are the arguments of a call of a def of the
+# body v: the walk of v needs them all
+def CntOk(-i: Nat, -rest: List<&2, SI>, -v: Bk.Term) -> Data:
+  {Ar.few(Nv.Term.arity(v), Nat.add(i, sln(rest))) == True{} : Bool}
 
 def AOk(xs: List<&2, Pd.AI>, +t: Bool, -ds: List<&2, Bk.Def>) -> Data:
   match xs:
@@ -420,8 +438,8 @@ def FrOk(f: Fr, -ds: List<&2, Bk.Def>) -> Data:
       K.P2({Cd.Quan.is_dead(q) == False{} : Bool}, DefOk(ds, k, v))
     case Fr.app{+t, q, x, xs}:
       AOk(Con{Pd.AI{t, q, x}, xs}, t, ds)
-    case Fr.sl{k, +v, +R, q, rest, es, n}:
-      K.P2({Cd.Quan.is_dead(q) == False{} : Bool}, K.P2(DefOk(ds, k, v), K.P2(Gh.wf(R, ds), K.P2(Gh.wf(es, ds), CntOk(rln(R), rest, n, v)))))
+    case Fr.sl{k, +v, +R, q, rest, es}:
+      K.P2({Cd.Quan.is_dead(q) == False{} : Bool}, K.P2(DefOk(ds, k, v), K.P2(Gh.wf(R, ds), K.P2(Gh.wf(es, ds), CntOk(rln(R), rest, v)))))
     case Fr.let{q, _, es}:
       K.P2({Cd.Quan.is_dead(q) == False{} : Bool}, Gh.wf(es, ds))
     case Fr.tupb{q, _, es}:
@@ -446,18 +464,26 @@ def FsOk(fs: List<&2, Fr>, -ds: List<&2, Bk.Def>) -> Data:
     case Con{f, rest}:
       K.P2(FrOk(f, ds), FsOk(rest, ds))
 
-# u is the call of k with 1n+i arguments, in code that runs them first
-def SaOk(-sg: Nm.Trie<Nv.Sig>, -u: Bk.Term, -es: Gh.G, -k: List<&2, Word(8n)>, -i: Nat) -> Data:
-  Sigma<&2, &2, Nat, r => {spn(xo(sg, u, es)) == Nv.Spine.of{k, 1n+i, r} : Nv.Spine}>
+def bln(ds: List<&2, Bool>) -> Nat:
+  match ds:
+    case Nil{}:
+      0n
+    case Con{_, rest}:
+      1n+bln(rest)
+
+# u is the call of k with the arguments before rest, in code that runs them first
+def SaOk(-sg: Nm.Trie<Nv.Sig>, -u: Bk.Term, -es: Gh.G, -k: List<&2, Word(8n)>, -rest: List<&2, SI>, -v: Bk.Term) -> Data:
+  Sigma<&2, &2, Bool, d => Sigma<&2, &2, List<&2, Bool>, b => Sigma<&2, &2, Nat, r =>
+    K.P2({spn(xo(sg, u, es)) == Nv.Spine.of{k, Con{d, b}, r} : Nv.Spine}, CntOk(bln(b), rest, v))>>>
 
 def Ok(s: Cf, -ds: List<&2, Bk.Def>) -> Data:
   match s:
     case Cf.ev{_, es, fs}:
       K.P2(Gh.wf(es, ds), FsOk(fs, ds))
-    case Cf.sa{u, +es, +k, +v, rest, n, fs}:
-      K.P2(DefOk(ds, k, v), K.P2(Gh.wf(es, ds), K.P2(FsOk(fs, ds), Sigma<&2, &2, Nat, i => K.P2(SaOk(Nv.Sigs.of(ds), u, es, k, i), CntOk(i, rest, n, v))>)))
-    case Cf.sp{k, +v, q, +a, +R, rest, es, n, fs}:
-      K.P2(DefOk(ds, k, v), K.P2(Gh.wf(Gh.G.arg{q, a, R}, ds), K.P2(Gh.wf(es, ds), K.P2(FsOk(fs, ds), CntOk(rln(R), rest, n, v)))))
+    case Cf.sa{u, +es, +k, +v, rest, fs}:
+      K.P2(DefOk(ds, k, v), K.P2(Gh.wf(es, ds), K.P2(FsOk(fs, ds), SaOk(Nv.Sigs.of(ds), u, es, k, rest, v))))
+    case Cf.sp{k, +v, q, +a, +R, rest, es, fs}:
+      K.P2(DefOk(ds, k, v), K.P2(Gh.wf(Gh.G.arg{q, a, R}, ds), K.P2(Gh.wf(es, ds), K.P2(FsOk(fs, ds), CntOk(rln(R), rest, v)))))
     case Cf.ret{+g, fs}:
       K.P2({Gh.full(g) == True{} : Bool}, K.P2(Gh.wf(g, ds), FsOk(fs, ds)))
     case Cf.tp{_, a, b, fs}:
@@ -491,9 +517,10 @@ def isfin(s: Cf) -> Bool:
     case _:
       False{}
 
-# what the state s does next
+# What the state s does next. w: the most words that the machine holds where a
+# block ends, on the way to s2
 type Res<-ds: List<&2, Bk.Def>, -kf: List<&2, Cd.Frame>, -s: Cf> is Data:
-  Res.go{s2: Cf, nf: {isfin(s) == False{} : Bool}, ok: Ok(s2, ds), k: K.KR1(Nv.Book.code(ds), kst(Nv.Sigs.of(ds), s, kf), kst(Nv.Sigs.of(ds), s2, kf)), r: Rv(als(s), als(s2), ds, tms(s), mw(s), tms(s2), mw(s2))}
-  Res.stuck{k: K.KR(Nv.Book.code(ds), kst(Nv.Sigs.of(ds), s, kf), Cd.Step.stuck{}), r: Gh.Imp(als(s), Ev.Stk(ds, tms(s)))}
+  Res.go{s2: Cf, nf: {isfin(s) == False{} : Bool}, ok: Ok(s2, ds), w: Nat, k: K.KE(Nv.Book.code(ds), kst(ds, s, kf), kst(ds, s2, kf), w), r: Rv(als(s), als(s2), ds, tms(s), mw(s), tms(s2), mw(s2))}
+  Res.stuck{w: Nat, k: K.KP(Nv.Book.code(ds), kst(ds, s, kf), Cd.Step.stuck{}, w), r: Gh.Imp(als(s), Ev.Stk(ds, tms(s)))}
   # it is a value, with no frame
   Res.fin{g: Gh.G, hf: {Gh.full(g) == True{} : Bool}, hw: Gh.wf(g, ds), e: {s == Cf.ret{g, Nil{}} : Cf}}

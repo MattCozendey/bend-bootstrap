@@ -22,10 +22,10 @@ type Place is Data:
   Place.lo{p: Place}
   Place.hi{p: Place}
 
-# the names that the code uses, each with its place: the labels, the defs whose
-# calls it runs, and the defs that it has as values
+# the names that the code uses, each with its place: the labels, and the defs, for
+# each of their sets of functions
 type Tables is Data:
-  Tables{ls: Nm.Trie<Place>, cs: Nm.Trie<Place>, vs: Nm.Trie<Place>}
+  Tables{ls: Nm.Trie<Place>, cs: Nm.Trie<Place>, vs: Nm.Trie<Place>, ts: Nm.Trie<Place>}
 
 def Place.if(zero: Bool, lo: Unit -> Place, hi: Unit -> Place) -> Place:
   match zero:
@@ -66,8 +66,8 @@ type Part is Data:
   Part.byte{b: U32}
   # four bytes, the first one lowest
   Part.four{w: U32}
-  Part.fn{v: Bool, p: Place, u: Nat}
-  Part.ref{hi: U32, v: Bool, p: Place, u: Nat}
+  Part.fn{s: Nt.Side, p: Place, u: Nat}
+  Part.ref{hi: U32, s: Nt.Side, p: Place, u: Nat}
   Part.kind{p: Place}
   Part.ctor{p: Place, flags: U32, lo: U32}
   Part.lab{p: Place}
@@ -112,42 +112,33 @@ def Part.size(p: Part) -> Nat:
 type Named is Data:
   Named{p: Part, t: Tables}
 
-def Tables.label.of(a: Added, cs: Nm.Trie<Place>, vs: Nm.Trie<Place>, f: Place -> Part) -> Named:
+def Added.named(a: Added, t: Nm.Trie<Place> -> Tables, f: Place -> Part) -> Named:
   match a:
-    case Added{ls, p}:
-      Named{f(p), Tables{ls, cs, vs}}
+    case Added{t0, p}:
+      Named{f(p), t(t0)}
 
 def Tables.label(k: List<&2, Word(8n)>, t: Tables, f: Place -> Part) -> Named:
   match t:
-    case Tables{ls, cs, vs}:
-      Tables.label.of(Table.add(k, ls), cs, vs, f)
+    case Tables{ls, cs, vs, ts}:
+      Added.named(Table.add(k, ls), ls2 => Tables{ls2, cs, vs, ts}, f)
 
-def Tables.call.of(a: Added, ls: Nm.Trie<Place>, vs: Nm.Trie<Place>, f: Place -> Part) -> Named:
-  match a:
-    case Added{cs, p}:
-      Named{f(p), Tables{ls, cs, vs}}
-
-def Tables.value.of(a: Added, ls: Nm.Trie<Place>, cs: Nm.Trie<Place>, f: Place -> Part) -> Named:
-  match a:
-    case Added{vs, p}:
-      Named{f(p), Tables{ls, cs, vs}}
-
-# v: k is a value here
-def Tables.def(v: Bool, k: List<&2, Word(8n)>, t: Tables, f: Place -> Part) -> Named:
-  match v t:
-    case False{} Tables{ls, cs, vs}:
-      Tables.call.of(Table.add(k, cs), ls, vs, f)
-    case True{} Tables{ls, cs, vs}:
-      Tables.value.of(Table.add(k, vs), ls, cs, f)
+def Tables.def(s: Nt.Side, k: List<&2, Word(8n)>, t: Tables, f: Place -> Part) -> Named:
+  match s t:
+    case Nt.Side.call{} Tables{ls, cs, vs, ts}:
+      Added.named(Table.add(k, cs), cs2 => Tables{ls, cs2, vs, ts}, f)
+    case Nt.Side.value{} Tables{ls, cs, vs, ts}:
+      Added.named(Table.add(k, vs), vs2 => Tables{ls, cs, vs2, ts}, f)
+    case Nt.Side.tree{} Tables{ls, cs, vs, ts}:
+      Added.named(Table.add(k, ts), ts2 => Tables{ls, cs, vs, ts2}, f)
 
 def Piece.part(p: Em.Piece, t: Tables) -> Named:
   match p:
     case Em.Piece.byte{b}:
       Named{Part.byte{b}, t}
-    case Em.Piece.fn{+v, k, u}:
-      Tables.def(v, k, t, q => Part.fn{v, q, u})
-    case Em.Piece.ref{hi, +v, k, u}:
-      Tables.def(v, k, t, q => Part.ref{hi, v, q, u})
+    case Em.Piece.fn{+s, k, u}:
+      Tables.def(s, k, t, q => Part.fn{s, q, u})
+    case Em.Piece.ref{hi, +s, k, u}:
+      Tables.def(s, k, t, q => Part.ref{hi, s, q, u})
     case Em.Piece.kind{k}:
       Tables.label(k, t, q => Part.kind{q})
     case Em.Piece.ctor{k, flags, lo}:
@@ -194,7 +185,7 @@ type Obj is Data:
     bs: List<&2, Body>, t: Tables}
 
 def Obj.empty() -> Obj:
-  Obj{0n, 0n, Nil{}, Tables{Nm.Trie.empty{}, Nm.Trie.empty{}, Nm.Trie.empty{}}}
+  Obj{0n, 0n, Nil{}, Tables{Nm.Trie.empty{}, Nm.Trie.empty{}, Nm.Trie.empty{}, Nm.Trie.empty{}}}
 
 def Byte.put(b: U32, r: List<&2, U32>) -> List<&2, U32>:
   Con{b, r}
@@ -228,15 +219,15 @@ def Obj.of(fs: List<&2, Nt.Fun>) -> Obj:
 # Homes
 # -----
 
-def Table.homes(+v: Bool, t: Nm.Trie<Place>, r: List<&2, Nt.Home>) -> List<&2, Nt.Home>:
+def Table.homes(+s: Nt.Side, t: Nm.Trie<Place>, r: List<&2, Nt.Home>) -> List<&2, Nt.Home>:
   match t:
     case Nm.Trie.empty{}:
       r
     case Nm.Trie.node{_, k, _, lo, hi}:
-      Con{Nt.Home.of(v, k), Table.homes(v, lo, Table.homes(v, hi, r))}
+      Con{Nt.Home.def{s, k}, Table.homes(s, lo, Table.homes(s, hi, r))}
 
 # the homes of the functions that o uses, each of them once, then r
 def Obj.homes(o: Obj, r: List<&2, Nt.Home>) -> List<&2, Nt.Home>:
   match o:
-    case Obj{_, _, _, Tables{_, cs, vs}}:
-      Table.homes(False{}, cs, Table.homes(True{}, vs, r))
+    case Obj{_, _, _, Tables{_, cs, vs, ts}}:
+      Table.homes(Nt.Side.call{}, cs, Table.homes(Nt.Side.value{}, vs, Table.homes(Nt.Side.tree{}, ts, r)))

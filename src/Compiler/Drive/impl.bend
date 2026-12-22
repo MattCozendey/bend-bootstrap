@@ -1960,7 +1960,7 @@ def Args.prefix(ds: List<&2, Bool>, +d: Bool, p: Sym) -> Maybe<&2, List<&2, Sym>
 def St.build.pap(xs: Maybe<&2, List<&2, Sym>>, c: Maybe<&2, Cd.Code>, cx: Ctx, +s: St, +i: Nat, +k: List<&2, Word(8n)>, +d: Bool, +vs: List<&2, Sym>, w: World) -> Acted:
   match xs:
     case Some{+xs0}:
-      St.build.got(Tab.atoms(St.tab(s), xs0), s, i, Node.pap{k, d, vs}, w, as => Fl.Op.fun{Nt.Fn.val{k, List.length(&2, Sym, xs0)}, as})
+      St.build.got(Tab.atoms(St.tab(s), xs0), s, i, Node.pap{k, d, vs}, w, as => Fl.Op.fun{Nt.Fn.value(k, List.length(&2, Sym, xs0)), as})
     case None{}:
       Made.act(Pap.tpl(c, St.tab(s), d, vs), cx, s, w,
         +g => as => w2 => Hold.of(as, s, i, Node.pap{k, d, vs}, Fl.Val.fun{g, Fl.Val.nil{}}, bs => Fl.Op.fun{g, bs}, w2))
@@ -2750,7 +2750,7 @@ def Part.code(as: List<&2, Fl.Atom>, k: List<&2, Word(8n)>, d: Bool, n: Nat) -> 
       Fl.Code.app{d, Fl.Atom.imm{Fa.Val.glo(k)}, x}
     case Con{a, +rest}:
       +m = Nat.sub(List.length(&2, Fl.Atom, rest), 1n)
-      Fl.Code.op{Fl.Op.fun{Nt.Fn.val{k, 1n+m}, Con{a, List.take(&2, Fl.Atom, rest, m)}}, Fl.Code.app{d, Fl.Atom.loc{n}, Last.of(List.drop(&2, Fl.Atom, rest, m))}}
+      Fl.Code.op{Fl.Op.fun{Nt.Fn.value(k, 1n+m), Con{a, List.take(&2, Fl.Atom, rest, m)}}, Fl.Code.app{d, Fl.Atom.loc{n}, Last.of(List.drop(&2, Fl.Atom, rest, m))}}
     case Nil{}:
       Fl.Code.stuck{}
 
@@ -2786,7 +2786,7 @@ def St.args.some(plain: Bool, +ds: List<&2, Bool>, +m: Nat, xs: List<&2, Sym>, +
 def St.args.of(f: Take, i: Maybe<&2, Fc.Info>, +cx: Ctx, +s: St, +r: St, +k: List<&2, Word(8n)>, +p: Sym, w: World) -> Acted:
   match f i:
     case Take.all{+xs} Some{Fc.Info{_, _, +b, a}}:
-      St.arith(a, xs, cx, s, r, w, w1 => St.small(b, Mode.stays(St.mode(s)), k, p, s, r, w1, w2 => St.tail(cx, s, r, w2, xs, as => Fl.Code.jump{Nt.Fn.def{k, 0n}, as})))
+      St.arith(a, xs, cx, s, r, w, w1 => St.small(b, Mode.stays(St.mode(s)), k, p, s, r, w1, w2 => St.tail(cx, s, r, w2, xs, as => Fl.Code.jump{Nt.Fn.call(k), as})))
     case Take.some{+xs, d, x} Some{Fc.Info{ds, n, b, _}}:
       +m = Nat.add(1n, List.length(&2, Sym, xs))
       St.args.some(Nat.is_le(m, n), ds, m, Syms.snoc(xs, x), d, b, cx, s, r, k, p, w)
@@ -2819,7 +2819,7 @@ def St.call.glo(ds: List<&2, Bool>, cx: Ctx, +s: St, r: St, +d: Bool, f: Sym, k:
 # call f, which is l, with x, for the frames of r
 def St.call.of(l: Look, +cx: Ctx, +s: St, r: St, +d: Bool, f: Sym, x: Sym, w: World) -> Acted:
   match l:
-    case Look.imm{Fl.Val.fun{Nt.Fn.val{+k, 0n}, Fl.Val.nil{}}}:
+    case Look.imm{Fl.Val.fun{Nt.Fn.def{Nt.Side.value{}, +k, 0n}, Fl.Val.nil{}}}:
       St.call.glo(Fc.Info.args(Ctx.info(cx, k)), cx, s, r, d, f, k, x, w)
     case Look.imm{Fl.Val.fun{_, _}}:
       St.tail(cx, s, r, w, [f, x], as => App.code(d, as))
@@ -2902,7 +2902,7 @@ def St.jump.of(b: Maybe<&2, Fc.Body>, stays: Bool, cx: Ctx, +s: St, +k: List<&2,
     case Some{Fc.Body{z, Cd.Def.run{_, c}}} False{}:
       Acted{Act.ask{z, k, St.enter(s, c, [Sym.nil()]), St.stay(s)}, w}
     case _ _:
-      St.tail(cx, s, s, w, Nil{}, as => Fl.Code.jump{Nt.Fn.def{k, 0n}, as})
+      St.tail(cx, s, s, w, Nil{}, as => Fl.Code.jump{Nt.Fn.call(k), as})
 
 def Info.body(i: Maybe<&2, Fc.Info>) -> Maybe<&2, Fc.Body>:
   match i:
@@ -3685,9 +3685,9 @@ def Driven.block(r: Driven, b: Fl.Code -> Fl.Block, bs: List<&2, Fl.Block>, next
     case Driven{None{}, w, h}:
       Blocks{None{}, w, h}
 
-# at most how many acts there are on a path
+# at most how many acts there are on a path: World counts all of them
 def Drive.depth() -> Nat:
-  U32.to_nat(1000000)
+  U32.to_nat(4294967295)
 
 def Plain.if(ok: Bool, t: Tpl) -> Plain:
   match ok:
@@ -3850,7 +3850,7 @@ def Vals.run(ds: List<&2, Bool>, +i: Nat, +k: List<&2, Word(8n)>, +all: List<&2,
       Tpl.run(Tpl{Fl.Way.fun{d}, St.start(c, Args.zip(all, Vals.syms(i)), 1n+i)}, cx, Ctx.fn(cx, i), bs, w, h,
         bs2 => w2 => h2 => Vals.run(Con{e, rest}, 1n+i, k, all, c, cx, bs2, w2, h2))
     case Con{d, Nil{}}:
-      Blocks{Some{Con{Fa.Block.val(True{}, k, i, d, Nil{}, 0n), bs}}, w, h}
+      Blocks{Some{Con{Fl.Block{Nt.Fn.value(k, i), Fl.Way.fun{d}, 1n+i, Fa.Val.code(True{}, k, i, Nil{})}, bs}}, w, h}
     case Nil{}:
       Blocks{None{}, w, h}
 
@@ -3912,10 +3912,10 @@ def Info.own(ns: Nm.Trie<Fc.Info>, i: Fc.Info, d: Cd.Def) -> Nm.Trie<Fc.Info>:
   Nm.Trie.set(Fc.Info, Cd.Def.name(d), Some{i}, ns)
 
 def Def.home(d: Cd.Def) -> Nt.Home:
-  Nt.Home.def{Cd.Def.name(d)}
+  Nt.Home.def{Nt.Side.call{}, Cd.Def.name(d)}
 
 def Val.home(d: Cd.Def) -> Nt.Home:
-  Nt.Home.val{Cd.Def.name(d)}
+  Nt.Home.def{Nt.Side.value{}, Cd.Def.name(d)}
 
 def Call.opt(n: Nat, +ns: Nm.Trie<Fc.Info>, +i: Fc.Info, +d: Cd.Def) -> Opt:
   match n:
@@ -3928,10 +3928,10 @@ def Call.opt(n: Nat, +ns: Nm.Trie<Fc.Info>, +i: Fc.Info, +d: Cd.Def) -> Opt:
 def Value.opt(n: Nat, +ns: Nm.Trie<Fc.Info>, +i: Fc.Info, +d: Cd.Def) -> Opt:
   match n:
     case 0n:
-      Opt{Fa.Def.value(ns, Info.ds(i), d), None{}}
+      Opt{Fa.Def.value(Info.ds(i), d), None{}}
     case 1n+p:
       +z = Fc.Def.size(d)
-      Blocks.opt(Def.values(d, i, Ctx{Val.home(d), d, ns}, Oracle.of(1n+p, z), Acts.of(z)), u => Fa.Def.value(ns, Info.ds(i), d))
+      Blocks.opt(Def.values(d, i, Ctx{Val.home(d), d, ns}, Oracle.of(1n+p, z), Acts.of(z)), u => Fa.Def.value(Info.ds(i), d))
 
 # the best blocks for the calls of the def d that n defs in place of calls allow.
 # i: what is known of d; ns: what is known of the defs that it calls

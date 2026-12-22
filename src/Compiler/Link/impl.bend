@@ -94,26 +94,35 @@ def Numbers.add(t: Nm.Trie<Ob.Place>, r: Numbers) -> Numbers:
     case Nm.Trie.node{h, k, _, lo, hi}:
       Numbers.add(hi, Numbers.add(lo, Numbers.name(h, k, r)))
 
-# the number of the first function of the calls of each def, and of its value
+# the number of the first function of each set of each def
 type Firsts is Data:
-  Firsts{cs: Nm.Trie<Nat>, vs: Nm.Trie<Nat>}
+  Firsts{cs: Nm.Trie<Nat>, vs: Nm.Trie<Nat>, ts: Nm.Trie<Nat>}
 
 def Firsts.set(h: Nt.Home, n: Nat, r: Firsts) -> Firsts:
   match h r:
-    case Nt.Home.def{k} Firsts{cs, vs}:
-      Firsts{Nm.Trie.set(Nat, k, Some{n}, cs), vs}
-    case Nt.Home.val{k} Firsts{cs, vs}:
-      Firsts{cs, Nm.Trie.set(Nat, k, Some{n}, vs)}
+    case Nt.Home.def{Nt.Side.call{}, k} Firsts{cs, vs, ts}:
+      Firsts{Nm.Trie.set(Nat, k, Some{n}, cs), vs, ts}
+    case Nt.Home.def{Nt.Side.value{}, k} Firsts{cs, vs, ts}:
+      Firsts{cs, Nm.Trie.set(Nat, k, Some{n}, vs), ts}
+    case Nt.Home.def{Nt.Side.tree{}, k} Firsts{cs, vs, ts}:
+      Firsts{cs, vs, Nm.Trie.set(Nat, k, Some{n}, ts)}
     case Nt.Home.rt{} r0:
       r0
 
+def Firsts.side(s: Nt.Side, r: Firsts) -> Nm.Trie<Nat>:
+  match s r:
+    case Nt.Side.call{} Firsts{cs, _, _}:
+      cs
+    case Nt.Side.value{} Firsts{_, vs, _}:
+      vs
+    case Nt.Side.tree{} Firsts{_, _, ts}:
+      ts
+
 def Firsts.has(h: Nt.Home, r: Firsts) -> Bool:
-  match h r:
-    case Nt.Home.def{k} Firsts{cs, _}:
-      Maybe.is_some(&2, Nat, Nm.Trie.get(Nat, k, cs))
-    case Nt.Home.val{k} Firsts{_, vs}:
-      Maybe.is_some(&2, Nat, Nm.Trie.get(Nat, k, vs))
-    case Nt.Home.rt{} _:
+  match h:
+    case Nt.Home.def{s, k}:
+      Maybe.is_some(&2, Nat, Nm.Trie.get(Nat, k, Firsts.side(s, r)))
+    case Nt.Home.rt{}:
       True{}
 
 # the numbers of the names of a table, by their places
@@ -159,8 +168,8 @@ type Linker is Data:
 # l with the object o, which comes from h
 def Linker.add(l: Linker, +h: Nt.Home, o: Ob.Obj) -> Linker:
   match l o:
-    case Linker{os, fs, ls, +n, size} Ob.Obj{+m, +more, bs, Ob.Tables{+t, cs, vs}}:
-      Linker{Con{Placed{h, n, Ob.Obj{m, more, bs, Ob.Tables{t, cs, vs}}}, os}, Firsts.set(h, n, fs), Numbers.add(t, ls), Nat.add(m, n), Nat.add(more, size)}
+    case Linker{os, fs, ls, +n, size} Ob.Obj{+m, +more, bs, Ob.Tables{+t, cs, vs, ts}}:
+      Linker{Con{Placed{h, n, Ob.Obj{m, more, bs, Ob.Tables{t, cs, vs, ts}}}, os}, Firsts.set(h, n, fs), Numbers.add(t, ls), Nat.add(m, n), Nat.add(more, size)}
 
 def Linker.has(l: Linker, h: Nt.Home) -> Bool:
   match l:
@@ -177,57 +186,78 @@ def Export.run() -> Em.Body:
 # the linker of a program that starts with the functions fs. rt: the object of the
 # runtime
 def Linker.start(rt: Ob.Obj, fs: List<&2, Nt.Fun>) -> Linker:
-  Linker.add(Linker{Nil{}, Firsts{Nm.Trie.empty{}, Nm.Trie.empty{}}, Numbers{Nm.Trie.empty{}, U32.to_nat(Em.Kind.label())}, 0n, 0n},
+  Linker.add(Linker{Nil{}, Firsts{Nm.Trie.empty{}, Nm.Trie.empty{}, Nm.Trie.empty{}}, Numbers{Nm.Trie.empty{}, U32.to_nat(Em.Kind.label())}, 0n, 0n},
     Nt.Home.rt{}, Ob.Obj.add(Export.run(), Ob.Obj.add(Export.alloc(), Ob.Obj.funs(fs, rt))))
 
 # Code
 # ----
 
-# the number of the function u at the place p
-def Far.number(v: Bool, p: Ob.Place, u: Nat, cs: Row, vs: Row) -> U32:
-  match v:
-    case False{}:
-      U32.from_nat(Nat.add(Row.at(p, cs), u))
-    case True{}:
-      U32.from_nat(Nat.add(Row.at(p, vs), u))
+# the numbers of the names of an object: the kinds of the labels, and the first
+# functions of the sets
+type Rows is Data:
+  Rows{ls: Row, cs: Row, vs: Row, ts: Row}
+
+def Rows.side(s: Nt.Side, r: Rows) -> Row:
+  match s r:
+    case Nt.Side.call{} Rows{_, cs, _, _}:
+      cs
+    case Nt.Side.value{} Rows{_, _, vs, _}:
+      vs
+    case Nt.Side.tree{} Rows{_, _, _, ts}:
+      ts
+
+# the number of the function u of the set s of the def at the place p
+def Rows.fn(s: Nt.Side, p: Ob.Place, u: Nat, r: Rows) -> U32:
+  U32.from_nat(Nat.add(Row.at(p, Rows.side(s, r)), u))
+
+# the kind of the label at the place p
+def Rows.kind(p: Ob.Place, r: Rows) -> U32:
+  match r:
+    case Rows{ls, _, _, _}:
+      U32.from_nat(Row.at(p, ls))
 
 def Ctor.bytes(+hi: U32, lo: U32, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
   Leb10(9n, hi, lo, U32.is_ge(hi, 2147483648), r)
 
 # the bytes of the pieces ps, then r
-def Parts.link(ps: List<&2, Ob.Part>, +ls: Row, +cs: Row, +vs: Row, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
+def Parts.link(ps: List<&2, Ob.Part>, +t: Rows, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
   match ps:
     case Nil{}:
       r
     case Con{Ob.Part.byte{b}, rest}:
-      Parts.link(rest, ls, cs, vs, Put(b, r))
+      Parts.link(rest, t, Put(b, r))
     case Con{Ob.Part.four{w}, rest}:
-      Parts.link(rest, ls, cs, vs, Four(w, r))
-    case Con{Ob.Part.fn{v, p, u}, rest}:
-      Parts.link(rest, ls, cs, vs, Leb4(Far.number(v, p, u, cs, vs), r))
-    case Con{Ob.Part.ref{hi, v, p, u}, rest}:
-      Parts.link(rest, ls, cs, vs, Sleb(hi, Far.number(v, p, u, cs, vs), r))
+      Parts.link(rest, t, Four(w, r))
+    case Con{Ob.Part.fn{s, p, u}, rest}:
+      Parts.link(rest, t, Leb4(Rows.fn(s, p, u, t), r))
+    case Con{Ob.Part.ref{hi, s, p, u}, rest}:
+      Parts.link(rest, t, Sleb(hi, Rows.fn(s, p, u, t), r))
     case Con{Ob.Part.kind{p}, rest}:
-      Parts.link(rest, ls, cs, vs, Leb4(U32.from_nat(Row.at(p, ls)), r))
+      Parts.link(rest, t, Leb4(Rows.kind(p, t), r))
     case Con{Ob.Part.ctor{p, flags, lo}, rest}:
-      Parts.link(rest, ls, cs, vs, Ctor.bytes(Em.Hi(U32.from_nat(Row.at(p, ls)), flags), lo, r))
+      Parts.link(rest, t, Ctor.bytes(Em.Hi(Rows.kind(p, t), flags), lo, r))
     case Con{Ob.Part.lab{p}, rest}:
-      Parts.link(rest, ls, cs, vs, Sleb(Em.Hi(Em.Kind.lab(), Em.Flag.data()), U32.from_nat(Row.at(p, ls)), r))
+      Parts.link(rest, t, Sleb(Em.Hi(Em.Kind.lab(), Em.Flag.data()), Rows.kind(p, t), r))
 
-def Bodies.link(bs: List<&2, Ob.Body>, +ls: Row, +cs: Row, +vs: Row, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
+def Bodies.link(bs: List<&2, Ob.Body>, +t: Rows, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
   match bs:
     case Nil{}:
       r
     case Con{Ob.Body{_, size, ps}, rest}:
-      Bodies.link(rest, ls, cs, vs, Uleb.nat(size, Parts.link(ps, ls, cs, vs, r)))
+      Bodies.link(rest, t, Uleb.nat(size, Parts.link(ps, t, r)))
 
-# the code of the objects os, then r. cs, vs: the first functions; ls: the labels
-def Objs.link(os: List<&2, Placed>, +cs: Nm.Trie<Nat>, +vs: Nm.Trie<Nat>, +ls: Nm.Trie<Nat>, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
+def Tables.rows(t: Ob.Tables, fs: Firsts, ls: Nm.Trie<Nat>) -> Rows:
+  match t fs:
+    case Ob.Tables{tl, tc, tv, tt} Firsts{cs, vs, ts}:
+      Rows{Table.row(tl, ls), Table.row(tc, cs), Table.row(tv, vs), Table.row(tt, ts)}
+
+# the code of the objects os, then r. fs: the first functions; ls: the labels
+def Objs.link(os: List<&2, Placed>, +fs: Firsts, +ls: Nm.Trie<Nat>, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
   match os:
     case Nil{}:
       r
-    case Con{Placed{_, _, Ob.Obj{_, _, bs, Ob.Tables{tl, tc, tv}}}, rest}:
-      Objs.link(rest, cs, vs, ls, Bodies.link(bs, Table.row(tl, ls), Table.row(tc, cs), Table.row(tv, vs), r))
+    case Con{Placed{_, _, Ob.Obj{_, _, bs, t}}, rest}:
+      Objs.link(rest, fs, ls, Bodies.link(bs, Tables.rows(t, fs, ls), r))
 
 # Names
 # -----
@@ -235,9 +265,9 @@ def Objs.link(os: List<&2, Placed>, +cs: Nm.Trie<Nat>, +vs: Nm.Trie<Nat>, +ls: N
 # The last section is the custom section "name", which engines and their tools
 # read (WASM spec, appendix 7.4.1). It gives each function a name that says where
 # it comes from: the function 3 of the calls of the def k is k:3, that of its value
-# is k=3, and one of the compiler's own is rt(3). A def can have any name, but the
-# end of the name tells them apart. When these names take too much room, only the
-# first function of each object has one.
+# is k=3, that of its plain code is k~3, and one of the compiler's own is rt(3). A
+# def can have any name, but the end of the name tells them apart. When these names
+# take too much room, only the first function of each object has one.
 
 def Digits.next.if(nine: Bool, d: U32, rest: List<&2, U32>, more: Unit -> List<&2, U32>) -> List<&2, U32>:
   match nine:
@@ -280,13 +310,21 @@ def Bytes.size(k: List<&2, Word(8n)>) -> Nat:
 def Bytes.snoc(k: List<&2, Word(8n)>, b: U32) -> List<&2, Word(8n)>:
   List.append(&2, Word(8n), k, Put(b, Nil{}))
 
+# :, = and ~
+def Side.sign(s: Nt.Side) -> U32:
+  match s:
+    case Nt.Side.call{}:
+      58
+    case Nt.Side.value{}:
+      61
+    case Nt.Side.tree{}:
+      126
+
 # the names of n functions of h, the first of which is the function i of the module
 def Home.names(h: Nt.Home, n: Nat, i: Nat, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
   match h:
-    case Nt.Home.def{+k}:
-      Names.funs(n, Bytes.snoc(k, 58), 1n+Bytes.size(k), Nil{}, [48], i, r)
-    case Nt.Home.val{+k}:
-      Names.funs(n, Bytes.snoc(k, 61), 1n+Bytes.size(k), Nil{}, [48], i, r)
+    case Nt.Home.def{s, +k}:
+      Names.funs(n, Bytes.snoc(k, Side.sign(s)), 1n+Bytes.size(k), Nil{}, [48], i, r)
     case Nt.Home.rt{}:
       Names.funs(n, Puts([114, 116, 40], Nil{}), 4n, [41], [48], i, r)
 
@@ -310,9 +348,7 @@ def Objs.named(os: List<&2, Placed>, +m: Nat, r: Nat) -> Nat:
 # its size
 def Home.room(h: Nt.Home) -> Nat:
   match h:
-    case Nt.Home.def{k}:
-      Nat.add(24n, Bytes.size(k))
-    case Nt.Home.val{k}:
+    case Nt.Home.def{_, k}:
       Nat.add(24n, Bytes.size(k))
     case Nt.Home.rt{}:
       24n
@@ -431,7 +467,7 @@ def Objs.first(os: List<&2, Placed>) -> Nat:
       Objs.first(rest)
 
 # the module of the objects os, which have n functions and size bytes of code
-def Module.bytes(+os: List<&2, Placed>, cs: Nm.Trie<Nat>, vs: Nm.Trie<Nat>, ls: Nm.Trie<Nat>, +n: Nat, size: Nat) -> List<&2, Word(8n)>:
+def Module.bytes(+os: List<&2, Placed>, fs: Firsts, ls: Nm.Trie<Nat>, +n: Nat, size: Nat) -> List<&2, Word(8n)>:
   Puts([0, 97, 115, 109, 1, 0, 0, 0],
     Section(1, Types.content(U32.to_nat(Objs.top(os, 0))),
     Section(3, Uleb.nat(n, Objs.types(os, Nil{})),
@@ -440,7 +476,7 @@ def Module.bytes(+os: List<&2, Placed>, cs: Nm.Trie<Nat>, vs: Nm.Trie<Nat>, ls: 
     Section(6, Globals.content(),
     Section(7, Exports.content(Nat.sub(Objs.first(os), 2n)),
     Section(9, Puts([1, 0, 65, 0, 11], Uleb.nat(n, Counts(n, Nil{}))),
-    Put(10, Uleb.nat(Nat.add(Ob.Uleb.size(n), size), Uleb.nat(n, Objs.link(os, cs, vs, ls,
+    Put(10, Uleb.nat(Nat.add(Ob.Uleb.size(n), size), Uleb.nat(n, Objs.link(os, fs, ls,
       Names.section(os, Names.most(Nat.is_lt(Objs.room(os, 0n), Nt.Nat.top())))))))))))))))
 
 def Module.if(fits: Bool, bs: Unit -> List<&2, Word(8n)>) -> Maybe<&2, List<&2, Word(8n)>>:
@@ -453,6 +489,6 @@ def Module.if(fits: Bool, bs: Unit -> List<&2, Word(8n)>) -> Maybe<&2, List<&2, 
 # the module of l; None{} when it is too large for the numbers of the format
 def Linker.module(l: Linker) -> Maybe<&2, List<&2, Word(8n)>>:
   match l:
-    case Linker{os, Firsts{cs, vs}, Numbers{ls, m}, +n, +size}:
+    case Linker{os, fs, Numbers{ls, m}, +n, +size}:
       Module.if(Nat.is_lt(n, U32.to_nat(134217728)) && Nat.is_lt(m, U32.to_nat(67108864)) && Nat.is_lt(Nat.add(5n, size), Nt.Nat.top()),
-        u => Module.bytes(os, cs, vs, ls, n, size))
+        u => Module.bytes(os, fs, ls, n, size))

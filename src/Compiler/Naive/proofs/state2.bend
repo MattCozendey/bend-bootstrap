@@ -37,9 +37,8 @@ def few.add(n: Maybe<&2, Nat>, +i: Nat, +j: Nat, h: {Ar.few(n, Nat.add(i, j)) ==
     case None{}:
       {==}
 
-def cnt.few(+i: Nat, +rest: List<&2, S.SI>, -n: Nat, +v: Bk.Term, h: S.CntOk(i, rest, n, v)) -> {Ar.few(Nv.Term.arity(v), i) == True{} : Bool}:
-  (e, f) = h
-  few.add(Nv.Term.arity(v), i, S.sln(rest), (%Equal.sym(Nat, Nat.add(i, S.sln(rest)), n, e) : {Ar.few(Nv.Term.arity(v), _) == True{} : Bool}; f : {Ar.few(Nv.Term.arity(v), Nat.add(i, S.sln(rest))) == True{} : Bool}))
+def cnt.few(+i: Nat, +rest: List<&2, S.SI>, +v: Bk.Term, h: S.CntOk(i, rest, v)) -> {Ar.few(Nv.Term.arity(v), i) == True{} : Bool}:
+  few.add(Nv.Term.arity(v), i, S.sln(rest), h)
 
 def alen.rapp(xs: List<&2, El.Arg>, +ys: List<&2, El.Arg>) -> {Ar.alen(Gh.rapp(xs, ys)) == Nat.add(Ar.alen(xs), Ar.alen(ys)) : Nat}:
   match xs:

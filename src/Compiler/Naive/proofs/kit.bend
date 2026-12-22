@@ -209,21 +209,29 @@ def one(-kd: List<&2, Cd.Def>, +t: Cd.State, -u: Cd.Step, e: {Cd.State.run(1n, k
   %Equal.sym(Maybe<&2, Nat>, Sp.State.words(kd, t), None{}, m) : {At.add(_, At{Cd.State.step(kd, t), 0n}) == At{u, 0n} : At}
   Equal.cong(Cd.Step, At, x => At{x, 0n}, Cd.State.step(kd, t), u, e)
 
-# s goes to t in some number of steps, and no block ends on the way
-def KR(-kd: List<&2, Cd.Def>, -s: Cd.Step, -t: Cd.Step) -> Data:
-  Sigma<&2, &2, Nat, j => {path(j, kd, s) == At{t, 0n} : At}>
+# s goes to t in some number of steps, and holds at most w words where a block
+# ends
+def KP(-kd: List<&2, Cd.Def>, -s: Cd.Step, -t: Cd.Step, -w: Nat) -> Data:
+  Sigma<&2, &2, Nat, j => {path(j, kd, s) == At{t, w} : At}>
 
 # the same, in one step or more
-def KR1(-kd: List<&2, Cd.Def>, -s: Cd.Step, -t: Cd.Step) -> Data:
-  Sigma<&2, &2, Nat, j => {path(1n+j, kd, s) == At{t, 0n} : At}>
-
-# s goes to t in one step or more, and holds at most w words where a block ends
 def KE(-kd: List<&2, Cd.Def>, -s: Cd.Step, -t: Cd.Step, -w: Nat) -> Data:
   Sigma<&2, &2, Nat, j => {path(1n+j, kd, s) == At{t, w} : At}>
+
+# the same, and no block ends on the way
+def KR(-kd: List<&2, Cd.Def>, -s: Cd.Step, -t: Cd.Step) -> Data:
+  KP(kd, s, t, 0n)
+
+def KR1(-kd: List<&2, Cd.Def>, -s: Cd.Step, -t: Cd.Step) -> Data:
+  KE(kd, s, t, 0n)
 
 # the words that a block holds when it ends with the value v
 def rw(v: Cd.Val, fs: List<&2, Cd.Frame>) -> Nat:
   Nat.add(Sp.Val.words(v, False{}), Sp.Frames.words(fs))
+
+# the same, with two values
+def rw2(a: Cd.Val, b: Cd.Val, fs: List<&2, Cd.Frame>) -> Nat:
+  Nat.add(Nat.add(Sp.Val.words(a, False{}), Sp.Val.words(b, False{})), Sp.Frames.words(fs))
 
 # s ends its block with the value v
 def KV(-kd: List<&2, Cd.Def>, -s: Cd.Step, -v: Cd.Val, -fs: List<&2, Cd.Frame>) -> Data:
@@ -247,6 +255,29 @@ def kr.trans1(+kd: List<&2, Cd.Def>, +a: Cd.Step, -b: Cd.Step, -c: Cd.Step, p: K
   (+j, g) = q
   (Nat.add(i, j), path.then(1n+i, j, kd, a, b, 0n, c, 0n, e, g))
 
+def kp.trans(+kd: List<&2, Cd.Def>, +a: Cd.Step, -b: Cd.Step, -c: Cd.Step, +w: Nat, +v: Nat, p: KP(kd, a, b, w), q: KP(kd, b, c, v)) -> KP(kd, a, c, Nat.max(v, w)):
+  (+i, e) = p
+  (+j, g) = q
+  (Nat.add(i, j), path.then(i, j, kd, a, b, w, c, v, e, g))
+
+def ke.trans(+kd: List<&2, Cd.Def>, +a: Cd.Step, -b: Cd.Step, -c: Cd.Step, +w: Nat, +v: Nat, p: KE(kd, a, b, w), q: KP(kd, b, c, v)) -> KE(kd, a, c, Nat.max(v, w)):
+  (+i, e) = p
+  (+j, g) = q
+  (Nat.add(i, j), path.then(1n+i, j, kd, a, b, w, c, v, e, g))
+
+def kp.ke(+kd: List<&2, Cd.Def>, +a: Cd.Step, -b: Cd.Step, -c: Cd.Step, +w: Nat, +v: Nat, p: KP(kd, a, b, w), q: KE(kd, b, c, v)) -> KE(kd, a, c, Nat.max(v, w)):
+  (+i, e) = p
+  (+j, g) = q
+  (Nat.add(i, j), (%add_succ(i, j) : {path(_, kd, a) == At{c, Nat.max(v, w)} : At}; path.then(i, 1n+j, kd, a, b, w, c, v, e, g) : {path(1n+Nat.add(i, j), kd, a) == At{c, Nat.max(v, w)} : At}))
+
+# no step
+def kr.at(-kd: List<&2, Cd.Def>, -a: Cd.Step, -b: Cd.Step, e: {a == b : Cd.Step}) -> KR(kd, a, b):
+  (0n, Equal.cong(Cd.Step, At, z => At{z, 0n}, a, b, e))
+
+def ke.kp(-kd: List<&2, Cd.Def>, -a: Cd.Step, -b: Cd.Step, -w: Nat, p: KE(kd, a, b, w)) -> KP(kd, a, b, w):
+  (j, e) = p
+  (1n+j, e)
+
 # a path to the end of a block, after one to its start
 def ke.pre(+kd: List<&2, Cd.Def>, +a: Cd.Step, -b: Cd.Step, -c: Cd.Step, +w: Nat, p: KR(kd, a, b), q: KE(kd, b, c, w)) -> KE(kd, a, c, w):
   (+i, e) = p
@@ -257,6 +288,19 @@ def ke.pre(+kd: List<&2, Cd.Def>, +a: Cd.Step, -b: Cd.Step, -c: Cd.Step, +w: Nat
         path.then(i, 1n+j, kd, a, b, 0n, c, w, e, g) : {path(Nat.add(i, 1n+j), kd, a) == At{c, w} : At})
       : {path(1n+Nat.add(i, j), kd, a) == At{c, w} : At}))
 
+# the same for some number of words
+def KX(-kd: List<&2, Cd.Def>, -s: Cd.Step, -t: Cd.Step) -> Data:
+  Sigma<&2, &2, Nat, w => KE(kd, s, t, w)>
+
+def kx.pre(+kd: List<&2, Cd.Def>, +a: Cd.Step, -b: Cd.Step, -c: Cd.Step, p: KR(kd, a, b), q: KX(kd, b, c)) -> KX(kd, a, c):
+  (+w, k) = q
+  (w, ke.pre(kd, a, b, c, w, p, k))
+
+def kx.trans(+kd: List<&2, Cd.Def>, +a: Cd.Step, -b: Cd.Step, -c: Cd.Step, p: KX(kd, a, b), q: KX(kd, b, c)) -> KX(kd, a, c):
+  (+w, k) = p
+  (+v, l) = q
+  (Nat.max(v, w), ke.trans(kd, a, b, c, w, v, k, ke.kp(kd, b, c, v, l)))
+
 # some steps, then a step or more
 def kr.trans2(+kd: List<&2, Cd.Def>, +a: Cd.Step, -b: Cd.Step, -c: Cd.Step, p: KR(kd, a, b), q: KR1(kd, b, c)) -> KR1(kd, a, c):
   ke.pre(kd, a, b, c, 0n, p, q)
@@ -265,6 +309,73 @@ def kr.eq(-kd: List<&2, Cd.Def>, -a: Cd.Step, -b: Cd.Step, -c: Cd.Step, e: {b ==
   %e : KR(kd, a, _)
   p
 
+def ke.eq(-kd: List<&2, Cd.Def>, -a: Cd.Step, -b: Cd.Step, -c: Cd.Step, -w: Nat, e: {b == c : Cd.Step}, p: KE(kd, a, b, w)) -> KE(kd, a, c, w):
+  %e : KE(kd, a, _, w)
+  p
+
 def kr1.eq(-kd: List<&2, Cd.Def>, -a: Cd.Step, -b: Cd.Step, -c: Cd.Step, e: {b == c : Cd.Step}, p: KR1(kd, a, b)) -> KR1(kd, a, c):
   %e : KR1(kd, a, _)
   p
+
+# The machine's own run
+# ---------------------
+
+def at.add.step(w: Maybe<&2, Nat>, p: At) -> {At.step(p) == At.step(At.add(w, p)) : Cd.Step}:
+  match w p:
+    case None{} _:
+      {==}
+    case Some{_} At{_, _}:
+      {==}
+
+def path.run(n: Nat, +kd: List<&2, Cd.Def>, s: Cd.Step) -> {At.step(path(n, kd, s)) == Cd.State.run(n, kd, s) : Cd.Step}:
+  match n s:
+    case 0n _:
+      {==}
+    case 1n+ +p Cd.Step.next{+t}:
+      %at.add.step(Sp.State.words(kd, t), path(p, kd, Cd.State.step(kd, t))) : {_ == Cd.State.run(p, kd, Cd.State.step(kd, t)) : Cd.Step}
+      path.run(p, kd, Cd.State.step(kd, t))
+    case 1n+_ Cd.Step.done{_}:
+      {==}
+    case 1n+_ Cd.Step.stuck{}:
+      {==}
+    case 1n+_ Cd.Step.wrong{}:
+      {==}
+
+# a path is a run
+def run.of(+n: Nat, +kd: List<&2, Cd.Def>, +s: Cd.Step, -t: Cd.Step, -w: Nat, e: {path(n, kd, s) == At{t, w} : At}) -> {Cd.State.run(n, kd, s) == t : Cd.Step}:
+  %path.run(n, kd, s) : {_ == t : Cd.Step}
+  Equal.cong(At, Cd.Step, p => At.step(p), path(n, kd, s), At{t, w}, e)
+
+def run_done(b: Nat, +kd: List<&2, Cd.Def>, +v: Cd.Val) -> {Cd.State.run(b, kd, Cd.Step.done{v}) == Cd.Step.done{v} : Cd.Step}:
+  match b:
+    case 0n:
+      {==}
+    case 1n+_:
+      {==}
+
+def run_stuck(b: Nat, +kd: List<&2, Cd.Def>) -> {Cd.State.run(b, kd, Cd.Step.stuck{}) == Cd.Step.stuck{} : Cd.Step}:
+  match b:
+    case 0n:
+      {==}
+    case 1n+_:
+      {==}
+
+def run_wrong(b: Nat, +kd: List<&2, Cd.Def>) -> {Cd.State.run(b, kd, Cd.Step.wrong{}) == Cd.Step.wrong{} : Cd.Step}:
+  match b:
+    case 0n:
+      {==}
+    case 1n+_:
+      {==}
+
+def run_add(a: Nat, +b: Nat, +kd: List<&2, Cd.Def>, s: Cd.Step) -> {Cd.State.run(Nat.add(a, b), kd, s) == Cd.State.run(b, kd, Cd.State.run(a, kd, s)) : Cd.Step}:
+  match a s:
+    case 0n _:
+      {==}
+    case 1n+p Cd.Step.next{+t}:
+      run_add(p, b, kd, Cd.State.step(kd, t))
+    case 1n+p Cd.Step.done{+v}:
+      Equal.sym(Cd.Step, Cd.State.run(b, kd, Cd.Step.done{v}), Cd.Step.done{v}, run_done(b, kd, v))
+    case 1n+p Cd.Step.stuck{}:
+      Equal.sym(Cd.Step, Cd.State.run(b, kd, Cd.Step.stuck{}), Cd.Step.stuck{}, run_stuck(b, kd))
+    case 1n+p Cd.Step.wrong{}:
+      Equal.sym(Cd.Step, Cd.State.run(b, kd, Cd.Step.wrong{}), Cd.Step.wrong{}, run_wrong(b, kd))

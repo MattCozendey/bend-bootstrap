@@ -23,6 +23,8 @@ import ./state.bend as S
 import ./state2.bend as S2
 import ./state3.bend as S3
 import ./simk.bend as Sk
+import ./enter.bend as En
+import ./arity.bend as Ar
 
 # Calls that are stuck
 # --------------------
@@ -79,10 +81,6 @@ def dead.no(u: Bk.Term, +tree: Bool, +ds: List<&2, Bk.Def>, +e: List<&2, Bk.Term
     case Bk.Term.Rwt{+z0, +z1, +z2}:
       K.ff(Ev.EN(tree, ds, El.Term.spine([El.Arg{q, x}], El.Term.subst(Bk.Term.Rwt{z0, z1, z2}, e, 0n)), W.WP(Bk.Term.Rwt{z0, z1, z2}, e, [El.Arg{q, x}])), ht)
 
-def mw.free(+u: Bk.Term, -es: Gh.G, +a: Pd.AI, +xs: List<&2, Pd.AI>, -F: Nat, -w: Nat, ht: {El.Term.takes(u) == True{} : Bool}) -> Kb.Mw(u, es, Pd.Pn.args{Con{a, xs}}, F, w):
-  %Equal.sym(Bool, El.Term.takes(u), True{}, ht) : Gh.Imp(Bool.or(Bool.not(_), False{}), {w == Kt.uwP(u, es, Pd.Pn.args{Con{a, xs}}, F) : Nat})
-  {==}
-
 # Closures
 # --------
 
@@ -91,18 +89,19 @@ def cal.fun(b: Bool, +ds: List<&2, Bk.Def>, +kf: List<&2, Cd.Frame>, +q: Bk.Quan
     case True{}:
       +p = {Pd.Pn.args{[Pd.AI{False{}, q, x}]} : Pd.Pn}
       +kf2 = S.kfs(Nv.Sigs.of(ds), fs, kf)
-      Sk.kw.f(Pd.stP(Nv.Sigs.of(ds), u, es, False{}, p, kf2), W.WP(u, Gh.te(es), Pd.ag(p)), ds, kf, S.Cf.cal{Gh.G.fun{u, es}, q, x, fs}, Bk.Term.App{q, El.Term.subst(u, Gh.te(es), 0n), Gh.tm(x)}, fs, {==}, hf,
-        L.call.run(Nv.Book.code(ds), Cd.Quan.is_dead(q), Nv.Term.is_dead_fun(u), Pd.OU(Nv.Sigs.of(ds), u, es, False{}, L.arg0()), Gh.val(Nv.Sigs.of(ds), es), Gh.val(Nv.Sigs.of(ds), x), kf2, eb), {==}, {==},
-        Kb.kw(u, ds, Nv.Sigs.of(ds), Nv.Book.code(ds), False{}, kf2, S.fw(fs), 1n+S.fw(fs), es, p, hs, ((hx, hxw), {==}), {==}, mw.free(u, es, Pd.AI{False{}, q, x}, Nil{}, S.fw(fs), 1n+S.fw(fs), ht)))
+      Sk.kw.f(Pd.stP(Nv.Sigs.of(ds), u, es, None{}, Cd.Val.nil{}, Nil{}, p, kf2), W.WP(u, Gh.te(es), Pd.ag(p, Nil{})), ds, kf, S.Cf.cal{Gh.G.fun{u, es}, q, x, fs}, Bk.Term.App{q, El.Term.subst(u, Gh.te(es), 0n), Gh.tm(x)}, fs, {==}, hf,
+        L.call.run(Nv.Book.code(ds), Cd.Quan.is_dead(q), Nv.Term.is_dead_fun(u), Pd.OU(Nv.Sigs.of(ds), u, es, None{}, L.arg0()), Gh.val(Nv.Sigs.of(ds), es), Gh.val(Nv.Sigs.of(ds), x), kf2, eb), {==}, {==},
+        Kb.kw(u, ds, Nv.Sigs.of(ds), Nv.Book.code(ds), None{}, Cd.Val.nil{}, Nil{}, kf2, S.fw(fs), 1n+S.fw(fs), es, p, hs, ((hx, hxw), {==}), {==}, En.mw.free(u, es, Pd.AI{False{}, q, x}, Nil{}, Nil{}, S.fw(fs), 1n+S.fw(fs), ht), {==}, {==}))
     case False{}:
       +t = {Bk.Term.App{q, El.Term.subst(u, Gh.te(es), 0n), Gh.tm(x)} : Bk.Term}
-      S.Res.stuck{(0n, L.call.bad(Cd.Quan.is_dead(q), Nv.Term.is_dead_fun(u), Nv.Fun.code(Nv.Term.is_dead_fun(u), Nv.Out.code(Pd.OU(Nv.Sigs.of(ds), u, es, False{}, L.arg0()))), P.en1(P.pick(N.ms(Pd.OU(Nv.Sigs.of(ds), u, es, False{}, L.arg0())), Gh.val(Nv.Sigs.of(ds), es))), Gh.val(Nv.Sigs.of(ds), x), S.kfs(Nv.Sigs.of(ds), fs, kf), eb)),
+      S.Res.stuck{0n, K.kr.at(Nv.Book.code(ds), S.kst(ds, S.Cf.cal{Gh.G.fun{u, es}, q, x, fs}, kf), Cd.Step.stuck{},
+          L.call.bad(Nv.Book.code(ds), Cd.Quan.is_dead(q), Nv.Term.is_dead_fun(u), Nv.Fun.code(Nv.Term.is_dead_fun(u), Nv.Out.code(Pd.OU(Nv.Sigs.of(ds), u, es, None{}, L.arg0()))), P.en1(P.pick(N.ms(Pd.OU(Nv.Sigs.of(ds), u, es, None{}, L.arg0())), Gh.val(Nv.Sigs.of(ds), es))), Gh.val(Nv.Sigs.of(ds), x), S.kfs(Nv.Sigs.of(ds), fs, kf), eb)),
         S3.st.lift(ds, fs, hf, t, dead.no(u, False{}, ds, Gh.te(es), q, Gh.tm(x), ht, eb, Kt.vx.of(False{}, False{}, q, x, ds, (hx, hxw))))}
 
 # a call that is stuck in its def's walk
-def t.stuck(+ds: List<&2, Bk.Def>, +kf: List<&2, Cd.Frame>, +s: S.Cf, +k: List<&2, Word(8n)>, +v: Bk.Term, +A: Gh.G, +fs: List<&2, S.Fr>, +hf: S.FsOk(fs, ds), hb: {Gh.bod(El.Book.get(ds, k)) == Some{v} : Maybe<Bk.Term>}, hr: Gh.wf(A, ds), hv: Sk.PreV(A, ds, k),
-  k0: K.KR(Nv.Book.code(ds), S.kst(Nv.Sigs.of(ds), s, kf), Cd.Step.stuck{}), ea: {S.al(fs) == S.als(s) : Bool}, et: {Cx.plugs(S.cx(fs), Gh.rt(Gh.xa(A), k)) == S.tms(s) : Bk.Term}, e: {S2.rwp(v, A) == W.WR.none{} : W.WR}) -> S.Res<ds, kf, s>:
-  S.Res.stuck{k0, Sk.st.from(S.als(s), S.al(fs), ds, S.tms(s), Cx.plugs(S.cx(fs), Gh.rt(Gh.xa(A), k)), ea, et, S3.st.lift(ds, fs, hf, Gh.rt(Gh.xa(A), k), S3.no.stk(ds, Gh.rt(Gh.xa(A), k), Sk.call.none(A, ds, k, v, hb, hr, hv, e))))}
+def t.stuck(+ds: List<&2, Bk.Def>, +kf: List<&2, Cd.Frame>, +s: S.Cf, +w: Nat, +k: List<&2, Word(8n)>, +v: Bk.Term, +A: Gh.G, +fs: List<&2, S.Fr>, +hf: S.FsOk(fs, ds), hb: {Gh.bod(El.Book.get(ds, k)) == Some{v} : Maybe<Bk.Term>}, hr: Gh.wf(A, ds), hv: Sk.PreV(A, ds, k),
+  k0: K.KP(Nv.Book.code(ds), S.kst(ds, s, kf), Cd.Step.stuck{}, w), ea: {S.al(fs) == S.als(s) : Bool}, et: {Cx.plugs(S.cx(fs), Gh.rt(Gh.xa(A), k)) == S.tms(s) : Bk.Term}, e: {S2.rwp(v, A) == W.WR.none{} : W.WR}) -> S.Res<ds, kf, s>:
+  S.Res.stuck{w, k0, Sk.st.from(S.als(s), S.al(fs), ds, S.tms(s), Cx.plugs(S.cx(fs), Gh.rt(Gh.xa(A), k)), ea, et, S3.st.lift(ds, fs, hf, Gh.rt(Gh.xa(A), k), S3.no.stk(ds, Gh.rt(Gh.xa(A), k), Sk.call.none(A, ds, k, v, hb, hr, hv, e))))}
 
 def rapp.app(xs: List<&2, El.Arg>, +ys: List<&2, El.Arg>, +zs: List<&2, El.Arg>) -> {Gh.rapp(xs, W.app(ys, zs)) == W.app(Gh.rapp(xs, ys), zs) : List<&2, El.Arg>}:
   match xs:
@@ -111,69 +110,80 @@ def rapp.app(xs: List<&2, El.Arg>, +ys: List<&2, El.Arg>, +zs: List<&2, El.Arg>)
     case Con{+x, +rest}:
       rapp.app(rest, Con{x, ys}, zs)
 
-def par.wp(+v: Bk.Term, +xs: Gh.G, +u: Bk.Term, +es: Gh.G, +q: Bk.Quan, +x: Gh.G, h: {W.WP(v, Nil{}, Gh.rapp(Gh.xa(xs), Nil{})) == W.WR.waits{u, Gh.te(es)} : W.WR}) -> {W.WP(u, Gh.te(es), [El.Arg{q, Gh.tm(x)}]) == S2.rwp(v, Gh.G.arg{q, x, xs}) : W.WR}:
+def par.wp(+v: Bk.Term, +xs: Gh.G, +u: Bk.Term, +e: List<&2, Bk.Term>, +q: Bk.Quan, +x: Gh.G, h: {W.WP(v, Nil{}, Gh.rapp(Gh.xa(xs), Nil{})) == W.WR.waits{u, e} : W.WR}) -> {W.WP(u, e, [El.Arg{q, Gh.tm(x)}]) == S2.rwp(v, Gh.G.arg{q, x, xs}) : W.WR}:
   +A = {[El.Arg{q, Gh.tm(x)}] : List<&2, El.Arg>}
-  Equal.sym(W.WR, S2.rwp(v, Gh.G.arg{q, x, xs}), W.WP(u, Gh.te(es), A),
-    Equal.trans(W.WR, W.WP(v, Nil{}, Gh.rapp(Gh.xa(xs), A)), W.WP(v, Nil{}, W.app(Gh.rapp(Gh.xa(xs), Nil{}), A)), W.WP(u, Gh.te(es), A),
+  Equal.sym(W.WR, S2.rwp(v, Gh.G.arg{q, x, xs}), W.WP(u, e, A),
+    Equal.trans(W.WR, W.WP(v, Nil{}, Gh.rapp(Gh.xa(xs), A)), W.WP(v, Nil{}, W.app(Gh.rapp(Gh.xa(xs), Nil{}), A)), W.WP(u, e, A),
       Equal.cong(List<&2, El.Arg>, W.WR, z => W.WP(v, Nil{}, z), Gh.rapp(Gh.xa(xs), A), W.app(Gh.rapp(Gh.xa(xs), Nil{}), A), rapp.app(Gh.xa(xs), Nil{}, A)),
-      Equal.trans(W.WR, W.WP(v, Nil{}, W.app(Gh.rapp(Gh.xa(xs), Nil{}), A)), W.cont(W.WP(v, Nil{}, Gh.rapp(Gh.xa(xs), Nil{})), A), W.WP(u, Gh.te(es), A), W.wp.app(v, Nil{}, Gh.rapp(Gh.xa(xs), Nil{}), A),
-        Equal.cong(W.WR, W.WR, z => W.cont(z, A), W.WP(v, Nil{}, Gh.rapp(Gh.xa(xs), Nil{})), W.WR.waits{u, Gh.te(es)}, h))))
+      Equal.trans(W.WR, W.WP(v, Nil{}, W.app(Gh.rapp(Gh.xa(xs), Nil{}), A)), W.cont(W.WP(v, Nil{}, Gh.rapp(Gh.xa(xs), Nil{})), A), W.WP(u, e, A), W.wp.app(v, Nil{}, Gh.rapp(Gh.xa(xs), Nil{}), A),
+        Equal.cong(W.WR, W.WR, z => W.cont(z, A), W.WP(v, Nil{}, Gh.rapp(Gh.xa(xs), Nil{})), W.WR.waits{u, e}, h))))
 
-def cal.par(b: Bool, +ds: List<&2, Bk.Def>, +kf: List<&2, Cd.Frame>, +q: Bk.Quan, +x: Gh.G, +fs: List<&2, S.Fr>, +hx: {Bool.or(Cd.Quan.is_dead(q), Gh.full(x)) == True{} : Bool}, +hxw: Gh.wf(x, ds), +hf: S.FsOk(fs, ds), +k: List<&2, Word(8n)>, +v: Bk.Term, +xs: Gh.G, +u: Bk.Term, +es: Gh.G, +hw: Gh.wf(Gh.G.par{k, v, xs, u, es}, ds), +eb: {Cd.Bool.is_eq(Cd.Quan.is_dead(q), Nv.Term.is_dead_fun(u)) == b : Bool}) -> S.Res<ds, kf, S.Cf.cal{Gh.G.par{k, v, xs, u, es}, q, x, fs}>:
+# a def on all its arguments: the walk ends as Eval's step says
+def cal.k(+ds: List<&2, Bk.Def>, +kf: List<&2, Cd.Frame>, +s: S.Cf, +k: List<&2, Word(8n)>, +v: Bk.Term, +A: Gh.G, +fs: List<&2, S.Fr>, c: En.CK<ds, k, v, A, S.kfs(Nv.Sigs.of(ds), fs, kf), S.fw(fs)>, +nf: {S.isfin(s) == False{} : Bool}, +hf: S.FsOk(fs, ds), +hd: S.DefOk(ds, k, v), +hr: Gh.wf(A, ds), hv: Sk.PreV(A, ds, k),
+  +w: Nat, k0: K.KP(Nv.Book.code(ds), S.kst(ds, s, kf), Cd.Step.call(Cd.Def.find(Nv.Book.code(ds), k), Gh.vl(Nv.Sigs.of(ds), A), S.kfs(Nv.Sigs.of(ds), fs, kf)), w),
+  +ea: {S.al(fs) == S.als(s) : Bool}, +et: {Cx.plugs(S.cx(fs), Gh.rt(Gh.xa(A), k)) == S.tms(s) : Bk.Term}, +dw: Nat, ew: {S.mw(s) == 1n+Nat.add(dw, S.fw(fs)) : Nat}) -> S.Res<ds, kf, s>:
+  match c:
+    case En.CK{s0, t0, k1, r}:
+      Sk.kw.t(s0, t0, ds, kf, s, k, v, A, fs, nf, hf, hd, hr, hv, w,
+        K.kp.ke(Nv.Book.code(ds), S.kst(ds, s, kf), Cd.Step.call(Cd.Def.find(Nv.Book.code(ds), k), Gh.vl(Nv.Sigs.of(ds), A), S.kfs(Nv.Sigs.of(ds), fs, kf)), s0, w, 0n, k0, k1), ea, et, dw, ew, r)
+
+# the machine puts the argument after the others
+def pap.ok(b: Bool, -kd: List<&2, Cd.Def>, -k: List<&2, Word(8n)>, -vs: Cd.Val, -d: Bool, -x: Cd.Val, -fs: List<&2, Cd.Frame>, h: {b == True{} : Bool}) ->
+  {Cd.Step.app.pap(b, kd, k, vs, d, x, fs) == Cd.Step.call(Cd.Def.find(kd, k), Cd.Val.append(vs, N.ar(d, x, Cd.Val.nil{})), fs) : Cd.Step}:
   match b:
     case True{}:
-      (+hb, +ht, +hn, +hr, +hs) = hw
-      +p = {Pd.Pn.args{[Pd.AI{False{}, q, x}]} : Pd.Pn}
-      +kf2 = S.kfs(Nv.Sigs.of(ds), fs, kf)
-      Sk.kw.t(Pd.stP(Nv.Sigs.of(ds), u, es, True{}, p, kf2), El.Term.spine(Pd.ag(p), El.Term.subst(u, Gh.te(es), 0n)), 0n, ds, kf, S.Cf.cal{Gh.G.par{k, v, xs, u, es}, q, x, fs}, k, v, Gh.G.arg{q, x, xs}, fs, {==}, hf, hb, (hx, hxw, hr),
-        G2.vl.full(Gh.G.par{k, v, xs, u, es}, ds, hw, {==}),
-        L.call.run(Nv.Book.code(ds), Cd.Quan.is_dead(q), Nv.Term.is_dead_fun(u), Pd.OU(Nv.Sigs.of(ds), u, es, True{}, L.arg0()), Gh.val(Nv.Sigs.of(ds), es), Gh.val(Nv.Sigs.of(ds), x), kf2, eb), {==}, {==}, {==},
-        (%par.wp(v, xs, u, es, q, x, hn) : Kt.KW<ds, Nv.Sigs.of(ds), Nv.Book.code(ds), True{}, Pd.stP(Nv.Sigs.of(ds), u, es, True{}, p, kf2), El.Term.spine(Pd.ag(p), El.Term.subst(u, Gh.te(es), 0n)), 0n, _, kf2, S.fw(fs)>;
-          Kb.kw(u, ds, Nv.Sigs.of(ds), Nv.Book.code(ds), True{}, kf2, S.fw(fs), 0n, es, p, hs, ((hx, hxw), {==}), {==}, mw.free(u, es, Pd.AI{False{}, q, x}, Nil{}, S.fw(fs), 0n, ht))
-          : Kt.KW<ds, Nv.Sigs.of(ds), Nv.Book.code(ds), True{}, Pd.stP(Nv.Sigs.of(ds), u, es, True{}, p, kf2), El.Term.spine(Pd.ag(p), El.Term.subst(u, Gh.te(es), 0n)), 0n, S2.rwp(v, Gh.G.arg{q, x, xs}), kf2, S.fw(fs)>))
+      {==}
     case False{}:
-      (+hb, +ht, +hn, +hr, +hs) = hw
-      t.stuck(ds, kf, S.Cf.cal{Gh.G.par{k, v, xs, u, es}, q, x, fs}, k, v, Gh.G.arg{q, x, xs}, fs, hf, hb, (hx, hxw, hr), G2.vl.full(Gh.G.par{k, v, xs, u, es}, ds, hw, {==}),
-        (0n, L.call.bad(Cd.Quan.is_dead(q), Nv.Term.is_dead_fun(u), Nv.Fun.code(Nv.Term.is_dead_fun(u), Nv.Out.code(Pd.OU(Nv.Sigs.of(ds), u, es, True{}, L.arg0()))), P.en1(P.pick(N.ms(Pd.OU(Nv.Sigs.of(ds), u, es, True{}, L.arg0())), Gh.val(Nv.Sigs.of(ds), es))), Gh.val(Nv.Sigs.of(ds), x), S.kfs(Nv.Sigs.of(ds), fs, kf), eb)), {==}, {==},
-        Equal.trans(W.WR, S2.rwp(v, Gh.G.arg{q, x, xs}), W.WP(u, Gh.te(es), [El.Arg{q, Gh.tm(x)}]), W.WR.none{}, Equal.sym(W.WR, W.WP(u, Gh.te(es), [El.Arg{q, Gh.tm(x)}]), S2.rwp(v, Gh.G.arg{q, x, xs}), par.wp(v, xs, u, es, q, x, hn)),
-          dead.no(u, True{}, ds, Gh.te(es), q, Gh.tm(x), ht, eb, Kt.vx.of(True{}, False{}, q, x, ds, (hx, hxw)))))
+      K.ff({Cd.Step.stuck{} == Cd.Step.call(Cd.Def.find(kd, k), Cd.Val.append(vs, N.ar(d, x, Cd.Val.nil{})), fs) : Cd.Step}, h)
+
+def pap.no(b: Bool, -kd: List<&2, Cd.Def>, -k: List<&2, Word(8n)>, -vs: Cd.Val, -d: Bool, -x: Cd.Val, -fs: List<&2, Cd.Frame>, h: {b == False{} : Bool}) -> {Cd.Step.app.pap(b, kd, k, vs, d, x, fs) == Cd.Step.stuck{} : Cd.Step}:
+  match b:
+    case True{}:
+      K.ft({Cd.Step.call(Cd.Def.find(kd, k), Cd.Val.append(vs, N.ar(d, x, Cd.Val.nil{})), fs) == Cd.Step.stuck{} : Cd.Step}, h)
+    case False{}:
+      {==}
+
+# a walk that waits is at no leaf
+def wt.nl(-w: W.WR, -u: Bk.Term, -e: List<&2, Bk.Term>, h: {w == W.WR.waits{u, e} : W.WR}) -> {Ar.is_leaf(w) == False{} : Bool}:
+  %Equal.sym(W.WR, w, W.WR.waits{u, e}, h) : {Ar.is_leaf(_) == False{} : Bool}
+  {==}
+
+def cal.par(b: Bool, +ds: List<&2, Bk.Def>, +kf: List<&2, Cd.Frame>, +q: Bk.Quan, +x: Gh.G, +fs: List<&2, S.Fr>, +hx: {Bool.or(Cd.Quan.is_dead(q), Gh.full(x)) == True{} : Bool}, +hxw: Gh.wf(x, ds), +hf: S.FsOk(fs, ds), +k: List<&2, Word(8n)>, +v: Bk.Term, +xs: Gh.G, +u: Bk.Term, +e: List<&2, Bk.Term>, +hw: Gh.wf(Gh.G.par{k, v, xs, u, e}, ds), +eb: {Cd.Bool.is_eq(Cd.Quan.is_dead(q), Nv.Term.is_dead_fun(u)) == b : Bool}) -> S.Res<ds, kf, S.Cf.cal{Gh.G.par{k, v, xs, u, e}, q, x, fs}>:
+  match b:
+    case True{}:
+      (+hd, +ht, +hn, +hr) = hw
+      +kf2 = S.kfs(Nv.Sigs.of(ds), fs, kf)
+      +A = {Gh.G.arg{q, x, xs} : Gh.G}
+      +s = {S.Cf.cal{Gh.G.par{k, v, xs, u, e}, q, x, fs} : S.Cf}
+      cal.k(ds, kf, s, k, v, A, fs, En.call(ds, k, v, q, x, xs, kf2, S.fw(fs), hd, (hx, hxw, hr), wt.nl(S2.rwp(v, xs), u, e, hn)), {==}, hf, hd, (hx, hxw, hr), G2.vl.full(Gh.G.par{k, v, xs, u, e}, ds, hw, {==}),
+        0n, K.kr.at(Nv.Book.code(ds), S.kst(ds, s, kf), Cd.Step.call(Cd.Def.find(Nv.Book.code(ds), k), Gh.vl(Nv.Sigs.of(ds), A), kf2),
+          pap.ok(Cd.Bool.is_eq(Cd.Quan.is_dead(q), Nv.Term.is_dead_fun(u)), Nv.Book.code(ds), k, Gh.vl(Nv.Sigs.of(ds), xs), Cd.Quan.is_dead(q), Gh.val(Nv.Sigs.of(ds), x), kf2, eb)), {==}, {==}, 0n, {==})
+    case False{}:
+      (+hd, +ht, +hn, +hr) = hw
+      +s = {S.Cf.cal{Gh.G.par{k, v, xs, u, e}, q, x, fs} : S.Cf}
+      t.stuck(ds, kf, s, 0n, k, v, Gh.G.arg{q, x, xs}, fs, hf, Sk.hd1(ds, k, v, hd), (hx, hxw, hr), G2.vl.full(Gh.G.par{k, v, xs, u, e}, ds, hw, {==}),
+        K.kr.at(Nv.Book.code(ds), S.kst(ds, s, kf), Cd.Step.stuck{}, pap.no(Cd.Bool.is_eq(Cd.Quan.is_dead(q), Nv.Term.is_dead_fun(u)), Nv.Book.code(ds), k, Gh.vl(Nv.Sigs.of(ds), xs), Cd.Quan.is_dead(q), Gh.val(Nv.Sigs.of(ds), x), S.kfs(Nv.Sigs.of(ds), fs, kf), eb)), {==}, {==},
+        Equal.trans(W.WR, S2.rwp(v, Gh.G.arg{q, x, xs}), W.WP(u, e, [El.Arg{q, Gh.tm(x)}]), W.WR.none{}, Equal.sym(W.WR, W.WP(u, e, [El.Arg{q, Gh.tm(x)}]), S2.rwp(v, Gh.G.arg{q, x, xs}), par.wp(v, xs, u, e, q, x, hn)),
+          dead.no(u, True{}, ds, e, q, Gh.tm(x), ht, eb, Kt.vx.of(True{}, False{}, q, x, ds, (hx, hxw)))))
 
 # Defs
 # ----
 
-def mark.go(b: Bool, -kd: List<&2, Cd.Def>, -k: List<&2, Word(8n)>, -r: Nat, -c: Cd.Code, -E: Cd.Val, -fs: List<&2, Cd.Frame>, h: {b == True{} : Bool}) -> K.KR(kd, Cd.Step.if(b, Cd.State{Cd.Code.mark{k, r, c}, E, fs}), Cd.Step.if(b, Cd.State{c, E, fs})):
-  match b:
-    case True{}:
-      (1n, {==})
-    case False{}:
-      (0n, {==})
-
-# the machine enters a def's function
-def ref.go(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +v: Bk.Term, +q: Bk.Quan, +x: Gh.G, +fs: List<&2, Cd.Frame>, +h: {Cd.Bool.is_eq(Cd.Quan.is_dead(q), Nv.Term.is_dead_fun(v)) == True{} : Bool}) ->
-  K.KR1(Nv.Book.code(ds), Cd.Step.app(Cd.Quan.is_dead(q), Gh.val(Nv.Sigs.of(ds), Gh.G.ref{k, v}), Gh.val(Nv.Sigs.of(ds), x), fs), Pd.stP(Nv.Sigs.of(ds), v, Gh.G.nil{}, True{}, Pd.Pn.args{[Pd.AI{False{}, q, x}]}, fs)):
-  +o = Pd.OU(Nv.Sigs.of(ds), v, Gh.G.nil{}, True{}, L.arg0())
-  +d = Nv.Term.is_dead_fun(v)
-  +c = Nv.Fun.code(d, Nv.Out.code(o))
-  K.kr.trans2(Nv.Book.code(ds), Cd.Step.app(Cd.Quan.is_dead(q), Gh.val(Nv.Sigs.of(ds), Gh.G.ref{k, v}), Gh.val(Nv.Sigs.of(ds), x), fs), Cd.Step.app(Cd.Quan.is_dead(q), L.clov(d, o, Cd.Val.nil{}), Gh.val(Nv.Sigs.of(ds), x), fs), Pd.stP(Nv.Sigs.of(ds), v, Gh.G.nil{}, True{}, Pd.Pn.args{[Pd.AI{False{}, q, x}]}, fs),
-    (%Equal.sym(Cd.Val, P.pick(N.ms(o), Cd.Val.nil{}), Cd.Val.nil{}, Mk.le.pick(N.ms(o), Mk.ms.le(v, Nv.Sigs.of(ds), Nil{}, True{}, None{}, L.arg0()))) :
-        K.KR(Nv.Book.code(ds), Cd.Step.app(Cd.Quan.is_dead(q), Gh.val(Nv.Sigs.of(ds), Gh.G.ref{k, v}), Gh.val(Nv.Sigs.of(ds), x), fs), Cd.Step.app(Cd.Quan.is_dead(q), Cd.Val.fun{d, c, P.en1(_)}, Gh.val(Nv.Sigs.of(ds), x), fs));
-      mark.go(Cd.Bool.is_eq(Cd.Quan.is_dead(q), d), Nv.Book.code(ds), k, Gh.rest.of(Nv.Sig.of(True{}, Nv.Term.arity(v))), c, Cd.Val.snoc(P.en1(Cd.Val.nil{}), Gh.val(Nv.Sigs.of(ds), x)), fs, h)
-      : K.KR(Nv.Book.code(ds), Cd.Step.app(Cd.Quan.is_dead(q), Gh.val(Nv.Sigs.of(ds), Gh.G.ref{k, v}), Gh.val(Nv.Sigs.of(ds), x), fs), Cd.Step.app(Cd.Quan.is_dead(q), L.clov(d, o, Cd.Val.nil{}), Gh.val(Nv.Sigs.of(ds), x), fs))),
-    L.call.run(Nv.Book.code(ds), Cd.Quan.is_dead(q), d, o, Cd.Val.nil{}, Gh.val(Nv.Sigs.of(ds), x), fs, h))
-
 def cal.ref(b: Bool, +ds: List<&2, Bk.Def>, +kf: List<&2, Cd.Frame>, +q: Bk.Quan, +x: Gh.G, +fs: List<&2, S.Fr>, +hx: {Bool.or(Cd.Quan.is_dead(q), Gh.full(x)) == True{} : Bool}, +hxw: Gh.wf(x, ds), +hf: S.FsOk(fs, ds), +k: List<&2, Word(8n)>, +v: Bk.Term, +hd: S.DefOk(ds, k, v), +eb: {Cd.Bool.is_eq(Cd.Quan.is_dead(q), Nv.Term.is_dead_fun(v)) == b : Bool}) -> S.Res<ds, kf, S.Cf.cal{Gh.G.ref{k, v}, q, x, fs}>:
   match b:
     case True{}:
-      (+hb, +ht) = hd
-      +p = {Pd.Pn.args{[Pd.AI{False{}, q, x}]} : Pd.Pn}
+      (_, +ht) = hd
       +kf2 = S.kfs(Nv.Sigs.of(ds), fs, kf)
-      Sk.kw.t(Pd.stP(Nv.Sigs.of(ds), v, Gh.G.nil{}, True{}, p, kf2), El.Term.spine(Pd.ag(p), El.Term.subst(v, Nil{}, 0n)), 0n, ds, kf, S.Cf.cal{Gh.G.ref{k, v}, q, x, fs}, k, v, Gh.G.arg{q, x, Gh.G.nil{}}, fs, {==}, hf, hb, (hx, hxw, {==}),
-        S3.ref.vl(k, v, ds, hd), ref.go(ds, k, v, q, x, kf2, eb), {==}, {==}, {==},
-        Kb.kw(v, ds, Nv.Sigs.of(ds), Nv.Book.code(ds), True{}, kf2, S.fw(fs), 0n, Gh.G.nil{}, p, {==}, ((hx, hxw), {==}), {==}, mw.free(v, Gh.G.nil{}, Pd.AI{False{}, q, x}, Nil{}, S.fw(fs), 0n, ht)))
+      +A = {Gh.G.arg{q, x, Gh.G.nil{}} : Gh.G}
+      +s = {S.Cf.cal{Gh.G.ref{k, v}, q, x, fs} : S.Cf}
+      cal.k(ds, kf, s, k, v, A, fs, En.call(ds, k, v, q, x, Gh.G.nil{}, kf2, S.fw(fs), hd, (hx, hxw, {==}), wt.nl(S2.rwp(v, Gh.G.nil{}), v, Nil{}, G2.node.waits(v, Nil{}, ht))), {==}, hf, hd, (hx, hxw, {==}), S3.ref.vl(k, v, ds, hd),
+        0n, K.kr.at(Nv.Book.code(ds), S.kst(ds, s, kf), Cd.Step.call(Cd.Def.find(Nv.Book.code(ds), k), Gh.vl(Nv.Sigs.of(ds), A), kf2),
+          pap.ok(Cd.Bool.is_eq(Cd.Quan.is_dead(q), Nv.Term.is_dead_fun(v)), Nv.Book.code(ds), k, Cd.Val.nil{}, Cd.Quan.is_dead(q), Gh.val(Nv.Sigs.of(ds), x), kf2, eb)), {==}, {==}, 0n, {==})
     case False{}:
       (+hb, +ht) = hd
-      t.stuck(ds, kf, S.Cf.cal{Gh.G.ref{k, v}, q, x, fs}, k, v, Gh.G.arg{q, x, Gh.G.nil{}}, fs, hf, hb, (hx, hxw, {==}), S3.ref.vl(k, v, ds, hd),
-        (0n, L.call.bad(Cd.Quan.is_dead(q), Nv.Term.is_dead_fun(v), Gh.dcode(Nv.Sigs.of(ds), k, v), P.en1(Cd.Val.nil{}), Gh.val(Nv.Sigs.of(ds), x), S.kfs(Nv.Sigs.of(ds), fs, kf), eb)), {==}, {==},
+      +s = {S.Cf.cal{Gh.G.ref{k, v}, q, x, fs} : S.Cf}
+      t.stuck(ds, kf, s, 0n, k, v, Gh.G.arg{q, x, Gh.G.nil{}}, fs, hf, hb, (hx, hxw, {==}), S3.ref.vl(k, v, ds, (hb, ht)),
+        K.kr.at(Nv.Book.code(ds), S.kst(ds, s, kf), Cd.Step.stuck{}, pap.no(Cd.Bool.is_eq(Cd.Quan.is_dead(q), Nv.Term.is_dead_fun(v)), Nv.Book.code(ds), k, Cd.Val.nil{}, Cd.Quan.is_dead(q), Gh.val(Nv.Sigs.of(ds), x), S.kfs(Nv.Sigs.of(ds), fs, kf), eb)), {==}, {==},
         dead.no(v, True{}, ds, Nil{}, q, Gh.tm(x), ht, eb, Kt.vx.of(True{}, False{}, q, x, ds, (hx, hxw))))
 
 # Values that are no function
@@ -221,13 +231,20 @@ def ty.redex(t: Bk.Term, -ds: List<&2, Bk.Def>, -q: Bk.Quan, -x: Bk.Term, h: {Gh
       K.ff(K.P2({El.Eval.redex(ds, q, Bk.Term.Rwt{z0, z1, z2}, x) == None{} : Maybe<Bk.Term>}, {El.Eval.waits(El.Eval.callWalk(ds, Bk.Term.App{q, Bk.Term.Rwt{z0, z1, z2}, x})) == False{} : Bool}), h)
 
 def cal.no(+ds: List<&2, Bk.Def>, +kf: List<&2, Cd.Frame>, +q: Bk.Quan, +x: Gh.G, +fs: List<&2, S.Fr>, +hx: {Bool.or(Cd.Quan.is_dead(q), Gh.full(x)) == True{} : Bool}, +hxw: Gh.wf(x, ds), +hf: S.FsOk(fs, ds), +g: Gh.G, +hg: {Gh.full(g) == True{} : Bool}, +hw: Gh.wf(g, ds), er: {El.Eval.redex(ds, q, Gh.tm(g), Gh.tm(x)) == None{} : Maybe<Bk.Term>}, hn: {El.Eval.waits(El.Eval.callWalk(ds, Bk.Term.App{q, Gh.tm(g), Gh.tm(x)})) == False{} : Bool},
-  k0: {Cd.Step.app(Cd.Quan.is_dead(q), Gh.val(Nv.Sigs.of(ds), g), Gh.val(Nv.Sigs.of(ds), x), S.kfs(Nv.Sigs.of(ds), fs, kf)) == Cd.Step.stuck{} : Cd.Step}) -> S.Res<ds, kf, S.Cf.cal{g, q, x, fs}>:
+  k0: K.KR(Nv.Book.code(ds), Cd.Step.app(Nv.Book.code(ds), Cd.Quan.is_dead(q), Gh.val(Nv.Sigs.of(ds), g), Gh.val(Nv.Sigs.of(ds), x), S.kfs(Nv.Sigs.of(ds), fs, kf)), Cd.Step.stuck{})) -> S.Res<ds, kf, S.Cf.cal{g, q, x, fs}>:
   +t = {Bk.Term.App{q, Gh.tm(g), Gh.tm(x)} : Bk.Term}
-  S.Res.stuck{(0n, k0), S3.st.lift(ds, fs, hf, t, S3.no.stk(ds, t, S2.app.no(ds, q, Gh.tm(g), Gh.tm(x), G2.vl.full(g, ds, hw, hg), G2.lv.or(q, Gh.full(x), ds, Gh.tm(x), hx, Kt.vl.imp(x, ds, hxw)), er, hn)))}
+  S.Res.stuck{0n, k0, S3.st.lift(ds, fs, hf, t, S3.no.stk(ds, t, S2.app.no(ds, q, Gh.tm(g), Gh.tm(x), G2.vl.full(g, ds, hw, hg), G2.lv.or(q, Gh.full(x), ds, Gh.tm(x), hx, Kt.vl.imp(x, ds, hxw)), er, hn)))}
+
+def arg.no(d: Bool, -kd: List<&2, Cd.Def>, -l: Cd.Val, -x: Cd.Val, -fs: List<&2, Cd.Frame>) -> K.KR(kd, Cd.Step.app(kd, d, Cd.Val.fun{False{}, Cd.Code.stuck{}, l}, x, fs), Cd.Step.stuck{}):
+  match d:
+    case True{}:
+      (0n, {==})
+    case False{}:
+      (1n, {==})
 
 def cal.opq(+ds: List<&2, Bk.Def>, +kf: List<&2, Cd.Frame>, +q: Bk.Quan, +x: Gh.G, +fs: List<&2, S.Fr>, +hx: {Bool.or(Cd.Quan.is_dead(q), Gh.full(x)) == True{} : Bool}, +hxw: Gh.wf(x, ds), +hf: S.FsOk(fs, ds), +t: Bk.Term, +hw: {Gh.is_ty(t) == True{} : Bool}, w: K.P2({El.Eval.redex(ds, q, t, Gh.tm(x)) == None{} : Maybe<Bk.Term>}, {El.Eval.waits(El.Eval.callWalk(ds, Bk.Term.App{q, t, Gh.tm(x)})) == False{} : Bool})) -> S.Res<ds, kf, S.Cf.cal{Gh.G.opq{t}, q, x, fs}>:
   (er, hn) = w
-  cal.no(ds, kf, q, x, fs, hx, hxw, hf, Gh.G.opq{t}, {==}, hw, er, hn, {==})
+  cal.no(ds, kf, q, x, fs, hx, hxw, hf, Gh.G.opq{t}, {==}, hw, er, hn, (0n, {==}))
 
 # a call of a value
 def cal(+ds: List<&2, Bk.Def>, +kf: List<&2, Cd.Frame>, +q: Bk.Quan, +x: Gh.G, +fs: List<&2, S.Fr>, +hx: {Bool.or(Cd.Quan.is_dead(q), Gh.full(x)) == True{} : Bool}, +hxw: Gh.wf(x, ds), +hf: S.FsOk(fs, ds), f: Gh.G, +hg: {Gh.full(f) == True{} : Bool}, +hw: Gh.wf(f, ds)) -> S.Res<ds, kf, S.Cf.cal{f, q, x, fs}>:
@@ -246,14 +263,14 @@ def cal(+ds: List<&2, Bk.Def>, +kf: List<&2, Cd.Frame>, +q: Bk.Quan, +x: Gh.G, +
     case Gh.G.thk{+u, +es}:
       K.ff(S.Res<ds, kf, S.Cf.cal{Gh.G.thk{u, es}, q, x, fs}>, hg)
     case Gh.G.lab{+k}:
-      cal.no(ds, kf, q, x, fs, hx, hxw, hf, Gh.G.lab{k}, hg, hw, {==}, {==}, {==})
+      cal.no(ds, kf, q, x, fs, hx, hxw, hf, Gh.G.lab{k}, hg, hw, {==}, {==}, (0n, {==}))
     case Gh.G.rfl{}:
-      cal.no(ds, kf, q, x, fs, hx, hxw, hf, Gh.G.rfl{}, hg, hw, {==}, {==}, {==})
+      cal.no(ds, kf, q, x, fs, hx, hxw, hf, Gh.G.rfl{}, hg, hw, {==}, {==}, (0n, {==}))
     case Gh.G.tup{+r, +a, +b}:
-      cal.no(ds, kf, q, x, fs, hx, hxw, hf, Gh.G.tup{r, a, b}, hg, hw, {==}, {==}, {==})
+      cal.no(ds, kf, q, x, fs, hx, hxw, hf, Gh.G.tup{r, a, b}, hg, hw, {==}, {==}, (0n, {==}))
     case Gh.G.nil{}:
-      cal.no(ds, kf, q, x, fs, hx, hxw, hf, Gh.G.nil{}, hg, hw, Ev.efq.rn(Gh.tm(x), ds, q), {==}, {==})
+      cal.no(ds, kf, q, x, fs, hx, hxw, hf, Gh.G.nil{}, hg, hw, Ev.efq.rn(Gh.tm(x), ds, q), {==}, (0n, {==}))
     case Gh.G.con{+t, +a, +b}:
-      cal.no(ds, kf, q, x, fs, hx, hxw, hf, Gh.G.con{t, a, b}, hg, hw, Ev.efq.rn(Gh.tm(x), ds, q), {==}, {==})
+      cal.no(ds, kf, q, x, fs, hx, hxw, hf, Gh.G.con{t, a, b}, hg, hw, Ev.efq.rn(Gh.tm(x), ds, q), {==}, (0n, {==}))
     case Gh.G.arg{+r, +a, +b}:
-      cal.no(ds, kf, q, x, fs, hx, hxw, hf, Gh.G.arg{r, a, b}, hg, hw, Ev.efq.rn(Gh.tm(x), ds, q), {==}, {==})
+      cal.no(ds, kf, q, x, fs, hx, hxw, hf, Gh.G.arg{r, a, b}, hg, hw, Ev.efq.rn(Gh.tm(x), ds, q), {==}, arg.no(Cd.Quan.is_dead(q), Nv.Book.code(ds), Gh.vl(Nv.Sigs.of(ds), Gh.G.arg{r, a, b}), Gh.val(Nv.Sigs.of(ds), x), S.kfs(Nv.Sigs.of(ds), fs, kf)))

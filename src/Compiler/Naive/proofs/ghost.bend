@@ -128,13 +128,12 @@ def tns(g: G) -> List<&2, Bool>:
 def dcode(+sg: Nm.Trie<Nv.Sig>, +k: List<&2, Word(8n)>, v: Bk.Term) -> Cd.Code:
   Cd.Code.cut{[Cd.Atom.nil{}, Cd.Atom.loc{0n}, Cd.Atom.loc{0n}], Nv.Out.code(Nv.Term.out(sg, v, Nil{}, Some{k}, None{}, L.arg0()))}
 
-# The value of a list of arguments is this list, the first one first, in a
-# thunk: it is no environment.
-def un(v: Cd.Val) -> Cd.Val:
-  match v:
-    case Cd.Val.exp{_, l}:
+# The value of a list of arguments, which no code sees, has them in their order
+def un(xs: G, v: Cd.Val) -> Cd.Val:
+  match xs v:
+    case G.arg{_, _, _} Cd.Val.fun{_, _, l}:
       l
-    case _:
+    case _ _:
       Cd.Val.nil{}
 
 def val(+sg: Nm.Trie<Nv.Sig>, g: G) -> Cd.Val:
@@ -153,8 +152,8 @@ def val(+sg: Nm.Trie<Nv.Sig>, g: G) -> Cd.Val:
       Cd.Val.pap{k, Nv.Term.is_dead_fun(v), Cd.Val.nil{}}
     case G.fun{+u, +es}:
       L.clov(Nv.Term.is_dead_fun(u), Nv.Term.out(sg, u, tns(es), None{}, None{}, L.arg0()), val(sg, es))
-    case G.par{k, _, xs, u, _}:
-      Cd.Val.pap{k, Nv.Term.is_dead_fun(u), un(val(sg, xs))}
+    case G.par{k, _, +xs, u, _}:
+      Cd.Val.pap{k, Nv.Term.is_dead_fun(u), un(xs, val(sg, xs))}
     case G.thk{+u, +es}:
       +o = Nv.Term.out(sg, u, tns(es), None{}, None{}, Nil{})
       Cd.Val.exp{Nv.Out.code(o), P.en1(P.pick(N.ms(o), val(sg, es)))}
@@ -162,12 +161,12 @@ def val(+sg: Nm.Trie<Nv.Sig>, g: G) -> Cd.Val:
       Cd.Val.nil{}
     case G.con{_, a, b}:
       Cd.Val.con{val(sg, a), val(sg, b)}
-    case G.arg{q, a, b}:
-      Cd.Val.exp{Cd.Code.stuck{}, Cd.Val.append(un(val(sg, b)), N.ar(Cd.Quan.is_dead(q), val(sg, a), Cd.Val.nil{}))}
+    case G.arg{q, a, +b}:
+      Cd.Val.fun{False{}, Cd.Code.stuck{}, Cd.Val.append(un(b, val(sg, b)), N.ar(Cd.Quan.is_dead(q), val(sg, a), Cd.Val.nil{}))}
 
 # the list of the arguments xs, the last one first, in their order
-def vl(+sg: Nm.Trie<Nv.Sig>, xs: G) -> Cd.Val:
-  un(val(sg, xs))
+def vl(+sg: Nm.Trie<Nv.Sig>, +xs: G) -> Cd.Val:
+  un(xs, val(sg, xs))
 
 # Invariants
 # ----------
@@ -253,7 +252,7 @@ def wf(g: G, -ds: List<&2, Bk.Def>) -> Data:
     case G.fun{u, es}:
       K.P2({El.Term.takes(u) == True{} : Bool}, wf(es, ds))
     case G.par{+k, +v, +xs, +u, +e}:
-      K.P2({bod(El.Book.get(ds, k)) == Some{v} : Maybe<Bk.Term>}, K.P2({El.Term.takes(u) == True{} : Bool},
+      K.P2(K.P2({bod(El.Book.get(ds, k)) == Some{v} : Maybe<Bk.Term>}, {El.Term.takes(v) == True{} : Bool}), K.P2({El.Term.takes(u) == True{} : Bool},
         K.P2({W.WP(v, Nil{}, rapp(xa(xs), Nil{})) == W.WR.waits{u, e} : W.WR}, wf(xs, ds))))
     case G.thk{u, es}:
       K.P2({runs(u) == True{} : Bool}, wf(es, ds))

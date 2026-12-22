@@ -197,7 +197,7 @@ def Rt.strict() -> Nat:
 
 # the function that starts the program: the first one after those of the runtime
 def Rt.start() -> Nat:
-  Fl.Rt.end()
+  72n
 
 # The collector
 # -------------
@@ -209,10 +209,17 @@ def Fun.ensure() -> Nt.Fun:
       Nt.Ins.set{Nt.Reg.end(), Plus(Reg(Nt.Reg.end()), N(Nat.mul(Grow.pages(), Nt.Page.words()))), Go(Rt.ensure(), [L(0n)])})},
     Ret(Nt.Wd.num{0n})))
 
+# copy the words from i on, at most n of them; then c
+def Copy.words(n: Nat, +i: Nat, c: Nt.Ins) -> Nt.Ins:
+  match n:
+    case 0n:
+      c
+    case 1n+p:
+      Eq(L(2n), N(i), Ret(Nt.Wd.num{0n}), Nt.Ins.store{L(1n), i, Nt.Exp.load{L(0n), i}, Copy.words(p, 1n+i, c)})
+
 # a, b, n: copy n words from a to b
 def Fun.copy() -> Nt.Fun:
-  Def(Rt.copy(), 3n, Eq(L(2n), N(0n), Ret(Nt.Wd.num{0n}),
-    Nt.Ins.store{L(1n), 0n, Nt.Exp.load{L(0n), 0n}, Go(Rt.copy(), [Plus(L(0n), N(1n)), Plus(L(1n), N(1n)), Sub(L(2n), N(1n))])}))
+  Def(Rt.copy(), 3n, Copy.words(4n, 0n, Go(Rt.copy(), [Plus(L(0n), N(4n)), Plus(L(1n), N(4n)), Sub(L(2n), N(4n))])))
 
 # w: the pointer w, once its cell has moved to the end of the old space
 def Fun.move() -> Nt.Fun:
@@ -372,11 +379,11 @@ def Fun.split() -> Nt.Fun:
   Def(Sl.Rt.split(), 1n, If1(Nt.Test.is_ctor{}, L(0n),
     If1(Nt.Test.ptr{}, L(0n),
       Go(Rt.chain(), [Op1(Nt.Op.adr{}, L(0n)), Nt.Exp.op{Nt.Op.size{}, Nt.Exp.load{L(0n), 0n}, L(0n)}, L(0n), unit]),
-      If1(Nt.Test.ctor{succ}, L(0n),
+      If1(Nt.Test.exact{succ, 1n}, L(0n),
         Two(Nt.Exp.field{succ, L(0n), 0n}, unit, Two(Lab(succ), L(1n), Nt.Ins.ret{L(2n)})),
-        If1(Nt.Test.ctor{wcon}, L(0n),
+        If1(Nt.Test.exact{wcon, 2n}, L(0n),
           Two(Nt.Exp.field{wcon, L(0n), 1n}, unit, Two(Nt.Exp.field{wcon, L(0n), 0n}, L(1n), Two(Lab(wcon), L(2n), Nt.Ins.ret{L(3n)}))),
-          If1(Nt.Test.ctor{u32}, L(0n),
+          If1(Nt.Test.exact{u32, 1n}, L(0n),
             Two(Nt.Exp.field{u32, L(0n), 0n}, unit, Two(Lab(u32), L(1n), Nt.Ins.ret{L(2n)})),
             If1(Nt.Test.ctor{Nt.Name.zero()}, L(0n), Two.label(Nt.Name.zero()),
               If1(Nt.Test.ctor{Pg.Program.name.wnil()}, L(0n), Two.label(Pg.Program.name.wnil()),
@@ -438,10 +445,28 @@ def Fun.eval() -> Nt.Fun:
             If1(Nt.Test.pair{Bk.Quan.Q2{}}, w, Frame(Fl.Rt.pair_a(Bk.Quan.Q2{}), k, Nt.Exp.load{w, 1n}, Go(Sl.Rt.eval(), [Nt.Exp.load{w, 0n}, L(2n)])),
               Sl.Ins.give(w, k))))))))
 
+# the head and the tail of the list e
+def Head(+e: Nt.Exp) -> Nt.Exp:
+  Nt.Exp.if{Nt.Test.con{}, e, Sl.Exp.any(), Nt.Exp.load{e, 0n}, e}
+
+def Tail(+e: Nt.Exp) -> Nt.Exp:
+  Nt.Exp.if{Nt.Test.con{}, e, Sl.Exp.any(), Nt.Exp.load{e, 1n}, W(Nt.Wd.nil{})}
+
+# p: the head of the list p; its tail
+def Fun.head() -> Nt.Fun:
+  Def(Sl.Rt.head(), 1n, Nt.Ins.ret{Head(L(0n))})
+
+def Fun.tail() -> Nt.Fun:
+  Def(Sl.Rt.tail(), 1n, Nt.Ins.ret{Tail(L(0n))})
+
+# x, p: the list of the value x and the list p. The caller has room for a cell
+def Fun.cons() -> Nt.Fun:
+  Def(Sl.Rt.cons(), 2n, If1(Nt.Test.nil{}, L(1n), Nt.Ins.ret{L(0n)}, Nt.Ins.cell{Nt.Cell.con{}, [L(0n), L(1n)], Nt.Ins.ret{L(2n)}}))
+
 # f, p, k: call f with the list p of its arguments, for the frame k
 def Fun.apply(+t: Bool) -> Nt.Fun:
   Main(Sl.Rt.apply(t), 3n, 3n, If1(Nt.Test.nil{}, L(1n), Sl.Ins.give(L(0n), L(2n)),
-    Nt.Ins.let{Sl.Con.head(L(1n)), Nt.Ins.let{Sl.Con.tail(L(1n)), Nt.Ins.let{Sl.Con.head(L(4n)), Nt.Ins.let{Sl.Con.tail(L(4n)),
+    Nt.Ins.let{Head(L(1n)), Nt.Ins.let{Tail(L(1n)), Nt.Ins.let{Head(L(4n)), Nt.Ins.let{Tail(L(4n)),
       If1(Nt.Test.nil{}, L(6n), Go(Rt.call(t), [L(3n), L(0n), L(5n), L(2n)]),
         Frame(Fl.Rt.apply(t), L(2n), L(6n), Go(Rt.call(t), [L(3n), L(0n), L(5n), L(7n)])))}}}}))
 
@@ -572,4 +597,4 @@ def Runtime.funs() -> List<&2, Nt.Fun>:
     Norm.of(Rt.strict(), 1n, A(Strict.fields()), 0n, Nt.Wd.odd{Pg.Program.name.unit()})],
     List.append(&2, Nt.Fun, Sl.Blocks.funs(Fl.Rt.blocks()),
       Con{Fun.box(Nt.Special.wcon{}, Pg.Program.name.wcon(), 2n), Con{Fun.box(Nt.Special.u32{}, Nt.Name.u32(), 1n),
-        List.append(&2, Nt.Fun, Funs.collect(25n, 0n), Sl.Blocks.funs(Fl.Rt.lists()))}}))
+        List.append(&2, Nt.Fun, Funs.collect(25n, 0n), List.append(&2, Nt.Fun, Sl.Blocks.funs(Fl.Rt.lists()), [Fun.head(), Fun.tail(), Fun.cons()]))}}))

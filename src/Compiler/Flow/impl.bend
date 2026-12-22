@@ -152,10 +152,6 @@ def Rt.apply(t: Bool) -> Nt.Fn:
 def Rt.app() -> Nt.Fn:
   Nt.Fn.rt{39n}
 
-# from here on, the numbers of the functions of a program that starts
-def Rt.end() -> Nat:
-  69n
-
 # the list of the values of the list a, then those of the list t; r: the values
 # of a so far, the last one first
 def Rt.spill() -> Nt.Fn:

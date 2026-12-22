@@ -14,14 +14,16 @@ import ../Face/impl.bend as Fc
 # the naive environment become atoms here, so a list that a code only moves to
 # its next environment costs nothing, and a block captures no constant.
 #
-# A def has blocks for its calls (Nt.Fn.def), and when it is a function it has
-# blocks for its value (Nt.Fn.val): a program needs both, or one, or none. What
-# they know of each other, and what the blocks of other defs know of them:
+# A def that is a function has three sets of functions (Nt.Side), and a program has
+# those that it needs. The other sets of the program know this of them:
 #
-#   Nt.Fn.def{k, 0n}   the calls of a function k: it takes the arguments that
-#                      Fc.Info says. Or the code of any other def k
-#   Nt.Fn.val{k, i}    the function that k is once it has its first i arguments,
-#                      which it captured; for each i below their number
+#   Nt.Fn.call(k)       takes the arguments that Fc.Info says
+#   Nt.Fn.value(k, i)   is what k is once it has the first i of these arguments,
+#                       which it captured, for each i below their number
+#   Nt.Fn.tree(k)       takes the list of any number of arguments, each after its
+#                       label. This set is always plain
+#
+# Any other def has the first set only, with no arguments.
 
 # Types
 # -----
@@ -30,10 +32,9 @@ import ../Face/impl.bend as Fc
 type Flat is Data:
   Flat{c: Fl.Code, bs: List<&2, Fl.Block>, u: Nat}
 
-# what a code can call: o names its own blocks; the code of its own def is the
-# block t, and the functions that it is with some arguments are the next two
+# where a code is: h names its blocks; ns: what is known of the defs
 type Place is Data:
-  Place{o: Nt.Home, t: Nat, ns: Nm.Trie<Fc.Info>}
+  Place{h: Nt.Home, ns: Nm.Trie<Fc.Info>}
 
 # what a block captures: the atoms, and what the levels of its naive
 # environment are
@@ -42,7 +43,7 @@ type Caps is Data:
 
 # the function k
 def Val.glo(k: List<&2, Word(8n)>) -> Fl.Val:
-  Fl.Val.fun{Nt.Fn.val{k, 0n}, Fl.Val.nil{}}
+  Fl.Val.fun{Nt.Fn.value(k, 0n), Fl.Val.nil{}}
 
 # Environments
 # ------------
@@ -138,8 +139,8 @@ def Flat.or(r: Flat, next: List<&2, Fl.Block> -> Nat -> Flat, f: Fl.Code -> Fl.C
 # r is the code of a block that gets n values in the way w; next gets its name
 def Place.fn(p: Place, u: Nat) -> Nt.Fn:
   match p:
-    case Place{o, _, _}:
-      Nt.Home.fn(o, u)
+    case Place{h, _}:
+      Nt.Home.fn(h, u)
 
 def Flat.block(r: Flat, o: Place, w: Fl.Way, n: Nat, next: Nt.Fn -> List<&2, Fl.Block> -> Nat -> Flat) -> Flat:
   match r:
@@ -177,38 +178,23 @@ def Flat.exp(r: Caps, o: Place, +n: Nat, body: List<&2, Fl.Atom> -> Nat -> Flat,
 # Calls
 # -----
 
-# how the arguments of a call fit those that the def takes at once
-type Fit is Data:
-  # they are all of them
-  Fit.all{xs: List<&2, Fl.Atom>}
-  # they are the first ones: xs, then x, which is dead (d) or not
-  Fit.some{xs: List<&2, Fl.Atom>, d: Bool, x: Fl.Atom}
-  # there are no more
-  Fit.end{}
-  Fit.no{}
-
-def Fit.con(ok: Bool, d: Bool, x: Fl.Atom, r: Fit) -> Fit:
+def Atoms.fit.con(ok: Bool, x: Fl.Atom, r: Maybe<&2, List<&2, Fl.Atom>>) -> Maybe<&2, List<&2, Fl.Atom>>:
   match ok r:
-    case True{} Fit.all{xs}:
-      Fit.all{Con{x, xs}}
-    case True{} Fit.some{xs, e, y}:
-      Fit.some{Con{x, xs}, e, y}
-    case True{} Fit.end{}:
-      Fit.some{Nil{}, d, x}
+    case True{} Some{xs}:
+      Some{Con{x, xs}}
     case _ _:
-      Fit.no{}
+      None{}
 
-# ds: the arguments that the def takes; as: a label and a value for each argument
-def Args.fit(ds: List<&2, Bool>, as: List<&2, Fl.Atom>) -> Fit:
+# the values in as, a label and a value for each argument, when these arguments are
+# those that the def takes at once (ds)
+def Atoms.fit(ds: List<&2, Bool>, as: List<&2, Fl.Atom>) -> Maybe<&2, List<&2, Fl.Atom>>:
   match ds as:
     case Nil{} Nil{}:
-      Fit.all{Nil{}}
-    case Con{+d, rest} Con{Fl.Atom.imm{Fl.Val.lab{q}}, Con{x, as2}}:
-      Fit.con(Sd.Name.is_eq(q, Cd.Name.quan(d)), d, x, Args.fit(rest, as2))
-    case Con{_, _} Nil{}:
-      Fit.end{}
+      Some{Nil{}}
+    case Con{d, rest} Con{Fl.Atom.imm{Fl.Val.lab{q}}, Con{x, as2}}:
+      Atoms.fit.con(Sd.Name.is_eq(q, Cd.Name.quan(d)), x, Atoms.fit(rest, as2))
     case _ _:
-      Fit.no{}
+      None{}
 
 # go on with the list of the values as; n: the next level
 def Atoms.list(as: List<&2, Fl.Atom>, +n: Nat, go: Fl.Atom -> Nat -> Fl.Code) -> Fl.Code:
@@ -219,29 +205,26 @@ def Atoms.list(as: List<&2, Fl.Atom>, +n: Nat, go: Fl.Atom -> Nat -> Fl.Code) ->
       Atoms.list(rest, n, p => +m => Fl.Code.op{Fl.Op.con{a, p}, go(Fl.Atom.loc{m}, 1n+m)})
 
 # call the def k with the arguments as; n: the next level
-def Call.code(f: Fit, +k: List<&2, Word(8n)>, as: List<&2, Fl.Atom>, +n: Nat) -> Fl.Code:
-  match f:
-    case Fit.all{xs}:
-      Fl.Code.jump{Nt.Fn.def{k, 0n}, xs}
-    case Fit.some{Nil{}, d, x}:
-      Fl.Code.app{d, Fl.Atom.imm{Val.glo(k)}, x}
-    case Fit.some{+xs, d, x}:
-      Fl.Code.op{Fl.Op.fun{Nt.Fn.val{k, List.length(&2, Fl.Atom, xs)}, xs}, Fl.Code.app{d, Fl.Atom.loc{n}, x}}
-    case _:
-      Atoms.list(as, n, p => m => Fl.Code.apply{False{}, Fl.Atom.imm{Val.glo(k)}, p})
+def Call.code(xs: Maybe<&2, List<&2, Fl.Atom>>, k: List<&2, Word(8n)>, as: List<&2, Fl.Atom>, n: Nat) -> Fl.Code:
+  match xs:
+    case Some{xs0}:
+      Fl.Code.jump{Nt.Fn.call(k), xs0}
+    case None{}:
+      Atoms.list(as, n, p => m => Fl.Code.jump{Nt.Fn.tree(k), [p]})
 
 def Place.args(p: Place, k: List<&2, Word(8n)>) -> List<&2, Bool>:
   match p:
-    case Place{_, _, ns}:
+    case Place{_, ns}:
       Fc.Info.args(Nm.Trie.get(Fc.Info, k, ns))
 
-# the function that a def is with some of its arguments; d: the next one is dead
-def Place.pap(p: Place, d: Bool) -> Nt.Fn:
-  match p d:
-    case Place{o, t, _} False{}:
-      Nt.Home.fn(o, 1n+t)
-    case Place{o, t, _} True{}:
-      Nt.Home.fn(o, 2n+t)
+# the function that the def k is with the list of its first arguments, which it
+# captured; d: the next one is dead
+def Fn.pap(k: List<&2, Word(8n)>, d: Bool) -> Nt.Fn:
+  match d:
+    case False{}:
+      Nt.Fn.def{Nt.Side.tree{}, k, 1n}
+    case True{}:
+      Nt.Fn.def{Nt.Side.tree{}, k, 2n}
 
 # Codes
 # -----
@@ -260,9 +243,9 @@ def Code.flat(c: Cd.Code, +o: Place, +env: List<&2, Fl.Atom>, +n: Nat, bs: List<
       Flat{Fl.Code.apply{t, Atom.flat(env, f), Atom.flat(env, p)}, bs, u}
     case Cd.Code.call{+k, as}:
       +xs = Atoms.flat(env, as)
-      Flat{Call.code(Args.fit(Place.args(o, k), xs), k, xs, n), bs, u}
+      Flat{Call.code(Atoms.fit(Place.args(o, k), xs), k, xs, n), bs, u}
     case Cd.Code.jump{k}:
-      Flat{Fl.Code.jump{Nt.Fn.def{k, 0n}, Nil{}}, bs, u}
+      Flat{Fl.Code.jump{Nt.Fn.call(k), Nil{}}, bs, u}
     case Cd.Code.push{f, as, c2}:
       Flat.push(Caps.of(Atoms.flat(env, as), 1n, [Fl.Atom.loc{0n}]), o,
         env2 => n2 => Code.flat(f, o, env2, n2, bs, u),
@@ -279,8 +262,8 @@ def Code.flat(c: Cd.Code, +o: Place, +env: List<&2, Fl.Atom>, +n: Nat, bs: List<
       Flat.exp(Caps.of(Atoms.flat(env, as), 0n, Nil{}), o, n,
         env2 => n2 => Code.flat(f, o, env2, n2, bs, u),
         bs2 => u2 => a => n2 => Code.flat(c2, o, Env.append(env, [a]), n2, bs2, u2))
-    case Cd.Code.pap{_, d, a, c2}:
-      Flat.with(Code.flat(c2, o, Env.append(env, [Fl.Atom.loc{n}]), 1n+n, bs, u), c3 => Fl.Code.op{Fl.Op.fun{Place.pap(o, d), [Atom.flat(env, a)]}, c3})
+    case Cd.Code.pap{k, d, a, c2}:
+      Flat.with(Code.flat(c2, o, Env.append(env, [Fl.Atom.loc{n}]), 1n+n, bs, u), c3 => Fl.Code.op{Fl.Op.fun{Fn.pap(k, d), [Atom.flat(env, a)]}, c3})
     case Cd.Code.more{a, h, m}:
       Flat.or(Code.flat(h, o, env, n, bs, u), bs2 => u2 => Code.flat(m, o, env, n, bs2, u2), ch => cm => Fl.Code.more{Atom.flat(env, a), ch, cm})
     case Cd.Code.open{a, c2}:
@@ -323,18 +306,6 @@ def Flat.blocks(r: Flat, f: Nt.Fn, n: Nat, then: List<&2, Fl.Block>) -> List<&2,
     case Flat{c, bs, _}:
       Con{Fl.Block{f, Fl.Way.run{}, n, c}, List.append(&2, Fl.Block, then, Blocks.rev(bs, Nil{}))}
 
-# a function that captured the list of its first arguments; d: the next one is
-# dead. It adds this one to the list, and gives it to the code of the def
-def Block.pap(+o: Nt.Home, +t: Nat, +d: Bool) -> Fl.Block:
-  Fl.Block{Place.pap(Place{o, t, Nm.Trie.empty{}}, d), Fl.Way.fun{d}, 2n, Fl.Code.push{Nt.Home.fn(o, 3n+t), Nil{},
-    Atoms.list([Fl.Atom.imm{Fl.Val.lab{Cd.Name.quan(d)}}, Fl.Atom.loc{0n}], 2n, p => n => Fl.Code.jump{Fl.Rt.spill(), [Fl.Atom.loc{1n}, Fl.Atom.imm{Fl.Val.nil{}}, p]})}}
-
-# the code c of a function, from the block t on: it takes the list of the
-# arguments
-def Tree.blocks(+o: Nt.Home, +t: Nat, ns: Nm.Trie<Fc.Info>, c: Cd.Code) -> List<&2, Fl.Block>:
-  Flat.blocks(Code.flat(c, Place{o, t, ns}, [Fl.Atom.loc{0n}], 1n, Nil{}, 4n+t), Nt.Home.fn(o, t), 1n,
-    [Block.pap(o, t, False{}), Block.pap(o, t, True{}), Fl.Block{Nt.Home.fn(o, 3n+t), Fl.Way.frame{}, 1n, Fl.Code.jump{Nt.Home.fn(o, t), [Fl.Atom.loc{0n}]}}])
-
 # the arguments xs, dead or not (ds), each after its label
 def Args.zip(ds: List<&2, Bool>, xs: List<&2, Fl.Atom>) -> List<&2, Fl.Atom>:
   match ds xs:
@@ -343,32 +314,32 @@ def Args.zip(ds: List<&2, Bool>, xs: List<&2, Fl.Atom>) -> List<&2, Fl.Atom>:
     case _ _:
       Nil{}
 
-# end with the block f, which takes the list of the arguments xs
-def Args.code(f: Nt.Fn, ds: List<&2, Bool>, xs: List<&2, Fl.Atom>, n: Nat) -> Fl.Code:
-  Atoms.list(Args.zip(ds, xs), n, p => m => Fl.Code.jump{f, [p]})
+# give the arguments xs to the code of the def k; n: the next level
+def Args.code(k: List<&2, Word(8n)>, ds: List<&2, Bool>, xs: List<&2, Fl.Atom>, n: Nat) -> Fl.Code:
+  Atoms.list(Args.zip(ds, xs), n, p => m => Fl.Code.jump{Nt.Fn.tree(k), [p]})
 
-# the blocks for the calls of the def d, which give it the arguments ds. ns: what
-# is known of the defs that it calls
+# the blocks for the calls of the def d, which give it the arguments ds; ns: what
+# is known of the defs
 def Def.call(ns: Nm.Trie<Fc.Info>, +ds: List<&2, Bool>, d: Cd.Def) -> List<&2, Fl.Block>:
   match d:
-    case Cd.Def.fun{+k, _, c}:
+    case Cd.Def.fun{+k, _, _}:
       +n = List.length(&2, Bool, ds)
-      Con{Fl.Block{Nt.Fn.def{k, 0n}, Fl.Way.run{}, n, Args.code(Nt.Fn.def{k, 1n}, ds, Env.levels(n, 0n), n)}, Tree.blocks(Nt.Home.def{k}, 1n, ns, c)}
+      [Fl.Block{Nt.Fn.call(k), Fl.Way.run{}, n, Args.code(k, ds, Env.levels(n, 0n), n)}]
     case Cd.Def.run{+k, c}:
-      Flat.blocks(Code.flat(c, Place{Nt.Home.def{k}, 0n, ns}, [Fl.Atom.imm{Fl.Val.nil{}}], 0n, Nil{}, 1n), Nt.Fn.def{k, 0n}, 0n, Nil{})
+      Flat.blocks(Code.flat(c, Place{Nt.Home.def{Nt.Side.call{}, k}, ns}, [Fl.Atom.imm{Fl.Val.nil{}}], 0n, Nil{}, 1n), Nt.Fn.call(k), 0n, Nil{})
 
 # the first 1 + i arguments in the function that takes the last one of them
 def Vals.atoms(+i: Nat) -> List<&2, Fl.Atom>:
   List.append(&2, Fl.Atom, Env.levels(i, 1n), [Fl.Atom.loc{0n}])
 
-# the function that the def k is with its first i arguments: it takes the next
-# one, which is dead (d) or not. When it is not the last one, the block t goes on
-def Block.val(last: Bool, +k: List<&2, Word(8n)>, +i: Nat, d: Bool, all: List<&2, Bool>, t: Nat) -> Fl.Block:
+# what the function does that has the first 1 + i of the arguments all; last: they
+# are all of them
+def Val.code(last: Bool, k: List<&2, Word(8n)>, +i: Nat, all: List<&2, Bool>) -> Fl.Code:
   match last:
     case True{}:
-      Fl.Block{Nt.Fn.val{k, i}, Fl.Way.fun{d}, 1n+i, Fl.Code.jump{Nt.Fn.def{k, 0n}, Vals.atoms(i)}}
+      Fl.Code.jump{Nt.Fn.call(k), Vals.atoms(i)}
     case False{}:
-      Fl.Block{Nt.Fn.val{k, i}, Fl.Way.fun{d}, 1n+i, Args.code(Nt.Fn.val{k, t}, all, Vals.atoms(i), 1n+i)}
+      Args.code(k, all, Vals.atoms(i), 1n+i)
 
 def Bools.is_nil(ds: List<&2, Bool>) -> Bool:
   match ds:
@@ -377,32 +348,35 @@ def Bools.is_nil(ds: List<&2, Bool>) -> Bool:
     case Con{_, _}:
       False{}
 
-# those of the arguments ds, which come after i others; all: all of them
-def Blocks.vals(ds: List<&2, Bool>, +k: List<&2, Word(8n)>, +i: Nat, +all: List<&2, Bool>, +t: Nat) -> List<&2, Fl.Block>:
+# the functions that the def k is with its first arguments, from the first i ones
+# on; ds: the arguments after these; all: all of them
+def Vals.blocks(ds: List<&2, Bool>, +k: List<&2, Word(8n)>, +i: Nat, +all: List<&2, Bool>) -> List<&2, Fl.Block>:
   match ds:
     case Nil{}:
       Nil{}
     case Con{d, +rest}:
-      Con{Block.val(Bools.is_nil(rest), k, i, d, all, t), Blocks.vals(rest, k, 1n+i, all, t)}
+      Con{Fl.Block{Nt.Fn.value(k, i), Fl.Way.fun{d}, 1n+i, Val.code(Bools.is_nil(rest), k, i, all)}, Vals.blocks(rest, k, 1n+i, all)}
 
-def Tree.rest(n: Nat, k: List<&2, Word(8n)>, ns: Nm.Trie<Fc.Info>, c: Cd.Code) -> List<&2, Fl.Block>:
-  match n:
-    case 2n+m:
-      Tree.blocks(Nt.Home.val{k}, 2n+m, ns, c)
-    # the calls do it all
-    case _:
-      Nil{}
+# the blocks for the value of the def d, a function of the arguments ds
+def Def.value(+ds: List<&2, Bool>, d: Cd.Def) -> List<&2, Fl.Block>:
+  Vals.blocks(ds, Cd.Def.name(d), 0n, ds)
 
-# the blocks for the value of the def d, a function that takes the arguments ds
-def Def.value(ns: Nm.Trie<Fc.Info>, +ds: List<&2, Bool>, d: Cd.Def) -> List<&2, Fl.Block>:
+# a function that captured the list of the first arguments of the def k; d: the
+# next one is dead. It adds this one to the list, and gives it to the code of k
+def Block.pap(+k: List<&2, Word(8n)>, +d: Bool) -> Fl.Block:
+  Fl.Block{Fn.pap(k, d), Fl.Way.fun{d}, 2n, Fl.Code.push{Nt.Fn.def{Nt.Side.tree{}, k, 3n}, Nil{},
+    Atoms.list([Fl.Atom.imm{Fl.Val.lab{Cd.Name.quan(d)}}, Fl.Atom.loc{0n}], 2n, p => n => Fl.Code.jump{Fl.Rt.spill(), [Fl.Atom.loc{1n}, Fl.Atom.imm{Fl.Val.nil{}}, p]})}}
+
+# the blocks for the code of the def d, a function
+def Def.tree(ns: Nm.Trie<Fc.Info>, d: Cd.Def) -> List<&2, Fl.Block>:
   match d:
     case Cd.Def.fun{+k, _, c}:
-      +n = List.length(&2, Bool, ds)
-      List.append(&2, Fl.Block, Blocks.vals(ds, k, 0n, ds, n), Tree.rest(n, k, ns, c))
+      Flat.blocks(Code.flat(c, Place{Nt.Home.def{Nt.Side.tree{}, k}, ns}, [Fl.Atom.loc{0n}], 1n, Nil{}, 4n), Nt.Fn.tree(k), 1n,
+        [Block.pap(k, False{}), Block.pap(k, True{}), Fl.Block{Nt.Fn.def{Nt.Side.tree{}, k, 3n}, Fl.Way.frame{}, 1n, Fl.Code.jump{Nt.Fn.tree(k), [Fl.Atom.loc{0n}]}}])
     case Cd.Def.run{_, _}:
       Nil{}
 
 # the blocks that start a program with the code c, whose environment is the
 # input: the functions of the runtime from the number u on
 def Start.flat(+u: Nat, ns: Nm.Trie<Fc.Info>, c: Cd.Code) -> List<&2, Fl.Block>:
-  Flat.blocks(Code.flat(c, Place{Nt.Home.rt{}, u, ns}, [Fl.Atom.loc{0n}], 1n, Nil{}, 1n+u), Nt.Fn.rt{u}, 1n, Nil{})
+  Flat.blocks(Code.flat(c, Place{Nt.Home.rt{}, ns}, [Fl.Atom.loc{0n}], 1n, Nil{}, 1n+u), Nt.Fn.rt{u}, 1n, Nil{})

@@ -24,9 +24,8 @@ import ../Native/impl.bend as Nt
 
 type Piece is Data:
   Piece.byte{b: U32}
-  # the number of the function u of the def k, in 4 bytes: of its calls, or of its
-  # value when v is True{}
-  Piece.fn{v: Bool, k: List<&2, Word(8n)>, u: Nat}
+  # the number of the function u of the set s of the def k, in 4 bytes
+  Piece.fn{s: Nt.Side, k: List<&2, Word(8n)>, u: Nat}
   # the number of the label k, in 4 bytes
   Piece.kind{k: List<&2, Word(8n)>}
   # 64-bit constants: a word of the constructor k, whose flags and low half are
@@ -34,7 +33,7 @@ type Piece is Data:
   # function
   Piece.ctor{k: List<&2, Word(8n)>, flags: U32, lo: U32}
   Piece.lab{k: List<&2, Word(8n)>}
-  Piece.ref{hi: U32, v: Bool, k: List<&2, Word(8n)>, u: Nat}
+  Piece.ref{hi: U32, s: Nt.Side, k: List<&2, Word(8n)>, u: Nat}
 
 def B(b: U32, ps: List<&2, Piece>) -> List<&2, Piece>:
   Con{Piece.byte{b}, ps}
@@ -65,20 +64,16 @@ def I64(hi: U32, lo: U32, ps: List<&2, Piece>) -> List<&2, Piece>:
 # the number of the function f
 def Fn.put(f: Nt.Fn, ps: List<&2, Piece>) -> List<&2, Piece>:
   match f:
-    case Nt.Fn.def{k, u}:
-      Con{Piece.fn{False{}, k, u}, ps}
-    case Nt.Fn.val{k, u}:
-      Con{Piece.fn{True{}, k, u}, ps}
+    case Nt.Fn.def{s, k, u}:
+      Con{Piece.fn{s, k, u}, ps}
     case Nt.Fn.rt{u}:
       Uleb(U32.from_nat(u), ps)
 
 # push the word of the high half hi for the function f
 def Ref.put(hi: U32, f: Nt.Fn, ps: List<&2, Piece>) -> List<&2, Piece>:
   match f:
-    case Nt.Fn.def{k, u}:
-      B(66, Con{Piece.ref{hi, False{}, k, u}, ps})
-    case Nt.Fn.val{k, u}:
-      B(66, Con{Piece.ref{hi, True{}, k, u}, ps})
+    case Nt.Fn.def{s, k, u}:
+      B(66, Con{Piece.ref{hi, s, k, u}, ps})
     case Nt.Fn.rt{u}:
       I64(hi, U32.from_nat(u), ps)
 

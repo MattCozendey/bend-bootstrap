@@ -253,10 +253,10 @@ def Users.drop(js: List<&2, List<&2, Word(8n)>>, +k: List<&2, Word(8n)>, +us: Nm
 # Engines
 # -------
 
-# what an engine keeps of a def: the names that it uses, and its objects, when
-# they are there
+# what an engine keeps of a def: the names that it uses, and the objects of its
+# sides, when they are there
 type Entry is Data:
-  Entry{ks: List<&2, List<&2, Word(8n)>>, c: Maybe<&2, Bd.Out>, v: Maybe<&2, Bd.Out>}
+  Entry{ks: List<&2, List<&2, Word(8n)>>, c: Maybe<&2, Bd.Out>, v: Maybe<&2, Bd.Out>, t: Maybe<&2, Bd.Out>}
 
 type Engine is Data:
   Engine{
@@ -306,41 +306,42 @@ def Engine.lookers(st: Engine) -> Nm.Trie<List<&2, List<&2, Word(8n)>>>:
 
 def Entry.names(e: Maybe<&2, Entry>) -> List<&2, List<&2, Word(8n)>>:
   match e:
-    case Some{Entry{ks, _, _}}:
+    case Some{Entry{ks, _, _, _}}:
       ks
     case None{}:
       Nil{}
 
-def Entry.out(e: Maybe<&2, Entry>, h: Nt.Home) -> Maybe<&2, Bd.Out>:
-  match e h:
-    case Some{Entry{_, c, _}} Nt.Home.def{_}:
+def Entry.out(e: Maybe<&2, Entry>, s: Nt.Side) -> Maybe<&2, Bd.Out>:
+  match e s:
+    case Some{Entry{_, c, _, _}} Nt.Side.call{}:
       c
-    case Some{Entry{_, _, v}} Nt.Home.val{_}:
+    case Some{Entry{_, _, v, _}} Nt.Side.value{}:
       v
-    case _ _:
+    case Some{Entry{_, _, _, t}} Nt.Side.tree{}:
+      t
+    case None{} _:
       None{}
 
-# the entry e with the object o for h, which uses the names ks
-def Entry.with(e: Maybe<&2, Entry>, h: Nt.Home, o: Bd.Out, ks: List<&2, List<&2, Word(8n)>>) -> Entry:
-  match e h:
-    case Some{Entry{_, _, v}} Nt.Home.def{_}:
-      Entry{ks, Some{o}, v}
-    case Some{Entry{_, c, _}} Nt.Home.val{_}:
-      Entry{ks, c, Some{o}}
-    case None{} Nt.Home.def{_}:
-      Entry{ks, Some{o}, None{}}
-    case None{} Nt.Home.val{_}:
-      Entry{ks, None{}, Some{o}}
-    case _ Nt.Home.rt{}:
-      Entry{ks, None{}, None{}}
-
 # the entry of a def that uses the names ks and has no object
+def Entry.empty(ks: List<&2, List<&2, Word(8n)>>) -> Entry:
+  Entry{ks, None{}, None{}, None{}}
+
+# the entry e with the object o for the side s, which uses the names ks
+def Entry.with(e: Entry, s: Nt.Side, o: Bd.Out, ks: List<&2, List<&2, Word(8n)>>) -> Entry:
+  match e s:
+    case Entry{_, _, v, t} Nt.Side.call{}:
+      Entry{ks, Some{o}, v, t}
+    case Entry{_, c, _, t} Nt.Side.value{}:
+      Entry{ks, c, Some{o}, t}
+    case Entry{_, c, v, _} Nt.Side.tree{}:
+      Entry{ks, c, v, Some{o}}
+
 def Entry.bare(ks: List<&2, List<&2, Word(8n)>>) -> Maybe<&2, Entry>:
   match ks:
     case Nil{}:
       None{}
     case Con{k, rest}:
-      Some{Entry{Con{k, rest}, None{}, None{}}}
+      Some{Entry.empty(Con{k, rest})}
 
 def Picked.of(ks: List<&2, List<&2, Word(8n)>>) -> Picked:
   Picked.adds(ks, Picked.empty())
@@ -489,7 +490,7 @@ def Users.renew(js: List<&2, List<&2, Word(8n)>>, +ds: Nm.Trie<Bk.Def>, +es: Nm.
 # ----------
 #
 # Whether a def is a primitive depends on a few defs: itself, those that it
-# calls, and so on (Pm.Prims.at).
+# calls, and so on (Prims.at).
 
 def Fit.names(f: Maybe<&2, Pm.Fit>, js: List<&2, List<&2, Word(8n)>>, go: List<&2, List<&2, Word(8n)>> -> List<&2, List<&2, Word(8n)>> -> List<&2, List<&2, Word(8n)>>) -> List<&2, List<&2, Word(8n)>>:
   match f:
@@ -507,7 +508,7 @@ def Prims.under(n: Nat, +t: Nm.Trie<Bk.Def>, cs: List<&2, List<&2, Word(8n)>>, j
     case _ _:
       js
 
-# the names that Pm.Prims.at(t, k) comes from
+# the names that Prims.at(t, k) depends on
 def Prims.names(t: Nm.Trie<Bk.Def>, k: List<&2, Word(8n)>) -> List<&2, List<&2, Word(8n)>>:
   Prims.under(9n, t, [k], Nil{})
 
@@ -546,9 +547,8 @@ def Lookers.adds(js: List<&2, List<&2, Word(8n)>>, +ds: Nm.Trie<Bk.Def>, ws: Nm.
 
 # the defs to do again when those of r are not what they were: these, those that
 # look at one of them, and those that use one with another signature
-def Engine.again(+r: Diff, st: Engine) -> List<&2, List<&2, Word(8n)>>:
-  +st0 = st
-  Picked.names(Users.all(Picked.names(Diff.defs(r)), Engine.lookers(st0), Users.all(Picked.names(Diff.sigs(r)), Engine.users(st0), Diff.defs(r))))
+def Engine.again(+r: Diff, +st: Engine) -> List<&2, List<&2, Word(8n)>>:
+  Picked.names(Users.all(Picked.names(Diff.defs(r)), Engine.lookers(st), Users.all(Picked.names(Diff.sigs(r)), Engine.users(st), Diff.defs(r))))
 
 # st with the defs ds, whose signatures are sg and whose Iface are those of r,
 # without the objects that come from a def in js, or from one with another Iface
@@ -636,42 +636,40 @@ def Engine.load(+ds: List<&2, Bk.Def>, +st: Engine) -> Engine:
 # Results
 # -------
 
-# st with the object o for h, one of the def k, which was not there. new: the
+# st with the object o for the side s of the def k, which was not there. new: the
 # names that o comes from
-def Engine.keep.of(+new: Picked, o: Bd.Out, h: Nt.Home, +k: List<&2, Word(8n)>, +st: Engine) -> Engine:
+def Engine.keep.of(+new: Picked, o: Bd.Out, s: Nt.Side, +k: List<&2, Word(8n)>, +st: Engine) -> Engine:
   +e = Nm.Trie.get(Entry, k, Engine.entries(st))
   Engine{Engine.runtime(st), Engine.defs(st), Engine.known(st),
-    Nm.Trie.set(Entry, k, Some{Entry.with(e, h, o, Picked.names(new))}, Engine.entries(st)),
+    Nm.Trie.set(Entry, k, Some{Entry.with(Maybe.default(&2, Entry, e, Entry.empty(Nil{})), s, o, Picked.names(new))}, Engine.entries(st)),
     Users.move(Picked.of(Entry.names(e)), new, k, Engine.users(st)),
     Engine.lookers(st)}
 
-def Engine.keep(+o: Bd.Out, h: Nt.Home, k: List<&2, Word(8n)>, st: Engine) -> Engine:
-  Engine.keep.of(Picked.of(Bd.Out.names(o)), o, h, k, st)
+def Engine.keep(+o: Bd.Out, s: Nt.Side, k: List<&2, Word(8n)>, st: Engine) -> Engine:
+  Engine.keep.of(Picked.of(Bd.Out.names(o)), o, s, k, st)
 
-def Engine.make(o: Maybe<&2, Bd.Out>, h: Nt.Home, k: List<&2, Word(8n)>, st: Engine) -> Bd.Got<Engine>:
+def Engine.make(o: Maybe<&2, Bd.Out>, s: Nt.Side, k: List<&2, Word(8n)>, st: Engine) -> Bd.Got<Engine>:
   match o:
     case Some{+o0}:
-      Bd.Got{Some{o0}, Engine.keep(o0, h, k, st)}
+      Bd.Got{Some{o0}, Engine.keep(o0, s, k, st)}
     case None{}:
       Bd.Got{None{}, st}
 
-def Engine.look(o: Maybe<&2, Bd.Out>, +h: Nt.Home, +k: List<&2, Word(8n)>, +st: Engine) -> Bd.Got<Engine>:
+def Engine.look(o: Maybe<&2, Bd.Out>, +s: Nt.Side, +k: List<&2, Word(8n)>, +st: Engine) -> Bd.Got<Engine>:
   match o:
     case Some{o0}:
       Bd.Got{Some{o0}, st}
     case None{}:
-      Engine.make(Bd.Known.made(Nm.Trie.get(Bk.Def, k, Engine.defs(st)), Engine.known(st), h), h, k, st)
+      Engine.make(Bd.Known.made(Nm.Trie.get(Bk.Def, k, Engine.defs(st)), Engine.known(st), s), s, k, st)
 
-# the object h, which is one of the def k; st has it from then on
-def Engine.made(+st: Engine, +h: Nt.Home, +k: List<&2, Word(8n)>) -> Bd.Got<Engine>:
-  Engine.look(Entry.out(Nm.Trie.get(Entry, k, Engine.entries(st)), h), h, k, st)
+# the object of the side s of the def k; st has it from then on
+def Engine.made(+st: Engine, +s: Nt.Side, +k: List<&2, Word(8n)>) -> Bd.Got<Engine>:
+  Engine.look(Entry.out(Nm.Trie.get(Entry, k, Engine.entries(st)), s), s, k, st)
 
 def Engine.get(st: Engine, h: Nt.Home) -> Bd.Got<Engine>:
   match h:
-    case Nt.Home.def{+k}:
-      Engine.made(st, Nt.Home.def{k}, k)
-    case Nt.Home.val{+k}:
-      Engine.made(st, Nt.Home.val{k}, k)
+    case Nt.Home.def{s, k}:
+      Engine.made(st, s, k)
     case Nt.Home.rt{}:
       Bd.Got{None{}, st}
 
@@ -697,16 +695,7 @@ def Compiled.of(w: Bd.Walked<Engine>) -> Compiled:
 def Engine.compile(+st: Engine) -> Compiled:
   Compiled.of(Bd.Program.walk(~Engine, ~Engine.get, Engine.runtime(st), Engine.known(st), st))
 
-def Home.name(h: Nt.Home) -> List<&2, Word(8n)>:
-  match h:
-    case Nt.Home.def{k}:
-      k
-    case Nt.Home.val{k}:
-      k
-    case Nt.Home.rt{}:
-      Nil{}
-
-# the log of the object h, when st has it: the choices that the optimizer made, or
-# None{} when it left the plain code
-def Engine.log(st: Engine, +h: Nt.Home) -> Maybe<&2, Maybe<&2, List<&2, Dr.Choice>>>:
-  Maybe.map(&2, Bd.Out, Maybe<&2, List<&2, Dr.Choice>>, o => Bd.Out.log(o), Entry.out(Nm.Trie.get(Entry, Home.name(h), Engine.entries(st)), h))
+# the log of the side s of the def k, when st has its object: the choices that the
+# optimizer made, or None{} when it left the plain code
+def Engine.log(st: Engine, s: Nt.Side, +k: List<&2, Word(8n)>) -> Maybe<&2, Maybe<&2, List<&2, Dr.Choice>>>:
+  Maybe.map(&2, Bd.Out, Maybe<&2, List<&2, Dr.Choice>>, o => Bd.Out.log(o), Entry.out(Nm.Trie.get(Entry, k, Engine.entries(st)), s))

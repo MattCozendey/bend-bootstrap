@@ -72,39 +72,46 @@ type Rel is Data:
 # Words
 # -----
 
-# a function of the program. A def k that is a function has two sets of them
+# the sets of functions that come from a def. One that is no function has only
+# the first set, which is its code
+type Side is Data:
+  # what runs its calls
+  Side.call{}
+  # what it is as a value
+  Side.value{}
+  # its plain code, for any number of arguments
+  Side.tree{}
+
+# a function of the program
 type Fn is Data:
-  # what runs a call: the first one takes all the arguments of a call. For any
-  # other def k, the first one is its code
-  Fn.def{k: List<&2, Word(8n)>, u: Nat}
-  # what k is as a value: the first one is the function
-  Fn.val{k: List<&2, Word(8n)>, u: Nat}
+  # the function u of the set s of the def k
+  Fn.def{s: Side, k: List<&2, Word(8n)>, u: Nat}
   # the runtime
   Fn.rt{u: Nat}
 
+# what runs the calls of k, which give the arguments that Face says; or the code
+# of k, which is no function
+def Fn.call(k: List<&2, Word(8n)>) -> Fn:
+  Fn.def{Side.call{}, k, 0n}
+
+# the function that k is with its first i arguments, which it captured
+def Fn.value(k: List<&2, Word(8n)>, i: Nat) -> Fn:
+  Fn.def{Side.value{}, k, i}
+
+# the code of the function k, which takes the list of its arguments
+def Fn.tree(k: List<&2, Word(8n)>) -> Fn:
+  Fn.def{Side.tree{}, k, 0n}
+
 # where functions come from
 type Home is Data:
-  # the calls of the def k; its value
-  Home.def{k: List<&2, Word(8n)>}
-  Home.val{k: List<&2, Word(8n)>}
-  # the runtime
+  Home.def{s: Side, k: List<&2, Word(8n)>}
   Home.rt{}
 
-# v: the value of the def k, else its calls
-def Home.of(v: Bool, k: List<&2, Word(8n)>) -> Home:
-  match v:
-    case False{}:
-      Home.def{k}
-    case True{}:
-      Home.val{k}
-
-# the function u of o
-def Home.fn(o: Home, u: Nat) -> Fn:
-  match o:
-    case Home.def{k}:
-      Fn.def{k, u}
-    case Home.val{k}:
-      Fn.val{k, u}
+# the function u of h
+def Home.fn(h: Home, u: Nat) -> Fn:
+  match h:
+    case Home.def{s, k}:
+      Fn.def{s, k, u}
     case Home.rt{}:
       Fn.rt{u}
 
@@ -1416,13 +1423,22 @@ def Res.then(r: Res, f: Wd -> State -> Res) -> Res:
     case r0:
       r0
 
+def Side.is_eq(s: Side, t: Side) -> Bool:
+  match s t:
+    case Side.call{} Side.call{}:
+      True{}
+    case Side.value{} Side.value{}:
+      True{}
+    case Side.tree{} Side.tree{}:
+      True{}
+    case _ _:
+      False{}
+
 # the functions of a program
 def Fn.is_eq(f: Fn, g: Fn) -> Bool:
   match f g:
-    case Fn.def{k, i} Fn.def{h, j}:
-      Nat.is_eq(i, j) && Sd.Name.is_eq(k, h)
-    case Fn.val{k, i} Fn.val{h, j}:
-      Nat.is_eq(i, j) && Sd.Name.is_eq(k, h)
+    case Fn.def{s, k, i} Fn.def{t, h, j}:
+      Side.is_eq(s, t) && Sd.Name.is_eq(k, h) && Nat.is_eq(i, j)
     case Fn.rt{i} Fn.rt{j}:
       Nat.is_eq(i, j)
     case _ _:

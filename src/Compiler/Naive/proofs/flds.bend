@@ -153,7 +153,7 @@ def nf.ok2(+tree: Bool, +t: Bool, +q: Bk.Quan, +r: Bk.Quan, +a: Gh.G, +c: Gh.G, 
 # the components of a live pair
 def nf.ok(+tree: Bool, +t: Bool, +q: Bk.Quan, +r: Bk.Quan, +a: Gh.G, +c: Gh.G, -ds: List<&2, Bk.Def>, +hq: {Cd.Quan.is_dead(q) == False{} : Bool}, h: Pd.IOk(tree, t, q, Gh.G.tup{r, a, c}, ds)) ->
   K.P2(Pd.IOk(tree, t, El.Quan.fld(r, q), a, ds), Pd.IOk(tree, t, q, c, ds)):
-  nf.ok2(tree, t, q, r, a, c, ds, Pd.flat.ok(Pd.Pn.two{t, q, r, a, c, Nil{}}, tree, ds, (hq, Kt.iok.q1(tree, t, q, Gh.G.tup{r, a, c}, ds, hq, h), {==})))
+  nf.ok2(tree, t, q, r, a, c, ds, Pd.flat.ok(Pd.Pn.two{t, q, r, a, c, Nil{}}, Nil{}, tree, ds, (hq, Kt.iok.q1(tree, t, q, Gh.G.tup{r, a, c}, ds, hq, h), {==}), {==}))
 
 def nf.prj.tup(+sg: Nm.Trie<Nv.Sig>, +tree: Bool, +ds: List<&2, Bk.Def>, +p: Bk.Quan, +b: Bk.Term, +e: List<&2, Bk.Term>, +t: Bool, +q: Bk.Quan, +r: Bk.Quan, +a: Gh.G, +c: Gh.G, +ys: List<&2, El.Arg>, -n: Nat, k: Nat,
   +hq: {Cd.Quan.is_dead(q) == False{} : Bool}, +hx: Pd.IOk(tree, t, q, Gh.G.tup{r, a, c}, ds), +hp: {Cd.Quan.is_dead(p) == False{} : Bool}, hn: {1n+k == n : Nat}, +ef: {Cd.Val.fields(n, Gh.val(sg, Gh.G.tup{r, a, c})) == None{} : Maybe<&2, Cd.Val>},

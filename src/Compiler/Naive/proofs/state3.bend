@@ -8,6 +8,9 @@ import ../../Names/impl.bend as Nm
 import ../../Code/impl.bend as Cd
 import ../impl.bend as Nv
 import ./kit.bend as K
+import ./pick.bend as P
+import ./nodes.bend as N
+import ./nodes4.bend as L
 import ./ghost.bend as Gh
 import ./ghost2.bend as G2
 import ./weight.bend as Wt
@@ -16,6 +19,7 @@ import ./eval.bend as E
 import ./ctx.bend as Cx
 import ./evn.bend as Ev
 import ./pend.bend as Pd
+import ./sigs.bend as Sg
 import ./state.bend as S
 import ./state2.bend as S2
 
@@ -46,7 +50,7 @@ def c.ok(f: S.Fr, +cs: List<&2, Cx.C>, +ds: List<&2, Bk.Def>, +b: Bool, h: S.FrO
       ((Pd.live.of(q, hq), ref.vl(k, v, ds, hd)), hc(a))
     case S.Fr.app{_, _, _, _}:
       ({==}, hc(a))
-    case S.Fr.sl{+k, +v, +R, +q, _, _, _}:
+    case S.Fr.sl{+k, +v, +R, +q, _, _}:
       (hq, hd, hr, _, _) = h
       +a0 = a
       ((Pd.live.of(q, hq), S2.rt.val(ds, k, v, R, hd, hr, K.and.r(b, S.isw(v, R), a0))), ({==}, hc(K.and.l(b, S.isw(v, R), a0))))
@@ -159,7 +163,7 @@ def rv.pop(+ds: List<&2, Bk.Def>, +fs: List<&2, S.Fr>, h: S.FsOk(fs, ds), +k: Li
 # Raw values
 # ----------
 
-def raw.kst(g: Gh.G, +sg: Nm.Trie<Nv.Sig>, -fs: List<&2, S.Fr>, -kf: List<&2, Cd.Frame>) -> {Cd.Step.eval(Gh.val(sg, g), S.kfs(sg, fs, kf)) == S.kst(sg, S.mkraw(g, fs), kf) : Cd.Step}:
+def raw.kst(g: Gh.G, +ds: List<&2, Bk.Def>, -fs: List<&2, S.Fr>, -kf: List<&2, Cd.Frame>) -> {Cd.Step.eval(Gh.val(Nv.Sigs.of(ds), g), S.kfs(Nv.Sigs.of(ds), fs, kf)) == S.kst(ds, S.mkraw(g, fs), kf) : Cd.Step}:
   match g:
     case Gh.G.lab{_}:
       {==}
@@ -298,15 +302,21 @@ def raw.ok(+g: Gh.G, -fs: List<&2, S.Fr>, -ds: List<&2, Bk.Def>, h: Gh.wf(g, ds)
 
 
 # the state s runs the raw value g next
-def go.raw(+ds: List<&2, Bk.Def>, -kf: List<&2, Cd.Frame>, -s: S.Cf, +g: Gh.G, +fs: List<&2, S.Fr>, nf: {S.isfin(s) == False{} : Bool}, hg: Gh.wf(g, ds), hf: S.FsOk(fs, ds), k: K.KR1(Nv.Book.code(ds), S.kst(Nv.Sigs.of(ds), s, kf), Cd.Step.eval(Gh.val(Nv.Sigs.of(ds), g), S.kfs(Nv.Sigs.of(ds), fs, kf))),
+def go.raw(+ds: List<&2, Bk.Def>, -kf: List<&2, Cd.Frame>, -s: S.Cf, +g: Gh.G, +fs: List<&2, S.Fr>, nf: {S.isfin(s) == False{} : Bool}, hg: Gh.wf(g, ds), hf: S.FsOk(fs, ds), w: Nat, k: K.KE(Nv.Book.code(ds), S.kst(ds, s, kf), Cd.Step.eval(Gh.val(Nv.Sigs.of(ds), g), S.kfs(Nv.Sigs.of(ds), fs, kf)), w),
   r: S.Rv(S.als(s), S.al(fs), ds, S.tms(s), S.mw(s), Cx.plugs(S.cx(fs), Gh.tm(g)), Nat.add(Wt.gw(g), S.fw(fs)))) -> S.Res<ds, kf, s>:
-  S.Res.go{S.mkraw(g, fs), nf, raw.ok(g, fs, ds, hg, hf), K.kr1.eq(Nv.Book.code(ds), S.kst(Nv.Sigs.of(ds), s, kf), Cd.Step.eval(Gh.val(Nv.Sigs.of(ds), g), S.kfs(Nv.Sigs.of(ds), fs, kf)), S.kst(Nv.Sigs.of(ds), S.mkraw(g, fs), kf), raw.kst(g, Nv.Sigs.of(ds), fs, kf), k),
+  S.Res.go{S.mkraw(g, fs), nf, raw.ok(g, fs, ds, hg, hf), w, K.ke.eq(Nv.Book.code(ds), S.kst(ds, s, kf), Cd.Step.eval(Gh.val(Nv.Sigs.of(ds), g), S.kfs(Nv.Sigs.of(ds), fs, kf)), S.kst(ds, S.mkraw(g, fs), kf), w, raw.kst(g, ds, fs, kf), k),
     (%raw.als(g, fs) : S.Rv(S.als(s), _, ds, S.tms(s), S.mw(s), S.tms(S.mkraw(g, fs)), S.mw(S.mkraw(g, fs)));
       (%raw.tms(g, fs) : S.Rv(S.als(s), S.al(fs), ds, S.tms(s), S.mw(s), _, S.mw(S.mkraw(g, fs)));
         (%raw.mw(g, fs) : S.Rv(S.als(s), S.al(fs), ds, S.tms(s), S.mw(s), Cx.plugs(S.cx(fs), Gh.tm(g)), _); r
           : S.Rv(S.als(s), S.al(fs), ds, S.tms(s), S.mw(s), Cx.plugs(S.cx(fs), Gh.tm(g)), S.mw(S.mkraw(g, fs))))
         : S.Rv(S.als(s), S.al(fs), ds, S.tms(s), S.mw(s), S.tms(S.mkraw(g, fs)), S.mw(S.mkraw(g, fs))))
       : S.Rv(S.als(s), S.als(S.mkraw(g, fs)), ds, S.tms(s), S.mw(s), S.tms(S.mkraw(g, fs)), S.mw(S.mkraw(g, fs))))}
+
+# the state s goes to s2
+def go.x(-ds: List<&2, Bk.Def>, -kf: List<&2, Cd.Frame>, -s: S.Cf, s2: S.Cf, nf: {S.isfin(s) == False{} : Bool}, ok: S.Ok(s2, ds), k: K.KX(Nv.Book.code(ds), S.kst(ds, s, kf), S.kst(ds, s2, kf)),
+  r: S.Rv(S.als(s), S.als(s2), ds, S.tms(s), S.mw(s), S.tms(s2), S.mw(s2))) -> S.Res<ds, kf, s>:
+  (w, k1) = k
+  S.Res.go{s2, nf, ok, w, k1, r}
 
 # States that go on
 # -----------------
@@ -333,26 +343,43 @@ def nx.if(b: Bool, -s: Cd.State) -> {nx(Cd.Step.if(b, s)) == True{} : Bool}:
     case False{}:
       {==}
 
-def nx.app(d: Bool, f: Cd.Val, -x: Cd.Val, -kf: List<&2, Cd.Frame>) -> {nx(Cd.Step.app(d, f, x, kf)) == True{} : Bool}:
+# a call of a function that is there
+def nx.pap(b: Bool, +ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +v: Bk.Term, -vs: Cd.Val, -d: Bool, -x: Cd.Val, -kf: List<&2, Cd.Frame>, h: S.DefOk(ds, k, v)) -> {nx(Cd.Step.app.pap(b, Nv.Book.code(ds), k, vs, d, x, kf)) == True{} : Bool}:
+  match b:
+    case True{}:
+      (hb, ht) = h
+      %Equal.sym(Maybe<&2, Cd.Def>, Cd.Def.find(Nv.Book.code(ds), k), Some{Cd.Def.fun{k, Nv.Term.is_dead_fun(v), Gh.dcode(Nv.Sigs.of(ds), k, v)}}, Sg.find.fun(ds, k, v, hb, ht)) : {nx(Cd.Step.call(_, Cd.Val.append(vs, Cd.Val.con{Cd.Val.lab{Cd.Name.quan(d)}, Cd.Val.con{x, Cd.Val.nil{}}}), kf)) == True{} : Bool}
+      {==}
+    case False{}:
+      {==}
+
+def nx.app(f: Gh.G, +ds: List<&2, Bk.Def>, +d: Bool, -x: Cd.Val, -kf: List<&2, Cd.Frame>, h: Gh.wf(f, ds)) -> {nx(Cd.Step.app(Nv.Book.code(ds), d, Gh.val(Nv.Sigs.of(ds), f), x, kf)) == True{} : Bool}:
   match f:
-    case Cd.Val.fun{d2, g, vs}:
-      nx.if(Cd.Bool.is_eq(d, d2), Cd.State{g, Cd.Val.snoc(vs, x), kf})
-    case Cd.Val.lab{_}:
+    case Gh.G.fun{+u, +es}:
+      nx.if(Cd.Bool.is_eq(d, Nv.Term.is_dead_fun(u)), Cd.State{Nv.Fun.code(Nv.Term.is_dead_fun(u), Nv.Out.code(Pd.OU(Nv.Sigs.of(ds), u, es, None{}, L.arg0()))), Cd.Val.snoc(P.en1(P.pick(N.ms(Pd.OU(Nv.Sigs.of(ds), u, es, None{}, L.arg0())), Gh.val(Nv.Sigs.of(ds), es))), x), kf})
+    case Gh.G.ref{+k, +v}:
+      nx.pap(Cd.Bool.is_eq(d, Nv.Term.is_dead_fun(v)), ds, k, v, Cd.Val.nil{}, d, x, kf, h)
+    case Gh.G.par{+k, +v, +xs, +u, _}:
+      (hd, _, _, _) = h
+      nx.pap(Cd.Bool.is_eq(d, Nv.Term.is_dead_fun(u)), ds, k, v, Gh.vl(Nv.Sigs.of(ds), xs), d, x, kf, hd)
+    case Gh.G.lab{_}:
       {==}
-    case Cd.Val.rfl{}:
+    case Gh.G.rfl{}:
       {==}
-    case Cd.Val.opq{}:
+    case Gh.G.opq{_}:
       {==}
-    case Cd.Val.tup{_, _, _}:
+    case Gh.G.tup{_, _, _}:
       {==}
-    case Cd.Val.exp{_, _}:
+    case Gh.G.bad{_}:
       {==}
-    case Cd.Val.pap{_, _, _}:
+    case Gh.G.thk{_, _}:
       {==}
-    case Cd.Val.nil{}:
+    case Gh.G.nil{}:
       {==}
-    case Cd.Val.con{_, _}:
+    case Gh.G.con{_, _, _}:
       {==}
+    case Gh.G.arg{+q, +a, +b}:
+      nx.if(Cd.Bool.is_eq(d, False{}), Cd.State{Cd.Code.stuck{}, Cd.Val.snoc(Gh.vl(Nv.Sigs.of(ds), Gh.G.arg{q, a, b}), x), kf})
 
 def nx.tup(d: Bool, -q: Bk.Quan, -a: Cd.Val, -b: Cd.Val, -kf: List<&2, Cd.Frame>) -> {nx(Cd.Step.eval.tup(d, q, a, b, kf)) == True{} : Bool}:
   match d:
@@ -363,8 +390,8 @@ def nx.tup(d: Bool, -q: Bk.Quan, -a: Cd.Val, -b: Cd.Val, -kf: List<&2, Cd.Frame>
 
 def nx.fr(f: S.Fr, +sg: Nm.Trie<Nv.Sig>, -v: Cd.Val, +kf: List<&2, Cd.Frame>) -> {nx(Cd.Step.ret(v, S.kfr(sg, f, kf))) == True{} : Bool}:
   match f:
-    case S.Fr.sl{+k, _, +R, +q, +rest, +es, +n}:
-      nx.ret(v, S.kf.slot(R, Cd.Quan.is_dead(q), sg), S.spf(sg, rest, es, k, n, kf))
+    case S.Fr.sl{+k, _, +R, +q, +rest, +es}:
+      nx.ret(v, S.kf.slot(R, sg), S.spf(sg, rest, es, k, Con{Cd.Quan.is_dead(q), S.dl(R)}, kf))
     case S.Fr.arg{_, _, _}:
       {==}
     case S.Fr.fun{_, _}:
@@ -391,23 +418,24 @@ def nx.fr(f: S.Fr, +sg: Nm.Trie<Nv.Sig>, -v: Cd.Val, +kf: List<&2, Cd.Frame>) ->
       {==}
 
 # only a value with no frame ends the run, and no state is wrong
-def kst.nx(s: S.Cf, +sg: Nm.Trie<Nv.Sig>, +kf: List<&2, Cd.Frame>, h: {S.isfin(s) == False{} : Bool}) -> {nx(S.kst(sg, s, kf)) == True{} : Bool}:
+def kst.nx(s: S.Cf, +ds: List<&2, Bk.Def>, +kf: List<&2, Cd.Frame>, ok: S.Ok(s, ds), h: {S.isfin(s) == False{} : Bool}) -> {nx(S.kst(ds, s, kf)) == True{} : Bool}:
   match s:
     case S.Cf.ev{_, _, _}:
       {==}
-    case S.Cf.sa{_, _, _, _, _, _, _}:
+    case S.Cf.sa{_, _, _, _, _, _}:
       {==}
-    case S.Cf.sp{_, _, _, _, _, Nil{}, _, _, _}:
+    case S.Cf.sp{_, _, _, _, _, Nil{}, _, _}:
       {==}
-    case S.Cf.sp{_, _, _, _, _, Con{S.SI{_, _}, _}, _, _, _}:
+    case S.Cf.sp{_, _, _, _, _, Con{S.SI{_, _}, _}, _, _}:
       {==}
     case S.Cf.ret{+g, Nil{}}:
-      K.ft({nx(S.kst(sg, S.Cf.ret{g, Nil{}}, kf)) == True{} : Bool}, h)
+      K.ft({nx(S.kst(ds, S.Cf.ret{g, Nil{}}, kf)) == True{} : Bool}, h)
     case S.Cf.ret{+g, Con{+f, +fs}}:
-      nx.fr(f, sg, Gh.val(sg, g), S.kfs(sg, fs, kf))
+      nx.fr(f, Nv.Sigs.of(ds), Gh.val(Nv.Sigs.of(ds), g), S.kfs(Nv.Sigs.of(ds), fs, kf))
     case S.Cf.tp{+q, +a, +b, +fs}:
-      nx.tup(Cd.Quan.is_dead(q), q, Gh.val(sg, a), Gh.val(sg, b), S.kfs(sg, fs, kf))
+      nx.tup(Cd.Quan.is_dead(q), q, Gh.val(Nv.Sigs.of(ds), a), Gh.val(Nv.Sigs.of(ds), b), S.kfs(Nv.Sigs.of(ds), fs, kf))
     case S.Cf.bd{_, _}:
       {==}
     case S.Cf.cal{+f, +q, +x, +fs}:
-      nx.app(Cd.Quan.is_dead(q), Gh.val(sg, f), Gh.val(sg, x), S.kfs(sg, fs, kf))
+      (_, hw, _, _, _) = ok
+      nx.app(f, ds, Cd.Quan.is_dead(q), Gh.val(Nv.Sigs.of(ds), x), S.kfs(Nv.Sigs.of(ds), fs, kf), hw)

@@ -199,8 +199,8 @@ def Scope.of(+js: List<&2, List<&2, Word(8n)>>, ifs: Nm.Trie<Iface>) -> Scope:
 # Objects
 # -------
 #
-# A def has two objects: the functions that run its calls, and, when it is a
-# function, those that it is as a value. A program holds those that it needs.
+# A def has an object for each of its sides (Nt.Side): its calls, its value, and its
+# plain code. A program holds those that it needs.
 
 # what the objects of a book come from. n: how many defs the optimizer may put in
 # place of calls, in each object
@@ -234,20 +234,20 @@ def Iface.info(i: Maybe<&2, Iface>) -> Fc.Info:
     case None{}:
       Fc.Info{Nil{}, 0n, None{}, None{}}
 
-# the blocks of the object h of the def with the code d. i: what is known of it;
-# ns: what is known of the defs in its scope
-def Home.opt(h: Nt.Home, n: Nat, ns: Nm.Trie<Fc.Info>, i: Fc.Info, d: Cd.Def) -> Dr.Opt:
-  match h:
-    case Nt.Home.def{_}:
+# the blocks of the side s of the def with the code d. i: what is known of it; ns:
+# what is known of the defs in its scope
+def Side.opt(s: Nt.Side, n: Nat, ns: Nm.Trie<Fc.Info>, i: Fc.Info, d: Cd.Def) -> Dr.Opt:
+  match s:
+    case Nt.Side.call{}:
       Dr.Def.call(n, ns, i, d)
-    case Nt.Home.val{_}:
+    case Nt.Side.value{}:
       Dr.Def.value(n, ns, i, d)
-    case Nt.Home.rt{}:
-      Dr.Opt{Nil{}, None{}}
+    case Nt.Side.tree{}:
+      Dr.Opt{Fa.Def.tree(ns, d), None{}}
 
-# those of the object h, which is one of the def d, whose scope is r
-def Def.opt(h: Nt.Home, n: Nat, sg: Nm.Trie<Nv.Sig>, r: Scope, i: Fc.Info, d: Bk.Def) -> Dr.Opt:
-  Home.opt(h, n, Scope.infos(r), i, Nv.Def.code(sg, d))
+# those of the side s of the def d, whose scope is r
+def Def.opt(s: Nt.Side, n: Nat, sg: Nm.Trie<Nv.Sig>, r: Scope, i: Fc.Info, d: Bk.Def) -> Dr.Opt:
+  Side.opt(s, n, Scope.infos(r), i, Nv.Def.code(sg, d))
 
 # what the compiler makes of a def
 type Out is Data:
@@ -257,6 +257,11 @@ type Out is Data:
     lg: Maybe<&2, List<&2, Dr.Choice>>,
     # the names that this comes from: those in the def's own term, and more
     ks: List<&2, List<&2, Word(8n)>>}
+
+def Out.obj(o: Out) -> Ob.Obj:
+  match o:
+    case Out{ob, _, _}:
+      ob
 
 def Out.log(o: Out) -> Maybe<&2, List<&2, Dr.Choice>>:
   match o:
@@ -273,19 +278,19 @@ def Out.of(o: Dr.Opt, ks: List<&2, List<&2, Word(8n)>>) -> Out:
     case Dr.Opt{bs, lg}:
       Out{Ob.Obj.of(Sl.Blocks.funs(bs)), lg, ks}
 
-def Def.out(h: Nt.Home, n: Nat, sg: Nm.Trie<Nv.Sig>, +r: Scope, i: Fc.Info, d: Bk.Def) -> Out:
-  Out.of(Def.opt(h, n, sg, r, i, d), Scope.names(r))
+def Def.out(s: Nt.Side, n: Nat, sg: Nm.Trie<Nv.Sig>, +r: Scope, i: Fc.Info, d: Bk.Def) -> Out:
+  Out.of(Def.opt(s, n, sg, r, i, d), Scope.names(r))
 
-# the object h, which is one of the def d
-def Known.out(kn: Known, h: Nt.Home, +d: Bk.Def) -> Out:
+# the object of the side s of the def d
+def Known.out(kn: Known, s: Nt.Side, +d: Bk.Def) -> Out:
   match kn:
     case Known{n, sg, +ifs}:
-      Def.out(h, n, sg, Scope.of(Def.names(d), ifs), Iface.info(Nm.Trie.get(Iface, Def.name(d), ifs)), d)
+      Def.out(s, n, sg, Scope.of(Def.names(d), ifs), Iface.info(Nm.Trie.get(Iface, Def.name(d), ifs)), d)
 
-def Known.made(d: Maybe<&2, Bk.Def>, kn: Known, h: Nt.Home) -> Maybe<&2, Out>:
+def Known.made(d: Maybe<&2, Bk.Def>, kn: Known, s: Nt.Side) -> Maybe<&2, Out>:
   match d:
     case Some{d0}:
-      Some{Known.out(kn, h, d0)}
+      Some{Known.out(kn, s, d0)}
     case None{}:
       None{}
 
@@ -362,18 +367,15 @@ def Linker.module(l: Maybe<&2, Lk.Linker>) -> Maybe<&2, List<&2, Word(8n)>>:
 type Book is Data:
   Book{ds: Nm.Trie<Bk.Def>, kn: Known}
 
-# the object h, which is one of the def k
-def Book.made(+b: Book, h: Nt.Home, +k: List<&2, Word(8n)>) -> Got<Book>:
+def Book.made(+b: Book, s: Nt.Side, +k: List<&2, Word(8n)>) -> Got<Book>:
   match b:
     case Book{ds, kn}:
-      Got{Known.made(Nm.Trie.get(Bk.Def, k, ds), kn, h), b}
+      Got{Known.made(Nm.Trie.get(Bk.Def, k, ds), kn, s), b}
 
 def Book.get(b: Book, h: Nt.Home) -> Got<Book>:
   match h:
-    case Nt.Home.def{+k}:
-      Book.made(b, Nt.Home.def{k}, k)
-    case Nt.Home.val{+k}:
-      Book.made(b, Nt.Home.val{k}, k)
+    case Nt.Home.def{s, k}:
+      Book.made(b, s, k)
     case Nt.Home.rt{}:
       Got{None{}, b}
 
