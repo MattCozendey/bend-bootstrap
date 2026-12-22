@@ -7,7 +7,6 @@
 
 import Base
 import ../../../Shared/shared.bend as Sd
-import ../../../Wasm/shared/shared/syntax.bend as Sx
 import ../../../Wasm/shared/shared/memory.bend as Mm
 import ../../../Wasm/shared/exec.bend as Ex
 import ../../Native/impl.bend as Nt
@@ -23,7 +22,6 @@ import ../../shared/wasm/num.bend as N
 import ../../shared/wasm/numop.bend as Q
 import ../../shared/wasm/sums.bend as U
 import ../../shared/wasm/access.bend as A
-import ../../shared/wasm/index.bend as I
 import ../../shared/wasm/valid.bend as V
 import ../../shared/wasm/eight.bend as Ei
 import ../../shared/wasm/func.bend as F

@@ -431,7 +431,7 @@ def strict.goes(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Ss.Here, +live: Ss.Here.l
     case Inl{Tuple{e, lt}}:
       %Equal.sym(Nt.Res, r1, Nt.Res.more{}, e) : Goes(x, h, a, k, 1n+n, d, ls, Ds.Val.strict(v), Next(x, 1n+n, d, ls, _))
       Inl{({==}, lt)}
-    case Inr{Tuple{+m, Tuple{+e, Tuple{+keeps, +fields}}}}:
+    case Inr{Tuple{+m, Tuple{+e, Tuple{+keeps, fields}}}}:
       +u = Ds.Val.strict(v)
       +w = Sv.Val.word(u, Rt.Strict.fields())
       +shape = strict.shape(v, good)
@@ -469,7 +469,8 @@ def some.is(c: Maybe<&2, Fl.View>) -> {Maybe.is_some(&2, Fl.View, c) == Rf.Is.so
 
 def open.word(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Ss.Here, +live: Ss.Here.live(x, h), +spare: Ds.Here.spare(x, h), +v: Fl.Val, +term: Ss.T(Fl.Val.is_term(v)), +good: Ss.T(Re.Val.is_good(v, Re.Place.value{})), +w: Nt.Wd, +holds: Ss.Here.holds(h, Re.Tree.of(v), w), +a: Nat, +past: Ds.Here.past(h, a), +k: Nat, +n: Nat, +e: Nt.Exp, +d: Nt.Ins, +ls: List<&2, Nt.Wd>,
   +ev: {Nt.State.exp(Ss.Here.state(h), e, ls) == Some{w} : Maybe<&2, Nt.Wd>}, o: Hp.Ex(Nat, j => {w == Sv.Tree.word(Re.Tree.of(v), j) : Nt.Wd})) -> Goes(x, h, a, k, n, d, ls, Dr.Val.read(v), Rf.Runs(x, n, Rt.Ctor(e, d), ls, h)):
-  (+j, +ew) = o
+  (+j, ew1) = o
+  +ew = {ew1 : {w == Sv.Tree.word(Re.Tree.of(v), j) : Nt.Wd}}
   +b = Maybe.is_some(&2, Fl.View, Fl.Val.view(v))
   +hj = {(%ew : Ss.Here.holds(h, Re.Tree.of(v), _); holds) : Ss.Here.holds(h, Re.Tree.of(v), Sv.Val.word(v, j))}
   +ej = {(%ew : {Nt.State.exp(Ss.Here.state(h), e, ls) == Some{_} : Maybe<&2, Nt.Wd>}; ev) : {Nt.State.exp(Ss.Here.state(h), e, ls) == Some{Sv.Val.word(v, j)} : Maybe<&2, Nt.Wd>}}

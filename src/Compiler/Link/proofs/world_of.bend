@@ -16,7 +16,6 @@ import ../../shared/wasm/fixed.bend as Fx
 import ../../shared/wasm/func.bend as F
 import ../../shared/wasm/items.bend as It
 import ../../shared/wasm/valid.bend as V
-import ../../shared/wasm/cost.bend as Co
 import ../../shared/wasm/inst.bend as In
 import ../../shared/wasm/funs.bend as Fu
 import ./nums.bend as Nu

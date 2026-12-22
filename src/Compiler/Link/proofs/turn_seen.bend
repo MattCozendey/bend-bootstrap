@@ -5,7 +5,6 @@
 # fuel k. b is more than the steps that the call takes. alloc, run: the calls of the host.
 
 import Base
-import ../../../Wasm/shared/shared/syntax.bend as Sx
 import ../../../Wasm/shared/shared/memory.bend as Mm
 import ../../../Wasm/shared/exec.bend as Ex
 import ../../../Wasm/impl.bend as Wm
@@ -23,16 +22,13 @@ import ../../shared/wasm/run.bend as R
 import ../../shared/wasm/step.bend as S
 import ../../shared/wasm/memstep.bend as Ms
 import ../../shared/wasm/calls.bend as Ca
-import ../../shared/wasm/funs.bend as Fu
 import ../../shared/wasm/frag.bend as Fg
 import ./nums.bend as Nu
 import ./rel.bend as Re
 import ./place.bend as Pc
-import ./state.bend as Sa
 import ./world.bend as Wl
 import ./does.bend as Do
 import ./called.bend as Cl
-import ./ins_exps.bend as Ie
 import ./ins_call.bend as Ic
 import ./host.bend as Ho
 import ./turn_call.bend as Tc

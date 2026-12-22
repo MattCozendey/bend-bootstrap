@@ -7,8 +7,8 @@
 #
 # The bytes of an index depend on how many locals the function has. So there are two counts:
 # for a function whose locals are all below 128 (one byte), and for a larger one (big: at
-# most five bytes). A large function pays 3 more for each local, thus 360 in all, and the
-# code that makes it gets these back (Block.bytes).
+# most five bytes). A large function pays 2 more for each local, thus 240 in all, and the
+# code that makes it gets these back (Fun.bytes).
 
 import Base
 import ../../Code/impl.bend as Cd
@@ -51,6 +51,14 @@ def Know.bytes(x: Know, big: Bool) -> Nat:
 def Know.loc(big: Bool) -> Know:
   Know.at{Two(big, 2n, 6n)}
 
+# the head and the tail of a list that the block did not make. They are locals; but a list
+# that it made must not cost more than such a one, and its parts can be loads
+def Know.head(big: Bool) -> Know:
+  Know.at{Two(big, 8n, 10n)}
+
+def Know.tail() -> Know:
+  Know.at{7n}
+
 def Know.load(big: Bool) -> Know:
   Know.at{Two(big, 6n, 10n)}
 
@@ -87,8 +95,12 @@ def Atom.bytes(a: Cd.Atom, env: List<&2, Know>, big: Bool) -> Nat:
 def Env.with(env: List<&2, Know>, xs: List<&2, Know>) -> List<&2, Know>:
   List.append(&2, Know, env, xs)
 
-# what a block knows of the values xs that it captures, and then of the values last: it loads
-# them from its cell
+# what a load from the cell of the block takes: 6. (A value of more may stand for a constant
+# that the block has instead, so it keeps up to 8.)
+def Cap.bytes(w: Nat) -> Nat:
+  Nat.max(6n, Nat.min(w, 8n))
+
+# what a block knows of the values xs that it captures, and then of the values last
 def Caps.know(xs: List<&2, Know>, last: List<&2, Know>) -> List<&2, Know>:
   match xs:
     case Nil{}:
@@ -99,7 +111,9 @@ def Caps.know(xs: List<&2, Know>, last: List<&2, Know>) -> List<&2, Know>:
       Con{Know.nil{}, Caps.know(rest, last)}
     case Con{Know.imm{}, rest}:
       Con{Know.imm{}, Caps.know(rest, last)}
-    case Con{_, rest}:
+    case Con{Know.at{w}, rest}:
+      Con{Know.at{Cap.bytes(w)}, Caps.know(rest, last)}
+    case Con{Know.list{_, _}, rest}:
       Con{Know.at{6n}, Caps.know(rest, last)}
 
 # how many of them are words of the cell, and the bytes that put them there
@@ -146,7 +160,7 @@ def Fill(late: Bool, big: Bool) -> Nat:
 
 # a function of nw words, whose own code has x bytes when it is small, and y when it is large
 def Fun.bytes(+nw: Nat, x: Nat, y: Nat) -> Nat:
-  Nat.max(Nat.add(46n, Nat.add(Nat.double(nw), x)), Nat.sub(Nat.add(67n, Nat.add(Nat.double(nw), y)), 360n))
+  Nat.max(Nat.add(46n, Nat.add(Nat.double(nw), x)), Nat.sub(Nat.add(68n, Nat.add(Nat.double(nw), y)), 240n))
 
 # the block of the code c in the environment env: x and y are the bytes of c. Some short
 # blocks make no cell, and are counted exactly
@@ -156,8 +170,8 @@ def Block.bytes(c: Cd.Code, +env: List<&2, Know>, nw: Nat, +k: Nat, x: Nat, y: N
       Nat.add(13n, Nat.add(k, Nat.add(Atom.bytes(f, env, False{}), Atom.bytes(p, env, False{}))))
     case Cd.Code.min{a, b}:
       Nat.add(36n, Nat.add(Nat.double(k), Nat.add(Atom.bytes(a, env, False{}), Atom.bytes(b, env, False{}))))
-    case Cd.Code.app{_, f, a}:
-      Nat.add(49n, Nat.add(k, Nat.add(Nat.mul(5n, Atom.bytes(f, env, False{})), Atom.bytes(a, env, False{}))))
+    case Cd.Code.app{d, f, a}:
+      Nat.add(Two(d, 42n, 49n), Nat.add(k, Nat.add(Nat.mul(5n, Atom.bytes(f, env, False{})), Atom.bytes(a, env, False{}))))
     case Cd.Code.con{_, _, Cd.Code.con{_, _, Cd.Code.cut{_, Cd.Code.stuck{}}}}:
       13n
     case _:
@@ -178,7 +192,7 @@ def Hold.bytes(n: Nat, +big: Bool, xs: List<&2, Know>) -> Nat:
     case 0n:
       0n
     case 1n+_:
-      Nat.add(Two(big, 28n, 46n), Caps.bytes(xs, big))
+      Nat.add(Two(big, 28n, 45n), Caps.bytes(xs, big))
 
 def Hold.know(n: Nat, big: Bool) -> Know:
   match n:
@@ -207,7 +221,7 @@ def Args.bytes(as: List<&2, Cd.Atom>, +env: List<&2, Know>, +big: Bool) -> Nat:
     case Nil{}:
       0n
     case Con{a, rest}:
-      Nat.add(Two(big, 14n, 33n), Nat.add(Atom.bytes(a, env, big), Args.bytes(rest, env, big)))
+      Nat.add(Two(big, 14n, 32n), Nat.add(Atom.bytes(a, env, big), Args.bytes(rest, env, big)))
 
 # a list taken apart: free when the block made it. go: the rest, with what is known of the
 # head and of the tail
@@ -216,7 +230,7 @@ def Open.bytes(x: Know, +big: Bool, late: Bool, go: Know -> Know -> Bool -> Nat)
     case Know.list{a, b}:
       go(a, b, late)
     case +y:
-      Nat.add(Two(big, 24n, 54n), Nat.add(Late(late, big), Nat.add(Nat.double(Know.bytes(y, big)), go(Know.loc(big), Know.loc(big), False{}))))
+      Nat.add(Two(big, 24n, 52n), Nat.add(Late(late, big), Nat.add(Nat.double(Know.bytes(y, big)), go(Know.head(big), Know.tail(), False{}))))
 
 # a test of a label, which is decided when the label is known; of a list. h and m: the bytes of
 # the two codes
@@ -253,23 +267,23 @@ def Code.bytes(c: Cd.Code, +big: Bool, +env: List<&2, Know>, +k: Nat, +late: Boo
     case Cd.Code.ret{a}:
       Nat.add(Two(big, 12n, 16n), Nat.add(Late(late, big), Nat.add(Nat.double(k), Atom.bytes(a, env, big))))
     case Cd.Code.lit{v}:
-      Nat.add(Two(big, 27n, 34n), Nat.add(Nat.double(k), Nat.mul(Two(big, 73n, 112n), Val.pairs(v))))
+      Nat.add(Two(big, 27n, 34n), Nat.add(Nat.double(k), Nat.mul(Two(big, 73n, 111n), Val.pairs(v))))
     case Cd.Code.eval{a}:
-      Nat.add(Two(big, 74n, 86n), Nat.add(Nat.mul(3n, Late(late, big)), Nat.add(Nat.mul(5n, k), Nat.mul(8n, Atom.bytes(a, env, big)))))
-    case Cd.Code.app{_, f, x}:
-      Nat.add(Two(big, 46n, 54n), Nat.add(Nat.double(Late(late, big)), Nat.add(k, Nat.add(Nat.mul(5n, Atom.bytes(f, env, big)), Atom.bytes(x, env, big)))))
+      Nat.add(Two(big, 62n, 74n), Nat.add(Nat.mul(3n, Late(late, big)), Nat.add(Nat.mul(4n, k), Nat.mul(8n, Atom.bytes(a, env, big)))))
+    case Cd.Code.app{+q, f, x}:
+      Nat.add(Two(big, Two(q, 39n, 46n), Two(q, 47n, 54n)), Nat.add(Nat.double(Late(late, big)), Nat.add(k, Nat.add(Nat.mul(5n, Atom.bytes(f, env, big)), Atom.bytes(x, env, big)))))
     case Cd.Code.apply{_, f, p}:
       Nat.add(Two(big, 6n, 10n), Nat.add(Late(late, big), Nat.add(k, Nat.add(Atom.bytes(f, env, big), Atom.bytes(p, env, big)))))
     case Cd.Code.call{_, +as}:
-      Nat.add(Two(big, 11n, 19n), Nat.add(Late(late, big), Nat.add(k, Args.bytes(as, env, big))))
+      Nat.add(Two(big, 16n, 20n), Nat.add(Late(late, big), Nat.add(k, Args.bytes(as, env, big))))
     case Cd.Code.jump{_}:
       Nat.add(Two(big, 9n, 13n), Nat.add(Late(late, big), k))
     case Cd.Code.min{a, b}:
-      Nat.add(Two(big, 41n, 72n), Nat.add(Late(late, big), Nat.add(Nat.double(k), Nat.add(Atom.bytes(a, env, big), Atom.bytes(b, env, big)))))
+      Nat.add(Two(big, 41n, 71n), Nat.add(Late(late, big), Nat.add(Nat.double(k), Nat.add(Atom.bytes(a, env, big), Atom.bytes(b, env, big)))))
     case Cd.Code.push{+f, as, d}:
       +xs = Atoms.know(as, env)
       +fe = Caps.know(xs, [Know.at{2n}])
-      Nat.add(Nat.add(Two(big, 35n, 60n), Nat.add(k, Caps.bytes(xs, big))),
+      Nat.add(Nat.add(Two(big, 35n, 59n), Nat.add(k, Caps.bytes(xs, big))),
         Nat.add(Block.bytes(f, fe, 2n, 6n, Code.bytes(f, False{}, fe, 6n, False{}), Code.bytes(f, True{}, fe, 6n, False{})), Code.bytes(d, big, env, Two(big, 2n, 6n), True{})))
     case Cd.Code.clo{+q, +f, as, d}:
       +xs = Atoms.know(as, env)
@@ -284,17 +298,17 @@ def Code.bytes(c: Cd.Code, +big: Bool, +env: List<&2, Know>, +k: Nat, +late: Boo
       Nat.add(Hold.bytes(n, big, xs),
         Nat.add(Block.bytes(f, fe, 2n, 2n, Code.bytes(f, False{}, fe, 2n, False{}), Code.bytes(f, True{}, fe, 2n, False{})), Code.bytes(d, big, Env.with(env, [Hold.know(n, big)]), k, Hold.late(n, late))))
     case Cd.Code.pap{_, _, a, d}:
-      Nat.add(Two(big, 35n, 60n), Nat.add(Atom.bytes(a, env, big), Code.bytes(d, big, Env.with(env, [Know.loc(big)]), k, True{})))
+      Nat.add(Two(big, 35n, 59n), Nat.add(Atom.bytes(a, env, big), Code.bytes(d, big, Env.with(env, [Know.loc(big)]), k, True{})))
     case Cd.Code.tup{_, a, b, d}:
-      Nat.add(Two(big, 51n, 90n), Nat.add(Nat.add(Atom.bytes(a, env, big), Atom.bytes(b, env, big)), Code.bytes(d, big, Env.with(env, [Know.loc(big)]), k, True{})))
+      Nat.add(Two(big, 51n, 89n), Nat.add(Nat.add(Atom.bytes(a, env, big), Atom.bytes(b, env, big)), Code.bytes(d, big, Env.with(env, [Know.loc(big)]), k, True{})))
     case Cd.Code.con{+a, +b, d}:
-      Nat.add(Two(big, 12n, 27n), Nat.add(Late(late, big), Nat.add(Nat.add(Atom.bytes(a, env, big), Atom.bytes(b, env, big)), Code.bytes(d, big, Env.with(env, [Know.list{Atom.know(a, env), Atom.know(b, env)}]), k, False{}))))
+      Nat.add(Two(big, 12n, 26n), Nat.add(Late(late, big), Nat.add(Nat.add(Atom.bytes(a, env, big), Atom.bytes(b, env, big)), Code.bytes(d, big, Env.with(env, [Know.list{Atom.know(a, env), Atom.know(b, env)}]), k, False{}))))
     case Cd.Code.open{+a, d}:
       Open.bytes(Atom.know(a, env), big, late, x => y => l => Code.bytes(d, big, Env.with(env, [x, y]), k, l))
     case Cd.Code.split{_, a, d}:
-      Nat.add(Two(big, 59n, 90n), Nat.add(Fill(late, big), Nat.add(Nat.mul(3n, Atom.bytes(a, env, big)), Code.bytes(d, big, Env.with(env, [Know.load(big), Know.load(big)]), k, False{}))))
+      Nat.add(Two(big, 59n, 89n), Nat.add(Fill(late, big), Nat.add(Nat.mul(3n, Atom.bytes(a, env, big)), Code.bytes(d, big, Env.with(env, [Know.load(big), Know.load(big)]), k, False{}))))
     case Cd.Code.unpair{a, d}:
-      Nat.add(Two(big, 66n, 100n), Nat.add(Fill(late, big), Nat.add(Nat.mul(3n, Atom.bytes(a, env, big)), Code.bytes(d, big, Env.with(env, [Know.loc(big), Know.load(big), Know.load(big)]), k, False{}))))
+      Nat.add(Two(big, 66n, 98n), Nat.add(Fill(late, big), Nat.add(Nat.mul(3n, Atom.bytes(a, env, big)), Code.bytes(d, big, Env.with(env, [Know.loc(big), Know.load(big), Know.load(big)]), k, False{}))))
     case Cd.Code.data{a, d}:
       Nat.add(Two(big, 17n, 21n), Nat.add(Late(late, big), Nat.add(Atom.bytes(a, env, big), Code.bytes(d, big, env, k, late))))
     case Cd.Code.rfl{a, d}:
@@ -304,7 +318,13 @@ def Code.bytes(c: Cd.Code, +big: Bool, +env: List<&2, Know>, +k: Nat, +late: Boo
     case Cd.Code.more{a, h, m}:
       More.bytes(Atom.know(a, env), big, late, Code.bytes(h, big, env, k, late), Code.bytes(m, big, env, k, late))
     case Cd.Code.case{a, _, +n, h, m}:
-      Nat.add(Two(big, 118n, 153n), Nat.add(Nat.add(Fill(late, big), Nat.add(Nat.mul(3n, Atom.bytes(a, env, big)), Nat.mul(Two(big, 50n, 53n), n))),
+      Nat.add(Two(big, 140n, 180n), Nat.add(Nat.add(Fill(late, big), Nat.add(Nat.mul(3n, Atom.bytes(a, env, big)), Nat.mul(Two(big, 60n, 70n), n))),
         Nat.add(Code.bytes(h, big, Env.with(env, Con{Know.loc(big), Loads.know(n, big)}), k, False{}), Code.bytes(m, big, Env.with(env, [Know.loc(big)]), k, False{}))))
     case Cd.Code.cut{as, d}:
       Code.bytes(d, big, Atoms.know(as, env), k, late)
+
+# the main block of a def with the code c, which has the environment list x: a function of nw
+# words
+def Main.bytes(+c: Cd.Code, x: Know, nw: Nat) -> Nat:
+  +env = {[x] : List<&2, Know>}
+  Block.bytes(c, env, nw, 2n, Code.bytes(c, False{}, env, 2n, False{}), Code.bytes(c, True{}, env, 2n, False{}))

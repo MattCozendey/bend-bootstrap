@@ -13,14 +13,8 @@ import ../../../Wasm/impl.bend as Wm
 import ../../../Program/impl.bend as Pg
 import ../../Native/impl.bend as Nt
 import ../../Emit/impl.bend as Em
-import ../../Runtime/impl.bend as Rt
 import ../../shared/wasm/kit.bend as K
 import ../../shared/wasm/half.bend as H
-import ../../shared/wasm/num.bend as N
-import ../../shared/wasm/numop.bend as Q
-import ../../shared/wasm/sums.bend as U
-import ../../shared/wasm/limits.bend as Lm
-import ../../shared/wasm/eight.bend as Ei
 import ../../shared/wasm/code.bend as C
 import ../../shared/wasm/func.bend as F
 import ../../shared/wasm/cost.bend as Co
@@ -28,8 +22,6 @@ import ../../shared/wasm/run.bend as R
 import ../../shared/wasm/step.bend as S
 import ../../shared/wasm/memstep.bend as Ms
 import ../../shared/wasm/calls.bend as Ca
-import ../../shared/wasm/funs.bend as Fu
-import ../../shared/wasm/frag.bend as Fg
 import ./nums.bend as Nu
 import ./rel.bend as Re
 import ./place.bend as Pc
@@ -40,7 +32,6 @@ import ./does.bend as Do
 import ./called.bend as Cl
 import ./ins_exps.bend as Ie
 import ./ins_call.bend as Ic
-import ./host.bend as Ho
 
 def Instrs() -> Data:
   List<&2, Sx.Wasm.Instr>

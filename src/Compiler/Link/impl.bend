@@ -1466,12 +1466,19 @@ def Nat.twice(k: Nat, n: Nat) -> Nat:
     case 1n+j:
       Nat.twice(j, Nat.double(n))
 
+def Names.are_few(few: Bool, names: Nat, size: Nat) -> Bool:
+  match few:
+    case True{}:
+      Nt.Nat.fits(Nat.twice(12n, Nat.sub(names, Nat.twice(3n, size))))
+    case False{}:
+      False{}
+
 # whether the names of these functions can be full: they take fewer than 2^26 bytes, and
 # fewer than 2^20 more than 8 times their code
 def Sum.is_full(s: Sum) -> Bool:
   match s:
     case Sum{size, _, _, +names, _, _, _}:
-      Bool.and(Nt.Nat.fits(Nat.twice(6n, names)), Nt.Nat.fits(Nat.twice(12n, Nat.sub(names, Nat.twice(3n, size)))))
+      Names.are_few(Nt.Nat.fits(Nat.twice(6n, names)), names, size)
 
 # of all functions but the runtime's, with full names
 def Linked.defs(+l: Linked) -> Sum:

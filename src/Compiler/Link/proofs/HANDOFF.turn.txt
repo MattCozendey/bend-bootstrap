@@ -1,0 +1,32 @@
+FROM ONE CALL TO THE LAWS OF SESSIONS (package "turn")
+=====================================================
+Check a file: tools/bend-synth/chk.sh FILE. All files check, with no open law used.
+
+THE HOST
+ turn_size.bend  length: the count of the input's bytes, up to 2^32; no_address: an address is not the word of none{}
+ turn_put.bend   put: after the host's write of bytes the memory has the words of Nt.State.write (Words)
+ turn_get.bend   output: what Nt.State.read gives is what the host reads; room, has.room, has.fits: sizes
+THE CALLS
+ turn_call.bend  export: the code of alloc and of run, from its first instruction to its end, around the function of
+                 the runtime that it calls (Gets). It takes Ic.Calls for this function
+ turn_seen.bend  Seen(r, k, g, b, ..., v): what the host gets (v) of a call with the fuel g, when Native says r with the
+                 fuel k; b is more than its steps. alloc, run: the two calls. Alloc.cost, Run.cost: b
+THE TURN
+ turn.bend       Turned(t, k, g, b, ..., u): the turn u of the module is the turn t of the program. One statement for
+                 both uses: g <= k (the same fuel, or less) and g >= b (enough fuel). turn: the fact; Cost: b.
+                 later: the same after some steps, with the fuel and the engine's answers that are left
+SESSIONS
+ session.bend    Ended(e, k, g, b, cs, x): the same for a session; turns, session: from one turn to all; Total: b
+ start.bend      limit, allows: the engine's limit and the pages at the start; glob: Do.Glob of the first state.
+                 regs.of has one entry for each register
+ arity.bend      kinds: two functions have the same type only when they take as many words
+ world_of.bend   linked: Wl.World of a linked module, from Sl.Good, Fn.Valid and Labs (the labels of the code are used)
+ session_of.bend module: a session of a linked module on any engine. Of(c, w): what the linker must give. ends_only,
+                 ends_when: the laws a_session_ends_only_as_its_program_does and a_session_ends_when_its_program_does
+
+BEND COUNTS LARGE NUMBERS when it compares two names of the same thing (Ls.Start.regs(), Rt.Old.start()). So each
+equation there is stated for any numbers, or only once (Ss.regs.main), and the others rewrite with it.
+
+LEFT
+ Of(c, w) from Ls.Source.module(c) == Some{w}, with the laws of ../numbers.bend. Then each of the two laws is one line:
+ ends_only(c, ds, w, valid, OF, f, i, as, m, gs, a, cs, x) and ends_when(c, ds, w, valid, OF, n, as).

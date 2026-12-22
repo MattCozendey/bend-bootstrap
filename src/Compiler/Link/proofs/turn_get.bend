@@ -26,7 +26,6 @@ import ./rel.bend as Re
 import ./state.bend as Sa
 import ./steps.bend as Ps
 import ./sim_op.bend as Op
-import ./sim_read.bend as Sr
 import ./sim_load.bend as Sl
 import ./turn_put.bend as Tp
 

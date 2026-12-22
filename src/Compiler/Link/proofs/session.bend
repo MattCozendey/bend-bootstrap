@@ -5,7 +5,6 @@
 # the module, with the fuel g, is the end e of the program, with the fuel k.
 
 import Base
-import ../../../Wasm/shared/shared/syntax.bend as Sx
 import ../../../Wasm/shared/shared/memory.bend as Mm
 import ../../../Wasm/shared/exec.bend as Ex
 import ../../../Wasm/impl.bend as Wm
