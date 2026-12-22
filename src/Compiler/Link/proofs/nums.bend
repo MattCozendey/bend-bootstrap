@@ -3,7 +3,7 @@
 #
 # A linker chooses the numbers of the functions and labels (Nums) and puts them at the
 # places of the names of an object (Rows). The proofs about functions know only that each
-# name has its number there (fn, kind), and that a label has at most 27 bits (small).
+# name has its number there (fn, kind), and what the linker guarantees of the labels.
 
 import Base
 import ../../Names/impl.bend as Nm
@@ -11,6 +11,7 @@ import ../../Native/impl.bend as Nt
 import ../../Object/impl.bend as Ob
 import ../../shared/wasm/kit.bend as K
 import ../../shared/wasm/fixed.bend as Fx
+import ../../shared/wasm/numop.bend as Q
 import ./table.bend as Tb
 
 # Numbers
@@ -116,13 +117,17 @@ def fn(s: Nt.Side, +p: Ob.Place, +u: Nat, +k: Tb.Key(), n: Nums, t: Ob.Tables, o
     case Nt.Side.tree{} Nums{_, _, _, +ts} Ob.Tables{_, _, _, +tt}:
       Equal.cong(Ob.Fns, U32, x => Ob.Fns.at(x, u), Ob.Row.at(Ob.Fns, p, Table.row(Ob.Fns, tt, ts, Ob.Fns.none{}), Ob.Fns.none{}), Has(Ob.Fns, ts, k, Ob.Fns.none{}), row(Ob.Fns, tt, p, q => q, k, ts, Ob.Fns.none{}, o, e))
 
-# Small labels
-# ------------
+# Labels
+# ------
+#
+# What the linker guarantees of them. The number of a label is below 2^26 - 1, which is
+# the kind of the word none{} (Made). When a program uses the label (Used), its number is
+# not one of the 64 kinds of Emit, and no other such label has it.
 
 def Val.small(v: Maybe<&2, U32>) -> Bool:
   match v:
     case Some{x}:
-      Fx.small(x)
+      U32.is_lt(x, 67108863)
     case None{}:
       True{}
 
@@ -133,19 +138,19 @@ def All.small(t: Nm.Trie<U32>) -> Bool:
     case Nm.Trie.node{_, _, v, lo, hi}:
       Val.small(v) && (All.small(lo) && All.small(hi))
 
-# the labels have at most 27 bits
-def Small(n: Nums) -> Data:
+# the linker made these numbers
+def Made(n: Nums) -> Data:
   {All.small(Nums.labels(n)) == True{} : Bool}
 
-def small.val(v: Maybe<&2, U32>, h: {Val.small(v) == True{} : Bool}) -> {Fx.small(Maybe.default(&2, U32, v, 0)) == True{} : Bool}:
+def label.val(v: Maybe<&2, U32>, h: {Val.small(v) == True{} : Bool}) -> {U32.is_lt(Maybe.default(&2, U32, v, 0), 67108863) == True{} : Bool}:
   match v:
     case Some{_}:
       h
     case None{}:
       {==}
 
-def small.if(has: Bool, zero: Bool, -v: Maybe<&2, U32>, -a: Maybe<&2, U32>, -b: Maybe<&2, U32>, hv: {Fx.small(Maybe.default(&2, U32, v, 0)) == True{} : Bool}, ha: {Fx.small(Maybe.default(&2, U32, a, 0)) == True{} : Bool},
-  hb: {Fx.small(Maybe.default(&2, U32, b, 0)) == True{} : Bool}) -> {Fx.small(Maybe.default(&2, U32, Nm.Find.if(U32, has, zero, v, u => a, u => b), 0)) == True{} : Bool}:
+def label.if(has: Bool, zero: Bool, -v: Maybe<&2, U32>, -a: Maybe<&2, U32>, -b: Maybe<&2, U32>, hv: {U32.is_lt(Maybe.default(&2, U32, v, 0), 67108863) == True{} : Bool}, ha: {U32.is_lt(Maybe.default(&2, U32, a, 0), 67108863) == True{} : Bool},
+  hb: {U32.is_lt(Maybe.default(&2, U32, b, 0), 67108863) == True{} : Bool}) -> {U32.is_lt(Maybe.default(&2, U32, Nm.Find.if(U32, has, zero, v, u => a, u => b), 0), 67108863) == True{} : Bool}:
   match has zero:
     case True{} _:
       hv
@@ -154,15 +159,46 @@ def small.if(has: Bool, zero: Bool, -v: Maybe<&2, U32>, -a: Maybe<&2, U32>, -b: 
     case False{} False{}:
       hb
 
-def small.find(t: Nm.Trie<U32>, +b: U32, +h: U32, +k: Tb.Key(), +e: {All.small(t) == True{} : Bool}) -> {Fx.small(Maybe.default(&2, U32, Nm.Trie.find(U32, t, b, h, k), 0)) == True{} : Bool}:
+def label.find(t: Nm.Trie<U32>, +b: U32, +h: U32, +k: Tb.Key(), +e: {All.small(t) == True{} : Bool}) -> {U32.is_lt(Maybe.default(&2, U32, Nm.Trie.find(U32, t, b, h, k), 0), 67108863) == True{} : Bool}:
   match t:
     case Nm.Trie.empty{}:
       {==}
     case Nm.Trie.node{+i, +j, +v, +lo, +hi}:
       +e2 = K.and.r(Val.small(v), All.small(lo) && All.small(hi), e)
-      small.if(Nm.Node.has(i, j, h, k), Nm.Bit.is_zero(b), v, Nm.Trie.find(U32, lo, U32.shr(b), h, k), Nm.Trie.find(U32, hi, U32.shr(b), h, k), small.val(v, K.and.l(Val.small(v), All.small(lo) && All.small(hi), e)),
-        small.find(lo, U32.shr(b), h, k, K.and.l(All.small(lo), All.small(hi), e2)), small.find(hi, U32.shr(b), h, k, K.and.r(All.small(lo), All.small(hi), e2)))
+      label.if(Nm.Node.has(i, j, h, k), Nm.Bit.is_zero(b), v, Nm.Trie.find(U32, lo, U32.shr(b), h, k), Nm.Trie.find(U32, hi, U32.shr(b), h, k), label.val(v, K.and.l(Val.small(v), All.small(lo) && All.small(hi), e)),
+        label.find(lo, U32.shr(b), h, k, K.and.l(All.small(lo), All.small(hi), e2)), label.find(hi, U32.shr(b), h, k, K.and.r(All.small(lo), All.small(hi), e2)))
 
-def small(+n: Nums, +k: Tb.Key(), h: Small(n)) -> {Fx.small(Lab(n, k)) == True{} : Bool}:
+def label(+n: Nums, +k: Tb.Key(), h: Made(n)) -> {U32.is_lt(Lab(n, k), 67108863) == True{} : Bool}:
   +i = Nm.Name.hash(k)
-  small.find(Nums.labels(n), i, i, k, h)
+  label.find(Nums.labels(n), i, i, k, h)
+
+def small(+n: Nums, +k: Tb.Key(), h: Made(n)) -> {Fx.small(Lab(n, k)) == True{} : Bool}:
+  Q.lt.trans(Lab(n, k), 67108863, 134217728, label(n, k, h), {==})
+
+def Back.if(hit: Bool, k: Tb.Key(), rest: Unit -> Maybe<&2, Tb.Key()>) -> Maybe<&2, Tb.Key()>:
+  match hit:
+    case True{}:
+      Some{k}
+    case False{}:
+      rest(Unit{})
+
+# a name with the number x
+def Back(t: Nm.Trie<U32>, +x: U32) -> Maybe<&2, Tb.Key()>:
+  match t:
+    case Nm.Trie.empty{}:
+      None{}
+    case Nm.Trie.node{_, k, v, lo, +hi}:
+      Back.if(U32.is_eq(Maybe.default(&2, U32, v, 0), x), k, u => Maybe.or(&2, Tb.Key(), Back(lo, x), Back(hi, x)))
+
+def Used(+n: Nums, +k: Tb.Key()) -> Data:
+  K.P2({U32.is_le(64, Lab(n, k)) == True{} : Bool}, {Back(Nums.labels(n), Lab(n, k)) == Some{k} : Maybe<&2, Tb.Key()>})
+
+def used(-n: Nums, -k: Tb.Key(), h: Used(n, k)) -> {U32.is_le(64, Lab(n, k)) == True{} : Bool}:
+  (x, _) = h
+  x
+
+def apart(-n: Nums, +j: Tb.Key(), +k: Tb.Key(), -m: Made(n), hj: Used(n, j), hk: Used(n, k), e: {Lab(n, j) == Lab(n, k) : U32}) -> {j == k : Tb.Key()}:
+  (_, a) = hj
+  (_, b) = hk
+  K.some.inj(Tb.Key(), j, k, Equal.trans(Maybe<&2, Tb.Key()>, Some{j}, Back(Nums.labels(n), Lab(n, j)), Some{k}, Equal.sym(Maybe<&2, Tb.Key()>, Back(Nums.labels(n), Lab(n, j)), Some{j}, a),
+    Equal.trans(Maybe<&2, Tb.Key()>, Back(Nums.labels(n), Lab(n, j)), Back(Nums.labels(n), Lab(n, k)), Some{k}, Equal.cong(U32, Maybe<&2, Tb.Key()>, x => Back(Nums.labels(n), x), Lab(n, j), Lab(n, k), e), b)))

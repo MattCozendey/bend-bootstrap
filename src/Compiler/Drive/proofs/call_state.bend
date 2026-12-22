@@ -7,8 +7,6 @@
 import Base
 import ../../Code/impl.bend as Cd
 import ../../Naive/spec.bend as Sp
-import ../../Naive/proofs/kit.bend as K
-import ../../Naive/proofs/lin.bend as Li
 import ../../Flow/impl.bend as Fl
 import ../impl.bend as Dr
 import ./den.bend as D

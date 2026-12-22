@@ -5,10 +5,8 @@
 # to the result, or builds a name first, or tests one.
 
 import Base
-import ../../../Book/impl.bend as Bk
 import ../../Code/impl.bend as Cd
 import ../../Code/spec.bend as Ks
-import ../../Naive/spec.bend as Sp
 import ../../Naive/proofs/kit.bend as K
 import ../../Naive/proofs/nodes.bend as N
 import ../../Native/impl.bend as Nt

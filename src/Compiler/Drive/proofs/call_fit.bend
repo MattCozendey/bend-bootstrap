@@ -6,26 +6,16 @@
 
 import Base
 import ../../Code/impl.bend as Cd
-import ../../Code/spec.bend as Ks
-import ../../Naive/spec.bend as Sp
-import ../../Naive/proofs/kit.bend as K
 import ../../Native/impl.bend as Nt
 import ../../Flow/impl.bend as Fl
-import ../../Face/impl.bend as Fc
 import ../impl.bend as Dr
 import ./den.bend as D
 import ./rel.bend as R
 import ./tab_spec.bend as T
 import ./tab_names.bend as Tn
-import ./act_spec.bend as A
-import ./val_spec.bend as V
 import ./code_kit.bend as Ki
-import ./code_st.bend as St
-import ./code_sym.bend as Sy
 import ./code_act.bend as Ac
 import ./val_num.bend as Vn
-import ./call_num.bend as Nu
-import ./call_words.bend as Wo
 import ./call_does.bend as Do
 
 # Entries

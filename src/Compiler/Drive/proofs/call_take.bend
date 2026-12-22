@@ -8,7 +8,6 @@ import Base
 import ../../../Shared/shared.bend as Sd
 import ../../Names/proof.bend as Np
 import ../../Code/impl.bend as Cd
-import ../../Naive/proofs/kit.bend as K
 import ../../Naive/proofs/nodes.bend as N
 import ../../Flow/impl.bend as Fl
 import ../impl.bend as Dr

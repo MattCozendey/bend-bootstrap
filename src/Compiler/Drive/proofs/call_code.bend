@@ -4,16 +4,13 @@
 import Base
 import ../../../Shared/shared.bend as Sd
 import ../../Code/impl.bend as Cd
-import ../../Code/spec.bend as Ks
 import ../../Naive/spec.bend as Sp
 import ../../Naive/proofs/kit.bend as K
 import ../../Naive/proofs/lin.bend as Li
 import ../../Flow/impl.bend as Fl
-import ../../Face/impl.bend as Fc
 import ../impl.bend as Dr
 import ./den.bend as D
 import ./rel.bend as R
-import ./tab_spec.bend as T
 import ./act_spec.bend as A
 import ./code_kit.bend as Ki
 import ./code_run.bend as Ru

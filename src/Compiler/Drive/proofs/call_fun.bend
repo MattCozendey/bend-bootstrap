@@ -14,7 +14,6 @@ import ./den.bend as D
 import ./rel.bend as R
 import ./val_kit.bend as Vk
 import ./val_spec.bend as V
-import ./val_num.bend as Vn
 import ./code_kit.bend as Ki
 import ./code_sym.bend as Sy
 import ./code_data.bend as Da

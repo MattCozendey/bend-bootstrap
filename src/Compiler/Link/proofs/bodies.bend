@@ -81,7 +81,7 @@ def sets.le(b: Em.Body, +n: Nu.Nums) -> {Nat.is_le(Nat.double(Ad.Sets(Body.xs(b)
 
 # the number of registers, the labels, and the program in the module, for any locals
 def Here(+cn: V.Cn, +n: Nu.Nums, +fs: List<&2, Nt.Fun>, +w: Nat) -> Data:
-  K.P2(Nu.Small(n), K.P2({Ex.Cn.regs(cn) == 8n : Nat}, Co.Good(fs, Ad.Cx{cn, n, Ad.Lim.none{}}, w)))
+  K.P2(Nu.Made(n), K.P2({Ex.Cn.regs(cn) == 8n : Nat}, Co.Good(fs, Ad.Cx{cn, n, Ad.Lim.none{}}, w)))
 
 def funs.lim(fs: List<&2, Nt.Fun>, +cn: V.Cn, +n: Nu.Nums, +l: Ad.Lim, h: Fi.Funs(fs, Ad.Cx{cn, n, Ad.Lim.none{}})) -> Fi.Funs(fs, Ad.Cx{cn, n, l}):
   match fs:

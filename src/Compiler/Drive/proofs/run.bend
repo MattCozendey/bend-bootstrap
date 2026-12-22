@@ -55,13 +55,38 @@ def Env.specs(E: D.Env) -> List<&2, D.Spec>:
     case D.Env{_, ts}:
       ts
 
+def Rt.or(t: Maybe<&2, Dr.Tpl>, said: Unit -> Bool) -> Bool:
+  match t:
+    case Some{_}:
+      False{}
+    case None{}:
+      said(Unit{})
+
+# what E says of the block f. The runtime's own blocks wait for a term and give one
+def Fn.said(f: Nt.Fn, said: Unit -> Bool) -> Bool:
+  match f:
+    case Nt.Fn.rt{u}:
+      Rt.or(D.Rt.tpl(u), said)
+    case _:
+      said(Unit{})
+
 # the frame f waits for a list
 def Fn.waits(+E: D.Env, +f: Nt.Fn) -> Bool:
-  Bool.and(D.Fn.gets_lists(E, f), Specs.waits(Env.specs(E), f))
+  Bool.and(D.Fn.gets_lists(E, f), Fn.said(f, z => Specs.waits(Env.specs(E), f)))
+
+# a function and a thunk give a term
+def Tpl.gives(t: Maybe<&2, Dr.Tpl>, said: Unit -> Bool) -> Bool:
+  match t:
+    case Some{Dr.Tpl{Fl.Way.fun{_}, _, _, _}}:
+      False{}
+    case Some{Dr.Tpl{Fl.Way.exp{}, _, _, _}}:
+      False{}
+    case _:
+      said(Unit{})
 
 # the block f ends with a list
-def Fn.gives(E: D.Env, f: Nt.Fn) -> Bool:
-  Specs.gives(Env.specs(E), f)
+def Fn.gives(+E: D.Env, +f: Nt.Fn) -> Bool:
+  Tpl.gives(D.Spec.at(E, f), z => Fn.said(f, y => Specs.gives(Env.specs(E), f)))
 
 # the frames fs take a list (g), or a term
 def Stack.takes(+E: D.Env, fs: List<&2, Fl.Frame>, g: Bool) -> Bool:
@@ -87,18 +112,18 @@ def Place(-lists: Bool, -t: Dr.Tpl, -x: R.Cx, -n: Nat, -env: Fl.Val, -kf: List<&
 
 # K has the arguments of a call in one list, and held it: the plain code makes this list
 # again from the values that the block of the calls gets
-def Called(f: Nt.Fn, -x: R.Cx, -n: Nat) -> Data:
-  match f:
-    case Nt.Fn.def{Nt.Side.call{}, _, 0n}:
+def Called(w: Fl.Way, f: Nt.Fn, -x: R.Cx, -n: Nat) -> Data:
+  match w f:
+    case Fl.Way.run{} Nt.Fn.def{Nt.Side.call{}, _, 0n}:
       R.Held(x, n, 4n, R.Step.size(R.Cx.at(x, n)))
-    case _:
+    case _ _:
       Unit
 
 # the block f, of the template t, starts with the values env on the frames fs, and K is
 # there after n steps
 def Begins(-f: Nt.Fn, -t: Dr.Tpl, -x: R.Cx, -n: Nat, -env: Fl.Val, -fs: List<&2, Fl.Frame>, -kf: List<&2, Cd.Frame>) -> Data:
   R.P4({D.Spec.at(R.Cx.env(x), f) == Some{t} : Maybe<&2, Dr.Tpl>}, Below(R.Cx.env(x), Fn.gives(R.Cx.env(x), f), fs, kf),
-    Place(D.Fn.gets_lists(R.Cx.env(x), f), t, x, n, env, kf), Called(f, x, n))
+    Place(D.Fn.gets_lists(R.Cx.env(x), f), t, x, n, env, kf), Called(R.Tpl.way(t), f, x, n))
 
 # Ranks
 # -----

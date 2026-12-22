@@ -28,7 +28,8 @@ import ./code_split.bend as Sp
 import ./code_eval.bend as Ev
 # the laws of other packages that the proofs use are filled in these files
 import ./test_code.bend as Tt
-import ./call_args.bend as Ca
+import ./call_code.bend as Ca
+import ./name_act.bend as Na
 
 # Codes
 # -----

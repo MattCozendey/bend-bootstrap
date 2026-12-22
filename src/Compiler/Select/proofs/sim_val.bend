@@ -6,6 +6,7 @@
 
 import Base
 import ../../../Shared/shared.bend as Sd
+import ../../../Program/impl.bend as Pg
 import ../../shared/wasm/kit.bend as K
 import ../../Native/impl.bend as Nt
 import ../../Flow/impl.bend as Fl
@@ -942,6 +943,129 @@ def word.count(v: Fl.Val, +a: Nat, term: Ss.T(Fl.Val.is_term(v))) -> {Nt.Wd.coun
       K.ff({Nt.Wd.count(Val.word(Fl.Val.nil{}, a)) == View.count(Fl.Val.view(Fl.Val.nil{})) : Nat}, term)
     case Fl.Val.con{+x, +z}:
       K.ff({Nt.Wd.count(Val.word(Fl.Val.con{x, z}, a)) == View.count(Fl.Val.view(Fl.Val.con{x, z})) : Nat}, term)
+
+# the bit that a constructor k of n fields is
+def Bit.of(n: Nat, k: List<&2, Word(8n)>) -> Maybe<&2, Bool>:
+  match n:
+    case 0n:
+      Pg.Program.unbit(k)
+    case 1n+_:
+      None{}
+
+def Val.bit(v: Fl.Val) -> Maybe<&2, Bool>:
+  match v:
+    case Fl.Val.ctor{k, vs}:
+      Bit.of(Fl.Val.length(vs), k)
+    case _:
+      None{}
+
+def word.sort.ctor(n: Nat, +k: List<&2, Word(8n)>, +d: Bool, +xs: Gc.Tree, +a: Nat) -> {Nt.Wd.sort(Tree.word(Re.Ctor.tree(n, k, d, xs), a)) == Nt.Sort.value{} : Nt.Sort}:
+  match n:
+    case 0n:
+      {==}
+    case 1n+_:
+      {==}
+
+def word.sort.fun(n: Nat, +f: Nt.Fn, +xs: Gc.Tree, +a: Nat) -> {Nt.Wd.sort(Tree.word(Re.Held.tree(n, Nt.Wd.fun{f}, Nt.Cell.fun{}, f, xs), a)) == Nt.Sort.value{} : Nt.Sort}:
+  match n:
+    case 0n:
+      {==}
+    case 1n+_:
+      {==}
+
+def word.sort.exp(n: Nat, +f: Nt.Fn, +xs: Gc.Tree, +a: Nat) -> {Nt.Wd.sort(Tree.word(Re.Held.tree(n, Nt.Wd.exp{f}, Nt.Cell.exp{}, f, xs), a)) == Nt.Sort.value{} : Nt.Sort}:
+  match n:
+    case 0n:
+      {==}
+    case 1n+_:
+      {==}
+
+def word.sort(v: Fl.Val, +a: Nat, term: Ss.T(Fl.Val.is_term(v))) -> {Nt.Wd.sort(Val.word(v, a)) == Nt.Sort.value{} : Nt.Sort}:
+  match v:
+    case Fl.Val.lab{+k}:
+      {==}
+    case Fl.Val.rfl{}:
+      {==}
+    case Fl.Val.opq{}:
+      {==}
+    case Fl.Val.tup{+q, +x, +z}:
+      {==}
+    case Fl.Val.ctor{+k, +vs}:
+      word.sort.ctor(Fl.Val.length(vs), k, Fl.Val.is_data(Fl.Val.ctor{k, vs}), Re.Val.tree(vs, True{}), a)
+    case Fl.Val.nat{0n}:
+      {==}
+    case Fl.Val.nat{1n+(+n)}:
+      {==}
+    case Fl.Val.u32{U32{+u}}:
+      {==}
+    case Fl.Val.word{0n, +w}:
+      {==}
+    case Fl.Val.word{1n+(+n), WCon{+b, +t}}:
+      {==}
+    case Fl.Val.odd{+k}:
+      K.ff({Nt.Wd.sort(Val.word(Fl.Val.odd{k}, a)) == Nt.Sort.value{} : Nt.Sort}, term)
+    case Fl.Val.fun{+f, +vs}:
+      word.sort.fun(Fl.Val.length(vs), f, Re.Val.tree(vs, True{}), a)
+    case Fl.Val.exp{+f, +vs}:
+      word.sort.exp(Fl.Val.length(vs), f, Re.Val.tree(vs, True{}), a)
+    case Fl.Val.nil{}:
+      K.ff({Nt.Wd.sort(Val.word(Fl.Val.nil{}, a)) == Nt.Sort.value{} : Nt.Sort}, term)
+    case Fl.Val.con{+x, +z}:
+      K.ff({Nt.Wd.sort(Val.word(Fl.Val.con{x, z}, a)) == Nt.Sort.value{} : Nt.Sort}, term)
+
+def word.bit.ctor(n: Nat, +k: List<&2, Word(8n)>, +d: Bool, +xs: Gc.Tree, +a: Nat) -> {Nt.Wd.bit(Tree.word(Re.Ctor.tree(n, k, d, xs), a)) == Bit.of(n, k) : Maybe<&2, Bool>}:
+  match n:
+    case 0n:
+      {==}
+    case 1n+_:
+      {==}
+
+def word.bit.fun(n: Nat, +f: Nt.Fn, +xs: Gc.Tree, +a: Nat) -> {Nt.Wd.bit(Tree.word(Re.Held.tree(n, Nt.Wd.fun{f}, Nt.Cell.fun{}, f, xs), a)) == None{} : Maybe<&2, Bool>}:
+  match n:
+    case 0n:
+      {==}
+    case 1n+_:
+      {==}
+
+def word.bit.exp(n: Nat, +f: Nt.Fn, +xs: Gc.Tree, +a: Nat) -> {Nt.Wd.bit(Tree.word(Re.Held.tree(n, Nt.Wd.exp{f}, Nt.Cell.exp{}, f, xs), a)) == None{} : Maybe<&2, Bool>}:
+  match n:
+    case 0n:
+      {==}
+    case 1n+_:
+      {==}
+
+def word.bit(v: Fl.Val, +a: Nat, term: Ss.T(Fl.Val.is_term(v))) -> {Nt.Wd.bit(Val.word(v, a)) == Val.bit(v) : Maybe<&2, Bool>}:
+  match v:
+    case Fl.Val.lab{+k}:
+      {==}
+    case Fl.Val.rfl{}:
+      {==}
+    case Fl.Val.opq{}:
+      {==}
+    case Fl.Val.tup{+q, +x, +z}:
+      {==}
+    case Fl.Val.ctor{+k, +vs}:
+      word.bit.ctor(Fl.Val.length(vs), k, Fl.Val.is_data(Fl.Val.ctor{k, vs}), Re.Val.tree(vs, True{}), a)
+    case Fl.Val.nat{0n}:
+      {==}
+    case Fl.Val.nat{1n+(+n)}:
+      {==}
+    case Fl.Val.u32{U32{+u}}:
+      {==}
+    case Fl.Val.word{0n, +w}:
+      {==}
+    case Fl.Val.word{1n+(+n), WCon{+b, +t}}:
+      {==}
+    case Fl.Val.odd{+k}:
+      K.ff({Nt.Wd.bit(Val.word(Fl.Val.odd{k}, a)) == Val.bit(Fl.Val.odd{k}) : Maybe<&2, Bool>}, term)
+    case Fl.Val.fun{+f, +vs}:
+      word.bit.fun(Fl.Val.length(vs), f, Re.Val.tree(vs, True{}), a)
+    case Fl.Val.exp{+f, +vs}:
+      word.bit.exp(Fl.Val.length(vs), f, Re.Val.tree(vs, True{}), a)
+    case Fl.Val.nil{}:
+      K.ff({Nt.Wd.bit(Val.word(Fl.Val.nil{}, a)) == Val.bit(Fl.Val.nil{}) : Maybe<&2, Bool>}, term)
+    case Fl.Val.con{+x, +z}:
+      K.ff({Nt.Wd.bit(Val.word(Fl.Val.con{x, z}, a)) == Val.bit(Fl.Val.con{x, z}) : Maybe<&2, Bool>}, term)
 
 def test.ctor.ctor(n: Nat, +j: List<&2, Word(8n)>, +k: List<&2, Word(8n)>, +d: Bool, +xs: Gc.Tree, +a: Nat) -> {Nt.Test.run(Nt.Test.ctor{j}, Tree.word(Re.Ctor.tree(n, k, d, xs), a), Nt.Wd.none{}) == Some{Sd.Name.is_eq(k, j)} : Maybe<&2, Bool>}:
   match n:

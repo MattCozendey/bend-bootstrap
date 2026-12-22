@@ -581,6 +581,15 @@ def Wd.sort(w: Wd) -> Sort:
     case _:
       Sort.value{}
 
+# whether a word of the sort s, which is no Word, has room for a Bool: we know it only
+# of values
+def Sort.bits(s: Sort) -> Maybe<&2, Bool>:
+  match s:
+    case Sort.value{}:
+      Some{False{}}
+    case _:
+      None{}
+
 # a word of the sort s may take the test o
 def Test.is_ok(o: Test, s: Sort) -> Bool:
   match o s:
@@ -904,6 +913,8 @@ def Test.calc(o: Test, x: Wd, y: Wd) -> Maybe<&2, Bool>:
       Some{Bool.not(Nat.is_top(n))}
     case Test.bits{} w Wd.word{n, _}:
       Some{Maybe.is_some(&2, Bool, Wd.bit(w)) && Nat.is_lt(n, 32n)}
+    case Test.bits{} _ v:
+      Sort.bits(Wd.sort(v))
     case Test.num{t} w _:
       Some{Number.has(Wd.number(w), t)}
     case Test.rel{r} w v:

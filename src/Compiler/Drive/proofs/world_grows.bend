@@ -127,6 +127,14 @@ def more.of(+p: List<&2, Dr.Todo>, +td: List<&2, Dr.Todo>, -td2: List<&2, Dr.Tod
   %Equal.sym(List<&2, Dr.Todo>, td2, List.append(&2, Dr.Todo, p, td), f) : {W.Todos.find(_, n) == Some{t} : Maybe<&2, Dr.Tpl>}
   find.append(p, td, u, lo, n, t, (%f : R.True(W.Todos.go_down(_, u, lo)); d), e)
 
+# the numbers of a world that says the truth go down to lo
+def fits.down(w: Dr.World, -t: Dr.Tpl, -lo: Nat, f: W.World.fits(w, t, lo)) -> R.True(W.Todos.go_down(W.World.todos(w), Dr.World.count(w), lo)):
+  match w:
+    case Dr.World{u, ms, td, z, pl}:
+      match f:
+        case Tuple{fst, snd}:
+          fst
+
 # what w says of the number n stays true in w2, which has all blocks of w
 def find.more(+w: Dr.World, +w2: Dr.World, +lo: Nat, +n: Nat, +t: Dr.Tpl, h: W.World.grows(w, w2), +d: R.True(W.Todos.go_down(W.World.todos(w2), Dr.World.count(w2), lo)), +e: {W.Todos.find(W.World.todos(w), n) == Some{t} : Maybe<&2, Dr.Tpl>}) ->
   {W.Todos.find(W.World.todos(w2), n) == Some{t} : Maybe<&2, Dr.Tpl>}:

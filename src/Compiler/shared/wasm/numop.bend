@@ -107,6 +107,71 @@ def cmp(+w: Nat, +a: Nat, +b: Nat, ha: {N.fits(w, a) == True{} : Bool}, hb: {N.f
      Equal.cong(Nat, Cmp, n => Nat.cmp(a, n), N.to(w, N.from(w, b)), b, N.fits.eq(w, b, hb))
      : {Nat.cmp(N.to(w, N.from(w, a)), N.to(w, N.from(w, b))) == Nat.cmp(a, b) : Cmp}))
 
+def nlt(a: Nat, b: Nat, h: {Nat.is_lt(a, b) == True{} : Bool}) -> {Nat.is_lt(b, a) == False{} : Bool}:
+  match a b:
+    case 0n 0n:
+      {==}
+    case 0n 1n+_:
+      {==}
+    case 1n++p 0n:
+      K.ff({Nat.is_lt(0n, 1n+p) == False{} : Bool}, h)
+    case 1n+p 1n+q:
+      nlt(p, q, h)
+
+def neq.sym(a: Nat, b: Nat) -> {Nat.is_eq(a, b) == Nat.is_eq(b, a) : Bool}:
+  match a b:
+    case 0n 0n:
+      {==}
+    case 0n 1n+_:
+      {==}
+    case 1n+_ 0n:
+      {==}
+    case 1n+p 1n+q:
+      neq.sym(p, q)
+
+# the order of numbers of 32 bits
+def lt.trans(a: U32, b: U32, c: U32, h: {U32.is_lt(a, b) == True{} : Bool}, g: {U32.is_lt(b, c) == True{} : Bool}) -> {U32.is_lt(a, c) == True{} : Bool}:
+  match a b c:
+    case U32{+x} U32{+y} U32{+z}:
+      %Equal.sym(Cmp, Word.cmp(32n, x, z), Nat.cmp(N.to(32n, x), N.to(32n, z)), cmp.to(32n, x, z)) : {Cmp.is_lt(_) == True{} : Bool}
+      K.lt.le.lt(N.to(32n, x), N.to(32n, y), N.to(32n, z), (%cmp.to(32n, x, y) : {Cmp.is_lt(_) == True{} : Bool}; h : {Nat.is_lt(N.to(32n, x), N.to(32n, y)) == True{} : Bool}),
+        K.lt.weak(N.to(32n, y), N.to(32n, z), (%cmp.to(32n, y, z) : {Cmp.is_lt(_) == True{} : Bool}; g : {Nat.is_lt(N.to(32n, y), N.to(32n, z)) == True{} : Bool})))
+
+def le.lt.trans(a: U32, b: U32, c: U32, h: {U32.is_le(a, b) == True{} : Bool}, g: {U32.is_lt(b, c) == True{} : Bool}) -> {U32.is_lt(a, c) == True{} : Bool}:
+  match a b c:
+    case U32{+x} U32{+y} U32{+z}:
+      %Equal.sym(Cmp, Word.cmp(32n, x, z), Nat.cmp(N.to(32n, x), N.to(32n, z)), cmp.to(32n, x, z)) : {Cmp.is_lt(_) == True{} : Bool}
+      K.le.lt(N.to(32n, x), N.to(32n, z), K.le.trans(1n+N.to(32n, x), 1n+N.to(32n, y), N.to(32n, z), (%cmp.to(32n, x, y) : {Cmp.is_le(_) == True{} : Bool}; h : {Nat.is_le(N.to(32n, x), N.to(32n, y)) == True{} : Bool}),
+        K.lt.le(N.to(32n, y), N.to(32n, z), (%cmp.to(32n, y, z) : {Cmp.is_lt(_) == True{} : Bool}; g : {Nat.is_lt(N.to(32n, y), N.to(32n, z)) == True{} : Bool}))))
+
+def lt.le.trans(a: U32, b: U32, c: U32, h: {U32.is_lt(a, b) == True{} : Bool}, g: {U32.is_le(b, c) == True{} : Bool}) -> {U32.is_lt(a, c) == True{} : Bool}:
+  match a b c:
+    case U32{+x} U32{+y} U32{+z}:
+      %Equal.sym(Cmp, Word.cmp(32n, x, z), Nat.cmp(N.to(32n, x), N.to(32n, z)), cmp.to(32n, x, z)) : {Cmp.is_lt(_) == True{} : Bool}
+      K.lt.le.lt(N.to(32n, x), N.to(32n, y), N.to(32n, z), (%cmp.to(32n, x, y) : {Cmp.is_lt(_) == True{} : Bool}; h : {Nat.is_lt(N.to(32n, x), N.to(32n, y)) == True{} : Bool}),
+        (%cmp.to(32n, y, z) : {Cmp.is_le(_) == True{} : Bool}; g : {Nat.is_le(N.to(32n, y), N.to(32n, z)) == True{} : Bool}))
+
+# one is not less than the other
+def lt.not(a: U32, b: U32, h: {U32.is_lt(a, b) == True{} : Bool}) -> {U32.is_lt(b, a) == False{} : Bool}:
+  match a b:
+    case U32{+x} U32{+y}:
+      %Equal.sym(Cmp, Word.cmp(32n, y, x), Nat.cmp(N.to(32n, y), N.to(32n, x)), cmp.to(32n, y, x)) : {Cmp.is_lt(_) == False{} : Bool}
+      nlt(N.to(32n, x), N.to(32n, y), (%cmp.to(32n, x, y) : {Cmp.is_lt(_) == True{} : Bool}; h : {Nat.is_lt(N.to(32n, x), N.to(32n, y)) == True{} : Bool}))
+
+def lt.ne(a: U32, b: U32, h: {U32.is_lt(a, b) == True{} : Bool}) -> {U32.is_eq(a, b) == False{} : Bool}:
+  match a b:
+    case U32{+x} U32{+y}:
+      %Equal.sym(Cmp, Word.cmp(32n, x, y), Nat.cmp(N.to(32n, x), N.to(32n, y)), cmp.to(32n, x, y)) : {Cmp.is_eq(_) == False{} : Bool}
+      K.lt.ne(N.to(32n, x), N.to(32n, y), (%cmp.to(32n, x, y) : {Cmp.is_lt(_) == True{} : Bool}; h : {Nat.is_lt(N.to(32n, x), N.to(32n, y)) == True{} : Bool}))
+
+def eq.sym(a: U32, b: U32, c: Bool, h: {U32.is_eq(a, b) == c : Bool}) -> {U32.is_eq(b, a) == c : Bool}:
+  match a b:
+    case U32{+x} U32{+y}:
+      %Equal.sym(Cmp, Word.cmp(32n, y, x), Nat.cmp(N.to(32n, y), N.to(32n, x)), cmp.to(32n, y, x)) : {Cmp.is_eq(_) == c : Bool}
+      %Equal.sym(Bool, Nat.is_eq(N.to(32n, y), N.to(32n, x)), Nat.is_eq(N.to(32n, x), N.to(32n, y)), neq.sym(N.to(32n, y), N.to(32n, x))) : {_ == c : Bool}
+      (%cmp.to(32n, x, y) : {Cmp.is_eq(_) == c : Bool}; h : {Nat.is_eq(N.to(32n, x), N.to(32n, y)) == c : Bool})
+
+
 # the bits of a double
 def from.double(n: Nat, +w: Nat) -> {N.from(1n+w, Nat.double(n)) == WCon{False{}, N.from(w, n)} : Word(1n+w)}:
   match n:

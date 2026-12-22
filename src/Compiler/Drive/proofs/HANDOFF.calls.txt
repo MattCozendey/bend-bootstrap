@@ -1,9 +1,8 @@
-PACKAGE "calls": the facts on K and args.ok are proven; call.ok and code.calls are open
-=======================================================================================
-Laws of this package in act_spec.bend: call.ok, args.ok, code.calls. Filled so far: args.ok; info.code of info_spec.bend.
-Each file checks alone with chk.sh (fail=0).
+PACKAGE "calls" (laws of act_spec.bend: call.ok, args.ok, code.calls; info.code of info_spec.bend)
+==================================================================================================
+DONE. Each file checks alone with tools/bend-synth/chk.sh (fail=0), and uses no open law.
 
-FILES (each imports only files above it)
+FACTS ON K (each file imports only files above it)
 - call_on.bend     K looks into no frame before it gives a value to it. step.on: one step above the frames kf; run.on:
                    a run. gets.on: a run with no frames that ends with v gives v to any frames kf, and its last block
                    holds v and kf (Gets). holds: the state whose step ends a run is the end of a block with that value.
@@ -27,7 +26,7 @@ FILES (each imports only files above it)
 preflight.ts reports "takes 0 argument(s)" for the laws of Prims/spec.bend in call_prim.bend: their types are defs (One,
 Two), which it does not unfold. The checker accepts them.
 
-THE LAW args.ok (each file imports only files above it)
+THE LAW args.ok
 - call_take.bend   Dr.Args.take: Took says what each answer means for the list xs of K. zip(ds, vs): the values vs as
                    arguments; Same(ds, vs): one value for each flag. next.flag: the flag that Drive reads is the next one.
 - call_words.bend  words of lists: one(v), all(v) (each value alone), in(v) (inside a value). held.by: from one bound on
@@ -43,6 +42,21 @@ THE LAW args.ok (each file imports only files above it)
 - call_goes.bend   calls.ok: a call of the code c with the flags ds goes to Dr.Def.entry(ds, c), with R.Calls.
 - call_args.bend   few.ok, part.ok, small.ok, inline.ok, tail.ok, and THE LAW args.ok.
 
-NEXT
-- call.ok (call_app.bend): by Look.is of the function; args.ok for the list with one argument more.
-- code.calls (call_code.bend): app, apply, call, jump.
+THE LAW call.ok
+- call_fun.bend    values that are no function (No): what a node, a sort or a constant says of them. K is stuck on them.
+- call_app.bend    At: a state that calls u with v. tail.ok (Fin.app), pap.when (a def on a list of arguments), fun.when
+                   (a function whose code is known), glo.ok (a def by its name), args.snoc (Dr.Args.snoc); sym.con: a name
+                   or a constant is no list with a value. name.ok has one case for each node and sort; THE LAW call.ok.
+
+THE LAW code.calls
+- call_jump.bend   jump. Next: the parts of the next state that do not depend on what it does. The two rows that end with
+                   jump.tail take 2 to 5 s: Bend compares Drive's fuel one by one there.
+- call_code.bend   app, call, apply (first.call, first.eval, none.ok) and THE LAW code.calls. rest.below, rest.words: the
+                   frame that gives the rest of a list of arguments.
+
+WHAT TO CHANGE WHEN THE RELATION CHANGES
+- R.Known of a node: node.no (call_fun), name.ok (call_app); pick and prim: pick.ok and prim.ok (call_does).
+- a part of R.EntOk: num.ent, ent.built, ent.term (call_calc), one.fit (call_fit), look.ok (call_app), part.ok (call_args).
+- R.StOk: ok.use of code_st.bend, then st.args, st.app and enter.ok (call_state).
+- R.End.is of call: end.ok (call_args) and calls.ok (call_goes); of app: app.end (call_app).
+- R.Guard.is: guard.ent (call_calc).

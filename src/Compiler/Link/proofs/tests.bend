@@ -24,7 +24,7 @@ def Key() -> Data:
 
 # what each lemma needs: the local t is there, and the labels have small numbers
 def Ok(t: U32, c: Ad.Cx) -> Data:
-  K.P2(Ad.Has(t, c), Nu.Small(Ad.Cx.n(c)))
+  K.P2(Ad.Has(t, c), Nu.Made(Ad.Cx.n(c)))
 
 def L(t: U32, c: Ad.Cx) -> Bool:
   Ad.Lim.has(Ad.Cx.l(c), t)

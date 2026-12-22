@@ -3,13 +3,10 @@
 
 import Base
 import ../../../Shared/shared.bend as Sd
-import ../../../Book/impl.bend as Bk
 import ../../Names/proof.bend as Np
 import ../../Code/impl.bend as Cd
 import ../../Code/spec.bend as Ks
-import ../../Naive/impl.bend as Nv
 import ../../Naive/spec.bend as Sp
-import ../../Naive/proofs/kit.bend as K
 import ../../Naive/proofs/lin.bend as Li
 import ../../Naive/proofs/nodes.bend as N
 import ../../Flow/impl.bend as Fl
@@ -27,7 +24,6 @@ import ./code_run.bend as Ru
 import ./code_sym.bend as Sy
 import ./code_st.bend as St
 import ./code_step.bend as Se
-import ./code_act.bend as Ac
 import ./code_name.bend as Co
 import ./code_tail.bend as Tl
 import ./call_defs.bend as Df
@@ -252,11 +248,6 @@ def app.part(d: Bool, +kd: List<&2, Cd.Def>, -k: List<&2, Word(8n)>, -ys: Cd.Val
     case False{}:
       {==}
 
-# the next name stands for w
-def next.den(+t: Dr.Tab, +x: R.Cx, -env: Fl.Val, +r: D.Rho(), h: R.TabOk(t, x, env, r), +w: Cd.Val) -> R.Is(D.Sym.den(R.Cx.defs(x), D.Rho.snoc(r, Some{w}), Dr.Tab.next(t)), w):
-  %Equal.sym(Nat, Dr.Tab.names(t), D.Rho.length(r), Co.names.of(t, x, env, r, h)) : R.Is(D.Rho.at(D.Rho.snoc(r, Some{w}), _), w)
-  Tn.rho.last(r, Some{w})
-
 # the call becomes a call of the def on all arguments but the last one
 def part.ok(+k: List<&2, Word(8n)>, +p: Dr.Sym, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n: Nat, +h: R.StOk(Dr.St{Dr.Run.args{k, p}, fs, t, o}, x, env, r, n), +xs: Cd.Val, +gs: List<&2, Cd.Frame>,
   +a: St.Below(fs, x, r, gs), +k0: {R.Cx.at(x, n) == Cd.Step.call(Cd.Def.find(R.Cx.defs(x), k), xs, gs) : Cd.Step}, +m: R.Held(x, n, 2n, R.Hands(xs, gs)), +d: Bool, +p2: Dr.Sym, +y: Dr.Sym, +ys: Cd.Val, +v: Cd.Val,
@@ -272,7 +263,7 @@ def part.ok(+k: List<&2, Word(8n)>, +p: Dr.Sym, +fs: List<&2, Dr.Fr>, +t: Dr.Tab
     _ => _ => went => _ => tk => pl => (r2, (n, Cs.stay.ok(Dr.St{Dr.Run.app{d, Dr.Tab.next(t), y}, fs, t2, o}, x, env, r2, n,
       Cs.st.app(d, Dr.Tab.next(t), y, fs, t2, o, x, env, r2, n,
         T.tab.add(t, x, env, r, tb, Dr.Ent{None{}, Dr.Node.pap{k, d, p2}, Dr.Sort.any{}, None{}}, w, ({==}, (Unit{}, (pap.den(kd, k, d, p2, r2, ys, T.sym.grow(kd, r, r2, g, p2, ys, b)), (Unit{}, (Unit{}, Unit{})))))),
-        gs, T.frs.grow(kd, r, r2, g, fs, R.Cx.frames(x), gs, a), w, next.den(t, x, env, r, tb, w), v, T.sym.grow(kd, r, r2, g, y, v, c),
+        gs, T.frs.grow(kd, r, r2, g, fs, R.Cx.frames(x), gs, a), w, Co.next.den(t, x, env, r, tb, w), v, T.sym.grow(kd, r, r2, g, y, v, c),
         Equal.trans(Cd.Step, R.Cx.at(x, n), Cd.Step.call(Cd.Def.find(kd, k), Cd.Val.append(ys, N.ar(d, v, Cd.Val.nil{})), gs), Cd.Step.app(kd, d, w, v, gs), e, Equal.sym(Cd.Step, Cd.Step.app(kd, d, w, v, gs), Cd.Step.call(Cd.Def.find(kd, k), Cd.Val.append(ys, N.ar(d, v, Cd.Val.nil{})), gs), app.part(d, kd, k, ys, v, gs))),
         went, Wo.held.by(x, n, 2n, R.Hands(xs, gs), 0n, Nat.add(Nat.add(Wo.one(w), Wo.one(v)), Sp.Frames.words(gs)), m,
           Li.lin([Wo.one(w), Wo.one(v), Sp.Frames.words(gs), Wo.one(xs)], [Li.Hy{1n, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}, Li.Ex.v{3n}}],

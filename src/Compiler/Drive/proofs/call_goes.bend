@@ -20,7 +20,6 @@ import ./tab_names.bend as Tn
 import ./tab_first.bend as Tf
 import ./code_kit.bend as Ki
 import ./code_sym.bend as Sy
-import ./code_tail.bend as Tl
 import ./val_num.bend as Vn
 import ./val_fields.bend as Vf
 import ./val_norm.bend as Vo
