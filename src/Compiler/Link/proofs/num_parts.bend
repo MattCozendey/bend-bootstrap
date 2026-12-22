@@ -8,10 +8,15 @@
 import Base
 import ../../shared/bytes.bend as By
 import ../../shared/wasm/kit.bend as K
+import ../../shared/wasm/numop.bend as Q
+import ../../shared/wasm/access.bend as A
+import ../../shared/wasm/sums.bend as Su
 import ../../Native/impl.bend as Nt
 import ../../Object/impl.bend as Ob
 import ../impl.bend as Lk
 import ../numbers.bend as Nb
+import ./num_nat.bend as T
+import ./num_tree.bend as R
 import ./num_func.bend as F
 import ./num_cells.bend as C
 import ./num_bytes.bend as B
@@ -174,3 +179,124 @@ def core.sum(ps: Ps()) -> {Core(Sum(ps)) == Sum(ps) : Lk.Sum}:
 
 def sum.zero(+ps: Ps()) -> {Plus(Zero(), Sum(ps)) == Sum(ps) : Lk.Sum}:
   Equal.trans(Lk.Sum, Plus(Zero(), Sum(ps)), Core(Sum(ps)), Sum(ps), zero.plus(Sum(ps)), core.sum(ps))
+
+# the largest type of ns, or x
+def top.from(ns: L.Ns(), +x: U32) -> {Nb.Slots.top(ns, x) == U32.max(x, Nb.Slots.top(ns, 0)) : U32}:
+  match ns:
+    case Nil{}:
+      Equal.sym(U32, U32.max(x, 0), x, Equal.trans(U32, U32.max(x, 0), U32.max(0, x), x, L.max.comm(x, 0), L.max.zero(x)))
+    case Con{+s, +rest}:
+      +t = Nb.Body.type(Nb.Slot.body(s))
+      +m = Nb.Slots.top(rest, 0)
+      Equal.trans(U32, Nb.Slots.top(rest, U32.max(t, x)), U32.max(U32.max(t, x), m), U32.max(x, Nb.Slots.top(rest, U32.max(t, 0))), top.from(rest, U32.max(t, x)),
+        (%Equal.sym(U32, Nb.Slots.top(rest, U32.max(t, 0)), U32.max(U32.max(t, 0), m), top.from(rest, U32.max(t, 0))) : {U32.max(U32.max(t, x), m) == U32.max(x, _) : U32};
+         (%Equal.sym(U32, U32.max(t, 0), t, Equal.trans(U32, U32.max(t, 0), U32.max(0, t), t, L.max.comm(t, 0), L.max.zero(t))) : {U32.max(U32.max(t, x), m) == U32.max(x, U32.max(_, m)) : U32};
+          (%Equal.sym(U32, U32.max(t, x), U32.max(x, t), L.max.comm(t, x)) : {U32.max(_, m) == U32.max(x, U32.max(t, m)) : U32}; L.max.assoc(x, t, m)))))
+
+# the sum that the numbers ns from n on should have
+def Sizes(+ns: L.Ns(), +k: Nat, +n: Nat) -> Lk.Sum:
+  Lk.Sum{Nb.Slots.size(ns), B.Size(Nb.Slots.types(ns)), B.Size(L.Up(k, n, Nil{})), B.Size(Nb.Slots.names(ns, L.U(n))), Nb.Slots.top(ns, 0), 0, 0n}
+
+def sizes.step(+ss: L.Ss(), +ns: L.Ns(), +j: Nat, +n: Nat, +os: L.Owned(ss)) -> {Plus(Lk.Slots.sum(ss, L.U(n)), Sizes(ns, j, Nat.add(n, L.Len(ss)))) == Sizes(Nb.Slots.of(ss, ns), Nat.add(L.Len(ss), j), n) : Lk.Sum}:
+  +m = Nat.add(n, L.Len(ss))
+  sum.eq(Nat.add(Lk.Slots.size(ss), Nb.Slots.size(ns)), Nat.add(Lk.Slots.types.size(ss), B.Size(Nb.Slots.types(ns))), Nat.add(Lk.Slots.entries.size(ss, L.U(n)), B.Size(L.Up(j, m, Nil{}))), Nat.add(Lk.Slots.names.size(ss, L.U(n)), B.Size(Nb.Slots.names(ns, L.U(m)))), U32.max(Lk.Slots.top(ss), Nb.Slots.top(ns, 0)),
+    Nb.Slots.size(Nb.Slots.of(ss, ns)), B.Size(Nb.Slots.types(Nb.Slots.of(ss, ns))), B.Size(L.Up(Nat.add(L.Len(ss), j), n, Nil{})), B.Size(Nb.Slots.names(Nb.Slots.of(ss, ns), L.U(n))), Nb.Slots.top(Nb.Slots.of(ss, ns), 0),
+    Equal.sym(Nat, Nb.Slots.size(Nb.Slots.of(ss, ns)), Nat.add(Lk.Slots.size(ss), Nb.Slots.size(ns)), L.size(ss, ns, os)),
+    Equal.sym(Nat, B.Size(Nb.Slots.types(Nb.Slots.of(ss, ns))), Nat.add(Lk.Slots.types.size(ss), B.Size(Nb.Slots.types(ns))), L.types.size(ss, ns)),
+    (%Equal.sym(B.Bs(), L.Up(Nat.add(L.Len(ss), j), n, Nil{}), L.Up(L.Len(ss), n, L.Up(j, m, Nil{})), L.up.add(L.Len(ss), j, n, Nil{})) : {Nat.add(Lk.Slots.entries.size(ss, L.U(n)), B.Size(L.Up(j, m, Nil{}))) == B.Size(_) : Nat};
+      Equal.sym(Nat, B.Size(L.Up(L.Len(ss), n, L.Up(j, m, Nil{}))), Nat.add(Lk.Slots.entries.size(ss, L.U(n)), B.Size(L.Up(j, m, Nil{}))), L.entries.size(ss, n, L.Up(j, m, Nil{})))),
+    Equal.sym(Nat, B.Size(Nb.Slots.names(Nb.Slots.of(ss, ns), L.U(n))), Nat.add(Lk.Slots.names.size(ss, L.U(n)), B.Size(Nb.Slots.names(ns, L.U(m)))), L.names.size(ss, n, ns, os)),
+    (%Equal.sym(U32, Nb.Slots.top(Nb.Slots.of(ss, ns), 0), Nb.Slots.top(ns, U32.max(Lk.Slots.top(ss), 0)), L.top(ss, ns, 0)) : {U32.max(Lk.Slots.top(ss), Nb.Slots.top(ns, 0)) == _ : U32};
+      (%Equal.sym(U32, U32.max(Lk.Slots.top(ss), 0), Lk.Slots.top(ss), Equal.trans(U32, U32.max(Lk.Slots.top(ss), 0), U32.max(0, Lk.Slots.top(ss)), Lk.Slots.top(ss), L.max.comm(Lk.Slots.top(ss), 0), L.max.zero(Lk.Slots.top(ss)))) :
+      {U32.max(Lk.Slots.top(ss), Nb.Slots.top(ns, 0)) == Nb.Slots.top(ns, _) : U32};
+        Equal.sym(U32, Nb.Slots.top(ns, Lk.Slots.top(ss)), U32.max(Lk.Slots.top(ss), Nb.Slots.top(ns, 0)), top.from(ns, Lk.Slots.top(ss))))))
+
+# FACT: the sum of the parts has the sizes of the bytes
+def sizes(ps: Ps(), +n: Nat, c: Chain(ps, n), o: Owned(ps)) -> {Sum(ps) == Sizes(Nb.Parts.slots(ps), Total(ps), n) : Lk.Sum}:
+  match ps:
+    case Nil{}:
+      {==}
+    case Con{Lk.Part{_, +i, +ss}, +rest}:
+      (e, k) = c
+      (os, ok) = o
+      %Equal.sym(U32, i, L.U(n), e) : {Plus(Lk.Slots.sum(ss, _), Sum(rest)) == Sizes(Nb.Slots.of(ss, Nb.Parts.slots(rest)), Nat.add(L.Len(ss), Total(rest)), n) : Lk.Sum}
+      %Equal.sym(Lk.Sum, Sum(rest), Sizes(Nb.Parts.slots(rest), Total(rest), Nat.add(n, L.Len(ss))), sizes(rest, Nat.add(n, L.Len(ss)), k, ok)) :
+        {Plus(Lk.Slots.sum(ss, L.U(n)), _) == Sizes(Nb.Slots.of(ss, Nb.Parts.slots(rest)), Nat.add(L.Len(ss), Total(rest)), n) : Lk.Sum}
+      sizes.step(ss, Nb.Parts.slots(rest), Total(rest), n, os)
+
+# FACT: how many functions there are
+def Fill(ps: Ps()) -> Nat:
+  match ps:
+    case Nil{}:
+      0n
+    case Con{Lk.Part{_, _, ss}, rest}:
+      Nat.add(L.Fill(ss), Fill(rest))
+
+def count(ps: Ps()) -> {Nb.Slots.count(Nb.Parts.slots(ps)) == Fill(ps) : Nat}:
+  match ps:
+    case Nil{}:
+      {==}
+    case Con{Lk.Part{_, _, +ss}, +rest}:
+      %count(rest) : {Nb.Slots.count(Nb.Slots.of(ss, Nb.Parts.slots(rest))) == Nat.add(L.Fill(ss), _) : Nat}
+      L.count(ss, Nb.Parts.slots(rest))
+
+# Pages as parts
+# --------------
+
+# the first number of the page a, when the pages come after r numbers and have 2^w ones
+def At(+r: Nat, +w: Nat, a: Nat) -> Nat:
+  Nat.add(r, Q.times2(w, a))
+
+def Lay(r: Nat, w: Nat) -> Lk.Layout:
+  Lk.Layout{L.U(r), w}
+
+def lay.at(+r: Nat, +w: Nat, +a: Nat) -> {Lk.Layout.at(Lay(r, w), L.U(a)) == L.U(At(r, w, a)) : U32}:
+  %Equal.sym(U32, U32.shln(L.U(a), w), L.U(Q.times2(w, a)), Q.u32.shl(w, a)) : {U32.add(L.U(r), _) == L.U(At(r, w, a)) : U32}
+  Su.add(r, Q.times2(w, a))
+
+# m more pages
+def at.more(+r: Nat, +w: Nat, +a: Nat, +m: Nat) -> {At(r, w, Nat.add(a, m)) == Nat.add(At(r, w, a), Q.times2(w, m)) : Nat}:
+  %Equal.sym(Nat, Q.times2(w, Nat.add(a, m)), Nat.add(Q.times2(w, a), Q.times2(w, m)), A.times2.add(w, a, m)) : {Nat.add(r, _) == Nat.add(At(r, w, a), Q.times2(w, m)) : Nat}
+  Equal.sym(Nat, Nat.add(Nat.add(r, Q.times2(w, a)), Q.times2(w, m)), Nat.add(r, Nat.add(Q.times2(w, a), Q.times2(w, m))), K.add.assoc(r, Q.times2(w, a), Q.times2(w, m)))
+
+# no page
+def none.parts(d: Nat, -a: U32, -y: Lk.Layout, -r: Ps()) -> {Lk.Pages.parts(d, Lk.Pages.none{}, a, y, r) == r : Ps()}:
+  match d:
+    case 0n:
+      {==}
+    case 1n+_:
+      {==}
+
+def pair.parts(l: Lk.Pages, h: Lk.Pages, +e: Nat, +a: U32, +y: Lk.Layout, +r: Ps()) -> {Lk.Pages.parts(1n+e, Lk.Pages.pair(l, h), a, y, r) == Lk.Pages.parts(e, l, a, y, Lk.Pages.parts(e, h, U32.add(a, U32.shln(1, e)), y, r)) : Ps()}:
+  match l h:
+    case Lk.Pages.none{} Lk.Pages.none{}:
+      %Equal.sym(Ps(), Lk.Pages.parts(e, Lk.Pages.none{}, U32.add(a, U32.shln(1, e)), y, r), r, none.parts(e, U32.add(a, U32.shln(1, e)), y, r)) : {r == Lk.Pages.parts(e, Lk.Pages.none{}, a, y, _) : Ps()}
+      Equal.sym(Ps(), Lk.Pages.parts(e, Lk.Pages.none{}, a, y, r), r, none.parts(e, a, y, r))
+    case Lk.Pages.none{} Lk.Pages.page{_, _}:
+      {==}
+    case Lk.Pages.none{} Lk.Pages.node{_, _, _}:
+      {==}
+    case Lk.Pages.page{_, _} Lk.Pages.none{}:
+      {==}
+    case Lk.Pages.page{_, _} Lk.Pages.page{_, _}:
+      {==}
+    case Lk.Pages.page{_, _} Lk.Pages.node{_, _, _}:
+      {==}
+    case Lk.Pages.node{_, _, _} Lk.Pages.none{}:
+      {==}
+    case Lk.Pages.node{_, _, _} Lk.Pages.page{_, _}:
+      {==}
+    case Lk.Pages.node{_, _, _} Lk.Pages.node{_, _, _}:
+      {==}
+
+# the parts of a tree whose first page is a
+def Of(+d: Nat, t: Lk.Pages, +a: Nat, +y: Lk.Layout, r: Ps()) -> Ps():
+  Lk.Pages.parts(d, t, L.U(a), y, r)
+
+# a good tree of the depth 1 + e: first one side, then the other
+def node.parts(+e: Nat, +n: Nat, +a: Nat, +y: Lk.Layout, -deep: Nat, +t: Lk.Pages, +r: Ps(), h: {t == Lk.Pages.pair(Lk.Pages.lo(t), Lk.Pages.hi(t)) : Lk.Pages}) ->
+  {Of(1n+e, t, a, y, r) == Of(e, Lk.Pages.lo(t), a, y, Of(e, Lk.Pages.hi(t), Nat.add(a, R.Two(e)), y, r)) : Ps()}:
+  Equal.trans(Ps(), Lk.Pages.parts(1n+e, t, L.U(a), y, r), Lk.Pages.parts(1n+e, Lk.Pages.pair(Lk.Pages.lo(t), Lk.Pages.hi(t)), L.U(a), y, r), Of(e, Lk.Pages.lo(t), a, y, Of(e, Lk.Pages.hi(t), Nat.add(a, R.Two(e)), y, r)),
+    Equal.cong(Lk.Pages, Ps(), u => Lk.Pages.parts(1n+e, u, L.U(a), y, r), t, Lk.Pages.pair(Lk.Pages.lo(t), Lk.Pages.hi(t)), h),
+    (%R.two.after(a, e) : {Lk.Pages.parts(1n+e, Lk.Pages.pair(Lk.Pages.lo(t), Lk.Pages.hi(t)), L.U(a), y, r) == Of(e, Lk.Pages.lo(t), a, y, Lk.Pages.parts(e, Lk.Pages.hi(t), _, y, r)) : Ps()};
+     pair.parts(Lk.Pages.lo(t), Lk.Pages.hi(t), e, L.U(a), y, r)))

@@ -27,6 +27,7 @@ import ./steps.bend as Ps
 import ./state.bend as Sa
 import ./labs.bend as La
 import ./sim_op.bend as Op
+import ./world.bend as Wl
 import ./does.bend as Do
 import ./moves.bend as Mo
 import ./live.bend as Li
@@ -38,6 +39,8 @@ import ./new_seen.bend as Ns
 import ./new_word.bend as Nw
 import ./ins_room.bend as Ir
 import ./ins_let.bend as Il
+import ./ins_exps.bend as Ie
+import ./cells.bend as Ce
 import ../../shared/wasm/eight.bend as Ei
 
 # Facts
@@ -103,3 +106,105 @@ def written(+y: Nt.Cell, +es: List<&2, Nt.Exp>, +us: Sa.Wds(), +j: U32, +k0: U32
     (%Equal.sym(U32, k0, Ar.Off(i), ek) : Pc.Runs(Pc.Pl{fx, o, n, z, S.Env{bs, 1n, callers, cs}, base, ls, t, Con{x, us1}, pages, Nm.Store(xs, a, i, mem), oks}, Em.New.put(Em.Cell.seen(y, es), y, es, j, _, Em.Put.set(U32.from_nat(Sa.Len(ws)), ys)), Nil{}, h, l, Em.Put.set(U32.from_nat(Sa.Len(ws)), ys), Con{Fg.El.w{Re.Hi(n, Nt.Wd.ptr{y, Nt.Cell.is_data(y, us), Nat.add(i, a)}), Re.Lw(n, Nt.Wd.ptr{y, Nt.Cell.is_data(y, us), Nat.add(i, a)})}, Nil{}});
      Nw.made(Em.Cell.seen(y, es), y, es, us, xs, i, a, j, fx, o, n, z, bs, callers, cs, base, ls, t, Con{x, us1}, Nm.Store(xs, a, i, mem), pages, oks, Em.Put.set(U32.from_nat(Sa.Len(ws)), ys), Nil{}, h, l, Li.ready(fx, n, Em.Hp.local{j, k0}, ws, ls, t, Con{x, us1}, mem, m, Con{Nt.Wd.adr{b}, rest}, pages, max, lv), at, Li.apart(Em.Hp.local{j, k0}, t, ls, Li.shape.hp(Em.Hp.local{j, k0}, ws, ls, t, Li.shape(fx, n, Em.Hp.local{j, k0}, ws, ls, t, Con{x, us1}, mem, m, Con{Nt.Wd.adr{b}, rest}, pages, max, lv))), few, md, Em.Hp.local{j, k0}, ws, m, Nm.Put(us, a, i, m), Con{Nt.Wd.adr{b}, rest}, Li.sees(fx, n, Em.Hp.local{j, k0}, ws, ls, t, Con{x, us1}, Nm.Store(xs, a, i, mem), Nm.Put(us, a, i, m), Con{Nt.Wd.adr{b}, rest}, pages, max, o, z, S.Env{bs, 1n, callers, cs}, base, oks, lv1), f8, fit, Ns.stored(es, us, xs, a, i, pages, mem, n, few, fit, bd), bd, ft, eu, held1, {==})
      : Pc.Runs(Pc.Pl{fx, o, n, z, S.Env{bs, 1n, callers, cs}, base, ls, t, Con{x, us1}, pages, Nm.Store(xs, a, i, mem), oks}, Em.New.put(Em.Cell.seen(y, es), y, es, j, k0, Em.Put.set(U32.from_nat(Sa.Len(ws)), ys)), Nil{}, h, l, Em.Put.set(U32.from_nat(Sa.Len(ws)), ys), Con{Fg.El.w{Re.Hi(n, Nt.Wd.ptr{y, Nt.Cell.is_data(y, us), Nat.add(i, a)}), Re.Lw(n, Nt.Wd.ptr{y, Nt.Cell.is_data(y, us), Nat.add(i, a)})}, Nil{}})))
+
+def argued(+y: Nt.Cell, +es: List<&2, Nt.Exp>, +us: Sa.Wds(), +j: U32, +k0: U32, +b: Nat, +rest: Sa.Wds(), +x: Sx.Wasm.Value, +us1: Pc.Values(), f: Nt.Wd -> Nt.State -> Nt.Res, +k: Nat, +fx: Ex.Wasm.Fixed, +o: Ms.Out, +n: Nu.Nums, +z: Nat, +bs: En.Labels(), +callers: Do.Frames(), +cs: Do.Asks(), +base: Pc.Values(), +ls: Pc.Values(), +t: U32, +mem: Mm.Wasm.Bytes, +h: U32, +l: U32, +ws: Sa.Wds(), +m: Sa.Wds(), +pages: Nat, +max: Nat, +oks: List<&2, Bool>, +ys: Pc.Is(), +i: Nat, +a: Nat, +eb: {Nat.add(i, a) == b : Nat}, +ek: {k0 == Ar.Off(i) : U32}, +at: Sa.At(ls, U32.to_nat(j), Ps.Value(Op.Ah(a), Op.Al(a))), +fa: {N.fits(32n, a) == True{} : Bool}, +pa: {Nat.is_lt(0n, a) == True{} : Bool}, +bd: {Nat.is_le(Nat.add(Sa.Len(us), Nat.add(i, a)), A.Pages.words(pages)) == True{} : Bool}, +ft: {Nt.Cell.fits(y, Sa.Len(us), us) == True{} : Bool}, +len: {List.length(&2, Nt.Exp, es) == Sa.Len(us) : Nat}, +lt: {Nat.is_lt(Sa.Len(ws), U32.to_nat(t)) == True{} : Bool}, +md: Nu.Made(n), +gy: La.Cell.labs(n, y), +g: Wl.Exps.labs(es, n), +v: {Nt.Exp.all_valid(es, Sa.Len(ws)) == True{} : Bool}, +eu: {Nt.Exp.runs(es, ws, m, Con{Nt.Wd.adr{b}, rest}, pages) == Some{us} : Maybe<&2, Sa.Wds()>}, +lv: Li.Live(fx, n, Em.Hp.local{j, k0}, ws, ls, t, Con{x, us1}, mem, m, Con{Nt.Wd.adr{b}, rest}, pages, max), ih: @+w: Nt.Wd -> @+m2: Sa.Wds() -> @+gs2: Sa.Wds() -> @+mem2: Mm.Wasm.Bytes -> @+ls2: Pc.Values() -> @+h2: U32 -> @+l2: U32 -> @+lv2: Li.Live(fx, n, Em.Hp.past(Em.Hp.local{j, k0}, List.length(&2, Nt.Exp, es)), Nt.Wds.snoc(ws, w), ls2, t, Con{x, us1}, mem2, m2, gs2, pages, max) -> En.Code(f(w, Nt.State{m2, gs2, pages, max, oks}), k, fx, o, n, z, bs, callers, cs, base, ls2, t, Con{x, us1}, mem2, h2, l2, pages, oks, ys), q: Ar.Args(es, Pc.Pl{fx, o, n, z, S.Env{bs, 1n, callers, cs}, base, ls, t, Con{x, us1}, pages, mem, oks}, j, Em.Hp.local{j, k0}, Em.Stores.put(es, k0, Em.New.put(Em.Cell.seen(y, es), y, es, j, k0, Em.Put.set(U32.from_nat(Sa.Len(ws)), ys))), Nil{}, h, l, us, a)) -> Do.Does(f(Nt.Wd.ptr{y, Nt.Cell.is_data(y, us), b}, Nt.State{Nt.Mem.put(us, m, b), Con{Nt.Wd.adr{Nat.add(List.length(&2, Nt.Wd, us), b)}, rest}, pages, max, oks}), k, fx, Mo.Pos(S.Env{bs, 1n, callers, cs}, n, Em.Args.put(es, j, Em.At{t, Em.Hp.local{j, k0}}, Em.Stores.put(es, k0, Em.New.put(Em.Cell.seen(y, es), y, es, j, k0, Em.Put.set(U32.from_nat(Sa.Len(ws)), ys)))), Nil{}, base, ls, t, h, l, Ms.St(o, Con{x, us1}, pages, mem, oks)), Nat.add(En.Depth(bs), Mo.Cost(Em.Args.put(es, j, Em.At{t, Em.Hp.local{j, k0}}, Em.Stores.put(es, k0, Em.New.put(Em.Cell.seen(y, es), y, es, j, k0, Em.Put.set(U32.from_nat(Sa.Len(ws)), ys)))), n, z)), o, n, callers, cs):
+  (+xs, q1) = q
+  (+fit, q2) = q1
+  (+h2, q3) = q2
+  (+l2, to) = q3
+  written(y, es, us, j, k0, b, rest, x, us1, f, k, fx, o, n, z, bs, callers, cs, base, ls, t, mem, h2, l2, ws, m, pages, max, oks, ys, i, a, eb, ek, at, fa, pa, bd, ft, len, lt, md, held(y, us, n, gy, ft), eu, xs, fit, lv, Mo.Pos(S.Env{bs, 1n, callers, cs}, n, Em.Args.put(es, j, Em.At{t, Em.Hp.local{j, k0}}, Em.Stores.put(es, k0, Em.New.put(Em.Cell.seen(y, es), y, es, j, k0, Em.Put.set(U32.from_nat(Sa.Len(ws)), ys)))), Nil{}, base, ls, t, h, l, Ms.St(o, Con{x, us1}, pages, mem, oks)), Mo.Cost(Em.Args.put(es, j, Em.At{t, Em.Hp.local{j, k0}}, Em.Stores.put(es, k0, Em.New.put(Em.Cell.seen(y, es), y, es, j, k0, Em.Put.set(U32.from_nat(Sa.Len(ws)), ys)))), n, z), to, ih)
+
+# the address a is in the local for the register hp, i words before the new cell
+def viewed(+y: Nt.Cell, +es: List<&2, Nt.Exp>, +us: Sa.Wds(), +j: U32, +k0: U32, +b: Nat, +rest: Sa.Wds(), +x: Sx.Wasm.Value, +us1: Pc.Values(), f: Nt.Wd -> Nt.State -> Nt.Res, +k: Nat, +fx: Ex.Wasm.Fixed, +o: Ms.Out, +n: Nu.Nums, +z: Nat, +bs: En.Labels(), +callers: Do.Frames(), +cs: Do.Asks(), +base: Pc.Values(), +ls: Pc.Values(), +t: U32, +mem: Mm.Wasm.Bytes, +h: U32, +l: U32, +ws: Sa.Wds(), +m: Sa.Wds(), +pages: Nat, +max: Nat, +oks: List<&2, Bool>, +ys: Pc.Is(), +len: {List.length(&2, Nt.Exp, es) == Sa.Len(us) : Nat}, +lt: {Nat.is_lt(Sa.Len(ws), U32.to_nat(t)) == True{} : Bool}, +md: Nu.Made(n), +gy: La.Cell.labs(n, y), +g: Wl.Exps.labs(es, n), +v: {Nt.Exp.all_valid(es, Sa.Len(ws)) == True{} : Bool}, +ft: {Nt.Cell.fits(y, Sa.Len(us), us) == True{} : Bool}, +bb: {Nat.is_le(Nat.add(Sa.Len(us), b), A.Pages.words(pages)) == True{} : Bool}, +eu: {Nt.Exp.runs(es, ws, m, Con{Nt.Wd.adr{b}, rest}, pages) == Some{us} : Maybe<&2, Sa.Wds()>}, +lv: Li.Live(fx, n, Em.Hp.local{j, k0}, ws, ls, t, Con{x, us1}, mem, m, Con{Nt.Wd.adr{b}, rest}, pages, max), ih: @+w: Nt.Wd -> @+m2: Sa.Wds() -> @+gs2: Sa.Wds() -> @+mem2: Mm.Wasm.Bytes -> @+ls2: Pc.Values() -> @+h2: U32 -> @+l2: U32 -> @+lv2: Li.Live(fx, n, Em.Hp.past(Em.Hp.local{j, k0}, List.length(&2, Nt.Exp, es)), Nt.Wds.snoc(ws, w), ls2, t, Con{x, us1}, mem2, m2, gs2, pages, max) -> En.Code(f(w, Nt.State{m2, gs2, pages, max, oks}), k, fx, o, n, z, bs, callers, cs, base, ls2, t, Con{x, us1}, mem2, h2, l2, pages, oks, ys), q: Ir.View(j, k0, b, ls)) -> Do.Does(f(Nt.Wd.ptr{y, Nt.Cell.is_data(y, us), b}, Nt.State{Nt.Mem.put(us, m, b), Con{Nt.Wd.adr{Nat.add(List.length(&2, Nt.Wd, us), b)}, rest}, pages, max, oks}), k, fx, Mo.Pos(S.Env{bs, 1n, callers, cs}, n, Em.Args.put(es, j, Em.At{t, Em.Hp.local{j, k0}}, Em.Stores.put(es, k0, Em.New.put(Em.Cell.seen(y, es), y, es, j, k0, Em.Put.set(U32.from_nat(Sa.Len(ws)), ys)))), Nil{}, base, ls, t, h, l, Ms.St(o, Con{x, us1}, pages, mem, oks)), Nat.add(En.Depth(bs), Mo.Cost(Em.Args.put(es, j, Em.At{t, Em.Hp.local{j, k0}}, Em.Stores.put(es, k0, Em.New.put(Em.Cell.seen(y, es), y, es, j, k0, Em.Put.set(U32.from_nat(Sa.Len(ws)), ys)))), n, z)), o, n, callers, cs):
+  (+i, q1) = q
+  (+a, q2) = q1
+  (+eb, q3) = q2
+  (+ek, q4) = q3
+  (+at, q5) = q4
+  (fa0, pa0) = q5
+  +fa = {fa0 : {N.fits(32n, a) == True{} : Bool}}
+  +pa = {pa0 : {Nat.is_lt(0n, a) == True{} : Bool}}
+  argued(y, es, us, j, k0, b, rest, x, us1, f, k, fx, o, n, z, bs, callers, cs, base, ls, t, mem, h, l, ws, m, pages, max, oks, ys, i, a, eb, ek, at, fa, pa, (%Equal.sym(Nat, Nat.add(i, a), b, eb) : {Nat.is_le(Nat.add(Sa.Len(us), _), A.Pages.words(pages)) == True{} : Bool}; bb : {Nat.is_le(Nat.add(Sa.Len(us), Nat.add(i, a)), A.Pages.words(pages)) == True{} : Bool}), ft, len, lt, md, gy, g, v, eu, lv, ih,
+    Ar.args(es, Pc.Pl{fx, o, n, z, S.Env{bs, 1n, callers, cs}, base, ls, t, Con{x, us1}, pages, mem, oks}, j, Em.Stores.put(es, k0, Em.New.put(Em.Cell.seen(y, es), y, es, j, k0, Em.Put.set(U32.from_nat(Sa.Len(ws)), ys))), Nil{}, h, l, us, a, Li.ready(fx, n, Em.Hp.local{j, k0}, ws, ls, t, Con{x, us1}, mem, m, Con{Nt.Wd.adr{b}, rest}, pages, max, lv), md, Em.Hp.local{j, k0}, ws, m, Con{Nt.Wd.adr{b}, rest}, pages, Li.is_few(fx, n, Em.Hp.local{j, k0}, ws, ls, t, Con{x, us1}, mem, m, Con{Nt.Wd.adr{b}, rest}, pages, max, lv), Li.sees(fx, n, Em.Hp.local{j, k0}, ws, ls, t, Con{x, us1}, mem, m, Con{Nt.Wd.adr{b}, rest}, pages, max, o, z, S.Env{bs, 1n, callers, cs}, base, oks, lv), at, Li.apart(Em.Hp.local{j, k0}, t, ls, Li.shape.hp(Em.Hp.local{j, k0}, ws, ls, t, Li.shape(fx, n, Em.Hp.local{j, k0}, ws, ls, t, Con{x, us1}, mem, m, Con{Nt.Wd.adr{b}, rest}, pages, max, lv))), g, v, eu))
+
+def view.of(+j: U32, +k0: U32, +b: Nat, -x: Sx.Wasm.Value, +ls: Pc.Values(), -n: Nu.Nums, +pb: {Nat.is_lt(0n, b) == True{} : Bool}, hd: Sa.Hold(Em.Hp.local{j, k0}, Nt.Wd.adr{b}, x, ls, n)) -> Ir.View(j, k0, b, ls):
+  (+i, h1) = hd
+  (+ek, h2) = h1
+  (_, h3) = h2
+  Ir.view(i, j, k0, b, ls, n, ek, pb, h3)
+
+# c: whether the memory has room for the cell, and its words are those of such a cell
+def checked(c: Bool, +y: Nt.Cell, +es: List<&2, Nt.Exp>, +us: Sa.Wds(), +j: U32, +k0: U32, +b: Nat, +rest: Sa.Wds(), +x: Sx.Wasm.Value, +us1: Pc.Values(), f: Nt.Wd -> Nt.State -> Nt.Res, +k: Nat, +fx: Ex.Wasm.Fixed, +o: Ms.Out, +n: Nu.Nums, +z: Nat, +bs: En.Labels(), +callers: Do.Frames(), +cs: Do.Asks(), +base: Pc.Values(), +ls: Pc.Values(), +t: U32, +mem: Mm.Wasm.Bytes, +h: U32, +l: U32, +ws: Sa.Wds(), +m: Sa.Wds(), +pages: Nat, +max: Nat, +oks: List<&2, Bool>, +ys: Pc.Is(), +len: {List.length(&2, Nt.Exp, es) == Sa.Len(us) : Nat}, +lt: {Nat.is_lt(Sa.Len(ws), U32.to_nat(t)) == True{} : Bool}, +md: Nu.Made(n), +gy: La.Cell.labs(n, y), +g: Wl.Exps.labs(es, n), +v: {Nt.Exp.all_valid(es, Sa.Len(ws)) == True{} : Bool}, +eu: {Nt.Exp.runs(es, ws, m, Con{Nt.Wd.adr{b}, rest}, pages) == Some{us} : Maybe<&2, Sa.Wds()>}, +lv: Li.Live(fx, n, Em.Hp.local{j, k0}, ws, ls, t, Con{x, us1}, mem, m, Con{Nt.Wd.adr{b}, rest}, pages, max), ih: @+w: Nt.Wd -> @+m2: Sa.Wds() -> @+gs2: Sa.Wds() -> @+mem2: Mm.Wasm.Bytes -> @+ls2: Pc.Values() -> @+h2: U32 -> @+l2: U32 -> @+lv2: Li.Live(fx, n, Em.Hp.past(Em.Hp.local{j, k0}, List.length(&2, Nt.Exp, es)), Nt.Wds.snoc(ws, w), ls2, t, Con{x, us1}, mem2, m2, gs2, pages, max) -> En.Code(f(w, Nt.State{m2, gs2, pages, max, oks}), k, fx, o, n, z, bs, callers, cs, base, ls2, t, Con{x, us1}, mem2, h2, l2, pages, oks, ys), hd: Sa.Hold(Em.Hp.local{j, k0}, Nt.Wd.adr{b}, x, ls, n), +ec: {(Nat.is_lt(0n, b) && Nat.is_le(Nat.add(List.length(&2, Nt.Wd, us), b), Nat.mul(pages, Nt.Page.words())) && Nt.Cell.fits(y, List.length(&2, Nt.Wd, us), us)) == c : Bool}) -> Do.Does(Nt.Res.made(Nt.State.cell.if(c, y, us, b, m, rest, pages, max, oks), f), k, fx, Mo.Pos(S.Env{bs, 1n, callers, cs}, n, Em.Args.put(es, j, Em.At{t, Em.Hp.local{j, k0}}, Em.Stores.put(es, k0, Em.New.put(Em.Cell.seen(y, es), y, es, j, k0, Em.Put.set(U32.from_nat(Sa.Len(ws)), ys)))), Nil{}, base, ls, t, h, l, Ms.St(o, Con{x, us1}, pages, mem, oks)), Nat.add(En.Depth(bs), Mo.Cost(Em.Args.put(es, j, Em.At{t, Em.Hp.local{j, k0}}, Em.Stores.put(es, k0, Em.New.put(Em.Cell.seen(y, es), y, es, j, k0, Em.Put.set(U32.from_nat(Sa.Len(ws)), ys)))), n, z)), o, n, callers, cs):
+  match c:
+    case True{}:
+      +e1 = {K.and.l(Nat.is_lt(0n, b) && Nat.is_le(Nat.add(List.length(&2, Nt.Wd, us), b), Nat.mul(pages, Nt.Page.words())), Nt.Cell.fits(y, List.length(&2, Nt.Wd, us), us), ec) : {(Nat.is_lt(0n, b) && Nat.is_le(Nat.add(List.length(&2, Nt.Wd, us), b), Nat.mul(pages, Nt.Page.words()))) == True{} : Bool}}
+      viewed(y, es, us, j, k0, b, rest, x, us1, f, k, fx, o, n, z, bs, callers, cs, base, ls, t, mem, h, l, ws, m, pages, max, oks, ys, len, lt, md, gy, g, v, K.and.r(Nat.is_lt(0n, b) && Nat.is_le(Nat.add(List.length(&2, Nt.Wd, us), b), Nat.mul(pages, Nt.Page.words())), Nt.Cell.fits(y, List.length(&2, Nt.Wd, us), us), ec), (%Ir.words.same(pages) : {Nat.is_le(Nat.add(Sa.Len(us), b), _) == True{} : Bool}; K.and.r(Nat.is_lt(0n, b), Nat.is_le(Nat.add(List.length(&2, Nt.Wd, us), b), Nat.mul(pages, Nt.Page.words())), e1) : {Nat.is_le(Nat.add(Sa.Len(us), b), A.Pages.words(pages)) == True{} : Bool}), eu, lv, ih, view.of(j, k0, b, x, ls, n, K.and.l(Nat.is_lt(0n, b), Nat.is_le(Nat.add(List.length(&2, Nt.Wd, us), b), Nat.mul(pages, Nt.Page.words())), e1), hd))
+    case False{}:
+      Unit{}
+
+# g0: the register hp
+def adr(g0: Nt.Wd, +y: Nt.Cell, +es: List<&2, Nt.Exp>, +us: Sa.Wds(), +j: U32, +k0: U32, +rest: Sa.Wds(), +x: Sx.Wasm.Value, +us1: Pc.Values(), f: Nt.Wd -> Nt.State -> Nt.Res, +k: Nat, +fx: Ex.Wasm.Fixed, +o: Ms.Out, +n: Nu.Nums, +z: Nat, +bs: En.Labels(), +callers: Do.Frames(), +cs: Do.Asks(), +base: Pc.Values(), +ls: Pc.Values(), +t: U32, +mem: Mm.Wasm.Bytes, +h: U32, +l: U32, +ws: Sa.Wds(), +m: Sa.Wds(), +pages: Nat, +max: Nat, +oks: List<&2, Bool>, +ys: Pc.Is(), +len: {List.length(&2, Nt.Exp, es) == Sa.Len(us) : Nat}, +lt: {Nat.is_lt(Sa.Len(ws), U32.to_nat(t)) == True{} : Bool}, +md: Nu.Made(n), +gy: La.Cell.labs(n, y), +g: Wl.Exps.labs(es, n), +v: {Nt.Exp.all_valid(es, Sa.Len(ws)) == True{} : Bool}, +eu: {Nt.Exp.runs(es, ws, m, Con{g0, rest}, pages) == Some{us} : Maybe<&2, Sa.Wds()>}, +lv: Li.Live(fx, n, Em.Hp.local{j, k0}, ws, ls, t, Con{x, us1}, mem, m, Con{g0, rest}, pages, max), ih: @+w: Nt.Wd -> @+m2: Sa.Wds() -> @+gs2: Sa.Wds() -> @+mem2: Mm.Wasm.Bytes -> @+ls2: Pc.Values() -> @+h2: U32 -> @+l2: U32 -> @+lv2: Li.Live(fx, n, Em.Hp.past(Em.Hp.local{j, k0}, List.length(&2, Nt.Exp, es)), Nt.Wds.snoc(ws, w), ls2, t, Con{x, us1}, mem2, m2, gs2, pages, max) -> En.Code(f(w, Nt.State{m2, gs2, pages, max, oks}), k, fx, o, n, z, bs, callers, cs, base, ls2, t, Con{x, us1}, mem2, h2, l2, pages, oks, ys), hd: Sa.Hold(Em.Hp.local{j, k0}, g0, x, ls, n)) -> Do.Does(Nt.Res.made(Nt.State.cell(Nt.State{m, Con{g0, rest}, pages, max, oks}, y, us), f), k, fx, Mo.Pos(S.Env{bs, 1n, callers, cs}, n, Em.Args.put(es, j, Em.At{t, Em.Hp.local{j, k0}}, Em.Stores.put(es, k0, Em.New.put(Em.Cell.seen(y, es), y, es, j, k0, Em.Put.set(U32.from_nat(Sa.Len(ws)), ys)))), Nil{}, base, ls, t, h, l, Ms.St(o, Con{x, us1}, pages, mem, oks)), Nat.add(En.Depth(bs), Mo.Cost(Em.Args.put(es, j, Em.At{t, Em.Hp.local{j, k0}}, Em.Stores.put(es, k0, Em.New.put(Em.Cell.seen(y, es), y, es, j, k0, Em.Put.set(U32.from_nat(Sa.Len(ws)), ys)))), n, z)), o, n, callers, cs):
+  match g0:
+    case Nt.Wd.ptr{_, _, _}:
+      Unit{}
+    case Nt.Wd.ctor{_}:
+      Unit{}
+    case Nt.Wd.odd{_}:
+      Unit{}
+    case Nt.Wd.lab{_}:
+      Unit{}
+    case Nt.Wd.rfl{}:
+      Unit{}
+    case Nt.Wd.opq{}:
+      Unit{}
+    case Nt.Wd.nil{}:
+      Unit{}
+    case Nt.Wd.nat{_}:
+      Unit{}
+    case Nt.Wd.word{_, _}:
+      Unit{}
+    case Nt.Wd.u32{_}:
+      Unit{}
+    case Nt.Wd.fun{_}:
+      Unit{}
+    case Nt.Wd.exp{_}:
+      Unit{}
+    case Nt.Wd.none{}:
+      Unit{}
+    case Nt.Wd.hdr{_, _}:
+      Unit{}
+    case Nt.Wd.fwd{_}:
+      Unit{}
+    case Nt.Wd.adr{+b}:
+      checked((Nat.is_lt(0n, b) && Nat.is_le(Nat.add(List.length(&2, Nt.Wd, us), b), Nat.mul(pages, Nt.Page.words())) && Nt.Cell.fits(y, List.length(&2, Nt.Wd, us), us)), y, es, us, j, k0, b, rest, x, us1, f, k, fx, o, n, z, bs, callers, cs, base, ls, t, mem, h, l, ws, m, pages, max, oks, ys, len, lt, md, gy, g, v, eu, lv, ih, hd, {==})
+    case Nt.Wd.num{_}:
+      Unit{}
+    case Nt.Wd.slot{_, _}:
+      Unit{}
+    case Nt.Wd.raw{_}:
+      Unit{}
+
+def regs(gs: Sa.Wds(), gl: Pc.Values(), +y: Nt.Cell, +es: List<&2, Nt.Exp>, +us: Sa.Wds(), +j: U32, +k0: U32, f: Nt.Wd -> Nt.State -> Nt.Res, +k: Nat, +fx: Ex.Wasm.Fixed, +o: Ms.Out, +n: Nu.Nums, +z: Nat, +bs: En.Labels(), +callers: Do.Frames(), +cs: Do.Asks(), +base: Pc.Values(), +ls: Pc.Values(), +t: U32, +mem: Mm.Wasm.Bytes, +h: U32, +l: U32, +ws: Sa.Wds(), +m: Sa.Wds(), +pages: Nat, +max: Nat, +oks: List<&2, Bool>, +ys: Pc.Is(), +len: {List.length(&2, Nt.Exp, es) == Sa.Len(us) : Nat}, +lt: {Nat.is_lt(Sa.Len(ws), U32.to_nat(t)) == True{} : Bool}, +md: Nu.Made(n), +gy: La.Cell.labs(n, y), +g: Wl.Exps.labs(es, n), +v: {Nt.Exp.all_valid(es, Sa.Len(ws)) == True{} : Bool}, +eu: {Nt.Exp.runs(es, ws, m, gs, pages) == Some{us} : Maybe<&2, Sa.Wds()>}, +lv: Li.Live(fx, n, Em.Hp.local{j, k0}, ws, ls, t, gl, mem, m, gs, pages, max), ih: @+w: Nt.Wd -> @+m2: Sa.Wds() -> @+gs2: Sa.Wds() -> @+mem2: Mm.Wasm.Bytes -> @+ls2: Pc.Values() -> @+h2: U32 -> @+l2: U32 -> @+lv2: Li.Live(fx, n, Em.Hp.past(Em.Hp.local{j, k0}, List.length(&2, Nt.Exp, es)), Nt.Wds.snoc(ws, w), ls2, t, gl, mem2, m2, gs2, pages, max) -> En.Code(f(w, Nt.State{m2, gs2, pages, max, oks}), k, fx, o, n, z, bs, callers, cs, base, ls2, t, gl, mem2, h2, l2, pages, oks, ys)) -> En.Code(Nt.Res.made(Nt.State.cell(Nt.State{m, gs, pages, max, oks}, y, us), f), k, fx, o, n, z, bs, callers, cs, base, ls, t, gl, mem, h, l, pages, oks, Em.Args.put(es, j, Em.At{t, Em.Hp.local{j, k0}}, Em.Stores.put(es, k0, Em.New.put(Em.Cell.seen(y, es), y, es, j, k0, Em.Put.set(U32.from_nat(Sa.Len(ws)), ys))))):
+  match gs gl:
+    case Con{+g0, +rest} Con{+x, +us1}:
+      adr(g0, y, es, us, j, k0, rest, x, us1, f, k, fx, o, n, z, bs, callers, cs, base, ls, t, mem, h, l, ws, m, pages, max, oks, ys, len, lt, md, gy, g, v, eu, lv, ih, K.p2.fst(Sa.Hold(Em.Hp.local{j, k0}, g0, x, ls, n), Sa.Locs(rest, us1, n), Li.regs(fx, n, Em.Hp.local{j, k0}, ws, ls, t, Con{x, us1}, mem, m, Con{g0, rest}, pages, max, lv)))
+    case Nil{} +gl0:
+      Unit{}
+    case Con{+g0, +rest} Nil{}:
+      K.ff(En.Code(Nt.Res.made(Nt.State.cell(Nt.State{m, Con{g0, rest}, pages, max, oks}, y, us), f), k, fx, o, n, z, bs, callers, cs, base, ls, t, Nil{}, mem, h, l, pages, oks, Em.Args.put(es, j, Em.At{t, Em.Hp.local{j, k0}}, Em.Stores.put(es, k0, Em.New.put(Em.Cell.seen(y, es), y, es, j, k0, Em.Put.set(U32.from_nat(Sa.Len(ws)), ys))))), Li.regs(fx, n, Em.Hp.local{j, k0}, ws, ls, t, Nil{}, mem, m, Con{g0, rest}, pages, max, lv))
+
+def local(hp: Em.Hp, +y: Nt.Cell, +es: List<&2, Nt.Exp>, +us: Sa.Wds(), f: Nt.Wd -> Nt.State -> Nt.Res, +k: Nat, +fx: Ex.Wasm.Fixed, +o: Ms.Out, +n: Nu.Nums, +z: Nat, +bs: En.Labels(), +callers: Do.Frames(), +cs: Do.Asks(), +base: Pc.Values(), +ls: Pc.Values(), +t: U32, +gl: Pc.Values(), +mem: Mm.Wasm.Bytes, +h: U32, +l: U32, +ws: Sa.Wds(), +m: Sa.Wds(), +gs: Sa.Wds(), +pages: Nat, +max: Nat, +oks: List<&2, Bool>, +ys: Pc.Is(), +len: {List.length(&2, Nt.Exp, es) == Sa.Len(us) : Nat}, +lt: {Nat.is_lt(Sa.Len(ws), U32.to_nat(t)) == True{} : Bool}, +md: Nu.Made(n), +gy: La.Cell.labs(n, y), +g: Wl.Exps.labs(es, n), +v: {Nt.Exp.all_valid(es, Sa.Len(ws)) == True{} : Bool}, +eu: {Nt.Exp.runs(es, ws, m, gs, pages) == Some{us} : Maybe<&2, Sa.Wds()>}, +lv: Li.Live(fx, n, hp, ws, ls, t, gl, mem, m, gs, pages, max), +hl: {Ce.Hp.is_local(hp) == True{} : Bool}, ih: @+w: Nt.Wd -> @+m2: Sa.Wds() -> @+gs2: Sa.Wds() -> @+mem2: Mm.Wasm.Bytes -> @+ls2: Pc.Values() -> @+h2: U32 -> @+l2: U32 -> @+lv2: Li.Live(fx, n, Em.Hp.past(hp, List.length(&2, Nt.Exp, es)), Nt.Wds.snoc(ws, w), ls2, t, gl, mem2, m2, gs2, pages, max) -> En.Code(f(w, Nt.State{m2, gs2, pages, max, oks}), k, fx, o, n, z, bs, callers, cs, base, ls2, t, gl, mem2, h2, l2, pages, oks, ys)) -> En.Code(Nt.Res.made(Nt.State.cell(Nt.State{m, gs, pages, max, oks}, y, us), f), k, fx, o, n, z, bs, callers, cs, base, ls, t, gl, mem, h, l, pages, oks, Em.Cell.put(y, es, Em.At{t, hp}, Em.Put.set(U32.from_nat(Sa.Len(ws)), ys))):
+  match hp:
+    case Em.Hp.local{+j, +k0}:
+      regs(gs, gl, y, es, us, j, k0, f, k, fx, o, n, z, bs, callers, cs, base, ls, t, mem, h, l, ws, m, pages, max, oks, ys, len, lt, md, gy, g, v, eu, lv, ih)
+    case Em.Hp.global{}:
+      K.ff(En.Code(Nt.Res.made(Nt.State.cell(Nt.State{m, gs, pages, max, oks}, y, us), f), k, fx, o, n, z, bs, callers, cs, base, ls, t, gl, mem, h, l, pages, oks, Em.Cell.put(y, es, Em.At{t, Em.Hp.global{}}, Em.Put.set(U32.from_nat(Sa.Len(ws)), ys))), hl)
+
+# Ins.cell. a: the words of its expressions; f: what comes after it. It is in a function that
+# has the register hp in a local
+def cell(a: Maybe<&2, Sa.Wds()>, +y: Nt.Cell, +es: List<&2, Nt.Exp>, f: Nt.Wd -> Nt.State -> Nt.Res, +k: Nat, +fx: Ex.Wasm.Fixed, +o: Ms.Out, +n: Nu.Nums, +z: Nat, +bs: En.Labels(), +callers: Do.Frames(), +cs: Do.Asks(), +base: Pc.Values(), +ls: Pc.Values(), +t: U32, +gl: Pc.Values(), +mem: Mm.Wasm.Bytes, +h: U32, +l: U32, +ws: Sa.Wds(), +m: Sa.Wds(), +gs: Sa.Wds(), +pages: Nat, +max: Nat, +oks: List<&2, Bool>, +hp: Em.Hp, +ys: Pc.Is(), +lt: {Nat.is_lt(Sa.Len(ws), U32.to_nat(t)) == True{} : Bool}, +md: Nu.Made(n), +gy: La.Cell.labs(n, y), +g: Wl.Exps.labs(es, n), +v: {Nt.Exp.all_valid(es, Sa.Len(ws)) == True{} : Bool}, +ea: {Nt.Exp.runs(es, ws, m, gs, pages) == a : Maybe<&2, Sa.Wds()>}, +lv: Li.Live(fx, n, hp, ws, ls, t, gl, mem, m, gs, pages, max), +hl: {Ce.Hp.is_local(hp) == True{} : Bool}, ih: @+w: Nt.Wd -> @+m2: Sa.Wds() -> @+gs2: Sa.Wds() -> @+mem2: Mm.Wasm.Bytes -> @+ls2: Pc.Values() -> @+h2: U32 -> @+l2: U32 -> @+lv2: Li.Live(fx, n, Em.Hp.past(hp, List.length(&2, Nt.Exp, es)), Nt.Wds.snoc(ws, w), ls2, t, gl, mem2, m2, gs2, pages, max) -> En.Code(f(w, Nt.State{m2, gs2, pages, max, oks}), k, fx, o, n, z, bs, callers, cs, base, ls2, t, gl, mem2, h2, l2, pages, oks, ys)) -> En.Code(Nt.Res.words(a, us => Nt.Res.made(Nt.State.cell(Nt.State{m, gs, pages, max, oks}, y, us), f)), k, fx, o, n, z, bs, callers, cs, base, ls, t, gl, mem, h, l, pages, oks, Em.Cell.put(y, es, Em.At{t, hp}, Em.Put.set(U32.from_nat(Sa.Len(ws)), ys))):
+  match a:
+    case Some{+us}:
+      local(hp, y, es, us, f, k, fx, o, n, z, bs, callers, cs, base, ls, t, gl, mem, h, l, ws, m, gs, pages, max, oks, ys, Ie.runs.len(es, ws, m, gs, pages, us, ea), lt, md, gy, g, v, ea, lv, hl, ih)
+    case None{}:
+      Unit{}

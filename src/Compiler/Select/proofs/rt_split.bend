@@ -800,7 +800,7 @@ def two.view(v: Fl.Val, other: {Ss.Is.pair(v) == False{} : Bool}) -> {Fl.Val.two
 
 def linked.parts(h: Ss.Here, c: Ss.Here, -x: Ss.Fix, -need: Nat, +v: Fl.Val, +t: Nt.Wd, -r: Nt.Res, e: {r == Nt.Res.ret{t, Ss.Here.state(c)} : Nt.Res}, ln: Rl.Linked(x, need, h, c, v, t)) -> Ss.Gives(x, Fl.Split.room(), h, Re.Tree.of(v), r):
   match h c ln:
-    case Ss.Here{_, _, _, _, _} Ss.Here{+mc, +rc, +gc, +nc, +oc} Tuple{live, Tuple{after, Tuple{_, Tuple{ht, _}}}}:
+    case Ss.Here{_, _, _, _, _} Ss.Here{+mc, +rc, +gc, +nc, +oc} Tuple{live, Tuple{after, Tuple{_, Tuple{Tuple{_, ht}, _}}}}:
       (t, (Ss.Here{mc, rc, gc, nc, oc}, (e, (live, (after, ht)))))
 
 def linked.gives(-x: Ss.Fix, -need: Nat, +h: Ss.Here, +c: Ss.Here, +v: Fl.Val, +t: Nt.Wd, -r: Nt.Res, e: {r == Nt.Res.ret{t, Ss.Here.state(c)} : Nt.Res}, ln: Rl.Linked(x, need, h, c, v, t)) -> Ss.Gives(x, Fl.Split.room(), h, Re.Tree.of(v), r):

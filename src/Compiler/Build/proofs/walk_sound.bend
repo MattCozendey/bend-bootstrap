@@ -2,8 +2,8 @@
 # ===========================================================
 #
 # The bodies of an object that Object made say how many bytes their parts have (Link/proofs:
-# object.bend). Each function of a program is in the object of one of its homes, or it is
-# the function for a free number.
+# object.bend). Each function of a program is in the object of its home (num_known.bend), or it
+# is the function for a free number.
 
 import Base
 import ../../../Book/impl.bend as Bk
@@ -20,6 +20,7 @@ import ../../Link/proofs/low.bend as Lo
 import ../../Link/proofs/nums.bend as Ns
 import ../../Link/proofs/named.bend as Nd
 import ../../Link/proofs/object.bend as Oj
+import ../../Link/proofs/num_known.bend as Nk
 import ./kit.bend as K
 import ./walk_codes.bend as Cd
 
@@ -149,16 +150,6 @@ def Parts.sized(ps: List<&2, Nu.Part>) -> Data:
     case Con{Nu.Part{_, o}, rest}:
       K.P2(Bodies.sized(Lk.Obj.bodies(o)), Parts.sized(rest))
 
-# each function of ss is one of the parts ps, or there is none
-def Slots.known(ss: List<&2, Nu.Slot>, -ps: List<&2, Nu.Part>) -> Data:
-  match ss:
-    case Nil{}:
-      Unit
-    case Con{Nu.Slot.empty{}, rest}:
-      Slots.known(rest, ps)
-    case Con{Nu.Slot.fn{h, u, b}, rest}:
-      K.P2(Sigma<&2, &2, Ob.Obj, o => K.P2({Nu.Parts.find(ps, h) == Some{o} : Maybe<&2, Ob.Obj>}, {List.get(&2, Ob.Body, Lk.Obj.bodies(o), u) == Some{b} : Maybe<&2, Ob.Body>})>, Slots.known(rest, ps))
-
 def obj.or(m: Maybe<&2, Ob.Obj>, d: Ob.Obj) -> Ob.Obj:
   match m:
     case Some{o}:
@@ -183,7 +174,7 @@ def find.sized(ps: List<&2, Nu.Part>, +h: Nt.Home, +o: Ob.Obj, s: Parts.sized(ps
       find.if(Nu.Home.is_eq(h, i), x, Nu.Parts.find(rest, h), o, a, e, q => find.sized(rest, h, o, b, q))
 
 # FACT: each function of a program with such parts has the size of its bytes
-def slots.sized(ss: List<&2, Nu.Slot>, +ps: List<&2, Nu.Part>, k: Slots.known(ss, ps), +s: Parts.sized(ps)) -> Cd.All.sized(ss):
+def slots.sized(ss: List<&2, Nu.Slot>, +ps: List<&2, Nu.Part>, k: Nk.Slots.known(ss, ps), +s: Parts.sized(ps)) -> Cd.All.sized(ss):
   match ss:
     case Nil{}:
       Unit{}

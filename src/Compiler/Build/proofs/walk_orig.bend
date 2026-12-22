@@ -20,6 +20,7 @@ import ../../Link/impl.bend as Lk
 import ../../Link/numbers.bend as Nu
 import ../../Link/spec.bend as Ls
 import ../../Link/proofs/object.bend as Oj
+import ../../Link/proofs/num_known.bend as Nk
 import ../impl.bend as Bd
 import ../spec.bend as Sp
 import ../program.bend as Bp
@@ -47,7 +48,7 @@ def functions.of(+l: Lk.Linked, +rt: Ob.Obj, +ps: List<&2, Nu.Part>) -> {Sp.Slot
   {==}
 
 def linked.read(+rt: Ob.Obj, +ps: List<&2, Nu.Part>, +new: {Nu.Parts.are_new(ps, [Nu.Part{Nt.Home.rt{}, rt}]) == True{} : Bool}, +fits: {Lk.Linked.fits(Nu.Parts.linked(rt, ps)) == True{} : Bool},
-  known: So.Slots.known(Nu.Linked.slots(Nu.Parts.linked(rt, ps)), Con{Nu.Part{Nt.Home.rt{}, rt}, ps}), sized: So.Parts.sized(Con{Nu.Part{Nt.Home.rt{}, rt}, ps})) ->
+  known: Nk.Slots.known(Nu.Linked.slots(Nu.Parts.linked(rt, ps)), Con{Nu.Part{Nt.Home.rt{}, rt}, ps}), sized: So.Parts.sized(Con{Nu.Part{Nt.Home.rt{}, rt}, ps})) ->
   {Sp.Module.functions(Lk.Linked.bytes(Nu.Parts.linked(rt, ps))) == Some{Sp.Linked.functions(Nu.Parts.linked(rt, ps), rt, ps)} : Maybe<&2, List<&2, Sp.Function>>}:
   %functions.of(Nu.Parts.linked(rt, ps), rt, ps) : {Sp.Module.functions(Lk.Linked.bytes(Nu.Parts.linked(rt, ps))) == Some{_} : Maybe<&2, List<&2, Sp.Function>>}
   %Equal.sym(List<&2, Word(8n)>, Lk.Linked.bytes(Nu.Parts.linked(rt, ps)), Nu.Slots.module(Nu.Linked.slots(Nu.Parts.linked(rt, ps)), rt, ps, Nu.Parts.linked(rt, ps)), Nu.the_module_is_its_functions(rt, ps, new, fits)) :
@@ -68,9 +69,9 @@ def Read(-m: Sp.Made, -t: Nm.Trie<Bk.Def>, -own: Ob.Obj, -w: List<&2, Word(8n)>)
 # each function that the linker puts at a number is one of the program: a fact on the numbers
 def Numbers() -> Type:
   @+rt: Ob.Obj -> @+ps: List<&2, Nu.Part> -> @new: {Nu.Parts.are_new(ps, [Nu.Part{Nt.Home.rt{}, rt}]) == True{} : Bool} -> @fits: {Lk.Linked.fits(Nu.Parts.linked(rt, ps)) == True{} : Bool} ->
-    So.Slots.known(Nu.Linked.slots(Nu.Parts.linked(rt, ps)), Con{Nu.Part{Nt.Home.rt{}, rt}, ps})
+    Nk.Slots.known(Nu.Linked.slots(Nu.Parts.linked(rt, ps)), Con{Nu.Part{Nt.Home.rt{}, rt}, ps})
 
-def known.of(ss: List<&2, Nu.Slot>, -ps: List<&2, Nu.Part>, h: So.Slots.known(ss, ps)) -> Sp.Slots.are_of(ss, ps):
+def known.of(ss: List<&2, Nu.Slot>, -ps: List<&2, Nu.Part>, h: Nk.Slots.known(ss, ps)) -> Sp.Slots.are_of(ss, ps):
   match ss:
     case Nil{}:
       Unit{}
@@ -105,7 +106,7 @@ def module.fits(+l: Lk.Linked, +w: List<&2, Word(8n)>, e: {Lk.Linked.module(l) =
   module.if(Lk.Linked.fits(l), l, w, (%module.of(l) : {_ == Some{w} : Maybe<&2, List<&2, Word(8n)>>}; e))
 
 def parts.fit(-m: Sp.Made, -t: Nm.Trie<Bk.Def>, +own: Ob.Obj, +ps: List<&2, Nu.Part>, +w: List<&2, Word(8n)>, made: Sp.Parts.are_made(ps, m, t), +new: {Nu.Parts.are_new(ps, [Nu.Part{Nt.Home.rt{}, own}]) == True{} : Bool},
-  sized: So.Parts.sized(Con{Nu.Part{Nt.Home.rt{}, own}, ps}), +known: So.Slots.known(Nu.Linked.slots(Nu.Parts.linked(own, ps)), Con{Nu.Part{Nt.Home.rt{}, own}, ps}),
+  sized: So.Parts.sized(Con{Nu.Part{Nt.Home.rt{}, own}, ps}), +known: Nk.Slots.known(Nu.Linked.slots(Nu.Parts.linked(own, ps)), Con{Nu.Part{Nt.Home.rt{}, own}, ps}),
   +fits: {Lk.Linked.fits(Nu.Parts.linked(own, ps)) == True{} : Bool}, q: {Lk.Linked.bytes(Nu.Parts.linked(own, ps)) == w : List<&2, Word(8n)>}) -> Read(m, t, own, w):
   (ps, (made, (new, (known.of(Nu.Linked.slots(Nu.Parts.linked(own, ps)), Con{Nu.Part{Nt.Home.rt{}, own}, ps}, known),
     (%q : {Sp.Module.functions(_) == Some{Sp.Linked.functions(Nu.Parts.linked(own, ps), own, ps)} : Maybe<&2, List<&2, Sp.Function>>}; linked.read(own, ps, new, fits, known, sized))))))
@@ -278,3 +279,7 @@ def status.fits() -> {Lk.Linked.module(Nu.Parts.linked(Bd.Status.runtime(Ob.Obj.
   %status.source() : {Ls.Source.module(_) == Some{Bd.Status.module(Ob.Obj.of(Rt.Runtime.funs()), Nt.Status.memory())} : Maybe<&2, List<&2, Word(8n)>>}
   %status.word() : {Ls.Source.module(Ss.Status.source(False{})) == Some{Bd.Status.module(Ob.Obj.of(Rt.Runtime.funs()), _)} : Maybe<&2, List<&2, Word(8n)>>}
   Bp.module.status(False{})
+
+# LAW
+def Sp.every_function_has_the_right_origin(n, ds):
+  right.law(Rt.Runtime.funs(), n, ds, right(Rt.Runtime.funs(), n, ds, rt => ps => new => fits => Nk.slots.known(rt, ps, new, fits), status.fits()))

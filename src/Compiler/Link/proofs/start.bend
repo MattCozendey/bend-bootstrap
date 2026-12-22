@@ -196,16 +196,16 @@ def regs.of(+start: U32, +nursery: U32, +spare: U32, +slack: U32, +pages: U32, +
   +fo9 = {N.fits.more(21n, 8n, old, fo) : {N.fits(29n, old) == True{} : Bool}}
   +eo = {sum.is(x0, x1, start, nursery, V.back(start), V.back(nursery)) : Is(old, U32.add(start, nursery))}
   +ee = {(%V.back(pages) : {U.U(end) == U32.mul(_, U.U(Nt.Page.words())) : U32}; Equal.sym(U32, U32.mul(U.U(x4), U.U(Nt.Page.words())), U.U(end), mul(x4, Nt.Page.words(), A.fits.u32(pages))) : Is(end, U32.mul(pages, U.U(Nt.Page.words())))) : Is(end, U32.mul(pages, U.U(Nt.Page.words())))}
-  +r.first = {reg(n, x0, start, V.back(start), N.fits.more(20n, 9n, x0, few(start, a1))) : Sa.Val(n, Nt.Wd.adr{x0}, S.V(H.W64(0, U32.shln(start, 3n))))}
-  +r.lim = {reg(n, Nat.sub(old, x2), U32.sub(U32.add(start, nursery), spare), sub.is(old, x2, U32.add(start, nursery), spare, eo, V.back(spare), ls), N.fits.le(29n, Nat.sub(old, x2), old, Tu.sub.le(old, x2, ls), fo9)) :
+  +vfirst = {reg(n, x0, start, V.back(start), N.fits.more(20n, 9n, x0, few(start, a1))) : Sa.Val(n, Nt.Wd.adr{x0}, S.V(H.W64(0, U32.shln(start, 3n))))}
+  +vlim = {reg(n, Nat.sub(old, x2), U32.sub(U32.add(start, nursery), spare), sub.is(old, x2, U32.add(start, nursery), spare, eo, V.back(spare), ls), N.fits.le(29n, Nat.sub(old, x2), old, Tu.sub.le(old, x2, ls), fo9)) :
     Sa.Val(n, Nt.Wd.adr{Nat.sub(old, x2)}, S.V(H.W64(0, U32.shln(U32.sub(U32.add(start, nursery), spare), 3n))))}
-  +r.zero = {reg(n, 0n, 0, {==}, {==}) : Sa.Val(n, Nt.Wd.adr{0n}, S.V(H.W64(0, U32.shln(0, 3n))))}
-  +r.old = {reg(n, old, U32.add(start, nursery), eo, fo9) : Sa.Val(n, Nt.Wd.adr{old}, S.V(H.W64(0, U32.shln(U32.add(start, nursery), 3n))))}
-  +r.full = {reg(n, full, U32.add(slack, U32.add(start, nursery)), sum.is(x3, old, slack, U32.add(start, nursery), V.back(slack), eo), N.fits.more(22n, 7n, full, U.fits.sum(x3, old, 21n, N.fits.more(20n, 1n, x3, few(slack, a3)), fo))) :
+  +vzero = {reg(n, 0n, 0, {==}, {==}) : Sa.Val(n, Nt.Wd.adr{0n}, S.V(H.W64(0, U32.shln(0, 3n))))}
+  +vold = {reg(n, old, U32.add(start, nursery), eo, fo9) : Sa.Val(n, Nt.Wd.adr{old}, S.V(H.W64(0, U32.shln(U32.add(start, nursery), 3n))))}
+  +vfull = {reg(n, full, U32.add(slack, U32.add(start, nursery)), sum.is(x3, old, slack, U32.add(start, nursery), V.back(slack), eo), N.fits.more(22n, 7n, full, U.fits.sum(x3, old, 21n, N.fits.more(20n, 1n, x3, few(slack, a3)), fo))) :
     Sa.Val(n, Nt.Wd.adr{full}, S.V(H.W64(0, U32.shln(U32.add(slack, U32.add(start, nursery)), 3n))))}
-  +r.end = {reg(n, end, U32.mul(pages, U.U(Nt.Page.words())), ee, (%Equal.sym(Nat, end, Q.times2(13n, x4), A.pages.words(x4)) : {N.fits(29n, _) == True{} : Bool}; A.fits.times2(13n, 16n, x4, a5) : {N.fits(29n, end) == True{} : Bool})) :
+  +vend = {reg(n, end, U32.mul(pages, U.U(Nt.Page.words())), ee, (%Equal.sym(Nat, end, Q.times2(13n, x4), A.pages.words(x4)) : {N.fits(29n, _) == True{} : Bool}; A.fits.times2(13n, 16n, x4, a5) : {N.fits(29n, end) == True{} : Bool})) :
     Sa.Val(n, Nt.Wd.adr{end}, S.V(H.W64(0, U32.shln(U32.mul(pages, U.U(Nt.Page.words())), 3n))))}
-  (r.first, (r.lim, (r.zero, (r.zero, (r.old, (r.full, (r.end, (nil.is(n), Unit{}))))))))
+  (vfirst, (vlim, (vzero, (vzero, (vold, (vfull, (vend, (nil.is(n), Unit{}))))))))
 
 def regs(y: Rt.Layout, +n: Nu.Nums, h: Fits(y)) -> Sa.Regs(Em.Hp.global{}, Gc.Regs.words(Gc.Start.regs(y)), In.Gls.values(Mp.Regs(Md.Regs.start(y))), Nil{}, n):
   match y:
@@ -215,3 +215,18 @@ def regs(y: Rt.Layout, +n: Nu.Nums, h: Fits(y)) -> Sa.Regs(Em.Hp.global{}, Gc.Re
       (a3, h3) = h2
       (a4, a5) = h3
       regs.of(start, nursery, spare, slack, pages, gr, inp, n, a1, a2, a3, a4, a5)
+
+def regs.main(+n: Nu.Nums) -> Sa.Regs(Em.Hp.global{}, Ls.Start.regs(), In.Gls.values(Mp.Regs(Md.Regs.start(Rt.Layout.main()))), Nil{}, n):
+  %Equal.sym(List<&2, Nt.Wd>, Ls.Start.regs(), Gc.Regs.words(Gc.Start.regs(Rt.Layout.main())), Ss.regs.main()) : Sa.Regs(Em.Hp.global{}, _, In.Gls.values(Mp.Regs(Md.Regs.start(Rt.Layout.main()))), Nil{}, n)
+  regs(Rt.Layout.main(), n, (({==}, {==}), ({==}, ({==}, {==}))))
+
+# The start
+# ---------
+
+# the state of the program before the first turn
+def State(max: Nat, oks: List<&2, Bool>) -> Nt.State:
+  Nt.State{Nil{}, Ls.Start.regs(), Rt.Start.pages(), max, oks}
+
+def glob(+w: Nat, +gs: List<&2, F.Fn>, +a: Nat, +r: Nat, +ns: List<&2, Word(8n)>, -lim: Word(64n), -bits: List<&2, Bool>, +n: Nu.Nums, +max: Nat, -oks: List<&2, Bool>, em: {max == Gw.Limit(lim) : Nat}, l: {Nat.is_le(Rt.Start.pages(), max) == True{} : Bool}) ->
+  Do.Glob(In.Fx(Mp.Mod(w, gs, a, r, ns), lim, bits), n, In.Gls.values(In.Mod.gs(Mp.Mod(w, gs, a, r, ns))), Mm.Wasm.Bytes.zero{}, State(max, oks)):
+  (regs.main(n), (Unit{}, (K.le.of_zero(A.Pages.words(Rt.Start.pages())), (l, (em, {==})))))
