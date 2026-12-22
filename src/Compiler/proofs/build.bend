@@ -78,15 +78,29 @@ def book.all(+ds: List<&2, Bk.Def>, -P: Mo.Bytes() -> Type, +n: Nat, -q: Mo.Byte
 def form.build(+n: Nat, +p: Mo.Bytes()) -> {Bd.Bytes.build.of(Bd.Own{}, Bd.Bytes.are_few(p, 0), n, Bk.Book.read(p)) == Bd.Bytes.build(n, p) : List<&2, Word(8n)>}:
   {==}
 
+# Two names are exchanged first, each alone: the kernel in Lean compares two modules as they
+# are written, or goes through the linker
+def form.rt(+o: Bd.Own) -> {Bd.Own.runtime(o) == Ob.Obj.of(Bd.Own.funs(o)) : Ob.Obj}:
+  {==}
+
+def form.plain(+n: Nat, +ds: List<&2, Bk.Def>) -> {Bd.Known.plain(Bd.Known.of(n, ds)) == Bd.Known.of(0n, ds) : Bd.Known}:
+  {==}
+
 def form.big(+o: Bd.Own, +n: Nat, -r: Maybe<List<&2, Bk.Def>>) -> {Bd.Status.module(Ob.Obj.of(Bd.Own.funs(o)), Nt.Status.memory()) == Bd.Bytes.build.of(o, False{}, n, r) : List<&2, Word(8n)>}:
+  %form.rt(o) : {Bd.Status.module(_, Nt.Status.memory()) == Bd.Bytes.build.of(o, False{}, n, r) : List<&2, Word(8n)>}
   {==}
 
 def form.none(+o: Bd.Own, +n: Nat) -> {Bd.Status.module(Ob.Obj.of(Bd.Own.funs(o)), Nt.Status.none()) == Bd.Bytes.build.of(o, True{}, n, None{}) : List<&2, Word(8n)>}:
+  %form.rt(o) : {Bd.Status.module(_, Nt.Status.none()) == Bd.Bytes.build.of(o, True{}, n, None{}) : List<&2, Word(8n)>}
   {==}
 
 def form.book(+o: Bd.Own, +n: Nat, +ds: List<&2, Bk.Def>) ->
   {Bd.Module.first(Bd.Book.module(Ob.Obj.of(Bd.Own.funs(o)), Bd.Defs.of(ds), Bd.Known.of(n, ds)), u => Bd.Module.first(Bd.Book.module(Ob.Obj.of(Bd.Own.funs(o)), Bd.Defs.of(ds), Bd.Known.of(0n, ds)), v => Bd.Status.module(Ob.Obj.of(Bd.Own.funs(o)), Nt.Status.memory()))) ==
     Bd.Bytes.build.of(o, True{}, n, Some{ds}) : List<&2, Word(8n)>}:
+  %form.rt(o) :
+    {Bd.Module.first(Bd.Book.module(_, Bd.Defs.of(ds), Bd.Known.of(n, ds)), u => Bd.Module.first(Bd.Book.module(_, Bd.Defs.of(ds), Bd.Known.of(0n, ds)), v => Bd.Status.module(_, Nt.Status.memory()))) == Bd.Bytes.build.of(o, True{}, n, Some{ds}) : List<&2, Word(8n)>}
+  %form.plain(n, ds) :
+    {Bd.Module.first(Bd.Book.module(Bd.Own.runtime(o), Bd.Defs.of(ds), Bd.Known.of(n, ds)), u => Bd.Module.first(Bd.Book.module(Bd.Own.runtime(o), Bd.Defs.of(ds), _), v => Bd.Status.module(Bd.Own.runtime(o), Nt.Status.memory()))) == Bd.Bytes.build.of(o, True{}, n, Some{ds}) : List<&2, Word(8n)>}
   {==}
 
 # The runtime
@@ -132,4 +146,4 @@ def case.book(-P: Mo.Bytes() -> Type, +n: Nat, +ds: List<&2, Bk.Def>, progs: Pro
   %form.book(Bd.Own{}, n, ds) : P(_)
   %own.is() : P(Bd.Module.first(Bd.Book.module(Ob.Obj.of(_), Bd.Defs.of(ds), Bd.Known.of(n, ds)), u => Bd.Module.first(Bd.Book.module(Ob.Obj.of(_), Bd.Defs.of(ds), Bd.Known.of(0n, ds)), v => Bd.Status.module(Ob.Obj.of(_), Nt.Status.memory()))))
   %status.big() : P(Bd.Module.first(Bd.Book.module(Ob.Obj.of(Rt.Runtime.funs()), Bd.Defs.of(ds), Bd.Known.of(n, ds)), u => Bd.Module.first(Bd.Book.module(Ob.Obj.of(Rt.Runtime.funs()), Bd.Defs.of(ds), Bd.Known.of(0n, ds)), v => Bd.Status.module(Ob.Obj.of(Rt.Runtime.funs()), _))))
-  book.all(ds, P, n, Bd.Status.module(Ob.Obj.of(Rt.Runtime.funs()), Ss.Status.word(False{})), progs, quick)
+  book.all(ds, P, n, Bd.Status.module(Ob.Obj.of(Rt.Runtime.funs()), Ss.Status.word(False{})), progs, no => quick(no))
