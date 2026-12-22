@@ -153,4 +153,4 @@ def A.ret.ok(x, u, fs, t, o, y, env, r, n, h):
     case Nil{}:
       tail.ret(y, Nil{}, t, o, x, env, r, n, h)
     case Con{Dr.Fr{+f, +vs, +mk}, +rest}:
-      give.if(Bool.or(Bool.not(Bool.and(Dr.Mark.is_two(mk), Dr.Mode.goes(o))), Dr.Fr.copies(Dr.Tab.look(t, y), f, vs)), y, f, vs, mk, rest, t, o, x, env, r, n, h)
+      give.if(Dr.Bool.any(Bool.not(Bool.and(Dr.Mark.is_two(mk), Dr.Mode.goes(o))), u => Dr.Fr.copies(Dr.Tab.look(t, y), f, vs)), y, f, vs, mk, rest, t, o, x, env, r, n, h)

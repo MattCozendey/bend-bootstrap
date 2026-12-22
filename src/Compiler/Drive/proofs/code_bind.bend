@@ -138,4 +138,4 @@ def lit.if(small: Bool, v: Cd.Val, +x: R.Cx, +e: List<&2, Dr.Sym>, +fs: List<&2,
 def code.lit(+x: R.Cx, +cx: Dr.Ctx, +v: Cd.Val, +e: List<&2, Dr.Sym>, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +env: Fl.Val, +r: D.Rho(), +n: Nat,
   +h: R.StOk(Sp.at(Cd.Code.lit{v}, e, fs, t, o), x, env, r, n), +hn: A.Sane(x, n)) -> A.Code.right(Cd.Code.lit{v}, e, fs, t, o, cx, x, env):
   Sp.step.use(Cd.Code.lit{v}, e, fs, t, o, x, env, r, n, A.Code.right(Cd.Code.lit{v}, e, fs, t, o, cx, x, env), h,
-    xs => gs => p => b => k0 => k => lit.if(Nat.is_lt(0n, Dr.Lit.left(v, 64n)), v, x, e, fs, t, o, env, r, n, h, Sp.takes.at(x, n, Cd.State{Cd.Code.lit{v}, xs, gs}, k0, hn), xs, gs, p, k0, k))
+    xs => gs => p => b => k0 => k => lit.if(Dr.Lit.is_small(v), v, x, e, fs, t, o, env, r, n, h, Sp.takes.at(x, n, Cd.State{Cd.Code.lit{v}, xs, gs}, k0, hn), xs, gs, p, k0, k))

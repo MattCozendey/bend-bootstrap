@@ -1760,6 +1760,25 @@ def Lit.left(v: Cd.Val, n: Nat) -> Nat:
     case _ 1n+p:
       p
 
+def Special.is_some(k: Nt.Special) -> Bool:
+  match k:
+    case Nt.Special.none{}:
+      False{}
+    case _:
+      True{}
+
+# whether the constant v has the label of a number
+def Lit.is_number(v: Cd.Val) -> Bool:
+  match v:
+    case Cd.Val.tup{_, Cd.Val.lab{k}, _}:
+      Special.is_some(Nt.Special.of(k))
+    case _:
+      False{}
+
+# whether the constant v is made in one step: a number is one symbol, whatever its size
+def Lit.is_small(+v: Cd.Val) -> Bool:
+  Bool.any(Lit.is_number(v), u => Nat.is_lt(0n, Lit.left(v, 64n)))
+
 # n less the size of c, a code with no case; 0 when it has one
 def Code.left(c: Cd.Code, n: Nat) -> Nat:
   match c n:
@@ -2133,7 +2152,7 @@ def Frs.count(fs: List<&2, Fr>, first: Bool, +room: Nat) -> Nat:
       0n
     case Con{Fr{f, +vs, _}, +rest}:
       +n = Nat.max(1n, Syms.weight(vs))
-      Frs.count.if(Bool.or(Bool.or(first, Nat.is_le(n, room)), List.waits(f, List.length(&2, Sym, vs))), u => Frs.count(rest, False{}, Nat.sub(room, n)))
+      Frs.count.if(Bool.any(Bool.any(first, u => Nat.is_le(n, room)), u => List.waits(f, List.length(&2, Sym, vs))), u => Frs.count(rest, False{}, Nat.sub(room, n)))
 
 def Frs.room() -> Nat:
   12n
@@ -2159,7 +2178,8 @@ def Frs.pushes(n: Nat, +t: Tab, +sl: Bool, fs: List<&2, Fr>) -> Pushes:
     case _ Nil{}:
       Pushes.ok{Nil{}}
     case 1n+p Con{+f, +rest}:
-      Made.push(Frs.tpl(t, Fl.Way.frame{}, Frs.top(Con{f, rest}), sl), u => Frs.pushes(p, t, sl, Frs.older(Con{f, rest})))
+      +k = Frs.count(Con{f, rest}, True{}, Frs.room())
+      Made.push(Frs.tpl(t, Fl.Way.frame{}, List.take(&2, Fr, Con{f, rest}, k), sl), u => Frs.pushes(p, t, sl, List.drop(&2, Fr, Con{f, rest}, k)))
     case 0n _:
       Pushes.no{}
 
@@ -2640,8 +2660,8 @@ def Look.is_plain(l: Look) -> Bool:
 
 # whether each path goes on with a copy of the frame f
 def Fr.copies(+l: Look, +f: Cd.Code, vs: List<&2, Sym>) -> Bool:
-  Bool.or(Look.is_list(l),
-    Bool.or(Code.is_small(f), Bool.and(Bool.not(Look.is_plain(l)), Hole.is_used(f, List.length(&2, Sym, vs)))))
+  Bool.any(Look.is_list(l),
+    u => Bool.any(Code.is_small(f), u => Bool.all(Bool.not(Look.is_plain(l)), u => Hole.is_used(f, List.length(&2, Sym, vs)))))
 
 def St.join.if(few: Bool, +s: St, x: Sym, h: Tpl, as: List<&2, Fl.Atom>) -> Act:
   match few:
@@ -2682,7 +2702,7 @@ def St.give(copy: Bool, +s: St, +x: Sym) -> Act:
 def St.ret(s: St, +x: Sym) -> Act:
   match s:
     case St{_, Con{Fr{+f, +vs, +mk}, +fs}, +t, +o}:
-      St.give(Bool.or(Bool.not(Bool.and(Mark.is_two(mk), Mode.goes(o))), Fr.copies(Tab.look(t, x), f, vs)), St{Run.val{x}, Con{Fr{f, vs, mk}, fs}, t, o}, x)
+      St.give(Bool.any(Bool.not(Bool.and(Mark.is_two(mk), Mode.goes(o))), u => Fr.copies(Tab.look(t, x), f, vs)), St{Run.val{x}, Con{Fr{f, vs, mk}, fs}, t, o}, x)
     case St{_, Nil{}, +t, +o}:
       St.tail(St{Run.val{x}, Nil{}, t, o}, Mode.goes(o), [x], Fin.ret{})
 
@@ -3951,7 +3971,7 @@ def St.code(c: Cd.Code, +cx: Ctx, +s: St, +e: List<&2, Sym>) -> Act:
     case Cd.Code.ret{a}:
       St.ret(St.moved(s), Atom.sym(e, a))
     case Cd.Code.lit{+v}:
-      Act.step{St.lit(Nat.is_lt(0n, Lit.left(v, 64n)), v, s)}
+      Act.step{St.lit(Lit.is_small(v), v, s)}
     case Cd.Code.eval{a}:
       St.eval(s, Atom.sym(e, a))
     case Cd.Code.app{+d, f, x}:
