@@ -9,7 +9,6 @@ import ../../../Wasm/shared/shared/memory.bend as Mm
 import ../../Native/impl.bend as Nt
 import ../../shared/wasm/kit.bend as K
 import ../../shared/wasm/half.bend as H
-import ../../shared/wasm/num.bend as N
 import ../../shared/wasm/numop.bend as Q
 import ../../shared/wasm/access.bend as A
 import ../../shared/wasm/memw.bend as Mw

@@ -15,9 +15,7 @@ import ../../Native/impl.bend as Nt
 import ../../Object/impl.bend as Ob
 import ../impl.bend as Lk
 import ../numbers.bend as Nb
-import ./num_nat.bend as T
 import ./num_tree.bend as R
-import ./num_func.bend as F
 import ./num_cells.bend as C
 import ./num_bytes.bend as B
 import ./num_slots.bend as L

@@ -15,8 +15,6 @@ import ../../shared/wasm/half.bend as H
 import ../../shared/wasm/num.bend as N
 import ../../shared/wasm/numop.bend as Q
 import ../../shared/wasm/sums.bend as U
-import ../../shared/wasm/access.bend as A
-import ../../shared/wasm/index.bend as I
 import ../../shared/wasm/eight.bend as Ei
 import ../../shared/wasm/code.bend as C
 import ../../shared/wasm/frag.bend as Fg

@@ -15,9 +15,6 @@ import ./num_tree.bend as R
 # Comparisons
 # -----------
 
-def le.lt(+a: U32, +b: U32, h: {U32.is_le(a, b) == True{} : Bool}, +c: U32, g: {U32.is_lt(c, a) == True{} : Bool}) -> {U32.is_lt(c, b) == True{} : Bool}:
-  Q.lt.le.trans(c, a, b, g, h)
-
 def cmp.not.lt(c: Cmp, h: {Cmp.is_lt(c) == False{} : Bool}) -> {Cmp.is_ge(c) == True{} : Bool}:
   match c:
     case LT{}:
@@ -41,19 +38,6 @@ def not.lt(+a: U32, +b: U32, h: {U32.is_lt(a, b) == False{} : Bool}) -> {U32.is_
   %Equal.sym(Cmp, U32.cmp(b, a), O.flip(U32.cmp(a, b)), O.u32.flip(a, b)) : {Cmp.is_le(_) == True{} : Bool}
   cmp.le.flip(U32.cmp(a, b), cmp.not.lt(U32.cmp(a, b), h))
 
-def cmp.not.le(c: Cmp, h: {Cmp.is_le(c) == False{} : Bool}) -> {Cmp.is_lt(O.flip(c)) == True{} : Bool}:
-  match c:
-    case LT{}:
-      K.ft({Cmp.is_lt(O.flip(LT{})) == True{} : Bool}, h)
-    case EQ{}:
-      K.ft({Cmp.is_lt(O.flip(EQ{})) == True{} : Bool}, h)
-    case GT{}:
-      {==}
-
-def not.le(+a: U32, +b: U32, h: {U32.is_le(a, b) == False{} : Bool}) -> {U32.is_lt(b, a) == True{} : Bool}:
-  %Equal.sym(Cmp, U32.cmp(b, a), O.flip(U32.cmp(a, b)), O.u32.flip(a, b)) : {Cmp.is_lt(_) == True{} : Bool}
-  cmp.not.le(U32.cmp(a, b), h)
-
 def cmp.lt.le(c: Cmp, h: {Cmp.is_lt(c) == True{} : Bool}) -> {Cmp.is_le(c) == True{} : Bool}:
   match c:
     case LT{}:
@@ -65,20 +49,6 @@ def cmp.lt.le(c: Cmp, h: {Cmp.is_lt(c) == True{} : Bool}) -> {Cmp.is_le(c) == Tr
 
 def lt.le(+a: U32, +b: U32, h: {U32.is_lt(a, b) == True{} : Bool}) -> {U32.is_le(a, b) == True{} : Bool}:
   cmp.lt.le(U32.cmp(a, b), h)
-
-def refl.le(+a: U32) -> {U32.is_le(a, a) == True{} : Bool}:
-  %Equal.sym(Cmp, U32.cmp(a, a), EQ{}, O.u32.refl(a)) : {Cmp.is_le(_) == True{} : Bool}
-  {==}
-
-# a <= b: a < b, or they are one
-def le.cases(c: Cmp, h: {Cmp.is_le(c) == True{} : Bool}) -> {Bool.or(Cmp.is_lt(c), Cmp.is_eq(c)) == True{} : Bool}:
-  match c:
-    case LT{}:
-      {==}
-    case EQ{}:
-      {==}
-    case GT{}:
-      h
 
 def le.trans.of(+a: U32, +b: U32, +c: U32, d: Cmp, e: {U32.cmp(a, b) == d : Cmp}, h: {Cmp.is_le(d) == True{} : Bool}, g: {U32.is_le(b, c) == True{} : Bool}) -> {U32.is_le(a, c) == True{} : Bool}:
   match d:
@@ -106,20 +76,6 @@ def cmp.lt.not(c: Cmp, h: {Cmp.is_le(c) == True{} : Bool}) -> {Cmp.is_lt(O.flip(
 def le.not(+a: U32, +b: U32, h: {U32.is_le(a, b) == True{} : Bool}) -> {U32.is_lt(b, a) == False{} : Bool}:
   %Equal.sym(Cmp, U32.cmp(b, a), O.flip(U32.cmp(a, b)), O.u32.flip(a, b)) : {Cmp.is_lt(_) == False{} : Bool}
   cmp.lt.not(U32.cmp(a, b), h)
-
-def cmp.gt.not(c: Cmp, h: {Cmp.is_lt(c) == True{} : Bool}) -> {Cmp.is_le(O.flip(c)) == False{} : Bool}:
-  match c:
-    case LT{}:
-      {==}
-    case EQ{}:
-      K.ff({Cmp.is_le(O.flip(EQ{})) == False{} : Bool}, h)
-    case GT{}:
-      K.ff({Cmp.is_le(O.flip(GT{})) == False{} : Bool}, h)
-
-# a < b: not b <= a
-def lt.not(+a: U32, +b: U32, h: {U32.is_lt(a, b) == True{} : Bool}) -> {U32.is_le(b, a) == False{} : Bool}:
-  %Equal.sym(Cmp, U32.cmp(b, a), O.flip(U32.cmp(a, b)), O.u32.flip(a, b)) : {Cmp.is_le(_) == False{} : Bool}
-  cmp.gt.not(U32.cmp(a, b), h)
 
 # Bits
 # ----

@@ -7,7 +7,6 @@ import Base
 import ../../../Book/impl.bend as Bk
 import ../../Native/impl.bend as Nt
 import ../../shared/wasm/kit.bend as K
-import ./sim_op.bend as Op
 
 def is_ptr(y: Nt.Wd) -> Bool:
   match y:

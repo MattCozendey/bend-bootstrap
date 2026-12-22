@@ -12,7 +12,6 @@ import ../../shared/wasm/num.bend as N
 import ../../shared/wasm/numop.bend as Q
 import ../impl.bend as Lk
 import ../numbers.bend as Nb
-import ./num_order.bend as O
 import ./num_func.bend as F
 import ./num_reg.bend as G
 import ./num_edit.bend as E
@@ -31,7 +30,6 @@ import ./num_pages.bend as Pa
 import ./num_state.bend as St
 import ./num_made.bend as Mk
 import ./num_step.bend as Sp
-import ./num_sorted.bend as S
 import ./num_first.bend as Fi
 import ./num_new.bend as Ne
 

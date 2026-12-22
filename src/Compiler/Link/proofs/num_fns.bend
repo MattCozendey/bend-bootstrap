@@ -8,12 +8,9 @@ import Base
 import ../../Names/impl.bend as Nm
 import ../../Object/impl.bend as Ob
 import ../../shared/wasm/kit.bend as K
-import ../../shared/wasm/word.bend as W
 import ../../shared/wasm/num.bend as N
 import ../../shared/wasm/numop.bend as Q
 import ../impl.bend as Lk
-import ./num_order.bend as O
-import ./num_nat.bend as T
 import ./num_edit.bend as E
 
 # Bits

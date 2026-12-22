@@ -13,7 +13,6 @@ import ../../shared/wasm/kit.bend as K
 import ../impl.bend as Lk
 import ../numbers.bend as Nb
 import ./num_nat.bend as T
-import ./num_sorted.bend as S
 import ./num_tree.bend as R
 import ./num_func.bend as F
 import ./num_reg.bend as G
@@ -89,7 +88,6 @@ def slots.at(ss: L.Ss(), +n: Nat, +r: L.Ns(), +qs: Kn.Homes(), +z: Lk.Func, +hz:
       +f = {Lk.Func{x, i, u, a, ds, m, w, b} : Lk.Func}
       found.if(Cmp.is_eq(Lk.Func.cmp(z, f)), St.Slots.where(rest, L.U(1n+n), z), C.Slots.times(rest, z), n, L.Len(rest), f, Nb.Slots.of(rest, r), z, {==}, e => known.eq(qs, z, f, hz, r1, e), slots.at(rest, 1n+n, r, qs, z, hz, r2))
 
-
 # One part after the other
 # ------------------------
 
@@ -145,7 +143,6 @@ def parts.at(ps: P.Ps(), +n: Nat, +qs: Kn.Homes(), +z: Lk.Func, +hz: Kn.Known(qs
       (h1, h2) = h
       %Equal.sym(U32, i, L.U(n), e) : Found(E.First(U32, St.Slots.where(ss, _, z), St.Parts.where(rest, z)), Nat.add(C.Slots.times(ss, z), Times(rest, z)), n, Nat.add(L.Len(ss), P.Total(rest)), Nb.Slots.of(ss, Nb.Parts.slots(rest)), z)
       found.join(St.Slots.where(ss, L.U(n), z), St.Parts.where(rest, z), C.Slots.times(ss, z), Times(rest, z), n, ss, P.Total(rest), Nb.Parts.slots(rest), z, slots.at(ss, n, Nb.Parts.slots(rest), qs, z, hz, h1), parts.at(rest, Nat.add(n, L.Len(ss)), qs, z, hz, c2, h2))
-
 
 # How often a function is in the parts
 # ------------------------------------
@@ -219,7 +216,6 @@ def tail.times(+deep: Nat, +l: Lk.Linked, +z: Lk.Func, +g: W.Good(deep, l)) -> {
   cancel(Mn.Of(Ti.Plain(t), z), Times(W.Tail(deep, l), z), Mn.Of(Ti.Flat(deep, t), z),
     (%over.times(deep, l, z, g) : {Nat.add(Times(W.Tail(deep, l), z), Mn.Of(Ti.Plain(t), z)) == Nat.add(Mn.Of(Ti.Flat(deep, t), z), _) : Nat};
      times.tree(deep, W.Wide(l), 0n, P.Lay(W.End(l), W.W(l)), deep, t, [Lk.Linked.over(l)], z, g)))
-
 
 # The program
 # -----------

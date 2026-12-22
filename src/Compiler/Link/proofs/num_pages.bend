@@ -127,14 +127,6 @@ def whole.each(gs: G.Reg(), +deep: Nat, +b: U32, +t: Lk.Pages, h: St.Whole(gs, d
       (a, r) = h
       (a, whole.each(rest, deep, b, t, r))
 
-def each.whole(gs: G.Reg(), +deep: Nat, +b: U32, +t: Lk.Pages, h: Each(gs, f => In0(deep, b, t, f))) -> St.Whole(gs, deep, b, t):
-  match gs:
-    case Nil{}:
-      Unit{}
-    case Con{Nb.Part{_, _}, +rest}:
-      (a, r) = h
-      (a, each.whole(rest, deep, b, t, r))
-
 def whole.if(c: Cmp, +i: Nt.Home, +o: Ob.Obj, +rest: G.Reg(), +h: Nt.Home, +u: Nat, +f: Lk.Func, -p: Lk.Func -> Data, ec: {Lk.Home.cmp(h, i) == c : Cmp}, a: S.All(Lk.Func, Lk.Maybe.funcs(i, Some{o}, Nil{}), p),
   e: {E.Of(G.Its(Lk.Sorted.find.if(Nb.Part, c, Nb.Part{i, o}, x => Lk.Sorted.find(~Nb.Part, ~G.cmp, rest, G.Key(h)))), h, u) == Some{f} : E.One()}, ih: {St.Fun(rest, h, u) == Some{f} : E.One()} -> p(f)) -> p(f):
   match c:
@@ -857,14 +849,6 @@ def back.get(pre: List<&2, Ob.Body>, +bs: List<&2, Ob.Body>, +j: Nat) -> {List.g
     case Con{+b, +rest}:
       %K.add.succ(List.length(&2, Ob.Body, rest), j) : {List.get(&2, Ob.Body, Back(rest, Con{b, bs}), _) == List.get(&2, Ob.Body, bs, j) : Maybe<&2, Ob.Body>}
       back.get(rest, Con{b, bs}, 1n+j)
-
-def back.len(pre: List<&2, Ob.Body>, +bs: List<&2, Ob.Body>) -> {List.length(&2, Ob.Body, Back(pre, bs)) == Nat.add(List.length(&2, Ob.Body, pre), List.length(&2, Ob.Body, bs)) : Nat}:
-  match pre:
-    case Nil{}:
-      {==}
-    case Con{+b, +rest}:
-      Equal.trans(Nat, List.length(&2, Ob.Body, Back(rest, Con{b, bs})), Nat.add(List.length(&2, Ob.Body, rest), 1n+List.length(&2, Ob.Body, bs)), 1n+Nat.add(List.length(&2, Ob.Body, rest), List.length(&2, Ob.Body, bs)),
-        back.len(rest, Con{b, bs}), K.add.succ(List.length(&2, Ob.Body, rest), List.length(&2, Ob.Body, bs)))
 
 # the functions of the home h, whose object is o, from the number of pre on
 def new.home(bs: List<&2, Ob.Body>, +pre: List<&2, Ob.Body>, +deep: Nat, +g: G.Reg(), +b: U32, +c: U32, +y: Lk.Layout, +w: Lk.Pages, +es: List<&2, Lk.Edit>, +h: Nt.Home, +o: Ob.Obj, +dp: Hs.Deep(deep), +r: Right(deep, g, b, y, w), +gi: G.Is(g), +fr: E.Fair(es, g), +hc: {U32.is_lt(0, c) == True{} : Bool},

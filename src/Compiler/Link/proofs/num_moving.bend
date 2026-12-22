@@ -8,7 +8,6 @@ import Base
 import ../../shared/wasm/kit.bend as K
 import ../../shared/wasm/numop.bend as Q
 import ../impl.bend as Lk
-import ./num_order.bend as O
 import ./num_sorted.bend as S
 import ./num_nat.bend as T
 import ./num_func.bend as F
@@ -499,14 +498,6 @@ def Every(d: Nat, +t: Lk.Pages, -p: Lk.Func -> Data) -> Data:
       All(Lk.Pages.funcs(t), p)
     case 1n++e:
       K.P2(All(Lk.Pages.funcs(t), p), K.P2(Every(e, Lk.Pages.lo(t), p), Every(e, Lk.Pages.hi(t), p)))
-
-def every.here(d: Nat, -t: Lk.Pages, -p: Lk.Func -> Data, h: Every(d, t, p)) -> All(Lk.Pages.funcs(t), p):
-  match d:
-    case 0n:
-      h
-    case 1n+_:
-      (a, _) = h
-      a
 
 def leaving.all.if(b: Bool, +f: Lk.Func, +more: F.Fns(), -p: Lk.Func -> Data, hf: p(f), h: All(more, p)) -> All(Lk.Leaving.if(b, more, q => Con{f, q}), p):
   match b:

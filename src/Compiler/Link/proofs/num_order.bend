@@ -7,7 +7,6 @@
 import Base
 import ../../../Shared/shared.bend as Sd
 import ../../Names/impl.bend as Nm
-import ../../Names/proof.bend as Np
 import ../../Native/impl.bend as Nt
 import ../../shared/wasm/kit.bend as K
 import ../../shared/wasm/word.bend as W

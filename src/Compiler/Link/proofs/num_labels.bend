@@ -210,11 +210,6 @@ def Use.name(u: Lk.Use) -> Name():
     case Lk.Use{k, _}:
       k
 
-def use.cmp(a: Lk.Use, b: Lk.Use) -> {Lk.Use.cmp(a, b) == Lk.Name.cmp(Use.name(a), Use.name(b)) : Cmp}:
-  match a b:
-    case Lk.Use{_, _} Lk.Use{_, _}:
-      {==}
-
 def use.flip(+a: Lk.Use, +b: Lk.Use) -> {Lk.Use.cmp(b, a) == O.flip(Lk.Use.cmp(a, b)) : Cmp}:
   match a b:
     case Lk.Use{+j, _} Lk.Use{+k, _}:
@@ -261,13 +256,6 @@ def Seen(k: Name(), n: Nat) -> Maybe<&2, Lk.Use>:
 
 def Look(us: Uses(), +k: Name()) -> Maybe<&2, Lk.Use>:
   Lk.Sorted.find(~Lk.Use, ~Lk.Use.cmp, us, Lk.Use{k, 0n})
-
-def put.is(+us: Uses(), +k: Name(), n: Nat, h: Is(us)) -> Is(Put(us, k, n)):
-  match n:
-    case 0n:
-      S.cut.is(~Lk.Use, ~Lk.Use.cmp, ~use.trans, us, Lk.Use{k, 0n}, h)
-    case 1n++p:
-      S.set.is(~Lk.Use, ~Lk.Use.cmp, ~use.flip, ~use.same, us, Lk.Use{k, 1n+p}, h)
 
 def put.look(+us: Uses(), +j: Name(), n: Nat, +k: Name(), h: Is(us)) -> {Look(Put(us, j, n), k) == S.At(Lk.Use, Lk.Name.cmp(k, j), Seen(j, n), Look(us, k)) : Maybe<&2, Lk.Use>}:
   match n:

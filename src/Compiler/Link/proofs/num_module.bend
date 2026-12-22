@@ -7,7 +7,6 @@
 
 import Base
 import ../../shared/bytes.bend as By
-import ../../shared/wasm/kit.bend as K
 import ../../Object/impl.bend as Ob
 import ../../Module/impl.bend as Md
 import ../impl.bend as Lk

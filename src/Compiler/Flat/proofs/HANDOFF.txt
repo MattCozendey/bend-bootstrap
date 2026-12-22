@@ -1,13 +1,14 @@
-FLAT: PHASE 1 (what the plain blocks take)
-==========================================
-plain.bend   definitions: Plain.blocks(side, sg, ns, d) = the plain blocks of a def; jumps, weights.
-spec.bend    6 laws, none proven yet: room, fits, names, jumps, weight, start.
-run_*.bend   phase 2 (each plain block does what K does) belongs to another helper.
-
-The laws need two things of Flat/impl.bend that came with this package: a block ends at a cut after 256 levels
-(Flat.cut), and Code.flat knows the lists that a block made itself (Known), so that the code is small. All 6 laws were
-evaluated on random books (dfuzz) and on the worst patterns: no violation. The tests are in the scratchpad, folder flat
-(test.ts, testp.ts, search2.ts).
+FLAT: THE PROOFS ON THE PLAIN CODE
+==================================
+All laws of spec.bend are proven. What each group of files proves:
+room.bend asks.bend cost.bend words.bend     room: how many words a plain block asks for
+bytes_*.bend                                 count: the bytes that Select and Emit write for a plain code are at most
+                                             what the count of bytes.bend says (bytes_real.bend has the fill)
+weight_*.bend                                weight: a def takes at most 64 bytes for each of its nodes
+few_*.bend start.bend                        few and start: the numbers of blocks and labels
+calm.bend slim.bend const.bend names.bend jumps.bend good.bend sides.bend plain.bend
+                                             the smaller laws: names, jumps, that each instruction can be written
+run_*.bend special_*.bend                    each plain block does what K does (HANDOFF.run.txt, HANDOFF.steps.txt)
 
 HOW FLAT NUMBERS ITS BLOCKS
 - Code.flat(c, o, env, ks, n, bs, u): the code c with the atoms env after n values gives Flat{c2, bs2, u2}. bs2 is bs with
@@ -22,9 +23,28 @@ HOW FLAT NUMBERS ITS BLOCKS
   levels i, i + 1, ..; a constant stays a constant. last: [loc 0] for a function and a frame (the value that they get
   comes first, at the level 0, and is the last one of the naive environment), [] for a thunk and a jump.
 
-SIZE OF THE CODE (weight)
-- The worst patterns have 47.7 bytes for each node, and 57.6 when each index of a local and each
-  offset is counted with 2 bytes. A proof can use such simple costs. The worst ones: Prj(Min(_, Efq)) repeated, and a
-  def of 16 lambdas.
-- The code of a trim is linear in the index of a variable. At a node with two terms both trims together walk over at
-  most 2 (m + 1) entries, m the smaller one of the largest variables of the two. An index has 4 nodes for each unit.
+THE ENVIRONMENT
+Flat keeps the atoms of the environment in Levels (src/Compiler/Levels): a list that grows at its end and finds an element
+in few steps, so that a def with thousands of nested functions compiles in a time that grows like its size. A pair of the
+naive code is one instruction (Code.pair) and not two.
+
+THE LAW weight
+A def of n nodes has at most 64 n bytes of code. No term alone keeps to 64 for each node: a cheap one pays for a dear one
+that comes later. So the proof is one of accounts:
+- weight_place.bend says where a term stands (Place), what waits there for its value (Pot: arguments, fields, frames), and
+  what it may cost: 64 for each node, plus what waits. The budgets (256 for a variable in a mask, 273 for an argument on
+  the path, 80, 80 or 112 for a field in a small, middle or large function) are a solution of a linear program over all
+  pairs of a constructor and a place. A new instruction that is dearer needs a new solution.
+- weight_spec.bend has one law for each constructor. The files weight_one, two, let, tup, lift, lam, prj, fun, mat, unit,
+  arg, run, sides, trim and wait prove them, each for all sizes of functions.
+- weight_term.bend is the induction over the term, weight_def.bend the sum for the def with its fixed blocks and its two
+  small sides. A def has two tables: ns for its calls and its value, and nt for its tree.
+- Large numbers stay names (weight_nums.bend) and sums stay lemmas over variables: the Lean kernel counts them up else.
+The worst code that a search over random and chosen terms found has 47.7 bytes for each node.
+
+LIMITS OF LONG BLOCKS
+The plain code makes one local for each value that a block binds, and an engine can refuse a function with too many: V8
+takes at most 50,000. A chain of about 12,500 Prj, of 12,000 to 14,000 λ in one term, or 317 variables that are all still
+in use in one chain, reaches this with fuel 0. The module is right by the laws, but such an engine does not take it. The
+coordinator decided to leave this: the compiler uses the plain code only for a program that is too large with the
+optimizer, and we have not seen a program with such a chain.

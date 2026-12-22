@@ -15,7 +15,6 @@ import ../../Native/impl.bend as Nt
 import ../../Emit/impl.bend as Em
 import ../../shared/wasm/kit.bend as K
 import ../../shared/wasm/run.bend as R
-import ../../shared/wasm/step.bend as S
 import ../../shared/wasm/memstep.bend as Ms
 import ../../shared/wasm/grow.bend as Gw
 import ./nums.bend as Nu

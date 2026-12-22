@@ -25,17 +25,8 @@ def sub.lt(+z: Nat, +a: Nat, +w: Nat, ha: {Nat.is_le(z, a) == True{} : Bool}, h:
   %Equal.sym(Nat, Nat.add(z, Nat.sub(a, z)), a, K.le.sub(z, a, ha)) : {Nat.is_lt(_, Nat.add(z, w)) == True{} : Bool}
   h
 
-def add.lt(+z: Nat, +a: Nat, +w: Nat, ha: {Nat.is_le(z, a) == True{} : Bool}, h: {Nat.is_lt(Nat.sub(a, z), w) == True{} : Bool}) -> {Nat.is_lt(a, Nat.add(z, w)) == True{} : Bool}:
-  %K.le.sub(z, a, ha) : {Nat.is_lt(_, Nat.add(z, w)) == True{} : Bool}
-  %Equal.sym(Cmp, Nat.cmp(Nat.add(z, Nat.sub(a, z)), Nat.add(z, w)), Nat.cmp(Nat.sub(a, z), w), cmp.add(z, Nat.sub(a, z), w)) : {Cmp.is_lt(_) == True{} : Bool}
-  h
-
 def sub.eq(+z: Nat, +a: Nat, +b: Nat, ha: {Nat.is_le(z, a) == True{} : Bool}, hb: {Nat.is_le(z, b) == True{} : Bool}) -> {Nat.is_eq(Nat.sub(a, z), Nat.sub(b, z)) == Nat.is_eq(a, b) : Bool}:
   Equal.cong(Cmp, Bool, c => Cmp.is_eq(c), Nat.cmp(Nat.sub(a, z), Nat.sub(b, z)), Nat.cmp(a, b), cmp.sub(z, a, b, ha, hb))
-
-# less than b, which is less than z
-def lt.zero.one(a: Nat, h: {Nat.is_lt(a, 1n) == True{} : Bool}) -> {a == 0n : Nat}:
-  K.lt.one(a, h)
 
 # The smaller of two
 # ------------------

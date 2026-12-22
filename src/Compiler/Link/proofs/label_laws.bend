@@ -15,7 +15,6 @@ import ../../shared/wasm/num.bend as N
 import ../impl.bend as Lk
 import ../numbers.bend as Nb
 import ./num_order.bend as O
-import ./num_sorted.bend as S
 import ./num_edit.bend as E
 import ./num_labels.bend as La
 import ./num_first.bend as Fi
@@ -290,9 +289,6 @@ def at.fits(+ks: La.Names(), +k: List<&2, Word(8n)>, h: {La.Mem(ks, k) == True{}
 # the number of k when b says whether it is the first one
 def Number(b: Bool, +ls: Lk.Labels, +k: List<&2, Word(8n)>) -> U32:
   Lk.Label.index.if(b, Ln.First(Nm.Name.hash(k)), u => Lk.Label.index(Lk.Labels.others(ls), k, 64))
-
-def number.is(+ls: Lk.Labels, +k: List<&2, Word(8n)>) -> {Lk.Label.number(Nm.Name.hash(k), k, ls) == Number(Is(ls, k), ls, k) : U32}:
-  {==}
 
 def second.is(+ls: Lk.Labels, +k: List<&2, Word(8n)>, h: {La.Mem(Lk.Labels.others(ls), k) == True{} : Bool}) -> {Lk.Label.index(Lk.Labels.others(ls), k, 64) == Ln.Second(At(Lk.Labels.others(ls), k)) : U32}:
   index.is(Lk.Labels.others(ls), k, 64n, h)

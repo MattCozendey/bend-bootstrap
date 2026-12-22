@@ -7,7 +7,6 @@ import Base
 import ../../Native/impl.bend as Nt
 import ../../Object/impl.bend as Ob
 import ../../shared/wasm/kit.bend as K
-import ../../shared/wasm/index.bend as Ix
 import ../impl.bend as Lk
 import ../numbers.bend as Nb
 import ./num_order.bend as O

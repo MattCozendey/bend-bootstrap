@@ -16,7 +16,6 @@ import ../../shared/wasm/half.bend as H
 import ../../shared/wasm/num.bend as N
 import ../../shared/wasm/numop.bend as Q
 import ../../shared/wasm/access.bend as A
-import ../../shared/wasm/index.bend as I
 import ./nums.bend as Nu
 import ./rel.bend as Re
 import ./place.bend as Pc

@@ -7,7 +7,6 @@
 import Base
 import ../../../Shared/shared.bend as Sd
 import ../../../Book/impl.bend as Bk
-import ../../Names/proof.bend as Np
 import ../../Native/impl.bend as Nt
 import ../../Emit/impl.bend as Em
 import ../../shared/wasm/kit.bend as K
@@ -16,16 +15,9 @@ import ../../shared/wasm/half.bend as H
 import ../../shared/wasm/num.bend as N
 import ../../shared/wasm/numop.bend as Q
 import ../../shared/wasm/sums.bend as U
-import ../../shared/wasm/fixed.bend as Fx
-import ../../shared/wasm/limits.bend as Lm
 import ../../shared/wasm/frag.bend as Fg
-import ../../shared/wasm/host.bend as Ho
-import ../../shared/wasm/eight.bend as Ei
-import ./table.bend as Tb
 import ./nums.bend as Nu
-import ./tag.bend as Tg
 import ./rel.bend as Re
-import ./look.bend as Lk
 import ./kinds.bend as Kd
 import ./compare.bend as Cm
 

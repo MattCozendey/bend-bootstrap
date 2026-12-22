@@ -12,7 +12,6 @@ import ../../shared/wasm/num.bend as N
 import ../impl.bend as Lk
 import ../numbers.bend as Nb
 import ./num_order.bend as O
-import ./num_sorted.bend as S
 import ./num_reg.bend as G
 import ./num_edit.bend as E
 import ./num_tree.bend as R

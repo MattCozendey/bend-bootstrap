@@ -11,7 +11,6 @@ import ../../Native/impl.bend as Nt
 import ../../Emit/impl.bend as Em
 import ../../../Wasm/shared/shared/num/int.bend as In
 import ../../shared/wasm/kit.bend as K
-import ../../shared/wasm/word.bend as W
 import ../../shared/wasm/half.bend as H
 import ../../shared/wasm/num.bend as N
 import ../../shared/wasm/numop.bend as Q
@@ -19,14 +18,10 @@ import ../../shared/wasm/sums.bend as U
 import ../../shared/wasm/amount.bend as Am
 import ../../shared/wasm/index.bend as I
 import ../../shared/wasm/limits.bend as Lm
-import ../../shared/wasm/valid.bend as V
-import ../../shared/wasm/access.bend as A
 import ../../shared/wasm/code.bend as C
 import ../../shared/wasm/frag.bend as Fg
 import ./place.bend as Pc
-import ./rels.bend as Rl
 import ./sim_op.bend as Op
-import ./sim_op3.bend as Wo
 
 # Nats
 # ----

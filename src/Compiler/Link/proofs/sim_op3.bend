@@ -15,11 +15,8 @@ import ../../shared/wasm/num.bend as N
 import ../../shared/wasm/numop.bend as Q
 import ../../shared/wasm/sums.bend as U
 import ../../shared/wasm/access.bend as A
-import ../../shared/wasm/amount.bend as Am
 import ../../shared/wasm/code.bend as C
 import ../../shared/wasm/frag.bend as Fg
-import ./table.bend as Tb
-import ./nums.bend as Nu
 import ./place.bend as Pc
 import ./rels.bend as Rl
 import ./sim_op.bend as Op

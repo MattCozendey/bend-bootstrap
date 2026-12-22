@@ -560,21 +560,3 @@ def count(ss: Ss(), +ns: Ns()) -> {Nb.Slots.count(Nb.Slots.of(ss, ns)) == Nat.ad
 
 # What is at a number
 # -------------------
-
-# FACT: at a number of ss is what ss says
-def get.here(ss: Ss(), +ns: Ns(), i: Nat, +s: Lk.Slot, h: {List.get(&2, Lk.Slot, ss, i) == Some{s} : Maybe<&2, Lk.Slot>}) -> {List.get(&2, Nb.Slot, Nb.Slots.of(ss, ns), i) == Some{Nb.Slot.of(s)} : Maybe<&2, Nb.Slot>}:
-  match ss i:
-    case Nil{} _:
-      K.none.some(Lk.Slot, {List.get(&2, Nb.Slot, ns, i) == Some{Nb.Slot.of(s)} : Maybe<&2, Nb.Slot>}, s, h)
-    case Con{+t, _} 0n:
-      Equal.cong(Lk.Slot, Maybe<&2, Nb.Slot>, x => Some{Nb.Slot.of(x)}, t, s, K.some.inj(Lk.Slot, t, s, h))
-    case Con{_, +rest} 1n++j:
-      get.here(rest, ns, j, s, h)
-
-# FACT: past them is what comes after
-def get.past(ss: Ss(), +ns: Ns(), +j: Nat) -> {List.get(&2, Nb.Slot, Nb.Slots.of(ss, ns), Nat.add(Len(ss), j)) == List.get(&2, Nb.Slot, ns, j) : Maybe<&2, Nb.Slot>}:
-  match ss:
-    case Nil{}:
-      {==}
-    case Con{_, +rest}:
-      get.past(rest, ns, j)

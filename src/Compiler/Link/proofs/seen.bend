@@ -8,8 +8,6 @@ import Base
 import ../../Native/impl.bend as Nt
 import ../../Emit/impl.bend as Em
 import ../../shared/wasm/kit.bend as K
-import ../../shared/wasm/half.bend as H
-import ../../shared/wasm/frag.bend as Fg
 import ./nums.bend as Nu
 import ./tag.bend as Tg
 import ./rel.bend as Re

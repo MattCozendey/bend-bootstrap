@@ -10,9 +10,6 @@ import ../../Object/impl.bend as Ob
 import ../../shared/wasm/kit.bend as K
 import ../impl.bend as Lk
 import ../numbers.bend as Nb
-import ./num_order.bend as O
-import ./num_sorted.bend as S
-import ./num_nat.bend as T
 import ./num_func.bend as F
 import ./num_reg.bend as G
 import ./num_edit.bend as E

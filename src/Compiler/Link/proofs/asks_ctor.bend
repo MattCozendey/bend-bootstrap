@@ -10,7 +10,6 @@ import ../../../Book/impl.bend as Bk
 import ../../../Program/impl.bend as Pg
 import ../../Native/impl.bend as Nt
 import ../../shared/wasm/kit.bend as K
-import ../../shared/wasm/numop.bend as Q
 import ./table.bend as Tb
 import ./nums.bend as Nu
 import ./rel.bend as Re

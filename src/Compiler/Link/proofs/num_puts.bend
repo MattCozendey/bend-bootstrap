@@ -11,7 +11,6 @@ import ../../shared/wasm/kit.bend as K
 import ../../shared/wasm/num.bend as N
 import ../impl.bend as Lk
 import ../numbers.bend as Nb
-import ./num_order.bend as O
 import ./num_sorted.bend as S
 import ./num_func.bend as F
 import ./num_reg.bend as G
@@ -24,7 +23,6 @@ import ./num_where.bend as W
 import ./num_old.bend as Ol
 import ./num_moving.bend as V
 import ./num_tiles.bend as Ti
-import ./num_total.bend as To
 import ./num_state.bend as St
 
 # Functions with a number that fits

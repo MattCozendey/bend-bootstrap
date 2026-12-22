@@ -17,9 +17,7 @@ import ./num_sorted.bend as S
 import ./num_func.bend as F
 import ./num_reg.bend as G
 import ./num_edit.bend as E
-import ./num_fns.bend as Fn
 import ./num_mem.bend as Me
-import ./num_count.bend as Co
 import ./num_moving.bend as V
 import ./num_state.bend as St
 import ./num_pages.bend as P

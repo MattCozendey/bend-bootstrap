@@ -21,7 +21,6 @@ import ./num_edit.bend as E
 import ./num_state.bend as St
 import ./num_cells.bend as C
 import ./num_hash.bend as Hs
-import ./num_moves.bend as M
 import ./num_moving.bend as V
 import ./num_pages.bend as Pg
 import ./num_tiles.bend as Ti

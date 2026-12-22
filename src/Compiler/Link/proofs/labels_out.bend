@@ -16,7 +16,6 @@ import ../../Object/impl.bend as Ob
 import ../../shared/wasm/kit.bend as K
 import ./table.bend as Tb
 import ./toks.bend as Tk
-import ./object.bend as Oj
 
 # Tables
 # ------

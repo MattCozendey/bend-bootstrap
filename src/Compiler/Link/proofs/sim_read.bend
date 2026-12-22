@@ -12,14 +12,11 @@ import ../../shared/wasm/kit.bend as K
 import ../../shared/wasm/half.bend as H
 import ../../shared/wasm/num.bend as N
 import ../../shared/wasm/numop.bend as Q
-import ../../shared/wasm/sums.bend as U
 import ../../shared/wasm/access.bend as A
 import ../../shared/wasm/index.bend as I
 import ../../shared/wasm/limits.bend as Lm
 import ../../shared/wasm/valid.bend as V
 import ../../shared/wasm/code.bend as C
-import ../../shared/wasm/memw.bend as Mw
-import ../../shared/wasm/memstep.bend as Ms
 import ../../shared/wasm/frag.bend as Fg
 import ./nums.bend as Nu
 import ./rel.bend as Re

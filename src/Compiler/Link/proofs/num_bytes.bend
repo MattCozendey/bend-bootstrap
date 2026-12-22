@@ -25,13 +25,6 @@ def Then(xs: Bs(), ys: Bs()) -> Bs():
 def Size(xs: Bs()) -> Nat:
   List.length(&2, Word(8n), xs)
 
-def app.nil(xs: Bs()) -> {Then(xs, Nil{}) == xs : Bs()}:
-  match xs:
-    case Nil{}:
-      {==}
-    case Con{+x, +rest}:
-      Equal.cong(Bs(), Bs(), l => Con{x, l}, Then(rest, Nil{}), rest, app.nil(rest))
-
 def app.assoc(xs: Bs(), +ys: Bs(), +zs: Bs()) -> {Then(Then(xs, ys), zs) == Then(xs, Then(ys, zs)) : Bs()}:
   match xs:
     case Nil{}:

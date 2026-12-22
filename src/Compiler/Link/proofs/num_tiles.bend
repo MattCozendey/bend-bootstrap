@@ -13,7 +13,6 @@ import ../../Object/impl.bend as Ob
 import ../impl.bend as Lk
 import ../numbers.bend as Nb
 import ./num_nat.bend as T
-import ./num_sorted.bend as S
 import ./num_tree.bend as R
 import ./num_cells.bend as C
 import ./num_slots.bend as L
@@ -172,49 +171,6 @@ def total(d: Nat, +n: Nat, +a: Nat, +r0: Nat, +w: Nat, +deep: Nat, +t: Lk.Pages,
 
 # What holds of each function
 # ---------------------------
-
-# p holds of the functions of the tree t
-def Pages.All(d: Nat, t: Lk.Pages, -p: Lk.Func -> Data) -> Data:
-  match d:
-    case 0n:
-      S.All(Lk.Func, Lk.Pages.funcs(t), p)
-    case 1n+e:
-      +t0 = t
-      K.P2(Pages.All(e, Lk.Pages.lo(t0), p), Pages.All(e, Lk.Pages.hi(t0), p))
-
-def page.slots(g: Lk.Page, -p: Lk.Func -> Data, h: C.Page.All(g, p)) -> C.Slots.All(Lk.Page.slots(g), p):
-  match g:
-    case Lk.Page{_, _, _}:
-      (a, _) = h
-      a
-
-def page.over(g: Lk.Page, -p: Lk.Func -> Data, h: C.Page.All(g, p)) -> S.All(Lk.Func, Lk.Page.over(g), p):
-  match g:
-    case Lk.Page{_, _, _}:
-      (_, b) = h
-      b
-
-def each.leaf(n: Nat, +fs: R.Fns(), +a: Nat, +y: Lk.Layout, +deep: Nat, +r: P.Ps(), -p: Lk.Func -> Data, h: S.All(Lk.Func, fs, p), k: P.Each(r, ss => C.Slots.All(ss, p))) -> P.Each(P.Of(0n, Lk.Pages.leaf(n, fs, L.U(a), y, deep), a, y, r), ss => C.Slots.All(ss, p)):
-  match n:
-    case 0n:
-      k
-    case 1n+_:
-      (page.slots(Lk.Page.of(fs, Lk.Layout.places(y)), p, C.page.all(fs, Lk.Layout.places(y), p, h)), k)
-
-# FACT: what holds of the functions of the tree holds at each number of its pages
-def each(d: Nat, +n: Nat, +a: Nat, +y: Lk.Layout, +deep: Nat, +t: Lk.Pages, +r: P.Ps(), -p: Lk.Func -> Data, g: R.Good(d, n, a, y, deep, t), h: Pages.All(d, t, p), k: P.Each(r, ss => C.Slots.All(ss, p))) -> P.Each(P.Of(d, t, a, y, r), ss => C.Slots.All(ss, p)):
-  match d:
-    case 0n:
-      %Equal.sym(Lk.Pages, t, Lk.Pages.leaf(n, Lk.Pages.funcs(t), L.U(a), y, deep), g) : P.Each(P.Of(0n, _, a, y, r), ss => C.Slots.All(ss, p))
-      each.leaf(n, Lk.Pages.funcs(t), a, y, deep, r, p, h, k)
-    case 1n++e:
-      (q, m) = g
-      (gl, gh) = m
-      (hl, hh) = h
-      +hi = Lk.Pages.hi(t)
-      +z = Nat.add(a, R.Two(e))
-      %Equal.sym(P.Ps(), P.Of(1n+e, t, a, y, r), P.Of(e, Lk.Pages.lo(t), a, y, P.Of(e, hi, z, y, r)), P.node.parts(e, n, a, y, deep, t, r, q)) : P.Each(_, ss => C.Slots.All(ss, p))
-      each(e, n, a, y, deep, Lk.Pages.lo(t), P.Of(e, hi, z, y, r), p, gl, hl, each(e, Nat.sub(n, Lk.Pages.half(e)), z, y, deep, hi, r, p, gh, hh, k))
 
 # Sums
 # ----

@@ -8,7 +8,6 @@
 import Base
 import ../../shared/wasm/kit.bend as K
 import ../impl.bend as Lk
-import ./num_order.bend as O
 import ./num_sorted.bend as S
 import ./num_func.bend as F
 import ./num_state.bend as St
@@ -153,13 +152,6 @@ def hit.add(b: Bool, -n: Nat, -m: Nat) -> {Nat.add(Hit(b, n), m) == Hit(b, Nat.a
   match b:
     case True{}:
       {==}
-    case False{}:
-      {==}
-
-def add.hit(b: Bool, +n: Nat, +m: Nat) -> {Nat.add(n, Hit(b, m)) == Hit(b, Nat.add(n, m)) : Nat}:
-  match b:
-    case True{}:
-      K.add.succ(n, m)
     case False{}:
       {==}
 

@@ -20,7 +20,6 @@ import ../../shared/wasm/access.bend as A
 import ../../shared/wasm/eight.bend as Ei
 import ../../shared/wasm/code.bend as C
 import ../../shared/wasm/frag.bend as Fg
-import ./nums.bend as Nu
 import ./place.bend as Pc
 
 # Results

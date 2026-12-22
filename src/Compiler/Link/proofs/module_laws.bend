@@ -14,7 +14,6 @@ import ../../Object/impl.bend as Ob
 import ../../Module/impl.bend as Md
 import ../impl.bend as Lk
 import ../numbers.bend as Nb
-import ./num_func.bend as F
 import ./num_reg.bend as G
 import ./num_state.bend as St
 import ./num_hash.bend as Hs

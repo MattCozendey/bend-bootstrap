@@ -12,12 +12,10 @@ import ../../Names/proof.bend as Np
 import ../../Native/impl.bend as Nt
 import ../../Object/impl.bend as Ob
 import ../../shared/wasm/kit.bend as K
-import ../../shared/wasm/num.bend as N
 import ../impl.bend as Lk
 import ../numbers.bend as Nb
 import ./num_order.bend as O
 import ./num_sorted.bend as S
-import ./num_func.bend as F
 import ./num_reg.bend as G
 import ./num_edit.bend as E
 import ./num_mem.bend as Me

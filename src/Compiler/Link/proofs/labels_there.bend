@@ -108,21 +108,3 @@ def there(+ps: List<&2, Nt.Part>, +rt: Ob.Obj, +new: {Nb.Parts.are_new(Ls.Parts.
 # FACT: the runtime
 def first(-rt: Ob.Obj, -qs: Parts()) -> {Nb.Parts.find(Con{Nb.Part{Nt.Home.rt{}, rt}, qs}, Nt.Home.rt{}) == Some{rt} : Maybe<&2, Ob.Obj>}:
   {==}
-
-# the home number j of ps
-def At(p: Nt.Part, +qs: Parts()) -> Data:
-  match p:
-    case Nt.Part{+h, fs}:
-      {Nb.Parts.find(qs, h) == Some{Ob.Obj.of(fs)} : Maybe<&2, Ob.Obj>}
-
-def there.at(ps: List<&2, Nt.Part>, j: Nat, +qs: Parts(), +h: Nt.Home, +fs: List<&2, Nt.Fun>, e: {List.get(&2, Nt.Part, ps, j) == Some{Nt.Part{h, fs}} : Maybe<&2, Nt.Part>}, t: Each(ps, qs)) -> {Nb.Parts.find(qs, h) == Some{Ob.Obj.of(fs)} : Maybe<&2, Ob.Obj>}:
-  match ps j:
-    case Nil{} _:
-      K.none.some(Nt.Part, {Nb.Parts.find(qs, h) == Some{Ob.Obj.of(fs)} : Maybe<&2, Ob.Obj>}, Nt.Part{h, fs}, e)
-    case Con{Nt.Part{+i, +gs}, +rest} 0n:
-      (t1, _) = t
-      %K.some.inj(Nt.Part, Nt.Part{i, gs}, Nt.Part{h, fs}, e) : At(_, qs)
-      t1
-    case Con{Nt.Part{_, _}, +rest} 1n+k:
-      (_, t2) = t
-      there.at(rest, k, qs, h, fs, e, t2)

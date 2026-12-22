@@ -16,7 +16,6 @@ import ../../shared/wasm/numop.bend as Q
 import ../../shared/wasm/index.bend as Ix
 import ../impl.bend as Lk
 import ./num_order.bend as O
-import ./num_sorted.bend as S
 import ./num_func.bend as F
 import ./num_reg.bend as G
 import ./num_edit.bend as E

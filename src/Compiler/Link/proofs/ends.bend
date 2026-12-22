@@ -12,22 +12,13 @@ import ../../../Wasm/shared/exec.bend as Ex
 import ../../Native/impl.bend as Nt
 import ../../Emit/impl.bend as Em
 import ../../shared/wasm/kit.bend as K
-import ../../shared/wasm/half.bend as H
-import ../../shared/wasm/num.bend as N
-import ../../shared/wasm/access.bend as A
 import ../../shared/wasm/run.bend as R
 import ../../shared/wasm/step.bend as S
 import ../../shared/wasm/memstep.bend as Ms
-import ../../shared/wasm/frag.bend as Fg
 import ./nums.bend as Nu
-import ./rel.bend as Re
 import ./place.bend as Pc
-import ./steps.bend as Ps
-import ./state.bend as Sa
-import ./sim_read.bend as Sr
 import ./does.bend as Do
 import ./moves.bend as Mo
-import ./live.bend as Li
 
 def Labels() -> Data:
   List<&2, Ex.Wasm.Label>

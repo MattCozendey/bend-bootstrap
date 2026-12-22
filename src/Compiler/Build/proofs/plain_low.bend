@@ -2,7 +2,7 @@
 # ====================================
 #
 # A block of a program takes at most 23 values, or one value and what it captured. So the
-# number of its function type is small, and so is the largest one of a program.
+# number of its function type is small.
 
 import Base
 import ../../shared/wasm/kit.bend as K
@@ -11,15 +11,9 @@ import ../../Emit/impl.bend as Em
 import ../../Flow/impl.bend as Fl
 import ../../Select/impl.bend as Sl
 import ../../Object/impl.bend as Ob
-import ../../Link/impl.bend as Lk
 import ../../Link/proofs/object.bend as Oj
-import ../../Link/proofs/num_cells.bend as C
-import ../../Link/proofs/num_slots.bend as L
-import ../../Link/proofs/num_parts.bend as P
-import ../../Link/proofs/num_module.bend as M
 import ./walk_bare.bend as B
 import ./status_objs.bend as So
-import ./status_sums.bend as Su
 
 # Functions
 # ---------
@@ -150,38 +144,3 @@ def funs.low(bs: List<&2, Fl.Block>, +h: {B.Blocks.are_bare(bs) == True{} : Bool
 def obj.low(+bs: List<&2, Fl.Block>, h: {B.Blocks.are_bare(bs) == True{} : Bool}) -> {So.Bodies.low(Oj.Obj.bs(Ob.Obj.of(Sl.Blocks.funs(bs))), 32768) == True{} : Bool}:
   %Equal.sym(Ob.Obj, Ob.Obj.funs(Sl.Blocks.funs(bs), Ob.Obj.empty()), Oj.adds(Oj.Funs.put(Sl.Blocks.funs(bs)), Ob.Obj.empty()), Oj.funs(Sl.Blocks.funs(bs), Ob.Obj.empty())) : {So.Bodies.low(Oj.Obj.bs(_), 32768) == True{} : Bool}
   So.adds.low(Oj.Funs.put(Sl.Blocks.funs(bs)), Ob.Obj.empty(), 32768, funs.low(bs, h), {==})
-
-# Programs
-# --------
-
-# the type of the function f
-def Fine(f: Lk.Func) -> Data:
-  Low(Lk.Func.type(f))
-
-def slots.low(ss: L.Ss(), h: C.Slots.All(ss, f => Fine(f))) -> Low(Lk.Slots.top(ss)):
-  match ss:
-    case Nil{}:
-      {==}
-    case Con{Lk.Slot.free{}, +rest}:
-      (_, r) = h
-      slots.low(rest, r)
-    case Con{Lk.Slot.fn{+f}, +rest}:
-      (a, r) = h
-      Su.max.low(Lk.Func.type(f), Lk.Slots.top(rest), 32768, a, slots.low(rest, r))
-
-def top.plus(a: Lk.Sum, b: Lk.Sum) -> {M.Top(P.Plus(a, b)) == U32.max(M.Top(a), M.Top(b)) : U32}:
-  match a:
-    case Lk.Sum{size, types, entries, names, top, next, over}:
-      match b:
-        case Lk.Sum{size1, types1, entries1, names1, top1, next1, over1}:
-          {==}
-
-# FACT: the largest type of a program whose functions are all fine
-def sum.low(ps: P.Ps(), h: P.Each(ps, ss => C.Slots.All(ss, f => Fine(f)))) -> Low(M.Top(P.Sum(ps))):
-  match ps:
-    case Nil{}:
-      {==}
-    case Con{Lk.Part{_, +i, +ss}, +rest}:
-      (a, r) = h
-      %Equal.sym(U32, M.Top(P.Plus(Lk.Slots.sum(ss, i), P.Sum(rest))), U32.max(Lk.Slots.top(ss), M.Top(P.Sum(rest))), top.plus(Lk.Slots.sum(ss, i), P.Sum(rest))) : Low(_)
-      Su.max.low(Lk.Slots.top(ss), M.Top(P.Sum(rest)), 32768, slots.low(ss, a), sum.low(rest, r))

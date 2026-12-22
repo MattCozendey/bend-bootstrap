@@ -12,13 +12,6 @@ import ../../Emit/impl.bend as Em
 import ../../shared/wasm/kit.bend as K
 import ../../shared/wasm/word.bend as W
 import ../../shared/wasm/num.bend as N
-import ../../shared/wasm/numop.bend as Q
-import ../../shared/wasm/sums.bend as U
-import ../../shared/wasm/half.bend as H
-import ../../shared/wasm/fixed.bend as Fx
-import ../../shared/wasm/frag.bend as Fg
-import ../../shared/wasm/limits.bend as Lm
-import ./table.bend as Tb
 import ./nums.bend as Nu
 import ./low.bend as Lo
 import ./tag.bend as Tg

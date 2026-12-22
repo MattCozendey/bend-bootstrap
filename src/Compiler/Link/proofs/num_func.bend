@@ -11,7 +11,6 @@ import ../../shared/wasm/kit.bend as K
 import ../impl.bend as Lk
 import ../numbers.bend as Nb
 import ./num_order.bend as O
-import ./num_sorted.bend as S
 
 def Fns() -> Data:
   List<&2, Lk.Func>

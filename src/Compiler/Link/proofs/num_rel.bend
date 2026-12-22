@@ -11,8 +11,6 @@ import ../../Native/impl.bend as Nt
 import ../../Object/impl.bend as Ob
 import ../../shared/wasm/kit.bend as K
 import ../impl.bend as Lk
-import ./num_order.bend as O
-import ./num_sorted.bend as S
 import ./num_func.bend as F
 import ./num_edit.bend as E
 import ./num_cells.bend as C
@@ -136,13 +134,6 @@ def few.rest(b: Bool, +n: Nat, h: {Nat.is_le(C.Hit(b, n), 1n) == True{} : Bool})
 # the slots ts of the numbers from i on, which were ss: the numbers that they give
 def Puts(ss: Slots(), ts: Slots(), +i: U32) -> List<&2, Lk.Put>:
   Lk.Slots.puts(ss, ts, i, Nil{})
-
-def put.free(b: Bool, +i: U32, -r: List<&2, Lk.Put>) -> {Lk.Slot.put(b, Lk.Slot.free{}, i, r) == r : List<&2, Lk.Put>}:
-  match b:
-    case True{}:
-      {==}
-    case False{}:
-      {==}
 
 # b: whether t is where it was
 def last.put(b: Bool, t: Lk.Slot, +i: U32, +r: List<&2, Lk.Put>, +z: Lk.Func) -> {Me.Last(Lk.Slot.put(b, t, i, r), z) == E.First(U32, Me.Last(r, z), Me.At(Bool.and(Bool.not(b), St.Slot.is(t, z)), i)) : Where()}:
