@@ -18,6 +18,7 @@ import ./shift.bend as Sh
 import ./index.bend as I
 import ./access.bend as A
 import ./code.bend as C
+import ./cost.bend as Co
 import ./valid.bend as V
 import ./amount.bend as Am
 import ./run.bend as R
@@ -828,45 +829,62 @@ def Done(m: Mc, e: S.Env, xs: List<&2, C.As>, base: Values(), +ls: Values(), +t:
 def Env.block(e: S.Env, k: V.Code(), st: Values()) -> S.Env:
   S.Env.in(e, 1n, k, Nat.sub(List.length(&2, Sx.Wasm.Value, st), 0n))
 
-def st.run(m: Maybe<&2, Els()>, o: C.Op, +rest: List<&2, Fr>, +fx: Ex.Wasm.Fixed, +e: S.Env, +t: U32, +ws: List<&2, C.As>, +st: Els(), +base: Values(), +ls: Values(), +hi: U32, +lo: U32, +s: Ex.Wasm.Store, +m2: Mc,
+# it gets from the code xs to ws, with the cost of xs and ws
+def Gets(-fx: Ex.Wasm.Fixed, -e: S.Env, -xs: List<&2, C.As>, -st: Els(), -base: Values(), -ls: Values(), -t: U32, -hi: U32, -lo: U32, -s: Ex.Wasm.Store, -m: Mc, -ws: List<&2, C.As>, -z: Nat) -> Data:
+  R.Goes(fx, Pos(e, xs, st, base, ls, t, hi, lo, s), Done(m, e, ws, base, ls, t, s), Co.Cost(xs, z), Co.Cost(ws, z))
+
+def st.run(m: Maybe<&2, Els()>, o: C.Op, +rest: List<&2, Fr>, +fx: Ex.Wasm.Fixed, +e: S.Env, +t: U32, +ws: List<&2, C.As>, +st: Els(), +base: Values(), +ls: Values(), +hi: U32, +lo: U32, +s: Ex.Wasm.Store, +m2: Mc, +z: Nat,
   +q: {Op.exec(o, st) == m : Maybe<&2, Els()>}, eq: {Then.st(m, st1 => Fr.exec(rest, st1, hi, lo)) == Some{m2} : Maybe<&2, Mc>},
-  ih: @st1: Els() -> @d: {Fr.exec(rest, st1, hi, lo) == Some{m2} : Maybe<&2, Mc>} -> R.Goes(fx, Pos(e, Fr.put(t, rest, ws), st1, base, ls, t, hi, lo, s), Done(m2, e, ws, base, ls, t, s))) ->
-  R.Goes(fx, Pos(e, Con{C.As.op{o}, Fr.put(t, rest, ws)}, st, base, ls, t, hi, lo, s), Done(m2, e, ws, base, ls, t, s)):
+  ih: @st1: Els() -> @d: {Fr.exec(rest, st1, hi, lo) == Some{m2} : Maybe<&2, Mc>} -> Gets(fx, e, Fr.put(t, rest, ws), st1, base, ls, t, hi, lo, s, m2, ws, z)) ->
+  Gets(fx, e, Con{C.As.op{o}, Fr.put(t, rest, ws)}, st, base, ls, t, hi, lo, s, m2, ws, z):
   match m:
     case Some{+st1}:
-      R.then(fx, Pos(e, Con{C.As.op{o}, Fr.put(t, rest, ws)}, st, base, ls, t, hi, lo, s), Pos(e, Fr.put(t, rest, ws), st1, base, ls, t, hi, lo, s), Done(m2, e, ws, base, ls, t, s),
+      R.then(fx, Pos(e, Con{C.As.op{o}, Fr.put(t, rest, ws)}, st, base, ls, t, hi, lo, s), Pos(e, Fr.put(t, rest, ws), st1, base, ls, t, hi, lo, s), Done(m2, e, ws, base, ls, t, s), Co.Cost(Fr.put(t, rest, ws), z), Co.Cost(ws, z),
         op.run(o, st, fx, e, C.As.code(Fr.put(t, rest, ws), Nil{}), base, put(ls, t, S.V(H.W64(hi, lo))), s, st1, q), ih(st1, eq))
     case None{}:
-      K.none.some(Mc, R.Goes(fx, Pos(e, Con{C.As.op{o}, Fr.put(t, rest, ws)}, st, base, ls, t, hi, lo, s), Done(m2, e, ws, base, ls, t, s)), m2, eq)
+      K.none.some(Mc, Gets(fx, e, Con{C.As.op{o}, Fr.put(t, rest, ws)}, st, base, ls, t, hi, lo, s, m2, ws, z), m2, eq)
+
+# a branch xs of an if, that gets to the end of its block with the stack and the local m1;
+# then the rest. j: the cost of the other branch
+def branch(+xs: List<&2, C.As>, +rest: List<&2, Fr>, +fx: Ex.Wasm.Fixed, +e: S.Env, +t: U32, +ws: List<&2, C.As>, +st: Els(), +base: Values(), +ls: Values(), +hi: U32, +lo: U32, +s: Ex.Wasm.Store, +m2: Mc, +z: Nat, +j: Nat, +st1: Els(), +h1: U32, +l1: U32,
+  p: Gets(fx, Env.block(e, C.As.code(Fr.put(t, rest, ws), Nil{}), Vals(st, base)), xs, st, base, ls, t, hi, lo, s, Mc{st1, h1, l1}, Nil{}, z), q: Gets(fx, e, Fr.put(t, rest, ws), st1, base, ls, t, h1, l1, s, m2, ws, z)) ->
+  R.Goes(fx, Pos(Env.block(e, C.As.code(Fr.put(t, rest, ws), Nil{}), Vals(st, base)), xs, st, base, ls, t, hi, lo, s), Done(m2, e, ws, base, ls, t, s), Nat.add(Co.Cost(xs, z), Nat.add(j, Co.Cost(Fr.put(t, rest, ws), z))), Co.Cost(ws, z)):
+  +k = C.As.code(Fr.put(t, rest, ws), Nil{})
+  +d = Env.block(e, k, Vals(st, base))
+  +w = Co.Cost(Fr.put(t, rest, ws), z)
+  +r = Nat.add(j, w)
+  R.trans(fx, Pos(d, xs, st, base, ls, t, hi, lo, s), Pos(e, Fr.put(t, rest, ws), st1, base, ls, t, h1, l1, s), Done(m2, e, ws, base, ls, t, s), Nat.add(Co.Cost(xs, z), r), r, Co.Cost(ws, z),
+    R.block(fx, Pos(d, xs, st, base, ls, t, hi, lo, s), Pos(d, Nil{}, st1, base, ls, t, h1, l1, s), Pos(e, Fr.put(t, rest, ws), st1, base, ls, t, h1, l1, s), Co.Cost(xs, z), r, p,
+      S.end(fx, e, 1n, Nat.sub(List.length(&2, Sx.Wasm.Value, Vals(st, base)), 0n), k, Vals(st1, base), put(ls, t, S.V(H.W64(h1, l1))), s)),
+    R.wide(fx, Pos(e, Fr.put(t, rest, ws), st1, base, ls, t, h1, l1, s), Done(m2, e, ws, base, ls, t, s), w, Co.Cost(ws, z), r, Co.Cost(ws, z), q, Co.add.r(j, w), K.le.refl(Co.Cost(ws, z))))
 
 # an if whose branch c gets to the end of its block, then the rest
-def if.run(m: Maybe<&2, Mc>, c: Bool, +a: List<&2, Fr>, +b: List<&2, Fr>, +rest: List<&2, Fr>, +fx: Ex.Wasm.Fixed, +e: S.Env, +t: U32, +ws: List<&2, C.As>, +st: Els(), +base: Values(), +ls: Values(), +hi: U32, +lo: U32, +s: Ex.Wasm.Store, +m2: Mc,
+def if.run(m: Maybe<&2, Mc>, c: Bool, +a: List<&2, Fr>, +b: List<&2, Fr>, +rest: List<&2, Fr>, +fx: Ex.Wasm.Fixed, +e: S.Env, +t: U32, +ws: List<&2, C.As>, +st: Els(), +base: Values(), +ls: Values(), +hi: U32, +lo: U32, +s: Ex.Wasm.Store, +m2: Mc, +z: Nat,
   +q: {Bool.pick(Maybe<&2, Mc>, c, Fr.exec(a, st, hi, lo), Fr.exec(b, st, hi, lo)) == m : Maybe<&2, Mc>}, eq: {Then.mc(m, st1 => h => l => Fr.exec(rest, st1, h, l)) == Some{m2} : Maybe<&2, Mc>},
-  iha: @m1: Mc -> @d: {Fr.exec(a, st, hi, lo) == Some{m1} : Maybe<&2, Mc>} -> R.Goes(fx, Pos(Env.block(e, C.As.code(Fr.put(t, rest, ws), Nil{}), Vals(st, base)), Fr.put(t, a, Nil{}), st, base, ls, t, hi, lo, s), Done(m1, Env.block(e, C.As.code(Fr.put(t, rest, ws), Nil{}), Vals(st, base)), Nil{}, base, ls, t, s)),
-  ihb: @m1: Mc -> @d: {Fr.exec(b, st, hi, lo) == Some{m1} : Maybe<&2, Mc>} -> R.Goes(fx, Pos(Env.block(e, C.As.code(Fr.put(t, rest, ws), Nil{}), Vals(st, base)), Fr.put(t, b, Nil{}), st, base, ls, t, hi, lo, s), Done(m1, Env.block(e, C.As.code(Fr.put(t, rest, ws), Nil{}), Vals(st, base)), Nil{}, base, ls, t, s)),
-  ih: @st1: Els() -> @h: U32 -> @l: U32 -> @d: {Fr.exec(rest, st1, h, l) == Some{m2} : Maybe<&2, Mc>} -> R.Goes(fx, Pos(e, Fr.put(t, rest, ws), st1, base, ls, t, h, l, s), Done(m2, e, ws, base, ls, t, s))) ->
-  R.Goes(fx, Pos(e, Con{C.As.if{Fr.put(t, a, Nil{}), Fr.put(t, b, Nil{})}, Fr.put(t, rest, ws)}, Con{El.t{c}, st}, base, ls, t, hi, lo, s), Done(m2, e, ws, base, ls, t, s)):
+  iha: @m1: Mc -> @d: {Fr.exec(a, st, hi, lo) == Some{m1} : Maybe<&2, Mc>} -> Gets(fx, Env.block(e, C.As.code(Fr.put(t, rest, ws), Nil{}), Vals(st, base)), Fr.put(t, a, Nil{}), st, base, ls, t, hi, lo, s, m1, Nil{}, z),
+  ihb: @m1: Mc -> @d: {Fr.exec(b, st, hi, lo) == Some{m1} : Maybe<&2, Mc>} -> Gets(fx, Env.block(e, C.As.code(Fr.put(t, rest, ws), Nil{}), Vals(st, base)), Fr.put(t, b, Nil{}), st, base, ls, t, hi, lo, s, m1, Nil{}, z),
+  ih: @st1: Els() -> @h: U32 -> @l: U32 -> @d: {Fr.exec(rest, st1, h, l) == Some{m2} : Maybe<&2, Mc>} -> Gets(fx, e, Fr.put(t, rest, ws), st1, base, ls, t, h, l, s, m2, ws, z)) ->
+  Gets(fx, e, Con{C.As.if{Fr.put(t, a, Nil{}), Fr.put(t, b, Nil{})}, Fr.put(t, rest, ws)}, Con{El.t{c}, st}, base, ls, t, hi, lo, s, m2, ws, z):
   match m c:
     case None{} +c0:
-      K.none.some(Mc, R.Goes(fx, Pos(e, Con{C.As.if{Fr.put(t, a, Nil{}), Fr.put(t, b, Nil{})}, Fr.put(t, rest, ws)}, Con{El.t{c0}, st}, base, ls, t, hi, lo, s), Done(m2, e, ws, base, ls, t, s)), m2, eq)
+      K.none.some(Mc, Gets(fx, e, Con{C.As.if{Fr.put(t, a, Nil{}), Fr.put(t, b, Nil{})}, Fr.put(t, rest, ws)}, Con{El.t{c0}, st}, base, ls, t, hi, lo, s, m2, ws, z), m2, eq)
     case Some{Mc{+st1, +h1, +l1}} True{}:
       +k = C.As.code(Fr.put(t, rest, ws), Nil{})
-      +d = Env.block(e, k, Vals(st, base))
-      +vs = put(ls, t, S.V(H.W64(hi, lo)))
-      R.then(fx, Pos(e, Con{C.As.if{Fr.put(t, a, Nil{}), Fr.put(t, b, Nil{})}, Fr.put(t, rest, ws)}, Con{El.t{True{}}, st}, base, ls, t, hi, lo, s), Pos(d, Fr.put(t, a, Nil{}), st, base, ls, t, hi, lo, s), Done(m2, e, ws, base, ls, t, s),
-        S.if(fx, e, True{}, C.As.code(Fr.put(t, a, Nil{}), Nil{}), C.As.code(Fr.put(t, b, Nil{}), Nil{}), k, Vals(st, base), vs, s),
-        R.trans(fx, Pos(d, Fr.put(t, a, Nil{}), st, base, ls, t, hi, lo, s), Pos(d, Nil{}, st1, base, ls, t, h1, l1, s), Done(m2, e, ws, base, ls, t, s), iha(Mc{st1, h1, l1}, q),
-          R.then(fx, Pos(d, Nil{}, st1, base, ls, t, h1, l1, s), Pos(e, Fr.put(t, rest, ws), st1, base, ls, t, h1, l1, s), Done(m2, e, ws, base, ls, t, s),
-            S.end(fx, e, 1n, Nat.sub(List.length(&2, Sx.Wasm.Value, Vals(st, base)), 0n), k, Vals(st1, base), put(ls, t, S.V(H.W64(h1, l1))), s), ih(st1, h1, l1, eq))))
+      +ca = Co.Cost(Fr.put(t, a, Nil{}), z)
+      +cb = Co.Cost(Fr.put(t, b, Nil{}), z)
+      R.then(fx, Pos(e, Con{C.As.if{Fr.put(t, a, Nil{}), Fr.put(t, b, Nil{})}, Fr.put(t, rest, ws)}, Con{El.t{True{}}, st}, base, ls, t, hi, lo, s), Pos(Env.block(e, k, Vals(st, base)), Fr.put(t, a, Nil{}), st, base, ls, t, hi, lo, s), Done(m2, e, ws, base, ls, t, s),
+        Nat.add(ca, Nat.add(cb, Co.Cost(Fr.put(t, rest, ws), z))), Co.Cost(ws, z),
+        S.if(fx, e, True{}, C.As.code(Fr.put(t, a, Nil{}), Nil{}), C.As.code(Fr.put(t, b, Nil{}), Nil{}), k, Vals(st, base), put(ls, t, S.V(H.W64(hi, lo))), s),
+        branch(Fr.put(t, a, Nil{}), rest, fx, e, t, ws, st, base, ls, hi, lo, s, m2, z, cb, st1, h1, l1, iha(Mc{st1, h1, l1}, q), ih(st1, h1, l1, eq)))
     case Some{Mc{+st1, +h1, +l1}} False{}:
       +k = C.As.code(Fr.put(t, rest, ws), Nil{})
-      +d = Env.block(e, k, Vals(st, base))
-      +vs = put(ls, t, S.V(H.W64(hi, lo)))
-      R.then(fx, Pos(e, Con{C.As.if{Fr.put(t, a, Nil{}), Fr.put(t, b, Nil{})}, Fr.put(t, rest, ws)}, Con{El.t{False{}}, st}, base, ls, t, hi, lo, s), Pos(d, Fr.put(t, b, Nil{}), st, base, ls, t, hi, lo, s), Done(m2, e, ws, base, ls, t, s),
-        S.if(fx, e, False{}, C.As.code(Fr.put(t, a, Nil{}), Nil{}), C.As.code(Fr.put(t, b, Nil{}), Nil{}), k, Vals(st, base), vs, s),
-        R.trans(fx, Pos(d, Fr.put(t, b, Nil{}), st, base, ls, t, hi, lo, s), Pos(d, Nil{}, st1, base, ls, t, h1, l1, s), Done(m2, e, ws, base, ls, t, s), ihb(Mc{st1, h1, l1}, q),
-          R.then(fx, Pos(d, Nil{}, st1, base, ls, t, h1, l1, s), Pos(e, Fr.put(t, rest, ws), st1, base, ls, t, h1, l1, s), Done(m2, e, ws, base, ls, t, s),
-            S.end(fx, e, 1n, Nat.sub(List.length(&2, Sx.Wasm.Value, Vals(st, base)), 0n), k, Vals(st1, base), put(ls, t, S.V(H.W64(h1, l1))), s), ih(st1, h1, l1, eq))))
+      +ca = Co.Cost(Fr.put(t, a, Nil{}), z)
+      +cb = Co.Cost(Fr.put(t, b, Nil{}), z)
+      %K.add.swap(ca, cb, Co.Cost(Fr.put(t, rest, ws), z)) : R.Goes(fx, Pos(e, Con{C.As.if{Fr.put(t, a, Nil{}), Fr.put(t, b, Nil{})}, Fr.put(t, rest, ws)}, Con{El.t{False{}}, st}, base, ls, t, hi, lo, s), Done(m2, e, ws, base, ls, t, s), 1n+_, Co.Cost(ws, z))
+      R.then(fx, Pos(e, Con{C.As.if{Fr.put(t, a, Nil{}), Fr.put(t, b, Nil{})}, Fr.put(t, rest, ws)}, Con{El.t{False{}}, st}, base, ls, t, hi, lo, s), Pos(Env.block(e, k, Vals(st, base)), Fr.put(t, b, Nil{}), st, base, ls, t, hi, lo, s), Done(m2, e, ws, base, ls, t, s),
+        Nat.add(cb, Nat.add(ca, Co.Cost(Fr.put(t, rest, ws), z))), Co.Cost(ws, z),
+        S.if(fx, e, False{}, C.As.code(Fr.put(t, a, Nil{}), Nil{}), C.As.code(Fr.put(t, b, Nil{}), Nil{}), k, Vals(st, base), put(ls, t, S.V(H.W64(hi, lo))), s),
+        branch(Fr.put(t, b, Nil{}), rest, fx, e, t, ws, st, base, ls, hi, lo, s, m2, z, ca, st1, h1, l1, ihb(Mc{st1, h1, l1}, q), ih(st1, h1, l1, eq)))
 
 def mask.word(m: C.Mask) -> {S.V(C.Mask.word(m)) == S.V(H.W64(Mask.hi(m), Mask.lo(m))) : Sx.Wasm.Value}:
   match m:
@@ -880,94 +898,94 @@ def mask.word(m: C.Mask) -> {S.V(C.Mask.word(m)) == S.V(H.W64(Mask.hi(m), Mask.l
       {==}
 
 # the model gets from the start of the fragment fs to the code ws after it
-def run(fs: List<&2, Fr>, +fx: Ex.Wasm.Fixed, +e: S.Env, +t: U32, +ws: List<&2, C.As>, st: Els(), +base: Values(), +ls: Values(), +hi: U32, +lo: U32, +s: Ex.Wasm.Store, +m2: Mc, +ht: InLocals(t, ls),
-  +eq: {Fr.exec(fs, st, hi, lo) == Some{m2} : Maybe<&2, Mc>}) -> R.Goes(fx, Pos(e, Fr.put(t, fs, ws), st, base, ls, t, hi, lo, s), Done(m2, e, ws, base, ls, t, s)):
+def run(fs: List<&2, Fr>, +fx: Ex.Wasm.Fixed, +e: S.Env, +t: U32, +ws: List<&2, C.As>, st: Els(), +base: Values(), +ls: Values(), +hi: U32, +lo: U32, +s: Ex.Wasm.Store, +m2: Mc, +z: Nat, +ht: InLocals(t, ls),
+  +eq: {Fr.exec(fs, st, hi, lo) == Some{m2} : Maybe<&2, Mc>}) -> Gets(fx, e, Fr.put(t, fs, ws), st, base, ls, t, hi, lo, s, m2, ws, z):
   match fs st:
     case Nil{} +st0:
-      %K.some.inj(Mc, Mc{st0, hi, lo}, m2, eq) : R.Goes(fx, Pos(e, ws, st0, base, ls, t, hi, lo, s), Done(_, e, ws, base, ls, t, s))
-      R.here(fx, Pos(e, ws, st0, base, ls, t, hi, lo, s))
+      %K.some.inj(Mc, Mc{st0, hi, lo}, m2, eq) : Gets(fx, e, ws, st0, base, ls, t, hi, lo, s, _, ws, z)
+      R.here(fx, Pos(e, ws, st0, base, ls, t, hi, lo, s), Co.Cost(ws, z))
     case Con{Fr.as{C.As.op{+o}}, +rest} +st0:
-      st.run(Op.exec(o, st0), o, rest, fx, e, t, ws, st0, base, ls, hi, lo, s, m2, {==}, eq, st1 => d => run(rest, fx, e, t, ws, st1, base, ls, hi, lo, s, m2, ht, d))
+      st.run(Op.exec(o, st0), o, rest, fx, e, t, ws, st0, base, ls, hi, lo, s, m2, z, {==}, eq, st1 => d => run(rest, fx, e, t, ws, st1, base, ls, hi, lo, s, m2, z, ht, d))
     case Con{Fr.as{C.As.i32{+x}}, +rest} +st0:
-      R.then(fx, Pos(e, Con{C.As.i32{x}, Fr.put(t, rest, ws)}, st0, base, ls, t, hi, lo, s), Pos(e, Fr.put(t, rest, ws), Con{El.u{x}, st0}, base, ls, t, hi, lo, s), Done(m2, e, ws, base, ls, t, s),
+      R.then(fx, Pos(e, Con{C.As.i32{x}, Fr.put(t, rest, ws)}, st0, base, ls, t, hi, lo, s), Pos(e, Fr.put(t, rest, ws), Con{El.u{x}, st0}, base, ls, t, hi, lo, s), Done(m2, e, ws, base, ls, t, s), Co.Cost(Fr.put(t, rest, ws), z), Co.Cost(ws, z),
         S.const(fx, e, S.I(x), C.As.code(Fr.put(t, rest, ws), Nil{}), Vals(st0, base), put(ls, t, S.V(H.W64(hi, lo))), s),
-        run(rest, fx, e, t, ws, Con{El.u{x}, st0}, base, ls, hi, lo, s, m2, ht, eq))
+        run(rest, fx, e, t, ws, Con{El.u{x}, st0}, base, ls, hi, lo, s, m2, z, ht, eq))
     case Con{Fr.as{C.As.i64{+h, +l}}, +rest} +st0:
-      R.then(fx, Pos(e, Con{C.As.i64{h, l}, Fr.put(t, rest, ws)}, st0, base, ls, t, hi, lo, s), Pos(e, Fr.put(t, rest, ws), Con{El.w{h, l}, st0}, base, ls, t, hi, lo, s), Done(m2, e, ws, base, ls, t, s),
+      R.then(fx, Pos(e, Con{C.As.i64{h, l}, Fr.put(t, rest, ws)}, st0, base, ls, t, hi, lo, s), Pos(e, Fr.put(t, rest, ws), Con{El.w{h, l}, st0}, base, ls, t, hi, lo, s), Done(m2, e, ws, base, ls, t, s), Co.Cost(Fr.put(t, rest, ws), z), Co.Cost(ws, z),
         S.const(fx, e, S.V(H.W64(h, l)), C.As.code(Fr.put(t, rest, ws), Nil{}), Vals(st0, base), put(ls, t, S.V(H.W64(hi, lo))), s),
-        run(rest, fx, e, t, ws, Con{El.w{h, l}, st0}, base, ls, hi, lo, s, m2, ht, eq))
+        run(rest, fx, e, t, ws, Con{El.w{h, l}, st0}, base, ls, hi, lo, s, m2, z, ht, eq))
     case Con{Fr.as{C.As.ten{+h, +l}}, +rest} +st0:
-      R.then(fx, Pos(e, Con{C.As.ten{h, l}, Fr.put(t, rest, ws)}, st0, base, ls, t, hi, lo, s), Pos(e, Fr.put(t, rest, ws), Con{El.w{h, l}, st0}, base, ls, t, hi, lo, s), Done(m2, e, ws, base, ls, t, s),
+      R.then(fx, Pos(e, Con{C.As.ten{h, l}, Fr.put(t, rest, ws)}, st0, base, ls, t, hi, lo, s), Pos(e, Fr.put(t, rest, ws), Con{El.w{h, l}, st0}, base, ls, t, hi, lo, s), Done(m2, e, ws, base, ls, t, s), Co.Cost(Fr.put(t, rest, ws), z), Co.Cost(ws, z),
         S.const(fx, e, S.V(H.W64(h, l)), C.As.code(Fr.put(t, rest, ws), Nil{}), Vals(st0, base), put(ls, t, S.V(H.W64(hi, lo))), s),
-        run(rest, fx, e, t, ws, Con{El.w{h, l}, st0}, base, ls, hi, lo, s, m2, ht, eq))
+        run(rest, fx, e, t, ws, Con{El.w{h, l}, st0}, base, ls, hi, lo, s, m2, z, ht, eq))
     case Con{Fr.as{C.As.low{+h, +l}}, +rest} +st0:
-      R.then(fx, Pos(e, Con{C.As.low{h, l}, Fr.put(t, rest, ws)}, st0, base, ls, t, hi, lo, s), Pos(e, Fr.put(t, rest, ws), Con{El.w{h, l}, st0}, base, ls, t, hi, lo, s), Done(m2, e, ws, base, ls, t, s),
+      R.then(fx, Pos(e, Con{C.As.low{h, l}, Fr.put(t, rest, ws)}, st0, base, ls, t, hi, lo, s), Pos(e, Fr.put(t, rest, ws), Con{El.w{h, l}, st0}, base, ls, t, hi, lo, s), Done(m2, e, ws, base, ls, t, s), Co.Cost(Fr.put(t, rest, ws), z), Co.Cost(ws, z),
         S.const(fx, e, S.V(H.W64(h, l)), C.As.code(Fr.put(t, rest, ws), Nil{}), Vals(st0, base), put(ls, t, S.V(H.W64(hi, lo))), s),
-        run(rest, fx, e, t, ws, Con{El.w{h, l}, st0}, base, ls, hi, lo, s, m2, ht, eq))
+        run(rest, fx, e, t, ws, Con{El.w{h, l}, st0}, base, ls, hi, lo, s, m2, z, ht, eq))
     case Con{Fr.as{C.As.four{+x}}, +rest} +st0:
-      R.then(fx, Pos(e, Con{C.As.four{x}, Fr.put(t, rest, ws)}, st0, base, ls, t, hi, lo, s), Pos(e, Fr.put(t, rest, ws), Con{El.w{0, x}, st0}, base, ls, t, hi, lo, s), Done(m2, e, ws, base, ls, t, s),
+      R.then(fx, Pos(e, Con{C.As.four{x}, Fr.put(t, rest, ws)}, st0, base, ls, t, hi, lo, s), Pos(e, Fr.put(t, rest, ws), Con{El.w{0, x}, st0}, base, ls, t, hi, lo, s), Done(m2, e, ws, base, ls, t, s), Co.Cost(Fr.put(t, rest, ws), z), Co.Cost(ws, z),
         S.const(fx, e, S.V(H.W64(0, x)), C.As.code(Fr.put(t, rest, ws), Nil{}), Vals(st0, base), put(ls, t, S.V(H.W64(hi, lo))), s),
-        run(rest, fx, e, t, ws, Con{El.w{0, x}, st0}, base, ls, hi, lo, s, m2, ht, eq))
+        run(rest, fx, e, t, ws, Con{El.w{0, x}, st0}, base, ls, hi, lo, s, m2, z, ht, eq))
     case Con{Fr.as{C.As.mask{+m}}, +rest} +st0:
-      R.then(fx, Pos(e, Con{C.As.mask{m}, Fr.put(t, rest, ws)}, st0, base, ls, t, hi, lo, s), Pos(e, Fr.put(t, rest, ws), Con{El.w{Mask.hi(m), Mask.lo(m)}, st0}, base, ls, t, hi, lo, s), Done(m2, e, ws, base, ls, t, s),
+      R.then(fx, Pos(e, Con{C.As.mask{m}, Fr.put(t, rest, ws)}, st0, base, ls, t, hi, lo, s), Pos(e, Fr.put(t, rest, ws), Con{El.w{Mask.hi(m), Mask.lo(m)}, st0}, base, ls, t, hi, lo, s), Done(m2, e, ws, base, ls, t, s), Co.Cost(Fr.put(t, rest, ws), z), Co.Cost(ws, z),
         (%mask.word(m) : {R.Cfg.step(fx, Pos(e, Con{C.As.mask{m}, Fr.put(t, rest, ws)}, st0, base, ls, t, hi, lo, s)) == S.At(e, C.As.code(Fr.put(t, rest, ws), Nil{}), Con{_, Vals(st0, base)}, put(ls, t, S.V(H.W64(hi, lo))), s) : R.Cfg};
          S.const(fx, e, S.V(C.Mask.word(m)), C.As.code(Fr.put(t, rest, ws), Nil{}), Vals(st0, base), put(ls, t, S.V(H.W64(hi, lo))), s)
          : {R.Cfg.step(fx, Pos(e, Con{C.As.mask{m}, Fr.put(t, rest, ws)}, st0, base, ls, t, hi, lo, s)) == Pos(e, Fr.put(t, rest, ws), Con{El.w{Mask.hi(m), Mask.lo(m)}, st0}, base, ls, t, hi, lo, s) : R.Cfg}),
-        run(rest, fx, e, t, ws, Con{El.w{Mask.hi(m), Mask.lo(m)}, st0}, base, ls, hi, lo, s, m2, ht, eq))
+        run(rest, fx, e, t, ws, Con{El.w{Mask.hi(m), Mask.lo(m)}, st0}, base, ls, hi, lo, s, m2, z, ht, eq))
     case Con{Fr.get{}, +rest} +st0:
-      R.then(fx, Pos(e, Con{C.As.get{t}, Fr.put(t, rest, ws)}, st0, base, ls, t, hi, lo, s), Pos(e, Fr.put(t, rest, ws), Con{El.w{hi, lo}, st0}, base, ls, t, hi, lo, s), Done(m2, e, ws, base, ls, t, s),
+      R.then(fx, Pos(e, Con{C.As.get{t}, Fr.put(t, rest, ws)}, st0, base, ls, t, hi, lo, s), Pos(e, Fr.put(t, rest, ws), Con{El.w{hi, lo}, st0}, base, ls, t, hi, lo, s), Done(m2, e, ws, base, ls, t, s), Co.Cost(Fr.put(t, rest, ws), z), Co.Cost(ws, z),
         S.get(fx, e, t, S.V(H.W64(hi, lo)), C.As.code(Fr.put(t, rest, ws), Nil{}), Vals(st0, base), put(ls, t, S.V(H.W64(hi, lo))), s, at.put(ls, t, S.V(H.W64(hi, lo)), ht)),
-        run(rest, fx, e, t, ws, Con{El.w{hi, lo}, st0}, base, ls, hi, lo, s, m2, ht, eq))
+        run(rest, fx, e, t, ws, Con{El.w{hi, lo}, st0}, base, ls, hi, lo, s, m2, z, ht, eq))
     case Con{Fr.tee{}, +rest} Con{El.w{+h, +l}, +st0}:
-      R.then(fx, Pos(e, Con{C.As.tee{t}, Fr.put(t, rest, ws)}, Con{El.w{h, l}, st0}, base, ls, t, hi, lo, s), Pos(e, Fr.put(t, rest, ws), Con{El.w{h, l}, st0}, base, ls, t, h, l, s), Done(m2, e, ws, base, ls, t, s),
+      R.then(fx, Pos(e, Con{C.As.tee{t}, Fr.put(t, rest, ws)}, Con{El.w{h, l}, st0}, base, ls, t, hi, lo, s), Pos(e, Fr.put(t, rest, ws), Con{El.w{h, l}, st0}, base, ls, t, h, l, s), Done(m2, e, ws, base, ls, t, s), Co.Cost(Fr.put(t, rest, ws), z), Co.Cost(ws, z),
         (%put.put(ls, t, S.V(H.W64(hi, lo)), S.V(H.W64(h, l))) : {R.Cfg.step(fx, Pos(e, Con{C.As.tee{t}, Fr.put(t, rest, ws)}, Con{El.w{h, l}, st0}, base, ls, t, hi, lo, s)) == S.At(e, C.As.code(Fr.put(t, rest, ws), Nil{}), Vals(Con{El.w{h, l}, st0}, base), _, s) : R.Cfg};
          S.tee(fx, e, t, S.V(H.W64(h, l)), C.As.code(Fr.put(t, rest, ws), Nil{}), Vals(st0, base), put(ls, t, S.V(H.W64(hi, lo))), s)
          : {R.Cfg.step(fx, Pos(e, Con{C.As.tee{t}, Fr.put(t, rest, ws)}, Con{El.w{h, l}, st0}, base, ls, t, hi, lo, s)) == Pos(e, Fr.put(t, rest, ws), Con{El.w{h, l}, st0}, base, ls, t, h, l, s) : R.Cfg}),
-        run(rest, fx, e, t, ws, Con{El.w{h, l}, st0}, base, ls, h, l, s, m2, ht, eq))
+        run(rest, fx, e, t, ws, Con{El.w{h, l}, st0}, base, ls, h, l, s, m2, z, ht, eq))
     case Con{Fr.if{+a, +b}, +rest} Con{El.t{+c}, +st0}:
       +d = Env.block(e, C.As.code(Fr.put(t, rest, ws), Nil{}), Vals(st0, base))
-      if.run(Bool.pick(Maybe<&2, Mc>, c, Fr.exec(a, st0, hi, lo), Fr.exec(b, st0, hi, lo)), c, a, b, rest, fx, e, t, ws, st0, base, ls, hi, lo, s, m2, {==}, eq,
-        m1 => q => run(a, fx, d, t, Nil{}, st0, base, ls, hi, lo, s, m1, ht, q), m1 => q => run(b, fx, d, t, Nil{}, st0, base, ls, hi, lo, s, m1, ht, q),
-        st1 => h => l => q => run(rest, fx, e, t, ws, st1, base, ls, h, l, s, m2, ht, q))
+      if.run(Bool.pick(Maybe<&2, Mc>, c, Fr.exec(a, st0, hi, lo), Fr.exec(b, st0, hi, lo)), c, a, b, rest, fx, e, t, ws, st0, base, ls, hi, lo, s, m2, z, {==}, eq,
+        m1 => q => run(a, fx, d, t, Nil{}, st0, base, ls, hi, lo, s, m1, z, ht, q), m1 => q => run(b, fx, d, t, Nil{}, st0, base, ls, hi, lo, s, m1, z, ht, q),
+        st1 => h => l => q => run(rest, fx, e, t, ws, st1, base, ls, h, l, s, m2, z, ht, q))
     case Con{Fr.tee{}, +rest} Nil{}:
-      K.none.some(Mc, R.Goes(fx, Pos(e, Fr.put(t, Con{Fr.tee{}, rest}, ws), Nil{}, base, ls, t, hi, lo, s), Done(m2, e, ws, base, ls, t, s)), m2, eq)
+      K.none.some(Mc, Gets(fx, e, Fr.put(t, Con{Fr.tee{}, rest}, ws), Nil{}, base, ls, t, hi, lo, s, m2, ws, z), m2, eq)
     case Con{Fr.tee{}, +rest} Con{El.u{+x}, +st0}:
-      K.none.some(Mc, R.Goes(fx, Pos(e, Fr.put(t, Con{Fr.tee{}, rest}, ws), Con{El.u{x}, st0}, base, ls, t, hi, lo, s), Done(m2, e, ws, base, ls, t, s)), m2, eq)
+      K.none.some(Mc, Gets(fx, e, Fr.put(t, Con{Fr.tee{}, rest}, ws), Con{El.u{x}, st0}, base, ls, t, hi, lo, s, m2, ws, z), m2, eq)
     case Con{Fr.tee{}, +rest} Con{El.t{+b}, +st0}:
-      K.none.some(Mc, R.Goes(fx, Pos(e, Fr.put(t, Con{Fr.tee{}, rest}, ws), Con{El.t{b}, st0}, base, ls, t, hi, lo, s), Done(m2, e, ws, base, ls, t, s)), m2, eq)
+      K.none.some(Mc, Gets(fx, e, Fr.put(t, Con{Fr.tee{}, rest}, ws), Con{El.t{b}, st0}, base, ls, t, hi, lo, s, m2, ws, z), m2, eq)
     case Con{Fr.if{+a, +b}, +rest} Nil{}:
-      K.none.some(Mc, R.Goes(fx, Pos(e, Fr.put(t, Con{Fr.if{a, b}, rest}, ws), Nil{}, base, ls, t, hi, lo, s), Done(m2, e, ws, base, ls, t, s)), m2, eq)
+      K.none.some(Mc, Gets(fx, e, Fr.put(t, Con{Fr.if{a, b}, rest}, ws), Nil{}, base, ls, t, hi, lo, s, m2, ws, z), m2, eq)
     case Con{Fr.if{+a, +b}, +rest} Con{El.u{+x}, +st0}:
-      K.none.some(Mc, R.Goes(fx, Pos(e, Fr.put(t, Con{Fr.if{a, b}, rest}, ws), Con{El.u{x}, st0}, base, ls, t, hi, lo, s), Done(m2, e, ws, base, ls, t, s)), m2, eq)
+      K.none.some(Mc, Gets(fx, e, Fr.put(t, Con{Fr.if{a, b}, rest}, ws), Con{El.u{x}, st0}, base, ls, t, hi, lo, s, m2, ws, z), m2, eq)
     case Con{Fr.if{+a, +b}, +rest} Con{El.w{+h, +l}, +st0}:
-      K.none.some(Mc, R.Goes(fx, Pos(e, Fr.put(t, Con{Fr.if{a, b}, rest}, ws), Con{El.w{h, l}, st0}, base, ls, t, hi, lo, s), Done(m2, e, ws, base, ls, t, s)), m2, eq)
+      K.none.some(Mc, Gets(fx, e, Fr.put(t, Con{Fr.if{a, b}, rest}, ws), Con{El.w{h, l}, st0}, base, ls, t, hi, lo, s, m2, ws, z), m2, eq)
     case Con{Fr.as{C.As.get{+i}}, +rest} +st0:
-      K.none.some(Mc, R.Goes(fx, Pos(e, Fr.put(t, Con{Fr.as{C.As.get{i}}, rest}, ws), st0, base, ls, t, hi, lo, s), Done(m2, e, ws, base, ls, t, s)), m2, eq)
+      K.none.some(Mc, Gets(fx, e, Fr.put(t, Con{Fr.as{C.As.get{i}}, rest}, ws), st0, base, ls, t, hi, lo, s, m2, ws, z), m2, eq)
     case Con{Fr.as{C.As.set{+i}}, +rest} +st0:
-      K.none.some(Mc, R.Goes(fx, Pos(e, Fr.put(t, Con{Fr.as{C.As.set{i}}, rest}, ws), st0, base, ls, t, hi, lo, s), Done(m2, e, ws, base, ls, t, s)), m2, eq)
+      K.none.some(Mc, Gets(fx, e, Fr.put(t, Con{Fr.as{C.As.set{i}}, rest}, ws), st0, base, ls, t, hi, lo, s, m2, ws, z), m2, eq)
     case Con{Fr.as{C.As.tee{+i}}, +rest} +st0:
-      K.none.some(Mc, R.Goes(fx, Pos(e, Fr.put(t, Con{Fr.as{C.As.tee{i}}, rest}, ws), st0, base, ls, t, hi, lo, s), Done(m2, e, ws, base, ls, t, s)), m2, eq)
+      K.none.some(Mc, Gets(fx, e, Fr.put(t, Con{Fr.as{C.As.tee{i}}, rest}, ws), st0, base, ls, t, hi, lo, s, m2, ws, z), m2, eq)
     case Con{Fr.as{C.As.reg{+i}}, +rest} +st0:
-      K.none.some(Mc, R.Goes(fx, Pos(e, Fr.put(t, Con{Fr.as{C.As.reg{i}}, rest}, ws), st0, base, ls, t, hi, lo, s), Done(m2, e, ws, base, ls, t, s)), m2, eq)
+      K.none.some(Mc, Gets(fx, e, Fr.put(t, Con{Fr.as{C.As.reg{i}}, rest}, ws), st0, base, ls, t, hi, lo, s, m2, ws, z), m2, eq)
     case Con{Fr.as{C.As.reg_set{+i}}, +rest} +st0:
-      K.none.some(Mc, R.Goes(fx, Pos(e, Fr.put(t, Con{Fr.as{C.As.reg_set{i}}, rest}, ws), st0, base, ls, t, hi, lo, s), Done(m2, e, ws, base, ls, t, s)), m2, eq)
+      K.none.some(Mc, Gets(fx, e, Fr.put(t, Con{Fr.as{C.As.reg_set{i}}, rest}, ws), st0, base, ls, t, hi, lo, s, m2, ws, z), m2, eq)
     case Con{Fr.as{C.As.load{+o}}, +rest} +st0:
-      K.none.some(Mc, R.Goes(fx, Pos(e, Fr.put(t, Con{Fr.as{C.As.load{o}}, rest}, ws), st0, base, ls, t, hi, lo, s), Done(m2, e, ws, base, ls, t, s)), m2, eq)
+      K.none.some(Mc, Gets(fx, e, Fr.put(t, Con{Fr.as{C.As.load{o}}, rest}, ws), st0, base, ls, t, hi, lo, s, m2, ws, z), m2, eq)
     case Con{Fr.as{C.As.store{+o}}, +rest} +st0:
-      K.none.some(Mc, R.Goes(fx, Pos(e, Fr.put(t, Con{Fr.as{C.As.store{o}}, rest}, ws), st0, base, ls, t, hi, lo, s), Done(m2, e, ws, base, ls, t, s)), m2, eq)
+      K.none.some(Mc, Gets(fx, e, Fr.put(t, Con{Fr.as{C.As.store{o}}, rest}, ws), st0, base, ls, t, hi, lo, s, m2, ws, z), m2, eq)
     case Con{Fr.as{C.As.load8{}}, +rest} +st0:
-      K.none.some(Mc, R.Goes(fx, Pos(e, Fr.put(t, Con{Fr.as{C.As.load8{}}, rest}, ws), st0, base, ls, t, hi, lo, s), Done(m2, e, ws, base, ls, t, s)), m2, eq)
+      K.none.some(Mc, Gets(fx, e, Fr.put(t, Con{Fr.as{C.As.load8{}}, rest}, ws), st0, base, ls, t, hi, lo, s, m2, ws, z), m2, eq)
     case Con{Fr.as{C.As.store8{}}, +rest} +st0:
-      K.none.some(Mc, R.Goes(fx, Pos(e, Fr.put(t, Con{Fr.as{C.As.store8{}}, rest}, ws), st0, base, ls, t, hi, lo, s), Done(m2, e, ws, base, ls, t, s)), m2, eq)
+      K.none.some(Mc, Gets(fx, e, Fr.put(t, Con{Fr.as{C.As.store8{}}, rest}, ws), st0, base, ls, t, hi, lo, s, m2, ws, z), m2, eq)
     case Con{Fr.as{C.As.grow{}}, +rest} +st0:
-      K.none.some(Mc, R.Goes(fx, Pos(e, Fr.put(t, Con{Fr.as{C.As.grow{}}, rest}, ws), st0, base, ls, t, hi, lo, s), Done(m2, e, ws, base, ls, t, s)), m2, eq)
+      K.none.some(Mc, Gets(fx, e, Fr.put(t, Con{Fr.as{C.As.grow{}}, rest}, ws), st0, base, ls, t, hi, lo, s, m2, ws, z), m2, eq)
     case Con{Fr.as{C.As.call{+f}}, +rest} +st0:
-      K.none.some(Mc, R.Goes(fx, Pos(e, Fr.put(t, Con{Fr.as{C.As.call{f}}, rest}, ws), st0, base, ls, t, hi, lo, s), Done(m2, e, ws, base, ls, t, s)), m2, eq)
+      K.none.some(Mc, Gets(fx, e, Fr.put(t, Con{Fr.as{C.As.call{f}}, rest}, ws), st0, base, ls, t, hi, lo, s, m2, ws, z), m2, eq)
     case Con{Fr.as{C.As.tail{+y, +f}}, +rest} +st0:
-      K.none.some(Mc, R.Goes(fx, Pos(e, Fr.put(t, Con{Fr.as{C.As.tail{y, f}}, rest}, ws), st0, base, ls, t, hi, lo, s), Done(m2, e, ws, base, ls, t, s)), m2, eq)
+      K.none.some(Mc, Gets(fx, e, Fr.put(t, Con{Fr.as{C.As.tail{y, f}}, rest}, ws), st0, base, ls, t, hi, lo, s, m2, ws, z), m2, eq)
     case Con{Fr.as{C.As.goto{+y}}, +rest} +st0:
-      K.none.some(Mc, R.Goes(fx, Pos(e, Fr.put(t, Con{Fr.as{C.As.goto{y}}, rest}, ws), st0, base, ls, t, hi, lo, s), Done(m2, e, ws, base, ls, t, s)), m2, eq)
+      K.none.some(Mc, Gets(fx, e, Fr.put(t, Con{Fr.as{C.As.goto{y}}, rest}, ws), st0, base, ls, t, hi, lo, s, m2, ws, z), m2, eq)
     case Con{Fr.as{C.As.if{+a, +b}}, +rest} +st0:
-      K.none.some(Mc, R.Goes(fx, Pos(e, Fr.put(t, Con{Fr.as{C.As.if{a, b}}, rest}, ws), st0, base, ls, t, hi, lo, s), Done(m2, e, ws, base, ls, t, s)), m2, eq)
+      K.none.some(Mc, Gets(fx, e, Fr.put(t, Con{Fr.as{C.As.if{a, b}}, rest}, ws), st0, base, ls, t, hi, lo, s, m2, ws, z), m2, eq)
     case Con{Fr.as{C.As.when{+a}}, +rest} +st0:
-      K.none.some(Mc, R.Goes(fx, Pos(e, Fr.put(t, Con{Fr.as{C.As.when{a}}, rest}, ws), st0, base, ls, t, hi, lo, s), Done(m2, e, ws, base, ls, t, s)), m2, eq)
+      K.none.some(Mc, Gets(fx, e, Fr.put(t, Con{Fr.as{C.As.when{a}}, rest}, ws), st0, base, ls, t, hi, lo, s, m2, ws, z), m2, eq)

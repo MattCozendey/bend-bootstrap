@@ -3,6 +3,7 @@ import ../../Shared/shared.bend as Sd
 import ../../Book/impl.bend as Bk
 import ../../Compiler/Native/impl.bend as Nt
 import ../../Compiler/Drive/impl.bend as Dr
+import ../../Compiler/Link/impl.bend as Lk
 import ../../Compiler/Build/impl.bend as Bd
 import ../../Incremental/impl.bend as Inc
 import ../../Incremental/Session/impl.bend as En
@@ -15,6 +16,35 @@ import ../../Incremental/Session/impl.bend as En
 # Do of src/Session): with a reply, and, unless it is the last one, the server
 # that takes the next command.
 
+# Patches
+# -------
+#
+# The list of all bytes of a large module is so much memory that the collector would
+# move the whole engine at each compile. So the server sends a few patches at a time,
+# and writes their bytes when it is their turn.
+
+# about how many bytes go out at once
+def Reply.room() -> Nat:
+  U32.to_nat(8192)
+
+# the patches of a reply, the last one first, and those after them
+type Cut is Data:
+  Cut{xs: List<&2, Lk.Patch>, ps: List<&2, Lk.Patch>}
+
+def Patches.cut(ps: List<&2, Lk.Patch>, room: Nat, r: List<&2, Lk.Patch>) -> Cut:
+  match ps room:
+    case Con{+p, rest} 1n+m:
+      Patches.cut(rest, Nat.sub(1n+m, Lk.Patch.room(p)), Con{p, r})
+    case ps0 _:
+      Cut{r, ps0}
+
+def Patches.put(xs: List<&2, Lk.Patch>, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
+  match xs:
+    case Nil{}:
+      r
+    case Con{x, rest}:
+      Patches.put(rest, Lk.Patch.put(x, r))
+
 # Commands
 # --------
 
@@ -26,6 +56,8 @@ type Cmd is Data:
   # remove the def k
   Cmd.remove{k: List<&2, Word(8n)>}
   Cmd.compile{}
+  # the next part of the module
+  Cmd.next{}
   # what the optimizer decided for the side s of the def k
   Cmd.log{s: Nt.Side, k: List<&2, Word(8n)>}
   Cmd.halt{}
@@ -35,7 +67,9 @@ type Cmd is Data:
 type Reply is Data:
   # the book is changed; rev: how many times so far
   Reply.ack{rev: U32}
+  # the last part of a module, and one that has others after it
   Reply.module{p: List<&2, Word(8n)>}
+  Reply.part{p: List<&2, Word(8n)>}
   # the calls that it put code in place of or left, in their order; None{}: it left
   # the plain code
   Reply.log{cs: Maybe<&2, List<&2, Dr.Choice>>}
@@ -45,8 +79,9 @@ type Reply is Data:
   Reply.no_book{}
   Reply.no_command{}
 
+# ps: the patches that the host does not have yet
 type Server is Data:
-  Server{st: En.Engine, rev: U32}
+  Server{st: En.Engine, rev: U32, ps: List<&2, Lk.Patch>}
 
 type Turn is Data:
   Turn.halt{r: Reply}
@@ -55,20 +90,20 @@ type Turn is Data:
 # a server without a book. n: how many defs the optimizer may put in place of
 # calls, in each object
 def Server.open(n: Nat) -> Server:
-  Server{En.Engine.open(Bd.Runtime.obj(), n), 0}
+  Server{En.Engine.open(Bd.Runtime.obj(), n), 0, Nil{}}
 
 # Turns
 # -----
 
-def Server.changed(st: En.Engine, +rev: U32) -> Turn:
-  Turn.do{Reply.ack{U32.inc(rev)}, Server{st, U32.inc(rev)}}
+def Server.changed(st: En.Engine, +rev: U32, ps: List<&2, Lk.Patch>) -> Turn:
+  Turn.do{Reply.ack{U32.inc(rev)}, Server{st, U32.inc(rev), ps}}
 
-def Server.load(ds: Maybe<List<&2, Bk.Def>>, st: En.Engine, rev: U32) -> Turn:
+def Server.load(ds: Maybe<List<&2, Bk.Def>>, st: En.Engine, rev: U32, ps: List<&2, Lk.Patch>) -> Turn:
   match ds:
     case Some{ds0}:
-      Server.changed(En.Engine.load(ds0, st), rev)
+      Server.changed(En.Engine.load(ds0, st), rev, ps)
     case None{}:
-      Turn.do{Reply.no_book{}, Server{st, rev}}
+      Turn.do{Reply.no_book{}, Server{st, rev, ps}}
 
 def Defs.upserts(ds: List<&2, Bk.Def>) -> List<&2, Inc.DefDelta>:
   match ds:
@@ -77,17 +112,24 @@ def Defs.upserts(ds: List<&2, Bk.Def>) -> List<&2, Inc.DefDelta>:
     case Con{d, rest}:
       Con{Inc.DefDelta.upsert{d}, Defs.upserts(rest)}
 
-def Server.upsert(ds: Maybe<List<&2, Bk.Def>>, st: En.Engine, rev: U32) -> Turn:
+def Server.upsert(ds: Maybe<List<&2, Bk.Def>>, st: En.Engine, rev: U32, ps: List<&2, Lk.Patch>) -> Turn:
   match ds:
     case Some{ds0}:
-      Server.changed(En.Engine.edit(Defs.upserts(ds0), st), rev)
+      Server.changed(En.Engine.edit(Defs.upserts(ds0), st), rev, ps)
     case None{}:
-      Turn.do{Reply.no_book{}, Server{st, rev}}
+      Turn.do{Reply.no_book{}, Server{st, rev, ps}}
 
-def Server.compiled(c: En.Compiled, rev: U32) -> Turn:
+def Server.cut(c: Cut, st: En.Engine, rev: U32) -> Turn:
   match c:
-    case En.Compiled{p, st}:
-      Turn.do{Reply.module{p}, Server{st, rev}}
+    case Cut{xs, Nil{}}:
+      Turn.do{Reply.module{Patches.put(xs, Nil{})}, Server{st, rev, Nil{}}}
+    case Cut{xs, Con{p, ps}}:
+      Turn.do{Reply.part{Patches.put(xs, Nil{})}, Server{st, rev, Con{p, ps}}}
+
+def Server.compiled(c: En.Compiled, ps: List<&2, Lk.Patch>, rev: U32) -> Turn:
+  match c:
+    case En.Compiled{qs, st, _}:
+      Server.cut(Patches.cut(List.append(&2, Lk.Patch, ps, qs), Reply.room(), Nil{}), st, rev)
 
 def Reply.of(lg: Maybe<&2, Maybe<&2, List<&2, Dr.Choice>>>) -> Reply:
   match lg:
@@ -98,17 +140,19 @@ def Reply.of(lg: Maybe<&2, Maybe<&2, List<&2, Dr.Choice>>>) -> Reply:
 
 def Server.step(sv: Server, c: Cmd) -> Turn:
   match sv c:
-    case Server{st, rev} Cmd.load{p}:
-      Server.load(Bk.Book.read(p), st, rev)
-    case Server{st, rev} Cmd.upsert{p}:
-      Server.upsert(Bk.Book.read(p), st, rev)
-    case Server{st, rev} Cmd.remove{k}:
-      Server.changed(En.Engine.edit([Inc.DefDelta.remove{k}], st), rev)
-    case Server{st, rev} Cmd.compile{}:
-      Server.compiled(En.Engine.compile(st), rev)
-    case Server{+st, rev} Cmd.log{s, k}:
-      Turn.do{Reply.of(En.Engine.log(st, s, k)), Server{st, rev}}
-    case Server{_, rev} Cmd.halt{}:
+    case Server{st, rev, ps} Cmd.load{p}:
+      Server.load(Bk.Book.read(p), st, rev, ps)
+    case Server{st, rev, ps} Cmd.upsert{p}:
+      Server.upsert(Bk.Book.read(p), st, rev, ps)
+    case Server{st, rev, ps} Cmd.remove{k}:
+      Server.changed(En.Engine.edit([Inc.DefDelta.remove{k}], st), rev, ps)
+    case Server{st, rev, ps} Cmd.compile{}:
+      Server.compiled(En.Engine.compile(st), ps, rev)
+    case Server{st, rev, ps} Cmd.next{}:
+      Server.cut(Patches.cut(ps, Reply.room(), Nil{}), st, rev)
+    case Server{+st, rev, ps} Cmd.log{s, k}:
+      Turn.do{Reply.of(En.Engine.log(st, s, k)), Server{st, rev, ps}}
+    case Server{_, rev, _} Cmd.halt{}:
       Turn.halt{Reply.ack{rev}}
     case sv0 Cmd.bad{}:
       Turn.do{Reply.no_command{}, sv0}
@@ -117,10 +161,10 @@ def Server.step(sv: Server, c: Cmd) -> Turn:
 # -----
 #
 # A command is a letter and what it needs: L and U a book, R a name, G a name after
-# c (its calls) or v (its value), C and H nothing. A reply is a letter, too: A and
-# the revision, M and the module, G and the choices, P (plain code), N (nothing
-# known of it), B (no book), or E (no command). A number has 4 bytes, the lowest
-# one first.
+# c (its calls) or v (its value), C, N (the next part) and H nothing. A reply is a
+# letter, too: A and the revision, T and a part of the module, M and its last part, G
+# and the choices, P (plain code), N (nothing known of it, or no part is left), B (no
+# book), or E (no command). A number has 4 bytes, the lowest one first.
 
 def Side.read(is_value: Bool) -> Nt.Side:
   match is_value:
@@ -149,7 +193,8 @@ def Cmd.of(+b: U32, +p: List<&2, Word(8n)>) -> Cmd:
       Cmd.if(U32.is_eq(b, 82), u => Cmd.remove{p}, u =>
         Cmd.if(U32.is_eq(b, 67), u => Cmd.compile{}, u =>
           Cmd.if(U32.is_eq(b, 71), u => Cmd.log.read(p), u =>
-            Cmd.if(U32.is_eq(b, 72), u => Cmd.halt{}, u => Cmd.bad{}))))))
+            Cmd.if(U32.is_eq(b, 78), u => Cmd.next{}, u =>
+              Cmd.if(U32.is_eq(b, 72), u => Cmd.halt{}, u => Cmd.bad{})))))))
 
 def Cmd.read(p: List<&2, Word(8n)>) -> Cmd:
   match p:
@@ -185,6 +230,8 @@ def Reply.put(r: Reply) -> List<&2, Word(8n)>:
       Put(65, Put.number(rev, Nil{}))
     case Reply.module{p}:
       Put(77, p)
+    case Reply.part{p}:
+      Put(84, p)
     case Reply.log{Some{cs}}:
       Put(71, Choices.put(cs))
     case Reply.log{None{}}:

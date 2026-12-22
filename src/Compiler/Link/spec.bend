@@ -12,6 +12,7 @@ import ../Native/impl.bend as Nt
 import ../Runtime/impl.bend as Rt
 import ../Object/impl.bend as Ob
 import ./impl.bend as Lk
+import ./numbers.bend as Nu
 
 # Sources
 # -------
@@ -31,18 +32,18 @@ def Source.program(c: Source) -> Nt.Program:
     case Source{rs, ss, ps}:
       Nt.Program{Con{Nt.Part{Nt.Home.rt{}, List.append(&2, Nt.Fun, rs, ss)}, ps}, Rt.Rt.alloc(), Rt.Rt.run(), Start.regs(), Rt.Start.pages()}
 
-# l with the objects of the parts ps
-def Parts.link(ps: List<&2, Nt.Part>, l: Lk.Linker) -> Lk.Linker:
+# the homes ps with their objects
+def Parts.objs(ps: List<&2, Nt.Part>) -> List<&2, Nu.Part>:
   match ps:
     case Nil{}:
-      l
+      Nil{}
     case Con{Nt.Part{h, fs}, rest}:
-      Parts.link(rest, Lk.Linker.add(l, h, Ob.Obj.of(fs)))
+      Con{Nu.Part{h, Ob.Obj.of(fs)}, Parts.objs(rest)}
 
 def Source.module(c: Source) -> Maybe<&2, List<&2, Word(8n)>>:
   match c:
     case Source{rs, ss, ps}:
-      Lk.Linker.module(Parts.link(ps, Lk.Linker.start(Ob.Obj.of(rs), ss)))
+      Lk.Linked.module(Nu.Parts.linked(Lk.Runtime.with(Ob.Obj.of(rs), ss), Parts.objs(ps)))
 
 # Ends
 # ----

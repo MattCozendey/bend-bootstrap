@@ -95,14 +95,19 @@ def Module.start(top: Nat, +n: Nat, tz: Nat, r: List<&2, Word(8n)>) -> List<&2, 
     Section(1, Types.content(top),
     By.Put(3, By.Uleb.nat(Nat.add(Ob.Uleb.size(n), tz), By.Uleb.nat(n, r)))))
 
-# the table, the memory, the registers, the exports and what is in the table: the
-# function i at the place i. alloc and run: the numbers of the exports
-def Module.tables(+n: Nat, alloc: Nat, run: Nat, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
+# the table, the memory, the registers and the exports, then all that comes before the
+# entries of the table, which take z bytes. alloc and run: the numbers of the exports
+def Module.table(+n: Nat, alloc: Nat, run: Nat, z: Nat, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
   Section(4, By.Puts([1, 112, 0], By.Uleb.nat(n, Nil{})),
     Section(5, By.Puts([1, 0], By.Uleb.nat(Rt.Start.pages(), Nil{})),
     Section(6, Globals.content(Regs.start(Rt.Layout.main())),
     Section(7, Exports.content(alloc, run),
-    Section(9, By.Puts([1, 0, 65, 0, 11], By.Uleb.nat(n, Counts(n, Nil{}))), r)))))
+    By.Put(9, By.Uleb.nat(Nat.add(5n, Nat.add(Ob.Uleb.size(n), z)), By.Puts([1, 0, 65, 0, 11], By.Uleb.nat(n, r))))))))
+
+# the same with the entries: the function i at the place i
+def Module.tables(+n: Nat, alloc: Nat, run: Nat, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
+  +es = Counts(n, Nil{})
+  Module.table(n, alloc, run, Bytes.size(es), List.append(&2, Word(8n), es, r))
 
 # what comes before the functions, which take size bytes, each one with its size
 def Module.code(+n: Nat, size: Nat, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:

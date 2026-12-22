@@ -228,6 +228,11 @@ def Tables(+n: Nat, a: Nat, r: Nat, s: Bs()) -> Bs():
   L.Put(4, F.Sized(Sc.Table.bytes(U32.from_nat(n)), L.Put(5, F.Sized(Sc.Mem.bytes(U32.from_nat(Rt.Start.pages())), L.Put(6, F.Sized(Sc.List.of(List.length(&2, List<&2, C.As>, rg), It.Gls.bytes(rg, Nil{})),
     L.Put(7, F.Sized(Sc.List.of(List.length(&2, It.Xp, xs), It.Xps.bytes(xs, Nil{})), L.Put(9, F.Sized(Sc.Elem.bytes(M.Upto(n, 0n)), s))))))))))
 
+# the section of the table's entries, with its size given
+def entries(+n: Nat, +es: Bs(), +s: Bs()) -> {By.Put(9, By.Uleb.nat(Nat.add(5n, Nat.add(Ob.Uleb.size(n), F.len(es))), By.Puts([1, 0, 65, 0, 11], By.Uleb.nat(n, P.app(es, s))))) == Md.Section(9, By.Puts([1, 0, 65, 0, 11], By.Uleb.nat(n, es)), s) : Bs()}:
+  %Equal.sym(Nat, Nat.add(Ob.Uleb.size(n), F.len(es)), F.len(L.Uleb(U32.from_nat(n), es)), uleb.len(n, es)) : {By.Put(9, By.Uleb.nat(Nat.add(5n, _), By.Puts([1, 0, 65, 0, 11], By.Uleb.nat(n, P.app(es, s))))) == Md.Section(9, By.Puts([1, 0, 65, 0, 11], By.Uleb.nat(n, es)), s) : Bs()}
+  Equal.cong(Bs(), Bs(), x => By.Put(9, By.Uleb.nat(5n+F.len(L.Uleb(U32.from_nat(n), es)), By.Puts([1, 0, 65, 0, 11], x))), L.Uleb(U32.from_nat(n), P.app(es, s)), P.app(L.Uleb(U32.from_nat(n), es), s), P.uleb(U32.from_nat(n), es, s))
+
 def tables(+n: Nat, +a: Nat, +r: Nat, +s: Bs()) -> {Md.Module.tables(n, a, r, s) == Tables(n, a, r, s) : Bs()}:
   +as = Md.Regs.start(Rt.Layout.main())
   +c4 = Sc.Table.bytes(U32.from_nat(n))
@@ -236,7 +241,8 @@ def tables(+n: Nat, +a: Nat, +r: Nat, +s: Bs()) -> {Md.Module.tables(n, a, r, s)
   +w = Md.Module.tables(n, a, r, s)
   %globals(as) : {w == L.Put(4, F.Sized(c4, L.Put(5, F.Sized(c5, L.Put(6, F.Sized(_, L.Put(7, F.Sized(c7, L.Put(9, F.Sized(Sc.Elem.bytes(M.Upto(n, 0n)), s)))))))))) : Bs()}
   %elems(n) : {w == L.Put(4, F.Sized(c4, L.Put(5, F.Sized(c5, L.Put(6, F.Sized(Md.Globals.content(as), L.Put(7, F.Sized(c7, L.Put(9, F.Sized(_, s)))))))))) : Bs()}
-  {==}
+  Equal.cong(Bs(), Bs(), x => L.Put(4, F.Sized(c4, L.Put(5, F.Sized(c5, L.Put(6, F.Sized(Md.Globals.content(as), L.Put(7, F.Sized(c7, x)))))))),
+    By.Put(9, By.Uleb.nat(Nat.add(5n, Nat.add(Ob.Uleb.size(n), F.len(Md.Counts(n, Nil{})))), By.Puts([1, 0, 65, 0, 11], By.Uleb.nat(n, P.app(Md.Counts(n, Nil{}), s))))), Md.Section(9, By.Puts([1, 0, 65, 0, 11], By.Uleb.nat(n, Md.Counts(n, Nil{}))), s), entries(n, Md.Counts(n, Nil{}), s))
 
 # n: how many functions there are; m: how many bytes they take
 def bytes(+k: Nat, +fs: List<&2, F.Fn>, +a: Nat, +r: Nat, +ns: Bs(), +n: Nat, +m: Nat, +en: {n == List.length(&2, F.Fn, fs) : Nat}, +em: {m == F.len(F.Fns.bytes(fs, Nil{})) : Nat}) ->

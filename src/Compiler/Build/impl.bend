@@ -298,53 +298,61 @@ def Known.made(d: Maybe<&2, Bk.Def>, kn: Known, s: Nt.Side) -> Maybe<&2, Out>:
 # Programs
 # --------
 #
-# The objects of a program are those that its start needs, those that these need,
+# The program has the homes that its start names, those that the objects of these name,
 # and so on. get gives an object, from the state st.
 
 type Got<-S: Data> is Data:
   Got{o: Maybe<&2, Out>, st: S}
 
-# a walk: the objects that it still has to collect, those that it has, and its state
-type Walk<-S: Data> is Data:
-  Walk{hs: List<&2, Nt.Home>, l: Lk.Linker, st: S}
+# what a program has of a home: its object, its rank, and the home that it is there for,
+# which names it and has a smaller rank; None{}: the start names it
+type Seen is Data:
+  Seen{o: Ob.Obj, k: Nat, p: Maybe<&2, Nt.Home>}
 
-def Walk.got(~S: Data, g: Got<S>, h: Nt.Home, hs: List<&2, Nt.Home>, l: Lk.Linker) -> Walk<S>:
+# the home h is wanted for the home p
+type Want is Data:
+  Want{h: Nt.Home, p: Maybe<&2, Nt.Home>}
+
+def Homes.wants(hs: List<&2, Nt.Home>, +p: Maybe<&2, Nt.Home>, r: List<&2, Want>) -> List<&2, Want>:
+  match hs:
+    case Nil{}:
+      r
+    case Con{h, rest}:
+      Homes.wants(rest, p, Con{Want{h, p}, r})
+
+# a walk: the homes that are wanted (js, and then ns), those that are there (hs), and the
+# ones that came (ts); k: the next rank
+type Walk<-S: Data> is Data:
+  Walk{js: List<&2, Want>, ns: List<&2, Want>, hs: Lk.Homes<Seen>, k: Nat, ts: List<&2, Nt.Home>, st: S}
+
+def Walk.got(~S: Data, g: Got<S>, +h: Nt.Home, p: Maybe<&2, Nt.Home>, js: List<&2, Want>, ns: List<&2, Want>, hs: Lk.Homes<Seen>, +k: Nat, ts: List<&2, Nt.Home>) -> Walk<S>:
   match g:
     case Got{Some{Out{+ob, _, _}}, st}:
-      Walk{Ob.Obj.homes(ob, hs), Lk.Linker.add(l, h, ob), st}
+      Walk{js, Homes.wants(Ob.Obj.homes(ob, Nil{}), Some{h}, ns), Lk.Homes.set(Seen, h, Some{Seen{ob, k, p}}, hs), 1n+k, Con{h, ts}, st}
     case Got{None{}, st}:
-      Walk{hs, l, st}
+      Walk{js, ns, hs, k, ts, st}
 
-def Walk.if(~S: Data, ~get: S -> Nt.Home -> Got<S>, has: Bool, +h: Nt.Home, hs: List<&2, Nt.Home>, l: Lk.Linker, st: S) -> Walk<S>:
+def Homes.has(-V: Data, h: Nt.Home, hs: Lk.Homes<V>) -> Bool:
+  Maybe.is_some(&2, V, Lk.Homes.get(V, h, hs))
+
+def Walk.if(~S: Data, ~get: S -> Nt.Home -> Got<S>, has: Bool, +h: Nt.Home, p: Maybe<&2, Nt.Home>, js: List<&2, Want>, ns: List<&2, Want>, hs: Lk.Homes<Seen>, k: Nat, ts: List<&2, Nt.Home>, st: S) -> Walk<S>:
   match has:
     case True{}:
-      Walk{hs, l, st}
+      Walk{js, ns, hs, k, ts, st}
     case False{}:
-      Walk.got(~S, get(st, h), h, hs, l)
+      Walk.got(~S, get(st, h), h, p, js, ns, hs, k, ts)
 
-# w after 2^n steps, or fewer when it ends before
+# w after 2^n homes more, or fewer when none is wanted: the nearest to the start first
 def Walk.go(~S: Data, ~get: S -> Nt.Home -> Got<S>, n: Nat, w: Walk<S>) -> Walk<S>:
   match n w:
-    case _ Walk{Nil{}, l, st}:
-      Walk{Nil{}, l, st}
-    case 0n Walk{Con{+h, hs}, +l, st}:
-      Walk.if(~S, ~get, Lk.Linker.has(l, h), h, hs, l, st)
-    case 1n++p Walk{Con{h, hs}, l, st}:
-      Walk.go(~S, ~get, p, Walk.go(~S, ~get, p, Walk{Con{h, hs}, l, st}))
-
-def Walk.state(~S: Data, w: Walk<S>) -> S:
-  match w:
-    case Walk{_, _, st}:
-      st
-
-# the module of the objects of w; None{} when it is too large, or when the walk did
-# not end
-def Walk.module(~S: Data, w: Walk<S>) -> Maybe<&2, List<&2, Word(8n)>>:
-  match w:
-    case Walk{Nil{}, l, _}:
-      Lk.Linker.module(l)
-    case Walk{Con{_, _}, _, _}:
-      None{}
+    case _ Walk{Nil{}, Nil{}, hs, k, ts, st}:
+      Walk{Nil{}, Nil{}, hs, k, ts, st}
+    case 0n Walk{Nil{}, Con{x, ns}, hs, k, ts, st}:
+      Walk{Con{x, ns}, Nil{}, hs, k, ts, st}
+    case 0n Walk{Con{Want{+h, p}, js}, ns, +hs, k, ts, st}:
+      Walk.if(~S, ~get, Homes.has(Seen, h, hs), h, p, js, ns, hs, k, ts, st)
+    case 1n++q w0:
+      Walk.go(~S, ~get, q, Walk.go(~S, ~get, q, w0))
 
 # the functions that start the program
 def Start.funs(kn: Known) -> List<&2, Nt.Fun>:
@@ -352,13 +360,11 @@ def Start.funs(kn: Known) -> List<&2, Nt.Fun>:
     case Known{_, sg, ifs}:
       Sl.Blocks.funs(Fa.Start.flat(Rt.Rt.start(), Scope.infos(Scope.of([Pg.Program.name.main()], ifs)), Nv.Book.start(sg, Pg.Program.name.main())))
 
-def Walk.start(~S: Data, rt: Ob.Obj, +fs: List<&2, Nt.Fun>, st: S) -> Walk<S>:
-  Walk{Ob.Obj.homes(Ob.Obj.of(fs), Nil{}), Lk.Linker.start(rt, fs), st}
-
-# the walk over the program of a book of which kn is known. rt: the object of the
-# runtime
-def Program.walk(~S: Data, ~get: S -> Nt.Home -> Got<S>, rt: Ob.Obj, kn: Known, st: S) -> Walk<S>:
-  Walk.go(~S, ~get, 32n, Walk.start(~S, rt, Start.funs(kn), st))
+# the same without the optimizer
+def Known.plain(kn: Known) -> Known:
+  match kn:
+    case Known{_, sg, ifs}:
+      Known{0n, sg, ifs}
 
 # Books
 # -----
@@ -378,30 +384,68 @@ def Book.get(b: Book, h: Nt.Home) -> Got<Book>:
     case Nt.Home.rt{}:
       Got{None{}, b}
 
+def Seen.obj(m: Maybe<&2, Seen>) -> Maybe<&2, Ob.Obj>:
+  match m:
+    case Some{Seen{o, _, _}}:
+      Some{o}
+    case None{}:
+      None{}
+
+# the homes ts of hs are all new
+def Edits.new(ts: List<&2, Nt.Home>, +hs: Lk.Homes<Seen>, r: List<&2, Lk.Edit>) -> List<&2, Lk.Edit>:
+  match ts:
+    case Nil{}:
+      r
+    case Con{+h, rest}:
+      Edits.new(rest, hs, Con{Lk.Edit{h, None{}, Seen.obj(Lk.Homes.get(Seen, h, hs))}, r})
+
+def Step.linked(s: Lk.Step) -> Lk.Linked:
+  match s:
+    case Lk.Step{l, _, _, _, _, _}:
+      l
+
+def Walk.linked(w: Walk<Book>, rt: Ob.Obj) -> Lk.Linked:
+  match w:
+    case Walk{_, _, hs, _, ts, _}:
+      Step.linked(Lk.Linked.step(Lk.Linked.empty(), rt, Edits.new(ts, hs, Nil{})))
+
+# rt: the object of the runtime, with the functions that start the program
+def Start.linked(+rt: Ob.Obj, b: Book) -> Lk.Linked:
+  Walk.linked(Walk.go(~Book, ~Book.get, 32n, Walk{Homes.wants(Ob.Obj.homes(rt, Nil{}), None{}, Nil{}), Nil{}, Lk.Homes.none(Seen), 0n, Nil{}, b}), rt)
+
+# the program of the defs ds, of which kn is known. rt: the object of the runtime
+def Book.linked(rt: Ob.Obj, ds: Nm.Trie<Bk.Def>, +kn: Known) -> Lk.Linked:
+  Start.linked(Lk.Runtime.with(rt, Start.funs(kn)), Book{ds, kn})
+
+# a program that ends at once with the status s
+def Status.runtime(rt: Ob.Obj, s: Nt.Wd) -> Ob.Obj:
+  Lk.Runtime.with(rt, [Nt.Fun{Nt.Fn.rt{Rt.Rt.start()}, 2n, Nt.Ins.ret{Nt.Exp.imm{s}}}])
+
+def Status.linked(rt: Ob.Obj, s: Nt.Wd) -> Lk.Linked:
+  Step.linked(Lk.Linked.step(Lk.Linked.empty(), Status.runtime(rt, s), Nil{}))
+
 # the module of the defs ds, of which kn is known; None{} when it is too large
-def Book.module(rt: Ob.Obj, ds: Nm.Trie<Bk.Def>, +kn: Known) -> Maybe<&2, List<&2, Word(8n)>>:
-  Walk.module(~Book, Program.walk(~Book, ~Book.get, rt, kn, Book{ds, kn}))
+def Book.module(rt: Ob.Obj, ds: Nm.Trie<Bk.Def>, kn: Known) -> Maybe<&2, List<&2, Word(8n)>>:
+  Lk.Linked.module(Book.linked(rt, ds, kn))
 
-def Known.plain(kn: Known) -> Known:
-  match kn:
-    case Known{_, sg, ifs}:
-      Known{0n, sg, ifs}
-
-# the module of the plain code, for a program that is too large
-def Book.plain(rt: Ob.Obj, ds: Nm.Trie<Bk.Def>, kn: Known) -> List<&2, Word(8n)>:
-  Maybe.default(&2, List<&2, Word(8n)>, Book.module(rt, ds, Known.plain(kn)), Nil{})
-
-def Module.first(m: Maybe<&2, List<&2, Word(8n)>>, plain: Unit -> List<&2, Word(8n)>) -> List<&2, Word(8n)>:
+def Module.first(m: Maybe<&2, List<&2, Word(8n)>>, other: Unit -> List<&2, Word(8n)>) -> List<&2, Word(8n)>:
   match m:
     case Some{p}:
       p
     case None{}:
-      plain(Unit{})
+      other(Unit{})
 
+# the module of a program that ends at once with the status s
+def Status.module(rt: Ob.Obj, s: Nt.Wd) -> List<&2, Word(8n)>:
+  Lk.Linked.bytes(Status.linked(rt, s))
+
+# a program that is too large is compiled again without the optimizer; when it is still
+# too large, it is one that runs out of memory at once
 def Book.build.of(+rt: Ob.Obj, +ds: Nm.Trie<Bk.Def>, +kn: Known) -> List<&2, Word(8n)>:
-  Module.first(Book.module(rt, ds, kn), u => Book.plain(rt, ds, kn))
+  Module.first(Book.module(rt, ds, kn), u => Module.first(Book.module(rt, ds, Known.plain(kn)), v => Status.module(rt, Nt.Status.memory())))
 
-# the module of the book ds. rt: the object of the runtime
+# the module of the book ds. rt: the object of the runtime; n: how many defs the
+# optimizer may put in place of calls, in each object
 def Book.build(rt: Ob.Obj, n: Nat, +ds: List<&2, Bk.Def>) -> List<&2, Word(8n)>:
   Book.build.of(rt, Defs.of(ds), Known.of(n, ds))
 
@@ -411,16 +455,12 @@ def Runtime.obj() -> Ob.Obj:
 # Refusals
 # --------
 
-# the module of a program that ends at once with the status s
-def Status.module(s: Nt.Wd) -> List<&2, Word(8n)>:
-  Maybe.default(&2, List<&2, Word(8n)>, Lk.Linker.module(Lk.Linker.start(Runtime.obj(), [Nt.Fun{Nt.Fn.rt{Rt.Rt.start()}, 2n, Nt.Ins.ret{Nt.Exp.imm{s}}}])), Nil{})
-
 def Bytes.build.of(small: Bool, n: Nat, ds: Maybe<List<&2, Bk.Def>>) -> List<&2, Word(8n)>:
   match small ds:
     case False{} _:
-      Status.module(Nt.Status.memory())
+      Status.module(Runtime.obj(), Nt.Status.memory())
     case True{} None{}:
-      Status.module(Nt.Status.none())
+      Status.module(Runtime.obj(), Nt.Status.none())
     case True{} Some{ds0}:
       Book.build(Runtime.obj(), n, ds0)
 

@@ -205,22 +205,30 @@ def from.reserved(+y: Rt.Layout, +lq: Sp.Lim, +fs: List<&2, Nt.Fun>, +m: List<&2
 def Steps.of(+g: Hp.Eng) -> Nat:
   4n+Nat.mul(Hp.Eng.max(g), Nt.Page.words())
 
-def steps.of(+max: Nat) -> Sp.Le(7n+Nat.mul(max, Nt.Page.words()), Sp.Steps(max)):
-  steps.most(Nat.mul(max, Nt.Page.words()))
+def steps.of(+g: Hp.Eng) -> Sp.Le(3n+Steps.of(g), Sp.Steps(Hp.Eng.max(g))):
+  steps.most(Nat.mul(Hp.Eng.max(g), Nt.Page.words()))
+
+def enough.of(+g: Hp.Eng) -> Rm.Enough(g, Steps.of(g)):
+  K.le.refl(Steps.of(g))
 
 def ended(+y: Rt.Layout, +fine: Sp.Layout.fine(y), +lq: Sp.Lim, +fs: List<&2, Nt.Fun>, +linked: Sp.Funs.in(Rt.Runtime.funs.of(y), fs), +m: List<&2, Nt.Wd>, +r: Sp.Regs, +g: Hp.Eng, +ws: List<&2, Nt.Wd>, +xs: Sp.Tree, +a: Nat, +f: Nt.Fn, +new: List<&2, Sp.Spot>, +old: List<&2, Sp.Spot>,
   +few: Sp.Le(Sp.Tree.count(xs), 24n), +asks: Sp.Lim.asks(lq, xs, a), +small: Sp.Le(a, U32.to_nat(Sp.Ask.most())), +holds: Sp.Holds.all(xs, m, new, old, ws), +k: Nat, +ok: En.Engine(g), +enough: Rm.Enough(g, k), +steps: Sp.Le(3n+k, Sp.Steps(Hp.Eng.max(g))),
   +pg: {Sp.Regs.end(r) == Nat.mul(Hp.Eng.pages(g), Nt.Page.words()) : Nat}, +fit: Sp.Regs.fit(y, r, new, old), +fits: Sp.Lim.fits(y, lq, Hp.State.of(m, r, g), r), re: Rs.Reserved(y, lq, 2n+k, Sp.Tree.count(xs), m, r, g, new, old, fs)) -> Ended(y, lq, fs, m, r, g, ws, xs, a, f):
   (+p, (+pre, +kept)) = re
-  from.reserved(y, lq, fs, m, r, g, ws, xs, a, f, new, old, (fine, (linked, (few, (asks, small)))), holds, k, ok, enough, steps, bound.of(y, lq, m, r, g, fits), grants.of(y, lq, m, r, g, fits), p, pre, kept)
+  from.reserved(y, lq, fs, m, r, g, ws, xs, a, f, new, old, Mj.good.of(y, lq, fs, xs, a, fine, linked, few, asks, small), holds, k, ok, enough, steps, bound.of(y, lq, m, r, g, fits), grants.of(y, lq, m, r, g, fits), p, pre, kept)
+
+# k is a variable here: Bend would count its words
+def ended.any(+y: Rt.Layout, +fine: Sp.Layout.fine(y), +lq: Sp.Lim, +fs: List<&2, Nt.Fun>, +linked: Sp.Funs.in(Rt.Runtime.funs.of(y), fs), +m: List<&2, Nt.Wd>, +r: Sp.Regs, +g: Hp.Eng, +ws: List<&2, Nt.Wd>, +xs: Sp.Tree, +a: Nat, +f: Nt.Fn, +new: List<&2, Sp.Spot>, +old: List<&2, Sp.Spot>,
+  +few: Sp.Le(Sp.Tree.count(xs), 24n), +asks: Sp.Lim.asks(lq, xs, a), +small: Sp.Le(a, U32.to_nat(Sp.Ask.most())), +holds: Sp.Holds.all(xs, m, new, old, ws), +ok: En.Engine(g),
+  +pg: {Sp.Regs.end(r) == Nat.mul(Hp.Eng.pages(g), Nt.Page.words()) : Nat}, +fit: Sp.Regs.fit(y, r, new, old), +fits: Sp.Lim.fits(y, lq, Hp.State.of(m, r, g), r),
+  +k: Nat, +enough: Rm.Enough(g, k), +steps: Sp.Le(3n+k, Sp.Steps(Hp.Eng.max(g)))) -> Ended(y, lq, fs, m, r, g, ws, xs, a, f):
+  ended(y, fine, lq, fs, linked, m, r, g, ws, xs, a, f, new, old, few, asks, small, holds, k, ok, enough, steps, pg, fit, fits,
+    Rs.reserve.run(k, y, fine, lq, fs, linked, Sp.Tree.count(xs), few, m, r, g, new, old, pg, ok, enough, bound.of(y, lq, m, r, g, fits), fit, bounds.of(y, lq, m, r, g, fits)))
 
 def ended.all(+y: Rt.Layout, +fine: Sp.Layout.fine(y), +lq: Sp.Lim, +fs: List<&2, Nt.Fun>, +linked: Sp.Funs.in(Rt.Runtime.funs.of(y), fs), +m: List<&2, Nt.Wd>, +r: Sp.Regs, +g: Hp.Eng, +ws: List<&2, Nt.Wd>, +xs: Sp.Tree, +a: Nat, +f: Nt.Fn, +new: List<&2, Sp.Spot>, +old: List<&2, Sp.Spot>,
   +few: Sp.Le(Sp.Tree.count(xs), 24n), +asks: Sp.Lim.asks(lq, xs, a), +small: Sp.Le(a, U32.to_nat(Sp.Ask.most())), +holds: Sp.Holds.all(xs, m, new, old, ws), +ok: En.Engine(g),
   +pg: {Sp.Regs.end(r) == Nat.mul(Hp.Eng.pages(g), Nt.Page.words()) : Nat}, +fit: Sp.Regs.fit(y, r, new, old), +fits: Sp.Lim.fits(y, lq, Hp.State.of(m, r, g), r)) -> Ended(y, lq, fs, m, r, g, ws, xs, a, f):
-  +k = Steps.of(g)
-  +enough = {K.le.refl(k) : Rm.Enough(g, k)}
-  ended(y, fine, lq, fs, linked, m, r, g, ws, xs, a, f, new, old, few, asks, small, holds, k, ok, enough, steps.of(Hp.Eng.max(g)), pg, fit, fits,
-    Rs.reserve.run(k, y, fine, lq, fs, linked, Sp.Tree.count(xs), few, m, r, g, new, old, pg, ok, enough, bound.of(y, lq, m, r, g, fits), fit, bounds.of(y, lq, m, r, g, fits)))
+  ended.any(y, fine, lq, fs, linked, m, r, g, ws, xs, a, f, new, old, few, asks, small, holds, ok, pg, fit, fits, Steps.of(g), enough.of(g), steps.of(g))
 
 # the law, for registers gs and n words
 def Law(+y: Rt.Layout, +fs: List<&2, Nt.Fun>, +m: List<&2, Nt.Wd>, +gs: List<&2, Nt.Wd>, +pages: Nat, +max: Nat, +oks: List<&2, Bool>, +n: Nat, +ws: List<&2, Nt.Wd>, +xs: Sp.Tree, +a: Nat, +f: Nt.Fn, +q: Sp.Lim) -> Type:

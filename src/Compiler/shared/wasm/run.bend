@@ -3,8 +3,7 @@
 #
 # Cfg is what a run of the model has between two steps: the frames, the store
 # and the engine's answers to the calls; or how the run ended. Cfg.step is one
-# step of Wasm.call.go. Goes(fx, c, d) says that the run gets from c to d in
-# some steps, Goes1 in one or more.
+# step of Wasm.call.go. Goes says that the run gets from c to d.
 
 import Base
 import ../../../Wasm/shared/shared/syntax.bend as Sx
@@ -104,52 +103,62 @@ def steps.add(j: Nat, -k: Nat, -fx: Ex.Wasm.Fixed, -c: Cfg) -> {Cfg.steps(Nat.ad
 
 # The relation
 # ------------
+#
+# a and b are bounds: from c the run has at most a steps, and from d at most b. So a
+# bound for the whole run does not need the number of steps that it takes.
 
-def Goes(-fx: Ex.Wasm.Fixed, -c: Cfg, -d: Cfg) -> Data:
-  Sigma<&2, &2, Nat, k => {Cfg.steps(k, fx, c) == d : Cfg}>
+def Goes(-fx: Ex.Wasm.Fixed, -c: Cfg, -d: Cfg, -a: Nat, -b: Nat) -> Data:
+  Sigma<&2, &2, Nat, k => K.P2({Cfg.steps(k, fx, c) == d : Cfg}, {Nat.is_le(Nat.add(k, b), a) == True{} : Bool})>
 
-def Goes1(-fx: Ex.Wasm.Fixed, -c: Cfg, -d: Cfg) -> Data:
-  Sigma<&2, &2, Nat, k => {Cfg.steps(1n+k, fx, c) == d : Cfg}>
-
-def here(-fx: Ex.Wasm.Fixed, -c: Cfg) -> Goes(fx, c, c):
-  (0n, {==})
+def here(-fx: Ex.Wasm.Fixed, -c: Cfg, +a: Nat) -> Goes(fx, c, c, a, a):
+  (0n, ({==}, K.le.refl(a)))
 
 # one step
-def one(-fx: Ex.Wasm.Fixed, -c: Cfg, -d: Cfg, e: {Cfg.step(fx, c) == d : Cfg}) -> Goes1(fx, c, d):
-  (0n, e)
-
-def weak(-fx: Ex.Wasm.Fixed, -c: Cfg, -d: Cfg, h: Goes1(fx, c, d)) -> Goes(fx, c, d):
-  (k, e) = h
-  (1n+k, e)
-
-def eq(-fx: Ex.Wasm.Fixed, -c: Cfg, -d: Cfg, e: {c == d : Cfg}) -> Goes(fx, c, d):
-  (0n, e)
+def one(-fx: Ex.Wasm.Fixed, -c: Cfg, -d: Cfg, +a: Nat, e: {Cfg.step(fx, c) == d : Cfg}) -> Goes(fx, c, d, 1n+a, a):
+  (1n, (e, K.le.refl(a)))
 
 def trans.eq(-fx: Ex.Wasm.Fixed, -c: Cfg, -d: Cfg, -e: Cfg, j: Nat, -k: Nat, p: {Cfg.steps(j, fx, c) == d : Cfg}, q: {Cfg.steps(k, fx, d) == e : Cfg}) ->
   {Cfg.steps(Nat.add(j, k), fx, c) == e : Cfg}:
   Equal.trans(Cfg, Cfg.steps(Nat.add(j, k), fx, c), Cfg.steps(k, fx, Cfg.steps(j, fx, c)), e, steps.add(j, k, fx, c),
     (%Equal.sym(Cfg, Cfg.steps(j, fx, c), d, p) : {Cfg.steps(k, fx, _) == e : Cfg}; q : {Cfg.steps(k, fx, Cfg.steps(j, fx, c)) == e : Cfg}))
 
-def trans(-fx: Ex.Wasm.Fixed, -c: Cfg, -d: Cfg, -e: Cfg, p: Goes(fx, c, d), q: Goes(fx, d, e)) -> Goes(fx, c, e):
-  (+j, a) = p
-  (+k, b) = q
-  (Nat.add(j, k), trans.eq(fx, c, d, e, j, k, a, b))
+def trans.le(+j: Nat, +k: Nat, +a: Nat, +b: Nat, +r: Nat, p: {Nat.is_le(Nat.add(j, b), a) == True{} : Bool}, q: {Nat.is_le(Nat.add(k, r), b) == True{} : Bool}) -> {Nat.is_le(Nat.add(Nat.add(j, k), r), a) == True{} : Bool}:
+  %Equal.sym(Nat, Nat.add(Nat.add(j, k), r), Nat.add(j, Nat.add(k, r)), K.add.assoc(j, k, r)) : {Nat.is_le(_, a) == True{} : Bool}
+  K.le.trans(Nat.add(j, Nat.add(k, r)), Nat.add(j, b), a, K.le.mono(j, Nat.add(k, r), b, q), p)
 
-# one step or more, then some
-def trans1(-fx: Ex.Wasm.Fixed, -c: Cfg, -d: Cfg, -e: Cfg, p: Goes1(fx, c, d), q: Goes(fx, d, e)) -> Goes1(fx, c, e):
-  (+j, a) = p
-  (+k, b) = q
-  (Nat.add(j, k), trans.eq(fx, c, d, e, 1n+j, k, a, b))
-
-# some steps, then one or more
-def trans2(-fx: Ex.Wasm.Fixed, -c: Cfg, -d: Cfg, -e: Cfg, p: Goes(fx, c, d), q: Goes1(fx, d, e)) -> Goes1(fx, c, e):
-  (+j, a) = p
-  (+k, b) = q
-  (Nat.add(j, k), (%K.add.succ(j, k) : {Cfg.steps(_, fx, c) == e : Cfg}; trans.eq(fx, c, d, e, j, 1n+k, a, b) : {Cfg.steps(1n+Nat.add(j, k), fx, c) == e : Cfg}))
+def trans(-fx: Ex.Wasm.Fixed, -c: Cfg, -d: Cfg, -e: Cfg, +a: Nat, +b: Nat, +r: Nat, p: Goes(fx, c, d, a, b), q: Goes(fx, d, e, b, r)) -> Goes(fx, c, e, a, r):
+  (+j, p2) = p
+  (p3, p4) = p2
+  (+k, q2) = q
+  (q3, q4) = q2
+  (Nat.add(j, k), (trans.eq(fx, c, d, e, j, k, p3, q3), trans.le(j, k, a, b, r, p4, q4)))
 
 # a step, then some
-def then(-fx: Ex.Wasm.Fixed, -c: Cfg, -d: Cfg, -e: Cfg, p: {Cfg.step(fx, c) == d : Cfg}, q: Goes(fx, d, e)) -> Goes(fx, c, e):
-  weak(fx, c, e, trans1(fx, c, d, e, one(fx, c, d, p), q))
+def then(-fx: Ex.Wasm.Fixed, -c: Cfg, -d: Cfg, -e: Cfg, -a: Nat, -b: Nat, p: {Cfg.step(fx, c) == d : Cfg}, q: Goes(fx, d, e, a, b)) -> Goes(fx, c, e, 1n+a, b):
+  (k, q2) = q
+  (q3, q4) = q2
+  (1n+k, ((%Equal.sym(Cfg, Cfg.step(fx, c), d, p) : {Cfg.steps(k, fx, _) == e : Cfg}; q3 : {Cfg.steps(k, fx, Cfg.step(fx, c)) == e : Cfg}), q4))
+
+# with larger bounds
+def more.le(+j: Nat, +k: Nat, +a: Nat, +b: Nat, h: {Nat.is_le(Nat.add(k, b), a) == True{} : Bool}) -> {Nat.is_le(Nat.add(k, Nat.add(j, b)), Nat.add(j, a)) == True{} : Bool}:
+  %K.add.swap(k, j, b) : {Nat.is_le(_, Nat.add(j, a)) == True{} : Bool}
+  K.le.mono(j, Nat.add(k, b), a, h)
+
+def more(-fx: Ex.Wasm.Fixed, -c: Cfg, -d: Cfg, +a: Nat, +b: Nat, +j: Nat, p: Goes(fx, c, d, a, b)) -> Goes(fx, c, d, Nat.add(j, a), Nat.add(j, b)):
+  (+k, p2) = p
+  (p3, p4) = p2
+  (k, (p3, more.le(j, k, a, b, p4)))
+
+def wide(-fx: Ex.Wasm.Fixed, -c: Cfg, -d: Cfg, +a: Nat, +b: Nat, +a2: Nat, +b2: Nat, p: Goes(fx, c, d, a, b), ha: {Nat.is_le(a, a2) == True{} : Bool}, hb: {Nat.is_le(b2, b) == True{} : Bool}) -> Goes(fx, c, d, a2, b2):
+  (+k, p2) = p
+  (p3, p4) = p2
+  (k, (p3, K.le.trans(Nat.add(k, b2), Nat.add(k, b), a2, K.le.mono(k, b2, b, hb), K.le.trans(Nat.add(k, b), a, a2, p4, ha))))
+
+# to the end d of a block, then the step after it
+def block(-fx: Ex.Wasm.Fixed, -c: Cfg, -d: Cfg, -e: Cfg, +a: Nat, +r: Nat, p: Goes(fx, c, d, a, 1n), q: {Cfg.step(fx, d) == e : Cfg}) -> Goes(fx, c, e, Nat.add(a, r), r):
+  %K.add.comm(r, a) : Goes(fx, c, e, _, r)
+  trans(fx, c, d, e, Nat.add(r, a), Nat.add(r, 1n), r, more(fx, c, d, a, 1n, r, p),
+    (%Equal.sym(Nat, Nat.add(r, 1n), 1n+r, K.add.comm(r, 1n)) : Goes(fx, d, e, _, r); one(fx, d, e, r, q) : Goes(fx, d, e, Nat.add(r, 1n), r)))
 
 # Runs that go on
 # ---------------
@@ -183,14 +192,11 @@ def split(+n: Nat, +j: Nat) -> {Nat.add(j, n) == Nat.add(n, Nat.sub(Nat.add(j, n
   %Equal.sym(Nat, Nat.sub(Nat.add(n, j), n), j, K.sub.add(n, j)) : {Nat.add(n, j) == Nat.add(n, _) : Nat}
   {==}
 
-# a run that gets to a long one is as long; and longer, after a step
-def long(+n: Nat, +fx: Ex.Wasm.Fixed, +c: Cfg, -d: Cfg, p: Goes(fx, c, d), h: Long(n, fx, d)) -> Long(n, fx, c):
-  (+j, e) = p
+# a run that gets to a long one is as long
+def long(+n: Nat, +fx: Ex.Wasm.Fixed, +c: Cfg, -d: Cfg, -a: Nat, -b: Nat, p: Goes(fx, c, d, a, b), h: Long(n, fx, d)) -> Long(n, fx, c):
+  (+j, p2) = p
+  (e, _) = p2
   long.eq(j, n, n, fx, c, d, e, h, split(n, j))
-
-def long1(+n: Nat, +fx: Ex.Wasm.Fixed, +c: Cfg, -d: Cfg, p: Goes1(fx, c, d), h: Long(n, fx, d)) -> Long(1n+n, fx, c):
-  (+j, e) = p
-  long.eq(1n+j, n, 1n+n, fx, c, d, e, h, Equal.cong(Nat, Nat, m => 1n+m, Nat.add(j, n), Nat.add(n, Nat.sub(Nat.add(j, n), n)), split(n, j)))
 
 # The model's own runs
 # --------------------
@@ -290,11 +296,11 @@ def not_done(+f: Nat, +fx: Ex.Wasm.Fixed, +c: Cfg, +h: Long(f, fx, c), +n: Nat) 
 # The step that ends a run
 # ------------------------
 
-# the run from c ends in 1 + j steps
-def Ends(-fx: Ex.Wasm.Fixed, -c: Cfg, -e: End, -s: Ex.Wasm.Store, -cs: List<&2, Nat>) -> Data:
-  Sigma<&2, &2, Nat, j => K.P2(Long(j, fx, c), {Cfg.steps(1n+j, fx, c) == Cfg.off{e, s, cs} : Cfg})>
+# the run from c ends in 1 + j steps, and this is at most a
+def Ends(-fx: Ex.Wasm.Fixed, -c: Cfg, -e: End, -s: Ex.Wasm.Store, -cs: List<&2, Nat>, -a: Nat) -> Data:
+  Sigma<&2, &2, Nat, j => K.P2(K.P2(Long(j, fx, c), {Nat.is_le(1n+j, a) == True{} : Bool}), {Cfg.steps(1n+j, fx, c) == Cfg.off{e, s, cs} : Cfg})>
 
-def ends.more(-fx: Ex.Wasm.Fixed, -c: Cfg, -e: End, -s: Ex.Wasm.Store, -cs: List<&2, Nat>, h: Ends(fx, Cfg.step(fx, c), e, s, cs)) -> Ends(fx, c, e, s, cs):
+def ends.more(-fx: Ex.Wasm.Fixed, -c: Cfg, -e: End, -s: Ex.Wasm.Store, -cs: List<&2, Nat>, -a: Nat, h: Ends(fx, Cfg.step(fx, c), e, s, cs, a)) -> Ends(fx, c, e, s, cs, 1n+a):
   (j, p) = h
   (1n+j, p)
 
@@ -307,25 +313,32 @@ def ends.off(k: Nat, -fx: Ex.Wasm.Fixed, c: Cfg, -e: End, -s: Ex.Wasm.Store, -cs
       %off.steps(k, fx, e1, s1, cs1) : {_ == Cfg.off{e, s, cs} : Cfg}
       h
 
-def ends.if(b: Bool, k: Nat, +fx: Ex.Wasm.Fixed, +c: Cfg, +e: End, +s: Ex.Wasm.Store, +cs: List<&2, Nat>, +hb: {Cfg.is_on(Cfg.step(fx, c)) == b : Bool}, +hc: {Cfg.is_on(c) == True{} : Bool},
-  +h: {Cfg.steps(1n+k, fx, c) == Cfg.off{e, s, cs} : Cfg}, ih: {Cfg.is_on(Cfg.step(fx, c)) == True{} : Bool} -> Ends(fx, Cfg.step(fx, c), e, s, cs)) -> Ends(fx, c, e, s, cs):
+def ends.if(b: Bool, +k: Nat, +fx: Ex.Wasm.Fixed, +c: Cfg, +e: End, +s: Ex.Wasm.Store, +cs: List<&2, Nat>, +hb: {Cfg.is_on(Cfg.step(fx, c)) == b : Bool}, +hc: {Cfg.is_on(c) == True{} : Bool},
+  +h: {Cfg.steps(1n+k, fx, c) == Cfg.off{e, s, cs} : Cfg}, ih: {Cfg.is_on(Cfg.step(fx, c)) == True{} : Bool} -> Ends(fx, Cfg.step(fx, c), e, s, cs, k)) -> Ends(fx, c, e, s, cs, 1n+k):
   match b:
     case True{}:
-      ends.more(fx, c, e, s, cs, ih(hb))
+      ends.more(fx, c, e, s, cs, k, ih(hb))
     case False{}:
-      (0n, (hc, ends.off(k, fx, Cfg.step(fx, c), e, s, cs, hb, h)))
+      (0n, ((hc, K.le.of_zero(k)), ends.off(k, fx, Cfg.step(fx, c), e, s, cs, hb, h)))
 
-def ends.go(k: Nat, +fx: Ex.Wasm.Fixed, +c: Cfg, +e: End, +s: Ex.Wasm.Store, +cs: List<&2, Nat>, +hc: {Cfg.is_on(c) == True{} : Bool}, +h: {Cfg.steps(k, fx, c) == Cfg.off{e, s, cs} : Cfg}) -> Ends(fx, c, e, s, cs):
+def ends.go(k: Nat, +fx: Ex.Wasm.Fixed, +c: Cfg, +e: End, +s: Ex.Wasm.Store, +cs: List<&2, Nat>, +hc: {Cfg.is_on(c) == True{} : Bool}, +h: {Cfg.steps(k, fx, c) == Cfg.off{e, s, cs} : Cfg}) -> Ends(fx, c, e, s, cs, k):
   match k:
     case 0n:
-      K.ff(Ends(fx, c, e, s, cs), Equal.trans(Bool, False{}, Cfg.is_on(c), True{}, Equal.sym(Bool, Cfg.is_on(c), False{}, Equal.cong(Cfg, Bool, d => Cfg.is_on(d), c, Cfg.off{e, s, cs}, h)), hc))
+      K.ff(Ends(fx, c, e, s, cs, 0n), Equal.trans(Bool, False{}, Cfg.is_on(c), True{}, Equal.sym(Bool, Cfg.is_on(c), False{}, Equal.cong(Cfg, Bool, d => Cfg.is_on(d), c, Cfg.off{e, s, cs}, h)), hc))
     case 1n++p:
       ends.if(Cfg.is_on(Cfg.step(fx, c)), p, fx, c, e, s, cs, {==}, hc, h, u => ends.go(p, fx, Cfg.step(fx, c), e, s, cs, u, h))
 
+def ends.wide(-fx: Ex.Wasm.Fixed, -c: Cfg, -e: End, -s: Ex.Wasm.Store, -cs: List<&2, Nat>, +k: Nat, +a: Nat, h: Ends(fx, c, e, s, cs, k), g: {Nat.is_le(k, a) == True{} : Bool}) -> Ends(fx, c, e, s, cs, a):
+  (+j, p) = h
+  (q, r) = p
+  (u, v) = q
+  (j, ((u, K.le.trans(1n+j, k, a, v, g)), r))
+
 # a run that gets to an end has a step that ends it
-def ends(+fx: Ex.Wasm.Fixed, +c: Cfg, +e: End, +s: Ex.Wasm.Store, +cs: List<&2, Nat>, +hc: {Cfg.is_on(c) == True{} : Bool}, p: Goes(fx, c, Cfg.off{e, s, cs})) -> Ends(fx, c, e, s, cs):
-  (k, h) = p
-  ends.go(k, fx, c, e, s, cs, hc, h)
+def ends(+fx: Ex.Wasm.Fixed, +c: Cfg, +e: End, +s: Ex.Wasm.Store, +cs: List<&2, Nat>, +a: Nat, +b: Nat, +hc: {Cfg.is_on(c) == True{} : Bool}, p: Goes(fx, c, Cfg.off{e, s, cs}, a, b)) -> Ends(fx, c, e, s, cs, a):
+  (+k, h) = p
+  (h1, h2) = h
+  ends.wide(fx, c, e, s, cs, k, a, ends.go(k, fx, c, e, s, cs, hc, h1), K.le.trans(k, Nat.add(k, b), a, K.le.add(k, b), h2))
 
 def step.last(j: Nat, -fx: Ex.Wasm.Fixed, -c: Cfg) -> {Cfg.steps(1n+j, fx, c) == Cfg.step(fx, Cfg.steps(j, fx, c)) : Cfg}:
   match j:

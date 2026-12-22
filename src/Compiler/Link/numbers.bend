@@ -1,0 +1,314 @@
+# link: the laws of the numbers
+# =============================
+#
+# The code of a module has the numbers of its functions in it, and those of its labels.
+# How the linker chooses them is its own business. These laws say all that one needs to
+# know of the choice: each function is in the module at its number, two functions or two
+# labels never share one, and the module is its functions in the order of the numbers.
+
+import Base
+import ../shared/bytes.bend as By
+import ../shared/wasm/num.bend as N
+import ../Names/impl.bend as Nm
+import ../Native/impl.bend as Nt
+import ../Object/impl.bend as Ob
+import ../Module/impl.bend as Md
+import ./impl.bend as Lk
+
+# Programs
+# --------
+
+# a home of a program, with its object
+type Part is Data:
+  Part{h: Nt.Home, o: Ob.Obj}
+
+def Home.is_eq(h: Nt.Home, i: Nt.Home) -> Bool:
+  Cmp.is_eq(Lk.Home.cmp(h, i))
+
+def Parts.find.if(it: Bool, o: Ob.Obj, rest: Unit -> Maybe<&2, Ob.Obj>) -> Maybe<&2, Ob.Obj>:
+  match it:
+    case True{}:
+      Some{o}
+    case False{}:
+      rest(Unit{})
+
+# the object of the home h
+def Parts.find(ps: List<&2, Part>, +h: Nt.Home) -> Maybe<&2, Ob.Obj>:
+  match ps:
+    case Nil{}:
+      None{}
+    case Con{Part{i, o}, rest}:
+      Parts.find.if(Home.is_eq(h, i), o, u => Parts.find(rest, h))
+
+# whether each home is there once, and none is the runtime
+def Parts.are_new(ps: List<&2, Part>, qs: List<&2, Part>) -> Bool:
+  match ps:
+    case Nil{}:
+      True{}
+    case Con{Part{+h, o}, +rest}:
+      +rs = qs
+      Bool.and(Bool.not(Maybe.is_some(&2, Ob.Obj, Parts.find(rs, h))), Parts.are_new(rest, Con{Part{h, o}, rs}))
+
+def Parts.edits(ps: List<&2, Part>) -> List<&2, Lk.Edit>:
+  match ps:
+    case Nil{}:
+      Nil{}
+    case Con{Part{h, o}, rest}:
+      Con{Lk.Edit{h, None{}, Some{o}}, Parts.edits(rest)}
+
+def Step.linked(s: Lk.Step) -> Lk.Linked:
+  match s:
+    case Lk.Step{l, _, _, _, _, _}:
+      l
+
+# the program of the homes ps. rt: the object of the runtime
+def Parts.linked(rt: Ob.Obj, ps: List<&2, Part>) -> Lk.Linked:
+  Step.linked(Lk.Linked.step(Lk.Linked.empty(), rt, Parts.edits(ps)))
+
+# Numbers
+# -------
+
+# the number of the function u of h: for the runtime, u itself
+def Num.fn(l: Lk.Linked, h: Nt.Home, u: Nat) -> U32:
+  match h:
+    case Nt.Home.rt{}:
+      U32.from_nat(u)
+    case Nt.Home.def{s, k}:
+      Ob.Fns.at(Lk.Member.fns(Lk.Homes.get(Lk.Member, Nt.Home.def{s, k}, Lk.Linked.members(l))), u)
+
+# the number of the label k; 0 when the program does not have it
+def Num.label(l: Lk.Linked, k: List<&2, Word(8n)>) -> U32:
+  Lk.Label.at(Nm.Trie.get(Lk.Label, k, Lk.Labels.trie(Lk.Linked.labels(l))))
+
+# Functions by their numbers
+# --------------------------
+
+type Slot is Data:
+  # the function u of the home h, which is b
+  Slot.fn{h: Nt.Home, u: Nat, b: Ob.Body}
+  # no function has this number: a function that does nothing is there
+  Slot.empty{}
+
+def Slots.empty(n: Nat, r: List<&2, Slot>) -> List<&2, Slot>:
+  match n:
+    case 0n:
+      r
+    case 1n+p:
+      Con{Slot.empty{}, Slots.empty(p, r)}
+
+# the w places of t, then r
+def Cells.slots(t: Lk.Cells, +w: U32, r: List<&2, Slot>) -> List<&2, Slot>:
+  match t:
+    case Lk.Cells.free{}:
+      Slots.empty(U32.to_nat(w), r)
+    case Lk.Cells.fn{Lk.Func{_, h, u, _, _, _, b}}:
+      Con{Slot.fn{h, u, b}, r}
+    case Lk.Cells.node{_, lo, hi}:
+      +v = U32.shr(w)
+      Cells.slots(lo, v, Cells.slots(hi, v, r))
+
+def Blocks.slots(bs: List<&2, Lk.Block>, r: List<&2, Slot>) -> List<&2, Slot>:
+  match bs:
+    case Nil{}:
+      r
+    case Con{Lk.Block{_, cs}, rest}:
+      Cells.slots(cs, 16, Blocks.slots(rest, r))
+
+def Pages.slots(t: Lk.Pages, +w: U32, r: List<&2, Slot>) -> List<&2, Slot>:
+  match t:
+    case Lk.Pages.none{}:
+      r
+    case Lk.Pages.page{_, p}:
+      Cells.slots(Lk.Page.cells(p), w, r)
+    case Lk.Pages.node{_, lo, hi}:
+      Pages.slots(lo, w, Pages.slots(hi, w, r))
+
+# the functions of the program l in the order of their numbers
+def Linked.slots(+l: Lk.Linked) -> List<&2, Slot>:
+  Blocks.slots(Lk.Runtime.blocks(Lk.Linked.runtime(l)), Pages.slots(Lk.Linked.pages(l), Lk.Form.width(Lk.Linked.form(l)), Blocks.slots(Lk.Over.blocks(Lk.Linked.over(l), Lk.Linked.end(l)), Nil{})))
+
+# The bytes of these functions
+# ----------------------------
+
+def Slot.body(s: Slot) -> Ob.Body:
+  match s:
+    case Slot.fn{_, _, b}:
+      b
+    case Slot.empty{}:
+      Ob.Body.filler()
+
+def Slots.top(ss: List<&2, Slot>, r: U32) -> U32:
+  match ss:
+    case Nil{}:
+      r
+    case Con{s, rest}:
+      Slots.top(rest, U32.max(Lk.Body.type(Slot.body(s)), r))
+
+def Slots.types(ss: List<&2, Slot>) -> List<&2, Word(8n)>:
+  match ss:
+    case Nil{}:
+      Nil{}
+    case Con{s, rest}:
+      By.Uleb(Lk.Body.type(Slot.body(s)), Slots.types(rest))
+
+def Slots.size(ss: List<&2, Slot>) -> Nat:
+  match ss:
+    case Nil{}:
+      0n
+    case Con{s, rest}:
+      Nat.add(Ob.Body.room(Slot.body(s)), Slots.size(rest))
+
+# what the names in the code of a function stand for: the names are in the table of the
+# object of its home
+def Slot.rows(s: Slot, +rt: Ob.Obj, ps: List<&2, Part>, +l: Lk.Linked) -> Ob.Rows:
+  match s:
+    case Slot.fn{h, _, _}:
+      Lk.Linked.rows(Maybe.default(&2, Ob.Obj, Parts.find(Con{Part{Nt.Home.rt{}, rt}, ps}, h), rt), l)
+    case Slot.empty{}:
+      Lk.Rows.none()
+
+def Slots.code(ss: List<&2, Slot>, +rt: Ob.Obj, +ps: List<&2, Part>, +l: Lk.Linked, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
+  match ss:
+    case Nil{}:
+      r
+    case Con{+s, rest}:
+      Ob.Body.bytes(Slot.body(s), Slot.rows(s, rt, ps, l), Slots.code(rest, rt, ps, l, r))
+
+# the digits of n, the lowest one first
+def Digits.of(n: Nat) -> List<&2, U32>:
+  match n:
+    case 0n:
+      [48]
+    case 1n+p:
+      Lk.Digits.next(Digits.of(p))
+
+# the number and the name of each function, from the number i on
+def Slots.names(ss: List<&2, Slot>, +i: U32) -> List<&2, Word(8n)>:
+  match ss:
+    case Nil{}:
+      Nil{}
+    case Con{Slot.fn{h, u, _}, rest}:
+      By.Uleb(i, Lk.Home.name(h, Digits.of(u), Slots.names(rest, U32.inc(i))))
+    case Con{Slot.empty{}, rest}:
+      Slots.names(rest, U32.inc(i))
+
+def Slots.count(ss: List<&2, Slot>) -> Nat:
+  match ss:
+    case Nil{}:
+      0n
+    case Con{Slot.fn{_, _, _}, rest}:
+      1n+Slots.count(rest)
+    case Con{Slot.empty{}, rest}:
+      Slots.count(rest)
+
+# the module of the functions ss. The last two of the runtime's object are the exports
+def Slots.module(+ss: List<&2, Slot>, +rt: Ob.Obj, ps: List<&2, Part>, l: Lk.Linked) -> List<&2, Word(8n)>:
+  +a = Nat.sub(Lk.Obj.count(rt), 2n)
+  Md.Module.bytes(U32.to_nat(Slots.top(ss, 0)), List.length(&2, Slot, ss), Slots.types(ss), a, 1n+a, Slots.size(ss),
+    Slots.code(ss, rt, ps, l, Md.Names.section(By.Uleb.nat(Slots.count(ss), Slots.names(ss, 0)))))
+
+# Laws
+# ----
+
+# LAW, a number for each function: the function u of the home h, which is b, is in the
+# module at its number. So it has one, and this is less than how many functions there are
+law a_function_is_at_its_number:
+  for +rt: Ob.Obj
+  for +ps: List<&2, Part>
+  for new: {Parts.are_new(ps, [Part{Nt.Home.rt{}, rt}]) == True{} : Bool}
+  for fits: {Lk.Linked.fits(Parts.linked(rt, ps)) == True{} : Bool}
+  for +h: Nt.Home
+  for +o: Ob.Obj
+  for +u: Nat
+  for +b: Ob.Body
+  for there: {Parts.find(Con{Part{Nt.Home.rt{}, rt}, ps}, h) == Some{o} : Maybe<&2, Ob.Obj>}
+  for fn: {List.get(&2, Ob.Body, Lk.Obj.bodies(o), u) == Some{b} : Maybe<&2, Ob.Body>}
+  {List.get(&2, Slot, Linked.slots(Parts.linked(rt, ps)), U32.to_nat(Num.fn(Parts.linked(rt, ps), h, u))) == Some{Slot.fn{h, u, b}} : Maybe<&2, Slot>}
+
+# LAW, no number twice: when two functions of the program have the same number, they are
+# one function
+law two_functions_have_two_numbers:
+  for +rt: Ob.Obj
+  for +ps: List<&2, Part>
+  for new: {Parts.are_new(ps, [Part{Nt.Home.rt{}, rt}]) == True{} : Bool}
+  for fits: {Lk.Linked.fits(Parts.linked(rt, ps)) == True{} : Bool}
+  for +h: Nt.Home
+  for +i: Nt.Home
+  for +o: Ob.Obj
+  for +p: Ob.Obj
+  for +u: Nat
+  for +v: Nat
+  for +b: Ob.Body
+  for +c: Ob.Body
+  for has_h: {Parts.find(Con{Part{Nt.Home.rt{}, rt}, ps}, h) == Some{o} : Maybe<&2, Ob.Obj>}
+  for has_i: {Parts.find(Con{Part{Nt.Home.rt{}, rt}, ps}, i) == Some{p} : Maybe<&2, Ob.Obj>}
+  for has_u: {List.get(&2, Ob.Body, Lk.Obj.bodies(o), u) == Some{b} : Maybe<&2, Ob.Body>}
+  for has_v: {List.get(&2, Ob.Body, Lk.Obj.bodies(p), v) == Some{c} : Maybe<&2, Ob.Body>}
+  for same: {Num.fn(Parts.linked(rt, ps), h, u) == Num.fn(Parts.linked(rt, ps), i, v) : U32}
+  {h == i : Nt.Home} & {u == v : Nat}
+
+# whether the object o uses the label k
+def Obj.uses(o: Ob.Obj, k: List<&2, Word(8n)>) -> Bool:
+  Maybe.is_some(&2, Ob.Place, Nm.Trie.get(Ob.Place, k, Lk.Obj.labels(o)))
+
+# LAW, labels: a number is less than 2^26 - 1, for each name: the kind of the word none{}
+# is 2^26 - 1. When some object of the program uses the label, its number is not one of the
+# 64 that the runtime keeps for itself
+law a_label_has_a_small_number:
+  for +rt: Ob.Obj
+  for +ps: List<&2, Part>
+  for new: {Parts.are_new(ps, [Part{Nt.Home.rt{}, rt}]) == True{} : Bool}
+  for fits: {Lk.Linked.fits(Parts.linked(rt, ps)) == True{} : Bool}
+  for +k: List<&2, Word(8n)>
+  {U32.is_lt(Num.label(Parts.linked(rt, ps), k), 67108863) == True{} : Bool}
+
+law a_used_label_has_its_number:
+  for +rt: Ob.Obj
+  for +ps: List<&2, Part>
+  for new: {Parts.are_new(ps, [Part{Nt.Home.rt{}, rt}]) == True{} : Bool}
+  for fits: {Lk.Linked.fits(Parts.linked(rt, ps)) == True{} : Bool}
+  for +h: Nt.Home
+  for +o: Ob.Obj
+  for +k: List<&2, Word(8n)>
+  for there: {Parts.find(Con{Part{Nt.Home.rt{}, rt}, ps}, h) == Some{o} : Maybe<&2, Ob.Obj>}
+  for uses: {Obj.uses(o, k) == True{} : Bool}
+  {U32.is_le(64, Num.label(Parts.linked(rt, ps), k)) == True{} : Bool}
+
+# LAW: two labels that objects of the program use never have the same number
+law two_labels_have_two_numbers:
+  for +rt: Ob.Obj
+  for +ps: List<&2, Part>
+  for new: {Parts.are_new(ps, [Part{Nt.Home.rt{}, rt}]) == True{} : Bool}
+  for fits: {Lk.Linked.fits(Parts.linked(rt, ps)) == True{} : Bool}
+  for +h: Nt.Home
+  for +i: Nt.Home
+  for +o: Ob.Obj
+  for +p: Ob.Obj
+  for +j: List<&2, Word(8n)>
+  for +k: List<&2, Word(8n)>
+  for has_h: {Parts.find(Con{Part{Nt.Home.rt{}, rt}, ps}, h) == Some{o} : Maybe<&2, Ob.Obj>}
+  for has_i: {Parts.find(Con{Part{Nt.Home.rt{}, rt}, ps}, i) == Some{p} : Maybe<&2, Ob.Obj>}
+  for uses_j: {Obj.uses(o, j) == True{} : Bool}
+  for uses_k: {Obj.uses(p, k) == True{} : Bool}
+  for same: {Num.label(Parts.linked(rt, ps), j) == Num.label(Parts.linked(rt, ps), k) : U32}
+  {j == k : List<&2, Word(8n)>}
+
+# LAW, nothing else is there: the module is these functions in the order of their
+# numbers, with one that does nothing at each free number
+law the_module_is_its_functions:
+  for +rt: Ob.Obj
+  for +ps: List<&2, Part>
+  for new: {Parts.are_new(ps, [Part{Nt.Home.rt{}, rt}]) == True{} : Bool}
+  for fits: {Lk.Linked.fits(Parts.linked(rt, ps)) == True{} : Bool}
+  {Lk.Linked.bytes(Parts.linked(rt, ps)) == Slots.module(Linked.slots(Parts.linked(rt, ps)), rt, ps, Parts.linked(rt, ps)) : List<&2, Word(8n)>}
+
+# LAW, what Linked.fits says: there are at most 2^27 numbers, and the sections of the
+# code and of the names have fewer than 2^32 bytes, each with its head
+law a_module_that_fits_is_small:
+  for +rt: Ob.Obj
+  for +ps: List<&2, Part>
+  for new: {Parts.are_new(ps, [Part{Nt.Home.rt{}, rt}]) == True{} : Bool}
+  for fits: {Lk.Linked.fits(Parts.linked(rt, ps)) == True{} : Bool}
+  {N.fits(27n, List.length(&2, Slot, Linked.slots(Parts.linked(rt, ps)))) == True{} : Bool} &
+    {N.fits(32n, Nat.add(5n, Slots.size(Linked.slots(Parts.linked(rt, ps))))) == True{} : Bool} &
+    {N.fits(32n, Nat.add(11n, List.length(&2, Word(8n), By.Uleb.nat(Slots.count(Linked.slots(Parts.linked(rt, ps))), Slots.names(Linked.slots(Parts.linked(rt, ps)), 0))))) == True{} : Bool}
