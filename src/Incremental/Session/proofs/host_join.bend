@@ -231,6 +231,37 @@ def all.row(+qs: A.Pieces(), +k: U32, +m: Nat, +p: Nat, +r: Bs(), +y: Bs(), +z: 
   %Equal.sym(Bs(), r, y, h) : {Sp.Host.row(p, qs, k, 0, _) == z : Bs()}
   g
 
+# x1 to x4: the bytes of the heads. Their normal form is very long, so here they are variables
+def join.of(+qs: A.Pieces(), +x1: Bs(), +x2: Bs(), +x3: Bs(), +x4: Bs(), +ps: L.Parts(), +ns: M.Ns(), +names: Lk.Naming, +ts: Lk.Homes<Ob.Rows>, +t0: Ob.Rows, +rt: Ob.Obj, +hs: List<&2, Nb.Part>, +l: Lk.Linked,
+  cn: {U32.to_nat(Sp.Host.count(qs, 78)) == List.length(&2, Nb.Slot, ns) : Nat}, +cp: {U32.to_nat(Sp.Host.count(qs, 80)) == List.length(&2, Lk.Part, ps) : Nat},
+  h1: {Sp.Host.at(qs, 65, 0) == x1 : Bs()}, h2: {Sp.Host.at(qs, 69, 0) == x2 : Bs()}, h3: {Sp.Host.at(qs, 67, 0) == x3 : Bs()}, h4: {Sp.Host.at(qs, 72, 0) == x4 : Bs()},
+  +pl: Places(ps, 0n), +pa: Parts.are(ps, qs, names), fa: Fns.are(ns, 0n, qs, rt, hs, l), ec: @+r: Bs() -> {Lk.Parts.code(ps, ts, t0, r) == Nb.Slots.code(ns, rt, hs, l, r) : Bs()}) ->
+  {Sp.Host.join(qs) == B.Then(x1, Lk.Parts.types(ps, B.Then(x2, Lk.Parts.entries(ps, B.Then(x3, Lk.Parts.code(ps, ts, t0, B.Then(x4, Lk.Parts.names(ps, names, Nil{})))))))) : Bs()}:
+  +m = U32.to_nat(Sp.Host.count(qs, 78))
+  +p = U32.to_nat(Sp.Host.count(qs, 80))
+  +q = List.length(&2, Lk.Part, ps)
+  +r8 = Sp.Host.row(p, qs, 77, 0, Nil{})
+  +n8 = Lk.Parts.names(ps, names, Nil{})
+  +r7 = Sp.Host.row(1n, qs, 72, 0, r8)
+  +n7 = B.Then(x4, n8)
+  +r6 = Sp.Host.row(m, qs, 70, 0, r7)
+  +n6 = Lk.Parts.code(ps, ts, t0, n7)
+  +r5 = Sp.Host.row(1n, qs, 67, 0, r6)
+  +n5 = B.Then(x3, n6)
+  +r4 = Sp.Host.row(p, qs, 88, 0, r5)
+  +n4 = Lk.Parts.entries(ps, n5)
+  +r3 = Sp.Host.row(1n, qs, 69, 0, r4)
+  +n3 = B.Then(x2, n4)
+  +r2 = Sp.Host.row(p, qs, 84, 0, r3)
+  +n2 = Lk.Parts.types(ps, n3)
+  one.row(qs, 65, x1, r2, n2, h1, all.row(qs, 84, p, q, r3, n3, n2, cp,
+    one.row(qs, 69, x2, r4, n4, h2, all.row(qs, 88, p, q, r5, n5, n4, cp,
+      one.row(qs, 67, x3, r6, n6, h3, all.row(qs, 70, m, List.length(&2, Nb.Slot, ns), r7, n7, n6, cn,
+        one.row(qs, 72, x4, r8, n8, h4, all.row(qs, 77, p, q, Nil{}, Nil{}, n8, cp, {==}, row.names(ps, 0n, qs, names, Nil{}, pl, pa))),
+        Equal.trans(Bs(), Sp.Host.row(List.length(&2, Nb.Slot, ns), qs, 70, 0, n7), Nb.Slots.code(ns, rt, hs, l, n7), n6, row.code(ns, 0n, qs, rt, hs, l, n7, fa), Equal.sym(Bs(), n6, Nb.Slots.code(ns, rt, hs, l, n7), ec(n7))))),
+      row.entries(ps, 0n, qs, names, n5, pl, pa))),
+    row.types(ps, 0n, qs, names, n3, pl, pa)))
+
 # FACT: a host that has all pieces of a program has its module. ps: its parts; ns: its slots
 def join(+qs: A.Pieces(), t: Lk.Total, +n: Nat, +a: Nat, +k: Nat, +ps: L.Parts(), +ns: M.Ns(), +names: Lk.Naming, +ts: Lk.Homes<Ob.Rows>, +t0: Ob.Rows, +rt: Ob.Obj, +hs: List<&2, Nb.Part>, +l: Lk.Linked,
   cn: {U32.to_nat(Sp.Host.count(qs, 78)) == List.length(&2, Nb.Slot, ns) : Nat}, +cp: {U32.to_nat(Sp.Host.count(qs, 80)) == List.length(&2, Lk.Part, ps) : Nat},
@@ -239,27 +270,4 @@ def join(+qs: A.Pieces(), t: Lk.Total, +n: Nat, +a: Nat, +k: Nat, +ps: L.Parts()
   {Sp.Host.join(qs) == Lk.Module.of(t, n, a, k, ps, names, ts, t0) : Bs()}:
   match t:
     case Lk.Total{Lk.Sum{+size, +tz, +es, _, +top, _, _}, +z}:
-      +m = U32.to_nat(Sp.Host.count(qs, 78))
-      +p = U32.to_nat(Sp.Host.count(qs, 80))
-      +q = List.length(&2, Lk.Part, ps)
-      +r8 = Sp.Host.row(p, qs, 77, 0, Nil{})
-      +n8 = Lk.Parts.names(ps, names, Nil{})
-      +r7 = Sp.Host.row(1n, qs, 72, 0, r8)
-      +n7 = B.Then(Lk.Head.names(k, z), n8)
-      +r6 = Sp.Host.row(m, qs, 70, 0, r7)
-      +n6 = Lk.Parts.code(ps, ts, t0, n7)
-      +r5 = Sp.Host.row(1n, qs, 67, 0, r6)
-      +n5 = B.Then(Lk.Head.code(n, size), n6)
-      +r4 = Sp.Host.row(p, qs, 88, 0, r5)
-      +n4 = Lk.Parts.entries(ps, n5)
-      +r3 = Sp.Host.row(1n, qs, 69, 0, r4)
-      +n3 = B.Then(Lk.Head.table(n, a, es), n4)
-      +r2 = Sp.Host.row(p, qs, 84, 0, r3)
-      +n2 = Lk.Parts.types(ps, n3)
-      one.row(qs, 65, Lk.Head.start(top, n, tz), r2, n2, h1, all.row(qs, 84, p, q, r3, n3, n2, cp,
-        one.row(qs, 69, Lk.Head.table(n, a, es), r4, n4, h2, all.row(qs, 88, p, q, r5, n5, n4, cp,
-          one.row(qs, 67, Lk.Head.code(n, size), r6, n6, h3, all.row(qs, 70, m, List.length(&2, Nb.Slot, ns), r7, n7, n6, cn,
-            one.row(qs, 72, Lk.Head.names(k, z), r8, n8, h4, all.row(qs, 77, p, q, Nil{}, Nil{}, n8, cp, {==}, row.names(ps, 0n, qs, names, Nil{}, pl, pa))),
-            Equal.trans(Bs(), Sp.Host.row(List.length(&2, Nb.Slot, ns), qs, 70, 0, n7), Nb.Slots.code(ns, rt, hs, l, n7), n6, row.code(ns, 0n, qs, rt, hs, l, n7, fa), Equal.sym(Bs(), n6, Nb.Slots.code(ns, rt, hs, l, n7), ec(n7))))),
-          row.entries(ps, 0n, qs, names, n5, pl, pa))),
-        row.types(ps, 0n, qs, names, n3, pl, pa)))
+      join.of(qs, Lk.Head.start(top, n, tz), Lk.Head.table(n, a, es), Lk.Head.code(n, size), Lk.Head.names(k, z), ps, ns, names, ts, t0, rt, hs, l, cn, cp, h1, h2, h3, h4, pl, pa, fa, ec)

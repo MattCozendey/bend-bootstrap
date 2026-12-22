@@ -153,33 +153,6 @@ def Sx.unpair(+a: Cd.Atom, +z: Pc.Size, s: Sx) -> Sx:
       +new = {[By.Know.loc(Tr.R(z)), By.Know.load(Tr.R(z)), By.Know.load(Tr.R(z))] : Os.Env()}
       Sx{Con{Nv.Op.unpair{a}, ops}, 3n+n, Nat.add(x, Nat.add(Nat.add(56n, Nat.mul(6n, Tr.R(z))), Nat.mul(3n, By.Atom.price(a, env, Tr.R(z))))), Os.with(env, new), False{}, Os.with(more, new)}
 
-def load.most(z: Pc.Size) -> Le(5n+Tr.R(z), Tr.Most(z)):
-  match z:
-    case Pc.Size.small{}:
-      {==}
-    case Pc.Size.mid{}:
-      {==}
-    case Pc.Size.large{}:
-      {==}
-
-def seven.most(z: Pc.Size) -> Le(7n, Tr.Most(z)):
-  match z:
-    case Pc.Size.small{}:
-      {==}
-    case Pc.Size.mid{}:
-      {==}
-    case Pc.Size.large{}:
-      {==}
-
-def eight.most(z: Pc.Size) -> Le(8n, Tr.Most(z)):
-  match z:
-    case Pc.Size.small{}:
-      {==}
-    case Pc.Size.mid{}:
-      {==}
-    case Pc.Size.large{}:
-      {==}
-
 def lt.off(n: Nat, +j: Nat, +m: Nat, h: {Nat.is_lt(j, m) == True{} : Bool}) -> {Nat.is_lt(Nat.add(j, n), Nat.add(n, m)) == True{} : Bool}:
   match n:
     case 0n:
@@ -208,8 +181,8 @@ def unpair(+a: Cd.Atom, +z: Pc.Size, +env0: Os.Env(), +late: Bool, s: Sx, h: Run
       +sz = Tr.at.size(z, env0, late, ops, n, x, env, l, more, h0)
       (Tr.at.step(z, env0, late, ops, n, x, env, l, more, Nv.Op.unpair{a}, Nat.add(x, Nat.add(Nat.add(56n, Nat.mul(6n, Tr.R(z))), Nat.mul(3n, By.Atom.price(a, env, Tr.R(z))))), new, False{}, h0, {==}, {==}),
         (((at.old(env, new, 0n, n, sz, {==}), (%Equal.sym(By.Know, By.Atom.know(Cd.Atom.loc{Nat.add(0n, n)}, Os.with(env, new)), By.Know.loc(Tr.R(z)), Os.know.at(env, new, 0n, n, sz)) : Le(By.Price(_, Tr.R(z)), Tr.Most(z)); Tr.loc.most(z))),
-           ((at.old(env, new, 1n, n, sz, {==}), (%Equal.sym(By.Know, By.Atom.know(Cd.Atom.loc{Nat.add(1n, n)}, Os.with(env, new)), By.Know.load(Tr.R(z)), Os.know.at(env, new, 1n, n, sz)) : Le(By.Price(_, Tr.R(z)), Tr.Most(z)); load.most(z))),
-            (at.old(env, new, 2n, n, sz, {==}), (%Equal.sym(By.Know, By.Atom.know(Cd.Atom.loc{Nat.add(2n, n)}, Os.with(env, new)), By.Know.load(Tr.R(z)), Os.know.at(env, new, 2n, n, sz)) : Le(By.Price(_, Tr.R(z)), Tr.Most(z)); load.most(z))))),
+           ((at.old(env, new, 1n, n, sz, {==}), (%Equal.sym(By.Know, By.Atom.know(Cd.Atom.loc{Nat.add(1n, n)}, Os.with(env, new)), By.Know.load(Tr.R(z)), Os.know.at(env, new, 1n, n, sz)) : Le(By.Price(_, Tr.R(z)), Tr.Most(z)); Tr.load.most(z))),
+            (at.old(env, new, 2n, n, sz, {==}), (%Equal.sym(By.Know, By.Atom.know(Cd.Atom.loc{Nat.add(2n, n)}, Os.with(env, new)), By.Know.load(Tr.R(z)), Os.know.at(env, new, 2n, n, sz)) : Le(By.Price(_, Tr.R(z)), Tr.Most(z)); Tr.load.most(z))))),
           Li.lin([By.Atom.price(a, env, Tr.R(z)), Tr.Most(z), x, Tr.R(z), Tr.Late(l, z)], [Li.Hy{3n, Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Hy{3n, Li.Ex.v{1n}, Li.Ex.k{10n}}], Li.Ex.add{Li.Ex.add{Li.Ex.v{2n}, Li.Ex.add{Li.Ex.add{Li.Ex.k{56n}, Li.Ex.mul{6n, Li.Ex.v{3n}}}, Li.Ex.mul{3n, Li.Ex.v{0n}}}}, Li.Ex.k{0n}}, Li.Ex.add{Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{4n}}, Li.Ex.add{Li.Ex.k{86n}, Li.Ex.mul{6n, Li.Ex.v{3n}}}}, {==}, (pa, (Tr.most.small(z), {==})))))
 
 def unpair.entry(+a: Cd.Atom, +z: Pc.Size, +c: Cd.Atom, s: Sx, h: Entry(c, Sx.env(s), z)) -> Entry(c, Sx.env(Sx.unpair(a, z, s)), z):
@@ -258,7 +231,7 @@ def pair.lists(-P: Nv.Ops -> Type, +z: Pc.Size, +env0: Os.Env(), +late: Bool, +a
       +e13 = con.entry(Cd.Atom.loc{2n+n}, Cd.Atom.loc{1n+m}, z, Cd.Atom.loc{1n+n}, s2, e1)
       +e03 = con.entry(Cd.Atom.loc{2n+n}, Cd.Atom.loc{1n+m}, z, Cd.Atom.loc{n}, s2, e0)
       +a3 = con.entry(Cd.Atom.loc{2n+n}, Cd.Atom.loc{1n+m}, z, a, s2, a2)
-      +m4 = con(Nv.Atom.flag(False{}), Cd.Atom.loc{3n+n}, z, env0, late, s3, made.run(Cd.Atom.loc{2n+n}, Cd.Atom.loc{1n+m}, z, env0, late, s2, m3), ({==}, seven.most(z)), made.listed(Cd.Atom.loc{2n+n}, Cd.Atom.loc{1n+m}, z, env0, late, s2, m3))
+      +m4 = con(Nv.Atom.flag(False{}), Cd.Atom.loc{3n+n}, z, env0, late, s3, made.run(Cd.Atom.loc{2n+n}, Cd.Atom.loc{1n+m}, z, env0, late, s2, m3), ({==}, Tr.seven.most(z)), made.listed(Cd.Atom.loc{2n+n}, Cd.Atom.loc{1n+m}, z, env0, late, s2, m3))
       +s4 = Sx.con(Nv.Atom.flag(False{}), Cd.Atom.loc{3n+n}, z, s3)
       +e14 = con.entry(Nv.Atom.flag(False{}), Cd.Atom.loc{3n+n}, z, Cd.Atom.loc{1n+n}, s3, e13)
       +e04 = con.entry(Nv.Atom.flag(False{}), Cd.Atom.loc{3n+n}, z, Cd.Atom.loc{n}, s3, e03)
@@ -360,7 +333,7 @@ def put(+q: Nat, +z: Pc.Size, +me: Pc.Me(), +t: Bool, +rest: List<&2, Nv.Pend>, 
       +fl = Nv.Atom.flag(dead)
       +m4 = con(xv, b, z, [e, p, a], late, s0, h, ex, lb)
       +s4 = Sx.con(xv, b, z, s0)
-      +m5 = con(fl, Cd.Atom.loc{n}, z, [e, p, a], late, s4, made.run(xv, b, z, [e, p, a], late, s0, m4), ({==}, seven.most(z)), made.listed(xv, b, z, [e, p, a], late, s0, m4))
+      +m5 = con(fl, Cd.Atom.loc{n}, z, [e, p, a], late, s4, made.run(xv, b, z, [e, p, a], late, s0, m4), ({==}, Tr.seven.most(z)), made.listed(xv, b, z, [e, p, a], late, s0, m4))
       +s5 = Sx.con(fl, Cd.Atom.loc{n}, z, s4)
       +h5 = made.run(fl, Cd.Atom.loc{n}, z, [e, p, a], late, s4, m5)
       +tr = Nv.Code.trim(me, sm, v, Cd.Atom.loc{0n}, 2n+n, Con{Nv.Pend.arg{t}, rest}, Cd.Atom.loc{1n+n}, c)
@@ -554,7 +527,7 @@ def core(+q: Nat, +z: Pc.Size, +me: Pc.Me(), +ds: List<&2, Nv.Pend>, +t: Bool, +
     case None{}:
       +s0 = Start(e, p, a, late)
       K.le.trans(Nat.add(q, Pc.Cost(Nv.Call.arg.found(me, Nv.Ops{Nil{}, Cd.Atom.bad{}, 3n}, dead, sm, Nil{}, t, ds, c), z, [e, p, a], k, late)), Nat.add(381n, Nat.add(Pc.Cut(z, sm, Nil{}), most)), Nat.add(381n, most),
-        found(q, z, me, ds, t, dead, sm, Nil{}, c, e, p, a, k, late, most, 381n, ok, s0, Cd.Atom.bad{}, Tr.at.first(z, [e, p, a], late, 3n, {==}), ({==}, eight.most(z)), Li.lin([Tr.Late(late, z)], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.k{15n}}], Li.Ex.add{Li.Ex.add{Li.Ex.k{0n}, Li.Ex.v{0n}}, Li.Ex.k{366n}}, Li.Ex.k{381n}, {==}, (late.small(z, late), {==})),
+        found(q, z, me, ds, t, dead, sm, Nil{}, c, e, p, a, k, late, most, 381n, ok, s0, Cd.Atom.bad{}, Tr.at.first(z, [e, p, a], late, 3n, {==}), ({==}, Tr.eight.most(z)), Li.lin([Tr.Late(late, z)], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.k{15n}}], Li.Ex.add{Li.Ex.add{Li.Ex.k{0n}, Li.Ex.v{0n}}, Li.Ex.k{366n}}, Li.Ex.k{381n}, {==}, (late.small(z, late), {==})),
           (%Equal.sym(Pc.Mask(), Nv.Mask.or(sm, Nil{}), sm, or.nil(sm)) : Pc.Is.env(_, e, z); list), ip, own),
         Li.lin([Pc.Cut(z, sm, Nil{}), most], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.k{0n}}], Li.Ex.add{Li.Ex.k{381n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}, Li.Ex.add{Li.Ex.k{381n}, Li.Ex.v{1n}}, {==}, (cut.none(sm, z), {==})))
 

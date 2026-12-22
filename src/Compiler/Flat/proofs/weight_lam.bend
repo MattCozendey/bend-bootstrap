@@ -1680,13 +1680,13 @@ def place.of(rest: List<&2, Nv.Pend>, me: Pc.Me(), +s: List<&2, Bool>, +e: By.Kn
 
 # what stands beside the code of the body, and what both may cost
 def Beside(+rest: List<&2, Nv.Pend>, path: Bool, +n: Nat, +s: List<&2, Bool>, +z: Pc.Size) -> Nat:
-  Nat.add(320n, Nat.add(Nat.add(Pc.Path.pay(path, n, z), Pc.Fields.pay(rest)), Pc.Charge(s)))
+  Nat.add(320n, Nat.add(Nat.add(Pc.Path.pay(path, n, z), Pc.Fields.pay(rest, z)), Pc.Charge(s)))
 
 def go.of(+rest: List<&2, Nv.Pend>, +me: Pc.Me(), +path: Bool, +n: Nat, +s: List<&2, Bool>, +c: Cd.Code, +w: Nat, +z: Pc.Size, +a: By.Know, +k: Nat, +ha: Le(By.Price(a, Pc.Size.r(z)), 7n), +hk: Le(k, 6n), kid: Pc.Claim(rest, me, path, n, s, c, w, z)) ->
   Go(rest, me, s, c, a, k, Beside(rest, path, n, s, z), Nat.add(w, Pc.Pot(rest, me, path, s, z)), z):
   +e2 => +p2 => he2 => hp2 =>
     +x = Pc.Path.pay(path, n, z)
-    +y = Pc.Fields.pay(rest)
+    +y = Pc.Fields.pay(rest, z)
     +u = Pc.Charge(s)
     +v = Pc.Cost(c, z, Pc.Env.of(rest, me, e2, p2, a), k, False{})
     +m = Pc.Pot(rest, me, path, s, z)
@@ -1971,7 +1971,7 @@ def arg.of(+me: Pc.Me(), +path: Bool, +n: Nat, +q: Bk.Quan, +t: Bool, +rest: Lis
   +cost = {arg.cost(p, q, z, me, rest, s, c, t, e, a, k, g, m, he, list.seven(e, z, env.list(Nv.Mask.tail(s), e, z, he)), hp, go.of(rest, me, path, n, s, c, w, z, a, k, ha, hk, kid)) : Le(Nat.add(g, v), Nat.add(d, m))}
   %Equal.sym(Bool, late, False{}, hl) : Le(Nat.add(320n, Nat.add(Nat.add(Pc.Path.pay(path, 1n+n, z), 0n), Nat.add(Pc.Cost(Nv.Lam.code(me, q, Con{Nv.Pend.arg{t}, rest}, s, c), z, [e, p, a], k, _), t0))), Nat.add(Nat.add(512n, w), r1))
   %Equal.sym(Nat, Pc.Path.pay(path, 1n+n, z), Nat.add(one, x), pay.more(path, n, z)) : Le(Nat.add(320n, Nat.add(Nat.add(_, 0n), Nat.add(v, t0))), Nat.add(Nat.add(512n, w), r1))
-  +f = Pc.Fields.pay(rest)
+  +f = Pc.Fields.pay(rest, z)
   Li.lin([x, f, u, v, d, w, r0, one, r1, t0], [Li.Hy{1n, Li.Ex.add{Li.Ex.add{Li.Ex.k{320n}, Li.Ex.add{Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Ex.v{2n}}}, Li.Ex.v{3n}}, Li.Ex.add{Li.Ex.v{4n}, Li.Ex.add{Li.Ex.v{5n}, Li.Ex.v{6n}}}}, Li.Hy{1n, Li.Ex.add{Li.Ex.v{4n}, Li.Ex.add{Li.Ex.v{6n}, Li.Ex.v{7n}}}, Li.Ex.add{Li.Ex.k{512n}, Li.Ex.v{8n}}}, Li.Hy{1n, Li.Ex.v{9n}, Li.Ex.v{2n}}], Li.Ex.add{Li.Ex.k{320n}, Li.Ex.add{Li.Ex.add{Li.Ex.add{Li.Ex.v{7n}, Li.Ex.v{0n}}, Li.Ex.k{0n}}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{9n}}}}, Li.Ex.add{Li.Ex.add{Li.Ex.k{512n}, Li.Ex.v{5n}}, Li.Ex.v{8n}}, {==}, (cost, (sum.arg(rest, me, path, s, z, t, ok, tree), (charge.tail(s), {==}))))
 
 # the claim for the code of a λ: a pair
@@ -1999,7 +1999,7 @@ def two.of(+me: Pc.Me(), +path: Bool, +n: Nat, +q: Bk.Quan, +t: Bool, +rest: Lis
 
 # the claim for the code of a λ: a field
 def field.of(+me: Pc.Me(), +path: Bool, +n: Nat, +q: Bk.Quan, +t: Bool, +f: Nat, +j: Bool, +rest: List<&2, Nv.Pend>, +s: List<&2, Bool>, +c: Cd.Code, +w: Nat, +z: Pc.Size, +e: By.Know, +p: By.Know, +a: By.Know, +k: Nat, late: Bool, tree: Pc.Ok(Ws.Path.ok(path, me)), h: K.P2(K.P2(Pc.Is.env(Nv.Mask.tail(s), e, z), Pc.Is.list(p, z)), K.P2(K.P2(Le(By.Price(a, Pc.Size.r(z)), 7n), Le(k, 6n)), {late == False{} : Bool})), kid: Pc.Claim(Con{Nv.Pend.fields{f, j}, rest}, me, path, n, s, c, w, z)) ->
-  Le(Nat.add(320n, Nat.add(Nat.add(Pc.Path.pay(path, 1n+n, z), Nat.mul(80n, f)), Nat.add(Pc.Cost(Nv.Lam.code(me, q, Con{Nv.Pend.field{t}, Con{Nv.Pend.fields{f, j}, rest}}, s, c), z, [e, p, a], k, late), Pc.Charge(Nv.Mask.tail(s))))), Nat.add(Nat.add(512n, w), Pc.Pot(Con{Nv.Pend.field{t}, Con{Nv.Pend.fields{f, j}, rest}}, me, path, Nv.Mask.tail(s), z))):
+  Le(Nat.add(320n, Nat.add(Nat.add(Pc.Path.pay(path, 1n+n, z), Pc.Fields.all(f, z)), Nat.add(Pc.Cost(Nv.Lam.code(me, q, Con{Nv.Pend.field{t}, Con{Nv.Pend.fields{f, j}, rest}}, s, c), z, [e, p, a], k, late), Pc.Charge(Nv.Mask.tail(s))))), Nat.add(Nat.add(512n, w), Pc.Pot(Con{Nv.Pend.field{t}, Con{Nv.Pend.fields{f, j}, rest}}, me, path, Nv.Mask.tail(s), z))):
   (h1, h2) = h
   (he0, hp) = h1
   (h3, hl) = h2
@@ -2016,9 +2016,9 @@ def field.of(+me: Pc.Me(), +path: Bool, +n: Nat, +q: Bk.Quan, +t: Bool, +f: Nat,
   +r0 = Pc.Pot(Con{Nv.Pend.fields{f, j}, rest}, me, path, s, z)
   +r1 = Pc.Pot(Con{Nv.Pend.field{t}, Con{Nv.Pend.fields{f, j}, rest}}, me, path, Nv.Mask.tail(s), z)
   +cost = {field.cost(p, q, z, me, Con{Nv.Pend.fields{f, j}, rest}, s, c, t, e, a, k, g, m, he, list.seven(e, z, env.list(Nv.Mask.tail(s), e, z, he)), hp, go.of(Con{Nv.Pend.fields{f, j}, rest}, me, path, n, s, c, w, z, a, k, ha, hk, kid)) : Le(Nat.add(g, v), Nat.add(d, m))}
-  %Equal.sym(Bool, late, False{}, hl) : Le(Nat.add(320n, Nat.add(Nat.add(Pc.Path.pay(path, 1n+n, z), Nat.mul(80n, f)), Nat.add(Pc.Cost(Nv.Lam.code(me, q, Con{Nv.Pend.field{t}, Con{Nv.Pend.fields{f, j}, rest}}, s, c), z, [e, p, a], k, _), t0))), Nat.add(Nat.add(512n, w), r1))
-  %Equal.sym(Nat, Pc.Path.pay(path, 1n+n, z), Nat.add(one, x), pay.more(path, n, z)) : Le(Nat.add(320n, Nat.add(Nat.add(_, Nat.mul(80n, f)), Nat.add(v, t0))), Nat.add(Nat.add(512n, w), r1))
-  +y = Nat.mul(80n, f)
+  %Equal.sym(Bool, late, False{}, hl) : Le(Nat.add(320n, Nat.add(Nat.add(Pc.Path.pay(path, 1n+n, z), Pc.Fields.all(f, z)), Nat.add(Pc.Cost(Nv.Lam.code(me, q, Con{Nv.Pend.field{t}, Con{Nv.Pend.fields{f, j}, rest}}, s, c), z, [e, p, a], k, _), t0))), Nat.add(Nat.add(512n, w), r1))
+  %Equal.sym(Nat, Pc.Path.pay(path, 1n+n, z), Nat.add(one, x), pay.more(path, n, z)) : Le(Nat.add(320n, Nat.add(Nat.add(_, Pc.Fields.all(f, z)), Nat.add(v, t0))), Nat.add(Nat.add(512n, w), r1))
+  +y = Pc.Fields.all(f, z)
   Li.lin([x, y, u, v, d, w, r0, one, r1, t0], [Li.Hy{1n, Li.Ex.add{Li.Ex.add{Li.Ex.k{320n}, Li.Ex.add{Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Ex.v{2n}}}, Li.Ex.v{3n}}, Li.Ex.add{Li.Ex.v{4n}, Li.Ex.add{Li.Ex.v{5n}, Li.Ex.v{6n}}}}, Li.Hy{1n, Li.Ex.add{Li.Ex.v{4n}, Li.Ex.add{Li.Ex.v{6n}, Li.Ex.v{7n}}}, Li.Ex.add{Li.Ex.k{512n}, Li.Ex.v{8n}}}, Li.Hy{1n, Li.Ex.v{9n}, Li.Ex.v{2n}}], Li.Ex.add{Li.Ex.k{320n}, Li.Ex.add{Li.Ex.add{Li.Ex.add{Li.Ex.v{7n}, Li.Ex.v{0n}}, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{9n}}}}, Li.Ex.add{Li.Ex.add{Li.Ex.k{512n}, Li.Ex.v{5n}}, Li.Ex.v{8n}}, {==}, (cost, (sum.field(path, z, s, me, t, j, f, rest), (charge.tail(s), {==}))))
 
 def nil.seven(z: Pc.Size) -> Le(By.Price(By.Know.nil{}, Pc.Size.r(z)), 7n):

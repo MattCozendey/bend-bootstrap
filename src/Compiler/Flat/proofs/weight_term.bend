@@ -491,7 +491,7 @@ def claim.fit(+ds: List<&2, Nv.Pend>, +me: Pc.Me(), +path: Bool, +n: Nat, +i: Na
   +e => +p => +a => +k => +late => g =>
     +x = Pc.Path.pay(path, i, z)
     +y = Pc.Path.pay(path, n, z)
-    +f = Pc.Fields.pay(ds)
+    +f = Pc.Fields.pay(ds, z)
     +u = Nat.add(Pc.Cost(c, z, Pc.Env.of(ds, me, e, p, a), k, late), Pc.Charge(s))
     +r = Pc.Pot(ds, me, path, s, z)
     Li.lin([y, f, u, w, r, x, v], [Li.Hy{1n, Li.Ex.add{Li.Ex.k{320n}, Li.Ex.add{Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Ex.v{2n}}}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{4n}}}, Li.Hy{1n, Li.Ex.v{5n}, Li.Ex.v{0n}}, Li.Hy{1n, Li.Ex.v{3n}, Li.Ex.v{6n}}], Li.Ex.add{Li.Ex.k{320n}, Li.Ex.add{Li.Ex.add{Li.Ex.v{5n}, Li.Ex.v{1n}}, Li.Ex.v{2n}}}, Li.Ex.add{Li.Ex.v{6n}, Li.Ex.v{4n}}, {==}, (h(e, p, a, k, late, g), (pay.le(path, z, i, n, hn), (hw, {==}))))

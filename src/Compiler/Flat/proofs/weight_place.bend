@@ -199,13 +199,16 @@ def Pot(ds: List<&2, Nv.Pend>, me: Me(), path: Bool, s: List<&2, Bool>, +z: Size
     case Con{_, _} _ True{}:
       Size.pick(z, 422n, 422n, 320n)
 
-# a term that takes n fields pays 80 for each: the test that finds them pays them out
-def Fields.pay(ds: List<&2, Nv.Pend>) -> Nat:
+# a term that takes n fields pays for each one: the test that finds them pays them out
+def Fields.all(+n: Nat, z: Size) -> Nat:
+  Size.pick(z, Nat.mul(80n, n), Nat.mul(80n, n), Nat.mul(112n, n))
+
+def Fields.pay(ds: List<&2, Nv.Pend>, z: Size) -> Nat:
   match ds:
     case Con{Nv.Pend.fields{n, _}, _}:
-      Nat.mul(80n, n)
+      Fields.all(n, z)
     case Con{Nv.Pend.field{_}, Con{Nv.Pend.fields{n, _}, _}}:
-      Nat.mul(80n, n)
+      Fields.all(n, z)
     case _:
       0n
 
@@ -222,7 +225,7 @@ def Path.pay(path: Bool, n: Nat, z: Size) -> Nat:
 # it may, wherever it stands with the arguments ds
 def Claim(+ds: List<&2, Nv.Pend>, +me: Me(), +path: Bool, +n: Nat, +s: List<&2, Bool>, +c: Cd.Code, +w: Nat, +z: Size) -> Type:
   @+e: By.Know -> @+p: By.Know -> @+a: By.Know -> @+k: Nat -> @+late: Bool -> Place(ds, me, s, e, p, a, k, late, z) ->
-    Le(Nat.add(320n, Nat.add(Nat.add(Path.pay(path, n, z), Fields.pay(ds)), Nat.add(Cost(c, z, Env.of(ds, me, e, p, a), k, late), Charge(s)))), Nat.add(w, Pot(ds, me, path, s, z)))
+    Le(Nat.add(320n, Nat.add(Nat.add(Path.pay(path, n, z), Fields.pay(ds, z)), Nat.add(Cost(c, z, Env.of(ds, me, e, p, a), k, late), Charge(s)))), Nat.add(w, Pot(ds, me, path, s, z)))
 
 # the same in a function of any size
 def Claims(+ds: List<&2, Nv.Pend>, +me: Me(), +path: Bool, +n: Nat, +s: List<&2, Bool>, +c: Cd.Code, +w: Nat) -> Type:

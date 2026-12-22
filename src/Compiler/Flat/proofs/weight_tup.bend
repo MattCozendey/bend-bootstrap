@@ -11,6 +11,7 @@ import ../../Code/impl.bend as Cd
 import ../../Naive/impl.bend as Nv
 import ../../Naive/proofs/lin.bend as Li
 import ./bytes.bend as By
+import ./weight_nums.bend as Nu
 import ./weight_place.bend as Pc
 import ./weight_low.bend as Lo
 import ./weight_two.bend as Tw
@@ -38,11 +39,11 @@ def lit.cheap(s: Mask(), +x: Cd.Val, +v: Nat, go: Pc.Claims(Nil{}, None{}, False
     case Nil{}:
       (g1, g2) = go
       (g3, g4) = g2
-      (Li.lin([By.Lit.cost(x, 1n, 2n), v], [Li.Hy{1n, Li.Ex.add{Li.Ex.k{320n}, Li.Ex.add{Li.Ex.k{0n}, Li.Ex.add{Li.Ex.add{Li.Ex.k{24n}, Li.Ex.add{Li.Ex.k{0n}, Li.Ex.v{0n}}}, Li.Ex.k{0n}}}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.k{264n}}}], Li.Ex.v{0n}, Li.Ex.v{1n}, {==}, (g1(By.Know.nil{}, By.Know.nil{}, By.Know.nil{}, 0n, False{}, ({==}, {==})), {==})), (Li.lin([By.Lit.cost(x, 2n, 3n), v], [Li.Hy{1n, Li.Ex.add{Li.Ex.k{320n}, Li.Ex.add{Li.Ex.k{0n}, Li.Ex.add{Li.Ex.add{Li.Ex.k{26n}, Li.Ex.add{Li.Ex.k{0n}, Li.Ex.v{0n}}}, Li.Ex.k{0n}}}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.k{320n}}}], Li.Ex.v{0n}, Li.Ex.v{1n}, {==}, (g3(By.Know.nil{}, By.Know.nil{}, By.Know.nil{}, 0n, False{}, ({==}, {==})), {==})), Li.lin([By.Lit.cost(x, 5n, 5n), v], [Li.Hy{1n, Li.Ex.add{Li.Ex.k{320n}, Li.Ex.add{Li.Ex.k{0n}, Li.Ex.add{Li.Ex.add{Li.Ex.k{31n}, Li.Ex.add{Li.Ex.k{0n}, Li.Ex.v{0n}}}, Li.Ex.k{0n}}}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.k{280n}}}], Li.Ex.v{0n}, Li.Ex.v{1n}, {==}, (g4(By.Know.nil{}, By.Know.nil{}, By.Know.nil{}, 0n, False{}, ({==}, {==})), {==}))))
+      (Li.lin([By.Lit.cost(x, 1n, 2n), v], [Li.Hy{1n, Li.Ex.add{Li.Ex.k{Nu.n320()}, Li.Ex.add{Li.Ex.k{0n}, Li.Ex.add{Li.Ex.add{Li.Ex.k{Nu.n24()}, Li.Ex.add{Li.Ex.k{0n}, Li.Ex.v{0n}}}, Li.Ex.k{0n}}}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.k{Nu.n264()}}}], Li.Ex.v{0n}, Li.Ex.v{1n}, {==}, (g1(By.Know.nil{}, By.Know.nil{}, By.Know.nil{}, 0n, False{}, ({==}, {==})), {==})), (Li.lin([By.Lit.cost(x, 2n, 3n), v], [Li.Hy{1n, Li.Ex.add{Li.Ex.k{Nu.n320()}, Li.Ex.add{Li.Ex.k{0n}, Li.Ex.add{Li.Ex.add{Li.Ex.k{Nu.n26()}, Li.Ex.add{Li.Ex.k{0n}, Li.Ex.v{0n}}}, Li.Ex.k{0n}}}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.k{Nu.n320()}}}], Li.Ex.v{0n}, Li.Ex.v{1n}, {==}, (g3(By.Know.nil{}, By.Know.nil{}, By.Know.nil{}, 0n, False{}, ({==}, {==})), {==})), Li.lin([By.Lit.cost(x, 5n, 5n), v], [Li.Hy{1n, Li.Ex.add{Li.Ex.k{Nu.n320()}, Li.Ex.add{Li.Ex.k{0n}, Li.Ex.add{Li.Ex.add{Li.Ex.k{Nu.n31()}, Li.Ex.add{Li.Ex.k{0n}, Li.Ex.v{0n}}}, Li.Ex.k{0n}}}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.k{Nu.n280()}}}], Li.Ex.v{0n}, Li.Ex.v{1n}, {==}, (g4(By.Know.nil{}, By.Know.nil{}, By.Know.nil{}, 0n, False{}, ({==}, {==})), {==}))))
     case Con{_, +r}:
       (g1, g2) = go
       (g3, g4) = g2
-      (Li.lin([By.Lit.cost(x, 1n, 2n), Pc.Len(r), v], [Li.Hy{1n, Li.Ex.add{Li.Ex.k{320n}, Li.Ex.add{Li.Ex.k{0n}, Li.Ex.add{Li.Ex.add{Li.Ex.k{24n}, Li.Ex.add{Li.Ex.k{0n}, Li.Ex.v{0n}}}, Li.Ex.mul{256n, Li.Ex.v{1n}}}}}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.k{170n}}}], Li.Ex.v{0n}, Li.Ex.v{2n}, {==}, (g1(By.Know.nil{}, By.Know.nil{}, By.Know.nil{}, 0n, False{}, ({==}, {==})), {==})), (Li.lin([By.Lit.cost(x, 2n, 3n), Pc.Len(r), v], [Li.Hy{1n, Li.Ex.add{Li.Ex.k{320n}, Li.Ex.add{Li.Ex.k{0n}, Li.Ex.add{Li.Ex.add{Li.Ex.k{26n}, Li.Ex.add{Li.Ex.k{0n}, Li.Ex.v{0n}}}, Li.Ex.mul{256n, Li.Ex.v{1n}}}}}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.k{192n}}}], Li.Ex.v{0n}, Li.Ex.v{2n}, {==}, (g3(By.Know.nil{}, By.Know.nil{}, By.Know.nil{}, 0n, False{}, ({==}, {==})), {==})), Li.lin([By.Lit.cost(x, 5n, 5n), Pc.Len(r), v], [Li.Hy{1n, Li.Ex.add{Li.Ex.k{320n}, Li.Ex.add{Li.Ex.k{0n}, Li.Ex.add{Li.Ex.add{Li.Ex.k{31n}, Li.Ex.add{Li.Ex.k{0n}, Li.Ex.v{0n}}}, Li.Ex.mul{256n, Li.Ex.v{1n}}}}}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.k{238n}}}], Li.Ex.v{0n}, Li.Ex.v{2n}, {==}, (g4(By.Know.nil{}, By.Know.nil{}, By.Know.nil{}, 0n, False{}, ({==}, {==})), {==}))))
+      (Li.lin([By.Lit.cost(x, 1n, 2n), Pc.Len(r), v], [Li.Hy{1n, Li.Ex.add{Li.Ex.k{Nu.n320()}, Li.Ex.add{Li.Ex.k{0n}, Li.Ex.add{Li.Ex.add{Li.Ex.k{Nu.n24()}, Li.Ex.add{Li.Ex.k{0n}, Li.Ex.v{0n}}}, Li.Ex.mul{Nu.n256(), Li.Ex.v{1n}}}}}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.k{Nu.n170()}}}], Li.Ex.v{0n}, Li.Ex.v{2n}, {==}, (g1(By.Know.nil{}, By.Know.nil{}, By.Know.nil{}, 0n, False{}, ({==}, {==})), {==})), (Li.lin([By.Lit.cost(x, 2n, 3n), Pc.Len(r), v], [Li.Hy{1n, Li.Ex.add{Li.Ex.k{Nu.n320()}, Li.Ex.add{Li.Ex.k{0n}, Li.Ex.add{Li.Ex.add{Li.Ex.k{Nu.n26()}, Li.Ex.add{Li.Ex.k{0n}, Li.Ex.v{0n}}}, Li.Ex.mul{Nu.n256(), Li.Ex.v{1n}}}}}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.k{Nu.n192()}}}], Li.Ex.v{0n}, Li.Ex.v{2n}, {==}, (g3(By.Know.nil{}, By.Know.nil{}, By.Know.nil{}, 0n, False{}, ({==}, {==})), {==})), Li.lin([By.Lit.cost(x, 5n, 5n), Pc.Len(r), v], [Li.Hy{1n, Li.Ex.add{Li.Ex.k{Nu.n320()}, Li.Ex.add{Li.Ex.k{0n}, Li.Ex.add{Li.Ex.add{Li.Ex.k{Nu.n31()}, Li.Ex.add{Li.Ex.k{0n}, Li.Ex.v{0n}}}, Li.Ex.mul{Nu.n256(), Li.Ex.v{1n}}}}}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.k{Nu.n238()}}}], Li.Ex.v{0n}, Li.Ex.v{2n}, {==}, (g4(By.Know.nil{}, By.Know.nil{}, By.Know.nil{}, 0n, False{}, ({==}, {==})), {==}))))
 
 def cheap(c: Cd.Code, +s: Mask(), +v: Nat, go: Pc.Claims(Nil{}, None{}, False{}, 0n, s, c, v)) -> Cheap(Nv.Code.const(c), v):
   match c:
@@ -114,19 +115,19 @@ def pair.le(z: Pc.Size, +x: Cd.Val, +y: Cd.Val, +v: Nat, +w: Nat, +k: Nat, hx: C
     case Pc.Size.small{}:
       (x1, _) = hx
       (y1, _) = hy
-      Li.lin([By.Lit.cost(x, 1n, 2n), v, By.Lit.cost(y, 1n, 2n), w, k], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Hy{1n, Li.Ex.v{2n}, Li.Ex.v{3n}}, Li.Hy{2n, Li.Ex.v{4n}, Li.Ex.k{6n}}], Li.Ex.add{Li.Ex.k{320n}, Li.Ex.add{Li.Ex.add{Li.Ex.k{24n}, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{4n}}, Li.Ex.add{Li.Ex.k{67n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{2n}}}}}, Li.Ex.k{0n}}}, Li.Ex.add{Li.Ex.add{Li.Ex.k{576n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{3n}}}, Li.Ex.k{160n}}, {==}, (x1, (y1, (hk, {==}))))
+      Li.lin([By.Lit.cost(x, 1n, 2n), v, By.Lit.cost(y, 1n, 2n), w, k], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Hy{1n, Li.Ex.v{2n}, Li.Ex.v{3n}}, Li.Hy{2n, Li.Ex.v{4n}, Li.Ex.k{6n}}], Li.Ex.add{Li.Ex.k{Nu.n320()}, Li.Ex.add{Li.Ex.add{Li.Ex.k{Nu.n24()}, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{4n}}, Li.Ex.add{Li.Ex.k{Nu.n67()}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{2n}}}}}, Li.Ex.k{0n}}}, Li.Ex.add{Li.Ex.add{Li.Ex.k{Nu.n576()}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{3n}}}, Li.Ex.k{Nu.n160()}}, {==}, (x1, (y1, (hk, {==}))))
     case Pc.Size.mid{}:
       (_, x2) = hx
       (x1, _) = x2
       (_, y2) = hy
       (y1, _) = y2
-      Li.lin([By.Lit.cost(x, 2n, 3n), v, By.Lit.cost(y, 2n, 3n), w, k], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Hy{1n, Li.Ex.v{2n}, Li.Ex.v{3n}}, Li.Hy{2n, Li.Ex.v{4n}, Li.Ex.k{6n}}], Li.Ex.add{Li.Ex.k{320n}, Li.Ex.add{Li.Ex.add{Li.Ex.k{26n}, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{4n}}, Li.Ex.add{Li.Ex.k{77n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{2n}}}}}, Li.Ex.k{0n}}}, Li.Ex.add{Li.Ex.add{Li.Ex.k{576n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{3n}}}, Li.Ex.k{164n}}, {==}, (x1, (y1, (hk, {==}))))
+      Li.lin([By.Lit.cost(x, 2n, 3n), v, By.Lit.cost(y, 2n, 3n), w, k], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Hy{1n, Li.Ex.v{2n}, Li.Ex.v{3n}}, Li.Hy{2n, Li.Ex.v{4n}, Li.Ex.k{6n}}], Li.Ex.add{Li.Ex.k{Nu.n320()}, Li.Ex.add{Li.Ex.add{Li.Ex.k{Nu.n26()}, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{4n}}, Li.Ex.add{Li.Ex.k{Nu.n77()}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{2n}}}}}, Li.Ex.k{0n}}}, Li.Ex.add{Li.Ex.add{Li.Ex.k{Nu.n576()}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{3n}}}, Li.Ex.k{Nu.n164()}}, {==}, (x1, (y1, (hk, {==}))))
     case Pc.Size.large{}:
       (_, x2) = hx
       (_, x1) = x2
       (_, y2) = hy
       (_, y1) = y2
-      Li.lin([By.Lit.cost(x, 5n, 5n), v, By.Lit.cost(y, 5n, 5n), w, k], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Hy{1n, Li.Ex.v{2n}, Li.Ex.v{3n}}, Li.Hy{2n, Li.Ex.v{4n}, Li.Ex.k{6n}}], Li.Ex.add{Li.Ex.k{320n}, Li.Ex.add{Li.Ex.add{Li.Ex.k{31n}, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{4n}}, Li.Ex.add{Li.Ex.k{103n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{2n}}}}}, Li.Ex.k{0n}}}, Li.Ex.add{Li.Ex.add{Li.Ex.k{576n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{3n}}}, Li.Ex.k{176n}}, {==}, (x1, (y1, (hk, {==}))))
+      Li.lin([By.Lit.cost(x, 5n, 5n), v, By.Lit.cost(y, 5n, 5n), w, k], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Hy{1n, Li.Ex.v{2n}, Li.Ex.v{3n}}, Li.Hy{2n, Li.Ex.v{4n}, Li.Ex.k{6n}}], Li.Ex.add{Li.Ex.k{Nu.n320()}, Li.Ex.add{Li.Ex.add{Li.Ex.k{Nu.n31()}, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{4n}}, Li.Ex.add{Li.Ex.k{Nu.n103()}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{2n}}}}}, Li.Ex.k{0n}}}, Li.Ex.add{Li.Ex.add{Li.Ex.k{Nu.n576()}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{3n}}}, Li.Ex.k{Nu.n176()}}, {==}, (x1, (y1, (hk, {==}))))
 
 def pair.low(+q: Bk.Quan, +z: Pc.Size, +x: Cd.Val, +y: Cd.Val, +v: Nat, +w: Nat, +hx: Cheap(Some{x}, v), +hy: Cheap(Some{y}, w)) -> Pc.Low(False{}, Nil{}, Cd.Code.lit{Cd.Val.tup{q, x, y}}, Nat.add(576n, Nat.add(v, w)), z):
   +e => +k => +late => he => hk => pair.le(z, x, y, v, w, k, hx, hy, Lo.state.le(k, late, z, hk))

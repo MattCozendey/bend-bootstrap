@@ -1,0 +1,223 @@
+# flat: the numbers in the proofs of the law weight
+# =================================================
+#
+# The book that the kernel reads writes a number as that many nodes, and the sums of these
+# proofs have hundreds of large ones. So each has a name, and the book has it once.
+
+import Base
+
+def n24() -> Nat:
+  24n
+
+def n26() -> Nat:
+  26n
+
+def n27() -> Nat:
+  27n
+
+def n28() -> Nat:
+  28n
+
+def n29() -> Nat:
+  29n
+
+def n30() -> Nat:
+  30n
+
+def n31() -> Nat:
+  31n
+
+def n32() -> Nat:
+  32n
+
+def n35() -> Nat:
+  35n
+
+def n36() -> Nat:
+  36n
+
+def n37() -> Nat:
+  37n
+
+def n38() -> Nat:
+  38n
+
+def n41() -> Nat:
+  41n
+
+def n42() -> Nat:
+  42n
+
+def n43() -> Nat:
+  43n
+
+def n44() -> Nat:
+  44n
+
+def n45() -> Nat:
+  45n
+
+def n47() -> Nat:
+  47n
+
+def n48() -> Nat:
+  48n
+
+def n49() -> Nat:
+  49n
+
+def n50() -> Nat:
+  50n
+
+def n55() -> Nat:
+  55n
+
+def n57() -> Nat:
+  57n
+
+def n61() -> Nat:
+  61n
+
+def n62() -> Nat:
+  62n
+
+def n63() -> Nat:
+  63n
+
+def n64() -> Nat:
+  64n
+
+def n67() -> Nat:
+  67n
+
+def n68() -> Nat:
+  68n
+
+def n70() -> Nat:
+  70n
+
+def n77() -> Nat:
+  77n
+
+def n78() -> Nat:
+  78n
+
+def n86() -> Nat:
+  86n
+
+def n90() -> Nat:
+  90n
+
+def n96() -> Nat:
+  96n
+
+def n103() -> Nat:
+  103n
+
+def n114() -> Nat:
+  114n
+
+def n123() -> Nat:
+  123n
+
+def n128() -> Nat:
+  128n
+
+def n156() -> Nat:
+  156n
+
+def n160() -> Nat:
+  160n
+
+def n164() -> Nat:
+  164n
+
+def n170() -> Nat:
+  170n
+
+def n176() -> Nat:
+  176n
+
+def n188() -> Nat:
+  188n
+
+def n192() -> Nat:
+  192n
+
+def n232() -> Nat:
+  232n
+
+def n238() -> Nat:
+  238n
+
+def n246() -> Nat:
+  246n
+
+def n248() -> Nat:
+  248n
+
+def n252() -> Nat:
+  252n
+
+def n256() -> Nat:
+  256n
+
+def n262() -> Nat:
+  262n
+
+def n264() -> Nat:
+  264n
+
+def n280() -> Nat:
+  280n
+
+def n300() -> Nat:
+  300n
+
+def n320() -> Nat:
+  320n
+
+def n326() -> Nat:
+  326n
+
+def n342() -> Nat:
+  342n
+
+def n346() -> Nat:
+  346n
+
+def n352() -> Nat:
+  352n
+
+def n356() -> Nat:
+  356n
+
+def n368() -> Nat:
+  368n
+
+def n400() -> Nat:
+  400n
+
+def n406() -> Nat:
+  406n
+
+def n442() -> Nat:
+  442n
+
+def n448() -> Nat:
+  448n
+
+def n574() -> Nat:
+  574n
+
+def n576() -> Nat:
+  576n
+
+def n608() -> Nat:
+  608n
+
+def n612() -> Nat:
+  612n
+
+def n624() -> Nat:
+  624n

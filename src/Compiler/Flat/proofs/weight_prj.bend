@@ -317,7 +317,7 @@ def sum.two(path: Bool, on: Bool, s: List<&2, Bool>, z: Pc.Size, +me: Pc.Me(), +
       K.ff(Le(Nat.add(Pc.Size.pick(z0, 136n, 159n, 228n), Nat.add(Pc.Pot(Con{Nv.Pend.two{t}, Con{Nv.Pend.arg{t}, rest}}, me, True{}, s0, z0), 0n)), Nat.add(256n, Pc.Pot(Con{Nv.Pend.two{t}, rest}, me, False{}, s0, z0))), h)
 
 def sum.fields(path: Bool, on: Bool, s: List<&2, Bool>, z: Pc.Size, +me: Pc.Me(), +t: Bool, +f: Nat, +rest: List<&2, Nv.Pend>, +n: Nat, +m: Nat, h: Pc.Ok(Ws.Prj.pays(path, on, n, m))) ->
-  Le(Nat.add(80n, Nat.add(Pc.Pot(Con{Nv.Pend.field{t}, Con{Nv.Pend.fields{f, t}, rest}}, me, on, s, z), Extra(path, on, z))), Nat.add(256n, Pc.Pot(Con{Nv.Pend.fields{1n+f, t}, rest}, me, path, s, z))):
+  Le(Nat.add(Pc.Size.pick(z, 80n, 80n, 112n), Nat.add(Pc.Pot(Con{Nv.Pend.field{t}, Con{Nv.Pend.fields{f, t}, rest}}, me, on, s, z), Extra(path, on, z))), Nat.add(256n, Pc.Pot(Con{Nv.Pend.fields{1n+f, t}, rest}, me, path, s, z))):
   match path on s z:
     case False{} False{} Nil{} Pc.Size.small{}:
       {==}
@@ -356,7 +356,16 @@ def sum.fields(path: Bool, on: Bool, s: List<&2, Bool>, z: Pc.Size, +me: Pc.Me()
     case True{} False{} Con{_, _} Pc.Size.large{}:
       {==}
     case False{} True{} +s0 +z0:
-      K.ff(Le(Nat.add(80n, Nat.add(Pc.Pot(Con{Nv.Pend.field{t}, Con{Nv.Pend.fields{f, t}, rest}}, me, True{}, s0, z0), 0n)), Nat.add(256n, Pc.Pot(Con{Nv.Pend.fields{1n+f, t}, rest}, me, False{}, s0, z0))), h)
+      K.ff(Le(Nat.add(Pc.Size.pick(z0, 80n, 80n, 112n), Nat.add(Pc.Pot(Con{Nv.Pend.field{t}, Con{Nv.Pend.fields{f, t}, rest}}, me, True{}, s0, z0), 0n)), Nat.add(256n, Pc.Pot(Con{Nv.Pend.fields{1n+f, t}, rest}, me, False{}, s0, z0))), h)
+
+def fields.more(+f: Nat, z: Pc.Size) -> Le(Pc.Fields.all(1n+f, z), Nat.add(Pc.Size.pick(z, 80n, 80n, 112n), Pc.Fields.all(f, z))):
+  match z:
+    case Pc.Size.small{}:
+      Li.lin([f], Nil{}, Li.Ex.mul{80n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}}, Li.Ex.add{Li.Ex.k{80n}, Li.Ex.mul{80n, Li.Ex.v{0n}}}, {==}, {==})
+    case Pc.Size.mid{}:
+      Li.lin([f], Nil{}, Li.Ex.mul{80n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}}, Li.Ex.add{Li.Ex.k{80n}, Li.Ex.mul{80n, Li.Ex.v{0n}}}, {==}, {==})
+    case Pc.Size.large{}:
+      Li.lin([f], Nil{}, Li.Ex.mul{112n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}}, Li.Ex.add{Li.Ex.k{112n}, Li.Ex.mul{112n, Li.Ex.v{0n}}}, {==}, {==})
 
 def sum.near(s: List<&2, Bool>, z: Pc.Size, +t: Bool) -> Le(Nat.add(2n, Pc.Pot([Nv.Pend.two{t}], None{}, False{}, s, z)), Nat.add(256n, Fu.Near.pot(s, z))):
   match s z:
@@ -410,7 +419,7 @@ def two.of(+me: Pc.Me(), +path: Bool, +on: Bool, +n: Nat, +m: Nat, +t: Bool, +f:
   Li.lin([x, u, v, d, w, r0, i, r1, y], [Li.Hy{1n, Li.Ex.add{Li.Ex.add{Li.Ex.k{320n}, Li.Ex.add{Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{0n}}, Li.Ex.v{1n}}}, Li.Ex.v{2n}}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.add{Li.Ex.v{4n}, Li.Ex.v{5n}}}}, Li.Hy{1n, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.add{Li.Ex.v{5n}, Li.Ex.v{6n}}}, Li.Ex.add{Li.Ex.k{256n}, Li.Ex.v{7n}}}, Li.Hy{1n, Li.Ex.v{8n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{6n}}}], Li.Ex.add{Li.Ex.k{320n}, Li.Ex.add{Li.Ex.add{Li.Ex.v{8n}, Li.Ex.k{0n}}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{1n}}}}, Li.Ex.add{Li.Ex.add{Li.Ex.k{256n}, Li.Ex.v{4n}}, Li.Ex.v{7n}}, {==}, (cost, (sum.two(path, on, s, z, me, t, f, rest, n, m, pay), (pays(path, on, z, n, m, pay), {==}))))
 
 def fields.of(+me: Pc.Me(), +path: Bool, +on: Bool, +n: Nat, +m: Nat, +t: Bool, +f: Nat, +rest: List<&2, Nv.Pend>, +s: List<&2, Bool>, +c: Cd.Code, +w: Nat, +z: Pc.Size, +e: By.Know, +p: By.Know, +a: By.Know, +k: Nat, late: Bool, +pay: Pc.Ok(Ws.Prj.pays(path, on, n, m)), h: K.P2(K.P2(Pc.Is.env(s, e, z), Pc.Is.list(p, z)), K.P2(K.P2(Le(By.Price(a, Pc.Size.r(z)), 7n), Le(k, 6n)), {late == False{} : Bool})), kid: Pc.Claim(Con{Nv.Pend.field{t}, Con{Nv.Pend.fields{f, t}, rest}}, me, on, n, s, c, w, z)) ->
-  Le(Nat.add(320n, Nat.add(Nat.add(Pc.Path.pay(path, m, z), Nat.mul(80n, 1n+f)), Nat.add(Pc.Cost(Nv.Prj.code(Con{Nv.Pend.fields{1n+f, t}, rest}, c), z, [e, p, a], k, late), Pc.Charge(s)))), Nat.add(Nat.add(256n, w), Pc.Pot(Con{Nv.Pend.fields{1n+f, t}, rest}, me, path, s, z))):
+  Le(Nat.add(320n, Nat.add(Nat.add(Pc.Path.pay(path, m, z), Pc.Fields.all(1n+f, z)), Nat.add(Pc.Cost(Nv.Prj.code(Con{Nv.Pend.fields{1n+f, t}, rest}, c), z, [e, p, a], k, late), Pc.Charge(s)))), Nat.add(Nat.add(256n, w), Pc.Pot(Con{Nv.Pend.fields{1n+f, t}, rest}, me, path, s, z))):
   (h1, h2) = h
   (he, hp) = h1
   (h3, hl) = h2
@@ -422,11 +431,13 @@ def fields.of(+me: Pc.Me(), +path: Bool, +on: Bool, +n: Nat, +m: Nat, +t: Bool, 
   +y = Pc.Path.pay(path, m, z)
   +i = Extra(path, on, z)
   +u = Pc.Charge(s)
-  +d = {80n : Nat}
+  +d = Pc.Size.pick(z, 80n, 80n, 112n)
+  +q = Pc.Fields.all(f, z)
+  +q1 = Pc.Fields.all(1n+f, z)
   ks = {La.go.of(Con{Nv.Pend.field{t}, Con{Nv.Pend.fields{f, t}, rest}}, me, on, n, s, c, w, z, a, k, ha, hk, kid) : La.Go(Con{Nv.Pend.field{t}, Con{Nv.Pend.fields{f, t}, rest}}, me, s, c, a, k, La.Beside(Con{Nv.Pend.field{t}, Con{Nv.Pend.fields{f, t}, rest}}, on, n, s, z), Nat.add(w, r0), z)}
   +cost = {ks(e, p, he, hp) : Le(Nat.add(La.Beside(Con{Nv.Pend.field{t}, Con{Nv.Pend.fields{f, t}, rest}}, on, n, s, z), v), Nat.add(w, r0))}
-  %Equal.sym(Bool, late, False{}, hl) : Le(Nat.add(320n, Nat.add(Nat.add(y, Nat.mul(80n, 1n+f)), Nat.add(Pc.Cost(Nv.Prj.code(Con{Nv.Pend.fields{1n+f, t}, rest}, c), z, [e, p, a], k, _), u))), Nat.add(Nat.add(256n, w), r1))
-  Li.lin([x, f, u, v, w, r0, i, r1, y], [Li.Hy{1n, Li.Ex.add{Li.Ex.add{Li.Ex.k{320n}, Li.Ex.add{Li.Ex.add{Li.Ex.v{0n}, Li.Ex.mul{80n, Li.Ex.v{1n}}}, Li.Ex.v{2n}}}, Li.Ex.v{3n}}, Li.Ex.add{Li.Ex.v{4n}, Li.Ex.v{5n}}}, Li.Hy{1n, Li.Ex.add{Li.Ex.k{80n}, Li.Ex.add{Li.Ex.v{5n}, Li.Ex.v{6n}}}, Li.Ex.add{Li.Ex.k{256n}, Li.Ex.v{7n}}}, Li.Hy{1n, Li.Ex.v{8n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{6n}}}], Li.Ex.add{Li.Ex.k{320n}, Li.Ex.add{Li.Ex.add{Li.Ex.v{8n}, Li.Ex.mul{80n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{1n}}}}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{2n}}}}, Li.Ex.add{Li.Ex.add{Li.Ex.k{256n}, Li.Ex.v{4n}}, Li.Ex.v{7n}}, {==}, (cost, (sum.fields(path, on, s, z, me, t, f, rest, n, m, pay), (pays(path, on, z, n, m, pay), {==}))))
+  %Equal.sym(Bool, late, False{}, hl) : Le(Nat.add(320n, Nat.add(Nat.add(y, Pc.Fields.all(1n+f, z)), Nat.add(Pc.Cost(Nv.Prj.code(Con{Nv.Pend.fields{1n+f, t}, rest}, c), z, [e, p, a], k, _), u))), Nat.add(Nat.add(256n, w), r1))
+  Li.lin([x, q, u, v, w, r0, q1, d, i, r1, y], [Li.Hy{1n, Li.Ex.add{Li.Ex.add{Li.Ex.k{320n}, Li.Ex.add{Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Ex.v{2n}}}, Li.Ex.v{3n}}, Li.Ex.add{Li.Ex.v{4n}, Li.Ex.v{5n}}}, Li.Hy{1n, Li.Ex.v{6n}, Li.Ex.add{Li.Ex.v{7n}, Li.Ex.v{1n}}}, Li.Hy{1n, Li.Ex.add{Li.Ex.v{7n}, Li.Ex.add{Li.Ex.v{5n}, Li.Ex.v{8n}}}, Li.Ex.add{Li.Ex.k{256n}, Li.Ex.v{9n}}}, Li.Hy{1n, Li.Ex.v{10n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{8n}}}], Li.Ex.add{Li.Ex.k{320n}, Li.Ex.add{Li.Ex.add{Li.Ex.v{10n}, Li.Ex.v{6n}}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{2n}}}}, Li.Ex.add{Li.Ex.add{Li.Ex.k{256n}, Li.Ex.v{4n}}, Li.Ex.v{9n}}, {==}, (cost, (fields.more(f, z), (sum.fields(path, on, s, z, me, t, f, rest, n, m, pay), (pays(path, on, z, n, m, pay), {==})))))
 
 def near.of(+n: Nat, +t: Bool, +s: List<&2, Bool>, +c: Cd.Code, +w: Nat, +z: Pc.Size, kid: Pc.Claim([Nv.Pend.two{t}], None{}, False{}, n, s, c, w, z)) -> Fu.Body(s, Nv.Prj.code([Nv.Pend.arg{t}], c), Nat.add(256n, w), z):
   +y => +hy =>
@@ -483,7 +494,7 @@ def none.body(z: Pc.Size) -> Fu.Body(Nil{}, Cd.Code.stuck{}, 192n, z):
       +y => +hy => {==}
 
 def none.nil(path: Bool, z: Pc.Size, late: Bool, +e: By.Know, +p: By.Know, +a: By.Know, +k: Nat, me: Pc.Me(), h: K.P2(K.P2({e == By.Know.nil{} : By.Know}, Pc.Is.list(p, z)), K.P2(K.P2(Le(By.Price(a, Pc.Size.r(z)), 7n), Le(k, 6n)), {late == False{} : Bool}))) ->
-  Le(Nat.add(320n, Nat.add(Nat.add(Pc.Path.pay(path, 0n, z), Pc.Fields.pay(Nil{})), Nat.add(Pc.Cost(Cd.Code.stuck{}, z, [e, p, a], k, late), 0n))), Nat.add(192n, Pc.Pot(Nil{}, me, path, Nil{}, z))):
+  Le(Nat.add(320n, Nat.add(Nat.add(Pc.Path.pay(path, 0n, z), Pc.Fields.pay(Nil{}, z)), Nat.add(Pc.Cost(Cd.Code.stuck{}, z, [e, p, a], k, late), 0n))), Nat.add(192n, Pc.Pot(Nil{}, me, path, Nil{}, z))):
   match path z late me:
     case False{} Pc.Size.small{} False{} None{}:
       {==}
@@ -512,10 +523,10 @@ def none.nil(path: Bool, z: Pc.Size, late: Bool, +e: By.Know, +p: By.Know, +a: B
     case +path0 +z0 True{} +me0:
       (_, h2) = h
       (_, hl) = h2
-      K.ff(Le(Nat.add(320n, Nat.add(Nat.add(Pc.Path.pay(path0, 0n, z0), Pc.Fields.pay(Nil{})), Nat.add(Pc.Cost(Cd.Code.stuck{}, z0, [e, p, a], k, True{}), 0n))), Nat.add(192n, Pc.Pot(Nil{}, me0, path0, Nil{}, z0))), Equal.sym(Bool, True{}, False{}, hl))
+      K.ff(Le(Nat.add(320n, Nat.add(Nat.add(Pc.Path.pay(path0, 0n, z0), Pc.Fields.pay(Nil{}, z0)), Nat.add(Pc.Cost(Cd.Code.stuck{}, z0, [e, p, a], k, True{}), 0n))), Nat.add(192n, Pc.Pot(Nil{}, me0, path0, Nil{}, z0))), Equal.sym(Bool, True{}, False{}, hl))
 
 def none.own(+ds: List<&2, Nv.Pend>, me: Pc.Me(), path: Bool, z: Pc.Size, late: Bool, +e: By.Know, +p: By.Know, +a: By.Know, +k: Nat, ok: Pc.Ok(Pc.Pends.ok(ds)), h: K.P2(K.P2({e == By.Know.nil{} : By.Know}, Pc.Is.list(p, z)), K.P2(K.P2(Le(By.Price(a, Pc.Size.r(z)), 7n), Le(k, 6n)), {late == False{} : Bool}))) ->
-  Le(Nat.add(320n, Nat.add(Nat.add(Pc.Path.pay(path, 0n, z), Pc.Fields.pay(ds)), Nat.add(Pc.Cost(Cd.Code.stuck{}, z, [e, p, a], k, late), 0n))), Nat.add(192n, Pc.Pot(ds, me, path, Nil{}, z))):
+  Le(Nat.add(320n, Nat.add(Nat.add(Pc.Path.pay(path, 0n, z), Pc.Fields.pay(ds, z)), Nat.add(Pc.Cost(Cd.Code.stuck{}, z, [e, p, a], k, late), 0n))), Nat.add(192n, Pc.Pot(ds, me, path, Nil{}, z))):
   match ds me path z late:
     case Con{Nv.Pend.arg{_}, _} None{} False{} Pc.Size.small{} False{}:
       {==}
@@ -544,7 +555,7 @@ def none.own(+ds: List<&2, Nv.Pend>, me: Pc.Me(), path: Bool, z: Pc.Size, late: 
     case Con{Nv.Pend.arg{+t}, +rest} +me0 +path0 +z0 True{}:
       (_, h2) = h
       (_, hl) = h2
-      K.ff(Le(Nat.add(320n, Nat.add(Nat.add(Pc.Path.pay(path0, 0n, z0), Pc.Fields.pay(Con{Nv.Pend.arg{t}, rest})), Nat.add(Pc.Cost(Cd.Code.stuck{}, z0, [e, p, a], k, True{}), 0n))), Nat.add(192n, Pc.Pot(Con{Nv.Pend.arg{t}, rest}, me0, path0, Nil{}, z0))), Equal.sym(Bool, True{}, False{}, hl))
+      K.ff(Le(Nat.add(320n, Nat.add(Nat.add(Pc.Path.pay(path0, 0n, z0), Pc.Fields.pay(Con{Nv.Pend.arg{t}, rest}, z0)), Nat.add(Pc.Cost(Cd.Code.stuck{}, z0, [e, p, a], k, True{}), 0n))), Nat.add(192n, Pc.Pot(Con{Nv.Pend.arg{t}, rest}, me0, path0, Nil{}, z0))), Equal.sym(Bool, True{}, False{}, hl))
     case Con{Nv.Pend.two{_}, _} None{} False{} Pc.Size.small{} False{}:
       {==}
     case Con{Nv.Pend.two{_}, _} None{} False{} Pc.Size.mid{} False{}:
@@ -572,11 +583,11 @@ def none.own(+ds: List<&2, Nv.Pend>, me: Pc.Me(), path: Bool, z: Pc.Size, late: 
     case Con{Nv.Pend.two{+t}, +rest} +me0 +path0 +z0 True{}:
       (_, h2) = h
       (_, hl) = h2
-      K.ff(Le(Nat.add(320n, Nat.add(Nat.add(Pc.Path.pay(path0, 0n, z0), Pc.Fields.pay(Con{Nv.Pend.two{t}, rest})), Nat.add(Pc.Cost(Cd.Code.stuck{}, z0, [e, p, a], k, True{}), 0n))), Nat.add(192n, Pc.Pot(Con{Nv.Pend.two{t}, rest}, me0, path0, Nil{}, z0))), Equal.sym(Bool, True{}, False{}, hl))
+      K.ff(Le(Nat.add(320n, Nat.add(Nat.add(Pc.Path.pay(path0, 0n, z0), Pc.Fields.pay(Con{Nv.Pend.two{t}, rest}, z0)), Nat.add(Pc.Cost(Cd.Code.stuck{}, z0, [e, p, a], k, True{}), 0n))), Nat.add(192n, Pc.Pot(Con{Nv.Pend.two{t}, rest}, me0, path0, Nil{}, z0))), Equal.sym(Bool, True{}, False{}, hl))
     case Con{Nv.Pend.field{+t}, +rest} +me0 +path0 +z0 +late0:
-      K.ff(Le(Nat.add(320n, Nat.add(Nat.add(Pc.Path.pay(path0, 0n, z0), Pc.Fields.pay(Con{Nv.Pend.field{t}, rest})), Nat.add(Pc.Cost(Cd.Code.stuck{}, z0, [e, p, a], k, late0), 0n))), Nat.add(192n, Pc.Pot(Con{Nv.Pend.field{t}, rest}, me0, path0, Nil{}, z0))), ok)
+      K.ff(Le(Nat.add(320n, Nat.add(Nat.add(Pc.Path.pay(path0, 0n, z0), Pc.Fields.pay(Con{Nv.Pend.field{t}, rest}, z0)), Nat.add(Pc.Cost(Cd.Code.stuck{}, z0, [e, p, a], k, late0), 0n))), Nat.add(192n, Pc.Pot(Con{Nv.Pend.field{t}, rest}, me0, path0, Nil{}, z0))), ok)
     case Con{Nv.Pend.fields{+f, +t}, +rest} +me0 +path0 +z0 +late0:
-      K.ff(Le(Nat.add(320n, Nat.add(Nat.add(Pc.Path.pay(path0, 0n, z0), Pc.Fields.pay(Con{Nv.Pend.fields{f, t}, rest})), Nat.add(Pc.Cost(Cd.Code.stuck{}, z0, [e, p, a], k, late0), 0n))), Nat.add(192n, Pc.Pot(Con{Nv.Pend.fields{f, t}, rest}, me0, path0, Nil{}, z0))), ok)
+      K.ff(Le(Nat.add(320n, Nat.add(Nat.add(Pc.Path.pay(path0, 0n, z0), Pc.Fields.pay(Con{Nv.Pend.fields{f, t}, rest}, z0)), Nat.add(Pc.Cost(Cd.Code.stuck{}, z0, [e, p, a], k, late0), 0n))), Nat.add(192n, Pc.Pot(Con{Nv.Pend.fields{f, t}, rest}, me0, path0, Nil{}, z0))), ok)
     case Nil{} None{} +path0 +z0 +late0:
       none.nil(path0, z0, late0, e, p, a, k, None{}, h)
     case Nil{} Some{+k0} +path0 +z0 +late0:
@@ -669,7 +680,7 @@ def none.pot(ds: List<&2, Nv.Pend>, me: Pc.Me(), s: List<&2, Bool>, z: Pc.Size, 
 def Ws.none(z, ds, me, s, c, w, tree, own):
   +e => +p => +a => +k => +late => h =>
     +x = Pc.Path.pay(True{}, 0n, z)
-    +f = Pc.Fields.pay(ds)
+    +f = Pc.Fields.pay(ds, z)
     +v = Nat.add(Pc.Cost(c, z, Pc.Env.of(ds, me, e, p, a), k, late), Pc.Charge(s))
     +r0 = Pc.Pot(ds, me, False{}, s, z)
     +r1 = Pc.Pot(ds, me, True{}, s, z)

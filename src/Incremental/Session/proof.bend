@@ -24,6 +24,7 @@ import ./proofs/law_compile.bend as Lc
 import ./proofs/law_steps.bend as Ls
 import ./proofs/room.bend as Ro
 import ./proofs/one_module.bend as One
+import ./proofs/host_module.bend as Host
 import ./proofs/turn_next.bend as Next
 import ./proofs/turn_move.bend as Move
 import ./proofs/turn_plain.bend as Plain

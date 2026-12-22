@@ -74,6 +74,33 @@ def loc.seven(z: Pc.Size) -> Le(1n+R(z), 7n):
     case Pc.Size.large{}:
       {==}
 
+def load.most(z: Pc.Size) -> Le(5n+R(z), Most(z)):
+  match z:
+    case Pc.Size.small{}:
+      {==}
+    case Pc.Size.mid{}:
+      {==}
+    case Pc.Size.large{}:
+      {==}
+
+def seven.most(z: Pc.Size) -> Le(7n, Most(z)):
+  match z:
+    case Pc.Size.small{}:
+      {==}
+    case Pc.Size.mid{}:
+      {==}
+    case Pc.Size.large{}:
+      {==}
+
+def eight.most(z: Pc.Size) -> Le(8n, Most(z)):
+  match z:
+    case Pc.Size.small{}:
+      {==}
+    case Pc.Size.mid{}:
+      {==}
+    case Pc.Size.large{}:
+      {==}
+
 # a list takes at most 7 bytes
 def list.seven(y: By.Know, +z: Pc.Size, h: Pc.Is.list(y, z)) -> Le(By.Price(y, R(z)), 7n):
   match y:
